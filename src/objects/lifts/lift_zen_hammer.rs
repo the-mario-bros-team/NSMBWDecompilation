@@ -7,6 +7,8 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DActor};
+use crate::game::layouts::{DaLiftZenHammer};
 
 
 /// Loads `g3d/lift_zen_hammer.brres` and its hammer pane.
@@ -50,9 +52,9 @@ pub unsafe fn fn_806e4540(actor: usize) {
         crate::platform::rel(0x807F_CF78u32),
         crate::platform::rel(0x807F_CF5Cu32)
     );
-    platform::write_u32(actor + 0x408, resource);
+    DaLiftZenHammer::at(actor).set_unk_408(resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + 0x408, crate::platform::rel(0x807F_CF78u32));
+    let model = abi_call2!(0x8023_9E30, actor + DaLiftZenHammer::OFFSET_UNK_408, crate::platform::rel(0x807F_CF78u32));
     let mut model_slot = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
         0x8016_A3A0,
@@ -100,7 +102,7 @@ pub unsafe fn fn_806e44b0() -> usize {
         abi_call1!(0x8006_6FC0, actor);
         platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(0x807F_CF88));
         abi_call1!(0x8006_9020, actor + 0x3EC);
-        platform::write_u32(actor + 0x408, 0);
+        DaLiftZenHammer::at(actor).set_unk_408(0);
         abi_call1!(0x8016_A2F0, actor + 0x40C);
         abi_call5!(
             0x802D_C9A0,
@@ -143,10 +145,10 @@ pub unsafe fn fn_806e44b0() -> usize {
 pub unsafe fn fn_806e4670(this: usize) -> u32 {
     let shared_318 = platform::read_u32(crate::platform::rel(0x807C_BC68));
     let shared_31c = platform::read_u32(crate::platform::rel(0x807C_BC6C));
-    platform::write_u32(this + 0x320, platform::read_u32(crate::platform::rel(0x807C_BC60)));
-    platform::write_u32(this + 0x324, platform::read_u32(crate::platform::rel(0x807C_BC64)));
-    platform::write_u32(this + 0x318, shared_318);
-    platform::write_u32(this + 0x31C, shared_31c);
+    DActor::at(this).visible_offset().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_BC60))));
+    DActor::at(this).visible_offset().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_BC64))));
+    DActor::at(this).visible_size().set_x(f32::from_bits(shared_318));
+    DActor::at(this).visible_size().set_y(f32::from_bits(shared_31c));
     abi_call1!(crate::platform::rel(0x806E_4540), this);
     // observed: the range +0x418..+0x5E0 is exactly two 0xE4-byte parts.
     abi_call4!(0x8006_2600, this, this + 0x418, this + 0x5E0, crate::platform::rel(0x8082_E180u32));

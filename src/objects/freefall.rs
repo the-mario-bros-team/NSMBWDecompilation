@@ -7,6 +7,8 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DBaseActor};
+use crate::game::layouts::{DActorState, DaFreefall};
 
 
 /// Loads the `lift_freehole` model.
@@ -49,9 +51,9 @@ pub unsafe fn fn_80689ab0(actor: usize) {
         crate::platform::rel(0x807E_EAA0u32),
         crate::platform::rel(0x807E_EA88u32)
     );
-    platform::write_u32(actor + 0x3EC, resource);
+    DaFreefall::at(actor).set_unk_3ec(resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + 0x3EC, crate::platform::rel(0x807E_EAA0u32));
+    let model = abi_call2!(0x8023_9E30, actor + DaFreefall::OFFSET_UNK_3EC, crate::platform::rel(0x807E_EAA0u32));
     let mut binding = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
         0x8016_A3A0,
@@ -180,13 +182,13 @@ pub unsafe fn fn_80689b60(variant: u32) -> usize {
 /// source's `+0x3EC` triple is `// inferred:` from [`fn_80689c10`], which adds
 /// it to the same three fields.
 pub unsafe fn fn_80689bc0(actor: usize, target: usize) {
-    platform::write_u32(actor + 0x3FC, platform::read_u32(target));
+    DaFreefall::at(actor).set_unk_3fc(platform::read_u32(target));
     let offset_x = platform::read_f32(target + 0x3EC);
     let offset_y = platform::read_f32(target + 0x3F0);
     let offset_z = platform::read_f32(target + 0x3F4);
-    platform::write_f32(actor + 0x460, platform::read_f32(actor + 0xAC) - offset_x);
-    platform::write_f32(actor + 0x464, platform::read_f32(actor + 0xB0) - offset_y);
-    platform::write_f32(actor + 0x468, platform::read_f32(actor + 0xB4) - offset_z);
+    DaFreefall::at(actor).set_unk_460(DBaseActor::at(actor).pos().x() - offset_x);
+    DaFreefall::at(actor).set_unk_464(DBaseActor::at(actor).pos().y() - offset_y);
+    DaFreefall::at(actor).set_unk_468(DBaseActor::at(actor).pos().z() - offset_z);
 }
 
 /// Places the actor on its claimed target and spawns effect `0x2F0` there.
@@ -220,23 +222,23 @@ pub unsafe fn fn_80689c10(actor: usize, target: usize) {
     // observed: the C builds the argument with
     // `(ushort)(((uint)(byte)((fVar1 <= fVar3) << 1) << 0x1c) >> 0x1d)`, which
     // keeps exactly one bit and therefore evaluates to 0 or 1.
-    let flag = (platform::read_f32(actor + 0xC8) <= platform::read_f32(crate::platform::rel(0x807C_9A10))) as u32;
+    let flag = (DBaseActor::at(actor).pos_change().y() <= platform::read_f32(crate::platform::rel(0x807C_9A10))) as u32;
 
     platform::write_f32(
-        actor + 0xAC,
-        platform::read_f32(target + 0xAC) + platform::read_f32(actor + 0x460),
+        actor + DBaseActor::OFFSET_POS,
+        DBaseActor::at(target).pos().x() + DaFreefall::at(actor).unk_460(),
     );
     platform::write_f32(
-        actor + 0xB0,
-        platform::read_f32(target + 0xB0) + platform::read_f32(actor + 0x464),
+        actor + DBaseActor::OFFSET_POS + 4,
+        DBaseActor::at(target).pos().y() + DaFreefall::at(actor).unk_464(),
     );
     platform::write_f32(
-        actor + 0xB4,
-        platform::read_f32(target + 0xB4) + platform::read_f32(actor + 0x468),
+        actor + DBaseActor::OFFSET_POS + 8,
+        DBaseActor::at(target).pos().z() + DaFreefall::at(actor).unk_468(),
     );
 
     let mut sample = crate::platform::GuestLocal::new( [0u32; 2]);
-    abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, actor + 0xAC);
+    abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
     abi_call6!(
         0x8019_95A0,
         platform::read_u32(0x8042_9D60),
@@ -271,7 +273,7 @@ pub unsafe fn fn_80689c10(actor: usize, target: usize) {
 /// medium - the guard and the two calls are literal; the resolver address is
 /// the one already used for handle lookups elsewhere in this file.
 pub unsafe fn fn_80689ce0(actor: usize) -> usize {
-    let target = abi_call1!(0x8016_2D00, platform::read_u32(actor + 0x3FC)) as usize;
+    let target = abi_call1!(0x8016_2D00, DaFreefall::at(actor).unk_3fc()) as usize;
     if target != 0 {
         crate::platform::in_frame(crate::platform::rel(0x8068_9C10u32), || fn_80689c10(actor, target));
     }
@@ -308,7 +310,7 @@ pub unsafe fn fn_80689d40(actor: usize, variant: u32) -> usize {
     if target != 0 {
         fn_80689bc0(actor, target);
         crate::platform::in_frame(crate::platform::rel(0x8068_9C10u32), || fn_80689c10(actor, target));
-        vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_AB70));
+        vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_AB70));
     }
     target
 }
@@ -340,13 +342,13 @@ pub unsafe fn fn_80689d40(actor: usize, variant: u32) -> usize {
 pub unsafe fn fn_80689f40(actor: usize) -> u32 {
     call_f32x3_u32(
         0x801C_0BD0,
-        platform::read_f32(actor + 0xAC),
-        platform::read_f32(actor + 0xB0),
-        platform::read_f32(actor + 0xB4),
-        (actor + 0x7C) as u32,
+        DBaseActor::at(actor).pos().x(),
+        DBaseActor::at(actor).pos().y(),
+        DBaseActor::at(actor).pos().z(),
+        (actor + DBaseActor::OFFSET_MATRIX) as u32,
     );
-    abi_call2!(0x8016_A170, actor + 0x3F0, actor + 0x7C);
-    abi_call2!(0x8016_A150, actor + 0x3F0, actor + 0xDC);
+    abi_call2!(0x8016_A170, actor + 0x3F0, actor + DBaseActor::OFFSET_MATRIX);
+    abi_call2!(0x8016_A150, actor + 0x3F0, actor + DBaseActor::OFFSET_SCALE);
     vmethod0(actor + 0x3F0, 0x14);
     1
 }
@@ -418,59 +420,9 @@ pub unsafe fn fn_8068a290(object: usize, free: i32) -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x18`.
-///
-/// # Original
-/// - Ghidra: `FUN_8068a3b0` at `0x8068A3B0` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/8068a3b0_FUN_8068a3b0.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0x18` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0x18` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
-/// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_8068a3b0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
-
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x24`.
-///
-/// # Original
-/// - Ghidra: `FUN_8068a3e0` at `0x8068A3E0` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/8068a3e0_FUN_8068a3e0.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0x24` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0x24` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
-/// body; the callee is the shipped `0x802DCBFC` dispatcher.
 
 /// Forwards both register arguments to the interface embedded at
 /// `interface + 0x24`.

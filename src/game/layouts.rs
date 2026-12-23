@@ -1124,7 +1124,7 @@ impl DCc {
 #[derive(Clone, Copy)]
 pub struct DEn { pub addr: u32 }
 impl DEn {
-    pub const SIZE: usize = 0x528;
+    pub const SIZE: usize = 0x524;
     pub const OFFSET_VPTR: usize = 0x60;
     #[inline] pub fn addr(&self) -> u32 { self.addr }
     /// The view of the object at `addr`.
@@ -2584,186 +2584,6 @@ impl DaEnGakeNoko {
     #[inline] pub unsafe fn set_unk_5f4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_5F4, v) }
 }
 
-/// `daEnHatenaBalloon_c` : `dEn_c`
-#[derive(Clone, Copy)]
-pub struct DaEnHatenaBalloon { pub addr: u32 }
-impl DaEnHatenaBalloon {
-    pub const SIZE: usize = 0x8a0;
-    pub const OFFSET_VPTR: usize = 0x60;
-    #[inline] pub fn addr(&self) -> u32 { self.addr }
-    /// The view of the object at `addr`.
-    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
-    #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
-    pub const OFFSET_UNK_540: usize = 0x540;
-    #[inline] pub unsafe fn unk_540(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_540) }
-    #[inline] pub unsafe fn set_unk_540(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_540, v) }
-    pub const OFFSET_UNK_75C: usize = 0x75c;
-    #[inline] pub unsafe fn unk_75c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_75C) }
-    #[inline] pub unsafe fn set_unk_75c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_75C, v) }
-    pub const OFFSET_UNK_760: usize = 0x760;
-    #[inline] pub unsafe fn unk_760(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_760) }
-    #[inline] pub unsafe fn set_unk_760(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_760, v) }
-    pub const OFFSET_UNK_764: usize = 0x764;
-    #[inline] pub unsafe fn unk_764(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_764) }
-    #[inline] pub unsafe fn set_unk_764(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_764, v) }
-    pub const OFFSET_UNK_768: usize = 0x768;
-    #[inline] pub unsafe fn unk_768(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_768) }
-    #[inline] pub unsafe fn set_unk_768(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_768, v) }
-    pub const OFFSET_UNK_76C: usize = 0x76c;
-    #[inline] pub unsafe fn unk_76c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_76C) }
-    #[inline] pub unsafe fn set_unk_76c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_76C, v) }
-    pub const OFFSET_UNK_770: usize = 0x770;
-    #[inline] pub unsafe fn unk_770(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_770) }
-    #[inline] pub unsafe fn set_unk_770(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_770, v) }
-    pub const OFFSET_UNK_774: usize = 0x774;
-    #[inline] pub unsafe fn unk_774(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_774) }
-    #[inline] pub unsafe fn set_unk_774(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_774, v) }
-    pub const OFFSET_UNK_778: usize = 0x778;
-    #[inline] pub unsafe fn unk_778(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_778) }
-    #[inline] pub unsafe fn set_unk_778(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_778, v) }
-    pub const OFFSET_UNK_77C: usize = 0x77c;
-    #[inline] pub unsafe fn unk_77c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_77C) }
-    #[inline] pub unsafe fn set_unk_77c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_77C, v) }
-    pub const OFFSET_UNK_780: usize = 0x780;
-    #[inline] pub unsafe fn unk_780(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_780) }
-    #[inline] pub unsafe fn set_unk_780(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_780, v) }
-    pub const OFFSET_UNK_784: usize = 0x784;
-    #[inline] pub unsafe fn unk_784(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_784) }
-    #[inline] pub unsafe fn set_unk_784(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_784, v) }
-    pub const OFFSET_UNK_788: usize = 0x788;
-    #[inline] pub unsafe fn unk_788(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_788) }
-    #[inline] pub unsafe fn set_unk_788(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_788, v) }
-    pub const OFFSET_UNK_798: usize = 0x798;
-    #[inline] pub unsafe fn unk_798(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_798) }
-    #[inline] pub unsafe fn set_unk_798(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_798, v) }
-    pub const OFFSET_UNK_79C: usize = 0x79c;
-    #[inline] pub unsafe fn unk_79c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_79C) }
-    #[inline] pub unsafe fn set_unk_79c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_79C, v) }
-    pub const OFFSET_UNK_7A0: usize = 0x7a0;
-    #[inline] pub unsafe fn unk_7a0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_7A0) }
-    #[inline] pub unsafe fn set_unk_7a0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_7A0, v) }
-    pub const OFFSET_UNK_7A4: usize = 0x7a4;
-    #[inline] pub unsafe fn unk_7a4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_7A4) }
-    #[inline] pub unsafe fn set_unk_7a4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_7A4, v) }
-    pub const OFFSET_UNK_7A8: usize = 0x7a8;
-    #[inline] pub unsafe fn unk_7a8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_7A8) }
-    #[inline] pub unsafe fn set_unk_7a8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_7A8, v) }
-    pub const OFFSET_UNK_7AC: usize = 0x7ac;
-    #[inline] pub unsafe fn unk_7ac(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_7AC) }
-    #[inline] pub unsafe fn set_unk_7ac(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_7AC, v) }
-    pub const OFFSET_UNK_7B0: usize = 0x7b0;
-    #[inline] pub unsafe fn unk_7b0(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_7B0) }
-    #[inline] pub unsafe fn set_unk_7b0(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_7B0, v) }
-    pub const OFFSET_UNK_7B4: usize = 0x7b4;
-    #[inline] pub unsafe fn unk_7b4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_7B4) }
-    #[inline] pub unsafe fn set_unk_7b4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_7B4, v) }
-    pub const OFFSET_UNK_7B8: usize = 0x7b8;
-    #[inline] pub unsafe fn unk_7b8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_7B8) }
-    #[inline] pub unsafe fn set_unk_7b8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_7B8, v) }
-    pub const OFFSET_UNK_7CC: usize = 0x7cc;
-    #[inline] pub unsafe fn unk_7cc(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_7CC) }
-    #[inline] pub unsafe fn set_unk_7cc(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_7CC, v) }
-    pub const OFFSET_UNK_7D4: usize = 0x7d4;
-    #[inline] pub unsafe fn unk_7d4(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_7D4) }
-    #[inline] pub unsafe fn set_unk_7d4(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_7D4, v) }
-    pub const OFFSET_UNK_7D8: usize = 0x7d8;
-    #[inline] pub unsafe fn unk_7d8(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_7D8) }
-    #[inline] pub unsafe fn set_unk_7d8(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_7D8, v) }
-    pub const OFFSET_UNK_7DC: usize = 0x7dc;
-    #[inline] pub unsafe fn unk_7dc(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_7DC) }
-    #[inline] pub unsafe fn set_unk_7dc(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_7DC, v) }
-    pub const OFFSET_UNK_7EC: usize = 0x7ec;
-    #[inline] pub unsafe fn unk_7ec(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_UNK_7EC) }
-    #[inline] pub unsafe fn set_unk_7ec(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_UNK_7EC, v) }
-    pub const OFFSET_UNK_7F0: usize = 0x7f0;
-    #[inline] pub unsafe fn unk_7f0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_7F0) }
-    #[inline] pub unsafe fn set_unk_7f0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_7F0, v) }
-    pub const OFFSET_UNK_7F4: usize = 0x7f4;
-    #[inline] pub unsafe fn unk_7f4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_7F4) }
-    #[inline] pub unsafe fn set_unk_7f4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_7F4, v) }
-    pub const OFFSET_UNK_7FC: usize = 0x7fc;
-    #[inline] pub unsafe fn unk_7fc(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_7FC) }
-    #[inline] pub unsafe fn set_unk_7fc(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_7FC, v) }
-    pub const OFFSET_UNK_800: usize = 0x800;
-    #[inline] pub unsafe fn unk_800(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_800) }
-    #[inline] pub unsafe fn set_unk_800(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_800, v) }
-    pub const OFFSET_UNK_804: usize = 0x804;
-    #[inline] pub unsafe fn unk_804(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_804) }
-    #[inline] pub unsafe fn set_unk_804(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_804, v) }
-    pub const OFFSET_UNK_80C: usize = 0x80c;
-    #[inline] pub unsafe fn unk_80c(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_80C) }
-    #[inline] pub unsafe fn set_unk_80c(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_80C, v) }
-    pub const OFFSET_UNK_810: usize = 0x810;
-    #[inline] pub unsafe fn unk_810(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_810) }
-    #[inline] pub unsafe fn set_unk_810(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_810, v) }
-    pub const OFFSET_UNK_814: usize = 0x814;
-    #[inline] pub unsafe fn unk_814(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_814) }
-    #[inline] pub unsafe fn set_unk_814(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_814, v) }
-    pub const OFFSET_UNK_81E: usize = 0x81e;
-    #[inline] pub unsafe fn unk_81e(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_81E) }
-    #[inline] pub unsafe fn set_unk_81e(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_81E, v) }
-    pub const OFFSET_UNK_81F: usize = 0x81f;
-    #[inline] pub unsafe fn unk_81f(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_81F) }
-    #[inline] pub unsafe fn set_unk_81f(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_81F, v) }
-    pub const OFFSET_UNK_820: usize = 0x820;
-    #[inline] pub unsafe fn unk_820(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_820) }
-    #[inline] pub unsafe fn set_unk_820(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_820, v) }
-    pub const OFFSET_UNK_821: usize = 0x821;
-    #[inline] pub unsafe fn unk_821(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_821) }
-    #[inline] pub unsafe fn set_unk_821(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_821, v) }
-    pub const OFFSET_UNK_822: usize = 0x822;
-    #[inline] pub unsafe fn unk_822(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_822) }
-    #[inline] pub unsafe fn set_unk_822(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_822, v) }
-    pub const OFFSET_UNK_828: usize = 0x828;
-    #[inline] pub unsafe fn unk_828(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_828) }
-    #[inline] pub unsafe fn set_unk_828(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_828, v) }
-    pub const OFFSET_UNK_82C: usize = 0x82c;
-    #[inline] pub unsafe fn unk_82c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_82C) }
-    #[inline] pub unsafe fn set_unk_82c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_82C, v) }
-    pub const OFFSET_UNK_830: usize = 0x830;
-    #[inline] pub unsafe fn unk_830(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_830) }
-    #[inline] pub unsafe fn set_unk_830(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_830, v) }
-    pub const OFFSET_UNK_86C: usize = 0x86c;
-    #[inline] pub unsafe fn unk_86c(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_86C) }
-    #[inline] pub unsafe fn set_unk_86c(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_86C, v) }
-    pub const OFFSET_UNK_870: usize = 0x870;
-    #[inline] pub unsafe fn unk_870(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_870) }
-    #[inline] pub unsafe fn set_unk_870(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_870, v) }
-    pub const OFFSET_UNK_874: usize = 0x874;
-    #[inline] pub unsafe fn unk_874(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_874) }
-    #[inline] pub unsafe fn set_unk_874(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_874, v) }
-    pub const OFFSET_UNK_878: usize = 0x878;
-    #[inline] pub unsafe fn unk_878(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_878) }
-    #[inline] pub unsafe fn set_unk_878(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_878, v) }
-    pub const OFFSET_UNK_87C: usize = 0x87c;
-    #[inline] pub unsafe fn unk_87c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_87C) }
-    #[inline] pub unsafe fn set_unk_87c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_87C, v) }
-    pub const OFFSET_UNK_880: usize = 0x880;
-    #[inline] pub unsafe fn unk_880(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_880) }
-    #[inline] pub unsafe fn set_unk_880(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_880, v) }
-    pub const OFFSET_UNK_881: usize = 0x881;
-    #[inline] pub unsafe fn unk_881(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_881) }
-    #[inline] pub unsafe fn set_unk_881(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_881, v) }
-    pub const OFFSET_UNK_884: usize = 0x884;
-    #[inline] pub unsafe fn unk_884(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_884) }
-    #[inline] pub unsafe fn set_unk_884(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_884, v) }
-    pub const OFFSET_UNK_888: usize = 0x888;
-    #[inline] pub unsafe fn unk_888(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_888) }
-    #[inline] pub unsafe fn set_unk_888(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_888, v) }
-    pub const OFFSET_UNK_88C: usize = 0x88c;
-    #[inline] pub unsafe fn unk_88c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_88C) }
-    #[inline] pub unsafe fn set_unk_88c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_88C, v) }
-    pub const OFFSET_UNK_890: usize = 0x890;
-    #[inline] pub unsafe fn unk_890(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_890) }
-    #[inline] pub unsafe fn set_unk_890(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_890, v) }
-    pub const OFFSET_UNK_894: usize = 0x894;
-    #[inline] pub unsafe fn unk_894(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_894) }
-    #[inline] pub unsafe fn set_unk_894(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_894, v) }
-    pub const OFFSET_UNK_898: usize = 0x898;
-    #[inline] pub unsafe fn unk_898(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_898) }
-    #[inline] pub unsafe fn set_unk_898(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_898, v) }
-}
-
 /// `daEnHnswich_c` : `dEn_c`
 #[derive(Clone, Copy)]
 pub struct DaEnHnswich { pub addr: u32 }
@@ -3512,6 +3332,18 @@ impl DaEnRedcoin {
     /// The view of the object at `addr`.
     #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
     #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
+    pub const OFFSET_UNK_35C: usize = 0x35c;
+    #[inline] pub unsafe fn unk_35c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_35C) }
+    #[inline] pub unsafe fn set_unk_35c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_35C, v) }
+    pub const OFFSET_UNK_540: usize = 0x540;
+    #[inline] pub unsafe fn unk_540(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_540) }
+    #[inline] pub unsafe fn set_unk_540(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_540, v) }
+    pub const OFFSET_UNK_668: usize = 0x668;
+    #[inline] pub unsafe fn unk_668(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_668) }
+    #[inline] pub unsafe fn set_unk_668(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_668, v) }
+    pub const OFFSET_UNK_66C: usize = 0x66c;
+    #[inline] pub unsafe fn unk_66c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_66C) }
+    #[inline] pub unsafe fn set_unk_66c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_66C, v) }
     pub const OFFSET_UNK_670: usize = 0x670;
     #[inline] pub unsafe fn unk_670(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_670) }
     #[inline] pub unsafe fn set_unk_670(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_670, v) }
@@ -3524,12 +3356,18 @@ impl DaEnRedcoin {
     pub const OFFSET_UNK_676: usize = 0x676;
     #[inline] pub unsafe fn unk_676(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_676) }
     #[inline] pub unsafe fn set_unk_676(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_676, v) }
+    pub const OFFSET_UNK_678: usize = 0x678;
+    #[inline] pub unsafe fn unk_678(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_678) }
+    #[inline] pub unsafe fn set_unk_678(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_678, v) }
     pub const OFFSET_UNK_68C: usize = 0x68c;
     #[inline] pub unsafe fn unk_68c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_68C) }
     #[inline] pub unsafe fn set_unk_68c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_68C, v) }
     pub const OFFSET_UNK_69C: usize = 0x69c;
     #[inline] pub unsafe fn unk_69c(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_69C) }
     #[inline] pub unsafe fn set_unk_69c(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_69C, v) }
+    pub const OFFSET_UNK_6A0: usize = 0x6a0;
+    #[inline] pub unsafe fn unk_6a0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_6A0) }
+    #[inline] pub unsafe fn set_unk_6a0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_6A0, v) }
 }
 
 /// `daEnRemoconCannon_c` : `dEn_c`
@@ -4636,6 +4474,9 @@ impl DaItemKey {
     /// The view of the object at `addr`.
     #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
     #[inline] pub fn as_d_actor_state(&self) -> DActorState { DActorState { addr: self.addr } }
+    pub const OFFSET_UNK_3EC: usize = 0x3ec;
+    #[inline] pub unsafe fn unk_3ec(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3EC) }
+    #[inline] pub unsafe fn set_unk_3ec(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3EC, v) }
     pub const OFFSET_UNK_430: usize = 0x430;
     #[inline] pub unsafe fn unk_430(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_430) }
     #[inline] pub unsafe fn set_unk_430(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_430, v) }
@@ -4705,6 +4546,9 @@ impl DaLiftBalance {
     /// The view of the object at `addr`.
     #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
     #[inline] pub fn as_d_actor_state(&self) -> DActorState { DActorState { addr: self.addr } }
+    pub const OFFSET_UNK_3EC: usize = 0x3ec;
+    #[inline] pub unsafe fn unk_3ec(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3EC) }
+    #[inline] pub unsafe fn set_unk_3ec(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3EC, v) }
     pub const OFFSET_UNK_440: usize = 0x440;
     #[inline] pub unsafe fn unk_440(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_440) }
     #[inline] pub unsafe fn set_unk_440(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_440, v) }
@@ -4747,6 +4591,9 @@ impl DaLiftRemoconXline {
     /// The view of the object at `addr`.
     #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
     #[inline] pub fn as_d_actor_state(&self) -> DActorState { DActorState { addr: self.addr } }
+    pub const OFFSET_CHILD_LIST: usize = 0x3e0;
+    #[inline] pub unsafe fn child_list(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_CHILD_LIST) }
+    #[inline] pub unsafe fn set_child_list(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_CHILD_LIST, v) }
     pub const OFFSET_UNK_41A: usize = 0x41a;
     #[inline] pub unsafe fn unk_41a(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_41A) }
     #[inline] pub unsafe fn set_unk_41a(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_41A, v) }
@@ -4762,21 +4609,77 @@ impl DaLiftRemoconXline {
     pub const OFFSET_UNK_43C: usize = 0x43c;
     #[inline] pub unsafe fn unk_43c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_43C) }
     #[inline] pub unsafe fn set_unk_43c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_43C, v) }
+    pub const OFFSET_SHARED_TABLE: usize = 0x454;
+    #[inline] pub unsafe fn shared_table(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_SHARED_TABLE) }
+    #[inline] pub unsafe fn set_shared_table(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_SHARED_TABLE, v) }
+    pub const OFFSET_SELF_POINTER: usize = 0x458;
+    #[inline] pub unsafe fn self_pointer(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_SELF_POINTER) }
+    #[inline] pub unsafe fn set_self_pointer(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_SELF_POINTER, v) }
     pub const OFFSET_UNK_47C: usize = 0x47c;
     #[inline] pub unsafe fn unk_47c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_47C) }
     #[inline] pub unsafe fn set_unk_47c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_47C, v) }
+    pub const OFFSET_CLIP: usize = 0x4c0;
+    #[inline] pub unsafe fn clip(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_CLIP) }
+    #[inline] pub unsafe fn set_clip(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_CLIP, v) }
+    pub const OFFSET_UNK_4F4: usize = 0x4f4;
+    #[inline] pub unsafe fn unk_4f4(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_4F4) }
+    #[inline] pub unsafe fn set_unk_4f4(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_4F4, v) }
     pub const OFFSET_UNK_4F8: usize = 0x4f8;
     #[inline] pub unsafe fn unk_4f8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_4F8) }
     #[inline] pub unsafe fn set_unk_4f8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_4F8, v) }
+    pub const OFFSET_ANIMATION: usize = 0x4fc;
+    #[inline] pub unsafe fn animation(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_ANIMATION) }
+    #[inline] pub unsafe fn set_animation(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_ANIMATION, v) }
+    pub const OFFSET_UNK_500: usize = 0x500;
+    #[inline] pub unsafe fn unk_500(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_500) }
+    #[inline] pub unsafe fn set_unk_500(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_500, v) }
+    pub const OFFSET_UNK_504: usize = 0x504;
+    #[inline] pub unsafe fn unk_504(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_504) }
+    #[inline] pub unsafe fn set_unk_504(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_504, v) }
+    pub const OFFSET_UNK_524: usize = 0x524;
+    #[inline] pub unsafe fn unk_524(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_524) }
+    #[inline] pub unsafe fn set_unk_524(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_524, v) }
+    pub const OFFSET_SPARK_EFFECT: usize = 0x528;
+    #[inline] pub unsafe fn spark_effect(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_SPARK_EFFECT) }
+    #[inline] pub unsafe fn set_spark_effect(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_SPARK_EFFECT, v) }
+    pub const OFFSET_UNK_63C: usize = 0x63c;
+    #[inline] pub unsafe fn unk_63c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_63C) }
+    #[inline] pub unsafe fn set_unk_63c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_63C, v) }
+    pub const OFFSET_UNK_640: usize = 0x640;
+    #[inline] pub unsafe fn unk_640(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_640) }
+    #[inline] pub unsafe fn set_unk_640(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_640, v) }
+    pub const OFFSET_UNK_644: usize = 0x644;
+    #[inline] pub unsafe fn unk_644(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_644) }
+    #[inline] pub unsafe fn set_unk_644(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_644, v) }
+    pub const OFFSET_UNK_645: usize = 0x645;
+    #[inline] pub unsafe fn unk_645(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_645) }
+    #[inline] pub unsafe fn set_unk_645(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_645, v) }
+    pub const OFFSET_UNK_648: usize = 0x648;
+    #[inline] pub unsafe fn unk_648(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_648) }
+    #[inline] pub unsafe fn set_unk_648(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_648, v) }
+    pub const OFFSET_UNK_64C: usize = 0x64c;
+    #[inline] pub unsafe fn unk_64c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_64C) }
+    #[inline] pub unsafe fn set_unk_64c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_64C, v) }
+    pub const OFFSET_SPARK_POSITION: usize = 0x650;
+    #[inline] pub fn spark_position(&self) -> Vec3 { Vec3 { addr: self.addr + Self::OFFSET_SPARK_POSITION as u32 } }
     pub const OFFSET_UNK_748: usize = 0x748;
     #[inline] pub unsafe fn unk_748(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_748) }
     #[inline] pub unsafe fn set_unk_748(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_748, v) }
     pub const OFFSET_UNK_750: usize = 0x750;
     #[inline] pub unsafe fn unk_750(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_750) }
     #[inline] pub unsafe fn set_unk_750(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_750, v) }
+    pub const OFFSET_TRANSITION: usize = 0x754;
+    #[inline] pub unsafe fn transition(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_TRANSITION) }
+    #[inline] pub unsafe fn set_transition(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_TRANSITION, v) }
+    pub const OFFSET_ACHIEVEMENT_TICKS: usize = 0x758;
+    #[inline] pub unsafe fn achievement_ticks(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_ACHIEVEMENT_TICKS) }
+    #[inline] pub unsafe fn set_achievement_ticks(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_ACHIEVEMENT_TICKS, v) }
     pub const OFFSET_UNK_75C: usize = 0x75c;
     #[inline] pub unsafe fn unk_75c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_75C) }
     #[inline] pub unsafe fn set_unk_75c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_75C, v) }
+    pub const OFFSET_PREVIOUS_RIDER_COUNT: usize = 0x760;
+    #[inline] pub unsafe fn previous_rider_count(&self) -> i8 { platform::read_u8(self.addr as usize + Self::OFFSET_PREVIOUS_RIDER_COUNT) as i8 }
+    #[inline] pub unsafe fn set_previous_rider_count(&self, v: i8) { platform::write_u8(self.addr as usize + Self::OFFSET_PREVIOUS_RIDER_COUNT, v as u8) }
     pub const OFFSET_UNK_762: usize = 0x762;
     #[inline] pub unsafe fn unk_762(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_762) }
     #[inline] pub unsafe fn set_unk_762(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_762, v) }
@@ -4828,6 +4731,15 @@ impl DaLiftRideHMove {
     /// The view of the object at `addr`.
     #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
     #[inline] pub fn as_d_actor_state(&self) -> DActorState { DActorState { addr: self.addr } }
+    pub const OFFSET_UNK_35C: usize = 0x35c;
+    #[inline] pub unsafe fn unk_35c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_35C) }
+    #[inline] pub unsafe fn set_unk_35c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_35C, v) }
+    pub const OFFSET_UNK_3D0: usize = 0x3d0;
+    #[inline] pub unsafe fn unk_3d0(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_3D0) }
+    #[inline] pub unsafe fn set_unk_3d0(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_3D0, v) }
+    pub const OFFSET_UNK_3F0: usize = 0x3f0;
+    #[inline] pub unsafe fn unk_3f0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3F0) }
+    #[inline] pub unsafe fn set_unk_3f0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3F0, v) }
     pub const OFFSET_UNK_588: usize = 0x588;
     #[inline] pub unsafe fn unk_588(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_588) }
     #[inline] pub unsafe fn set_unk_588(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_588, v) }
@@ -4858,6 +4770,15 @@ impl DaLiftRideMove {
     /// The view of the object at `addr`.
     #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
     #[inline] pub fn as_d_actor_state(&self) -> DActorState { DActorState { addr: self.addr } }
+    pub const OFFSET_UNK_35C: usize = 0x35c;
+    #[inline] pub unsafe fn unk_35c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_35C) }
+    #[inline] pub unsafe fn set_unk_35c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_35C, v) }
+    pub const OFFSET_UNK_3D0: usize = 0x3d0;
+    #[inline] pub unsafe fn unk_3d0(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_3D0) }
+    #[inline] pub unsafe fn set_unk_3d0(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_3D0, v) }
+    pub const OFFSET_UNK_3F0: usize = 0x3f0;
+    #[inline] pub unsafe fn unk_3f0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3F0) }
+    #[inline] pub unsafe fn set_unk_3f0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3F0, v) }
     pub const OFFSET_UNK_518: usize = 0x518;
     #[inline] pub unsafe fn unk_518(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_518) }
     #[inline] pub unsafe fn set_unk_518(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_518, v) }
@@ -4900,6 +4821,33 @@ impl DaLiftScalesStep {
     /// The view of the object at `addr`.
     #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
     #[inline] pub fn as_d_actor(&self) -> DActor { DActor { addr: self.addr } }
+    pub const OFFSET_UNK_3B0: usize = 0x3b0;
+    #[inline] pub unsafe fn unk_3b0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3B0) }
+    #[inline] pub unsafe fn set_unk_3b0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3B0, v) }
+    pub const OFFSET_UNK_48C: usize = 0x48c;
+    #[inline] pub unsafe fn unk_48c(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_48C) }
+    #[inline] pub unsafe fn set_unk_48c(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_48C, v) }
+    pub const OFFSET_UNK_490: usize = 0x490;
+    #[inline] pub unsafe fn unk_490(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_490) }
+    #[inline] pub unsafe fn set_unk_490(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_490, v) }
+    pub const OFFSET_UNK_494: usize = 0x494;
+    #[inline] pub unsafe fn unk_494(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_494) }
+    #[inline] pub unsafe fn set_unk_494(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_494, v) }
+    pub const OFFSET_UNK_4B0: usize = 0x4b0;
+    #[inline] pub unsafe fn unk_4b0(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_4B0) }
+    #[inline] pub unsafe fn set_unk_4b0(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_4B0, v) }
+    pub const OFFSET_UNK_4B2: usize = 0x4b2;
+    #[inline] pub unsafe fn unk_4b2(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_4B2) }
+    #[inline] pub unsafe fn set_unk_4b2(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_4B2, v) }
+    pub const OFFSET_UNK_4B4: usize = 0x4b4;
+    #[inline] pub unsafe fn unk_4b4(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_4B4) }
+    #[inline] pub unsafe fn set_unk_4b4(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_4B4, v) }
+    pub const OFFSET_WINDOW_INDEX: usize = 0x4c0;
+    #[inline] pub unsafe fn window_index(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_WINDOW_INDEX) }
+    #[inline] pub unsafe fn set_window_index(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_WINDOW_INDEX, v) }
+    pub const OFFSET_UNK_4C4: usize = 0x4c4;
+    #[inline] pub unsafe fn unk_4c4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_4C4) }
+    #[inline] pub unsafe fn set_unk_4c4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_4C4, v) }
     pub const OFFSET_UNK_4C8: usize = 0x4c8;
     #[inline] pub unsafe fn unk_4c8(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_4C8) }
     #[inline] pub unsafe fn set_unk_4c8(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_4C8, v) }
@@ -4924,21 +4872,78 @@ impl DaLiftScalesStep {
     pub const OFFSET_UNK_530: usize = 0x530;
     #[inline] pub unsafe fn unk_530(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_530) }
     #[inline] pub unsafe fn set_unk_530(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_530, v) }
+    pub const OFFSET_UNK_53A: usize = 0x53a;
+    #[inline] pub unsafe fn unk_53a(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_53A) }
+    #[inline] pub unsafe fn set_unk_53a(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_53A, v) }
     pub const OFFSET_UNK_56C: usize = 0x56c;
     #[inline] pub unsafe fn unk_56c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_56C) }
     #[inline] pub unsafe fn set_unk_56c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_56C, v) }
+    pub const OFFSET_WINDOW_OFFSET: usize = 0x570;
+    #[inline] pub unsafe fn window_offset(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_WINDOW_OFFSET) }
+    #[inline] pub unsafe fn set_window_offset(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_WINDOW_OFFSET, v) }
+    pub const OFFSET_WINDOW_SIZE: usize = 0x574;
+    #[inline] pub unsafe fn window_size(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_WINDOW_SIZE) }
+    #[inline] pub unsafe fn set_window_size(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_WINDOW_SIZE, v) }
     pub const OFFSET_UNK_578: usize = 0x578;
     #[inline] pub unsafe fn unk_578(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_578) }
     #[inline] pub unsafe fn set_unk_578(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_578, v) }
     pub const OFFSET_UNK_57C: usize = 0x57c;
     #[inline] pub unsafe fn unk_57c(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_57C) }
     #[inline] pub unsafe fn set_unk_57c(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_57C, v) }
+    pub const OFFSET_UNK_580: usize = 0x580;
+    #[inline] pub unsafe fn unk_580(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_580) }
+    #[inline] pub unsafe fn set_unk_580(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_580, v) }
+    pub const OFFSET_UNK_582: usize = 0x582;
+    #[inline] pub unsafe fn unk_582(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_582) }
+    #[inline] pub unsafe fn set_unk_582(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_582, v) }
     pub const OFFSET_UNK_584: usize = 0x584;
     #[inline] pub unsafe fn unk_584(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_584) }
     #[inline] pub unsafe fn set_unk_584(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_584, v) }
     pub const OFFSET_UNK_588: usize = 0x588;
     #[inline] pub unsafe fn unk_588(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_588) }
     #[inline] pub unsafe fn set_unk_588(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_588, v) }
+    pub const OFFSET_UNK_589: usize = 0x589;
+    #[inline] pub unsafe fn unk_589(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_589) }
+    #[inline] pub unsafe fn set_unk_589(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_589, v) }
+    pub const OFFSET_UNK_58A: usize = 0x58a;
+    #[inline] pub unsafe fn unk_58a(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_58A) }
+    #[inline] pub unsafe fn set_unk_58a(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_58A, v) }
+    pub const OFFSET_HOLD_INTERFACE: usize = 0x58c;
+    #[inline] pub unsafe fn hold_interface(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_HOLD_INTERFACE) }
+    #[inline] pub unsafe fn set_hold_interface(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_HOLD_INTERFACE, v) }
+    pub const OFFSET_UNK_590: usize = 0x590;
+    #[inline] pub unsafe fn unk_590(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_590) }
+    #[inline] pub unsafe fn set_unk_590(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_590, v) }
+    pub const OFFSET_UNK_594: usize = 0x594;
+    #[inline] pub unsafe fn unk_594(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_594) }
+    #[inline] pub unsafe fn set_unk_594(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_594, v) }
+    pub const OFFSET_UNK_598: usize = 0x598;
+    #[inline] pub unsafe fn unk_598(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_598) }
+    #[inline] pub unsafe fn set_unk_598(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_598, v) }
+    pub const OFFSET_UNK_59C: usize = 0x59c;
+    #[inline] pub unsafe fn unk_59c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_59C) }
+    #[inline] pub unsafe fn set_unk_59c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_59C, v) }
+    pub const OFFSET_UNK_5A0: usize = 0x5a0;
+    #[inline] pub unsafe fn unk_5a0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_5A0) }
+    #[inline] pub unsafe fn set_unk_5a0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_5A0, v) }
+    pub const OFFSET_DISP_INTERFACE: usize = 0x5c8;
+    #[inline] pub unsafe fn disp_interface(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_DISP_INTERFACE) }
+    #[inline] pub unsafe fn set_disp_interface(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_DISP_INTERFACE, v) }
+    pub const OFFSET_UNK_5CC: usize = 0x5cc;
+    #[inline] pub unsafe fn unk_5cc(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_5CC) }
+    #[inline] pub unsafe fn set_unk_5cc(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_5CC, v) }
+    pub const OFFSET_UNK_5D0: usize = 0x5d0;
+    #[inline] pub unsafe fn unk_5d0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_5D0) }
+    #[inline] pub unsafe fn set_unk_5d0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_5D0, v) }
+    pub const OFFSET_UNK_5D4: usize = 0x5d4;
+    #[inline] pub unsafe fn unk_5d4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_5D4) }
+    #[inline] pub unsafe fn set_unk_5d4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_5D4, v) }
+    pub const OFFSET_UNK_5D8: usize = 0x5d8;
+    #[inline] pub unsafe fn unk_5d8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_5D8) }
+    #[inline] pub unsafe fn set_unk_5d8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_5D8, v) }
+    pub const OFFSET_UNK_5DC: usize = 0x5dc;
+    #[inline] pub unsafe fn unk_5dc(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_5DC) }
+    #[inline] pub unsafe fn set_unk_5dc(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_5DC, v) }
 }
 
 /// `daLiftScales_c` : `dActorState_c`
@@ -4951,6 +4956,12 @@ impl DaLiftScales {
     /// The view of the object at `addr`.
     #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
     #[inline] pub fn as_d_actor_state(&self) -> DActorState { DActorState { addr: self.addr } }
+    pub const OFFSET_UNK_35C: usize = 0x35c;
+    #[inline] pub unsafe fn unk_35c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_35C) }
+    #[inline] pub unsafe fn set_unk_35c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_35C, v) }
+    pub const OFFSET_BRRES_RESOURCE: usize = 0x3ec;
+    #[inline] pub unsafe fn brres_resource(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_BRRES_RESOURCE) }
+    #[inline] pub unsafe fn set_brres_resource(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_BRRES_RESOURCE, v) }
     pub const OFFSET_UNK_530: usize = 0x530;
     #[inline] pub unsafe fn unk_530(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_530) }
     #[inline] pub unsafe fn set_unk_530(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_530, v) }
@@ -4966,6 +4977,8 @@ impl DaLiftScales {
     pub const OFFSET_UNK_54C: usize = 0x54c;
     #[inline] pub unsafe fn unk_54c(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_54C) }
     #[inline] pub unsafe fn set_unk_54c(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_54C, v) }
+    pub const OFFSET_RIG_POINT_2: usize = 0x554;
+    #[inline] pub fn rig_point_2(&self) -> Vec3 { Vec3 { addr: self.addr + Self::OFFSET_RIG_POINT_2 as u32 } }
     pub const OFFSET_UNK_564: usize = 0x564;
     #[inline] pub unsafe fn unk_564(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_564) }
     #[inline] pub unsafe fn set_unk_564(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_564, v) }
@@ -5020,9 +5033,15 @@ impl DaLiftSlideKinoko {
     /// The view of the object at `addr`.
     #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
     #[inline] pub fn as_d_actor_state(&self) -> DActorState { DActorState { addr: self.addr } }
+    pub const OFFSET_BRRES_RESOURCE: usize = 0x3f0;
+    #[inline] pub unsafe fn brres_resource(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_BRRES_RESOURCE) }
+    #[inline] pub unsafe fn set_brres_resource(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_BRRES_RESOURCE, v) }
     pub const OFFSET_UNK_3F8: usize = 0x3f8;
     #[inline] pub unsafe fn unk_3f8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3F8) }
     #[inline] pub unsafe fn set_unk_3f8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3F8, v) }
+    pub const OFFSET_UNK_490: usize = 0x490;
+    #[inline] pub unsafe fn unk_490(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_490) }
+    #[inline] pub unsafe fn set_unk_490(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_490, v) }
     pub const OFFSET_UNK_590: usize = 0x590;
     #[inline] pub unsafe fn unk_590(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_590) }
     #[inline] pub unsafe fn set_unk_590(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_590, v) }
@@ -5035,6 +5054,9 @@ impl DaLiftSlideKinoko {
     pub const OFFSET_UNK_598: usize = 0x598;
     #[inline] pub unsafe fn unk_598(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_598) }
     #[inline] pub unsafe fn set_unk_598(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_598, v) }
+    pub const OFFSET_LANE_STATE: usize = 0x5a8;
+    #[inline] pub unsafe fn lane_state(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_LANE_STATE) }
+    #[inline] pub unsafe fn set_lane_state(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_LANE_STATE, v) }
     pub const OFFSET_UNK_5AC: usize = 0x5ac;
     #[inline] pub unsafe fn unk_5ac(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_5AC) }
     #[inline] pub unsafe fn set_unk_5ac(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_5AC, v) }
@@ -5050,15 +5072,42 @@ impl DaLiftSlideKinoko {
     pub const OFFSET_UNK_5B6: usize = 0x5b6;
     #[inline] pub unsafe fn unk_5b6(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_5B6) }
     #[inline] pub unsafe fn set_unk_5b6(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_5B6, v) }
+    pub const OFFSET_RIDER_LIST_HEAD: usize = 0x5cc;
+    #[inline] pub unsafe fn rider_list_head(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_RIDER_LIST_HEAD) }
+    #[inline] pub unsafe fn set_rider_list_head(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_RIDER_LIST_HEAD, v) }
+    pub const OFFSET_MIRROR_HALF_A: usize = 0x668;
+    #[inline] pub unsafe fn mirror_half_a(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_MIRROR_HALF_A) }
+    #[inline] pub unsafe fn set_mirror_half_a(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_MIRROR_HALF_A, v) }
+    pub const OFFSET_MIRROR_EXTENT_A: usize = 0x66c;
+    #[inline] pub unsafe fn mirror_extent_a(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_MIRROR_EXTENT_A) }
+    #[inline] pub unsafe fn set_mirror_extent_a(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_MIRROR_EXTENT_A, v) }
+    pub const OFFSET_MIRROR_HALF_B: usize = 0x6c8;
+    #[inline] pub unsafe fn mirror_half_b(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_MIRROR_HALF_B) }
+    #[inline] pub unsafe fn set_mirror_half_b(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_MIRROR_HALF_B, v) }
+    pub const OFFSET_MIRROR_EXTENT_B: usize = 0x6cc;
+    #[inline] pub unsafe fn mirror_extent_b(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_MIRROR_EXTENT_B) }
+    #[inline] pub unsafe fn set_mirror_extent_b(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_MIRROR_EXTENT_B, v) }
+    pub const OFFSET_PLANE_A_HEIGHT: usize = 0x6e0;
+    #[inline] pub unsafe fn plane_a_height(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_PLANE_A_HEIGHT) }
+    #[inline] pub unsafe fn set_plane_a_height(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_PLANE_A_HEIGHT, v) }
     pub const OFFSET_UNK_6EC: usize = 0x6ec;
     #[inline] pub unsafe fn unk_6ec(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_6EC) }
     #[inline] pub unsafe fn set_unk_6ec(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_6EC, v) }
+    pub const OFFSET_CYCLE_PHASE: usize = 0x704;
+    #[inline] pub unsafe fn cycle_phase(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_CYCLE_PHASE) }
+    #[inline] pub unsafe fn set_cycle_phase(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_CYCLE_PHASE, v) }
     pub const OFFSET_UNK_70C: usize = 0x70c;
     #[inline] pub unsafe fn unk_70c(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_70C) }
     #[inline] pub unsafe fn set_unk_70c(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_70C, v) }
     pub const OFFSET_UNK_710: usize = 0x710;
     #[inline] pub unsafe fn unk_710(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_710) }
     #[inline] pub unsafe fn set_unk_710(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_710, v) }
+    pub const OFFSET_TOTAL_HEIGHT: usize = 0x714;
+    #[inline] pub unsafe fn total_height(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_TOTAL_HEIGHT) }
+    #[inline] pub unsafe fn set_total_height(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_TOTAL_HEIGHT, v) }
+    pub const OFFSET_EXTENT: usize = 0x71c;
+    #[inline] pub unsafe fn extent(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_EXTENT) }
+    #[inline] pub unsafe fn set_extent(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_EXTENT, v) }
     pub const OFFSET_UNK_720: usize = 0x720;
     #[inline] pub unsafe fn unk_720(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_720) }
     #[inline] pub unsafe fn set_unk_720(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_720, v) }
@@ -5080,6 +5129,9 @@ impl DaLiftSpinRotation {
     /// The view of the object at `addr`.
     #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
     #[inline] pub fn as_d_actor_state(&self) -> DActorState { DActorState { addr: self.addr } }
+    pub const OFFSET_UNK_3D0: usize = 0x3d0;
+    #[inline] pub unsafe fn unk_3d0(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_3D0) }
+    #[inline] pub unsafe fn set_unk_3d0(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_3D0, v) }
     pub const OFFSET_UNK_3F0: usize = 0x3f0;
     #[inline] pub unsafe fn unk_3f0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3F0) }
     #[inline] pub unsafe fn set_unk_3f0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3F0, v) }
@@ -5116,6 +5168,9 @@ impl DaLiftSpinRotation {
     pub const OFFSET_UNK_5F4: usize = 0x5f4;
     #[inline] pub unsafe fn unk_5f4(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_5F4) }
     #[inline] pub unsafe fn set_unk_5f4(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_5F4, v) }
+    pub const OFFSET_UNK_5F6: usize = 0x5f6;
+    #[inline] pub unsafe fn unk_5f6(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_5F6) }
+    #[inline] pub unsafe fn set_unk_5f6(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_5F6, v) }
     pub const OFFSET_UNK_5F8: usize = 0x5f8;
     #[inline] pub unsafe fn unk_5f8(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_5F8) }
     #[inline] pub unsafe fn set_unk_5f8(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_5F8, v) }
@@ -5236,6 +5291,12 @@ impl DaLiftZenShiro {
     /// The view of the object at `addr`.
     #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
     #[inline] pub fn as_d_actor_state(&self) -> DActorState { DActorState { addr: self.addr } }
+    pub const OFFSET_BRRES_RESOURCE: usize = 0x3ec;
+    #[inline] pub unsafe fn brres_resource(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_BRRES_RESOURCE) }
+    #[inline] pub unsafe fn set_brres_resource(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_BRRES_RESOURCE, v) }
+    pub const OFFSET_ANIM_MOVER: usize = 0x430;
+    #[inline] pub unsafe fn anim_mover(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_ANIM_MOVER) }
+    #[inline] pub unsafe fn set_anim_mover(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_ANIM_MOVER, v) }
     pub const OFFSET_UNK_468: usize = 0x468;
     #[inline] pub unsafe fn unk_468(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_468) }
     #[inline] pub unsafe fn set_unk_468(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_468, v) }
@@ -5251,6 +5312,18 @@ impl DaLiftZenShiro {
     pub const OFFSET_UNK_53C: usize = 0x53c;
     #[inline] pub unsafe fn unk_53c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_53C) }
     #[inline] pub unsafe fn set_unk_53c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_53C, v) }
+    pub const OFFSET_CORNER_0: usize = 0x550;
+    #[inline] pub unsafe fn corner_0(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_CORNER_0) }
+    #[inline] pub unsafe fn set_corner_0(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_CORNER_0, v) }
+    pub const OFFSET_CORNER_1: usize = 0x554;
+    #[inline] pub unsafe fn corner_1(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_CORNER_1) }
+    #[inline] pub unsafe fn set_corner_1(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_CORNER_1, v) }
+    pub const OFFSET_CORNER_2: usize = 0x558;
+    #[inline] pub unsafe fn corner_2(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_CORNER_2) }
+    #[inline] pub unsafe fn set_corner_2(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_CORNER_2, v) }
+    pub const OFFSET_CORNER_3: usize = 0x55c;
+    #[inline] pub unsafe fn corner_3(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_CORNER_3) }
+    #[inline] pub unsafe fn set_corner_3(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_CORNER_3, v) }
     pub const OFFSET_UNK_560: usize = 0x560;
     #[inline] pub unsafe fn unk_560(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_560) }
     #[inline] pub unsafe fn set_unk_560(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_560, v) }
@@ -5287,6 +5360,9 @@ impl DaLiftZenShiro {
     pub const OFFSET_UNK_590: usize = 0x590;
     #[inline] pub unsafe fn unk_590(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_590) }
     #[inline] pub unsafe fn set_unk_590(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_590, v) }
+    pub const OFFSET_WANTED_KIND: usize = 0x592;
+    #[inline] pub unsafe fn wanted_kind(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_WANTED_KIND) }
+    #[inline] pub unsafe fn set_wanted_kind(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_WANTED_KIND, v) }
     pub const OFFSET_UNK_593: usize = 0x593;
     #[inline] pub unsafe fn unk_593(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_593) }
     #[inline] pub unsafe fn set_unk_593(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_593, v) }
@@ -5302,6 +5378,36 @@ impl DaLineTrain {
     /// The view of the object at `addr`.
     #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
     #[inline] pub fn as_d_actor_state(&self) -> DActorState { DActorState { addr: self.addr } }
+    pub const OFFSET_MODEL_OBJECT: usize = 0x3f0;
+    #[inline] pub unsafe fn model_object(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_MODEL_OBJECT) }
+    #[inline] pub unsafe fn set_model_object(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_MODEL_OBJECT, v) }
+    pub const OFFSET_UNK_3F4: usize = 0x3f4;
+    #[inline] pub unsafe fn unk_3f4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3F4) }
+    #[inline] pub unsafe fn set_unk_3f4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3F4, v) }
+    pub const OFFSET_ANIM_OBJECT: usize = 0x438;
+    #[inline] pub unsafe fn anim_object(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_ANIM_OBJECT) }
+    #[inline] pub unsafe fn set_anim_object(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_ANIM_OBJECT, v) }
+    pub const OFFSET_UNK_570: usize = 0x570;
+    #[inline] pub unsafe fn unk_570(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_570) }
+    #[inline] pub unsafe fn set_unk_570(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_570, v) }
+    pub const OFFSET_UNK_574: usize = 0x574;
+    #[inline] pub unsafe fn unk_574(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_574) }
+    #[inline] pub unsafe fn set_unk_574(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_574, v) }
+    pub const OFFSET_UNK_578: usize = 0x578;
+    #[inline] pub unsafe fn unk_578(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_578) }
+    #[inline] pub unsafe fn set_unk_578(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_578, v) }
+    pub const OFFSET_UNK_598: usize = 0x598;
+    #[inline] pub unsafe fn unk_598(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_598) }
+    #[inline] pub unsafe fn set_unk_598(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_598, v) }
+    pub const OFFSET_UNK_EA4: usize = 0xea4;
+    #[inline] pub unsafe fn unk_ea4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_EA4) }
+    #[inline] pub unsafe fn set_unk_ea4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_EA4, v) }
+    pub const OFFSET_UNK_EA8: usize = 0xea8;
+    #[inline] pub unsafe fn unk_ea8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_EA8) }
+    #[inline] pub unsafe fn set_unk_ea8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_EA8, v) }
+    pub const OFFSET_UNK_EEC: usize = 0xeec;
+    #[inline] pub unsafe fn unk_eec(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_EEC) }
+    #[inline] pub unsafe fn set_unk_eec(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_EEC, v) }
     pub const OFFSET_UNK_1024: usize = 0x1024;
     #[inline] pub unsafe fn unk_1024(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_1024) }
     #[inline] pub unsafe fn set_unk_1024(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_1024, v) }
@@ -5392,6 +5498,12 @@ impl DaMiniGameBalloonStick {
     /// The view of the object at `addr`.
     #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
     #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
+    pub const OFFSET_UNK_524: usize = 0x524;
+    #[inline] pub unsafe fn unk_524(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_524) }
+    #[inline] pub unsafe fn set_unk_524(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_524, v) }
+    pub const OFFSET_UNK_528: usize = 0x528;
+    #[inline] pub unsafe fn unk_528(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_528) }
+    #[inline] pub unsafe fn set_unk_528(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_528, v) }
     pub const OFFSET_UNK_52C: usize = 0x52c;
     #[inline] pub unsafe fn unk_52c(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_52C) }
     #[inline] pub unsafe fn set_unk_52c(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_52C, v) }
@@ -5434,9 +5546,18 @@ impl DaMiniGameBalloonStick {
     pub const OFFSET_UNK_588: usize = 0x588;
     #[inline] pub unsafe fn unk_588(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_588) }
     #[inline] pub unsafe fn set_unk_588(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_588, v) }
+    pub const OFFSET_UNK_58C: usize = 0x58c;
+    #[inline] pub unsafe fn unk_58c(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_58C) }
+    #[inline] pub unsafe fn set_unk_58c(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_58C, v) }
+    pub const OFFSET_UNK_5A4: usize = 0x5a4;
+    #[inline] pub unsafe fn unk_5a4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_5A4) }
+    #[inline] pub unsafe fn set_unk_5a4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_5A4, v) }
     pub const OFFSET_UNK_5AC: usize = 0x5ac;
     #[inline] pub unsafe fn unk_5ac(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_5AC) }
     #[inline] pub unsafe fn set_unk_5ac(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_5AC, v) }
+    pub const OFFSET_UNK_5F0: usize = 0x5f0;
+    #[inline] pub unsafe fn unk_5f0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_5F0) }
+    #[inline] pub unsafe fn set_unk_5f0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_5F0, v) }
 }
 
 /// `daMiniGameWireMeshMgrObj_c` : `dBase_c`
@@ -5452,6 +5573,24 @@ impl DaMiniGameWireMeshMgrObj {
     pub const OFFSET_UNK_70: usize = 0x70;
     #[inline] pub unsafe fn unk_70(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_70) }
     #[inline] pub unsafe fn set_unk_70(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_70, v) }
+    pub const OFFSET_UNK_194: usize = 0x194;
+    #[inline] pub unsafe fn unk_194(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_194) }
+    #[inline] pub unsafe fn set_unk_194(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_194, v) }
+    pub const OFFSET_UNK_198: usize = 0x198;
+    #[inline] pub unsafe fn unk_198(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_198) }
+    #[inline] pub unsafe fn set_unk_198(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_198, v) }
+    pub const OFFSET_UNK_19C: usize = 0x19c;
+    #[inline] pub unsafe fn unk_19c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_19C) }
+    #[inline] pub unsafe fn set_unk_19c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_19C, v) }
+    pub const OFFSET_UNK_1A0: usize = 0x1a0;
+    #[inline] pub unsafe fn unk_1a0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_1A0) }
+    #[inline] pub unsafe fn set_unk_1a0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_1A0, v) }
+    pub const OFFSET_UNK_1A4: usize = 0x1a4;
+    #[inline] pub unsafe fn unk_1a4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_1A4) }
+    #[inline] pub unsafe fn set_unk_1a4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_1A4, v) }
+    pub const OFFSET_UNK_1A8: usize = 0x1a8;
+    #[inline] pub unsafe fn unk_1a8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_1A8) }
+    #[inline] pub unsafe fn set_unk_1a8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_1A8, v) }
     pub const OFFSET_UNK_1D0: usize = 0x1d0;
     #[inline] pub unsafe fn unk_1d0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_1D0) }
     #[inline] pub unsafe fn set_unk_1d0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_1D0, v) }
@@ -5521,9 +5660,39 @@ impl DaMiniGameWireMeshMgrObj {
     pub const OFFSET_UNK_220: usize = 0x220;
     #[inline] pub unsafe fn unk_220(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_220) }
     #[inline] pub unsafe fn set_unk_220(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_220, v) }
+    pub const OFFSET_UNK_224: usize = 0x224;
+    #[inline] pub unsafe fn unk_224(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_224) }
+    #[inline] pub unsafe fn set_unk_224(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_224, v) }
+    pub const OFFSET_UNK_341: usize = 0x341;
+    #[inline] pub unsafe fn unk_341(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_341) }
+    #[inline] pub unsafe fn set_unk_341(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_341, v) }
     pub const OFFSET_UNK_460: usize = 0x460;
     #[inline] pub unsafe fn unk_460(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_460) }
     #[inline] pub unsafe fn set_unk_460(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_460, v) }
+    pub const OFFSET_UNK_464: usize = 0x464;
+    #[inline] pub unsafe fn unk_464(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_464) }
+    #[inline] pub unsafe fn set_unk_464(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_464, v) }
+    pub const OFFSET_UNK_578: usize = 0x578;
+    #[inline] pub unsafe fn unk_578(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_578) }
+    #[inline] pub unsafe fn set_unk_578(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_578, v) }
+    pub const OFFSET_UNK_57C: usize = 0x57c;
+    #[inline] pub unsafe fn unk_57c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_57C) }
+    #[inline] pub unsafe fn set_unk_57c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_57C, v) }
+    pub const OFFSET_UNK_580: usize = 0x580;
+    #[inline] pub unsafe fn unk_580(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_580) }
+    #[inline] pub unsafe fn set_unk_580(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_580, v) }
+    pub const OFFSET_UNK_581: usize = 0x581;
+    #[inline] pub unsafe fn unk_581(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_581) }
+    #[inline] pub unsafe fn set_unk_581(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_581, v) }
+    pub const OFFSET_UNK_584: usize = 0x584;
+    #[inline] pub unsafe fn unk_584(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_584) }
+    #[inline] pub unsafe fn set_unk_584(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_584, v) }
+    pub const OFFSET_UNK_588: usize = 0x588;
+    #[inline] pub unsafe fn unk_588(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_588) }
+    #[inline] pub unsafe fn set_unk_588(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_588, v) }
+    pub const OFFSET_UNK_58C: usize = 0x58c;
+    #[inline] pub unsafe fn unk_58c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_58C) }
+    #[inline] pub unsafe fn set_unk_58c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_58C, v) }
     pub const OFFSET_UNK_6A0: usize = 0x6a0;
     #[inline] pub unsafe fn unk_6a0(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_6A0) }
     #[inline] pub unsafe fn set_unk_6a0(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_6A0, v) }
@@ -5551,6 +5720,9 @@ impl DaMiniGameWireMesh {
     /// The view of the object at `addr`.
     #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
     #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
+    pub const OFFSET_UNK_540: usize = 0x540;
+    #[inline] pub unsafe fn unk_540(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_540) }
+    #[inline] pub unsafe fn set_unk_540(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_540, v) }
     pub const OFFSET_UNK_6E8: usize = 0x6e8;
     #[inline] pub unsafe fn unk_6e8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_6E8) }
     #[inline] pub unsafe fn set_unk_6e8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_6E8, v) }
@@ -5596,6 +5768,9 @@ impl DaMiniGameWireMesh {
     pub const OFFSET_UNK_8BF: usize = 0x8bf;
     #[inline] pub unsafe fn unk_8bf(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_8BF) }
     #[inline] pub unsafe fn set_unk_8bf(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_8BF, v) }
+    pub const OFFSET_UNK_8CC: usize = 0x8cc;
+    #[inline] pub unsafe fn unk_8cc(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_8CC) }
+    #[inline] pub unsafe fn set_unk_8cc(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_8CC, v) }
     pub const OFFSET_UNK_8FC: usize = 0x8fc;
     #[inline] pub unsafe fn unk_8fc(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_8FC) }
     #[inline] pub unsafe fn set_unk_8fc(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_8FC, v) }
@@ -6350,6 +6525,15 @@ impl DaPowBlock {
     /// The view of the object at `addr`.
     #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
     #[inline] pub fn as_d_actor_state(&self) -> DActorState { DActorState { addr: self.addr } }
+    pub const OFFSET_UNK_284: usize = 0x284;
+    #[inline] pub unsafe fn unk_284(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_284) }
+    #[inline] pub unsafe fn set_unk_284(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_284, v) }
+    pub const OFFSET_BRRES_RESOURCE: usize = 0x3ec;
+    #[inline] pub unsafe fn brres_resource(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_BRRES_RESOURCE) }
+    #[inline] pub unsafe fn set_brres_resource(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_BRRES_RESOURCE, v) }
+    pub const OFFSET_MODEL_CLIP: usize = 0x430;
+    #[inline] pub unsafe fn model_clip(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_MODEL_CLIP) }
+    #[inline] pub unsafe fn set_model_clip(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_MODEL_CLIP, v) }
     pub const OFFSET_UNK_468: usize = 0x468;
     #[inline] pub unsafe fn unk_468(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_468) }
     #[inline] pub unsafe fn set_unk_468(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_468, v) }
@@ -6404,6 +6588,9 @@ impl DaPowBlock {
     pub const OFFSET_UNK_4C4: usize = 0x4c4;
     #[inline] pub unsafe fn unk_4c4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_4C4) }
     #[inline] pub unsafe fn set_unk_4c4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_4C4, v) }
+    pub const OFFSET_CHILD_LIST: usize = 0x4d8;
+    #[inline] pub unsafe fn child_list(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_CHILD_LIST) }
+    #[inline] pub unsafe fn set_child_list(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_CHILD_LIST, v) }
     pub const OFFSET_UNK_59C: usize = 0x59c;
     #[inline] pub unsafe fn unk_59c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_59C) }
     #[inline] pub unsafe fn set_unk_59c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_59C, v) }
@@ -6425,6 +6612,21 @@ impl DaPropBlock {
     /// The view of the object at `addr`.
     #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
     #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
+    pub const OFFSET_UNK_284: usize = 0x284;
+    #[inline] pub unsafe fn unk_284(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_284) }
+    #[inline] pub unsafe fn set_unk_284(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_284, v) }
+    pub const OFFSET_UNK_524: usize = 0x524;
+    #[inline] pub unsafe fn unk_524(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_524) }
+    #[inline] pub unsafe fn set_unk_524(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_524, v) }
+    pub const OFFSET_SELF_BACKREF: usize = 0x528;
+    #[inline] pub unsafe fn self_backref(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_SELF_BACKREF) }
+    #[inline] pub unsafe fn set_self_backref(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_SELF_BACKREF, v) }
+    pub const OFFSET_BRRES_RESOURCE: usize = 0x548;
+    #[inline] pub unsafe fn brres_resource(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_BRRES_RESOURCE) }
+    #[inline] pub unsafe fn set_brres_resource(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_BRRES_RESOURCE, v) }
+    pub const OFFSET_UNK_58C: usize = 0x58c;
+    #[inline] pub unsafe fn unk_58c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_58C) }
+    #[inline] pub unsafe fn set_unk_58c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_58C, v) }
     pub const OFFSET_UNK_5CC: usize = 0x5cc;
     #[inline] pub unsafe fn unk_5cc(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_5CC) }
     #[inline] pub unsafe fn set_unk_5cc(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_5CC, v) }
@@ -6437,27 +6639,60 @@ impl DaPropBlock {
     pub const OFFSET_UNK_818: usize = 0x818;
     #[inline] pub unsafe fn unk_818(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_818) }
     #[inline] pub unsafe fn set_unk_818(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_818, v) }
+    pub const OFFSET_UNK_81C: usize = 0x81c;
+    #[inline] pub unsafe fn unk_81c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_81C) }
+    #[inline] pub unsafe fn set_unk_81c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_81C, v) }
+    pub const OFFSET_UNK_820: usize = 0x820;
+    #[inline] pub unsafe fn unk_820(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_820) }
+    #[inline] pub unsafe fn set_unk_820(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_820, v) }
     pub const OFFSET_UNK_824: usize = 0x824;
     #[inline] pub unsafe fn unk_824(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_824) }
     #[inline] pub unsafe fn set_unk_824(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_824, v) }
+    pub const OFFSET_UNK_828: usize = 0x828;
+    #[inline] pub unsafe fn unk_828(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_828) }
+    #[inline] pub unsafe fn set_unk_828(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_828, v) }
+    pub const OFFSET_UNK_82C: usize = 0x82c;
+    #[inline] pub unsafe fn unk_82c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_82C) }
+    #[inline] pub unsafe fn set_unk_82c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_82C, v) }
+    pub const OFFSET_UNK_830: usize = 0x830;
+    #[inline] pub unsafe fn unk_830(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_830) }
+    #[inline] pub unsafe fn set_unk_830(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_830, v) }
     pub const OFFSET_UNK_834: usize = 0x834;
     #[inline] pub unsafe fn unk_834(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_834) }
     #[inline] pub unsafe fn set_unk_834(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_834, v) }
+    pub const OFFSET_UNK_838: usize = 0x838;
+    #[inline] pub unsafe fn unk_838(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_838) }
+    #[inline] pub unsafe fn set_unk_838(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_838, v) }
+    pub const OFFSET_UNK_83C: usize = 0x83c;
+    #[inline] pub unsafe fn unk_83c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_83C) }
+    #[inline] pub unsafe fn set_unk_83c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_83C, v) }
+    pub const OFFSET_UNK_840: usize = 0x840;
+    #[inline] pub unsafe fn unk_840(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_840) }
+    #[inline] pub unsafe fn set_unk_840(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_840, v) }
     pub const OFFSET_UNK_844: usize = 0x844;
     #[inline] pub unsafe fn unk_844(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_844) }
     #[inline] pub unsafe fn set_unk_844(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_844, v) }
     pub const OFFSET_UNK_848: usize = 0x848;
     #[inline] pub unsafe fn unk_848(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_848) }
     #[inline] pub unsafe fn set_unk_848(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_848, v) }
+    pub const OFFSET_SCALE_X: usize = 0x84c;
+    #[inline] pub unsafe fn scale_x(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_SCALE_X) }
+    #[inline] pub unsafe fn set_scale_x(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_SCALE_X, v) }
     pub const OFFSET_UNK_850: usize = 0x850;
     #[inline] pub unsafe fn unk_850(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_850) }
     #[inline] pub unsafe fn set_unk_850(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_850, v) }
+    pub const OFFSET_UNK_85C: usize = 0x85c;
+    #[inline] pub unsafe fn unk_85c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_85C) }
+    #[inline] pub unsafe fn set_unk_85c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_85C, v) }
     pub const OFFSET_UNK_864: usize = 0x864;
     #[inline] pub unsafe fn unk_864(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_864) }
     #[inline] pub unsafe fn set_unk_864(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_864, v) }
     pub const OFFSET_UNK_868: usize = 0x868;
     #[inline] pub unsafe fn unk_868(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_868) }
     #[inline] pub unsafe fn set_unk_868(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_868, v) }
+    pub const OFFSET_UNK_86C: usize = 0x86c;
+    #[inline] pub unsafe fn unk_86c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_86C) }
+    #[inline] pub unsafe fn set_unk_86c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_86C, v) }
     pub const OFFSET_UNK_870: usize = 0x870;
     #[inline] pub unsafe fn unk_870(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_870) }
     #[inline] pub unsafe fn set_unk_870(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_870, v) }
@@ -6479,6 +6714,9 @@ impl DaPropBlock {
     pub const OFFSET_UNK_888: usize = 0x888;
     #[inline] pub unsafe fn unk_888(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_888) }
     #[inline] pub unsafe fn set_unk_888(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_888, v) }
+    pub const OFFSET_UNK_88C: usize = 0x88c;
+    #[inline] pub unsafe fn unk_88c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_88C) }
+    #[inline] pub unsafe fn set_unk_88c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_88C, v) }
 }
 
 /// `daPyDemoMng_c`
@@ -6977,6 +7215,12 @@ impl DaWaterLift {
     /// The view of the object at `addr`.
     #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
     #[inline] pub fn as_d_actor_state(&self) -> DActorState { DActorState { addr: self.addr } }
+    pub const OFFSET_UNK_3D0: usize = 0x3d0;
+    #[inline] pub unsafe fn unk_3d0(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_3D0) }
+    #[inline] pub unsafe fn set_unk_3d0(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_3D0, v) }
+    pub const OFFSET_UNK_3F0: usize = 0x3f0;
+    #[inline] pub unsafe fn unk_3f0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3F0) }
+    #[inline] pub unsafe fn set_unk_3f0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3F0, v) }
     pub const OFFSET_UNK_568: usize = 0x568;
     #[inline] pub unsafe fn unk_568(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_568) }
     #[inline] pub unsafe fn set_unk_568(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_568, v) }
@@ -18957,6 +19201,1462 @@ impl TexQuadSparks {
     #[inline] pub fn unk_580_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_580 as u32 }
 }
 
+/// `dAcCursor_c` : `dBase_c`
+#[derive(Clone, Copy)]
+pub struct DAcCursor { pub addr: u32 }
+impl DAcCursor {
+    pub const SIZE: usize = 0x60c;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_base(&self) -> DBase { DBase { addr: self.addr } }
+}
+
+/// `dBlockMng_c`
+#[derive(Clone, Copy)]
+pub struct DBlockMng { pub addr: u32 }
+impl DBlockMng {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+}
+
+/// `dCaptureCoin_c`
+#[derive(Clone, Copy)]
+pub struct DCaptureCoin { pub addr: u32 }
+impl DCaptureCoin {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+}
+
+/// `dCollectionCoinBase_c`
+#[derive(Clone, Copy)]
+pub struct DCollectionCoinBase { pub addr: u32 }
+impl DCollectionCoinBase {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_A8: usize = 0xa8;
+    #[inline] pub unsafe fn unk_a8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_A8) }
+    #[inline] pub unsafe fn set_unk_a8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_A8, v) }
+    pub const OFFSET_UNK_124: usize = 0x124;
+    #[inline] pub unsafe fn unk_124(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_124) }
+    #[inline] pub unsafe fn set_unk_124(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_124, v) }
+    pub const OFFSET_UNK_238: usize = 0x238;
+    #[inline] pub unsafe fn unk_238(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_238) }
+    #[inline] pub unsafe fn set_unk_238(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_238, v) }
+    pub const OFFSET_UNK_23C: usize = 0x23c;
+    #[inline] pub unsafe fn unk_23c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_23C) }
+    #[inline] pub unsafe fn set_unk_23c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_23C, v) }
+    pub const OFFSET_UNK_270: usize = 0x270;
+    #[inline] pub unsafe fn unk_270(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_270) }
+    #[inline] pub unsafe fn set_unk_270(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_270, v) }
+    pub const OFFSET_UNK_271: usize = 0x271;
+    #[inline] pub unsafe fn unk_271(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_271) }
+    #[inline] pub unsafe fn set_unk_271(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_271, v) }
+}
+
+/// `dCollectionCoinDate_c`
+#[derive(Clone, Copy)]
+pub struct DCollectionCoinDate { pub addr: u32 }
+impl DCollectionCoinDate {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_284: usize = 0x284;
+    #[inline] pub unsafe fn unk_284(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_UNK_284) }
+    #[inline] pub unsafe fn set_unk_284(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_UNK_284, v) }
+    pub const OFFSET_UNK_288: usize = 0x288;
+    #[inline] pub unsafe fn unk_288(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_288) }
+    #[inline] pub unsafe fn set_unk_288(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_288, v) }
+}
+
+/// `dCollectionCoin_c`
+#[derive(Clone, Copy)]
+pub struct DCollectionCoin { pub addr: u32 }
+impl DCollectionCoin {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_7C: usize = 0x7c;
+    #[inline] pub unsafe fn unk_7c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_7C) }
+    #[inline] pub unsafe fn set_unk_7c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_7C, v) }
+    pub const OFFSET_UNK_80: usize = 0x80;
+    #[inline] pub unsafe fn unk_80(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_80) }
+    #[inline] pub unsafe fn set_unk_80(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_80, v) }
+    pub const OFFSET_UNK_84: usize = 0x84;
+    #[inline] pub unsafe fn unk_84(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_84) }
+    #[inline] pub unsafe fn set_unk_84(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_84, v) }
+    pub const OFFSET_UNK_88: usize = 0x88;
+    #[inline] pub unsafe fn unk_88(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_88) }
+    #[inline] pub unsafe fn set_unk_88(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_88, v) }
+    pub const OFFSET_UNK_8C: usize = 0x8c;
+    #[inline] pub unsafe fn unk_8c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_8C) }
+    #[inline] pub unsafe fn set_unk_8c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_8C, v) }
+    pub const OFFSET_UNK_90: usize = 0x90;
+    #[inline] pub unsafe fn unk_90(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_90) }
+    #[inline] pub unsafe fn set_unk_90(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_90, v) }
+    pub const OFFSET_UNK_94: usize = 0x94;
+    #[inline] pub unsafe fn unk_94(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_94) }
+    #[inline] pub unsafe fn set_unk_94(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_94, v) }
+    pub const OFFSET_UNK_98: usize = 0x98;
+    #[inline] pub unsafe fn unk_98(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_98) }
+    #[inline] pub unsafe fn set_unk_98(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_98, v) }
+    pub const OFFSET_UNK_9C: usize = 0x9c;
+    #[inline] pub unsafe fn unk_9c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_9C) }
+    #[inline] pub unsafe fn set_unk_9c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_9C, v) }
+    pub const OFFSET_UNK_A0: usize = 0xa0;
+    #[inline] pub unsafe fn unk_a0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_A0) }
+    #[inline] pub unsafe fn set_unk_a0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_A0, v) }
+    pub const OFFSET_UNK_A4: usize = 0xa4;
+    #[inline] pub unsafe fn unk_a4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_A4) }
+    #[inline] pub unsafe fn set_unk_a4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_A4, v) }
+    pub const OFFSET_UNK_A8: usize = 0xa8;
+    #[inline] pub unsafe fn unk_a8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_A8) }
+    #[inline] pub unsafe fn set_unk_a8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_A8, v) }
+    pub const OFFSET_UNK_420: usize = 0x420;
+    #[inline] pub unsafe fn unk_420(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_420) }
+    #[inline] pub unsafe fn set_unk_420(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_420, v) }
+    pub const OFFSET_UNK_424: usize = 0x424;
+    #[inline] pub unsafe fn unk_424(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_424) }
+    #[inline] pub unsafe fn set_unk_424(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_424, v) }
+    pub const OFFSET_UNK_428: usize = 0x428;
+    #[inline] pub unsafe fn unk_428(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_428) }
+    #[inline] pub unsafe fn set_unk_428(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_428, v) }
+    pub const OFFSET_UNK_42C: usize = 0x42c;
+    #[inline] pub unsafe fn unk_42c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_42C) }
+    #[inline] pub unsafe fn set_unk_42c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_42C, v) }
+    pub const OFFSET_UNK_430: usize = 0x430;
+    #[inline] pub unsafe fn unk_430(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_430) }
+    #[inline] pub unsafe fn set_unk_430(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_430, v) }
+    pub const OFFSET_UNK_434: usize = 0x434;
+    #[inline] pub unsafe fn unk_434(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_434) }
+    #[inline] pub unsafe fn set_unk_434(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_434, v) }
+    pub const OFFSET_UNK_B4C: usize = 0xb4c;
+    #[inline] pub unsafe fn unk_b4c(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_B4C) }
+    #[inline] pub unsafe fn set_unk_b4c(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_B4C, v) }
+    pub const OFFSET_UNK_B4F: usize = 0xb4f;
+    #[inline] pub unsafe fn unk_b4f(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_B4F) }
+    #[inline] pub unsafe fn set_unk_b4f(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_B4F, v) }
+    pub const OFFSET_UNK_B50: usize = 0xb50;
+    #[inline] pub unsafe fn unk_b50(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_B50) }
+    #[inline] pub unsafe fn set_unk_b50(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_B50, v) }
+}
+
+/// `dKinokoliftDr_c`
+#[derive(Clone, Copy)]
+pub struct DKinokoliftDr { pub addr: u32 }
+impl DKinokoliftDr {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_DFC: usize = 0xdfc;
+    #[inline] pub unsafe fn unk_dfc(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_DFC) }
+    #[inline] pub unsafe fn set_unk_dfc(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_DFC, v) }
+    pub const OFFSET_UNK_E00: usize = 0xe00;
+    #[inline] pub unsafe fn unk_e00(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_E00) }
+    #[inline] pub unsafe fn set_unk_e00(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_E00, v) }
+}
+
+/// `dLiftAllhitDraw2_c`
+#[derive(Clone, Copy)]
+pub struct DLiftAllhitDraw2 { pub addr: u32 }
+impl DLiftAllhitDraw2 {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_453C: usize = 0x453c;
+    #[inline] pub unsafe fn unk_453c(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_453C) }
+    #[inline] pub unsafe fn set_unk_453c(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_453C, v) }
+    pub const OFFSET_UNK_4540: usize = 0x4540;
+    #[inline] pub unsafe fn unk_4540(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_4540) }
+    #[inline] pub unsafe fn set_unk_4540(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_4540, v) }
+    pub const OFFSET_UNK_4544: usize = 0x4544;
+    #[inline] pub unsafe fn unk_4544(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_4544) }
+    #[inline] pub unsafe fn set_unk_4544(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_4544, v) }
+    pub const OFFSET_UNK_4548: usize = 0x4548;
+    #[inline] pub unsafe fn unk_4548(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_4548) as i16 }
+    #[inline] pub unsafe fn set_unk_4548(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_4548, v as u16) }
+    pub const OFFSET_UNK_454A: usize = 0x454a;
+    #[inline] pub unsafe fn unk_454a(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_454A) }
+    #[inline] pub unsafe fn set_unk_454a(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_454A, v) }
+    pub const OFFSET_UNK_454B: usize = 0x454b;
+    #[inline] pub unsafe fn unk_454b(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_454B) }
+    #[inline] pub unsafe fn set_unk_454b(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_454B, v) }
+    pub const OFFSET_UNK_454C: usize = 0x454c;
+    #[inline] pub unsafe fn unk_454c(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_454C) }
+    #[inline] pub unsafe fn set_unk_454c(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_454C, v) }
+}
+
+/// `dLiftAppear_c`
+#[derive(Clone, Copy)]
+pub struct DLiftAppear { pub addr: u32 }
+impl DLiftAppear {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+}
+
+/// `dMdActor_c` : `dBaseActor_c`
+#[derive(Clone, Copy)]
+pub struct DMdActor { pub addr: u32 }
+impl DMdActor {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_base_actor(&self) -> DBaseActor { DBaseActor { addr: self.addr } }
+}
+
+/// `dStockItemShadow_c`
+#[derive(Clone, Copy)]
+pub struct DStockItemShadow { pub addr: u32 }
+impl DStockItemShadow {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_78: usize = 0x78;
+    #[inline] pub unsafe fn unk_78(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_78) }
+    #[inline] pub unsafe fn set_unk_78(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_78, v) }
+    pub const OFFSET_UNK_208: usize = 0x208;
+    #[inline] pub unsafe fn unk_208(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_208) }
+    #[inline] pub unsafe fn set_unk_208(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_208, v) }
+    pub const OFFSET_UNK_260: usize = 0x260;
+    #[inline] pub unsafe fn unk_260(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_260) }
+    #[inline] pub unsafe fn set_unk_260(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_260, v) }
+    pub const OFFSET_UNK_261: usize = 0x261;
+    #[inline] pub unsafe fn unk_261(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_261) }
+    #[inline] pub unsafe fn set_unk_261(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_261, v) }
+}
+
+/// `dStockItem_c` : `dBase_c`
+#[derive(Clone, Copy)]
+pub struct DStockItem { pub addr: u32 }
+impl DStockItem {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_base(&self) -> DBase { DBase { addr: self.addr } }
+    pub const OFFSET_LAYOUT_CONTEXT: usize = 0x74;
+    #[inline] pub fn layout_context_addr(&self) -> u32 { self.addr + Self::OFFSET_LAYOUT_CONTEXT as u32 }
+    pub const OFFSET_LAYOUT_VTABLE: usize = 0x7c;
+    #[inline] pub unsafe fn layout_vtable(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_LAYOUT_VTABLE) }
+    #[inline] pub unsafe fn set_layout_vtable(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_LAYOUT_VTABLE, v) }
+    pub const OFFSET_UNK_80: usize = 0x80;
+    #[inline] pub unsafe fn unk_80(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_80) }
+    #[inline] pub unsafe fn set_unk_80(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_80, v) }
+    pub const OFFSET_INTERFACE: usize = 0x20c;
+    #[inline] pub fn interface_addr(&self) -> u32 { self.addr + Self::OFFSET_INTERFACE as u32 }
+    pub const OFFSET_UNK_210: usize = 0x210;
+    #[inline] pub unsafe fn unk_210(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_210) }
+    #[inline] pub unsafe fn set_unk_210(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_210, v) }
+    pub const OFFSET_UNK_214: usize = 0x214;
+    #[inline] pub unsafe fn unk_214(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_214) }
+    #[inline] pub unsafe fn set_unk_214(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_214, v) }
+    pub const OFFSET_UNK_218: usize = 0x218;
+    #[inline] pub unsafe fn unk_218(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_218) }
+    #[inline] pub unsafe fn set_unk_218(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_218, v) }
+    pub const OFFSET_SELF_POINTER: usize = 0x21c;
+    #[inline] pub unsafe fn self_pointer(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_SELF_POINTER) }
+    #[inline] pub unsafe fn set_self_pointer(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_SELF_POINTER, v) }
+    pub const OFFSET_UNK_220: usize = 0x220;
+    #[inline] pub unsafe fn unk_220(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_220) }
+    #[inline] pub unsafe fn set_unk_220(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_220, v) }
+    pub const OFFSET_INTERFACE_WRAPPER: usize = 0x224;
+    #[inline] pub fn interface_wrapper_addr(&self) -> u32 { self.addr + Self::OFFSET_INTERFACE_WRAPPER as u32 }
+    pub const OFFSET_ROOT_PANE: usize = 0x248;
+    #[inline] pub unsafe fn root_pane(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_ROOT_PANE) }
+    #[inline] pub unsafe fn set_root_pane(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_ROOT_PANE, v) }
+    pub const OFFSET_USE_PANE: usize = 0x24c;
+    #[inline] pub fn use_pane_addr(&self) -> u32 { self.addr + Self::OFFSET_USE_PANE as u32 }
+    pub const OFFSET_ICON_PANE: usize = 0x284;
+    #[inline] pub fn icon_pane_addr(&self) -> u32 { self.addr + Self::OFFSET_ICON_PANE as u32 }
+    pub const OFFSET_PLAYER_ACTOR: usize = 0x2e4;
+    #[inline] pub fn player_actor_addr(&self) -> u32 { self.addr + Self::OFFSET_PLAYER_ACTOR as u32 }
+    pub const OFFSET_SLOT_RECORD: usize = 0x2f4;
+    #[inline] pub fn slot_record_addr(&self) -> u32 { self.addr + Self::OFFSET_SLOT_RECORD as u32 }
+    pub const OFFSET_MODEL_BLOCK: usize = 0x310;
+    #[inline] pub unsafe fn model_block(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_MODEL_BLOCK) }
+    #[inline] pub unsafe fn set_model_block(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_MODEL_BLOCK, v) }
+    pub const OFFSET_SCROLL_DIRECTION: usize = 0x314;
+    #[inline] pub unsafe fn scroll_direction(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_SCROLL_DIRECTION) }
+    #[inline] pub unsafe fn set_scroll_direction(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_SCROLL_DIRECTION, v) }
+    pub const OFFSET_QUERY_KIND: usize = 0x328;
+    #[inline] pub unsafe fn query_kind(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_QUERY_KIND) }
+    #[inline] pub unsafe fn set_query_kind(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_QUERY_KIND, v) }
+    pub const OFFSET_ITEM_ELEMENT_ARRAY: usize = 0x32c;
+    #[inline] pub fn item_element_array_addr(&self) -> u32 { self.addr + Self::OFFSET_ITEM_ELEMENT_ARRAY as u32 }
+    pub const OFFSET_ITEM_ELEMENT: usize = 0x77c;
+    #[inline] pub unsafe fn item_element(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_ITEM_ELEMENT) }
+    #[inline] pub unsafe fn set_item_element(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_ITEM_ELEMENT, v) }
+    pub const OFFSET_PLAYER_SLOT: usize = 0x890;
+    #[inline] pub fn player_slot_addr(&self) -> u32 { self.addr + Self::OFFSET_PLAYER_SLOT as u32 }
+    pub const OFFSET_SELECTED_COLUMN: usize = 0x8a0;
+    #[inline] pub unsafe fn selected_column(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_SELECTED_COLUMN) }
+    #[inline] pub unsafe fn set_selected_column(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_SELECTED_COLUMN, v) }
+    pub const OFFSET_COMMITTED_COLUMN: usize = 0x8a4;
+    #[inline] pub unsafe fn committed_column(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_COMMITTED_COLUMN) }
+    #[inline] pub unsafe fn set_committed_column(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_COMMITTED_COLUMN, v) }
+    pub const OFFSET_CONFIRM_COOLDOWN: usize = 0x8a8;
+    #[inline] pub unsafe fn confirm_cooldown(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_CONFIRM_COOLDOWN) }
+    #[inline] pub unsafe fn set_confirm_cooldown(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_CONFIRM_COOLDOWN, v) }
+    pub const OFFSET_REPEAT_COUNTER: usize = 0x8ac;
+    #[inline] pub unsafe fn repeat_counter(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_REPEAT_COUNTER) }
+    #[inline] pub unsafe fn set_repeat_counter(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_REPEAT_COUNTER, v) }
+    pub const OFFSET_USED_SLOT_COUNT: usize = 0x8b0;
+    #[inline] pub unsafe fn used_slot_count(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_USED_SLOT_COUNT) }
+    #[inline] pub unsafe fn set_used_slot_count(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_USED_SLOT_COUNT, v) }
+    pub const OFFSET_ITEM_SLOT_WORD: usize = 0x8b4;
+    #[inline] pub fn item_slot_word_addr(&self) -> u32 { self.addr + Self::OFFSET_ITEM_SLOT_WORD as u32 }
+    pub const OFFSET_CACHED_COLUMN: usize = 0x8d0;
+    #[inline] pub unsafe fn cached_column(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_CACHED_COLUMN) }
+    #[inline] pub unsafe fn set_cached_column(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_CACHED_COLUMN, v) }
+    pub const OFFSET_ANIM_LATCH: usize = 0x8d4;
+    #[inline] pub unsafe fn anim_latch(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_ANIM_LATCH) }
+    #[inline] pub unsafe fn set_anim_latch(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_ANIM_LATCH, v) }
+    pub const OFFSET_PLAYER_ACTIVE: usize = 0x8d8;
+    #[inline] pub fn player_active_addr(&self) -> u32 { self.addr + Self::OFFSET_PLAYER_ACTIVE as u32 }
+    pub const OFFSET_WINDOW_INITIALISED: usize = 0x8dc;
+    #[inline] pub unsafe fn window_initialised(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_WINDOW_INITIALISED) }
+    #[inline] pub unsafe fn set_window_initialised(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_WINDOW_INITIALISED, v) }
+    pub const OFFSET_WINDOW_ACTIVE: usize = 0x8dd;
+    #[inline] pub unsafe fn window_active(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_WINDOW_ACTIVE) }
+    #[inline] pub unsafe fn set_window_active(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_WINDOW_ACTIVE, v) }
+    pub const OFFSET_SUCCESSION_FLAG: usize = 0x8de;
+    #[inline] pub unsafe fn succession_flag(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_SUCCESSION_FLAG) }
+    #[inline] pub unsafe fn set_succession_flag(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_SUCCESSION_FLAG, v) }
+}
+
+/// `d_basesNP`
+#[derive(Clone, Copy)]
+pub struct DBasesNP { pub addr: u32 }
+impl DBasesNP {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_AC: usize = 0xac;
+    #[inline] pub unsafe fn unk_ac(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_AC) }
+    #[inline] pub unsafe fn set_unk_ac(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_AC, v) }
+    pub const OFFSET_UNK_B0: usize = 0xb0;
+    #[inline] pub unsafe fn unk_b0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_B0) }
+    #[inline] pub unsafe fn set_unk_b0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_B0, v) }
+    pub const OFFSET_UNK_B4: usize = 0xb4;
+    #[inline] pub unsafe fn unk_b4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_B4) }
+    #[inline] pub unsafe fn set_unk_b4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_B4, v) }
+    pub const OFFSET_UNK_102: usize = 0x102;
+    #[inline] pub unsafe fn unk_102(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_102) }
+    #[inline] pub unsafe fn set_unk_102(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_102, v) }
+    pub const OFFSET_UNK_108: usize = 0x108;
+    #[inline] pub unsafe fn unk_108(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_108) }
+    #[inline] pub unsafe fn set_unk_108(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_108, v) }
+    pub const OFFSET_UNK_128: usize = 0x128;
+    #[inline] pub unsafe fn unk_128(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_128) }
+    #[inline] pub unsafe fn set_unk_128(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_128, v) }
+    pub const OFFSET_UNK_12C: usize = 0x12c;
+    #[inline] pub unsafe fn unk_12c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_12C) }
+    #[inline] pub unsafe fn set_unk_12c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_12C, v) }
+    pub const OFFSET_UNK_130: usize = 0x130;
+    #[inline] pub unsafe fn unk_130(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_130) }
+    #[inline] pub unsafe fn set_unk_130(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_130, v) }
+    pub const OFFSET_UNK_134: usize = 0x134;
+    #[inline] pub unsafe fn unk_134(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_134) }
+    #[inline] pub unsafe fn set_unk_134(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_134, v) }
+    pub const OFFSET_UNK_1D8: usize = 0x1d8;
+    #[inline] pub unsafe fn unk_1d8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_1D8) }
+    #[inline] pub unsafe fn set_unk_1d8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_1D8, v) }
+    pub const OFFSET_UNK_1DC: usize = 0x1dc;
+    #[inline] pub unsafe fn unk_1dc(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_1DC) }
+    #[inline] pub unsafe fn set_unk_1dc(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_1DC, v) }
+    pub const OFFSET_UNK_1E0: usize = 0x1e0;
+    #[inline] pub unsafe fn unk_1e0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_1E0) }
+    #[inline] pub unsafe fn set_unk_1e0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_1E0, v) }
+    pub const OFFSET_UNK_274: usize = 0x274;
+    #[inline] pub unsafe fn unk_274(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_UNK_274) }
+    #[inline] pub unsafe fn set_unk_274(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_UNK_274, v) }
+    pub const OFFSET_UNK_278: usize = 0x278;
+    #[inline] pub unsafe fn unk_278(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_278) }
+    #[inline] pub unsafe fn set_unk_278(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_278, v) }
+    pub const OFFSET_UNK_27C: usize = 0x27c;
+    #[inline] pub unsafe fn unk_27c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_27C) }
+    #[inline] pub unsafe fn set_unk_27c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_27C, v) }
+    pub const OFFSET_UNK_280: usize = 0x280;
+    #[inline] pub unsafe fn unk_280(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_280) }
+    #[inline] pub unsafe fn set_unk_280(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_280, v) }
+    pub const OFFSET_UNK_284: usize = 0x284;
+    #[inline] pub unsafe fn unk_284(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_284) }
+    #[inline] pub unsafe fn set_unk_284(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_284, v) }
+    pub const OFFSET_UNK_2B5: usize = 0x2b5;
+    #[inline] pub unsafe fn unk_2b5(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_2B5) }
+    #[inline] pub unsafe fn set_unk_2b5(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_2B5, v) }
+    pub const OFFSET_UNK_394: usize = 0x394;
+    #[inline] pub unsafe fn unk_394(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_394) }
+    #[inline] pub unsafe fn set_unk_394(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_394, v) }
+    pub const OFFSET_UNK_530: usize = 0x530;
+    #[inline] pub unsafe fn unk_530(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_530) }
+    #[inline] pub unsafe fn set_unk_530(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_530, v) }
+    pub const OFFSET_UNK_5FC: usize = 0x5fc;
+    #[inline] pub unsafe fn unk_5fc(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_5FC) }
+    #[inline] pub unsafe fn set_unk_5fc(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_5FC, v) }
+    pub const OFFSET_UNK_2528: usize = 0x2528;
+    #[inline] pub unsafe fn unk_2528(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_2528) }
+    #[inline] pub unsafe fn set_unk_2528(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_2528, v) }
+    pub const OFFSET_UNK_338C: usize = 0x338c;
+    #[inline] pub unsafe fn unk_338c(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_UNK_338C) }
+    #[inline] pub unsafe fn set_unk_338c(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_UNK_338C, v) }
+    pub const OFFSET_UNK_3390: usize = 0x3390;
+    #[inline] pub unsafe fn unk_3390(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_UNK_3390) }
+    #[inline] pub unsafe fn set_unk_3390(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_UNK_3390, v) }
+    pub const OFFSET_UNK_9B34: usize = 0x9b34;
+    #[inline] pub unsafe fn unk_9b34(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_9B34) }
+    #[inline] pub unsafe fn set_unk_9b34(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_9B34, v) }
+    pub const OFFSET_UNK_1A4B0: usize = 0x1a4b0;
+    #[inline] pub unsafe fn unk_1a4b0(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_1A4B0) }
+    #[inline] pub unsafe fn set_unk_1a4b0(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_1A4B0, v) }
+    pub const OFFSET_UNK_1A4B8: usize = 0x1a4b8;
+    #[inline] pub unsafe fn unk_1a4b8(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_1A4B8) }
+    #[inline] pub unsafe fn set_unk_1a4b8(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_1A4B8, v) }
+    pub const OFFSET_UNK_1A4EC: usize = 0x1a4ec;
+    #[inline] pub unsafe fn unk_1a4ec(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_1A4EC) }
+    #[inline] pub unsafe fn set_unk_1a4ec(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_1A4EC, v) }
+}
+
+/// `daAwa_c` : `dActor_c`
+#[derive(Clone, Copy)]
+pub struct DaAwa { pub addr: u32 }
+impl DaAwa {
+    pub const SIZE: usize = 0x440;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor(&self) -> DActor { DActor { addr: self.addr } }
+    pub const OFFSET_UNK_3B0: usize = 0x3b0;
+    #[inline] pub unsafe fn unk_3b0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3B0) }
+    #[inline] pub unsafe fn set_unk_3b0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3B0, v) }
+}
+
+/// `daBarnarMgr_c`
+#[derive(Clone, Copy)]
+pub struct DaBarnarMgr { pub addr: u32 }
+impl DaBarnarMgr {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_394: usize = 0x394;
+    #[inline] pub unsafe fn unk_394(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_394) }
+    #[inline] pub unsafe fn set_unk_394(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_394, v) }
+    pub const OFFSET_UNK_3A0: usize = 0x3a0;
+    #[inline] pub unsafe fn unk_3a0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3A0) }
+    #[inline] pub unsafe fn set_unk_3a0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3A0, v) }
+    pub const OFFSET_UNK_3A4: usize = 0x3a4;
+    #[inline] pub unsafe fn unk_3a4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3A4) }
+    #[inline] pub unsafe fn set_unk_3a4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3A4, v) }
+}
+
+/// `daBgCenter_c` : `dActor_c`
+#[derive(Clone, Copy)]
+pub struct DaBgCenter { pub addr: u32 }
+impl DaBgCenter {
+    pub const SIZE: usize = 0x398;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor(&self) -> DActor { DActor { addr: self.addr } }
+}
+
+/// `daBgmInterlockingDummyBlockMgr_c` : `dActor_c`
+#[derive(Clone, Copy)]
+pub struct DaBgmInterlockingDummyBlockMgr { pub addr: u32 }
+impl DaBgmInterlockingDummyBlockMgr {
+    pub const SIZE: usize = 0x400;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor(&self) -> DActor { DActor { addr: self.addr } }
+    pub const OFFSET_UNK_394: usize = 0x394;
+    #[inline] pub unsafe fn unk_394(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_394) }
+    #[inline] pub unsafe fn set_unk_394(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_394, v) }
+    pub const OFFSET_UNK_398: usize = 0x398;
+    #[inline] pub unsafe fn unk_398(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_398) }
+    #[inline] pub unsafe fn set_unk_398(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_398, v) }
+    pub const OFFSET_UNK_39C: usize = 0x39c;
+    #[inline] pub unsafe fn unk_39c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_39C) }
+    #[inline] pub unsafe fn set_unk_39c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_39C, v) }
+    pub const OFFSET_UNK_3A0: usize = 0x3a0;
+    #[inline] pub unsafe fn unk_3a0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3A0) }
+    #[inline] pub unsafe fn set_unk_3a0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3A0, v) }
+    pub const OFFSET_SELF_PTR: usize = 0x3a4;
+    #[inline] pub unsafe fn self_ptr(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_SELF_PTR) }
+    #[inline] pub unsafe fn set_self_ptr(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_SELF_PTR, v) }
+    pub const OFFSET_UNK_3A8: usize = 0x3a8;
+    #[inline] pub unsafe fn unk_3a8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3A8) }
+    #[inline] pub unsafe fn set_unk_3a8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3A8, v) }
+    pub const OFFSET_UNK_3E0: usize = 0x3e0;
+    #[inline] pub unsafe fn unk_3e0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3E0) }
+    #[inline] pub unsafe fn set_unk_3e0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3E0, v) }
+    pub const OFFSET_UNK_3E4: usize = 0x3e4;
+    #[inline] pub unsafe fn unk_3e4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3E4) }
+    #[inline] pub unsafe fn set_unk_3e4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3E4, v) }
+    pub const OFFSET_UNK_3E8: usize = 0x3e8;
+    #[inline] pub unsafe fn unk_3e8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3E8) }
+    #[inline] pub unsafe fn set_unk_3e8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3E8, v) }
+    pub const OFFSET_CLIP_SPEED_0: usize = 0x3ec;
+    #[inline] pub unsafe fn clip_speed_0(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_CLIP_SPEED_0) }
+    #[inline] pub unsafe fn set_clip_speed_0(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_CLIP_SPEED_0, v) }
+    pub const OFFSET_CLIP_SPEED_1: usize = 0x3f0;
+    #[inline] pub unsafe fn clip_speed_1(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_CLIP_SPEED_1) }
+    #[inline] pub unsafe fn set_clip_speed_1(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_CLIP_SPEED_1, v) }
+    pub const OFFSET_HAND_SUB0: usize = 0x3f4;
+    #[inline] pub unsafe fn hand_sub0(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_HAND_SUB0) }
+    #[inline] pub unsafe fn set_hand_sub0(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_HAND_SUB0, v) }
+    pub const OFFSET_HAND_SUB1: usize = 0x3f5;
+    #[inline] pub unsafe fn hand_sub1(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_HAND_SUB1) }
+    #[inline] pub unsafe fn set_hand_sub1(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_HAND_SUB1, v) }
+    pub const OFFSET_HAND_SUB0_PREV: usize = 0x3f6;
+    #[inline] pub unsafe fn hand_sub0_prev(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_HAND_SUB0_PREV) }
+    #[inline] pub unsafe fn set_hand_sub0_prev(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_HAND_SUB0_PREV, v) }
+    pub const OFFSET_HAND_SUB1_PREV: usize = 0x3f7;
+    #[inline] pub unsafe fn hand_sub1_prev(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_HAND_SUB1_PREV) }
+    #[inline] pub unsafe fn set_hand_sub1_prev(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_HAND_SUB1_PREV, v) }
+    pub const OFFSET_HOLDING_MODE2: usize = 0x3f8;
+    #[inline] pub unsafe fn holding_mode2(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_HOLDING_MODE2) }
+    #[inline] pub unsafe fn set_holding_mode2(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_HOLDING_MODE2, v) }
+    pub const OFFSET_HOLDING_MODE3: usize = 0x3f9;
+    #[inline] pub unsafe fn holding_mode3(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_HOLDING_MODE3) }
+    #[inline] pub unsafe fn set_holding_mode3(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_HOLDING_MODE3, v) }
+}
+
+/// `daBgmInterlockingDummyBlock_c`
+#[derive(Clone, Copy)]
+pub struct DaBgmInterlockingDummyBlock { pub addr: u32 }
+impl DaBgmInterlockingDummyBlock {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_BRRES: usize = 0x540;
+    #[inline] pub unsafe fn brres(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_BRRES) }
+    #[inline] pub unsafe fn set_brres(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_BRRES, v) }
+    pub const OFFSET_LTOR_CLIP_LENGTH: usize = 0x5ac;
+    #[inline] pub unsafe fn ltor_clip_length(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_LTOR_CLIP_LENGTH) }
+    #[inline] pub unsafe fn set_ltor_clip_length(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_LTOR_CLIP_LENGTH, v) }
+    pub const OFFSET_RTOL_CLIP_LENGTH: usize = 0x5e4;
+    #[inline] pub unsafe fn rtol_clip_length(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_RTOL_CLIP_LENGTH) }
+    #[inline] pub unsafe fn set_rtol_clip_length(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_RTOL_CLIP_LENGTH, v) }
+    pub const OFFSET_LTOR_CLIP: usize = 0x5f4;
+    #[inline] pub unsafe fn ltor_clip(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_LTOR_CLIP) }
+    #[inline] pub unsafe fn set_ltor_clip(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_LTOR_CLIP, v) }
+    pub const OFFSET_RTOL_CLIP: usize = 0x5f8;
+    #[inline] pub unsafe fn rtol_clip(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_RTOL_CLIP) }
+    #[inline] pub unsafe fn set_rtol_clip(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_RTOL_CLIP, v) }
+    pub const OFFSET_CLIP_SPEED: usize = 0x5fc;
+    #[inline] pub unsafe fn clip_speed(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_CLIP_SPEED) }
+    #[inline] pub unsafe fn set_clip_speed(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_CLIP_SPEED, v) }
+    pub const OFFSET_MODE: usize = 0x600;
+    #[inline] pub unsafe fn mode(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_MODE) }
+    #[inline] pub unsafe fn set_mode(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_MODE, v) }
+}
+
+/// `daBigShell_c`
+#[derive(Clone, Copy)]
+pub struct DaBigShell { pub addr: u32 }
+impl DaBigShell {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_3F0: usize = 0x3f0;
+    #[inline] pub unsafe fn unk_3f0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3F0) }
+    #[inline] pub unsafe fn set_unk_3f0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3F0, v) }
+    pub const OFFSET_UNK_5DC: usize = 0x5dc;
+    #[inline] pub unsafe fn unk_5dc(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_5DC) }
+    #[inline] pub unsafe fn set_unk_5dc(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_5DC, v) }
+}
+
+/// `daBlockCoin_c` : `dActor_c`
+#[derive(Clone, Copy)]
+pub struct DaBlockCoin { pub addr: u32 }
+impl DaBlockCoin {
+    pub const SIZE: usize = 0x398;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor(&self) -> DActor { DActor { addr: self.addr } }
+}
+
+/// `daBlockLight_c`
+#[derive(Clone, Copy)]
+pub struct DaBlockLight { pub addr: u32 }
+impl DaBlockLight {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_43C: usize = 0x43c;
+    #[inline] pub unsafe fn unk_43c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_43C) }
+    #[inline] pub unsafe fn set_unk_43c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_43C, v) }
+}
+
+/// `daBlockOneUp_c` : `dActor_c`
+#[derive(Clone, Copy)]
+pub struct DaBlockOneUp { pub addr: u32 }
+impl DaBlockOneUp {
+    pub const SIZE: usize = 0x398;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor(&self) -> DActor { DActor { addr: self.addr } }
+}
+
+/// `daBlockTaru_c` : `dActorState_c`
+#[derive(Clone, Copy)]
+pub struct DaBlockTaru { pub addr: u32 }
+impl DaBlockTaru {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor_state(&self) -> DActorState { DActorState { addr: self.addr } }
+    pub const OFFSET_OWNER_SLOT_COPY: usize = 0x284;
+    #[inline] pub unsafe fn owner_slot_copy(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_OWNER_SLOT_COPY) }
+    #[inline] pub unsafe fn set_owner_slot_copy(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_OWNER_SLOT_COPY, v) }
+    pub const OFFSET_VARIANT: usize = 0x2d1;
+    #[inline] pub unsafe fn variant(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_VARIANT) }
+    #[inline] pub unsafe fn set_variant(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_VARIANT, v) }
+    pub const OFFSET_RES_ACCESSOR: usize = 0x3d0;
+    #[inline] pub fn res_accessor_addr(&self) -> u32 { self.addr + Self::OFFSET_RES_ACCESSOR as u32 }
+    pub const OFFSET_BLOCK_BRRES: usize = 0x3ec;
+    #[inline] pub unsafe fn block_brres(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_BLOCK_BRRES) }
+    #[inline] pub unsafe fn set_block_brres(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_BLOCK_BRRES, v) }
+    pub const OFFSET_MODEL_HOLDER: usize = 0x3f0;
+    #[inline] pub fn model_holder_addr(&self) -> u32 { self.addr + Self::OFFSET_MODEL_HOLDER as u32 }
+    pub const OFFSET_ANIM_BLOCK: usize = 0x430;
+    #[inline] pub fn anim_block_addr(&self) -> u32 { self.addr + Self::OFFSET_ANIM_BLOCK as u32 }
+    pub const OFFSET_EFFECT_IFACE: usize = 0x468;
+    #[inline] pub unsafe fn effect_iface(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_EFFECT_IFACE) }
+    #[inline] pub unsafe fn set_effect_iface(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_EFFECT_IFACE, v) }
+    pub const OFFSET_TIMER: usize = 0x5a0;
+    #[inline] pub fn timer_addr(&self) -> u32 { self.addr + Self::OFFSET_TIMER as u32 }
+    pub const OFFSET_RIDER_CHAIN_A: usize = 0x5ac;
+    #[inline] pub unsafe fn rider_chain_a(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_RIDER_CHAIN_A) }
+    #[inline] pub unsafe fn set_rider_chain_a(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_RIDER_CHAIN_A, v) }
+    pub const OFFSET_RIDER_CHAIN_B: usize = 0x5b4;
+    #[inline] pub unsafe fn rider_chain_b(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_RIDER_CHAIN_B) }
+    #[inline] pub unsafe fn set_rider_chain_b(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_RIDER_CHAIN_B, v) }
+    pub const OFFSET_UNK_670: usize = 0x670;
+    #[inline] pub unsafe fn unk_670(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_670) }
+    #[inline] pub unsafe fn set_unk_670(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_670, v) }
+    pub const OFFSET_LAYER_COPY: usize = 0x67e;
+    #[inline] pub unsafe fn layer_copy(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_LAYER_COPY) }
+    #[inline] pub unsafe fn set_layer_copy(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_LAYER_COPY, v) }
+    pub const OFFSET_ORIENTATION: usize = 0x684;
+    #[inline] pub fn orientation_addr(&self) -> u32 { self.addr + Self::OFFSET_ORIENTATION as u32 }
+    pub const OFFSET_FRAME_COUNTER: usize = 0x69c;
+    #[inline] pub unsafe fn frame_counter(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_FRAME_COUNTER) }
+    #[inline] pub unsafe fn set_frame_counter(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_FRAME_COUNTER, v) }
+    pub const OFFSET_HEADING: usize = 0x69e;
+    #[inline] pub unsafe fn heading(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_HEADING) }
+    #[inline] pub unsafe fn set_heading(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_HEADING, v) }
+    pub const OFFSET_HOLD_FLAG: usize = 0x6a0;
+    #[inline] pub unsafe fn hold_flag(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_HOLD_FLAG) }
+    #[inline] pub unsafe fn set_hold_flag(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_HOLD_FLAG, v) }
+    pub const OFFSET_ONE_SHOT: usize = 0x6a1;
+    #[inline] pub unsafe fn one_shot(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_ONE_SHOT) }
+    #[inline] pub unsafe fn set_one_shot(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_ONE_SHOT, v) }
+    pub const OFFSET_EFFECT_LATCH: usize = 0x6a2;
+    #[inline] pub unsafe fn effect_latch(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_EFFECT_LATCH) }
+    #[inline] pub unsafe fn set_effect_latch(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_EFFECT_LATCH, v) }
+    pub const OFFSET_LANDING_DONE: usize = 0x6a3;
+    #[inline] pub unsafe fn landing_done(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_LANDING_DONE) }
+    #[inline] pub unsafe fn set_landing_done(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_LANDING_DONE, v) }
+    pub const OFFSET_OCCUPANCY: usize = 0x6a4;
+    #[inline] pub fn occupancy_addr(&self) -> u32 { self.addr + Self::OFFSET_OCCUPANCY as u32 }
+    pub const OFFSET_HIT_STATE: usize = 0x6a8;
+    #[inline] pub unsafe fn hit_state(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_HIT_STATE) }
+    #[inline] pub unsafe fn set_hit_state(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_HIT_STATE, v) }
+}
+
+/// `daBottomBGForCastleLudwig_c` : `daMiddleBGForCastleLudwig_c`
+#[derive(Clone, Copy)]
+pub struct DaBottomBGForCastleLudwig { pub addr: u32 }
+impl DaBottomBGForCastleLudwig {
+    pub const SIZE: usize = 0x768;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_da_middle_bg_for_castle_ludwig(&self) -> DaMiddleBGForCastleLudwig { DaMiddleBGForCastleLudwig { addr: self.addr } }
+}
+
+/// `daBranch_c` : `dActor_c`
+#[derive(Clone, Copy)]
+pub struct DaBranch { pub addr: u32 }
+impl DaBranch {
+    pub const SIZE: usize = 0x398;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor(&self) -> DActor { DActor { addr: self.addr } }
+}
+
+/// `daBubble_c` : `dActorState_c`
+#[derive(Clone, Copy)]
+pub struct DaBubble { pub addr: u32 }
+impl DaBubble {
+    pub const SIZE: usize = 0x3d8;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor_state(&self) -> DActorState { DActorState { addr: self.addr } }
+}
+
+/// `daCageBlock_c`
+#[derive(Clone, Copy)]
+pub struct DaCageBlock { pub addr: u32 }
+impl DaCageBlock {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_408: usize = 0x408;
+    #[inline] pub unsafe fn unk_408(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_408) }
+    #[inline] pub unsafe fn set_unk_408(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_408, v) }
+}
+
+/// `daCannonPipe_c`
+#[derive(Clone, Copy)]
+pub struct DaCannonPipe { pub addr: u32 }
+impl DaCannonPipe {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_394: usize = 0x394;
+    #[inline] pub unsafe fn unk_394(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_394) }
+    #[inline] pub unsafe fn set_unk_394(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_394, v) }
+    pub const OFFSET_UNK_398: usize = 0x398;
+    #[inline] pub unsafe fn unk_398(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_398) }
+    #[inline] pub unsafe fn set_unk_398(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_398, v) }
+    pub const OFFSET_UNK_39C: usize = 0x39c;
+    #[inline] pub unsafe fn unk_39c(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_39C) }
+    #[inline] pub unsafe fn set_unk_39c(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_39C, v) }
+    pub const OFFSET_UNK_3A0: usize = 0x3a0;
+    #[inline] pub unsafe fn unk_3a0(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_3A0) }
+    #[inline] pub unsafe fn set_unk_3a0(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_3A0, v) }
+    pub const OFFSET_UNK_3A4: usize = 0x3a4;
+    #[inline] pub unsafe fn unk_3a4(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_3A4) }
+    #[inline] pub unsafe fn set_unk_3a4(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_3A4, v) }
+    pub const OFFSET_UNK_44C: usize = 0x44c;
+    #[inline] pub unsafe fn unk_44c(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_44C) as i16 }
+    #[inline] pub unsafe fn set_unk_44c(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_44C, v as u16) }
+    pub const OFFSET_UNK_44E: usize = 0x44e;
+    #[inline] pub unsafe fn unk_44e(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_44E) }
+    #[inline] pub unsafe fn set_unk_44e(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_44E, v) }
+    pub const OFFSET_UNK_760: usize = 0x760;
+    #[inline] pub unsafe fn unk_760(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_760) }
+    #[inline] pub unsafe fn set_unk_760(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_760, v) }
+    pub const OFFSET_UNK_764: usize = 0x764;
+    #[inline] pub unsafe fn unk_764(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_764) }
+    #[inline] pub unsafe fn set_unk_764(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_764, v) }
+    pub const OFFSET_UNK_765: usize = 0x765;
+    #[inline] pub unsafe fn unk_765(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_765) }
+    #[inline] pub unsafe fn set_unk_765(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_765, v) }
+    pub const OFFSET_UNK_766: usize = 0x766;
+    #[inline] pub unsafe fn unk_766(&self) -> i8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_766) as i8 }
+    #[inline] pub unsafe fn set_unk_766(&self, v: i8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_766, v as u8) }
+    pub const OFFSET_UNK_768: usize = 0x768;
+    #[inline] pub unsafe fn unk_768(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_768) }
+    #[inline] pub unsafe fn set_unk_768(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_768, v) }
+}
+
+/// `daCastleLudwigBlitz_c` : `dActorState_c`
+#[derive(Clone, Copy)]
+pub struct DaCastleLudwigBlitz { pub addr: u32 }
+impl DaCastleLudwigBlitz {
+    pub const SIZE: usize = 0x6f8;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor_state(&self) -> DActorState { DActorState { addr: self.addr } }
+    pub const OFFSET_UNK_16C: usize = 0x16c;
+    #[inline] pub unsafe fn unk_16c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_16C) }
+    #[inline] pub unsafe fn set_unk_16c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_16C, v) }
+    pub const OFFSET_UNK_170: usize = 0x170;
+    #[inline] pub unsafe fn unk_170(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_170) }
+    #[inline] pub unsafe fn set_unk_170(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_170, v) }
+    pub const OFFSET_UNK_3EC: usize = 0x3ec;
+    #[inline] pub unsafe fn unk_3ec(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3EC) }
+    #[inline] pub unsafe fn set_unk_3ec(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3EC, v) }
+    pub const OFFSET_UNK_430: usize = 0x430;
+    #[inline] pub unsafe fn unk_430(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_430) }
+    #[inline] pub unsafe fn set_unk_430(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_430, v) }
+    pub const OFFSET_UNK_434: usize = 0x434;
+    #[inline] pub unsafe fn unk_434(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_434) }
+    #[inline] pub unsafe fn set_unk_434(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_434, v) }
+    pub const OFFSET_UNK_438: usize = 0x438;
+    #[inline] pub unsafe fn unk_438(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_438) }
+    #[inline] pub unsafe fn set_unk_438(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_438, v) }
+    pub const OFFSET_UNK_43C: usize = 0x43c;
+    #[inline] pub unsafe fn unk_43c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_43C) }
+    #[inline] pub unsafe fn set_unk_43c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_43C, v) }
+    pub const OFFSET_UNK_45C: usize = 0x45c;
+    #[inline] pub unsafe fn unk_45c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_45C) }
+    #[inline] pub unsafe fn set_unk_45c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_45C, v) }
+    pub const OFFSET_UNK_460: usize = 0x460;
+    #[inline] pub unsafe fn unk_460(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_460) }
+    #[inline] pub unsafe fn set_unk_460(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_460, v) }
+    pub const OFFSET_UNK_468: usize = 0x468;
+    #[inline] pub unsafe fn unk_468(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_468) }
+    #[inline] pub unsafe fn set_unk_468(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_468, v) }
+    pub const OFFSET_UNK_46C: usize = 0x46c;
+    #[inline] pub unsafe fn unk_46c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_46C) }
+    #[inline] pub unsafe fn set_unk_46c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_46C, v) }
+    pub const OFFSET_UNK_470: usize = 0x470;
+    #[inline] pub unsafe fn unk_470(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_470) }
+    #[inline] pub unsafe fn set_unk_470(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_470, v) }
+    pub const OFFSET_UNK_488: usize = 0x488;
+    #[inline] pub unsafe fn unk_488(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_488) }
+    #[inline] pub unsafe fn set_unk_488(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_488, v) }
+    pub const OFFSET_UNK_59C: usize = 0x59c;
+    #[inline] pub unsafe fn unk_59c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_59C) }
+    #[inline] pub unsafe fn set_unk_59c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_59C, v) }
+    pub const OFFSET_UNK_5A0: usize = 0x5a0;
+    #[inline] pub unsafe fn unk_5a0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_5A0) }
+    #[inline] pub unsafe fn set_unk_5a0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_5A0, v) }
+    pub const OFFSET_UNK_5A4: usize = 0x5a4;
+    #[inline] pub unsafe fn unk_5a4(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_5A4) }
+    #[inline] pub unsafe fn set_unk_5a4(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_5A4, v) }
+    pub const OFFSET_UNK_5A5: usize = 0x5a5;
+    #[inline] pub unsafe fn unk_5a5(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_5A5) }
+    #[inline] pub unsafe fn set_unk_5a5(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_5A5, v) }
+    pub const OFFSET_UNK_5A8: usize = 0x5a8;
+    #[inline] pub unsafe fn unk_5a8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_5A8) }
+    #[inline] pub unsafe fn set_unk_5a8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_5A8, v) }
+    pub const OFFSET_UNK_5AC: usize = 0x5ac;
+    #[inline] pub unsafe fn unk_5ac(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_5AC) }
+    #[inline] pub unsafe fn set_unk_5ac(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_5AC, v) }
+    pub const OFFSET_UNK_5B0: usize = 0x5b0;
+    #[inline] pub unsafe fn unk_5b0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_5B0) }
+    #[inline] pub unsafe fn set_unk_5b0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_5B0, v) }
+    pub const OFFSET_UNK_6C4: usize = 0x6c4;
+    #[inline] pub unsafe fn unk_6c4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_6C4) }
+    #[inline] pub unsafe fn set_unk_6c4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_6C4, v) }
+    pub const OFFSET_UNK_6C8: usize = 0x6c8;
+    #[inline] pub unsafe fn unk_6c8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_6C8) }
+    #[inline] pub unsafe fn set_unk_6c8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_6C8, v) }
+    pub const OFFSET_UNK_6CC: usize = 0x6cc;
+    #[inline] pub unsafe fn unk_6cc(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_6CC) }
+    #[inline] pub unsafe fn set_unk_6cc(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_6CC, v) }
+    pub const OFFSET_UNK_6CD: usize = 0x6cd;
+    #[inline] pub unsafe fn unk_6cd(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_6CD) }
+    #[inline] pub unsafe fn set_unk_6cd(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_6CD, v) }
+    pub const OFFSET_UNK_6D0: usize = 0x6d0;
+    #[inline] pub unsafe fn unk_6d0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_6D0) }
+    #[inline] pub unsafe fn set_unk_6d0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_6D0, v) }
+    pub const OFFSET_UNK_6D4: usize = 0x6d4;
+    #[inline] pub unsafe fn unk_6d4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_6D4) }
+    #[inline] pub unsafe fn set_unk_6d4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_6D4, v) }
+    pub const OFFSET_UNK_6D8: usize = 0x6d8;
+    #[inline] pub unsafe fn unk_6d8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_6D8) }
+    #[inline] pub unsafe fn set_unk_6d8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_6D8, v) }
+    pub const OFFSET_UNK_6DC: usize = 0x6dc;
+    #[inline] pub unsafe fn unk_6dc(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_6DC) }
+    #[inline] pub unsafe fn set_unk_6dc(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_6DC, v) }
+    pub const OFFSET_UNK_6E0: usize = 0x6e0;
+    #[inline] pub unsafe fn unk_6e0(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_6E0) }
+    #[inline] pub unsafe fn set_unk_6e0(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_6E0, v) }
+    pub const OFFSET_UNK_6E4: usize = 0x6e4;
+    #[inline] pub unsafe fn unk_6e4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_6E4) }
+    #[inline] pub unsafe fn set_unk_6e4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_6E4, v) }
+    pub const OFFSET_UNK_6EA: usize = 0x6ea;
+    #[inline] pub unsafe fn unk_6ea(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_6EA) }
+    #[inline] pub unsafe fn set_unk_6ea(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_6EA, v) }
+    pub const OFFSET_UNK_6EC: usize = 0x6ec;
+    #[inline] pub unsafe fn unk_6ec(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_6EC) }
+    #[inline] pub unsafe fn set_unk_6ec(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_6EC, v) }
+    pub const OFFSET_UNK_6F0: usize = 0x6f0;
+    #[inline] pub unsafe fn unk_6f0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_6F0) }
+    #[inline] pub unsafe fn set_unk_6f0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_6F0, v) }
+}
+
+/// `daChengeBlock_c` : `dActor_c`
+#[derive(Clone, Copy)]
+pub struct DaChengeBlock { pub addr: u32 }
+impl DaChengeBlock {
+    pub const SIZE: usize = 0x3c0;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor(&self) -> DActor { DActor { addr: self.addr } }
+    pub const OFFSET_UNK_35C: usize = 0x35c;
+    #[inline] pub unsafe fn unk_35c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_35C) }
+    #[inline] pub unsafe fn set_unk_35c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_35C, v) }
+    pub const OFFSET_UNK_398: usize = 0x398;
+    #[inline] pub unsafe fn unk_398(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_398) }
+    #[inline] pub unsafe fn set_unk_398(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_398, v) }
+    pub const OFFSET_UNK_39C: usize = 0x39c;
+    #[inline] pub unsafe fn unk_39c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_39C) }
+    #[inline] pub unsafe fn set_unk_39c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_39C, v) }
+    pub const OFFSET_UNK_3A0: usize = 0x3a0;
+    #[inline] pub unsafe fn unk_3a0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3A0) }
+    #[inline] pub unsafe fn set_unk_3a0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3A0, v) }
+    pub const OFFSET_UNK_3A4: usize = 0x3a4;
+    #[inline] pub unsafe fn unk_3a4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3A4) }
+    #[inline] pub unsafe fn set_unk_3a4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3A4, v) }
+    pub const OFFSET_UNK_3A8: usize = 0x3a8;
+    #[inline] pub unsafe fn unk_3a8(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_UNK_3A8) }
+    #[inline] pub unsafe fn set_unk_3a8(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_UNK_3A8, v) }
+    pub const OFFSET_UNK_3AC: usize = 0x3ac;
+    #[inline] pub unsafe fn unk_3ac(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3AC) }
+    #[inline] pub unsafe fn set_unk_3ac(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3AC, v) }
+    pub const OFFSET_UNK_3B0: usize = 0x3b0;
+    #[inline] pub unsafe fn unk_3b0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3B0) }
+    #[inline] pub unsafe fn set_unk_3b0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3B0, v) }
+    pub const OFFSET_UNK_3B4: usize = 0x3b4;
+    #[inline] pub unsafe fn unk_3b4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3B4) }
+    #[inline] pub unsafe fn set_unk_3b4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3B4, v) }
+    pub const OFFSET_UNK_3B8: usize = 0x3b8;
+    #[inline] pub unsafe fn unk_3b8(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_3B8) }
+    #[inline] pub unsafe fn set_unk_3b8(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_3B8, v) }
+}
+
+/// `daChoropooShadow_c`
+#[derive(Clone, Copy)]
+pub struct DaChoropooShadow { pub addr: u32 }
+impl DaChoropooShadow {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_540: usize = 0x540;
+    #[inline] pub unsafe fn unk_540(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_540) }
+    #[inline] pub unsafe fn set_unk_540(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_540, v) }
+}
+
+/// `daCircleRight_c` : `dActorState_c`
+#[derive(Clone, Copy)]
+pub struct DaCircleRight { pub addr: u32 }
+impl DaCircleRight {
+    pub const SIZE: usize = 0x420;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor_state(&self) -> DActorState { DActorState { addr: self.addr } }
+    pub const OFFSET_UNK_408: usize = 0x408;
+    #[inline] pub unsafe fn unk_408(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_408) }
+    #[inline] pub unsafe fn set_unk_408(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_408, v) }
+    pub const OFFSET_UNK_40C: usize = 0x40c;
+    #[inline] pub unsafe fn unk_40c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_40C) }
+    #[inline] pub unsafe fn set_unk_40c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_40C, v) }
+    pub const OFFSET_UNK_410: usize = 0x410;
+    #[inline] pub unsafe fn unk_410(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_410) }
+    #[inline] pub unsafe fn set_unk_410(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_410, v) }
+    pub const OFFSET_UNK_414: usize = 0x414;
+    #[inline] pub unsafe fn unk_414(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_414) }
+    #[inline] pub unsafe fn set_unk_414(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_414, v) }
+}
+
+/// `daDTest_c`
+#[derive(Clone, Copy)]
+pub struct DaDTest { pub addr: u32 }
+impl DaDTest {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+}
+
+/// `daDokanCannon_c` : `dActorState_c`
+#[derive(Clone, Copy)]
+pub struct DaDokanCannon { pub addr: u32 }
+impl DaDokanCannon {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor_state(&self) -> DActorState { DActorState { addr: self.addr } }
+    pub const OFFSET_RES_ACCESSOR: usize = 0x3d8;
+    #[inline] pub fn res_accessor_addr(&self) -> u32 { self.addr + Self::OFFSET_RES_ACCESSOR as u32 }
+    pub const OFFSET_HOUDAI_BRRES: usize = 0x3f4;
+    #[inline] pub unsafe fn houdai_brres(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_HOUDAI_BRRES) }
+    #[inline] pub unsafe fn set_houdai_brres(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_HOUDAI_BRRES, v) }
+    pub const OFFSET_MOUTH_MODEL: usize = 0x3f8;
+    #[inline] pub fn mouth_model_addr(&self) -> u32 { self.addr + Self::OFFSET_MOUTH_MODEL as u32 }
+    pub const OFFSET_BODY_MODEL: usize = 0x438;
+    #[inline] pub fn body_model_addr(&self) -> u32 { self.addr + Self::OFFSET_BODY_MODEL as u32 }
+    pub const OFFSET_ROOT_MODEL: usize = 0x478;
+    #[inline] pub fn root_model_addr(&self) -> u32 { self.addr + Self::OFFSET_ROOT_MODEL as u32 }
+    pub const OFFSET_STAGE_RECT: usize = 0x4b8;
+    #[inline] pub fn stage_rect_addr(&self) -> u32 { self.addr + Self::OFFSET_STAGE_RECT as u32 }
+    pub const OFFSET_STAGE_OFFSET: usize = 0x4c8;
+    #[inline] pub fn stage_offset(&self) -> Vec3 { Vec3 { addr: self.addr + Self::OFFSET_STAGE_OFFSET as u32 } }
+    pub const OFFSET_STAGE_BOX: usize = 0x4d4;
+    #[inline] pub fn stage_box_addr(&self) -> u32 { self.addr + Self::OFFSET_STAGE_BOX as u32 }
+    pub const OFFSET_ANCHOR: usize = 0x5b8;
+    #[inline] pub fn anchor(&self) -> Vec3 { Vec3 { addr: self.addr + Self::OFFSET_ANCHOR as u32 } }
+    pub const OFFSET_PROJ_POS_A: usize = 0x5c4;
+    #[inline] pub fn proj_pos_a(&self) -> Vec3 { Vec3 { addr: self.addr + Self::OFFSET_PROJ_POS_A as u32 } }
+    pub const OFFSET_SCALE_OUT_A: usize = 0x5d0;
+    #[inline] pub unsafe fn scale_out_a(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_SCALE_OUT_A) }
+    #[inline] pub unsafe fn set_scale_out_a(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_SCALE_OUT_A, v) }
+    pub const OFFSET_SCALE_OUT_B: usize = 0x5d4;
+    #[inline] pub unsafe fn scale_out_b(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_SCALE_OUT_B) }
+    #[inline] pub unsafe fn set_scale_out_b(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_SCALE_OUT_B, v) }
+    pub const OFFSET_AXIS_CODES: usize = 0x5dc;
+    #[inline] pub fn axis_codes(&self) -> Ang3 { Ang3 { addr: self.addr + Self::OFFSET_AXIS_CODES as u32 } }
+    pub const OFFSET_PANE_B_SCALE_X: usize = 0x5e4;
+    #[inline] pub unsafe fn pane_b_scale_x(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_PANE_B_SCALE_X) }
+    #[inline] pub unsafe fn set_pane_b_scale_x(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_PANE_B_SCALE_X, v) }
+    pub const OFFSET_PROJ_POS_B: usize = 0x5f0;
+    #[inline] pub fn proj_pos_b(&self) -> Vec3 { Vec3 { addr: self.addr + Self::OFFSET_PROJ_POS_B as u32 } }
+    pub const OFFSET_PANE_C_SCALE: usize = 0x5fc;
+    #[inline] pub fn pane_c_scale(&self) -> Vec3 { Vec3 { addr: self.addr + Self::OFFSET_PANE_C_SCALE as u32 } }
+    pub const OFFSET_PROJ_POS_C: usize = 0x608;
+    #[inline] pub fn proj_pos_c(&self) -> Vec3 { Vec3 { addr: self.addr + Self::OFFSET_PROJ_POS_C as u32 } }
+    pub const OFFSET_SCALE_TRACK_A: usize = 0x614;
+    #[inline] pub unsafe fn scale_track_a(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_SCALE_TRACK_A) }
+    #[inline] pub unsafe fn set_scale_track_a(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_SCALE_TRACK_A, v) }
+    pub const OFFSET_SCALE_TRACK_B: usize = 0x618;
+    #[inline] pub unsafe fn scale_track_b(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_SCALE_TRACK_B) }
+    #[inline] pub unsafe fn set_scale_track_b(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_SCALE_TRACK_B, v) }
+    pub const OFFSET_GRID_COLUMN: usize = 0x61c;
+    #[inline] pub unsafe fn grid_column(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_GRID_COLUMN) }
+    #[inline] pub unsafe fn set_grid_column(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_GRID_COLUMN, v) }
+    pub const OFFSET_COUNT: usize = 0x620;
+    #[inline] pub unsafe fn count(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_COUNT) }
+    #[inline] pub unsafe fn set_count(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_COUNT, v) }
+    pub const OFFSET_MODE: usize = 0x624;
+    #[inline] pub unsafe fn mode(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_MODE) }
+    #[inline] pub unsafe fn set_mode(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_MODE, v) }
+    pub const OFFSET_HALF_CYCLES: usize = 0x628;
+    #[inline] pub unsafe fn half_cycles(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_HALF_CYCLES) }
+    #[inline] pub unsafe fn set_half_cycles(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_HALF_CYCLES, v) }
+    pub const OFFSET_GRID_ROW: usize = 0x62c;
+    #[inline] pub unsafe fn grid_row(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_GRID_ROW) }
+    #[inline] pub unsafe fn set_grid_row(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_GRID_ROW, v) }
+    pub const OFFSET_BURST_TIMER: usize = 0x630;
+    #[inline] pub unsafe fn burst_timer(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_BURST_TIMER) }
+    #[inline] pub unsafe fn set_burst_timer(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_BURST_TIMER, v) }
+    pub const OFFSET_DIRECTION: usize = 0x634;
+    #[inline] pub unsafe fn direction(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_DIRECTION) }
+    #[inline] pub unsafe fn set_direction(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_DIRECTION, v) }
+    pub const OFFSET_SCALE_OUT_COPY: usize = 0x638;
+    #[inline] pub unsafe fn scale_out_copy(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_SCALE_OUT_COPY) }
+    #[inline] pub unsafe fn set_scale_out_copy(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_SCALE_OUT_COPY, v) }
+    pub const OFFSET_SCALE_RING: usize = 0x63c;
+    #[inline] pub fn scale_ring_addr(&self) -> u32 { self.addr + Self::OFFSET_SCALE_RING as u32 }
+    pub const OFFSET_TRACK_A_DONE: usize = 0x64c;
+    #[inline] pub unsafe fn track_a_done(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_TRACK_A_DONE) }
+    #[inline] pub unsafe fn set_track_a_done(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_TRACK_A_DONE, v) }
+    pub const OFFSET_TRACK_B_DONE: usize = 0x650;
+    #[inline] pub unsafe fn track_b_done(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_TRACK_B_DONE) }
+    #[inline] pub unsafe fn set_track_b_done(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_TRACK_B_DONE, v) }
+    pub const OFFSET_RING_CURSOR: usize = 0x654;
+    #[inline] pub unsafe fn ring_cursor(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_RING_CURSOR) }
+    #[inline] pub unsafe fn set_ring_cursor(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_RING_CURSOR, v) }
+}
+
+/// `daDokanWakidashi_c` : `dActor_c`
+#[derive(Clone, Copy)]
+pub struct DaDokanWakidashi { pub addr: u32 }
+impl DaDokanWakidashi {
+    pub const SIZE: usize = 0x3c0;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor(&self) -> DActor { DActor { addr: self.addr } }
+    pub const OFFSET_UNK_394: usize = 0x394;
+    #[inline] pub unsafe fn unk_394(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_394) }
+    #[inline] pub unsafe fn set_unk_394(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_394, v) }
+    pub const OFFSET_UNK_398: usize = 0x398;
+    #[inline] pub unsafe fn unk_398(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_398) }
+    #[inline] pub unsafe fn set_unk_398(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_398, v) }
+    pub const OFFSET_UNK_39C: usize = 0x39c;
+    #[inline] pub unsafe fn unk_39c(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_39C) }
+    #[inline] pub unsafe fn set_unk_39c(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_39C, v) }
+    pub const OFFSET_UNK_3A0: usize = 0x3a0;
+    #[inline] pub unsafe fn unk_3a0(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_3A0) }
+    #[inline] pub unsafe fn set_unk_3a0(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_3A0, v) }
+    pub const OFFSET_UNK_3A4: usize = 0x3a4;
+    #[inline] pub unsafe fn unk_3a4(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_3A4) }
+    #[inline] pub unsafe fn set_unk_3a4(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_3A4, v) }
+    pub const OFFSET_UNK_3A8: usize = 0x3a8;
+    #[inline] pub unsafe fn unk_3a8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3A8) }
+    #[inline] pub unsafe fn set_unk_3a8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3A8, v) }
+    pub const OFFSET_UNK_3AC: usize = 0x3ac;
+    #[inline] pub unsafe fn unk_3ac(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3AC) }
+    #[inline] pub unsafe fn set_unk_3ac(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3AC, v) }
+}
+
+/// `daDummyActor_c` : `dActor_c`
+#[derive(Clone, Copy)]
+pub struct DaDummyActor { pub addr: u32 }
+impl DaDummyActor {
+    pub const SIZE: usize = 0x398;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor(&self) -> DActor { DActor { addr: self.addr } }
+}
+
+/// `daDummyDoor_c`
+#[derive(Clone, Copy)]
+pub struct DaDummyDoor { pub addr: u32 }
+impl DaDummyDoor {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_3B0: usize = 0x3b0;
+    #[inline] pub unsafe fn unk_3b0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3B0) }
+    #[inline] pub unsafe fn set_unk_3b0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3B0, v) }
+    pub const OFFSET_UNK_3F4: usize = 0x3f4;
+    #[inline] pub unsafe fn unk_3f4(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_3F4) }
+    #[inline] pub unsafe fn set_unk_3f4(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_3F4, v) }
+}
+
+/// `daElasticKinokoParent_c` : `dActorState_c`
+#[derive(Clone, Copy)]
+pub struct DaElasticKinokoParent { pub addr: u32 }
+impl DaElasticKinokoParent {
+    pub const SIZE: usize = 0x3e0;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor_state(&self) -> DActorState { DActorState { addr: self.addr } }
+}
+
+/// `daElasticKinoko_c`
+#[derive(Clone, Copy)]
+pub struct DaElasticKinoko { pub addr: u32 }
+impl DaElasticKinoko {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_3EC: usize = 0x3ec;
+    #[inline] pub unsafe fn unk_3ec(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3EC) }
+    #[inline] pub unsafe fn set_unk_3ec(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3EC, v) }
+    pub const OFFSET_UNK_4A4: usize = 0x4a4;
+    #[inline] pub unsafe fn unk_4a4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_4A4) }
+    #[inline] pub unsafe fn set_unk_4a4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_4A4, v) }
+    pub const OFFSET_UNK_4AC: usize = 0x4ac;
+    #[inline] pub unsafe fn unk_4ac(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_4AC) }
+    #[inline] pub unsafe fn set_unk_4ac(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_4AC, v) }
+    pub const OFFSET_UNK_4B0: usize = 0x4b0;
+    #[inline] pub unsafe fn unk_4b0(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_4B0) }
+    #[inline] pub unsafe fn set_unk_4b0(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_4B0, v) }
+    pub const OFFSET_UNK_4B4: usize = 0x4b4;
+    #[inline] pub unsafe fn unk_4b4(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_4B4) }
+    #[inline] pub unsafe fn set_unk_4b4(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_4B4, v) }
+    pub const OFFSET_UNK_4B8: usize = 0x4b8;
+    #[inline] pub unsafe fn unk_4b8(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_4B8) }
+    #[inline] pub unsafe fn set_unk_4b8(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_4B8, v) }
+    pub const OFFSET_UNK_4BC: usize = 0x4bc;
+    #[inline] pub unsafe fn unk_4bc(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_4BC) }
+    #[inline] pub unsafe fn set_unk_4bc(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_4BC, v) }
+    pub const OFFSET_UNK_4C0: usize = 0x4c0;
+    #[inline] pub unsafe fn unk_4c0(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_4C0) }
+    #[inline] pub unsafe fn set_unk_4c0(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_4C0, v) }
+    pub const OFFSET_UNK_4C4: usize = 0x4c4;
+    #[inline] pub unsafe fn unk_4c4(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_4C4) }
+    #[inline] pub unsafe fn set_unk_4c4(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_4C4, v) }
+    pub const OFFSET_UNK_4C8: usize = 0x4c8;
+    #[inline] pub unsafe fn unk_4c8(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_4C8) }
+    #[inline] pub unsafe fn set_unk_4c8(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_4C8, v) }
+    pub const OFFSET_UNK_4DC: usize = 0x4dc;
+    #[inline] pub unsafe fn unk_4dc(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_4DC) }
+    #[inline] pub unsafe fn set_unk_4dc(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_4DC, v) }
+    pub const OFFSET_UNK_52D: usize = 0x52d;
+    #[inline] pub unsafe fn unk_52d(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_52D) }
+    #[inline] pub unsafe fn set_unk_52d(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_52D, v) }
+    pub const OFFSET_UNK_52E: usize = 0x52e;
+    #[inline] pub unsafe fn unk_52e(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_52E) }
+    #[inline] pub unsafe fn set_unk_52e(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_52E, v) }
+    pub const OFFSET_UNK_52F: usize = 0x52f;
+    #[inline] pub unsafe fn unk_52f(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_52F) }
+    #[inline] pub unsafe fn set_unk_52f(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_52F, v) }
+    pub const OFFSET_UNK_530: usize = 0x530;
+    #[inline] pub unsafe fn unk_530(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_530) }
+    #[inline] pub unsafe fn set_unk_530(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_530, v) }
+}
+
+/// `daEnBigBlock_c` : `daEnBlockMain_c`
+#[derive(Clone, Copy)]
+pub struct DaEnBigBlock { pub addr: u32 }
+impl DaEnBigBlock {
+    pub const SIZE: usize = 0x820;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_da_en_block_main(&self) -> DaEnBlockMain { DaEnBlockMain { addr: self.addr } }
+    pub const OFFSET_UNK_35C: usize = 0x35c;
+    #[inline] pub unsafe fn unk_35c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_35C) }
+    #[inline] pub unsafe fn set_unk_35c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_35C, v) }
+    pub const OFFSET_UNK_604: usize = 0x604;
+    #[inline] pub unsafe fn unk_604(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_604) }
+    #[inline] pub unsafe fn set_unk_604(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_604, v) }
+    pub const OFFSET_ARCHIVE_HANDLE: usize = 0x6b4;
+    #[inline] pub unsafe fn archive_handle(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_ARCHIVE_HANDLE) }
+    #[inline] pub unsafe fn set_archive_handle(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_ARCHIVE_HANDLE, v) }
+    pub const OFFSET_SPAWN_X: usize = 0x804;
+    #[inline] pub unsafe fn spawn_x(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_SPAWN_X) }
+    #[inline] pub unsafe fn set_spawn_x(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_SPAWN_X, v) }
+    pub const OFFSET_SPAWN_Y: usize = 0x808;
+    #[inline] pub unsafe fn spawn_y(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_SPAWN_Y) }
+    #[inline] pub unsafe fn set_spawn_y(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_SPAWN_Y, v) }
+    pub const OFFSET_SPAWN_Z: usize = 0x80c;
+    #[inline] pub unsafe fn spawn_z(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_SPAWN_Z) }
+    #[inline] pub unsafe fn set_spawn_z(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_SPAWN_Z, v) }
+    pub const OFFSET_ARMED: usize = 0x810;
+    #[inline] pub unsafe fn armed(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_ARMED) }
+    #[inline] pub unsafe fn set_armed(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_ARMED, v) }
+    pub const OFFSET_BRICK_TYPE: usize = 0x814;
+    #[inline] pub unsafe fn brick_type(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_BRICK_TYPE) }
+    #[inline] pub unsafe fn set_brick_type(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_BRICK_TYPE, v) }
+    pub const OFFSET_STACK_COUNT: usize = 0x815;
+    #[inline] pub unsafe fn stack_count(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_STACK_COUNT) }
+    #[inline] pub unsafe fn set_stack_count(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_STACK_COUNT, v) }
+    pub const OFFSET_STACK_REMAINING: usize = 0x816;
+    #[inline] pub unsafe fn stack_remaining(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_STACK_REMAINING) }
+    #[inline] pub unsafe fn set_stack_remaining(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_STACK_REMAINING, v) }
+    pub const OFFSET_UNK_817: usize = 0x817;
+    #[inline] pub unsafe fn unk_817(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_817) }
+    #[inline] pub unsafe fn set_unk_817(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_817, v) }
+    pub const OFFSET_SELECTION_MODE: usize = 0x818;
+    #[inline] pub unsafe fn selection_mode(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_SELECTION_MODE) }
+    #[inline] pub unsafe fn set_selection_mode(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_SELECTION_MODE, v) }
+    pub const OFFSET_UNK_819: usize = 0x819;
+    #[inline] pub unsafe fn unk_819(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_819) }
+    #[inline] pub unsafe fn set_unk_819(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_819, v) }
+    pub const OFFSET_SCENE_LATCH: usize = 0x81a;
+    #[inline] pub unsafe fn scene_latch(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_SCENE_LATCH) }
+    #[inline] pub unsafe fn set_scene_latch(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_SCENE_LATCH, v) }
+    pub const OFFSET_SELECTED_BYTE: usize = 0x81b;
+    #[inline] pub unsafe fn selected_byte(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_SELECTED_BYTE) }
+    #[inline] pub unsafe fn set_selected_byte(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_SELECTED_BYTE, v) }
+}
+
+/// `daEnBlockAngle_c`
+#[derive(Clone, Copy)]
+pub struct DaEnBlockAngle { pub addr: u32 }
+impl DaEnBlockAngle {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_60C: usize = 0x60c;
+    #[inline] pub unsafe fn unk_60c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_60C) }
+    #[inline] pub unsafe fn set_unk_60c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_60C, v) }
+    pub const OFFSET_POS_DELTA_X: usize = 0x618;
+    #[inline] pub unsafe fn pos_delta_x(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_POS_DELTA_X) }
+    #[inline] pub unsafe fn set_pos_delta_x(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_POS_DELTA_X, v) }
+    pub const OFFSET_POS_DELTA_Y: usize = 0x61c;
+    #[inline] pub unsafe fn pos_delta_y(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_POS_DELTA_Y) }
+    #[inline] pub unsafe fn set_pos_delta_y(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_POS_DELTA_Y, v) }
+    pub const OFFSET_POS_DELTA_Z: usize = 0x620;
+    #[inline] pub unsafe fn pos_delta_z(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_POS_DELTA_Z) }
+    #[inline] pub unsafe fn set_pos_delta_z(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_POS_DELTA_Z, v) }
+    pub const OFFSET_LANDING_LATCH: usize = 0x67d;
+    #[inline] pub unsafe fn landing_latch(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_LANDING_LATCH) }
+    #[inline] pub unsafe fn set_landing_latch(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_LANDING_LATCH, v) }
+    pub const OFFSET_UNK_67E: usize = 0x67e;
+    #[inline] pub unsafe fn unk_67e(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_67E) }
+    #[inline] pub unsafe fn set_unk_67e(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_67E, v) }
+    pub const OFFSET_UNK_689: usize = 0x689;
+    #[inline] pub unsafe fn unk_689(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_689) }
+    #[inline] pub unsafe fn set_unk_689(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_689, v) }
+    pub const OFFSET_UNK_68A: usize = 0x68a;
+    #[inline] pub unsafe fn unk_68a(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_68A) }
+    #[inline] pub unsafe fn set_unk_68a(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_68A, v) }
+    pub const OFFSET_UNK_68D: usize = 0x68d;
+    #[inline] pub unsafe fn unk_68d(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_68D) }
+    #[inline] pub unsafe fn set_unk_68d(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_68D, v) }
+    pub const OFFSET_UNK_694: usize = 0x694;
+    #[inline] pub unsafe fn unk_694(&self) -> i8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_694) as i8 }
+    #[inline] pub unsafe fn set_unk_694(&self, v: i8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_694, v as u8) }
+    pub const OFFSET_OFFSET_X: usize = 0x6f8;
+    #[inline] pub unsafe fn offset_x(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_OFFSET_X) }
+    #[inline] pub unsafe fn set_offset_x(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_OFFSET_X, v) }
+    pub const OFFSET_OFFSET_Y: usize = 0x6fc;
+    #[inline] pub unsafe fn offset_y(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_OFFSET_Y) }
+    #[inline] pub unsafe fn set_offset_y(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_OFFSET_Y, v) }
+    pub const OFFSET_UNK_704: usize = 0x704;
+    #[inline] pub unsafe fn unk_704(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_704) }
+    #[inline] pub unsafe fn set_unk_704(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_704, v) }
+    pub const OFFSET_UNK_708: usize = 0x708;
+    #[inline] pub unsafe fn unk_708(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_708) }
+    #[inline] pub unsafe fn set_unk_708(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_708, v) }
+    pub const OFFSET_SUB_STATE: usize = 0x70c;
+    #[inline] pub unsafe fn sub_state(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_SUB_STATE) }
+    #[inline] pub unsafe fn set_sub_state(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_SUB_STATE, v) }
+    pub const OFFSET_TARGET_ANGLE: usize = 0x710;
+    #[inline] pub unsafe fn target_angle(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_TARGET_ANGLE) }
+    #[inline] pub unsafe fn set_target_angle(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_TARGET_ANGLE, v) }
+    pub const OFFSET_TRACKED_ANGLE: usize = 0x712;
+    #[inline] pub unsafe fn tracked_angle(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_TRACKED_ANGLE) }
+    #[inline] pub unsafe fn set_tracked_angle(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_TRACKED_ANGLE, v) }
+    pub const OFFSET_FOUND_KIND: usize = 0x714;
+    #[inline] pub unsafe fn found_kind(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_FOUND_KIND) }
+    #[inline] pub unsafe fn set_found_kind(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_FOUND_KIND, v) }
+    pub const OFFSET_UNK_716: usize = 0x716;
+    #[inline] pub unsafe fn unk_716(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_716) as i16 }
+    #[inline] pub unsafe fn set_unk_716(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_716, v as u16) }
+    pub const OFFSET_TARGET_ID: usize = 0x71c;
+    #[inline] pub unsafe fn target_id(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_TARGET_ID) }
+    #[inline] pub unsafe fn set_target_id(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_TARGET_ID, v) }
+    pub const OFFSET_RADIUS: usize = 0x720;
+    #[inline] pub unsafe fn radius(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_RADIUS) }
+    #[inline] pub unsafe fn set_radius(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_RADIUS, v) }
+    pub const OFFSET_Z_ANGLE_OFFSET: usize = 0x724;
+    #[inline] pub unsafe fn z_angle_offset(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_Z_ANGLE_OFFSET) as i16 }
+    #[inline] pub unsafe fn set_z_angle_offset(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_Z_ANGLE_OFFSET, v as u16) }
+    pub const OFFSET_PHASE_OFFSET: usize = 0x726;
+    #[inline] pub unsafe fn phase_offset(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_PHASE_OFFSET) as i16 }
+    #[inline] pub unsafe fn set_phase_offset(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_PHASE_OFFSET, v as u16) }
+    pub const OFFSET_WANTED_SIDE: usize = 0x728;
+    #[inline] pub unsafe fn wanted_side(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_WANTED_SIDE) }
+    #[inline] pub unsafe fn set_wanted_side(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_WANTED_SIDE, v) }
+}
+
+/// `daEnBlockCloud_c` : `daEnBlockMain_c`
+#[derive(Clone, Copy)]
+pub struct DaEnBlockCloud { pub addr: u32 }
+impl DaEnBlockCloud {
+    pub const SIZE: usize = 0x7b0;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_da_en_block_main(&self) -> DaEnBlockMain { DaEnBlockMain { addr: self.addr } }
+    pub const OFFSET_Y_OFFSET: usize = 0x61c;
+    #[inline] pub unsafe fn y_offset(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_Y_OFFSET) }
+    #[inline] pub unsafe fn set_y_offset(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_Y_OFFSET, v) }
+    pub const OFFSET_RESOURCE: usize = 0x6b4;
+    #[inline] pub unsafe fn resource(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_RESOURCE) }
+    #[inline] pub unsafe fn set_resource(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_RESOURCE, v) }
+    pub const OFFSET_BASE_Y: usize = 0x78c;
+    #[inline] pub unsafe fn base_y(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_BASE_Y) }
+    #[inline] pub unsafe fn set_base_y(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_BASE_Y, v) }
+    pub const OFFSET_UNK_7A8: usize = 0x7a8;
+    #[inline] pub unsafe fn unk_7a8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_7A8) }
+    #[inline] pub unsafe fn set_unk_7a8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_7A8, v) }
+    pub const OFFSET_UNK_7AC: usize = 0x7ac;
+    #[inline] pub unsafe fn unk_7ac(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_7AC) }
+    #[inline] pub unsafe fn set_unk_7ac(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_7AC, v) }
+}
+
+/// `daEnBlockHatenaAngle_c` : `daEnBlockMain_c`
+#[derive(Clone, Copy)]
+pub struct DaEnBlockHatenaAngle { pub addr: u32 }
+impl DaEnBlockHatenaAngle {
+    pub const SIZE: usize = 0x730;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_da_en_block_main(&self) -> DaEnBlockMain { DaEnBlockMain { addr: self.addr } }
+}
+
+/// `daEnBlockHatenaPlayer_c` : `daEnBlockMain_c`
+#[derive(Clone, Copy)]
+pub struct DaEnBlockHatenaPlayer { pub addr: u32 }
+impl DaEnBlockHatenaPlayer {
+    pub const SIZE: usize = 0x708;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_da_en_block_main(&self) -> DaEnBlockMain { DaEnBlockMain { addr: self.addr } }
+    pub const OFFSET_UNK_574: usize = 0x574;
+    #[inline] pub unsafe fn unk_574(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_574) }
+    #[inline] pub unsafe fn set_unk_574(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_574, v) }
+    pub const OFFSET_UNK_578: usize = 0x578;
+    #[inline] pub unsafe fn unk_578(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_578) }
+    #[inline] pub unsafe fn set_unk_578(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_578, v) }
+    pub const OFFSET_UNK_57C: usize = 0x57c;
+    #[inline] pub unsafe fn unk_57c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_57C) }
+    #[inline] pub unsafe fn set_unk_57c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_57C, v) }
+    pub const OFFSET_FLAGS: usize = 0x604;
+    #[inline] pub unsafe fn flags(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_FLAGS) }
+    #[inline] pub unsafe fn set_flags(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_FLAGS, v) }
+    pub const OFFSET_STATE_TIMER: usize = 0x6a0;
+    #[inline] pub unsafe fn state_timer(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_STATE_TIMER) }
+    #[inline] pub unsafe fn set_state_timer(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_STATE_TIMER, v) }
+    pub const OFFSET_UNK_6D4: usize = 0x6d4;
+    #[inline] pub unsafe fn unk_6d4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_6D4) }
+    #[inline] pub unsafe fn set_unk_6d4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_6D4, v) }
+    pub const OFFSET_UNK_6D8: usize = 0x6d8;
+    #[inline] pub unsafe fn unk_6d8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_6D8) }
+    #[inline] pub unsafe fn set_unk_6d8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_6D8, v) }
+    pub const OFFSET_UNK_6DC: usize = 0x6dc;
+    #[inline] pub unsafe fn unk_6dc(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_6DC) }
+    #[inline] pub unsafe fn set_unk_6dc(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_6DC, v) }
+    pub const OFFSET_CARRIER: usize = 0x6f8;
+    #[inline] pub unsafe fn carrier(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_CARRIER) }
+    #[inline] pub unsafe fn set_carrier(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_CARRIER, v) }
+    pub const OFFSET_STATE: usize = 0x6fc;
+    #[inline] pub unsafe fn state(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_STATE) }
+    #[inline] pub unsafe fn set_state(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_STATE, v) }
+    pub const OFFSET_UNK_700: usize = 0x700;
+    #[inline] pub unsafe fn unk_700(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_700) }
+    #[inline] pub unsafe fn set_unk_700(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_700, v) }
+}
+
+/// `daEnBlockHelp_c` : `daEnBlockMain_c`
+#[derive(Clone, Copy)]
+pub struct DaEnBlockHelp { pub addr: u32 }
+impl DaEnBlockHelp {
+    pub const SIZE: usize = 0x790;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_da_en_block_main(&self) -> DaEnBlockMain { DaEnBlockMain { addr: self.addr } }
+    pub const OFFSET_MODEL_HANDLE: usize = 0x6b4;
+    #[inline] pub unsafe fn model_handle(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_MODEL_HANDLE) }
+    #[inline] pub unsafe fn set_model_handle(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_MODEL_HANDLE, v) }
+    pub const OFFSET_MODEL_NODE: usize = 0x6b8;
+    #[inline] pub unsafe fn model_node(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_MODEL_NODE) }
+    #[inline] pub unsafe fn set_model_node(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_MODEL_NODE, v) }
+    pub const OFFSET_ONE_SHOT_LATCH: usize = 0x750;
+    #[inline] pub unsafe fn one_shot_latch(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_ONE_SHOT_LATCH) }
+    #[inline] pub unsafe fn set_one_shot_latch(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_ONE_SHOT_LATCH, v) }
+    pub const OFFSET_CARRIED_MATCH: usize = 0x754;
+    #[inline] pub unsafe fn carried_match(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_CARRIED_MATCH) }
+    #[inline] pub unsafe fn set_carried_match(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_CARRIED_MATCH, v) }
+    pub const OFFSET_POSE_SUB: usize = 0x774;
+    #[inline] pub unsafe fn pose_sub(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_POSE_SUB) }
+    #[inline] pub unsafe fn set_pose_sub(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_POSE_SUB, v) }
+}
+
 /// `daEnBlockMain_c` : `dEn_c`
 #[derive(Clone, Copy)]
 pub struct DaEnBlockMain { pub addr: u32 }
@@ -19040,11 +20740,873 @@ impl DaEnBlockMain {
     #[inline] pub unsafe fn set_hit_player(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_HIT_PLAYER, v) }
 }
 
-/// `daEnItem_c` : `dEn_c`
+/// `daEnBlockSoroban_c` : `daEnBlockMain_c`
 #[derive(Clone, Copy)]
-pub struct DaEnItem { pub addr: u32 }
-impl DaEnItem {
-    pub const SIZE: usize = 0xe68;
+pub struct DaEnBlockSoroban { pub addr: u32 }
+impl DaEnBlockSoroban {
+    pub const SIZE: usize = 0x798;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_da_en_block_main(&self) -> DaEnBlockMain { DaEnBlockMain { addr: self.addr } }
+    pub const OFFSET_UNK_580: usize = 0x580;
+    #[inline] pub unsafe fn unk_580(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_580) }
+    #[inline] pub unsafe fn set_unk_580(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_580, v) }
+    pub const OFFSET_UNK_584: usize = 0x584;
+    #[inline] pub unsafe fn unk_584(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_584) }
+    #[inline] pub unsafe fn set_unk_584(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_584, v) }
+    pub const OFFSET_UNK_588: usize = 0x588;
+    #[inline] pub unsafe fn unk_588(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_588) }
+    #[inline] pub unsafe fn set_unk_588(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_588, v) }
+    pub const OFFSET_UNK_604: usize = 0x604;
+    #[inline] pub unsafe fn unk_604(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_604) }
+    #[inline] pub unsafe fn set_unk_604(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_604, v) }
+    pub const OFFSET_MODEL_HANDLE: usize = 0x6b4;
+    #[inline] pub unsafe fn model_handle(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_MODEL_HANDLE) }
+    #[inline] pub unsafe fn set_model_handle(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_MODEL_HANDLE, v) }
+    pub const OFFSET_MODEL_NODE: usize = 0x6b8;
+    #[inline] pub unsafe fn model_node(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_MODEL_NODE) }
+    #[inline] pub unsafe fn set_model_node(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_MODEL_NODE, v) }
+    pub const OFFSET_LIFT_AMOUNT: usize = 0x720;
+    #[inline] pub unsafe fn lift_amount(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_LIFT_AMOUNT) }
+    #[inline] pub unsafe fn set_lift_amount(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_LIFT_AMOUNT, v) }
+    pub const OFFSET_SECOND_CLIP: usize = 0x730;
+    #[inline] pub unsafe fn second_clip(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_SECOND_CLIP) }
+    #[inline] pub unsafe fn set_second_clip(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_SECOND_CLIP, v) }
+    pub const OFFSET_COLLISION_BOX: usize = 0x760;
+    #[inline] pub unsafe fn collision_box(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_COLLISION_BOX) }
+    #[inline] pub unsafe fn set_collision_box(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_COLLISION_BOX, v) }
+    pub const OFFSET_UNK_764: usize = 0x764;
+    #[inline] pub unsafe fn unk_764(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_764) }
+    #[inline] pub unsafe fn set_unk_764(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_764, v) }
+    pub const OFFSET_UNK_768: usize = 0x768;
+    #[inline] pub unsafe fn unk_768(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_768) }
+    #[inline] pub unsafe fn set_unk_768(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_768, v) }
+    pub const OFFSET_UNK_76C: usize = 0x76c;
+    #[inline] pub unsafe fn unk_76c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_76C) }
+    #[inline] pub unsafe fn set_unk_76c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_76C, v) }
+    pub const OFFSET_UNK_770: usize = 0x770;
+    #[inline] pub unsafe fn unk_770(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_770) }
+    #[inline] pub unsafe fn set_unk_770(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_770, v) }
+    pub const OFFSET_UNK_774: usize = 0x774;
+    #[inline] pub unsafe fn unk_774(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_774) }
+    #[inline] pub unsafe fn set_unk_774(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_774, v) }
+    pub const OFFSET_UNK_778: usize = 0x778;
+    #[inline] pub unsafe fn unk_778(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_778) }
+    #[inline] pub unsafe fn set_unk_778(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_778, v) }
+    pub const OFFSET_COLLISION_SCALE: usize = 0x77c;
+    #[inline] pub fn collision_scale(&self) -> Vec3 { Vec3 { addr: self.addr + Self::OFFSET_COLLISION_SCALE as u32 } }
+    pub const OFFSET_LATCHED_TRANSLATION: usize = 0x788;
+    #[inline] pub fn latched_translation(&self) -> Vec3 { Vec3 { addr: self.addr + Self::OFFSET_LATCHED_TRANSLATION as u32 } }
+    pub const OFFSET_BLEND_WEIGHT: usize = 0x794;
+    #[inline] pub unsafe fn blend_weight(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_BLEND_WEIGHT) }
+    #[inline] pub unsafe fn set_blend_weight(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_BLEND_WEIGHT, v) }
+}
+
+/// `daEnBlockStaffRoll_c` : `daEnBlockMain_c`
+#[derive(Clone, Copy)]
+pub struct DaEnBlockStaffRoll { pub addr: u32 }
+impl DaEnBlockStaffRoll {
+    pub const SIZE: usize = 0x808;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_da_en_block_main(&self) -> DaEnBlockMain { DaEnBlockMain { addr: self.addr } }
+    pub const OFFSET_BASE_HEIGHT: usize = 0x61c;
+    #[inline] pub unsafe fn base_height(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_BASE_HEIGHT) }
+    #[inline] pub unsafe fn set_base_height(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_BASE_HEIGHT, v) }
+    pub const OFFSET_MODEL_HANDLE: usize = 0x6b4;
+    #[inline] pub unsafe fn model_handle(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_MODEL_HANDLE) }
+    #[inline] pub unsafe fn set_model_handle(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_MODEL_HANDLE, v) }
+    pub const OFFSET_BROKEN_MODEL_HANDLE: usize = 0x6b8;
+    #[inline] pub unsafe fn broken_model_handle(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_BROKEN_MODEL_HANDLE) }
+    #[inline] pub unsafe fn set_broken_model_handle(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_BROKEN_MODEL_HANDLE, v) }
+    pub const OFFSET_MODEL_HOLDER_A: usize = 0x6bc;
+    #[inline] pub unsafe fn model_holder_a(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_MODEL_HOLDER_A) }
+    #[inline] pub unsafe fn set_model_holder_a(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_MODEL_HOLDER_A, v) }
+    pub const OFFSET_MODEL_HOLDER_B: usize = 0x6fc;
+    #[inline] pub unsafe fn model_holder_b(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_MODEL_HOLDER_B) }
+    #[inline] pub unsafe fn set_model_holder_b(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_MODEL_HOLDER_B, v) }
+    pub const OFFSET_HEIGHT_ACCUMULATOR: usize = 0x7d0;
+    #[inline] pub unsafe fn height_accumulator(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_HEIGHT_ACCUMULATOR) }
+    #[inline] pub unsafe fn set_height_accumulator(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_HEIGHT_ACCUMULATOR, v) }
+    pub const OFFSET_HOLDER_A_LATCH: usize = 0x7e4;
+    #[inline] pub unsafe fn holder_a_latch(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_HOLDER_A_LATCH) }
+    #[inline] pub unsafe fn set_holder_a_latch(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_HOLDER_A_LATCH, v) }
+    pub const OFFSET_HOLDER_B_LATCH: usize = 0x7e8;
+    #[inline] pub unsafe fn holder_b_latch(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_HOLDER_B_LATCH) }
+    #[inline] pub unsafe fn set_holder_b_latch(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_HOLDER_B_LATCH, v) }
+    pub const OFFSET_COLOUR_INDEX: usize = 0x7ec;
+    #[inline] pub unsafe fn colour_index(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_COLOUR_INDEX) }
+    #[inline] pub unsafe fn set_colour_index(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_COLOUR_INDEX, v) }
+    pub const OFFSET_GATE_STATE: usize = 0x7f8;
+    #[inline] pub unsafe fn gate_state(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_GATE_STATE) }
+    #[inline] pub unsafe fn set_gate_state(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_GATE_STATE, v) }
+    pub const OFFSET_VARIANT_WORD: usize = 0x7fc;
+    #[inline] pub unsafe fn variant_word(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_VARIANT_WORD) }
+    #[inline] pub unsafe fn set_variant_word(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_VARIANT_WORD, v) }
+    pub const OFFSET_UNK_804: usize = 0x804;
+    #[inline] pub unsafe fn unk_804(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_804) }
+    #[inline] pub unsafe fn set_unk_804(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_804, v) }
+}
+
+/// `daEnBlockSwich_c` : `daEnBlockMain_c`
+#[derive(Clone, Copy)]
+pub struct DaEnBlockSwich { pub addr: u32 }
+impl DaEnBlockSwich {
+    pub const SIZE: usize = 0x700;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_da_en_block_main(&self) -> DaEnBlockMain { DaEnBlockMain { addr: self.addr } }
+    pub const OFFSET_UNK_35C: usize = 0x35c;
+    #[inline] pub unsafe fn unk_35c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_35C) }
+    #[inline] pub unsafe fn set_unk_35c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_35C, v) }
+    pub const OFFSET_CHILD: usize = 0x6bc;
+    #[inline] pub unsafe fn child(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_CHILD) }
+    #[inline] pub unsafe fn set_child(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_CHILD, v) }
+    pub const OFFSET_VARIANT: usize = 0x6f8;
+    #[inline] pub unsafe fn variant(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_VARIANT) }
+    #[inline] pub unsafe fn set_variant(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_VARIANT, v) }
+}
+
+/// `daEnBlockWater_c` : `daEnBlockMain_c`
+#[derive(Clone, Copy)]
+pub struct DaEnBlockWater { pub addr: u32 }
+impl DaEnBlockWater {
+    pub const SIZE: usize = 0x720;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_da_en_block_main(&self) -> DaEnBlockMain { DaEnBlockMain { addr: self.addr } }
+    pub const OFFSET_UNK_574: usize = 0x574;
+    #[inline] pub unsafe fn unk_574(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_574) }
+    #[inline] pub unsafe fn set_unk_574(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_574, v) }
+    pub const OFFSET_UNK_578: usize = 0x578;
+    #[inline] pub unsafe fn unk_578(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_578) }
+    #[inline] pub unsafe fn set_unk_578(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_578, v) }
+    pub const OFFSET_UNK_57C: usize = 0x57c;
+    #[inline] pub unsafe fn unk_57c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_57C) }
+    #[inline] pub unsafe fn set_unk_57c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_57C, v) }
+    pub const OFFSET_UNK_604: usize = 0x604;
+    #[inline] pub unsafe fn unk_604(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_604) }
+    #[inline] pub unsafe fn set_unk_604(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_604, v) }
+    pub const OFFSET_Y_OFFSET: usize = 0x61c;
+    #[inline] pub unsafe fn y_offset(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_Y_OFFSET) }
+    #[inline] pub unsafe fn set_y_offset(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_Y_OFFSET, v) }
+    pub const OFFSET_UNK_6A0: usize = 0x6a0;
+    #[inline] pub unsafe fn unk_6a0(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_6A0) }
+    #[inline] pub unsafe fn set_unk_6a0(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_6A0, v) }
+    pub const OFFSET_UNK_6D4: usize = 0x6d4;
+    #[inline] pub unsafe fn unk_6d4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_6D4) }
+    #[inline] pub unsafe fn set_unk_6d4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_6D4, v) }
+    pub const OFFSET_UNK_6D8: usize = 0x6d8;
+    #[inline] pub unsafe fn unk_6d8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_6D8) }
+    #[inline] pub unsafe fn set_unk_6d8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_6D8, v) }
+    pub const OFFSET_UNK_6DC: usize = 0x6dc;
+    #[inline] pub unsafe fn unk_6dc(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_6DC) }
+    #[inline] pub unsafe fn set_unk_6dc(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_6DC, v) }
+    pub const OFFSET_SAVED_POS_Z: usize = 0x700;
+    #[inline] pub unsafe fn saved_pos_z(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_SAVED_POS_Z) }
+    #[inline] pub unsafe fn set_saved_pos_z(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_SAVED_POS_Z, v) }
+    pub const OFFSET_ITEM_MODE: usize = 0x704;
+    #[inline] pub unsafe fn item_mode(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_ITEM_MODE) }
+    #[inline] pub unsafe fn set_item_mode(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_ITEM_MODE, v) }
+    pub const OFFSET_ITEM_ID: usize = 0x70c;
+    #[inline] pub unsafe fn item_id(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_ITEM_ID) }
+    #[inline] pub unsafe fn set_item_id(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_ITEM_ID, v) }
+    pub const OFFSET_BOB_PHASE: usize = 0x710;
+    #[inline] pub unsafe fn bob_phase(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_BOB_PHASE) }
+    #[inline] pub unsafe fn set_bob_phase(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_BOB_PHASE, v) }
+    pub const OFFSET_BOB_ANGLE: usize = 0x712;
+    #[inline] pub unsafe fn bob_angle(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_BOB_ANGLE) as i16 }
+    #[inline] pub unsafe fn set_bob_angle(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_BOB_ANGLE, v as u16) }
+    pub const OFFSET_TURN_BAND: usize = 0x714;
+    #[inline] pub unsafe fn turn_band(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_TURN_BAND) as i16 }
+    #[inline] pub unsafe fn set_turn_band(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_TURN_BAND, v as u16) }
+    pub const OFFSET_TURN_SIDE: usize = 0x716;
+    #[inline] pub unsafe fn turn_side(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_TURN_SIDE) }
+    #[inline] pub unsafe fn set_turn_side(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_TURN_SIDE, v) }
+    pub const OFFSET_MANAGER_SHADOW: usize = 0x718;
+    #[inline] pub unsafe fn manager_shadow(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_MANAGER_SHADOW) }
+    #[inline] pub unsafe fn set_manager_shadow(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_MANAGER_SHADOW, v) }
+    pub const OFFSET_BOB_DIRECTION: usize = 0x71c;
+    #[inline] pub unsafe fn bob_direction(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_BOB_DIRECTION) }
+    #[inline] pub unsafe fn set_bob_direction(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_BOB_DIRECTION, v) }
+}
+
+/// `daEnBlock_c` : `daEnBlockMain_c`
+#[derive(Clone, Copy)]
+pub struct DaEnBlock { pub addr: u32 }
+impl DaEnBlock {
+    pub const SIZE: usize = 0x828;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_da_en_block_main(&self) -> DaEnBlockMain { DaEnBlockMain { addr: self.addr } }
+    pub const OFFSET_UNK_666: usize = 0x666;
+    #[inline] pub unsafe fn unk_666(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_666) }
+    #[inline] pub unsafe fn set_unk_666(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_666, v) }
+    pub const OFFSET_MESSAGE_POSITION: usize = 0x7e0;
+    #[inline] pub fn message_position(&self) -> Vec3 { Vec3 { addr: self.addr + Self::OFFSET_MESSAGE_POSITION as u32 } }
+    pub const OFFSET_BASE_X: usize = 0x7ec;
+    #[inline] pub unsafe fn base_x(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_BASE_X) }
+    #[inline] pub unsafe fn set_base_x(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_BASE_X, v) }
+    pub const OFFSET_BASE_Y: usize = 0x7f0;
+    #[inline] pub unsafe fn base_y(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_BASE_Y) }
+    #[inline] pub unsafe fn set_base_y(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_BASE_Y, v) }
+    pub const OFFSET_SUPPRESS_STAGE_MSG: usize = 0x7fc;
+    #[inline] pub unsafe fn suppress_stage_msg(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_SUPPRESS_STAGE_MSG) }
+    #[inline] pub unsafe fn set_suppress_stage_msg(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_SUPPRESS_STAGE_MSG, v) }
+    pub const OFFSET_STATE: usize = 0x800;
+    #[inline] pub unsafe fn state(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_STATE) }
+    #[inline] pub unsafe fn set_state(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_STATE, v) }
+    pub const OFFSET_VARIANT: usize = 0x804;
+    #[inline] pub unsafe fn variant(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_VARIANT) }
+    #[inline] pub unsafe fn set_variant(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_VARIANT, v) }
+    pub const OFFSET_PENDING_MESSAGES: usize = 0x80c;
+    #[inline] pub unsafe fn pending_messages(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_PENDING_MESSAGES) }
+    #[inline] pub unsafe fn set_pending_messages(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_PENDING_MESSAGES, v) }
+    pub const OFFSET_UNK_812: usize = 0x812;
+    #[inline] pub unsafe fn unk_812(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_812) }
+    #[inline] pub unsafe fn set_unk_812(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_812, v) }
+    pub const OFFSET_PEAK_FIRED: usize = 0x814;
+    #[inline] pub unsafe fn peak_fired(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_PEAK_FIRED) }
+    #[inline] pub unsafe fn set_peak_fired(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_PEAK_FIRED, v) }
+    pub const OFFSET_MIRROR_ANGLE: usize = 0x816;
+    #[inline] pub unsafe fn mirror_angle(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_MIRROR_ANGLE) }
+    #[inline] pub unsafe fn set_mirror_angle(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_MIRROR_ANGLE, v) }
+    pub const OFFSET_WORKING_ANGLE: usize = 0x818;
+    #[inline] pub unsafe fn working_angle(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_WORKING_ANGLE) }
+    #[inline] pub unsafe fn set_working_angle(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_WORKING_ANGLE, v) }
+    pub const OFFSET_SWING_ANGLE: usize = 0x81a;
+    #[inline] pub unsafe fn swing_angle(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_SWING_ANGLE) as i16 }
+    #[inline] pub unsafe fn set_swing_angle(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_SWING_ANGLE, v as u16) }
+    pub const OFFSET_UNK_81C: usize = 0x81c;
+    #[inline] pub unsafe fn unk_81c(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_81C) }
+    #[inline] pub unsafe fn set_unk_81c(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_81C, v) }
+    pub const OFFSET_SWING_PHASE: usize = 0x81e;
+    #[inline] pub unsafe fn swing_phase(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_SWING_PHASE) }
+    #[inline] pub unsafe fn set_swing_phase(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_SWING_PHASE, v) }
+    pub const OFFSET_UNK_820: usize = 0x820;
+    #[inline] pub unsafe fn unk_820(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_820) }
+    #[inline] pub unsafe fn set_unk_820(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_820, v) }
+    pub const OFFSET_HANDLER_LATCH: usize = 0x822;
+    #[inline] pub unsafe fn handler_latch(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_HANDLER_LATCH) }
+    #[inline] pub unsafe fn set_handler_latch(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_HANDLER_LATCH, v) }
+    pub const OFFSET_OWNER_INDEX: usize = 0x823;
+    #[inline] pub unsafe fn owner_index(&self) -> i8 { platform::read_u8(self.addr as usize + Self::OFFSET_OWNER_INDEX) as i8 }
+    #[inline] pub unsafe fn set_owner_index(&self, v: i8) { platform::write_u8(self.addr as usize + Self::OFFSET_OWNER_INDEX, v as u8) }
+    pub const OFFSET_VARIANT_INDEX: usize = 0x824;
+    #[inline] pub unsafe fn variant_index(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_VARIANT_INDEX) }
+    #[inline] pub unsafe fn set_variant_index(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_VARIANT_INDEX, v) }
+}
+
+/// `daEnBlueCoin_c` : `daEnCoinMain_c`
+#[derive(Clone, Copy)]
+pub struct DaEnBlueCoin { pub addr: u32 }
+impl DaEnBlueCoin {
+    pub const SIZE: usize = 0x940;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_da_en_coin_main(&self) -> DaEnCoinMain { DaEnCoinMain { addr: self.addr } }
+    pub const OFFSET_UNK_6A0: usize = 0x6a0;
+    #[inline] pub unsafe fn unk_6a0(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_6A0) }
+    #[inline] pub unsafe fn set_unk_6a0(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_6A0, v) }
+    pub const OFFSET_UNK_6E8: usize = 0x6e8;
+    #[inline] pub unsafe fn unk_6e8(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_6E8) }
+    #[inline] pub unsafe fn set_unk_6e8(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_6E8, v) }
+    pub const OFFSET_UNK_6EC: usize = 0x6ec;
+    #[inline] pub unsafe fn unk_6ec(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_6EC) }
+    #[inline] pub unsafe fn set_unk_6ec(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_6EC, v) }
+    pub const OFFSET_UNK_8EC: usize = 0x8ec;
+    #[inline] pub unsafe fn unk_8ec(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_8EC) }
+    #[inline] pub unsafe fn set_unk_8ec(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_8EC, v) }
+    pub const OFFSET_UNK_930: usize = 0x930;
+    #[inline] pub unsafe fn unk_930(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_930) }
+    #[inline] pub unsafe fn set_unk_930(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_930, v) }
+    pub const OFFSET_UNK_938: usize = 0x938;
+    #[inline] pub unsafe fn unk_938(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_938) }
+    #[inline] pub unsafe fn set_unk_938(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_938, v) }
+    pub const OFFSET_UNK_93C: usize = 0x93c;
+    #[inline] pub unsafe fn unk_93c(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_93C) as i16 }
+    #[inline] pub unsafe fn set_unk_93c(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_93C, v as u16) }
+    pub const OFFSET_UNK_93E: usize = 0x93e;
+    #[inline] pub unsafe fn unk_93e(&self) -> i8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_93E) as i8 }
+    #[inline] pub unsafe fn set_unk_93e(&self, v: i8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_93E, v as u8) }
+}
+
+/// `daEnCoinAngle_c` : `dEn_c`
+#[derive(Clone, Copy)]
+pub struct DaEnCoinAngle { pub addr: u32 }
+impl DaEnCoinAngle {
+    pub const SIZE: usize = 0xaf8;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
+    pub const OFFSET_UNK_690: usize = 0x690;
+    #[inline] pub unsafe fn unk_690(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_690) }
+    #[inline] pub unsafe fn set_unk_690(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_690, v) }
+    pub const OFFSET_UNK_6A0: usize = 0x6a0;
+    #[inline] pub unsafe fn unk_6a0(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_6A0) }
+    #[inline] pub unsafe fn set_unk_6a0(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_6A0, v) }
+    pub const OFFSET_UNK_6E8: usize = 0x6e8;
+    #[inline] pub unsafe fn unk_6e8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_6E8) }
+    #[inline] pub unsafe fn set_unk_6e8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_6E8, v) }
+    pub const OFFSET_UNK_6EC: usize = 0x6ec;
+    #[inline] pub unsafe fn unk_6ec(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_6EC) }
+    #[inline] pub unsafe fn set_unk_6ec(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_6EC, v) }
+    pub const OFFSET_UNK_6F0: usize = 0x6f0;
+    #[inline] pub unsafe fn unk_6f0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_6F0) }
+    #[inline] pub unsafe fn set_unk_6f0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_6F0, v) }
+    pub const OFFSET_UNK_710: usize = 0x710;
+    #[inline] pub unsafe fn unk_710(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_710) }
+    #[inline] pub unsafe fn set_unk_710(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_710, v) }
+    pub const OFFSET_UNK_740: usize = 0x740;
+    #[inline] pub unsafe fn unk_740(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_740) }
+    #[inline] pub unsafe fn set_unk_740(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_740, v) }
+    pub const OFFSET_UNK_748: usize = 0x748;
+    #[inline] pub unsafe fn unk_748(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_748) }
+    #[inline] pub unsafe fn set_unk_748(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_748, v) }
+    pub const OFFSET_UNK_AC4: usize = 0xac4;
+    #[inline] pub unsafe fn unk_ac4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_AC4) }
+    #[inline] pub unsafe fn set_unk_ac4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_AC4, v) }
+    pub const OFFSET_UNK_ACC: usize = 0xacc;
+    #[inline] pub unsafe fn unk_acc(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_ACC) }
+    #[inline] pub unsafe fn set_unk_acc(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_ACC, v) }
+    pub const OFFSET_UNK_AD0: usize = 0xad0;
+    #[inline] pub unsafe fn unk_ad0(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_AD0) }
+    #[inline] pub unsafe fn set_unk_ad0(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_AD0, v) }
+    pub const OFFSET_UNK_AD8: usize = 0xad8;
+    #[inline] pub unsafe fn unk_ad8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_AD8) }
+    #[inline] pub unsafe fn set_unk_ad8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_AD8, v) }
+    pub const OFFSET_UNK_ADE: usize = 0xade;
+    #[inline] pub unsafe fn unk_ade(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_ADE) }
+    #[inline] pub unsafe fn set_unk_ade(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_ADE, v) }
+    pub const OFFSET_UNK_AE0: usize = 0xae0;
+    #[inline] pub unsafe fn unk_ae0(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_AE0) }
+    #[inline] pub unsafe fn set_unk_ae0(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_AE0, v) }
+    pub const OFFSET_UNK_AE4: usize = 0xae4;
+    #[inline] pub unsafe fn unk_ae4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_AE4) }
+    #[inline] pub unsafe fn set_unk_ae4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_AE4, v) }
+    pub const OFFSET_UNK_AE8: usize = 0xae8;
+    #[inline] pub unsafe fn unk_ae8(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_AE8) }
+    #[inline] pub unsafe fn set_unk_ae8(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_AE8, v) }
+    pub const OFFSET_UNK_AF0: usize = 0xaf0;
+    #[inline] pub unsafe fn unk_af0(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_AF0) as i16 }
+    #[inline] pub unsafe fn set_unk_af0(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_AF0, v as u16) }
+    pub const OFFSET_UNK_AF2: usize = 0xaf2;
+    #[inline] pub unsafe fn unk_af2(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_AF2) as i16 }
+    #[inline] pub unsafe fn set_unk_af2(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_AF2, v as u16) }
+    pub const OFFSET_UNK_AF4: usize = 0xaf4;
+    #[inline] pub unsafe fn unk_af4(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_AF4) }
+    #[inline] pub unsafe fn set_unk_af4(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_AF4, v) }
+}
+
+/// `daEnCoinFloor_c` : `daEnCoinMain_c`
+#[derive(Clone, Copy)]
+pub struct DaEnCoinFloor { pub addr: u32 }
+impl DaEnCoinFloor {
+    pub const SIZE: usize = 0x918;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_da_en_coin_main(&self) -> DaEnCoinMain { DaEnCoinMain { addr: self.addr } }
+    pub const OFFSET_UNK_8FC: usize = 0x8fc;
+    #[inline] pub unsafe fn unk_8fc(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_8FC) }
+    #[inline] pub unsafe fn set_unk_8fc(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_8FC, v) }
+    pub const OFFSET_UNK_900: usize = 0x900;
+    #[inline] pub unsafe fn unk_900(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_900) }
+    #[inline] pub unsafe fn set_unk_900(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_900, v) }
+    pub const OFFSET_UNK_904: usize = 0x904;
+    #[inline] pub unsafe fn unk_904(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_904) }
+    #[inline] pub unsafe fn set_unk_904(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_904, v) }
+    pub const OFFSET_UNK_908: usize = 0x908;
+    #[inline] pub unsafe fn unk_908(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_908) }
+    #[inline] pub unsafe fn set_unk_908(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_908, v) }
+    pub const OFFSET_UNK_90C: usize = 0x90c;
+    #[inline] pub unsafe fn unk_90c(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_90C) }
+    #[inline] pub unsafe fn set_unk_90c(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_90C, v) }
+    pub const OFFSET_UNK_910: usize = 0x910;
+    #[inline] pub unsafe fn unk_910(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_910) as i16 }
+    #[inline] pub unsafe fn set_unk_910(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_910, v as u16) }
+    pub const OFFSET_UNK_912: usize = 0x912;
+    #[inline] pub unsafe fn unk_912(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_912) }
+    #[inline] pub unsafe fn set_unk_912(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_912, v) }
+}
+
+/// `daEnCoinJugem_c` : `daEnCoinMain_c`
+#[derive(Clone, Copy)]
+pub struct DaEnCoinJugem { pub addr: u32 }
+impl DaEnCoinJugem {
+    pub const SIZE: usize = 0xa00;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_da_en_coin_main(&self) -> DaEnCoinMain { DaEnCoinMain { addr: self.addr } }
+    pub const OFFSET_UNK_8D0: usize = 0x8d0;
+    #[inline] pub unsafe fn unk_8d0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_8D0) }
+    #[inline] pub unsafe fn set_unk_8d0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_8D0, v) }
+    pub const OFFSET_UNK_9F8: usize = 0x9f8;
+    #[inline] pub unsafe fn unk_9f8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_9F8) }
+    #[inline] pub unsafe fn set_unk_9f8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_9F8, v) }
+    pub const OFFSET_UNK_9FC: usize = 0x9fc;
+    #[inline] pub unsafe fn unk_9fc(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_9FC) }
+    #[inline] pub unsafe fn set_unk_9fc(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_9FC, v) }
+}
+
+/// `daEnCoinJump_c` : `daEnCoinMain_c`
+#[derive(Clone, Copy)]
+pub struct DaEnCoinJump { pub addr: u32 }
+impl DaEnCoinJump {
+    pub const SIZE: usize = 0x8e8;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_da_en_coin_main(&self) -> DaEnCoinMain { DaEnCoinMain { addr: self.addr } }
+    pub const OFFSET_UNK_8D0: usize = 0x8d0;
+    #[inline] pub unsafe fn unk_8d0(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_8D0) }
+    #[inline] pub unsafe fn set_unk_8d0(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_8D0, v) }
+    pub const OFFSET_UNK_8D8: usize = 0x8d8;
+    #[inline] pub unsafe fn unk_8d8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_8D8) }
+    #[inline] pub unsafe fn set_unk_8d8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_8D8, v) }
+    pub const OFFSET_UNK_8DC: usize = 0x8dc;
+    #[inline] pub unsafe fn unk_8dc(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_8DC) }
+    #[inline] pub unsafe fn set_unk_8dc(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_8DC, v) }
+    pub const OFFSET_UNK_8E0: usize = 0x8e0;
+    #[inline] pub unsafe fn unk_8e0(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_UNK_8E0) }
+    #[inline] pub unsafe fn set_unk_8e0(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_UNK_8E0, v) }
+}
+
+/// `daEnCoinMain_c`
+#[derive(Clone, Copy)]
+pub struct DaEnCoinMain { pub addr: u32 }
+impl DaEnCoinMain {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_728: usize = 0x728;
+    #[inline] pub unsafe fn unk_728(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_728) }
+    #[inline] pub unsafe fn set_unk_728(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_728, v) }
+    pub const OFFSET_UNK_734: usize = 0x734;
+    #[inline] pub unsafe fn unk_734(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_734) }
+    #[inline] pub unsafe fn set_unk_734(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_734, v) }
+    pub const OFFSET_UNK_74A: usize = 0x74a;
+    #[inline] pub unsafe fn unk_74a(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_74A) }
+    #[inline] pub unsafe fn set_unk_74a(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_74A, v) }
+}
+
+/// `daEnCoinVolt_c` : `dEn_c`
+#[derive(Clone, Copy)]
+pub struct DaEnCoinVolt { pub addr: u32 }
+impl DaEnCoinVolt {
+    pub const SIZE: usize = 0xae8;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
+    pub const OFFSET_UNK_574: usize = 0x574;
+    #[inline] pub unsafe fn unk_574(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_574) }
+    #[inline] pub unsafe fn set_unk_574(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_574, v) }
+    pub const OFFSET_UNK_578: usize = 0x578;
+    #[inline] pub unsafe fn unk_578(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_578) }
+    #[inline] pub unsafe fn set_unk_578(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_578, v) }
+    pub const OFFSET_UNK_57C: usize = 0x57c;
+    #[inline] pub unsafe fn unk_57c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_57C) }
+    #[inline] pub unsafe fn set_unk_57c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_57C, v) }
+    pub const OFFSET_UNK_6A0: usize = 0x6a0;
+    #[inline] pub unsafe fn unk_6a0(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_6A0) }
+    #[inline] pub unsafe fn set_unk_6a0(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_6A0, v) }
+    pub const OFFSET_UNK_6D0: usize = 0x6d0;
+    #[inline] pub unsafe fn unk_6d0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_6D0) }
+    #[inline] pub unsafe fn set_unk_6d0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_6D0, v) }
+    pub const OFFSET_UNK_6D4: usize = 0x6d4;
+    #[inline] pub unsafe fn unk_6d4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_6D4) }
+    #[inline] pub unsafe fn set_unk_6d4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_6D4, v) }
+    pub const OFFSET_UNK_6D8: usize = 0x6d8;
+    #[inline] pub unsafe fn unk_6d8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_6D8) }
+    #[inline] pub unsafe fn set_unk_6d8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_6D8, v) }
+    pub const OFFSET_UNK_6E8: usize = 0x6e8;
+    #[inline] pub unsafe fn unk_6e8(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_6E8) }
+    #[inline] pub unsafe fn set_unk_6e8(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_6E8, v) }
+    pub const OFFSET_UNK_6EC: usize = 0x6ec;
+    #[inline] pub unsafe fn unk_6ec(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_6EC) }
+    #[inline] pub unsafe fn set_unk_6ec(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_6EC, v) }
+    pub const OFFSET_UNK_6F0: usize = 0x6f0;
+    #[inline] pub unsafe fn unk_6f0(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_6F0) }
+    #[inline] pub unsafe fn set_unk_6f0(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_6F0, v) }
+    pub const OFFSET_UNK_710: usize = 0x710;
+    #[inline] pub unsafe fn unk_710(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_710) }
+    #[inline] pub unsafe fn set_unk_710(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_710, v) }
+    pub const OFFSET_UNK_AC4: usize = 0xac4;
+    #[inline] pub unsafe fn unk_ac4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_AC4) }
+    #[inline] pub unsafe fn set_unk_ac4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_AC4, v) }
+    pub const OFFSET_UNK_ACC: usize = 0xacc;
+    #[inline] pub unsafe fn unk_acc(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_ACC) }
+    #[inline] pub unsafe fn set_unk_acc(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_ACC, v) }
+    pub const OFFSET_UNK_AD0: usize = 0xad0;
+    #[inline] pub unsafe fn unk_ad0(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_UNK_AD0) }
+    #[inline] pub unsafe fn set_unk_ad0(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_UNK_AD0, v) }
+    pub const OFFSET_UNK_AD4: usize = 0xad4;
+    #[inline] pub unsafe fn unk_ad4(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_AD4) }
+    #[inline] pub unsafe fn set_unk_ad4(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_AD4, v) }
+    pub const OFFSET_UNK_AD8: usize = 0xad8;
+    #[inline] pub unsafe fn unk_ad8(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_AD8) }
+    #[inline] pub unsafe fn set_unk_ad8(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_AD8, v) }
+    pub const OFFSET_UNK_ADC: usize = 0xadc;
+    #[inline] pub unsafe fn unk_adc(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_ADC) }
+    #[inline] pub unsafe fn set_unk_adc(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_ADC, v) }
+}
+
+/// `daEnCoinWater_c` : `dEn_c`
+#[derive(Clone, Copy)]
+pub struct DaEnCoinWater { pub addr: u32 }
+impl DaEnCoinWater {
+    pub const SIZE: usize = 0xae0;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
+    pub const OFFSET_UNK_600: usize = 0x600;
+    #[inline] pub unsafe fn unk_600(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_600) }
+    #[inline] pub unsafe fn set_unk_600(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_600, v) }
+    pub const OFFSET_UNK_612: usize = 0x612;
+    #[inline] pub unsafe fn unk_612(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_612) }
+    #[inline] pub unsafe fn set_unk_612(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_612, v) }
+    pub const OFFSET_UNK_61C: usize = 0x61c;
+    #[inline] pub unsafe fn unk_61c(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_61C) }
+    #[inline] pub unsafe fn set_unk_61c(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_61C, v) }
+    pub const OFFSET_UNK_6A0: usize = 0x6a0;
+    #[inline] pub unsafe fn unk_6a0(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_6A0) }
+    #[inline] pub unsafe fn set_unk_6a0(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_6A0, v) }
+    pub const OFFSET_UNK_6E8: usize = 0x6e8;
+    #[inline] pub unsafe fn unk_6e8(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_6E8) }
+    #[inline] pub unsafe fn set_unk_6e8(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_6E8, v) }
+    pub const OFFSET_UNK_6EC: usize = 0x6ec;
+    #[inline] pub unsafe fn unk_6ec(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_6EC) }
+    #[inline] pub unsafe fn set_unk_6ec(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_6EC, v) }
+    pub const OFFSET_UNK_6F0: usize = 0x6f0;
+    #[inline] pub unsafe fn unk_6f0(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_6F0) }
+    #[inline] pub unsafe fn set_unk_6f0(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_6F0, v) }
+    pub const OFFSET_UNK_AC4: usize = 0xac4;
+    #[inline] pub unsafe fn unk_ac4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_AC4) }
+    #[inline] pub unsafe fn set_unk_ac4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_AC4, v) }
+    pub const OFFSET_UNK_ACC: usize = 0xacc;
+    #[inline] pub unsafe fn unk_acc(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_ACC) }
+    #[inline] pub unsafe fn set_unk_acc(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_ACC, v) }
+    pub const OFFSET_UNK_ACE: usize = 0xace;
+    #[inline] pub unsafe fn unk_ace(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_ACE) as i16 }
+    #[inline] pub unsafe fn set_unk_ace(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_ACE, v as u16) }
+    pub const OFFSET_UNK_AD0: usize = 0xad0;
+    #[inline] pub unsafe fn unk_ad0(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_AD0) as i16 }
+    #[inline] pub unsafe fn set_unk_ad0(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_AD0, v as u16) }
+    pub const OFFSET_UNK_AD2: usize = 0xad2;
+    #[inline] pub unsafe fn unk_ad2(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_AD2) }
+    #[inline] pub unsafe fn set_unk_ad2(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_AD2, v) }
+    pub const OFFSET_UNK_AD4: usize = 0xad4;
+    #[inline] pub unsafe fn unk_ad4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_AD4) }
+    #[inline] pub unsafe fn set_unk_ad4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_AD4, v) }
+    pub const OFFSET_UNK_AD8: usize = 0xad8;
+    #[inline] pub unsafe fn unk_ad8(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_UNK_AD8) }
+    #[inline] pub unsafe fn set_unk_ad8(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_UNK_AD8, v) }
+}
+
+/// `daEnCoinWind_c` : `dEn_c`
+#[derive(Clone, Copy)]
+pub struct DaEnCoinWind { pub addr: u32 }
+impl DaEnCoinWind {
+    pub const SIZE: usize = 0xae8;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
+    pub const OFFSET_UNK_740: usize = 0x740;
+    #[inline] pub unsafe fn unk_740(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_740) }
+    #[inline] pub unsafe fn set_unk_740(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_740, v) }
+    pub const OFFSET_UNK_AC4: usize = 0xac4;
+    #[inline] pub unsafe fn unk_ac4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_AC4) }
+    #[inline] pub unsafe fn set_unk_ac4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_AC4, v) }
+    pub const OFFSET_UNK_AC8: usize = 0xac8;
+    #[inline] pub unsafe fn unk_ac8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_AC8) }
+    #[inline] pub unsafe fn set_unk_ac8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_AC8, v) }
+    pub const OFFSET_UNK_ACC: usize = 0xacc;
+    #[inline] pub unsafe fn unk_acc(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_ACC) }
+    #[inline] pub unsafe fn set_unk_acc(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_ACC, v) }
+    pub const OFFSET_UNK_AD0: usize = 0xad0;
+    #[inline] pub unsafe fn unk_ad0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_AD0) }
+    #[inline] pub unsafe fn set_unk_ad0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_AD0, v) }
+    pub const OFFSET_UNK_AD4: usize = 0xad4;
+    #[inline] pub unsafe fn unk_ad4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_AD4) }
+    #[inline] pub unsafe fn set_unk_ad4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_AD4, v) }
+    pub const OFFSET_UNK_AD8: usize = 0xad8;
+    #[inline] pub unsafe fn unk_ad8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_AD8) }
+    #[inline] pub unsafe fn set_unk_ad8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_AD8, v) }
+    pub const OFFSET_UNK_ADC: usize = 0xadc;
+    #[inline] pub unsafe fn unk_adc(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_ADC) }
+    #[inline] pub unsafe fn set_unk_adc(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_ADC, v) }
+    pub const OFFSET_UNK_AE0: usize = 0xae0;
+    #[inline] pub unsafe fn unk_ae0(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_AE0) }
+    #[inline] pub unsafe fn set_unk_ae0(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_AE0, v) }
+}
+
+/// `daEnCoin_c` : `dEn_c`
+#[derive(Clone, Copy)]
+pub struct DaEnCoin { pub addr: u32 }
+impl DaEnCoin {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
+    pub const OFFSET_BG_CTR: usize = 0x534;
+    #[inline] pub fn bg_ctr(&self) -> DBgCtr { DBgCtr { addr: self.addr + Self::OFFSET_BG_CTR as u32 } }
+    pub const OFFSET_UNK_574: usize = 0x574;
+    #[inline] pub unsafe fn unk_574(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_574) }
+    #[inline] pub unsafe fn set_unk_574(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_574, v) }
+    pub const OFFSET_CONTACT_CALLBACK: usize = 0x578;
+    #[inline] pub unsafe fn contact_callback(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_CONTACT_CALLBACK) }
+    #[inline] pub unsafe fn set_contact_callback(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_CONTACT_CALLBACK, v) }
+    pub const OFFSET_UNK_57C: usize = 0x57c;
+    #[inline] pub unsafe fn unk_57c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_57C) }
+    #[inline] pub unsafe fn set_unk_57c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_57C, v) }
+    pub const OFFSET_RETIRE_FLAGS: usize = 0x60c;
+    #[inline] pub unsafe fn retire_flags(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_RETIRE_FLAGS) }
+    #[inline] pub unsafe fn set_retire_flags(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_RETIRE_FLAGS, v) }
+    pub const OFFSET_PARENT_OFFSET_X: usize = 0x618;
+    #[inline] pub unsafe fn parent_offset_x(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_PARENT_OFFSET_X) }
+    #[inline] pub unsafe fn set_parent_offset_x(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_PARENT_OFFSET_X, v) }
+    pub const OFFSET_PARENT_OFFSET_Y: usize = 0x61c;
+    #[inline] pub unsafe fn parent_offset_y(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_PARENT_OFFSET_Y) }
+    #[inline] pub unsafe fn set_parent_offset_y(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_PARENT_OFFSET_Y, v) }
+    pub const OFFSET_PARENT_OFFSET_Z: usize = 0x620;
+    #[inline] pub unsafe fn parent_offset_z(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_PARENT_OFFSET_Z) }
+    #[inline] pub unsafe fn set_parent_offset_z(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_PARENT_OFFSET_Z, v) }
+    pub const OFFSET_MODEL_ID: usize = 0x690;
+    #[inline] pub unsafe fn model_id(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_MODEL_ID) }
+    #[inline] pub unsafe fn set_model_id(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_MODEL_ID, v) }
+    pub const OFFSET_PLACEMENT: usize = 0x698;
+    #[inline] pub fn placement_addr(&self) -> u32 { self.addr + Self::OFFSET_PLACEMENT as u32 }
+    pub const OFFSET_REBIND_TIMER: usize = 0x6a0;
+    #[inline] pub unsafe fn rebind_timer(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_REBIND_TIMER) }
+    #[inline] pub unsafe fn set_rebind_timer(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_REBIND_TIMER, v) }
+    pub const OFFSET_PARENT_ID: usize = 0x6bc;
+    #[inline] pub unsafe fn parent_id(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_PARENT_ID) }
+    #[inline] pub unsafe fn set_parent_id(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_PARENT_ID, v) }
+    pub const OFFSET_UNK_6D0: usize = 0x6d0;
+    #[inline] pub unsafe fn unk_6d0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_6D0) }
+    #[inline] pub unsafe fn set_unk_6d0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_6D0, v) }
+    pub const OFFSET_HOLDER_CONTACT_CALLBACK: usize = 0x6d4;
+    #[inline] pub unsafe fn holder_contact_callback(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_HOLDER_CONTACT_CALLBACK) }
+    #[inline] pub unsafe fn set_holder_contact_callback(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_HOLDER_CONTACT_CALLBACK, v) }
+    pub const OFFSET_UNK_6D8: usize = 0x6d8;
+    #[inline] pub unsafe fn unk_6d8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_6D8) }
+    #[inline] pub unsafe fn set_unk_6d8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_6D8, v) }
+    pub const OFFSET_HOME_X: usize = 0x6e8;
+    #[inline] pub unsafe fn home_x(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_HOME_X) }
+    #[inline] pub unsafe fn set_home_x(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_HOME_X, v) }
+    pub const OFFSET_HOME_Y: usize = 0x6ec;
+    #[inline] pub unsafe fn home_y(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_HOME_Y) }
+    #[inline] pub unsafe fn set_home_y(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_HOME_Y, v) }
+    pub const OFFSET_HOME_Z: usize = 0x6f0;
+    #[inline] pub unsafe fn home_z(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_HOME_Z) }
+    #[inline] pub unsafe fn set_home_z(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_HOME_Z, v) }
+    pub const OFFSET_SAVED_X: usize = 0x6f4;
+    #[inline] pub unsafe fn saved_x(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_SAVED_X) }
+    #[inline] pub unsafe fn set_saved_x(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_SAVED_X, v) }
+    pub const OFFSET_SAVED_Y: usize = 0x6f8;
+    #[inline] pub unsafe fn saved_y(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_SAVED_Y) }
+    #[inline] pub unsafe fn set_saved_y(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_SAVED_Y, v) }
+    pub const OFFSET_SAVED_Z: usize = 0x6fc;
+    #[inline] pub unsafe fn saved_z(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_SAVED_Z) }
+    #[inline] pub unsafe fn set_saved_z(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_SAVED_Z, v) }
+    pub const OFFSET_UNK_700: usize = 0x700;
+    #[inline] pub unsafe fn unk_700(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_700) }
+    #[inline] pub unsafe fn set_unk_700(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_700, v) }
+    pub const OFFSET_UNK_704: usize = 0x704;
+    #[inline] pub unsafe fn unk_704(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_704) }
+    #[inline] pub unsafe fn set_unk_704(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_704, v) }
+    pub const OFFSET_UNK_708: usize = 0x708;
+    #[inline] pub unsafe fn unk_708(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_708) }
+    #[inline] pub unsafe fn set_unk_708(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_708, v) }
+    pub const OFFSET_UNK_710: usize = 0x710;
+    #[inline] pub unsafe fn unk_710(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_710) }
+    #[inline] pub unsafe fn set_unk_710(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_710, v) }
+    pub const OFFSET_VARIANT: usize = 0x718;
+    #[inline] pub unsafe fn variant(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_VARIANT) }
+    #[inline] pub unsafe fn set_variant(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_VARIANT, v) }
+    pub const OFFSET_KIND_BYTE3: usize = 0x71c;
+    #[inline] pub unsafe fn kind_byte3(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_KIND_BYTE3) }
+    #[inline] pub unsafe fn set_kind_byte3(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_KIND_BYTE3, v) }
+    pub const OFFSET_HORIZONTAL_CLAMP: usize = 0x720;
+    #[inline] pub unsafe fn horizontal_clamp(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_HORIZONTAL_CLAMP) }
+    #[inline] pub unsafe fn set_horizontal_clamp(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_HORIZONTAL_CLAMP, v) }
+    pub const OFFSET_SAVED_KIND_BYTE3: usize = 0x724;
+    #[inline] pub unsafe fn saved_kind_byte3(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_SAVED_KIND_BYTE3) }
+    #[inline] pub unsafe fn set_saved_kind_byte3(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_SAVED_KIND_BYTE3, v) }
+    pub const OFFSET_BOUNCE_PHASE: usize = 0x740;
+    #[inline] pub unsafe fn bounce_phase(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_BOUNCE_PHASE) }
+    #[inline] pub unsafe fn set_bounce_phase(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_BOUNCE_PHASE, v) }
+    pub const OFFSET_UNK_74A: usize = 0x74a;
+    #[inline] pub unsafe fn unk_74a(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_74A) }
+    #[inline] pub unsafe fn set_unk_74a(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_74A, v) }
+    pub const OFFSET_PARENT_SLOT: usize = 0xa4c;
+    #[inline] pub unsafe fn parent_slot(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_PARENT_SLOT) }
+    #[inline] pub unsafe fn set_parent_slot(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_PARENT_SLOT, v) }
+    pub const OFFSET_OBJECT_HANDLE: usize = 0xa54;
+    #[inline] pub unsafe fn object_handle(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_OBJECT_HANDLE) }
+    #[inline] pub unsafe fn set_object_handle(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_OBJECT_HANDLE, v) }
+    pub const OFFSET_POS_MIRROR_X: usize = 0xa58;
+    #[inline] pub unsafe fn pos_mirror_x(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_POS_MIRROR_X) }
+    #[inline] pub unsafe fn set_pos_mirror_x(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_POS_MIRROR_X, v) }
+    pub const OFFSET_POS_MIRROR_Y: usize = 0xa5c;
+    #[inline] pub unsafe fn pos_mirror_y(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_POS_MIRROR_Y) }
+    #[inline] pub unsafe fn set_pos_mirror_y(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_POS_MIRROR_Y, v) }
+    pub const OFFSET_POS_MIRROR_Z: usize = 0xa60;
+    #[inline] pub unsafe fn pos_mirror_z(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_POS_MIRROR_Z) }
+    #[inline] pub unsafe fn set_pos_mirror_z(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_POS_MIRROR_Z, v) }
+    pub const OFFSET_SPEED_REDUCTION: usize = 0xa64;
+    #[inline] pub unsafe fn speed_reduction(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_SPEED_REDUCTION) }
+    #[inline] pub unsafe fn set_speed_reduction(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_SPEED_REDUCTION, v) }
+    pub const OFFSET_SPEED_THRESHOLD: usize = 0xa68;
+    #[inline] pub unsafe fn speed_threshold(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_SPEED_THRESHOLD) }
+    #[inline] pub unsafe fn set_speed_threshold(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_SPEED_THRESHOLD, v) }
+    pub const OFFSET_INTEGRATED_DESCENT: usize = 0xa70;
+    #[inline] pub unsafe fn integrated_descent(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_INTEGRATED_DESCENT) }
+    #[inline] pub unsafe fn set_integrated_descent(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_INTEGRATED_DESCENT, v) }
+    pub const OFFSET_LAUNCH_SPEED: usize = 0xa74;
+    #[inline] pub unsafe fn launch_speed(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_LAUNCH_SPEED) }
+    #[inline] pub unsafe fn set_launch_speed(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_LAUNCH_SPEED, v) }
+    pub const OFFSET_SPEED_RANDOM_MASK: usize = 0xa78;
+    #[inline] pub unsafe fn speed_random_mask(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_SPEED_RANDOM_MASK) }
+    #[inline] pub unsafe fn set_speed_random_mask(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_SPEED_RANDOM_MASK, v) }
+    pub const OFFSET_FORM: usize = 0xa7c;
+    #[inline] pub unsafe fn form(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_FORM) }
+    #[inline] pub unsafe fn set_form(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_FORM, v) }
+    pub const OFFSET_SUB_KIND: usize = 0xa80;
+    #[inline] pub unsafe fn sub_kind(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_SUB_KIND) }
+    #[inline] pub unsafe fn set_sub_kind(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_SUB_KIND, v) }
+    pub const OFFSET_BOB_PHASE: usize = 0xa84;
+    #[inline] pub unsafe fn bob_phase(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_BOB_PHASE) as i16 }
+    #[inline] pub unsafe fn set_bob_phase(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_BOB_PHASE, v as u16) }
+    pub const OFFSET_PHASE_TIMER: usize = 0xa86;
+    #[inline] pub unsafe fn phase_timer(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_PHASE_TIMER) }
+    #[inline] pub unsafe fn set_phase_timer(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_PHASE_TIMER, v) }
+    pub const OFFSET_REARM_TIMER: usize = 0xa88;
+    #[inline] pub unsafe fn rearm_timer(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_REARM_TIMER) }
+    #[inline] pub unsafe fn set_rearm_timer(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_REARM_TIMER, v) }
+    pub const OFFSET_FIRE_TIMER: usize = 0xa8a;
+    #[inline] pub unsafe fn fire_timer(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_FIRE_TIMER) }
+    #[inline] pub unsafe fn set_fire_timer(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_FIRE_TIMER, v) }
+    pub const OFFSET_PAUSE_COUNTER: usize = 0xa8c;
+    #[inline] pub unsafe fn pause_counter(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_PAUSE_COUNTER) }
+    #[inline] pub unsafe fn set_pause_counter(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_PAUSE_COUNTER, v) }
+    pub const OFFSET_PAUSE_LATCH: usize = 0xa8e;
+    #[inline] pub unsafe fn pause_latch(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_PAUSE_LATCH) }
+    #[inline] pub unsafe fn set_pause_latch(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_PAUSE_LATCH, v) }
+    pub const OFFSET_ACTIVE_LATCH: usize = 0xa90;
+    #[inline] pub unsafe fn active_latch(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_ACTIVE_LATCH) }
+    #[inline] pub unsafe fn set_active_latch(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_ACTIVE_LATCH, v) }
+    pub const OFFSET_DROP_COUNT: usize = 0xa94;
+    #[inline] pub unsafe fn drop_count(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_DROP_COUNT) }
+    #[inline] pub unsafe fn set_drop_count(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_DROP_COUNT, v) }
+    pub const OFFSET_BOUNCE_ANGLE_INDEX: usize = 0xa95;
+    #[inline] pub unsafe fn bounce_angle_index(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_BOUNCE_ANGLE_INDEX) }
+    #[inline] pub unsafe fn set_bounce_angle_index(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_BOUNCE_ANGLE_INDEX, v) }
+    pub const OFFSET_TURN_DIRECTION: usize = 0xa96;
+    #[inline] pub unsafe fn turn_direction(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_TURN_DIRECTION) }
+    #[inline] pub unsafe fn set_turn_direction(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_TURN_DIRECTION, v) }
+    pub const OFFSET_CONTACT_LATCH: usize = 0xa97;
+    #[inline] pub unsafe fn contact_latch(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_CONTACT_LATCH) }
+    #[inline] pub unsafe fn set_contact_latch(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_CONTACT_LATCH, v) }
+    pub const OFFSET_RIDE_SLOT: usize = 0xa99;
+    #[inline] pub unsafe fn ride_slot(&self) -> i8 { platform::read_u8(self.addr as usize + Self::OFFSET_RIDE_SLOT) as i8 }
+    #[inline] pub unsafe fn set_ride_slot(&self, v: i8) { platform::write_u8(self.addr as usize + Self::OFFSET_RIDE_SLOT, v as u8) }
+    pub const OFFSET_RETIRED: usize = 0xa9a;
+    #[inline] pub unsafe fn retired(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_RETIRED) }
+    #[inline] pub unsafe fn set_retired(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_RETIRED, v) }
+    pub const OFFSET_CONTACT_HIT: usize = 0xaa0;
+    #[inline] pub unsafe fn contact_hit(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_CONTACT_HIT) }
+    #[inline] pub unsafe fn set_contact_hit(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_CONTACT_HIT, v) }
+    pub const OFFSET_FRAME_LIMIT_SLOT: usize = 0xaa4;
+    #[inline] pub unsafe fn frame_limit_slot(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_FRAME_LIMIT_SLOT) }
+    #[inline] pub unsafe fn set_frame_limit_slot(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_FRAME_LIMIT_SLOT, v) }
+    pub const OFFSET_CUE_COUNTDOWN: usize = 0xaa8;
+    #[inline] pub unsafe fn cue_countdown(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_CUE_COUNTDOWN) }
+    #[inline] pub unsafe fn set_cue_countdown(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_CUE_COUNTDOWN, v) }
+    pub const OFFSET_CHAIN_FLAG: usize = 0xab4;
+    #[inline] pub unsafe fn chain_flag(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_CHAIN_FLAG) }
+    #[inline] pub unsafe fn set_chain_flag(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_CHAIN_FLAG, v) }
+}
+
+/// `daEnEatCoin_c` : `dEn_c`
+#[derive(Clone, Copy)]
+pub struct DaEnEatCoin { pub addr: u32 }
+impl DaEnEatCoin {
+    pub const SIZE: usize = 0x5b8;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
+}
+
+/// `daEnFruit_c` : `dEn_c`
+#[derive(Clone, Copy)]
+pub struct DaEnFruit { pub addr: u32 }
+impl DaEnFruit {
+    pub const SIZE: usize = 0x680;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
+    pub const OFFSET_UNK_A4: usize = 0xa4;
+    #[inline] pub unsafe fn unk_a4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_A4) }
+    #[inline] pub unsafe fn set_unk_a4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_A4, v) }
+    pub const OFFSET_UNK_A8: usize = 0xa8;
+    #[inline] pub unsafe fn unk_a8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_A8) }
+    #[inline] pub unsafe fn set_unk_a8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_A8, v) }
+    pub const OFFSET_UNK_540: usize = 0x540;
+    #[inline] pub unsafe fn unk_540(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_540) }
+    #[inline] pub unsafe fn set_unk_540(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_540, v) }
+    pub const OFFSET_UNK_544: usize = 0x544;
+    #[inline] pub unsafe fn unk_544(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_544) }
+    #[inline] pub unsafe fn set_unk_544(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_544, v) }
+    pub const OFFSET_UNK_5AC: usize = 0x5ac;
+    #[inline] pub unsafe fn unk_5ac(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_5AC) }
+    #[inline] pub unsafe fn set_unk_5ac(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_5AC, v) }
+    pub const OFFSET_UNK_674: usize = 0x674;
+    #[inline] pub unsafe fn unk_674(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_674) }
+    #[inline] pub unsafe fn set_unk_674(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_674, v) }
+    pub const OFFSET_UNK_678: usize = 0x678;
+    #[inline] pub unsafe fn unk_678(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_678) }
+    #[inline] pub unsafe fn set_unk_678(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_678, v) }
+    pub const OFFSET_UNK_67C: usize = 0x67c;
+    #[inline] pub unsafe fn unk_67c(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_67C) }
+    #[inline] pub unsafe fn set_unk_67c(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_67C, v) }
+}
+
+/// `daEnGreenCoin_c` : `dEn_c`
+#[derive(Clone, Copy)]
+pub struct DaEnGreenCoin { pub addr: u32 }
+impl DaEnGreenCoin {
+    pub const SIZE: usize = 0x630;
     pub const OFFSET_VPTR: usize = 0x60;
     #[inline] pub fn addr(&self) -> u32 { self.addr }
     /// The view of the object at `addr`.
@@ -19056,9 +21618,284 @@ impl DaEnItem {
     pub const OFFSET_UNK_544: usize = 0x544;
     #[inline] pub unsafe fn unk_544(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_544) }
     #[inline] pub unsafe fn set_unk_544(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_544, v) }
+    pub const OFFSET_UNK_5BC: usize = 0x5bc;
+    #[inline] pub unsafe fn unk_5bc(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_5BC) }
+    #[inline] pub unsafe fn set_unk_5bc(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_5BC, v) }
+    pub const OFFSET_UNK_5E8: usize = 0x5e8;
+    #[inline] pub unsafe fn unk_5e8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_5E8) }
+    #[inline] pub unsafe fn set_unk_5e8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_5E8, v) }
+    pub const OFFSET_UNK_620: usize = 0x620;
+    #[inline] pub unsafe fn unk_620(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_620) }
+    #[inline] pub unsafe fn set_unk_620(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_620, v) }
+    pub const OFFSET_UNK_622: usize = 0x622;
+    #[inline] pub unsafe fn unk_622(&self) -> i8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_622) as i8 }
+    #[inline] pub unsafe fn set_unk_622(&self, v: i8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_622, v as u8) }
+    pub const OFFSET_UNK_628: usize = 0x628;
+    #[inline] pub unsafe fn unk_628(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_628) }
+    #[inline] pub unsafe fn set_unk_628(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_628, v) }
+}
+
+/// `daEnHatenaBalloon_c` : `dEn_c`
+#[derive(Clone, Copy)]
+pub struct DaEnHatenaBalloon { pub addr: u32 }
+impl DaEnHatenaBalloon {
+    pub const SIZE: usize = 0x8a0;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
+    pub const OFFSET_UNK_518: usize = 0x518;
+    #[inline] pub unsafe fn unk_518(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_518) }
+    #[inline] pub unsafe fn set_unk_518(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_518, v) }
+    pub const OFFSET_ARCHIVE: usize = 0x540;
+    #[inline] pub unsafe fn archive(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_ARCHIVE) }
+    #[inline] pub unsafe fn set_archive(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_ARCHIVE, v) }
+    pub const OFFSET_MODEL_FRONT: usize = 0x544;
+    #[inline] pub fn model_front_addr(&self) -> u32 { self.addr + Self::OFFSET_MODEL_FRONT as u32 }
+    pub const OFFSET_MODEL_BACK: usize = 0x584;
+    #[inline] pub fn model_back_addr(&self) -> u32 { self.addr + Self::OFFSET_MODEL_BACK as u32 }
+    pub const OFFSET_LAYOUT_FRONT: usize = 0x5c4;
+    #[inline] pub fn layout_front_addr(&self) -> u32 { self.addr + Self::OFFSET_LAYOUT_FRONT as u32 }
+    pub const OFFSET_LAYOUT_BACK: usize = 0x5fc;
+    #[inline] pub fn layout_back_addr(&self) -> u32 { self.addr + Self::OFFSET_LAYOUT_BACK as u32 }
+    pub const OFFSET_QUAD_FRONT: usize = 0x634;
+    #[inline] pub fn quad_front_addr(&self) -> u32 { self.addr + Self::OFFSET_QUAD_FRONT as u32 }
+    pub const OFFSET_QUAD_BACK: usize = 0x660;
+    #[inline] pub fn quad_back_addr(&self) -> u32 { self.addr + Self::OFFSET_QUAD_BACK as u32 }
+    pub const OFFSET_LAYOUT_RECORD: usize = 0x68c;
+    #[inline] pub fn layout_record_addr(&self) -> u32 { self.addr + Self::OFFSET_LAYOUT_RECORD as u32 }
+    pub const OFFSET_KINOKO_MODEL: usize = 0x6b8;
+    #[inline] pub fn kinoko_model_addr(&self) -> u32 { self.addr + Self::OFFSET_KINOKO_MODEL as u32 }
+    pub const OFFSET_KINOKO_LAYOUT: usize = 0x6f8;
+    #[inline] pub fn kinoko_layout_addr(&self) -> u32 { self.addr + Self::OFFSET_KINOKO_LAYOUT as u32 }
+    pub const OFFSET_COLLISION_BOXES: usize = 0x75c;
+    #[inline] pub fn collision_boxes_addr(&self) -> u32 { self.addr + Self::OFFSET_COLLISION_BOXES as u32 }
+    pub const OFFSET_BURST_POSITION: usize = 0x78c;
+    #[inline] pub fn burst_position(&self) -> Vec3 { Vec3 { addr: self.addr + Self::OFFSET_BURST_POSITION as u32 } }
+    pub const OFFSET_CHECKPOINT_POS: usize = 0x798;
+    #[inline] pub fn checkpoint_pos(&self) -> Vec3 { Vec3 { addr: self.addr + Self::OFFSET_CHECKPOINT_POS as u32 } }
+    pub const OFFSET_LAYOUT_OFFSET: usize = 0x7a4;
+    #[inline] pub fn layout_offset(&self) -> Vec3 { Vec3 { addr: self.addr + Self::OFFSET_LAYOUT_OFFSET as u32 } }
+    pub const OFFSET_TARGET_X: usize = 0x7b0;
+    #[inline] pub unsafe fn target_x(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_TARGET_X) }
+    #[inline] pub unsafe fn set_target_x(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_TARGET_X, v) }
+    pub const OFFSET_TARGET_Y: usize = 0x7b4;
+    #[inline] pub unsafe fn target_y(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_TARGET_Y) }
+    #[inline] pub unsafe fn set_target_y(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_TARGET_Y, v) }
+    pub const OFFSET_TARGET_Z: usize = 0x7b8;
+    #[inline] pub unsafe fn target_z(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_TARGET_Z) }
+    #[inline] pub unsafe fn set_target_z(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_TARGET_Z, v) }
+    pub const OFFSET_BLINK_VALUE: usize = 0x7c4;
+    #[inline] pub unsafe fn blink_value(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_BLINK_VALUE) }
+    #[inline] pub unsafe fn set_blink_value(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_BLINK_VALUE, v) }
+    pub const OFFSET_UNK_7C8: usize = 0x7c8;
+    #[inline] pub unsafe fn unk_7c8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_7C8) }
+    #[inline] pub unsafe fn set_unk_7c8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_7C8, v) }
+    pub const OFFSET_EASE_VALUE: usize = 0x7cc;
+    #[inline] pub unsafe fn ease_value(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_EASE_VALUE) }
+    #[inline] pub unsafe fn set_ease_value(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_EASE_VALUE, v) }
+    pub const OFFSET_PROBE_DX: usize = 0x7d4;
+    #[inline] pub unsafe fn probe_dx(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_PROBE_DX) }
+    #[inline] pub unsafe fn set_probe_dx(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_PROBE_DX, v) }
+    pub const OFFSET_PROBE_DZ: usize = 0x7d8;
+    #[inline] pub unsafe fn probe_dz(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_PROBE_DZ) }
+    #[inline] pub unsafe fn set_probe_dz(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_PROBE_DZ, v) }
+    pub const OFFSET_PROBE_HEIGHT: usize = 0x7dc;
+    #[inline] pub unsafe fn probe_height(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_PROBE_HEIGHT) }
+    #[inline] pub unsafe fn set_probe_height(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_PROBE_HEIGHT, v) }
+    pub const OFFSET_CONTACT_TIMER: usize = 0x7e0;
+    #[inline] pub unsafe fn contact_timer(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_CONTACT_TIMER) }
+    #[inline] pub unsafe fn set_contact_timer(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_CONTACT_TIMER, v) }
+    pub const OFFSET_BLINK_COUNTER: usize = 0x7e4;
+    #[inline] pub unsafe fn blink_counter(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_BLINK_COUNTER) }
+    #[inline] pub unsafe fn set_blink_counter(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_BLINK_COUNTER, v) }
+    pub const OFFSET_RESOURCE_INDEX: usize = 0x7e8;
+    #[inline] pub unsafe fn resource_index(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_RESOURCE_INDEX) }
+    #[inline] pub unsafe fn set_resource_index(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_RESOURCE_INDEX, v) }
+    pub const OFFSET_ENTRY_CLASS: usize = 0x7ec;
+    #[inline] pub unsafe fn entry_class(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_ENTRY_CLASS) }
+    #[inline] pub unsafe fn set_entry_class(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_ENTRY_CLASS, v) }
+    pub const OFFSET_LANE_INDEX: usize = 0x7f0;
+    #[inline] pub unsafe fn lane_index(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_LANE_INDEX) }
+    #[inline] pub unsafe fn set_lane_index(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_LANE_INDEX, v) }
+    pub const OFFSET_LANDING_ARMED: usize = 0x7f4;
+    #[inline] pub unsafe fn landing_armed(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_LANDING_ARMED) }
+    #[inline] pub unsafe fn set_landing_armed(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_LANDING_ARMED, v) }
+    pub const OFFSET_RETRY_COUNT: usize = 0x7f8;
+    #[inline] pub unsafe fn retry_count(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_RETRY_COUNT) }
+    #[inline] pub unsafe fn set_retry_count(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_RETRY_COUNT, v) }
+    pub const OFFSET_RECORD_CLEAR_FLAG: usize = 0x7fc;
+    #[inline] pub unsafe fn record_clear_flag(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_RECORD_CLEAR_FLAG) }
+    #[inline] pub unsafe fn set_record_clear_flag(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_RECORD_CLEAR_FLAG, v) }
+    pub const OFFSET_CONTACT_GATE: usize = 0x800;
+    #[inline] pub unsafe fn contact_gate(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_CONTACT_GATE) }
+    #[inline] pub unsafe fn set_contact_gate(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_CONTACT_GATE, v) }
+    pub const OFFSET_IDLE_FRAMES: usize = 0x804;
+    #[inline] pub unsafe fn idle_frames(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_IDLE_FRAMES) }
+    #[inline] pub unsafe fn set_idle_frames(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_IDLE_FRAMES, v) }
+    pub const OFFSET_UNK_80C: usize = 0x80c;
+    #[inline] pub unsafe fn unk_80c(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_80C) }
+    #[inline] pub unsafe fn set_unk_80c(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_80C, v) }
+    pub const OFFSET_PLAYER_INDEX: usize = 0x810;
+    #[inline] pub unsafe fn player_index(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_PLAYER_INDEX) }
+    #[inline] pub unsafe fn set_player_index(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_PLAYER_INDEX, v) }
+    pub const OFFSET_ENTRY_KIND: usize = 0x814;
+    #[inline] pub unsafe fn entry_kind(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_ENTRY_KIND) }
+    #[inline] pub unsafe fn set_entry_kind(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_ENTRY_KIND, v) }
+    pub const OFFSET_BLINK_TIMER: usize = 0x81d;
+    #[inline] pub unsafe fn blink_timer(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_BLINK_TIMER) }
+    #[inline] pub unsafe fn set_blink_timer(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_BLINK_TIMER, v) }
+    pub const OFFSET_SIDE_TOGGLE: usize = 0x81e;
+    #[inline] pub unsafe fn side_toggle(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_SIDE_TOGGLE) }
+    #[inline] pub unsafe fn set_side_toggle(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_SIDE_TOGGLE, v) }
+    pub const OFFSET_PLAYER_BYTE: usize = 0x81f;
+    #[inline] pub unsafe fn player_byte(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_PLAYER_BYTE) }
+    #[inline] pub unsafe fn set_player_byte(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_PLAYER_BYTE, v) }
+    pub const OFFSET_FLIP_FLAG: usize = 0x820;
+    #[inline] pub unsafe fn flip_flag(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_FLIP_FLAG) }
+    #[inline] pub unsafe fn set_flip_flag(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_FLIP_FLAG, v) }
+    pub const OFFSET_CONTACT_SIDE: usize = 0x821;
+    #[inline] pub unsafe fn contact_side(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_CONTACT_SIDE) }
+    #[inline] pub unsafe fn set_contact_side(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_CONTACT_SIDE, v) }
+    pub const OFFSET_EXIT_ARMED: usize = 0x822;
+    #[inline] pub unsafe fn exit_armed(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_EXIT_ARMED) }
+    #[inline] pub unsafe fn set_exit_armed(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_EXIT_ARMED, v) }
+    pub const OFFSET_RECORD_OUT_X: usize = 0x828;
+    #[inline] pub unsafe fn record_out_x(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_RECORD_OUT_X) }
+    #[inline] pub unsafe fn set_record_out_x(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_RECORD_OUT_X, v) }
+    pub const OFFSET_RECORD_OUT_Y: usize = 0x82c;
+    #[inline] pub unsafe fn record_out_y(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_RECORD_OUT_Y) }
+    #[inline] pub unsafe fn set_record_out_y(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_RECORD_OUT_Y, v) }
+    pub const OFFSET_RECORD_OUT_Z: usize = 0x830;
+    #[inline] pub unsafe fn record_out_z(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_RECORD_OUT_Z) }
+    #[inline] pub unsafe fn set_record_out_z(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_RECORD_OUT_Z, v) }
+    pub const OFFSET_CONTACT_VALID: usize = 0x86c;
+    #[inline] pub unsafe fn contact_valid(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_CONTACT_VALID) }
+    #[inline] pub unsafe fn set_contact_valid(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_CONTACT_VALID, v) }
+    pub const OFFSET_CONTACT_X: usize = 0x870;
+    #[inline] pub unsafe fn contact_x(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_CONTACT_X) }
+    #[inline] pub unsafe fn set_contact_x(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_CONTACT_X, v) }
+    pub const OFFSET_CONTACT_Y: usize = 0x874;
+    #[inline] pub unsafe fn contact_y(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_CONTACT_Y) }
+    #[inline] pub unsafe fn set_contact_y(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_CONTACT_Y, v) }
+    pub const OFFSET_CONTACT_Z: usize = 0x878;
+    #[inline] pub unsafe fn contact_z(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_CONTACT_Z) }
+    #[inline] pub unsafe fn set_contact_z(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_CONTACT_Z, v) }
+    pub const OFFSET_CONTACT_ARM_TIMER: usize = 0x87c;
+    #[inline] pub unsafe fn contact_arm_timer(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_CONTACT_ARM_TIMER) }
+    #[inline] pub unsafe fn set_contact_arm_timer(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_CONTACT_ARM_TIMER, v) }
+    pub const OFFSET_CONTACT_LATCHED: usize = 0x880;
+    #[inline] pub unsafe fn contact_latched(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_CONTACT_LATCHED) }
+    #[inline] pub unsafe fn set_contact_latched(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_CONTACT_LATCHED, v) }
+    pub const OFFSET_SNAPSHOT_TAKEN: usize = 0x881;
+    #[inline] pub unsafe fn snapshot_taken(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_SNAPSHOT_TAKEN) }
+    #[inline] pub unsafe fn set_snapshot_taken(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_SNAPSHOT_TAKEN, v) }
+    pub const OFFSET_SNAPSHOT_X: usize = 0x884;
+    #[inline] pub unsafe fn snapshot_x(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_SNAPSHOT_X) }
+    #[inline] pub unsafe fn set_snapshot_x(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_SNAPSHOT_X, v) }
+    pub const OFFSET_SNAPSHOT_Y: usize = 0x888;
+    #[inline] pub unsafe fn snapshot_y(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_SNAPSHOT_Y) }
+    #[inline] pub unsafe fn set_snapshot_y(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_SNAPSHOT_Y, v) }
+    pub const OFFSET_SNAPSHOT_Z: usize = 0x88c;
+    #[inline] pub unsafe fn snapshot_z(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_SNAPSHOT_Z) }
+    #[inline] pub unsafe fn set_snapshot_z(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_SNAPSHOT_Z, v) }
+    pub const OFFSET_SNAPSHOT_DX: usize = 0x890;
+    #[inline] pub unsafe fn snapshot_dx(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_SNAPSHOT_DX) }
+    #[inline] pub unsafe fn set_snapshot_dx(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_SNAPSHOT_DX, v) }
+    pub const OFFSET_SNAPSHOT_DY: usize = 0x894;
+    #[inline] pub unsafe fn snapshot_dy(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_SNAPSHOT_DY) }
+    #[inline] pub unsafe fn set_snapshot_dy(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_SNAPSHOT_DY, v) }
+    pub const OFFSET_SNAPSHOT_DZ: usize = 0x898;
+    #[inline] pub unsafe fn snapshot_dz(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_SNAPSHOT_DZ) }
+    #[inline] pub unsafe fn set_snapshot_dz(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_SNAPSHOT_DZ, v) }
+}
+
+/// `daEnItemIvy_c` : `dEn_c`
+#[derive(Clone, Copy)]
+pub struct DaEnItemIvy { pub addr: u32 }
+impl DaEnItemIvy {
+    pub const SIZE: usize = 0x700;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
+    pub const OFFSET_UNK_548: usize = 0x548;
+    #[inline] pub unsafe fn unk_548(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_548) }
+    #[inline] pub unsafe fn set_unk_548(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_548, v) }
+    pub const OFFSET_UNK_54C: usize = 0x54c;
+    #[inline] pub unsafe fn unk_54c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_54C) }
+    #[inline] pub unsafe fn set_unk_54c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_54C, v) }
+    pub const OFFSET_UNK_5C8: usize = 0x5c8;
+    #[inline] pub unsafe fn unk_5c8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_5C8) }
+    #[inline] pub unsafe fn set_unk_5c8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_5C8, v) }
+    pub const OFFSET_UNK_6C0: usize = 0x6c0;
+    #[inline] pub unsafe fn unk_6c0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_6C0) }
+    #[inline] pub unsafe fn set_unk_6c0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_6C0, v) }
+    pub const OFFSET_UNK_6C4: usize = 0x6c4;
+    #[inline] pub unsafe fn unk_6c4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_6C4) }
+    #[inline] pub unsafe fn set_unk_6c4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_6C4, v) }
+    pub const OFFSET_UNK_6D8: usize = 0x6d8;
+    #[inline] pub unsafe fn unk_6d8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_6D8) }
+    #[inline] pub unsafe fn set_unk_6d8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_6D8, v) }
+    pub const OFFSET_UNK_6DC: usize = 0x6dc;
+    #[inline] pub unsafe fn unk_6dc(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_6DC) }
+    #[inline] pub unsafe fn set_unk_6dc(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_6DC, v) }
+    pub const OFFSET_UNK_6E0: usize = 0x6e0;
+    #[inline] pub unsafe fn unk_6e0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_6E0) }
+    #[inline] pub unsafe fn set_unk_6e0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_6E0, v) }
+    pub const OFFSET_UNK_6E4: usize = 0x6e4;
+    #[inline] pub unsafe fn unk_6e4(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_6E4) }
+    #[inline] pub unsafe fn set_unk_6e4(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_6E4, v) }
+    pub const OFFSET_UNK_6E8: usize = 0x6e8;
+    #[inline] pub unsafe fn unk_6e8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_6E8) }
+    #[inline] pub unsafe fn set_unk_6e8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_6E8, v) }
+    pub const OFFSET_UNK_6EC: usize = 0x6ec;
+    #[inline] pub unsafe fn unk_6ec(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_6EC) }
+    #[inline] pub unsafe fn set_unk_6ec(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_6EC, v) }
+    pub const OFFSET_UNK_6F0: usize = 0x6f0;
+    #[inline] pub unsafe fn unk_6f0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_6F0) }
+    #[inline] pub unsafe fn set_unk_6f0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_6F0, v) }
+    pub const OFFSET_UNK_6F4: usize = 0x6f4;
+    #[inline] pub unsafe fn unk_6f4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_6F4) }
+    #[inline] pub unsafe fn set_unk_6f4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_6F4, v) }
+    pub const OFFSET_UNK_6F8: usize = 0x6f8;
+    #[inline] pub unsafe fn unk_6f8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_6F8) }
+    #[inline] pub unsafe fn set_unk_6f8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_6F8, v) }
+}
+
+/// `daEnItem_c` : `dEn_c`
+#[derive(Clone, Copy)]
+pub struct DaEnItem { pub addr: u32 }
+impl DaEnItem {
+    pub const SIZE: usize = 0xe68;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
+    pub const OFFSET_UNK_274: usize = 0x274;
+    #[inline] pub unsafe fn unk_274(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_274) }
+    #[inline] pub unsafe fn set_unk_274(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_274, v) }
+    pub const OFFSET_UNK_540: usize = 0x540;
+    #[inline] pub unsafe fn unk_540(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_540) }
+    #[inline] pub unsafe fn set_unk_540(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_540, v) }
+    pub const OFFSET_UNK_544: usize = 0x544;
+    #[inline] pub unsafe fn unk_544(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_544) }
+    #[inline] pub unsafe fn set_unk_544(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_544, v) }
     pub const OFFSET_UNK_83C: usize = 0x83c;
     #[inline] pub unsafe fn unk_83c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_83C) }
     #[inline] pub unsafe fn set_unk_83c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_83C, v) }
+    pub const OFFSET_UNK_86C: usize = 0x86c;
+    #[inline] pub unsafe fn unk_86c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_86C) }
+    #[inline] pub unsafe fn set_unk_86c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_86C, v) }
+    pub const OFFSET_UNK_994: usize = 0x994;
+    #[inline] pub unsafe fn unk_994(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_994) }
+    #[inline] pub unsafe fn set_unk_994(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_994, v) }
+    pub const OFFSET_UNK_ABC: usize = 0xabc;
+    #[inline] pub unsafe fn unk_abc(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_ABC) }
+    #[inline] pub unsafe fn set_unk_abc(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_ABC, v) }
     pub const OFFSET_UNK_BD0: usize = 0xbd0;
     #[inline] pub unsafe fn unk_bd0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_BD0) }
     #[inline] pub unsafe fn set_unk_bd0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_BD0, v) }
@@ -19247,6 +22084,1489 @@ impl DaEnItem {
     #[inline] pub unsafe fn set_unk_e48(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_E48, v) }
 }
 
+/// `daEnJumpdai_c` : `dEn_c`
+#[derive(Clone, Copy)]
+pub struct DaEnJumpdai { pub addr: u32 }
+impl DaEnJumpdai {
+    pub const SIZE: usize = 0x670;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
+    pub const OFFSET_UNK_526: usize = 0x526;
+    #[inline] pub unsafe fn unk_526(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_526) }
+    #[inline] pub unsafe fn set_unk_526(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_526, v) }
+    pub const OFFSET_OWNER_PAIR: usize = 0x528;
+    #[inline] pub fn owner_pair_addr(&self) -> u32 { self.addr + Self::OFFSET_OWNER_PAIR as u32 }
+    pub const OFFSET_OWNER_PAIR_BACK: usize = 0x52c;
+    #[inline] pub fn owner_pair_back_addr(&self) -> u32 { self.addr + Self::OFFSET_OWNER_PAIR_BACK as u32 }
+    pub const OFFSET_MODEL_HOLDER: usize = 0x530;
+    #[inline] pub fn model_holder_addr(&self) -> u32 { self.addr + Self::OFFSET_MODEL_HOLDER as u32 }
+    pub const OFFSET_RESOURCE_HANDLE: usize = 0x54c;
+    #[inline] pub unsafe fn resource_handle(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_RESOURCE_HANDLE) }
+    #[inline] pub unsafe fn set_resource_handle(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_RESOURCE_HANDLE, v) }
+    pub const OFFSET_ANIM_HOLDER: usize = 0x550;
+    #[inline] pub fn anim_holder_addr(&self) -> u32 { self.addr + Self::OFFSET_ANIM_HOLDER as u32 }
+    pub const OFFSET_CC_1C_COPY: usize = 0x590;
+    #[inline] pub unsafe fn cc_1c_copy(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_CC_1C_COPY) }
+    #[inline] pub unsafe fn set_cc_1c_copy(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_CC_1C_COPY, v) }
+    pub const OFFSET_CC_20_COPY: usize = 0x594;
+    #[inline] pub unsafe fn cc_20_copy(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_CC_20_COPY) }
+    #[inline] pub unsafe fn set_cc_20_copy(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_CC_20_COPY, v) }
+    pub const OFFSET_CC_24_COPY: usize = 0x598;
+    #[inline] pub unsafe fn cc_24_copy(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_CC_24_COPY) }
+    #[inline] pub unsafe fn set_cc_24_copy(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_CC_24_COPY, v) }
+    pub const OFFSET_CC_28_COPY: usize = 0x59c;
+    #[inline] pub unsafe fn cc_28_copy(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_CC_28_COPY) }
+    #[inline] pub unsafe fn set_cc_28_copy(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_CC_28_COPY, v) }
+    pub const OFFSET_MTX_Y_ROW_0: usize = 0x5a0;
+    #[inline] pub unsafe fn mtx_y_row_0(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_MTX_Y_ROW_0) }
+    #[inline] pub unsafe fn set_mtx_y_row_0(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_MTX_Y_ROW_0, v) }
+    pub const OFFSET_LANDING_Y: usize = 0x5a4;
+    #[inline] pub unsafe fn landing_y(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_LANDING_Y) }
+    #[inline] pub unsafe fn set_landing_y(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_LANDING_Y, v) }
+    pub const OFFSET_MTX_Y_ROW_2: usize = 0x5a8;
+    #[inline] pub unsafe fn mtx_y_row_2(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_MTX_Y_ROW_2) }
+    #[inline] pub unsafe fn set_mtx_y_row_2(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_MTX_Y_ROW_2, v) }
+    pub const OFFSET_BASE_HEIGHT: usize = 0x5ac;
+    #[inline] pub unsafe fn base_height(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_BASE_HEIGHT) }
+    #[inline] pub unsafe fn set_base_height(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_BASE_HEIGHT, v) }
+    pub const OFFSET_SLOT_SPEED: usize = 0x5b0;
+    #[inline] pub fn slot_speed_addr(&self) -> u32 { self.addr + Self::OFFSET_SLOT_SPEED as u32 }
+    pub const OFFSET_SLOT_PLAYER_X: usize = 0x5c0;
+    #[inline] pub fn slot_player_x_addr(&self) -> u32 { self.addr + Self::OFFSET_SLOT_PLAYER_X as u32 }
+    pub const OFFSET_SQUASH_REF_A: usize = 0x5d0;
+    #[inline] pub unsafe fn squash_ref_a(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_SQUASH_REF_A) }
+    #[inline] pub unsafe fn set_squash_ref_a(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_SQUASH_REF_A, v) }
+    pub const OFFSET_SQUASH_REF_B: usize = 0x5d4;
+    #[inline] pub unsafe fn squash_ref_b(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_SQUASH_REF_B) }
+    #[inline] pub unsafe fn set_squash_ref_b(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_SQUASH_REF_B, v) }
+    pub const OFFSET_SAVED_MOVE_X: usize = 0x5d8;
+    #[inline] pub unsafe fn saved_move_x(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_SAVED_MOVE_X) }
+    #[inline] pub unsafe fn set_saved_move_x(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_SAVED_MOVE_X, v) }
+    pub const OFFSET_SLOT_PLATFORM_X: usize = 0x5dc;
+    #[inline] pub fn slot_platform_x_addr(&self) -> u32 { self.addr + Self::OFFSET_SLOT_PLATFORM_X as u32 }
+    pub const OFFSET_BLEND_RATE: usize = 0x5ec;
+    #[inline] pub unsafe fn blend_rate(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_BLEND_RATE) }
+    #[inline] pub unsafe fn set_blend_rate(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_BLEND_RATE, v) }
+    pub const OFFSET_MODE: usize = 0x5f0;
+    #[inline] pub unsafe fn mode(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_MODE) }
+    #[inline] pub unsafe fn set_mode(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_MODE, v) }
+    pub const OFFSET_VARIANT: usize = 0x5f4;
+    #[inline] pub unsafe fn variant(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_VARIANT) }
+    #[inline] pub unsafe fn set_variant(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_VARIANT, v) }
+    pub const OFFSET_SQUASH_SCALE: usize = 0x5f8;
+    #[inline] pub unsafe fn squash_scale(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_SQUASH_SCALE) }
+    #[inline] pub unsafe fn set_squash_scale(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_SQUASH_SCALE, v) }
+    pub const OFFSET_SQUASH_PREV: usize = 0x5fc;
+    #[inline] pub unsafe fn squash_prev(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_SQUASH_PREV) }
+    #[inline] pub unsafe fn set_squash_prev(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_SQUASH_PREV, v) }
+    pub const OFFSET_SPAWN_Z: usize = 0x600;
+    #[inline] pub unsafe fn spawn_z(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_SPAWN_Z) }
+    #[inline] pub unsafe fn set_spawn_z(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_SPAWN_Z, v) }
+    pub const OFFSET_DRIFT_FLAG: usize = 0x604;
+    #[inline] pub unsafe fn drift_flag(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_DRIFT_FLAG) }
+    #[inline] pub unsafe fn set_drift_flag(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_DRIFT_FLAG, v) }
+    pub const OFFSET_SLOT_ARMED: usize = 0x608;
+    #[inline] pub unsafe fn slot_armed(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_SLOT_ARMED) }
+    #[inline] pub unsafe fn set_slot_armed(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_SLOT_ARMED, v) }
+    pub const OFFSET_UNK_60A: usize = 0x60a;
+    #[inline] pub unsafe fn unk_60a(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_60A) }
+    #[inline] pub unsafe fn set_unk_60a(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_60A, v) }
+    pub const OFFSET_UNK_60C: usize = 0x60c;
+    #[inline] pub unsafe fn unk_60c(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_60C) }
+    #[inline] pub unsafe fn set_unk_60c(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_60C, v) }
+    pub const OFFSET_UNK_60E: usize = 0x60e;
+    #[inline] pub unsafe fn unk_60e(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_60E) }
+    #[inline] pub unsafe fn set_unk_60e(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_60E, v) }
+    pub const OFFSET_MOVE_SAVED: usize = 0x610;
+    #[inline] pub unsafe fn move_saved(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_MOVE_SAVED) as i16 }
+    #[inline] pub unsafe fn set_move_saved(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_MOVE_SAVED, v as u16) }
+    pub const OFFSET_SLOT_COOLDOWN: usize = 0x612;
+    #[inline] pub unsafe fn slot_cooldown(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_SLOT_COOLDOWN) as i16 }
+    #[inline] pub unsafe fn set_slot_cooldown(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_SLOT_COOLDOWN, v as u16) }
+    pub const OFFSET_UNK_614: usize = 0x614;
+    #[inline] pub unsafe fn unk_614(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_614) as i16 }
+    #[inline] pub unsafe fn set_unk_614(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_614, v as u16) }
+    pub const OFFSET_UNK_616: usize = 0x616;
+    #[inline] pub unsafe fn unk_616(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_616) as i16 }
+    #[inline] pub unsafe fn set_unk_616(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_616, v as u16) }
+    pub const OFFSET_UNK_618: usize = 0x618;
+    #[inline] pub unsafe fn unk_618(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_618) as i16 }
+    #[inline] pub unsafe fn set_unk_618(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_618, v as u16) }
+    pub const OFFSET_INPUT_LATCH: usize = 0x61a;
+    #[inline] pub unsafe fn input_latch(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_INPUT_LATCH) as i16 }
+    #[inline] pub unsafe fn set_input_latch(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_INPUT_LATCH, v as u16) }
+    pub const OFFSET_SLOT_MODE: usize = 0x61c;
+    #[inline] pub fn slot_mode_addr(&self) -> u32 { self.addr + Self::OFFSET_SLOT_MODE as u32 }
+    pub const OFFSET_SLOT_PHASE: usize = 0x624;
+    #[inline] pub fn slot_phase_addr(&self) -> u32 { self.addr + Self::OFFSET_SLOT_PHASE as u32 }
+    pub const OFFSET_HIT_FLAG: usize = 0x62c;
+    #[inline] pub unsafe fn hit_flag(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_HIT_FLAG) as i16 }
+    #[inline] pub unsafe fn set_hit_flag(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_HIT_FLAG, v as u16) }
+    pub const OFFSET_AIRBORNE_FLAG: usize = 0x62e;
+    #[inline] pub unsafe fn airborne_flag(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_AIRBORNE_FLAG) as i16 }
+    #[inline] pub unsafe fn set_airborne_flag(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_AIRBORNE_FLAG, v as u16) }
+    pub const OFFSET_ANIM_MODE: usize = 0x630;
+    #[inline] pub unsafe fn anim_mode(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_ANIM_MODE) }
+    #[inline] pub unsafe fn set_anim_mode(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_ANIM_MODE, v) }
+    pub const OFFSET_COUNTDOWN: usize = 0x631;
+    #[inline] pub unsafe fn countdown(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_COUNTDOWN) }
+    #[inline] pub unsafe fn set_countdown(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_COUNTDOWN, v) }
+    pub const OFFSET_COLLAPSE_TIMER: usize = 0x632;
+    #[inline] pub unsafe fn collapse_timer(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_COLLAPSE_TIMER) }
+    #[inline] pub unsafe fn set_collapse_timer(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_COLLAPSE_TIMER, v) }
+    pub const OFFSET_CONTACT_COUNTER: usize = 0x634;
+    #[inline] pub unsafe fn contact_counter(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_CONTACT_COUNTER) }
+    #[inline] pub unsafe fn set_contact_counter(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_CONTACT_COUNTER, v) }
+    pub const OFFSET_ANIM_CONTROLLER: usize = 0x654;
+    #[inline] pub unsafe fn anim_controller(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_ANIM_CONTROLLER) }
+    #[inline] pub unsafe fn set_anim_controller(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_ANIM_CONTROLLER, v) }
+    pub const OFFSET_SAVED_POS_X: usize = 0x658;
+    #[inline] pub unsafe fn saved_pos_x(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_SAVED_POS_X) }
+    #[inline] pub unsafe fn set_saved_pos_x(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_SAVED_POS_X, v) }
+    pub const OFFSET_SAVED_POS_Y: usize = 0x65c;
+    #[inline] pub unsafe fn saved_pos_y(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_SAVED_POS_Y) }
+    #[inline] pub unsafe fn set_saved_pos_y(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_SAVED_POS_Y, v) }
+    pub const OFFSET_SAVED_POS_Z: usize = 0x660;
+    #[inline] pub unsafe fn saved_pos_z(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_SAVED_POS_Z) }
+    #[inline] pub unsafe fn set_saved_pos_z(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_SAVED_POS_Z, v) }
+    pub const OFFSET_UNK_664: usize = 0x664;
+    #[inline] pub unsafe fn unk_664(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_664) }
+    #[inline] pub unsafe fn set_unk_664(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_664, v) }
+}
+
+/// `daEnLiftBuranko_c`
+#[derive(Clone, Copy)]
+pub struct DaEnLiftBuranko { pub addr: u32 }
+impl DaEnLiftBuranko {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_540: usize = 0x540;
+    #[inline] pub unsafe fn unk_540(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_540) }
+    #[inline] pub unsafe fn set_unk_540(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_540, v) }
+}
+
+/// `daEnLiftHammerBros_c`
+#[derive(Clone, Copy)]
+pub struct DaEnLiftHammerBros { pub addr: u32 }
+impl DaEnLiftHammerBros {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_718: usize = 0x718;
+    #[inline] pub unsafe fn unk_718(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_718) }
+    #[inline] pub unsafe fn set_unk_718(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_718, v) }
+    pub const OFFSET_UNK_850: usize = 0x850;
+    #[inline] pub unsafe fn unk_850(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_UNK_850) }
+    #[inline] pub unsafe fn set_unk_850(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_UNK_850, v) }
+    pub const OFFSET_UNK_854: usize = 0x854;
+    #[inline] pub unsafe fn unk_854(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_UNK_854) }
+    #[inline] pub unsafe fn set_unk_854(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_UNK_854, v) }
+}
+
+/// `daEnLiftRemoconTrpln_c` : `dActor_c`
+#[derive(Clone, Copy)]
+pub struct DaEnLiftRemoconTrpln { pub addr: u32 }
+impl DaEnLiftRemoconTrpln {
+    pub const SIZE: usize = 0x548;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor(&self) -> DActor { DActor { addr: self.addr } }
+    pub const OFFSET_ARCHIVE: usize = 0x3b0;
+    #[inline] pub unsafe fn archive(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_ARCHIVE) }
+    #[inline] pub unsafe fn set_archive(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_ARCHIVE, v) }
+    pub const OFFSET_MODEL_HOLDER: usize = 0x3b4;
+    #[inline] pub unsafe fn model_holder(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_MODEL_HOLDER) }
+    #[inline] pub unsafe fn set_model_holder(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_MODEL_HOLDER, v) }
+    pub const OFFSET_IMPULSE_SCALE: usize = 0x53c;
+    #[inline] pub unsafe fn impulse_scale(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_IMPULSE_SCALE) }
+    #[inline] pub unsafe fn set_impulse_scale(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_IMPULSE_SCALE, v) }
+    pub const OFFSET_NODE_NAME: usize = 0x540;
+    #[inline] pub unsafe fn node_name(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_NODE_NAME) }
+    #[inline] pub unsafe fn set_node_name(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_NODE_NAME, v) }
+}
+
+/// `daEnLiftRotHalf_c`
+#[derive(Clone, Copy)]
+pub struct DaEnLiftRotHalf { pub addr: u32 }
+impl DaEnLiftRotHalf {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_BRRES_RESOURCE: usize = 0x540;
+    #[inline] pub unsafe fn brres_resource(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_BRRES_RESOURCE) }
+    #[inline] pub unsafe fn set_brres_resource(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_BRRES_RESOURCE, v) }
+    pub const OFFSET_HEADING_QUARTER_TURN: usize = 0x5c4;
+    #[inline] pub unsafe fn heading_quarter_turn(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_HEADING_QUARTER_TURN) }
+    #[inline] pub unsafe fn set_heading_quarter_turn(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_HEADING_QUARTER_TURN, v) }
+    pub const OFFSET_LAYER_COPY: usize = 0x5ce;
+    #[inline] pub unsafe fn layer_copy(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_LAYER_COPY) }
+    #[inline] pub unsafe fn set_layer_copy(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_LAYER_COPY, v) }
+    pub const OFFSET_RADIUS_COS: usize = 0x5d0;
+    #[inline] pub unsafe fn radius_cos(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_RADIUS_COS) }
+    #[inline] pub unsafe fn set_radius_cos(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_RADIUS_COS, v) }
+    pub const OFFSET_RADIUS_SIN: usize = 0x5d4;
+    #[inline] pub unsafe fn radius_sin(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_RADIUS_SIN) }
+    #[inline] pub unsafe fn set_radius_sin(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_RADIUS_SIN, v) }
+    pub const OFFSET_CACHED_POINT_X: usize = 0x5e4;
+    #[inline] pub unsafe fn cached_point_x(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_CACHED_POINT_X) }
+    #[inline] pub unsafe fn set_cached_point_x(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_CACHED_POINT_X, v) }
+    pub const OFFSET_CACHED_POINT_Y: usize = 0x5e8;
+    #[inline] pub unsafe fn cached_point_y(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_CACHED_POINT_Y) }
+    #[inline] pub unsafe fn set_cached_point_y(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_CACHED_POINT_Y, v) }
+    pub const OFFSET_CACHED_POINT_Z: usize = 0x5ec;
+    #[inline] pub unsafe fn cached_point_z(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_CACHED_POINT_Z) }
+    #[inline] pub unsafe fn set_cached_point_z(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_CACHED_POINT_Z, v) }
+    pub const OFFSET_CHILD_ID: usize = 0x5f0;
+    #[inline] pub unsafe fn child_id(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_CHILD_ID) }
+    #[inline] pub unsafe fn set_child_id(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_CHILD_ID, v) }
+    pub const OFFSET_PERIOD: usize = 0x5f4;
+    #[inline] pub unsafe fn period(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_PERIOD) }
+    #[inline] pub unsafe fn set_period(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_PERIOD, v) }
+    pub const OFFSET_RADIUS: usize = 0x5f8;
+    #[inline] pub unsafe fn radius(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_RADIUS) }
+    #[inline] pub unsafe fn set_radius(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_RADIUS, v) }
+    pub const OFFSET_HEADING_OFFSET: usize = 0x5fc;
+    #[inline] pub unsafe fn heading_offset(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_HEADING_OFFSET) as i16 }
+    #[inline] pub unsafe fn set_heading_offset(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_HEADING_OFFSET, v as u16) }
+    pub const OFFSET_CHILD_HEADING: usize = 0x5fe;
+    #[inline] pub unsafe fn child_heading(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_CHILD_HEADING) as i16 }
+    #[inline] pub unsafe fn set_child_heading(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_CHILD_HEADING, v as u16) }
+    pub const OFFSET_VARIANT: usize = 0x600;
+    #[inline] pub unsafe fn variant(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_VARIANT) }
+    #[inline] pub unsafe fn set_variant(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_VARIANT, v) }
+    pub const OFFSET_UNK_601: usize = 0x601;
+    #[inline] pub unsafe fn unk_601(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_601) }
+    #[inline] pub unsafe fn set_unk_601(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_601, v) }
+    pub const OFFSET_UNK_604: usize = 0x604;
+    #[inline] pub unsafe fn unk_604(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_604) }
+    #[inline] pub unsafe fn set_unk_604(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_604, v) }
+    pub const OFFSET_UNK_608: usize = 0x608;
+    #[inline] pub unsafe fn unk_608(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_608) }
+    #[inline] pub unsafe fn set_unk_608(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_608, v) }
+    pub const OFFSET_UNK_60C: usize = 0x60c;
+    #[inline] pub unsafe fn unk_60c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_60C) }
+    #[inline] pub unsafe fn set_unk_60c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_60C, v) }
+    pub const OFFSET_UNK_610: usize = 0x610;
+    #[inline] pub unsafe fn unk_610(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_610) }
+    #[inline] pub unsafe fn set_unk_610(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_610, v) }
+    pub const OFFSET_UNK_614: usize = 0x614;
+    #[inline] pub unsafe fn unk_614(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_614) }
+    #[inline] pub unsafe fn set_unk_614(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_614, v) }
+    pub const OFFSET_UNK_618: usize = 0x618;
+    #[inline] pub unsafe fn unk_618(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_618) }
+    #[inline] pub unsafe fn set_unk_618(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_618, v) }
+    pub const OFFSET_UNK_61C: usize = 0x61c;
+    #[inline] pub unsafe fn unk_61c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_61C) }
+    #[inline] pub unsafe fn set_unk_61c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_61C, v) }
+    pub const OFFSET_UNK_644: usize = 0x644;
+    #[inline] pub unsafe fn unk_644(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_644) }
+    #[inline] pub unsafe fn set_unk_644(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_644, v) }
+    pub const OFFSET_UNK_648: usize = 0x648;
+    #[inline] pub unsafe fn unk_648(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_648) }
+    #[inline] pub unsafe fn set_unk_648(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_648, v) }
+    pub const OFFSET_UNK_64C: usize = 0x64c;
+    #[inline] pub unsafe fn unk_64c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_64C) }
+    #[inline] pub unsafe fn set_unk_64c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_64C, v) }
+    pub const OFFSET_UNK_650: usize = 0x650;
+    #[inline] pub unsafe fn unk_650(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_650) }
+    #[inline] pub unsafe fn set_unk_650(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_650, v) }
+    pub const OFFSET_UNK_654: usize = 0x654;
+    #[inline] pub unsafe fn unk_654(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_654) }
+    #[inline] pub unsafe fn set_unk_654(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_654, v) }
+    pub const OFFSET_UNK_658: usize = 0x658;
+    #[inline] pub unsafe fn unk_658(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_658) }
+    #[inline] pub unsafe fn set_unk_658(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_658, v) }
+    pub const OFFSET_UNK_680: usize = 0x680;
+    #[inline] pub unsafe fn unk_680(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_680) }
+    #[inline] pub unsafe fn set_unk_680(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_680, v) }
+}
+
+/// `daEnLiftZenToge_c`
+#[derive(Clone, Copy)]
+pub struct DaEnLiftZenToge { pub addr: u32 }
+impl DaEnLiftZenToge {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_D0: usize = 0xd0;
+    #[inline] pub unsafe fn unk_d0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_D0) }
+    #[inline] pub unsafe fn set_unk_d0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_D0, v) }
+    pub const OFFSET_UNK_D4: usize = 0xd4;
+    #[inline] pub unsafe fn unk_d4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_D4) }
+    #[inline] pub unsafe fn set_unk_d4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_D4, v) }
+    pub const OFFSET_UNK_D8: usize = 0xd8;
+    #[inline] pub unsafe fn unk_d8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_D8) }
+    #[inline] pub unsafe fn set_unk_d8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_D8, v) }
+    pub const OFFSET_UNK_318: usize = 0x318;
+    #[inline] pub unsafe fn unk_318(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_318) }
+    #[inline] pub unsafe fn set_unk_318(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_318, v) }
+    pub const OFFSET_UNK_31C: usize = 0x31c;
+    #[inline] pub unsafe fn unk_31c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_31C) }
+    #[inline] pub unsafe fn set_unk_31c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_31C, v) }
+    pub const OFFSET_UNK_320: usize = 0x320;
+    #[inline] pub unsafe fn unk_320(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_320) }
+    #[inline] pub unsafe fn set_unk_320(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_320, v) }
+    pub const OFFSET_UNK_324: usize = 0x324;
+    #[inline] pub unsafe fn unk_324(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_324) }
+    #[inline] pub unsafe fn set_unk_324(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_324, v) }
+    pub const OFFSET_BRRES_RESOURCE: usize = 0x540;
+    #[inline] pub unsafe fn brres_resource(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_BRRES_RESOURCE) }
+    #[inline] pub unsafe fn set_brres_resource(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_BRRES_RESOURCE, v) }
+    pub const OFFSET_MODEL_HOLDER: usize = 0x544;
+    #[inline] pub unsafe fn model_holder(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_MODEL_HOLDER) }
+    #[inline] pub unsafe fn set_model_holder(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_MODEL_HOLDER, v) }
+    pub const OFFSET_TRAVEL_SPEED: usize = 0x5ac;
+    #[inline] pub unsafe fn travel_speed(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_TRAVEL_SPEED) }
+    #[inline] pub unsafe fn set_travel_speed(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_TRAVEL_SPEED, v) }
+    pub const OFFSET_AXIS: usize = 0x5c5;
+    #[inline] pub unsafe fn axis(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_AXIS) }
+    #[inline] pub unsafe fn set_axis(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_AXIS, v) }
+    pub const OFFSET_UNK_614: usize = 0x614;
+    #[inline] pub unsafe fn unk_614(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_614) }
+    #[inline] pub unsafe fn set_unk_614(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_614, v) }
+    pub const OFFSET_UNK_618: usize = 0x618;
+    #[inline] pub unsafe fn unk_618(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_618) }
+    #[inline] pub unsafe fn set_unk_618(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_618, v) }
+    pub const OFFSET_ATTRACTOR_CALLBACK: usize = 0x61c;
+    #[inline] pub unsafe fn attractor_callback(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_ATTRACTOR_CALLBACK) }
+    #[inline] pub unsafe fn set_attractor_callback(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_ATTRACTOR_CALLBACK, v) }
+    pub const OFFSET_UNK_698: usize = 0x698;
+    #[inline] pub unsafe fn unk_698(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_698) }
+    #[inline] pub unsafe fn set_unk_698(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_698, v) }
+    pub const OFFSET_ANCHOR: usize = 0x6ac;
+    #[inline] pub unsafe fn anchor(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_ANCHOR) }
+    #[inline] pub unsafe fn set_anchor(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_ANCHOR, v) }
+}
+
+/// `daEnObjBlock_c` : `daEnBlockMain_c`
+#[derive(Clone, Copy)]
+pub struct DaEnObjBlock { pub addr: u32 }
+impl DaEnObjBlock {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_da_en_block_main(&self) -> DaEnBlockMain { DaEnBlockMain { addr: self.addr } }
+    pub const OFFSET_UNK_574: usize = 0x574;
+    #[inline] pub unsafe fn unk_574(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_574) }
+    #[inline] pub unsafe fn set_unk_574(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_574, v) }
+    pub const OFFSET_UNK_578: usize = 0x578;
+    #[inline] pub unsafe fn unk_578(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_578) }
+    #[inline] pub unsafe fn set_unk_578(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_578, v) }
+    pub const OFFSET_UNK_57C: usize = 0x57c;
+    #[inline] pub unsafe fn unk_57c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_57C) }
+    #[inline] pub unsafe fn set_unk_57c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_57C, v) }
+    pub const OFFSET_FLAGS: usize = 0x604;
+    #[inline] pub unsafe fn flags(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_FLAGS) }
+    #[inline] pub unsafe fn set_flags(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_FLAGS, v) }
+    pub const OFFSET_BIAS_X: usize = 0x618;
+    #[inline] pub unsafe fn bias_x(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_BIAS_X) }
+    #[inline] pub unsafe fn set_bias_x(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_BIAS_X, v) }
+    pub const OFFSET_BIAS_Y: usize = 0x61c;
+    #[inline] pub unsafe fn bias_y(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_BIAS_Y) }
+    #[inline] pub unsafe fn set_bias_y(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_BIAS_Y, v) }
+    pub const OFFSET_BIAS_Z: usize = 0x620;
+    #[inline] pub unsafe fn bias_z(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_BIAS_Z) }
+    #[inline] pub unsafe fn set_bias_z(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_BIAS_Z, v) }
+    pub const OFFSET_POP_COUNTER: usize = 0x662;
+    #[inline] pub unsafe fn pop_counter(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_POP_COUNTER) }
+    #[inline] pub unsafe fn set_pop_counter(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_POP_COUNTER, v) }
+    pub const OFFSET_POP_TIMER: usize = 0x664;
+    #[inline] pub unsafe fn pop_timer(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_POP_TIMER) }
+    #[inline] pub unsafe fn set_pop_timer(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_POP_TIMER, v) }
+    pub const OFFSET_UNK_676: usize = 0x676;
+    #[inline] pub unsafe fn unk_676(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_676) }
+    #[inline] pub unsafe fn set_unk_676(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_676, v) }
+    pub const OFFSET_UNK_677: usize = 0x677;
+    #[inline] pub unsafe fn unk_677(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_677) }
+    #[inline] pub unsafe fn set_unk_677(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_677, v) }
+    pub const OFFSET_UNK_678: usize = 0x678;
+    #[inline] pub unsafe fn unk_678(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_678) }
+    #[inline] pub unsafe fn set_unk_678(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_678, v) }
+    pub const OFFSET_UNK_68C: usize = 0x68c;
+    #[inline] pub unsafe fn unk_68c(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_68C) }
+    #[inline] pub unsafe fn set_unk_68c(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_68C, v) }
+    pub const OFFSET_UNK_6A0: usize = 0x6a0;
+    #[inline] pub unsafe fn unk_6a0(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_6A0) }
+    #[inline] pub unsafe fn set_unk_6a0(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_6A0, v) }
+    pub const OFFSET_UNK_6A4: usize = 0x6a4;
+    #[inline] pub unsafe fn unk_6a4(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_6A4) }
+    #[inline] pub unsafe fn set_unk_6a4(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_6A4, v) }
+    pub const OFFSET_UNK_6A8: usize = 0x6a8;
+    #[inline] pub unsafe fn unk_6a8(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_6A8) }
+    #[inline] pub unsafe fn set_unk_6a8(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_6A8, v) }
+    pub const OFFSET_HOLDER_ID: usize = 0x6bc;
+    #[inline] pub unsafe fn holder_id(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_HOLDER_ID) }
+    #[inline] pub unsafe fn set_holder_id(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_HOLDER_ID, v) }
+    pub const OFFSET_UNK_6D0: usize = 0x6d0;
+    #[inline] pub unsafe fn unk_6d0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_6D0) }
+    #[inline] pub unsafe fn set_unk_6d0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_6D0, v) }
+    pub const OFFSET_UNK_6D4: usize = 0x6d4;
+    #[inline] pub unsafe fn unk_6d4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_6D4) }
+    #[inline] pub unsafe fn set_unk_6d4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_6D4, v) }
+    pub const OFFSET_UNK_6D8: usize = 0x6d8;
+    #[inline] pub unsafe fn unk_6d8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_6D8) }
+    #[inline] pub unsafe fn set_unk_6d8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_6D8, v) }
+    pub const OFFSET_HOLDER_OFFSET_X: usize = 0x700;
+    #[inline] pub unsafe fn holder_offset_x(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_HOLDER_OFFSET_X) }
+    #[inline] pub unsafe fn set_holder_offset_x(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_HOLDER_OFFSET_X, v) }
+    pub const OFFSET_HOLDER_OFFSET_Y: usize = 0x704;
+    #[inline] pub unsafe fn holder_offset_y(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_HOLDER_OFFSET_Y) }
+    #[inline] pub unsafe fn set_holder_offset_y(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_HOLDER_OFFSET_Y, v) }
+    pub const OFFSET_HOLDER_OFFSET_Z: usize = 0x708;
+    #[inline] pub unsafe fn holder_offset_z(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_HOLDER_OFFSET_Z) }
+    #[inline] pub unsafe fn set_holder_offset_z(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_HOLDER_OFFSET_Z, v) }
+    pub const OFFSET_LINK_COUNT: usize = 0x718;
+    #[inline] pub unsafe fn link_count(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_LINK_COUNT) }
+    #[inline] pub unsafe fn set_link_count(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_LINK_COUNT, v) }
+    pub const OFFSET_RECORD_SELECTOR: usize = 0x71c;
+    #[inline] pub unsafe fn record_selector(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_RECORD_SELECTOR) }
+    #[inline] pub unsafe fn set_record_selector(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_RECORD_SELECTOR, v) }
+    pub const OFFSET_ARM_SELECTOR: usize = 0x720;
+    #[inline] pub unsafe fn arm_selector(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_ARM_SELECTOR) }
+    #[inline] pub unsafe fn set_arm_selector(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_ARM_SELECTOR, v) }
+    pub const OFFSET_RAIL_TRACK: usize = 0x728;
+    #[inline] pub fn rail_track_addr(&self) -> u32 { self.addr + Self::OFFSET_RAIL_TRACK as u32 }
+    pub const OFFSET_CELL_LINK: usize = 0x814;
+    #[inline] pub unsafe fn cell_link(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_CELL_LINK) }
+    #[inline] pub unsafe fn set_cell_link(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_CELL_LINK, v) }
+    pub const OFFSET_COLLISION_BOX: usize = 0x81c;
+    #[inline] pub unsafe fn collision_box(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_COLLISION_BOX) }
+    #[inline] pub unsafe fn set_collision_box(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_COLLISION_BOX, v) }
+    pub const OFFSET_FRAME_OFFSET_Y: usize = 0x820;
+    #[inline] pub unsafe fn frame_offset_y(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_FRAME_OFFSET_Y) }
+    #[inline] pub unsafe fn set_frame_offset_y(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_FRAME_OFFSET_Y, v) }
+    pub const OFFSET_LAST_POINT_X: usize = 0x828;
+    #[inline] pub unsafe fn last_point_x(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_LAST_POINT_X) }
+    #[inline] pub unsafe fn set_last_point_x(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_LAST_POINT_X, v) }
+    pub const OFFSET_LAST_POINT_Y: usize = 0x82c;
+    #[inline] pub unsafe fn last_point_y(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_LAST_POINT_Y) }
+    #[inline] pub unsafe fn set_last_point_y(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_LAST_POINT_Y, v) }
+    pub const OFFSET_LAST_POINT_Z: usize = 0x830;
+    #[inline] pub unsafe fn last_point_z(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_LAST_POINT_Z) }
+    #[inline] pub unsafe fn set_last_point_z(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_LAST_POINT_Z, v) }
+    pub const OFFSET_SOURCE_Z: usize = 0x834;
+    #[inline] pub unsafe fn source_z(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_SOURCE_Z) }
+    #[inline] pub unsafe fn set_source_z(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_SOURCE_Z, v) }
+    pub const OFFSET_FRAME_DELTA_X: usize = 0x838;
+    #[inline] pub unsafe fn frame_delta_x(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_FRAME_DELTA_X) }
+    #[inline] pub unsafe fn set_frame_delta_x(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_FRAME_DELTA_X, v) }
+    pub const OFFSET_Y_DELTA: usize = 0x83c;
+    #[inline] pub unsafe fn y_delta(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_Y_DELTA) }
+    #[inline] pub unsafe fn set_y_delta(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_Y_DELTA, v) }
+    pub const OFFSET_RAIL_OFFSET: usize = 0x840;
+    #[inline] pub unsafe fn rail_offset(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_RAIL_OFFSET) }
+    #[inline] pub unsafe fn set_rail_offset(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_RAIL_OFFSET, v) }
+    pub const OFFSET_CONTACT_MODE: usize = 0x848;
+    #[inline] pub unsafe fn contact_mode(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_CONTACT_MODE) }
+    #[inline] pub unsafe fn set_contact_mode(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_CONTACT_MODE, v) }
+    pub const OFFSET_STATE_PHASE: usize = 0x84c;
+    #[inline] pub unsafe fn state_phase(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_STATE_PHASE) }
+    #[inline] pub unsafe fn set_state_phase(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_STATE_PHASE, v) }
+    pub const OFFSET_CONTACT_STATE: usize = 0x850;
+    #[inline] pub unsafe fn contact_state(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_CONTACT_STATE) }
+    #[inline] pub unsafe fn set_contact_state(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_CONTACT_STATE, v) }
+    pub const OFFSET_SUB_STATE: usize = 0x854;
+    #[inline] pub unsafe fn sub_state(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_SUB_STATE) }
+    #[inline] pub unsafe fn set_sub_state(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_SUB_STATE, v) }
+    pub const OFFSET_RAISED_FLAG: usize = 0x858;
+    #[inline] pub unsafe fn raised_flag(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_RAISED_FLAG) }
+    #[inline] pub unsafe fn set_raised_flag(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_RAISED_FLAG, v) }
+}
+
+/// `daEnObjCoinBlock_c`
+#[derive(Clone, Copy)]
+pub struct DaEnObjCoinBlock { pub addr: u32 }
+impl DaEnObjCoinBlock {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_600: usize = 0x600;
+    #[inline] pub unsafe fn unk_600(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_600) }
+    #[inline] pub unsafe fn set_unk_600(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_600, v) }
+    pub const OFFSET_UNK_604: usize = 0x604;
+    #[inline] pub unsafe fn unk_604(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_604) }
+    #[inline] pub unsafe fn set_unk_604(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_604, v) }
+    pub const OFFSET_FLAGS: usize = 0x60c;
+    #[inline] pub unsafe fn flags(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_FLAGS) }
+    #[inline] pub unsafe fn set_flags(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_FLAGS, v) }
+    pub const OFFSET_UNK_611: usize = 0x611;
+    #[inline] pub unsafe fn unk_611(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_611) }
+    #[inline] pub unsafe fn set_unk_611(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_611, v) }
+    pub const OFFSET_UNK_612: usize = 0x612;
+    #[inline] pub unsafe fn unk_612(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_612) }
+    #[inline] pub unsafe fn set_unk_612(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_612, v) }
+    pub const OFFSET_OFFSET_X: usize = 0x624;
+    #[inline] pub unsafe fn offset_x(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_OFFSET_X) }
+    #[inline] pub unsafe fn set_offset_x(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_OFFSET_X, v) }
+    pub const OFFSET_OFFSET_Y: usize = 0x628;
+    #[inline] pub unsafe fn offset_y(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_OFFSET_Y) }
+    #[inline] pub unsafe fn set_offset_y(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_OFFSET_Y, v) }
+    pub const OFFSET_UNK_64C: usize = 0x64c;
+    #[inline] pub unsafe fn unk_64c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_64C) }
+    #[inline] pub unsafe fn set_unk_64c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_64C, v) }
+    pub const OFFSET_UNK_674: usize = 0x674;
+    #[inline] pub unsafe fn unk_674(&self) -> i8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_674) as i8 }
+    #[inline] pub unsafe fn set_unk_674(&self, v: i8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_674, v as u8) }
+    pub const OFFSET_UNK_689: usize = 0x689;
+    #[inline] pub unsafe fn unk_689(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_689) }
+    #[inline] pub unsafe fn set_unk_689(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_689, v) }
+    pub const OFFSET_UNK_68A: usize = 0x68a;
+    #[inline] pub unsafe fn unk_68a(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_68A) }
+    #[inline] pub unsafe fn set_unk_68a(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_68A, v) }
+    pub const OFFSET_UNK_68D: usize = 0x68d;
+    #[inline] pub unsafe fn unk_68d(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_68D) }
+    #[inline] pub unsafe fn set_unk_68d(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_68D, v) }
+    pub const OFFSET_UNK_690: usize = 0x690;
+    #[inline] pub unsafe fn unk_690(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_690) }
+    #[inline] pub unsafe fn set_unk_690(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_690, v) }
+    pub const OFFSET_PALETTE: usize = 0x694;
+    #[inline] pub unsafe fn palette(&self) -> i8 { platform::read_u8(self.addr as usize + Self::OFFSET_PALETTE) as i8 }
+    #[inline] pub unsafe fn set_palette(&self, v: i8) { platform::write_u8(self.addr as usize + Self::OFFSET_PALETTE, v as u8) }
+    pub const OFFSET_RECORD_HANDLE: usize = 0x6bc;
+    #[inline] pub unsafe fn record_handle(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_RECORD_HANDLE) }
+    #[inline] pub unsafe fn set_record_handle(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_RECORD_HANDLE, v) }
+    pub const OFFSET_TRANSFORM_QUAD: usize = 0x6c0;
+    #[inline] pub unsafe fn transform_quad(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_TRANSFORM_QUAD) }
+    #[inline] pub unsafe fn set_transform_quad(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_TRANSFORM_QUAD, v) }
+    pub const OFFSET_UNK_6C4: usize = 0x6c4;
+    #[inline] pub unsafe fn unk_6c4(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_6C4) }
+    #[inline] pub unsafe fn set_unk_6c4(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_6C4, v) }
+    pub const OFFSET_UNK_6C8: usize = 0x6c8;
+    #[inline] pub unsafe fn unk_6c8(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_6C8) }
+    #[inline] pub unsafe fn set_unk_6c8(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_6C8, v) }
+    pub const OFFSET_UNK_6CC: usize = 0x6cc;
+    #[inline] pub unsafe fn unk_6cc(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_6CC) }
+    #[inline] pub unsafe fn set_unk_6cc(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_6CC, v) }
+    pub const OFFSET_UNK_6D0: usize = 0x6d0;
+    #[inline] pub unsafe fn unk_6d0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_6D0) }
+    #[inline] pub unsafe fn set_unk_6d0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_6D0, v) }
+    pub const OFFSET_UNK_6D4: usize = 0x6d4;
+    #[inline] pub unsafe fn unk_6d4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_6D4) }
+    #[inline] pub unsafe fn set_unk_6d4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_6D4, v) }
+    pub const OFFSET_UNK_6D8: usize = 0x6d8;
+    #[inline] pub unsafe fn unk_6d8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_6D8) }
+    #[inline] pub unsafe fn set_unk_6d8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_6D8, v) }
+    pub const OFFSET_EXTRA_VEC: usize = 0x6dc;
+    #[inline] pub fn extra_vec(&self) -> Vec3 { Vec3 { addr: self.addr + Self::OFFSET_EXTRA_VEC as u32 } }
+    pub const OFFSET_PUBLISH_POS: usize = 0x6e8;
+    #[inline] pub fn publish_pos(&self) -> Vec3 { Vec3 { addr: self.addr + Self::OFFSET_PUBLISH_POS as u32 } }
+    pub const OFFSET_ANCHOR_POS: usize = 0x6f4;
+    #[inline] pub fn anchor_pos(&self) -> Vec3 { Vec3 { addr: self.addr + Self::OFFSET_ANCHOR_POS as u32 } }
+    pub const OFFSET_RECORD_OFFSET: usize = 0x700;
+    #[inline] pub fn record_offset(&self) -> Vec3 { Vec3 { addr: self.addr + Self::OFFSET_RECORD_OFFSET as u32 } }
+    pub const OFFSET_UNK_70C: usize = 0x70c;
+    #[inline] pub unsafe fn unk_70c(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_70C) }
+    #[inline] pub unsafe fn set_unk_70c(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_70C, v) }
+    pub const OFFSET_MODE: usize = 0x710;
+    #[inline] pub unsafe fn mode(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_MODE) }
+    #[inline] pub unsafe fn set_mode(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_MODE, v) }
+    pub const OFFSET_LATCH: usize = 0x714;
+    #[inline] pub unsafe fn latch(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_LATCH) }
+    #[inline] pub unsafe fn set_latch(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_LATCH, v) }
+    pub const OFFSET_UNK_718: usize = 0x718;
+    #[inline] pub unsafe fn unk_718(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_718) }
+    #[inline] pub unsafe fn set_unk_718(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_718, v) }
+    pub const OFFSET_RECORD_ID: usize = 0x71c;
+    #[inline] pub unsafe fn record_id(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_RECORD_ID) }
+    #[inline] pub unsafe fn set_record_id(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_RECORD_ID, v) }
+    pub const OFFSET_UNK_720: usize = 0x720;
+    #[inline] pub unsafe fn unk_720(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_720) }
+    #[inline] pub unsafe fn set_unk_720(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_720, v) }
+    pub const OFFSET_UNK_724: usize = 0x724;
+    #[inline] pub unsafe fn unk_724(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_724) }
+    #[inline] pub unsafe fn set_unk_724(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_724, v) }
+}
+
+/// `daEnObjRotationBlock_c`
+#[derive(Clone, Copy)]
+pub struct DaEnObjRotationBlock { pub addr: u32 }
+impl DaEnObjRotationBlock {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_ORBIT_BIAS: usize = 0x618;
+    #[inline] pub fn orbit_bias(&self) -> Vec3 { Vec3 { addr: self.addr + Self::OFFSET_ORBIT_BIAS as u32 } }
+    pub const OFFSET_COUNTDOWN: usize = 0x6f0;
+    #[inline] pub unsafe fn countdown(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_COUNTDOWN) }
+    #[inline] pub unsafe fn set_countdown(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_COUNTDOWN, v) }
+    pub const OFFSET_TARGET_ANGLE: usize = 0x6f4;
+    #[inline] pub unsafe fn target_angle(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_TARGET_ANGLE) }
+    #[inline] pub unsafe fn set_target_angle(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_TARGET_ANGLE, v) }
+    pub const OFFSET_CACHED_TARGET_ANGLE: usize = 0x6f6;
+    #[inline] pub unsafe fn cached_target_angle(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_CACHED_TARGET_ANGLE) }
+    #[inline] pub unsafe fn set_cached_target_angle(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_CACHED_TARGET_ANGLE, v) }
+    pub const OFFSET_MASK: usize = 0x6f8;
+    #[inline] pub unsafe fn mask(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_MASK) }
+    #[inline] pub unsafe fn set_mask(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_MASK, v) }
+    pub const OFFSET_TARGET_ID: usize = 0x6fc;
+    #[inline] pub unsafe fn target_id(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_TARGET_ID) }
+    #[inline] pub unsafe fn set_target_id(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_TARGET_ID, v) }
+    pub const OFFSET_RADIUS: usize = 0x700;
+    #[inline] pub unsafe fn radius(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_RADIUS) }
+    #[inline] pub unsafe fn set_radius(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_RADIUS, v) }
+    pub const OFFSET_HEADING_OFFSET: usize = 0x704;
+    #[inline] pub unsafe fn heading_offset(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_HEADING_OFFSET) as i16 }
+    #[inline] pub unsafe fn set_heading_offset(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_HEADING_OFFSET, v as u16) }
+    pub const OFFSET_PHASE_OFFSET: usize = 0x706;
+    #[inline] pub unsafe fn phase_offset(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_PHASE_OFFSET) as i16 }
+    #[inline] pub unsafe fn set_phase_offset(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_PHASE_OFFSET, v as u16) }
+    pub const OFFSET_WANTED_PLAYER: usize = 0x708;
+    #[inline] pub unsafe fn wanted_player(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_WANTED_PLAYER) }
+    #[inline] pub unsafe fn set_wanted_player(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_WANTED_PLAYER, v) }
+}
+
+/// `daEnPataBlock_c` : `daEnBlockMain_c`
+#[derive(Clone, Copy)]
+pub struct DaEnPataBlock { pub addr: u32 }
+impl DaEnPataBlock {
+    pub const SIZE: usize = 0x898;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_da_en_block_main(&self) -> DaEnBlockMain { DaEnBlockMain { addr: self.addr } }
+    pub const OFFSET_MODEL: usize = 0x6b4;
+    #[inline] pub unsafe fn model(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_MODEL) }
+    #[inline] pub unsafe fn set_model(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_MODEL, v) }
+    pub const OFFSET_MODEL_NODE: usize = 0x6b8;
+    #[inline] pub unsafe fn model_node(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_MODEL_NODE) }
+    #[inline] pub unsafe fn set_model_node(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_MODEL_NODE, v) }
+    pub const OFFSET_CLIP_GROUP: usize = 0x730;
+    #[inline] pub unsafe fn clip_group(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_CLIP_GROUP) }
+    #[inline] pub unsafe fn set_clip_group(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_CLIP_GROUP, v) }
+    pub const OFFSET_UNK_768: usize = 0x768;
+    #[inline] pub unsafe fn unk_768(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_768) }
+    #[inline] pub unsafe fn set_unk_768(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_768, v) }
+    pub const OFFSET_RECORD_POSITION: usize = 0x76c;
+    #[inline] pub fn record_position(&self) -> Vec3 { Vec3 { addr: self.addr + Self::OFFSET_RECORD_POSITION as u32 } }
+    pub const OFFSET_LIST_NODE: usize = 0x784;
+    #[inline] pub unsafe fn list_node(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_LIST_NODE) }
+    #[inline] pub unsafe fn set_list_node(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_LIST_NODE, v) }
+    pub const OFFSET_BOB_PHASE: usize = 0x78c;
+    #[inline] pub unsafe fn bob_phase(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_BOB_PHASE) as i16 }
+    #[inline] pub unsafe fn set_bob_phase(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_BOB_PHASE, v as u16) }
+    pub const OFFSET_SPRING_PHASE: usize = 0x78e;
+    #[inline] pub unsafe fn spring_phase(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_SPRING_PHASE) as i16 }
+    #[inline] pub unsafe fn set_spring_phase(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_SPRING_PHASE, v as u16) }
+    pub const OFFSET_UNK_860: usize = 0x860;
+    #[inline] pub unsafe fn unk_860(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_860) }
+    #[inline] pub unsafe fn set_unk_860(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_860, v) }
+    pub const OFFSET_EFFECT_KIND: usize = 0x878;
+    #[inline] pub unsafe fn effect_kind(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_EFFECT_KIND) }
+    #[inline] pub unsafe fn set_effect_kind(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_EFFECT_KIND, v) }
+    pub const OFFSET_REST_POSITION: usize = 0x87c;
+    #[inline] pub fn rest_position(&self) -> Vec3 { Vec3 { addr: self.addr + Self::OFFSET_REST_POSITION as u32 } }
+    pub const OFFSET_ACCUM_POSITION: usize = 0x888;
+    #[inline] pub fn accum_position(&self) -> Vec3 { Vec3 { addr: self.addr + Self::OFFSET_ACCUM_POSITION as u32 } }
+}
+
+/// `daEnRailPolyChild_c` : `dEn_c`
+#[derive(Clone, Copy)]
+pub struct DaEnRailPolyChild { pub addr: u32 }
+impl DaEnRailPolyChild {
+    pub const SIZE: usize = 0x730;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
+    pub const OFFSET_UNK_524: usize = 0x524;
+    #[inline] pub unsafe fn unk_524(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_524) }
+    #[inline] pub unsafe fn set_unk_524(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_524, v) }
+    pub const OFFSET_UNK_528: usize = 0x528;
+    #[inline] pub unsafe fn unk_528(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_528) }
+    #[inline] pub unsafe fn set_unk_528(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_528, v) }
+    pub const OFFSET_UNK_52C: usize = 0x52c;
+    #[inline] pub unsafe fn unk_52c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_52C) }
+    #[inline] pub unsafe fn set_unk_52c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_52C, v) }
+    pub const OFFSET_UNK_530: usize = 0x530;
+    #[inline] pub unsafe fn unk_530(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_530) }
+    #[inline] pub unsafe fn set_unk_530(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_530, v) }
+    pub const OFFSET_UNK_534: usize = 0x534;
+    #[inline] pub unsafe fn unk_534(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_534) }
+    #[inline] pub unsafe fn set_unk_534(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_534, v) }
+    pub const OFFSET_BINDING_A_OWNER: usize = 0x538;
+    #[inline] pub unsafe fn binding_a_owner(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_BINDING_A_OWNER) }
+    #[inline] pub unsafe fn set_binding_a_owner(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_BINDING_A_OWNER, v) }
+    pub const OFFSET_UNK_53C: usize = 0x53c;
+    #[inline] pub unsafe fn unk_53c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_53C) }
+    #[inline] pub unsafe fn set_unk_53c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_53C, v) }
+    pub const OFFSET_UNK_564: usize = 0x564;
+    #[inline] pub unsafe fn unk_564(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_564) }
+    #[inline] pub unsafe fn set_unk_564(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_564, v) }
+    pub const OFFSET_UNK_568: usize = 0x568;
+    #[inline] pub unsafe fn unk_568(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_568) }
+    #[inline] pub unsafe fn set_unk_568(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_568, v) }
+    pub const OFFSET_UNK_56C: usize = 0x56c;
+    #[inline] pub unsafe fn unk_56c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_56C) }
+    #[inline] pub unsafe fn set_unk_56c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_56C, v) }
+    pub const OFFSET_UNK_570: usize = 0x570;
+    #[inline] pub unsafe fn unk_570(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_570) }
+    #[inline] pub unsafe fn set_unk_570(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_570, v) }
+    pub const OFFSET_BINDING_B_OWNER: usize = 0x574;
+    #[inline] pub unsafe fn binding_b_owner(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_BINDING_B_OWNER) }
+    #[inline] pub unsafe fn set_binding_b_owner(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_BINDING_B_OWNER, v) }
+    pub const OFFSET_UNK_578: usize = 0x578;
+    #[inline] pub unsafe fn unk_578(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_578) }
+    #[inline] pub unsafe fn set_unk_578(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_578, v) }
+    pub const OFFSET_BINDING_A_LINK: usize = 0x5a0;
+    #[inline] pub unsafe fn binding_a_link(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_BINDING_A_LINK) }
+    #[inline] pub unsafe fn set_binding_a_link(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_BINDING_A_LINK, v) }
+    pub const OFFSET_UNK_5C0: usize = 0x5c0;
+    #[inline] pub unsafe fn unk_5c0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_5C0) }
+    #[inline] pub unsafe fn set_unk_5c0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_5C0, v) }
+    pub const OFFSET_CHILD_LIST_HEAD: usize = 0x610;
+    #[inline] pub unsafe fn child_list_head(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_CHILD_LIST_HEAD) }
+    #[inline] pub unsafe fn set_child_list_head(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_CHILD_LIST_HEAD, v) }
+    pub const OFFSET_LATCH_TIMER_INIT: usize = 0x6e8;
+    #[inline] pub unsafe fn latch_timer_init(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_LATCH_TIMER_INIT) }
+    #[inline] pub unsafe fn set_latch_timer_init(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_LATCH_TIMER_INIT, v) }
+    pub const OFFSET_ANCHOR: usize = 0x6f4;
+    #[inline] pub fn anchor(&self) -> Vec3 { Vec3 { addr: self.addr + Self::OFFSET_ANCHOR as u32 } }
+    pub const OFFSET_CACHED_OFFSET: usize = 0x700;
+    #[inline] pub fn cached_offset(&self) -> Vec3 { Vec3 { addr: self.addr + Self::OFFSET_CACHED_OFFSET as u32 } }
+    pub const OFFSET_PLAYER_TIMER_0: usize = 0x70c;
+    #[inline] pub unsafe fn player_timer_0(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_PLAYER_TIMER_0) }
+    #[inline] pub unsafe fn set_player_timer_0(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_PLAYER_TIMER_0, v) }
+    pub const OFFSET_PLAYER_TIMER_1: usize = 0x710;
+    #[inline] pub unsafe fn player_timer_1(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_PLAYER_TIMER_1) }
+    #[inline] pub unsafe fn set_player_timer_1(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_PLAYER_TIMER_1, v) }
+    pub const OFFSET_PLAYER_TIMER_2: usize = 0x714;
+    #[inline] pub unsafe fn player_timer_2(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_PLAYER_TIMER_2) }
+    #[inline] pub unsafe fn set_player_timer_2(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_PLAYER_TIMER_2, v) }
+    pub const OFFSET_PLAYER_TIMER_3: usize = 0x718;
+    #[inline] pub unsafe fn player_timer_3(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_PLAYER_TIMER_3) }
+    #[inline] pub unsafe fn set_player_timer_3(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_PLAYER_TIMER_3, v) }
+    pub const OFFSET_EFFECT_HANDLE: usize = 0x71c;
+    #[inline] pub unsafe fn effect_handle(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_EFFECT_HANDLE) }
+    #[inline] pub unsafe fn set_effect_handle(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_EFFECT_HANDLE, v) }
+    pub const OFFSET_LATCH_ENABLED: usize = 0x720;
+    #[inline] pub unsafe fn latch_enabled(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_LATCH_ENABLED) }
+    #[inline] pub unsafe fn set_latch_enabled(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_LATCH_ENABLED, v) }
+    pub const OFFSET_LATCH_DIRTY: usize = 0x721;
+    #[inline] pub unsafe fn latch_dirty(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_LATCH_DIRTY) }
+    #[inline] pub unsafe fn set_latch_dirty(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_LATCH_DIRTY, v) }
+    pub const OFFSET_PLAYER_LATCH_0: usize = 0x722;
+    #[inline] pub unsafe fn player_latch_0(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_PLAYER_LATCH_0) }
+    #[inline] pub unsafe fn set_player_latch_0(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_PLAYER_LATCH_0, v) }
+    pub const OFFSET_PLAYER_LATCH_1: usize = 0x723;
+    #[inline] pub unsafe fn player_latch_1(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_PLAYER_LATCH_1) }
+    #[inline] pub unsafe fn set_player_latch_1(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_PLAYER_LATCH_1, v) }
+    pub const OFFSET_PLAYER_LATCH_2: usize = 0x724;
+    #[inline] pub unsafe fn player_latch_2(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_PLAYER_LATCH_2) }
+    #[inline] pub unsafe fn set_player_latch_2(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_PLAYER_LATCH_2, v) }
+    pub const OFFSET_PLAYER_LATCH_3: usize = 0x725;
+    #[inline] pub unsafe fn player_latch_3(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_PLAYER_LATCH_3) }
+    #[inline] pub unsafe fn set_player_latch_3(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_PLAYER_LATCH_3, v) }
+}
+
+/// `daEnRailPolyIce_c`
+#[derive(Clone, Copy)]
+pub struct DaEnRailPolyIce { pub addr: u32 }
+impl DaEnRailPolyIce {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+}
+
+/// `daEnRailPolyParent_c` : `dActorState_c`
+#[derive(Clone, Copy)]
+pub struct DaEnRailPolyParent { pub addr: u32 }
+impl DaEnRailPolyParent {
+    pub const SIZE: usize = 0x408;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor_state(&self) -> DActorState { DActorState { addr: self.addr } }
+    pub const OFFSET_WAYPOINT_ADVANCE: usize = 0x3d0;
+    #[inline] pub unsafe fn waypoint_advance(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_WAYPOINT_ADVANCE) }
+    #[inline] pub unsafe fn set_waypoint_advance(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_WAYPOINT_ADVANCE, v) }
+    pub const OFFSET_WAYPOINT_INDEX: usize = 0x3d4;
+    #[inline] pub unsafe fn waypoint_index(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_WAYPOINT_INDEX) }
+    #[inline] pub unsafe fn set_waypoint_index(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_WAYPOINT_INDEX, v) }
+    pub const OFFSET_LAST_ARRIVAL_WORD: usize = 0x3d8;
+    #[inline] pub unsafe fn last_arrival_word(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_LAST_ARRIVAL_WORD) }
+    #[inline] pub unsafe fn set_last_arrival_word(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_LAST_ARRIVAL_WORD, v) }
+    pub const OFFSET_ARRIVED_ONCE: usize = 0x3e0;
+    #[inline] pub unsafe fn arrived_once(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_ARRIVED_ONCE) }
+    #[inline] pub unsafe fn set_arrived_once(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_ARRIVED_ONCE, v) }
+    pub const OFFSET_SMOOTHED_PITCH: usize = 0x3e4;
+    #[inline] pub unsafe fn smoothed_pitch(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_SMOOTHED_PITCH) as i16 }
+    #[inline] pub unsafe fn set_smoothed_pitch(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_SMOOTHED_PITCH, v as u16) }
+    pub const OFFSET_SMOOTHED_YAW: usize = 0x3e6;
+    #[inline] pub unsafe fn smoothed_yaw(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_SMOOTHED_YAW) as i16 }
+    #[inline] pub unsafe fn set_smoothed_yaw(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_SMOOTHED_YAW, v as u16) }
+    pub const OFFSET_UNK_3E8: usize = 0x3e8;
+    #[inline] pub unsafe fn unk_3e8(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_3E8) }
+    #[inline] pub unsafe fn set_unk_3e8(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_3E8, v) }
+    pub const OFFSET_CACHED_DIR: usize = 0x3f8;
+    #[inline] pub fn cached_dir(&self) -> Vec3 { Vec3 { addr: self.addr + Self::OFFSET_CACHED_DIR as u32 } }
+}
+
+/// `daEnRailPoly_c` : `dEn_c`
+#[derive(Clone, Copy)]
+pub struct DaEnRailPoly { pub addr: u32 }
+impl DaEnRailPoly {
+    pub const SIZE: usize = 0x718;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
+    pub const OFFSET_WAYPOINT_ADVANCE: usize = 0x66c;
+    #[inline] pub unsafe fn waypoint_advance(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_WAYPOINT_ADVANCE) }
+    #[inline] pub unsafe fn set_waypoint_advance(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_WAYPOINT_ADVANCE, v) }
+    pub const OFFSET_WAYPOINT_INDEX: usize = 0x670;
+    #[inline] pub unsafe fn waypoint_index(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_WAYPOINT_INDEX) }
+    #[inline] pub unsafe fn set_waypoint_index(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_WAYPOINT_INDEX, v) }
+    pub const OFFSET_SMOOTHED_PITCH: usize = 0x674;
+    #[inline] pub unsafe fn smoothed_pitch(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_SMOOTHED_PITCH) as i16 }
+    #[inline] pub unsafe fn set_smoothed_pitch(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_SMOOTHED_PITCH, v as u16) }
+    pub const OFFSET_SMOOTHED_YAW: usize = 0x676;
+    #[inline] pub unsafe fn smoothed_yaw(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_SMOOTHED_YAW) as i16 }
+    #[inline] pub unsafe fn set_smoothed_yaw(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_SMOOTHED_YAW, v as u16) }
+    pub const OFFSET_UNK_678: usize = 0x678;
+    #[inline] pub unsafe fn unk_678(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_678) }
+    #[inline] pub unsafe fn set_unk_678(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_678, v) }
+    pub const OFFSET_CACHED_DIR: usize = 0x688;
+    #[inline] pub fn cached_dir(&self) -> Vec3 { Vec3 { addr: self.addr + Self::OFFSET_CACHED_DIR as u32 } }
+}
+
+/// `daEnRedRing_c`
+#[derive(Clone, Copy)]
+pub struct DaEnRedRing { pub addr: u32 }
+impl DaEnRedRing {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_355: usize = 0x355;
+    #[inline] pub unsafe fn unk_355(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_355) }
+    #[inline] pub unsafe fn set_unk_355(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_355, v) }
+    pub const OFFSET_UNK_540: usize = 0x540;
+    #[inline] pub unsafe fn unk_540(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_540) }
+    #[inline] pub unsafe fn set_unk_540(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_540, v) }
+    pub const OFFSET_UNK_5BC: usize = 0x5bc;
+    #[inline] pub unsafe fn unk_5bc(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_5BC) }
+    #[inline] pub unsafe fn set_unk_5bc(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_5BC, v) }
+    pub const OFFSET_UNK_5EC: usize = 0x5ec;
+    #[inline] pub unsafe fn unk_5ec(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_5EC) }
+    #[inline] pub unsafe fn set_unk_5ec(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_5EC, v) }
+    pub const OFFSET_UNK_62C: usize = 0x62c;
+    #[inline] pub unsafe fn unk_62c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_62C) }
+    #[inline] pub unsafe fn set_unk_62c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_62C, v) }
+    pub const OFFSET_UNK_6D4: usize = 0x6d4;
+    #[inline] pub unsafe fn unk_6d4(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_6D4) }
+    #[inline] pub unsafe fn set_unk_6d4(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_6D4, v) }
+}
+
+/// `daEnRotBlock_c`
+#[derive(Clone, Copy)]
+pub struct DaEnRotBlock { pub addr: u32 }
+impl DaEnRotBlock {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_RESOURCE: usize = 0x540;
+    #[inline] pub unsafe fn resource(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_RESOURCE) }
+    #[inline] pub unsafe fn set_resource(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_RESOURCE, v) }
+    pub const OFFSET_TARGET_ID: usize = 0x640;
+    #[inline] pub unsafe fn target_id(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_TARGET_ID) }
+    #[inline] pub unsafe fn set_target_id(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_TARGET_ID, v) }
+    pub const OFFSET_RADIUS_X: usize = 0x644;
+    #[inline] pub unsafe fn radius_x(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_RADIUS_X) }
+    #[inline] pub unsafe fn set_radius_x(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_RADIUS_X, v) }
+    pub const OFFSET_RADIUS_Z: usize = 0x648;
+    #[inline] pub unsafe fn radius_z(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_RADIUS_Z) }
+    #[inline] pub unsafe fn set_radius_z(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_RADIUS_Z, v) }
+    pub const OFFSET_SIDE: usize = 0x64c;
+    #[inline] pub unsafe fn side(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_SIDE) }
+    #[inline] pub unsafe fn set_side(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_SIDE, v) }
+}
+
+/// `daEnWhiteBlock_c`
+#[derive(Clone, Copy)]
+pub struct DaEnWhiteBlock { pub addr: u32 }
+impl DaEnWhiteBlock {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_67F: usize = 0x67f;
+    #[inline] pub unsafe fn unk_67f(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_67F) }
+    #[inline] pub unsafe fn set_unk_67f(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_67F, v) }
+    pub const OFFSET_MODEL: usize = 0x6b4;
+    #[inline] pub unsafe fn model(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_MODEL) }
+    #[inline] pub unsafe fn set_model(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_MODEL, v) }
+    pub const OFFSET_TARGET_X: usize = 0x720;
+    #[inline] pub unsafe fn target_x(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_TARGET_X) }
+    #[inline] pub unsafe fn set_target_x(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_TARGET_X, v) }
+    pub const OFFSET_TARGET_Y: usize = 0x724;
+    #[inline] pub unsafe fn target_y(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_TARGET_Y) }
+    #[inline] pub unsafe fn set_target_y(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_TARGET_Y, v) }
+    pub const OFFSET_STATE: usize = 0x72c;
+    #[inline] pub unsafe fn state(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_STATE) }
+    #[inline] pub unsafe fn set_state(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_STATE, v) }
+    pub const OFFSET_ARM_PRIMARY_MASK: usize = 0x72d;
+    #[inline] pub unsafe fn arm_primary_mask(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_ARM_PRIMARY_MASK) }
+    #[inline] pub unsafe fn set_arm_primary_mask(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_ARM_PRIMARY_MASK, v) }
+    pub const OFFSET_ARM_SECONDARY_MASK: usize = 0x72e;
+    #[inline] pub unsafe fn arm_secondary_mask(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_ARM_SECONDARY_MASK) }
+    #[inline] pub unsafe fn set_arm_secondary_mask(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_ARM_SECONDARY_MASK, v) }
+    pub const OFFSET_CONTACT_PRIMARY_MASK: usize = 0x72f;
+    #[inline] pub unsafe fn contact_primary_mask(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_CONTACT_PRIMARY_MASK) }
+    #[inline] pub unsafe fn set_contact_primary_mask(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_CONTACT_PRIMARY_MASK, v) }
+    pub const OFFSET_CONTACT_SECONDARY_MASK: usize = 0x730;
+    #[inline] pub unsafe fn contact_secondary_mask(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_CONTACT_SECONDARY_MASK) }
+    #[inline] pub unsafe fn set_contact_secondary_mask(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_CONTACT_SECONDARY_MASK, v) }
+    pub const OFFSET_ABILITY_1C_MASK: usize = 0x731;
+    #[inline] pub unsafe fn ability_1c_mask(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_ABILITY_1C_MASK) }
+    #[inline] pub unsafe fn set_ability_1c_mask(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_ABILITY_1C_MASK, v) }
+    pub const OFFSET_MOUNTED_MASK: usize = 0x732;
+    #[inline] pub unsafe fn mounted_mask(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_MOUNTED_MASK) }
+    #[inline] pub unsafe fn set_mounted_mask(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_MOUNTED_MASK, v) }
+    pub const OFFSET_DONE_MASK: usize = 0x734;
+    #[inline] pub unsafe fn done_mask(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_DONE_MASK) }
+    #[inline] pub unsafe fn set_done_mask(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_DONE_MASK, v) }
+    pub const OFFSET_CANDIDATE_MASK: usize = 0x735;
+    #[inline] pub unsafe fn candidate_mask(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_CANDIDATE_MASK) }
+    #[inline] pub unsafe fn set_candidate_mask(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_CANDIDATE_MASK, v) }
+    pub const OFFSET_BOUNCE_ABILITY_MASK: usize = 0x736;
+    #[inline] pub unsafe fn bounce_ability_mask(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_BOUNCE_ABILITY_MASK) }
+    #[inline] pub unsafe fn set_bounce_ability_mask(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_BOUNCE_ABILITY_MASK, v) }
+    pub const OFFSET_UNK_737: usize = 0x737;
+    #[inline] pub unsafe fn unk_737(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_737) }
+    #[inline] pub unsafe fn set_unk_737(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_737, v) }
+    pub const OFFSET_UNK_738: usize = 0x738;
+    #[inline] pub unsafe fn unk_738(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_738) }
+    #[inline] pub unsafe fn set_unk_738(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_738, v) }
+    pub const OFFSET_PLAYER_INDEX: usize = 0x739;
+    #[inline] pub unsafe fn player_index(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_PLAYER_INDEX) }
+    #[inline] pub unsafe fn set_player_index(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_PLAYER_INDEX, v) }
+    pub const OFFSET_FLATTEN_TIMER: usize = 0x73c;
+    #[inline] pub unsafe fn flatten_timer(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_FLATTEN_TIMER) }
+    #[inline] pub unsafe fn set_flatten_timer(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_FLATTEN_TIMER, v) }
+    pub const OFFSET_VARIANT: usize = 0x740;
+    #[inline] pub unsafe fn variant(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_VARIANT) }
+    #[inline] pub unsafe fn set_variant(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_VARIANT, v) }
+    pub const OFFSET_SLOT_STATE: usize = 0x748;
+    #[inline] pub unsafe fn slot_state(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_SLOT_STATE) }
+    #[inline] pub unsafe fn set_slot_state(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_SLOT_STATE, v) }
+    pub const OFFSET_UNK_749: usize = 0x749;
+    #[inline] pub unsafe fn unk_749(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_749) }
+    #[inline] pub unsafe fn set_unk_749(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_749, v) }
+    pub const OFFSET_UNK_74A: usize = 0x74a;
+    #[inline] pub unsafe fn unk_74a(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_74A) }
+    #[inline] pub unsafe fn set_unk_74a(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_74A, v) }
+    pub const OFFSET_UNK_74B: usize = 0x74b;
+    #[inline] pub unsafe fn unk_74b(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_74B) }
+    #[inline] pub unsafe fn set_unk_74b(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_74B, v) }
+    pub const OFFSET_SLOT_HELD: usize = 0x74c;
+    #[inline] pub unsafe fn slot_held(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_SLOT_HELD) }
+    #[inline] pub unsafe fn set_slot_held(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_SLOT_HELD, v) }
+    pub const OFFSET_UNK_74D: usize = 0x74d;
+    #[inline] pub unsafe fn unk_74d(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_74D) }
+    #[inline] pub unsafe fn set_unk_74d(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_74D, v) }
+    pub const OFFSET_UNK_74E: usize = 0x74e;
+    #[inline] pub unsafe fn unk_74e(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_74E) }
+    #[inline] pub unsafe fn set_unk_74e(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_74E, v) }
+    pub const OFFSET_UNK_74F: usize = 0x74f;
+    #[inline] pub unsafe fn unk_74f(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_74F) }
+    #[inline] pub unsafe fn set_unk_74f(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_74F, v) }
+    pub const OFFSET_COUNTDOWN: usize = 0x750;
+    #[inline] pub unsafe fn countdown(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_COUNTDOWN) }
+    #[inline] pub unsafe fn set_countdown(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_COUNTDOWN, v) }
+}
+
+/// `daEnWoodBox_c` : `daEnBlockMain_c`
+#[derive(Clone, Copy)]
+pub struct DaEnWoodBox { pub addr: u32 }
+impl DaEnWoodBox {
+    pub const SIZE: usize = 0x748;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_da_en_block_main(&self) -> DaEnBlockMain { DaEnBlockMain { addr: self.addr } }
+    pub const OFFSET_UNK_20C: usize = 0x20c;
+    #[inline] pub unsafe fn unk_20c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_20C) }
+    #[inline] pub unsafe fn set_unk_20c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_20C, v) }
+    pub const OFFSET_UNK_210: usize = 0x210;
+    #[inline] pub unsafe fn unk_210(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_210) }
+    #[inline] pub unsafe fn set_unk_210(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_210, v) }
+    pub const OFFSET_UNK_214: usize = 0x214;
+    #[inline] pub unsafe fn unk_214(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_214) }
+    #[inline] pub unsafe fn set_unk_214(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_214, v) }
+    pub const OFFSET_UNK_2CC: usize = 0x2cc;
+    #[inline] pub unsafe fn unk_2cc(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_2CC) }
+    #[inline] pub unsafe fn set_unk_2cc(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_2CC, v) }
+    pub const OFFSET_MODEL_HANDLE: usize = 0x6b4;
+    #[inline] pub unsafe fn model_handle(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_MODEL_HANDLE) }
+    #[inline] pub unsafe fn set_model_handle(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_MODEL_HANDLE, v) }
+    pub const OFFSET_PIVOT_LENGTH: usize = 0x6fc;
+    #[inline] pub unsafe fn pivot_length(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_PIVOT_LENGTH) }
+    #[inline] pub unsafe fn set_pivot_length(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_PIVOT_LENGTH, v) }
+    pub const OFFSET_STORED_SPEED_X: usize = 0x704;
+    #[inline] pub unsafe fn stored_speed_x(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_STORED_SPEED_X) }
+    #[inline] pub unsafe fn set_stored_speed_x(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_STORED_SPEED_X, v) }
+    pub const OFFSET_UNK_710: usize = 0x710;
+    #[inline] pub unsafe fn unk_710(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_710) }
+    #[inline] pub unsafe fn set_unk_710(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_710, v) }
+    pub const OFFSET_EFFECT_LIFT: usize = 0x720;
+    #[inline] pub unsafe fn effect_lift(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_EFFECT_LIFT) }
+    #[inline] pub unsafe fn set_effect_lift(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_EFFECT_LIFT, v) }
+    pub const OFFSET_CONTACT_FLAG: usize = 0x724;
+    #[inline] pub unsafe fn contact_flag(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_CONTACT_FLAG) }
+    #[inline] pub unsafe fn set_contact_flag(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_CONTACT_FLAG, v) }
+    pub const OFFSET_LIFT_ARMED: usize = 0x728;
+    #[inline] pub unsafe fn lift_armed(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_LIFT_ARMED) }
+    #[inline] pub unsafe fn set_lift_armed(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_LIFT_ARMED, v) }
+    pub const OFFSET_HIT_STATE: usize = 0x72c;
+    #[inline] pub unsafe fn hit_state(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_HIT_STATE) }
+    #[inline] pub unsafe fn set_hit_state(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_HIT_STATE, v) }
+    pub const OFFSET_VARIANT: usize = 0x730;
+    #[inline] pub unsafe fn variant(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_VARIANT) }
+    #[inline] pub unsafe fn set_variant(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_VARIANT, v) }
+    pub const OFFSET_BREAK_LATCH: usize = 0x734;
+    #[inline] pub unsafe fn break_latch(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_BREAK_LATCH) }
+    #[inline] pub unsafe fn set_break_latch(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_BREAK_LATCH, v) }
+    pub const OFFSET_DISARM_FLAG: usize = 0x738;
+    #[inline] pub unsafe fn disarm_flag(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_DISARM_FLAG) }
+    #[inline] pub unsafe fn set_disarm_flag(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_DISARM_FLAG, v) }
+    pub const OFFSET_SHUTDOWN_FLAG: usize = 0x73e;
+    #[inline] pub unsafe fn shutdown_flag(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_SHUTDOWN_FLAG) }
+    #[inline] pub unsafe fn set_shutdown_flag(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_SHUTDOWN_FLAG, v) }
+}
+
+/// `daFireBall_Bros_c` : `daFireBall_Base_c`
+#[derive(Clone, Copy)]
+pub struct DaFireBallBros { pub addr: u32 }
+impl DaFireBallBros {
+    pub const SIZE: usize = 0x558;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_da_fire_ball_base(&self) -> DaFireBallBase { DaFireBallBase { addr: self.addr } }
+    pub const OFFSET_UNK_274: usize = 0x274;
+    #[inline] pub unsafe fn unk_274(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_274) }
+    #[inline] pub unsafe fn set_unk_274(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_274, v) }
+    pub const OFFSET_UNK_3EC: usize = 0x3ec;
+    #[inline] pub unsafe fn unk_3ec(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3EC) }
+    #[inline] pub unsafe fn set_unk_3ec(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3EC, v) }
+    pub const OFFSET_UNK_400: usize = 0x400;
+    #[inline] pub unsafe fn unk_400(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_400) }
+    #[inline] pub unsafe fn set_unk_400(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_400, v) }
+    pub const OFFSET_UNK_404: usize = 0x404;
+    #[inline] pub unsafe fn unk_404(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_404) }
+    #[inline] pub unsafe fn set_unk_404(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_404, v) }
+    pub const OFFSET_UNK_410: usize = 0x410;
+    #[inline] pub unsafe fn unk_410(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_410) }
+    #[inline] pub unsafe fn set_unk_410(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_410, v) }
+    pub const OFFSET_UNK_414: usize = 0x414;
+    #[inline] pub unsafe fn unk_414(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_414) }
+    #[inline] pub unsafe fn set_unk_414(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_414, v) }
+    pub const OFFSET_UNK_428: usize = 0x428;
+    #[inline] pub unsafe fn unk_428(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_428) }
+    #[inline] pub unsafe fn set_unk_428(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_428, v) }
+    pub const OFFSET_UNK_42C: usize = 0x42c;
+    #[inline] pub unsafe fn unk_42c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_42C) }
+    #[inline] pub unsafe fn set_unk_42c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_42C, v) }
+    pub const OFFSET_UNK_540: usize = 0x540;
+    #[inline] pub unsafe fn unk_540(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_540) }
+    #[inline] pub unsafe fn set_unk_540(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_540, v) }
+    pub const OFFSET_UNK_544: usize = 0x544;
+    #[inline] pub unsafe fn unk_544(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_544) }
+    #[inline] pub unsafe fn set_unk_544(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_544, v) }
+    pub const OFFSET_UNK_548: usize = 0x548;
+    #[inline] pub unsafe fn unk_548(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_548) }
+    #[inline] pub unsafe fn set_unk_548(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_548, v) }
+    pub const OFFSET_UNK_549: usize = 0x549;
+    #[inline] pub unsafe fn unk_549(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_549) }
+    #[inline] pub unsafe fn set_unk_549(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_549, v) }
+    pub const OFFSET_UNK_54C: usize = 0x54c;
+    #[inline] pub unsafe fn unk_54c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_54C) }
+    #[inline] pub unsafe fn set_unk_54c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_54C, v) }
+    pub const OFFSET_UNK_550: usize = 0x550;
+    #[inline] pub unsafe fn unk_550(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_550) }
+    #[inline] pub unsafe fn set_unk_550(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_550, v) }
+}
+
+/// `daFireBall_Pakkun_c` : `daFireBall_Base_c`
+#[derive(Clone, Copy)]
+pub struct DaFireBallPakkun { pub addr: u32 }
+impl DaFireBallPakkun {
+    pub const SIZE: usize = 0x560;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_da_fire_ball_base(&self) -> DaFireBallBase { DaFireBallBase { addr: self.addr } }
+    pub const OFFSET_UNK_23C: usize = 0x23c;
+    #[inline] pub unsafe fn unk_23c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_23C) }
+    #[inline] pub unsafe fn set_unk_23c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_23C, v) }
+    pub const OFFSET_UNK_274: usize = 0x274;
+    #[inline] pub unsafe fn unk_274(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_274) }
+    #[inline] pub unsafe fn set_unk_274(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_274, v) }
+    pub const OFFSET_UNK_42C: usize = 0x42c;
+    #[inline] pub unsafe fn unk_42c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_42C) }
+    #[inline] pub unsafe fn set_unk_42c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_42C, v) }
+}
+
+/// `daFlagOn_c` : `dActorState_c`
+#[derive(Clone, Copy)]
+pub struct DaFlagOn { pub addr: u32 }
+impl DaFlagOn {
+    pub const SIZE: usize = 0x3f8;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor_state(&self) -> DActorState { DActorState { addr: self.addr } }
+}
+
+/// `daFloorDokanEight_c` : `dActorState_c`
+#[derive(Clone, Copy)]
+pub struct DaFloorDokanEight { pub addr: u32 }
+impl DaFloorDokanEight {
+    pub const SIZE: usize = 0x3758;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor_state(&self) -> DActorState { DActorState { addr: self.addr } }
+    pub const OFFSET_UNK_80: usize = 0x80;
+    #[inline] pub unsafe fn unk_80(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_80) as i16 }
+    #[inline] pub unsafe fn set_unk_80(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_80, v as u16) }
+    pub const OFFSET_UNK_82: usize = 0x82;
+    #[inline] pub unsafe fn unk_82(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_82) as i16 }
+    #[inline] pub unsafe fn set_unk_82(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_82, v as u16) }
+    pub const OFFSET_UNK_84: usize = 0x84;
+    #[inline] pub unsafe fn unk_84(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_84) as i16 }
+    #[inline] pub unsafe fn set_unk_84(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_84, v as u16) }
+    pub const OFFSET_UNK_7AC: usize = 0x7ac;
+    #[inline] pub unsafe fn unk_7ac(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_7AC) }
+    #[inline] pub unsafe fn set_unk_7ac(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_7AC, v) }
+    pub const OFFSET_UNK_7B0: usize = 0x7b0;
+    #[inline] pub unsafe fn unk_7b0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_7B0) }
+    #[inline] pub unsafe fn set_unk_7b0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_7B0, v) }
+    pub const OFFSET_UNK_3724: usize = 0x3724;
+    #[inline] pub unsafe fn unk_3724(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_3724) }
+    #[inline] pub unsafe fn set_unk_3724(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_3724, v) }
+    pub const OFFSET_UNK_3728: usize = 0x3728;
+    #[inline] pub unsafe fn unk_3728(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3728) }
+    #[inline] pub unsafe fn set_unk_3728(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3728, v) }
+    pub const OFFSET_UNK_372C: usize = 0x372c;
+    #[inline] pub unsafe fn unk_372c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_372C) }
+    #[inline] pub unsafe fn set_unk_372c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_372C, v) }
+    pub const OFFSET_UNK_3730: usize = 0x3730;
+    #[inline] pub unsafe fn unk_3730(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_3730) as i16 }
+    #[inline] pub unsafe fn set_unk_3730(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_3730, v as u16) }
+    pub const OFFSET_UNK_3732: usize = 0x3732;
+    #[inline] pub unsafe fn unk_3732(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_3732) as i16 }
+    #[inline] pub unsafe fn set_unk_3732(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_3732, v as u16) }
+    pub const OFFSET_UNK_3734: usize = 0x3734;
+    #[inline] pub unsafe fn unk_3734(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_3734) }
+    #[inline] pub unsafe fn set_unk_3734(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_3734, v) }
+    pub const OFFSET_UNK_3738: usize = 0x3738;
+    #[inline] pub unsafe fn unk_3738(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_3738) }
+    #[inline] pub unsafe fn set_unk_3738(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_3738, v) }
+    pub const OFFSET_UNK_373C: usize = 0x373c;
+    #[inline] pub unsafe fn unk_373c(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_373C) }
+    #[inline] pub unsafe fn set_unk_373c(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_373C, v) }
+    pub const OFFSET_UNK_3740: usize = 0x3740;
+    #[inline] pub unsafe fn unk_3740(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_3740) }
+    #[inline] pub unsafe fn set_unk_3740(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_3740, v) }
+    pub const OFFSET_UNK_3744: usize = 0x3744;
+    #[inline] pub unsafe fn unk_3744(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_3744) }
+    #[inline] pub unsafe fn set_unk_3744(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_3744, v) }
+    pub const OFFSET_UNK_3745: usize = 0x3745;
+    #[inline] pub unsafe fn unk_3745(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_3745) }
+    #[inline] pub unsafe fn set_unk_3745(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_3745, v) }
+    pub const OFFSET_UNK_3746: usize = 0x3746;
+    #[inline] pub unsafe fn unk_3746(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_3746) }
+    #[inline] pub unsafe fn set_unk_3746(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_3746, v) }
+    pub const OFFSET_UNK_3747: usize = 0x3747;
+    #[inline] pub unsafe fn unk_3747(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_3747) }
+    #[inline] pub unsafe fn set_unk_3747(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_3747, v) }
+    pub const OFFSET_UNK_3748: usize = 0x3748;
+    #[inline] pub unsafe fn unk_3748(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_3748) }
+    #[inline] pub unsafe fn set_unk_3748(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_3748, v) }
+    pub const OFFSET_UNK_3749: usize = 0x3749;
+    #[inline] pub unsafe fn unk_3749(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_3749) }
+    #[inline] pub unsafe fn set_unk_3749(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_3749, v) }
+    pub const OFFSET_UNK_374A: usize = 0x374a;
+    #[inline] pub unsafe fn unk_374a(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_374A) }
+    #[inline] pub unsafe fn set_unk_374a(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_374A, v) }
+    pub const OFFSET_UNK_374B: usize = 0x374b;
+    #[inline] pub unsafe fn unk_374b(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_374B) }
+    #[inline] pub unsafe fn set_unk_374b(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_374B, v) }
+    pub const OFFSET_UNK_374C: usize = 0x374c;
+    #[inline] pub unsafe fn unk_374c(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_374C) }
+    #[inline] pub unsafe fn set_unk_374c(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_374C, v) }
+    pub const OFFSET_UNK_374D: usize = 0x374d;
+    #[inline] pub unsafe fn unk_374d(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_374D) }
+    #[inline] pub unsafe fn set_unk_374d(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_374D, v) }
+    pub const OFFSET_UNK_3750: usize = 0x3750;
+    #[inline] pub unsafe fn unk_3750(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3750) }
+    #[inline] pub unsafe fn set_unk_3750(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3750, v) }
+}
+
+/// `daFloorGyration_c` : `dActorState_c`
+#[derive(Clone, Copy)]
+pub struct DaFloorGyration { pub addr: u32 }
+impl DaFloorGyration {
+    pub const SIZE: usize = 0x4f8;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor_state(&self) -> DActorState { DActorState { addr: self.addr } }
+    pub const OFFSET_UNK_3F4: usize = 0x3f4;
+    #[inline] pub unsafe fn unk_3f4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3F4) }
+    #[inline] pub unsafe fn set_unk_3f4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3F4, v) }
+    pub const OFFSET_UNK_474: usize = 0x474;
+    #[inline] pub unsafe fn unk_474(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_474) }
+    #[inline] pub unsafe fn set_unk_474(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_474, v) }
+    pub const OFFSET_UNK_4C4: usize = 0x4c4;
+    #[inline] pub unsafe fn unk_4c4(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_UNK_4C4) }
+    #[inline] pub unsafe fn set_unk_4c4(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_UNK_4C4, v) }
+    pub const OFFSET_UNK_4CC: usize = 0x4cc;
+    #[inline] pub unsafe fn unk_4cc(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_4CC) }
+    #[inline] pub unsafe fn set_unk_4cc(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_4CC, v) }
+    pub const OFFSET_UNK_4D0: usize = 0x4d0;
+    #[inline] pub unsafe fn unk_4d0(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_4D0) }
+    #[inline] pub unsafe fn set_unk_4d0(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_4D0, v) }
+    pub const OFFSET_UNK_4D4: usize = 0x4d4;
+    #[inline] pub unsafe fn unk_4d4(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_4D4) }
+    #[inline] pub unsafe fn set_unk_4d4(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_4D4, v) }
+}
+
+/// `daFloorHoleDokan_c` : `dActorState_c`
+#[derive(Clone, Copy)]
+pub struct DaFloorHoleDokan { pub addr: u32 }
+impl DaFloorHoleDokan {
+    pub const SIZE: usize = 0xad8;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor_state(&self) -> DActorState { DActorState { addr: self.addr } }
+    pub const OFFSET_UNK_93C: usize = 0x93c;
+    #[inline] pub unsafe fn unk_93c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_93C) }
+    #[inline] pub unsafe fn set_unk_93c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_93C, v) }
+    pub const OFFSET_UNK_968: usize = 0x968;
+    #[inline] pub unsafe fn unk_968(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_968) }
+    #[inline] pub unsafe fn set_unk_968(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_968, v) }
+    pub const OFFSET_UNK_973: usize = 0x973;
+    #[inline] pub unsafe fn unk_973(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_973) }
+    #[inline] pub unsafe fn set_unk_973(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_973, v) }
+    pub const OFFSET_UNK_976: usize = 0x976;
+    #[inline] pub unsafe fn unk_976(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_976) }
+    #[inline] pub unsafe fn set_unk_976(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_976, v) }
+    pub const OFFSET_UNK_9D8: usize = 0x9d8;
+    #[inline] pub unsafe fn unk_9d8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_9D8) }
+    #[inline] pub unsafe fn set_unk_9d8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_9D8, v) }
+    pub const OFFSET_UNK_9DC: usize = 0x9dc;
+    #[inline] pub unsafe fn unk_9dc(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_9DC) }
+    #[inline] pub unsafe fn set_unk_9dc(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_9DC, v) }
+    pub const OFFSET_UNK_AA0: usize = 0xaa0;
+    #[inline] pub unsafe fn unk_aa0(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_AA0) }
+    #[inline] pub unsafe fn set_unk_aa0(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_AA0, v) }
+    pub const OFFSET_UNK_AA4: usize = 0xaa4;
+    #[inline] pub unsafe fn unk_aa4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_AA4) }
+    #[inline] pub unsafe fn set_unk_aa4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_AA4, v) }
+    pub const OFFSET_UNK_AA8: usize = 0xaa8;
+    #[inline] pub unsafe fn unk_aa8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_AA8) }
+    #[inline] pub unsafe fn set_unk_aa8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_AA8, v) }
+    pub const OFFSET_UNK_AAC: usize = 0xaac;
+    #[inline] pub unsafe fn unk_aac(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_UNK_AAC) }
+    #[inline] pub unsafe fn set_unk_aac(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_UNK_AAC, v) }
+    pub const OFFSET_UNK_AB0: usize = 0xab0;
+    #[inline] pub unsafe fn unk_ab0(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_AB0) as i16 }
+    #[inline] pub unsafe fn set_unk_ab0(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_AB0, v as u16) }
+    pub const OFFSET_UNK_AB2: usize = 0xab2;
+    #[inline] pub unsafe fn unk_ab2(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_AB2) as i16 }
+    #[inline] pub unsafe fn set_unk_ab2(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_AB2, v as u16) }
+    pub const OFFSET_UNK_AB4: usize = 0xab4;
+    #[inline] pub unsafe fn unk_ab4(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_AB4) }
+    #[inline] pub unsafe fn set_unk_ab4(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_AB4, v) }
+    pub const OFFSET_UNK_ABC: usize = 0xabc;
+    #[inline] pub unsafe fn unk_abc(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_ABC) }
+    #[inline] pub unsafe fn set_unk_abc(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_ABC, v) }
+    pub const OFFSET_UNK_AC0: usize = 0xac0;
+    #[inline] pub unsafe fn unk_ac0(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_AC0) }
+    #[inline] pub unsafe fn set_unk_ac0(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_AC0, v) }
+    pub const OFFSET_UNK_AC4: usize = 0xac4;
+    #[inline] pub unsafe fn unk_ac4(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_AC4) }
+    #[inline] pub unsafe fn set_unk_ac4(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_AC4, v) }
+    pub const OFFSET_UNK_AC8: usize = 0xac8;
+    #[inline] pub unsafe fn unk_ac8(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_AC8) }
+    #[inline] pub unsafe fn set_unk_ac8(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_AC8, v) }
+    pub const OFFSET_UNK_ACC: usize = 0xacc;
+    #[inline] pub unsafe fn unk_acc(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_ACC) }
+    #[inline] pub unsafe fn set_unk_acc(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_ACC, v) }
+    pub const OFFSET_UNK_ACD: usize = 0xacd;
+    #[inline] pub unsafe fn unk_acd(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_ACD) }
+    #[inline] pub unsafe fn set_unk_acd(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_ACD, v) }
+    pub const OFFSET_UNK_ACE: usize = 0xace;
+    #[inline] pub unsafe fn unk_ace(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_ACE) }
+    #[inline] pub unsafe fn set_unk_ace(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_ACE, v) }
+    pub const OFFSET_UNK_ACF: usize = 0xacf;
+    #[inline] pub unsafe fn unk_acf(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_ACF) }
+    #[inline] pub unsafe fn set_unk_acf(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_ACF, v) }
+    pub const OFFSET_UNK_AD0: usize = 0xad0;
+    #[inline] pub unsafe fn unk_ad0(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_AD0) }
+    #[inline] pub unsafe fn set_unk_ad0(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_AD0, v) }
+    pub const OFFSET_UNK_AD1: usize = 0xad1;
+    #[inline] pub unsafe fn unk_ad1(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_AD1) }
+    #[inline] pub unsafe fn set_unk_ad1(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_AD1, v) }
+    pub const OFFSET_UNK_AD2: usize = 0xad2;
+    #[inline] pub unsafe fn unk_ad2(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_AD2) }
+    #[inline] pub unsafe fn set_unk_ad2(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_AD2, v) }
+    pub const OFFSET_UNK_AD3: usize = 0xad3;
+    #[inline] pub unsafe fn unk_ad3(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_AD3) }
+    #[inline] pub unsafe fn set_unk_ad3(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_AD3, v) }
+    pub const OFFSET_UNK_AD4: usize = 0xad4;
+    #[inline] pub unsafe fn unk_ad4(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_AD4) }
+    #[inline] pub unsafe fn set_unk_ad4(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_AD4, v) }
+    pub const OFFSET_UNK_AD5: usize = 0xad5;
+    #[inline] pub unsafe fn unk_ad5(&self) -> i8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_AD5) as i8 }
+    #[inline] pub unsafe fn set_unk_ad5(&self, v: i8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_AD5, v as u8) }
+}
+
+/// `daFlyDokan_Down_c` : `dActor_c`
+#[derive(Clone, Copy)]
+pub struct DaFlyDokanDown { pub addr: u32 }
+impl DaFlyDokanDown {
+    pub const SIZE: usize = 0x560;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor(&self) -> DActor { DActor { addr: self.addr } }
+}
+
+/// `daFreefall_c` : `dActorState_c`
+#[derive(Clone, Copy)]
+pub struct DaFreefall { pub addr: u32 }
+impl DaFreefall {
+    pub const SIZE: usize = 0x470;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor_state(&self) -> DActorState { DActorState { addr: self.addr } }
+    pub const OFFSET_UNK_3EC: usize = 0x3ec;
+    #[inline] pub unsafe fn unk_3ec(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3EC) }
+    #[inline] pub unsafe fn set_unk_3ec(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3EC, v) }
+    pub const OFFSET_UNK_3FC: usize = 0x3fc;
+    #[inline] pub unsafe fn unk_3fc(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3FC) }
+    #[inline] pub unsafe fn set_unk_3fc(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3FC, v) }
+    pub const OFFSET_UNK_460: usize = 0x460;
+    #[inline] pub unsafe fn unk_460(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_460) }
+    #[inline] pub unsafe fn set_unk_460(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_460, v) }
+    pub const OFFSET_UNK_464: usize = 0x464;
+    #[inline] pub unsafe fn unk_464(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_464) }
+    #[inline] pub unsafe fn set_unk_464(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_464, v) }
+    pub const OFFSET_UNK_468: usize = 0x468;
+    #[inline] pub unsafe fn unk_468(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_468) }
+    #[inline] pub unsafe fn set_unk_468(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_468, v) }
+}
+
+/// `daGroupID_c` : `dActor_c`
+#[derive(Clone, Copy)]
+pub struct DaGroupID { pub addr: u32 }
+impl DaGroupID {
+    pub const SIZE: usize = 0x398;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor(&self) -> DActor { DActor { addr: self.addr } }
+}
+
+/// `daHanaMountain_c` : `dActor_c`
+#[derive(Clone, Copy)]
+pub struct DaHanaMountain { pub addr: u32 }
+impl DaHanaMountain {
+    pub const SIZE: usize = 0x398;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor(&self) -> DActor { DActor { addr: self.addr } }
+}
+
+/// `daHandLight_c`
+#[derive(Clone, Copy)]
+pub struct DaHandLight { pub addr: u32 }
+impl DaHandLight {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_3D0: usize = 0x3d0;
+    #[inline] pub unsafe fn unk_3d0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3D0) }
+    #[inline] pub unsafe fn set_unk_3d0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3D0, v) }
+    pub const OFFSET_UNK_408: usize = 0x408;
+    #[inline] pub unsafe fn unk_408(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_408) }
+    #[inline] pub unsafe fn set_unk_408(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_408, v) }
+    pub const OFFSET_UNK_4C4: usize = 0x4c4;
+    #[inline] pub unsafe fn unk_4c4(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_4C4) }
+    #[inline] pub unsafe fn set_unk_4c4(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_4C4, v) }
+    pub const OFFSET_UNK_4C8: usize = 0x4c8;
+    #[inline] pub unsafe fn unk_4c8(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_4C8) }
+    #[inline] pub unsafe fn set_unk_4c8(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_4C8, v) }
+    pub const OFFSET_UNK_4CC: usize = 0x4cc;
+    #[inline] pub unsafe fn unk_4cc(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_4CC) }
+    #[inline] pub unsafe fn set_unk_4cc(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_4CC, v) }
+    pub const OFFSET_UNK_4D0: usize = 0x4d0;
+    #[inline] pub unsafe fn unk_4d0(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_4D0) }
+    #[inline] pub unsafe fn set_unk_4d0(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_4D0, v) }
+    pub const OFFSET_UNK_5BC: usize = 0x5bc;
+    #[inline] pub unsafe fn unk_5bc(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_5BC) }
+    #[inline] pub unsafe fn set_unk_5bc(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_5BC, v) }
+    pub const OFFSET_UNK_5C0: usize = 0x5c0;
+    #[inline] pub unsafe fn unk_5c0(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_5C0) }
+    #[inline] pub unsafe fn set_unk_5c0(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_5C0, v) }
+    pub const OFFSET_UNK_5C4: usize = 0x5c4;
+    #[inline] pub unsafe fn unk_5c4(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_5C4) }
+    #[inline] pub unsafe fn set_unk_5c4(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_5C4, v) }
+}
+
+/// `daHouseLight_c`
+#[derive(Clone, Copy)]
+pub struct DaHouseLight { pub addr: u32 }
+impl DaHouseLight {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_3EC: usize = 0x3ec;
+    #[inline] pub unsafe fn unk_3ec(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3EC) }
+    #[inline] pub unsafe fn set_unk_3ec(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3EC, v) }
+    pub const OFFSET_UNK_430: usize = 0x430;
+    #[inline] pub unsafe fn unk_430(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_430) }
+    #[inline] pub unsafe fn set_unk_430(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_430, v) }
+}
+
 /// `daIceAshibaBase_c` : `dActorState_c`
 #[derive(Clone, Copy)]
 pub struct DaIceAshibaBase { pub addr: u32 }
@@ -19265,6 +23585,59 @@ impl DaIceAshibaBase {
     #[inline] pub fn model_addr(&self) -> u32 { self.addr + Self::OFFSET_MODEL as u32 }
 }
 
+/// `daIceAshibaRail_c`
+#[derive(Clone, Copy)]
+pub struct DaIceAshibaRail { pub addr: u32 }
+impl DaIceAshibaRail {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_530: usize = 0x530;
+    #[inline] pub unsafe fn unk_530(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_530) }
+    #[inline] pub unsafe fn set_unk_530(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_530, v) }
+    pub const OFFSET_UNK_532: usize = 0x532;
+    #[inline] pub unsafe fn unk_532(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_532) }
+    #[inline] pub unsafe fn set_unk_532(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_532, v) }
+    pub const OFFSET_UNK_534: usize = 0x534;
+    #[inline] pub unsafe fn unk_534(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_534) }
+    #[inline] pub unsafe fn set_unk_534(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_534, v) }
+    pub const OFFSET_UNK_536: usize = 0x536;
+    #[inline] pub unsafe fn unk_536(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_536) }
+    #[inline] pub unsafe fn set_unk_536(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_536, v) }
+}
+
+/// `daIceAshibaWater_c`
+#[derive(Clone, Copy)]
+pub struct DaIceAshibaWater { pub addr: u32 }
+impl DaIceAshibaWater {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_4F4: usize = 0x4f4;
+    #[inline] pub unsafe fn unk_4f4(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_4F4) }
+    #[inline] pub unsafe fn set_unk_4f4(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_4F4, v) }
+    pub const OFFSET_UNK_4F8: usize = 0x4f8;
+    #[inline] pub unsafe fn unk_4f8(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_4F8) }
+    #[inline] pub unsafe fn set_unk_4f8(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_4F8, v) }
+    pub const OFFSET_UNK_4FC: usize = 0x4fc;
+    #[inline] pub unsafe fn unk_4fc(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_4FC) }
+    #[inline] pub unsafe fn set_unk_4fc(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_4FC, v) }
+    pub const OFFSET_UNK_500: usize = 0x500;
+    #[inline] pub unsafe fn unk_500(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_500) as i16 }
+    #[inline] pub unsafe fn set_unk_500(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_500, v as u16) }
+    pub const OFFSET_UNK_502: usize = 0x502;
+    #[inline] pub unsafe fn unk_502(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_502) as i16 }
+    #[inline] pub unsafe fn set_unk_502(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_502, v as u16) }
+    pub const OFFSET_UNK_504: usize = 0x504;
+    #[inline] pub unsafe fn unk_504(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_504) as i16 }
+    #[inline] pub unsafe fn set_unk_504(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_504, v as u16) }
+    pub const OFFSET_UNK_506: usize = 0x506;
+    #[inline] pub unsafe fn unk_506(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_506) }
+    #[inline] pub unsafe fn set_unk_506(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_506, v) }
+}
+
 /// `daIceAshiba_c` : `daIceAshibaBase_c`
 #[derive(Clone, Copy)]
 pub struct DaIceAshiba { pub addr: u32 }
@@ -19280,6 +23653,429 @@ impl DaIceAshiba {
     pub const OFFSET_WOBBLE_PHASE: usize = 0x500;
     #[inline] pub unsafe fn wobble_phase(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_WOBBLE_PHASE) }
     #[inline] pub unsafe fn set_wobble_phase(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_WOBBLE_PHASE, v) }
+}
+
+/// `daIceLump_c` : `dActorState_c`
+#[derive(Clone, Copy)]
+pub struct DaIceLump { pub addr: u32 }
+impl DaIceLump {
+    pub const SIZE: usize = 0x5a0;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor_state(&self) -> DActorState { DActorState { addr: self.addr } }
+    pub const OFFSET_UNK_3EC: usize = 0x3ec;
+    #[inline] pub unsafe fn unk_3ec(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3EC) }
+    #[inline] pub unsafe fn set_unk_3ec(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3EC, v) }
+    pub const OFFSET_UNK_470: usize = 0x470;
+    #[inline] pub unsafe fn unk_470(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_470) }
+    #[inline] pub unsafe fn set_unk_470(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_470, v) }
+    pub const OFFSET_UNK_4A0: usize = 0x4a0;
+    #[inline] pub unsafe fn unk_4a0(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_UNK_4A0) }
+    #[inline] pub unsafe fn set_unk_4a0(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_UNK_4A0, v) }
+    pub const OFFSET_UNK_4A4: usize = 0x4a4;
+    #[inline] pub unsafe fn unk_4a4(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_4A4) }
+    #[inline] pub unsafe fn set_unk_4a4(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_4A4, v) }
+    pub const OFFSET_UNK_4A8: usize = 0x4a8;
+    #[inline] pub unsafe fn unk_4a8(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_4A8) }
+    #[inline] pub unsafe fn set_unk_4a8(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_4A8, v) }
+    pub const OFFSET_UNK_584: usize = 0x584;
+    #[inline] pub unsafe fn unk_584(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_584) }
+    #[inline] pub unsafe fn set_unk_584(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_584, v) }
+    pub const OFFSET_UNK_590: usize = 0x590;
+    #[inline] pub unsafe fn unk_590(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_UNK_590) }
+    #[inline] pub unsafe fn set_unk_590(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_UNK_590, v) }
+    pub const OFFSET_UNK_594: usize = 0x594;
+    #[inline] pub unsafe fn unk_594(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_594) }
+    #[inline] pub unsafe fn set_unk_594(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_594, v) }
+}
+
+/// `daIwaoRock_c` : `dActorState_c`
+#[derive(Clone, Copy)]
+pub struct DaIwaoRock { pub addr: u32 }
+impl DaIwaoRock {
+    pub const SIZE: usize = 0x3d0;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor_state(&self) -> DActorState { DActorState { addr: self.addr } }
+}
+
+/// `daJrFloorFireMgr_c` : `dActor_c`
+#[derive(Clone, Copy)]
+pub struct DaJrFloorFireMgr { pub addr: u32 }
+impl DaJrFloorFireMgr {
+    pub const SIZE: usize = 0x5f0;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor(&self) -> DActor { DActor { addr: self.addr } }
+    pub const OFFSET_UNK_394: usize = 0x394;
+    #[inline] pub unsafe fn unk_394(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_394) }
+    #[inline] pub unsafe fn set_unk_394(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_394, v) }
+    pub const OFFSET_UNK_398: usize = 0x398;
+    #[inline] pub unsafe fn unk_398(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_398) }
+    #[inline] pub unsafe fn set_unk_398(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_398, v) }
+    pub const OFFSET_UNK_39C: usize = 0x39c;
+    #[inline] pub unsafe fn unk_39c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_39C) }
+    #[inline] pub unsafe fn set_unk_39c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_39C, v) }
+    pub const OFFSET_UNK_3A0: usize = 0x3a0;
+    #[inline] pub unsafe fn unk_3a0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3A0) }
+    #[inline] pub unsafe fn set_unk_3a0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3A0, v) }
+    pub const OFFSET_UNK_3A4: usize = 0x3a4;
+    #[inline] pub unsafe fn unk_3a4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3A4) }
+    #[inline] pub unsafe fn set_unk_3a4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3A4, v) }
+    pub const OFFSET_UNK_3A8: usize = 0x3a8;
+    #[inline] pub unsafe fn unk_3a8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3A8) }
+    #[inline] pub unsafe fn set_unk_3a8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3A8, v) }
+    pub const OFFSET_UNK_3AC: usize = 0x3ac;
+    #[inline] pub unsafe fn unk_3ac(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3AC) }
+    #[inline] pub unsafe fn set_unk_3ac(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3AC, v) }
+    pub const OFFSET_UNK_3D4: usize = 0x3d4;
+    #[inline] pub unsafe fn unk_3d4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3D4) }
+    #[inline] pub unsafe fn set_unk_3d4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3D4, v) }
+    pub const OFFSET_UNK_3D8: usize = 0x3d8;
+    #[inline] pub unsafe fn unk_3d8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3D8) }
+    #[inline] pub unsafe fn set_unk_3d8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3D8, v) }
+    pub const OFFSET_UNK_3DC: usize = 0x3dc;
+    #[inline] pub unsafe fn unk_3dc(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3DC) }
+    #[inline] pub unsafe fn set_unk_3dc(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3DC, v) }
+    pub const OFFSET_UNK_3E0: usize = 0x3e0;
+    #[inline] pub unsafe fn unk_3e0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3E0) }
+    #[inline] pub unsafe fn set_unk_3e0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3E0, v) }
+    pub const OFFSET_UNK_3E4: usize = 0x3e4;
+    #[inline] pub unsafe fn unk_3e4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3E4) }
+    #[inline] pub unsafe fn set_unk_3e4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3E4, v) }
+    pub const OFFSET_UNK_3E8: usize = 0x3e8;
+    #[inline] pub unsafe fn unk_3e8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3E8) }
+    #[inline] pub unsafe fn set_unk_3e8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3E8, v) }
+    pub const OFFSET_UNK_410: usize = 0x410;
+    #[inline] pub unsafe fn unk_410(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_410) }
+    #[inline] pub unsafe fn set_unk_410(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_410, v) }
+}
+
+/// `daJrFloorFire_c`
+#[derive(Clone, Copy)]
+pub struct DaJrFloorFire { pub addr: u32 }
+impl DaJrFloorFire {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_524: usize = 0x524;
+    #[inline] pub unsafe fn unk_524(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_524) }
+    #[inline] pub unsafe fn set_unk_524(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_524, v) }
+    pub const OFFSET_UNK_638: usize = 0x638;
+    #[inline] pub unsafe fn unk_638(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_638) }
+    #[inline] pub unsafe fn set_unk_638(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_638, v) }
+    pub const OFFSET_UNK_63C: usize = 0x63c;
+    #[inline] pub unsafe fn unk_63c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_63C) }
+    #[inline] pub unsafe fn set_unk_63c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_63C, v) }
+    pub const OFFSET_UNK_640: usize = 0x640;
+    #[inline] pub unsafe fn unk_640(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_640) }
+    #[inline] pub unsafe fn set_unk_640(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_640, v) }
+    pub const OFFSET_UNK_641: usize = 0x641;
+    #[inline] pub unsafe fn unk_641(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_641) }
+    #[inline] pub unsafe fn set_unk_641(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_641, v) }
+    pub const OFFSET_UNK_644: usize = 0x644;
+    #[inline] pub unsafe fn unk_644(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_644) }
+    #[inline] pub unsafe fn set_unk_644(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_644, v) }
+    pub const OFFSET_UNK_648: usize = 0x648;
+    #[inline] pub unsafe fn unk_648(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_648) }
+    #[inline] pub unsafe fn set_unk_648(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_648, v) }
+    pub const OFFSET_UNK_64C: usize = 0x64c;
+    #[inline] pub unsafe fn unk_64c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_64C) }
+    #[inline] pub unsafe fn set_unk_64c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_64C, v) }
+    pub const OFFSET_UNK_760: usize = 0x760;
+    #[inline] pub unsafe fn unk_760(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_760) }
+    #[inline] pub unsafe fn set_unk_760(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_760, v) }
+    pub const OFFSET_UNK_764: usize = 0x764;
+    #[inline] pub unsafe fn unk_764(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_764) }
+    #[inline] pub unsafe fn set_unk_764(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_764, v) }
+    pub const OFFSET_UNK_768: usize = 0x768;
+    #[inline] pub unsafe fn unk_768(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_768) }
+    #[inline] pub unsafe fn set_unk_768(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_768, v) }
+    pub const OFFSET_UNK_769: usize = 0x769;
+    #[inline] pub unsafe fn unk_769(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_769) }
+    #[inline] pub unsafe fn set_unk_769(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_769, v) }
+    pub const OFFSET_UNK_76C: usize = 0x76c;
+    #[inline] pub unsafe fn unk_76c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_76C) }
+    #[inline] pub unsafe fn set_unk_76c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_76C, v) }
+    pub const OFFSET_UNK_770: usize = 0x770;
+    #[inline] pub unsafe fn unk_770(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_770) }
+    #[inline] pub unsafe fn set_unk_770(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_770, v) }
+    pub const OFFSET_UNK_774: usize = 0x774;
+    #[inline] pub unsafe fn unk_774(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_UNK_774) }
+    #[inline] pub unsafe fn set_unk_774(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_UNK_774, v) }
+    pub const OFFSET_UNK_778: usize = 0x778;
+    #[inline] pub unsafe fn unk_778(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_UNK_778) }
+    #[inline] pub unsafe fn set_unk_778(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_UNK_778, v) }
+}
+
+/// `daKanbanArrow_c` : `dActorState_c`
+#[derive(Clone, Copy)]
+pub struct DaKanbanArrow { pub addr: u32 }
+impl DaKanbanArrow {
+    pub const SIZE: usize = 0x470;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor_state(&self) -> DActorState { DActorState { addr: self.addr } }
+    pub const OFFSET_UNK_3EC: usize = 0x3ec;
+    #[inline] pub unsafe fn unk_3ec(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3EC) }
+    #[inline] pub unsafe fn set_unk_3ec(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3EC, v) }
+    pub const OFFSET_UNK_430: usize = 0x430;
+    #[inline] pub unsafe fn unk_430(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_430) }
+    #[inline] pub unsafe fn set_unk_430(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_430, v) }
+    pub const OFFSET_UNK_468: usize = 0x468;
+    #[inline] pub unsafe fn unk_468(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_468) }
+    #[inline] pub unsafe fn set_unk_468(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_468, v) }
+}
+
+/// `daKatamukiyuka_c` : `dActorState_c`
+#[derive(Clone, Copy)]
+pub struct DaKatamukiyuka { pub addr: u32 }
+impl DaKatamukiyuka {
+    pub const SIZE: usize = 0x498;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor_state(&self) -> DActorState { DActorState { addr: self.addr } }
+    pub const OFFSET_UNK_3EC: usize = 0x3ec;
+    #[inline] pub unsafe fn unk_3ec(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3EC) }
+    #[inline] pub unsafe fn set_unk_3ec(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3EC, v) }
+    pub const OFFSET_UNK_430: usize = 0x430;
+    #[inline] pub unsafe fn unk_430(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_430) }
+    #[inline] pub unsafe fn set_unk_430(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_430, v) }
+    pub const OFFSET_UNK_474: usize = 0x474;
+    #[inline] pub unsafe fn unk_474(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_474) }
+    #[inline] pub unsafe fn set_unk_474(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_474, v) }
+}
+
+/// `daKawangare_c` : `dActor_c`
+#[derive(Clone, Copy)]
+pub struct DaKawangare { pub addr: u32 }
+impl DaKawangare {
+    pub const SIZE: usize = 0x398;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor(&self) -> DActor { DActor { addr: self.addr } }
+}
+
+/// `daKinokoLiftParent_c` : `dActor_c`
+#[derive(Clone, Copy)]
+pub struct DaKinokoLiftParent { pub addr: u32 }
+impl DaKinokoLiftParent {
+    pub const SIZE: usize = 0x398;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor(&self) -> DActor { DActor { addr: self.addr } }
+}
+
+/// `daKinokoLift_c` : `dActorState_c`
+#[derive(Clone, Copy)]
+pub struct DaKinokoLift { pub addr: u32 }
+impl DaKinokoLift {
+    pub const SIZE: usize = 0x1360;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor_state(&self) -> DActorState { DActorState { addr: self.addr } }
+    pub const OFFSET_UNK_430: usize = 0x430;
+    #[inline] pub unsafe fn unk_430(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_430) }
+    #[inline] pub unsafe fn set_unk_430(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_430, v) }
+    pub const OFFSET_UNK_43C: usize = 0x43c;
+    #[inline] pub unsafe fn unk_43c(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_43C) }
+    #[inline] pub unsafe fn set_unk_43c(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_43C, v) }
+    pub const OFFSET_UNK_440: usize = 0x440;
+    #[inline] pub unsafe fn unk_440(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_440) }
+    #[inline] pub unsafe fn set_unk_440(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_440, v) }
+    pub const OFFSET_UNK_444: usize = 0x444;
+    #[inline] pub unsafe fn unk_444(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_444) }
+    #[inline] pub unsafe fn set_unk_444(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_444, v) }
+    pub const OFFSET_UNK_490: usize = 0x490;
+    #[inline] pub unsafe fn unk_490(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_490) }
+    #[inline] pub unsafe fn set_unk_490(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_490, v) }
+    pub const OFFSET_UNK_49C: usize = 0x49c;
+    #[inline] pub unsafe fn unk_49c(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_49C) }
+    #[inline] pub unsafe fn set_unk_49c(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_49C, v) }
+    pub const OFFSET_UNK_4A0: usize = 0x4a0;
+    #[inline] pub unsafe fn unk_4a0(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_4A0) }
+    #[inline] pub unsafe fn set_unk_4a0(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_4A0, v) }
+    pub const OFFSET_UNK_4F0: usize = 0x4f0;
+    #[inline] pub unsafe fn unk_4f0(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_4F0) }
+    #[inline] pub unsafe fn set_unk_4f0(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_4F0, v) }
+    pub const OFFSET_UNK_4FC: usize = 0x4fc;
+    #[inline] pub unsafe fn unk_4fc(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_4FC) }
+    #[inline] pub unsafe fn set_unk_4fc(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_4FC, v) }
+    pub const OFFSET_UNK_500: usize = 0x500;
+    #[inline] pub unsafe fn unk_500(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_500) }
+    #[inline] pub unsafe fn set_unk_500(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_500, v) }
+    pub const OFFSET_UNK_524: usize = 0x524;
+    #[inline] pub unsafe fn unk_524(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_524) }
+    #[inline] pub unsafe fn set_unk_524(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_524, v) }
+    pub const OFFSET_UNK_528: usize = 0x528;
+    #[inline] pub unsafe fn unk_528(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_528) }
+    #[inline] pub unsafe fn set_unk_528(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_528, v) }
+    pub const OFFSET_UNK_550: usize = 0x550;
+    #[inline] pub unsafe fn unk_550(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_550) }
+    #[inline] pub unsafe fn set_unk_550(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_550, v) }
+    pub const OFFSET_UNK_554: usize = 0x554;
+    #[inline] pub unsafe fn unk_554(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_554) }
+    #[inline] pub unsafe fn set_unk_554(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_554, v) }
+    pub const OFFSET_UNK_115C: usize = 0x115c;
+    #[inline] pub unsafe fn unk_115c(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_115C) }
+    #[inline] pub unsafe fn set_unk_115c(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_115C, v) }
+    pub const OFFSET_UNK_1328: usize = 0x1328;
+    #[inline] pub unsafe fn unk_1328(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_1328) }
+    #[inline] pub unsafe fn set_unk_1328(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_1328, v) }
+    pub const OFFSET_UNK_134C: usize = 0x134c;
+    #[inline] pub unsafe fn unk_134c(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_134C) }
+    #[inline] pub unsafe fn set_unk_134c(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_134C, v) }
+    pub const OFFSET_UNK_1350: usize = 0x1350;
+    #[inline] pub unsafe fn unk_1350(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_1350) }
+    #[inline] pub unsafe fn set_unk_1350(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_1350, v) }
+    pub const OFFSET_UNK_1356: usize = 0x1356;
+    #[inline] pub unsafe fn unk_1356(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_1356) }
+    #[inline] pub unsafe fn set_unk_1356(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_1356, v) }
+    pub const OFFSET_UNK_135A: usize = 0x135a;
+    #[inline] pub unsafe fn unk_135a(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_135A) }
+    #[inline] pub unsafe fn set_unk_135a(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_135A, v) }
+    pub const OFFSET_UNK_135C: usize = 0x135c;
+    #[inline] pub unsafe fn unk_135c(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_135C) }
+    #[inline] pub unsafe fn set_unk_135c(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_135C, v) }
+}
+
+/// `daLadder_c` : `dActor_c`
+#[derive(Clone, Copy)]
+pub struct DaLadder { pub addr: u32 }
+impl DaLadder {
+    pub const SIZE: usize = 0x528;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor(&self) -> DActor { DActor { addr: self.addr } }
+    pub const OFFSET_UNK_3B8: usize = 0x3b8;
+    #[inline] pub unsafe fn unk_3b8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3B8) }
+    #[inline] pub unsafe fn set_unk_3b8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3B8, v) }
+    pub const OFFSET_UNK_40C: usize = 0x40c;
+    #[inline] pub unsafe fn unk_40c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_40C) }
+    #[inline] pub unsafe fn set_unk_40c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_40C, v) }
+    pub const OFFSET_UNK_524: usize = 0x524;
+    #[inline] pub unsafe fn unk_524(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_524) as i16 }
+    #[inline] pub unsafe fn set_unk_524(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_524, v as u16) }
+    pub const OFFSET_UNK_526: usize = 0x526;
+    #[inline] pub unsafe fn unk_526(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_526) }
+    #[inline] pub unsafe fn set_unk_526(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_526, v) }
+    pub const OFFSET_UNK_527: usize = 0x527;
+    #[inline] pub unsafe fn unk_527(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_527) }
+    #[inline] pub unsafe fn set_unk_527(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_527, v) }
+}
+
+/// `daLastActorStage_c` : `dBase_c`
+#[derive(Clone, Copy)]
+pub struct DaLastActorStage { pub addr: u32 }
+impl DaLastActorStage {
+    pub const SIZE: usize = 0x84;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_base(&self) -> DBase { DBase { addr: self.addr } }
+}
+
+/// `daLiftAllHitDraw_c`
+#[derive(Clone, Copy)]
+pub struct DaLiftAllHitDraw { pub addr: u32 }
+impl DaLiftAllHitDraw {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_601C: usize = 0x601c;
+    #[inline] pub unsafe fn unk_601c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_601C) }
+    #[inline] pub unsafe fn set_unk_601c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_601C, v) }
+    pub const OFFSET_UNK_9020: usize = 0x9020;
+    #[inline] pub unsafe fn unk_9020(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_9020) }
+    #[inline] pub unsafe fn set_unk_9020(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_9020, v) }
+    pub const OFFSET_UNK_9024: usize = 0x9024;
+    #[inline] pub unsafe fn unk_9024(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_9024) }
+    #[inline] pub unsafe fn set_unk_9024(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_9024, v) }
+    pub const OFFSET_UNK_9628: usize = 0x9628;
+    #[inline] pub unsafe fn unk_9628(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_UNK_9628) }
+    #[inline] pub unsafe fn set_unk_9628(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_UNK_9628, v) }
+    pub const OFFSET_UNK_962C: usize = 0x962c;
+    #[inline] pub unsafe fn unk_962c(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_UNK_962C) }
+    #[inline] pub unsafe fn set_unk_962c(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_UNK_962C, v) }
+    pub const OFFSET_UNK_9630: usize = 0x9630;
+    #[inline] pub unsafe fn unk_9630(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_9630) }
+    #[inline] pub unsafe fn set_unk_9630(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_9630, v) }
+    pub const OFFSET_UNK_9634: usize = 0x9634;
+    #[inline] pub unsafe fn unk_9634(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_UNK_9634) }
+    #[inline] pub unsafe fn set_unk_9634(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_UNK_9634, v) }
+}
+
+/// `daLiftBossRemoconSeesaw_c` : `dActorState_c`
+#[derive(Clone, Copy)]
+pub struct DaLiftBossRemoconSeesaw { pub addr: u32 }
+impl DaLiftBossRemoconSeesaw {
+    pub const SIZE: usize = 0x560;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor_state(&self) -> DActorState { DActorState { addr: self.addr } }
+}
+
+/// `daLiftDokan_c` : `dActorState_c`
+#[derive(Clone, Copy)]
+pub struct DaLiftDokan { pub addr: u32 }
+impl DaLiftDokan {
+    pub const SIZE: usize = 0x568;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor_state(&self) -> DActorState { DActorState { addr: self.addr } }
+    pub const OFFSET_UNK_3EC: usize = 0x3ec;
+    #[inline] pub unsafe fn unk_3ec(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3EC) }
+    #[inline] pub unsafe fn set_unk_3ec(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3EC, v) }
+    pub const OFFSET_UNK_464: usize = 0x464;
+    #[inline] pub unsafe fn unk_464(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_464) }
+    #[inline] pub unsafe fn set_unk_464(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_464, v) }
+    pub const OFFSET_UNK_468: usize = 0x468;
+    #[inline] pub unsafe fn unk_468(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_468) }
+    #[inline] pub unsafe fn set_unk_468(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_468, v) }
+    pub const OFFSET_UNK_47D: usize = 0x47d;
+    #[inline] pub unsafe fn unk_47d(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_47D) }
+    #[inline] pub unsafe fn set_unk_47d(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_47D, v) }
+    pub const OFFSET_UNK_550: usize = 0x550;
+    #[inline] pub unsafe fn unk_550(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_550) }
+    #[inline] pub unsafe fn set_unk_550(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_550, v) }
+    pub const OFFSET_UNK_564: usize = 0x564;
+    #[inline] pub unsafe fn unk_564(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_564) }
+    #[inline] pub unsafe fn set_unk_564(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_564, v) }
+}
+
+/// `daLiftDownOnBase_c`
+#[derive(Clone, Copy)]
+pub struct DaLiftDownOnBase { pub addr: u32 }
+impl DaLiftDownOnBase {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
 }
 
 /// `daLiftDownOnNormal_c` : `dActorState_c`
@@ -19329,6 +24125,1287 @@ impl DaLiftDownOn {
     #[inline] pub fn model_addr(&self) -> u32 { self.addr + Self::OFFSET_MODEL as u32 }
 }
 
+/// `daLiftFall_c`
+#[derive(Clone, Copy)]
+pub struct DaLiftFall { pub addr: u32 }
+impl DaLiftFall {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_518: usize = 0x518;
+    #[inline] pub unsafe fn unk_518(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_518) }
+    #[inline] pub unsafe fn set_unk_518(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_518, v) }
+    pub const OFFSET_UNK_580: usize = 0x580;
+    #[inline] pub unsafe fn unk_580(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_UNK_580) }
+    #[inline] pub unsafe fn set_unk_580(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_UNK_580, v) }
+    pub const OFFSET_UNK_584: usize = 0x584;
+    #[inline] pub unsafe fn unk_584(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_584) }
+    #[inline] pub unsafe fn set_unk_584(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_584, v) }
+    pub const OFFSET_UNK_588: usize = 0x588;
+    #[inline] pub unsafe fn unk_588(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_588) }
+    #[inline] pub unsafe fn set_unk_588(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_588, v) }
+    pub const OFFSET_UNK_58C: usize = 0x58c;
+    #[inline] pub unsafe fn unk_58c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_58C) }
+    #[inline] pub unsafe fn set_unk_58c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_58C, v) }
+}
+
+/// `daLiftHurikoCenter_c` : `dActor_c`
+#[derive(Clone, Copy)]
+pub struct DaLiftHurikoCenter { pub addr: u32 }
+impl DaLiftHurikoCenter {
+    pub const SIZE: usize = 0x3f8;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor(&self) -> DActor { DActor { addr: self.addr } }
+    pub const OFFSET_UNK_3B0: usize = 0x3b0;
+    #[inline] pub unsafe fn unk_3b0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3B0) }
+    #[inline] pub unsafe fn set_unk_3b0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3B0, v) }
+}
+
+/// `daLiftHuriko_c` : `dActorState_c`
+#[derive(Clone, Copy)]
+pub struct DaLiftHuriko { pub addr: u32 }
+impl DaLiftHuriko {
+    pub const SIZE: usize = 0x550;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor_state(&self) -> DActorState { DActorState { addr: self.addr } }
+    pub const OFFSET_UNK_3F0: usize = 0x3f0;
+    #[inline] pub unsafe fn unk_3f0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3F0) }
+    #[inline] pub unsafe fn set_unk_3f0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3F0, v) }
+    pub const OFFSET_UNK_40C: usize = 0x40c;
+    #[inline] pub unsafe fn unk_40c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_40C) }
+    #[inline] pub unsafe fn set_unk_40c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_40C, v) }
+    pub const OFFSET_UNK_420: usize = 0x420;
+    #[inline] pub unsafe fn unk_420(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_420) }
+    #[inline] pub unsafe fn set_unk_420(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_420, v) }
+    pub const OFFSET_UNK_53C: usize = 0x53c;
+    #[inline] pub unsafe fn unk_53c(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_53C) }
+    #[inline] pub unsafe fn set_unk_53c(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_53C, v) }
+    pub const OFFSET_UNK_540: usize = 0x540;
+    #[inline] pub unsafe fn unk_540(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_540) }
+    #[inline] pub unsafe fn set_unk_540(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_540, v) }
+    pub const OFFSET_UNK_548: usize = 0x548;
+    #[inline] pub unsafe fn unk_548(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_548) }
+    #[inline] pub unsafe fn set_unk_548(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_548, v) }
+    pub const OFFSET_UNK_54C: usize = 0x54c;
+    #[inline] pub unsafe fn unk_54c(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_54C) }
+    #[inline] pub unsafe fn set_unk_54c(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_54C, v) }
+}
+
+/// `daLiftLine_c`
+#[derive(Clone, Copy)]
+pub struct DaLiftLine { pub addr: u32 }
+impl DaLiftLine {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_35C: usize = 0x35c;
+    #[inline] pub unsafe fn unk_35c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_35C) }
+    #[inline] pub unsafe fn set_unk_35c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_35C, v) }
+    pub const OFFSET_UNK_394: usize = 0x394;
+    #[inline] pub unsafe fn unk_394(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_394) }
+    #[inline] pub unsafe fn set_unk_394(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_394, v) }
+    pub const OFFSET_UNK_508: usize = 0x508;
+    #[inline] pub unsafe fn unk_508(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_508) }
+    #[inline] pub unsafe fn set_unk_508(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_508, v) }
+    pub const OFFSET_UNK_518: usize = 0x518;
+    #[inline] pub unsafe fn unk_518(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_518) }
+    #[inline] pub unsafe fn set_unk_518(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_518, v) }
+    pub const OFFSET_UNK_65E: usize = 0x65e;
+    #[inline] pub unsafe fn unk_65e(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_65E) }
+    #[inline] pub unsafe fn set_unk_65e(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_65E, v) }
+    pub const OFFSET_UNK_660: usize = 0x660;
+    #[inline] pub unsafe fn unk_660(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_660) }
+    #[inline] pub unsafe fn set_unk_660(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_660, v) }
+    pub const OFFSET_UNK_664: usize = 0x664;
+    #[inline] pub unsafe fn unk_664(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_664) }
+    #[inline] pub unsafe fn set_unk_664(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_664, v) }
+    pub const OFFSET_UNK_668: usize = 0x668;
+    #[inline] pub unsafe fn unk_668(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_668) }
+    #[inline] pub unsafe fn set_unk_668(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_668, v) }
+    pub const OFFSET_UNK_66C: usize = 0x66c;
+    #[inline] pub unsafe fn unk_66c(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_UNK_66C) }
+    #[inline] pub unsafe fn set_unk_66c(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_UNK_66C, v) }
+    pub const OFFSET_UNK_670: usize = 0x670;
+    #[inline] pub unsafe fn unk_670(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_670) }
+    #[inline] pub unsafe fn set_unk_670(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_670, v) }
+    pub const OFFSET_UNK_674: usize = 0x674;
+    #[inline] pub unsafe fn unk_674(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_674) }
+    #[inline] pub unsafe fn set_unk_674(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_674, v) }
+}
+
+/// `daLiftMain_c`
+#[derive(Clone, Copy)]
+pub struct DaLiftMain { pub addr: u32 }
+impl DaLiftMain {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+}
+
+/// `daLiftNormalModelDraw_c`
+#[derive(Clone, Copy)]
+pub struct DaLiftNormalModelDraw { pub addr: u32 }
+impl DaLiftNormalModelDraw {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_11E: usize = 0x11e;
+    #[inline] pub unsafe fn unk_11e(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_11E) }
+    #[inline] pub unsafe fn set_unk_11e(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_11E, v) }
+    pub const OFFSET_UNK_12C: usize = 0x12c;
+    #[inline] pub unsafe fn unk_12c(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_UNK_12C) }
+    #[inline] pub unsafe fn set_unk_12c(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_UNK_12C, v) }
+}
+
+/// `daLiftObjbgHMoveBig_c`
+#[derive(Clone, Copy)]
+pub struct DaLiftObjbgHMoveBig { pub addr: u32 }
+impl DaLiftObjbgHMoveBig {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+}
+
+/// `daLiftObjbgHMove_c`
+#[derive(Clone, Copy)]
+pub struct DaLiftObjbgHMove { pub addr: u32 }
+impl DaLiftObjbgHMove {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_35C: usize = 0x35c;
+    #[inline] pub unsafe fn unk_35c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_35C) }
+    #[inline] pub unsafe fn set_unk_35c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_35C, v) }
+    pub const OFFSET_UNK_9B10: usize = 0x9b10;
+    #[inline] pub unsafe fn unk_9b10(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_9B10) }
+    #[inline] pub unsafe fn set_unk_9b10(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_9B10, v) }
+    pub const OFFSET_UNK_9B18: usize = 0x9b18;
+    #[inline] pub unsafe fn unk_9b18(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_9B18) }
+    #[inline] pub unsafe fn set_unk_9b18(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_9B18, v) }
+    pub const OFFSET_UNK_9B30: usize = 0x9b30;
+    #[inline] pub unsafe fn unk_9b30(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_9B30) }
+    #[inline] pub unsafe fn set_unk_9b30(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_9B30, v) }
+}
+
+/// `daLiftObjbgVMove_c`
+#[derive(Clone, Copy)]
+pub struct DaLiftObjbgVMove { pub addr: u32 }
+impl DaLiftObjbgVMove {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_35C: usize = 0x35c;
+    #[inline] pub unsafe fn unk_35c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_35C) }
+    #[inline] pub unsafe fn set_unk_35c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_35C, v) }
+    pub const OFFSET_UNK_9A0C: usize = 0x9a0c;
+    #[inline] pub unsafe fn unk_9a0c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_9A0C) }
+    #[inline] pub unsafe fn set_unk_9a0c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_9A0C, v) }
+    pub const OFFSET_UNK_9B00: usize = 0x9b00;
+    #[inline] pub unsafe fn unk_9b00(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_9B00) }
+    #[inline] pub unsafe fn set_unk_9b00(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_9B00, v) }
+    pub const OFFSET_UNK_9B08: usize = 0x9b08;
+    #[inline] pub unsafe fn unk_9b08(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_9B08) }
+    #[inline] pub unsafe fn set_unk_9b08(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_9B08, v) }
+    pub const OFFSET_UNK_9B14: usize = 0x9b14;
+    #[inline] pub unsafe fn unk_9b14(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_9B14) }
+    #[inline] pub unsafe fn set_unk_9b14(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_9B14, v) }
+    pub const OFFSET_UNK_9B15: usize = 0x9b15;
+    #[inline] pub unsafe fn unk_9b15(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_9B15) }
+    #[inline] pub unsafe fn set_unk_9b15(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_9B15, v) }
+}
+
+/// `daLiftRemoconMain_c` : `dActorState_c`
+#[derive(Clone, Copy)]
+pub struct DaLiftRemoconMain { pub addr: u32 }
+impl DaLiftRemoconMain {
+    pub const SIZE: usize = 0x454;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor_state(&self) -> DActorState { DActorState { addr: self.addr } }
+    pub const OFFSET_RIDE_CTR: usize = 0x3d0;
+    #[inline] pub fn ride_ctr_addr(&self) -> u32 { self.addr + Self::OFFSET_RIDE_CTR as u32 }
+    pub const OFFSET_RIDER_LIST_HEAD: usize = 0x3e0;
+    #[inline] pub unsafe fn rider_list_head(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_RIDER_LIST_HEAD) }
+    #[inline] pub unsafe fn set_rider_list_head(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_RIDER_LIST_HEAD, v) }
+    pub const OFFSET_UNK_41A: usize = 0x41a;
+    #[inline] pub unsafe fn unk_41a(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_41A) }
+    #[inline] pub unsafe fn set_unk_41a(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_41A, v) }
+    pub const OFFSET_RIDER_SLOT: usize = 0x430;
+    #[inline] pub unsafe fn rider_slot(&self) -> i8 { platform::read_u8(self.addr as usize + Self::OFFSET_RIDER_SLOT) as i8 }
+    #[inline] pub unsafe fn set_rider_slot(&self, v: i8) { platform::write_u8(self.addr as usize + Self::OFFSET_RIDER_SLOT, v as u8) }
+    pub const OFFSET_UNK_434: usize = 0x434;
+    #[inline] pub unsafe fn unk_434(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_434) }
+    #[inline] pub unsafe fn set_unk_434(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_434, v) }
+    pub const OFFSET_UNK_438: usize = 0x438;
+    #[inline] pub unsafe fn unk_438(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_438) }
+    #[inline] pub unsafe fn set_unk_438(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_438, v) }
+    pub const OFFSET_UNK_43C: usize = 0x43c;
+    #[inline] pub unsafe fn unk_43c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_43C) }
+    #[inline] pub unsafe fn set_unk_43c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_43C, v) }
+    pub const OFFSET_RIDE_MASK: usize = 0x440;
+    #[inline] pub unsafe fn ride_mask(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_RIDE_MASK) }
+    #[inline] pub unsafe fn set_ride_mask(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_RIDE_MASK, v) }
+    pub const OFFSET_RIDE_ENTRIES: usize = 0x442;
+    #[inline] pub fn ride_entries_addr(&self) -> u32 { self.addr + Self::OFFSET_RIDE_ENTRIES as u32 }
+    pub const OFFSET_RIDE_TIMERS: usize = 0x450;
+    #[inline] pub fn ride_timers_addr(&self) -> u32 { self.addr + Self::OFFSET_RIDE_TIMERS as u32 }
+}
+
+/// `daLiftRemoconSeesaw_c`
+#[derive(Clone, Copy)]
+pub struct DaLiftRemoconSeesaw { pub addr: u32 }
+impl DaLiftRemoconSeesaw {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_412: usize = 0x412;
+    #[inline] pub unsafe fn unk_412(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_412) }
+    #[inline] pub unsafe fn set_unk_412(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_412, v) }
+    pub const OFFSET_UNK_41A: usize = 0x41a;
+    #[inline] pub unsafe fn unk_41a(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_41A) }
+    #[inline] pub unsafe fn set_unk_41a(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_41A, v) }
+    pub const OFFSET_RIDER_SLOT: usize = 0x430;
+    #[inline] pub unsafe fn rider_slot(&self) -> i8 { platform::read_u8(self.addr as usize + Self::OFFSET_RIDER_SLOT) as i8 }
+    #[inline] pub unsafe fn set_rider_slot(&self, v: i8) { platform::write_u8(self.addr as usize + Self::OFFSET_RIDER_SLOT, v as u8) }
+    pub const OFFSET_UNK_434: usize = 0x434;
+    #[inline] pub unsafe fn unk_434(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_434) }
+    #[inline] pub unsafe fn set_unk_434(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_434, v) }
+    pub const OFFSET_UNK_438: usize = 0x438;
+    #[inline] pub unsafe fn unk_438(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_438) }
+    #[inline] pub unsafe fn set_unk_438(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_438, v) }
+    pub const OFFSET_UNK_43C: usize = 0x43c;
+    #[inline] pub unsafe fn unk_43c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_43C) }
+    #[inline] pub unsafe fn set_unk_43c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_43C, v) }
+    pub const OFFSET_SHARED_TABLE: usize = 0x454;
+    #[inline] pub unsafe fn shared_table(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_SHARED_TABLE) }
+    #[inline] pub unsafe fn set_shared_table(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_SHARED_TABLE, v) }
+    pub const OFFSET_SELF_POINTER: usize = 0x458;
+    #[inline] pub unsafe fn self_pointer(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_SELF_POINTER) }
+    #[inline] pub unsafe fn set_self_pointer(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_SELF_POINTER, v) }
+    pub const OFFSET_BRRES_RESOURCE: usize = 0x47c;
+    #[inline] pub unsafe fn brres_resource(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_BRRES_RESOURCE) }
+    #[inline] pub unsafe fn set_brres_resource(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_BRRES_RESOURCE, v) }
+    pub const OFFSET_CLIP: usize = 0x4c0;
+    #[inline] pub unsafe fn clip(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_CLIP) }
+    #[inline] pub unsafe fn set_clip(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_CLIP, v) }
+    pub const OFFSET_UNK_4F4: usize = 0x4f4;
+    #[inline] pub unsafe fn unk_4f4(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_4F4) }
+    #[inline] pub unsafe fn set_unk_4f4(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_4F4, v) }
+    pub const OFFSET_ANIM_HANDLE: usize = 0x4f8;
+    #[inline] pub unsafe fn anim_handle(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_ANIM_HANDLE) }
+    #[inline] pub unsafe fn set_anim_handle(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_ANIM_HANDLE, v) }
+    pub const OFFSET_ANIMATION: usize = 0x4fc;
+    #[inline] pub unsafe fn animation(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_ANIMATION) }
+    #[inline] pub unsafe fn set_animation(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_ANIMATION, v) }
+    pub const OFFSET_UNK_500: usize = 0x500;
+    #[inline] pub unsafe fn unk_500(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_500) }
+    #[inline] pub unsafe fn set_unk_500(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_500, v) }
+    pub const OFFSET_UNK_504: usize = 0x504;
+    #[inline] pub unsafe fn unk_504(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_504) }
+    #[inline] pub unsafe fn set_unk_504(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_504, v) }
+    pub const OFFSET_UNK_524: usize = 0x524;
+    #[inline] pub unsafe fn unk_524(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_524) }
+    #[inline] pub unsafe fn set_unk_524(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_524, v) }
+    pub const OFFSET_LIFT_TIMER: usize = 0x52c;
+    #[inline] pub unsafe fn lift_timer(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_LIFT_TIMER) }
+    #[inline] pub unsafe fn set_lift_timer(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_LIFT_TIMER, v) }
+    pub const OFFSET_MOVE_ACTIVE: usize = 0x530;
+    #[inline] pub unsafe fn move_active(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_MOVE_ACTIVE) }
+    #[inline] pub unsafe fn set_move_active(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_MOVE_ACTIVE, v) }
+    pub const OFFSET_TICK_COUNTER: usize = 0x534;
+    #[inline] pub unsafe fn tick_counter(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_TICK_COUNTER) }
+    #[inline] pub unsafe fn set_tick_counter(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_TICK_COUNTER, v) }
+    pub const OFFSET_TRANSITION: usize = 0x538;
+    #[inline] pub unsafe fn transition(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_TRANSITION) }
+    #[inline] pub unsafe fn set_transition(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_TRANSITION, v) }
+    pub const OFFSET_RELEASE_FLAG: usize = 0x53c;
+    #[inline] pub unsafe fn release_flag(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_RELEASE_FLAG) }
+    #[inline] pub unsafe fn set_release_flag(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_RELEASE_FLAG, v) }
+    pub const OFFSET_BEAM_ANGLE: usize = 0x54a;
+    #[inline] pub unsafe fn beam_angle(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_BEAM_ANGLE) as i16 }
+    #[inline] pub unsafe fn set_beam_angle(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_BEAM_ANGLE, v as u16) }
+    pub const OFFSET_BEAM_CENTRE: usize = 0x54c;
+    #[inline] pub unsafe fn beam_centre(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_BEAM_CENTRE) as i16 }
+    #[inline] pub unsafe fn set_beam_centre(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_BEAM_CENTRE, v as u16) }
+    pub const OFFSET_MOVE_TARGET: usize = 0x54e;
+    #[inline] pub unsafe fn move_target(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_MOVE_TARGET) as i16 }
+    #[inline] pub unsafe fn set_move_target(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_MOVE_TARGET, v as u16) }
+    pub const OFFSET_TARGET_QUANTUM: usize = 0x550;
+    #[inline] pub unsafe fn target_quantum(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_TARGET_QUANTUM) as i16 }
+    #[inline] pub unsafe fn set_target_quantum(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_TARGET_QUANTUM, v as u16) }
+    pub const OFFSET_DEBOUNCE: usize = 0x552;
+    #[inline] pub unsafe fn debounce(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_DEBOUNCE) }
+    #[inline] pub unsafe fn set_debounce(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_DEBOUNCE, v) }
+    pub const OFFSET_PREVIOUS_RIDER_COUNT: usize = 0x554;
+    #[inline] pub unsafe fn previous_rider_count(&self) -> i8 { platform::read_u8(self.addr as usize + Self::OFFSET_PREVIOUS_RIDER_COUNT) as i8 }
+    #[inline] pub unsafe fn set_previous_rider_count(&self, v: i8) { platform::write_u8(self.addr as usize + Self::OFFSET_PREVIOUS_RIDER_COUNT, v as u8) }
+    pub const OFFSET_UNK_555: usize = 0x555;
+    #[inline] pub unsafe fn unk_555(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_555) }
+    #[inline] pub unsafe fn set_unk_555(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_555, v) }
+    pub const OFFSET_MOVE_WANTED: usize = 0x556;
+    #[inline] pub unsafe fn move_wanted(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_MOVE_WANTED) }
+    #[inline] pub unsafe fn set_move_wanted(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_MOVE_WANTED, v) }
+    pub const OFFSET_RUMBLE_COOLDOWN: usize = 0x558;
+    #[inline] pub unsafe fn rumble_cooldown(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_RUMBLE_COOLDOWN) }
+    #[inline] pub unsafe fn set_rumble_cooldown(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_RUMBLE_COOLDOWN, v) }
+}
+
+/// `daLiftRideOff_c` : `dActorState_c`
+#[derive(Clone, Copy)]
+pub struct DaLiftRideOff { pub addr: u32 }
+impl DaLiftRideOff {
+    pub const SIZE: usize = 0xf10;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor_state(&self) -> DActorState { DActorState { addr: self.addr } }
+    pub const OFFSET_RESOURCE: usize = 0x3f0;
+    #[inline] pub unsafe fn resource(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_RESOURCE) }
+    #[inline] pub unsafe fn set_resource(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_RESOURCE, v) }
+    pub const OFFSET_CLIP_BLOCK: usize = 0x434;
+    #[inline] pub unsafe fn clip_block(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_CLIP_BLOCK) }
+    #[inline] pub unsafe fn set_clip_block(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_CLIP_BLOCK, v) }
+    pub const OFFSET_NUMBER_ANIMATION: usize = 0x46c;
+    #[inline] pub unsafe fn number_animation(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_NUMBER_ANIMATION) }
+    #[inline] pub unsafe fn set_number_animation(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_NUMBER_ANIMATION, v) }
+    pub const OFFSET_UNK_470: usize = 0x470;
+    #[inline] pub unsafe fn unk_470(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_470) }
+    #[inline] pub unsafe fn set_unk_470(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_470, v) }
+    pub const OFFSET_UNK_474: usize = 0x474;
+    #[inline] pub unsafe fn unk_474(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_474) }
+    #[inline] pub unsafe fn set_unk_474(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_474, v) }
+    pub const OFFSET_UNK_494: usize = 0x494;
+    #[inline] pub unsafe fn unk_494(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_494) }
+    #[inline] pub unsafe fn set_unk_494(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_494, v) }
+    pub const OFFSET_WARNING_CLIP: usize = 0x498;
+    #[inline] pub unsafe fn warning_clip(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_WARNING_CLIP) }
+    #[inline] pub unsafe fn set_warning_clip(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_WARNING_CLIP, v) }
+    pub const OFFSET_UNK_49C: usize = 0x49c;
+    #[inline] pub unsafe fn unk_49c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_49C) }
+    #[inline] pub unsafe fn set_unk_49c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_49C, v) }
+    pub const OFFSET_UNK_4A0: usize = 0x4a0;
+    #[inline] pub unsafe fn unk_4a0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_4A0) }
+    #[inline] pub unsafe fn set_unk_4a0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_4A0, v) }
+    pub const OFFSET_UNK_4C0: usize = 0x4c0;
+    #[inline] pub unsafe fn unk_4c0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_4C0) }
+    #[inline] pub unsafe fn set_unk_4c0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_4C0, v) }
+    pub const OFFSET_UNK_EF0: usize = 0xef0;
+    #[inline] pub unsafe fn unk_ef0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_EF0) }
+    #[inline] pub unsafe fn set_unk_ef0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_EF0, v) }
+    pub const OFFSET_SELF_POINTER: usize = 0xef4;
+    #[inline] pub unsafe fn self_pointer(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_SELF_POINTER) }
+    #[inline] pub unsafe fn set_self_pointer(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_SELF_POINTER, v) }
+    pub const OFFSET_BASE_HEIGHT: usize = 0xef8;
+    #[inline] pub unsafe fn base_height(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_BASE_HEIGHT) }
+    #[inline] pub unsafe fn set_base_height(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_BASE_HEIGHT, v) }
+    pub const OFFSET_BOB_PHASE: usize = 0xf00;
+    #[inline] pub unsafe fn bob_phase(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_BOB_PHASE) }
+    #[inline] pub unsafe fn set_bob_phase(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_BOB_PHASE, v) }
+    pub const OFFSET_TILT_PHASE: usize = 0xf02;
+    #[inline] pub unsafe fn tilt_phase(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_TILT_PHASE) }
+    #[inline] pub unsafe fn set_tilt_phase(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_TILT_PHASE, v) }
+    pub const OFFSET_MODEL_REDRAW_FLAG: usize = 0xf04;
+    #[inline] pub unsafe fn model_redraw_flag(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_MODEL_REDRAW_FLAG) }
+    #[inline] pub unsafe fn set_model_redraw_flag(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_MODEL_REDRAW_FLAG, v) }
+    pub const OFFSET_WARNING_FLAG: usize = 0xf05;
+    #[inline] pub unsafe fn warning_flag(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_WARNING_FLAG) }
+    #[inline] pub unsafe fn set_warning_flag(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_WARNING_FLAG, v) }
+    pub const OFFSET_PREVIOUS_COUNT: usize = 0xf0a;
+    #[inline] pub unsafe fn previous_count(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_PREVIOUS_COUNT) }
+    #[inline] pub unsafe fn set_previous_count(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_PREVIOUS_COUNT, v) }
+    pub const OFFSET_CACHED_COUNT: usize = 0xf0b;
+    #[inline] pub unsafe fn cached_count(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_CACHED_COUNT) }
+    #[inline] pub unsafe fn set_cached_count(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_CACHED_COUNT, v) }
+}
+
+/// `daLiftRideVMove_c` : `dActorState_c`
+#[derive(Clone, Copy)]
+pub struct DaLiftRideVMove { pub addr: u32 }
+impl DaLiftRideVMove {
+    pub const SIZE: usize = 0x5a0;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor_state(&self) -> DActorState { DActorState { addr: self.addr } }
+    pub const OFFSET_UNK_35C: usize = 0x35c;
+    #[inline] pub unsafe fn unk_35c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_35C) }
+    #[inline] pub unsafe fn set_unk_35c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_35C, v) }
+    pub const OFFSET_UNK_3D0: usize = 0x3d0;
+    #[inline] pub unsafe fn unk_3d0(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_3D0) }
+    #[inline] pub unsafe fn set_unk_3d0(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_3D0, v) }
+    pub const OFFSET_UNK_3F0: usize = 0x3f0;
+    #[inline] pub unsafe fn unk_3f0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3F0) }
+    #[inline] pub unsafe fn set_unk_3f0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3F0, v) }
+    pub const OFFSET_BURST_COUNT: usize = 0x58c;
+    #[inline] pub unsafe fn burst_count(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_BURST_COUNT) }
+    #[inline] pub unsafe fn set_burst_count(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_BURST_COUNT, v) }
+    pub const OFFSET_CYCLE_RECORD: usize = 0x590;
+    #[inline] pub unsafe fn cycle_record(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_CYCLE_RECORD) }
+    #[inline] pub unsafe fn set_cycle_record(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_CYCLE_RECORD, v) }
+    pub const OFFSET_BURST_REQUEST: usize = 0x594;
+    #[inline] pub unsafe fn burst_request(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_BURST_REQUEST) }
+    #[inline] pub unsafe fn set_burst_request(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_BURST_REQUEST, v) }
+    pub const OFFSET_SLOT_INDEX: usize = 0x598;
+    #[inline] pub unsafe fn slot_index(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_SLOT_INDEX) }
+    #[inline] pub unsafe fn set_slot_index(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_SLOT_INDEX, v) }
+}
+
+/// `daLiftSeesaw_c`
+#[derive(Clone, Copy)]
+pub struct DaLiftSeesaw { pub addr: u32 }
+impl DaLiftSeesaw {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_35C: usize = 0x35c;
+    #[inline] pub unsafe fn unk_35c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_35C) }
+    #[inline] pub unsafe fn set_unk_35c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_35C, v) }
+    pub const OFFSET_BRRES_RESOURCE: usize = 0x3ec;
+    #[inline] pub unsafe fn brres_resource(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_BRRES_RESOURCE) }
+    #[inline] pub unsafe fn set_brres_resource(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_BRRES_RESOURCE, v) }
+    pub const OFFSET_CHILD_LIST: usize = 0x440;
+    #[inline] pub unsafe fn child_list(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_CHILD_LIST) }
+    #[inline] pub unsafe fn set_child_list(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_CHILD_LIST, v) }
+    pub const OFFSET_UNK_490: usize = 0x490;
+    #[inline] pub unsafe fn unk_490(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_490) }
+    #[inline] pub unsafe fn set_unk_490(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_490, v) }
+    pub const OFFSET_UNK_494: usize = 0x494;
+    #[inline] pub unsafe fn unk_494(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_494) }
+    #[inline] pub unsafe fn set_unk_494(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_494, v) }
+    pub const OFFSET_UNK_498: usize = 0x498;
+    #[inline] pub unsafe fn unk_498(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_498) }
+    #[inline] pub unsafe fn set_unk_498(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_498, v) }
+    pub const OFFSET_EXIT_FLAG: usize = 0x49c;
+    #[inline] pub unsafe fn exit_flag(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_EXIT_FLAG) }
+    #[inline] pub unsafe fn set_exit_flag(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_EXIT_FLAG, v) }
+    pub const OFFSET_HEADING_LIMIT: usize = 0x4a0;
+    #[inline] pub unsafe fn heading_limit(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_HEADING_LIMIT) }
+    #[inline] pub unsafe fn set_heading_limit(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_HEADING_LIMIT, v) }
+    pub const OFFSET_STEER_BIAS: usize = 0x4a4;
+    #[inline] pub unsafe fn steer_bias(&self) -> i8 { platform::read_u8(self.addr as usize + Self::OFFSET_STEER_BIAS) as i8 }
+    #[inline] pub unsafe fn set_steer_bias(&self, v: i8) { platform::write_u8(self.addr as usize + Self::OFFSET_STEER_BIAS, v as u8) }
+    pub const OFFSET_STEER_STEP: usize = 0x4a5;
+    #[inline] pub unsafe fn steer_step(&self) -> i8 { platform::read_u8(self.addr as usize + Self::OFFSET_STEER_STEP) as i8 }
+    #[inline] pub unsafe fn set_steer_step(&self, v: i8) { platform::write_u8(self.addr as usize + Self::OFFSET_STEER_STEP, v as u8) }
+}
+
+/// `daLiftSpinRotationSync_c` : `daLiftSpinRotation_c`
+#[derive(Clone, Copy)]
+pub struct DaLiftSpinRotationSync { pub addr: u32 }
+impl DaLiftSpinRotationSync {
+    pub const SIZE: usize = 0x708;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_da_lift_spin_rotation(&self) -> DaLiftSpinRotation { DaLiftSpinRotation { addr: self.addr } }
+    pub const OFFSET_UNK_6FC: usize = 0x6fc;
+    #[inline] pub unsafe fn unk_6fc(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_6FC) }
+    #[inline] pub unsafe fn set_unk_6fc(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_6FC, v) }
+    pub const OFFSET_UNK_700: usize = 0x700;
+    #[inline] pub unsafe fn unk_700(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_700) }
+    #[inline] pub unsafe fn set_unk_700(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_700, v) }
+}
+
+/// `daLiftTorideRoll_c` : `dActorState_c`
+#[derive(Clone, Copy)]
+pub struct DaLiftTorideRoll { pub addr: u32 }
+impl DaLiftTorideRoll {
+    pub const SIZE: usize = 0x438;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor_state(&self) -> DActorState { DActorState { addr: self.addr } }
+    pub const OFFSET_UNK_3EC: usize = 0x3ec;
+    #[inline] pub unsafe fn unk_3ec(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3EC) }
+    #[inline] pub unsafe fn set_unk_3ec(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3EC, v) }
+}
+
+/// `daLiftWaterWheel_c`
+#[derive(Clone, Copy)]
+pub struct DaLiftWaterWheel { pub addr: u32 }
+impl DaLiftWaterWheel {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_35C: usize = 0x35c;
+    #[inline] pub unsafe fn unk_35c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_35C) }
+    #[inline] pub unsafe fn set_unk_35c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_35C, v) }
+    pub const OFFSET_BRRES_RESOURCE: usize = 0x3ec;
+    #[inline] pub unsafe fn brres_resource(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_BRRES_RESOURCE) }
+    #[inline] pub unsafe fn set_brres_resource(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_BRRES_RESOURCE, v) }
+    pub const OFFSET_UNK_7B0: usize = 0x7b0;
+    #[inline] pub unsafe fn unk_7b0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_7B0) }
+    #[inline] pub unsafe fn set_unk_7b0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_7B0, v) }
+    pub const OFFSET_UNK_7B4: usize = 0x7b4;
+    #[inline] pub unsafe fn unk_7b4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_7B4) }
+    #[inline] pub unsafe fn set_unk_7b4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_7B4, v) }
+    pub const OFFSET_UNK_7B8: usize = 0x7b8;
+    #[inline] pub unsafe fn unk_7b8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_7B8) }
+    #[inline] pub unsafe fn set_unk_7b8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_7B8, v) }
+    pub const OFFSET_SPAWN_X: usize = 0x8a8;
+    #[inline] pub unsafe fn spawn_x(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_SPAWN_X) }
+    #[inline] pub unsafe fn set_spawn_x(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_SPAWN_X, v) }
+    pub const OFFSET_SPAWN_Y: usize = 0x8ac;
+    #[inline] pub unsafe fn spawn_y(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_SPAWN_Y) }
+    #[inline] pub unsafe fn set_spawn_y(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_SPAWN_Y, v) }
+    pub const OFFSET_SPAWN_Z: usize = 0x8b0;
+    #[inline] pub unsafe fn spawn_z(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_SPAWN_Z) }
+    #[inline] pub unsafe fn set_spawn_z(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_SPAWN_Z, v) }
+    pub const OFFSET_PREVIOUS_DELTA: usize = 0x8b4;
+    #[inline] pub unsafe fn previous_delta(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_PREVIOUS_DELTA) }
+    #[inline] pub unsafe fn set_previous_delta(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_PREVIOUS_DELTA, v) }
+    pub const OFFSET_BLOCKED_LATCH: usize = 0x8b8;
+    #[inline] pub unsafe fn blocked_latch(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_BLOCKED_LATCH) }
+    #[inline] pub unsafe fn set_blocked_latch(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_BLOCKED_LATCH, v) }
+    pub const OFFSET_RIDER_GATE: usize = 0x8bc;
+    #[inline] pub unsafe fn rider_gate(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_RIDER_GATE) }
+    #[inline] pub unsafe fn set_rider_gate(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_RIDER_GATE, v) }
+    pub const OFFSET_COOLDOWN: usize = 0x8c0;
+    #[inline] pub unsafe fn cooldown(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_COOLDOWN) }
+    #[inline] pub unsafe fn set_cooldown(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_COOLDOWN, v) }
+    pub const OFFSET_BASE_ANGLE: usize = 0x8c4;
+    #[inline] pub unsafe fn base_angle(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_BASE_ANGLE) as i16 }
+    #[inline] pub unsafe fn set_base_angle(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_BASE_ANGLE, v as u16) }
+    pub const OFFSET_TILT_DELTA: usize = 0x8c6;
+    #[inline] pub unsafe fn tilt_delta(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_TILT_DELTA) as i16 }
+    #[inline] pub unsafe fn set_tilt_delta(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_TILT_DELTA, v as u16) }
+    pub const OFFSET_USES_GEOMETRY: usize = 0x8c8;
+    #[inline] pub unsafe fn uses_geometry(&self) -> bool { platform::read_u8(self.addr as usize + Self::OFFSET_USES_GEOMETRY) != 0 }
+    #[inline] pub unsafe fn set_uses_geometry(&self, v: bool) { platform::write_u8(self.addr as usize + Self::OFFSET_USES_GEOMETRY, if v { 1 } else { 0 }) }
+}
+
+/// `daLiftZenHammer_c` : `dActorState_c`
+#[derive(Clone, Copy)]
+pub struct DaLiftZenHammer { pub addr: u32 }
+impl DaLiftZenHammer {
+    pub const SIZE: usize = 0x5e0;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor_state(&self) -> DActorState { DActorState { addr: self.addr } }
+    pub const OFFSET_UNK_408: usize = 0x408;
+    #[inline] pub unsafe fn unk_408(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_408) }
+    #[inline] pub unsafe fn set_unk_408(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_408, v) }
+}
+
+/// `daLiftZenKaiheiKanaami_c`
+#[derive(Clone, Copy)]
+pub struct DaLiftZenKaiheiKanaami { pub addr: u32 }
+impl DaLiftZenKaiheiKanaami {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_408: usize = 0x408;
+    #[inline] pub unsafe fn unk_408(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_408) }
+    #[inline] pub unsafe fn set_unk_408(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_408, v) }
+}
+
+/// `daLiftZenKaihei_c`
+#[derive(Clone, Copy)]
+pub struct DaLiftZenKaihei { pub addr: u32 }
+impl DaLiftZenKaihei {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_BRRES_RESOURCE: usize = 0x3ec;
+    #[inline] pub unsafe fn brres_resource(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_BRRES_RESOURCE) }
+    #[inline] pub unsafe fn set_brres_resource(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_BRRES_RESOURCE, v) }
+    pub const OFFSET_AXIS_OFFSET: usize = 0x484;
+    #[inline] pub unsafe fn axis_offset(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_AXIS_OFFSET) }
+    #[inline] pub unsafe fn set_axis_offset(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_AXIS_OFFSET, v) }
+    pub const OFFSET_APPROACH_COUNTER: usize = 0x48c;
+    #[inline] pub unsafe fn approach_counter(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_APPROACH_COUNTER) }
+    #[inline] pub unsafe fn set_approach_counter(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_APPROACH_COUNTER, v) }
+    pub const OFFSET_DIRECTION: usize = 0x49c;
+    #[inline] pub unsafe fn direction(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_DIRECTION) }
+    #[inline] pub unsafe fn set_direction(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_DIRECTION, v) }
+    pub const OFFSET_AXIS_Y_FLAG: usize = 0x49d;
+    #[inline] pub unsafe fn axis_y_flag(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_AXIS_Y_FLAG) }
+    #[inline] pub unsafe fn set_axis_y_flag(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_AXIS_Y_FLAG, v) }
+    pub const OFFSET_ANIM_CALLBACK_A: usize = 0x4ec;
+    #[inline] pub unsafe fn anim_callback_a(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_ANIM_CALLBACK_A) }
+    #[inline] pub unsafe fn set_anim_callback_a(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_ANIM_CALLBACK_A, v) }
+    pub const OFFSET_ANIM_CALLBACK_B: usize = 0x4f0;
+    #[inline] pub unsafe fn anim_callback_b(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_ANIM_CALLBACK_B) }
+    #[inline] pub unsafe fn set_anim_callback_b(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_ANIM_CALLBACK_B, v) }
+    pub const OFFSET_UNK_4F4: usize = 0x4f4;
+    #[inline] pub unsafe fn unk_4f4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_4F4) }
+    #[inline] pub unsafe fn set_unk_4f4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_4F4, v) }
+    pub const OFFSET_UNK_570: usize = 0x570;
+    #[inline] pub unsafe fn unk_570(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_570) }
+    #[inline] pub unsafe fn set_unk_570(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_570, v) }
+    pub const OFFSET_SAVED_AXIS_POS: usize = 0x584;
+    #[inline] pub unsafe fn saved_axis_pos(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_SAVED_AXIS_POS) }
+    #[inline] pub unsafe fn set_saved_axis_pos(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_SAVED_AXIS_POS, v) }
+    pub const OFFSET_CLIP_STATE: usize = 0x588;
+    #[inline] pub unsafe fn clip_state(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_CLIP_STATE) }
+    #[inline] pub unsafe fn set_clip_state(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_CLIP_STATE, v) }
+}
+
+/// `daLiftZenShiroYogan_c` : `dActorState_c`
+#[derive(Clone, Copy)]
+pub struct DaLiftZenShiroYogan { pub addr: u32 }
+impl DaLiftZenShiroYogan {
+    pub const SIZE: usize = 0x560;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor_state(&self) -> DActorState { DActorState { addr: self.addr } }
+    pub const OFFSET_RESOURCE: usize = 0x3ec;
+    #[inline] pub unsafe fn resource(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_RESOURCE) }
+    #[inline] pub unsafe fn set_resource(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_RESOURCE, v) }
+    pub const OFFSET_PLATFORM_STATE: usize = 0x3fc;
+    #[inline] pub unsafe fn platform_state(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_PLATFORM_STATE) }
+    #[inline] pub unsafe fn set_platform_state(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_PLATFORM_STATE, v) }
+    pub const OFFSET_UNK_400: usize = 0x400;
+    #[inline] pub unsafe fn unk_400(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_400) }
+    #[inline] pub unsafe fn set_unk_400(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_400, v) }
+    pub const OFFSET_UNK_404: usize = 0x404;
+    #[inline] pub unsafe fn unk_404(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_404) }
+    #[inline] pub unsafe fn set_unk_404(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_404, v) }
+    pub const OFFSET_UNK_408: usize = 0x408;
+    #[inline] pub unsafe fn unk_408(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_408) }
+    #[inline] pub unsafe fn set_unk_408(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_408, v) }
+    pub const OFFSET_UNK_40C: usize = 0x40c;
+    #[inline] pub unsafe fn unk_40c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_40C) }
+    #[inline] pub unsafe fn set_unk_40c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_40C, v) }
+    pub const OFFSET_UNK_410: usize = 0x410;
+    #[inline] pub unsafe fn unk_410(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_410) }
+    #[inline] pub unsafe fn set_unk_410(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_410, v) }
+    pub const OFFSET_AXIS_DELTA: usize = 0x458;
+    #[inline] pub unsafe fn axis_delta(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_AXIS_DELTA) }
+    #[inline] pub unsafe fn set_axis_delta(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_AXIS_DELTA, v) }
+    pub const OFFSET_AXIS_SELECT: usize = 0x471;
+    #[inline] pub unsafe fn axis_select(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_AXIS_SELECT) }
+    #[inline] pub unsafe fn set_axis_select(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_AXIS_SELECT, v) }
+    pub const OFFSET_POST_ELEMENT_CB_0: usize = 0x4c0;
+    #[inline] pub unsafe fn post_element_cb_0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_POST_ELEMENT_CB_0) }
+    #[inline] pub unsafe fn set_post_element_cb_0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_POST_ELEMENT_CB_0, v) }
+    pub const OFFSET_POST_ELEMENT_CB_1: usize = 0x4c4;
+    #[inline] pub unsafe fn post_element_cb_1(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_POST_ELEMENT_CB_1) }
+    #[inline] pub unsafe fn set_post_element_cb_1(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_POST_ELEMENT_CB_1, v) }
+    pub const OFFSET_POST_ELEMENT_CB_2: usize = 0x4c8;
+    #[inline] pub unsafe fn post_element_cb_2(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_POST_ELEMENT_CB_2) }
+    #[inline] pub unsafe fn set_post_element_cb_2(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_POST_ELEMENT_CB_2, v) }
+    pub const OFFSET_SPAWN_DONE: usize = 0x544;
+    #[inline] pub unsafe fn spawn_done(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_SPAWN_DONE) }
+    #[inline] pub unsafe fn set_spawn_done(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_SPAWN_DONE, v) }
+    pub const OFFSET_LATCHED_AXIS_POS: usize = 0x558;
+    #[inline] pub unsafe fn latched_axis_pos(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_LATCHED_AXIS_POS) }
+    #[inline] pub unsafe fn set_latched_axis_pos(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_LATCHED_AXIS_POS, v) }
+}
+
+/// `daLiftZenSuisya_c` : `dActorState_c`
+#[derive(Clone, Copy)]
+pub struct DaLiftZenSuisya { pub addr: u32 }
+impl DaLiftZenSuisya {
+    pub const SIZE: usize = 0x890;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor_state(&self) -> DActorState { DActorState { addr: self.addr } }
+    pub const OFFSET_UNK_408: usize = 0x408;
+    #[inline] pub unsafe fn unk_408(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_408) }
+    #[inline] pub unsafe fn set_unk_408(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_408, v) }
+}
+
+/// `daLightBlock_c`
+#[derive(Clone, Copy)]
+pub struct DaLightBlock { pub addr: u32 }
+impl DaLightBlock {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_274: usize = 0x274;
+    #[inline] pub unsafe fn unk_274(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_274) }
+    #[inline] pub unsafe fn set_unk_274(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_274, v) }
+    pub const OFFSET_UNK_284: usize = 0x284;
+    #[inline] pub unsafe fn unk_284(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_284) }
+    #[inline] pub unsafe fn set_unk_284(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_284, v) }
+    pub const OFFSET_HALF_SPEED: usize = 0x45d;
+    #[inline] pub unsafe fn half_speed(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_HALF_SPEED) }
+    #[inline] pub unsafe fn set_half_speed(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_HALF_SPEED, v) }
+    pub const OFFSET_BRRES_RESOURCE: usize = 0x540;
+    #[inline] pub unsafe fn brres_resource(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_BRRES_RESOURCE) }
+    #[inline] pub unsafe fn set_brres_resource(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_BRRES_RESOURCE, v) }
+    pub const OFFSET_UNK_584: usize = 0x584;
+    #[inline] pub unsafe fn unk_584(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_584) }
+    #[inline] pub unsafe fn set_unk_584(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_584, v) }
+    pub const OFFSET_UNK_590: usize = 0x590;
+    #[inline] pub unsafe fn unk_590(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_590) }
+    #[inline] pub unsafe fn set_unk_590(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_590, v) }
+    pub const OFFSET_UNK_59C: usize = 0x59c;
+    #[inline] pub unsafe fn unk_59c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_59C) }
+    #[inline] pub unsafe fn set_unk_59c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_59C, v) }
+    pub const OFFSET_RIDER_ACTOR: usize = 0x5e4;
+    #[inline] pub unsafe fn rider_actor(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_RIDER_ACTOR) }
+    #[inline] pub unsafe fn set_rider_actor(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_RIDER_ACTOR, v) }
+    pub const OFFSET_UNK_67C: usize = 0x67c;
+    #[inline] pub unsafe fn unk_67c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_67C) }
+    #[inline] pub unsafe fn set_unk_67c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_67C, v) }
+    pub const OFFSET_HOLD_TIMER: usize = 0x690;
+    #[inline] pub unsafe fn hold_timer(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_HOLD_TIMER) }
+    #[inline] pub unsafe fn set_hold_timer(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_HOLD_TIMER, v) }
+    pub const OFFSET_BOUNCE_COUNT: usize = 0x694;
+    #[inline] pub unsafe fn bounce_count(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_BOUNCE_COUNT) }
+    #[inline] pub unsafe fn set_bounce_count(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_BOUNCE_COUNT, v) }
+    pub const OFFSET_YAW_LATCH: usize = 0x698;
+    #[inline] pub unsafe fn yaw_latch(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_YAW_LATCH) }
+    #[inline] pub unsafe fn set_yaw_latch(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_YAW_LATCH, v) }
+    pub const OFFSET_UNK_6A0: usize = 0x6a0;
+    #[inline] pub unsafe fn unk_6a0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_6A0) }
+    #[inline] pub unsafe fn set_unk_6a0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_6A0, v) }
+    pub const OFFSET_UNK_6A8: usize = 0x6a8;
+    #[inline] pub unsafe fn unk_6a8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_6A8) }
+    #[inline] pub unsafe fn set_unk_6a8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_6A8, v) }
+    pub const OFFSET_RANGE_CREATED: usize = 0x6ac;
+    #[inline] pub unsafe fn range_created(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_RANGE_CREATED) }
+    #[inline] pub unsafe fn set_range_created(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_RANGE_CREATED, v) }
+    pub const OFFSET_HOME_Z: usize = 0x6b0;
+    #[inline] pub unsafe fn home_z(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_HOME_Z) }
+    #[inline] pub unsafe fn set_home_z(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_HOME_Z, v) }
+    pub const OFFSET_TRANSFORM_POS: usize = 0x6d4;
+    #[inline] pub fn transform_pos(&self) -> Vec3 { Vec3 { addr: self.addr + Self::OFFSET_TRANSFORM_POS as u32 } }
+    pub const OFFSET_UNK_6E0: usize = 0x6e0;
+    #[inline] pub unsafe fn unk_6e0(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_6E0) }
+    #[inline] pub unsafe fn set_unk_6e0(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_6E0, v) }
+}
+
+/// `daLineKinokoBlock_c` : `dActorState_c`
+#[derive(Clone, Copy)]
+pub struct DaLineKinokoBlock { pub addr: u32 }
+impl DaLineKinokoBlock {
+    pub const SIZE: usize = 0x5d8;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor_state(&self) -> DActorState { DActorState { addr: self.addr } }
+    pub const OFFSET_RESOURCE: usize = 0x3ec;
+    #[inline] pub unsafe fn resource(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_RESOURCE) }
+    #[inline] pub unsafe fn set_resource(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_RESOURCE, v) }
+    pub const OFFSET_COLLISION_LIST_A: usize = 0x408;
+    #[inline] pub unsafe fn collision_list_a(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_COLLISION_LIST_A) }
+    #[inline] pub unsafe fn set_collision_list_a(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_COLLISION_LIST_A, v) }
+    pub const OFFSET_COLLISION_LIST_B: usize = 0x40c;
+    #[inline] pub unsafe fn collision_list_b(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_COLLISION_LIST_B) }
+    #[inline] pub unsafe fn set_collision_list_b(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_COLLISION_LIST_B, v) }
+    pub const OFFSET_COLLISION_LIST_C: usize = 0x410;
+    #[inline] pub unsafe fn collision_list_c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_COLLISION_LIST_C) }
+    #[inline] pub unsafe fn set_collision_list_c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_COLLISION_LIST_C, v) }
+    pub const OFFSET_UNK_4CC: usize = 0x4cc;
+    #[inline] pub unsafe fn unk_4cc(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_4CC) }
+    #[inline] pub unsafe fn set_unk_4cc(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_4CC, v) }
+    pub const OFFSET_MOVER_SPEED: usize = 0x5cc;
+    #[inline] pub unsafe fn mover_speed(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_MOVER_SPEED) }
+    #[inline] pub unsafe fn set_mover_speed(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_MOVER_SPEED, v) }
+    pub const OFFSET_SIZE: usize = 0x5d0;
+    #[inline] pub unsafe fn size(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_SIZE) }
+    #[inline] pub unsafe fn set_size(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_SIZE, v) }
+}
+
+/// `daLineSpinLift_c` : `dActorState_c`
+#[derive(Clone, Copy)]
+pub struct DaLineSpinLift { pub addr: u32 }
+impl DaLineSpinLift {
+    pub const SIZE: usize = 0x700;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor_state(&self) -> DActorState { DActorState { addr: self.addr } }
+    pub const OFFSET_UNK_3D0: usize = 0x3d0;
+    #[inline] pub unsafe fn unk_3d0(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_3D0) }
+    #[inline] pub unsafe fn set_unk_3d0(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_3D0, v) }
+    pub const OFFSET_UNK_3F0: usize = 0x3f0;
+    #[inline] pub unsafe fn unk_3f0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3F0) }
+    #[inline] pub unsafe fn set_unk_3f0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3F0, v) }
+    pub const OFFSET_BOLT_RESOURCE: usize = 0x524;
+    #[inline] pub unsafe fn bolt_resource(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_BOLT_RESOURCE) }
+    #[inline] pub unsafe fn set_bolt_resource(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_BOLT_RESOURCE, v) }
+    pub const OFFSET_RIDER_LIST_HEAD: usize = 0x5a4;
+    #[inline] pub unsafe fn rider_list_head(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_RIDER_LIST_HEAD) }
+    #[inline] pub unsafe fn set_rider_list_head(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_RIDER_LIST_HEAD, v) }
+    pub const OFFSET_SUPPRESS_EVENT: usize = 0x66e;
+    #[inline] pub unsafe fn suppress_event(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_SUPPRESS_EVENT) }
+    #[inline] pub unsafe fn set_suppress_event(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_SUPPRESS_EVENT, v) }
+    pub const OFFSET_CARRY_SPEED: usize = 0x6f0;
+    #[inline] pub unsafe fn carry_speed(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_CARRY_SPEED) }
+    #[inline] pub unsafe fn set_carry_speed(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_CARRY_SPEED, v) }
+    pub const OFFSET_CARRIED_SPEED: usize = 0x6f4;
+    #[inline] pub unsafe fn carried_speed(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_CARRIED_SPEED) }
+    #[inline] pub unsafe fn set_carried_speed(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_CARRIED_SPEED, v) }
+    pub const OFFSET_SPEED_FLOOR: usize = 0x6f8;
+    #[inline] pub unsafe fn speed_floor(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_SPEED_FLOOR) }
+    #[inline] pub unsafe fn set_speed_floor(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_SPEED_FLOOR, v) }
+}
+
+/// `daMdActor_c`
+#[derive(Clone, Copy)]
+pub struct DaMdActor { pub addr: u32 }
+impl DaMdActor {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_154: usize = 0x154;
+    #[inline] pub unsafe fn unk_154(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_154) }
+    #[inline] pub unsafe fn set_unk_154(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_154, v) }
+    pub const OFFSET_UNK_BEB5: usize = 0xbeb5;
+    #[inline] pub unsafe fn unk_beb5(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_BEB5) }
+    #[inline] pub unsafe fn set_unk_beb5(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_BEB5, v) }
+    pub const OFFSET_UNK_BEB8: usize = 0xbeb8;
+    #[inline] pub unsafe fn unk_beb8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_BEB8) }
+    #[inline] pub unsafe fn set_unk_beb8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_BEB8, v) }
+    pub const OFFSET_UNK_BEBC: usize = 0xbebc;
+    #[inline] pub unsafe fn unk_bebc(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_UNK_BEBC) }
+    #[inline] pub unsafe fn set_unk_bebc(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_UNK_BEBC, v) }
+}
+
+/// `daMiddleBGForCastleLudwig_c` : `dEn_c`
+#[derive(Clone, Copy)]
+pub struct DaMiddleBGForCastleLudwig { pub addr: u32 }
+impl DaMiddleBGForCastleLudwig {
+    pub const SIZE: usize = 0x768;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
+    pub const OFFSET_UNK_540: usize = 0x540;
+    #[inline] pub unsafe fn unk_540(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_540) }
+    #[inline] pub unsafe fn set_unk_540(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_540, v) }
+    pub const OFFSET_UNK_548: usize = 0x548;
+    #[inline] pub unsafe fn unk_548(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_548) }
+    #[inline] pub unsafe fn set_unk_548(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_548, v) }
+}
+
+/// `daMiniGameBalloon_c` : `dEn_c`
+#[derive(Clone, Copy)]
+pub struct DaMiniGameBalloon { pub addr: u32 }
+impl DaMiniGameBalloon {
+    pub const SIZE: usize = 0x858;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
+    pub const OFFSET_UNK_524: usize = 0x524;
+    #[inline] pub unsafe fn unk_524(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_UNK_524) }
+    #[inline] pub unsafe fn set_unk_524(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_UNK_524, v) }
+    pub const OFFSET_UNK_52C: usize = 0x52c;
+    #[inline] pub unsafe fn unk_52c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_52C) }
+    #[inline] pub unsafe fn set_unk_52c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_52C, v) }
+    pub const OFFSET_UNK_57C: usize = 0x57c;
+    #[inline] pub unsafe fn unk_57c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_57C) }
+    #[inline] pub unsafe fn set_unk_57c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_57C, v) }
+}
+
+/// `daMiniGameGunBatteryMgrObj_c` : `dBase_c`
+#[derive(Clone, Copy)]
+pub struct DaMiniGameGunBatteryMgrObj { pub addr: u32 }
+impl DaMiniGameGunBatteryMgrObj {
+    pub const SIZE: usize = 0xf4;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_base(&self) -> DBase { DBase { addr: self.addr } }
+    pub const OFFSET_UNK_80: usize = 0x80;
+    #[inline] pub unsafe fn unk_80(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_UNK_80) }
+    #[inline] pub unsafe fn set_unk_80(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_UNK_80, v) }
+    pub const OFFSET_UNK_8C: usize = 0x8c;
+    #[inline] pub unsafe fn unk_8c(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_UNK_8C) }
+    #[inline] pub unsafe fn set_unk_8c(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_UNK_8C, v) }
+    pub const OFFSET_UNK_98: usize = 0x98;
+    #[inline] pub unsafe fn unk_98(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_UNK_98) }
+    #[inline] pub unsafe fn set_unk_98(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_UNK_98, v) }
+    pub const OFFSET_UNK_A0: usize = 0xa0;
+    #[inline] pub unsafe fn unk_a0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_A0) }
+    #[inline] pub unsafe fn set_unk_a0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_A0, v) }
+    pub const OFFSET_UNK_A4: usize = 0xa4;
+    #[inline] pub unsafe fn unk_a4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_A4) }
+    #[inline] pub unsafe fn set_unk_a4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_A4, v) }
+    pub const OFFSET_UNK_A8: usize = 0xa8;
+    #[inline] pub unsafe fn unk_a8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_A8) }
+    #[inline] pub unsafe fn set_unk_a8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_A8, v) }
+}
+
+/// `daMiniGameGunBatteryMgr_c` : `dActor_c`
+#[derive(Clone, Copy)]
+pub struct DaMiniGameGunBatteryMgr { pub addr: u32 }
+impl DaMiniGameGunBatteryMgr {
+    pub const SIZE: usize = 0x398;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor(&self) -> DActor { DActor { addr: self.addr } }
+}
+
+/// `daMiniGameKinopio_c`
+#[derive(Clone, Copy)]
+pub struct DaMiniGameKinopio { pub addr: u32 }
+impl DaMiniGameKinopio {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_548: usize = 0x548;
+    #[inline] pub unsafe fn unk_548(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_548) }
+    #[inline] pub unsafe fn set_unk_548(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_548, v) }
+    pub const OFFSET_UNK_54C: usize = 0x54c;
+    #[inline] pub unsafe fn unk_54c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_54C) }
+    #[inline] pub unsafe fn set_unk_54c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_54C, v) }
+    pub const OFFSET_UNK_608: usize = 0x608;
+    #[inline] pub unsafe fn unk_608(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_608) }
+    #[inline] pub unsafe fn set_unk_608(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_608, v) }
+    pub const OFFSET_UNK_638: usize = 0x638;
+    #[inline] pub unsafe fn unk_638(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_638) }
+    #[inline] pub unsafe fn set_unk_638(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_638, v) }
+    pub const OFFSET_UNK_63C: usize = 0x63c;
+    #[inline] pub unsafe fn unk_63c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_63C) }
+    #[inline] pub unsafe fn set_unk_63c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_63C, v) }
+    pub const OFFSET_UNK_640: usize = 0x640;
+    #[inline] pub unsafe fn unk_640(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_640) }
+    #[inline] pub unsafe fn set_unk_640(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_640, v) }
+    pub const OFFSET_UNK_644: usize = 0x644;
+    #[inline] pub unsafe fn unk_644(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_644) }
+    #[inline] pub unsafe fn set_unk_644(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_644, v) }
+}
+
+/// `daMiniGameWireMeshMgr_c` : `dActor_c`
+#[derive(Clone, Copy)]
+pub struct DaMiniGameWireMeshMgr { pub addr: u32 }
+impl DaMiniGameWireMeshMgr {
+    pub const SIZE: usize = 0x398;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor(&self) -> DActor { DActor { addr: self.addr } }
+}
+
+/// `daMistIntermittent_c`
+#[derive(Clone, Copy)]
+pub struct DaMistIntermittent { pub addr: u32 }
+impl DaMistIntermittent {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_394: usize = 0x394;
+    #[inline] pub unsafe fn unk_394(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_UNK_394) }
+    #[inline] pub unsafe fn set_unk_394(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_UNK_394, v) }
+    pub const OFFSET_UNK_398: usize = 0x398;
+    #[inline] pub unsafe fn unk_398(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_UNK_398) }
+    #[inline] pub unsafe fn set_unk_398(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_UNK_398, v) }
+    pub const OFFSET_UNK_39C: usize = 0x39c;
+    #[inline] pub unsafe fn unk_39c(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_UNK_39C) }
+    #[inline] pub unsafe fn set_unk_39c(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_UNK_39C, v) }
+}
+
+/// `daMouseHole_c`
+#[derive(Clone, Copy)]
+pub struct DaMouseHole { pub addr: u32 }
+impl DaMouseHole {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_3B0: usize = 0x3b0;
+    #[inline] pub unsafe fn unk_3b0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3B0) }
+    #[inline] pub unsafe fn set_unk_3b0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3B0, v) }
+}
+
+/// `daMovePipe_c`
+#[derive(Clone, Copy)]
+pub struct DaMovePipe { pub addr: u32 }
+impl DaMovePipe {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_3F0: usize = 0x3f0;
+    #[inline] pub unsafe fn unk_3f0(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_3F0) }
+    #[inline] pub unsafe fn set_unk_3f0(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_3F0, v) }
+    pub const OFFSET_UNK_3F1: usize = 0x3f1;
+    #[inline] pub unsafe fn unk_3f1(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_3F1) }
+    #[inline] pub unsafe fn set_unk_3f1(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_3F1, v) }
+    pub const OFFSET_UNK_3F2: usize = 0x3f2;
+    #[inline] pub unsafe fn unk_3f2(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_3F2) }
+    #[inline] pub unsafe fn set_unk_3f2(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_3F2, v) }
+    pub const OFFSET_UNK_3F3: usize = 0x3f3;
+    #[inline] pub unsafe fn unk_3f3(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_3F3) }
+    #[inline] pub unsafe fn set_unk_3f3(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_3F3, v) }
+    pub const OFFSET_UNK_3F4: usize = 0x3f4;
+    #[inline] pub unsafe fn unk_3f4(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_3F4) }
+    #[inline] pub unsafe fn set_unk_3f4(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_3F4, v) }
+    pub const OFFSET_UNK_3F5: usize = 0x3f5;
+    #[inline] pub unsafe fn unk_3f5(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_3F5) }
+    #[inline] pub unsafe fn set_unk_3f5(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_3F5, v) }
+    pub const OFFSET_UNK_3F6: usize = 0x3f6;
+    #[inline] pub unsafe fn unk_3f6(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_3F6) }
+    #[inline] pub unsafe fn set_unk_3f6(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_3F6, v) }
+    pub const OFFSET_UNK_3F7: usize = 0x3f7;
+    #[inline] pub unsafe fn unk_3f7(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_3F7) }
+    #[inline] pub unsafe fn set_unk_3f7(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_3F7, v) }
+}
+
+/// `daMtHanachan_c` : `dActorState_c`
+#[derive(Clone, Copy)]
+pub struct DaMtHanachan { pub addr: u32 }
+impl DaMtHanachan {
+    pub const SIZE: usize = 0x3d0;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor_state(&self) -> DActorState { DActorState { addr: self.addr } }
+}
+
+/// `daNetEnemy_c`
+#[derive(Clone, Copy)]
+pub struct DaNetEnemy { pub addr: u32 }
+impl DaNetEnemy {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+}
+
+/// `daNextGotoBlock_c` : `dActorState_c`
+#[derive(Clone, Copy)]
+pub struct DaNextGotoBlock { pub addr: u32 }
+impl DaNextGotoBlock {
+    pub const SIZE: usize = 0x418;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor_state(&self) -> DActorState { DActorState { addr: self.addr } }
+}
+
+/// `daNiceCoin_c` : `dActorState_c`
+#[derive(Clone, Copy)]
+pub struct DaNiceCoin { pub addr: u32 }
+impl DaNiceCoin {
+    pub const SIZE: usize = 0x3f0;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor_state(&self) -> DActorState { DActorState { addr: self.addr } }
+}
+
+/// `daNoboribouObake_c` : `dActor_c`
+#[derive(Clone, Copy)]
+pub struct DaNoboribouObake { pub addr: u32 }
+impl DaNoboribouObake {
+    pub const SIZE: usize = 0x408;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor(&self) -> DActor { DActor { addr: self.addr } }
+    pub const OFFSET_UNK_3B0: usize = 0x3b0;
+    #[inline] pub unsafe fn unk_3b0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3B0) }
+    #[inline] pub unsafe fn set_unk_3b0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3B0, v) }
+    pub const OFFSET_UNK_3B8: usize = 0x3b8;
+    #[inline] pub unsafe fn unk_3b8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3B8) }
+    #[inline] pub unsafe fn set_unk_3b8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3B8, v) }
+}
+
+/// `daNut_c`
+#[derive(Clone, Copy)]
+pub struct DaNut { pub addr: u32 }
+impl DaNut {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_164: usize = 0x164;
+    #[inline] pub unsafe fn unk_164(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_164) }
+    #[inline] pub unsafe fn set_unk_164(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_164, v) }
+    pub const OFFSET_UNK_168: usize = 0x168;
+    #[inline] pub unsafe fn unk_168(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_168) }
+    #[inline] pub unsafe fn set_unk_168(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_168, v) }
+    pub const OFFSET_UNK_16C: usize = 0x16c;
+    #[inline] pub unsafe fn unk_16c(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_16C) }
+    #[inline] pub unsafe fn set_unk_16c(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_16C, v) }
+    pub const OFFSET_UNK_170: usize = 0x170;
+    #[inline] pub unsafe fn unk_170(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_170) }
+    #[inline] pub unsafe fn set_unk_170(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_170, v) }
+    pub const OFFSET_UNK_394: usize = 0x394;
+    #[inline] pub unsafe fn unk_394(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_394) }
+    #[inline] pub unsafe fn set_unk_394(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_394, v) }
+    pub const OFFSET_BRRES_RESOURCE: usize = 0x3ec;
+    #[inline] pub unsafe fn brres_resource(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_BRRES_RESOURCE) }
+    #[inline] pub unsafe fn set_brres_resource(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_BRRES_RESOURCE, v) }
+    pub const OFFSET_VERTICAL_STEP: usize = 0x3fc;
+    #[inline] pub unsafe fn vertical_step(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_VERTICAL_STEP) as i16 }
+    #[inline] pub unsafe fn set_vertical_step(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_VERTICAL_STEP, v as u16) }
+    pub const OFFSET_VERTICAL_FLOOR: usize = 0x3fe;
+    #[inline] pub unsafe fn vertical_floor(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_VERTICAL_FLOOR) as i16 }
+    #[inline] pub unsafe fn set_vertical_floor(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_VERTICAL_FLOOR, v as u16) }
+    pub const OFFSET_VERTICAL_RATE: usize = 0x400;
+    #[inline] pub unsafe fn vertical_rate(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_VERTICAL_RATE) as i16 }
+    #[inline] pub unsafe fn set_vertical_rate(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_VERTICAL_RATE, v as u16) }
+    pub const OFFSET_WIDTH: usize = 0x404;
+    #[inline] pub unsafe fn width(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_WIDTH) }
+    #[inline] pub unsafe fn set_width(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_WIDTH, v) }
+    pub const OFFSET_HEIGHT: usize = 0x408;
+    #[inline] pub unsafe fn height(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_HEIGHT) }
+    #[inline] pub unsafe fn set_height(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_HEIGHT, v) }
+    pub const OFFSET_HOLD_TIMER: usize = 0x40c;
+    #[inline] pub unsafe fn hold_timer(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_HOLD_TIMER) }
+    #[inline] pub unsafe fn set_hold_timer(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_HOLD_TIMER, v) }
+    pub const OFFSET_CENTRED_POSITION: usize = 0x410;
+    #[inline] pub fn centred_position(&self) -> Vec3 { Vec3 { addr: self.addr + Self::OFFSET_CENTRED_POSITION as u32 } }
+    pub const OFFSET_MOTION_RECORD_A: usize = 0x41c;
+    #[inline] pub unsafe fn motion_record_a(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_MOTION_RECORD_A) }
+    #[inline] pub unsafe fn set_motion_record_a(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_MOTION_RECORD_A, v) }
+    pub const OFFSET_UNK_420: usize = 0x420;
+    #[inline] pub unsafe fn unk_420(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_UNK_420) }
+    #[inline] pub unsafe fn set_unk_420(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_UNK_420, v) }
+    pub const OFFSET_UNK_424: usize = 0x424;
+    #[inline] pub unsafe fn unk_424(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_424) }
+    #[inline] pub unsafe fn set_unk_424(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_424, v) }
+    pub const OFFSET_MOTION_RECORD_B: usize = 0x428;
+    #[inline] pub unsafe fn motion_record_b(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_MOTION_RECORD_B) }
+    #[inline] pub unsafe fn set_motion_record_b(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_MOTION_RECORD_B, v) }
+    pub const OFFSET_UNK_42C: usize = 0x42c;
+    #[inline] pub unsafe fn unk_42c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_42C) }
+    #[inline] pub unsafe fn set_unk_42c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_42C, v) }
+    pub const OFFSET_UNK_430: usize = 0x430;
+    #[inline] pub unsafe fn unk_430(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_430) }
+    #[inline] pub unsafe fn set_unk_430(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_430, v) }
+    pub const OFFSET_UNK_434: usize = 0x434;
+    #[inline] pub unsafe fn unk_434(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_UNK_434) }
+    #[inline] pub unsafe fn set_unk_434(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_UNK_434, v) }
+}
+
+/// `daObjCenter_c` : `dActor_c`
+#[derive(Clone, Copy)]
+pub struct DaObjCenter { pub addr: u32 }
+impl DaObjCenter {
+    pub const SIZE: usize = 0x3a0;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor(&self) -> DActor { DActor { addr: self.addr } }
+}
+
+/// `daObjClearBlock_c` : `dActorState_c`
+#[derive(Clone, Copy)]
+pub struct DaObjClearBlock { pub addr: u32 }
+impl DaObjClearBlock {
+    pub const SIZE: usize = 0x3f0;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor_state(&self) -> DActorState { DActorState { addr: self.addr } }
+    pub const OFFSET_UNK_3D4: usize = 0x3d4;
+    #[inline] pub unsafe fn unk_3d4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3D4) }
+    #[inline] pub unsafe fn set_unk_3d4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3D4, v) }
+    pub const OFFSET_UNK_3DC: usize = 0x3dc;
+    #[inline] pub unsafe fn unk_3dc(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3DC) }
+    #[inline] pub unsafe fn set_unk_3dc(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3DC, v) }
+    pub const OFFSET_EFFECT_ENABLE: usize = 0x3e4;
+    #[inline] pub unsafe fn effect_enable(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_EFFECT_ENABLE) }
+    #[inline] pub unsafe fn set_effect_enable(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_EFFECT_ENABLE, v) }
+    pub const OFFSET_EFFECT_COOLDOWN: usize = 0x3e6;
+    #[inline] pub unsafe fn effect_cooldown(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_EFFECT_COOLDOWN) }
+    #[inline] pub unsafe fn set_effect_cooldown(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_EFFECT_COOLDOWN, v) }
+    pub const OFFSET_UNK_3E8: usize = 0x3e8;
+    #[inline] pub unsafe fn unk_3e8(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_3E8) }
+    #[inline] pub unsafe fn set_unk_3e8(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_3E8, v) }
+}
+
+/// `daObjFruitTree_c` : `dEn_c`
+#[derive(Clone, Copy)]
+pub struct DaObjFruitTree { pub addr: u32 }
+impl DaObjFruitTree {
+    pub const SIZE: usize = 0x5c0;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
+}
+
+/// `daObjKinoko_c` : `dActor_c`
+#[derive(Clone, Copy)]
+pub struct DaObjKinoko { pub addr: u32 }
+impl DaObjKinoko {
+    pub const SIZE: usize = 0x650;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor(&self) -> DActor { DActor { addr: self.addr } }
+    pub const OFFSET_UNK_3B0: usize = 0x3b0;
+    #[inline] pub unsafe fn unk_3b0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3B0) }
+    #[inline] pub unsafe fn set_unk_3b0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3B0, v) }
+    pub const OFFSET_UNK_626: usize = 0x626;
+    #[inline] pub unsafe fn unk_626(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_626) }
+    #[inline] pub unsafe fn set_unk_626(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_626, v) }
+    pub const OFFSET_UNK_63A: usize = 0x63a;
+    #[inline] pub unsafe fn unk_63a(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_63A) }
+    #[inline] pub unsafe fn set_unk_63a(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_63A, v) }
+}
+
+/// `daObjMoveOnGhost_c` : `dActorState_c`
+#[derive(Clone, Copy)]
+pub struct DaObjMoveOnGhost { pub addr: u32 }
+impl DaObjMoveOnGhost {
+    pub const SIZE: usize = 0x4a10;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor_state(&self) -> DActorState { DActorState { addr: self.addr } }
+    pub const OFFSET_UNK_49FC: usize = 0x49fc;
+    #[inline] pub unsafe fn unk_49fc(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_49FC) }
+    #[inline] pub unsafe fn set_unk_49fc(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_49FC, v) }
+    pub const OFFSET_UNK_4A00: usize = 0x4a00;
+    #[inline] pub unsafe fn unk_4a00(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_4A00) }
+    #[inline] pub unsafe fn set_unk_4a00(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_4A00, v) }
+    pub const OFFSET_UNK_4A04: usize = 0x4a04;
+    #[inline] pub unsafe fn unk_4a04(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_4A04) }
+    #[inline] pub unsafe fn set_unk_4a04(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_4A04, v) }
+}
+
 /// `daObjPipeBase_c` : `dActor_c`
 #[derive(Clone, Copy)]
 pub struct DaObjPipeBase { pub addr: u32 }
@@ -19366,6 +25443,1203 @@ impl DaObjPipeBase {
     pub const OFFSET_PLAYER_NO: usize = 0x5cd;
     #[inline] pub unsafe fn player_no(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_PLAYER_NO) }
     #[inline] pub unsafe fn set_player_no(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_PLAYER_NO, v) }
+}
+
+/// `daObjSeaweed_c` : `dEn_c`
+#[derive(Clone, Copy)]
+pub struct DaObjSeaweed { pub addr: u32 }
+impl DaObjSeaweed {
+    pub const SIZE: usize = 0x5c8;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
+}
+
+/// `daObjSnow_c`
+#[derive(Clone, Copy)]
+pub struct DaObjSnow { pub addr: u32 }
+impl DaObjSnow {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_538: usize = 0x538;
+    #[inline] pub unsafe fn unk_538(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_538) }
+    #[inline] pub unsafe fn set_unk_538(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_538, v) }
+    pub const OFFSET_UNK_540: usize = 0x540;
+    #[inline] pub unsafe fn unk_540(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_540) }
+    #[inline] pub unsafe fn set_unk_540(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_540, v) }
+    pub const OFFSET_UNK_544: usize = 0x544;
+    #[inline] pub unsafe fn unk_544(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_544) }
+    #[inline] pub unsafe fn set_unk_544(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_544, v) }
+    pub const OFFSET_UNK_17B6: usize = 0x17b6;
+    #[inline] pub unsafe fn unk_17b6(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_17B6) }
+    #[inline] pub unsafe fn set_unk_17b6(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_17B6, v) }
+    pub const OFFSET_UNK_17C0: usize = 0x17c0;
+    #[inline] pub unsafe fn unk_17c0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_17C0) }
+    #[inline] pub unsafe fn set_unk_17c0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_17C0, v) }
+    pub const OFFSET_UNK_17C4: usize = 0x17c4;
+    #[inline] pub unsafe fn unk_17c4(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_17C4) }
+    #[inline] pub unsafe fn set_unk_17c4(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_17C4, v) }
+}
+
+/// `daObjSparks_c`
+#[derive(Clone, Copy)]
+pub struct DaObjSparks { pub addr: u32 }
+impl DaObjSparks {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_538: usize = 0x538;
+    #[inline] pub unsafe fn unk_538(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_538) }
+    #[inline] pub unsafe fn set_unk_538(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_538, v) }
+    pub const OFFSET_UNK_540: usize = 0x540;
+    #[inline] pub unsafe fn unk_540(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_540) }
+    #[inline] pub unsafe fn set_unk_540(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_540, v) }
+    pub const OFFSET_UNK_12F8: usize = 0x12f8;
+    #[inline] pub unsafe fn unk_12f8(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_UNK_12F8) }
+    #[inline] pub unsafe fn set_unk_12f8(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_UNK_12F8, v) }
+    pub const OFFSET_UNK_12FC: usize = 0x12fc;
+    #[inline] pub unsafe fn unk_12fc(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_12FC) }
+    #[inline] pub unsafe fn set_unk_12fc(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_12FC, v) }
+    pub const OFFSET_UNK_1300: usize = 0x1300;
+    #[inline] pub unsafe fn unk_1300(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_1300) }
+    #[inline] pub unsafe fn set_unk_1300(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_1300, v) }
+    pub const OFFSET_UNK_1304: usize = 0x1304;
+    #[inline] pub unsafe fn unk_1304(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_1304) }
+    #[inline] pub unsafe fn set_unk_1304(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_1304, v) }
+}
+
+/// `daObjSpinAshiba_c`
+#[derive(Clone, Copy)]
+pub struct DaObjSpinAshiba { pub addr: u32 }
+impl DaObjSpinAshiba {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_4E0: usize = 0x4e0;
+    #[inline] pub unsafe fn unk_4e0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_4E0) }
+    #[inline] pub unsafe fn set_unk_4e0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_4E0, v) }
+}
+
+/// `daObjSpinChild_c` : `dActorState_c`
+#[derive(Clone, Copy)]
+pub struct DaObjSpinChild { pub addr: u32 }
+impl DaObjSpinChild {
+    pub const SIZE: usize = 0x4a18;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor_state(&self) -> DActorState { DActorState { addr: self.addr } }
+    pub const OFFSET_UNK_3DD: usize = 0x3dd;
+    #[inline] pub unsafe fn unk_3dd(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_3DD) }
+    #[inline] pub unsafe fn set_unk_3dd(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_3DD, v) }
+}
+
+/// `daObjSpinParent_c`
+#[derive(Clone, Copy)]
+pub struct DaObjSpinParent { pub addr: u32 }
+impl DaObjSpinParent {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_3B0: usize = 0x3b0;
+    #[inline] pub unsafe fn unk_3b0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3B0) }
+    #[inline] pub unsafe fn set_unk_3b0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3B0, v) }
+    pub const OFFSET_UNK_3D0: usize = 0x3d0;
+    #[inline] pub unsafe fn unk_3d0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3D0) }
+    #[inline] pub unsafe fn set_unk_3d0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3D0, v) }
+}
+
+/// `daPalmTree_c` : `dActor_c`
+#[derive(Clone, Copy)]
+pub struct DaPalmTree { pub addr: u32 }
+impl DaPalmTree {
+    pub const SIZE: usize = 0x560;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor(&self) -> DActor { DActor { addr: self.addr } }
+    pub const OFFSET_UNK_3B0: usize = 0x3b0;
+    #[inline] pub unsafe fn unk_3b0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3B0) }
+    #[inline] pub unsafe fn set_unk_3b0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3B0, v) }
+    pub const OFFSET_UNK_3B8: usize = 0x3b8;
+    #[inline] pub unsafe fn unk_3b8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3B8) }
+    #[inline] pub unsafe fn set_unk_3b8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3B8, v) }
+}
+
+/// `daRemoLineLift_c` : `dActorState_c`
+#[derive(Clone, Copy)]
+pub struct DaRemoLineLift { pub addr: u32 }
+impl DaRemoLineLift {
+    pub const SIZE: usize = 0x5f8;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor_state(&self) -> DActorState { DActorState { addr: self.addr } }
+    pub const OFFSET_BRRES_RESOURCE: usize = 0x3ec;
+    #[inline] pub unsafe fn brres_resource(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_BRRES_RESOURCE) }
+    #[inline] pub unsafe fn set_brres_resource(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_BRRES_RESOURCE, v) }
+    pub const OFFSET_CHANGE_MARK_ANIM: usize = 0x430;
+    #[inline] pub unsafe fn change_mark_anim(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_CHANGE_MARK_ANIM) }
+    #[inline] pub unsafe fn set_change_mark_anim(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_CHANGE_MARK_ANIM, v) }
+    pub const OFFSET_FOLLOW_ANIM: usize = 0x468;
+    #[inline] pub unsafe fn follow_anim(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_FOLLOW_ANIM) }
+    #[inline] pub unsafe fn set_follow_anim(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_FOLLOW_ANIM, v) }
+    pub const OFFSET_UNK_46C: usize = 0x46c;
+    #[inline] pub unsafe fn unk_46c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_46C) }
+    #[inline] pub unsafe fn set_unk_46c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_46C, v) }
+    pub const OFFSET_UNK_470: usize = 0x470;
+    #[inline] pub unsafe fn unk_470(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_470) }
+    #[inline] pub unsafe fn set_unk_470(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_470, v) }
+    pub const OFFSET_UNK_490: usize = 0x490;
+    #[inline] pub unsafe fn unk_490(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_490) }
+    #[inline] pub unsafe fn set_unk_490(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_490, v) }
+    pub const OFFSET_CHILD_LIST_HEAD: usize = 0x4a4;
+    #[inline] pub unsafe fn child_list_head(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_CHILD_LIST_HEAD) }
+    #[inline] pub unsafe fn set_child_list_head(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_CHILD_LIST_HEAD, v) }
+    pub const OFFSET_RIDE_LATCH: usize = 0x55e;
+    #[inline] pub unsafe fn ride_latch(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_RIDE_LATCH) }
+    #[inline] pub unsafe fn set_ride_latch(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_RIDE_LATCH, v) }
+    pub const OFFSET_SPEED_STEP: usize = 0x5e0;
+    #[inline] pub unsafe fn speed_step(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_SPEED_STEP) }
+    #[inline] pub unsafe fn set_speed_step(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_SPEED_STEP, v) }
+    pub const OFFSET_SPEED_ACCUMULATOR: usize = 0x5e4;
+    #[inline] pub unsafe fn speed_accumulator(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_SPEED_ACCUMULATOR) }
+    #[inline] pub unsafe fn set_speed_accumulator(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_SPEED_ACCUMULATOR, v) }
+    pub const OFFSET_HEIGHT_ACCUMULATOR: usize = 0x5e8;
+    #[inline] pub unsafe fn height_accumulator(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_HEIGHT_ACCUMULATOR) }
+    #[inline] pub unsafe fn set_height_accumulator(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_HEIGHT_ACCUMULATOR, v) }
+    pub const OFFSET_MARK_FLAG_A: usize = 0x5ec;
+    #[inline] pub unsafe fn mark_flag_a(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_MARK_FLAG_A) }
+    #[inline] pub unsafe fn set_mark_flag_a(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_MARK_FLAG_A, v) }
+    pub const OFFSET_MARK_FLAG_B: usize = 0x5ed;
+    #[inline] pub unsafe fn mark_flag_b(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_MARK_FLAG_B) }
+    #[inline] pub unsafe fn set_mark_flag_b(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_MARK_FLAG_B, v) }
+    pub const OFFSET_PLAYER: usize = 0x5ee;
+    #[inline] pub unsafe fn player(&self) -> i8 { platform::read_u8(self.addr as usize + Self::OFFSET_PLAYER) as i8 }
+    #[inline] pub unsafe fn set_player(&self, v: i8) { platform::write_u8(self.addr as usize + Self::OFFSET_PLAYER, v as u8) }
+    pub const OFFSET_PREV_PLAYER: usize = 0x5ef;
+    #[inline] pub unsafe fn prev_player(&self) -> i8 { platform::read_u8(self.addr as usize + Self::OFFSET_PREV_PLAYER) as i8 }
+    #[inline] pub unsafe fn set_prev_player(&self, v: i8) { platform::write_u8(self.addr as usize + Self::OFFSET_PREV_PLAYER, v as u8) }
+    pub const OFFSET_RIDER_MASK: usize = 0x5f0;
+    #[inline] pub unsafe fn rider_mask(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_RIDER_MASK) }
+    #[inline] pub unsafe fn set_rider_mask(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_RIDER_MASK, v) }
+    pub const OFFSET_COUNTDOWN: usize = 0x5f1;
+    #[inline] pub unsafe fn countdown(&self) -> i8 { platform::read_u8(self.addr as usize + Self::OFFSET_COUNTDOWN) as i8 }
+    #[inline] pub unsafe fn set_countdown(&self, v: i8) { platform::write_u8(self.addr as usize + Self::OFFSET_COUNTDOWN, v as u8) }
+    pub const OFFSET_RIDING_PLAYERS: usize = 0x5f2;
+    #[inline] pub unsafe fn riding_players(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_RIDING_PLAYERS) }
+    #[inline] pub unsafe fn set_riding_players(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_RIDING_PLAYERS, v) }
+}
+
+/// `daRemoconBalanceClinch_c` : `dActorState_c`
+#[derive(Clone, Copy)]
+pub struct DaRemoconBalanceClinch { pub addr: u32 }
+impl DaRemoconBalanceClinch {
+    pub const SIZE: usize = 0x3d0;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor_state(&self) -> DActorState { DActorState { addr: self.addr } }
+}
+
+/// `daRemoconBalance_c` : `daLiftRemoconMain_c`
+#[derive(Clone, Copy)]
+pub struct DaRemoconBalance { pub addr: u32 }
+impl DaRemoconBalance {
+    pub const SIZE: usize = 0x668;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_da_lift_remocon_main(&self) -> DaLiftRemoconMain { DaLiftRemoconMain { addr: self.addr } }
+    pub const OFFSET_VISIBLE_PART_LINK: usize = 0x454;
+    #[inline] pub unsafe fn visible_part_link(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_VISIBLE_PART_LINK) }
+    #[inline] pub unsafe fn set_visible_part_link(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_VISIBLE_PART_LINK, v) }
+    pub const OFFSET_VISIBLE_PART_LINK_OWNER: usize = 0x458;
+    #[inline] pub unsafe fn visible_part_link_owner(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_VISIBLE_PART_LINK_OWNER) }
+    #[inline] pub unsafe fn set_visible_part_link_owner(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_VISIBLE_PART_LINK_OWNER, v) }
+    pub const OFFSET_BOX_PART_LINK: usize = 0x45c;
+    #[inline] pub unsafe fn box_part_link(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_BOX_PART_LINK) }
+    #[inline] pub unsafe fn set_box_part_link(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_BOX_PART_LINK, v) }
+    pub const OFFSET_BOX_PART_LINK_OWNER: usize = 0x460;
+    #[inline] pub unsafe fn box_part_link_owner(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_BOX_PART_LINK_OWNER) }
+    #[inline] pub unsafe fn set_box_part_link_owner(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_BOX_PART_LINK_OWNER, v) }
+    pub const OFFSET_RESOURCE_ACCESSOR: usize = 0x468;
+    #[inline] pub fn resource_accessor_addr(&self) -> u32 { self.addr + Self::OFFSET_RESOURCE_ACCESSOR as u32 }
+    pub const OFFSET_BRRES_HOLDER: usize = 0x484;
+    #[inline] pub unsafe fn brres_holder(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_BRRES_HOLDER) }
+    #[inline] pub unsafe fn set_brres_holder(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_BRRES_HOLDER, v) }
+    pub const OFFSET_VISIBLE_PART: usize = 0x488;
+    #[inline] pub fn visible_part_addr(&self) -> u32 { self.addr + Self::OFFSET_VISIBLE_PART as u32 }
+    pub const OFFSET_BOX_PART: usize = 0x4c8;
+    #[inline] pub fn box_part_addr(&self) -> u32 { self.addr + Self::OFFSET_BOX_PART as u32 }
+    pub const OFFSET_LINE_PART: usize = 0x508;
+    #[inline] pub fn line_part_addr(&self) -> u32 { self.addr + Self::OFFSET_LINE_PART as u32 }
+    pub const OFFSET_ROPE_SOURCE: usize = 0x50c;
+    #[inline] pub unsafe fn rope_source(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_ROPE_SOURCE) }
+    #[inline] pub unsafe fn set_rope_source(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_ROPE_SOURCE, v) }
+    pub const OFFSET_VISIBLE_ANIM: usize = 0x548;
+    #[inline] pub unsafe fn visible_anim(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_VISIBLE_ANIM) }
+    #[inline] pub unsafe fn set_visible_anim(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_VISIBLE_ANIM, v) }
+    pub const OFFSET_ATTACH_ANIM_CONTROL: usize = 0x57c;
+    #[inline] pub unsafe fn attach_anim_control(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_ATTACH_ANIM_CONTROL) }
+    #[inline] pub unsafe fn set_attach_anim_control(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_ATTACH_ANIM_CONTROL, v) }
+    pub const OFFSET_VISIBLE_ANIM_BLOCK: usize = 0x580;
+    #[inline] pub unsafe fn visible_anim_block(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_VISIBLE_ANIM_BLOCK) }
+    #[inline] pub unsafe fn set_visible_anim_block(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_VISIBLE_ANIM_BLOCK, v) }
+    pub const OFFSET_UNK_584: usize = 0x584;
+    #[inline] pub unsafe fn unk_584(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_584) }
+    #[inline] pub unsafe fn set_unk_584(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_584, v) }
+    pub const OFFSET_UNK_588: usize = 0x588;
+    #[inline] pub unsafe fn unk_588(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_588) }
+    #[inline] pub unsafe fn set_unk_588(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_588, v) }
+    pub const OFFSET_UNK_5A8: usize = 0x5a8;
+    #[inline] pub unsafe fn unk_5a8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_5A8) }
+    #[inline] pub unsafe fn set_unk_5a8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_5A8, v) }
+    pub const OFFSET_BOX_ANIM_BLOCK: usize = 0x5ac;
+    #[inline] pub unsafe fn box_anim_block(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_BOX_ANIM_BLOCK) }
+    #[inline] pub unsafe fn set_box_anim_block(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_BOX_ANIM_BLOCK, v) }
+    pub const OFFSET_UNK_5B0: usize = 0x5b0;
+    #[inline] pub unsafe fn unk_5b0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_5B0) }
+    #[inline] pub unsafe fn set_unk_5b0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_5B0, v) }
+    pub const OFFSET_UNK_5B4: usize = 0x5b4;
+    #[inline] pub unsafe fn unk_5b4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_5B4) }
+    #[inline] pub unsafe fn set_unk_5b4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_5B4, v) }
+    pub const OFFSET_UNK_5D4: usize = 0x5d4;
+    #[inline] pub unsafe fn unk_5d4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_5D4) }
+    #[inline] pub unsafe fn set_unk_5d4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_5D4, v) }
+    pub const OFFSET_POSE_LATCHED: usize = 0x5d8;
+    #[inline] pub unsafe fn pose_latched(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_POSE_LATCHED) }
+    #[inline] pub unsafe fn set_pose_latched(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_POSE_LATCHED, v) }
+    pub const OFFSET_POSE_TARGET: usize = 0x5e6;
+    #[inline] pub unsafe fn pose_target(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_POSE_TARGET) }
+    #[inline] pub unsafe fn set_pose_target(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_POSE_TARGET, v) }
+    pub const OFFSET_SWAY_ENABLE: usize = 0x5e8;
+    #[inline] pub unsafe fn sway_enable(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_SWAY_ENABLE) }
+    #[inline] pub unsafe fn set_sway_enable(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_SWAY_ENABLE, v) }
+    pub const OFFSET_TARGET_ID: usize = 0x5ec;
+    #[inline] pub unsafe fn target_id(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_TARGET_ID) }
+    #[inline] pub unsafe fn set_target_id(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_TARGET_ID, v) }
+    pub const OFFSET_SPAWN_X: usize = 0x5f0;
+    #[inline] pub unsafe fn spawn_x(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_SPAWN_X) }
+    #[inline] pub unsafe fn set_spawn_x(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_SPAWN_X, v) }
+    pub const OFFSET_SPAWN_Y: usize = 0x5f4;
+    #[inline] pub unsafe fn spawn_y(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_SPAWN_Y) }
+    #[inline] pub unsafe fn set_spawn_y(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_SPAWN_Y, v) }
+    pub const OFFSET_SPAWN_Z: usize = 0x5f8;
+    #[inline] pub unsafe fn spawn_z(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_SPAWN_Z) }
+    #[inline] pub unsafe fn set_spawn_z(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_SPAWN_Z, v) }
+    pub const OFFSET_ATTACH_X: usize = 0x5fc;
+    #[inline] pub unsafe fn attach_x(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_ATTACH_X) }
+    #[inline] pub unsafe fn set_attach_x(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_ATTACH_X, v) }
+    pub const OFFSET_ATTACH_Y: usize = 0x600;
+    #[inline] pub unsafe fn attach_y(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_ATTACH_Y) }
+    #[inline] pub unsafe fn set_attach_y(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_ATTACH_Y, v) }
+    pub const OFFSET_ATTACH_Z: usize = 0x604;
+    #[inline] pub unsafe fn attach_z(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_ATTACH_Z) }
+    #[inline] pub unsafe fn set_attach_z(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_ATTACH_Z, v) }
+    pub const OFFSET_RIDE_GATE_TIMER: usize = 0x608;
+    #[inline] pub unsafe fn ride_gate_timer(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_RIDE_GATE_TIMER) }
+    #[inline] pub unsafe fn set_ride_gate_timer(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_RIDE_GATE_TIMER, v) }
+    pub const OFFSET_ATTACH_ANIM_PHASE: usize = 0x60c;
+    #[inline] pub unsafe fn attach_anim_phase(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_ATTACH_ANIM_PHASE) }
+    #[inline] pub unsafe fn set_attach_anim_phase(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_ATTACH_ANIM_PHASE, v) }
+    pub const OFFSET_RIDE_TICK_COUNT: usize = 0x610;
+    #[inline] pub unsafe fn ride_tick_count(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_RIDE_TICK_COUNT) }
+    #[inline] pub unsafe fn set_ride_tick_count(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_RIDE_TICK_COUNT, v) }
+    pub const OFFSET_RIDER_COUNT_PREV: usize = 0x614;
+    #[inline] pub unsafe fn rider_count_prev(&self) -> i8 { platform::read_u8(self.addr as usize + Self::OFFSET_RIDER_COUNT_PREV) as i8 }
+    #[inline] pub unsafe fn set_rider_count_prev(&self, v: i8) { platform::write_u8(self.addr as usize + Self::OFFSET_RIDER_COUNT_PREV, v as u8) }
+    pub const OFFSET_RIDERS_SEEN: usize = 0x618;
+    #[inline] pub fn riders_seen_addr(&self) -> u32 { self.addr + Self::OFFSET_RIDERS_SEEN as u32 }
+    pub const OFFSET_UNK_628: usize = 0x628;
+    #[inline] pub unsafe fn unk_628(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_628) }
+    #[inline] pub unsafe fn set_unk_628(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_628, v) }
+    pub const OFFSET_UNK_62C: usize = 0x62c;
+    #[inline] pub unsafe fn unk_62c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_62C) }
+    #[inline] pub unsafe fn set_unk_62c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_62C, v) }
+    pub const OFFSET_TARGET_HEIGHT: usize = 0x630;
+    #[inline] pub unsafe fn target_height(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_TARGET_HEIGHT) }
+    #[inline] pub unsafe fn set_target_height(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_TARGET_HEIGHT, v) }
+    pub const OFFSET_ATTACH_SCALE: usize = 0x634;
+    #[inline] pub unsafe fn attach_scale(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_ATTACH_SCALE) }
+    #[inline] pub unsafe fn set_attach_scale(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_ATTACH_SCALE, v) }
+    pub const OFFSET_PREVIOUS_LEAN: usize = 0x638;
+    #[inline] pub unsafe fn previous_lean(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_PREVIOUS_LEAN) }
+    #[inline] pub unsafe fn set_previous_lean(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_PREVIOUS_LEAN, v) }
+    pub const OFFSET_VARIANT: usize = 0x63c;
+    #[inline] pub unsafe fn variant(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_VARIANT) }
+    #[inline] pub unsafe fn set_variant(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_VARIANT, v) }
+    pub const OFFSET_HEIGHT_PENDING: usize = 0x640;
+    #[inline] pub unsafe fn height_pending(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_HEIGHT_PENDING) }
+    #[inline] pub unsafe fn set_height_pending(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_HEIGHT_PENDING, v) }
+    pub const OFFSET_CONTACT_HIT: usize = 0x644;
+    #[inline] pub unsafe fn contact_hit(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_CONTACT_HIT) }
+    #[inline] pub unsafe fn set_contact_hit(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_CONTACT_HIT, v) }
+    pub const OFFSET_ACHIEVEMENT_PENDING: usize = 0x648;
+    #[inline] pub unsafe fn achievement_pending(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_ACHIEVEMENT_PENDING) }
+    #[inline] pub unsafe fn set_achievement_pending(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_ACHIEVEMENT_PENDING, v) }
+    pub const OFFSET_CONTACT_COOLDOWN: usize = 0x64c;
+    #[inline] pub unsafe fn contact_cooldown(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_CONTACT_COOLDOWN) }
+    #[inline] pub unsafe fn set_contact_cooldown(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_CONTACT_COOLDOWN, v) }
+    pub const OFFSET_SWAY_ANGLE: usize = 0x650;
+    #[inline] pub unsafe fn sway_angle(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_SWAY_ANGLE) as i16 }
+    #[inline] pub unsafe fn set_sway_angle(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_SWAY_ANGLE, v as u16) }
+    pub const OFFSET_TIRE_ANGLE: usize = 0x656;
+    #[inline] pub unsafe fn tire_angle(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_TIRE_ANGLE) as i16 }
+    #[inline] pub unsafe fn set_tire_angle(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_TIRE_ANGLE, v as u16) }
+    pub const OFFSET_ROLL_ANGLE: usize = 0x658;
+    #[inline] pub unsafe fn roll_angle(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_ROLL_ANGLE) as i16 }
+    #[inline] pub unsafe fn set_roll_angle(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_ROLL_ANGLE, v as u16) }
+    pub const OFFSET_POSE_HOLD_TIMER: usize = 0x65a;
+    #[inline] pub unsafe fn pose_hold_timer(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_POSE_HOLD_TIMER) }
+    #[inline] pub unsafe fn set_pose_hold_timer(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_POSE_HOLD_TIMER, v) }
+    pub const OFFSET_SETTLE_PHASE: usize = 0x65c;
+    #[inline] pub unsafe fn settle_phase(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_SETTLE_PHASE) }
+    #[inline] pub unsafe fn set_settle_phase(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_SETTLE_PHASE, v) }
+    pub const OFFSET_RIDE_ACTIVE: usize = 0x65d;
+    #[inline] pub unsafe fn ride_active(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_RIDE_ACTIVE) }
+    #[inline] pub unsafe fn set_ride_active(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_RIDE_ACTIVE, v) }
+    pub const OFFSET_REQUIRED_RIDER_COUNT: usize = 0x65e;
+    #[inline] pub unsafe fn required_rider_count(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_REQUIRED_RIDER_COUNT) }
+    #[inline] pub unsafe fn set_required_rider_count(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_REQUIRED_RIDER_COUNT, v) }
+    pub const OFFSET_UNK_662: usize = 0x662;
+    #[inline] pub unsafe fn unk_662(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_662) }
+    #[inline] pub unsafe fn set_unk_662(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_662, v) }
+    pub const OFFSET_FLASH_TIMER: usize = 0x663;
+    #[inline] pub unsafe fn flash_timer(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_FLASH_TIMER) }
+    #[inline] pub unsafe fn set_flash_timer(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_FLASH_TIMER, v) }
+    pub const OFFSET_SWAY_DIR: usize = 0x664;
+    #[inline] pub unsafe fn sway_dir(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_SWAY_DIR) }
+    #[inline] pub unsafe fn set_sway_dir(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_SWAY_DIR, v) }
+    pub const OFFSET_FLASH_FLAGS: usize = 0x665;
+    #[inline] pub unsafe fn flash_flags(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_FLASH_FLAGS) }
+    #[inline] pub unsafe fn set_flash_flags(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_FLASH_FLAGS, v) }
+}
+
+/// `daRiverBarrel_c` : `dActorState_c`
+#[derive(Clone, Copy)]
+pub struct DaRiverBarrel { pub addr: u32 }
+impl DaRiverBarrel {
+    pub const SIZE: usize = 0x3d0;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor_state(&self) -> DActorState { DActorState { addr: self.addr } }
+}
+
+/// `daRotBlockFullChika_c` : `daRotBlock_c`
+#[derive(Clone, Copy)]
+pub struct DaRotBlockFullChika { pub addr: u32 }
+impl DaRotBlockFullChika {
+    pub const SIZE: usize = 0x570;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_da_rot_block(&self) -> DaRotBlock { DaRotBlock { addr: self.addr } }
+    pub const OFFSET_RESOURCE: usize = 0x4fc;
+    #[inline] pub unsafe fn resource(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_RESOURCE) }
+    #[inline] pub unsafe fn set_resource(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_RESOURCE, v) }
+    pub const OFFSET_UNK_540: usize = 0x540;
+    #[inline] pub unsafe fn unk_540(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_540) }
+    #[inline] pub unsafe fn set_unk_540(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_540, v) }
+    pub const OFFSET_UNK_544: usize = 0x544;
+    #[inline] pub unsafe fn unk_544(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_544) }
+    #[inline] pub unsafe fn set_unk_544(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_544, v) }
+    pub const OFFSET_UNK_548: usize = 0x548;
+    #[inline] pub unsafe fn unk_548(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_548) }
+    #[inline] pub unsafe fn set_unk_548(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_548, v) }
+    pub const OFFSET_UNK_568: usize = 0x568;
+    #[inline] pub unsafe fn unk_568(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_568) }
+    #[inline] pub unsafe fn set_unk_568(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_568, v) }
+}
+
+/// `daRotBlockFullColor_c` : `daRotBlock_c`
+#[derive(Clone, Copy)]
+pub struct DaRotBlockFullColor { pub addr: u32 }
+impl DaRotBlockFullColor {
+    pub const SIZE: usize = 0x4a38;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_da_rot_block(&self) -> DaRotBlock { DaRotBlock { addr: self.addr } }
+    pub const OFFSET_ROTATED_POS: usize = 0x4a1c;
+    #[inline] pub fn rotated_pos(&self) -> Vec3 { Vec3 { addr: self.addr + Self::OFFSET_ROTATED_POS as u32 } }
+    pub const OFFSET_PUBLISHED_ANGLE: usize = 0x4a28;
+    #[inline] pub unsafe fn published_angle(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_PUBLISHED_ANGLE) }
+    #[inline] pub unsafe fn set_published_angle(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_PUBLISHED_ANGLE, v) }
+    pub const OFFSET_OFFSET_X: usize = 0x4a30;
+    #[inline] pub unsafe fn offset_x(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_OFFSET_X) }
+    #[inline] pub unsafe fn set_offset_x(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_OFFSET_X, v) }
+    pub const OFFSET_OFFSET_Z: usize = 0x4a34;
+    #[inline] pub unsafe fn offset_z(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_OFFSET_Z) }
+    #[inline] pub unsafe fn set_offset_z(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_OFFSET_Z, v) }
+}
+
+/// `daRotBlockFullKinoko_c` : `daRotBlock_c`
+#[derive(Clone, Copy)]
+pub struct DaRotBlockFullKinoko { pub addr: u32 }
+impl DaRotBlockFullKinoko {
+    pub const SIZE: usize = 0x510;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_da_rot_block(&self) -> DaRotBlock { DaRotBlock { addr: self.addr } }
+    pub const OFFSET_RESOURCE: usize = 0x4fc;
+    #[inline] pub unsafe fn resource(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_RESOURCE) }
+    #[inline] pub unsafe fn set_resource(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_RESOURCE, v) }
+}
+
+/// `daRotBlock_c` : `dActorState_c`
+#[derive(Clone, Copy)]
+pub struct DaRotBlock { pub addr: u32 }
+impl DaRotBlock {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor_state(&self) -> DActorState { DActorState { addr: self.addr } }
+    pub const OFFSET_UNK_4D0: usize = 0x4d0;
+    #[inline] pub unsafe fn unk_4d0(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_4D0) }
+    #[inline] pub unsafe fn set_unk_4d0(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_4D0, v) }
+    pub const OFFSET_UNK_4D4: usize = 0x4d4;
+    #[inline] pub unsafe fn unk_4d4(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_4D4) }
+    #[inline] pub unsafe fn set_unk_4d4(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_4D4, v) }
+    pub const OFFSET_UNK_4D8: usize = 0x4d8;
+    #[inline] pub unsafe fn unk_4d8(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_4D8) }
+    #[inline] pub unsafe fn set_unk_4d8(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_4D8, v) }
+    pub const OFFSET_UNK_4DC: usize = 0x4dc;
+    #[inline] pub unsafe fn unk_4dc(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_4DC) }
+    #[inline] pub unsafe fn set_unk_4dc(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_4DC, v) }
+}
+
+/// `daRotDokanCannon_c` : `dActorState_c`
+#[derive(Clone, Copy)]
+pub struct DaRotDokanCannon { pub addr: u32 }
+impl DaRotDokanCannon {
+    pub const SIZE: usize = 0xa08;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor_state(&self) -> DActorState { DActorState { addr: self.addr } }
+    pub const OFFSET_IFACE_VTABLE: usize = 0x3d0;
+    #[inline] pub unsafe fn iface_vtable(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_IFACE_VTABLE) }
+    #[inline] pub unsafe fn set_iface_vtable(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_IFACE_VTABLE, v) }
+    pub const OFFSET_IFACE_SELF: usize = 0x3d4;
+    #[inline] pub unsafe fn iface_self(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_IFACE_SELF) }
+    #[inline] pub unsafe fn set_iface_self(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_IFACE_SELF, v) }
+    pub const OFFSET_RES_ACCESSOR_A: usize = 0x3d8;
+    #[inline] pub fn res_accessor_a_addr(&self) -> u32 { self.addr + Self::OFFSET_RES_ACCESSOR_A as u32 }
+    pub const OFFSET_RES_ACCESSOR_B: usize = 0x3f4;
+    #[inline] pub fn res_accessor_b_addr(&self) -> u32 { self.addr + Self::OFFSET_RES_ACCESSOR_B as u32 }
+    pub const OFFSET_ROT_LARGE_BRRES: usize = 0x410;
+    #[inline] pub unsafe fn rot_large_brres(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_ROT_LARGE_BRRES) }
+    #[inline] pub unsafe fn set_rot_large_brres(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_ROT_LARGE_BRRES, v) }
+    pub const OFFSET_OBJ_DOKAN_BRRES: usize = 0x414;
+    #[inline] pub unsafe fn obj_dokan_brres(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_OBJ_DOKAN_BRRES) }
+    #[inline] pub unsafe fn set_obj_dokan_brres(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_OBJ_DOKAN_BRRES, v) }
+    pub const OFFSET_ROT_LARGE_MODEL: usize = 0x418;
+    #[inline] pub fn rot_large_model_addr(&self) -> u32 { self.addr + Self::OFFSET_ROT_LARGE_MODEL as u32 }
+    pub const OFFSET_OBJ_DOKAN_MODEL_A: usize = 0x458;
+    #[inline] pub fn obj_dokan_model_a_addr(&self) -> u32 { self.addr + Self::OFFSET_OBJ_DOKAN_MODEL_A as u32 }
+    pub const OFFSET_OBJ_DOKAN_MODEL_B: usize = 0x498;
+    #[inline] pub fn obj_dokan_model_b_addr(&self) -> u32 { self.addr + Self::OFFSET_OBJ_DOKAN_MODEL_B as u32 }
+    pub const OFFSET_ARM_RECORDS: usize = 0x4d8;
+    #[inline] pub fn arm_records_addr(&self) -> u32 { self.addr + Self::OFFSET_ARM_RECORDS as u32 }
+    pub const OFFSET_ARM_SCALE_PUBLISHED: usize = 0x94c;
+    #[inline] pub unsafe fn arm_scale_published(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_ARM_SCALE_PUBLISHED) }
+    #[inline] pub unsafe fn set_arm_scale_published(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_ARM_SCALE_PUBLISHED, v) }
+    pub const OFFSET_ARM_SCALE_PREVIOUS: usize = 0x950;
+    #[inline] pub unsafe fn arm_scale_previous(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_ARM_SCALE_PREVIOUS) }
+    #[inline] pub unsafe fn set_arm_scale_previous(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_ARM_SCALE_PREVIOUS, v) }
+    pub const OFFSET_UNK_954: usize = 0x954;
+    #[inline] pub unsafe fn unk_954(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_954) }
+    #[inline] pub unsafe fn set_unk_954(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_954, v) }
+    pub const OFFSET_GUN_UPPER_X: usize = 0x958;
+    #[inline] pub unsafe fn gun_upper_x(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_GUN_UPPER_X) }
+    #[inline] pub unsafe fn set_gun_upper_x(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_GUN_UPPER_X, v) }
+    pub const OFFSET_GUN_UPPER_Y: usize = 0x95c;
+    #[inline] pub unsafe fn gun_upper_y(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_GUN_UPPER_Y) }
+    #[inline] pub unsafe fn set_gun_upper_y(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_GUN_UPPER_Y, v) }
+    pub const OFFSET_GUN_LEFT_X: usize = 0x968;
+    #[inline] pub unsafe fn gun_left_x(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_GUN_LEFT_X) }
+    #[inline] pub unsafe fn set_gun_left_x(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_GUN_LEFT_X, v) }
+    pub const OFFSET_GUN_LEFT_Y: usize = 0x96c;
+    #[inline] pub unsafe fn gun_left_y(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_GUN_LEFT_Y) }
+    #[inline] pub unsafe fn set_gun_left_y(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_GUN_LEFT_Y, v) }
+    pub const OFFSET_GUN_RIGHT_X: usize = 0x970;
+    #[inline] pub unsafe fn gun_right_x(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_GUN_RIGHT_X) }
+    #[inline] pub unsafe fn set_gun_right_x(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_GUN_RIGHT_X, v) }
+    pub const OFFSET_GUN_RIGHT_Y: usize = 0x974;
+    #[inline] pub unsafe fn gun_right_y(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_GUN_RIGHT_Y) }
+    #[inline] pub unsafe fn set_gun_right_y(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_GUN_RIGHT_Y, v) }
+    pub const OFFSET_ANCHOR_X: usize = 0x978;
+    #[inline] pub unsafe fn anchor_x(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_ANCHOR_X) }
+    #[inline] pub unsafe fn set_anchor_x(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_ANCHOR_X, v) }
+    pub const OFFSET_ANCHOR_Y: usize = 0x97c;
+    #[inline] pub unsafe fn anchor_y(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_ANCHOR_Y) }
+    #[inline] pub unsafe fn set_anchor_y(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_ANCHOR_Y, v) }
+    pub const OFFSET_ANCHOR_Z: usize = 0x980;
+    #[inline] pub unsafe fn anchor_z(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_ANCHOR_Z) }
+    #[inline] pub unsafe fn set_anchor_z(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_ANCHOR_Z, v) }
+    pub const OFFSET_BURST_A_X: usize = 0x984;
+    #[inline] pub unsafe fn burst_a_x(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_BURST_A_X) }
+    #[inline] pub unsafe fn set_burst_a_x(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_BURST_A_X, v) }
+    pub const OFFSET_BURST_A_Y: usize = 0x988;
+    #[inline] pub unsafe fn burst_a_y(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_BURST_A_Y) }
+    #[inline] pub unsafe fn set_burst_a_y(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_BURST_A_Y, v) }
+    pub const OFFSET_BURST_B_X: usize = 0x990;
+    #[inline] pub unsafe fn burst_b_x(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_BURST_B_X) }
+    #[inline] pub unsafe fn set_burst_b_x(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_BURST_B_X, v) }
+    pub const OFFSET_BURST_B_Y: usize = 0x994;
+    #[inline] pub unsafe fn burst_b_y(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_BURST_B_Y) }
+    #[inline] pub unsafe fn set_burst_b_y(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_BURST_B_Y, v) }
+    pub const OFFSET_BURST_C_X: usize = 0x99c;
+    #[inline] pub unsafe fn burst_c_x(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_BURST_C_X) }
+    #[inline] pub unsafe fn set_burst_c_x(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_BURST_C_X, v) }
+    pub const OFFSET_BURST_C_Y: usize = 0x9a0;
+    #[inline] pub unsafe fn burst_c_y(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_BURST_C_Y) }
+    #[inline] pub unsafe fn set_burst_c_y(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_BURST_C_Y, v) }
+    pub const OFFSET_ARM_SCALE_A: usize = 0x9a8;
+    #[inline] pub unsafe fn arm_scale_a(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_ARM_SCALE_A) }
+    #[inline] pub unsafe fn set_arm_scale_a(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_ARM_SCALE_A, v) }
+    pub const OFFSET_ARM_SCALE_B: usize = 0x9ac;
+    #[inline] pub unsafe fn arm_scale_b(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_ARM_SCALE_B) }
+    #[inline] pub unsafe fn set_arm_scale_b(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_ARM_SCALE_B, v) }
+    pub const OFFSET_SCALE_RING: usize = 0x9b8;
+    #[inline] pub fn scale_ring_addr(&self) -> u32 { self.addr + Self::OFFSET_SCALE_RING as u32 }
+    pub const OFFSET_ARMED: usize = 0x9cc;
+    #[inline] pub unsafe fn armed(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_ARMED) }
+    #[inline] pub unsafe fn set_armed(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_ARMED, v) }
+    pub const OFFSET_COUNTDOWN: usize = 0x9d0;
+    #[inline] pub unsafe fn countdown(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_COUNTDOWN) }
+    #[inline] pub unsafe fn set_countdown(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_COUNTDOWN, v) }
+    pub const OFFSET_YAW: usize = 0x9d4;
+    #[inline] pub unsafe fn yaw(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_YAW) as i16 }
+    #[inline] pub unsafe fn set_yaw(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_YAW, v as u16) }
+    pub const OFFSET_BASE_ANGLE: usize = 0x9d6;
+    #[inline] pub unsafe fn base_angle(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_BASE_ANGLE) as i16 }
+    #[inline] pub unsafe fn set_base_angle(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_BASE_ANGLE, v as u16) }
+    pub const OFFSET_ARM_ANGLE_1: usize = 0x9da;
+    #[inline] pub unsafe fn arm_angle_1(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_ARM_ANGLE_1) }
+    #[inline] pub unsafe fn set_arm_angle_1(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_ARM_ANGLE_1, v) }
+    pub const OFFSET_ARM_ANGLE_2: usize = 0x9dc;
+    #[inline] pub unsafe fn arm_angle_2(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_ARM_ANGLE_2) }
+    #[inline] pub unsafe fn set_arm_angle_2(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_ARM_ANGLE_2, v) }
+    pub const OFFSET_ARM_ANGLE_3: usize = 0x9de;
+    #[inline] pub unsafe fn arm_angle_3(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_ARM_ANGLE_3) }
+    #[inline] pub unsafe fn set_arm_angle_3(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_ARM_ANGLE_3, v) }
+    pub const OFFSET_ARM_ANGLE_4: usize = 0x9e0;
+    #[inline] pub unsafe fn arm_angle_4(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_ARM_ANGLE_4) }
+    #[inline] pub unsafe fn set_arm_angle_4(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_ARM_ANGLE_4, v) }
+    pub const OFFSET_ARM_SWEEP: usize = 0x9e2;
+    #[inline] pub unsafe fn arm_sweep(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_ARM_SWEEP) as i16 }
+    #[inline] pub unsafe fn set_arm_sweep(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_ARM_SWEEP, v as u16) }
+    pub const OFFSET_PHASE: usize = 0x9e4;
+    #[inline] pub unsafe fn phase(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_PHASE) }
+    #[inline] pub unsafe fn set_phase(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_PHASE, v) }
+    pub const OFFSET_LEVEL: usize = 0x9e8;
+    #[inline] pub unsafe fn level(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_LEVEL) }
+    #[inline] pub unsafe fn set_level(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_LEVEL, v) }
+    pub const OFFSET_SELECTED_ARM: usize = 0x9ec;
+    #[inline] pub unsafe fn selected_arm(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_SELECTED_ARM) }
+    #[inline] pub unsafe fn set_selected_arm(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_SELECTED_ARM, v) }
+    pub const OFFSET_ARM_A_DONE: usize = 0x9f0;
+    #[inline] pub unsafe fn arm_a_done(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_ARM_A_DONE) }
+    #[inline] pub unsafe fn set_arm_a_done(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_ARM_A_DONE, v) }
+    pub const OFFSET_ARM_B_DONE: usize = 0x9f4;
+    #[inline] pub unsafe fn arm_b_done(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_ARM_B_DONE) }
+    #[inline] pub unsafe fn set_arm_b_done(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_ARM_B_DONE, v) }
+    pub const OFFSET_DIRECTION: usize = 0x9f8;
+    #[inline] pub unsafe fn direction(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_DIRECTION) }
+    #[inline] pub unsafe fn set_direction(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_DIRECTION, v) }
+    pub const OFFSET_UNK_9FC: usize = 0x9fc;
+    #[inline] pub unsafe fn unk_9fc(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_9FC) }
+    #[inline] pub unsafe fn set_unk_9fc(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_9FC, v) }
+    pub const OFFSET_MODE: usize = 0xa04;
+    #[inline] pub unsafe fn mode(&self) -> i8 { platform::read_u8(self.addr as usize + Self::OFFSET_MODE) as i8 }
+    #[inline] pub unsafe fn set_mode(&self, v: i8) { platform::write_u8(self.addr as usize + Self::OFFSET_MODE, v as u8) }
+    pub const OFFSET_PART_MASK: usize = 0xa05;
+    #[inline] pub unsafe fn part_mask(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_PART_MASK) }
+    #[inline] pub unsafe fn set_part_mask(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_PART_MASK, v) }
+    pub const OFFSET_STYLE: usize = 0xa06;
+    #[inline] pub unsafe fn style(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_STYLE) }
+    #[inline] pub unsafe fn set_style(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_STYLE, v) }
+    pub const OFFSET_RING_INDEX: usize = 0xa07;
+    #[inline] pub unsafe fn ring_index(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_RING_INDEX) }
+    #[inline] pub unsafe fn set_ring_index(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_RING_INDEX, v) }
+}
+
+/// `daRotDokan_c` : `dActorState_c`
+#[derive(Clone, Copy)]
+pub struct DaRotDokan { pub addr: u32 }
+impl DaRotDokan {
+    pub const SIZE: usize = 0x500;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor_state(&self) -> DActorState { DActorState { addr: self.addr } }
+    pub const OFFSET_UNK_3EC: usize = 0x3ec;
+    #[inline] pub unsafe fn unk_3ec(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3EC) }
+    #[inline] pub unsafe fn set_unk_3ec(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3EC, v) }
+    pub const OFFSET_UNK_3FC: usize = 0x3fc;
+    #[inline] pub unsafe fn unk_3fc(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3FC) }
+    #[inline] pub unsafe fn set_unk_3fc(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3FC, v) }
+    pub const OFFSET_UNK_400: usize = 0x400;
+    #[inline] pub unsafe fn unk_400(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_UNK_400) }
+    #[inline] pub unsafe fn set_unk_400(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_UNK_400, v) }
+    pub const OFFSET_UNK_4E8: usize = 0x4e8;
+    #[inline] pub unsafe fn unk_4e8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_4E8) }
+    #[inline] pub unsafe fn set_unk_4e8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_4E8, v) }
+    pub const OFFSET_UNK_4EC: usize = 0x4ec;
+    #[inline] pub unsafe fn unk_4ec(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_4EC) }
+    #[inline] pub unsafe fn set_unk_4ec(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_4EC, v) }
+    pub const OFFSET_UNK_4F0: usize = 0x4f0;
+    #[inline] pub unsafe fn unk_4f0(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_4F0) as i16 }
+    #[inline] pub unsafe fn set_unk_4f0(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_4F0, v as u16) }
+    pub const OFFSET_UNK_4F2: usize = 0x4f2;
+    #[inline] pub unsafe fn unk_4f2(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_4F2) as i16 }
+    #[inline] pub unsafe fn set_unk_4f2(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_4F2, v as u16) }
+    pub const OFFSET_UNK_4F4: usize = 0x4f4;
+    #[inline] pub unsafe fn unk_4f4(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_4F4) }
+    #[inline] pub unsafe fn set_unk_4f4(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_4F4, v) }
+    pub const OFFSET_UNK_4F8: usize = 0x4f8;
+    #[inline] pub unsafe fn unk_4f8(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_UNK_4F8) }
+    #[inline] pub unsafe fn set_unk_4f8(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_UNK_4F8, v) }
+}
+
+/// `daSinkDokan_Right_c`
+#[derive(Clone, Copy)]
+pub struct DaSinkDokanRight { pub addr: u32 }
+impl DaSinkDokanRight {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_64C: usize = 0x64c;
+    #[inline] pub unsafe fn unk_64c(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_64C) }
+    #[inline] pub unsafe fn set_unk_64c(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_64C, v) }
+}
+
+/// `daSinkDokan_Up_c`
+#[derive(Clone, Copy)]
+pub struct DaSinkDokanUp { pub addr: u32 }
+impl DaSinkDokanUp {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_550: usize = 0x550;
+    #[inline] pub unsafe fn unk_550(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_550) }
+    #[inline] pub unsafe fn set_unk_550(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_550, v) }
+    pub const OFFSET_UNK_63C: usize = 0x63c;
+    #[inline] pub unsafe fn unk_63c(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_UNK_63C) }
+    #[inline] pub unsafe fn set_unk_63c(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_UNK_63C, v) }
+    pub const OFFSET_UNK_644: usize = 0x644;
+    #[inline] pub unsafe fn unk_644(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_644) }
+    #[inline] pub unsafe fn set_unk_644(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_644, v) }
+    pub const OFFSET_UNK_648: usize = 0x648;
+    #[inline] pub unsafe fn unk_648(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_648) }
+    #[inline] pub unsafe fn set_unk_648(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_648, v) }
+    pub const OFFSET_UNK_64C: usize = 0x64c;
+    #[inline] pub unsafe fn unk_64c(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_64C) }
+    #[inline] pub unsafe fn set_unk_64c(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_64C, v) }
+}
+
+/// `daSinkDokan_c`
+#[derive(Clone, Copy)]
+pub struct DaSinkDokan { pub addr: u32 }
+impl DaSinkDokan {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_3B0: usize = 0x3b0;
+    #[inline] pub unsafe fn unk_3b0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3B0) }
+    #[inline] pub unsafe fn set_unk_3b0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3B0, v) }
+    pub const OFFSET_UNK_54C: usize = 0x54c;
+    #[inline] pub unsafe fn unk_54c(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_54C) }
+    #[inline] pub unsafe fn set_unk_54c(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_54C, v) }
+    pub const OFFSET_UNK_550: usize = 0x550;
+    #[inline] pub unsafe fn unk_550(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_550) }
+    #[inline] pub unsafe fn set_unk_550(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_550, v) }
+    pub const OFFSET_UNK_554: usize = 0x554;
+    #[inline] pub unsafe fn unk_554(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_554) }
+    #[inline] pub unsafe fn set_unk_554(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_554, v) }
+    pub const OFFSET_UNK_63C: usize = 0x63c;
+    #[inline] pub unsafe fn unk_63c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_63C) }
+    #[inline] pub unsafe fn set_unk_63c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_63C, v) }
+    pub const OFFSET_UNK_640: usize = 0x640;
+    #[inline] pub unsafe fn unk_640(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_640) }
+    #[inline] pub unsafe fn set_unk_640(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_640, v) }
+    pub const OFFSET_UNK_644: usize = 0x644;
+    #[inline] pub unsafe fn unk_644(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_644) }
+    #[inline] pub unsafe fn set_unk_644(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_644, v) }
+    pub const OFFSET_UNK_648: usize = 0x648;
+    #[inline] pub unsafe fn unk_648(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_648) }
+    #[inline] pub unsafe fn set_unk_648(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_648, v) }
+    pub const OFFSET_UNK_650: usize = 0x650;
+    #[inline] pub unsafe fn unk_650(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_650) }
+    #[inline] pub unsafe fn set_unk_650(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_650, v) }
+    pub const OFFSET_UNK_652: usize = 0x652;
+    #[inline] pub unsafe fn unk_652(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_652) }
+    #[inline] pub unsafe fn set_unk_652(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_652, v) }
+}
+
+/// `daSlideBlock_c`
+#[derive(Clone, Copy)]
+pub struct DaSlideBlock { pub addr: u32 }
+impl DaSlideBlock {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_164: usize = 0x164;
+    #[inline] pub unsafe fn unk_164(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_164) }
+    #[inline] pub unsafe fn set_unk_164(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_164, v) }
+    pub const OFFSET_UNK_168: usize = 0x168;
+    #[inline] pub unsafe fn unk_168(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_168) }
+    #[inline] pub unsafe fn set_unk_168(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_168, v) }
+    pub const OFFSET_UNK_16C: usize = 0x16c;
+    #[inline] pub unsafe fn unk_16c(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_16C) }
+    #[inline] pub unsafe fn set_unk_16c(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_16C, v) }
+    pub const OFFSET_UNK_170: usize = 0x170;
+    #[inline] pub unsafe fn unk_170(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_170) }
+    #[inline] pub unsafe fn set_unk_170(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_170, v) }
+    pub const OFFSET_BRRES_RESOURCE: usize = 0x3ec;
+    #[inline] pub unsafe fn brres_resource(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_BRRES_RESOURCE) }
+    #[inline] pub unsafe fn set_brres_resource(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_BRRES_RESOURCE, v) }
+    pub const OFFSET_CLIP_HANDLE: usize = 0x430;
+    #[inline] pub unsafe fn clip_handle(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_CLIP_HANDLE) }
+    #[inline] pub unsafe fn set_clip_handle(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_CLIP_HANDLE, v) }
+    pub const OFFSET_LANDING_LATCH: usize = 0x460;
+    #[inline] pub unsafe fn landing_latch(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_LANDING_LATCH) }
+    #[inline] pub unsafe fn set_landing_latch(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_LANDING_LATCH, v) }
+    pub const OFFSET_HALF_EXTENT_X: usize = 0x464;
+    #[inline] pub unsafe fn half_extent_x(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_HALF_EXTENT_X) }
+    #[inline] pub unsafe fn set_half_extent_x(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_HALF_EXTENT_X, v) }
+    pub const OFFSET_HALF_EXTENT_Y: usize = 0x468;
+    #[inline] pub unsafe fn half_extent_y(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_HALF_EXTENT_Y) }
+    #[inline] pub unsafe fn set_half_extent_y(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_HALF_EXTENT_Y, v) }
+    pub const OFFSET_COLLISION_RECORD_A: usize = 0x46c;
+    #[inline] pub unsafe fn collision_record_a(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_COLLISION_RECORD_A) }
+    #[inline] pub unsafe fn set_collision_record_a(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_COLLISION_RECORD_A, v) }
+    pub const OFFSET_UNK_470: usize = 0x470;
+    #[inline] pub unsafe fn unk_470(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_UNK_470) }
+    #[inline] pub unsafe fn set_unk_470(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_UNK_470, v) }
+    pub const OFFSET_UNK_474: usize = 0x474;
+    #[inline] pub unsafe fn unk_474(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_UNK_474) }
+    #[inline] pub unsafe fn set_unk_474(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_UNK_474, v) }
+    pub const OFFSET_UNK_478: usize = 0x478;
+    #[inline] pub unsafe fn unk_478(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_478) }
+    #[inline] pub unsafe fn set_unk_478(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_478, v) }
+    pub const OFFSET_COLLISION_RECORD_B: usize = 0x47c;
+    #[inline] pub unsafe fn collision_record_b(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_COLLISION_RECORD_B) }
+    #[inline] pub unsafe fn set_collision_record_b(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_COLLISION_RECORD_B, v) }
+    pub const OFFSET_UNK_480: usize = 0x480;
+    #[inline] pub unsafe fn unk_480(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_UNK_480) }
+    #[inline] pub unsafe fn set_unk_480(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_UNK_480, v) }
+    pub const OFFSET_UNK_484: usize = 0x484;
+    #[inline] pub unsafe fn unk_484(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_UNK_484) }
+    #[inline] pub unsafe fn set_unk_484(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_UNK_484, v) }
+    pub const OFFSET_UNK_488: usize = 0x488;
+    #[inline] pub unsafe fn unk_488(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_UNK_488) }
+    #[inline] pub unsafe fn set_unk_488(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_UNK_488, v) }
+    pub const OFFSET_COLLISION_RECORD_C: usize = 0x48c;
+    #[inline] pub unsafe fn collision_record_c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_COLLISION_RECORD_C) }
+    #[inline] pub unsafe fn set_collision_record_c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_COLLISION_RECORD_C, v) }
+    pub const OFFSET_UNK_490: usize = 0x490;
+    #[inline] pub unsafe fn unk_490(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_490) }
+    #[inline] pub unsafe fn set_unk_490(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_490, v) }
+    pub const OFFSET_UNK_494: usize = 0x494;
+    #[inline] pub unsafe fn unk_494(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_UNK_494) }
+    #[inline] pub unsafe fn set_unk_494(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_UNK_494, v) }
+    pub const OFFSET_UNK_498: usize = 0x498;
+    #[inline] pub unsafe fn unk_498(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_UNK_498) }
+    #[inline] pub unsafe fn set_unk_498(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_UNK_498, v) }
+    pub const OFFSET_RELEASE_FRAMES: usize = 0x49c;
+    #[inline] pub unsafe fn release_frames(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_RELEASE_FRAMES) }
+    #[inline] pub unsafe fn set_release_frames(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_RELEASE_FRAMES, v) }
+    pub const OFFSET_RELEASE_STEP_X: usize = 0x4a0;
+    #[inline] pub unsafe fn release_step_x(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_RELEASE_STEP_X) }
+    #[inline] pub unsafe fn set_release_step_x(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_RELEASE_STEP_X, v) }
+    pub const OFFSET_RELEASE_STEP_Y: usize = 0x4a4;
+    #[inline] pub unsafe fn release_step_y(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_RELEASE_STEP_Y) }
+    #[inline] pub unsafe fn set_release_step_y(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_RELEASE_STEP_Y, v) }
+    pub const OFFSET_RELEASE_STEP_Z: usize = 0x4a8;
+    #[inline] pub unsafe fn release_step_z(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_RELEASE_STEP_Z) }
+    #[inline] pub unsafe fn set_release_step_z(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_RELEASE_STEP_Z, v) }
+    pub const OFFSET_OCCUPANT_LIST_HEAD: usize = 0x4b8;
+    #[inline] pub unsafe fn occupant_list_head(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_OCCUPANT_LIST_HEAD) }
+    #[inline] pub unsafe fn set_occupant_list_head(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_OCCUPANT_LIST_HEAD, v) }
+    pub const OFFSET_CHILD_LIST_HEAD: usize = 0x4c0;
+    #[inline] pub unsafe fn child_list_head(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_CHILD_LIST_HEAD) }
+    #[inline] pub unsafe fn set_child_list_head(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_CHILD_LIST_HEAD, v) }
+    pub const OFFSET_PLAYER_OBJECT: usize = 0x4e4;
+    #[inline] pub unsafe fn player_object(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_PLAYER_OBJECT) }
+    #[inline] pub unsafe fn set_player_object(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_PLAYER_OBJECT, v) }
+    pub const OFFSET_UNK_578: usize = 0x578;
+    #[inline] pub unsafe fn unk_578(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_578) }
+    #[inline] pub unsafe fn set_unk_578(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_578, v) }
+    pub const OFFSET_UNK_57C: usize = 0x57c;
+    #[inline] pub unsafe fn unk_57c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_57C) }
+    #[inline] pub unsafe fn set_unk_57c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_57C, v) }
+    pub const OFFSET_RESTART_FLAGS: usize = 0x584;
+    #[inline] pub unsafe fn restart_flags(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_RESTART_FLAGS) }
+    #[inline] pub unsafe fn set_restart_flags(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_RESTART_FLAGS, v) }
+    pub const OFFSET_LAYER_COPY: usize = 0x58a;
+    #[inline] pub unsafe fn layer_copy(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_LAYER_COPY) }
+    #[inline] pub unsafe fn set_layer_copy(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_LAYER_COPY, v) }
+    pub const OFFSET_INTERFACE_BITS: usize = 0x590;
+    #[inline] pub unsafe fn interface_bits(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_INTERFACE_BITS) }
+    #[inline] pub unsafe fn set_interface_bits(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_INTERFACE_BITS, v) }
+}
+
+/// `daSlipPenguin2Glasses_c` : `dActorState_c`
+#[derive(Clone, Copy)]
+pub struct DaSlipPenguin2Glasses { pub addr: u32 }
+impl DaSlipPenguin2Glasses {
+    pub const SIZE: usize = 0x460;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor_state(&self) -> DActorState { DActorState { addr: self.addr } }
+    pub const OFFSET_UNK_88: usize = 0x88;
+    #[inline] pub unsafe fn unk_88(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_88) }
+    #[inline] pub unsafe fn set_unk_88(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_88, v) }
+    pub const OFFSET_UNK_98: usize = 0x98;
+    #[inline] pub unsafe fn unk_98(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_98) }
+    #[inline] pub unsafe fn set_unk_98(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_98, v) }
+    pub const OFFSET_UNK_A8: usize = 0xa8;
+    #[inline] pub unsafe fn unk_a8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_A8) }
+    #[inline] pub unsafe fn set_unk_a8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_A8, v) }
+    pub const OFFSET_UNK_3EC: usize = 0x3ec;
+    #[inline] pub unsafe fn unk_3ec(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3EC) }
+    #[inline] pub unsafe fn set_unk_3ec(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3EC, v) }
+}
+
+/// `daSlowQuickTag_c` : `dActor_c`
+#[derive(Clone, Copy)]
+pub struct DaSlowQuickTag { pub addr: u32 }
+impl DaSlowQuickTag {
+    pub const SIZE: usize = 0x398;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor(&self) -> DActor { DActor { addr: self.addr } }
+}
+
+/// `daSpinWire_c` : `dActorState_c`
+#[derive(Clone, Copy)]
+pub struct DaSpinWire { pub addr: u32 }
+impl DaSpinWire {
+    pub const SIZE: usize = 0x410;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor_state(&self) -> DActorState { DActorState { addr: self.addr } }
+    pub const OFFSET_UNK_3FC: usize = 0x3fc;
+    #[inline] pub unsafe fn unk_3fc(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3FC) }
+    #[inline] pub unsafe fn set_unk_3fc(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3FC, v) }
+}
+
+/// `daStand_c`
+#[derive(Clone, Copy)]
+pub struct DaStand { pub addr: u32 }
+impl DaStand {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_3EC: usize = 0x3ec;
+    #[inline] pub unsafe fn unk_3ec(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3EC) }
+    #[inline] pub unsafe fn set_unk_3ec(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3EC, v) }
+}
+
+/// `daTagEnvSound_c` : `dEn_c`
+#[derive(Clone, Copy)]
+pub struct DaTagEnvSound { pub addr: u32 }
+impl DaTagEnvSound {
+    pub const SIZE: usize = 0x548;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
+}
+
+/// `daTagScroll_c`
+#[derive(Clone, Copy)]
+pub struct DaTagScroll { pub addr: u32 }
+impl DaTagScroll {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_398: usize = 0x398;
+    #[inline] pub unsafe fn unk_398(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_398) }
+    #[inline] pub unsafe fn set_unk_398(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_398, v) }
+}
+
+/// `daTagWind_c`
+#[derive(Clone, Copy)]
+pub struct DaTagWind { pub addr: u32 }
+impl DaTagWind {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+}
+
+/// `daTarzanTsuta_c`
+#[derive(Clone, Copy)]
+pub struct DaTarzanTsuta { pub addr: u32 }
+impl DaTarzanTsuta {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_3B8: usize = 0x3b8;
+    #[inline] pub unsafe fn unk_3b8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3B8) }
+    #[inline] pub unsafe fn set_unk_3b8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3B8, v) }
+    pub const OFFSET_UNK_43C: usize = 0x43c;
+    #[inline] pub unsafe fn unk_43c(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_43C) as i16 }
+    #[inline] pub unsafe fn set_unk_43c(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_43C, v as u16) }
+    pub const OFFSET_UNK_43E: usize = 0x43e;
+    #[inline] pub unsafe fn unk_43e(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_43E) as i16 }
+    #[inline] pub unsafe fn set_unk_43e(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_43E, v as u16) }
+    pub const OFFSET_UNK_440: usize = 0x440;
+    #[inline] pub unsafe fn unk_440(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_440) }
+    #[inline] pub unsafe fn set_unk_440(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_440, v) }
+    pub const OFFSET_UNK_442: usize = 0x442;
+    #[inline] pub unsafe fn unk_442(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_442) }
+    #[inline] pub unsafe fn set_unk_442(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_442, v) }
+    pub const OFFSET_UNK_444: usize = 0x444;
+    #[inline] pub unsafe fn unk_444(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_444) }
+    #[inline] pub unsafe fn set_unk_444(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_444, v) }
+    pub const OFFSET_UNK_44A: usize = 0x44a;
+    #[inline] pub unsafe fn unk_44a(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_44A) as i16 }
+    #[inline] pub unsafe fn set_unk_44a(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_44A, v as u16) }
+    pub const OFFSET_UNK_7EC: usize = 0x7ec;
+    #[inline] pub unsafe fn unk_7ec(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_7EC) }
+    #[inline] pub unsafe fn set_unk_7ec(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_7EC, v) }
+    pub const OFFSET_UNK_7ED: usize = 0x7ed;
+    #[inline] pub unsafe fn unk_7ed(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_7ED) }
+    #[inline] pub unsafe fn set_unk_7ed(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_7ED, v) }
+}
+
+/// `daTeamPukuPuku_c`
+#[derive(Clone, Copy)]
+pub struct DaTeamPukuPuku { pub addr: u32 }
+impl DaTeamPukuPuku {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_3E4: usize = 0x3e4;
+    #[inline] pub unsafe fn unk_3e4(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_UNK_3E4) }
+    #[inline] pub unsafe fn set_unk_3e4(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_UNK_3E4, v) }
+    pub const OFFSET_UNK_3E8: usize = 0x3e8;
+    #[inline] pub unsafe fn unk_3e8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3E8) }
+    #[inline] pub unsafe fn set_unk_3e8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3E8, v) }
+    pub const OFFSET_UNK_3F0: usize = 0x3f0;
+    #[inline] pub unsafe fn unk_3f0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3F0) }
+    #[inline] pub unsafe fn set_unk_3f0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3F0, v) }
+}
+
+/// `daTorideKokoopaDemo_c` : `dActorState_c`
+#[derive(Clone, Copy)]
+pub struct DaTorideKokoopaDemo { pub addr: u32 }
+impl DaTorideKokoopaDemo {
+    pub const SIZE: usize = 0x3f0;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor_state(&self) -> DActorState { DActorState { addr: self.addr } }
+    pub const OFFSET_UNK_3D8: usize = 0x3d8;
+    #[inline] pub unsafe fn unk_3d8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3D8) }
+    #[inline] pub unsafe fn set_unk_3d8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3D8, v) }
+    pub const OFFSET_UNK_3E0: usize = 0x3e0;
+    #[inline] pub unsafe fn unk_3e0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3E0) }
+    #[inline] pub unsafe fn set_unk_3e0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3E0, v) }
+}
+
+/// `daUnitChikuwa_c` : `dBaseActor_c`
+#[derive(Clone, Copy)]
+pub struct DaUnitChikuwa { pub addr: u32 }
+impl DaUnitChikuwa {
+    pub const SIZE: usize = 0x18c;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_base_actor(&self) -> DBaseActor { DBaseActor { addr: self.addr } }
+    pub const OFFSET_UNK_150: usize = 0x150;
+    #[inline] pub unsafe fn unk_150(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_150) }
+    #[inline] pub unsafe fn set_unk_150(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_150, v) }
+    pub const OFFSET_UNK_154: usize = 0x154;
+    #[inline] pub unsafe fn unk_154(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_154) }
+    #[inline] pub unsafe fn set_unk_154(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_154, v) }
+    pub const OFFSET_UNK_158: usize = 0x158;
+    #[inline] pub unsafe fn unk_158(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_158) }
+    #[inline] pub unsafe fn set_unk_158(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_158, v) }
+    pub const OFFSET_UNK_178: usize = 0x178;
+    #[inline] pub unsafe fn unk_178(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_178) }
+    #[inline] pub unsafe fn set_unk_178(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_178, v) }
+    pub const OFFSET_UNK_17C: usize = 0x17c;
+    #[inline] pub unsafe fn unk_17c(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_17C) }
+    #[inline] pub unsafe fn set_unk_17c(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_17C, v) }
+    pub const OFFSET_UNK_180: usize = 0x180;
+    #[inline] pub unsafe fn unk_180(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_180) }
+    #[inline] pub unsafe fn set_unk_180(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_180, v) }
+    pub const OFFSET_UNK_184: usize = 0x184;
+    #[inline] pub unsafe fn unk_184(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_184) }
+    #[inline] pub unsafe fn set_unk_184(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_184, v) }
+}
+
+/// `daUnitRail_c`
+#[derive(Clone, Copy)]
+pub struct DaUnitRail { pub addr: u32 }
+impl DaUnitRail {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+}
+
+/// `daUnteiRope_c` : `dActor_c`
+#[derive(Clone, Copy)]
+pub struct DaUnteiRope { pub addr: u32 }
+impl DaUnteiRope {
+    pub const SIZE: usize = 0x640;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor(&self) -> DActor { DActor { addr: self.addr } }
+    pub const OFFSET_UNK_3B0: usize = 0x3b0;
+    #[inline] pub unsafe fn unk_3b0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3B0) }
+    #[inline] pub unsafe fn set_unk_3b0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3B0, v) }
+    pub const OFFSET_UNK_3B8: usize = 0x3b8;
+    #[inline] pub unsafe fn unk_3b8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3B8) }
+    #[inline] pub unsafe fn set_unk_3b8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3B8, v) }
+}
+
+/// `daWallInsectMgr_c` : `dEn_c`
+#[derive(Clone, Copy)]
+pub struct DaWallInsectMgr { pub addr: u32 }
+impl DaWallInsectMgr {
+    pub const SIZE: usize = 0x528;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
+}
+
+/// `daWarpCannon_c`
+#[derive(Clone, Copy)]
+pub struct DaWarpCannon { pub addr: u32 }
+impl DaWarpCannon {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_3EC: usize = 0x3ec;
+    #[inline] pub unsafe fn unk_3ec(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3EC) }
+    #[inline] pub unsafe fn set_unk_3ec(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3EC, v) }
+    pub const OFFSET_UNK_678: usize = 0x678;
+    #[inline] pub unsafe fn unk_678(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_678) }
+    #[inline] pub unsafe fn set_unk_678(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_678, v) }
+    pub const OFFSET_UNK_67C: usize = 0x67c;
+    #[inline] pub unsafe fn unk_67c(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_67C) }
+    #[inline] pub unsafe fn set_unk_67c(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_67C, v) }
+    pub const OFFSET_UNK_680: usize = 0x680;
+    #[inline] pub unsafe fn unk_680(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_680) }
+    #[inline] pub unsafe fn set_unk_680(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_680, v) }
+    pub const OFFSET_UNK_6A0: usize = 0x6a0;
+    #[inline] pub unsafe fn unk_6a0(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_6A0) as i16 }
+    #[inline] pub unsafe fn set_unk_6a0(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_6A0, v as u16) }
+    pub const OFFSET_UNK_6A2: usize = 0x6a2;
+    #[inline] pub unsafe fn unk_6a2(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_6A2) }
+    #[inline] pub unsafe fn set_unk_6a2(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_6A2, v) }
+    pub const OFFSET_UNK_6A4: usize = 0x6a4;
+    #[inline] pub unsafe fn unk_6a4(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_6A4) }
+    #[inline] pub unsafe fn set_unk_6a4(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_6A4, v) }
+    pub const OFFSET_UNK_6A5: usize = 0x6a5;
+    #[inline] pub unsafe fn unk_6a5(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_6A5) }
+    #[inline] pub unsafe fn set_unk_6a5(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_6A5, v) }
+}
+
+/// `daZoomPipeBase_c`
+#[derive(Clone, Copy)]
+pub struct DaZoomPipeBase { pub addr: u32 }
+impl DaZoomPipeBase {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_5C8: usize = 0x5c8;
+    #[inline] pub unsafe fn unk_5c8(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_5C8) }
+    #[inline] pub unsafe fn set_unk_5c8(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_5C8, v) }
+    pub const OFFSET_UNK_5CC: usize = 0x5cc;
+    #[inline] pub unsafe fn unk_5cc(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_5CC) }
+    #[inline] pub unsafe fn set_unk_5cc(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_5CC, v) }
+    pub const OFFSET_UNK_5D0: usize = 0x5d0;
+    #[inline] pub unsafe fn unk_5d0(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_5D0) }
+    #[inline] pub unsafe fn set_unk_5d0(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_5D0, v) }
+    pub const OFFSET_UNK_5D4: usize = 0x5d4;
+    #[inline] pub unsafe fn unk_5d4(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_5D4) }
+    #[inline] pub unsafe fn set_unk_5d4(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_5D4, v) }
+    pub const OFFSET_UNK_5D8: usize = 0x5d8;
+    #[inline] pub unsafe fn unk_5d8(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_5D8) }
+    #[inline] pub unsafe fn set_unk_5d8(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_5D8, v) }
+    pub const OFFSET_UNK_5DC: usize = 0x5dc;
+    #[inline] pub unsafe fn unk_5dc(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_5DC) }
+    #[inline] pub unsafe fn set_unk_5dc(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_5DC, v) }
+}
+
+/// `daZoomPipeDown_c`
+#[derive(Clone, Copy)]
+pub struct DaZoomPipeDown { pub addr: u32 }
+impl DaZoomPipeDown {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+}
+
+/// `daZoomPipe_c` : `daObjPipeBase_c`
+#[derive(Clone, Copy)]
+pub struct DaZoomPipe { pub addr: u32 }
+impl DaZoomPipe {
+    pub const SIZE: usize = 0x5e0;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_da_obj_pipe_base(&self) -> DaObjPipeBase { DaObjPipeBase { addr: self.addr } }
 }
 
 /// `dBgUnit_c`
@@ -22302,7 +29576,7 @@ mod tests {
 
     #[test]
     fn d_en_c_layout() {
-        assert_eq!(DEn::SIZE, 0x528);
+        assert_eq!(DEn::SIZE, 0x524);
         assert_eq!(DEn::OFFSET_DEATH_SPEED_X, 0x414);
         assert_eq!(DEn::OFFSET_DEATH_SPEED_Y, 0x418);
         assert_eq!(DEn::OFFSET_DEATH_FALL_LIMIT, 0x41c);
@@ -22817,67 +30091,6 @@ mod tests {
     }
 
     #[test]
-    fn da_en_hatena_balloon_c_layout() {
-        assert_eq!(DaEnHatenaBalloon::SIZE, 0x8a0);
-        assert_eq!(DaEnHatenaBalloon::OFFSET_UNK_540, 0x540);
-        assert_eq!(DaEnHatenaBalloon::OFFSET_UNK_75C, 0x75c);
-        assert_eq!(DaEnHatenaBalloon::OFFSET_UNK_760, 0x760);
-        assert_eq!(DaEnHatenaBalloon::OFFSET_UNK_764, 0x764);
-        assert_eq!(DaEnHatenaBalloon::OFFSET_UNK_768, 0x768);
-        assert_eq!(DaEnHatenaBalloon::OFFSET_UNK_76C, 0x76c);
-        assert_eq!(DaEnHatenaBalloon::OFFSET_UNK_770, 0x770);
-        assert_eq!(DaEnHatenaBalloon::OFFSET_UNK_774, 0x774);
-        assert_eq!(DaEnHatenaBalloon::OFFSET_UNK_778, 0x778);
-        assert_eq!(DaEnHatenaBalloon::OFFSET_UNK_77C, 0x77c);
-        assert_eq!(DaEnHatenaBalloon::OFFSET_UNK_780, 0x780);
-        assert_eq!(DaEnHatenaBalloon::OFFSET_UNK_784, 0x784);
-        assert_eq!(DaEnHatenaBalloon::OFFSET_UNK_788, 0x788);
-        assert_eq!(DaEnHatenaBalloon::OFFSET_UNK_798, 0x798);
-        assert_eq!(DaEnHatenaBalloon::OFFSET_UNK_79C, 0x79c);
-        assert_eq!(DaEnHatenaBalloon::OFFSET_UNK_7A0, 0x7a0);
-        assert_eq!(DaEnHatenaBalloon::OFFSET_UNK_7A4, 0x7a4);
-        assert_eq!(DaEnHatenaBalloon::OFFSET_UNK_7A8, 0x7a8);
-        assert_eq!(DaEnHatenaBalloon::OFFSET_UNK_7AC, 0x7ac);
-        assert_eq!(DaEnHatenaBalloon::OFFSET_UNK_7B0, 0x7b0);
-        assert_eq!(DaEnHatenaBalloon::OFFSET_UNK_7B4, 0x7b4);
-        assert_eq!(DaEnHatenaBalloon::OFFSET_UNK_7B8, 0x7b8);
-        assert_eq!(DaEnHatenaBalloon::OFFSET_UNK_7CC, 0x7cc);
-        assert_eq!(DaEnHatenaBalloon::OFFSET_UNK_7D4, 0x7d4);
-        assert_eq!(DaEnHatenaBalloon::OFFSET_UNK_7D8, 0x7d8);
-        assert_eq!(DaEnHatenaBalloon::OFFSET_UNK_7DC, 0x7dc);
-        assert_eq!(DaEnHatenaBalloon::OFFSET_UNK_7EC, 0x7ec);
-        assert_eq!(DaEnHatenaBalloon::OFFSET_UNK_7F0, 0x7f0);
-        assert_eq!(DaEnHatenaBalloon::OFFSET_UNK_7F4, 0x7f4);
-        assert_eq!(DaEnHatenaBalloon::OFFSET_UNK_7FC, 0x7fc);
-        assert_eq!(DaEnHatenaBalloon::OFFSET_UNK_800, 0x800);
-        assert_eq!(DaEnHatenaBalloon::OFFSET_UNK_804, 0x804);
-        assert_eq!(DaEnHatenaBalloon::OFFSET_UNK_80C, 0x80c);
-        assert_eq!(DaEnHatenaBalloon::OFFSET_UNK_810, 0x810);
-        assert_eq!(DaEnHatenaBalloon::OFFSET_UNK_814, 0x814);
-        assert_eq!(DaEnHatenaBalloon::OFFSET_UNK_81E, 0x81e);
-        assert_eq!(DaEnHatenaBalloon::OFFSET_UNK_81F, 0x81f);
-        assert_eq!(DaEnHatenaBalloon::OFFSET_UNK_820, 0x820);
-        assert_eq!(DaEnHatenaBalloon::OFFSET_UNK_821, 0x821);
-        assert_eq!(DaEnHatenaBalloon::OFFSET_UNK_822, 0x822);
-        assert_eq!(DaEnHatenaBalloon::OFFSET_UNK_828, 0x828);
-        assert_eq!(DaEnHatenaBalloon::OFFSET_UNK_82C, 0x82c);
-        assert_eq!(DaEnHatenaBalloon::OFFSET_UNK_830, 0x830);
-        assert_eq!(DaEnHatenaBalloon::OFFSET_UNK_86C, 0x86c);
-        assert_eq!(DaEnHatenaBalloon::OFFSET_UNK_870, 0x870);
-        assert_eq!(DaEnHatenaBalloon::OFFSET_UNK_874, 0x874);
-        assert_eq!(DaEnHatenaBalloon::OFFSET_UNK_878, 0x878);
-        assert_eq!(DaEnHatenaBalloon::OFFSET_UNK_87C, 0x87c);
-        assert_eq!(DaEnHatenaBalloon::OFFSET_UNK_880, 0x880);
-        assert_eq!(DaEnHatenaBalloon::OFFSET_UNK_881, 0x881);
-        assert_eq!(DaEnHatenaBalloon::OFFSET_UNK_884, 0x884);
-        assert_eq!(DaEnHatenaBalloon::OFFSET_UNK_888, 0x888);
-        assert_eq!(DaEnHatenaBalloon::OFFSET_UNK_88C, 0x88c);
-        assert_eq!(DaEnHatenaBalloon::OFFSET_UNK_890, 0x890);
-        assert_eq!(DaEnHatenaBalloon::OFFSET_UNK_894, 0x894);
-        assert_eq!(DaEnHatenaBalloon::OFFSET_UNK_898, 0x898);
-    }
-
-    #[test]
     fn da_en_hnswich_c_layout() {
         assert_eq!(DaEnHnswich::SIZE, 0x8b0);
         assert_eq!(DaEnHnswich::OFFSET_UNK_5AC, 0x5ac);
@@ -23139,12 +30352,18 @@ mod tests {
     #[test]
     fn da_en_redcoin_c_layout() {
         assert_eq!(DaEnRedcoin::SIZE, 0x6a8);
+        assert_eq!(DaEnRedcoin::OFFSET_UNK_35C, 0x35c);
+        assert_eq!(DaEnRedcoin::OFFSET_UNK_540, 0x540);
+        assert_eq!(DaEnRedcoin::OFFSET_UNK_668, 0x668);
+        assert_eq!(DaEnRedcoin::OFFSET_UNK_66C, 0x66c);
         assert_eq!(DaEnRedcoin::OFFSET_UNK_670, 0x670);
         assert_eq!(DaEnRedcoin::OFFSET_UNK_672, 0x672);
         assert_eq!(DaEnRedcoin::OFFSET_UNK_674, 0x674);
         assert_eq!(DaEnRedcoin::OFFSET_UNK_676, 0x676);
+        assert_eq!(DaEnRedcoin::OFFSET_UNK_678, 0x678);
         assert_eq!(DaEnRedcoin::OFFSET_UNK_68C, 0x68c);
         assert_eq!(DaEnRedcoin::OFFSET_UNK_69C, 0x69c);
+        assert_eq!(DaEnRedcoin::OFFSET_UNK_6A0, 0x6a0);
     }
 
     #[test]
@@ -23530,6 +30749,7 @@ mod tests {
     #[test]
     fn da_item_key_c_layout() {
         assert_eq!(DaItemKey::SIZE, 0x448);
+        assert_eq!(DaItemKey::OFFSET_UNK_3EC, 0x3ec);
         assert_eq!(DaItemKey::OFFSET_UNK_430, 0x430);
         assert_eq!(DaItemKey::OFFSET_UNK_434, 0x434);
         assert_eq!(DaItemKey::OFFSET_UNK_442, 0x442);
@@ -23555,6 +30775,7 @@ mod tests {
     #[test]
     fn da_lift_balance_c_layout() {
         assert_eq!(DaLiftBalance::SIZE, 0x4a0);
+        assert_eq!(DaLiftBalance::OFFSET_UNK_3EC, 0x3ec);
         assert_eq!(DaLiftBalance::OFFSET_UNK_440, 0x440);
         assert_eq!(DaLiftBalance::OFFSET_UNK_494, 0x494);
         assert_eq!(DaLiftBalance::OFFSET_UNK_496, 0x496);
@@ -23570,16 +30791,36 @@ mod tests {
     #[test]
     fn da_lift_remocon_xline_c_layout() {
         assert_eq!(DaLiftRemoconXline::SIZE, 0x778);
+        assert_eq!(DaLiftRemoconXline::OFFSET_CHILD_LIST, 0x3e0);
         assert_eq!(DaLiftRemoconXline::OFFSET_UNK_41A, 0x41a);
         assert_eq!(DaLiftRemoconXline::OFFSET_UNK_430, 0x430);
         assert_eq!(DaLiftRemoconXline::OFFSET_UNK_434, 0x434);
         assert_eq!(DaLiftRemoconXline::OFFSET_UNK_438, 0x438);
         assert_eq!(DaLiftRemoconXline::OFFSET_UNK_43C, 0x43c);
+        assert_eq!(DaLiftRemoconXline::OFFSET_SHARED_TABLE, 0x454);
+        assert_eq!(DaLiftRemoconXline::OFFSET_SELF_POINTER, 0x458);
         assert_eq!(DaLiftRemoconXline::OFFSET_UNK_47C, 0x47c);
+        assert_eq!(DaLiftRemoconXline::OFFSET_CLIP, 0x4c0);
+        assert_eq!(DaLiftRemoconXline::OFFSET_UNK_4F4, 0x4f4);
         assert_eq!(DaLiftRemoconXline::OFFSET_UNK_4F8, 0x4f8);
+        assert_eq!(DaLiftRemoconXline::OFFSET_ANIMATION, 0x4fc);
+        assert_eq!(DaLiftRemoconXline::OFFSET_UNK_500, 0x500);
+        assert_eq!(DaLiftRemoconXline::OFFSET_UNK_504, 0x504);
+        assert_eq!(DaLiftRemoconXline::OFFSET_UNK_524, 0x524);
+        assert_eq!(DaLiftRemoconXline::OFFSET_SPARK_EFFECT, 0x528);
+        assert_eq!(DaLiftRemoconXline::OFFSET_UNK_63C, 0x63c);
+        assert_eq!(DaLiftRemoconXline::OFFSET_UNK_640, 0x640);
+        assert_eq!(DaLiftRemoconXline::OFFSET_UNK_644, 0x644);
+        assert_eq!(DaLiftRemoconXline::OFFSET_UNK_645, 0x645);
+        assert_eq!(DaLiftRemoconXline::OFFSET_UNK_648, 0x648);
+        assert_eq!(DaLiftRemoconXline::OFFSET_UNK_64C, 0x64c);
+        assert_eq!(DaLiftRemoconXline::OFFSET_SPARK_POSITION, 0x650);
         assert_eq!(DaLiftRemoconXline::OFFSET_UNK_748, 0x748);
         assert_eq!(DaLiftRemoconXline::OFFSET_UNK_750, 0x750);
+        assert_eq!(DaLiftRemoconXline::OFFSET_TRANSITION, 0x754);
+        assert_eq!(DaLiftRemoconXline::OFFSET_ACHIEVEMENT_TICKS, 0x758);
         assert_eq!(DaLiftRemoconXline::OFFSET_UNK_75C, 0x75c);
+        assert_eq!(DaLiftRemoconXline::OFFSET_PREVIOUS_RIDER_COUNT, 0x760);
         assert_eq!(DaLiftRemoconXline::OFFSET_UNK_762, 0x762);
         assert_eq!(DaLiftRemoconXline::OFFSET_UNK_764, 0x764);
         assert_eq!(DaLiftRemoconXline::OFFSET_UNK_766, 0x766);
@@ -23598,6 +30839,9 @@ mod tests {
     #[test]
     fn da_lift_ride_h_move_c_layout() {
         assert_eq!(DaLiftRideHMove::SIZE, 0x5c8);
+        assert_eq!(DaLiftRideHMove::OFFSET_UNK_35C, 0x35c);
+        assert_eq!(DaLiftRideHMove::OFFSET_UNK_3D0, 0x3d0);
+        assert_eq!(DaLiftRideHMove::OFFSET_UNK_3F0, 0x3f0);
         assert_eq!(DaLiftRideHMove::OFFSET_UNK_588, 0x588);
         assert_eq!(DaLiftRideHMove::OFFSET_UNK_58C, 0x58c);
         assert_eq!(DaLiftRideHMove::OFFSET_UNK_590, 0x590);
@@ -23609,6 +30853,9 @@ mod tests {
     #[test]
     fn da_lift_ride_move_c_layout() {
         assert_eq!(DaLiftRideMove::SIZE, 0x590);
+        assert_eq!(DaLiftRideMove::OFFSET_UNK_35C, 0x35c);
+        assert_eq!(DaLiftRideMove::OFFSET_UNK_3D0, 0x3d0);
+        assert_eq!(DaLiftRideMove::OFFSET_UNK_3F0, 0x3f0);
         assert_eq!(DaLiftRideMove::OFFSET_UNK_518, 0x518);
         assert_eq!(DaLiftRideMove::OFFSET_UNK_568, 0x568);
         assert_eq!(DaLiftRideMove::OFFSET_UNK_56C, 0x56c);
@@ -23624,6 +30871,15 @@ mod tests {
     #[test]
     fn da_lift_scales_step_c_layout() {
         assert_eq!(DaLiftScalesStep::SIZE, 0x608);
+        assert_eq!(DaLiftScalesStep::OFFSET_UNK_3B0, 0x3b0);
+        assert_eq!(DaLiftScalesStep::OFFSET_UNK_48C, 0x48c);
+        assert_eq!(DaLiftScalesStep::OFFSET_UNK_490, 0x490);
+        assert_eq!(DaLiftScalesStep::OFFSET_UNK_494, 0x494);
+        assert_eq!(DaLiftScalesStep::OFFSET_UNK_4B0, 0x4b0);
+        assert_eq!(DaLiftScalesStep::OFFSET_UNK_4B2, 0x4b2);
+        assert_eq!(DaLiftScalesStep::OFFSET_UNK_4B4, 0x4b4);
+        assert_eq!(DaLiftScalesStep::OFFSET_WINDOW_INDEX, 0x4c0);
+        assert_eq!(DaLiftScalesStep::OFFSET_UNK_4C4, 0x4c4);
         assert_eq!(DaLiftScalesStep::OFFSET_UNK_4C8, 0x4c8);
         assert_eq!(DaLiftScalesStep::OFFSET_UNK_4CC, 0x4cc);
         assert_eq!(DaLiftScalesStep::OFFSET_UNK_4D0, 0x4d0);
@@ -23632,21 +30888,43 @@ mod tests {
         assert_eq!(DaLiftScalesStep::OFFSET_UNK_4E4, 0x4e4);
         assert_eq!(DaLiftScalesStep::OFFSET_UNK_500, 0x500);
         assert_eq!(DaLiftScalesStep::OFFSET_UNK_530, 0x530);
+        assert_eq!(DaLiftScalesStep::OFFSET_UNK_53A, 0x53a);
         assert_eq!(DaLiftScalesStep::OFFSET_UNK_56C, 0x56c);
+        assert_eq!(DaLiftScalesStep::OFFSET_WINDOW_OFFSET, 0x570);
+        assert_eq!(DaLiftScalesStep::OFFSET_WINDOW_SIZE, 0x574);
         assert_eq!(DaLiftScalesStep::OFFSET_UNK_578, 0x578);
         assert_eq!(DaLiftScalesStep::OFFSET_UNK_57C, 0x57c);
+        assert_eq!(DaLiftScalesStep::OFFSET_UNK_580, 0x580);
+        assert_eq!(DaLiftScalesStep::OFFSET_UNK_582, 0x582);
         assert_eq!(DaLiftScalesStep::OFFSET_UNK_584, 0x584);
         assert_eq!(DaLiftScalesStep::OFFSET_UNK_588, 0x588);
+        assert_eq!(DaLiftScalesStep::OFFSET_UNK_589, 0x589);
+        assert_eq!(DaLiftScalesStep::OFFSET_UNK_58A, 0x58a);
+        assert_eq!(DaLiftScalesStep::OFFSET_HOLD_INTERFACE, 0x58c);
+        assert_eq!(DaLiftScalesStep::OFFSET_UNK_590, 0x590);
+        assert_eq!(DaLiftScalesStep::OFFSET_UNK_594, 0x594);
+        assert_eq!(DaLiftScalesStep::OFFSET_UNK_598, 0x598);
+        assert_eq!(DaLiftScalesStep::OFFSET_UNK_59C, 0x59c);
+        assert_eq!(DaLiftScalesStep::OFFSET_UNK_5A0, 0x5a0);
+        assert_eq!(DaLiftScalesStep::OFFSET_DISP_INTERFACE, 0x5c8);
+        assert_eq!(DaLiftScalesStep::OFFSET_UNK_5CC, 0x5cc);
+        assert_eq!(DaLiftScalesStep::OFFSET_UNK_5D0, 0x5d0);
+        assert_eq!(DaLiftScalesStep::OFFSET_UNK_5D4, 0x5d4);
+        assert_eq!(DaLiftScalesStep::OFFSET_UNK_5D8, 0x5d8);
+        assert_eq!(DaLiftScalesStep::OFFSET_UNK_5DC, 0x5dc);
     }
 
     #[test]
     fn da_lift_scales_c_layout() {
         assert_eq!(DaLiftScales::SIZE, 0x5c0);
+        assert_eq!(DaLiftScales::OFFSET_UNK_35C, 0x35c);
+        assert_eq!(DaLiftScales::OFFSET_BRRES_RESOURCE, 0x3ec);
         assert_eq!(DaLiftScales::OFFSET_UNK_530, 0x530);
         assert_eq!(DaLiftScales::OFFSET_UNK_534, 0x534);
         assert_eq!(DaLiftScales::OFFSET_UNK_538, 0x538);
         assert_eq!(DaLiftScales::OFFSET_UNK_540, 0x540);
         assert_eq!(DaLiftScales::OFFSET_UNK_54C, 0x54c);
+        assert_eq!(DaLiftScales::OFFSET_RIG_POINT_2, 0x554);
         assert_eq!(DaLiftScales::OFFSET_UNK_564, 0x564);
         assert_eq!(DaLiftScales::OFFSET_UNK_570, 0x570);
         assert_eq!(DaLiftScales::OFFSET_UNK_590, 0x590);
@@ -23666,19 +30944,31 @@ mod tests {
     #[test]
     fn da_lift_slide_kinoko_c_layout() {
         assert_eq!(DaLiftSlideKinoko::SIZE, 0x728);
+        assert_eq!(DaLiftSlideKinoko::OFFSET_BRRES_RESOURCE, 0x3f0);
         assert_eq!(DaLiftSlideKinoko::OFFSET_UNK_3F8, 0x3f8);
+        assert_eq!(DaLiftSlideKinoko::OFFSET_UNK_490, 0x490);
         assert_eq!(DaLiftSlideKinoko::OFFSET_UNK_590, 0x590);
         assert_eq!(DaLiftSlideKinoko::OFFSET_UNK_592, 0x592);
         assert_eq!(DaLiftSlideKinoko::OFFSET_UNK_594, 0x594);
         assert_eq!(DaLiftSlideKinoko::OFFSET_UNK_598, 0x598);
+        assert_eq!(DaLiftSlideKinoko::OFFSET_LANE_STATE, 0x5a8);
         assert_eq!(DaLiftSlideKinoko::OFFSET_UNK_5AC, 0x5ac);
         assert_eq!(DaLiftSlideKinoko::OFFSET_UNK_5AE, 0x5ae);
         assert_eq!(DaLiftSlideKinoko::OFFSET_UNK_5B2, 0x5b2);
         assert_eq!(DaLiftSlideKinoko::OFFSET_UNK_5B4, 0x5b4);
         assert_eq!(DaLiftSlideKinoko::OFFSET_UNK_5B6, 0x5b6);
+        assert_eq!(DaLiftSlideKinoko::OFFSET_RIDER_LIST_HEAD, 0x5cc);
+        assert_eq!(DaLiftSlideKinoko::OFFSET_MIRROR_HALF_A, 0x668);
+        assert_eq!(DaLiftSlideKinoko::OFFSET_MIRROR_EXTENT_A, 0x66c);
+        assert_eq!(DaLiftSlideKinoko::OFFSET_MIRROR_HALF_B, 0x6c8);
+        assert_eq!(DaLiftSlideKinoko::OFFSET_MIRROR_EXTENT_B, 0x6cc);
+        assert_eq!(DaLiftSlideKinoko::OFFSET_PLANE_A_HEIGHT, 0x6e0);
         assert_eq!(DaLiftSlideKinoko::OFFSET_UNK_6EC, 0x6ec);
+        assert_eq!(DaLiftSlideKinoko::OFFSET_CYCLE_PHASE, 0x704);
         assert_eq!(DaLiftSlideKinoko::OFFSET_UNK_70C, 0x70c);
         assert_eq!(DaLiftSlideKinoko::OFFSET_UNK_710, 0x710);
+        assert_eq!(DaLiftSlideKinoko::OFFSET_TOTAL_HEIGHT, 0x714);
+        assert_eq!(DaLiftSlideKinoko::OFFSET_EXTENT, 0x71c);
         assert_eq!(DaLiftSlideKinoko::OFFSET_UNK_720, 0x720);
         assert_eq!(DaLiftSlideKinoko::OFFSET_UNK_722, 0x722);
         assert_eq!(DaLiftSlideKinoko::OFFSET_UNK_724, 0x724);
@@ -23687,6 +30977,7 @@ mod tests {
     #[test]
     fn da_lift_spin_rotation_c_layout() {
         assert_eq!(DaLiftSpinRotation::SIZE, 0x700);
+        assert_eq!(DaLiftSpinRotation::OFFSET_UNK_3D0, 0x3d0);
         assert_eq!(DaLiftSpinRotation::OFFSET_UNK_3F0, 0x3f0);
         assert_eq!(DaLiftSpinRotation::OFFSET_UNK_484, 0x484);
         assert_eq!(DaLiftSpinRotation::OFFSET_UNK_4BE, 0x4be);
@@ -23699,6 +30990,7 @@ mod tests {
         assert_eq!(DaLiftSpinRotation::OFFSET_UNK_5DB, 0x5db);
         assert_eq!(DaLiftSpinRotation::OFFSET_UNK_5DE, 0x5de);
         assert_eq!(DaLiftSpinRotation::OFFSET_UNK_5F4, 0x5f4);
+        assert_eq!(DaLiftSpinRotation::OFFSET_UNK_5F6, 0x5f6);
         assert_eq!(DaLiftSpinRotation::OFFSET_UNK_5F8, 0x5f8);
         assert_eq!(DaLiftSpinRotation::OFFSET_UNK_5FA, 0x5fa);
         assert_eq!(DaLiftSpinRotation::OFFSET_UNK_5FE, 0x5fe);
@@ -23740,11 +31032,17 @@ mod tests {
     #[test]
     fn da_lift_zen_shiro_c_layout() {
         assert_eq!(DaLiftZenShiro::SIZE, 0x598);
+        assert_eq!(DaLiftZenShiro::OFFSET_BRRES_RESOURCE, 0x3ec);
+        assert_eq!(DaLiftZenShiro::OFFSET_ANIM_MOVER, 0x430);
         assert_eq!(DaLiftZenShiro::OFFSET_UNK_468, 0x468);
         assert_eq!(DaLiftZenShiro::OFFSET_UNK_4B8, 0x4b8);
         assert_eq!(DaLiftZenShiro::OFFSET_UNK_4BC, 0x4bc);
         assert_eq!(DaLiftZenShiro::OFFSET_UNK_4C0, 0x4c0);
         assert_eq!(DaLiftZenShiro::OFFSET_UNK_53C, 0x53c);
+        assert_eq!(DaLiftZenShiro::OFFSET_CORNER_0, 0x550);
+        assert_eq!(DaLiftZenShiro::OFFSET_CORNER_1, 0x554);
+        assert_eq!(DaLiftZenShiro::OFFSET_CORNER_2, 0x558);
+        assert_eq!(DaLiftZenShiro::OFFSET_CORNER_3, 0x55c);
         assert_eq!(DaLiftZenShiro::OFFSET_UNK_560, 0x560);
         assert_eq!(DaLiftZenShiro::OFFSET_UNK_564, 0x564);
         assert_eq!(DaLiftZenShiro::OFFSET_UNK_56C, 0x56c);
@@ -23757,12 +31055,23 @@ mod tests {
         assert_eq!(DaLiftZenShiro::OFFSET_UNK_588, 0x588);
         assert_eq!(DaLiftZenShiro::OFFSET_UNK_58C, 0x58c);
         assert_eq!(DaLiftZenShiro::OFFSET_UNK_590, 0x590);
+        assert_eq!(DaLiftZenShiro::OFFSET_WANTED_KIND, 0x592);
         assert_eq!(DaLiftZenShiro::OFFSET_UNK_593, 0x593);
     }
 
     #[test]
     fn da_line_train_c_layout() {
         assert_eq!(DaLineTrain::SIZE, 0x1398);
+        assert_eq!(DaLineTrain::OFFSET_MODEL_OBJECT, 0x3f0);
+        assert_eq!(DaLineTrain::OFFSET_UNK_3F4, 0x3f4);
+        assert_eq!(DaLineTrain::OFFSET_ANIM_OBJECT, 0x438);
+        assert_eq!(DaLineTrain::OFFSET_UNK_570, 0x570);
+        assert_eq!(DaLineTrain::OFFSET_UNK_574, 0x574);
+        assert_eq!(DaLineTrain::OFFSET_UNK_578, 0x578);
+        assert_eq!(DaLineTrain::OFFSET_UNK_598, 0x598);
+        assert_eq!(DaLineTrain::OFFSET_UNK_EA4, 0xea4);
+        assert_eq!(DaLineTrain::OFFSET_UNK_EA8, 0xea8);
+        assert_eq!(DaLineTrain::OFFSET_UNK_EEC, 0xeec);
         assert_eq!(DaLineTrain::OFFSET_UNK_1024, 0x1024);
         assert_eq!(DaLineTrain::OFFSET_UNK_1380, 0x1380);
         assert_eq!(DaLineTrain::OFFSET_UNK_1384, 0x1384);
@@ -23795,6 +31104,8 @@ mod tests {
     #[test]
     fn da_mini_game_balloon_stick_c_layout() {
         assert_eq!(DaMiniGameBalloonStick::SIZE, 0x718);
+        assert_eq!(DaMiniGameBalloonStick::OFFSET_UNK_524, 0x524);
+        assert_eq!(DaMiniGameBalloonStick::OFFSET_UNK_528, 0x528);
         assert_eq!(DaMiniGameBalloonStick::OFFSET_UNK_52C, 0x52c);
         assert_eq!(DaMiniGameBalloonStick::OFFSET_UNK_530, 0x530);
         assert_eq!(DaMiniGameBalloonStick::OFFSET_UNK_534, 0x534);
@@ -23809,13 +31120,22 @@ mod tests {
         assert_eq!(DaMiniGameBalloonStick::OFFSET_UNK_580, 0x580);
         assert_eq!(DaMiniGameBalloonStick::OFFSET_UNK_584, 0x584);
         assert_eq!(DaMiniGameBalloonStick::OFFSET_UNK_588, 0x588);
+        assert_eq!(DaMiniGameBalloonStick::OFFSET_UNK_58C, 0x58c);
+        assert_eq!(DaMiniGameBalloonStick::OFFSET_UNK_5A4, 0x5a4);
         assert_eq!(DaMiniGameBalloonStick::OFFSET_UNK_5AC, 0x5ac);
+        assert_eq!(DaMiniGameBalloonStick::OFFSET_UNK_5F0, 0x5f0);
     }
 
     #[test]
     fn da_mini_game_wire_mesh_mgr_obj_c_layout() {
         assert_eq!(DaMiniGameWireMeshMgrObj::SIZE, 0x708);
         assert_eq!(DaMiniGameWireMeshMgrObj::OFFSET_UNK_70, 0x70);
+        assert_eq!(DaMiniGameWireMeshMgrObj::OFFSET_UNK_194, 0x194);
+        assert_eq!(DaMiniGameWireMeshMgrObj::OFFSET_UNK_198, 0x198);
+        assert_eq!(DaMiniGameWireMeshMgrObj::OFFSET_UNK_19C, 0x19c);
+        assert_eq!(DaMiniGameWireMeshMgrObj::OFFSET_UNK_1A0, 0x1a0);
+        assert_eq!(DaMiniGameWireMeshMgrObj::OFFSET_UNK_1A4, 0x1a4);
+        assert_eq!(DaMiniGameWireMeshMgrObj::OFFSET_UNK_1A8, 0x1a8);
         assert_eq!(DaMiniGameWireMeshMgrObj::OFFSET_UNK_1D0, 0x1d0);
         assert_eq!(DaMiniGameWireMeshMgrObj::OFFSET_UNK_1D4, 0x1d4);
         assert_eq!(DaMiniGameWireMeshMgrObj::OFFSET_UNK_1D5, 0x1d5);
@@ -23839,7 +31159,17 @@ mod tests {
         assert_eq!(DaMiniGameWireMeshMgrObj::OFFSET_UNK_218, 0x218);
         assert_eq!(DaMiniGameWireMeshMgrObj::OFFSET_UNK_21C, 0x21c);
         assert_eq!(DaMiniGameWireMeshMgrObj::OFFSET_UNK_220, 0x220);
+        assert_eq!(DaMiniGameWireMeshMgrObj::OFFSET_UNK_224, 0x224);
+        assert_eq!(DaMiniGameWireMeshMgrObj::OFFSET_UNK_341, 0x341);
         assert_eq!(DaMiniGameWireMeshMgrObj::OFFSET_UNK_460, 0x460);
+        assert_eq!(DaMiniGameWireMeshMgrObj::OFFSET_UNK_464, 0x464);
+        assert_eq!(DaMiniGameWireMeshMgrObj::OFFSET_UNK_578, 0x578);
+        assert_eq!(DaMiniGameWireMeshMgrObj::OFFSET_UNK_57C, 0x57c);
+        assert_eq!(DaMiniGameWireMeshMgrObj::OFFSET_UNK_580, 0x580);
+        assert_eq!(DaMiniGameWireMeshMgrObj::OFFSET_UNK_581, 0x581);
+        assert_eq!(DaMiniGameWireMeshMgrObj::OFFSET_UNK_584, 0x584);
+        assert_eq!(DaMiniGameWireMeshMgrObj::OFFSET_UNK_588, 0x588);
+        assert_eq!(DaMiniGameWireMeshMgrObj::OFFSET_UNK_58C, 0x58c);
         assert_eq!(DaMiniGameWireMeshMgrObj::OFFSET_UNK_6A0, 0x6a0);
         assert_eq!(DaMiniGameWireMeshMgrObj::OFFSET_UNK_6A1, 0x6a1);
         assert_eq!(DaMiniGameWireMeshMgrObj::OFFSET_UNK_6A2, 0x6a2);
@@ -23850,6 +31180,7 @@ mod tests {
     #[test]
     fn da_mini_game_wire_mesh_c_layout() {
         assert_eq!(DaMiniGameWireMesh::SIZE, 0x908);
+        assert_eq!(DaMiniGameWireMesh::OFFSET_UNK_540, 0x540);
         assert_eq!(DaMiniGameWireMesh::OFFSET_UNK_6E8, 0x6e8);
         assert_eq!(DaMiniGameWireMesh::OFFSET_UNK_738, 0x738);
         assert_eq!(DaMiniGameWireMesh::OFFSET_UNK_740, 0x740);
@@ -23865,6 +31196,7 @@ mod tests {
         assert_eq!(DaMiniGameWireMesh::OFFSET_UNK_8BD, 0x8bd);
         assert_eq!(DaMiniGameWireMesh::OFFSET_UNK_8BE, 0x8be);
         assert_eq!(DaMiniGameWireMesh::OFFSET_UNK_8BF, 0x8bf);
+        assert_eq!(DaMiniGameWireMesh::OFFSET_UNK_8CC, 0x8cc);
         assert_eq!(DaMiniGameWireMesh::OFFSET_UNK_8FC, 0x8fc);
         assert_eq!(DaMiniGameWireMesh::OFFSET_UNK_8FD, 0x8fd);
         assert_eq!(DaMiniGameWireMesh::OFFSET_UNK_8FE, 0x8fe);
@@ -24120,6 +31452,9 @@ mod tests {
     #[test]
     fn da_pow_block_c_layout() {
         assert_eq!(DaPowBlock::SIZE, 0x5b8);
+        assert_eq!(DaPowBlock::OFFSET_UNK_284, 0x284);
+        assert_eq!(DaPowBlock::OFFSET_BRRES_RESOURCE, 0x3ec);
+        assert_eq!(DaPowBlock::OFFSET_MODEL_CLIP, 0x430);
         assert_eq!(DaPowBlock::OFFSET_UNK_468, 0x468);
         assert_eq!(DaPowBlock::OFFSET_UNK_46C, 0x46c);
         assert_eq!(DaPowBlock::OFFSET_UNK_474, 0x474);
@@ -24138,6 +31473,7 @@ mod tests {
         assert_eq!(DaPowBlock::OFFSET_UNK_4BC, 0x4bc);
         assert_eq!(DaPowBlock::OFFSET_UNK_4C0, 0x4c0);
         assert_eq!(DaPowBlock::OFFSET_UNK_4C4, 0x4c4);
+        assert_eq!(DaPowBlock::OFFSET_CHILD_LIST, 0x4d8);
         assert_eq!(DaPowBlock::OFFSET_UNK_59C, 0x59c);
         assert_eq!(DaPowBlock::OFFSET_UNK_5A4, 0x5a4);
         assert_eq!(DaPowBlock::OFFSET_UNK_5AA, 0x5aa);
@@ -24146,17 +31482,33 @@ mod tests {
     #[test]
     fn da_prop_block_c_layout() {
         assert_eq!(DaPropBlock::SIZE, 0x890);
+        assert_eq!(DaPropBlock::OFFSET_UNK_284, 0x284);
+        assert_eq!(DaPropBlock::OFFSET_UNK_524, 0x524);
+        assert_eq!(DaPropBlock::OFFSET_SELF_BACKREF, 0x528);
+        assert_eq!(DaPropBlock::OFFSET_BRRES_RESOURCE, 0x548);
+        assert_eq!(DaPropBlock::OFFSET_UNK_58C, 0x58c);
         assert_eq!(DaPropBlock::OFFSET_UNK_5CC, 0x5cc);
         assert_eq!(DaPropBlock::OFFSET_UNK_76C, 0x76c);
         assert_eq!(DaPropBlock::OFFSET_UNK_804, 0x804);
         assert_eq!(DaPropBlock::OFFSET_UNK_818, 0x818);
+        assert_eq!(DaPropBlock::OFFSET_UNK_81C, 0x81c);
+        assert_eq!(DaPropBlock::OFFSET_UNK_820, 0x820);
         assert_eq!(DaPropBlock::OFFSET_UNK_824, 0x824);
+        assert_eq!(DaPropBlock::OFFSET_UNK_828, 0x828);
+        assert_eq!(DaPropBlock::OFFSET_UNK_82C, 0x82c);
+        assert_eq!(DaPropBlock::OFFSET_UNK_830, 0x830);
         assert_eq!(DaPropBlock::OFFSET_UNK_834, 0x834);
+        assert_eq!(DaPropBlock::OFFSET_UNK_838, 0x838);
+        assert_eq!(DaPropBlock::OFFSET_UNK_83C, 0x83c);
+        assert_eq!(DaPropBlock::OFFSET_UNK_840, 0x840);
         assert_eq!(DaPropBlock::OFFSET_UNK_844, 0x844);
         assert_eq!(DaPropBlock::OFFSET_UNK_848, 0x848);
+        assert_eq!(DaPropBlock::OFFSET_SCALE_X, 0x84c);
         assert_eq!(DaPropBlock::OFFSET_UNK_850, 0x850);
+        assert_eq!(DaPropBlock::OFFSET_UNK_85C, 0x85c);
         assert_eq!(DaPropBlock::OFFSET_UNK_864, 0x864);
         assert_eq!(DaPropBlock::OFFSET_UNK_868, 0x868);
+        assert_eq!(DaPropBlock::OFFSET_UNK_86C, 0x86c);
         assert_eq!(DaPropBlock::OFFSET_UNK_870, 0x870);
         assert_eq!(DaPropBlock::OFFSET_UNK_874, 0x874);
         assert_eq!(DaPropBlock::OFFSET_UNK_878, 0x878);
@@ -24164,6 +31516,7 @@ mod tests {
         assert_eq!(DaPropBlock::OFFSET_UNK_880, 0x880);
         assert_eq!(DaPropBlock::OFFSET_UNK_884, 0x884);
         assert_eq!(DaPropBlock::OFFSET_UNK_888, 0x888);
+        assert_eq!(DaPropBlock::OFFSET_UNK_88C, 0x88c);
     }
 
     #[test]
@@ -24337,6 +31690,8 @@ mod tests {
     #[test]
     fn da_water_lift_c_layout() {
         assert_eq!(DaWaterLift::SIZE, 0x570);
+        assert_eq!(DaWaterLift::OFFSET_UNK_3D0, 0x3d0);
+        assert_eq!(DaWaterLift::OFFSET_UNK_3F0, 0x3f0);
         assert_eq!(DaWaterLift::OFFSET_UNK_568, 0x568);
     }
 
@@ -28766,6 +36121,537 @@ mod tests {
     }
 
     #[test]
+    fn d_ac_cursor_c_layout() {
+        assert_eq!(DAcCursor::SIZE, 0x60c);
+    }
+
+    #[test]
+    fn d_block_mng_c_layout() {
+    }
+
+    #[test]
+    fn d_capture_coin_c_layout() {
+    }
+
+    #[test]
+    fn d_collection_coin_base_c_layout() {
+        assert_eq!(DCollectionCoinBase::OFFSET_UNK_A8, 0xa8);
+        assert_eq!(DCollectionCoinBase::OFFSET_UNK_124, 0x124);
+        assert_eq!(DCollectionCoinBase::OFFSET_UNK_238, 0x238);
+        assert_eq!(DCollectionCoinBase::OFFSET_UNK_23C, 0x23c);
+        assert_eq!(DCollectionCoinBase::OFFSET_UNK_270, 0x270);
+        assert_eq!(DCollectionCoinBase::OFFSET_UNK_271, 0x271);
+    }
+
+    #[test]
+    fn d_collection_coin_date_c_layout() {
+        assert_eq!(DCollectionCoinDate::OFFSET_UNK_284, 0x284);
+        assert_eq!(DCollectionCoinDate::OFFSET_UNK_288, 0x288);
+    }
+
+    #[test]
+    fn d_collection_coin_c_layout() {
+        assert_eq!(DCollectionCoin::OFFSET_UNK_7C, 0x7c);
+        assert_eq!(DCollectionCoin::OFFSET_UNK_80, 0x80);
+        assert_eq!(DCollectionCoin::OFFSET_UNK_84, 0x84);
+        assert_eq!(DCollectionCoin::OFFSET_UNK_88, 0x88);
+        assert_eq!(DCollectionCoin::OFFSET_UNK_8C, 0x8c);
+        assert_eq!(DCollectionCoin::OFFSET_UNK_90, 0x90);
+        assert_eq!(DCollectionCoin::OFFSET_UNK_94, 0x94);
+        assert_eq!(DCollectionCoin::OFFSET_UNK_98, 0x98);
+        assert_eq!(DCollectionCoin::OFFSET_UNK_9C, 0x9c);
+        assert_eq!(DCollectionCoin::OFFSET_UNK_A0, 0xa0);
+        assert_eq!(DCollectionCoin::OFFSET_UNK_A4, 0xa4);
+        assert_eq!(DCollectionCoin::OFFSET_UNK_A8, 0xa8);
+        assert_eq!(DCollectionCoin::OFFSET_UNK_420, 0x420);
+        assert_eq!(DCollectionCoin::OFFSET_UNK_424, 0x424);
+        assert_eq!(DCollectionCoin::OFFSET_UNK_428, 0x428);
+        assert_eq!(DCollectionCoin::OFFSET_UNK_42C, 0x42c);
+        assert_eq!(DCollectionCoin::OFFSET_UNK_430, 0x430);
+        assert_eq!(DCollectionCoin::OFFSET_UNK_434, 0x434);
+        assert_eq!(DCollectionCoin::OFFSET_UNK_B4C, 0xb4c);
+        assert_eq!(DCollectionCoin::OFFSET_UNK_B4F, 0xb4f);
+        assert_eq!(DCollectionCoin::OFFSET_UNK_B50, 0xb50);
+    }
+
+    #[test]
+    fn d_kinokolift_dr_c_layout() {
+        assert_eq!(DKinokoliftDr::OFFSET_UNK_DFC, 0xdfc);
+        assert_eq!(DKinokoliftDr::OFFSET_UNK_E00, 0xe00);
+    }
+
+    #[test]
+    fn d_lift_allhit_draw2_c_layout() {
+        assert_eq!(DLiftAllhitDraw2::OFFSET_UNK_453C, 0x453c);
+        assert_eq!(DLiftAllhitDraw2::OFFSET_UNK_4540, 0x4540);
+        assert_eq!(DLiftAllhitDraw2::OFFSET_UNK_4544, 0x4544);
+        assert_eq!(DLiftAllhitDraw2::OFFSET_UNK_4548, 0x4548);
+        assert_eq!(DLiftAllhitDraw2::OFFSET_UNK_454A, 0x454a);
+        assert_eq!(DLiftAllhitDraw2::OFFSET_UNK_454B, 0x454b);
+        assert_eq!(DLiftAllhitDraw2::OFFSET_UNK_454C, 0x454c);
+    }
+
+    #[test]
+    fn d_lift_appear_c_layout() {
+    }
+
+    #[test]
+    fn d_md_actor_c_layout() {
+    }
+
+    #[test]
+    fn d_stock_item_shadow_c_layout() {
+        assert_eq!(DStockItemShadow::OFFSET_UNK_78, 0x78);
+        assert_eq!(DStockItemShadow::OFFSET_UNK_208, 0x208);
+        assert_eq!(DStockItemShadow::OFFSET_UNK_260, 0x260);
+        assert_eq!(DStockItemShadow::OFFSET_UNK_261, 0x261);
+    }
+
+    #[test]
+    fn d_stock_item_c_layout() {
+        assert_eq!(DStockItem::OFFSET_LAYOUT_CONTEXT, 0x74);
+        assert_eq!(DStockItem::OFFSET_LAYOUT_VTABLE, 0x7c);
+        assert_eq!(DStockItem::OFFSET_UNK_80, 0x80);
+        assert_eq!(DStockItem::OFFSET_INTERFACE, 0x20c);
+        assert_eq!(DStockItem::OFFSET_UNK_210, 0x210);
+        assert_eq!(DStockItem::OFFSET_UNK_214, 0x214);
+        assert_eq!(DStockItem::OFFSET_UNK_218, 0x218);
+        assert_eq!(DStockItem::OFFSET_SELF_POINTER, 0x21c);
+        assert_eq!(DStockItem::OFFSET_UNK_220, 0x220);
+        assert_eq!(DStockItem::OFFSET_INTERFACE_WRAPPER, 0x224);
+        assert_eq!(DStockItem::OFFSET_ROOT_PANE, 0x248);
+        assert_eq!(DStockItem::OFFSET_USE_PANE, 0x24c);
+        assert_eq!(DStockItem::OFFSET_ICON_PANE, 0x284);
+        assert_eq!(DStockItem::OFFSET_PLAYER_ACTOR, 0x2e4);
+        assert_eq!(DStockItem::OFFSET_SLOT_RECORD, 0x2f4);
+        assert_eq!(DStockItem::OFFSET_MODEL_BLOCK, 0x310);
+        assert_eq!(DStockItem::OFFSET_SCROLL_DIRECTION, 0x314);
+        assert_eq!(DStockItem::OFFSET_QUERY_KIND, 0x328);
+        assert_eq!(DStockItem::OFFSET_ITEM_ELEMENT_ARRAY, 0x32c);
+        assert_eq!(DStockItem::OFFSET_ITEM_ELEMENT, 0x77c);
+        assert_eq!(DStockItem::OFFSET_PLAYER_SLOT, 0x890);
+        assert_eq!(DStockItem::OFFSET_SELECTED_COLUMN, 0x8a0);
+        assert_eq!(DStockItem::OFFSET_COMMITTED_COLUMN, 0x8a4);
+        assert_eq!(DStockItem::OFFSET_CONFIRM_COOLDOWN, 0x8a8);
+        assert_eq!(DStockItem::OFFSET_REPEAT_COUNTER, 0x8ac);
+        assert_eq!(DStockItem::OFFSET_USED_SLOT_COUNT, 0x8b0);
+        assert_eq!(DStockItem::OFFSET_ITEM_SLOT_WORD, 0x8b4);
+        assert_eq!(DStockItem::OFFSET_CACHED_COLUMN, 0x8d0);
+        assert_eq!(DStockItem::OFFSET_ANIM_LATCH, 0x8d4);
+        assert_eq!(DStockItem::OFFSET_PLAYER_ACTIVE, 0x8d8);
+        assert_eq!(DStockItem::OFFSET_WINDOW_INITIALISED, 0x8dc);
+        assert_eq!(DStockItem::OFFSET_WINDOW_ACTIVE, 0x8dd);
+        assert_eq!(DStockItem::OFFSET_SUCCESSION_FLAG, 0x8de);
+    }
+
+    #[test]
+    fn d_bases_np_layout() {
+        assert_eq!(DBasesNP::OFFSET_UNK_AC, 0xac);
+        assert_eq!(DBasesNP::OFFSET_UNK_B0, 0xb0);
+        assert_eq!(DBasesNP::OFFSET_UNK_B4, 0xb4);
+        assert_eq!(DBasesNP::OFFSET_UNK_102, 0x102);
+        assert_eq!(DBasesNP::OFFSET_UNK_108, 0x108);
+        assert_eq!(DBasesNP::OFFSET_UNK_128, 0x128);
+        assert_eq!(DBasesNP::OFFSET_UNK_12C, 0x12c);
+        assert_eq!(DBasesNP::OFFSET_UNK_130, 0x130);
+        assert_eq!(DBasesNP::OFFSET_UNK_134, 0x134);
+        assert_eq!(DBasesNP::OFFSET_UNK_1D8, 0x1d8);
+        assert_eq!(DBasesNP::OFFSET_UNK_1DC, 0x1dc);
+        assert_eq!(DBasesNP::OFFSET_UNK_1E0, 0x1e0);
+        assert_eq!(DBasesNP::OFFSET_UNK_274, 0x274);
+        assert_eq!(DBasesNP::OFFSET_UNK_278, 0x278);
+        assert_eq!(DBasesNP::OFFSET_UNK_27C, 0x27c);
+        assert_eq!(DBasesNP::OFFSET_UNK_280, 0x280);
+        assert_eq!(DBasesNP::OFFSET_UNK_284, 0x284);
+        assert_eq!(DBasesNP::OFFSET_UNK_2B5, 0x2b5);
+        assert_eq!(DBasesNP::OFFSET_UNK_394, 0x394);
+        assert_eq!(DBasesNP::OFFSET_UNK_530, 0x530);
+        assert_eq!(DBasesNP::OFFSET_UNK_5FC, 0x5fc);
+        assert_eq!(DBasesNP::OFFSET_UNK_2528, 0x2528);
+        assert_eq!(DBasesNP::OFFSET_UNK_338C, 0x338c);
+        assert_eq!(DBasesNP::OFFSET_UNK_3390, 0x3390);
+        assert_eq!(DBasesNP::OFFSET_UNK_9B34, 0x9b34);
+        assert_eq!(DBasesNP::OFFSET_UNK_1A4B0, 0x1a4b0);
+        assert_eq!(DBasesNP::OFFSET_UNK_1A4B8, 0x1a4b8);
+        assert_eq!(DBasesNP::OFFSET_UNK_1A4EC, 0x1a4ec);
+    }
+
+    #[test]
+    fn da_awa_c_layout() {
+        assert_eq!(DaAwa::SIZE, 0x440);
+        assert_eq!(DaAwa::OFFSET_UNK_3B0, 0x3b0);
+    }
+
+    #[test]
+    fn da_barnar_mgr_c_layout() {
+        assert_eq!(DaBarnarMgr::OFFSET_UNK_394, 0x394);
+        assert_eq!(DaBarnarMgr::OFFSET_UNK_3A0, 0x3a0);
+        assert_eq!(DaBarnarMgr::OFFSET_UNK_3A4, 0x3a4);
+    }
+
+    #[test]
+    fn da_bg_center_c_layout() {
+        assert_eq!(DaBgCenter::SIZE, 0x398);
+    }
+
+    #[test]
+    fn da_bgm_interlocking_dummy_block_mgr_c_layout() {
+        assert_eq!(DaBgmInterlockingDummyBlockMgr::SIZE, 0x400);
+        assert_eq!(DaBgmInterlockingDummyBlockMgr::OFFSET_UNK_394, 0x394);
+        assert_eq!(DaBgmInterlockingDummyBlockMgr::OFFSET_UNK_398, 0x398);
+        assert_eq!(DaBgmInterlockingDummyBlockMgr::OFFSET_UNK_39C, 0x39c);
+        assert_eq!(DaBgmInterlockingDummyBlockMgr::OFFSET_UNK_3A0, 0x3a0);
+        assert_eq!(DaBgmInterlockingDummyBlockMgr::OFFSET_SELF_PTR, 0x3a4);
+        assert_eq!(DaBgmInterlockingDummyBlockMgr::OFFSET_UNK_3A8, 0x3a8);
+        assert_eq!(DaBgmInterlockingDummyBlockMgr::OFFSET_UNK_3E0, 0x3e0);
+        assert_eq!(DaBgmInterlockingDummyBlockMgr::OFFSET_UNK_3E4, 0x3e4);
+        assert_eq!(DaBgmInterlockingDummyBlockMgr::OFFSET_UNK_3E8, 0x3e8);
+        assert_eq!(DaBgmInterlockingDummyBlockMgr::OFFSET_CLIP_SPEED_0, 0x3ec);
+        assert_eq!(DaBgmInterlockingDummyBlockMgr::OFFSET_CLIP_SPEED_1, 0x3f0);
+        assert_eq!(DaBgmInterlockingDummyBlockMgr::OFFSET_HAND_SUB0, 0x3f4);
+        assert_eq!(DaBgmInterlockingDummyBlockMgr::OFFSET_HAND_SUB1, 0x3f5);
+        assert_eq!(DaBgmInterlockingDummyBlockMgr::OFFSET_HAND_SUB0_PREV, 0x3f6);
+        assert_eq!(DaBgmInterlockingDummyBlockMgr::OFFSET_HAND_SUB1_PREV, 0x3f7);
+        assert_eq!(DaBgmInterlockingDummyBlockMgr::OFFSET_HOLDING_MODE2, 0x3f8);
+        assert_eq!(DaBgmInterlockingDummyBlockMgr::OFFSET_HOLDING_MODE3, 0x3f9);
+    }
+
+    #[test]
+    fn da_bgm_interlocking_dummy_block_c_layout() {
+        assert_eq!(DaBgmInterlockingDummyBlock::OFFSET_BRRES, 0x540);
+        assert_eq!(DaBgmInterlockingDummyBlock::OFFSET_LTOR_CLIP_LENGTH, 0x5ac);
+        assert_eq!(DaBgmInterlockingDummyBlock::OFFSET_RTOL_CLIP_LENGTH, 0x5e4);
+        assert_eq!(DaBgmInterlockingDummyBlock::OFFSET_LTOR_CLIP, 0x5f4);
+        assert_eq!(DaBgmInterlockingDummyBlock::OFFSET_RTOL_CLIP, 0x5f8);
+        assert_eq!(DaBgmInterlockingDummyBlock::OFFSET_CLIP_SPEED, 0x5fc);
+        assert_eq!(DaBgmInterlockingDummyBlock::OFFSET_MODE, 0x600);
+    }
+
+    #[test]
+    fn da_big_shell_c_layout() {
+        assert_eq!(DaBigShell::OFFSET_UNK_3F0, 0x3f0);
+        assert_eq!(DaBigShell::OFFSET_UNK_5DC, 0x5dc);
+    }
+
+    #[test]
+    fn da_block_coin_c_layout() {
+        assert_eq!(DaBlockCoin::SIZE, 0x398);
+    }
+
+    #[test]
+    fn da_block_light_c_layout() {
+        assert_eq!(DaBlockLight::OFFSET_UNK_43C, 0x43c);
+    }
+
+    #[test]
+    fn da_block_one_up_c_layout() {
+        assert_eq!(DaBlockOneUp::SIZE, 0x398);
+    }
+
+    #[test]
+    fn da_block_taru_c_layout() {
+        assert_eq!(DaBlockTaru::OFFSET_OWNER_SLOT_COPY, 0x284);
+        assert_eq!(DaBlockTaru::OFFSET_VARIANT, 0x2d1);
+        assert_eq!(DaBlockTaru::OFFSET_RES_ACCESSOR, 0x3d0);
+        assert_eq!(DaBlockTaru::OFFSET_BLOCK_BRRES, 0x3ec);
+        assert_eq!(DaBlockTaru::OFFSET_MODEL_HOLDER, 0x3f0);
+        assert_eq!(DaBlockTaru::OFFSET_ANIM_BLOCK, 0x430);
+        assert_eq!(DaBlockTaru::OFFSET_EFFECT_IFACE, 0x468);
+        assert_eq!(DaBlockTaru::OFFSET_TIMER, 0x5a0);
+        assert_eq!(DaBlockTaru::OFFSET_RIDER_CHAIN_A, 0x5ac);
+        assert_eq!(DaBlockTaru::OFFSET_RIDER_CHAIN_B, 0x5b4);
+        assert_eq!(DaBlockTaru::OFFSET_UNK_670, 0x670);
+        assert_eq!(DaBlockTaru::OFFSET_LAYER_COPY, 0x67e);
+        assert_eq!(DaBlockTaru::OFFSET_ORIENTATION, 0x684);
+        assert_eq!(DaBlockTaru::OFFSET_FRAME_COUNTER, 0x69c);
+        assert_eq!(DaBlockTaru::OFFSET_HEADING, 0x69e);
+        assert_eq!(DaBlockTaru::OFFSET_HOLD_FLAG, 0x6a0);
+        assert_eq!(DaBlockTaru::OFFSET_ONE_SHOT, 0x6a1);
+        assert_eq!(DaBlockTaru::OFFSET_EFFECT_LATCH, 0x6a2);
+        assert_eq!(DaBlockTaru::OFFSET_LANDING_DONE, 0x6a3);
+        assert_eq!(DaBlockTaru::OFFSET_OCCUPANCY, 0x6a4);
+        assert_eq!(DaBlockTaru::OFFSET_HIT_STATE, 0x6a8);
+    }
+
+    #[test]
+    fn da_bottom_bg_for_castle_ludwig_c_layout() {
+        assert_eq!(DaBottomBGForCastleLudwig::SIZE, 0x768);
+    }
+
+    #[test]
+    fn da_branch_c_layout() {
+        assert_eq!(DaBranch::SIZE, 0x398);
+    }
+
+    #[test]
+    fn da_bubble_c_layout() {
+        assert_eq!(DaBubble::SIZE, 0x3d8);
+    }
+
+    #[test]
+    fn da_cage_block_c_layout() {
+        assert_eq!(DaCageBlock::OFFSET_UNK_408, 0x408);
+    }
+
+    #[test]
+    fn da_cannon_pipe_c_layout() {
+        assert_eq!(DaCannonPipe::OFFSET_UNK_394, 0x394);
+        assert_eq!(DaCannonPipe::OFFSET_UNK_398, 0x398);
+        assert_eq!(DaCannonPipe::OFFSET_UNK_39C, 0x39c);
+        assert_eq!(DaCannonPipe::OFFSET_UNK_3A0, 0x3a0);
+        assert_eq!(DaCannonPipe::OFFSET_UNK_3A4, 0x3a4);
+        assert_eq!(DaCannonPipe::OFFSET_UNK_44C, 0x44c);
+        assert_eq!(DaCannonPipe::OFFSET_UNK_44E, 0x44e);
+        assert_eq!(DaCannonPipe::OFFSET_UNK_760, 0x760);
+        assert_eq!(DaCannonPipe::OFFSET_UNK_764, 0x764);
+        assert_eq!(DaCannonPipe::OFFSET_UNK_765, 0x765);
+        assert_eq!(DaCannonPipe::OFFSET_UNK_766, 0x766);
+        assert_eq!(DaCannonPipe::OFFSET_UNK_768, 0x768);
+    }
+
+    #[test]
+    fn da_castle_ludwig_blitz_c_layout() {
+        assert_eq!(DaCastleLudwigBlitz::SIZE, 0x6f8);
+        assert_eq!(DaCastleLudwigBlitz::OFFSET_UNK_16C, 0x16c);
+        assert_eq!(DaCastleLudwigBlitz::OFFSET_UNK_170, 0x170);
+        assert_eq!(DaCastleLudwigBlitz::OFFSET_UNK_3EC, 0x3ec);
+        assert_eq!(DaCastleLudwigBlitz::OFFSET_UNK_430, 0x430);
+        assert_eq!(DaCastleLudwigBlitz::OFFSET_UNK_434, 0x434);
+        assert_eq!(DaCastleLudwigBlitz::OFFSET_UNK_438, 0x438);
+        assert_eq!(DaCastleLudwigBlitz::OFFSET_UNK_43C, 0x43c);
+        assert_eq!(DaCastleLudwigBlitz::OFFSET_UNK_45C, 0x45c);
+        assert_eq!(DaCastleLudwigBlitz::OFFSET_UNK_460, 0x460);
+        assert_eq!(DaCastleLudwigBlitz::OFFSET_UNK_468, 0x468);
+        assert_eq!(DaCastleLudwigBlitz::OFFSET_UNK_46C, 0x46c);
+        assert_eq!(DaCastleLudwigBlitz::OFFSET_UNK_470, 0x470);
+        assert_eq!(DaCastleLudwigBlitz::OFFSET_UNK_488, 0x488);
+        assert_eq!(DaCastleLudwigBlitz::OFFSET_UNK_59C, 0x59c);
+        assert_eq!(DaCastleLudwigBlitz::OFFSET_UNK_5A0, 0x5a0);
+        assert_eq!(DaCastleLudwigBlitz::OFFSET_UNK_5A4, 0x5a4);
+        assert_eq!(DaCastleLudwigBlitz::OFFSET_UNK_5A5, 0x5a5);
+        assert_eq!(DaCastleLudwigBlitz::OFFSET_UNK_5A8, 0x5a8);
+        assert_eq!(DaCastleLudwigBlitz::OFFSET_UNK_5AC, 0x5ac);
+        assert_eq!(DaCastleLudwigBlitz::OFFSET_UNK_5B0, 0x5b0);
+        assert_eq!(DaCastleLudwigBlitz::OFFSET_UNK_6C4, 0x6c4);
+        assert_eq!(DaCastleLudwigBlitz::OFFSET_UNK_6C8, 0x6c8);
+        assert_eq!(DaCastleLudwigBlitz::OFFSET_UNK_6CC, 0x6cc);
+        assert_eq!(DaCastleLudwigBlitz::OFFSET_UNK_6CD, 0x6cd);
+        assert_eq!(DaCastleLudwigBlitz::OFFSET_UNK_6D0, 0x6d0);
+        assert_eq!(DaCastleLudwigBlitz::OFFSET_UNK_6D4, 0x6d4);
+        assert_eq!(DaCastleLudwigBlitz::OFFSET_UNK_6D8, 0x6d8);
+        assert_eq!(DaCastleLudwigBlitz::OFFSET_UNK_6DC, 0x6dc);
+        assert_eq!(DaCastleLudwigBlitz::OFFSET_UNK_6E0, 0x6e0);
+        assert_eq!(DaCastleLudwigBlitz::OFFSET_UNK_6E4, 0x6e4);
+        assert_eq!(DaCastleLudwigBlitz::OFFSET_UNK_6EA, 0x6ea);
+        assert_eq!(DaCastleLudwigBlitz::OFFSET_UNK_6EC, 0x6ec);
+        assert_eq!(DaCastleLudwigBlitz::OFFSET_UNK_6F0, 0x6f0);
+    }
+
+    #[test]
+    fn da_chenge_block_c_layout() {
+        assert_eq!(DaChengeBlock::SIZE, 0x3c0);
+        assert_eq!(DaChengeBlock::OFFSET_UNK_35C, 0x35c);
+        assert_eq!(DaChengeBlock::OFFSET_UNK_398, 0x398);
+        assert_eq!(DaChengeBlock::OFFSET_UNK_39C, 0x39c);
+        assert_eq!(DaChengeBlock::OFFSET_UNK_3A0, 0x3a0);
+        assert_eq!(DaChengeBlock::OFFSET_UNK_3A4, 0x3a4);
+        assert_eq!(DaChengeBlock::OFFSET_UNK_3A8, 0x3a8);
+        assert_eq!(DaChengeBlock::OFFSET_UNK_3AC, 0x3ac);
+        assert_eq!(DaChengeBlock::OFFSET_UNK_3B0, 0x3b0);
+        assert_eq!(DaChengeBlock::OFFSET_UNK_3B4, 0x3b4);
+        assert_eq!(DaChengeBlock::OFFSET_UNK_3B8, 0x3b8);
+    }
+
+    #[test]
+    fn da_choropoo_shadow_c_layout() {
+        assert_eq!(DaChoropooShadow::OFFSET_UNK_540, 0x540);
+    }
+
+    #[test]
+    fn da_circle_right_c_layout() {
+        assert_eq!(DaCircleRight::SIZE, 0x420);
+        assert_eq!(DaCircleRight::OFFSET_UNK_408, 0x408);
+        assert_eq!(DaCircleRight::OFFSET_UNK_40C, 0x40c);
+        assert_eq!(DaCircleRight::OFFSET_UNK_410, 0x410);
+        assert_eq!(DaCircleRight::OFFSET_UNK_414, 0x414);
+    }
+
+    #[test]
+    fn da_d_test_c_layout() {
+    }
+
+    #[test]
+    fn da_dokan_cannon_c_layout() {
+        assert_eq!(DaDokanCannon::OFFSET_RES_ACCESSOR, 0x3d8);
+        assert_eq!(DaDokanCannon::OFFSET_HOUDAI_BRRES, 0x3f4);
+        assert_eq!(DaDokanCannon::OFFSET_MOUTH_MODEL, 0x3f8);
+        assert_eq!(DaDokanCannon::OFFSET_BODY_MODEL, 0x438);
+        assert_eq!(DaDokanCannon::OFFSET_ROOT_MODEL, 0x478);
+        assert_eq!(DaDokanCannon::OFFSET_STAGE_RECT, 0x4b8);
+        assert_eq!(DaDokanCannon::OFFSET_STAGE_OFFSET, 0x4c8);
+        assert_eq!(DaDokanCannon::OFFSET_STAGE_BOX, 0x4d4);
+        assert_eq!(DaDokanCannon::OFFSET_ANCHOR, 0x5b8);
+        assert_eq!(DaDokanCannon::OFFSET_PROJ_POS_A, 0x5c4);
+        assert_eq!(DaDokanCannon::OFFSET_SCALE_OUT_A, 0x5d0);
+        assert_eq!(DaDokanCannon::OFFSET_SCALE_OUT_B, 0x5d4);
+        assert_eq!(DaDokanCannon::OFFSET_AXIS_CODES, 0x5dc);
+        assert_eq!(DaDokanCannon::OFFSET_PANE_B_SCALE_X, 0x5e4);
+        assert_eq!(DaDokanCannon::OFFSET_PROJ_POS_B, 0x5f0);
+        assert_eq!(DaDokanCannon::OFFSET_PANE_C_SCALE, 0x5fc);
+        assert_eq!(DaDokanCannon::OFFSET_PROJ_POS_C, 0x608);
+        assert_eq!(DaDokanCannon::OFFSET_SCALE_TRACK_A, 0x614);
+        assert_eq!(DaDokanCannon::OFFSET_SCALE_TRACK_B, 0x618);
+        assert_eq!(DaDokanCannon::OFFSET_GRID_COLUMN, 0x61c);
+        assert_eq!(DaDokanCannon::OFFSET_COUNT, 0x620);
+        assert_eq!(DaDokanCannon::OFFSET_MODE, 0x624);
+        assert_eq!(DaDokanCannon::OFFSET_HALF_CYCLES, 0x628);
+        assert_eq!(DaDokanCannon::OFFSET_GRID_ROW, 0x62c);
+        assert_eq!(DaDokanCannon::OFFSET_BURST_TIMER, 0x630);
+        assert_eq!(DaDokanCannon::OFFSET_DIRECTION, 0x634);
+        assert_eq!(DaDokanCannon::OFFSET_SCALE_OUT_COPY, 0x638);
+        assert_eq!(DaDokanCannon::OFFSET_SCALE_RING, 0x63c);
+        assert_eq!(DaDokanCannon::OFFSET_TRACK_A_DONE, 0x64c);
+        assert_eq!(DaDokanCannon::OFFSET_TRACK_B_DONE, 0x650);
+        assert_eq!(DaDokanCannon::OFFSET_RING_CURSOR, 0x654);
+    }
+
+    #[test]
+    fn da_dokan_wakidashi_c_layout() {
+        assert_eq!(DaDokanWakidashi::SIZE, 0x3c0);
+        assert_eq!(DaDokanWakidashi::OFFSET_UNK_394, 0x394);
+        assert_eq!(DaDokanWakidashi::OFFSET_UNK_398, 0x398);
+        assert_eq!(DaDokanWakidashi::OFFSET_UNK_39C, 0x39c);
+        assert_eq!(DaDokanWakidashi::OFFSET_UNK_3A0, 0x3a0);
+        assert_eq!(DaDokanWakidashi::OFFSET_UNK_3A4, 0x3a4);
+        assert_eq!(DaDokanWakidashi::OFFSET_UNK_3A8, 0x3a8);
+        assert_eq!(DaDokanWakidashi::OFFSET_UNK_3AC, 0x3ac);
+    }
+
+    #[test]
+    fn da_dummy_actor_c_layout() {
+        assert_eq!(DaDummyActor::SIZE, 0x398);
+    }
+
+    #[test]
+    fn da_dummy_door_c_layout() {
+        assert_eq!(DaDummyDoor::OFFSET_UNK_3B0, 0x3b0);
+        assert_eq!(DaDummyDoor::OFFSET_UNK_3F4, 0x3f4);
+    }
+
+    #[test]
+    fn da_elastic_kinoko_parent_c_layout() {
+        assert_eq!(DaElasticKinokoParent::SIZE, 0x3e0);
+    }
+
+    #[test]
+    fn da_elastic_kinoko_c_layout() {
+        assert_eq!(DaElasticKinoko::OFFSET_UNK_3EC, 0x3ec);
+        assert_eq!(DaElasticKinoko::OFFSET_UNK_4A4, 0x4a4);
+        assert_eq!(DaElasticKinoko::OFFSET_UNK_4AC, 0x4ac);
+        assert_eq!(DaElasticKinoko::OFFSET_UNK_4B0, 0x4b0);
+        assert_eq!(DaElasticKinoko::OFFSET_UNK_4B4, 0x4b4);
+        assert_eq!(DaElasticKinoko::OFFSET_UNK_4B8, 0x4b8);
+        assert_eq!(DaElasticKinoko::OFFSET_UNK_4BC, 0x4bc);
+        assert_eq!(DaElasticKinoko::OFFSET_UNK_4C0, 0x4c0);
+        assert_eq!(DaElasticKinoko::OFFSET_UNK_4C4, 0x4c4);
+        assert_eq!(DaElasticKinoko::OFFSET_UNK_4C8, 0x4c8);
+        assert_eq!(DaElasticKinoko::OFFSET_UNK_4DC, 0x4dc);
+        assert_eq!(DaElasticKinoko::OFFSET_UNK_52D, 0x52d);
+        assert_eq!(DaElasticKinoko::OFFSET_UNK_52E, 0x52e);
+        assert_eq!(DaElasticKinoko::OFFSET_UNK_52F, 0x52f);
+        assert_eq!(DaElasticKinoko::OFFSET_UNK_530, 0x530);
+    }
+
+    #[test]
+    fn da_en_big_block_c_layout() {
+        assert_eq!(DaEnBigBlock::SIZE, 0x820);
+        assert_eq!(DaEnBigBlock::OFFSET_UNK_35C, 0x35c);
+        assert_eq!(DaEnBigBlock::OFFSET_UNK_604, 0x604);
+        assert_eq!(DaEnBigBlock::OFFSET_ARCHIVE_HANDLE, 0x6b4);
+        assert_eq!(DaEnBigBlock::OFFSET_SPAWN_X, 0x804);
+        assert_eq!(DaEnBigBlock::OFFSET_SPAWN_Y, 0x808);
+        assert_eq!(DaEnBigBlock::OFFSET_SPAWN_Z, 0x80c);
+        assert_eq!(DaEnBigBlock::OFFSET_ARMED, 0x810);
+        assert_eq!(DaEnBigBlock::OFFSET_BRICK_TYPE, 0x814);
+        assert_eq!(DaEnBigBlock::OFFSET_STACK_COUNT, 0x815);
+        assert_eq!(DaEnBigBlock::OFFSET_STACK_REMAINING, 0x816);
+        assert_eq!(DaEnBigBlock::OFFSET_UNK_817, 0x817);
+        assert_eq!(DaEnBigBlock::OFFSET_SELECTION_MODE, 0x818);
+        assert_eq!(DaEnBigBlock::OFFSET_UNK_819, 0x819);
+        assert_eq!(DaEnBigBlock::OFFSET_SCENE_LATCH, 0x81a);
+        assert_eq!(DaEnBigBlock::OFFSET_SELECTED_BYTE, 0x81b);
+    }
+
+    #[test]
+    fn da_en_block_angle_c_layout() {
+        assert_eq!(DaEnBlockAngle::OFFSET_UNK_60C, 0x60c);
+        assert_eq!(DaEnBlockAngle::OFFSET_POS_DELTA_X, 0x618);
+        assert_eq!(DaEnBlockAngle::OFFSET_POS_DELTA_Y, 0x61c);
+        assert_eq!(DaEnBlockAngle::OFFSET_POS_DELTA_Z, 0x620);
+        assert_eq!(DaEnBlockAngle::OFFSET_LANDING_LATCH, 0x67d);
+        assert_eq!(DaEnBlockAngle::OFFSET_UNK_67E, 0x67e);
+        assert_eq!(DaEnBlockAngle::OFFSET_UNK_689, 0x689);
+        assert_eq!(DaEnBlockAngle::OFFSET_UNK_68A, 0x68a);
+        assert_eq!(DaEnBlockAngle::OFFSET_UNK_68D, 0x68d);
+        assert_eq!(DaEnBlockAngle::OFFSET_UNK_694, 0x694);
+        assert_eq!(DaEnBlockAngle::OFFSET_OFFSET_X, 0x6f8);
+        assert_eq!(DaEnBlockAngle::OFFSET_OFFSET_Y, 0x6fc);
+        assert_eq!(DaEnBlockAngle::OFFSET_UNK_704, 0x704);
+        assert_eq!(DaEnBlockAngle::OFFSET_UNK_708, 0x708);
+        assert_eq!(DaEnBlockAngle::OFFSET_SUB_STATE, 0x70c);
+        assert_eq!(DaEnBlockAngle::OFFSET_TARGET_ANGLE, 0x710);
+        assert_eq!(DaEnBlockAngle::OFFSET_TRACKED_ANGLE, 0x712);
+        assert_eq!(DaEnBlockAngle::OFFSET_FOUND_KIND, 0x714);
+        assert_eq!(DaEnBlockAngle::OFFSET_UNK_716, 0x716);
+        assert_eq!(DaEnBlockAngle::OFFSET_TARGET_ID, 0x71c);
+        assert_eq!(DaEnBlockAngle::OFFSET_RADIUS, 0x720);
+        assert_eq!(DaEnBlockAngle::OFFSET_Z_ANGLE_OFFSET, 0x724);
+        assert_eq!(DaEnBlockAngle::OFFSET_PHASE_OFFSET, 0x726);
+        assert_eq!(DaEnBlockAngle::OFFSET_WANTED_SIDE, 0x728);
+    }
+
+    #[test]
+    fn da_en_block_cloud_c_layout() {
+        assert_eq!(DaEnBlockCloud::SIZE, 0x7b0);
+        assert_eq!(DaEnBlockCloud::OFFSET_Y_OFFSET, 0x61c);
+        assert_eq!(DaEnBlockCloud::OFFSET_RESOURCE, 0x6b4);
+        assert_eq!(DaEnBlockCloud::OFFSET_BASE_Y, 0x78c);
+        assert_eq!(DaEnBlockCloud::OFFSET_UNK_7A8, 0x7a8);
+        assert_eq!(DaEnBlockCloud::OFFSET_UNK_7AC, 0x7ac);
+    }
+
+    #[test]
+    fn da_en_block_hatena_angle_c_layout() {
+        assert_eq!(DaEnBlockHatenaAngle::SIZE, 0x730);
+    }
+
+    #[test]
+    fn da_en_block_hatena_player_c_layout() {
+        assert_eq!(DaEnBlockHatenaPlayer::SIZE, 0x708);
+        assert_eq!(DaEnBlockHatenaPlayer::OFFSET_UNK_574, 0x574);
+        assert_eq!(DaEnBlockHatenaPlayer::OFFSET_UNK_578, 0x578);
+        assert_eq!(DaEnBlockHatenaPlayer::OFFSET_UNK_57C, 0x57c);
+        assert_eq!(DaEnBlockHatenaPlayer::OFFSET_FLAGS, 0x604);
+        assert_eq!(DaEnBlockHatenaPlayer::OFFSET_STATE_TIMER, 0x6a0);
+        assert_eq!(DaEnBlockHatenaPlayer::OFFSET_UNK_6D4, 0x6d4);
+        assert_eq!(DaEnBlockHatenaPlayer::OFFSET_UNK_6D8, 0x6d8);
+        assert_eq!(DaEnBlockHatenaPlayer::OFFSET_UNK_6DC, 0x6dc);
+        assert_eq!(DaEnBlockHatenaPlayer::OFFSET_CARRIER, 0x6f8);
+        assert_eq!(DaEnBlockHatenaPlayer::OFFSET_STATE, 0x6fc);
+        assert_eq!(DaEnBlockHatenaPlayer::OFFSET_UNK_700, 0x700);
+    }
+
+    #[test]
+    fn da_en_block_help_c_layout() {
+        assert_eq!(DaEnBlockHelp::SIZE, 0x790);
+        assert_eq!(DaEnBlockHelp::OFFSET_MODEL_HANDLE, 0x6b4);
+        assert_eq!(DaEnBlockHelp::OFFSET_MODEL_NODE, 0x6b8);
+        assert_eq!(DaEnBlockHelp::OFFSET_ONE_SHOT_LATCH, 0x750);
+        assert_eq!(DaEnBlockHelp::OFFSET_CARRIED_MATCH, 0x754);
+        assert_eq!(DaEnBlockHelp::OFFSET_POSE_SUB, 0x774);
+    }
+
+    #[test]
     fn da_en_block_main_c_layout() {
         assert_eq!(DaEnBlockMain::OFFSET_HEAD_SENSOR_FLAGS, 0x524);
         assert_eq!(DaEnBlockMain::OFFSET_HEAD_SENSOR_LEFT, 0x528);
@@ -28796,11 +36682,415 @@ mod tests {
     }
 
     #[test]
+    fn da_en_block_soroban_c_layout() {
+        assert_eq!(DaEnBlockSoroban::SIZE, 0x798);
+        assert_eq!(DaEnBlockSoroban::OFFSET_UNK_580, 0x580);
+        assert_eq!(DaEnBlockSoroban::OFFSET_UNK_584, 0x584);
+        assert_eq!(DaEnBlockSoroban::OFFSET_UNK_588, 0x588);
+        assert_eq!(DaEnBlockSoroban::OFFSET_UNK_604, 0x604);
+        assert_eq!(DaEnBlockSoroban::OFFSET_MODEL_HANDLE, 0x6b4);
+        assert_eq!(DaEnBlockSoroban::OFFSET_MODEL_NODE, 0x6b8);
+        assert_eq!(DaEnBlockSoroban::OFFSET_LIFT_AMOUNT, 0x720);
+        assert_eq!(DaEnBlockSoroban::OFFSET_SECOND_CLIP, 0x730);
+        assert_eq!(DaEnBlockSoroban::OFFSET_COLLISION_BOX, 0x760);
+        assert_eq!(DaEnBlockSoroban::OFFSET_UNK_764, 0x764);
+        assert_eq!(DaEnBlockSoroban::OFFSET_UNK_768, 0x768);
+        assert_eq!(DaEnBlockSoroban::OFFSET_UNK_76C, 0x76c);
+        assert_eq!(DaEnBlockSoroban::OFFSET_UNK_770, 0x770);
+        assert_eq!(DaEnBlockSoroban::OFFSET_UNK_774, 0x774);
+        assert_eq!(DaEnBlockSoroban::OFFSET_UNK_778, 0x778);
+        assert_eq!(DaEnBlockSoroban::OFFSET_COLLISION_SCALE, 0x77c);
+        assert_eq!(DaEnBlockSoroban::OFFSET_LATCHED_TRANSLATION, 0x788);
+        assert_eq!(DaEnBlockSoroban::OFFSET_BLEND_WEIGHT, 0x794);
+    }
+
+    #[test]
+    fn da_en_block_staff_roll_c_layout() {
+        assert_eq!(DaEnBlockStaffRoll::SIZE, 0x808);
+        assert_eq!(DaEnBlockStaffRoll::OFFSET_BASE_HEIGHT, 0x61c);
+        assert_eq!(DaEnBlockStaffRoll::OFFSET_MODEL_HANDLE, 0x6b4);
+        assert_eq!(DaEnBlockStaffRoll::OFFSET_BROKEN_MODEL_HANDLE, 0x6b8);
+        assert_eq!(DaEnBlockStaffRoll::OFFSET_MODEL_HOLDER_A, 0x6bc);
+        assert_eq!(DaEnBlockStaffRoll::OFFSET_MODEL_HOLDER_B, 0x6fc);
+        assert_eq!(DaEnBlockStaffRoll::OFFSET_HEIGHT_ACCUMULATOR, 0x7d0);
+        assert_eq!(DaEnBlockStaffRoll::OFFSET_HOLDER_A_LATCH, 0x7e4);
+        assert_eq!(DaEnBlockStaffRoll::OFFSET_HOLDER_B_LATCH, 0x7e8);
+        assert_eq!(DaEnBlockStaffRoll::OFFSET_COLOUR_INDEX, 0x7ec);
+        assert_eq!(DaEnBlockStaffRoll::OFFSET_GATE_STATE, 0x7f8);
+        assert_eq!(DaEnBlockStaffRoll::OFFSET_VARIANT_WORD, 0x7fc);
+        assert_eq!(DaEnBlockStaffRoll::OFFSET_UNK_804, 0x804);
+    }
+
+    #[test]
+    fn da_en_block_swich_c_layout() {
+        assert_eq!(DaEnBlockSwich::SIZE, 0x700);
+        assert_eq!(DaEnBlockSwich::OFFSET_UNK_35C, 0x35c);
+        assert_eq!(DaEnBlockSwich::OFFSET_CHILD, 0x6bc);
+        assert_eq!(DaEnBlockSwich::OFFSET_VARIANT, 0x6f8);
+    }
+
+    #[test]
+    fn da_en_block_water_c_layout() {
+        assert_eq!(DaEnBlockWater::SIZE, 0x720);
+        assert_eq!(DaEnBlockWater::OFFSET_UNK_574, 0x574);
+        assert_eq!(DaEnBlockWater::OFFSET_UNK_578, 0x578);
+        assert_eq!(DaEnBlockWater::OFFSET_UNK_57C, 0x57c);
+        assert_eq!(DaEnBlockWater::OFFSET_UNK_604, 0x604);
+        assert_eq!(DaEnBlockWater::OFFSET_Y_OFFSET, 0x61c);
+        assert_eq!(DaEnBlockWater::OFFSET_UNK_6A0, 0x6a0);
+        assert_eq!(DaEnBlockWater::OFFSET_UNK_6D4, 0x6d4);
+        assert_eq!(DaEnBlockWater::OFFSET_UNK_6D8, 0x6d8);
+        assert_eq!(DaEnBlockWater::OFFSET_UNK_6DC, 0x6dc);
+        assert_eq!(DaEnBlockWater::OFFSET_SAVED_POS_Z, 0x700);
+        assert_eq!(DaEnBlockWater::OFFSET_ITEM_MODE, 0x704);
+        assert_eq!(DaEnBlockWater::OFFSET_ITEM_ID, 0x70c);
+        assert_eq!(DaEnBlockWater::OFFSET_BOB_PHASE, 0x710);
+        assert_eq!(DaEnBlockWater::OFFSET_BOB_ANGLE, 0x712);
+        assert_eq!(DaEnBlockWater::OFFSET_TURN_BAND, 0x714);
+        assert_eq!(DaEnBlockWater::OFFSET_TURN_SIDE, 0x716);
+        assert_eq!(DaEnBlockWater::OFFSET_MANAGER_SHADOW, 0x718);
+        assert_eq!(DaEnBlockWater::OFFSET_BOB_DIRECTION, 0x71c);
+    }
+
+    #[test]
+    fn da_en_block_c_layout() {
+        assert_eq!(DaEnBlock::SIZE, 0x828);
+        assert_eq!(DaEnBlock::OFFSET_UNK_666, 0x666);
+        assert_eq!(DaEnBlock::OFFSET_MESSAGE_POSITION, 0x7e0);
+        assert_eq!(DaEnBlock::OFFSET_BASE_X, 0x7ec);
+        assert_eq!(DaEnBlock::OFFSET_BASE_Y, 0x7f0);
+        assert_eq!(DaEnBlock::OFFSET_SUPPRESS_STAGE_MSG, 0x7fc);
+        assert_eq!(DaEnBlock::OFFSET_STATE, 0x800);
+        assert_eq!(DaEnBlock::OFFSET_VARIANT, 0x804);
+        assert_eq!(DaEnBlock::OFFSET_PENDING_MESSAGES, 0x80c);
+        assert_eq!(DaEnBlock::OFFSET_UNK_812, 0x812);
+        assert_eq!(DaEnBlock::OFFSET_PEAK_FIRED, 0x814);
+        assert_eq!(DaEnBlock::OFFSET_MIRROR_ANGLE, 0x816);
+        assert_eq!(DaEnBlock::OFFSET_WORKING_ANGLE, 0x818);
+        assert_eq!(DaEnBlock::OFFSET_SWING_ANGLE, 0x81a);
+        assert_eq!(DaEnBlock::OFFSET_UNK_81C, 0x81c);
+        assert_eq!(DaEnBlock::OFFSET_SWING_PHASE, 0x81e);
+        assert_eq!(DaEnBlock::OFFSET_UNK_820, 0x820);
+        assert_eq!(DaEnBlock::OFFSET_HANDLER_LATCH, 0x822);
+        assert_eq!(DaEnBlock::OFFSET_OWNER_INDEX, 0x823);
+        assert_eq!(DaEnBlock::OFFSET_VARIANT_INDEX, 0x824);
+    }
+
+    #[test]
+    fn da_en_blue_coin_c_layout() {
+        assert_eq!(DaEnBlueCoin::SIZE, 0x940);
+        assert_eq!(DaEnBlueCoin::OFFSET_UNK_6A0, 0x6a0);
+        assert_eq!(DaEnBlueCoin::OFFSET_UNK_6E8, 0x6e8);
+        assert_eq!(DaEnBlueCoin::OFFSET_UNK_6EC, 0x6ec);
+        assert_eq!(DaEnBlueCoin::OFFSET_UNK_8EC, 0x8ec);
+        assert_eq!(DaEnBlueCoin::OFFSET_UNK_930, 0x930);
+        assert_eq!(DaEnBlueCoin::OFFSET_UNK_938, 0x938);
+        assert_eq!(DaEnBlueCoin::OFFSET_UNK_93C, 0x93c);
+        assert_eq!(DaEnBlueCoin::OFFSET_UNK_93E, 0x93e);
+    }
+
+    #[test]
+    fn da_en_coin_angle_c_layout() {
+        assert_eq!(DaEnCoinAngle::SIZE, 0xaf8);
+        assert_eq!(DaEnCoinAngle::OFFSET_UNK_690, 0x690);
+        assert_eq!(DaEnCoinAngle::OFFSET_UNK_6A0, 0x6a0);
+        assert_eq!(DaEnCoinAngle::OFFSET_UNK_6E8, 0x6e8);
+        assert_eq!(DaEnCoinAngle::OFFSET_UNK_6EC, 0x6ec);
+        assert_eq!(DaEnCoinAngle::OFFSET_UNK_6F0, 0x6f0);
+        assert_eq!(DaEnCoinAngle::OFFSET_UNK_710, 0x710);
+        assert_eq!(DaEnCoinAngle::OFFSET_UNK_740, 0x740);
+        assert_eq!(DaEnCoinAngle::OFFSET_UNK_748, 0x748);
+        assert_eq!(DaEnCoinAngle::OFFSET_UNK_AC4, 0xac4);
+        assert_eq!(DaEnCoinAngle::OFFSET_UNK_ACC, 0xacc);
+        assert_eq!(DaEnCoinAngle::OFFSET_UNK_AD0, 0xad0);
+        assert_eq!(DaEnCoinAngle::OFFSET_UNK_AD8, 0xad8);
+        assert_eq!(DaEnCoinAngle::OFFSET_UNK_ADE, 0xade);
+        assert_eq!(DaEnCoinAngle::OFFSET_UNK_AE0, 0xae0);
+        assert_eq!(DaEnCoinAngle::OFFSET_UNK_AE4, 0xae4);
+        assert_eq!(DaEnCoinAngle::OFFSET_UNK_AE8, 0xae8);
+        assert_eq!(DaEnCoinAngle::OFFSET_UNK_AF0, 0xaf0);
+        assert_eq!(DaEnCoinAngle::OFFSET_UNK_AF2, 0xaf2);
+        assert_eq!(DaEnCoinAngle::OFFSET_UNK_AF4, 0xaf4);
+    }
+
+    #[test]
+    fn da_en_coin_floor_c_layout() {
+        assert_eq!(DaEnCoinFloor::SIZE, 0x918);
+        assert_eq!(DaEnCoinFloor::OFFSET_UNK_8FC, 0x8fc);
+        assert_eq!(DaEnCoinFloor::OFFSET_UNK_900, 0x900);
+        assert_eq!(DaEnCoinFloor::OFFSET_UNK_904, 0x904);
+        assert_eq!(DaEnCoinFloor::OFFSET_UNK_908, 0x908);
+        assert_eq!(DaEnCoinFloor::OFFSET_UNK_90C, 0x90c);
+        assert_eq!(DaEnCoinFloor::OFFSET_UNK_910, 0x910);
+        assert_eq!(DaEnCoinFloor::OFFSET_UNK_912, 0x912);
+    }
+
+    #[test]
+    fn da_en_coin_jugem_c_layout() {
+        assert_eq!(DaEnCoinJugem::SIZE, 0xa00);
+        assert_eq!(DaEnCoinJugem::OFFSET_UNK_8D0, 0x8d0);
+        assert_eq!(DaEnCoinJugem::OFFSET_UNK_9F8, 0x9f8);
+        assert_eq!(DaEnCoinJugem::OFFSET_UNK_9FC, 0x9fc);
+    }
+
+    #[test]
+    fn da_en_coin_jump_c_layout() {
+        assert_eq!(DaEnCoinJump::SIZE, 0x8e8);
+        assert_eq!(DaEnCoinJump::OFFSET_UNK_8D0, 0x8d0);
+        assert_eq!(DaEnCoinJump::OFFSET_UNK_8D8, 0x8d8);
+        assert_eq!(DaEnCoinJump::OFFSET_UNK_8DC, 0x8dc);
+        assert_eq!(DaEnCoinJump::OFFSET_UNK_8E0, 0x8e0);
+    }
+
+    #[test]
+    fn da_en_coin_main_c_layout() {
+        assert_eq!(DaEnCoinMain::OFFSET_UNK_728, 0x728);
+        assert_eq!(DaEnCoinMain::OFFSET_UNK_734, 0x734);
+        assert_eq!(DaEnCoinMain::OFFSET_UNK_74A, 0x74a);
+    }
+
+    #[test]
+    fn da_en_coin_volt_c_layout() {
+        assert_eq!(DaEnCoinVolt::SIZE, 0xae8);
+        assert_eq!(DaEnCoinVolt::OFFSET_UNK_574, 0x574);
+        assert_eq!(DaEnCoinVolt::OFFSET_UNK_578, 0x578);
+        assert_eq!(DaEnCoinVolt::OFFSET_UNK_57C, 0x57c);
+        assert_eq!(DaEnCoinVolt::OFFSET_UNK_6A0, 0x6a0);
+        assert_eq!(DaEnCoinVolt::OFFSET_UNK_6D0, 0x6d0);
+        assert_eq!(DaEnCoinVolt::OFFSET_UNK_6D4, 0x6d4);
+        assert_eq!(DaEnCoinVolt::OFFSET_UNK_6D8, 0x6d8);
+        assert_eq!(DaEnCoinVolt::OFFSET_UNK_6E8, 0x6e8);
+        assert_eq!(DaEnCoinVolt::OFFSET_UNK_6EC, 0x6ec);
+        assert_eq!(DaEnCoinVolt::OFFSET_UNK_6F0, 0x6f0);
+        assert_eq!(DaEnCoinVolt::OFFSET_UNK_710, 0x710);
+        assert_eq!(DaEnCoinVolt::OFFSET_UNK_AC4, 0xac4);
+        assert_eq!(DaEnCoinVolt::OFFSET_UNK_ACC, 0xacc);
+        assert_eq!(DaEnCoinVolt::OFFSET_UNK_AD0, 0xad0);
+        assert_eq!(DaEnCoinVolt::OFFSET_UNK_AD4, 0xad4);
+        assert_eq!(DaEnCoinVolt::OFFSET_UNK_AD8, 0xad8);
+        assert_eq!(DaEnCoinVolt::OFFSET_UNK_ADC, 0xadc);
+    }
+
+    #[test]
+    fn da_en_coin_water_c_layout() {
+        assert_eq!(DaEnCoinWater::SIZE, 0xae0);
+        assert_eq!(DaEnCoinWater::OFFSET_UNK_600, 0x600);
+        assert_eq!(DaEnCoinWater::OFFSET_UNK_612, 0x612);
+        assert_eq!(DaEnCoinWater::OFFSET_UNK_61C, 0x61c);
+        assert_eq!(DaEnCoinWater::OFFSET_UNK_6A0, 0x6a0);
+        assert_eq!(DaEnCoinWater::OFFSET_UNK_6E8, 0x6e8);
+        assert_eq!(DaEnCoinWater::OFFSET_UNK_6EC, 0x6ec);
+        assert_eq!(DaEnCoinWater::OFFSET_UNK_6F0, 0x6f0);
+        assert_eq!(DaEnCoinWater::OFFSET_UNK_AC4, 0xac4);
+        assert_eq!(DaEnCoinWater::OFFSET_UNK_ACC, 0xacc);
+        assert_eq!(DaEnCoinWater::OFFSET_UNK_ACE, 0xace);
+        assert_eq!(DaEnCoinWater::OFFSET_UNK_AD0, 0xad0);
+        assert_eq!(DaEnCoinWater::OFFSET_UNK_AD2, 0xad2);
+        assert_eq!(DaEnCoinWater::OFFSET_UNK_AD4, 0xad4);
+        assert_eq!(DaEnCoinWater::OFFSET_UNK_AD8, 0xad8);
+    }
+
+    #[test]
+    fn da_en_coin_wind_c_layout() {
+        assert_eq!(DaEnCoinWind::SIZE, 0xae8);
+        assert_eq!(DaEnCoinWind::OFFSET_UNK_740, 0x740);
+        assert_eq!(DaEnCoinWind::OFFSET_UNK_AC4, 0xac4);
+        assert_eq!(DaEnCoinWind::OFFSET_UNK_AC8, 0xac8);
+        assert_eq!(DaEnCoinWind::OFFSET_UNK_ACC, 0xacc);
+        assert_eq!(DaEnCoinWind::OFFSET_UNK_AD0, 0xad0);
+        assert_eq!(DaEnCoinWind::OFFSET_UNK_AD4, 0xad4);
+        assert_eq!(DaEnCoinWind::OFFSET_UNK_AD8, 0xad8);
+        assert_eq!(DaEnCoinWind::OFFSET_UNK_ADC, 0xadc);
+        assert_eq!(DaEnCoinWind::OFFSET_UNK_AE0, 0xae0);
+    }
+
+    #[test]
+    fn da_en_coin_c_layout() {
+        assert_eq!(DaEnCoin::OFFSET_BG_CTR, 0x534);
+        assert_eq!(DaEnCoin::OFFSET_UNK_574, 0x574);
+        assert_eq!(DaEnCoin::OFFSET_CONTACT_CALLBACK, 0x578);
+        assert_eq!(DaEnCoin::OFFSET_UNK_57C, 0x57c);
+        assert_eq!(DaEnCoin::OFFSET_RETIRE_FLAGS, 0x60c);
+        assert_eq!(DaEnCoin::OFFSET_PARENT_OFFSET_X, 0x618);
+        assert_eq!(DaEnCoin::OFFSET_PARENT_OFFSET_Y, 0x61c);
+        assert_eq!(DaEnCoin::OFFSET_PARENT_OFFSET_Z, 0x620);
+        assert_eq!(DaEnCoin::OFFSET_MODEL_ID, 0x690);
+        assert_eq!(DaEnCoin::OFFSET_PLACEMENT, 0x698);
+        assert_eq!(DaEnCoin::OFFSET_REBIND_TIMER, 0x6a0);
+        assert_eq!(DaEnCoin::OFFSET_PARENT_ID, 0x6bc);
+        assert_eq!(DaEnCoin::OFFSET_UNK_6D0, 0x6d0);
+        assert_eq!(DaEnCoin::OFFSET_HOLDER_CONTACT_CALLBACK, 0x6d4);
+        assert_eq!(DaEnCoin::OFFSET_UNK_6D8, 0x6d8);
+        assert_eq!(DaEnCoin::OFFSET_HOME_X, 0x6e8);
+        assert_eq!(DaEnCoin::OFFSET_HOME_Y, 0x6ec);
+        assert_eq!(DaEnCoin::OFFSET_HOME_Z, 0x6f0);
+        assert_eq!(DaEnCoin::OFFSET_SAVED_X, 0x6f4);
+        assert_eq!(DaEnCoin::OFFSET_SAVED_Y, 0x6f8);
+        assert_eq!(DaEnCoin::OFFSET_SAVED_Z, 0x6fc);
+        assert_eq!(DaEnCoin::OFFSET_UNK_700, 0x700);
+        assert_eq!(DaEnCoin::OFFSET_UNK_704, 0x704);
+        assert_eq!(DaEnCoin::OFFSET_UNK_708, 0x708);
+        assert_eq!(DaEnCoin::OFFSET_UNK_710, 0x710);
+        assert_eq!(DaEnCoin::OFFSET_VARIANT, 0x718);
+        assert_eq!(DaEnCoin::OFFSET_KIND_BYTE3, 0x71c);
+        assert_eq!(DaEnCoin::OFFSET_HORIZONTAL_CLAMP, 0x720);
+        assert_eq!(DaEnCoin::OFFSET_SAVED_KIND_BYTE3, 0x724);
+        assert_eq!(DaEnCoin::OFFSET_BOUNCE_PHASE, 0x740);
+        assert_eq!(DaEnCoin::OFFSET_UNK_74A, 0x74a);
+        assert_eq!(DaEnCoin::OFFSET_PARENT_SLOT, 0xa4c);
+        assert_eq!(DaEnCoin::OFFSET_OBJECT_HANDLE, 0xa54);
+        assert_eq!(DaEnCoin::OFFSET_POS_MIRROR_X, 0xa58);
+        assert_eq!(DaEnCoin::OFFSET_POS_MIRROR_Y, 0xa5c);
+        assert_eq!(DaEnCoin::OFFSET_POS_MIRROR_Z, 0xa60);
+        assert_eq!(DaEnCoin::OFFSET_SPEED_REDUCTION, 0xa64);
+        assert_eq!(DaEnCoin::OFFSET_SPEED_THRESHOLD, 0xa68);
+        assert_eq!(DaEnCoin::OFFSET_INTEGRATED_DESCENT, 0xa70);
+        assert_eq!(DaEnCoin::OFFSET_LAUNCH_SPEED, 0xa74);
+        assert_eq!(DaEnCoin::OFFSET_SPEED_RANDOM_MASK, 0xa78);
+        assert_eq!(DaEnCoin::OFFSET_FORM, 0xa7c);
+        assert_eq!(DaEnCoin::OFFSET_SUB_KIND, 0xa80);
+        assert_eq!(DaEnCoin::OFFSET_BOB_PHASE, 0xa84);
+        assert_eq!(DaEnCoin::OFFSET_PHASE_TIMER, 0xa86);
+        assert_eq!(DaEnCoin::OFFSET_REARM_TIMER, 0xa88);
+        assert_eq!(DaEnCoin::OFFSET_FIRE_TIMER, 0xa8a);
+        assert_eq!(DaEnCoin::OFFSET_PAUSE_COUNTER, 0xa8c);
+        assert_eq!(DaEnCoin::OFFSET_PAUSE_LATCH, 0xa8e);
+        assert_eq!(DaEnCoin::OFFSET_ACTIVE_LATCH, 0xa90);
+        assert_eq!(DaEnCoin::OFFSET_DROP_COUNT, 0xa94);
+        assert_eq!(DaEnCoin::OFFSET_BOUNCE_ANGLE_INDEX, 0xa95);
+        assert_eq!(DaEnCoin::OFFSET_TURN_DIRECTION, 0xa96);
+        assert_eq!(DaEnCoin::OFFSET_CONTACT_LATCH, 0xa97);
+        assert_eq!(DaEnCoin::OFFSET_RIDE_SLOT, 0xa99);
+        assert_eq!(DaEnCoin::OFFSET_RETIRED, 0xa9a);
+        assert_eq!(DaEnCoin::OFFSET_CONTACT_HIT, 0xaa0);
+        assert_eq!(DaEnCoin::OFFSET_FRAME_LIMIT_SLOT, 0xaa4);
+        assert_eq!(DaEnCoin::OFFSET_CUE_COUNTDOWN, 0xaa8);
+        assert_eq!(DaEnCoin::OFFSET_CHAIN_FLAG, 0xab4);
+    }
+
+    #[test]
+    fn da_en_eat_coin_c_layout() {
+        assert_eq!(DaEnEatCoin::SIZE, 0x5b8);
+    }
+
+    #[test]
+    fn da_en_fruit_c_layout() {
+        assert_eq!(DaEnFruit::SIZE, 0x680);
+        assert_eq!(DaEnFruit::OFFSET_UNK_A4, 0xa4);
+        assert_eq!(DaEnFruit::OFFSET_UNK_A8, 0xa8);
+        assert_eq!(DaEnFruit::OFFSET_UNK_540, 0x540);
+        assert_eq!(DaEnFruit::OFFSET_UNK_544, 0x544);
+        assert_eq!(DaEnFruit::OFFSET_UNK_5AC, 0x5ac);
+        assert_eq!(DaEnFruit::OFFSET_UNK_674, 0x674);
+        assert_eq!(DaEnFruit::OFFSET_UNK_678, 0x678);
+        assert_eq!(DaEnFruit::OFFSET_UNK_67C, 0x67c);
+    }
+
+    #[test]
+    fn da_en_green_coin_c_layout() {
+        assert_eq!(DaEnGreenCoin::SIZE, 0x630);
+        assert_eq!(DaEnGreenCoin::OFFSET_UNK_540, 0x540);
+        assert_eq!(DaEnGreenCoin::OFFSET_UNK_544, 0x544);
+        assert_eq!(DaEnGreenCoin::OFFSET_UNK_5BC, 0x5bc);
+        assert_eq!(DaEnGreenCoin::OFFSET_UNK_5E8, 0x5e8);
+        assert_eq!(DaEnGreenCoin::OFFSET_UNK_620, 0x620);
+        assert_eq!(DaEnGreenCoin::OFFSET_UNK_622, 0x622);
+        assert_eq!(DaEnGreenCoin::OFFSET_UNK_628, 0x628);
+    }
+
+    #[test]
+    fn da_en_hatena_balloon_c_layout() {
+        assert_eq!(DaEnHatenaBalloon::SIZE, 0x8a0);
+        assert_eq!(DaEnHatenaBalloon::OFFSET_UNK_518, 0x518);
+        assert_eq!(DaEnHatenaBalloon::OFFSET_ARCHIVE, 0x540);
+        assert_eq!(DaEnHatenaBalloon::OFFSET_MODEL_FRONT, 0x544);
+        assert_eq!(DaEnHatenaBalloon::OFFSET_MODEL_BACK, 0x584);
+        assert_eq!(DaEnHatenaBalloon::OFFSET_LAYOUT_FRONT, 0x5c4);
+        assert_eq!(DaEnHatenaBalloon::OFFSET_LAYOUT_BACK, 0x5fc);
+        assert_eq!(DaEnHatenaBalloon::OFFSET_QUAD_FRONT, 0x634);
+        assert_eq!(DaEnHatenaBalloon::OFFSET_QUAD_BACK, 0x660);
+        assert_eq!(DaEnHatenaBalloon::OFFSET_LAYOUT_RECORD, 0x68c);
+        assert_eq!(DaEnHatenaBalloon::OFFSET_KINOKO_MODEL, 0x6b8);
+        assert_eq!(DaEnHatenaBalloon::OFFSET_KINOKO_LAYOUT, 0x6f8);
+        assert_eq!(DaEnHatenaBalloon::OFFSET_COLLISION_BOXES, 0x75c);
+        assert_eq!(DaEnHatenaBalloon::OFFSET_BURST_POSITION, 0x78c);
+        assert_eq!(DaEnHatenaBalloon::OFFSET_CHECKPOINT_POS, 0x798);
+        assert_eq!(DaEnHatenaBalloon::OFFSET_LAYOUT_OFFSET, 0x7a4);
+        assert_eq!(DaEnHatenaBalloon::OFFSET_TARGET_X, 0x7b0);
+        assert_eq!(DaEnHatenaBalloon::OFFSET_TARGET_Y, 0x7b4);
+        assert_eq!(DaEnHatenaBalloon::OFFSET_TARGET_Z, 0x7b8);
+        assert_eq!(DaEnHatenaBalloon::OFFSET_BLINK_VALUE, 0x7c4);
+        assert_eq!(DaEnHatenaBalloon::OFFSET_UNK_7C8, 0x7c8);
+        assert_eq!(DaEnHatenaBalloon::OFFSET_EASE_VALUE, 0x7cc);
+        assert_eq!(DaEnHatenaBalloon::OFFSET_PROBE_DX, 0x7d4);
+        assert_eq!(DaEnHatenaBalloon::OFFSET_PROBE_DZ, 0x7d8);
+        assert_eq!(DaEnHatenaBalloon::OFFSET_PROBE_HEIGHT, 0x7dc);
+        assert_eq!(DaEnHatenaBalloon::OFFSET_CONTACT_TIMER, 0x7e0);
+        assert_eq!(DaEnHatenaBalloon::OFFSET_BLINK_COUNTER, 0x7e4);
+        assert_eq!(DaEnHatenaBalloon::OFFSET_RESOURCE_INDEX, 0x7e8);
+        assert_eq!(DaEnHatenaBalloon::OFFSET_ENTRY_CLASS, 0x7ec);
+        assert_eq!(DaEnHatenaBalloon::OFFSET_LANE_INDEX, 0x7f0);
+        assert_eq!(DaEnHatenaBalloon::OFFSET_LANDING_ARMED, 0x7f4);
+        assert_eq!(DaEnHatenaBalloon::OFFSET_RETRY_COUNT, 0x7f8);
+        assert_eq!(DaEnHatenaBalloon::OFFSET_RECORD_CLEAR_FLAG, 0x7fc);
+        assert_eq!(DaEnHatenaBalloon::OFFSET_CONTACT_GATE, 0x800);
+        assert_eq!(DaEnHatenaBalloon::OFFSET_IDLE_FRAMES, 0x804);
+        assert_eq!(DaEnHatenaBalloon::OFFSET_UNK_80C, 0x80c);
+        assert_eq!(DaEnHatenaBalloon::OFFSET_PLAYER_INDEX, 0x810);
+        assert_eq!(DaEnHatenaBalloon::OFFSET_ENTRY_KIND, 0x814);
+        assert_eq!(DaEnHatenaBalloon::OFFSET_BLINK_TIMER, 0x81d);
+        assert_eq!(DaEnHatenaBalloon::OFFSET_SIDE_TOGGLE, 0x81e);
+        assert_eq!(DaEnHatenaBalloon::OFFSET_PLAYER_BYTE, 0x81f);
+        assert_eq!(DaEnHatenaBalloon::OFFSET_FLIP_FLAG, 0x820);
+        assert_eq!(DaEnHatenaBalloon::OFFSET_CONTACT_SIDE, 0x821);
+        assert_eq!(DaEnHatenaBalloon::OFFSET_EXIT_ARMED, 0x822);
+        assert_eq!(DaEnHatenaBalloon::OFFSET_RECORD_OUT_X, 0x828);
+        assert_eq!(DaEnHatenaBalloon::OFFSET_RECORD_OUT_Y, 0x82c);
+        assert_eq!(DaEnHatenaBalloon::OFFSET_RECORD_OUT_Z, 0x830);
+        assert_eq!(DaEnHatenaBalloon::OFFSET_CONTACT_VALID, 0x86c);
+        assert_eq!(DaEnHatenaBalloon::OFFSET_CONTACT_X, 0x870);
+        assert_eq!(DaEnHatenaBalloon::OFFSET_CONTACT_Y, 0x874);
+        assert_eq!(DaEnHatenaBalloon::OFFSET_CONTACT_Z, 0x878);
+        assert_eq!(DaEnHatenaBalloon::OFFSET_CONTACT_ARM_TIMER, 0x87c);
+        assert_eq!(DaEnHatenaBalloon::OFFSET_CONTACT_LATCHED, 0x880);
+        assert_eq!(DaEnHatenaBalloon::OFFSET_SNAPSHOT_TAKEN, 0x881);
+        assert_eq!(DaEnHatenaBalloon::OFFSET_SNAPSHOT_X, 0x884);
+        assert_eq!(DaEnHatenaBalloon::OFFSET_SNAPSHOT_Y, 0x888);
+        assert_eq!(DaEnHatenaBalloon::OFFSET_SNAPSHOT_Z, 0x88c);
+        assert_eq!(DaEnHatenaBalloon::OFFSET_SNAPSHOT_DX, 0x890);
+        assert_eq!(DaEnHatenaBalloon::OFFSET_SNAPSHOT_DY, 0x894);
+        assert_eq!(DaEnHatenaBalloon::OFFSET_SNAPSHOT_DZ, 0x898);
+    }
+
+    #[test]
+    fn da_en_item_ivy_c_layout() {
+        assert_eq!(DaEnItemIvy::SIZE, 0x700);
+        assert_eq!(DaEnItemIvy::OFFSET_UNK_548, 0x548);
+        assert_eq!(DaEnItemIvy::OFFSET_UNK_54C, 0x54c);
+        assert_eq!(DaEnItemIvy::OFFSET_UNK_5C8, 0x5c8);
+        assert_eq!(DaEnItemIvy::OFFSET_UNK_6C0, 0x6c0);
+        assert_eq!(DaEnItemIvy::OFFSET_UNK_6C4, 0x6c4);
+        assert_eq!(DaEnItemIvy::OFFSET_UNK_6D8, 0x6d8);
+        assert_eq!(DaEnItemIvy::OFFSET_UNK_6DC, 0x6dc);
+        assert_eq!(DaEnItemIvy::OFFSET_UNK_6E0, 0x6e0);
+        assert_eq!(DaEnItemIvy::OFFSET_UNK_6E4, 0x6e4);
+        assert_eq!(DaEnItemIvy::OFFSET_UNK_6E8, 0x6e8);
+        assert_eq!(DaEnItemIvy::OFFSET_UNK_6EC, 0x6ec);
+        assert_eq!(DaEnItemIvy::OFFSET_UNK_6F0, 0x6f0);
+        assert_eq!(DaEnItemIvy::OFFSET_UNK_6F4, 0x6f4);
+        assert_eq!(DaEnItemIvy::OFFSET_UNK_6F8, 0x6f8);
+    }
+
+    #[test]
     fn da_en_item_c_layout() {
         assert_eq!(DaEnItem::SIZE, 0xe68);
+        assert_eq!(DaEnItem::OFFSET_UNK_274, 0x274);
         assert_eq!(DaEnItem::OFFSET_UNK_540, 0x540);
         assert_eq!(DaEnItem::OFFSET_UNK_544, 0x544);
         assert_eq!(DaEnItem::OFFSET_UNK_83C, 0x83c);
+        assert_eq!(DaEnItem::OFFSET_UNK_86C, 0x86c);
+        assert_eq!(DaEnItem::OFFSET_UNK_994, 0x994);
+        assert_eq!(DaEnItem::OFFSET_UNK_ABC, 0xabc);
         assert_eq!(DaEnItem::OFFSET_UNK_BD0, 0xbd0);
         assert_eq!(DaEnItem::OFFSET_UNK_BD4, 0xbd4);
         assert_eq!(DaEnItem::OFFSET_UNK_BD8, 0xbd8);
@@ -28866,6 +37156,533 @@ mod tests {
     }
 
     #[test]
+    fn da_en_jumpdai_c_layout() {
+        assert_eq!(DaEnJumpdai::SIZE, 0x670);
+        assert_eq!(DaEnJumpdai::OFFSET_UNK_526, 0x526);
+        assert_eq!(DaEnJumpdai::OFFSET_OWNER_PAIR, 0x528);
+        assert_eq!(DaEnJumpdai::OFFSET_OWNER_PAIR_BACK, 0x52c);
+        assert_eq!(DaEnJumpdai::OFFSET_MODEL_HOLDER, 0x530);
+        assert_eq!(DaEnJumpdai::OFFSET_RESOURCE_HANDLE, 0x54c);
+        assert_eq!(DaEnJumpdai::OFFSET_ANIM_HOLDER, 0x550);
+        assert_eq!(DaEnJumpdai::OFFSET_CC_1C_COPY, 0x590);
+        assert_eq!(DaEnJumpdai::OFFSET_CC_20_COPY, 0x594);
+        assert_eq!(DaEnJumpdai::OFFSET_CC_24_COPY, 0x598);
+        assert_eq!(DaEnJumpdai::OFFSET_CC_28_COPY, 0x59c);
+        assert_eq!(DaEnJumpdai::OFFSET_MTX_Y_ROW_0, 0x5a0);
+        assert_eq!(DaEnJumpdai::OFFSET_LANDING_Y, 0x5a4);
+        assert_eq!(DaEnJumpdai::OFFSET_MTX_Y_ROW_2, 0x5a8);
+        assert_eq!(DaEnJumpdai::OFFSET_BASE_HEIGHT, 0x5ac);
+        assert_eq!(DaEnJumpdai::OFFSET_SLOT_SPEED, 0x5b0);
+        assert_eq!(DaEnJumpdai::OFFSET_SLOT_PLAYER_X, 0x5c0);
+        assert_eq!(DaEnJumpdai::OFFSET_SQUASH_REF_A, 0x5d0);
+        assert_eq!(DaEnJumpdai::OFFSET_SQUASH_REF_B, 0x5d4);
+        assert_eq!(DaEnJumpdai::OFFSET_SAVED_MOVE_X, 0x5d8);
+        assert_eq!(DaEnJumpdai::OFFSET_SLOT_PLATFORM_X, 0x5dc);
+        assert_eq!(DaEnJumpdai::OFFSET_BLEND_RATE, 0x5ec);
+        assert_eq!(DaEnJumpdai::OFFSET_MODE, 0x5f0);
+        assert_eq!(DaEnJumpdai::OFFSET_VARIANT, 0x5f4);
+        assert_eq!(DaEnJumpdai::OFFSET_SQUASH_SCALE, 0x5f8);
+        assert_eq!(DaEnJumpdai::OFFSET_SQUASH_PREV, 0x5fc);
+        assert_eq!(DaEnJumpdai::OFFSET_SPAWN_Z, 0x600);
+        assert_eq!(DaEnJumpdai::OFFSET_DRIFT_FLAG, 0x604);
+        assert_eq!(DaEnJumpdai::OFFSET_SLOT_ARMED, 0x608);
+        assert_eq!(DaEnJumpdai::OFFSET_UNK_60A, 0x60a);
+        assert_eq!(DaEnJumpdai::OFFSET_UNK_60C, 0x60c);
+        assert_eq!(DaEnJumpdai::OFFSET_UNK_60E, 0x60e);
+        assert_eq!(DaEnJumpdai::OFFSET_MOVE_SAVED, 0x610);
+        assert_eq!(DaEnJumpdai::OFFSET_SLOT_COOLDOWN, 0x612);
+        assert_eq!(DaEnJumpdai::OFFSET_UNK_614, 0x614);
+        assert_eq!(DaEnJumpdai::OFFSET_UNK_616, 0x616);
+        assert_eq!(DaEnJumpdai::OFFSET_UNK_618, 0x618);
+        assert_eq!(DaEnJumpdai::OFFSET_INPUT_LATCH, 0x61a);
+        assert_eq!(DaEnJumpdai::OFFSET_SLOT_MODE, 0x61c);
+        assert_eq!(DaEnJumpdai::OFFSET_SLOT_PHASE, 0x624);
+        assert_eq!(DaEnJumpdai::OFFSET_HIT_FLAG, 0x62c);
+        assert_eq!(DaEnJumpdai::OFFSET_AIRBORNE_FLAG, 0x62e);
+        assert_eq!(DaEnJumpdai::OFFSET_ANIM_MODE, 0x630);
+        assert_eq!(DaEnJumpdai::OFFSET_COUNTDOWN, 0x631);
+        assert_eq!(DaEnJumpdai::OFFSET_COLLAPSE_TIMER, 0x632);
+        assert_eq!(DaEnJumpdai::OFFSET_CONTACT_COUNTER, 0x634);
+        assert_eq!(DaEnJumpdai::OFFSET_ANIM_CONTROLLER, 0x654);
+        assert_eq!(DaEnJumpdai::OFFSET_SAVED_POS_X, 0x658);
+        assert_eq!(DaEnJumpdai::OFFSET_SAVED_POS_Y, 0x65c);
+        assert_eq!(DaEnJumpdai::OFFSET_SAVED_POS_Z, 0x660);
+        assert_eq!(DaEnJumpdai::OFFSET_UNK_664, 0x664);
+    }
+
+    #[test]
+    fn da_en_lift_buranko_c_layout() {
+        assert_eq!(DaEnLiftBuranko::OFFSET_UNK_540, 0x540);
+    }
+
+    #[test]
+    fn da_en_lift_hammer_bros_c_layout() {
+        assert_eq!(DaEnLiftHammerBros::OFFSET_UNK_718, 0x718);
+        assert_eq!(DaEnLiftHammerBros::OFFSET_UNK_850, 0x850);
+        assert_eq!(DaEnLiftHammerBros::OFFSET_UNK_854, 0x854);
+    }
+
+    #[test]
+    fn da_en_lift_remocon_trpln_c_layout() {
+        assert_eq!(DaEnLiftRemoconTrpln::SIZE, 0x548);
+        assert_eq!(DaEnLiftRemoconTrpln::OFFSET_ARCHIVE, 0x3b0);
+        assert_eq!(DaEnLiftRemoconTrpln::OFFSET_MODEL_HOLDER, 0x3b4);
+        assert_eq!(DaEnLiftRemoconTrpln::OFFSET_IMPULSE_SCALE, 0x53c);
+        assert_eq!(DaEnLiftRemoconTrpln::OFFSET_NODE_NAME, 0x540);
+    }
+
+    #[test]
+    fn da_en_lift_rot_half_c_layout() {
+        assert_eq!(DaEnLiftRotHalf::OFFSET_BRRES_RESOURCE, 0x540);
+        assert_eq!(DaEnLiftRotHalf::OFFSET_HEADING_QUARTER_TURN, 0x5c4);
+        assert_eq!(DaEnLiftRotHalf::OFFSET_LAYER_COPY, 0x5ce);
+        assert_eq!(DaEnLiftRotHalf::OFFSET_RADIUS_COS, 0x5d0);
+        assert_eq!(DaEnLiftRotHalf::OFFSET_RADIUS_SIN, 0x5d4);
+        assert_eq!(DaEnLiftRotHalf::OFFSET_CACHED_POINT_X, 0x5e4);
+        assert_eq!(DaEnLiftRotHalf::OFFSET_CACHED_POINT_Y, 0x5e8);
+        assert_eq!(DaEnLiftRotHalf::OFFSET_CACHED_POINT_Z, 0x5ec);
+        assert_eq!(DaEnLiftRotHalf::OFFSET_CHILD_ID, 0x5f0);
+        assert_eq!(DaEnLiftRotHalf::OFFSET_PERIOD, 0x5f4);
+        assert_eq!(DaEnLiftRotHalf::OFFSET_RADIUS, 0x5f8);
+        assert_eq!(DaEnLiftRotHalf::OFFSET_HEADING_OFFSET, 0x5fc);
+        assert_eq!(DaEnLiftRotHalf::OFFSET_CHILD_HEADING, 0x5fe);
+        assert_eq!(DaEnLiftRotHalf::OFFSET_VARIANT, 0x600);
+        assert_eq!(DaEnLiftRotHalf::OFFSET_UNK_601, 0x601);
+        assert_eq!(DaEnLiftRotHalf::OFFSET_UNK_604, 0x604);
+        assert_eq!(DaEnLiftRotHalf::OFFSET_UNK_608, 0x608);
+        assert_eq!(DaEnLiftRotHalf::OFFSET_UNK_60C, 0x60c);
+        assert_eq!(DaEnLiftRotHalf::OFFSET_UNK_610, 0x610);
+        assert_eq!(DaEnLiftRotHalf::OFFSET_UNK_614, 0x614);
+        assert_eq!(DaEnLiftRotHalf::OFFSET_UNK_618, 0x618);
+        assert_eq!(DaEnLiftRotHalf::OFFSET_UNK_61C, 0x61c);
+        assert_eq!(DaEnLiftRotHalf::OFFSET_UNK_644, 0x644);
+        assert_eq!(DaEnLiftRotHalf::OFFSET_UNK_648, 0x648);
+        assert_eq!(DaEnLiftRotHalf::OFFSET_UNK_64C, 0x64c);
+        assert_eq!(DaEnLiftRotHalf::OFFSET_UNK_650, 0x650);
+        assert_eq!(DaEnLiftRotHalf::OFFSET_UNK_654, 0x654);
+        assert_eq!(DaEnLiftRotHalf::OFFSET_UNK_658, 0x658);
+        assert_eq!(DaEnLiftRotHalf::OFFSET_UNK_680, 0x680);
+    }
+
+    #[test]
+    fn da_en_lift_zen_toge_c_layout() {
+        assert_eq!(DaEnLiftZenToge::OFFSET_UNK_D0, 0xd0);
+        assert_eq!(DaEnLiftZenToge::OFFSET_UNK_D4, 0xd4);
+        assert_eq!(DaEnLiftZenToge::OFFSET_UNK_D8, 0xd8);
+        assert_eq!(DaEnLiftZenToge::OFFSET_UNK_318, 0x318);
+        assert_eq!(DaEnLiftZenToge::OFFSET_UNK_31C, 0x31c);
+        assert_eq!(DaEnLiftZenToge::OFFSET_UNK_320, 0x320);
+        assert_eq!(DaEnLiftZenToge::OFFSET_UNK_324, 0x324);
+        assert_eq!(DaEnLiftZenToge::OFFSET_BRRES_RESOURCE, 0x540);
+        assert_eq!(DaEnLiftZenToge::OFFSET_MODEL_HOLDER, 0x544);
+        assert_eq!(DaEnLiftZenToge::OFFSET_TRAVEL_SPEED, 0x5ac);
+        assert_eq!(DaEnLiftZenToge::OFFSET_AXIS, 0x5c5);
+        assert_eq!(DaEnLiftZenToge::OFFSET_UNK_614, 0x614);
+        assert_eq!(DaEnLiftZenToge::OFFSET_UNK_618, 0x618);
+        assert_eq!(DaEnLiftZenToge::OFFSET_ATTRACTOR_CALLBACK, 0x61c);
+        assert_eq!(DaEnLiftZenToge::OFFSET_UNK_698, 0x698);
+        assert_eq!(DaEnLiftZenToge::OFFSET_ANCHOR, 0x6ac);
+    }
+
+    #[test]
+    fn da_en_obj_block_c_layout() {
+        assert_eq!(DaEnObjBlock::OFFSET_UNK_574, 0x574);
+        assert_eq!(DaEnObjBlock::OFFSET_UNK_578, 0x578);
+        assert_eq!(DaEnObjBlock::OFFSET_UNK_57C, 0x57c);
+        assert_eq!(DaEnObjBlock::OFFSET_FLAGS, 0x604);
+        assert_eq!(DaEnObjBlock::OFFSET_BIAS_X, 0x618);
+        assert_eq!(DaEnObjBlock::OFFSET_BIAS_Y, 0x61c);
+        assert_eq!(DaEnObjBlock::OFFSET_BIAS_Z, 0x620);
+        assert_eq!(DaEnObjBlock::OFFSET_POP_COUNTER, 0x662);
+        assert_eq!(DaEnObjBlock::OFFSET_POP_TIMER, 0x664);
+        assert_eq!(DaEnObjBlock::OFFSET_UNK_676, 0x676);
+        assert_eq!(DaEnObjBlock::OFFSET_UNK_677, 0x677);
+        assert_eq!(DaEnObjBlock::OFFSET_UNK_678, 0x678);
+        assert_eq!(DaEnObjBlock::OFFSET_UNK_68C, 0x68c);
+        assert_eq!(DaEnObjBlock::OFFSET_UNK_6A0, 0x6a0);
+        assert_eq!(DaEnObjBlock::OFFSET_UNK_6A4, 0x6a4);
+        assert_eq!(DaEnObjBlock::OFFSET_UNK_6A8, 0x6a8);
+        assert_eq!(DaEnObjBlock::OFFSET_HOLDER_ID, 0x6bc);
+        assert_eq!(DaEnObjBlock::OFFSET_UNK_6D0, 0x6d0);
+        assert_eq!(DaEnObjBlock::OFFSET_UNK_6D4, 0x6d4);
+        assert_eq!(DaEnObjBlock::OFFSET_UNK_6D8, 0x6d8);
+        assert_eq!(DaEnObjBlock::OFFSET_HOLDER_OFFSET_X, 0x700);
+        assert_eq!(DaEnObjBlock::OFFSET_HOLDER_OFFSET_Y, 0x704);
+        assert_eq!(DaEnObjBlock::OFFSET_HOLDER_OFFSET_Z, 0x708);
+        assert_eq!(DaEnObjBlock::OFFSET_LINK_COUNT, 0x718);
+        assert_eq!(DaEnObjBlock::OFFSET_RECORD_SELECTOR, 0x71c);
+        assert_eq!(DaEnObjBlock::OFFSET_ARM_SELECTOR, 0x720);
+        assert_eq!(DaEnObjBlock::OFFSET_RAIL_TRACK, 0x728);
+        assert_eq!(DaEnObjBlock::OFFSET_CELL_LINK, 0x814);
+        assert_eq!(DaEnObjBlock::OFFSET_COLLISION_BOX, 0x81c);
+        assert_eq!(DaEnObjBlock::OFFSET_FRAME_OFFSET_Y, 0x820);
+        assert_eq!(DaEnObjBlock::OFFSET_LAST_POINT_X, 0x828);
+        assert_eq!(DaEnObjBlock::OFFSET_LAST_POINT_Y, 0x82c);
+        assert_eq!(DaEnObjBlock::OFFSET_LAST_POINT_Z, 0x830);
+        assert_eq!(DaEnObjBlock::OFFSET_SOURCE_Z, 0x834);
+        assert_eq!(DaEnObjBlock::OFFSET_FRAME_DELTA_X, 0x838);
+        assert_eq!(DaEnObjBlock::OFFSET_Y_DELTA, 0x83c);
+        assert_eq!(DaEnObjBlock::OFFSET_RAIL_OFFSET, 0x840);
+        assert_eq!(DaEnObjBlock::OFFSET_CONTACT_MODE, 0x848);
+        assert_eq!(DaEnObjBlock::OFFSET_STATE_PHASE, 0x84c);
+        assert_eq!(DaEnObjBlock::OFFSET_CONTACT_STATE, 0x850);
+        assert_eq!(DaEnObjBlock::OFFSET_SUB_STATE, 0x854);
+        assert_eq!(DaEnObjBlock::OFFSET_RAISED_FLAG, 0x858);
+    }
+
+    #[test]
+    fn da_en_obj_coin_block_c_layout() {
+        assert_eq!(DaEnObjCoinBlock::OFFSET_UNK_600, 0x600);
+        assert_eq!(DaEnObjCoinBlock::OFFSET_UNK_604, 0x604);
+        assert_eq!(DaEnObjCoinBlock::OFFSET_FLAGS, 0x60c);
+        assert_eq!(DaEnObjCoinBlock::OFFSET_UNK_611, 0x611);
+        assert_eq!(DaEnObjCoinBlock::OFFSET_UNK_612, 0x612);
+        assert_eq!(DaEnObjCoinBlock::OFFSET_OFFSET_X, 0x624);
+        assert_eq!(DaEnObjCoinBlock::OFFSET_OFFSET_Y, 0x628);
+        assert_eq!(DaEnObjCoinBlock::OFFSET_UNK_64C, 0x64c);
+        assert_eq!(DaEnObjCoinBlock::OFFSET_UNK_674, 0x674);
+        assert_eq!(DaEnObjCoinBlock::OFFSET_UNK_689, 0x689);
+        assert_eq!(DaEnObjCoinBlock::OFFSET_UNK_68A, 0x68a);
+        assert_eq!(DaEnObjCoinBlock::OFFSET_UNK_68D, 0x68d);
+        assert_eq!(DaEnObjCoinBlock::OFFSET_UNK_690, 0x690);
+        assert_eq!(DaEnObjCoinBlock::OFFSET_PALETTE, 0x694);
+        assert_eq!(DaEnObjCoinBlock::OFFSET_RECORD_HANDLE, 0x6bc);
+        assert_eq!(DaEnObjCoinBlock::OFFSET_TRANSFORM_QUAD, 0x6c0);
+        assert_eq!(DaEnObjCoinBlock::OFFSET_UNK_6C4, 0x6c4);
+        assert_eq!(DaEnObjCoinBlock::OFFSET_UNK_6C8, 0x6c8);
+        assert_eq!(DaEnObjCoinBlock::OFFSET_UNK_6CC, 0x6cc);
+        assert_eq!(DaEnObjCoinBlock::OFFSET_UNK_6D0, 0x6d0);
+        assert_eq!(DaEnObjCoinBlock::OFFSET_UNK_6D4, 0x6d4);
+        assert_eq!(DaEnObjCoinBlock::OFFSET_UNK_6D8, 0x6d8);
+        assert_eq!(DaEnObjCoinBlock::OFFSET_EXTRA_VEC, 0x6dc);
+        assert_eq!(DaEnObjCoinBlock::OFFSET_PUBLISH_POS, 0x6e8);
+        assert_eq!(DaEnObjCoinBlock::OFFSET_ANCHOR_POS, 0x6f4);
+        assert_eq!(DaEnObjCoinBlock::OFFSET_RECORD_OFFSET, 0x700);
+        assert_eq!(DaEnObjCoinBlock::OFFSET_UNK_70C, 0x70c);
+        assert_eq!(DaEnObjCoinBlock::OFFSET_MODE, 0x710);
+        assert_eq!(DaEnObjCoinBlock::OFFSET_LATCH, 0x714);
+        assert_eq!(DaEnObjCoinBlock::OFFSET_UNK_718, 0x718);
+        assert_eq!(DaEnObjCoinBlock::OFFSET_RECORD_ID, 0x71c);
+        assert_eq!(DaEnObjCoinBlock::OFFSET_UNK_720, 0x720);
+        assert_eq!(DaEnObjCoinBlock::OFFSET_UNK_724, 0x724);
+    }
+
+    #[test]
+    fn da_en_obj_rotation_block_c_layout() {
+        assert_eq!(DaEnObjRotationBlock::OFFSET_ORBIT_BIAS, 0x618);
+        assert_eq!(DaEnObjRotationBlock::OFFSET_COUNTDOWN, 0x6f0);
+        assert_eq!(DaEnObjRotationBlock::OFFSET_TARGET_ANGLE, 0x6f4);
+        assert_eq!(DaEnObjRotationBlock::OFFSET_CACHED_TARGET_ANGLE, 0x6f6);
+        assert_eq!(DaEnObjRotationBlock::OFFSET_MASK, 0x6f8);
+        assert_eq!(DaEnObjRotationBlock::OFFSET_TARGET_ID, 0x6fc);
+        assert_eq!(DaEnObjRotationBlock::OFFSET_RADIUS, 0x700);
+        assert_eq!(DaEnObjRotationBlock::OFFSET_HEADING_OFFSET, 0x704);
+        assert_eq!(DaEnObjRotationBlock::OFFSET_PHASE_OFFSET, 0x706);
+        assert_eq!(DaEnObjRotationBlock::OFFSET_WANTED_PLAYER, 0x708);
+    }
+
+    #[test]
+    fn da_en_pata_block_c_layout() {
+        assert_eq!(DaEnPataBlock::SIZE, 0x898);
+        assert_eq!(DaEnPataBlock::OFFSET_MODEL, 0x6b4);
+        assert_eq!(DaEnPataBlock::OFFSET_MODEL_NODE, 0x6b8);
+        assert_eq!(DaEnPataBlock::OFFSET_CLIP_GROUP, 0x730);
+        assert_eq!(DaEnPataBlock::OFFSET_UNK_768, 0x768);
+        assert_eq!(DaEnPataBlock::OFFSET_RECORD_POSITION, 0x76c);
+        assert_eq!(DaEnPataBlock::OFFSET_LIST_NODE, 0x784);
+        assert_eq!(DaEnPataBlock::OFFSET_BOB_PHASE, 0x78c);
+        assert_eq!(DaEnPataBlock::OFFSET_SPRING_PHASE, 0x78e);
+        assert_eq!(DaEnPataBlock::OFFSET_UNK_860, 0x860);
+        assert_eq!(DaEnPataBlock::OFFSET_EFFECT_KIND, 0x878);
+        assert_eq!(DaEnPataBlock::OFFSET_REST_POSITION, 0x87c);
+        assert_eq!(DaEnPataBlock::OFFSET_ACCUM_POSITION, 0x888);
+    }
+
+    #[test]
+    fn da_en_rail_poly_child_c_layout() {
+        assert_eq!(DaEnRailPolyChild::SIZE, 0x730);
+        assert_eq!(DaEnRailPolyChild::OFFSET_UNK_524, 0x524);
+        assert_eq!(DaEnRailPolyChild::OFFSET_UNK_528, 0x528);
+        assert_eq!(DaEnRailPolyChild::OFFSET_UNK_52C, 0x52c);
+        assert_eq!(DaEnRailPolyChild::OFFSET_UNK_530, 0x530);
+        assert_eq!(DaEnRailPolyChild::OFFSET_UNK_534, 0x534);
+        assert_eq!(DaEnRailPolyChild::OFFSET_BINDING_A_OWNER, 0x538);
+        assert_eq!(DaEnRailPolyChild::OFFSET_UNK_53C, 0x53c);
+        assert_eq!(DaEnRailPolyChild::OFFSET_UNK_564, 0x564);
+        assert_eq!(DaEnRailPolyChild::OFFSET_UNK_568, 0x568);
+        assert_eq!(DaEnRailPolyChild::OFFSET_UNK_56C, 0x56c);
+        assert_eq!(DaEnRailPolyChild::OFFSET_UNK_570, 0x570);
+        assert_eq!(DaEnRailPolyChild::OFFSET_BINDING_B_OWNER, 0x574);
+        assert_eq!(DaEnRailPolyChild::OFFSET_UNK_578, 0x578);
+        assert_eq!(DaEnRailPolyChild::OFFSET_BINDING_A_LINK, 0x5a0);
+        assert_eq!(DaEnRailPolyChild::OFFSET_UNK_5C0, 0x5c0);
+        assert_eq!(DaEnRailPolyChild::OFFSET_CHILD_LIST_HEAD, 0x610);
+        assert_eq!(DaEnRailPolyChild::OFFSET_LATCH_TIMER_INIT, 0x6e8);
+        assert_eq!(DaEnRailPolyChild::OFFSET_ANCHOR, 0x6f4);
+        assert_eq!(DaEnRailPolyChild::OFFSET_CACHED_OFFSET, 0x700);
+        assert_eq!(DaEnRailPolyChild::OFFSET_PLAYER_TIMER_0, 0x70c);
+        assert_eq!(DaEnRailPolyChild::OFFSET_PLAYER_TIMER_1, 0x710);
+        assert_eq!(DaEnRailPolyChild::OFFSET_PLAYER_TIMER_2, 0x714);
+        assert_eq!(DaEnRailPolyChild::OFFSET_PLAYER_TIMER_3, 0x718);
+        assert_eq!(DaEnRailPolyChild::OFFSET_EFFECT_HANDLE, 0x71c);
+        assert_eq!(DaEnRailPolyChild::OFFSET_LATCH_ENABLED, 0x720);
+        assert_eq!(DaEnRailPolyChild::OFFSET_LATCH_DIRTY, 0x721);
+        assert_eq!(DaEnRailPolyChild::OFFSET_PLAYER_LATCH_0, 0x722);
+        assert_eq!(DaEnRailPolyChild::OFFSET_PLAYER_LATCH_1, 0x723);
+        assert_eq!(DaEnRailPolyChild::OFFSET_PLAYER_LATCH_2, 0x724);
+        assert_eq!(DaEnRailPolyChild::OFFSET_PLAYER_LATCH_3, 0x725);
+    }
+
+    #[test]
+    fn da_en_rail_poly_ice_c_layout() {
+    }
+
+    #[test]
+    fn da_en_rail_poly_parent_c_layout() {
+        assert_eq!(DaEnRailPolyParent::SIZE, 0x408);
+        assert_eq!(DaEnRailPolyParent::OFFSET_WAYPOINT_ADVANCE, 0x3d0);
+        assert_eq!(DaEnRailPolyParent::OFFSET_WAYPOINT_INDEX, 0x3d4);
+        assert_eq!(DaEnRailPolyParent::OFFSET_LAST_ARRIVAL_WORD, 0x3d8);
+        assert_eq!(DaEnRailPolyParent::OFFSET_ARRIVED_ONCE, 0x3e0);
+        assert_eq!(DaEnRailPolyParent::OFFSET_SMOOTHED_PITCH, 0x3e4);
+        assert_eq!(DaEnRailPolyParent::OFFSET_SMOOTHED_YAW, 0x3e6);
+        assert_eq!(DaEnRailPolyParent::OFFSET_UNK_3E8, 0x3e8);
+        assert_eq!(DaEnRailPolyParent::OFFSET_CACHED_DIR, 0x3f8);
+    }
+
+    #[test]
+    fn da_en_rail_poly_c_layout() {
+        assert_eq!(DaEnRailPoly::SIZE, 0x718);
+        assert_eq!(DaEnRailPoly::OFFSET_WAYPOINT_ADVANCE, 0x66c);
+        assert_eq!(DaEnRailPoly::OFFSET_WAYPOINT_INDEX, 0x670);
+        assert_eq!(DaEnRailPoly::OFFSET_SMOOTHED_PITCH, 0x674);
+        assert_eq!(DaEnRailPoly::OFFSET_SMOOTHED_YAW, 0x676);
+        assert_eq!(DaEnRailPoly::OFFSET_UNK_678, 0x678);
+        assert_eq!(DaEnRailPoly::OFFSET_CACHED_DIR, 0x688);
+    }
+
+    #[test]
+    fn da_en_red_ring_c_layout() {
+        assert_eq!(DaEnRedRing::OFFSET_UNK_355, 0x355);
+        assert_eq!(DaEnRedRing::OFFSET_UNK_540, 0x540);
+        assert_eq!(DaEnRedRing::OFFSET_UNK_5BC, 0x5bc);
+        assert_eq!(DaEnRedRing::OFFSET_UNK_5EC, 0x5ec);
+        assert_eq!(DaEnRedRing::OFFSET_UNK_62C, 0x62c);
+        assert_eq!(DaEnRedRing::OFFSET_UNK_6D4, 0x6d4);
+    }
+
+    #[test]
+    fn da_en_rot_block_c_layout() {
+        assert_eq!(DaEnRotBlock::OFFSET_RESOURCE, 0x540);
+        assert_eq!(DaEnRotBlock::OFFSET_TARGET_ID, 0x640);
+        assert_eq!(DaEnRotBlock::OFFSET_RADIUS_X, 0x644);
+        assert_eq!(DaEnRotBlock::OFFSET_RADIUS_Z, 0x648);
+        assert_eq!(DaEnRotBlock::OFFSET_SIDE, 0x64c);
+    }
+
+    #[test]
+    fn da_en_white_block_c_layout() {
+        assert_eq!(DaEnWhiteBlock::OFFSET_UNK_67F, 0x67f);
+        assert_eq!(DaEnWhiteBlock::OFFSET_MODEL, 0x6b4);
+        assert_eq!(DaEnWhiteBlock::OFFSET_TARGET_X, 0x720);
+        assert_eq!(DaEnWhiteBlock::OFFSET_TARGET_Y, 0x724);
+        assert_eq!(DaEnWhiteBlock::OFFSET_STATE, 0x72c);
+        assert_eq!(DaEnWhiteBlock::OFFSET_ARM_PRIMARY_MASK, 0x72d);
+        assert_eq!(DaEnWhiteBlock::OFFSET_ARM_SECONDARY_MASK, 0x72e);
+        assert_eq!(DaEnWhiteBlock::OFFSET_CONTACT_PRIMARY_MASK, 0x72f);
+        assert_eq!(DaEnWhiteBlock::OFFSET_CONTACT_SECONDARY_MASK, 0x730);
+        assert_eq!(DaEnWhiteBlock::OFFSET_ABILITY_1C_MASK, 0x731);
+        assert_eq!(DaEnWhiteBlock::OFFSET_MOUNTED_MASK, 0x732);
+        assert_eq!(DaEnWhiteBlock::OFFSET_DONE_MASK, 0x734);
+        assert_eq!(DaEnWhiteBlock::OFFSET_CANDIDATE_MASK, 0x735);
+        assert_eq!(DaEnWhiteBlock::OFFSET_BOUNCE_ABILITY_MASK, 0x736);
+        assert_eq!(DaEnWhiteBlock::OFFSET_UNK_737, 0x737);
+        assert_eq!(DaEnWhiteBlock::OFFSET_UNK_738, 0x738);
+        assert_eq!(DaEnWhiteBlock::OFFSET_PLAYER_INDEX, 0x739);
+        assert_eq!(DaEnWhiteBlock::OFFSET_FLATTEN_TIMER, 0x73c);
+        assert_eq!(DaEnWhiteBlock::OFFSET_VARIANT, 0x740);
+        assert_eq!(DaEnWhiteBlock::OFFSET_SLOT_STATE, 0x748);
+        assert_eq!(DaEnWhiteBlock::OFFSET_UNK_749, 0x749);
+        assert_eq!(DaEnWhiteBlock::OFFSET_UNK_74A, 0x74a);
+        assert_eq!(DaEnWhiteBlock::OFFSET_UNK_74B, 0x74b);
+        assert_eq!(DaEnWhiteBlock::OFFSET_SLOT_HELD, 0x74c);
+        assert_eq!(DaEnWhiteBlock::OFFSET_UNK_74D, 0x74d);
+        assert_eq!(DaEnWhiteBlock::OFFSET_UNK_74E, 0x74e);
+        assert_eq!(DaEnWhiteBlock::OFFSET_UNK_74F, 0x74f);
+        assert_eq!(DaEnWhiteBlock::OFFSET_COUNTDOWN, 0x750);
+    }
+
+    #[test]
+    fn da_en_wood_box_c_layout() {
+        assert_eq!(DaEnWoodBox::SIZE, 0x748);
+        assert_eq!(DaEnWoodBox::OFFSET_UNK_20C, 0x20c);
+        assert_eq!(DaEnWoodBox::OFFSET_UNK_210, 0x210);
+        assert_eq!(DaEnWoodBox::OFFSET_UNK_214, 0x214);
+        assert_eq!(DaEnWoodBox::OFFSET_UNK_2CC, 0x2cc);
+        assert_eq!(DaEnWoodBox::OFFSET_MODEL_HANDLE, 0x6b4);
+        assert_eq!(DaEnWoodBox::OFFSET_PIVOT_LENGTH, 0x6fc);
+        assert_eq!(DaEnWoodBox::OFFSET_STORED_SPEED_X, 0x704);
+        assert_eq!(DaEnWoodBox::OFFSET_UNK_710, 0x710);
+        assert_eq!(DaEnWoodBox::OFFSET_EFFECT_LIFT, 0x720);
+        assert_eq!(DaEnWoodBox::OFFSET_CONTACT_FLAG, 0x724);
+        assert_eq!(DaEnWoodBox::OFFSET_LIFT_ARMED, 0x728);
+        assert_eq!(DaEnWoodBox::OFFSET_HIT_STATE, 0x72c);
+        assert_eq!(DaEnWoodBox::OFFSET_VARIANT, 0x730);
+        assert_eq!(DaEnWoodBox::OFFSET_BREAK_LATCH, 0x734);
+        assert_eq!(DaEnWoodBox::OFFSET_DISARM_FLAG, 0x738);
+        assert_eq!(DaEnWoodBox::OFFSET_SHUTDOWN_FLAG, 0x73e);
+    }
+
+    #[test]
+    fn da_fire_ball_bros_c_layout() {
+        assert_eq!(DaFireBallBros::SIZE, 0x558);
+        assert_eq!(DaFireBallBros::OFFSET_UNK_274, 0x274);
+        assert_eq!(DaFireBallBros::OFFSET_UNK_3EC, 0x3ec);
+        assert_eq!(DaFireBallBros::OFFSET_UNK_400, 0x400);
+        assert_eq!(DaFireBallBros::OFFSET_UNK_404, 0x404);
+        assert_eq!(DaFireBallBros::OFFSET_UNK_410, 0x410);
+        assert_eq!(DaFireBallBros::OFFSET_UNK_414, 0x414);
+        assert_eq!(DaFireBallBros::OFFSET_UNK_428, 0x428);
+        assert_eq!(DaFireBallBros::OFFSET_UNK_42C, 0x42c);
+        assert_eq!(DaFireBallBros::OFFSET_UNK_540, 0x540);
+        assert_eq!(DaFireBallBros::OFFSET_UNK_544, 0x544);
+        assert_eq!(DaFireBallBros::OFFSET_UNK_548, 0x548);
+        assert_eq!(DaFireBallBros::OFFSET_UNK_549, 0x549);
+        assert_eq!(DaFireBallBros::OFFSET_UNK_54C, 0x54c);
+        assert_eq!(DaFireBallBros::OFFSET_UNK_550, 0x550);
+    }
+
+    #[test]
+    fn da_fire_ball_pakkun_c_layout() {
+        assert_eq!(DaFireBallPakkun::SIZE, 0x560);
+        assert_eq!(DaFireBallPakkun::OFFSET_UNK_23C, 0x23c);
+        assert_eq!(DaFireBallPakkun::OFFSET_UNK_274, 0x274);
+        assert_eq!(DaFireBallPakkun::OFFSET_UNK_42C, 0x42c);
+    }
+
+    #[test]
+    fn da_flag_on_c_layout() {
+        assert_eq!(DaFlagOn::SIZE, 0x3f8);
+    }
+
+    #[test]
+    fn da_floor_dokan_eight_c_layout() {
+        assert_eq!(DaFloorDokanEight::SIZE, 0x3758);
+        assert_eq!(DaFloorDokanEight::OFFSET_UNK_80, 0x80);
+        assert_eq!(DaFloorDokanEight::OFFSET_UNK_82, 0x82);
+        assert_eq!(DaFloorDokanEight::OFFSET_UNK_84, 0x84);
+        assert_eq!(DaFloorDokanEight::OFFSET_UNK_7AC, 0x7ac);
+        assert_eq!(DaFloorDokanEight::OFFSET_UNK_7B0, 0x7b0);
+        assert_eq!(DaFloorDokanEight::OFFSET_UNK_3724, 0x3724);
+        assert_eq!(DaFloorDokanEight::OFFSET_UNK_3728, 0x3728);
+        assert_eq!(DaFloorDokanEight::OFFSET_UNK_372C, 0x372c);
+        assert_eq!(DaFloorDokanEight::OFFSET_UNK_3730, 0x3730);
+        assert_eq!(DaFloorDokanEight::OFFSET_UNK_3732, 0x3732);
+        assert_eq!(DaFloorDokanEight::OFFSET_UNK_3734, 0x3734);
+        assert_eq!(DaFloorDokanEight::OFFSET_UNK_3738, 0x3738);
+        assert_eq!(DaFloorDokanEight::OFFSET_UNK_373C, 0x373c);
+        assert_eq!(DaFloorDokanEight::OFFSET_UNK_3740, 0x3740);
+        assert_eq!(DaFloorDokanEight::OFFSET_UNK_3744, 0x3744);
+        assert_eq!(DaFloorDokanEight::OFFSET_UNK_3745, 0x3745);
+        assert_eq!(DaFloorDokanEight::OFFSET_UNK_3746, 0x3746);
+        assert_eq!(DaFloorDokanEight::OFFSET_UNK_3747, 0x3747);
+        assert_eq!(DaFloorDokanEight::OFFSET_UNK_3748, 0x3748);
+        assert_eq!(DaFloorDokanEight::OFFSET_UNK_3749, 0x3749);
+        assert_eq!(DaFloorDokanEight::OFFSET_UNK_374A, 0x374a);
+        assert_eq!(DaFloorDokanEight::OFFSET_UNK_374B, 0x374b);
+        assert_eq!(DaFloorDokanEight::OFFSET_UNK_374C, 0x374c);
+        assert_eq!(DaFloorDokanEight::OFFSET_UNK_374D, 0x374d);
+        assert_eq!(DaFloorDokanEight::OFFSET_UNK_3750, 0x3750);
+    }
+
+    #[test]
+    fn da_floor_gyration_c_layout() {
+        assert_eq!(DaFloorGyration::SIZE, 0x4f8);
+        assert_eq!(DaFloorGyration::OFFSET_UNK_3F4, 0x3f4);
+        assert_eq!(DaFloorGyration::OFFSET_UNK_474, 0x474);
+        assert_eq!(DaFloorGyration::OFFSET_UNK_4C4, 0x4c4);
+        assert_eq!(DaFloorGyration::OFFSET_UNK_4CC, 0x4cc);
+        assert_eq!(DaFloorGyration::OFFSET_UNK_4D0, 0x4d0);
+        assert_eq!(DaFloorGyration::OFFSET_UNK_4D4, 0x4d4);
+    }
+
+    #[test]
+    fn da_floor_hole_dokan_c_layout() {
+        assert_eq!(DaFloorHoleDokan::SIZE, 0xad8);
+        assert_eq!(DaFloorHoleDokan::OFFSET_UNK_93C, 0x93c);
+        assert_eq!(DaFloorHoleDokan::OFFSET_UNK_968, 0x968);
+        assert_eq!(DaFloorHoleDokan::OFFSET_UNK_973, 0x973);
+        assert_eq!(DaFloorHoleDokan::OFFSET_UNK_976, 0x976);
+        assert_eq!(DaFloorHoleDokan::OFFSET_UNK_9D8, 0x9d8);
+        assert_eq!(DaFloorHoleDokan::OFFSET_UNK_9DC, 0x9dc);
+        assert_eq!(DaFloorHoleDokan::OFFSET_UNK_AA0, 0xaa0);
+        assert_eq!(DaFloorHoleDokan::OFFSET_UNK_AA4, 0xaa4);
+        assert_eq!(DaFloorHoleDokan::OFFSET_UNK_AA8, 0xaa8);
+        assert_eq!(DaFloorHoleDokan::OFFSET_UNK_AAC, 0xaac);
+        assert_eq!(DaFloorHoleDokan::OFFSET_UNK_AB0, 0xab0);
+        assert_eq!(DaFloorHoleDokan::OFFSET_UNK_AB2, 0xab2);
+        assert_eq!(DaFloorHoleDokan::OFFSET_UNK_AB4, 0xab4);
+        assert_eq!(DaFloorHoleDokan::OFFSET_UNK_ABC, 0xabc);
+        assert_eq!(DaFloorHoleDokan::OFFSET_UNK_AC0, 0xac0);
+        assert_eq!(DaFloorHoleDokan::OFFSET_UNK_AC4, 0xac4);
+        assert_eq!(DaFloorHoleDokan::OFFSET_UNK_AC8, 0xac8);
+        assert_eq!(DaFloorHoleDokan::OFFSET_UNK_ACC, 0xacc);
+        assert_eq!(DaFloorHoleDokan::OFFSET_UNK_ACD, 0xacd);
+        assert_eq!(DaFloorHoleDokan::OFFSET_UNK_ACE, 0xace);
+        assert_eq!(DaFloorHoleDokan::OFFSET_UNK_ACF, 0xacf);
+        assert_eq!(DaFloorHoleDokan::OFFSET_UNK_AD0, 0xad0);
+        assert_eq!(DaFloorHoleDokan::OFFSET_UNK_AD1, 0xad1);
+        assert_eq!(DaFloorHoleDokan::OFFSET_UNK_AD2, 0xad2);
+        assert_eq!(DaFloorHoleDokan::OFFSET_UNK_AD3, 0xad3);
+        assert_eq!(DaFloorHoleDokan::OFFSET_UNK_AD4, 0xad4);
+        assert_eq!(DaFloorHoleDokan::OFFSET_UNK_AD5, 0xad5);
+    }
+
+    #[test]
+    fn da_fly_dokan_down_c_layout() {
+        assert_eq!(DaFlyDokanDown::SIZE, 0x560);
+    }
+
+    #[test]
+    fn da_freefall_c_layout() {
+        assert_eq!(DaFreefall::SIZE, 0x470);
+        assert_eq!(DaFreefall::OFFSET_UNK_3EC, 0x3ec);
+        assert_eq!(DaFreefall::OFFSET_UNK_3FC, 0x3fc);
+        assert_eq!(DaFreefall::OFFSET_UNK_460, 0x460);
+        assert_eq!(DaFreefall::OFFSET_UNK_464, 0x464);
+        assert_eq!(DaFreefall::OFFSET_UNK_468, 0x468);
+    }
+
+    #[test]
+    fn da_group_id_c_layout() {
+        assert_eq!(DaGroupID::SIZE, 0x398);
+    }
+
+    #[test]
+    fn da_hana_mountain_c_layout() {
+        assert_eq!(DaHanaMountain::SIZE, 0x398);
+    }
+
+    #[test]
+    fn da_hand_light_c_layout() {
+        assert_eq!(DaHandLight::OFFSET_UNK_3D0, 0x3d0);
+        assert_eq!(DaHandLight::OFFSET_UNK_408, 0x408);
+        assert_eq!(DaHandLight::OFFSET_UNK_4C4, 0x4c4);
+        assert_eq!(DaHandLight::OFFSET_UNK_4C8, 0x4c8);
+        assert_eq!(DaHandLight::OFFSET_UNK_4CC, 0x4cc);
+        assert_eq!(DaHandLight::OFFSET_UNK_4D0, 0x4d0);
+        assert_eq!(DaHandLight::OFFSET_UNK_5BC, 0x5bc);
+        assert_eq!(DaHandLight::OFFSET_UNK_5C0, 0x5c0);
+        assert_eq!(DaHandLight::OFFSET_UNK_5C4, 0x5c4);
+    }
+
+    #[test]
+    fn da_house_light_c_layout() {
+        assert_eq!(DaHouseLight::OFFSET_UNK_3EC, 0x3ec);
+        assert_eq!(DaHouseLight::OFFSET_UNK_430, 0x430);
+    }
+
+    #[test]
     fn da_ice_ashiba_base_c_layout() {
         assert_eq!(DaIceAshibaBase::OFFSET_HEAP_ALLOCATOR, 0x3d0);
         assert_eq!(DaIceAshibaBase::OFFSET_RES_FILE, 0x3ec);
@@ -28873,10 +37690,184 @@ mod tests {
     }
 
     #[test]
+    fn da_ice_ashiba_rail_c_layout() {
+        assert_eq!(DaIceAshibaRail::OFFSET_UNK_530, 0x530);
+        assert_eq!(DaIceAshibaRail::OFFSET_UNK_532, 0x532);
+        assert_eq!(DaIceAshibaRail::OFFSET_UNK_534, 0x534);
+        assert_eq!(DaIceAshibaRail::OFFSET_UNK_536, 0x536);
+    }
+
+    #[test]
+    fn da_ice_ashiba_water_c_layout() {
+        assert_eq!(DaIceAshibaWater::OFFSET_UNK_4F4, 0x4f4);
+        assert_eq!(DaIceAshibaWater::OFFSET_UNK_4F8, 0x4f8);
+        assert_eq!(DaIceAshibaWater::OFFSET_UNK_4FC, 0x4fc);
+        assert_eq!(DaIceAshibaWater::OFFSET_UNK_500, 0x500);
+        assert_eq!(DaIceAshibaWater::OFFSET_UNK_502, 0x502);
+        assert_eq!(DaIceAshibaWater::OFFSET_UNK_504, 0x504);
+        assert_eq!(DaIceAshibaWater::OFFSET_UNK_506, 0x506);
+    }
+
+    #[test]
     fn da_ice_ashiba_c_layout() {
         assert_eq!(DaIceAshiba::SIZE, 0x508);
         assert_eq!(DaIceAshiba::OFFSET_BG_CTR, 0x3fc);
         assert_eq!(DaIceAshiba::OFFSET_WOBBLE_PHASE, 0x500);
+    }
+
+    #[test]
+    fn da_ice_lump_c_layout() {
+        assert_eq!(DaIceLump::SIZE, 0x5a0);
+        assert_eq!(DaIceLump::OFFSET_UNK_3EC, 0x3ec);
+        assert_eq!(DaIceLump::OFFSET_UNK_470, 0x470);
+        assert_eq!(DaIceLump::OFFSET_UNK_4A0, 0x4a0);
+        assert_eq!(DaIceLump::OFFSET_UNK_4A4, 0x4a4);
+        assert_eq!(DaIceLump::OFFSET_UNK_4A8, 0x4a8);
+        assert_eq!(DaIceLump::OFFSET_UNK_584, 0x584);
+        assert_eq!(DaIceLump::OFFSET_UNK_590, 0x590);
+        assert_eq!(DaIceLump::OFFSET_UNK_594, 0x594);
+    }
+
+    #[test]
+    fn da_iwao_rock_c_layout() {
+        assert_eq!(DaIwaoRock::SIZE, 0x3d0);
+    }
+
+    #[test]
+    fn da_jr_floor_fire_mgr_c_layout() {
+        assert_eq!(DaJrFloorFireMgr::SIZE, 0x5f0);
+        assert_eq!(DaJrFloorFireMgr::OFFSET_UNK_394, 0x394);
+        assert_eq!(DaJrFloorFireMgr::OFFSET_UNK_398, 0x398);
+        assert_eq!(DaJrFloorFireMgr::OFFSET_UNK_39C, 0x39c);
+        assert_eq!(DaJrFloorFireMgr::OFFSET_UNK_3A0, 0x3a0);
+        assert_eq!(DaJrFloorFireMgr::OFFSET_UNK_3A4, 0x3a4);
+        assert_eq!(DaJrFloorFireMgr::OFFSET_UNK_3A8, 0x3a8);
+        assert_eq!(DaJrFloorFireMgr::OFFSET_UNK_3AC, 0x3ac);
+        assert_eq!(DaJrFloorFireMgr::OFFSET_UNK_3D4, 0x3d4);
+        assert_eq!(DaJrFloorFireMgr::OFFSET_UNK_3D8, 0x3d8);
+        assert_eq!(DaJrFloorFireMgr::OFFSET_UNK_3DC, 0x3dc);
+        assert_eq!(DaJrFloorFireMgr::OFFSET_UNK_3E0, 0x3e0);
+        assert_eq!(DaJrFloorFireMgr::OFFSET_UNK_3E4, 0x3e4);
+        assert_eq!(DaJrFloorFireMgr::OFFSET_UNK_3E8, 0x3e8);
+        assert_eq!(DaJrFloorFireMgr::OFFSET_UNK_410, 0x410);
+    }
+
+    #[test]
+    fn da_jr_floor_fire_c_layout() {
+        assert_eq!(DaJrFloorFire::OFFSET_UNK_524, 0x524);
+        assert_eq!(DaJrFloorFire::OFFSET_UNK_638, 0x638);
+        assert_eq!(DaJrFloorFire::OFFSET_UNK_63C, 0x63c);
+        assert_eq!(DaJrFloorFire::OFFSET_UNK_640, 0x640);
+        assert_eq!(DaJrFloorFire::OFFSET_UNK_641, 0x641);
+        assert_eq!(DaJrFloorFire::OFFSET_UNK_644, 0x644);
+        assert_eq!(DaJrFloorFire::OFFSET_UNK_648, 0x648);
+        assert_eq!(DaJrFloorFire::OFFSET_UNK_64C, 0x64c);
+        assert_eq!(DaJrFloorFire::OFFSET_UNK_760, 0x760);
+        assert_eq!(DaJrFloorFire::OFFSET_UNK_764, 0x764);
+        assert_eq!(DaJrFloorFire::OFFSET_UNK_768, 0x768);
+        assert_eq!(DaJrFloorFire::OFFSET_UNK_769, 0x769);
+        assert_eq!(DaJrFloorFire::OFFSET_UNK_76C, 0x76c);
+        assert_eq!(DaJrFloorFire::OFFSET_UNK_770, 0x770);
+        assert_eq!(DaJrFloorFire::OFFSET_UNK_774, 0x774);
+        assert_eq!(DaJrFloorFire::OFFSET_UNK_778, 0x778);
+    }
+
+    #[test]
+    fn da_kanban_arrow_c_layout() {
+        assert_eq!(DaKanbanArrow::SIZE, 0x470);
+        assert_eq!(DaKanbanArrow::OFFSET_UNK_3EC, 0x3ec);
+        assert_eq!(DaKanbanArrow::OFFSET_UNK_430, 0x430);
+        assert_eq!(DaKanbanArrow::OFFSET_UNK_468, 0x468);
+    }
+
+    #[test]
+    fn da_katamukiyuka_c_layout() {
+        assert_eq!(DaKatamukiyuka::SIZE, 0x498);
+        assert_eq!(DaKatamukiyuka::OFFSET_UNK_3EC, 0x3ec);
+        assert_eq!(DaKatamukiyuka::OFFSET_UNK_430, 0x430);
+        assert_eq!(DaKatamukiyuka::OFFSET_UNK_474, 0x474);
+    }
+
+    #[test]
+    fn da_kawangare_c_layout() {
+        assert_eq!(DaKawangare::SIZE, 0x398);
+    }
+
+    #[test]
+    fn da_kinoko_lift_parent_c_layout() {
+        assert_eq!(DaKinokoLiftParent::SIZE, 0x398);
+    }
+
+    #[test]
+    fn da_kinoko_lift_c_layout() {
+        assert_eq!(DaKinokoLift::SIZE, 0x1360);
+        assert_eq!(DaKinokoLift::OFFSET_UNK_430, 0x430);
+        assert_eq!(DaKinokoLift::OFFSET_UNK_43C, 0x43c);
+        assert_eq!(DaKinokoLift::OFFSET_UNK_440, 0x440);
+        assert_eq!(DaKinokoLift::OFFSET_UNK_444, 0x444);
+        assert_eq!(DaKinokoLift::OFFSET_UNK_490, 0x490);
+        assert_eq!(DaKinokoLift::OFFSET_UNK_49C, 0x49c);
+        assert_eq!(DaKinokoLift::OFFSET_UNK_4A0, 0x4a0);
+        assert_eq!(DaKinokoLift::OFFSET_UNK_4F0, 0x4f0);
+        assert_eq!(DaKinokoLift::OFFSET_UNK_4FC, 0x4fc);
+        assert_eq!(DaKinokoLift::OFFSET_UNK_500, 0x500);
+        assert_eq!(DaKinokoLift::OFFSET_UNK_524, 0x524);
+        assert_eq!(DaKinokoLift::OFFSET_UNK_528, 0x528);
+        assert_eq!(DaKinokoLift::OFFSET_UNK_550, 0x550);
+        assert_eq!(DaKinokoLift::OFFSET_UNK_554, 0x554);
+        assert_eq!(DaKinokoLift::OFFSET_UNK_115C, 0x115c);
+        assert_eq!(DaKinokoLift::OFFSET_UNK_1328, 0x1328);
+        assert_eq!(DaKinokoLift::OFFSET_UNK_134C, 0x134c);
+        assert_eq!(DaKinokoLift::OFFSET_UNK_1350, 0x1350);
+        assert_eq!(DaKinokoLift::OFFSET_UNK_1356, 0x1356);
+        assert_eq!(DaKinokoLift::OFFSET_UNK_135A, 0x135a);
+        assert_eq!(DaKinokoLift::OFFSET_UNK_135C, 0x135c);
+    }
+
+    #[test]
+    fn da_ladder_c_layout() {
+        assert_eq!(DaLadder::SIZE, 0x528);
+        assert_eq!(DaLadder::OFFSET_UNK_3B8, 0x3b8);
+        assert_eq!(DaLadder::OFFSET_UNK_40C, 0x40c);
+        assert_eq!(DaLadder::OFFSET_UNK_524, 0x524);
+        assert_eq!(DaLadder::OFFSET_UNK_526, 0x526);
+        assert_eq!(DaLadder::OFFSET_UNK_527, 0x527);
+    }
+
+    #[test]
+    fn da_last_actor_stage_c_layout() {
+        assert_eq!(DaLastActorStage::SIZE, 0x84);
+    }
+
+    #[test]
+    fn da_lift_all_hit_draw_c_layout() {
+        assert_eq!(DaLiftAllHitDraw::OFFSET_UNK_601C, 0x601c);
+        assert_eq!(DaLiftAllHitDraw::OFFSET_UNK_9020, 0x9020);
+        assert_eq!(DaLiftAllHitDraw::OFFSET_UNK_9024, 0x9024);
+        assert_eq!(DaLiftAllHitDraw::OFFSET_UNK_9628, 0x9628);
+        assert_eq!(DaLiftAllHitDraw::OFFSET_UNK_962C, 0x962c);
+        assert_eq!(DaLiftAllHitDraw::OFFSET_UNK_9630, 0x9630);
+        assert_eq!(DaLiftAllHitDraw::OFFSET_UNK_9634, 0x9634);
+    }
+
+    #[test]
+    fn da_lift_boss_remocon_seesaw_c_layout() {
+        assert_eq!(DaLiftBossRemoconSeesaw::SIZE, 0x560);
+    }
+
+    #[test]
+    fn da_lift_dokan_c_layout() {
+        assert_eq!(DaLiftDokan::SIZE, 0x568);
+        assert_eq!(DaLiftDokan::OFFSET_UNK_3EC, 0x3ec);
+        assert_eq!(DaLiftDokan::OFFSET_UNK_464, 0x464);
+        assert_eq!(DaLiftDokan::OFFSET_UNK_468, 0x468);
+        assert_eq!(DaLiftDokan::OFFSET_UNK_47D, 0x47d);
+        assert_eq!(DaLiftDokan::OFFSET_UNK_550, 0x550);
+        assert_eq!(DaLiftDokan::OFFSET_UNK_564, 0x564);
+    }
+
+    #[test]
+    fn da_lift_down_on_base_c_layout() {
     }
 
     #[test]
@@ -28900,6 +37891,474 @@ mod tests {
     }
 
     #[test]
+    fn da_lift_fall_c_layout() {
+        assert_eq!(DaLiftFall::OFFSET_UNK_518, 0x518);
+        assert_eq!(DaLiftFall::OFFSET_UNK_580, 0x580);
+        assert_eq!(DaLiftFall::OFFSET_UNK_584, 0x584);
+        assert_eq!(DaLiftFall::OFFSET_UNK_588, 0x588);
+        assert_eq!(DaLiftFall::OFFSET_UNK_58C, 0x58c);
+    }
+
+    #[test]
+    fn da_lift_huriko_center_c_layout() {
+        assert_eq!(DaLiftHurikoCenter::SIZE, 0x3f8);
+        assert_eq!(DaLiftHurikoCenter::OFFSET_UNK_3B0, 0x3b0);
+    }
+
+    #[test]
+    fn da_lift_huriko_c_layout() {
+        assert_eq!(DaLiftHuriko::SIZE, 0x550);
+        assert_eq!(DaLiftHuriko::OFFSET_UNK_3F0, 0x3f0);
+        assert_eq!(DaLiftHuriko::OFFSET_UNK_40C, 0x40c);
+        assert_eq!(DaLiftHuriko::OFFSET_UNK_420, 0x420);
+        assert_eq!(DaLiftHuriko::OFFSET_UNK_53C, 0x53c);
+        assert_eq!(DaLiftHuriko::OFFSET_UNK_540, 0x540);
+        assert_eq!(DaLiftHuriko::OFFSET_UNK_548, 0x548);
+        assert_eq!(DaLiftHuriko::OFFSET_UNK_54C, 0x54c);
+    }
+
+    #[test]
+    fn da_lift_line_c_layout() {
+        assert_eq!(DaLiftLine::OFFSET_UNK_35C, 0x35c);
+        assert_eq!(DaLiftLine::OFFSET_UNK_394, 0x394);
+        assert_eq!(DaLiftLine::OFFSET_UNK_508, 0x508);
+        assert_eq!(DaLiftLine::OFFSET_UNK_518, 0x518);
+        assert_eq!(DaLiftLine::OFFSET_UNK_65E, 0x65e);
+        assert_eq!(DaLiftLine::OFFSET_UNK_660, 0x660);
+        assert_eq!(DaLiftLine::OFFSET_UNK_664, 0x664);
+        assert_eq!(DaLiftLine::OFFSET_UNK_668, 0x668);
+        assert_eq!(DaLiftLine::OFFSET_UNK_66C, 0x66c);
+        assert_eq!(DaLiftLine::OFFSET_UNK_670, 0x670);
+        assert_eq!(DaLiftLine::OFFSET_UNK_674, 0x674);
+    }
+
+    #[test]
+    fn da_lift_main_c_layout() {
+    }
+
+    #[test]
+    fn da_lift_normal_model_draw_c_layout() {
+        assert_eq!(DaLiftNormalModelDraw::OFFSET_UNK_11E, 0x11e);
+        assert_eq!(DaLiftNormalModelDraw::OFFSET_UNK_12C, 0x12c);
+    }
+
+    #[test]
+    fn da_lift_objbg_h_move_big_c_layout() {
+    }
+
+    #[test]
+    fn da_lift_objbg_h_move_c_layout() {
+        assert_eq!(DaLiftObjbgHMove::OFFSET_UNK_35C, 0x35c);
+        assert_eq!(DaLiftObjbgHMove::OFFSET_UNK_9B10, 0x9b10);
+        assert_eq!(DaLiftObjbgHMove::OFFSET_UNK_9B18, 0x9b18);
+        assert_eq!(DaLiftObjbgHMove::OFFSET_UNK_9B30, 0x9b30);
+    }
+
+    #[test]
+    fn da_lift_objbg_v_move_c_layout() {
+        assert_eq!(DaLiftObjbgVMove::OFFSET_UNK_35C, 0x35c);
+        assert_eq!(DaLiftObjbgVMove::OFFSET_UNK_9A0C, 0x9a0c);
+        assert_eq!(DaLiftObjbgVMove::OFFSET_UNK_9B00, 0x9b00);
+        assert_eq!(DaLiftObjbgVMove::OFFSET_UNK_9B08, 0x9b08);
+        assert_eq!(DaLiftObjbgVMove::OFFSET_UNK_9B14, 0x9b14);
+        assert_eq!(DaLiftObjbgVMove::OFFSET_UNK_9B15, 0x9b15);
+    }
+
+    #[test]
+    fn da_lift_remocon_main_c_layout() {
+        assert_eq!(DaLiftRemoconMain::SIZE, 0x454);
+        assert_eq!(DaLiftRemoconMain::OFFSET_RIDE_CTR, 0x3d0);
+        assert_eq!(DaLiftRemoconMain::OFFSET_RIDER_LIST_HEAD, 0x3e0);
+        assert_eq!(DaLiftRemoconMain::OFFSET_UNK_41A, 0x41a);
+        assert_eq!(DaLiftRemoconMain::OFFSET_RIDER_SLOT, 0x430);
+        assert_eq!(DaLiftRemoconMain::OFFSET_UNK_434, 0x434);
+        assert_eq!(DaLiftRemoconMain::OFFSET_UNK_438, 0x438);
+        assert_eq!(DaLiftRemoconMain::OFFSET_UNK_43C, 0x43c);
+        assert_eq!(DaLiftRemoconMain::OFFSET_RIDE_MASK, 0x440);
+        assert_eq!(DaLiftRemoconMain::OFFSET_RIDE_ENTRIES, 0x442);
+        assert_eq!(DaLiftRemoconMain::OFFSET_RIDE_TIMERS, 0x450);
+    }
+
+    #[test]
+    fn da_lift_remocon_seesaw_c_layout() {
+        assert_eq!(DaLiftRemoconSeesaw::OFFSET_UNK_412, 0x412);
+        assert_eq!(DaLiftRemoconSeesaw::OFFSET_UNK_41A, 0x41a);
+        assert_eq!(DaLiftRemoconSeesaw::OFFSET_RIDER_SLOT, 0x430);
+        assert_eq!(DaLiftRemoconSeesaw::OFFSET_UNK_434, 0x434);
+        assert_eq!(DaLiftRemoconSeesaw::OFFSET_UNK_438, 0x438);
+        assert_eq!(DaLiftRemoconSeesaw::OFFSET_UNK_43C, 0x43c);
+        assert_eq!(DaLiftRemoconSeesaw::OFFSET_SHARED_TABLE, 0x454);
+        assert_eq!(DaLiftRemoconSeesaw::OFFSET_SELF_POINTER, 0x458);
+        assert_eq!(DaLiftRemoconSeesaw::OFFSET_BRRES_RESOURCE, 0x47c);
+        assert_eq!(DaLiftRemoconSeesaw::OFFSET_CLIP, 0x4c0);
+        assert_eq!(DaLiftRemoconSeesaw::OFFSET_UNK_4F4, 0x4f4);
+        assert_eq!(DaLiftRemoconSeesaw::OFFSET_ANIM_HANDLE, 0x4f8);
+        assert_eq!(DaLiftRemoconSeesaw::OFFSET_ANIMATION, 0x4fc);
+        assert_eq!(DaLiftRemoconSeesaw::OFFSET_UNK_500, 0x500);
+        assert_eq!(DaLiftRemoconSeesaw::OFFSET_UNK_504, 0x504);
+        assert_eq!(DaLiftRemoconSeesaw::OFFSET_UNK_524, 0x524);
+        assert_eq!(DaLiftRemoconSeesaw::OFFSET_LIFT_TIMER, 0x52c);
+        assert_eq!(DaLiftRemoconSeesaw::OFFSET_MOVE_ACTIVE, 0x530);
+        assert_eq!(DaLiftRemoconSeesaw::OFFSET_TICK_COUNTER, 0x534);
+        assert_eq!(DaLiftRemoconSeesaw::OFFSET_TRANSITION, 0x538);
+        assert_eq!(DaLiftRemoconSeesaw::OFFSET_RELEASE_FLAG, 0x53c);
+        assert_eq!(DaLiftRemoconSeesaw::OFFSET_BEAM_ANGLE, 0x54a);
+        assert_eq!(DaLiftRemoconSeesaw::OFFSET_BEAM_CENTRE, 0x54c);
+        assert_eq!(DaLiftRemoconSeesaw::OFFSET_MOVE_TARGET, 0x54e);
+        assert_eq!(DaLiftRemoconSeesaw::OFFSET_TARGET_QUANTUM, 0x550);
+        assert_eq!(DaLiftRemoconSeesaw::OFFSET_DEBOUNCE, 0x552);
+        assert_eq!(DaLiftRemoconSeesaw::OFFSET_PREVIOUS_RIDER_COUNT, 0x554);
+        assert_eq!(DaLiftRemoconSeesaw::OFFSET_UNK_555, 0x555);
+        assert_eq!(DaLiftRemoconSeesaw::OFFSET_MOVE_WANTED, 0x556);
+        assert_eq!(DaLiftRemoconSeesaw::OFFSET_RUMBLE_COOLDOWN, 0x558);
+    }
+
+    #[test]
+    fn da_lift_ride_off_c_layout() {
+        assert_eq!(DaLiftRideOff::SIZE, 0xf10);
+        assert_eq!(DaLiftRideOff::OFFSET_RESOURCE, 0x3f0);
+        assert_eq!(DaLiftRideOff::OFFSET_CLIP_BLOCK, 0x434);
+        assert_eq!(DaLiftRideOff::OFFSET_NUMBER_ANIMATION, 0x46c);
+        assert_eq!(DaLiftRideOff::OFFSET_UNK_470, 0x470);
+        assert_eq!(DaLiftRideOff::OFFSET_UNK_474, 0x474);
+        assert_eq!(DaLiftRideOff::OFFSET_UNK_494, 0x494);
+        assert_eq!(DaLiftRideOff::OFFSET_WARNING_CLIP, 0x498);
+        assert_eq!(DaLiftRideOff::OFFSET_UNK_49C, 0x49c);
+        assert_eq!(DaLiftRideOff::OFFSET_UNK_4A0, 0x4a0);
+        assert_eq!(DaLiftRideOff::OFFSET_UNK_4C0, 0x4c0);
+        assert_eq!(DaLiftRideOff::OFFSET_UNK_EF0, 0xef0);
+        assert_eq!(DaLiftRideOff::OFFSET_SELF_POINTER, 0xef4);
+        assert_eq!(DaLiftRideOff::OFFSET_BASE_HEIGHT, 0xef8);
+        assert_eq!(DaLiftRideOff::OFFSET_BOB_PHASE, 0xf00);
+        assert_eq!(DaLiftRideOff::OFFSET_TILT_PHASE, 0xf02);
+        assert_eq!(DaLiftRideOff::OFFSET_MODEL_REDRAW_FLAG, 0xf04);
+        assert_eq!(DaLiftRideOff::OFFSET_WARNING_FLAG, 0xf05);
+        assert_eq!(DaLiftRideOff::OFFSET_PREVIOUS_COUNT, 0xf0a);
+        assert_eq!(DaLiftRideOff::OFFSET_CACHED_COUNT, 0xf0b);
+    }
+
+    #[test]
+    fn da_lift_ride_v_move_c_layout() {
+        assert_eq!(DaLiftRideVMove::SIZE, 0x5a0);
+        assert_eq!(DaLiftRideVMove::OFFSET_UNK_35C, 0x35c);
+        assert_eq!(DaLiftRideVMove::OFFSET_UNK_3D0, 0x3d0);
+        assert_eq!(DaLiftRideVMove::OFFSET_UNK_3F0, 0x3f0);
+        assert_eq!(DaLiftRideVMove::OFFSET_BURST_COUNT, 0x58c);
+        assert_eq!(DaLiftRideVMove::OFFSET_CYCLE_RECORD, 0x590);
+        assert_eq!(DaLiftRideVMove::OFFSET_BURST_REQUEST, 0x594);
+        assert_eq!(DaLiftRideVMove::OFFSET_SLOT_INDEX, 0x598);
+    }
+
+    #[test]
+    fn da_lift_seesaw_c_layout() {
+        assert_eq!(DaLiftSeesaw::OFFSET_UNK_35C, 0x35c);
+        assert_eq!(DaLiftSeesaw::OFFSET_BRRES_RESOURCE, 0x3ec);
+        assert_eq!(DaLiftSeesaw::OFFSET_CHILD_LIST, 0x440);
+        assert_eq!(DaLiftSeesaw::OFFSET_UNK_490, 0x490);
+        assert_eq!(DaLiftSeesaw::OFFSET_UNK_494, 0x494);
+        assert_eq!(DaLiftSeesaw::OFFSET_UNK_498, 0x498);
+        assert_eq!(DaLiftSeesaw::OFFSET_EXIT_FLAG, 0x49c);
+        assert_eq!(DaLiftSeesaw::OFFSET_HEADING_LIMIT, 0x4a0);
+        assert_eq!(DaLiftSeesaw::OFFSET_STEER_BIAS, 0x4a4);
+        assert_eq!(DaLiftSeesaw::OFFSET_STEER_STEP, 0x4a5);
+    }
+
+    #[test]
+    fn da_lift_spin_rotation_sync_c_layout() {
+        assert_eq!(DaLiftSpinRotationSync::SIZE, 0x708);
+        assert_eq!(DaLiftSpinRotationSync::OFFSET_UNK_6FC, 0x6fc);
+        assert_eq!(DaLiftSpinRotationSync::OFFSET_UNK_700, 0x700);
+    }
+
+    #[test]
+    fn da_lift_toride_roll_c_layout() {
+        assert_eq!(DaLiftTorideRoll::SIZE, 0x438);
+        assert_eq!(DaLiftTorideRoll::OFFSET_UNK_3EC, 0x3ec);
+    }
+
+    #[test]
+    fn da_lift_water_wheel_c_layout() {
+        assert_eq!(DaLiftWaterWheel::OFFSET_UNK_35C, 0x35c);
+        assert_eq!(DaLiftWaterWheel::OFFSET_BRRES_RESOURCE, 0x3ec);
+        assert_eq!(DaLiftWaterWheel::OFFSET_UNK_7B0, 0x7b0);
+        assert_eq!(DaLiftWaterWheel::OFFSET_UNK_7B4, 0x7b4);
+        assert_eq!(DaLiftWaterWheel::OFFSET_UNK_7B8, 0x7b8);
+        assert_eq!(DaLiftWaterWheel::OFFSET_SPAWN_X, 0x8a8);
+        assert_eq!(DaLiftWaterWheel::OFFSET_SPAWN_Y, 0x8ac);
+        assert_eq!(DaLiftWaterWheel::OFFSET_SPAWN_Z, 0x8b0);
+        assert_eq!(DaLiftWaterWheel::OFFSET_PREVIOUS_DELTA, 0x8b4);
+        assert_eq!(DaLiftWaterWheel::OFFSET_BLOCKED_LATCH, 0x8b8);
+        assert_eq!(DaLiftWaterWheel::OFFSET_RIDER_GATE, 0x8bc);
+        assert_eq!(DaLiftWaterWheel::OFFSET_COOLDOWN, 0x8c0);
+        assert_eq!(DaLiftWaterWheel::OFFSET_BASE_ANGLE, 0x8c4);
+        assert_eq!(DaLiftWaterWheel::OFFSET_TILT_DELTA, 0x8c6);
+        assert_eq!(DaLiftWaterWheel::OFFSET_USES_GEOMETRY, 0x8c8);
+    }
+
+    #[test]
+    fn da_lift_zen_hammer_c_layout() {
+        assert_eq!(DaLiftZenHammer::SIZE, 0x5e0);
+        assert_eq!(DaLiftZenHammer::OFFSET_UNK_408, 0x408);
+    }
+
+    #[test]
+    fn da_lift_zen_kaihei_kanaami_c_layout() {
+        assert_eq!(DaLiftZenKaiheiKanaami::OFFSET_UNK_408, 0x408);
+    }
+
+    #[test]
+    fn da_lift_zen_kaihei_c_layout() {
+        assert_eq!(DaLiftZenKaihei::OFFSET_BRRES_RESOURCE, 0x3ec);
+        assert_eq!(DaLiftZenKaihei::OFFSET_AXIS_OFFSET, 0x484);
+        assert_eq!(DaLiftZenKaihei::OFFSET_APPROACH_COUNTER, 0x48c);
+        assert_eq!(DaLiftZenKaihei::OFFSET_DIRECTION, 0x49c);
+        assert_eq!(DaLiftZenKaihei::OFFSET_AXIS_Y_FLAG, 0x49d);
+        assert_eq!(DaLiftZenKaihei::OFFSET_ANIM_CALLBACK_A, 0x4ec);
+        assert_eq!(DaLiftZenKaihei::OFFSET_ANIM_CALLBACK_B, 0x4f0);
+        assert_eq!(DaLiftZenKaihei::OFFSET_UNK_4F4, 0x4f4);
+        assert_eq!(DaLiftZenKaihei::OFFSET_UNK_570, 0x570);
+        assert_eq!(DaLiftZenKaihei::OFFSET_SAVED_AXIS_POS, 0x584);
+        assert_eq!(DaLiftZenKaihei::OFFSET_CLIP_STATE, 0x588);
+    }
+
+    #[test]
+    fn da_lift_zen_shiro_yogan_c_layout() {
+        assert_eq!(DaLiftZenShiroYogan::SIZE, 0x560);
+        assert_eq!(DaLiftZenShiroYogan::OFFSET_RESOURCE, 0x3ec);
+        assert_eq!(DaLiftZenShiroYogan::OFFSET_PLATFORM_STATE, 0x3fc);
+        assert_eq!(DaLiftZenShiroYogan::OFFSET_UNK_400, 0x400);
+        assert_eq!(DaLiftZenShiroYogan::OFFSET_UNK_404, 0x404);
+        assert_eq!(DaLiftZenShiroYogan::OFFSET_UNK_408, 0x408);
+        assert_eq!(DaLiftZenShiroYogan::OFFSET_UNK_40C, 0x40c);
+        assert_eq!(DaLiftZenShiroYogan::OFFSET_UNK_410, 0x410);
+        assert_eq!(DaLiftZenShiroYogan::OFFSET_AXIS_DELTA, 0x458);
+        assert_eq!(DaLiftZenShiroYogan::OFFSET_AXIS_SELECT, 0x471);
+        assert_eq!(DaLiftZenShiroYogan::OFFSET_POST_ELEMENT_CB_0, 0x4c0);
+        assert_eq!(DaLiftZenShiroYogan::OFFSET_POST_ELEMENT_CB_1, 0x4c4);
+        assert_eq!(DaLiftZenShiroYogan::OFFSET_POST_ELEMENT_CB_2, 0x4c8);
+        assert_eq!(DaLiftZenShiroYogan::OFFSET_SPAWN_DONE, 0x544);
+        assert_eq!(DaLiftZenShiroYogan::OFFSET_LATCHED_AXIS_POS, 0x558);
+    }
+
+    #[test]
+    fn da_lift_zen_suisya_c_layout() {
+        assert_eq!(DaLiftZenSuisya::SIZE, 0x890);
+        assert_eq!(DaLiftZenSuisya::OFFSET_UNK_408, 0x408);
+    }
+
+    #[test]
+    fn da_light_block_c_layout() {
+        assert_eq!(DaLightBlock::OFFSET_UNK_274, 0x274);
+        assert_eq!(DaLightBlock::OFFSET_UNK_284, 0x284);
+        assert_eq!(DaLightBlock::OFFSET_HALF_SPEED, 0x45d);
+        assert_eq!(DaLightBlock::OFFSET_BRRES_RESOURCE, 0x540);
+        assert_eq!(DaLightBlock::OFFSET_UNK_584, 0x584);
+        assert_eq!(DaLightBlock::OFFSET_UNK_590, 0x590);
+        assert_eq!(DaLightBlock::OFFSET_UNK_59C, 0x59c);
+        assert_eq!(DaLightBlock::OFFSET_RIDER_ACTOR, 0x5e4);
+        assert_eq!(DaLightBlock::OFFSET_UNK_67C, 0x67c);
+        assert_eq!(DaLightBlock::OFFSET_HOLD_TIMER, 0x690);
+        assert_eq!(DaLightBlock::OFFSET_BOUNCE_COUNT, 0x694);
+        assert_eq!(DaLightBlock::OFFSET_YAW_LATCH, 0x698);
+        assert_eq!(DaLightBlock::OFFSET_UNK_6A0, 0x6a0);
+        assert_eq!(DaLightBlock::OFFSET_UNK_6A8, 0x6a8);
+        assert_eq!(DaLightBlock::OFFSET_RANGE_CREATED, 0x6ac);
+        assert_eq!(DaLightBlock::OFFSET_HOME_Z, 0x6b0);
+        assert_eq!(DaLightBlock::OFFSET_TRANSFORM_POS, 0x6d4);
+        assert_eq!(DaLightBlock::OFFSET_UNK_6E0, 0x6e0);
+    }
+
+    #[test]
+    fn da_line_kinoko_block_c_layout() {
+        assert_eq!(DaLineKinokoBlock::SIZE, 0x5d8);
+        assert_eq!(DaLineKinokoBlock::OFFSET_RESOURCE, 0x3ec);
+        assert_eq!(DaLineKinokoBlock::OFFSET_COLLISION_LIST_A, 0x408);
+        assert_eq!(DaLineKinokoBlock::OFFSET_COLLISION_LIST_B, 0x40c);
+        assert_eq!(DaLineKinokoBlock::OFFSET_COLLISION_LIST_C, 0x410);
+        assert_eq!(DaLineKinokoBlock::OFFSET_UNK_4CC, 0x4cc);
+        assert_eq!(DaLineKinokoBlock::OFFSET_MOVER_SPEED, 0x5cc);
+        assert_eq!(DaLineKinokoBlock::OFFSET_SIZE, 0x5d0);
+    }
+
+    #[test]
+    fn da_line_spin_lift_c_layout() {
+        assert_eq!(DaLineSpinLift::SIZE, 0x700);
+        assert_eq!(DaLineSpinLift::OFFSET_UNK_3D0, 0x3d0);
+        assert_eq!(DaLineSpinLift::OFFSET_UNK_3F0, 0x3f0);
+        assert_eq!(DaLineSpinLift::OFFSET_BOLT_RESOURCE, 0x524);
+        assert_eq!(DaLineSpinLift::OFFSET_RIDER_LIST_HEAD, 0x5a4);
+        assert_eq!(DaLineSpinLift::OFFSET_SUPPRESS_EVENT, 0x66e);
+        assert_eq!(DaLineSpinLift::OFFSET_CARRY_SPEED, 0x6f0);
+        assert_eq!(DaLineSpinLift::OFFSET_CARRIED_SPEED, 0x6f4);
+        assert_eq!(DaLineSpinLift::OFFSET_SPEED_FLOOR, 0x6f8);
+    }
+
+    #[test]
+    fn da_md_actor_c_layout() {
+        assert_eq!(DaMdActor::OFFSET_UNK_154, 0x154);
+        assert_eq!(DaMdActor::OFFSET_UNK_BEB5, 0xbeb5);
+        assert_eq!(DaMdActor::OFFSET_UNK_BEB8, 0xbeb8);
+        assert_eq!(DaMdActor::OFFSET_UNK_BEBC, 0xbebc);
+    }
+
+    #[test]
+    fn da_middle_bg_for_castle_ludwig_c_layout() {
+        assert_eq!(DaMiddleBGForCastleLudwig::SIZE, 0x768);
+        assert_eq!(DaMiddleBGForCastleLudwig::OFFSET_UNK_540, 0x540);
+        assert_eq!(DaMiddleBGForCastleLudwig::OFFSET_UNK_548, 0x548);
+    }
+
+    #[test]
+    fn da_mini_game_balloon_c_layout() {
+        assert_eq!(DaMiniGameBalloon::SIZE, 0x858);
+        assert_eq!(DaMiniGameBalloon::OFFSET_UNK_524, 0x524);
+        assert_eq!(DaMiniGameBalloon::OFFSET_UNK_52C, 0x52c);
+        assert_eq!(DaMiniGameBalloon::OFFSET_UNK_57C, 0x57c);
+    }
+
+    #[test]
+    fn da_mini_game_gun_battery_mgr_obj_c_layout() {
+        assert_eq!(DaMiniGameGunBatteryMgrObj::SIZE, 0xf4);
+        assert_eq!(DaMiniGameGunBatteryMgrObj::OFFSET_UNK_80, 0x80);
+        assert_eq!(DaMiniGameGunBatteryMgrObj::OFFSET_UNK_8C, 0x8c);
+        assert_eq!(DaMiniGameGunBatteryMgrObj::OFFSET_UNK_98, 0x98);
+        assert_eq!(DaMiniGameGunBatteryMgrObj::OFFSET_UNK_A0, 0xa0);
+        assert_eq!(DaMiniGameGunBatteryMgrObj::OFFSET_UNK_A4, 0xa4);
+        assert_eq!(DaMiniGameGunBatteryMgrObj::OFFSET_UNK_A8, 0xa8);
+    }
+
+    #[test]
+    fn da_mini_game_gun_battery_mgr_c_layout() {
+        assert_eq!(DaMiniGameGunBatteryMgr::SIZE, 0x398);
+    }
+
+    #[test]
+    fn da_mini_game_kinopio_c_layout() {
+        assert_eq!(DaMiniGameKinopio::OFFSET_UNK_548, 0x548);
+        assert_eq!(DaMiniGameKinopio::OFFSET_UNK_54C, 0x54c);
+        assert_eq!(DaMiniGameKinopio::OFFSET_UNK_608, 0x608);
+        assert_eq!(DaMiniGameKinopio::OFFSET_UNK_638, 0x638);
+        assert_eq!(DaMiniGameKinopio::OFFSET_UNK_63C, 0x63c);
+        assert_eq!(DaMiniGameKinopio::OFFSET_UNK_640, 0x640);
+        assert_eq!(DaMiniGameKinopio::OFFSET_UNK_644, 0x644);
+    }
+
+    #[test]
+    fn da_mini_game_wire_mesh_mgr_c_layout() {
+        assert_eq!(DaMiniGameWireMeshMgr::SIZE, 0x398);
+    }
+
+    #[test]
+    fn da_mist_intermittent_c_layout() {
+        assert_eq!(DaMistIntermittent::OFFSET_UNK_394, 0x394);
+        assert_eq!(DaMistIntermittent::OFFSET_UNK_398, 0x398);
+        assert_eq!(DaMistIntermittent::OFFSET_UNK_39C, 0x39c);
+    }
+
+    #[test]
+    fn da_mouse_hole_c_layout() {
+        assert_eq!(DaMouseHole::OFFSET_UNK_3B0, 0x3b0);
+    }
+
+    #[test]
+    fn da_move_pipe_c_layout() {
+        assert_eq!(DaMovePipe::OFFSET_UNK_3F0, 0x3f0);
+        assert_eq!(DaMovePipe::OFFSET_UNK_3F1, 0x3f1);
+        assert_eq!(DaMovePipe::OFFSET_UNK_3F2, 0x3f2);
+        assert_eq!(DaMovePipe::OFFSET_UNK_3F3, 0x3f3);
+        assert_eq!(DaMovePipe::OFFSET_UNK_3F4, 0x3f4);
+        assert_eq!(DaMovePipe::OFFSET_UNK_3F5, 0x3f5);
+        assert_eq!(DaMovePipe::OFFSET_UNK_3F6, 0x3f6);
+        assert_eq!(DaMovePipe::OFFSET_UNK_3F7, 0x3f7);
+    }
+
+    #[test]
+    fn da_mt_hanachan_c_layout() {
+        assert_eq!(DaMtHanachan::SIZE, 0x3d0);
+    }
+
+    #[test]
+    fn da_net_enemy_c_layout() {
+    }
+
+    #[test]
+    fn da_next_goto_block_c_layout() {
+        assert_eq!(DaNextGotoBlock::SIZE, 0x418);
+    }
+
+    #[test]
+    fn da_nice_coin_c_layout() {
+        assert_eq!(DaNiceCoin::SIZE, 0x3f0);
+    }
+
+    #[test]
+    fn da_noboribou_obake_c_layout() {
+        assert_eq!(DaNoboribouObake::SIZE, 0x408);
+        assert_eq!(DaNoboribouObake::OFFSET_UNK_3B0, 0x3b0);
+        assert_eq!(DaNoboribouObake::OFFSET_UNK_3B8, 0x3b8);
+    }
+
+    #[test]
+    fn da_nut_c_layout() {
+        assert_eq!(DaNut::OFFSET_UNK_164, 0x164);
+        assert_eq!(DaNut::OFFSET_UNK_168, 0x168);
+        assert_eq!(DaNut::OFFSET_UNK_16C, 0x16c);
+        assert_eq!(DaNut::OFFSET_UNK_170, 0x170);
+        assert_eq!(DaNut::OFFSET_UNK_394, 0x394);
+        assert_eq!(DaNut::OFFSET_BRRES_RESOURCE, 0x3ec);
+        assert_eq!(DaNut::OFFSET_VERTICAL_STEP, 0x3fc);
+        assert_eq!(DaNut::OFFSET_VERTICAL_FLOOR, 0x3fe);
+        assert_eq!(DaNut::OFFSET_VERTICAL_RATE, 0x400);
+        assert_eq!(DaNut::OFFSET_WIDTH, 0x404);
+        assert_eq!(DaNut::OFFSET_HEIGHT, 0x408);
+        assert_eq!(DaNut::OFFSET_HOLD_TIMER, 0x40c);
+        assert_eq!(DaNut::OFFSET_CENTRED_POSITION, 0x410);
+        assert_eq!(DaNut::OFFSET_MOTION_RECORD_A, 0x41c);
+        assert_eq!(DaNut::OFFSET_UNK_420, 0x420);
+        assert_eq!(DaNut::OFFSET_UNK_424, 0x424);
+        assert_eq!(DaNut::OFFSET_MOTION_RECORD_B, 0x428);
+        assert_eq!(DaNut::OFFSET_UNK_42C, 0x42c);
+        assert_eq!(DaNut::OFFSET_UNK_430, 0x430);
+        assert_eq!(DaNut::OFFSET_UNK_434, 0x434);
+    }
+
+    #[test]
+    fn da_obj_center_c_layout() {
+        assert_eq!(DaObjCenter::SIZE, 0x3a0);
+    }
+
+    #[test]
+    fn da_obj_clear_block_c_layout() {
+        assert_eq!(DaObjClearBlock::SIZE, 0x3f0);
+        assert_eq!(DaObjClearBlock::OFFSET_UNK_3D4, 0x3d4);
+        assert_eq!(DaObjClearBlock::OFFSET_UNK_3DC, 0x3dc);
+        assert_eq!(DaObjClearBlock::OFFSET_EFFECT_ENABLE, 0x3e4);
+        assert_eq!(DaObjClearBlock::OFFSET_EFFECT_COOLDOWN, 0x3e6);
+        assert_eq!(DaObjClearBlock::OFFSET_UNK_3E8, 0x3e8);
+    }
+
+    #[test]
+    fn da_obj_fruit_tree_c_layout() {
+        assert_eq!(DaObjFruitTree::SIZE, 0x5c0);
+    }
+
+    #[test]
+    fn da_obj_kinoko_c_layout() {
+        assert_eq!(DaObjKinoko::SIZE, 0x650);
+        assert_eq!(DaObjKinoko::OFFSET_UNK_3B0, 0x3b0);
+        assert_eq!(DaObjKinoko::OFFSET_UNK_626, 0x626);
+        assert_eq!(DaObjKinoko::OFFSET_UNK_63A, 0x63a);
+    }
+
+    #[test]
+    fn da_obj_move_on_ghost_c_layout() {
+        assert_eq!(DaObjMoveOnGhost::SIZE, 0x4a10);
+        assert_eq!(DaObjMoveOnGhost::OFFSET_UNK_49FC, 0x49fc);
+        assert_eq!(DaObjMoveOnGhost::OFFSET_UNK_4A00, 0x4a00);
+        assert_eq!(DaObjMoveOnGhost::OFFSET_UNK_4A04, 0x4a04);
+    }
+
+    #[test]
     fn da_obj_pipe_base_c_layout() {
         assert_eq!(DaObjPipeBase::OFFSET_ALLOCATOR, 0x394);
         assert_eq!(DaObjPipeBase::OFFSET_RES_FILE, 0x3b0);
@@ -28913,6 +38372,442 @@ mod tests {
         assert_eq!(DaObjPipeBase::OFFSET_LENGTH, 0x5c8);
         assert_eq!(DaObjPipeBase::OFFSET_DOKAN_DIR, 0x5cc);
         assert_eq!(DaObjPipeBase::OFFSET_PLAYER_NO, 0x5cd);
+    }
+
+    #[test]
+    fn da_obj_seaweed_c_layout() {
+        assert_eq!(DaObjSeaweed::SIZE, 0x5c8);
+    }
+
+    #[test]
+    fn da_obj_snow_c_layout() {
+        assert_eq!(DaObjSnow::OFFSET_UNK_538, 0x538);
+        assert_eq!(DaObjSnow::OFFSET_UNK_540, 0x540);
+        assert_eq!(DaObjSnow::OFFSET_UNK_544, 0x544);
+        assert_eq!(DaObjSnow::OFFSET_UNK_17B6, 0x17b6);
+        assert_eq!(DaObjSnow::OFFSET_UNK_17C0, 0x17c0);
+        assert_eq!(DaObjSnow::OFFSET_UNK_17C4, 0x17c4);
+    }
+
+    #[test]
+    fn da_obj_sparks_c_layout() {
+        assert_eq!(DaObjSparks::OFFSET_UNK_538, 0x538);
+        assert_eq!(DaObjSparks::OFFSET_UNK_540, 0x540);
+        assert_eq!(DaObjSparks::OFFSET_UNK_12F8, 0x12f8);
+        assert_eq!(DaObjSparks::OFFSET_UNK_12FC, 0x12fc);
+        assert_eq!(DaObjSparks::OFFSET_UNK_1300, 0x1300);
+        assert_eq!(DaObjSparks::OFFSET_UNK_1304, 0x1304);
+    }
+
+    #[test]
+    fn da_obj_spin_ashiba_c_layout() {
+        assert_eq!(DaObjSpinAshiba::OFFSET_UNK_4E0, 0x4e0);
+    }
+
+    #[test]
+    fn da_obj_spin_child_c_layout() {
+        assert_eq!(DaObjSpinChild::SIZE, 0x4a18);
+        assert_eq!(DaObjSpinChild::OFFSET_UNK_3DD, 0x3dd);
+    }
+
+    #[test]
+    fn da_obj_spin_parent_c_layout() {
+        assert_eq!(DaObjSpinParent::OFFSET_UNK_3B0, 0x3b0);
+        assert_eq!(DaObjSpinParent::OFFSET_UNK_3D0, 0x3d0);
+    }
+
+    #[test]
+    fn da_palm_tree_c_layout() {
+        assert_eq!(DaPalmTree::SIZE, 0x560);
+        assert_eq!(DaPalmTree::OFFSET_UNK_3B0, 0x3b0);
+        assert_eq!(DaPalmTree::OFFSET_UNK_3B8, 0x3b8);
+    }
+
+    #[test]
+    fn da_remo_line_lift_c_layout() {
+        assert_eq!(DaRemoLineLift::SIZE, 0x5f8);
+        assert_eq!(DaRemoLineLift::OFFSET_BRRES_RESOURCE, 0x3ec);
+        assert_eq!(DaRemoLineLift::OFFSET_CHANGE_MARK_ANIM, 0x430);
+        assert_eq!(DaRemoLineLift::OFFSET_FOLLOW_ANIM, 0x468);
+        assert_eq!(DaRemoLineLift::OFFSET_UNK_46C, 0x46c);
+        assert_eq!(DaRemoLineLift::OFFSET_UNK_470, 0x470);
+        assert_eq!(DaRemoLineLift::OFFSET_UNK_490, 0x490);
+        assert_eq!(DaRemoLineLift::OFFSET_CHILD_LIST_HEAD, 0x4a4);
+        assert_eq!(DaRemoLineLift::OFFSET_RIDE_LATCH, 0x55e);
+        assert_eq!(DaRemoLineLift::OFFSET_SPEED_STEP, 0x5e0);
+        assert_eq!(DaRemoLineLift::OFFSET_SPEED_ACCUMULATOR, 0x5e4);
+        assert_eq!(DaRemoLineLift::OFFSET_HEIGHT_ACCUMULATOR, 0x5e8);
+        assert_eq!(DaRemoLineLift::OFFSET_MARK_FLAG_A, 0x5ec);
+        assert_eq!(DaRemoLineLift::OFFSET_MARK_FLAG_B, 0x5ed);
+        assert_eq!(DaRemoLineLift::OFFSET_PLAYER, 0x5ee);
+        assert_eq!(DaRemoLineLift::OFFSET_PREV_PLAYER, 0x5ef);
+        assert_eq!(DaRemoLineLift::OFFSET_RIDER_MASK, 0x5f0);
+        assert_eq!(DaRemoLineLift::OFFSET_COUNTDOWN, 0x5f1);
+        assert_eq!(DaRemoLineLift::OFFSET_RIDING_PLAYERS, 0x5f2);
+    }
+
+    #[test]
+    fn da_remocon_balance_clinch_c_layout() {
+        assert_eq!(DaRemoconBalanceClinch::SIZE, 0x3d0);
+    }
+
+    #[test]
+    fn da_remocon_balance_c_layout() {
+        assert_eq!(DaRemoconBalance::SIZE, 0x668);
+        assert_eq!(DaRemoconBalance::OFFSET_VISIBLE_PART_LINK, 0x454);
+        assert_eq!(DaRemoconBalance::OFFSET_VISIBLE_PART_LINK_OWNER, 0x458);
+        assert_eq!(DaRemoconBalance::OFFSET_BOX_PART_LINK, 0x45c);
+        assert_eq!(DaRemoconBalance::OFFSET_BOX_PART_LINK_OWNER, 0x460);
+        assert_eq!(DaRemoconBalance::OFFSET_RESOURCE_ACCESSOR, 0x468);
+        assert_eq!(DaRemoconBalance::OFFSET_BRRES_HOLDER, 0x484);
+        assert_eq!(DaRemoconBalance::OFFSET_VISIBLE_PART, 0x488);
+        assert_eq!(DaRemoconBalance::OFFSET_BOX_PART, 0x4c8);
+        assert_eq!(DaRemoconBalance::OFFSET_LINE_PART, 0x508);
+        assert_eq!(DaRemoconBalance::OFFSET_ROPE_SOURCE, 0x50c);
+        assert_eq!(DaRemoconBalance::OFFSET_VISIBLE_ANIM, 0x548);
+        assert_eq!(DaRemoconBalance::OFFSET_ATTACH_ANIM_CONTROL, 0x57c);
+        assert_eq!(DaRemoconBalance::OFFSET_VISIBLE_ANIM_BLOCK, 0x580);
+        assert_eq!(DaRemoconBalance::OFFSET_UNK_584, 0x584);
+        assert_eq!(DaRemoconBalance::OFFSET_UNK_588, 0x588);
+        assert_eq!(DaRemoconBalance::OFFSET_UNK_5A8, 0x5a8);
+        assert_eq!(DaRemoconBalance::OFFSET_BOX_ANIM_BLOCK, 0x5ac);
+        assert_eq!(DaRemoconBalance::OFFSET_UNK_5B0, 0x5b0);
+        assert_eq!(DaRemoconBalance::OFFSET_UNK_5B4, 0x5b4);
+        assert_eq!(DaRemoconBalance::OFFSET_UNK_5D4, 0x5d4);
+        assert_eq!(DaRemoconBalance::OFFSET_POSE_LATCHED, 0x5d8);
+        assert_eq!(DaRemoconBalance::OFFSET_POSE_TARGET, 0x5e6);
+        assert_eq!(DaRemoconBalance::OFFSET_SWAY_ENABLE, 0x5e8);
+        assert_eq!(DaRemoconBalance::OFFSET_TARGET_ID, 0x5ec);
+        assert_eq!(DaRemoconBalance::OFFSET_SPAWN_X, 0x5f0);
+        assert_eq!(DaRemoconBalance::OFFSET_SPAWN_Y, 0x5f4);
+        assert_eq!(DaRemoconBalance::OFFSET_SPAWN_Z, 0x5f8);
+        assert_eq!(DaRemoconBalance::OFFSET_ATTACH_X, 0x5fc);
+        assert_eq!(DaRemoconBalance::OFFSET_ATTACH_Y, 0x600);
+        assert_eq!(DaRemoconBalance::OFFSET_ATTACH_Z, 0x604);
+        assert_eq!(DaRemoconBalance::OFFSET_RIDE_GATE_TIMER, 0x608);
+        assert_eq!(DaRemoconBalance::OFFSET_ATTACH_ANIM_PHASE, 0x60c);
+        assert_eq!(DaRemoconBalance::OFFSET_RIDE_TICK_COUNT, 0x610);
+        assert_eq!(DaRemoconBalance::OFFSET_RIDER_COUNT_PREV, 0x614);
+        assert_eq!(DaRemoconBalance::OFFSET_RIDERS_SEEN, 0x618);
+        assert_eq!(DaRemoconBalance::OFFSET_UNK_628, 0x628);
+        assert_eq!(DaRemoconBalance::OFFSET_UNK_62C, 0x62c);
+        assert_eq!(DaRemoconBalance::OFFSET_TARGET_HEIGHT, 0x630);
+        assert_eq!(DaRemoconBalance::OFFSET_ATTACH_SCALE, 0x634);
+        assert_eq!(DaRemoconBalance::OFFSET_PREVIOUS_LEAN, 0x638);
+        assert_eq!(DaRemoconBalance::OFFSET_VARIANT, 0x63c);
+        assert_eq!(DaRemoconBalance::OFFSET_HEIGHT_PENDING, 0x640);
+        assert_eq!(DaRemoconBalance::OFFSET_CONTACT_HIT, 0x644);
+        assert_eq!(DaRemoconBalance::OFFSET_ACHIEVEMENT_PENDING, 0x648);
+        assert_eq!(DaRemoconBalance::OFFSET_CONTACT_COOLDOWN, 0x64c);
+        assert_eq!(DaRemoconBalance::OFFSET_SWAY_ANGLE, 0x650);
+        assert_eq!(DaRemoconBalance::OFFSET_TIRE_ANGLE, 0x656);
+        assert_eq!(DaRemoconBalance::OFFSET_ROLL_ANGLE, 0x658);
+        assert_eq!(DaRemoconBalance::OFFSET_POSE_HOLD_TIMER, 0x65a);
+        assert_eq!(DaRemoconBalance::OFFSET_SETTLE_PHASE, 0x65c);
+        assert_eq!(DaRemoconBalance::OFFSET_RIDE_ACTIVE, 0x65d);
+        assert_eq!(DaRemoconBalance::OFFSET_REQUIRED_RIDER_COUNT, 0x65e);
+        assert_eq!(DaRemoconBalance::OFFSET_UNK_662, 0x662);
+        assert_eq!(DaRemoconBalance::OFFSET_FLASH_TIMER, 0x663);
+        assert_eq!(DaRemoconBalance::OFFSET_SWAY_DIR, 0x664);
+        assert_eq!(DaRemoconBalance::OFFSET_FLASH_FLAGS, 0x665);
+    }
+
+    #[test]
+    fn da_river_barrel_c_layout() {
+        assert_eq!(DaRiverBarrel::SIZE, 0x3d0);
+    }
+
+    #[test]
+    fn da_rot_block_full_chika_c_layout() {
+        assert_eq!(DaRotBlockFullChika::SIZE, 0x570);
+        assert_eq!(DaRotBlockFullChika::OFFSET_RESOURCE, 0x4fc);
+        assert_eq!(DaRotBlockFullChika::OFFSET_UNK_540, 0x540);
+        assert_eq!(DaRotBlockFullChika::OFFSET_UNK_544, 0x544);
+        assert_eq!(DaRotBlockFullChika::OFFSET_UNK_548, 0x548);
+        assert_eq!(DaRotBlockFullChika::OFFSET_UNK_568, 0x568);
+    }
+
+    #[test]
+    fn da_rot_block_full_color_c_layout() {
+        assert_eq!(DaRotBlockFullColor::SIZE, 0x4a38);
+        assert_eq!(DaRotBlockFullColor::OFFSET_ROTATED_POS, 0x4a1c);
+        assert_eq!(DaRotBlockFullColor::OFFSET_PUBLISHED_ANGLE, 0x4a28);
+        assert_eq!(DaRotBlockFullColor::OFFSET_OFFSET_X, 0x4a30);
+        assert_eq!(DaRotBlockFullColor::OFFSET_OFFSET_Z, 0x4a34);
+    }
+
+    #[test]
+    fn da_rot_block_full_kinoko_c_layout() {
+        assert_eq!(DaRotBlockFullKinoko::SIZE, 0x510);
+        assert_eq!(DaRotBlockFullKinoko::OFFSET_RESOURCE, 0x4fc);
+    }
+
+    #[test]
+    fn da_rot_block_c_layout() {
+        assert_eq!(DaRotBlock::OFFSET_UNK_4D0, 0x4d0);
+        assert_eq!(DaRotBlock::OFFSET_UNK_4D4, 0x4d4);
+        assert_eq!(DaRotBlock::OFFSET_UNK_4D8, 0x4d8);
+        assert_eq!(DaRotBlock::OFFSET_UNK_4DC, 0x4dc);
+    }
+
+    #[test]
+    fn da_rot_dokan_cannon_c_layout() {
+        assert_eq!(DaRotDokanCannon::SIZE, 0xa08);
+        assert_eq!(DaRotDokanCannon::OFFSET_IFACE_VTABLE, 0x3d0);
+        assert_eq!(DaRotDokanCannon::OFFSET_IFACE_SELF, 0x3d4);
+        assert_eq!(DaRotDokanCannon::OFFSET_RES_ACCESSOR_A, 0x3d8);
+        assert_eq!(DaRotDokanCannon::OFFSET_RES_ACCESSOR_B, 0x3f4);
+        assert_eq!(DaRotDokanCannon::OFFSET_ROT_LARGE_BRRES, 0x410);
+        assert_eq!(DaRotDokanCannon::OFFSET_OBJ_DOKAN_BRRES, 0x414);
+        assert_eq!(DaRotDokanCannon::OFFSET_ROT_LARGE_MODEL, 0x418);
+        assert_eq!(DaRotDokanCannon::OFFSET_OBJ_DOKAN_MODEL_A, 0x458);
+        assert_eq!(DaRotDokanCannon::OFFSET_OBJ_DOKAN_MODEL_B, 0x498);
+        assert_eq!(DaRotDokanCannon::OFFSET_ARM_RECORDS, 0x4d8);
+        assert_eq!(DaRotDokanCannon::OFFSET_ARM_SCALE_PUBLISHED, 0x94c);
+        assert_eq!(DaRotDokanCannon::OFFSET_ARM_SCALE_PREVIOUS, 0x950);
+        assert_eq!(DaRotDokanCannon::OFFSET_UNK_954, 0x954);
+        assert_eq!(DaRotDokanCannon::OFFSET_GUN_UPPER_X, 0x958);
+        assert_eq!(DaRotDokanCannon::OFFSET_GUN_UPPER_Y, 0x95c);
+        assert_eq!(DaRotDokanCannon::OFFSET_GUN_LEFT_X, 0x968);
+        assert_eq!(DaRotDokanCannon::OFFSET_GUN_LEFT_Y, 0x96c);
+        assert_eq!(DaRotDokanCannon::OFFSET_GUN_RIGHT_X, 0x970);
+        assert_eq!(DaRotDokanCannon::OFFSET_GUN_RIGHT_Y, 0x974);
+        assert_eq!(DaRotDokanCannon::OFFSET_ANCHOR_X, 0x978);
+        assert_eq!(DaRotDokanCannon::OFFSET_ANCHOR_Y, 0x97c);
+        assert_eq!(DaRotDokanCannon::OFFSET_ANCHOR_Z, 0x980);
+        assert_eq!(DaRotDokanCannon::OFFSET_BURST_A_X, 0x984);
+        assert_eq!(DaRotDokanCannon::OFFSET_BURST_A_Y, 0x988);
+        assert_eq!(DaRotDokanCannon::OFFSET_BURST_B_X, 0x990);
+        assert_eq!(DaRotDokanCannon::OFFSET_BURST_B_Y, 0x994);
+        assert_eq!(DaRotDokanCannon::OFFSET_BURST_C_X, 0x99c);
+        assert_eq!(DaRotDokanCannon::OFFSET_BURST_C_Y, 0x9a0);
+        assert_eq!(DaRotDokanCannon::OFFSET_ARM_SCALE_A, 0x9a8);
+        assert_eq!(DaRotDokanCannon::OFFSET_ARM_SCALE_B, 0x9ac);
+        assert_eq!(DaRotDokanCannon::OFFSET_SCALE_RING, 0x9b8);
+        assert_eq!(DaRotDokanCannon::OFFSET_ARMED, 0x9cc);
+        assert_eq!(DaRotDokanCannon::OFFSET_COUNTDOWN, 0x9d0);
+        assert_eq!(DaRotDokanCannon::OFFSET_YAW, 0x9d4);
+        assert_eq!(DaRotDokanCannon::OFFSET_BASE_ANGLE, 0x9d6);
+        assert_eq!(DaRotDokanCannon::OFFSET_ARM_ANGLE_1, 0x9da);
+        assert_eq!(DaRotDokanCannon::OFFSET_ARM_ANGLE_2, 0x9dc);
+        assert_eq!(DaRotDokanCannon::OFFSET_ARM_ANGLE_3, 0x9de);
+        assert_eq!(DaRotDokanCannon::OFFSET_ARM_ANGLE_4, 0x9e0);
+        assert_eq!(DaRotDokanCannon::OFFSET_ARM_SWEEP, 0x9e2);
+        assert_eq!(DaRotDokanCannon::OFFSET_PHASE, 0x9e4);
+        assert_eq!(DaRotDokanCannon::OFFSET_LEVEL, 0x9e8);
+        assert_eq!(DaRotDokanCannon::OFFSET_SELECTED_ARM, 0x9ec);
+        assert_eq!(DaRotDokanCannon::OFFSET_ARM_A_DONE, 0x9f0);
+        assert_eq!(DaRotDokanCannon::OFFSET_ARM_B_DONE, 0x9f4);
+        assert_eq!(DaRotDokanCannon::OFFSET_DIRECTION, 0x9f8);
+        assert_eq!(DaRotDokanCannon::OFFSET_UNK_9FC, 0x9fc);
+        assert_eq!(DaRotDokanCannon::OFFSET_MODE, 0xa04);
+        assert_eq!(DaRotDokanCannon::OFFSET_PART_MASK, 0xa05);
+        assert_eq!(DaRotDokanCannon::OFFSET_STYLE, 0xa06);
+        assert_eq!(DaRotDokanCannon::OFFSET_RING_INDEX, 0xa07);
+    }
+
+    #[test]
+    fn da_rot_dokan_c_layout() {
+        assert_eq!(DaRotDokan::SIZE, 0x500);
+        assert_eq!(DaRotDokan::OFFSET_UNK_3EC, 0x3ec);
+        assert_eq!(DaRotDokan::OFFSET_UNK_3FC, 0x3fc);
+        assert_eq!(DaRotDokan::OFFSET_UNK_400, 0x400);
+        assert_eq!(DaRotDokan::OFFSET_UNK_4E8, 0x4e8);
+        assert_eq!(DaRotDokan::OFFSET_UNK_4EC, 0x4ec);
+        assert_eq!(DaRotDokan::OFFSET_UNK_4F0, 0x4f0);
+        assert_eq!(DaRotDokan::OFFSET_UNK_4F2, 0x4f2);
+        assert_eq!(DaRotDokan::OFFSET_UNK_4F4, 0x4f4);
+        assert_eq!(DaRotDokan::OFFSET_UNK_4F8, 0x4f8);
+    }
+
+    #[test]
+    fn da_sink_dokan_right_c_layout() {
+        assert_eq!(DaSinkDokanRight::OFFSET_UNK_64C, 0x64c);
+    }
+
+    #[test]
+    fn da_sink_dokan_up_c_layout() {
+        assert_eq!(DaSinkDokanUp::OFFSET_UNK_550, 0x550);
+        assert_eq!(DaSinkDokanUp::OFFSET_UNK_63C, 0x63c);
+        assert_eq!(DaSinkDokanUp::OFFSET_UNK_644, 0x644);
+        assert_eq!(DaSinkDokanUp::OFFSET_UNK_648, 0x648);
+        assert_eq!(DaSinkDokanUp::OFFSET_UNK_64C, 0x64c);
+    }
+
+    #[test]
+    fn da_sink_dokan_c_layout() {
+        assert_eq!(DaSinkDokan::OFFSET_UNK_3B0, 0x3b0);
+        assert_eq!(DaSinkDokan::OFFSET_UNK_54C, 0x54c);
+        assert_eq!(DaSinkDokan::OFFSET_UNK_550, 0x550);
+        assert_eq!(DaSinkDokan::OFFSET_UNK_554, 0x554);
+        assert_eq!(DaSinkDokan::OFFSET_UNK_63C, 0x63c);
+        assert_eq!(DaSinkDokan::OFFSET_UNK_640, 0x640);
+        assert_eq!(DaSinkDokan::OFFSET_UNK_644, 0x644);
+        assert_eq!(DaSinkDokan::OFFSET_UNK_648, 0x648);
+        assert_eq!(DaSinkDokan::OFFSET_UNK_650, 0x650);
+        assert_eq!(DaSinkDokan::OFFSET_UNK_652, 0x652);
+    }
+
+    #[test]
+    fn da_slide_block_c_layout() {
+        assert_eq!(DaSlideBlock::OFFSET_UNK_164, 0x164);
+        assert_eq!(DaSlideBlock::OFFSET_UNK_168, 0x168);
+        assert_eq!(DaSlideBlock::OFFSET_UNK_16C, 0x16c);
+        assert_eq!(DaSlideBlock::OFFSET_UNK_170, 0x170);
+        assert_eq!(DaSlideBlock::OFFSET_BRRES_RESOURCE, 0x3ec);
+        assert_eq!(DaSlideBlock::OFFSET_CLIP_HANDLE, 0x430);
+        assert_eq!(DaSlideBlock::OFFSET_LANDING_LATCH, 0x460);
+        assert_eq!(DaSlideBlock::OFFSET_HALF_EXTENT_X, 0x464);
+        assert_eq!(DaSlideBlock::OFFSET_HALF_EXTENT_Y, 0x468);
+        assert_eq!(DaSlideBlock::OFFSET_COLLISION_RECORD_A, 0x46c);
+        assert_eq!(DaSlideBlock::OFFSET_UNK_470, 0x470);
+        assert_eq!(DaSlideBlock::OFFSET_UNK_474, 0x474);
+        assert_eq!(DaSlideBlock::OFFSET_UNK_478, 0x478);
+        assert_eq!(DaSlideBlock::OFFSET_COLLISION_RECORD_B, 0x47c);
+        assert_eq!(DaSlideBlock::OFFSET_UNK_480, 0x480);
+        assert_eq!(DaSlideBlock::OFFSET_UNK_484, 0x484);
+        assert_eq!(DaSlideBlock::OFFSET_UNK_488, 0x488);
+        assert_eq!(DaSlideBlock::OFFSET_COLLISION_RECORD_C, 0x48c);
+        assert_eq!(DaSlideBlock::OFFSET_UNK_490, 0x490);
+        assert_eq!(DaSlideBlock::OFFSET_UNK_494, 0x494);
+        assert_eq!(DaSlideBlock::OFFSET_UNK_498, 0x498);
+        assert_eq!(DaSlideBlock::OFFSET_RELEASE_FRAMES, 0x49c);
+        assert_eq!(DaSlideBlock::OFFSET_RELEASE_STEP_X, 0x4a0);
+        assert_eq!(DaSlideBlock::OFFSET_RELEASE_STEP_Y, 0x4a4);
+        assert_eq!(DaSlideBlock::OFFSET_RELEASE_STEP_Z, 0x4a8);
+        assert_eq!(DaSlideBlock::OFFSET_OCCUPANT_LIST_HEAD, 0x4b8);
+        assert_eq!(DaSlideBlock::OFFSET_CHILD_LIST_HEAD, 0x4c0);
+        assert_eq!(DaSlideBlock::OFFSET_PLAYER_OBJECT, 0x4e4);
+        assert_eq!(DaSlideBlock::OFFSET_UNK_578, 0x578);
+        assert_eq!(DaSlideBlock::OFFSET_UNK_57C, 0x57c);
+        assert_eq!(DaSlideBlock::OFFSET_RESTART_FLAGS, 0x584);
+        assert_eq!(DaSlideBlock::OFFSET_LAYER_COPY, 0x58a);
+        assert_eq!(DaSlideBlock::OFFSET_INTERFACE_BITS, 0x590);
+    }
+
+    #[test]
+    fn da_slip_penguin2_glasses_c_layout() {
+        assert_eq!(DaSlipPenguin2Glasses::SIZE, 0x460);
+        assert_eq!(DaSlipPenguin2Glasses::OFFSET_UNK_88, 0x88);
+        assert_eq!(DaSlipPenguin2Glasses::OFFSET_UNK_98, 0x98);
+        assert_eq!(DaSlipPenguin2Glasses::OFFSET_UNK_A8, 0xa8);
+        assert_eq!(DaSlipPenguin2Glasses::OFFSET_UNK_3EC, 0x3ec);
+    }
+
+    #[test]
+    fn da_slow_quick_tag_c_layout() {
+        assert_eq!(DaSlowQuickTag::SIZE, 0x398);
+    }
+
+    #[test]
+    fn da_spin_wire_c_layout() {
+        assert_eq!(DaSpinWire::SIZE, 0x410);
+        assert_eq!(DaSpinWire::OFFSET_UNK_3FC, 0x3fc);
+    }
+
+    #[test]
+    fn da_stand_c_layout() {
+        assert_eq!(DaStand::OFFSET_UNK_3EC, 0x3ec);
+    }
+
+    #[test]
+    fn da_tag_env_sound_c_layout() {
+        assert_eq!(DaTagEnvSound::SIZE, 0x548);
+    }
+
+    #[test]
+    fn da_tag_scroll_c_layout() {
+        assert_eq!(DaTagScroll::OFFSET_UNK_398, 0x398);
+    }
+
+    #[test]
+    fn da_tag_wind_c_layout() {
+    }
+
+    #[test]
+    fn da_tarzan_tsuta_c_layout() {
+        assert_eq!(DaTarzanTsuta::OFFSET_UNK_3B8, 0x3b8);
+        assert_eq!(DaTarzanTsuta::OFFSET_UNK_43C, 0x43c);
+        assert_eq!(DaTarzanTsuta::OFFSET_UNK_43E, 0x43e);
+        assert_eq!(DaTarzanTsuta::OFFSET_UNK_440, 0x440);
+        assert_eq!(DaTarzanTsuta::OFFSET_UNK_442, 0x442);
+        assert_eq!(DaTarzanTsuta::OFFSET_UNK_444, 0x444);
+        assert_eq!(DaTarzanTsuta::OFFSET_UNK_44A, 0x44a);
+        assert_eq!(DaTarzanTsuta::OFFSET_UNK_7EC, 0x7ec);
+        assert_eq!(DaTarzanTsuta::OFFSET_UNK_7ED, 0x7ed);
+    }
+
+    #[test]
+    fn da_team_puku_puku_c_layout() {
+        assert_eq!(DaTeamPukuPuku::OFFSET_UNK_3E4, 0x3e4);
+        assert_eq!(DaTeamPukuPuku::OFFSET_UNK_3E8, 0x3e8);
+        assert_eq!(DaTeamPukuPuku::OFFSET_UNK_3F0, 0x3f0);
+    }
+
+    #[test]
+    fn da_toride_kokoopa_demo_c_layout() {
+        assert_eq!(DaTorideKokoopaDemo::SIZE, 0x3f0);
+        assert_eq!(DaTorideKokoopaDemo::OFFSET_UNK_3D8, 0x3d8);
+        assert_eq!(DaTorideKokoopaDemo::OFFSET_UNK_3E0, 0x3e0);
+    }
+
+    #[test]
+    fn da_unit_chikuwa_c_layout() {
+        assert_eq!(DaUnitChikuwa::SIZE, 0x18c);
+        assert_eq!(DaUnitChikuwa::OFFSET_UNK_150, 0x150);
+        assert_eq!(DaUnitChikuwa::OFFSET_UNK_154, 0x154);
+        assert_eq!(DaUnitChikuwa::OFFSET_UNK_158, 0x158);
+        assert_eq!(DaUnitChikuwa::OFFSET_UNK_178, 0x178);
+        assert_eq!(DaUnitChikuwa::OFFSET_UNK_17C, 0x17c);
+        assert_eq!(DaUnitChikuwa::OFFSET_UNK_180, 0x180);
+        assert_eq!(DaUnitChikuwa::OFFSET_UNK_184, 0x184);
+    }
+
+    #[test]
+    fn da_unit_rail_c_layout() {
+    }
+
+    #[test]
+    fn da_untei_rope_c_layout() {
+        assert_eq!(DaUnteiRope::SIZE, 0x640);
+        assert_eq!(DaUnteiRope::OFFSET_UNK_3B0, 0x3b0);
+        assert_eq!(DaUnteiRope::OFFSET_UNK_3B8, 0x3b8);
+    }
+
+    #[test]
+    fn da_wall_insect_mgr_c_layout() {
+        assert_eq!(DaWallInsectMgr::SIZE, 0x528);
+    }
+
+    #[test]
+    fn da_warp_cannon_c_layout() {
+        assert_eq!(DaWarpCannon::OFFSET_UNK_3EC, 0x3ec);
+        assert_eq!(DaWarpCannon::OFFSET_UNK_678, 0x678);
+        assert_eq!(DaWarpCannon::OFFSET_UNK_67C, 0x67c);
+        assert_eq!(DaWarpCannon::OFFSET_UNK_680, 0x680);
+        assert_eq!(DaWarpCannon::OFFSET_UNK_6A0, 0x6a0);
+        assert_eq!(DaWarpCannon::OFFSET_UNK_6A2, 0x6a2);
+        assert_eq!(DaWarpCannon::OFFSET_UNK_6A4, 0x6a4);
+        assert_eq!(DaWarpCannon::OFFSET_UNK_6A5, 0x6a5);
+    }
+
+    #[test]
+    fn da_zoom_pipe_base_c_layout() {
+        assert_eq!(DaZoomPipeBase::OFFSET_UNK_5C8, 0x5c8);
+        assert_eq!(DaZoomPipeBase::OFFSET_UNK_5CC, 0x5cc);
+        assert_eq!(DaZoomPipeBase::OFFSET_UNK_5D0, 0x5d0);
+        assert_eq!(DaZoomPipeBase::OFFSET_UNK_5D4, 0x5d4);
+        assert_eq!(DaZoomPipeBase::OFFSET_UNK_5D8, 0x5d8);
+        assert_eq!(DaZoomPipeBase::OFFSET_UNK_5DC, 0x5dc);
+    }
+
+    #[test]
+    fn da_zoom_pipe_down_c_layout() {
+    }
+
+    #[test]
+    fn da_zoom_pipe_c_layout() {
+        assert_eq!(DaZoomPipe::SIZE, 0x5e0);
     }
 
     #[test]

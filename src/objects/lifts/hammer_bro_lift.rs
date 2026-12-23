@@ -6,6 +6,8 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::{DActor};
+use crate::game::layouts::{DaEnLiftHammerBros};
 
 
 /// Binds the `jump_st` clip to the actor's second holder and resets its scale.
@@ -172,29 +174,29 @@ pub unsafe fn fn_80ab9a00(first: u32, second: u32) {
 /// high - all three phases, the countdown and the random call are literal.
 pub unsafe fn fn_80ab8a60(actor: usize) -> u32 {
     let mut waiting = 0;
-    if platform::read_i32(actor + 0x854) > 0 {
-        let next = platform::read_i32(actor + 0x854) - 1;
-        platform::write_i32(actor + 0x854, next);
+    if DaEnLiftHammerBros::at(actor).unk_854() > 0 {
+        let next = DaEnLiftHammerBros::at(actor).unk_854() - 1;
+        DaEnLiftHammerBros::at(actor).set_unk_854(next);
     }
 
-    let phase = platform::read_i32(actor + 0x850);
+    let phase = DaEnLiftHammerBros::at(actor).unk_850();
     if phase == 0 {
-        platform::write_u32(actor + 0x850, 1);
+        DaEnLiftHammerBros::at(actor).set_unk_850(1);
         waiting = 0;
     } else if phase == 1 {
-        if platform::read_i32(actor + 0x854) < 1 {
+        if DaEnLiftHammerBros::at(actor).unk_854() < 1 {
             waiting = call1(FN_800B2EE0, 2);
         } else {
             waiting = 1;
         }
         if waiting == 0 {
-            platform::write_u32(actor + 0x850, 2);
+            DaEnLiftHammerBros::at(actor).set_unk_850(2);
         } else {
-            platform::write_u32(actor + 0x850, 0);
+            DaEnLiftHammerBros::at(actor).set_unk_850(0);
         }
     } else if phase == 2 {
         waiting = 1;
-        platform::write_u32(actor + 0x850, 1);
+        DaEnLiftHammerBros::at(actor).set_unk_850(1);
     }
     waiting
 }
@@ -226,7 +228,7 @@ pub unsafe fn fn_80ab8a60(actor: usize) -> u32 {
 /// medium - the two reads are literal; the role of the handle is inferred from
 /// the `0x800D9900` body.
 pub unsafe fn fn_80ab8d50(actor: usize) -> u32 {
-    let handle = call1(W72_FN_800D9900, (actor + 0x2DC) as u32) as usize;
+    let handle = call1(W72_FN_800D9900, (actor + DActor::OFFSET_RC) as u32) as usize;
     if handle == 0 {
         0
     } else {
@@ -303,10 +305,10 @@ pub unsafe fn fn_80ab8e30(actor: usize) -> i32 {
 /// as an id-to-actor resolver, which fixes the meaning of `+0x420` only
 /// partially.
 pub unsafe fn fn_80ab8f40(actor: usize) -> u32 {
-    if platform::read_u32(actor + 0x718) == 0 {
+    if DaEnLiftHammerBros::at(actor).unk_718() == 0 {
         return 0;
     }
-    let owner = call1(FN_80162D00, platform::read_u32(actor + 0x718));
+    let owner = call1(FN_80162D00, DaEnLiftHammerBros::at(actor).unk_718());
     if owner == 0 || platform::read_u32(owner as usize + 0x420) != 0 {
         return 0;
     }
@@ -342,7 +344,7 @@ pub unsafe fn fn_80ab8fe0(actor: usize) {
     call5(
         FN_80064610,
         0x73,
-        (platform::read_u8(actor + 0x348) | 0x10) as u32,
+        (DActor::at(actor).facing() | 0x10) as u32,
         buffer.as_mut_ptr() as u32,
         0,
         0,

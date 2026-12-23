@@ -1,0 +1,26 @@
+{
+  "name": "daObjMoveOnGhost_c",
+  "base": "dActorState_c",
+  "size": 18960,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 18940,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_49fc"
+    },
+    {
+      "offset": 18944,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_4a00"
+    },
+    {
+      "offset": 18948,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_4a04"
+    }
+  ]
+}

@@ -7,6 +7,8 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DActor};
+use crate::game::layouts::{DaObjSpinChild, FBase};
 
 
 /// Allocates and constructs the `0x4A18`-byte cable actor with the `0x80809354`
@@ -117,10 +119,10 @@ pub unsafe fn fn_8071bc50(this: usize, variant: i32) {
         ),
     };
 
-    platform::write_f32(this + 0x320, w320);
-    platform::write_f32(this + 0x324, w324);
-    platform::write_f32(this + 0x318, w318);
-    platform::write_f32(this + 0x31C, w31c);
+    DActor::at(this).visible_offset().set_x(w320);
+    DActor::at(this).visible_offset().set_y(w324);
+    DActor::at(this).visible_size().set_x(w318);
+    DActor::at(this).visible_size().set_y(w31c);
 }
 
 /// Resizes the `+0x4C4` area from the `+4` player nibbles and rebinds the
@@ -153,11 +155,11 @@ pub unsafe fn fn_8071bc50(this: usize, variant: i32) {
 /// `(b+2)*16`/`-(c+2)*16` vector are literal; the trailing `0x802DCDC0(1)` is
 /// the `_restgpr_27` epilogue and is not emitted.
 pub unsafe fn fn_8071bd20(this: usize) {
-    let id = platform::read_u32(this + 4);
+    let id = FBase::at(this).params();
     let horizontal = (id >> 4) & 0xF;
     let variant = (id >> 0x18) & 3;
 
-    platform::write_u8(this + 0x3DD, variant as u8);
+    DaObjSpinChild::at(this).set_unk_3dd(variant as u8);
     // observed: no `call_f32_u32x5` wrapper exists, so the five integer
     // arguments are marshalled through an explicit prototype.
     let resize = crate::platform::guest_fn!(0x800B_FC60usize, fn(f32, u32, u32, u32, u32, u32) -> u32);

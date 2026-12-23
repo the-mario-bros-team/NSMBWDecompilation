@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DaObjSnow};
 
 
 
@@ -49,19 +50,19 @@ pub unsafe fn fn_8071a400(actor: usize) -> u32 {
         crate::platform::rel(0x8080_8B68u32),
         crate::platform::rel(0x8080_8B54u32)
     );
-    platform::write_u32(actor + 0x540, resource);
+    DaObjSnow::at(actor).set_unk_540(resource);
 
     if (platform::read_u32(actor + 4) & 0xFF) == 1 {
-        let pane5 = abi_call2!(0x8023_9F20, actor + 0x540, crate::platform::rel(0x8080_8B74u32));
-        let pane4 = abi_call2!(0x8023_9F20, actor + 0x540, crate::platform::rel(0x8080_8B84u32));
-        let pane3 = abi_call2!(0x8023_9F20, actor + 0x540, crate::platform::rel(0x8080_8B94u32));
+        let pane5 = abi_call2!(0x8023_9F20, actor + DaObjSnow::OFFSET_UNK_540, crate::platform::rel(0x8080_8B74u32));
+        let pane4 = abi_call2!(0x8023_9F20, actor + DaObjSnow::OFFSET_UNK_540, crate::platform::rel(0x8080_8B84u32));
+        let pane3 = abi_call2!(0x8023_9F20, actor + DaObjSnow::OFFSET_UNK_540, crate::platform::rel(0x8080_8B94u32));
         let mut p3 = crate::platform::GuestLocal::new( [pane3]);
         let mut p4 = crate::platform::GuestLocal::new( [pane4]);
         let mut p5 = crate::platform::GuestLocal::new( [pane5]);
         // observed: seven-argument geometry constructor at +0x544.
         platform::call7(
             0x8000_7BC0,
-            (actor + 0x544) as u32,
+            (actor + DaObjSnow::OFFSET_UNK_544) as u32,
             p3.as_mut_ptr() as u32,
             p4.as_mut_ptr() as u32,
             p5.as_mut_ptr() as u32,
@@ -69,17 +70,17 @@ pub unsafe fn fn_8071a400(actor: usize) -> u32 {
             0x85,
             (actor + 0x524) as u32,
         );
-        platform::write_u8(actor + 0x17B6, 1);
+        DaObjSnow::at(actor).set_unk_17b6(1);
     } else {
-        let pane2 = abi_call2!(0x8023_9F20, actor + 0x540, crate::platform::rel(0x8080_8BA4u32));
-        let pane0 = abi_call2!(0x8023_9F20, actor + 0x540, crate::platform::rel(0x8080_8BB4u32));
-        let pane1 = abi_call2!(0x8023_9F20, actor + 0x540, crate::platform::rel(0x8080_8BC4u32));
+        let pane2 = abi_call2!(0x8023_9F20, actor + DaObjSnow::OFFSET_UNK_540, crate::platform::rel(0x8080_8BA4u32));
+        let pane0 = abi_call2!(0x8023_9F20, actor + DaObjSnow::OFFSET_UNK_540, crate::platform::rel(0x8080_8BB4u32));
+        let pane1 = abi_call2!(0x8023_9F20, actor + DaObjSnow::OFFSET_UNK_540, crate::platform::rel(0x8080_8BC4u32));
         let mut p1 = crate::platform::GuestLocal::new( [pane1]);
         let mut p0 = crate::platform::GuestLocal::new( [pane0]);
         let mut p2 = crate::platform::GuestLocal::new( [pane2]);
         platform::call7(
             0x8000_7BC0,
-            (actor + 0x544) as u32,
+            (actor + DaObjSnow::OFFSET_UNK_544) as u32,
             p1.as_mut_ptr() as u32,
             p0.as_mut_ptr() as u32,
             p2.as_mut_ptr() as u32,
@@ -87,10 +88,10 @@ pub unsafe fn fn_8071a400(actor: usize) -> u32 {
             0x85,
             (actor + 0x524) as u32,
         );
-        platform::write_u8(actor + 0x17B6, 0);
+        DaObjSnow::at(actor).set_unk_17b6(0);
     }
-    platform::write_u32(actor + 0x17C0, platform::read_u32(crate::platform::rel(0x807C_CE98)));
-    platform::write_u16(actor + 0x17C4, 0);
+    DaObjSnow::at(actor).set_unk_17c0(platform::read_u32(crate::platform::rel(0x807C_CE98)));
+    DaObjSnow::at(actor).set_unk_17c4(0);
     abi_call1!(0x8006_90E0, actor + 0x524);
     1
 }
@@ -120,9 +121,9 @@ pub unsafe fn fn_8071a400(actor: usize) -> u32 {
 /// load at the `+0x544` vtable and the constant `1` return are explicit.
 pub unsafe fn fn_8071ad90(this: usize) -> u32 {
     let current = call0_ret(0x8016_A5D0);
-    if platform::read_u32(this + 0x538) != current {
-        let interface = platform::read_u32(this + 0x544) as usize;
-        abi_call1!(platform::read_u32(interface + 0x10) as usize, this + 0x544);
+    if DaObjSnow::at(this).unk_538() != current {
+        let interface = DaObjSnow::at(this).unk_544() as usize;
+        abi_call1!(platform::read_u32(interface + 0x10) as usize, this + DaObjSnow::OFFSET_UNK_544);
     }
     1
 }

@@ -6,6 +6,8 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::{DBaseActor};
+use crate::game::layouts::{DaEnRotBlock};
 
 
 /// `test_lift` actor constructor body.
@@ -40,10 +42,10 @@ pub unsafe fn fn_80af57a0(this: usize) -> usize {
     call1(FN_80094E80, this as u32);
     platform::write_u32(this + crate::game::layouts::DActor::OFFSET_VPTR, crate::platform::rel(0x80B6_3988));
     call1(FN_80069020, (this + 0x524) as u32);
-    platform::write_u32(this + 0x540, 0);
+    DaEnRotBlock::at(this).set_resource(0);
     call1(FN_8016A2F0, (this + 0x544) as u32);
     call1(FN_8007F7A0, (this + 0x55C) as u32);
-    platform::write_u32(this + 0x640, 0);
+    DaEnRotBlock::at(this).set_target_id(0);
     this
 }
 
@@ -111,7 +113,7 @@ pub unsafe fn fn_80af5be0(this: usize) {
 /// literal; the second `psq_l` re-loads the identical stack halfword, so both
 /// functions consume the same turns.
 pub unsafe fn fn_80af5c60(this: usize) {
-    let guide = call1(FN_80162D00, platform::read_u32(this + 0x640)) as usize;
+    let guide = call1(FN_80162D00, DaEnRotBlock::at(this).target_id()) as usize;
     let guide_x = read_f32(guide + 0xAC);
     let guide_y = read_f32(guide + 0xB0);
 
@@ -124,8 +126,8 @@ pub unsafe fn fn_80af5c60(this: usize) {
     let cosine = w141_cos16(turns);
     let sine = w141_sin16(turns);
 
-    let radius_x = read_f32(this + 0x644);
-    let radius_z = read_f32(this + 0x648);
+    let radius_x = DaEnRotBlock::at(this).radius_x();
+    let radius_z = DaEnRotBlock::at(this).radius_z();
 
     crate::game::layouts::DBaseActor::at(this as usize).pos().set_z(crate::game::layouts::DBaseActor::at(this as usize).pos().z() - crate::game::layouts::DBaseActor::at(this as usize).center_offset().z());
     crate::game::layouts::DBaseActor::at(this as usize).pos().set_x((guide_x + (radius_x * cosine - radius_z * sine)) -crate::game::layouts::DBaseActor::at(this as usize).center_offset().x());
@@ -284,9 +286,9 @@ pub unsafe fn fn_80af5da0(this: usize) {
         crate::platform::rel(0x80B6_3978), // "test_lift"
         crate::platform::rel(0x80B6_3964), // "g3d/test_lift.brres"
     );
-    platform::write_u32(this + 0x540, resource);
+    DaEnRotBlock::at(this).set_resource(resource);
 
-    let mut node = crate::platform::GuestLocal::new( [call2(FN_80239E30, (this + 0x540) as u32, crate::platform::rel(0x80B6_3978))]);
+    let mut node = crate::platform::GuestLocal::new( [call2(FN_80239E30, (this + DaEnRotBlock::OFFSET_RESOURCE) as u32, crate::platform::rel(0x80B6_3978))]);
     call6(
         FN_8016A3A0,
         (this + 0x544) as u32,
@@ -326,7 +328,7 @@ pub unsafe fn fn_80af5da0(this: usize) {
 /// medium - the loop structure is literal; the identities of the two player
 /// tables and of the compared bytes are inferred from the call shape.
 pub unsafe fn fn_80af5e50(this: usize) -> usize {
-    let side = platform::read_u8(this + 0x64C);
+    let side = DaEnRotBlock::at(this).side();
 
     let mut entry = call2(FN_80162D50, 0x1A3, 0) as usize;
     while entry != 0 {
@@ -372,15 +374,15 @@ pub unsafe fn fn_80af5e50(this: usize) -> usize {
 /// medium - the arithmetic and the two stores are literal; the direction of
 /// the resulting deltas depends on the unknown `0x8006CED0` transform.
 pub unsafe fn fn_80af5ee0(this: usize, target: usize) {
-    platform::write_u32(this + 0x640, platform::read_u32(target));
+    DaEnRotBlock::at(this).set_target_id(platform::read_u32(target));
 
     let mut sample = crate::platform::GuestLocal::new( [0u32; 3]);
     call2(FN_8006CED0, sample.as_mut_ptr() as u32, this as u32);
 
     let sample_x = read_f32(sample.as_ptr() as usize);
     let sample_y = read_f32(sample.as_ptr() as usize + 4);
-    write_f32(this + 0x648, sample_y - read_f32(target + 0xB0));
-    write_f32(this + 0x644, sample_x - read_f32(target + 0xAC));
+    DaEnRotBlock::at(this).set_radius_z(sample_y - DBaseActor::at(target).pos().y());
+    DaEnRotBlock::at(this).set_radius_x(sample_x - DBaseActor::at(target).pos().x());
 }
 
 /// Deleting-destructor forwarder of the `daEnRotBlock_c` block.

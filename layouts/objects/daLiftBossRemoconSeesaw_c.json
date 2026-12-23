@@ -1,0 +1,7 @@
+{
+  "name": "daLiftBossRemoconSeesaw_c",
+  "base": "dActorState_c",
+  "size": 1376,
+  "vptr": 96,
+  "fields": []
+}

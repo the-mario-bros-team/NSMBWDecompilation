@@ -1,0 +1,7 @@
+{
+  "name": "daNextGotoBlock_c",
+  "base": "dActorState_c",
+  "size": 1048,
+  "vptr": 96,
+  "fields": []
+}

@@ -1,0 +1,73 @@
+{
+  "name": "daLiftSeesaw_c",
+  "base": "",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 860,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_35c"
+    },
+    {
+      "offset": 1004,
+      "size": 4,
+      "type": "u32",
+      "name": "brres_resource",
+      "note": "fn_806dc5b0 stores the 0x800DF180 BRRES loader result here before resolving the test_lift pane"
+    },
+    {
+      "offset": 1088,
+      "size": 4,
+      "type": "u32",
+      "name": "child_list",
+      "note": "fn_806dc660 walks the node list from this+0x440 (node+4 = child actor, node+0xC = next)"
+    },
+    {
+      "offset": 1168,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_490"
+    },
+    {
+      "offset": 1172,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_494"
+    },
+    {
+      "offset": 1176,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_498"
+    },
+    {
+      "offset": 1180,
+      "size": 4,
+      "type": "u32",
+      "name": "exit_flag",
+      "note": "fn_806dc850 gates the switch to state 0x8082DC68 on this value being non-zero and no input"
+    },
+    {
+      "offset": 1184,
+      "size": 4,
+      "type": "i32",
+      "name": "heading_limit",
+      "note": "fn_806dc850 clamps the heading to +/- this value and halves the step on hitting it"
+    },
+    {
+      "offset": 1188,
+      "size": 1,
+      "type": "i8",
+      "name": "steer_bias",
+      "note": "fn_806dc660 writes -2*vote here from the nearby players; fn_806dc850 sums it into the step; fn_806dc7e0 clears it"
+    },
+    {
+      "offset": 1189,
+      "size": 1,
+      "type": "i8",
+      "name": "steer_step",
+      "note": "fn_806dc850 sums the two steering bytes, clamps the step and stores it back each frame; fn_806dc7e0 clears it"
+    }
+  ]
+}

@@ -6,6 +6,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DActor, DBaseActor};
+use crate::game::layouts::{DaLiftSeesaw};
 
 
 /// Restores the lift's steering constants and clears its steering state.
@@ -33,12 +35,12 @@ use crate::game::bases::*;
 /// medium - the three copies and the two clears are literal; the roles of the
 /// three globals are `// unknown:`.
 pub unsafe fn fn_806dc7e0(this: usize) {
-    platform::write_u32(this + 0x494, platform::read_u32(crate::platform::rel(0x807F_BDF4)));
-    platform::write_u32(this + 0x490, platform::read_u32(crate::platform::rel(0x807F_BDF0)));
-    platform::write_u32(this + 0x498, platform::read_u32(crate::platform::rel(0x807F_BDF8)));
+    DaLiftSeesaw::at(this).set_unk_494(platform::read_u32(crate::platform::rel(0x807F_BDF4)));
+    DaLiftSeesaw::at(this).set_unk_490(platform::read_u32(crate::platform::rel(0x807F_BDF0)));
+    DaLiftSeesaw::at(this).set_unk_498(platform::read_u32(crate::platform::rel(0x807F_BDF8)));
     abi_call1!(0x800D_AE80, this + 0x430);
-    platform::write_u8(this + 0x4A5, 0);
-    platform::write_u8(this + 0x4A4, 0);
+    DaLiftSeesaw::at(this).set_steer_step(0);
+    DaLiftSeesaw::at(this).set_steer_bias(0);
 }
 
 /// Clamps and applies the lift's lateral steering step.
@@ -71,15 +73,15 @@ pub unsafe fn fn_806dc7e0(this: usize) {
 /// Ghidra's byte trick `(byte)(-step >> 24) & ~(byte)(step >> 24)`, which reduces
 /// to `-2` for a positive step and `-1` otherwise.
 pub unsafe fn fn_806dc850(this: usize) {
-    let mut step = platform::read_u8(this + 0x4A5) as i8 as i32
-        + platform::read_u8(this + 0x4A4) as i8 as i32;
+    let mut step = DaLiftSeesaw::at(this).steer_step() as i32
+        + DaLiftSeesaw::at(this).steer_bias() as i32;
     if step < -0x7F {
         step = -0x7F;
     } else if step > 0x7F {
         step = 0x7F;
     }
 
-    let limit = platform::read_i32(this + 0x4A0);
+    let limit = DaLiftSeesaw::at(this).heading_limit();
     let mut heading = (crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16) as i16 as i32 + step;
     if limit < heading {
         step = -(step >> 1);
@@ -104,15 +106,15 @@ pub unsafe fn fn_806dc850(this: usize) {
         } else {
             direction = if step > 0 { -2 } else { -1 };
         }
-        platform::write_u8(this + 0x4A4, direction as u8);
+        DaLiftSeesaw::at(this).set_steer_bias((direction as u8) as i8);
     }
 
-    platform::write_u8(this + 0x4A5, step as u8);
+    DaLiftSeesaw::at(this).set_steer_step((step as u8) as i8);
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_z((heading as u16) as i16);
 
-    if platform::read_u32(this + 0x49C) != 0 {
-        let quiet = (platform::read_u32(platform::read_u32(0x8042_A078) as usize + 4) & platform::read_u32(this + 0x35C)) == 0
-            && (platform::read_u32(platform::read_u32(0x8042_A078) as usize) & platform::read_u32(this + 0x358)) == 0;
+    if DaLiftSeesaw::at(this).exit_flag() != 0 {
+        let quiet = (platform::read_u32(platform::read_u32(0x8042_A078) as usize + 4) & DaLiftSeesaw::at(this).unk_35c()) == 0
+            && (platform::read_u32(platform::read_u32(0x8042_A078) as usize) & platform::read_u32(this + DActor::OFFSET_UNK_358)) == 0;
         if quiet {
             vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8082_DC68));
         }
@@ -148,15 +150,15 @@ pub unsafe fn fn_806dc850(this: usize) {
 pub unsafe fn fn_806dc9e0(this: usize) {
     call_f32x3_u32(
         0x801C_0BD0,
-        platform::read_f32(this + 0xAC),
-        platform::read_f32(this + 0xB0),
-        platform::read_f32(this + 0xB4),
-        (this + 0x7C) as u32,
+        DBaseActor::at(this).pos().x(),
+        DBaseActor::at(this).pos().y(),
+        DBaseActor::at(this).pos().z(),
+        (this + DBaseActor::OFFSET_MATRIX) as u32,
     );
-    let mut yaw = crate::platform::GuestLocal::new( [platform::read_u16(this + 0x104)]);
-    abi_call2!(0x8016_EEF0, this + 0x7C, yaw.as_mut_ptr() as u32);
-    abi_call2!(0x8016_A170, this + 0x3F0, this + 0x7C);
-    abi_call2!(0x8016_A150, this + 0x3F0, this + 0xDC);
+    let mut yaw = crate::platform::GuestLocal::new( [DBaseActor::at(this).angle().z() as u16]);
+    abi_call2!(0x8016_EEF0, this + DBaseActor::OFFSET_MATRIX, yaw.as_mut_ptr() as u32);
+    abi_call2!(0x8016_A170, this + 0x3F0, this + DBaseActor::OFFSET_MATRIX);
+    abi_call2!(0x8016_A150, this + 0x3F0, this + DBaseActor::OFFSET_SCALE);
     abi_call2!(0x8016_A1A0, this + 0x3F0, 0);
     vmethod0(this + 0x3F0, 0x14);
 }
@@ -218,59 +220,9 @@ pub unsafe fn fn_806dccc0(this: usize, free: i32) -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x18`.
-///
-/// # Original
-/// - Ghidra: `FUN_806dcde0` at `0x806DCDE0` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/806dcde0_FUN_806dcde0.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0x18` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0x18` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
-/// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_806dcde0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
-
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x24`.
-///
-/// # Original
-/// - Ghidra: `FUN_806dce10` at `0x806DCE10` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/806dce10_FUN_806dce10.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0x24` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0x24` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
-/// body; the callee is the shipped `0x802DCBFC` dispatcher.
 
 /// Forwards both register arguments to the interface embedded at
 /// `interface + 0x24`.
@@ -341,9 +293,9 @@ pub unsafe fn fn_806dc5b0(this: usize) {
         crate::platform::rel(0x807F_BDD8u32),
         crate::platform::rel(0x807F_BDC4u32)
     );
-    platform::write_u32(this + 0x3EC, resource);
+    DaLiftSeesaw::at(this).set_brres_resource(resource);
 
-    let mut binding = crate::platform::GuestLocal::new( [abi_call2!(0x8023_9E30, this + 0x3EC, crate::platform::rel(0x807F_BDD8u32))]);
+    let mut binding = crate::platform::GuestLocal::new( [abi_call2!(0x8023_9E30, this + DaLiftSeesaw::OFFSET_BRRES_RESOURCE, crate::platform::rel(0x807F_BDD8u32))]);
     abi_call6!(
         0x8016_9D90,
         this + 0x3F0,
@@ -386,14 +338,14 @@ pub unsafe fn fn_806dc660(this: usize) -> i32 {
     let mut seen = 0i32;
     let mut vote = 0i32;
 
-    let mut node = platform::read_u32(this + 0x440) as usize;
+    let mut node = DaLiftSeesaw::at(this).child_list() as usize;
     while node != 0 {
         let other = platform::read_u32(node + 4) as usize;
-        let kind = platform::read_u8(other + 0x38C);
+        let kind = DActor::at(other).kind();
         if kind == 1 || kind == 2 {
             seen = 0;
             let distance =
-                (platform::read_f32(this + 0xAC) - platform::read_f32(other + 0xAC)).abs();
+                (DBaseActor::at(this).pos().x() - DBaseActor::at(other).pos().x()).abs();
             let near = platform::read_f32(crate::platform::rel(0x807C_B950));
             let far = platform::read_f32(crate::platform::rel(0x807C_B980));
             if distance <= near || far < distance {
@@ -403,7 +355,7 @@ pub unsafe fn fn_806dc660(this: usize) -> i32 {
             } else {
                 seen = 1;
             }
-            if platform::read_f32(other + 0xAC) < platform::read_f32(this + 0xAC) {
+            if DBaseActor::at(other).pos().x() < DBaseActor::at(this).pos().x() {
                 seen = -seen;
             }
             vote += seen;
@@ -422,7 +374,7 @@ pub unsafe fn fn_806dc660(this: usize) -> i32 {
         if vote == 0 {
             seen = 0;
         }
-        platform::write_u8(this + 0x4A4, (-(vote << 1)) as u8);
+        DaLiftSeesaw::at(this).set_steer_bias(((-(vote << 1)) as u8) as i8);
     }
     seen
 }

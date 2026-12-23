@@ -1,0 +1,44 @@
+{
+  "name": "daFloorGyration_c",
+  "base": "dActorState_c",
+  "size": 1272,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1012,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3f4"
+    },
+    {
+      "offset": 1140,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_474"
+    },
+    {
+      "offset": 1220,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_4c4"
+    },
+    {
+      "offset": 1228,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4cc"
+    },
+    {
+      "offset": 1232,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_4d0"
+    },
+    {
+      "offset": 1236,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_4d4"
+    }
+  ]
+}

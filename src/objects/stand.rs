@@ -6,6 +6,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DBaseActor};
+use crate::game::layouts::{DaStand};
 
 
 /// Releases the board actor's `+0x430` model holder.
@@ -65,14 +67,14 @@ pub unsafe fn fn_8073c700(actor: usize) -> u32 {
 /// the `+0x100`, `+0x102`, `+0x104` order.
 pub unsafe fn fn_8073c730(this: usize) {
     let mut position = crate::platform::GuestLocal::new( [
-        platform::read_f32(this + 0xAC),
-        platform::read_f32(this + 0xB0),
-        platform::read_f32(this + 0xB4),
+        DBaseActor::at(this).pos().x(),
+        DBaseActor::at(this).pos().y(),
+        DBaseActor::at(this).pos().z(),
     ]);
     let mut rotation = crate::platform::GuestLocal::new( [
-        platform::read_u16(this + 0x100),
-        platform::read_u16(this + 0x102),
-        platform::read_u16(this + 0x104),
+        DBaseActor::at(this).angle().x() as u16,
+        DBaseActor::at(this).angle().y() as u16,
+        DBaseActor::at(this).angle().z() as u16,
     ]);
 
     abi_call3!(
@@ -86,13 +88,13 @@ pub unsafe fn fn_8073c730(this: usize) {
         position[0],
         position[1],
         position[2],
-        (this + 0x7C) as u32,
+        (this + DBaseActor::OFFSET_MATRIX) as u32,
     );
-    abi_call2!(0x8016_ECB0, (this + 0x7C) as u32, rotation.as_ptr() as u32);
-    abi_call2!(0x8016_EDD0, (this + 0x7C) as u32, rotation.as_ptr().add(1) as u32);
-    abi_call2!(0x8016_EEF0, (this + 0x7C) as u32, rotation.as_ptr().add(2) as u32);
-    abi_call2!(0x8016_A170, (this + 0x3F0) as u32, (this + 0x7C) as u32);
-    abi_call2!(0x8016_A150, (this + 0x3F0) as u32, (this + 0xDC) as u32);
+    abi_call2!(0x8016_ECB0, (this + DBaseActor::OFFSET_MATRIX) as u32, rotation.as_ptr() as u32);
+    abi_call2!(0x8016_EDD0, (this + DBaseActor::OFFSET_MATRIX) as u32, rotation.as_ptr().add(1) as u32);
+    abi_call2!(0x8016_EEF0, (this + DBaseActor::OFFSET_MATRIX) as u32, rotation.as_ptr().add(2) as u32);
+    abi_call2!(0x8016_A170, (this + 0x3F0) as u32, (this + DBaseActor::OFFSET_MATRIX) as u32);
+    abi_call2!(0x8016_A150, (this + 0x3F0) as u32, (this + DBaseActor::OFFSET_SCALE) as u32);
     abi_call2!(0x8016_A1A0, (this + 0x3F0) as u32, 0);
 }
 
@@ -136,9 +138,9 @@ pub unsafe fn fn_8073c810(actor: usize) {
         crate::platform::rel(0x8080_EC84u32),
         crate::platform::rel(0x8080_EC6Cu32)
     );
-    platform::write_u32(actor + 0x3EC, resource);
+    DaStand::at(actor).set_unk_3ec(resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + 0x3EC, crate::platform::rel(0x8080_EC90u32));
+    let model = abi_call2!(0x8023_9E30, actor + DaStand::OFFSET_UNK_3EC, crate::platform::rel(0x8080_EC90u32));
     let mut model_binding = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
         0x8016_9D90,
@@ -253,59 +255,9 @@ pub unsafe fn fn_8073cac0(state: usize, free: i32) -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x18`.
-///
-/// # Original
-/// - Ghidra: `FUN_8073cbe0` at `0x8073CBE0` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/8073cbe0_FUN_8073cbe0.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0x18` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0x18` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
-/// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_8073cbe0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
-
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x24`.
-///
-/// # Original
-/// - Ghidra: `FUN_8073cc10` at `0x8073CC10` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/8073cc10_FUN_8073cc10.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0x24` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0x24` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
-/// body; the callee is the shipped `0x802DCBFC` dispatcher.
 
 /// Forwards both register arguments to the interface embedded at
 /// `interface + 0x24`.

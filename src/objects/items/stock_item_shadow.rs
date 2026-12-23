@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DStockItemShadow};
 
 
 /// Constructs a `dStockItem_c` object in place.
@@ -40,7 +41,7 @@ pub unsafe fn fn_806449e0(actor: usize) -> usize {
     abi_call1!(0x8006_C420, actor);
     platform::write_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR, crate::platform::rel(0x807E_2D58));
     abi_call1!(0x800C_8950, actor + 0x70);
-    platform::write_u8(actor + 0x260, 0);
+    DStockItemShadow::at(actor).set_unk_260(0);
     actor
 }
 
@@ -78,11 +79,11 @@ pub unsafe fn fn_80644b30(actor: usize) -> bool {
     let loaded = abi_call3!(0x800C_8CB0, actor + 0x70, crate::platform::rel(0x807E_2D14u32), 0);
     if loaded != 0 {
         // observed: vtable word is at +0x78 for the layout object at +0x70.
-        let vtable = platform::read_u32(actor + 0x78) as usize;
+        let vtable = DStockItemShadow::at(actor).unk_78() as usize;
         let load_layout = platform::read_u32(vtable + 0x14) as usize;
         abi_call3!(load_layout, actor + 0x70, crate::platform::rel(0x807E_2D38u32), 0);
         let handle = abi_call1!(0x8000_7220, actor + 0x70);
-        platform::write_u32(actor + 0x208, handle);
+        DStockItemShadow::at(actor).set_unk_208(handle);
         // unknown: 0x800C8EB0/0x800C8F20/0x800C8E40 are NW4R layout binders.
         abi_call4!(
             0x800C_8EB0,
@@ -141,9 +142,9 @@ pub unsafe fn fn_80644b30(actor: usize) -> bool {
 /// # Confidence
 /// high - the two guards, the call and the virtual dispatch are literal.
 pub unsafe fn fn_80644c40(this: usize) -> u32 {
-    if platform::read_u8(this + 0x260) != 0 && platform::read_u8(this + 0x261) != 0 {
+    if DStockItemShadow::at(this).unk_260() != 0 && DStockItemShadow::at(this).unk_261() != 0 {
         crate::platform::in_frame(crate::platform::rel(0x8064_4CF0u32), || fn_80644cf0(this));
-        let vtable = platform::read_u32(this + 0x78) as usize;
+        let vtable = DStockItemShadow::at(this).unk_78() as usize;
         let draw = platform::read_u32(vtable + 0x10) as usize;
         abi_call1!(draw, this + 0x70);
     }

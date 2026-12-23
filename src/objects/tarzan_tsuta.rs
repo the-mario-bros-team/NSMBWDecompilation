@@ -6,6 +6,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DActor};
+use crate::game::layouts::{DaTarzanTsuta};
 
 
 // ---------------------------------------------------------------------------
@@ -109,7 +111,7 @@ pub unsafe fn fn_807401c0(actor: usize) {
     abi_call1!(crate::platform::rel(0x8073_FCE0), actor);
     abi_call1!(crate::platform::rel(0x8073_FDD0), actor);
     let count = fn_80740250(actor, actor + 0x680);
-    platform::write_u8(actor + 0x7ED, count as u8);
+    DaTarzanTsuta::at(actor).set_unk_7ed(count as u8);
     fn_80740290(actor + 0x680, count);
     fn_807402f0(actor + 0x680, count);
     crate::platform::in_frame(crate::platform::rel(0x8073_FF60u32), || fn_8073ff60(actor));
@@ -281,27 +283,27 @@ pub unsafe fn fn_807402f0(array: usize, count: usize) {
 /// `0x80740370` is *not* reconstructed this pass (see the coverage doc), so it
 /// stays an address-only call.
 pub unsafe fn fn_807405a0(actor: usize) {
-    let previous = platform::read_u16(actor + 0x43E) as i16;
-    platform::write_u16(actor + 0x440, 0x200);
-    platform::write_u16(actor + 0x444, 0x200);
-    let direction = platform::read_u16(actor + 0x43C) as i16;
+    let previous = DaTarzanTsuta::at(actor).unk_43e();
+    DaTarzanTsuta::at(actor).set_unk_440(0x200);
+    DaTarzanTsuta::at(actor).set_unk_444(0x200);
+    let direction = DaTarzanTsuta::at(actor).unk_43c();
     let flag = if previous < 0 {
         (direction < 0) as u16
     } else {
         (direction > 0) as u16
     };
-    platform::write_u16(actor + 0x442, flag);
+    DaTarzanTsuta::at(actor).set_unk_442(flag);
 
     // observed: the stepper returns int, the C truncates it to `short`.
-    let returned = abi_call1!(0x800D_F890, actor + 0x43C) as u16 as i16;
-    let current = platform::read_u16(actor + 0x43C) as i16;
-    let bound = platform::read_u16(actor + 0x44A) as i16;
+    let returned = abi_call1!(0x800D_F890, actor + DaTarzanTsuta::OFFSET_UNK_43C) as u16 as i16;
+    let current = DaTarzanTsuta::at(actor).unk_43c();
+    let bound = DaTarzanTsuta::at(actor).unk_44a();
     if previous < 1 {
         if returned > -1 && (current as i32) < bound as i32 {
-            platform::write_u16(actor + 0x43C, bound as u16);
+            DaTarzanTsuta::at(actor).set_unk_43c((bound as u16) as i16);
         }
     } else if returned < 1 && -(bound as i32) < current as i32 {
-        platform::write_u16(actor + 0x43C, (-(bound as i32) as i16) as u16);
+        DaTarzanTsuta::at(actor).set_unk_43c(((-(bound as i32) as i16) as u16) as i16);
     }
 
     // unknown: 0x80740370 integrates the stepper into the two speed vectors;
@@ -381,9 +383,9 @@ pub unsafe fn fn_8073f8e0(actor: usize) {
         crate::platform::rel(0x8080_FACCu32), // observed: "tarzantsuta"
         crate::platform::rel(0x8080_FAB4u32)  // observed: "g3d/tarzantsuta.brres"
     );
-    platform::write_u32(actor + 0x3B8, resource);
+    DaTarzanTsuta::at(actor).set_unk_3b8(resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + 0x3B8, crate::platform::rel(0x8080_FACCu32));
+    let model = abi_call2!(0x8023_9E30, actor + DaTarzanTsuta::OFFSET_UNK_3B8, crate::platform::rel(0x8080_FACCu32));
     let mut model_binding = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
         0x8016_9D90,
@@ -491,7 +493,7 @@ pub unsafe fn fn_8073f9e0(board: usize, lanes: usize) {
     let mut node = platform::read_u32(board + 0x40C) as usize;
     while node != 0 {
         let actor = platform::read_u32(node + 4) as usize;
-        if actor != 0 && platform::read_u8(actor + 0x38C) == 1 {
+        if actor != 0 && DActor::at(actor).kind() == 1 {
             // observed: the export drops the receiver; r3 still holds the actor.
             let function = ptr_at(ptr_at(actor + 0x60) + 0x6C);
             let descriptor = abi_call1!(function, actor) as usize;
@@ -849,14 +851,14 @@ pub unsafe fn fn_8073fdd0(board: usize) {
 pub unsafe fn fn_80740370(this: usize) {
     // unknown: two 64-halfword ring buffers at +0x74C/+0x76C plus a u8 write
     // cursor at +0x7EC (masked with 0x3F); the element type is not visible.
-    let mut angle = crate::platform::GuestLocal::new( platform::read_u16(this + 0x43E) as i16);
+    let mut angle = crate::platform::GuestLocal::new( DaTarzanTsuta::at(this).unk_43e());
     let mut scratch = this;
     let mut budget_base = platform::read_f32(crate::platform::rel(0x807C_DFC0)); // 0.0
     let step = platform::read_f32(crate::platform::rel(0x807C_DFD0)); // 8.0
     let mut slot = 0usize;
 
     let mut entry = 0usize;
-    while entry < platform::read_u8(this + 0x7ED) as usize {
+    while entry < DaTarzanTsuta::at(this).unk_7ed() as usize {
         let pointer = platform::read_u32(this + 0x680 + entry * 4) as usize;
         let entry_angle = platform::read_u16(pointer + 2) as i16;
         let budget = platform::read_f32(pointer + 0x14);
@@ -876,8 +878,8 @@ pub unsafe fn fn_80740370(this: usize) {
         entry += 1;
     }
 
-    let mut cursor = platform::read_u8(this + 0x7EC).wrapping_add(1);
-    platform::write_u8(this + 0x7EC, cursor);
+    let mut cursor = DaTarzanTsuta::at(this).unk_7ec().wrapping_add(1);
+    DaTarzanTsuta::at(this).set_unk_7ec(cursor);
     let index = (cursor & 0x3F) as usize;
     platform::write_u16(this + 0x76C + index * 2, *angle as u16);
     cursor &= 0x3F;

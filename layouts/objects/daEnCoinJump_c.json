@@ -1,0 +1,32 @@
+{
+  "name": "daEnCoinJump_c",
+  "base": "daEnCoinMain_c",
+  "size": 2280,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 2256,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_8d0"
+    },
+    {
+      "offset": 2264,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_8d8"
+    },
+    {
+      "offset": 2268,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_8dc"
+    },
+    {
+      "offset": 2272,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_8e0"
+    }
+  ]
+}

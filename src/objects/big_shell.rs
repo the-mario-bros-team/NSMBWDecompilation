@@ -6,6 +6,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DBaseActor};
+use crate::game::layouts::{DaBigShell};
 
 
 /// Registers the `daBigShell` "Wait" state.
@@ -170,66 +172,12 @@ pub unsafe fn fn_806512f0(param_1: u32, param_2: u32) {
 /// # Confidence
 /// high - same four-instruction shape as [`fn_806512f0`] with a literal `0x24`
 /// displacement.
-
-/// Second copy of the `param_1 + 0x24` state-destructor forwarder.
-///
-/// Byte-for-byte identical to [`fn_806512f0`] except for the descriptor
-/// displacement: `addi r12,r5,0x24`.
-///
-/// # Original
-/// - Ghidra: `FUN_80651320` at `0x80651320` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/80651320_FUN_80651320.c`
-///
-/// # Arguments
-/// * `param_1` - interface base; `param_1 + 0x24` holds the descriptor triple.
-/// * `param_2` - receiver passed in `r4`, becoming `r3` at the dispatch.
-///
-/// # Returns
-/// Nothing observable; the dispatcher's `r3` is a destructor result.
-///
-/// # Side effects
-/// Runs the interface method selected by the `param_1 + 0x24` descriptor.
-///
-/// # Safety
-/// `param_1 + 0x24` must hold a live `{self_adjust, index, table}` descriptor
-/// whose resolved slot is a callable destructor for `param_2`.
-///
-/// # Confidence
-/// high - same four-instruction shape as [`fn_806512f0`] with a literal `0x24`
-/// displacement.
 pub unsafe fn fn_80651320(param_1: u32, param_2: u32) {
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }
 
-/// Forwards an object destructor through the interface at `param_1 + 0x18`.
-///
-/// Same literal sequence as [`fn_806512f0`]: `mr r5,r3`, `mr r3,r4`,
-/// `addi r12,r5,0x18`, `bl 0x802DCBFC`.
-///
-/// # Original
-/// - Ghidra: `FUN_80714430` at `0x80714430` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/80714430_FUN_80714430.c`
-///
-/// # Arguments
-/// * `param_1` - interface base; `param_1 + 0x18` holds the descriptor triple.
-/// * `param_2` - receiver passed in `r4`, becoming `r3` at the dispatch.
-///
-/// # Returns
-/// Nothing observable; the dispatcher's `r3` is a destructor result.
-///
-/// # Side effects
-/// Runs the interface method selected by the `param_1 + 0x18` descriptor.
-///
-/// # Safety
-/// `param_1 + 0x18` must hold a live `{self_adjust, index, table}` descriptor
-/// whose resolved slot is a callable destructor for `param_2`.
-///
-/// # Confidence
-/// high - the four setup instructions before the dispatch are literal, and the
-/// displacement `0x18` matches the raw `addi r12,r5,24`.
-
+/// Releases `state` through `0x802B9280` when it is not null and `free` is positive,
+/// and returns it.
 pub unsafe fn fn_80651350(state: usize, free: i32) -> usize {
     if state != 0 && free > 0 {
         // observed: the argument is missing in the C after the prologue thunk.
@@ -326,25 +274,25 @@ pub unsafe fn fn_80650d40(
         position_x,
         position_y,
         position_z,
-        (actor + 0x7C) as u32,
+        (actor + DBaseActor::OFFSET_MATRIX) as u32,
     );
 
     let mut local = crate::platform::GuestLocal::new( angle_x);
     // unknown: 0x8016ECB0/0x8016EDD0/0x8016EEF0 set one Euler angle each.
-    abi_call2!(0x8016_ECB0, actor + 0x7C, (local.as_mut_ptr() as *mut u16) as u32);
+    abi_call2!(0x8016_ECB0, actor + DBaseActor::OFFSET_MATRIX, (local.as_mut_ptr() as *mut u16) as u32);
     *local = angle_y;
-    abi_call2!(0x8016_EDD0, actor + 0x7C, (local.as_mut_ptr() as *mut u16) as u32);
+    abi_call2!(0x8016_EDD0, actor + DBaseActor::OFFSET_MATRIX, (local.as_mut_ptr() as *mut u16) as u32);
     *local = angle_z;
-    abi_call2!(0x8016_EEF0, actor + 0x7C, (local.as_mut_ptr() as *mut u16) as u32);
+    abi_call2!(0x8016_EEF0, actor + DBaseActor::OFFSET_MATRIX, (local.as_mut_ptr() as *mut u16) as u32);
 
     let part_object = actor + part as usize * 0x40 + 0x3F4;
     // unknown: 0x8016A170/0x8016A150/0x8016A1A0 copy transforms and enable a
     // draw adapter.
-    abi_call2!(0x8016_A170, part_object as u32, (actor + 0x7C) as u32);
-    abi_call2!(0x8016_A150, part_object as u32, (actor + 0xDC) as u32);
+    abi_call2!(0x8016_A170, part_object as u32, (actor + DBaseActor::OFFSET_MATRIX) as u32);
+    abi_call2!(0x8016_A150, part_object as u32, (actor + DBaseActor::OFFSET_SCALE) as u32);
     abi_call2!(0x8016_A1A0, part_object as u32, 0);
 
-    if platform::read_u32(actor + 0x5DC) != 0 && (part == 0 || part == 3) {
+    if DaBigShell::at(actor).unk_5dc() != 0 && (part == 0 || part == 3) {
         // unknown: 0x8000D660 sets a render callback/mode 2.
         abi_call3!(0x8000_D660, part_object as u32, 2, 0);
     }
@@ -394,9 +342,9 @@ pub unsafe fn fn_80650e60(actor: usize) {
         crate::platform::rel(0x807E_5168u32),
         crate::platform::rel(0x807E_5154u32),
     );
-    platform::write_u32(actor + 0x3F0, model_holder);
+    DaBigShell::at(actor).set_unk_3f0(model_holder);
 
-    let mut model = crate::platform::GuestLocal::new( abi_call2!(0x8023_9E30, actor + 0x3F0, crate::platform::rel(0x807E_5174u32)));
+    let mut model = crate::platform::GuestLocal::new( abi_call2!(0x8023_9E30, actor + DaBigShell::OFFSET_UNK_3F0, crate::platform::rel(0x807E_5174u32)));
     // unknown: 0x80169D90 constructs one model-part adapter (0x60 = animation
     // slot, 1 = initial visible).
     abi_call6!(
@@ -411,7 +359,7 @@ pub unsafe fn fn_80650e60(actor: usize) {
     abi_call1!(0x8006_4BF0, actor + 0x3F4);
     abi_call3!(0x8016_A2A0, actor + 0x3F4, 2, 0xFFFF_FFFF);
 
-    *model = abi_call2!(0x8023_9E30, actor + 0x3F0, crate::platform::rel(0x807E_5174u32));
+    *model = abi_call2!(0x8023_9E30, actor + DaBigShell::OFFSET_UNK_3F0, crate::platform::rel(0x807E_5174u32));
     abi_call6!(
         0x8016_9D90,
         actor + 0x4B4,
@@ -424,7 +372,7 @@ pub unsafe fn fn_80650e60(actor: usize) {
     abi_call1!(0x8006_4BF0, actor + 0x4B4);
     abi_call3!(0x8016_A2A0, actor + 0x4B4, 7, 0xFFFF_FFFF);
 
-    *model = abi_call2!(0x8023_9E30, actor + 0x3F0, crate::platform::rel(0x807E_5188u32));
+    *model = abi_call2!(0x8023_9E30, actor + DaBigShell::OFFSET_UNK_3F0, crate::platform::rel(0x807E_5188u32));
     abi_call6!(
         0x8016_9D90,
         actor + 0x434,
@@ -436,7 +384,7 @@ pub unsafe fn fn_80650e60(actor: usize) {
     );
     abi_call1!(0x8006_4BF0, actor + 0x434);
 
-    *model = abi_call2!(0x8023_9E30, actor + 0x3F0, crate::platform::rel(0x807E_5198u32));
+    *model = abi_call2!(0x8023_9E30, actor + DaBigShell::OFFSET_UNK_3F0, crate::platform::rel(0x807E_5198u32));
     abi_call6!(
         0x8016_9D90,
         actor + 0x4F4,
@@ -448,7 +396,7 @@ pub unsafe fn fn_80650e60(actor: usize) {
     );
     abi_call1!(0x8006_4BF0, actor + 0x4F4);
 
-    *model = abi_call2!(0x8023_9E30, actor + 0x3F0, crate::platform::rel(0x807E_51ACu32));
+    *model = abi_call2!(0x8023_9E30, actor + DaBigShell::OFFSET_UNK_3F0, crate::platform::rel(0x807E_51ACu32));
     abi_call6!(
         0x8016_9D90,
         actor + 0x474,

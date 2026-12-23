@@ -1,0 +1,82 @@
+{
+  "name": "daLiftZenKaihei_c",
+  "base": "",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1004,
+      "size": 4,
+      "type": "u32",
+      "name": "brres_resource",
+      "note": "fn_806e4da0 stores the 0x800DF180 BRRES result here; fn_806e4e90 and fn_806e4f30 look up the clip on it"
+    },
+    {
+      "offset": 1156,
+      "size": 4,
+      "type": "f32",
+      "name": "axis_offset",
+      "note": "fn_806e52d0 adds it to the saved slot 0x584 and writes the sum to pos.x or pos.y"
+    },
+    {
+      "offset": 1164,
+      "size": 4,
+      "type": "u32",
+      "name": "approach_counter",
+      "note": "fn_806e4f30 reads it as unsigned, converts it to f32 and compares it with the clip span and 35.0"
+    },
+    {
+      "offset": 1180,
+      "size": 1,
+      "type": "u8",
+      "name": "direction",
+      "note": "fn_806e4f30 branches on it (0 or 1) to choose between the idle and open clip"
+    },
+    {
+      "offset": 1181,
+      "size": 1,
+      "type": "u8",
+      "name": "axis_y_flag",
+      "note": "fn_806e52a0 and fn_806e52d0 use the pos.x axis when it is zero and pos.y when set"
+    },
+    {
+      "offset": 1260,
+      "size": 4,
+      "type": "u32",
+      "name": "anim_callback_a",
+      "note": "fn_806e5370 stores the callback address 0x806E4D60 here"
+    },
+    {
+      "offset": 1264,
+      "size": 4,
+      "type": "u32",
+      "name": "anim_callback_b",
+      "note": "fn_806e5370 stores the callback address 0x806E4D80 here"
+    },
+    {
+      "offset": 1268,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4f4"
+    },
+    {
+      "offset": 1392,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_570"
+    },
+    {
+      "offset": 1412,
+      "size": 4,
+      "type": "f32",
+      "name": "saved_axis_pos",
+      "note": "fn_806e52a0 stores the pos.x or pos.y word here; fn_806e52d0 reads it back as f32 and adds axis_offset"
+    },
+    {
+      "offset": 1416,
+      "size": 1,
+      "type": "u8",
+      "name": "clip_state",
+      "note": "fn_806e4f30 switches on values 1 and 2 and rewrites it; fn_806e4f10 returns early while it is zero"
+    }
+  ]
+}

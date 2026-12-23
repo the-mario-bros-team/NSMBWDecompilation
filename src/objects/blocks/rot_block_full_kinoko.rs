@@ -7,6 +7,8 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DActor, DBaseActor};
+use crate::game::layouts::{DaRotBlock, DaRotBlockFullKinoko, FBase};
 
 /// Constructs the unnamed `0x510`-byte `cube_kinoko` actor.
 ///
@@ -48,7 +50,7 @@ pub unsafe fn fn_8072d1c0() -> usize {
         );
         abi_call5!(
             0x802D_C9A0,
-            actor + 0x4D0,
+            actor + DaRotBlock::OFFSET_UNK_4D0,
             crate::platform::rel(0x8072_CAA0u32),
             crate::platform::rel(0x8066_8CA0u32),
             0x10,
@@ -56,7 +58,7 @@ pub unsafe fn fn_8072d1c0() -> usize {
         );
         platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(0x8080_C8E8));
         abi_call1!(0x8006_9020, actor + 0x4E0);
-        platform::write_u32(actor + 0x4FC, 0);
+        DaRotBlockFullKinoko::at(actor).set_resource(0);
         abi_call1!(0x8016_A2F0, actor + 0x500);
     }
     actor
@@ -105,10 +107,10 @@ pub unsafe fn fn_8072d270(actor: usize, index: usize) {
         crate::platform::rel(0x8080_C8DCu32),
         crate::platform::rel(0x8080_C8C4u32)
     );
-    platform::write_u32(actor + 0x4FC, resource);
+    DaRotBlockFullKinoko::at(actor).set_resource(resource);
 
     let pane = platform::read_u32(crate::platform::rel(0x807C_D550) + index * 4);
-    let model = abi_call2!(0x8023_9E30, actor + 0x4FC, pane);
+    let model = abi_call2!(0x8023_9E30, actor + DaRotBlockFullKinoko::OFFSET_RESOURCE, pane);
     let mut model_binding = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
         0x8016_A3A0,
@@ -151,7 +153,7 @@ pub unsafe fn fn_8072d450(object: usize, free: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8016_A340, object + 0x500, 0xFFFF_FFFF);
         abi_call2!(0x8006_9060, object + 0x4E0, 0xFFFF_FFFF);
-        abi_call4!(0x802D_CA98, object + 0x4D0, crate::platform::rel(0x8066_8CA0u32), 0x10, 1);
+        abi_call4!(0x802D_CA98, object + DaRotBlock::OFFSET_UNK_4D0, crate::platform::rel(0x8066_8CA0u32), 0x10, 1);
         abi_call4!(0x802D_CA98, object + 0x3EC, 0x8007_F810, 0xE4, 1);
         abi_call2!(0x8006_71B0, object, 0);
         if free > 0 {
@@ -186,14 +188,14 @@ pub unsafe fn fn_8072d450(object: usize, free: i32) -> usize {
 /// high - the branch, the table and the two loads are literal.
 pub unsafe fn fn_8072d3b0(actor: usize) -> u32 {
     let manager = platform::read_u32(0x8042_9D48);
-    let gravity = if platform::read_u8(actor + 0x38F) == 0 {
+    let gravity = if DActor::at(actor).layer() == 0 {
         call_f32_1(0x8006_8CE0, manager)
     } else {
         call_f32_1(0x8006_8D70, manager)
     };
-    platform::write_f32(actor + 0xB4, gravity);
+    DBaseActor::at(actor).pos().set_z(gravity);
 
-    let mut variant = (platform::read_u32(actor + 4) >> 8) & 1;
+    let mut variant = (FBase::at(actor).params() >> 8) & 1;
     if variant > 1 {
         variant = 1;
     }

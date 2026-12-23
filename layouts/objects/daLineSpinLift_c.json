@@ -1,0 +1,62 @@
+{
+  "name": "daLineSpinLift_c",
+  "base": "dActorState_c",
+  "size": 1792,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 976,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_3d0"
+    },
+    {
+      "offset": 1008,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3f0"
+    },
+    {
+      "offset": 1316,
+      "size": 4,
+      "type": "u32",
+      "name": "bolt_resource",
+      "note": "fn_806eada0 stores the 0x800DF180 load result here and passes its address to 0x8023_9E30"
+    },
+    {
+      "offset": 1444,
+      "size": 4,
+      "type": "u32",
+      "name": "rider_list_head",
+      "note": "fn_806eae50 starts its rider walk from this word; each node has the rider at +0x4 and the next node at +0xC"
+    },
+    {
+      "offset": 1646,
+      "size": 1,
+      "type": "u8",
+      "name": "suppress_event",
+      "note": "fn_806eb6b0 skips the angle nudge and the 0x2BE/0x2BF sound when it is non-zero, and clears it every frame"
+    },
+    {
+      "offset": 1776,
+      "size": 4,
+      "type": "f32",
+      "name": "carry_speed",
+      "note": "fn_806eb6b0 ramps it by 0x807CBED4 each frame, clamps it at the floor, and copies the carried speed into it when a rider carries an item"
+    },
+    {
+      "offset": 1780,
+      "size": 4,
+      "type": "f32",
+      "name": "carried_speed",
+      "note": "fn_806eb6b0 copies it into carry_speed when a rider is carrying an item"
+    },
+    {
+      "offset": 1784,
+      "size": 4,
+      "type": "f32",
+      "name": "speed_floor",
+      "note": "fn_806eb6b0 clamps carry_speed up to it when the ramp goes below it"
+    }
+  ]
+}
