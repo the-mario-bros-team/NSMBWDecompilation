@@ -1456,7 +1456,7 @@ pub unsafe fn fn_80acb280(this: usize, out: usize) -> u32 {
         let candidate = platform::read_u32(base + 0x5C4);
         if candidate != 0 && call1(crate::platform::rel(W134_FN_80ACB000), candidate) == 0 {
             platform::write_u32(out, i);
-            platform::write_u32(base + 0x5C0, platform::read_u32(this));
+            platform::write_u32(this + 0x5C0, platform::read_u32(this));
             platform::write_u32(base + 0x5C4, 0);
             let _ = call3(crate::platform::rel(W134_FN_80ACB130), this as u32, 0, i ^ 1);
             return 1;
