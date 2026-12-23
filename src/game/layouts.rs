@@ -21401,6 +21401,18 @@ impl DaWakiFire {
     #[inline] pub unsafe fn set_rect_bottom(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_RECT_BOTTOM, v) }
 }
 
+/// `daWakiIceAshiba_c` : `dActor_c`
+#[derive(Clone, Copy)]
+pub struct DaWakiIceAshiba { pub addr: u32 }
+impl DaWakiIceAshiba {
+    pub const SIZE: usize = 0x3a0;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor(&self) -> DActor { DActor { addr: self.addr } }
+}
+
 /// `daWakiKiller_c` : `dActor_c`
 #[derive(Clone, Copy)]
 pub struct DaWakiKiller { pub addr: u32 }
@@ -123848,6 +123860,11 @@ mod tests {
         assert_eq!(DaWakiFire::OFFSET_RECT_TOP, 0x3dc);
         assert_eq!(DaWakiFire::OFFSET_RECT_RIGHT, 0x3e0);
         assert_eq!(DaWakiFire::OFFSET_RECT_BOTTOM, 0x3e4);
+    }
+
+    #[test]
+    fn da_waki_ice_ashiba_c_layout() {
+        assert_eq!(DaWakiIceAshiba::SIZE, 0x3a0);
     }
 
     #[test]
