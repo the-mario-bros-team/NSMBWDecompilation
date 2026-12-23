@@ -10,6 +10,7 @@ use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
 use crate::game::layouts::{DaEnStarCoin};
 use crate::game::layouts::{DBgParameter, DaEnStarCoinCollectible, DaEnStarCoinFound, DaEnStarCoinTarget, DaPlBase, Unk8042A1C8};
+use crate::game::layouts::{DaEnStarCoinBlock, DaEnStarCoinOther, DaEnStarCoinOwnPosition, DaEnStarCoinPair};
 
 
 /// Binds the collectible to the first matching class object and enters the
@@ -893,7 +894,7 @@ pub unsafe fn fn_80b07880(this: usize) -> bool {
 /// medium - the mode test, the two virtual slots and the store are literal; the
 /// `+0x107C` word and the two event records are inferred from their shape.
 pub unsafe fn fn_80b078c0(_callback: u32, pair: usize, other: usize) {
-    let other_actor = platform::read_u32(other + 4) as usize;
+    let other_actor = DaEnStarCoinOther::at(other).unk_4() as usize;
     let mode = DActor::at(other_actor).kind().wrapping_sub(1);
     if mode < 2 {
         let class = platform::read_u32(other_actor + DBase::OFFSET_VPTR) as usize;
@@ -904,7 +905,7 @@ pub unsafe fn fn_80b078c0(_callback: u32, pair: usize, other: usize) {
         let index = platform::read_u8(slot_ptr) as i8 as i32;
         let player = call1(EN82_FN_8005FB90, index as u32) as usize;
         if DaPlBase::at(player).unk_107c() as i32 == 0 {
-            let collectible = platform::read_u32(pair + 4) as usize;
+            let collectible = DaEnStarCoinPair::at(pair).unk_4() as usize;
             let player_class = platform::read_u32(player + DBase::OFFSET_VPTR) as usize;
             let refused = call1(
                 platform::read_u32(player_class + 0xE0) as usize,
@@ -945,10 +946,10 @@ pub unsafe fn fn_80b078c0(_callback: u32, pair: usize, other: usize) {
 /// medium - the expression is literal; the meaning of `block + 4` and
 /// `block + 0xC` is not established.
 pub unsafe fn fn_80b07c20(_callback: u32, own_position: usize, block: usize) -> bool {
-    let margin = read_f32(block + 0xC) * read_f32(crate::platform::rel(EN82_DAT_80B31B94));
+    let margin = DaEnStarCoinBlock::at(block).unk_c() * read_f32(crate::platform::rel(EN82_DAT_80B31B94));
     let stage = platform::read_u32(EN82_DAT_80429E00) as usize;
     margin + DBgParameter::at(stage).height()
-        < (-(read_f32(own_position + 4) + read_f32(block + 4)) - read_f32(block + 0xC))
+        < (-(DaEnStarCoinOwnPosition::at(own_position).unk_4() + DaEnStarCoinBlock::at(block).unk_4()) - DaEnStarCoinBlock::at(block).unk_c())
             - DBgParameter::at(stage).y()
             + margin
 }
