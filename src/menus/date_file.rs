@@ -16,6 +16,7 @@ use crate::game::layouts::{UirDateFileElement};
 use crate::game::layouts::{UirDateFileOwner};
 use crate::game::layouts::{UirDateFilePad};
 use crate::game::layouts::{UirDateFileRecordB};
+use crate::game::layouts::{UirDateFileRow4};
 
 
 /// Constructs a `dCourseTimeUp_c` screen object in place.
@@ -709,13 +710,13 @@ pub unsafe fn spawn_title_star_effects_8060fb50(this: usize) {
     let zero = platform::read_f32(crate::platform::rel(0x807C_69F8)); // 0.0
 
     for slot in 0..5usize {
-        let owner = platform::read_u32(this + 0xE18 + slot * 4) as usize;
+        let owner = UirDateFileRow4::at(this + slot * 4).unk_e18() as usize;
         let owner_fields = UirDateFileOwner::at(owner);
         if owner_fields.unk_bb() & 1 == 0 {
             continue;
         }
 
-        let source = platform::read_u32(this + 0xE2C + slot * 4) as usize;
+        let source = UirDateFileRow4::at(this + slot * 4).unk_e2c() as usize;
         let mut record = crate::platform::GuestLocal::new( [0u32; 16]);
         record[0] = LytPane::at(source as usize).glb_mtx_03().to_bits();
         record[1] = LytPane::at(source as usize).glb_mtx_13().to_bits();

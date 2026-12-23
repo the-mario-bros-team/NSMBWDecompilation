@@ -1,0 +1,14 @@
+{
+  "name": "UirMiniGameCannonRow1",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 731,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_2db"
+    }
+  ]
+}

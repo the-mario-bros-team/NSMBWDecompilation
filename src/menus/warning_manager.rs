@@ -53,6 +53,7 @@ pub use from_worldmap::*;
 
 /// The functions that came from `src/game/worldmap.rs`.
 mod from_worldmap {
+    use crate::game::layouts::{UirWarningManagerRow4};
     use crate::game::worldmap::*;
     use crate::game::layouts::{DWarningManager};
     use crate::game::layouts::{WarningPane};
@@ -1168,7 +1169,7 @@ pub unsafe fn warning_manager_execute_state_warning_check(object: usize) {
     let table = platform::read_u32(W103_SDA_5658) as usize;
     let mut handled = false;
     for index in 0..4usize {
-        if platform::read_i32(counts + 0x384 + index * 4) <= 0 {
+        if UirWarningManagerRow4::at(counts + index * 4).unk_384() <= 0 {
             continue;
         }
         let owner = platform::read_u32(table + index * 4 + 4) as usize;

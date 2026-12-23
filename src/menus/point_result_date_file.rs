@@ -21,6 +21,7 @@ use crate::game::layouts::{UirPointResultDateFileBase};
 use crate::game::layouts::{UirPointResultDateFileBlock};
 use crate::game::layouts::{UirPointResultDateFileRecord2};
 use crate::game::layouts::{UirPointResultDateFileOtherRecord};
+use crate::game::layouts::{UirPointResultDateFileRow1, UirPointResultDateFileRow4, UirPointResultDateFileRow60};
 
 
 /// Constructs a `dOtehonClear_c` screen in place.
@@ -655,8 +656,8 @@ pub unsafe fn reorder_point_result_players_80637a40(this: usize) {
 /// and the `3` fallback are literal.
 pub unsafe fn find_point_result_slot_by_key_80637380(this: usize, key: u32) -> u32 {
     for index in 0..4usize {
-        if platform::read_u32(this + 0x7DC + index * 0x3C) == key {
-            return platform::read_u32(this + index * 0x3C + 0x7E0);
+        if UirPointResultDateFileRow60::at(this + index * 0x3C).unk_7dc() == key {
+            return UirPointResultDateFileRow60::at(this + index * 0x3C).unk_7e0();
         }
     }
     3
@@ -703,7 +704,7 @@ pub unsafe fn spawn_point_result_number_effect_80637910(this: usize) {
         2 => 7usize,
         _ => 8usize,
     };
-    let record = platform::read_u32(this + index * 4 + 0x6E8) as usize;
+    let record = UirPointResultDateFileRow4::at(this + index * 4).unk_6e8() as usize;
     let mut transform = crate::platform::GuestLocal::new( [0u32; 16]);
     transform[0] = LytPane::at(record as usize).glb_mtx_03().to_bits();
     transform[1] = LytPane::at(record as usize).glb_mtx_13().to_bits();
@@ -779,7 +780,7 @@ pub unsafe fn point_result_date_file_execute_state_rank_change(this: usize) {
         let record = this + slot * 0x3C;
         let row = PointResultFileRow::at(record);
         let index = row.unk_7e0() as usize;
-        let panel = platform::read_u32(this + index * 4 + 0x6EC) as usize;
+        let panel = UirPointResultDateFileRow4::at(this + index * 4).unk_6ec() as usize;
 
         // observed: the export loads the unchanged `+0x2C`/`+0x34` words into
         // locals and stores them back after the clamp; only `+0x30` can change.
@@ -809,7 +810,7 @@ pub unsafe fn point_result_date_file_execute_state_rank_change(this: usize) {
     // observed: each guard is `fctiwz` + `cmpi`, i.e. the truncation of the
     // float to a signed integer, not a bit comparison.
     for slot in 0..4usize {
-        if platform::read_f32(this + slot * 0x3C + 0x7EC) as i32 != 0 {
+        if UirPointResultDateFileRow60::at(this + slot * 0x3C).unk_7ec() as i32 != 0 {
             return;
         }
     }
@@ -868,7 +869,7 @@ pub unsafe fn spawn_point_result_effects_806377a0(this: usize) {
             2 => 2,
             _ => 3,
         };
-        let record = platform::read_u32(this + index * 4 + 0x7AC) as usize;
+        let record = UirPointResultDateFileRow4::at(this + index * 4).unk_7ac() as usize;
         let node_view = PointResultNode::at(record);
 
         let mut transform = crate::platform::GuestLocal::new( [0u32; 16]);
@@ -877,7 +878,7 @@ pub unsafe fn spawn_point_result_effects_806377a0(this: usize) {
         transform[2] = zero;
         // observed: transform[3] is never written by the original body.
         for word in 0..12usize {
-            transform[4 + word] = platform::read_u32(record + 0x84 + word * 4);
+            transform[4 + word] = UirPointResultDateFileRow4::at(record + word * 4).unk_84();
         }
         abi_call2!(0x800B_37E0, transform.as_mut_ptr() as u32, 0);
 
@@ -965,7 +966,7 @@ pub unsafe fn point_result_date_file_execute_state_initial(this: usize) {
             lane_row.set_unk_14(word);
             lane_row.set_unk_4(word);
             lane_row.set_unk_8(word);
-            lane_row.set_unk_0(platform::read_u8(base + slot + 0x58));
+            lane_row.set_unk_0(UirPointResultDateFileRow1::at(base + slot).unk_58());
             let word = entry_view.unk_28();
             lane_row.set_unk_c(word);
             lane_row.set_unk_10(word);
@@ -1047,7 +1048,7 @@ pub unsafe fn point_result_date_file_execute_state_star_on_stage(this: usize) {
     // observed: `bVar8` counts the records whose `+0x7DC` word is zero.
     let mut active = 0u8;
     for slot in 0..4usize {
-        if platform::read_u32(this + slot * 0x3C + 0x7DC) == 0 {
+        if UirPointResultDateFileRow60::at(this + slot * 0x3C).unk_7dc() == 0 {
             active += 1;
         }
     }
@@ -1161,11 +1162,11 @@ pub unsafe fn bubble_point_result_record_80637120(this: usize, index: i32) {
                 && lane_row_2.unk_29() != 0);
 
         if swap {
-            let flag = platform::read_u8(record);
+            let flag = PointResultLaneRow::at(record).unk_0();
             let mut words = [0u32; 9];
             let mut i = 0;
             while i < 9 {
-                words[i] = platform::read_u32(record + 0x04 + i * 4);
+                words[i] = UirPointResultDateFileRow4::at(record + i * 4).unk_4();
                 i += 1;
             }
             let gate = PointResultLaneRow::at(record).unk_29();
@@ -1173,14 +1174,14 @@ pub unsafe fn bubble_point_result_record_80637120(this: usize, index: i32) {
             let mut floats = [0f32; 4];
             let mut i = 0;
             while i < 4 {
-                floats[i] = platform::read_f32(record + 0x2C + i * 4);
+                floats[i] = UirPointResultDateFileRow4::at(record + i * 4).unk_2c();
                 i += 1;
             }
 
-            platform::write_u8(record, follower_view.unk_0());
+            PointResultLaneRow::at(record).set_unk_0(follower_view.unk_0());
             let mut i = 0;
             while i < 9 {
-                platform::write_u32(record + 0x04 + i * 4, platform::read_u32(follower + 0x04 + i * 4));
+                UirPointResultDateFileRow4::at(record + i * 4).set_unk_4(UirPointResultDateFileRow4::at(follower + i * 4).unk_4());
                 i += 1;
             }
             PointResultLaneRow::at(record).set_unk_28(1);
@@ -1188,14 +1189,14 @@ pub unsafe fn bubble_point_result_record_80637120(this: usize, index: i32) {
             PointResultLaneRow::at(record).set_unk_2a(lane_row_2.unk_2a());
             let mut i = 0;
             while i < 4 {
-                platform::write_f32(record + 0x2C + i * 4, platform::read_f32(follower + 0x2C + i * 4));
+                UirPointResultDateFileRow4::at(record + i * 4).set_unk_2c(UirPointResultDateFileRow4::at(follower + i * 4).unk_2c());
                 i += 1;
             }
 
             follower_view.set_unk_0(flag);
             let mut i = 0;
             while i < 9 {
-                platform::write_u32(follower + 0x04 + i * 4, words[i]);
+                UirPointResultDateFileRow4::at(follower + i * 4).set_unk_4(words[i]);
                 i += 1;
             }
             lane_row_2.set_unk_28(1);
@@ -1203,7 +1204,7 @@ pub unsafe fn bubble_point_result_record_80637120(this: usize, index: i32) {
             lane_row_2.set_unk_2a(kind);
             let mut i = 0;
             while i < 4 {
-                platform::write_f32(follower + 0x2C + i * 4, floats[i]);
+                UirPointResultDateFileRow4::at(follower + i * 4).set_unk_2c(floats[i]);
                 i += 1;
             }
         } else if key == follower_key {
@@ -1288,7 +1289,7 @@ pub unsafe fn sort_point_result_records_80637310(this: usize) {
 pub unsafe fn point_result_date_file_initialize_state_initial(this: usize) {
     for index in 0..4usize {
         abi_call3!(0x800C_93D0, this + DPointResultDateFile::OFFSET_LAYOUT, index as u32, 0);
-        let pane = platform::read_u32(this + 0x76C + index * 4) as usize;
+        let pane = UirPointResultDateFileRow4::at(this + index * 4).unk_76c() as usize;
         LytPane::at(pane as usize).set_flags_bb(LytPane::at(pane as usize).flags_bb() & 0xFE);
     }
 }
@@ -1419,7 +1420,7 @@ pub unsafe fn apply_point_result_flag_bits_806373c0(this: usize, slot: i32) {
     let tables = [crate::platform::rel(0x807C_7E88usize), crate::platform::rel(0x807C_7E98), crate::platform::rel(0x807C_7EA8)];
     for (bit, table) in tables.iter().enumerate() {
         let pane_index = platform::read_i32(table + panel * 4) as usize;
-        let pane = platform::read_u32(this + pane_index * 4 + 0x76C) as usize;
+        let pane = UirPointResultDateFileRow4::at(this + pane_index * 4).unk_76c() as usize;
         let state = (LytPane::at(pane as usize).flags_bb() & 0xFE) | ((bits >> bit) & 1);
         LytPane::at(pane as usize).set_flags_bb(state);
     }
@@ -1773,7 +1774,7 @@ pub unsafe fn point_result_date_file_initialize_state_on_satge_wait(this: usize)
         abi_call2!(
             0x802A_B7C0,
             manager,
-            platform::read_u32(this + slot as usize * 4 + 0x6EC)
+            UirPointResultDateFileRow4::at(this + slot as usize * 4).unk_6ec()
         );
         if row.unk_7c8() == 0 {
             row.set_unk_7e6(1);
@@ -1893,7 +1894,7 @@ pub unsafe fn point_result_date_file_execute_state_rank_on_stage_anime_end_wait(
     } else {
         let remaining = point_result_date_file.unk_8d0() - 1;
         point_result_date_file.set_unk_8d0(remaining);
-        let slot = platform::read_u32(this + remaining as usize * 0x3C + 0x7E0);
+        let slot = UirPointResultDateFileRow60::at(this + remaining as usize * 0x3C).unk_7e0();
         abi_call3!(0x800C_92F0, this + DPointResultDateFile::OFFSET_LAYOUT, slot + 0xC, 0);
         crate::platform::in_frame(crate::platform::rel(0x8063_76E0u32), || step_point_result_start_cue_806376e0(this));
         crate::platform::in_frame(crate::platform::rel(0x8063_7910u32), || spawn_point_result_number_effect_80637910(this));
@@ -1938,7 +1939,7 @@ pub unsafe fn point_result_date_file_initialize_state_star_on_stage(this: usize)
     for _ in 0..2usize {
         let active = UirPointResultDateFileBlock::at(block).unk_7dc();
         let first_slot = UirPointResultDateFileBlock::at(block).unk_7e0() as usize;
-        let first_pane = platform::read_u32(this + first_slot * 4 + 0x76C) as usize;
+        let first_pane = UirPointResultDateFileRow4::at(this + first_slot * 4).unk_76c() as usize;
         if active == 0 {
             point_result_date_file.set_unk_8b4(first_slot as u32);
             LytPane::at(first_pane as usize).set_flags_bb((LytPane::at(first_pane as usize).flags_bb() & 0xFE) | 1);
@@ -1948,7 +1949,7 @@ pub unsafe fn point_result_date_file_initialize_state_star_on_stage(this: usize)
 
         let active = UirPointResultDateFileBlock::at(block).unk_818();
         let second_slot = UirPointResultDateFileBlock::at(block).unk_81c() as usize;
-        let second_pane = platform::read_u32(this + second_slot * 4 + 0x76C) as usize;
+        let second_pane = UirPointResultDateFileRow4::at(this + second_slot * 4).unk_76c() as usize;
         if active == 0 {
             point_result_date_file.set_unk_8b4(second_slot as u32);
             LytPane::at(second_pane as usize).set_flags_bb((LytPane::at(second_pane as usize).flags_bb() & 0xFE) | 1);
@@ -2004,14 +2005,14 @@ pub unsafe fn raise_point_result_pane_nodes_80636f30(this: usize) {
         return;
     }
     for slot in 0..4usize {
-        let source = platform::read_u32(this + 0x74C + slot * 4) as usize;
+        let source = UirPointResultDateFileRow4::at(this + slot * 4).unk_74c() as usize;
         let getter = ptr_at(ptr_at(source) + 0x24);
         let mut first = crate::platform::GuestLocal::<u32>::new( 0u32);
         let mut second = crate::platform::GuestLocal::<u32>::new( 0u32);
         abi_call3!(getter, (first.as_mut_ptr() as *mut u32) as u32, source, 0);
         abi_call3!(getter, (second.as_mut_ptr() as *mut u32) as u32, source, 2);
 
-        let node = platform::read_u32(this + 0x75C + slot * 4) as usize;
+        let node = UirPointResultDateFileRow4::at(this + slot * 4).unk_75c() as usize;
         let node_view = PointResultNode::at(node);
         let x = node_view.unk_2c();
         let z = node_view.unk_34();
@@ -2229,7 +2230,7 @@ pub unsafe fn point_result_date_file_initialize_state_rank_on_stage_anime_end_wa
     }
 
     let page = point_result_date_file.unk_8d0() as usize;
-    let pane = platform::read_u32(this + page * 0x3C + 0x7E0);
+    let pane = UirPointResultDateFileRow60::at(this + page * 0x3C).unk_7e0();
     abi_call3!(0x800C_92F0, this + DPointResultDateFile::OFFSET_LAYOUT, pane + 0xC, 0);
     point_result_date_file.set_unk_8d4(0);
     point_result_date_file.set_unk_8d8(0x1E);
@@ -2279,27 +2280,24 @@ pub unsafe fn point_result_date_file_initialize_state_rank_change(this: usize) {
     let bias = platform::read_f32(crate::platform::rel(0x807C_7F24)); // observed: 0.5
     for index in 0..4usize {
         let key = find_point_result_slot_by_key_80637380(this, index as u32) as usize;
-        let record = platform::read_u32(this + key * 4 + 0x6EC) as usize;
+        let record = UirPointResultDateFileRow4::at(this + key * 4).unk_6ec() as usize;
         let record_fields = UirPointResultDateFileRecord2::at(record);
         let height = record_fields.unk_30();
-        platform::write_f32(this + index * 0x3C + 0x7E8, height);
+        UirPointResultDateFileRow60::at(this + index * 0x3C).set_unk_7e8(height);
 
-        let other = platform::read_u32(this + index * 0x3C + 0x7E0) as usize;
-        let other_record = platform::read_u32(this + other * 4 + 0x6EC) as usize;
+        let other = UirPointResultDateFileRow60::at(this + index * 0x3C).unk_7e0() as usize;
+        let other_record = UirPointResultDateFileRow4::at(this + other * 4).unk_6ec() as usize;
         let other_record_fields = UirPointResultDateFileOtherRecord::at(other_record);
         // observed: `fadds` then `fctiwz` - single-precision add, truncating cast.
         let left = (bias + height) as i32;
         let right = (bias + other_record_fields.unk_30()) as i32;
 
         if left < right {
-            platform::write_f32(this + index * 0x3C + 0x7EC, -point_result_date_file.unk_8dc());
+            UirPointResultDateFileRow60::at(this + index * 0x3C).set_unk_7ec(-point_result_date_file.unk_8dc());
         } else if right < left {
-            platform::write_f32(this + index * 0x3C + 0x7EC, point_result_date_file.unk_8dc());
+            UirPointResultDateFileRow60::at(this + index * 0x3C).set_unk_7ec(point_result_date_file.unk_8dc());
         } else {
-            platform::write_f32(
-                this + index * 0x3C + 0x7EC,
-                platform::read_f32(crate::platform::rel(0x807C_7EB8)), // observed: 0.0
-            );
+            UirPointResultDateFileRow60::at(this + index * 0x3C).set_unk_7ec(platform::read_f32(crate::platform::rel(0x807C_7EB8))); // observed: 0.0
         }
     }
 }

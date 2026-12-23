@@ -1,0 +1,20 @@
+{
+  "name": "UirWarningBatteryRow4",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 480,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1e0"
+    },
+    {
+      "offset": 516,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_204"
+    }
+  ]
+}

@@ -13,6 +13,7 @@ use crate::game::layouts::{SelectCursorQuad};
 use crate::game::layouts::{UirSelectCursorSource};
 use crate::game::layouts::{UirSelectCursorChild};
 use crate::game::layouts::{UirSelectCursorFirstChild};
+use crate::game::layouts::{UirSelectCursorRow4};
 
 /// Closes one entry of the `0x264`-stride record array.
 ///
@@ -265,7 +266,7 @@ pub unsafe fn select_cursor_pos_set(this: usize, index: usize) {
     for corner in 0..4usize {
         let sign_x = if corner & 1 == 0 { -1.0f32 } else { 1.0f32 };
         let sign_y = if corner < 2 { 1.0f32 } else { -1.0f32 };
-        let quad = platform::read_u32(record + 0x2F4 + corner * 4) as usize;
+        let quad = UirSelectCursorRow4::at(record + corner * 4).unk_2f4() as usize;
         let quad_view = SelectCursorQuad::at(quad);
         quad_view.set_unk_2c(sign_x * (scaled_x * span_x) + sign_x * out_x);
         quad_view.set_unk_30(sign_y * (scaled_y * span_y) + sign_y * out_y);

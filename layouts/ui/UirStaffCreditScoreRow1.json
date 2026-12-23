@@ -1,0 +1,20 @@
+{
+  "name": "UirStaffCreditScoreRow1",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 634,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_27a"
+    },
+    {
+      "offset": 641,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_281"
+    }
+  ]
+}

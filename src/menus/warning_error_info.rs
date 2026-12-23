@@ -383,6 +383,7 @@ pub use from_hud::*;
 
 /// The functions that came from `src/ui/hud.rs`.
 mod from_hud {
+    use crate::game::layouts::{UirWarningErrorInfoRow4};
     use crate::game::layouts::UiStateMgr;
     use crate::ui::hud::*;
     use crate::game::layouts::{DWarningErrorInfo, LytPane};
@@ -927,7 +928,7 @@ pub unsafe fn warning_error_info_initialize_state_button_select(this: usize) {
     let warning = DWarningErrorInfo::at(this);
     if warning.unk_22f() == 0 {
         let mode = (warning.unk_224() as i32) as usize;
-        let pane = platform::read_u32(this + 0x20C + mode * 4) as usize;
+        let pane = UirWarningErrorInfoRow4::at(this + mode * 4).unk_20c() as usize;
         platform::call3(FN_800B44D0, p32(pane), 0, 1);
         platform::call3(FN_800C92F0, p32(this + 8), mode as u32 + 7, 0);
     } else {
@@ -1109,7 +1110,7 @@ pub unsafe fn warning_error_info_initialize_state_button_on_stage_anime_end_wait
     let mode = (warning.unk_220() as i32) as usize;
 
     for index in 0..5usize {
-        let pane = platform::read_u32(this + 0x204 + index * 4) as usize;
+        let pane = UirWarningErrorInfoRow4::at(this + index * 4).unk_204() as usize;
         let visible = platform::read_u8(TABLE_ERROR_ANSWER_VISIBLE + mode * 5 + index);
         LytPane::at(pane as usize).set_flags_bb(LytPane::at(pane as usize).flags_bb() & 0xFE | (visible & 1));
     }

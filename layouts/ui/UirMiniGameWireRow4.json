@@ -1,0 +1,38 @@
+{
+  "name": "UirMiniGameWireRow4",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 584,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_248"
+    },
+    {
+      "offset": 716,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2cc"
+    },
+    {
+      "offset": 744,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2e8"
+    },
+    {
+      "offset": 812,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_32c"
+    },
+    {
+      "offset": 856,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_358"
+    }
+  ]
+}

@@ -10,6 +10,7 @@ use crate::game::bases::*;
 use crate::game::layouts::{DCharacterChangeSelectContents, FBase};
 use crate::game::layouts::LytPane;
 use crate::game::layouts::{CharacterSelectContents};
+use crate::game::layouts::{UirCharacterChangeSelectContentsRow4};
 
 
 /// Constructs a `dCharacterChangeSelectBase_c` screen in place.
@@ -166,7 +167,7 @@ pub unsafe fn write_contents_counter_row_first_80605a20(screen: usize, index: us
         0x800B_3B60,
         screen + 0x2A8,
         crate::platform::rel(0x807D_1EA0u32),
-        platform::read_u32(screen + index * 4 + 0x274),
+        UirCharacterChangeSelectContentsRow4::at(screen + index * 4).unk_274(),
         0
     );
     let pane = ptr_at(screen + (index + 2) * 4 + 0x254);
@@ -202,7 +203,7 @@ pub unsafe fn write_contents_counter_row_second_80605aa0(screen: usize, index: u
         0x800B_3B60,
         screen + 0x2B0,
         crate::platform::rel(0x807D_1EA4u32),
-        platform::read_u32(screen + index * 4 + 0x274),
+        UirCharacterChangeSelectContentsRow4::at(screen + index * 4).unk_274(),
         0
     );
     let pane = ptr_at(screen + (index + 4) * 4 + 0x254);
@@ -238,7 +239,7 @@ pub unsafe fn write_contents_counter_row_third_80605b20(screen: usize, index: us
         0x800B_3B60,
         screen + 0x2AC,
         crate::platform::rel(0x807D_1EA8u32),
-        platform::read_u32(screen + index * 4 + 0x274),
+        UirCharacterChangeSelectContentsRow4::at(screen + index * 4).unk_274(),
         0
     );
     let pane = ptr_at(screen + (index + 6) * 4 + 0x254);

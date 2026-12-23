@@ -1,0 +1,14 @@
+{
+  "name": "UirSelectCursorRow4",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 756,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2f4"
+    }
+  ]
+}

@@ -16807,7 +16807,7 @@ pub(crate) unsafe fn a262_owner_publish(this: usize, sub: usize) {
         platform::write_u16((this as isize + 0x504 + index as isize * 2) as usize, 10);
     } else {
         owner_view.set_unk_150(p32(this));
-        let carrier = platform::read_u32(owner);
+        let carrier = UiOwnerRecord::at(owner).unk_0();
         owner_view_2.set_unk_7b0(carrier);
         owner_view_2.set_unk_7b4(12);
     }

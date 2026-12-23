@@ -1,0 +1,14 @@
+{
+  "name": "UirModelPlayBaseRow4",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 132,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_84"
+    }
+  ]
+}

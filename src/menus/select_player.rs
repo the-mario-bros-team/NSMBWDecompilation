@@ -9,6 +9,7 @@ use crate::game::layouts::UiStateMgr;
 use crate::game::bases::*;
 use crate::game::layouts::{DSelectPlayer};
 use crate::game::layouts::{FileSelectFrame};
+use crate::game::layouts::{UirSelectPlayerRow4};
 
 
 // ---------------------------------------------------------------------------
@@ -55,7 +56,7 @@ pub unsafe fn select_player_execute_state_multi_start_member_select(handler: usi
     let frame_array = platform::read_u32(0x8042_9F50) as usize;
     let player_index = platform::read_u32(0x8042_A464) as usize;
     let record =
-        platform::read_u32(frame_array + player_index * 4 + 4) as usize;
+        UirSelectPlayerRow4::at(frame_array + player_index * 4).unk_4() as usize;
         let frame_view = FileSelectFrame::at(record);
     let flags = frame_view.unk_1c();
 
@@ -579,7 +580,7 @@ pub unsafe fn select_player_execute_state_start_member_select(handler: usize) {
     let frame_array = platform::read_u32(0x8042_9F50) as usize;
     let player_index = platform::read_u32(0x8042_A464) as usize;
     let record =
-        platform::read_u32(frame_array + player_index * 4 + 4) as usize;
+        UirSelectPlayerRow4::at(frame_array + player_index * 4).unk_4() as usize;
         let frame_view = FileSelectFrame::at(record);
     let flags = frame_view.unk_1c();
 

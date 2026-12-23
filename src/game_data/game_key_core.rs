@@ -23,6 +23,7 @@ use crate::game::stage::{
 use crate::game::layouts::{GameKeyVec};
 use crate::game::layouts::{UirGameKeyCoreController};
 use crate::game::layouts::{UirGameKeyCoreTo};
+use crate::game::layouts::{UirGameKeyCoreRow4};
 
 /// `dGameKeyCore_c`'s vtable.
 const VTABLE_GAME_KEY_CORE: u32 = 0x8031_5610;
@@ -297,7 +298,7 @@ pub unsafe fn game_key_core_trigger_any_menu(this: usize, mask: u32) -> u32 {
 /// leave it unchanged.
 unsafe fn set_remote_mode_from_pad(core: DGameKeyCore, channel: usize) {
     let manager = read_u32(PAD_MANAGER) as usize;
-    let controller = read_u32(manager + 4 + channel * 4) as usize;
+    let controller = UirGameKeyCoreRow4::at(manager + channel * 4).unk_4() as usize;
     let controller_fields = UirGameKeyCoreController::at(controller);
     match controller_fields.unk_10() {
         0 => core.set_remote_mode(MODE_SIDEWAYS),

@@ -66,7 +66,7 @@ pub unsafe fn stage_section3_copy(out: usize, stage_index: u32, id: u32) {
         if stage_view_2.unk_2c() == 0 {
             stage = 0;
         }
-        let holder = read_u32(stage + 0xc) as usize;
+        let holder = NextStage::at(stage).unk_c() as usize;
         let holder_fields = UirNextHolder::at(holder);
         out_fields.set_unk_a(holder_fields.unk_10());
     }
@@ -115,8 +115,8 @@ pub unsafe fn stage_object_tile_lookup(
     if stage_view.unk_2c() == 0 {
         stage = 0;
     }
-    let count = read_u32(stage + 0x90) as i32;
-    let mut entry = read_u32(stage + 0x20) as usize;
+    let count = NextStage::at(stage).unk_90() as i32;
+    let mut entry = NextStage::at(stage).unk_20() as usize;
     let extent_a = read_f32(STAGE_EXTENT_A);
     let extent_b = read_f32(STAGE_EXTENT_B);
     let extent_c = read_f32(STAGE_EXTENT_C);
@@ -146,7 +146,7 @@ pub unsafe fn stage_object_tile_lookup(
                         }
                     }
                 }
-                let cell_x = read_u16(entry) as f32;
+                let cell_x = NextCourseEntry::at(entry).unk_0() as f32;
                 let cell_y = NextCourseEntry::at(entry).unk_2() as f32;
                 let px = x as f32;
                 let py = -y as f32;

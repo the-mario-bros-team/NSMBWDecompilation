@@ -10,6 +10,7 @@ use crate::game::bases::*;
 use crate::game::layouts::{DTimeUp};
 use crate::game::layouts::LytPane;
 use crate::game::layouts::{UirTimeUpScreen};
+use crate::game::layouts::{UirTimeUpRow4};
 
 
 /// Constructs a `dTimeUp_c` object in place.
@@ -180,7 +181,7 @@ pub unsafe fn time_up_execute_state_disp_wait(screen: usize) {
     let screen_fields = UirTimeUpScreen::at(screen);
     let encoding = call0_ret(0x800C_DC60);
     for player in 0..4 {
-        let pane = platform::read_u32(screen + 0x248 + player * 4);
+        let pane = UirTimeUpRow4::at(screen + player * 4).unk_248();
         // observed: 0x807C8438 holds 0x0A, 0x0C, 0x0D, 0x0D.
         let message = platform::read_u32(crate::platform::rel(0x807C_8438) + player * 4);
         abi_call5!(0x800C_9A60, pane, encoding, 1000, message, 0);

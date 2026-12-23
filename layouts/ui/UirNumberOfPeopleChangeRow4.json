@@ -1,0 +1,80 @@
+{
+  "name": "UirNumberOfPeopleChangeRow4",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4"
+    },
+    {
+      "offset": 116,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_74"
+    },
+    {
+      "offset": 132,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_84"
+    },
+    {
+      "offset": 164,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_a4"
+    },
+    {
+      "offset": 900,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_384"
+    },
+    {
+      "offset": 1500,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5dc"
+    },
+    {
+      "offset": 1576,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_628"
+    },
+    {
+      "offset": 1612,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_64c"
+    },
+    {
+      "offset": 1680,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_690"
+    },
+    {
+      "offset": 1700,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_6a4"
+    },
+    {
+      "offset": 1760,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6e0"
+    },
+    {
+      "offset": 1776,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6f0"
+    }
+  ]
+}

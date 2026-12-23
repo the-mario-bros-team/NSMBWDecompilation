@@ -1,0 +1,38 @@
+{
+  "name": "UirEasyPairingRow4",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4"
+    },
+    {
+      "offset": 584,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_248"
+    },
+    {
+      "offset": 600,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_258"
+    },
+    {
+      "offset": 636,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_27c"
+    },
+    {
+      "offset": 668,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_29c"
+    }
+  ]
+}

@@ -10,6 +10,7 @@ use crate::game::bases::*;
 use crate::game::layouts::{DModelPlayBase};
 use crate::game::layouts::LytPane;
 use crate::game::layouts::{ModelPlayWidget};
+use crate::game::layouts::{UirModelPlayBaseRow4};
 
 
 /// Constructs a `dModelPlayArrow_c` screen in place.
@@ -344,7 +345,7 @@ pub unsafe fn spawn_model_play_coin_vanish_effect_80625ac0(screen: usize) {
     record[1] = widget_view.unk_a0();
     record[2] = platform::read_u32(crate::platform::rel(0x807C_6F80));
     for word in 0..12usize {
-        record[4 + word] = platform::read_u32(widget + 0x84 + word * 4);
+        record[4 + word] = UirModelPlayBaseRow4::at(widget + word * 4).unk_84();
     }
 
     // unknown: 0x800B37E0 prepares a 0x3C-byte effect parameter block.

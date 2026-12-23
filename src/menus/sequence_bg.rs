@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::{DSequenceBG};
+use crate::game::layouts::{UirSequenceBgRow4};
 
 
 /// Constructs the `dSelectPlayer_c` screen object.
@@ -174,7 +175,7 @@ pub unsafe fn apply_sequence_bg_masks_80640240(screen: usize) {
         );
 
         let pane_index = platform::read_u32(crate::platform::rel(0x807C_81A4) + index * 4) as usize;
-        let pane = platform::read_u32(screen + pane_index * 4 + 0x210) as usize;
+        let pane = UirSequenceBgRow4::at(screen + pane_index * 4).unk_210() as usize;
         let material = vmethod0(pane, 0x68);
 
         let heap = abi_call1!(0x802B_3300, material);

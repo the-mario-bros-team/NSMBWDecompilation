@@ -14,6 +14,7 @@ use crate::game::layouts::{WarningBatteryBase};
 use crate::game::layouts::{WarningBatteryPlayer};
 use crate::game::layouts::{UirWarningBatteryRecord};
 use crate::game::layouts::{UirWarningBatterySource};
+use crate::game::layouts::{UirWarningBatteryRow4};
 
 
 // ===========================================================================
@@ -790,7 +791,7 @@ pub unsafe fn warning_battery_execute_state_open_anime_end_wait(param_1: usize) 
         let mut block = base;
         for _ in 0..2 {
             for index in 0..9 {
-                let pane = platform::read_u32(block + 0x204 + index * 4) as usize;
+                let pane = UirWarningBatteryRow4::at(block + index * 4).unk_204() as usize;
                 LytPane::at(pane as usize).set_flags_bb(LytPane::at(pane as usize).flags_bb() & 0xFE);
             }
             let last = WarningBatteryPlayer::at(block).unk_228() as usize;
@@ -820,7 +821,7 @@ pub unsafe fn warning_battery_execute_state_open_anime_end_wait(param_1: usize) 
 
                 if level < 2 {
                     let index = platform::read_i32(level_map) as usize;
-                    let bar = platform::read_u32(base + index * 4 + 0x204) as usize;
+                    let bar = UirWarningBatteryRow4::at(base + index * 4).unk_204() as usize;
                     LytPane::at(bar as usize).set_flags_bb(LytPane::at(bar as usize).flags_bb() & 0xFE | 1);
                 } else {
                     let mut remaining = level;
@@ -829,7 +830,7 @@ pub unsafe fn warning_battery_execute_state_open_anime_end_wait(param_1: usize) 
                         let index = platform::read_i32(entry) as usize;
                         remaining -= 1;
                         entry -= 4;
-                        let bar = platform::read_u32(base + index * 4 + 0x204) as usize;
+                        let bar = UirWarningBatteryRow4::at(base + index * 4).unk_204() as usize;
                         LytPane::at(bar as usize).set_flags_bb(LytPane::at(bar as usize).flags_bb() & 0xFE | 1);
                     }
                 }
@@ -847,7 +848,7 @@ pub unsafe fn warning_battery_execute_state_open_anime_end_wait(param_1: usize) 
         let pane_index =
             platform::read_i32(TABLE_BATTERY_PRESENT_PANE + present * 4) as usize;
         let source =
-            platform::read_u32(base + pane_index * 4 + 0x1E0) as usize;
+            UirWarningBatteryRow4::at(base + pane_index * 4).unk_1e0() as usize;
             let source_fields = UirWarningBatterySource::at(source);
         shared_view.set_unk_2c(source_fields.unk_2c());
         shared_view.set_unk_30(shared_view.unk_30());
