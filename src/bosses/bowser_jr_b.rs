@@ -35,8 +35,8 @@ use crate::game::bosses::*;
 pub unsafe fn fn_80c30150(this: usize) -> usize {
     platform::call1(0x8009_AD30, this as u32);
     platform::write_u32(this + DActor::OFFSET_VPTR, crate::platform::rel(0x80C6_41AC));
-    platform::call1(0x802D_7AA0, (this + DaEnBossKoopaJrB::OFFSET_UNK_C3C) as u32);
-    DaEnBossKoopaJrB::at(this).set_unk_c3c(crate::platform::rel(0x80C5_A938));
+    platform::call1(0x802D_7AA0, (this + DaEnBossKoopaJrB::OFFSET_EFFECT) as u32);
+    DaEnBossKoopaJrB::at(this).set_effect(crate::platform::rel(0x80C5_A938));
     DEnBossKoopaJrBase::at(this).set_unk_6a8(crate::platform::rel(0x80C6_4124));
     DEnBossKoopaJrBase::at(this).set_unk_6ac(crate::platform::rel(0x80C6_413C));
     DEnBossKoopaJrBase::at(this).set_unk_6b0(crate::platform::rel(0x80C6_413C));
@@ -72,9 +72,9 @@ pub unsafe fn fn_80c30150(this: usize) -> usize {
 /// live in REL data and are read at their original addresses.
 pub unsafe fn fn_80c30d10(actor: usize) {
     let a = actor as u32;
-    let model = actor + DEnBossKoopaJrBase::OFFSET_UNK_604;
-    let anim = actor + DEnBossKoopaJrBase::OFFSET_UNK_644;
-    let root = actor + DEnBossKoopaJrBase::OFFSET_UNK_600;
+    let model = actor + DEnBossKoopaJrBase::OFFSET_MODEL_604;
+    let anim = actor + DEnBossKoopaJrBase::OFFSET_CHR_ANIM;
+    let root = actor + DEnBossKoopaJrBase::OFFSET_RES_FILE_600;
 
     vcall1(model, 0x1C, model as u32);
 
@@ -335,9 +335,9 @@ pub unsafe fn fn_80c31520(actor: usize) {
     }
 
     vcall6(
-        actor + DaEnBossKoopaJrB::OFFSET_UNK_C3C,
+        actor + DaEnBossKoopaJrB::OFFSET_EFFECT,
         0xA0,
-        (actor + DaEnBossKoopaJrB::OFFSET_UNK_C3C) as u32,
+        (actor + DaEnBossKoopaJrB::OFFSET_EFFECT) as u32,
         crate::platform::rel(0x80C6_4198), // s_Wm_mr_electricshock
         0,
         (actor + DBaseActor::OFFSET_POS) as u32,
@@ -370,26 +370,26 @@ pub unsafe fn fn_80c31520(actor: usize) {
 pub unsafe fn fn_80c30c30(actor: usize) {
     let mut clip_word = crate::platform::GuestLocal::new( [platform::call2(
         0x8023_A0B0,
-        (actor + DEnBossKoopaJrBase::OFFSET_UNK_600) as u32,
+        (actor + DEnBossKoopaJrBase::OFFSET_RES_FILE_600) as u32,
         crate::platform::rel(0x80C6_4148), // observed: "prov"
     )]);
     platform::call4(
         0x8016_51F0,
-        (actor + DEnBossKoopaJrBase::OFFSET_UNK_644) as u32,
-        (actor + DEnBossKoopaJrBase::OFFSET_UNK_604) as u32,
+        (actor + DEnBossKoopaJrBase::OFFSET_CHR_ANIM) as u32,
+        (actor + DEnBossKoopaJrBase::OFFSET_MODEL_604) as u32,
         clip_word.as_mut_ptr() as u32,
         1,
     );
     call_f64_2(
         0x8016_9F80,
         platform::read_f32(crate::platform::rel(0x80C5_80C0)) as f64,
-        (actor + DEnBossKoopaJrBase::OFFSET_UNK_604) as u32,
-        (actor + DEnBossKoopaJrBase::OFFSET_UNK_644) as u32,
+        (actor + DEnBossKoopaJrBase::OFFSET_MODEL_604) as u32,
+        (actor + DEnBossKoopaJrBase::OFFSET_CHR_ANIM) as u32,
     );
     call_f64_1(
         0x8016_80E0,
         platform::read_f32(crate::platform::rel(0x80C5_8098)) as f64,
-        (actor + DEnBossKoopaJrBase::OFFSET_UNK_644) as u32,
+        (actor + DEnBossKoopaJrBase::OFFSET_CHR_ANIM) as u32,
     );
 
     let side = platform::call2(0x8009_6240, actor as u32, (actor + DBaseActor::OFFSET_POS) as u32) as u8;
@@ -442,7 +442,7 @@ pub unsafe fn fn_80c30240(actor: usize) -> i32 {
     );
     DActor::at(actor as usize).cc().set_unk_9e(0);
     platform::call1(0x8008_C330, (actor + DActor::OFFSET_CC) as u32);
-    platform::call3(0x8000_D660, (actor + DEnBossKoopaJrBase::OFFSET_UNK_604) as u32, 3, 0);
+    platform::call3(0x8000_D660, (actor + DEnBossKoopaJrBase::OFFSET_MODEL_604) as u32, 3, 0);
 
     let reference_x = DaEnBossKoopaJrB::at(actor).unk_77c() - platform::read_f32(crate::platform::rel(0x80C5_8090));
     DaEnBossKoopaJrB::at(actor).set_unk_78c(platform::read_f32(crate::platform::rel(0x80C5_8094)) + DaEnBossKoopaJrB::at(actor).unk_780());
@@ -501,19 +501,19 @@ pub unsafe fn fn_80c30240(actor: usize) -> i32 {
 /// # Confidence
 /// high - every slot, clip id and store is literal.
 pub unsafe fn fn_80c316d0(actor: usize) {
-    vcall1(actor + DEnBossKoopaJrBase::OFFSET_UNK_604, 0x1C, (actor + DEnBossKoopaJrBase::OFFSET_UNK_604) as u32);
+    vcall1(actor + DEnBossKoopaJrBase::OFFSET_MODEL_604, 0x1C, (actor + DEnBossKoopaJrBase::OFFSET_MODEL_604) as u32);
     vcall1(actor + DaEnBossKoopaJrB::OFFSET_VPTR, 0x2DC, actor as u32);
     vcall4(
-        actor + DaEnBossKoopaJrB::OFFSET_UNK_C3C,
+        actor + DaEnBossKoopaJrB::OFFSET_EFFECT,
         0xB0,
-        (actor + DaEnBossKoopaJrB::OFFSET_UNK_C3C) as u32,
+        (actor + DaEnBossKoopaJrB::OFFSET_EFFECT) as u32,
         (actor + DBaseActor::OFFSET_POS) as u32,
         0,
         0,
     );
 
     if (DActor::at(actor).action_state() as i32) == 1 {
-        if platform::call1(0x8016_9020, (actor + DEnBossKoopaJrBase::OFFSET_UNK_644) as u32) != 0 {
+        if platform::call1(0x8016_9020, (actor + DEnBossKoopaJrBase::OFFSET_CHR_ANIM) as u32) != 0 {
             platform::call1(
                 0x800A_47B0,
                 DEnBossKoopaJrBase::at(actor).unk_7a8(),
@@ -698,8 +698,8 @@ pub unsafe fn fn_80c30ab0(this: u32) {
 pub unsafe fn fn_80c301d0(this: usize, free_it: i32) -> usize {
     if this != 0 {
         // observed: `param_1 + 0xc3c != 0` is always true; kept as printed.
-        if this + DaEnBossKoopaJrB::OFFSET_UNK_C3C != 0 {
-            platform::call2(0x802D_7B20, (this + DaEnBossKoopaJrB::OFFSET_UNK_C3C) as u32, 0);
+        if this + DaEnBossKoopaJrB::OFFSET_EFFECT != 0 {
+            platform::call2(0x802D_7B20, (this + DaEnBossKoopaJrB::OFFSET_EFFECT) as u32, 0);
         }
         platform::call2(0x8009_AF40, this as u32, 0);
         if free_it > 0 {
@@ -829,9 +829,9 @@ pub unsafe fn fn_80c30560(actor: usize) {
 pub unsafe fn fn_80c31630(actor: usize) {
     platform::call1(0x8009_CED0, actor as u32);
     vcall4(
-        actor + DaEnBossKoopaJrB::OFFSET_UNK_C3C,
+        actor + DaEnBossKoopaJrB::OFFSET_EFFECT,
         0xB0,
-        (actor + DaEnBossKoopaJrB::OFFSET_UNK_C3C) as u32,
+        (actor + DaEnBossKoopaJrB::OFFSET_EFFECT) as u32,
         (actor + DBaseActor::OFFSET_POS) as u32,
         0,
         0,
@@ -859,7 +859,7 @@ pub unsafe fn fn_80c31630(actor: usize) {
 /// disassembly at `0x80C316A4` shows `r3` holding the actor.
 pub unsafe fn fn_80c31690(actor: usize) {
     platform::call1(0x8009_D090, actor as u32);
-    vcall1(actor + DaEnBossKoopaJrB::OFFSET_UNK_C3C, 0x10, (actor + DaEnBossKoopaJrB::OFFSET_UNK_C3C) as u32);
+    vcall1(actor + DaEnBossKoopaJrB::OFFSET_EFFECT, 0x10, (actor + DaEnBossKoopaJrB::OFFSET_EFFECT) as u32);
 }
 
 /// Advances seven effect slots by a fixed time step.

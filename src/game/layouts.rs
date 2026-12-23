@@ -7828,19 +7828,19 @@ impl DEnBossKoopaJrBase {
     /// The view of the object at `addr`.
     #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
     #[inline] pub fn as_d_en_boss(&self) -> DEnBoss { DEnBoss { addr: self.addr } }
-    pub const OFFSET_UNK_600: usize = 0x600;
-    #[inline] pub unsafe fn unk_600(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_600) }
-    #[inline] pub unsafe fn set_unk_600(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_600, v) }
-    pub const OFFSET_UNK_604: usize = 0x604;
-    #[inline] pub unsafe fn unk_604(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_604) }
-    #[inline] pub unsafe fn set_unk_604(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_604, v) }
+    pub const OFFSET_RES_FILE_600: usize = 0x600;
+    #[inline] pub unsafe fn res_file_600(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_RES_FILE_600) }
+    #[inline] pub unsafe fn set_res_file_600(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_RES_FILE_600, v) }
+    pub const OFFSET_MODEL_604: usize = 0x604;
+    #[inline] pub unsafe fn model_604(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_MODEL_604) }
+    #[inline] pub unsafe fn set_model_604(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_MODEL_604, v) }
     pub const OFFSET_UNK_608: usize = 0x608;
     #[inline] pub unsafe fn unk_608(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_608) }
     #[inline] pub unsafe fn set_unk_608(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_608, v) }
-    pub const OFFSET_UNK_644: usize = 0x644;
-    #[inline] pub fn unk_644_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_644 as u32 }
-    pub const OFFSET_UNK_67C: usize = 0x67c;
-    #[inline] pub fn unk_67c_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_67C as u32 }
+    pub const OFFSET_CHR_ANIM: usize = 0x644;
+    #[inline] pub fn chr_anim_addr(&self) -> u32 { self.addr + Self::OFFSET_CHR_ANIM as u32 }
+    pub const OFFSET_MAT_CLR_ANIM_67C: usize = 0x67c;
+    #[inline] pub fn mat_clr_anim_67c_addr(&self) -> u32 { self.addr + Self::OFFSET_MAT_CLR_ANIM_67C as u32 }
     pub const OFFSET_UNK_6A8: usize = 0x6a8;
     #[inline] pub unsafe fn unk_6a8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_6A8) }
     #[inline] pub unsafe fn set_unk_6a8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_6A8, v) }
@@ -7853,19 +7853,19 @@ impl DEnBossKoopaJrBase {
     pub const OFFSET_UNK_6B4: usize = 0x6b4;
     #[inline] pub unsafe fn unk_6b4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_6B4) }
     #[inline] pub unsafe fn set_unk_6b4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_6B4, v) }
-    pub const OFFSET_UNK_6B8: usize = 0x6b8;
-    #[inline] pub unsafe fn unk_6b8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_6B8) }
-    #[inline] pub unsafe fn set_unk_6b8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_6B8, v) }
+    pub const OFFSET_RES_FILE_6B8: usize = 0x6b8;
+    #[inline] pub unsafe fn res_file_6b8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_RES_FILE_6B8) }
+    #[inline] pub unsafe fn set_res_file_6b8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_RES_FILE_6B8, v) }
     pub const OFFSET_UNK_6BC: usize = 0x6bc;
     #[inline] pub unsafe fn unk_6bc(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_6BC) }
     #[inline] pub unsafe fn set_unk_6bc(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_6BC, v) }
-    pub const OFFSET_UNK_6C0: usize = 0x6c0;
-    #[inline] pub unsafe fn unk_6c0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_6C0) }
-    #[inline] pub unsafe fn set_unk_6c0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_6C0, v) }
-    pub const OFFSET_UNK_700: usize = 0x700;
-    #[inline] pub fn unk_700_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_700 as u32 }
-    pub const OFFSET_UNK_72C: usize = 0x72c;
-    #[inline] pub fn unk_72c_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_72C as u32 }
+    pub const OFFSET_MODEL_6C0: usize = 0x6c0;
+    #[inline] pub unsafe fn model_6c0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_MODEL_6C0) }
+    #[inline] pub unsafe fn set_model_6c0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_MODEL_6C0, v) }
+    pub const OFFSET_TEX_SRT_ANIM: usize = 0x700;
+    #[inline] pub fn tex_srt_anim_addr(&self) -> u32 { self.addr + Self::OFFSET_TEX_SRT_ANIM as u32 }
+    pub const OFFSET_MAT_CLR_ANIM_72C: usize = 0x72c;
+    #[inline] pub fn mat_clr_anim_72c_addr(&self) -> u32 { self.addr + Self::OFFSET_MAT_CLR_ANIM_72C as u32 }
     pub const OFFSET_UNK_758: usize = 0x758;
     #[inline] pub fn unk_758_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_758 as u32 }
     pub const OFFSET_UNK_75A: usize = 0x75a;
@@ -7896,18 +7896,18 @@ impl DEnBossKoopaJrBase {
     pub const OFFSET_UNK_798: usize = 0x798;
     #[inline] pub unsafe fn unk_798(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_798) }
     #[inline] pub unsafe fn set_unk_798(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_798, v) }
-    pub const OFFSET_UNK_7A4: usize = 0x7a4;
-    #[inline] pub unsafe fn unk_7a4(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_UNK_7A4) }
-    #[inline] pub unsafe fn set_unk_7a4(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_UNK_7A4, v) }
+    pub const OFFSET_PLAYER_NO: usize = 0x7a4;
+    #[inline] pub unsafe fn player_no(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_PLAYER_NO) }
+    #[inline] pub unsafe fn set_player_no(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_PLAYER_NO, v) }
     pub const OFFSET_UNK_7A8: usize = 0x7a8;
     #[inline] pub unsafe fn unk_7a8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_7A8) }
     #[inline] pub unsafe fn set_unk_7a8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_7A8, v) }
     pub const OFFSET_UNK_7AC: usize = 0x7ac;
     #[inline] pub unsafe fn unk_7ac(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_UNK_7AC) }
     #[inline] pub unsafe fn set_unk_7ac(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_UNK_7AC, v) }
-    pub const OFFSET_UNK_7B0: usize = 0x7b0;
-    #[inline] pub unsafe fn unk_7b0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_7B0) }
-    #[inline] pub unsafe fn set_unk_7b0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_7B0, v) }
+    pub const OFFSET_BASE_ID: usize = 0x7b0;
+    #[inline] pub unsafe fn base_id(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_BASE_ID) }
+    #[inline] pub unsafe fn set_base_id(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_BASE_ID, v) }
     pub const OFFSET_UNK_7B6: usize = 0x7b6;
     #[inline] pub unsafe fn unk_7b6(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_7B6) }
     #[inline] pub unsafe fn set_unk_7b6(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_7B6, v) }
@@ -9663,9 +9663,9 @@ impl DaEnBossKoopaJrA {
     pub const OFFSET_UNK_C5C: usize = 0xc5c;
     #[inline] pub unsafe fn unk_c5c(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_C5C) }
     #[inline] pub unsafe fn set_unk_c5c(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_C5C, v) }
-    pub const OFFSET_UNK_C60: usize = 0xc60;
-    #[inline] pub unsafe fn unk_c60(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_C60) }
-    #[inline] pub unsafe fn set_unk_c60(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_C60, v) }
+    pub const OFFSET_EFFECT: usize = 0xc60;
+    #[inline] pub unsafe fn effect(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_EFFECT) }
+    #[inline] pub unsafe fn set_effect(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_EFFECT, v) }
     pub const OFFSET_UNK_D74: usize = 0xd74;
     #[inline] pub unsafe fn unk_d74(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_D74) }
     #[inline] pub unsafe fn set_unk_d74(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_D74, v) }
@@ -9756,9 +9756,9 @@ impl DaEnBossKoopaJrB {
     pub const OFFSET_UNK_7AC: usize = 0x7ac;
     #[inline] pub unsafe fn unk_7ac(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_7AC) }
     #[inline] pub unsafe fn set_unk_7ac(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_7AC, v) }
-    pub const OFFSET_UNK_C3C: usize = 0xc3c;
-    #[inline] pub unsafe fn unk_c3c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_C3C) }
-    #[inline] pub unsafe fn set_unk_c3c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_C3C, v) }
+    pub const OFFSET_EFFECT: usize = 0xc3c;
+    #[inline] pub unsafe fn effect(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_EFFECT) }
+    #[inline] pub unsafe fn set_effect(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_EFFECT, v) }
     pub const OFFSET_UNK_D50: usize = 0xd50;
     #[inline] pub unsafe fn unk_d50(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_D50) }
     #[inline] pub unsafe fn set_unk_d50(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_D50, v) }
@@ -21863,20 +21863,20 @@ mod tests {
 
     #[test]
     fn d_en_boss_koopa_jr_base_c_layout() {
-        assert_eq!(DEnBossKoopaJrBase::OFFSET_UNK_600, 0x600);
-        assert_eq!(DEnBossKoopaJrBase::OFFSET_UNK_604, 0x604);
+        assert_eq!(DEnBossKoopaJrBase::OFFSET_RES_FILE_600, 0x600);
+        assert_eq!(DEnBossKoopaJrBase::OFFSET_MODEL_604, 0x604);
         assert_eq!(DEnBossKoopaJrBase::OFFSET_UNK_608, 0x608);
-        assert_eq!(DEnBossKoopaJrBase::OFFSET_UNK_644, 0x644);
-        assert_eq!(DEnBossKoopaJrBase::OFFSET_UNK_67C, 0x67c);
+        assert_eq!(DEnBossKoopaJrBase::OFFSET_CHR_ANIM, 0x644);
+        assert_eq!(DEnBossKoopaJrBase::OFFSET_MAT_CLR_ANIM_67C, 0x67c);
         assert_eq!(DEnBossKoopaJrBase::OFFSET_UNK_6A8, 0x6a8);
         assert_eq!(DEnBossKoopaJrBase::OFFSET_UNK_6AC, 0x6ac);
         assert_eq!(DEnBossKoopaJrBase::OFFSET_UNK_6B0, 0x6b0);
         assert_eq!(DEnBossKoopaJrBase::OFFSET_UNK_6B4, 0x6b4);
-        assert_eq!(DEnBossKoopaJrBase::OFFSET_UNK_6B8, 0x6b8);
+        assert_eq!(DEnBossKoopaJrBase::OFFSET_RES_FILE_6B8, 0x6b8);
         assert_eq!(DEnBossKoopaJrBase::OFFSET_UNK_6BC, 0x6bc);
-        assert_eq!(DEnBossKoopaJrBase::OFFSET_UNK_6C0, 0x6c0);
-        assert_eq!(DEnBossKoopaJrBase::OFFSET_UNK_700, 0x700);
-        assert_eq!(DEnBossKoopaJrBase::OFFSET_UNK_72C, 0x72c);
+        assert_eq!(DEnBossKoopaJrBase::OFFSET_MODEL_6C0, 0x6c0);
+        assert_eq!(DEnBossKoopaJrBase::OFFSET_TEX_SRT_ANIM, 0x700);
+        assert_eq!(DEnBossKoopaJrBase::OFFSET_MAT_CLR_ANIM_72C, 0x72c);
         assert_eq!(DEnBossKoopaJrBase::OFFSET_UNK_758, 0x758);
         assert_eq!(DEnBossKoopaJrBase::OFFSET_UNK_75A, 0x75a);
         assert_eq!(DEnBossKoopaJrBase::OFFSET_UNK_75C, 0x75c);
@@ -21888,10 +21888,10 @@ mod tests {
         assert_eq!(DEnBossKoopaJrBase::OFFSET_UNK_788, 0x788);
         assert_eq!(DEnBossKoopaJrBase::OFFSET_UNK_794, 0x794);
         assert_eq!(DEnBossKoopaJrBase::OFFSET_UNK_798, 0x798);
-        assert_eq!(DEnBossKoopaJrBase::OFFSET_UNK_7A4, 0x7a4);
+        assert_eq!(DEnBossKoopaJrBase::OFFSET_PLAYER_NO, 0x7a4);
         assert_eq!(DEnBossKoopaJrBase::OFFSET_UNK_7A8, 0x7a8);
         assert_eq!(DEnBossKoopaJrBase::OFFSET_UNK_7AC, 0x7ac);
-        assert_eq!(DEnBossKoopaJrBase::OFFSET_UNK_7B0, 0x7b0);
+        assert_eq!(DEnBossKoopaJrBase::OFFSET_BASE_ID, 0x7b0);
         assert_eq!(DEnBossKoopaJrBase::OFFSET_UNK_7B6, 0x7b6);
         assert_eq!(DEnBossKoopaJrBase::OFFSET_UNK_7B7, 0x7b7);
         assert_eq!(DEnBossKoopaJrBase::OFFSET_UNK_7B8, 0x7b8);
@@ -22527,7 +22527,7 @@ mod tests {
         assert_eq!(DaEnBossKoopaJrA::OFFSET_UNK_C54, 0xc54);
         assert_eq!(DaEnBossKoopaJrA::OFFSET_UNK_C58, 0xc58);
         assert_eq!(DaEnBossKoopaJrA::OFFSET_UNK_C5C, 0xc5c);
-        assert_eq!(DaEnBossKoopaJrA::OFFSET_UNK_C60, 0xc60);
+        assert_eq!(DaEnBossKoopaJrA::OFFSET_EFFECT, 0xc60);
         assert_eq!(DaEnBossKoopaJrA::OFFSET_UNK_D74, 0xd74);
         assert_eq!(DaEnBossKoopaJrA::OFFSET_UNK_D78, 0xd78);
     }
@@ -22561,7 +22561,7 @@ mod tests {
         assert_eq!(DaEnBossKoopaJrB::OFFSET_UNK_7A0, 0x7a0);
         assert_eq!(DaEnBossKoopaJrB::OFFSET_UNK_7A8, 0x7a8);
         assert_eq!(DaEnBossKoopaJrB::OFFSET_UNK_7AC, 0x7ac);
-        assert_eq!(DaEnBossKoopaJrB::OFFSET_UNK_C3C, 0xc3c);
+        assert_eq!(DaEnBossKoopaJrB::OFFSET_EFFECT, 0xc3c);
         assert_eq!(DaEnBossKoopaJrB::OFFSET_UNK_D50, 0xd50);
         assert_eq!(DaEnBossKoopaJrB::OFFSET_UNK_D54, 0xd54);
     }
