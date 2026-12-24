@@ -215,9 +215,9 @@ pub unsafe fn execute_80b120d0(this: usize) -> u32 {
         && read_u32(this + 0x5E8) != 0
         && call1(platform::rel(0x80B1_0BE0usize), this as u32) != 0
     {
-        let manager = read_u32(0x8042_A050);
         let first = read_f32(platform::rel(0x80B3_2008usize));
         let second = read_f32(platform::rel(0x80B3_201Cusize));
+        let manager = read_u32(0x8042_A050);
         platform::guest_fn!(0x800E_23C0u32, fn(u32, u32, u32, f32, f32))(
             manager,
             this as u32,

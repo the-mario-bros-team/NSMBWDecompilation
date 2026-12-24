@@ -42,8 +42,8 @@ pub unsafe fn score_kill_806589c0(this: usize) {
         return;
     }
     if kind <= 3 {
-        let manager = read_u32(0x8042_A050);
         let x = read_f32(0x8042_CC88);
+        let manager = read_u32(0x8042_A050);
         let y = read_f32(0x8042_CC8C);
         platform::guest_fn!(0x800E_20A0, fn(u32, u32, u32, u32, f32, f32))(
             manager,
@@ -54,8 +54,8 @@ pub unsafe fn score_kill_806589c0(this: usize) {
             y,
         );
     } else if kind as i32 == 50 {
-        let manager = read_u32(0x8042_A050);
         let x = read_f32(platform::rel(0x807C_8988usize));
+        let manager = read_u32(0x8042_A050);
         let y = read_f32(platform::rel(0x807C_89B0usize));
         platform::guest_fn!(0x800E_23C0, fn(u32, u32, u32, f32, f32))(
             manager,
@@ -321,11 +321,10 @@ pub unsafe fn set_velocity_806ba460(this: usize) {
     );
     let x = fmuls(f64::from(speed), f64::from(cosine));
     let unit = read_f32(data + 0x38);
-    let sine = platform::guest_fn!(0x8023_7BD0, fn(f32) -> f32)(fmuls(
+    let y = platform::guest_fn!(0x8023_7BD0, fn(f32) -> f32)(fmuls(
         f64::from(unit),
         f64::from(f32::from(angle)),
     ));
-    let y = fmuls(f64::from(speed), f64::from(sine));
     let z = read_f32(data + 0x3C);
     write_f32(this + 0xE8, x);
     write_f32(this + 0xEC, y);
