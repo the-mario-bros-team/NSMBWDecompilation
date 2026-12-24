@@ -1485,3 +1485,30 @@ pub unsafe fn iga_kuribo_update_model_matrix_about_y_pivot_by_sleep_state_80a7fb
     call2(SCN_LEAF_SET_SCALE, (this + 0x544) as u32, body.scale().addr);
     call2(SCN_LEAF_CALC, (this + 0x544) as u32, 0);
 }
+
+/// State `IgaWalk`, entry: sets the walk speed `+0xE8` for the side in `+0x348`,
+/// the fall speed and gravity `+0xEC..+0xFC`, and clears `+0x100`.
+///
+/// # Original
+/// - Address: `0x80A80BF0` (`d_enemiesNP`), 96 bytes.
+/// - Listing: `tools/disasm-ppc.js`.
+///
+/// # Safety
+/// `this` must be a live actor of this class.
+///
+/// # Confidence
+/// high - read from the listing; not proven by a run.
+pub unsafe fn da_en_iga_kuribo_initialize_state_iga_walk(this: usize) {
+    let speed = crate::platform::read_f32(crate::platform::rel(0x80B2_E2E4));
+    let fall = crate::platform::read_f32(crate::platform::rel(0x80B2_E2F8));
+    let gravity = crate::platform::read_f32(crate::platform::rel(0x80B2_E2F4));
+    let speeds = [speed, -speed];
+    let side = crate::platform::read_u8(this + 0x348) as usize;
+    crate::platform::write_u16(this + 0x100, 0);
+    crate::platform::write_f32(this + 0xE8, speeds[side]);
+    crate::platform::write_f32(this + 0xEC, fall);
+    crate::platform::write_f32(this + 0xF0, fall);
+    crate::platform::write_f32(this + 0xF4, fall);
+    crate::platform::write_f32(this + 0xF8, gravity);
+    crate::platform::write_f32(this + 0xFC, fall);
+}

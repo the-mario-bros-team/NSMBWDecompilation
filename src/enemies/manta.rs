@@ -1284,3 +1284,27 @@ pub unsafe fn s_f_state_id_da_manta_execute_state(interface: usize, object: u32)
 pub unsafe fn s_f_state_id_da_manta_finalize_state(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }
+
+/// State `FlyFall`, entry: sets `+0xF4` to the speed at `0x807CBFF0`, signed by
+/// the byte `+0x348`, the step `+0x11C` to that speed over the constant at
+/// `0x807CC0B4`, clears `+0x744` and sets the count `+0x964` to 64.
+///
+/// # Original
+/// - Address: `0x806F14F0` (`d_basesNP`), 80 bytes.
+/// - Listing: `tools/disasm-ppc.js`, `0x30` below this address in the ELF.
+///
+/// # Safety
+/// `this` must be a live actor of this class.
+///
+/// # Confidence
+/// high - read from the listing; not proven by a run.
+pub unsafe fn da_manta_initialize_state_fly_fall(this: usize) {
+    let speed = crate::platform::read_f32(crate::platform::rel(0x807C_BFF0));
+    let divisor = crate::platform::read_f32(crate::platform::rel(0x807C_C0B4));
+    let speeds = [speed, -speed];
+    let side = crate::platform::read_u8(this + 0x348) as usize;
+    crate::platform::write_u16(this + 0x744, 0);
+    crate::platform::write_f32(this + 0xF4, speeds[side]);
+    crate::platform::write_f32(this + 0x11C, speed / divisor);
+    crate::platform::write_u8(this + 0x964, 64);
+}
