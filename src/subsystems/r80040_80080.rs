@@ -3993,12 +3993,13 @@ pub unsafe fn tick_spawn_timer_8006c1c0(this: u32) {
     let target_view = Obj8006C1C0Target::at(target);
     let armed = target_view.unk_18();
     if armed != 0 {
-        let resolved = platform::call1(0x8016_2D00, armed);
+        // +0x18 is a pointer; the actor ID is the word at +0x3D8 behind it.
+        let resolved = platform::call1(0x8016_2D00, read_u32(armed as usize + 0x3D8));
         let resolved_view = Obj8006c1c0Resolved::at(resolved as usize);
         if resolved != 0 {
             let child = resolved_view.unk_5f8() as usize;
             let child_view = Obj8006C1C0Child::at(child);
-            if child_view.unk_4() <= 0 {
+            if (child_view.unk_4() as i32) <= 0 {
                 base_view.set_unk_20(1);
                 return;
             }

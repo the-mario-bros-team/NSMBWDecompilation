@@ -3519,11 +3519,12 @@ pub unsafe fn wm_spin_setup(actor: usize) {
     crate::game::layouts::DaPlBase::at(actor as usize).set_unk_1074(0);
     crate::game::layouts::DaPlBase::at(actor as usize).set_unk_1070(0);
     crate::game::layouts::DBaseActor::at(actor as usize).set_draw_enabled(true);
-    if vcall60_0(actor, 0xE0) == 0
-        && platform::call1(FUN_80060600, player) != 0
-        && crate::game::layouts::DAcPy::at(actor as usize).unk_1554() != 0
-    {
-        platform::call2(FUN_8019BD20, platform::read_u32(SDA_51D8_PTR), 1);
+    if vcall60_0(actor, 0xE0) == 0 {
+        // The result of 0x80060600 is not tested.
+        platform::call1(FUN_80060600, player);
+        if crate::game::layouts::DAcPy::at(actor as usize).unk_1554() != 0 {
+            platform::call2(FUN_8019BD20, platform::read_u32(SDA_51D8_PTR), 1);
+        }
     }
     crate::game::layouts::DaPlBase::at(actor as usize).set_unk_145c(0x1E);
 }
@@ -4506,7 +4507,7 @@ pub unsafe fn d_ac_py_execute_state_player_eat(actor: usize) {
 /// keeps the call as printed.
 pub unsafe fn d_ac_py_set_player_eat_react(actor: usize) {
     crate::game::layouts::DActor::at(actor as usize).set_unk_36d(0);
-    let idle = call0_u32(FUN_8004DD00);
+    let idle = platform::call1(FUN_8004DD00, actor as u32);
     if idle != 0 {
         return;
     }
@@ -12928,7 +12929,7 @@ pub unsafe fn d_ac_py_is_enable_propel_jump(param_1: usize) -> u32 {
     {
         return 0;
     }
-    if call0_u32(FUN_8004DD00) == 0
+    if platform::call1(FUN_8004DD00, param_1 as u32) == 0
         && platform::call2(FUN_80056CF0, param_1 as u32, 0x87) == 0
     {
         let kind = d_ac_py_get_spin_action_mode(param_1);
@@ -13064,7 +13065,7 @@ pub unsafe fn d_ac_py_set_spin_action_req(param_1: usize) -> u32 {
 /// medium - the guards and the two exits are literal; the action semantics are
 /// inferred from the surrounding action-bit code.
 pub unsafe fn d_ac_py_set_spin_action(param_1: usize) -> u32 {
-    if call0_u32(FUN_8004DD00) == 0
+    if platform::call1(FUN_8004DD00, param_1 as u32) == 0
         && platform::call2(FUN_80056CF0, param_1 as u32, 4) == 0
         && platform::call2(FUN_80056CF0, param_1 as u32, 6) == 0
         && platform::call2(FUN_80056CF0, param_1 as u32, 8) == 0
