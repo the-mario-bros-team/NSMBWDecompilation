@@ -41,6 +41,9 @@ claims are released. Still held:
 - Claude (mothymoss), since 2026-12-23: `scripts/scenes/d.txt` and `e.txt`, the native readers `crates/game-files` and `crates/gx/src/brres/`, and gating the listing fixes made alongside them.
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
 
+- Claude (TRI-BEAST), since 2026-12-24: the all-Rust "direct" mode (`NSMBW_RUST_BODIES=direct`): why it is slow
+  and making it run; `run_native` and the guest-call path in `crates/hle-os/src/lib.rs`.
+
 - Free-AI worker (FreeLLMAPI + Aider on Jett's PC, branch `free-ai`), since 2026-12-19: only the rows in `docs/free-ai/queue.tsv` (today: readability-only passes over the untabled `src/subsystems/` bodies), one function per commit, each checked by a `-Set` lockstep run; reaches `rust-guest-memory` only by a merge after a full gate. How it works: `docs/free-ai/PLAN.md`. If you claim `src/subsystems/`, the worker drops those rows on its next run.
 - Ryan's AI, since 2026-12-19: Phase 2 Scenes C lockstep sweep (`scripts/scenes/c.txt`: `mp-free`, `mp-coin`, `wm-2..wm-9` press scripts and any unheld failures found) and `README.md` progress refresh.
 
