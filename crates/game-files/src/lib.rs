@@ -15,8 +15,13 @@ pub mod breff;
 pub mod breft;
 pub mod brfnt;
 pub mod brsar;
+pub mod bti;
 pub mod course;
+pub mod csv;
+pub mod demo;
+pub mod egg;
 pub mod replay;
+pub mod staffroll;
 pub mod tileset;
 
 use std::fmt;
