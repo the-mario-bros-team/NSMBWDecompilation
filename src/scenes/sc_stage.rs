@@ -181,8 +181,8 @@ pub unsafe fn tear_down_stage_scene_807b77e0(this: usize) -> u32 {
     1
 }
 
-/// Selects the world-map "scene ready" path: either the tutorial exit handler or
-/// the normal map spin-up, plus the coin/stage progress bookkeeping.
+/// A course was lost: records the result and, when playing alone, the number of
+/// deaths.
 ///
 /// # Original
 /// - Ghidra: `FUN_807b7f30` at `0x807B7F30` (396 bytes)
@@ -269,8 +269,8 @@ pub unsafe fn sc_stage_exit_down(this: usize) {
     }
 }
 
-/// Rebuilds the world-map screen object's transform template and its two slot
-/// tables.
+/// Restores the player's data (lives, coins and so on) to what it was before the
+/// course.
 ///
 /// # Original
 /// - Ghidra: `FUN_807b7d60` at `0x807B7D60` (456 bytes)
@@ -550,8 +550,8 @@ pub unsafe fn sc_stage_construct(this: usize) -> usize {
     this
 }
 
-/// Dispatches the world-map screen's per-frame mode and runs the course-entry
-/// bookkeeping for mode `0`.
+/// Way out of a course: decides what is kept (cleared, lost or restored) by the
+/// exit mode, and for mode `0` records the result.
 ///
 /// `*(0x8042900C)` selects the arm: `0` runs the entry bookkeeping below, `1`
 /// tail-calls [`sc_stage_exit_down`] and anything else tail-calls [`sc_stage_exit_restore`].

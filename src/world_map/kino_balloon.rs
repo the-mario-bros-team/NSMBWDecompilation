@@ -369,7 +369,8 @@ pub unsafe fn set_unk_1f0_8076a890(actor: usize) {
     kino_balloon.set_unk_1f0(0);
 }
 
-/// Spawns the actor at the current player's position or clears it.
+/// Toad balloon on the map: shows the crying Toad over the current world's rescue
+/// course, or nothing when the world has none (`42`).
 ///
 /// # Original
 /// - Ghidra: `FUN_8076a8b0` at `0x8076A8B0` (220 bytes)
@@ -386,13 +387,13 @@ pub unsafe fn set_unk_1f0_8076a890(actor: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Divides `+0x1F8` by `0x807CF08C` into `+0x1F4`, reads the current player's
-/// character byte from the `0x80429F7C` table, and either clears the actor
-/// ([`set_unk_1f0_8076a890`]) for character `0x2A` or places it at the player's spawn
-/// position, stores a `0x800F9370` handle in `+0x184` and sets `+0x1F0`.
+/// Divides `+0x1F8` by `0x807CF08C` into `+0x1F4`, reads the current world's
+/// rescue course from the `0x80429F7C` table, and either clears the actor
+/// ([`set_unk_1f0_8076a890`]) for course `0x2A` (none) or places it over that course's
+/// point, stores a `0x800F9370` handle in `+0x184` and sets `+0x1F0`.
 ///
 /// # Safety
-/// The player table must be initialised and `actor` must be live.
+/// The save table must be initialised and `actor` must be live.
 ///
 /// # Confidence
 /// medium - the arithmetic, table reads and stores are literal; the spawn helper
@@ -470,7 +471,8 @@ pub unsafe fn play_release_sound_enter_state_8076aa40(actor: usize) {
     crate::platform::in_frame(crate::platform::rel(0x8076_B040u32), || stop_kinopio_balloon_effect_8076b040(actor));
 }
 
-/// Restores the player's character byte when a carried Toad is released.
+/// Sets the world's rescue course back to `42` (none) when it matches the old
+/// balloon's course.
 ///
 /// # Original
 /// - Ghidra: `FUN_8076ae20` at `0x8076AE20` (88 bytes)
@@ -478,22 +480,22 @@ pub unsafe fn play_release_sound_enter_state_8076aa40(actor: usize) {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/8076ae20_FUN_8076ae20.c`
 ///
 /// # Arguments
-/// * `actor` - the actor; variant `(+0x04 >> 16) & 0xFF` and character byte
+/// * `actor` - the actor; variant `(+0x04 >> 16) & 0xFF` and course number
 ///   `+0x04 & 0xFF`.
 ///
 /// # Returns
 /// Nothing, unless the variant is `2`.
 ///
 /// # Side effects
-/// When the character matches `+0x395` or `+0x39F` of the current player row it
-/// is overwritten with `0x2A` (the empty-character byte).
+/// When the course matches `+0x395` or `+0x39F` of the current world it
+/// is overwritten with `0x2A` (no course).
 ///
 /// # Safety
-/// The player table at `0x80429F7C` must be initialised.
+/// The save table at `0x80429F7C` must be initialised.
 ///
 /// # Confidence
-/// medium - the guards and stores are literal; `0x2A` is inferred to mean "no
-/// character" from its reuse in [`spawn_at_player_position_8076a8b0`].
+/// medium - the guards and stores are literal; `0x2A` (42) means "no
+/// course" from its reuse in [`spawn_at_player_position_8076a8b0`].
 pub unsafe fn clear_rescued_toad_course_entry_8076ae20(actor: usize) {
     let fbase = FBase::at(actor);
     if fbase.params() >> 16 & 0xFF != 2 {
@@ -546,7 +548,7 @@ pub unsafe fn find_actor_by_kind_8076ae80(kind: u32) -> usize {
     0
 }
 
-/// Releases every nearby carrier of the first three kinds.
+/// Removes the rescue balloon (looks at three kinds).
 ///
 /// # Original
 /// - Ghidra: `FUN_8076aee0` at `0x8076AEE0` (116 bytes)
@@ -584,7 +586,7 @@ pub unsafe fn da_wm_kino_balloon_balloon_remove() {
     }
 }
 
-/// Finds and repositions the first carrier of the second trio.
+/// Makes the rescue balloon appear (looks at three kinds).
 ///
 /// # Original
 /// - Ghidra: `FUN_8076af60` at `0x8076AF60` (120 bytes)
@@ -624,7 +626,7 @@ pub unsafe fn da_wm_kino_balloon_balloon_appear() {
     }
 }
 
-/// Creates the charge effect if it is not already running.
+/// Starts the crying Toad's sweat effect if it is not already running.
 ///
 /// # Original
 /// - Ghidra: `FUN_8076afe0` at `0x8076AFE0` (92 bytes)
@@ -663,7 +665,7 @@ pub unsafe fn create_kinopio_balloon_effect_8076afe0(actor: usize) {
     }
 }
 
-/// Stops the charge effect and invalidates its handle.
+/// Ends the crying Toad's sweat effect.
 ///
 /// # Original
 /// - Ghidra: `FUN_8076b040` at `0x8076B040` (72 bytes)

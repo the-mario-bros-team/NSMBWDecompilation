@@ -7461,7 +7461,8 @@ pub unsafe fn face_players_and_play_voice_8079bc10(kind: u32) {
     }
 }
 
-/// Initialises a ghost-house child from its pair and selects state `0x12`.
+/// The player on the world map goes into a course: state `0x12`, with the voice
+/// and sound of course entry.
 ///
 /// # Original
 /// - Ghidra: `FUN_8079c150` at `0x8079C150` (224 bytes)

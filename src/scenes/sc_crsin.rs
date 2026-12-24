@@ -510,7 +510,7 @@ pub unsafe fn sc_crsin_execute_state_load_course_proc(actor: usize) {
     vmethod1(actor + 0x74, 0x18, crate::platform::rel(0x8083_3D68));
 }
 
-/// Builds the four-player archive mask for the course-in screen.
+/// Creates the heap for the title screen's recorded demo plays (four of them).
 ///
 /// # Original
 /// - Ghidra: `FUN_807b29a0` at `0x807b29a0` (368 bytes)
@@ -1158,8 +1158,8 @@ pub unsafe fn sc_crsin_execute_state_replay_res_wait_proc(this: usize) {
     vmethod1(object, 0x18, crate::platform::rel(0x8083_3EA8));
 }
 
-/// Collects the world-map archive names of the four live resource groups and
-/// requests the `Stage/Texture` and `Object` groups.
+/// Lists the files the areas of a course name, and requests the `Stage/Texture`
+/// and `Object` groups.
 ///
 /// For every live group record it appends the four 32-byte archive names, adds
 /// `"rail"` for the four `Pa3_` rail archives, walks the group's `u16` id list

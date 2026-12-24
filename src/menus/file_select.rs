@@ -420,7 +420,8 @@ pub unsafe fn file_select_initialize_state_start_wait(screen: usize) {
     abi_call1!(slot, screen + DFileSelect::OFFSET_LAYOUT);
 }
 
-/// Hides panes `0`, `0xD` and `0xE` and clears their active bits.
+/// Hides the three panes of the window and buttons, then starts animations `0`,
+/// `0xD` and `0xE` with which they come in.
 ///
 /// # Original
 /// - Ghidra: `FUN_80616110` at `0x80616110` (148 bytes)
@@ -434,14 +435,14 @@ pub unsafe fn file_select_initialize_state_start_wait(screen: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Stops animations `0`, `0xD`, `0xE` on the layout at `+0x74` and clears the
+/// Starts animations `0`, `0xD`, `0xE` of the layout at `+0x74` and clears the
 /// low bit of the byte at `+0xBB` of each slot's `+0xDF4` object.
 ///
 /// # Safety
 /// `screen` and the three slot objects must be live.
 ///
 /// # Confidence
-/// high - the three animation stops and the three byte clears are explicit.
+/// high - the three animation starts and the three byte clears are explicit.
 pub unsafe fn file_select_initialize_state_open_wait(screen: usize) {
     abi_call3!(0x800C_92F0, screen + DFileSelect::OFFSET_LAYOUT, 0, 0);
     for offset in [0x24Cusize, 0x250, 0x254] {
@@ -488,7 +489,8 @@ pub unsafe fn file_select_execute_state_open_wait(screen: usize) {
     }
 }
 
-/// Hides panes `0xD` and `0xE` and clears their active bits.
+/// Hides the panes, then starts animations `0xD` and `0xE`: only the two buttons
+/// come in.
 ///
 /// # Original
 /// - Ghidra: `FUN_80616270` at `0x80616270` (132 bytes)
@@ -911,7 +913,7 @@ pub unsafe fn file_select_execute_state_button_hit_anime_end_wait(screen: usize)
     }
 }
 
-/// Stops animations `0x2A` and `0x2B`.
+/// Starts animations `0x2A` and `0x2B`: the two buttons go out.
 ///
 /// # Original
 /// - Ghidra: `FUN_80616B80` at `0x80616B80` (72 bytes)
@@ -925,13 +927,13 @@ pub unsafe fn file_select_execute_state_button_hit_anime_end_wait(screen: usize)
 /// Nothing.
 ///
 /// # Side effects
-/// Stops animations `0x2A` and `0x2B` on the layout.
+/// Starts animations `0x2A` and `0x2B` of the layout.
 ///
 /// # Safety
 /// `screen` and the NW4R layout must be live.
 ///
 /// # Confidence
-/// high - the two stop calls are explicit.
+/// high - the two start calls are explicit.
 pub unsafe fn file_select_initialize_state_multi_button_exit_anime_end_wait(screen: usize) {
     abi_call3!(0x800C_92F0, screen + DFileSelect::OFFSET_LAYOUT, 0x2A, 0);
     abi_call3!(0x800C_92F0, screen + DFileSelect::OFFSET_LAYOUT, 0x2B, 0);
