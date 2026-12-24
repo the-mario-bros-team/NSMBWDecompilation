@@ -11,6 +11,8 @@
 //! reads every such file of a disc and reports what does not fit.
 
 pub mod bmg;
+pub mod breff;
+pub mod breft;
 pub mod course;
 pub mod tileset;
 
