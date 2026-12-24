@@ -34,7 +34,7 @@ Format: `- <who>, since <date>: <classes / addresses>`.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Claude (TRI-BEAST), since 2026-12-23: the about 600 `main.dol` functions that have no Rust body (reached only through pointers or from the RELs, so the name table never listed them): new files `src/subsystems/fill_*.rs`.
+- Claude (TRI-BEAST), since 2026-12-23: the about 12,400 REL functions that have no Rust body (reached only through tables, so the name table never listed them): new folders `src/rel_fill/` (translated by script) and `src/rel_hand/` (written by hand).
 - Claude (TRI-BEAST), since 2026-12-22: proof and native layers: Phase 2 (all but Ryan's Scenes C), Phase 3's remainder and Phase 4: `crates/`, `scripts/`, and fixes the sweeps prove.
 
 - Free-AI worker (FreeLLMAPI + Aider on Jett's PC, branch `free-ai`), since 2026-12-19: only the rows in `docs/free-ai/queue.tsv` (today: readability-only passes over the untabled `src/subsystems/` bodies), one function per commit, each checked by a `-Set` lockstep run; reaches `rust-guest-memory` only by a merge after a full gate. How it works: `docs/free-ai/PLAN.md`. If you claim `src/subsystems/`, the worker drops those rows on its next run.
@@ -47,6 +47,11 @@ DeepSeek V4.1 (listing audits; 12-04). The listing audit they held is complete (
 
 ## Current state (keep this true)
 
+- **Coverage (2026-12-23):** the name table is not every function. 579 `main.dol` functions it
+  never listed now have bodies (`src/subsystems/fill_*.rs`, 1-1 gate passed with them, 23,620
+  native bodies); the only `main.dol` addresses left without one are register-level routines
+  (exception vectors, context and register-save helpers, two start-up tables). About 12,400 REL
+  functions reached only through tables had none either; they are being written (Holding).
 - **Readable Rust (2026-12-23):** no function in `src/` is named only by its address, and every
   name-table address has a body. 24,972 functions were named: 14,546 from evidence (symbols,
   vtables, state tables) and 10,426 read from their bodies. The second kind are listed in
@@ -325,6 +330,12 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+
+- **2026-12-23, Claude on TRI-BEAST:** coverage check against the binaries, not the name table:
+  579 `main.dol` functions had no body (written, gated, pushed). Five bodies copied guest memory
+  with host pointers (`core::ptr::copy_nonoverlapping`); they now call the game's `memcpy`. Check
+  for that in new bodies. The REL modules were short by 12,415 functions, about two fifths of
+  their instructions; claimed under Holding.
 
 - **2026-12-23, Claude on TRI-BEAST (orchestrator):** the readable-Rust round is finished for game
   code and SDK libraries. Every one of the 25,006 address-only functions is named and raw offsets
