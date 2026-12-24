@@ -243,8 +243,11 @@ pub fn with_guest_runtime<T>(
     runtime: &mut (dyn GuestRuntime + 'static),
     f: impl FnOnce() -> T,
 ) -> T {
-    ACCESSES.with(|a| a.set(0));
-    with_guest_context(GuestContext::Runtime(NonNull::from(runtime)), f)
+    // A body can run inside another's guest call: the outer count goes on after.
+    let outer = ACCESSES.with(|a| a.replace(0));
+    let result = with_guest_context(GuestContext::Runtime(NonNull::from(runtime)), f);
+    ACCESSES.with(|a| a.set(outer));
+    result
 }
 
 #[cfg(feature = "guest-memory")]
@@ -572,18 +575,30 @@ fn frame_base() -> u32 {
 fn access_guest_runtime<T>(
     run: impl FnOnce(&mut dyn GuestRuntime) -> Result<T, String>,
 ) -> Result<T, String> {
+    /// Puts the scope back when the operation returns or unwinds.
+    struct Lent<'a>(&'a RefCell<Option<GuestContext>>, NonNull<dyn GuestRuntime>);
+    impl Drop for Lent<'_> {
+        fn drop(&mut self) {
+            self.0.replace(Some(GuestContext::Runtime(self.1)));
+        }
+    }
     count_access();
     flush_guest_locals();
     let result = GUEST_CONTEXT.with(|slot| {
         let mut active = slot
             .try_borrow_mut()
             .map_err(|_| "guest runtime is already in use")?;
-        let Some(GuestContext::Runtime(runtime)) = active.as_mut() else {
+        let Some(GuestContext::Runtime(runtime)) = *active else {
             return Err("guest runtime is not in scope".into());
         };
-        // SAFETY: the scope owns the exclusive reference and the slot
-        // remains borrowed until the operation returns.
-        run(unsafe { runtime.as_mut() })
+        // The slot is empty until the operation returns, so nothing can
+        // reach the runtime through it meanwhile; a guest call that comes
+        // to another body opens that body's own scope in it.
+        *active = None;
+        drop(active);
+        let mut lent = Lent(slot, runtime);
+        // SAFETY: the scope owns the exclusive reference, lent out here alone.
+        run(unsafe { lent.1.as_mut() })
     });
     // The guest ran: any local it can see may have changed.
     bump_guest_epoch();

@@ -17260,10 +17260,36 @@ pub fn all_bodies() -> Vec<TableBody> {
     out.into_values().collect()
 }
 
+/// Left to the original in direct mode, where the body has the live machine.
+const DIRECT_ORIGINAL: &[u32] = &[
+    // The entry point sets up the stack and small-data registers.
+    0x8000_4050,
+    // `OSGetTick` (`mftb r3; blr`) has an empty body that returns nothing:
+    // every wait on the time base would see it stand still.
+    0x801B_5FA0,
+    // Switches to another thread from an interrupt handler's frame, which
+    // then never returns.
+    0x801B_50D0,
+    // Fault or run away when run live, though lockstep passes them; not yet
+    // diagnosed: the stream mount switch, two archive helpers (one a square
+    // root), the game key read and the LZ decompressor.
+    0x802B_A710, 0x802B_91D0, 0x802B_E470, 0x800B_5C60, 0x801D_6B60,
+    // These sleep until a later field on every call or nearly so, and the
+    // host gets a field back only when the outermost body returns:
+    // OSReceiveMessage, OSSleepThread, VIWaitForRetrace, GXDrawDone, the
+    // frame loop around them and what waits for a file.
+    0x801B_24C0, 0x801B_5C90, 0x801B_CCF0, 0x801C_4EA0,
+    0x8000_7010, 0x800B_64E0, 0x800D_0610, 0x800E_46E0, 0x800E_4E40,
+    0x8015_B960, 0x8016_2120, 0x8016_2BB0, 0x8016_2E10, 0x8016_F220,
+    0x8027_83C0, 0x802B_B660, 0x802B_D310, 0x802B_D4A0, 0x802D_41D0,
+];
+
 /// Registers the switched bodies when `NSMBW_RUST_BODIES` is `1` (lockstep:
 /// the original runs, the body is validated against it), `accounted` (the body
 /// runs, cycles come from the shadow original) or `direct` (the body runs with
-/// no accounting). `NSMBW_RUST_BODIES_VALIDATE` sets how many calls are
+/// no accounting; `NSMBW_RUST_BODIES_CYCLES` charges it that many cycles for
+/// each guest memory access, 0 unless set; `NSMBW_RUST_BODIES_NEST=1` also runs
+/// the bodies that other bodies call, where otherwise the original runs). `NSMBW_RUST_BODIES_VALIDATE` sets how many calls are
 /// validated per body in lockstep, or accounted in all (default 16). Otherwise
 /// does nothing, so the default
 /// port is unchanged.
@@ -17276,7 +17302,12 @@ pub fn install(system: &mut System) {
     match mode.as_str() {
         "1" => system.set_native_lockstep(true, budget),
         "accounted" => system.set_native_accounted(true, budget),
-        "direct" => system.set_native_lockstep(false, 0),
+        "direct" => {
+            system.set_native_lockstep(false, 0);
+            let cycles = std::env::var("NSMBW_RUST_BODIES_CYCLES").ok().and_then(|v| v.parse().ok());
+            system.set_native_direct_cycles(cycles.unwrap_or(0));
+            system.set_native_direct_nest(std::env::var_os("NSMBW_RUST_BODIES_NEST").is_some());
+        }
         _ => return,
     }
     for &(addr, body, kind) in HAND {
@@ -17294,7 +17325,7 @@ pub fn install(system: &mut System) {
     // Addresses to leave out (hex, comma-separated), e.g. one that hangs.
     let skip = std::env::var("NSMBW_RUST_BODIES_SKIP").unwrap_or_default();
     let skipped = |addr: u32| {
-        skip.split(',').any(|s| u32::from_str_radix(s.trim().trim_start_matches("0x"), 16).ok() == Some(addr))
+        (mode == "direct" && DIRECT_ORIGINAL.contains(&addr)) || skip.split(',').any(|s| u32::from_str_radix(s.trim().trim_start_matches("0x"), 16).ok() == Some(addr))
     };
     // Bisecting a run: `NSMBW_RUST_BODIES_MIN`/`_MAX` (hex) keep only the bodies
     // in that address range. Short enough for the environment, unlike a set.

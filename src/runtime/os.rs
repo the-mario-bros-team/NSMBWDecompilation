@@ -4076,7 +4076,7 @@ pub unsafe fn init_thread_system() {
 // unknown: `0x801acf10` reads the current stack pointer; its exact SDK
 // name is not recovered. The returned value bounds the boot-stack clear.
     let stack_pointer = call0_ret(0x801a_cf10) as usize;
-    let mut p = OSThread::at(CURRENT_THREAD as usize).stack_start() as usize + 4;
+    let mut p = OSThread::at(read_u32(CURRENT_THREAD) as usize).stack_start() as usize + 4;
     while p < stack_pointer {
         write_u32(p, 0);
         p += 4;

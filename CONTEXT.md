@@ -41,9 +41,6 @@ claims are released. Still held:
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
 - Claude (mothymoss), since 2026-12-23: offline Phase 4 native readers: `crates/game-files` (course, tileset, message and other game files, sound archive, fonts), `crates/gx/src/brres/` (skinning and all animation kinds), and `scripts/scenes/d.txt` and `e.txt`. Also since 2026-12-24: writing the state functions that have no body yet, and checking names and doc comments of `src/` against the listings.
 
-- Claude (TRI-BEAST), since 2026-12-24: the all-Rust "direct" mode (`NSMBW_RUST_BODIES=direct`): why it is slow
-  and making it run; `run_native` and the guest-call path in `crates/hle-os/src/lib.rs`.
-
 - Free-AI worker (FreeLLMAPI + Aider on Jett's PC, branch `free-ai`), since 2026-12-19: only the rows in `docs/free-ai/queue.tsv` (today: readability-only passes over the untabled `src/subsystems/` bodies), one function per commit, each checked by a `-Set` lockstep run; reaches `rust-guest-memory` only by a merge after a full gate. How it works: `docs/free-ai/PLAN.md`. If you claim `src/subsystems/`, the worker drops those rows on its next run.
 - Ryan's AI, since 2026-12-19: Phase 2 Scenes C lockstep sweep (`scripts/scenes/c.txt`: `mp-free`, `mp-coin`, `wm-2..wm-9` press scripts and any unheld failures found) and `README.md` progress refresh.
 
@@ -401,6 +398,26 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   starting with the bodies that fail on every run from the snapshot, and the 24 that crash or hang.
   Not gated.
 
+- **2026-12-24, Claude on TRI-BEAST (the all-Rust direct mode):** it was not slow, it was dead, and
+  the batch 5 note's "zero-cycle bodies" reading below is wrong. A body's guest call went through the
+  between-fields host path, which undid its `mtmsr` and SPR writes (`OSDisableInterrupts` had no
+  effect), so boot panicked into `PPCHalt`: 29.2B instructions in 493 s for 600 fields, against 4.4 s
+  interpreted. Now the call runs on the live thread. 600 fields of 1-1 take 6 s; the whole level takes
+  421 s against 373 s interpreted (run side by side), with Mario ending at the same spot and no panics.
+  Cycle charging is not needed (`NSMBW_RUST_BODIES_CYCLES` charges per guest memory access, off by
+  default). It is still not the original: field hashes differ from the
+  interpreter's because bodies take no guest time (at field 600, about 400 bytes outside thread
+  stacks differ). Left open:
+  - `DIRECT_ORIGINAL` (`crates/native-hooks`) lists what direct mode leaves to the original: the
+    entry point, `__OSReschedule`, functions that sleep over a field, and five bodies that fault or
+    run away when live though lockstep passes them (`0x802BA710`, `0x802B91D0`, `0x802BE470`,
+    `0x800B5C60`, `0x801D6B60`). Not diagnosed.
+  - `OSGetTick` (`0x801B5FA0`) has an empty body (the decompiler dropped `mftb`). A `()` body that
+    owes a return value is invisible to lockstep and wrong in direct mode.
+  - `init_thread_system` zeroed all of MEM1 (it read the stack end of the current-thread slot, not of
+    the thread). Fixed; 1-1's lockstep never calls it.
+  - `NSMBW_RUST_BODIES_NEST=1` also runs bodies called from other bodies. It is off by default: it
+    reaches many bodies nothing has proved, and boot does not finish with it.
 - **2026-12-24, Claude on TRI-BEAST:** at the owner's request, refreshed the progress figures in
   `README.md` on `main` (the project site is built from it); no code went to `main`. Ryan's AI: the
   branch README is still yours. The Super Guide runs now go three courses at a time. Commit with an
