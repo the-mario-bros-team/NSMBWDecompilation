@@ -12198,7 +12198,7 @@ pub unsafe fn nw4r_ef_emitter_initialize(this: usize, descriptor: usize, param_3
     }
     Nw4rEfParticleManager::at(node as usize).set_unk_89(param_4);
 
-    let callback = platform::read_u32(Nw4rEfEffect::at(descriptor).unk_9c() as usize) as usize;
+    let callback = Nw4rEfEffect::at(descriptor).unk_9c() as usize;
     call_vtable2_ret(callback, 0x08, descriptor as u32, node);
 
     1
