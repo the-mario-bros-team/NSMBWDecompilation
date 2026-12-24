@@ -131338,7 +131338,8 @@ unsafe fn n_80c2ae10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::en_boss_01::step_through_virtual_80c2ae10(gprs[3] as usize) as u32
+        nsmbw::rel_fill::en_boss_01::step_through_virtual_80c2ae10(gprs[3] as usize);
+        0
     })
 }
 
@@ -206190,7 +206191,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x80C2_AB40, 4, 0x2AA50, n_80c2ab40, Kind::Word),
     (0x80C2_AC40, 4, 0x2AB50, n_80c2ac40, Kind::Word),
     (0x80C2_AC50, 4, 0x2AB60, n_80c2ac50, Kind::Void),
-    (0x80C2_AE10, 4, 0x2AD20, n_80c2ae10, Kind::Word),
+    (0x80C2_AE10, 4, 0x2AD20, n_80c2ae10, Kind::Void),
     (0x80C2_B880, 4, 0x2B790, n_80c2b880, Kind::Void),
     (0x80C2_B890, 4, 0x2B7A0, n_80c2b890, Kind::Word),
     (0x80C2_BA30, 4, 0x2B940, n_80c2ba30, Kind::Word),

@@ -8292,12 +8292,200 @@ pub unsafe fn call_80c512f0_80c50be0(this: usize) {
 /// # Original (untabled)
 /// - Address: `0x80C50C30` (`d_en_bossNP`), 1284 bytes.
 pub unsafe fn call_slot_80c6c430_80c50c30(this: usize) -> u32 {
-    let field_24 = read_u32(this + 0x24);
-    let _ = read_u32(0x8042_A284);
-    if field_24 <= 0x10 {
-        let method = read_u32(((field_24 << 2).wrapping_add(platform::rel(0x80C6_C430u32))) as usize) as usize;
-        let result = call3(method, this as u32, method as u32, platform::rel(0x80C5_92A0u32));
-        return result;
+    // A `switch` on the step word at `+0x24` (jump table `0x80C6C430`); only
+    // the last step reports completion.
+    let owner = this as u32;
+    let demo = read_u32(0x8042_A284) as usize;
+    let body = || read_u32(this + 0x8) as usize;
+    let param = |offset: u32| platform::rel(0x80C6_C194 + offset) as usize;
+    let param_f32 = |offset: u32| read_f32(param(offset));
+    let param_s16 = |offset: u32| read_u16(param(offset)) as i16 as i32 as u32;
+    let goto = |step: u32| write_u32(this + 0x24, step);
+    let timer_done = |frames: u32| {
+        call2(platform::rel(0x80C5_17B0u32) as usize, owner, frames) != 0
+    };
+    let find_target = || call2(0x8016_2D50, 644, 0) as usize;
+    // Points the demo camera record at the position kept at `+0x38`.
+    let watch = |mode: u32, target: u32| {
+        write_u32(demo + 0x604, mode);
+        write_u32(demo + 0x5F4, target);
+        write_u32(demo + 0x5F0, 0);
+        write_u8(demo + 0x624, 0);
+        write_u32(demo + 0x608, 0);
+    };
+    let take_target_position = || {
+        let target = find_target();
+        for axis in 0..3 {
+            let value = read_f32(target + 0xAC + axis * 4);
+            write_f32(this + 0x38 + axis * 4, value);
+        }
+    };
+    let jump = |position: u32, frames: u32, extra: u32, speed: f32, x: f32, y: f32| {
+        platform::guest_fn!(0x800F_69F0u32, fn(u32, u32, u32, u32, u32, f32, f32, f32))(
+            body() as u32,
+            position,
+            0,
+            frames,
+            extra,
+            speed,
+            x,
+            y,
+        );
+    };
+    match read_u32(this + 0x24) {
+        1 => {
+            let position = platform::GuestLocal::at_frame(0x38, [0.0f32; 3]);
+            call3(platform::rel(0x80C5_1430u32) as usize, position.as_ptr() as u32, owner, 0);
+            let scale = read_f32(body() + 0x658);
+            jump(
+                position.as_ptr() as u32,
+                param_s16(0x234),
+                0x8037_7DE0,
+                param_f32(0x230),
+                param_f32(0x238) * scale,
+                param_f32(0x23C) * scale,
+            );
+            goto(2);
+        }
+        2 => {
+            if call1(0x800F_6AB0, body() as u32) != 0 {
+                goto(13);
+            }
+        }
+        5 => {
+            if !timer_done(param_s16(0x20C)) {
+                return 0;
+            }
+            let height = param_f32(0x0) + param_f32(0x4);
+            let point = platform::GuestLocal::at_frame(0x44, [0.0f32; 3]);
+            platform::guest_fn!(0x8010_6B40u32, fn(u32, u32, f32))(
+                point.as_ptr() as u32,
+                read_u32(this + 0xC),
+                height,
+            );
+            let object = body();
+            let delta_x = read_f32(point.as_ptr() as usize) - read_f32(object + 0xAC);
+            let delta_z = read_f32(point.as_ptr() as usize + 8) - read_f32(object + 0xB4);
+            let angle = platform::guest_fn!(0x8016_11C0u32, fn(f32, f32) -> u32)(delta_x, delta_z);
+            let turn = i32::from(angle as u16 as i16) - i32::from(read_u16(body() + 0x102) as i16);
+            let frames = i32::from(read_u16(param(0x20E)) as i16);
+            goto(6);
+            write_u16(this + 0x34, turn.checked_div(frames).unwrap_or(0) as u16);
+        }
+        6 => {
+            if timer_done(param_s16(0x20E)) {
+                goto(7);
+            }
+            let step = read_u16(this + 0x34) as i16 as i32 as u32;
+            call3(0x800F_64C0, body() as u32, step, 1);
+        }
+        7 => {
+            if timer_done(param_s16(0x214)) {
+                goto(8);
+            }
+        }
+        8 => {
+            let half = i32::from(read_u16(param(0x20E)) as i16) / 2;
+            if timer_done(half as u32) {
+                goto(9);
+                take_target_position();
+                watch(2, (this + 0x38) as u32);
+                call2(platform::rel(0x8078_B120u32) as usize, body() as u32, 1);
+            }
+        }
+        9 => {
+            if call2(platform::rel(0x80C5_1310u32) as usize, owner, 0) != 0 {
+                goto(10);
+                call2(platform::rel(0x8078_B120u32) as usize, body() as u32, 1);
+            }
+            let target = find_target();
+            let object = body();
+            for axis in 0..3 {
+                let delta = read_f32(target + 0xAC + axis * 4) - read_f32(object + 0xAC + axis * 4);
+                write_f32(this + 0x44 + axis * 4, delta);
+            }
+            call2(0x800F_6410, object as u32, (this + 0x44) as u32);
+        }
+        10 => {
+            let target = find_target();
+            let position = platform::GuestLocal::at_frame(
+                0x08,
+                [
+                    read_f32(target + 0xAC),
+                    read_f32(target + 0xB0),
+                    read_f32(target + 0xB4),
+                ],
+            );
+            let scale = read_f32(body() + 0x658);
+            jump(
+                position.as_ptr() as u32,
+                param_s16(0x220),
+                (this + 0x44) as u32,
+                param_f32(0x21C),
+                param_f32(0x224) * scale,
+                param_f32(0x228) * scale,
+            );
+            goto(11);
+        }
+        11 => {
+            if call1(0x800F_6AB0, body() as u32) != 0 {
+                goto(12);
+                write_u8(body() + 0x124, 0);
+                watch(7, (this + 0x38) as u32);
+            }
+        }
+        12 => {
+            if read_u32(demo + 0x5F4) == 0 {
+                goto(16);
+            }
+        }
+        13 => {
+            let table = |offset: u32| read_f32(platform::rel(0x80C5_92A0 + offset) as usize);
+            platform::guest_fn!(platform::rel(0x8078_B1D0u32), fn(u32, u32, f32, f32, f32))(
+                body() as u32,
+                0,
+                table(0x4),
+                table(0x8),
+                table(0x0),
+            );
+            goto(15);
+            let object = body() as u32;
+            let made = call7(
+                0x8010_5410,
+                read_u32(0x8042_A27C),
+                75,
+                0,
+                object + 0x1A4,
+                platform::rel(0x80C6_C420u32) as u32,
+                1,
+                1,
+            );
+            write_u32(this + 0x5C, made);
+        }
+        14 => {
+            let landed = call2(platform::rel(0x8078_B330u32) as usize, body() as u32, 0);
+            if landed != 0 && read_u32(demo + 0x5F4) == 0 && timer_done(70) {
+                goto(12);
+                watch(7, (this + 0x38) as u32);
+            }
+            let object = body();
+            if read_u8(object + 0x124) != 0
+                && call2(platform::rel(0x8078_B330u32) as usize, object as u32, 0) != 0
+            {
+                call1(platform::rel(0x80C5_17F0u32) as usize, owner);
+                call1(platform::rel(0x8077_0AA0u32) as usize, 0);
+                write_u8(body() + 0x124, 0);
+            }
+        }
+        15 => {
+            if timer_done(param_s16(0x212)) {
+                take_target_position();
+                watch(2, (this + 0x38) as u32);
+                goto(14);
+            }
+        }
+        16 => return 1,
+        _ => {}
     }
     0
 }
