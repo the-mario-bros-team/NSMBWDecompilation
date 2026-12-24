@@ -12679,12 +12679,14 @@ pub unsafe fn da_pl_base_check_disp_over(player: usize) {
         if ceiling < crate::game::layouts::DBaseActor::at(player as usize).pos().y() {
             crate::game::layouts::DBaseActor::at(player as usize).pos().set_y(ceiling);
         }
-        da_pl_base_under_over_check(player);
+        // The direct Rust callees run one original frame lower, as the `bl`s did:
+        // a sound helper under them keeps a stack local's address in `0x8042AF7C`.
+        platform::in_frame(0x8005_5DB0, || da_pl_base_under_over_check(player));
         // unknown: 0x80056620 refreshes the model effect state; 0x80055FF0
         // closes the frame's edge update. Both are untranslated.
         platform::call1(0x8005_6620, player as u32);
         crate::game::layouts::DaPlBase::at(player as usize).set_unk_3b0(0);
-        da_pl_base_set_bg_damage(player);
+        platform::in_frame(0x8005_5620, || da_pl_base_set_bg_damage(player));
     }
     platform::call1(0x8005_5FF0, player as u32);
 }
