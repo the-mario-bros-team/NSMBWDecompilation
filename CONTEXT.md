@@ -365,6 +365,16 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
 
 ## Handoff log (newest first)
 
+- **2026-12-24, Claude (mothymoss), running the port on a USA revision 2 disc (for the `hle-os` /
+  `native-hooks` holder):** REL bodies are installed at revision 1 offsets with no translation. On revision 2
+  `d_basesNP` text is 0x30 shorter (one function at offset `0x3D2C0`), so in a seeded 1-1 run 101 bodies
+  behind it failed lockstep (318 calls), none for another reason found; no `main.dol` body failed, and the
+  98 RAM hashes equal an original-only run of the same disc. Suggested: translate module 2, section 1 with
+  `game_version::translate` where `resolve_rel_address_in_memory` resolves it (bodies and `platform::rel`
+  calls both), and leave out the body at `0x8063D3B0`. Not built. Also: an extraction with no `bca.bin`
+  stops at boot, because the disc BCA read answers with a drive error. `0x80161390` and `0x800B2F00`
+  are registered `Void` although they return a float.
+
 - **2026-12-24, Claude (mothymoss):** pushed, checked offline only (no replay): the `disasm-ppc.js` dot
   fix, scene lists `scripts/scenes/e.txt` and `d.txt` (never run), readers `crates/game-files` and
   `crates/gx/src/brres/` (unit tests; not wired in), and doc comment corrections. This PC has a USA
