@@ -13,7 +13,7 @@ use crate::game::stage::*;
 // 0x800C0AE0
 // ---------------------------------------------------------------------------
 
-/// Resets the lift cell palette and its layer modes, then flags the table.
+/// Sets up a set of lights: resets the lights and their modes, then flags the set.
 ///
 /// The first palette entry becomes the neutral `0x80/0x80/0x80/0xFF` colour.
 /// Layers `0..8` are set to mode `-1` and layer `0` is then set to mode `0`;
@@ -86,7 +86,7 @@ pub unsafe fn d_light_init() -> u32 {
 // 0x800C0BF0
 // ---------------------------------------------------------------------------
 
-/// Positions one lift cell and applies the three orientation setters.
+/// Sets up one distant light: its position and direction.
 ///
 /// The index is bounds-checked against the table count at `+0`; the cell is
 /// `*(table + 4) + index * 0x44`. The key word is stored first, then the
@@ -160,7 +160,7 @@ pub unsafe fn d_light_set_far_light(index: i32, key: u32, vector: usize) -> u32 
 // 0x800C0CF0
 // ---------------------------------------------------------------------------
 
-/// Writes one palette entry of the lift cell table.
+/// Writes one ambient colour of a light set.
 ///
 /// The index is bounds-checked against the count at `+0`; the destination is
 /// `*(table + 8) + index * 4` and receives the four bytes of `colour` in order.

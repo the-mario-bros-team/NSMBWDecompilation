@@ -49,7 +49,8 @@ pub unsafe fn camera_mode_flag() -> u8 {
     read_u8(CAMERA_FLAG_B0)
 }
 
-/// Tests whether the camera mode byte is in `0x20..=0x30`.
+/// Is the current zone dark (darkness number at `+0x20` of the mask manager in
+/// `0x20..=0x30`)?
 ///
 /// # Original
 /// - Ghidra: `FUN_800cd250` at `0x800CD250` (108 bytes)
@@ -84,7 +85,8 @@ pub unsafe fn camera_mode_is_mid() -> u32 {
     0
 }
 
-/// Tests whether the camera mode byte is in `0x10..=0x1F`.
+/// Is the current zone a dim cave (darkness number at `+0x20` of the mask manager
+/// in `0x10..=0x1F`, or `0x30`)?
 ///
 /// # Original
 /// - Ghidra: `FUN_800cd2c0` at `0x800CD2C0` (108 bytes)
@@ -156,7 +158,8 @@ pub unsafe fn camera_byte_b2() -> u8 {
     read_u8(CAMERA_BYTE_B2)
 }
 
-/// Returns camera global `0x803178B8` as a float.
+/// Size of a player's circle of light in a dark zone, first value (`0x803178B8`,
+/// used while walking).
 ///
 /// # Original
 /// - Ghidra: `FUN_800cd360` at `0x800CD360` (16 bytes)
@@ -175,7 +178,8 @@ pub unsafe fn camera_f32_b8() -> f32 {
     read_f32(CAMERA_F32_B8)
 }
 
-/// Returns camera global `0x803178BC` as a float.
+/// Size of a player's circle of light in a dark zone, second value (`0x803178BC`,
+/// used while running).
 ///
 /// # Original
 /// - Ghidra: `FUN_800cd370` at `0x800CD370` (16 bytes)

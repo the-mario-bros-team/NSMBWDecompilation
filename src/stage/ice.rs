@@ -4491,7 +4491,7 @@ pub unsafe fn da_ice_check_player_in(this: usize) -> u32 {
     0
 }
 
-/// Sweeps the balloon's X/Z box with `16.0`-spaced ground probes.
+/// Is there ground inside the ice block? Tests points `16.0` apart across it.
 ///
 /// Starting at `+0xB0 + +0x5B8 - 4.0` and stepping down by `16.0`, each row
 /// probes the X range `+0xAC +- (0.5 * +0x5B4 - 4.0)` in `16.0` steps and then

@@ -857,7 +857,8 @@ pub unsafe fn da_far_bg_init_bg_data(object: usize) {
     crate::platform::in_frame(0x8011_A1E0, || da_far_bg_calc_model_base_pos(object));
 }
 
-/// Marks the `A..F` tile flags of both players from the archive name list.
+/// Sets one bit per letter `A..F` for the background model's nodes whose names
+/// start with `Scroll`.
 ///
 /// Walks every child of the layout archive, resolves its name through
 /// `0x802DF098` and, for the single-letter names `A..F`, sets the matching bit
@@ -965,7 +966,7 @@ pub unsafe fn da_far_bg_calc_scale(object: usize) {
     base_actor.scale().set_y(y - ((y - one) as f64 * factor) as f32);
 }
 
-/// Matches a six-float tile span against the `0x802F8FF0` record.
+/// Hides the model nodes that lie outside the view box.
 ///
 /// For every child handle of the `0x80168400` list, compares the two
 /// three-float spans at `+0x44` and `+0x50`; when they differ, builds a
@@ -1278,7 +1279,7 @@ pub unsafe fn da_far_bg_calc_model_base_pos(object: usize) {
     platform::call3(routine, object as u32, *columns, *rows);
 }
 
-/// Rebuilds the eight road quads of the background actor.
+/// Calculates how far the far background has scrolled.
 ///
 /// Reads the scene centre into a local pair through `0x80119140`, then derives
 /// the X (`local_30`) from the camera/scene height when the game mode is below
@@ -1522,7 +1523,7 @@ pub unsafe fn da_far_bg_update_anim(this: usize) {
     }
 }
 
-/// Rebuilds the balloon quad from the scene's half extents.
+/// Builds the view box of the far background from the camera and the picture size.
 ///
 /// The quad's four corners are `(-0.5 * scene[+0x40], +0.5 * -scene[+0x40],
 /// +0.5 * scene[+0x44], -0.5 * scene[+0x44])` with scale `1.0` and far plane

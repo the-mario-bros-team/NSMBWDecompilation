@@ -2116,7 +2116,8 @@ pub unsafe fn level_effect_create_effect_8016d280(
     true
 }
 
-/// Unlinks a layout from the global registry at `0x80377B1C`.
+/// Takes a held or following effect out of the list at `0x80377B1C`. An owner that
+/// dies without this leaves a pointer behind.
 ///
 /// The guard is `+0x11C != 0`. The two link words are at `+0x114` (previous)
 /// and `+0x118` (next); the registry sentinel is `0x80377B1C`, the tail is

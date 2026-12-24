@@ -536,7 +536,7 @@ pub unsafe fn tarzan_ivy_advance_point_token(this: usize) {
     }
 }
 
-/// Advances the four-player result tally and the shared counter wheel.
+/// Swinging vine: tracks the players on it and its shaking.
 ///
 /// Phase 1 claims one of the sixteen `+0x514` popup slots for each of the four
 /// `+0x4E4` request rows whose kind byte is `0..3` and differs from its previous

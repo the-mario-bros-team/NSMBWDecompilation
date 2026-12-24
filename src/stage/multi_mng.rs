@@ -122,7 +122,7 @@ pub unsafe fn d_multi_mng_init_stage(this: usize) {
 // 0x800CE8C0
 // ---------------------------------------------------------------------------
 
-/// Draws the score-popup marker at the camera's biased position.
+/// Plays sound `183` (the clap) at the middle of the camera's view.
 ///
 /// The camera owner at `r13-0x5880` supplies `+0x38`/`+0x3C` (position) and
 /// `+0x40`/`+0x44` (step). The point is `x + step_x * k` and
