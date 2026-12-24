@@ -223973,7 +223973,7 @@ mod tests {
     }
 
     #[test]
-    fn d_ac_py_key_c_layout() {
+    fn d_ac_py_key_c_view_layout() {
         assert_eq!(DAcPyKeyC::OFFSET_UNK_0, 0x0);
     }
 
@@ -224306,7 +224306,7 @@ mod tests {
     }
 
     #[test]
-    fn d_actor_state_c_layout() {
+    fn d_actor_state_c_view_layout() {
         assert_eq!(DActorStateC::OFFSET_UNK_398, 0x398);
         assert_eq!(DActorStateC::OFFSET_UNK_39C, 0x39c);
         assert_eq!(DActorStateC::OFFSET_UNK_3A0, 0x3a0);
@@ -224742,7 +224742,7 @@ mod tests {
     }
 
     #[test]
-    fn d_kinopio_mdl_c_layout() {
+    fn d_kinopio_mdl_c_view_layout() {
         assert_eq!(DKinopioMdlC::OFFSET_UNK_0, 0x0);
     }
 
@@ -224771,7 +224771,7 @@ mod tests {
     }
 
     #[test]
-    fn d_lift_appear_c_layout() {
+    fn d_lift_appear_c_view_layout() {
         assert_eq!(DLiftAppearC::OFFSET_UNK_0, 0x0);
     }
 
@@ -224784,7 +224784,7 @@ mod tests {
     }
 
     #[test]
-    fn d_mario_mdl_c_layout() {
+    fn d_mario_mdl_c_view_layout() {
         assert_eq!(DMarioMdlC::OFFSET_UNK_0, 0x0);
     }
 
@@ -224939,7 +224939,7 @@ mod tests {
     }
 
     #[test]
-    fn d_stock_item_c_layout() {
+    fn d_stock_item_c_view_layout() {
         assert_eq!(DStockItemC::OFFSET_UNK_278, 0x278);
         assert_eq!(DStockItemC::OFFSET_UNK_27C, 0x27c);
     }
@@ -225059,7 +225059,7 @@ mod tests {
     }
 
     #[test]
-    fn da_block_taru_c_layout() {
+    fn da_block_taru_c_view_layout() {
         assert_eq!(DaBlockTaruC::OFFSET_UNK_690, 0x690);
     }
 
@@ -225111,7 +225111,7 @@ mod tests {
     }
 
     #[test]
-    fn da_en_hatena_balloon_c_layout() {
+    fn da_en_hatena_balloon_c_view_layout() {
         assert_eq!(DaEnHatenaBalloonC::OFFSET_UNK_760, 0x760);
         assert_eq!(DaEnHatenaBalloonC::OFFSET_UNK_764, 0x764);
         assert_eq!(DaEnHatenaBalloonC::OFFSET_UNK_768, 0x768);
@@ -225126,7 +225126,7 @@ mod tests {
     }
 
     #[test]
-    fn da_en_obj_coin_block_c_layout() {
+    fn da_en_obj_coin_block_c_view_layout() {
         assert_eq!(DaEnObjCoinBlockC::OFFSET_UNK_704, 0x704);
         assert_eq!(DaEnObjCoinBlockC::OFFSET_UNK_708, 0x708);
     }
@@ -225173,13 +225173,13 @@ mod tests {
     }
 
     #[test]
-    fn da_en_pata_block_c_layout() {
+    fn da_en_pata_block_c_view_layout() {
         assert_eq!(DaEnPataBlockC::OFFSET_UNK_88C, 0x88c);
         assert_eq!(DaEnPataBlockC::OFFSET_UNK_890, 0x890);
     }
 
     #[test]
-    fn da_en_rail_poly_child_c_layout() {
+    fn da_en_rail_poly_child_c_view_layout() {
         assert_eq!(DaEnRailPolyChildC::OFFSET_UNK_704, 0x704);
         assert_eq!(DaEnRailPolyChildC::OFFSET_UNK_708, 0x708);
     }
@@ -226129,7 +226129,7 @@ mod tests {
     }
 
     #[test]
-    fn da_ply_ice_c_layout() {
+    fn da_ply_ice_c_view_layout() {
         assert_eq!(DaPlyIceC::OFFSET_UNK_4FC, 0x4fc);
     }
 
@@ -226545,7 +226545,7 @@ mod tests {
     }
 
     #[test]
-    fn s_state_method_c_layout() {
+    fn s_state_method_c_view_layout() {
         assert_eq!(SStateMethodC::OFFSET_UNK_0, 0x0);
     }
 
@@ -289194,7 +289194,7 @@ mod tests {
     }
 
     #[test]
-    fn da_copy_right_c_layout() {
+    fn da_copy_right_c_view_layout() {
         assert_eq!(DaCopyRightC::OFFSET_UNK_60, 0x60);
         assert_eq!(DaCopyRightC::OFFSET_UNK_3EC, 0x3ec);
     }
