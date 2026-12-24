@@ -214,6 +214,14 @@ struct Glyph {
     picture: bool,
 }
 
+/// The top-left texel of the `cell`th glyph of a sheet, `per_row` cells of
+/// `w` x `h` to a row: cells are a texel apart and the first is at (1, 1).
+/// `ResFontBase::GetGlyphFromIndex` (0x8022C1F0) computes this, and
+/// `CharWriter::PrintGlyph` (0x8022D720) samples from it unadjusted.
+pub(super) fn cell_origin(cell: u32, per_row: u32, w: u32, h: u32) -> (u32, u32) {
+    ((cell % per_row) * (w + 1) + 1, (cell / per_row) * (h + 1) + 1)
+}
+
 /// One of the game's BRFNT fonts.
 #[derive(Default)]
 pub struct Font {
@@ -363,8 +371,7 @@ impl Font {
                     let index = index as u32;
                     g.sheet = (index / per_sheet) as u16;
                     let cell = index % per_sheet;
-                    let x = (cell % per_row) * (cw + 1);
-                    let y = (cell / per_row) * (ch + 1);
+                    let (x, y) = cell_origin(cell, per_row, cw, ch);
                     g.u0 = x as f32 / sheet_w as f32;
                     g.v0 = y as f32 / sheet_h as f32;
                     g.u1 = (x + cw) as f32 / sheet_w as f32;
@@ -1542,7 +1549,14 @@ impl Animation {
 
 #[cfg(test)]
 mod tests {
-    use super::list_u8;
+    use super::{cell_origin, list_u8};
+
+    #[test]
+    fn glyph_cells_start_one_texel_in() {
+        assert_eq!(cell_origin(0, 5, 4, 6), (1, 1));
+        assert_eq!(cell_origin(4, 5, 4, 6), (21, 1));
+        assert_eq!(cell_origin(13, 5, 4, 6), (16, 15));
+    }
 
     #[test]
     fn u8_listing_keeps_paths_ranges_and_archive_order() {

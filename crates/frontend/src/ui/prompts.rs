@@ -237,7 +237,8 @@ impl FontPixels {
     fn cell(&self, c: char) -> Option<(usize, usize, usize)> {
         let index = *self.map.get(&u16::try_from(u32::from(c)).ok()?)?;
         let (sheet, at) = (index / self.per_sheet, index % self.per_sheet);
-        Some((sheet, at % self.per_row * (self.cell_w + 1), at / self.per_row * (self.cell_h + 1)))
+        let (x, y) = layout::cell_origin(at as u32, self.per_row as u32, self.cell_w as u32, self.cell_h as u32);
+        Some((sheet, x as usize, y as usize))
     }
 
     /// A cell's pixels on their own (w, h, RGBA).
@@ -425,8 +426,8 @@ impl Prompts {
         let (cw, ch) = (self.picture.cell_w, self.picture.cell_h);
         let mut sheet = Canvas::new(src.w * SCALE, src.h * SCALE);
         // The game's own cells, each made larger on its own.
-        for y in (0..src.h).step_by(ch + 1).take_while(|y| y + ch <= src.h) {
-            for x in (0..src.w).step_by(cw + 1).take_while(|x| x + cw <= src.w) {
+        for y in (1..src.h).step_by(ch + 1).take_while(|y| y + ch <= src.h) {
+            for x in (1..src.w).step_by(cw + 1).take_while(|x| x + cw <= src.w) {
                 let s = SCALE as f32;
                 blit(&mut sheet, src, [x as f32, y as f32, cw as f32, ch as f32], [x as f32 * s, y as f32 * s, cw as f32 * s, ch as f32 * s], [x, y, x + cw, y + ch], None);
             }

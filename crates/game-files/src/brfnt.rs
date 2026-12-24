@@ -173,7 +173,8 @@ impl<'a> Font<'a> {
     }
 
     /// Where a glyph's cell is: its sheet, and the left and top texel. Cells
-    /// are a texel apart, and the first starts at (1, 1).
+    /// are a texel apart, and the first starts at (1, 1) (`GetGlyphFromIndex`,
+    /// 0x8022C1F0).
     pub fn cell(&self, glyph: u16) -> Option<(usize, u32, u32)> {
         let index = usize::from(glyph);
         if index >= self.cells() {
