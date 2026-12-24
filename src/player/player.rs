@@ -26,7 +26,8 @@ use crate::game::layouts::{DAcPy, DActor, DBaseActor, DaPlBase, FBase};
 // ===========================================================================
 // Motion table and controller slot
 // ===========================================================================
-/// Picks the motion/animation table for the actor's current input state.
+/// Returns the table of the player's collision sensor points for his size and
+/// state.
 ///
 /// # Original
 /// - Ghidra: `FUN_80142580` at `0x80142580` (220 bytes)
@@ -97,7 +98,7 @@ pub unsafe fn wm_motion_table(wm: usize) -> usize {
 // ===========================================================================
 // Long animation start/stop
 // ===========================================================================
-/// Starts a long animation on the actor.
+/// Starts the star power on a player for the given number of frames.
 ///
 /// # Original
 /// - Ghidra: `FUN_80145bd0` at `0x80145bd0` (128 bytes)
@@ -141,7 +142,7 @@ pub unsafe fn wm_start_anim(wm: usize, immediate: u32, anim_id: u32) {
     }
 }
 
-/// Stops the actor's long animation and releases the shared audio state.
+/// Ends the player's star power.
 ///
 /// # Original
 /// - Ghidra: `FUN_80145c50` at `0x80145c50` (104 bytes)
@@ -296,7 +297,7 @@ pub unsafe fn wm_actor_reset_effects(actor: usize) {
     }
 }
 
-/// Drives the long-animation frame counters and shared audio.
+/// Counts the player's star timer down and ends the star when it runs out.
 ///
 /// Calls controller vtable slot `+0x4C` unconditionally. When `+0x1070` is
 /// zero it calls actor vtable slot `+0x3E4`. Otherwise it copies the actor's
@@ -420,7 +421,7 @@ pub unsafe fn wm_set_scale_constants(actor: usize) {
     crate::game::layouts::DActor::at(actor as usize).visible_size().set_y(f32::from_bits(RecScaleConstants::at(SCALE_CONSTANTS).unk_c()));
 }
 
-/// Points the actor's two animation tables at the per-player bank.
+/// Points the player at his two speed tables, chosen by his power-up (`+0x1090`).
 ///
 /// Reads `0x802F57D0[player] & 0xFF`, multiplies by `0xF0`, and stores
 /// `0x803768B0 + offset` at `+0x1060` and `0x80376928 + offset` at `+0x1064`.
@@ -2065,7 +2066,8 @@ pub unsafe fn wm_spin_timer_value(actor: usize) -> i32 {
     crate::game::layouts::DAcPy::at(actor as usize).unk_2534() as i16 as i32
 }
 
-/// Starts the spin timer and forces the half-spin effect.
+/// Starts the short spin in the air after a shake: sets the timer at `+0x2534` to
+/// `0x1400`.
 ///
 /// Seeds the 16-bit timer at `+0x2534` with `0x1400`, requests animation/state
 /// `0x110`, and, only when [`wm_action_allowed`] accepts, calls the half-spin
@@ -2099,7 +2101,7 @@ pub unsafe fn wm_spin_timer_start(actor: usize) {
     }
 }
 
-/// Advances the 16-bit spin timer by `0x1400` per frame.
+/// One frame of the air spin: adds `0x1400` to the timer at `+0x2534`.
 ///
 /// A zero timer returns immediately. The new value is stored back with 16-bit
 /// wrapping. When the old value was negative and the new one is not, the timer
@@ -2287,7 +2289,8 @@ pub unsafe fn wm_clear_sound_bits(actor: usize) {
     platform::call1(FUN_8004D210, actor as u32);
 }
 
-/// Copies the controller transform into a stack block and submits it.
+/// Brake and turn smoke: takes the position of a joint of the player model and
+/// starts both effects.
 ///
 /// `0x800D5790(controller, buffer, 7)` fills a 20-byte transform from the
 /// controller object, `0x8004CFD0(actor, buffer)` submits it as the actor's
@@ -3465,7 +3468,8 @@ pub unsafe fn wm_landing_speed_scale(actor: usize) {
     platform::call1(FUN_8006CE70, actor as u32);
 }
 
-/// Prepares the spin state: assignment flag, events, mode and timer.
+/// Starts the player's death: takes a life and lets go of what he carries, then
+/// sets the status, events and timer.
 ///
 /// Clears `+0x1554`, sets it to `1` when `0x8005FE30(player_index)` is
 /// non-zero and the global word at `r13-0x59E0` is zero, then posts the
@@ -4004,7 +4008,7 @@ pub unsafe fn wm_landing_setup_speed(actor: usize) {
     crate::game::layouts::DBaseActor::at(actor as usize).angle().set_y((angle as u16) as i16);
 }
 
-/// Reports whether the landing gate is fully open.
+/// May the player go through a door now?
 ///
 /// Four conditions must hold: slot `+0x128` returns non-zero,
 /// `0x8005E890(+0xEA4)` returns non-zero, the `+0x1418` sub-object reports
@@ -8335,8 +8339,7 @@ pub unsafe fn d_ac_py_check_spin_lift_up_reserve(object: usize, target: usize) {
     }
 }
 
-/// Attaches the linked actor to the current state or copies it through
-/// `0x8012E650`.
+/// Lets go of the carried actor, if there is one.
 ///
 /// # Original
 /// - Ghidra: `FUN_8012e5a0` at `0x8012E5A0` (172 bytes)
@@ -10528,7 +10531,7 @@ pub unsafe fn d_ac_py_cc_check_attack(second: usize, first: usize) -> u32 {
     result
 }
 
-/// Submits the special-move layout position for the current slot pair.
+/// Sideways push between two players who touch.
 ///
 /// # Original
 /// - Ghidra: `FUN_80141BF0` at `0x80141BF0` (212 bytes)
@@ -10895,7 +10898,8 @@ pub unsafe fn d_ac_py_max_fall_speed_set(object: usize) {
     crate::game::layouts::DBaseActor::at(object as usize).set_fall_speed_limit(f32::from_bits(value));
 }
 
-/// Attaches the special-move effect for the requested kind.
+/// Starts the glitter that follows the player: after a 1-Up (kind `1`,
+/// `Wm_mr_1upkira`) or a checkpoint (kind `2`, `Wm_mr_flaggetkira`).
 ///
 /// # Original
 /// - Ghidra: `FUN_801435E0` at `0x801435E0` (272 bytes)
@@ -10969,7 +10973,7 @@ pub unsafe fn d_ac_py_set_follow_effect(object: usize, kind: i32) {
     }
 }
 
-/// Updates the attached special-move effect and clears the slot when it ends.
+/// Moves that glitter with the player and clears it when it ends.
 ///
 /// # Original
 /// - Ghidra: `FUN_801436F0` at `0x801436F0` (156 bytes)
@@ -11023,7 +11027,7 @@ pub unsafe fn d_ac_py_update_follow_effect(object: usize) {
     }
 }
 
-/// Runs the special-move action when the variant matches the stored mode.
+/// Damage that does not ask the invulnerability timers.
 ///
 /// # Original
 /// - Ghidra: `FUN_801461D0` at `0x801461D0` (204 bytes)
@@ -11545,7 +11549,8 @@ pub unsafe fn d_ac_py_initialize_state_elec_shock(this: usize) {
     platform::call2(FUN_8005E3B0, (this + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32, 0);
 }
 
-/// Emits the per-player frame with the colour selected by the model byte.
+/// Electric shock effect held at a joint of the player, the small or normal one by
+/// power-up.
 ///
 /// # Original
 /// - Ghidra: `FUN_80137B60` at `0x80137B60` (168 bytes)
@@ -12027,7 +12032,7 @@ pub unsafe fn d_ac_py_finalize_state_balloon(this: usize) {
     );
 }
 
-/// Drives the special-move state machine on `+0x14A4`.
+/// State of a player inside a bubble, stepped by `+0x14A4`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80138A90` at `0x80138A90` (680 bytes)
@@ -12137,7 +12142,8 @@ pub unsafe fn d_ac_py_execute_state_balloon(this: usize) {
     }
 }
 
-/// Re-arms the trick input when the actor is in state 1.
+/// The "Help!" call from inside the bubble: only in step `1`, with `120` frames
+/// between two calls.
 ///
 /// # Original
 /// - Ghidra: `FUN_80138D40` at `0x80138D40` (136 bytes)
@@ -13027,7 +13033,7 @@ pub unsafe fn d_ac_py_set_spin_action_req(param_1: usize) -> u32 {
     0
 }
 
-/// Runs the actor's `0x8A` recovery action.
+/// Starts the player's spin after a shake (action `0x8A`).
 ///
 /// Requires actions `4`, `6`, `8` and `0x87` to be clear while `0x8A` is set,
 /// and `0x80047F10` to report idle. With action bit `2` clear it seeds the
@@ -14206,7 +14212,8 @@ pub unsafe fn d_ac_py_turn_power_set(object: usize) {
     }
 }
 
-/// Re-filters the movement vector when the actor is moving.
+/// Smoke while moving crouched: starts the brake smoke at a joint and the sliding
+/// sound.
 ///
 /// When `+0x10C` is non-zero and the `0x4000` bit is clear, samples the
 /// `+0x2A64` controller into a five-word stack record and passes it to
@@ -15053,7 +15060,7 @@ pub unsafe fn d_ac_py_set_vine_action(this: usize) -> u32 {
     0
 }
 
-/// Returns the per-mode speed value for the actor's `+0x1090` mode word.
+/// Height of the hands above the player while hanging, by power-up.
 ///
 /// The table is `0x802F4E64` while `+0x14D4` is `0` or `1`, and `0x802F4E80`
 /// otherwise; the mode word is used as a float index into that table.
@@ -16956,7 +16963,7 @@ pub unsafe fn d_ac_py_pre_execute(object: usize) {
     crate::game::layouts::DActor::at(object as usize).set_exec_stop_mask(saved);
 }
 
-/// Runs the map object's per-frame state gate.
+/// Chooses the player's next action from the buttons and his state.
 ///
 /// # Original
 /// - Ghidra: `FUN_801451F0` at `0x801451F0` (584 bytes)
@@ -17831,7 +17838,7 @@ pub unsafe fn d_ac_py_execute_state_cannon_jump(object: usize) {
     }
 }
 
-/// Runs the water-entry speed step for the current `+0x10C` speed.
+/// Sliding sound: while `+0x10C` is not zero, plays the sound of sliding.
 ///
 /// Returns immediately when the speed is exactly zero. With `+0x10D4` bit
 /// `0x8000` and map state `3` it posts sound `0xEA`; otherwise it calls
@@ -21075,7 +21082,7 @@ pub unsafe fn d_ac_py_execute_state_demo_cannon_warp(this: usize) {
     }
 }
 
-/// Submits the slip actor's model position, angles and transform.
+/// Places and calculates the player's model (position, angles and scale).
 ///
 /// The controller's `+0x38` slot receives the mode word `+0x154C`, and its
 /// `+0x17C` status word gets bit `0x400` set or cleared from `+0x10D8` bit

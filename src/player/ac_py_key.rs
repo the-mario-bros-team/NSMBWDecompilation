@@ -1475,7 +1475,9 @@ pub unsafe fn d_ac_py_key_button_carry(this: usize) -> u32 {
 // 0x8005E040 - push one sample into both per-slot history windows
 // ---------------------------------------------------------------------------
 
-/// Advances one player's two ten-word history windows.
+/// The player's whole button update, once a frame: reads the remote into `+0x04`
+/// (forced to nothing while bit 0 of `+0x12` is set), derives the newly pressed
+/// buttons and advances the two ten-word history windows.
 ///
 /// The record starts by shifting the previous sample pair at `+0x04`/`+0x06`
 /// into `+0x08`/`+0x0A`. With a valid slot id at `+0x00`, the flag halfword at

@@ -478,7 +478,7 @@ pub unsafe fn da_ply_ice_call_back_wall(this: usize) {
     platform::call1(W101_FUN_8014AFC0, this as u32);
 }
 
-/// Steps the warp-cannon object's `+0x514` flash state.
+/// The ice around a frozen player: shakes break it (counter at `+0x518`).
 ///
 /// While the owner's `+0xEA4` sub-object reports nothing, the body just calls
 /// the mode-3 reset at `0x8014AEF0`. Otherwise the flash word `+0x514` is
@@ -494,7 +494,7 @@ pub unsafe fn da_ply_ice_call_back_wall(this: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/8014ac10_FUN_8014ac10.c`
 ///
 /// # Arguments
-/// - `object`: warp-cannon map object with `+0xAC..+0xB4`, `+0x514`,
+/// - `object`: the ice object with `+0xAC..+0xB4`, `+0x514`,
 ///   `+0x518` and `+0x51C`.
 ///
 /// # Returns

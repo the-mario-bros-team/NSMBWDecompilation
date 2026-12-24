@@ -1692,9 +1692,9 @@ pub unsafe fn da_py_mng_get_coin_all() -> i32 {
 // 0x80060250 - the per-frame roster driver
 // ---------------------------------------------------------------------------
 
-/// Advances the roster bookkeeping for one slot: while the tally is under the
-/// ceiling it adds one to that slot's character count, otherwise it clears the
-/// four counts and asks every occupied slot to spend a life.
+/// Collects one coin: there is one coin counter for everybody; while it is under
+/// the limit it is raised, otherwise it starts again and every player slot in use
+/// is given a life.
 ///
 /// # Original
 /// - Ghidra: `FUN_80060250` at `0x80060250` (520 bytes)
@@ -2416,7 +2416,8 @@ pub unsafe fn da_py_mng_check_last_alive_player() {
 // 0x80060AB0 - retire the nearest flagged actor to the search point
 // ---------------------------------------------------------------------------
 
-/// Finds the nearest eligible actor in front of the scene and retires it.
+/// When there are too many Yoshis, removes the eligible one that is farthest from
+/// the middle of the picture.
 ///
 /// The search point is derived from the scene object at
 /// [`W22_SCENE_80429E00`]: `x = +0x38 + +0x40 * 0.5`,

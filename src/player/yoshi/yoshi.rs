@@ -741,7 +741,7 @@ pub unsafe fn wm_player_state_approach(player: usize) {
     }
 }
 
-/// Releases the target layout and plays the attach feedback.
+/// Starts a riderless Yoshi's run-away after a hit.
 ///
 /// A zero `0x80162D00(+0x1520)` clears the target's `+0x294`. The function
 /// then applies vector entry 142 (`0x80371474`, `0x80371478`, `0.0`) to the
@@ -753,7 +753,7 @@ pub unsafe fn wm_player_state_approach(player: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/8014c170_FUN_8014c170.c`
 ///
 /// # Arguments
-/// * `player` - WorldMap player actor.
+/// * `player` - the player actor.
 ///
 /// # Returns
 /// Nothing.
@@ -766,8 +766,8 @@ pub unsafe fn wm_player_state_approach(player: usize) {
 /// `+0x14D8` must be a live target object.
 ///
 /// # Confidence
-/// high - the calls and constants are explicit; the attached-state role is
-/// inferred from the attach handle `+0x1520`.
+/// high - the calls and constants are explicit; `+0x1520` is what
+/// Yoshi holds in his mouth.
 pub unsafe fn wm_player_state_attached(player: usize) {
     let target = crate::game::layouts::DaYoshi::at(player as usize).unk_14d8() as usize;
     if platform::call1(FUN_80162D00, crate::game::layouts::DaYoshi::at(player as usize).unk_1520()) == 0 {
@@ -784,7 +784,7 @@ pub unsafe fn wm_player_state_attached(player: usize) {
     platform::call3(FUN_80057E70, player as u32, 0xBE, 0);
 }
 
-/// Clears status `0x84` and zeroes the speed field.
+/// End of Yoshi's run-away: clears status `0x84` and the speed.
 ///
 /// # Original
 /// - Ghidra: `FUN_8014C200` at `0x8014C200` (56 bytes)
@@ -792,7 +792,7 @@ pub unsafe fn wm_player_state_attached(player: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/8014c200_FUN_8014c200.c`
 ///
 /// # Arguments
-/// * `player` - WorldMap player actor.
+/// * `player` - the player actor.
 ///
 /// # Returns
 /// Nothing.
@@ -810,7 +810,7 @@ pub unsafe fn wm_player_clear_flag_84(player: usize) {
     crate::game::layouts::DBaseActor::at(player as usize).set_forward_speed(f32::from_bits(platform::read_u32(R2_5668_ZERO)));
 }
 
-/// Sets the turn speed and flips facing when the status bits allow.
+/// One frame of Yoshi's run-away: speed, turning and the sweat effect.
 ///
 /// Seeds the velocity from virtual slot `+0x3C4` with `y = -4.0`, calls slot
 /// `+0x448`, emits the sweat effect, clears status `0x84`, and writes
@@ -824,7 +824,7 @@ pub unsafe fn wm_player_clear_flag_84(player: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/8014c240_FUN_8014c240.c`
 ///
 /// # Arguments
-/// * `player` - WorldMap player actor.
+/// * `player` - the player actor.
 ///
 /// # Returns
 /// Nothing.
@@ -915,7 +915,7 @@ pub unsafe fn wm_player_sweat_effect(player: usize) {
     );
 }
 
-/// Clears status `0x7A` and plays the idle voice cue.
+/// Yoshi's `StartRideOn` state, entry: a player has just got on.
 ///
 /// Applies vector entry 113 (`0x80371318`, `0.0`, `0.0`) to the target with
 /// id `0x71`.
@@ -926,7 +926,7 @@ pub unsafe fn wm_player_sweat_effect(player: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/8014c3a0_FUN_8014c3a0.c`
 ///
 /// # Arguments
-/// * `player` - WorldMap player actor.
+/// * `player` - the player actor.
 ///
 /// # Returns
 /// Nothing.
@@ -952,7 +952,7 @@ pub unsafe fn wm_player_idle_sound(player: usize) {
     );
 }
 
-/// Per-frame WorldMap player update.
+/// Yoshi's `StartRideOn` state, one frame.
 ///
 /// Calls `0x8004C480(this)`, sets `+0x118 = -4.0` and `+0x110 = 0.0`, calls
 /// `0x8004BA50(this)`, then actor virtual slot `+0x448`. When slot `+0x390`
@@ -967,7 +967,7 @@ pub unsafe fn wm_player_idle_sound(player: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/8014c410_FUN_8014c410.c`
 ///
 /// # Arguments
-/// * `player` - WorldMap player actor.
+/// * `player` - the player actor.
 ///
 /// # Returns
 /// Nothing.
@@ -1120,8 +1120,8 @@ pub unsafe fn wm_attach_event_gate(object: usize) -> u32 {
     1
 }
 
-/// Completes an attach: copies the candidate into the secondary slot and plays
-/// the attach cue.
+/// Puts a player on Yoshi: fails when the player already rides something,
+/// otherwise stores the rider at `+0x1524`, sets the player number and state.
 ///
 /// `source+0x1008` must be zero. The source's name byte selects the attach
 /// variant, its `+0x24` word is copied into the target, and `*source` becomes
@@ -1183,7 +1183,7 @@ pub unsafe fn wm_attach_complete(object: usize, source: usize, flag: u32) -> u32
     1
 }
 
-/// Cancels the attach and resets the secondary slot.
+/// Takes the rider off Yoshi and clears `+0x1524`.
 ///
 /// Clears the target's `+0x24`, optionally confirms the attach through
 /// `0x8014EFB0`, posts either the attach-failed event or `0x80376AC8`,
@@ -1225,7 +1225,7 @@ pub unsafe fn wm_attach_cancel(object: usize) {
     DaYoshi::at(object).set_unk_1524(0);
 }
 
-/// Stores the attach variant byte and its mirror in the target.
+/// Sets Yoshi's player number (`+0x38D`), also for his model and sounds.
 ///
 /// `0xFF` selects the neutral branch: clears the mode word, zeroes `+0x284`,
 /// requests sound id `0` and sets `+0x38E = 4` only when status `0x65` is
@@ -1273,7 +1273,7 @@ pub unsafe fn wm_set_attach_variant(object: usize, variant: u8) {
     }
 }
 
-/// Confirms an attach target and raises the matching event.
+/// The button for Yoshi's tongue: when allowed, starts the tongue.
 ///
 /// The body only runs when `0x8005E630(+0xEA4)` is non-zero and status bits
 /// `0xB1`/`0xAE` allow it. A live `0x8014E9B0` result is given `+0xEA4` action
@@ -1525,7 +1525,7 @@ pub unsafe fn wm_attach_committed(object: usize) {
     platform::call3(FUN_80057E70, object as u32, 0x15A, 0);
 }
 
-/// Settles the attached target and sets the retry flags.
+/// What was caught is now in Yoshi's mouth.
 ///
 /// Clears status `0xB0`, marks the live `+0x1520` handle as kind `2` through
 /// `+0x36C` and `0x80150760`, stores `2` in the target's `+0x294`, clears
@@ -1792,7 +1792,8 @@ pub unsafe fn wm_attach_release(object: usize) {
     }
 }
 
-/// Finishes the attach when the target is within eight units.
+/// Part of Yoshi spitting out: at the right animation frame, releases what is in
+/// his mouth.
 ///
 /// Calls actor slot `+0x448`, tests the target against `8.0`, sets
 /// `+0x1534 = 1`, marks the handle kind `4`, and on a positive
@@ -2909,8 +2910,8 @@ mod from_interaction {
 // Attachment state machine
 // ===========================================================================
 
-/// Clears the attachment phase word and notifies the embedded state interface
-/// that the selection state changed.
+/// Changes what Yoshi's mouth is doing: clears `+0x151C` and changes the state of
+/// the object at `+0x14E0`.
 ///
 /// # Original
 /// - Ghidra: `FUN_8014ed00` at `0x8014ed00` (24 bytes)
@@ -2943,7 +2944,8 @@ pub unsafe fn wm_reset_attachment_phase(wm: usize, event: u32) {
     let _ = vcall1(wm + STATE_IFACE, 0x18, event);
 }
 
-/// Attaches a new actor to this object, detaching the previous one first.
+/// Hands Yoshi what his tongue has caught: stores it at `+0x1520`, after releasing
+/// what was there, and tells both.
 ///
 /// # Original
 /// - Ghidra: `FUN_8014ed90` at `0x8014ed90` (128 bytes)
@@ -3173,7 +3175,7 @@ pub unsafe fn wm_detach_target(wm: usize) -> bool {
     target != 0
 }
 
-/// Scores one candidate for attachment, keeping the nearest valid one.
+/// One hit of Yoshi's tongue during the collision step; the nearest one wins.
 ///
 /// # Original
 /// - Ghidra: `FUN_801501d0` at `0x801501d0` (272 bytes)
@@ -3283,7 +3285,7 @@ pub unsafe fn wm_select_candidate(wm: usize, candidate: usize) -> u32 {
     1
 }
 
-/// Reports whether the attachment attempts are exhausted.
+/// Second half of the question whether the rider may get off Yoshi.
 ///
 /// # Original
 /// - Ghidra: `FUN_80150650` at `0x80150650` (40 bytes)
@@ -3315,7 +3317,7 @@ pub unsafe fn wm_retry_exhausted(wm: usize) -> u32 {
     (negated & !x) >> 31
 }
 
-/// Notifies an actor that it has been attached to this object.
+/// Tells the actor in Yoshi's mouth about him (part of eating).
 ///
 /// # Original
 /// - Ghidra: `FUN_801506a0` at `0x801506a0` (88 bytes)
@@ -3425,7 +3427,7 @@ pub unsafe fn da_yoshi_set_cloud_state_move(wm: usize) {
     DaPlBase::at(wm).set_unk_14a4(1);
 }
 
-/// Resolves the secondary target handle stored at `+0x1524`.
+/// Returns Yoshi's rider: looks up the actor whose id is at `+0x1524`.
 ///
 /// This is the exact counterpart of the primary [`TARGET_KEY`] lookup, using
 /// the registry function `0x80162D00`.
@@ -3523,7 +3525,7 @@ pub unsafe fn da_yoshi_execute_state_eat_none(wm: usize) {
     }
 }
 
-/// Plays the selection sound for the current target.
+/// Plays the sound of spitting out what is in Yoshi's mouth.
 ///
 /// The sound id depends on the target's type id at `+8`: `0x15D` when it is
 /// `0x13`, otherwise `0xC0`.
