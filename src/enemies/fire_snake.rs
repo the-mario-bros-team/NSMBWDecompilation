@@ -2073,10 +2073,11 @@ pub unsafe fn fire_snake_bind_body_model_and_anim_80a575c0(element: usize, holde
         element as u32,
         crate::platform::rel(STR_FIRE_SNAKE_BODY) as u32,
     );
+    let model_word = crate::platform::GuestLocal::new(model);
     call6(
         MDL_CREATE,
         (element + 4) as u32,
-        model,
+        model_word.as_ptr() as *const u32 as u32,
         holder as u32,
         0x224,
         1,
@@ -2089,12 +2090,13 @@ pub unsafe fn fire_snake_bind_body_model_and_anim_80a575c0(element: usize, holde
         element as u32,
         crate::platform::rel(STR_FIRE_SNAKE_BODY) as u32,
     );
+    let animation_word = crate::platform::GuestLocal::new(animation);
     segment.set_unk_44(animation);
     call6(
         ANM_TEX_SRT_CREATE,
         (element + FireSnakeSegment::OFFSET_UNK_48) as u32,
-        model,
-        animation,
+        model_word.as_ptr() as *const u32 as u32,
+        animation_word.as_ptr() as *const u32 as u32,
         holder as u32,
         0,
         1,
@@ -2490,10 +2492,11 @@ pub unsafe fn fire_snake_bind_head_and_chain_models_80a57b50(actor: usize) {
         snake.res_file_addr(),
         crate::platform::rel(STR_FIRE_SNAKE_HEAD) as u32,
     );
+    let head_word = crate::platform::GuestLocal::new(head);
     call6(
         MDL_CREATE,
         snake.model_addr(),
-        head,
+        head_word.as_ptr() as *const u32 as u32,
         snake.heap_allocator_addr(),
         0x237,
         1,
@@ -2506,11 +2509,12 @@ pub unsafe fn fire_snake_bind_head_and_chain_models_80a57b50(actor: usize) {
         snake.res_file_addr(),
         crate::platform::rel(STR_R_JUMP_ST) as u32,
     );
+    let jump_word = crate::platform::GuestLocal::new(jump);
     call5(
         ANM_CHR_CREATE,
         snake.anm_chr_addr(),
-        head,
-        jump,
+        head_word.as_ptr() as *const u32 as u32,
+        jump_word.as_ptr() as *const u32 as u32,
         snake.heap_allocator_addr(),
         0,
     );
@@ -2520,12 +2524,13 @@ pub unsafe fn fire_snake_bind_head_and_chain_models_80a57b50(actor: usize) {
         snake.res_file_addr(),
         crate::platform::rel(STR_FIRE_SNAKE_HEAD) as u32,
     );
+    let head_node_word = crate::platform::GuestLocal::new(head_node);
     snake.set_head_anm(head_node);
     call6(
         ANM_TEX_SRT_CREATE,
         snake.tex_srt_addr(),
-        head,
-        head_node,
+        head_word.as_ptr() as *const u32 as u32,
+        head_node_word.as_ptr() as *const u32 as u32,
         snake.heap_allocator_addr(),
         0,
         1,
@@ -2536,12 +2541,13 @@ pub unsafe fn fire_snake_bind_head_and_chain_models_80a57b50(actor: usize) {
         snake.res_file_addr(),
         crate::platform::rel(STR_EYE) as u32,
     );
+    let idle_word = crate::platform::GuestLocal::new(idle);
     snake.set_idle_anm(idle);
     call6(
         ANM_TEX_PAT_CREATE,
         snake.tex_pat_addr(),
-        head,
-        idle,
+        head_word.as_ptr() as *const u32 as u32,
+        idle_word.as_ptr() as *const u32 as u32,
         snake.heap_allocator_addr(),
         0,
         1,
