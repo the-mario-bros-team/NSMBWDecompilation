@@ -4,8 +4,66 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
 
-use game_files::breff::Breff;
+use game_files::breff::curve::{Sampled, Source};
+use game_files::breff::{Breff, Curve, CurveData};
 use game_files::breft::Breft;
+
+/// Counts what a curve holds and what in it points past its tables.
+fn check_curve(c: &Curve, t: &mut BTreeMap<&str, usize>) {
+    fn count<T>(s: &Source<T>, ranges: usize, randoms: usize, t: &mut BTreeMap<&str, usize>) {
+        match s {
+            Source::Fixed(_) => *t.entry("keys: fixed").or_default() += 1,
+            Source::Range(i) => {
+                *t.entry("keys: range").or_default() += 1;
+                *t.entry("odd: range index past the table").or_default() += usize::from(usize::from(*i) >= ranges);
+            }
+            Source::Random(_) => {
+                *t.entry("keys: random").or_default() += 1;
+                *t.entry("odd: random key without a random table").or_default() += usize::from(randoms == 0);
+            }
+        }
+    }
+    fn sampled<T>(s: &Sampled<T>, frames: u16, t: &mut BTreeMap<&str, usize>) {
+        s.keys.iter().for_each(|k| count(&k.value, s.ranges.len(), s.randoms.len(), t));
+        *t.entry("odd: key frames out of order").or_default() +=
+            usize::from(!s.keys.windows(2).all(|w| w[0].frame < w[1].frame));
+        *t.entry("odd: key past the curve's frames").or_default() +=
+            usize::from(s.keys.iter().any(|k| k.frame > frames));
+    }
+    let names = c.names.len();
+    let mut name = |i: u16, t: &mut BTreeMap<&str, usize>| {
+        *t.entry("odd: name index past the names").or_default() += usize::from(usize::from(i) >= names);
+    };
+    match &c.data {
+        CurveData::Bytes(s) => sampled(s, c.frames, t),
+        CurveData::Floats(s) => sampled(s, c.frames, t),
+        CurveData::Texture { keys, ranges, randoms } => {
+            for k in keys {
+                count(&k.value, ranges.len(), randoms.len(), t);
+                if let Source::Fixed(v) = k.value {
+                    name(v.name, t);
+                }
+            }
+            ranges.iter().for_each(|r| name(r.value.name, t));
+            randoms.iter().for_each(|r| name(r.name, t));
+        }
+        CurveData::Child { keys, randoms } => {
+            for k in keys {
+                count(&k.value, 0, randoms.len(), t);
+                if let Source::Fixed(v) = k.value {
+                    name(v.name, t);
+                }
+            }
+            randoms.iter().for_each(|r| name(r.name, t));
+        }
+        CurveData::Field { curve, .. } => {
+            *t.entry("field curves").or_default() += 1;
+            *t.entry("animated field curves").or_default() += usize::from(!curve.keys.is_empty());
+        }
+        CurveData::BakedBytes(rows) => *t.entry("baked frames").or_default() += rows.len(),
+        CurveData::BakedFloats(rows) => *t.entry("baked frames").or_default() += rows.len(),
+    }
+}
 
 fn main() {
     let root = PathBuf::from(std::env::args().nth(1).expect("usage: check_effects <DATA/files>"));
@@ -57,6 +115,7 @@ fn main() {
                 }
             }
             for c in e.particle_curves.iter().chain(&e.emitter_curves) {
+                check_curve(c, &mut t);
                 // Kind 4 switches textures, kind 5 spawns child emitters.
                 for n in &c.names {
                     match c.kind {

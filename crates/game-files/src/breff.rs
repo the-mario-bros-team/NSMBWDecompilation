@@ -9,10 +9,12 @@
 //! (<https://github.com/soopercool101/BrawlCrate>, LGPL-3.0); no code was
 //! copied. Sizes were checked against every effect file of the disc.
 //!
-//! Not decoded: the key, range, random and info tables of a curve, which are
-//! handed out as bytes.
+//! The curves and their tables are in [`curve`].
 
 use crate::{array, be16, be32, Error};
+
+pub mod curve;
+pub use curve::{Curve, CurveData};
 
 const VERSION: u16 = 11;
 /// The project block's body, which the table offset counts from.
@@ -21,7 +23,6 @@ const BODY: usize = 0x18;
 const DESC: usize = 0x14C;
 /// Bytes of the particle parameters before the texture names.
 const PARTICLE: usize = 0x88;
-const CURVE_HEADER: usize = 0x20;
 
 /// One entry of a project's name table: the name and its data.
 pub(crate) struct Entry<'a> {
@@ -350,73 +351,6 @@ impl Particle {
     }
 }
 
-/// One animated value.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Curve {
-    /// Magic `0xAB` instead of `0xAC`: the values are baked per frame.
-    pub baked: bool,
-    /// What is animated; for particle values, an offset into the parameters.
-    pub target: u8,
-    /// 0 byte, 2 post field, 3 float, 4 texture, 5 child, 6 rotation,
-    /// 7 field, 11 emitter float.
-    pub kind: u8,
-    /// Which components of the target are animated.
-    pub enabled: u8,
-    pub process_flags: u8,
-    pub loop_count: u8,
-    pub random_seed: u16,
-    pub frames: u16,
-    pub keys: Vec<u8>,
-    pub ranges: Vec<u8>,
-    pub randoms: Vec<u8>,
-    /// Textures or child emitters the curve switches between.
-    pub names: Vec<String>,
-    pub infos: Vec<u8>,
-}
-
-impl Curve {
-    fn parse(b: &[u8]) -> Result<Self, Error> {
-        let head = bytes(b, 0, CURVE_HEADER)?;
-        if head[0] != 0xAC && head[0] != 0xAB {
-            return Err(Error(format!("curve magic {:#x}", head[0])));
-        }
-        let mut at = CURVE_HEADER;
-        let mut table = |i: usize| -> Result<&[u8], Error> {
-            let part = bytes(b, at, be32(head, 0x0C + i * 4) as usize)?;
-            at += part.len();
-            Ok(part)
-        };
-        let (keys, ranges, randoms, name_table, infos) = (table(0)?, table(1)?, table(2)?, table(3)?, table(4)?);
-        if at != b.len() {
-            return Err(Error(format!("curve of {} bytes has tables for {at}", b.len())));
-        }
-        let mut names = Vec::new();
-        if !name_table.is_empty() {
-            let count = be16(bytes(name_table, 0, 4)?, 0);
-            // A pointer word per name, which the game fills in, then the names.
-            let mut at = 4 + usize::from(count) * 4;
-            for _ in 0..count {
-                names.push(string(name_table, &mut at)?);
-            }
-        }
-        Ok(Self {
-            baked: head[0] == 0xAB,
-            target: head[1],
-            kind: head[2],
-            enabled: head[3],
-            process_flags: head[4],
-            loop_count: head[5],
-            random_seed: be16(head, 6),
-            frames: be16(head, 8),
-            keys: keys.to_vec(),
-            ranges: ranges.to_vec(),
-            randoms: randoms.to_vec(),
-            names,
-            infos: infos.to_vec(),
-        })
-    }
-}
-
 #[derive(Clone, Debug, PartialEq)]
 pub struct Emitter {
     pub name: String,
@@ -574,12 +508,12 @@ pub(crate) mod tests {
         let mut names = vec![0, 1, 0, 0];
         names.extend([0; 4]);
         names.extend(name_bytes("child"));
-        let mut curve = vec![0u8; CURVE_HEADER];
+        let mut curve = vec![0u8; curve::HEADER];
         curve[..3].copy_from_slice(&[0xAC, 0, 5]);
         put16(&mut curve, 8, 30);
         put32(&mut curve, 0x0C, 4);
         put32(&mut curve, 0x18, names.len() as u32);
-        curve.extend([9, 9, 9, 9]);
+        curve.extend([0; 4]);
         curve.extend(names);
         // One particle curve, no emitter curve.
         b.extend([0, 1, 0, 0]);
@@ -603,7 +537,8 @@ pub(crate) mod tests {
         assert_eq!((got.particle.colors[0], got.particle.size[0], got.particle.alpha_refs), ([1, 2, 3, 4], 23.0, [100, 0]));
         assert_eq!(got.particle.layers[0].texture, "smoke");
         let curve = &got.particle_curves[0];
-        assert_eq!((curve.kind, curve.frames, curve.keys.len()), (5, 30, 4));
+        assert_eq!((curve.kind, curve.frames), (5, 30));
+        assert!(matches!(&curve.data, CurveData::Child { keys, .. } if keys.is_empty()));
         assert_eq!(curve.names, ["child"]);
         assert!(got.emitter_curves.is_empty());
     }
