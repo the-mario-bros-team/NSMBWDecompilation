@@ -114,7 +114,8 @@ const USAGE: &str = "usage: nsmbw-port [--check | --boot [--steps <n>]] [--game 
   --settings-buttons the game menus' Settings buttons in a scripted (--press) or headless run too
   --gameplay-options with --headless: settings.toml's Gameplay options, as a window has them (else all off);
                      with --press or --headless: player 1's character pick too (otherwise a player's game only)
-  --course <w>-<l>[:<area>[:<entrance>]]  when the game next starts a course, start this one instead
+  --course <w>-<l>[:<area>[:<entrance>]][:guide]  when the game next starts a course, start this one instead
+                                          (:guide: the Super Guide plays it from its recording)
                      (numbered as Stage/WW-LL.arc; scripts/to-map.press enters World 1-1 from boot)
   flags override settings.toml for this run only";
 
@@ -176,11 +177,16 @@ struct Args {
     course: Option<emu::Course>,
 }
 
-/// `<world>-<level>[:<area>[:<entrance>]]`, numbered as the files in
+/// `<world>-<level>[:<area>[:<entrance>]][:guide]`, numbered as the files in
 /// `Stage/` (`3-24` is `Stage/03-24.arc`); entrance 255 is the default.
+/// `guide` plays the course's Super Guide recording.
 fn parse_course(v: &str) -> Result<emu::Course, String> {
     let bad = || format!("--course {v}: expected <world>-<level>[:<area>[:<entrance>]], e.g. 3-24");
-    let mut parts = v.split(':');
+    let (spec, guide) = match v.strip_suffix(":guide") {
+        Some(rest) => (rest, true),
+        None => (v, false),
+    };
+    let mut parts = spec.split(':');
     let (w, l) = parts.next().and_then(|c| c.split_once('-')).ok_or_else(bad)?;
     let (world, level): (u8, u8) = (w.parse().map_err(|_| bad())?, l.parse().map_err(|_| bad())?);
     if !(1..=9).contains(&world) || !(1..=99).contains(&level) {
@@ -188,7 +194,7 @@ fn parse_course(v: &str) -> Result<emu::Course, String> {
     }
     let mut next = || parts.next().map(|n| n.parse::<u8>().map_err(|_| bad())).transpose();
     let (area, entrance) = (next()?, next()?);
-    Ok(emu::Course { world: world - 1, level: level - 1, area, entrance })
+    Ok(emu::Course { world: world - 1, level: level - 1, area, entrance, guide })
 }
 
 /// `[p<n>:]<frame>:<buttons>[:<frames>]`

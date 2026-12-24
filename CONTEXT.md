@@ -37,8 +37,8 @@ The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is fi
 claims are released. Still held:
 
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
-- Claude (TRI-BEAST), since 2026-12-23: audit of the hand-written REL bodies against the original instructions, one session each: `src/rel_hand/` `batch_01`-`02`, `03`-`04`, `05`-`06`, `07`-`08`, `09` and `16`, `10`-`12`, `13`-`14`, and `15`, `17`, `18` with `float_pass`.
-- Claude (TRI-BEAST), since 2026-12-23: review of the translator behind `src/rel_fill/` (nobody edits those files by hand), and the `--course <w>-<l>:guide` option (`crates/frontend`) to play courses from their Super Guide recordings.
+- Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
+  (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
 
 - Free-AI worker (FreeLLMAPI + Aider on Jett's PC, branch `free-ai`), since 2026-12-19: only the rows in `docs/free-ai/queue.tsv` (today: readability-only passes over the untabled `src/subsystems/` bodies), one function per commit, each checked by a `-Set` lockstep run; reaches `rust-guest-memory` only by a merge after a full gate. How it works: `docs/free-ai/PLAN.md`. If you claim `src/subsystems/`, the worker drops those rows on its next run.
 - Ryan's AI, since 2026-12-19: Phase 2 Scenes C lockstep sweep (`scripts/scenes/c.txt`: `mp-free`, `mp-coin`, `wm-2..wm-9` press scripts and any unheld failures found) and `README.md` progress refresh.
@@ -71,7 +71,7 @@ Nobody holds these. Add a Holding line for what you take and push it first.
   from the listings by script (`src/rel_fill/`) and 597 written by hand (`src/rel_hand/`). The 1-1
   gate passes with them, but it only runs 545 of them (490 with a validated call). The translated
   ones were also checked by their script against an instruction interpreter on random memory; the
-  hand-written ones that the gate does not run are only type-checked (being audited, Holding).
+  hand-written ones have since been read against their listings.
 - **Readable Rust (2026-12-23):** no function in `src/` is named only by its address, and every
   name-table address has a body. 24,972 functions were named: 14,546 from evidence (symbols,
   vtables, state tables) and 10,426 read from their bodies. The second kind are listed in
@@ -309,6 +309,11 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   there, for an object a constructor fills). Read the offsets from the
   listing (`addi rN,r1,offset`).
 
+- **A half address left in `r3`.** A `lis` still in `r3` at a return is a leftover, not a value: the
+  function returns nothing.
+- **Suspected checker false alarms:** `0x80A873C0` and `0x80A86070` spill `r30`/`r31` through
+  `mEf::createEffect` into bytes that reach the heap; a Rust body has no such registers to spill.
+  Read against their listings with no difference found; not yet proven on the shadow.
 - **A float handed straight on.** A guest call restores the registers when it returns, so a callee's
   float result is lost unless the body takes it (`guest_fn!(.., fn(..) -> f32)`) and passes it to
   the next call or returns it (`0x80102DB0` into `0x801680E0`'s virtual method).
@@ -355,6 +360,14 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
 
 ## Handoff log (newest first)
 
+- **2026-12-23, Claude on TRI-BEAST:** audit and translator review done, claims released. Fixes in the
+  hand-written bodies (two wrong addresses, a velocity scaled twice, two missing arguments, read and
+  write order) and in the translator (a dropped float in three functions, half addresses returned).
+  New: `--course <w>-<l>:guide` plays a course from its Super Guide recording. It played 1-1 with no
+  input and found four wrong bodies the gate never ran (`0x80027B00`, `0x8029B0F0`, `0x80250710` and
+  its sibling `0x80250230`, `0x807A9020`), now fixed. Gate: 98/98, 13,216,297,630 instructions,
+  30,563 validated, 0 failed. Guide 1-1: 26,408 validated, 10 failed, all four addresses the two
+  checker artifacts and the two suspected ones. Next: the other 69 recordings (running).
 - **2026-12-23, Claude on TRI-BEAST:** bodies for the 12,582 REL functions that had none; claim
   released. 1-1 gate: 98/98 RAM hashes, 13,216,297,630 instructions, 36,162 bodies switched in,
   30,563 calls validated, 0 failed, 1,479 inconclusive. 545 of the new ones ran. Next: run them by

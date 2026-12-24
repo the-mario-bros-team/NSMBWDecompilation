@@ -335,6 +335,8 @@ pub struct Course {
     pub level: u8,
     pub area: Option<u8>,
     pub entrance: Option<u8>,
+    /// Play the course's Super Guide recording (`Replay/otehon`).
+    pub guide: bool,
 }
 
 /// `dScene_c`'s requested scene (r13 - 0x6F50, a u16): the id waits there
@@ -362,6 +364,12 @@ fn switch_course(sys: &mut System, c: Course) -> Result<(), String> {
     }
     if let Some(a) = c.area {
         record[6] = a;
+    }
+    if c.guide {
+        // What `dScCrsin_c` reads to load a recording: playback on (bit 0 of
+        // +7) and its kind at +8 (1 is the Super Guide's).
+        record[7] |= 1;
+        record[8..12].copy_from_slice(&1u32.to_be_bytes());
     }
     let info = sys.mem.read_u32(INFO.va()).map_err(|_| "dInfo_c")?;
     // As the world map does just before (d_basesNP 0x8079F790).
