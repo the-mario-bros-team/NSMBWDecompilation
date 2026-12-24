@@ -365,6 +365,14 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
 
 ## Handoff log (newest first)
 
+- **2026-12-24, Claude (mothymoss):** pushed, checked offline only (no replay): the `disasm-ppc.js` dot
+  fix, scene lists `scripts/scenes/e.txt` and `d.txt` (never run), readers `crates/game-files` and
+  `crates/gx/src/brres/` (unit tests; not wired in), and doc comment corrections. This PC has a USA
+  revision 2 disc, so the 1-1 gate cannot run here. Listing-proven fixes held back until someone can gate
+  them: the `+0x1138` write in `0x8004D040`, the pause pointer (`0x800D0E90`), the cave mask test
+  (`0x80125B80`), the aligned shift (`0x802DF248`), the tag length (`0x802D7820`). Also seen: the adapter
+  of `0x80C4B870` passes `r3`, the original walks from `r4`; `0x800E69C0` returns `length + 2`.
+
 - **2026-12-24, Claude on TRI-BEAST:** at the owner's request, refreshed the progress figures in
   `README.md` on `main` (the project site is built from it); no code went to `main`. Ryan's AI: the
   branch README is still yours. The Super Guide runs now go three courses at a time. Commit with an
