@@ -29717,7 +29717,7 @@ pub unsafe fn d_yoshi_mdl_get_tongue_joint_mtx(param_1: u32, param_2: i32) -> u3
 /// # Confidence
 /// high - address arithmetic and all twelve copies are literal.
 pub unsafe fn d_yoshi_mdl_set_tongue_joint_mtx_buf(param_1: u32, param_2: i32, param_3: u32) {
-    let base = ((param_1 as i32).wrapping_add(param_2.wrapping_mul(0x30)) as usize).wrapping_add(0x2A4);
+    let base = ((param_1 as i32).wrapping_add(param_2.wrapping_mul(0x30)) as u32 as usize).wrapping_add(0x2A4);
     let source = param_3 as usize;
     for lane in 0..12 {
         let value = RecDYoshiMdlSetTongueJointMtxBufSource::at(source).unk_0_by_4(lane);

@@ -24157,8 +24157,8 @@ pub unsafe fn nw4r_ef_anim_curve_execute_child(record: usize, out: usize, index:
     let inner_a = (record as i32)
         .wrapping_add(0x20)
         .wrapping_add(Nw4rEfAnimCurveHeader::at(record).unk_10())
-        .wrapping_add(Nw4rEfAnimCurveHeader::at(record).key_table_size()) as usize;
-    let inner_b = (inner_a as i32).wrapping_add(Nw4rEfAnimCurveHeader::at(record).unk_14()) as usize;
+        .wrapping_add(Nw4rEfAnimCurveHeader::at(record).key_table_size()) as u32 as usize;
+    let inner_b = (inner_a as i32).wrapping_add(Nw4rEfAnimCurveHeader::at(record).unk_14()) as u32 as usize;
 
     let (start_frame, start_group, exact) = track_group_frame(record, index, frames);
     let (mut end_frame, end_group, _) = track_group_frame(record, index.wrapping_add(1), frames);

@@ -647,7 +647,7 @@ pub unsafe fn check_course_has_one_up_item_8078eee0() -> u32 {
                 let entry = if displacement == 0 {
                     0
                 } else {
-                    (item as i32 + displacement) as usize
+                    (item as i32 + displacement) as u32 as usize
                 };
                 if abi_call3!(0x802E_1BD0, entry, crate::platform::rel(STR_COBKINOKO1UP), 0x0C) == 0 {
                     return 1;
