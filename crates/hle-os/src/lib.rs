@@ -110,6 +110,13 @@ const EDOM: u32 = 0x21;
 /// uses here).
 const CALL_SCRATCH: u32 = 0x8000_1800;
 const CALL_SCRATCH_CAPACITY: usize = 0x400;
+/// `OSExitThread`, where `OSCreateThread` has a thread's main function return.
+const OS_EXIT_THREAD: E1 = E1(0x801B_53A0);
+/// Where a guest call returns to: never executed, the call ends there.
+const CALL_RETURN: u32 = CALL_SCRATCH;
+/// A guest call from a body in direct mode that takes more fields than this
+/// is stuck (a loop with no exit, or a thread that never wakes).
+const CALL_FIELDS: u64 = 600;
 const CALL_STACK_ARG_CAPACITY: usize = 0x400;
 const CALL_STACK_LINKAGE: usize = 8;
 const CALL_STACK_TOP: u32 = 0x9341_0000 - 0x10;
@@ -1444,12 +1451,85 @@ fn copy_ranges(src: &Mem, dst: &mut Mem, ranges: &[(u32, u32)]) {
     }
 }
 
+/// One bit per MEM1 instruction: whether a body may be registered there.
+/// Empty until the first one is.
+#[derive(Default)]
+struct BodyFilter {
+    bits: Vec<u64>,
+    /// A body outside MEM1: every address there may have one.
+    elsewhere: bool,
+}
+
+impl BodyFilter {
+    fn insert(&mut self, addr: u32) {
+        let word = (addr.wrapping_sub(0x8000_0000) >> 2) as usize;
+        if word >= MEM1_SIZE / 4 {
+            self.elsewhere = true;
+            return;
+        }
+        if self.bits.is_empty() {
+            self.bits = vec![0; MEM1_SIZE / 4 / 64];
+        }
+        self.bits[word / 64] |= 1 << (word % 64);
+    }
+
+    #[inline(always)]
+    fn may_contain(&self, pc: u32) -> bool {
+        let word = (pc.wrapping_sub(0x8000_0000) >> 2) as usize;
+        if word >= MEM1_SIZE / 4 {
+            return self.elsewhere;
+        }
+        self.bits.get(word / 64).is_some_and(|b| b >> (word % 64) & 1 != 0)
+    }
+}
+
+/// Direct mode (`NSMBW_RUST_BODIES=direct`): the Rust body replaces the
+/// original on the live machine, with no shadow. Its guest calls run in
+/// place ([`System::call_in_place`]).
+#[derive(Default)]
+struct Direct {
+    /// Bodies switched off for the rest of the run, and why.
+    off: std::collections::HashMap<u32, DirectOff>,
+    /// Bodies run, and the guest calls they made.
+    calls: u64,
+    guest_calls: u64,
+    /// The thread the running bodies are on.
+    thread: u32,
+    /// Calls left to the original: on another thread than the running
+    /// bodies', and with the FPU and interrupts off.
+    other_thread: u64,
+    fpu_off: u64,
+    /// Cycles a body is charged for each guest memory access it makes
+    /// (`NSMBW_RUST_BODIES_CYCLES`).
+    access_cycles: u64,
+    /// When the running body next lets the hardware and interrupts run.
+    poll_at: u64,
+    /// In [`System::poll_in_place`], within one of the body's memory
+    /// accesses: no other body can open its scope now.
+    polling: bool,
+}
+
+/// A body in direct mode that has run this long without a guest call gets a
+/// slice end of its own, as its original had.
+const POLL_CYCLES: u64 = 10 * SLICE;
+
+/// Why direct mode went back to the original for a body.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum DirectOff {
+    /// It panicked. Its writes before that stay.
+    Panicked,
+    /// A guest call it made slept over a field's end. The host only gets a
+    /// field back once the body returns, so such a body would swallow fields.
+    Slept,
+}
+
 pub struct System {
     memcpy_validator: Option<memcpy_validation::Validator>,
     native_memcpy: Option<native_memcpy::NativeCopy>,
     e1_ring_copy: Option<nw4r_stream::E1RingCopy>,
     /// Opt-in Rust bodies by guest address ([`System::register_native`]).
     native_bodies: Vec<(u32, RegisteredBody)>,
+    native_filter: BodyFilter,
     /// REL bodies waiting for their module to link ([`System::register_native_rel`]):
     /// the location, the body and its kind (0 word, 1 void, 2 float).
     native_rel_pending: Vec<(RelAddress, NativeBody, u8)>,
@@ -1468,6 +1548,8 @@ pub struct System {
     native_accounted: bool,
     /// Set while a body runs, so its guest calls do not re-enter a body.
     in_native: bool,
+    /// Direct mode's own state (see [`Direct`]).
+    direct: Direct,
     /// Calls to validate in full (the shadow RAM copy is expensive): per body
     /// in lockstep mode, so a hot body can't use up a rarer one's share; in
     /// accounted mode, what remains for all bodies together.
@@ -1746,7 +1828,7 @@ impl System {
         }
         let native_memcpy = (addrs.memcpy != 0)
             .then(|| native_memcpy::NativeCopy::new(addrs.memcpy..MEMCPY_END));
-        Ok(Self { memcpy_validator, native_memcpy, e1_ring_copy: None, native_bodies: Vec::new(), native_rel_pending: Vec::new(), native_void: Default::default(), native_float: Vec::new(), native_pair: Vec::new(), native_lockstep: false, native_accounted: false, in_native: false, native_budget: 0, accounted_entry_budgets: Vec::new(), native_per_body: Vec::new(), native_pending: None, native_frame: (0, 0, 0), native_shadow: None, native_validated: 0, native_failed: 0, native_game_report: (0, 0), native_inconclusive: 0, cpu, mem, hw, gx_trace_sites: Vec::new(), ios_version, linked: Vec::new(), link_calls: Vec::new(), steps: 0, slices, idle_cycles: 0, blocks: Blocks::new(&addrs.special), light_textures: Default::default(), aux_effects: true, recomp: None, recomp_steps: 0, recomp_entries: 0, menu, p1: Default::default(), display: Default::default(), camera: Default::default(), joins: Default::default(), version, addrs })
+        Ok(Self { memcpy_validator, native_memcpy, e1_ring_copy: None, native_bodies: Vec::new(), native_filter: BodyFilter::default(), native_rel_pending: Vec::new(), native_void: Default::default(), native_float: Vec::new(), native_pair: Vec::new(), native_lockstep: false, native_accounted: false, direct: Direct::default(), in_native: false, native_budget: 0, accounted_entry_budgets: Vec::new(), native_per_body: Vec::new(), native_pending: None, native_frame: (0, 0, 0), native_shadow: None, native_validated: 0, native_failed: 0, native_game_report: (0, 0), native_inconclusive: 0, cpu, mem, hw, gx_trace_sites: Vec::new(), ios_version, linked: Vec::new(), link_calls: Vec::new(), steps: 0, slices, idle_cycles: 0, blocks: Blocks::new(&addrs.special), light_textures: Default::default(), aux_effects: true, recomp: None, recomp_steps: 0, recomp_entries: 0, menu, p1: Default::default(), display: Default::default(), camera: Default::default(), joins: Default::default(), version, addrs })
     }
 
     /// Registers a Rust body that replaces the guest function at `addr`.
@@ -2670,9 +2752,11 @@ impl System {
     }
 
     fn register_body(&mut self, addr: u32, body: RegisteredBody) {
-        self.native_bodies.retain(|(a, _)| *a != addr);
-        self.native_bodies.push((addr, body));
-        self.native_bodies.sort_unstable_by_key(|(a, _)| *a);
+        match self.native_bodies.binary_search_by_key(&addr, |(a, _)| *a) {
+            Ok(i) => self.native_bodies[i].1 = body,
+            Err(i) => self.native_bodies.insert(i, (addr, body)),
+        }
+        self.native_filter.insert(addr);
     }
 
     /// Registers a body for a function that returns nothing. Its checks
@@ -2731,6 +2815,10 @@ impl System {
     /// Keeps only the registered bodies whose address satisfies `keep`.
     pub fn retain_native(&mut self, keep: impl Fn(u32) -> bool) {
         self.native_bodies.retain(|(a, _)| keep(*a));
+        self.native_filter = BodyFilter::default();
+        for (addr, _) in &self.native_bodies {
+            self.native_filter.insert(*addr);
+        }
     }
 
     /// Lockstep mode: run the original, validate the body against it on the
@@ -2864,7 +2952,11 @@ impl System {
 
     #[inline]
     fn native_body(&self, pc: u32) -> Option<RegisteredBody> {
-        // Sorted by address (see `register_native`): this runs for every block.
+        // Sorted by address (see `register_body`): this runs for every block,
+        // so the filter answers for the ones with no body.
+        if !self.native_filter.may_contain(pc) {
+            return None;
+        }
         self.native_bodies.binary_search_by_key(&pc, |(a, _)| *a).ok().map(|i| self.native_bodies[i].1)
     }
 
@@ -2894,7 +2986,7 @@ impl System {
     /// Runs the Rust body at `pc`, if one is registered: sets `r3` to its
     /// result and returns to `lr`. Returns whether a body ran.
     fn run_native(&mut self, pc: u32) -> bool {
-        if self.in_native {
+        if self.in_native && (self.native_accounted || self.native_lockstep) {
             return false;
         }
         if self.native_accounted {
@@ -2983,32 +3075,58 @@ impl System {
             }
             return false;
         }
-        if self.in_native {
-            return false;
-        }
         let Some(body) = self.native_body(pc).filter(|body| body.supports_entry(&self.cpu)) else {
             return false;
         };
         if body.requires_accounting() {
             return false;
         }
-        if self.body_stats(pc)[0] == u64::MAX {
+        // The run loop's hooks replace or watch these originals.
+        if self.addrs.may_be_special(pc) && self.addrs.special.binary_search(&pc).is_ok() {
             return false;
         }
+        if self.direct.polling || (!self.direct.off.is_empty() && self.direct.off.contains_key(&pc)) {
+            return false;
+        }
+        // A body called by a body runs as Rust too, but only on the thread
+        // the outer ones are on: bodies return in the order the host's stack
+        // holds them, and two threads' calls need not.
+        let thread = self.mem.read_u32(CURRENT_THREAD).unwrap_or(0);
+        if self.in_native && thread != self.direct.thread {
+            self.direct.other_thread += 1;
+            return false;
+        }
+        // With the FPU off the FPRs are another thread's (the OS switches
+        // them lazily): take the exception that loads this one's, as its
+        // next float instruction would, and come back here. With interrupts
+        // off too this may be an interrupt handler: leave it the original.
+        if self.cpu.msr & guest_cpu::MSR_FP == 0 {
+            if self.cpu.msr & MSR_EE != 0 {
+                self.cpu.exception(0x800, pc);
+                return true;
+            }
+            self.direct.fpu_off += 1;
+            return false;
+        }
+        // A thread's main function: it returns only when the thread ends, and
+        // until then nothing else could run as Rust.
+        if self.cpu.lr == OS_EXIT_THREAD.0 {
+            return false;
+        }
+        self.direct.calls += 1;
+        self.direct.poll_at = self.cpu.cycles + POLL_CYCLES;
         let gprs = self.cpu.gpr;
         let fprs = self.cpu.fpr;
         let lr = self.cpu.lr;
         let saved_frame = self.native_frame;
         self.native_frame = (pc, gprs[1], 0);
-        // Direct mode runs the body live like accounted mode: guard nested
-        // switched-body entry from the body's guest calls (they fall back
-        // to the guest path), or the re-entrant call panics on the guest
-        // context RefCell (boot body 0x801AB150 was the first hit).
-        self.in_native = true;
+        let nested = core::mem::replace(&mut self.in_native, true);
+        self.direct.thread = thread;
         let panicked = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| unsafe {
             run_native(pc, body, self, &gprs, &fprs, lr)
         }));
-        self.in_native = false;
+        self.in_native = nested;
+        self.native_frame = saved_frame;
         let ret = match panicked {
             // A body that faults in direct context (e.g. __start calling a
             // guest helper on loader registers) is disabled for the run
@@ -3017,17 +3135,16 @@ impl System {
             // mode is a test-build mode, accounted mode is the safe one.
             Err(_) => {
                 RUNNING_BODY.with(|b| b.set(0));
-                self.body_stats(pc)[0] = u64::MAX;
-                self.native_frame = saved_frame;
+                self.direct.off.insert(pc, DirectOff::Panicked);
+                self.cpu.gpr = gprs;
+                self.cpu.lr = lr;
+                self.cpu.pc = pc;
                 self.native_inconclusive += 1;
                 return false;
             }
             Ok(ret) => ret,
         };
-        let Some(ret) = ret else {
-            self.native_frame = saved_frame;
-            return false;
-        };
+        let Some(ret) = ret else { return false };
         // A generated `Void` adapter returns 0, but its original usually
         // leaves r3 holding what it was given (a constructor returns `this`)
         // and some callers read it.
@@ -3044,6 +3161,131 @@ impl System {
         }
         self.cpu.pc = self.cpu.lr;
         true
+    }
+
+    /// Whether a guest call now comes from a body direct mode is running.
+    fn direct_body_running(&self) -> bool {
+        self.in_native && !self.native_accounted && !self.native_lockstep
+    }
+
+    /// Direct mode: bodies run, guest calls they made, calls left to the
+    /// original for the thread and for the FPU, and the bodies that went back
+    /// to the original for good.
+    pub fn native_direct_report(&self) -> Option<([u64; 4], Vec<(u32, DirectOff)>)> {
+        if self.native_accounted || self.native_lockstep || self.native_bodies.is_empty() {
+            return None;
+        }
+        let mut off: Vec<_> = self.direct.off.iter().map(|(&a, &why)| (a, why)).collect();
+        off.sort_unstable_by_key(|&(a, _)| a);
+        let d = &self.direct;
+        Some(([d.calls, d.guest_calls, d.other_thread, d.fpu_off], off))
+    }
+
+    /// A guest call from a body direct mode is running: what the original's
+    /// `bl` would have done. The callee runs on the live thread, below the
+    /// original's frame at `stack_top`, with the machine state as it is:
+    /// interrupts are delivered, threads may switch, and what it changes in
+    /// the MSR, the SPRs and the timers stays. ([`System::call_guest`] is for
+    /// calls from outside the game: it undoes all of that, which left
+    /// `OSDisableInterrupts` without effect and the boot in `PPCHalt`.)
+    fn call_in_place(&mut self, addr: u32, gprs: &[u32], fprs: &[f64], stack_top: u32) -> Result<GuestCallResult, String> {
+        if gprs.len() > 8 || fprs.len() > 8 {
+            return Err("guest call exceeds the argument registers".into());
+        }
+        self.direct.guest_calls += 1;
+        let caller = (self.cpu.gpr, self.cpu.cr, self.cpu.xer, self.cpu.lr, self.cpu.ctr, self.cpu.pc);
+        self.cpu.gpr[1] = stack_top;
+        if !fprs.is_empty() && self.cpu.msr & guest_cpu::MSR_FP == 0 {
+            // An earlier call slept: have the OS load this thread's FPRs first.
+            self.cpu.exception(0x800, CALL_RETURN);
+            self.run_in_place(stack_top)?;
+        }
+        self.cpu.gpr[3..3 + gprs.len()].copy_from_slice(gprs);
+        for (register, &value) in self.cpu.fpr[1..].iter_mut().zip(fprs) {
+            register[0] = value;
+        }
+        self.cpu.lr = CALL_RETURN;
+        self.cpu.pc = addr;
+        self.run_in_place(stack_top).map_err(|e| format!("call to {addr:#010x} {e}"))?;
+        let result = GuestCallResult { r3: self.cpu.gpr[3], r4: self.cpu.gpr[4], f1: self.cpu.fpr[1][0] };
+        self.direct.poll_at = self.cpu.cycles + POLL_CYCLES;
+        (self.cpu.gpr, self.cpu.cr, self.cpu.xer, self.cpu.lr, self.cpu.ctr, self.cpu.pc) = caller;
+        Ok(result)
+    }
+
+    /// Sets what each guest memory access costs a body in direct mode.
+    pub fn set_native_direct_cycles(&mut self, per_access: u64) {
+        self.direct.access_cycles = per_access;
+    }
+
+    /// Ends a slice in the middle of a body: the hardware runs up to the
+    /// clock and a pending interrupt is handled, between two of its accesses.
+    fn poll_in_place(&mut self) {
+        let caller = (self.cpu.gpr, self.cpu.cr, self.cpu.xer, self.cpu.lr, self.cpu.ctr, self.cpu.pc);
+        let sp = self.frame_base();
+        self.cpu.gpr[1] = sp;
+        self.cpu.pc = CALL_RETURN;
+        self.end_slice();
+        if self.cpu.pc != CALL_RETURN {
+            self.direct.polling = true;
+            let ran = self.run_in_place(sp);
+            self.direct.polling = false;
+            if let Err(e) = ran {
+                eprintln!("interrupt in the Rust body for {:#010x} {e}", self.native_frame.0);
+            }
+        }
+        (self.cpu.gpr, self.cpu.cr, self.cpu.xer, self.cpu.lr, self.cpu.ctr, self.cpu.pc) = caller;
+        self.direct.poll_at = self.cpu.cycles + POLL_CYCLES;
+    }
+
+    /// Runs the guest until this thread is back at [`CALL_RETURN`] with its
+    /// stack at `sp`, ending slices as [`System::run_field`] does.
+    fn run_in_place(&mut self, sp: u32) -> Result<(), String> {
+        let thread = self.mem.read_u32(CURRENT_THREAD).unwrap_or(0);
+        let retraces = self.hw.borrow().retraces;
+        let mut switched = false;
+        let mut after_branch = false;
+        let mut end = self.slices.borrow().end;
+        loop {
+            if after_branch && self.cpu.cycles >= end {
+                after_branch = false;
+                self.finish_slice(&mut end);
+                if self.shutdown_requested() {
+                    return Err("stopped: Wii shut down".into());
+                }
+                switched |= self.mem.read_u32(CURRENT_THREAD).unwrap_or(0) != thread;
+                if self.hw.borrow().retraces > retraces + CALL_FIELDS {
+                    return Err(format!("did not return in {CALL_FIELDS} fields"));
+                }
+                continue;
+            }
+            let pc = self.cpu.pc;
+            if pc == CALL_RETURN && self.cpu.gpr[1] == sp {
+                if self.link_calls.last().is_some_and(|c| c.1 == CALL_RETURN) {
+                    let (header, _) = self.link_calls.pop().unwrap();
+                    self.record_link(header);
+                }
+                if switched && self.hw.borrow().retraces > retraces {
+                    self.direct.off.insert(self.native_frame.0, DirectOff::Slept);
+                }
+                return Ok(());
+            }
+            if !self.link_calls.is_empty() || self.display.watching() || self.addrs.may_be_special(pc) || self.native_body(pc).is_some() {
+                if self.before(pc) {
+                    self.finish_slice(&mut end);
+                    switched |= self.mem.read_u32(CURRENT_THREAD).unwrap_or(0) != thread;
+                    continue;
+                }
+                if self.cpu.pc != pc {
+                    // Answered on the host: that was its `blr`.
+                    after_branch = true;
+                    continue;
+                }
+            }
+            let (n, branch) = self.cpu.run_block(&mut self.mem, &mut self.blocks).map_err(|e| format!("stopped: {e:?}"))?;
+            self.steps += u64::from(n);
+            after_branch = branch;
+        }
     }
 
     /// Snapshots the pre-call machine into the shadow and lets the original
@@ -4880,12 +5122,21 @@ impl System {
 }
 
 impl GuestRuntime for System {
+    /// In direct mode each access costs the body [`Direct::access_cycles`]:
+    /// its stand-in for the instructions the original ran, and what ends a
+    /// loop that polls something an interrupt or the hardware changes.
     fn memory(&mut self) -> &mut Mem {
+        if self.direct.access_cycles != 0 && self.direct_body_running() {
+            self.cpu.cycles += self.direct.access_cycles;
+            if self.cpu.cycles >= self.direct.poll_at {
+                self.poll_in_place();
+            }
+        }
         &mut self.mem
     }
 
-    /// Guest calls here always run on [`CALL_STACK_TOP`]; only the frame
-    /// [`GuestRuntime::frame_base`] reports moves.
+    /// Moves the frame [`GuestRuntime::frame_base`] reports. Direct mode's
+    /// guest calls run below it, the accounted mode's on [`CALL_STACK_TOP`].
     fn enter_frame(&mut self, addr: u32) -> u32 {
         let saved = self.native_frame.2;
         let size = original_frame(&self.mem, addr).unwrap_or(0);
@@ -4916,6 +5167,10 @@ impl GuestRuntime for System {
         gprs: &[u32],
         fprs: &[f64],
     ) -> Result<GuestCallResult, String> {
+        if self.direct_body_running() {
+            let stack_top = self.frame_base();
+            return self.call_in_place(addr, gprs, fprs, stack_top);
+        }
         self.call_guest_with_registers(addr, gprs, fprs, &[])
     }
 
@@ -4948,7 +5203,9 @@ impl GuestRuntime for System {
         let mut saved = [0; CALL_SCRATCH_CAPACITY];
         let saved = &mut saved[..len];
         saved.copy_from_slice(self.mem.ram(CALL_SCRATCH, len).ok_or("scratch memory")?);
-        let stack_top = CALL_STACK_TOP - stack.len().next_multiple_of(16) as u32;
+        let direct = self.direct_body_running();
+        let base = if direct { self.frame_base() } else { CALL_STACK_TOP };
+        let stack_top = base - stack.len().next_multiple_of(16) as u32;
         let mut stack_backup = [0; CALL_STACK_ARG_CAPACITY + CALL_STACK_LINKAGE];
         let frame_len = if stack.is_empty() {
             0
@@ -4964,7 +5221,12 @@ impl GuestRuntime for System {
             stack_backup.copy_from_slice(frame);
             frame[CALL_STACK_LINKAGE..].copy_from_slice(stack);
         }
-        let result = self.invoke_guest_call(addr, &words[..gprs.len()], fprs, scratch, stack_top);
+        let result = if direct {
+            self.mem.ram_mut(CALL_SCRATCH, len).ok_or("scratch memory")?.copy_from_slice(scratch);
+            self.call_in_place(addr, &words[..gprs.len()], fprs, stack_top)
+        } else {
+            self.invoke_guest_call(addr, &words[..gprs.len()], fprs, scratch, stack_top)
+        };
         if frame_len != 0 {
             self.mem
                 .ram_mut(stack_top, frame_len)

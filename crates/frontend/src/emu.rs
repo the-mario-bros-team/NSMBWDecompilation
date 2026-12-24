@@ -1320,6 +1320,12 @@ fn run(game: PathBuf, opts: EmuOptions, frames: SyncSender<Result<Option<GameFra
             say!("native body {addr:#010x}: validated={validated} failed={failed} inconclusive={inconclusive}");
         }
     }
+    if let Some(([calls, guest_calls, other_thread, fpu_off], off)) = sys.native_direct_report() {
+        say!("native direct: {calls} bodies run, {guest_calls} guest calls from them; left to the original: {other_thread} on another thread, {fpu_off} with the FPU off, {} bodies for good", off.len());
+        for (addr, why) in off {
+            say!("native direct {addr:#010x}: {why:?}");
+        }
+    }
     if native_ax_pcm16 {
         let blocks = sys.hw.borrow().dsp.ax.native_linear_pcm16_blocks();
         say!("native AX PCM16: blocks={blocks}");

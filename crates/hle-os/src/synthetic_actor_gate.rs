@@ -8,6 +8,8 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 #[path = "synthetic_ax_snapshot.rs"]
 mod synthetic_ax_snapshot;
+#[path = "synthetic_direct.rs"]
+mod synthetic_direct;
 #[path = "synthetic_di_fst.rs"]
 mod synthetic_di_fst;
 #[path = "synthetic_gx_field.rs"]
