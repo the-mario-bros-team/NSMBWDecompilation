@@ -292,9 +292,8 @@ pub unsafe fn write_otasuke_info_lines_807a9020(actor: usize) {
     };
 
     let mut textbox = actor + 0x248;
-    // observed: `&DAT_807d06e0 + selector * 0x18` on an `undefined4 *` is a
-    // byte offset of `selector * 0x60`.
-    let mut entry = crate::platform::rel(0x807D_06E0) + selector * 0x60;
+    // Six words a row: `mulli r0,r0,24` at `0x807A9074`.
+    let mut entry = crate::platform::rel(0x807D_06E0) + selector * 0x18;
     for _ in 0..6 {
         abi_call5!(
             0x800C_9A60,
