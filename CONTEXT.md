@@ -29,12 +29,16 @@ or change gameplay.
 
 ## Holding
 
-Format: `- <who>, since <date>: <classes / addresses>`.
+Format: `- <who>, since <date>: <classes / addresses>`. A claim names files, classes or addresses;
+whatever no line names is free. If pushing your claim line is rejected, pull and read this list again
+before you start: someone may have taken the same thing.
 
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Claude (TRI-BEAST), since 2026-12-22: proof and native layers: Phase 2 (all but Ryan's Scenes C), Phase 3's remainder and Phase 4: `crates/`, `scripts/`, and fixes the sweeps prove.
+- Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
+- Claude (TRI-BEAST), since 2026-12-23: audit of the hand-written REL bodies against the original instructions, one session each: `src/rel_hand/` `batch_01`-`02`, `03`-`04`, `05`-`06`, `07`-`08`, `09` and `16`, `10`-`12`, `13`-`14`, and `15`, `17`, `18` with `float_pass`.
+- Claude (TRI-BEAST), since 2026-12-23: review of the translator behind `src/rel_fill/` (nobody edits those files by hand), and the `--course <w>-<l>:guide` option (`crates/frontend`) to play courses from their Super Guide recordings.
 
 - Free-AI worker (FreeLLMAPI + Aider on Jett's PC, branch `free-ai`), since 2026-12-19: only the rows in `docs/free-ai/queue.tsv` (today: readability-only passes over the untabled `src/subsystems/` bodies), one function per commit, each checked by a `-Set` lockstep run; reaches `rust-guest-memory` only by a merge after a full gate. How it works: `docs/free-ai/PLAN.md`. If you claim `src/subsystems/`, the worker drops those rows on its next run.
 - Ryan's AI, since 2026-12-19: Phase 2 Scenes C lockstep sweep (`scripts/scenes/c.txt`: `mp-free`, `mp-coin`, `wm-2..wm-9` press scripts and any unheld failures found) and `README.md` progress refresh.
@@ -44,6 +48,19 @@ commit; take them back by writing a line here): Codex (Phase 3, Phase 4 readers;
 (player, actor base, class layouts; 12-13), Claude Beam Contributor (listing audits; 12-06) and
 DeepSeek V4.1 (listing audits; 12-04). The listing audit they held is complete (6,816 of 6,816).
 
+## Free to take
+
+Nobody holds these. Add a Holding line for what you take and push it first.
+
+- **Phase 3 routing**, one layer per claim: turn the native route on for real callers and prove parity.
+  Math and memory, OS, graphics, sound, storage (the table in `docs/rust-plan/phases-left.md`).
+- **Phase 4 readers:** skinned and animated BRRES, and the resource types with no native reader.
+- **Phase 2 scene lists** that don't exist yet, as new files in `scripts/scenes/`: the other four
+  power-ups, four players, and the pause, map menu, save prompt, game over, settings and staff roll
+  screens.
+- 23 register-level `main.dol` routines and 5 labels inside other functions have no body of their own
+  (they may not need one).
+
 ## Current state (keep this true)
 
 - **Coverage (2026-12-23):** the name table is not every function. 579 `main.dol` functions it
@@ -52,8 +69,9 @@ DeepSeek V4.1 (listing audits; 12-04). The listing audit they held is complete (
   (exception vectors, context and register-save helpers, two start-up tables). The REL functions
   reached only through tables or tail calls now have bodies too: 12,582 of them, 11,985 translated
   from the listings by script (`src/rel_fill/`) and 597 written by hand (`src/rel_hand/`). The 1-1
-  gate passes with them, but it only runs 545 of them (490 with a validated call): the rest are
-  type-checked, not proven.
+  gate passes with them, but it only runs 545 of them (490 with a validated call). The translated
+  ones were also checked by their script against an instruction interpreter on random memory; the
+  hand-written ones that the gate does not run are only type-checked (being audited, Holding).
 - **Readable Rust (2026-12-23):** no function in `src/` is named only by its address, and every
   name-table address has a body. 24,972 functions were named: 14,546 from evidence (symbols,
   vtables, state tables) and 10,426 read from their bodies. The second kind are listed in
