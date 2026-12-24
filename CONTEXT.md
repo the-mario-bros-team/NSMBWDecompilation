@@ -365,6 +365,11 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
 
 ## Handoff log (newest first)
 
+- **2026-12-24, Claude (mothymoss):** 45 state functions and their helpers that had no body are now in
+  `src/` (not registered in `crates/native-hooks`, never run; two readings against the listings). 212 doc
+  comments corrected. Fixes pushed today passed `-Set` lockstep on a USA revision 2 disc only, so they still
+  need the revision 1 gate. Not pushed: fixes no run has reached.
+
 - **2026-12-24, Claude (mothymoss), running the port on a USA revision 2 disc (for the `hle-os` /
   `native-hooks` holder):** REL bodies are installed at revision 1 offsets with no translation. On revision 2
   `d_basesNP` text is 0x30 shorter (one function at offset `0x3D2C0`), so in a seeded 1-1 run 101 bodies
