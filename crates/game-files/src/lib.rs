@@ -16,6 +16,7 @@ pub mod breft;
 pub mod brfnt;
 pub mod brsar;
 pub mod course;
+pub mod replay;
 pub mod tileset;
 
 use std::fmt;
