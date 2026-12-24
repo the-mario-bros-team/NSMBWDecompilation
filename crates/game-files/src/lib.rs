@@ -12,6 +12,7 @@
 
 pub mod bmg;
 pub mod course;
+pub mod tileset;
 
 use std::fmt;
 
