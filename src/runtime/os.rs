@@ -27550,7 +27550,7 @@ pub unsafe fn nw4r_g3d_calc_view_lc(_param_1: u32, _param_2: u32, table: usize, 
                 ring_copy_b += 0x30;
                 index += 1;
             }
-            call3(0x801a_c740, secondary_base, ring_a, chunk_secondary_words);
+            call3(0x801a_c740, secondary_cursor, ring_a, chunk_secondary_words);
             if extra != 0 {
                 call3(0x801a_c740, extra_cursor, ring_b, chunk_matrix_words);
             }
@@ -27570,7 +27570,6 @@ pub unsafe fn nw4r_g3d_calc_view_lc(_param_1: u32, _param_2: u32, table: usize, 
         matrix_offset += 0x780;
         master = ring_next;
         ring_next = chunk_pointer;
-        let _ = secondary_cursor;
     }
 }
 
