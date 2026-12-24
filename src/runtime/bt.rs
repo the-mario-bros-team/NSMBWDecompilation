@@ -33718,7 +33718,7 @@ pub unsafe fn btm_sec_encrypt_change(handle: u32, status: u32) {
         // observed: the collision timeout callback and the watched record.
         platform::write_u32(
             BTM_SEC_TIMER_CALLBACK,
-            btm_sec_collision_timeout as unsafe fn() as usize as u32,
+            0x8020_A5AC,
         );
         platform::write_u32(BTM_SEC_TIMER_RECORD, record as u32);
         // observed: 0x80209248 arms `r13 + 0x195C` (0x803D34D4), not the main
@@ -34473,7 +34473,7 @@ pub unsafe fn btm_sec_pin_code_request(bd_addr: usize) {
                     );
                     platform::write_u32(
                         BTM_SEC_TIMER_ACTIVE,
-                        btm_sec_pin_code_request_timeout as unsafe fn() as usize as u32,
+                        0x8020_9C90,
                     );
                     platform::call3(TIMER_ARM, BTM_SEC_TIMER as u32, 0x16, 0x3C);
                     platform::call3(

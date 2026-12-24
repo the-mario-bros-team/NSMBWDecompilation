@@ -5229,20 +5229,272 @@ pub unsafe fn do_nothing_80c2ac50() {
 ///
 /// # Original (untabled)
 /// - Address: `0x80C2AE10` (`d_en_bossNP`), 2660 bytes.
-pub unsafe fn step_through_virtual_80c2ae10(this: usize) -> u32 {
-    let field_540 = read_u32(this + 0x540);
-    if field_540 <= 0xD {
-        let method = read_u32(((field_540 << 2).wrapping_add(platform::rel(0x80C6_2E7Cu32))) as usize) as usize;
-        let result = call2(method, this as u32, method as u32);
-        return result;
+pub unsafe fn step_through_virtual_80c2ae10(this: usize) {
+    // A `switch` on the step word at `+0x540` (jump table `0x80C62E7C`).
+    let actor = this as u32;
+    let constant = |offset: u32| read_f32(platform::rel(0x80C5_7E70 + offset) as usize);
+    let table = |offset: u32| platform::rel(0x80C6_2EDC + offset) as usize;
+    let waited = |offset: u32| (read_u32(this + 0x75C) as i32) >= read_u32(table(offset)) as i32;
+    let advance = |next: u32| {
+        write_u32(this + 0x75C, u32::MAX);
+        write_u32(this + 0x540, next);
+    };
+    // Virtual `+0x1C` of a member model or animation: its per-frame step.
+    let play = |offset: usize| {
+        let member = this + offset;
+        let method = read_u32(read_u32(member) as usize + 0x1C);
+        call1(method as usize, member as u32);
+    };
+    let play_pair = || {
+        play(0x58C);
+        play(0x5CC);
+    };
+    let finished = |offset: usize| call1(0x8016_9020, (this + offset) as u32) != 0;
+    let pair_finished = || finished(0x644) && finished(0x67C);
+    // Looks the named animation up in the resource holder at `resource`, then
+    // binds it to `model` through the animation at `animation`.
+    let bind = |resource: usize, name: u32, model: usize, animation: usize, slot: u32,
+                rate: f32, start: f32, mode: u32| {
+        let found = call2(
+            0x8023_A0B0,
+            (this + resource) as u32,
+            platform::rel(0x80C6_2D10 + name) as u32,
+        );
+        let handle = platform::GuestLocal::at_frame(slot, found);
+        platform::guest_fn!(0x800E_7970u32, fn(u32, u32, u32, f32, f32, u32))(
+            (this + model) as u32,
+            (this + animation) as u32,
+            handle.as_ptr() as u32,
+            rate,
+            start,
+            mode,
+        );
+    };
+    // The actor's centre converted to a sound position, played as `sound`.
+    let play_sound = |centre: u32, position: u32, sound: u32| {
+        let centre = platform::GuestLocal::at_frame(centre, [0.0f32; 3]);
+        call2(0x8006_CED0, centre.as_ptr() as u32, actor);
+        let player = read_u32(0x8042_9D5C);
+        let position = platform::GuestLocal::at_frame(position, [0.0f32; 2]);
+        call2(0x8006_A4B0, position.as_ptr() as u32, centre.as_ptr() as u32);
+        call4(0x8019_7F00, player, sound, position.as_ptr() as u32, 0);
+    };
+    let hold_sound = |centre: u32, position: u32, sound: u32| {
+        let centre = platform::GuestLocal::at_frame(centre, [0.0f32; 3]);
+        call2(0x8006_CED0, centre.as_ptr() as u32, actor);
+        let id = read_u32(this);
+        let player = read_u32(0x8042_9D5C);
+        let position = platform::GuestLocal::at_frame(position, [0.0f32; 2]);
+        call2(0x8006_A4B0, position.as_ptr() as u32, centre.as_ptr() as u32);
+        call5(0x8019_8660, player, sound, id, position.as_ptr() as u32, 0);
+    };
+    // Moves the actor to the named node of the model at `+0x58C`.
+    let follow_node = |slot: u32| {
+        let node = platform::GuestLocal::at_frame(slot, [0.0f32; 3]);
+        call4(
+            0x800E_78E0,
+            node.as_ptr() as u32,
+            (this + 0x58C) as u32,
+            platform::rel(0x80C6_2DFCu32) as u32,
+            0x8037_7DC8,
+        );
+        for axis in 0..3 {
+            let value = read_f32(node.as_ptr() as usize + axis * 4);
+            write_f32(this + 0xAC + axis * 4, value);
+        }
+    };
+    let players = |run: &dyn Fn(u32)| {
+        for slot in 0..4u32 {
+            if u32::from(read_u8(0x8042_9CA8)) & (1 << slot) != 0 {
+                run(call1(0x8005_F900, slot));
+            }
+        }
+    };
+    let float_of = |address: u32| platform::guest_fn!(address, fn() -> f32)();
+
+    match read_u32(this + 0x540) {
+        0 => {
+            play(0x54C);
+            if !waited(0x40) {
+                return;
+            }
+            let mut fewest = 4i32;
+            let mut chosen = 0u32;
+            for slot in 0..4u32 {
+                if u32::from(read_u8(0x8042_9CA8)) & (1 << slot) != 0 {
+                    let player = call1(0x8005_F900, slot);
+                    let value = read_u32(player as usize + 0x14D4) as i32;
+                    if fewest > value {
+                        fewest = value;
+                        chosen = player;
+                    }
+                }
+            }
+            if chosen != 0 {
+                let method = read_u32(read_u32(chosen as usize + 0x60) as usize + 0x434);
+                call3(method as usize, chosen, 67, 0);
+            }
+            advance(1);
+        }
+        1 => {
+            play(0x54C);
+            if waited(0x44) {
+                advance(2);
+            }
+        }
+        2 => {
+            if waited(0x48) {
+                bind(0x544, 124, 0x54C, 0x60C, 0x38, constant(0x8), read_f32(table(0x4C)), 1);
+                advance(3);
+            }
+        }
+        3 => {
+            play(0x54C);
+            if finished(0x60C) {
+                bind(0x544, 136, 0x54C, 0x60C, 0x34, constant(0x4), read_f32(table(0x50)), 0);
+                advance(4);
+            }
+        }
+        4 => {
+            play(0x54C);
+            if waited(0x54) {
+                players(&|player| {
+                    let kind = if read_u8(player as usize + 0x348) == 0 { 147 } else { 146 };
+                    call2(0x8005_2170, player, kind);
+                });
+                advance(5);
+            }
+        }
+        5 => {
+            play(0x54C);
+            if waited(0x58) {
+                bind(0x544, 156, 0x54C, 0x60C, 0x30, constant(0x4), constant(0x0), 1);
+                play_sound(0xB8, 0x60, 1242);
+                advance(6);
+            }
+        }
+        6 => {
+            play(0x54C);
+            if !finished(0x60C) {
+                return;
+            }
+            write_u8(this + 0x6B4, 0);
+            write_u8(this + 0x6B5, 1);
+            write_u8(this + 0x6B6, 1);
+            bind(0x548, 168, 0x58C, 0x644, 0x2C, constant(0x4), constant(0x0), 0);
+            bind(0x548, 184, 0x5CC, 0x67C, 0x28, constant(0x4), constant(0x0), 0);
+            write_u16(this + 0x102, read_u16(table(0x8)));
+            write_u16(this + 0x760, 0);
+            write_f32(this + 0x764, constant(0x4));
+            let found = call1(0x8016_2D00, read_u32(this + 0x768));
+            let method = read_u32(read_u32(found as usize + 0x60) as usize + 0xD4);
+            call2(method as usize, found, platform::rel(0x80C6_F014u32) as u32);
+            play_sound(0xAC, 0x58, 1435);
+            advance(7);
+        }
+        7 => {
+            play_pair();
+            if waited(0x5C) {
+                bind(0x548, 200, 0x58C, 0x644, 0x24, constant(0xC), constant(0x0), 1);
+                bind(0x548, 216, 0x5CC, 0x67C, 0x20, constant(0xC), constant(0x0), 1);
+                advance(8);
+            }
+        }
+        8 => {
+            play_pair();
+            follow_node(0xA0);
+            hold_sound(0x94, 0x50, 1428);
+            if !pair_finished() {
+                return;
+            }
+            write_u8(this + 0x6B5, 0);
+            write_u8(this + 0x6B6, 0);
+            players(&|player| {
+                if read_u8(player as usize + 0x348) != 1 {
+                    call2(0x8005_1F30, player, 1);
+                    call2(0x8005_2170, player, 146);
+                }
+            });
+            advance(9);
+        }
+        9 => {
+            let found = call2(0x8016_2D50, 23, 0);
+            if !waited(0x60) && call1(platform::rel(0x8065_DCA0u32) as usize, found) == 0 {
+                return;
+            }
+            let y = float_of(0x800B_30E0);
+            let x = float_of(0x800B_30C0);
+            let position = platform::GuestLocal::at_frame(0xC4, [x, y, constant(0x10)]);
+            let made = call5(0x8006_4610, 30, 0, position.as_ptr() as u32, 0, 0);
+            let method = read_u32(read_u32(made as usize + 0x60) as usize + 0xD4);
+            call2(method as usize, made, platform::rel(0x8082_BD84u32) as u32);
+            write_u32(this + 0x120, read_u32(this + 0x120) | 8);
+            advance(10);
+        }
+        10 => {
+            let found = call2(0x8016_2D50, 30, 0);
+            for axis in 0..3 {
+                let value = read_f32(found as usize + 0xAC + axis * 4);
+                write_f32(this + 0xAC + axis * 4, value);
+            }
+            let height = platform::guest_fn!(platform::rel(0x806A_BC30u32), fn(u32) -> f32)(found);
+            let highest = read_f32(this + 0x778);
+            write_f32(this + 0x778, if highest < height { height } else { highest });
+            if call1(platform::rel(0x806A_BBC0u32) as usize, found) == 0 {
+                return;
+            }
+            call1(0x8016_2510, found);
+            let other = call2(0x8016_2D50, 23, 0);
+            call1(platform::rel(0x8065_DCB0u32) as usize, other);
+            advance(11);
+        }
+        11 => {
+            if !waited(0x64) {
+                return;
+            }
+            write_u8(this + 0x6B5, 1);
+            write_u8(this + 0x6B6, 1);
+            bind(0x548, 244, 0x58C, 0x644, 0x1C, constant(0x4), constant(0x0), 1);
+            bind(0x548, 260, 0x5CC, 0x67C, 0x18, constant(0x4), constant(0x0), 1);
+            write_u16(this + 0x102, read_u16(table(0x70)));
+            write_u16(this + 0x760, 0);
+            write_f32(this + 0x764, constant(0x4));
+            let offset_y = read_f32(table(0x6C));
+            let offset_x = read_f32(table(0x68));
+            let y = offset_y + float_of(0x800B_30E0);
+            let x = offset_x + float_of(0x800B_30C0);
+            let z = constant(0x14);
+            write_f32(this + 0xB0, y);
+            write_f32(this + 0xAC, x);
+            write_f32(this + 0xB4, z);
+            write_f32(this + 0x76C, x);
+            write_f32(this + 0x770, y);
+            write_f32(this + 0x774, z);
+            advance(12);
+        }
+        12 => {
+            play_pair();
+            follow_node(0x88);
+            hold_sound(0x7C, 0x48, 1427);
+            if pair_finished() {
+                bind(0x548, 280, 0x58C, 0x644, 0x14, constant(0x4), constant(0x0), 1);
+                bind(0x548, 296, 0x5CC, 0x67C, 0x10, constant(0x4), constant(0x0), 1);
+                advance(13);
+            }
+        }
+        13 => {
+            play_pair();
+            if read_u32(this + 0x75C) == 100 {
+                play_sound(0x70, 0x40, 1247);
+            }
+            if pair_finished() {
+                bind(0x548, 316, 0x58C, 0x644, 0x0C, constant(0x4), constant(0x0), 0);
+                bind(0x548, 336, 0x5CC, 0x67C, 0x08, constant(0x4), constant(0x0), 0);
+                advance(14);
+            }
+        }
+        _ => play_pair(),
     }
-    let object_58c = read_u32(this + 0x58C) as usize;
-    let method_2 = read_u32(object_58c + 0x1C) as usize;
-    call1(method_2, (this + 0x58C) as u32);
-    let object_5cc = read_u32(this + 0x5CC) as usize;
-    let method_3 = read_u32(object_5cc + 0x1C) as usize;
-    let result_3 = call1(method_3, (this + 0x5CC) as u32);
-    result_3
 }
 
 /// Does nothing.

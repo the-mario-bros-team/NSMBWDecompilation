@@ -97,7 +97,7 @@ pub unsafe fn stage_block_destroy(this: usize, size: i32) -> usize {
         platform::call4(
             DESTROY_ARRAY,
             (this + DEffBigBlockFrag::OFFSET_UNK_230) as u32,
-            stage_block_element_delete as *const () as usize as u32,
+            0x8009_08B0,
             0x1c,
             4,
         );

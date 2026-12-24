@@ -1748,7 +1748,7 @@ pub unsafe fn da_en_remocon_cannon_fire_player(this: usize, slot: u32) {
     let index = call1(vmethod(player, 0x60, 0x6C), player as u32) as usize;
     let offset = platform::read_u8(index) as i8 as i32;
     platform::write_u8(
-        (this as i32 + 0xB4C + offset) as usize,
+        (this as i32 + 0xB4C + offset) as u32 as usize,
         1,
     );
 }

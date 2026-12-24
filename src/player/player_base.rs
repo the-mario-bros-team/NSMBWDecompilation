@@ -4053,11 +4053,11 @@ pub unsafe fn da_pl_base_start_kime_pose_voice(player: usize, param_2: u32) {
     let iVar1: i32;
     if param_2 == 0 {
         // *(int *)(*(int *)(unaff_r13 + -0x59ec) + 0x1c)
-        let base = platform::read_u32((unaff_r13 as i32 - 0x59ec) as usize) as usize;
+        let base = platform::read_u32(unaff_r13 - 0x59ec) as usize;
         iVar1 = crate::game::layouts::DaPyDemoMng::at(base).unk_1c() as i32;
     } else {
         // call FUN_8005cad0
-        let base = platform::read_u32((unaff_r13 as i32 - 0x59ec) as usize) as u32;
+        let base = platform::read_u32(unaff_r13 - 0x59ec) as u32;
         iVar1 = platform::call1(0x8005_cad0, base) as i32;
     }
     let mode = platform::read_u32(0x8031_5b98) as i32;
@@ -4071,7 +4071,7 @@ pub unsafe fn da_pl_base_start_kime_pose_voice(player: usize, param_2: u32) {
         call_actor_slot3(player, 0x434, 0x3e, 0);
     } else if iVar1 < 2 {
         if param_2 == 0 {
-            let base = platform::read_u32((unaff_r13 as i32 - 0x59ec) as usize) as usize;
+            let base = platform::read_u32(unaff_r13 - 0x59ec) as usize;
             if crate::game::layouts::DaPyDemoMng::at(base).unk_14() == 0 {
                 call_actor_slot3(player, 0x434, 0x39, 0);
             } else {

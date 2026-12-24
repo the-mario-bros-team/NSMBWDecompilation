@@ -8605,15 +8605,68 @@ pub unsafe fn do_nothing_80744310() {
 ///
 /// # Original (untabled)
 /// - Address: `0x80744320` (`d_basesNP`), 480 bytes.
-pub unsafe fn call_slot_8081048c_80744320(this: usize) -> u32 {
-    let field_360 = read_u32(this + 0x360);
+pub unsafe fn call_slot_8081048c_80744320(this: usize) {
+    // A `switch` on the step word at `+0x360` (jump table `0x8081048C`).
+    let actor = this as u32;
+    let step = read_u32(this + 0x360);
     let global = read_u32(0x8042_9C94);
-    if field_360 <= 9 {
-        let method = read_u32(((field_360 << 2).wrapping_add(platform::rel(0x8081_048Cu32))) as usize) as usize;
-        let result = call4(method, this as u32, method as u32, field_360, global);
-        return result;
+    let advance = || write_u32(this + 0x360, read_u32(this + 0x360).wrapping_add(1));
+    match step {
+        1 => {
+            if call2(0x8005_CCD0, global, 2) != 0 {
+                advance();
+            }
+        }
+        2 => {
+            if read_u32(this + 0x3E4) & 1 != 0 {
+                write_u32(this + 0x360, step + 1);
+            }
+        }
+        3 => {
+            if call2(0x8005_CCD0, global, 3) != 0 {
+                call2(0x8019_C250, read_u32(0x8042_A4A8), 0);
+                write_u32(this + 0x3D0, 260);
+                advance();
+            }
+        }
+        4 | 6 | 8 => {
+            let timer = read_u32(this + 0x3D0).wrapping_sub(1);
+            write_u32(this + 0x3D0, timer);
+            if timer as i32 > 0 {
+                return;
+            }
+            if step == 4 {
+                write_u8(read_u32(0x8042_A328) as usize + 0x44C, 1);
+                call1(0x8001_CDB0, actor);
+            } else if step == 8 {
+                call2(0x8001_CE60, actor, 0);
+            } else {
+                let found = call1(0x8016_2D00, read_u32(this + 0x3D8));
+                if found != 0 {
+                    write_u32(found as usize + 0x380, 3);
+                    let method = read_u32(read_u32(found as usize + 0x60) as usize + 0xD4);
+                    call2(method as usize, found, 0x8035_8804);
+                }
+            }
+            advance();
+        }
+        5 => {
+            if read_u32(read_u32(0x8042_A328) as usize + 0x444) == 0 {
+                write_u32(this + 0x3D0, 1);
+                write_u32(this + 0x360, step + 1);
+            }
+        }
+        7 => {
+            if call2(0x8005_CCD0, global, 4) != 0 {
+                write_u32(this + 0x3D0, 200);
+                advance();
+            }
+        }
+        9 => {
+            call4(0x8010_2260, 3, 0, 0, 5);
+        }
+        _ => {}
     }
-    this as u32
 }
 
 /// Returns 1.

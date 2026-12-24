@@ -707,18 +707,202 @@ pub unsafe fn do_nothing_8066e8e0() {
 ///
 /// # Original (untabled)
 /// - Address: `0x8066E8F0` (`d_basesNP`), 1644 bytes.
-pub unsafe fn call_slot_807e98b8_8066e8f0(this: usize) -> u32 {
-    let field_3d0 = read_u32(this + 0x3D0);
-    if (field_3d0 as i32) > 0 {
-        write_u32(this + 0x3D0, field_3d0.wrapping_sub(1));
+pub unsafe fn call_slot_807e98b8_8066e8f0(this: usize) {
+    // A countdown at `+0x3D0`, then a `switch` on the step word at `+0x360`
+    // (jump table `0x807E98B8`).
+    let actor = this as u32;
+    let timer = read_u32(this + 0x3D0);
+    if timer as i32 > 0 {
+        write_u32(this + 0x3D0, timer - 1);
     }
-    let field_360 = read_u32(this + 0x360);
-    if field_360 <= 0x15 {
-        let method = read_u32(((field_360 << 2).wrapping_add(platform::rel(0x807E_98B8u32))) as usize) as usize;
-        let result = call3(method, this as u32, method as u32, field_360);
-        return result;
+    let step = read_u32(this + 0x360);
+    let timer_done = || read_u32(this + 0x3D0) == 0;
+    let advance = || write_u32(this + 0x360, read_u32(this + 0x360).wrapping_add(1));
+    let partner = || read_u32(this + 0x450);
+    // Virtual `+0xD4` of an actor: change to the given state.
+    let change_state = |object: u32, state: usize| {
+        let method = read_u32(read_u32(object as usize + 0x60) as usize + 0xD4);
+        call2(method as usize, object, platform::rel(state as u32) as u32);
+    };
+    // The player actor of each of the four slots, with whether the slot takes part.
+    let player = |slot: u32| call1(0x8005_F900, slot);
+    let takes_part = |slot: u32| call2(platform::rel(0x8066_E2A0u32) as usize, actor, slot) != 0;
+    let height = || platform::guest_fn!(platform::rel(0x8066_E350u32), fn(u32) -> f32)(actor);
+    // The model interface at `+0x394` of an actor hands out its animation object.
+    let animation_is = |object: u32, state: usize| {
+        let model = object + 0x394;
+        let get = read_u32(read_u32(model as usize) as usize + 0x28);
+        let animation = call1(get as usize, model);
+        let test = read_u32(read_u32(animation as usize) as usize + 0x14);
+        call2(test as usize, animation, platform::rel(state as u32) as u32) != 0
+    };
+    let demo_object_state = || {
+        let holder = read_u32(read_u32(this + 0x458) as usize + 0xDE8);
+        read_u32(holder as usize + 4)
+    };
+    match step {
+        1 => {
+            if timer_done() && read_u32(this + 0x45C) != 0 {
+                change_state(partner(), 0x8082_9748);
+                advance();
+            }
+        }
+        2 => {
+            let offset = height() + read_f32(platform::rel(0x807C_8F80u32) as usize);
+            let scale = read_f32(platform::rel(0x807C_8F8Cu32) as usize);
+            let object = partner() as usize;
+            if read_f32(object + 0xB0) < read_f32(this + 0xB0) + scale * offset {
+                write_u32(object + 0x120, read_u32(object + 0x120) | 8);
+            }
+            let second = height();
+            let limit = read_f32(this + 0xB0)
+                + read_f32(platform::rel(0x807C_8F8Cu32) as usize) * second;
+            let object = partner();
+            if read_f32(object as usize + 0xB0) < limit && animation_is(object, 0x8082_9748) {
+                change_state(partner(), 0x8082_9788);
+            }
+            if read_u32(this + 0x454) != 0 {
+                let leader = read_u32(this + 0x458);
+                let method = read_u32(read_u32(leader as usize + 0x60) as usize + 0x428);
+                platform::guest_fn!(method, fn(u32, f32))(leader, 3300.0);
+                call1(0x8005_CB70, read_u32(0x8042_9C94));
+                write_u32(read_u32(0x8042_9D40) as usize + 0x14, 1);
+                advance();
+            }
+        }
+        3 => {
+            let result = call1(0x8005_CC00, read_u32(0x8042_9C94));
+            if result != 0 {
+                call1(0x8010_2220, result);
+                write_u32(read_u32(0x8042_9E18) as usize, 1);
+                write_u32(this + 0x3D0, 20);
+                write_u32(read_u32(0x8042_9F10) as usize + 0x15C, 1);
+                advance();
+            }
+        }
+        4 => {
+            if timer_done() {
+                call2(0x8019_C250, read_u32(0x8042_A4A8), 1);
+                for slot in 0..4 {
+                    let actor_in_slot = player(slot);
+                    if takes_part(slot) {
+                        let kind = if actor_in_slot == read_u32(this + 0x458) { 4 } else { 2 };
+                        call2(0x8005_2290, actor_in_slot, kind);
+                    }
+                }
+                write_u32(this + 0x3D0, 260);
+                advance();
+            }
+        }
+        5 => {
+            if read_u32(demo_object_state() as usize + 0x154) == 148 {
+                change_state(partner(), 0x8082_9848);
+                advance();
+            }
+        }
+        6 => {
+            let demo = demo_object_state();
+            if read_u32(demo as usize + 0x154) == 148 && call1(0x8016_9020, demo + 40) != 0 {
+                call1(platform::rel(0x8066_C750u32) as usize, partner());
+            }
+            if timer_done() {
+                write_u8(read_u32(0x8042_9D48) as usize + 0xBCA, 1);
+                write_u8(read_u32(0x8042_A328) as usize + 0x44C, 1);
+                call1(0x8001_CDB0, actor);
+                advance();
+            }
+        }
+        7 => {
+            if read_u32(read_u32(0x8042_A328) as usize + 0x444) == 0 {
+                write_u32(this + 0x3D0, 40);
+                write_u32(this + 0x360, step + 1);
+            }
+        }
+        8 => {
+            if !timer_done() {
+                return;
+            }
+            let ready = call1(platform::rel(0x8066_DAF0u32) as usize, actor);
+            let started = call2(0x8001_CE60, actor, u32::from(ready == 0));
+            write_u32(this + 0x3D0, if started != 0 { 60 } else { 0 });
+            if call1(platform::rel(0x8066_DAF0u32) as usize, actor) != 0 {
+                write_u32(this + 0x3D0, 30);
+                write_u32(this + 0x360, 20);
+                return;
+            }
+            for slot in 0..4 {
+                let actor_in_slot = player(slot);
+                if takes_part(slot) {
+                    change_state(partner(), 0x8082_9888);
+                    call2(0x8005_1F30, actor_in_slot, 0);
+                    call2(0x8005_2170, actor_in_slot, 147);
+                    write_u32(this + 0x3D0, 40);
+                    let position = platform::GuestLocal::at_frame(0x08, [0.0f32; 3]);
+                    let sound = read_u32(0x8042_9D60);
+                    let source = read_u32(this + 0x44C) + 0xAC;
+                    call2(0x8006_A4B0, position.as_ptr() as u32, source);
+                    call4(0x8019_8C30, sound, 763, position.as_ptr() as u32, 0);
+                }
+            }
+            advance();
+        }
+        9 => {
+            if timer_done() {
+                change_state(read_u32(this + 0x44C), 0x8082_96C4);
+                write_u32(this + 0x3D0, 60);
+                advance();
+            }
+        }
+        10 => {
+            if timer_done() && animation_is(read_u32(this + 0x44C), 0x8082_9644) {
+                for slot in 0..4 {
+                    let actor_in_slot = player(slot);
+                    if takes_part(slot) {
+                        call3(
+                            0x8005_2080,
+                            actor_in_slot,
+                            actor + 0x400,
+                            platform::rel(0x807C_8F78u32) as u32,
+                        );
+                    }
+                }
+                advance();
+            }
+        }
+        11 => {
+            let mut all_done = true;
+            for slot in 0..4 {
+                let actor_in_slot = player(slot);
+                if takes_part(slot) && call1(0x8005_2030, actor_in_slot) == 0 {
+                    all_done = false;
+                }
+            }
+            if all_done {
+                advance();
+            }
+        }
+        12 => {
+            write_u32(read_u32(0x8042_9E18) as usize, 0);
+            for slot in 0..4 {
+                let actor_in_slot = player(slot);
+                if actor_in_slot != 0 {
+                    call2(0x8005_6C70, actor_in_slot, 85);
+                }
+            }
+            write_u8(0x8042_A227, 1);
+            call3(0x800D_0010, read_u32(0x8042_9FC0), 3, 0);
+            write_u32(0x8042_9010, 0);
+        }
+        20 => {
+            if timer_done() {
+                write_u32(this + 0x360, step + 1);
+            }
+        }
+        21 => {
+            call4(0x8010_2260, 3, 0, 0, 4);
+        }
+        _ => {}
     }
-    this as u32
 }
 
 /// Runs 4 calls in turn.
