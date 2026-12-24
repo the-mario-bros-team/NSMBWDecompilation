@@ -1,10 +1,16 @@
 //! Checked model and texture lookup in big-endian BRRES archives.
 
+mod chr0;
 mod clr0;
 mod pat0;
+mod skin;
 mod srt0;
 
+pub use chr0::{Chr0, Chr0Channel, Chr0Node};
 pub use clr0::{Mdl0ChannelColors, Mdl0MaterialColors};
+pub use skin::{
+    Bone, BonePose, MatrixBinding, SkinDraw, SkinShape, SkinVertex, SkinnedModel,
+};
 pub use srt0::Mdl0TextureSrt;
 
 use std::collections::{HashMap, HashSet};
