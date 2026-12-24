@@ -605,7 +605,7 @@ pub unsafe fn da_peach_castle_block_initialize_state_wait(_this: usize) {
 /// # Confidence
 /// high - read from the listing; not proven by a run.
 pub unsafe fn da_peach_castle_block_execute_state_wait(this: usize) {
-    bump_peach_castle_block_8071fd90(this);
+    let _ = bump_peach_castle_block_8071fd90(this);
 }
 
 /// State `Wait`, leave: does nothing.
@@ -625,7 +625,7 @@ pub unsafe fn da_peach_castle_block_finalize_state_wait(_this: usize) {
 /// Handles a hit while the block waits: when the current state is the one at
 /// `0x80830144` and `0x800212C0` reports a hit, hands the message for that side
 /// to virtual `+0xD4`, records the bump in `+0x68A`/`+0x689` and calls
-/// `0x807209B0` on the object at `0x808301F8`.
+/// `0x807209B0` on the object at `0x808301F8`. Returns 1 for a hit, 0 otherwise.
 ///
 /// # Original
 /// - Address: `0x8071FD90` (`d_basesNP`), 308 bytes.
@@ -636,7 +636,7 @@ pub unsafe fn da_peach_castle_block_finalize_state_wait(_this: usize) {
 ///
 /// # Confidence
 /// high - read from the listing; not proven by a run.
-pub unsafe fn bump_peach_castle_block_8071fd90(this: usize) {
+pub unsafe fn bump_peach_castle_block_8071fd90(this: usize) -> u32 {
     // The original also builds the position, moved by the constant at
     // `0x807CD0D4`, in a stack slot that nothing reads.
     let manager = this + 0x394;
@@ -644,11 +644,11 @@ pub unsafe fn bump_peach_castle_block_8071fd90(this: usize) {
     let current = crate::platform::call1(get_state as usize, manager as u32);
     let is_same = crate::platform::read_u32(crate::platform::read_u32(current as usize) as usize + 0x14);
     if crate::platform::call2(is_same as usize, current, crate::platform::rel(0x8083_0144)) == 0 {
-        return;
+        return 0;
     }
     let mode = crate::platform::call1(0x8002_12C0, this as u32) & 0xFF;
     if mode == 0 {
-        return;
+        return 0;
     }
     if mode == 1 {
         crate::platform::call2(
@@ -669,4 +669,5 @@ pub unsafe fn bump_peach_castle_block_8071fd90(this: usize) {
     }
     let manager = crate::platform::read_u32(crate::platform::rel(0x8083_01F8));
     crate::platform::call1(crate::platform::rel(0x8072_09B0), manager);
+    1
 }

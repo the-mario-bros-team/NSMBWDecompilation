@@ -1841,24 +1841,24 @@ pub unsafe fn da2_d_player_finalize_state_initial_setup(this: usize) {
 /// # Confidence
 /// medium - calls, constants and offsets are literal; what the slots do is inferred. Not proven by a run.
 pub unsafe fn reset_2d_player_model_80758580(this: usize) {
-    let zero = crate::platform::read_f32(crate::platform::rel(0x807C_EA58));
+    let one = crate::platform::read_f32(crate::platform::rel(0x807C_EA58));
     let second = crate::platform::read_f32(crate::platform::rel(0x807C_EA90));
     let third = crate::platform::read_f32(crate::platform::rel(0x807C_EA94));
     let start = crate::platform::read_f32(crate::platform::rel(0x807C_EA5C));
     let holder = crate::platform::read_u32(this + 0x128) as usize;
-    crate::platform::write_f32(this + 0x220, zero);
-    crate::platform::write_f32(this + 0x224, zero);
-    crate::platform::write_f32(this + 0x228, zero);
+    crate::platform::write_f32(this + 0x220, one);
+    crate::platform::write_f32(this + 0x224, one);
+    crate::platform::write_f32(this + 0x228, one);
     let object = crate::platform::read_u32(holder + 4) as usize;
     let method = crate::platform::read_u32(crate::platform::read_u32(object) as usize + 0x5C) as usize;
     crate::game::bases::call_f32x3_u32x2(method, second, third, start, object as u32, 0);
 
-    let scale = crate::platform::read_f32(crate::platform::rel(0x807C_EA5C));
+    let zero = crate::platform::read_f32(crate::platform::rel(0x807C_EA5C));
     let kind = (crate::platform::read_u32(this + 0x4) as usize & 0xF) * 4;
-    crate::platform::write_f32(this + 0x24C, scale);
+    crate::platform::write_f32(this + 0x24C, zero);
     let holder = crate::platform::read_u32(this + 0x128) as usize;
-    crate::platform::write_f32(this + 0x258, scale);
-    crate::platform::write_f32(this + 0x25C, scale);
+    crate::platform::write_f32(this + 0x258, zero);
+    crate::platform::write_f32(this + 0x25C, zero);
     let value = crate::platform::read_u32(0x8035_4E70 + kind);
     crate::platform::write_u32(this + 0x238, value);
     let object = crate::platform::read_u32(holder + 4) as usize;

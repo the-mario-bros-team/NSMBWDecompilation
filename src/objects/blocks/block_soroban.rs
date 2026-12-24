@@ -672,9 +672,11 @@ pub unsafe fn bump_soroban_block_80a21aa0(this: usize) {
         crate::platform::call2(0x8006_A4B0, screen.as_mut_ptr() as u32, (this + 0xAC) as u32);
         crate::platform::call4(0x8019_8C30, sound, sound_id, screen.as_mut_ptr() as u32, player_number);
     };
-    if old_frame == crate::platform::read_f32(crate::platform::rel(0x80B2_B798)) {
+    let first_frame = crate::platform::read_f32(crate::platform::rel(0x80B2_B798));
+    if old_frame == first_frame {
         crate::platform::write_f32(this + 0x794, crate::platform::read_f32(crate::platform::rel(0x80B2_B784)));
-        crate::platform::call1(0x8016_8FE0, (this + 0x6F8) as u32);
+        // `f1` still holds the constant just compared; `0x80168FE0` stores it as the frame.
+        crate::game::bases::call_f32_u32(0x8016_8FE0, first_frame, (this + 0x6F8) as u32);
     } else {
         play(679);
     }
