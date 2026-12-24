@@ -36,6 +36,7 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
+- Claude (TRI-BEAST), since 2026-12-24: the per-function differential test, `crates/diff-test` and `scripts/rust-diff.ps1` (with `all_bodies` in `crates/native-hooks/src/lib.rs`). It only reports mismatches; it claims no bodies.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
 - Claude (mothymoss), since 2026-12-23: `scripts/scenes/d.txt` and `e.txt`, the native readers `crates/game-files` and `crates/gx/src/brres/`, and gating the listing fixes made alongside them.
