@@ -8,6 +8,6 @@
 # Items (1: dStockItem_c): move, use nothing, leave.
 6700:1 6820:down 6880:up 6940:right 7000:left 7060:1
 # The other buttons on the map.
-7200:minus 7320:1 7420:2
+7200:minus 7320:b 7420:a
 # Walk along the open paths.
 7600:down:40 7800:up:40 8000:right:40

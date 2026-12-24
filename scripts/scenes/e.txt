@@ -1,0 +1,11 @@
+# Screens no other list reaches: the save window, the other map menu entries, the HOME menu,
+# game over and the staff roll. All UNTESTED. scripts/rust-sweep.ps1 -Scenes scripts/scenes/e.txt
+map-save fresh --press-file <repo>\scripts\scenes\map-save.press --frames 7800
+map-world fresh --press-file <repo>\scripts\scenes\map-world.press --frames 7400
+map-title fresh --press-file <repo>\scripts\scenes\map-title.press --frames 8800
+map-players fresh --press-file <repo>\scripts\scenes\map-players.press --frames 7300
+map-home fresh --press-file <repo>\scripts\scenes\map-home.press --frames 8000
+game-over fresh --press-file <repo>\scripts\scenes\game-over.press --frames 18000
+# Stage 01-42 is the credits level; 01-41 is taken to be the ending before it (not confirmed).
+staff-roll map --course 1-42 --frames 16000 --press-file <repo>\scripts\scenes\staffroll.press
+ending-1-41 map --course 1-41 --frames 4000 --press-file <repo>\scripts\scenes\staffroll.press

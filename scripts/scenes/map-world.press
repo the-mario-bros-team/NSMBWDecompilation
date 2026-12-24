@@ -1,0 +1,6 @@
+# Map menu, second entry: world select; move, then 1 backs out. UNTESTED.
+# Boot, then walk out of the castle to the World 1 map (as menus.press; needs a save in file 1).
+600:a 1550:2 2600:2 3000:2 3400:2
+5150:down:900
+6200:plus 6320:left 6420:2
+6650:down 6720:up 6800:left 6870:right 6980:1 7150:1

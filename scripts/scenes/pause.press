@@ -1,5 +1,5 @@
-# In a course (a `map` scene of rust-sweep.ps1, --course 1-1): pause, move in the menu, continue.
-# Twice, so the menu is built and torn down more than once. The scene's own held right and hops go
-# to the menu while it is open.
+# Pause World 1-1, move in the menu, continue. For a `boot` scene: it enters 1-1 and Mario stands
+# still, so no held run or hop (a hop's 2 confirms a menu entry) reaches the menu.
+# Twice, so the menu is built and torn down more than once.
 6500:plus 6580:right 6640:left 6700:down 6760:up 6820:plus
 7000:plus 7100:down 7160:up 7220:plus

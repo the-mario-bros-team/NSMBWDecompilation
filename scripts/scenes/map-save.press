@@ -1,0 +1,10 @@
+# Map menu (plus), third entry: the save (or quick save) window. UNTESTED.
+# dCourseSelectMenu_c starts on entry 0; physical left moves one down. 2 confirms.
+# Boot, then walk out of the castle to the World 1 map (as menus.press; needs a save in file 1).
+600:a 1550:2 2600:2 3000:2 3400:2
+5150:down:900
+6200:plus 6320:left 6390:left 6480:2
+# Yes/No window: physical down = the Yes value (+0x284 = 0); 2 confirms.
+6660:down 6730:2
+# Saving, then the "saved" window.
+7100:2 7300:2

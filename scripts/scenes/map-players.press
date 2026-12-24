@@ -1,0 +1,6 @@
+# Map menu, first entry: Add/Drop Players; move, then back out. UNTESTED.
+# Boot, then walk out of the castle to the World 1 map (as menus.press; needs a save in file 1).
+600:a 1550:2 2600:2 3000:2 3400:2
+5150:down:900
+6200:plus 6320:2
+6550:left 6620:right 6690:down 6760:up 6850:1 7000:1
