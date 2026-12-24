@@ -25,6 +25,11 @@ unsafe fn copy3(from: usize, to: usize) {
     write_f32(to + 8, z);
 }
 
+/// Reads an 8-byte double.
+unsafe fn read_f64(addr: usize) -> f64 {
+    f64::from_bits((u64::from(read_u32(addr)) << 32) | u64::from(read_u32(addr + 4)))
+}
+
 /// Single-precision multiply.
 fn mul(a: f32, b: f32) -> f32 {
     (f64::from(a) * f64::from(b)) as f32
@@ -364,8 +369,10 @@ pub unsafe fn cache_map_object_ids_80775ae0(this: usize) {
 pub unsafe fn execute_map_80776fd0(this: usize) -> u32 {
     let manager = read_u32(0x8042_A1AC);
     let command = call1(0x8010_15E0, manager);
+    let vtable = read_u32(this + 0x60) as usize;
     let flag = u32::from(read_u8(manager as usize + 0x164));
-    call3(vmethod(this, 0x60, 0x60), this as u32, command, flag);
+    let method = read_u32(vtable + 0x60) as usize;
+    call3(method, this as u32, command, flag);
     let node = read_u32(this + 0x184);
     let map = read_u32(0x8042_A18C);
     call3(0x8010_06C0, map, node, (this + 0xAC) as u32);
@@ -583,8 +590,8 @@ pub unsafe fn execute_sub_player_8077ea30(this: usize) {
     let one = read_f32(constants + 0x94);
     let limit = read_f32(constants + 0x180);
     if fsubs(f64::from(cosine), f64::from(one)).abs() > limit {
-        let map_now = read_u32(0x8042_A18C);
         let point = read_u32(this + 0x1F4);
+        let map_now = read_u32(0x8042_A18C);
         call3(0x8010_0200, (stack + 0x24) as u32, map_now, point);
         copy3(stack + 0x24, stack + 0x18);
         write_f32(this + 0xAC, read_f32(stack + 0x18));
@@ -991,7 +998,8 @@ pub unsafe fn follow_node_path_80780190(this: usize) {
         let dy = fsubs(f64::from(target_y), f64::from(y));
         let target_x = read_f32(stack + 0xA8);
         let dx = fsubs(f64::from(target_x), f64::from(x));
-        let frames = remaining as f32;
+        let bias = read_f64(constants + 0x190);
+        let frames = fsubs(read_f64(stack + 0xD8), bias);
         let rate = read_f32(constants + 0x198);
         write_f32(stack + 0x70, dy);
         write_f32(stack + 0x74, dz);
@@ -1063,8 +1071,10 @@ pub unsafe fn follow_node_path_80780190(this: usize) {
 pub unsafe fn execute_toride_80784b60(this: usize) -> u32 {
     let manager = read_u32(0x8042_A1AC);
     let command = call1(0x8010_15E0, manager);
+    let vtable = read_u32(this + 0x60) as usize;
     let flag = u32::from(read_u8(manager as usize + 0x164));
-    call3(vmethod(this, 0x60, 0x60), this as u32, command, flag);
+    let method = read_u32(vtable + 0x60) as usize;
+    call3(method, this as u32, command, flag);
     let node = read_u32(this + 0x184);
     let map = read_u32(0x8042_A18C);
     call3(0x8010_06C0, map, node, (this + 0xAC) as u32);
@@ -1700,8 +1710,8 @@ pub unsafe fn finish_warp_in_80798960(this: usize) {
     call2(platform::rel(0x8079_8C30usize), this as u32, direction);
     let direction = route();
     call3(platform::rel(0x8079_9200usize), this as u32, direction, 1);
-    let map_now = read_u32(0x8042_A18C);
     let point = read_u32(this + 0x230);
+    let map_now = read_u32(0x8042_A18C);
     call3(0x8010_0200, (stack + 0xC) as u32, map_now, point);
     let x = read_f32(stack + 0xC);
     write_f32(this + 0x1FC, x);
