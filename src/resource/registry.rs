@@ -14931,15 +14931,19 @@ pub unsafe fn m_ef_create_effect(a: u32, b: u32, c: u32, d: u32, e: u32) -> u32 
 /// pass it explicitly.
 pub unsafe fn m_ef_effect_create_effect(
     this: usize,
-    _arg2: u32,
-    _arg3: u32,
+    name: u32,
+    arg3: u32,
     arg4: u32,
     arg5: u32,
     arg6: u32,
 ) -> bool {
-    let accepted = platform::call1(
+    // observed: `0x8016CAB0`'s virtual at `+0x9C` gets the entry `r4` (effect
+    // name) and `r5` untouched; `0x8016C960` copies the name into the effect.
+    let accepted = platform::call3(
         platform::read_u32(platform::read_u32(this) as usize + 0x9C) as usize,
         this as u32,
+        name,
+        arg3,
     );
     if accepted == 0 {
         return false;
