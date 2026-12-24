@@ -1146,6 +1146,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "game-files"
+version = "0.1.0"
+dependencies = [
+ "gx",
+]
+
+[[package]]
 name = "game-recomp"
 version = "0.1.0"
 dependencies = [

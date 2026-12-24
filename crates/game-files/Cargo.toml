@@ -1,0 +1,8 @@
+[package]
+name = "game-files"
+version = "0.1.0"
+edition = "2021"
+
+# Native readers for the game's own files. The U8 and LZ readers are gx's.
+[dependencies]
+gx = { path = "../gx" }

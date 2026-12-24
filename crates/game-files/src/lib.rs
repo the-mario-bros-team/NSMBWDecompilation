@@ -1,0 +1,56 @@
+//! Native readers for the game's own data files, working on bytes from the
+//! player's extracted disc (no guest memory):
+//!
+//! * [`course`]: `Stage/<w>-<l>.arc`, its `course/course<n>.bin` blocks and
+//!   `course<n>_bgdatL<0-2>.bin` tile layers.
+//! * [`bmg`]: message files (`wii_mj2d.bmg` in `Message/Message.arc`).
+//!
+//! Field names come from this repository's own loading code; a field nothing
+//! there explains is `unk_<offset>`. All numbers in the files are big-endian.
+//! `cargo run -p game-files --example check -- <extracted game>/DATA/files`
+//! reads every such file of a disc and reports what does not fit.
+
+pub mod bmg;
+pub mod course;
+
+use std::fmt;
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Error(pub String);
+
+impl fmt::Display for Error {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(&self.0)
+    }
+}
+
+impl std::error::Error for Error {}
+
+/// Largest size an LZ-compressed archive may expand to.
+const EXPANSION_LIMIT: usize = 64 << 20;
+
+/// The files of a U8 archive, LZ-compressed or not: path and contents.
+pub fn archive_files(data: Vec<u8>) -> Result<Vec<(String, Vec<u8>)>, Error> {
+    let bad = |e| Error(format!("archive: {e:?}"));
+    let data = gx::u8_archive::unpack(data, EXPANSION_LIMIT).map_err(bad)?;
+    let archive = gx::u8_archive::Archive::parse(&data).map_err(bad)?;
+    Ok(archive
+        .files()
+        .map(|(path, start, size)| {
+            let bytes = data[start as usize..][..size as usize].to_vec();
+            (String::from_utf8_lossy(&path).into_owned(), bytes)
+        })
+        .collect())
+}
+
+fn be16(b: &[u8], at: usize) -> u16 {
+    u16::from_be_bytes([b[at], b[at + 1]])
+}
+
+fn be32(b: &[u8], at: usize) -> u32 {
+    u32::from_be_bytes([b[at], b[at + 1], b[at + 2], b[at + 3]])
+}
+
+fn array<const N: usize>(b: &[u8], at: usize) -> [u8; N] {
+    std::array::from_fn(|i| b[at + i])
+}
