@@ -825,7 +825,9 @@ pub unsafe fn effect_manager_draw(pane: u32, mode: u32) {
             // observed: the second `thunk_FUN_801dd1d0()` chooses the quad
             // submit or the draw-record path.
             if call0_ret(W113_CALL_801DD1D0) == 0 {
-                platform::call1(W113_CALL_801C04D0, quad.as_mut_ptr() as u32);
+                // `0x801C1350` writes a 4x4 matrix, 0x40 bytes: `quad` is too small for it.
+                let mut projection = crate::platform::GuestLocal::new( [0u32; 16]);
+                platform::call1(W113_CALL_801C04D0, projection.as_mut_ptr() as u32);
                 call6_f64_ptr(
                     W113_CALL_801C1350,
                     y_extent,
@@ -834,9 +836,9 @@ pub unsafe fn effect_manager_draw(pane: u32, mode: u32) {
                     x_extent,
                     read_f32(W113_W_6EFC) as f64,
                     read_f32(W113_W_6EF8) as f64,
-                    quad.as_mut_ptr() as u32,
+                    projection.as_mut_ptr() as u32,
                 );
-                platform::call2(W113_CALL_801C9840, quad.as_ptr() as u32, 1);
+                platform::call2(W113_CALL_801C9840, projection.as_ptr() as u32, 1);
             } else {
                 let mut draw = crate::platform::GuestLocal::new( [0u8; 0x38]);
                 let dbase = draw.as_mut_ptr() as usize;

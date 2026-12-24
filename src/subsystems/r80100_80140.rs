@@ -2802,7 +2802,7 @@ pub unsafe fn compare_key_suffix_801149a0(this: u32, text: u32) -> u32 {
 /// array elements are is inferred from the per-element call.
 pub unsafe fn apply_to_slot_grid_80115e20(this: u32) -> u32 {
     let da_far_bg = DaFarBG::at(this as usize);
-    platform::call0(0x8011_8760);
+    platform::call1(0x8011_8760, this);
     for outer in 0..3u32 {
         for inner in 0..9u32 {
             let slot = platform::read_u32(

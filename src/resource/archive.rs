@@ -28024,7 +28024,7 @@ pub unsafe fn egg_video_get_standard_render_mode_obj(table: usize) -> u32 {
     let mode = call0_u32(FN_801BE010_105);
     // `bVar1` in the export: true unless the mode is the "single" pair 1 or 5.
     let wide = mode != 1 && mode != 5;
-    let index = if count_is_one || first_is_one {
+    let index = if count_is_one && first_is_one {
         if wide {
             if third_is_zero { 1 } else { 6 }
         } else if third_is_zero {

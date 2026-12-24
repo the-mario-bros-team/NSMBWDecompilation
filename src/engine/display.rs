@@ -1298,7 +1298,7 @@ unsafe fn fill_effect_transform(dst: *mut u32, src: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// When the player manager reports at least one player, the suppression flags
+/// When the player manager reports exactly one player, the suppression flags
 /// are clear, the mode is not `3`, and the per-player `+0x424` slot is zero:
 /// writes `0xF` to `wm + player*4 + 0x424`, builds the transform from the
 /// object at `wm + (player+9)*4 + 0x4E8`, and spawns both named effects.
@@ -1342,6 +1342,13 @@ pub unsafe fn wm_spawn_1up_effects(wm: usize, player: u32) {
                 0,
                 0,
             );
+
+            // The first scale call changed the position in place; the original
+            // rebuilds it from the matrix copy (`0x801591EC..0x80159208`).
+            let block = transform.as_mut_ptr() as usize;
+            platform::write_u32(block, platform::read_u32(block + 7 * 4));
+            platform::write_u32(block + 4, platform::read_u32(block + 11 * 4));
+            platform::write_u32(block + 8, platform::read_u32(F32_SDA2_54C0));
 
             // observed: FUN_800b37e0(&local_48, 1)
             let _ = platform::call2(
@@ -2756,8 +2763,8 @@ const G_PLAYER_MASK: usize = SDA_BASE - 0x59D8;
 /// initialised.
 const G_PANE_COLOUR_INIT: usize = SDA_BASE - 0x5354;
 
-/// `0x8042A32C..0x8042A32F`: shared pane colour bytes (r, g, b, a).
-const G_PANE_COLOUR: usize = SDA_BASE - 0x5354;
+/// `r13 - 0x5350` -> `0x8042A330`: shared pane colour bytes (r, g, b, a).
+const G_PANE_COLOUR: usize = SDA_BASE - 0x5350;
 
 /// `r13 - 0x5938` -> `0x80429D48`: object whose `+0xBCB` byte gates the close
 /// request in [`gamescene_hud_request_close`].
