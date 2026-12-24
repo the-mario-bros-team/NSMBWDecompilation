@@ -553,3 +553,18 @@ pub unsafe fn init_lift_line_mng_806cc530(this: usize) {
     abi_call3!(0x800C_1560, this + DaLiftLine::OFFSET_UNK_568, second.as_mut_ptr(), 2u32);
     abi_call1!(0x800C_1580, this + DaLiftLine::OFFSET_UNK_568);
 }
+
+/// State `Move`, entry: tail call of `0x806CC530`.
+///
+/// # Original
+/// - Address: `0x806CCA50` (`d_basesNP`), 4 bytes.
+/// - Listing: `tools/disasm-ppc.js`, `0x30` below this address in the ELF.
+///
+/// # Safety
+/// `this` must be a live actor of this class.
+///
+/// # Confidence
+/// high - read from the listing; not proven by a run.
+pub unsafe fn da_lift_line_initialize_state_move(this: usize) {
+    init_lift_line_mng_806cc530(this);
+}

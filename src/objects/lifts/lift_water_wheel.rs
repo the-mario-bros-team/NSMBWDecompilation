@@ -1620,3 +1620,25 @@ pub unsafe fn steer_lift_water_wheel_tilt_806e2e40(actor: usize) {
         }
     }
 }
+
+/// State `NoDisp`, entry: copies the three words at `0x807FCBEC` to `+0x7B0`
+/// and resets the planks (tail call of `0x806E2C50`).
+///
+/// # Original
+/// - Address: `0x806E2F50` (`d_basesNP`), 32 bytes.
+/// - Listing: `tools/disasm-ppc.js`, `0x30` below this address in the ELF.
+///
+/// # Safety
+/// `this` must be a live actor of this class.
+///
+/// # Confidence
+/// high - read from the listing; not proven by a run.
+pub unsafe fn da_lift_water_wheel_initialize_state_no_disp(this: usize) {
+    let table: usize = crate::platform::rel(0x807F_CBEC);
+    let first = crate::platform::read_u32(table);
+    let second = crate::platform::read_u32(table + 4);
+    crate::platform::write_u32(this + 0x7B4, second);
+    crate::platform::write_u32(this + 0x7B0, first);
+    crate::platform::write_u32(this + 0x7B8, crate::platform::read_u32(table + 8));
+    unlink_lift_water_wheel_records_806e2c50(this);
+}

@@ -1543,3 +1543,60 @@ pub unsafe fn check_taru_extent_80653ce0(this: usize, other: usize) -> u32 {
         0
     }
 }
+
+/// State `Quit`, entry: tail call of `0x80654740`.
+///
+/// # Original
+/// - Address: `0x80655860` (`d_basesNP`), 4 bytes.
+/// - Listing: `tools/disasm-ppc.js`, `0x30` below this address in the ELF.
+///
+/// # Safety
+/// `this` must be a live actor of this class.
+///
+/// # Confidence
+/// high - read from the listing; not proven by a run.
+pub unsafe fn da_block_taru_initialize_state_quit(this: usize) {
+    burst_block_taru_80654740(this);
+}
+
+/// Ends the barrel: plays sound 719 at its screen position, starts three
+/// effects at its position plus the offset at `+0xD0`, and removes it through
+/// `0x80064D10(this, 0)`. The two effect scales are function statics built on
+/// first use.
+///
+/// # Original
+/// - Address: `0x80654740` (`d_basesNP`), 316 bytes.
+/// - Listing: `tools/disasm-ppc.js`, `0x30` below this address in the ELF.
+///
+/// # Safety
+/// `this` must be a live actor of this class.
+///
+/// # Confidence
+/// medium - calls, constants and offsets are literal; the sound and effect roles are inferred. Not proven by a run.
+pub unsafe fn burst_block_taru_80654740(this: usize) {
+    let sound = crate::platform::read_u32(0x8042_9D60);
+    let mut screen = crate::platform::GuestLocal::new([0u32; 2]);
+    crate::platform::call2(0x8006_A4B0, screen.as_mut_ptr() as u32, (this + 0xAC) as u32);
+    crate::platform::call4(0x8019_8C30, sound, 719, screen.as_mut_ptr() as u32, 0);
+
+    let mut position = crate::platform::GuestLocal::new([0f32; 3]);
+    position[0] = crate::platform::read_f32(this + 0xAC) + crate::platform::read_f32(this + 0xD0);
+    position[1] = crate::platform::read_f32(this + 0xB0) + crate::platform::read_f32(this + 0xD4);
+    position[2] = crate::platform::read_f32(crate::platform::rel(0x807C_8860));
+
+    let statics: usize = crate::platform::rel(0x8082_8750);
+    for (guard, scale, value) in [(0x120, 0x124, crate::platform::rel(0x807C_8864usize)), (0x130, 0x134, crate::platform::rel(0x807C_8868usize))] {
+        if crate::platform::read_u8(statics + guard) == 0 {
+            let value = crate::platform::read_f32(value);
+            crate::platform::write_f32(statics + scale, value);
+            crate::platform::write_f32(statics + scale + 4, value);
+            crate::platform::write_f32(statics + scale + 8, value);
+            crate::platform::write_u8(statics + guard, 1);
+        }
+    }
+
+    for (name, scale) in [(0x807E_5C08u32, 0x124), (0x807E_5C1C, 0x134), (0x807E_5C30, 0x124)] {
+        crate::platform::call5(0x8016_C890, crate::platform::rel(name), 0, position.as_mut_ptr() as u32, 0, (statics + scale) as u32);
+    }
+    crate::platform::call2(0x8006_4D10, this as u32, 0);
+}
