@@ -19050,16 +19050,16 @@ pub unsafe fn nw4r_ef_draw_smooth_stripe_strategy_draw_smooth_stripe_tube_b_spli
 
     let callback_fn = crate::platform::guest_fn!(Nw4rEfDrawSmoothStripeStrategyUnk0::at(vtable).unk_18() as usize, fn(u32, u32) -> u32);
     let callback = callback_fn(scene as u32, descriptor as u32);
-    let first = crate::platform::guest_fn!(Nw4rEfDrawSmoothStripeStrategyUnk0::at(vtable).unk_10() as usize, fn(f32, f32, u32) -> u32);
-    let next = crate::platform::guest_fn!(Nw4rEfDrawSmoothStripeStrategyUnk0::at(vtable).unk_14() as usize, fn(u32, u32) -> u32);
+    // +0x10 and +0x14 return the node iterators; each takes `(scene, word[0x9C] & 0x800)`.
+    let flag = Nw4rEfDrawSmoothStripeStrategyAheadContextStripeUnk0Unk24::at(source).unk_9c() as u32 & 0x800;
+    let first = crate::platform::guest_fn!(vtable_get1(scene, 0x10, flag), fn(u32) -> u32);
+    let next = crate::platform::guest_fn!(vtable_get1(scene, 0x14, flag), fn(u32, u32) -> u32);
 
     let word = Nw4rEfDrawSmoothStripeStrategyAheadContextStripeUnk0Unk24::at(source).unk_9c() as u32;
     let phase_x = read_i8_f32(source + Nw4rEfDrawSmoothStripeStrategyAheadContextStripeUnk0Unk24::OFFSET_UNK_145);
     let phase_y = read_i8_f32(source + Nw4rEfDrawSmoothStripeStrategyAheadContextStripeUnk0Unk24::OFFSET_UNK_146);
     let f1 = 0.01f32 * phase_x;
     let f2 = 0.01f32 * phase_y;
-    let mut term_a = 0.01f64;
-    let mut term_b = phase_x as f64;
     let mut step = 1.0f32;
 
     if Nw4rEfDrawSmoothStripeStrategyAheadContextStripeUnk0Unk24::at(source).unk_14e() & 0xc0 != 0x40 {
@@ -19068,8 +19068,8 @@ pub unsafe fn nw4r_ef_draw_smooth_stripe_strategy_draw_smooth_stripe_tube_b_spli
         // observed: `fres` (single), `ps_add`/`ps_mul` (rounded) and the fused
         // `ps_nmsub` frames*inv² - 2*inv, one rounding.
         let inv = (1.0 / frames) as f32 as f64;
-        term_a = platform::fmuls(inv, inv) as f64;
-        term_b = (inv + inv) as f32 as f64;
+        let term_a = platform::fmuls(inv, inv) as f64;
+        let term_b = (inv + inv) as f32 as f64;
         step = platform::fnmsubs(frames, term_a, term_b);
     }
 
@@ -19083,7 +19083,7 @@ pub unsafe fn nw4r_ef_draw_smooth_stripe_strategy_draw_smooth_stripe_tube_b_spli
     }
 
     let mut ring = crate::platform::GuestLocal::new( [[0u8; 0x28]; 3]);
-    let mut node = first(term_a as f32, term_b as f32, descriptor as u32) as usize;
+    let mut node = first(descriptor as u32) as usize;
     platform::in_frame(0x802A_6850, || nw4r_ef_draw_smooth_stripe_strategy_calc_vertex_tube(
         f1 as f32,
         f2 as f32,
@@ -19091,7 +19091,7 @@ pub unsafe fn nw4r_ef_draw_smooth_stripe_strategy_draw_smooth_stripe_tube_b_spli
         scene,
         ring.elem_ptr(0) as usize,
         ctx,
-        param,
+        mode,
         node,
         callback as usize,
     ));
@@ -19110,7 +19110,7 @@ pub unsafe fn nw4r_ef_draw_smooth_stripe_strategy_draw_smooth_stripe_tube_b_spli
             scene,
             ring.elem_ptr(slot) as usize,
             ctx,
-            param,
+            mode,
             node,
             callback as usize,
         ));
@@ -19206,22 +19206,21 @@ pub unsafe fn nw4r_ef_draw_smooth_stripe_strategy_draw_smooth_stripe_tube_b_spli
 
     let callback_fn = crate::platform::guest_fn!(Nw4rEfDrawSmoothStripeStrategyUnk0::at(vtable).unk_18() as usize, fn(u32, u32) -> u32);
     let callback = callback_fn(scene as u32, descriptor as u32);
-    let first = crate::platform::guest_fn!(Nw4rEfDrawSmoothStripeStrategyUnk0::at(vtable).unk_10() as usize, fn(f32, f32, u32) -> u32);
-    let next = crate::platform::guest_fn!(Nw4rEfDrawSmoothStripeStrategyUnk0::at(vtable).unk_14() as usize, fn(u32, u32) -> u32);
+    // +0x10 and +0x14 return the node iterators; each takes `(scene, word[0x9C] & 0x800)`.
+    let flag = Nw4rEfDrawSmoothStripeStrategyAheadContextStripeUnk0Unk24::at(source).unk_9c() as u32 & 0x800;
+    let first = crate::platform::guest_fn!(vtable_get1(scene, 0x10, flag), fn(u32) -> u32);
+    let next = crate::platform::guest_fn!(vtable_get1(scene, 0x14, flag), fn(u32, u32) -> u32);
 
     let word = Nw4rEfDrawSmoothStripeStrategyAheadContextStripeUnk0Unk24::at(source).unk_9c() as u32;
     let phase_x = read_i8_f32(source + Nw4rEfDrawSmoothStripeStrategyAheadContextStripeUnk0Unk24::OFFSET_UNK_145);
     let phase_y = read_i8_f32(source + Nw4rEfDrawSmoothStripeStrategyAheadContextStripeUnk0Unk24::OFFSET_UNK_146);
     let f1 = 0.01f32 * phase_x;
     let f2 = 0.01f32 * phase_y;
-    let mut term_a = 0.01f64;
-    let mut term_b = phase_x as f64;
     let half = read_f32(F32_0_5_AT_8042F038);
     let mut step = half;
 
     if Nw4rEfDrawSmoothStripeStrategyAheadContextStripeUnk0Unk24::at(source).unk_14e() & 0xc0 != 0x40 {
         let frames = Nw4rEfDrawSmoothStripeStrategyAheadContextStripeUnk0::at(descriptor).unk_50() as i32 as f32;
-        term_a = frames as f64;
         step = half / frames;
     }
 
@@ -19237,7 +19236,7 @@ pub unsafe fn nw4r_ef_draw_smooth_stripe_strategy_draw_smooth_stripe_tube_b_spli
 
     let mut records = crate::platform::GuestLocal::new( [[0u8; 0x28]; 5]);
 
-    let mut node = first(term_a as f32, term_b as f32, descriptor as u32) as usize;
+    let mut node = first(descriptor as u32) as usize;
     platform::in_frame(0x802A_6850, || nw4r_ef_draw_smooth_stripe_strategy_calc_vertex_tube(
         f1 as f32,
         f2 as f32,
@@ -19245,7 +19244,7 @@ pub unsafe fn nw4r_ef_draw_smooth_stripe_strategy_draw_smooth_stripe_tube_b_spli
         scene,
         records.elem_ptr(3) as usize,
         ctx,
-        param,
+        mode,
         node,
         callback as usize,
     ));
@@ -19258,7 +19257,7 @@ pub unsafe fn nw4r_ef_draw_smooth_stripe_strategy_draw_smooth_stripe_tube_b_spli
         scene,
         records.elem_ptr(4) as usize,
         ctx,
-        param,
+        mode,
         node,
         callback as usize,
     ));
@@ -19278,7 +19277,7 @@ pub unsafe fn nw4r_ef_draw_smooth_stripe_strategy_draw_smooth_stripe_tube_b_spli
             scene,
             records.elem_ptr(next_slot) as usize,
             ctx,
-            param,
+            mode,
             node,
             callback as usize,
         ));
@@ -27719,8 +27718,7 @@ pub unsafe fn nw4r_ef_emitter_create_emitter_tmp(
 /// medium - the phase arithmetic, the step `1/n`, the iterator calls, the
 /// `+0x24` advance, the five-word translation bias and the strip calls are
 /// literal in the export. The only inference is the vtable argument shape,
-/// which follows the already-translated sibling [`nw4r_ef_draw_stripe_strategy_draw_stripe_tube_connect_none`] (same three
-/// slots, same `(term_a, term_b, descriptor)` order).
+/// which was since corrected: `+0x10`/`+0x14` return the iterators.
 pub unsafe fn nw4r_ef_draw_stripe_strategy_draw_stripe_tube_connect_emitter(scene: usize, ctx: usize, param: u32) {
     let descriptor = Nw4rEfDrawStripeStrategyAheadContextStripe::at(ctx).unk_0() as usize;
     let source = Nw4rEfDrawStripeStrategyAheadContextStripeUnk0::at(descriptor).unk_24() as usize;
@@ -27728,8 +27726,10 @@ pub unsafe fn nw4r_ef_draw_stripe_strategy_draw_stripe_tube_connect_emitter(scen
 
     let callback_fn = crate::platform::guest_fn!(Nw4rEfDrawStripeStrategyUnk0::at(vtable).unk_18() as usize, fn(u32, u32) -> u32);
     let callback = callback_fn(scene as u32, descriptor as u32);
-    let first = crate::platform::guest_fn!(Nw4rEfDrawStripeStrategyUnk0::at(vtable).unk_10() as usize, fn(f32, f32, u32) -> u32);
-    let next = crate::platform::guest_fn!(Nw4rEfDrawStripeStrategyUnk0::at(vtable).unk_14() as usize, fn(u32, u32) -> u32);
+    // +0x10 and +0x14 return the node iterators; each takes `(scene, word[0x9C] & 0x800)`.
+    let flag = Nw4rEfDrawStripeStrategyAheadContextStripeUnk0Unk24::at(source).unk_9c() as u32 & 0x800;
+    let first = crate::platform::guest_fn!(vtable_get1(scene, 0x10, flag), fn(u32) -> u32);
+    let next = crate::platform::guest_fn!(vtable_get1(scene, 0x14, flag), fn(u32, u32) -> u32);
 
     let word = Nw4rEfDrawStripeStrategyAheadContextStripeUnk0Unk24::at(source).unk_9c() as u32;
     let phase_x = read_i8_f32(source + Nw4rEfDrawStripeStrategyAheadContextStripeUnk0Unk24::OFFSET_UNK_145);
@@ -27739,17 +27739,13 @@ pub unsafe fn nw4r_ef_draw_stripe_strategy_draw_stripe_tube_connect_emitter(scen
     let f2 = 0.01 * phase_y as f64;
 
     let frames = Nw4rEfDrawStripeStrategyAheadContextStripeUnk0::at(descriptor).unk_50();
-    // observed: the `0x40` format arm leaves the pair at (0.01, phase_x) and
-    // uses the fixed `1.0f` step at `0x8042EFEC`.
-    let mut term_a = 0.01f32;
-    let mut term_b = phase_x;
     let mut step = read_f32(F32_1_0_AT_8042EFEC);
     if Nw4rEfDrawStripeStrategyAheadContextStripeUnk0Unk24::at(source).unk_14e() & 0xc0 != 0x40 {
         let n = frames as f32;
         let inv = 1.0 / n;
         // observed: `-(n*inv*inv - (inv + inv))`, which reduces to `1/n`.
-        term_a = inv * inv;
-        term_b = inv + inv;
+        let term_a = inv * inv;
+        let term_b = inv + inv;
         // `ps_nmsub` with `n` as fA and inv*inv as fC: fused, one rounding.
         step = platform::fnmsubs(n as f64, term_a as f64, term_b as f64);
     }
@@ -27765,7 +27761,7 @@ pub unsafe fn nw4r_ef_draw_stripe_strategy_draw_stripe_tube_connect_emitter(scen
     }
 
     let mut record = crate::platform::GuestLocal::new( [0f32; 10]);
-    let node = first(term_a, term_b, descriptor as u32) as usize;
+    let node = first(descriptor as u32) as usize;
     platform::in_frame(0x802A_35C0, || nw4r_ef_draw_stripe_strategy_calc_vertex_tube(
         f1 as f32,
         f2 as f32,
