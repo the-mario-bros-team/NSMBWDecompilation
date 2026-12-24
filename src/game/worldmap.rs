@@ -31446,7 +31446,8 @@ pub unsafe fn d_ac_py_walk_action_init_wait(this: usize, arg: u32) {
     sub.set_unk_14a4(0);
     sub.set_unk_14a8(0x96);
     py.set_unk_2a8c(8);
-    d_ac_py_set_wait_action_anm(this, arg);
+    // Virtual in the original (vtable +0x378).
+    wm_actor_vcall1(this, 0x378, arg);
 }
 
 // ---------------------------------------------------------------------------
@@ -31600,7 +31601,8 @@ pub unsafe fn d_ac_py_walk_action_move(this: usize) {
     let sub = DaPlBase::at(this);
     py.set_unk_1558(0);
     py.set_unk_155c(0);
-    crate::game::player::da_pl_base_turn_angle(this);
+    // Virtual in the original (vtable +0x448, da_pl_base_turn_angle for players).
+    wm_actor_vcall1(this, 0x448, 0);
     d_ac_py_set_run_on_water_effect(this);
     crate::game::player::da_pl_base_walk_action_move(this);
     if py.unk_1560() == 0

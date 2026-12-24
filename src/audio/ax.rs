@@ -1099,6 +1099,8 @@ const SDA_JAS_STATE_B: usize = SDA1_BASE - 0x5138;
 const SDA_JAS_STATE_C: usize = SDA1_BASE - 0x513C;
 /// `r13 - 0x5118` - output mode; 1 selects the three-buffer DMA ring.
 const SDA_JAS_MODE: usize = SDA1_BASE - 0x5118;
+/// The output mode of the `ax_out_*` bodies, a different word from [`SDA_JAS_MODE`].
+const SDA_AX_OUT_MODE: usize = SDA1_BASE - 0x50F8;
 /// `r13 - 0x5110` - index of the current 0x80-byte scratch block (0 or 1).
 const SDA_JAS_SCRATCH_INDEX: usize = SDA1_BASE - 0x5110;
 /// `r13 - 0x5114` - write pointer into the other scratch block.
@@ -1903,7 +1905,7 @@ pub unsafe fn ax_out_new_frame() -> i32 {
     write_u64(JAS_TIMING_A, platform::call_u64(FN_801B5F80));
     let bytes_left = ai_get_dma_bytes_left();
 
-    if read_u32(SDA_JAS_MODE) == 1 {
+    if read_u32(SDA_AX_OUT_MODE) == 1 {
         platform::call1(FN_801A2B10, 0);
     } else {
         // unknown: 0x5F50 is passed only in the non-1 mode; its unit is not
@@ -1960,7 +1962,7 @@ pub unsafe fn ax_out_new_frame() -> i32 {
     let advanced = dma_index.wrapping_add(1);
     write_u32(SDA_JAS_DMA_INDEX, advanced);
 
-    if read_u32(SDA_JAS_MODE) == 1 {
+    if read_u32(SDA_AX_OUT_MODE) == 1 {
         write_u32(SDA_JAS_DMA_INDEX, advanced % 3);
     } else {
         let index = advanced & 1;
@@ -2031,7 +2033,7 @@ pub unsafe fn ax_out_ai_callback() {
             platform::call1(FN_801D5880, JAS_DSP_TASK as u32);
         }
 
-        if read_u32(SDA_JAS_MODE) == 1 {
+        if read_u32(SDA_AX_OUT_MODE) == 1 {
             let index = read_u32(SDA_JAS_DMA_INDEX_B);
             platform::in_frame(0x8019_F100, || ai_init_dma(
                 (JAS_MIX_BUFFER as u32).wrapping_add(index.wrapping_mul(0x180)),
@@ -2121,7 +2123,7 @@ pub unsafe fn axdsp_resume_callback() {
 pub unsafe fn ax_out_init(mode: u32) {
     write_u32(SDA_JAS_DMA_INDEX, 0);
     write_u32(SDA_JAS_DMA_INDEX_B, 0);
-    write_u32(SDA_JAS_MODE, mode);
+    write_u32(SDA_AX_OUT_MODE, mode);
     write_u32(SDA_JAS_FRAME_STATE, 0);
 
     // observed: 0x20 * 9 words = 0x480 bytes.

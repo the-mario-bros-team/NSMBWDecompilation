@@ -155,7 +155,7 @@ pub unsafe fn warning_manager_ct(this: usize) -> usize {
         (this + 0xB24) as u32,
         (this + 0xB10) as u32,
         (this + 0xB14) as u32,
-        W92_DATA_80374C90 as u32,
+        W92_DATA_80374EC8 as u32,
     );
     manager.set_unk_b0c(W92_DATA_80322908 as u32);
     platform::write_u32(SDA_53A8_OBJECT, this as u32);

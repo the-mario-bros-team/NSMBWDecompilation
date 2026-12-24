@@ -1812,7 +1812,7 @@ pub unsafe fn draw_four_textured_quads_8000ab50(this: usize) {
     platform::call0(0x801C_4070);
     platform::call2(0x801C_37C0, 9, 1);
     platform::call2(0x801C_37C0, 13, 1);
-    platform::call5(0x801C_40B0, 0, 9, 0, 4, 0);
+    platform::call5(0x801C_40B0, 0, 9, 1, 4, 0);
     platform::call5(0x801C_40B0, 0, 13, 1, 0, 0);
     platform::call0(0x8016_4F50);
     platform::call1(0x801C_6AC0, 0);
@@ -1913,7 +1913,7 @@ pub unsafe fn draw_sized_quad_80007860(this: usize) {
     let obj80007860_this = Obj80007860This::at(this);
     let model = obj80007860_this.unk_8();
     let model_view = EGGResTIMG::at(model as usize);
-    platform::call1(0x802C_22C0, model);
+    platform::call2(0x802C_22C0, model, 0);
     platform::call0(0x801C_4070);
     platform::call2(0x801C_37C0, 9, 1);
     platform::call2(0x801C_37C0, 13, 1);

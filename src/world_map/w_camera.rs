@@ -2702,9 +2702,9 @@ pub unsafe fn interpolate_aim_float_from_frame_807c1190(this: usize, frame: u32)
 pub unsafe fn init_camera_shake_fields_807c1200(this: usize) {
     let camera = DWCamera::at(this);
     let bits = platform::read_u32(crate::platform::rel(0x807D_0AC8));
-    camera.set_unk_720((bits) as i32);
+    camera.set_unk_720(0);
     camera.set_unk_724(f32::from_bits(bits));
-    camera.set_unk_72c((bits) as i32);
+    camera.set_unk_72c(0);
 }
 
 /// Ramps the per-frame aim speed and derives the three random offsets.

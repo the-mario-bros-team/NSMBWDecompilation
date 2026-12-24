@@ -3683,8 +3683,8 @@ pub unsafe fn egg_state_gx_reset_pe() {
     platform::call3(0x801C_8700, 0, 0x16, 0);
     platform::call3(0x801C_8E70, 1, 3, 1);
 
-    let word = crate::platform::GuestLocal::new( platform::read_u32(SDA2_BASE - 0x3ABC));
-    let f1 = f32::from_bits(*word);
+    let word = crate::platform::GuestLocal::new( platform::read_u32(SDA2_BASE - 0x3AC0));
+    let f1 = platform::read_f32(SDA2_BASE - 0x3ABC);
     let f2 = platform::read_f32(SDA2_BASE - 0x3AB8);
     let f3 = platform::read_f32(SDA2_BASE - 0x3AB4);
     call_f32x4_u32x2(

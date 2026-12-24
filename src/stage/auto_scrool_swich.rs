@@ -511,10 +511,13 @@ pub unsafe fn auto_scrool_swich_claim_shared_slot(this: usize) -> bool {
     let holder = platform::read_u32(0x8042_9D40) as usize;
     let current = SSceneColliderS::at(holder as usize).unk_20() as usize;
 
+    // The slot holds this actor's first word, not its address (0x8064A854).
+    let id = platform::read_u32(this) as usize;
+
     let mut claim = false;
     if current == 0 {
         claim = true;
-    } else if current == this {
+    } else if current == id {
         if DaAutoScroolSwich::at(this).unk_764() == 0 {
             claim = true;
         }
@@ -527,7 +530,7 @@ pub unsafe fn auto_scrool_swich_claim_shared_slot(this: usize) -> bool {
     }
 
     if claim {
-        SSceneColliderS::at(holder as usize).set_unk_20(this as u32);
+        SSceneColliderS::at(holder as usize).set_unk_20(id as u32);
     }
     claim
 }

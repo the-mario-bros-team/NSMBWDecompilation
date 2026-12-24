@@ -9065,7 +9065,7 @@ pub unsafe fn pick_tile_variant_80086370(this: u32, arg4: u32, arg5: u32) {
 ///   ending at the `bclr 20,0` at `0x8009022C`.
 /// - Table: data-ref site `0x8031132C` (preceded by a zero word at `0x8008FE2C`).
 /// - Observed: `stwu r1,-0x140(r1)`; saves `f15..f31` and `r22..r31` via
-///   `bl 0x802DCD60`; extracts `variant = (this[+0x44] >> 24) & 0xFF`; initializes
+///   `bl 0x802DCD60`; extracts `variant = (this[+0x44] >> 8) & 0xFF`; initializes
 ///   `+0x3C = -0.1875`, `+0x1C/+0x24 = 0.0`, `+0x20 = -4.0`, `+0x34/+0x36/+0x38 = 0`,
 ///   `+0x48 = 240`, `+0x2D0 = 4`, `+0x2D8 = variant`, and `+0x28..+0x30 = 0.8` for
 ///   variants `{2,4,7,8}` else `1.0`; calls `bl 0x80090600(this)`; sets
@@ -9086,7 +9086,7 @@ pub unsafe fn pick_tile_variant_80086370(this: u32, arg4: u32, arg5: u32) {
 /// helper call and variant scale branch is literal.
 pub unsafe fn init_element_array_8008fe30(this: u32) {
     let raw_settings = platform::read_u32(this.wrapping_add(0x44) as usize);
-    let variant = (raw_settings >> 24) & 0xFF;
+    let variant = (raw_settings >> 8) & 0xFF;
 
     let f_zero = platform::read_f32(0x8042_C054);
     let f_neg_01875 = platform::read_f32(0x8042_C050);

@@ -6083,7 +6083,7 @@ pub unsafe fn select_code_by_selector_80100c2c(_this: u32, selector: u32) -> u32
 /// # Confidence
 /// high - literal compare and immediates.
 pub unsafe fn select_code_by_selector_80100c40(_this: u32, selector: u32) -> u32 {
-    if selector == 2 { 121 } else { 21 }
+    if selector == 2 { 21 } else { 121 }
 }
 
 /// # Original (untabled)

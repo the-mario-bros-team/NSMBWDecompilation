@@ -127565,7 +127565,7 @@ unsafe fn n_80aa7680(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::enemies::bullet_bill::bullet_bill_mark_pair_and_store_point_past_max_coords_80aa7680(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::enemies::bullet_bill::bullet_bill_mark_pair_and_store_point_past_max_coords_80aa7680(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize);
         0
     })
 }
@@ -191748,7 +191748,7 @@ unsafe fn n_802a8960(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::render::gx_band::nw4r_math_vec3_apl(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize);
+        nsmbw::render::gx_band::nw4r_math_vec3_apl(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }

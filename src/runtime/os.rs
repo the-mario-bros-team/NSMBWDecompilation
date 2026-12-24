@@ -15268,6 +15268,16 @@ pub unsafe fn nw4r_g3d_fifo_gd_set_ind_tex_mtx(command: i32, matrix: usize) {
 /// high - one literal store; the export's `0xF3CF3C` fits in the low 24 bits,
 /// which is how it is written here.
 pub unsafe fn nw4r_g3d_fifo_gd_reset_current_mtx() {
+    write_u8(WAVE92_GX_FIFO, 0x08);
+    write_u8(WAVE92_GX_FIFO, 0x30);
+    write_u32(WAVE92_GX_FIFO, 0x3cf3_cf00);
+    write_u8(WAVE92_GX_FIFO, 0x08);
+    write_u8(WAVE92_GX_FIFO, 0x40);
+    write_u32(WAVE92_GX_FIFO, 0x00f3_cf3c);
+    write_u8(WAVE92_GX_FIFO, 0x10);
+    write_u16(WAVE92_GX_FIFO, 1);
+    write_u16(WAVE92_GX_FIFO, 0x1018);
+    write_u32(WAVE92_GX_FIFO, 0x3cf3_cf00);
     write_u32(WAVE92_GX_FIFO, 0x00f3_cf3c);
 }
 
@@ -15293,6 +15303,12 @@ pub unsafe fn nw4r_g3d_fifo_gd_reset_current_mtx() {
 /// high - the four offsets, the three shifts and the store are literal.
 pub unsafe fn nw4r_g3d_fifo_gd_set_current_mtx(record: usize) {
     let word = (NW4RFifoGd::at(record).unk_1c() << 18) | (NW4RFifoGd::at(record).unk_18() << 12) | NW4RFifoGd::at(record).unk_10() | (NW4RFifoGd::at(record).unk_14() << 6);
+    let lanes = |offset: usize| read_u32(record + offset);
+    let first = (lanes(0x00) << 6) | (lanes(0x04) << 12) | (lanes(0x08) << 18) | (lanes(0x0C) << 24);
+    write_u8(WAVE92_GX_FIFO, 0x10);
+    write_u16(WAVE92_GX_FIFO, 1);
+    write_u16(WAVE92_GX_FIFO, 0x1018);
+    write_u32(WAVE92_GX_FIFO, first);
     write_u32(WAVE92_GX_FIFO, word);
 }
 
@@ -17223,9 +17239,9 @@ pub unsafe fn exi_init() {
     {
     }
     call1(0x801b_1510, 0x007f_8000);
-    write_u32(exi_reg(0, EXI_MAR), 0);
-    write_u32(exi_reg(1, EXI_MAR), 0);
-    write_u32(exi_reg(2, EXI_MAR), 0);
+    write_u32(exi_reg(0, EXI_CSR), 0);
+    write_u32(exi_reg(1, EXI_CSR), 0);
+    write_u32(exi_reg(2, EXI_CSR), 0);
     write_u32(exi_reg(0, EXI_CSR), 0x2000);
     call2(0x801b_11b0, 9, 0x801b_97f0);
     call2(0x801b_11b0, 10, 0x801b_98b0);
