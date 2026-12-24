@@ -1493,6 +1493,8 @@ struct Direct {
     /// Bodies run, and the guest calls they made.
     calls: u64,
     guest_calls: u64,
+    /// Whether bodies run inside other bodies' guest calls.
+    nest: bool,
     /// The thread the running bodies are on.
     thread: u32,
     /// Calls left to the original: on another thread than the running
@@ -3088,9 +3090,18 @@ impl System {
         if self.direct.polling || (!self.direct.off.is_empty() && self.direct.off.contains_key(&pc)) {
             return false;
         }
-        // A body called by a body runs as Rust too, but only on the thread
-        // the outer ones are on: bodies return in the order the host's stack
-        // holds them, and two threads' calls need not.
+        // A body that calls its own address wants the original: that is how
+        // the hand-written ones reach an instruction Rust has no form for.
+        if self.in_native && pc == self.native_frame.0 && self.cpu.lr == CALL_RETURN {
+            return false;
+        }
+        // A body called by a body runs the original unless nesting is asked
+        // for, and even then only on the thread the outer ones are on: bodies
+        // return in the order the host's stack holds them, and two threads'
+        // calls need not.
+        if self.in_native && !self.direct.nest {
+            return false;
+        }
         let thread = self.mem.read_u32(CURRENT_THREAD).unwrap_or(0);
         if self.in_native && thread != self.direct.thread {
             self.direct.other_thread += 1;
@@ -3211,6 +3222,11 @@ impl System {
         self.direct.poll_at = self.cpu.cycles + POLL_CYCLES;
         (self.cpu.gpr, self.cpu.cr, self.cpu.xer, self.cpu.lr, self.cpu.ctr, self.cpu.pc) = caller;
         Ok(result)
+    }
+
+    /// Lets a body reached through another body's guest call run as Rust too.
+    pub fn set_native_direct_nest(&mut self, nest: bool) {
+        self.direct.nest = nest;
     }
 
     /// Sets what each guest memory access costs a body in direct mode.

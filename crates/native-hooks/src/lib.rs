@@ -17175,9 +17175,16 @@ const EXCLUDED: &[u32] = &[
 const DIRECT_ORIGINAL: &[u32] = &[
     // The entry point sets up the stack and small-data registers.
     0x8000_4050,
+    // `OSGetTick` (`mftb r3; blr`) has an empty body that returns nothing:
+    // every wait on the time base would see it stand still.
+    0x801B_5FA0,
     // Switches to another thread from an interrupt handler's frame, which
     // then never returns.
     0x801B_50D0,
+    // Fault or run away when run live, though lockstep passes them; not yet
+    // diagnosed: the stream mount switch, two archive helpers (one a square
+    // root), the game key read and the LZ decompressor.
+    0x802B_A710, 0x802B_91D0, 0x802B_E470, 0x800B_5C60, 0x801D_6B60,
     // These sleep until a later field on every call or nearly so, and the
     // host gets a field back only when the outermost body returns:
     // OSReceiveMessage, OSSleepThread, VIWaitForRetrace, GXDrawDone, the
@@ -17192,7 +17199,8 @@ const DIRECT_ORIGINAL: &[u32] = &[
 /// the original runs, the body is validated against it), `accounted` (the body
 /// runs, cycles come from the shadow original) or `direct` (the body runs with
 /// no accounting; `NSMBW_RUST_BODIES_CYCLES` charges it that many cycles for
-/// each guest memory access, 0 unless set). `NSMBW_RUST_BODIES_VALIDATE` sets how many calls are
+/// each guest memory access, 0 unless set; `NSMBW_RUST_BODIES_NEST=1` also runs
+/// the bodies that other bodies call, where otherwise the original runs). `NSMBW_RUST_BODIES_VALIDATE` sets how many calls are
 /// validated per body in lockstep, or accounted in all (default 16). Otherwise
 /// does nothing, so the default
 /// port is unchanged.
@@ -17209,6 +17217,7 @@ pub fn install(system: &mut System) {
             system.set_native_lockstep(false, 0);
             let cycles = std::env::var("NSMBW_RUST_BODIES_CYCLES").ok().and_then(|v| v.parse().ok());
             system.set_native_direct_cycles(cycles.unwrap_or(0));
+            system.set_native_direct_nest(std::env::var_os("NSMBW_RUST_BODIES_NEST").is_some());
         }
         _ => return,
     }

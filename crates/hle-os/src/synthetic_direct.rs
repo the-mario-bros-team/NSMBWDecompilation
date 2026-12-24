@@ -110,10 +110,25 @@ fn bodies_nest_on_one_thread() {
     }
     let fixture = DiscFixture::new();
     let mut system = direct(&fixture, "direct-nested", outer);
+    system.set_native_direct_nest(true);
     system.register_native(INNER, inner);
     system.mem.write_u32(INNER, 0x3863_0001).unwrap(); // addi r3,r3,1
     system.mem.write_u32(INNER + 4, 0x4e80_0020).unwrap(); // blr
     enter(&mut system, 7);
     assert_eq!(system.cpu.gpr[3], 107 + 8);
     assert_eq!(system.native_direct_report(), Some(([2, 2, 1, 0], Vec::new())));
+}
+
+/// The hand-written bodies reach privileged instructions this way.
+#[test]
+fn a_body_calling_itself_gets_the_original() {
+    unsafe fn body(rt: &mut (dyn GuestRuntime + 'static), g: &[u32; 32], _f: &[[f64; 2]; 32]) -> u32 {
+        rt.call_registers(BODY, &[g[3]], &[]).unwrap().r3 + 100
+    }
+    let fixture = DiscFixture::new();
+    let mut system = direct(&fixture, "direct-self", body);
+    system.set_native_direct_nest(true);
+    enter(&mut system, 7);
+    assert_eq!(system.cpu.gpr[3], 108);
+    assert_eq!(system.native_direct_report(), Some(([1, 1, 0, 0], Vec::new())));
 }
