@@ -13,3 +13,7 @@ pub mod r80180_801c0;
 pub mod r801c0_80200;
 pub mod r80200_80260;
 pub mod r80260_802ed;
+pub mod fill_80170_802ec;
+pub mod fill_80000_800a4;
+pub mod fill_800a7_800e7;
+pub mod fill_800e8_8016f;

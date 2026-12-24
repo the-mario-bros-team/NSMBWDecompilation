@@ -13226,9 +13226,10 @@ pub unsafe fn marshal_object_to_save_800e0c20(source: usize) -> u32 {
     // observed: 0x3FE0-byte dynamic frame; the marshal fills its first 0x6A0
     // bytes (the trailing 0x3940 bytes stay uninitialised in the original).
     let buffer = crate::platform::GuestLocal::new([0u8; 0x3FE0]);
-    core::ptr::copy_nonoverlapping(
-        (source + 0x20) as *const u8,
-        buffer.as_mut_ptr(),
+    platform::call3(
+        0x8000_4364, // memcpy
+        buffer.as_mut_ptr() as u32,
+        (source + 0x20) as u32,
         0x6A0,
     );
     // observed: `bl 0x800CFBB0` with `r3` still the incoming object; the callee

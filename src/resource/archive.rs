@@ -33484,10 +33484,11 @@ pub unsafe fn egg_draw_gx_create_display_list(heap: u32) {
         let bytes = platform::call3(FN_802B9270_D, size, heap, 0x20);
         EGGDrawGXSlot::at(slot as usize).set_unk_0(bytes);
         if size != 0 {
-            core::ptr::copy_nonoverlapping(
-                target as *const u8,
-                bytes as *mut u8,
-                size as usize,
+            platform::call3(
+                0x8000_4364, // memcpy
+                bytes,
+                target as u32,
+                size,
             );
         }
         platform::call2(FN_801AC470, bytes, size);

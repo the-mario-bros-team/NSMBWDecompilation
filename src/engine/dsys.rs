@@ -11109,9 +11109,10 @@ pub unsafe fn d_save_mng_start_nand_save(source: usize) {
     let mut buffer = crate::platform::GuestLocal::new( [0u8; 0x3FE0]);
 
     // observed: header = source + 0x20 .. + 0x6C0, copied to buffer + 0.
-    core::ptr::copy_nonoverlapping(
-        (source + 0x20) as *const u8,
-        buffer.as_mut_ptr(),
+    platform::call3(
+        0x8000_4364, // memcpy
+        buffer.as_mut_ptr() as u32,
+        (source + 0x20) as u32,
         0x6A0,
     );
 
@@ -11119,16 +11120,18 @@ pub unsafe fn d_save_mng_start_nand_save(source: usize) {
     // slot 0x980 bytes; the A/B bases differ by three slots.
     for i in 0..3usize {
         let first = platform::call2(FN_800E0380, source as u32, i as u32) as usize;
-        core::ptr::copy_nonoverlapping(
-            first as *const u8,
-            buffer.as_mut_ptr().add(0x6A0 + i * 0x980),
+        platform::call3(
+            0x8000_4364, // memcpy
+            (buffer.as_mut_ptr().add(0x6A0 + i * 0x980)) as u32,
+            first as u32,
             0x980,
         );
 
         let second = platform::call2(FN_800E03B0, source as u32, i as u32) as usize;
-        core::ptr::copy_nonoverlapping(
-            second as *const u8,
-            buffer.as_mut_ptr().add(0x2320 + i * 0x980),
+        platform::call3(
+            0x8000_4364, // memcpy
+            (buffer.as_mut_ptr().add(0x2320 + i * 0x980)) as u32,
+            second as u32,
             0x980,
         );
     }

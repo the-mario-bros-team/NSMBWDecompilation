@@ -92,7 +92,7 @@ for (const dir of untabledDirs) {
     const src = fs.readFileSync(path.join(ROOT, rustFile), 'utf8');
     for (const m of src.matchAll(/((?:^[ \t]*(?:\/\/\/|#\[).*\r?\n)+)[ \t]*pub unsafe fn ([a-z0-9_]+)\s*\(/gm)) {
       const [, doc, name] = m;
-      const addr = renamed.get(name) ?? /^fn_([0-9a-f]{8})$/.exec(name)?.[1];
+      const addr = renamed.get(name) ?? /(?:^fn|_)(80[0-9a-f]{6})$/.exec(name)?.[1];
       if (!addr || !/# Original \(untabled\)/.test(doc) || tabled.has(addr)) continue;
       addrs.add(addr);
       rows.push(['', 'main', `0x${addr}`, '', rustFile, name, '', `untabled ${name}`, '']);
