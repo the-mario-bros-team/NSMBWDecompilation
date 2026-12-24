@@ -20,6 +20,7 @@ pub mod course;
 pub mod csv;
 pub mod demo;
 pub mod egg;
+pub mod home;
 pub mod replay;
 pub mod staffroll;
 pub mod tileset;

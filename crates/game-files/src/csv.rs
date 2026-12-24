@@ -1,6 +1,6 @@
 //! The comma-separated tables: `WorldMap/*.arc` (map points and routes,
-//! `src/engine/dsys.rs`; coin course order) and `HomeButton2/home.csv`. Cells
-//! are bytes: the text in them is Shift-JIS.
+//! `src/engine/dsys.rs`; coin course order). Cells are bytes: the text in them
+//! is Shift-JIS. (`HomeButton2/home.csv` is another format: [`crate::home`].)
 
 /// Rows of cells. A cell in double quotes may hold commas; two quotes inside
 /// one stand for a quote.
