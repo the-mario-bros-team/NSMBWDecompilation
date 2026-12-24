@@ -1387,10 +1387,10 @@ pub unsafe fn create_80aab720(this: usize) -> u32 {
     let scale_x = read_f32(this + 0xDC);
     let scale_y = read_f32(this + 0xE0);
     let scale_z = read_f32(this + 0xE4);
-    write_u32(this + 0xA54, platform::rel(0x80A9_BED0u32));
+    write_u32(this + 0xA54, platform::rel(0x80AA_BED0u32));
     let layer = u32::from(read_u8(this + 0x38F));
     write_u32(this + 0xA58, 0);
-    write_u32(this + 0xA5C, platform::rel(0x80A9_BEE0u32));
+    write_u32(this + 0xA5C, platform::rel(0x80AA_BEE0u32));
     write_f32(this + 0xB94, scale_x);
     write_f32(this + 0xB98, scale_y);
     write_f32(this + 0xB9C, scale_z);
