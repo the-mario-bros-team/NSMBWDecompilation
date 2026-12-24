@@ -46,7 +46,7 @@ const COURSE_NO_KEEPS_UNK_60: u8 = 0x29;
 const STAGE_SCENE: u32 = 7;
 
 /// Columns of the world-map enemy grid and entries of the ibara tables.
-const ENTRY_COUNT: u32 = 12;
+const ENTRY_COUNT: u32 = 10;
 /// Rows of the world-map enemy grid.
 const ENEMY_ROWS: u32 = 4;
 /// Entry whose ibara modes start non-zero.
