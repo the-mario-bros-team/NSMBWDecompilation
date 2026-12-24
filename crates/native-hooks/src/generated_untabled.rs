@@ -61197,7 +61197,8 @@ unsafe fn n_80658030(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::bases_03::step_through_8006cde0_80658030(gprs[3] as usize) as u32
+        nsmbw::rel_fill::bases_03::step_through_8006cde0_80658030(gprs[3] as usize);
+        0
     })
 }
 
@@ -62212,7 +62213,8 @@ unsafe fn n_8065dcb0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::bases_03::set_0_8065dcb0() as u32
+        nsmbw::rel_fill::bases_03::set_0_8065dcb0();
+        0
     })
 }
 
@@ -62808,7 +62810,8 @@ unsafe fn n_80665a70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::bases_03::step_through_8006cd90_80665a70(gprs[3] as usize) as u32
+        nsmbw::rel_fill::bases_03::step_through_8006cd90_80665a70(gprs[3] as usize);
+        0
     })
 }
 
@@ -65277,7 +65280,8 @@ unsafe fn n_80671490(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::bases_04::step_through_8006cde0_80671490(gprs[3] as usize) as u32
+        nsmbw::rel_fill::bases_04::step_through_8006cde0_80671490(gprs[3] as usize);
+        0
     })
 }
 
@@ -65390,7 +65394,8 @@ unsafe fn n_80672080(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::bases_04::step_through_8006cde0_80672080(gprs[3] as usize) as u32
+        nsmbw::rel_fill::bases_04::step_through_8006cde0_80672080(gprs[3] as usize);
+        0
     })
 }
 
@@ -67532,7 +67537,8 @@ unsafe fn n_8067ca40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::bases_04::step_through_8008c3e0_8067ca40(gprs[3] as usize) as u32
+        nsmbw::rel_fill::bases_04::step_through_8008c3e0_8067ca40(gprs[3] as usize);
+        0
     })
 }
 
@@ -80530,7 +80536,8 @@ unsafe fn n_806c4240(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::bases_06::step_through_8006cde0_806c4240(gprs[3] as usize) as u32
+        nsmbw::rel_fill::bases_06::step_through_8006cde0_806c4240(gprs[3] as usize);
+        0
     })
 }
 
@@ -80567,7 +80574,8 @@ unsafe fn n_806c4360(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::bases_06::step_through_8006cde0_806c4360(gprs[3] as usize) as u32
+        nsmbw::rel_fill::bases_06::step_through_8006cde0_806c4360(gprs[3] as usize);
+        0
     })
 }
 
@@ -81163,7 +81171,8 @@ unsafe fn n_806c6810(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::bases_06::step_through_8006cde0_806c6810(gprs[3] as usize) as u32
+        nsmbw::rel_fill::bases_06::step_through_8006cde0_806c6810(gprs[3] as usize);
+        0
     })
 }
 
@@ -86558,7 +86567,8 @@ unsafe fn n_806e8600(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::bases_07::step_through_virtual_806e8600(gprs[3] as usize) as u32
+        nsmbw::rel_fill::bases_07::step_through_virtual_806e8600(gprs[3] as usize);
+        0
     })
 }
 
@@ -86570,7 +86580,8 @@ unsafe fn n_806e8690(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::bases_07::step_through_virtual_806e8690(gprs[3] as usize) as u32
+        nsmbw::rel_fill::bases_07::step_through_virtual_806e8690(gprs[3] as usize);
+        0
     })
 }
 
@@ -90722,7 +90733,8 @@ unsafe fn n_80701350(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::bases_08::reset_80_80701350() as u32
+        nsmbw::rel_fill::bases_08::reset_80_80701350();
+        0
     })
 }
 
@@ -92800,7 +92812,8 @@ unsafe fn n_80713350(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::bases_08::step_through_800d8960_80713350(gprs[3] as usize) as u32
+        nsmbw::rel_fill::bases_08::step_through_800d8960_80713350(gprs[3] as usize);
+        0
     })
 }
 
@@ -92838,7 +92851,8 @@ unsafe fn n_807138c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::bases_08::call_801680e0_807138c0(gprs[3] as usize) as u32
+        nsmbw::rel_fill::bases_08::call_801680e0_807138c0(gprs[3] as usize);
+        0
     })
 }
 
@@ -95876,7 +95890,8 @@ unsafe fn n_807269c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::bases_09::step_through_virtual_807269c0(gprs[3] as usize) as u32
+        nsmbw::rel_fill::bases_09::step_through_virtual_807269c0(gprs[3] as usize);
+        0
     })
 }
 
@@ -95888,7 +95903,8 @@ unsafe fn n_80726a50(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::bases_09::step_through_virtual_80726a50(gprs[3] as usize) as u32
+        nsmbw::rel_fill::bases_09::step_through_virtual_80726a50(gprs[3] as usize);
+        0
     })
 }
 
@@ -105099,7 +105115,8 @@ unsafe fn n_8075acc0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::bases_10::call_80600160_8075acc0() as u32
+        nsmbw::rel_fill::bases_10::call_80600160_8075acc0();
+        0
     })
 }
 
@@ -105506,7 +105523,8 @@ unsafe fn n_8075b5d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::bases_10::call_80600160_8075b5d0() as u32
+        nsmbw::rel_fill::bases_10::call_80600160_8075b5d0();
+        0
     })
 }
 
@@ -105628,7 +105646,8 @@ unsafe fn n_8075c240(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::bases_10::call_80600160_8075c240() as u32
+        nsmbw::rel_fill::bases_10::call_80600160_8075c240();
+        0
     })
 }
 
@@ -105725,7 +105744,8 @@ unsafe fn n_8075cab0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::bases_10::call_80600160_8075cab0() as u32
+        nsmbw::rel_fill::bases_10::call_80600160_8075cab0();
+        0
     })
 }
 
@@ -105836,7 +105856,8 @@ unsafe fn n_8075daf0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::bases_10::step_through_800f6ab0_8075daf0(gprs[3] as usize) as u32
+        nsmbw::rel_fill::bases_10::step_through_800f6ab0_8075daf0(gprs[3] as usize);
+        0
     })
 }
 
@@ -105958,7 +105979,8 @@ unsafe fn n_8075ed00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::bases_10::call_80600160_8075ed00() as u32
+        nsmbw::rel_fill::bases_10::call_80600160_8075ed00();
+        0
     })
 }
 
@@ -106154,7 +106176,8 @@ unsafe fn n_807604e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::bases_10::call_80600160_807604e0() as u32
+        nsmbw::rel_fill::bases_10::call_80600160_807604e0();
+        0
     })
 }
 
@@ -106227,7 +106250,8 @@ unsafe fn n_80761980(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::bases_10::call_80600160_80761980() as u32
+        nsmbw::rel_fill::bases_10::call_80600160_80761980();
+        0
     })
 }
 
@@ -106409,7 +106433,8 @@ unsafe fn n_807625c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::bases_10::call_80600160_807625c0() as u32
+        nsmbw::rel_fill::bases_10::call_80600160_807625c0();
+        0
     })
 }
 
@@ -106701,7 +106726,8 @@ unsafe fn n_80764470(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::bases_10::call_80600160_80764470() as u32
+        nsmbw::rel_fill::bases_10::call_80600160_80764470();
+        0
     })
 }
 
@@ -107016,7 +107042,8 @@ unsafe fn n_80768720(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::bases_10::call_80600160_80768720() as u32
+        nsmbw::rel_fill::bases_10::call_80600160_80768720();
+        0
     })
 }
 
@@ -107223,7 +107250,8 @@ unsafe fn n_8076b130(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::bases_10::call_80600160_8076b130() as u32
+        nsmbw::rel_fill::bases_10::call_80600160_8076b130();
+        0
     })
 }
 
@@ -107323,7 +107351,8 @@ unsafe fn n_8076b310(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::bases_10::call_80600160_8076b310() as u32
+        nsmbw::rel_fill::bases_10::call_80600160_8076b310();
+        0
     })
 }
 
@@ -107446,7 +107475,8 @@ unsafe fn n_8076bde0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::bases_10::call_80600160_8076bde0() as u32
+        nsmbw::rel_fill::bases_10::call_80600160_8076bde0();
+        0
     })
 }
 
@@ -107546,7 +107576,8 @@ unsafe fn n_8076bfb0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::bases_10::call_80600160_8076bfb0() as u32
+        nsmbw::rel_fill::bases_10::call_80600160_8076bfb0();
+        0
     })
 }
 
@@ -107646,7 +107677,8 @@ unsafe fn n_8076c190(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::bases_10::call_80600160_8076c190() as u32
+        nsmbw::rel_fill::bases_10::call_80600160_8076c190();
+        0
     })
 }
 
@@ -107744,7 +107776,8 @@ unsafe fn n_8076d2d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::bases_10::call_80600160_8076d2d0() as u32
+        nsmbw::rel_fill::bases_10::call_80600160_8076d2d0();
+        0
     })
 }
 
@@ -107866,7 +107899,8 @@ unsafe fn n_8076e580(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::bases_11::call_80600160_8076e580() as u32
+        nsmbw::rel_fill::bases_11::call_80600160_8076e580();
+        0
     })
 }
 
@@ -108173,7 +108207,8 @@ unsafe fn n_80775fd0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::bases_11::call_80600160_80775fd0() as u32
+        nsmbw::rel_fill::bases_11::call_80600160_80775fd0();
+        0
     })
 }
 
@@ -108270,7 +108305,8 @@ unsafe fn n_80776670(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::bases_11::call_80600160_80776670() as u32
+        nsmbw::rel_fill::bases_11::call_80600160_80776670();
+        0
     })
 }
 
@@ -108380,7 +108416,8 @@ unsafe fn n_80776d10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::bases_11::call_80600160_80776d10() as u32
+        nsmbw::rel_fill::bases_11::call_80600160_80776d10();
+        0
     })
 }
 
@@ -108453,7 +108490,8 @@ unsafe fn n_807776d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::bases_11::call_80600160_807776d0() as u32
+        nsmbw::rel_fill::bases_11::call_80600160_807776d0();
+        0
     })
 }
 
@@ -109131,7 +109169,8 @@ unsafe fn n_8077a030(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::bases_11::call_80600160_8077a030() as u32
+        nsmbw::rel_fill::bases_11::call_80600160_8077a030();
+        0
     })
 }
 
@@ -109204,7 +109243,8 @@ unsafe fn n_8077b030(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::bases_11::call_80600160_8077b030() as u32
+        nsmbw::rel_fill::bases_11::call_80600160_8077b030();
+        0
     })
 }
 
@@ -109523,7 +109563,8 @@ unsafe fn n_807821a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::bases_11::call_80600160_807821a0() as u32
+        nsmbw::rel_fill::bases_11::call_80600160_807821a0();
+        0
     })
 }
 
@@ -109620,7 +109661,8 @@ unsafe fn n_80782a40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::bases_11::call_80600160_80782a40() as u32
+        nsmbw::rel_fill::bases_11::call_80600160_80782a40();
+        0
     })
 }
 
@@ -109864,7 +109906,8 @@ unsafe fn n_807847e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::bases_11::call_80600160_807847e0() as u32
+        nsmbw::rel_fill::bases_11::call_80600160_807847e0();
+        0
     })
 }
 
@@ -109937,7 +109980,8 @@ unsafe fn n_80785750(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::bases_11::call_80600160_80785750() as u32
+        nsmbw::rel_fill::bases_11::call_80600160_80785750();
+        0
     })
 }
 
@@ -110107,7 +110151,8 @@ unsafe fn n_80786460(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::bases_11::call_80600160_80786460() as u32
+        nsmbw::rel_fill::bases_11::call_80600160_80786460();
+        0
     })
 }
 
@@ -110697,7 +110742,8 @@ unsafe fn n_80789ed0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::bases_11::step_through_8023b300_80789ed0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32) as u32
+        nsmbw::rel_fill::bases_11::step_through_8023b300_80789ed0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32);
+        0
     })
 }
 
@@ -111716,7 +111762,8 @@ unsafe fn n_8078d1a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::bases_11::reset_0_8078d1a0() as u32
+        nsmbw::rel_fill::bases_11::reset_0_8078d1a0();
+        0
     })
 }
 
@@ -111813,7 +111860,8 @@ unsafe fn n_8078d810(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::bases_11::call_80600160_8078d810() as u32
+        nsmbw::rel_fill::bases_11::call_80600160_8078d810();
+        0
     })
 }
 
@@ -111898,7 +111946,8 @@ unsafe fn n_8078f420(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::bases_11::call_80600160_8078f420() as u32
+        nsmbw::rel_fill::bases_11::call_80600160_8078f420();
+        0
     })
 }
 
@@ -111995,7 +112044,8 @@ unsafe fn n_80790390(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::bases_11::call_80600160_80790390() as u32
+        nsmbw::rel_fill::bases_11::call_80600160_80790390();
+        0
     })
 }
 
@@ -112238,7 +112288,8 @@ unsafe fn n_80791110(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::bases_11::call_80600160_80791110() as u32
+        nsmbw::rel_fill::bases_11::call_80600160_80791110();
+        0
     })
 }
 
@@ -112580,7 +112631,8 @@ unsafe fn n_80792f50(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::bases_11::call_80600160_80792f50() as u32
+        nsmbw::rel_fill::bases_11::call_80600160_80792f50();
+        0
     })
 }
 
@@ -112811,7 +112863,8 @@ unsafe fn n_80793c80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::bases_11::call_80600160_80793c80() as u32
+        nsmbw::rel_fill::bases_11::call_80600160_80793c80();
+        0
     })
 }
 
@@ -113150,7 +113203,8 @@ unsafe fn n_8079faf0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::bases_11::call_80600160_8079faf0() as u32
+        nsmbw::rel_fill::bases_11::call_80600160_8079faf0();
+        0
     })
 }
 
@@ -113479,7 +113533,8 @@ unsafe fn n_807a1c50(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::bases_11::call_80600160_807a1c50() as u32
+        nsmbw::rel_fill::bases_11::call_80600160_807a1c50();
+        0
     })
 }
 
@@ -114546,7 +114601,8 @@ unsafe fn n_807a8010(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::bases_12::call_80600160_807a8010() as u32
+        nsmbw::rel_fill::bases_12::call_80600160_807a8010();
+        0
     })
 }
 
@@ -114764,7 +114820,8 @@ unsafe fn n_807a92b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::bases_12::call_8019ca00_807a92b0() as u32
+        nsmbw::rel_fill::bases_12::call_8019ca00_807a92b0();
+        0
     })
 }
 
@@ -115353,7 +115410,8 @@ unsafe fn n_807ab440(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::bases_12::reset_0_807ab440() as u32
+        nsmbw::rel_fill::bases_12::reset_0_807ab440();
+        0
     })
 }
 
@@ -118963,7 +119021,8 @@ unsafe fn n_807b9010(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::bases_12::call_80600160_807b9010() as u32
+        nsmbw::rel_fill::bases_12::call_80600160_807b9010();
+        0
     })
 }
 
@@ -119168,7 +119227,8 @@ unsafe fn n_807bb0e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::bases_12::call_80600160_807bb0e0() as u32
+        nsmbw::rel_fill::bases_12::call_80600160_807bb0e0();
+        0
     })
 }
 
@@ -121784,7 +121844,8 @@ unsafe fn n_80c01e00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::en_boss_00::step_through_80c00d50_80c01e00(gprs[3] as usize) as u32
+        nsmbw::rel_fill::en_boss_00::step_through_80c00d50_80c01e00(gprs[3] as usize);
+        0
     })
 }
 
@@ -124253,7 +124314,8 @@ unsafe fn n_80c09020(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::en_boss_00::step_through_8006cde0_80c09020(gprs[3] as usize) as u32
+        nsmbw::rel_fill::en_boss_00::step_through_8006cde0_80c09020(gprs[3] as usize);
+        0
     })
 }
 
@@ -124812,7 +124874,8 @@ unsafe fn n_80c0b730(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::en_boss_00::step_through_8006cde0_80c0b730(gprs[3] as usize) as u32
+        nsmbw::rel_fill::en_boss_00::step_through_8006cde0_80c0b730(gprs[3] as usize);
+        0
     })
 }
 
@@ -125021,7 +125084,8 @@ unsafe fn n_80c0c330(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::en_boss_00::step_through_8006cde0_80c0c330(gprs[3] as usize) as u32
+        nsmbw::rel_fill::en_boss_00::step_through_8006cde0_80c0c330(gprs[3] as usize);
+        0
     })
 }
 
@@ -125033,7 +125097,8 @@ unsafe fn n_80c0c4b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::en_boss_00::call_80c40220_80c0c4b0(gprs[3] as usize) as u32
+        nsmbw::rel_fill::en_boss_00::call_80c40220_80c0c4b0(gprs[3] as usize);
+        0
     })
 }
 
@@ -125506,7 +125571,8 @@ unsafe fn n_80c0efd0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::en_boss_00::step_through_8006cde0_80c0efd0(gprs[3] as usize) as u32
+        nsmbw::rel_fill::en_boss_00::step_through_8006cde0_80c0efd0(gprs[3] as usize);
+        0
     })
 }
 
@@ -125666,7 +125732,8 @@ unsafe fn n_80c0fd90(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::en_boss_00::step_through_8006cde0_80c0fd90(gprs[3] as usize) as u32
+        nsmbw::rel_fill::en_boss_00::step_through_8006cde0_80c0fd90(gprs[3] as usize);
+        0
     })
 }
 
@@ -125727,7 +125794,8 @@ unsafe fn n_80c0ff70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::en_boss_00::step_through_8006ef40_80c0ff70(gprs[3] as usize) as u32
+        nsmbw::rel_fill::en_boss_00::step_through_8006ef40_80c0ff70(gprs[3] as usize);
+        0
     })
 }
 
@@ -125764,7 +125832,8 @@ unsafe fn n_80c10150(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::en_boss_00::step_through_800ad000_80c10150(gprs[3] as usize) as u32
+        nsmbw::rel_fill::en_boss_00::step_through_800ad000_80c10150(gprs[3] as usize);
+        0
     })
 }
 
@@ -127914,7 +127983,8 @@ unsafe fn n_80c195c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::en_boss_01::step_through_8006cde0_80c195c0(gprs[3] as usize) as u32
+        nsmbw::rel_fill::en_boss_01::step_through_8006cde0_80c195c0(gprs[3] as usize);
+        0
     })
 }
 
@@ -128194,7 +128264,8 @@ unsafe fn n_80c1a050(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::en_boss_01::step_through_8006cde0_80c1a050(gprs[3] as usize) as u32
+        nsmbw::rel_fill::en_boss_01::step_through_8006cde0_80c1a050(gprs[3] as usize);
+        0
     })
 }
 
@@ -128256,7 +128327,8 @@ unsafe fn n_80c1a2c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::en_boss_01::step_through_8006cde0_80c1a2c0(gprs[3] as usize) as u32
+        nsmbw::rel_fill::en_boss_01::step_through_8006cde0_80c1a2c0(gprs[3] as usize);
+        0
     })
 }
 
@@ -128306,7 +128378,8 @@ unsafe fn n_80c1a5e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::en_boss_01::step_through_8006cde0_80c1a5e0(gprs[3] as usize) as u32
+        nsmbw::rel_fill::en_boss_01::step_through_8006cde0_80c1a5e0(gprs[3] as usize);
+        0
     })
 }
 
@@ -128590,7 +128663,8 @@ unsafe fn n_80c1cf70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::en_boss_01::reset_0_80c1cf70() as u32
+        nsmbw::rel_fill::en_boss_01::reset_0_80c1cf70();
+        0
     })
 }
 
@@ -129324,7 +129398,8 @@ unsafe fn n_80c1ee80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::en_boss_01::call_80c1ea60_80c1ee80(gprs[3] as u32) as u32
+        nsmbw::rel_fill::en_boss_01::call_80c1ea60_80c1ee80(gprs[3] as u32);
+        0
     })
 }
 
@@ -133180,7 +133255,8 @@ unsafe fn n_80c35e00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::en_boss_01::step_through_8006cde0_80c35e00(gprs[3] as usize) as u32
+        nsmbw::rel_fill::en_boss_01::step_through_8006cde0_80c35e00(gprs[3] as usize);
+        0
     })
 }
 
@@ -133392,7 +133468,8 @@ unsafe fn n_80c36e40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::en_boss_01::step_through_8006cd90_80c36e40(gprs[3] as usize) as u32
+        nsmbw::rel_fill::en_boss_01::step_through_8006cd90_80c36e40(gprs[3] as usize);
+        0
     })
 }
 
@@ -133859,7 +133936,8 @@ unsafe fn n_80c39660(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::en_boss_02::step_through_8006cde0_80c39660(gprs[3] as usize) as u32
+        nsmbw::rel_fill::en_boss_02::step_through_8006cde0_80c39660(gprs[3] as usize);
+        0
     })
 }
 
@@ -133947,7 +134025,8 @@ unsafe fn n_80c39f90(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::en_boss_02::step_through_8006cd90_80c39f90(gprs[3] as usize) as u32
+        nsmbw::rel_fill::en_boss_02::step_through_8006cd90_80c39f90(gprs[3] as usize);
+        0
     })
 }
 
@@ -134145,7 +134224,8 @@ unsafe fn n_80c3a970(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::en_boss_02::step_through_8006cd90_80c3a970(gprs[3] as usize) as u32
+        nsmbw::rel_fill::en_boss_02::step_through_8006cd90_80c3a970(gprs[3] as usize);
+        0
     })
 }
 
@@ -134350,7 +134430,8 @@ unsafe fn n_80c3b300(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::en_boss_02::step_through_8006cde0_80c3b300(gprs[3] as usize) as u32
+        nsmbw::rel_fill::en_boss_02::step_through_8006cde0_80c3b300(gprs[3] as usize);
+        0
     })
 }
 
@@ -134436,7 +134517,8 @@ unsafe fn n_80c3b8a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::en_boss_02::step_through_8023a0b0_80c3b8a0(gprs[3] as usize) as u32
+        nsmbw::rel_fill::en_boss_02::step_through_8023a0b0_80c3b8a0(gprs[3] as usize);
+        0
     })
 }
 
@@ -134931,7 +135013,8 @@ unsafe fn n_80c3e890(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::en_boss_02::step_through_80c3e370_80c3e890(gprs[3] as usize) as u32
+        nsmbw::rel_fill::en_boss_02::step_through_80c3e370_80c3e890(gprs[3] as usize);
+        0
     })
 }
 
@@ -134968,7 +135051,8 @@ unsafe fn n_80c3eb90(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::en_boss_02::step_through_8023a0b0_80c3eb90(gprs[3] as usize) as u32
+        hle_os::set_native_f1(nsmbw::rel_fill::en_boss_02::step_through_8023a0b0_80c3eb90(gprs[3] as usize) as f64);
+        0
     })
 }
 
@@ -135030,7 +135114,8 @@ unsafe fn n_80c3f130(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::en_boss_02::step_through_8023a0b0_80c3f130(gprs[3] as usize) as u32
+        hle_os::set_native_f1(nsmbw::rel_fill::en_boss_02::step_through_8023a0b0_80c3f130(gprs[3] as usize) as f64);
+        0
     })
 }
 
@@ -135067,7 +135152,8 @@ unsafe fn n_80c3f400(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::en_boss_02::step_through_8023a0b0_80c3f400(gprs[3] as usize) as u32
+        hle_os::set_native_f1(nsmbw::rel_fill::en_boss_02::step_through_8023a0b0_80c3f400(gprs[3] as usize) as f64);
+        0
     })
 }
 
@@ -135253,7 +135339,8 @@ unsafe fn n_80c3fde0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::en_boss_02::step_through_8006cde0_80c3fde0(gprs[3] as usize) as u32
+        nsmbw::rel_fill::en_boss_02::step_through_8006cde0_80c3fde0(gprs[3] as usize);
+        0
     })
 }
 
@@ -135328,7 +135415,8 @@ unsafe fn n_80c40350(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::en_boss_02::step_through_8006cde0_80c40350(gprs[3] as usize) as u32
+        nsmbw::rel_fill::en_boss_02::step_through_8006cde0_80c40350(gprs[3] as usize);
+        0
     })
 }
 
@@ -135528,7 +135616,8 @@ unsafe fn n_80c41370(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::en_boss_02::step_through_8006cd90_80c41370(gprs[3] as usize) as u32
+        nsmbw::rel_fill::en_boss_02::step_through_8006cd90_80c41370(gprs[3] as usize);
+        0
     })
 }
 
@@ -135979,7 +136068,8 @@ unsafe fn n_80c44240(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::en_boss_02::step_through_8006cde0_80c44240(gprs[3] as usize) as u32
+        nsmbw::rel_fill::en_boss_02::step_through_8006cde0_80c44240(gprs[3] as usize);
+        0
     })
 }
 
@@ -136079,7 +136169,8 @@ unsafe fn n_80c44470(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::en_boss_02::call_slot_4b4_80c44470(gprs[3] as usize) as u32
+        nsmbw::rel_fill::en_boss_02::call_slot_4b4_80c44470(gprs[3] as usize);
+        0
     })
 }
 
@@ -136116,7 +136207,8 @@ unsafe fn n_80c44660(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::en_boss_02::step_through_8006cde0_80c44660(gprs[3] as usize) as u32
+        nsmbw::rel_fill::en_boss_02::step_through_8006cde0_80c44660(gprs[3] as usize);
+        0
     })
 }
 
@@ -136204,7 +136296,8 @@ unsafe fn n_80c44bb0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::en_boss_02::step_through_8006cde0_80c44bb0(gprs[3] as usize) as u32
+        nsmbw::rel_fill::en_boss_02::step_through_8006cde0_80c44bb0(gprs[3] as usize);
+        0
     })
 }
 
@@ -136315,7 +136408,8 @@ unsafe fn n_80c45300(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::en_boss_02::step_through_8023a0b0_80c45300(gprs[3] as usize) as u32
+        nsmbw::rel_fill::en_boss_02::step_through_8023a0b0_80c45300(gprs[3] as usize);
+        0
     })
 }
 
@@ -136745,7 +136839,8 @@ unsafe fn n_80c47900(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::en_boss_02::step_through_8006cde0_80c47900(gprs[3] as usize) as u32
+        nsmbw::rel_fill::en_boss_02::step_through_8006cde0_80c47900(gprs[3] as usize);
+        0
     })
 }
 
@@ -136845,7 +136940,8 @@ unsafe fn n_80c47b30(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::en_boss_02::call_slot_4b4_80c47b30(gprs[3] as usize) as u32
+        nsmbw::rel_fill::en_boss_02::call_slot_4b4_80c47b30(gprs[3] as usize);
+        0
     })
 }
 
@@ -136894,7 +136990,8 @@ unsafe fn n_80c47d90(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::en_boss_02::step_through_8006cde0_80c47d90(gprs[3] as usize) as u32
+        nsmbw::rel_fill::en_boss_02::step_through_8006cde0_80c47d90(gprs[3] as usize);
+        0
     })
 }
 
@@ -136919,7 +137016,8 @@ unsafe fn n_80c47f40(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::en_boss_02::step_through_8006cde0_80c47f40(gprs[3] as usize) as u32
+        nsmbw::rel_fill::en_boss_02::step_through_8006cde0_80c47f40(gprs[3] as usize);
+        0
     })
 }
 
@@ -136981,7 +137079,8 @@ unsafe fn n_80c481b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::en_boss_02::step_through_8006cde0_80c481b0(gprs[3] as usize) as u32
+        nsmbw::rel_fill::en_boss_02::step_through_8006cde0_80c481b0(gprs[3] as usize);
+        0
     })
 }
 
@@ -137043,7 +137142,8 @@ unsafe fn n_80c48430(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::en_boss_02::step_through_8006cde0_80c48430(gprs[3] as usize) as u32
+        nsmbw::rel_fill::en_boss_02::step_through_8006cde0_80c48430(gprs[3] as usize);
+        0
     })
 }
 
@@ -137119,7 +137219,8 @@ unsafe fn n_80c48930(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::en_boss_02::step_through_8006cd90_80c48930(gprs[3] as usize) as u32
+        nsmbw::rel_fill::en_boss_02::step_through_8006cd90_80c48930(gprs[3] as usize);
+        0
     })
 }
 
@@ -137230,7 +137331,8 @@ unsafe fn n_80c49030(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::en_boss_02::step_through_8023a0b0_80c49030(gprs[3] as usize) as u32
+        nsmbw::rel_fill::en_boss_02::step_through_8023a0b0_80c49030(gprs[3] as usize);
+        0
     })
 }
 
@@ -137637,7 +137739,8 @@ unsafe fn n_80c4b7f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::en_boss_02::step_through_80168080_80c4b7f0(gprs[3] as usize) as u32
+        nsmbw::rel_fill::en_boss_02::step_through_80168080_80c4b7f0(gprs[3] as usize);
+        0
     })
 }
 
@@ -137685,7 +137788,8 @@ unsafe fn n_80c4bb60(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::en_boss_02::step_through_800abb90_80c4bb60(gprs[3] as usize) as u32
+        nsmbw::rel_fill::en_boss_02::step_through_800abb90_80c4bb60(gprs[3] as usize);
+        0
     })
 }
 
@@ -137709,7 +137813,8 @@ unsafe fn n_80c4bc90(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::en_boss_02::step_through_800abf30_80c4bc90(gprs[3] as usize) as u32
+        nsmbw::rel_fill::en_boss_02::step_through_800abf30_80c4bc90(gprs[3] as usize);
+        0
     })
 }
 
@@ -137942,7 +138047,8 @@ unsafe fn n_80c4ccd0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::en_boss_02::step_through_8006cde0_80c4ccd0(gprs[3] as usize) as u32
+        nsmbw::rel_fill::en_boss_02::step_through_8006cde0_80c4ccd0(gprs[3] as usize);
+        0
     })
 }
 
@@ -138004,7 +138110,8 @@ unsafe fn n_80c4d150(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::en_boss_02::step_through_8006cde0_80c4d150(gprs[3] as usize) as u32
+        nsmbw::rel_fill::en_boss_02::step_through_8006cde0_80c4d150(gprs[3] as usize);
+        0
     })
 }
 
@@ -138029,7 +138136,8 @@ unsafe fn n_80c4d310(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::en_boss_02::step_through_8006cde0_80c4d310(gprs[3] as usize) as u32
+        nsmbw::rel_fill::en_boss_02::step_through_8006cde0_80c4d310(gprs[3] as usize);
+        0
     })
 }
 
@@ -138128,7 +138236,8 @@ unsafe fn n_80c4db00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::en_boss_02::step_through_8023a0b0_80c4db00(gprs[3] as usize) as u32
+        nsmbw::rel_fill::en_boss_02::step_through_8023a0b0_80c4db00(gprs[3] as usize);
+        0
     })
 }
 
@@ -138313,7 +138422,8 @@ unsafe fn n_80c507b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::en_boss_02::call_80c00160_80c507b0() as u32
+        nsmbw::rel_fill::en_boss_02::call_80c00160_80c507b0();
+        0
     })
 }
 
@@ -138363,7 +138473,8 @@ unsafe fn n_80c50be0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::en_boss_02::call_80c512f0_80c50be0(gprs[3] as usize) as u32
+        nsmbw::rel_fill::en_boss_02::call_80c512f0_80c50be0(gprs[3] as usize);
+        0
     })
 }
 
@@ -138647,7 +138758,8 @@ unsafe fn n_80c52f00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::en_boss_02::copy_into_0_80c52f00(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize, fprs[1][0] as f32, fprs[2][0] as f32) as u32
+        hle_os::set_native_f1(nsmbw::rel_fill::en_boss_02::copy_into_0_80c52f00(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize, fprs[1][0] as f32, fprs[2][0] as f32) as f64);
+        0
     })
 }
 
@@ -138659,7 +138771,8 @@ unsafe fn n_80c52fa0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::en_boss_02::copy_into_8_80c52fa0(gprs[3] as u32, gprs[4] as usize, gprs[5] as usize) as u32
+        hle_os::set_native_f1(nsmbw::rel_fill::en_boss_02::copy_into_8_80c52fa0(gprs[3] as u32, gprs[4] as usize, gprs[5] as usize) as f64);
+        0
     })
 }
 
@@ -138745,7 +138858,8 @@ unsafe fn n_80c548c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::en_boss_02::copy_into_0_80c548c0(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize, fprs[1][0] as f32) as u32
+        hle_os::set_native_f1(nsmbw::rel_fill::en_boss_02::copy_into_0_80c548c0(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize, fprs[1][0] as f32) as f64);
+        0
     })
 }
 
@@ -138757,7 +138871,8 @@ unsafe fn n_80c54980(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::en_boss_02::copy_into_0_80c54980(gprs[3] as u32, gprs[4] as usize, gprs[5] as usize) as u32
+        hle_os::set_native_f1(nsmbw::rel_fill::en_boss_02::copy_into_0_80c54980(gprs[3] as u32, gprs[4] as usize, gprs[5] as usize) as f64);
+        0
     })
 }
 
@@ -139326,7 +139441,8 @@ unsafe fn n_80c55d00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::en_boss_02::call_80c00160_80c55d00() as u32
+        nsmbw::rel_fill::en_boss_02::call_80c00160_80c55d00();
+        0
     })
 }
 
@@ -142483,7 +142599,8 @@ unsafe fn n_80a13f90(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::enemies_00::step_through_virtual_80a13f90(gprs[3] as usize, gprs[4] as usize) as u32
+        nsmbw::rel_fill::enemies_00::step_through_virtual_80a13f90(gprs[3] as usize, gprs[4] as usize);
+        0
     })
 }
 
@@ -143363,7 +143480,8 @@ unsafe fn n_80a17510(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::enemies_00::copy_into_0_80a17510(gprs[3] as u32, gprs[4] as usize, gprs[5] as usize) as u32
+        hle_os::set_native_f1(nsmbw::rel_fill::enemies_00::copy_into_0_80a17510(gprs[3] as u32, gprs[4] as usize, gprs[5] as usize) as f64);
+        0
     })
 }
 
@@ -143450,7 +143568,8 @@ unsafe fn n_80a17920(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::enemies_00::copy_into_0_80a17920(gprs[3] as u32, gprs[4] as usize, gprs[5] as usize) as u32
+        hle_os::set_native_f1(nsmbw::rel_fill::enemies_00::copy_into_0_80a17920(gprs[3] as u32, gprs[4] as usize, gprs[5] as usize) as f64);
+        0
     })
 }
 
@@ -143525,7 +143644,8 @@ unsafe fn n_80a17c60(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::enemies_00::copy_into_4_80a17c60(gprs[3] as u32, gprs[4] as usize, gprs[5] as usize) as u32
+        hle_os::set_native_f1(nsmbw::rel_fill::enemies_00::copy_into_4_80a17c60(gprs[3] as u32, gprs[4] as usize, gprs[5] as usize) as f64);
+        0
     })
 }
 
@@ -143613,7 +143733,8 @@ unsafe fn n_80a17fb0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::enemies_00::copy_into_4_80a17fb0(gprs[3] as u32, gprs[4] as usize, gprs[5] as usize) as u32
+        hle_os::set_native_f1(nsmbw::rel_fill::enemies_00::copy_into_4_80a17fb0(gprs[3] as u32, gprs[4] as usize, gprs[5] as usize) as f64);
+        0
     })
 }
 
@@ -144501,7 +144622,8 @@ unsafe fn n_80a1d370(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::enemies_00::step_through_80a1c7a0_80a1d370(gprs[3] as usize) as u32
+        nsmbw::rel_fill::enemies_00::step_through_80a1c7a0_80a1d370(gprs[3] as usize);
+        0
     })
 }
 
@@ -144526,7 +144648,8 @@ unsafe fn n_80a1d410(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::enemies_00::step_through_80a1c7a0_80a1d410(gprs[3] as usize) as u32
+        nsmbw::rel_fill::enemies_00::step_through_80a1c7a0_80a1d410(gprs[3] as usize);
+        0
     })
 }
 
@@ -151905,7 +152028,8 @@ unsafe fn n_80a4dde0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::enemies_01::step_through_80162d00_80a4dde0(gprs[3] as usize) as u32
+        nsmbw::rel_fill::enemies_01::step_through_80162d00_80a4dde0(gprs[3] as usize);
+        0
     })
 }
 
@@ -152113,7 +152237,8 @@ unsafe fn n_80a4e940(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::enemies_02::step_through_80162d00_80a4e940(gprs[3] as usize) as u32
+        nsmbw::rel_fill::enemies_02::step_through_80162d00_80a4e940(gprs[3] as usize);
+        0
     })
 }
 
@@ -152631,7 +152756,8 @@ unsafe fn n_80a50c30(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::enemies_02::step_through_80162d00_80a50c30(gprs[3] as usize) as u32
+        nsmbw::rel_fill::enemies_02::step_through_80162d00_80a50c30(gprs[3] as usize);
+        0
     })
 }
 
@@ -152792,7 +152918,8 @@ unsafe fn n_80a51730(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::enemies_02::step_through_80162d00_80a51730(gprs[3] as usize) as u32
+        nsmbw::rel_fill::enemies_02::step_through_80162d00_80a51730(gprs[3] as usize);
+        0
     })
 }
 
@@ -153865,7 +153992,8 @@ unsafe fn n_80a55c50(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::enemies_02::call_800b2ee0_80a55c50(gprs[3] as usize) as u32
+        nsmbw::rel_fill::enemies_02::call_800b2ee0_80a55c50(gprs[3] as usize);
+        0
     })
 }
 
@@ -157034,7 +157162,8 @@ unsafe fn n_80a69c70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::enemies_02::call_80a69670_80a69c70(gprs[3] as usize) as u32
+        nsmbw::rel_fill::enemies_02::call_80a69670_80a69c70(gprs[3] as usize);
+        0
     })
 }
 
@@ -157320,7 +157449,8 @@ unsafe fn n_80a6b140(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::enemies_02::call_80a6ab30_80a6b140(gprs[3] as usize) as u32
+        nsmbw::rel_fill::enemies_02::call_80a6ab30_80a6b140(gprs[3] as usize);
+        0
     })
 }
 
@@ -160469,7 +160599,8 @@ unsafe fn n_80a7fd30(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::enemies_03::step_through_virtual_80a7fd30(gprs[3] as usize, gprs[4] as usize) as u32
+        nsmbw::rel_fill::enemies_03::step_through_virtual_80a7fd30(gprs[3] as usize, gprs[4] as usize);
+        0
     })
 }
 
@@ -162946,7 +163077,8 @@ unsafe fn n_80a93e60(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::enemies_03::step_through_80162590_80a93e60(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize) as u32
+        nsmbw::rel_fill::enemies_03::step_through_80162590_80a93e60(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize);
+        0
     })
 }
 
@@ -163576,7 +163708,8 @@ unsafe fn n_80a99040(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::enemies_03::step_through_8006cd90_80a99040(gprs[3] as usize) as u32
+        nsmbw::rel_fill::enemies_03::step_through_8006cd90_80a99040(gprs[3] as usize);
+        0
     })
 }
 
@@ -165838,7 +165971,8 @@ unsafe fn n_80aa9f10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::enemies_04::step_through_800a16a0_80aa9f10(gprs[3] as usize) as u32
+        nsmbw::rel_fill::enemies_04::step_through_800a16a0_80aa9f10(gprs[3] as usize);
+        0
     })
 }
 
@@ -167035,7 +167169,8 @@ unsafe fn n_80ab4700(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::enemies_04::call_801680e0_80ab4700(gprs[3] as usize) as u32
+        hle_os::set_native_f1(nsmbw::rel_fill::enemies_04::call_801680e0_80ab4700(gprs[3] as usize) as f64);
+        0
     })
 }
 
@@ -168132,7 +168267,8 @@ unsafe fn n_80ab90d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::enemies_04::step_through_8006cde0_80ab90d0(gprs[3] as usize) as u32
+        nsmbw::rel_fill::enemies_04::step_through_8006cde0_80ab90d0(gprs[3] as usize);
+        0
     })
 }
 
@@ -169836,7 +169972,8 @@ unsafe fn n_80abf9a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::enemies_04::call_800a0c70_80abf9a0(gprs[3] as usize) as u32
+        hle_os::set_native_f1(nsmbw::rel_fill::enemies_04::call_800a0c70_80abf9a0(gprs[3] as usize) as f64);
+        0
     })
 }
 
@@ -170548,7 +170685,8 @@ unsafe fn n_80ac5550(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::enemies_05::call_8003b3e0_80ac5550(gprs[3] as usize) as u32
+        nsmbw::rel_fill::enemies_05::call_8003b3e0_80ac5550(gprs[3] as usize);
+        0
     })
 }
 
@@ -170687,7 +170825,8 @@ unsafe fn n_80ac5ea0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::enemies_05::step_through_8006cde0_80ac5ea0(gprs[3] as usize) as u32
+        nsmbw::rel_fill::enemies_05::step_through_8006cde0_80ac5ea0(gprs[3] as usize);
+        0
     })
 }
 
@@ -172288,7 +172427,8 @@ unsafe fn n_80ad0550(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::enemies_05::step_through_80168400_80ad0550(gprs[3] as usize) as u32
+        nsmbw::rel_fill::enemies_05::step_through_80168400_80ad0550(gprs[3] as usize);
+        0
     })
 }
 
@@ -176655,7 +176795,8 @@ unsafe fn n_80ae9160(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::enemies_05::call_800a16a0_80ae9160(gprs[3] as usize, gprs[4] as u32) as u32
+        hle_os::set_native_f1(nsmbw::rel_fill::enemies_05::call_800a16a0_80ae9160(gprs[3] as usize, gprs[4] as u32) as f64);
+        0
     })
 }
 
@@ -182151,7 +182292,8 @@ unsafe fn n_80b08cd0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::enemies_06::call_80b08950_80b08cd0(gprs[3] as usize) as u32
+        nsmbw::rel_fill::enemies_06::call_80b08950_80b08cd0(gprs[3] as usize);
+        0
     })
 }
 
@@ -182327,7 +182469,8 @@ unsafe fn n_80b09b50(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::enemies_06::call_80b097d0_80b09b50(gprs[3] as usize) as u32
+        nsmbw::rel_fill::enemies_06::call_80b097d0_80b09b50(gprs[3] as usize);
+        0
     })
 }
 
@@ -184176,7 +184319,8 @@ unsafe fn n_80b165e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::enemies_07::step_through_virtual_80b165e0(gprs[3] as u32, gprs[4] as usize, gprs[5] as usize) as u32
+        nsmbw::rel_fill::enemies_07::step_through_virtual_80b165e0(gprs[3] as u32, gprs[4] as usize, gprs[5] as usize);
+        0
     })
 }
 
@@ -184260,7 +184404,8 @@ unsafe fn n_80b16a10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::enemies_07::step_through_80166ef0_80b16a10(gprs[3] as usize) as u32
+        nsmbw::rel_fill::enemies_07::step_through_80166ef0_80b16a10(gprs[3] as usize);
+        0
     })
 }
 
@@ -186791,7 +186936,8 @@ unsafe fn n_80b251c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::enemies_07::run_member_80b251c0(gprs[3] as usize, gprs[4] as usize) as u32
+        nsmbw::rel_fill::enemies_07::run_member_80b251c0(gprs[3] as usize, gprs[4] as usize);
+        0
     })
 }
 
@@ -186941,7 +187087,8 @@ unsafe fn n_80b26890(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::enemies_07::call_80b25de0_80b26890(gprs[3] as usize) as u32
+        hle_os::set_native_f1(nsmbw::rel_fill::enemies_07::call_80b25de0_80b26890(gprs[3] as usize) as f64);
+        0
     })
 }
 
@@ -187248,7 +187395,8 @@ unsafe fn n_80b29140(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::enemies_07::step_through_80070cb0_80b29140(gprs[3] as usize, gprs[4] as usize) as u32
+        nsmbw::rel_fill::enemies_07::step_through_80070cb0_80b29140(gprs[3] as usize, gprs[4] as usize);
+        0
     })
 }
 
@@ -200375,7 +200523,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x8065_8000, 2, 0x57F10, n_80658000, Kind::Word),
     (0x8065_8010, 2, 0x57F20, n_80658010, Kind::Void),
     (0x8065_8020, 2, 0x57F30, n_80658020, Kind::Void),
-    (0x8065_8030, 2, 0x57F40, n_80658030, Kind::Word),
+    (0x8065_8030, 2, 0x57F40, n_80658030, Kind::Void),
     (0x8065_8130, 2, 0x58040, n_80658130, Kind::Void),
     (0x8065_8260, 2, 0x58170, n_80658260, Kind::Void),
     (0x8065_8270, 2, 0x58180, n_80658270, Kind::Void),
@@ -200457,7 +200605,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x8065_C960, 2, 0x5C870, n_8065c960, Kind::Word),
     (0x8065_C980, 2, 0x5C890, n_8065c980, Kind::Word),
     (0x8065_C990, 2, 0x5C8A0, n_8065c990, Kind::Word),
-    (0x8065_DCB0, 2, 0x5DBC0, n_8065dcb0, Kind::Word),
+    (0x8065_DCB0, 2, 0x5DBC0, n_8065dcb0, Kind::Void),
     (0x8065_DCD0, 2, 0x5DBE0, n_8065dcd0, Kind::Word),
     (0x8065_E5A0, 2, 0x5E4B0, n_8065e5a0, Kind::Void),
     (0x8065_E8B0, 2, 0x5E7C0, n_8065e8b0, Kind::Void),
@@ -200505,7 +200653,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x8066_5880, 2, 0x65790, n_80665880, Kind::Void),
     (0x8066_5890, 2, 0x657A0, n_80665890, Kind::Void),
     (0x8066_58A0, 2, 0x657B0, n_806658a0, Kind::Word),
-    (0x8066_5A70, 2, 0x65980, n_80665a70, Kind::Word),
+    (0x8066_5A70, 2, 0x65980, n_80665a70, Kind::Void),
     (0x8066_5B90, 2, 0x65AA0, n_80665b90, Kind::Void),
     (0x8066_5D30, 2, 0x65C40, n_80665d30, Kind::Word),
     (0x8066_5F20, 2, 0x65E30, n_80665f20, Kind::Void),
@@ -200704,7 +200852,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x8067_1230, 2, 0x71140, n_80671230, Kind::Float),
     (0x8067_1340, 2, 0x71250, n_80671340, Kind::Word),
     (0x8067_1480, 2, 0x71390, n_80671480, Kind::Void),
-    (0x8067_1490, 2, 0x713A0, n_80671490, Kind::Word),
+    (0x8067_1490, 2, 0x713A0, n_80671490, Kind::Void),
     (0x8067_1610, 2, 0x71520, n_80671610, Kind::Void),
     (0x8067_1800, 2, 0x71710, n_80671800, Kind::Word),
     (0x8067_1A70, 2, 0x71980, n_80671a70, Kind::Void),
@@ -200713,7 +200861,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x8067_1D60, 2, 0x71C70, n_80671d60, Kind::Void),
     (0x8067_1F90, 2, 0x71EA0, n_80671f90, Kind::Word),
     (0x8067_2070, 2, 0x71F80, n_80672070, Kind::Void),
-    (0x8067_2080, 2, 0x71F90, n_80672080, Kind::Word),
+    (0x8067_2080, 2, 0x71F90, n_80672080, Kind::Void),
     (0x8067_2140, 2, 0x72050, n_80672140, Kind::Word),
     (0x8067_2170, 2, 0x72080, n_80672170, Kind::Word),
     (0x8067_21A0, 2, 0x720B0, n_806721a0, Kind::Word),
@@ -200885,7 +201033,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x8067_C770, 2, 0x7C680, n_8067c770, Kind::Void),
     (0x8067_C780, 2, 0x7C690, n_8067c780, Kind::Void),
     (0x8067_CA10, 2, 0x7C920, n_8067ca10, Kind::Void),
-    (0x8067_CA40, 2, 0x7C950, n_8067ca40, Kind::Word),
+    (0x8067_CA40, 2, 0x7C950, n_8067ca40, Kind::Void),
     (0x8067_CB10, 2, 0x7CA20, n_8067cb10, Kind::Word),
     (0x8067_CCF0, 2, 0x7CC00, n_8067ccf0, Kind::Word),
     (0x8067_CDF0, 2, 0x7CD00, n_8067cdf0, Kind::Float),
@@ -201935,10 +202083,10 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x806C_41C0, 2, 0xC40D0, n_806c41c0, Kind::Word),
     (0x806C_4220, 2, 0xC4130, n_806c4220, Kind::Void),
     (0x806C_4230, 2, 0xC4140, n_806c4230, Kind::Void),
-    (0x806C_4240, 2, 0xC4150, n_806c4240, Kind::Word),
+    (0x806C_4240, 2, 0xC4150, n_806c4240, Kind::Void),
     (0x806C_42B0, 2, 0xC41C0, n_806c42b0, Kind::Word),
     (0x806C_4350, 2, 0xC4260, n_806c4350, Kind::Void),
-    (0x806C_4360, 2, 0xC4270, n_806c4360, Kind::Word),
+    (0x806C_4360, 2, 0xC4270, n_806c4360, Kind::Void),
     (0x806C_4450, 2, 0xC4360, n_806c4450, Kind::Void),
     (0x806C_4550, 2, 0xC4460, n_806c4550, Kind::Void),
     (0x806C_4650, 2, 0xC4560, n_806c4650, Kind::Void),
@@ -201986,7 +202134,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x806C_67C0, 2, 0xC66D0, n_806c67c0, Kind::Word),
     (0x806C_67D0, 2, 0xC66E0, n_806c67d0, Kind::Float),
     (0x806C_6800, 2, 0xC6710, n_806c6800, Kind::Void),
-    (0x806C_6810, 2, 0xC6720, n_806c6810, Kind::Word),
+    (0x806C_6810, 2, 0xC6720, n_806c6810, Kind::Void),
     (0x806C_68A0, 2, 0xC67B0, n_806c68a0, Kind::Void),
     (0x806C_68B0, 2, 0xC67C0, n_806c68b0, Kind::Void),
     (0x806C_68C0, 2, 0xC67D0, n_806c68c0, Kind::Word),
@@ -202421,8 +202569,8 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x806E_7EB0, 2, 0xE7DC0, n_806e7eb0, Kind::Word),
     (0x806E_8260, 2, 0xE8170, n_806e8260, Kind::Word),
     (0x806E_8460, 2, 0xE8370, n_806e8460, Kind::Void),
-    (0x806E_8600, 2, 0xE8510, n_806e8600, Kind::Word),
-    (0x806E_8690, 2, 0xE85A0, n_806e8690, Kind::Word),
+    (0x806E_8600, 2, 0xE8510, n_806e8600, Kind::Void),
+    (0x806E_8690, 2, 0xE85A0, n_806e8690, Kind::Void),
     (0x806E_8730, 2, 0xE8640, n_806e8730, Kind::Word),
     (0x806E_88B0, 2, 0xE87C0, n_806e88b0, Kind::Float),
     (0x806E_8BF0, 2, 0xE8B00, n_806e8bf0, Kind::Float),
@@ -202757,7 +202905,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x8070_11F0, 2, 0x101100, n_807011f0, Kind::Word),
     (0x8070_1240, 2, 0x101150, n_80701240, Kind::Word),
     (0x8070_1250, 2, 0x101160, n_80701250, Kind::Word),
-    (0x8070_1350, 2, 0x101260, n_80701350, Kind::Word),
+    (0x8070_1350, 2, 0x101260, n_80701350, Kind::Void),
     (0x8070_1380, 2, 0x101290, n_80701380, Kind::Void),
     (0x8070_1590, 2, 0x1014A0, n_80701590, Kind::Word),
     (0x8070_1700, 2, 0x101610, n_80701700, Kind::Word),
@@ -202925,10 +203073,10 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x8071_3170, 2, 0x113080, n_80713170, Kind::Word),
     (0x8071_31A0, 2, 0x1130B0, n_807131a0, Kind::Void),
     (0x8071_31B0, 2, 0x1130C0, n_807131b0, Kind::Float),
-    (0x8071_3350, 2, 0x113260, n_80713350, Kind::Word),
+    (0x8071_3350, 2, 0x113260, n_80713350, Kind::Void),
     (0x8071_3400, 2, 0x113310, n_80713400, Kind::Void),
     (0x8071_38B0, 2, 0x1137C0, n_807138b0, Kind::Void),
-    (0x8071_38C0, 2, 0x1137D0, n_807138c0, Kind::Word),
+    (0x8071_38C0, 2, 0x1137D0, n_807138c0, Kind::Void),
     (0x8071_3A60, 2, 0x113970, n_80713a60, Kind::Void),
     (0x8071_3C80, 2, 0x113B90, n_80713c80, Kind::Void),
     (0x8071_3C90, 2, 0x113BA0, n_80713c90, Kind::Void),
@@ -203172,8 +203320,8 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x8072_6510, 2, 0x126420, n_80726510, Kind::Word),
     (0x8072_65C0, 2, 0x1264D0, n_807265c0, Kind::Word),
     (0x8072_6610, 2, 0x126520, n_80726610, Kind::Word),
-    (0x8072_69C0, 2, 0x1268D0, n_807269c0, Kind::Word),
-    (0x8072_6A50, 2, 0x126960, n_80726a50, Kind::Word),
+    (0x8072_69C0, 2, 0x1268D0, n_807269c0, Kind::Void),
+    (0x8072_6A50, 2, 0x126960, n_80726a50, Kind::Void),
     (0x8072_6BB0, 2, 0x126AC0, n_80726bb0, Kind::Word),
     (0x8072_6DC0, 2, 0x126CD0, n_80726dc0, Kind::Void),
     (0x8072_6F70, 2, 0x126E80, n_80726f70, Kind::Word),
@@ -203914,7 +204062,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x8075_AC90, 2, 0x15ABA0, n_8075ac90, Kind::Void),
     (0x8075_ACA0, 2, 0x15ABB0, n_8075aca0, Kind::Word),
     (0x8075_ACB0, 2, 0x15ABC0, n_8075acb0, Kind::Word),
-    (0x8075_ACC0, 2, 0x15ABD0, n_8075acc0, Kind::Word),
+    (0x8075_ACC0, 2, 0x15ABD0, n_8075acc0, Kind::Void),
     (0x8075_AD50, 2, 0x15AC60, n_8075ad50, Kind::Word),
     (0x8075_AD70, 2, 0x15AC80, n_8075ad70, Kind::Word),
     (0x8075_AE60, 2, 0x15AD70, n_8075ae60, Kind::Void),
@@ -203947,7 +204095,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x8075_B5A0, 2, 0x15B4B0, n_8075b5a0, Kind::Float),
     (0x8075_B5B0, 2, 0x15B4C0, n_8075b5b0, Kind::Word),
     (0x8075_B5C0, 2, 0x15B4D0, n_8075b5c0, Kind::Word),
-    (0x8075_B5D0, 2, 0x15B4E0, n_8075b5d0, Kind::Word),
+    (0x8075_B5D0, 2, 0x15B4E0, n_8075b5d0, Kind::Void),
     (0x8075_B660, 2, 0x15B570, n_8075b660, Kind::Word),
     (0x8075_B680, 2, 0x15B590, n_8075b680, Kind::Word),
     (0x8075_B700, 2, 0x15B610, n_8075b700, Kind::Void),
@@ -203957,7 +204105,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x8075_B8A0, 2, 0x15B7B0, n_8075b8a0, Kind::Word),
     (0x8075_B8C0, 2, 0x15B7D0, n_8075b8c0, Kind::Void),
     (0x8075_C230, 2, 0x15C140, n_8075c230, Kind::Word),
-    (0x8075_C240, 2, 0x15C150, n_8075c240, Kind::Word),
+    (0x8075_C240, 2, 0x15C150, n_8075c240, Kind::Void),
     (0x8075_C2D0, 2, 0x15C1E0, n_8075c2d0, Kind::Word),
     (0x8075_C2F0, 2, 0x15C200, n_8075c2f0, Kind::Word),
     (0x8075_C490, 2, 0x15C3A0, n_8075c490, Kind::Word),
@@ -203965,7 +204113,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x8075_C6E0, 2, 0x15C5F0, n_8075c6e0, Kind::Word),
     (0x8075_CA50, 2, 0x15C960, n_8075ca50, Kind::Void),
     (0x8075_CA60, 2, 0x15C970, n_8075ca60, Kind::Word),
-    (0x8075_CAB0, 2, 0x15C9C0, n_8075cab0, Kind::Word),
+    (0x8075_CAB0, 2, 0x15C9C0, n_8075cab0, Kind::Void),
     (0x8075_CB40, 2, 0x15CA50, n_8075cb40, Kind::Word),
     (0x8075_CB60, 2, 0x15CA70, n_8075cb60, Kind::Word),
     (0x8075_CC70, 2, 0x15CB80, n_8075cc70, Kind::Void),
@@ -203974,7 +204122,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x8075_D0E0, 2, 0x15CFF0, n_8075d0e0, Kind::Word),
     (0x8075_D2F0, 2, 0x15D200, n_8075d2f0, Kind::Word),
     (0x8075_DA10, 2, 0x15D920, n_8075da10, Kind::Word),
-    (0x8075_DAF0, 2, 0x15DA00, n_8075daf0, Kind::Word),
+    (0x8075_DAF0, 2, 0x15DA00, n_8075daf0, Kind::Void),
     (0x8075_DF60, 2, 0x15DE70, n_8075df60, Kind::Word),
     (0x8075_E310, 2, 0x15E220, n_8075e310, Kind::Word),
     (0x8075_E5E0, 2, 0x15E4F0, n_8075e5e0, Kind::Word),
@@ -203984,7 +204132,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x8075_EA00, 2, 0x15E910, n_8075ea00, Kind::Word),
     (0x8075_EB00, 2, 0x15EA10, n_8075eb00, Kind::Word),
     (0x8075_ECA0, 2, 0x15EBB0, n_8075eca0, Kind::Void),
-    (0x8075_ED00, 2, 0x15EC10, n_8075ed00, Kind::Word),
+    (0x8075_ED00, 2, 0x15EC10, n_8075ed00, Kind::Void),
     (0x8075_ED90, 2, 0x15ECA0, n_8075ed90, Kind::Word),
     (0x8075_EDB0, 2, 0x15ECC0, n_8075edb0, Kind::Word),
     (0x8075_EE70, 2, 0x15ED80, n_8075ee70, Kind::Void),
@@ -204000,13 +204148,13 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x8076_0060, 2, 0x15FF70, n_80760060, Kind::Word),
     (0x8076_02E0, 2, 0x1601F0, n_807602e0, Kind::Void),
     (0x8076_02F0, 2, 0x160200, n_807602f0, Kind::Word),
-    (0x8076_04E0, 2, 0x1603F0, n_807604e0, Kind::Word),
+    (0x8076_04E0, 2, 0x1603F0, n_807604e0, Kind::Void),
     (0x8076_0570, 2, 0x160480, n_80760570, Kind::Word),
     (0x8076_0590, 2, 0x1604A0, n_80760590, Kind::Word),
     (0x8076_0650, 2, 0x160560, n_80760650, Kind::Void),
     (0x8076_0B80, 2, 0x160A90, n_80760b80, Kind::Word),
     (0x8076_1960, 2, 0x161870, n_80761960, Kind::Word),
-    (0x8076_1980, 2, 0x161890, n_80761980, Kind::Word),
+    (0x8076_1980, 2, 0x161890, n_80761980, Kind::Void),
     (0x8076_1A10, 2, 0x161920, n_80761a10, Kind::Word),
     (0x8076_1A30, 2, 0x161940, n_80761a30, Kind::Word),
     (0x8076_1C20, 2, 0x161B30, n_80761c20, Kind::Word),
@@ -204021,7 +204169,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x8076_2580, 2, 0x162490, n_80762580, Kind::Word),
     (0x8076_2590, 2, 0x1624A0, n_80762590, Kind::Word),
     (0x8076_25A0, 2, 0x1624B0, n_807625a0, Kind::Void),
-    (0x8076_25C0, 2, 0x1624D0, n_807625c0, Kind::Word),
+    (0x8076_25C0, 2, 0x1624D0, n_807625c0, Kind::Void),
     (0x8076_2650, 2, 0x162560, n_80762650, Kind::Word),
     (0x8076_2670, 2, 0x162580, n_80762670, Kind::Word),
     (0x8076_2740, 2, 0x162650, n_80762740, Kind::Void),
@@ -204045,7 +204193,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x8076_4440, 2, 0x164350, n_80764440, Kind::Word),
     (0x8076_4450, 2, 0x164360, n_80764450, Kind::Word),
     (0x8076_4460, 2, 0x164370, n_80764460, Kind::Word),
-    (0x8076_4470, 2, 0x164380, n_80764470, Kind::Word),
+    (0x8076_4470, 2, 0x164380, n_80764470, Kind::Void),
     (0x8076_4500, 2, 0x164410, n_80764500, Kind::Word),
     (0x8076_4520, 2, 0x164430, n_80764520, Kind::Word),
     (0x8076_4680, 2, 0x164590, n_80764680, Kind::Void),
@@ -204071,7 +204219,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x8076_7C00, 2, 0x167B10, n_80767c00, Kind::Word),
     (0x8076_7D30, 2, 0x167C40, n_80767d30, Kind::Word),
     (0x8076_7E10, 2, 0x167D20, n_80767e10, Kind::Word),
-    (0x8076_8720, 2, 0x168630, n_80768720, Kind::Word),
+    (0x8076_8720, 2, 0x168630, n_80768720, Kind::Void),
     (0x8076_87B0, 2, 0x1686C0, n_807687b0, Kind::Word),
     (0x8076_87D0, 2, 0x1686E0, n_807687d0, Kind::Word),
     (0x8076_8860, 2, 0x168770, n_80768860, Kind::Void),
@@ -204088,7 +204236,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x8076_A8A0, 2, 0x16A7B0, n_8076a8a0, Kind::Void),
     (0x8076_A990, 2, 0x16A8A0, n_8076a990, Kind::Word),
     (0x8076_AAB0, 2, 0x16A9C0, n_8076aab0, Kind::Word),
-    (0x8076_B130, 2, 0x16B040, n_8076b130, Kind::Word),
+    (0x8076_B130, 2, 0x16B040, n_8076b130, Kind::Void),
     (0x8076_B1C0, 2, 0x16B0D0, n_8076b1c0, Kind::Word),
     (0x8076_B1E0, 2, 0x16B0F0, n_8076b1e0, Kind::Word),
     (0x8076_B260, 2, 0x16B170, n_8076b260, Kind::Void),
@@ -204096,7 +204244,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x8076_B2D0, 2, 0x16B1E0, n_8076b2d0, Kind::Void),
     (0x8076_B2E0, 2, 0x16B1F0, n_8076b2e0, Kind::Void),
     (0x8076_B300, 2, 0x16B210, n_8076b300, Kind::Word),
-    (0x8076_B310, 2, 0x16B220, n_8076b310, Kind::Word),
+    (0x8076_B310, 2, 0x16B220, n_8076b310, Kind::Void),
     (0x8076_B3A0, 2, 0x16B2B0, n_8076b3a0, Kind::Word),
     (0x8076_B3C0, 2, 0x16B2D0, n_8076b3c0, Kind::Word),
     (0x8076_B5D0, 2, 0x16B4E0, n_8076b5d0, Kind::Word),
@@ -204106,7 +204254,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x8076_B9A0, 2, 0x16B8B0, n_8076b9a0, Kind::Void),
     (0x8076_BDC0, 2, 0x16BCD0, n_8076bdc0, Kind::Word),
     (0x8076_BDD0, 2, 0x16BCE0, n_8076bdd0, Kind::Void),
-    (0x8076_BDE0, 2, 0x16BCF0, n_8076bde0, Kind::Word),
+    (0x8076_BDE0, 2, 0x16BCF0, n_8076bde0, Kind::Void),
     (0x8076_BE70, 2, 0x16BD80, n_8076be70, Kind::Word),
     (0x8076_BE90, 2, 0x16BDA0, n_8076be90, Kind::Word),
     (0x8076_BF00, 2, 0x16BE10, n_8076bf00, Kind::Void),
@@ -204114,7 +204262,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x8076_BF70, 2, 0x16BE80, n_8076bf70, Kind::Void),
     (0x8076_BF80, 2, 0x16BE90, n_8076bf80, Kind::Void),
     (0x8076_BFA0, 2, 0x16BEB0, n_8076bfa0, Kind::Word),
-    (0x8076_BFB0, 2, 0x16BEC0, n_8076bfb0, Kind::Word),
+    (0x8076_BFB0, 2, 0x16BEC0, n_8076bfb0, Kind::Void),
     (0x8076_C040, 2, 0x16BF50, n_8076c040, Kind::Word),
     (0x8076_C060, 2, 0x16BF70, n_8076c060, Kind::Word),
     (0x8076_C0E0, 2, 0x16BFF0, n_8076c0e0, Kind::Void),
@@ -204122,7 +204270,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x8076_C150, 2, 0x16C060, n_8076c150, Kind::Void),
     (0x8076_C160, 2, 0x16C070, n_8076c160, Kind::Void),
     (0x8076_C180, 2, 0x16C090, n_8076c180, Kind::Word),
-    (0x8076_C190, 2, 0x16C0A0, n_8076c190, Kind::Word),
+    (0x8076_C190, 2, 0x16C0A0, n_8076c190, Kind::Void),
     (0x8076_C220, 2, 0x16C130, n_8076c220, Kind::Word),
     (0x8076_C240, 2, 0x16C150, n_8076c240, Kind::Word),
     (0x8076_C2B0, 2, 0x16C1C0, n_8076c2b0, Kind::Void),
@@ -204130,7 +204278,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x8076_C490, 2, 0x16C3A0, n_8076c490, Kind::Word),
     (0x8076_C4D0, 2, 0x16C3E0, n_8076c4d0, Kind::Word),
     (0x8076_C6C0, 2, 0x16C5D0, n_8076c6c0, Kind::Void),
-    (0x8076_D2D0, 2, 0x16D1E0, n_8076d2d0, Kind::Word),
+    (0x8076_D2D0, 2, 0x16D1E0, n_8076d2d0, Kind::Void),
     (0x8076_D360, 2, 0x16D270, n_8076d360, Kind::Word),
     (0x8076_D380, 2, 0x16D290, n_8076d380, Kind::Word),
     (0x8076_D430, 2, 0x16D340, n_8076d430, Kind::Void),
@@ -204140,7 +204288,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x8076_D8D0, 2, 0x16D7E0, n_8076d8d0, Kind::Void),
     (0x8076_D920, 2, 0x16D830, n_8076d920, Kind::Word),
     (0x8076_D960, 2, 0x16D870, n_8076d960, Kind::Word),
-    (0x8076_E580, 2, 0x16E490, n_8076e580, Kind::Word),
+    (0x8076_E580, 2, 0x16E490, n_8076e580, Kind::Void),
     (0x8076_E610, 2, 0x16E520, n_8076e610, Kind::Word),
     (0x8076_E630, 2, 0x16E540, n_8076e630, Kind::Word),
     (0x8076_EC50, 2, 0x16EB60, n_8076ec50, Kind::Word),
@@ -204165,7 +204313,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x8077_1E10, 2, 0x171D20, n_80771e10, Kind::Void),
     (0x8077_2D30, 2, 0x172C40, n_80772d30, Kind::Word),
     (0x8077_2D80, 2, 0x172C90, n_80772d80, Kind::Word),
-    (0x8077_5FD0, 2, 0x175EE0, n_80775fd0, Kind::Word),
+    (0x8077_5FD0, 2, 0x175EE0, n_80775fd0, Kind::Void),
     (0x8077_6060, 2, 0x175F70, n_80776060, Kind::Word),
     (0x8077_6080, 2, 0x175F90, n_80776080, Kind::Word),
     (0x8077_6100, 2, 0x176010, n_80776100, Kind::Void),
@@ -204173,7 +204321,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x8077_61E0, 2, 0x1760F0, n_807761e0, Kind::Word),
     (0x8077_6260, 2, 0x176170, n_80776260, Kind::Word),
     (0x8077_62A0, 2, 0x1761B0, n_807762a0, Kind::Word),
-    (0x8077_6670, 2, 0x176580, n_80776670, Kind::Word),
+    (0x8077_6670, 2, 0x176580, n_80776670, Kind::Void),
     (0x8077_6700, 2, 0x176610, n_80776700, Kind::Word),
     (0x8077_6720, 2, 0x176630, n_80776720, Kind::Word),
     (0x8077_67D0, 2, 0x1766E0, n_807767d0, Kind::Void),
@@ -204182,13 +204330,13 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x8077_69E0, 2, 0x1768F0, n_807769e0, Kind::Word),
     (0x8077_6C20, 2, 0x176B30, n_80776c20, Kind::Void),
     (0x8077_6C30, 2, 0x176B40, n_80776c30, Kind::Word),
-    (0x8077_6D10, 2, 0x176C20, n_80776d10, Kind::Word),
+    (0x8077_6D10, 2, 0x176C20, n_80776d10, Kind::Void),
     (0x8077_6DA0, 2, 0x176CB0, n_80776da0, Kind::Word),
     (0x8077_6DC0, 2, 0x176CD0, n_80776dc0, Kind::Word),
     (0x8077_6EA0, 2, 0x176DB0, n_80776ea0, Kind::Void),
     (0x8077_7080, 2, 0x176F90, n_80777080, Kind::Word),
     (0x8077_7140, 2, 0x177050, n_80777140, Kind::Word),
-    (0x8077_76D0, 2, 0x1775E0, n_807776d0, Kind::Word),
+    (0x8077_76D0, 2, 0x1775E0, n_807776d0, Kind::Void),
     (0x8077_7760, 2, 0x177670, n_80777760, Kind::Word),
     (0x8077_7780, 2, 0x177690, n_80777780, Kind::Word),
     (0x8077_7A60, 2, 0x177970, n_80777a60, Kind::Void),
@@ -204243,13 +204391,13 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x8077_9C90, 2, 0x179BA0, n_80779c90, Kind::Word),
     (0x8077_9FA0, 2, 0x179EB0, n_80779fa0, Kind::Void),
     (0x8077_9FB0, 2, 0x179EC0, n_80779fb0, Kind::Word),
-    (0x8077_A030, 2, 0x179F40, n_8077a030, Kind::Word),
+    (0x8077_A030, 2, 0x179F40, n_8077a030, Kind::Void),
     (0x8077_A0C0, 2, 0x179FD0, n_8077a0c0, Kind::Word),
     (0x8077_A0E0, 2, 0x179FF0, n_8077a0e0, Kind::Word),
     (0x8077_A1B0, 2, 0x17A0C0, n_8077a1b0, Kind::Void),
     (0x8077_A960, 2, 0x17A870, n_8077a960, Kind::Word),
     (0x8077_AA20, 2, 0x17A930, n_8077aa20, Kind::Word),
-    (0x8077_B030, 2, 0x17AF40, n_8077b030, Kind::Word),
+    (0x8077_B030, 2, 0x17AF40, n_8077b030, Kind::Void),
     (0x8077_B0C0, 2, 0x17AFD0, n_8077b0c0, Kind::Word),
     (0x8077_B0E0, 2, 0x17AFF0, n_8077b0e0, Kind::Word),
     (0x8077_B160, 2, 0x17B070, n_8077b160, Kind::Void),
@@ -204275,7 +204423,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x8078_20B0, 2, 0x181FC0, n_807820b0, Kind::Word),
     (0x8078_2180, 2, 0x182090, n_80782180, Kind::Void),
     (0x8078_2190, 2, 0x1820A0, n_80782190, Kind::Void),
-    (0x8078_21A0, 2, 0x1820B0, n_807821a0, Kind::Word),
+    (0x8078_21A0, 2, 0x1820B0, n_807821a0, Kind::Void),
     (0x8078_2230, 2, 0x182140, n_80782230, Kind::Word),
     (0x8078_2250, 2, 0x182160, n_80782250, Kind::Word),
     (0x8078_2330, 2, 0x182240, n_80782330, Kind::Void),
@@ -204283,7 +204431,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x8078_24E0, 2, 0x1823F0, n_807824e0, Kind::Word),
     (0x8078_2670, 2, 0x182580, n_80782670, Kind::Word),
     (0x8078_26A0, 2, 0x1825B0, n_807826a0, Kind::Word),
-    (0x8078_2A40, 2, 0x182950, n_80782a40, Kind::Word),
+    (0x8078_2A40, 2, 0x182950, n_80782a40, Kind::Void),
     (0x8078_2AD0, 2, 0x1829E0, n_80782ad0, Kind::Word),
     (0x8078_2AF0, 2, 0x182A00, n_80782af0, Kind::Word),
     (0x8078_2C00, 2, 0x182B10, n_80782c00, Kind::Void),
@@ -204303,13 +204451,13 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x8078_4350, 2, 0x184260, n_80784350, Kind::Word),
     (0x8078_4530, 2, 0x184440, n_80784530, Kind::Void),
     (0x8078_4540, 2, 0x184450, n_80784540, Kind::Word),
-    (0x8078_47E0, 2, 0x1846F0, n_807847e0, Kind::Word),
+    (0x8078_47E0, 2, 0x1846F0, n_807847e0, Kind::Void),
     (0x8078_4870, 2, 0x184780, n_80784870, Kind::Word),
     (0x8078_4890, 2, 0x1847A0, n_80784890, Kind::Word),
     (0x8078_4970, 2, 0x184880, n_80784970, Kind::Void),
     (0x8078_4C30, 2, 0x184B40, n_80784c30, Kind::Word),
     (0x8078_4C60, 2, 0x184B70, n_80784c60, Kind::Word),
-    (0x8078_5750, 2, 0x185660, n_80785750, Kind::Word),
+    (0x8078_5750, 2, 0x185660, n_80785750, Kind::Void),
     (0x8078_57E0, 2, 0x1856F0, n_807857e0, Kind::Word),
     (0x8078_5800, 2, 0x185710, n_80785800, Kind::Word),
     (0x8078_5890, 2, 0x1857A0, n_80785890, Kind::Void),
@@ -204323,7 +204471,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x8078_5D80, 2, 0x185C90, n_80785d80, Kind::Word),
     (0x8078_5DC0, 2, 0x185CD0, n_80785dc0, Kind::Word),
     (0x8078_5E90, 2, 0x185DA0, n_80785e90, Kind::Word),
-    (0x8078_6460, 2, 0x186370, n_80786460, Kind::Word),
+    (0x8078_6460, 2, 0x186370, n_80786460, Kind::Void),
     (0x8078_64F0, 2, 0x186400, n_807864f0, Kind::Word),
     (0x8078_6510, 2, 0x186420, n_80786510, Kind::Word),
     (0x8078_67F0, 2, 0x186700, n_807867f0, Kind::Void),
@@ -204371,7 +204519,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x8078_8660, 2, 0x188570, n_80788660, Kind::Word),
     (0x8078_8AD0, 2, 0x1889E0, n_80788ad0, Kind::Word),
     (0x8078_9520, 2, 0x189430, n_80789520, Kind::Word),
-    (0x8078_9ED0, 2, 0x189DE0, n_80789ed0, Kind::Word),
+    (0x8078_9ED0, 2, 0x189DE0, n_80789ed0, Kind::Void),
     (0x8078_A080, 2, 0x189F90, n_8078a080, Kind::Word),
     (0x8078_A140, 2, 0x18A050, n_8078a140, Kind::Word),
     (0x8078_A330, 2, 0x18A240, n_8078a330, Kind::Word),
@@ -204454,7 +204602,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x8078_CDC0, 2, 0x18CCD0, n_8078cdc0, Kind::Void),
     (0x8078_CF50, 2, 0x18CE60, n_8078cf50, Kind::Word),
     (0x8078_D190, 2, 0x18D0A0, n_8078d190, Kind::Word),
-    (0x8078_D1A0, 2, 0x18D0B0, n_8078d1a0, Kind::Word),
+    (0x8078_D1A0, 2, 0x18D0B0, n_8078d1a0, Kind::Void),
     (0x8078_D240, 2, 0x18D150, n_8078d240, Kind::Word),
     (0x8078_D260, 2, 0x18D170, n_8078d260, Kind::Word),
     (0x8078_D310, 2, 0x18D220, n_8078d310, Kind::Void),
@@ -204462,14 +204610,14 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x8078_D4B0, 2, 0x18D3C0, n_8078d4b0, Kind::Word),
     (0x8078_D520, 2, 0x18D430, n_8078d520, Kind::Word),
     (0x8078_D550, 2, 0x18D460, n_8078d550, Kind::Word),
-    (0x8078_D810, 2, 0x18D720, n_8078d810, Kind::Word),
+    (0x8078_D810, 2, 0x18D720, n_8078d810, Kind::Void),
     (0x8078_D8A0, 2, 0x18D7B0, n_8078d8a0, Kind::Word),
     (0x8078_D8C0, 2, 0x18D7D0, n_8078d8c0, Kind::Word),
     (0x8078_D940, 2, 0x18D850, n_8078d940, Kind::Void),
     (0x8078_D9E0, 2, 0x18D8F0, n_8078d9e0, Kind::Word),
     (0x8078_DA20, 2, 0x18D930, n_8078da20, Kind::Word),
     (0x8078_DB70, 2, 0x18DA80, n_8078db70, Kind::Word),
-    (0x8078_F420, 2, 0x18F330, n_8078f420, Kind::Word),
+    (0x8078_F420, 2, 0x18F330, n_8078f420, Kind::Void),
     (0x8078_F4B0, 2, 0x18F3C0, n_8078f4b0, Kind::Word),
     (0x8078_F4D0, 2, 0x18F3E0, n_8078f4d0, Kind::Word),
     (0x8078_F5B0, 2, 0x18F4C0, n_8078f5b0, Kind::Void),
@@ -204477,7 +204625,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x8078_F740, 2, 0x18F650, n_8078f740, Kind::Word),
     (0x8078_F840, 2, 0x18F750, n_8078f840, Kind::Word),
     (0x8078_F870, 2, 0x18F780, n_8078f870, Kind::Word),
-    (0x8079_0390, 2, 0x1902A0, n_80790390, Kind::Word),
+    (0x8079_0390, 2, 0x1902A0, n_80790390, Kind::Void),
     (0x8079_0420, 2, 0x190330, n_80790420, Kind::Word),
     (0x8079_0440, 2, 0x190350, n_80790440, Kind::Word),
     (0x8079_0530, 2, 0x190440, n_80790530, Kind::Void),
@@ -204497,7 +204645,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x8079_1070, 2, 0x190F80, n_80791070, Kind::Word),
     (0x8079_10F0, 2, 0x191000, n_807910f0, Kind::Word),
     (0x8079_1100, 2, 0x191010, n_80791100, Kind::Word),
-    (0x8079_1110, 2, 0x191020, n_80791110, Kind::Word),
+    (0x8079_1110, 2, 0x191020, n_80791110, Kind::Void),
     (0x8079_11A0, 2, 0x1910B0, n_807911a0, Kind::Word),
     (0x8079_11C0, 2, 0x1910D0, n_807911c0, Kind::Word),
     (0x8079_1280, 2, 0x191190, n_80791280, Kind::Void),
@@ -204525,7 +204673,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x8079_2A00, 2, 0x192910, n_80792a00, Kind::Word),
     (0x8079_2F30, 2, 0x192E40, n_80792f30, Kind::Word),
     (0x8079_2F40, 2, 0x192E50, n_80792f40, Kind::Word),
-    (0x8079_2F50, 2, 0x192E60, n_80792f50, Kind::Word),
+    (0x8079_2F50, 2, 0x192E60, n_80792f50, Kind::Void),
     (0x8079_2FE0, 2, 0x192EF0, n_80792fe0, Kind::Word),
     (0x8079_3000, 2, 0x192F10, n_80793000, Kind::Word),
     (0x8079_30D0, 2, 0x192FE0, n_807930d0, Kind::Void),
@@ -204544,7 +204692,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x8079_3B20, 2, 0x193A30, n_80793b20, Kind::Word),
     (0x8079_3C60, 2, 0x193B70, n_80793c60, Kind::Word),
     (0x8079_3C70, 2, 0x193B80, n_80793c70, Kind::Word),
-    (0x8079_3C80, 2, 0x193B90, n_80793c80, Kind::Word),
+    (0x8079_3C80, 2, 0x193B90, n_80793c80, Kind::Void),
     (0x8079_3D10, 2, 0x193C20, n_80793d10, Kind::Word),
     (0x8079_3D30, 2, 0x193C40, n_80793d30, Kind::Word),
     (0x8079_3FA0, 2, 0x193EB0, n_80793fa0, Kind::Word),
@@ -204572,7 +204720,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x8079_8770, 2, 0x198680, n_80798770, Kind::Word),
     (0x8079_EAE0, 2, 0x19E9F0, n_8079eae0, Kind::Word),
     (0x8079_F240, 2, 0x19F150, n_8079f240, Kind::Word),
-    (0x8079_FAF0, 2, 0x19FA00, n_8079faf0, Kind::Word),
+    (0x8079_FAF0, 2, 0x19FA00, n_8079faf0, Kind::Void),
     (0x8079_FB80, 2, 0x19FA90, n_8079fb80, Kind::Word),
     (0x8079_FBA0, 2, 0x19FAB0, n_8079fba0, Kind::Word),
     (0x8079_FCE0, 2, 0x19FBF0, n_8079fce0, Kind::Word),
@@ -204599,7 +204747,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x807A_15D0, 2, 0x1A14E0, n_807a15d0, Kind::Word),
     (0x807A_1600, 2, 0x1A1510, n_807a1600, Kind::Word),
     (0x807A_1930, 2, 0x1A1840, n_807a1930, Kind::Word),
-    (0x807A_1C50, 2, 0x1A1B60, n_807a1c50, Kind::Word),
+    (0x807A_1C50, 2, 0x1A1B60, n_807a1c50, Kind::Void),
     (0x807A_1CE0, 2, 0x1A1BF0, n_807a1ce0, Kind::Word),
     (0x807A_1D00, 2, 0x1A1C10, n_807a1d00, Kind::Word),
     (0x807A_1E90, 2, 0x1A1DA0, n_807a1e90, Kind::Word),
@@ -204685,7 +204833,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x807A_7A80, 2, 0x1A7990, n_807a7a80, Kind::Word),
     (0x807A_7A90, 2, 0x1A79A0, n_807a7a90, Kind::Word),
     (0x807A_7D30, 2, 0x1A7C40, n_807a7d30, Kind::Word),
-    (0x807A_8010, 2, 0x1A7F20, n_807a8010, Kind::Word),
+    (0x807A_8010, 2, 0x1A7F20, n_807a8010, Kind::Void),
     (0x807A_80A0, 2, 0x1A7FB0, n_807a80a0, Kind::Word),
     (0x807A_8240, 2, 0x1A8150, n_807a8240, Kind::Word),
     (0x807A_8340, 2, 0x1A8250, n_807a8340, Kind::Word),
@@ -204703,7 +204851,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x807A_9000, 2, 0x1A8F10, n_807a9000, Kind::Word),
     (0x807A_9140, 2, 0x1A9050, n_807a9140, Kind::Word),
     (0x807A_9210, 2, 0x1A9120, n_807a9210, Kind::Void),
-    (0x807A_92B0, 2, 0x1A91C0, n_807a92b0, Kind::Word),
+    (0x807A_92B0, 2, 0x1A91C0, n_807a92b0, Kind::Void),
     (0x807A_92E0, 2, 0x1A91F0, n_807a92e0, Kind::Word),
     (0x807A_9380, 2, 0x1A9290, n_807a9380, Kind::Void),
     (0x807A_9390, 2, 0x1A92A0, n_807a9390, Kind::Void),
@@ -204751,7 +204899,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x807A_B090, 2, 0x1AAFA0, n_807ab090, Kind::Void),
     (0x807A_B260, 2, 0x1AB170, n_807ab260, Kind::Word),
     (0x807A_B340, 2, 0x1AB250, n_807ab340, Kind::Word),
-    (0x807A_B440, 2, 0x1AB350, n_807ab440, Kind::Word),
+    (0x807A_B440, 2, 0x1AB350, n_807ab440, Kind::Void),
     (0x807A_B450, 2, 0x1AB360, n_807ab450, Kind::Word),
     (0x807A_B480, 2, 0x1AB390, n_807ab480, Kind::Word),
     (0x807A_B580, 2, 0x1AB490, n_807ab580, Kind::Void),
@@ -205045,7 +205193,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x807B_8490, 2, 0x1B83A0, n_807b8490, Kind::Word),
     (0x807B_84A0, 2, 0x1B83B0, n_807b84a0, Kind::Word),
     (0x807B_8ED0, 2, 0x1B8DE0, n_807b8ed0, Kind::Void),
-    (0x807B_9010, 2, 0x1B8F20, n_807b9010, Kind::Word),
+    (0x807B_9010, 2, 0x1B8F20, n_807b9010, Kind::Void),
     (0x807B_90A0, 2, 0x1B8FB0, n_807b90a0, Kind::Word),
     (0x807B_90C0, 2, 0x1B8FD0, n_807b90c0, Kind::Word),
     (0x807B_9460, 2, 0x1B9370, n_807b9460, Kind::Word),
@@ -205062,7 +205210,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x807B_A190, 2, 0x1BA0A0, n_807ba190, Kind::Word),
     (0x807B_A1C0, 2, 0x1BA0D0, n_807ba1c0, Kind::Word),
     (0x807B_A1D0, 2, 0x1BA0E0, n_807ba1d0, Kind::Word),
-    (0x807B_B0E0, 2, 0x1BAFF0, n_807bb0e0, Kind::Word),
+    (0x807B_B0E0, 2, 0x1BAFF0, n_807bb0e0, Kind::Void),
     (0x807B_B170, 2, 0x1BB080, n_807bb170, Kind::Word),
     (0x807B_B190, 2, 0x1BB0A0, n_807bb190, Kind::Word),
     (0x807B_B3C0, 2, 0x1BB2D0, n_807bb3c0, Kind::Void),
@@ -205273,7 +205421,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x80C0_1BC0, 4, 0x1AD0, n_80c01bc0, Kind::Void),
     (0x80C0_1DE0, 4, 0x1CF0, n_80c01de0, Kind::Word),
     (0x80C0_1DF0, 4, 0x1D00, n_80c01df0, Kind::Void),
-    (0x80C0_1E00, 4, 0x1D10, n_80c01e00, Kind::Word),
+    (0x80C0_1E00, 4, 0x1D10, n_80c01e00, Kind::Void),
     (0x80C0_1FD0, 4, 0x1EE0, n_80c01fd0, Kind::Word),
     (0x80C0_1FE0, 4, 0x1EF0, n_80c01fe0, Kind::Void),
     (0x80C0_2050, 4, 0x1F60, n_80c02050, Kind::Word),
@@ -205473,7 +205621,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x80C0_8EE0, 4, 0x8DF0, n_80c08ee0, Kind::Word),
     (0x80C0_8FF0, 4, 0x8F00, n_80c08ff0, Kind::Word),
     (0x80C0_9010, 4, 0x8F20, n_80c09010, Kind::Void),
-    (0x80C0_9020, 4, 0x8F30, n_80c09020, Kind::Word),
+    (0x80C0_9020, 4, 0x8F30, n_80c09020, Kind::Void),
     (0x80C0_91C0, 4, 0x90D0, n_80c091c0, Kind::Void),
     (0x80C0_91D0, 4, 0x90E0, n_80c091d0, Kind::Word),
     (0x80C0_9230, 4, 0x9140, n_80c09230, Kind::Void),
@@ -205518,7 +205666,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x80C0_B610, 4, 0xB520, n_80c0b610, Kind::Word),
     (0x80C0_B700, 4, 0xB610, n_80c0b700, Kind::Word),
     (0x80C0_B720, 4, 0xB630, n_80c0b720, Kind::Void),
-    (0x80C0_B730, 4, 0xB640, n_80c0b730, Kind::Word),
+    (0x80C0_B730, 4, 0xB640, n_80c0b730, Kind::Void),
     (0x80C0_B8F0, 4, 0xB800, n_80c0b8f0, Kind::Void),
     (0x80C0_BA50, 4, 0xB960, n_80c0ba50, Kind::Void),
     (0x80C0_BA60, 4, 0xB970, n_80c0ba60, Kind::Word),
@@ -205535,8 +205683,8 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x80C0_C2B0, 4, 0xC1C0, n_80c0c2b0, Kind::Word),
     (0x80C0_C300, 4, 0xC210, n_80c0c300, Kind::Word),
     (0x80C0_C320, 4, 0xC230, n_80c0c320, Kind::Void),
-    (0x80C0_C330, 4, 0xC240, n_80c0c330, Kind::Word),
-    (0x80C0_C4B0, 4, 0xC3C0, n_80c0c4b0, Kind::Word),
+    (0x80C0_C330, 4, 0xC240, n_80c0c330, Kind::Void),
+    (0x80C0_C4B0, 4, 0xC3C0, n_80c0c4b0, Kind::Void),
     (0x80C0_C4F0, 4, 0xC400, n_80c0c4f0, Kind::Void),
     (0x80C0_C6E0, 4, 0xC5F0, n_80c0c6e0, Kind::Void),
     (0x80C0_C9C0, 4, 0xC8D0, n_80c0c9c0, Kind::Void),
@@ -205574,7 +205722,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x80C0_ECB0, 4, 0xEBC0, n_80c0ecb0, Kind::Word),
     (0x80C0_ED90, 4, 0xECA0, n_80c0ed90, Kind::Word),
     (0x80C0_EFC0, 4, 0xEED0, n_80c0efc0, Kind::Void),
-    (0x80C0_EFD0, 4, 0xEEE0, n_80c0efd0, Kind::Word),
+    (0x80C0_EFD0, 4, 0xEEE0, n_80c0efd0, Kind::Void),
     (0x80C0_F060, 4, 0xEF70, n_80c0f060, Kind::Word),
     (0x80C0_F0C0, 4, 0xEFD0, n_80c0f0c0, Kind::Word),
     (0x80C0_F370, 4, 0xF280, n_80c0f370, Kind::Word),
@@ -205587,15 +205735,15 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x80C0_F970, 4, 0xF880, n_80c0f970, Kind::Void),
     (0x80C0_FAF0, 4, 0xFA00, n_80c0faf0, Kind::Word),
     (0x80C0_FD80, 4, 0xFC90, n_80c0fd80, Kind::Word),
-    (0x80C0_FD90, 4, 0xFCA0, n_80c0fd90, Kind::Word),
+    (0x80C0_FD90, 4, 0xFCA0, n_80c0fd90, Kind::Void),
     (0x80C0_FE60, 4, 0xFD70, n_80c0fe60, Kind::Word),
     (0x80C0_FEA0, 4, 0xFDB0, n_80c0fea0, Kind::Void),
     (0x80C0_FF00, 4, 0xFE10, n_80c0ff00, Kind::Word),
     (0x80C0_FF60, 4, 0xFE70, n_80c0ff60, Kind::Word),
-    (0x80C0_FF70, 4, 0xFE80, n_80c0ff70, Kind::Word),
+    (0x80C0_FF70, 4, 0xFE80, n_80c0ff70, Kind::Void),
     (0x80C1_0130, 4, 0x10040, n_80c10130, Kind::Word),
     (0x80C1_0140, 4, 0x10050, n_80c10140, Kind::Void),
-    (0x80C1_0150, 4, 0x10060, n_80c10150, Kind::Word),
+    (0x80C1_0150, 4, 0x10060, n_80c10150, Kind::Void),
     (0x80C1_01B0, 4, 0x100C0, n_80c101b0, Kind::Word),
     (0x80C1_02E0, 4, 0x101F0, n_80c102e0, Kind::Word),
     (0x80C1_0430, 4, 0x10340, n_80c10430, Kind::Word),
@@ -205769,7 +205917,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x80C1_9460, 4, 0x19370, n_80c19460, Kind::Word),
     (0x80C1_95A0, 4, 0x194B0, n_80c195a0, Kind::Word),
     (0x80C1_95B0, 4, 0x194C0, n_80c195b0, Kind::Word),
-    (0x80C1_95C0, 4, 0x194D0, n_80c195c0, Kind::Word),
+    (0x80C1_95C0, 4, 0x194D0, n_80c195c0, Kind::Void),
     (0x80C1_97B0, 4, 0x196C0, n_80c197b0, Kind::Word),
     (0x80C1_97F0, 4, 0x19700, n_80c197f0, Kind::Word),
     (0x80C1_9800, 4, 0x19710, n_80c19800, Kind::Word),
@@ -205792,16 +205940,16 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x80C1_9E70, 4, 0x19D80, n_80c19e70, Kind::Word),
     (0x80C1_9E80, 4, 0x19D90, n_80c19e80, Kind::Word),
     (0x80C1_A040, 4, 0x19F50, n_80c1a040, Kind::Void),
-    (0x80C1_A050, 4, 0x19F60, n_80c1a050, Kind::Word),
+    (0x80C1_A050, 4, 0x19F60, n_80c1a050, Kind::Void),
     (0x80C1_A150, 4, 0x1A060, n_80c1a150, Kind::Void),
     (0x80C1_A160, 4, 0x1A070, n_80c1a160, Kind::Word),
     (0x80C1_A230, 4, 0x1A140, n_80c1a230, Kind::Word),
     (0x80C1_A2B0, 4, 0x1A1C0, n_80c1a2b0, Kind::Void),
-    (0x80C1_A2C0, 4, 0x1A1D0, n_80c1a2c0, Kind::Word),
+    (0x80C1_A2C0, 4, 0x1A1D0, n_80c1a2c0, Kind::Void),
     (0x80C1_A3D0, 4, 0x1A2E0, n_80c1a3d0, Kind::Void),
     (0x80C1_A540, 4, 0x1A450, n_80c1a540, Kind::Word),
     (0x80C1_A5D0, 4, 0x1A4E0, n_80c1a5d0, Kind::Void),
-    (0x80C1_A5E0, 4, 0x1A4F0, n_80c1a5e0, Kind::Word),
+    (0x80C1_A5E0, 4, 0x1A4F0, n_80c1a5e0, Kind::Void),
     (0x80C1_A760, 4, 0x1A670, n_80c1a760, Kind::Void),
     (0x80C1_A770, 4, 0x1A680, n_80c1a770, Kind::Word),
     (0x80C1_A810, 4, 0x1A720, n_80c1a810, Kind::Word),
@@ -205824,7 +205972,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x80C1_CEE0, 4, 0x1CDF0, n_80c1cee0, Kind::Word),
     (0x80C1_CEF0, 4, 0x1CE00, n_80c1cef0, Kind::Word),
     (0x80C1_CF50, 4, 0x1CE60, n_80c1cf50, Kind::Word),
-    (0x80C1_CF70, 4, 0x1CE80, n_80c1cf70, Kind::Word),
+    (0x80C1_CF70, 4, 0x1CE80, n_80c1cf70, Kind::Void),
     (0x80C1_CF80, 4, 0x1CE90, n_80c1cf80, Kind::Word),
     (0x80C1_CF90, 4, 0x1CEA0, n_80c1cf90, Kind::Word),
     (0x80C1_D020, 4, 0x1CF30, n_80c1d020, Kind::Word),
@@ -205883,7 +206031,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x80C1_EE40, 4, 0x1ED50, n_80c1ee40, Kind::Void),
     (0x80C1_EE50, 4, 0x1ED60, n_80c1ee50, Kind::Word),
     (0x80C1_EE70, 4, 0x1ED80, n_80c1ee70, Kind::Void),
-    (0x80C1_EE80, 4, 0x1ED90, n_80c1ee80, Kind::Word),
+    (0x80C1_EE80, 4, 0x1ED90, n_80c1ee80, Kind::Void),
     (0x80C1_F070, 4, 0x1EF80, n_80c1f070, Kind::Void),
     (0x80C1_F080, 4, 0x1EF90, n_80c1f080, Kind::Void),
     (0x80C1_F090, 4, 0x1EFA0, n_80c1f090, Kind::Word),
@@ -206195,7 +206343,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x80C3_5BF0, 4, 0x35B00, n_80c35bf0, Kind::Void),
     (0x80C3_5C00, 4, 0x35B10, n_80c35c00, Kind::Word),
     (0x80C3_5DF0, 4, 0x35D00, n_80c35df0, Kind::Void),
-    (0x80C3_5E00, 4, 0x35D10, n_80c35e00, Kind::Word),
+    (0x80C3_5E00, 4, 0x35D10, n_80c35e00, Kind::Void),
     (0x80C3_5EA0, 4, 0x35DB0, n_80c35ea0, Kind::Word),
     (0x80C3_5FB0, 4, 0x35EC0, n_80c35fb0, Kind::Void),
     (0x80C3_5FC0, 4, 0x35ED0, n_80c35fc0, Kind::Word),
@@ -206212,7 +206360,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x80C3_6C00, 4, 0x36B10, n_80c36c00, Kind::Word),
     (0x80C3_6E10, 4, 0x36D20, n_80c36e10, Kind::Void),
     (0x80C3_6E30, 4, 0x36D40, n_80c36e30, Kind::Void),
-    (0x80C3_6E40, 4, 0x36D50, n_80c36e40, Kind::Word),
+    (0x80C3_6E40, 4, 0x36D50, n_80c36e40, Kind::Void),
     (0x80C3_78E0, 4, 0x377F0, n_80c378e0, Kind::Void),
     (0x80C3_79D0, 4, 0x378E0, n_80c379d0, Kind::Word),
     (0x80C3_7C20, 4, 0x37B30, n_80c37c20, Kind::Word),
@@ -206250,14 +206398,14 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x80C3_9370, 4, 0x39280, n_80c39370, Kind::Word),
     (0x80C3_9550, 4, 0x39460, n_80c39550, Kind::Word),
     (0x80C3_9650, 4, 0x39560, n_80c39650, Kind::Void),
-    (0x80C3_9660, 4, 0x39570, n_80c39660, Kind::Word),
+    (0x80C3_9660, 4, 0x39570, n_80c39660, Kind::Void),
     (0x80C3_9800, 4, 0x39710, n_80c39800, Kind::Void),
     (0x80C3_9810, 4, 0x39720, n_80c39810, Kind::Word),
     (0x80C3_9AA0, 4, 0x399B0, n_80c39aa0, Kind::Void),
     (0x80C3_9CD0, 4, 0x39BE0, n_80c39cd0, Kind::Void),
     (0x80C3_9CE0, 4, 0x39BF0, n_80c39ce0, Kind::Word),
     (0x80C3_9F80, 4, 0x39E90, n_80c39f80, Kind::Void),
-    (0x80C3_9F90, 4, 0x39EA0, n_80c39f90, Kind::Word),
+    (0x80C3_9F90, 4, 0x39EA0, n_80c39f90, Kind::Void),
     (0x80C3_A0D0, 4, 0x39FE0, n_80c3a0d0, Kind::Word),
     (0x80C3_A130, 4, 0x3A040, n_80c3a130, Kind::Void),
     (0x80C3_A140, 4, 0x3A050, n_80c3a140, Kind::Word),
@@ -206273,7 +206421,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x80C3_A6B0, 4, 0x3A5C0, n_80c3a6b0, Kind::Word),
     (0x80C3_A940, 4, 0x3A850, n_80c3a940, Kind::Void),
     (0x80C3_A960, 4, 0x3A870, n_80c3a960, Kind::Void),
-    (0x80C3_A970, 4, 0x3A880, n_80c3a970, Kind::Word),
+    (0x80C3_A970, 4, 0x3A880, n_80c3a970, Kind::Void),
     (0x80C3_AAA0, 4, 0x3A9B0, n_80c3aaa0, Kind::Word),
     (0x80C3_AAF0, 4, 0x3AA00, n_80c3aaf0, Kind::Word),
     (0x80C3_AF70, 4, 0x3AE80, n_80c3af70, Kind::Word),
@@ -206290,14 +206438,14 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x80C3_B1D0, 4, 0x3B0E0, n_80c3b1d0, Kind::Word),
     (0x80C3_B1E0, 4, 0x3B0F0, n_80c3b1e0, Kind::Word),
     (0x80C3_B2F0, 4, 0x3B200, n_80c3b2f0, Kind::Void),
-    (0x80C3_B300, 4, 0x3B210, n_80c3b300, Kind::Word),
+    (0x80C3_B300, 4, 0x3B210, n_80c3b300, Kind::Void),
     (0x80C3_B3B0, 4, 0x3B2C0, n_80c3b3b0, Kind::Word),
     (0x80C3_B4F0, 4, 0x3B400, n_80c3b4f0, Kind::Void),
     (0x80C3_B500, 4, 0x3B410, n_80c3b500, Kind::Word),
     (0x80C3_B6B0, 4, 0x3B5C0, n_80c3b6b0, Kind::Word),
     (0x80C3_B760, 4, 0x3B670, n_80c3b760, Kind::Void),
     (0x80C3_B770, 4, 0x3B680, n_80c3b770, Kind::Word),
-    (0x80C3_B8A0, 4, 0x3B7B0, n_80c3b8a0, Kind::Word),
+    (0x80C3_B8A0, 4, 0x3B7B0, n_80c3b8a0, Kind::Void),
     (0x80C3_B940, 4, 0x3B850, n_80c3b940, Kind::Void),
     (0x80C3_B950, 4, 0x3B860, n_80c3b950, Kind::Word),
     (0x80C3_BC20, 4, 0x3BB30, n_80c3bc20, Kind::Void),
@@ -206337,18 +206485,18 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x80C3_E6A0, 4, 0x3E5B0, n_80c3e6a0, Kind::Word),
     (0x80C3_E780, 4, 0x3E690, n_80c3e780, Kind::Word),
     (0x80C3_E880, 4, 0x3E790, n_80c3e880, Kind::Void),
-    (0x80C3_E890, 4, 0x3E7A0, n_80c3e890, Kind::Word),
+    (0x80C3_E890, 4, 0x3E7A0, n_80c3e890, Kind::Void),
     (0x80C3_EA80, 4, 0x3E990, n_80c3ea80, Kind::Void),
     (0x80C3_EA90, 4, 0x3E9A0, n_80c3ea90, Kind::Word),
-    (0x80C3_EB90, 4, 0x3EAA0, n_80c3eb90, Kind::Word),
+    (0x80C3_EB90, 4, 0x3EAA0, n_80c3eb90, Kind::Float),
     (0x80C3_ECA0, 4, 0x3EBB0, n_80c3eca0, Kind::Void),
     (0x80C3_ECB0, 4, 0x3EBC0, n_80c3ecb0, Kind::Word),
     (0x80C3_EE60, 4, 0x3ED70, n_80c3ee60, Kind::Word),
     (0x80C3_EF00, 4, 0x3EE10, n_80c3ef00, Kind::Void),
-    (0x80C3_F130, 4, 0x3F040, n_80c3f130, Kind::Word),
+    (0x80C3_F130, 4, 0x3F040, n_80c3f130, Kind::Float),
     (0x80C3_F240, 4, 0x3F150, n_80c3f240, Kind::Void),
     (0x80C3_F250, 4, 0x3F160, n_80c3f250, Kind::Word),
-    (0x80C3_F400, 4, 0x3F310, n_80c3f400, Kind::Word),
+    (0x80C3_F400, 4, 0x3F310, n_80c3f400, Kind::Float),
     (0x80C3_F530, 4, 0x3F440, n_80c3f530, Kind::Void),
     (0x80C3_F540, 4, 0x3F450, n_80c3f540, Kind::Word),
     (0x80C3_F660, 4, 0x3F570, n_80c3f660, Kind::Word),
@@ -206363,13 +206511,13 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x80C3_FB40, 4, 0x3FA50, n_80c3fb40, Kind::Void),
     (0x80C3_FD50, 4, 0x3FC60, n_80c3fd50, Kind::Word),
     (0x80C3_FDD0, 4, 0x3FCE0, n_80c3fdd0, Kind::Void),
-    (0x80C3_FDE0, 4, 0x3FCF0, n_80c3fde0, Kind::Word),
+    (0x80C3_FDE0, 4, 0x3FCF0, n_80c3fde0, Kind::Void),
     (0x80C3_FFC0, 4, 0x3FED0, n_80c3ffc0, Kind::Void),
     (0x80C3_FFD0, 4, 0x3FEE0, n_80c3ffd0, Kind::Word),
     (0x80C4_0070, 4, 0x3FF80, n_80c40070, Kind::Word),
     (0x80C4_00C0, 4, 0x3FFD0, n_80c400c0, Kind::Void),
     (0x80C4_0340, 4, 0x40250, n_80c40340, Kind::Void),
-    (0x80C4_0350, 4, 0x40260, n_80c40350, Kind::Word),
+    (0x80C4_0350, 4, 0x40260, n_80c40350, Kind::Void),
     (0x80C4_04E0, 4, 0x403F0, n_80c404e0, Kind::Void),
     (0x80C4_04F0, 4, 0x40400, n_80c404f0, Kind::Word),
     (0x80C4_0590, 4, 0x404A0, n_80c40590, Kind::Word),
@@ -206385,7 +206533,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x80C4_1130, 4, 0x41040, n_80c41130, Kind::Word),
     (0x80C4_1340, 4, 0x41250, n_80c41340, Kind::Void),
     (0x80C4_1360, 4, 0x41270, n_80c41360, Kind::Void),
-    (0x80C4_1370, 4, 0x41280, n_80c41370, Kind::Word),
+    (0x80C4_1370, 4, 0x41280, n_80c41370, Kind::Void),
     (0x80C4_1560, 4, 0x41470, n_80c41560, Kind::Float),
     (0x80C4_1570, 4, 0x41480, n_80c41570, Kind::Word),
     (0x80C4_2890, 4, 0x427A0, n_80c42890, Kind::Void),
@@ -206422,7 +206570,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x80C4_41A0, 4, 0x440B0, n_80c441a0, Kind::Word),
     (0x80C4_41B0, 4, 0x440C0, n_80c441b0, Kind::Word),
     (0x80C4_4230, 4, 0x44140, n_80c44230, Kind::Word),
-    (0x80C4_4240, 4, 0x44150, n_80c44240, Kind::Word),
+    (0x80C4_4240, 4, 0x44150, n_80c44240, Kind::Void),
     (0x80C4_4310, 4, 0x44220, n_80c44310, Kind::Void),
     (0x80C4_4330, 4, 0x44240, n_80c44330, Kind::Void),
     (0x80C4_4340, 4, 0x44250, n_80c44340, Kind::Word),
@@ -206430,17 +206578,17 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x80C4_4390, 4, 0x442A0, n_80c44390, Kind::Void),
     (0x80C4_43A0, 4, 0x442B0, n_80c443a0, Kind::Word),
     (0x80C4_43D0, 4, 0x442E0, n_80c443d0, Kind::Word),
-    (0x80C4_4470, 4, 0x44380, n_80c44470, Kind::Word),
+    (0x80C4_4470, 4, 0x44380, n_80c44470, Kind::Void),
     (0x80C4_44C0, 4, 0x443D0, n_80c444c0, Kind::Word),
     (0x80C4_4650, 4, 0x44560, n_80c44650, Kind::Void),
-    (0x80C4_4660, 4, 0x44570, n_80c44660, Kind::Word),
+    (0x80C4_4660, 4, 0x44570, n_80c44660, Kind::Void),
     (0x80C4_4760, 4, 0x44670, n_80c44760, Kind::Void),
     (0x80C4_48D0, 4, 0x447E0, n_80c448d0, Kind::Float),
     (0x80C4_4930, 4, 0x44840, n_80c44930, Kind::Void),
     (0x80C4_4940, 4, 0x44850, n_80c44940, Kind::Word),
     (0x80C4_4A90, 4, 0x449A0, n_80c44a90, Kind::Word),
     (0x80C4_4BA0, 4, 0x44AB0, n_80c44ba0, Kind::Void),
-    (0x80C4_4BB0, 4, 0x44AC0, n_80c44bb0, Kind::Word),
+    (0x80C4_4BB0, 4, 0x44AC0, n_80c44bb0, Kind::Void),
     (0x80C4_4D40, 4, 0x44C50, n_80c44d40, Kind::Void),
     (0x80C4_4D50, 4, 0x44C60, n_80c44d50, Kind::Word),
     (0x80C4_4DF0, 4, 0x44D00, n_80c44df0, Kind::Word),
@@ -206449,7 +206597,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x80C4_50E0, 4, 0x44FF0, n_80c450e0, Kind::Word),
     (0x80C4_51F0, 4, 0x45100, n_80c451f0, Kind::Void),
     (0x80C4_5200, 4, 0x45110, n_80c45200, Kind::Word),
-    (0x80C4_5300, 4, 0x45210, n_80c45300, Kind::Word),
+    (0x80C4_5300, 4, 0x45210, n_80c45300, Kind::Void),
     (0x80C4_53A0, 4, 0x452B0, n_80c453a0, Kind::Void),
     (0x80C4_53B0, 4, 0x452C0, n_80c453b0, Kind::Word),
     (0x80C4_5670, 4, 0x45580, n_80c45670, Kind::Void),
@@ -206484,7 +206632,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x80C4_7860, 4, 0x47770, n_80c47860, Kind::Float),
     (0x80C4_78A0, 4, 0x477B0, n_80c478a0, Kind::Word),
     (0x80C4_78F0, 4, 0x47800, n_80c478f0, Kind::Word),
-    (0x80C4_7900, 4, 0x47810, n_80c47900, Kind::Word),
+    (0x80C4_7900, 4, 0x47810, n_80c47900, Kind::Void),
     (0x80C4_79D0, 4, 0x478E0, n_80c479d0, Kind::Void),
     (0x80C4_79F0, 4, 0x47900, n_80c479f0, Kind::Void),
     (0x80C4_7A00, 4, 0x47910, n_80c47a00, Kind::Word),
@@ -206492,29 +206640,29 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x80C4_7A50, 4, 0x47960, n_80c47a50, Kind::Void),
     (0x80C4_7A60, 4, 0x47970, n_80c47a60, Kind::Word),
     (0x80C4_7A90, 4, 0x479A0, n_80c47a90, Kind::Word),
-    (0x80C4_7B30, 4, 0x47A40, n_80c47b30, Kind::Word),
+    (0x80C4_7B30, 4, 0x47A40, n_80c47b30, Kind::Void),
     (0x80C4_7B80, 4, 0x47A90, n_80c47b80, Kind::Word),
     (0x80C4_7C50, 4, 0x47B60, n_80c47c50, Kind::Word),
     (0x80C4_7D80, 4, 0x47C90, n_80c47d80, Kind::Void),
-    (0x80C4_7D90, 4, 0x47CA0, n_80c47d90, Kind::Word),
+    (0x80C4_7D90, 4, 0x47CA0, n_80c47d90, Kind::Void),
     (0x80C4_7F30, 4, 0x47E40, n_80c47f30, Kind::Void),
-    (0x80C4_7F40, 4, 0x47E50, n_80c47f40, Kind::Word),
+    (0x80C4_7F40, 4, 0x47E50, n_80c47f40, Kind::Void),
     (0x80C4_8050, 4, 0x47F60, n_80c48050, Kind::Void),
     (0x80C4_8060, 4, 0x47F70, n_80c48060, Kind::Word),
     (0x80C4_8120, 4, 0x48030, n_80c48120, Kind::Word),
     (0x80C4_81A0, 4, 0x480B0, n_80c481a0, Kind::Void),
-    (0x80C4_81B0, 4, 0x480C0, n_80c481b0, Kind::Word),
+    (0x80C4_81B0, 4, 0x480C0, n_80c481b0, Kind::Void),
     (0x80C4_8220, 4, 0x48130, n_80c48220, Kind::Word),
     (0x80C4_82B0, 4, 0x481C0, n_80c482b0, Kind::Void),
     (0x80C4_82C0, 4, 0x481D0, n_80c482c0, Kind::Word),
     (0x80C4_8420, 4, 0x48330, n_80c48420, Kind::Void),
-    (0x80C4_8430, 4, 0x48340, n_80c48430, Kind::Word),
+    (0x80C4_8430, 4, 0x48340, n_80c48430, Kind::Void),
     (0x80C4_84A0, 4, 0x483B0, n_80c484a0, Kind::Float),
     (0x80C4_84B0, 4, 0x483C0, n_80c484b0, Kind::Float),
     (0x80C4_86F0, 4, 0x48600, n_80c486f0, Kind::Word),
     (0x80C4_8900, 4, 0x48810, n_80c48900, Kind::Void),
     (0x80C4_8920, 4, 0x48830, n_80c48920, Kind::Void),
-    (0x80C4_8930, 4, 0x48840, n_80c48930, Kind::Word),
+    (0x80C4_8930, 4, 0x48840, n_80c48930, Kind::Void),
     (0x80C4_8B00, 4, 0x48A10, n_80c48b00, Kind::Void),
     (0x80C4_8B10, 4, 0x48A20, n_80c48b10, Kind::Word),
     (0x80C4_8BA0, 4, 0x48AB0, n_80c48ba0, Kind::Word),
@@ -206523,7 +206671,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x80C4_8E40, 4, 0x48D50, n_80c48e40, Kind::Word),
     (0x80C4_8F00, 4, 0x48E10, n_80c48f00, Kind::Void),
     (0x80C4_8F10, 4, 0x48E20, n_80c48f10, Kind::Word),
-    (0x80C4_9030, 4, 0x48F40, n_80c49030, Kind::Word),
+    (0x80C4_9030, 4, 0x48F40, n_80c49030, Kind::Void),
     (0x80C4_90D0, 4, 0x48FE0, n_80c490d0, Kind::Void),
     (0x80C4_90E0, 4, 0x48FF0, n_80c490e0, Kind::Word),
     (0x80C4_93A0, 4, 0x492B0, n_80c493a0, Kind::Void),
@@ -206556,13 +206704,13 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x80C4_B5A0, 4, 0x4B4B0, n_80c4b5a0, Kind::Word),
     (0x80C4_B650, 4, 0x4B560, n_80c4b650, Kind::Word),
     (0x80C4_B770, 4, 0x4B680, n_80c4b770, Kind::Word),
-    (0x80C4_B7F0, 4, 0x4B700, n_80c4b7f0, Kind::Word),
+    (0x80C4_B7F0, 4, 0x4B700, n_80c4b7f0, Kind::Void),
     (0x80C4_B8E0, 4, 0x4B7F0, n_80c4b8e0, Kind::Word),
     (0x80C4_B960, 4, 0x4B870, n_80c4b960, Kind::Word),
     (0x80C4_BB50, 4, 0x4BA60, n_80c4bb50, Kind::Word),
-    (0x80C4_BB60, 4, 0x4BA70, n_80c4bb60, Kind::Word),
+    (0x80C4_BB60, 4, 0x4BA70, n_80c4bb60, Kind::Void),
     (0x80C4_BC80, 4, 0x4BB90, n_80c4bc80, Kind::Word),
-    (0x80C4_BC90, 4, 0x4BBA0, n_80c4bc90, Kind::Word),
+    (0x80C4_BC90, 4, 0x4BBA0, n_80c4bc90, Kind::Void),
     (0x80C4_BD20, 4, 0x4BC30, n_80c4bd20, Kind::Word),
     (0x80C4_BD30, 4, 0x4BC40, n_80c4bd30, Kind::Word),
     (0x80C4_BDF0, 4, 0x4BD00, n_80c4bdf0, Kind::Word),
@@ -206581,14 +206729,14 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x80C4_CB80, 4, 0x4CA90, n_80c4cb80, Kind::Word),
     (0x80C4_CC40, 4, 0x4CB50, n_80c4cc40, Kind::Word),
     (0x80C4_CCC0, 4, 0x4CBD0, n_80c4ccc0, Kind::Void),
-    (0x80C4_CCD0, 4, 0x4CBE0, n_80c4ccd0, Kind::Word),
+    (0x80C4_CCD0, 4, 0x4CBE0, n_80c4ccd0, Kind::Void),
     (0x80C4_CD40, 4, 0x4CC50, n_80c4cd40, Kind::Word),
     (0x80C4_CE90, 4, 0x4CDA0, n_80c4ce90, Kind::Void),
     (0x80C4_D0C0, 4, 0x4CFD0, n_80c4d0c0, Kind::Word),
     (0x80C4_D140, 4, 0x4D050, n_80c4d140, Kind::Void),
-    (0x80C4_D150, 4, 0x4D060, n_80c4d150, Kind::Word),
+    (0x80C4_D150, 4, 0x4D060, n_80c4d150, Kind::Void),
     (0x80C4_D300, 4, 0x4D210, n_80c4d300, Kind::Void),
-    (0x80C4_D310, 4, 0x4D220, n_80c4d310, Kind::Word),
+    (0x80C4_D310, 4, 0x4D220, n_80c4d310, Kind::Void),
     (0x80C4_D3B0, 4, 0x4D2C0, n_80c4d3b0, Kind::Word),
     (0x80C4_D4A0, 4, 0x4D3B0, n_80c4d4a0, Kind::Void),
     (0x80C4_D6D0, 4, 0x4D5E0, n_80c4d6d0, Kind::Void),
@@ -206596,7 +206744,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x80C4_D890, 4, 0x4D7A0, n_80c4d890, Kind::Word),
     (0x80C4_D9B0, 4, 0x4D8C0, n_80c4d9b0, Kind::Void),
     (0x80C4_D9C0, 4, 0x4D8D0, n_80c4d9c0, Kind::Word),
-    (0x80C4_DB00, 4, 0x4DA10, n_80c4db00, Kind::Word),
+    (0x80C4_DB00, 4, 0x4DA10, n_80c4db00, Kind::Void),
     (0x80C4_DBA0, 4, 0x4DAB0, n_80c4dba0, Kind::Void),
     (0x80C4_DBB0, 4, 0x4DAC0, n_80c4dbb0, Kind::Word),
     (0x80C4_DE70, 4, 0x4DD80, n_80c4de70, Kind::Void),
@@ -206611,11 +206759,11 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x80C5_0700, 4, 0x50610, n_80c50700, Kind::Word),
     (0x80C5_0750, 4, 0x50660, n_80c50750, Kind::Word),
     (0x80C5_07A0, 4, 0x506B0, n_80c507a0, Kind::Void),
-    (0x80C5_07B0, 4, 0x506C0, n_80c507b0, Kind::Word),
+    (0x80C5_07B0, 4, 0x506C0, n_80c507b0, Kind::Void),
     (0x80C5_0840, 4, 0x50750, n_80c50840, Kind::Word),
     (0x80C5_0860, 4, 0x50770, n_80c50860, Kind::Void),
     (0x80C5_0AA0, 4, 0x509B0, n_80c50aa0, Kind::Void),
-    (0x80C5_0BE0, 4, 0x50AF0, n_80c50be0, Kind::Word),
+    (0x80C5_0BE0, 4, 0x50AF0, n_80c50be0, Kind::Void),
     (0x80C5_0C30, 4, 0x50B40, n_80c50c30, Kind::Word),
     (0x80C5_1140, 4, 0x51050, n_80c51140, Kind::Word),
     (0x80C5_11C0, 4, 0x510D0, n_80c511c0, Kind::Word),
@@ -206638,16 +206786,16 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x80C5_2620, 4, 0x52530, n_80c52620, Kind::Word),
     (0x80C5_29B0, 4, 0x528C0, n_80c529b0, Kind::Word),
     (0x80C5_2D20, 4, 0x52C30, n_80c52d20, Kind::Word),
-    (0x80C5_2F00, 4, 0x52E10, n_80c52f00, Kind::Word),
-    (0x80C5_2FA0, 4, 0x52EB0, n_80c52fa0, Kind::Word),
+    (0x80C5_2F00, 4, 0x52E10, n_80c52f00, Kind::Float),
+    (0x80C5_2FA0, 4, 0x52EB0, n_80c52fa0, Kind::Float),
     (0x80C5_2FF0, 4, 0x52F00, n_80c52ff0, Kind::Word),
     (0x80C5_3040, 4, 0x52F50, n_80c53040, Kind::Float),
     (0x80C5_37B0, 4, 0x536C0, n_80c537b0, Kind::Void),
     (0x80C5_3DD0, 4, 0x53CE0, n_80c53dd0, Kind::Word),
     (0x80C5_3F40, 4, 0x53E50, n_80c53f40, Kind::Word),
     (0x80C5_47C0, 4, 0x546D0, n_80c547c0, Kind::Word),
-    (0x80C5_48C0, 4, 0x547D0, n_80c548c0, Kind::Word),
-    (0x80C5_4980, 4, 0x54890, n_80c54980, Kind::Word),
+    (0x80C5_48C0, 4, 0x547D0, n_80c548c0, Kind::Float),
+    (0x80C5_4980, 4, 0x54890, n_80c54980, Kind::Float),
     (0x80C5_4AB0, 4, 0x549C0, n_80c54ab0, Kind::Word),
     (0x80C5_4B40, 4, 0x54A50, n_80c54b40, Kind::Float),
     (0x80C5_52E0, 4, 0x551F0, n_80c552e0, Kind::Void),
@@ -206692,7 +206840,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x80C5_5CD0, 4, 0x55BE0, n_80c55cd0, Kind::Void),
     (0x80C5_5CE0, 4, 0x55BF0, n_80c55ce0, Kind::Void),
     (0x80C5_5CF0, 4, 0x55C00, n_80c55cf0, Kind::Void),
-    (0x80C5_5D00, 4, 0x55C10, n_80c55d00, Kind::Word),
+    (0x80C5_5D00, 4, 0x55C10, n_80c55d00, Kind::Void),
     (0x80C5_5D90, 4, 0x55CA0, n_80c55d90, Kind::Word),
     (0x80C5_5FC0, 4, 0x55ED0, n_80c55fc0, Kind::Word),
     (0x80C5_60A0, 4, 0x55FB0, n_80c560a0, Kind::Void),
@@ -206946,7 +207094,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x80A1_3A00, 3, 0x13910, n_80a13a00, Kind::Word),
     (0x80A1_3C40, 3, 0x13B50, n_80a13c40, Kind::Word),
     (0x80A1_3E00, 3, 0x13D10, n_80a13e00, Kind::Word),
-    (0x80A1_3F90, 3, 0x13EA0, n_80a13f90, Kind::Word),
+    (0x80A1_3F90, 3, 0x13EA0, n_80a13f90, Kind::Void),
     (0x80A1_4060, 3, 0x13F70, n_80a14060, Kind::Void),
     (0x80A1_4080, 3, 0x13F90, n_80a14080, Kind::Void),
     (0x80A1_4110, 3, 0x14020, n_80a14110, Kind::Void),
@@ -207017,27 +207165,27 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x80A1_74C0, 3, 0x173D0, n_80a174c0, Kind::Word),
     (0x80A1_74F0, 3, 0x17400, n_80a174f0, Kind::Word),
     (0x80A1_7500, 3, 0x17410, n_80a17500, Kind::Word),
-    (0x80A1_7510, 3, 0x17420, n_80a17510, Kind::Word),
+    (0x80A1_7510, 3, 0x17420, n_80a17510, Kind::Float),
     (0x80A1_7530, 3, 0x17440, n_80a17530, Kind::Float),
     (0x80A1_7540, 3, 0x17450, n_80a17540, Kind::Void),
     (0x80A1_75F0, 3, 0x17500, n_80a175f0, Kind::Word),
     (0x80A1_77D0, 3, 0x176E0, n_80a177d0, Kind::Word),
     (0x80A1_7850, 3, 0x17760, n_80a17850, Kind::Word),
     (0x80A1_7910, 3, 0x17820, n_80a17910, Kind::Float),
-    (0x80A1_7920, 3, 0x17830, n_80a17920, Kind::Word),
+    (0x80A1_7920, 3, 0x17830, n_80a17920, Kind::Float),
     (0x80A1_7940, 3, 0x17850, n_80a17940, Kind::Void),
     (0x80A1_79F0, 3, 0x17900, n_80a179f0, Kind::Word),
     (0x80A1_7BC0, 3, 0x17AD0, n_80a17bc0, Kind::Void),
     (0x80A1_7BD0, 3, 0x17AE0, n_80a17bd0, Kind::Void),
     (0x80A1_7BE0, 3, 0x17AF0, n_80a17be0, Kind::Word),
-    (0x80A1_7C60, 3, 0x17B70, n_80a17c60, Kind::Word),
+    (0x80A1_7C60, 3, 0x17B70, n_80a17c60, Kind::Float),
     (0x80A1_7C80, 3, 0x17B90, n_80a17c80, Kind::Float),
     (0x80A1_7C90, 3, 0x17BA0, n_80a17c90, Kind::Void),
     (0x80A1_7D40, 3, 0x17C50, n_80a17d40, Kind::Word),
     (0x80A1_7F10, 3, 0x17E20, n_80a17f10, Kind::Void),
     (0x80A1_7F20, 3, 0x17E30, n_80a17f20, Kind::Void),
     (0x80A1_7F30, 3, 0x17E40, n_80a17f30, Kind::Word),
-    (0x80A1_7FB0, 3, 0x17EC0, n_80a17fb0, Kind::Word),
+    (0x80A1_7FB0, 3, 0x17EC0, n_80a17fb0, Kind::Float),
     (0x80A1_7FD0, 3, 0x17EE0, n_80a17fd0, Kind::Float),
     (0x80A1_7FE0, 3, 0x17EF0, n_80a17fe0, Kind::Void),
     (0x80A1_8090, 3, 0x17FA0, n_80a18090, Kind::Word),
@@ -207109,9 +207257,9 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x80A1_C5D0, 3, 0x1C4E0, n_80a1c5d0, Kind::Word),
     (0x80A1_C720, 3, 0x1C630, n_80a1c720, Kind::Word),
     (0x80A1_C730, 3, 0x1C640, n_80a1c730, Kind::Word),
-    (0x80A1_D370, 3, 0x1D280, n_80a1d370, Kind::Word),
+    (0x80A1_D370, 3, 0x1D280, n_80a1d370, Kind::Void),
     (0x80A1_D400, 3, 0x1D310, n_80a1d400, Kind::Void),
-    (0x80A1_D410, 3, 0x1D320, n_80a1d410, Kind::Word),
+    (0x80A1_D410, 3, 0x1D320, n_80a1d410, Kind::Void),
     (0x80A1_D680, 3, 0x1D590, n_80a1d680, Kind::Void),
     (0x80A1_D770, 3, 0x1D680, n_80a1d770, Kind::Word),
     (0x80A1_D780, 3, 0x1D690, n_80a1d780, Kind::Void),
@@ -207707,7 +207855,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x80A4_DD10, 3, 0x4DC20, n_80a4dd10, Kind::Word),
     (0x80A4_DDA0, 3, 0x4DCB0, n_80a4dda0, Kind::Void),
     (0x80A4_DDD0, 3, 0x4DCE0, n_80a4ddd0, Kind::Void),
-    (0x80A4_DDE0, 3, 0x4DCF0, n_80a4dde0, Kind::Word),
+    (0x80A4_DDE0, 3, 0x4DCF0, n_80a4dde0, Kind::Void),
     (0x80A4_DEA0, 3, 0x4DDB0, n_80a4dea0, Kind::Word),
     (0x80A4_DEB0, 3, 0x4DDC0, n_80a4deb0, Kind::Void),
     (0x80A4_DEC0, 3, 0x4DDD0, n_80a4dec0, Kind::Void),
@@ -207724,7 +207872,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x80A4_E830, 3, 0x4E740, n_80a4e830, Kind::Word),
     (0x80A4_E8C0, 3, 0x4E7D0, n_80a4e8c0, Kind::Word),
     (0x80A4_E930, 3, 0x4E840, n_80a4e930, Kind::Void),
-    (0x80A4_E940, 3, 0x4E850, n_80a4e940, Kind::Word),
+    (0x80A4_E940, 3, 0x4E850, n_80a4e940, Kind::Void),
     (0x80A4_EA30, 3, 0x4E940, n_80a4ea30, Kind::Void),
     (0x80A4_EA40, 3, 0x4E950, n_80a4ea40, Kind::Void),
     (0x80A4_EAA0, 3, 0x4E9B0, n_80a4eaa0, Kind::Word),
@@ -207766,7 +207914,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x80A5_0B60, 3, 0x50A70, n_80a50b60, Kind::Word),
     (0x80A5_0BF0, 3, 0x50B00, n_80a50bf0, Kind::Void),
     (0x80A5_0C20, 3, 0x50B30, n_80a50c20, Kind::Void),
-    (0x80A5_0C30, 3, 0x50B40, n_80a50c30, Kind::Word),
+    (0x80A5_0C30, 3, 0x50B40, n_80a50c30, Kind::Void),
     (0x80A5_0CF0, 3, 0x50C00, n_80a50cf0, Kind::Void),
     (0x80A5_0D00, 3, 0x50C10, n_80a50d00, Kind::Void),
     (0x80A5_0DA0, 3, 0x50CB0, n_80a50da0, Kind::Word),
@@ -207779,7 +207927,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x80A5_1660, 3, 0x51570, n_80a51660, Kind::Word),
     (0x80A5_16F0, 3, 0x51600, n_80a516f0, Kind::Void),
     (0x80A5_1720, 3, 0x51630, n_80a51720, Kind::Void),
-    (0x80A5_1730, 3, 0x51640, n_80a51730, Kind::Word),
+    (0x80A5_1730, 3, 0x51640, n_80a51730, Kind::Void),
     (0x80A5_17F0, 3, 0x51700, n_80a517f0, Kind::Void),
     (0x80A5_1800, 3, 0x51710, n_80a51800, Kind::Void),
     (0x80A5_18A0, 3, 0x517B0, n_80a518a0, Kind::Word),
@@ -207866,7 +208014,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x80A5_5B30, 3, 0x55A40, n_80a55b30, Kind::Word),
     (0x80A5_5BD0, 3, 0x55AE0, n_80a55bd0, Kind::Float),
     (0x80A5_5C00, 3, 0x55B10, n_80a55c00, Kind::Word),
-    (0x80A5_5C50, 3, 0x55B60, n_80a55c50, Kind::Word),
+    (0x80A5_5C50, 3, 0x55B60, n_80a55c50, Kind::Void),
     (0x80A5_5D00, 3, 0x55C10, n_80a55d00, Kind::Void),
     (0x80A5_5D10, 3, 0x55C20, n_80a55d10, Kind::Void),
     (0x80A5_5D20, 3, 0x55C30, n_80a55d20, Kind::Void),
@@ -208121,7 +208269,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x80A6_9100, 3, 0x69010, n_80a69100, Kind::Word),
     (0x80A6_9450, 3, 0x69360, n_80a69450, Kind::Word),
     (0x80A6_9500, 3, 0x69410, n_80a69500, Kind::Word),
-    (0x80A6_9C70, 3, 0x69B80, n_80a69c70, Kind::Word),
+    (0x80A6_9C70, 3, 0x69B80, n_80a69c70, Kind::Void),
     (0x80A6_9CC0, 3, 0x69BD0, n_80a69cc0, Kind::Void),
     (0x80A6_9E10, 3, 0x69D20, n_80a69e10, Kind::Void),
     (0x80A6_9E20, 3, 0x69D30, n_80a69e20, Kind::Void),
@@ -208144,7 +208292,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x80A6_A910, 3, 0x6A820, n_80a6a910, Kind::Word),
     (0x80A6_AA40, 3, 0x6A950, n_80a6aa40, Kind::Word),
     (0x80A6_B130, 3, 0x6B040, n_80a6b130, Kind::Void),
-    (0x80A6_B140, 3, 0x6B050, n_80a6b140, Kind::Word),
+    (0x80A6_B140, 3, 0x6B050, n_80a6b140, Kind::Void),
     (0x80A6_B190, 3, 0x6B0A0, n_80a6b190, Kind::Void),
     (0x80A6_B2E0, 3, 0x6B1F0, n_80a6b2e0, Kind::Void),
     (0x80A6_B2F0, 3, 0x6B200, n_80a6b2f0, Kind::Void),
@@ -208398,7 +208546,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x80A7_FB00, 3, 0x7FA10, n_80a7fb00, Kind::Word),
     (0x80A7_FB30, 3, 0x7FA40, n_80a7fb30, Kind::Void),
     (0x80A7_FB40, 3, 0x7FA50, n_80a7fb40, Kind::Word),
-    (0x80A7_FD30, 3, 0x7FC40, n_80a7fd30, Kind::Word),
+    (0x80A7_FD30, 3, 0x7FC40, n_80a7fd30, Kind::Void),
     (0x80A7_FE00, 3, 0x7FD10, n_80a7fe00, Kind::Word),
     (0x80A7_FEE0, 3, 0x7FDF0, n_80a7fee0, Kind::Word),
     (0x80A7_FF80, 3, 0x7FE90, n_80a7ff80, Kind::Word),
@@ -208597,7 +208745,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x80A9_3C00, 3, 0x93B10, n_80a93c00, Kind::Word),
     (0x80A9_3D20, 3, 0x93C30, n_80a93d20, Kind::Word),
     (0x80A9_3DF0, 3, 0x93D00, n_80a93df0, Kind::Word),
-    (0x80A9_3E60, 3, 0x93D70, n_80a93e60, Kind::Word),
+    (0x80A9_3E60, 3, 0x93D70, n_80a93e60, Kind::Void),
     (0x80A9_3FA0, 3, 0x93EB0, n_80a93fa0, Kind::Word),
     (0x80A9_4040, 3, 0x93F50, n_80a94040, Kind::Word),
     (0x80A9_42A0, 3, 0x941B0, n_80a942a0, Kind::Word),
@@ -208648,7 +208796,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x80A9_8A70, 3, 0x98980, n_80a98a70, Kind::Word),
     (0x80A9_8FE0, 3, 0x98EF0, n_80a98fe0, Kind::Float),
     (0x80A9_9030, 3, 0x98F40, n_80a99030, Kind::Void),
-    (0x80A9_9040, 3, 0x98F50, n_80a99040, Kind::Word),
+    (0x80A9_9040, 3, 0x98F50, n_80a99040, Kind::Void),
     (0x80A9_90B0, 3, 0x98FC0, n_80a990b0, Kind::Float),
     (0x80A9_90E0, 3, 0x98FF0, n_80a990e0, Kind::Void),
     (0x80A9_9130, 3, 0x99040, n_80a99130, Kind::Float),
@@ -208831,7 +208979,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x80AA_9C60, 3, 0xA9B70, n_80aa9c60, Kind::Void),
     (0x80AA_9EF0, 3, 0xA9E00, n_80aa9ef0, Kind::Word),
     (0x80AA_9F00, 3, 0xA9E10, n_80aa9f00, Kind::Word),
-    (0x80AA_9F10, 3, 0xA9E20, n_80aa9f10, Kind::Word),
+    (0x80AA_9F10, 3, 0xA9E20, n_80aa9f10, Kind::Void),
     (0x80AA_9FC0, 3, 0xA9ED0, n_80aa9fc0, Kind::Word),
     (0x80AA_9FD0, 3, 0xA9EE0, n_80aa9fd0, Kind::Word),
     (0x80AA_A050, 3, 0xA9F60, n_80aaa050, Kind::Void),
@@ -208928,7 +209076,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x80AB_4690, 3, 0xB45A0, n_80ab4690, Kind::Word),
     (0x80AB_46A0, 3, 0xB45B0, n_80ab46a0, Kind::Word),
     (0x80AB_46B0, 3, 0xB45C0, n_80ab46b0, Kind::Word),
-    (0x80AB_4700, 3, 0xB4610, n_80ab4700, Kind::Word),
+    (0x80AB_4700, 3, 0xB4610, n_80ab4700, Kind::Float),
     (0x80AB_4760, 3, 0xB4670, n_80ab4760, Kind::Void),
     (0x80AB_4770, 3, 0xB4680, n_80ab4770, Kind::Word),
     (0x80AB_47C0, 3, 0xB46D0, n_80ab47c0, Kind::Word),
@@ -209017,7 +209165,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x80AB_8EF0, 3, 0xB8E00, n_80ab8ef0, Kind::Word),
     (0x80AB_8F90, 3, 0xB8EA0, n_80ab8f90, Kind::Word),
     (0x80AB_90C0, 3, 0xB8FD0, n_80ab90c0, Kind::Void),
-    (0x80AB_90D0, 3, 0xB8FE0, n_80ab90d0, Kind::Word),
+    (0x80AB_90D0, 3, 0xB8FE0, n_80ab90d0, Kind::Void),
     (0x80AB_91E0, 3, 0xB90F0, n_80ab91e0, Kind::Word),
     (0x80AB_9260, 3, 0xB9170, n_80ab9260, Kind::Void),
     (0x80AB_9270, 3, 0xB9180, n_80ab9270, Kind::Word),
@@ -209156,7 +209304,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x80AB_F900, 3, 0xBF810, n_80abf900, Kind::Word),
     (0x80AB_F910, 3, 0xBF820, n_80abf910, Kind::Word),
     (0x80AB_F920, 3, 0xBF830, n_80abf920, Kind::Word),
-    (0x80AB_F9A0, 3, 0xBF8B0, n_80abf9a0, Kind::Word),
+    (0x80AB_F9A0, 3, 0xBF8B0, n_80abf9a0, Kind::Float),
     (0x80AB_F9F0, 3, 0xBF900, n_80abf9f0, Kind::Word),
     (0x80AB_FA00, 3, 0xBF910, n_80abfa00, Kind::Void),
     (0x80AC_0380, 3, 0xC0290, n_80ac0380, Kind::Word),
@@ -209214,7 +209362,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x80AC_5090, 3, 0xC4FA0, n_80ac5090, Kind::Word),
     (0x80AC_5100, 3, 0xC5010, n_80ac5100, Kind::Word),
     (0x80AC_5290, 3, 0xC51A0, n_80ac5290, Kind::Word),
-    (0x80AC_5550, 3, 0xC5460, n_80ac5550, Kind::Word),
+    (0x80AC_5550, 3, 0xC5460, n_80ac5550, Kind::Void),
     (0x80AC_5590, 3, 0xC54A0, n_80ac5590, Kind::Word),
     (0x80AC_55A0, 3, 0xC54B0, n_80ac55a0, Kind::Word),
     (0x80AC_57D0, 3, 0xC56E0, n_80ac57d0, Kind::Void),
@@ -209225,7 +209373,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x80AC_5CF0, 3, 0xC5C00, n_80ac5cf0, Kind::Void),
     (0x80AC_5DD0, 3, 0xC5CE0, n_80ac5dd0, Kind::Word),
     (0x80AC_5E90, 3, 0xC5DA0, n_80ac5e90, Kind::Void),
-    (0x80AC_5EA0, 3, 0xC5DB0, n_80ac5ea0, Kind::Word),
+    (0x80AC_5EA0, 3, 0xC5DB0, n_80ac5ea0, Kind::Void),
     (0x80AC_5FF0, 3, 0xC5F00, n_80ac5ff0, Kind::Word),
     (0x80AC_6070, 3, 0xC5F80, n_80ac6070, Kind::Word),
     (0x80AC_6080, 3, 0xC5F90, n_80ac6080, Kind::Word),
@@ -209355,7 +209503,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x80AD_02C0, 3, 0xD01D0, n_80ad02c0, Kind::Word),
     (0x80AD_0420, 3, 0xD0330, n_80ad0420, Kind::Word),
     (0x80AD_0530, 3, 0xD0440, n_80ad0530, Kind::Float),
-    (0x80AD_0550, 3, 0xD0460, n_80ad0550, Kind::Word),
+    (0x80AD_0550, 3, 0xD0460, n_80ad0550, Kind::Void),
     (0x80AD_05F0, 3, 0xD0500, n_80ad05f0, Kind::Word),
     (0x80AD_0680, 3, 0xD0590, n_80ad0680, Kind::Word),
     (0x80AD_0C70, 3, 0xD0B80, n_80ad0c70, Kind::Word),
@@ -209706,7 +209854,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x80AE_8F30, 3, 0xE8E40, n_80ae8f30, Kind::Void),
     (0x80AE_9060, 3, 0xE8F70, n_80ae9060, Kind::Word),
     (0x80AE_90B0, 3, 0xE8FC0, n_80ae90b0, Kind::Void),
-    (0x80AE_9160, 3, 0xE9070, n_80ae9160, Kind::Word),
+    (0x80AE_9160, 3, 0xE9070, n_80ae9160, Kind::Float),
     (0x80AE_91F0, 3, 0xE9100, n_80ae91f0, Kind::Word),
     (0x80AE_9200, 3, 0xE9110, n_80ae9200, Kind::Word),
     (0x80AE_92A0, 3, 0xE91B0, n_80ae92a0, Kind::Word),
@@ -210151,7 +210299,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x80B0_86A0, 3, 0x1085B0, n_80b086a0, Kind::Word),
     (0x80B0_88C0, 3, 0x1087D0, n_80b088c0, Kind::Float),
     (0x80B0_8C90, 3, 0x108BA0, n_80b08c90, Kind::Float),
-    (0x80B0_8CD0, 3, 0x108BE0, n_80b08cd0, Kind::Word),
+    (0x80B0_8CD0, 3, 0x108BE0, n_80b08cd0, Kind::Void),
     (0x80B0_8D10, 3, 0x108C20, n_80b08d10, Kind::Void),
     (0x80B0_8E60, 3, 0x108D70, n_80b08e60, Kind::Void),
     (0x80B0_8E70, 3, 0x108D80, n_80b08e70, Kind::Void),
@@ -210165,7 +210313,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x80B0_9520, 3, 0x109430, n_80b09520, Kind::Word),
     (0x80B0_9740, 3, 0x109650, n_80b09740, Kind::Float),
     (0x80B0_9B10, 3, 0x109A20, n_80b09b10, Kind::Float),
-    (0x80B0_9B50, 3, 0x109A60, n_80b09b50, Kind::Word),
+    (0x80B0_9B50, 3, 0x109A60, n_80b09b50, Kind::Void),
     (0x80B0_9B90, 3, 0x109AA0, n_80b09b90, Kind::Void),
     (0x80B0_9CE0, 3, 0x109BF0, n_80b09ce0, Kind::Void),
     (0x80B0_9CF0, 3, 0x109C00, n_80b09cf0, Kind::Void),
@@ -210315,14 +210463,14 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x80B1_5FD0, 3, 0x115EE0, n_80b15fd0, Kind::Void),
     (0x80B1_65B0, 3, 0x1164C0, n_80b165b0, Kind::Word),
     (0x80B1_65C0, 3, 0x1164D0, n_80b165c0, Kind::Word),
-    (0x80B1_65E0, 3, 0x1164F0, n_80b165e0, Kind::Word),
+    (0x80B1_65E0, 3, 0x1164F0, n_80b165e0, Kind::Void),
     (0x80B1_66F0, 3, 0x116600, n_80b166f0, Kind::Word),
     (0x80B1_6760, 3, 0x116670, n_80b16760, Kind::Word),
     (0x80B1_67D0, 3, 0x1166E0, n_80b167d0, Kind::Word),
     (0x80B1_6860, 3, 0x116770, n_80b16860, Kind::Word),
     (0x80B1_68B0, 3, 0x1167C0, n_80b168b0, Kind::Word),
     (0x80B1_68F0, 3, 0x116800, n_80b168f0, Kind::Word),
-    (0x80B1_6A10, 3, 0x116920, n_80b16a10, Kind::Word),
+    (0x80B1_6A10, 3, 0x116920, n_80b16a10, Kind::Void),
     (0x80B1_7170, 3, 0x117080, n_80b17170, Kind::Word),
     (0x80B1_7770, 3, 0x117680, n_80b17770, Kind::Void),
     (0x80B1_7790, 3, 0x1176A0, n_80b17790, Kind::Void),
@@ -210527,7 +210675,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x80B2_4D60, 3, 0x124C70, n_80b24d60, Kind::Word),
     (0x80B2_4D70, 3, 0x124C80, n_80b24d70, Kind::Void),
     (0x80B2_4D80, 3, 0x124C90, n_80b24d80, Kind::Word),
-    (0x80B2_51C0, 3, 0x1250D0, n_80b251c0, Kind::Word),
+    (0x80B2_51C0, 3, 0x1250D0, n_80b251c0, Kind::Void),
     (0x80B2_5520, 3, 0x125430, n_80b25520, Kind::Void),
     (0x80B2_5530, 3, 0x125440, n_80b25530, Kind::Void),
     (0x80B2_55D0, 3, 0x1254E0, n_80b255d0, Kind::Word),
@@ -210539,7 +210687,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x80B2_67B0, 3, 0x1266C0, n_80b267b0, Kind::Float),
     (0x80B2_67E0, 3, 0x1266F0, n_80b267e0, Kind::Void),
     (0x80B2_67F0, 3, 0x126700, n_80b267f0, Kind::Word),
-    (0x80B2_6890, 3, 0x1267A0, n_80b26890, Kind::Word),
+    (0x80B2_6890, 3, 0x1267A0, n_80b26890, Kind::Float),
     (0x80B2_68E0, 3, 0x1267F0, n_80b268e0, Kind::Void),
     (0x80B2_68F0, 3, 0x126800, n_80b268f0, Kind::Word),
     (0x80B2_69E0, 3, 0x1268F0, n_80b269e0, Kind::Void),
@@ -210564,7 +210712,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x80B2_8A90, 3, 0x1289A0, n_80b28a90, Kind::Word),
     (0x80B2_8BA0, 3, 0x128AB0, n_80b28ba0, Kind::Word),
     (0x80B2_8E50, 3, 0x128D60, n_80b28e50, Kind::Word),
-    (0x80B2_9140, 3, 0x129050, n_80b29140, Kind::Word),
+    (0x80B2_9140, 3, 0x129050, n_80b29140, Kind::Void),
     (0x80B2_9230, 3, 0x129140, n_80b29230, Kind::Word),
     (0x80B2_92C0, 3, 0x1291D0, n_80b292c0, Kind::Word),
     (0x80B2_9990, 3, 0x1298A0, n_80b29990, Kind::Void),

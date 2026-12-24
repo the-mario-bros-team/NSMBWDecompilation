@@ -539,13 +539,13 @@ pub unsafe fn step_through_virtual_807c3430(this: usize) -> u32 {
     let field_542 = u32::from(read_u8(this + 0x542));
     if field_542 != 0 {
         let object_70 = read_u32(this + 0x70) as usize;
-        let method_2 = read_u32(object_70 + 0x18) as usize;
-        let result = call4(method_2, (this + 0x70) as u32, platform::rel(0x8083_4580u32), chosen, pointer as u32);
+        let method = read_u32(object_70 + 0x18) as usize;
+        let result = call4(method, (this + 0x70) as u32, platform::rel(0x8083_4580u32), chosen, pointer as u32);
         return result;
     }
     let object_70_2 = read_u32(this + 0x70) as usize;
-    let method = read_u32(object_70_2 + 0x18) as usize;
-    let result_2 = call4(method, (this + 0x70) as u32, platform::rel(0x8083_4540u32), chosen, pointer as u32);
+    let method_2 = read_u32(object_70_2 + 0x18) as usize;
+    let result_2 = call4(method_2, (this + 0x70) as u32, platform::rel(0x8083_4540u32), chosen, pointer as u32);
     result_2
 }
 

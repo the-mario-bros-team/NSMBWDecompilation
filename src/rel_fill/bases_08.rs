@@ -349,11 +349,11 @@ pub unsafe fn step_through_800b4db0_806fa1f0(this: usize) -> u32 {
     let field_540 = read_u32(this + 0x540);
     if field_540 != result_2 {
         let object_5d0 = read_u32(this + 0x5D0) as usize;
-        let method_2 = read_u32(object_5d0 + 0x10) as usize;
-        call1(method_2, (this + 0x5D0) as u32);
+        let method = read_u32(object_5d0 + 0x10) as usize;
+        call1(method, (this + 0x5D0) as u32);
         let object_550 = read_u32(this + 0x550) as usize;
-        let method = read_u32(object_550 + 0x10) as usize;
-        call1(method, (this + 0x550) as u32);
+        let method_2 = read_u32(object_550 + 0x10) as usize;
+        call1(method_2, (this + 0x550) as u32);
         let object_590 = read_u32(this + 0x590) as usize;
         let method_3 = read_u32(object_590 + 0x10) as usize;
         call1(method_3, (this + 0x590) as u32);
@@ -1765,32 +1765,32 @@ pub unsafe fn step_through_80056cf0_806ff910(this: usize, arg4: usize) -> u32 {
         }
         let object_60 = read_u32(object_4 + 0x60) as usize;
         let field_4 = read_u32(this + 4);
-        let method_2 = read_u32(object_60 + 0x3F4) as usize;
-        let result_2 = call3(method_2, object_4 as u32, field_4, 9);
+        let method = read_u32(object_60 + 0x3F4) as usize;
+        let result_2 = call3(method, object_4 as u32, field_4, 9);
         chosen = result_2;
     } else {
         let field_8 = u32::from(read_u16(object_4 + 8));
         if field_8 == 0x12B {
             let object_394 = read_u32(object_4 + 0x394) as usize;
-            let method_9 = read_u32(object_394 + 0x28) as usize;
-            let result_3 = call1(method_9, (object_4 + 0x394) as u32);
+            let method_2 = read_u32(object_394 + 0x28) as usize;
+            let result_3 = call1(method_2, (object_4 + 0x394) as u32);
             let vtable = read_u32(result_3 as usize) as usize;
-            let method_11 = read_u32(vtable + 0x14) as usize;
-            let result_4 = call2(method_11, result_3, platform::rel(0x8082_BA08u32));
+            let method_3 = read_u32(vtable + 0x14) as usize;
+            let result_4 = call2(method_3, result_3, platform::rel(0x8082_BA08u32));
             if result_4 == 0 {
                 let object_394_2 = read_u32(object_4 + 0x394) as usize;
-                let method_10 = read_u32(object_394_2 + 0x28) as usize;
-                let result_5 = call1(method_10, (object_4 + 0x394) as u32);
+                let method_4 = read_u32(object_394_2 + 0x28) as usize;
+                let result_5 = call1(method_4, (object_4 + 0x394) as u32);
                 let vtable_2 = read_u32(result_5 as usize) as usize;
-                let method_12 = read_u32(vtable_2 + 0x14) as usize;
-                let result_6 = call2(method_12, result_5, platform::rel(0x8082_B984u32));
+                let method_5 = read_u32(vtable_2 + 0x14) as usize;
+                let result_6 = call2(method_5, result_5, platform::rel(0x8082_B984u32));
                 if result_6 == 0 {
                     let object_394_3 = read_u32(object_4 + 0x394) as usize;
-                    let method_3 = read_u32(object_394_3 + 0x28) as usize;
-                    let result_7 = call1(method_3, (object_4 + 0x394) as u32);
+                    let method_6 = read_u32(object_394_3 + 0x28) as usize;
+                    let result_7 = call1(method_6, (object_4 + 0x394) as u32);
                     let vtable_3 = read_u32(result_7 as usize) as usize;
-                    let method_4 = read_u32(vtable_3 + 0x14) as usize;
-                    let result_8 = call2(method_4, result_7, platform::rel(0x8082_B9C4u32));
+                    let method_7 = read_u32(vtable_3 + 0x14) as usize;
+                    let result_8 = call2(method_7, result_7, platform::rel(0x8082_B9C4u32));
                     let chosen_2: u32;
                     if result_8 != 0 {
                         let object_738 = read_u32(object_4 + 0x738) as usize;
@@ -1812,27 +1812,27 @@ pub unsafe fn step_through_80056cf0_806ff910(this: usize, arg4: usize) -> u32 {
             }
             let object_348 = u32::from(read_u8(object_4_2 + 0x348));
             let object_60_3 = read_u32(object_4_2 + 0x60) as usize;
-            let method = read_u32(object_60_3 + 0x280) as usize;
-            let result_11 = call1(method, object_4_2 as u32);
+            let method_9 = read_u32(object_60_3 + 0x280) as usize;
+            let result_11 = call1(method_9, object_4_2 as u32);
             let field_7fbd3e60 = u32::from(read_u8(object_348.wrapping_sub(0x7FBD_3E60) as usize));
             write_u32(stack, 0x4330_0000);
             let object_60_4 = read_u32(object_4 + 0x60) as usize;
             let global = f64::from_bits((u64::from(read_u32(platform::rel(0x807C_C4B8usize))) << 32) | u64::from(read_u32(platform::rel(0x807C_C4B8usize) + 4)));
-            let method_7 = read_u32(object_60_4 + 0x2F4) as usize;
+            let method_10 = read_u32(object_60_4 + 0x2F4) as usize;
             write_u32(stack + 4, ((field_7fbd3e60 as i8 as u32).wrapping_mul(result_11)) ^ 0x8000_0000);
             let local_8 = f64::from_bits((u64::from(read_u32(stack)) << 32) | u64::from(read_u32(stack + 4)));
-            let method_call = platform::guest_fn!(method_7, fn(u32, u32, u32, f32) -> u32);
+            let method_call = platform::guest_fn!(method_10, fn(u32, u32, u32, f32) -> u32);
             let result_12 = method_call(object_4 as u32, platform::rel(0x807D_0000u32), field_7fbd3e60, fsubs(local_8, global));
             return result_12;
         }
         let chosen_3: u32;
         if field_8 == 0x129 {
             let object_394_4 = read_u32(object_4 + 0x394) as usize;
-            let method_5 = read_u32(object_394_4 + 0x28) as usize;
-            let result_13 = call1(method_5, (object_4 + 0x394) as u32);
+            let method_11 = read_u32(object_394_4 + 0x28) as usize;
+            let result_13 = call1(method_11, (object_4 + 0x394) as u32);
             let vtable_4 = read_u32(result_13 as usize) as usize;
-            let method_6 = read_u32(vtable_4 + 0x18) as usize;
-            let result_14 = call2(method_6, result_13, platform::rel(0x8082_B66Cu32));
+            let method_12 = read_u32(vtable_4 + 0x18) as usize;
+            let result_14 = call2(method_12, result_13, platform::rel(0x8082_B66Cu32));
             let chosen_4: u32;
             if result_14 != 0 {
                 let field_348_2 = u32::from(read_u8(object_4_2 + 0x348));
@@ -1870,17 +1870,17 @@ pub unsafe fn get_0_806ffb20() -> u32 {
 /// - Address: `0x806FFD30` (`d_basesNP`), 128 bytes.
 pub unsafe fn step_through_virtual_806ffd30(this: usize) -> u32 {
     let object_60 = read_u32(this + 0x60) as usize;
-    let method_2 = read_u32(object_60 + 0x290) as usize;
-    call1(method_2, this as u32);
+    let method = read_u32(object_60 + 0x290) as usize;
+    call1(method, this as u32);
     let object_60_2 = read_u32(this + 0x60) as usize;
-    let method_4 = read_u32(object_60_2 + 0x294) as usize;
-    call1(method_4, this as u32);
+    let method_2 = read_u32(object_60_2 + 0x294) as usize;
+    call1(method_2, this as u32);
     let object_60_3 = read_u32(this + 0x60) as usize;
     let method_3 = read_u32(object_60_3 + 0xD4) as usize;
     call2(method_3, this as u32, platform::rel(0x8082_F08Cu32));
     let object_394 = read_u32(this + 0x394) as usize;
-    let method = read_u32(object_394 + 0x1C) as usize;
-    call1(method, (this + 0x394) as u32);
+    let method_4 = read_u32(object_394 + 0x1C) as usize;
+    call1(method_4, (this + 0x394) as u32);
     1
 }
 
@@ -2230,22 +2230,22 @@ pub unsafe fn step_through_806ff900_807008f0() -> u32 {
 pub unsafe fn step_through_80700df0_80700d10(this: usize) -> u32 {
     let object_30 = read_u32(this + 0x30) as usize;
     let vtable = read_u32(object_30) as usize;
-    let method_3 = read_u32(vtable + 0xC) as usize;
-    let result = call1(method_3, object_30 as u32);
+    let method = read_u32(vtable + 0xC) as usize;
+    let result = call1(method, object_30 as u32);
     let chosen: u32;
     if result == 0 {
         let object_30_2 = read_u32(this + 0x30) as usize;
         let object_30_3 = read_u32(object_30_2 + 0x30) as usize;
         let vtable_2 = read_u32(object_30_3) as usize;
-        let method_5 = read_u32(vtable_2 + 0xC) as usize;
-        let result_2 = call1(method_5, object_30_3 as u32);
+        let method_2 = read_u32(vtable_2 + 0xC) as usize;
+        let result_2 = call1(method_2, object_30_3 as u32);
         let chosen_2: u32;
         if result_2 == 0 {
             let object_30_4 = read_u32(object_30_2 + 0x30) as usize;
             let object_30_5 = read_u32(object_30_4 + 0x30) as usize;
             let vtable_3 = read_u32(object_30_5) as usize;
-            let method_2 = read_u32(vtable_3 + 0xC) as usize;
-            let result_3 = call1(method_2, object_30_5 as u32);
+            let method_3 = read_u32(vtable_3 + 0xC) as usize;
+            let result_3 = call1(method_3, object_30_5 as u32);
             let chosen_3: u32;
             if result_3 == 0 {
                 let object_30_6 = read_u32(object_30_4 + 0x30) as usize;
@@ -2258,8 +2258,8 @@ pub unsafe fn step_through_80700df0_80700d10(this: usize) -> u32 {
                     let object_30_8 = read_u32(object_30_6 + 0x30) as usize;
                     let object_30_9 = read_u32(object_30_8 + 0x30) as usize;
                     let vtable_5 = read_u32(object_30_9) as usize;
-                    let method = read_u32(vtable_5 + 0xC) as usize;
-                    let result_5 = call1(method, object_30_9 as u32);
+                    let method_5 = read_u32(vtable_5 + 0xC) as usize;
+                    let result_5 = call1(method_5, object_30_9 as u32);
                     let chosen_5: u32;
                     if result_5 != 0 {
                         chosen_5 = object_30_8 as u32;
@@ -2333,8 +2333,8 @@ pub unsafe fn step_through_80056cf0_80701250(this: usize, arg4: usize) -> u32 {
         }
     }
     let object_60 = read_u32(object_4 + 0x60) as usize;
-    let method_2 = read_u32(object_60 + 0x6C) as usize;
-    let result = call1(method_2, object_4 as u32);
+    let method = read_u32(object_60 + 0x6C) as usize;
+    let result = call1(method, object_4 as u32);
     let field_0 = u32::from(read_u8(result as usize));
     let field_40e = u32::from(read_u8((((object_4_2 as u32).wrapping_add(field_0 as i8 as u32)).wrapping_add(0x40E)) as usize));
     let chosen: u32;
@@ -2347,8 +2347,8 @@ pub unsafe fn step_through_80056cf0_80701250(this: usize, arg4: usize) -> u32 {
             }
         }
         let object_60_2 = read_u32(object_4 + 0x60) as usize;
-        let method = read_u32(object_60_2 + 0xE0) as usize;
-        let result_3 = call1(method, object_4 as u32);
+        let method_2 = read_u32(object_60_2 + 0xE0) as usize;
+        let result_3 = call1(method_2, object_4 as u32);
         let chosen_2: u32;
         if result_3 == 0 {
             let result_4 = call1(0x8004_DD00, object_4 as u32);
@@ -2377,14 +2377,13 @@ pub unsafe fn step_through_80056cf0_80701250(this: usize, arg4: usize) -> u32 {
 ///
 /// # Original (untabled)
 /// - Address: `0x80701350` (`d_basesNP`), 36 bytes.
-pub unsafe fn reset_80_80701350() -> u32 {
+pub unsafe fn reset_80_80701350() {
     let global = read_u32(0x8042_A220);
     if global == 0 {
-        return 0x8043_0000;
+        return;
     }
     let pointer = read_u32(0x8042_9C94) as usize;
     write_u32(pointer + 0x80, 0xFFFF_FFFF);
-    pointer as u32
 }
 
 /// Does nothing.
@@ -2501,22 +2500,22 @@ pub unsafe fn destroy_80701bd0(arg3: u32, arg4: u32) {
 /// - Address: `0x807043F0` (`d_basesNP`), 324 bytes.
 pub unsafe fn step_through_80704050_807043f0(this: usize) -> u32 {
     let object_394 = read_u32(this + 0x394) as usize;
-    let method_2 = read_u32(object_394 + 0x28) as usize;
-    let result = call1(method_2, (this + 0x394) as u32);
+    let method = read_u32(object_394 + 0x28) as usize;
+    let result = call1(method, (this + 0x394) as u32);
     let vtable = read_u32(result as usize) as usize;
-    let method_4 = read_u32(vtable + 0x14) as usize;
-    let result_2 = call2(method_4, result, platform::rel(0x8082_F260u32));
+    let method_2 = read_u32(vtable + 0x14) as usize;
+    let result_2 = call2(method_2, result, platform::rel(0x8082_F260u32));
     if (0u32.wrapping_sub(result_2) | result_2) >> 31 == 0 {
         let object_394_2 = read_u32(this + 0x394) as usize;
         let method_3 = read_u32(object_394_2 + 0x28) as usize;
         let result_3 = call1(method_3, (this + 0x394) as u32);
         let vtable_2 = read_u32(result_3 as usize) as usize;
-        let method_5 = read_u32(vtable_2 + 0x14) as usize;
-        let result_4 = call2(method_5, result_3, platform::rel(0x8082_F2A0u32));
+        let method_4 = read_u32(vtable_2 + 0x14) as usize;
+        let result_4 = call2(method_4, result_3, platform::rel(0x8082_F2A0u32));
         if (0u32.wrapping_sub(result_4) | result_4) >> 31 != 0 {
             let object_394_3 = read_u32(this + 0x394) as usize;
-            let method_6 = read_u32(object_394_3 + 0x10) as usize;
-            call1(method_6, (this + 0x394) as u32);
+            let method_5 = read_u32(object_394_3 + 0x10) as usize;
+            call1(method_5, (this + 0x394) as u32);
             call1(platform::rel(0x8070_4050usize), this as u32);
             call1(platform::rel(0x8070_40C0usize), this as u32);
             call1(platform::rel(0x8070_2E40usize), this as u32);
@@ -2536,8 +2535,8 @@ pub unsafe fn step_through_80704050_807043f0(this: usize) -> u32 {
         let result_20 = call2(0x8006_4F50, this as u32, 0);
         if result_20 == 0 {
             let object_394_4 = read_u32(this + 0x394) as usize;
-            let method_7 = read_u32(object_394_4 + 0x10) as usize;
-            call1(method_7, (this + 0x394) as u32);
+            let method_6 = read_u32(object_394_4 + 0x10) as usize;
+            call1(method_6, (this + 0x394) as u32);
             call1(platform::rel(0x8070_4050usize), this as u32);
             call1(platform::rel(0x8070_40C0usize), this as u32);
             call1(platform::rel(0x8070_2E40usize), this as u32);
@@ -2556,8 +2555,8 @@ pub unsafe fn step_through_80704050_807043f0(this: usize) -> u32 {
         }
     } else {
         let object_394_5 = read_u32(this + 0x394) as usize;
-        let method = read_u32(object_394_5 + 0x10) as usize;
-        call1(method, (this + 0x394) as u32);
+        let method_7 = read_u32(object_394_5 + 0x10) as usize;
+        call1(method_7, (this + 0x394) as u32);
         call1(platform::rel(0x8070_4050usize), this as u32);
         call1(platform::rel(0x8070_40C0usize), this as u32);
         call1(platform::rel(0x8070_2E40usize), this as u32);
@@ -4061,16 +4060,16 @@ pub unsafe fn step_through_virtual_80709c40(this: usize) -> u32 {
     let field_244c = u32::from(read_u8(this + 0x244C));
     if field_244c == 7 {
         let object_144 = read_u32(this + 0x144) as usize;
-        let method_3 = read_u32(object_144 + 0x14) as usize;
-        call1(method_3, (this + 0x144) as u32);
+        let method = read_u32(object_144 + 0x14) as usize;
+        call1(method, (this + 0x144) as u32);
         let object_12bc = read_u32(this + 0x12BC) as usize;
-        let method = read_u32(object_12bc + 0x14) as usize;
-        call1(method, (this + 0x12BC) as u32);
+        let method_2 = read_u32(object_12bc + 0x14) as usize;
+        call1(method_2, (this + 0x12BC) as u32);
     } else {
         if field_244c == 6 {
             let object_144_2 = read_u32(this + 0x144) as usize;
-            let method_2 = read_u32(object_144_2 + 0x14) as usize;
-            call1(method_2, (this + 0x144) as u32);
+            let method_3 = read_u32(object_144_2 + 0x14) as usize;
+            call1(method_3, (this + 0x144) as u32);
         }
     }
     1
@@ -4089,19 +4088,19 @@ pub unsafe fn step_through_8016a5d0_80709cc0(this: usize) -> u32 {
             return 1;
         }
         let object_12bc = read_u32(this + 0x12BC) as usize;
-        let method_3 = read_u32(object_12bc + 0x10) as usize;
-        call1(method_3, (this + 0x12BC) as u32);
+        let method = read_u32(object_12bc + 0x10) as usize;
+        call1(method, (this + 0x12BC) as u32);
         let object_144 = read_u32(this + 0x144) as usize;
-        let method = read_u32(object_144 + 0x10) as usize;
-        call1(method, (this + 0x144) as u32);
+        let method_2 = read_u32(object_144 + 0x10) as usize;
+        call1(method_2, (this + 0x144) as u32);
     } else {
         if field_244c == 6 {
             let result_4 = call1(0x8016_A5D0, this as u32);
             let field_13c_2 = read_u32(this + 0x13C);
             if field_13c_2 != result_4 {
                 let object_144_2 = read_u32(this + 0x144) as usize;
-                let method_2 = read_u32(object_144_2 + 0x10) as usize;
-                call1(method_2, (this + 0x144) as u32);
+                let method_3 = read_u32(object_144_2 + 0x10) as usize;
+                call1(method_3, (this + 0x144) as u32);
             }
         }
     }
@@ -4246,11 +4245,11 @@ pub unsafe fn step_through_80095240_8070a290(this: usize) -> u32 {
     let stack = locals.as_mut_ptr() as usize;
     let result = call1(0x8009_5240, this as u32);
     let object_394 = read_u32(this + 0x394) as usize;
-    let method_2 = read_u32(object_394 + 0x28) as usize;
-    let result_2 = call1(method_2, (this + 0x394) as u32);
+    let method = read_u32(object_394 + 0x28) as usize;
+    let result_2 = call1(method, (this + 0x394) as u32);
     let vtable = read_u32(result_2 as usize) as usize;
-    let method = read_u32(vtable + 0x14) as usize;
-    let result_3 = call2(method, result_2, platform::rel(0x8082_F4E8u32));
+    let method_2 = read_u32(vtable + 0x14) as usize;
+    let result_3 = call2(method_2, result_2, platform::rel(0x8082_F4E8u32));
     if result_3 != 0 {
         let field_6e4 = read_f32(this + 0x6E4);
         let field_6e8 = read_f32(this + 0x6E8);
@@ -4573,12 +4572,12 @@ pub unsafe fn step_through_8070b7f0_8070b410(this: usize) -> u32 {
     write_f32(this + 0x630, field_b0_2);
     write_f32(this + 0x634, field_b4_2);
     let object_60 = read_u32(this + 0x60) as usize;
-    let method_2 = read_u32(object_60 + 0xD4) as usize;
-    let method_call = platform::guest_fn!(method_2, fn(u32, u32, u32, f32, f32, f32, f32, f32) -> u32);
+    let method = read_u32(object_60 + 0xD4) as usize;
+    let method_call = platform::guest_fn!(method, fn(u32, u32, u32, f32, f32, f32, f32, f32) -> u32);
     method_call(this as u32, platform::rel(0x8082_F570u32), platform::rel(0x807C_C908u32), field_b0_2, field_ac_2, global_3, global_2, global);
     let object_394 = read_u32(this + 0x394) as usize;
-    let method = read_u32(object_394 + 0x1C) as usize;
-    call1(method, (this + 0x394) as u32);
+    let method_2 = read_u32(object_394 + 0x1C) as usize;
+    call1(method_2, (this + 0x394) as u32);
     call1(platform::rel(0x8070_BCE0usize), this as u32);
     call1(platform::rel(0x8070_BDE0usize), this as u32);
     let field_638 = read_f32(this + 0x638);
@@ -4606,12 +4605,12 @@ pub unsafe fn step_through_8070be60_8070b9b0(this: usize) -> u32 {
     let global = read_f32(platform::rel(0x807C_C954usize));
     write_f32(this + 0x6E8, (f64::from(field_6e8) * f64::from(global)) as f32);
     let object_394 = read_u32(this + 0x394) as usize;
-    let method_2 = read_u32(object_394 + 0x10) as usize;
-    let method_call = platform::guest_fn!(method_2, fn(u32, u32, f32) -> u32);
+    let method = read_u32(object_394 + 0x10) as usize;
+    let method_call = platform::guest_fn!(method, fn(u32, u32, f32) -> u32);
     method_call((this + 0x394) as u32, platform::rel(0x807C_C918u32), field_6e8);
     let object_394_2 = read_u32(this + 0x394) as usize;
-    let method = read_u32(object_394_2 + 0x28) as usize;
-    let result_2 = call1(method, (this + 0x394) as u32);
+    let method_2 = read_u32(object_394_2 + 0x28) as usize;
+    let result_2 = call1(method_2, (this + 0x394) as u32);
     let vtable = read_u32(result_2 as usize) as usize;
     let method_3 = read_u32(vtable + 0x14) as usize;
     let result_3 = call2(method_3, result_2, 0x8035_8004);
@@ -4654,17 +4653,17 @@ pub unsafe fn step_through_8016a5d0_8070bbd0(this: usize) -> u32 {
     let field_538 = read_u32(this + 0x538);
     if field_538 != result {
         let object_5c0 = read_u32(this + 0x5C0) as usize;
-        let method_3 = read_u32(object_5c0 + 0x10) as usize;
-        call1(method_3, (this + 0x5C0) as u32);
+        let method = read_u32(object_5c0 + 0x10) as usize;
+        call1(method, (this + 0x5C0) as u32);
         let object_5f0 = read_u32(this + 0x5F0) as usize;
-        let method = read_u32(object_5f0 + 0x10) as usize;
-        call1(method, (this + 0x5F0) as u32);
+        let method_2 = read_u32(object_5f0 + 0x10) as usize;
+        call1(method_2, (this + 0x5F0) as u32);
         let object_584 = read_u32(this + 0x584) as usize;
-        let method_4 = read_u32(object_584 + 0x10) as usize;
-        call1(method_4, (this + 0x584) as u32);
+        let method_3 = read_u32(object_584 + 0x10) as usize;
+        call1(method_3, (this + 0x584) as u32);
         let object_544 = read_u32(this + 0x544) as usize;
-        let method_2 = read_u32(object_544 + 0x10) as usize;
-        call1(method_2, (this + 0x544) as u32);
+        let method_4 = read_u32(object_544 + 0x10) as usize;
+        call1(method_4, (this + 0x544) as u32);
     }
     1
 }
@@ -5585,12 +5584,12 @@ pub unsafe fn step_through_virtual_80710010(this: usize) -> u32 {
     let method = read_u32(object_394 + 0x28) as usize;
     let result = call1(method, (this + 0x394) as u32);
     let vtable = read_u32(result as usize) as usize;
-    let method_3 = read_u32(vtable + 0x14) as usize;
-    let result_2 = call2(method_3, result, platform::rel(0x8082_F848u32));
+    let method_2 = read_u32(vtable + 0x14) as usize;
+    let result_2 = call2(method_2, result, platform::rel(0x8082_F848u32));
     if (0u32.wrapping_sub(result_2) | result_2) >> 31 == 0 {
         let object_544 = read_u32(this + 0x544) as usize;
-        let method_2 = read_u32(object_544 + 0x14) as usize;
-        call1(method_2, (this + 0x544) as u32);
+        let method_3 = read_u32(object_544 + 0x14) as usize;
+        call1(method_3, (this + 0x544) as u32);
     }
     1
 }
@@ -6144,8 +6143,8 @@ pub unsafe fn step_through_8007fda0_80712eb0(this: usize) -> u32 {
     let locals = platform::GuestLocal::at_frame_unwritten(8, [0u32; 14]);
     let stack = locals.as_mut_ptr() as usize;
     let object_394 = read_u32(this + 0x394) as usize;
-    let method_3 = read_u32(object_394 + 0x10) as usize;
-    call1(method_3, (this + 0x394) as u32);
+    let method = read_u32(object_394 + 0x10) as usize;
+    call1(method, (this + 0x394) as u32);
     call1(0x8007_FDA0, (this + 0x5E8) as u32);
     call1(platform::rel(0x8071_2FF0usize), this as u32);
     let field_6dc = read_f32(this + 0x6DC);
@@ -6172,13 +6171,13 @@ pub unsafe fn step_through_8007fda0_80712eb0(this: usize) -> u32 {
         let method_call = platform::guest_fn!(method_2, fn(u32, u32, u32, u32, u32, u32, f32, f32, f32) -> u32);
         method_call((this + 0x6E4) as u32, platform::rel(0x8080_6D28u32), 0, (stack + 0x24) as u32, 0, 0, (f64::from(global_3) * f64::from(field_318)) as f32, (f64::from(global_3) * f64::from(field_31c)) as f32, field_318);
         let object_6e4_2 = read_u32(this + 0x6E4) as usize;
-        let method_4 = read_u32(object_6e4_2 + 0x74) as usize;
-        call4(method_4, (this + 0x6E4) as u32, (stack + 0x18) as u32, 0, 3);
+        let method_3 = read_u32(object_6e4_2 + 0x74) as usize;
+        call4(method_3, (this + 0x6E4) as u32, (stack + 0x18) as u32, 0, 3);
         let object_6e4_3 = read_u32(this + 0x6E4) as usize;
         let field_6dc_2 = read_f32(this + 0x6DC);
         let global_5 = read_f32(platform::rel(0x807C_CC04usize));
-        let method = read_u32(object_6e4_3 + 0x2C) as usize;
-        let method_call = platform::guest_fn!(method, fn(u32, u32, u32, f32) -> u32);
+        let method_4 = read_u32(object_6e4_3 + 0x2C) as usize;
+        let method_call = platform::guest_fn!(method_4, fn(u32, u32, u32, f32) -> u32);
         method_call((this + 0x6E4) as u32, 3, platform::rel(0x807C_CBA4u32), (f64::from(field_6dc_2) * f64::from(global_5)) as f32);
     }
     1
@@ -6234,10 +6233,10 @@ pub unsafe fn get_6dc_807131b0(this: usize) -> f32 {
 ///
 /// # Original (untabled)
 /// - Address: `0x80713350` (`d_basesNP`), 164 bytes.
-pub unsafe fn step_through_800d8960_80713350(this: usize) -> u32 {
+pub unsafe fn step_through_800d8960_80713350(this: usize) {
     let object_5bc = read_u32(this + 0x5BC) as usize;
-    let method_2 = read_u32(object_5bc + 0x14) as usize;
-    call1(method_2, (this + 0x5BC) as u32);
+    let method = read_u32(object_5bc + 0x14) as usize;
+    call1(method, (this + 0x5BC) as u32);
     let pointer = read_u32(0x8042_A008) as usize;
     let field_38 = u32::from(read_u8(pointer + 0x38));
     if field_38 == 0 {
@@ -6249,16 +6248,11 @@ pub unsafe fn step_through_800d8960_80713350(this: usize) -> u32 {
         }
     }
     let global_2 = read_u32(platform::rel(0x8082_F8CCusize));
-    let chosen: u32;
     if global_2 == 1 {
         let object_60 = read_u32(this + 0x60) as usize;
-        let method = read_u32(object_60 + 0xD4) as usize;
-        let result_3 = call2(method, this as u32, platform::rel(0x8082_F91Cu32));
-        chosen = result_3;
-    } else {
-        chosen = platform::rel(0x8083_0000u32);
+        let method_2 = read_u32(object_60 + 0xD4) as usize;
+        call2(method_2, this as u32, platform::rel(0x8082_F91Cu32));
     }
-    chosen
 }
 
 /// Does nothing.
@@ -6279,13 +6273,12 @@ pub unsafe fn do_nothing_807138b0() {
 ///
 /// # Original (untabled)
 /// - Address: `0x807138C0` (`d_basesNP`), 68 bytes.
-pub unsafe fn call_801680e0_807138c0(this: usize) -> u32 {
+pub unsafe fn call_801680e0_807138c0(this: usize) {
     let global = read_f32(platform::rel(0x807C_CB70usize));
     let method_call = platform::guest_fn!(0x8016_80E0, fn(u32, f32) -> u32);
     method_call((this + 0x584) as u32, global);
     let global_2 = read_f32(platform::rel(0x807C_CB80usize));
     write_f32(this + 0x6D8, global_2);
-    platform::rel(0x807D_0000u32)
 }
 
 /// Does nothing.
@@ -6532,22 +6525,22 @@ pub unsafe fn destroy_807140f0(arg3: u32, arg4: u32) {
 pub unsafe fn step_through_80714290_807141b0(this: usize) -> u32 {
     let object_30 = read_u32(this + 0x30) as usize;
     let vtable = read_u32(object_30) as usize;
-    let method_3 = read_u32(vtable + 0xC) as usize;
-    let result = call1(method_3, object_30 as u32);
+    let method = read_u32(vtable + 0xC) as usize;
+    let result = call1(method, object_30 as u32);
     let chosen: u32;
     if result == 0 {
         let object_30_2 = read_u32(this + 0x30) as usize;
         let object_30_3 = read_u32(object_30_2 + 0x30) as usize;
         let vtable_2 = read_u32(object_30_3) as usize;
-        let method_5 = read_u32(vtable_2 + 0xC) as usize;
-        let result_2 = call1(method_5, object_30_3 as u32);
+        let method_2 = read_u32(vtable_2 + 0xC) as usize;
+        let result_2 = call1(method_2, object_30_3 as u32);
         let chosen_2: u32;
         if result_2 == 0 {
             let object_30_4 = read_u32(object_30_2 + 0x30) as usize;
             let object_30_5 = read_u32(object_30_4 + 0x30) as usize;
             let vtable_3 = read_u32(object_30_5) as usize;
-            let method_2 = read_u32(vtable_3 + 0xC) as usize;
-            let result_3 = call1(method_2, object_30_5 as u32);
+            let method_3 = read_u32(vtable_3 + 0xC) as usize;
+            let result_3 = call1(method_3, object_30_5 as u32);
             let chosen_3: u32;
             if result_3 == 0 {
                 let object_30_6 = read_u32(object_30_4 + 0x30) as usize;
@@ -6560,8 +6553,8 @@ pub unsafe fn step_through_80714290_807141b0(this: usize) -> u32 {
                     let object_30_8 = read_u32(object_30_6 + 0x30) as usize;
                     let object_30_9 = read_u32(object_30_8 + 0x30) as usize;
                     let vtable_5 = read_u32(object_30_9) as usize;
-                    let method = read_u32(vtable_5 + 0xC) as usize;
-                    let result_5 = call1(method, object_30_9 as u32);
+                    let method_5 = read_u32(vtable_5 + 0xC) as usize;
+                    let result_5 = call1(method_5, object_30_9 as u32);
                     let chosen_5: u32;
                     if result_5 != 0 {
                         chosen_5 = object_30_8 as u32;
@@ -7779,20 +7772,20 @@ pub unsafe fn step_through_8007fda0_80718fd0(this: usize) -> u32 {
     let locals = platform::GuestLocal::at_frame_unwritten(8, [0u32; 30]);
     let stack = locals.as_mut_ptr() as usize;
     let object_394 = read_u32(this + 0x394) as usize;
-    let method_6 = read_u32(object_394 + 0x10) as usize;
-    call1(method_6, (this + 0x394) as u32);
+    let method = read_u32(object_394 + 0x10) as usize;
+    call1(method, (this + 0x394) as u32);
     call1(0x8007_FDA0, (this + 0x5B0) as u32);
     call1(platform::rel(0x8071_9250usize), this as u32);
     let field_a08 = read_f32(this + 0xA08);
     let global = read_f32(platform::rel(0x807C_CE00usize));
     if field_a08 > global {
         let object_394_2 = read_u32(this + 0x394) as usize;
-        let method_3 = read_u32(object_394_2 + 0x28) as usize;
-        let method_call = platform::guest_fn!(method_3, fn(u32, f32) -> u32);
+        let method_2 = read_u32(object_394_2 + 0x28) as usize;
+        let method_call = platform::guest_fn!(method_2, fn(u32, f32) -> u32);
         let result_4 = method_call((this + 0x394) as u32, field_a08);
         let vtable = read_u32(result_4 as usize) as usize;
-        let method_5 = read_u32(vtable + 0x14) as usize;
-        let result_5 = call2(method_5, result_4, platform::rel(0x8082_FF28u32));
+        let method_3 = read_u32(vtable + 0x14) as usize;
+        let result_5 = call2(method_3, result_4, platform::rel(0x8082_FF28u32));
         if (0u32.wrapping_sub(result_5) | result_5) >> 31 != 0 {
             call2(0x8006_CED0, (stack + 0x20) as u32, this as u32);
             let pointer = read_u32(0x8042_9E00) as usize;
@@ -7813,17 +7806,17 @@ pub unsafe fn step_through_8007fda0_80718fd0(this: usize) -> u32 {
             write_u16(stack + 2, 0);
             write_u16(stack + 4, 0x8000);
             let object_8dc = read_u32(this + 0x8DC) as usize;
-            let method_9 = read_u32(object_8dc + 0xA0) as usize;
-            let method_call = platform::guest_fn!(method_9, fn(u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32) -> u32);
+            let method_4 = read_u32(object_8dc + 0xA0) as usize;
+            let method_call = platform::guest_fn!(method_4, fn(u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32) -> u32);
             method_call((this + 0x8DC) as u32, platform::rel(0x8080_8394u32), 0, (stack + 0x50) as u32, stack as u32, 0, 0, (f64::from(global_2) * f64::from(field_318)) as f32, global_2, fadds(f64::from(field_3c), f64::from(global_3)), (f64::from(global_2) * f64::from(field_b4)) as f32);
             let object_8dc_2 = read_u32(this + 0x8DC) as usize;
-            let method_8 = read_u32(object_8dc_2 + 0x74) as usize;
-            call4(method_8, (this + 0x8DC) as u32, (stack + 0x44) as u32, 0, 3);
+            let method_5 = read_u32(object_8dc_2 + 0x74) as usize;
+            call4(method_5, (this + 0x8DC) as u32, (stack + 0x44) as u32, 0, 3);
             let object_8dc_3 = read_u32(this + 0x8DC) as usize;
             let field_a08_2 = read_f32(this + 0xA08);
             let global_5 = read_f32(platform::rel(0x8080_8430usize));
-            let method_2 = read_u32(object_8dc_3 + 0x2C) as usize;
-            let method_call = platform::guest_fn!(method_2, fn(u32, u32, f32) -> u32);
+            let method_6 = read_u32(object_8dc_3 + 0x2C) as usize;
+            let method_call = platform::guest_fn!(method_6, fn(u32, u32, f32) -> u32);
             method_call((this + 0x8DC) as u32, 3, (f64::from(field_a08_2) * f64::from(global_5)) as f32);
         } else {
             call2(0x8006_CED0, (stack + 0x14) as u32, this as u32);
@@ -7842,17 +7835,17 @@ pub unsafe fn step_through_8007fda0_80718fd0(this: usize) -> u32 {
             write_f32(stack + 0x2C, (f64::from(global_6) * f64::from(field_318_2)) as f32);
             write_f32(stack + 0x30, (f64::from(global_6) * f64::from(field_31c)) as f32);
             let object_7b4 = read_u32(this + 0x7B4) as usize;
-            let method_4 = read_u32(object_7b4 + 0xA0) as usize;
-            let method_call = platform::guest_fn!(method_4, fn(u32, u32, u32, u32, u32, u32, f32, f32, f32) -> u32);
+            let method_7 = read_u32(object_7b4 + 0xA0) as usize;
+            let method_call = platform::guest_fn!(method_7, fn(u32, u32, u32, u32, u32, u32, f32, f32, f32) -> u32);
             method_call((this + 0x7B4) as u32, platform::rel(0x8080_83A8u32), 0, (stack + 0x38) as u32, 0, 0, (f64::from(global_6) * f64::from(field_318_2)) as f32, (f64::from(global_6) * f64::from(field_31c)) as f32, field_318_2);
             let object_7b4_2 = read_u32(this + 0x7B4) as usize;
-            let method_7 = read_u32(object_7b4_2 + 0x74) as usize;
-            call4(method_7, (this + 0x7B4) as u32, (stack + 0x2C) as u32, 0, 3);
+            let method_8 = read_u32(object_7b4_2 + 0x74) as usize;
+            call4(method_8, (this + 0x7B4) as u32, (stack + 0x2C) as u32, 0, 3);
             let object_7b4_3 = read_u32(this + 0x7B4) as usize;
             let field_a08_3 = read_f32(this + 0xA08);
             let global_8 = read_f32(platform::rel(0x8080_8430usize));
-            let method = read_u32(object_7b4_3 + 0x2C) as usize;
-            let method_call = platform::guest_fn!(method, fn(u32, u32, u32, f32) -> u32);
+            let method_9 = read_u32(object_7b4_3 + 0x2C) as usize;
+            let method_call = platform::guest_fn!(method_9, fn(u32, u32, u32, f32) -> u32);
             method_call((this + 0x7B4) as u32, 3, platform::rel(0x8080_83D4u32), (f64::from(field_a08_3) * f64::from(global_8)) as f32);
         }
     }
@@ -8182,8 +8175,8 @@ pub unsafe fn step_through_801680e0_80719f50(this: usize) -> u32 {
         let method_call = platform::guest_fn!(0x8016_80E0, fn(u32, u32, f32) -> u32);
         method_call((this + 0x584) as u32, platform::rel(0x807C_CE38u32), global_2);
         let object_544_2 = read_u32(this + 0x544) as usize;
-        let method_3 = read_u32(object_544_2 + 0x1C) as usize;
-        call1(method_3, (this + 0x544) as u32);
+        let method_2 = read_u32(object_544_2 + 0x1C) as usize;
+        call1(method_2, (this + 0x544) as u32);
         return 1;
     }
     if field_5bc == 2 {
@@ -8191,8 +8184,8 @@ pub unsafe fn step_through_801680e0_80719f50(this: usize) -> u32 {
         let method_call = platform::guest_fn!(0x8016_80E0, fn(u32, u32, f32) -> u32);
         method_call((this + 0x584) as u32, platform::rel(0x807C_CE38u32), global_3);
         let object_544_3 = read_u32(this + 0x544) as usize;
-        let method_6 = read_u32(object_544_3 + 0x1C) as usize;
-        call1(method_6, (this + 0x544) as u32);
+        let method_3 = read_u32(object_544_3 + 0x1C) as usize;
+        call1(method_3, (this + 0x544) as u32);
         return 1;
     }
     if field_5bc == 3 {
@@ -8200,8 +8193,8 @@ pub unsafe fn step_through_801680e0_80719f50(this: usize) -> u32 {
         let method_call = platform::guest_fn!(0x8016_80E0, fn(u32, u32, f32) -> u32);
         method_call((this + 0x584) as u32, platform::rel(0x807C_CE38u32), global_4);
         let object_544_4 = read_u32(this + 0x544) as usize;
-        let method_2 = read_u32(object_544_4 + 0x1C) as usize;
-        call1(method_2, (this + 0x544) as u32);
+        let method_4 = read_u32(object_544_4 + 0x1C) as usize;
+        call1(method_4, (this + 0x544) as u32);
         return 1;
     }
     if field_5bc == 4 {
@@ -8217,8 +8210,8 @@ pub unsafe fn step_through_801680e0_80719f50(this: usize) -> u32 {
     let method_call = platform::guest_fn!(0x8016_80E0, fn(u32, f32) -> u32);
     method_call((this + 0x584) as u32, global_6);
     let object_544_6 = read_u32(this + 0x544) as usize;
-    let method_4 = read_u32(object_544_6 + 0x1C) as usize;
-    call1(method_4, (this + 0x544) as u32);
+    let method_6 = read_u32(object_544_6 + 0x1C) as usize;
+    call1(method_6, (this + 0x544) as u32);
     1
 }
 
@@ -8276,8 +8269,8 @@ pub unsafe fn step_through_80064af0_8071a020(this: usize) -> u32 {
         call2(0x8016_A150, (this + 0x544) as u32, (this + 0xDC) as u32);
         call2(0x8016_A1A0, (this + 0x544) as u32, 0);
         let object_544 = read_u32(this + 0x544) as usize;
-        let method_5 = read_u32(object_544 + 0x14) as usize;
-        call1(method_5, (this + 0x544) as u32);
+        let method = read_u32(object_544 + 0x14) as usize;
+        call1(method, (this + 0x544) as u32);
         return 1;
     }
     if field_5bc == 1 {
@@ -8289,8 +8282,8 @@ pub unsafe fn step_through_80064af0_8071a020(this: usize) -> u32 {
         call2(0x8016_A150, (this + 0x544) as u32, (this + 0xDC) as u32);
         call2(0x8016_A1A0, (this + 0x544) as u32, 0);
         let object_544_2 = read_u32(this + 0x544) as usize;
-        let method_6 = read_u32(object_544_2 + 0x14) as usize;
-        call1(method_6, (this + 0x544) as u32);
+        let method_2 = read_u32(object_544_2 + 0x14) as usize;
+        call1(method_2, (this + 0x544) as u32);
         return 1;
     }
     if field_5bc == 2 {
@@ -8302,8 +8295,8 @@ pub unsafe fn step_through_80064af0_8071a020(this: usize) -> u32 {
         call2(0x8016_A150, (this + 0x544) as u32, (this + 0xDC) as u32);
         call2(0x8016_A1A0, (this + 0x544) as u32, 0);
         let object_544_3 = read_u32(this + 0x544) as usize;
-        let method = read_u32(object_544_3 + 0x14) as usize;
-        call1(method, (this + 0x544) as u32);
+        let method_3 = read_u32(object_544_3 + 0x14) as usize;
+        call1(method_3, (this + 0x544) as u32);
         return 1;
     }
     if field_5bc == 3 {
@@ -8315,8 +8308,8 @@ pub unsafe fn step_through_80064af0_8071a020(this: usize) -> u32 {
         call2(0x8016_A150, (this + 0x544) as u32, (this + 0xDC) as u32);
         call2(0x8016_A1A0, (this + 0x544) as u32, 0);
         let object_544_4 = read_u32(this + 0x544) as usize;
-        let method_2 = read_u32(object_544_4 + 0x14) as usize;
-        call1(method_2, (this + 0x544) as u32);
+        let method_4 = read_u32(object_544_4 + 0x14) as usize;
+        call1(method_4, (this + 0x544) as u32);
         return 1;
     }
     if field_5bc == 4 {
@@ -8328,8 +8321,8 @@ pub unsafe fn step_through_80064af0_8071a020(this: usize) -> u32 {
         call2(0x8016_A150, (this + 0x544) as u32, (this + 0xDC) as u32);
         call2(0x8016_A1A0, (this + 0x544) as u32, 0);
         let object_544_5 = read_u32(this + 0x544) as usize;
-        let method_4 = read_u32(object_544_5 + 0x14) as usize;
-        call1(method_4, (this + 0x544) as u32);
+        let method_5 = read_u32(object_544_5 + 0x14) as usize;
+        call1(method_5, (this + 0x544) as u32);
         return 1;
     }
     let global_8 = read_f32(platform::rel(0x807C_CE60usize));
@@ -8340,8 +8333,8 @@ pub unsafe fn step_through_80064af0_8071a020(this: usize) -> u32 {
     call2(0x8016_A150, (this + 0x544) as u32, (this + 0xDC) as u32);
     call2(0x8016_A1A0, (this + 0x544) as u32, 0);
     let object_544_6 = read_u32(this + 0x544) as usize;
-    let method_3 = read_u32(object_544_6 + 0x14) as usize;
-    call1(method_3, (this + 0x544) as u32);
+    let method_6 = read_u32(object_544_6 + 0x14) as usize;
+    call1(method_6, (this + 0x544) as u32);
     1
 }
 
@@ -8707,8 +8700,8 @@ pub unsafe fn step_through_8071c180_8071c4c0(this: usize) -> u32 {
         if fadds(f64::from(field_434), f64::from(global)) >= field_430 {
             write_f32(this + 0x434, field_430);
             let object_3c0 = read_u32(this + 0x3C0) as usize;
-            let method_2 = read_u32(object_3c0 + 0xC) as usize;
-            let method_call = platform::guest_fn!(method_2, fn(u32, f32, f32) -> u32);
+            let method = read_u32(object_3c0 + 0xC) as usize;
+            let method_call = platform::guest_fn!(method, fn(u32, f32, f32) -> u32);
             method_call((this + 0x3C0) as u32, fadds(f64::from(field_434), f64::from(global)), field_434);
             return 1;
         }
@@ -8738,8 +8731,8 @@ pub unsafe fn step_through_8071c180_8071c4c0(this: usize) -> u32 {
         }
     }
     let object_3c0_2 = read_u32(this + 0x3C0) as usize;
-    let method = read_u32(object_3c0_2 + 0xC) as usize;
-    call1(method, (this + 0x3C0) as u32);
+    let method_2 = read_u32(object_3c0_2 + 0xC) as usize;
+    call1(method_2, (this + 0x3C0) as u32);
     1
 }
 
@@ -9427,22 +9420,22 @@ pub unsafe fn step_through_801676a0_8071ffb0(arg3: u32, arg4: u32) {
 pub unsafe fn step_through_807203d0_807202f0(this: usize) -> u32 {
     let object_30 = read_u32(this + 0x30) as usize;
     let vtable = read_u32(object_30) as usize;
-    let method_3 = read_u32(vtable + 0xC) as usize;
-    let result = call1(method_3, object_30 as u32);
+    let method = read_u32(vtable + 0xC) as usize;
+    let result = call1(method, object_30 as u32);
     let chosen: u32;
     if result == 0 {
         let object_30_2 = read_u32(this + 0x30) as usize;
         let object_30_3 = read_u32(object_30_2 + 0x30) as usize;
         let vtable_2 = read_u32(object_30_3) as usize;
-        let method_5 = read_u32(vtable_2 + 0xC) as usize;
-        let result_2 = call1(method_5, object_30_3 as u32);
+        let method_2 = read_u32(vtable_2 + 0xC) as usize;
+        let result_2 = call1(method_2, object_30_3 as u32);
         let chosen_2: u32;
         if result_2 == 0 {
             let object_30_4 = read_u32(object_30_2 + 0x30) as usize;
             let object_30_5 = read_u32(object_30_4 + 0x30) as usize;
             let vtable_3 = read_u32(object_30_5) as usize;
-            let method_2 = read_u32(vtable_3 + 0xC) as usize;
-            let result_3 = call1(method_2, object_30_5 as u32);
+            let method_3 = read_u32(vtable_3 + 0xC) as usize;
+            let result_3 = call1(method_3, object_30_5 as u32);
             let chosen_3: u32;
             if result_3 == 0 {
                 let object_30_6 = read_u32(object_30_4 + 0x30) as usize;
@@ -9455,8 +9448,8 @@ pub unsafe fn step_through_807203d0_807202f0(this: usize) -> u32 {
                     let object_30_8 = read_u32(object_30_6 + 0x30) as usize;
                     let object_30_9 = read_u32(object_30_8 + 0x30) as usize;
                     let vtable_5 = read_u32(object_30_9) as usize;
-                    let method = read_u32(vtable_5 + 0xC) as usize;
-                    let result_5 = call1(method, object_30_9 as u32);
+                    let method_5 = read_u32(vtable_5 + 0xC) as usize;
+                    let result_5 = call1(method_5, object_30_9 as u32);
                     let chosen_5: u32;
                     if result_5 != 0 {
                         chosen_5 = object_30_8 as u32;
@@ -9873,17 +9866,17 @@ pub unsafe fn destroy_80721100(arg3: u32, arg4: u32) {
 /// - Address: `0x807211F0` (`d_basesNP`), 128 bytes.
 pub unsafe fn step_through_virtual_807211f0(this: usize) -> u32 {
     let object_60 = read_u32(this + 0x60) as usize;
-    let method_2 = read_u32(object_60 + 0x28C) as usize;
-    call1(method_2, this as u32);
+    let method = read_u32(object_60 + 0x28C) as usize;
+    call1(method, this as u32);
     let object_60_2 = read_u32(this + 0x60) as usize;
-    let method_4 = read_u32(object_60_2 + 0x290) as usize;
-    call1(method_4, this as u32);
+    let method_2 = read_u32(object_60_2 + 0x290) as usize;
+    call1(method_2, this as u32);
     let object_60_3 = read_u32(this + 0x60) as usize;
     let method_3 = read_u32(object_60_3 + 0xD4) as usize;
     call2(method_3, this as u32, platform::rel(0x8083_020Cu32));
     let object_394 = read_u32(this + 0x394) as usize;
-    let method = read_u32(object_394 + 0x1C) as usize;
-    call1(method, (this + 0x394) as u32);
+    let method_4 = read_u32(object_394 + 0x1C) as usize;
+    call1(method_4, (this + 0x394) as u32);
     1
 }
 
@@ -10072,11 +10065,11 @@ pub unsafe fn do_nothing_80721c50() {
 /// - Address: `0x80721C60` (`d_basesNP`), 168 bytes.
 pub unsafe fn step_through_8006cde0_80721c60(this: usize) -> u32 {
     let object_544 = read_u32(this + 0x544) as usize;
-    let method_2 = read_u32(object_544 + 0x1C) as usize;
-    call1(method_2, (this + 0x544) as u32);
+    let method = read_u32(object_544 + 0x1C) as usize;
+    call1(method, (this + 0x544) as u32);
     let object_5c0 = read_u32(this + 0x5C0) as usize;
-    let method_3 = read_u32(object_5c0 + 0x14) as usize;
-    call1(method_3, (this + 0x5C0) as u32);
+    let method_2 = read_u32(object_5c0 + 0x14) as usize;
+    call1(method_2, (this + 0x5C0) as u32);
     call1(0x8006_CDE0, this as u32);
     call1(0x8009_55F0, this as u32);
     let result_5 = call1(0x8007_2BC0, (this + 0x1EC) as u32);
@@ -10088,8 +10081,8 @@ pub unsafe fn step_through_8006cde0_80721c60(this: usize) -> u32 {
     let chosen: u32;
     if result_6 != 0 {
         let object_60 = read_u32(this + 0x60) as usize;
-        let method = read_u32(object_60 + 0xD4) as usize;
-        let result_7 = call2(method, this as u32, platform::rel(0x8083_0250u32));
+        let method_3 = read_u32(object_60 + 0xD4) as usize;
+        let result_7 = call2(method_3, this as u32, platform::rel(0x8083_0250u32));
         chosen = result_7;
     } else {
         chosen = result_6;
@@ -10261,22 +10254,22 @@ pub unsafe fn step_through_80721020_807222c0() -> u32 {
 pub unsafe fn step_through_80722700_80722620(this: usize) -> u32 {
     let object_30 = read_u32(this + 0x30) as usize;
     let vtable = read_u32(object_30) as usize;
-    let method_3 = read_u32(vtable + 0xC) as usize;
-    let result = call1(method_3, object_30 as u32);
+    let method = read_u32(vtable + 0xC) as usize;
+    let result = call1(method, object_30 as u32);
     let chosen: u32;
     if result == 0 {
         let object_30_2 = read_u32(this + 0x30) as usize;
         let object_30_3 = read_u32(object_30_2 + 0x30) as usize;
         let vtable_2 = read_u32(object_30_3) as usize;
-        let method_5 = read_u32(vtable_2 + 0xC) as usize;
-        let result_2 = call1(method_5, object_30_3 as u32);
+        let method_2 = read_u32(vtable_2 + 0xC) as usize;
+        let result_2 = call1(method_2, object_30_3 as u32);
         let chosen_2: u32;
         if result_2 == 0 {
             let object_30_4 = read_u32(object_30_2 + 0x30) as usize;
             let object_30_5 = read_u32(object_30_4 + 0x30) as usize;
             let vtable_3 = read_u32(object_30_5) as usize;
-            let method_2 = read_u32(vtable_3 + 0xC) as usize;
-            let result_3 = call1(method_2, object_30_5 as u32);
+            let method_3 = read_u32(vtable_3 + 0xC) as usize;
+            let result_3 = call1(method_3, object_30_5 as u32);
             let chosen_3: u32;
             if result_3 == 0 {
                 let object_30_6 = read_u32(object_30_4 + 0x30) as usize;
@@ -10289,8 +10282,8 @@ pub unsafe fn step_through_80722700_80722620(this: usize) -> u32 {
                     let object_30_8 = read_u32(object_30_6 + 0x30) as usize;
                     let object_30_9 = read_u32(object_30_8 + 0x30) as usize;
                     let vtable_5 = read_u32(object_30_9) as usize;
-                    let method = read_u32(vtable_5 + 0xC) as usize;
-                    let result_5 = call1(method, object_30_9 as u32);
+                    let method_5 = read_u32(vtable_5 + 0xC) as usize;
+                    let result_5 = call1(method_5, object_30_9 as u32);
                     let chosen_5: u32;
                     if result_5 != 0 {
                         chosen_5 = object_30_8 as u32;
@@ -10354,17 +10347,17 @@ pub unsafe fn step_through_80168d80_807229f0(arg3: u32, arg4: u32) {
 /// - Address: `0x80722A80` (`d_basesNP`), 128 bytes.
 pub unsafe fn step_through_virtual_80722a80(this: usize) -> u32 {
     let object_60 = read_u32(this + 0x60) as usize;
-    let method_2 = read_u32(object_60 + 0x2B0) as usize;
-    call1(method_2, this as u32);
+    let method = read_u32(object_60 + 0x2B0) as usize;
+    call1(method, this as u32);
     let object_60_2 = read_u32(this + 0x60) as usize;
-    let method_4 = read_u32(object_60_2 + 0x2B4) as usize;
-    call1(method_4, this as u32);
+    let method_2 = read_u32(object_60_2 + 0x2B4) as usize;
+    call1(method_2, this as u32);
     let object_60_3 = read_u32(this + 0x60) as usize;
     let method_3 = read_u32(object_60_3 + 0xD4) as usize;
     call2(method_3, this as u32, platform::rel(0x8083_02CCu32));
     let object_394 = read_u32(this + 0x394) as usize;
-    let method = read_u32(object_394 + 0x1C) as usize;
-    call1(method, (this + 0x394) as u32);
+    let method_4 = read_u32(object_394 + 0x1C) as usize;
+    call1(method_4, (this + 0x394) as u32);
     1
 }
 
@@ -10400,12 +10393,12 @@ pub unsafe fn call_801c0bd0_80722bf0(this: usize) -> u32 {
 /// - Address: `0x80722C70` (`d_basesNP`), 92 bytes.
 pub unsafe fn step_through_80722de0_80722c70(this: usize) -> u32 {
     let object_394 = read_u32(this + 0x394) as usize;
-    let method_2 = read_u32(object_394 + 0x10) as usize;
-    call1(method_2, (this + 0x394) as u32);
+    let method = read_u32(object_394 + 0x10) as usize;
+    call1(method, (this + 0x394) as u32);
     call1(platform::rel(0x8072_2DE0usize), this as u32);
     let object_60 = read_u32(this + 0x60) as usize;
-    let method = read_u32(object_60 + 0x2B8) as usize;
-    call1(method, this as u32);
+    let method_2 = read_u32(object_60 + 0x2B8) as usize;
+    call1(method_2, this as u32);
     1
 }
 
@@ -10585,8 +10578,8 @@ pub unsafe fn step_through_80162d50_807230d0(this: usize) -> u32 {
     let locals = platform::GuestLocal::at_frame_unwritten(8, [0u32; 6]);
     let stack = locals.as_mut_ptr() as usize;
     let object_544 = read_u32(this + 0x544) as usize;
-    let method_2 = read_u32(object_544 + 0x1C) as usize;
-    let result = call1(method_2, (this + 0x544) as u32);
+    let method = read_u32(object_544 + 0x1C) as usize;
+    let result = call1(method, (this + 0x544) as u32);
     let field_360 = read_u32(this + 0x360);
     let chosen: u32;
     if field_360 != 1 {
@@ -10595,11 +10588,11 @@ pub unsafe fn step_through_80162d50_807230d0(this: usize) -> u32 {
             let chosen_2: u32;
             if result_2 != 0 {
                 let object_394 = read_u32(result_2.wrapping_add(0x394) as usize) as usize;
-                let method = read_u32(object_394 + 0x28) as usize;
-                let result_3 = call1(method, result_2.wrapping_add(0x394));
+                let method_2 = read_u32(object_394 + 0x28) as usize;
+                let result_3 = call1(method_2, result_2.wrapping_add(0x394));
                 let vtable = read_u32(result_3 as usize) as usize;
-                let method_4 = read_u32(vtable + 0x14) as usize;
-                let result_4 = call2(method_4, result_3, platform::rel(0x8082_CAC4u32));
+                let method_3 = read_u32(vtable + 0x14) as usize;
+                let result_4 = call2(method_3, result_3, platform::rel(0x8082_CAC4u32));
                 if result_4 != 0 {
                     let field_360_2 = read_u32(this + 0x360);
                     let global = u32::from(read_u16(platform::rel(0x807C_D16Ausize)));
@@ -10618,8 +10611,8 @@ pub unsafe fn step_through_80162d50_807230d0(this: usize) -> u32 {
             let chosen_3: u32;
             if field_500 == 0 {
                 let object_60 = read_u32(this + 0x60) as usize;
-                let method_3 = read_u32(object_60 + 0xD4) as usize;
-                let result_5 = call2(method_3, this as u32, platform::rel(0x8083_038Cu32));
+                let method_4 = read_u32(object_60 + 0xD4) as usize;
+                let result_5 = call2(method_4, this as u32, platform::rel(0x8083_038Cu32));
                 chosen_3 = result_5;
             } else {
                 chosen_3 = result;
