@@ -28,12 +28,48 @@ pub const TEXTURE_SIZE: usize = 1024 * 256 * 2;
 /// One animation frame: one 32x32 cell of the same format (`0x8010AD00`
 /// advances `frame * 0x800` bytes).
 pub const FRAME_SIZE: usize = 32 * 32 * 2;
+/// Size in pixels of [`Tileset::rgba`].
+pub const IMAGE_WIDTH: usize = 1024;
+pub const IMAGE_HEIGHT: usize = 256;
+/// A tile and its cell in the image, in pixels each way.
+pub const TILE_PIXELS: usize = 24;
+pub const CELL_PIXELS: usize = 32;
+const BORDER: usize = (CELL_PIXELS - TILE_PIXELS) / 2;
+
+/// Bits of [`Collision::flags`] that the game code in `src/` gives a meaning.
+/// Each names the function that tests it (most in `src/stage/bc.rs`). Every
+/// other bit is unknown, including ones tested with no evident meaning
+/// (0x1, 0x8, 0x200, 0x800, 0x2000, 0x8000, 0x80000, 0x100000). The game
+/// tests the value after `0x80081960`, which in some game modes replaces the
+/// stored one.
+pub mod flag {
+    /// Question block: `d_bc_set_hatena_block_hit`, `0x8006D8A0`.
+    pub const QUESTION_BLOCK: u32 = 0x4;
+    /// Breakable block: `d_bc_set_break_block_hit`, `0x8006D9B0`.
+    pub const BREAKABLE_BLOCK: u32 = 0x10;
+    /// Floor slope, shape from the table at `0x802EF3F0`:
+    /// `d_bc_check_ground_angle`, `0x80075820`.
+    pub const FLOOR_SLOPE: u32 = 0x20;
+    /// Ceiling slope, shape from the table at `0x802EF488`:
+    /// `d_bc_check_roof_player`, `0x800728C0`.
+    pub const CEILING_SLOPE: u32 = 0x40;
+    /// Climbable: `d_bc_check_vine`, `0x80071DC0`.
+    pub const CLIMBABLE: u32 = 0x400;
+    /// Hurts: `d_bc_set_bg_damage_flag`, `0x8006D460`.
+    pub const DAMAGE: u32 = 0x1000;
+    /// Pipe: `d_bc_check_dokan_down`, `0x800714D0` (also `_up` and `_lr`).
+    pub const PIPE: u32 = 0x1_0000;
+    /// Any of these stops a player moving sideways:
+    /// `d_bc_check_wall_player`, `0x80072440`.
+    pub const WALL_MASK: u32 = 0x819;
+    /// The solid test of the movement resolver at `0x8006DFC0`.
+    pub const SOLID_MASK: u32 = 0x8899;
+}
 
 /// The collision record of one tile.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Collision {
-    /// Tested bit by bit by the game (`0x80081960`,
-    /// `d_bg_cvt_bg_check_from_unit_no`).
+    /// See [`flag`].
     pub flags: u32,
     /// The last byte is what `0x80081960` calls the kind.
     pub unk_4: [u8; 4],
@@ -175,7 +211,39 @@ fn parse_rows(data: &[u8], mut at: usize) -> Option<Vec<Row>> {
     }
 }
 
+impl Animation {
+    pub fn frame_count(&self) -> usize {
+        self.frames.len() / FRAME_SIZE
+    }
+
+    /// One frame as a 32x32 RGBA8 image, border included.
+    pub fn frame_rgba(&self, frame: usize) -> Option<Vec<u8>> {
+        let data = self.frames.chunks_exact(FRAME_SIZE).nth(frame)?;
+        Some(decode(CELL_PIXELS, CELL_PIXELS, data))
+    }
+}
+
+fn decode(width: usize, height: usize, data: &[u8]) -> Vec<u8> {
+    gx::texture::decode(gx::texture::RGB5A3, width, height, data, &[], 0)
+}
+
+/// Tile `n` (below [`TILES`]) cut out of [`Tileset::rgba`], without its border:
+/// 24x24 RGBA8.
+pub fn tile_rgba(image: &[u8], n: usize) -> Vec<u8> {
+    let left = n % 32 * CELL_PIXELS + BORDER;
+    let top = n / 32 * CELL_PIXELS + BORDER;
+    (top..top + TILE_PIXELS)
+        .flat_map(|y| &image[(y * IMAGE_WIDTH + left) * 4..][..TILE_PIXELS * 4])
+        .copied()
+        .collect()
+}
+
 impl Tileset {
+    /// The whole tile image as RGBA8, [`IMAGE_WIDTH`] x [`IMAGE_HEIGHT`].
+    pub fn rgba(&self) -> Vec<u8> {
+        decode(IMAGE_WIDTH, IMAGE_HEIGHT, &self.texture)
+    }
+
     /// Reads `Stage/Texture/<name>.arc`.
     pub fn parse(name: &str, archive: Vec<u8>) -> Result<Self, Error> {
         Self::from_members(name, crate::archive_files(archive)?)
@@ -266,6 +334,31 @@ mod tests {
         let tile = slope.rows[0].tiles[0];
         assert!(tile.repeats_x() && !tile.repeats_y());
         assert_eq!((tile.slot(), tile.unk_2), (2, 0x0e));
+    }
+
+    #[test]
+    fn images_decode_to_rgba() {
+        let mut set = Tileset::from_members("t", members()).unwrap();
+        set.texture = vec![0; TEXTURE_SIZE];
+        // Tile 33's own top left pixel: (36, 36), so block (9, 9), texel 0.
+        let at = (9 * (IMAGE_WIDTH / 4) + 9) * 32;
+        set.texture[at..at + 2].copy_from_slice(&0xfc00u16.to_be_bytes());
+        // The next texel: half transparent green.
+        set.texture[at + 2..at + 4].copy_from_slice(&0x40f0u16.to_be_bytes());
+        let image = set.rgba();
+        assert_eq!(image.len(), IMAGE_WIDTH * IMAGE_HEIGHT * 4);
+        let tile = tile_rgba(&image, 33);
+        assert_eq!(tile.len(), TILE_PIXELS * TILE_PIXELS * 4);
+        assert_eq!(tile[..8], [255, 0, 0, 255, 0, 255, 0, 146]);
+        assert!(tile[8..].iter().all(|&b| b == 0));
+
+        let mut frames = vec![0; FRAME_SIZE * 2];
+        frames[FRAME_SIZE..FRAME_SIZE + 2].copy_from_slice(&0x801fu16.to_be_bytes());
+        let animation = Animation { name: String::new(), frames };
+        assert_eq!(animation.frame_count(), 2);
+        assert_eq!(animation.frame_rgba(1).unwrap()[..4], [0, 0, 255, 255]);
+        assert_eq!(animation.frame_rgba(0).unwrap().len(), CELL_PIXELS * CELL_PIXELS * 4);
+        assert!(animation.frame_rgba(2).is_none());
     }
 
     #[test]
