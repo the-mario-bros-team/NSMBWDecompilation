@@ -37243,7 +37243,7 @@ unsafe fn n_8029b0f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::get_global_by_index_8029b0f0(gprs[3] as u32) as u32
+        nsmbw::subsystems::r80260_802ed::get_global_by_index_8029b0f0(gprs[3] as u32, gprs[4] as u32) as u32
     })
 }
 
