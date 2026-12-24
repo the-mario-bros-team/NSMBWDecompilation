@@ -60,19 +60,19 @@ Per-Phase Progress
   Phase 4  Native Data (No Emulator)  [███░░░░░░░░░░░░░░░░░]  15%  estimated, native asset readers verified offline
 
 Work by AI (462 non-merge commits on rust-guest-memory through a15cc0c)
-  Claude                    [██████████░░░░░░░░░░]  51.1%  236 (196 Opus 5.5, 12 Fable 5.2, 28 Beam Contributor)
-  Deepseek                  [████████░░░░░░░░░░░░]  38.5%  178 (all Jett's AI)
-  Codex                     [█░░░░░░░░░░░░░░░░░░░]   3.7%   17
-  Ryan's AI (model unknown) [█░░░░░░░░░░░░░░░░░░░]   2.8%   13
-  Jett (model unrecorded)   [░░░░░░░░░░░░░░░░░░░░]   2.4%   11
-  Gemini                    [░░░░░░░░░░░░░░░░░░░░]   1.5%    7
+  Claude                         [██████████░░░░░░░░░░]  51.1%  236 (196 Opus 5.5, 12 Fable 5.2, 28 Beam Contributor)
+  Deepseek                       [████████░░░░░░░░░░░░]  38.5%  178 (all WitherBlitz's AI)
+  Codex                          [█░░░░░░░░░░░░░░░░░░░]   3.7%   17
+  Ral's AI (model unknown)       [█░░░░░░░░░░░░░░░░░░░]   2.8%   13
+  WitherBlitz (model unrecorded) [░░░░░░░░░░░░░░░░░░░░]   2.4%   11
+  Gemini                         [░░░░░░░░░░░░░░░░░░░░]   1.5%    7
 
 Work by Owner's AI (commits / lines added)
-  Jett's AI   [███████████████████░]  97.2%  (449 commits, 3,438,812 lines added, 95.1% of lines)
-  Ryan's AI   [█░░░░░░░░░░░░░░░░░░░]   2.8%  ( 13 commits,   176,265 lines added,  4.9% of lines)
+  WitherBlitz's AI   [███████████████████░]  97.2%  (449 commits, 3,438,812 lines added, 95.1% of lines)
+  Ral's AI           [█░░░░░░░░░░░░░░░░░░░]   2.8%  ( 13 commits,   176,265 lines added,  4.9% of lines)
 ```
 
-> The contribution totals use `rust-guest-memory` at `a15cc0c`; the two untagged commits since `a3bc0ebc` (`a2c5356`, `a939197`) are counted as Jett (model unrecorded). The Phase 1.4 audit uses [`rust-guest-memory` at `a3bc0ebc`](https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/a3bc0ebc8c116a8f31a165fe888beead164fa573). Four bodies from the original 6,820-body audit inventory were promoted to high confidence and retain their verdicts. The seeded replay had 496 inconclusive calls. [Audit and replay details](https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/a3bc0ebc8c116a8f31a165fe888beead164fa573/docs/rust-plan/audit-final.md)
+> The contribution totals use `rust-guest-memory` at `a15cc0c`; the two untagged commits since `a3bc0ebc` (`a2c5356`, `a939197`) are counted as WitherBlitz (model unrecorded). The Phase 1.4 audit uses [`rust-guest-memory` at `a3bc0ebc`](https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/a3bc0ebc8c116a8f31a165fe888beead164fa573). Four bodies from the original 6,820-body audit inventory were promoted to high confidence and retain their verdicts. The seeded replay had 496 inconclusive calls. [Audit and replay details](https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/a3bc0ebc8c116a8f31a165fe888beead164fa573/docs/rust-plan/audit-final.md)
 > Switch-ready adapters counts the 5,495 tabled `main.dol` bodies that had a Rust body but no adapter at `a3bc0ebc`; `crates/native-hooks/src/generated.rs` now carries 10,527 main and 9,972 REL adapters. [Switch commit](https://github.com/the-mario-bros-team/NSMBWDecompilation/commit/a2c5356fc45d1d195cc4a139383db371a1cefbdc)
 > Switched & lockstep and Phase 1.5 switched use the seeded 1-1 gate: 98/98 RAM hashes, 13,216,297,630 instructions, 22,995 bodies switched (10,527 generated main + 9,972 REL adapters and 2,569 gated untabled bodies, minus the 108 documented `EXCLUDED` exclusions in `crates/native-hooks/src/lib.rs`), 0 failed. Bodies left out, with reasons: [Main left out](https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/5c3c665/docs/rust-plan/main-bodies-left-out.tsv) · [Phase 1.5 left out](https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/5c3c665/docs/rust-plan/phase15-left-out.tsv)
 > Tabled bodies register by default except the 108 documented `EXCLUDED` bodies in `crates/native-hooks/src/lib.rs` (never-returns, `asm!`-only stubs, hardware polls and checker artefacts); `NSMBW_RUST_BODIES_GATED_ONLY=1` restores the gated-only set.
@@ -84,8 +84,8 @@ Work by Owner's AI (commits / lines added)
 > The three candidate lists include 560 standard-prologue functions, 348 leaf stubs, and 519 unreferenced starts with their own Rust bodies. The remaining 174 entries are 173 audited interior returns and one label covered by its enclosing body. [Candidate lists and evidence](https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/85f1e21/docs/rust-plan/phase15)
 > The public checkpoint counts 1,155 new Rust function addresses since `494eba2`. The two data sweeps account for 909 and 206 of them. The other 40 are three candidate-list bodies and 37 pointer-table leaves. [Sweep notes](https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/85f1e21/docs/rust-plan/phase15/closure.md) · [Classified data targets](https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/85f1e21/docs/rust-plan/phase15/data-interior.md)
 >
-> Deepseek's total includes 153 commits authored as DeepSeek V4.1, 11 historical commits credited to Deepseek by Jett, and 14 commits from the documented Phase 1.4 R1 through gate checkpoint.
-> Jett's owner total includes nine commits with no recorded model. Ryan's 13 commits are identified by owner in the handoff.
+> Deepseek's total includes 153 commits authored as DeepSeek V4.1, 11 historical commits credited to Deepseek by WitherBlitz, and 14 commits from the documented Phase 1.4 R1 through gate checkpoint.
+> WitherBlitz's owner total includes nine commits with no recorded model. Ral's 13 commits are identified by owner in the handoff.
 
 ## New here?
 
