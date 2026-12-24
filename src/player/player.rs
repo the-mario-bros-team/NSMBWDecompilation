@@ -16691,7 +16691,8 @@ pub unsafe fn d_ac_py_set_press_bg_damage(object: usize, arg2: u32, arg3: u32) -
 /// with no parameter because the register is only moved, never changed.
 pub unsafe fn d_ac_py_ctor(this: usize) {
     let object = this;
-    platform::call0(FUN_800460D0);
+    // observed: `this` is still in r3 at `bl 0x800460D0` (0x801442C8).
+    platform::call1(FUN_800460D0, object as u32);
     platform::write_u32(object + crate::game::layouts::DAcPy::OFFSET_VPTR, W101_VTABLE_80325420 as u32);
     DAcPy::at(object as usize).set_unk_14fc(W101_VTABLE_80325878 as u32);
     DAcPy::at(object as usize).set_unk_1508(0);

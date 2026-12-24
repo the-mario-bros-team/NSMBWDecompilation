@@ -4273,11 +4273,14 @@ pub unsafe fn a1_21_user_data(channel: u32, report: usize, out: usize) {
 /// unused, so they are not reproduced.
 pub unsafe fn parse_dpd_data(
     channel: u32,
-    out: usize,
+    out_slot: usize,
     kind: u32,
     data: usize,
     len: u32,
 ) {
+    // observed: `r4` is the address of the status pointer (`lwz rN,0(r4)`
+    // before every access), not the status itself.
+    let out = platform::read_u32(out_slot) as usize;
     let control = kpad_control(channel);
 
     if WPADControlBlock::at(control).unk_994() != 0 {
@@ -4835,9 +4838,11 @@ pub unsafe fn a1_36_data_type(channel: u32, report: usize, out: usize) {
         (platform::read_u8(report + 1) >> 7) as u32,
     );
 
+    let mut out_slot = crate::platform::GuestLocal::new(out as u32);
+    let slot = (out_slot.as_mut_ptr() as *mut u32) as usize;
     platform::in_frame(0x801E_74C0, || parse_dpd_data(
         channel,
-        out,
+        slot,
         WPADControlBlock::at(control).unk_8cb() as u32,
         report + 3,
         10,
@@ -30276,9 +30281,11 @@ pub unsafe fn decode_accel_dpd_report_801e8700(channel: u32, report: usize, out:
         ),
     );
 
+    let mut out_slot = crate::platform::GuestLocal::new(out as u32);
+    let slot = (out_slot.as_mut_ptr() as *mut u32) as usize;
     platform::in_frame(0x801E_74C0, || parse_dpd_data(
         channel,
-        out,
+        slot,
         WPADControlBlock::at(control).unk_8cb() as u32,
         report + 6,
         12,
@@ -30459,9 +30466,11 @@ pub unsafe fn decode_accel_dpd_ext_report_801e8ee0(channel: u32, report: usize, 
         ),
     );
 
+    let mut out_slot = crate::platform::GuestLocal::new(out as u32);
+    let slot = (out_slot.as_mut_ptr() as *mut u32) as usize;
     platform::in_frame(0x801E_74C0, || parse_dpd_data(
         channel,
-        out,
+        slot,
         WPADControlBlock::at(control).unk_8cb() as u32,
         report + 6,
         10,
