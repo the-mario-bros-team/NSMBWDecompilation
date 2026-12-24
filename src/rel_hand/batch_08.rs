@@ -1462,8 +1462,8 @@ pub unsafe fn create_pipes_80c04d20(this: usize) -> u32 {
     let magic = read_f64(constants + 0x18);
     write_f32(stack + 0xC, x);
     let scale = read_f32(constants + 0xC);
-    let factor = read_f32(constants + 0x10);
     write_f32(this + 0xAC, x);
+    let factor = read_f32(constants + 0x10);
     write_f32(this + 0xB0, y);
     write_f32(this + 0xB4, z);
     write_u32(this + 0xEAC, 0);
@@ -2051,11 +2051,14 @@ pub unsafe fn init_state_ids_80c0d380() {
         let base = base_getter.map(|getter| platform::guest_fn!(platform::rel(getter), fn() -> u32)());
         let id = states + object;
         call2(0x8015_F7C0, id as u32, (data + name) as u32);
+        let mut reordered = [0u32; 9];
+        for (word, from) in reordered.iter_mut().zip([6, 7, 8, 3, 4, 5, 0, 1, 2]) {
+            *word = read_u32(local + from * 4);
+        }
         if base.is_none() {
             write_u32(id, platform::rel(0x80C5_C574u32));
         }
-        for (i, from) in [6, 7, 8, 3, 4, 5, 0, 1, 2].into_iter().enumerate() {
-            let word = read_u32(local + from * 4);
+        for (i, word) in reordered.into_iter().enumerate() {
             write_u32(id + 0xC + i * 4, word);
         }
         let destructor = match base {
@@ -2079,14 +2082,33 @@ pub unsafe fn set_light_params_80c0e9a0(this: usize) -> u32 {
         return this as u32;
     }
     let constants = platform::rel(0x80C5_75F0usize);
-    let light = read_u32(this + 0x754) as usize;
-    write_f32(light + 0x14, read_f32(constants));
-    for i in 0..7usize {
-        let value = read_f32(constants + 4 + i * 4);
-        let light = read_u32(this + 0x754) as usize;
-        write_f32(light + 0x18 + i * 4, value);
-    }
-    read_u32(this + 0x754)
+    let first_light = read_u32(this + 0x754) as usize;
+    write_f32(first_light + 0x14, read_f32(constants));
+    // The order of loads and stores is the original's; the light is re-read before each store.
+    let light = || read_u32(this + 0x754) as usize;
+    let value = |offset: usize| read_f32(constants + offset);
+    let v4 = value(0x4);
+    let target = light();
+    let v8 = value(0x8);
+    write_f32(target + 0x18, v4);
+    let vc = value(0xC);
+    let target = light();
+    let v10 = value(0x10);
+    write_f32(target + 0x1C, v8);
+    let v14 = value(0x14);
+    let target = light();
+    let v18 = value(0x18);
+    write_f32(target + 0x20, vc);
+    let v1c = value(0x1C);
+    let target = light();
+    write_f32(target + 0x24, v10);
+    let target = light();
+    write_f32(target + 0x28, v14);
+    let target = light();
+    write_f32(target + 0x2C, v18);
+    let target = light();
+    write_f32(target + 0x30, v1c);
+    target as u32
 }
 
 /// Sets `+0x114` from the virtual method in slot `+0x4B4`.
