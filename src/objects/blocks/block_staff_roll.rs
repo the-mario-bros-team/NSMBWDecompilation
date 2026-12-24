@@ -741,3 +741,129 @@ pub unsafe fn bind_staff_roll_models_80a22820(this: usize) {
     let _ = call1(FN_80064BF0, (this + DaEnBlockStaffRoll::OFFSET_MODEL_HOLDER_B) as u32);
     let _ = call1(FN_800690E0, (this + 0x698) as u32);
 }
+
+/// State `Wait`, entry: does nothing.
+///
+/// # Original
+/// - Address: `0x80A22EA0` (`d_enemiesNP`), 4 bytes.
+/// - Listing: `tools/disasm-ppc.js`.
+///
+/// # Safety
+/// `this` must be a live actor of this class.
+///
+/// # Confidence
+/// high - read from the listing; not proven by a run.
+pub unsafe fn da_en_block_staff_roll_initialize_state_wait(_this: usize) {
+}
+
+/// State `Wait`, every frame: handles a hit while the word `+0x800` is zero.
+///
+/// # Original
+/// - Address: `0x80A22EC0` (`d_enemiesNP`), 16 bytes.
+/// - Listing: `tools/disasm-ppc.js`.
+///
+/// # Safety
+/// `this` must be a live actor of this class.
+///
+/// # Confidence
+/// high - read from the listing; not proven by a run.
+pub unsafe fn da_en_block_staff_roll_execute_state_wait(this: usize) {
+    if crate::platform::read_u32(this + 0x800) == 0 {
+        bump_staff_roll_block_80a22bd0(this);
+    }
+}
+
+/// State `Wait`, leave: does nothing.
+///
+/// # Original
+/// - Address: `0x80A22EB0` (`d_enemiesNP`), 4 bytes.
+/// - Listing: `tools/disasm-ppc.js`.
+///
+/// # Safety
+/// `this` must be a live actor of this class.
+///
+/// # Confidence
+/// high - read from the listing; not proven by a run.
+pub unsafe fn da_en_block_staff_roll_finalize_state_wait(_this: usize) {
+}
+
+/// Handles a hit on the staff roll block. With the mode word `+0x7F8` zero it
+/// sends a request to the manager at `0x80429E18`, calls `0x800D0470` and
+/// `0x8007F950` and removes the block; otherwise it bumps the block and builds
+/// the item request for `0x80022600`.
+///
+/// # Original
+/// - Address: `0x80A22BD0` (`d_enemiesNP`), 476 bytes.
+/// - Listing: `tools/disasm-ppc.js`.
+///
+/// # Safety
+/// `this` must be a live actor of this class.
+///
+/// # Confidence
+/// medium - calls, constants and offsets are literal; the request layouts are inferred from the stores. Not proven by a run.
+pub unsafe fn bump_staff_roll_block_80a22bd0(this: usize) {
+    let manager = this + 0x394;
+    let get_state = crate::platform::read_u32(crate::platform::read_u32(manager) as usize + 0x28);
+    let current = crate::platform::call1(get_state as usize, manager as u32);
+    let is_same = crate::platform::read_u32(crate::platform::read_u32(current as usize) as usize + 0x14);
+    if crate::platform::call2(is_same as usize, current, crate::platform::rel(0x80B6_F928)) == 0 {
+        return;
+    }
+    let mut mode = crate::platform::call1(0x8002_12C0, this as u32);
+    let owner = crate::platform::call1(0x8016_2590, this as u32) as usize;
+    if crate::platform::read_u32(owner + 0x410) != 0 {
+        mode = 0;
+    }
+    let mode = mode & 0xFF;
+    if mode == 0 {
+        return;
+    }
+
+    if crate::platform::read_u32(this + 0x7F8) == 0 {
+        let offset = crate::platform::read_f32(crate::platform::rel(0x80B2_B7BC));
+        // Two floats, four bytes and a zero halfword.
+        let mut request = crate::platform::GuestLocal::new([0u32; 4]);
+        request[0] = (crate::platform::read_f32(this + 0xAC) - offset).to_bits();
+        request[1] = (offset + crate::platform::read_f32(this + 0xB0)).to_bits();
+        request[2] = u32::from_be_bytes([crate::platform::read_u8(this + 0x68D), 1, 1, crate::platform::read_u8(this + 0x694)]);
+        crate::platform::call2(0x8008_7F40, crate::platform::read_u32(0x8042_9E18), request.as_mut_ptr() as u32);
+        let owner = crate::platform::read_u32(0x8042_A1C8) as usize;
+        crate::platform::call5(
+            0x800D_0470,
+            crate::platform::read_u32(0x8042_9FC8),
+            (this + 0x7C0) as u32,
+            u32::from(crate::platform::read_u8(owner + 0x120E)),
+            3,
+            crate::platform::read_u32(this + 0x7F4),
+        );
+        crate::platform::call1(0x8007_F950, (this + 0x534) as u32);
+        crate::platform::call1(0x8016_2510, this as u32);
+        return;
+    }
+
+    if mode == 1 {
+        crate::platform::call2(
+            crate::platform::read_u32(crate::platform::read_u32(this + 0x60) as usize + crate::game::vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
+            this as u32,
+            0x8035_2AF4,
+        );
+        crate::platform::write_u8(this + 0x68A, 2);
+        crate::platform::write_u8(this + 0x689, 0);
+    } else {
+        crate::platform::call2(
+            crate::platform::read_u32(crate::platform::read_u32(this + 0x60) as usize + crate::game::vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
+            this as u32,
+            0x8035_2B34,
+        );
+        crate::platform::write_u8(this + 0x68A, 1);
+        crate::platform::write_u8(this + 0x689, 1);
+    }
+    check_staff_roll_gate_80a22b50(this);
+    let mut item = crate::platform::GuestLocal::new([0u32; 6]);
+    item[0] = crate::platform::read_u32(this + 0xAC);
+    item[1] = crate::platform::read_u32(this + 0xB0);
+    item[2] = crate::platform::read_u32(this + 0xB4);
+    item[3] = u32::from(crate::platform::read_u8(this + 0x694)) << 24;
+    item[4] = crate::platform::read_u32(this + 0x7F8);
+    crate::platform::call2(0x8002_2600, this as u32, item.as_mut_ptr() as u32);
+}

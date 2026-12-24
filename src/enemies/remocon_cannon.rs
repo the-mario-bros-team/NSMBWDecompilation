@@ -2289,3 +2289,29 @@ pub unsafe fn remocon_cannon_mark_node_position_80af45b0(out: usize, actor: usiz
     );
     call2(M_MTX_MULT_VEC_ZERO, matrix.as_mut_ptr() as u32, out as u32);
 }
+
+/// State `Recover`, entry: sets the speeds `+0xE8..+0xF0`, the frame count
+/// `+0x500` and the turn step `+0x788` (half a turn, `0x8000`, over that count).
+///
+/// # Original
+/// - Address: `0x80AF4350` (`d_enemiesNP`), 88 bytes.
+/// - Listing: `tools/disasm-ppc.js`.
+///
+/// # Safety
+/// `this` must be a live actor of this class.
+///
+/// # Confidence
+/// high - read from the listing; not proven by a run.
+pub unsafe fn da_en_remocon_cannon_initialize_state_recover(this: usize) {
+    let speed = crate::platform::read_f32(crate::platform::rel(0x80B3_1378));
+    let distance = crate::platform::read_f32(crate::platform::rel(0x80B3_13E8));
+    let zero = crate::platform::read_f32(crate::platform::rel(0x80B3_13A0));
+    crate::platform::write_f32(this + 0xE8, zero);
+    crate::platform::write_f32(this + 0xEC, -speed);
+    crate::platform::write_f32(this + 0xF0, zero);
+    let frames = (distance / speed) as i32 as u16;
+    crate::platform::write_u16(this + 0x500, frames);
+    // `divw` leaves an undefined result for a zero count.
+    let step = 0x8000_i32.checked_div(i32::from(frames as i16)).unwrap_or(0);
+    crate::platform::write_u16(this + 0x788, step as u16);
+}

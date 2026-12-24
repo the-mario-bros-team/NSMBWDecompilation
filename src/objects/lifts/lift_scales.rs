@@ -1219,3 +1219,55 @@ pub unsafe fn call_interface_slot_18_806db050(interface: usize, object: u32) -> 
 pub unsafe fn call_interface_slot_24_806db080(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }
+
+/// State `Still`, entry: sets the byte `+0x5BC` to 16 and advances the riders
+/// (tail call of `0x806DA050`).
+///
+/// # Original
+/// - Address: `0x806DA850` (`d_basesNP`), 12 bytes.
+/// - Listing: `tools/disasm-ppc.js`, `0x30` below this address in the ELF.
+///
+/// # Safety
+/// `this` must be a live actor of this class.
+///
+/// # Confidence
+/// high - read from the listing; not proven by a run.
+pub unsafe fn da_lift_scales_initialize_state_still(this: usize) {
+    crate::platform::write_u8(this + 0x5BC, 16);
+    advance_lift_scales_child_phases_806da050(this);
+}
+
+/// State `Release`, entry: tail call of `0x806DA0A0`.
+///
+/// # Original
+/// - Address: `0x806DA940` (`d_basesNP`), 4 bytes.
+/// - Listing: `tools/disasm-ppc.js`, `0x30` below this address in the ELF.
+///
+/// # Safety
+/// `this` must be a live actor of this class.
+///
+/// # Confidence
+/// high - read from the listing; not proven by a run.
+pub unsafe fn da_lift_scales_initialize_state_release(this: usize) {
+    release_lift_scales_children_806da0a0(this);
+}
+
+/// Switches every child in the actor's list to the state at `0x8082DBA8`,
+/// through the state manager each holds at `+0x58C`.
+///
+/// # Original
+/// - Address: `0x806DA0A0` (`d_basesNP`), 104 bytes.
+/// - Listing: `tools/disasm-ppc.js`, `0x30` below this address in the ELF.
+///
+/// # Safety
+/// `this` must be a live actor of this class.
+///
+/// # Confidence
+/// high - read from the listing; not proven by a run.
+pub unsafe fn release_lift_scales_children_806da0a0(this: usize) {
+    let mut node = crate::platform::call1(0x8016_25B0, this as u32) as usize;
+    while node != 0 {
+        vmethod1(node + 0x58C, 0x18, crate::platform::rel(0x8082_DBA8));
+        node = crate::platform::call1(0x8016_25D0, node as u32) as usize;
+    }
+}

@@ -3383,3 +3383,18 @@ pub unsafe fn fire_snake_aim_halo_at_player_80a584e0(this: usize) {
     snake.set_unk_782((read_f32(crate::platform::rel(HALO_RADIUS_F32)) * cosine) as i32 as i16);
     snake.set_unk_780((read_f32(crate::platform::rel(HALO_RADIUS_NEG_F32)) * sine) as i32 as i16);
 }
+
+/// State `SmallMoveEd`, entry: tail call of `0x80A59890`.
+///
+/// # Original
+/// - Address: `0x80A59EE0` (`d_enemiesNP`), 4 bytes.
+/// - Listing: `tools/disasm-ppc.js`.
+///
+/// # Safety
+/// `this` must be a live actor of this class.
+///
+/// # Confidence
+/// high - read from the listing; not proven by a run.
+pub unsafe fn da_en_fire_snake_initialize_state_small_move_ed(this: usize) {
+    da_en_fire_snake_initialize_state_move_ed(this);
+}

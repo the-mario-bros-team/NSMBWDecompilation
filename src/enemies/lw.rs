@@ -570,3 +570,37 @@ pub unsafe fn s_f_state_id_da_en_lw_execute_state(interface: usize, object: u32)
 pub unsafe fn s_f_state_id_da_en_lw_finalize_state(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }
+
+/// State `Move`, entry: clears the halfword `+0x104`, then tail calls
+/// `0x806E3F70`.
+///
+/// # Original
+/// - Address: `0x806E4100` (`d_basesNP`), 12 bytes.
+/// - Listing: `tools/disasm-ppc.js`, `0x30` below this address in the ELF.
+///
+/// # Safety
+/// `this` must be a live actor of this class.
+///
+/// # Confidence
+/// high - read from the listing; not proven by a run.
+pub unsafe fn da_en_lw_initialize_state_move(this: usize) {
+    crate::platform::write_u16(this + 0x104, 0);
+    start_lw_records_806e3f70(this);
+}
+
+/// Calls `0x800DAE80` on each of the four `0x60`-byte records from `+0x5F0`.
+///
+/// # Original
+/// - Address: `0x806E3F70` (`d_basesNP`), 72 bytes.
+/// - Listing: `tools/disasm-ppc.js`, `0x30` below this address in the ELF.
+///
+/// # Safety
+/// `this` must be a live actor of this class.
+///
+/// # Confidence
+/// high - read from the listing; not proven by a run.
+pub unsafe fn start_lw_records_806e3f70(this: usize) {
+    for record in 0..4 {
+        crate::platform::call1(0x800D_AE80, (this + 0x5F0 + record * 0x60) as u32);
+    }
+}

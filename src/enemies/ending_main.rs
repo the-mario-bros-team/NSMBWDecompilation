@@ -566,3 +566,20 @@ pub unsafe fn s_f_state_id_da_ending_main_execute_state(interface: usize, object
 pub unsafe fn s_f_state_id_da_ending_main_finalize_state(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }
+
+/// State `DemoStartWait`, entry: loads the timer `+0x3FC` from the constant at
+/// `0x807D0528`, truncated to an integer.
+///
+/// # Original
+/// - Address: `0x807A5AE0` (`d_basesNP`), 36 bytes.
+/// - Listing: `tools/disasm-ppc.js`, `0x30` below this address in the ELF.
+///
+/// # Safety
+/// `this` must be a live actor of this class.
+///
+/// # Confidence
+/// high - read from the listing; not proven by a run.
+pub unsafe fn da_ending_main_initialize_state_demo_start_wait(this: usize) {
+    let frames = crate::platform::read_f32(crate::platform::rel(0x807D_0528));
+    crate::platform::write_u32(this + 0x3FC, frames as i32 as u32);
+}

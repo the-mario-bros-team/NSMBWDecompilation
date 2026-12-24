@@ -1821,3 +1821,18 @@ pub unsafe fn call_interface_slot_18_806a1560(interface: usize, object: u32) -> 
 pub unsafe fn call_interface_slot_24_806a1590(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }
+
+/// State `Bombard`, entry: tail call of `0x8069E9B0`.
+///
+/// # Original
+/// - Address: `0x8069FEA0` (`d_basesNP`), 4 bytes.
+/// - Listing: `tools/disasm-ppc.js`, `0x30` below this address in the ELF.
+///
+/// # Safety
+/// `this` must be a live actor of this class.
+///
+/// # Confidence
+/// high - read from the listing; not proven by a run.
+pub unsafe fn da_jr_clown_c_initialize_state_bombard(this: usize) {
+    spawn_0x130_actor_8069e9b0(this);
+}

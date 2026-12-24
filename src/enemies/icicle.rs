@@ -973,3 +973,61 @@ pub unsafe fn s_f_state_id_da_en_icicle_execute_state(param_1: u32, param_2: u32
 pub unsafe fn s_f_state_id_da_en_icicle_finalize_state(param_1: u32, param_2: u32) {
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }
+
+/// State `DownMove`, entry: clears the speeds, loads the gravity `+0xF8` and
+/// `+0x114`, and starts animation 1.
+///
+/// # Original
+/// - Address: `0x80A7EDD0` (`d_enemiesNP`), 60 bytes.
+/// - Listing: `tools/disasm-ppc.js`.
+///
+/// # Safety
+/// `this` must be a live actor of this class.
+///
+/// # Confidence
+/// high - read from the listing; not proven by a run.
+pub unsafe fn da_en_icicle_initialize_state_down_move(this: usize) {
+    let zero = crate::platform::read_f32(crate::platform::rel(0x80B2_E24C));
+    let gravity = crate::platform::read_f32(crate::platform::rel(0x80B2_E288));
+    let limit = crate::platform::read_f32(crate::platform::rel(0x80B2_E28C));
+    crate::platform::write_f32(this + 0x608, zero);
+    crate::platform::write_f32(this + 0xE8, zero);
+    crate::platform::write_f32(this + 0xEC, zero);
+    crate::platform::write_f32(this + 0xF0, zero);
+    crate::platform::write_f32(this + 0xF4, zero);
+    crate::platform::write_f32(this + 0xF8, gravity);
+    crate::platform::write_f32(this + 0xFC, zero);
+    crate::platform::write_f32(this + 0x114, limit);
+    set_icicle_animation_80a7e570(this, 1);
+}
+
+/// Starts animation `mode`: looks the name up in the resource at `+0x544` (the
+/// table depends on whether `+0x610` is zero), binds it to the model at `+0x588`
+/// and stores `mode` in `+0x620`.
+///
+/// # Original
+/// - Address: `0x80A7E570` (`d_enemiesNP`), 192 bytes.
+/// - Listing: `tools/disasm-ppc.js`.
+///
+/// # Safety
+/// `this` must be a live actor of this class.
+///
+/// # Confidence
+/// medium - calls, tables and offsets are literal; the animation roles are inferred. Not proven by a run.
+pub unsafe fn set_icicle_animation_80a7e570(this: usize, mode: u32) {
+    let index = mode as usize * 4;
+    let names: usize = if crate::platform::read_u32(this + 0x610) == 0 {
+        crate::platform::rel(0x80B4_D1E0)
+    } else {
+        crate::platform::rel(0x80B4_D1F8)
+    };
+    let name = crate::platform::read_u32(names + index);
+    let mut resource = crate::platform::GuestLocal::new(crate::platform::call2(0x8023_A0B0, (this + 0x544) as u32, name));
+    let setting = crate::platform::read_u32(crate::platform::rel(0x80B2_E268usize) + index);
+    crate::platform::call4(0x8016_51F0, (this + 0x588) as u32, (this + 0x548) as u32, resource.as_mut_ptr() as u32, setting);
+    let rate = crate::platform::read_f32(crate::platform::rel(0x80B2_E248));
+    crate::game::bases::call_f32_u32x2(0x8016_9F80, rate, (this + 0x548) as u32, (this + 0x588) as u32);
+    let rate = crate::platform::read_f32(crate::platform::rel(0x80B2_E248));
+    crate::game::bases::call_f32_u32x2(0x8016_80E0, rate, (this + 0x588) as u32, 0);
+    crate::platform::write_u32(this + 0x620, mode);
+}

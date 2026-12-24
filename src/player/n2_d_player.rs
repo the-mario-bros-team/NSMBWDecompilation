@@ -1778,3 +1778,96 @@ pub unsafe fn destroy_state_object_8075a5a0(state: usize, free: i32) -> usize {
     }
     state
 }
+
+/// State `InitialSetup`, entry: does nothing.
+///
+/// # Original
+/// - Address: `0x80758680` (`d_basesNP`), 4 bytes.
+/// - Listing: `tools/disasm-ppc.js`, `0x30` below this address in the ELF.
+///
+/// # Safety
+/// `this` must be a live actor of this class.
+///
+/// # Confidence
+/// high - read from the listing; not proven by a run.
+pub unsafe fn da2_d_player_initialize_state_initial_setup(_this: usize) {
+}
+
+/// State `InitialSetup`, every frame: clears the byte `+0x269` and switches the
+/// state manager at `+0x12C` to the state at `0x80832300`.
+///
+/// # Original
+/// - Address: `0x80758690` (`d_basesNP`), 32 bytes.
+/// - Listing: `tools/disasm-ppc.js`, `0x30` below this address in the ELF.
+///
+/// # Safety
+/// `this` must be a live actor of this class.
+///
+/// # Confidence
+/// high - read from the listing; not proven by a run.
+pub unsafe fn da2_d_player_execute_state_initial_setup(this: usize) {
+    crate::platform::write_u8(this + 0x269, 0);
+    vmethod1(this + 0x12C, 0x18, crate::platform::rel(0x8083_2300));
+}
+
+/// State `InitialSetup`, leave: tail call of `0x80758580`.
+///
+/// # Original
+/// - Address: `0x807586B0` (`d_basesNP`), 4 bytes.
+/// - Listing: `tools/disasm-ppc.js`, `0x30` below this address in the ELF.
+///
+/// # Safety
+/// `this` must be a live actor of this class.
+///
+/// # Confidence
+/// high - read from the listing; not proven by a run.
+pub unsafe fn da2_d_player_finalize_state_initial_setup(this: usize) {
+    reset_2d_player_model_80758580(this);
+}
+
+/// Restarts the model: calls slot `+0x5C` of the object at `[+0x128]+4`, loads
+/// the three floats from `+0x24C`, reads the value for the kind in `+0x04` from
+/// the table at `0x80354E70` into `+0x238` and passes it to slot `+0x30`. For
+/// kinds flagged in the table at `0x80354E80` it also calls slots `+0x40` and
+/// `+0x48`.
+///
+/// # Original
+/// - Address: `0x80758580` (`d_basesNP`), 244 bytes.
+/// - Listing: `tools/disasm-ppc.js`, `0x30` below this address in the ELF.
+///
+/// # Safety
+/// `this` must be a live actor of this class.
+///
+/// # Confidence
+/// medium - calls, constants and offsets are literal; what the slots do is inferred. Not proven by a run.
+pub unsafe fn reset_2d_player_model_80758580(this: usize) {
+    let one = crate::platform::read_f32(crate::platform::rel(0x807C_EA58));
+    let second = crate::platform::read_f32(crate::platform::rel(0x807C_EA90));
+    let third = crate::platform::read_f32(crate::platform::rel(0x807C_EA94));
+    let start = crate::platform::read_f32(crate::platform::rel(0x807C_EA5C));
+    let holder = crate::platform::read_u32(this + 0x128) as usize;
+    crate::platform::write_f32(this + 0x220, one);
+    crate::platform::write_f32(this + 0x224, one);
+    crate::platform::write_f32(this + 0x228, one);
+    let object = crate::platform::read_u32(holder + 4) as usize;
+    let method = crate::platform::read_u32(crate::platform::read_u32(object) as usize + 0x5C) as usize;
+    crate::game::bases::call_f32x3_u32x2(method, second, third, start, object as u32, 0);
+
+    let zero = crate::platform::read_f32(crate::platform::rel(0x807C_EA5C));
+    let kind = (crate::platform::read_u32(this + 0x4) as usize & 0xF) * 4;
+    crate::platform::write_f32(this + 0x24C, zero);
+    let holder = crate::platform::read_u32(this + 0x128) as usize;
+    crate::platform::write_f32(this + 0x258, zero);
+    crate::platform::write_f32(this + 0x25C, zero);
+    let value = crate::platform::read_u32(0x8035_4E70 + kind);
+    crate::platform::write_u32(this + 0x238, value);
+    let object = crate::platform::read_u32(holder + 4) as usize;
+    crate::platform::call2(crate::platform::read_u32(crate::platform::read_u32(object) as usize + 0x30) as usize, object as u32, value);
+
+    if crate::platform::read_u32(0x8035_4E80 + kind) & 1 != 0 {
+        for slot in [0x40, 0x48] {
+            let object = crate::platform::read_u32(crate::platform::read_u32(this + 0x128) as usize + 4) as usize;
+            crate::platform::call1(crate::platform::read_u32(crate::platform::read_u32(object) as usize + slot) as usize, object as u32);
+        }
+    }
+}
