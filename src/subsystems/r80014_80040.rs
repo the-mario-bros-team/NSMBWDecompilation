@@ -8019,7 +8019,7 @@ pub unsafe fn da_en_togezo_base_finalize_state_pipo(this: usize) {
 pub unsafe fn da_en_togezo_base_initialize_state_change_pipo(this: usize) {
     let obj8003ed70 = Obj8003ed70::at(this);
     obj8003ed70.set_unk_884(0x8000);
-    obj8003ed70.set_unk_f4(0.0625);
+    obj8003ed70.set_unk_f4(0.0);
 }
 
 /// Initialises the `0x77C` state record from the `+0x348` band index, unless

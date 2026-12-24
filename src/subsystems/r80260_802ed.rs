@@ -15399,7 +15399,7 @@ pub unsafe fn dispatch_masked_config_80274ea0(this: usize, a: u32, config: u32, 
     let config = config as usize;
     let flags = Obj80274ea0Config::at(config).flags();
     let mut mask: u32 = 31;
-    if flags & 0x01 == 0 {
+    if flags & 0x01 != 0 {
         mask = 30;
     }
     if flags & 0x02 != 0 {

@@ -903,7 +903,7 @@ pub unsafe fn destroy_state_object_80672cc0(state: usize, free: i32) -> usize {
 /// # Confidence
 /// high - the body is a single address return.
 pub unsafe fn get_static_8082ce04_80672d20() -> u32 {
-    crate::platform::rel(0x8082_CE04)
+    crate::platform::rel(0x8082_CC04)
 }
 
 /// Returns the `daCastleLemmyBall_c` shared data block at `0x8082CC04`.

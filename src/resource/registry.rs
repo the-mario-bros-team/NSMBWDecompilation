@@ -17494,7 +17494,8 @@ pub unsafe fn c_lib_target_angle_x(from: usize, to: usize) -> u32 {
 /// high - the bias, the `f32` rounding and the truncation are all literal.
 pub unsafe fn c_m_rnd_int(value: u32) -> i32 {
     let rate = c_random_get_random_f_by_asm(G_80161380_TARGET) as f64;
-    ((value as f32) as f64 * rate) as i32
+    // Signed conversion, and the product rounds to single (0x801613DC).
+    ((value as i32 as f32) as f64 * rate) as f32 as i32
 }
 
 /// Scales a float by the shared random rate.

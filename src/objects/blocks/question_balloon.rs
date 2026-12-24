@@ -978,7 +978,7 @@ pub unsafe fn fly_ydisp_check(object: usize, flag: usize) -> u32 {
     if mode != 0 && flag != 0 && correction == read_f32(R2_5D10_ZERO) {
         DBaseActor::at(object).speed().set_y(-turn);
     }
-    if mode == 0 {
+    if mode != 0 {
         1
     } else {
         0
