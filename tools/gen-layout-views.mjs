@@ -197,9 +197,14 @@ for (const c of classes) {
 
 // per-class size/offset tests
 src += '#[cfg(test)]\nmod tests {\n    use super::*;\n';
+// Two class names can snake-case to the same test name; the later one gets `_view`.
+const taken = new Set();
 for (const c of classes) {
   const s = structIdent(c.name);
-  src += `\n    #[test]\n    fn ${snake(c.name)}_layout() {\n`;
+  let name = `${snake(c.name)}_layout`;
+  if (taken.has(name)) name = `${snake(c.name)}_view_layout`;
+  taken.add(name);
+  src += `\n    #[test]\n    fn ${name}() {\n`;
   if (c.size != null) src += `        assert_eq!(${s}::SIZE, 0x${c.size.toString(16)});\n`;
   for (const f of c.fields) {
     if (f.type === 'pad' || f.type === 'vptr') continue;
