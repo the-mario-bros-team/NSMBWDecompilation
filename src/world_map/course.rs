@@ -161,7 +161,8 @@ pub unsafe fn call_member_1a8_slot_14_80760b50(door: usize) -> u32 {
     1
 }
 
-/// Loads the `cobCourse` model and selects the door's animation variant.
+/// Loads the model of a world-map course point (`cobCourse`) and its colour
+/// animations.
 ///
 /// # Original
 /// - Ghidra: `FUN_80760B90` at `0x80760B90` (932 bytes)
@@ -169,7 +170,7 @@ pub unsafe fn call_member_1a8_slot_14_80760b50(door: usize) -> u32 {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80760b90_FUN_80760b90.c`
 ///
 /// # Arguments
-/// - `door`: the door object; the receiver is hidden behind `0x802DCD6C`.
+/// - `door`: the course point object; the receiver is hidden behind `0x802DCD6C`.
 ///
 /// # Returns
 /// Nothing.
@@ -583,7 +584,8 @@ pub unsafe fn handle_course_node_cut_80761040(door: usize, event: i32, flag: i32
     }
 }
 
-/// Switches the door to one of its three animation slots.
+/// Changes the colour animation of a course point on the map (animation, speed and
+/// frame).
 ///
 /// # Original
 /// - Ghidra: `FUN_80761260` at `0x80761260` (168 bytes)
@@ -594,7 +596,7 @@ pub unsafe fn handle_course_node_cut_80761040(door: usize, event: i32, flag: i32
 /// # Arguments
 /// - `rate`: first clip rate.
 /// - `start`: second clip rate.
-/// - `door`: the door object; part `+0x1A8`, slot array `+0x1B4`.
+/// - `door`: the course point object; part `+0x1A8`, slot array `+0x1B4`.
 /// - `slot`: slot index (`0..2`), also stored in `+0x238`.
 ///
 /// # Returns

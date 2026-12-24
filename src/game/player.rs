@@ -1383,7 +1383,8 @@ pub(crate) unsafe fn call_move_f32(value: usize, target: f32, step: f32) {
 // 0x8004C0D0 - copy the pose block selected by the model variant
 // ---------------------------------------------------------------------------
 
-/// Copies one of six four-float pose blocks into caller storage.
+/// Turn-around tuning: copies one of six four-float rows into caller storage,
+/// chosen by the kind of ground (`0x8004BF00`) and by virtual slot `+0x3D4`.
 ///
 /// The model variant comes from the actor's vtable `+0x3D4`; a non-zero value
 /// adds `0x10` to the block address. The pose state from [`da_pl_base_get_power_change_type`] then

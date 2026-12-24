@@ -1245,7 +1245,7 @@ pub unsafe fn pausewindow_wait_close_animation(pausewindow: usize) {
 // Wm_2d_* display effects
 // ===========================================================================
 
-/// Fills the 15-word effect transform used by the `Wm_2d_*` spawn calls.
+/// The 1-Up effect at a player's lives counter.
 ///
 /// The source object holds a 3x4 matrix at `+0x84..+0xB0`. The original
 /// copies three position words (two matrix words plus one SDA2 constant) and
@@ -2846,7 +2846,7 @@ unsafe fn hud_set_pane_visible(pane: u32, visible: bool) {
     pane_set_flag0(pane, visible);
 }
 
-/// Saves one pane's position into the HUD record and applies the shared colour.
+/// Darkens the panes of one player's counter (colour `160` of `255`).
 ///
 /// # Original
 /// Host-side factoring of the three identical blocks in `0x80159250`
@@ -3411,7 +3411,7 @@ pub unsafe fn gamescene_hud_hit_test(hud: usize) {
     }
 }
 
-/// Steps the three counter values and their pane animation frames.
+/// Fades the three counters see-through (down to `70` of `255`) and back.
 ///
 /// # Original
 /// - Ghidra: `FUN_80158a90` at `0x80158A90` (436 bytes)
@@ -4149,7 +4149,8 @@ pub unsafe fn cursor_selection_active() -> u8 {
     selection_view.unk_26d()
 }
 
-/// Stores a new cursor target and its "valid" byte.
+/// Pole and rope contact: takes hold of the given pole or rope (stores it and its
+/// "valid" byte).
 ///
 /// # Original
 /// - Ghidra: `FUN_800d1500` at `0x800D1500` (12 bytes)
@@ -4176,8 +4177,8 @@ pub unsafe fn cursor_set_target(cursor: usize, target: u32, flag: u8) {
     write_byte(cursor, 0x2B, flag);
 }
 
-/// Picks the first unvisited list target accepted by `0x800D16B0` and latches
-/// its position.
+/// Pole and rope contact: walks the list and takes the first pole or rope that
+/// `0x800D16B0` accepts, latching the position.
 ///
 /// In plain English: when the cursor has no target yet, walk the list at
 /// [`G_CURSOR_LIST`]; the first node that is not the previously used node and
@@ -4270,7 +4271,8 @@ pub unsafe fn cursor_acquire_target(cursor: usize, arg: u32) -> u32 {
     0
 }
 
-/// Ages the cursor's two debounce counters.
+/// Pole and rope contact: counts down the wait after letting go, before the same
+/// pole can be held again.
 ///
 /// In plain English: decrement the lock timer at `+0x2D`; when it reaches zero
 /// drop the previous target at `+0x10`. If a target is present, tick the
@@ -4318,7 +4320,8 @@ pub unsafe fn cursor_tick_lock(cursor: usize) {
     cursor_view.set_unk_28(2);
 }
 
-/// Starts the target-tracking animation and publishes its phase byte.
+/// Pole and rope contact: moves along the held pole or rope and stores the result
+/// byte.
 ///
 /// In plain English: with no target the call is a success (`1`) and nothing is
 /// written. With a target, reset the lock timer to `0x1E`, copy `+0x2E` into
@@ -5222,7 +5225,8 @@ unsafe fn call_f64_u32_u32(addr: usize, a: f64, b: u32, c: u32) -> u32 {
 // 0x800D2270..0x800D2510 - cursor value helpers
 // ---------------------------------------------------------------------------
 
-/// Returns the value of the object under the pause cursor.
+/// Pole and rope contact: angle of the rope at the place that is held (`0` when
+/// nothing is held).
 ///
 /// In plain English: a target in mode 1..3 is a table of floats and a parallel
 /// table of signed halfwords. Walk backwards from the current index while the
@@ -5471,7 +5475,7 @@ pub unsafe fn water_effect_update(element: usize) {
     }
 }
 
-/// Constructs the `Wm_mr_water*` actor base.
+/// Constructs the player model (Mario, Luigi and the Toads).
 ///
 /// In plain English: run the base constructor with `mode`, install the actor
 /// vtable, then build the two embedded animation sub-objects at `+0x218` and
@@ -5690,7 +5694,8 @@ pub unsafe fn water_actor_release(actor: usize, free: i32) -> usize {
     actor
 }
 
-/// Updates the actor's four 0x80-byte nodes and the shared sub-object.
+/// Initialises the player model: installs the node callbacks on the four body
+/// models and on one head model.
 ///
 /// In plain English: bind each of the four nodes at `+0x468` to the table at
 /// `+0x794`, bind the object at `+0x5A8` to `+0x79C`, then refresh the model
@@ -5870,7 +5875,7 @@ pub unsafe fn water_actor_apply_animation(
     let _ = vcall1(receiver, 0x18, handle_for_vcall as u32);
 }
 
-/// Changes the actor's animation state.
+/// Changes the player's face animation.
 ///
 /// In plain English: when the requested state differs from `+0x170`, store
 /// it, resolve the state's name from the 0x10-byte table at `0x802F1250`,
@@ -7488,7 +7493,8 @@ pub unsafe fn d_remocon_mng_d_connect_execute_state_setup(slot: usize) {
     }
 }
 
-/// Stops one slot's route when its route flag is set.
+/// Turns the rumble switch of a remote off: when it was on, stops the rumble of
+/// that controller, then clears `+0x55`.
 ///
 /// In plain English: when byte `+0x55` is set, run
 /// `0x802BC9C0(view)`; then clear byte `+0x55` either way.
@@ -8186,7 +8192,7 @@ pub unsafe fn d_py_mdl_mng_destroy(node: usize, free_flag: i32) -> usize {
     node
 }
 
-/// Applies a per-player scale matrix to one node wrapper's actor.
+/// Scales one player model by the factor for its power-up size (`+0x152`).
 ///
 /// In plain English: mark the wrapper ready, read the scale of the actor's
 /// player from the `0x80370DA8` table, build a uniform scale matrix from it,
@@ -8363,7 +8369,7 @@ pub unsafe fn d_player_orchestra_init(object: usize, mode: u32) {
 // mirror those fields into the saved copy at object `+0x84..+0x90`.
 // ---------------------------------------------------------------------------
 
-/// Publishes the single spin-jump counter object.
+/// Constructs the P Switch manager and publishes it.
 ///
 /// In plain English: install the `0x80318C30` vtable and store the object in
 /// the global at `r13 - 0x5880`.
@@ -10523,7 +10529,7 @@ pub unsafe fn d_rc_get_circle_ydiff(a: f64, b: f64) -> f64 {
     result
 }
 
-/// Marks the wave-38 menu slot as routed.
+/// Turns the rumble switch of a remote on (`+0x55 = 1`).
 ///
 /// In plain English: set the byte at `+0x55`, the route flag of one slot of the
 /// `r13 - 0x5658` container.
@@ -12217,7 +12223,7 @@ pub unsafe fn d_py_mdl_base_set_rate(object: usize, rate: f32) {
     }
 }
 
-/// Releases the actor owned by a wrapper.
+/// Creates the model object for a character and stores it at `+0x04`.
 ///
 /// In plain English: pass the wrapper's `+0x04` actor pointer to
 /// `0x800D5580`.
@@ -12534,7 +12540,7 @@ pub unsafe fn s_f_state_id_destroy(object: usize, free_flag: i32) -> usize {
     object
 }
 
-/// Advances or rewinds the course-cursor frame counter by one.
+/// Lift path: moves on to the next or previous point, updating `+0x20`.
 ///
 /// In plain English: with the direction byte at `+0x2A` clear, increment the
 /// frame at `+0x20`; when it reaches the frame count at `+0x1C`, either stop on
@@ -12659,7 +12665,7 @@ pub unsafe fn d_rail_calc_target_pos(state: usize) {
     write_word(state, 0x2C, 8);
 }
 
-/// Steps the cursor along its frame table.
+/// Moves a lift one step along its path.
 ///
 /// In plain English: clear the output halfword at `+0x28`, and when a table is
 /// present and no pending frame is active, translate the position at `+0x10`
@@ -14707,7 +14713,8 @@ pub unsafe fn d_obj_block_mng_all_do_delete() {
     }
 }
 
-/// Rebuilds the two layout nodes of one course marker.
+/// Recalculates the player model: body matrix, then the head attached to the face
+/// joint.
 ///
 /// In plain English: after the shared marker update, reset `+0x208`, copy the
 /// `+0xD8` transform into the layout node, build a translation from the three
@@ -15000,7 +15007,7 @@ pub unsafe fn d_player_mdl_set_personal_anm(
     0
 }
 
-/// Applies a named animation to every entry of one archive.
+/// Swaps the light texture of every material in a model (the moving star picture).
 ///
 /// In plain English: build a lookup key for `owner`, take its `+0x04`
 /// interface, query slot `+0x08` with the local tag, then walk every entry of
@@ -15739,7 +15746,7 @@ unsafe fn w93_register_state(
     let _ = platform::call3(FN_802DC780, state as u32, handler, support as u32);
 }
 
-/// Applies the first per-player pad effect record to one display object.
+/// Starts a quake: a shaking picture and, for a player, rumble on the remote.
 ///
 /// In plain English: when the "route" bit is set and the player slot is valid,
 /// fire `0x802BC9A0` with the effect pair and the slot's view; when the
@@ -17303,7 +17310,7 @@ pub unsafe fn da_yoshi_set_eat_glup_down_call(scene: usize, target: usize) -> u3
 // Wave 95, cluster B: the scene state handlers of `0x80151320..0x80152B30`
 // ---------------------------------------------------------------------------
 
-/// Plays the pad effect of the current route when no owner is present.
+/// Yoshi is hit: unless he is safe, applies the damage and rumbles. Returns `0`.
 ///
 /// In plain English: when the scene's `+0x60` slot `+0x3F0` reports no owner,
 /// ask slot `+0x450` whether the incoming pair is accepted; if it is, play the
@@ -18790,7 +18797,7 @@ pub unsafe fn d_player_mdl_calc_blend_rate(this: usize) {
     }
 }
 
-/// Spawns the star-sprite and tail effects of one marker.
+/// Star power effect on a player model: sparkles at the model and a tail.
 ///
 /// In plain English: when `+0x17C` bit `0x200` is set, pick the scale of the
 /// current route byte (`0`, `3` or the default), scale the `+0x144..+0x14C`
@@ -18910,7 +18917,7 @@ pub unsafe fn d_player_mdl_set_star_effect(this: usize) {
     }
 }
 
-/// Rebuilds the marker's orientation and position matrices.
+/// Builds the player model's matrices from position, angle and scale.
 ///
 /// In plain English: when the `+0x180` mode is non-zero, copy the input scale
 /// into `+0x144..+0x14C`; then choose the state-dependent height and y offset,
@@ -19119,7 +19126,8 @@ pub unsafe fn d_py_mdl_base_set_base_mtx(
     }
 }
 
-/// Changes the marker's state and runs the per-state effect dispatch.
+/// Starts a body animation of the player model; the face follows the animation
+/// table.
 ///
 /// In plain English: when the route byte is `3` and the requested mode is `6`,
 /// dispatch `0x5C` with the `0x80370E68` float instead of changing state.
@@ -19566,7 +19574,8 @@ pub unsafe fn d_py_mdl_base_set_link_anm(
     f(object as u32, mode, blend_duration);
 }
 
-/// Builds and submits the 0x80-byte view command packet.
+/// Returns a random number made from the console's clock and controller values
+/// through a CRC32.
 ///
 /// In plain English: zero the 0x80-byte buffer, store the `0x801B5F80` header
 /// pair at `+0x00`, construct the 24-byte record at `+0x08`, then fill four
@@ -22748,7 +22757,7 @@ const W106_FN_8005FD20: usize = 0x8005_FD20;
 // model of a paired-single `psq_l`/`psq_st` save and is omitted, as in the
 // wave-105 and wave-106 bodies.
 
-/// Rebuilds the four 2-D effect transforms from the four view objects.
+/// Once a frame, updates the on-screen pointer of the four remotes.
 ///
 /// In plain English: for each of the four view objects at `0x80377C88`, ask
 /// `0x802BC8F0` whether it is live. A live view contributes its two position
@@ -23240,7 +23249,7 @@ pub unsafe fn d_pole_rope_revise_pos(context: usize) {
     }
 }
 
-/// Builds the four-player star-colour layout and its animation handles.
+/// Loads the body and head models of one player's model, with their animations.
 ///
 /// In plain English: for each of the four player rows, resolve the two star
 /// handles (`+0x8` and `+0x18` of the row table) through `0x80239E30`, build
@@ -26927,8 +26936,8 @@ pub unsafe fn acquire_slot_handle_800ddea0(this: usize, heap: u32, name: u32) ->
 // 0x800D8A80 - reset the secondary marker and release the four slot views
 // ---------------------------------------------------------------------------
 
-/// Clears the marker word at `+0x14`, then releases the view of each of the
-/// four player slots through `0x802BC9C0`.
+/// Ends the shaking picture (`+0x14`) and stops the rumble of all four players'
+/// remotes.
 ///
 /// The slot pointers are read at `0x8042A028 + 4 + i*4`, i.e. slots `1..4` of
 /// the five-word player array; each slot's `+4` word indexes the

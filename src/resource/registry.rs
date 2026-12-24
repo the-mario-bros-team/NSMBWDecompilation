@@ -9204,7 +9204,8 @@ pub unsafe fn m3d_mdl_destroy(this: usize, count: i32) -> usize {
     this
 }
 
-/// Sets a two-state flag on the object at `+4`.
+/// Calculates a model and its animation (`scnLeaf`), passing through two progress
+/// states.
 ///
 /// # Original
 /// - Ghidra: `FUN_8016a1a0` at `0x8016a1a0` (120 bytes)
@@ -21836,7 +21837,7 @@ unsafe fn register_module_file_fail(this: usize) -> u32 {
 /// the address and the argument count observed in the body.
 const W292_FN_8016A0F0: usize = 0x8016_A0F0;
 
-/// Sets holder state `4` and switches the `+4` object to mode `3`.
+/// Calculates a model's moving vertices, passing through progress states.
 ///
 /// Runs `0x8016A0F0(this, 4, 0)`, calls virtual `+0xC` of the `+4` object
 /// with `(object, 3, 0, 0)`, then - when `flag == 0` - runs

@@ -51,7 +51,8 @@ pub unsafe fn d_enemy_mng_get_no_get_item_timer(_first: usize, index: u32) -> u3
 // 0x800A74C0
 // ---------------------------------------------------------------------------
 
-/// Submits effect `0xDD` at a three-float position.
+/// Creates a bubble (actor `0xDD`), for a player or an item, at a three-float
+/// position.
 ///
 /// The position is copied into a stack triple. When `kind` is zero the first
 /// two components come from `0.0f` constants (`0x8042C3C0`/`0x8042C3BC`);

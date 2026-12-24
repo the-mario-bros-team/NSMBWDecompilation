@@ -16,7 +16,9 @@ mod from_stage {
     use crate::game::stage::*;
 
 
-/// Builds a dDyl resource path from a source name.
+/// Builds an effect name for several players: with 2, 3 or 4 players the `Wm_xx`
+/// name gets the prefix `Wm_01_`, `Wm_02_` or `Wm_03_` in place of `Wm_`; with one
+/// player it is copied unchanged.
 ///
 /// The destination is first filled with `strncpy(dst, src, 0x1E)`. In game
 /// modes 2, 3 and 4 the first six bytes are replaced by `"Wm_01_"`, `"Wm_02_"`
@@ -69,7 +71,8 @@ pub unsafe fn ddyl_path_build(src: usize, dst: usize) {
     }
 }
 
-/// Builds a path and forwards it to the dDyl loader with four options.
+/// Creates an effect under its multiplayer name: builds the name, then calls the
+/// effect creation at `0x8016C890` with the four options.
 ///
 /// # Original
 /// - Ghidra: `FUN_8008f9f0` at `0x8008F9F0` (108 bytes)
@@ -181,7 +184,8 @@ pub unsafe fn ddyl_path_vtable_call_b(
     );
 }
 
-/// Makes `path_id` current and runs the dDyl loader on four options.
+/// Creates an effect for a player: keeps the player number at `r13-0x83B8` for the
+/// length of the call to `0x8016C890`, then sets it back to `-1`.
 ///
 /// # Original
 /// - Ghidra: `FUN_8008fb60` at `0x8008FB60` (64 bytes)
@@ -207,7 +211,8 @@ pub unsafe fn ddyl_loader_call(path_id: u32, a2: u32, a3: u32, a4: u32, a5: u32,
     write_u32(G_DDYL_CURRENT_PATH, 0xffff_ffff);
 }
 
-/// Makes `path_id` current and invokes `owner`'s `+0xA0` virtual method.
+/// Starts or keeps a player's held effect: keeps the player number set while
+/// calling virtual slot `+0xA0` of the effect object.
 ///
 /// # Original
 /// - Ghidra: `FUN_8008fba0` at `0x8008FBA0` (80 bytes)
@@ -240,7 +245,8 @@ pub unsafe fn ddyl_loader_vtable_call(
     write_u32(G_DDYL_CURRENT_PATH, 0xffff_ffff);
 }
 
-/// Twin of [`ddyl_loader_vtable_call`] at a separate entry address.
+/// Starts an effect that follows a player: like [`ddyl_loader_vtable_call`], at a
+/// separate entry address.
 ///
 /// # Original
 /// - Ghidra: `FUN_8008fbf0` at `0x8008FBF0` (80 bytes)
@@ -270,7 +276,8 @@ pub unsafe fn ddyl_loader_vtable_call_b(
     write_u32(G_DDYL_CURRENT_PATH, 0xffff_ffff);
 }
 
-/// Makes `path_id` current and runs the path-building loader call.
+/// Creates an effect for a player under its multiplayer name (`0x8008F9F0`), with
+/// the player number set during the call.
 ///
 /// # Original
 /// - Ghidra: `FUN_8008fc40` at `0x8008FC40` (64 bytes)
@@ -293,7 +300,8 @@ pub unsafe fn ddyl_loader_path_call(path_id: u32, a2: u32, a3: u32, a4: u32, a5:
     write_u32(G_DDYL_CURRENT_PATH, 0xffff_ffff);
 }
 
-/// Makes `path_id` current and runs [`ddyl_path_vtable_call`].
+/// Held effect of a player under its multiplayer name: runs
+/// [`ddyl_path_vtable_call`] with the player number set.
 ///
 /// # Original
 /// - Ghidra: `FUN_8008fc80` at `0x8008FC80` (68 bytes)
@@ -323,7 +331,8 @@ pub unsafe fn ddyl_loader_path_vtable_call(
     write_u32(G_DDYL_CURRENT_PATH, 0xffff_ffff);
 }
 
-/// Makes `path_id` current and runs [`ddyl_path_vtable_call_b`].
+/// Following effect of a player under its multiplayer name: runs
+/// [`ddyl_path_vtable_call_b`] with the player number set.
 ///
 /// # Original
 /// - Ghidra: `FUN_8008fcd0` at `0x8008FCD0` (68 bytes)

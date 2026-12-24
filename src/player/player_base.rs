@@ -6374,7 +6374,8 @@ pub unsafe fn da_pl_base_set_demo_goal_multi_jump(player: usize) {
 // 0x80051930 - landing reaction dispatcher
 // ---------------------------------------------------------------------------
 
-/// Dispatches the landing reaction for the current `+0x3F0` state.
+/// Goal-sequence step, keyed on `+0x3F0`, in which the player strikes the pose at
+/// the goal.
 ///
 /// When `+0x3F0` is set and the effect probe `0x801690E0(107.0, ...)` and the
 /// owning actor both succeed, the owning actor's `+0xE0` slot decides between
@@ -6519,8 +6520,8 @@ pub unsafe fn da_pl_base_calc_goal_jump(player: usize) -> u32 {
 // 0x80051E70 - damage/carry mode hand-off
 // ---------------------------------------------------------------------------
 
-/// Chooses between the damage interface and the `0x71` reset based on damage
-/// modes `4` and `6`.
+/// Puts this player under the control of a cutscene: chooses the demo state, or
+/// raises status `0x71`, according to status flags `4` and `6`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80051E70` at `0x80051E70` (128 bytes)
@@ -10837,8 +10838,8 @@ pub unsafe fn da_pl_base_cancel_cloud_on(this: usize) {
 // 0x80053940 - accumulate the momentum of the platform/actor being ridden
 // ---------------------------------------------------------------------------
 
-/// Adds one step of the ridden actor's motion to the accumulator at
-/// `+0x13F4..+0x1405`.
+/// Push between two players' bodies: adds this player's share of the overlap to
+/// the accumulator at `+0x13F4..+0x1405`.
 ///
 /// `source + index * 4` selects the motion entry; `+0x50` of that entry is the
 /// horizontal amount and `+0x70` is the vertical amount. `owner` (the word at
@@ -12732,9 +12733,9 @@ pub unsafe fn da_pl_base_start_quake_shock(this: usize, value: u32) {
 // 0x800582A0 - play a per-owner sound through the 0x80377C88 objects
 // ---------------------------------------------------------------------------
 
-/// Resolves the owner record `array[+0x38D]`, leaves when its `+0x55` byte is
-/// clear, and otherwise plays a sound through the object selected by the
-/// record's `+0x04` word from the `0x80377C88` array.
+/// Rumbles this player's remote: looks up the connect object of player `+0x38D`
+/// and, when its rumble switch (`+0x55`) is on, starts a rumble pattern on that
+/// controller (tail call to `0x802BC980`).
 ///
 /// # Original
 /// - Ghidra: `FUN_800582A0` at `0x800582A0` (68 bytes)

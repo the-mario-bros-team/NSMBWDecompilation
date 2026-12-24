@@ -6593,8 +6593,8 @@ pub unsafe fn apply_flags_to_records_800d8d30(this: u32, index: u32, slot: u32, 
     obj800d8d30.set_unk_30(obj800d8d30.unk_30() | flags);
 }
 
-/// Builds the object returned by `0x800E0380` and fills its four entry tables
-/// and ten four-word records from the player object.
+/// Before saving: collects the game's current values (player records, map state)
+/// into the save record.
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row for `0x800E1690`.

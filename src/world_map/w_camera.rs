@@ -1870,7 +1870,7 @@ pub unsafe fn run_map_view_state_machine_807c0400(this: usize) -> u32 {
     }
 }
 
-/// Applies the per-player stick to a cannon-style aim pair.
+/// View of the whole map: A or 1 closes it, the stick or cross moves the camera.
 ///
 /// The `+0x1C` status word of the active pad rejects the frame with
 /// `0x8019CC70([0x8042A4A8])` and result `1` when bit `0x800` or bit `0x200` is

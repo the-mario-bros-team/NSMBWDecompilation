@@ -1037,7 +1037,7 @@ pub unsafe fn da_boss_koopa_demo_execute_state_fall(this: usize) {
     }
 }
 
-/// Runs one frame of the rising-base controller's eleven-way state machine.
+/// The end of the final Bowser fight, one frame of its state machine.
 ///
 /// The dispatch table at `0x807E6E74` covers states `0`, `2`, `3`, `4`, `5`,
 /// `10`, `11`, `12`, `13`, `14`, `15`, `16`, `17`; states `1` and `6`..`9` share

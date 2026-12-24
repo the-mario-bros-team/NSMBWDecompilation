@@ -32,7 +32,7 @@ pub unsafe fn palette_fill_value(index: u32) -> u16 {
     crate::game::layouts::GlbPaletteFillTableAt802ef9b8::at(PALETTE_FILL_TABLE as usize).unk_0((index & 0xffff) as usize)
 }
 
-/// Returns one of two clip depths, `2500.0f` or `3600.0f`.
+/// Depth of a tile layer in the picture: `2500.0f` or `3600.0f`.
 ///
 /// Mode `0` keeps the near value `2500.0f` unless the owner exists and its
 /// `+0x20` byte is `1`, in which case `3600.0f` is used. Any other mode always
@@ -66,8 +66,8 @@ pub unsafe fn bg_camera_clip_depth() -> f32 {
     read_f32(F_CAMERA_2500)
 }
 
-/// Returns the near plane: `5.0f` when the owner's `+0x54` byte is set,
-/// otherwise `0.0f`.
+/// Depth of a tile layer in the picture: `5.0f` when the owner's `+0x54` byte is
+/// set, otherwise `0.0f`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80087340` at `0x80087340` (32 bytes)
@@ -76,7 +76,7 @@ pub unsafe fn bg_camera_clip_depth() -> f32 {
 ///   return r2-0x715C;`
 ///
 /// # Returns
-/// The near plane distance.
+/// The layer depth.
 ///
 /// # Safety
 /// `*(r13-0x5870)` must point at a readable stage object.
@@ -91,8 +91,8 @@ pub unsafe fn bg_camera_near_plane() -> f32 {
     read_f32(F_CAMERA_0)
 }
 
-/// Returns the far plane: `0.0f` when the owner's `+0x54` byte is set,
-/// otherwise `-3500.0f`.
+/// Depth of a tile layer in the picture: `0.0f` when the owner's `+0x54` byte is
+/// set, otherwise `-3500.0f`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80087360` at `0x80087360` (32 bytes)
@@ -101,7 +101,7 @@ pub unsafe fn bg_camera_near_plane() -> f32 {
 ///   return r2-0x7158;`
 ///
 /// # Returns
-/// The far plane distance.
+/// The layer depth.
 ///
 /// # Safety
 /// `*(r13-0x5870)` must point at a readable stage object.

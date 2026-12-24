@@ -429,7 +429,8 @@ pub unsafe fn d_bc_get_air_water_hit_angle(out: usize) -> u32 {
 // 0x800757B0
 // ---------------------------------------------------------------------------
 
-/// Creates one scroll layer through the eight-argument initialiser.
+/// Looks downwards for the ground under a point (four small entries that share one
+/// body at `0x80075820`; this is the first).
 ///
 /// # Original
 /// - Ghidra: `FUN_800757b0` at `0x800757B0` (40 bytes)
@@ -535,7 +536,7 @@ pub unsafe fn d_bc_check_ground_half(a1: u32, a2: u32, a3: u32, a4: u32) -> u32 
 // 0x80076630
 // ---------------------------------------------------------------------------
 
-/// Tests whether any scroll layer of one group contains the point.
+/// Is a point inside a solid object (lift, block)? Kinds `5` to `9` are left out.
 ///
 /// A layer qualifies when the mask intersects its `+0xDD` byte, its `+0xDE`
 /// group byte matches `group`, its `+0xD4` word is `0` and its `+0xCC` kind is
@@ -593,7 +594,8 @@ pub unsafe fn d_bc_check_obj_bg(x: f64, y: f64, mask: u8, group: u32) -> u32 {
 // 0x800767F0
 // ---------------------------------------------------------------------------
 
-/// Tests whether any kind-`8` scroll layer of one group contains the point.
+/// Is there a wire net at a point, either as a tile or as a solid object of kind
+/// `8`?
 ///
 /// When the ground scan reports bit `0x400` and a depth of at least `2`, the
 /// answer is `1` without touching the layer list. Otherwise the list is walked
@@ -2538,7 +2540,8 @@ pub unsafe fn d_bc_check_water_depth(x: f32, y: f32, param_3: u32, param_4: u32,
     }
 }
 
-/// Applies the smoke effect when a player first touches a special tile.
+/// Foot test for enemies: runs the foot test and then handles what the special
+/// tile under the actor needs (including a puff effect).
 ///
 /// The helper reads the per-object status word through `0x8006DB30`, asks
 /// `0x800D9940` whether the object at `+0x50` is still inside its trigger, and
@@ -4838,7 +4841,8 @@ pub unsafe fn d_bc_check_obj_wall(angle: f64, owner: u32, token: u32, lane: u32)
 // 0x80075CA0
 // ---------------------------------------------------------------------------
 
-/// Drops a straight vertical probe from an actor onto the first floor.
+/// Looks upwards for the ceiling above an actor: probes straight up from the given
+/// point, through tiles and then solid objects.
 ///
 /// The start is `y + r2-0x73A8`, clamped to `0.0f`; `0x800766F0` may replace it
 /// with a segment hit. The loop then walks down by `r2-0x743C`, sampling
@@ -5666,8 +5670,8 @@ pub unsafe fn d_bc_is_bg_coin(value: u32) -> u32 {
 // 0x8006D170 - effect dispatch for the record
 // ---------------------------------------------------------------------------
 
-/// Turns one probed cell request into a sound, a sparkle removal or a mirror
-/// effect, depending on the two flag bits.
+/// A player touches a coin tile: collects it (coin, score, effect and sound),
+/// depending on the two flag bits.
 ///
 /// # Original
 /// - Ghidra: `FUN_8006d170` at `0x8006D170` (576 bytes)
@@ -6415,9 +6419,8 @@ pub unsafe fn d_bc_set_break_block_hit(node: usize, flags: u32, mode: u32, x: f6
 // 0x8006DB30 - reset the animation node
 // ---------------------------------------------------------------------------
 
-/// Resets the per-frame animation node: it clears the transition state, asks
-/// `0x8006E720` for the movement word, runs one of the two swept builders, and
-/// rewrites the node's flag/mode words.
+/// Foot test of an actor against tiles and solid objects: stands it on the ground
+/// and rewrites the collision flag words, which it returns.
 ///
 /// The body is, in order:
 ///
@@ -7466,7 +7469,8 @@ pub unsafe fn d_bc_check_saka_fly(this: usize, index: u32, flags: u32) -> u32 {
 // 0x8006EF40 - the sloped-ground entry
 // ---------------------------------------------------------------------------
 
-/// Starts a sloped-ground move from the grid record at `+0x0C`.
+/// Head test of an actor against tiles and solid objects, using the sensor record
+/// at `+0x0C`; returns flags.
 ///
 /// Clears `+0xA8`, bumps the animation id `+0xAC` to `0x10` (keeping the old
 /// value in `+0xAD`), clears `0x08` in `+0xE0` and resets both `0xFFFF`

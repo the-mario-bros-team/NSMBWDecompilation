@@ -650,8 +650,7 @@ pub unsafe fn da_chukan_point_execute_state_sea_swing(this: usize) {
     }
 }
 
-/// Rebuilds one animation frame index for the four-player "player count"
-/// display.
+/// Stores which player took the checkpoint flag (`+0x38D`) and records it.
 ///
 /// # Original
 /// - Ghidra: `FUN_80675090` at `0x80675090` (348 bytes)

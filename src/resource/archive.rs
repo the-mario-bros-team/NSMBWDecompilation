@@ -27986,7 +27986,8 @@ pub unsafe fn nw4r_lyt_bind_animation(owner: usize, context: u32, event: u32, ar
     }
 }
 
-/// Selects one controller-layout word from a ten-entry table.
+/// Picks the television picture mode (by TV system, frame rate and aspect) from a
+/// table of ten.
 ///
 /// # Original
 /// - Ghidra: `FUN_802bbfd0` at `0x802BBFD0` (328 bytes)

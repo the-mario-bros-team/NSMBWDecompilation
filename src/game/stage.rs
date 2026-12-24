@@ -32496,7 +32496,8 @@ pub unsafe fn kinopio_resolve_and_play_anim(this: usize, id: u32, out: usize) ->
     0
 }
 
-/// Switches the `Kinopio` goal-cap state (slot 30).
+/// Changes Toad's face animation: kinds `2` and `4` use Toad's own animation names
+/// (`KH_goal_puton_cap`, `KH_P_goal_puton_cap`), the others the base class's.
 ///
 /// In plain English: modes `2` and `4` copy the corresponding
 /// `KH_*goal_puton_cap` name into a 32-byte stack buffer, record the mode at
@@ -32597,7 +32598,8 @@ pub unsafe fn forward_to_d_player_mdl_callback_timing_a_800bd6a0(this: usize, ta
     crate::platform::in_frame(0x800D_4D80, || crate::engine::display::d_player_mdl_callback_timing_a(this, target, (entry.as_ptr() as *const u32) as usize));
 }
 
-/// Builds the six model/switch interface pairs of the panel (slot 45).
+/// Creates Toad's player model: runs the base player-model creation, then gives
+/// the body models their colour pictures (`KB_switch` and so on).
 ///
 /// In plain English: refresh the display context, then for each of the six
 /// interface blocks (`+0x6C0`, `+0x668`, `+0x6EC`, `+0x824`, `+0x718`, `+0x850`)

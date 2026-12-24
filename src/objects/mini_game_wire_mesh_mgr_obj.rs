@@ -1729,7 +1729,8 @@ pub unsafe fn count_panel_match_806fd310(manager: usize, variant: u32) {
     }
 }
 
-/// Clears the two cursor-command slots on the owning player.
+/// Starts the voice cues of the player whose turn it is in the mini game (cues
+/// `69` and `70`).
 ///
 /// # Original
 /// - Ghidra: `FUN_806fd3d0` at `0x806FD3D0` (108 bytes)

@@ -14,7 +14,8 @@ use crate::game::player::*;
 // 0x80061540 - selector dispatch onto the four class scans
 // ---------------------------------------------------------------------------
 
-/// Dispatches a selector to one of the four class scans.
+/// Looks for the object a lamp hangs on: the selector picks which of four class
+/// scans to run.
 ///
 /// `0` scans class `0x1E9` for a matching low nibble of the word at `+0x04`,
 /// `1` scans class `0x1C0` for a matching top byte of that word, `2` scans

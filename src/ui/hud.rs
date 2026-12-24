@@ -37594,7 +37594,8 @@ pub(crate) const W292_TABLE_802EE2F0: usize = 0x802E_E2F0;
 /// inserts the object with the table-selected selector.
 pub(crate) const W292_FN_8005F4D0: usize = 0x8005_F4D0;
 
-/// Registers a positional effect slot with a `±16.0` vertical offset.
+/// Spawns into the first free player slot (`0x8005F4D0`), 16 units above or below
+/// the actor's position, with the value taken from the table at `0x802EE2F0`.
 ///
 /// The position triple is copied from `+0xAC/+0xB0/+0xB4`; the y word then
 /// gets `+16.0` when `front == 0` (selector `0`) or `-16.0` when it is

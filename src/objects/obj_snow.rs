@@ -98,7 +98,8 @@ pub unsafe fn load_env_snow_8071a400(actor: usize) -> u32 {
     1
 }
 
-/// Re-synchronises an actor's `+0x544` interface when the frame token changes.
+/// Draw step of the snow: once per frame calls slot `+0x10` of the object at
+/// `+0x544` and returns `1`.
 ///
 /// # Original
 /// - Ghidra: `FUN_8071ad90` at `0x8071_AD90` (80 bytes)

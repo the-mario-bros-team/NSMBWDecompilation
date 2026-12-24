@@ -167,7 +167,7 @@ pub unsafe fn da2_d_player_execute_state_target_place_move(this: usize) {
     vmethod1(this + 0x12C, 0x18, crate::platform::rel(0x8083_23C0));
 }
 
-/// Starts the second spin sequence: installs the rates and plays sound `0x47`.
+/// Starts the spin jump of the 2-D player model shown on the map and in menus.
 ///
 /// The body seeds `+0xF4..+0xFC` with the shared rate, records the current
 /// height at `+0x254`, lazily fills the eight-word cue table at `0x80832570`,
@@ -1077,7 +1077,7 @@ pub unsafe fn da2_d_player_calc_player(this: usize) {
     abi_call2!(crate::platform::rel(0x8075_9860), this, 0);
 }
 
-/// Re-applies the spin actor's direction state from the current player input.
+/// `StandbyWait` state of the 2-D player model shown on the map and in menus.
 ///
 /// Clears and re-posts the idle message when `+0x265` is set. Otherwise, unless
 /// `+0x267` blocks the update, it reads the player record
@@ -1093,7 +1093,7 @@ pub unsafe fn da2_d_player_calc_player(this: usize) {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/807586d0_FUN_807586d0.c`
 ///
 /// # Arguments
-/// * `this` - spin actor; flags `+0x265`/`+0x266`/`+0x267`/`+0x26A`, state
+/// * `this` - 2-D player model; flags `+0x265`/`+0x266`/`+0x267`/`+0x26A`, state
 ///   `+0x248`, direction `+0x244`, pane interface pointer `+0x12C`.
 ///
 /// # Returns

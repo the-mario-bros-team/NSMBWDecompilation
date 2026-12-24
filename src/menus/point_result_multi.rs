@@ -1597,7 +1597,8 @@ pub unsafe fn place_point_result_records_8063ba50(screen: usize) {
     );
 }
 
-/// Places the four split-screen result panes of a results screen.
+/// Coin Battle result page: moves the four players' cards every frame and fades
+/// them in.
 ///
 /// Split-screen twin of [`place_point_result_records_8063ba50`], which walks the paired layout through
 /// `+0x248`. Here the pane root is `+0x244`: the slot loop reads the record

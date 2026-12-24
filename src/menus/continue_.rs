@@ -564,7 +564,8 @@ pub unsafe fn continue_execute_state_rest_count_up(screen: usize) {
     }
 }
 
-/// Resets the four per-player save counters and their sound cues.
+/// After "Continue": gives 5 lives to everybody who had none and resets the other
+/// per-player values.
 ///
 /// # Original
 /// - Ghidra: `FUN_8060b020` at `0x8060B020` (288 bytes)

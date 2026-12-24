@@ -2783,7 +2783,8 @@ pub unsafe fn noop_80015e30() {}
 // 0x8001CD20 - refslice r01 (unreferenced .text prologue)
 // ---------------------------------------------------------------------------
 
-/// Releases four handlers registered on a global manager.
+/// Writes each player's lives into the object at `r13-0xA930` (the results'
+/// counters), after `0x800CEB80` has refreshed that object.
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row for `0x8001CD20`.

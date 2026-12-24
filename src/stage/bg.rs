@@ -2049,7 +2049,8 @@ pub unsafe fn d_bg_get_zoom_shrink_line2(this: usize) -> f64 {
 // 0x8007AB70
 // ---------------------------------------------------------------------------
 
-/// Re-sorts both player columns and then redraws the tile rows.
+/// Camera for several players: collects the outermost players in both scroll
+/// directions, then frames them.
 ///
 /// The two bytes at `+0x90079`/`+0x9007A` are the two column roles; each is
 /// sorted through `0x8007CA90` with the same four-player mask. When the scene
@@ -2995,7 +2996,8 @@ pub unsafe fn d_bg_create_bg_tex_80077eb0(
 // 0x8007CA90
 // ---------------------------------------------------------------------------
 
-/// Sorts the four nearby actors and publishes the two nearest into `table`.
+/// Finds the frame around all players: looks at the four player slots and stores
+/// the largest and smallest positions, the players and their count into `table`.
 ///
 /// Each of the four player slots is collected (kind `1` slots are dropped, and
 /// when `this+0x90079` is `1` so are kind `3` slots). When fewer kind-`3`

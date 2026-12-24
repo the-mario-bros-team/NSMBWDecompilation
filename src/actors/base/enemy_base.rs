@@ -1508,8 +1508,8 @@ pub unsafe fn d_en_block_hit_init(this: usize) {
 // 0x800964A0
 // ---------------------------------------------------------------------------
 
-/// Runs the state-query of `+0x514` and dispatches the result to the state
-/// vtable of `+0x60`.
+/// Stomp test: asks the query at `+0x514` how the player meets this enemy and
+/// calls the matching virtual slot of `+0x60` for the result.
 ///
 /// The three-word query block `{0x80311E6C, request, target}` is handed to
 /// `0x800A29C0` together with the object's `+0x514` sub-object. The answer

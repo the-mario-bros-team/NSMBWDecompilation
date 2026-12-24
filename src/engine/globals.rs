@@ -2279,7 +2279,8 @@ pub unsafe fn hash_e3_dbccd4_812_b952_a(mode: i32) -> u32 {
     }
 }
 
-/// Runs the per-slot effect/update pass selected by an eight-byte table row.
+/// Starts the world map's rumble pattern for the remotes, chosen by a row of the
+/// table at `0x8031D39C`.
 ///
 /// The current course object is `r13 - 0x5704`. For each of its four word
 /// slots at `+0x384`, when the slot equals `3` the function first calls

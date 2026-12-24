@@ -3478,7 +3478,8 @@ pub(crate) const FUN_8005F900: usize = 0x8005_F900;
 pub(crate) const FUN_8005FA60: usize = 0x8005_FA60;
 pub(crate) const FUN_8004E050: usize = 0x8004_E050;
 pub(crate) const FUN_8004E100: usize = 0x8004_E100;
-/// Reports whether one player slot is present and has a live argument word.
+/// After a death: looks at all four player slots; when nobody is left it ends the
+/// course, otherwise the player comes back in a bubble.
 ///
 /// Reads the presence table [`G_80354E50`], then the slot index at
 /// [`G_80354E60`] and the argument at [`G_80354E90`]. The original
@@ -12395,7 +12396,7 @@ pub(crate) unsafe fn w116_vcall60_f32_f32(object: usize, slot: usize, a: f32, b:
     f(object, a, b)
 }
 
-/// Runs the player's action-entry hand-off for one requested state.
+/// Common part of every jump.
 ///
 /// In plain English: refuse while `0x8004DD00` reports an active action, or
 /// while status bits `4`, `3` and `0x53` still veto the transition. Then hand
@@ -16288,7 +16289,7 @@ pub unsafe fn noop_8001d1d0() {
 // 0x801438A0 - table slot 51 (vtable +0xD4): per-frame actor update chain
 // ---------------------------------------------------------------------------
 
-/// Runs the map actor's per-frame update pipeline.
+/// One frame of the player in a course: action, state, movement and tile checks.
 ///
 /// The body is a fixed call chain with four early-outs:
 ///
@@ -16320,7 +16321,7 @@ pub unsafe fn noop_8001d1d0() {
 /// - Prologue `stwu`/`mflr` with `r31` saved
 ///
 /// # Arguments
-/// - `this`: the WorldMap actor.
+/// - `this`: the player.
 ///
 /// # Returns
 /// Nothing.
@@ -17305,7 +17306,8 @@ pub unsafe fn d_ac_py_get_sand_sink_rate(_this: usize) -> f32 {
 // 0x80053F90 - table slot 64 (vtable +0x108): forward two virtual slots
 // ---------------------------------------------------------------------------
 
-/// Forwards to slots `+0x114` then `+0x10C` on the same object.
+/// Starts the squeeze of a player pressed from above: calls virtual slots `+0x114`
+/// then `+0x10C` on the same object.
 ///
 /// Both calls pass the object as their only argument. The body keeps the
 /// receiver in `r31` across the first call so the second uses the same pointer.
@@ -17319,7 +17321,7 @@ pub unsafe fn d_ac_py_get_sand_sink_rate(_this: usize) -> f32 {
 /// - Prologue `stwu`/`mflr` with `r31` saved
 ///
 /// # Arguments
-/// - `this`: the WorldMap actor.
+/// - `this`: the player.
 ///
 /// # Returns
 /// The value of the `+0x10C` slot call.
@@ -17341,8 +17343,8 @@ pub unsafe fn da_pl_base_set_reduction_scale(this: usize) -> u32 {
 // 0x80053FE0 - table slot 65 (vtable +0x10C): ride begin, event + sound
 // ---------------------------------------------------------------------------
 
-/// Starts a ride: resets the `+0x3A0`/`+0x3A4` counters, posts event `52` and
-/// plays sound row `+0x38D`.
+/// Starts the squeeze of a player who is jumped on: sets `+0x3A0`/`+0x3A4`, plays
+/// voice `52` and starts the rumble for player `+0x38D`.
 ///
 /// When flag `10` is clear, or `+0x398` is zero, the body first writes `4` to
 /// `+0x3A0`; it always writes `10` to `+0x3A4`. It then calls virtual `+0x434`
@@ -17358,7 +17360,7 @@ pub unsafe fn da_pl_base_set_reduction_scale(this: usize) -> u32 {
 /// - Prologue `stwu`/`mflr` with `r31` saved
 ///
 /// # Arguments
-/// - `this`: the WorldMap actor.
+/// - `this`: the player.
 ///
 /// # Returns
 /// Nothing.
@@ -18877,7 +18879,7 @@ pub unsafe fn da_pl_base_calc_jump_dai_reduction_scale(this: usize, a: u32, b: u
 // 0x800540D0 - table slot 67 (vtable +0x114): literal pair
 // ---------------------------------------------------------------------------
 
-/// Stores the literal pair `3` / `4` into the ride timing record.
+/// Squeeze spring-back: sets the squeeze step words `+0x394`/`+0x398` to `3`/`4`.
 ///
 /// The body is two `li`/`stw` pairs with no branches and no arguments beyond
 /// the receiver.
@@ -18891,7 +18893,7 @@ pub unsafe fn da_pl_base_calc_jump_dai_reduction_scale(this: usize, a: u32, b: u
 /// - No prologue
 ///
 /// # Arguments
-/// - `this`: the WorldMap actor.
+/// - `this`: the player.
 ///
 /// # Returns
 /// Nothing.
@@ -31015,7 +31017,7 @@ pub unsafe fn d_ac_py_check_walk_next_action(this: usize) -> u32 {
 // 0x8012C220 - table slot 222 (vtable +0x378): surface scan and pose
 // ---------------------------------------------------------------------------
 
-/// Probes three cross-track points and selects the surface pose.
+/// Chooses the player's waiting animation, probing the slope under him.
 ///
 /// The one-shot `r13 - 0x5461` latch plus input `0x75` sends the `0xAF` pose
 /// with the `+0x860`/`+0x864` parameter pair; otherwise input `0x63` sends the
@@ -31045,7 +31047,7 @@ pub unsafe fn d_ac_py_check_walk_next_action(this: usize) -> u32 {
 ///   `0x4330000080000000` bias at `0x8042D7A0`
 ///
 /// # Arguments
-/// - `this`: the WorldMap actor.
+/// - `this`: the player.
 /// - `arg`: the pose variant (`1` chooses the second parameter float).
 ///
 /// # Returns
@@ -32410,8 +32412,7 @@ pub(crate) const D246_R2_76E4_NEG1_9: usize = SDA2_BASE - 0x76E4;
 // 0x801460F0 - table slot 253 (vtable +0x3F4): shared-effect gate
 // ---------------------------------------------------------------------------
 
-/// Posts the shared `0x800D8BB0` effect when the actor owns the active slot and
-/// three virtual tests all clear.
+/// The player is hit: after the checks on his state, passes the damage on.
 ///
 /// The player index at `+0x1090` must equal the active controller slot at
 /// `+0x14E0`. The `+0x120` and `+0x3F0` slots must then answer zero, and the
@@ -32426,7 +32427,7 @@ pub(crate) const D246_R2_76E4_NEG1_9: usize = SDA2_BASE - 0x76E4;
 /// - Prologue `stwu r1,-32`/`mflr` with `r29`, `r30` and `r31` saved
 ///
 /// # Arguments
-/// * `this` - WorldMap actor.
+/// * `this` - the player actor.
 /// * `a`, `b` - arguments forwarded unchanged to all three virtual calls.
 ///
 /// # Returns
@@ -33019,8 +33020,7 @@ pub unsafe fn d_ac_py_start_pattern_rumble(this: usize, value: u32) {
 // 0x801462A0 - table slot 276 (vtable +0x450): message dispatcher
 // ---------------------------------------------------------------------------
 
-/// Dispatches one `(target, message)` pair to the world-map actor's message
-/// handlers.
+/// What a hit does to the player, by the kind of damage.
 ///
 /// The body first refuses to run when event flags `4`, `6` or `0x53` are set,
 /// then refreshes the linked actor through [`d_ac_py_release_carry_actor`]. Message `0` has an
@@ -33059,7 +33059,7 @@ pub unsafe fn d_ac_py_start_pattern_rumble(this: usize, value: u32) {
 /// - Prologue `stwu r1,-32`/`mflr` with `r28`-`r31` saved
 ///
 /// # Arguments
-/// * `this` - WorldMap actor.
+/// * `this` - the player actor.
 /// * `target` - optional other actor; only messages `0`, `3..=6`, `12` and `13`
 ///   read it.
 /// * `message` - message id switched on by the body.
@@ -37090,7 +37090,8 @@ pub unsafe fn return_1_80111570() -> u32 {
 // 0x80111370 - table slot 73 (vtable +0x12C): rail/exit contact step
 // ---------------------------------------------------------------------------
 
-/// Runs the rail/exit step for one contacting actor.
+/// Contact callback of the Mushroom bubble: something touches it (a player's shot
+/// pops it).
 ///
 /// The actor is `source + 0x04` and the receiving controller is
 /// `event + 0x04`. The step is rejected (`0`) when any of these holds:
@@ -40549,7 +40550,8 @@ pub unsafe fn d_bg_gm_do_delete(this: usize) -> u32 {
 // 0x80154D50 - slot 9: draw / collection flush
 // ---------------------------------------------------------------------------
 
-/// Flushes the collection panes and the three per-player icon records.
+/// Draw step of the course background: once a frame lets the three tile layers be
+/// drawn again (`+0x36`).
 ///
 /// In plain English: release the text block, refresh the tween pane, walk the
 /// three icon pointers at `+0x90A40`, `+0x90A44` and `+0x90A48` (mark
@@ -40618,8 +40620,8 @@ pub unsafe fn d_bg_gm_draw(this: usize) -> u32 {
 // 0x80154F60 - slot 6: scene update
 // ---------------------------------------------------------------------------
 
-/// Per-frame update of the game-scene HUD: five counters, the coin/time state
-/// machine, the collected-record slide and the five-step layout animation.
+/// One frame of the course background: its counters and animations, and the
+/// camera.
 ///
 /// This is the largest body of the table. It is kept as one function because
 /// every phase shares the camera object [`W287_SDA_5880`], the player record

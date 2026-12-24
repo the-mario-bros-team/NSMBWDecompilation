@@ -362,7 +362,7 @@ pub unsafe fn scene_request(scene_id: i32, argument: u32, force: i32) {
     }
 }
 
-/// Writes auxiliary scene id A.
+/// Sets how long the screen takes to fade in, in frames.
 ///
 /// # Original
 /// - Ghidra: `FUN_800e1f50` at `0x800E1F50` (8 bytes)
@@ -387,7 +387,7 @@ pub unsafe fn scene_set_aux_id_a(id: u16) {
     platform::write_u16(G_SCENE_AUX_A, id);
 }
 
-/// Writes auxiliary scene id B.
+/// Sets how long the screen takes to fade out, in frames.
 ///
 /// # Original
 /// - Ghidra: `FUN_800e1f60` at `0x800E1F60` (8 bytes)

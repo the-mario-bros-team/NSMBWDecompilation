@@ -582,7 +582,7 @@ pub unsafe fn wm_effect_resource_id(base: usize, tag: u32) -> u32 {
     }
 }
 
-/// Maps an effect id to the dispatch kind used by the record dispatchers.
+/// Maps a world-map sound id to its kind.
 ///
 /// The arms are unsigned range tests, so the order matters: `1..=0xD` -> `0`,
 /// `0x10..=0x1B` -> `1`, `0x1E..=0x45` -> `2`, `0x48..=0x53` -> `3`,
@@ -938,7 +938,7 @@ pub unsafe fn wm_effect_record_dispatch(base: usize, index: i32) {
     }
 }
 
-/// Sets one record's channel and plays its effect id.
+/// Plays a player's voice on the world map.
 ///
 /// The voice id comes from [`wm_effect_voice_id`]; `0x47` means "no voice" and
 /// leaves the record untouched. Otherwise the channel from
@@ -1053,7 +1053,7 @@ pub unsafe fn wm_effect_record_play_position(
     }
 }
 
-/// Submits one record's transform to the renderer selected by its kind.
+/// Plays a world-map sound, choosing how by its kind ([`wm_effect_kind`]).
 ///
 /// Kind `2` converts the transform with `0x8006A5E0` then calls vtable slot
 /// `+0x20`; kind `3` calls slot `+0x24` directly; kind `4` converts the

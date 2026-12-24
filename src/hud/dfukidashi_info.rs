@@ -694,7 +694,8 @@ pub unsafe fn dfukidashi_info_initialize_state_start_wait(this: usize) {
 // 0x800B1FD0
 // ---------------------------------------------------------------------------
 
-/// Refreshes the colour panes and sends the `StartWait` state event.
+/// `StartWait` state of the speech bubble: refreshes the colour panes, then
+/// changes to the next state.
 ///
 /// # Original
 /// - Ghidra: `FUN_800b1fd0` at `0x800B1FD0` (72 bytes)
@@ -706,7 +707,7 @@ pub unsafe fn dfukidashi_info_initialize_state_start_wait(this: usize) {
 /// - `this`: fukidashi object.
 ///
 /// # Side effects
-/// Rewrites the balloon colours and queues the state event.
+/// Rewrites the balloon colours and changes the state.
 ///
 /// # Safety
 /// `this+0x19C` must hold a live state interface.

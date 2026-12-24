@@ -87,7 +87,9 @@ pub unsafe fn ddyl_slot_delete(this: usize, size: i32) -> usize {
     this
 }
 
-/// Acquires the result handle of a dDyl slot, starting the load if needed.
+/// Request step of a disc-file loader: returns the loaded data, starting the load
+/// when nothing is running. A finished command without data is deleted and null is
+/// returned, so a failing load is started again on the next call.
 ///
 /// When `+0x10` already holds a result it is returned unchanged. Otherwise the
 /// slot creates a loader handle on first use (`+0x08`), waits for it to
@@ -234,7 +236,7 @@ pub unsafe fn ddyl_slot_poll_release(this: usize) -> u32 {
     }
 }
 
-/// Releases the loader of a slot whose `+0x08` handle is set.
+/// Cancels the request of a disc-file loader whose `+0x08` command is set.
 ///
 /// # Original
 /// - Ghidra: `FUN_8008f3f0` at `0x8008F3F0` (108 bytes)

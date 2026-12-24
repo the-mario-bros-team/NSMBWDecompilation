@@ -176,7 +176,8 @@ pub unsafe fn stage_effect_bluecoinkira_remove(param_1: u32) {
 // 0x800943B0
 // ---------------------------------------------------------------------------
 
-/// Removes the ice-miss-hit effect from its global slot.
+/// Creates the one-shot effect held in `0x8035631C` (an ice ball breaking) at the
+/// given position.
 ///
 /// # Original
 /// - Ghidra: `FUN_800943b0` at `0x800943B0` (28 bytes)
@@ -253,7 +254,8 @@ pub unsafe fn stage_effect_quicksand_remove(param_1: u32) {
 // 0x80094560
 // ---------------------------------------------------------------------------
 
-/// Removes the two iceball effects from their global slots.
+/// Trail of an ice ball: creates or moves the two held effects
+/// `Wm_mr_iceball_b` and `Wm_mr_iceball_a`; meant to be called every frame.
 ///
 /// # Original
 /// - Ghidra: `FUN_80094560` at `0x80094560` (112 bytes)
@@ -658,7 +660,8 @@ pub unsafe fn effect_manager_calc_group_for_wm() {
 // 0x80093F10
 // ---------------------------------------------------------------------------
 
-/// Draws one mode-selected 2-D effect record for a UI pane.
+/// Draws one of the fifteen effect groups, chosen by its number; some of them are
+/// 2-D, others are not.
 ///
 /// The effect table behind `0x80286630` is indexed with `mode`; when its `+8`
 /// `u16` is non-zero and the effect table is ready (`r13-0x5787`), the body
