@@ -15,24 +15,24 @@ are on `main`. Reconstruction is in progress. Bring your own game dump.
 
 ## Progress
 
-**Decompilation and native Rust port** `█████▌░░░░` **≈55%**
+**Decompilation and native Rust port** `█████▉░░░░` **≈59%**
 
-Rust checkpoint [December 18, 2026 · `rust-guest-memory`][snapshot]
+Rust checkpoint [December 24, 2026 · `rust-guest-memory`][snapshot]
 
-The [World 1-1 replay][gate] switched in **23,042 Rust functions**.
-Of the 29,627 checks, **28,248 passed**, **0 failed** and **1,379 were inconclusive**.
+The [World 1-1 replay][gate] switched in **36,162 Rust functions**.
+Of the 32,042 checks, **30,563 passed**, **0 failed** and **1,479 were inconclusive**.
 
-**Next milestone** — record a full playthrough with Rust functions enabled.
-Use it to compare memory, frames and audio as each native engine system
-replaces its Wii counterpart.
+**Next milestone** — play every course with the Rust functions checked, using the
+game's Super Guide recordings, and fix what differs. The all-Rust mode is still
+about 50 times too slow to play.
 
 ### Port milestones
 
 | Phase | Progress | Latest checkpoint |
 |---|---|---|
 | 0 · Rust execution | `██████████` 100% | Rust and PowerPC results can be compared call by call. |
-| 1 · Names and types | `██████▌░░░` ≈65% | [124 actor layouts][layouts] defined. Work continues on typed field access. |
-| 2 · Game verification | `███▎░░░░░░` 32% | [4,805 / 15,039 functions][sweep] checked across 147 courses and 27 scenes. |
+| 1 · Names and types | `████████░░` ≈80% | Every function has Rust and a name, and raw memory offsets are down 97%. Many names and layouts are still unproven. |
+| 2 · Game verification | `██▍░░░░░░░` 23.5% | 8,517 / 36,238 functions run and compared with the original. The total more than doubled, so the share is lower than before. |
 | **3 · Native engine** | `█████████░` **≈90%** | Offline tests passed. Live comparisons await the Phase 2 playthrough. |
 | 4 · Native data | `█▌░░░░░░░░` ≈15% | [U8, BRRES, BRLYT and BRSTM readers][data] passed offline tests. Live objects still use Wii memory. |
 
@@ -43,8 +43,8 @@ Phase 2 uses the function count from its own course and scene sweep.
 
 | Verification | Progress | Count | Latest change |
 |---|---|---:|---|
-| [World 1-1 checks passed][gate] | `█████████▌` 95.35% | 28,248 / 29,627 | 12 more passed at the same limit of eight checks per function. |
-| [Main-program cases closed][main-left] | `█████▍░░░░` 53.41% | 235 / 440 | 57 fewer open cases, with 205 remaining. |
+| [World 1-1 checks passed][gate] | `█████████▌` 95.38% | 30,563 / 32,042 | 2,315 more passed, with 13,120 more functions switched in. |
+| [Main-program cases closed][main-left] | `█████▍░░░░` 53.41% | 235 / 440 | Not re-measured since December 18. |
 
 Changes are relative to the [previous replay][previous]. The second bar tracks
 the [original list of main-program cases][baseline] across all test runs.
@@ -93,6 +93,8 @@ they load. A hook can be available even if the replay never calls it.
 | [Phase 1.4 audit][audit] | `██████████` 100% | 6,816 / 6,816 medium- and low-confidence functions reviewed. |
 | [Phase 1.5 candidates][candidates] | `██████████` 100% | 1,601 / 1,601 classified, including all 560 standard-prologue candidates. |
 | [Data sweep][closure] | `██████████` 100% | 1,115 Rust functions added. No candidate starts remain without a body. |
+| REL functions with no body | `██████████` 100% | 12,582 / 12,582 written on December 23; most have not run yet. |
+| Functions named | `██████████` 100% | None is named only by its address; 10,426 names are read from bodies and unproven. |
 | [Native adapters][adapters] | `██████████` 100% | All 5,495 previously missing `main.dol` adapters added. |
 | [World 1-1 RAM hashes][seeded] | `██████████` 100% | 98 / 98 matched in the December 10 replay. |
 
@@ -107,8 +109,9 @@ returns and one is a label inside another function. The [sweep checkpoint][closu
 added 1,155 addresses in total, including 37 pointer-table leaves and three
 candidate-list functions.
 
-The [session ranges][plan] imply roughly 66–165 sessions remaining, or about
-1.1–5.5 months at one or two sessions a day.
+The [session ranges][plan] imply roughly 59–150 sessions remaining, or about
+1–5 months at one or two sessions a day. Making the all-Rust mode fast enough to
+play is the least certain part.
 
 </details>
 
@@ -135,9 +138,9 @@ and named handoff entries. Commits without attribution stay with the owner.
 
 </details>
 
-[snapshot]: https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/8510673a8a8d25f28178c91a2ced85c598bb9cfb
-[gate]: https://github.com/the-mario-bros-team/NSMBWDecompilation/commit/8510673a8a8d25f28178c91a2ced85c598bb9cfb
-[previous]: https://github.com/the-mario-bros-team/NSMBWDecompilation/commit/08fc7fd7e5ef03daeb30c79d045ca5f88af54a93
+[snapshot]: https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/b595ecf8d3cf1c2461e316ecc8cefc8b4b0a1634
+[gate]: https://github.com/the-mario-bros-team/NSMBWDecompilation/commit/b595ecf8d3cf1c2461e316ecc8cefc8b4b0a1634
+[previous]: https://github.com/the-mario-bros-team/NSMBWDecompilation/commit/8510673a8a8d25f28178c91a2ced85c598bb9cfb
 [baseline]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/5c3c66576bc41cba434ecc61a401b7e1c3536e06/docs/rust-plan/main-bodies-left-out.tsv
 [sram]: https://github.com/the-mario-bros-team/NSMBWDecompilation/commit/ec4e4cbb4618637791e1c9246a5a15520a86a0d8
 [layouts]: https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/8510673a8a8d25f28178c91a2ced85c598bb9cfb/layouts/actor
