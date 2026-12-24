@@ -101,6 +101,8 @@ impl<'a> Archive<'a> {
             resource_names(0x18, 0x20, 0x36, &resources.palettes, Error::MissingPalette)?;
 
         let mut tracks = Vec::with_capacity(dir.entries().len());
+        // Materials may share one key table.
+        let mut tables = Vec::new();
         let mut names = HashSet::new();
         for entry in dir.entries() {
             let (name, at) = self.animation_track(clip, bytes, &dir, entry, &mut names)?;
@@ -131,13 +133,16 @@ impl<'a> Archive<'a> {
                         return Err(Error::Malformed);
                     }
                     let keys = span(bytes, key_at, 8 + count * 8)?;
-                    spans.push(keys.clone());
+                    tables.push(keys.clone());
                     &bytes[keys]
                 };
                 tracks.push((name, slot, flags, data));
             }
             spans.push(at..record_at);
         }
+        tables.sort_unstable_by_key(|range| (range.start, range.end));
+        tables.dedup();
+        spans.append(&mut tables);
         spans.retain(|range| !range.is_empty());
         spans.sort_unstable_by_key(|range| range.start);
         if spans.windows(2).any(|pair| pair[0].end > pair[1].start) {

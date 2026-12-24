@@ -1,6 +1,7 @@
 //! SRT0 v5 animation for ordinary TEX0 and TEX1 coordinate sources.
 
-use super::{chr_sin_cos, float, relative, word, Archive, ChrCurve, Error};
+use super::anim::{key_table, Curve};
+use super::{chr_sin_cos, float, relative, word, Archive, Error};
 use crate::affine::Matrix3x4;
 use crate::xf::Xf;
 use std::collections::{HashMap, HashSet};
@@ -19,10 +20,10 @@ const ROTATION_CONSTANT: u32 = 1 << 7;
 const TRANSLATION_U_CONSTANT: u32 = 1 << 8;
 const TRANSLATION_V_CONSTANT: u32 = 1 << 9;
 
-type SampledMatrices = [Option<Matrix3x4>; 2];
+pub(super) type SampledMatrices = [Option<Matrix3x4>; 2];
 
 #[derive(Clone, Copy, PartialEq, Eq)]
-enum MatrixMode {
+pub(super) enum MatrixMode {
     Maya,
     Xsi,
     Max,
@@ -161,7 +162,7 @@ impl<'a> Archive<'a> {
         Ok(Some(Mdl0TextureSrt { posts }))
     }
 
-    fn sample_srt0(
+    pub(super) fn sample_srt0(
         &self,
         clip_name: &[u8],
         material_name: &[u8],
@@ -220,7 +221,6 @@ impl<'a> Archive<'a> {
                     *matrix = Some(sample_matrix(
                         bytes,
                         matrix_at,
-                        frame_count,
                         frame,
                         mode,
                         &mut curves,
@@ -294,13 +294,12 @@ fn aligned_span_start(base: usize, offset: u32) -> Result<usize, Error> {
         .ok_or(Error::Malformed)
 }
 
-fn sample_matrix<'a>(
-    bytes: &'a [u8],
+fn sample_matrix(
+    bytes: &[u8],
     at: usize,
-    frame_count: u16,
     frame: f32,
     mode: MatrixMode,
-    curves: &mut HashMap<usize, ChrCurve<'a>>,
+    curves: &mut HashMap<usize, Curve>,
     spans: &mut Vec<Range<usize>>,
 ) -> Result<Matrix3x4, Error> {
     let flags = word(bytes.get(at..at + 4).ok_or(Error::Malformed)?, 0);
@@ -317,15 +316,18 @@ fn sample_matrix<'a>(
         } else {
             let curve_at = aligned_span_start(next_axis, word(axis_word, 0))?;
             let curve = match curves.entry(curve_at) {
-                std::collections::hash_map::Entry::Occupied(entry) => *entry.get(),
+                std::collections::hash_map::Entry::Occupied(entry) => entry.into_mut(),
                 std::collections::hash_map::Entry::Vacant(entry) => {
-                    let raw = bytes.get(curve_at..).ok_or(Error::Malformed)?;
-                    let (curve, used) = ChrCurve::parse(raw, 3)?;
-                    curve
-                        .validate(frame_count)
-                        .map_err(|_| Error::UnsupportedTextureSrt("SRT0 key timeline"))?;
-                    spans.push(curve_at..curve_at + used);
-                    *entry.insert(curve)
+                    let keys = key_table(bytes, curve_at)?;
+                    // The game samples any ordered table, steps included.
+                    if keys.is_empty()
+                        || !keys.as_flattened().iter().all(|v| v.is_finite())
+                        || !keys.is_sorted_by(|a, b| a[0] <= b[0])
+                    {
+                        return Err(Error::UnsupportedTextureSrt("SRT0 key timeline"));
+                    }
+                    spans.push(curve_at..curve_at + 8 + keys.len() * 12);
+                    entry.insert(Curve::Keys(keys))
                 }
             };
             curve.sample(frame)
@@ -359,7 +361,7 @@ fn sample_matrix<'a>(
     matrix_from_axes(flags, mode, [su, sv], rotation, [tu, tv])
 }
 
-fn matrix_from_axes(
+pub(super) fn matrix_from_axes(
     flags: u32,
     mode: MatrixMode,
     [su, sv]: [f32; 2],
@@ -474,7 +476,7 @@ fn max_rotated_rows(
 }
 
 impl MatrixMode {
-    fn from_word(value: u32) -> Option<Self> {
+    pub(super) fn from_word(value: u32) -> Option<Self> {
         match value {
             0 => Some(Self::Maya),
             1 => Some(Self::Xsi),

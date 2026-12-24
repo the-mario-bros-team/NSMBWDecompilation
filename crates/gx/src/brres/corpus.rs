@@ -12,18 +12,19 @@ struct Seen {
     failures: Vec<String>,
 }
 
-fn visit(label: &str, data: &[u8], depth: usize, seen: &mut Seen) {
+/// Calls `found` with every BRRES archive in `data`, unpacking LZ and U8.
+fn visit(label: &str, data: &[u8], depth: usize, found: &mut dyn FnMut(&str, &[u8])) {
     if data.starts_with(b"bres") {
-        check(label, data, seen);
+        found(label, data);
     } else if matches!(data.first(), Some(0x10 | 0x11)) && depth < 3 {
         if let Ok(data) = nintendo_lz::decode(data, 1 << 27) {
-            visit(label, &data, depth + 1, seen);
+            visit(label, &data, depth + 1, found);
         }
     } else if let Ok(archive) = u8_archive::Archive::parse(data) {
         for (path, start, len) in archive.files() {
             let label = format!("{label}!{}", String::from_utf8_lossy(&path));
             let file = &data[start as usize..(start + len) as usize];
-            visit(&label, file, depth + 1, seen);
+            visit(&label, file, depth + 1, found);
         }
     }
 }
@@ -98,24 +99,29 @@ fn check(label: &str, data: &[u8], seen: &mut Seen) {
     });
 }
 
-fn walk(folder: &Path, seen: &mut Seen) {
+fn walk(folder: &Path, found: &mut dyn FnMut(&str, &[u8])) {
     for entry in std::fs::read_dir(folder).unwrap() {
         let path = entry.unwrap().path();
         if path.is_dir() {
-            walk(&path, seen);
+            walk(&path, found);
         } else {
             let label = path.file_name().unwrap().to_string_lossy().into_owned();
-            visit(&label, &std::fs::read(&path).unwrap(), 0, seen);
+            visit(&label, &std::fs::read(&path).unwrap(), 0, found);
         }
     }
+}
+
+/// Every BRRES archive of the game at `NSMBW_EXTRACT`.
+pub(super) fn each_brres(found: &mut dyn FnMut(&str, &[u8])) {
+    let root = std::env::var_os("NSMBW_EXTRACT").expect("NSMBW_EXTRACT");
+    walk(&Path::new(&root).join("DATA").join("files"), found);
 }
 
 #[test]
 #[ignore = "needs an extracted game in NSMBW_EXTRACT"]
 fn every_animation_clip_of_the_game_loads() {
-    let root = std::env::var_os("NSMBW_EXTRACT").expect("NSMBW_EXTRACT");
     let mut seen = Seen::default();
-    walk(&Path::new(&root).join("DATA").join("files"), &mut seen);
+    each_brres(&mut |label, data| check(label, data, &mut seen));
     println!(
         "archives {}, CHR0/CLR0/PAT0/SRT0/VIS0/SCN0 {:?}, failures {}",
         seen.archives,

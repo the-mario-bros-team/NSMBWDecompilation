@@ -119,9 +119,9 @@ impl Mdl0MaterialColors {
 }
 
 #[derive(Clone, Copy)]
-struct ColorPatch {
-    preserve: u32,
-    rgba: u32,
+pub(super) struct ColorPatch {
+    pub(super) preserve: u32,
+    pub(super) rgba: u32,
 }
 
 impl ColorPatch {
@@ -266,7 +266,7 @@ impl<'a> Archive<'a> {
         }))
     }
 
-    fn sample_clr0<const TARGETS: usize>(
+    pub(super) fn sample_clr0<const TARGETS: usize>(
         &self,
         animation_name: &[u8],
         material_name: &[u8],
@@ -302,6 +302,8 @@ impl<'a> Archive<'a> {
         let frame_bytes = (usize::from(frame_count) + 1) * 4;
         let mut names = HashSet::new();
         let mut spans = vec![directory.span()];
+        // Materials may share one color table.
+        let mut tables = Vec::new();
         let mut patches = [None; TARGETS];
         let allowed = ((1 << (2 * TARGETS)) - 1) << (2 * first_target);
         for entry in directory.entries() {
@@ -323,7 +325,7 @@ impl<'a> Archive<'a> {
                     1 => {
                         let data_at = relative(record_at + 4, color).ok_or(Error::Malformed)?;
                         let colors = span(bytes, data_at, frame_bytes)?;
-                        spans.push(colors.clone());
+                        tables.push(colors.clone());
                         ColorTrack::Frames(&bytes[colors])
                     }
                     3 => ColorTrack::Constant(color),
@@ -339,6 +341,9 @@ impl<'a> Archive<'a> {
             }
             spans.push(at..record_at);
         }
+        tables.sort_unstable_by_key(|range| (range.start, range.end));
+        tables.dedup();
+        spans.append(&mut tables);
         spans.sort_unstable_by_key(|range| range.start);
         if spans.windows(2).any(|pair| pair[0].end > pair[1].start) {
             return Err(Error::OverlappingMembers);

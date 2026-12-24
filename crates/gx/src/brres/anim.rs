@@ -14,11 +14,54 @@
 //!
 //! Frames are clamped to the clip's ends. Looping is the caller's job.
 
-use super::{half, relative, word, Archive, Chr0Channel, Dictionary, Error, Member};
+use super::{half, relative, word, Archive, Dictionary, Error, Member};
 use std::collections::HashSet;
 
-/// A scalar track: one value, or Hermite keys.
-pub type Curve = Chr0Channel;
+/// A scalar track of SRT0 or SCN0: one value, or Hermite keys of
+/// `[frame, value, slope]` in frame order. Two keys may share a frame (a step).
+#[derive(Clone, Debug, PartialEq)]
+pub enum Curve {
+    Constant(f32),
+    Keys(Vec<[f32; 3]>),
+}
+
+impl Curve {
+    pub fn sample(&self, frame: f32) -> f32 {
+        match self {
+            Self::Constant(value) => *value,
+            Self::Keys(keys) => sample_keys(keys, frame),
+        }
+    }
+}
+
+/// `nw4r::g3d::detail::GetResKeyFrameAnmResult` (main.dol 0x8023F000), with the
+/// same single-precision operations in the same order. The game starts from an
+/// estimated index and walks to the last key at or before `frame`.
+fn sample_keys(keys: &[[f32; 3]], frame: f32) -> f32 {
+    let (first, last) = (keys[0], keys[keys.len() - 1]);
+    if frame <= first[0] {
+        return first[1];
+    }
+    if last[0] <= frame {
+        return last[1];
+    }
+    let right = keys.partition_point(|key| key[0] <= frame);
+    let [start, value, slope] = keys[right - 1];
+    if start == frame {
+        return value;
+    }
+    let [end, next_value, next_slope] = keys[right];
+    let elapsed = frame - start;
+    let span = end - start;
+    // `fres` and one Newton step (0x8023F0D4..0x8023F0F0). The estimate is the
+    // exact reciprocal here, as in guest-cpu; the console's is a table lookup.
+    let estimate = 1.0 / span;
+    let inverse = -span.mul_add(estimate * estimate, -(estimate + estimate));
+    let u = elapsed * inverse;
+    let v = u - 1.0;
+    let curve = u * (u * ((2.0 * u - 3.0) * (value - next_value)));
+    (value + curve) + (elapsed * v) * (v * slope + u * next_slope)
+}
 
 /// Checked big-endian reads.
 pub(super) fn get(bytes: &[u8], at: usize) -> Result<u32, Error> {
@@ -48,21 +91,25 @@ pub(super) fn curve(bytes: &[u8], at: usize, constant: bool) -> Result<Curve, Er
     if constant {
         return Ok(Curve::Constant(f32::from_bits(get(bytes, at)?)));
     }
-    let data = follow(bytes, at, at)?;
-    let count = usize::from(get_half(bytes, data)?);
-    let keys = bytes
-        .get(data + 8..data + 8 + count * 12)
-        .ok_or(Error::Malformed)?;
-    let keys: Vec<[f32; 3]> = keys
-        .as_chunks::<12>()
-        .0
-        .iter()
-        .map(|key| [0, 4, 8].map(|i| f32::from_bits(word(key, i))))
-        .collect();
+    let keys = key_table(bytes, follow(bytes, at, at)?)?;
     if keys.is_empty() || !keys.is_sorted_by(|a, b| a[0] <= b[0]) {
         return Err(Error::Malformed);
     }
     Ok(Curve::Keys(keys))
+}
+
+/// The keys of the table at `data`, bounds-checked only.
+pub(super) fn key_table(bytes: &[u8], data: usize) -> Result<Vec<[f32; 3]>, Error> {
+    let count = usize::from(get_half(bytes, data)?);
+    let keys = bytes
+        .get(data + 8..data + 8 + count * 12)
+        .ok_or(Error::Malformed)?;
+    Ok(keys
+        .as_chunks::<12>()
+        .0
+        .iter()
+        .map(|key| [0, 4, 8].map(|i| f32::from_bits(word(key, i))))
+        .collect())
 }
 
 /// An RGBA track: one color, or one per frame (`frame_count + 1` of them).
@@ -189,8 +236,12 @@ pub struct Pat0Slot {
 }
 
 impl Pat0Slot {
-    /// The last key at or before `frame`, or the first one.
+    /// `SearchFrame` (main.dol 0x8023F4E0): the last key at or before `frame`,
+    /// and the first key up to and including its own frame.
     pub fn sample(&self, frame: f32) -> Pat0Key {
+        if frame <= self.keys[0].frame {
+            return self.keys[0];
+        }
         let after = self.keys.partition_point(|key| key.frame <= frame);
         self.keys[after.saturating_sub(1)]
     }
@@ -220,6 +271,9 @@ pub const SRT0_INDIRECT: usize = 3;
 /// compose depends on [`Srt0::matrix_mode`].
 #[derive(Clone, Debug)]
 pub struct Srt0Matrix {
+    /// The stored flags word. The game picks its matrix builder from bits
+    /// 1 (scale one), 2 (no rotation) and 3 (no translation).
+    pub flags: u32,
     pub scale: [Curve; 2],
     pub rotation: Curve,
     pub translation: [Curve; 2],
@@ -597,6 +651,7 @@ fn srt0_matrix(bytes: &[u8], at: usize) -> Result<Srt0Matrix, Error> {
         [next(8)?, next(9)?]
     };
     Ok(Srt0Matrix {
+        flags,
         scale,
         rotation,
         translation,
@@ -647,9 +702,26 @@ mod tests {
         data.extend(words(&[2 << 16, f(0.1)]));
         data.extend(words(&[f(0.0), f(1.0), f(0.0), f(10.0), f(3.0), f(0.0)]));
         let value = srt0_matrix(&data, 0).unwrap().sample(5.0);
-        assert_eq!(value.scale, [2.0, 2.0]);
+        // The game's reciprocal step leaves the midpoint one ulp short.
+        assert!(value.scale.iter().all(|s| (s - 2.0).abs() < 1e-6));
         assert_eq!(value.rotation, 0.0);
         assert_eq!(value.translation, [0.25, 0.5]);
+    }
+
+    #[test]
+    fn a_step_takes_the_later_key_on_its_own_frame() {
+        // Two keys on frame 10: the value jumps from 1 to 5 there.
+        let curve = Curve::Keys(vec![
+            [0.0, 1.0, 0.0],
+            [10.0, 1.0, 0.0],
+            [10.0, 5.0, 0.0],
+            [13.0, 8.0, 1.0],
+        ]);
+        let got = [-1.0, 9.5, 10.0, 13.0, 20.0].map(|frame| curve.sample(frame));
+        assert_eq!(got, [1.0, 1.0, 5.0, 8.0, 8.0]);
+        // A third of the way, against the exact polynomial 5 + 3(3u^2 - 2u^3)
+        // + 3 (u - 1) u^2.
+        assert!((curve.sample(11.0) - (5.0 + 7.0 / 9.0 - 2.0 / 9.0)).abs() < 1e-5);
     }
 
     #[test]

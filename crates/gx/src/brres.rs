@@ -9,6 +9,8 @@ mod skin;
 mod srt0;
 
 #[cfg(test)]
+mod compare;
+#[cfg(test)]
 mod corpus;
 
 pub use anim::{
