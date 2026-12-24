@@ -691,40 +691,27 @@ pub unsafe fn run_track_records_80062920(this: u32) {
     }
 }
 
-/// Tail-dispatches through virtual slot `+0x0C` of the object at `+0x30`.
+/// Walks the `+0x30` child chain to the first node whose child answers
+/// nonzero from its `+0x0C` slot, and returns that node's `+0x08` word.
 ///
 /// # Original (untabled)
-/// - Ghidra: none - no `functions.tsv` row for `0x80062C20`.
-/// - Address: `0x80062C20`, extent `0x28` bytes (end `0x80062C48`), ending at the tail `bcctr 20,0`.
-/// - Table: slot `7` of `0x80309BD8` (word at `0x80309BF4`), role unknown.
-/// - Observed: `stwu r1,-0x10`; `mflr`; saves `r31`; `r31 = r3`;
-///   `r3 = *(r3+0x30)`; `r12 = *r3`; `r12 = *(r12+0x0C)`; `mtctr r12`;
-///   `bcctr 20,0`. There is no epilogue: `r4` and the following argument
-///   registers pass through untouched.
-///
-/// # Arguments
-/// * `this` - outer object (`r3`); its `+0x30` child is the receiver.
-/// * `arg` - forwarded unchanged in `r4`.
-///
-/// # Returns
-/// The selected method's `r3`, returned directly by the tail branch.
-///
-/// # Side effects
-/// Whatever virtual slot `+0x0C` of the child does.
+/// - `0x80062C20`, with its recursive helper at `0x80062D00`; `0x8015F930`
+///   is `lwz r3,0x8(r3)`.
 ///
 /// # Safety
-/// `this+0x30` must hold a live child whose vtable exposes a callable `+0x0C`
-/// slot accepting the forwarded word.
-///
-/// # Confidence
-/// medium - the child bias, slot and tail branch are literal; only the
-/// forwarded `r4` argument shape is inferred.
-pub unsafe fn forward_member30_vslot0c_80062c20(this: u32, arg: u32) -> u32 {
-    let obj80041920 = Obj80041920::at(this as usize);
-    let child = obj80041920.child() as usize;
-    let vtable = read_u32(child) as usize;
-    let entry = read_u32(vtable + crate::game::vslot::S_STATE_ID_IS_NULL) as usize;
-    platform::call2(entry, child as u32, arg)
+/// The chain must end in a child that answers nonzero.
+pub unsafe fn forward_member30_vslot0c_80062c20(this: u32, _arg: u32) -> u32 {
+    let mut node = this as usize;
+    loop {
+        let child = Obj80041920::at(node).child() as usize;
+        let vtable = read_u32(child) as usize;
+        let entry = read_u32(vtable + crate::game::vslot::S_STATE_ID_IS_NULL) as usize;
+        if platform::call1(entry, child as u32) != 0 {
+            break;
+        }
+        node = child;
+    }
+    read_u32(node + 8)
 }
 
 /// Forwards a two-word call to the `0x802DCBFC` dispatcher at `first + 0x0C`.
