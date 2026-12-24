@@ -69,7 +69,7 @@ mod slot {
 /// # Safety
 /// `actor` must be a live actor.
 pub(crate) unsafe fn actor_method(actor: usize, slot: usize) -> usize {
-    actor_method(actor, slot)
+    read_u32(read_u32(actor + DActor::OFFSET_VPTR) as usize + slot) as usize
 }
 
 /// Function address in slot `slot` of an object whose vtable pointer is its first word.
