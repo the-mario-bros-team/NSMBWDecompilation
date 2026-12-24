@@ -286,6 +286,19 @@ impl Mem {
         }
     }
 
+    /// The address of every 4 KiB page of RAM written since the last
+    /// [`Mem::clear_dirty`]; none without [`Mem::track_writes`].
+    pub fn dirty_pages(&self) -> impl Iterator<Item = u32> + '_ {
+        self.dirty.iter().enumerate().filter(|(_, d)| d.load(Ordering::Relaxed)).map(|(page, _)| {
+            let off = page << CODE_PAGE_SHIFT;
+            match off {
+                _ if off < MEM2_BASE => 0x8000_0000 + off as u32,
+                _ if off < LOCKED_BASE => 0x9000_0000 + (off - MEM2_BASE) as u32,
+                _ => 0xE000_0000 + (off - LOCKED_BASE) as u32,
+            }
+        })
+    }
+
     /// Forgets the recorded writes.
     pub fn clear_dirty(&self) {
         for d in self.dirty.iter() {

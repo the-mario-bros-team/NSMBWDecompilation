@@ -573,7 +573,8 @@ pub fn set_native_f1(value: f64) {
     NATIVE_F1.with(|f| f.set(Some(value)));
 }
 
-fn take_native_f1() -> Option<f64> {
+/// The `f1` the last body reported, for a checker.
+pub fn take_native_f1() -> Option<f64> {
     NATIVE_F1.with(|f| f.take())
 }
 
@@ -583,7 +584,8 @@ pub fn set_native_r4(value: u32) {
     NATIVE_R4.with(|r| r.set(Some(value)));
 }
 
-fn take_native_r4() -> Option<u32> {
+/// The `r4` the last body reported, for a checker.
+pub fn take_native_r4() -> Option<u32> {
     NATIVE_R4.with(|r| r.take())
 }
 

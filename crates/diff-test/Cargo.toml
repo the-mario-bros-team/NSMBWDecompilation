@@ -1,0 +1,13 @@
+[package]
+name = "diff-test"
+version = "0.1.0"
+edition = "2021"
+
+# Per-function differential test: every Rust body against the original
+# PowerPC code from the same state (scripts/rust-diff.ps1).
+[dependencies]
+guest-cpu = { path = "../guest-cpu" }
+guest-mem = { path = "../guest-mem" }
+hle-os = { path = "../hle-os" }
+native-hooks = { path = "../native-hooks" }
+nsmbw = { path = "../..", features = ["guest-memory"] }

@@ -17171,6 +17171,95 @@ const EXCLUDED: &[u32] = &[
     0x801A_B760,
 ];
 
+/// The hand adapters that are always switched in.
+const HAND: &[(u32, hle_os::NativeBody, HandKind)] = &[
+    (0x8016_1AD0, f_base_ctor, HandKind::Word),
+    (0x8006_43F0, d_actor_pre_execute, HandKind::Word),
+    (0x8006_4540, d_actor_pre_draw, HandKind::Word),
+    (0x8006_C9F0, d_base_actor_pre_draw, HandKind::Word),
+    (0x8006_C980, d_base_actor_post_execute, HandKind::Void),
+    // Functions that return nothing: their checks compare RAM, not r3.
+    (0x8006_CC00, d_base_actor_calc_speed, HandKind::Void),
+    (0x8006_CCB0, d_base_actor_make_mtx, HandKind::Void),
+    // Candidates that hand the game a local's address (see `two_words!`).
+    (0x8006_69B0, d_actor_outside_scene, HandKind::Word),
+    (0x8006_5080, d_actor_sprite_cull, HandKind::Word),
+    (0x8006_4740, d_actor_probe_centre, HandKind::Word),
+    (0x8006_5AC0, d_actor_matrix_translation, HandKind::Void),
+    (0x8006_A5E0, d_actor_float_pair, HandKind::Void),
+    (0x8006_CD00, d_base_actor_pos_move_by, HandKind::Void),
+    (0x8006_CD40, d_base_actor_pos_move, HandKind::Void),
+    (0x8006_CD50, d_base_actor_calc_speed_xy, HandKind::Void),
+    (0x8006_CD90, d_base_actor_calc_speed_x, HandKind::Void),
+    (0x8006_CDE0, d_base_actor_calc_speed_y, HandKind::Void),
+    (0x8006_CE10, d_base_actor_calc_speed_f, HandKind::Void),
+    (0x8006_CE70, d_base_actor_calc_fall_speed, HandKind::Void),
+    (0x8006_CED0, d_base_actor_get_center_pos, HandKind::Void),
+];
+
+/// What a body's check compares besides memory.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum BodyKind {
+    Word,
+    Void,
+    Float,
+    Pair,
+}
+
+/// One body with its adapter; a REL body is at its analysis address.
+#[derive(Clone, Copy)]
+pub struct TableBody {
+    pub addr: u32,
+    pub body: hle_os::NativeBody,
+    pub kind: BodyKind,
+}
+
+/// Every body with an adapter, sorted by address, `EXCLUDED` ones included
+/// (`crates/diff-test`, which tests them without the game).
+pub fn all_bodies() -> Vec<TableBody> {
+    let mut out = std::collections::BTreeMap::new();
+    let mut put = |addr: u32, body: hle_os::NativeBody, kind: BodyKind| {
+        // The same r3 artefacts `install` registers as void.
+        let void = matches!(addr, 0x801A_2B10 | 0x801A_C440 | 0x801A_C470 | 0x801A_C4A0);
+        let kind = if void && kind == BodyKind::Word { BodyKind::Void } else { kind };
+        out.insert(addr, TableBody { addr, body, kind });
+    };
+    let tabled = |k: generated::Kind| match k {
+        generated::Kind::Word => BodyKind::Word,
+        generated::Kind::Void => BodyKind::Void,
+        generated::Kind::Float => BodyKind::Float,
+    };
+    let untabled = |k: generated_untabled::Kind| match k {
+        generated_untabled::Kind::Word => BodyKind::Word,
+        generated_untabled::Kind::Void => BodyKind::Void,
+        generated_untabled::Kind::Float => BodyKind::Float,
+    };
+    let hand = |k: HandKind| match k {
+        HandKind::Word => BodyKind::Word,
+        HandKind::Void => BodyKind::Void,
+        HandKind::Pair => BodyKind::Pair,
+    };
+    for &(addr, body, kind) in HAND {
+        put(addr, body, hand(kind));
+    }
+    for &(addr, body, kind) in generated::BODIES {
+        put(addr, body, tabled(kind));
+    }
+    for &(addr, body, kind) in generated_untabled::BODIES {
+        put(addr, body, untabled(kind));
+    }
+    for &(addr, body, kind) in HAND_GATED {
+        put(addr, body, hand(kind));
+    }
+    for &(addr, _, _, body, kind) in generated::REL_BODIES {
+        put(addr, body, tabled(kind));
+    }
+    for &(addr, _, _, body, kind) in generated_untabled::REL_BODIES {
+        put(addr, body, untabled(kind));
+    }
+    out.into_values().collect()
+}
+
 /// Registers the switched bodies when `NSMBW_RUST_BODIES` is `1` (lockstep:
 /// the original runs, the body is validated against it), `accounted` (the body
 /// runs, cycles come from the shadow original) or `direct` (the body runs with
@@ -17190,28 +17279,13 @@ pub fn install(system: &mut System) {
         "direct" => system.set_native_lockstep(false, 0),
         _ => return,
     }
-    system.register_native(0x8016_1AD0, f_base_ctor);
-    system.register_native(0x8006_43F0, d_actor_pre_execute);
-    system.register_native(0x8006_4540, d_actor_pre_draw);
-    system.register_native(0x8006_C9F0, d_base_actor_pre_draw);
-    system.register_native_void(0x8006_C980, d_base_actor_post_execute);
-    // Functions that return nothing: their checks compare RAM, not r3.
-    system.register_native_void(0x8006_CC00, d_base_actor_calc_speed);
-    system.register_native_void(0x8006_CCB0, d_base_actor_make_mtx);
-    // Candidates that hand the game a local's address (see `two_words!`).
-    system.register_native(0x8006_69B0, d_actor_outside_scene);
-    system.register_native(0x8006_5080, d_actor_sprite_cull);
-    system.register_native(0x8006_4740, d_actor_probe_centre);
-    system.register_native_void(0x8006_5AC0, d_actor_matrix_translation);
-    system.register_native_void(0x8006_A5E0, d_actor_float_pair);
-    system.register_native_void(0x8006_CD00, d_base_actor_pos_move_by);
-    system.register_native_void(0x8006_CD40, d_base_actor_pos_move);
-    system.register_native_void(0x8006_CD50, d_base_actor_calc_speed_xy);
-    system.register_native_void(0x8006_CD90, d_base_actor_calc_speed_x);
-    system.register_native_void(0x8006_CDE0, d_base_actor_calc_speed_y);
-    system.register_native_void(0x8006_CE10, d_base_actor_calc_speed_f);
-    system.register_native_void(0x8006_CE70, d_base_actor_calc_fall_speed);
-    system.register_native_void(0x8006_CED0, d_base_actor_get_center_pos);
+    for &(addr, body, kind) in HAND {
+        match kind {
+            HandKind::Void => system.register_native_void(addr, body),
+            HandKind::Word => system.register_native(addr, body),
+            HandKind::Pair => system.register_native_pair(addr, body),
+        }
+    }
     // Every generated body is registered by default; `EXCLUDED` above lists
     // the ones the lockstep checker cannot prove. `NSMBW_RUST_BODIES_ALL=1`
     // is accepted for compatibility, and `NSMBW_RUST_BODIES_GATED_ONLY=1`
