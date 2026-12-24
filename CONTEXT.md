@@ -38,6 +38,7 @@ claims are released. Still held:
 
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
+- Claude (mothymoss), since 2026-12-23: `scripts/scenes/d.txt` and `e.txt`, the native readers `crates/game-files` and `crates/gx/src/brres/`, and gating the listing fixes made alongside them.
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
 
 - Free-AI worker (FreeLLMAPI + Aider on Jett's PC, branch `free-ai`), since 2026-12-19: only the rows in `docs/free-ai/queue.tsv` (today: readability-only passes over the untabled `src/subsystems/` bodies), one function per commit, each checked by a `-Set` lockstep run; reaches `rust-guest-memory` only by a merge after a full gate. How it works: `docs/free-ai/PLAN.md`. If you claim `src/subsystems/`, the worker drops those rows on its next run.
