@@ -361,6 +361,10 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
 
 ## Handoff log (newest first)
 
+- **2026-12-23, Claude on TRI-BEAST:** fixed the three `RefCell` panics and the first bodies that failed
+  on the all-course sweep and on the Super Guide runs of 1-2 to 1-5; 1-1 gate 98/98, 0 failed after each
+  batch. The courses have not all been re-run, so those fixes are not all proven. Open: the guide run
+  of the 1-22 tower hangs inside `0x800AA620` (a call it makes never returns).
 - **2026-12-23, Claude on TRI-BEAST:** audit and translator review done, claims released. Fixes in the
   hand-written bodies (two wrong addresses, a velocity scaled twice, two missing arguments, read and
   write order) and in the translator (a dropped float in three functions, half addresses returned).
