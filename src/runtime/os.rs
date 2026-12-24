@@ -27651,6 +27651,7 @@ pub unsafe fn nw4r_g3d_calc_view_lc_dma_model_mtx(_param_1: u32, _param_2: u32, 
     let mut table_cursor = table;
     let mut extra_cursor = extra as u32;
     let mut primary_cursor = primary_base;
+    let mut secondary_cursor = secondary_base;
     let mut master = 0xe000_0800u32;
     loop {
         let chunk_pointer = master;
@@ -27766,7 +27767,7 @@ pub unsafe fn nw4r_g3d_calc_view_lc_dma_model_mtx(_param_1: u32, _param_2: u32, 
                 ring_copy_b += 0x30;
                 index += 1;
             }
-            call3(0x801a_c740, secondary_base, ring_a, chunk_secondary_words);
+            call3(0x801a_c740, secondary_cursor, ring_a, chunk_secondary_words);
             if extra != 0 {
                 call3(0x801a_c740, extra_cursor, ring_b, chunk_matrix_words);
             }
@@ -27782,6 +27783,7 @@ pub unsafe fn nw4r_g3d_calc_view_lc_dma_model_mtx(_param_1: u32, _param_2: u32, 
         ring_a = ring_c;
         ring_b = ring_d;
         primary_cursor = primary_cursor.wrapping_add(0x780);
+        secondary_cursor = secondary_cursor.wrapping_add(0x5a0);
         ring_c = previous_a;
         extra_cursor = extra_cursor.wrapping_add(0x780);
         ring_d = previous_b;
