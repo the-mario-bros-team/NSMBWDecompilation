@@ -15,16 +15,17 @@ are on `main`. Reconstruction is in progress. Bring your own game dump.
 
 ## Progress
 
-**Decompilation and native Rust port** `█████▉░░░░` **≈59%**
+**Decompilation and native Rust port** `██████▏░░░` **≈61%**
 
 Rust checkpoint [December 24, 2026 · `rust-guest-memory`][snapshot]
 
 The [World 1-1 replay][gate] switched in **36,162 Rust functions**.
 Of the 32,042 checks, **30,563 passed**, **0 failed** and **1,479 were inconclusive**.
 
-**Next milestone** — play every course with the Rust functions checked, using the
-game's Super Guide recordings, and fix what differs. The all-Rust mode is still
-about 50 times too slow to play.
+**Next milestone** — finish playing every course with the Rust functions checked,
+using the game's Super Guide recordings, and fix what the function-by-function test
+found. The all-Rust mode now plays World 1-1 to the end: 421 s against 373 s for the
+interpreter. It has not been tried at 60 fps in a window.
 
 ### Port milestones
 
@@ -32,9 +33,9 @@ about 50 times too slow to play.
 |---|---|---|
 | 0 · Rust execution | `██████████` 100% | Rust and PowerPC results can be compared call by call. |
 | 1 · Names and types | `████████░░` ≈80% | Every function has Rust and a name, and raw memory offsets are down 97%. Many names and layouts are still unproven. |
-| 2 · Game verification | `██▍░░░░░░░` 23.5% | 8,517 / 36,238 functions run and compared with the original. The total more than doubled, so the share is lower than before. |
+| 2 · Game verification | `███▊░░░░░░` 37.6% | 13,618 / 36,238 functions run in levels and compared with the original, up from 8,517. |
 | **3 · Native engine** | `█████████░` **≈90%** | Offline tests passed. Live comparisons await the Phase 2 playthrough. |
-| 4 · Native data | `█▌░░░░░░░░` ≈15% | [U8, BRRES, BRLYT and BRSTM readers][data] passed offline tests. Live objects still use Wii memory. |
+| 4 · Native data | `█▌░░░░░░░░` ≈15% | [U8, BRRES, BRLYT and BRSTM readers][data] passed offline tests, and more file readers have unit tests. Live objects still use Wii memory. |
 
 ≈ marks an estimate. The overall figure weights phases by [planned sessions][plan].
 Phase 2 uses the function count from its own course and scene sweep.
@@ -43,8 +44,10 @@ Phase 2 uses the function count from its own course and scene sweep.
 
 | Verification | Progress | Count | Latest change |
 |---|---|---:|---|
-| [World 1-1 checks passed][gate] | `█████████▌` 95.38% | 30,563 / 32,042 | 2,315 more passed, with 13,120 more functions switched in. |
+| [World 1-1 checks passed][gate] | `█████████▌` 95.38% | 30,563 / 32,042 | No failures; unchanged by the newest code. |
 | [Main-program cases closed][main-left] | `█████▍░░░░` 53.41% | 235 / 440 | Not re-measured since December 18. |
+| [Function-by-function test][difftest] | `█████████▍` 93.31% | 33,873 / 36,302 | New. 1,662 differed on some input, not all reachable in play; 62 of them fixed since, not re-tested. |
+| Courses played with the Rust checked | `████████▊░` 86.96% | 60 / 69 | New. Differences and crashes found are being fixed. |
 
 Changes are relative to the [previous replay][previous]. The second bar tracks
 the [original list of main-program cases][baseline] across all test runs.
@@ -109,9 +112,8 @@ returns and one is a label inside another function. The [sweep checkpoint][closu
 added 1,155 addresses in total, including 37 pointer-table leaves and three
 candidate-list functions.
 
-The [session ranges][plan] imply roughly 59–150 sessions remaining, or about
-1–5 months at one or two sessions a day. Making the all-Rust mode fast enough to
-play is the least certain part.
+The [session ranges][plan] imply roughly 58–144 sessions remaining, or about
+1–5 months at one or two sessions a day. The later phases are the least certain.
 
 </details>
 
@@ -138,9 +140,10 @@ and named handoff entries. Commits without attribution stay with the owner.
 
 </details>
 
-[snapshot]: https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/b595ecf8d3cf1c2461e316ecc8cefc8b4b0a1634
-[gate]: https://github.com/the-mario-bros-team/NSMBWDecompilation/commit/b595ecf8d3cf1c2461e316ecc8cefc8b4b0a1634
-[previous]: https://github.com/the-mario-bros-team/NSMBWDecompilation/commit/8510673a8a8d25f28178c91a2ced85c598bb9cfb
+[snapshot]: https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/b8cd6486fff3794816963c709ceb9433670c6957
+[gate]: https://github.com/the-mario-bros-team/NSMBWDecompilation/commit/b8cd6486fff3794816963c709ceb9433670c6957
+[previous]: https://github.com/the-mario-bros-team/NSMBWDecompilation/commit/b595ecf8d3cf1c2461e316ecc8cefc8b4b0a1634
+[difftest]: https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/b8cd6486fff3794816963c709ceb9433670c6957/crates/diff-test
 [baseline]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/5c3c66576bc41cba434ecc61a401b7e1c3536e06/docs/rust-plan/main-bodies-left-out.tsv
 [sram]: https://github.com/the-mario-bros-team/NSMBWDecompilation/commit/ec4e4cbb4618637791e1c9246a5a15520a86a0d8
 [layouts]: https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/8510673a8a8d25f28178c91a2ced85c598bb9cfb/layouts/actor
