@@ -1,0 +1,6 @@
+# World 1 map: open the items window (button 1: dStockItem_c, with its 2D players), wait, move,
+# close, twice. Needs a save in file 1.
+600:a 1550:2 2600:2 3000:2 3400:2
+5150:down:900
+6300:1 6800:down 6860:up 6920:left 6980:right 7200:2 7600:1
+7900:1 8300:2 8600:1

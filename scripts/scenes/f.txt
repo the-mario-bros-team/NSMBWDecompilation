@@ -1,0 +1,24 @@
+# Runs for fixed bodies no lockstep run had called (0x800D2270 0x80137590 0x801461D0 0x8014EB80
+# 0x800A74C0 0x80159250 0x807586D0 0x80661070). Replace <repo> with this checkout's full path.
+# scripts/rust-sweep.ps1 -Scenes scripts/scenes/f.txt
+# Run 2026-12-24: only f-mpover and f-over call a target (0x80159250, passed). The other lines
+# called none of them (f-items never opens the items window).
+f-quake fresh --press-file <repo>\scripts\scenes\f-quake.press --frames 7800
+f-items fresh --press-file <repo>\scripts\scenes\f-items.press --frames 9000
+f-mpover fresh --press-file <repo>\scripts\scenes\f-mpover.press --frames 14000
+# One player until the game is over (the HUD's lives reach 0).
+f-over fresh --press-file <repo>\scripts\scenes\game-over.press --frames 18000
+# 9-2's vines (Tarzan ropes): walk right and jump on a different beat in each.
+f-rope-9-2-a fresh --press-file <repo>\scripts\to-map.press --course 9-2 --frames 7600 --press 6300:down:1300 --press 6330:2:30 --press 6385:2:30 --press 6440:2:30 --press 6495:2:30 --press 6550:2:30 --press 6605:2:30 --press 6660:2:30 --press 6715:2:30 --press 6770:2:30 --press 6825:2:30 --press 6880:2:30 --press 6935:2:30 --press 6990:2:30 --press 7045:2:30 --press 7100:2:30 --press 7155:2:30 --press 7210:2:30 --press 7265:2:30 --press 7320:2:30 --press 7375:2:30 --press 7430:2:30 --press 7485:2:30 --press 7540:2:30 --press 7595:2:30
+f-rope-9-2-b fresh --press-file <repo>\scripts\to-map.press --course 9-2 --frames 7600 --press 6300:down:1300 --press 6348:2:30 --press 6403:2:30 --press 6458:2:30 --press 6513:2:30 --press 6568:2:30 --press 6623:2:30 --press 6678:2:30 --press 6733:2:30 --press 6788:2:30 --press 6843:2:30 --press 6898:2:30 --press 6953:2:30 --press 7008:2:30 --press 7063:2:30 --press 7118:2:30 --press 7173:2:30 --press 7228:2:30 --press 7283:2:30 --press 7338:2:30 --press 7393:2:30 --press 7448:2:30 --press 7503:2:30 --press 7558:2:30
+f-rope-9-2-c fresh --press-file <repo>\scripts\to-map.press --course 9-2 --frames 7600 --press 6300:down:1300 --press 6366:2:30 --press 6421:2:30 --press 6476:2:30 --press 6531:2:30 --press 6586:2:30 --press 6641:2:30 --press 6696:2:30 --press 6751:2:30 --press 6806:2:30 --press 6861:2:30 --press 6916:2:30 --press 6971:2:30 --press 7026:2:30 --press 7081:2:30 --press 7136:2:30 --press 7191:2:30 --press 7246:2:30 --press 7301:2:30 --press 7356:2:30 --press 7411:2:30 --press 7466:2:30 --press 7521:2:30 --press 7576:2:30
+f-rope-9-2-e2 map --course 9-2:0:2 --frames 2400
+# Bowser's castle, the last two areas (the boss demo), and a Koopaling's room (boss stomps).
+f-koopa-8-24-a2 map --course 8-24:2:4 --frames 3000
+f-koopa-8-24-a3 map --course 8-24:3:6 --frames 3000
+f-larry-1-22 map --course 1-22:1:1 --frames 4000
+# Morton's rooms (his ground pound quakes a player on the ground): walk in, then stand.
+f-morton-6-22-a fresh --press-file <repo>\scripts\to-map.press --course 6-22:1:1 --frames 8600 --press 6300:down:150
+f-morton-6-22-b fresh --press-file <repo>\scripts\to-map.press --course 6-22:1:1 --frames 8600 --press 6300:down:300
+f-morton-6-24-a fresh --press-file <repo>\scripts\to-map.press --course 6-24:1:1 --frames 8600 --press 6300:down:150
+f-morton-6-24-b fresh --press-file <repo>\scripts\to-map.press --course 6-24:1:1 --frames 8600 --press 6300:down:300
