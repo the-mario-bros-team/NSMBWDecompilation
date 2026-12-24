@@ -424,7 +424,7 @@ pub unsafe fn block_objbg_set(this: usize, param_2: u32, param_3: u32) {
         DaEnObjCoinBlock::at(this).set_unk_6c8(platform::read_f32(F32_SDA2_7AF8_B));
         DaEnObjCoinBlock::at(this).set_unk_6cc(platform::read_f32(F32_SDA2_7AE8_B));
     } else {
-        DaEnObjCoinBlock::at(this).set_transform_quad(platform::read_f32(F32_SDA2_7AEC_B));
+        DaEnObjCoinBlock::at(this).set_transform_quad(platform::read_f32(F32_SDA2_7AF0_B));
         DaEnObjCoinBlock::at(this).set_unk_6c4(platform::read_f32(F32_SDA2_7AF8_B));
         DaEnObjCoinBlock::at(this).set_unk_6c8(platform::read_f32(F32_SDA2_7AF8_B));
         DaEnObjCoinBlock::at(this).set_unk_6cc(platform::read_f32(F32_SDA2_7AE4_B));

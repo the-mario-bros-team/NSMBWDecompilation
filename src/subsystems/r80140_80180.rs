@@ -7875,7 +7875,7 @@ pub unsafe fn sc_boot_execute_state_wii_strap_key_wait(this: usize) {
         state_view.unk_18() as usize,
         (this + 0x74) as u32,
         0x8037_7548,
-        second.wrapping_sub(1),
+        second,
     );
 }
 

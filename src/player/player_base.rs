@@ -4340,9 +4340,10 @@ pub unsafe fn da_pl_base_set_anime_play_standard_type(player: usize, param_2: u3
 ///
 /// Symbol: `daPlBase_c::setControlDemoKinopioWalk()`
 pub unsafe fn da_pl_base_set_control_demo_kinopio_walk(player: usize) {
-    let iface = DaPlBase::at(player as usize).unk_1418() as usize;
-    if iface != 0 {
-        let vtable = platform::read_u32(iface) as usize;
+    // The object at +0x1418 is embedded: its vtable word is +0x1418 itself.
+    let iface = player + 0x1418;
+    {
+        let vtable = DaPlBase::at(player as usize).unk_1418() as usize;
         let method = ActUnkDaPlBaseSetControlDemoKinopioWalkVtableView::at(vtable).unk_28() as usize;
         let obj = platform::call1(method, iface as u32) as usize;
         let vt2 = platform::read_u32(obj) as usize;

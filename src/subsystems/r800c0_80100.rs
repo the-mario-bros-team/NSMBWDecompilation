@@ -6570,7 +6570,7 @@ unsafe fn apply_flag_record(record: u32, slot: u32, arg: u32) {
 pub unsafe fn apply_flags_to_records_800d8d30(this: u32, index: u32, slot: u32, flags: u32, arg: u32) {
     let obj800d8d30 = Obj800d8d30::at(this as usize);
     let signed = index as u8 as i8 as i32;
-    if signed < 0 {
+    if signed >= 0 {
         let base = read_u32(0x8042_A028);
         let record = read_u32(
             base

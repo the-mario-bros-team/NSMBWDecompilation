@@ -18085,10 +18085,10 @@ pub unsafe fn nw4r_math_vec3_mi(dst: usize, a: usize, b: usize) {
 /// # Confidence
 /// medium - same body as [`nw4r_math_vec3_pl`] with the operands swapped by the
 /// caller's convention.
-pub unsafe fn nw4r_math_vec3_apl(dst: usize, a: usize, b: usize) {
-    let a0 = Nw4rMathVEC3::at(a).unk_0();
-    let a1 = Nw4rMathVEC3::at(a).unk_4();
-    let a2 = Nw4rMathVEC3::at(a).unk_8();
+pub unsafe fn nw4r_math_vec3_apl(dst: usize, b: usize) {
+    let a0 = Nw4rMathVEC3::at(dst).unk_0();
+    let a1 = Nw4rMathVEC3::at(dst).unk_4();
+    let a2 = Nw4rMathVEC3::at(dst).unk_8();
     let b0 = Nw4rMathVEC3::at(b).unk_0();
     let b1 = Nw4rMathVEC3::at(b).unk_4();
     let b2 = Nw4rMathVEC3::at(b).unk_8();
@@ -19826,11 +19826,9 @@ pub unsafe fn nw4r_ef_draw_smooth_stripe_strategy_draw_smooth_stripe_b_spline_co
         );
         nw4r_math_vec3_apl(
             records.elem_ptr(0) as usize,
-            records.elem_ptr(0) as usize,
             direction.as_ptr() as usize,
         );
         nw4r_math_vec3_apl(
-            records.elem_ptr(0) as usize + 0x0c,
             records.elem_ptr(0) as usize + 0x0c,
             direction.as_ptr() as usize,
         );

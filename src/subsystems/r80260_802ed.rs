@@ -14741,7 +14741,7 @@ pub unsafe fn return_data_8042ad00_802677e0() -> usize {
 /// # Confidence
 /// high - the constant, the bound, the stride and the base are literal; the
 /// row's meaning is not recovered.
-pub unsafe fn copy_table_row_80267920(fraction: f32, out: usize) {
+pub unsafe fn copy_table_row_80267920(fraction: f32, _r3: u32, _r4: u32, out: usize) {
     let product = 121.0f32 * (fraction * (2.0f32 - fraction));
     let truncated = if product.is_nan()
         || product >= 2_147_483_648.0
@@ -14817,7 +14817,7 @@ pub unsafe fn copy_table_row_802679c0(fraction: f32, out: usize) {
 ///
 /// # Confidence
 /// high - the bound, the base and the copy shape are literal.
-pub unsafe fn copy_table_row_80267a60(fraction: f32, out: usize) {
+pub unsafe fn copy_table_row_80267a60(fraction: f32, _r3: u32, _r4: u32, out: usize) {
     let product = 92.0f32 * (fraction * (2.0f32 - fraction));
     let truncated = if product.is_nan()
         || product >= 2_147_483_648.0

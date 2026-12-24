@@ -4597,6 +4597,8 @@ pub unsafe fn parse_vs_data(
     data: usize,
     len: u32,
 ) {
+    // r4 points at the caller's status pointer (0x801E80B0).
+    let out = platform::read_u32(out) as usize;
     let b0 = platform::read_u8(data);
     let b1 = platform::read_u8(data + 1);
     let b2 = platform::read_u8(data + 2);
@@ -4774,7 +4776,8 @@ pub unsafe fn a1_35_data_type(channel: u32, report: usize, out: usize) {
                 0x10,
             );
         } else if extension == 4 {
-            parse_vs_data(channel, out, state & 0xFF, report + 6, 0x10);
+            let status = crate::platform::GuestLocal::new(out as u32);
+            parse_vs_data(channel, status.as_ptr() as *const u32 as usize, state & 0xFF, report + 6, 0x10);
         }
 
         let same = platform::call3(
@@ -30590,9 +30593,10 @@ pub unsafe fn decode_vs_report_801e9290(channel: u32, report: usize, out: usize)
 
     if WPADControlBlock::at(control).unk_840() != 0 {
         if WPADControlBlock::at(control).unk_8c1() == 4 {
+            let status = crate::platform::GuestLocal::new(out as u32);
             parse_vs_data(
                 channel,
-                out,
+                status.as_ptr() as *const u32 as usize,
                 WPADControlBlock::at(control).data_format() & 0xFF,
                 report + 1,
                 21,

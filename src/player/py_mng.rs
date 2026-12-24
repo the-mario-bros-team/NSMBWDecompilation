@@ -383,21 +383,21 @@ pub unsafe fn da_py_mng_decide_ctrl_plr_no() {
     let flags = platform::read_u8(SDA_SLOT_MASK_80429CA8);
 
     if flags & 1 != 0 {
-        platform::write_u32(W18_MODE_80429CA0, 0);
+        platform::write_u32(0x8042_9CA4, 0);
         return;
     }
     if flags & 2 != 0 {
-        platform::write_u32(W18_MODE_80429CA0, 1);
+        platform::write_u32(0x8042_9CA4, 1);
         return;
     }
     if flags & 4 != 0 {
-        platform::write_u32(W18_MODE_80429CA0, 2);
+        platform::write_u32(0x8042_9CA4, 2);
         return;
     }
     if flags & 8 == 0 {
         return;
     }
-    platform::write_u32(W18_MODE_80429CA0, 3);
+    platform::write_u32(0x8042_9CA4, 3);
 }
 
 // ---------------------------------------------------------------------------

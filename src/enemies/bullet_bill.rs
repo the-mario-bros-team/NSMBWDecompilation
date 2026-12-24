@@ -1656,7 +1656,7 @@ pub unsafe fn da_en_killer_fumi_score_set(this: usize, player: usize) {
 /// # Confidence
 /// medium - the two midpoint formulas are literal; the role of `+0x9D8` is
 /// inferred from the two constant modes.
-pub unsafe fn bullet_bill_mark_pair_and_store_point_past_max_coords_80aa7680(first: usize, second: usize) {
+pub unsafe fn bullet_bill_mark_pair_and_store_point_past_max_coords_80aa7680(_this: usize, first: usize, second: usize) {
     let first_body = DBaseActor::at(first);
     let first_killer = DaEnKiller::at(first);
     let second_body = DBaseActor::at(second);

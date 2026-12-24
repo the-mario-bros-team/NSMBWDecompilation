@@ -32278,10 +32278,10 @@ pub unsafe fn egg_draw_gx_begin_draw_shadow_volume(value: u8) {
     platform::call1(FN_801C8130, 0);
 
     if platform::read_u32(G_RENDER_FORMAT_4744_C) == 1 {
-        let mut packed = crate::platform::GuestLocal::<u32>::new( (value as u32) << 24);
+        let mut packed = crate::platform::GuestLocal::<u32>::new( value as u32);
         platform::call2(FN_801C8430_105, 1, (packed.as_mut_ptr() as *mut u32) as u32);
     } else {
-        let mut packed = crate::platform::GuestLocal::<u32>::new( value as u32);
+        let mut packed = crate::platform::GuestLocal::<u32>::new( (value as u32) << 24);
         platform::call2(FN_801C8430_105, 1, (packed.as_mut_ptr() as *mut u32) as u32);
     }
 
