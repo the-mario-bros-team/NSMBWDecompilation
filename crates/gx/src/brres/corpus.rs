@@ -133,3 +133,34 @@ fn every_animation_clip_of_the_game_loads() {
     }
     assert!(seen.archives > 0 && seen.failures.is_empty());
 }
+
+#[test]
+#[ignore = "needs an extracted game in NSMBW_EXTRACT"]
+fn every_model_of_the_game_loads() {
+    let (mut models, mut failures) = (0, Vec::new());
+    each_brres(&mut |label, data| {
+        let Ok(archive) = Archive::parse(data) else {
+            failures.push(format!("{label}: archive"));
+            return;
+        };
+        for name in archive.model_names() {
+            models += 1;
+            let posed = archive.load_skinned_model(name).and_then(|model| {
+                let model = model.ok_or(super::Error::Malformed)?;
+                let matrices = model.skin_matrices(&model.bone_matrices(|_| None)?)?;
+                for shape in &model.shapes {
+                    shape.positions(&matrices)?;
+                }
+                Ok(())
+            });
+            if let Err(error) = posed {
+                failures.push(format!("{label}: {}: {error:?}", String::from_utf8_lossy(name)));
+            }
+        }
+    });
+    println!("models {models}, failures {}", failures.len());
+    for failure in failures.iter().take(30) {
+        println!("{failure}");
+    }
+    assert!(models > 0 && failures.is_empty());
+}
