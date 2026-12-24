@@ -210,7 +210,7 @@ pub unsafe fn ddyl_resource_start() {
     ddyl_resource_table_build(0x2ee, STAGE_RESOURCE_DESCRIPTORS, 1, heap);
     let handle = platform::call2(
         DDYL_ASYNC_START,
-        ddyl_resource_complete as *const () as usize as u32,
+        0x8008_F640,
         heap,
     );
     write_u32(G_DDYL_LOADER_HANDLE, handle);
