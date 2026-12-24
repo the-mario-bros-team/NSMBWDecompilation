@@ -24270,7 +24270,8 @@ pub unsafe fn d_bg_gm_initial_scroll_type_set(this: usize) {
     write_byte(this, 0x90103, crate::game::stage::section4b_byte_14(stage, next as u32));
 
     let colour = read_global_word(W109_W_557C);
-    let fade = read_global_word(W109_F32_5590);
+    // `lfs f0,-0x5590(r2)` at `0x80154A1C`: r2, not the r13 scale above.
+    let fade = read_global_word(SDA2_BASE - 0x5590);
     write_word(screen, 0x58, colour);
     write_word(screen, 0x5C, colour);
     write_word(screen, 0x78, fade);

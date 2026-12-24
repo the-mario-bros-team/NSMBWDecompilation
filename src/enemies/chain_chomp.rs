@@ -914,12 +914,14 @@ pub unsafe fn da_en_wan_wan_execute_state_walk(this: usize) {
         if previous == 0 {
             let delta = wanwan.target_x() - wanwan.anchor_x();
             let scale = call1_ret_f32(D_WAN_KUSARI_GET_LENGTH, wanwan.contact_addr());
-            let threshold = if crate::game::layouts::DActor::at(this as usize).facing() == 0 {
-                read_f32(crate::platform::rel(WALL_RATIO_SIDE0)) * scale
+            // Facing 0 bounces at or past its ratio (`cror eq,gt,eq`), the
+            // other side at or short of its own (`cror eq,lt,eq`).
+            let past = if crate::game::layouts::DActor::at(this as usize).facing() == 0 {
+                delta >= read_f32(crate::platform::rel(WALL_RATIO_SIDE0)) * scale
             } else {
-                read_f32(crate::platform::rel(WALL_RATIO_SIDE1)) * scale
+                delta <= read_f32(crate::platform::rel(WALL_RATIO_SIDE1)) * scale
             };
-            if delta <= threshold {
+            if past {
                 wanwan.set_latch(1);
                 crate::game::layouts::DActor::at(this as usize).set_facing(crate::game::layouts::DActor::at(this as usize).facing() ^ 1);
                 crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(-crate::game::layouts::DBaseActor::at(this as usize).speed().x());
