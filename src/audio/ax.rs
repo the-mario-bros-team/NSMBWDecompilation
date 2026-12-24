@@ -11251,7 +11251,7 @@ pub unsafe fn snd_audio_mgr_exit(manager: u32) {
     platform::in_frame(0x8019_ECA0, || snd2_d_calc_dtor(SndAudioMgr::at(manager as usize).unk_94c(), 1));
 }
 
-/// Reports whether one BRSAR bank-group lookup returned no entry.
+/// Starts a sound once; returns `1` when no sound was started.
 ///
 /// The lookup runs on `*(manager + 0x5BC) + 0x0C` with the caller's two
 /// selectors. The result is normalised with `countLeadingZeros(result) >> 5`,
@@ -11288,7 +11288,8 @@ pub unsafe fn snd_audio_mgr_start_sound(manager: u32, first: u32, second: u32) -
     }
 }
 
-/// Reports whether the second BRSAR bank-group lookup returned no entry.
+/// Keeps a held sound going (to be called every frame); returns `1` when no sound
+/// was started.
 ///
 /// Same shape as [`snd_audio_mgr_start_sound`], using the alternate lookup `0x8027B1C0`.
 ///
@@ -17635,7 +17636,8 @@ pub unsafe fn snd_bgm_mgr_set_base_bgm_volume(value: f32, object: u32, param: u3
 /// high - the export is a single `return;` and the address range is 4 bytes.
 pub unsafe fn snd2_d_calc_ctor() {}
 
-/// Clamps the level at `value` for the two BGM stream slots.
+/// Left/right pan of a sound: clamps the value to the range `-1..1`, or `0` when
+/// the console is set to mono.
 ///
 /// Reads a mode word from `0x802610B0`. Below 3 the input float is clamped to
 /// `[r2 - 0x517C, r2 - 0x518C]`; otherwise the output is the fixed fallback
@@ -26698,8 +26700,8 @@ unsafe fn d274_find_slot_by_id(this: usize, id: u32) -> usize {
     0
 }
 
-/// Counts, across the four voice-list groups, the cues whose `+0x9C` identity
-/// matches `id`.
+/// Counts, across the four lists of one actor player, the playing sounds whose
+/// player priority equals that of sound `id`.
 ///
 /// The four list heads sit at `this + 0x0C + 0x10 * i` and use the same address
 /// as their sentinel. A node's record starts `0x108` bytes before the link word.

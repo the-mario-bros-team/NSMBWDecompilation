@@ -1180,7 +1180,8 @@ pub unsafe fn rebuild_panel_matrix_806fae40(actor: usize) -> u32 {
     1
 }
 
-/// Returns the current player's variant nibble.
+/// Which item is behind a card of the mini game: one nibble of the actor's
+/// parameter, chosen by the layout.
 ///
 /// The manager selector from [`get_unk_1d0_806fcf80`] decides which four-bit field of
 /// the packed word at `+0x04` is returned: shifts `8`, `0xC`, `0x10`, `0x14`,

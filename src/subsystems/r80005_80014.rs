@@ -3469,9 +3469,10 @@ pub unsafe fn noop_80010b30() {}
 // 0x80007010 - orthographic projection setup and virtual draw dispatch
 // ---------------------------------------------------------------------------
 
-/// Sets up an orthographic projection (with widescreen aspect scaling when
-/// `0x800B54B0` returns `1`), optionally brackets a scissor rectangle from
-/// `+0x90..+0x9C`, and dispatches virtual slot `+0x34` on `this + 0x10`.
+/// Draws the drawable at `this + 0x10` at once: sets up an orthographic
+/// projection (scaled for widescreen when `0x800B54B0` returns `1`), optionally
+/// sets a scissor rectangle from `+0x90..+0x9C`, then calls virtual slot `+0x34`
+/// of the drawable. Nothing is queued.
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row for `0x80007010`.

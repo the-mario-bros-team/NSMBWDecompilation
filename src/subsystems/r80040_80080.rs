@@ -3935,8 +3935,9 @@ pub unsafe fn burst_object_and_award_score_800656c0(this: u32, kind: u32, gate: 
     }
 }
 
-/// Drives the multi-player box timer: arms `this+0x20` when the global target's
-/// child is idle, otherwise advances `this+0x18` and spawns actor `221`.
+/// Spawns the Mushroom bubbles (actor `221`) that help small players: counts down
+/// `this+0x18` and only goes on with more than one player and while the previous
+/// bubble is gone.
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row for `0x8006C1C0`.

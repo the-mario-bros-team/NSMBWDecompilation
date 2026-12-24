@@ -1421,7 +1421,7 @@ pub unsafe fn destroy_state_mgr_80641f90(this: usize, free: i32) -> usize {
     this
 }
 
-/// Synchronises the four player transforms and the seven model panes.
+/// Item menu: takes the positions and scales of its items from the layout panes.
 ///
 /// # Original
 /// - Ghidra: `FUN_80642540` at `0x80642540` (1236 bytes)

@@ -2775,7 +2775,8 @@ pub unsafe fn compare_key_suffix_801149a0(this: u32, text: u32) -> u32 {
     }
 }
 
-/// Runs a 3x9 field walk and one extra conditional visit.
+/// Draws the far background: its frustum first, then its `3 x 9` models and one
+/// extra model.
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row for `0x80115E20`; reached from the

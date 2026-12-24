@@ -1235,7 +1235,8 @@ pub unsafe fn disp_in_fly_init_check(object: usize, flag: u32) -> u32 {
     1
 }
 
-/// Places the object on its `+0x7F0` lane.
+/// Places the Mushroom bubble where it comes into the picture, by its number at
+/// `+0x7F0`.
 ///
 /// Projects `+0xAC` onto the scene rail with `0x80082240`, sets `+0xB0` to the
 /// scene floor `+0x3C`, then offsets both coordinates per side selector
@@ -1698,7 +1699,7 @@ pub unsafe fn point_bg_check(
     hit
 }
 
-/// Chooses the background's side byte from the rail offset.
+/// Mushroom bubble: chooses its up-and-down speed.
 ///
 /// The half-width of the rail entry (`0.5 * scene[+0x44]`) is scaled by
 /// `0.125` and used as the `6.0`/`7.0` distance unit. Inside the inner band the
@@ -1778,7 +1779,7 @@ pub unsafe fn fly_yspeed_set(this: usize) {
     }
 }
 
-/// Chooses the steering speed when the background crosses the rail centre.
+/// Mushroom bubble: chooses its sideways speed.
 ///
 /// With `flag` clear it first compares the X distance to `0.5 * scene[+0x40]`
 /// projected through `0x80082240`, using `3.0`/`5.0` units of a sixth of that
@@ -2120,7 +2121,8 @@ pub unsafe fn remocon_speed_set(this: usize) {
     }
 }
 
-/// Resets the background actor at its checkpoint and picks its side.
+/// Starts the Mushroom bubble's arrival: keeps its position, waits `10` frames and
+/// picks the edge it comes from by the scroll direction.
 ///
 /// Copies the position to `+0x798`, arms the `10`-frame timer `+0x500`, seeds
 /// the speeds (`+0x114`/`+0xEC`/`+0x10C` zero, `+0x118` `-4.0`, `+0x11C`

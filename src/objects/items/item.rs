@@ -3108,7 +3108,7 @@ pub unsafe fn start_get_item_shock(this: usize) {
 
 // --- 127b.2 `0x80A85650` one-shot shot resolver ------------------------------
 
-/// Consumes an armed shot request against one player slot.
+/// A player takes the item; when he cannot change just now the item stays.
 ///
 /// The request is armed by `+0xBEC != 0` and a slot other than `-1` at
 /// `+0xDFF`. After resolving the player with `0x8005F900`, a dead player

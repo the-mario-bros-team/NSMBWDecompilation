@@ -12,7 +12,9 @@ use crate::game::stage::*;
 // 0x800A2870
 // ---------------------------------------------------------------------------
 
-/// Decides whether an actor should stay in the "active" set this frame.
+/// Depth test of a stomp: decides whether the player is shallow enough over the
+/// enemy. Twice the overlap is compared with the table at `0x802F07C0`, by row
+/// (second row: falling) and player size.
 ///
 /// The body is a four-stage filter. First the `*(context + 8)` object's vtable
 /// `+0x0C` slot is asked to handle the request with the `0x28`-byte scratch

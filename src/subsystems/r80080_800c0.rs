@@ -4711,8 +4711,8 @@ pub unsafe fn destroy_scn_leaf_and_free_80092ea0(this: u32, deleting: i32) -> u3
 // 0x80092F10 - course-file selector from the status word and the path id
 // ---------------------------------------------------------------------------
 
-/// Maps the status word and the current path id to one of the small course
-/// ids, or to `path_id + 7` / `path_id + 11`.
+/// Chooses the effect group of an emitter from its flag word and the player number
+/// at `r13-0x83B8`; player effects get `player + 7` or `player + 11`.
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row for `0x80092F10`.
@@ -4721,10 +4721,10 @@ pub unsafe fn destroy_scn_leaf_and_free_80092ea0(this: u32, deleting: i32) -> u3
 /// - Table: slot 1 of the vtable at `0x80311B84` (word at `0x80311B88`).
 /// - Observed: `mr r31,r4`; `bl 0x802D89E0`; `lwz r4,-0x5704(r13)`
 ///   (`0x80429F7C`) and `lbz 0xAFC(r4)`; when set, `lwz r4,-0x7C48(r13)`
-///   (`0x80427A38`, path id); `cmpi r4,-1` returns `7`; otherwise
+///   (player number); `cmpi r4,-1` returns `7`; otherwise
 ///   `r3 == 1` selects `id+11`, else `id+7`. When clear, `r31` bit 17
 ///   (`0x4000`) returns `6`, bit 20 (`0x0800`) returns `5`, bit 19
-///   (`0x1000`) returns `4`; then the path id is re-read: `-1` returns the
+///   (`0x1000`) returns `4`; then the player number is re-read: `-1` returns the
 ///   status unchanged, `status == 0` returns `id+7`, `status == 1` returns
 ///   `id+11`, anything else returns the status.
 ///
@@ -4737,7 +4737,7 @@ pub unsafe fn destroy_scn_leaf_and_free_80092ea0(this: u32, deleting: i32) -> u3
 ///
 /// # Confidence
 /// medium - every compare, mask, arithmetic step and the two SDA addresses are
-/// literal; the meaning of `0x802D89E0` and of the path id is inferred.
+/// literal; the meaning of `0x802D89E0` and of the player number is inferred.
 pub unsafe fn map_effect_group_for_path_80092f10(this: u32, flags: u32) -> u32 {
     let status = platform::call1(0x802D_89E0, this);
     let context = platform::read_u32(0x8042_9F7C);
