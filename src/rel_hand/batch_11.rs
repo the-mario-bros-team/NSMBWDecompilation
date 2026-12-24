@@ -6,6 +6,13 @@ use crate::platform;
 use crate::platform::{call1, call2, call3, call4, fadds, fsubs, read_f32, read_u16, read_u32, read_u8, write_f32, write_u16, write_u32, write_u8};
 use crate::rel_fill::fctiwz;
 
+/// The big-endian double at `addr`.
+unsafe fn read_f64(addr: usize) -> f64 {
+    let high = read_u32(addr);
+    let low = read_u32(addr + 4);
+    f64::from_bits((u64::from(high) << 32) | u64::from(low))
+}
+
 /// The method in slot `slot` of the vtable whose pointer is stored at `vtable_at`.
 unsafe fn method(vtable_at: usize, slot: usize) -> usize {
     let vtable = read_u32(vtable_at) as usize;
@@ -59,15 +66,23 @@ pub unsafe fn run_intro_states_80c2d450(this: usize) {
 
     // Looks up resource `name`, then binds it to both animations with the given settings.
     let play = |name: u32, slot: usize, blend: usize, rate: usize, mode: u32| {
+        // Stores the resource and loads the settings. A blend and rate that are one constant are
+        // loaded once, before the store; two constants are loaded after it.
+        let settings = |at: usize, resource: u32| {
+            if blend == rate {
+                let value = constant(blend);
+                write_u32(stack + at, resource);
+                (value, value)
+            } else {
+                write_u32(stack + at, resource);
+                (constant(blend), constant(rate))
+            }
+        };
         let first = call2(0x8023_A0B0, (this + 0x544) as u32, strings(name));
-        let f1 = constant(blend);
-        let f2 = constant(rate);
-        write_u32(stack + slot, first);
+        let (f1, f2) = settings(slot, first);
         load_model((this + 0x548) as u32, (this + 0x588) as u32, (stack + slot) as u32, mode, f1, f2);
         let second = call2(0x8023_A200, (this + 0x544) as u32, strings(name));
-        let f1 = constant(blend);
-        let f2 = constant(rate);
-        write_u32(stack + slot - 4, second);
+        let (f1, f2) = settings(slot - 4, second);
         load_anim((this + 0x548) as u32, (this + 0x5C0) as u32, (stack + slot - 4) as u32, mode, 0, f1, f2);
     };
 
@@ -341,6 +356,9 @@ pub unsafe fn start_jump_by_position_80c36720(this: usize) {
 /// # Original (untabled)
 /// - Address: `0x80C369D0` (`d_en_bossNP`), 556 bytes.
 pub unsafe fn init_sway_range_80c369d0(this: usize) {
+    // The original's frame of 0x30 bytes; `stack` is its `r1 + 8`.
+    let locals = platform::GuestLocal::at_frame_unwritten(8, [0u32; 10]);
+    let stack = locals.as_mut_ptr() as usize;
     call1(0x800A_D9D0, this as u32);
     let facing = call2(0x8009_6240, this as u32, (this + 0xAC) as u32);
     write_u8(this + 0x348, facing as u8);
@@ -357,11 +375,16 @@ pub unsafe fn init_sway_range_80c369d0(this: usize) {
     let sign = read_u8(0x8042_C1A0 + usize::from(side)) as i8;
     let other_end = fsubs(f64::from(base), f64::from(value));
     write_f32(this + 0xE90, other_end);
+    // The sign converted to a float through the frame.
+    let bias = read_f64(platform::rel(0x80C5_83A0usize));
+    write_u32(stack + 4, i32::from(sign) as u32 ^ 0x8000_0000);
     let end = read_f32(this + usize::from(side) * 4 + 0xE8C);
+    write_u32(stack, 0x4330_0000);
     let x = read_f32(this + 0xAC);
+    let sign = fsubs(read_f64(stack), bias);
     let distance = fsubs(f64::from(end), f64::from(x));
     let zero = read_f32(platform::rel(0x80C5_8348usize));
-    if (f64::from(f32::from(sign)) * f64::from(distance)) as f32 <= zero {
+    if (f64::from(sign) * f64::from(distance)) as f32 <= zero {
         write_u8(this + 0x348, side ^ 1);
     }
     let side = usize::from(read_u8(this + 0x348));
@@ -491,6 +514,9 @@ pub unsafe fn is_near_range_end_80c394a0(this: usize) -> u32 {
 /// # Original (untabled)
 /// - Address: `0x80C39C00` (`d_en_bossNP`), 196 bytes.
 pub unsafe fn start_turn_around_80c39c00(this: usize) -> u32 {
+    // The original's frame of 0x20 bytes; `stack` is its `r1 + 8`.
+    let locals = platform::GuestLocal::at_frame_unwritten(8, [0u32; 6]);
+    let stack = locals.as_mut_ptr() as usize;
     let mut frames: i32 = 80;
     let tuned = read_u16(platform::rel(0x80C6_62C6usize)) as i16 as i32;
     if tuned > 0 {
@@ -498,10 +524,15 @@ pub unsafe fn start_turn_around_80c39c00(this: usize) -> u32 {
     }
     let speed = read_f32(this + 0xE8);
     let magnitude = speed.abs();
+    // The frame count converted to a float through the frame.
+    write_u32(stack + 4, frames as u32 ^ 0x8000_0000);
+    write_u32(stack, 0x4330_0000);
+    let bias = read_f64(platform::rel(0x80C5_85E0usize));
+    let frames = fsubs(read_f64(stack), bias);
     let side = read_u8(this + 0x348);
     let zero = read_f32(platform::rel(0x80C5_859Cusize));
     write_u8(this + 0x348, side ^ 1);
-    let per_frame = (f64::from(magnitude) / f64::from(frames as f32)) as f32;
+    let per_frame = (f64::from(magnitude) / f64::from(frames)) as f32;
     write_f32(this + 0xF4, zero);
     write_u8(this + 0x678, 2);
     write_f32(this + 0x11C, per_frame);
@@ -519,9 +550,15 @@ pub unsafe fn start_turn_around_80c39c00(this: usize) -> u32 {
 /// # Original (untabled)
 /// - Address: `0x80C3A4A0` (`d_en_bossNP`), 528 bytes.
 pub unsafe fn init_counted_sway_80c3a4a0(this: usize) {
+    // The original's frame of 0x20 bytes; `stack` is its `r1 + 8`.
+    let locals = platform::GuestLocal::at_frame_unwritten(8, [0u32; 6]);
+    let stack = locals.as_mut_ptr() as usize;
     call1(0x800A_D9D0, this as u32);
     let count = platform::guest_fn!(method(this + 0x60, 0x664), fn(u32) -> f32)(this as u32);
-    write_u32(this + 0xAC8, fctiwz(count));
+    write_u32(stack, 0xFFF8_0000);
+    write_u32(stack + 4, fctiwz(count));
+    let count = read_u32(stack + 4);
+    write_u32(this + 0xAC8, count);
     let facing = call2(0x8009_6240, this as u32, (this + 0xAC) as u32);
     write_u8(this + 0x348, facing as u8);
     let value = platform::guest_fn!(method(this + 0x60, 0x660), fn(u32) -> f32)(this as u32);
@@ -821,10 +858,17 @@ pub unsafe fn shift_node_by_angles_80c3bcf0(this: usize, _arg4: u32, matrix: u32
         return;
     }
     let actor = read_u32(this + 4) as usize;
+    write_u32(stack + 0x10, 0x4330_0000);
     let angle_790 = read_u16(actor + 0x790) as i16 as i32;
     let angle_eb8 = read_u16(actor + 0xEB8) as i16 as i32;
-    let shift_y = (angle_790 * 90 / 16384) as f32;
-    let shift_x = (angle_eb8 * 90 / 16384) as f32;
+    // Both shifts are converted to floats through the frame.
+    write_u32(stack + 0x18, 0x4330_0000);
+    let bias = read_f64(platform::rel(0x80C5_85E0usize));
+    write_u32(stack + 0x14, (angle_790 * 90 / 16384) as u32 ^ 0x8000_0000);
+    let shift_y = read_f64(stack + 0x10);
+    write_u32(stack + 0x1C, (angle_eb8 * 90 / 16384) as u32 ^ 0x8000_0000);
+    let shift_y = fsubs(shift_y, bias);
+    let shift_x = fsubs(read_f64(stack + 0x18), bias);
     call2(0x8024_1710, matrix, stack as u32);
     let y = read_f32(stack + 8);
     let x = read_f32(stack + 4);
@@ -1001,6 +1045,9 @@ pub unsafe fn run_walk_step_80c3ef10(this: usize) {
 /// # Original (untabled)
 /// - Address: `0x80C3FB50` (`d_en_bossNP`), 504 bytes.
 pub unsafe fn run_recovery_states_80c3fb50(this: usize) {
+    // The original's frame of 0x20 bytes; `stack` is its `r1 + 8`.
+    let locals = platform::GuestLocal::at_frame_unwritten(8, [0u32; 6]);
+    let stack = locals.as_mut_ptr() as usize;
     call1(method(this + 0x604, 0x1C), (this + 0x604) as u32);
     call2(0x8016_6280, (this + 0x67C) as u32, 1);
     call1(0x8006_CDE0, this as u32);
@@ -1028,9 +1075,17 @@ pub unsafe fn run_recovery_states_80c3fb50(this: usize) {
                 write_u32(this + 0x768, frames as i16 as u32);
             } else {
                 let frames = call1(method(this + 0x60, 0x4A4), this as u32) as i16;
+                // Converted to a float, divided and truncated, all through the frame.
+                write_u32(stack + 4, i32::from(frames) as u32 ^ 0x8000_0000);
                 let rate = read_f32(this + 0xACC);
-                let quotient = (f64::from(f32::from(frames)) / f64::from(rate)) as f32;
-                write_u32(this + 0x768, fctiwz(quotient));
+                write_u32(stack, 0x4330_0000);
+                let bias = read_f64(platform::rel(0x80C5_8878usize));
+                let frames = fsubs(read_f64(stack), bias);
+                let quotient = (f64::from(frames) / f64::from(rate)) as f32;
+                write_u32(stack + 8, 0xFFF8_0000);
+                write_u32(stack + 12, fctiwz(quotient));
+                let count = read_u32(stack + 12);
+                write_u32(this + 0x768, count);
             }
             write_u32(this + 0x360, 2);
         }
@@ -1114,6 +1169,9 @@ pub unsafe fn start_jump_by_position_80c40c50(this: usize) {
 /// # Original (untabled)
 /// - Address: `0x80C40F00` (`d_en_bossNP`), 556 bytes.
 pub unsafe fn init_sway_range_80c40f00(this: usize) {
+    // The original's frame of 0x30 bytes; `stack` is its `r1 + 8`.
+    let locals = platform::GuestLocal::at_frame_unwritten(8, [0u32; 10]);
+    let stack = locals.as_mut_ptr() as usize;
     call1(0x800A_D9D0, this as u32);
     let facing = call2(0x8009_6240, this as u32, (this + 0xAC) as u32);
     write_u8(this + 0x348, facing as u8);
@@ -1130,11 +1188,16 @@ pub unsafe fn init_sway_range_80c40f00(this: usize) {
     let sign = read_u8(0x8042_C1A0 + usize::from(side)) as i8;
     let other_end = fsubs(f64::from(base), f64::from(value));
     write_f32(this + 0xEB8, other_end);
+    // The sign converted to a float through the frame.
+    let bias = read_f64(platform::rel(0x80C5_8878usize));
+    write_u32(stack + 4, i32::from(sign) as u32 ^ 0x8000_0000);
     let end = read_f32(this + usize::from(side) * 4 + 0xEB4);
+    write_u32(stack, 0x4330_0000);
     let x = read_f32(this + 0xAC);
+    let sign = fsubs(read_f64(stack), bias);
     let distance = fsubs(f64::from(end), f64::from(x));
     let zero = read_f32(platform::rel(0x80C5_8824usize));
-    if (f64::from(f32::from(sign)) * f64::from(distance)) as f32 <= zero {
+    if (f64::from(sign) * f64::from(distance)) as f32 <= zero {
         write_u8(this + 0x348, side ^ 1);
     }
     let side = usize::from(read_u8(this + 0x348));
