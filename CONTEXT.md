@@ -36,7 +36,6 @@ before you start: someone may have taken the same thing.
 The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
 claims are released. Still held:
 
-- Claude (TRI-BEAST), since 2026-12-24: the per-function differential test, `crates/diff-test` and `scripts/rust-diff.ps1` (with `all_bodies` in `crates/native-hooks/src/lib.rs`). It only reports mismatches; it claims no bodies.
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
 - Claude (mothymoss), since 2026-12-23: `scripts/scenes/d.txt` and `e.txt`, the native readers `crates/game-files` and `crates/gx/src/brres/`, and gating the listing fixes made alongside them.
@@ -65,6 +64,13 @@ Nobody holds these. Add a Holding line for what you take and push it first.
 
 ## Current state (keep this true)
 
+- **Per-function differential test (2026-12-24):** `scripts/rust-diff.ps1 -Game <game> -Rels <elfs>`
+  compares every body with the original from seeded states, with no gameplay (`crates/diff-test`).
+  `-Only <address> -Seed <n>` replays a line of the report; `-Snapshot <ram dump>` starts from real
+  memory. First full run, source at f1089534: 36,302 bodies, 33,873 pass, 1,662 fail, 3 differ only
+  when two pointer arguments are one object, 480 suspect, 260 untested, 24 crash or hang. 1,147 of
+  the failures also fail from a 1-1 snapshot. A failure is a difference on some input, not proof that
+  gameplay reaches it: check the listing. About 85 minutes with `-Jobs 1`.
 - **Coverage (2026-12-23):** the name table is not every function. 579 `main.dol` functions it
   never listed now have bodies (`src/subsystems/fill_*.rs`, 1-1 gate passed with them, 23,620
   native bodies); the only `main.dol` addresses left without one are register-level routines
@@ -361,6 +367,13 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+
+- **2026-12-24, Claude on TRI-BEAST:** the per-function differential test (Current state); claim
+  released. It only reports: no body was changed. It finds the old chain chomp wall bug again when
+  `ce341952` is undone, and shows `0x80B1DFE0` is **still wrong** when the latch is already set: the
+  original returns (`0x80B1E0BC`), the Rust runs into the cooldown. Next: work the failure list,
+  starting with the bodies that fail on every run from the snapshot, and the 24 that crash or hang.
+  Not gated.
 
 - **2026-12-24, Claude on TRI-BEAST:** at the owner's request, refreshed the progress figures in
   `README.md` on `main` (the project site is built from it); no code went to `main`. Ryan's AI: the
