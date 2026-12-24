@@ -3615,7 +3615,7 @@ pub unsafe fn init_shell_actor_80037ef0(this: usize) -> u32 {
 /// - Address: `0x80027B00`, extent `512` bytes, ending at the `bclr 20,0` at
 ///   `0x80027CFC`.
 /// - Table: none - no data pointer names this start.
-/// - Observed: when `r4 == 0` or `*(f32)(this+0xEC) >= 0`, `0x80096F60(this)`
+/// - Observed: when `r4 == 0` or `*(f32)(this+0xEC) <= 0` (or NaN), `0x80096F60(this)`
 ///   must answer non-zero; the `+0x740` counter is incremented (capped at `3`)
 ///   and multiplies `*(f32)(+0xEC)` by `0x802EE4E0[step]` (by `0.3` when
 ///   `*(u8)(+0x45D)` is set); step `1` calls `0x8006A4B0(&local,this+0xAC)` and
@@ -3628,7 +3628,7 @@ pub unsafe fn init_shell_actor_80037ef0(this: usize) -> u32 {
 ///
 /// # Arguments
 /// * `this` - actor owning the step counter and effect fields.
-/// * `arg` - when non-zero, requires a negative `+0xEC` to enter the step block.
+/// * `arg` - when non-zero, requires `+0xEC` not above zero to enter the step block.
 /// * `arg5` - non-zero halves `+0xE8` after a step.
 /// * `f1` - value copied to `+0xE8` when the counter reaches `3`.
 ///
@@ -3646,14 +3646,14 @@ pub unsafe fn update_bg_contact_bounce_80027b00(this: usize, arg: u32, arg5: u32
     let mut flags = 0u32;
     let mut traced = 0u32;
     let mut contact = 0u32;
-    if arg == 0 || obj80027470.unk_ec() >= 0.0f32 {
+    if arg == 0 || !(obj80027470.unk_ec() > 0.0f32) {
         let found = platform::call1(0x8009_6F60, this as u32);
         traced = found;
         if found != 0 {
             flags |= 1;
             let mut step = obj80027470.unk_740();
             obj80027470.set_unk_ec(0.0f32);
-            if step < 3 {
+            if (step as i32) < 3 {
                 step = step.wrapping_add(1);
                 obj80027470.set_unk_740(step);
                 if step == 1 {
@@ -3671,10 +3671,12 @@ pub unsafe fn update_bg_contact_bounce_80027b00(this: usize, arg: u32, arg5: u32
                         0,
                     );
                 }
-                let mut speed = Dat802ee4e0::at(0x802E_E4E0).unk_0_by_4(step as usize);
-                if obj80027470.unk_45d() != 0 {
-                    speed *= 0.3f32;
-                    obj80027470.set_unk_ec(speed);
+                let step = obj80027470.unk_740();
+                let speed = Dat802ee4e0::at(0x802E_E4E0).unk_0_by_4(step as usize);
+                let slowed = obj80027470.unk_45d() != 0;
+                obj80027470.set_unk_ec(speed);
+                if slowed {
+                    obj80027470.set_unk_ec(speed * 0.3f32);
                 }
                 if arg5 != 0 {
                     let v = obj80027470.unk_e8();
@@ -3703,7 +3705,7 @@ pub unsafe fn update_bg_contact_bounce_80027b00(this: usize, arg: u32, arg5: u32
     let combined = ground | traced | contact;
     if word & 0x8000 != 0 && word & 0x3 != 0 && obj80027470.unk_23c() != 0 {
         let mut select = 0u32;
-        if obj80027470.unk_ec() < 0.0f32 {
+        if obj80027470.unk_ec() > 0.0f32 {
             select = 1;
         }
         let mask = (combined & 0x001F_0000) | (combined & 0x0000_6000);

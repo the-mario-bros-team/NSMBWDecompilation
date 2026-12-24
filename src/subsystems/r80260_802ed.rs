@@ -5249,7 +5249,7 @@ pub unsafe fn reinsert_by_priority_80284060(this: u32) {
 /// # Confidence
 /// medium - the guards, init calls and compare chain are literal; that the
 /// globals are singletons is inferred from the one-shot guard bytes.
-pub unsafe fn get_global_by_index_8029b0f0(index: u32) -> u32 {
+pub unsafe fn get_global_by_index_8029b0f0(_this: u32, index: u32) -> u32 {
     if platform::read_u8(0x8042_ADB0) == 0 {
         platform::call1(0x8029_D2C0, 0x8042_3190);
         platform::write_u8(0x8042_ADB0, 1);
