@@ -16,6 +16,17 @@ unsafe fn vmethod(object: usize, slot: usize) -> usize {
     read_u32(vtable + slot) as usize
 }
 
+/// Reads an 8-byte double.
+unsafe fn read_f64(addr: usize) -> f64 {
+    f64::from_bits((u64::from(read_u32(addr)) << 32) | u64::from(read_u32(addr + 4)))
+}
+
+/// `fctiwz` then `stfd` to the stack at `at`; the integer is the word at `at + 4`.
+unsafe fn store_fctiwz(at: usize, value: f32) {
+    write_u32(at, 0xFFF8_0000);
+    write_u32(at + 4, fctiwz(value));
+}
+
 /// Calls virtual slot `+0x1C` of the sub-object at `this + 0x604`.
 unsafe fn run_slot_1c(this: usize) {
     let method = vmethod(this + 0x604, 0x1C);
@@ -49,11 +60,13 @@ unsafe fn register_state(
     vtable: usize,
     runner: usize,
     node: usize,
+    before_staging: impl FnOnce(),
 ) {
     let mut words = [0u32; 9];
     for (i, word) in words.iter_mut().enumerate() {
         *word = read_u32(src + i * 4);
     }
+    before_staging();
     for (i, word) in words.iter().enumerate() {
         write_u32(slot + i * 4, *word);
     }
@@ -93,15 +106,8 @@ unsafe fn register_state(
     method_call(object as u32, runner as u32, node as u32, w1, w0, w5, w4, w3);
 }
 
-/// Static initialiser: registers 24 states and fills a float table once.
-///
-/// # Original (untabled)
-/// - Address: `0x80C1FB30` (`d_en_bossNP`), 5612 bytes.
-pub unsafe fn init_states_80c1fb30() {
-    // The original's frame of 0x4C0 bytes; `stack` is its `r1 + 8`.
-    let locals = platform::GuestLocal::at_frame_unwritten(8, [0u32; 302]);
-    let stack = locals.as_mut_ptr() as usize;
-
+/// Stores the default words that `init_states_80c1fb30` writes while staging its first state.
+unsafe fn store_default_ids() {
     let base = platform::rel(0x80C6_E500usize);
     write_u32(base, 1097);
     for offset in [0x8, 0x10, 0x18, 0x20, 0x28, 0x30, 0x38, 0x40] {
@@ -112,6 +118,16 @@ pub unsafe fn init_states_80c1fb30() {
     for offset in [0x58, 0x60, 0x68, 0x70] {
         write_u32(base + offset, 1097);
     }
+}
+
+/// Static initialiser: registers 24 states and fills a float table once.
+///
+/// # Original (untabled)
+/// - Address: `0x80C1FB30` (`d_en_bossNP`), 5612 bytes.
+pub unsafe fn init_states_80c1fb30() {
+    // The original's frame of 0x4C0 bytes; `stack` is its `r1 + 8`.
+    let locals = platform::GuestLocal::at_frame_unwritten(8, [0u32; 302]);
+    let stack = locals.as_mut_ptr() as usize;
 
     // (value getter, state name)
     let states: [(usize, usize); 24] = [
@@ -150,6 +166,11 @@ pub unsafe fn init_states_80c1fb30() {
             platform::rel(0x80C6_1080usize),
             platform::rel(0x80C2_1180usize),
             platform::rel(0x80C6_E578usize) + k * 64,
+            || {
+                if k == 0 {
+                    store_default_ids();
+                }
+            },
         );
     }
 
@@ -506,8 +527,10 @@ pub unsafe fn step_80c250d0(this: usize) {
             let speed_b = lerp(t, (stack + 0x10) as u32, (stack + 0x8) as u32);
             write_f32(stack, speed_b);
             write_f32(stack + 0x4, speed_a);
-            let a = fctiwz(speed_a) as u8 as i8 as i32 as u32;
-            let b = fctiwz(speed_b) as u8 as i8 as i32 as u32;
+            store_fctiwz(stack + 0x78, speed_a);
+            store_fctiwz(stack + 0x70, speed_b);
+            let a = read_u32(stack + 0x7C) as u8 as i8 as i32 as u32;
+            let b = read_u32(stack + 0x74) as u8 as i8 as i32 as u32;
             let flag = if i == 0 { 0 } else { u32::from(i == 1) };
             let param = (b << 16) | ((a << 8) | flag);
             let actor = call5(0x8006_4610, 275, param, (stack + 0x60) as u32, 0, 0) as usize;
@@ -630,8 +653,8 @@ pub unsafe fn step_80c256a0(this: usize) {
 
     let timer = read_u32(this + 0x710) as i32;
     if timer < read_u32(data + 0x91C) as i32 {
-        let camera = read_u32(0x8042_9E00) as usize;
         let x = read_f32(this + 0xAC);
+        let camera = read_u32(0x8042_9E00) as usize;
         let z = read_f32(consts + 0x6C);
         let y = read_f32(camera + 0x3C);
         write_f32(stack + 0x60, y);
@@ -781,8 +804,8 @@ pub unsafe fn step_80c256a0(this: usize) {
     write_u32(stack + 0x4, low);
     write_u32(stack, high);
     if read_u32(this + 0x710) == low {
-        let shake = read_u32(0x8042_9DD0);
         let x = read_f32(this + 0xAC);
+        let shake = read_u32(0x8042_9DD0);
         let y = read_f32(this + 0xB0);
         platform::guest_fn!(0x8007_8410, fn(u32, u32, f32, f32) -> u32)(shake, 11, x, y);
     }
@@ -825,14 +848,18 @@ pub unsafe fn step_80c25fc0(this: usize) {
     let angle = call3(platform::rel(0x80C1_2790usize), (this + 0x102) as u32, stack as u32, step as i32 as u32);
     write_u16(this + 0x102, angle as u16);
 
+    let magic = read_f64(platform::rel(0x80C5_7CF8usize));
     let count = read_u32(data + 0x7AC) as i32;
     let mut i = 0i32;
     while i < count {
         let length = platform::guest_fn!(0x8016_80C0, fn(u32) -> f32)((this + 0x644) as u32);
         let frame = read_u32(data + 0x7B0 + i as usize * 4);
-        let frame = frame as i32 as f32;
-        let at = fctiwz((f64::from(frame) / f64::from(length)) as f32);
-        if read_u32(this + 0x710) == at {
+        write_u32(stack + 0x10, 0x4330_0000);
+        let timer = read_u32(this + 0x710);
+        write_u32(stack + 0x14, frame ^ 0x8000_0000);
+        let frame = platform::fsubs(read_f64(stack + 0x10), magic);
+        store_fctiwz(stack + 0x18, (f64::from(frame) / f64::from(length)) as f32);
+        if timer == read_u32(stack + 0x1C) {
             let effects = read_u32(0x8042_A008);
             let preset = read_u32(data + 0x7B8);
             call5(0x800D_8C60, effects, preset, 1, 0, 0);
@@ -879,14 +906,18 @@ pub unsafe fn step_80c26290(this: usize) {
     }
 
     let data = platform::rel(0x80C6_13D8usize);
+    let magic = read_f64(platform::rel(0x80C5_7CF8usize));
     let count = read_u32(data + 0x7AC) as i32;
     let mut i = 0i32;
     while i < count {
         let length = platform::guest_fn!(0x8016_80C0, fn(u32) -> f32)((this + 0x644) as u32);
         let frame = read_u32(data + 0x7B0 + i as usize * 4);
-        let frame = frame as i32 as f32;
-        let at = fctiwz((f64::from(frame) / f64::from(length)) as f32);
-        if read_u32(this + 0x710) == at {
+        write_u32(stack + 0x10, 0x4330_0000);
+        let timer = read_u32(this + 0x710);
+        write_u32(stack + 0x14, frame ^ 0x8000_0000);
+        let frame = platform::fsubs(read_f64(stack + 0x10), magic);
+        store_fctiwz(stack + 0x18, (f64::from(frame) / f64::from(length)) as f32);
+        if timer == read_u32(stack + 0x1C) {
             let effects = read_u32(0x8042_A008);
             let preset = read_u32(data + 0x7B8);
             call5(0x800D_8C60, effects, preset, 1, 0, 0);
@@ -1083,12 +1114,17 @@ pub unsafe fn step_80c26dc0(this: usize) {
         }
         let frames = read_u32(this + 0x720) as i32;
         let frames = if frames < 1 { 1 } else { frames };
+        write_u32(stack + 0x1C, frames as u32 ^ 0x8000_0000);
+        let magic = read_f64(platform::rel(0x80C5_7CF8usize));
+        write_u32(stack + 0x18, 0x4330_0000);
         let target = read_f32(this + 0x71C);
         let x = read_f32(this + 0xAC);
+        let count = read_f64(stack + 0x18);
         let distance = platform::fsubs(f64::from(target), f64::from(x));
         write_u32(this + 0x720, frames as u32);
+        let count = platform::fsubs(count, magic);
         write_f32(this + 0xEC, speed_start);
-        write_f32(this + 0xE8, (f64::from(distance) / f64::from(frames as f32)) as f32);
+        write_f32(this + 0xE8, (f64::from(distance) / f64::from(count)) as f32);
         let gravity = read_f32(data + 0x834);
         write_f32(this + 0xF8, gravity);
         play_544(this, 1276);
@@ -1099,9 +1135,12 @@ pub unsafe fn step_80c26dc0(this: usize) {
         let frames = read_u32(this + 0x720);
         let timer = read_u32(this + 0x710);
         if (timer as i32) < frames as i32 {
-            let left = frames.wrapping_sub(timer) as i32 as f32;
+            write_u32(stack + 0x1C, frames.wrapping_sub(timer) ^ 0x8000_0000);
             let target = read_f32(this + 0x71C);
+            write_u32(stack + 0x18, 0x4330_0000);
             let x = read_f32(this + 0xAC);
+            let magic = read_f64(platform::rel(0x80C5_7CF8usize));
+            let left = platform::fsubs(read_f64(stack + 0x18), magic);
             let distance = platform::fsubs(f64::from(target), f64::from(x));
             write_f32(this + 0xE8, (f64::from(distance) / f64::from(left)) as f32);
         }
@@ -1158,7 +1197,8 @@ pub unsafe fn step_80c26dc0(this: usize) {
         run_slot_1c(this);
         let frame = read_u32(data + 0x838);
         let current = platform::guest_fn!(0x8016_8080, fn(u32) -> f32)((this + 0x644) as u32);
-        if frame == fctiwz(current) {
+        store_fctiwz(stack + 0x18, current);
+        if frame == read_u32(stack + 0x1C) {
             call5(0x800D_8C60, read_u32(0x8042_A008), 20, 3, 0, 0);
         }
         if call1(0x8016_9020, (this + 0x644) as u32) != 0 {
@@ -1180,8 +1220,9 @@ pub unsafe fn step_80c274d0(this: usize) {
     let data = platform::rel(0x80C6_13D8usize);
     run_slot_1c(this);
 
+    let timer = read_u32(this + 0x710) as i32;
     let ready = read_u32(data + 0x84) as i32;
-    if read_u32(this + 0x710) as i32 == ready {
+    if timer == ready {
         let z = read_f32(this + 0xB4);
         let y = read_f32(this + 0xB0);
         let x = read_f32(this + 0xAC);
@@ -1192,8 +1233,9 @@ pub unsafe fn step_80c274d0(this: usize) {
         play_544(this, 1268);
     }
 
+    let timer = read_u32(this + 0x710) as i32;
     let release = read_u32(data + 0x88) as i32;
-    if read_u32(this + 0x710) as i32 <= release {
+    if timer <= release {
         let direction = call1(platform::rel(0x80C2_3B60usize), this as u32);
         write_u32(this + 0x77C, direction);
         write_u32(this + 0x780, direction);
@@ -1248,8 +1290,9 @@ pub unsafe fn step_80c274d0(this: usize) {
         platform::guest_fn!(0x8016_80E0, fn(u32, f32) -> u32)((this + 0x644) as u32, rate);
     }
 
+    let timer = read_u32(this + 0x710) as i32;
     let finish = read_u32(data + 0x8C) as i32;
-    if read_u32(this + 0x710) as i32 == finish {
+    if timer == finish {
         call5(0x800D_8C60, read_u32(0x8042_A008), 6, 1, 0, 0);
         let z = read_f32(this + 0xB4);
         let y = read_f32(this + 0xB0);
@@ -1311,6 +1354,7 @@ pub unsafe fn init_states_80c28250() {
             platform::rel(0x80C6_2820usize),
             platform::rel(0x80C2_9270usize),
             platform::rel(0x80C6_EB80usize) + k * 64,
+            || {},
         );
     }
 

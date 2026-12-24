@@ -33,6 +33,22 @@ fn sub(a: f32, b: f32) -> f32 {
     fsubs(f64::from(a), f64::from(b))
 }
 
+/// Converts `value` as the original does: through the bias double it loads from `bias`.
+unsafe fn int_to_f32(value: i32, bias: usize) -> f32 {
+    let at = platform::rel(bias);
+    let magic = f64::from_bits((u64::from(read_u32(at)) << 32) | u64::from(read_u32(at + 4)));
+    let biased = f64::from_bits(0x4330_0000_0000_0000 | u64::from(value as u32 ^ 0x8000_0000));
+    fsubs(biased, magic)
+}
+
+/// Plays `sound_id` through virtual slot `+0x30` of the `+0x544` object.
+unsafe fn play_sound(this: usize, sound_id: u32) {
+    let vtable = read_u32(this + 0x544) as usize;
+    let channel = read_u16(this + 0x5F0) as i16 as i32 as u32;
+    let sound = read_u32(vtable + 0x30) as usize;
+    call4(sound, (this + 0x544) as u32, sound_id, channel, 0);
+}
+
 /// Static initializer: fills the constant tables and builds the 22 state descriptors.
 ///
 /// # Original (untabled)
@@ -214,7 +230,15 @@ unsafe fn height_step(this: usize, constants: usize, clamp: usize, limits: usize
 }
 
 /// Calls virtual slots `+0x528` and `+0x588`, then loads the step's timer and speeds.
-unsafe fn apply_height_step(this: usize, constants: usize, clamp: usize, table: usize, step: usize) {
+/// With `read_channel`, also returns the sound channel, read before the stores.
+unsafe fn apply_height_step(
+    this: usize,
+    constants: usize,
+    clamp: usize,
+    table: usize,
+    step: usize,
+    read_channel: bool,
+) -> u32 {
     actor_virtual(this, 0x528);
     actor_virtual(this, 0x588);
     let a = read_f32(constants + table + 0x20 + step * 4);
@@ -222,10 +246,12 @@ unsafe fn apply_height_step(this: usize, constants: usize, clamp: usize, table: 
     let b = read_f32(constants + table + step * 4);
     let d = read_f32(constants + clamp + 4);
     write_u16(this + 0x500, 20);
+    let channel = if read_channel { read_u16(this + 0x5F0) as i16 as i32 as u32 } else { 0 };
     write_f32(this + 0x114, a);
     write_f32(this + 0xE8, b);
     write_f32(this + 0xEC, c);
     write_f32(this + 0xF0, d);
+    channel
 }
 
 /// Starts a jump chosen by the actor's height.
@@ -240,19 +266,19 @@ pub unsafe fn start_height_jump_80c45480(this: usize) {
         start_height_clip(this, name, constants, 0x14C);
     }
     let step = height_step(this, constants, 0x14C, 0x1E8);
-    apply_height_step(this, constants, 0x14C, 0x1B8, step);
+    apply_height_step(this, constants, 0x14C, 0x1B8, step, false);
     call3(method(this + 0x544, 0x24), (this + 0x544) as u32, 1403, 0);
     write_u32(this + 0x360, 1);
 }
 
 /// Adds the `+4` object's heading to the yaw of the joint whose name is at `name`.
-unsafe fn add_yaw_to_joint(owner: usize, xf: usize, resource: usize, name: usize) {
+unsafe fn add_yaw_to_joint(owner: usize, xf: usize, resource: usize, name: usize, bias: usize) {
     let entry = call1(0x8023_B300, resource as u32) as usize;
     let offset = read_u32(entry + 8) as usize;
     let joint_name = if offset == 0 { 0 } else { (entry as u32).wrapping_add(offset as u32) };
     if call2(0x802E_1AB4, joint_name, platform::rel(name) as u32) == 0 {
         let raw = read_u16(read_u32(owner + 4) as usize + 0x790) as i16 as i32;
-        let degrees = ((raw * 90) / 0x4000) as f32;
+        let degrees = int_to_f32((raw * 90) / 0x4000, bias);
         let locals = platform::GuestLocal::at_frame_unwritten(8, [0u32; 14]);
         let stack = locals.as_mut_ptr() as usize;
         call2(0x8024_1710, xf as u32, stack as u32);
@@ -267,7 +293,7 @@ unsafe fn add_yaw_to_joint(owner: usize, xf: usize, resource: usize, name: usize
 /// # Original (untabled)
 /// - Address: `0x80C45740` (`d_en_bossNP`), 208 bytes.
 pub unsafe fn add_joint_heading_80c45740(owner: usize, _arg4: u32, xf: usize, resource: usize) {
-    add_yaw_to_joint(owner, xf, resource, 0x80C6_898C);
+    add_yaw_to_joint(owner, xf, resource, 0x80C6_898C, 0x80C5_8B20);
 }
 
 /// Per-frame update of a falling-and-bouncing state.
@@ -349,7 +375,7 @@ pub unsafe fn start_height_jump_80c491b0(this: usize) {
         start_height_clip(this, platform::rel(0x80C6_99ECu32), constants, 0xC8);
     }
     let step = height_step(this, constants, 0xC8, 0x178);
-    apply_height_step(this, constants, 0xC8, 0x148, step);
+    apply_height_step(this, constants, 0xC8, 0x148, step, false);
     call3(method(this + 0x544, 0x24), (this + 0x544) as u32, 1330, 0);
     write_u32(this + 0x360, 1);
 }
@@ -359,7 +385,7 @@ pub unsafe fn start_height_jump_80c491b0(this: usize) {
 /// # Original (untabled)
 /// - Address: `0x80C49470` (`d_en_bossNP`), 208 bytes.
 pub unsafe fn add_joint_heading_80c49470(owner: usize, _arg4: u32, xf: usize, resource: usize) {
-    add_yaw_to_joint(owner, xf, resource, 0x80C6_99F4);
+    add_yaw_to_joint(owner, xf, resource, 0x80C6_99F4, 0x80C5_8D88);
 }
 
 /// Per-frame update: animation, turning points and the two hit states.
@@ -410,9 +436,7 @@ pub unsafe fn update_attack_state_80c4be40(this: usize) {
         }
     }
     if call1(0x800A_B700, this as u32) != 0 {
-        let sound = method(this + 0x544, 0x30);
-        let channel = read_u16(this + 0x5F0) as i16 as i32 as u32;
-        call4(sound, (this + 0x544) as u32, 1357, channel, 0);
+        play_sound(this, 1357);
     }
     let held = read_u32(this + 0x770);
     let player = if held == 0 { 0 } else { call1(0x8016_2D00, held) as usize };
@@ -561,9 +585,7 @@ pub unsafe fn update_follow_state_80c4cea0(this: usize) {
     for (frame_offset, sound_id) in [(0x13Cusize, 1367u32), (0xFC, 1366)] {
         let frame = read_f32(constants + frame_offset);
         if passed((this + 0x644) as u32, frame) != 0 {
-            let sound = method(this + 0x544, 0x30);
-            let channel = read_u16(this + 0x5F0) as i16 as i32 as u32;
-            call4(sound, (this + 0x544) as u32, sound_id, channel, 0);
+            play_sound(this, sound_id);
         }
     }
     if call1(0x8016_9020, (this + 0x644) as u32) != 0 {
@@ -603,9 +625,8 @@ pub unsafe fn start_height_jump_80c4dc80(this: usize) {
         start_height_clip(this, platform::rel(0x80C6_ABB8u32), constants, 0xC4);
     }
     let step = height_step(this, constants, 0xC4, 0x190);
-    apply_height_step(this, constants, 0xC4, 0x160, step);
+    let channel = apply_height_step(this, constants, 0xC4, 0x160, step, true);
     let sound = method(this + 0x544, 0x30);
-    let channel = read_u16(this + 0x5F0) as i16 as i32 as u32;
     call4(sound, (this + 0x544) as u32, 1373, channel, 0);
     write_u32(this + 0x360, 1);
 }
@@ -615,7 +636,7 @@ pub unsafe fn start_height_jump_80c4dc80(this: usize) {
 /// # Original (untabled)
 /// - Address: `0x80C4DF40` (`d_en_bossNP`), 208 bytes.
 pub unsafe fn add_joint_heading_80c4df40(owner: usize, _arg4: u32, xf: usize, resource: usize) {
-    add_yaw_to_joint(owner, xf, resource, 0x80C6_AC2C);
+    add_yaw_to_joint(owner, xf, resource, 0x80C6_AC2C, 0x80C5_8FB0);
 }
 
 /// Sets or clears bit 0 of the flag byte of the pane whose pointer is at `pane`.
@@ -856,7 +877,8 @@ pub unsafe fn init_map_camera_80c51f20(this: usize) {
 }
 
 /// Computes this frame's scroll velocity `+0xC4..+0xCC` from `+0xB8..+0xC0`.
-unsafe fn scroll_velocity(this: usize, step: f32) {
+/// Returns the `axis` input and zero, both read before the stores.
+unsafe fn scroll_velocity(this: usize, step: f32, axis: usize) -> (f32, f32) {
     let step = step.abs();
     let duration = read_f32(this + 0x118);
     let total = read_f32(platform::rel(0x80C5_92BCusize));
@@ -864,12 +886,15 @@ unsafe fn scroll_velocity(this: usize, step: f32) {
     let scale = total / duration;
     let y = read_f32(this + 0xBC);
     let x = read_f32(this + 0xB8);
+    let input = read_f32(this + axis);
+    let none = read_f32(platform::rel(0x80C5_92B8usize));
     let z = mul(mul(z, step), scale);
     let y = mul(mul(y, step), scale);
     let x = mul(mul(x, step), scale);
     write_f32(this + 0xC4, x);
     write_f32(this + 0xC8, y);
     write_f32(this + 0xCC, z);
+    (input, none)
 }
 
 /// Adds the velocity `+0xC4..+0xCC` to the offset `+0x10C..+0x114`.
@@ -914,10 +939,10 @@ pub unsafe fn scroll_camera_x_80c52aa0(this: usize, step: f32) {
     let position = stack + 24;
     call2(0x800F_9F10, high as u32, low as u32);
     call2(0x800F_9CD0, position as u32, (this + 308) as u32);
-    scroll_velocity(this, step);
+    let (speed, none) = scroll_velocity(this, step, 0xB8);
 
     let mut stopped = false;
-    if (read_f32(this + 0xB8) < read_f32(zero) && read_f32(this + 0x24) <= read_f32(this + 0x3C))
+    if (speed < none && read_f32(this + 0x24) <= read_f32(this + 0x3C))
         || (read_f32(this + 0xB8) > read_f32(zero) && read_f32(this + 0x24) >= read_f32(this + 0x48))
     {
         stopped = true;
@@ -937,12 +962,13 @@ pub unsafe fn scroll_camera_x_80c52aa0(this: usize, step: f32) {
         write_f32(this + 0xC8, value);
     }
     if (read_u32(this + 0x78) & 8) != 0 && stopped {
-        let above = (read_f32(this + 0xBC) > read_f32(zero) || read_f32(this + 0xC0) < read_f32(zero))
+        let (vy, none) = (read_f32(this + 0xBC), read_f32(zero));
+        let above = (vy > none || read_f32(this + 0xC0) < none)
             && read_f32(position + 4) > read_f32(high + 4);
-        if above
-            || ((read_f32(this + 0xBC) < read_f32(zero) || read_f32(this + 0xC0) > read_f32(zero))
-                && read_f32(position + 4) < read_f32(low + 4))
-        {
+        if above || {
+            let (vy, none) = (read_f32(this + 0xBC), read_f32(zero));
+            (vy < none || read_f32(this + 0xC0) > none) && read_f32(position + 4) < read_f32(low + 4)
+        } {
             finish_scroll(this);
         }
     }
@@ -979,7 +1005,8 @@ pub unsafe fn check_scroll_x_80c52e20(this: usize, point: usize, out: usize) -> 
 }
 
 /// Stores the camera target `(x, y, z)` and returns its distance from `+0x88`.
-unsafe fn measure_target(this: usize, x: f32, y: f32, z: f32) -> f32 {
+/// `at` is the offset of the original's vector slot from `r1`.
+unsafe fn measure_target(this: usize, x: f32, y: f32, z: f32, at: u32) -> f32 {
     let from_z = read_f32(this + 0x90);
     let from_y = read_f32(this + 0x8C);
     let from_x = read_f32(this + 0x88);
@@ -990,7 +1017,7 @@ unsafe fn measure_target(this: usize, x: f32, y: f32, z: f32) -> f32 {
     let dx = sub(x, from_x);
     write_f32(this + 0x84, z);
     write_u8(this + 0xA4, 1);
-    let offset = platform::GuestLocal::new([dx, dy, dz]);
+    let offset = platform::GuestLocal::at_frame(at, [dx, dy, dz]);
     let vector = offset.as_mut_ptr() as u32;
     platform::guest_fn!(0x801C_14C0, fn(u32) -> f32)(vector)
 }
@@ -1021,7 +1048,7 @@ pub unsafe fn start_return_x_80c530c0(this: usize, kind: u32) {
             }
             let delta = sub(target, read_f32(this + 0x24));
             let c = read_f32(zero);
-            let length = measure_target(this, delta, c, c);
+            let length = measure_target(this, delta, c, c, 0x14);
             let c = read_f32(zero);
             write_f32(this + 0xA0, length);
             write_f32(this + 0x88, c);
@@ -1049,7 +1076,7 @@ pub unsafe fn start_return_x_80c530c0(this: usize, kind: u32) {
             }
             let delta = sub(target, read_f32(this + 0x24));
             let c = read_f32(zero);
-            let length = measure_target(this, delta, c, c);
+            let length = measure_target(this, delta, c, c, 8);
             write_f32(this + 0xA0, length);
             let c = read_f32(zero);
             write_f32(global, delta);
@@ -1073,7 +1100,14 @@ pub unsafe fn start_return_x_80c530c0(this: usize, kind: u32) {
 }
 
 /// Looks up the two map points of path segment `index` and returns their positions.
-unsafe fn segment_points(map: u32, path: usize, index: i32) -> ([f32; 3], [f32; 3]) {
+/// `first_at`/`second_at` are the caller's two position buffers, from `r1 + 8`.
+unsafe fn segment_points(
+    map: u32,
+    path: usize,
+    index: i32,
+    first_at: usize,
+    second_at: usize,
+) -> ([f32; 3], [f32; 3]) {
     let start = read_u32(path + 0xC).wrapping_add((index as u32).wrapping_mul(5));
     let first = call2(0x8010_02C0, map, start);
     let next = (index as u32).wrapping_add(1).wrapping_mul(5);
@@ -1081,14 +1115,14 @@ unsafe fn segment_points(map: u32, path: usize, index: i32) -> ([f32; 3], [f32; 
     let second = call2(0x8010_02C0, map, end);
     let locals = platform::GuestLocal::at_frame_unwritten(8, [0u32; 38]);
     let stack = locals.as_mut_ptr() as usize;
-    call3(0x8010_0200, (stack + 48) as u32, map, first);
-    let az = read_f32(stack + 56);
-    let ay = read_f32(stack + 52);
-    let ax = read_f32(stack + 48);
-    call3(0x8010_0200, (stack + 36) as u32, map, second);
-    let bx = read_f32(stack + 36);
-    let bz = read_f32(stack + 44);
-    let by = read_f32(stack + 40);
+    call3(0x8010_0200, (stack + first_at) as u32, map, first);
+    let az = read_f32(stack + first_at + 8);
+    let ay = read_f32(stack + first_at + 4);
+    let ax = read_f32(stack + first_at);
+    call3(0x8010_0200, (stack + second_at) as u32, map, second);
+    let bx = read_f32(stack + second_at);
+    let bz = read_f32(stack + second_at + 8);
+    let by = read_f32(stack + second_at + 4);
     ([ax, ay, az], [bx, by, bz])
 }
 
@@ -1116,7 +1150,7 @@ unsafe fn face_last_node(this: usize, map: usize, path: usize, last: u32) {
     write_f32(this + 0x158, c);
     write_f32(this + 0x15C, angle);
     write_u8(this + 0x17C, 1);
-    let offset = platform::GuestLocal::new([dx, dy, dz]);
+    let offset = platform::GuestLocal::at_frame(8, [dx, dy, dz]);
     let vector = offset.as_mut_ptr() as u32;
     let length = platform::guest_fn!(0x801C_14C0, fn(u32) -> f32)(vector);
     let c = read_f32(zero);
@@ -1156,7 +1190,7 @@ pub unsafe fn path_limit_x_80c53360(out: usize, this: usize, path: usize) {
         if index >= last {
             break last;
         }
-        let (a, b) = segment_points(map as u32, path, index);
+        let (a, b) = segment_points(map as u32, path, index, 48, 36);
         let x = read_f32(out);
         write_f32(out, add(x, sub(b[0], a[0])));
         if segment_has(this, path, index, 128) {
@@ -1234,10 +1268,10 @@ pub unsafe fn scroll_camera_z_80c544b0(this: usize, step: f32) {
     let position = stack + 24;
     call2(0x800F_9F10, high as u32, low as u32);
     call2(0x800F_9CD0, position as u32, (this + 308) as u32);
-    scroll_velocity(this, step);
+    let (speed, none) = scroll_velocity(this, step, 0xC0);
 
     let mut stopped = false;
-    if (read_f32(this + 0xC0) < read_f32(zero) && read_f32(this + 0x2C) <= read_f32(this + 0x50))
+    if (speed < none && read_f32(this + 0x2C) <= read_f32(this + 0x50))
         || (read_f32(this + 0xC0) > read_f32(zero) && read_f32(this + 0x2C) >= read_f32(this + 0x44))
     {
         stopped = true;
@@ -1260,14 +1294,14 @@ pub unsafe fn scroll_camera_z_80c544b0(this: usize, step: f32) {
         if read_u8(this + 0x285) == 0
             && ((read_f32(this + 0xB8) > read_f32(zero) && read_f32(position) < read_f32(low))
                 || (read_f32(this + 0xB8) < read_f32(zero) && read_f32(position) > read_f32(high))
-                || read_f32(zero) == read_f32(this + 0xB8))
+                || read_f32(this + 0xB8) == read_f32(zero))
         {
             write_u8(this + 0x285, 1);
         }
         if read_u8(this + 0x286) == 0
             && ((read_f32(this + 0xBC) > read_f32(zero) && read_f32(position + 4) > read_f32(high + 4))
                 || (read_f32(this + 0xBC) < read_f32(zero) && read_f32(position + 4) > read_f32(high + 4))
-                || read_f32(zero) == read_f32(this + 0xBC))
+                || read_f32(this + 0xBC) == read_f32(zero))
         {
             write_u8(this + 0x286, 1);
         }
@@ -1323,7 +1357,7 @@ pub unsafe fn start_return_z_80c54bc0(this: usize, kind: u32) {
     }
     let zero = platform::rel(0x80C5_92B8usize);
     let global = platform::rel(0x80C7_1164usize);
-    let (target, state) = match kind {
+    let (target, state, at) = match kind {
         4 => {
             let constants = platform::rel(0x80C5_92D8usize);
             let mut target = read_f32(this + 0x44);
@@ -1332,7 +1366,7 @@ pub unsafe fn start_return_z_80c54bc0(this: usize, kind: u32) {
             if !(wanted > target) {
                 target = wanted;
             }
-            (target, 4)
+            (target, 4, 0x14)
         }
         5 => {
             let margin = read_f32(platform::rel(0x80C5_92D8usize));
@@ -1341,13 +1375,13 @@ pub unsafe fn start_return_z_80c54bc0(this: usize, kind: u32) {
             if !(wanted < target) {
                 target = wanted;
             }
-            (target, 5)
+            (target, 5, 8)
         }
         _ => return,
     };
     let delta = sub(target, read_f32(this + 0x2C));
     let c = read_f32(zero);
-    let length = measure_target(this, c, c, delta);
+    let length = measure_target(this, c, c, delta, at);
     let c = read_f32(zero);
     write_f32(this + 0xA0, length);
     write_f32(this + 0x88, c);
@@ -1389,7 +1423,7 @@ pub unsafe fn path_limit_z_80c54e60(out: usize, this: usize, path: usize) {
         if index >= last {
             break last;
         }
-        let (a, b) = segment_points(map as u32, path, index);
+        let (a, b) = segment_points(map as u32, path, index, 48, 36);
         let z = read_f32(out + 8);
         write_f32(out + 8, add(z, sub(b[2], a[2])));
         if read_u32(this + 8) == 4 {
@@ -1500,14 +1534,14 @@ pub unsafe fn path_height_80c56c90(this: usize, path: usize, reverse: u32) -> f3
         if index >= last {
             break;
         }
-        let (a, b) = segment_points(map, path, index);
+        let (a, b) = segment_points(map, path, index, 12, 0);
         if segment_has(this, path, index, 0x40_0000) {
             let sum = read_f32(this + 0x190);
             write_f32(this + 0x190, add(sum, sub(b[1], a[1])));
         }
         index += 1;
     }
-    let sign: f32 = if reverse != 0 { -1.0 } else { 1.0 };
+    let sign = int_to_f32(if reverse != 0 { -1 } else { 1 }, 0x80C5_9348);
     mul(read_f32(this + 0x190), sign)
 }
 
