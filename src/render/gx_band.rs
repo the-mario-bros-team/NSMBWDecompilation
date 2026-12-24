@@ -17165,7 +17165,8 @@ pub unsafe fn nw4r_snd_wsd_player_prepare(
     Nw4rSndDetailWsdPlayer::at(this).set_unk_cc(1);
 
     let manager = call0_u32(FN_8027B5F0) as usize;
-    call1(FN_801B2F40, (manager + 0x354) as u32)
+    call1(FN_801B2F40, (manager + 0x354) as u32);
+    1
 }
 
 /// Probes the material slot, then rebuilds the timeline with eight forwarded
@@ -17221,8 +17222,8 @@ pub unsafe fn nw4r_snd_wave_sound_prepare(
         b,
         c,
         probe,
+        _slot8,
         e,
-        f,
     );
     if created != 0 {
         Nw4rSndDetailWaveSound::at(this).set_unk_230(1);

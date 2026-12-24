@@ -846,7 +846,8 @@ pub unsafe fn da_ice_ball_execute_state_eat_in(object: usize) {
 /// # Confidence
 /// high - both calls are literal.
 pub unsafe fn da_ice_ball_initialize_state_kill(object: usize) {
-    vcall0(object + 0x60, 0x98);
+    // The vtable is at +0x60; `this` stays the object.
+    vcall60_0(object, 0x98);
     platform::call1(FUN_80162510, object as u32);
 }
 

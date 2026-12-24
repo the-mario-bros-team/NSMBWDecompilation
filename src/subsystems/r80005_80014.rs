@@ -1087,16 +1087,12 @@ pub unsafe fn init_res_mats_8000f030(this: u32, arg: u32) {
             break;
         }
         let element = platform::call2(0x8023_B860, handle.as_mut_ptr() as u32, index);
-        let element_view = Nw4rG3dResMat::at(element as usize);
-        let rel = element_view.unk_3c();
-        let node = if rel != 0 {
-            element.wrapping_add(rel)
-        } else {
-            0
+        // `addic. r0,r3,28`: the call is skipped when this is zero.
+        let node = element.wrapping_add(0x1C);
+        if node != 0 {
+            let mut slot = platform::GuestLocal::at_frame(0x08, node);
+            platform::call2(0x8023_D120, slot.as_mut_ptr() as u32, 2);
         }
-        .wrapping_add(0x20);
-        let mut slot = platform::GuestLocal::at_frame(0x08, node);
-        platform::call2(0x8023_D120, slot.as_mut_ptr() as u32, 2);
         index += 1;
     }
 }

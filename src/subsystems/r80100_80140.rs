@@ -2889,31 +2889,31 @@ pub unsafe fn update_scroll_offsets_8011d720(this: u32) {
     let limit_x = 0.5f32 * max_x - 1.0;
     obj8011d720.set_scroll_x(x);
     if x >= limit_x {
-        x = 1.0;
+        x = limit_x;
         obj8011d720.set_scroll_x(x);
     }
 
     let max_y = obj8011d720.max_y();
     let mut y = obj8011d720.scroll_y();
     y += obj8011d720.unk_550();
-    let limit_y = 0.5f32 * max_y - 1.0;
+    // Unlike x, the y limit is not halved.
+    let limit_y = max_y - 1.0;
     obj8011d720.set_scroll_y(y);
     if y >= limit_y {
-        y = 1.0;
+        y = limit_y;
         obj8011d720.set_scroll_y(y);
     }
 
     let child = this + 0x460;
-    let half_y = 0.5f32 * max_y;
     /// Calls the guest function at `addr` with an object and one float.
     unsafe fn set_f32(addr: usize, child: u32, value: f32) {
         let call = crate::platform::guest_fn!(addr, fn(u32, f32));
         call(child, value);
     }
     set_f32(0x8007_FCE0, child, -x);
-    set_f32(0x8007_FD10, child, half_y + y);
+    set_f32(0x8007_FD10, child, y);
     set_f32(0x8007_FD40, child, x);
-    set_f32(0x8007_FD60, child, half_y - y);
+    set_f32(0x8007_FD60, child, 0.0);
 }
 
 /// Compares the tails of two `:`-separated strings and returns `1` on a match.
@@ -4248,7 +4248,7 @@ pub unsafe fn update_scroll_offsets_8011d7e0(this: u32) {
     let limit_x = half * max_x - one;
     obj8011d720.set_scroll_x(x);
     if x >= limit_x {
-        x = one;
+        x = limit_x;
         obj8011d720.set_scroll_x(x);
     }
 
@@ -4258,7 +4258,7 @@ pub unsafe fn update_scroll_offsets_8011d7e0(this: u32) {
     let limit_y = half * max_y - one;
     obj8011d720.set_scroll_y(y);
     if y >= limit_y {
-        y = one;
+        y = limit_y;
         obj8011d720.set_scroll_y(y);
     }
 
