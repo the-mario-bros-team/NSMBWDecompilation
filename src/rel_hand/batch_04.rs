@@ -235,7 +235,7 @@ pub unsafe fn create_806ed5d0(this: usize) -> u32 {
     let states = this + 916;
     if has_flag {
         call2(virtual_slot(states, 0x18), states as u32, platform::rel(0x8082_E6E8u32));
-    } else if call1(platform::rel(0x806E_D080usize), this as u32) == 0 {
+    } else if call2(platform::rel(0x806E_D080usize), this as u32, u32::from(turn)) == 0 {
         call2(virtual_slot(states, 0x18), states as u32, platform::rel(0x8082_E728u32));
     }
     1
@@ -1228,8 +1228,9 @@ pub unsafe fn collect_806f6af0(this: usize, _arg4: u32, arg5: usize) -> u32 {
         0,
         0,
     );
-    let method = virtual_slot(this + 0x724, 0x58);
+    let vtable = read_u32(this + 0x724) as usize;
     let red = u32::from(read_u8(stack));
+    let method = read_u32(vtable + 0x58) as usize;
     let green = u32::from(read_u8(stack + 1));
     let blue = u32::from(read_u8(stack + 2));
     let alpha = u32::from(read_u8(stack + 3));
@@ -1258,19 +1259,21 @@ pub unsafe fn update_matrices_80700050(this: usize) {
 
     let data = platform::rel(0x807C_C4A0usize);
     let c34 = read_f32(data + 0x34);
+    let magic = read_double(data + 0x18);
     let y = read_f32(this + 0xB0);
     write_u32(stack + 28, 3 ^ 0x8000_0000);
     let relative = y - c34;
     let c30 = read_f32(data + 0x30);
     write_u32(stack + 24, 0x4330_0000);
+    // The int-to-float conversion of 3.
+    let three = (read_double(stack + 24) - magic) as f32;
     let base = c30 + relative;
     let mut divisor = read_f32(data + 0x20);
-    // The int-to-float conversion of 3.
-    let three = 3.0f32;
     if divisor < three {
         divisor = three;
     }
     let numerator = read_f32(data + 0x38);
+    let magic = read_double(data + 0x18);
     let mut model = this + 1348;
     let step = (f64::from(numerator) / f64::from(divisor)) as f32;
     let matrix = (this + 124) as u32;
@@ -1280,7 +1283,7 @@ pub unsafe fn update_matrices_80700050(this: usize) {
         write_u32(stack + 24, 0x4330_0000);
         let z = read_f32(this + 0xB4);
         write_f32(stack + 12, x);
-        let number = index as f32;
+        let number = (read_double(stack + 24) - magic) as f32;
         write_f32(stack + 20, z);
         let height = base + step * number;
         write_f32(stack + 16, height);
@@ -1309,6 +1312,7 @@ pub unsafe fn create_80701040(this: usize) -> u32 {
     let stack = locals.as_mut_ptr() as usize;
 
     let data = platform::rel(0x807C_C4F0usize);
+    let magic = read_double(data + 0x30);
     let param = read_u32(this + 4);
     write_u32(stack + 24, 0x4330_0000);
     let width = ((param >> 4) & 0xF) + 1;
@@ -1316,12 +1320,12 @@ pub unsafe fn create_80701040(this: usize) -> u32 {
     write_u32(stack + 16, 0x4330_0000);
     let height = height_bits + 1;
     write_u32(stack + 28, ((width << 4) & 0x000F_FFF0) ^ 0x8000_0000);
+    let width_px = (read_double(stack + 24) - magic) as f32;
     write_u32(stack + 20, ((height << 4) & 0x000F_FFF0) ^ 0x8000_0000);
     let switch = (param & 0xF) | ((param >> 16) & 0xF0);
-    let width_px = ((width << 4) & 0x000F_FFF0) as f32;
     let half = read_f32(data + 0x24);
     let half_width = half * width_px;
-    let height_px = ((height << 4) & 0x000F_FFF0) as f32;
+    let height_px = (read_double(stack + 16) - magic) as f32;
     write_u8(this + 0x412, switch as u8);
     let negative_width = -half_width;
     write_u16(this + 0x3F8, ((param >> 16) & 3) as u16);
@@ -1460,8 +1464,11 @@ pub unsafe fn create_80706da0(this: usize) -> u32 {
         let signed = speed as u16 as i16 as i32;
         write_u32(stack + 4, signed as u32 ^ 0x8000_0000);
         write_u32(stack, 0x4330_0000);
+        let magic = read_double(platform::rel(0x807C_C710usize));
+        let converted = (read_double(stack) - magic) as f32;
         let factor = read_f32(platform::rel(0x807C_C70Cusize));
-        let scaled = (signed as f32) * factor;
+        let scaled = converted * factor;
+        write_u32(stack + 8, 0xFFF8_0000);
         write_u32(stack + 12, crate::rel_fill::fctiwz(scaled));
         let result = read_u32(stack + 12);
         write_u16(this + 0x396, result as u16);
@@ -1495,13 +1502,15 @@ pub unsafe fn execute_80706e50(this: usize) -> u32 {
     write_u32(stack + 12, range as u32 ^ 0x8000_0000);
     let centre = read_f32(platform::rel(0x807C_C71Cusize));
     write_u32(stack + 8, 0x4330_0000);
+    let magic = read_double(platform::rel(0x807C_C710usize));
+    let amplitude = (read_double(stack + 8) - magic) as f32;
     let spinning = read_u8(this + 0x39A);
-    let amplitude = range as f32;
     let phase = read_u16(this + 0x394) as i16 as i32;
     let speed = read_u16(this + 0x396) as i16 as i32;
     let offset = amplitude * sine;
     let next = phase.wrapping_add(speed);
     write_u16(this + 0x394, next as u16);
+    write_u32(stack + 16, 0xFFF8_0000);
     write_u32(stack + 20, crate::rel_fill::fctiwz(centre + offset));
     let angle = read_u32(stack + 20);
     write_u16(this + 0x104, angle as u16);
@@ -1570,8 +1579,10 @@ pub unsafe fn create_807084e0(this: usize) -> u32 {
     let time = read_u32(0x8042_A200);
     write_u32(stack + 16, 0x4330_0000);
     let start = time.wrapping_sub(time.checked_div(frames).unwrap_or(0).wrapping_mul(frames));
+    let magic = read_double(platform::rel(0x807C_C788usize));
     write_u32(stack + 20, start);
-    platform::guest_fn!(0x8016_8FE0, fn(u32, f32))(chr, start as f32);
+    let time_in_anim = (read_double(stack + 16) - magic) as f32;
+    platform::guest_fn!(0x8016_8FE0, fn(u32, f32))(chr, time_in_anim);
     call1(0x8006_90E0, allocator);
     call1(virtual_slot(this + 0x60, 0x20), this as u32);
     1
@@ -1782,8 +1793,11 @@ pub unsafe fn execute_80709000(this: usize) -> u32 {
     write_u32(stack + 172, u32::from(count));
     let state = read_u8(this + 0x244C);
     write_u32(stack + 168, 0x4330_0000);
+    let magic = read_double(data + 0x98);
+    let converted = (read_double(stack + 168) - magic) as f32;
     let step = constant(0x2C);
-    write_u32(stack + 180, crate::rel_fill::fctiwz(f32::from(count) + step));
+    write_u32(stack + 176, 0xFFF8_0000);
+    write_u32(stack + 180, crate::rel_fill::fctiwz(converted + step));
     let count = read_u32(stack + 180);
     write_u16(this + 0x2474, count as u16);
 
@@ -1890,7 +1904,10 @@ pub unsafe fn execute_80709000(this: usize) -> u32 {
                 write_u8(this + i + 0x1258, 1);
                 write_u8(this + i + 0x23D0, 1);
                 let x = read_f32(stack + 60);
-                if x < left || x > right || read_f32(stack + 64) > top || read_f32(stack + 64) < bottom {
+                if x < left || x > right || {
+                    let y = read_f32(stack + 64);
+                    y > top || y < bottom
+                } {
                     write_u8(this + i + 0x1258, 0);
                     write_u8(this + i + 0x23D0, 0);
                     continue;
@@ -1908,10 +1925,12 @@ pub unsafe fn execute_80709000(this: usize) -> u32 {
                 let angle = read_u16(half + 0x1190) as i16 as i32;
                 let first = crate::rel_fill::fctiwz(f0);
                 let f0 = read_double(stack + 200) as f32;
+                write_u32(stack + 168, 0xFFF8_0000);
                 write_u32(stack + 172, first);
                 let f0 = f0 * f5;
                 let f2 = constant(0x1C);
                 let first = read_u32(stack + 172);
+                write_u32(stack + 176, 0xFFF8_0000);
                 write_u32(stack + 180, crate::rel_fill::fctiwz(f0));
                 let second = read_u32(stack + 180);
                 write_u16(half + 0x1190, (angle as u32).wrapping_add(second).wrapping_add(first) as u16);
@@ -1920,6 +1939,7 @@ pub unsafe fn execute_80709000(this: usize) -> u32 {
                 let f0 = read_double(stack + 216) as f32;
                 let size = read_f32(word + 0x6A0);
                 let f0 = f0 * strength * size;
+                write_u32(stack + 184, 0xFFF8_0000);
                 write_u32(stack + 188, crate::rel_fill::fctiwz(f0));
                 let bend = read_u32(stack + 188);
                 write_u16(stack + 8, bend as u16);
@@ -2122,7 +2142,10 @@ pub unsafe fn execute_80709000(this: usize) -> u32 {
             write_f32(stack + 68, z);
             write_u8(this + i + 0x1258, 1);
             let x = read_f32(stack + 60);
-            if x < left || x > right || read_f32(stack + 64) > top || read_f32(stack + 64) < bottom {
+            if x < left || x > right || {
+                let y = read_f32(stack + 64);
+                y > top || y < bottom
+            } {
                 write_u8(this + i + 0x1258, 0);
                 continue;
             }
@@ -2187,6 +2210,7 @@ pub unsafe fn execute_80709000(this: usize) -> u32 {
             let f1 = wave * size;
             let f4 = f4 + f25;
             let f1 = f1 + pull;
+            write_u32(stack + 184, 0xFFF8_0000);
             write_u32(stack + 188, crate::rel_fill::fctiwz(f2));
             let turn = read_u32(stack + 188);
             write_u16(half + 0x1190, (angle as u32).wrapping_add(turn) as u16);
@@ -2286,7 +2310,8 @@ pub unsafe fn execute_8070e400(this: usize) {
         write_f32(this + 0x114, -lift);
         write_f32(this + 0xEC, speed_x);
         write_f32(this + 0xF8, speed_y);
-        call1(virtual_slot(object as usize, 0x8), object);
+        // r4 still holds the zero stored at +0x620.
+        call2(virtual_slot(object as usize, 0x8), object, 0);
         let state = read_u32(this + 0x360);
         write_u32(this + 0x360, state.wrapping_add(1));
     } else if state == 3 {
@@ -2341,8 +2366,9 @@ pub unsafe fn create_80712250(this: usize) -> u32 {
     write_u32(stack + 20, size);
     let centred = (param >> 4) & 1;
     let index = ((param >> 2) & 4) as usize;
+    let magic = read_double(data + 0x98);
+    let size_f = (read_double(stack + 16) - magic) as f32;
     write_f32(this + 0xDC, zero);
-    let size_f = size as f32;
     let factor = read_f32(data + 96 + index);
     write_f32(this + 0xE0, zero);
     write_f32(this + 0xE4, zero);
@@ -2383,12 +2409,20 @@ pub unsafe fn create_80712250(this: usize) -> u32 {
     let c0 = read_f32(data + 0x84);
     let c1 = read_f32(data + 0x88);
     write_f32(this + 0x320, offset_x);
+    let magic = read_double(data + 0x98);
+    let flip_f = (read_double(stack + 16) - magic) as f32;
     let c2 = read_f32(data + 0x68);
-    let flip_f = flip as f32;
     write_f32(this + 0x324, reach);
     write_f32(this + 0x318, c0);
     write_f32(this + 0x31C, c1);
-    platform::guest_fn!(platform::rel(0x8071_1F60usize), fn(u32, f32, f32, f32))(this as u32, length, flip_f, c2);
+    // r4 still holds the "centred" bit.
+    platform::guest_fn!(platform::rel(0x8071_1F60usize), fn(u32, u32, f32, f32, f32))(
+        this as u32,
+        centred,
+        length,
+        flip_f,
+        c2,
+    );
 
     let allocate = platform::guest_fn!(0x800D_F860, fn(u32, u32, u32, u32, u32, u32, u32, u32, u32));
     write_u32(stack, 128);
@@ -2498,16 +2532,19 @@ pub unsafe fn create_807128b0(this: usize) -> u32 {
     write_f32(this + 0xB4, oz);
     let y = f5 + f4;
     write_f32(this + 0xAC, x);
+    let magic = read_double(data + 0x18);
     write_f32(this + 0xB0, y);
     let f5 = read_f32(data + 8);
     let second = read_i32(entry + 4);
     let first = read_i32(entry);
     let f4 = read_f32(data + 0xC);
     write_u32(stack + 12, second.wrapping_neg() as u32 ^ 0x8000_0000);
-    write_u32(stack + 20, first as u32 ^ 0x8000_0000);
     let layer = read_u8(this + 0x38F);
-    let width = (f5 * (second.wrapping_neg() as f32)) * f4;
-    let height = (f5 * (first as f32)) * f4;
+    write_u32(stack + 20, first as u32 ^ 0x8000_0000);
+    let negative_second = (read_double(stack + 8) - magic) as f32;
+    let first_f = (read_double(stack + 16) - magic) as f32;
+    let width = (f5 * negative_second) * f4;
+    let height = (f5 * first_f) * f4;
     write_f32(this + 0xD8, c);
     write_f32(this + 0xD4, width);
     write_f32(this + 0xD0, height);
@@ -2515,8 +2552,11 @@ pub unsafe fn create_807128b0(this: usize) -> u32 {
     let first = read_i32(entry);
     write_u32(stack + 12, first as u32 ^ 0x8000_0000);
     write_u32(stack + 20, second.wrapping_neg() as u32 ^ 0x8000_0000);
-    let size_x = f4 * (first as f32);
-    let size_y = f4 * (second.wrapping_neg() as f32);
+    // Stored the other way round from the pair above.
+    let first_f = (read_double(stack + 8) - magic) as f32;
+    let negative_second = (read_double(stack + 16) - magic) as f32;
+    let size_x = f4 * first_f;
+    let size_y = f4 * negative_second;
     let cylinder = (this + 1512) as u32;
     platform::guest_fn!(0x8007_FA40, fn(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32))(
         cylinder,
@@ -2536,24 +2576,26 @@ pub unsafe fn create_807128b0(this: usize) -> u32 {
     call1(0x8007_F900, cylinder);
 
     let entry = read_u32(this + 0x6D0) as usize;
+    let magic = read_double(data + 0x18);
     let first = read_i32(entry);
     let second = read_i32(entry + 4);
     write_u32(stack + 20, first as u32 ^ 0x8000_0000);
-    write_u32(stack + 12, second as u32 ^ 0x8000_0000);
     let f4 = read_f32(data + 0xC);
-    let a0 = first as f32;
-    let a1 = second as f32;
+    write_u32(stack + 12, second as u32 ^ 0x8000_0000);
+    let a0 = (read_double(stack + 16) - magic) as f32;
+    let a1 = (read_double(stack + 8) - magic) as f32;
     let negative = second.wrapping_neg();
     write_u32(stack + 20, first as u32 ^ 0x8000_0000);
     write_u32(stack + 12, negative as u32 ^ 0x8000_0000);
     let f6 = f4 * a0;
+    let again = (read_double(stack + 16) - magic) as f32;
     let f7 = f4 * a1;
+    let f2 = (read_double(stack + 8) - magic) as f32;
     let f3 = read_f32(data + 8);
-    let f2 = negative as f32;
     let c = read_f32(data + 0x10);
     write_f32(this + 0x318, f6);
     let f2 = f3 * f2;
-    let f1 = f3 * a0;
+    let f1 = f3 * again;
     write_f32(this + 0x31C, f7);
     let f2 = f4 * f2;
     write_u8(this + 0x6E0, 0);
