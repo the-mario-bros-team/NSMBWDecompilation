@@ -46659,10 +46659,10 @@ pub unsafe fn egg_post_effect_blur_ctor(this: usize) -> u32 {
 /// `1 / n` use.
 pub unsafe fn egg_post_effect_blur_draw(this: usize, x: f32, y: f32) {
     call_draw_slot_f32x2_d222(this, 0x14, x, y);
-    platform::call1(FN_802CE850_D222, this as u32);
     platform::call1(FN_802CE940_D222, this as u32);
     platform::call1(FN_802CE9B0_D222, this as u32);
     platform::call1(FN_802CE9C0_D222, this as u32);
+    platform::call1(FN_802CE850_D222, this as u32);
 
     let sizes = EGGPostEffectBlur::at(this).unk_4() as usize;
     // observed: the `0x4330_0000_<u16>` doubles minus `2^52`, i.e. the two

@@ -16227,9 +16227,9 @@ pub unsafe fn os_alloc_from_mem1_arena_lo(size: u32, align: u32) -> u32 {
 /// waits, the `0x2C`-tick delay and the `0x08AC`+start-bit pulse, which the
 /// export printed as `do { } while (true)`.
 pub unsafe fn os_stop_audio_system() {
-    // 0x801AC360..0x801AC374: set the DMA length word, then clear its start
-    // bit.
-    write_u16(AUDIO_DMA_CONTROL_LEN, 0x0804);
+    // 0x801AC360..0x801AC374: write the DSP status, then clear the DMA
+    // length word's start bit.
+    write_u16(DSP_CONTROL_STATUS, 0x0804);
     write_u16(
         AUDIO_DMA_CONTROL_LEN,
         read_u16(AUDIO_DMA_CONTROL_LEN) & 0x7FFF,
@@ -20804,14 +20804,16 @@ pub unsafe fn snd_bgm_mgr_start_prepared_bgm(param_1: u32) -> u32 {
     let first_ok = first != 0
         && GlobalSdaSoundSystem::at(manager).unk_8f1() != 0
         && platform::call1(FN_802667D0, first) == 0;
-    if !first_ok {
-        let second = GlobalSdaSoundSystem::at(manager).unk_910();
-        let second_ok = second != 0
-            && GlobalSdaSoundSystem::at(manager).unk_8f2() != 0
-            && platform::call1(FN_802667D0, second) == 0;
-        if !second_ok && GlobalSdaSoundSystem::at(manager).unk_908() == 0 {
-            return 0;
-        }
+    // Either stream still playing ends the call (0x8019E344, 0x8019E394).
+    if first_ok {
+        return 0;
+    }
+    let second = GlobalSdaSoundSystem::at(manager).unk_910();
+    let second_ok = second != 0
+        && GlobalSdaSoundSystem::at(manager).unk_8f2() != 0
+        && platform::call1(FN_802667D0, second) == 0;
+    if second_ok {
+        return 0;
     }
 
     let sound = read_u32(SDA_SOUND_OBJECT);

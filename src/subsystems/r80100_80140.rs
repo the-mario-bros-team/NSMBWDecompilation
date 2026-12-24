@@ -6021,14 +6021,14 @@ pub unsafe fn return_8_801009e8() -> u32 {
 
 /// # Original (untabled)
 /// - `0x80100C00..0x80100C14` (20 bytes), previous word `blr`.
-/// - observed: `cmpwi r4,2; li r3,121; beqlr; li r3,18; blr`.
+/// - observed: `cmpwi r4,2; li r3,121; bnelr; li r3,18; blr`.
 /// - note: first leaf of the getter run.
 /// # Returns
-/// `121` when `r4 == 2`, else `18`.
+/// `18` when `r4 == 2`, else `121`.
 /// # Confidence
 /// high - literal compare and immediates.
 pub unsafe fn select_code_by_selector_80100c00(_this: u32, selector: u32) -> u32 {
-    if selector == 2 { 121 } else { 18 }
+    if selector == 2 { 18 } else { 121 }
 }
 
 /// # Original (untabled)
@@ -6066,13 +6066,13 @@ pub unsafe fn return_21_80100c24() -> u32 {
 
 /// # Original (untabled)
 /// - `0x80100C2C..0x80100C40` (20 bytes), previous word `blr`.
-/// - observed: `cmpwi r4,2; li r3,121; beqlr; li r3,18; blr`.
+/// - observed: `cmpwi r4,2; li r3,121; bnelr; li r3,18; blr`.
 /// # Returns
-/// `121` when `r4 == 2`, else `18`.
+/// `18` when `r4 == 2`, else `121`.
 /// # Confidence
 /// high - literal compare and immediates.
 pub unsafe fn select_code_by_selector_80100c2c(_this: u32, selector: u32) -> u32 {
-    if selector == 2 { 121 } else { 18 }
+    if selector == 2 { 18 } else { 121 }
 }
 
 /// # Original (untabled)

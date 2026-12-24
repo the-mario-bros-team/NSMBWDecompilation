@@ -238697,7 +238697,7 @@ unsafe fn n_80249cb0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::runtime::os::nw4r_g3d_fifo_gd_set_gen_mode2(gprs[3] as u32);
+        nsmbw::runtime::os::nw4r_g3d_fifo_gd_set_gen_mode2(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32);
         0
     })
 }
@@ -239762,7 +239762,7 @@ unsafe fn n_80253d20(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::runtime::os::nw4r_g3d_camera_set_scissor(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as usize);
+        nsmbw::runtime::os::nw4r_g3d_camera_set_scissor(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as u32, gprs[7] as u32);
         0
     })
 }

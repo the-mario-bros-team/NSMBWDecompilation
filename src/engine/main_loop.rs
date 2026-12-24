@@ -13649,7 +13649,7 @@ pub unsafe fn wpformatter(
 /// None.
 ///
 /// # Returns
-/// One.
+/// Zero.
 ///
 /// # Side effects
 /// Writes `1` to `0x8042B038` (`r13 - 0x4648`) and leaves the dead four-byte
@@ -13665,7 +13665,8 @@ pub unsafe fn wpformatter(
 pub unsafe fn trk_initialize_endian() -> u32 {
     // The dead r1+8 scratch word (0x12/0x56/0x86/0x78) is never read back.
     platform::write_u32(sda13(-0x4648), 1);
-    1
+    // The scratch word reads back big-endian, so the original returns 0.
+    0
 }
 
 // ---------------------------------------------------------------------------

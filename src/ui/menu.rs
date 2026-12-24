@@ -6705,8 +6705,6 @@ pub unsafe fn color_dt(this: usize, flag: i32) -> usize {
 /// high - the call sequence and all operands are literal; `param_2` is
 /// unused in the export, and the FIFO write is the documented MMIO address.
 pub unsafe fn detail_draw_line(param_1: usize, param_2: u32, param_3: usize) {
-    let param_1_fields = UirMenuParam1::at(param_1);
-    let _ = param_2;
     let mut local_18 = crate::platform::GuestLocal::new( [0u32; 3]);
     platform::call0(FN_801C4070);
     platform::call2(FN_801C37C0, 9, 1);
@@ -6727,7 +6725,14 @@ pub unsafe fn detail_draw_line(param_1: usize, param_2: u32, param_3: usize) {
     platform::call4(FN_801C8DC0, 1, 4, 5, 0xF);
     platform::call2(FN_801C57A0, 6, 0);
     platform::call3(FN_801C5570, 0xB0, 0, 5);
-    platform::write_u32(0xCC00_8000, param_1_fields.unk_4());
+    // A closed line strip around the box: param_1 is the corner, param_2 the size.
+    let (x, y) = (platform::read_f32(param_1), platform::read_f32(param_1 + 4));
+    let size = param_2 as usize;
+    let right = platform::fadds(x as f64, platform::read_f32(size) as f64) as f32;
+    let bottom = platform::fadds(y as f64, platform::read_f32(size + 4) as f64) as f32;
+    for value in [x, y, right, y, right, bottom, x, bottom, x, y] {
+        platform::write_f32(0xCC00_8000, value);
+    }
 }
 
 // ===========================================================================

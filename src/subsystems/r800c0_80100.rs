@@ -3286,8 +3286,8 @@ pub unsafe fn match_name_suffix_800dd8c0(this: u32, text: u32) -> u32 {
 /// literal; what the slot tests is inferred from the acceptance branch.
 pub unsafe fn attach_child_800de380(this: u32, other: u32) -> u32 {
     let obj800de380 = Obj800de380::at(this as usize);
-    let accepted = crate::game::bases::vmethod0(other as usize, 0x0C);
-    if accepted != 0 {
+    let refused = crate::game::bases::vmethod0(other as usize, 0x0C);
+    if refused == 0 {
         obj800de380.set_unk_c(other);
         this.wrapping_add(4)
     } else {

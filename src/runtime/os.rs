@@ -5790,7 +5790,7 @@ pub unsafe fn nw4r_g3d_camera_set_tex_mtx_param(a: f64, b: f64, c: f64, d: f64, 
 ///
 /// # Confidence
 /// high - four stores and a null guard.
-pub unsafe fn nw4r_g3d_camera_set_scissor(a: u32, b: u32, c: u32, d: u32, holder: usize) {
+pub unsafe fn nw4r_g3d_camera_set_scissor(holder: usize, a: u32, b: u32, c: u32, d: u32) {
     let object = read_u32(holder) as usize;
     if object == 0 {
         return;
@@ -15037,31 +15037,37 @@ pub unsafe fn wrap_to_period_80249bf0(a: f64, b: f64, c: f64) -> f32 {
     }
 }
 
-/// Writes one word to the GX write-gather FIFO.
+/// Writes the generation-mode BP word and the two matching XF registers.
 ///
 /// # Original
 /// - Ghidra: `FUN_80249cb0` at `0x80249cb0` (128 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/80249cb0_FUN_80249cb0.c`
+/// - Evidence: the listing at `0x80249CB0..0x80249D2C`.
 ///
 /// # Arguments
-/// - `word`: the command word, stored verbatim at `0xCC008000`.
-///
-/// # Returns
-/// Nothing.
-///
-/// # Side effects
-/// One FIFO store.
+/// - `tex_gens` (`r3`), `chans` (`r4`), `tevs` (`r5`), `inds` (`r6`): counts.
+/// - `cull` (`r7`): index into the byte table at `sda2(-0x4A20)`.
 ///
 /// # Safety
-/// Runs on the target only; the address is memory-mapped I/O.
-///
-/// # Confidence
-/// high - the body is a single store, and the export's `_DAT_cc008000` is
-/// exactly the FIFO port. `// unknown:` [`nw4r_g3d_g3_d_state_load_res_mat_tex_coord_gen`] prints five arguments
-/// for this one-parameter callee; the single-word reading is kept here because
-/// it is this export's own signature.
-pub unsafe fn nw4r_g3d_fifo_gd_set_gen_mode2(word: u32) {
+/// `cull` must index a mapped byte of the table.
+pub unsafe fn nw4r_g3d_fifo_gd_set_gen_mode2(tex_gens: u32, chans: u32, tevs: u32, inds: u32, cull: u32) {
+    write_u8(WAVE92_GX_FIFO, 0x61);
+    write_u32(WAVE92_GX_FIFO, 0xFE08_FC3F);
+    let entry = read_u8((sda2(WAVE92_SELECTOR_TABLE) as isize + cull as i32 as isize) as usize) as u32;
+    let word = tex_gens
+        | ((chans << 4) & 0x0FF0)
+        | ((tevs.wrapping_sub(1) << 10) & 0xFFFF_FC00)
+        | ((inds << 16) & 0x00FF_0000)
+        | (entry << 14);
+    write_u8(WAVE92_GX_FIFO, 0x61);
     write_u32(WAVE92_GX_FIFO, word);
+    write_u8(WAVE92_GX_FIFO, 0x10);
+    write_u16(WAVE92_GX_FIFO, 0);
+    write_u16(WAVE92_GX_FIFO, 0x1009);
+    write_u32(WAVE92_GX_FIFO, chans);
+    write_u8(WAVE92_GX_FIFO, 0x10);
+    write_u16(WAVE92_GX_FIFO, 0);
+    write_u16(WAVE92_GX_FIFO, 0x103F);
+    write_u32(WAVE92_GX_FIFO, tex_gens);
 }
 
 /// Writes the selector byte shifted into bits 14..21 of a FIFO word.
@@ -15088,6 +15094,9 @@ pub unsafe fn nw4r_g3d_fifo_gd_set_gen_mode2(word: u32) {
 /// meaning is `// unknown:`.
 pub unsafe fn nw4r_g3d_fifo_gd_set_cull_mode(selector: i32) {
     let address = (sda2(WAVE92_SELECTOR_TABLE) as isize + selector as isize) as usize;
+    write_u8(WAVE92_GX_FIFO, 0x61);
+    write_u32(WAVE92_GX_FIFO, 0xFE01_C000);
+    write_u8(WAVE92_GX_FIFO, 0x61);
     write_u32(WAVE92_GX_FIFO, (read_u8(address) as u32) << 14);
 }
 
@@ -15235,10 +15244,13 @@ pub unsafe fn nw4r_g3d_fifo_gd_set_ind_tex_mtx(command: i32, matrix: usize) {
     let exponent = (exponent + 0x11) as u32;
     let command = command as u32;
     let word = ((command + 6) << 24) | ((exponent << 22) & 0x00c0_0000) | ((((scale * component_00) as i32) as u32) & 0x7ff) | (((((scale * component_10) as i32) as u32) & 0x7ff) << 11);
+    write_u8(WAVE92_GX_FIFO, 0x61);
     write_u32(WAVE92_GX_FIFO, word);
     let word = ((command + 7) << 24) | ((exponent << 20) & 0x00c0_0000) | ((((scale * component_01) as i32) as u32) & 0x7ff) | (((((scale * component_11) as i32) as u32) & 0x7ff) << 11);
+    write_u8(WAVE92_GX_FIFO, 0x61);
     write_u32(WAVE92_GX_FIFO, word);
     let word = ((command + 8) << 24) | ((exponent << 18) & 0x00c0_0000) | ((((scale * component_02) as i32) as u32) & 0x7ff) | (((((scale * component_12) as i32) as u32) & 0x7ff) << 11);
+    write_u8(WAVE92_GX_FIFO, 0x61);
     write_u32(WAVE92_GX_FIFO, word);
 }
 

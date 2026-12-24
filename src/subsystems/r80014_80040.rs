@@ -3387,9 +3387,9 @@ pub unsafe fn set_collision_sensors_80027470(this: usize, mode: u32) {
 /// roles are inferred.
 pub unsafe fn init_collision_sensors_80027510(this: usize, mode: u32) {
     let obj80027470 = Obj80027470::at(this);
-    obj80027470.set_unk_728(0x8000);
+    obj80027470.set_unk_728(0x8000_0000);
     obj80027470.set_unk_72c(0);
-    obj80027470.set_unk_734(0x8000);
+    obj80027470.set_unk_734(0x8000_0000);
     obj80027470.set_unk_738(0);
     if mode == 0 {
         obj80027470.set_unk_730(0x1000);
@@ -8019,7 +8019,7 @@ pub unsafe fn da_en_togezo_base_finalize_state_pipo(this: usize) {
 pub unsafe fn da_en_togezo_base_initialize_state_change_pipo(this: usize) {
     let obj8003ed70 = Obj8003ed70::at(this);
     obj8003ed70.set_unk_884(0x8000);
-    obj8003ed70.set_unk_f4(0.0625);
+    obj8003ed70.set_unk_f4(0.0);
 }
 
 /// Initialises the `0x77C` state record from the `+0x348` band index, unless

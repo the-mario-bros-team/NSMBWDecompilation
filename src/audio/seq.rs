@@ -15115,6 +15115,9 @@ pub unsafe fn nw4r_snd_sound_archive_player_prepare_strm_impl(
     mode: i32,
     delta: u32,
 ) -> u32 {
+    // r3 is the stream sound and r4 the player (0x80279898, 0x8027989C); the
+    // body below reads `this` as the player and `source` as the sound.
+    let (this, source) = (source, this);
     let mut result = platform::call4(
         FUN_8027F650,
         this as u32,

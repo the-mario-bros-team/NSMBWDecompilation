@@ -221,7 +221,8 @@ pub unsafe fn da_wm_castle_create_model(actor: usize) {
             0
         );
         WmByteCell::at(actor + DaWmCastle::OFFSET_UNK_1EC + index * 0x38).set_value(
-            platform::read_u8(crate::platform::rel(TBL_807CECF8) + index),
+            // The table holds words; the byte is each one's low byte.
+            platform::read_u8(crate::platform::rel(TBL_807CECF8) + index * 4 + 3),
         );
         call_f32_u32(BANM_SET_RATE, platform::read_f32(crate::platform::rel(0x807C_ED08)), slot as u32);
         call_f32_u32(FANM_SET_FRAME, platform::read_f32(crate::platform::rel(0x807C_ED08)), slot as u32);

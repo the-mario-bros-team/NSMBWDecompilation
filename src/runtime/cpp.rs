@@ -2409,7 +2409,7 @@ pub unsafe fn copy_longs_unaligned(dst: usize, src: usize, len: u32) {
         let base = source & !3usize;
         let shift = ((source as u32) & 3) * 8;
         let word = (platform::read_u32(base) << shift)
-            | (crate::game::layouts::RecCopyLongsUnalignedBase::at(base as usize).unk_4() >> (32 - shift));
+            | (crate::game::layouts::RecCopyLongsUnalignedBase::at(base as usize).unk_4().checked_shr(32 - shift).unwrap_or(0));
         platform::write_u32(destination, word);
         destination += 4;
         source += 4;

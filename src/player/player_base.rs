@@ -11663,7 +11663,7 @@ pub unsafe fn da_pl_base_ctor(this: usize) {
         W92_EFFECT_INIT_80197300,
         effect as u32,
         0,
-        (platform::read_u32(W92_EFFECT_TABLE_8042A488) + 0x5BC) as u32,
+        platform::read_u32(platform::read_u32(W92_EFFECT_TABLE_8042A488) as usize + 0x5BC),
     );
 
     // observed: the +0xE50 block is {1.0f, 0, 1.0f, 0.0f}.
