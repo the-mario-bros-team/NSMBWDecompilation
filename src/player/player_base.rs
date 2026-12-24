@@ -4060,7 +4060,7 @@ pub unsafe fn da_pl_base_start_kime_pose_voice(player: usize, param_2: u32) {
         let base = platform::read_u32((unaff_r13 as i32 - 0x59ec) as usize) as u32;
         iVar1 = platform::call1(0x8005_cad0, base) as i32;
     }
-    let mode = platform::read_u8(0x8031_5b98) as i32;
+    let mode = platform::read_u32(0x8031_5b98) as i32;
     if mode == 1 {
         if iVar1 < 2 {
             call_actor_slot3(player, 0x434, 0x3c, 0);
@@ -12013,7 +12013,7 @@ pub unsafe fn da_pl_base_initialize_state_fall(player: usize) {
         let method = ActUnk80047c40VtableView::at(vtable).unk_5c() as usize;
         w92_call_f64_f64_f64(
             method,
-            w92_read_f64(W92_SLOT56_DOUBLE_80370E14),
+            read_f32(W92_SLOT56_DOUBLE_80370E14) as f64,
             read_f32(W92_FRAME_STEP_8042B8A4) as f64,
             ACTOR_ZERO as f64,
             interface as u32,
@@ -12072,8 +12072,8 @@ pub unsafe fn da_pl_base_set_cancel_crouch(this: usize) -> u32 {
         let start = ActUnk80047dc0VtableView::at(vtable).unk_5c() as usize;
         w92_call_f64_f64_f64(
             start,
-            w92_read_f64(W92_SLOT5C_DOUBLE_A_80370EC8),
-            w92_read_f64(W92_SLOT5C_DOUBLE_B_80370ECC),
+            read_f32(W92_SLOT5C_DOUBLE_A_80370EC8) as f64,
+            read_f32(W92_SLOT5C_DOUBLE_B_80370ECC) as f64,
             ACTOR_ZERO as f64,
             interface as u32,
             0x15,
@@ -12081,6 +12081,7 @@ pub unsafe fn da_pl_base_set_cancel_crouch(this: usize) -> u32 {
         let shift = platform::read_u32(platform::read_u32(interface) as usize + 0x84) as usize;
         w92_call_f64(
             shift,
+            interface as u32,
             (DPyMdlBase::at(interface as usize).unk_50() - ACTOR_ONE) as f64,
         );
     }
@@ -12091,10 +12092,11 @@ pub unsafe fn da_pl_base_set_cancel_crouch(this: usize) -> u32 {
     let rate_slot =
         platform::read_u32(platform::read_u32(interface) as usize + 0x8C) as usize;
     if (crate::game::layouts::DaPlBase::at(this as usize).flags_10d4() & 0x4000) == 0 {
-        w92_call_f64(rate_slot, read_f32(W92_IDLE_RATE_8042B8A8) as f64);
+        w92_call_f64(rate_slot, interface as u32, read_f32(W92_IDLE_RATE_8042B8A8) as f64);
     } else {
         w92_call_f64(
             rate_slot,
+            interface as u32,
             -(read_f32(W92_BRAKE_RATE_8042CA70) as f64),
         );
     }

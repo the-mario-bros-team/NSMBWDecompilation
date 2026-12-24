@@ -15235,8 +15235,10 @@ pub unsafe fn nw4r_snd_sound_archive_player_prepare_wave_sound_impl(
     mode: i32,
     delta: u32,
 ) -> u32 {
+    // r3 (`this`) finds the file; every later call takes the entry r4 as its
+    // object (`mr r27,r4` ... `mr r3,r27`).
     let mut status = 4u32;
-    let id = platform::in_frame(0x8027_8790, || nw4r_snd_sound_archive_player_detail_get_file_address(source, Nw4rSndSoundArchiveSoundInfo::at(param_3).unk_0()));
+    let id = platform::in_frame(0x8027_8790, || nw4r_snd_sound_archive_player_detail_get_file_address(this, Nw4rSndSoundArchiveSoundInfo::at(param_3).unk_0()));
     if id != 0 {
         let (start_mode, start_delta) = match mode {
             0 => (1u32, delta),
@@ -15246,12 +15248,12 @@ pub unsafe fn nw4r_snd_sound_archive_player_prepare_wave_sound_impl(
         };
         let started = platform::call7(
             FUN_80283EC0,
-            this as u32,
+            source as u32,
             id,
             Nw4rSndSoundArchiveWaveSoundInfo::at(param_4).unk_0(),
             start_mode,
             start_delta,
-            (source + Nw4rSndDetailWaveSound::OFFSET_UNK_28) as u32,
+            (this + Nw4rSndDetailWaveSound::OFFSET_UNK_28) as u32,
             Nw4rSndSoundArchiveSoundInfo::at(param_3).unk_0(),
         );
         if started == 0 {
@@ -15263,15 +15265,15 @@ pub unsafe fn nw4r_snd_sound_archive_player_prepare_wave_sound_impl(
                 // the tempo is `word as i32 as f32 / scale` in single.
                 ((Nw4rSndSoundArchiveSoundInfo::at(param_3).unk_10() as i32 as f32)
                     / platform::read_f32(SDA2_PLAY_SCALE)) as f64,
-                this as u32,
+                source as u32,
             );
-            platform::call2(FUN_80267530, this as u32, Nw4rSndSoundArchiveSoundInfo::at(param_3).unk_14());
-            platform::call2(FUN_80267570, this as u32, Nw4rSndSoundArchiveSoundInfo::at(param_3).unk_18());
-            platform::call2(FUN_802675B0, this as u32, Nw4rSndSoundArchiveSoundInfo::at(param_3).unk_1c());
-            platform::call2(FUN_80284040, this as u32, Nw4rSndSoundArchiveWaveSoundInfo::at(param_4).unk_4());
+            platform::call2(FUN_80267530, source as u32, Nw4rSndSoundArchiveSoundInfo::at(param_3).unk_14());
+            platform::call2(FUN_80267570, source as u32, Nw4rSndSoundArchiveSoundInfo::at(param_3).unk_18());
+            platform::call2(FUN_802675B0, source as u32, Nw4rSndSoundArchiveSoundInfo::at(param_3).unk_1c());
+            platform::call2(FUN_80284040, source as u32, Nw4rSndSoundArchiveWaveSoundInfo::at(param_4).unk_4());
             platform::call2(
                 FUN_80284050,
-                this as u32,
+                source as u32,
                 Nw4rSndSoundArchiveWaveSoundInfo::at(param_4).unk_8() as u32,
             );
             status = 0;

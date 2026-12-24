@@ -4169,9 +4169,9 @@ pub(crate) unsafe fn w92_call_f64_u32_u32(addr: usize, value: f64, a: u32, b: u3
 ///
 /// # Safety
 /// `addr` must be an entry point with that exact shape.
-pub(crate) unsafe fn w92_call_f64(addr: usize, value: f64) {
-    let function = crate::platform::guest_fn!(addr, fn(f64));
-    function(value);
+pub(crate) unsafe fn w92_call_f64(addr: usize, object: u32, value: f64) {
+    let function = crate::platform::guest_fn!(addr, fn(u32, f64));
+    function(object, value);
 }
 
 /// Calls a `(f64, f64, f64, u32, u32)` entry point and discards the result.
@@ -6057,11 +6057,11 @@ pub unsafe fn hash_3_bbe9_a98_f6_cd625_c(player: usize) {
     let inner = ((base + DBgParameter::at(scene).width() as f64) as f32 as f64 - own) as f32;
     let right = ACTOR_ONE + inner;
 
-    if x >= left {
+    if x < left {
         DaPlBase::at(player as usize).set_unk_140d(1);
         DaPlBase::at(player as usize).set_unk_1414(x - left);
     }
-    if x <= right {
+    if x > right {
         DaPlBase::at(player as usize).set_unk_140c(1);
         DaPlBase::at(player as usize).set_unk_1410(DBaseActor::at(player as usize).prev_pos().x() - right);
     }
