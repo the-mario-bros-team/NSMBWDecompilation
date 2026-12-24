@@ -2473,7 +2473,7 @@ pub unsafe fn init_bg_ctr_80045f40(this: u32, pair_a: u32, pair_b: u32) {
     obj80045f40_this.set_unk_42c(0x8004_5E70);
     obj80045f40_this.set_unk_430(0x8004_5E90);
     obj80045f40_this.set_unk_434(0x8004_5EB0);
-    obj80045f40_this.set_unk_4b0(0x39);
+    obj80045f40_this.set_unk_4b0(0x0038_0001);
 }
 
 // ---------------------------------------------------------------------------

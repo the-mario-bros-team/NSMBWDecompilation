@@ -20822,7 +20822,7 @@ pub unsafe fn publish_cue_reuse_kind1_tail_80058d60(this: usize, id: u32, param_
 // ---------------------------------------------------------------------------
 
 /// `r13 - 0x5A54` = `0x80429C2C`: placement flag cleared after a player pass.
-pub(crate) const E275_PLACEMENT_FLAG: usize = 0x8042_9C2C;
+pub(crate) const E275_PLACEMENT_FLAG: usize = 0x8042_9CD4;
 
 /// Repositions the players, clears the placement flag and invalidates the
 /// manager's slot ids.

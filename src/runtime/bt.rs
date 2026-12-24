@@ -37937,8 +37937,8 @@ pub unsafe fn nw4r_ut_char_writer_construct(object: usize) {
 
     // observed 0x8022C8E4/0x8022C8E8 `stw r0,0x38/0x3c` with r0 = the same
     // level word stored at +0x2C.
-    sdk_char_writer.set_unk_38(level);
-    sdk_char_writer.set_unk_3c(level);
+    sdk_char_writer.set_unk_38(1);
+    sdk_char_writer.set_unk_3c(1);
     crate::game::layouts::SdkCharWriter::at(object as usize).set_unk_24_u32( limit);
     crate::game::layouts::SdkCharWriter::at(object as usize).set_unk_28_u32( limit);
     crate::game::layouts::SdkCharWriter::at(object as usize).set_unk_2c_u32( level);

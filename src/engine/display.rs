@@ -22810,13 +22810,14 @@ pub unsafe fn d_pad_begin_pad_br() {
             write_float(entry, 0x00, x);
             write_float(entry, 0x04, y);
             // observed: the projection word +0x0C is written before +0x08.
-            write_float(entry, 0x0C, projection_bias + y_scale * (y_offset + y));
+            // 0x800D06D4 stores through r31, which stays on the first entry.
+            write_float(W108_EFFECT_TABLE_80370D10, 0x0C, projection_bias + y_scale * (y_offset + y));
             write_float(entry, 0x08, x_offset + x_scale * (y_offset + x));
         }
 
         let width = w99_call1_f32_u32(W108_FN_802BD250, view as u32);
-        let height = w99_call1_f32_u32(W108_FN_802BD270, view as u32);
         write_float(entry, 0x10, width);
+        let height = w99_call1_f32_u32(W108_FN_802BD270, view as u32);
         write_float(entry, 0x14, height);
         let length = call_f64_ret_f64(W99_FN_802BE470, (width * width + height * height) as f64);
         write_float(entry, 0x18, length as f32);

@@ -308,7 +308,14 @@ pub unsafe fn stage_block_gx_state(_this: usize, viewport: usize, layer: u32) {
     let mut word = crate::platform::GuestLocal::new( DCaptureCoinCViewport::at(viewport).unk_0());
     platform::call2(0x801C_8430, 1, (word.as_mut_ptr() as *mut u32) as u32);
     platform::call3(0x801C_5570, 0x80, 0, 4);
-    write_u32(0xCC00_8000, read_u32(W23_F_MINUS_10000));
+    // A square of side `*(int*)(this+0x18)` at depth -10000 (0x8008AC08..).
+    let half = 0.5f32 * (read_u32(_this + 0x18) as i32 as f32);
+    let depth = f32::from_bits(read_u32(W23_F_MINUS_10000));
+    for (x, y) in [(half, -half), (-half, -half), (-half, half), (half, half)] {
+        for value in [x, y, depth] {
+            write_u32(0xCC00_8000, value.to_bits());
+        }
+    }
 }
 
 // ---------------------------------------------------------------------------

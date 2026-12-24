@@ -7520,7 +7520,7 @@ pub unsafe fn init_boss_fields_800a88a0(this: u32) -> u32 {
     base_view.set_unk_784(x);
     base_view.set_unk_788(y);
     base_view.set_unk_78c(z);
-    base_view.as_d_en().set_unk_518(base_view.as_d_en().as_d_actor_multi_state().as_d_actor().as_d_base_actor().pos().z().to_bits());
+    base_view.as_d_en().set_unk_518(5);
     let child = platform::call1(0x802B_9210, 4);
     if child != 0 {
         platform::write_u32(child as usize, 0x8031_4F98);

@@ -419,13 +419,6 @@ pub unsafe fn collect_green_coin_80a6be90(actor: usize) -> u32 {
     let counter_manager = platform::read_u32(DAT_80429F10) as usize;
     let counter = Unk80429F10::at(counter_manager).unk_134().wrapping_add(1);
     Unk80429F10::at(counter_manager).set_unk_134(counter);
-    let mut slot = counter as u16;
-    DaEnGreenCoin::at(actor).set_unk_620(slot);
-    if slot > 7 {
-        slot = 8;
-        DaEnGreenCoin::at(actor).set_unk_620(slot);
-    }
-
     let mut sparkle = crate::platform::GuestLocal::new( [0u32; 3]);
     write_f32(sparkle.as_mut_ptr() as usize, DBaseActor::at(actor).pos().x());
     write_f32(sparkle.as_mut_ptr() as usize + 4, DBaseActor::at(actor).pos().y());
@@ -441,6 +434,13 @@ pub unsafe fn collect_green_coin_80a6be90(actor: usize) -> u32 {
         0,
         0,
     );
+    // Read again after the call, then stored and clamped (0x80A6BF0C).
+    let mut slot = Unk80429F10::at(counter_manager).unk_134() as u16;
+    DaEnGreenCoin::at(actor).set_unk_620(slot);
+    if slot > 7 {
+        slot = 8;
+        DaEnGreenCoin::at(actor).set_unk_620(slot);
+    }
 
     let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
     let base = position.as_mut_ptr() as usize;

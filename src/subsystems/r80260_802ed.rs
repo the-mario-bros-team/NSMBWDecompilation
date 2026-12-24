@@ -16536,7 +16536,7 @@ pub unsafe fn dispatch_inner_slot18_802ba270(this: usize, a: u32) -> u32 {
 /// high - all four stores and the loaded leader word are literal.
 pub unsafe fn build_four_word_record_802ba290(this: usize, out: usize, value: u32) {
     let out_view = Obj802ba290Out::at(out);
-    out_view.set_unk_0(platform::read_u32(0x8042_F118));
+    out_view.set_unk_0(0x8042_F118);
     out_view.set_unk_4(this as u32);
     out_view.set_unk_8(value);
     out_view.set_unk_c(0);

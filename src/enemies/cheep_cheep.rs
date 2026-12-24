@@ -2686,6 +2686,8 @@ pub unsafe fn damage_step(actor: usize, _unused: u32, contact: usize) -> u32 {
         0,
     );
 
+    // The class byte is asked for a second time (0x80AE6E4C).
+    let class_byte = platform::read_u8(call1(vmethod(other, 0x60, 0x6C), other as u32) as usize);
     seed_hit_record(
         crate::game::layouts::AgTblSideSpeedX::at(crate::platform::rel(SIDE_SPEED_X)).item_0_f32(side as usize) as f64,
         read_f32(0x8042_C1BC) as f64,
