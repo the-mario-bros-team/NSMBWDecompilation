@@ -2042,12 +2042,12 @@ pub unsafe fn da_yoshi_set_funbari_jump_effect(param_1: usize) {
     );
 }
 
-/// Runs the three-state slide/skid pose machine.
+/// Runs Yoshi's three-state flutter jump machine (`calcYoshiJump`).
 ///
 /// State `0` either forces state `4` (when `+0x152D` is clear) or, below the
 /// zero height, posts the ground sound and moves to state `1`. State `1` waits
 /// for the `+0xEA4` sub-controller and the `r2 - 0x55F8` height before posting
-/// the skid sound and moving to state `2`. State `2` spawns the sweat effect,
+/// a sound and moving to state `2`. State `2` spawns the sweat effect,
 /// scales the vertical speed, clamps the side speed `+0x110` to
 /// `+/- r2 - 0x5614`, stores `+0x11C`/`+0x114`, and either keeps the state or
 /// ends it depending on action bit `2`.
@@ -3784,8 +3784,8 @@ pub unsafe fn da_yoshi_calc_star_count(this: usize, param_2: u32) -> u32 {
 /// Spawns the `Wm_mr_ystonguehit` effect once and plays sound `0x159`.
 ///
 /// The latch at `+0x17BC` is set on the first call; later calls do nothing.
-/// The effect position is three zero halfwords, except that the middle
-/// component is `0x8000` when the player/variant byte at `+0x348` is `1`.
+/// The effect goes at the caller's position; its rotation is three zero
+/// halfwords, except that the middle component is `0x8000` when the player/variant byte at `+0x348` is `1`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80152880` at `0x80152880` (152 bytes)

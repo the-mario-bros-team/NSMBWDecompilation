@@ -2062,12 +2062,12 @@ pub unsafe fn da_py_demo_mng_execute_goal_demo_kime_wait(this: usize) {
 }
 
 // ---------------------------------------------------------------------------
-// 0x8005C830 - repeated-digit check on the 12-bit page counter
+// 0x8005C830 - repeated-digit check on the stage timer
 // ---------------------------------------------------------------------------
 
-/// Fills the three-byte display record at `+0x40..+0x42` from the page counter.
+/// Fills the three-byte display record at `+0x40..+0x42` from the stage timer.
 ///
-/// The counter is the `+0x4` word of the object at [`PAGE_OBJECT_8042A070`],
+/// The time is the `+0x4` word of the stage timer at [`PAGE_OBJECT_8042A070`],
 /// rounded up by `0xFFF` and shifted down 12 bits; its units and tens digits are
 /// compared. When the second flag word at `+0x8000` is not set, a match is
 /// reported only for a non-zero repeated digit; when it is set, the digit is
@@ -2090,14 +2090,14 @@ pub unsafe fn da_py_demo_mng_execute_goal_demo_kime_wait(this: usize) {
 /// Two initial clears and up to three byte writes.
 ///
 /// # Safety
-/// `record + 0x40` must be writable for three bytes and the page object at
+/// `record + 0x40` must be writable for three bytes and the timer object at
 /// [`PAGE_OBJECT_8042A070`] must be live.
 ///
 /// # Confidence
 /// medium - the shift, the mask and the digit comparison are literal; the
 /// export renders the two digit extractions through Ghidra's signed-division
 /// rewrite (`x / 10 + (x >> 31)` and a compensating `* -10`), which is a plain
-/// `x % 10` / `(x / 10) % 10` pair for the non-negative page value.
+/// `x % 10` / `(x / 10) % 10` pair for the non-negative time.
 pub unsafe fn da_py_demo_mng_set_zorome_goal(record: usize) {
     PlUnk8005c830::at(record).set_unk_40(0);
     PlUnk8005c830::at(record).set_unk_41(0);

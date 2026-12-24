@@ -156,7 +156,7 @@
 //! | `0x8004C620` | 220 B | [`da_pl_base_set_normal_jump_gravity`] | landing-speed table (stride `0x18`) |
 //! | `0x8004C700` | 116 B | [`hash_7_cc1596_c_3_a264_c7_d`] | speed-ramp transfer curve |
 //! | `0x8004CB30` | 220 B | [`da_pl_base_set_land_smoke_effect`] | landing-smoke dispatcher |
-//! | `0x8004CC10` | 272 B | [`da_pl_base_set_land_smoke_effect_light`] | landing smoke with terrain scale |
+//! | `0x8004CC10` | 272 B | [`da_pl_base_set_land_smoke_effect_light`] | landing smoke, scaled by the model's `+0x152` byte |
 //! | `0x8004CF20` | 164 B | [`da_pl_base_set_slip_smoke_effect`] | slip-smoke effect |
 //! | `0x8004D040` | 456 B | [`da_pl_base_set_turn_smoke_effect`] | turn effect and turn-sound table |
 //! | `0x8004D260` | 236 B | [`da_pl_base_set_run_foot_effect`] | terrain foot-effect spawner |
@@ -1865,7 +1865,7 @@ pub(crate) const UI_80429FC0: usize = 0x8042_9FC0;
 /// [`da_pl_base_stop_other`] and [`da_pl_base_play_other`].
 pub(crate) const BYTE_FLAGS_80429CF8: usize = 0x8042_9CF8;
 
-/// SDA pointer at `0x8042A070` (`r13 - 0x5610`): an object whose `+4` word is
+/// SDA pointer at `0x8042A070` (`r13 - 0x5610`): the stage timer, whose `+4` word is
 /// shifted right by 12 in [`da_pl_base_check_time_out`].
 pub(crate) const PAGE_OBJECT_8042A070: usize = 0x8042_A070;
 
@@ -19102,7 +19102,8 @@ pub unsafe fn call_slot_98_and_set_timer_40c_80041360(this: usize) {
 // body's window.
 
 /// `0x800944F0` - registers an object under the `Wm_mr_fireball_b` and
-/// `Wm_mr_fireball_a` effect entries (names at `0x80311AF8`/`0x80311B0C`).
+/// `Wm_mr_fireball_a` effect entries, the flying fireball's trail; the hit effect
+/// is `Wm_mr_fireball_hit` (names at `0x80311AF8`/`0x80311B0C`).
 pub(crate) const E269_FN_800944F0: usize = 0x8009_44F0;
 
 /// `0x80353FCC` - the fourth `0x40`-byte `daFireBall_Base_c` state descriptor,
@@ -19127,7 +19128,7 @@ pub(crate) const E269_STUB_800412C0: usize = 0x8004_12C0;
 // ---------------------------------------------------------------------------
 
 /// Hands the actor's `+0xAC` position pair to the effect registrar
-/// `0x800944F0`, which enters the object under the two fireball hit names
+/// `0x800944F0`, which enters the object under the two fireball trail names
 /// `Wm_mr_fireball_b` and `Wm_mr_fireball_a`.
 ///
 /// # Original (untabled)

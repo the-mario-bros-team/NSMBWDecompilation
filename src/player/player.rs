@@ -3472,8 +3472,9 @@ pub unsafe fn wm_landing_speed_scale(actor: usize) {
 /// `0x8035421C` event through virtual slot `+0x294`, runs `0x8012E5A0` and
 /// `0x801299B0`, calls virtual slot `+0x3DC`, sets mode byte `3`, cancels bit
 /// `4`, clears the animation ids `+0x1074`/`+0x1070`, raises `+0x124`, and
-/// finally plays the audio cue when the actor is idle, `0x80060600` accepts the
-/// player index and `+0x1554` is set. The timer `+0x145C` becomes `0x1E`.
+/// when slot `+0xE0` returns `0`, takes one life (`0x80060600`,
+/// `daPyMng_c::decRest`) and, if lives remain and `+0x1554` is set, plays the
+/// audio cue. The timer `+0x145C` becomes `0x1E`.
 ///
 /// # Original
 /// - Ghidra: `FUN_8013D7E0` at `0x8013D7E0` (272 bytes)

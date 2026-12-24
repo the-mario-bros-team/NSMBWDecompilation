@@ -11,7 +11,7 @@ use crate::game::layouts::{DAcPy, DActor, DActorState, DBaseActor, DBg, DCcStage
 use crate::game::bases::*;
 
 
-/// Selects the flag-pole actor's animation set from the interface tag.
+/// Selects the midway-flag actor's animation set from the interface tag.
 ///
 /// Queries the tag `0x80829F18` through the `+0x394` interface; when present it
 /// selects `0x80829F58`, otherwise `0x80829ED8`, and hands the choice to the
@@ -23,7 +23,7 @@ use crate::game::bases::*;
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806751f0_FUN_806751f0.c`
 ///
 /// # Arguments
-/// * `this` - live flag-pole actor.
+/// * `this` - live midway-flag actor.
 /// * `_player` - second call-site argument; the export never reads it.
 ///
 /// # Returns
@@ -37,7 +37,7 @@ use crate::game::bases::*;
 ///
 /// # Confidence
 /// medium - the tag addresses and branch direction are literal; the tag
-/// meanings are inferred from the flag-pole names at the call sites.
+/// meanings are inferred from the midway-flag names at the call sites.
 pub unsafe fn chukan_point_select_anim_set(this: usize, _player: usize) {
     let interface = crate::game::layouts::RecChukanPointSelectAnimSetThis::at(this as usize).state_mgr() as usize;
     let target = abi_call1!(
@@ -76,7 +76,7 @@ pub unsafe fn chukan_point_select_anim_set(this: usize, _player: usize) {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806752a0_FUN_806752a0.c`
 ///
 /// # Arguments
-/// * `this` - live flag-pole actor.
+/// * `this` - live midway-flag actor.
 /// * `player` - player object with the slot accessor at `+0x60`.
 ///
 /// # Returns
@@ -132,7 +132,7 @@ pub unsafe fn chukan_point_begin_capture_anim(this: usize, player: usize) {
     );
 }
 
-/// Runs the flag-capture sequence when a player touches the flag pole.
+/// Runs the flag-capture sequence when a player touches the midway flag.
 ///
 /// Checks the player state (`+0x38C` must be `1` or `2`) and whether the actor
 /// already owns the `0x80829ED8`/`0x80829F58` tags. It then spawns the capture
@@ -146,7 +146,7 @@ pub unsafe fn chukan_point_begin_capture_anim(this: usize, player: usize) {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806753b0_FUN_806753b0.c`
 ///
 /// # Arguments
-/// * `event` - event wrapper whose `+0x04` word is the flag-pole actor.
+/// * `event` - event wrapper whose `+0x04` word is the midway-flag actor.
 /// * `other` - event wrapper whose `+0x04` word is the touching player.
 ///
 /// # Returns
@@ -276,7 +276,7 @@ pub unsafe fn chukan_point_run_capture_sequence(event: usize, other: usize) {
     crate::platform::in_frame(crate::platform::rel(0x8067_51F0u32), || chukan_point_select_anim_set(actor, player));
 }
 
-/// Switches the touched player onto the flag-pole capture pose.
+/// Switches the touched player onto the midway-flag capture pose.
 ///
 /// Runs only while the low byte of the player's `+0x1090` word is clear. It sets
 /// the player's controller slot to `1` (`0x80145AC0`), refreshes the player
@@ -290,7 +290,7 @@ pub unsafe fn chukan_point_run_capture_sequence(event: usize, other: usize) {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80675620_FUN_80675620.c`
 ///
 /// # Arguments
-/// * `_actor` - flag-pole actor; unused by the export.
+/// * `_actor` - midway-flag actor; unused by the export.
 /// * `player` - captured player; capture flag `+0x1090`, vtable `+0x60`.
 ///
 /// # Returns
@@ -327,7 +327,7 @@ pub unsafe fn chukan_point_switch_player_pose(_actor: usize, player: usize) {
     );
 }
 
-/// Binds one named clip into the flag-pole actor's first animation block.
+/// Binds one named clip into the midway-flag actor's first animation block.
 ///
 /// Looks the clip up with `0x8023A0B0` on the `+0x3EC` archive, installs it into
 /// the `+0x430` material block over the `+0x3F0` model with `0x801651F0`, and
@@ -339,7 +339,7 @@ pub unsafe fn chukan_point_switch_player_pose(_actor: usize, player: usize) {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806756b0_FUN_806756b0.c`
 ///
 /// # Arguments
-/// * `this` - flag-pole actor; archive `+0x3EC`, model `+0x3F0`, block `+0x430`.
+/// * `this` - midway-flag actor; archive `+0x3EC`, model `+0x3F0`, block `+0x430`.
 /// * `time` - frame time handed to `0x80169F80` (`f1` in the export).
 /// * `name` - clip-name pointer resolved by `0x8023A0B0`.
 /// * `flag` - fourth argument of `0x801651F0`.
@@ -368,7 +368,7 @@ pub unsafe fn chukan_point_bind_clip(this: usize, time: f32, name: usize, flag: 
     call_f32_u32x2(0x8016_9F80, time, (this + DaChukanPoint::OFFSET_UNK_3F0) as u32, (this + DaChukanPoint::OFFSET_UNK_430) as u32);
 }
 
-/// Binds one named pane into the flag-pole actor's second animation block.
+/// Binds one named pane into the midway-flag actor's second animation block.
 ///
 /// Resolves the pane with `0x8023A270`, caches it at `+0x498`, installs it into
 /// the `+0x49C` block over the `+0x3F0` model with `0x80167800`, and attaches
@@ -380,7 +380,7 @@ pub unsafe fn chukan_point_bind_clip(this: usize, time: f32, name: usize, flag: 
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80675720_FUN_80675720.c`
 ///
 /// # Arguments
-/// * `this` - flag-pole actor; archive `+0x3EC`, model `+0x3F0`, block `+0x49C`.
+/// * `this` - midway-flag actor; archive `+0x3EC`, model `+0x3F0`, block `+0x49C`.
 /// * `name` - pane-name pointer; the export never reads it, but every caller
 ///   passes the same name it gives [`chukan_point_bind_clip`], so it is `// inferred:` to
 ///   be the dropped argument of `0x8023A270`.
@@ -420,7 +420,7 @@ pub unsafe fn chukan_point_bind_pane(this: usize, name: usize, flag: u32) {
     );
 }
 
-/// Enters the flag-pole's plain eight-frame swing pose.
+/// Enters the midway flag's plain eight-frame swing pose.
 ///
 /// # Original
 /// - Ghidra: `FUN_80675790` at `0x80675790` (116 bytes)
@@ -428,7 +428,7 @@ pub unsafe fn chukan_point_bind_pane(this: usize, name: usize, flag: u32) {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80675790_FUN_80675790.c`
 ///
 /// # Arguments
-/// * `this` - flag-pole actor.
+/// * `this` - midway-flag actor.
 ///
 /// # Returns
 /// Nothing.
@@ -460,7 +460,7 @@ pub unsafe fn da_chukan_point_initialize_state_wait(this: usize) {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80675820_FUN_80675820.c`
 ///
 /// # Arguments
-/// * `this` - flag-pole actor; scale `+0x4D8`, blocks `+0x430`/`+0x49C`.
+/// * `this` - midway-flag actor; scale `+0x4D8`, blocks `+0x430`/`+0x49C`.
 ///
 /// # Returns
 /// Nothing.
@@ -497,7 +497,7 @@ pub unsafe fn da_chukan_point_execute_state_wait(this: usize) {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806758b0_FUN_806758b0.c`
 ///
 /// # Arguments
-/// * `this` - flag-pole actor.
+/// * `this` - midway-flag actor.
 ///
 /// # Returns
 /// Nothing.
@@ -529,7 +529,7 @@ pub unsafe fn da_chukan_point_initialize_state_swing(this: usize) {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80675a60_FUN_80675a60.c`
 ///
 /// # Arguments
-/// * `this` - flag-pole actor.
+/// * `this` - midway-flag actor.
 ///
 /// # Returns
 /// Nothing.
@@ -556,7 +556,7 @@ pub unsafe fn da_chukan_point_initialize_state_sea_wait(this: usize) {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80675af0_FUN_80675af0.c`
 ///
 /// # Arguments
-/// * `this` - flag-pole actor; scale `+0x4D8`.
+/// * `this` - midway-flag actor; scale `+0x4D8`.
 ///
 /// # Returns
 /// Nothing.
@@ -586,7 +586,7 @@ pub unsafe fn da_chukan_point_execute_state_sea_wait(this: usize) {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80675b60_FUN_80675b60.c`
 ///
 /// # Arguments
-/// * `this` - flag-pole actor.
+/// * `this` - midway-flag actor.
 ///
 /// # Returns
 /// Nothing.
@@ -623,7 +623,7 @@ pub unsafe fn da_chukan_point_initialize_state_sea_swing(this: usize) {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80675c10_FUN_80675c10.c`
 ///
 /// # Arguments
-/// * `this` - flag-pole actor; collision area `+0x148`, interface `+0x394`.
+/// * `this` - midway-flag actor; collision area `+0x148`, interface `+0x394`.
 ///
 /// # Returns
 /// Nothing.
@@ -738,7 +738,7 @@ pub unsafe fn da_chukan_point_set_cyuukan_data(this: usize) {
     call_f32_u32x2(0x8016_6EF0, frame, (this + DaChukanPoint::OFFSET_UNK_46C) as u32, 0);
 }
 
-/// Ends the flag-pole sea pose once the clip finished and the area is free.
+/// Ends the midway-flag sea pose once the clip finished and the area is free.
 ///
 /// Unregisters the `+0x148` collision area, advances the `+0x3F0` and `+0x49C`
 /// interfaces, and when the `+0x430` clip has passed frame `60.0` restarts it at
@@ -752,7 +752,7 @@ pub unsafe fn da_chukan_point_set_cyuukan_data(this: usize) {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80675960_FUN_80675960.c`
 ///
 /// # Arguments
-/// * `this` - flag-pole actor; collision area `+0x148`, interface `+0x394`.
+/// * `this` - midway-flag actor; collision area `+0x148`, interface `+0x394`.
 ///
 /// # Returns
 /// Nothing.

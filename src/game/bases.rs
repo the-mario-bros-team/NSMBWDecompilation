@@ -175,7 +175,7 @@
 //! player's character byte. Wave 53 adds 30 functions from the `0x80610020`
 //! and `0x80617860..0x80618AC0` windows: the `dDateFile_c` animation tail
 //! (animations `2`..`6`, the `ActionWait`/`InterruptSaveMarkExit` gate and the
-//! button/digit renderer [`render_pressed_button_digit_80610320`]) and the continuation of the
+//! save card's digit and star writer [`render_pressed_button_digit_80610320`]) and the continuation of the
 //! `dFileSelect_c` confirmation/delete state machine, whose copy, confirmation
 //! and deletion transitions are named from the descriptors registered by
 //! [`register_file_select_states_80618d00`]. Start with [`file_select_execute_state_confirmation_button_select`] for the menu-choice dispatcher
@@ -690,7 +690,7 @@
 //! | Ship-kyoro actor and pedestal tail (wave 54) | `0x80720230..0x8072ED30` | the Peach-castle block freeing helpers, the `ship_kyoro`/`ship_find`/`carryaway` actor methods, the watch/aim actor tail and the rotating-pedestal state helpers |
 //! | mini-game screen body (wave 55) | `0x806204D0..0x80621DC0` | the `miniGameWire` layout loader, record query, digit writer, pane selectors and the title/result/turn-over transition handlers of the screen built by `0x806203d0` |
 //! | Giant forest object and Peach-castle actors (wave 56) | `0x807714F0..0x80777670` | the `0x5C7F4`-byte manager with its three inline record arrays and collision queries, plus the `cobPeachCastle` / `peach` actors, their model loaders, transform writers and door/flag pane rebuilds |
-//! | Lemmy-ball actor, `choropoo` and flag pole (wave 57) | `0x80670030..0x806753B0` | the `0xC20`-byte Lemmy-ball actor, its animation states and destructors, a `0x6F8`-byte sibling constructor with three player-event handlers, the `choropoo` model loader and transform helpers, and the `Wm_ob_flagget` capture handlers |
+//! | Lemmy-ball actor, `choropoo` and midway flag (wave 57) | `0x80670030..0x806753B0` | the `0xC20`-byte Lemmy-ball actor, its animation states and destructors, a `0x6F8`-byte sibling constructor with three player-event handlers, the `choropoo` model loader and transform helpers, and the `Wm_ob_flagget` capture handlers |
 //! | `daLineTrain_c` helper tail (wave 58) | `0x806E9E10..0x806EFA90` | the `0x5D8`-byte constructor, the `lift_torokkoA`/`lift_torokkoB` loaders, the cart-array WaitParent/Move handlers, the rider-mask query and the transform/update helpers |
 //! | Credit-screen helpers and `MG_kinopio` bodies (wave 59) | `0x80640530..0x8064CC30` | the `dStaffCreditScore_c` column scan, re-latch and message gates, plus the water-bubble animation/span helpers and the `MG_kinopio` transform and release bodies |
 //! | Course-select body helpers (wave 60) | `0x80630030..0x806321E0` | the `dMultiCourseSelectContents_c` layout loader, decimal label writer, pane/name refresh, `Wm_2d_multiclear` spawn, animation/flag gates and four release wrappers |

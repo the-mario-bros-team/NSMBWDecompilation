@@ -15,7 +15,7 @@
 //!    the DMA-completion and frame-boundary entry points.
 //! 4. **JAS object pools, output ring and parameters** (`0x8019B660`,
 //!    `0x801A0050..0x801A3820`) - wave 4.
-//! 5. **JAS voice note/buffer control and JAI timer queue**
+//! 5. **JAS voice note/buffer control and OS alarm queue**
 //!    (`0x801A31A0..0x801ABB40`) - wave 5. This covers the per-voice sample
 //!    buffer sets, their allocation/clear/free hooks, the 2-, 3- and 4-buffer
 //!    start/retry/stop paths, and the JAI sequence timer list.
@@ -34,7 +34,7 @@
 //!    (`0x80194DF0..0x80196830`) - wave 29. The BGM-stream start/stop gates,
 //!    the sequence-handle release helpers, the stream-enable primitive and the
 //!    sequence-status queries that sit under the wave-18 cue hooks.
-//! 10. **Sequence dispatch, stream records and JAI timer records**
+//! 10. **Sequence dispatch, stream records and OS alarm records**
 //!    (`0x80195300..0x801ABA80`) - wave 31. The shared sequence-operation
 //!    dispatcher and its four pair operators, the stream-position bitmask,
 //!    the stream-record latch, and the JAI voice-slot and timer-record
@@ -133,7 +133,7 @@
 //! Wave 4 extends the range with the JAS object pools and ring helpers
 //! (`0x801A0050..0x801A3820`) and the game sound/BRSAR state transition at
 //! `0x8019B660`. Wave 5 adds the JAS voice buffer control block
-//! (`0x801A31A0..0x801A72F0`) and the JAI timer queue
+//! (`0x801A31A0..0x801A72F0`) and the OS alarm queue
 //! (`0x801AB9E0..0x801ABB40`, with the shared unlinker in `runtime::os`).
 //! Wave 11 adds the 96-sample sequence resamplers (`0x801A8400..0x801A9990`),
 //! the per-frame voice cost pass (`0x801A0380..0x801A3DB0`) and the JAI block
@@ -151,7 +151,7 @@
 //! stream/sequence transport band (`0x80194DF0..0x80196830`). Wave 31 fills
 //! the adjacent sequence-dispatch wrappers (`0x80195300..0x801954A0`), the stream-position
 //! and transition helpers (`0x801969B0..0x80196B90`), the JAS descriptor
-//! selectors (`0x801A9AA0..0x801A9AB0`) and the JAI timer-record accessors
+//! selectors (`0x801A9AA0..0x801A9AB0`) and the OS alarm-record accessors
 //! (`0x801AB040..0x801ABA80`), so the overall span is now
 //! `0x80194DF0..0x801ABDF0`, still with gaps outside this lane. Wave 90 fills
 //! the DSP kernel band `0x801A08F0..0x801A93F0`, which lies inside that span.
@@ -241,7 +241,7 @@
 //! | `0x801A3130` | [`ax_set_voice_state`] | set one 16-bit voice parameter | high |
 //! | `0x801A3820` | [`axfx_reverb_hi_exp_shutdown`] | stop one AX voice | high |
 //!
-//! ## Wave 5 - JAS voice buffers and JAI timers (`0x801A31A0..0x801ABB40`)
+//! ## Wave 5 - JAS voice buffers and OS alarms (`0x801A31A0..0x801ABB40`)
 //!
 //! | address | Rust function | role | confidence |
 //! |---|---|---|---|
@@ -266,12 +266,12 @@
 //! | `0x801A70A0` | [`alloc_delay_line_801a70a0`] | allocate the 3-voice buffer table | high |
 //! | `0x801A71F0` | [`bzero_delay_lines_801a71f0`] | clear the 3-voice buffer table | high |
 //! | `0x801A72F0` | [`free_delay_line_801a72f0`] | free the 3-voice buffer table | high |
-//! | `0x801AB9E0` | [`on_reset`] | expire due JAI timers | high |
-//! | `0x801ABA90` | [`os_cancel_internal_alarms`] | cancel JAI timers by owner id | high |
+//! | `0x801AB9E0` | [`on_reset`] | expire due OS alarms | high |
+//! | `0x801ABA90` | [`os_cancel_internal_alarms`] | cancel OS alarms by owner id | high |
 //! | `0x801ABB40` | [`dl_insert`] | insert and coalesce a JAI free-list block | high |
 //!
 //! The shared unlinker `0x801AB640` is not duplicated here: it is the OS alarm
-//! primitive [`crate::runtime::os::cancel_alarm`], which the JAI timer code
+//! primitive [`crate::runtime::os::cancel_alarm`], which the OS alarm code
 //! calls directly. Keeping one implementation prevents the two ledgers from
 //! claiming the same address.
 //!
@@ -461,7 +461,7 @@
 //! | `0x801A3350` | [`ax_set_max_dsp_cycles`] | write the voice-cost ceiling | high |
 //! | `0x801A3360` | [`ax_get_max_voices`] | read the voice count | high |
 //! | `0x801AB020` | [`os_set_exception_handler`] | exchange one JAI voice-slot word | high |
-//! | `0x801AB5B0` | [`os_set_periodic_alarm`] | arm a periodic JAI timer | medium |
+//! | `0x801AB5B0` | [`os_set_periodic_alarm`] | arm a periodic OS alarm | medium |
 //!
 //! ## Wave 92 - `0x801A` bucket tail (`0x801A9C90..0x801AFDB0`)
 //!
@@ -648,7 +648,7 @@
 //! output ring start at [`ax_rmt_get_samples_left`], and for the BRSAR hook at
 //! [`hash_4_fbac4_c4_63_d9_cc41`]. For wave 5 start at [`ax_set_voice_addr`] for voice parameters,
 //! [`axfx_delay_exp_init`] for the 3-buffer sample set, [`alloc_delay_line_801a70a0`] for the voice
-//! buffer table, and [`on_reset`] for the JAI timer queue. For wave 18
+//! buffer table, and [`on_reset`] for the OS alarm queue. For wave 18
 //! start at [`snd_scene_mgr_prepare_game_bgm`] for cue selection and [`snd_scene_mgr_pause_off_game`] for the
 //! bank-group mute/unmute path. For wave 27 start at [`ax_get_aux_a_input_dpl2`] for the
 //! reverse DSP bank selectors, [`ax_get_studio`] for the parameter block, and
@@ -3486,7 +3486,7 @@ pub unsafe fn hash_4_fbac4_c4_63_d9_cc41(sound: u32, next_state: i32) -> u32 {
 }
 
 // ===========================================================================
-// Wave 5 - JAS voice buffers and JAI timer queue
+// Wave 5 - JAS voice buffers and OS alarm queue
 //
 // The functions below continue the JAS/JAI driver below the wave-4 parameter
 // block. They cover four jobs:
@@ -3525,9 +3525,9 @@ const SDA_JAS_ALLOC_HOOK: usize = SDA1_BASE - 0x61C0;
 /// `// unknown:` the concrete free function is not named in the image.
 const SDA_JAS_FREE_HOOK: usize = SDA1_BASE - 0x61BC;
 
-/// `r13 - 0x5000` - head of the sorted JAI timer list.
+/// `r13 - 0x5000` - head of the sorted OS alarm list.
 const SDA_JAI_TIMER_HEAD: usize = SDA1_BASE - 0x5000;
-/// `r13 - 0x4FFC` - tail of the sorted JAI timer list.
+/// `r13 - 0x4FFC` - tail of the sorted OS alarm list.
 const SDA_JAI_TIMER_TAIL: usize = SDA1_BASE - 0x4FFC;
 
 /// `r2 - 0x5150` - word copied to voice `+0x130` and `+0x144`.
@@ -4985,7 +4985,7 @@ pub unsafe fn free_delay_line_801a72f0(ctx: u32) {
     }
 }
 
-/// Expires every JAI timer that its predicate reports as finished.
+/// Expires every OS alarm that its predicate reports as finished.
 ///
 /// When `enabled` is non-zero, the function walks the timer list from the head
 /// and calls `0x801CFA30(timer)`. A zero result means the timer is due, so
@@ -5035,7 +5035,7 @@ pub unsafe fn on_reset(enabled: u32) -> u32 {
     1
 }
 
-/// Cancels every JAI timer owned by one subsystem id.
+/// Cancels every OS alarm owned by one subsystem id.
 ///
 /// A node matches when its signed word at `+0x04` is -1 and its `+0x28` word
 /// equals `owner`. Matching nodes are removed with [`crate::runtime::os::cancel_alarm`] while the
@@ -6456,7 +6456,7 @@ pub unsafe fn free_delay_line_801a8060(ctx: u32) {
 // Wave 11 - voice cost, sequence resampling and JAI block pools
 //
 // This pass fills the gaps between the wave-7 note-buffer families and the
-// JAI timer queue:
+// OS alarm queue:
 //
 // * `0x801A00C0..0x801A0E50` - two small readers used by the per-frame voice
 //   cost pass (one pool head, one SDA accumulator).
@@ -10393,7 +10393,7 @@ const SDA_JAI_SLOT_TABLE: usize = SDA1_BASE - 0x5038;
 
 /// `0x802B9280` - release one object through the shared deallocator.
 const FN_802B9280: usize = 0x802B_9280;
-/// `0x801AB2F0` - insert a timer record into the JAI timer list.
+/// `0x801AB2F0` - insert a timer record into the OS alarm list.
 /// Translated as [`crate::runtime::os::insert_alarm`], so it is called by
 /// address here to avoid a duplicate ledger claim.
 const FN_801AB2F0: usize = 0x801A_B2F0;
@@ -10404,7 +10404,7 @@ const FN_801B6020: usize = 0x801B_6020;
 ///
 /// [`crate::platform`] has `call2` returning `u32` and `call_u64` with no
 /// arguments; this local form covers the 64-bit two-argument ABI used by the
-/// JAI timer helpers.
+/// OS alarm helpers.
 ///
 /// # Safety
 /// `addr` must be a PowerPC function with this ABI.
@@ -11090,7 +11090,7 @@ pub unsafe fn os_set_exception_handler(index: u32, value: u32) -> u32 {
     previous
 }
 
-/// Arms a periodic JAI timer.
+/// Arms a periodic OS alarm.
 ///
 /// The timer pointer is the incoming `r3` behind the `0x802DCD70` save thunk.
 /// The function stores `period` at `+0x1C` and `zero` at `+0x18`, converts the
@@ -12221,10 +12221,10 @@ pub unsafe fn snd_audio_mgr_get_bgm_accent_sign(manager: u32) -> u32 {
 }
 
 // ===========================================================================
-// Wave 31 - sequence dispatch, stream records and JAI timer records
+// Wave 31 - sequence dispatch, stream records and OS alarm records
 //
 // This pass fills the gaps that wave 29 left around the sound-manager
-// transport band and then follows the same stream record into the JAI timer
+// transport band and then follows the same stream record into the OS alarm
 // queue:
 //
 // * the shared sequence-operation dispatcher (`0x80195300`) and the four
@@ -12243,9 +12243,9 @@ pub unsafe fn snd_audio_mgr_get_bgm_accent_sign(manager: u32) -> u32 {
 // * the JAI voice-slot read and the timer-record helpers
 //   (`0x801AB040..0x801ABA80`).
 //
-// The 0x801ABxxx band is the shared JAI timer queue; its head/tail live at
+// The 0x801ABxxx band is the shared OS alarm queue; its head/tail live at
 // `r13 - 0x5000`/`r13 - 0x4FFC` and its records are inserted in deadline
-// order by `0x801B32D0`.
+// order by `0x801AB2F0`.
 // ===========================================================================
 
 /// `0x8027B270` - look up one BRSAR group entry with a selector record.
@@ -12266,7 +12266,7 @@ const FN_8027FC50: usize = 0x8027_FC50;
 const FN_8027FD50: usize = 0x8027_FD50;
 /// `0x8027D440` - read the current playback position of a stream record.
 const FN_8027D440: usize = 0x8027_D440;
-/// `0x801B32D0` - insert a timer record into the sorted JAI timer queue.
+/// `0x801B32D0` - register a node in the key-sorted power/reset callback list.
 const FN_801B32D0: usize = 0x801B_32D0;
 
 
@@ -12275,9 +12275,10 @@ const JAS_SEQUENCE_TABLE_BASE: u32 = 0x8033_1880;
 /// `0x80331A80` - base of the 0x10-byte-stride DSP descriptor table.
 const JAS_DSP_DESCRIPTOR_BASE: u32 = 0x8033_1A80;
 
-/// `0x801AB990` - sentinel that marks JAI timer slot 8 as idle.
+/// `0x801AB990` - the OS alarm's decrementer exception handler (saves the
+/// context and branches to `0x801AB760`).
 const JAI_TIMER_SLOT_8_IDLE: u32 = 0x801A_B990;
-/// `0x80332760` - timer record installed in JAI slot 8 by the timer setup.
+/// `0x80332760` - the reset callback node the alarm setup registers.
 const JAI_TIMER_RECORD_8: u32 = 0x8033_2760;
 
 /// Dispatches one sequence operation against the sound manager.
@@ -12994,12 +12995,12 @@ pub unsafe fn os_get_exception_handler(index: u32) -> u32 {
     read_u32(table as usize + (index & 0xFF) as usize * 4)
 }
 
-/// Resets JAI timer slot 8 and empties the timer queue.
+/// Sets up the OS alarm system: the decrementer exception (8) and an empty queue.
 ///
-/// The function reads slot 8 through [`os_get_exception_handler`]. If it is not the idle
-/// sentinel `0x801AB990`, the queue head and tail are cleared, slot 8 is
-/// exchanged with that sentinel, and the timer record `0x80332760` is inserted back
-/// into the sorted timer queue.
+/// The function reads exception handler 8 through [`os_get_exception_handler`].
+/// If it is not yet `0x801AB990`, the queue head and tail are cleared, that
+/// handler is installed and the node `0x80332760` is registered with the
+/// power/reset callback list.
 ///
 /// # Original
 /// - Ghidra: `FUN_801AB280` at `0x801AB280` (88 bytes)
@@ -13012,10 +13013,10 @@ pub unsafe fn os_get_exception_handler(index: u32) -> u32 {
 /// Nothing.
 ///
 /// # Side effects
-/// Clears `r13 - 0x4FFC`/`-0x5000`, writes slot 8, and inserts a timer record.
+/// Clears `r13 - 0x4FFC`/`-0x5000`, writes handler 8, and registers a reset callback.
 ///
 /// # Safety
-/// The JAI slot table and timer queue must be live.
+/// The exception table and alarm queue must be live.
 ///
 /// # Confidence
 /// high - the sentinel test, the queue clears and the sentinel exchange
@@ -13031,7 +13032,7 @@ pub unsafe fn os_init_alarm() {
     platform::call1(FN_801B32D0, JAI_TIMER_RECORD_8);
 }
 
-/// Clears a two-word JAI timer record.
+/// Clears a two-word OS alarm record.
 ///
 /// Both the first two words of the record are set to zero; the remaining
 /// fields (deadline, links and callback) are left untouched.
@@ -13059,7 +13060,7 @@ pub unsafe fn os_create_alarm(record: u32) {
     RecOsCreateAlarmRecord::at(record as usize).set_unk_4(0);
 }
 
-/// Stores the callback word of a JAI timer record.
+/// Stores the callback word of an OS alarm record.
 ///
 /// # Original
 /// - Ghidra: `FUN_801ABA70` at `0x801ABA70` (8 bytes)
@@ -13084,7 +13085,7 @@ pub unsafe fn os_set_alarm_user_data(record: u32, callback: u32) {
     OSAlarm::at(record as usize).set_user_data(callback as i32);
 }
 
-/// Reads the callback word of a JAI timer record.
+/// Reads the callback word of an OS alarm record.
 ///
 /// # Original
 /// - Ghidra: `FUN_801ABA80` at `0x801ABA80` (8 bytes)
@@ -16601,7 +16602,8 @@ const FN_80267420: usize = 0x8026_7420;
 const FN_802753F0: usize = 0x8027_53F0;
 /// `0x802754B0` - base destructor for the cue object (two arguments).
 const FN_802754B0: usize = 0x8027_54B0;
-/// `0x8019B220` - publish one cue/stream record with a status word.
+/// `0x8019B220` - set which outputs a sound goes to (TV and remotes), from a
+/// packed volume word.
 const FN_8019B220: usize = 0x8019_B220;
 /// `0x801962D0` - apply a float level to the two stream slots.
 const FN_801962D0: usize = 0x8019_62D0;
@@ -19375,7 +19377,7 @@ pub unsafe fn decode_801afef0(state: u32, output: u32) {
 // Wave 99 - `0x8019` bucket: cue/stream state machine and list walkers
 //
 // This block fills the remaining run of the `0x80190000` bucket between the
-// wave-29 transport band and the JAI timer records. It covers three groups:
+// wave-29 transport band and the OS alarm records. It covers three groups:
 //
 // 1. the stream-stage updater and the two cue-record publishers at
 //    `0x801955F0..0x80196690`;
@@ -22631,7 +22633,7 @@ const SDA2_CUE_SEED_52A0: usize = SDA2_BASE - 0x52A0;
 const SDA2_CUE_END_5298: usize = SDA2_BASE - 0x5298;
 /// `r2 - 0x5288` - `2^52`, the bias of the unsigned-int-to-double idiom.
 const SDA2_BIAS_5288: usize = SDA2_BASE - 0x5288;
-/// `r2 - 0x5290` - divisor applied to the `0..0x7F` pan fields.
+/// `r2 - 0x5290` - `127.0`, the divisor of the `0..0x7F` fields.
 const SDA2_PAN_SCALE_5290: usize = SDA2_BASE - 0x5290;
 /// `r2 - 0x5278` - level applied by cue state `1`.
 const SDA2_LEVEL_5278: usize = SDA2_BASE - 0x5278;
@@ -22680,13 +22682,13 @@ const FN_802D6C70: usize = 0x802D_6C70;
 const FN_802D6F20: usize = 0x802D_6F20;
 /// `0x802DCDD8` - 64-bit divide helper (`__divdi3`-shaped).
 const FN_802DCDD8: usize = 0x802D_CDD8;
-/// `0x80267510` - per-channel pan write used by [`snd_speaker_mgr_set_remote_send`].
+/// `0x80267510` - `BasicSound::SetRemoteOutVolume`, used by [`snd_speaker_mgr_set_remote_send`].
 const FN_80267510: usize = 0x8026_7510;
-/// `0x802674D0` - publish the pan channel mask.
+/// `0x802674D0` - `BasicSound::SetOutputLine`.
 const FN_802674D0: usize = 0x8026_74D0;
-/// `0x802674E0` - clear the pan channels before a rewrite.
+/// `0x802674E0` - `BasicSound::ResetOutputLine`.
 const FN_802674E0: usize = 0x8026_74E0;
-/// `0x802674F0` - write the base pan value.
+/// `0x802674F0` - `BasicSound::SetMainOutVolume`.
 const FN_802674F0: usize = 0x8026_74F0;
 /// `0x80275720` - look up a cue name by id.
 const FN_80275720: usize = 0x8027_5720;
@@ -23646,14 +23648,14 @@ pub unsafe fn snd_objct_ply_start_foot_sound(param_1: f64, param_2: u32, param_3
     row_ptr
 }
 
-/// Rewrites the four pan channels of a stream record.
+/// Sets a sound's output lines: the TV volume and the remote speaker volumes.
 ///
 /// The body's incoming `r3`/`r4` are the id and the record. When the
-/// caller's `param_4` has any of bits `8..31` set it splits the three 7-bit pan
+/// caller's `param_4` has any of bits `8..31` set it splits the three 7-bit volume
 /// fields, optionally clears the first field for `param_3 == 1` or when the
-/// manager's `+0x964` byte is set, and either clears the channels through
-/// `0x802674E0` or writes them through `0x802674F0`/`0x80267510` before
-/// publishing the mask with `0x802674D0`.
+/// manager's `+0x964` byte is set, and either resets the output lines
+/// (`0x802674E0`) and sets the TV volume, or also sets the four remote volumes
+/// (`0x80267510`) and the output lines (`0x802674D0`).
 ///
 /// # Original
 /// - Ghidra: `FUN_8019b220` at `0x8019B220` (412 bytes)
@@ -23665,22 +23667,22 @@ pub unsafe fn snd_objct_ply_start_foot_sound(param_1: f64, param_2: u32, param_3
 /// # Arguments
 /// - `param_1`: cue id (`r3`).
 /// - `param_2`: stream record (`r4`); `+0` is the live stream handle.
-/// - `param_3`: channel enable mask; bit 0 is added when the middle pan field
-///   is non-zero.
+/// - `param_3`: channel enable mask; bit 0 is added when the middle field is
+///   non-zero.
 /// - `param_4`: packed fields: `>>24 & 0x7F`, `>>16 & 0x7F`, `>>8 & 0x7F`.
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Side effects
-/// Writes the record's pan channels and releases the critical section.
+/// Writes the sound's output lines and volumes.
 ///
 /// # Safety
 /// The record must hold a live stream object and the manager must be readable.
 ///
 /// # Confidence
-/// medium - the guards, field splits and call order are literal; the pan
-/// channel numbering and the `sdata2` bias/scale roles are inferred.
+/// medium - the guards, field splits and call order are literal; the
+/// `sdata2` bias/scale roles are inferred.
 pub unsafe fn snd_speaker_mgr_set_remote_send(param_1: u32, param_2: u32, param_3: u32, param_4: u32) {
     let _ = param_1; // observed: `r3` is never read.
     let record = param_2;

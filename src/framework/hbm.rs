@@ -553,7 +553,8 @@ pub unsafe fn d_hbm_manage_set_cont_data(param_1: u32) {
     }
 }
 
-/// Asks each of the four status entries whether it wants `0x8000`.
+/// Tells whether the HOME button (`0x8000`) is down on any of the four remotes,
+/// which is the request to open the HOME Menu.
 ///
 /// # Original
 /// - Ghidra: `FUN_80109c00` at `0x80109C00` (128 bytes)
@@ -567,7 +568,7 @@ pub unsafe fn d_hbm_manage_set_cont_data(param_1: u32) {
 ///   boolean by [`d_hbm_manage_calculate`], so the value is returned here.
 ///
 /// # Returns
-/// `1` when one entry accepted `0x8000`, `0` otherwise.
+/// `1` when one remote reports the button, `0` otherwise.
 ///
 /// # Side effects
 /// Runs the `+0x20` virtual slot of up to four `0x80377C88` entries.
@@ -633,7 +634,7 @@ pub unsafe fn d_hbm_manage_menu_init(object: usize) {
     hbm.set_state(2);
 }
 
-/// Polls the animation bank and raises the load-step completion callbacks.
+/// Runs one frame of the open HOME Menu and acts on its answer once it has one.
 ///
 /// # Original
 /// - Ghidra: `FUN_80109d10` at `0x80109D10` (344 bytes)

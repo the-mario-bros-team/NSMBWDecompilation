@@ -150,7 +150,7 @@ pub unsafe fn state_id_finalize_state_80114a90(a: u32, b: u32) {
 /// - Evidence: `work/ghidra/main-gb/export/801102d0_FUN_801102d0.c`
 ///
 /// # Arguments
-/// * `object` - course-entry controller built by [`da_en_hatena_balloon_c_class_init`].
+/// * `object` - item balloon (`daEnHatenaBalloon_c`) built by [`da_en_hatena_balloon_c_class_init`].
 ///
 /// # Returns
 /// Always `1`.
@@ -297,7 +297,7 @@ pub unsafe fn create_801102d0(object: usize) -> u32 {
 ///   `rlwinm. r0,r0,1,31,31` / `bne` to the epilogue, so the snapshot runs
 ///   when the query answers 0 (and exits for any non-zero id).
 /// # Arguments
-/// * `object` - course-entry controller.
+/// * `object` - item balloon (`daEnHatenaBalloon_c`).
 /// * `event` - event record whose `+0x04` word is the other actor.
 /// * `source` - record whose `+0x04` word provides the position.
 ///
@@ -351,7 +351,7 @@ pub unsafe fn hit_callback_fire(object: usize, event: usize, source: usize) -> u
 ///   `rlwinm. r0,r0,1,31,31` / `bne` to the epilogue, so the snapshot runs
 ///   when the query answers 0 (and exits for any non-zero id).
 /// # Arguments
-/// * `object` - course-entry controller.
+/// * `object` - item balloon (`daEnHatenaBalloon_c`).
 /// * `event` - event record whose `+0x04` word is the other actor.
 /// * `source` - record whose `+0x04` word provides the position.
 ///
@@ -408,7 +408,7 @@ pub unsafe fn hit_callback_hip_attk(object: usize, event: usize, source: usize) 
 ///
 /// # Arguments
 /// * `out` - three-word destination vector.
-/// * `object` - course-entry controller that receives the player index.
+/// * `object` - item balloon (`daEnHatenaBalloon_c`) that receives the player index.
 /// * `player_index` - signed player slot, or `-1` when no player is attached.
 /// * `source` - three-float entry position.
 ///
@@ -455,7 +455,7 @@ pub unsafe fn hipattackhit(out: usize, object: usize, player_index: i8, source: 
 /// - Evidence: `work/ghidra/main-gb/export/80111c70_FUN_80111c70.c`
 ///
 /// # Arguments
-/// * `object` - course-entry controller; `+0x7A4..+0x7AC` is the offset.
+/// * `object` - item balloon (`daEnHatenaBalloon_c`); `+0x7A4..+0x7AC` is the offset.
 /// * `position` - three-float world position.
 ///
 /// # Returns
@@ -544,7 +544,7 @@ pub unsafe fn item_draw_calc(object: usize, position: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/80111d80_FUN_80111d80.c`
 ///
 /// # Arguments
-/// * `object` - course-entry controller.
+/// * `object` - item balloon (`daEnHatenaBalloon_c`).
 /// * `index` - record index into both resource arrays.
 ///
 /// # Returns
@@ -613,7 +613,7 @@ pub unsafe fn anm_set(object: usize, index: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/80111e50_FUN_80111e50.c`
 ///
 /// # Arguments
-/// * `object` - course-entry controller.
+/// * `object` - item balloon (`daEnHatenaBalloon_c`).
 ///
 /// # Returns
 /// The remaining blink count, or `0` when the exit record is active.
@@ -653,7 +653,7 @@ pub unsafe fn pause_check(object: usize) -> u8 {
 /// - Evidence: `work/ghidra/main-gb/export/80111f90_FUN_80111f90.c`
 ///
 /// # Arguments
-/// * `object` - course-entry controller.
+/// * `object` - item balloon (`daEnHatenaBalloon_c`).
 ///
 /// # Returns
 /// Nothing.
@@ -691,7 +691,7 @@ pub unsafe fn shake_disp_check(object: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/80111fd0_FUN_80111fd0.c`
 ///
 /// # Arguments
-/// * `object` - course-entry controller.
+/// * `object` - item balloon (`daEnHatenaBalloon_c`).
 ///
 /// # Returns
 /// Nothing.
@@ -747,7 +747,7 @@ pub unsafe fn create_item(object: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/80112080_FUN_80112080.c`
 ///
 /// # Arguments
-/// * `object` - course-entry controller.
+/// * `object` - item balloon (`daEnHatenaBalloon_c`).
 /// * `arg` - forwarded to `0x80138510`.
 ///
 /// # Returns
@@ -798,7 +798,7 @@ pub unsafe fn break_balloon(object: usize, arg: u32) {
 /// - Evidence: `work/ghidra/main-gb/export/80112120_FUN_80112120.c`
 ///
 /// # Arguments
-/// * `object` - course-entry controller.
+/// * `object` - item balloon (`daEnHatenaBalloon_c`).
 ///
 /// # Returns
 /// `0` when the exit ran, `1` when it stayed blocked.
@@ -840,7 +840,7 @@ pub unsafe fn player_set(object: usize) -> u32 {
 /// - Evidence: `work/ghidra/main-gb/export/80112440_FUN_80112440.c`
 ///
 /// # Arguments
-/// * `object` - course-entry controller.
+/// * `object` - item balloon (`daEnHatenaBalloon_c`).
 ///
 /// # Returns
 /// `1` when inside the band, `0` otherwise.
@@ -877,7 +877,7 @@ pub unsafe fn goalpole_check(object: usize) -> u32 {
 /// - Evidence: `work/ghidra/main-gb/export/80112480_FUN_80112480.c`
 ///
 /// # Arguments
-/// * `object` - course-entry controller.
+/// * `object` - item balloon (`daEnHatenaBalloon_c`).
 ///
 /// # Returns
 /// The bitmask of the probes that hit.
@@ -928,7 +928,7 @@ pub unsafe fn floor_check(object: usize) -> u8 {
 /// - Evidence: `work/ghidra/main-gb/export/80112b30_FUN_80112b30.c`
 ///
 /// # Arguments
-/// * `object` - course-entry controller.
+/// * `object` - item balloon (`daEnHatenaBalloon_c`).
 /// * `flag` - non-zero enables the exact-zero turn flip.
 ///
 /// # Returns
@@ -993,7 +993,7 @@ pub unsafe fn fly_ydisp_check(object: usize, flag: usize) -> u32 {
 /// - Evidence: `work/ghidra/main-gb/export/80113260_FUN_80113260.c`
 ///
 /// # Arguments
-/// * `object` - course-entry controller; `+0x7B0`/`+0x7B4` are the target
+/// * `object` - item balloon (`daEnHatenaBalloon_c`); `+0x7B0`/`+0x7B4` are the target
 ///   coordinates and `+0xB4` its third word.
 ///
 /// # Returns
@@ -1034,7 +1034,7 @@ pub unsafe fn break_speed_set(object: usize) -> u32 {
 /// - Evidence: `work/ghidra/main-gb/export/801132c0_FUN_801132c0.c`
 ///
 /// # Arguments
-/// * `object` - course-entry controller.
+/// * `object` - item balloon (`daEnHatenaBalloon_c`).
 ///
 /// # Returns
 /// Nothing.
@@ -1065,7 +1065,7 @@ pub unsafe fn remocon_times_check(object: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/80113320_FUN_80113320.c`
 ///
 /// # Arguments
-/// * `object` - course-entry controller.
+/// * `object` - item balloon (`daEnHatenaBalloon_c`).
 ///
 /// # Returns
 /// `1` when the exit ran, `0` when it stayed blocked.
@@ -1106,7 +1106,7 @@ pub unsafe fn player_out_check(object: usize) -> u32 {
 /// - Evidence: `work/ghidra/main-gb/export/801133b0_FUN_801133b0.c`
 ///
 /// # Arguments
-/// * `object` - course-entry controller.
+/// * `object` - item balloon (`daEnHatenaBalloon_c`).
 ///
 /// # Returns
 /// Nothing.
@@ -1160,7 +1160,7 @@ pub unsafe fn remocon_shake_check(object: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/80113470_FUN_80113470.c`
 ///
 /// # Arguments
-/// * `object` - course-entry controller.
+/// * `object` - item balloon (`daEnHatenaBalloon_c`).
 ///
 /// # Returns
 /// Nothing.
@@ -1194,7 +1194,7 @@ pub unsafe fn button_player_col_set(object: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/80113500_FUN_80113500.c`
 ///
 /// # Arguments
-/// * `object` - course-entry controller.
+/// * `object` - item balloon (`daEnHatenaBalloon_c`).
 /// * `flag` - non-zero counts the shared lane counter down.
 ///
 /// # Returns
@@ -1250,7 +1250,7 @@ pub unsafe fn disp_in_fly_init_check(object: usize, flag: u32) -> u32 {
 /// - Evidence: `work/ghidra/main-gb/export/80113600_FUN_80113600.c`
 ///
 /// # Arguments
-/// * `object` - course-entry controller.
+/// * `object` - item balloon (`daEnHatenaBalloon_c`).
 ///
 /// # Returns
 /// Nothing.
@@ -1316,7 +1316,7 @@ pub unsafe fn create_wait_pos_set(object: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/80113cc0_FUN_80113cc0.c`
 ///
 /// # Arguments
-/// * `object` - course-entry controller.
+/// * `object` - item balloon (`daEnHatenaBalloon_c`).
 ///
 /// # Returns
 /// Nothing.
@@ -1372,7 +1372,7 @@ pub unsafe fn execute_state_fly(object: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/80113e40_FUN_80113e40.c`
 ///
 /// # Arguments
-/// * `object` - course-entry controller.
+/// * `object` - item balloon (`daEnHatenaBalloon_c`).
 ///
 /// # Returns
 /// Nothing.
@@ -1442,7 +1442,7 @@ pub unsafe fn execute_state_escape(object: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/80113fa0_FUN_80113fa0.c`
 ///
 /// # Arguments
-/// * `object` - course-entry controller.
+/// * `object` - item balloon (`daEnHatenaBalloon_c`).
 ///
 /// # Returns
 /// Nothing.
@@ -1527,7 +1527,7 @@ pub unsafe fn cc_line_check(x: f64, y: f64, other: usize) -> u32 {
 /// - Evidence: `work/ghidra/main-gb/export/80110ca0_FUN_80110ca0.c`
 ///
 /// # Arguments
-/// * `this` - course-background controller receiving `+0x7B0..+0x7B8`.
+/// * `this` - item balloon receiving `+0x7B0..+0x7B8`.
 /// * `actor` - actor whose position and name supply the record.
 /// * `other` - object owning the `+0x38F`/`+0x800`/`+0x821` gate fields.
 ///
@@ -1713,7 +1713,7 @@ pub unsafe fn point_bg_check(
 /// - Evidence: `work/ghidra/main-gb/export/80112810_FUN_80112810.c`
 ///
 /// # Arguments
-/// * `this` - course-background controller.
+/// * `this` - item balloon.
 ///
 /// # Returns
 /// Nothing.
@@ -1792,7 +1792,7 @@ pub unsafe fn fly_yspeed_set(this: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/801129c0_FUN_801129c0.c`
 ///
 /// # Arguments
-/// * `this` - course-background controller.
+/// * `this` - item balloon.
 /// * `flag` - non-zero to skip the distance branch.
 ///
 /// # Returns
@@ -1861,7 +1861,7 @@ pub unsafe fn fly_xspeed_set(this: usize, flag: u32) {
 /// - Evidence: `work/ghidra/main-gb/export/80112c10_FUN_80112c10.c`
 ///
 /// # Arguments
-/// * `this` - course-background controller.
+/// * `this` - item balloon.
 /// * `flag` - non-zero to enable the minimum-speed overrides.
 ///
 /// # Returns
@@ -2025,7 +2025,7 @@ pub unsafe fn escape_dispout_check(this: usize) -> u32 {
 /// - Evidence: `work/ghidra/main-gb/export/80112f50_FUN_80112f50.c`
 ///
 /// # Arguments
-/// * `this` - course-background controller.
+/// * `this` - item balloon.
 ///
 /// # Returns
 /// Nothing.
@@ -2134,7 +2134,7 @@ pub unsafe fn remocon_speed_set(this: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/80113790_FUN_80113790.c`
 ///
 /// # Arguments
-/// * `this` - course-background controller.
+/// * `this` - item balloon.
 ///
 /// # Returns
 /// Nothing.
@@ -2212,7 +2212,7 @@ pub unsafe fn initialize_state_disp_fly_wait(this: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/80113950_FUN_80113950.c`
 ///
 /// # Arguments
-/// * `this` - course-background controller.
+/// * `this` - item balloon.
 ///
 /// # Returns
 /// Nothing.
@@ -2275,7 +2275,7 @@ pub unsafe fn execute_state_disp_fly_wait(this: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/80113ae0_FUN_80113ae0.c`
 ///
 /// # Arguments
-/// * `this` - course-background controller.
+/// * `this` - item balloon.
 ///
 /// # Returns
 /// Nothing.
@@ -2352,7 +2352,7 @@ pub unsafe fn execute_state_disp_fly_move(this: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/80113d90_FUN_80113d90.c`
 ///
 /// # Arguments
-/// * `this` - course-background controller.
+/// * `this` - item balloon.
 ///
 /// # Returns
 /// Nothing.
@@ -2398,7 +2398,7 @@ pub unsafe fn initialize_state_escape(this: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/80114050_FUN_80114050.c`
 ///
 /// # Arguments
-/// * `this` - course-background controller.
+/// * `this` - item balloon.
 ///
 /// # Returns
 /// Nothing.
@@ -2659,7 +2659,7 @@ pub unsafe fn normal_vs_en_hit_check(this: usize, first: usize, second: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/80111850_FUN_80111850.c`
 ///
 /// # Arguments
-/// - `this`: course-entry controller; writes `+0x540`, `+0x544..+0x6F8` and
+/// - `this`: item balloon (`daEnHatenaBalloon_c`); writes `+0x540`, `+0x544..+0x6F8` and
 ///   `+0x7EC` is only read.
 ///
 /// # Returns

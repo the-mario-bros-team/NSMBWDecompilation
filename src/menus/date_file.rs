@@ -924,7 +924,7 @@ pub unsafe fn destroy_date_file_state_80610e20(state: usize, free: i32) -> usize
     state
 }
 
-/// Renders the pressed controller button and its digit into the date-file panes.
+/// Fills one save file's card: two numbers and the star panes.
 ///
 /// # Original
 /// - Ghidra: `FUN_80610320` at `0x80610320` (488 bytes)
@@ -934,23 +934,24 @@ pub unsafe fn destroy_date_file_state_80610e20(state: usize, free: i32) -> usize
 /// # Arguments
 /// * `screen` - `dDateFile_c` screen; text objects `+0xDF8`/`+0xDFC` and
 ///   `+0xE00`/`+0xE04`, pane pointers `+0xE18..+0xE28`.
-/// * `pad` - controller input object passed to `0x800CE350`/`0x800CE0B0`.
+/// * `pad` - despite the name, one save file's record (the caller gets it from
+///   the save image through `0x800E0380`/`0x800E03B0`).
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Side effects
-/// Scans buttons `8..0` for the first pressed one, formats that index into the
-/// `+0xDFC` text object and the masked face byte into `+0xE04`, then clears the
-/// visible bit of five panes and re-sets it for the pads whose byte `+2` has
-/// bits `0x02/0x04/0x08/0x10/0x20`.
+/// Writes one more than the highest index `8..0` whose byte `+0x32 + index` has
+/// bit 0 (`0x800CE350`) into the `+0xDFC` text, and the byte `+0x22`
+/// (`0x800CE0B0`) into `+0xE04`. Then hides five panes and shows those whose
+/// bit `0x02/0x04/0x08/0x10/0x20` is set in the record's byte `+2`.
 ///
 /// # Safety
 /// `screen` and `pad` must be live; the five pane pointers must be non-null.
 ///
 /// # Confidence
 /// high - the scan, both format calls and the five bit branches are literal;
-/// the button index meaning is `// inferred:` from the `8..0` loop.
+/// reading the index as the world and the panes as stars is `// inferred:`.
 pub unsafe fn render_pressed_button_digit_80610320(screen: usize, pad: usize) {
     let pad_fields = UirDateFilePad::at(pad);
     let date_file = DDateFile::at(screen);

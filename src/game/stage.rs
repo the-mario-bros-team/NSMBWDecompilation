@@ -632,7 +632,7 @@
 //! the status-word accessors and the two lazy colour tables
 //! (`0x800B3750..0x800B3C50`), the four-slot state list with its constructor,
 //! destructor, `0x94`-byte child and child field initialiser
-//! (`0x800B58E0..0x800B5C50`), the input-word translator and its state test
+//! (`0x800B58E0..0x800B5C50`), the input-word translator and the menu button-trigger test
 //! (`0x800B6080`/`0x800B63A0`), and the actor handle-array walkers plus the
 //! `+0x88`-linked node list (`0x800B8A20..0x800B9530`, continued by
 //! `0x800BAAC0`/`0x800BADC0`/`0x800BD1E0`). The lists are `+0x1C` count,
@@ -9205,15 +9205,15 @@ pub(crate) const W75_F_5B90_B: usize = SDA2_BASE - 0x6AC8;
 /// inferred: a float constant, stored raw like [`W75_F_5B90_A`].
 pub(crate) const W75_F_5B90_C: usize = SDA2_BASE - 0x6ACC;
 
-/// `r13 - 0x5658` -> `0x8042A028`: pointer to the table of per-actor state
-/// descriptors.
+/// `r13 - 0x5658` -> `0x8042A028`: the pad manager (`PAD_MANAGER` in
+/// `game_data::game_key_core`).
 ///
 /// observed: `*(int *)(*(int *)(unaff_r13 + -0x5658) + 4 + id * 4)` in
-/// `0x800B5C60` and `0x800B63A0`; the `+4` skips a header word and each entry
-/// is described by its `+0x10` state kind.
+/// `0x800B5C60` and `0x800B63A0`; `+4` starts the per-channel entries, `id` is
+/// the pad channel and `+0x10` the kind of controller.
 pub(crate) const W75_G_STATE_DESCRIPTORS: usize = SDA_BASE - 0x5658;
 
-/// `0x80377C88`: pointer table of per-actor rows, indexed by actor id.
+/// `0x80377C88`: the pad records, one pointer per channel.
 ///
 /// observed: `(&DAT_80377c88)[*(int *)(param_1 + 4)]` in `0x800B5C50`,
 /// `0x800B5C60` and `0x800B63A0`.

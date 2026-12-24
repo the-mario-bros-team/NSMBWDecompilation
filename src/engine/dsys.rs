@@ -2777,8 +2777,8 @@ pub unsafe fn util_d_disp_get_ofs_y() -> f64 {
 ///
 /// Stores `dSys + 0x44` in [`G_DISPLAY_INFO`], then fills [`G_SCREEN_METRICS`]:
 /// the framebuffer aspect from the two `u16` fields at `info[0] + 4/+6`, the
-/// fixed logical size `408 x 224` and the two image floats at `0x8042CD78` /
-/// `0x8042CD7C`, plus their ratio.
+/// fixed logical size `408 x 224` and the base picture size `408.704 x 224.0`
+/// (the floats at `0x8042CD78` / `0x8042CD7C`), plus their ratio.
 ///
 /// Ghidra prints the `u16` division through `CONCAT44(0x43300000, value)` and
 /// the double `2^52` at `0x8042CD80`; that pair is only the unsigned-to-double
@@ -8862,7 +8862,8 @@ const FN_801034E0: usize = 0x8010_34E0;
 /// `0x802307E0(record, flag)` - releases one stack effect record.
 const FN_802307E0: usize = 0x8023_07E0;
 
-/// `0x800B1310(id)` - resolves the effect manager object.
+/// `0x800B1310(index)` - address of one `0x1C`-byte font record
+/// (`d_font_mng_get_font`).
 const FN_800B1310: usize = 0x800B_1310;
 
 /// `0x8022D3C0(value, record)` - sets the single float of a stack record.
@@ -9706,7 +9707,7 @@ pub unsafe fn tag_processor_set_scissor_cursor_x(param_1: u32, param_2: usize) {
 
 /// Adds one step to an effect record and clamps a two-float window.
 ///
-/// `0x800B1310(1)` resolves the effect manager; its virtual slot `+0x48` with
+/// `0x800B1310(1)` returns font record `1`; the virtual slot `+0x48` with
 /// the low byte of the name table's first `u16` produces the step scale, and the
 /// record's `+0x48` virtual slot `+0x10` produces the base value. Both are
 /// widened through the `2^52` bias. The record is copied, its value is
@@ -27264,10 +27265,10 @@ pub unsafe fn d_wm_lib_is_final_course_for_world_cleared(param_1: u32) -> u32 {
 }
 
 // ---------------------------------------------------------------------------
-// 0x800FC9C0 - "at least two pads are connected"
+// 0x800FC9C0 - "exactly one player is in the game"
 // ---------------------------------------------------------------------------
 
-/// Returns `1` when [`FN_8005FFB0_C`] counts two or more pads, else `0`.
+/// Returns `1` when [`FN_8005FFB0_C`] counts exactly one player, else `0`.
 ///
 /// # Original
 /// - Ghidra: `FUN_800fc9c0` at `0x800FC9C0` (44 bytes)
@@ -27280,7 +27281,7 @@ pub unsafe fn d_wm_lib_is_final_course_for_world_cleared(param_1: u32) -> u32 {
 /// None.
 ///
 /// # Returns
-/// `1` when the count is non-zero after decrementing, i.e. when it is `>= 2`.
+/// `1` when the count is `1` (`cntlzw(count - 1) >> 5`), else `0`.
 ///
 /// # Side effects
 /// One pad-state read.
@@ -27296,7 +27297,7 @@ pub unsafe fn d_wm_lib_is_single_entry() -> u32 {
 }
 
 // ---------------------------------------------------------------------------
-// 0x800FCA20 - "shell byte is not in the 1..=4 state"
+// 0x800FCA20 - "course 38 of this world is not cleared"
 // ---------------------------------------------------------------------------
 
 /// Returns `1` when [`d_wm_lib_is_course_clear`]'s state probe for `(param_1, 0x26)` yields
@@ -27326,7 +27327,7 @@ pub unsafe fn hash_5_e25_c256_93_a58_d46(param_1: u32) -> u32 {
 }
 
 // ---------------------------------------------------------------------------
-// 0x800FCA50 - the four-way "wide layout" gate
+// 0x800FCA50 - may the Toad rescue start
 // ---------------------------------------------------------------------------
 
 /// Returns `1` only when all four shell queries agree.
@@ -27356,16 +27357,15 @@ pub unsafe fn hash_5_e25_c256_93_a58_d46(param_1: u32) -> u32 {
 /// The progress bank and the pad block must be live.
 ///
 /// # Confidence
-/// high - the four calls and the conjunction are literal; the "wide layout"
-/// reading is `// inferred:` from the combination.
+/// high - the four calls and the conjunction are literal.
 pub unsafe fn d_wm_lib_is_kinopio_help_start() -> u32 {
     let base_state = platform::in_frame(0x800F_AE40, || d_wm_lib_is_course_clear(0, 2));
     let shell = platform::read_u8(G_SHELL_BYTE_5433_C) as u32;
     let outside_state = platform::in_frame(0x800F_CA20, || hash_5_e25_c256_93_a58_d46(shell));
-    let two_pads = platform::in_frame(0x800F_C9C0, || d_wm_lib_is_single_entry());
+    let alone = platform::in_frame(0x800F_C9C0, || d_wm_lib_is_single_entry());
     let variant_ok = platform::in_frame(0x800F_CAF0, || d_wm_lib_is_kinopio_open_course_clear());
 
-    if base_state != 0 && outside_state == 0 && two_pads != 0 && variant_ok != 0 {
+    if base_state != 0 && outside_state == 0 && alone != 0 && variant_ok != 0 {
         1
     } else {
         0
@@ -29601,7 +29601,8 @@ const FN_80238130_F: usize = 0x8023_8130;
 /// `0x80075FD0(from, to, out, 0, 1, 0)` - nearest-point probe on a segment.
 const FN_80075FD0_F: usize = 0x8007_5FD0;
 
-/// `0x80152880(actor, position)` - snap an actor to a three-float position.
+/// `0x80152880(actor, position)` - `daYoshi_c::setTongueHitEffect`: spawns
+/// `Wm_mr_ystonguehit` once at a three-float position.
 const FN_80152880_F: usize = 0x8015_2880;
 
 /// `r2 - 0x6024` = `0x8042D05C`: `0.0`, the neutral constant of the cluster.
@@ -30049,7 +30050,7 @@ pub unsafe fn d_yoshi_mdl_update_tongue_mtx(param_1: u32) {
 /// `0x80075FD0` for the closest point on the segment. On a hit it clamps the
 /// distance to `4.0` (moving the point along `x` by `4.0` towards the sample
 /// side when it was closer), shrinks `+0x298` to that distance, and - when the
-/// actor's `+0x38C` byte is `2` - snaps the actor through `0x80152880` with the
+/// actor's `+0x38C` byte is `2` - spawns the tongue hit effect through `0x80152880` at the
 /// `x` of the hit plus the predecessor's `y`/`z`. The loop always leaves after
 /// the first hit. The window rebuild [`d_yoshi_mdl_update_tongue_mtx`] runs afterwards.
 ///

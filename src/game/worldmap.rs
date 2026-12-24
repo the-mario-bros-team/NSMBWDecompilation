@@ -13,7 +13,7 @@
 //! magma-object interaction helpers, twenty-seven Wave 66 iceball-projectile
 //! helpers, twenty-six Wave 67 message-loader/state-controller helpers,
 //! twenty-eight Wave 73 action-state/trick helpers, twenty-eight Wave 76
-//! course-entry controller helpers, thirty Wave 77 player action-gate helpers,
+//! item balloon (`daEnHatenaBalloon_c`) helpers, thirty Wave 77 player action-gate helpers,
 //! thirty Wave 81 `HomeButton2` load-machine helpers, twenty-nine Wave 86
 //! sea-land state/transition helpers, twenty-nine Wave 89
 //! course-background/grid helpers, thirty Wave 90 player trick/effect state
@@ -216,7 +216,7 @@
 //!   export never names the class, so the bodies keep literal offsets. See
 //!   `docs/COVERAGE_WAVE73_WORLDMAP.md`.
 //! * Wave 76 reads `0x80110050..0x80113FA0`: untranslated entries of the
-//!   assigned `0x80110000` bucket. It adds the course-entry controller
+//!   assigned `0x80110000` bucket. It adds the item balloon (`daEnHatenaBalloon_c`)
 //!   constructor (`0x80110170`), its packed-word setup (`0x801102D0`), the
 //!   contact/name-test pair (`0x80110050`, `0x801111B0`/`0x80111580`,
 //!   `0x801117A0`), the placement helpers that drive the `+0x7C` layout and the
@@ -241,7 +241,7 @@
 //!   constructor (`0x80109350`) and resource loader (`0x80109480`), the five
 //!   embedded name-string setters `0x80109AD0..0x80109B10`, the
 //!   `0x80377C88` status-table walkers
-//!   `0x80109B20`/`0x80109C00`/`0x8010A030`, the three-state load machine
+//!   `0x80109B20`/`0x80109C00`/`0x8010A030`, the three-state HOME Menu machine
 //!   `0x80109660`/`0x80109C80`/`0x80109D10`/`0x8010A090`, the fade curve
 //!   `0x80109E70`/`0x80109EC0`/`0x8010A010`, the flag builder `0x8010A0F0`,
 //!   the two 16-byte palette tables `0x8010A2C0`/`0x8010A350`, and the
@@ -401,7 +401,7 @@
 //!   `docs/COVERAGE_WAVE98_WORLDMAP.md`).
 //! * Wave 100 reads `0x80110B10..0x8011FCF0`: the 25 remaining untranslated
 //!   entries of the assigned `0x80110000` bucket. It completes the
-//!   course-background controller: the rail box tests and projections
+//!   item balloon (`daEnHatenaBalloon_c`) and the grid code: the rail box tests and projections
 //!   (`0x80110B10`, `0x80111F00`, `0x80112C10`, `0x80112DB0`, `0x80112E80`), the
 //!   contact snapshot `0x80110CA0`, the collision sweep `0x801121B0`, the side
 //!   and steering selectors (`0x80112810`, `0x801129C0`, `0x80112F50`,
@@ -694,14 +694,14 @@
 //! | `0x8013ED10` | [`wm_landing_setup_speed`] | landing | seed the side-table speed and sound `5` |
 //! | `0x8013F100` | [`wm_landing_gate_passed`] | landing | report the five-part gate result |
 //!
-//! Wave 76 course-entry controller pass (`ledger/agents/wave76-worldmap.csv`):
+//! Wave 76 item balloon (`daEnHatenaBalloon_c`) pass (`ledger/agents/wave76-worldmap.csv`):
 //!
 //! | address | Rust function | group | role |
 //! |---|---|---|---|
 //! | `0x80110050` | [`state_id_is_same_name_80110050`] | name test | compare the object name after the last `:` |
 //! | `0x80110110` | [`state_id_execute_state_80110110`] | wrapper | `0x802DCBFC` value wrapper (first copy) |
 //! | `0x80110140` | [`state_id_finalize_state_80110140`] | wrapper | `0x802DCBFC` value wrapper (second, identical copy) |
-//! | `0x80110170` | [`da_en_hatena_balloon_c_class_init`] | controller | construct the `0x8A0`-byte course-entry controller |
+//! | `0x80110170` | [`da_en_hatena_balloon_c_class_init`] | controller | construct the `0x8A0`-byte item balloon (`daEnHatenaBalloon_c`) |
 //! | `0x801102D0` | [`create_801102d0`] | controller | apply the packed entry word and seed the `+0x7xx` state |
 //! | `0x801111B0` | [`hit_callback_fire`] | contact | snapshot the contact position when the gate is open |
 //! | `0x80111580` | [`hit_callback_hip_attk`] | contact | byte-identical twin of [`hit_callback_fire`] |
@@ -779,9 +779,9 @@
 //! | `0x80109B00` | [`d_hbm_manage_set_icon_name`] | strings | store `HomeButton2_HomeBtnIcon.brtex` at `+0x98` |
 //! | `0x80109B10` | [`d_hbm_manage_set_sound_name`] | strings | store `HomeButton2_HomeButtonSe.arc` at `+0x9C` |
 //! | `0x80109B20` | [`d_hbm_manage_set_cont_data`] | status | refresh the four `0x80377C88` entries |
-//! | `0x80109C00` | [`d_hbm_manage_check_begin`] | status | ask the four entries for `0x8000` |
+//! | `0x80109C00` | [`d_hbm_manage_check_begin`] | status | is the HOME button (`0x8000`) down on any of the four remotes |
 //! | `0x80109C80` | [`d_hbm_manage_menu_init`] | teardown | release the entries and restore the pause snapshot |
-//! | `0x80109D10` | [`d_hbm_manage_menu_calc`] | state | poll the animation bank and raise the completion callbacks |
+//! | `0x80109D10` | [`d_hbm_manage_menu_calc`] | state | run the open HOME Menu and act on its answer |
 //! | `0x80109E70` | [`d_hbm_manage_icon_init`] | fade | start the fade timer |
 //! | `0x80109EC0` | [`d_hbm_manage_icon_calc`] | fade | advance the piecewise fade curve |
 //! | `0x8010A010` | [`d_hbm_manage_icon_clear`] | fade | stop the timer and restore `0.0f` |
@@ -5125,7 +5125,7 @@ pub unsafe fn hash_a8370_fb0_7_fb6_c71_f(actor: usize, vector: usize, value: u32
 }
 
 // ===========================================================================
-// Wave 76 - course-entry controller (`0x80110050..0x80113FA0`)
+// Wave 76 - item balloon (`daEnHatenaBalloon_c`) (`0x80110050..0x80113FA0`)
 //// This group is one unnamed class built in `0x80110170` with `0x8A0` bytes.
 // Its own fields are the packed entry word at `+0x04`, the two derived
 // indices `+0x810`/`+0x814`, the entry kind `+0x7EC`, the two animation
@@ -5139,14 +5139,14 @@ pub unsafe fn hash_a8370_fb0_7_fb6_c71_f(actor: usize, vector: usize, value: u32
 // holds. Every `r13` slot was read from `0x8042F680 - k` where the image has
 // initialised data, and is marked "runtime" where it falls in `.sbss`.
 // ===========================================================================
-/// `0x80094E80`: constructor of the allocated course-entry controller.
+/// `0x80094E80`: constructor of the allocated item balloon (`daEnHatenaBalloon_c`).
 /// `// unknown:` the export prints the call with no arguments.
 pub(crate) const FUN_80094E80: usize = 0x8009_4E80;
 /// `0x80168D10`: constructor of the small record at `+0x5C4`/`+0x5FC`/`+0x6F8`.
 pub(crate) const FUN_80168D10: usize = 0x8016_8D10;
 /// `0x8016A740`: constructor of the record at `+0x834`.
 pub(crate) const FUN_8016A740: usize = 0x8016_A740;
-/// `0x80111850`: entry-state rebuild for the course-entry controller.
+/// `0x80111850`: entry-state rebuild for the item balloon (`daEnHatenaBalloon_c`).
 pub(crate) const FUN_80111850: usize = 0x8011_1850;
 /// `0x8008C3E0`: install a rectangular 2-D record from `&DAT_802F4B80`.
 pub(crate) const FUN_8008C3E0: usize = 0x8008_C3E0;
@@ -5160,7 +5160,7 @@ pub(crate) const FUN_801651F0: usize = 0x8016_51F0;
 pub(crate) const FUN_801680E0: usize = 0x8016_80E0;
 /// `0x8006C0E0`: attach a spawned effect word to the effect holder.
 pub(crate) const FUN_8006C0E0: usize = 0x8006_C0E0;
-/// `0x80138510`: copy the course-entry state onto the player actor.
+/// `0x80138510`: copy the balloon's state onto the player actor.
 pub(crate) const FUN_80138510: usize = 0x8013_8510;
 /// `0x800B3720`: post a retry cue with a player index.
 pub(crate) const FUN_800B3720: usize = 0x800B_3720;
@@ -5302,7 +5302,7 @@ pub(crate) unsafe fn call_f64_u32_u32(addr: usize, a: f64, b: u32, c: u32) -> u3
     f(a, b, c)
 }
 
-/// Constructs the `0x8A0`-byte course-entry controller.
+/// Constructs the `0x8A0`-byte item balloon (`daEnHatenaBalloon_c`).
 ///
 /// Allocates through `0x801628C0`, installs the `0x80323368` vtable at `+0x60`
 /// and the `0x80303408`, `0x803295D8`, `0x80329548` and `0x80329578` vtables on
@@ -5553,7 +5553,7 @@ pub unsafe fn d_ac_py_finalize_throw_common(this: usize) {
 //   `+0xA0` and the render object at `+0x88`;
 // * a four-entry status table (`0x80377C88`) walked by `0x80109B20`,
 //   `0x80109C00` and `0x8010A030`;
-// * the three-state load machine at `+0x1D0` (`0` idle, `1` running,
+// * the three-state HOME Menu machine at `+0x1D0` (`0` idle, `1` running,
 //   `2` waiting, `3` shutting down), the flag word at `+0x1D8` and the
 //   fade timer pair `+0x1DC`/`+0x1E0`;
 // * two 16-byte palette tables at `0x80374970`/`0x80374980` consumed by the
@@ -10197,11 +10197,14 @@ pub(crate) const W103_FUN_800DF180: usize = 0x800D_F180;
 pub(crate) const W103_FUN_8010A2C0: usize = 0x8010_A2C0;
 /// `0x8010A350`: fills the second four-byte colour record.
 pub(crate) const W103_FUN_8010A350: usize = 0x8010_A350;
-/// `0x8010D8C0`: selection handler variant `1`.
+/// `0x8010D8C0`: a `dWarningManager_c` controller-type display setup
+/// (see `menus::warning_manager`).
 pub(crate) const W103_FUN_8010D8C0: usize = 0x8010_D8C0;
-/// `0x8010D970`: selection handler variant `0`.
+/// `0x8010D970`: a `dWarningManager_c` controller-type display setup
+/// (see `menus::warning_manager`).
 pub(crate) const W103_FUN_8010D970: usize = 0x8010_D970;
-/// `0x8010DA20`: selection handler variant `2`.
+/// `0x8010DA20`: a `dWarningManager_c` controller-type display setup
+/// (see `menus::warning_manager`).
 pub(crate) const W103_FUN_8010DA20: usize = 0x8010_DA20;
 /// `0x8012DE80`: builds a grab-position vector from an object id.
 pub(crate) const W103_FUN_8012DE80: usize = 0x8012_DE80;
@@ -36178,7 +36181,7 @@ pub(crate) unsafe fn c270_vcall_f32_f32_f32(
 // 0x801105E0 - table slot 6 (vtable +0x20): per-frame entry update
 // ---------------------------------------------------------------------------
 
-/// Runs one frame of the course-entry controller.
+/// Runs one frame of the item balloon (`daEnHatenaBalloon_c`).
 ///
 /// Decrements the five entry timers at `+0x818` (halfword), `+0x81B` (byte),
 /// `+0x7FC`, `+0x800` and `+0x808` (words), each floored at zero, and then
@@ -36203,7 +36206,7 @@ pub(crate) unsafe fn c270_vcall_f32_f32_f32(
 /// - Not in `functions.tsv`; no Ghidra export
 ///
 /// # Arguments
-/// * `this` - course-entry controller built by [`da_en_hatena_balloon_c_class_init`].
+/// * `this` - item balloon (`daEnHatenaBalloon_c`) built by [`da_en_hatena_balloon_c_class_init`].
 ///
 /// # Returns
 /// `1`.
@@ -36315,7 +36318,7 @@ pub unsafe fn run_hatena_balloon_frame_801105e0(this: usize) -> u32 {
 /// - Not in `functions.tsv`; no Ghidra export
 ///
 /// # Arguments
-/// * `this` - course-entry controller built by [`da_en_hatena_balloon_c_class_init`].
+/// * `this` - item balloon (`daEnHatenaBalloon_c`) built by [`da_en_hatena_balloon_c_class_init`].
 ///
 /// # Returns
 /// `1`.
@@ -36458,7 +36461,7 @@ pub unsafe fn pose_hatena_balloon_model_801108d0(this: usize) -> u32 {
 /// - Not in `functions.tsv`; no Ghidra export
 ///
 /// # Arguments
-/// * `this` - course-entry controller built by [`da_en_hatena_balloon_c_class_init`].
+/// * `this` - item balloon (`daEnHatenaBalloon_c`) built by [`da_en_hatena_balloon_c_class_init`].
 ///
 /// # Returns
 /// Nothing.
@@ -36531,7 +36534,7 @@ pub unsafe fn da_en_hatena_balloon_pre_draw(this: usize) {
 /// - Not in `functions.tsv`; no Ghidra export
 ///
 /// # Arguments
-/// * `this` - course-entry controller, or `0`.
+/// * `this` - item balloon (`daEnHatenaBalloon_c`), or `0`.
 /// * `free_flag` - only a strictly positive value frees `this`.
 ///
 /// # Returns
@@ -36604,7 +36607,7 @@ pub unsafe fn release_embedded_records_80114340(this: usize, free_flag: i32) -> 
 /// - Not in `functions.tsv`; no Ghidra export
 ///
 /// # Arguments
-/// * `this` - course-entry controller.
+/// * `this` - item balloon (`daEnHatenaBalloon_c`).
 /// * `event` - record whose `+0x04` word is the other actor.
 /// * `source` - record whose `+0x04` word is the actor whose position is kept.
 ///
@@ -36662,7 +36665,7 @@ pub unsafe fn da_en_hatena_balloon_normal_vs_pl_hit_check(this: usize, event: us
 /// - Not in `functions.tsv`; no Ghidra export
 ///
 /// # Arguments
-/// * `this` - course-entry controller.
+/// * `this` - item balloon (`daEnHatenaBalloon_c`).
 /// * `event` - record whose `+0x04` word is the other actor.
 /// * `source` - record whose `+0x04` word is the actor whose position is kept.
 ///
@@ -36716,7 +36719,7 @@ pub unsafe fn record_contact_snapshot_if_gated_80110ec0(this: usize, event: usiz
 /// - Not in `functions.tsv`; no Ghidra export
 ///
 /// # Arguments
-/// * `object` - course-entry controller.
+/// * `object` - item balloon (`daEnHatenaBalloon_c`).
 /// * `event` - forwarded unchanged to [`hit_callback_hip_attk`].
 /// * `source` - forwarded unchanged to [`hit_callback_hip_attk`].
 ///
@@ -36751,7 +36754,7 @@ pub unsafe fn da_en_hatena_balloon_execute_state_walk(object: usize, event: usiz
 /// - Not in `functions.tsv`; no Ghidra export
 ///
 /// # Arguments
-/// * `object` - course-entry controller.
+/// * `object` - item balloon (`daEnHatenaBalloon_c`).
 /// * `event` - forwarded unchanged to [`hit_callback_hip_attk`].
 /// * `source` - forwarded unchanged to [`hit_callback_hip_attk`].
 ///
@@ -36785,7 +36788,7 @@ pub unsafe fn da_en_hatena_balloon_execute_state_attack_md_boyon(object: usize, 
 /// - Not in `functions.tsv`; no Ghidra export
 ///
 /// # Arguments
-/// * `object` - course-entry controller.
+/// * `object` - item balloon (`daEnHatenaBalloon_c`).
 /// * `event` - forwarded unchanged to [`hit_callback_hip_attk`].
 /// * `source` - forwarded unchanged to [`hit_callback_hip_attk`].
 ///
@@ -36819,7 +36822,7 @@ pub unsafe fn forward_to_hit_callback_hip_attk_80111310(object: usize, event: us
 /// - Not in `functions.tsv`; no Ghidra export
 ///
 /// # Arguments
-/// * `object` - course-entry controller.
+/// * `object` - item balloon (`daEnHatenaBalloon_c`).
 /// * `event` - forwarded unchanged to [`hit_callback_hip_attk`].
 /// * `source` - forwarded unchanged to [`hit_callback_hip_attk`].
 ///
@@ -36856,7 +36859,7 @@ pub unsafe fn forward_to_hit_callback_hip_attk_80111340(object: usize, event: us
 /// - Not in `functions.tsv`; no Ghidra export
 ///
 /// # Arguments
-/// * `object` - course-entry controller.
+/// * `object` - item balloon (`daEnHatenaBalloon_c`).
 /// * `event` - forwarded unchanged to [`hit_callback_hip_attk`].
 /// * `source` - forwarded unchanged to [`hit_callback_hip_attk`].
 ///
@@ -36898,7 +36901,7 @@ pub unsafe fn forward_to_hit_callback_hip_attk_801112a0(object: usize, event: us
 /// - Not in `functions.tsv`; no Ghidra export
 ///
 /// # Arguments
-/// * `object` - course-entry controller that owns `+0x828`/`+0x82C`.
+/// * `object` - item balloon (`daEnHatenaBalloon_c`) that owns `+0x828`/`+0x82C`.
 /// * `event` - record whose `+0x04` word is the receiving controller.
 /// * `source` - record whose `+0x04` word is the contacting actor.
 ///
@@ -37116,7 +37119,7 @@ pub unsafe fn return_1_80111570() -> u32 {
 /// - Not in `functions.tsv`; no Ghidra export
 ///
 /// # Arguments
-/// * `this` - course-entry controller that owns `+0x87C`, `+0x880`,
+/// * `this` - item balloon (`daEnHatenaBalloon_c`) that owns `+0x87C`, `+0x880`,
 ///   `+0x7B0..+0x7B8`, `+0x870..+0x878` and `+0x86C`.
 /// * `event` - record whose `+0x04` word is the receiving controller.
 /// * `source` - record whose `+0x04` word is the contacting actor.
