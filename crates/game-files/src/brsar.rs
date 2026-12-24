@@ -198,6 +198,9 @@ pub struct Limits {
     pub wave_tracks: u16,
 }
 
+/// A file's bytes and its wave data (empty if it has none).
+pub type FileData<'a> = (&'a [u8], &'a [u8]);
+
 #[derive(Clone, Debug)]
 pub struct SoundArchive<'a> {
     data: &'a [u8],
@@ -320,7 +323,7 @@ impl<'a> SoundArchive<'a> {
     }
 
     /// A group item's file and its wave data (empty if it has none).
-    pub fn item_data(&self, group: &Group, item: &GroupItem) -> Result<(&'a [u8], &'a [u8]), Error> {
+    pub fn item_data(&self, group: &Group, item: &GroupItem) -> Result<FileData<'a>, Error> {
         let part = |base: u32, offset: u32, size: u32| {
             if size == 0 {
                 return Ok(&[][..]);
@@ -332,7 +335,7 @@ impl<'a> SoundArchive<'a> {
 
     /// The file and wave data of `file_id`, from the first group that holds
     /// it; `None` for an external file or an unknown id.
-    pub fn file_data(&self, file_id: u32) -> Result<Option<(&'a [u8], &'a [u8])>, Error> {
+    pub fn file_data(&self, file_id: u32) -> Result<Option<FileData<'a>>, Error> {
         let Some(position) = self.files.get(file_id as usize).and_then(|f| f.positions.first()) else {
             return Ok(None);
         };
