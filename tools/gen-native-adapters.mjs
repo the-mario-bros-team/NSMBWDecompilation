@@ -85,6 +85,7 @@ const tabled = new Set(rows.map((r) => (r[2] || '').replace(/^0x/, '').toLowerCa
 const appliedPath = path.join(ROOT, 'docs', 'rust-plan', 'renames', 'applied.tsv');
 const renamed = new Map(!fs.existsSync(appliedPath) ? [] : fs.readFileSync(appliedPath, 'utf8')
   .trim().split(/\r?\n/).slice(1).map((l) => l.split('\t')).map(([a, n]) => [n, a.replace(/^0x/, '')]));
+const untabledRel = new Set();
 for (const dir of untabledDirs) {
   const base = dir.replace(/\\/g, '/').replace(/\/$/, '');
   for (const f of fs.readdirSync(path.join(ROOT, base)).filter((n) => n.endsWith('.rs')).sort()) {
@@ -95,7 +96,12 @@ for (const dir of untabledDirs) {
       const addr = renamed.get(name) ?? /(?:^fn|_)(80[0-9a-f]{6})$/.exec(name)?.[1];
       if (!addr || !/# Original \(untabled\)/.test(doc) || tabled.has(addr)) continue;
       addrs.add(addr);
-      rows.push(['', 'main', `0x${addr}`, '', rustFile, name, '', `untabled ${name}`, '']);
+      // A placeholder address at or above 0x80500000 is in a REL: the last
+      // module whose text starts at or below it.
+      const at = parseInt(addr, 16);
+      const [module = 'main'] = Object.entries(REL_TEXT).filter(([, [, start]]) => at >= start).pop() ?? [];
+      if (module !== 'main') untabledRel.add(addr);
+      rows.push(['', module, `0x${addr}`, '', rustFile, name, '', `untabled ${name}`, '']);
     }
   }
 }
@@ -113,8 +119,8 @@ const bodies = (rustFile) => (fileCache[rustFile] ??= new Map(
 ));
 for (const r of rows) {
   const [, module, address, , rustFile, currentName, , display, owner] = r;
-  const rel = modules.has(module) && !except.has(owner);
   const addr = address.replace(/^0x/, '').toLowerCase();
+  const rel = (modules.has(module) && !except.has(owner)) || untabledRel.has(addr);
   if (!rel && (module !== 'main' || !(classes.has(owner) || addrs.has(addr)))) continue;
   if (HAND.has(addr)) continue;
   const m = bodies(rustFile).get(currentName);

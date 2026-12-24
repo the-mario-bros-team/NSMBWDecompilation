@@ -11,6 +11,8 @@
 #![allow(dead_code, non_snake_case, non_camel_case_types, unused_variables, unused_mut)]
 
 pub mod platform;
+pub mod rel_fill;
+pub mod rel_hand;
 pub mod boot;
 pub mod runtime;
 pub mod engine;

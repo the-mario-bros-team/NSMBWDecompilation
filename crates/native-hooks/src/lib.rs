@@ -17300,6 +17300,18 @@ pub fn install(system: &mut System) {
             system.register_native_rel(hle_os::RelAddress { module, section: 1, offset }, body, kind);
         }
     }
+    // The REL functions reached only through tables (`src/rel_fill/`):
+    // registered like the tabled bodies above, without a `GATED` entry each.
+    for &(placeholder, module, offset, body, kind) in generated_untabled::REL_BODIES {
+        if !EXCLUDED.contains(&placeholder) && !skipped(placeholder) && wanted(placeholder) && (all || in_range(placeholder)) {
+            let kind = match kind {
+                generated_untabled::Kind::Word => 0,
+                generated_untabled::Kind::Void => 1,
+                generated_untabled::Kind::Float => 2,
+            };
+            system.register_native_rel(hle_os::RelAddress { module, section: 1, offset }, body, kind);
+        }
+    }
     eprintln!(
         "rust bodies: {} switched in {mode} mode (budget {budget} per body), {} REL bodies waiting for their module",
         system.native_count(),
