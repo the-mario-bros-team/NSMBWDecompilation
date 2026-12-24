@@ -32,6 +32,7 @@ impl Totals {
         let lower = name.to_ascii_lowercase();
         let ext = lower.rsplit('.').next().unwrap_or("");
         let kind = match ext {
+            "csv" if lower.contains("homebutton2/") => return, // `home::messages`
             "blight" | "blmap" | "bfog" | "bdof" | "bti" | "csv" => ext,
             "bin" if lower.ends_with("/staffroll.bin") => "staff roll",
             "bin" if lower.contains("demodata") || lower.contains("demosound") => "demo table",
