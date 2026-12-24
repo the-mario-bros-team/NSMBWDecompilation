@@ -1,13 +1,26 @@
 //! Checked model and texture lookup in big-endian BRRES archives.
 
+mod anim;
 mod chr0;
 mod clr0;
 mod pat0;
+mod scn0;
 mod skin;
 mod srt0;
 
+#[cfg(test)]
+mod corpus;
+
+pub use anim::{
+    BoolCurve, Clr0, Clr0Material, Clr0Target, ColorCurve, Curve, Pat0, Pat0Key, Pat0Material,
+    Pat0Slot, Srt0, Srt0Material, Srt0Matrix, TextureSrtValue, Vis0, Vis0Node, CLR0_TARGETS,
+    PAT0_SLOTS, SRT0_INDIRECT, SRT0_TEXTURES,
+};
 pub use chr0::{Chr0, Chr0Channel, Chr0Node};
 pub use clr0::{Mdl0ChannelColors, Mdl0MaterialColors};
+pub use scn0::{
+    CameraAim, LightKind, Scn0, Scn0Ambient, Scn0Camera, Scn0Light, Scn0LightSet, Scn0Specular,
+};
 pub use skin::{
     Bone, BonePose, MatrixBinding, SkinDraw, SkinShape, SkinVertex, SkinnedModel,
 };
@@ -39,6 +52,7 @@ const CHR0_V5_HEADER_BYTES: usize = 0x2c;
 const TEXTURE_PATTERN_FOLDER: &[u8] = b"AnmTexPat(NW4R)";
 const TEXTURE_SRT_FOLDER: &[u8] = b"AnmTexSrt(NW4R)";
 const COLOR_ANIMATION_FOLDER: &[u8] = b"AnmClr(NW4R)";
+const SCENE_FOLDER: &[u8] = b"AnmScn(NW4R)";
 const SCALING_STANDARD: u32 = 0;
 const SCALING_MAYA: u32 = 2;
 
@@ -73,6 +87,8 @@ pub enum Error {
     UnsupportedTextureSrt(&'static str),
     UnsupportedColorAnimationVersion(u32),
     UnsupportedColorAnimation(&'static str),
+    UnsupportedSceneVersion(u32),
+    UnsupportedScene(&'static str),
     TextureIdsExhausted,
     Geometry(host_mdl::Error),
 }
@@ -1092,6 +1108,7 @@ pub struct Archive<'a> {
     texture_patterns: Vec<Member<'a>>,
     texture_srts: Vec<Member<'a>>,
     color_animations: Vec<Member<'a>>,
+    scenes: Vec<Member<'a>>,
 }
 
 impl<'a> Archive<'a> {
@@ -1134,6 +1151,7 @@ impl<'a> Archive<'a> {
         let mut texture_patterns = Vec::new();
         let mut texture_srts = Vec::new();
         let mut color_animations = Vec::new();
+        let mut scenes = Vec::new();
         let section_count = usize::from(half(file, 14));
         for entry in root.entries() {
             let (folder_name, folder_at, name_at) = root.resolve(bytes, entry, root_end)?;
@@ -1182,6 +1200,9 @@ impl<'a> Archive<'a> {
                 if folder_name == COLOR_ANIMATION_FOLDER {
                     color_animations.push((name, member_at));
                 }
+                if folder_name == SCENE_FOLDER {
+                    scenes.push((name, member_at));
+                }
             }
         }
         groups.sort_unstable_by_key(|span| span.start);
@@ -1227,6 +1248,7 @@ impl<'a> Archive<'a> {
             texture_patterns: texture_patterns.into_iter().map(bounded).collect(),
             texture_srts: texture_srts.into_iter().map(bounded).collect(),
             color_animations: color_animations.into_iter().map(bounded).collect(),
+            scenes: scenes.into_iter().map(bounded).collect(),
         })
     }
 

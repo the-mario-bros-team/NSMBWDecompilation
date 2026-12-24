@@ -793,6 +793,7 @@ mod tests {
             texture_patterns: Vec::new(),
             texture_srts: Vec::new(),
             color_animations: Vec::new(),
+            scenes: Vec::new(),
         };
         archive.skinned(&Member {
             name: b"model",
@@ -891,6 +892,7 @@ mod tests {
             texture_patterns: Vec::new(),
             texture_srts: Vec::new(),
             color_animations: Vec::new(),
+            scenes: Vec::new(),
         };
         assert_eq!(archive.chr0_names().collect::<Vec<_>>(), [b"walk"]);
         let loaded = archive.load_chr0(b"walk").unwrap().unwrap();
