@@ -1,6 +1,8 @@
 # Runs for fixed bodies no lockstep run had called (0x800D2270 0x80137590 0x801461D0 0x8014EB80
 # 0x800A74C0 0x80159250 0x807586D0 0x80661070). Replace <repo> with this checkout's full path.
 # scripts/rust-sweep.ps1 -Scenes scripts/scenes/f.txt
+# Run 2026-12-24: only f-mpover and f-over call a target (0x80159250, passed). The other lines
+# called none of them (f-items never opens the items window).
 f-quake fresh --press-file <repo>\scripts\scenes\f-quake.press --frames 7800
 f-items fresh --press-file <repo>\scripts\scenes\f-items.press --frames 9000
 f-mpover fresh --press-file <repo>\scripts\scenes\f-mpover.press --frames 14000
@@ -15,3 +17,8 @@ f-rope-9-2-e2 map --course 9-2:0:2 --frames 2400
 f-koopa-8-24-a2 map --course 8-24:2:4 --frames 3000
 f-koopa-8-24-a3 map --course 8-24:3:6 --frames 3000
 f-larry-1-22 map --course 1-22:1:1 --frames 4000
+# Morton's rooms (his ground pound quakes a player on the ground): walk in, then stand.
+f-morton-6-22-a fresh --press-file <repo>\scripts\to-map.press --course 6-22:1:1 --frames 8600 --press 6300:down:150
+f-morton-6-22-b fresh --press-file <repo>\scripts\to-map.press --course 6-22:1:1 --frames 8600 --press 6300:down:300
+f-morton-6-24-a fresh --press-file <repo>\scripts\to-map.press --course 6-24:1:1 --frames 8600 --press 6300:down:150
+f-morton-6-24-b fresh --press-file <repo>\scripts\to-map.press --course 6-24:1:1 --frames 8600 --press 6300:down:300
