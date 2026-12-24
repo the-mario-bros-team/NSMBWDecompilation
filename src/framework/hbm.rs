@@ -861,7 +861,7 @@ pub unsafe fn d_hbm_manage_icon_clear(object: usize) {
     hbm.set_icon_alpha(f32::from_bits(platform::read_u32(R2_5E00_ZERO)));
 }
 
-/// Releases the four status entries.
+/// HOME Menu: stops the rumble of all four remotes.
 ///
 /// # Original
 /// - Ghidra: `FUN_8010a030` at `0x8010A030` (92 bytes)

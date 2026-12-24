@@ -891,7 +891,8 @@ pub unsafe fn d_game_com_layout_disp_number(first: usize, second: usize, target:
 // 0x800B3E50
 // ---------------------------------------------------------------------------
 
-/// Publishes the current effect list with command kind `3`.
+/// Light for player models: chooses the light map textures of a model, using
+/// command kind `3`.
 ///
 /// The function takes the "current object" pair in `r3`/`r4` (`owner`/`token`),
 /// registers two descriptor addresses
@@ -970,7 +971,8 @@ pub unsafe fn d_game_com_set_soft_light_player(param_1: u32, param_2: u32) {
 // 0x800B3F50
 // ---------------------------------------------------------------------------
 
-/// Publishes the current effect list with command kind `1`.
+/// Light for the world map: chooses the light map textures of a model, using
+/// command kind `1`.
 ///
 /// This is the [`d_game_com_set_soft_light_player`] twin with only two descriptors
 /// (`r13-0x7BB8` / `r13-0x7BB0`) and kind `1` in the final call.
@@ -1039,7 +1041,8 @@ pub unsafe fn d_game_com_set_soft_light_map(param_1: u32, param_2: u32) {
 // 0x800B4050
 // ---------------------------------------------------------------------------
 
-/// Publishes the current effect list with command kind `5`.
+/// Light for bosses: chooses the light map textures of a model, using command kind
+/// `5`.
 ///
 /// Four descriptors (`r13-0x7BA8..0x7B90`) are registered before the walk;
 /// the traversal and the kind-`5` submission are identical to
@@ -1110,7 +1113,8 @@ pub unsafe fn d_game_com_set_soft_light_boss(param_1: u32, param_2: u32) {
 // 0x800B4170
 // ---------------------------------------------------------------------------
 
-/// Publishes the current effect list with command kind `4`.
+/// Light for enemies: chooses the light map textures of a model, using command
+/// kind `4`.
 ///
 /// Six descriptors (`r13-0x7B88..0x7B60`) are registered before the walk;
 /// the traversal and the kind-`4` submission are identical to
@@ -1183,7 +1187,8 @@ pub unsafe fn d_game_com_set_soft_light_enemy(param_1: u32, param_2: u32) {
 // 0x800B42B0
 // ---------------------------------------------------------------------------
 
-/// Publishes the current effect list with command kind `2`.
+/// Light for map objects: chooses the light map textures of a model, using command
+/// kind `2`.
 ///
 /// Four descriptors (`r13-0x7B58..0x7B40`) are registered before the walk;
 /// the traversal and the kind-`2` submission are identical to
@@ -2279,7 +2284,8 @@ pub unsafe fn d_game_com_rnd() {
 // 0x800B53A0
 // ---------------------------------------------------------------------------
 
-/// Raises one slot record to priority `0x200`, or `0x600` when it is loaded.
+/// Is the "back" button pressed on controller `param`? Asks for button mask
+/// `0x200`, or `0x600` when `+0x10` of the connect object is not zero.
 ///
 /// The slot table behind `r13-0x5658` is indexed by `index`; when the pointed
 /// record's `+0x10` word is zero the record is only brought up to `0x200`,

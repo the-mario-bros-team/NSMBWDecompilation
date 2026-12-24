@@ -4750,7 +4750,7 @@ const FN_800EA540: usize = 0x800E_A540;
 // 0x800E1F80 - band selection shared by the 0x800E24B0 family
 // ---------------------------------------------------------------------------
 
-/// Selects the drawing band for one sprite and forwards the decision.
+/// Awards score or lives for one event, chosen by its kind, at a position.
 ///
 /// `-1` leaves everything alone. `5` takes the short path: the band object is
 /// bound with `0x800B35B0` and the blend word is derived from `param_5`. Any
@@ -9522,7 +9522,8 @@ pub unsafe fn init_anim_transform_800e3280(this: usize) -> usize {
 // 0x800E3BA0 - sprite slot reset and mask rebuild
 // ---------------------------------------------------------------------------
 
-/// Resets the eight sprite slot blocks and rebuilds the 64-bit mask.
+/// Switch flags of the course: resets the eight slot blocks and rebuilds the
+/// 64-bit flag mask.
 ///
 /// The incoming pair (`r3:r4`) supplies the object (high word) and a mode flag
 /// (low word). When the flag is set, [`d_switch_flag_mng_clear_time`] runs and eight slot blocks
@@ -15481,7 +15482,8 @@ pub unsafe fn d_wm_actor_destroy(param_1: u32, param_2: i32) -> u32 {
 // 0x800F2AF0 - fill one descriptor record
 // ---------------------------------------------------------------------------
 
-/// Fills one 0x54-byte descriptor record.
+/// Fills one world-map point record (`0x54` bytes): name, position and one word at
+/// `+0x4C`.
 ///
 /// The name is copied into `+4` by `0x802E19F8` with length/mode `5`; the three
 /// floats of the part record go to `+0xC`, `+0x10`, `+0x14` and the caller's
@@ -22300,7 +22302,8 @@ pub unsafe fn d_wm_enemy_is_hit_to_move_player(param_1: u32) -> u32 {
 // 0x800F8F70 - sheet completion step
 // ---------------------------------------------------------------------------
 
-/// Runs the completion step of one sheet.
+/// Contact between the player and a map enemy: when it touches, starts what
+/// follows.
 ///
 /// The vtable slot `+0xBC` is the sheet's own "finished" answer and
 /// [`d_wm_enemy_is_hit_to_move_player`] the timeout test. When either reports a hit the `+0x6E4`
@@ -25518,8 +25521,7 @@ pub unsafe fn d_wm_lib_is_course_failed(param_1: u32, param_2: u32, param_3: u32
 // 0x800FB350 / 0x800FB380 - read and write the selected message id
 // ---------------------------------------------------------------------------
 
-/// Returns the message id stored at `row[*(u8*)0x8042A24D]` of the current
-/// progress block.
+/// Kind of Toad House at the current world's start point.
 ///
 /// The body resolves the block with `0x800E0380(*(u32*)0x8042A040, -1)` and
 /// then reads `0x800CE250(block, *(u8*)0x8042A24D)`, i.e. the byte at
@@ -25566,7 +25568,7 @@ pub unsafe fn d_wm_lib_get_start_point_kinoko_house_kind_num() -> u32 {
     )
 }
 
-/// Stores `param_1` at the same position [`d_wm_lib_get_start_point_kinoko_house_kind_num`] reads.
+/// Sets the kind of Toad House at the current world's start point.
 ///
 /// # Original
 /// - Ghidra: `FUN_800fb380` at `0x800FB380` (64 bytes)
@@ -25607,7 +25609,7 @@ pub unsafe fn d_wm_lib_set_start_point_kinoko_house_kind_num(param_1: u32) {
 // 0x800FB3C0 / 0x800FB410 / 0x800FB460 - three "id is one of two" predicates
 // ---------------------------------------------------------------------------
 
-/// Returns `1` when the message id is `1` or `4`, else `0`.
+/// Is the Toad House at the world's start point the star one (kind `1` or `4`)?
 ///
 /// # Original
 /// - Ghidra: `FUN_800fb3c0` at `0x800FB3C0` (80 bytes)
@@ -25643,7 +25645,7 @@ pub unsafe fn d_wm_lib_is_start_point_kinoko_house_star() -> u32 {
     }
 }
 
-/// Returns `1` when the message id is `3` or `6`, else `0`.
+/// Is the Toad House at the world's start point the 1-Up one (kind `3` or `6`)?
 ///
 /// # Original
 /// - Ghidra: `FUN_800fb410` at `0x800FB410` (80 bytes)
@@ -25675,7 +25677,7 @@ pub unsafe fn d_wm_lib_is_start_point_kinoko_house1up() -> u32 {
     }
 }
 
-/// Returns `1` when the message id is `2` or `5`, else `0`.
+/// Is the Toad House at the world's start point the red one (kind `2` or `5`)?
 ///
 /// # Original
 /// - Ghidra: `FUN_800fb460` at `0x800FB460` (80 bytes)
@@ -26184,7 +26186,8 @@ const W289_SDA_542B_BYTE: usize = SDA_BASE - 0x542B;
 const W289_SDA_542C_BYTE: usize = SDA_BASE - 0x542C;
 const W289_SDA_542D_BYTE: usize = SDA_BASE - 0x542D;
 
-/// Resets the ten caption slots and clears the text-context cursor.
+/// World-map work after a Game Over: restores all Toad Houses and resets the
+/// related words.
 ///
 /// The body first propagates the `0x8042A259` byte into `0x8042A258` when the
 /// former is non-zero, resets all ten caption slots through [`d_wm_lib_proc_restore_all_kinoko_house`],
@@ -27475,7 +27478,8 @@ pub unsafe fn check_course_first_clear_800fcb50() -> u32 {
 // 0x800FCCA0 - re-roll one slot's style
 // ---------------------------------------------------------------------------
 
-/// Re-rolls the style byte of slot `param_1` when the slot is marked `'*'`.
+/// Picks the course of the next Toad rescue for world `param_1`, only when the
+/// world has none (`42`).
 ///
 /// The scan is a `do`/`while` over the slot ordinals, not a `while`: the body
 /// always runs once (`0x800FCE60` has already returned a positive count when
@@ -27484,7 +27488,7 @@ pub unsafe fn check_course_first_clear_800fcb50() -> u32 {
 /// byte and from the context's `+0x54` "no slot" word.
 ///
 /// The two finishing arms differ only in the `+0x39F` write: when the scan ran
-/// into `+0x54`, both style bytes become `'*'` (`0x2A`), which retires the
+/// into `+0x54`, both bytes become `42` (`0x2A`), which retires the
 /// slot; otherwise the previous style is shifted into `+0x39F` and the new one
 /// lands in `+0x395`. Both arms clear `+0x3A9` first.
 ///
@@ -27519,7 +27523,7 @@ pub unsafe fn check_course_first_clear_800fcb50() -> u32 {
 /// `r13 - 0x573C` must be initialised.
 ///
 /// # Confidence
-/// high - every branch and every offset is literal; only the "style byte"
+/// high - every branch and every offset is literal; only the "rescue course byte"
 /// naming of `+0x395`/`+0x39F` is `// inferred:`.
 pub unsafe fn d_wm_lib_select_kinopio_game_course(param_1: u32) -> u32 {
     let index = (param_1 & 0xFF) as usize;
@@ -36993,7 +36997,8 @@ pub unsafe fn find_payload_by_value_800f9c50(kind: u32, wanted: u32) -> u32 {
     }
 }
 
-/// Reports whether any of the ten progress shells answers one of the seven keys.
+/// Has a Toad House been used? Looks through the ten worlds for any of seven kinds
+/// of house.
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row and no export file for `0x800FBDE0`.
