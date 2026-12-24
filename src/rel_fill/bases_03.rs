@@ -6075,14 +6075,70 @@ pub unsafe fn step_through_8005c930_8065ac70(this: usize) -> u32 {
 ///
 /// # Original (untabled)
 /// - Address: `0x8065ACE0` (`d_basesNP`), 480 bytes.
-pub unsafe fn call_slot_807e699c_8065ace0(this: usize) -> u32 {
-    let field_360 = read_u32(this + 0x360);
-    if field_360 <= 8 {
-        let method = read_u32(((field_360 << 2).wrapping_add(platform::rel(0x807E_699Cu32))) as usize) as usize;
-        let result = call3(method, this as u32, method as u32, field_360);
-        return result;
+pub unsafe fn call_slot_807e699c_8065ace0(this: usize) {
+    // A `switch` on the step word at `+0x360` (jump table `0x807E699C`).
+    let actor = this as u32;
+    let step = read_u32(this + 0x360);
+    let advance = || write_u32(this + 0x360, read_u32(this + 0x360).wrapping_add(1));
+    let message_done = |wanted| call2(0x8005_CCD0, read_u32(0x8042_9C94), wanted) != 0;
+    match step {
+        1 => {
+            if message_done(2) {
+                advance();
+            }
+        }
+        2 => {
+            let flags = read_u32(this + 0x3E0);
+            if flags & 1 != 0 {
+                write_u32(this + 0x360, step + 1);
+                write_u32(this + 0x3E0, flags & !1);
+            }
+        }
+        3 => {
+            if message_done(3) {
+                call2(0x8019_C250, read_u32(0x8042_A4A8), 0);
+                write_u32(this + 0x3D0, u32::MAX);
+                advance();
+            }
+        }
+        4 => {
+            if (read_u32(this + 0x3D0) as i32) >= 260 {
+                write_u8(read_u32(0x8042_A328) as usize + 0x44C, 1);
+                call1(0x8001_CDB0, actor);
+                advance();
+            }
+        }
+        5 => {
+            if read_u32(read_u32(0x8042_A328) as usize + 0x444) == 0 {
+                write_u32(this + 0x3D0, u32::MAX);
+                write_u32(this + 0x360, step + 1);
+            }
+        }
+        6 => {
+            if (read_u32(this + 0x3D0) as i32) >= 1 {
+                let found = call1(0x8016_2D00, read_u32(this + 0x3D8));
+                write_u32(found as usize + 0x380, 3);
+                let method = read_u32(read_u32(found as usize + 0x60) as usize + 0xD4);
+                call2(method as usize, found, 0x8035_8804);
+                advance();
+            }
+        }
+        7 => {
+            if message_done(4) {
+                write_u32(this + 0x3D0, u32::MAX);
+                advance();
+            }
+        }
+        8 => {
+            if (read_u32(this + 0x3D0) as i32) >= 200 {
+                if call2(0x8001_CE60, actor, 0) == 0 {
+                    call4(0x8010_2260, 3, 0, 0, 5);
+                }
+                advance();
+            }
+        }
+        _ => {}
     }
-    this as u32
 }
 
 /// Does nothing.

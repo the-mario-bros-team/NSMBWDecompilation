@@ -61857,7 +61857,8 @@ unsafe fn n_8065ace0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::bases_03::call_slot_807e699c_8065ace0(gprs[3] as usize) as u32
+        nsmbw::rel_fill::bases_03::call_slot_807e699c_8065ace0(gprs[3] as usize);
+        0
     })
 }
 
@@ -64891,7 +64892,8 @@ unsafe fn n_8066e8f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::bases_04::call_slot_807e98b8_8066e8f0(gprs[3] as usize) as u32
+        nsmbw::rel_fill::bases_04::call_slot_807e98b8_8066e8f0(gprs[3] as usize);
+        0
     })
 }
 
@@ -100757,7 +100759,8 @@ unsafe fn n_80744320(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::rel_fill::bases_09::call_slot_8081048c_80744320(gprs[3] as usize) as u32
+        nsmbw::rel_fill::bases_09::call_slot_8081048c_80744320(gprs[3] as usize);
+        0
     })
 }
 
@@ -200576,7 +200579,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x8065_A9A0, 2, 0x5A8B0, n_8065a9a0, Kind::Void),
     (0x8065_AC60, 2, 0x5AB70, n_8065ac60, Kind::Void),
     (0x8065_AC70, 2, 0x5AB80, n_8065ac70, Kind::Word),
-    (0x8065_ACE0, 2, 0x5ABF0, n_8065ace0, Kind::Word),
+    (0x8065_ACE0, 2, 0x5ABF0, n_8065ace0, Kind::Void),
     (0x8065_AEC0, 2, 0x5ADD0, n_8065aec0, Kind::Void),
     (0x8065_AED0, 2, 0x5ADE0, n_8065aed0, Kind::Word),
     (0x8065_AEE0, 2, 0x5ADF0, n_8065aee0, Kind::Word),
@@ -200821,7 +200824,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x8066_E850, 2, 0x6E760, n_8066e850, Kind::Word),
     (0x8066_E880, 2, 0x6E790, n_8066e880, Kind::Word),
     (0x8066_E8E0, 2, 0x6E7F0, n_8066e8e0, Kind::Void),
-    (0x8066_E8F0, 2, 0x6E800, n_8066e8f0, Kind::Word),
+    (0x8066_E8F0, 2, 0x6E800, n_8066e8f0, Kind::Void),
     (0x8066_EF60, 2, 0x6EE70, n_8066ef60, Kind::Void),
     (0x8066_F310, 2, 0x6F220, n_8066f310, Kind::Word),
     (0x8066_F330, 2, 0x6F240, n_8066f330, Kind::Void),
@@ -203711,7 +203714,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x8074_4080, 2, 0x143F90, n_80744080, Kind::Void),
     (0x8074_42B0, 2, 0x1441C0, n_807442b0, Kind::Word),
     (0x8074_4310, 2, 0x144220, n_80744310, Kind::Void),
-    (0x8074_4320, 2, 0x144230, n_80744320, Kind::Word),
+    (0x8074_4320, 2, 0x144230, n_80744320, Kind::Void),
     (0x8074_4500, 2, 0x144410, n_80744500, Kind::Word),
     (0x8074_4510, 2, 0x144420, n_80744510, Kind::Void),
     (0x8074_4570, 2, 0x144480, n_80744570, Kind::Word),
