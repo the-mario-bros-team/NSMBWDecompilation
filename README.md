@@ -8,84 +8,157 @@ is reconstructed from the binary, with its Ghidra evidence cited.
 
 ## Progress
 
-**Phase 1.4’s listing audit is complete.** All 6,816 bodies in the current
-medium- and low-confidence inventory are settled. The seeded 1-1 lockstep replay
-matched all 98 RAM hashes, with 12,664 successful validations and zero failures.
-[Phase 1.4 audit and replay results](https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/a3bc0ebc8c116a8f31a165fe888beead164fa573/docs/rust-plan/audit-final.md)
+**Decompilation and native Rust port** `██████▏░░░` **≈61%**
 
-**Hook wiring is done: 22,995 Rust bodies run in the seeded 1-1 gate with zero
-lockstep failures.** Every tabled body registers by default (10,527 generated
-`main.dol` adapters plus 9,972 REL) except 108 documented exclusions, and
-2,569 untabled Phase 1.5 bodies are switched in. The ones left out, mostly
-system bodies the gate cannot run and bodies whose results still differ, are
-listed with their reasons. The gate matched all 98 RAM hashes and validated
-394,335 calls at the default 256 budget on the gated set (25,749 at budget 8
-on the full merged set).
-[Gate checkpoint](https://github.com/the-mario-bros-team/NSMBWDecompilation/commit/5c3c665)
+Rust checkpoint [December 24, 2026 · `rust-guest-memory`][snapshot]
 
-**Phase 1.5’s candidate lists are complete at 1,601 of 1,601.** The
-checkpoint adds 1,155 untabled Rust function addresses across the candidate lists,
-pointer tables, and data-referenced sweeps. The `main.dol` data sweep reports
-zero start-like targets without a body.
-[Phase 1.5 checkpoint](https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/85f1e213b9ea1babad2e730a0aa6eeead1aefc2c)
+The [World 1-1 replay][gate] switched in **36,162 Rust functions**.
+Of the 32,042 checks, **30,563 passed**, **0 failed** and **1,479 were inconclusive**.
 
-**Phase 4 is at an estimated 15% implementation.** Native U8, BRRES, BRLYT,
-and BRSTM readers passed offline checks. [Phase 4 checkpoint](https://github.com/the-mario-bros-team/NSMBWDecompilation/commit/0b8f6513c330cfe86f0c9c6712f68a6e45b75877)
+**Next milestone** — finish playing every course with the Rust functions checked,
+using the game's Super Guide recordings, and fix what the function-by-function test
+found. The all-Rust mode now plays World 1-1 to the end: 421 s against 373 s for the
+interpreter. It has not been tried at 60 fps in a window.
 
-**Phase 3 is at an estimated 90% implementation.** The offline integration
-gates passed. Live E1 gameplay verification awaits the Phase 2 baseline.
-[Offline checkpoint](https://github.com/the-mario-bros-team/NSMBWDecompilation/commit/0def32f37cc838eb054988d6206ac5249d5366e0)
+### Port milestones
 
-```text
-Overall Decompilation & Native Rust Port (Phases 0-4)
-[███████████░░░░░░░░░]  55%  (estimate weighted by planned sessions per phase)
-Estimated time remaining: ~66–165 planned sessions (~1.1–5.5 months at 1–2 sessions/day)
-Last updated: 2026-12-13 (refreshed every other active day)
+| Phase | Progress | Latest checkpoint |
+|---|---|---|
+| 0 · Rust execution | `██████████` 100% | Rust and PowerPC results can be compared call by call. |
+| 1 · Names and types | `████████░░` ≈80% | Every function has Rust and a name, and raw memory offsets are down 97%. Many names and layouts are still unproven. |
+| 2 · Game verification | `███▊░░░░░░` 37.6% | 13,618 / 36,238 functions run in levels and compared with the original, up from 8,517. |
+| **3 · Native engine** | `█████████░` **≈90%** | Offline tests passed. Live comparisons await the Phase 2 playthrough. |
+| 4 · Native data | `█▌░░░░░░░░` ≈15% | [U8, BRRES, BRLYT and BRSTM readers][data] passed offline tests, and more file readers have unit tests. Live objects still use Wii memory. |
 
-Key Milestones
-  Tabled transcriptions  [████████████████████]  99.99% (20,250 / 20,252, with 2 documented deferrals)
-  Phase 1.5 first pool   [████████████████████] 100.0%  (560 / 560 standard-prologue candidates transcribed)
-  Phase 1.5 all lists    [████████████████████] 100.0%  (1,601 / 1,601 accounted for, 1,427 with their own Rust bodies)
-  Phase 1.5 data sweep   [████████████████████] 100.0%  (1,115 Rust bodies added, 0 start-like targets without a body)
-  Switched & lockstep    [████████████████████]  99.5%  (22,995 / 23,139 switched incl. untabled, 98/98 seeded 1-1 hashes, 0 failed)
-  Phase 1.5 switched     [████████████████████]  98.5%  (2,569 / 2,609 untabled bodies switched, 40 left out with reasons)
-  Switch-ready adapters  [████████████████████] 100.0%  (5,495 / 5,495 tabled bodies have native adapters)
+≈ marks an estimate. The overall figure weights phases by [planned sessions][plan].
+Phase 2 uses the function count from its own course and scene sweep.
 
-Per-Phase Progress
-  Phase 0  Runnable Rust & Lockstep   [████████████████████] 100%  complete
-  Phase 1  Names, Types & Rust Bodies [█████████████░░░░░░░]  65%  estimated, 124 actor layouts, hook wiring done (22,661 bodies gated), typing in progress
-  Phase 1.4 audit coverage            [████████████████████] 100.0%  (6,816 / 6,816 in the current audit inventory)
-  Phase 2  Full-Game Verification     [██████░░░░░░░░░░░░░░]  32%  4,805 / 15,039 bodies checked across 147 courses and 27 scenes
-  Phase 3  Replace Wii Engine Layers  [██████████████████░░]  90%  estimated, offline save, audio, GX and SDK gates verified
-  Phase 4  Native Data (No Emulator)  [███░░░░░░░░░░░░░░░░░]  15%  estimated, native asset readers verified offline
+### Verification checkpoints
 
-Work by AI (462 non-merge commits on rust-guest-memory through a15cc0c)
-  Claude                         [██████████░░░░░░░░░░]  51.1%  236 (196 Opus 5.5, 12 Fable 5.2, 28 Beam Contributor)
-  Deepseek                       [████████░░░░░░░░░░░░]  38.5%  178 (all WitherBlitz's AI)
-  Codex                          [█░░░░░░░░░░░░░░░░░░░]   3.7%   17
-  Ral's AI (model unknown)       [█░░░░░░░░░░░░░░░░░░░]   2.8%   13
-  WitherBlitz (model unrecorded) [░░░░░░░░░░░░░░░░░░░░]   2.4%   11
-  Gemini                         [░░░░░░░░░░░░░░░░░░░░]   1.5%    7
+| Verification | Progress | Count | Latest change |
+|---|---|---:|---|
+| [World 1-1 checks passed][gate] | `█████████▌` 95.38% | 30,563 / 32,042 | No failures; unchanged by the newest code. |
+| [Main-program cases closed][main-left] | `█████▍░░░░` 53.41% | 235 / 440 | Not re-measured since December 18. |
+| [Function-by-function test][difftest] | `█████████▍` 93.31% | 33,873 / 36,302 | New. 1,662 differed on some input, not all reachable in play; 62 of them fixed since, not re-tested. |
+| Courses played with the Rust checked | `████████▊░` 86.96% | 60 / 69 | New. Differences and crashes found are being fixed. |
 
-Work by Owner's AI (commits / lines added)
-  WitherBlitz's AI   [███████████████████░]  97.2%  (449 commits, 3,438,812 lines added, 95.1% of lines)
-  Ral's AI           [█░░░░░░░░░░░░░░░░░░░]   2.8%  ( 13 commits,   176,265 lines added,  4.9% of lines)
-```
+Changes are relative to the [previous replay][previous]. The second bar tracks
+the [original list of main-program cases][baseline] across all test runs.
 
-> The contribution totals use `rust-guest-memory` at `a15cc0c`; the two untagged commits since `a3bc0ebc` (`a2c5356`, `a939197`) are counted as WitherBlitz (model unrecorded). The Phase 1.4 audit uses [`rust-guest-memory` at `a3bc0ebc`](https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/a3bc0ebc8c116a8f31a165fe888beead164fa573). Four bodies from the original 6,820-body audit inventory were promoted to high confidence and retain their verdicts. The seeded replay had 496 inconclusive calls. [Audit and replay details](https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/a3bc0ebc8c116a8f31a165fe888beead164fa573/docs/rust-plan/audit-final.md)
-> Switch-ready adapters counts the 5,495 tabled `main.dol` bodies that had a Rust body but no adapter at `a3bc0ebc`; `crates/native-hooks/src/generated.rs` now carries 10,527 main and 9,972 REL adapters. [Switch commit](https://github.com/the-mario-bros-team/NSMBWDecompilation/commit/a2c5356fc45d1d195cc4a139383db371a1cefbdc)
-> Switched & lockstep and Phase 1.5 switched use the seeded 1-1 gate: 98/98 RAM hashes, 13,216,297,630 instructions, 22,995 bodies switched (10,527 generated main + 9,972 REL adapters and 2,569 gated untabled bodies, minus the 108 documented `EXCLUDED` exclusions in `crates/native-hooks/src/lib.rs`), 0 failed. Bodies left out, with reasons: [Main left out](https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/5c3c665/docs/rust-plan/main-bodies-left-out.tsv) · [Phase 1.5 left out](https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/5c3c665/docs/rust-plan/phase15-left-out.tsv)
-> Tabled bodies register by default except the 108 documented `EXCLUDED` bodies in `crates/native-hooks/src/lib.rs` (never-returns, `asm!`-only stubs, hardware polls and checker artefacts); `NSMBW_RUST_BODIES_GATED_ONLY=1` restores the gated-only set.
-> Phase 1.5 uses [the sweep checkpoint at `85f1e21`](https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/85f1e213b9ea1babad2e730a0aa6eeead1aefc2c). Phase 2 uses [the measured baseline at `2a6a096c`](https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/2a6a096ca1b5cd14eec1bb0c18052b66686bbbac). Phase 3 uses [the engine checkpoint at `0def32f`](https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/0def32f37cc838eb054988d6206ac5249d5366e0). Phase 4 uses [the native asset checkpoint at `0b8f651`](https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/0b8f6513c330cfe86f0c9c6712f68a6e45b75877).
-> Moving live subsystems off guest memory depends on verifying their Rust callers. [Phase 4 plan](https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/0b8f6513c330cfe86f0c9c6712f68a6e45b75877/docs/RUST_PLAN.md#phase-4-native-data-no-emulated-wii)
-> The implemented paths, integration gates, and full Phase 3 claim are recorded in the project notes. [Port plan](https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/0def32f37cc838eb054988d6206ac5249d5366e0/docs/RUST_PLAN.md#phase-3-integration-checkpoints) · [Handoff](https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/a3bc0ebc/CONTEXT.md#holding)
-> The weighted estimate uses the midpoints of the planned session ranges. The remaining sessions use the outstanding share of each planned range.
->
-> The three candidate lists include 560 standard-prologue functions, 348 leaf stubs, and 519 unreferenced starts with their own Rust bodies. The remaining 174 entries are 173 audited interior returns and one label covered by its enclosing body. [Candidate lists and evidence](https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/85f1e21/docs/rust-plan/phase15)
-> The public checkpoint counts 1,155 new Rust function addresses since `494eba2`. The two data sweeps account for 909 and 206 of them. The other 40 are three candidate-list bodies and 37 pointer-table leaves. [Sweep notes](https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/85f1e21/docs/rust-plan/phase15/closure.md) · [Classified data targets](https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/85f1e21/docs/rust-plan/phase15/data-interior.md)
->
-> Deepseek's total includes 153 commits authored as DeepSeek V4.1, 11 historical commits credited to Deepseek by WitherBlitz, and 14 commits from the documented Phase 1.4 R1 through gate checkpoint.
-> WitherBlitz's owner total includes nine commits with no recorded model. Ral's 13 commits are identified by owner in the handoff.
+### Engine systems
+
+The [December 6 checkpoint][tests] passed 718 engine tests. The [integration plan][engine]
+lists the gameplay checks to run once the Phase 2 recording is ready.
+
+| System | Verified offline | Next gameplay check |
+|---|---|---|
+| **Graphics · GX / NW4R** | [138 GX tests][tests] passed. Models and layouts matched reference color and depth. | Compare draw commands and frame output across scenes. |
+| **Vulkan renderer** (Rust + [ash 0.38][ash]) | [105 Vulkan GX tests][tests] passed. Khronos validation passed for the model and layout test. | Compare rendered frames against the same replay on Vulkan. |
+| **Direct3D 11 and 12** | [Three model and animation tests][d3d] passed on each backend. | Check both backends against the reference frames. |
+| **Audio · AX / NW4R** | PCM and ADPCM loops matched samples and interrupt timing. | Compare the full audio stream through loops and effects. |
+| **Disc and saves** | Tests read disc files and resumed a save from a checkpoint. | Save, reload and compare the resulting files. |
+| **OS and memory** | Scheduler, alarm, message queue and heap tests passed. | Check wake order, interrupts and allocations. |
+| **Math and runtime** | Matrix, vector, string and memory operations passed isolated tests. | Compare return values, RAM writes and timing at game call sites. |
+
+### Rust hooks by system
+
+A hook lets the port call a Rust function in place of the PowerPC original.
+These bars group [translated functions](ledger/functions.csv) by module and
+count addresses in the [default hook set][hooks], including REL modules when
+they load. A hook can be available even if the replay never calls it.
+
+| System | Hook coverage | Matched / translated | Unmatched |
+|---|---|---:|---:|
+| Engine and display | `█████████▉` 99.06% | 1,058 / 1,068 | 10 |
+| Graphics and geometry | `█████████▉` 98.74% | 393 / 398 | 5 |
+| Menus, HUD and layouts | `█████████▉` 98.80% | 903 / 914 | 11 |
+| Audio and sequencing | `█████████▋` 96.37% | 638 / 662 | 24 |
+| Resources and archives | `█████████▉` 99.66% | 1,445 / 1,450 | 5 |
+| Runtime and input | `█████████▋` 95.67% | 2,430 / 2,540 | 110 |
+| Boot | `████████▏░` 81.82% | 9 / 11 | 2 |
+| Gameplay | `█████████▉` 99.95% | 13,200 / 13,207 | 7 |
+| **All systems** | `█████████▉` 99.14% | 20,076 / 20,250 | 174 |
+
+<details>
+<summary>Function milestones and replay history</summary>
+
+| Milestone | Progress | Evidence |
+|---|---|---|
+| [Tabled functions](docs/COVERAGE_FINAL.md) | `█████████▉` 99.99% | 20,250 / 20,252 translated, with two documented deferrals. |
+| [REL ownership][owners] | `█████████▉` 99.62% | 7,620 / 7,649 previously unassigned functions placed, 29 remaining. |
+| [Phase 1.4 audit][audit] | `██████████` 100% | 6,816 / 6,816 medium- and low-confidence functions reviewed. |
+| [Phase 1.5 candidates][candidates] | `██████████` 100% | 1,601 / 1,601 classified, including all 560 standard-prologue candidates. |
+| [Data sweep][closure] | `██████████` 100% | 1,115 Rust functions added. No candidate starts remain without a body. |
+| REL functions with no body | `██████████` 100% | 12,582 / 12,582 written on December 23; most have not run yet. |
+| Functions named | `██████████` 100% | None is named only by its address; 10,426 names are read from bodies and unproven. |
+| [Native adapters][adapters] | `██████████` 100% | All 5,495 previously missing `main.dol` adapters added. |
+| [World 1-1 RAM hashes][seeded] | `██████████` 100% | 98 / 98 matched in the December 10 replay. |
+
+The [December 10 replay][seeded] switched in 20,092 tabled and 2,569 untabled
+functions. It validated 394,335 calls with zero failures and 13,605 inconclusive.
+The [exclusion list][hooks] now contains 64 addresses. The checker skips
+[SRAM initialization][sram] because it cannot reproduce the hardware transfer.
+See the remaining [main program][main-left] and [untabled][untabled-left] cases.
+
+Of the 1,601 candidates, 1,427 have their own Rust bodies, 173 are interior
+returns and one is a label inside another function. The [sweep checkpoint][closure]
+added 1,155 addresses in total, including 37 pointer-table leaves and three
+candidate-list functions.
+
+The [session ranges][plan] imply roughly 58–144 sessions remaining, or about
+1–5 months at one or two sessions a day. The later phases are the least certain.
+
+</details>
+
+<details>
+<summary>Contributions by AI and owner · 486 non-merge commits through <code>f5dbdda</code></summary>
+
+| AI | Share of commits | Commits | Attribution |
+|---|---|---:|---|
+| Claude | `█████▎░░░░` 53.1% | 258 | 200 Opus 5.5, 12 Fable 5.2, 30 Beam Contributor, 16 from [handoff notes][handoffs] |
+| DeepSeek | `███▋░░░░░░` 36.6% | 178 | 153 V4.1, 11 historical credits, 14 audit and gate commits |
+| Codex | `▍░░░░░░░░░` 3.5% | 17 | WitherBlitz's AI |
+| Ral's AI | `▎░░░░░░░░░` 2.9% | 14 | Model unknown |
+| WitherBlitz's AI | `▎░░░░░░░░░` 2.5% | 12 | Model unrecorded, including `fb792dd` |
+| Gemini | `▏░░░░░░░░░` 1.4% | 7 | WitherBlitz's AI |
+
+| Owner | Share of commits | Commits | Lines added |
+|---|---|---:|---:|
+| WitherBlitz | `█████████▊` 97.1% | 472 | 3,467,330 (95.2%) |
+| Ral | `▎░░░░░░░░░` 2.9% | 14 | 176,266 (4.8%) |
+
+These totals extend the [previous count][prior-credits] through [`f5dbdda`][credits]
+on `rust-guest-memory`. New credits use commit trailers, the [port plan][plan]
+and named handoff entries. Commits without attribution stay with the owner.
+
+</details>
+
+[snapshot]: https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/b8cd6486fff3794816963c709ceb9433670c6957
+[gate]: https://github.com/the-mario-bros-team/NSMBWDecompilation/commit/b8cd6486fff3794816963c709ceb9433670c6957
+[previous]: https://github.com/the-mario-bros-team/NSMBWDecompilation/commit/b595ecf8d3cf1c2461e316ecc8cefc8b4b0a1634
+[difftest]: https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/b8cd6486fff3794816963c709ceb9433670c6957/crates/diff-test
+[baseline]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/5c3c66576bc41cba434ecc61a401b7e1c3536e06/docs/rust-plan/main-bodies-left-out.tsv
+[sram]: https://github.com/the-mario-bros-team/NSMBWDecompilation/commit/ec4e4cbb4618637791e1c9246a5a15520a86a0d8
+[layouts]: https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/8510673a8a8d25f28178c91a2ced85c598bb9cfb/layouts/actor
+[sweep]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/8510673a8a8d25f28178c91a2ced85c598bb9cfb/CONTEXT.md#L152-L158
+[data]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/8510673a8a8d25f28178c91a2ced85c598bb9cfb/docs/RUST_PLAN.md#phase-4-native-data-no-emulated-wii
+[plan]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/8510673a8a8d25f28178c91a2ced85c598bb9cfb/docs/RUST_PLAN.md#rough-size
+[tests]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/8510673a8a8d25f28178c91a2ced85c598bb9cfb/CONTEXT.md#L708-L728
+[engine]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/8510673a8a8d25f28178c91a2ced85c598bb9cfb/docs/RUST_PLAN.md#phase-3-integration-checkpoints
+[ash]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/8510673a8a8d25f28178c91a2ced85c598bb9cfb/crates/vk-render/Cargo.toml#L6-L10
+[d3d]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/8510673a8a8d25f28178c91a2ced85c598bb9cfb/docs/RUST_PLAN.md#L2874
+[hooks]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/8510673a8a8d25f28178c91a2ced85c598bb9cfb/crates/native-hooks/src/lib.rs#L17046-L17205
+[owners]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/8510673a8a8d25f28178c91a2ced85c598bb9cfb/CONTEXT.md#L112-L149
+[audit]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/8510673a8a8d25f28178c91a2ced85c598bb9cfb/docs/rust-plan/audit-final.md
+[candidates]: https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/8510673a8a8d25f28178c91a2ced85c598bb9cfb/docs/rust-plan/phase15
+[closure]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/8510673a8a8d25f28178c91a2ced85c598bb9cfb/docs/rust-plan/phase15/closure.md
+[adapters]: https://github.com/the-mario-bros-team/NSMBWDecompilation/commit/a2c5356fc45d1d195cc4a139383db371a1cefbdc
+[seeded]: https://github.com/the-mario-bros-team/NSMBWDecompilation/commit/5c3c66576bc41cba434ecc61a401b7e1c3536e06
+[main-left]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/8510673a8a8d25f28178c91a2ced85c598bb9cfb/docs/rust-plan/main-bodies-left-out.tsv
+[untabled-left]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/8510673a8a8d25f28178c91a2ced85c598bb9cfb/docs/rust-plan/phase15-left-out.tsv
+[prior-credits]: https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/a15cc0c769e8f7e5e89ff3e801db388a3eb548ee
+[credits]: https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/f5dbddaa2839038b09dbeced4b91ae4c127b3b43
+[handoffs]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/f5dbddaa2839038b09dbeced4b91ae4c127b3b43/CONTEXT.md#L315-L578
 
 ## New here?
 
