@@ -488,3 +488,71 @@ pub unsafe fn step_water_coin_bob_80a46200(this: usize) {
     crate::platform::in_frame(crate::platform::rel(0x80A4_6180u32), || integrate_water_tilt_80a46180(this));
     DaEnCoinWater::at(this).set_unk_ad4(Unk80429D40::at(manager as usize).unk_2c());
 }
+
+/// State `Wait`, entry: does nothing.
+///
+/// # Original
+/// - Address: `0x80A463C0` (`d_enemiesNP`), 4 bytes.
+/// - Listing: `tools/disasm-ppc.js`.
+///
+/// # Safety
+/// `this` must be a live actor of this class.
+///
+/// # Confidence
+/// high - read from the listing; not proven by a run.
+pub unsafe fn da_en_coin_water_initialize_state_wait(_this: usize) {
+}
+
+/// State `Wait`, every frame: tail call of `0x80A46330`.
+///
+/// # Original
+/// - Address: `0x80A463E0` (`d_enemiesNP`), 4 bytes.
+/// - Listing: `tools/disasm-ppc.js`.
+///
+/// # Safety
+/// `this` must be a live actor of this class.
+///
+/// # Confidence
+/// high - read from the listing; not proven by a run.
+pub unsafe fn da_en_coin_water_execute_state_wait(this: usize) {
+    collect_coin_water_80a46330(this);
+}
+
+/// State `Wait`, leave: does nothing.
+///
+/// # Original
+/// - Address: `0x80A463D0` (`d_enemiesNP`), 4 bytes.
+/// - Listing: `tools/disasm-ppc.js`.
+///
+/// # Safety
+/// `this` must be a live actor of this class.
+///
+/// # Confidence
+/// high - read from the listing; not proven by a run.
+pub unsafe fn da_en_coin_water_finalize_state_wait(_this: usize) {
+}
+
+/// With bit 0 of the word `+0x60C` set, calls `0x800777B0` for the tile at
+/// `(+0x6E8, -(+0x6EC))` on layer `+0x38F` and removes the coin; otherwise steps
+/// the object at `+0x534` (`0x8007F900`).
+///
+/// # Original
+/// - Address: `0x80A46330` (`d_enemiesNP`), 132 bytes.
+/// - Listing: `tools/disasm-ppc.js`.
+///
+/// # Safety
+/// `this` must be a live actor of this class.
+///
+/// # Confidence
+/// high - read from the listing; not proven by a run.
+pub unsafe fn collect_coin_water_80a46330(this: usize) {
+    if crate::platform::read_u32(this + 0x60C) & 1 == 0 {
+        crate::platform::call1(0x8007_F900, (this + 0x534) as u32);
+        return;
+    }
+    let x = crate::platform::read_f32(this + 0x6E8) as i32 as u32 & 0xFFFF;
+    let y = (-crate::platform::read_f32(this + 0x6EC)) as i32 as u32 & 0xFFFF;
+    let layer = u32::from(crate::platform::read_u8(this + 0x38F));
+    crate::platform::call4(0x8007_77B0, crate::platform::read_u32(0x8042_9DD0), x, y, layer);
+    crate::platform::call1(0x8016_2510, this as u32);
+}

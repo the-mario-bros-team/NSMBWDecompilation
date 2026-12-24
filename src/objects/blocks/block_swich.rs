@@ -357,3 +357,90 @@ pub unsafe fn call_interface_slot_24_80a24010(param_1: u32, param_2: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }
+
+/// State `Wait`, entry: does nothing.
+///
+/// # Original
+/// - Address: `0x80A23BF0` (`d_enemiesNP`), 4 bytes.
+/// - Listing: `tools/disasm-ppc.js`.
+///
+/// # Safety
+/// `this` must be a live actor of this class.
+///
+/// # Confidence
+/// high - read from the listing; not proven by a run.
+pub unsafe fn da_en_block_swich_initialize_state_wait(_this: usize) {
+}
+
+/// State `Wait`, every frame: tail call of `0x80A239F0`.
+///
+/// # Original
+/// - Address: `0x80A23C10` (`d_enemiesNP`), 4 bytes.
+/// - Listing: `tools/disasm-ppc.js`.
+///
+/// # Safety
+/// `this` must be a live actor of this class.
+///
+/// # Confidence
+/// high - read from the listing; not proven by a run.
+pub unsafe fn da_en_block_swich_execute_state_wait(this: usize) {
+    bump_swich_block_80a239f0(this);
+}
+
+/// State `Wait`, leave: does nothing.
+///
+/// # Original
+/// - Address: `0x80A23C00` (`d_enemiesNP`), 4 bytes.
+/// - Listing: `tools/disasm-ppc.js`.
+///
+/// # Safety
+/// `this` must be a live actor of this class.
+///
+/// # Confidence
+/// high - read from the listing; not proven by a run.
+pub unsafe fn da_en_block_swich_finalize_state_wait(_this: usize) {
+}
+
+/// Handles a hit while the block waits: when the current state is the one at
+/// `0x80B6F9A8` and `0x800212C0` reports a hit, hands the message for that side
+/// to virtual `+0xD4` and records the bump in `+0x68A`/`+0x689`.
+///
+/// # Original
+/// - Address: `0x80A239F0` (`d_enemiesNP`), 212 bytes.
+/// - Listing: `tools/disasm-ppc.js`.
+///
+/// # Safety
+/// `this` must be a live actor of this class.
+///
+/// # Confidence
+/// high - read from the listing; not proven by a run.
+pub unsafe fn bump_swich_block_80a239f0(this: usize) {
+    let manager = this + 0x394;
+    let get_state = crate::platform::read_u32(crate::platform::read_u32(manager) as usize + 0x28);
+    let current = crate::platform::call1(get_state as usize, manager as u32);
+    let is_same = crate::platform::read_u32(crate::platform::read_u32(current as usize) as usize + 0x14);
+    if crate::platform::call2(is_same as usize, current, crate::platform::rel(0x80B6_F9A8)) == 0 {
+        return;
+    }
+    let mode = crate::platform::call1(0x8002_12C0, this as u32) & 0xFF;
+    if mode == 0 {
+        return;
+    }
+    if mode == 1 {
+        crate::platform::call2(
+            crate::platform::read_u32(crate::platform::read_u32(this + 0x60) as usize + crate::game::vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
+            this as u32,
+            0x8035_2A34,
+        );
+        crate::platform::write_u8(this + 0x68A, 2);
+        crate::platform::write_u8(this + 0x689, 0);
+    } else {
+        crate::platform::call2(
+            crate::platform::read_u32(crate::platform::read_u32(this + 0x60) as usize + crate::game::vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
+            this as u32,
+            0x8035_2A74,
+        );
+        crate::platform::write_u8(this + 0x68A, 1);
+        crate::platform::write_u8(this + 0x689, 1);
+    }
+}

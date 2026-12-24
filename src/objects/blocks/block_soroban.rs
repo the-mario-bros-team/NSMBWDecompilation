@@ -551,3 +551,132 @@ pub unsafe fn call_interface_slot_18_80a220b0(first: u32, second: u32) {
 pub unsafe fn call_interface_slot_24_80a220e0(first: u32, second: u32) {
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }
+
+/// State `Wait`, entry: does nothing.
+///
+/// # Original
+/// - Address: `0x80A21DA0` (`d_enemiesNP`), 4 bytes.
+/// - Listing: `tools/disasm-ppc.js`.
+///
+/// # Safety
+/// `this` must be a live actor of this class.
+///
+/// # Confidence
+/// high - read from the listing; not proven by a run.
+pub unsafe fn da_en_block_soroban_initialize_state_wait(_this: usize) {
+}
+
+/// State `Wait`, every frame: tail call of `0x80A21AA0`.
+///
+/// # Original
+/// - Address: `0x80A21DC0` (`d_enemiesNP`), 4 bytes.
+/// - Listing: `tools/disasm-ppc.js`.
+///
+/// # Safety
+/// `this` must be a live actor of this class.
+///
+/// # Confidence
+/// high - read from the listing; not proven by a run.
+pub unsafe fn da_en_block_soroban_execute_state_wait(this: usize) {
+    bump_soroban_block_80a21aa0(this);
+}
+
+/// State `Wait`, leave: does nothing.
+///
+/// # Original
+/// - Address: `0x80A21DB0` (`d_enemiesNP`), 4 bytes.
+/// - Listing: `tools/disasm-ppc.js`.
+///
+/// # Safety
+/// `this` must be a live actor of this class.
+///
+/// # Confidence
+/// high - read from the listing; not proven by a run.
+pub unsafe fn da_en_block_soroban_finalize_state_wait(_this: usize) {
+}
+
+/// Handles a hit while the block waits, then moves the value of the player's
+/// object (`0x8005F900` of the byte `+0x694`, word `+0x14D4`) one step on: stores
+/// `value + 1` as the frame of the animation at `+0x734` and in the record at
+/// `0x80429D40`, and when the frame changed starts an effect and plays the
+/// sounds for it.
+///
+/// # Original
+/// - Address: `0x80A21AA0` (`d_enemiesNP`), 624 bytes.
+/// - Listing: `tools/disasm-ppc.js`.
+///
+/// # Safety
+/// `this` must be a live actor of this class.
+///
+/// # Confidence
+/// medium - calls, constants and offsets are literal; what the value counts is inferred. Not proven by a run.
+pub unsafe fn bump_soroban_block_80a21aa0(this: usize) {
+    let manager = this + 0x394;
+    let get_state = crate::platform::read_u32(crate::platform::read_u32(manager) as usize + 0x28);
+    let current = crate::platform::call1(get_state as usize, manager as u32);
+    let is_same = crate::platform::read_u32(crate::platform::read_u32(current as usize) as usize + 0x14);
+    if crate::platform::call2(is_same as usize, current, crate::platform::rel(0x80B6_F8E8)) == 0 {
+        return;
+    }
+    let mode = crate::platform::call1(0x8002_12C0, this as u32) & 0xFF;
+    if mode == 0 {
+        return;
+    }
+    if mode == 1 {
+        crate::platform::call2(
+            crate::platform::read_u32(crate::platform::read_u32(this + 0x60) as usize + crate::game::vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
+            this as u32,
+            0x8035_2A34,
+        );
+        crate::platform::write_u8(this + 0x68A, 2);
+        crate::platform::write_u8(this + 0x689, 0);
+    } else {
+        crate::platform::call2(
+            crate::platform::read_u32(crate::platform::read_u32(this + 0x60) as usize + crate::game::vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
+            this as u32,
+            0x8035_2A74,
+        );
+        crate::platform::write_u8(this + 0x68A, 1);
+        crate::platform::write_u8(this + 0x689, 1);
+    }
+
+    let player = crate::platform::call1(0x8005_F900, crate::platform::read_u8(this + 0x694) as i8 as i32 as u32) as usize;
+    if player == 0 {
+        return;
+    }
+    let record = crate::platform::read_u32(0x8042_9D40) as usize;
+    if crate::platform::read_u8(record + 0xD) == 0 {
+        crate::platform::write_u8(record + 0xF, 1);
+    }
+    let value = crate::platform::read_u32(player + 0x14D4).wrapping_add(1) as i8;
+    let animation = (this + 0x734) as u32;
+    let old_frame = crate::game::bases::call_f32_u32x2_f32(0x8016_6EE0, 0.0, animation, 0);
+    crate::game::bases::call_f32_u32x2(0x8016_6EF0, f32::from(value), animation, 0);
+    crate::platform::write_u8(crate::platform::read_u32(0x8042_9D40) as usize + 0xD, value as u8);
+    crate::platform::write_u8(crate::platform::read_u32(0x8042_9D40) as usize + 0xE, crate::platform::read_u8(this + 0x694));
+    if old_frame == f32::from(value) {
+        return;
+    }
+
+    let mut position = crate::platform::GuestLocal::new([
+        crate::platform::read_f32(this + 0x788),
+        crate::platform::read_f32(this + 0x78C),
+        crate::platform::read_f32(crate::platform::rel(0x80B2_B79C)),
+    ]);
+    crate::platform::call5(0x8016_C890, crate::platform::rel(0x80B3_9468), 0, position.as_mut_ptr() as u32, 0, 0);
+
+    let play = |sound_id: u32| {
+        let player_number = crate::platform::call1(0x8006_9530, crate::platform::read_u8(this + 0x694) as i8 as i32 as u32);
+        let sound = crate::platform::read_u32(0x8042_9D60);
+        let mut screen = crate::platform::GuestLocal::new([0u32; 2]);
+        crate::platform::call2(0x8006_A4B0, screen.as_mut_ptr() as u32, (this + 0xAC) as u32);
+        crate::platform::call4(0x8019_8C30, sound, sound_id, screen.as_mut_ptr() as u32, player_number);
+    };
+    if old_frame == crate::platform::read_f32(crate::platform::rel(0x80B2_B798)) {
+        crate::platform::write_f32(this + 0x794, crate::platform::read_f32(crate::platform::rel(0x80B2_B784)));
+        crate::platform::call1(0x8016_8FE0, (this + 0x6F8) as u32);
+    } else {
+        play(679);
+    }
+    play(678);
+}
