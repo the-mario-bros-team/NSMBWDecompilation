@@ -122,15 +122,15 @@ play is the least certain part.
 |---|---|---:|---|
 | Claude | `█████▎░░░░` 53.1% | 258 | 200 Opus 5.5, 12 Fable 5.2, 30 Beam Contributor, 16 from [handoff notes][handoffs] |
 | DeepSeek | `███▋░░░░░░` 36.6% | 178 | 153 V4.1, 11 historical credits, 14 audit and gate commits |
-| Codex | `▍░░░░░░░░░` 3.5% | 17 | Jett's AI |
-| Ryan's AI | `▎░░░░░░░░░` 2.9% | 14 | Model unknown |
-| Jett's AI | `▎░░░░░░░░░` 2.5% | 12 | Model unrecorded, including `fb792dd` |
-| Gemini | `▏░░░░░░░░░` 1.4% | 7 | Jett's AI |
+| Codex | `▍░░░░░░░░░` 3.5% | 17 | WitherBlitz's AI |
+| Ral's AI | `▎░░░░░░░░░` 2.9% | 14 | Model unknown |
+| WitherBlitz's AI | `▎░░░░░░░░░` 2.5% | 12 | Model unrecorded, including `fb792dd` |
+| Gemini | `▏░░░░░░░░░` 1.4% | 7 | WitherBlitz's AI |
 
 | Owner | Share of commits | Commits | Lines added |
 |---|---|---:|---:|
-| Jett | `█████████▊` 97.1% | 472 | 3,467,330 (95.2%) |
-| Ryan | `▎░░░░░░░░░` 2.9% | 14 | 176,266 (4.8%) |
+| WitherBlitz | `█████████▊` 97.1% | 472 | 3,467,330 (95.2%) |
+| Ral | `▎░░░░░░░░░` 2.9% | 14 | 176,266 (4.8%) |
 
 These totals extend the [previous count][prior-credits] through [`f5dbdda`][credits]
 on `rust-guest-memory`. New credits use commit trailers, the [port plan][plan]
