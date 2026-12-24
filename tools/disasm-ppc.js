@@ -151,16 +151,16 @@ function dec(w, addr) {
       switch (xo) {
         case 0: return `cmp cr${(w>>>23)&7},${rnames[ra]},${rnames[rb]}`;
         case 32: return `cmpl cr${(w>>>23)&7},${rnames[ra]},${rnames[rb]}`;
-        case 40: return `subf ${rnames[rt]},${rnames[ra]},${rnames[rb]}`;
+        case 40: return `subf${w&1?'.':''} ${rnames[rt]},${rnames[ra]},${rnames[rb]}`;
         case 266: return `add${w&1?' rc':''} ${rnames[rt]},${rnames[ra]},${rnames[rb]}`;
         case 444: return rt === rb ? `mr${w&1?'.':''} ${rnames[ra]},${rnames[rt]}` : `or${w&1?'.':''} ${rnames[ra]},${rnames[rt]},${rnames[rb]}`;
-        case 28: return `and ${rnames[ra]},${rnames[rt]},${rnames[rb]}`;
-        case 60: return `andc ${rnames[ra]},${rnames[rt]},${rnames[rb]}`;
-        case 124: return `nor ${rnames[ra]},${rnames[rt]},${rnames[rb]}`;
+        case 28: return `and${w&1?'.':''} ${rnames[ra]},${rnames[rt]},${rnames[rb]}`;
+        case 60: return `andc${w&1?'.':''} ${rnames[ra]},${rnames[rt]},${rnames[rb]}`;
+        case 124: return `nor${w&1?'.':''} ${rnames[ra]},${rnames[rt]},${rnames[rb]}`;
         // 284 is eqv (~(rS ^ rB)) and 316 is xor; they used to print as
         // `xor` and `xnor`.
         case 284: return `eqv ${rnames[ra]},${rnames[rt]},${rnames[rb]}`;
-        case 316: return `xor ${rnames[ra]},${rnames[rt]},${rnames[rb]}`;
+        case 316: return `xor${w&1?'.':''} ${rnames[ra]},${rnames[rt]},${rnames[rb]}`;
         case 235: return `mullw ${rnames[rt]},${rnames[ra]},${rnames[rb]}`;
         case 491: return `divw ${rnames[rt]},${rnames[ra]},${rnames[rb]}`;
         case 459: return `divwu ${rnames[rt]},${rnames[ra]},${rnames[rb]}`;
