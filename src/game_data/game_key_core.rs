@@ -499,7 +499,7 @@ pub unsafe fn game_key_core_set_shake_y(this: usize) {
     let core = DGameKeyCore::at(this);
     let demo = read_u32(DEMO_INPUT_RECORDS + core.channel() as usize * 4) as usize;
     if demo != 0 {
-        core.set_shake(((read_u32(demo + DEMO_FLAGS) >> 28) & 1) as u8);
+        core.set_shake(((read_u32(demo + DEMO_FLAGS) >> 29) & 1) as u8);
         return;
     }
     if core.shake_cooldown() != 0 {

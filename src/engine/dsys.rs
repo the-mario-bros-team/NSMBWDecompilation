@@ -11453,12 +11453,14 @@ pub unsafe fn d_water_wave_wave_deco_execute(param_1: u32) {
 
                 let lower = bounds_view.unk_38();
                 let width = bounds_view.unk_40();
-                if lower <= x {
-                    if lower + width < x && head < x - width {
-                        x = x - (width - two_spacing);
+                // `bc 4,0` at 0x800EC570: an unordered compare takes the
+                // not-left-of-view path, so this is not `lower <= x`.
+                if x < lower {
+                    if x + width < head + span_d as f32 {
+                        x = x + (width - two_spacing);
                     }
-                } else if x + width < head + span_d as f32 {
-                    x = x + (width - two_spacing);
+                } else if lower + width < x && head < x - width {
+                    x = x - (width - two_spacing);
                 }
 
                 slot_view.set_unk_0(x);

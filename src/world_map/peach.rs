@@ -147,7 +147,7 @@ pub unsafe fn da_wm_peach_create_model(this: usize) {
             this + 0x184,
             0
         );
-        RecDaWmPeachCreateModelRecord::at(record).set_unk_34(platform::read_u8(crate::platform::rel(TBL_807CF4B8) + index));
+        RecDaWmPeachCreateModelRecord::at(record).set_unk_34(platform::read_u32(crate::platform::rel(TBL_807CF4B8) + index * 4) as u8);
         call_f32_u32(
             BANM_SET_RATE,
             platform::read_f32(crate::platform::rel(0x807C_F4C0)),

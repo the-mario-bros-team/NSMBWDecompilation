@@ -42,7 +42,7 @@ use crate::game::layouts::{UirGoalManagerPlayer};
 /// the "screen controller" role is inferred from the `dGoalManager_c` state
 /// names in `0x8010B890`.
 pub unsafe fn goal_manager_ct(this: usize) -> usize {
-    platform::call0(FUN_8006C420);
+    platform::call1(FUN_8006C420, this as u32);
     platform::write_u32(this + crate::game::layouts::DGoalManager::OFFSET_VPTR, W97_VTABLE_803222F0 as u32);
     crate::game::layouts::DGoalManager::at(this as usize).set_unk_74(W97_TABLE_80322370 as u32);
     crate::game::layouts::DGoalManager::at(this as usize).set_unk_78(W97_TABLE_802FEAF8 as u32);

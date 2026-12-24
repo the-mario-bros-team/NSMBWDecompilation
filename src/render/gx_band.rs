@@ -5866,10 +5866,10 @@ pub unsafe fn nw4r_ef_emitter_calc_global_mtx(object: usize, out: usize) -> usiz
                 FN_80288E30,
                 (object + Nw4rEfEmitter::OFFSET_UNK_124) as u32,
                 parent_matrix.as_ptr() as u32,
-                flags & 0x80,
-                flags & 0x01,
+                flags & 1,
+                (flags >> 1) & 1,
                 (Nw4rEfEmitter::at(object).unk_65() as i8 as i32) as u32,
-                (flags >> 1) & 0x01,
+                (flags >> 2) & 1,
             );
         }
 
@@ -5973,10 +5973,10 @@ pub unsafe fn nw4r_ef_particle_manager_begin_draw(object: usize) {
             FN_80288E30,
             (object + Nw4rEfParticleManager::OFFSET_UNK_8C) as u32,
             parent_matrix.as_ptr() as u32,
-            flags & 0x8000_0000,
-            flags & 0x0000_0001,
+            flags & 1,
+            (flags >> 1) & 1,
             (Nw4rEfParticleManager::at(object).inherit_translate() as i8 as i32) as u32,
-            (flags >> 1) & 0x0000_0001,
+            (flags >> 2) & 1,
         );
         Nw4rEfParticleManager::at(object).set_mtx_dirty(0);
     }

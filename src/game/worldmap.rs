@@ -19266,9 +19266,9 @@ pub unsafe fn d_ac_py_initialize_state_demo_start_wait(_this: usize) {
 /// literal.
 pub unsafe fn d_ac_py_execute_state_demo_start_wait(this: usize) {
     let sub = DaPlBase::at(this);
-    if sub.flags_10d4() & 0x8000 == 0 {
+    if sub.flags_10d4() & 0x4000 == 0 {
         platform::call2(A233_FN_800543E0, this as u32, 0);
-        if sub.flags_10d4() & 0x8000 != 0 {
+        if sub.flags_10d4() & 0x4000 != 0 {
             let flags = sub.unk_10dc() | 0x4000;
             sub.set_unk_10dc(flags);
             vcall60_2(this, 0x294, W101_MAP_8035449C as u32, 0);
@@ -33098,7 +33098,7 @@ pub unsafe fn d_ac_py_set_damage2(this: usize, target: usize, message: u32) -> u
     if message == 0
         && crate::game::player::da_pl_base_is_status(this, 0x3C) != 0
         && target != 0
-        && (RecDAcPySetDamage2Target::at(target).unk_120() & 0x400) != 0
+        && (RecDAcPySetDamage2Target::at(target).unk_120() & 0x200) != 0
     {
         if platform::in_frame(0x8013_7C10, || d_ac_py_set_fly_damage_action(this, 3, target)) == 0 {
             return 0;

@@ -11630,7 +11630,8 @@ pub unsafe fn egg_msg_res_analyze_tag(
 ) {
     let _ = unused;
     let header = platform::read_u32(src);
-    platform::write_u8(out_type, (header as u8).wrapping_sub(2));
+    // 0x802D7820 `lbz r3,0x0(r4)`: the length is the word's first (high) byte.
+    platform::write_u8(out_type, ((header >> 24) as u8).wrapping_sub(2));
     platform::write_u32(out_size, header & 0x00FF_FFFF);
     if platform::read_u8(out_type) > 4 {
         platform::write_u32(out_payload, (src + 4) as u32);

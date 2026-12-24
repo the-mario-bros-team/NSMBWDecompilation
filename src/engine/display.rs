@@ -2608,7 +2608,7 @@ pub unsafe fn pause_menu_update(controller: usize) {
 /// high - one guarded write, three controller writes and a fixed four-iteration
 /// loop are all explicit.
 pub unsafe fn pause_menu_end(controller: usize) {
-    let display = globals::d_sc_stage_get_game_display() as usize;
+    let display = globals::d_sc_stage_get_game_display() as u32 as usize;
     if display != 0 {
         write_word(display, 0x440, 1);
     }

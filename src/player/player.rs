@@ -1932,7 +1932,7 @@ pub unsafe fn wm_atitismoke_effect(actor: usize) {
         if crate::game::layouts::DaPlBase::at(actor as usize).unk_145c() == 0 {
             platform::call1(
                 FUN_800607D0,
-                (crate::game::layouts::DActor::at(actor as usize).owner_player() as u8) as i32 as u32,
+                crate::game::layouts::DActor::at(actor as usize).owner_player() as i32 as u32,
             );
             crate::game::layouts::DaPlBase::at(actor as usize).set_unk_145c(0x50);
             vcall60_2(actor, 0x434, 0x2D, 0);
@@ -1984,7 +1984,7 @@ pub unsafe fn wm_atitismoke_effect(actor: usize) {
         let color = crate::platform::GuestLocal::new( [rotation, rotation, rotation]);
         platform::call7(
             FUN_8008FBA0,
-            (crate::game::layouts::DActor::at(actor as usize).owner_player() as u8) as i32 as u32,
+            crate::game::layouts::DActor::at(actor as usize).owner_player() as i32 as u32,
             (actor + crate::game::layouts::DaPlBase::OFFSET_UNK_6F8) as u32,
             WM_NAME_ATITISMOKE as u32,
             0,

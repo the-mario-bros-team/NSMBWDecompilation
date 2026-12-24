@@ -915,12 +915,12 @@ pub unsafe fn write_default_flags_801c46e4(_this: usize, _unused: usize, word_a:
 pub unsafe fn decode_bit_fields_801c44f8(this: usize, _unused: u32, out1: usize, out2: usize, out3: usize) {
     let obj801c44f8 = Obj801c44f8::at(this);
     let w = obj801c44f8.unk_1c();
-    let mut first = (w >> 8) & 1;
-    if first == 1 && (w >> 30) & 1 != 0 {
+    let mut first = (w >> 9) & 1;
+    if first == 1 && w >> 31 != 0 {
         first = 2;
     }
     write_u32(out1, first);
-    let mode = (w >> 7) & 7;
+    let mode = (w >> 10) & 7;
     write_u32(out2, mode);
     let tag = match mode {
         1 => 6,

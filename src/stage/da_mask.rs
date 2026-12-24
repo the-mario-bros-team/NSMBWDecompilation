@@ -475,7 +475,9 @@ pub unsafe fn da_mask_is_calc_cave_mask_size(object: usize) -> u32 {
         if platform::call2(FUN_80056CF0, player, 4) != 0 {
             return 0;
         }
-        if found && pad == 0 {
+        // observed 0x80125C4C..0x80125C50 `cntlzw` of the 0x80057CD0 result, then
+        // 0x80125C84 `cmpi r31,0` / `bc 4,2` -> 0: returns 1 only when it is nonzero.
+        if found && pad != 0 {
             return 1;
         }
     }

@@ -1762,11 +1762,12 @@ pub unsafe fn da_pl_base_set_turn_smoke_effect(player: usize) {
                 0xEC, 0xEE, 0xEF, 0xED, 0xEC, 0xF0, 0xEC, 0xEF, 0xEC, 0xEF, 0xEC, 0xEC, 0xEC,
             ];
             for (i, id) in IDS.iter().enumerate() {
-                platform::write_u8(TURN_SOUND_TABLE + i, *id);
+                // `stw`: one word per id (0x8004D090..0x8004D0C0).
+                platform::write_u32(TURN_SOUND_TABLE + i * 4, *id as u32);
             }
             platform::write_u8(TURN_SOUND_TABLE_READY, 1);
         }
-        let sound = platform::read_u8(TURN_SOUND_TABLE + initial_state as usize) as u32;
+        let sound = platform::read_u32(TURN_SOUND_TABLE + initial_state as usize * 4);
         platform::call3(0x8005_7F60, player as u32, sound, 0);
     }
 
@@ -1783,6 +1784,12 @@ pub unsafe fn da_pl_base_set_turn_smoke_effect(player: usize) {
     {
         da_pl_base_fade_out_turn_effect(player);
         return;
+    }
+    // observed 0x8004D12C `stfs f1,0x18(r1)`: in state 5 the effect's height is `+0x1138`
+    // (the position starts at `r1+0x14`).
+    if state == 5 {
+        let height = DaPlBase::at(player).unk_1138();
+        platform::write_f32(position.as_mut_ptr() as usize + 4, height);
     }
 
     let raw_scale = call_actor_slot(player, 0xE8, 0xFFFF_FFFF);
@@ -12650,10 +12657,12 @@ pub unsafe fn da_pl_base_check_disp_over(player: usize) {
     da_pl_base_off_status(player, 0xBA);
     da_pl_base_off_status(player, 0xB6);
 
-    let gated = da_pl_base_is_status(player, 4) != 0
-        || da_pl_base_is_status(player, 0x53) != 0
-        || da_pl_base_is_status(player, 0x7E) != 0;
-    if !gated {
+    if da_pl_base_is_status(player, 4) != 0 || da_pl_base_is_status(player, 0x53) != 0 {
+        return;
+    }
+    // observed `0x80055F60`: status `0x7E` skips to `0x80055FD4`, past the
+    // clamp and the checks below but not past the closing `0x80055FF0` call.
+    if da_pl_base_is_status(player, 0x7E) == 0 {
         let stage = platform::read_u32(PLAYER_ARRAY_8042A1C8) as usize;
         let scene = platform::read_u32(W22_SCENE_80429E00) as usize;
         let floor = DBgParameter::at(scene).y();
@@ -12674,10 +12683,8 @@ pub unsafe fn da_pl_base_check_disp_over(player: usize) {
         platform::call1(0x8005_6620, player as u32);
         crate::game::layouts::DaPlBase::at(player as usize).set_unk_3b0(0);
         da_pl_base_set_bg_damage(player);
-        // observed: 0x80055FF0 sits inside the outer gate but outside the
-        // 0x7E test, so it runs whenever the first two flags are clear.
-        platform::call1(0x8005_5FF0, player as u32);
     }
+    platform::call1(0x8005_5FF0, player as u32);
 }
 
 // ---------------------------------------------------------------------------
