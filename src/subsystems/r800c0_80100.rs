@@ -4469,7 +4469,7 @@ pub unsafe fn init_record_cursor_800d0030(this: u32, index: u32, arg2: u32, arg3
 ///   from the `0x8042B3D6`/`0x8042B3D7` bytes, calls
 ///   `0x8008E5C0`/`0x8008E5F0` with the found byte at `+0x0D`, forwards their
 ///   results to `0x8006A240`/`0x8006A260`, stores a packed word in
-///   `0x8042A440`, marks `this+0x1A = 1`, sets `0x8042900C = 3`, and calls
+///   `0x8042A4A8`, marks `this+0x1A = 1`, sets `0x8042900C = 3`, and calls
 ///   `0x800E1E60(5, packed, 0)`.
 ///
 /// # Arguments
@@ -4530,7 +4530,7 @@ pub unsafe fn apply_selected_destination_as_next_scene_800d0100(this: u32) {
     let _ = platform::call1(0x8006_A240, active);
     let low = platform::call2(0x8008_E5F0, record, found_byte as u32);
     let _ = platform::call1(0x8006_A260, low & 0x0F);
-    let slot = platform::read_u32(0x8042_A440);
+    let slot = platform::read_u32(0x8042_A4A8);
     let _ = platform::call2(0x8019_D470, slot, (low >> 4) & 0x0F);
     record_cursor.set_unk_1a(1);
     let packed = (record_cursor.selector() as u32 & !0x0F00)

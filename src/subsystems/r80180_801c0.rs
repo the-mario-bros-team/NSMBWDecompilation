@@ -2487,7 +2487,7 @@ pub unsafe fn start_sound_in_slot_80198fc0(
 ) -> u32 {
     let nm_snd_object_base = NMSndObjectBase::at(this as usize);
     let sound_object = read_u32(crate::boot::entry::SDA1_BASE - 0x51D8);
-    if platform::call1(0x8019_DC90, sound_object) == 0 {
+    if platform::call1(0x8019_DC90, sound_object) != 0 {
         return 0;
     }
 

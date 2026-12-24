@@ -2625,7 +2625,7 @@ pub unsafe fn bullet_bill_emit_smoke_and_search_effects_80aa8df0(this: usize) {
     } else {
         let mut scale = read_f32(crate::platform::rel(0x80B2_F6F0)); // 0.1
         // `lwz r3,0x80429F10` then `lhz r0,0x148(r3)`: a field of the object.
-        if platform::read_u16(platform::read_u32(W90_PLAYER_COUNTERS) as usize + 0x148) < 8 {
+        if platform::read_u16(platform::read_u32(W90_PLAYER_COUNTERS) as usize + 0x148) >= 8 {
             scale = read_f32(crate::platform::rel(0x80B2_F838)); // 0.06
         }
         w90_call1_f64(W90_FN_80094420, scale as f64, point.as_mut_ptr() as u32);

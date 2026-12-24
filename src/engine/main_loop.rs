@@ -3350,11 +3350,12 @@ pub unsafe fn strstr(haystack: usize, needle: usize) -> usize {
             let mut i = 0_usize;
             loop {
                 let n = platform::read_u8(needle.wrapping_add(i));
-                if platform::read_u8(p.wrapping_add(i)) != n {
-                    break;
-                }
+                // The needle's end wins even where the haystack differs.
                 if n == 0 {
                     return p;
+                }
+                if platform::read_u8(p.wrapping_add(i)) != n {
+                    break;
                 }
                 i += 1;
             }

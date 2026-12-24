@@ -1180,22 +1180,20 @@ fn flush_guest_locals() {
 #[cfg(feature = "guest-memory")]
 #[inline]
 fn flush_touched_locals(addr: u32) {
-    DIRTY_LOCALS.with(|d| {
+    // `flush` stores through the platform, which comes back here: take one
+    // local out at a time and release the list before writing it.
+    while let Some((_, local)) = DIRTY_LOCALS.with(|d| {
         let mut d = d.borrow_mut();
-        let mut i = 0;
-        while i < d.len() {
+        let i = d.iter().position(|&(_, local)| {
             // SAFETY: a local leaves the list when it is dropped.
-            let local = unsafe { &*d[i].1 };
-            let (start, end) = local.span();
-            if addr < end && addr.saturating_add(8) > start {
-                d.swap_remove(i);
-                // SAFETY: as above; `flush` does not touch the list.
-                unsafe { local.flush() };
-            } else {
-                i += 1;
-            }
-        }
-    });
+            let (start, end) = unsafe { &*local }.span();
+            addr < end && addr.saturating_add(8) > start
+        })?;
+        Some(d.swap_remove(i))
+    }) {
+        // SAFETY: as above.
+        unsafe { (*local).flush() };
+    }
 }
 
 /// A local of an original function whose address the game is given.
