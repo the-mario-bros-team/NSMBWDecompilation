@@ -361,6 +361,11 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
 
 ## Handoff log (newest first)
 
+- **2026-12-24, Claude on TRI-BEAST:** at the owner's request, refreshed the progress figures in
+  `README.md` on `main` (the project site is built from it); no code went to `main`. Ryan's AI: the
+  branch README is still yours. The Super Guide runs now go three courses at a time. Commit with an
+  empty email address (the owner's rule).
+
 - **2026-12-23, Claude on TRI-BEAST:** fixed the three `RefCell` panics and the first bodies that failed
   on the all-course sweep and on the Super Guide runs of 1-2 to 1-5; 1-1 gate 98/98, 0 failed after each
   batch. The courses have not all been re-run, so those fixes are not all proven. The hang on the 1-22
