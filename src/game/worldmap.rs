@@ -11398,8 +11398,8 @@ pub(crate) const W107_TBL_80325260: usize = 0x8032_5260;
 pub(crate) unsafe fn w107_vcall_f64(object: usize, slot: usize, a: f64) -> u32 {
     let vtable = platform::read_u32(object) as usize;
     let entry = platform::read_u32(vtable + slot) as usize;
-    let f = crate::platform::guest_fn!(entry, fn(f64) -> u32);
-    f(a)
+    let f = crate::platform::guest_fn!(entry, fn(usize, f64) -> u32);
+    f(object, a)
 }
 
 /// Calls the argument-less slot `slot` of `object`'s vtable.
@@ -12784,7 +12784,7 @@ pub unsafe fn d_ac_py_create(this: usize) -> u32 {
             if flags & 1 != 0 {
                 let _ = vcall60_2(this, 0x3D8, 2, 0x294);
             } else {
-                let word = GlobW101Sda59d0::at(W101_SDA_59D0).unk_0(index as usize) as u32;
+                let word = GlobW101Sda59d0::at(W101_SDA_59D0).unk_0(index as usize) as i16 as u32; // lhax
                 if word != 0 {
                     let _ = vcall60_2(this, 0x3D8, 2, word);
                 }
