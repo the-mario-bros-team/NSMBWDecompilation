@@ -16226,9 +16226,9 @@ pub unsafe fn os_alloc_from_mem1_arena_lo(size: u32, align: u32) -> u32 {
 /// waits, the `0x2C`-tick delay and the `0x08AC`+start-bit pulse, which the
 /// export printed as `do { } while (true)`.
 pub unsafe fn os_stop_audio_system() {
-    // 0x801AC360..0x801AC374: set the DMA length word, then clear its start
-    // bit.
-    write_u16(AUDIO_DMA_CONTROL_LEN, 0x0804);
+    // 0x801AC360..0x801AC374: write the DSP status, then clear the DMA
+    // length word's start bit.
+    write_u16(DSP_CONTROL_STATUS, 0x0804);
     write_u16(
         AUDIO_DMA_CONTROL_LEN,
         read_u16(AUDIO_DMA_CONTROL_LEN) & 0x7FFF,

@@ -1019,7 +1019,7 @@ pub unsafe fn break_speed_set(object: usize) -> u32 {
         (object + DBaseActor::OFFSET_POS) as u32,
         target.as_ptr() as u32,
     );
-    if hit == 0 {
+    if hit != 0 {
         1
     } else {
         0

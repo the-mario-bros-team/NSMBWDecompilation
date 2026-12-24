@@ -15088,6 +15088,9 @@ pub unsafe fn nw4r_g3d_fifo_gd_set_gen_mode2(word: u32) {
 /// meaning is `// unknown:`.
 pub unsafe fn nw4r_g3d_fifo_gd_set_cull_mode(selector: i32) {
     let address = (sda2(WAVE92_SELECTOR_TABLE) as isize + selector as isize) as usize;
+    write_u8(WAVE92_GX_FIFO, 0x61);
+    write_u32(WAVE92_GX_FIFO, 0xFE01_C000);
+    write_u8(WAVE92_GX_FIFO, 0x61);
     write_u32(WAVE92_GX_FIFO, (read_u8(address) as u32) << 14);
 }
 

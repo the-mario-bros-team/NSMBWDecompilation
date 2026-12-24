@@ -928,7 +928,7 @@ pub unsafe fn get_static_8082ce04_80672d20() -> u32 {
 /// # Confidence
 /// high - the body is a single address return.
 pub unsafe fn get_static_8082cc04_80672d30() -> u32 {
-    crate::platform::rel(0x8082_CC04)
+    crate::platform::rel(0x8082_CE04)
 }
 
 /// Allocates `0xC20` bytes and constructs the multi-interface Lemmy-ball screen.

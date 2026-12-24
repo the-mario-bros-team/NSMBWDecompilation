@@ -8436,7 +8436,7 @@ pub unsafe fn build_record_block_and_dispatch_80274f10(this: u32, arg4: u32, arg
         entry += 0x18;
     }
 
-    let mut mode = 0x1000_0008u32;
+    let mut mode = 0x0100_0008u32;
     if arg5_view.unk_18() & 0x08 != 0 {
         mode &= !0x08;
     }
@@ -14779,7 +14779,7 @@ pub unsafe fn copy_table_row_80267920(fraction: f32, _r3: u32, _r4: u32, out: us
 ///
 /// # Confidence
 /// high - the bound, the base and the copy shape are literal.
-pub unsafe fn copy_table_row_802679c0(fraction: f32, out: usize) {
+pub unsafe fn copy_table_row_802679c0(fraction: f32, _r3: u32, _r4: u32, out: usize) {
     let product = 92.0f32 * (fraction * (2.0f32 - fraction));
     let truncated = if product.is_nan()
         || product >= 2_147_483_648.0

@@ -999,7 +999,7 @@ pub unsafe fn clear_if_nonnull_8025f270(this: usize) -> u32 {
 /// # Confidence
 /// medium - the conversion, clamp, stride and table base are literal; the
 /// table's meaning (a row of five `u16`) is inferred from the copy shape.
-pub unsafe fn copy_table_80309028_row_80267800(scale: f32, destination: usize) {
+pub unsafe fn copy_table_80309028_row_80267800(scale: f32, _r3: u32, _r4: u32, destination: usize) {
     write_table_row(0x802F_9028, 111, scale, destination);
 }
 

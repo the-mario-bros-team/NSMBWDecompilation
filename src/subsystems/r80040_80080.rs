@@ -2322,8 +2322,11 @@ pub unsafe fn noop_8007f9a0() {}
 pub unsafe fn update_water_splash_latch_80043820(this: usize, f1: f32, f2: f32) {
     let obj80043820 = Obj80043820::at(this);
     let terrain = obj80043820.terrain() as u32;
-    let probe = crate::platform::guest_fn!(0x8007_5270, fn(u32, f32, f32) -> u32)(
+    // r4 is an out slot the probe may overwrite (0x80075344); r2-0x78D0 seeds it.
+    let mut level = crate::platform::GuestLocal::new(platform::read_f32(0x8042_B7B0));
+    let probe = crate::platform::guest_fn!(0x8007_5270, fn(u32, u32, f32, f32) -> u32)(
         terrain,
+        level.as_mut_ptr() as u32,
         f1,
         obj80043820.unk_b0(),
     );
@@ -2331,7 +2334,7 @@ pub unsafe fn update_water_splash_latch_80043820(this: usize, f1: f32, f2: f32) 
     let camera_view = Obj80043820Camera::at(camera);
     let near = camera_view.unk_3c() - camera_view.unk_44();
     let active = probe == 3
-        && near <= 0.0f32
+        && near <= *level
         && obj80043820.unk_ec() < 0.0f32;
     let state = obj80043820.unk_3d0();
     if state == 0 && active {
