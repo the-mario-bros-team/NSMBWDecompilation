@@ -15244,10 +15244,13 @@ pub unsafe fn nw4r_g3d_fifo_gd_set_ind_tex_mtx(command: i32, matrix: usize) {
     let exponent = (exponent + 0x11) as u32;
     let command = command as u32;
     let word = ((command + 6) << 24) | ((exponent << 22) & 0x00c0_0000) | ((((scale * component_00) as i32) as u32) & 0x7ff) | (((((scale * component_10) as i32) as u32) & 0x7ff) << 11);
+    write_u8(WAVE92_GX_FIFO, 0x61);
     write_u32(WAVE92_GX_FIFO, word);
     let word = ((command + 7) << 24) | ((exponent << 20) & 0x00c0_0000) | ((((scale * component_01) as i32) as u32) & 0x7ff) | (((((scale * component_11) as i32) as u32) & 0x7ff) << 11);
+    write_u8(WAVE92_GX_FIFO, 0x61);
     write_u32(WAVE92_GX_FIFO, word);
     let word = ((command + 8) << 24) | ((exponent << 18) & 0x00c0_0000) | ((((scale * component_02) as i32) as u32) & 0x7ff) | (((((scale * component_12) as i32) as u32) & 0x7ff) << 11);
+    write_u8(WAVE92_GX_FIFO, 0x61);
     write_u32(WAVE92_GX_FIFO, word);
 }
 

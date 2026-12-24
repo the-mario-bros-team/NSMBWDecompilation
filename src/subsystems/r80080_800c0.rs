@@ -6141,7 +6141,7 @@ pub unsafe fn init_slot_record_8008ef30(
     base_view.set_unk_1b(arg5 as u8);
 
     let table_offset = ((selector as i8 as i32 as u32) << 2) & 0xFFFF_FFFC;
-    let entry = platform::read_u32(0x8035_7E60usize.wrapping_add(table_offset as usize));
+    let entry = platform::read_u32(0x8035_4E60usize.wrapping_add(table_offset as usize));
     platform::write_u32(
         base + ((index << 2) & 0xFFFF_FFFC) as usize + 0x2C,
         entry,
@@ -6150,7 +6150,7 @@ pub unsafe fn init_slot_record_8008ef30(
     base_view.set_unk_4(index);
 
     let mut vector = platform::GuestLocal::at_frame(8, [0f32; 3]);
-    let result = platform::call2(
+    platform::call2(
         0x8005_ED90,
         vector.as_mut_ptr() as usize as u32,
         context_view.unk_120e() as u32,
@@ -6162,7 +6162,8 @@ pub unsafe fn init_slot_record_8008ef30(
     base_view.set_unk_20(platform::read_u32(0x8037_41B0));
     base_view.set_unk_24(platform::read_u32(0x8037_41B4));
     base_view.set_unk_28(platform::read_u32(0x8037_41B8));
-    result
+    // r3 is left holding the second vector word (0x8008EFA4).
+    vector[1].to_bits()
 }
 
 /// Dispatches one `0x14`-byte table entry plus a 14-word behaviour record to

@@ -3387,9 +3387,9 @@ pub unsafe fn set_collision_sensors_80027470(this: usize, mode: u32) {
 /// roles are inferred.
 pub unsafe fn init_collision_sensors_80027510(this: usize, mode: u32) {
     let obj80027470 = Obj80027470::at(this);
-    obj80027470.set_unk_728(0x8000);
+    obj80027470.set_unk_728(0x8000_0000);
     obj80027470.set_unk_72c(0);
-    obj80027470.set_unk_734(0x8000);
+    obj80027470.set_unk_734(0x8000_0000);
     obj80027470.set_unk_738(0);
     if mode == 0 {
         obj80027470.set_unk_730(0x1000);
