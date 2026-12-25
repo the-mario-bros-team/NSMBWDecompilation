@@ -7727,6 +7727,10 @@ pub unsafe fn draw_captured_texture_screen_8008b110(this: u32) {
 
 /// Draws four `2000.0`-deep textured quads from the `r13-0x5840` screen data.
 ///
+/// The quads show the texture of the capture object at `+0x08`, each moved by
+/// `1.5` (right, left, up or down: the `r2-0x70B4` float against `0.0`), and
+/// the result is then captured again with `0x8008A380`.
+///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row for `0x8008B2F0`.
 /// - Address: `0x8008B2F0`, extent `0x200` bytes (end `0x8008B4EC`), ending at

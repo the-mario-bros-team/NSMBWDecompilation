@@ -11900,6 +11900,10 @@ pub unsafe fn nw4r_g3d_light_obj_dt(object: u32, count: i32) -> u32 {
 /// high - each guard, id and size literal is explicit; the callee's role is
 /// `// unknown:` (it takes an id and a size, which suggests a table
 /// registration).
+///
+/// The callee is `GXSetArray` and ids `0x15`, `0x16`, `0x17` are its kinds 21,
+/// 22 and 23: the tables of position, normal and texture matrices, with the
+/// size as the stride of one entry.
 pub unsafe fn nw4r_g3d_g3_d_state_set_view_pos_nrm_mtx_array(first: u32, second: u32, third: u32) {
     write_u32(WAVE96_TABLE_SMALL, first);
     write_u32(WAVE96_TABLE_BIG, second);

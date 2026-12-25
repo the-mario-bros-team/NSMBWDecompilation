@@ -18131,6 +18131,10 @@ pub unsafe fn gx_get_vtx_attr_fmtv(index: u32, out: usize) {
 ///
 /// # Confidence
 /// high - every store is literal in the listing.
+///
+/// This is `GXSetArray(attribute, address, stride)`. Attributes 21, 22 and 23
+/// are the tables of position, normal and texture matrices
+/// (`0x8024D0B0` sets all three for a model).
 pub unsafe fn gx_set_array(index: u32, word: u32, value: u32) {
     // Listing: index `0x19` maps to `10`; then two CP writes:
     // `0xA0|(i-9)` <- `word & 0x3FFFFFFF` and `0xB0|(i-9)` <- `value`.

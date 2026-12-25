@@ -6400,6 +6400,8 @@ pub unsafe fn f_tr_mg_ba_search_node_by_group_type(tree: usize, group_type: u32,
 ///
 /// # Confidence
 /// high - one two-argument call with literal arguments.
+///
+/// The list holds the 2D pictures waiting to be drawn.
 pub unsafe fn m2d_reset() {
     platform::call2(FN_UT_LIST_INIT, SB_SORTED_LIST as u32, 0);
 }
@@ -6482,6 +6484,8 @@ pub unsafe fn m2d_create(param_1: u32, param_2: u32) -> u32 {
 /// medium - the iteration and the virtual call are literal; the draw setup at
 /// `0x80163220` is GX state and stays untranslated, and the `+0x0C` slot's
 /// receiver is inferred from r3.
+///
+/// The list holds the 2D pictures waiting to be drawn (`m2d::draw`).
 pub unsafe fn m2d_draw() {
     platform::call0(FN_SB_DRAW_SETUP);
     let mut node = platform::call2(FN_UT_LIST_NEXT, SB_SORTED_LIST as u32, 0);
@@ -16800,7 +16804,10 @@ pub unsafe fn m_fader_set_fader(this: usize) -> u32 {
     1
 }
 
-/// Resets the text mode and ticks the installed control page.
+/// Draws the installed fader (`mFader_c::draw`).
+///
+/// The earlier names here are misleading: no text mode or control page is
+/// involved.
 ///
 /// `0x8024D5E0` switches the renderer to mode `0x7FF`, [`m3d_reset_material`] clears
 /// the live page, and the installed control's `+0x20` slot runs with no

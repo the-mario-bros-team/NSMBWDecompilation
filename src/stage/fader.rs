@@ -132,7 +132,10 @@ pub unsafe fn d_fader_calc() {
 // 0x800B0B20
 // ---------------------------------------------------------------------------
 
-/// Runs the two transition-cleanup helpers in order.
+/// Draws the fader and then the list of 2D pictures (`dFader_c::draw`).
+///
+/// `0x8016DAA0` is `mFader_c::draw`; `0x80163280` is `m2d::draw`, which draws
+/// every listed picture and empties the list.
 ///
 /// # Original
 /// - Ghidra: `FUN_800b0b20` at `0x800B0B20` (36 bytes)
