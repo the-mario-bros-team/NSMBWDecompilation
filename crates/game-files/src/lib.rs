@@ -4,6 +4,7 @@
 //! * [`course`]: `Stage/<w>-<l>.arc`, its `course/course<n>.bin` blocks and
 //!   `course<n>_bgdatL<0-2>.bin` tile layers.
 //! * [`bmg`]: message files (`wii_mj2d.bmg` in `Message/Message.arc`).
+//! * [`tpl`]: `.tpl` textures of the layout archives and the HOME menu.
 //!
 //! Field names come from this repository's own loading code; a field nothing
 //! there explains is `unk_<offset>`. All numbers in the files are big-endian.
@@ -24,6 +25,7 @@ pub mod home;
 pub mod replay;
 pub mod staffroll;
 pub mod tileset;
+pub mod tpl;
 
 use std::fmt;
 
