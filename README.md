@@ -117,26 +117,30 @@ The [session ranges][plan] imply roughly 58–144 sessions remaining, or about
 
 </details>
 
+### Contributions
+
+| Contributor | Share of commits | Commits | Lines added |
+|---|---|---:|---:|
+| WitherBlitz | `█████████▊` 97.3% | 2,081 | 5,200,447 (96.5%) |
+| MothyMoss | `▎░░░░░░░░░` 2.0% | 43 | 9,846 (0.2%) |
+| Ral | `▏░░░░░░░░░` 0.7% | 14 | 176,266 (3.3%) |
+
+Non-merge commits on `rust-guest-memory` through [`207e3bd9`][credits]. Lines added include generated Rust.
+
 <details>
-<summary>Contributions by AI and owner · 486 non-merge commits through <code>f5dbdda</code></summary>
+<summary>Contributions by AI · 2,138 non-merge commits</summary>
 
 | AI | Share of commits | Commits | Attribution |
 |---|---|---:|---|
-| Claude | `█████▎░░░░` 53.1% | 258 | 200 Opus 5.5, 12 Fable 5.2, 30 Beam Contributor, 16 from [handoff notes][handoffs] |
-| DeepSeek | `███▋░░░░░░` 36.6% | 178 | 153 V4.1, 11 historical credits, 14 audit and gate commits |
-| Codex | `▍░░░░░░░░░` 3.5% | 17 | WitherBlitz's AI |
-| Ral's AI | `▎░░░░░░░░░` 2.9% | 14 | Model unknown |
-| WitherBlitz's AI | `▎░░░░░░░░░` 2.5% | 12 | Model unrecorded, including `fb792dd` |
-| Gemini | `▏░░░░░░░░░` 1.4% | 7 | WitherBlitz's AI |
+| Claude | `████████▉░` 89.3% | 1,910 | 1,649 Sonnet 5.6, 203 Opus 5.5 and 5.6, 12 Fable 5.2, 30 Beam Contributor, 16 from [handoff notes][handoffs] |
+| DeepSeek | `▊░░░░░░░░░` 8.3% | 178 | 153 V4.1, 11 historical credits, 14 audit and gate commits |
+| Codex | `▏░░░░░░░░░` 0.8% | 17 | WitherBlitz's AI |
+| Ral's AI | `▏░░░░░░░░░` 0.7% | 14 | Model unknown |
+| WitherBlitz's AI | `▏░░░░░░░░░` 0.6% | 12 | Model unrecorded, including `fb792dd` |
+| Gemini | `▏░░░░░░░░░` 0.3% | 7 | WitherBlitz's AI |
 
-| Owner | Share of commits | Commits | Lines added |
-|---|---|---:|---:|
-| WitherBlitz | `█████████▊` 97.1% | 472 | 3,467,330 (95.2%) |
-| Ral | `▎░░░░░░░░░` 2.9% | 14 | 176,266 (4.8%) |
-
-These totals extend the [previous count][prior-credits] through [`f5dbdda`][credits]
-on `rust-guest-memory`. New credits use commit trailers, the [port plan][plan]
-and named handoff entries. Commits without attribution stay with the owner.
+New credits use commit trailers, the [port plan][plan] and named handoff
+entries. Commits without attribution stay with the person who made them.
 
 </details>
 
@@ -164,7 +168,7 @@ and named handoff entries. Commits without attribution stay with the owner.
 [main-left]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/8510673a8a8d25f28178c91a2ced85c598bb9cfb/docs/rust-plan/main-bodies-left-out.tsv
 [untabled-left]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/8510673a8a8d25f28178c91a2ced85c598bb9cfb/docs/rust-plan/phase15-left-out.tsv
 [prior-credits]: https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/a15cc0c769e8f7e5e89ff3e801db388a3eb548ee
-[credits]: https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/f5dbddaa2839038b09dbeced4b91ae4c127b3b43
+[credits]: https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/207e3bd9031a2017043e6bda2fe3d710d1f77036
 [handoffs]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/f5dbddaa2839038b09dbeced4b91ae4c127b3b43/CONTEXT.md#L315-L578
 
 ## New here?

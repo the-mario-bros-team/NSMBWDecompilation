@@ -114,11 +114,16 @@ def progress():
     totals = hooks.pop()
     if not engine or not hooks or any(sum(row[k] for row in hooks) != totals[k] for k in ("matched", "translated")):
         raise ValueError("Missing engine data or incorrect hook totals")
+    people = [dict(name=name, percent=percent(bar), commits=int(commits.replace(",", "")), lines=lines)
+              for name, bar, commits, lines in rows("Contributor")]
+    total = sum(p["commits"] for p in people)
+    if any(round(100 * p["commits"] / total, 1) != p["percent"] for p in people):
+        raise ValueError("Contributor shares don't match their commit counts")
     replay = plain(next(block for block in SECTION.split("\n\n") if "[gate]" in block)).replace("\n", " ")
     next_step = plain(SECTION.split("**Next milestone** — ")[1].split("\n\n")[0]).replace("\n", " ")
     return dict(as_of=str(DAY), rust_commit=SNAPSHOT, overall_estimate_percent=overall,
                 phases=phases, verification=verification, engine=engine, hooks=hooks, hook_totals=totals,
-                replay=replay, next=next_step, history=history(overall), sources=REFS)
+                replay=replay, next=next_step, contributors=people, history=history(overall), sources=REFS)
 
 
 def findings():
@@ -269,6 +274,14 @@ def phase_table(info, compact=False):
             '<colgroup><col><col><col></colgroup><tbody>' + "".join(body) + '</tbody></table></div>')
 
 
+def people_table(info):
+    body = "".join(f'<tr><th scope="row">{escape(p["name"])}</th><td>{meter(p["percent"], precision=1, color="purple")}</td>'
+                   f'<td><strong>{p["commits"]:,} commits</strong><br>{escape(p["lines"])} lines added</td></tr>'
+                   for p in info["contributors"])
+    return ('<div class="frame"><table class="phases" aria-label="Contributions">'
+            '<colgroup><col><col><col></colgroup><tbody>' + body + '</tbody></table></div>')
+
+
 def home(info):
     description = "Rebuilding New Super Mario Bros. Wii in Rust, one PowerPC function at a time."
     page("", "NSMBW Rust reconstruction", description, f"""
@@ -282,6 +295,8 @@ def home(info):
 <div class="heading"><h2>Project progress</h2><span>{icon('calendar')}{DATE}</span></div>
 {phase_table(info, True)}
 <a class="more" href="progress/">All milestones {icon('arrow')}</a>
+<div class="heading"><h2>Contributions</h2></div>
+{people_table(info)}
 </section>""")
 
 
@@ -343,6 +358,9 @@ Compare the <a href="{REFS['baseline']}">original main-program list</a> with the
 A replay may only call some of them.</p>
 <div class="frame"><table class="hooks"><thead><tr><th>System</th><th>Hook coverage</th>
 <th>Matched / translated</th></tr></thead><tbody>{hooks}</tbody></table></div>
+<h2>Contributions</h2>
+{people_table(info)}
+<p class="note">Non-merge commits on the Rust branch. Lines added include generated Rust.</p>
 <h2>Progress over time</h2>
 {chart(info['history'])}
 <p class="note">Select a point to open the source. Estimates come from the final README update on each recorded day.
