@@ -5677,7 +5677,7 @@ pub unsafe fn handle_yoshi_player_collision_80152130(this: u32, target: u32) {
         if platform::call2(0x8015_2020, this, target) != 0 {
             return;
         }
-        let value = platform::read_f32(crate::boot::entry::SDA2_BASE - 0x5A58);
+        let value = platform::read_f32(crate::boot::entry::SDA2_BASE - 0x5658);
         let reaction = crate::platform::guest_fn!(0x8005_3940usize, fn(u32, u32, u32, f32, u32));
         reaction(self_object, this, target, value, 2);
     }

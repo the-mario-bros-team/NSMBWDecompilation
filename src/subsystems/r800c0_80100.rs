@@ -8463,9 +8463,9 @@ pub unsafe fn init_rail_follower_800d9130(
     if entry == 0 {
         return 0;
     }
-    let manager = read_u32(0x8042_AB48) as usize;
+    let manager = read_u32(0x8042_A1C8) as usize;
     let manager_view = Obj800d9130Manager::at(manager);
-    let table = read_u32(0x8042_A818) as usize;
+    let table = read_u32(0x8042_9E98) as usize;
     let index = manager_view.unk_120e() as usize * 944;
     let record = table + index;
     let record = if Obj800d0030::at(record as usize).unk_2c() != 0 {
@@ -10686,7 +10686,7 @@ pub unsafe fn adjust_yoshi_joint_matrix_800ff320(this: u32, mode: u32, matrix_pt
     if Obj800ff230Holder::at(record as usize).unk_208() == 0 {
         return;
     }
-    platform::call1(0x8023_B300, node);
+    platform::call2(0x8023_B300, node, mode);
 
     if mode.wrapping_sub(18) <= 5 {
         let record = obj800ff320.record();

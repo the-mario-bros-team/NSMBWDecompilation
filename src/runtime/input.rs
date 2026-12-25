@@ -3264,10 +3264,13 @@ pub unsafe fn wpa_di_send_set_report_type(ring: usize, command: u32, flag: u32, 
         let slot = base + head as usize * 0x30;
         platform::call3(MEMSET, slot as u32, 0, 0x30);
         platform::call3(MEMCPY, slot as u32, block.as_ptr() as u32, 0x30);
-        let mut next = head.wrapping_add(1);
-        if next as u32 == capacity.wrapping_sub(1) {
-            next = 0;
-        }
+        // observed: the *old* index is compared with `capacity - 1`
+        // (`subf`/`subf`/`nor`/`srawi`/`andc`).
+        let next = if head as u32 == capacity.wrapping_sub(1) {
+            0
+        } else {
+            head.wrapping_add(1)
+        };
         WpadRingHeader801e4a40::at(ring).set_unk_1(next);
     }
     restore_interrupts(token);

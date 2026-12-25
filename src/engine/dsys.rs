@@ -2467,7 +2467,7 @@ pub unsafe fn util_d_disp_destroy(param_1: u32, param_2: i32) -> u32 {
 pub unsafe fn hash_10_f7_d37_b_1_c2_a8_d79(param_1: usize, param_2: usize, param_3: usize) -> f64 {
     let low = read_f32(param_2);
     let high = read_f32(param_3);
-    let zero = read_f32(F_STATE_ZERO);
+    let zero = read_f32(crate::boot::entry::SDA2_BASE - 0x6340);
     let one = read_f32(F_ONE);
 
     if low == high {
@@ -2526,7 +2526,7 @@ pub unsafe fn hash_b045_bd34_74_bd8_f24(param_1: f64, param_2: usize, param_3: u
         return high;
     }
     let mut delta = param_1;
-    if delta < read_f32(F_STATE_ZERO) as f64 {
+    if delta < read_f32(crate::boot::entry::SDA2_BASE - 0x6340) as f64 {
         delta = -delta;
     }
     if low < high {

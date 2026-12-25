@@ -19424,7 +19424,7 @@ pub unsafe fn nw4r_ef_draw_smooth_stripe_strategy_draw_smooth_stripe_b_spline_co
 
     let format = call2(FN_802A8000, scene as u32, object as u32);
     let scale = if format == 0x40 {
-        read_f32(F32_1_0_AT_8042EFEC)
+        read_f32(0x8042_F02C)
     } else {
         let convert = crate::platform::guest_fn!(FN_802A3140, fn(f32) -> f32);
         convert(count.wrapping_sub(1) as i32 as f32)

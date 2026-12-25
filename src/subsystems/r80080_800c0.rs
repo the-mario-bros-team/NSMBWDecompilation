@@ -7014,7 +7014,7 @@ pub unsafe fn match_name_suffix_800bab20(this: u32, text: u32) -> u32 {
 pub unsafe fn adjust_model_node_by_part_name_8009da80(this: u32, _arg4: u32, target: u32, source: u32) {
     let base = this as usize;
     let base_view = Obj8009da80::at(base);
-    let node = platform::call1(0x8023_B300, source);
+    let node = platform::call2(0x8023_B300, source, _arg4);
     let node_view = Nw4rG3dResNode::at(node as usize);
     let offset = (node_view.relative_offset() as u32);
     let key = if offset != 0 {

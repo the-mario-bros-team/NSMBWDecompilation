@@ -3049,7 +3049,7 @@ pub unsafe fn print_vector_80238540(this: u32, arg4: u32, arg5: u32) {
 /// high - the helper, the `0x08` mask and the three argument registers are
 /// literal; the meaning of the flag is inferred.
 pub unsafe fn get_anm_result_scaled_mtx_802419a0(this: u32, arg4: u32) {
-    platform::call1(0x8024_18F0, this);
+    platform::call2(0x8024_18F0, this, arg4);
     if read_u32(this as usize) & 8 == 0 {
         platform::call3(0x8023_81A0, arg4, arg4, this.wrapping_add(4));
     }
