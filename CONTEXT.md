@@ -373,6 +373,11 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   because bodies can't call bodies yet. The file has the measurements, what is fixed, 125 bodies with a missing
   return value, and the tools and steps to go on. Free to take. The owner wants speed from Rust code only, not from
   better emulation. Gate the branch before merging it.
+- **2026-12-25, Claude (mothymoss):** fixes for 62 switched addresses that passed lockstep in the Super
+  Guide recordings (`--course w-l:guide`) with no failure. 1-1 with the 62 switched: RAM hashes equal to
+  the plain run, 48 validated, 0 failed. Run on a USA revision 2 disc, which needs local corrections for
+  the BCA read and for `d_basesNP` REL offsets; not run on revision 1. Some had only one to three calls.
+  Known still failing: `0x80144D60` and `0x80C4B870`.
 - **2026-12-24, Claude (mothymoss):** two offline readers in `crates/game-files`: `tpl.rs` (`.tpl`
   textures) and `rel.rs` (the code modules, read only, no loading or patching). Checked against every such
   file of a USA revision 2 disc; not compared with the game's rendering and not wired into the port.
