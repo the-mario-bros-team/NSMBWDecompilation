@@ -10381,10 +10381,10 @@ pub unsafe fn nm_non_pos_snd_object_1_sound_handle_prm_dtor(object: usize, flag:
 
 /// `0x8042AE28` (`r13 - 0x51D8`) - the shared game-sound object that owns the
 /// cue predicates. Same slot as `crate::audio::ax::SDA_SOUND_OBJECT`.
-pub(crate) const W282_SOUND_OBJECT_8042AE28: usize = 0x8042_AE28;
+pub(crate) const W282_SOUND_OBJECT_8042A4A8: usize = 0x8042_A4A8;
 /// `0x8042AE08` (`r13 - 0x51F8`) - the game sound-system object. Same slot as
 /// `crate::audio::ax::SDA_SOUND_SYSTEM`; `+0x100` is the cue table.
-pub(crate) const W282_SOUND_SYSTEM_8042AE08: usize = 0x8042_AE08;
+pub(crate) const W282_SOUND_SYSTEM_8042A488: usize = 0x8042_A488;
 /// `0x8042BC14` (`r2 - 0x746C`) - fourth word of the four-word fade record;
 /// the level applied by the `flags & 2` poke. `// unknown:` the value.
 pub(crate) const W282_F32_8042BC14: usize = 0x8042_BC14;
@@ -10503,7 +10503,7 @@ pub(crate) unsafe fn w282_call_f32_1(addr: usize, value: f32, first: u32) {
 pub(crate) unsafe fn w282_acquire_ranked(table: u32, id: u32, flags: u32) -> u32 {
     if platform::call2(
         W282_CUE_MAY_START_8019DC90,
-        platform::read_u32(W282_SOUND_OBJECT_8042AE28),
+        platform::read_u32(W282_SOUND_OBJECT_8042A4A8),
         id,
     ) != 0
     {
@@ -10512,7 +10512,7 @@ pub(crate) unsafe fn w282_acquire_ranked(table: u32, id: u32, flags: u32) -> u32
         return 0;
     }
 
-    let sound_system = platform::read_u32(W282_SOUND_SYSTEM_8042AE08);
+    let sound_system = platform::read_u32(W282_SOUND_SYSTEM_8042A488);
     let owner = PlUnk8042ae08::at(sound_system as usize).unk_100();
     let mut limit = platform::call2(W282_CUE_STATUS_80275760, owner, id) & 0x0F;
     let veto = (platform::call2(W282_CUE_STATUS_80275760, owner, id) & 0xF0) != 0;
@@ -10613,7 +10613,7 @@ pub(crate) unsafe fn w282_acquire_ranked(table: u32, id: u32, flags: u32) -> u32
         let apply_level = if flags & 1 != 0 {
             true
         } else {
-            let object = platform::read_u32(W282_SOUND_OBJECT_8042AE28) as usize;
+            let object = platform::read_u32(W282_SOUND_OBJECT_8042A4A8) as usize;
             let mode = PlUnk8042ae28::at(object).unk_14();
             mode == 3 || (mode == 2 && PlUnk8042ae28::at(object).unk_10() == 3)
         };
@@ -10699,7 +10699,7 @@ pub(crate) unsafe fn w282_acquire_ranked(table: u32, id: u32, flags: u32) -> u32
 pub(crate) unsafe fn w282_acquire_tagged(table: u32, id: u32, tag: u32, parameter: u32) -> u32 {
     if platform::call2(
         W282_CUE_MAY_START_8019DC90,
-        platform::read_u32(W282_SOUND_OBJECT_8042AE28),
+        platform::read_u32(W282_SOUND_OBJECT_8042A4A8),
         id,
     ) != 0
     {
@@ -10728,7 +10728,7 @@ pub(crate) unsafe fn w282_acquire_tagged(table: u32, id: u32, tag: u32, paramete
     }
 
     if slot == 0 {
-        let sound_system = platform::read_u32(W282_SOUND_SYSTEM_8042AE08);
+        let sound_system = platform::read_u32(W282_SOUND_SYSTEM_8042A488);
         let owner = PlUnk8042ae08::at(sound_system as usize).unk_100();
         let mut limit = platform::call2(W282_CUE_STATUS_80275760, owner, id) & 0x0F;
         if limit == 0 {
@@ -10781,7 +10781,7 @@ pub(crate) unsafe fn w282_acquire_tagged(table: u32, id: u32, tag: u32, paramete
     }
     platform::call3(
         W282_CUE_PUBLISH_80196190,
-        platform::read_u32(W282_SOUND_SYSTEM_8042AE08),
+        platform::read_u32(W282_SOUND_SYSTEM_8042A488),
         slot,
         parameter,
     );
@@ -10945,7 +10945,7 @@ pub unsafe fn cue_row_start_ranked_seq_control_8006b6c0(
     let slot = w282_acquire_ranked(table, id, flags);
     if slot != 0 {
         platform::call4(W282_EFFECT_UPDATE_80197400, table, slot, id, state);
-        let owner = crate::game::layouts::PlUnk8042ae08::at(platform::read_u32(W282_SOUND_SYSTEM_8042AE08) as usize).unk_100();
+        let owner = crate::game::layouts::PlUnk8042ae08::at(platform::read_u32(W282_SOUND_SYSTEM_8042A488) as usize).unk_100();
         if platform::call2(W282_CUE_KIND_80275770, owner, id) == 1 {
             let mut record = crate::platform::GuestLocal::new( [0u32; 10]);
             platform::call2(
@@ -11009,7 +11009,7 @@ pub unsafe fn cue_row_start_ranked_seq_control_8006b6c0(
 pub unsafe fn cue_row_start_first_free_8006ba90(table: u32, id: u32, parameter: u32, state: u32) -> u32 {
     if platform::call2(
         W282_CUE_MAY_START_8019DC90,
-        platform::read_u32(W282_SOUND_OBJECT_8042AE28),
+        platform::read_u32(W282_SOUND_OBJECT_8042A4A8),
         id,
     ) != 0
     {
@@ -11040,7 +11040,7 @@ pub unsafe fn cue_row_start_first_free_8006ba90(table: u32, id: u32, parameter: 
     }
     platform::call3(
         W282_CUE_PUBLISH_80196190,
-        platform::read_u32(W282_SOUND_SYSTEM_8042AE08),
+        platform::read_u32(W282_SOUND_SYSTEM_8042A488),
         slot,
         parameter,
     );
@@ -11155,7 +11155,7 @@ pub unsafe fn cue_row_start_tagged_seq_control_8006bdb0(
         return 0;
     }
 
-    let owner = crate::game::layouts::PlUnk8042ae08::at(platform::read_u32(W282_SOUND_SYSTEM_8042AE08) as usize).unk_100();
+    let owner = crate::game::layouts::PlUnk8042ae08::at(platform::read_u32(W282_SOUND_SYSTEM_8042A488) as usize).unk_100();
     if platform::call2(W282_CUE_KIND_80275770, owner, id) == 1 {
         let mut record = crate::platform::GuestLocal::new( [0u32; 10]);
         platform::call2(

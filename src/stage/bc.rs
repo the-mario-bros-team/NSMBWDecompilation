@@ -3769,7 +3769,7 @@ pub unsafe fn d_bc_check_bg_plr(this: usize, owner: usize) -> u32 {
             & 0xffff;
         if angle != 0 {
             // 0x80071318: psq_l through GQR3 reads the halfword unsigned.
-            let radians = platform::fmuls(read_f32(W33_F_TRIG_SCALE) as f64, angle as f64);
+            let radians = platform::fmuls(read_f32(crate::boot::entry::SDA2_BASE - 0x73B8) as f64, angle as f64);
             let sine = call1_f64(W33_TRIG_B, radians as f64) as f32;
             let cosine = call1_f64(W33_TRIG_A, radians as f64) as f32;
             let current = crate::game::layouts::DBc::at(this as usize).unk_14() as usize;

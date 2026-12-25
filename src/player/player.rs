@@ -21232,7 +21232,7 @@ pub unsafe fn d_ac_py_calc_model(this: usize) {
         FUN_801C0BD0,
         0.0,
         0.0,
-        read_f32(W107_R2_55D0_15) as f64,
+        read_f32(crate::boot::entry::SDA2_BASE - 0x56BC) as f64,
         offset.as_mut_ptr() as u32,
     );
     concat_matrix(&mut matrix, &mut offset);

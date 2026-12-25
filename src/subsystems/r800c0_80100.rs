@@ -4632,7 +4632,7 @@ pub unsafe fn dispatch_indexed_member_pointer_unless_warning_800d0a70(this: u32)
     let mut flags = obj800d0a70.flags();
     if flags & 0x04 != 0 {
         flags |= 0x01;
-        platform::write_u8(0x8042_9CF8, 1);
+        platform::write_u8(0x8042_9FE0, 1);
         flags &= 0xFB;
         obj800d0a70.set_flags(flags);
     }
@@ -8255,10 +8255,10 @@ pub unsafe fn tick_switch_flag_timers_800e4010(this: u32) {
         if count != 0 {
             let next = count - 1;
             entry_view.set_unk_488(next);
-            let gate = read_u32(0x8042_A6C8) as usize;
+            let gate = read_u32(0x8042_9D48) as usize;
             let gate_view = Obj800e4010Gate::at(gate);
             if gate_view.unk_bca() != 0 {
-                platform::call2(0x8019_BD20, read_u32(0x8042_AE28), 8);
+                platform::call2(0x8019_BD20, read_u32(0x8042_A4A8), 8);
                 let mask = shift64(i);
                 let high = (mask >> 32) as u32;
                 let low = mask as u32;
@@ -8270,7 +8270,7 @@ pub unsafe fn tick_switch_flag_timers_800e4010(this: u32) {
             } else if next == 0 {
                 base_view.set_unk_6c8(0xFF);
                 if entry_view.unk_5c8() == 0 {
-                    platform::call2(0x8019_BD20, read_u32(0x8042_AE28), 8);
+                    platform::call2(0x8019_BD20, read_u32(0x8042_A4A8), 8);
                 }
                 let mask = shift64(i);
                 let high = (mask >> 32) as u32;
@@ -8284,9 +8284,9 @@ pub unsafe fn tick_switch_flag_timers_800e4010(this: u32) {
                 }
             } else if Obj800e4010::at(base).unk_588_by_1(i as usize) & 2 != 0 {
                 if next == 64 || next == 128 || next == 192 {
-                    platform::call3(0x8019_5380, read_u32(0x8042_AE08), 0xAB, 1);
+                    platform::call3(0x8019_5380, read_u32(0x8042_A488), 0xAB, 1);
                 } else if next & 0x3F == 0 {
-                    platform::call3(0x8019_5380, read_u32(0x8042_AE08), 0xAA, 1);
+                    platform::call3(0x8019_5380, read_u32(0x8042_A488), 0xAA, 1);
                 }
             }
         }
@@ -8568,41 +8568,41 @@ pub unsafe fn check_pause_menu_request_800d1260(this: u32) {
     if base_view.unk_18() & 1 != 0 {
         return;
     }
-    if read_u8(0x8042_A960) != 0 {
+    if read_u8(0x8042_9FE0) != 0 {
         return;
     }
-    let mode = read_u32(0x8042_AB84);
+    let mode = read_u32(0x8042_A204);
     if mode == 2 {
         return;
     }
-    if read_u8(0x8042_AB9F) != 0 {
+    if read_u8(0x8042_A21F) != 0 {
         return;
     }
     if mode == 0 {
-        let owner = read_u32(0x8042_A95C);
+        let owner = read_u32(0x8042_9FDC);
         if Obj800d1260Owner::at(owner as usize).unk_26d() != 0 {
             return;
         }
     }
-    let target = read_u32(0x8042_ADC0);
+    let target = read_u32(0x8042_A440);
     let vtable = read_u32(target as usize);
     let method = read_u32(vtable as usize + 0x10);
     if platform::call1(method as usize, target) == 1 {
         return;
     }
-    let gate = read_u32(0x8042_A6C8);
+    let gate = read_u32(0x8042_9D48);
     let gate_view = Obj800e4010Gate::at(gate as usize);
     if gate != 0 && gate_view.unk_bcb() != 0 {
         return;
     }
-    if read_u16(0x8042_90B0) != 0x2EE {
+    if read_u16(0x8042_8730) != 0x2EE {
         return;
     }
-    let mode = read_u32(0x8042_AB84);
-    let slots = read_u32(0x8042_A8D0);
+    let mode = read_u32(0x8042_A204);
+    let slots = read_u32(0x8042_9F50);
     let slots_view = Obj800d1260Slots::at(slots as usize);
     if mode == 1 || mode == 4 || base_view.unk_1c() != 0 {
-        let gate2 = read_u32(0x8042_A8FC);
+        let gate2 = read_u32(0x8042_9F7C);
         let gate2_view = Obj800d1260Gate2::at(gate2 as usize);
         if gate2_view.unk_b5a() != 0 {
             return;
@@ -8613,15 +8613,15 @@ pub unsafe fn check_pause_menu_request_800d1260(this: u32) {
                 platform::call2(0x800B_63A0, slots_view.unk_4(), 0x10) != 0;
         }
         if run_transition {
-            if read_u32(0x8042_AB84) == 1 {
+            if read_u32(0x8042_A204) == 1 {
                 platform::call2(0x800D_11F0, this, 0);
                 base_view.set_unk_1b(0);
                 base_view.set_unk_18(base_view.unk_18() | 1);
                 base_view.set_unk_4(4);
             } else {
-                write_u8(0x8042_A960, 1);
+                write_u8(0x8042_9FE0, 1);
             }
-            let owner = read_u32(0x8042_A95C);
+            let owner = read_u32(0x8042_9FDC);
             Obj800d1260Owner::at(owner as usize).set_unk_269(1);
             return;
         }
@@ -8638,8 +8638,8 @@ pub unsafe fn check_pause_menu_request_800d1260(this: u32) {
         }
         i += 1;
     }
-    if read_u8(0x8042_A961) != 0 && read_u8(0x8042_A960) != 0 {
-        let rows = read_u32(0x8042_A9A8);
+    if read_u8(0x8042_9FE1) != 0 && read_u8(0x8042_9FE0) != 0 {
+        let rows = read_u32(0x8042_A028);
         let mut j = 0u32;
         while j < 4 {
             platform::call1(0x800D_C9A0, Obj800d1260Rows::at(rows as usize).unk_4_by_4(j as usize));
