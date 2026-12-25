@@ -23995,9 +23995,9 @@ const FN_801BD280: usize = 0x801B_D280;
 const FN_801C5BC0: usize = 0x801C_5BC0;
 /// `0x801C5B30` - `// unknown:` derives a halfword parameter from the height.
 const FN_801C5B30: usize = 0x801C_5B30;
-/// `0x801C5920` - `// unknown:` sets the GX viewport rectangle.
+/// `0x801C5920` - `GXSetDispCopySrc`.
 const FN_801C5920: usize = 0x801C_5920;
-/// `0x801C59A0` - `// unknown:` sets the GX scissor rectangle.
+/// `0x801C59A0` - `GXSetDispCopyDst`.
 const FN_801C59A0: usize = 0x801C_59A0;
 /// `0x801C5DF0` - `// unknown:` applies a two-word render-mode token.
 const FN_801C5DF0: usize = 0x801C_5DF0;
@@ -24549,7 +24549,7 @@ pub unsafe fn egg_async_display_clear_efb(this: usize) {
     );
 }
 
-/// Swaps the active render mode and re-applies the GX viewport.
+/// Swaps the active render mode and re-applies the display copy setup.
 ///
 /// # Original
 /// - Ghidra: `FUN_802bbe30` at `0x802BBE30` (260 bytes)
@@ -24570,7 +24570,7 @@ pub unsafe fn egg_async_display_clear_efb(this: usize) {
 /// The previous mode word.
 ///
 /// # Side effects
-/// Replaces the mode, reconfigures the GX viewport and scissor and waits for
+/// Replaces the mode, reconfigures the display copy rectangles and waits for
 /// two retraces.
 ///
 /// # Safety
@@ -30815,13 +30815,13 @@ const FN_802C3000_B: usize = 0x802C_3000;
 /// `0x802C3020` - `// unknown:` second half of the [`egg_draw_gx_set_mat_pe`] setup.
 const FN_802C3020_B: usize = 0x802C_3020;
 
-/// `0x801C5960` - sets the GX viewport `(x, y, width, height)`.
+/// `0x801C5960` - `GXSetTexCopySrc(x, y, width, height)`.
 const FN_801C5960_B: usize = 0x801C_5960;
-/// `0x801C59D0` - sets the GX scissor rectangle.
+/// `0x801C59D0` - `GXSetTexCopyDst(width, height, format, mipmap)`.
 const FN_801C59D0_B: usize = 0x801C_59D0;
 /// `0x801C5B00` - selects the GX blend mode.
 const FN_801C5B00_B: usize = 0x801C_5B00;
-/// `0x801C6290` - binds a GX texture handle with one filter flag.
+/// `0x801C6290` - `GXCopyTex(destination, clear)`.
 const FN_801C6290_B: usize = 0x801C_6290;
 /// `0x801C4F70` - enables the odd-field clear of the current render mode.
 const FN_801C4F70_B: usize = 0x801C_4F70;
@@ -30890,7 +30890,7 @@ const FN_802C2250_B: usize = 0x802C_2250;
 /// `// observed:` only the two leading `u16` fields are read, at
 /// `+0x00` (height scale) and `+0x02` (width scale).
 const G_803504E0_TABLE_B: usize = 0x8035_04E0;
-/// `0x802FCF80` - the all-zero GX blend record passed to `0x801C5F40`.
+/// `0x802FCF80` - the all-zero record passed to `0x801C5F40` (`GXSetCopyFilter`).
 const G_802FCF80_BLEND_B: usize = 0x802F_CF80;
 
 /// `r2 - 0x3E70` -> `0x8042F210`: the shared `0.0f` constant.
@@ -30981,7 +30981,7 @@ pub unsafe fn egg_viewport_setup_gx(value: u32) {
     platform::call1(FN_802C0090_B, value);
 }
 
-/// Sets the GX viewport/scissor and texture of one sprite descriptor.
+/// Sets the GX texture-copy rectangles for one capture texture and copies.
 ///
 /// # Original
 /// - Ghidra: `FUN_802c02c0` at `0x802C02C0` (388 bytes)
@@ -30989,7 +30989,7 @@ pub unsafe fn egg_viewport_setup_gx(value: u32) {
 /// - Evidence: `work/ghidra/main-gb/export/802c02c0_802c02c0.c`
 /// - observed: `if (param_5 == 0xffffffff) param_5 = *(byte *)(param_1 + 9);`
 ///   then the two halfwords at `+4`/`+6`, shifted left by one when `param_4` is
-///   non-zero, are the viewport size; `FUN_801c59d0` gets the unscaled pair,
+///   non-zero, are the copy source size; `FUN_801c59d0` gets the unscaled pair,
 ///   `param_5` and `param_4 & 0xff`; the fourth `FUN_801c5f40` argument is
 ///   `param_1 + 0x24` when bit 3 of `+0x18` is set and `r2 - 0x3E78`
 ///   otherwise, and the third argument is that same bit as `0`/`1`; the three
@@ -30999,18 +30999,18 @@ pub unsafe fn egg_viewport_setup_gx(value: u32) {
 ///   the latches are restored.
 ///
 /// # Arguments
-/// - `desc`: sprite descriptor; `+0x04`/`+0x06` size, `+0x09` default scissor
-///   depth, `+0x10` texture handle, `+0x18` flag byte, `+0x19`/`+0x20` GX
+/// - `desc`: sprite descriptor; `+0x04`/`+0x06` size, `+0x09` default copy
+///   format, `+0x10` texture handle, `+0x18` flag byte, `+0x19`/`+0x20` GX
 ///   words, `+0x24` the alternate mode record.
-/// - `x`, `y`: viewport origin.
-/// - `scale`: non-zero selects the doubled viewport size.
-/// - `alpha`: scissor depth, or `0xFFFFFFFF` to take `desc + 0x09`.
+/// - `x`, `y`: copy source origin.
+/// - `scale`: non-zero selects the doubled source size.
+/// - `alpha`: copy texture format, or `0xFFFFFFFF` to take `desc + 0x09`.
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Side effects
-/// Programs the GX viewport, scissor, blend, texture and alpha state.
+/// Programs the GX copy source and destination, blend, texture and alpha state.
 ///
 /// # Safety
 /// `desc` must be readable for `0x28` bytes and the GX state live.

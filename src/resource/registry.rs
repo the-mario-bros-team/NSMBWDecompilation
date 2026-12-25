@@ -17191,13 +17191,13 @@ const W97_FN_801C5860: usize = 0x801C_5860;
 const W97_FN_801C8E70: usize = 0x801C_8E70;
 /// `0x801C8920` - GX clear with four floats and a colour word.
 const W97_FN_801C8920: usize = 0x801C_8920;
-/// `0x801C5960` - present a texture with a source rectangle.
+/// `0x801C5960` - `GXSetTexCopySrc`.
 const W97_FN_801C5960: usize = 0x801C_5960;
-/// `0x801C59D0` - set the draw rectangle of a texture.
+/// `0x801C59D0` - `GXSetTexCopyDst`.
 const W97_FN_801C59D0: usize = 0x801C_59D0;
-/// `0x801C5F40` - set the blend/compare registers.
+/// `0x801C5F40` - `GXSetCopyFilter`.
 const W97_FN_801C5F40: usize = 0x801C_5F40;
-/// `0x801C6290` - bind a texture with a wrap/filter byte.
+/// `0x801C6290` - `GXCopyTex`.
 const W97_FN_801C6290: usize = 0x801C_6290;
 /// `0x801C6BA0` - create a texture of `w x h` with a format word.
 const W97_FN_801C6BA0: usize = 0x801C_6BA0;
@@ -18422,8 +18422,8 @@ pub unsafe fn m3d_capture_capture(record: usize, arg2: u32, arg3: u32, arg4: u32
 /// Draws one texture record end to end.
 ///
 /// The block is reconfigured at `+0x04`, drawn with the `0.0` fill colour,
-/// then presented through `0x801C5960`/`0x801C59D0` and bound by
-/// `0x801C6290`. The blend registers are rebuilt twice: once neutral and once
+/// then `0x801C5960`/`0x801C59D0` set the texture-copy source and destination
+/// and `0x801C6290` copies. The blend registers are rebuilt twice: once neutral and once
 /// from the global display object's `+0x19`/`+0x1A`/`+0x32` fields.
 ///
 /// # Original

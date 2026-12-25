@@ -7814,7 +7814,7 @@ pub(crate) const W97_FUN_80014480: usize = 0x8001_4480;
 pub(crate) const W97_FUN_801C6D90: usize = 0x801C_6D90;
 /// `0x801C74C0`: binds an initialised texture object to a map slot.
 pub(crate) const W97_FUN_801C74C0: usize = 0x801C_74C0;
-/// `0x801C5570`: GX attribute write `(attr, index, value)`.
+/// `0x801C5570`: `GXBegin(primitive, format, count)`.
 pub(crate) const W97_FUN_801C5570: usize = 0x801C_5570;
 /// `0x801C9A60`: TEV/texture-stage selector.
 pub(crate) const W97_FUN_801C9A60: usize = 0x801C_9A60;
@@ -10253,17 +10253,17 @@ pub(crate) const W103_FUN_801C47C0: usize = 0x801C_47C0;
 pub(crate) const W103_FUN_801C47D0: usize = 0x801C_47D0;
 /// `0x801C4A20`: enables/disables a GX channel.
 pub(crate) const W103_FUN_801C4A20: usize = 0x801C_4A20;
-/// `0x801C5570`: sets the GX copy filter.
+/// `0x801C5570`: `GXBegin`.
 pub(crate) const W103_FUN_801C5570: usize = 0x801C_5570;
 /// `0x801C5860`: selects the GX render target.
 pub(crate) const W103_FUN_801C5860: usize = 0x801C_5860;
-/// `0x801C5960`: sets the GX scissor box.
+/// `0x801C5960`: `GXSetTexCopySrc`.
 pub(crate) const W103_FUN_801C5960: usize = 0x801C_5960;
-/// `0x801C59D0`: sets the GX viewport.
+/// `0x801C59D0`: `GXSetTexCopyDst`.
 pub(crate) const W103_FUN_801C59D0: usize = 0x801C_59D0;
-/// `0x801C5F40`: sets the GX depth range.
+/// `0x801C5F40`: `GXSetCopyFilter`.
 pub(crate) const W103_FUN_801C5F40: usize = 0x801C_5F40;
-/// `0x801C6290`: uploads a texture tile.
+/// `0x801C6290`: `GXCopyTex`.
 pub(crate) const W103_FUN_801C6290: usize = 0x801C_6290;
 /// `0x801C6AC0`: sets the GX cull mode.
 pub(crate) const W103_FUN_801C6AC0: usize = 0x801C_6AC0;
