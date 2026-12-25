@@ -273,7 +273,7 @@ fn parse_args_from(
             }
             "--fps" => {
                 let v = it.next().ok_or("--fps needs a rate")?;
-                args.settings.fps = settings::parse_fps(&v).ok_or(format!("--fps: one of 30, 60, 90, 120, 144, 165, 180, 240, 300, 360, 400 or unlocked, not {v}"))?;
+                args.settings.fps = settings::parse_fps(&v).ok_or(format!("--fps: 60 or 30, not {v}"))?;
             }
             "--vsync" => args.settings.vsync = true,
             "--no-vsync" => args.settings.vsync = false,

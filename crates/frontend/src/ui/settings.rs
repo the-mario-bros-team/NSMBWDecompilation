@@ -327,8 +327,8 @@ fn languages() -> Vec<(&'static str, &'static str, &'static str)> {
 
 // Resolution choices: EFB multiples, then Native (0).
 use crate::settings::SCALES;
-/// Frame rates: 60 is the game's own; the others interpolate.
-const FRAME_RATES: [u32; 11] = [60, 90, 120, 144, 165, 180, 240, 300, 360, 400, 0];
+/// Frame rates: the game's own 60, or half of it. No in-between frames.
+const FRAME_RATES: [u32; 2] = [60, 30];
 
 fn scale_label(scale: f32) -> String {
     if scale == 0.0 {
@@ -347,11 +347,7 @@ fn aspect_index(s: &Settings) -> usize {
 }
 
 fn rate_label(fps: u32) -> String {
-    match fps {
-        60 => "Off".into(),
-        0 => "Unlocked".into(),
-        n => format!("{n} FPS"),
-    }
+    format!("{fps} FPS")
 }
 
 /// Rows: one setting a row, the fewer the rows, the taller.
@@ -1161,7 +1157,7 @@ impl SettingsWindow {
         self.row_toggle(ctx, a, c, rows, 1, "Spinning Coins", s.spinning_coins, ROW_COINS);
         self.row_toggle(ctx, a, c, rows, 2, "Depth Blur", s.depth_blur, ROW_DEPTH_BLUR);
         self.row_toggle(ctx, a, c, rows, 3, "Battery Saver", s.battery_saver, ROW_BATTERY);
-        self.row_button(ctx, a, c, rows, 4, "Frame Interpolation", &rate_label(s.fps), ROW_INTERPOLATION, true, 0.92, true);
+        self.row_button(ctx, a, c, rows, 4, "Frame Rate", &rate_label(s.fps), ROW_INTERPOLATION, true, 0.92, true);
         let note = match self.cursor {
             0 => Tab::Graphics.help(),
             ROW_RENDERER if s.renderer == RendererChoice::Auto => "Vulkan, else Direct3D 12, else Direct3D 11 (from the next start).",

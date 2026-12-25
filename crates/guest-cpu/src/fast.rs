@@ -239,7 +239,7 @@ pub fn b(c: &mut Cpu, _: &mut Mem, w: u32) -> R {
     let li = ((w & 0x03FF_FFFC) ^ 0x0200_0000).wrapping_sub(0x0200_0000);
     c.pc = if w & 2 != 0 { li } else { c.cia.wrapping_add(li) };
     if w & 1 != 0 {
-        c.lr = c.cia.wrapping_add(4);
+        c.lr = c.cia.wrapping_add(4); c.calls += 1;
     }
     Ok(())
 }
@@ -250,7 +250,7 @@ pub fn bc(c: &mut Cpu, _: &mut Mem, w: u32) -> R {
         c.pc = if w & 2 != 0 { bd } else { c.cia.wrapping_add(bd) };
     }
     if w & 1 != 0 {
-        c.lr = c.cia.wrapping_add(4);
+        c.lr = c.cia.wrapping_add(4); c.calls += 1;
     }
     Ok(())
 }
@@ -261,7 +261,7 @@ pub fn bclr(c: &mut Cpu, _: &mut Mem, w: u32) -> R {
         c.pc = target;
     }
     if w & 1 != 0 {
-        c.lr = c.cia.wrapping_add(4);
+        c.lr = c.cia.wrapping_add(4); c.calls += 1;
     }
     Ok(())
 }
@@ -272,7 +272,7 @@ pub fn bcctr(c: &mut Cpu, _: &mut Mem, w: u32) -> R {
         c.pc = target;
     }
     if w & 1 != 0 {
-        c.lr = c.cia.wrapping_add(4);
+        c.lr = c.cia.wrapping_add(4); c.calls += 1;
     }
     Ok(())
 }

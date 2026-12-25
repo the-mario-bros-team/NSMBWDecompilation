@@ -176,6 +176,8 @@ pub struct Cpu {
     pub spr: Vec<u32>,
     /// Instructions executed.
     pub cycles: u64,
+    /// Calls the interpreter made (branches that set the link register).
+    pub calls: u64,
     /// Address of the instruction being executed.
     pub(crate) cia: u32,
     tb_base: u64,
@@ -216,6 +218,7 @@ impl Cpu {
             sr: [0; 16],
             spr: vec![0; 1024],
             cycles: 0,
+            calls: 0,
             cia: 0,
             tb_base: 0,
             // Counting down from -1, as after reset: no exception until written.

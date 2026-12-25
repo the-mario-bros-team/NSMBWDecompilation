@@ -270,6 +270,11 @@ struct App {
     shown_fps: f32,
     game_fps: f32,
     emu_ms: f32,
+    /// The newest field's call totals, those a second ago, and the share of
+    /// that second's game calls the Rust rewrite did not run (percent).
+    calls: (u64, u64),
+    calls_at: (u64, u64),
+    not_rust: f32,
     render_ms: f32,
     /// Render-thread time this second (for --log-fps): new fields taken in,
     /// fields prepared for in-between frames, and frames shown.
@@ -855,6 +860,7 @@ impl App {
     fn ingest(&mut self, mut f: GameFrame, present: bool) -> Result<(), String> {
         self.games += 1;
         self.title_games += 1;
+        self.calls = f.calls;
         if f.visible && self.startup.lift_at.is_none() {
             self.startup.lift_at = Some(self.presented + STARTUP_COVER_FRAMES);
             say!("startup screen: the game shows a picture from field {}", f.index);
@@ -1384,7 +1390,17 @@ impl App {
         self.shown_fps = self.title_presents as f32 / secs;
         self.game_fps = self.title_games as f32 / secs;
         (self.title_at, self.title_presents, self.title_games) = (now, 0, 0);
+        let (rust, all) = (self.calls.0 - self.calls_at.0, self.calls.1 - self.calls_at.1);
+        self.calls_at = self.calls;
+        if all > 0 {
+            self.not_rust = 100.0 * (1.0 - rust.min(all) as f32 / all as f32);
+        }
+        let set = Instant::now();
+        if let Some(w) = &self.window {
+            w.set_title(&self.title());
+        }
         if self.opts.log_fps {
+            say!("title: \"{}\", set in {:.1} ms", self.title(), set.elapsed().as_secs_f32() * 1000.0);
             // Render-thread share of this second: taking fields in,
             // preparing them, showing frames.
             let [i, p, f] = std::mem::take(&mut self.spent).map(|d| d.as_secs_f32() / secs * 100.0);
@@ -1400,14 +1416,10 @@ impl App {
         }
     }
 
-    /// The window title names the frame-rate target. It is not rewritten
-    /// with live numbers every second, as it once was: setting a title can
-    /// block the window's thread for 15-40 ms (more with overlays and
-    /// accessibility tools hooked into the window), long enough to drop
-    /// frames at 400 fps. The live numbers are in the performance monitor
-    /// (F3) and `--log-fps`.
+    /// The window title, rewritten once a second: the frame rate shown, and
+    /// the share of the game's function calls the Rust rewrite did not run.
     fn title(&self) -> String {
-        format!("New Super Mario Bros. Wii - Rust port - {} fps", settings::fps_label(self.settings.fps).to_lowercase())
+        format!("New Super Mario Bros. Wii - {:.0} FPS - not rewritten in Rust: {:.1}%", self.shown_fps, self.not_rust)
     }
 
     fn overlay_rects(&self, width: u32, height: u32) -> Vec<render::OverlayRect> {
@@ -1812,6 +1824,9 @@ pub fn run(opts: Options) -> Result<(u64, u64), String> {
         shown_fps: 0.0,
         game_fps: 0.0,
         emu_ms: 0.0,
+        calls: (0, 0),
+        calls_at: (0, 0),
+        not_rust: 100.0,
         render_ms: 0.0,
         spent: [Duration::ZERO; 3],
         help: false,

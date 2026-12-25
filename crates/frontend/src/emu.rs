@@ -58,6 +58,8 @@ pub struct GameFrame {
     /// The video interface shows a picture (not black): the startup screen
     /// lifts a second after the first such field.
     pub visible: bool,
+    /// [`hle_os::System::call_counts`] when this field ended.
+    pub calls: (u64, u64),
     /// The field's length at the game speed now: [`FIELD`] at 100%, zero
     /// at Unlimited (as fast as it runs).
     pub period: Duration,
@@ -1248,6 +1250,7 @@ fn run(game: PathBuf, opts: EmuOptions, frames: SyncSender<Result<Option<GameFra
             (out, output_wait, field_models, field_layouts)
         };
         let frame = GameFrame {
+            calls: sys.call_counts(),
             out,
             xfb,
             time,

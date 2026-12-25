@@ -11,7 +11,7 @@ use input::padmap::Padmap;
 /// Frame-rate choices: 60 is the game's own rate; 30 shows every other
 /// field (as the battery saver), the game still running at 60; the others
 /// draw interpolated frames in between; 0 is unlocked.
-pub const FPS_CHOICES: [u32; 12] = [30, 60, 90, 120, 144, 165, 180, 240, 300, 360, 400, 0];
+pub const FPS_CHOICES: [u32; 2] = [30, 60];
 
 pub const FILE: &str = "settings.toml";
 
@@ -372,7 +372,7 @@ impl Settings {
         let scale = if self.scale == 0.0 { "\"native\"".to_string() } else { self.scale.to_string() };
         let text = format!(
             "# NSMBW port display settings (hotkeys change them while playing; see F1).\n\
-             # fps: 30, 60, 90, 120, 144, 165, 180, 240, 300, 360 or \"unlocked\"; 30 shows every other field; above 60 draws interpolated frames.\n\
+             # fps: 60 (the game's own) or 30, which shows every other field.\n\
              # Renderer: \"auto\" (Vulkan, else Direct3D 12, else Direct3D 11), \"vulkan\", \"d3d12\" or \"d3d11\" (next start).\n\
              renderer = \"{}\"\n\
              fps = {fps}\nvsync = {}\nfullscreen = {}\n\
@@ -557,12 +557,8 @@ jump = \"A\"
         s.step_fps(false);
         assert_eq!(s.fps, 30);
         s.step_fps(false);
-        assert_eq!(s.fps, 0);
-        s.step_fps(true);
-        s.step_fps(true);
-        s.step_fps(true);
-        assert_eq!(s.fps, 90);
-        assert_eq!(parse_fps("Unlocked"), Some(0));
-        assert_eq!(parse_fps("100"), None);
+        assert_eq!(s.fps, 60);
+        assert_eq!(parse_fps("180"), None);
+        assert_eq!(parse_fps("Unlocked"), None);
     }
 }

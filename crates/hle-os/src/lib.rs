@@ -3181,6 +3181,13 @@ impl System {
         self.in_native && !self.native_accounted && !self.native_lockstep
     }
 
+    /// Running totals for the window title: calls the Rust rewrite's bodies
+    /// ran, and all the game's function calls, interpreted or recompiled.
+    pub fn call_counts(&self) -> (u64, u64) {
+        let rust = if self.native_accounted || self.native_lockstep { 0 } else { self.direct.calls };
+        (rust, self.cpu.calls + self.direct.guest_calls)
+    }
+
     /// Direct mode: bodies run, guest calls they made, calls left to the
     /// original for the thread and for the FPU, and the bodies that went back
     /// to the original for good.
@@ -3298,6 +3305,37 @@ impl System {
                     // Answered on the host: that was its `blr`.
                     after_branch = true;
                     continue;
+                }
+            }
+            // A body's guest call: no body runs inside another (unless
+            // nesting is asked for), so the original can run recompiled.
+            if !self.direct.nest && self.link_calls.is_empty() {
+                if let Some(rt) = self.recomp.as_mut() {
+                    if let Some(f) = rt.lookup(pc) {
+                        self.recomp_entries += 1;
+                        let before = self.cpu.cycles;
+                        rt.end = end;
+                        rt.depth = 0;
+                        if let Err(e) = f(&mut self.cpu, &mut self.mem, rt) {
+                            self.cpu.pc = e.pc();
+                            return Err(format!("stopped: {e:?}"));
+                        }
+                        let ran = self.cpu.cycles - before;
+                        if ran != 0 {
+                            self.steps += ran;
+                            self.recomp_steps += ran;
+                            after_branch = false;
+                            end = self.slices.borrow().end;
+                            if self.shutdown_requested() {
+                                return Err("stopped: Wii shut down".into());
+                            }
+                            switched |= self.mem.read_u32(CURRENT_THREAD).unwrap_or(0) != thread;
+                            if self.hw.borrow().retraces > retraces + CALL_FIELDS {
+                                return Err(format!("did not return in {CALL_FIELDS} fields"));
+                            }
+                            continue;
+                        }
+                    }
                 }
             }
             let (n, branch) = self.cpu.run_block(&mut self.mem, &mut self.blocks).map_err(|e| format!("stopped: {e:?}"))?;
@@ -4916,7 +4954,11 @@ impl System {
             // Recompiled code from here if there is any (not while `OSLink`
             // runs: its return is watched at every block). It returns with
             // nothing run if its code changed or the FPU is off.
-            if let Some(rt) = self.recomp.as_mut().filter(|_| self.link_calls.is_empty()) {
+            // In direct mode the Rust bodies are found here, so this loop
+            // interprets; recompiled code serves their guest calls instead
+            // ([`System::run_in_place`]).
+            let direct = !self.native_accounted && !self.native_lockstep && !self.native_bodies.is_empty();
+            if let Some(rt) = self.recomp.as_mut().filter(|_| !direct && self.link_calls.is_empty()) {
                 if let Some(f) = rt.lookup(pc) {
                     self.recomp_entries += 1;
                     let before = self.cpu.cycles;

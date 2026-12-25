@@ -158,7 +158,7 @@ pub fn op_main(cpu: &mut Cpu, mem: &mut Mem, w: u32) -> R {
                 cpu.pc = if w & 2 != 0 { bd } else { cpu.cia.wrapping_add(bd) };
             }
             if w & 1 != 0 {
-                cpu.lr = cpu.cia.wrapping_add(4);
+                cpu.lr = cpu.cia.wrapping_add(4); cpu.calls += 1;
             }
         }
         17 => {
@@ -169,7 +169,7 @@ pub fn op_main(cpu: &mut Cpu, mem: &mut Mem, w: u32) -> R {
             let li = ((w & 0x03FF_FFFC) ^ 0x0200_0000).wrapping_sub(0x0200_0000);
             cpu.pc = if w & 2 != 0 { li } else { cpu.cia.wrapping_add(li) };
             if w & 1 != 0 {
-                cpu.lr = cpu.cia.wrapping_add(4);
+                cpu.lr = cpu.cia.wrapping_add(4); cpu.calls += 1;
             }
         }
         19 => return op19(cpu, w),
@@ -322,7 +322,7 @@ pub fn op19(cpu: &mut Cpu, w: u32) -> R {
                 cpu.pc = target;
             }
             if w & 1 != 0 {
-                cpu.lr = cpu.cia.wrapping_add(4);
+                cpu.lr = cpu.cia.wrapping_add(4); cpu.calls += 1;
             }
         }
         528 => {
@@ -331,7 +331,7 @@ pub fn op19(cpu: &mut Cpu, w: u32) -> R {
                 cpu.pc = target;
             }
             if w & 1 != 0 {
-                cpu.lr = cpu.cia.wrapping_add(4);
+                cpu.lr = cpu.cia.wrapping_add(4); cpu.calls += 1;
             }
         }
         50 => {
