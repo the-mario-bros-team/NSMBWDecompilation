@@ -690,11 +690,12 @@ pub unsafe fn cheep_cheep_jumping_fill_hit_record_from_attacker_80a98780(actor: 
     en.set_death_killer_slot(class_byte);
 }
 
-/// Returns the actor's height above the stage ground.
+/// Returns how far the screen's left edge moved (not a height).
 ///
-/// `0x80429E00` points to the stage reference object whose `+0x38` is the
-/// ground origin, and `0x80429DD0` points to the grid object whose `+0x8FEA8`
-/// is the ground surface. The difference is widened to `f64`.
+/// `0x80429E00` points to the screen object whose `+0x38` is the screen's left
+/// edge, and `0x80429DD0` points to `dBg_c`, whose `+0x8FEA8` is that edge as
+/// saved before `dBg_c` last moved the screen. The difference is widened to
+/// `f64`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a98dc0` at `0x80A98DC0` (36 bytes)

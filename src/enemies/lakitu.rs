@@ -1576,6 +1576,9 @@ pub unsafe fn lakitu_rebuild_cloud_transform_80a91bb0(actor: usize) {
 ///
 /// # Confidence
 /// high - the two pointer dereferences and the subtraction are explicit.
+///
+/// `+0x8FEA8` is the screen's left edge that `dBg_c` saved before it last
+/// moved the screen, so the difference is how far the screen went sideways.
 pub unsafe fn lakitu_get_region_x_min_minus_grid_8fea8_80a91d70() -> f64 {
     let reference = platform::read_u32(DAT_80429E00) as usize;
     let grid = platform::read_u32(DAT_80429DD0) as usize;

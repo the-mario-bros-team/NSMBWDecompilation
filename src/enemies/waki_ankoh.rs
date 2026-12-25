@@ -38,6 +38,9 @@ use crate::platform::rel;
 /// medium - the gate arithmetic, the event pointer and the virtual call are
 /// literal; Ghidra prints [`waki_ankoh_tick_wait_or_scroll_x_advanced_80746510`] without arguments, and the receiver
 /// is restored from that function's own export.
+///
+/// `+0x8FEA8` is the screen's left edge that `dBg_c` saved before it last
+/// moved the screen, so the difference is how far the screen went sideways.
 pub unsafe fn da_waki_ankoh_execute_state_waki(actor: usize) {
     let wa = DaWakiAnkoh::at(actor);
     let camera_y = platform::read_f32(platform::read_u32(0x8042_9E00) as usize + 0x38);

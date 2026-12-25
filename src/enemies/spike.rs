@@ -118,6 +118,9 @@ pub unsafe fn da_en_gabon_initialize_state_appear(actor: usize) {
 ///
 /// # Confidence
 /// high - every call, comparison and state switch is explicit.
+///
+/// `+0x8FEA8` is the screen's left edge that `dBg_c` saved before it last
+/// moved the screen, so the difference is how far the screen went sideways.
 pub unsafe fn da_en_gabon_execute_state_appear(actor: usize) {
     let gabon = DaEnGabon::at(actor);
     let act = DActor::at(actor);

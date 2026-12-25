@@ -128,6 +128,9 @@ pub unsafe fn da_en_crow_initialize_state_appear(actor: usize) {
 /// # Confidence
 /// medium - the window and the state switch are literal; the callee
 /// `0x80A4B140` is untranslated and its result's role is inferred.
+///
+/// `+0x8FEA8` is the screen's left edge that `dBg_c` saved before it last
+/// moved the screen, so the difference is how far the screen went sideways.
 pub unsafe fn da_en_crow_execute_state_appear(actor: usize) {
     let holder = crate::game::layouts::DaEnCrow::at(actor as usize).unk_544() as usize;
     let holder_obj = CrowberHolder::at(holder as usize);

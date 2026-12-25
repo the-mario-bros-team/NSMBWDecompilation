@@ -272,7 +272,10 @@ pub unsafe fn cheep_cheep_flying_spawner_release_if_no_player_match_8074d940(act
     }
 }
 
-/// Returns the scene clock's height above the recorded camera reference.
+/// Returns how far the screen's left edge moved: now minus the saved value.
+///
+/// `+0x8FEA8` is the screen's left edge that `dBg_c` saved before it last
+/// moved the screen.
 ///
 /// The C returns a `double`: `scene[+0x38] - camera[+0x8FEA8]`. Both operands
 /// are single-precision fields, so the subtraction is done in `f32` and widened
