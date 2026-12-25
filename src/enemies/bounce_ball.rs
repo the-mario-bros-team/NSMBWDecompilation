@@ -34,7 +34,7 @@ const SUPPORT_CONTAINER: usize = 0x80B6_FED0;
 /// Module data at `0x8082_C47C`.
 const WORD_8082C47C: u32 = 0x8082_C47C;
 /// Module data at `0x8042_9D5C`.
-const DATA_80429D5C: usize = 0x8042_9D5C;
+const DATA_80429D60: usize = 0x8042_9D60;
 
 
 /// Enters the `Carry` state: seeds the side-dependent weight and the speeds.
@@ -598,7 +598,7 @@ pub unsafe fn bounce_ball_play_sound_0x537_80a2c100(this: usize) {
     call2(D_AUDIO_CVT_SND_OBJCT_POS, point.as_mut_ptr() as u32, body.pos().addr);
     call4(
         SND_OBJCT_CMN_MAP_START_SOUND,
-        platform::read_u32(DATA_80429D5C),
+        platform::read_u32(DATA_80429D60),
         0x537,
         point.as_ptr() as u32,
         0,
@@ -631,7 +631,7 @@ pub unsafe fn bounce_ball_play_sound_0x538_80a2c150(this: usize) {
     call2(D_AUDIO_CVT_SND_OBJCT_POS, point.as_mut_ptr() as u32, body.pos().addr);
     call4(
         SND_OBJCT_CMN_MAP_START_SOUND,
-        platform::read_u32(DATA_80429D5C),
+        platform::read_u32(DATA_80429D60),
         0x538,
         point.as_ptr() as u32,
         0,
@@ -665,7 +665,7 @@ pub unsafe fn bounce_ball_play_sound_0x538_80a2c1a0(this: usize) {
     call2(D_AUDIO_CVT_SND_OBJCT_POS, point.as_mut_ptr() as u32, body.pos().addr);
     call4(
         SND_OBJCT_CMN_MAP_START_SOUND,
-        platform::read_u32(DATA_80429D5C),
+        platform::read_u32(DATA_80429D60),
         0x538,
         point.as_ptr() as u32,
         0,

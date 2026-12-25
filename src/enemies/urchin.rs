@@ -1852,7 +1852,7 @@ pub unsafe fn urchin_commit_pose_transform_80b16ba0(this: usize) {
 /// present in the raw stream, including the swapped `+0x5F4`/`+0x5F0` order.
 pub unsafe fn urchin_node_callback_eye_mouth_80b16a80(this: usize, _r4: u32, holder: usize, node_index: u32) {
     let unizoo = DaEnUnizoo::at(this);
-    let node = call1(RES_MDL_GET_RES_NODE_8023B300, node_index) as usize;
+    let node = crate::platform::call2(RES_MDL_GET_RES_NODE_8023B300, node_index, _r4) as usize;
     let name_offset = platform::read_u32(node + 8);
     let name = if name_offset != 0 {
         node.wrapping_add(name_offset as usize)

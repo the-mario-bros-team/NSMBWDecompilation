@@ -163,7 +163,7 @@ pub unsafe fn da_en_manhole_choropu_execute_state_hide(actor: usize) {
     let remaining = mole.timer() - 1;
     mole.set_timer(remaining);
     if remaining < 1 {
-        switch_state(actor, rel(STATE_HIDE));
+        switch_state(actor, rel(STATE_APPEAR_LITTLE as usize));
     }
 }
 

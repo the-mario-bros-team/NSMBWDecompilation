@@ -605,7 +605,7 @@ pub unsafe fn lakitu_body_tick_retry_or_throw_if_parent_in_move_80a94bf0(actor: 
                 }
 
                 if jugem.alt_form() == 0 {
-                    if (fbase.params() >> 23) & 1 == 0 {
+                    if (fbase.params() >> 24) & 1 == 0 {
                         jugem.set_retry_timer(0x8C as i32);
                     } else {
                         jugem.set_retry_timer(0x118 as i32);
