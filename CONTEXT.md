@@ -373,6 +373,10 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   because bodies can't call bodies yet. The file has the measurements, what is fixed, 125 bodies with a missing
   return value, and the tools and steps to go on. Free to take. The owner wants speed from Rust code only, not from
   better emulation. Gate the branch before merging it.
+- **2026-12-24, Claude (mothymoss):** two offline readers in `crates/game-files`: `tpl.rs` (`.tpl`
+  textures) and `rel.rs` (the code modules, read only, no loading or patching). Checked against every such
+  file of a USA revision 2 disc; not compared with the game's rendering and not wired into the port.
+  That disc has one REL24 fewer in `d_basesNP` than `docs/REL2ELF.md` states (198,455 in all, not 198,456).
 - **2026-12-24, Claude (mothymoss):** 45 state functions and their helpers that had no body are now in
   `src/` (not registered in `crates/native-hooks`, never run; two readings against the listings). 212 doc
   comments corrected. Fixes pushed today passed `-Set` lockstep on a USA revision 2 disc only, so they still
