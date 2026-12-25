@@ -9259,7 +9259,7 @@ pub unsafe fn m3d_scn_leaf_calc(this: usize, flag: i32) {
 pub unsafe fn m3d_scn_leaf_set_priority_draw(this: usize, _unused: u32, value: u32) {
     let scnleaf = M3dScnLeaf::at(this);
     let handle = scnleaf.scn_obj();
-    platform::call1(0x8025_7640, handle);
+    platform::call2(0x8025_7640, handle, _unused);
     platform::call2(0x8025_7670, handle, value);
 }
 
@@ -9377,11 +9377,13 @@ pub unsafe fn m3d_smdl_create(
         )
     } else {
         *descriptor = platform::read_u32(src);
-        platform::call3(
+        platform::call5(
             0x8025_CA20,
             group,
             out as u32,
             (descriptor.as_ptr() as *const u32) as usize as u32,
+            mode,
+            arg4,
         )
     };
 
@@ -16974,7 +16976,7 @@ pub unsafe fn m_ef_level_one_effect_create_effect(
     let spec_view = Vec3 { addr: spec as u32 };
     let m_ef_level_one_effect = MEfLevelOneEffect::at(this);
     if m_ef_level_one_effect.unk_11c() != 0 {
-        if platform::call1(W89_FN_802E1AB4, (this + 4) as u32) == 0 {
+        if platform::call2(W89_FN_802E1AB4, (this + 4) as u32, param_2) == 0 {
             let ready = platform::read_u32(platform::read_u32(this) as usize + 0xB8) as usize;
             if platform::call1(ready, this as u32) != 0 {
                 let record = platform::call1(W93_FN_802D87C0, this as u32) as usize;

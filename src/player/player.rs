@@ -10131,7 +10131,7 @@ pub unsafe fn d_ac_py_set_create_action(object: usize, arg: u32) {
     if platform::read_u32(W90_MASK_80354E80 + index * 4) & 2 == 0 {
         platform::call2(W90_FUN_8004DB00, object as u32, arg);
     } else {
-        let handle = call0_u32(W90_FUN_8005FC40);
+        let handle = crate::platform::call1(W90_FUN_8005FC40, character as u8 as u32);
         let contacted = platform::call3(
             W90_FUN_8005E9A0,
             (object + 0xAC) as u32,
@@ -10891,7 +10891,7 @@ pub unsafe fn d_ac_py_init_bc_data(object: usize) {
 /// # Confidence
 /// high - the guard and both constant stores are literal.
 pub unsafe fn d_ac_py_max_fall_speed_set(object: usize) {
-    let value = if call0_u32(FUN_80056BD0) == 0 {
+    let value = if crate::platform::call1(FUN_80056BD0, object as u32) == 0 {
         platform::read_u32(R2_781C_NEG4)
     } else {
         platform::read_u32(W90_R2_5754_NEG2_5)
@@ -11163,7 +11163,7 @@ pub unsafe fn d_ac_py_set_center_offset(object: usize) {
 /// medium - every call, input id and store is literal; the landing-state role
 /// is inferred from the surrounding action helpers.
 pub unsafe fn d_ac_py_initialize_state_fall(object: usize) {
-    platform::call0(W91_FUN_80047C40);
+    platform::call1(W91_FUN_80047C40, object as u32);
     for input in [0x9Bu32, 0x9C, 0x9D, 0x9E, 0x9F, 0x92, 0x8F, 0xA1] {
         platform::call2(FUN_80056C70, object as u32, input);
     }
@@ -12969,7 +12969,7 @@ pub unsafe fn d_ac_py_is_enable_propel_jump(param_1: usize) -> u32 {
 /// named by the export.
 pub unsafe fn d_ac_py_get_spin_action_mode(param_1: usize) -> u32 {
     let mut kind = (crate::game::layouts::DaPlBase::at(param_1 as usize).powerup() as u8 as i8) as i32;
-    let first = call0_u32(FUN_8012DC60);
+    let first = crate::platform::call1(FUN_8012DC60, param_1 as u32);
     if first == 0 {
         let second = platform::call1(W95_FUN_8012DBE0, param_1 as u32) as usize;
         if second == 0 {

@@ -32,7 +32,7 @@ use crate::game::layouts::{DLogoScreen};
 /// high - the three actions and the vtable address are literal.
 pub unsafe fn logo_screen_ct(this: usize) -> usize {
     let logo_screen = DLogoScreen::at(this);
-    platform::call0(FUN_8006C420);
+    platform::call1(FUN_8006C420, this as u32);
     platform::write_u32(this + crate::game::layouts::DLogoScreen::OFFSET_VPTR, W97_VTABLE_80322DD0 as u32);
     platform::call1(W97_FUN_800C8950, (this + 0x70) as u32);
     logo_screen.set_unk_208(0);

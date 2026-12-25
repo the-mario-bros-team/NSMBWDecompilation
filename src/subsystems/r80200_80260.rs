@@ -8303,7 +8303,7 @@ pub unsafe fn dispatch_visible_slot_80242fc0(this: usize, index: u32) -> u32 {
         {
             return platform::call_registers(
                 0x8023_F250,
-                &[this as u32 + 0x2C],
+                &[this as u32 + 0x2C, slot],
                 &[value as f64],
             )
             .expect("guest call failed")
@@ -8311,9 +8311,9 @@ pub unsafe fn dispatch_visible_slot_80242fc0(this: usize, index: u32) -> u32 {
         }
         #[cfg(not(feature = "guest-memory"))]
         {
-            let function: extern "C" fn(u32, f64) -> u32 =
+            let function: extern "C" fn(u32, u32, f64) -> u32 =
                 core::mem::transmute(0x8023_F250usize);
-            return function(this as u32 + 0x2C, value as f64);
+            return function(this as u32 + 0x2C, slot, value as f64);
         }
     }
     1

@@ -2651,7 +2651,7 @@ pub unsafe fn d_dvd_err_initialize(
     _heap: u32,
 ) {
     let object_view = DDvdErr::at(object as usize);
-    platform::call1(FUN_80107920, object + 8);
+    platform::call2(FUN_80107920, object + 8, _title);
     object_view.set_unk_00(value);
     object_view.set_error_shown(0);
     object_view.set_unk_1b8(0);

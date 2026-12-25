@@ -34,7 +34,7 @@ use crate::game::layouts::{DSmallScoreManager, SmallScoreGoalRecord};
 /// # Confidence
 /// high - all stores and both array initialisers are literal.
 pub unsafe fn small_score_manager_ct(this: usize) -> usize {
-    platform::call0(FUN_8006C420);
+    platform::call1(FUN_8006C420, this as u32);
     platform::write_u32(this + crate::game::layouts::DSmallScoreManager::OFFSET_VPTR, W92_DATA_80322830 as u32);
     platform::call1(W92_FUN_80006AA0, (this + 0x74) as u32);
     platform::call5(

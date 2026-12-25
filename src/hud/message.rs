@@ -177,7 +177,7 @@ pub unsafe fn message_build_msg_res(record: usize, parent: u32) {
 /// high - the two conversions and the loop bounds are literal.
 pub unsafe fn message_changeto_full_size(text: usize) {
     let mut unit = text;
-    let mut remaining = call0_ret(W71_TEXT_UNITS);
+    let mut remaining = crate::platform::call1(W71_TEXT_UNITS, text as u32);
     while remaining != 0 {
         let value = UirMessageUnit::at(unit).unk_0();
         if value == 0x20 {

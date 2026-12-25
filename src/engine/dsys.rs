@@ -1679,7 +1679,7 @@ pub unsafe fn d_system_fix_heaps() {
 /// high - the vtable, the constant source and the loop count are explicit.
 pub unsafe fn tag_processor_construct(param_1: u32) -> u32 {
     let tag_processor = TagProcessor::at(param_1 as usize);
-    platform::call0(FN_80229810);
+    platform::call1(FN_80229810, param_1);
 
     let value = platform::read_f32(F_STATE_ZERO);
     platform::write_u32(param_1 as usize, VTABLE_8031B194 as u32);
@@ -4502,7 +4502,7 @@ pub unsafe fn d_wm_bgm_sync_destroy(param_1: u32, param_2: i32) -> u32 {
 /// # Confidence
 /// high - the four calls and their argument counts are literal.
 pub unsafe fn d_wm_map_model_create_anim(param_1: u32, param_2: u32, param_3: u32, param_4: u32) {
-    platform::call0(FN_800EEAE0);
+    platform::call2(FN_800EEAE0, param_1, param_2);
     platform::call4(FN_800EE9B0, param_1, param_2, param_3, param_4);
     platform::call2(FN_800EEE70, param_1, param_2);
     platform::call2(FN_800EF770, param_1, param_2);

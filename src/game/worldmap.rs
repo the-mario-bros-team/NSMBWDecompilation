@@ -6781,8 +6781,8 @@ pub(crate) const W92_DATA_80322908: usize = 0x8032_2908;
 /// `0x80322968` / `0x80322980`: two interface tables passed to `0x8015FC90`.
 pub(crate) const W92_DATA_80322968: usize = 0x8032_2968;
 pub(crate) const W92_DATA_80322980: usize = 0x8032_2980;
-/// `0x802FEAE8`: shared interface table installed at `+0xB10`.
-pub(crate) const W92_DATA_802FEAE8: usize = 0x802F_EAE8;
+/// `0x802FEAF8`: shared interface table installed at `+0xB10`.
+pub(crate) const W92_DATA_802FEAF8: usize = 0x802F_EAF8;
 /// `0x80374C90`: argument record for the `0x8015FC90` interface build.
 pub(crate) const W92_DATA_80374C90: usize = 0x8037_4C90;
 /// `0x80374EC8`: state event posted by the `+0xB0C` handlers.

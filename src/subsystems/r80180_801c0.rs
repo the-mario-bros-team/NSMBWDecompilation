@@ -463,7 +463,7 @@ pub unsafe fn initialize_sound_system_80194b90(this: u32, arg4: u32) {
 /// read as the boolean the original's `cmpi 0` makes it.
 pub unsafe fn calc_sound_system_80194c50(this: u32) {
     let obj80194_b90 = Obj80194B90::at(this as usize);
-    platform::call0(0x802D_6560);
+    platform::call1(0x802D_6560, this);
     let global = read_u32(0x8042_A4B0);
     platform::call1(0x8019_DF40, global);
     platform::call0(0x802D_6930);
@@ -2344,7 +2344,7 @@ unsafe fn lane_p99_sound_slot_event(
 ) -> u32 {
     let nm_snd_object_base = NMSndObjectBase::at(this as usize);
     let sound_object = read_u32(crate::boot::entry::SDA1_BASE - 0x51D8);
-    if platform::call1(0x8019_DC90, sound_object) != 0 {
+    if platform::call2(0x8019_DC90, sound_object, id) != 0 {
         return 0;
     }
 
@@ -2487,7 +2487,7 @@ pub unsafe fn start_sound_in_slot_80198fc0(
 ) -> u32 {
     let nm_snd_object_base = NMSndObjectBase::at(this as usize);
     let sound_object = read_u32(crate::boot::entry::SDA1_BASE - 0x51D8);
-    if platform::call1(0x8019_DC90, sound_object) != 0 {
+    if platform::call2(0x8019_DC90, sound_object, id) != 0 {
         return 0;
     }
 

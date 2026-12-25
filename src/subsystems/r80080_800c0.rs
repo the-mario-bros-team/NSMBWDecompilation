@@ -2325,7 +2325,7 @@ pub unsafe fn free_object_800d2fb0(this: u32, deleting: i32) -> u32 {
 pub unsafe fn forward_res_node_to_member04_vslotb4_800d4e90(this: u32, _arg4: u32, arg5: u32, arg6: u32) -> u32 {
     let obj800d4e90 = Obj800d4e90::at(this as usize);
     let mut temp = platform::GuestLocal::at_frame(8, [0u32; 1]);
-    temp[0] = platform::call1(0x8023_B300, arg6);
+    temp[0] = platform::call2(0x8023_B300, arg6, _arg4);
     let object = obj800d4e90.unk_4();
     let vtable = platform::read_u32(object as usize);
     let target = platform::read_u32(vtable as usize + 0xB4);
@@ -4739,7 +4739,7 @@ pub unsafe fn destroy_scn_leaf_and_free_80092ea0(this: u32, deleting: i32) -> u3
 /// medium - every compare, mask, arithmetic step and the two SDA addresses are
 /// literal; the meaning of `0x802D89E0` and of the player number is inferred.
 pub unsafe fn map_effect_group_for_path_80092f10(this: u32, flags: u32) -> u32 {
-    let status = platform::call1(0x802D_89E0, this);
+    let status = platform::call2(0x802D_89E0, this, flags);
     let context = platform::read_u32(0x8042_9F7C);
     let context_view = Obj80092cb0::at(context as usize);
     if context_view.unk_afc() != 0 {
@@ -6150,10 +6150,11 @@ pub unsafe fn init_slot_record_8008ef30(
     base_view.set_unk_4(index);
 
     let mut vector = platform::GuestLocal::at_frame(8, [0f32; 3]);
-    platform::call2(
+    platform::call3(
         0x8005_ED90,
         vector.as_mut_ptr() as usize as u32,
         context_view.unk_120e() as u32,
+        arg5,
     );
     base_view.set_unk_8(vector[0]);
     base_view.set_unk_c(vector[1]);

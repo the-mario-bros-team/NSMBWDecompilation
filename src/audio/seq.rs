@@ -12072,7 +12072,7 @@ pub unsafe fn nw4r_snd_strm_sound_prepare(this: usize, first: u32, second: u32, 
 /// high - the loop bounds, the two counter offsets and the increment guard are
 /// literal.
 pub unsafe fn nw4r_snd_strm_sound_update_move_value(this: usize) {
-    platform::call0(FUN_80266D80);
+    platform::call1(FUN_80266D80, this as u32);
 
     let mut index = 0i32;
     let mut slot = this;
@@ -16611,7 +16611,7 @@ pub unsafe fn nw4r_snd_strm_sound_ctor(
 /// medium - the loop, fields and call are literal; the ramp record roles are
 /// inferred from the four words it touches.
 pub unsafe fn nw4r_snd_strm_sound_update_param(this: usize) {
-    platform::call0(FUN_80266DC0);
+    platform::call1(FUN_80266DC0, this as u32);
 
     let mut index = 0i32;
     let mut record = this;

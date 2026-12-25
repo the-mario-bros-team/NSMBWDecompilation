@@ -145,7 +145,7 @@ pub unsafe fn warning_manager_ct(this: usize) -> usize {
     platform::call1(W92_FUN_80015D60, (this + 0x638) as u32);
     platform::call1(W92_FUN_80016F70, (this + 0x8DC) as u32);
     manager.set_unk_b0c(W92_DATA_80322938 as u32);
-    manager.set_unk_b10(W92_DATA_802FEAE8 as u32);
+    manager.set_unk_b10(W92_DATA_802FEAF8 as u32);
     manager.set_unk_b14(W92_DATA_80322968 as u32);
     manager.set_unk_b18(W92_DATA_80322980 as u32);
     manager.set_unk_b1c(this as u32);

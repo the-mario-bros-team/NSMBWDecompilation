@@ -4466,7 +4466,7 @@ pub unsafe fn hash_eb707_ab1_4_edc9_e62(this: usize, a: u32, c: u32, d: u32) {
 /// flush callee takes no printed argument, so it is called with none.
 pub unsafe fn nm_snd_object_4_sound_handle_prm_dtor(this: usize, destroy: i32) -> usize {
     if this != 0 {
-        platform::call0(W92_FLUSH_8027A200);
+        platform::call1(W92_FLUSH_8027A200, this as u32);
         if destroy > 0 {
             platform::call1(DEALLOC_802B9280, this as u32);
         }
@@ -10262,7 +10262,7 @@ pub(crate) const W213B_TABLE_803741D0: usize = 0x8037_41D0;
 /// high - three instructions of logic, all literal.
 pub unsafe fn nm_snd_object_cmn_12_sound_handle_prm_sound_handle_prm(object: usize, flag: i32) -> usize {
     if object != 0 {
-        platform::call0(W92_FLUSH_8027A200);
+        platform::call1(W92_FLUSH_8027A200, object as u32);
         if flag > 0 {
             platform::call1(DEALLOC_802B9280, object as u32);
         }
@@ -10296,7 +10296,7 @@ pub unsafe fn nm_snd_object_cmn_12_sound_handle_prm_sound_handle_prm(object: usi
 /// high - the body is instruction-for-instruction the same as `0x80069A00`.
 pub unsafe fn nm_non_pos_snd_object_2_sound_handle_prm_dtor(object: usize, flag: i32) -> usize {
     if object != 0 {
-        platform::call0(W92_FLUSH_8027A200);
+        platform::call1(W92_FLUSH_8027A200, object as u32);
         if flag > 0 {
             platform::call1(DEALLOC_802B9280, object as u32);
         }
@@ -10330,7 +10330,7 @@ pub unsafe fn nm_non_pos_snd_object_2_sound_handle_prm_dtor(object: usize, flag:
 /// high - the body is instruction-for-instruction the same as `0x80069A00`.
 pub unsafe fn nm_non_pos_snd_object_1_sound_handle_prm_dtor(object: usize, flag: i32) -> usize {
     if object != 0 {
-        platform::call0(W92_FLUSH_8027A200);
+        platform::call1(W92_FLUSH_8027A200, object as u32);
         if flag > 0 {
             platform::call1(DEALLOC_802B9280, object as u32);
         }

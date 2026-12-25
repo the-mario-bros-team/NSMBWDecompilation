@@ -7502,7 +7502,7 @@ pub unsafe fn retreat_clamped_offset_and_scan_segments_800d2060(this: u32, step:
 pub unsafe fn rotate_named_node_matrix_800d4ef0(this: u32, _arg4: u32, target: u32, source: u32) {
     let base = this as usize;
     let base_view = Obj800d4ef0::at(base);
-    let node = platform::call1(0x8023_B300, source);
+    let node = platform::call2(0x8023_B300, source, _arg4);
     let node_view = Obj800ff230Node::at(node as usize);
     let offset = node_view.unk_8();
     let name = if offset != 0 {

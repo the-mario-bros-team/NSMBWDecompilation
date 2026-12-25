@@ -33078,7 +33078,7 @@ pub unsafe fn egg_draw_gx_get_tex_map_default() -> u32 {
 /// high - every constant and call order is literal.
 pub unsafe fn egg_draw_gx_set_mat_tev(tex: u32, mode: i32) {
     if mode == 0 {
-        platform::call0(FN_801C8130);
+        platform::call1(FN_801C8130, tex);
         platform::call4(FN_801C8790, tex, 0xFF, 0xFF, 4);
         platform::call3(FN_801C8600_D, tex, 0, 0);
         platform::call5(FN_801C82F0_D, tex, 0xF, 0xF, 0xF, 10);
@@ -33086,7 +33086,7 @@ pub unsafe fn egg_draw_gx_set_mat_tev(tex: u32, mode: i32) {
         platform::call5(FN_801C8330_D, tex, 7, 7, 7, 5);
         platform::call6(FN_801C83D0_D, tex, 0, 0, 0, 1, 0);
     } else if mode == 1 {
-        platform::call0(FN_801C8130);
+        platform::call1(FN_801C8130, tex);
         platform::call4(
             FN_801C8790,
             tex,
@@ -38339,7 +38339,7 @@ pub unsafe fn egg_i_binary_egg_fog_get_binary(this: usize, record: usize) {
 /// high - the stored constant, the call and the returned register are literal.
 pub unsafe fn egg_frustum_ctor_802c6aa0(this: usize) -> usize {
     EGGFrustum::at(this).set_unk_38(DAT_80350338_E as u32);
-    platform::call0(FN_802C6BF0_E);
+    platform::call1(FN_802C6BF0_E, this as u32);
     this
 }
 

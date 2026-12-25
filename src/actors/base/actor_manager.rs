@@ -1087,6 +1087,6 @@ pub unsafe fn d_actor_mng_final_update() {
 /// high - two calls, the first with no arguments and the second with the saved
 /// `this`.
 pub unsafe fn d_actor_mng_execute(this: usize) {
-    platform::call0(FN_80066C60_B);
+    platform::call1(FN_80066C60_B, this as u32);
     d_actor_mng_soroban_fuki_execute(this);
 }
