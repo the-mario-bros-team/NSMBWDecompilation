@@ -368,6 +368,12 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
 
 ## Handoff log (newest first)
 
+- **2026-12-24, Claude (WitherBlitz):** START HERE for speed: `docs/NESTED_BODIES.md`. Branch `rust-nested-bodies`,
+  **not gated and not merged into `rust-guest-memory`**: run the gate on it first. In it: no in-between frames any more
+  (30 or 60 FPS only); the title bar shows FPS and the share of calls not run as Rust, once a second; 57 bodies that
+  wait inside an OS call stay original in direct mode (`TaskManager::WaitTask` held the frame until memory ran out);
+  the first fixes for bodies calling bodies; `scripts/play-package`, which builds the game on first start. Nesting is
+  still off by default and doesn't get through the boot yet. Free to take: everything in that file's "How to go on".
 - **2026-12-24, Claude (mothymoss):** 45 state functions and their helpers that had no body are now in
   `src/` (not registered in `crates/native-hooks`, never run; two readings against the listings). 212 doc
   comments corrected. Fixes pushed today passed `-Set` lockstep on a USA revision 2 disc only, so they still

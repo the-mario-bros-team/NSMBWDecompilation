@@ -1,0 +1,182 @@
+# Rust bodies that call each other (direct mode)
+
+Hand-off of 2026-12-24. Goal, in the owner's words: only the Rust code runs, and speed comes from adding or
+improving Rust code, never from better emulation (so not from `ppc-recomp`'s translated code).
+
+## Where the time goes
+
+World 1-1, 4,000 fields, `NSMBW_RUST_BODIES=direct`, interpreter, counted from field 700 (`tools/add-prof.py`):
+
+- 3,819 M instructions were interpreted. **84% of them belong to functions that already have a Rust body**, 16% to
+  functions with none.
+- 89% were interpreted inside calls made by Rust bodies: a body called by a body runs the original. 80.7 M calls
+  were skipped for that, 10.2 M because the FPU was off, and 1.9 M bodies ran.
+- So the lever is nesting (`NSMBW_RUST_BODIES_NEST=1`), which has never got through a boot. No single function is a
+  hotspot: the largest is 3.2% (`0x801A5C10`).
+- Largest without a body: `0x802B3B00` SetupGX, `0x8022BE60` GetCharWidths, `0x802ABA60` Pane::CalculateMtx,
+  `0x802DCEC4` __div2i.
+- Speed today without translated code, on 4 slow-priority threads: 60 FPS in menus, about 40 to 55 in 1-1, and
+  stalls of 0.3 to 0.6 s at screen changes.
+
+## What was wrong with nesting
+
+1. **Fixed:** a body's scratch buffer for a guest call was always at `0x80001800`, so an inner body overwrote its
+   caller's. In direct mode it is now on the game's stack (`call_frame_with_scratch`).
+2. **Fixed by leaving them original:** 125 bodies return nothing where the original returns a value (lockstep never
+   compared `r3` for `Kind::Void`). The 87 DOL ones are in `WRONG_RETURN` (native-hooks). **The 38 REL ones below
+   still run: leave them out too, or better, give each body its return value** (a wrong `Kind::Void`; then
+   regenerate the adapter and take it off the list).
+3. **Avoided:** `OSInit` hangs with its bodies nested. Nesting now starts when the first module is linked.
+4. **Open:** with 1 to 3 in place the first 300 fields still fail. Found so far: `0x80064F50`
+   (dActor_c::ActorScrOutCheck) and `0x80174E10` (HBMCreate), cause of both unknown. The search was stopped there,
+   working below `0x80175D70`. One failure seen: strcmp (`0x802E1AB4`) called with a pointer made of text,
+   `0x534D4EF5`, which looks like another wrong return value or argument.
+
+## How to go on
+
+1. `python tools/add-prof.py <copy of the source>`, build the copy (`--profile quick`), run 1-1 in direct mode with
+   `NSMBW_PROF=prof.txt`; `tools/analyze-prof.py prof.txt <symbol map>` prints the table above.
+2. Finish the search: put the addresses below and the two above in `nest-bad.txt`, one a line, then
+   `python tools/nest-hunt.py <nsmbw-port.exe> <port.toml> prof.txt 300 700 1000 1300`. It halves the range until it
+   has the first function that breaks the game, adds it and goes on. By hand: `NSMBW_NEST_RANGE=lo-hi`,
+   `NSMBW_NEST_SKIP=a,b` (hex). A search tests "does it crash or hang", not "is it right".
+3. Read each one found: a shared cause fixes many at once (1 and 2 above were found that way).
+4. When 1-1 plays to its end nested, profile again, then: bodies whose original has no float instruction could run
+   with the FPU off; write bodies for what is left; turn nesting on by default in direct mode.
+5. `tools/find-returns.py` finds wrong returns without running the game. Run it after adding bodies. It can't see
+   results used only through virtual calls.
+
+`scripts/play-package/pack.sh <folder>` makes the package that builds itself on its first start. It holds source only.
+
+## The 125 bodies with a missing return value
+
+"A": the original writes the register last and returns. "B": a caller reads it (the address is that call). Calls are
+from the 1-1 run above.
+
+| Address | Calls | How found | Name |
+|---|---:|---|---|
+| `0x8023CEC0` | 11590 | A r3 | CopyTo__Q34nw4r3g3d9ResTexSrtCFPv |
+| `0x8025FAD0` | 5780 | A r3 | Import__Q34nw4r3g3d12LightSettingFRCQ34nw4r3g3d12LightSetting |
+| `0x80229990` | 1224 | A r3 | CalcRect__Q34nw4r2ut19TagProcessorBase<w>FPQ34nw4r2ut4RectUsPQ34nw4r2ut15PrintContext<w> |
+| `0x80118450` | 1018 | A r3 | CalcScrollBG__9daFarBG_cFv |
+| `0x80248E00` | 129 | A r3 | Bind__Q34nw4r3g3d12AnmObjChrResFQ34nw4r3g3d6ResMdl |
+| `0x80283BD0` | 126 | A r3 | ReadWaveInfo__Q44nw4r3snd6detail14WaveFileReaderCFPQ44nw4r3snd6detail8WaveInfoPCv |
+| `0x800CB490` | 40 | A r3 |  |
+| `0x80244190` | 16 | A r3 | Bind__Q34nw4r3g3d15AnmObjMatClrResFQ34nw4r3g3d6ResMdl |
+| `0x800E69C0` | 15 | A r3 | MsgIDSet__14TagProcessor_cFP8MsgRes_cUlUl |
+| `0x802724E0` | 10 | B r3 at 8027969c | Setup__Q44nw4r3snd6detail8SeqSoundFPQ44nw4r3snd6detail17SeqTrackAllocatorUlPQ44nw4r3snd6de |
+| `0x800E6E80` | 7 | B r3 at 800e7358 | getMenuButton__14TagProcessor_cFP8MsgRes_cPv |
+| `0x80287930` | 6 | A r3 | CreateEmitter__Q34nw4r2ef7EmitterFPQ34nw4r2ef15EmitterResourcePQ34nw4r2ef21EmitterInheritS |
+| `0x8027F650` | 4 | B r3 at 802798bc | Setup__Q44nw4r3snd6detail9StrmSoundFPQ44nw4r3snd6detail14StrmBufferPooliUs |
+| `0x800E6BB0` | 4 | B r3 at 800e72f4 | getOkCancellDisp__14TagProcessor_cFP8MsgRes_cPv |
+| `0x800E7040` | 4 | B r3 at 800e737c | getEasyPairing__14TagProcessor_cFP8MsgRes_cPv |
+| `0x800E6A90` | 2 | B r3 at 800e72d4 | getWorldNum__14TagProcessor_cFPv |
+| `0x800E6B50` | 2 | B r3 at 800e72e0 | getCourseNum__14TagProcessor_cFv |
+| `0x800816A0` | 1 | A r3 | expandUnit__11dBgGlobal_cFv |
+| `0x80087510` | 1 | A r3 | create__11dBgTexMng_cFPQ23EGG4Heap |
+| `0x800892F0` | 1 | A r3 | create__13dCaptureMng_cFv |
+| `0x802D8E70` | 1 | A r3 | createMemoryManager__Q23EGG13EffectManagerFPQ23EGG9EffectArg |
+| `0x8008ECC0` | 1 | A r3 | CurtainInfoAllClear__13dCurtainMng_cFv |
+| `0x800B0EB0` | 1 | A r3 | clearAllFlagData__11dFlagCtrl_cFv |
+| `0x800EB4C0` | 1 | A r3 | WaterEntryInital__16dWaterEntryMng_cFv |
+| `0x80197BF0` | 0 | A r3 | startSound__11SndObjctEmyFUlRCQ34nw4r4math4VEC2Ul |
+| `0x80198660` | 0 | A r3 | holdSound__14SndObjctCmnEmyFUliRCQ34nw4r4math4VEC2Ul |
+| `0x80199390` | 0 | A r3 | holdSound__14SndObjctCmnMapFUliRCQ34nw4r4math4VEC2Ul |
+| `0x8019A310` | 0 | A r3 | holdSound__11SndObjctPlyFUlsUl |
+| `0x8019A490` | 0 | A r3 | startSound__11SndObjctPlyFUlRCQ34nw4r4math4VEC2Ul |
+| `0x8019F490` | 0 | A r3 | __AI_SRC_INIT |
+| `0x801A8E10` | 0 | A r3 | __CalcLFO |
+| `0x801A9990` | 0 | A r3 | __CalcLFO |
+| `0x801A9C90` | 0 | A r3 | PPCMfwpar |
+| `0x801ACC00` | 0 | A r3 | __OSSaveFPUContext |
+| `0x800041C0` | 0 | A r3 | __init_registers |
+| `0x800E0540` | 0 | A r3 | startNandSave__10dSaveMng_cFv |
+| `0x800E2DE0` | 0 | A r3 |  |
+| `0x800F35E0` | 0 | A r3 | RouteInfoInit__10dCsvData_cFv |
+| `0x80058B20` | 0 | A r3 | startSound__14NMSndObject<4>FUlRCQ34nw4r4math4VEC2Ul |
+| `0x80058EE0` | 0 | A r3 | holdSound__14NMSndObject<4>FUlRCQ34nw4r4math4VEC2Ul |
+| `0x8008BBD0` | 0 | A r3 | drawShadowMdl__FPQ34nw4r3g3d6ScnObjPv |
+| `0x8008F460` | 0 | A r3 | cCc_Init__4dDylFiPCQ24dDyl13DynamicName_tiPQ23EGG4Heap |
+| `0x800A0550` | 0 | A r3 | hitCallback_YoshiFire__5dEn_cFP5dCc_cP5dCc_c |
+| `0x80103150` | 0 | A r3 | initialize__18dWmEffectManager_cFv |
+| `0x8016CD40` | 0 | A r3 | vfa8__Q23mEf8effect_cFv |
+| `0x8020D0A4` | 0 | A r3 | btsnd_hcic_link_key_req_reply |
+| `0x802DF0E4` | 0 | A r3 | __copy_longs_aligned |
+| `0x802DF1A0` | 0 | A r3 | __copy_longs_rev_aligned |
+| `0x802DF248` | 0 | A r3 | __copy_longs_unaligned |
+| `0x801C4B70` | 0 | A r3 | __GXAbort |
+| `0x801A9D40` | 0 | A f1 | __OSFPRInit |
+| `0x801E1E20` | 0 | A r3 | WPADControlSpeaker |
+| `0x801EEF00` | 0 | A r3 | IUSB_CloseDeviceAsync |
+| `0x801F1F70` | 0 | A r3 | __wudInitDevInfo |
+| `0x801F36F0` | 0 | A r3 | __wudStartSyncDevice |
+| `0x801AD610` | 0 | A r3 | OSSetErrorHandler |
+| `0x801B06A0` | 0 | A r3 | ParseStringW |
+| `0x801B5FA0` | 0 | A r3 | OSGetTick |
+| `0x801BB250` | 0 | A r3 | SITransfer |
+| `0x801BB680` | 0 | A r3 | SIGetType |
+| `0x801BE480` | 0 | A r3 | WaitMicroTime |
+| `0x801BE860` | 0 | A r3 | __VISendI2CData |
+| `0x8018CC80` | 0 | A f1 | Printf__Q36nw4hbm2ut17TextWriterBase<c>FPCce |
+| `0x8018F640` | 0 | A f1 | Printf__Q36nw4hbm2ut17TextWriterBase<w>FPCwe |
+| `0x8018FA40` | 0 | A f1 | Print__Q36nw4hbm2ut17TextWriterBase<w>FPCwi |
+| `0x8018FBA0` | 0 | A f1 | Print__Q36nw4hbm2ut17TextWriterBase<w>FPCw |
+| `0x80174560` | 0 | A r3 | AudioSoundThreadProc__24@unnamed@HBMAxSound_cpp@FPv |
+| `0x807998F0` | 0 | A r3 |  |
+| `0x807A0BF0` | 0 | A r3 |  |
+| `0x807A9410` | 0 | A r3 |  |
+| `0x807D03B0` | 0 | A r3 |  |
+| `0x8083D380` | 0 | A r3 |  |
+| `0x80843940` | 0 | A r3 |  |
+| `0x8084B3C0` | 0 | A r3 |  |
+| `0x8084D0E0` | 0 | A r3 |  |
+| `0x808893A0` | 0 | A r3 |  |
+| `0x808CBBB0` | 0 | A r3 |  |
+| `0x809A8DA0` | 0 | A r3 |  |
+| `0x809DD160` | 0 | A r3 | ? |
+| `0x80A36DC0` | 0 | A r3 |  |
+| `0x80A3E080` | 0 | A r3 |  |
+| `0x80A4A9F0` | 0 | A r3 |  |
+| `0x80A896A0` | 0 | A r3 |  |
+| `0x80A97D00` | 0 | A r3 |  |
+| `0x80A9D3E0` | 0 | A r3 |  |
+| `0x80AB3A10` | 0 | A r3 |  |
+| `0x8016D9A0` | 0 | A r3 | createEffect__Q23mEf12oneEmitter_cFUlPC6mMtx_c |
+| `0x801AB1C0` | 0 | B r3 at 801df99c | OSRegisterVersion |
+| `0x800E6BE0` | 0 | B r3 at 800e7300 | getTotalCollectionCoin__14TagProcessor_cFv |
+| `0x800E6C30` | 0 | B r3 at 800e7310 | getCrossKeyDisp__14TagProcessor_cFP8MsgRes_c |
+| `0x800E6C40` | 0 | B r3 at 800e7324 | getCourseSelectIcon__14TagProcessor_cFP8MsgRes_cPv |
+| `0x800E6CE0` | 0 | B r3 at 800e7330 | getSaveFileNumber__14TagProcessor_cFv |
+| `0x800E6D40` | 0 | B r3 at 800e7344 | getCourseSelectButtonFunction__14TagProcessor_cFP8MsgRes_cPv |
+| `0x800E6E00` | 0 | B r3 at 800e73dc | setRuBi__14TagProcessor_cFPv |
+| `0x800E6EF0` | 0 | B r3 at 800e7368 | getScissor__14TagProcessor_cFPv |
+| `0x800E7060` | 0 | B r3 at 800e7388 |  |
+| `0x800E70B0` | 0 | B r3 at 800e7394 | getDebugDisp__14TagProcessor_cFv |
+| `0x800E7130` | 0 | B r3 at 800e73a0 | getPlayNumber__14TagProcessor_cFv |
+| `0x800E7190` | 0 | B r3 at 800e73b0 | getOkCancellDisp__14TagProcessor_cFP8MsgRes_c |
+| `0x800E71A0` | 0 | B r3 at 800e73c4 | getRedBlock__14TagProcessor_cFP8MsgRes_cPv |
+| `0x802E9398` | 0 | B r3 at 800041a4 | InitMetroTRK_BBA |
+| `0x800C9F90` | 0 | B r3 at 800041b4 | main |
+| `0x80108C60` | 0 | B r3 at 801083e4 | CleanUpGX__Q26dReset8Manage_cFv |
+| `0x8010A030` | 0 | B r3 at 80109c9c | StopMotor__Q24dHbm8Manage_cFv |
+| `0x801DB840` | 0 | B r3 at 801f3218 | SCInit |
+| `0x80819240` | 0 | B r3 at 807c81bc |  |
+| `0x80838690` | 0 | B r3 at 8083890c |  |
+| `0x808B47A0` | 0 | B r3 at 808b3eb8 |  |
+| `0x808B51B0` | 0 | B r3 at 808b52fc |  |
+| `0x808B6930` | 0 | B r3 at 808b765c |  |
+| `0x808D6CA0` | 0 | B r3 at 808d6798 |  |
+| `0x808EE840` | 0 | B r3 at 808ebe44 |  |
+| `0x808F74E0` | 0 | B r3 at 808f65e0 |  |
+| `0x808FA720` | 0 | B r3 at 808fa77c |  |
+| `0x80901240` | 0 | B r3 at 8090780c |  |
+| `0x80906C20` | 0 | B r3 at 808d2764 |  |
+| `0x8090CB80` | 0 | B r3 at 8090a26c |  |
+| `0x809CE440` | 0 | B r3 at 809ce354 |  |
+| `0x80A123E0` | 0 | B r3 at 80a120d4 |  |
+| `0x80A1D7F0` | 0 | B r3 at 80a1d8a8 |  |
+| `0x80A5BCA0` | 0 | B r3 at 80a5bc64 |  |
+| `0x80A64990` | 0 | B r3 at 80a65c38 |  |
+| `0x80ABCAF0` | 0 | B r3 at 80abcbe0 |  |
+| `0x80AC2CD0` | 0 | B r3 at 80ac2aa8 |  |
+| `0x80010B40` | 0 | B r3 at 8092f5a8 | doDelete__20dCourseSelectGuide_cFv |

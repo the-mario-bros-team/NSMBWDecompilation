@@ -565,6 +565,18 @@ impl RegisteredBody {
     }
 }
 
+/// Bisecting nested bodies: NSMBW_NEST_RANGE=lo-hi,... (hex, hi exclusive), NSMBW_NEST_SKIP=a,b,...
+fn nest_allowed(pc: u32) -> bool {
+    static F: std::sync::OnceLock<(Vec<(u32, u32)>, std::collections::HashSet<u32>)> = std::sync::OnceLock::new();
+    let (ranges, skip) = F.get_or_init(|| {
+        let hex = |s: &str| u32::from_str_radix(s.trim(), 16).unwrap();
+        let var = |n: &str| std::env::var(n).unwrap_or_default();
+        let r = var("NSMBW_NEST_RANGE").split(',').filter_map(|s| s.split_once('-')).map(|(a, b)| (hex(a), hex(b))).collect();
+        (r, var("NSMBW_NEST_SKIP").split(',').filter(|s| !s.is_empty()).map(hex).collect())
+    });
+    !skip.contains(&pc) && (ranges.is_empty() || ranges.iter().any(|&(a, b)| (a..b).contains(&pc)))
+}
+
 std::thread_local! {
     /// The switched function whose Rust body is running, for the panic message.
     static RUNNING_BODY: std::cell::Cell<u32> = const { std::cell::Cell::new(0) };
@@ -3101,7 +3113,9 @@ impl System {
         // for, and even then only on the thread the outer ones are on: bodies
         // return in the order the host's stack holds them, and two threads'
         // calls need not.
-        if self.in_native && !self.direct.nest {
+        // Not while the console starts up (no module linked yet): those bodies
+        // run once, and `OSInit` hangs with them nested.
+        if self.in_native && (!self.direct.nest || self.linked.is_empty() || !nest_allowed(pc)) {
             return false;
         }
         let thread = self.mem.read_u32(CURRENT_THREAD).unwrap_or(0);
@@ -3305,37 +3319,6 @@ impl System {
                     // Answered on the host: that was its `blr`.
                     after_branch = true;
                     continue;
-                }
-            }
-            // A body's guest call: no body runs inside another (unless
-            // nesting is asked for), so the original can run recompiled.
-            if !self.direct.nest && self.link_calls.is_empty() {
-                if let Some(rt) = self.recomp.as_mut() {
-                    if let Some(f) = rt.lookup(pc) {
-                        self.recomp_entries += 1;
-                        let before = self.cpu.cycles;
-                        rt.end = end;
-                        rt.depth = 0;
-                        if let Err(e) = f(&mut self.cpu, &mut self.mem, rt) {
-                            self.cpu.pc = e.pc();
-                            return Err(format!("stopped: {e:?}"));
-                        }
-                        let ran = self.cpu.cycles - before;
-                        if ran != 0 {
-                            self.steps += ran;
-                            self.recomp_steps += ran;
-                            after_branch = false;
-                            end = self.slices.borrow().end;
-                            if self.shutdown_requested() {
-                                return Err("stopped: Wii shut down".into());
-                            }
-                            switched |= self.mem.read_u32(CURRENT_THREAD).unwrap_or(0) != thread;
-                            if self.hw.borrow().retraces > retraces + CALL_FIELDS {
-                                return Err(format!("did not return in {CALL_FIELDS} fields"));
-                            }
-                            continue;
-                        }
-                    }
                 }
             }
             let (n, branch) = self.cpu.run_block(&mut self.mem, &mut self.blocks).map_err(|e| format!("stopped: {e:?}"))?;
@@ -4954,11 +4937,7 @@ impl System {
             // Recompiled code from here if there is any (not while `OSLink`
             // runs: its return is watched at every block). It returns with
             // nothing run if its code changed or the FPU is off.
-            // In direct mode the Rust bodies are found here, so this loop
-            // interprets; recompiled code serves their guest calls instead
-            // ([`System::run_in_place`]).
-            let direct = !self.native_accounted && !self.native_lockstep && !self.native_bodies.is_empty();
-            if let Some(rt) = self.recomp.as_mut().filter(|_| !direct && self.link_calls.is_empty()) {
+            if let Some(rt) = self.recomp.as_mut().filter(|_| self.link_calls.is_empty()) {
                 if let Some(f) = rt.lookup(pc) {
                     self.recomp_entries += 1;
                     let before = self.cpu.cycles;
@@ -5249,11 +5228,21 @@ impl GuestRuntime for System {
         if stack.len() > CALL_STACK_ARG_CAPACITY {
             return Err("guest call exceeds the stack argument area".into());
         }
+        // Direct mode keeps the buffer on the game's stack, as the original
+        // keeps its locals: a nested body's must not land on its caller's.
+        let direct = self.direct_body_running();
+        let base = if direct { self.frame_base() } else { CALL_STACK_TOP };
+        let (scratch_at, base) = if direct {
+            let at = base.wrapping_sub(len as u32) & !31;
+            (at, at)
+        } else {
+            (CALL_SCRATCH, base)
+        };
         let mut words = [0; 8];
         for (word, arg) in words.iter_mut().zip(gprs) {
             *word = match *arg {
                 GuestWord::Immediate(value) => value,
-                GuestWord::ScratchOffset(offset) if offset < len => CALL_SCRATCH + offset as u32,
+                GuestWord::ScratchOffset(offset) if offset < len => scratch_at + offset as u32,
                 GuestWord::ScratchOffset(_) => {
                     return Err("guest scratch offset is outside the buffer".into());
                 }
@@ -5262,9 +5251,7 @@ impl GuestRuntime for System {
 
         let mut saved = [0; CALL_SCRATCH_CAPACITY];
         let saved = &mut saved[..len];
-        saved.copy_from_slice(self.mem.ram(CALL_SCRATCH, len).ok_or("scratch memory")?);
-        let direct = self.direct_body_running();
-        let base = if direct { self.frame_base() } else { CALL_STACK_TOP };
+        saved.copy_from_slice(self.mem.ram(scratch_at, len).ok_or("scratch memory")?);
         let stack_top = base - stack.len().next_multiple_of(16) as u32;
         let mut stack_backup = [0; CALL_STACK_ARG_CAPACITY + CALL_STACK_LINKAGE];
         let frame_len = if stack.is_empty() {
@@ -5282,7 +5269,7 @@ impl GuestRuntime for System {
             frame[CALL_STACK_LINKAGE..].copy_from_slice(stack);
         }
         let result = if direct {
-            self.mem.ram_mut(CALL_SCRATCH, len).ok_or("scratch memory")?.copy_from_slice(scratch);
+            self.mem.ram_mut(scratch_at, len).ok_or("scratch memory")?.copy_from_slice(scratch);
             self.call_in_place(addr, &words[..gprs.len()], fprs, stack_top)
         } else {
             self.invoke_guest_call(addr, &words[..gprs.len()], fprs, scratch, stack_top)
@@ -5293,7 +5280,7 @@ impl GuestRuntime for System {
                 .ok_or("guest call stack")?
                 .copy_from_slice(stack_backup);
         }
-        let ram = self.mem.ram_mut(CALL_SCRATCH, len).ok_or("scratch memory")?;
+        let ram = self.mem.ram_mut(scratch_at, len).ok_or("scratch memory")?;
         if result.is_ok() {
             scratch.copy_from_slice(ram);
         }

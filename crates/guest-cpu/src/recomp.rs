@@ -278,7 +278,6 @@ pub fn slice(c: &mut Cpu, m: &mut Mem, rt: &mut Rt, next: u32) -> bool {
 /// came back to `ret` (the caller carries on), false to unwind.
 #[inline(always)]
 pub fn call(c: &mut Cpu, m: &mut Mem, rt: &mut Rt, f: GuestFn, target: u32, ret: u32) -> Result<bool, Stop> {
-    c.calls += 1;
     c.lr = ret;
     c.pc = target;
     rt.depth += 1;

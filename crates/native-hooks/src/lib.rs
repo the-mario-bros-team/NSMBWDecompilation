@@ -17298,6 +17298,27 @@ const DIRECT_ORIGINAL: &[u32] = &[
     0x802B_BE30, 0x802B_C350, 0x802B_D8C0,
 ];
 
+/// Bodies that return nothing where the original returns a value its callers
+/// use (found by `tools/find-returns.py`; docs/NESTED_BODIES.md lists them and
+/// the REL ones). Original in direct mode until each body returns it.
+const WRONG_RETURN: &[u32] = &[
+    0x8000_41C0, 0x8001_0B40, 0x8005_8B20, 0x8005_8EE0, 0x8008_16A0, 0x8008_7510,
+    0x8008_92F0, 0x8008_BBD0, 0x8008_ECC0, 0x8008_F460, 0x800A_0550, 0x800B_0EB0,
+    0x800C_9F90, 0x800C_B490, 0x800E_0540, 0x800E_2DE0, 0x800E_69C0, 0x800E_6A90,
+    0x800E_6B50, 0x800E_6BB0, 0x800E_6BE0, 0x800E_6C30, 0x800E_6C40, 0x800E_6CE0,
+    0x800E_6D40, 0x800E_6E00, 0x800E_6E80, 0x800E_6EF0, 0x800E_7040, 0x800E_7060,
+    0x800E_70B0, 0x800E_7130, 0x800E_7190, 0x800E_71A0, 0x800E_B4C0, 0x800F_35E0,
+    0x8010_3150, 0x8010_8C60, 0x8010_A030, 0x8011_8450, 0x8016_CD40, 0x8016_D9A0,
+    0x8017_4560, 0x8018_CC80, 0x8018_F640, 0x8018_FA40, 0x8018_FBA0, 0x8019_7BF0,
+    0x8019_8660, 0x8019_9390, 0x8019_A310, 0x8019_A490, 0x8019_F490, 0x801A_8E10,
+    0x801A_9990, 0x801A_9C90, 0x801A_9D40, 0x801A_B1C0, 0x801A_CC00, 0x801A_D610,
+    0x801B_06A0, 0x801B_5FA0, 0x801B_B250, 0x801B_B680, 0x801B_E480, 0x801B_E860,
+    0x801C_4B70, 0x801D_B840, 0x801E_1E20, 0x801E_EF00, 0x801F_1F70, 0x801F_36F0,
+    0x8020_D0A4, 0x8022_9990, 0x8023_CEC0, 0x8024_4190, 0x8024_8E00, 0x8025_FAD0,
+    0x8027_24E0, 0x8027_F650, 0x8028_3BD0, 0x8028_7930, 0x802D_8E70, 0x802D_F0E4,
+    0x802D_F1A0, 0x802D_F248, 0x802E_9398,
+];
+
 /// Registers the switched bodies when `NSMBW_RUST_BODIES` is `1` (lockstep:
 /// the original runs, the body is validated against it), `accounted` (the body
 /// runs, cycles come from the shadow original) or `direct` (the body runs with
@@ -17339,7 +17360,7 @@ pub fn install(system: &mut System) {
     // Addresses to leave out (hex, comma-separated), e.g. one that hangs.
     let skip = std::env::var("NSMBW_RUST_BODIES_SKIP").unwrap_or_default();
     let skipped = |addr: u32| {
-        (mode == "direct" && DIRECT_ORIGINAL.contains(&addr)) || skip.split(',').any(|s| u32::from_str_radix(s.trim().trim_start_matches("0x"), 16).ok() == Some(addr))
+        (mode == "direct" && (DIRECT_ORIGINAL.contains(&addr) || WRONG_RETURN.contains(&addr))) || skip.split(',').any(|s| u32::from_str_radix(s.trim().trim_start_matches("0x"), 16).ok() == Some(addr))
     };
     // Bisecting a run: `NSMBW_RUST_BODIES_MIN`/`_MAX` (hex) keep only the bodies
     // in that address range. Short enough for the environment, unlike a set.
