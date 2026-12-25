@@ -319,7 +319,8 @@ pub unsafe fn stage_block_six_segment_angles_clear(this: usize) {
 /// high - every offset and both angle steps are literal.
 pub unsafe fn stage_block_six_segment_advance(this: usize) {
     let eff_wan_chain = DEffWanChain::at(this);
-    let threshold = read_f32(W29_F_ZERO);
+    // r2 - 0x6F40 (0x8042C140)
+    let threshold = read_f32(crate::boot::entry::SDA2_BASE - 0x6F40);
     for i in 0..3usize {
         let pos = this + i * 0x18;
         let ang = this + i * 0x0C;

@@ -344,7 +344,7 @@ pub unsafe fn enter_hatena_player_state_80a20d60(this: usize) {
     DaEnBlockHatenaPlayer::at(this).set_unk_57c(0);
     let flags = DaEnBlockHatenaPlayer::at(this).flags();
     if (flags & 0x200) == 0 {
-        DaEnBlockHatenaPlayer::at(this).set_flags(flags & 0xFFFF_FEFF);
+        DaEnBlockHatenaPlayer::at(this).set_flags(flags & 0xFFFF_FF7F);
     } else {
         DaEnBlockHatenaPlayer::at(this).set_flags(flags & 0xFFFF_FDFF);
     }
