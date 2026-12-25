@@ -368,6 +368,11 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
 
 ## Handoff log (newest first)
 
+- **2026-12-24, Claude (WitherBlitz):** START HERE for speed: branch `rust-nested-bodies` (not gated, not merged
+  here yet) and its `docs/NESTED_BODIES.md`. 84% of what the game still interprets already has a Rust body, skipped
+  because bodies can't call bodies yet. The file has the measurements, what is fixed, 125 bodies with a missing
+  return value, and the tools and steps to go on. Free to take. The owner wants speed from Rust code only, not from
+  better emulation. Gate the branch before merging it.
 - **2026-12-24, Claude (mothymoss):** 45 state functions and their helpers that had no body are now in
   `src/` (not registered in `crates/native-hooks`, never run; two readings against the listings). 212 doc
   comments corrected. Fixes pushed today passed `-Set` lockstep on a USA revision 2 disc only, so they still
