@@ -1212,7 +1212,7 @@ pub unsafe fn wm_attach_complete(object: usize, source: usize, flag: u32) -> u32
 pub unsafe fn wm_attach_cancel(object: usize) {
     let target = DaYoshi::at(object).unk_14d8() as usize;
     DPyMdlBase::at(target).set_unk_24(0);
-    if call0_u32(FUN_8004DD00) == 0 {
+    if crate::platform::call1(FUN_8004DD00, object as u32) == 0 {
         let handle = platform::call1(FUN_80162D00, DaYoshi::at(object).unk_1520());
         if handle != 0 && platform::call2(FUN_8014EFB0, object as u32, 0) != 0 {
             platform::call2(FUN_8014ED00, object as u32, WM_EVENT_80376F08 as u32);
@@ -1915,7 +1915,7 @@ pub unsafe fn wm_attach_secondary_update(object: usize) {
 /// high - the mask and the three calls are literal.
 pub unsafe fn da_yoshi_set_jump_common_base(param_1: usize) {
     crate::game::layouts::DaPlBase::at(param_1 as usize).set_flags_10d4(crate::game::layouts::DaPlBase::at(param_1 as usize).flags_10d4() & 0xFFFF_FFFE);
-    platform::call0(FUN_80057860);
+    platform::call1(FUN_80057860, param_1 as u32);
     platform::call1(FUN_8004C480, param_1 as u32);
     wm_actor_vcall1(param_1, 0x44C, param_1 as u32);
 }
@@ -2076,7 +2076,7 @@ pub unsafe fn da_yoshi_set_funbari_jump_effect(param_1: usize) {
 /// medium - every branch, store and constant is literal; the two state bytes
 /// and the `+0x3C` slot role are inferred from their use.
 pub unsafe fn da_yoshi_calc_yoshi_jump(param_1: usize) {
-    platform::call0(FUN_8004C480);
+    platform::call1(FUN_8004C480, param_1 as u32);
     let controller = crate::game::layouts::DaYoshi::at(param_1 as usize).unk_14d8() as usize;
     let zero = read_f32(R2_5668_ZERO);
     let state = crate::game::layouts::DaYoshi::at(param_1 as usize).unk_152c() as i8;
@@ -2271,7 +2271,7 @@ pub unsafe fn da_yoshi_update_jump_action(param_1: usize) {
 /// # Confidence
 /// high - both calls are literal.
 pub unsafe fn da_yoshi_finalize_state_fall(param_1: usize) {
-    platform::call0(W95_FUN_80047D10);
+    platform::call1(W95_FUN_80047D10, param_1 as u32);
     platform::call2(FUN_80056CB0, param_1 as u32, 0xB2);
 }
 
@@ -2764,7 +2764,7 @@ pub unsafe fn da_yoshi_initialize_state_eat_out(object: usize) {
 /// literal.
 pub unsafe fn da_yoshi_set_jump_speed(this: usize) {
     let magnitude = crate::game::layouts::DBaseActor::at(this as usize).forward_speed().abs() as f64;
-    let reference = call0_u32(FUN_80057650_REFERENCE) as usize;
+    let reference = crate::platform::call1(FUN_80057650_REFERENCE, this as u32) as usize;
     let mut scale = 0.0f64;
     if ActUnk8014cdd0ReferenceArr::at(reference).unk_8() as f64 <= magnitude
         || read_f32(W107_R2_5604_2_8) as f64 <= magnitude

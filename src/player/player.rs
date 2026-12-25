@@ -910,7 +910,7 @@ pub unsafe fn wm_wallkick_effect(actor: usize) {
     crate::game::layouts::DBaseActor::at(actor as usize).set_gravity(f32::from_bits(zero));
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(zero));
     crate::game::layouts::DActor::at(actor as usize).set_facing(crate::game::layouts::DActor::at(actor as usize).facing() ^ 1);
-    let angle = vcall60_0(actor, 0x444) as u16;
+    let angle = vcall60_1(actor, 0x444, crate::game::layouts::DActor::at(actor as usize).facing() as u32) as u16;
     crate::game::layouts::DBaseActor::at(actor as usize).angle().set_y((angle) as i16);
     let zero = platform::read_u32(R2_5928_ZERO);
     crate::game::layouts::DBaseActor::at(actor as usize).set_forward_speed_target(f32::from_bits(zero));
@@ -6561,7 +6561,7 @@ pub unsafe fn d_ac_py_tarzan_rope_action_hasigo_hang_up(actor: usize) {
             crate::game::layouts::DAcPy::at(actor as usize).set_unk_1df4(2);
         }
     } else if state == 2 {
-        vcall60_2(actor, 0x294, G_80375C6C as u32, 1);
+        vcall60_2(actor, 0x294, 0x8037_5C2C, 1);
     }
 }
 /// Resets `+0xEC`, runs the shared landing helper and seeds `+0x2060`.
@@ -7716,7 +7716,7 @@ pub unsafe fn d_ac_py_execute_state_demo_dokan_cannon(actor: usize) {
             crate::game::layouts::DaPlBase::at(actor as usize).set_unk_1458(state + 1);
         }
     } else if state == 2 {
-        platform::call0(FUN_80055FF0);
+        platform::call1(FUN_80055FF0, actor as u32);
     }
 }
 
@@ -9909,7 +9909,7 @@ pub unsafe fn d_ac_py_execute_elec_shock(actor: usize) -> u32 {
 /// medium - the bit test and both calls are literal, but Ghidra prints
 /// `0x8012E5A0` with no argument although `object` is still in `r3`.
 pub unsafe fn d_ac_py_initialize_demo_control(object: usize) {
-    platform::call0(FUN_8012E5A0);
+    platform::call1(FUN_8012E5A0, object as u32);
     if platform::call2(FUN_80056CF0, object as u32, 0x72) != 0 {
         platform::call1(W90_FUN_8013C3A0, object as u32);
     }
@@ -11456,7 +11456,7 @@ pub unsafe fn d_ac_py_check_wall_jump(object: usize) -> u32 {
 /// # Confidence
 /// high - both guards, the record lookup and both stores are literal.
 pub unsafe fn d_ac_py_set_quake_action_local(this: usize, delay: u32, event_value: u32) {
-    if call0_u32(FUN_8004DD00) != 0 {
+    if crate::platform::call1(FUN_8004DD00, this as u32) != 0 {
         return;
     }
     if (crate::game::layouts::DaPlBase::at(this as usize).flags_10d4() & 1) == 0 {
@@ -14859,9 +14859,10 @@ pub unsafe fn d_ac_py_execute_state_lift_up(object: usize) {
 pub unsafe fn d_ac_py_set_uzu_speed_f(object: usize, value: f32) {
     let mut delta = crate::platform::GuestLocal::new( [value]);
     if crate::game::layouts::DBaseActor::at(object as usize).forward_speed().abs() < read_f32(R2_5918_TWO) {
-        call_f64_u32_u32(
+        crate::game::stage::call_f64_f64_u32_u32(
             W96_FUN_8012F6D0,
             crate::game::layouts::DAcPy::at(object as usize).unk_2068() as f64,
+            crate::game::layouts::DBaseActor::at(object as usize).forward_speed() as f64,
             object as u32,
             delta.as_mut_ptr() as u32,
         );
@@ -19585,9 +19586,10 @@ pub unsafe fn d_ac_py_check_cliff_hang_foot_ground(object: usize) -> u32 {
     let ground = (crate::game::layouts::DBaseActor::at(object as usize).pos().y() as f64 - call_u32_f64(FUN_80132530, object as u32))
         as f32 as f64;
     if ground < probe[0] as f64 {
-        let material = call_f64_u32(
+        let material = crate::game::stage::call_f64_f64_u32(
             W98_FUN_80070BF0,
             crate::game::layouts::DBaseActor::at(object as usize).pos().x() as f64,
+            probe[0] as f64,
             crate::game::layouts::DActor::at(object as usize).layer() as u32,
         );
         if (material >> 16) & 0xFF != 8 {

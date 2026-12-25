@@ -30641,7 +30641,7 @@ pub unsafe fn d_ac_py_execute_state_kani(this: usize) {
     let _ = vcall60_0(this, 0x44C);
     let _ = vcall60_0(this, 0x430);
     if sub.unk_14a4() != 0 {
-        let _ = vcall60_f64(this, 0x428, read_f32(R2_5868_FIVE) as f64);
+        let _ = vcall60_f64(this, 0x428, read_f32(crate::boot::entry::SDA2_BASE - 0x5768) as f64);
     }
     let descriptor =
         D243_PMF_TABLE_80324F70 + sub.unk_14a4() as usize * 12;
