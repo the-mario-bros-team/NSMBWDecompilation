@@ -11,7 +11,14 @@ use crate::game::layouts::{DBaseActor, DCaptureCoinScreen};
 use crate::game::layouts::{DCaptureCoin};
 
 
-/// Fills the stage block's rectangle using its GX texture/colour descriptor.
+/// Copies the drawn coin out of the picture into the coin texture
+/// (`dCaptureCoin_c::capture`).
+///
+/// Despite the function's name nothing is filled: `0x801C5960`
+/// (`GXSetTexCopySrc`) takes the square of side `+0x18` at `+0x1C`/`+0x20`,
+/// `0x801C59D0` (`GXSetTexCopyDst`) keeps that size in format `5`, and
+/// `0x801C6290` (`GXCopyTex`) writes it to the image at `[+0x14] + 0x20` and
+/// clears the source.
 ///
 /// # Original
 /// - Ghidra: `FUN_8008a8e0` at `0x8008A8E0` (224 bytes)
@@ -23,7 +30,7 @@ use crate::game::layouts::{DCaptureCoin};
 ///   `0x801C4F70`, `0x801C76C0`.
 ///
 /// # Arguments
-/// - `this`: stage block/rectangle object.
+/// - `this`: the `dCaptureCoin_c`.
 ///
 /// # Safety
 /// The object must be readable and the GX pipeline in a drawable state.
@@ -54,7 +61,7 @@ pub unsafe fn stage_block_fill_rect(this: usize) {
     platform::call0(0x801C_76C0);
 }
 
-/// Allocates and initialises the stage block's texture descriptor.
+/// Allocates and initialises the coin texture of a `dCaptureCoin_c`.
 ///
 /// The size comes from the `u16` at `+0x18`: `0x801C6BA0(size, size, 5, 0, 0)`
 /// returns a texture object, a 0x20-byte descriptor is allocated at its
@@ -142,7 +149,7 @@ pub unsafe fn stage_block_coin_models_load(this: usize, arg2: u32) {
     platform::call1(J3D_FINISH_18, (this + DCaptureCoin::OFFSET_UNK_8) as u32);
 }
 
-/// Initialises a stage block's texture and coin/block model.
+/// Initialises a `dCaptureCoin_c`: its 32 x 32 texture and its coin model.
 ///
 /// # Original
 /// - Ghidra: `FUN_8008a6d0` at `0x8008A6D0` (156 bytes)
@@ -178,7 +185,16 @@ pub unsafe fn stage_block_init(this: usize, resource: u32, model_index: u32) -> 
     (created != 0) as u32
 }
 
-/// Places a stage-block actor: builds its matrix and programs four slots.
+/// Draws the coin model at the coins' current turning angle
+/// (`dCaptureCoin_c::drawCoin`).
+///
+/// The function's name is misleading: no stage block or actor is involved.
+/// The model matrix is a translation to `z = -128` turned by the angle at
+/// `0x80429E82` (`r13-0x57FE`, advanced by `dCoin_c::execute` `0x8008DED0`),
+/// and the scale is `1.5`. The object at `+0x0C` is checked to be an
+/// `nw4r::g3d::ScnMdl` (the `TYPE_NAME` at `0x802F8FF0`). Its four slot
+/// `+0x0C` calls with `1`, `4`, `2`, `6` are nw4r's drawing steps: world
+/// matrices, view matrices (this one takes `arg`), materials, opaque draw.
 ///
 /// # Original
 /// - Ghidra: `FUN_8008a780` at `0x8008A780` (344 bytes)
@@ -191,15 +207,15 @@ pub unsafe fn stage_block_init(this: usize, resource: u32, model_index: u32) -> 
 ///   `1.5f`, and four `+0xC` virtual calls with selectors `1,4,2,6`.
 ///
 /// # Arguments
-/// - `this`: block object; `+0x0C` holds the interface pointer.
-/// - `arg`: forwarded as the fourth argument of the selector-4 call.
+/// - `this`: the `dCaptureCoin_c`; `+0x0C` holds the model.
+/// - `arg`: the view matrix, the fourth argument of the step-`4` call.
 ///
 /// # Safety
 /// `this+0x0C` must point at a live object and the vtable slots callable.
 ///
 /// # Confidence
-/// medium - the matrix calls and stores are observed; the slot meanings are
-/// inferred from their selectors.
+/// medium - the matrix calls and stores are observed; the step meanings follow
+/// nw4r's `G3dProc` task numbers.
 pub unsafe fn stage_block_actor_setup(this: usize, arg: u32) {
     let mut matrix = crate::platform::GuestLocal::new( [0u32;
  12]);
@@ -241,7 +257,8 @@ pub unsafe fn stage_block_actor_setup(this: usize, arg: u32) {
     platform::call4(setter, target as u32, 6, 0, 0);
 }
 
-/// Programs the stage block's fixed GX state block.
+/// Programs the fixed GX state of `dCaptureCoin_c::drawQuad` and draws its
+/// square.
 ///
 /// # Original
 /// - Ghidra: `FUN_8008a9c0` at `0x8008A9C0` (672 bytes)
@@ -322,35 +339,40 @@ pub unsafe fn stage_block_gx_state(_this: usize, viewport: usize, layer: u32) {
 // 0x8008AC60
 // ---------------------------------------------------------------------------
 
-/// Applies the stage block's viewport and two render matrices.
+/// Renders one turning coin into the coin texture (`dCaptureCoin_c::drawOpa`).
+///
+/// In order: an orthographic projection and a viewport of side `+0x18` at
+/// `(0, screen height + 32)`, below the visible picture; then the background
+/// square (`0x8008A9C0`), the coin model (`0x8008A780`) and the copy into the
+/// texture (`0x8008A8E0`).
+///
 ///
 /// The function snapshots the camera into a 72-byte stack object, builds the
-/// stage block's projection matrix from the signed screen x and the current
-/// height plus `32.0f`, submits it through `0x801C9C10`, and then builds the
-/// colour matrix from the three BSS vectors at `0x80377DC8`/`0x80377DE0`/
+/// projection matrix from the signed size at `+0x18` and the viewport from
+/// the screen height plus `32.0f`, submits it through `0x801C9C10`, and then builds the
+/// view matrix from the three BSS vectors at `0x80377DC8`/`0x80377DE0`/
 /// `0x80377DEC`. One of the two colour words at `0x8042BFE0` is selected by
-/// `this+0x24`, the block GX state is programmed, and the two actor matrices
-/// are applied before the camera is restored.
+/// `this+0x24`, the square and the coin are drawn and copied, and the camera
+/// is restored.
 ///
 /// # Original
 /// - Ghidra: `FUN_8008ac60` at `0x8008AC60` (684 bytes)
 /// - Symbol: `dCaptureCoin_c::drawOpa( void )`
 /// - Evidence: `work/ghidra/main-gb/export/8008ac60_FUN_8008ac60.c`
 /// - observed: `0x801C1350` takes the six doubles
-///   `(0.5*x, -0.5*x, -0.5*x, 0.5*x, 3600, 20000)`; `0x801C9C10` takes
-///   `(3600, height+32, x, x, 3600, 1)`; `0x802BE580` is called twice with the
+///   `(0.5*x, -0.5*x, -0.5*x, 0.5*x, 0, 20000)`; `0x801C9C10` takes
+///   `(0, height+32, x, x, 0, 1)` (the `r2-0x70D8` float is `0.0`); `0x802BE580` is called twice with the
 ///   same eight colour floats.
 ///
 /// # Arguments
-/// - `this`: stage block; `+0x18` is the signed screen x, `+0x24` selects the
-///   colour word, `+0x1C`/`+0x20` receive the viewport origin.
+/// - `this`: the `dCaptureCoin_c`; `+0x18` is the signed side of the square,
+///   `+0x24` selects the colour word, `+0x1C`/`+0x20` receive the viewport origin.
 ///
 /// # Side effects
-/// Writes `+0x1C`/`+0x20`, emits GX state, and runs the block's render
-/// helpers.
+/// Writes `+0x1C`/`+0x20`, emits GX state, and draws and copies the coin.
 ///
 /// # Safety
-/// `this` must be a live stage block; the camera helper must be callable.
+/// `this` must be a live `dCaptureCoin_c`; the camera helper must be callable.
 ///
 /// # Confidence
 /// medium - the matrix arguments and the two double conversions are literal;

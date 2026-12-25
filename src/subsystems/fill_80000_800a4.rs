@@ -1420,6 +1420,10 @@ pub unsafe fn center_save_mng_center_check_8008dd50(
 ///
 /// # Original (untabled)
 /// - Address: `0x8008DED0`, `dCoin_c::execute()`.
+///
+/// The turning state is shared by all coins (`r13-0x5800..`, `0x80429E80..`).
+/// The angle at `0x80429E82` is the step counter times `0x400`, one full turn
+/// every 64 calls; `dCaptureCoin_c::drawCoin` (`0x8008A780`) reads it.
 pub unsafe fn coin_execute_8008ded0() -> u32 {
     const TIMER: usize = SDA - 0x57F2;
     const FRAME: usize = SDA - 0x57F1;
