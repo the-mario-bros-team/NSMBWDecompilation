@@ -2802,7 +2802,7 @@ pub unsafe fn compare_key_suffix_801149a0(this: u32, text: u32) -> u32 {
 /// array elements are is inferred from the per-element call.
 pub unsafe fn apply_to_slot_grid_80115e20(this: u32) -> u32 {
     let da_far_bg = DaFarBG::at(this as usize);
-    platform::call0(0x8011_8760);
+    platform::call1(0x8011_8760, this);
     for outer in 0..3u32 {
         for inner in 0..9u32 {
             let slot = platform::read_u32(
@@ -3756,7 +3756,7 @@ pub unsafe fn compute_track_delta_80103ca0(this: u32, source: u32) {
 /// call target are literal.
 pub unsafe fn stop_world_map_sound_80105370(this: u32, arg: u32) {
     let obj80105370 = Obj80105370::at(this as usize);
-    let node = platform::call1(0x8010_56C0, this);
+    let node = platform::call2(0x8010_56C0, this, arg);
     if node == 0 {
         return;
     }
@@ -5275,7 +5275,7 @@ pub unsafe fn build_path_samples_801062b0(this: u32) {
 /// stack offsets are all verified directly from `main.elf`.
 pub unsafe fn rotate_named_node_80118a20(this: u32, kind: u32, mtx_holder: u32, node_arg: u32) {
     let obj80118a20 = Obj80118a20::at(this as usize);
-    let node = platform::call1(0x8023_B300, node_arg);
+    let node = platform::call2(0x8023_B300, node_arg, kind);
     let node_view = Nw4rG3dResNode::at(node as usize);
     let name_off = (node_view.relative_offset() as u32);
     let name = if name_off != 0 {

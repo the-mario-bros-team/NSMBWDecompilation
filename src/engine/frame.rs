@@ -270,7 +270,7 @@ const FN_800B64E0: usize = 0x800B_64E0;
 
 /// `0x800B0B20()` - `0x8016DAA0()` then `0x80163280()`.
 ///
-/// `// inferred:` resource/task service tick, paired with `0x800B64E0`.
+/// This is `dFader_c::draw`: the fader, then the list of 2D pictures.
 const FN_800B0B20: usize = 0x800B_0B20;
 
 /// `0x80109730(display)` - when `display+0x1D0 == 2`, runs `0x801092E0`,

@@ -121,7 +121,7 @@ pub unsafe fn select_cursor_set_alpha(this: usize, source: usize, index: u32) {
 /// literal.
 pub unsafe fn select_cursor_ct(this: usize) -> usize {
     let select_cursor = DSelectCursor::at(this);
-    platform::call0(FUN_8006C420);
+    platform::call1(FUN_8006C420, this as u32);
     platform::write_u32(this + crate::game::layouts::DSelectCursor::OFFSET_VPTR, W97_VTABLE_803227B0 as u32);
     platform::call1(W92_FUN_80006AA0, (this + 0x70) as u32);
     platform::call5(

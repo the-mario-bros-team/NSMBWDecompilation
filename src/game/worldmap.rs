@@ -6781,8 +6781,8 @@ pub(crate) const W92_DATA_80322908: usize = 0x8032_2908;
 /// `0x80322968` / `0x80322980`: two interface tables passed to `0x8015FC90`.
 pub(crate) const W92_DATA_80322968: usize = 0x8032_2968;
 pub(crate) const W92_DATA_80322980: usize = 0x8032_2980;
-/// `0x802FEAE8`: shared interface table installed at `+0xB10`.
-pub(crate) const W92_DATA_802FEAE8: usize = 0x802F_EAE8;
+/// `0x802FEAF8`: shared interface table installed at `+0xB10`.
+pub(crate) const W92_DATA_802FEAF8: usize = 0x802F_EAF8;
 /// `0x80374C90`: argument record for the `0x8015FC90` interface build.
 pub(crate) const W92_DATA_80374C90: usize = 0x8037_4C90;
 /// `0x80374EC8`: state event posted by the `+0xB0C` handlers.
@@ -29692,7 +29692,7 @@ pub unsafe fn d_ac_py_initialize_state_slip(this: usize) {
 
 // --- data introduced by this pass ------------------------------------------
 /// `r2 - 0x58D8` = `0x8042D7A8`: `-0.75f`, the ride descent scale.
-pub(crate) const D242_R2_58D8_NEG0_75: usize = SDA2_BASE - 0x58D8;
+pub(crate) const D242_R2_58E8_4096: usize = SDA2_BASE - 0x58E8;
 /// `r2 - 0x5834` = `0x8042D84C`: `-1.5f`, the first ride entry clamp.
 pub(crate) const D242_R2_5834_NEG1_5: usize = SDA2_BASE - 0x5834;
 /// `0x80324E60`: 12-byte movement descriptors read by `0x802DCBFC`.
@@ -30208,7 +30208,7 @@ pub unsafe fn d_ac_py_initialize_state_swim(this: usize) {
                 // observed 0x8013021C: `xoris r3,r3,0x8000` + the 4330 bias = signed int -> float.
     let speed = (RecDAcPyInitializeStateSwimEntry::at(entry).unk_1c() as i32) as f32;
                 let top = (body.pos().y() + rise)
-                    + speed / read_f32(D242_R2_58D8_NEG0_75);
+                    + speed / read_f32(D242_R2_58E8_4096);
                 if top > *floor {
                     d_ac_py_release_carry_actor(this);
                 }
@@ -30300,7 +30300,8 @@ pub unsafe fn d_ac_py_execute_state_swim(this: usize) {
     if (sub.flags_10d4() & 0x4000) == 0
         && (sub.flags_10d4() & 1) != 0
     {
-        let _ = vcall60_2(this, 0x294, D241_EVENT_80375C6C as u32, 0);
+        // 0x80131EA4: the state id at 0x80375C2C
+        let _ = vcall60_2(this, 0x294, 0x8037_5C2C, 0);
         return;
     }
     if sub.unk_14a4() != 3 && d_ac_py_check_set_fire_ball(this) != 0 {
@@ -32748,7 +32749,7 @@ pub unsafe fn da_pl_base_set_z_position_800576a0(this: usize) {
     {
         read_f32(D246_R2_76F8_3000)
     } else {
-        read_f32(D246_R2_76E4_NEG1_9)
+        read_f32(crate::boot::entry::SDA2_BASE - 0x772C) // -1800.0
     };
     let countdown = pl.unk_1036() as u32;
     let scaled = unsigned_to_double(countdown << 5) - read_f64(D246_R2_77C8_BIAS);

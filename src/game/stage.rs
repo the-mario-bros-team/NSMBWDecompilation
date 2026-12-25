@@ -15547,7 +15547,7 @@ pub unsafe fn scroll_layer_entry_probe_contact_normal(
         let mut scratch = crate::platform::GuestLocal::new( [dx, dy]);
         platform::call1(W103_VEC_NORMALISE, scratch.as_mut_ptr() as u32);
         // `sth r27` then `psq_l ..,1,3`: the angle is widened unsigned.
-        let radians = (read_f32(W33_F_TRIG_SCALE) as f64 * angle as u16 as f64) as f32;
+        let radians = (read_f32(crate::boot::entry::SDA2_BASE - 0x73B8) as f64 * angle as u16 as f64) as f32;
         let _ = call1_f64(W33_TRIG_A, radians as f64);
         let source = bc.unk_14() as usize;
         bc.set_unk_be(angle as u16);
@@ -27260,8 +27260,8 @@ pub unsafe fn actor_full_per_frame_step(this: usize) {
     }
 
     if crate::platform::in_frame(0x8006_EF40, || crate::game::player::d_bc_check_head(this + DActor::OFFSET_BC, 0)) != 0 {
-        if base_actor.speed().y() > read_f32(W254B_F_ZERO) {
-            base_actor.speed().set_y(read_f32(W254B_F_ZERO));
+        if base_actor.speed().y() > read_f32(crate::boot::entry::SDA2_BASE - 0x7440) {
+            base_actor.speed().set_y(read_f32(crate::boot::entry::SDA2_BASE - 0x7440));
         }
     }
     let _ = crate::game::player::d_bc_check_wall(this + DActor::OFFSET_BC, 0);

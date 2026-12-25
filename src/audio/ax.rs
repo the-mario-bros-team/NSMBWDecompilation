@@ -20703,7 +20703,7 @@ pub unsafe fn snd_scene_mgr_start_adj_bgm(param_1: u32) {
         node = next;
     }
 
-    let sound = read_u32(SDA_SOUND_OBJECT);
+    let sound = read_u32(crate::boot::entry::SDA1_BASE - 0x51D0);
     if SndSceneMgr::at(p).unk_3e() == 0 {
         let state = SndSceneMgr::at(p).unk_14();
         if (state.wrapping_sub(8) as u32) < 9 {

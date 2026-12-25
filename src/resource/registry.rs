@@ -6400,6 +6400,8 @@ pub unsafe fn f_tr_mg_ba_search_node_by_group_type(tree: usize, group_type: u32,
 ///
 /// # Confidence
 /// high - one two-argument call with literal arguments.
+///
+/// The list holds the 2D pictures waiting to be drawn.
 pub unsafe fn m2d_reset() {
     platform::call2(FN_UT_LIST_INIT, SB_SORTED_LIST as u32, 0);
 }
@@ -6482,6 +6484,8 @@ pub unsafe fn m2d_create(param_1: u32, param_2: u32) -> u32 {
 /// medium - the iteration and the virtual call are literal; the draw setup at
 /// `0x80163220` is GX state and stays untranslated, and the `+0x0C` slot's
 /// receiver is inferred from r3.
+///
+/// The list holds the 2D pictures waiting to be drawn (`m2d::draw`).
 pub unsafe fn m2d_draw() {
     platform::call0(FN_SB_DRAW_SETUP);
     let mut node = platform::call2(FN_UT_LIST_NEXT, SB_SORTED_LIST as u32, 0);
@@ -9259,7 +9263,7 @@ pub unsafe fn m3d_scn_leaf_calc(this: usize, flag: i32) {
 pub unsafe fn m3d_scn_leaf_set_priority_draw(this: usize, _unused: u32, value: u32) {
     let scnleaf = M3dScnLeaf::at(this);
     let handle = scnleaf.scn_obj();
-    platform::call1(0x8025_7640, handle);
+    platform::call2(0x8025_7640, handle, _unused);
     platform::call2(0x8025_7670, handle, value);
 }
 
@@ -9377,11 +9381,13 @@ pub unsafe fn m3d_smdl_create(
         )
     } else {
         *descriptor = platform::read_u32(src);
-        platform::call3(
+        platform::call5(
             0x8025_CA20,
             group,
             out as u32,
             (descriptor.as_ptr() as *const u32) as usize as u32,
+            mode,
+            arg4,
         )
     };
 
@@ -16798,7 +16804,10 @@ pub unsafe fn m_fader_set_fader(this: usize) -> u32 {
     1
 }
 
-/// Resets the text mode and ticks the installed control page.
+/// Draws the installed fader (`mFader_c::draw`).
+///
+/// The earlier names here are misleading: no text mode or control page is
+/// involved.
 ///
 /// `0x8024D5E0` switches the renderer to mode `0x7FF`, [`m3d_reset_material`] clears
 /// the live page, and the installed control's `+0x20` slot runs with no
@@ -16974,7 +16983,7 @@ pub unsafe fn m_ef_level_one_effect_create_effect(
     let spec_view = Vec3 { addr: spec as u32 };
     let m_ef_level_one_effect = MEfLevelOneEffect::at(this);
     if m_ef_level_one_effect.unk_11c() != 0 {
-        if platform::call1(W89_FN_802E1AB4, (this + 4) as u32) == 0 {
+        if platform::call2(W89_FN_802E1AB4, (this + 4) as u32, param_2) == 0 {
             let ready = platform::read_u32(platform::read_u32(this) as usize + 0xB8) as usize;
             if platform::call1(ready, this as u32) != 0 {
                 let record = platform::call1(W93_FN_802D87C0, this as u32) as usize;

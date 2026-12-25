@@ -36,7 +36,7 @@ use crate::game::stage::*;
 /// # Confidence
 /// high - the base call, the vtable and the byte store are literal.
 pub unsafe fn d_dark_setting_mask_construct(this: usize) -> usize {
-    platform::call0(W85_BASE_CTOR);
+    platform::call1(W85_BASE_CTOR, this as u32);
     DDarkSettingMask::at(this).set_unk_0(W85_VT_80317728 as u32);
     DDarkSettingMask::at(this).set_unk_14(0);
     this

@@ -657,7 +657,7 @@ pub unsafe fn da_mask_calc_cave_size(object: usize) {
     let rate = read_f32(W102_R2_597C) as f64;
     let limit = read_f32(W102_R2_5978) as f64;
     let deadband = read_f32(W102_R2_598C) as f64;
-    let in_water = call0_u32(W102_FUN_80125B80);
+    let in_water = crate::platform::call1(W102_FUN_80125B80, object as u32);
     if in_water == 0 {
         mask.set_unk_3b0(read_f32(W102_R2_59A0));
     } else {
@@ -747,7 +747,7 @@ pub unsafe fn da_mask_calc_dark_size(object: usize) {
     let rate = read_f32(W102_R2_596C) as f64;
     let mut limit = read_f32(W102_R2_5980) as f64;
     let mut deadband = read_f32(W102_R2_5968) as f64;
-    let in_water = call0_u32(W102_FUN_80125CC0);
+    let in_water = crate::platform::call1(W102_FUN_80125CC0, object as u32);
     if in_water == 0 {
         let zero = platform::read_u32(W102_R2_59A0);
         crate::game::layouts::RecDaMaskCalcDarkSizeObject::at(object as usize).set_unk_3bc( zero);

@@ -179,6 +179,9 @@ pub unsafe fn waki_keronpa_find_player_with_matching_byte_349_807486e0(actor: us
 /// the `CONCAT44(0x43300000, byte ^ 0x80000000)` block is the compiler's
 /// signed-byte-to-double construction, so it is written as the equivalent
 /// bit pattern, and the spawn record's role is inferred from its use.
+///
+/// `+0x8FEA8` is the screen's left edge that `dBg_c` saved before it last
+/// moved the screen, so the difference is how far the screen went sideways.
 pub unsafe fn waki_keronpa_spawn_child_80748750(actor: usize) -> u32 {
     let body = DBaseActor::at(actor);
     let scene = platform::read_u32(0x8042_9E00) as usize;

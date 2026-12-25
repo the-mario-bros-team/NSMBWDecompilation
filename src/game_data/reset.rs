@@ -1142,6 +1142,8 @@ pub unsafe fn manage_set_power_callback(_this: usize) {
 ///
 /// # Confidence
 /// high - the getter, byte store and constant `1` are literal.
+///
+/// `+0x1A` set means RESET was pressed.
 pub unsafe fn manage_reset_callback() {
     let controller = call0_u32(FUN_80107F10) as usize;
     DResetManage::at(controller).set_reset_callback_flag(1);
@@ -1167,6 +1169,8 @@ pub unsafe fn manage_reset_callback() {
 ///
 /// # Confidence
 /// high - the getter, byte store and constant `1` are literal.
+///
+/// `+0x1B` set means POWER was pressed.
 pub unsafe fn manage_power_callback() {
     let controller = call0_u32(FUN_80107F10) as usize;
     DResetManage::at(controller).set_power_callback_flag(1);

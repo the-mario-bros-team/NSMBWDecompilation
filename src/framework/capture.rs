@@ -59,14 +59,17 @@ pub unsafe fn stage_block_bind_resource(
 // 0x8008A380
 // ---------------------------------------------------------------------------
 
-/// Renders the course capture with the current split-screen mode.
+/// Copies the drawn picture into the capture object's texture
+/// (`dCapture_c::capture`).
 ///
-/// The viewport is derived from the screen size at `r13-0x5200`: a 16:9
-/// capture scales the width by `832.0f` and centres the remaining height,
-/// while the normal path copies width/height directly. Mode `2` halves both
-/// edges, mode `1` halves the source rectangle, and an optional render target
-/// is created through `0x802D3700`. The function then emits the four GX
-/// viewport calls and restores the previous mode.
+/// The source rectangle comes from the screen size at `r13-0x5200`. When
+/// `0x800B54B0` returns zero, the height is instead `width / 832.0f` times the
+/// `u16` at `0x803504EE`, centred vertically. Mode `1` halves the source and
+/// the texture; mode `2` keeps the source and halves the texture with the
+/// copy's half-size filter. A non-zero third argument first creates a new
+/// texture through `0x802D3700`. The copy calls are `GXSetTexCopySrc`,
+/// `GXSetTexCopyDst`, the copy filter and clear colour, and `GXCopyTex`, which
+/// always clears the source.
 ///
 /// # Original
 /// - Ghidra: `FUN_8008a380` at `0x8008A380` (604 bytes)
@@ -76,14 +79,14 @@ pub unsafe fn stage_block_bind_resource(
 ///   `0x801C6290` and the `0x802D2F80` enable/disable pair.
 ///
 /// # Arguments
-/// - `this`: capture object; `+8` is its texture size and `+0xC` the render
-///   target handle.
+/// - `this`: capture object; `+8` is its texture format and `+0xC` the
+///   texture.
 /// - `split`: `0`, `1` or `2`.
 /// - `create_target`: non-zero creates a new render target through
 ///   `0x802D3700`.
 ///
 /// # Side effects
-/// Emits GX viewport state and may allocate a render target.
+/// Copies and clears the source rectangle and may allocate a texture.
 ///
 /// # Safety
 /// The screen-info pointer and the capture object must be live.

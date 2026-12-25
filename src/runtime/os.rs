@@ -5529,7 +5529,7 @@ pub unsafe fn nw4r_g3d_anm_obj_mat_clr_node_detach_all(container: usize) {
 /// high - six bases and the selection tree are explicit; the mode meaning is
 /// unknown.
 pub unsafe fn tex_region_callback(raw: u32, index: i32) -> usize {
-    let mode = call0_ret(0x801c_7220) as i32;
+    let mode = crate::platform::call1(0x801c_7220, raw) as i32;
     let alternate = call1(0x801c_7250, raw) as u8 != 0;
     let offset = (index as isize * 0x10) as usize;
     if (mode as u32).wrapping_sub(8) < 3 {
@@ -7430,7 +7430,7 @@ pub unsafe fn nw4r_g3d_camera_set_projection_mtx_directly(holder: usize, enable:
         return;
     }
 // unknown: 0x802384F0 resets the sub-block at object + 0x30; role not proven.
-    call1(0x8023_84f0, (object + 0x30) as u32);
+    crate::platform::call2(0x8023_84f0, (object + 0x30) as u32, enable as u32);
     write_u32(object + NW4RCamera::OFFSET_UNK_70, NW4RCamera::at(object).unk_70() | 0x80);
 }
 
@@ -11900,6 +11900,10 @@ pub unsafe fn nw4r_g3d_light_obj_dt(object: u32, count: i32) -> u32 {
 /// high - each guard, id and size literal is explicit; the callee's role is
 /// `// unknown:` (it takes an id and a size, which suggests a table
 /// registration).
+///
+/// The callee is `GXSetArray` and ids `0x15`, `0x16`, `0x17` are its kinds 21,
+/// 22 and 23: the tables of position, normal and texture matrices, with the
+/// size as the stride of one entry.
 pub unsafe fn nw4r_g3d_g3_d_state_set_view_pos_nrm_mtx_array(first: u32, second: u32, third: u32) {
     write_u32(WAVE96_TABLE_SMALL, first);
     write_u32(WAVE96_TABLE_BIG, second);
@@ -13371,7 +13375,7 @@ pub unsafe fn nw4r_g3d_calc_tex_mtx_80250cb0(matrix: usize, flags: u32, param_3:
 /// prints `0x80254910` with no argument list although its own export takes four
 /// (`// unknown:` the dropped arguments).
 pub unsafe fn nw4r_g3d_calc_tex_mtx_80250d40(matrix: usize, flags: u32) {
-    if call0_ret(0x8025_4910) != 0 && flags != 0 {
+    if crate::platform::call2(0x8025_4910, matrix as u32, flags) != 0 && flags != 0 {
         call1(0x801c_04d0, matrix as u32);
     }
 }
@@ -14174,7 +14178,7 @@ pub unsafe fn nw4r_g3d_scn_root_z_sort(this: usize) {
 /// literal; the export prints `0x80258CE0` with no arguments, so the refresh is
 /// issued with none (`// unknown:` the dropped receiver).
 pub unsafe fn nw4r_g3d_scn_root_draw_opa(this: usize) {
-    call0(0x8025_8ce0);
+    crate::platform::call1(0x8025_8ce0, this as u32);
     let slot = NW4RScnRoot::at(this).unk_e8() as usize;
     let vtable = read_u32(slot) as usize;
     let handler = read_u32(vtable + 0x20) as usize;
@@ -16645,7 +16649,7 @@ pub unsafe fn unlock_sram(commit: u32, length: u32) -> u32 {
 /// medium - the folded `cntlzw` chain is literal; the payload argument order
 /// is `// inferred:` from the neighbouring SRAM bodies.
 pub unsafe fn os_read_rom(raw_0x0: u32, raw_0x4: u32, raw_0x8: u32) -> u32 {
-    call0(0x801a_c440);
+    crate::platform::call2(0x801a_c440, raw_0x0, raw_0x4);
     if call3(0x801b_9d70, 0, 1, 0) == 0 {
         return 0;
     }

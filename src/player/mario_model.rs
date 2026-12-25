@@ -189,6 +189,6 @@ pub unsafe fn d_mario_mdl_dtor(this: usize, size: i32) -> usize {
 /// # Confidence
 /// high - both calls are literal; `0x800CAA10` is already translated here.
 pub unsafe fn d_mario_mdl_initialize(this: usize) {
-    platform::call0(0x800D_3280);
+    platform::call1(0x800D_3280, this as u32);
     d_mario_mdl_set_head_id(this, 0);
 }

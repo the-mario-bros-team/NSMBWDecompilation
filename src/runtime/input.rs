@@ -12416,7 +12416,7 @@ pub unsafe fn bta_hh_hdl_event(msg: usize) -> u32 {
     }
     if event < 0x170E {
         if event == 0x170C {
-            platform::call0(0x801F_DE58);
+            platform::call1(0x801F_DE58, msg as u32);
             return 1;
         }
         if event > 0x170B {

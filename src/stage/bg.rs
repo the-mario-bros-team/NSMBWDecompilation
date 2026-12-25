@@ -483,7 +483,11 @@ pub unsafe fn d_bg_calc_lookat_offs(this: usize) {
 // 0x800799E0
 // ---------------------------------------------------------------------------
 
-/// Smooths the camera's yaw-driven scroll offset and clamps it.
+/// Smooths the camera's sideways look-ahead and clamps it
+/// (`dBg_c::calcLookatOffsX`).
+///
+/// `+0x8FE44` is the look-ahead offset and `+0x8FE18` its speed. The player's
+/// `+0xC4` is how far he moved sideways in this step, not an angle.
 ///
 /// The target is `scale * player[+0xC4]`; when it differs from the stored delta
 /// the step is limited to `±max` around the previous value, clamped to the
@@ -499,7 +503,8 @@ pub unsafe fn d_bg_calc_lookat_offs(this: usize) {
 ///
 /// # Arguments
 /// - `this`: camera/scene owner.
-/// - `subject`: player object whose `+0xC4` float drives the scroll.
+/// - `subject`: player object whose `+0xC4` float (x movement) drives the
+///   scroll.
 ///
 /// # Returns
 /// Nothing.
@@ -511,8 +516,8 @@ pub unsafe fn d_bg_calc_lookat_offs(this: usize) {
 /// `this+0x8FE18..+0x8FE50` and `subject+0xC4` must be readable/writable.
 ///
 /// # Confidence
-/// medium - the control flow is literal; the "yaw" role of `+0xC4` and the
-/// constant names are inferred from the arithmetic.
+/// medium - the control flow is literal; the constant names are inferred from
+/// the arithmetic.
 pub unsafe fn d_bg_calc_lookat_offs_x(this: usize, subject: usize) {
     let bg = DBg::at(this);
     let target = read_f32(W70_F_SCROLL_STEP) * DBaseActor::at(subject).pos_change().x();
@@ -2419,6 +2424,10 @@ pub unsafe fn d_bg_calc_lookat_offs_limit(this: usize) {
 /// # Confidence
 /// medium - every branch and store is literal; the field roles (effect height,
 /// view scale) are inferred from the surrounding camera code.
+///
+/// `+0x8FEA8` keeps the screen's left edge from before this update moves it.
+/// Actors compare it with the current edge to see which way and how far the
+/// screen went.
 pub unsafe fn d_bg_calc_loop_auto_scroll(this: usize) {
     let bg = DBg::at(this);
     let scene = read_u32(G_BG_SCENE) as usize;
@@ -3037,6 +3046,9 @@ pub unsafe fn d_bg_create_bg_tex_80077eb0(
 /// medium - the collect loop, the comparator call and all four arms are
 /// literal; the float slots hold actor pointers bit-for-bit, which is kept as
 /// `u32` in the local list.
+///
+/// `+0x909CA` set means the camera stands still: `calcScroll` (`0x8007A6C0`)
+/// skips moving it.
 pub unsafe fn d_bg_c_update_player_scroll_extents(this: usize, table: usize, selector: u32, count: u32) {
     let s_player_scroll_table_s = SPlayerScrollTableS::at(table);
     let mut slots = [0u32; 4];

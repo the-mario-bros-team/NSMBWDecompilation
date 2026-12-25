@@ -7774,7 +7774,7 @@ pub unsafe fn da_pl_base_execute_demo_goal_pole(player: usize) {
 
             let mut enter = slot == 0xFFFF_FFFF;
             if !enter {
-                let target = call0_u32(0x8005_FB90);
+                let target = crate::platform::call1(0x8005_FB90, slot);
                 if target == 0 {
                     enter = true;
                 } else {
@@ -11625,7 +11625,7 @@ pub unsafe fn da_pl_base_set_add_lift_speed_f(player: usize) {
 /// with no argument list (`0x80064110`, `0x80053540`, `0x802DCDB0`), so their
 /// receivers are inferred from the standard constructor shape.
 pub unsafe fn da_pl_base_ctor(this: usize) {
-    platform::call0(W92_BASE_CTOR_80064110);
+    platform::call1(W92_BASE_CTOR_80064110, this as u32);
     platform::write_u32(this + crate::game::layouts::DActor::OFFSET_VPTR, W92_ACTOR_VTABLE_803084C8);
 
     // observed: the member at +0x494 takes its own vtable and nothing else.
