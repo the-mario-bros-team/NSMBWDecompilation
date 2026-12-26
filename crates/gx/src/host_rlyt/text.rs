@@ -1,4 +1,4 @@
-//! Checked standalone text metadata from a big-endian RLYT v8 layout.
+//! Checked standalone text metadata from a big-endian RLYT v8 or v10 layout.
 
 use super::{
     animation, float_at, material_index, parse_canvas, read_materials, read_name_offsets,
@@ -59,7 +59,11 @@ pub fn parse_text_panes(bytes: &[u8]) -> Result<Vec<TextPaneMetadata<'_>>, Error
                 );
             }
             b"mat1" if materials.is_none() => {
-                materials = Some(read_materials(section, offset).ok_or(malformed)?.len());
+                materials = Some(
+                    read_materials(section, offset, false)
+                        .ok_or(malformed)?
+                        .len(),
+                );
             }
             b"txt1" => panes.push(read_text(
                 section,

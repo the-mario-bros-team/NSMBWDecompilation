@@ -375,6 +375,13 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
 
 ## Handoff log (newest first)
 
+- **2026-12-26, Claude (mothy):** `gx::host_rlyt` takes layout and animation version 10 (branch `team/rlyt10`):
+  `usd1`/`fnl1`/`pat1`, doubled keys, the library's default combiner for textured materials without TEV stages, and
+  text panes, which it cannot draw: drawing fails on a visible one unless the caller says `omit_text`. Version 8 is
+  as before and no default route changed. **Not compiled or tested.** A Python replay of the reader's rules on the
+  game files suggests about 43 of 79 version 10 layouts resolve; the rest need other explicit TEV programs, textureless
+  materials without stages, or two texture maps. Run `cargo test -p gx`, then with `NSMBW_EXTRACT` set
+  `cargo test -p gx version_10 -- --ignored --nocapture`.
 - **2026-12-25, Claude (mothy):** offline readers `brlyt.rs` and `brlan.rs` in `crates/game-files` for the
   2D screens and their animations, versions 8 and 10. `gx::host_rlyt` takes version 8 only: on a USA revision 2
   disc it reads none of the 94 layouts and 81 of the 448 animations; the new ones read them all, and every
