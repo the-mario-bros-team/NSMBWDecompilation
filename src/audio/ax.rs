@@ -1551,7 +1551,8 @@ pub unsafe fn aid_handler(_param_1: u32, interrupted_context: u32) {
     if callback != 0 && read_u32(SDA_IRQ_IN_CALLBACK) == 0 {
         write_u32(SDA_IRQ_IN_CALLBACK, 1);
         if read_u32(SDA_IRQ_CALLBACK_ARG) == 0 {
-            call0_u32(callback as usize);
+            // observed 0x8019F3E0: `mr r12,r3` leaves the callback in r3.
+            platform::call1(callback as usize, callback);
         } else {
             // unknown: Ghidra prints `FUN_8019f420()` with no argument; the
             // trampoline's own C takes the code pointer in r3.
