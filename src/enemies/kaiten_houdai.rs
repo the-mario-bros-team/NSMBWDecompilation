@@ -311,13 +311,13 @@ pub unsafe fn kaiten_houdai_step_slot_angle_80a9b870(actor: usize, slot: u32) ->
     let act = DActor::at(actor);
     let slot_byte = actor + slot as usize;
     let state = platform::read_u8(slot_byte + 0xC88);
+    let mask = 1u8.checked_shl(slot & 63).unwrap_or(0);
     if state == 0 {
-        let mask = 1u8 << (slot & 7);
         act.set_facing(act.facing() ^ mask);
         platform::write_u8(slot_byte + 0xC88, 1);
     } else if state != 0xFF {
         let side = act.facing();
-        let bit = if (side & (1u8 << (slot & 7))) != 0 {
+        let bit = if (side & mask) != 0 {
             1usize
         } else {
             0usize
@@ -326,7 +326,7 @@ pub unsafe fn kaiten_houdai_step_slot_angle_80a9b870(actor: usize, slot: u32) ->
         let angle = read_i16(angle_address);
         if angle == Tbl80B2EFDC::at(rel(DAT_80B2EFDC)).arr_0(bit) {
             if kaiten.keyframe_lock() == 0 {
-                let mut descriptor = GuestLocal::new([
+                let mut descriptor = GuestLocal::at_frame(8, [
                     platform::read_u32(rel(DAT_80B51D04)),
                     Tbl80B51D04::at(rel(DAT_80B51D04)).unk_4(),
                     Tbl80B51D04::at(rel(DAT_80B51D04)).unk_8(),

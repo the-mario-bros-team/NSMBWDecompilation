@@ -1426,7 +1426,7 @@ pub unsafe fn teresa_steer_speed_and_angle_toward_target_80b0d6e0(this: usize) -
     let body = DBaseActor::at(this);
     let en = DEn::at(this);
     let teresa = DaEnTeresa::at(this);
-    let mut target = crate::platform::GuestLocal::new( [0u32; 2]);
+    let mut target = crate::platform::GuestLocal::at_frame_unwritten(0x10, [0u32; 2]);
     let distance = platform::in_frame(crate::platform::rel(0x80B0_D2A0u32), || teresa_stage_target_anchor_return_dx_80b0d2a0(this, target.as_mut_ptr() as usize));
 
     if call1(crate::platform::rel(0x80B0_D4D0), this as u32) == 0 {
@@ -1509,7 +1509,7 @@ pub unsafe fn teresa_steer_speed_and_angle_toward_target_80b0d6e0(this: usize) -
         yaw = 0xE38;
     }
 
-    let mut angle = crate::platform::GuestLocal::new( body.angle().x());
+    let mut angle = crate::platform::GuestLocal::at_frame(8, body.angle().x());
     call3(
         S_LIB_CHASE_ANGLE,
         ((angle.as_mut_ptr() as *mut i16)) as u32,

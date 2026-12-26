@@ -313,7 +313,7 @@ pub unsafe fn da_en_ibaramushi_initialize_state_walk(this: usize) {
     crate::game::layouts::DaEnIbaramushi::at(this as usize).set_clip_name_cursor((entry + 4) as u32);
 
     let anim = call2(RES_FILE_GET_RES_ANM_CHR, (this + crate::game::layouts::DaEnIbaramushi::OFFSET_MODEL) as u32, clip);
-    let mut attach = crate::platform::GuestLocal::new( [anim]);
+    let mut attach = crate::platform::GuestLocal::at_frame(8, [anim]);
     call4(
         ANM_CHR_SET_ANM,
         ibara.walk_clip_addr(),

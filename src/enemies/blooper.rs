@@ -235,7 +235,7 @@ pub unsafe fn da_en_gesso_execute_state_swim_wait(actor: usize) {
         && crate::game::layouts::DBaseActor::at(actor as usize).speed().y().abs() < read_f32(crate::platform::rel(DAT_80B2D2C4))
         && crate::game::layouts::DBaseActor::at(actor as usize).speed().x().abs() < read_f32(crate::platform::rel(DAT_80B2D2C0))
     {
-        let mut scratch = crate::platform::GuestLocal::new( [0u32; 5]);
+        let mut scratch = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 5]);
         let other = call2(D_ACTOR_SEARCH_NEAR_PLAYER, actor as u32, scratch.as_mut_ptr() as u32) as usize;
         let other_body = DBaseActor::at(other as usize);
         let zero = read_f32(crate::platform::rel(DAT_80B2D3D8));

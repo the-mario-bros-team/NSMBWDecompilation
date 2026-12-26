@@ -69,7 +69,7 @@ pub unsafe fn execute_state_rail_move_80aef130(this: usize) {
     let dy = way_y - crate::game::layouts::DBaseActor::at(this as usize).pos().y();
 
     // observed: `0x80B31258` is a `0.0` slot used as the third component.
-    let mut v = crate::platform::GuestLocal::new( [dx, dy, 0.0f32]);
+    let mut v = crate::platform::GuestLocal::at_frame(0x20, [dx, dy, 0.0f32]);
     if dx <= -0.01 || dx >= 0.01 || dy <= -0.01 || dy >= 0.01 {
         DaEnRailPoly::at(this).cached_dir().set_x(dx);
         DaEnRailPoly::at(this).cached_dir().set_y(dy);

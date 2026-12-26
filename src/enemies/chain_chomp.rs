@@ -1980,7 +1980,7 @@ pub unsafe fn chain_chomp_rebind_tex_pat_clip_holder_b_80b1dc70(actor: usize, cl
 /// through its `+0xAC`/`+0xB0` position.
 pub unsafe fn chain_chomp_classify_player_position_around_anchor_80b1dcf0(actor: usize) -> i32 {
     let wanwan = DaEnWanWan::at(actor);
-    let mut probe = crate::platform::GuestLocal::new( [0u32; 5]);
+    let mut probe = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 5]);
     let other = call2(D_ACTOR_SEARCH_NEAR_PLAYER, actor as u32, probe.as_mut_ptr() as u32) as usize;
     let other_body = DBaseActor::at(other as usize);
     if other == 0 {
@@ -1989,22 +1989,20 @@ pub unsafe fn chain_chomp_classify_player_position_around_anchor_80b1dcf0(actor:
 
     let mut mode = 0i32;
     let dy = other_body.pos().y() - wanwan.anchor_y();
-    if dy > read_f32(crate::platform::rel(APPROACH_HIGH)) || dy <= read_f32(crate::platform::rel(APPROACH_LOW)) {
-        if dy <= read_f32(crate::platform::rel(APPROACH_LOW)) {
-            mode = 2;
-            let count = wanwan.approach_count() + 1;
-            wanwan.set_approach_count(count);
-            if count <= 0 {
-                mode = 1;
-            }
-        }
-    } else {
+    let lower = read_f32(crate::platform::rel(APPROACH_HIGH));
+    let upper = read_f32(crate::platform::rel(APPROACH_LOW));
+    if dy > lower && dy <= upper {
         mode = 1;
+    } else if dy > upper {
+        let count = wanwan.approach_count().wrapping_add(1);
+        wanwan.set_approach_count(count);
+        mode = if count > 0 { 1 } else { 2 };
     }
     if other_body.pos().x() >= wanwan.anchor_x() {
-        mode = 5 - mode;
+        mode
+    } else {
+        5 - mode
     }
-    mode
 }
 
 /// Rebuilds the render matrix with `+12`/`-12` z translates around the Y, X

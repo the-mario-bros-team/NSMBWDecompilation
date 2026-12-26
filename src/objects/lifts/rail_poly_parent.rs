@@ -83,7 +83,7 @@ pub unsafe fn execute_state_rail_move_80aedd40(this: usize) {
     let dx = way_x - crate::game::layouts::DBaseActor::at(this as usize).pos().x();
     let dy = way_y - crate::game::layouts::DBaseActor::at(this as usize).pos().y();
 
-    let mut v = crate::platform::GuestLocal::new( [dx, dy, 0.0f32]);
+    let mut v = crate::platform::GuestLocal::at_frame(0x20, [dx, dy, 0.0f32]);
     // observed: the four `fcmpo` guards - write the cache unless |dx| and |dy|
     // are both below 0.01 (`0x80B3121C` / `0x80B31220`).
     if dx <= -0.01 || dx >= 0.01 || dy <= -0.01 || dy >= 0.01 {

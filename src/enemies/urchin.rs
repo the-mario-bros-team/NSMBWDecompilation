@@ -1484,20 +1484,20 @@ pub unsafe fn da_en_unizoo_create_80b16060(this: usize) -> u32 {
 pub unsafe fn urchin_turn_toward_nearest_player_80b16f40(this: usize) {
     let unz = DaEnUnizoo::at(this);
     let body = DBaseActor::at(this);
-    let mut vec = GuestLocal::new([0u32; 3]);
+    let mut vec = GuestLocal::at_frame_unwritten(0x18, [0u32; 2]);
     let target = call2(D_ACTOR_SEARCH_NEAR_PLAYER, this as u32, vec.as_mut_ptr() as u32) as usize;
     if target == 0 {
         return;
     }
 
     if unz.variant() == 0 {
-        let mut conv = GuestLocal::new([0u32; 3]);
+        let mut conv = GuestLocal::at_frame_unwritten(0x20, [0u32; 3]);
         call2(D_BASE_ACTOR_GET_CENTER_POS, conv.as_mut_ptr() as u32, target as u32);
         let dy = (f32::from_bits(conv[1]) - body.pos().y()).abs();
         let dx = (f32::from_bits(conv[0]) - body.pos().x()).abs();
         let distance = call1_f64_ret_f64(MATH_SQRT, (dx * dx + dy * dy) as f64) as f32;
         if distance.abs() > ro_f32(F_150) {
-            let mut pitch = GuestLocal::new((body.angle().y() as u16) as i16);
+            let mut pitch = GuestLocal::at_frame(0xE, (body.angle().y() as u16) as i16);
             call3(
                 S_LIB_CHASE_ANGLE,
                 ((pitch.as_mut_ptr() as *mut i16)) as u32,
@@ -1505,7 +1505,7 @@ pub unsafe fn urchin_turn_toward_nearest_player_80b16f40(this: usize) {
                 0x100,
             );
             body.angle().set_y((*pitch as u16) as i16);
-            let mut heading = GuestLocal::new((body.angle().x() as u16) as i16);
+            let mut heading = GuestLocal::at_frame(0xE, (body.angle().x() as u16) as i16);
             call3(
                 S_LIB_CHASE_ANGLE,
                 ((heading.as_mut_ptr() as *mut i16)) as u32,
@@ -1544,7 +1544,7 @@ pub unsafe fn urchin_turn_toward_nearest_player_80b16f40(this: usize) {
         )
     };
     let step = ((f32::from_bits(vec[0]) * numerator) / denominator) as i32;
-    let mut pitch = GuestLocal::new((body.angle().y() as u16) as i16);
+    let mut pitch = GuestLocal::at_frame(0xC, (body.angle().y() as u16) as i16);
     call3(
         S_LIB_CHASE_ANGLE,
         ((pitch.as_mut_ptr() as *mut i16)) as u32,
@@ -1567,7 +1567,7 @@ pub unsafe fn urchin_turn_toward_nearest_player_80b16f40(this: usize) {
         )
     };
     let step = ((-f32::from_bits(vec[1]) * numerator2) / denominator2) as i32;
-    let mut heading = GuestLocal::new((body.angle().x() as u16) as i16);
+    let mut heading = GuestLocal::at_frame(0xC, (body.angle().x() as u16) as i16);
     call3(
         S_LIB_CHASE_ANGLE,
         ((heading.as_mut_ptr() as *mut i16)) as u32,

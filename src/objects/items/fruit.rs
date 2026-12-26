@@ -486,7 +486,7 @@ pub unsafe fn set_sound_voice_params_80a5c660(this: usize, position: usize) {
 
         if (mask & 8) != 0 {
             let id = DaEnFruitReference::at(reference).unk_9c();
-            let mut record = crate::platform::GuestLocal::new( [0u32; 4]);
+            let mut record = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 4]);
             call3(
                 0x8027_5780,
                 platform::read_u32(platform::read_u32(0x8042_A488) as usize + 0x100),

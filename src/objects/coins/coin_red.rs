@@ -506,7 +506,7 @@ pub unsafe fn collect_red_coin_80af1200(actor: usize) -> u32 {
     DaEnRedcoinEventRecord::at(event_record as usize).set_unk_114(counter);
 
     // 0x80B312FC = 8.0, 0x80B31320 = 5500.0: the effect column.
-    let mut sparkle = crate::platform::GuestLocal::new( [0f32; 3]);
+    let mut sparkle = crate::platform::GuestLocal::at_frame(0x24, [0f32; 3]);
     sparkle[0] = DBaseActor::at(actor).pos().x();
     sparkle[1] = read_f32(crate::platform::rel(0x80B3_12FC)) + DBaseActor::at(actor).pos().y();
     sparkle[2] = read_f32(crate::platform::rel(0x80B3_1320));
@@ -526,7 +526,7 @@ pub unsafe fn collect_red_coin_80af1200(actor: usize) -> u32 {
     DaEnRedcoin::at(actor).set_unk_676(count);
 
     // 0x80B31324 = 32.0: the drop position sits above the actor.
-    let mut drop = crate::platform::GuestLocal::new( [0f32; 3]);
+    let mut drop = crate::platform::GuestLocal::at_frame(0x18, [0f32; 3]);
     drop[0] = DBaseActor::at(actor).pos().x();
     drop[1] = DBaseActor::at(actor).pos().y() + read_f32(crate::platform::rel(0x80B3_1324));
     drop[2] = DBaseActor::at(actor).pos().z();
@@ -568,7 +568,7 @@ pub unsafe fn collect_red_coin_80af1200(actor: usize) -> u32 {
         call1(W73_FN_800CE8C0, platform::read_u32(DAT_80429FB0));
         sound_manager = platform::read_u32(DAT_80429D60);
 
-        let mut position = crate::platform::GuestLocal::new( [0u32; 2]);
+        let mut position = crate::platform::GuestLocal::at_frame_unwritten(0x10, [0u32; 2]);
         call2(
             FN_8006A4B0,
             position.as_mut_ptr() as u32,
@@ -601,7 +601,7 @@ pub unsafe fn collect_red_coin_80af1200(actor: usize) -> u32 {
             platform::write_u8(crate::platform::rel(0x80B7_79DC), 1);
         }
         let item_id = platform::read_u32(crate::platform::rel(0x80B7_79C0) + (count as usize - 1) * 4);
-        let mut position = crate::platform::GuestLocal::new( [0u32; 2]);
+        let mut position = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 2]);
         call2(
             FN_8006A4B0,
             position.as_mut_ptr() as u32,

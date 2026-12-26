@@ -96,7 +96,7 @@ pub unsafe fn da_en_chorobon_execute_state_move(this: usize) {
 /// count because only its range is provable.
 pub unsafe fn da_en_chorobon_initialize_state_move(this: usize) {
     let chorobon = DaEnChorobon::at(this);
-    let mut clip = crate::platform::GuestLocal::new( [0u32; 1]);
+    let mut clip = crate::platform::GuestLocal::at_frame(8, [0u32; 1]);
     clip[0] = call2(RES_FILE_GET_RES_ANM_CHR, (this + DaEnChorobon::OFFSET_UNK_540) as u32, crate::platform::rel(STR_RUN));
 
     call4(

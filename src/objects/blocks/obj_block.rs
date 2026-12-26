@@ -235,7 +235,7 @@ pub unsafe fn handle_obj_block_contact_80ad3d50(this: usize) {
             // at +0, three bytes at +8..+0xB and a `u16` at +0xC), so the
             // whole structure is built here rather than passed as loose
             // arguments.
-            let mut record = crate::platform::GuestLocal::new( [0u8; 16]);
+            let mut record = crate::platform::GuestLocal::at_frame_unwritten(8, [0u8; 16]);
             let base = record.as_mut_ptr() as usize;
             write_f32(base, DBaseActor::at(this).pos().x() - read_f32(crate::platform::rel(W129_DAT_80B30920)));
             BlockContactRecord::at(base).set_unk_4(DBaseActor::at(this).pos().y() + read_f32(crate::platform::rel(W129_DAT_80B30920)));
@@ -306,7 +306,7 @@ pub unsafe fn handle_obj_block_contact_80ad3d50(this: usize) {
     call1(crate::platform::rel(W129_FN_80AD42B0), this as u32);
 
     // 0x80AD3F60: the 24-byte collision record.
-    let mut record = crate::platform::GuestLocal::new( [0u32; 6]);
+    let mut record = crate::platform::GuestLocal::at_frame_unwritten(0x18, [0u32; 6]);
     let base = record.as_mut_ptr() as usize;
     write_f32(base, DBaseActor::at(this).pos().x());
     BlockContactRecord::at(base).set_unk_4(DBaseActor::at(this).pos().y());

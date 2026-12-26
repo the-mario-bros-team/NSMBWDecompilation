@@ -1332,7 +1332,7 @@ pub unsafe fn wiggler_big_sample_trail_ring_80a10220(this: usize) {
         (wiggler.head_ang().z() as u16),
     ];
 
-    let mut ground = GuestLocal::new([zero.to_bits(), 0u32]);
+    let mut ground = GuestLocal::at_frame_unwritten(8, [zero.to_bits(), 0u32]);
     let hit = call5(
         D_BC_CHECK_GROUND,
         body.pos().addr,
@@ -1358,8 +1358,8 @@ pub unsafe fn wiggler_big_sample_trail_ring_80a10220(this: usize) {
     let mut record = wiggler.trail_ring() as usize;
     let mut previous_x = saved_x;
     let mut previous_y = saved_y;
-    let mut index = 0u32;
-    while index < (wiggler.trail_count() as u32) {
+    let mut index = 0i32;
+    while index < wiggler.trail_count() as i32 {
         let x = body.pos().x();
         let y = body.pos().y();
         HanaTrailRecord::at(record).set_x(x);

@@ -220,7 +220,7 @@ pub unsafe fn da_en_toge_tekkyu_execute_state_move(actor: usize) {
         if toge.foot_prev() == 0 {
             platform::in_frame(rel(0x80B1_3950u32), || toge_tekkyu_spawn_landing_smoke_80b13950(actor));
             let amount = toge_tekkyu_scaled_max_speed_component_80b13a10(actor) as i16 as i32 as u32;
-            let mut position = GuestLocal::new([0u8; 16]);
+            let mut position = GuestLocal::at_frame_unwritten(0x10, [0u8; 8]);
             call2(D_AUDIO_CVT_SND_OBJCT_POS, position.as_mut_ptr() as u32, body.pos().addr);
             call5(
                 FN_80198FC0,
@@ -251,7 +251,7 @@ pub unsafe fn da_en_toge_tekkyu_execute_state_move(actor: usize) {
             body.speed().set_y(zero);
         }
     } else {
-        let mut probe = GuestLocal::new([zero, ro_f32(F_1), zero]);
+        let mut probe = GuestLocal::at_frame(0x18, [zero, ro_f32(F_1), zero]);
         act.bc().set_unk_1c(probe.as_mut_ptr() as u32);
         if call2(
             D_BC_CHECK_HEAD,
@@ -283,7 +283,7 @@ pub unsafe fn da_en_toge_tekkyu_execute_state_move(actor: usize) {
     if body.speed().x() != zero {
         let amount = toge_tekkyu_scaled_max_speed_component_80b13a10(actor) as i16 as i32 as u32;
         let first_word = fbase.id();
-        let mut position = GuestLocal::new([0u8; 16]);
+        let mut position = GuestLocal::at_frame_unwritten(8, [0u8; 8]);
         call2(D_AUDIO_CVT_SND_OBJCT_POS, position.as_mut_ptr() as u32, body.pos().addr);
         call6(
             FN_801995A0,

@@ -624,7 +624,7 @@ pub unsafe fn da_en_birikyu_execute(this: usize) -> u32 {
         let state = call1(platform::read_u32(vtable + 0x28) as usize, state_mgr as u32);
         if !is_same_state(state, STATE_80358004 as u32) {
             let id = platform::read_u32(this);
-            let mut point = crate::platform::GuestLocal::new( [0u32; 4]);
+            let mut point = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 4]);
             call2(D_AUDIO_CVT_SND_OBJCT_POS, point.as_mut_ptr() as u32, body.pos().addr);
             call5(
                 SND_OBJCT_CMN_EMY_HOLD_SOUND,
