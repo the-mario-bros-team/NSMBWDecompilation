@@ -1249,7 +1249,7 @@ pub unsafe fn mechakoopa_step_physics_with_foot_sound_80ac1d50(this: usize) {
     if contact != 0
         && ro_f32(F_0) < body.speed().y()
     {
-        let mut position = GuestLocal::new([0f32; 3]);
+        let mut position = GuestLocal::at_frame_unwritten(8, [0f32; 2]);
         call2(
             D_AUDIO_CVT_SND_OBJCT_POS,
             position.as_mut_ptr() as u32,
@@ -1304,7 +1304,7 @@ pub unsafe fn mechakoopa_tick_attack_timer_80ac1e10(this: usize) -> u32 {
     let sound = platform::read_u32(ENEMY_SOUND);
     if next < 0x61 {
         let actor_id = fbase.id();
-        let mut position = GuestLocal::new([0f32; 3]);
+        let mut position = GuestLocal::at_frame_unwritten(8, [0f32; 2]);
         call2(
             D_AUDIO_CVT_SND_OBJCT_POS,
             position.as_mut_ptr() as u32,

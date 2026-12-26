@@ -568,7 +568,7 @@ pub unsafe fn convert_frame_to_angle_80714eb0(actor: usize) {
 /// # Confidence
 /// high - the slot, the name pointer and the argument order are literal.
 pub unsafe fn spawn_lift_spark_80714f40(actor: usize) {
-    let mut position = crate::platform::GuestLocal::new( [
+    let mut position = crate::platform::GuestLocal::at_frame(8, [
         DBaseActor::at(actor).pos().x().to_bits(),
         DBaseActor::at(actor).pos().y().to_bits(),
         platform::read_u32(crate::platform::rel(0x807C_CC80)),

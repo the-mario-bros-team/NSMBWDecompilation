@@ -336,7 +336,7 @@ pub unsafe fn cheep_cheep_spawner_delete_if_no_player_matches_byte_349_8074c1f0(
 pub unsafe fn cheep_cheep_spawner_player_in_view_rect_8074c280(actor: usize, player: usize) -> u32 {
     let panel_obj = DaWakiPukuPuku::at(actor);
     let player_body = DBaseActor::at(player);
-    let mut rect = crate::platform::GuestLocal::new( [0f32; 4]);
+    let mut rect = crate::platform::GuestLocal::at_frame_unwritten(8, [0f32; 4]);
     abi_call3!(
         0x8008_E890,
         stage_view(),
@@ -346,11 +346,7 @@ pub unsafe fn cheep_cheep_spawner_player_in_view_rect_8074c280(actor: usize, pla
 
     let x = player_body.pos().x();
     let y = player_body.pos().y();
-    if x < rect[0] || rect[0] + rect[2] < x || y < rect[1] - rect[3] || rect[1] < y {
-        0
-    } else {
-        1
-    }
+    u32::from(rect[0] <= x && x <= rect[0] + rect[2] && rect[1] >= y && y >= rect[1] - rect[3])
 }
 
 /// Compacts the two-entry slot array at `+0x3D0`, clearing a dead entry.

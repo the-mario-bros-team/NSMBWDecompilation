@@ -2234,10 +2234,10 @@ pub unsafe fn clampy_step_roll_angle_table_80a01900(actor: usize) -> u32 {
         return 1;
     }
 
-    let mut angle = crate::platform::GuestLocal::new( [(body.angle().z() as u16)]);
+    let mut angle = crate::platform::GuestLocal::at_frame(8, [(body.angle().z() as u16)]);
     let mut step = platform::read_u16(crate::platform::rel(0x80B2_A8A0) + index as usize * 2) as i16 as i32;
     if akoya.roll_direction() == 0 {
-        step = -step;
+        step = (-step) as i16 as i32;
     }
     let arrived = call3(S_LIB_CHASE_ANGLE, angle.as_mut_ptr() as u32, step as u32, 0x40) != 0;
 

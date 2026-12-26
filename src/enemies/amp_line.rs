@@ -319,7 +319,7 @@ pub unsafe fn line_birikyu_move_along_line_80abc940(actor: usize) {
     let line = DaEnLineBirikyu::at(actor);
     call1(D_LINE_MNG_MOVE, line.model_transform_addr());
 
-    let mut position = crate::platform::GuestLocal::new( [0u32; 2]);
+    let mut position = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 2]);
     call2(D_LINE_MNG_GET_POS, position.as_mut_ptr() as u32, line.model_transform_addr());
 
     body.pos().set_y(f32::from_bits(position[1]));

@@ -756,7 +756,7 @@ pub unsafe fn kazan_rock_call_80094600_or_80094630_by_variant_806b1d40(actor: us
     let rock = DaKazanRock::at(actor);
     let body = DBaseActor::at(actor);
     // observed: the record order in memory is x, z, y+0x807CA948.
-    let mut record = GuestLocal::new([
+    let mut record = GuestLocal::at_frame(8, [
         rock.unk_470(),
         rock.unk_474(),
         platform::read_f32(rel(0x807C_A948)) + body.pos().z(),

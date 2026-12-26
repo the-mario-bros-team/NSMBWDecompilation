@@ -2027,7 +2027,8 @@ pub unsafe fn koopa_troopa_load_model_and_anms_80acfc20(this: usize) {
     );
     platform::write_u32(koopa.model_file_addr() as usize, model);
 
-    let mut node = GuestLocal::new(call2(RES_FILE_GET_RES_MDL, koopa.model_file_addr(), rel(STR_NOKONOKO_A)));
+    let model_handle = call2(RES_FILE_GET_RES_MDL, koopa.model_file_addr(), rel(STR_NOKONOKO_A));
+    let node = GuestLocal::at_frame(0x1c, model_handle);
     let _ = call6(
         MDL_CREATE,
         koopa.model_addr(),
@@ -2039,7 +2040,8 @@ pub unsafe fn koopa_troopa_load_model_and_anms_80acfc20(this: usize) {
     );
     let _ = call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, koopa.model_addr());
 
-    let mut anim = GuestLocal::new(call2(RES_FILE_GET_RES_ANM_CHR, koopa.model_file_addr(), rel(STR_WALK_A)));
+    let mut anim = GuestLocal::at_frame(0x14, call2(RES_FILE_GET_RES_ANM_CHR, koopa.model_file_addr(), rel(STR_WALK_A)));
+    let node = GuestLocal::at_frame(0x18, model_handle);
     let _ = call5(
         ANM_CHR_CREATE,
         koopa.anm_addr(),
@@ -2049,8 +2051,9 @@ pub unsafe fn koopa_troopa_load_model_and_anms_80acfc20(this: usize) {
         0,
     );
 
-    let mut shell = GuestLocal::new(call2(RES_FILE_GET_RES_ANM_TEX_PAT, koopa.model_file_addr(), rel(STR_NOKONOKO_A)));
+    let mut shell = GuestLocal::at_frame(0xc, call2(RES_FILE_GET_RES_ANM_TEX_PAT, koopa.model_file_addr(), rel(STR_NOKONOKO_A)));
     koopa.set_tex_clip(*shell);
+    let node = GuestLocal::at_frame(0x10, model_handle);
     let _ = call6(
         ANM_TEX_PAT_CREATE,
         koopa.tex_anm_addr(),
@@ -2064,7 +2067,7 @@ pub unsafe fn koopa_troopa_load_model_and_anms_80acfc20(this: usize) {
     let _ = w134_class_slot1(this, 0x324);
     let _ = call1(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, koopa.heap_addr());
 
-    let mut clip = GuestLocal::new(koopa.tex_clip());
+    let mut clip = GuestLocal::at_frame(8, koopa.tex_clip());
     let _ = call5(
         ANM_TEX_PAT_SET_ANM,
         koopa.tex_anm_addr(),

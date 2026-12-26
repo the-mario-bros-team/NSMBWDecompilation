@@ -515,7 +515,7 @@ pub unsafe fn reset_jumpdai_slot_80a96990(actor: usize, slot: i32) {
 /// high - the guard, the step call and both stores are explicit.
 pub unsafe fn step_jumpdai_yaw_80a97110(actor: usize) {
     if DaEnJumpdai::at(actor).drift_flag() != 0 {
-        let mut angle = crate::platform::GuestLocal::new( crate::game::layouts::DBaseActor::at(actor as usize).angle().y());
+        let mut angle = crate::platform::GuestLocal::at_frame(8, crate::game::layouts::DBaseActor::at(actor as usize).angle().y());
         let arrived = call3(
             FN_8015F4F0,
             ((angle.as_mut_ptr() as *mut i16)) as u32,

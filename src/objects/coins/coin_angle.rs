@@ -559,7 +559,7 @@ pub unsafe fn compute_coin_target_80a428b0(actor: usize, target: usize) {
 
     // observed 0x8006CED0: it stores three floats at `+0/+4/+8`, and the call sites
     // put the target triple 12 bytes past the destination.
-    let mut world = crate::platform::GuestLocal::new( [0f32; 3]);
+    let mut world = crate::platform::GuestLocal::at_frame_unwritten(0x10, [0f32; 3]);
     call2(0x8006_CED0, world.as_mut_ptr() as u32, actor as u32);
 
     if DaEnCoinAngle::at(actor).unk_ae0() == 1 {

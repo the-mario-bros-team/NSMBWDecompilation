@@ -1763,7 +1763,7 @@ pub unsafe fn gesso_set_clip_by_index_with_frame_and_rate_80a61a80(frame: f64, b
         (actor + DaEnGesso::OFFSET_MODEL) as u32,
         crate::game::layouts::AgTblPtrBreak80b2d360::at(crate::platform::rel(PTR_BREAK_80B2D360)).item_0(index as usize),
     ) as usize;
-    let mut clip_slot = crate::platform::GuestLocal::new( [clip as u32]);
+    let mut clip_slot = crate::platform::GuestLocal::at_frame(8, [clip as u32]);
     call4(
         ANM_CHR_SET_ANM,
         gesso.anim_holder_addr(),
@@ -2160,7 +2160,7 @@ pub unsafe fn gesso_is_below_near_participant_80a61eb0(actor: usize) -> bool {
 /// medium - identical flow to [`gesso_is_below_near_participant_80a61eb0`]; only the tolerance differs.
 pub unsafe fn gesso_is_below_near_participant_tol8_80a61f20(actor: usize) -> bool {
     let body = DBaseActor::at(actor);
-    let mut scratch = crate::platform::GuestLocal::new( [0u32; 5]);
+    let mut scratch = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 5]);
     let other = call2(D_ACTOR_SEARCH_NEAR_PLAYER, actor as u32, scratch.as_mut_ptr() as u32) as usize;
     let other_obj = DaEnGessoOther::at(other as usize);
     let other_body = DBaseActor::at(other as usize);
@@ -2204,7 +2204,7 @@ pub unsafe fn gesso_choose_facing_variant_80a61f90(actor: usize) -> u32 {
     let act = DActor::at(actor);
     let fbase = FBase::at(actor);
     let gesso = DaEnGesso::at(actor);
-    let mut scratch = crate::platform::GuestLocal::new( [0.0f32; 5]);
+    let mut scratch = crate::platform::GuestLocal::at_frame_unwritten(8, [0.0f32; 5]);
     let other = call2(D_ACTOR_SEARCH_NEAR_PLAYER, actor as u32, scratch.as_mut_ptr() as u32) as usize;
     let other_obj = DActor::at(other as usize);
     let phase = gesso.phase_counter().wrapping_add(1) & 3;
