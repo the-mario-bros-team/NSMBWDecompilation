@@ -19777,7 +19777,7 @@ pub unsafe fn nw4r_ef_draw_smooth_stripe_strategy_draw_smooth_stripe_b_spline_co
         read_f32(F32_1_0_AT_8042EFEC)
     } else {
         let convert = crate::platform::guest_fn!(FN_802A3140, fn(f32) -> f32);
-        convert(count.wrapping_sub(1) as i32 as f32)
+        convert(count as i32 as f32)
     };
 
     let mut index = 0u32;
