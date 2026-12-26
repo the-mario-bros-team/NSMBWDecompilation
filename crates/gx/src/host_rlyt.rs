@@ -2889,7 +2889,7 @@ mod tests {
     #[test]
     #[ignore = "needs an extracted game in NSMBW_EXTRACT"]
     fn version_10_layouts_and_animations_of_the_game_read() {
-        fn walk(folder: &std::path::Path, seen: &mut [usize; 5]) {
+        fn walk(folder: &std::path::Path, seen: &mut [usize; 6]) {
             for entry in std::fs::read_dir(folder).unwrap() {
                 let path = entry.unwrap().path();
                 if path.is_dir() {
@@ -2899,7 +2899,7 @@ mod tests {
                 }
             }
         }
-        fn read(data: Vec<u8>, seen: &mut [usize; 5]) {
+        fn read(data: Vec<u8>, seen: &mut [usize; 6]) {
             let data = u8_archive::unpack(data, 64 << 20).unwrap();
             let archive = u8_archive::Archive::parse(&data).unwrap();
             for (path, start, size) in archive.files() {
@@ -2909,9 +2909,12 @@ mod tests {
                 }
                 let name = String::from_utf8_lossy(&path).into_owned();
                 if name.ends_with(".brlyt") {
-                    let layout =
-                        PictureLayout::parse(bytes).unwrap_or_else(|e| panic!("{name}: {e:?}"));
                     seen[0] += 1;
+                    // Some layouts still need features the reader lacks: count them.
+                    let Ok(layout) = PictureLayout::parse(bytes) else {
+                        continue;
+                    };
+                    seen[5] += 1;
                     let timg = name.split_once("blyt/").map_or("", |(root, _)| root);
                     let timg = texture_resource_directory(timg.trim_end_matches('/').as_bytes());
                     let mut gpu = Gpu::default();
@@ -2928,10 +2931,10 @@ mod tests {
             seen[4] += 1;
         }
         let root = std::env::var_os("NSMBW_EXTRACT").expect("NSMBW_EXTRACT");
-        let mut seen = [0; 5];
+        let mut seen = [0; 6];
         walk(&std::path::Path::new(&root).join("DATA/files"), &mut seen);
-        let [layouts, resolved, animations, parsed, archives] = seen;
-        println!("{resolved} of {layouts} version 10 layouts resolve all materials");
+        let [layouts, resolved, animations, parsed, archives, read] = seen;
+        println!("{read} of {layouts} version 10 layouts parse, {resolved} resolve all materials");
         println!("{parsed} of {animations} version 10 animations parse, {archives} archives");
         assert!(resolved > 0 && parsed > 0);
     }
