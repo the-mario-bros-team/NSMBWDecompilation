@@ -549,7 +549,7 @@ pub unsafe fn course_time_up_execute_state_exit_anime_end_wait(actor: usize) {
 pub unsafe fn register_course_time_up_states_8060f010() {
     // observed: one-time guard around the 0x80823840 configuration word.
     if platform::read_u8(crate::platform::rel(0x8082_3940)) == 0 {
-        platform::write_u32(crate::platform::rel(0x8082_3840), 0x50);
+        platform::write_u16(crate::platform::rel(0x8082_3840), 0x50);
         platform::write_u8(crate::platform::rel(0x8082_3940), 1);
     }
 

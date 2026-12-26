@@ -2014,7 +2014,7 @@ pub unsafe fn register_item_states() {
     if platform::read_u8(crate::platform::rel(0x8082_7AD8)) == 0 {
         platform::write_u32(crate::platform::rel(0x8082_78C0), platform::read_u32(crate::platform::rel(0x807C_8250usize)));
         platform::write_u32(crate::platform::rel(0x8082_78C4), platform::read_u32(crate::platform::rel(0x807C_8254usize)));
-        platform::write_u8(crate::platform::rel(0x8082_78D6), 0x78);
+        platform::write_u16(crate::platform::rel(0x8082_78D6), 0x78);
         platform::write_u8(crate::platform::rel(0x8082_7AD8), 1);
     }
 

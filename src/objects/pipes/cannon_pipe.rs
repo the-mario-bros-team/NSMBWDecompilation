@@ -323,7 +323,7 @@ pub unsafe fn register_cannon_pipe_states_8066a820() {
     if platform::read_u8(crate::platform::rel(0x8082_9630)) == 0 {
         platform::write_u32(crate::platform::rel(0x8082_9604), platform::read_u32(crate::platform::rel(0x807C_8DC0usize)));
         platform::write_u32(crate::platform::rel(0x8082_9608), 0x2600);
-        platform::write_u32(crate::platform::rel(0x8082_960C), 6);
+        platform::write_u8(crate::platform::rel(0x8082_960C), 6);
         platform::write_u8(crate::platform::rel(0x8082_9630), 1);
     }
     platform::write_u32(crate::platform::rel(0x8082_9600), platform::read_u32(crate::platform::rel(0x8082_95FC)));

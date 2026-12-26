@@ -4171,13 +4171,13 @@ pub unsafe fn course_select_guide_finalize_state_scroll_guide_exit_anime_end_che
     let first = d_course_select_guide.unk_3a4() as usize;
     let first_view = Obj80012560::at(first);
     d_course_select_guide.set_unk_448(0);
-    first_view.set_unk_bb((first_view.unk_bb() & 0x7f) | 1);
+    first_view.set_unk_bb((first_view.unk_bb() & 0xfe) | 1);
     let second = d_course_select_guide.unk_3a8() as usize;
     let second_view = Obj80012560Second::at(second);
-    second_view.set_unk_bb((second_view.unk_bb() & 0x7f) | 1);
+    second_view.set_unk_bb((second_view.unk_bb() & 0xfe) | 1);
     let third = d_course_select_guide.unk_3ac() as usize;
     let third_view = Obj80012560Third::at(third);
-    third_view.set_unk_bb((third_view.unk_bb() & 0x7f) | 1);
+    third_view.set_unk_bb((third_view.unk_bb() & 0xfe) | 1);
     d_course_select_guide.set_unk_445(0);
 }
 
