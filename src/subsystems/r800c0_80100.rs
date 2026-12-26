@@ -5720,10 +5720,13 @@ pub unsafe fn update_panel_by_name_800f0380(this: u32, name: u32, flag: u32) {
             let panel = this.wrapping_add(0x9C);
             let set = platform::guest_fn!(0x8016_7B40usize, fn(u32, u32, f32) -> u32);
             set(panel, index, 0.0);
+            // `0x80167B20` takes its frame in f1: 0.0, or with `flag` the
+            // float `0x80167B80(panel, 0)` returns.
+            let mut frame = 0.0f32;
             if flag != 0 {
-                platform::call2(0x8016_7B80, panel, 0);
+                frame = platform::guest_fn!(0x8016_7B80usize, fn(u32, u32) -> f32)(panel, 0);
             }
-            platform::call2(0x8016_7B20, panel, index);
+            platform::guest_fn!(0x8016_7B20usize, fn(u32, u32, f32) -> u32)(panel, index, frame);
         }
         record = record.wrapping_add(0x14);
     }
