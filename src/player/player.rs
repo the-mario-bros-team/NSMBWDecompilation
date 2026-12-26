@@ -20528,7 +20528,7 @@ pub unsafe fn d_ac_py_search_kinopio_near_player(actor: usize, out: usize) -> u3
             continue;
         }
         let other = platform::call1(W107_FUN_8005F900, index) as usize;
-        if other == 0 || other == actor || call0_u32(W107_FUN_80147B60) == 0 {
+        if other == 0 || other == actor || platform::call1(W107_FUN_80147B60, other as u32) == 0 {
             continue;
         }
         let dy = DBaseActor::at(other).pos().y() - crate::game::layouts::DBaseActor::at(actor as usize).pos().y();
