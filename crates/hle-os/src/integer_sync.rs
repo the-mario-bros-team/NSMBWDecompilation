@@ -2,7 +2,7 @@
 //! executed code span, RAM alias and branch poll before committing stores.
 
 use super::ram_alarm_cancel::{reserve_span, word};
-use super::{interrupts, ram_thread_wake, System, Version, OS_EXIT_THREAD};
+use super::{interrupts, ram_thread_wake, threads, AccountedLeaf, System, Version, OS_EXIT_THREAD};
 use guest_cpu::{MSR_EE, MSR_FP, MSR_FP_FORCE, XER_CA};
 use std::ops::Range;
 
@@ -10,6 +10,8 @@ pub(super) const GKI_DISABLE: u32 = 0x801f_8760;
 pub(super) const GKI_ENABLE: u32 = 0x801f_8730;
 pub(super) const LOCK: u32 = 0x801b_2e60;
 pub(super) const UNLOCK: u32 = 0x801b_2f40;
+pub(super) const AX_SERVICE: u32 = 0x801a_25c0;
+const AX_RETURN: u32 = 0x801a_2af0;
 const DEPTH: u32 = 0x803a_52c8;
 const MASKS: u32 = DEPTH + 4;
 // The first buffer pool starts at 0x803a531c.
@@ -70,8 +72,24 @@ const WAKE_TAIL: &[u32] = &[
     0x38210010, 0x4e800020,
 ];
 
+// __AXServiceVPB with no dirty fields jumps over every outbound copy.
+#[rustfmt::skip]
+const AX_CLEAN: &[u32] = &[
+    0x9421ffe0, 0x7c0802a6, 0x90010024, 0x93e1001c, 0x93c10018, 0x3bc30028, 0x93a10014,
+    0x93810010, 0x7c7c1b78, 0x80adaf98, 0x808daf88, 0x38050001, 0x900daf98, 0x80030018,
+    0x83a3001c, 0x1c000140, 0x2c1d0000, 0x7fe40214, 0x40820028, 0xa01f0010, 0xb01e0010,
+    0xa01f006a, 0xb01e006a, 0xa01f007a, 0xb01e007a, 0xa01f007c, 0xb01e007c, 0x480004c4,
+];
+#[rustfmt::skip]
+const AX_EPILOGUE: &[u32] = &[
+    0x80010024, 0x83e1001c, 0x83c10018, 0x83a10014, 0x83810010, 0x7c0803a6, 0x38210020, 0x4e800020,
+];
+
 #[cfg(test)]
 pub(super) const CODE: &[(u32, &[u32])] = &[
+    (AX_SERVICE, AX_CLEAN),
+    (AX_RETURN, AX_EPILOGUE),
+    (threads::INSTALL_CONTEXT, threads::INSTALL_CODE),
     (GKI_DISABLE, PUSH),
     (GKI_ENABLE, POP),
     (LOCK, ACQUIRE),
@@ -115,11 +133,71 @@ impl System {
         {
             return None;
         }
+        let end = self.slices.borrow().end;
+        if pc == threads::INSTALL_CONTEXT {
+            if self.interpreter_observes_body(pc, pc + threads::CONTEXT_INSTALL_BOUND)
+                || self.gx_trace_sites.contains(&pc)
+            {
+                return None;
+            }
+            let AccountedLeaf::Retired(cycles) =
+                threads::run_e1_context_install(&mut self.cpu, &mut self.mem, end)
+            else {
+                return None;
+            };
+            self.steps += cycles;
+            self.direct.calls += 1;
+            return Some(());
+        }
         let mut protected = Vec::with_capacity(12);
         reserve_span(&self.mem, &mut protected, self.cpu.lr & !3, 4)?;
         let sp = self.cpu.gpr[1];
-        let end = self.slices.borrow().end;
         let (cycles, blr, calls) = match pc {
+            AX_SERVICE => {
+                let cycles = (AX_CLEAN.len() + AX_EPILOGUE.len()) as u64;
+                let voice = self.cpu.gpr[3];
+                if self.cpu.cycles.saturating_add(cycles) >= end
+                    || voice == 0
+                    || word(&self.mem, voice.checked_add(0x1c)?)? != 0
+                    || self.native_body(AX_RETURN).is_some()
+                {
+                    return None;
+                }
+                self.sync_code(&mut protected, pc, AX_CLEAN)?;
+                self.sync_code(&mut protected, AX_RETURN, AX_EPILOGUE)?;
+                let frame = sp.checked_sub(0x20)?;
+                let counter = self.cpu.gpr[13].checked_sub(0x5068)?;
+                let table_ptr = self.cpu.gpr[13].checked_sub(0x5078)?;
+                for (addr, len) in [(frame, 0x28), (counter, 4), (table_ptr, 4), (voice, 0xa6)] {
+                    reserve_span(&self.mem, &mut protected, addr, len)?;
+                }
+                let table = word(&self.mem, table_ptr)?;
+                if table == 0 {
+                    return None;
+                }
+                let index = word(&self.mem, voice + 0x18)?;
+                let source = table.checked_add(index.checked_mul(0x140)?)?;
+                reserve_span(&self.mem, &mut protected, source, 0x7e)?;
+                let count = word(&self.mem, counter)?;
+
+                self.mem.write_u32(frame, sp).unwrap();
+                self.mem.write_u32(sp + 4, self.cpu.lr).unwrap();
+                for reg in 28..32 {
+                    self.mem
+                        .write_u32(sp - 4 * (32 - reg), self.cpu.gpr[reg as usize])
+                        .unwrap();
+                }
+                self.mem.write_u32(counter, count.wrapping_add(1)).unwrap();
+                for offset in [0x10, 0x6a, 0x7a, 0x7c] {
+                    let value = self.mem.read_u16(source + offset).unwrap();
+                    self.mem.write_u16(voice + 0x28 + offset, value).unwrap();
+                }
+                self.cpu.gpr[0] = self.cpu.lr;
+                self.cpu.gpr[4] = table;
+                self.cpu.gpr[5] = count;
+                self.cpu.cr = (self.cpu.cr & 0x0fff_ffff) | ((2 | (self.cpu.xer >> 31)) << 28);
+                (cycles, AX_RETURN + 0x1c, 0)
+            }
             GKI_DISABLE | GKI_ENABLE => {
                 let push = pc == GKI_DISABLE;
                 let cycles = if push { 22 } else { 16 };
@@ -208,8 +286,8 @@ impl System {
             }
             _ => return None,
         };
-        // All paths except GKI_disable finish through OSRestoreInterrupts(0).
-        if pc != GKI_DISABLE {
+        // These paths finish through OSRestoreInterrupts(0).
+        if matches!(pc, GKI_ENABLE | LOCK | UNLOCK) {
             self.cpu.gpr[3] = 0;
             self.cpu.gpr[4] = self.cpu.msr;
             self.cpu.gpr[5] = self.cpu.msr;

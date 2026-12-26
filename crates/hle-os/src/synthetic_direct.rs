@@ -33,6 +33,49 @@ fn enter(system: &mut System, r3: u32) {
     system.run_field(system.cpu.cycles + SLICE).unwrap();
 }
 
+#[test]
+fn delayed_rel_frame_stops_at_control_flow() {
+    let fixture = DiscFixture::new();
+    let mut system = fixture.boot("rel-frame");
+    system.native_frame = (BODY, 0x8170_0000, 0);
+    // Module 3, section 1 + 0x31ac0. The other three copies relocate the lfs.
+    for (i, word) in [
+        0x3ca0_80ad,
+        0x3c80_8043,
+        0xc025_eba8,
+        0x3ca0_8043,
+        0xc004_bb08,
+        0x9421_ffe0,
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        system.mem.write_u32(BODY + 4 * i as u32, word).unwrap();
+    }
+    assert_eq!(system.frame_base() + 8, 0x816f_ffe8);
+    system.mem.write_u32(BODY + 20, 0x6000_0000).unwrap();
+    system.mem.write_u32(BODY + 24, 0x6000_0000).unwrap();
+    system.mem.write_u32(BODY + 28, 0x9421_fff0).unwrap();
+    assert_eq!(original_frame(&system.mem, BODY), Some(16));
+    for stop in [
+        0x4800_0005, // bl
+        0x4082_0008, // bne
+        0x4e80_0020, // blr
+        0x4e80_0420, // bctr
+        0x4c00_0064, // rfi
+        0x4400_0002, // sc
+        0x0c00_0000, // twi
+        0x7c00_0008, // tw
+    ] {
+        system.mem.write_u32(BODY + 20, stop).unwrap();
+        assert_eq!(original_frame(&system.mem, BODY), Some(0));
+    }
+    system.mem.write_u32(BODY + 20, 0x6000_0000).unwrap();
+    system.mem.write_u32(BODY + 28, 0x6000_0000).unwrap();
+    system.mem.write_u32(BODY + 32, 0x9421_ffe0).unwrap();
+    assert_eq!(original_frame(&system.mem, BODY), Some(0));
+}
+
 /// What `OSDisableInterrupts` as a Rust body needs: its `mtmsr` must last.
 #[test]
 fn guest_calls_keep_machine_state_and_the_live_stack() {

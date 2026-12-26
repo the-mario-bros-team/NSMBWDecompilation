@@ -19,7 +19,15 @@ const CURRENT_CONTEXT: u32 = 0x8000_00d4;
 const PHYSICAL_CONTEXT: u32 = 0x8000_00c0;
 pub(super) const FPU_OWNER: u32 = 0x8000_00d8;
 const SAVED_CONTEXT_BYTES: usize = 0x1c4;
-pub(super) const CONTEXT_INSTALL_BOUND: u32 = 88;
+pub(super) const INSTALL_CONTEXT: u32 = 0x801a_cd40;
+#[rustfmt::skip]
+pub(super) const INSTALL_CODE: &[u32] = &[
+    0x3c808000, 0x906400d4, 0x546500be, 0x90a400c0, 0x80a400d8, 0x7c051800, 0x40820020,
+    0x80c3019c, 0x60c62000, 0x90c3019c, 0x7cc000a6, 0x60c60002, 0x7cc00124, 0x4e800020,
+    0x80c3019c, 0x54c604e2, 0x90c3019c, 0x7cc000a6, 0x54c604e2, 0x60c60002, 0x7cc00124,
+    0x4c00012c, 0x4e800020,
+];
+pub(super) const CONTEXT_INSTALL_BOUND: u32 = (INSTALL_CODE.len() as u32 - 1) * 4;
 pub(super) const CONTEXT_CLEAR_MAX_CYCLES: u64 = 9;
 const CONTEXT_INIT_ZERO_OFFSETS: [u32; 36] = [
     0x0c, 0x10, 0x14, 0x18, 0x1c, 0x20, 0x24, 0x28, 0x2c, 0x30, 0x38, 0x3c, 0x40, 0x44, 0x48, 0x4c,
@@ -256,38 +264,102 @@ pub(super) fn run_thread_terminated(
     }
 }
 
-/// Verifies the E1 context installation path where the FPU owner already matches.
+/// Both publications must be disjoint from the saved state, code and return.
+fn install_inputs(cpu: &Cpu, mem: &Mem) -> Option<(u32, u32)> {
+    use crate::ram_alarm_cancel::{reserve_span, word};
+
+    let context = cpu.gpr[3];
+    let return_to = cpu.lr & !3;
+    if cpu.pc != INSTALL_CONTEXT || context == 0 || return_to == 0 {
+        return None;
+    }
+    let mut protected = Vec::with_capacity(5);
+    for (address, bytes) in [
+        (INSTALL_CONTEXT, CONTEXT_INSTALL_BOUND + 4),
+        (return_to, 4),
+        (context, SAVED_CONTEXT_BYTES as u32),
+        (PHYSICAL_CONTEXT, 4),
+        (CURRENT_CONTEXT, 8),
+    ] {
+        reserve_span(mem, &mut protected, address, bytes)?;
+    }
+    Some((word(mem, FPU_OWNER)?, word(mem, context + 0x19c)?))
+}
+
+/// E1 OSSetCurrentContext compares raw pointers, even for RAM mirrors.
+pub(super) fn run_e1_context_install(cpu: &mut Cpu, mem: &mut Mem, end: u64) -> AccountedLeaf {
+    use guest_cpu::{MSR_FP, MSR_FP_FORCE};
+    use std::cmp::Ordering;
+
+    let Some((owner, saved)) = install_inputs(cpu, mem) else {
+        return AccountedLeaf::Unsupported;
+    };
+    let code = mem.ram(INSTALL_CONTEXT, INSTALL_CODE.len() * 4).unwrap();
+    if !code
+        .as_chunks::<4>()
+        .0
+        .iter()
+        .copied()
+        .map(u32::from_be_bytes)
+        .eq(INSTALL_CODE.iter().copied())
+    {
+        return AccountedLeaf::Unsupported;
+    }
+    let context = cpu.gpr[3];
+    // mfmsr hides the interpreter-only force bit. Both paths set RI, but
+    // only a foreign owner clears live FP. isync retires as a guest no-op.
+    let live = (cpu.msr & !MSR_FP_FORCE) | 2;
+    let (saved, live, cycles, blr) = if owner == context {
+        (saved | MSR_FP, live, 14, INSTALL_CONTEXT + 0x34)
+    } else {
+        (saved & !MSR_FP, live & !MSR_FP, 16, INSTALL_CONTEXT + 0x58)
+    };
+    if cpu.cycles.saturating_add(cycles) >= end {
+        return AccountedLeaf::Poll;
+    }
+    mem.write_u32(CURRENT_CONTEXT, context).unwrap();
+    mem.write_u32(PHYSICAL_CONTEXT, context & 0x3fff_ffff)
+        .unwrap();
+    mem.write_u32(context + 0x19c, saved).unwrap();
+    cpu.gpr[4] = 0x8000_0000;
+    cpu.gpr[5] = owner;
+    cpu.gpr[6] = live;
+    let cr0 = match (owner as i32).cmp(&(context as i32)) {
+        Ordering::Less => 8,
+        Ordering::Equal => 2,
+        Ordering::Greater => 4,
+    } | (cpu.xer >> 31);
+    cpu.cr = (cpu.cr & 0x0fff_ffff) | (cr0 << 28);
+    cpu.msr = live;
+    cpu.cycles += cycles;
+    cpu.finish_native_leaf(blr);
+    AccountedLeaf::Retired(cycles)
+}
+
+/// Also accept the older owner-only sequence with physical publication first.
 pub(super) fn run_context_install_owner(
     pc: u32,
     cpu: &mut Cpu,
     mem: &mut Mem,
     end: u64,
 ) -> AccountedLeaf {
-    use crate::ram_alarm_cancel::{plain, reserve_span, word};
+    use crate::ram_alarm_cancel::{plain, word};
     use crate::ram_thread_wake::{effective_address, ram_store, Store};
 
-    let context = cpu.gpr[3];
-    let return_to = cpu.lr & !3;
-    if pc != 0x801a_cd40 || context == 0 || return_to == 0 || word(mem, FPU_OWNER) != Some(context)
-    {
+    if pc != INSTALL_CONTEXT {
         return AccountedLeaf::Unsupported;
     }
-    let mut protected = Vec::new();
-    for (address, bytes) in [
-        (pc, CONTEXT_INSTALL_BOUND + 4),
-        (return_to, 4),
-        (context, SAVED_CONTEXT_BYTES as u32),
-        (PHYSICAL_CONTEXT, 4),
-        (CURRENT_CONTEXT, 8),
-    ] {
-        if reserve_span(mem, &mut protected, address, bytes).is_none() {
-            return AccountedLeaf::Unsupported;
-        }
+    if word(mem, pc + 4) == Some(INSTALL_CODE[1]) {
+        return run_e1_context_install(cpu, mem, end);
     }
-    let saved_msr = context + 0x19c;
-    let Some(msr) = word(mem, saved_msr) else {
+    let context = cpu.gpr[3];
+    let Some((owner, msr)) = install_inputs(cpu, mem) else {
         return AccountedLeaf::Unsupported;
     };
+    if owner != context {
+        return AccountedLeaf::Unsupported;
+    }
+    let saved_msr = context + 0x19c;
     let accesses = [
         (PHYSICAL_CONTEXT, Some(context & 0x3fff_ffff)),
         (CURRENT_CONTEXT, Some(context)),
@@ -1114,6 +1186,48 @@ mod tests {
     fn write_program(mem: &mut Mem, pc: u32, words: &[u32]) {
         for (i, &word) in words.iter().enumerate() {
             mem.write_u32(pc + 4 * i as u32, word).unwrap();
+        }
+    }
+
+    #[test]
+    fn accounted_e1_context_install_matches_ppc_with_live_fp_and_ee() {
+        use super::{
+            run_context_install_owner, AccountedLeaf, FPU_OWNER, INSTALL_CODE, INSTALL_CONTEXT,
+        };
+        use guest_cpu::{MSR_EE, MSR_FP};
+
+        let mut mem = Mem::new(Box::new(NullMmio));
+        write_program(&mut mem, INSTALL_CONTEXT, INSTALL_CODE);
+        for owner in [FIRST, SECOND, FIRST ^ 0x4000_0000] {
+            mem.write_u32(FPU_OWNER, owner).unwrap();
+            let mut cpu = Cpu::new();
+            cpu.pc = INSTALL_CONTEXT;
+            cpu.lr = IDLE;
+            cpu.gpr[3] = FIRST;
+            cpu.msr = MSR_FP | MSR_EE | 0x1030;
+            let mut original = cpu.clone();
+            let seed = |mem: &mut Mem| {
+                mem.write_u32(0x8000_00d4, 0).unwrap();
+                mem.write_u32(0x8000_00c0, 0).unwrap();
+                mem.write_u32(FIRST + 0x19c, 0xb032).unwrap();
+            };
+            let observe = |mem: &mut Mem| {
+                [0x8000_00d4, 0x8000_00c0, FPU_OWNER, FIRST + 0x19c]
+                    .map(|a| mem.read_u32(a).unwrap())
+            };
+            seed(&mut mem);
+            let cycles = if owner == FIRST { 14 } else { 16 };
+            for _ in 0..cycles {
+                original.step(&mut mem).unwrap();
+            }
+            let expected = observe(&mut mem);
+            seed(&mut mem);
+            assert!(matches!(
+                run_context_install_owner(INSTALL_CONTEXT, &mut cpu, &mut mem, 100),
+                AccountedLeaf::Retired(n) if n == cycles
+            ));
+            assert!(crate::same_cpu_state(&mut original, &mut cpu));
+            assert_eq!(observe(&mut mem), expected);
         }
     }
 

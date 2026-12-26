@@ -797,14 +797,16 @@ struct PendingNative {
 /// [`CALL_STACK_TOP`] area) when the original's frame is unknown.
 const SHADOW_STACK_TOP: u32 = 0x9340_FFE0;
 
-/// The frame size of the function at `addr`: its `stwu r1,-N(r1)` in the
-/// first four instructions, or 0 for a leaf with no frame.
+/// Some REL prologues load constants before allocating their frame. Never
+/// borrow a stack adjustment from beyond the first control transfer.
 fn original_frame(mem: &Mem, addr: u32) -> Option<u32> {
-    let code = mem.ram(addr, 16)?;
-    for i in 0..4 {
-        let word = u32::from_be_bytes(code[i * 4..i * 4 + 4].try_into().ok()?);
-        if word >> 16 == 0x9421 {
-            return Some((word as u16 as i16).unsigned_abs() as u32);
+    for i in 0..8 {
+        let word = ram_alarm_cancel::word(mem, addr.checked_add(i * 4)?)?;
+        if word & 0xffff_8000 == 0x9421_8000 {
+            return Some(u32::from((word as i16).unsigned_abs()));
+        }
+        if matches!(word >> 26, 3 | 16..=19) || word & 0xfc00_07fe == 0x7c00_0008 {
+            break; // twi, branches, sc, rfi, or tw
         }
     }
     Some(0)
@@ -2256,7 +2258,7 @@ impl System {
         self.register_ram_body(addr, RegisteredBody::RamContextSave, false);
     }
 
-    /// Registers the owner-match return of E1 OSSetCurrentContext.
+    /// Registers both E1 OSSetCurrentContext returns and the shorter owner-only variant.
     pub fn register_ram_context_install_owner(&mut self, addr: u32) {
         self.register_ram_body(addr, RegisteredBody::RamContextInstallOwner, false);
     }
@@ -3176,13 +3178,17 @@ impl System {
                 self.cpu.exception(0x800, pc);
                 return true;
             }
-            // These three SDK functions use mfmsr/mtmsr. Their normal adapters
-            // call back into the guest, so use the checked CPU transition instead.
+            // Use checked transitions for the SDK paths that cannot run
+            // through their normal adapters with the guest FPU suspended.
             if self.direct.integer_leaves
                 && matches!(body, RegisteredBody::Function(_))
-                && (self.try_direct_interrupt_mask(pc)
-                    || (matches!(pc, integer_sync::GKI_DISABLE | integer_sync::GKI_ENABLE)
-                        && self.try_direct_sync(pc).is_some()))
+                && match pc {
+                    integer_sync::GKI_DISABLE
+                    | integer_sync::GKI_ENABLE
+                    | integer_sync::AX_SERVICE
+                    | threads::INSTALL_CONTEXT => self.try_direct_sync(pc).is_some(),
+                    _ => self.try_direct_interrupt_mask(pc),
+                }
             {
                 return true;
             }

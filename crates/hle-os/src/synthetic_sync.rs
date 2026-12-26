@@ -1,6 +1,7 @@
 //! Compare the checked live paths with single-stepped E1 instructions.
 use super::*;
-use crate::integer_sync::{CODE, GKI_DISABLE, GKI_ENABLE, LOCK, UNLOCK};
+use crate::integer_sync::{AX_SERVICE, CODE, GKI_DISABLE, GKI_ENABLE, LOCK, UNLOCK};
+use crate::threads::{FPU_OWNER, INSTALL_CONTEXT};
 
 const DEPTH: u32 = 0x803a_52c8;
 const THREAD: u32 = STATE + 0x1000;
@@ -27,7 +28,14 @@ fn nested(fixture: &DiscFixture, name: &str) -> System {
             system.mem.write_u32(pc + i as u32 * 4, word).unwrap();
         }
     }
-    for pc in [GKI_DISABLE, GKI_ENABLE, LOCK, UNLOCK] {
+    for pc in [
+        GKI_DISABLE,
+        GKI_ENABLE,
+        LOCK,
+        UNLOCK,
+        AX_SERVICE,
+        INSTALL_CONTEXT,
+    ] {
         system.register_native_void(pc, unexpected_mask_adapter);
     }
     system.cpu.gpr.fill(0xdead_beef);
@@ -48,6 +56,7 @@ fn snapshot(mem: &Mem) -> Vec<u8> {
     [
         mem.ram(STATE, 0x1600).unwrap(),
         mem.ram(DEPTH, 0x58).unwrap(),
+        mem.ram(0x8000_00c0, 0x1c).unwrap(),
     ]
     .concat()
 }
@@ -86,7 +95,12 @@ fn compare(system: &mut System, pc: u32, cycles: u64) {
         .mem
         .ram_mut(DEPTH, 0x58)
         .unwrap()
-        .copy_from_slice(&ram[0x1600..]);
+        .copy_from_slice(&ram[0x1600..0x1658]);
+    system
+        .mem
+        .ram_mut(0x8000_00c0, 0x1c)
+        .unwrap()
+        .copy_from_slice(&ram[0x1658..]);
     system.slices.borrow_mut().end = original.cycles;
     decline(system, pc);
     system.slices.borrow_mut().end += 1;
@@ -96,6 +110,90 @@ fn compare(system: &mut System, pc: u32, cycles: u64) {
     assert_eq!(system.cpu.calls, original.calls);
     assert!(same_cpu_state(&mut original, &mut system.cpu), "{pc:x}");
     assert_eq!(expected, snapshot(&system.mem));
+}
+
+#[test]
+fn ax_service_clean_voice_matches_ppc_and_declines_dirty_or_invalid_inputs() {
+    let fixture = DiscFixture::new();
+    let mut s = nested(&fixture, "ax-service");
+    const VOICE: u32 = MUTEX;
+    const TABLE_PTR: u32 = STATE + 0x200;
+    const TABLE: u32 = STATE + 0x400;
+    const COUNT: u32 = TABLE_PTR + 0x10;
+    s.cpu.gpr[13] = TABLE_PTR + 0x5078;
+    s.mem.write_u32(TABLE_PTR, TABLE).unwrap();
+    s.mem.write_u32(COUNT, u32::MAX).unwrap();
+    s.mem.write_u32(VOICE + 0x18, 2).unwrap();
+    s.mem.ram_mut(VOICE + 0x28, 0x80).unwrap().fill(0xee);
+    for (offset, value) in [
+        (0x10, 0x1234),
+        (0x6a, 0x5678),
+        (0x7a, 0x9abc),
+        (0x7c, 0xdef0),
+    ] {
+        s.mem.write_u16(TABLE + 2 * 0x140 + offset, value).unwrap();
+    }
+    compare(&mut s, AX_SERVICE, 36);
+    assert_eq!(s.mem.read_u32(COUNT), Ok(0));
+    assert_eq!(s.mem.read_u32(VOICE + 0xa2), Ok(0x9abc_def0));
+    s.slices.borrow_mut().end += SLICE;
+    for (addr, bad) in [
+        (VOICE + 0x1c, 1),
+        (VOICE + 0x1c, 0x8000_0000),
+        (VOICE + 0x18, u32::MAX),
+        (TABLE_PTR, 0xcc00_0000),
+        (TABLE_PTR, (VOICE ^ 0x4000_0000) - 2 * 0x140),
+        (AX_SERVICE + 0x48, 0x6000_0000),
+        (0x801a_2b0c, 0x6000_0000),
+    ] {
+        let saved = s.mem.read_u32(addr).unwrap();
+        s.mem.write_u32(addr, bad).unwrap();
+        decline(&mut s, AX_SERVICE);
+        s.mem.write_u32(addr, saved).unwrap();
+    }
+    for (reg, bad) in [(1, VOICE + 0x20), (3, 0x817f_fff0), (13, 4)] {
+        let saved = s.cpu.gpr[reg];
+        s.cpu.gpr[reg] = bad;
+        decline(&mut s, AX_SERVICE);
+        s.cpu.gpr[reg] = saved;
+    }
+}
+
+#[test]
+fn direct_context_install_matches_ppc_for_raw_owner_and_rejects_changed_code() {
+    let fixture = DiscFixture::new();
+    let mut s = nested(&fixture, "install-context");
+    const CONTEXT: u32 = MUTEX;
+    for owner in [CONTEXT, CONTEXT ^ 0x4000_0000, 0] {
+        s.mem.write_u32(FPU_OWNER, owner).unwrap();
+        s.mem.write_u32(0x8000_00d4, 0x5555_5555).unwrap();
+        s.mem.write_u32(0x8000_00c0, 0xaaaa_aaaa).unwrap();
+        s.mem
+            .write_u32(
+                CONTEXT + 0x19c,
+                if owner == CONTEXT { 0x9032 } else { 0xb032 },
+            )
+            .unwrap();
+        s.cpu.msr = 0x1030;
+        compare(
+            &mut s,
+            INSTALL_CONTEXT,
+            if owner == CONTEXT { 14 } else { 16 },
+        );
+    }
+    s.slices.borrow_mut().end += SLICE;
+    for offset in [4, 12, 0x18, 0x50, 0x54] {
+        let saved = s.mem.read_u32(INSTALL_CONTEXT + offset).unwrap();
+        s.mem
+            .write_u32(INSTALL_CONTEXT + offset, 0x6000_0000)
+            .unwrap();
+        decline(&mut s, INSTALL_CONTEXT);
+        s.mem.write_u32(INSTALL_CONTEXT + offset, saved).unwrap();
+    }
+    for bad in [0, 0x8000_00c0, CONTEXT + 1, 0x817f_ff00, 0xcc00_0000] {
+        s.cpu.gpr[3] = bad;
+        decline(&mut s, INSTALL_CONTEXT);
+    }
 }
 
 #[test]
@@ -194,7 +292,7 @@ fn mutex_declines_contention_inheritance_bad_lists_and_scheduler_work() {
 fn checked_sync_requires_nested_e1_integer_mode_and_unobserved_code() {
     let fixture = DiscFixture::new();
     let mut s = nested(&fixture, "sync-gates");
-    for pc in [GKI_DISABLE, LOCK] {
+    for pc in [GKI_DISABLE, LOCK, AX_SERVICE, INSTALL_CONTEXT] {
         s.in_native = false;
         decline(&mut s, pc);
         s.in_native = true;
