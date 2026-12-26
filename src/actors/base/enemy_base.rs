@@ -2542,9 +2542,10 @@ pub unsafe fn d_en_hit_callback_shell(this: usize, target: usize, source: usize)
     let kind_ptr = platform::call1(ActUnk800a0700VtableView::at(vtable).unk_6c() as usize, other as u32) as usize;
     let kind = DEnCKindPtr::at(kind_ptr).unk_0();
 
-    let mut point = crate::platform::GuestLocal::new( [0u32; 2]);
+    let mut point = crate::platform::GuestLocal::at_frame(0x18, [0u32; 3]);
     point[0] = ActUnk800a0700TargetArr::at(target).unk_90();
     point[1] = ActUnk800a0700TargetArr::at(target).unk_94();
+    point[2] = read_u32(F_POINT_Z_6DA0_D);
     platform::call2(0x8009_54D0, this as u32, point.as_mut_ptr() as u32);
 
     let mut pending = 0xFFFF_FFFFu32;
@@ -2560,7 +2561,7 @@ pub unsafe fn d_en_hit_callback_shell(this: usize, target: usize, source: usize)
         pending = platform::call2(W223C_RESOLVE_VARIANT_WORD, (this + 0x510) as u32, next);
     } else {
         let manager = read_u32(W69_G_EVENT_MANAGER);
-        let mut text = crate::platform::GuestLocal::new( [0u32; 2]);
+        let mut text = crate::platform::GuestLocal::at_frame(8, [0u32; 2]);
         platform::call2(0x8006_A4B0, text.as_mut_ptr() as u32, (this + 0xac) as u32);
         platform::call4(0x8019_7F00, manager, 0x17B, text.as_mut_ptr() as u32, 0);
     }
@@ -2924,7 +2925,7 @@ pub unsafe fn d_en_hit_callback_yoshi_hip_attk(this: usize, _arg: u32, event: us
 pub unsafe fn d_en_hit_callback_yoshi_fire(this: usize, other: usize, event: usize) -> u32 {
     let actor = DCc::at(event).owner() as usize;
     let flag = (!(DBaseActor::at(actor).speed().x() >= read_f32(F_HEIGHT_6D88_D))) as u32;
-    let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
+    let mut position = crate::platform::GuestLocal::at_frame(0x1C, [0u32; 3]);
     platform::call2(
         0x8006_CED0,
         position.as_mut_ptr() as u32,
@@ -2941,7 +2942,7 @@ pub unsafe fn d_en_hit_callback_yoshi_fire(this: usize, other: usize, event: usi
     let vtable = read_u32(actor + DActor::OFFSET_VPTR) as usize;
     let name = platform::call1(ActUnk800a0550VtableView::at(vtable).unk_6c() as usize, actor as u32) as usize;
     let slot = read_u8(name);
-    let mut point = crate::platform::GuestLocal::new( [0u32; 3]);
+    let mut point = crate::platform::GuestLocal::at_frame(0x10, [0u32; 3]);
     point[0] = ActUnk800a0550OtherArr::at(other).unk_90();
     point[1] = ActUnk800a0550OtherArr::at(other).unk_94();
     point[2] = read_u32(F_POINT_Z_6DA0_D);

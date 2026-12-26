@@ -844,7 +844,7 @@ pub unsafe fn wm_wallslip_effect(actor: usize) {
             + (slot & 0xFF) * 2)
             & 0xFF;
         if index < 6 {
-            let mut position = crate::platform::GuestLocal::new( [0u8; 16]);
+            let mut position = crate::platform::GuestLocal::at_frame(8, [0u8; 16]);
             platform::call3(
                 FUN_800D5790,
                 crate::game::layouts::DAcPy::at(actor as usize).model(),
@@ -861,7 +861,7 @@ pub unsafe fn wm_wallslip_effect(actor: usize) {
             let name = platform::read_u32(WM_WALLSLIP_TABLE + index as usize * 4) as usize;
             platform::call7(
                 FUN_8008FBA0,
-                (crate::game::layouts::DActor::at(actor as usize).owner_player() as u8) as i32 as u32,
+                DActor::at(actor).owner_player() as i32 as u32,
                 (actor + crate::game::layouts::DaPlBase::OFFSET_UNK_6F8) as u32,
                 name as u32,
                 0,
@@ -1287,7 +1287,7 @@ pub unsafe fn wm_land_effect(actor: usize) {
 /// # Confidence
 /// high - both mode values and both calls are explicit.
 pub unsafe fn wm_swimpaddle_effects(actor: usize) {
-    let mut position = crate::platform::GuestLocal::new( [0u8; 16]);
+    let mut position = crate::platform::GuestLocal::at_frame(8, [0u8; 16]);
     platform::call3(
         FUN_800D5790,
         crate::game::layouts::DAcPy::at(actor as usize).model(),
@@ -1296,7 +1296,7 @@ pub unsafe fn wm_swimpaddle_effects(actor: usize) {
     );
     platform::call7(
         FUN_8008FBA0,
-        (crate::game::layouts::DActor::at(actor as usize).owner_player() as u8) as i32 as u32,
+        DActor::at(actor).owner_player() as i32 as u32,
         (actor + crate::game::layouts::DAcPy::OFFSET_UNK_2074) as u32,
         WM_NAME_SWIMPADDLE as u32,
         0,
@@ -1312,7 +1312,7 @@ pub unsafe fn wm_swimpaddle_effects(actor: usize) {
     );
     platform::call7(
         FUN_8008FBA0,
-        (crate::game::layouts::DActor::at(actor as usize).owner_player() as u8) as i32 as u32,
+        DActor::at(actor).owner_player() as i32 as u32,
         (actor + crate::game::layouts::DAcPy::OFFSET_UNK_219C) as u32,
         WM_NAME_SWIMPADDLE as u32,
         0,
@@ -1413,7 +1413,7 @@ pub unsafe fn wm_waterswim_effect(actor: usize) {
 /// # Confidence
 /// high - both mode values and both calls are explicit.
 pub unsafe fn wm_flutterkick_effects(actor: usize) {
-    let mut position = crate::platform::GuestLocal::new( [0u8; 16]);
+    let mut position = crate::platform::GuestLocal::at_frame(8, [0u8; 16]);
     platform::call3(
         FUN_800D5790,
         crate::game::layouts::DAcPy::at(actor as usize).model(),
@@ -1422,7 +1422,7 @@ pub unsafe fn wm_flutterkick_effects(actor: usize) {
     );
     platform::call7(
         FUN_8008FBA0,
-        (crate::game::layouts::DActor::at(actor as usize).owner_player() as u8) as i32 as u32,
+        DActor::at(actor).owner_player() as i32 as u32,
         (actor + crate::game::layouts::DAcPy::OFFSET_UNK_2074) as u32,
         WM_NAME_FLUTTERKICK as u32,
         0,
@@ -1438,7 +1438,7 @@ pub unsafe fn wm_flutterkick_effects(actor: usize) {
     );
     platform::call7(
         FUN_8008FBA0,
-        (crate::game::layouts::DActor::at(actor as usize).owner_player() as u8) as i32 as u32,
+        DActor::at(actor).owner_player() as i32 as u32,
         (actor + crate::game::layouts::DAcPy::OFFSET_UNK_219C) as u32,
         WM_NAME_FLUTTERKICK as u32,
         0,
@@ -1513,7 +1513,7 @@ pub unsafe fn wm_movecliff_effect_a(actor: usize) {
     if crate::game::layouts::DAcPy::at(actor as usize).unk_2048() == 1 {
         return;
     }
-    let mut position = crate::platform::GuestLocal::new( [0u8; 16]);
+    let mut position = crate::platform::GuestLocal::at_frame(8, [0u8; 16]);
     platform::call3(
         FUN_800D5790,
         crate::game::layouts::DAcPy::at(actor as usize).model(),
@@ -1522,7 +1522,7 @@ pub unsafe fn wm_movecliff_effect_a(actor: usize) {
     );
     platform::call7(
         FUN_8008FBA0,
-        (crate::game::layouts::DActor::at(actor as usize).owner_player() as u8) as i32 as u32,
+        DActor::at(actor).owner_player() as i32 as u32,
         (actor + crate::game::layouts::DAcPy::OFFSET_UNK_1DF8) as u32,
         WM_NAME_MOVECLIFF as u32,
         0,
@@ -1538,7 +1538,7 @@ pub unsafe fn wm_movecliff_effect_a(actor: usize) {
     );
     platform::call7(
         FUN_8008FBA0,
-        (crate::game::layouts::DActor::at(actor as usize).owner_player() as u8) as i32 as u32,
+        DActor::at(actor).owner_player() as i32 as u32,
         (actor + crate::game::layouts::DAcPy::OFFSET_UNK_1DF8) as u32,
         WM_NAME_MOVECLIFF as u32,
         0,
@@ -1576,7 +1576,7 @@ pub unsafe fn wm_movecliff_effect_b(actor: usize) {
     if crate::game::layouts::DAcPy::at(actor as usize).unk_2048() == 1 {
         return;
     }
-    let mut position = crate::platform::GuestLocal::new( [0u8; 16]);
+    let mut position = crate::platform::GuestLocal::at_frame(8, [0u8; 16]);
     platform::call3(
         FUN_800D5790,
         crate::game::layouts::DAcPy::at(actor as usize).model(),
@@ -1585,7 +1585,7 @@ pub unsafe fn wm_movecliff_effect_b(actor: usize) {
     );
     platform::call7(
         FUN_8008FBA0,
-        (crate::game::layouts::DActor::at(actor as usize).owner_player() as u8) as i32 as u32,
+        DActor::at(actor).owner_player() as i32 as u32,
         (actor + crate::game::layouts::DAcPy::OFFSET_UNK_1DF8) as u32,
         WM_NAME_MOVECLIFF as u32,
         0,
@@ -1601,7 +1601,7 @@ pub unsafe fn wm_movecliff_effect_b(actor: usize) {
     );
     platform::call7(
         FUN_8008FBA0,
-        (crate::game::layouts::DActor::at(actor as usize).owner_player() as u8) as i32 as u32,
+        DActor::at(actor).owner_player() as i32 as u32,
         (actor + crate::game::layouts::DAcPy::OFFSET_UNK_1DF8) as u32,
         WM_NAME_MOVECLIFF as u32,
         0,
@@ -3453,9 +3453,9 @@ pub unsafe fn wm_landing_state_sound(actor: usize) {
 /// high - the four branches and their constants are explicit.
 pub unsafe fn wm_landing_speed_scale(actor: usize) {
     let speed = crate::game::layouts::DBaseActor::at(actor as usize).speed().y();
-    if speed <= read_f32(R2_587C_2_5) {
-        if speed <= read_f32(R2_591C_HALF) {
-            if speed <= read_f32(R2_58B4_NEG0_5) {
+    if !(speed > read_f32(R2_587C_2_5)) {
+        if !(speed > read_f32(R2_591C_HALF)) {
+            if !(speed > read_f32(R2_58B4_NEG0_5)) {
                 crate::game::layouts::DBaseActor::at(actor as usize).set_gravity(read_f32(R2_5710_NEG0_1));
             } else {
                 crate::game::layouts::DBaseActor::at(actor as usize).set_gravity(read_f32(R2_5714_NEG0_047));
@@ -11130,7 +11130,7 @@ pub unsafe fn d_ac_py_set_center_offset(object: usize) {
     } else {
         read_f32(R2_584C_16)
     };
-    let interpolate = crate::platform::guest_fn!(FUN_8015F480, fn(f64, f64, u32));
+    let interpolate = crate::platform::guest_fn!(FUN_8015F470, fn(f64, f64, u32));
     interpolate(
         base as f64,
         read_f32(R2_5920_0_1) as f64,
@@ -15778,11 +15778,11 @@ pub unsafe fn d_ac_py_initialize_state_carry_player(this: usize) {
     crate::game::layouts::DaPlBase::at(this as usize).set_unk_14a4(0);
     if vcall60_0(this, 0xE0) != 0 {
         let mut count = platform::read_u32(W98_SDA_5994_COUNT);
-        if count < 2 {
-            count += 1;
+        if (count as i32) < 2 {
+            count = count.wrapping_add(1);
             platform::write_u32(W98_SDA_5994_COUNT, count);
         }
-        if count > 1 {
+        if (count as i32) >= 2 {
             platform::call2(
                 W98_FUN_800B3780,
                 (crate::game::layouts::DActor::at(this as usize).owner_player() as u8) as i8 as u32,
@@ -18843,6 +18843,7 @@ pub unsafe fn d_ac_py_set_water_surface_jump(object: usize) -> u32 {
 /// literal; the `+0x3C4` call is printed without its receiver, so `object` is
 /// forwarded by inference.
 pub unsafe fn d_ac_py_set_water_move_speed(object: usize) {
+    let ease = crate::platform::guest_fn!(FUN_8015F470, fn(f64, f64, usize) -> u32);
     let mut vertical = read_f32(W104_R2_5834) as f64;
     let velocity = vcall60_0(object, 0x3C4) as usize;
     let mut lateral = DAcPyCVelocity::at(velocity).unk_0() as f64;
@@ -18876,7 +18877,7 @@ pub unsafe fn d_ac_py_set_water_move_speed(object: usize) {
                 vertical = read_f32(W104_R2_5834) as f64;
                 lateral = read_f32(W104_R2_57F8) as f64;
                 if zero < crate::game::layouts::DBaseActor::at(object as usize).speed().y() {
-                    w104_ease(zero as f64, read_f32(W98_R2_5920_TENTH) as f64, object + 0xEC);
+                    ease(zero as f64, read_f32(W98_R2_5920_TENTH) as f64, object + 0xEC);
                 }
             } else {
                 vertical = read_f32(W98_R2_58FC_ONE) as f64;
@@ -18888,7 +18889,7 @@ pub unsafe fn d_ac_py_set_water_move_speed(object: usize) {
             vertical = lateral;
         }
     }
-    w104_ease(vertical, lateral.abs() as f32 as f64, object + 0xEC);
+    ease(vertical, lateral.abs() as f32 as f64, object + 0xEC);
     crate::game::layouts::DBaseActor::at(object as usize).set_fall_speed_limit(f32::from_bits(platform::read_u32(R2_781C_NEG4)));
     crate::game::layouts::DBaseActor::at(object as usize).set_gravity(f32::from_bits(platform::read_u32(W98_R2_5928_ZERO)));
     let flags = crate::game::layouts::DaPlBase::at(object as usize).flags_10d4();
@@ -18903,7 +18904,7 @@ pub unsafe fn d_ac_py_set_water_move_speed(object: usize) {
         if (crate::game::layouts::DAcPy::at(object as usize).unk_205c() as i32) != 0
             && vertical.abs() < crate::game::layouts::DBaseActor::at(object as usize).forward_speed().abs() as f64
         {
-            w104_ease(vertical, half as f64, object + 0x10C);
+            ease(vertical, half as f64, object + 0x10C);
         }
     } else {
         vertical = read_f32(R2_782C_0_5625) as f64;

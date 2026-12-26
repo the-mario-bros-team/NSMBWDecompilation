@@ -2484,14 +2484,14 @@ pub unsafe fn da_yoshi_set_turn_smoke_effect(param_1: usize) {
 /// medium - the branches and stores are literal; the stack record layout is
 /// reconstructed from the four named words.
 pub unsafe fn da_yoshi_set_turn_move_speed(param_1: usize) {
-    let mut state = crate::platform::GuestLocal::new( [0f32; 4]);
+    let mut state = crate::platform::GuestLocal::at_frame(0x10, [0f32; 4]);
     platform::call2(
         W95_FUN_8004C0D0,
         param_1 as u32,
         state.as_mut_ptr() as u32,
     );
     if crate::game::layouts::DaPlBase::at(param_1 as usize).unk_14a4() == 2 {
-        let mut lane = crate::platform::GuestLocal::new( [0i32; 2]);
+        let mut lane = crate::platform::GuestLocal::at_frame(8, [0i32; 2]);
         if platform::call2(
             FUN_8005E7A0,
             (param_1 + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32,
@@ -2517,12 +2517,11 @@ pub unsafe fn da_yoshi_set_turn_move_speed(param_1: usize) {
         return;
     }
     let mut direction = crate::game::layouts::DActor::at(param_1 as usize).facing();
-    if read_f32(R2_5668_ZERO) <= crate::game::layouts::DBaseActor::at(param_1 as usize).forward_speed() {
-        if read_f32(R2_5668_ZERO) < crate::game::layouts::DBaseActor::at(param_1 as usize).forward_speed() {
-            direction = 0;
-        }
-    } else {
+    let speed = DBaseActor::at(param_1).forward_speed();
+    if speed < read_f32(R2_5668_ZERO) {
         direction = 1;
+    } else if speed > read_f32(R2_5668_ZERO) {
+        direction = 0;
     }
     if platform::call2(
         W95_FUN_80070820,
@@ -2770,7 +2769,7 @@ pub unsafe fn da_yoshi_set_jump_speed(this: usize) {
         || read_f32(W107_R2_5604_2_8) as f64 <= magnitude
     {
         scale = read_f32(R2_5630_0_3) as f64;
-    } else if magnitude <= read_f32(W107_R2_5614_1_5) as f64 {
+    } else if !(magnitude > read_f32(W107_R2_5614_1_5) as f64) {
         if (read_f32(W107_R2_5608_0_7) as f64) < magnitude {
             scale = read_f32(W107_R2_55FC_0_18) as f64;
         }
