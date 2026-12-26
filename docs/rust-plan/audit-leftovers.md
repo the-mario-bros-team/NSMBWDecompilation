@@ -5,6 +5,17 @@ picks it up next. Addresses are analysis addresses (REL bodies: the `fn_<addr>` 
 claimed. Every item was seen in the listing (`node tools/disasm-ppc.js <elf> 0x<addr>`) unless it says
 otherwise.
 
+## Status 2026-12-26 (open items from the later sections; not compiled or gated yet)
+
+- Fixed: `0x806809C0`, `0x802DD47C` (merge footer), `0x80117A10`, `0x8011F630`, `0x80112DB0`,
+  `0x80195300`, `0x8019F370`, `0x800F8230`, `0x801DE9D0`.
+- Left, listing differs: `0x8022C9C0` collapses a four-way kind table to `kind < 2` (needs a full
+  translation of the arms); `0x801DB2B0` does not save `r5..r10` (needs the adapter).
+- Left, no effect with shipped data or callers: `0x800DF890` (limit -32768), `0x800DAA10` (link read
+  before the filter calls), `0x80A01040`, `0x80A7BD30`, `0x801B3670`, `0x801E1630`.
+- `0x800E69C0` (and its tail callers) and `0x800E2DE0` are on the wrong-return list in
+  `docs/NESTED_BODIES.md` (branch `rust-nested-bodies`) and belong to its holder.
+
 ## In held files (for their holder)
 
 - Course-sweep failures: `dAcPy_c::initializeState_WallJump` (`0x80128B00`), `daPlBase_c::initializeState_Fall`
