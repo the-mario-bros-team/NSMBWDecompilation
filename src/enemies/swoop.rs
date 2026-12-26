@@ -1790,7 +1790,7 @@ pub unsafe fn basa_place_fly_model_80a0b080(this: usize) {
 /// its use as a matrix source in the same family.
 pub unsafe fn basa_copy_wait_node0_pos_80a0b210(this: usize) {
     let basa = DaEnBasa::at(this);
-    let mut scratch = GuestLocal::new([0u8; 52]);
+    let mut scratch = GuestLocal::at_frame_unwritten(8, [0u8; 52]);
     call3(
         BMDL_GET_NODE_WORLD_MTX,
         (this + DaEnBasa::OFFSET_WAIT_MODEL) as u32,
@@ -1825,7 +1825,7 @@ pub unsafe fn basa_copy_wait_node0_pos_80a0b210(this: usize) {
 /// established.
 pub unsafe fn basa_copy_wait_node2_pos_80a0b260(this: usize) {
     let basa = DaEnBasa::at(this);
-    let mut scratch = GuestLocal::new([0u8; 52]);
+    let mut scratch = GuestLocal::at_frame_unwritten(8, [0u8; 52]);
     call3(
         BMDL_GET_NODE_WORLD_MTX,
         (this + DaEnBasa::OFFSET_WAIT_MODEL) as u32,
@@ -1859,7 +1859,7 @@ pub unsafe fn basa_copy_wait_node2_pos_80a0b260(this: usize) {
 /// medium - the two calls are literal; the role of `+0x770` is inferred.
 pub unsafe fn basa_copy_fly_node0_pos_80a0b2b0(this: usize) {
     let basa = DaEnBasa::at(this);
-    let mut scratch = GuestLocal::new([0u8; 52]);
+    let mut scratch = GuestLocal::at_frame_unwritten(8, [0u8; 52]);
     call3(
         BMDL_GET_NODE_WORLD_MTX,
         basa.fly_model_addr(),

@@ -524,7 +524,7 @@ pub unsafe fn kazan_rock_rebuild_model_transform_806b1970(actor: usize) {
 /// explicit.
 pub unsafe fn kazan_rock_copy_node_0_world_position_to_470_806b1a60(actor: usize) {
     let rock = DaKazanRock::at(actor);
-    let mut transform = GuestLocal::new([0u8; 52]);
+    let mut transform = GuestLocal::at_frame_unwritten(8, [0u8; 52]);
     abi_call3!(
         0x8016_8180,
         rock.unk_3f0_addr() as usize,

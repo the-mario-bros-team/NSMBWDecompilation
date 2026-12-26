@@ -459,7 +459,7 @@ pub unsafe fn fall_fire_rebuild_nw4r_transform_8067a3e0(this: usize) {
 /// high - the frame index and both call arguments are literal.
 pub unsafe fn fall_fire_copy_model_node0_translation_8067a4d0(this: usize) {
     let fire = DaFallFire::at(this);
-    let mut sample = crate::platform::GuestLocal::new( [0u32; 13]); // 52-byte animation sample
+    let mut sample = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 13]); // 52-byte animation sample
     abi_call3!(
         0x8016_8180,
         fire.model_addr() as usize,

@@ -1872,7 +1872,7 @@ pub unsafe fn gesso_seed_countdown_on_bgm_accent_80a61b60(actor: usize) {
 /// high - the matrix index and the three-word copy are explicit.
 pub unsafe fn gesso_snapshot_node0_world_position_80a61bb0(actor: usize) {
     let gesso = DaEnGesso::at(actor);
-    let mut matrix = crate::platform::GuestLocal::new( [0u32; 12]);
+    let mut matrix = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 12]);
     call3(
         BMDL_GET_NODE_WORLD_MTX,
         gesso.body_holder_addr(),

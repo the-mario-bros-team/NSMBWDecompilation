@@ -40,7 +40,7 @@ use crate::game::layouts::{DaEnRedRingSlot};
 /// # Confidence
 /// high - both calls and the buffer size are literal.
 pub unsafe fn undef_80_a92_e80(actor: usize) {
-    let mut matrix = crate::platform::GuestLocal::new( [0u32; 13]);
+    let mut matrix = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 13]);
     call3(
         FN_80168180,
         (actor + 0x544) as u32,

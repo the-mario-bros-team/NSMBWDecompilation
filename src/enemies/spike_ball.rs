@@ -1595,7 +1595,7 @@ pub unsafe fn gabon_rock_copy_node0_world_pos_8068bb00(actor: usize) {
     let rock = DaGabonRock::at(actor);
     abi_call1!(0x8016_8400, rock.unk_3f0_addr() as usize);
 
-    let mut block = GuestLocal::new([0u8; 0x3C]);
+    let mut block = GuestLocal::at_frame_unwritten(0x30, [0u8; 0x3C]);
     abi_call3!(0x8016_8180, rock.unk_3f0_addr() as usize, 0, block.as_mut_ptr() as u32);
     abi_call2!(0x8016_F130, block.as_mut_ptr() as u32, actor + DaGabonRock::OFFSET_UNK_478);
 }

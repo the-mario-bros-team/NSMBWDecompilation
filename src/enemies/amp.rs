@@ -790,7 +790,7 @@ pub unsafe fn birikyu_step_bob_offset_80a19ee0(this: usize) {
 pub unsafe fn birikyu_store_node0_world_origin_80a19f30(this: usize) {
     let amp = DaEnBirikyu::at(this);
     call1(BMDL_GET_RES_MDL, amp.model_addr());
-    let mut matrix = crate::platform::GuestLocal::new( [0u32; 13]);
+    let mut matrix = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 13]);
     call3(
         BMDL_GET_NODE_WORLD_MTX,
         amp.model_addr(),
