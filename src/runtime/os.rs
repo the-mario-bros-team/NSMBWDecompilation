@@ -6815,7 +6815,7 @@ pub unsafe fn os_mask_interrupts(bits: u32) -> u32 {
     let combined = next | read_u32(WAVE38_MASK1);
     let mut rest = bits & !old_combined;
     while rest != 0 {
-        rest = platform::call2(0x801B_12B0, rest, combined);
+        rest = crate::platform::call2(0x801B_12B0, rest, combined);
     }
     restore_interrupts(was_enabled);
     old
@@ -6850,7 +6850,7 @@ pub unsafe fn os_unmask_interrupts(bits: u32) -> u32 {
     let combined = next | read_u32(WAVE38_MASK1);
     let mut rest = bits & old_combined;
     while rest != 0 {
-        rest = platform::call2(0x801B_12B0, rest, combined);
+        rest = crate::platform::call2(0x801B_12B0, rest, combined);
     }
     restore_interrupts(was_enabled);
     old
