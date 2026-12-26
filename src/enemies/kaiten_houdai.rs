@@ -555,12 +555,11 @@ pub unsafe fn call_indexed_interface_b04_80a9b280(actor: u32, slot: u32) {
 /// literal.
 pub unsafe fn kaiten_houdai_step_armed_slot_models_and_anims_80a9b310(actor: usize) {
     let kaiten = DaEnKaitenHoudai::at(actor);
-    let count = kaiten.slot_count() as usize;
 
     let mut holder = kaiten.body_models_addr() as usize;
     let mut animation = kaiten.anims_addr() as usize;
     let mut index = 0;
-    while index < count {
+    while index < kaiten.slot_count() as usize {
         if DaEnKaitenHoudai::at(actor).arr_c58(index) != 0 {
             call1(vmethod(holder, 0, 0x1C), holder as u32);
             if call1(FANM_IS_STOP, animation as u32) != 0 {

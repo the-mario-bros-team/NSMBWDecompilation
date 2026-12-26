@@ -41,7 +41,6 @@ use crate::game::bases::*;
 /// # Confidence
 /// high - both interval branches and the ratio are literal.
 pub unsafe fn normalise_u16_position_80713690(probe: usize, start: usize, target: usize) -> f64 {
-    let a = platform::read_u16(probe) as i32;
     let b = platform::read_u16(start) as i32;
     let c = platform::read_u16(target) as i32;
     let zero = platform::read_f32(crate::platform::rel(0x807C_CB80)) as f64;
@@ -50,6 +49,7 @@ pub unsafe fn normalise_u16_position_80713690(probe: usize, start: usize, target
     if b == c {
         return zero;
     }
+    let a = platform::read_u16(probe) as i32;
     if b < c {
         if b < a {
             if a < c {
@@ -97,7 +97,6 @@ pub unsafe fn normalise_u16_position_80713690(probe: usize, start: usize, target
 /// # Confidence
 /// high - both interval branches and the ratio are literal.
 pub unsafe fn normalise_i16_position_807137a0(probe: usize, start: usize, target: usize) -> f64 {
-    let a = platform::read_u16(probe) as i16 as i32;
     let b = platform::read_u16(start) as i16 as i32;
     let c = platform::read_u16(target) as i16 as i32;
     let zero = platform::read_f32(crate::platform::rel(0x807C_CB80)) as f64;
@@ -106,6 +105,7 @@ pub unsafe fn normalise_i16_position_807137a0(probe: usize, start: usize, target
     if b == c {
         return zero;
     }
+    let a = platform::read_u16(probe) as i16 as i32;
     if b < c {
         if b < a {
             if a < c {

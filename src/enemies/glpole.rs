@@ -956,15 +956,18 @@ pub unsafe fn glpole_test_vslot_e0_on_actor_or_yoshi_rider_80a68460(_actor: usiz
 /// export's `((x ^ 1) >> 1) - ((x ^ 1) & x) < 0` idiom for `x > 1`.
 pub unsafe fn glpole_capture_players_then_change_state_80a684f0(actor: usize) {
     let goal = DaEnGlpole::at(actor);
+    if goal.eligible_mask() == 0 {
+        return;
+    }
     let frames = platform::read_u32(platform::read_u32(DATA_8042A070) as usize + 4);
-    if goal.eligible_mask() == 0 || ((frames.wrapping_add(0xFFF) >> 12) as u16) == 0 {
+    if (frames.wrapping_add(0xFFF) as i32 >> 12) as i16 == 0 {
         return;
     }
 
     let stamp = call0_ret_u32(DA_PY_MNG_GET_NUM_IN_GAME);
     let flipped = stamp ^ 1;
-    // observed: the export's signed test is true exactly when `stamp > 1`.
-    if (flipped >> 1).wrapping_sub(flipped & stamp) as i32 >= 0 {
+    let half = (flipped as i32 >> 1) as u32;
+    if half.wrapping_sub(flipped & stamp) as i32 >= 0 {
         // Quick path: no entry timer, attach and retry with 30/90 frames.
         let mut bit = 1u8;
         let mut index = 0u32;

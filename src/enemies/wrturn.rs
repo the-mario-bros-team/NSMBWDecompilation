@@ -222,19 +222,15 @@ pub unsafe fn da_en_wrturn_init_s(this: usize) {
 /// semantics and the `+0x8AC` table roles are inferred from this cluster.
 pub unsafe fn da_en_wrturn_bg_update(this: usize, variation: i32) {
     let wrturn = DaEnWrturn::at(this);
-    let start_x = wrturn.grid_x() as i32;
-    let mut y = wrturn.grid_y() as i32;
-    let variant = wrturn.variant() as usize;
-    let rows = platform::read_u32(rel(TABLE_80B32C48) + variant * 4) as i32;
-    let cols = platform::read_u32(rel(TABLE_80B32C50) + variant * 4) as i32;
-    // observed: `rlwinm r22,r4,1,0,30` scales the variation into a byte offset.
-    let tile_offset = (((variation as u32) << 1) & 0x7FFF_FFFE) as usize;
-    // observed 0x80B27D58: `lhzx r7,r23,r22` - a zero-extended halfword tile id.
-    let tile = platform::read_u16(rel(TABLE_80B32C58) + tile_offset) as u32;
-    let scene = platform::read_u32(PTR_80429DD0);
-
+    let start_x = crate::rel_fill::fctiwz(wrturn.grid_x());
+    let mut y = crate::rel_fill::fctiwz(wrturn.grid_y());
+    let bound = |table: usize| {
+        let offset = wrturn.variant() << 2;
+        platform::read_u32((rel(table) as u32).wrapping_add(offset) as usize) as i32
+    };
+    let tile_addr = (rel(TABLE_80B32C58) as u32).wrapping_add((variation as u32) << 1);
     let mut row = 0;
-    while row < rows {
+    while row < bound(TABLE_80B32C48) {
         // observed 0x80B27D34/0x80B27D84: `mr r29,r31` once before the loop and
         // `mr r31,r29` after every row, so each row restarts at the same x.
         let mut x = start_x;
@@ -242,7 +238,9 @@ pub unsafe fn da_en_wrturn_bg_update(this: usize, variation: i32) {
         // for every cell.
         let neg_y = ((y as u32) & 0xFFFF).wrapping_neg();
         let mut col = 0;
-        while col < cols {
+        while col < bound(TABLE_80B32C50) {
+            let scene = platform::read_u32(PTR_80429DD0);
+            let tile = platform::read_u16(tile_addr as usize) as u32;
             let _ = call5(
                 D_BG_BG_UNIT_CHANGE,
                 scene,

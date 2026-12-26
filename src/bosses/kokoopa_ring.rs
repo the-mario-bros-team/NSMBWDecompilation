@@ -936,7 +936,7 @@ pub unsafe fn run_wendy_state_init_806b6f10(actor: usize) -> u32 {
 pub unsafe fn update_ring_holders_806b74b0(actor: usize) -> u32 {
     let interface = vmethod0(actor + DActorState::OFFSET_STATE_MGR, 0x28) as usize;
     let result = vmethod1(interface, 0x14, crate::platform::rel(0x8082_C580));
-    if (result as i32) >= 0 {
+    if result == 0 {
         let mut holder = actor + DaKokoopaRing::OFFSET_UNK_3F0;
         let mut index = 0;
         while (index as i32) < (DaKokoopaRing::at(actor as usize).record_count()) {

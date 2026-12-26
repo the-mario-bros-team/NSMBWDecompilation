@@ -517,14 +517,12 @@ pub unsafe fn da_en_puku_execute_state_lr_swim(actor: usize) {
         body.pos().x() < puku.anchor_x() + puku.unk_618()
     };
 
-    // the `changeState` slot is looked up before the tests below.
-    let switch_state = vmethod(actor, 0x60, 0xD4);
     if puku.unk_e84() == 2 && platform::in_frame(crate::platform::rel(0x80AE_7A50u32), || contact_within_96(actor)) != 0 {
         if platform::in_frame(crate::platform::rel(0x80AE_7E90u32), || player_damage_mask_hit(actor, platform::read_u8(actor + DActor::OFFSET_UNK_354 + 1) as u32)) == 0 {
-            call2(switch_state, actor as u32, crate::platform::rel(STATE_ID_LR_SRC_SWIM as u32));
+            call2(vmethod(actor, 0x60, 0xD4), actor as u32, crate::platform::rel(STATE_ID_LR_SRC_SWIM as u32));
         }
     } else if beyond {
-        call2(switch_state, actor as u32, crate::platform::rel(STATE_ID_LR_TURN_SWIM as u32));
+        call2(vmethod(actor, 0x60, 0xD4), actor as u32, crate::platform::rel(STATE_ID_LR_TURN_SWIM as u32));
     }
 
     platform::in_frame(crate::platform::rel(0x80AE_76C0u32), || arm_spin(actor));

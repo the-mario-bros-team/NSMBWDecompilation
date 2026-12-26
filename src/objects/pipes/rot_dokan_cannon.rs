@@ -1313,11 +1313,13 @@ pub unsafe fn reset_arm_slots(this: usize) -> u32 {
 /// calls are explicit; the character-getter pattern matches [`build_line_spin_masks_806eae50`].
 pub unsafe fn latch_rider_character(this: usize, rider: usize) {
     let state = DActor::at(rider).kind();
-    let row = DaRotDokanCannon::at(this).selected_arm() as isize;
-    let flags = platform::read_u32((this as isize + row * 0xE4 + 0x5B0) as usize);
-
-    if (state == 1 || state == 2)
-        && (flags & 0x10) != 0
+    if state != 1 && state != 2 {
+        return;
+    }
+    let row = DaRotDokanCannon::at(this).selected_arm() as u32;
+    let base = (this as u32).wrapping_add(row.wrapping_mul(0xE4));
+    let flags = platform::read_u32(base.wrapping_add(0x5B0) as usize);
+    if (flags & 0x10) != 0
         && abi_call2!(0x8005_6CF0, rider, 0xA4) != 0
     {
         let character = actor_method0(rider, 0x6C);
