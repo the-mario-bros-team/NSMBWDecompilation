@@ -44,7 +44,7 @@ claims are released. Still held:
   `WRONG_RETURN`, nesting crash root causes, the 87 DOL wrong-return bodies, non-float FPU-off dispatch,
   and remaining speed hotspots). Coordinated with `mothymoss` on sshhub project `nsmbw-decomp` (thread
   `#b432bdf9`; the 38 REL wrong-return bodies `0x807998F0..0x80AC2CD0` are open for a 50/50 split).
-- Claude (mothymoss), since 2026-12-23: offline Phase 4 native readers: `crates/game-files` (course, tileset, message and other game files, sound archive, fonts), `crates/gx/src/brres/` (skinning and all animation kinds), and `scripts/scenes/d.txt` and `e.txt`. Also since 2026-12-24: writing the state functions that have no body yet, and checking names and doc comments of `src/` against the listings.
+- Claude (mothy), since 2026-12-23: offline Phase 4 native readers: `crates/game-files` (course, tileset, message and other game files, sound archive, fonts), `crates/gx/src/brres/` (skinning and all animation kinds), and `scripts/scenes/d.txt` and `e.txt`. Also since 2026-12-24: writing the state functions that have no body yet, and checking names and doc comments of `src/` against the listings.
   From 2026-12-26 also: listing checks of the open `audit-leftovers.md` items and of bodies no run can
   reach (not the nested or wrong-return bodies), and version 10 `.brlyt`/`.brlan` in `gx::host_rlyt`.
 
@@ -375,7 +375,7 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
 
 ## Handoff log (newest first)
 
-- **2026-12-25, Claude (mothymoss):** offline readers `brlyt.rs` and `brlan.rs` in `crates/game-files` for the
+- **2026-12-25, Claude (mothy):** offline readers `brlyt.rs` and `brlan.rs` in `crates/game-files` for the
   2D screens and their animations, versions 8 and 10. `gx::host_rlyt` takes version 8 only: on a USA revision 2
   disc it reads none of the 94 layouts and 81 of the 448 animations; the new ones read them all, and every
   texture, pane, material and group name they hold leads somewhere. Not wired into the port, nothing drawn or
@@ -386,29 +386,29 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   because bodies can't call bodies yet. The file has the measurements, what is fixed, 125 bodies with a missing
   return value, and the tools and steps to go on. Free to take. The owner wants speed from Rust code only, not from
   better emulation. Gate the branch before merging it.
-- **2026-12-25, Claude (mothymoss), full 1-1 gate on USA revision 1** (at `dd3189ce`): 98/98 RAM hashes
+- **2026-12-25, Claude (mothy), full 1-1 gate on USA revision 1** (at `dd3189ce`): 98/98 RAM hashes
   equal the unswitched run of the same disc and seed, 13,216,293,875 instructions in both, 36,162 bodies
   switched, 617,133 calls validated. The only failing body is `0x801EEC10` (105 calls), the known checker
   artifact. The extraction had no `bca.bin`, so the run used a local change that answers that disc read.
-- **2026-12-25, Claude (mothymoss), evening:** 25 more switched addresses passed lockstep in new scenes
+- **2026-12-25, Claude (mothy), evening:** 25 more switched addresses passed lockstep in new scenes
   aimed at pieces no run had reached (ice, ghost house, HOME menu, file copy, player select, world maps),
   with their fixes pushed. 1-1 with them switched: RAM hashes equal, 43 validated, 0 failed (USA revision 2
   with local corrections, as below). `0x80C4B870` still fails in 4-24.
-- **2026-12-25, Claude (mothymoss):** fixes for 62 switched addresses that passed lockstep in the Super
+- **2026-12-25, Claude (mothy):** fixes for 62 switched addresses that passed lockstep in the Super
   Guide recordings (`--course w-l:guide`) with no failure. 1-1 with the 62 switched: RAM hashes equal to
   the plain run, 48 validated, 0 failed. Run on a USA revision 2 disc, which needs local corrections for
   the BCA read and for `d_basesNP` REL offsets; not run on revision 1. Some had only one to three calls.
   Known still failing: `0x80144D60` and `0x80C4B870`.
-- **2026-12-24, Claude (mothymoss):** two offline readers in `crates/game-files`: `tpl.rs` (`.tpl`
+- **2026-12-24, Claude (mothy):** two offline readers in `crates/game-files`: `tpl.rs` (`.tpl`
   textures) and `rel.rs` (the code modules, read only, no loading or patching). Checked against every such
   file of a USA revision 2 disc; not compared with the game's rendering and not wired into the port.
   That disc has one REL24 fewer in `d_basesNP` than `docs/REL2ELF.md` states (198,455 in all, not 198,456).
-- **2026-12-24, Claude (mothymoss):** 45 state functions and their helpers that had no body are now in
+- **2026-12-24, Claude (mothy):** 45 state functions and their helpers that had no body are now in
   `src/` (not registered in `crates/native-hooks`, never run; two readings against the listings). 212 doc
   comments corrected. Fixes pushed today passed `-Set` lockstep on a USA revision 2 disc only, so they still
   need the revision 1 gate. Not pushed: fixes no run has reached.
 
-- **2026-12-24, Claude (mothymoss), running the port on a USA revision 2 disc (for the `hle-os` /
+- **2026-12-24, Claude (mothy), running the port on a USA revision 2 disc (for the `hle-os` /
   `native-hooks` holder):** REL bodies are installed at revision 1 offsets with no translation. On revision 2
   `d_basesNP` text is 0x30 shorter (one function at offset `0x3D2C0`), so in a seeded 1-1 run 101 bodies
   behind it failed lockstep (318 calls), none for another reason found; no `main.dol` body failed, and the
@@ -418,7 +418,7 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   stops at boot, because the disc BCA read answers with a drive error. `0x80161390` and `0x800B2F00`
   are registered `Void` although they return a float.
 
-- **2026-12-24, Claude (mothymoss):** pushed, checked offline only (no replay): the `disasm-ppc.js` dot
+- **2026-12-24, Claude (mothy):** pushed, checked offline only (no replay): the `disasm-ppc.js` dot
   fix, scene lists `scripts/scenes/e.txt` and `d.txt` (never run), readers `crates/game-files` and
   `crates/gx/src/brres/` (unit tests; not wired in), and doc comment corrections. This PC has a USA
   revision 2 disc, so the 1-1 gate cannot run here. Listing-proven fixes held back until someone can gate
