@@ -14335,7 +14335,7 @@ pub unsafe fn return_0_800cfbe0() -> u32 {
 /// high - the SDA addresses, both arms and the byte mask are literal.
 pub unsafe fn toggle_global_flag_800d1190(this: usize) {
     let obj800d0fe0 = Obj800d0fe0::at(this);
-    let manager = crate::platform::read_u32(0x8042_9BDC) as usize;
+    let manager = crate::platform::read_u32(0x8042_9FDC) as usize;
     let manager_view = Obj800d1190Manager::at(manager);
     if manager_view.unk_269() != 0 {
         return;
@@ -14343,12 +14343,12 @@ pub unsafe fn toggle_global_flag_800d1190(this: usize) {
     if obj800d0fe0.unk_1c() != 0 {
         obj800d0fe0.set_unk_1c(0);
         obj800d0fe0.set_unk_1b(0);
-        crate::platform::write_u8(0x8042_9BE0, 0);
+        crate::platform::write_u8(0x8042_9FE0, 0);
         let flags = obj800d0fe0.unk_18() & 0xFE;
         obj800d0fe0.set_unk_18(flags);
     } else {
         obj800d0fe0.set_unk_1b(1);
-        crate::platform::write_u8(0x8042_9BE0, 1);
+        crate::platform::write_u8(0x8042_9FE0, 1);
     }
     obj800d0fe0.set_unk_4(0);
 }

@@ -96,7 +96,7 @@ pub unsafe fn d_enemy_mng_create_revival_ballon(_context: u32, point: usize, kin
     let mut local = crate::platform::GuestLocal::at_frame(8, [0.0f32; 3]);
     if kind == 0 {
         local[0] = read_f32(W224B_F_ZERO_6CC0);
-        local[1] = read_f32(W224B_F_ZERO_6CC4);
+        local[1] = read_f32(W224B_F_ZERO_6CC0);
     } else {
         local[0] = read_f32(point);
         local[1] = read_f32(point + 4);

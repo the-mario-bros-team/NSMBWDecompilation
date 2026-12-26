@@ -875,6 +875,10 @@ pub unsafe fn send_event_to_0x107_objects_80c4b870(mut previous: usize) {
         vcall2(object + 0x394, 0x18, (object + 0x394) as u32, crate::platform::rel(0x8082_C600));
         previous = object;
     }
+    vcall2(object + 0x394, 0x18, (object + 0x394) as u32, crate::platform::rel(0x8082_C600));
+    platform::in_frame(crate::platform::rel(0x80C4_B870u32), || {
+        send_event_to_0x107_objects_80c4b870(this, object)
+    });
 }
 
 // --- Wendy: the first five state-id factories -----------------------------

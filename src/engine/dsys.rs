@@ -8704,7 +8704,7 @@ pub unsafe fn d_wm_map_model_is_switch_anim_stop(param_1: u32) -> u32 {
 /// medium - the guards and the three comparisons are literal; the `ldexpf`
 /// prologue is the dead `f31` save.
 pub unsafe fn d_wm_map_model_is_stop_clr_anm(param_1: usize, param_2: u32) -> u32 {
-    if platform::call1(FN_80166320, (param_1 + 0x70) as u32) != 0 {
+    if platform::call2(FN_80166320, (param_1 + 0x70) as u32, param_2) != 0 {
         return 1;
     }
     let current = call_u32x2_f32_ret(FN_80166300, (param_1 + 0x70) as u32, param_2) as f64;
