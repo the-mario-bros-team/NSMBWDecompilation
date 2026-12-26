@@ -572,7 +572,7 @@ pub unsafe fn da_floor_jr_c_check_player_flag(actor: usize, slot: usize) -> u32 
 /// raw words; only the class identity is `// unknown:`.
 pub unsafe fn run_virtual_handoff_80684b10(this: usize) -> u32 {
     actor_method0(this, 0x280);
-    actor_method1(this, 0x284, this as u32);
+    actor_method0(this, 0x284);
     actor_method1(this, 0xD4, crate::platform::rel(0x8082_A8E8));
 
     // observed: the interface vtable pointer is stored at `this + 0x394`

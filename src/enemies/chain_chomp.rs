@@ -485,6 +485,8 @@ pub unsafe fn da_en_wan_wan_initialize_state_attack_end(actor: usize) {
     steps[3] = steps[2];
     steps[4] = steps[1];
     steps[5] = steps[0];
+    let table = crate::platform::GuestLocal::at_frame(8, steps);
+    let base = table.as_ptr() as u32;
 
     platform::in_frame(crate::platform::rel(0x80B1_DC00u32), || chain_chomp_blend_clip_into_holder_a_80b1dc00(
         read_f32(crate::platform::rel(ZERO)) as f64,
@@ -501,8 +503,8 @@ pub unsafe fn da_en_wan_wan_initialize_state_attack_end(actor: usize) {
     let value = magic - read_f64(crate::platform::rel(DATA_80B32648));
 
     // observed 0x80B1E768/0x80B1E778: `rlwinm r4,r3,2,0,29` + `lfsx`, no clamp.
-    let index = wanwan.mode_word() as usize;
-    let scale = f32::from_bits(steps[index]);
+    let offset = (wanwan.mode_word() as u32) << 2;
+    let scale = read_f32(base.wrapping_add(offset) as usize);
     body.speed().set_y(read_f32(crate::platform::rel(ZERO)));
     body.speed().set_z(read_f32(crate::platform::rel(ZERO)));
     wanwan.set_hop_counter(5);

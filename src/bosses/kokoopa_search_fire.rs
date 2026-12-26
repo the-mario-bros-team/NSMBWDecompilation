@@ -848,7 +848,7 @@ pub unsafe fn spawn_magicattack_st_806b96f0(actor: usize) {
 pub unsafe fn pick_random_player_slot_806b9740(_actor: usize) -> u32 {
     // observed: 0x802DCD74/0x802DCDC0 are compiler save/restore fragments.
     // The C sizes this buffer as ten words; only the first four are seeded.
-    let mut candidates = [0u32; 10];
+    let mut candidates = [0u32; 4];
     candidates[0] = platform::read_u32(crate::platform::rel(0x807C_AC40));
     candidates[1] = platform::read_u32(crate::platform::rel(0x807C_AC44));
     candidates[2] = platform::read_u32(crate::platform::rel(0x807C_AC48));
@@ -865,8 +865,10 @@ pub unsafe fn pick_random_player_slot_806b9740(_actor: usize) -> u32 {
         index += 1;
     }
 
-    let pick = abi_call1!(0x800B_2EE0, count as u32) as usize;
-    candidates[pick]
+    let slots = crate::platform::GuestLocal::at_frame(8, candidates);
+    let base = slots.as_ptr() as u32;
+    let pick = abi_call1!(0x800B_2EE0, count as u32) as u32;
+    platform::read_u32(base.wrapping_add(pick << 2) as usize)
 }
 
 /// Runs the shared release path for the `0x3D8`-byte actor.
