@@ -14510,18 +14510,18 @@ pub unsafe fn nw4r_g3d_detail_get_res_key_frame_anm_result(time: f64, track: usi
     let gqr = 0x0005_0005u32;
     let count = track_view.key_count() as u32;
     let start = track_view.start_time() as f64;
-    let last_key = track + count.wrapping_sub(1) as usize * 12 + 8;
+    let last_key = (track as u32).wrapping_add(count.wrapping_sub(1).wrapping_mul(12)).wrapping_add(8) as usize;
     let last_key_view = G3dKeyFrameKey::at(last_key);
     let last = last_key_view.unk_0() as f64;
-    if start < time {
-        if time < last {
+    if !(time <= start) {
+        if !(last <= time) {
             let (_, count_value) = psq_round(count as f32, gqr);
             let rate = track_view.rate();
-            let scaled = rate * (((time - start) * count_value as f64) as f32);
+            let scaled = rate * ((time - start) as f32 * count_value);
             let (stored, _) = psq_round(scaled, gqr);
             let guess = psq_lane(stored, gqr) as usize;
             let mut key = track + 8 + guess * 12;
-            if G3dKeyFrameKey::at(key).unk_0() as f64 <= time {
+            if !(time < G3dKeyFrameKey::at(key).unk_0() as f64) {
                 loop {
                     let next = key + 12;
                     let next_view = G3dKeyFrameKey::at(next);
@@ -14602,17 +14602,17 @@ pub unsafe fn nw4r_g3d_g3d_resanmtexpat_cpp_search_frame(time: f64, track: usize
     let gqr = 0x0005_0005u32;
     let count = track_view.key_count() as u32;
     let start = track_view.start_time() as f64;
-    let last_key = track + count.wrapping_sub(1) as usize * 8 + 8;
+    let last_key = (track as u32).wrapping_add(count.wrapping_sub(1).wrapping_mul(8)).wrapping_add(8) as usize;
     let last_key_view = G3dTexPatKey::at(last_key);
     let last = last_key_view.unk_0() as f64;
-    if start < time && time < last {
+    if !(time <= start) && !(last <= time) {
         let (_, count_value) = psq_round(count as f32, gqr);
         let rate = track_view.rate();
-        let scaled = rate * (((time - start) * count_value as f64) as f32);
+        let scaled = rate * ((time - start) as f32 * count_value);
         let (stored, _) = psq_round(scaled, gqr);
         let guess = psq_lane(stored, gqr) as usize;
         let mut key = track + 8 + guess * 8;
-        if G3dTexPatKey::at(key).unk_0() as f64 <= time {
+        if !(time < G3dTexPatKey::at(key).unk_0() as f64) {
             loop {
                 let next = key + 8;
                 let next_view = G3dTexPatKey::at(next);
@@ -14631,7 +14631,7 @@ pub unsafe fn nw4r_g3d_g3d_resanmtexpat_cpp_search_frame(time: f64, track: usize
         }
         return key;
     }
-    if start < time {
+    if !(time <= start) {
         last_key
     } else {
         track + 8

@@ -3365,7 +3365,7 @@ pub unsafe fn noop_8029d338() {}
 /// # Safety
 /// `out` must be writable for 12 bytes, `points` readable through `+0xC0` and
 /// `fallback` readable through `+0xA0`. `0x80237BA0` requires a positive
-/// length; the guard only enters it at `>= 1.1920929e-7`.
+/// length; the guard skips it only for lengths below the threshold.
 ///
 /// # Confidence
 /// medium - the loads, paired subtract, squared-length chain, epsilon compare,
@@ -3386,7 +3386,7 @@ pub unsafe fn normalise_vector_difference_8029eec0(out: usize, fallback: usize, 
     let z2 = platform::fmuls(z as f64, z as f64);
     let xy = platform::fmadds(x as f64, x as f64, y2 as f64);
     let length2 = platform::fadds(xy as f64, z2 as f64);
-    if length2 >= read_f32(0x8042_EF54) {
+    if !(length2 < read_f32(0x8042_EF54)) {
         let rsqrt = crate::platform::guest_fn!(0x8023_7BA0usize, fn(f32) -> f32);
         let scale = rsqrt(length2);
         out_view.set_x(platform::fmuls(x as f64, scale as f64));
@@ -3454,7 +3454,7 @@ pub unsafe fn normalise_vector_difference_8029efa0(out: usize, owner: usize, poi
     let z2 = platform::fmuls(z as f64, z as f64);
     let xy = platform::fmadds(x as f64, x as f64, y2 as f64);
     let length2 = platform::fadds(xy as f64, z2 as f64);
-    if length2 >= read_f32(0x8042_EF54) {
+    if !(length2 < read_f32(0x8042_EF54)) {
         let rsqrt = crate::platform::guest_fn!(0x8023_7BA0usize, fn(f32) -> f32);
         let scale = rsqrt(length2);
         out_view.set_x(platform::fmuls(x as f64, scale as f64));
@@ -3545,7 +3545,7 @@ pub unsafe fn normalise_list_direction_8029f080(out: usize, owner: usize, points
     let z2 = platform::fmuls(z as f64, z as f64);
     let xy = platform::fmadds(x as f64, x as f64, y2 as f64);
     let length2 = platform::fadds(xy as f64, z2 as f64);
-    if length2 >= read_f32(0x8042_EF54) {
+    if !(length2 < read_f32(0x8042_EF54)) {
         let rsqrt = crate::platform::guest_fn!(0x8023_7BA0usize, fn(f32) -> f32);
         let scale = rsqrt(length2);
         out_view.set_x(platform::fmuls(x as f64, scale as f64));
@@ -3678,7 +3678,7 @@ pub unsafe fn normalise_list_direction_802a5b90(out: usize, owner: usize, points
     let z2 = platform::fmuls(z as f64, z as f64);
     let xy = platform::fmadds(x as f64, x as f64, y2 as f64);
     let length2 = platform::fadds(xy as f64, z2 as f64);
-    if length2 >= read_f32(0x8042_EFF8) {
+    if !(length2 < read_f32(0x8042_EFF8)) {
         let rsqrt = crate::platform::guest_fn!(0x8023_7BA0usize, fn(f32) -> f32);
         let scale = rsqrt(length2);
         out_view.set_x(platform::fmuls(x as f64, scale as f64));

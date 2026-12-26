@@ -11671,7 +11671,7 @@ pub unsafe fn nw4r_snd_detail_basic_sound_set_ambient_info(this: usize, record: 
                 block,
                 Nw4rSndDetailBasicSound::at(this).unk_9c(),
             );
-            if count > 4 {
+            if (count as i32) > 4 {
                 count = 4;
             }
             Nw4rSndDetailBasicSound::at(this).set_unk_99(count as u8);
@@ -18251,7 +18251,8 @@ pub unsafe fn egg_matrix34f_make_identity(this: usize) {
 /// high - the comparison order and both bounds are copied from the exports.
 unsafe fn clamp_param_f32(value: f32, lower_slot: usize, upper_slot: usize) -> f32 {
     let upper = ArcUnkClampParamF32UpperSlot::at(upper_slot).unk_0();
-    if value <= upper {
+    // PPC ble tests the absence of GT, including unordered comparisons.
+    if !(value > upper) {
         let lower = ArcUnkClampParamF32LowerSlot::at(lower_slot).unk_0();
         if value < lower {
             lower
@@ -20044,7 +20045,7 @@ pub unsafe fn nw4r_snd_fx_delay_set_param(this: usize, params: usize) -> u32 {
     Nw4rSndFxDelay::at(this).set_unk_64(high);
     // The export's third argument is the raw `p[3]`, not the floored value.
     let upper_raw = values[3];
-    let first = if values[0] <= upper_raw {
+    let first = if !(values[0] > upper_raw) {
         let lower = platform::read_f32(SDA2_BASE - 0x4774);
         if values[0] < lower { lower } else { values[0] }
     } else {
@@ -20133,7 +20134,7 @@ pub unsafe fn nw4r_snd_fx_delay_dpl2_set_param(this: usize, params: usize) -> u3
     Nw4rSndFxDelayDpl2::at(this).set_unk_c8(high);
     Nw4rSndFxDelayDpl2::at(this).set_unk_68(high);
     let upper_raw = values[3];
-    let first = if values[0] <= upper_raw {
+    let first = if !(values[0] > upper_raw) {
         let lower = platform::read_f32(SDA2_BASE - 0x475C);
         if values[0] < lower { lower } else { values[0] }
     } else {
@@ -20599,14 +20600,12 @@ pub unsafe fn nw4r_lyt_unnamed_lyt_animation_cpp_get_step_curve_value(value: f64
         }
         let mid = (low + high) / 2;
         high = mid;
-        if platform::read_f32(entries + mid as usize * 8) as f64 <= value {
+        if !(value < platform::read_f32(entries + mid as usize * 8) as f64) {
             low = mid;
             high = probe;
         }
     }
-    // observed 0x802B4E98: `fsubs f1,f1,f2`, i.e. both operands are rounded to
-    // `f32` before the subtraction (the probe compares stay `f64`/`fcmpo`).
-    let delta = value as f32 - platform::read_f32(entries + probe as usize * 8);
+    let delta = (value - platform::read_f32(entries + probe as usize * 8) as f64) as f32;
     let low_bound = platform::read_f32(SDA2_802B4DF0_LOW);
     let high_bound = platform::read_f32(SDA2_802B4DF0_HIGH);
     if low_bound < delta && delta < high_bound {
@@ -21878,14 +21877,13 @@ unsafe fn clamp_score_80260000(value: u32) -> u32 {
 
 /// Clamps `value` into `low..=high` with the export's branch ordering.
 ///
-/// Host-side helper for the four voice commits. `// observed:` the export
-/// writes `if (v <= hi) { hi = v; if (v < lo) hi = lo; }`, which is exactly
-/// this ladder.
+/// The upper bound applies only on an ordered greater-than comparison.
+/// An unordered comparison continues to the lower-bound check.
 ///
 /// # Safety
 /// None; pure arithmetic.
 unsafe fn clamp_voice_80260000(value: f32, low: f32, high: f32) -> f32 {
-    if value <= high {
+    if !(value > high) {
         if value < low {
             low
         } else {
@@ -22123,7 +22121,7 @@ pub unsafe fn nw4r_snd_detail_ax_manager_get_output_volume(this: usize) -> f64 {
     let value = if (cursor as i32) < (duration as i32) {
         let low = Nw4rSndDetailAxManager::at(this).unk_1c();
         let high = Nw4rSndDetailAxManager::at(this).unk_20();
-        low + ((cursor as f32) * (high - low)) / (duration as f32)
+        low + ((cursor as i32 as f32) * (high - low)) / (duration as i32 as f32)
     } else {
         Nw4rSndDetailAxManager::at(this).unk_20()
     };
@@ -22735,7 +22733,10 @@ pub unsafe fn nw4r_snd_detail_basic_sound_fade_in(this: usize, duration: u32) {
     );
     Nw4rSndDetailBasicSound::at(this).set_unk_64(final_value);
     Nw4rSndDetailBasicSound::at(this).set_unk_68(f32::from_bits(platform::read_u32(SDA2_SOUND_FLOAT_4838)));
-    Nw4rSndDetailBasicSound::at(this).set_unk_6c((((duration as i32) as f32) * (ceiling - first)) as i32 as u32);
+    let ticks = (duration as i32 as f32) * (ceiling - first);
+    // fctiwz returns the integer indefinite value for NaN.
+    let frames = if ticks.is_nan() { i32::MIN } else { ticks as i32 };
+    Nw4rSndDetailBasicSound::at(this).set_unk_6c(frames as u32);
     Nw4rSndDetailBasicSound::at(this).set_unk_70(0);
 }
 
@@ -24246,12 +24247,12 @@ pub unsafe fn nw4r_lyt_unnamed_lyt_animation_cpp_get_hermite_curve_value(x: f64,
         return ArcUnk802b4df0Points::at(points).unk_4() as f64;
     }
     let last = ((count * 3 - 3) * 4) as usize;
-    if x < platform::read_f32(points + last) as f64 {
+    if !(x >= platform::read_f32(points + last) as f64) {
         let mut low: u32 = 0;
         let mut upper: u32 = (count - 1) as u32;
         while low != upper.wrapping_sub(1) && low != upper {
             let mid = low.wrapping_add(upper) / 2;
-            if (platform::read_f32(points + (mid as usize) * 12) as f64) < x {
+            if !(x <= platform::read_f32(points + (mid as usize) * 12) as f64) {
                 low = mid;
             } else {
                 upper = mid;
@@ -39468,11 +39469,12 @@ pub unsafe fn egg_i_scn_proc_dtor(this: usize, deleting: i32) -> usize {
     if this != 0 {
         EGGIScnProc::at(this).set_unk_8(VTABLE_80350360_F as u32);
         if EGGIScnProc::at(this).unk_0() != 0 {
-            let count = EGGIScnProc::at(this).unk_4() as u32;
             let mut index = 0u32;
-            while index < count {
-                let entry = this + index as usize * 0x0C;
+            while index < EGGIScnProc::at(this).unk_4() as u32 {
+                let offset = index * 0x0C;
+                let entry = EGGIScnProc::at(this).unk_0().wrapping_add(offset) as usize;
                 platform::call1(FN_80249AC0_F, EGGIScnProcEntry::at(entry).unk_4());
+                let entry = EGGIScnProc::at(this).unk_0().wrapping_add(offset) as usize;
                 EGGIScnProcEntry::at(entry).set_unk_4(0);
                 index += 1;
             }

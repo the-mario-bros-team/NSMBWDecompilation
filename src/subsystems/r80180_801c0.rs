@@ -1301,7 +1301,7 @@ pub unsafe fn reset_list_state_8019c920(this: u32) {
 ///   `index < [[mgr+0x5BC]+0x3C]` loop calls `0x80278780(list,index)` and
 ///   `0x8027A850(entry,0,10)`; `0x8019E9A0([0x8042A4B0],r31,1.0)`;
 ///   `0x80196150([0x8042A488],r31,1.0)`; `[this+0x34]=0`; `[this+0x30] =
-///   old & 0x7F`.
+///   old & 0xFE`.
 ///
 /// # Arguments
 /// * `this` - object whose `+0x30`/`+0x34` words are reset (r3).
@@ -1333,7 +1333,7 @@ pub unsafe fn fade_list_and_set_level_8019cc70(this: u32) {
     platform::guest_fn!(0x8019_6150, fn(u32, u32, f32))(manager, level, 1.0);
     obj8019_c920.set_unk_34(0);
     let flags = obj8019_c920.unk_30();
-    obj8019_c920.set_unk_30(flags & 0x7F);
+    obj8019_c920.set_unk_30(flags & 0xFE);
 }
 
 // ---------------------------------------------------------------------------

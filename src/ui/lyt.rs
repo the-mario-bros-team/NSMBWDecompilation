@@ -13363,14 +13363,12 @@ pub unsafe fn hbmseq_run_event(message: usize, command: usize) {
 /// [`hbmsyn_get_relative_pitch`] must be readable.
 ///
 /// # Confidence
-/// medium - the arithmetic and every store are exact; `0x802DCC4C` is modelled
-/// with Rust's saturating `as i32`, and the conversion sequence is documented
-/// in [`hbmsyn_get_relative_pitch`].
+/// high - the two single-precision multiplies feed the unsigned conversion at `0x802DCC4C`.
 pub unsafe fn hbmsyn_setup_src(record: usize) {
     let window_record_view = LytWindowRecord::at(record);
     let scale = hbmsyn_get_relative_pitch(record);
     let product = (window_record_view.unk_24() as f64 * scale) as f32;
-    let value = (read_f32(WND_F32_5F70) * product) as i32;
+    let value = call_f64_i32(FN_802DCC4C, (read_f32(WND_F32_5F70) * product) as f64);
 
     let window = window_record_view.unk_4() as usize;
     let voice_view = HbmAxVoice::at(window);
@@ -13405,13 +13403,12 @@ pub unsafe fn hbmsyn_setup_src(record: usize) {
 /// `record + 0x04` must point to a live window object.
 ///
 /// # Confidence
-/// medium - same conversion caveat as [`hbmsyn_setup_src`]; the single store and
-/// the flag OR are exact.
+/// high - the two single-precision multiplies feed the unsigned conversion at `0x802DCC4C`.
 pub unsafe fn hbmsyn_update_src(record: usize) {
     let window_record = LytWindowRecord::at(record);
     let scale = hbmsyn_get_relative_pitch(record);
     let product = (window_record.unk_24() as f64 * scale) as f32;
-    let value = (read_f32(WND_F32_5F70) * product) as i32;
+    let value = call_f64_i32(FN_802DCC4C, (read_f32(WND_F32_5F70) * product) as f64);
 
     let window = window_record.unk_4() as usize;
     let window_fields = UirLytWindow2::at(window);
@@ -13559,7 +13556,7 @@ pub unsafe fn hbmsyn_setup_pcm16(record: usize) {
 
     if glyph_ref.unk_8().wrapping_add(glyph_ref.unk_c()) == 0 {
         window_record.set_unk_20(0);
-        let length = glyph_ref.unk_8();
+        let length = read_u32(window_record.unk_18() as usize + 0x08);
         let base = read_u32(window_record.unk_8() as usize + 0x1C)
             .wrapping_add(read_u32(window_record.unk_18() as usize + 0x04));
 
@@ -13635,7 +13632,7 @@ pub unsafe fn hbmsyn_setup_pcm8(record: usize) {
 
     if glyph_ref.unk_8().wrapping_add(glyph_ref.unk_c()) == 0 {
         window_record.set_unk_20(0);
-        let length = glyph_ref.unk_8();
+        let length = read_u32(window_record.unk_18() as usize + 0x08);
         let base = read_u32(window_record.unk_8() as usize + 0x20)
             .wrapping_add(read_u32(window_record.unk_18() as usize + 0x04));
 

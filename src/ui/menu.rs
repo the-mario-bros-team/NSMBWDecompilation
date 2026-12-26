@@ -1362,14 +1362,14 @@ pub unsafe fn menu_reset_player_animations(this: usize) {
 /// high - the search and snap thresholds are reproduced from the C; the
 /// `u16` offsets use the same `float*` pointer arithmetic.
 pub unsafe fn dialog_keyframe_lookup_u16(value: f64, table: usize, count: i32) -> u16 {
-    let first = platform::read_f32(table);
-    if count == 1 || value <= first as f64 {
+    if count == 1 || value <= platform::read_f32(table) as f64 {
         return platform::read_u16((table as isize + 4) as usize);
     }
 
-    let last_time_addr = (table as isize + (count as isize * 2 - 2) * 4) as usize;
+    let end = (table as u32).wrapping_add((count as u32) << 3);
+    let last_time_addr = end.wrapping_sub(8) as usize;
     if platform::read_f32(last_time_addr) as f64 <= value {
-        let last_value_addr = (table as isize + (count as isize * 2 - 1) * 4) as usize;
+        let last_value_addr = end.wrapping_sub(4) as usize;
         return platform::read_u16(last_value_addr);
     }
 
@@ -1385,7 +1385,7 @@ pub unsafe fn dialog_keyframe_lookup_u16(value: f64, table: usize, count: i32) -
 
         // observed: compare `table[mid * 2]` with the requested time.
         let mid_addr = (table as isize + (mid as isize * 2) * 4) as usize;
-        if platform::read_f32(mid_addr) as f64 <= value {
+        if !(value < platform::read_f32(mid_addr) as f64) {
             low = mid;
         } else {
             high = mid;

@@ -7703,7 +7703,7 @@ pub unsafe fn advance_linear_segment_800d75a0(
     if target >= end {
         let value = platform::fadds(
             platform::read_f32(out as usize) as f64,
-            platform::fmuls(scale as f64, limit as f64) as f64,
+            platform::fmuls(scale as f64, limit as f32 as f64) as f64,
         );
         platform::write_f32(out as usize, value);
         platform::write_u32(cursor as usize, end);
@@ -7714,7 +7714,7 @@ pub unsafe fn advance_linear_segment_800d75a0(
         base_view.set_remaining(limit.wrapping_sub(delta));
         let value = platform::fadds(
             platform::read_f32(out as usize) as f64,
-            platform::fmuls(scale as f64, delta as f64) as f64,
+            platform::fmuls(scale as f64, delta as f32 as f64) as f64,
         );
         base_view.set_value(value);
         1
@@ -7777,13 +7777,13 @@ pub unsafe fn advance_quadratic_segment_800d7650(
     let half = platform::read_f32(0x8042_CAF8);
     let linear = platform::fsubs(
         b as f64,
-        platform::fmuls(a as f64, delta as f64) as f64,
+        platform::fmuls(a as f64, delta as f32 as f64) as f64,
     );
     base_view.set_unk_60(linear);
     base_view.set_unk_64(limit.wrapping_sub(delta));
 
-    let slope = platform::fmuls(b as f64, delta as f64);
-    let curve = platform::fmuls(delta as f64, platform::fmuls(a as f64, delta as f64) as f64);
+    let slope = platform::fmuls(b as f64, delta as f32 as f64);
+    let curve = platform::fmuls(delta as f32 as f64, platform::fmuls(a as f64, delta as f32 as f64) as f64);
     let drop = platform::fmuls(half as f64, curve as f64);
     let offset = platform::fsubs(slope as f64, drop as f64);
     let value = platform::fadds(
@@ -14507,7 +14507,7 @@ pub unsafe fn step_timed_value_800d7720(this: usize, out: usize, clock: usize, n
 /// high - the rate arithmetic, the two reset words and the slot call are literal.
 pub unsafe fn pos_go_and_come_exe_frm_execute_state_accel(this: usize) -> u32 {
     let obj800d75a0 = Obj800d75a0::at(this);
-    let entry = this + (obj800d75a0.unk_74() as usize & 0x0F) * 16;
+    let entry = this + obj800d75a0.unk_74() as usize * 16;
     let entry_view = Obj800d75a0Record::at(entry);
     let count = obj800d75a0.remaining().wrapping_sub(1);
     let rate = crate::platform::fadds(
@@ -14583,7 +14583,7 @@ pub unsafe fn pos_go_and_come_exe_frm_execute_state_move(this: usize) -> u32 {
 /// high - the subtraction, the count and the slot call are literal.
 pub unsafe fn pos_go_and_come_exe_frm_execute_state_decel(this: usize) -> u32 {
     let obj800d75a0 = Obj800d75a0::at(this);
-    let entry = this + (obj800d75a0.unk_74() as usize & 0x0F) * 16;
+    let entry = this + obj800d75a0.unk_74() as usize * 16;
     let entry_view = Obj800d75a0Record::at(entry);
     let count = obj800d75a0.remaining().wrapping_sub(1);
     let rate = crate::platform::fsubs(
@@ -14619,7 +14619,7 @@ pub unsafe fn pos_go_and_come_exe_frm_execute_state_decel(this: usize) -> u32 {
 /// high - the two stores and the entry addressing are literal.
 pub unsafe fn pos_go_and_come_exe_frm_initialize_state_wait(this: usize) {
     let obj800d75a0 = Obj800d75a0::at(this);
-    let entry = this + (obj800d75a0.unk_74() as usize & 0x0F) * 16;
+    let entry = this + obj800d75a0.unk_74() as usize * 16;
     let entry_view = Obj800d75a0Record::at(entry);
     obj800d75a0.set_rate(0.0);
     obj800d75a0.set_value(entry_view.unk_3c());
