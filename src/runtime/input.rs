@@ -2512,7 +2512,8 @@ pub unsafe fn wpad_calc_controller_data(channel: u32) {
             } else {
                 now.wrapping_sub(last) / period
             };
-            if (mode as u32).wrapping_mul(0x3C) < elapsed as u32 {
+            // observed 0x801DEAB0 `cmp r4,r0`: the low quotient word is compared signed.
+            if (mode as i32).wrapping_mul(0x3C) < elapsed as u32 as i32 {
                 let token = disable_interrupts();
                 let link = WPADControlBlock::at(control).unk_8bc();
                 restore_interrupts(token);
