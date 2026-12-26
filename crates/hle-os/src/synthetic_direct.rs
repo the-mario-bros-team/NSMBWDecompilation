@@ -204,6 +204,59 @@ unsafe fn unexpected_mask_adapter(
 }
 
 #[test]
+fn fp_off_memcpy_requires_opt_in_and_no_interior_hook() {
+    let fixture = DiscFixture::new();
+    let mut system = direct(&fixture, "direct-copy", unexpected_mask_adapter);
+    let pc = MEMCPY.0;
+    system.register_native(pc, unexpected_mask_adapter);
+    for &(offset, words) in integer_copy::INTEGER_CODE {
+        for (i, &word) in words.iter().enumerate() {
+            system
+                .mem
+                .write_u32(pc + (offset + 4 * i) as u32, word)
+                .unwrap();
+        }
+    }
+    system.cpu.pc = pc;
+    system.cpu.lr = PARK;
+    system.cpu.msr = 0x1030;
+    system.cpu.gpr[3..6].copy_from_slice(&[STATE, STATE + 32, 4]);
+    system.slices.borrow_mut().end = system.cpu.cycles + SLICE;
+    system.mem.write_u32(STATE, 0).unwrap();
+    system.mem.write_u32(STATE + 32, 0x1234_5678).unwrap();
+    assert!(!system.run_native(pc));
+    system.direct.integer_leaves = true;
+    assert!(system.run_native(pc));
+    assert_eq!(system.mem.read_u32(STATE), Ok(0x1234_5678));
+    assert_eq!(system.cpu.pc, PARK);
+    assert_eq!(system.direct.calls, 1);
+    system.cpu.pc = pc;
+    system.register_native(pc + 4, unexpected_mask_adapter);
+    assert!(!system.run_native(pc));
+}
+
+#[test]
+fn fp_off_balanced_pairs_require_ee_clear() {
+    let direct = Direct {
+        integer_leaves: true,
+        ..Direct::default()
+    };
+    for pc in [
+        0x8022_5eb0,
+        0x8022_60c0,
+        0x801b_4b70,
+        0x801b_4bb0,
+        0x801f_3530,
+    ] {
+        assert!(!direct.needs_fpu_restore(pc, 0));
+        assert!(direct.needs_fpu_restore(pc, MSR_EE));
+    }
+    for pc in [0x801b_1160, 0x801b_1180, 0x801f_8670, MEMCPY.0] {
+        assert!(direct.needs_fpu_restore(pc, 0));
+    }
+}
+
+#[test]
 fn fp_off_interrupt_masks_match_guest_and_pending_polls() {
     let fixture = DiscFixture::new();
     let mut system = direct(&fixture, "direct-mask", unexpected_mask_adapter);

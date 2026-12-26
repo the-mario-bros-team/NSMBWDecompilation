@@ -64,8 +64,8 @@ USA rev 1 lockstep gate (`scripts/rust-gate.ps1`, 9,700 frames):
 
 In nested direct mode, add `NSMBW_RUST_BODIES_FP_LEAVES=1` to try the E1 integer bodies.
 The default is off. With EE set, the normal FPU-unavailable exception still restores this thread's
-registers. With EE clear, the integer table in `crates/hle-os/src/fp_off.rs` and the three checked
-interrupt operations below can bypass the FP check. REL entries are section 1 offsets by module,
+registers. With EE clear, the integer table in `crates/hle-os/src/fp_off.rs`, checked interrupt
+operations and integer memcpy paths can bypass the FP check. REL entries are section 1 offsets by module,
 resolved at registration. Thread, startup,
 special-hook and disabled-body checks still apply. Never force MSR_FP here.
 
@@ -88,7 +88,20 @@ the Rust interrupt-mask operation instead of calling guest MSR helpers. It prese
 volatile registers, the return address and the 5, 7 or 8 elapsed cycles. If a scheduler poll
 could fall anywhere in the function, including its return, the original runs. Otherwise a
 pending external interrupt or decrementer remains pending until the normal branch poll.
-This does not admit the callers `__iosAlloc` or `iosFree` as integer leaves.
+
+For the hooks at `970ed8b6`, the checker also admits 62 DOL callers including `__iosAlloc`,
+`iosFree`, both scheduler operations and `WUDGetStatus` (7,951 entries total). Each executes
+one Disable and one Restore. No branch can bypass or repeat either call, and r3 carries the
+original EE value unchanged between them. The Rust check follows the saved mask through the
+reviewed SDK calls or OS wrappers. These callers cannot qualify further callers. They account
+for 592,284 skips in the earlier non-nested profile.
+
+`memcpy` stays out of the table. The direct E1 helper checks the live integer instructions and
+accepts equal pointers, lengths below 128, or pointers with different low three bits. All other
+copies reach floating loads. Nonempty transfers require disjoint RAM ranges and an untracked
+destination outside the routine. The helper computes volatile registers, CR, CTR and cycles
+before committing, and declines if a slice would expire through the final return. The separate
+`NSMBW_RUST_MEMCPY` experiment owns its special hook when enabled.
 
 The earlier **non-nested** profile counted 2,608,719 of 10,218,872 skips at 57 eligible DOL addresses
 (previous eight alone, 1,510,722). It recorded no REL skips. Caller and callee counts can overlap.
