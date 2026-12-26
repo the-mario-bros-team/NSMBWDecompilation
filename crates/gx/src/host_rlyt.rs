@@ -15,8 +15,12 @@
 //!   them: see [PictureLayout::omit_text].
 //! * Pane flag bit 2 (wide-screen location adjustment) is ignored, so panes
 //!   sit where they do with that adjustment off.
-//! * Textured materials without TEV stages use the library's default combiner:
-//!   C0 to C1 by texture, then times vertex color.
+//! * Null and bounding panes may have a negative size, which nothing here uses.
+//! * Materials may have several texture maps and coordinates, any texture
+//!   rotation, any direct TEV stages, and the library's default combiners when
+//!   they author none (see `program.rs`).
+//! * Clips may animate several materials, each in several ways, including
+//!   texture rotation, every TEV register, and the materials of windows.
 
 use crate::host_layout::{
     AffinePane, CornerPaneQuad, CornerQuad, PaneDrawError, PaneQuad, Quad, Viewport,
@@ -28,8 +32,10 @@ use std::collections::{btree_map::Entry, BTreeMap, BTreeSet};
 use std::ops::Range;
 
 mod animation;
+mod program;
 mod text;
 pub use animation::{AnimationFrame, PictureAnimation};
+use program::Program;
 pub use text::{parse_text_panes, TextPaneMetadata};
 
 const MATERIAL_HEADER_BYTES: usize = 64;
@@ -45,6 +51,9 @@ const RESOURCE_QUAD_CORNERS: [usize; 4] = [0, 1, 3, 2];
 const TEV_COLOR_COMPONENTS: [(usize, u32); 4] = [(0, 0), (1, 12), (1, 0), (0, 12)];
 
 type TextureTransform = [[f32; 3]; 2];
+
+/// Texture coordinates GX can generate, and a [crate::Vertex] can hold.
+const MAX_TEXGENS: usize = 8;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Error {
@@ -138,9 +147,9 @@ pub struct LoadedPicturePattern {
     pub(crate) pattern: BoundTexturePattern,
 }
 
+/// The uploaded images of a pattern clip, in the order of its name table.
 pub(crate) struct BoundTexturePattern {
-    material: u16,
-    ids: Range<u32>,
+    images: Vec<TextureBinding>,
 }
 
 pub(crate) struct PictureFrame<'a> {
@@ -176,9 +185,9 @@ struct ModulateMaterial {
     c1: Option<[u32; 2]>,
     konst: Option<KonstModulation>,
     two_stage: bool,
-    /// Register C0 of a material without authored TEV stages, which draws
-    /// with the library's default combiner from C0 to C1.
-    default_tev_c0: Option<[u32; 2]>,
+    /// The whole texture and combiner state of a version 10 material, in place
+    /// of `c1`, `konst`, `two_stage` and `swap_selectors`.
+    program: Option<Program>,
     authored_register_color: bool,
     register_color: Option<RegisterColor>,
     swap_tables: [u8; 4],
@@ -222,11 +231,15 @@ impl KonstModulation {
         if !reads_rgb && self.alpha != Some(replicated) {
             return false;
         }
-        let (word, shift) = TEV_COLOR_COMPONENTS[usize::from(component)];
-        let packed = &mut self.registers[usize::from(register) * 2 + word];
-        *packed = (*packed & !(0xff << shift)) | (u32::from(value) << shift);
+        set_konst_channel(&mut self.registers, channel, value);
         true
     }
+}
+
+fn set_konst_channel(registers: &mut [u32; 8], channel: u8, value: u8) {
+    let (word, shift) = TEV_COLOR_COMPONENTS[usize::from(channel % 4)];
+    let packed = &mut registers[usize::from(channel / 4) * 2 + word];
+    *packed = (*packed & !(0xff << shift)) | (u32::from(value) << shift);
 }
 
 #[derive(Clone, Copy)]
@@ -255,6 +268,40 @@ struct MaterialTexture {
 struct TextureSrt {
     elements: [f32; 5],
     rows: TextureTransform,
+}
+
+/// The texture coordinates a material generates from the authored set. None
+/// passes the authored coordinates on.
+#[derive(Clone, Copy)]
+struct TexGens {
+    count: usize,
+    rows: [Option<TextureTransform>; MAX_TEXGENS],
+}
+
+impl TexGens {
+    fn single(rows: Option<TextureTransform>) -> Self {
+        let mut texgens = Self {
+            count: 1,
+            rows: [None; MAX_TEXGENS],
+        };
+        texgens.rows[0] = rows;
+        texgens
+    }
+
+    /// Whether the material takes the authored coordinates as they are.
+    fn passes_through(&self) -> bool {
+        self.count <= 1 && self.rows[0].is_none()
+    }
+
+    fn apply(&self, uv: [[f32; 2]; 4]) -> ([[f32; 2]; 4], Vec<[[f32; 2]; 4]>) {
+        let further = self.rows[..self.count].iter().skip(1);
+        (
+            transform_texture_coords(uv, self.rows[0]),
+            further
+                .map(|&rows| transform_texture_coords(uv, rows))
+                .collect(),
+        )
+    }
 }
 
 #[derive(Default)]
@@ -322,6 +369,8 @@ struct Window {
     inflation: [f32; 4],
     // Always stored in clockwise paint order starting at the top left.
     frames: Vec<WindowFrame>,
+    /// Frames in the resource, each with a material instance of its own.
+    authored_frames: usize,
 }
 
 #[derive(Clone, Copy)]
@@ -385,7 +434,7 @@ struct BoundFrame<'a> {
     register_color: Option<RegisterColor>,
     size: [f32; 2],
     orientation: FrameOrientation,
-    uv_transform: Option<TextureTransform>,
+    texgens: TexGens,
 }
 
 impl WindowFrame {
@@ -393,9 +442,12 @@ impl WindowFrame {
         self,
         layout: &PictureLayout,
         materials: &'a [Material],
+        animated: &'a BTreeMap<u16, AnimatedMaterial>,
     ) -> Result<BoundFrame<'a>, Error> {
         let index = self.material;
         let (material, recipe) = layout.material_for_draw(materials, index)?;
+        let state = animated.get(&index);
+        let material = state.map_or(material, |state| &state.material);
         let size = material.shading.0[sh::TEX_SIZE];
         let (width, height) = (size & 0xffff, size >> 16);
         if material.shading.0[sh::TEX] == NO_TEXTURE
@@ -406,13 +458,16 @@ impl WindowFrame {
         }
         Ok(BoundFrame {
             material,
-            register_color: recipe.and_then(|recipe| recipe.register_color),
+            register_color: match state {
+                Some(state) => state.register_color,
+                None => recipe.and_then(|recipe| recipe.register_color),
+            },
             size: [width as f32, height as f32],
             orientation: self.orientation,
-            uv_transform: recipe
-                .and_then(|recipe| recipe.source.texture())
-                .and_then(|texture| texture.srt)
-                .map(|srt| srt.rows),
+            texgens: match state {
+                Some(state) => state.texgens,
+                None => material_texgens(recipe),
+            },
         })
     }
 }
@@ -425,6 +480,20 @@ pub struct PictureLayout {
     materials: Vec<Result<ModulateMaterial, Error>>,
     textures: TextureDirectory,
     omit_text: bool,
+    v10: bool,
+    /// Materials that only text panes use.
+    text_materials: BTreeSet<u16>,
+}
+
+/// One material at a clip's frame.
+struct AnimatedMaterial {
+    material: Material,
+    register_color: Option<RegisterColor>,
+    texgens: TexGens,
+}
+
+fn material_texgens(recipe: Option<&ModulateMaterial>) -> TexGens {
+    recipe.map_or(TexGens::single(None), ModulateMaterial::texgens)
 }
 
 /// The two layout and animation versions the game ships.
@@ -584,8 +653,11 @@ impl PictureLayout {
                 text_materials.remove(&frame.material);
             }
         }
-        for index in text_materials {
-            materials[usize::from(index)] = Ok(ModulateMaterial::undrawn());
+        for &index in &text_materials {
+            let recipe = &mut materials[usize::from(index)];
+            if recipe.is_err() {
+                *recipe = Ok(ModulateMaterial::undrawn());
+            }
         }
         Ok(Self {
             logical_size,
@@ -595,6 +667,8 @@ impl PictureLayout {
             materials,
             textures: textures.unwrap_or_default(),
             omit_text: false,
+            v10,
+            text_materials,
         })
     }
 
@@ -632,7 +706,8 @@ impl PictureLayout {
             .iter()
             .map(|recipe| {
                 let recipe = (*recipe)?;
-                let bound = if let Some(input) = recipe.source.texture() {
+                let mut inputs = Vec::new();
+                for input in recipe.textures() {
                     let index = input.slot;
                     let name = self.texture_name(index, recipe.offset)?;
                     if input.uses_mips() {
@@ -648,11 +723,9 @@ impl PictureLayout {
                     {
                         return Err(Error::InvalidTextureBinding(index));
                     }
-                    Some((bound, 0))
-                } else {
-                    None
-                };
-                Ok(recipe.bind(bound, raster))
+                    inputs.push((bound, 0));
+                }
+                Ok(recipe.bind(&inputs, raster))
             })
             .collect()
     }
@@ -722,7 +795,7 @@ impl PictureLayout {
         let mut recipes = Vec::with_capacity(self.materials.len());
         for recipe in &self.materials {
             let recipe = (*recipe)?;
-            if let Some(input) = recipe.source.texture() {
+            for input in recipe.textures() {
                 let slot = input.slot;
                 let image = match images.entry(slot) {
                     Entry::Occupied(entry) => entry.into_mut(),
@@ -800,43 +873,13 @@ impl PictureLayout {
         let samples = sample
             .map(|sample| sample.animation.sample(sample.frame, &self.panes))
             .transpose()?;
-        let sampled_texture = sample
-            .map(|sample| {
-                sample
-                    .animation
-                    .sample_texture_transform(sample.frame, self)
-            })
-            .transpose()?
-            .flatten();
-        let mut material_override =
-            match sample.and_then(|sample| sample.animation.pattern_index(sample.frame)) {
-                Some(index) => {
-                    let pattern = animation
-                        .and_then(|frame| frame.pattern)
-                        .ok_or(Error::UnboundAnimationPattern)?;
-                    let id = pattern.ids.start + u32::from(index);
-                    debug_assert!(pattern.ids.contains(&id));
-                    let mut material = materials[usize::from(pattern.material)];
-                    material.shading.0[sh::TEX] = id;
-                    Some((pattern.material, material))
-                }
-                None => None,
-            };
-        let sampled_color = sample
-            .map(|sample| sample.animation.sample_material_color(sample.frame, self))
-            .transpose()?
-            .flatten();
-        if let Some(color) = sampled_color {
-            let (material, _) = self.material_for_draw(materials, color.material)?;
-            let mut material = *material;
-            if let Some(c1) = color.c1 {
-                material.shading.0[sh::TEV_COLOR + 4..sh::TEV_COLOR + 6].copy_from_slice(&c1);
+        let animated = match sample {
+            Some(sample) => {
+                let pattern = animation.and_then(|frame| frame.pattern);
+                self.animated_materials(sample, pattern, materials)?
             }
-            if let Some(konst) = color.konst {
-                material.shading.0[sh::TEV_KONST..sh::TEV_KONST + 8].copy_from_slice(&konst);
-            }
-            material_override = Some((color.material, material));
-        }
+            None => BTreeMap::new(),
+        };
         let mut samples = samples.iter().flatten();
         let mut panes = Vec::with_capacity(self.panes.len());
         let mut descendant_opacity = Vec::<(f32, bool)>::with_capacity(self.panes.len());
@@ -899,14 +942,16 @@ impl PictureLayout {
                     }
                 };
                 let (material, recipe) = self.material_for_draw(materials, picture.material)?;
-                let material = match &material_override {
-                    Some((index, replacement)) if *index == picture.material => replacement,
-                    _ => material,
-                };
+                let state = animated.get(&picture.material);
+                let material = state.map_or(material, |state| &state.material);
                 let source = recipe.map(|recipe| recipe.source);
-                let register_color = match sampled_color {
-                    Some(color) if color.material == picture.material => color.register_color,
-                    _ => recipe.and_then(|recipe| recipe.register_color),
+                let register_color = match state {
+                    Some(state) => state.register_color,
+                    None => recipe.and_then(|recipe| recipe.register_color),
+                };
+                let texgens = match state {
+                    Some(state) => state.texgens,
+                    None => material_texgens(recipe),
                 };
                 let words = &material.shading.0;
                 if picture.uv.is_none()
@@ -923,13 +968,6 @@ impl PictureLayout {
                 let uv = picture.uv.unwrap_or_default();
                 let [[u0, v0], [u1, top], [right, bottom], [left, v1]] = uv;
                 let untextured = matches!(source, Some(MaterialSource::VertexOffset));
-                let uv_transform = match sampled_texture {
-                    Some((index, rows)) if index == picture.material => Some(rows),
-                    _ => source
-                        .and_then(MaterialSource::texture)
-                        .and_then(|texture| texture.srt)
-                        .map(|srt| srt.rows),
-                };
                 let mut colors = picture.color;
                 if let Some(overrides) = animated_colors {
                     for (corner, values) in colors.iter_mut().zip(overrides) {
@@ -945,7 +983,7 @@ impl PictureLayout {
                     && animated_colors.is_none()
                     && !inherited_byte_opacity
                     && !untextured
-                    && uv_transform.is_none()
+                    && texgens.passes_through()
                     && register_color.is_none()
                     && rectangular
                     && colors == [color; 4]
@@ -970,16 +1008,24 @@ impl PictureLayout {
                     let global_alpha = (f32::from(alpha) * inherited) as u8;
                     let mut bounds = bounds;
                     if let Some(window) = &picture.window {
-                        (bounds, frame) =
-                            window.quads(bounds[0], size, self, materials, depth, global_alpha)?;
+                        (bounds, frame) = window.quads(
+                            bounds[0],
+                            size,
+                            self,
+                            (materials, &animated),
+                            depth,
+                            global_alpha,
+                        )?;
                     }
                     let color = colors.map(|rgba| scaled_color(rgba, register_color, global_alpha));
+                    let (uv, more_uv) = texgens.apply(uv);
                     (
                         None,
                         Some(CornerPaneQuad {
                             quad: CornerQuad {
                                 bounds,
-                                uv: transform_texture_coords(uv, uv_transform),
+                                uv,
+                                more_uv,
                                 color,
                                 depth,
                             },
@@ -1018,6 +1064,48 @@ impl PictureLayout {
             )
             .map_err(Error::Draw)
     }
+
+    /// Applies a clip's material tracks to the materials they name.
+    fn animated_materials(
+        &self,
+        sample: AnimationFrame<'_>,
+        pattern: Option<&BoundTexturePattern>,
+        materials: &[Material],
+    ) -> Result<BTreeMap<u16, AnimatedMaterial>, Error> {
+        if pattern.is_none() && !sample.animation.pattern_names().is_empty() {
+            return Err(Error::UnboundAnimationPattern);
+        }
+        let mut animated = BTreeMap::new();
+        for sample in sample.animation.sample_materials(sample.frame, self)? {
+            let (material, recipe) = self.material_for_draw(materials, sample.material)?;
+            let mut material = *material;
+            let words = &mut material.shading.0;
+            for (index, color) in sample.colors.iter().enumerate() {
+                if let Some(color) = color {
+                    let at = sh::TEV_COLOR + 2 + index * 2;
+                    words[at..at + 2].copy_from_slice(color);
+                }
+            }
+            if let Some(konst) = sample.konst {
+                words[sh::TEV_KONST..sh::TEV_KONST + 8].copy_from_slice(&konst);
+            }
+            if let Some(pattern) = pattern.filter(|_| !sample.images.is_empty()) {
+                for &(map, index) in &sample.images {
+                    let image = pattern.images[usize::from(index)];
+                    words[sh::TEX + usize::from(map)] = image.id;
+                    words[sh::TEX_SIZE + usize::from(map)] = size_word(image);
+                }
+                program::update_coordinate_scales(words);
+            }
+            let state = AnimatedMaterial {
+                material,
+                register_color: sample.register_color,
+                texgens: sample.texgens.unwrap_or_else(|| material_texgens(recipe)),
+            };
+            animated.insert(sample.material, state);
+        }
+        Ok(animated)
+    }
 }
 
 impl Window {
@@ -1026,14 +1114,14 @@ impl Window {
         [x, y]: [f32; 2],
         [width, height]: [f32; 2],
         layout: &PictureLayout,
-        materials: &'a [Material],
+        (materials, animated): (&'a [Material], &'a BTreeMap<u16, AnimatedMaterial>),
         depth: f32,
         alpha: u8,
     ) -> Result<([[f32; 2]; 2], Vec<CornerPaneQuad<'a>>), Error> {
         let frames = self
             .frames
             .iter()
-            .map(|frame| frame.bind(layout, materials))
+            .map(|frame| frame.bind(layout, materials, animated))
             .collect::<Result<Vec<_>, _>>()?;
         let eight_frames = frames.len() == 8;
         let [[left_w, top_h], [right_w, bottom_h]] = if frames.is_empty() {
@@ -1097,18 +1185,20 @@ impl Window {
         let quads = frame_rects
             .iter()
             .zip(frames)
-            .map(|(&([x, y], [w, h], anchor), frame)| CornerPaneQuad {
-                quad: CornerQuad {
-                    bounds: [[x, y], [x + w, y + h]],
-                    uv: transform_texture_coords(
-                        frame.orientation.texcoords(anchor, [w, h], frame.size),
-                        frame.uv_transform,
-                    ),
-                    color: [scaled_color([255; 4], frame.register_color, alpha); 4],
-                    depth,
-                },
-                shading: &frame.material.shading,
-                raster: frame.material.raster,
+            .map(|(&([x, y], [w, h], anchor), frame)| {
+                let uv = frame.orientation.texcoords(anchor, [w, h], frame.size);
+                let (uv, more_uv) = frame.texgens.apply(uv);
+                CornerPaneQuad {
+                    quad: CornerQuad {
+                        bounds: [[x, y], [x + w, y + h]],
+                        uv,
+                        more_uv,
+                        color: [scaled_color([255; 4], frame.register_color, alpha); 4],
+                        depth,
+                    },
+                    shading: &frame.material.shading,
+                    raster: frame.material.raster,
+                }
             })
             .collect();
         Ok((content_bounds, quads))
@@ -1148,14 +1238,12 @@ fn texture_resource_directory(resource_root: &[u8]) -> Vec<u8> {
 }
 
 pub(crate) struct PatternRecipe<Bytes> {
-    material: u16,
     images: Vec<TplImage<Bytes>>,
 }
 
 impl PatternRecipe<&[u8]> {
     pub(crate) fn into_owned(self) -> PatternRecipe<Vec<u8>> {
         PatternRecipe {
-            material: self.material,
             images: self.images.into_iter().map(TplImage::into_owned).collect(),
         }
     }
@@ -1185,15 +1273,25 @@ impl<'a> TplRecipe<&'a [u8]> {
         archive: &u8_archive::Archive<'a>,
         resource_root: &[u8],
     ) -> Result<PatternRecipe<&'a [u8]>, Error> {
-        let (material, name) = animation.pattern_binding(layout)?;
-        let unsupported = Error::UnsupportedAnimationMaterial(name);
-        let input = self.recipes[usize::from(material)]
-            .source
-            .texture()
-            .ok_or(unsupported)?;
-        let base = &self.images[&input.slot];
-        if input.uses_mips() || base.level_count != 1 || !texture::is_direct(base.format) {
-            return Err(unsupported);
+        // Version 8 swaps between direct images of one size. Version 10 takes
+        // the size and format of each image, as the library does.
+        let mut size = None;
+        for (material, name) in animation.pattern_bindings(layout)? {
+            let unsupported = Error::UnsupportedAnimationMaterial(name);
+            let recipe = &self.recipes[usize::from(material)];
+            for input in recipe.textures() {
+                let base = &self.images[&input.slot];
+                if input.uses_mips()
+                    || base.level_count != 1
+                    || (!layout.v10 && !texture::is_direct(base.format))
+                {
+                    return Err(unsupported);
+                }
+                size = Some((base.width, base.height));
+            }
+            if recipe.textures().is_empty() {
+                return Err(unsupported);
+            }
         }
         let timg = texture_resource_directory(resource_root);
         let images = animation
@@ -1208,15 +1306,16 @@ impl<'a> TplRecipe<&'a [u8]> {
                     .ok_or(Error::MissingPatternTexture(index))?;
                 let image = TplImage::parse(bytes, index)?;
                 if image.level_count != 1
-                    || !texture::is_direct(image.format)
-                    || (image.width, image.height) != (base.width, base.height)
+                    || (!layout.v10
+                        && (!texture::is_direct(image.format)
+                            || size != Some((image.width, image.height))))
                 {
                     return Err(Error::UnsupportedPatternTexture(index));
                 }
                 Ok(image)
             })
             .collect::<Result<_, _>>()?;
-        Ok(PatternRecipe { material, images })
+        Ok(PatternRecipe { images })
     }
 }
 
@@ -1238,21 +1337,16 @@ impl<Bytes: AsRef<[u8]>> TplRecipe<Bytes> {
         animation: PictureAnimation,
         pattern: PatternRecipe<Bytes>,
     ) -> Result<LoadedPicturePattern, Error> {
-        let count = pattern.images.len() as u32;
-        let materials = self.upload_images(gpu, raster, pattern.images)?;
-        let end = materials.ids.end;
+        let (materials, images) = self.upload_images(gpu, raster, pattern.images)?;
         Ok(LoadedPicturePattern {
             layout: materials.lease(gpu, layout),
             animation,
-            pattern: BoundTexturePattern {
-                material: pattern.material,
-                ids: end - count..end,
-            },
+            pattern: BoundTexturePattern { images },
         })
     }
 
     pub(crate) fn upload(self, gpu: &mut Gpu, raster: Raster) -> Result<TplMaterials, Error> {
-        self.upload_images(gpu, raster, Vec::new())
+        Ok(self.upload_images(gpu, raster, Vec::new())?.0)
     }
 
     fn upload_images(
@@ -1260,7 +1354,7 @@ impl<Bytes: AsRef<[u8]>> TplRecipe<Bytes> {
         gpu: &mut Gpu,
         raster: Raster,
         pattern_images: Vec<TplImage<Bytes>>,
-    ) -> Result<TplMaterials, Error> {
+    ) -> Result<(TplMaterials, Vec<TextureBinding>), Error> {
         let ids = gpu
             .textures
             .reserve_ids(self.images.len() + pattern_images.len())
@@ -1275,18 +1369,24 @@ impl<Bytes: AsRef<[u8]>> TplRecipe<Bytes> {
                 (slot, (binding, image.level_count - 1))
             })
             .collect();
-        for (image, id) in pattern_images.into_iter().zip(pending_ids) {
-            image.queue(gpu, id);
-        }
+        let patterns = pattern_images
+            .into_iter()
+            .zip(pending_ids)
+            .map(|(image, id)| image.queue(gpu, id))
+            .collect();
         let materials = self
             .recipes
             .into_iter()
             .map(|recipe| {
-                let bound = recipe.source.texture().map(|input| bindings[&input.slot]);
-                recipe.bind(bound, raster)
+                let bound: Vec<_> = recipe
+                    .textures()
+                    .iter()
+                    .map(|input| bindings[&input.slot])
+                    .collect();
+                recipe.bind(&bound, raster)
             })
             .collect();
-        Ok(TplMaterials { materials, ids })
+        Ok((TplMaterials { materials, ids }, patterns))
     }
 }
 
@@ -1445,7 +1545,7 @@ impl ModulateMaterial {
             c1: Some([0; 2]),
             konst: None,
             two_stage: false,
-            default_tev_c0: None,
+            program: None,
             authored_register_color: false,
             register_color: None,
             swap_tables: [0xe4, 0xc0, 0xd5, 0xea],
@@ -1455,8 +1555,29 @@ impl ModulateMaterial {
         }
     }
 
-    /// `default_tev` allows a textured material without TEV stages.
-    fn parse(record: &[u8], offset: usize, default_tev: bool) -> Result<Self, Error> {
+    fn textures(&self) -> &[MaterialTexture] {
+        match (&self.program, &self.source) {
+            (Some(program), _) => program.textures(),
+            (None, MaterialSource::Texture(texture)) => std::slice::from_ref(texture),
+            (None, MaterialSource::VertexOffset) => &[],
+        }
+    }
+
+    fn texgens(&self) -> TexGens {
+        match &self.program {
+            Some(program) => program
+                .texgens(&program.srts)
+                .expect("authored transforms were checked"),
+            None => TexGens::single(
+                self.source
+                    .texture()
+                    .and_then(|texture| texture.srt)
+                    .map(|srt| srt.rows),
+            ),
+        }
+    }
+
+    fn parse(record: &[u8], offset: usize) -> Result<Self, Error> {
         let unsupported = |feature| Error::UnsupportedFeature { offset, feature };
         let malformed = Error::MalformedSection { offset };
         const STAGE_COUNT: u32 = 0x1f << 18;
@@ -1472,13 +1593,10 @@ impl ModulateMaterial {
         let has_register_color = flags & REGISTER_COLOR != 0;
         let stage_count = (flags & STAGE_COUNT) >> 18;
         let two_stage = stage_count == 2;
-        let implicit = default_tev && stage_count == 0;
         let srt_bytes = match (flags & !(OPTIONAL | STAGE_COUNT), stage_count) {
             (0, 1) => None,
             (TEXTURE_FLAGS, 1 | 2) => Some(0),
             (WITH_TEXTURE_SRT, 1 | 2) => Some(20),
-            (TEXTURE_FLAGS, 0) if implicit => Some(0),
-            (WITH_TEXTURE_SRT, 0) if implicit => Some(20),
             _ => return Err(unsupported("material structure flags")),
         };
         let payload = &record[MATERIAL_HEADER_BYTES..];
@@ -1509,15 +1627,8 @@ impl ModulateMaterial {
         };
         // GX defaults to identity followed by monochrome R, G, and B swaps.
         let swap_tables = read_optional(&mut state, SWAP, [0xe4, 0xc0, 0xd5, 0xea])?;
-        // Without authored stages, the checks below see plain modulation; the
-        // default combiner is chosen when binding.
-        let authored_stage = if implicit {
-            None
-        } else {
-            let (stage, rest) = state.split_first_chunk::<16>().ok_or(malformed)?;
-            state = rest;
-            Some(stage)
-        };
+        let (authored_stage, rest) = state.split_first_chunk::<16>().ok_or(malformed)?;
+        state = rest;
         // First clamp texture RGB plus signed C1, keeping texture alpha.
         // Then modulate PREV with raster RGBA without another texture fetch.
         const TEXTURE_OFFSET_STAGE: [u8; 16] =
@@ -1527,7 +1638,7 @@ impl ModulateMaterial {
         ];
         if two_stage {
             let (next_stage, rest) = state.split_first_chunk::<16>().ok_or(malformed)?;
-            if authored_stage != Some(&TEXTURE_OFFSET_STAGE) || *next_stage != PREV_MODULATE_STAGE {
+            if *authored_stage != TEXTURE_OFFSET_STAGE || *next_stage != PREV_MODULATE_STAGE {
                 return Err(unsupported("two-stage TEV sequence"));
             }
             state = rest;
@@ -1547,7 +1658,7 @@ impl ModulateMaterial {
         const COLOR_STAGE: [u8; 16] = [
             0xff, 4, 0xff, 0, 0xaf, 0x4c, 0, 1, 0x27, 0x75, 0, 1, 0, 0, 0, 0,
         ];
-        let mut stage = authored_stage.copied().unwrap_or(MODULATE_STAGE);
+        let mut stage = *authored_stage;
         // Packed order stores raster and texture selectors above the map's
         // ninth bit. The alpha environment stores them in its low nibble.
         let swap_selectors = (stage[3] >> 1) & 0xf;
@@ -1586,40 +1697,12 @@ impl ModulateMaterial {
             | (MaterialSource::VertexOffset, COLOR_STAGE) => true,
             _ => return Err(unsupported("material TEV stage")),
         };
-        let register =
-            |at| parse_tev_color(record, at).ok_or_else(|| unsupported("signed TEV color"));
-        // C0 and C1 are consecutive in the record.
-        let default_tev_c0 = if implicit { Some(register(20)?) } else { None };
-        let c1 = if uses_c1 || implicit {
-            Some(register(28)?)
+        let c1 = if uses_c1 {
+            Some(parse_tev_color(record, 28).ok_or_else(|| unsupported("signed TEV color"))?)
         } else {
             None
         };
-        let [compare, op, ref0, ref1] = alpha_test;
-        if compare & 0x88 != 0 || op > 3 {
-            return Err(unsupported("material alpha compare"));
-        }
-        // RLYT stores the two compares in nibbles. BP F3 packs them into
-        // consecutive three-bit fields after the two reference bytes.
-        let alpha_compare = u32::from(ref0)
-            | (u32::from(ref1) << 8)
-            | (u32::from(compare & 7) << 16)
-            | (u32::from(compare >> 4) << 19)
-            | (u32::from(op) << 22);
-        let [mode, src, dst, logic] = blend;
-        if src > 7 || dst > 7 || logic > 15 {
-            return Err(unsupported("material blend mode"));
-        }
-        // GXSetBlendMode sets BP 0x41's blend enable and reverse subtract.
-        // Logic operations require backend capabilities this path cannot assume.
-        let enable = match mode {
-            0 => 0,
-            1 => 1,
-            3 => (1 << 11) | 1,
-            _ => return Err(unsupported("material blend mode")),
-        };
-        let blend =
-            enable | (u32::from(src) << 8) | (u32::from(dst) << 5) | (u32::from(logic) << 12);
+        let (alpha_compare, blend) = parse_blend(alpha_test, blend, offset)?;
         Ok(Self {
             name: animation::material_name(record),
             offset,
@@ -1627,7 +1710,7 @@ impl ModulateMaterial {
             c1,
             konst,
             two_stage,
-            default_tev_c0,
+            program: None,
             authored_register_color: has_register_color,
             register_color,
             swap_tables,
@@ -1637,7 +1720,8 @@ impl ModulateMaterial {
         })
     }
 
-    fn bind(self, bound: Option<(TextureBinding, u8)>, mut raster: Raster) -> Material {
+    /// `bound` holds the image and last mip level of each of [Self::textures].
+    fn bind(self, bound: &[(TextureBinding, u8)], mut raster: Raster) -> Material {
         let mut words = [0; SHADING_WORDS];
         // Keep caller dither, color update and alpha update.
         raster.blend = (raster.blend & 0x1c) | self.blend;
@@ -1655,20 +1739,20 @@ impl ModulateMaterial {
         words[sh::PE_CONTROL] = u32::from(raster.efb_alpha);
         words[sh::BLEND] = raster.blend;
         words[sh::TEX..sh::TEX + 8].fill(NO_TEXTURE);
+        if let Some(program) = &self.program {
+            program.bind(bound, &mut words);
+            return Material {
+                shading: Shading(words),
+                raster,
+            };
+        }
         match self.source {
             MaterialSource::Texture(input) => {
-                let (bound, max_lod) = bound.expect("textured material has a validated binding");
-                let size = u32::from(bound.width) | (u32::from(bound.height) << 16);
+                let (bound, max_lod) = bound[0];
+                let size = size_word(bound);
                 words[sh::GENMODE] |= 1;
                 words[sh::TREF] = 1 << 6;
-                if let Some(c0) = self.default_tev_c0 {
-                    // Stage 0 mixes C0 and C1 by the texture, stage 1
-                    // modulates the result by raster RGBA.
-                    words[sh::GENMODE] |= 1 << 10;
-                    words[sh::ENV..sh::ENV + 4]
-                        .copy_from_slice(&[0x8_248f, 0x8_2a70, 0x8_f0af, 0x8_e2f0]);
-                    words[sh::TEV_COLOR + 2..sh::TEV_COLOR + 4].copy_from_slice(&c0);
-                } else if self.two_stage {
+                if self.two_stage {
                     words[sh::GENMODE] |= 1 << 10; // Two TEV stages.
                     words[sh::ENV..sh::ENV + 4]
                         .copy_from_slice(&[0x8_f8c4, 0x8_ffc0, 0x8_f0af, 0x8_e2f0]);
@@ -1692,11 +1776,7 @@ impl ModulateMaterial {
                         (7 << 13) | (4 << 10) | (alpha_factor << 7) | (7 << 4) | (1 << 19);
                 }
                 words[sh::TEX] = bound.id;
-                words[sh::SAMPLER] = input.sampler;
-                if input.uses_mips() {
-                    // GX MODE0 bit 8 encodes disabled edge LOD.
-                    words[sh::SAMPLER] |= (1 << 8) | (u32::from(max_lod) << 20);
-                }
+                words[sh::SAMPLER] = input.bound_sampler(max_lod);
                 words[sh::TEX_SIZE] = size;
                 words[sh::SU_SIZE] = size;
             }
@@ -1714,6 +1794,42 @@ impl ModulateMaterial {
             raster,
         }
     }
+}
+
+fn size_word(texture: TextureBinding) -> u32 {
+    u32::from(texture.width) | (u32::from(texture.height) << 16)
+}
+
+/// BP words of an authored alpha comparison and blend mode.
+fn parse_blend(
+    [compare, op, ref0, ref1]: [u8; 4],
+    [mode, src, dst, logic]: [u8; 4],
+    offset: usize,
+) -> Result<(u32, u32), Error> {
+    let unsupported = |feature| Error::UnsupportedFeature { offset, feature };
+    if compare & 0x88 != 0 || op > 3 {
+        return Err(unsupported("material alpha compare"));
+    }
+    // RLYT stores the two compares in nibbles. BP F3 packs them into
+    // consecutive three-bit fields after the two reference bytes.
+    let alpha_compare = u32::from(ref0)
+        | (u32::from(ref1) << 8)
+        | (u32::from(compare & 7) << 16)
+        | (u32::from(compare >> 4) << 19)
+        | (u32::from(op) << 22);
+    if src > 7 || dst > 7 || logic > 15 {
+        return Err(unsupported("material blend mode"));
+    }
+    // GXSetBlendMode sets BP 0x41's blend enable and reverse subtract.
+    // Logic operations require backend capabilities this path cannot assume.
+    let enable = match mode {
+        0 => 0,
+        1 => 1,
+        3 => (1 << 11) | 1,
+        _ => return Err(unsupported("material blend mode")),
+    };
+    let blend = enable | (u32::from(src) << 8) | (u32::from(dst) << 5) | (u32::from(logic) << 12);
+    Ok((alpha_compare, blend))
 }
 
 fn parse_tev_konst(record: &[u8]) -> [u32; 8] {
@@ -1745,30 +1861,21 @@ fn parse_tev_color(record: &[u8], at: usize) -> Option<[u32; 2]> {
 impl MaterialTexture {
     fn parse(payload: &[u8], srt_bytes: usize, offset: usize) -> Result<Self, Error> {
         let unsupported = |feature| Error::UnsupportedFeature { offset, feature };
-        let settings = u16_at(payload, 2);
-        let (wrap_s, wrap_t) = (settings >> 8 & 3, settings & 3);
-        // V8 texture maps bias the GX filter enums by one, modulo their
-        // field width. The material overrides the filters from the TPL.
-        let min_filter = (u32::from(settings >> 10) + 1) & 7;
-        let min_bits = texture::gx_min_filter(min_filter)
+        let sampler = sampler_settings(u16_at(payload, 2))
             .ok_or_else(|| unsupported("texture sampling mode"))?;
-        let mag_bits = u32::from((!settings >> 2) & 1);
-        if settings & !0x1f07 != 0 || wrap_s == 3 || wrap_t == 3 {
-            return Err(unsupported("texture sampling mode"));
-        }
         let srt = match (srt_bytes, &payload[4 + srt_bytes..]) {
             (0, [1, 4, 60, 0]) => None, // GX_MTX_2x4, TEX0, GX_IDENTITY
             (20, [1, 4, 30, 0]) => {
                 let elements = std::array::from_fn(|i| float_at(payload, 4 + i * 4));
-                let rows =
-                    texture_srt_transform(elements).ok_or_else(|| unsupported("texture SRT"))?;
+                let rows = texture_srt_transform(elements, false)
+                    .ok_or_else(|| unsupported("texture SRT"))?;
                 Some(TextureSrt { elements, rows })
             }
             _ => return Err(unsupported("texture coordinate generation")),
         };
         Ok(Self {
             slot: u16_at(payload, 0),
-            sampler: u32::from(wrap_s | (wrap_t << 2)) | (mag_bits << 4) | (min_bits << 5),
+            sampler,
             srt,
         })
     }
@@ -1776,15 +1883,44 @@ impl MaterialTexture {
     fn uses_mips(self) -> bool {
         (self.sampler >> 5) & 3 != 0
     }
+
+    fn bound_sampler(self, max_lod: u8) -> u32 {
+        if self.uses_mips() {
+            // GX MODE0 bit 8 encodes disabled edge LOD.
+            self.sampler | (1 << 8) | (u32::from(max_lod) << 20)
+        } else {
+            self.sampler
+        }
+    }
 }
 
-fn texture_srt_transform([tx, ty, rotation, sx, sy]: [f32; 5]) -> Option<TextureTransform> {
+/// Sampler key of a texture map's wrap modes and filters.
+fn sampler_settings(settings: u16) -> Option<u32> {
+    let (wrap_s, wrap_t) = (settings >> 8 & 3, settings & 3);
+    // Texture maps bias the GX filter enums by one, modulo their
+    // field width. The material overrides the filters from the TPL.
+    let min_filter = (u32::from(settings >> 10) + 1) & 7;
+    let min_bits = texture::gx_min_filter(min_filter)?;
+    let mag_bits = u32::from((!settings >> 2) & 1);
+    if settings & !0x1f07 != 0 || wrap_s == 3 || wrap_t == 3 {
+        return None;
+    }
+    Some(u32::from(wrap_s | (wrap_t << 2)) | (mag_bits << 4) | (min_bits << 5))
+}
+
+/// Version 8 takes quarter turns only; `any_angle` takes the rest from the
+/// library's sine table.
+fn texture_srt_transform(
+    [tx, ty, rotation, sx, sy]: [f32; 5],
+    any_angle: bool,
+) -> Option<TextureTransform> {
     // The SDK angle-to-index conversion lands on exact table samples here.
     let (sin, cos) = match rotation {
         -360.0 | 0.0 | 360.0 => (0.0, 1.0),
         -270.0 | 90.0 => (1.0, 0.0),
         -180.0 | 180.0 => (0.0, -1.0),
         -90.0 | 270.0 => (-1.0, 0.0),
+        _ if any_angle => crate::nw4r_math::sin_cos_degrees(rotation)?,
         _ => return None,
     };
     // Scale, then rotate about the normalized center, then translate.
@@ -1862,8 +1998,7 @@ fn parse_pane(
     if ![tx, ty, tz, rx, ry, rz, sx, sy, w, h]
         .iter()
         .all(|v| v.is_finite())
-        || w < 0.0
-        || h < 0.0
+        || (w.min(h) < 0.0 && !(v10 && matches!(tag, b"pan1" | b"bnd1")))
     {
         return Err(malformed);
     }
@@ -2061,6 +2196,7 @@ fn parse_window(
         offset,
         inflation,
         frames,
+        authored_frames: count,
     });
     Ok(picture)
 }
@@ -2070,7 +2206,7 @@ fn parse_window(
 fn read_materials(
     section: &[u8],
     offset: usize,
-    default_tev: bool,
+    v10: bool,
 ) -> Option<Vec<Result<ModulateMaterial, Error>>> {
     let count = usize::from(u16_at(section.get(..12)?, 8));
     let table_end = 12 + count * 4;
@@ -2085,8 +2221,13 @@ fn read_materials(
         .zip(starts.skip(1).chain(std::iter::once(section.len())))
         .map(|(start, end)| {
             let record = section.get(start..end)?;
+            let parse = if v10 {
+                Program::parse_material
+            } else {
+                ModulateMaterial::parse
+            };
             (start >= table_end && record.len() >= MATERIAL_HEADER_BYTES)
-                .then(|| ModulateMaterial::parse(record, offset + start, default_tev))
+                .then(|| parse(record, offset + start))
         })
         .collect()
 }
@@ -2875,7 +3016,8 @@ mod tests {
         let materials = layout.resolve_materials(MATERIAL_RASTER, paper).unwrap();
         let words = materials[0].shading.0;
         assert_eq!(words[sh::GENMODE], 0x411);
-        assert_eq!(words[sh::TREF], 0x40);
+        // The first stage has no raster color: GX channel 7.
+        assert_eq!(words[sh::TREF], 0x3c0);
         assert_eq!(
             words[sh::ENV..sh::ENV + 4],
             [0x8_248f, 0x8_2a70, 0x8_f0af, 0x8_e2f0]
@@ -2886,10 +3028,374 @@ mod tests {
         );
     }
 
+    /// The fixture picture with another material record after its header.
+    fn with_material(flags: u32, payload: &[&[u8]]) -> Vec<Vec<u8>> {
+        let mut sections = explicit_material_fixture();
+        let table = &mut sections[2];
+        table.truncate(80);
+        table[76..80].copy_from_slice(&flags.to_be_bytes());
+        table.extend(payload.concat());
+        let size = table.len() as u32;
+        table[4..8].copy_from_slice(&size.to_be_bytes());
+        sections
+    }
+
+    fn floats(values: &[f32]) -> Vec<u8> {
+        values.iter().flat_map(|v| v.to_be_bytes()).collect()
+    }
+
+    fn drawn(layout: &PictureLayout, materials: &[Material]) -> Output {
+        let mut out = Output::default();
+        layout
+            .append_to(&mut out, EFB, EFB, materials, 0.5)
+            .unwrap();
+        out
+    }
+
+    #[test]
+    fn version_10_null_panes_may_have_a_negative_size() {
+        let mut sections = Vec::from(fixture());
+        put_float(&mut sections[2], 8 + 60, -4.0);
+        assert!(PictureLayout::parse(&resource(&sections)).is_err());
+        assert!(PictureLayout::parse(&version_10(resource(&sections))).is_ok());
+        put_float(&mut sections[4], 8 + 60, -4.0);
+        assert!(PictureLayout::parse(&version_10(resource(&sections))).is_err());
+    }
+
+    #[test]
+    fn version_10_window_content_needs_no_texture() {
+        // Raster channels and a register color, no texture and no stage.
+        let mut sections =
+            with_material(1 << 25 | 1 << 27, &[&[1, 1, 0, 0], &[255, 255, 255, 255]]);
+        let picture = sections[5].clone();
+        let mut window = picture[8..8 + PANE_BYTES].to_vec();
+        window.extend([0; 20]); // No inflation and no frame records.
+        window.extend(0x68u32.to_be_bytes());
+        window.extend([0; 4]);
+        window.extend(&picture[8 + PANE_BYTES..8 + PANE_BYTES + 20]);
+        let uv_count = window.len() - 2;
+        window[uv_count] = 0;
+        sections[5] = block(b"wnd1", &window);
+        assert!(PictureLayout::parse(&resource(&sections)).is_err());
+
+        let layout = PictureLayout::parse(&version_10(resource(&sections))).unwrap();
+        let materials = layout
+            .resolve_materials(MATERIAL_RASTER, |_, _| None)
+            .unwrap();
+        let words = materials[0].shading.0;
+        // One stage, C1 times vertex color in both lanes.
+        assert_eq!(words[sh::GENMODE], 0x10);
+        assert_eq!(words[sh::TREF], 0);
+        assert_eq!(words[sh::ENV..sh::ENV + 2], [0x8_f4af, 0x8_eaf0]);
+        assert_eq!(drawn(&layout, &materials).draw_ops, 1);
+    }
+
+    fn two_texture_sections() -> Vec<Vec<u8>> {
+        let flags = 2 | 2 << 4 | 2 << 8 | 2 << 18 | 1 << 25 | 1 << 27;
+        with_material(
+            flags,
+            &[
+                &[0, 1, 0, 0, 0, 0, 0, 0],
+                &floats(&[0.0, 0.0, 0.0, 1.0, 1.0]),
+                &floats(&[0.25, 0.0, 0.0, 1.0, 1.0]),
+                &[1, 4, 30, 0, 1, 4, 33, 0],
+                &[1, 1, 0, 0],
+                &[255; 4],
+                &[
+                    0, 4, 0, 0, 0x42, 0xf8, 0, 0x61, 0x77, 0x77, 0, 0xe1, 0, 0, 0, 0,
+                ],
+                &[
+                    1, 4, 1, 0, 0x0f, 0xf8, 0, 0x61, 0x57, 0x74, 0, 1, 0, 0, 0, 0,
+                ],
+            ],
+        )
+    }
+
+    fn two_sizes(slot: u16, _: &[u8]) -> Option<TextureBinding> {
+        let (width, height) = if slot == 1 { (8, 8) } else { (16, 32) };
+        Some(TextureBinding {
+            id: 24 + u32::from(slot),
+            width,
+            height,
+        })
+    }
+
+    #[test]
+    fn version_10_binds_two_textures_with_their_own_coordinates() {
+        let bytes = resource(&two_texture_sections());
+        assert!(PictureLayout::parse(&bytes)
+            .unwrap()
+            .resolve_materials(MATERIAL_RASTER, two_sizes)
+            .is_err());
+        let layout = PictureLayout::parse(&version_10(bytes)).unwrap();
+        let materials = layout
+            .resolve_materials(MATERIAL_RASTER, two_sizes)
+            .unwrap();
+        let words = materials[0].shading.0;
+        assert_eq!(words[sh::GENMODE], 0x412);
+        assert_eq!(words[sh::TREF], 0x4_9040);
+        assert_eq!(
+            words[sh::ENV..sh::ENV + 4],
+            [0x8_248f, 0x8_fff0, 0x8_f08f, 0x8_f670]
+        );
+        assert_eq!(words[sh::KSEL] >> 4, 0x3_38c0 >> 4);
+        assert_eq!(words[sh::TEX..sh::TEX + 3], [25, 24, NO_TEXTURE]);
+        assert_eq!(words[sh::SU_SIZE..sh::SU_SIZE + 2], [0x8_0008, 0x20_0010]);
+
+        let out = drawn(&layout, &materials);
+        assert_eq!(out.vertices.len(), 4);
+        for vertex in &out.vertices {
+            assert!((vertex.tex[1][0] - vertex.tex[0][0] - 0.25).abs() < 1e-6);
+            assert_eq!(vertex.tex[1][1..], vertex.tex[0][1..]);
+        }
+
+        // A stage may not read a map or a coordinate the material lacks, nor
+        // use indirect textures.
+        let stages = 80 + 8 + 40 + 8 + 8;
+        for (at, value) in [(0, 2), (2, 2), (13, 8), (14, 1)] {
+            let mut sections = two_texture_sections();
+            sections[2][stages + at] = value;
+            assert!(matches!(
+                PictureLayout::parse(&version_10(resource(&sections)))
+                    .unwrap()
+                    .resolve_materials(MATERIAL_RASTER, two_sizes),
+                Err(Error::UnsupportedFeature {
+                    feature: "material TEV stage",
+                    ..
+                })
+            ));
+        }
+    }
+
+    #[test]
+    fn texture_transform_turns_by_any_angle_in_version_10_only() {
+        let turned = |angle, any| texture_srt_transform([0.0, 0.0, angle, 1.0, 1.0], any);
+        assert!(turned(45.0, false).is_none());
+        let [none, eighth, quarter] = [0.0, 45.0, 90.0].map(|angle| turned(angle, true).unwrap());
+        for row in 0..2 {
+            for column in 0..2 {
+                let expected = (none[row][column] + quarter[row][column]) * 0.5f32.sqrt();
+                assert!((eighth[row][column] - expected).abs() < 1e-4);
+            }
+            // The center stays put.
+            let [a, b, t] = eighth[row];
+            assert!((a * 0.5 + b * 0.5 + t - 0.5).abs() < 1e-6);
+        }
+    }
+
+    type TestTarget = (u8, u8, f32);
+
+    /// A clip of one-key material tracks: slot, element, and value.
+    fn material_clip(version: u8, contents: &[(&[u8], &[(&[u8; 4], &[TestTarget])])]) -> Vec<u8> {
+        /// Records behind a table of offsets, which count from `base` bytes
+        /// before the table.
+        fn table(base: usize, records: &[Vec<u8>]) -> Vec<u8> {
+            let mut at = base + records.len() * 4;
+            let mut out = Vec::new();
+            for record in records {
+                out.extend((at as u32).to_be_bytes());
+                at += record.len();
+            }
+            out.extend(records.concat());
+            out
+        }
+        let contents: Vec<_> = contents
+            .iter()
+            .map(|(name, kinds)| {
+                let kinds: Vec<_> = kinds
+                    .iter()
+                    .map(|(kind, targets)| {
+                        let pattern = **kind == *b"RLTP";
+                        let targets: Vec<_> = targets
+                            .iter()
+                            .map(|&(slot, element, value)| {
+                                let curve = if pattern { 1 } else { 2 };
+                                let mut out = vec![slot, element, curve, 0, 0, 1, 0, 0];
+                                out.extend(12u32.to_be_bytes());
+                                out.extend(0f32.to_be_bytes());
+                                if pattern {
+                                    out.extend((value as u16).to_be_bytes());
+                                    out.extend([0; 2]);
+                                } else {
+                                    out.extend(floats(&[value, 0.0]));
+                                }
+                                out
+                            })
+                            .collect();
+                        let mut out = kind.to_vec();
+                        out.extend([targets.len() as u8, 0, 0, 0]);
+                        out.extend(table(8, &targets));
+                        out
+                    })
+                    .collect();
+                let mut out = name.to_vec();
+                out.resize(20, 0);
+                out.extend([kinds.len() as u8, 1, 0, 0]);
+                out.extend(table(24, &kinds));
+                out
+            })
+            .collect();
+        // Two image names, if any track is a pattern.
+        let patterns = contents
+            .iter()
+            .any(|content| content.windows(4).any(|tag| tag == b"RLTP"));
+        let names = if patterns {
+            [
+                &8u32.to_be_bytes()[..],
+                &14u32.to_be_bytes(),
+                b"a.tpl\0b.tpl\0",
+            ]
+            .concat()
+        } else {
+            Vec::new()
+        };
+        let mut body = vec![0, 10, 0, 0, 0, 2 * u8::from(patterns), 0];
+        body.push(contents.len() as u8);
+        body.extend((20 + names.len() as u32).to_be_bytes());
+        body.extend(&names);
+        body.extend(table(20 + names.len(), &contents));
+        let body = block(b"pai1", &body);
+        let mut file = b"RLAN\xfe\xff\0".to_vec();
+        file.push(version);
+        file.extend((16 + body.len() as u32).to_be_bytes());
+        file.extend([0, 16, 0, 1]);
+        file.extend(body);
+        file
+    }
+
+    #[test]
+    fn version_10_clips_animate_several_materials_in_several_ways() {
+        let paper: (&[u8], &[(&[u8; 4], &[TestTarget])]) = (
+            b"paper",
+            &[
+                // Slot 5 and map 3 do not exist: the library skips them.
+                (b"RLTS", &[(1, 2, 90.0), (5, 0, 9.0)]),
+                (b"RLTP", &[(1, 0, 1.0), (3, 0, 0.0)]),
+                (b"RLMC", &[(0, 5, 300.0), (0, 9, 5000.0), (0, 31, 70.0)]),
+                (b"RLIM", &[(0, 0, 1.0)]),
+            ],
+        );
+        let other: (&[u8], &[(&[u8; 4], &[TestTarget])]) =
+            (b"other", &[(b"RLMC", &[(0, 12, -5000.0)])]);
+        assert!(PictureAnimation::parse(&material_clip(8, &[paper])).is_err());
+        assert!(PictureAnimation::parse(&material_clip(8, &[other])).is_err());
+        assert!(matches!(
+            PictureAnimation::parse(&material_clip(10, &[paper, paper])),
+            Err(Error::AmbiguousAnimationMaterial(_))
+        ));
+        let clip = PictureAnimation::parse(&material_clip(10, &[paper, other])).unwrap();
+
+        // A second picture draws with a second material.
+        let mut sections = two_texture_sections();
+        let record = sections[2][16..].to_vec();
+        let mut table = vec![0, 2, 0, 0];
+        table.extend(20u32.to_be_bytes());
+        table.extend((20 + record.len() as u32).to_be_bytes());
+        table.extend(&record);
+        table.extend(b"other\0");
+        table.extend(&record[6..]);
+        sections[2] = block(b"mat1", &table);
+        let mut second = sections[5].clone();
+        second[12..18].copy_from_slice(b"second");
+        second[8 + 85] = 1;
+        sections.insert(6, second);
+        let layout = PictureLayout::parse(&version_10(resource(&sections))).unwrap();
+        let materials = layout
+            .resolve_materials(MATERIAL_RASTER, two_sizes)
+            .unwrap();
+        let images = [(40, 64), (41, 128)].map(|(id, width)| TextureBinding {
+            id,
+            width,
+            height: 8,
+        });
+        let pattern = BoundTexturePattern {
+            images: images.to_vec(),
+        };
+        let sample = AnimationFrame {
+            animation: &clip,
+            frame: 3.0,
+        };
+        assert!(matches!(
+            layout.animated_materials(sample, None, &materials),
+            Err(Error::UnboundAnimationPattern)
+        ));
+        let animated = layout
+            .animated_materials(sample, Some(&pattern), &materials)
+            .unwrap();
+        assert_eq!(animated.len(), 2);
+        let words = animated[&0].material.shading.0;
+        // Only map 1 changes, and with it the scale of its coordinate.
+        assert_eq!(words[sh::TEX..sh::TEX + 2], [25, 41]);
+        assert_eq!(words[sh::SU_SIZE..sh::SU_SIZE + 2], [0x8_0008, 0x8_0080]);
+        assert_eq!(words[sh::TEV_COLOR + 3] >> 12, 300); // C0 green
+        assert_eq!(words[sh::TEV_COLOR + 5] >> 12, 1023); // C1 green, clamped
+        assert_eq!(words[sh::TEV_KONST + 6] >> 12 & 0xff, 70); // K3 alpha
+        assert_eq!(
+            animated[&0].texgens.rows[1],
+            texture_srt_transform([0.25, 0.0, 90.0, 1.0, 1.0], true)
+        );
+        let words = animated[&1].material.shading.0;
+        assert_eq!(words[sh::TEX..sh::TEX + 2], [25, 24]);
+        assert_eq!(words[sh::TEV_COLOR + 6] & 0x7ff, 0x400); // C2 red, clamped
+
+        let mut out = Output::default();
+        let frame = PictureFrame {
+            sample,
+            pattern: Some(&pattern),
+        };
+        layout
+            .append_frame(&mut out, EFB, EFB, &materials, 0.5, Some(frame))
+            .unwrap();
+        assert_eq!(out.vertices.len(), 8);
+        assert_ne!(out.vertices[0].tex[1], out.vertices[4].tex[1]);
+    }
+
+    #[test]
+    fn version_10_clips_animate_window_materials_but_not_shared_ones() {
+        let clip = PictureAnimation::parse(&material_clip(
+            10,
+            &[(b"paper", &[(b"RLMC", &[(0, 8, 12.0)])])],
+        ))
+        .unwrap();
+        let mut sections = two_texture_sections();
+        let picture = sections[5].clone();
+        let mut window = picture[8..8 + PANE_BYTES].to_vec();
+        window.extend([0; 20]);
+        window.extend(0x68u32.to_be_bytes());
+        window.extend([0; 4]);
+        window.extend(&picture[8 + PANE_BYTES..]);
+        let sample = AnimationFrame {
+            animation: &clip,
+            frame: 0.0,
+        };
+        let animated = |sections: &[Vec<u8>]| {
+            let layout = PictureLayout::parse(&version_10(resource(sections))).unwrap();
+            let materials = layout
+                .resolve_materials(MATERIAL_RASTER, two_sizes)
+                .unwrap();
+            layout.animated_materials(sample, None, &materials)
+        };
+        sections[5] = block(b"wnd1", &window);
+        let words = animated(&sections).unwrap()[&0].material.shading.0;
+        assert_eq!(words[sh::TEV_COLOR + 4] & 0x7ff, 12);
+
+        // Content and frame hold an instance each. Which one a clip changes
+        // depends on the search order, so this is refused.
+        window[0x54] = 1;
+        window[0x5c..0x60].copy_from_slice(&0x9cu32.to_be_bytes());
+        window.extend(0xa0u32.to_be_bytes());
+        window.extend([0; 4]);
+        sections[5] = block(b"wnd1", &window);
+        assert!(matches!(
+            animated(&sections),
+            Err(Error::AmbiguousAnimationMaterial(_))
+        ));
+    }
+
     #[test]
     #[ignore = "needs an extracted game in NSMBW_EXTRACT"]
     fn version_10_layouts_and_animations_of_the_game_read() {
-        fn walk(folder: &std::path::Path, seen: &mut [usize; 6]) {
+        fn walk(folder: &std::path::Path, seen: &mut [usize; 7]) {
             for entry in std::fs::read_dir(folder).unwrap() {
                 let path = entry.unwrap().path();
                 if path.is_dir() {
@@ -2899,9 +3405,11 @@ mod tests {
                 }
             }
         }
-        fn read(data: Vec<u8>, seen: &mut [usize; 6]) {
+        fn read(data: Vec<u8>, seen: &mut [usize; 7]) {
             let data = u8_archive::unpack(data, 64 << 20).unwrap();
             let archive = u8_archive::Archive::parse(&data).unwrap();
+            let mut drawable = Vec::new();
+            let mut clips = Vec::new();
             for (path, start, size) in archive.files() {
                 let bytes = &data[start as usize..][..size as usize];
                 if bytes.get(6..8) != Some(&[0, 10]) {
@@ -2923,19 +3431,44 @@ mod tests {
                             archive.file_in(&timg, texture).unwrap()
                         });
                     seen[1] += usize::from(resolved.is_ok());
+                    let stem = name.rsplit('/').next().unwrap();
+                    drawable.push((stem.trim_end_matches(".brlyt").to_owned(), layout));
                 } else if name.ends_with(".brlan") {
                     seen[2] += 1;
-                    seen[3] += usize::from(PictureAnimation::parse(bytes).is_ok());
+                    if let Ok(clip) = PictureAnimation::parse(bytes) {
+                        seen[3] += 1;
+                        clips.push((name.rsplit('/').next().unwrap().to_owned(), clip));
+                    }
                 }
             }
             seen[4] += 1;
+            // A clip is named after its layout.
+            for (name, clip) in clips {
+                let layout = drawable
+                    .iter()
+                    .filter(|(stem, _)| name.starts_with(stem.as_str()))
+                    .max_by_key(|(stem, _)| stem.len());
+                let Some((_, layout)) = layout else {
+                    println!("{name}: no layout");
+                    continue;
+                };
+                let frame = f32::from(clip.frame_count()) / 2.0;
+                let applied = clip
+                    .sample(frame, &layout.panes)
+                    .and_then(|_| clip.sample_materials(frame, layout));
+                match applied {
+                    Ok(_) => seen[6] += 1,
+                    Err(error) => println!("{name}: {error:?}"),
+                }
+            }
         }
         let root = std::env::var_os("NSMBW_EXTRACT").expect("NSMBW_EXTRACT");
-        let mut seen = [0; 6];
+        let mut seen = [0; 7];
         walk(&std::path::Path::new(&root).join("DATA/files"), &mut seen);
-        let [layouts, resolved, animations, parsed, archives, read] = seen;
+        let [layouts, resolved, animations, parsed, archives, read, applied] = seen;
         println!("{read} of {layouts} version 10 layouts parse, {resolved} resolve all materials");
         println!("{parsed} of {animations} version 10 animations parse, {archives} archives");
+        println!("{applied} of those apply to their layout");
         assert!(resolved > 0 && parsed > 0);
     }
 

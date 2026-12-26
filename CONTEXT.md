@@ -375,6 +375,15 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
 
 ## Handoff log (newest first)
 
+- **2026-12-26, Claude (mothy):** `gx::host_rlyt` takes layout and animation version 10 (branch `team/rlyt11`).
+  On the game files all 79 version 10 layouts parse and resolve their materials (before the second pass: 66 and 41),
+  and all 328 animations parse (294) and apply to their layouts at a middle frame. New: `host_rlyt/program.rs`
+  (any direct TEV stages, several texture maps and coordinates, both default combiners), any texture rotation,
+  negative null-pane sizes, and clips with several materials, all TEV registers, and window materials. No default
+  route changed, and nothing was compared with the game's picture. Open: drawing text (drawing fails on a visible
+  text pane unless the caller says `omit_text`), indirect textures and the default combiner for two or more textures
+  (no game file uses them), and texture patterns on window materials. Check:
+  with `NSMBW_EXTRACT` set, `cargo test -p gx version_10 -- --ignored --nocapture`.
 - **2026-12-26, Claude (mothy), listing fixes landed:** about 37 bodies corrected against their listings (the open
   `audit-leftovers.md` items and bodies no run reaches, plus a few proven by new lockstep scenes: `0x800A74C0`,
   `0x800D1190`, `0x800EF9F0`). World 1-1 on a USA revision 2 copy (local test patches, not
@@ -385,13 +394,6 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   now validates in the clear-2-6 scene, `0x800F0380` checked by listing only. Open: `0x80279CE0` passes its
   arguments wrong and needs a new signature and adapter (`native-hooks`); `0x80C4B870` is fixed on
   `desktop-unhooked-fixes`, not here.
-- **2026-12-26, Claude (mothy):** `gx::host_rlyt` takes layout and animation version 10 (branch `team/rlyt10`):
-  `usd1`/`fnl1`/`pat1`, doubled keys, the library's default combiner for textured materials without TEV stages, and
-  text panes, which it cannot draw: drawing fails on a visible one unless the caller says `omit_text`. Version 8 is
-  as before and no default route changed. **Not compiled or tested.** A Python replay of the reader's rules on the
-  game files suggests about 43 of 79 version 10 layouts resolve; the rest need other explicit TEV programs, textureless
-  materials without stages, or two texture maps. Run `cargo test -p gx`, then with `NSMBW_EXTRACT` set
-  `cargo test -p gx version_10 -- --ignored --nocapture`.
 - **2026-12-25, Claude (mothy):** offline readers `brlyt.rs` and `brlan.rs` in `crates/game-files` for the
   2D screens and their animations, versions 8 and 10. `gx::host_rlyt` takes version 8 only: on a USA revision 2
   disc it reads none of the 94 layouts and 81 of the 448 animations; the new ones read them all, and every
