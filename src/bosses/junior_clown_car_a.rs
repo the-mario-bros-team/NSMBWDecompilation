@@ -219,15 +219,12 @@ pub unsafe fn test_point_padded_box_80697dc0(this: usize, point: usize, offset: 
     let px = platform::read_f32(point);
     let centre_y = DBaseActor::at(this).pos().y();
     let centre_x = DBaseActor::at(this).pos().x();
-    if py <= centre_y + 16.0 + dy_min
-        || centre_y + 36.0 + dy_max <= py
-        || px <= (centre_x - 24.0 * 0.5) + dx_min
-        || centre_x + 24.0 * 0.5 + dx_max <= px
-    {
-        0
-    } else {
-        1
-    }
+    u32::from(
+        centre_y + 16.0 + dy_min < py
+            && py < centre_y + 36.0 + dy_max
+            && (centre_x - 24.0 * 0.5) + dx_min < px
+            && px < centre_x + 24.0 * 0.5 + dx_max,
+    )
 }
 
 /// Ticks the `+0xD7C` gate and toggles the `0xD4` callback between the two

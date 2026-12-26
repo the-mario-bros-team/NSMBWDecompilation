@@ -1636,12 +1636,9 @@ pub unsafe fn da_jr_clown_b_execute_state_thrust_on_no_dmg(this: usize) {
 /// high - two `fcmpo` compares and the two return paths are literal.
 pub unsafe fn test_x_outside_range_80699f80(this: usize) -> u32 {
     let height = DBaseActor::at(this as usize).pos().x();
-    if DaJrClownB::at(this).wide_min() <= height
-        && height <= DaJrClownB::at(this).wide_max()
-    {
-        return 0;
-    }
-    1
+    let car = DaJrClownB::at(this);
+    let outside = height < car.wide_min() || car.wide_max() < height;
+    u32::from(outside)
 }
 
 /// Tests whether the `+0xAC` height lies inside the `+0xD9C`/`+0xDA0` band.
@@ -1668,12 +1665,9 @@ pub unsafe fn test_x_outside_range_80699f80(this: usize) -> u32 {
 /// high - the mirrored compare of `0x80699F80` with the return values swapped.
 pub unsafe fn test_x_inside_range_80699fb0(this: usize) -> u32 {
     let height = DBaseActor::at(this as usize).pos().x();
-    if DaJrClownB::at(this).mid_min() <= height
-        && height <= DaJrClownB::at(this).mid_max()
-    {
-        return 1;
-    }
-    0
+    let car = DaJrClownB::at(this);
+    let outside = height < car.mid_min() || car.mid_max() < height;
+    u32::from(!outside)
 }
 
 /// Chooses the state transition from the `+0xDDC` timer and the `+0xB0` height.

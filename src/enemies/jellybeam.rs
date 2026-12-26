@@ -714,16 +714,11 @@ pub unsafe fn jellybeam_is_target_within_200_80a8dae0(actor: usize) -> u32 {
     let pos = DBaseActor::at(actor).pos();
     let jelly = DaEnJellyFish::at(actor);
     let target = call1(DA_PY_MNG_GET_PLAYER, jelly.target_slot() as u32) as usize;
-    if target == 0
-        || ro_f32(F200)
-            <= (DBaseActor::at(target).pos().y() - pos.y()).abs()
-        || ro_f32(F200)
-            <= (DBaseActor::at(target).pos().x() - pos.x()).abs()
-    {
-        0
-    } else {
-        1
-    }
+    u32::from(
+        target != 0
+            && (DBaseActor::at(target).pos().y() - pos.y()).abs() < ro_f32(F200)
+            && (DBaseActor::at(target).pos().x() - pos.x()).abs() < ro_f32(F200),
+    )
 }
 
 /// Looks for a player below the jellyfish (the followed one first), and remembers its number in
@@ -1741,7 +1736,7 @@ pub unsafe fn jellybeam_fade_mask_light_to_floor_100_80a8c290(actor: usize) {
 pub unsafe fn jellybeam_step_light_blend_toward_target_80a8c310(actor: usize) {
     let light = DaEnJellyFishLight::at(actor);
     let rate = light.blend_rate();
-    if rate <= ro_f32(ZERO) {
+    if rate.is_nan() || rate <= ro_f32(ZERO) {
         let next = light.blend_value() + rate;
         light.set_blend_value(next);
         if next < light.blend_target() {
@@ -1750,7 +1745,7 @@ pub unsafe fn jellybeam_step_light_blend_toward_target_80a8c310(actor: usize) {
         }
         let scaled = rate * light.blend_damping();
         light.set_blend_rate(scaled);
-        if scaled <= ro_f32(BLEND_RATE_FLOOR) {
+        if scaled.is_nan() || scaled <= ro_f32(BLEND_RATE_FLOOR) {
             return;
         }
         light.set_blend_rate(ro_f32(BLEND_RATE_FLOOR));
@@ -1765,7 +1760,7 @@ pub unsafe fn jellybeam_step_light_blend_toward_target_80a8c310(actor: usize) {
     }
     let scaled = rate * light.blend_damping();
     light.set_blend_rate(scaled);
-    if read_f64(rel(BLEND_RATE_CAP_F64)) <= scaled as f64 {
+    if scaled.is_nan() || read_f64(rel(BLEND_RATE_CAP_F64)) <= scaled as f64 {
         return;
     }
     light.set_blend_rate(ro_f32(BLEND_RATE_CAP));

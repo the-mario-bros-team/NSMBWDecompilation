@@ -792,10 +792,10 @@ pub unsafe fn big_togetekkyu_roll_angle_by_distance_moved_80a153e0(this: usize) 
     let wobble = (read_f32(crate::platform::rel(DAT_80B2B138))
         * (sqrt(squared).abs() * read_f32(crate::platform::rel(DAT_80B2B108)))) as i32 as i16;
     let current = body.angle().z() as u16;
-    if body.pos().x() - body.prev_pos().x() < read_f32(crate::platform::rel(DAT_80B2B0EC)) {
-        body.angle().set_z((current.wrapping_add(wobble as u16)) as i16);
-    } else {
+    if body.pos().x() - body.prev_pos().x() >= read_f32(crate::platform::rel(DAT_80B2B0EC)) {
         body.angle().set_z((current.wrapping_sub(wobble as u16)) as i16);
+    } else {
+        body.angle().set_z((current.wrapping_add(wobble as u16)) as i16);
     }
 }
 

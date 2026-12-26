@@ -1265,7 +1265,7 @@ pub unsafe fn gabon_rock_sound_volume_from_speed_8068c400(actor: usize) -> i32 {
     if scale <= other {
         scale = other;
     }
-    (platform::read_f32(rel(0x807C_9B40)) * scale) as i32
+    crate::rel_fill::fctiwz(platform::read_f32(rel(0x807C_9B40)) * scale) as i32
 }
 
 /// Rebuilds the horizontal aim and the animation rate from the owner's slot and aim mode: it picks

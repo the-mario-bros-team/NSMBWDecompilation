@@ -174,7 +174,6 @@ pub unsafe fn da_en_boss_castle_roy_execute_state_land_on(actor: usize) {
 /// # Confidence
 /// high - all four branches and the constants are literal.
 pub unsafe fn compute_clamped_ratio_80c13560(value: usize, low: usize, high: usize) -> f64 {
-    let sample = platform::read_f32(value);
     let first = platform::read_f32(low);
     let second = platform::read_f32(high);
 
@@ -182,6 +181,7 @@ pub unsafe fn compute_clamped_ratio_80c13560(value: usize, low: usize, high: usi
         return platform::read_f32(crate::platform::rel(0x80C5_7770)) as f64;
     }
 
+    let sample = platform::read_f32(value);
     if first < second {
         if sample <= first {
             return platform::read_f32(crate::platform::rel(0x80C5_7770)) as f64;

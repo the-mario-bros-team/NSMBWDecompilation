@@ -813,7 +813,7 @@ pub unsafe fn forward_to_f_manager_search_base_by_prof_name_806a6a70() -> u32 {
     abi_call2!(0x8016_2D50, 0x136, 0)
 }
 
-/// Builds the scaled velocity pair and forwards it with two records.
+/// Forwards the displacement from the actor to the target record.
 ///
 /// # Original
 /// - Ghidra: `FUN_806a6a80` at `0x806A6A80` (32 bytes)
@@ -828,19 +828,19 @@ pub unsafe fn forward_to_f_manager_search_base_by_prof_name_806a6a70() -> u32 {
 /// The callee's return value.
 ///
 /// # Side effects
-/// No writes; tail-calls `0x801611C0(this, record, x, y)`.
+/// Tail-calls `0x801611C0` with dy in f1 and dx in f2.
 ///
 /// # Safety
 /// `+0x6FC` must hold a live two-float record.
 ///
 /// # Confidence
-/// high - the two `fmuls` operands and the tail branch are literal; the export
+/// high - the two `fsubs` operands and the tail branch are literal. The export
 /// truncates at `halt_baddata`.
 pub unsafe fn forward_position_scaled_by_record_806a6a80(this: usize) -> u32 {
     let record = DaJrFire::at(this).unk_6fc() as usize;
-    let y = platform::read_f32(record) * DBaseActor::at(this).pos().x();
-    let x = platform::read_f32(record + 4) * DBaseActor::at(this).pos().y();
-    call_u32x2_f32x2(0x8016_11C0, this as u32, record as u32, x, y)
+    let dx = platform::read_f32(record) - DBaseActor::at(this).pos().x();
+    let dy = platform::read_f32(record + 4) - DBaseActor::at(this).pos().y();
+    call_u32x2_f32x2(0x8016_11C0, this as u32, record as u32, dy, dx)
 }
 
 /// Requests id `0x136`, asks the `+0x718` interface for a slot, and stores the

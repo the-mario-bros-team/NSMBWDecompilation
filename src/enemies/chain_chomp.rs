@@ -531,10 +531,10 @@ pub unsafe fn da_en_wan_wan_finalize_state_attack_end(actor: usize) {
     let wanwan = DaEnWanWan::at(actor);
     let distance = wanwan.target_x() - wanwan.anchor_x();
     wanwan.set_target_distance(distance);
-    if read_f32(crate::platform::rel(GATE_DISTANCE)) <= distance.abs() {
-        wanwan.set_gate_mode(1);
-    } else {
+    if distance.abs() < read_f32(crate::platform::rel(GATE_DISTANCE)) {
         wanwan.set_gate_mode(2);
+    } else {
+        wanwan.set_gate_mode(1);
     }
     wanwan.set_latch(1);
     crate::game::layouts::DActor::at(actor as usize).set_facing(crate::game::layouts::DActor::at(actor as usize).facing() ^ 1);

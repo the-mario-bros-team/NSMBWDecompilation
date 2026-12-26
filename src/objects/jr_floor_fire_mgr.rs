@@ -220,7 +220,7 @@ pub unsafe fn map_x_to_slot_index_806a8a40(owner: usize, position: usize) -> i32
     let scale = DaJrFloorFireMgr::at(owner).unk_424();
     let base = scale * platform::read_f32(crate::platform::rel(0x807C_A4D0))
         + (DaJrFloorFireMgr::at(owner).unk_414() - platform::read_f32(crate::platform::rel(0x807C_A4D4)));
-    let index = ((platform::read_f32(position) - base) / scale) as i32;
+    let index = crate::rel_fill::fctiwz((platform::read_f32(position) - base) / scale) as i32;
     if index < 0 || index > 0x37 {
         -1
     } else {

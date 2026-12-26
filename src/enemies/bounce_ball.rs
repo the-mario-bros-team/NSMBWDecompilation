@@ -808,7 +808,7 @@ pub unsafe fn bounce_ball_bounce_other_actor_80a2bc50(this: usize, other: usize)
     );
 }
 
-/// Truncated square of the `+0xE8` word, negated and sign-extended.
+/// Scales X speed by 4096, truncates, negates and sign-extends the low halfword.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a2c2a0` at `0x80A2C2A0` (76 bytes)
@@ -819,7 +819,7 @@ pub unsafe fn bounce_ball_bounce_other_actor_80a2bc50(this: usize, other: usize)
 /// - `this`: the bounce-ball actor; `+0xE8` holds an `f32` (a raw yaw word).
 ///
 /// # Returns
-/// `(i32)(i16)(-(i32)trunc(x * x))` with `x = *(f32*)(this + 0xE8)`.
+/// The low signed halfword of the negated `fctiwz(x * 4096)` result.
 ///
 /// # Side effects
 /// None; the body is a leaf with no calls and no stores.
@@ -828,22 +828,11 @@ pub unsafe fn bounce_ball_bounce_other_actor_80a2bc50(this: usize, other: usize)
 /// `this + 0xE8` must be readable.
 ///
 /// # Confidence
-/// high - all nineteen words are decoded from the ELF. The `0x80A2C2A4..`
-/// `..0x80A2C2C8` block converts the literal `4096` through the `2^52` idiom
-/// and nothing reads it (Ghidra folds it into the `4.5e15 - DAT_80b2bbb8`
-/// factor, which is why waves 92/123 thought the yaw scale was unrecoverable).
+/// high - the ELF converts the literal 4096 through the signed double bias
+/// at `0x80B2BBB8` and multiplies X speed by it at `0x80A2C2CC`.
 pub unsafe fn bounce_ball_negated_truncated_square_speed_x_80a2c2a0(this: usize) -> i32 {
     let body = DBaseActor::at(this);
     let x = body.speed().x();
-    let product = x * x;
-    // observed: `fctiwz` truncates toward zero and returns 0x8000_0000 for NaN
-    // and for anything outside the signed 32-bit range.
-    let truncated = if product.is_nan() || product >= 2_147_483_648.0 {
-        i32::MIN
-    } else {
-        product as i32
-    };
-    // observed: `neg r0,r0` then `extsh r3,r0` - negate first, then keep the low
-    // halfword, so i32::MIN also yields 0.
-    (truncated.wrapping_neg() as i16) as i32
+    let truncated = crate::rel_fill::fctiwz(x * 4096.0);
+    truncated.wrapping_neg() as i16 as i32
 }

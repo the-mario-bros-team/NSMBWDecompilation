@@ -260,15 +260,15 @@ pub unsafe fn gokubuto_big_pile_upper_band_distance_80a6aa60(actor: usize) -> f6
     let band = read_f32(crate::platform::rel(DAT_80B2D7E4));
     let zero = read_f32(crate::platform::rel(DAT_80B2D7CC)) as f64;
     let upper = (centre + band) as f64;
-    if probe < upper {
+    if probe >= upper {
+        (probe - upper) as f32 as f64
+    } else {
         let lower = (centre - band) as f64;
         if probe <= lower {
             (lower - probe) as f32 as f64
         } else {
             zero
         }
-    } else {
-        (probe - upper) as f32 as f64
     }
 }
 

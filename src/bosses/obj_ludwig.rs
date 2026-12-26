@@ -335,10 +335,10 @@ pub unsafe fn fold_curve_value_80714c90(actor: usize) -> f32 {
     if upper <= value {
         value = upper - (value - upper);
     }
-    if lower < value {
-        return value;
+    if value <= lower {
+        value = lower - (value - lower);
     }
-    lower - (value - lower)
+    value
 }
 
 /// Sets the lift's "moving up" latch at `+0x754`.

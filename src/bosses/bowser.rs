@@ -826,20 +826,17 @@ pub unsafe fn compute_aim_angle_80c23680(actor: usize) {
 /// # Confidence
 /// high - the shape conversions and the two threshold comparisons are literal.
 pub unsafe fn blend_headings_80c23940(t: f64, current: usize, target: usize) -> i32 {
-    let current_value = read_i16(current);
-    let target_value = read_i16(target);
-    if platform::read_f32(crate::platform::rel(0x80C5_7CE8)) as f64 <= t {
-        if t <= platform::read_f32(crate::platform::rel(0x80C5_7D00)) as f64 {
-            let delta = (target_value as i32 - current_value as i32) as u32;
-            let fraction =
-                int_to_double(delta, read_f64(crate::platform::rel(0x80C5_7CF8))) as f32;
-            // observed: `fmuls` (rounded to single) before `fctiwz`.
-            let product = ((t * fraction as f64) as f32) as i32;
-            return current_value.wrapping_add(product as i16) as i32;
-        }
-        return target_value as i32;
+    if t < platform::read_f32(crate::platform::rel(0x80C5_7CE8)) as f64 {
+        return read_i16(current) as i32;
     }
-    current_value as i32
+    if t > platform::read_f32(crate::platform::rel(0x80C5_7D00)) as f64 {
+        return read_i16(target) as i32;
+    }
+    let current_value = read_i16(current);
+    let delta = (read_i16(target) as i32 - current_value as i32) as u32;
+    let fraction = int_to_double(delta, read_f64(crate::platform::rel(0x80C5_7CF8))) as f32;
+    let product = platform::fmuls(t, fraction as f64);
+    current_value.wrapping_add(crate::rel_fill::fctiwz(product) as i16) as i32
 }
 
 /// Side-aware aim step for the secondary turret heading at `+0x754`.
@@ -988,12 +985,9 @@ pub unsafe fn select_closest_side_player_80c23b60(actor: usize) -> u32 {
             let delta = (DBaseActor::at(other).pos().x()
                 - DBaseActor::at(actor).pos().x()) as f64;
             if DaEnBossKoopa::at(actor).phase() == 0 {
-                // observed 0x80C23C18..0x80C23C34: f29/f30 are `fmr` copies of f28
-                // (0x80C23BB4/BC/C0/C4), so this path is only reached with
-                // delta < fixed and always branches to 0x80C23C38; the
-                // "delta >= fixed && best_delta >= fixed" store does not exist.
                 if best == 0
                     || (fixed <= delta && best_delta < fixed)
+                    || (fixed <= delta && fixed <= best_delta && delta < best_delta)
                     || (delta < fixed && best_delta < fixed && delta < best_delta)
                 {
                     best = other;
@@ -1791,7 +1785,6 @@ pub unsafe fn destroy_controller_element_80c21840(this: usize, free_it: i32) -> 
 /// high - the comparison tree and the `0x43300000` bias at `0x80C57CF8` are
 /// literal.
 pub unsafe fn clamp_halfword_ratio_80c22580(sample_ptr: usize, low_ptr: usize, high_ptr: usize) -> f64 {
-    let sample = read_i16(sample_ptr) as i32;
     let low = read_i16(low_ptr) as i32;
     let high = read_i16(high_ptr) as i32;
     let bias = read_f64(crate::platform::rel(0x80C5_7CF8));
@@ -1800,6 +1793,7 @@ pub unsafe fn clamp_halfword_ratio_80c22580(sample_ptr: usize, low_ptr: usize, h
         return platform::read_f32(crate::platform::rel(0x80C5_7CE8)) as f64;
     }
 
+    let sample = read_i16(sample_ptr) as i32;
     if low < high {
         if low < sample {
             if sample < high {

@@ -389,7 +389,6 @@ pub unsafe fn map_clamped_t_to_fixed_8065e460(t: f64, low: usize, high: usize) -
 /// constants are `0.0`/`1.0`. Ghidra's `double` return is the unprototyped-callee
 /// guess; every return loads `f1` with an `f32`.
 pub unsafe fn normalise_sample_in_window_8065e4e0(value: usize, from: usize, to: usize) -> f32 {
-    let sample = platform::read_f32(value);
     let low = platform::read_f32(from);
     let high = platform::read_f32(to);
 
@@ -397,14 +396,15 @@ pub unsafe fn normalise_sample_in_window_8065e4e0(value: usize, from: usize, to:
         return platform::read_f32(crate::platform::rel(0x807C_8AE8));
     }
 
+    let sample = platform::read_f32(value);
     if low < high {
         if sample <= low {
             return platform::read_f32(crate::platform::rel(0x807C_8AE8));
         }
-        if sample < high {
-            return (sample - low) / (high - low);
+        if sample >= high {
+            return platform::read_f32(crate::platform::rel(0x807C_8AF4));
         }
-        return platform::read_f32(crate::platform::rel(0x807C_8AF4));
+        return (sample - low) / (high - low);
     }
 
     // observed: the `from > to` half repeats the same ladder with the two
@@ -412,10 +412,10 @@ pub unsafe fn normalise_sample_in_window_8065e4e0(value: usize, from: usize, to:
     if low <= sample {
         return platform::read_f32(crate::platform::rel(0x807C_8AE8));
     }
-    if high < sample {
-        return (sample - low) / (high - low);
+    if sample <= high {
+        return platform::read_f32(crate::platform::rel(0x807C_8AF4));
     }
-    platform::read_f32(crate::platform::rel(0x807C_8AF4))
+    (sample - low) / (high - low)
 }
 
 /// Snaps a target value onto the `[centre - radius, centre + radius]` window.
@@ -1637,18 +1637,16 @@ pub unsafe fn init_inline_array_element_8065bf50(element: usize) -> usize {
 /// precision (`fsubs`/`fmuls`/`fadds`), and the role of the two bound
 /// constants is `// inferred:` as `0`/`1`.
 pub unsafe fn clamp_and_lerp_floats_8065c210(t: f32, from: usize, to: usize) -> f32 {
-    let low = platform::read_f32(from);
-    let high = platform::read_f32(to);
-    let t = t as f64;
-
-    if t < platform::read_f32(crate::platform::rel(0x807C_8AE8)) as f64 {
-        return low;
+    if t < platform::read_f32(crate::platform::rel(0x807C_8AE8)) {
+        return platform::read_f32(from);
     }
-    if t > platform::read_f32(crate::platform::rel(0x807C_8AF4)) as f64 {
-        return high;
+    if t > platform::read_f32(crate::platform::rel(0x807C_8AF4)) {
+        return platform::read_f32(to);
     }
     // observed: `fsubs`, `fmuls`, `fadds`: each step rounds to single.
-    low + t as f32 * (high - low)
+    let high = platform::read_f32(to);
+    let low = platform::read_f32(from);
+    low + t * (high - low)
 }
 
 /// Submits one three-float record through the object embedded at `+0x99E4`.

@@ -86,10 +86,14 @@ pub unsafe fn check_ring_collect_box_80af0230(actor: usize, player_index: u32) -
     let slot = actor + player_index as usize * 8;
 
     // 0x80B312AC = 16.0 (x band), 0x80B312B0 = 24.0 (y band).
-    if (DaEnRedRingSlot::at(slot as usize).unk_688()).abs() <= read_f32(crate::platform::rel(0x80B3_12AC)) {
-        u32::from((DaEnRedRingSlot::at(slot as usize).unk_68c()).abs() <= read_f32(crate::platform::rel(0x80B3_12B0)))
-    } else {
+    let entry = DaEnRedRingSlot::at(slot);
+    // Both tests reject only GT, so unordered coordinates pass.
+    if entry.unk_688().abs() > read_f32(crate::platform::rel(0x80B3_12AC))
+        || entry.unk_68c().abs() > read_f32(crate::platform::rel(0x80B3_12B0))
+    {
         0
+    } else {
+        1
     }
 }
 

@@ -426,11 +426,7 @@ pub unsafe fn waki_iga_puku_player_in_window_80b192f0(this: usize, player: usize
     let x = call1_f64_ret_f64(D_SC_STAGE_GET_LOOP_POS_X, player_body.pos().x() as f64);
     let low = puku.window_left() as f64;
     let high = puku.window_right() as f64;
-    if x < low || high < x {
-        0
-    } else {
-        1
-    }
+    u32::from(low <= x && x <= high)
 }
 
 /// Elapsed time since the actor's spawn clock at `+0x53C`.
