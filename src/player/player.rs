@@ -2098,8 +2098,8 @@ pub unsafe fn wm_spin_timer_value(actor: usize) -> i32 {
 pub unsafe fn wm_spin_timer_start(actor: usize) {
     crate::game::layouts::DAcPy::at(actor as usize).set_unk_2534(0x1400);
     platform::call3(FUN_80057E70, actor as u32, 0x110, 1);
-    if wm_action_allowed(actor) != 0 {
-        wm_halfspin_effect(actor, 1);
+    if platform::call1(0x8012_98B0, actor as u32) != 0 {
+        platform::call2(0x8012_9220, actor as u32, 1);
     }
 }
 
@@ -5500,7 +5500,7 @@ pub unsafe fn d_ac_py_set_kani_action_hang_hand(actor: usize) {
         zero as f64,
         0x46,
     );
-    d_ac_py_set_kani_cliff_catch_effect(actor);
+    platform::call1(0x8013_4DE0, actor as u32);
     crate::game::layouts::DaPlBase::at(actor as usize).set_unk_14a4(2);
 }
 
@@ -11233,7 +11233,7 @@ pub unsafe fn d_ac_py_execute_state_jump(object: usize) {
         // Run in 0x801278E0's own frame so its guest calls sit at the
         // original's depth: 0x800579C0, reached below it, stores the address
         // of a record at its own `r1+8` in +0x14A0.
-        platform::in_frame(0x8012_78E0, || d_ac_py_jump_common(object));
+        platform::call1(0x8012_78E0, object as u32);
     }
 }
 
@@ -11261,7 +11261,7 @@ pub unsafe fn d_ac_py_execute_state_jump(object: usize) {
 /// medium - the call order and stores are literal; the two state values are
 /// inferred from the sibling action helpers.
 pub unsafe fn d_ac_py_jump_common(object: usize) -> u32 {
-    if platform::in_frame(0x8012_E760, || d_ac_py_check_carry_throw(object)) != 0 {
+    if platform::call1(0x8012_E760, object as u32) != 0 {
         return 1;
     }
     if platform::in_frame(0x8012_66B0, || d_ac_py_set_hip_attack_action(object)) != 0 {
@@ -13873,7 +13873,7 @@ pub unsafe fn d_ac_py_initialize_state_spin_jump(object: usize) {
 /// `0x8013C1B0`, so the actor is passed.
 pub unsafe fn d_ac_py_execute_state_spin_jump(object: usize) {
     crate::game::layouts::DBaseActor::at(object as usize).angle().set_y(crate::game::layouts::DBaseActor::at(object as usize).angle().y().wrapping_add(crate::game::layouts::DAcPy::at(object as usize).unk_2520() as i16));
-    d_ac_py_set_cc_at_spin(object);
+    platform::call1(0x8014_1EE0, object as u32);
     if crate::game::layouts::DAcPy::at(object as usize).unk_252c() != 0 {
         crate::game::layouts::DAcPy::at(object as usize).set_unk_252c(crate::game::layouts::DAcPy::at(object as usize).unk_252c() - 1);
     }
@@ -14771,7 +14771,7 @@ pub unsafe fn d_ac_py_execute_state_lift_up(object: usize) {
     } else {
         crate::game::layouts::DBaseActor::at(object as usize).angle().set_y(crate::game::layouts::DBaseActor::at(object as usize).angle().y().wrapping_add(crate::game::layouts::DAcPy::at(object as usize).unk_2520() as i16));
     }
-    d_ac_py_set_cc_at_spin(object);
+    platform::call1(0x8014_1EE0, object as u32);
     platform::call1(FUN_8004C480, object as u32);
     let _ = vcall60_0(object, 0x44C);
     if crate::game::layouts::DAcPy::at(object as usize).unk_27e4() < 0x13 {
@@ -14780,7 +14780,7 @@ pub unsafe fn d_ac_py_execute_state_lift_up(object: usize) {
     } else {
         platform::call1(FUN_8004B9A0, object as u32);
         platform::call1(FUN_8004C450, object as u32);
-        if d_ac_py_check_carry_throw(object) != 0 {
+        if platform::call1(0x8012_E760, object as u32) != 0 {
             let mut slot = crate::platform::GuestLocal::new( [0u32; 2]);
             if platform::call2(
                 FUN_8005E7A0,
@@ -16994,10 +16994,10 @@ pub unsafe fn d_ac_py_pre_execute(object: usize) {
 /// are invoked through the `+0x60` vtable, which [`vcall60_f64`] reproduces.
 pub unsafe fn d_ac_py_select_action(object: usize) {
     platform::call2(FUN_80056CB0, object as u32, 0xB);
-    if crate::game::layouts::DBaseActor::at(object as usize).forward_speed().abs() < read_f32(R2_58FC_ONE) {
+    if !(DBaseActor::at(object).forward_speed().abs() >= read_f32(R2_58FC_ONE)) {
         crate::game::layouts::DAcPy::at(object as usize).set_unk_2a7c(0);
     } else {
-        let counter = (crate::game::layouts::DAcPy::at(object as usize).unk_2a7c() as i32) + 1;
+        let counter = (DAcPy::at(object).unk_2a7c() as i32).wrapping_add(1);
         crate::game::layouts::DAcPy::at(object as usize).set_unk_2a7c((counter) as u32);
         if counter >= 0 {
             platform::call2(FUN_80056C70, object as u32, 0xB);
@@ -17222,18 +17222,14 @@ pub unsafe fn d_ac_py_execute_state_spin_hip_attack(object: usize) {
 /// `unaff_GQR0` block's `ldexpf` result is discarded.
 pub unsafe fn d_ac_py_get_jump_speed(object: usize) -> f64 {
     let speed = crate::game::layouts::DBaseActor::at(object as usize).forward_speed().abs();
-    let mut result = if read_f32(W102_DAT_802F56F0) <= speed {
-        if read_f32(W102_DAT_802F56F4) <= speed {
-            if read_f32(W102_DAT_802F56F8) <= speed {
-                read_f32(W102_DAT_802F5708) as f64
-            } else {
-                read_f32(W102_DAT_802F5704) as f64
-            }
-        } else {
-            read_f32(W102_DAT_802F5700) as f64
-        }
-    } else {
+    let mut result = if speed < read_f32(W102_DAT_802F56F0) {
         read_f32(W102_DAT_802F56FC) as f64
+    } else if speed < read_f32(W102_DAT_802F56F4) {
+        read_f32(W102_DAT_802F5700) as f64
+    } else if speed < read_f32(W102_DAT_802F56F8) {
+        read_f32(W102_DAT_802F5704) as f64
+    } else {
+        read_f32(W102_DAT_802F5708) as f64
     };
     let magnitude = crate::game::layouts::DBaseActor::at(object as usize).forward_speed().abs() as f64;
     let record = platform::call1(W102_FUN_80057650, object as u32) as usize;
@@ -17304,20 +17300,21 @@ pub unsafe fn d_ac_py_jump_exec_air(object: usize) {
         );
     }
     if (crate::game::layouts::DAcPy::at(object as usize).unk_1564() as i32) == 2 {
-        vcall60_0(object, 0x448);
-        if (crate::game::layouts::DaPlBase::at(object as usize).unk_14a4() as i32) == 1
-            && (crate::game::layouts::DActor::at(object as usize).facing() != crate::game::layouts::DAcPy::at(object as usize).unk_27cc()
-                || (crate::game::layouts::DaPlBase::at(object as usize).flags_10d4() & 2) != 0)
-        {
-            let model = crate::game::layouts::DAcPy::at(object as usize).model() as usize;
-            vcall_f64_f64_f64_u32(
-                model,
-                0x5C,
-                read_f32(W102_DAT_80370E50) as f64,
-                read_f32(R2_5928_ZERO) as f64,
-                (DPyMdlBase::at(model).unk_50() - read_f32(R2_58FC_ONE)) as f64,
-                0x0B,
-            );
+        if crate::game::layouts::DaPlBase::at(object).unk_14a4() == 1 {
+            vcall60_0(object, 0x448);
+            if crate::game::layouts::DActor::at(object).facing() != DAcPy::at(object).unk_27cc()
+                || (crate::game::layouts::DaPlBase::at(object).flags_10d4() & 2) != 0
+            {
+                let model = crate::game::layouts::DAcPy::at(object as usize).model() as usize;
+                vcall_f64_f64_f64_u32(
+                    model,
+                    0x5C,
+                    read_f32(W102_DAT_80370E50) as f64,
+                    read_f32(R2_5928_ZERO) as f64,
+                    (DPyMdlBase::at(model).unk_50() - read_f32(R2_58FC_ONE)) as f64,
+                    0x0B,
+                );
+            }
         }
     } else if platform::call2(FUN_80056CF0, object as u32, 0x0D) == 0 {
         vcall60_0(object, 0x448);
@@ -19383,7 +19380,7 @@ pub unsafe fn d_ac_py_calc_vine_speed(object: usize) {
 /// medium - the guard and the five stores are literal; `0x801337E0` is printed
 /// without its actor, so `object` is forwarded by inference.
 pub unsafe fn d_ac_py_set_ami_roll_pos_80133950(value: f64, object: usize, angle: i16, position: *const u32) {
-    if d_ac_py_is_ami_roll_action(object) == 0 {
+    if platform::call1(0x8013_37E0, object as u32) == 0 {
         return;
     }
     DBaseActor::at(object as usize).angle().set_y(((DAcPy::at(object as usize).unk_1c90() as i16).wrapping_add(angle) as u16) as i16);
@@ -21332,7 +21329,7 @@ pub unsafe fn d_ac_py_set_bc_data(this: usize, immediate: u32) {
         platform::call2(FUN_80056C70, this as u32, 0xB8);
     }
 
-    let table = wm_motion_table(this) as usize;
+    let table = platform::call1(0x8014_2580, this as u32) as usize;
     let mut first = [0u32; 4];
     let mut second = crate::platform::GuestLocal::new( [0u32; 4]);
     let mut third = crate::platform::GuestLocal::new( [0u32; 4]);
@@ -21607,7 +21604,8 @@ pub unsafe fn d_ac_py_set_bc_data(this: usize, immediate: u32) {
 /// `0x80127470` argument is not printed by Ghidra, but the function's only
 /// object is `object` and its result is stored back into `object+0xEC`.
 pub unsafe fn d_ac_py_set_jump_speed(object: usize) {
-    let mut value = d_ac_py_get_jump_speed(object);
+    let jump_speed = crate::platform::guest_fn!(0x8012_7470usize, fn(usize) -> f64);
+    let mut value = jump_speed(object);
     if (DAcPy::at(object as usize).unk_1564() as i32) == 2 {
         value = (value * read_f32(W104_R2_5908) as f64) as f32 as f64;
     }
@@ -21670,8 +21668,8 @@ pub unsafe fn d_ac_py_jump_exe_take_off(object: usize) {
             if !flag_test(object, 0xF) {
                 let pose = crate::game::layouts::DAcPy::at(object as usize).unk_1564() as i32;
                 if pose != 2 {
-                    let index = platform::read_u32(W108_DAT_802F4E08 + pose as usize * 4) & 0xFF;
-                    let vector = WM_VECTOR_TABLE + index as usize * 12;
+                    let index = platform::read_u32(W108_DAT_802F4E08 + pose as usize * 4);
+                    let vector = WM_VECTOR_TABLE + (index & 0xFF) as usize * 12;
                     w107_vcall_f64x3_ptr_u32(
                         controller,
                         0x5C,
@@ -21706,7 +21704,7 @@ pub unsafe fn d_ac_py_jump_exe_take_off(object: usize) {
         }
         crate::game::layouts::DaPlBase::at(object as usize).set_unk_14a4(1);
     }
-    d_ac_py_jump_exec_air(object);
+    platform::call1(0x8012_7B30, object as u32);
 }
 
 /// Chooses and sends the landing/cancel pose for the current action state.
@@ -21751,7 +21749,7 @@ pub unsafe fn d_ac_py_jump_exe_take_off(object: usize) {
 pub unsafe fn d_ac_py_set_normal_walk_anm(value: f64, object: usize, use_second: u32) {
     let controller = DAcPy::at(object as usize).model() as usize;
     let mut use_second = use_second;
-    if d_ac_py_is_ice_slip_anm_play(object) == 0 {
+    if platform::call1(0x8012_C5E0, object as u32) == 0 {
         DaPlBase::at(object).set_unk_484(0);
         flag_set(object, 0x62);
         let mode = if vcall60_0(object, 0x3C8) == 0 {

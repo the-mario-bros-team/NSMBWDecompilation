@@ -22058,12 +22058,12 @@ pub unsafe fn da_pl_base_initialize_state_demo_control(this: usize) {
     let pl = DaPlBase::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
-    if crate::game::player::da_pl_base_is_status(this, 95) != 0 {
-        crate::game::player::da_pl_base_off_status(this, 95);
+    if platform::call2(0x8005_6CF0, this as u32, 95) != 0 {
+        platform::call2(0x8005_6CB0, this as u32, 95);
     }
-    crate::game::player::d_ac_py_key_on_status(this + 0xEA4, 7);
-    crate::game::player::da_pl_base_on_status(this, 114);
-    crate::game::player::da_pl_base_off_status(this, 113);
+    platform::call2(0x8005_E3B0, (this + 0xEA4) as u32, 7);
+    platform::call2(0x8005_6C70, this as u32, 114);
+    platform::call2(0x8005_6CB0, this as u32, 113);
     pl.set_unk_1460(0);
     let _ = vcall60_0(this, 0x290);
 
@@ -22072,7 +22072,7 @@ pub unsafe fn da_pl_base_initialize_state_demo_control(this: usize) {
     match mode & 0xFF {
         4 => {
             pl.set_unk_145c(60);
-            crate::game::player::da_pl_base_on_status(this, 122);
+            platform::call2(0x8005_6C70, this as u32, 122);
         }
         5 => {
             let facing = act.facing() as u32;
@@ -22631,7 +22631,7 @@ pub unsafe fn da_pl_base_initial_dokan_under_m(this: usize) {
 /// # Confidence
 /// high - the record address and the mode word are literal.
 pub unsafe fn da_pl_base_initial_dokan_uper_m(this: usize) {
-    crate::game::player::da_pl_base_change_demo_state(this, C238_IFACE_8035482C, 2);
+    platform::call3(0x8004_E290, this as u32, C238_IFACE_8035482C as u32, 2);
 }
 
 // ---------------------------------------------------------------------------
@@ -22805,9 +22805,9 @@ pub unsafe fn d_ac_py_initial_door(this: usize) {
 pub unsafe fn da_pl_base_initial_fall(this: usize) {
     let body = DBaseActor::at(this);
     let _ = vcall60_2(this, 0x294, C238_IFACE_8035431C as u32, 0);
-    crate::game::player::da_pl_base_change_demo_state(this, C238_IFACE_8035476C, 0);
+    platform::call3(0x8004_E290, this as u32, C238_IFACE_8035476C as u32, 0);
     body.speed().set_y(read_f32(C238_R2_77D8_NEG1));
-    crate::game::player::da_pl_base_bg_check(this, 0);
+    platform::call2(0x8005_43E0, this as u32, 0);
 }
 
 // ---------------------------------------------------------------------------
@@ -22840,7 +22840,7 @@ pub unsafe fn da_pl_base_initial_fall(this: usize) {
 /// high - the record address (`0x8037` + `0x66F0`) and the mode word are
 /// literal.
 pub unsafe fn d_ac_py_initial_vine(this: usize) {
-    crate::game::player::da_pl_base_change_demo_state(this, C238_IFACE_803766F0, 0);
+    platform::call3(0x8004_E290, this as u32, C238_IFACE_803766F0 as u32, 0);
 }
 
 // ---------------------------------------------------------------------------
@@ -23138,9 +23138,9 @@ pub unsafe fn da_pl_base_initial_hip_attack(this: usize) {
 /// high - the flag id and the interface address are literal; the `+0x398`
 /// virtual takes no explicit argument in the body.
 pub unsafe fn da_pl_base_initial_slip(this: usize) {
-    crate::game::player::da_pl_base_on_status(this, 0x3E);
+    platform::call2(0x8005_6C70, this as u32, 0x3E);
     let _ = vcall60_0(this, 0x398);
-    crate::game::player::da_pl_base_change_demo_state(this, E239_IFACE_803547EC, 1);
+    platform::call3(0x8004_E290, this as u32, E239_IFACE_803547EC as u32, 1);
 }
 
 // ---------------------------------------------------------------------------
@@ -23744,7 +23744,7 @@ pub unsafe fn d_ac_py_update_demo_kime_pose(this: usize, arg: u32) -> u32 {
                     );
                 }
             }
-            crate::game::player::da_pl_base_start_kime_pose_voice(this, arg);
+            platform::call2(0x8005_1D00, this as u32, arg);
             d240_state1_tail(this)
         }
         1 => d240_state1_tail(this),
@@ -29304,17 +29304,17 @@ pub unsafe fn d_ac_py_execute_state_land(this: usize) {
     let py = DAcPy::at(this);
     let sub = DaPlBase::at(this);
     let body = DBaseActor::at(this);
-    crate::game::player::da_pl_base_gravity_set(this);
+    platform::call1(0x8004_C480, this as u32);
     let _ = vcall60_0(this, 0x44C);
-    crate::game::player::da_pl_base_move_speed_set(this);
-    crate::game::player::da_pl_base_air_power_set(this);
+    platform::call1(0x8004_B730, this as u32);
+    platform::call1(0x8004_C310, this as u32);
     if vcall60_0(this, 0x374) != 0 {
         return;
     }
     if (sub.flags_10d4() & 0x60) != 0 {
-        crate::game::player::d_ac_py_key_off_status(this + 0xEA4, 1);
+        platform::call2(0x8005_E460, (this + 0xEA4) as u32, 1);
     }
-    if d_ac_py_is_ice_slip_anm_play(this) != 0 {
+    if platform::call1(0x8012_C5E0, this as u32) != 0 {
         let _ = vcall60_2(this, 0x294, G_80375C2C as u32, 1);
         return;
     }
@@ -29325,14 +29325,14 @@ pub unsafe fn d_ac_py_execute_state_land(this: usize) {
         {
             return;
         }
-        hash_e2383350_326_d0003(this, 1);
+        platform::call2(0x8012_8190, this as u32, 1);
         return;
     }
     body.set_forward_speed(read_f32(R2_5928_ZERO));
-    let probe = crate::game::player::d_ac_py_key_button_walk(this + 0xEA4, 0) != 0;
+    let probe = platform::call2(0x8005_E7A0, (this + 0xEA4) as u32, 0) != 0;
     let settled = probe && d241_element_metric(element) == read_f32(R2_5900_TEN);
     if settled || crate::resource::registry::m3d_fanm_is_stop(element) {
-        hash_e2383350_326_d0003(this, 1);
+        platform::call2(0x8012_8190, this as u32, 1);
     }
 }
 
@@ -29735,7 +29735,7 @@ pub unsafe fn d_ac_py_execute_state_slip(this: usize) {
     // `r1`. Its path 0x80057AD0 -> 0x800579C0 hands slot +0x294 the address
     // of a block at 0x800579C0's `r1+8`, which ends up at +0x14A0, so every
     // frame on the way must be the original's (`crate::game::player::da_pl_base_execute_state_slip`).
-    platform::in_frame(0x8004_81C0, || crate::game::player::da_pl_base_execute_state_slip(this));
+    platform::call1(0x8004_81C0, this as u32);
 }
 
 
@@ -30371,8 +30371,8 @@ pub unsafe fn d_ac_py_finalize_state_swim(this: usize) {
     py.set_unk_2060(0);
     body.angle().set_z(0);
     body.angle().set_x(0);
-    crate::game::player::da_pl_base_off_status(this, 0x3A);
-    if crate::game::player::da_pl_base_is_status(this, 0x3B) != 0 {
+    platform::call2(0x8005_6CB0, this as u32, 0x3A);
+    if platform::call2(0x8005_6CF0, this as u32, 0x3B) != 0 {
         let mut floor = crate::platform::GuestLocal::new( read_f32(R2_5928_ZERO));
         let hit = crate::game::stage::d_bc_check_ground_angle(
             this + 0xAC,
@@ -30388,13 +30388,13 @@ pub unsafe fn d_ac_py_finalize_state_swim(this: usize) {
             body.pos().set_y(*floor);
             body.prev_pos().set_y(*floor);
         }
-        crate::game::player::da_pl_base_off_status(this, 0x3B);
+        platform::call2(0x8005_6CB0, this as u32, 0x3B);
     }
     for flag in [0x97u32, 0xAA, 0xA8, 0x92] {
-        crate::game::player::da_pl_base_off_status(this, flag);
+        platform::call2(0x8005_6CB0, this as u32, flag);
     }
     if (sub.flags_10d4() & 0x4000) == 0 {
-        wm_land_effect(this);
+        platform::call1(0x8012_FCF0, this as u32);
     }
 }
 
@@ -30974,7 +30974,7 @@ pub unsafe fn d_ac_py_check_walk_next_action(this: usize) -> u32 {
     // Rust callees run in their own original frames (platform::in_frame):
     // 0x800579C0 (under 0x80057AD0/0x800578D0) leaves the address of a block
     // in its frame at +0x14A0, so the frames must match the original's.
-    if platform::in_frame(0x8012_E760, || d_ac_py_check_carry_throw(this)) != 0
+    if platform::call1(0x8012_E760, this as u32) != 0
         || platform::in_frame(0x8004_B290, || crate::game::player::da_pl_base_check_slip(this)) != 0
         || platform::in_frame(0x8005_7AD0, || crate::game::player::da_pl_base_check_jump_trigger(this)) != 0
     {
@@ -31220,7 +31220,7 @@ pub unsafe fn d_ac_py_set_walk_action_anm(this: usize, arg: u32) {
     // `fcmpo; bc 4,0` keeps the candidate unless it is below (so NaN keeps it).
     let mode = sub.powerup();
     let speed = body.forward_speed().abs();
-    let threshold = read_f32(crate::game::player::da_pl_base_get_speed_data(this) as usize);
+    let threshold = read_f32(platform::call1(0x8005_7650, this as u32) as usize);
     let mut value;
     if mode == 3 {
         if speed <= threshold {
@@ -31248,7 +31248,7 @@ pub unsafe fn d_ac_py_set_walk_action_anm(this: usize, arg: u32) {
     let mut limit = read_f32(R2_5914_FOUR);
     let mode = sub.powerup();
     if mode == 3 {
-        let limit_threshold = read_f32(crate::game::player::da_pl_base_get_speed_data(this) as usize);
+        let limit_threshold = read_f32(platform::call1(0x8005_7650, this as u32) as usize);
         limit = if speed <= limit_threshold {
             read_f32(D243_R2_5884_8_7)
         } else {
@@ -31297,7 +31297,7 @@ pub unsafe fn d_ac_py_set_walk_action_anm(this: usize, arg: u32) {
     if sub.powerup() != 5
         && (sub.flags_10d4() & 0x0080_0000) != 0
     {
-        let ceiling = RecDAcPySetWalkActionAnmCrateGamePlayerDaPl::at(crate::game::player::da_pl_base_get_speed_data(this) as usize).unk_4();
+        let ceiling = RecDAcPySetWalkActionAnmCrateGamePlayerDaPl::at(platform::call1(0x8005_7650, this as u32) as usize).unk_4();
         if speed < ceiling {
             let candidate = platform::fmuls(read_f32(D243_R2_58D0_8_0) as f64, value as f64);
             if !(candidate > limit) {
@@ -32119,7 +32119,7 @@ pub unsafe fn get_unk_1070_80022170(this: usize) -> u32 {
 /// high - every load, call and branch is literal; the two hand-off arguments
 /// are the exact `r3` results of the two helpers.
 pub unsafe fn d_ac_py_set_star(this: usize, immediate: u32, anim_id: u32) {
-    wm_start_anim(this, immediate, anim_id);
+    platform::call3(0x8014_5BD0, this as u32, immediate, anim_id);
     if immediate != 0 {
         return;
     }
@@ -32587,7 +32587,7 @@ pub unsafe fn d_ac_py_set_swim_speed(this: usize, first: f32, second: f32) -> u3
     if (sub.flags_10d4() & 0x4000) == 0 {
         return 0;
     }
-    let _ = d_ac_py_set_uzu_swim_action(this);
+    let _ = platform::call1(0x8012_F970, this as u32);
     body.speed().set_y(first);
     body.set_forward_speed(second);
     py.set_unk_2060(0x14);
@@ -33087,9 +33087,9 @@ pub unsafe fn d_ac_py_start_pattern_rumble(this: usize, value: u32) {
 /// message number rather than reproducing the computed branch.
 pub unsafe fn d_ac_py_set_damage2(this: usize, target: usize, message: u32) -> u32 {
     let sub = DaPlBase::at(this);
-    if crate::game::player::da_pl_base_is_status(this, 4) != 0
-        || crate::game::player::da_pl_base_is_status(this, 6) != 0
-        || crate::game::player::da_pl_base_is_status(this, 0x53) != 0
+    if platform::call2(0x8005_6CF0, this as u32, 4) != 0
+        || platform::call2(0x8005_6CF0, this as u32, 6) != 0
+        || platform::call2(0x8005_6CF0, this as u32, 0x53) != 0
     {
         return 0;
     }
@@ -33098,7 +33098,7 @@ pub unsafe fn d_ac_py_set_damage2(this: usize, target: usize, message: u32) -> u
     // in `0x8042AF7C`.
     platform::in_frame(0x8012_E5A0, || d_ac_py_release_carry_actor(this));
     if message == 0
-        && crate::game::player::da_pl_base_is_status(this, 0x3C) != 0
+        && platform::call2(0x8005_6CF0, this as u32, 0x3C) != 0
         && target != 0
         && (RecDAcPySetDamage2Target::at(target).unk_120() & 0x200) != 0
     {
@@ -33117,7 +33117,7 @@ pub unsafe fn d_ac_py_set_damage2(this: usize, target: usize, message: u32) -> u
             return 1;
         }
         9 => {
-            if crate::game::player::da_pl_base_is_status(this, 0x4F) != 0 {
+            if platform::call2(0x8005_6CF0, this as u32, 0x4F) != 0 {
                 platform::in_frame(0x8013_B980, || d_ac_py_set_jr_crown_elec_damage(this));
             } else {
                 let _ = vcall60_2(this, 0x294, D247_MSG_803763F0 as u32, 0);
