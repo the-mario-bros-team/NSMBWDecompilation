@@ -1855,7 +1855,7 @@ pub unsafe fn separate_actor_pair_806a24f0(this: usize, other: usize) {
     };
 
     // Section 3a: this actor's push direction.
-    let mut facing_this = crate::platform::GuestLocal::new( [
+    let mut facing_this = crate::platform::GuestLocal::at_frame(0x10, [
         DBaseActor::at(this).speed().x(),
         DBaseActor::at(this).speed().y(),
     ]);
@@ -1864,13 +1864,13 @@ pub unsafe fn separate_actor_pair_806a24f0(this: usize, other: usize) {
     facing_this[1] += uy;
     abi_call1!(0x802B_E640, facing_this.as_mut_ptr());
     if actor_method0(this, 0x2D4) != 0 {
-        facing_this[0] = if facing_this[0] <= zero {
-            minus_one
-        } else {
+        facing_this[0] = if facing_this[0] > zero {
             one
+        } else {
+            minus_one
         };
     }
-    let push_this = crate::platform::GuestLocal::new( [
+    let push_this = crate::platform::GuestLocal::at_frame(0x38, [
         facing_this[0] * table[band_this as usize * 2],
         facing_this[1] * table[band_this as usize * 2 + 1],
     ]);
@@ -1891,7 +1891,7 @@ pub unsafe fn separate_actor_pair_806a24f0(this: usize, other: usize) {
     };
 
     // Section 3b: other actor's push direction (axis subtracted, not added).
-    let mut facing_other = crate::platform::GuestLocal::new( [
+    let mut facing_other = crate::platform::GuestLocal::at_frame(0x10, [
         DBaseActor::at(other).speed().x(),
         DBaseActor::at(other).speed().y(),
     ]);
@@ -1900,13 +1900,13 @@ pub unsafe fn separate_actor_pair_806a24f0(this: usize, other: usize) {
     facing_other[1] -= uy;
     abi_call1!(0x802B_E640, facing_other.as_mut_ptr());
     if actor_method0(other, 0x2D4) != 0 {
-        facing_other[0] = if facing_other[0] <= zero {
-            minus_one
-        } else {
+        facing_other[0] = if facing_other[0] > zero {
             one
+        } else {
+            minus_one
         };
     }
-    let push_other = crate::platform::GuestLocal::new( [
+    let push_other = crate::platform::GuestLocal::at_frame(0x40, [
         facing_other[0] * table[band_other as usize * 2],
         facing_other[1] * table[band_other as usize * 2 + 1],
     ]);
@@ -1947,7 +1947,7 @@ pub unsafe fn separate_actor_pair_806a24f0(this: usize, other: usize) {
 
     // Section 5: contact sample and ladder.
     let variant = band_this.max(band_other) as i32;
-    let mut sample = crate::platform::GuestLocal::new( [
+    let mut sample = crate::platform::GuestLocal::at_frame(0x20, [
         DBaseActor::at(this).pos().x() + ux * actor_method0_f32(this, 0x314),
         DBaseActor::at(this).pos().y() + uy * actor_method0_f32(this, 0x314),
         DBaseActor::at(this).pos().z(),

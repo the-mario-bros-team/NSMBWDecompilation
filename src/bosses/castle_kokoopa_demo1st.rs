@@ -183,11 +183,10 @@ pub unsafe fn da_castle_kokoopa_demo1st_kill_player_fireball() {
 /// character id is the sign-extended first byte of the vtable result.
 pub unsafe fn da_castle_kokoopa_demo1st_calc_battle_st_demo_control(this: usize) -> u32 {
     let count = platform::read_u32(0x8042_9CA0);
-    let slots = count as usize;
+    let slots = (count as i32).max(0) as usize;
     let step = platform::read_f32(crate::platform::rel(0x807C_8F58))
-        / (platform::read_f32(crate::platform::rel(0x807C_8FA0)) + count as f32);
-    let base = DaCastleKokoopaDemo1st::at(this as usize).ramp_base()
-        - platform::read_f32(crate::platform::rel(0x807C_8F58)) * platform::read_f32(crate::platform::rel(0x807C_8F94));
+        / (platform::read_f32(crate::platform::rel(0x807C_8FA0)) + count as i32 as f32);
+
     let near = platform::read_f32(crate::platform::rel(0x807C_8F54)); // 24.0
     let target = platform::read_f32(crate::platform::rel(0x807C_8F60)); // 2.5
     let rate = platform::read_f32(crate::platform::rel(0x807C_8F64)); // 0.1
@@ -205,15 +204,15 @@ pub unsafe fn da_castle_kokoopa_demo1st_calc_battle_st_demo_control(this: usize)
 
         match platform::read_i32(state) {
             1 => {
+                let base = DaCastleKokoopaDemo1st::at(this).ramp_base()
+                    - platform::read_f32(crate::platform::rel(0x807C_8F58)) * platform::read_f32(crate::platform::rel(0x807C_8F94));
                 platform::write_f32(cell, step * (slot + 1) as f32 + base);
                 if (DBaseActor::at(player).unk_10d4() & 1) != 0 {
-                    let mut value = crate::platform::GuestLocal::new( DBaseActor::at(player).speed().x());
-                    // observed: `fcmpo`/`fneg` pair, i.e. `if x <= 0.0 { -x }`.
-                    if *value <= 0.0 {
-                        *value = -*value;
-                    }
+                    let speed = DBaseActor::at(player).speed().x();
+                    let magnitude = if speed > 0.0 { speed } else { -speed };
                     if slot == slots - 1 {
-                        let smoothed = crate::platform::GuestLocal::new( clamp_and_lerp_floats_8065c210(
+                        let mut value = crate::platform::GuestLocal::at_frame(0x14, magnitude);
+                        let smoothed = crate::platform::GuestLocal::at_frame(0x20, clamp_and_lerp_floats_8065c210(
                             rate,
                             (value.as_mut_ptr() as *mut f32) as usize,
                             crate::platform::rel(0x807C_8F60),
@@ -233,8 +232,9 @@ pub unsafe fn da_castle_kokoopa_demo1st_calc_battle_st_demo_control(this: usize)
                             - DBaseActor::at(player).pos().x()
                             <= near
                         {
-                            let mut half = crate::platform::GuestLocal::new( target * platform::read_f32(crate::platform::rel(0x807C_8F94)));
-                            let smoothed = crate::platform::GuestLocal::new( clamp_and_lerp_floats_8065c210(
+                            let mut value = crate::platform::GuestLocal::at_frame(0xc, magnitude);
+                            let mut half = crate::platform::GuestLocal::at_frame(8, target * platform::read_f32(crate::platform::rel(0x807C_8F94)));
+                            let smoothed = crate::platform::GuestLocal::at_frame(0x18, clamp_and_lerp_floats_8065c210(
                                 rate,
                                 (value.as_mut_ptr() as *mut f32) as usize,
                                 (half.as_mut_ptr() as *mut f32) as usize,
@@ -246,7 +246,8 @@ pub unsafe fn da_castle_kokoopa_demo1st_calc_battle_st_demo_control(this: usize)
                                 (smoothed.as_ptr() as *const f32) as u32
                             );
                         } else {
-                            let smoothed = crate::platform::GuestLocal::new( clamp_and_lerp_floats_8065c210(
+                            let mut value = crate::platform::GuestLocal::at_frame(0x10, magnitude);
+                            let smoothed = crate::platform::GuestLocal::at_frame(0x1c, clamp_and_lerp_floats_8065c210(
                                 rate,
                                 (value.as_mut_ptr() as *mut f32) as usize,
                                 crate::platform::rel(0x807C_8F60),

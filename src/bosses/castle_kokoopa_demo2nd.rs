@@ -426,10 +426,10 @@ pub unsafe fn sort_players_by_x_set_targets_8066fa10(this: usize) {
     let half_span = span * platform::read_f32(crate::platform::rel(0x807C_9064)); // 48.0
     let eight = platform::read_f32(crate::platform::rel(0x807C_9068)); // 8.0
     let mut index = 0u32;
-    while index < count {
+    while (index as i32) < count as i32 {
         let base = DaCastleKokoopaDemo2nd::at(this).unk_3fc() - half_span;
-        let step = span / (count as f32 + 1.0);
-        let sample = index as f32 + 1.0;
+        let step = span / (count as i32).wrapping_add(1) as f32;
+        let sample = (index + 1) as f32;
         let step_scale = span / count as f32;
         platform::write_f32(this + DaCastleKokoopaDemo2nd::OFFSET_UNK_400 + index as usize * 4, step * sample + base);
         let lift = platform::read_f32(

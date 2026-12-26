@@ -217,14 +217,14 @@ pub unsafe fn set_rail_poly_scale_80aeea30(this: usize) {
 /// literal, but the three unledgered `main.dol` symbols leave the descriptor
 /// meaning open.
 pub unsafe fn rebuild_rail_poly_records_80aeefa0(rec: usize) {
-    let mut iterator = crate::platform::GuestLocal::new( call1(0x8016_8400, rec as u32));
+    let mut iterator = crate::platform::GuestLocal::at_frame(0x1c, call1(0x8016_8400, rec as u32));
     let mut index: u32 = 0;
 
     while index < call1(0x8023_B8C0, (iterator.as_mut_ptr() as *mut u32) as u32) {
         let object = DaEnRailPolyRec::at(rec).unk_4() as usize;
         let mut accepted = false;
         if object != 0 {
-            let mut functor = crate::platform::GuestLocal::new( W144_FUNCTOR_802F8FF0 as u32);
+            let mut functor = crate::platform::GuestLocal::at_frame(8, W144_FUNCTOR_802F8FF0 as u32);
             accepted = w141_vcall1(
                 object as u32,
                 8,
@@ -233,7 +233,7 @@ pub unsafe fn rebuild_rail_poly_records_80aeefa0(rec: usize) {
         }
 
         let source = if accepted { object as u32 } else { 0 };
-        let mut record = crate::platform::GuestLocal::new( [0u32; 16]);
+        let mut record = crate::platform::GuestLocal::at_frame_unwritten(0x20, [0u32; 16]);
         call3(
             0x8025_C660,
             record.as_mut_ptr() as u32,
@@ -241,17 +241,17 @@ pub unsafe fn rebuild_rail_poly_records_80aeefa0(rec: usize) {
             index,
         );
 
-        let mut descriptor = crate::platform::GuestLocal::new( call2(0x8025_C510, record.as_mut_ptr() as u32, 0));
+        let mut descriptor = crate::platform::GuestLocal::at_frame(0x18, call2(0x8025_C510, record.as_mut_ptr() as u32, 0));
         let _ = call2(0x8023_D120, (descriptor.as_mut_ptr() as *mut u32) as u32, 0xFFFF_FFFF);
         let _ = call2(W144_FN_8023D170, (descriptor.as_mut_ptr() as *mut u32) as u32, 0xFFFF_FFFF);
 
-        let mut value = crate::platform::GuestLocal::new( call2(
+        let mut value = crate::platform::GuestLocal::at_frame(0x14, call2(
             0x8023_B860,
             (iterator.as_mut_ptr() as *mut u32) as u32,
             index,
         )
         .wrapping_add(0x3F0));
-        let mut tag = crate::platform::GuestLocal::<u32>::new( 0xFFFF_FFFF);
+        let mut tag = crate::platform::GuestLocal::<u32>::at_frame(0x10, 0xFFFF_FFFF);
         let _ = call3(
             W144_FN_8023DC10,
             (value.as_mut_ptr() as *mut u32) as u32,

@@ -431,7 +431,7 @@ pub unsafe fn da_kokoopa_ring_initialize_state_move(this: usize) {
 /// the shapes shown. The C stores `+0x100C`, not `+0x1008`, in the scalar
 /// history.
 pub unsafe fn da_kokoopa_ring_execute_state_move(this: usize) {
-    let mut height = crate::platform::GuestLocal::new( platform::read_f32(crate::platform::rel(0x807C_AB48))); // observed: `float local_a0[0]`
+    let mut height = crate::platform::GuestLocal::at_frame(0x10, platform::read_f32(crate::platform::rel(0x807C_AB48))); // observed: `float local_a0[0]`
     let probe = call_f32x2_u32x2(
         0x8007_5270,
         DBaseActor::at(this as usize).pos().x(),
@@ -458,7 +458,7 @@ pub unsafe fn da_kokoopa_ring_execute_state_move(this: usize) {
     DBaseActor::at(this as usize).speed().set_y(f32::from_bits(saved[1]));
     DBaseActor::at(this as usize).speed().set_z(f32::from_bits(saved[2]));
 
-    let mut target = crate::platform::GuestLocal::new( (platform::read_f32(crate::platform::rel(0x807C_AB54)) - DaKokoopaRing::at(this as usize).weight())
+    let mut target = crate::platform::GuestLocal::at_frame(0xc, (platform::read_f32(crate::platform::rel(0x807C_AB54)) - DaKokoopaRing::at(this as usize).weight())
         * platform::read_f32(crate::platform::rel(0x807C_ABC4)));
     if probe == 1 {
         *target *= platform::read_f32(crate::platform::rel(0x807C_ABD0));
@@ -471,7 +471,7 @@ pub unsafe fn da_kokoopa_ring_execute_state_move(this: usize) {
     );
     DaKokoopaRing::at(this as usize).set_spacing(spacing);
 
-    let mut blended = crate::platform::GuestLocal::new( DaKokoopaRing::at(this as usize).weight() + spacing);
+    let mut blended = crate::platform::GuestLocal::at_frame(8, DaKokoopaRing::at(this as usize).weight() + spacing);
     let normalised = call_f32_u32x2_f32(
         crate::platform::rel(0x8065_C210),
         platform::read_f32(crate::platform::rel(0x807C_ABC0)),
@@ -532,7 +532,7 @@ pub unsafe fn da_kokoopa_ring_execute_state_move(this: usize) {
         if platform::read_f32(crate::platform::rel(0x807C_AB48)) <= negated {
             offset = -offset;
         }
-        let mut position = crate::platform::GuestLocal::new( [
+        let mut position = crate::platform::GuestLocal::at_frame(0x58, [
             DBaseActor::at(this as usize).pos().x().to_bits(),
             (offset + DBaseActor::at(this as usize).pos().y()).to_bits(),
             platform::read_u32(crate::platform::rel(0x807C_AB5C)),
@@ -545,9 +545,9 @@ pub unsafe fn da_kokoopa_ring_execute_state_move(this: usize) {
             0,
             0
         );
-        let mut matrix = crate::platform::GuestLocal::new( [0u32; 3]);
+        let mut matrix = crate::platform::GuestLocal::at_frame_unwritten(0x34, [0u32; 3]);
         abi_call2!(0x8006_CED0, matrix.as_mut_ptr(), this);
-        let mut snapshot = crate::platform::GuestLocal::new( [0u32; 3]);
+        let mut snapshot = crate::platform::GuestLocal::at_frame_unwritten(0x20, [0u32; 2]);
         abi_call2!(0x8006_A4B0, snapshot.as_mut_ptr(), matrix.as_mut_ptr());
         abi_call5!(
             0x8019_8FC0,
@@ -570,7 +570,7 @@ pub unsafe fn da_kokoopa_ring_execute_state_move(this: usize) {
         if platform::read_f32(crate::platform::rel(0x807C_AB48)) <= -old {
             offset = -offset;
         }
-        let mut position = crate::platform::GuestLocal::new( [
+        let mut position = crate::platform::GuestLocal::at_frame(0x4c, [
             (offset + DBaseActor::at(this as usize).pos().x()).to_bits(),
             DBaseActor::at(this as usize).pos().y().to_bits(),
             platform::read_u32(crate::platform::rel(0x807C_AB5C)),
@@ -585,9 +585,9 @@ pub unsafe fn da_kokoopa_ring_execute_state_move(this: usize) {
             0,
             0
         );
-        let mut matrix = crate::platform::GuestLocal::new( [0u32; 3]);
+        let mut matrix = crate::platform::GuestLocal::at_frame_unwritten(0x28, [0u32; 3]);
         abi_call2!(0x8006_CED0, matrix.as_mut_ptr(), this);
-        let mut snapshot = crate::platform::GuestLocal::new( [0u32; 3]);
+        let mut snapshot = crate::platform::GuestLocal::at_frame_unwritten(0x18, [0u32; 2]);
         abi_call2!(0x8006_A4B0, snapshot.as_mut_ptr(), matrix.as_mut_ptr());
         abi_call5!(
             0x8019_8FC0,
@@ -616,7 +616,7 @@ pub unsafe fn da_kokoopa_ring_execute_state_move(this: usize) {
         }
     }
 
-    let mut matrix = crate::platform::GuestLocal::new( [0u32; 3]);
+    let mut matrix = crate::platform::GuestLocal::at_frame_unwritten(0x40, [0u32; 3]);
     abi_call4!(
         0x800E_78E0,
         matrix.as_mut_ptr(),

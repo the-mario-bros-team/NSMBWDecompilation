@@ -786,7 +786,8 @@ pub unsafe fn set_cannon_pipe_ride_ctrs_80669560(this: usize) {
         let half_x = half * sin;
         let half_z = half * cos;
 
-        let mut point = crate::platform::GuestLocal::new( [origin_x - half_x, origin_z - half_z]);
+        let origin = [origin_x - half_x, origin_z - half_z];
+        let mut point = crate::platform::GuestLocal::at_frame(0x30, origin);
         extent_a = (origin_x + half_x) - full;
         extent_b = origin_z + half_z;
         extent_c = origin_x + half_x;
@@ -803,10 +804,8 @@ pub unsafe fn set_cannon_pipe_ride_ctrs_80669560(this: usize) {
             0u32,
         );
 
-        // observed: the second quad reuses the same point and the reciprocal
-        // square root of the squared offsets.
-        let a = -half - point[0];
-        let b = zero - point[1];
+        let a = -half - origin[0];
+        let b = zero - origin[1];
         let at = call_f32x2(0x8016_11C0, b, a) as i32;
         let sum = a * a + b * b;
         let distance = if sum > zero {
@@ -814,6 +813,7 @@ pub unsafe fn set_cannon_pipe_ride_ctrs_80669560(this: usize) {
         } else {
             zero
         };
+        let mut point = crate::platform::GuestLocal::at_frame(0x28, origin);
         call_f32x3_u32x6(
             0x800D_B210,
             zero,
@@ -835,7 +835,8 @@ pub unsafe fn set_cannon_pipe_ride_ctrs_80669560(this: usize) {
         let half_x = half * sin;
         let half_z = half * cos;
 
-        let mut point = crate::platform::GuestLocal::new( [origin_x - half_x, origin_z - half_z]);
+        let origin = [origin_x - half_x, origin_z - half_z];
+        let mut point = crate::platform::GuestLocal::at_frame(0x18, origin);
         extent_a = origin_x + half_x;
         extent_c = full + extent_a;
         extent_b = origin_z + half_z;
@@ -852,10 +853,10 @@ pub unsafe fn set_cannon_pipe_ride_ctrs_80669560(this: usize) {
             0u32,
         );
 
-        let a = half - point[0];
+        let a = half - origin[0];
         // observed: the image subtracts the BSS word 0x80829600, which is zero
         // in the shipped image; the pool 0.0 at 0x807C8E28 is a different word.
-        let b = zero - point[1];
+        let b = zero - origin[1];
         let at = call_f32x2(0x8016_11C0, b, a) as i32;
         let sum = a * a + b * b;
         let distance = if sum > zero {
@@ -863,6 +864,7 @@ pub unsafe fn set_cannon_pipe_ride_ctrs_80669560(this: usize) {
         } else {
             zero
         };
+        let mut point = crate::platform::GuestLocal::at_frame(0x10, origin);
         call_f32x3_u32x6(
             0x800D_B210,
             zero,
