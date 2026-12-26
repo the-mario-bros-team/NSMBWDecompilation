@@ -8718,8 +8718,8 @@ pub unsafe fn hash_5_cbb3_fc9_8028241_b(object: usize, columns: u32, rows: i32) 
     let near = read_f32(W100_R2_5BFC_NEG7000);
     let far = read_f32(W100_R2_5BF8_NEG8000);
     let mid = (read_f32(W100_R2_5C10_HALF) * column_scale32) - read_f32(W100_R2_5C00_256);
-    let base = far_bg.unk_3b8() as usize;
-    let variant_zero = far_bg.unk_4e4() == 0;
+    let base_x = crate::platform::guest_fn!(0x8011_6C00usize, fn(f64, usize, i32, i32) -> f64);
+    let scroll_y = crate::platform::guest_fn!(0x8011_6B10usize, fn(usize) -> f64);
     let inset = read_f32(W100_SDA_637C_0_1);
     let mut row_offset = rows * 0x420;
     let mut row = rows;
@@ -8727,16 +8727,20 @@ pub unsafe fn hash_5_cbb3_fc9_8028241_b(object: usize, columns: u32, rows: i32) 
         let index = rows - row;
         let mut column = 0;
         while column < columns as i32 {
-            let entry = base + row_offset as usize + (column * 0x10) as usize;
-            let x = da_far_bg_get_model_base_pos_x(row_scale as f64, object, column, columns as i32) as f32;
-            let lift = da_far_bg_get_scroll_base_y(object);
+            let entry = far_bg.unk_3b8() as usize + row_offset as usize + (column * 0x10) as usize;
+            let x = base_x(row_scale, object, column, columns as i32) as f32;
+            write_f32(entry, x);
+            let lift = scroll_y(object);
             let y = (mid as f64
                 + ((column_scale * (index as f64)) as f32 as f64 + lift) as f32 as f64)
                 as f32;
-            let mut z = if variant_zero { near } else { far };
+            let mut z = if far_bg.unk_4e4() == 0 { near } else { far };
             z -= inset * (index + column) as f32;
             let flag = if row == rows { 2 } else { 1 };
-            w100_write_cell(entry, x, y, z, flag);
+            let cell = RecW100WriteCellEntry::at(entry);
+            cell.set_unk_4(y);
+            cell.set_unk_8(z);
+            cell.set_unk_c(flag);
             column += 1;
         }
         row_offset -= 0x420;
@@ -8783,23 +8787,27 @@ pub unsafe fn hash_db0_aad7_e_5_f3746_cc(object: usize, columns: u32, rows: i32)
     // observed: `(float)(256.0 - (float)(0.5 * column_scale))`.
     let mid = (read_f32(W100_R2_5C00_256)
         - (read_f32(W100_R2_5C10_HALF) * column_scale32) as f32) as f64;
-    let base = far_bg.unk_3b8() as usize;
-    let variant_zero = far_bg.unk_4e4() == 0;
+    let base_x = crate::platform::guest_fn!(0x8011_6C00usize, fn(f64, usize, i32, i32) -> f64);
+    let scroll_y = crate::platform::guest_fn!(0x8011_6B10usize, fn(usize) -> f64);
     let inset = read_f32(W100_SDA_637C_0_1);
     let mut row = 0;
     let mut row_offset = 0;
     while row < rows {
         let mut column = 0;
         while column < columns as i32 {
-            let entry = base + row_offset as usize + (column * 0x10) as usize;
-            let x = da_far_bg_get_model_base_pos_x(row_scale as f64, object, column, columns as i32) as f32;
-            let lift = da_far_bg_get_scroll_base_y(object);
+            let entry = far_bg.unk_3b8() as usize + row_offset as usize + (column * 0x10) as usize;
+            let x = base_x(row_scale, object, column, columns as i32) as f32;
+            write_f32(entry, x);
+            let lift = scroll_y(object);
             let pitch = ((row as f64) as f32 as f64 * column_scale) as f32 as f64;
             let y = (mid + (lift - pitch) as f32 as f64) as f32;
-            let mut z = if variant_zero { near } else { far };
+            let mut z = if far_bg.unk_4e4() == 0 { near } else { far };
             z -= inset * (column + row) as f32;
             let flag = if row == 0 { 0 } else { 1 };
-            w100_write_cell(entry, x, y, z, flag);
+            let cell = RecW100WriteCellEntry::at(entry);
+            cell.set_unk_4(y);
+            cell.set_unk_8(z);
+            cell.set_unk_c(flag);
             column += 1;
         }
         row += 1;
@@ -8903,8 +8911,8 @@ pub unsafe fn hash_ba5937_ae_9241871_c(object: usize, columns: u32) {
     let near = read_f32(W100_R2_5BFC_NEG7000);
     let far = read_f32(W100_R2_5BF8_NEG8000);
     let mid = (read_f32(W100_R2_5C10_HALF) * column_scale32) - read_f32(W100_R2_5C00_256);
-    let base = far_bg.unk_3b8() as usize;
-    let variant_zero = far_bg.unk_4e4() == 0;
+    let base_x = crate::platform::guest_fn!(0x8011_6C00usize, fn(f64, usize, i32, i32) -> f64);
+    let scroll_y = crate::platform::guest_fn!(0x8011_6B10usize, fn(usize) -> f64);
     let inset = read_f32(W100_SDA_637C_0_1);
     let mut row = 1;
     let mut row_offset = 0x420;
@@ -8912,15 +8920,19 @@ pub unsafe fn hash_ba5937_ae_9241871_c(object: usize, columns: u32) {
         let index = 1 - row;
         let mut column = 0;
         while column < columns as i32 {
-            let entry = base + row_offset as usize + (column * 0x10) as usize;
-            let x = da_far_bg_get_model_base_pos_x(row_scale as f64, object, column, columns as i32) as f32;
-            let lift = da_far_bg_get_scroll_base_y(object);
+            let entry = far_bg.unk_3b8() as usize + row_offset as usize + (column * 0x10) as usize;
+            let x = base_x(row_scale, object, column, columns as i32) as f32;
+            write_f32(entry, x);
+            let lift = scroll_y(object);
             let pitch = ((index as f64) as f32 as f64 * column_scale) as f32 as f64;
             let y = (mid as f64 + ((pitch + lift) as f32) as f64) as f32;
-            let mut z = if variant_zero { near } else { far };
+            let mut z = if far_bg.unk_4e4() == 0 { near } else { far };
             z -= inset * (index + column) as f32;
             let flag = if row == 1 { 2 } else { 1 };
-            w100_write_cell(entry, x, y, z, flag);
+            let cell = RecW100WriteCellEntry::at(entry);
+            cell.set_unk_4(y);
+            cell.set_unk_8(z);
+            cell.set_unk_c(flag);
             column += 1;
         }
         row -= 1;

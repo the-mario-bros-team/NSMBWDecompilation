@@ -8386,10 +8386,10 @@ unsafe fn append_command_entry(
     kind: u8,
 ) {
     let count = Nw4rEfCreationQueue::at(entries).unk_0();
-    if count >= 0x400 {
+    if (count as i32) >= 0x400 {
         return;
     }
-    let entry = entries + count as usize * 0x30;
+    let entry = (entries as u32).wrapping_add(count.wrapping_mul(0x30)) as usize;
 
     Nw4rEfCreationQueueElem30::at(entry).set_unk_4(kind);
     Nw4rEfCreationQueueElem30::at(entry).set_unk_5(0);
