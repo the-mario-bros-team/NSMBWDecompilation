@@ -3168,6 +3168,14 @@ impl System {
                 self.cpu.exception(0x800, pc);
                 return true;
             }
+            // These three SDK functions use mfmsr/mtmsr. Their normal adapters
+            // call back into the guest, so use the checked CPU transition instead.
+            if self.direct.integer_leaves
+                && matches!(body, RegisteredBody::Function(_))
+                && self.try_direct_interrupt_mask(pc)
+            {
+                return true;
+            }
             self.direct.fpu_off += 1;
             return false;
         }
@@ -3899,7 +3907,10 @@ impl System {
             || self.display.watching()
             || self.addrs.special.iter().any(|addr| body.contains(addr))
             || self.gx_trace_sites.iter().any(|addr| *addr != pc && body.contains(addr))
-            || self.native_bodies.iter().any(|(addr, _)| *addr != pc && body.contains(addr))
+            || self
+                .native_bodies
+                .get(self.native_bodies.partition_point(|(addr, _)| *addr <= pc))
+                .is_some_and(|(addr, _)| *addr <= terminal)
     }
 
     /// A verified cooperative OSLoadContext transfers to SRR0, so it cannot
@@ -3950,6 +3961,33 @@ impl System {
         self.steps += cycles;
         self.native_validated += 1;
         self.body_stats(pc)[1] += 1;
+        true
+    }
+
+    /// Direct mode with FP and EE clear. Decline before mutating live state.
+    fn try_direct_interrupt_mask(&mut self, pc: u32) -> bool {
+        use interrupts::InterruptMask;
+        let operation = match pc {
+            0x801B_1140 => InterruptMask::Disable,
+            0x801B_1160 => InterruptMask::Enable,
+            0x801B_1180 => InterruptMask::Restore,
+            _ => return false,
+        };
+        if self.cpu.lr == OS_EXIT_THREAD.0 || self.cpu.msr & guest_cpu::MSR_FP_FORCE != 0 {
+            return false;
+        }
+        let Some(plan) = operation.check(&self.mem, pc, &self.cpu) else {
+            return false;
+        };
+        // A pending IRQ is taken at a branch ending a slice, not at mtmsr.
+        // Leave both Restore's internal polls and a due BLR to the run loop.
+        if self.cpu.cycles.saturating_add(plan.cycles) >= self.slices.borrow().end
+            || self.interpreter_observes_body(pc, plan.blr)
+        {
+            return false;
+        }
+        plan.apply_direct(&mut self.cpu);
+        self.direct.calls += 1;
         true
     }
 

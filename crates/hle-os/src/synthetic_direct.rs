@@ -194,3 +194,116 @@ fn fp_off_rel_eligibility_follows_the_binding() {
     system.register_native(STORE_SP, stub);
     assert!(system.direct.needs_fpu_restore(STORE_SP, 0));
 }
+
+unsafe fn unexpected_mask_adapter(
+    _: &mut (dyn GuestRuntime + 'static),
+    _: &[u32; 32],
+    _: &[[f64; 2]; 32],
+) -> u32 {
+    panic!("must not enter the adapter's guest MSR calls")
+}
+
+#[test]
+fn fp_off_interrupt_masks_match_guest_and_pending_polls() {
+    let fixture = DiscFixture::new();
+    let mut system = direct(&fixture, "direct-mask", unexpected_mask_adapter);
+    for (pc, code, arg, enables) in [
+        (0x801B_1140, &interrupts::DISABLE[..], 1, false),
+        (0x801B_1160, &interrupts::ENABLE[..], 0, true),
+        (0x801B_1180, &interrupts::RESTORE[..], 0, false),
+        (0x801B_1180, &interrupts::RESTORE[..], 1, true),
+        (0x801B_1180, &interrupts::RESTORE[..], u32::MAX, true),
+    ] {
+        system.register_native(pc, unexpected_mask_adapter);
+        for (i, &word) in code.iter().enumerate() {
+            system.mem.write_u32(pc + 4 * i as u32, word).unwrap();
+        }
+        system.cpu.pc = STORE_SP;
+        system.mem.write_u32(STORE_SP, 0x7d16_03a6).unwrap(); // mtdec r8
+        system.cpu.gpr[8] = 0;
+        system.cpu.step(&mut system.mem).unwrap();
+        system.cpu.cycles += 64;
+        assert!(system.cpu.decrementer_pending());
+        system.cpu.pc = pc;
+        system.cpu.lr = PARK | 3;
+        system.cpu.msr = 0x1030;
+        system.cpu.gpr[3] = arg;
+        system.cpu.cr = 0xdead_beef;
+        system.cpu.xer = guest_cpu::XER_SO;
+        system.cpu.fpr[1] = [1.25, -0.5];
+        let mut original = system.cpu.clone();
+        for _ in 0..code.len() {
+            original.step(&mut system.mem).unwrap();
+            if original.pc == PARK {
+                break;
+            }
+        }
+        assert_eq!(original.pc, PARK);
+        system.direct.integer_leaves = false;
+        assert!(!system.run_native(pc));
+        system.direct.integer_leaves = true;
+        system.slices.borrow_mut().end = system.cpu.cycles + 3;
+        assert!(!system.run_native(pc));
+        system.slices.borrow_mut().end = system.cpu.cycles + SLICE;
+        assert!(system.run_native(pc));
+        assert!(same_cpu_state(&mut original, &mut system.cpu));
+        system.finish_slice(&mut 0);
+        if enables {
+            assert_eq!(system.cpu.pc, 0x900);
+            assert_eq!(system.cpu.spr[guest_cpu::SPR_SRR0], PARK);
+        } else {
+            assert_eq!(system.cpu.pc, PARK);
+            assert!(system.cpu.decrementer_pending());
+        }
+        system.mem.write_u32(pc, 0x6000_0000).unwrap();
+        system.cpu.pc = pc;
+        system.cpu.msr = 0;
+        assert!(!system.run_native(pc));
+    }
+}
+
+#[test]
+fn fp_off_interrupt_restore_polls_at_the_same_branch_as_guest() {
+    const RESTORE: u32 = 0x801B_1180;
+    let fixture = DiscFixture::new();
+    // With only 3 cycles left the first beq polls while EE is still clear.
+    // With 8 left the BLR polls after EE is set. With 9 left Rust can finish.
+    for left in [3, 8, 9] {
+        let mut guest = fixture.boot(&format!("mask-guest-{left}"));
+        let mut native = direct(
+            &fixture,
+            &format!("mask-native-{left}"),
+            unexpected_mask_adapter,
+        );
+        native.direct.integer_leaves = true;
+        native.register_native(RESTORE, unexpected_mask_adapter);
+        for system in [&mut guest, &mut native] {
+            let start = RESTORE - 4 * (SLICE as u32 - left);
+            for pc in (start..RESTORE).step_by(4) {
+                system.mem.write_u32(pc, 0x6000_0000).unwrap();
+            }
+            system.mem.write_u32(RESTORE - 4, 0x4800_0004).unwrap();
+            for (i, &word) in interrupts::RESTORE.iter().enumerate() {
+                system.mem.write_u32(RESTORE + 4 * i as u32, word).unwrap();
+            }
+            system.cpu.pc = start;
+            system.cpu.lr = PARK;
+            system.cpu.gpr[3] = 1;
+            system.cpu.msr = 0x1030;
+            system.mem.write_u32(0xcc00_3004, hw::INT_VI).unwrap();
+            system.mem.write_u16(0xcc00_2030, 0x9000).unwrap();
+            assert!(system.hw.borrow().interrupt_pending());
+            system.run_field(system.cpu.cycles + SLICE).unwrap();
+            if left == 3 {
+                assert_eq!(system.cpu.pc, RESTORE + 12);
+                assert_eq!(system.cpu.msr & MSR_EE, 0);
+            } else {
+                assert_eq!(system.cpu.pc, 0x500);
+                assert_eq!(system.cpu.spr[guest_cpu::SPR_SRR0], PARK);
+                assert_eq!(system.cpu.spr[guest_cpu::SPR_SRR1] & MSR_EE, MSR_EE);
+            }
+        }
+        assert_eq!(native.direct.calls, u64::from(left == 9));
+        assert!(same_cpu_state(&mut guest.cpu, &mut native.cpu));
+    }
+}

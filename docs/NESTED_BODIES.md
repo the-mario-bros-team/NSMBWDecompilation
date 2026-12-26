@@ -64,8 +64,9 @@ USA rev 1 lockstep gate (`scripts/rust-gate.ps1`, 9,700 frames):
 
 In nested direct mode, add `NSMBW_RUST_BODIES_FP_LEAVES=1` to try the E1 integer bodies.
 The default is off. With EE set, the normal FPU-unavailable exception still restores this thread's
-registers. With EE clear, only bodies listed in `crates/hle-os/src/fp_off.rs` can bypass the FP
-check. REL entries are section 1 offsets by module, resolved at registration. Thread, startup,
+registers. With EE clear, the integer table in `crates/hle-os/src/fp_off.rs` and the three checked
+interrupt operations below can bypass the FP check. REL entries are section 1 offsets by module,
+resolved at registration. Thread, startup,
 special-hook and disabled-body checks still apply. Never force MSR_FP here.
 
 Run `python tools/check-fpu-leaves.py main.elf ram.bin MAP.txt prof.txt` with E1 inputs and all four
@@ -79,9 +80,15 @@ For the hooks at `1911e1ca` the table covers 7,853 leaves and 36 one-level calle
 and 4,728 REL). The two eligible hand adapters use an integer register pair or a ninth stack argument.
 Direct tail branches must target verified leaves. The public `memset` wrapper saves LR and calls
 `__fill_mem`. Both qualify. The long paths of `memcpy` use floating-point loads and stores.
-OSDisableInterrupts and OSRestoreInterrupts access MSR through guest helpers, and the latter can
-enable EE. Both stay out, as do their callers `__iosAlloc` and `iosFree`. `__AXSyncPBs` calls cache
-maintenance and other unverified routines.
+`__AXSyncPBs` calls cache maintenance and other unverified routines.
+
+OSDisableInterrupts, OSEnableInterrupts and OSRestoreInterrupts remain outside the generated
+table. With both FP and EE clear, direct mode checks the live instruction sequence and uses
+the Rust interrupt-mask operation instead of calling guest MSR helpers. It preserves CR0, the
+volatile registers, the return address and the 5, 7 or 8 elapsed cycles. If a scheduler poll
+could fall anywhere in the function, including its return, the original runs. Otherwise a
+pending external interrupt or decrementer remains pending until the normal branch poll.
+This does not admit the callers `__iosAlloc` or `iosFree` as integer leaves.
 
 The earlier **non-nested** profile counted 2,608,719 of 10,218,872 skips at 57 eligible DOL addresses
 (previous eight alone, 1,510,722). It recorded no REL skips. Caller and callee counts can overlap.
