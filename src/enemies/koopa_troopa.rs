@@ -197,9 +197,9 @@ pub unsafe fn da_en_noko_execute_state_walk(this: usize) {
         koopa.model_addr(),
     );
 
-    let direction = act.facing() as usize;
     let distance = platform::in_frame(rel(0x80AD_0E00u32), || koopa_troopa_read_f32_of_profile_121_80ad0e00(this));
-    if distance.abs() <= ro_f32(F_0_475) {
+    let direction = act.facing() as usize;
+    if !(distance.abs() > ro_f32(F_0_475)) {
         body.speed_target().set_x(f32::from_bits(platform::read_u32(rel(F_0_5) + direction * 4)));
     } else {
         // observed: signed-byte to double, biased by 2^52 (0x80B30840).
@@ -238,7 +238,7 @@ pub unsafe fn da_en_noko_execute_state_walk(this: usize) {
         }
     }
 
-    let mask = 0x15u32.wrapping_shl(direction as u32);
+    let mask = 0x15u32.checked_shl(act.facing() as u32 & 63).unwrap_or(0);
     if (act.bc().unk_88() & mask) != 0 {
         switch_state(this, rel(STATE_TURN));
     }

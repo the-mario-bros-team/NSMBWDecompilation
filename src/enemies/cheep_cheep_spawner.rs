@@ -454,15 +454,16 @@ pub unsafe fn cheep_cheep_spawner_spawn_actor_0x9f_at_screen_edge_8074c540(this:
 
     // Slot A: random index into the 4-bit mask at +0x426, walked down to the
     // lowest set bit with a wrap to 3.
+    let slot_bit = |slot: u8| 1u16.checked_shl(slot as u32 & 63).unwrap_or(0);
     let mut slot_a = abi_call1!(0x800B_2EE0, 4u32) as u8;
     let mask_a = crate::game::layouts::DaWakiPukuPuku::at(this as usize).slot_mask_a();
-    if (mask_a & (1u16 << slot_a)) != 0 {
+    if (mask_a & slot_bit(slot_a)) != 0 {
         for _ in 0..5 {
             slot_a = slot_a.wrapping_sub(1);
             if (slot_a as i8) < 0 {
                 slot_a = 3;
             }
-            if (mask_a & (1u16 << slot_a)) == 0 {
+            if (mask_a & slot_bit(slot_a)) == 0 {
                 break;
             }
         }
@@ -474,20 +475,20 @@ pub unsafe fn cheep_cheep_spawner_spawn_actor_0x9f_at_screen_edge_8074c540(this:
     let count = (screen_stage.unk_44() * platform::read_f32(crate::platform::rel(SLOT_COUNT_SCALE))) as i32;
     let mut slot_b = abi_call1!(0x800B_2EE0, count) as u8;
     let mask_b = crate::game::layouts::DaWakiPukuPuku::at(this as usize).slot_mask_b();
-    if (mask_b & (1u16 << slot_b)) != 0 {
+    if (mask_b & slot_bit(slot_b)) != 0 {
         slot_b = slot_b.wrapping_sub(1);
         if (slot_b as i8) < 0 {
-            slot_b = (count - 1) as u8;
+            slot_b = count.wrapping_sub(1) as u8;
         }
-        let mut remaining = count - 1;
+        let mut remaining = count.wrapping_sub(1);
         if remaining > 0 {
             loop {
-                if (mask_b & (1u16 << slot_b)) == 0 {
+                if (mask_b & slot_bit(slot_b)) == 0 {
                     break;
                 }
                 slot_b = slot_b.wrapping_sub(1);
                 if (slot_b as i8) < 0 {
-                    slot_b = (count - 1) as u8;
+                    slot_b = count.wrapping_sub(1) as u8;
                 }
                 remaining -= 1;
                 if remaining == 0 {
@@ -527,19 +528,19 @@ pub unsafe fn cheep_cheep_spawner_spawn_actor_0x9f_at_screen_edge_8074c540(this:
         if state == 1 {
             mode = 0;
         } else if state == 2 {
-            mode = abi_call1!(0x800B_2EE0, 2u32) as u8 as u32;
+            mode = abi_call1!(0x800B_2EE0, 2u32) as u32;
         }
     }
 
     // Walk the nine-bit confirmed mask down from two below the random index.
     let confirmed = crate::game::layouts::DaWakiPukuPuku::at(this as usize).confirmed_mask();
-    if !draw && (confirmed & (1u16 << slot_c)) != 0 {
+    if !draw && (confirmed & slot_bit(slot_c)) != 0 {
         slot_c = slot_c.wrapping_sub(2);
         if (slot_c as i8) < 0 {
             slot_c = 8;
         }
         for _ in 0..9 {
-            if (confirmed & (1u16 << slot_c)) == 0 {
+            if (confirmed & slot_bit(slot_c)) == 0 {
                 break;
             }
             slot_c = slot_c.wrapping_sub(1);
@@ -549,10 +550,12 @@ pub unsafe fn cheep_cheep_spawner_spawn_actor_0x9f_at_screen_edge_8074c540(this:
         }
     }
 
-    crate::game::layouts::DaWakiPukuPuku::at(this as usize).set_slot_mask_a(mask_a | (1u16 << slot_a));
-    crate::game::layouts::DaWakiPukuPuku::at(this as usize).set_slot_mask_b(mask_b | (1u16 << slot_b));
-    crate::game::layouts::DaWakiPukuPuku::at(this as usize).set_confirmed_mask(confirmed | (1u16 << slot_c));
+    let spawner = crate::game::layouts::DaWakiPukuPuku::at(this);
+    spawner.set_slot_mask_a(spawner.slot_mask_a() | slot_bit(slot_a));
+    spawner.set_slot_mask_b(spawner.slot_mask_b() | slot_bit(slot_b));
+    crate::game::layouts::DaWakiPukuPuku::at(this as usize).set_confirmed_mask(confirmed | slot_bit(slot_c));
 
+    let screen_stage = CheepPanelStageView::at(platform::read_u32(0x8042_9E00) as usize);
     let y = (screen_stage.unk_3c() - 16.0 * slot_b as f32) - 32.0;
     let position = crate::platform::GuestLocal::at_frame(8, [x, y, depth]);
     // observed: (mode << 12) | (use_base << 31) | mode byte.
@@ -577,7 +580,7 @@ pub unsafe fn cheep_cheep_spawner_spawn_actor_0x9f_at_screen_edge_8074c540(this:
     let mut tail = state as u32;
     if crate::game::layouts::DaWakiPukuPuku::at(this as usize).state() == 0 {
         let frame = crate::game::layouts::DaWakiPukuPuku::at(this as usize).frame_counter();
-        let toggle = (crate::game::layouts::DaWakiPukuPuku::at(this as usize).toggle() + 1) & 1;
+        let toggle = (crate::game::layouts::DaWakiPukuPuku::at(this as usize).toggle().wrapping_add(1)) & 1;
         crate::game::layouts::DaWakiPukuPuku::at(this as usize).set_frame_counter(frame.wrapping_add(1));
         crate::game::layouts::DaWakiPukuPuku::at(this as usize).set_toggle(toggle);
         if toggle == 0 {

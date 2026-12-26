@@ -474,12 +474,11 @@ pub unsafe fn da_en_line_birikyu_execute(actor: usize) -> u32 {
         );
     }
 
-    let shift = line.player_bit() & 0x1F;
-    let bit = 1u16 << shift;
+    let bit = || 1u16.checked_shl(line.player_bit() as u32 & 63).unwrap_or(0);
     let mask = linked_obj.unk_614();
-    linked_obj.set_unk_614(mask & !bit);
+    linked_obj.set_unk_614(mask & !bit());
     if call2(D_ACTOR_ACTOR_SCR_OUT_CHECK, actor as u32, 1) != 0 {
-        linked_obj.set_unk_614(linked_obj.unk_614() | bit);
+        linked_obj.set_unk_614(linked_obj.unk_614() | bit());
     }
     1
 }

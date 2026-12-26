@@ -309,7 +309,7 @@ pub unsafe fn da_en_mecha_koopa_execute_state_slide(this: usize) {
     platform::in_frame(rel(0x80AC_1D50u32), || mechakoopa_step_physics_with_foot_sound_80ac1d50(this));
 
     let side = act.facing() as u32;
-    if (act.bc().unk_88() & (0x15u32 << side)) != 0 {
+    if (act.bc().unk_88() & 0x15u32.checked_shl(side & 63).unwrap_or(0)) != 0 {
         let next = (side ^ 1) as u8;
         act.set_facing(next);
         body.angle().set_y((Tbl80B3022C::at(rel(EN84_TBL_80B3022C)).arr_0(next as usize)) as i16);

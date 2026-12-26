@@ -199,19 +199,22 @@ pub unsafe fn da_manta_initialize_state_fly_rise(this: usize) {
     let manta = DaManta::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
-    const TABLE: [f32; 6] = [0.6, -0.6, 0.88, 0.95, 1.02, 1.02];
-
-    let selection = act.facing() as usize;
-    let variant = manta.variant() as usize;
+    // The two lfsx instructions use separate frame bases.
+    let horizontal = crate::platform::GuestLocal::at_frame(8, [0.6f32, -0.6]);
+    let selection = act.facing() as u32;
+    let x = platform::read_f32((horizontal.as_ptr() as u32).wrapping_add(selection << 2) as usize);
+    let vertical = crate::platform::GuestLocal::at_frame(0x10, [0.88f32, 0.95, 1.02, 1.02]);
+    let variant = manta.variant() as u32;
+    let y = platform::read_f32((vertical.as_ptr() as u32).wrapping_add(variant << 2) as usize);
     let zero = platform::read_f32(rel(0x807C_C088));
 
     body.speed().set_x(zero);
     body.speed().set_y(zero);
     body.speed().set_z(zero);
     manta.set_frame_budget(0x10);
-    manta.set_vel_x(*TABLE.get_unchecked(selection) / 16.0);
+    manta.set_vel_x(x / 16.0);
     manta.set_vel_z(zero);
-    manta.set_vel_y(*TABLE.get_unchecked(2 + variant) / 16.0);
+    manta.set_vel_y(y / 16.0);
     manta.set_button(0);
     body.set_accel(zero);
     body.set_gravity(-0.002);
