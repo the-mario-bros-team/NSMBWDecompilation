@@ -12324,7 +12324,9 @@ pub unsafe fn snd_audio_mgr_prepare_sound_offset_ms(manager: u32, first: u32, se
         return platform::call4(dispatch as usize, manager, first, second, mode);
     }
 
-    let mut selector = crate::platform::GuestLocal::new( [0u32; 3]);
+    // observed 0x80195338/0x8019533C: the record is 32 bytes and words 6 and 7
+    // are cleared (the array starts zeroed).
+    let mut selector = crate::platform::GuestLocal::new( [0u32; 8]);
     selector[0] = 1;
     selector[1] = 0;
     selector[2] = mode;
