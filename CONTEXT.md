@@ -375,6 +375,15 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
 
 ## Handoff log (newest first)
 
+- **2026-12-26, Claude (mothy), listing fixes landed:** about 37 bodies corrected against their listings (the open
+  `audit-leftovers.md` items and bodies no run reaches, plus a few proven by new lockstep scenes: `0x800A74C0`,
+  `0x800D1190`, `0x800EF9F0`). World 1-1 on a USA revision 2 copy (local test patches, not
+  committed) with these switched: all 98 RAM hashes equal to the unswitched run, 22 calls validated, 0 failed,
+  9 inconclusive; only 5 of them are reached there, so **most are checked by listing and type-check only**.
+  `cargo test -p gx` passed (154); on the game files 66 of 79 version 10 layouts parse, 41 resolve all materials,
+  294 of 328 animations parse. Open: `0x800F02C0` failed lockstep in a clear-2-6 scene; `0x80279CE0` passes its
+  arguments wrong and needs a new signature and adapter (`native-hooks`); `0x80C4B870` is fixed on
+  `desktop-unhooked-fixes`, not here.
 - **2026-12-26, Claude (mothy):** `gx::host_rlyt` takes layout and animation version 10 (branch `team/rlyt10`):
   `usd1`/`fnl1`/`pat1`, doubled keys, the library's default combiner for textured materials without TEV stages, and
   text panes, which it cannot draw: drawing fails on a visible one unless the caller says `omit_text`. Version 8 is
