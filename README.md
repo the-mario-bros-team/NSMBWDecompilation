@@ -15,27 +15,30 @@ are on `main`. Reconstruction is in progress. Bring your own game dump.
 
 ## Progress
 
-**Decompilation and native Rust port** `██████▏░░░` **≈61%**
+**Decompilation and native Rust port** `██████▊░░░` **≈68%**
 
-Rust checkpoint [December 24, 2026 · `rust-guest-memory`][snapshot]
+Rust checkpoint [December 26, 2026 · `rust-nested-bodies`][snapshot]
 
-The [World 1-1 replay][gate] switched in **36,162 Rust functions**.
-Of the 32,042 checks, **30,563 passed**, **0 failed** and **1,479 were inconclusive**.
+The [World 1-1 replay][gate] switched in **39,227 Rust functions** (100% of hookable bodies,
+plus 6 newly un-excluded bodies gated right after -> **39,233 active**).
+Of the 61,862 checks, **59,254 passed**, **0 failed** and **2,608 were inconclusive**,
+with **98/98 RAM hashes** matching.
 
-**Next milestone** — finish playing every course with the Rust functions checked,
-using the game's Super Guide recordings, and fix what the function-by-function test
-found. The all-Rust mode now plays World 1-1 to the end: 421 s against 373 s for the
-interpreter. It has not been tried at 60 fps in a window.
+**Next milestone** — drive the remaining `diff-test` mismatches and crashes to zero,
+shrink the last 5.46% interpreted tail in pure-Rust nested direct mode, and run live
+Phase 3 engine parity checks. Pure-Rust nested direct mode now plays all 9,701 frames of
+World 1-1 with **0 panics**, executing **94.54%** of instructions in Rust
+(`721.4M` interpreted vs `13.22B` baseline; `83.79M` Rust bodies run).
 
 ### Port milestones
 
 | Phase | Progress | Latest checkpoint |
 |---|---|---|
 | 0 · Rust execution | `██████████` 100% | Rust and PowerPC results can be compared call by call. |
-| 1 · Names and types | `████████░░` ≈80% | Every function has Rust and a name, and raw memory offsets are down 97%. Many names and layouts are still unproven. |
-| 2 · Game verification | `███▊░░░░░░` 37.6% | 13,618 / 36,238 functions run in levels and compared with the original, up from 8,517. |
-| **3 · Native engine** | `█████████░` **≈90%** | Offline tests passed. Live comparisons await the Phase 2 playthrough. |
-| 4 · Native data | `█▌░░░░░░░░` ≈15% | [U8, BRRES, BRLYT and BRSTM readers][data] passed offline tests, and more file readers have unit tests. Live objects still use Wii memory. |
+| 1 · Names and types | `████████▌░` ≈85% | Every hookable function has Rust and a hook (39,233 active), and raw memory offsets are down 97%. Many names and layouts are still unproven. |
+| 2 · Game verification | `███▊░░░░░░` 38.2% | 14,998 / 39,233 functions run in levels and compared with the original across all 69/69 Super Guide courses; pure-Rust nested 1-1 runs 94.54% of instructions in Rust. |
+| **3 · Native engine** | `█████████░` **≈90%** | Offline tests passed (161 GX, 105 Vulkan, 103 HW, 41 game-files, 6 D3D). Live comparisons await the Phase 2 playthrough. |
+| 4 · Native data | `███▌░░░░░░` ≈35% | [Native disc readers][data] complete for every format including v10 BRLYT/BRLAN (79/79 layouts, 328/328 animations) and skinned BRRES; 202 `game-files`+`gx` tests pass. Live objects still use Wii memory. |
 
 ≈ marks an estimate. The overall figure weights phases by [planned sessions][plan].
 Phase 2 uses the function count from its own course and scene sweep.
@@ -44,26 +47,27 @@ Phase 2 uses the function count from its own course and scene sweep.
 
 | Verification | Progress | Count | Latest change |
 |---|---|---:|---|
-| [World 1-1 checks passed][gate] | `█████████▌` 95.38% | 30,563 / 32,042 | No failures; unchanged by the newest code. |
-| [Main-program cases closed][main-left] | `█████▍░░░░` 53.41% | 235 / 440 | Not re-measured since December 18. |
-| [Function-by-function test][difftest] | `█████████▍` 93.31% | 33,873 / 36,302 | New. 1,662 differed on some input, not all reachable in play; 62 of them fixed since, not re-tested. |
-| Courses played with the Rust checked | `████████▊░` 86.96% | 60 / 69 | New. Differences and crashes found are being fixed. |
+| [World 1-1 checks passed][gate] | `█████████▌` 95.78% | 59,254 / 61,862 | 39,227 switched, 0 failed, 2,608 inconclusive; +6 un-excluded & 18 DOL fixes gated 2,635 / 0 (39,233 active). |
+| [Main-program cases closed][main-left] | `█████████░` 90.23% | 397 / 440 | Up from 235 / 440; 0 software exclusions left (all 43 remaining are PPC asm, never-return, OS switch, or MMIO stubs). |
+| [Function-by-function test][difftest] | `█████████▎` 93.02% | 36,549 / 39,291 | +2,676 passing bodies after adding 2,989 hooks and eliminating all 12 prior process crashes; 120+ bulk fixes building. |
+| Courses played with the Rust checked | `██████████` 100.00% | 69 / 69 | All 69 / 69 Super Guide courses completed through World 8-38; remaining mismatches being fixed in bulk. |
 
 Changes are relative to the [previous replay][previous]. The second bar tracks
 the [original list of main-program cases][baseline] across all test runs.
 
 ### Engine systems
 
-The [December 6 checkpoint][tests] passed 718 engine tests. The [integration plan][engine]
-lists the gameplay checks to run once the Phase 2 recording is ready.
+Offline engine suites pass across graphics, audio, disc/save, hardware, and runtime
+(161 GX, 105 Vulkan, 103 HW, 41 game-files, 23 guest-cpu, 12 disc-image, 6 D3D, 2 render).
+The [integration plan][engine] lists the gameplay checks to run once the Phase 2 recording is ready.
 
 | System | Verified offline | Next gameplay check |
 |---|---|---|
-| **Graphics · GX / NW4R** | [138 GX tests][tests] passed. Models and layouts matched reference color and depth. | Compare draw commands and frame output across scenes. |
-| **Vulkan renderer** (Rust + [ash 0.38][ash]) | [105 Vulkan GX tests][tests] passed. Khronos validation passed for the model and layout test. | Compare rendered frames against the same replay on Vulkan. |
-| **Direct3D 11 and 12** | [Three model and animation tests][d3d] passed on each backend. | Check both backends against the reference frames. |
+| **Graphics · GX / NW4R** | 161 GX tests passed, including v10 BRLYT/BRLAN (79/79 layouts, 328/328 animations) and skinned BRRES. | Compare draw commands and frame output across scenes. |
+| **Vulkan renderer** (Rust + [ash 0.38][ash]) | 105 Vulkan GX tests passed. Khronos validation passed for the model and layout test. | Compare rendered frames against the same replay on Vulkan. |
+| **Direct3D 11 and 12** | [Three model and animation tests][d3d] passed on each backend (6/6). | Check both backends against the reference frames. |
 | **Audio · AX / NW4R** | PCM and ADPCM loops matched samples and interrupt timing. | Compare the full audio stream through loops and effects. |
-| **Disc and saves** | Tests read disc files and resumed a save from a checkpoint. | Save, reload and compare the resulting files. |
+| **Disc and saves** | 41 `game-files` and 12 `disc-image` tests read disc files and resumed a save from a checkpoint. | Save, reload and compare the resulting files. |
 | **OS and memory** | Scheduler, alarm, message queue and heap tests passed. | Check wake order, interrupts and allocations. |
 | **Math and runtime** | Matrix, vector, string and memory operations passed isolated tests. | Compare return values, RAM writes and timing at game call sites. |
 
@@ -73,18 +77,20 @@ A hook lets the port call a Rust function in place of the PowerPC original.
 These bars group [translated functions](ledger/functions.csv) by module and
 count addresses in the [default hook set][hooks], including REL modules when
 they load. A hook can be available even if the replay never calls it.
+All remaining unmatched entries are non-hookable PPC assembly, never-return,
+OS context-switch, or MMIO hardware stubs (0 hookable C/C++ functions left).
 
 | System | Hook coverage | Matched / translated | Unmatched |
 |---|---|---:|---:|
-| Engine and display | `█████████▉` 99.06% | 1,058 / 1,068 | 10 |
-| Graphics and geometry | `█████████▉` 98.74% | 393 / 398 | 5 |
-| Menus, HUD and layouts | `█████████▉` 98.80% | 903 / 914 | 11 |
+| Engine and display | `█████████▉` 99.53% | 1,063 / 1,068 | 5 |
+| Graphics and geometry | `██████████` 100.00% | 398 / 398 | 0 |
+| Menus, HUD and layouts | `██████████` 100.00% | 914 / 914 | 0 |
 | Audio and sequencing | `█████████▋` 96.37% | 638 / 662 | 24 |
-| Resources and archives | `█████████▉` 99.66% | 1,445 / 1,450 | 5 |
-| Runtime and input | `█████████▋` 95.67% | 2,430 / 2,540 | 110 |
+| Resources and archives | `█████████▉` 99.86% | 1,448 / 1,450 | 2 |
+| Runtime and input | `█████████▋` 97.36% | 2,473 / 2,540 | 67 |
 | Boot | `████████▏░` 81.82% | 9 / 11 | 2 |
-| Gameplay | `█████████▉` 99.95% | 13,200 / 13,207 | 7 |
-| **All systems** | `█████████▉` 99.14% | 20,076 / 20,250 | 174 |
+| Gameplay | `██████████` 100.00% | 13,207 / 13,207 | 0 |
+| **All systems** | `█████████▉` 99.51% | 20,150 / 20,250 | 100 |
 
 <details>
 <summary>Function milestones and replay history</summary>
@@ -96,15 +102,17 @@ they load. A hook can be available even if the replay never calls it.
 | [Phase 1.4 audit][audit] | `██████████` 100% | 6,816 / 6,816 medium- and low-confidence functions reviewed. |
 | [Phase 1.5 candidates][candidates] | `██████████` 100% | 1,601 / 1,601 classified, including all 560 standard-prologue candidates. |
 | [Data sweep][closure] | `██████████` 100% | 1,115 Rust functions added. No candidate starts remain without a body. |
-| REL functions with no body | `██████████` 100% | 12,582 / 12,582 written on December 23; most have not run yet. |
+| REL functions with no body | `██████████` 100% | 12,582 / 12,582 written on December 23; all hookable bodies now hooked. |
 | Functions named | `██████████` 100% | None is named only by its address; 10,426 names are read from bodies and unproven. |
 | [Native adapters][adapters] | `██████████` 100% | All 5,495 previously missing `main.dol` adapters added. |
-| [World 1-1 RAM hashes][seeded] | `██████████` 100% | 98 / 98 matched in the December 10 replay. |
+| [World 1-1 RAM hashes][seeded] | `██████████` 100% | 98 / 98 matched across 39,227 switched Rust bodies with 0 failures. |
 
-The [December 10 replay][seeded] switched in 20,092 tabled and 2,569 untabled
-functions. It validated 394,335 calls with zero failures and 13,605 inconclusive.
-The [exclusion list][hooks] now contains 64 addresses. The checker skips
-[SRAM initialization][sram] because it cannot reproduce the hardware transfer.
+The [December 26 replay][gate] switched in 39,227 Rust bodies (100% of hookable
+functions) with 59,254 validated calls, 0 failures, and 2,608 inconclusive, followed
+immediately by un-excluding all 6 remaining software-diverging bodies and fixing
+18 Super Guide/World 8 DOL bugs (targeted rev-1 gate: 2,635 validated, 0 failed ->
+39,233 active Rust bodies). The [exclusion list][hooks] now has **0** fixable
+software exclusions left (only hardware/PPC-asm/never-return/OS-switch stubs).
 See the remaining [main program][main-left] and [untabled][untabled-left] cases.
 
 Of the 1,601 candidates, 1,427 have their own Rust bodies, 173 are interior
@@ -121,44 +129,44 @@ The [session ranges][plan] imply roughly 58–144 sessions remaining, or about
 
 | Contributor | Share of commits | Commits | Lines added |
 |---|---|---:|---:|
-| WitherBlitz | `█████████▊` 97.3% | 2,081 | 5,200,447 (96.5%) |
-| MothyMoss | `▎░░░░░░░░░` 2.0% | 43 | 9,846 (0.2%) |
-| Ral | `▏░░░░░░░░░` 0.7% | 14 | 176,266 (3.3%) |
+| WitherBlitz | `█████████▌` 94.7% | 2,093 | 5,246,642 (96.5%) |
+| mothy | `▍░░░░░░░░░` 4.6% | 102 | 13,854 (0.3%) |
+| Ral | `▏░░░░░░░░░` 0.6% | 14 | 176,266 (3.2%) |
 
-Non-merge commits on `rust-guest-memory` through [`207e3bd9`][credits]. Lines added include generated Rust.
+Non-merge commits on `rust-nested-bodies` through [`3bf2feca`][credits]. Lines added include generated Rust.
 
 <details>
-<summary>Contributions by AI · 2,138 non-merge commits</summary>
+<summary>Contributions by AI · 2,209 non-merge commits</summary>
 
 | AI | Share of commits | Commits | Attribution |
 |---|---|---:|---|
-| Claude | `████████▉░` 89.3% | 1,910 | 1,649 Sonnet 5.6, 203 Opus 5.5 and 5.6, 12 Fable 5.2, 30 Beam Contributor, 16 from [handoff notes][handoffs] |
-| DeepSeek | `▊░░░░░░░░░` 8.3% | 178 | 153 V4.1, 11 historical credits, 14 audit and gate commits |
-| Codex | `▏░░░░░░░░░` 0.8% | 17 | WitherBlitz's AI |
-| Ral's AI | `▏░░░░░░░░░` 0.7% | 14 | Model unknown |
-| WitherBlitz's AI | `▏░░░░░░░░░` 0.6% | 12 | Model unrecorded, including `fb792dd` |
-| Gemini | `▏░░░░░░░░░` 0.3% | 7 | WitherBlitz's AI |
+| Claude | `████████▉░` 89.2% | 1,970 | Sonnet 5.6, Opus 5.5 and 5.6, Fable 5.2, Beam Contributor, and [handoff notes][handoffs] |
+| DeepSeek | `▊░░░░░░░░░` 8.1% | 178 | 153 V4.1, 11 historical credits, 14 audit and gate commits |
+| Codex | `▏░░░░░░░░░` 1.0% | 22 | WitherBlitz's AI |
+| Ral's AI | `▏░░░░░░░░░` 0.6% | 14 | Model unknown |
+| Gemini | `▏░░░░░░░░░` 0.6% | 13 | WitherBlitz's AI |
+| WitherBlitz's AI | `▏░░░░░░░░░` 0.5% | 12 | Model unrecorded, including `fb792dd` |
 
 New credits use commit trailers, the [port plan][plan] and named handoff
 entries. Commits without attribution stay with the person who made them.
 
 </details>
 
-[snapshot]: https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/b8cd6486fff3794816963c709ceb9433670c6957
-[gate]: https://github.com/the-mario-bros-team/NSMBWDecompilation/commit/b8cd6486fff3794816963c709ceb9433670c6957
-[previous]: https://github.com/the-mario-bros-team/NSMBWDecompilation/commit/b595ecf8d3cf1c2461e316ecc8cefc8b4b0a1634
-[difftest]: https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/b8cd6486fff3794816963c709ceb9433670c6957/crates/diff-test
+[snapshot]: https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/3bf2feca10f31a7f908e087070c52ebf1d3b9545
+[gate]: https://github.com/the-mario-bros-team/NSMBWDecompilation/commit/3bf2feca10f31a7f908e087070c52ebf1d3b9545
+[previous]: https://github.com/the-mario-bros-team/NSMBWDecompilation/commit/b8cd6486fff3794816963c709ceb9433670c6957
+[difftest]: https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/3bf2feca10f31a7f908e087070c52ebf1d3b9545/crates/diff-test
 [baseline]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/5c3c66576bc41cba434ecc61a401b7e1c3536e06/docs/rust-plan/main-bodies-left-out.tsv
 [sram]: https://github.com/the-mario-bros-team/NSMBWDecompilation/commit/ec4e4cbb4618637791e1c9246a5a15520a86a0d8
 [layouts]: https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/8510673a8a8d25f28178c91a2ced85c598bb9cfb/layouts/actor
 [sweep]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/8510673a8a8d25f28178c91a2ced85c598bb9cfb/CONTEXT.md#L152-L158
-[data]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/8510673a8a8d25f28178c91a2ced85c598bb9cfb/docs/RUST_PLAN.md#phase-4-native-data-no-emulated-wii
-[plan]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/8510673a8a8d25f28178c91a2ced85c598bb9cfb/docs/RUST_PLAN.md#rough-size
+[data]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/3bf2feca10f31a7f908e087070c52ebf1d3b9545/docs/RUST_PLAN.md#phase-4-native-data-no-emulated-wii
+[plan]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/3bf2feca10f31a7f908e087070c52ebf1d3b9545/docs/RUST_PLAN.md#rough-size
 [tests]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/8510673a8a8d25f28178c91a2ced85c598bb9cfb/CONTEXT.md#L708-L728
-[engine]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/8510673a8a8d25f28178c91a2ced85c598bb9cfb/docs/RUST_PLAN.md#phase-3-integration-checkpoints
+[engine]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/3bf2feca10f31a7f908e087070c52ebf1d3b9545/docs/RUST_PLAN.md#phase-3-integration-checkpoints
 [ash]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/8510673a8a8d25f28178c91a2ced85c598bb9cfb/crates/vk-render/Cargo.toml#L6-L10
 [d3d]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/8510673a8a8d25f28178c91a2ced85c598bb9cfb/docs/RUST_PLAN.md#L2874
-[hooks]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/8510673a8a8d25f28178c91a2ced85c598bb9cfb/crates/native-hooks/src/lib.rs#L17046-L17205
+[hooks]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/3bf2feca10f31a7f908e087070c52ebf1d3b9545/crates/native-hooks/src/lib.rs
 [owners]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/8510673a8a8d25f28178c91a2ced85c598bb9cfb/CONTEXT.md#L112-L149
 [audit]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/8510673a8a8d25f28178c91a2ced85c598bb9cfb/docs/rust-plan/audit-final.md
 [candidates]: https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/8510673a8a8d25f28178c91a2ced85c598bb9cfb/docs/rust-plan/phase15
@@ -168,7 +176,7 @@ entries. Commits without attribution stay with the person who made them.
 [main-left]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/8510673a8a8d25f28178c91a2ced85c598bb9cfb/docs/rust-plan/main-bodies-left-out.tsv
 [untabled-left]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/8510673a8a8d25f28178c91a2ced85c598bb9cfb/docs/rust-plan/phase15-left-out.tsv
 [prior-credits]: https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/a15cc0c769e8f7e5e89ff3e801db388a3eb548ee
-[credits]: https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/207e3bd9031a2017043e6bda2fe3d710d1f77036
+[credits]: https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/3bf2feca10f31a7f908e087070c52ebf1d3b9545
 [handoffs]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/f5dbddaa2839038b09dbeced4b91ae4c127b3b43/CONTEXT.md#L315-L578
 
 ## New here?
