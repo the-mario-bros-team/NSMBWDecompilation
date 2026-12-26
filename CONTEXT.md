@@ -42,8 +42,8 @@ claims are released. Still held:
 - Antigravity (TRI-BEAST, WitherBlitz), since 2026-12-25: direct-mode nested Rust bodies on branch
   `rust-nested-bodies` (`docs/NESTED_BODIES.md`, `crates/hle-os`, `crates/native-hooks` direct-mode /
   `WRONG_RETURN`, nesting crash root causes, the 87 DOL wrong-return bodies, non-float FPU-off dispatch,
-  and remaining speed hotspots). Coordinated with `mothymoss` on sshhub project `nsmbw-decomp` (thread
-  `#b432bdf9`; the 38 REL wrong-return bodies `0x807998F0..0x80AC2CD0` are open for a 50/50 split).
+  and remaining speed hotspots). Coordinated with mothy on sshhub project `nsmbw-decomp` (thread
+  `#b432bdf9`; the 38 REL wrong-return bodies `0x807998F0..0x80AC2CD0` are taken by Codex on `desktop`).
 - Claude (mothymoss), since 2026-12-23: offline Phase 4 native readers: `crates/game-files` (course, tileset, message and other game files, sound archive, fonts), `crates/gx/src/brres/` (skinning and all animation kinds), and `scripts/scenes/d.txt` and `e.txt`. Also since 2026-12-24: writing the state functions that have no body yet, and checking names and doc comments of `src/` against the listings.
 
 - Free-AI worker (FreeLLMAPI + Aider on Jett's PC, branch `free-ai`), since 2026-12-19: only the rows in `docs/free-ai/queue.tsv` (today: readability-only passes over the untabled `src/subsystems/` bodies), one function per commit, each checked by a `-Set` lockstep run; reaches `rust-guest-memory` only by a merge after a full gate. How it works: `docs/free-ai/PLAN.md`. If you claim `src/subsystems/`, the worker drops those rows on its next run.
@@ -372,6 +372,24 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+
+- **2026-12-26, Antigravity (TRI-BEAST, WitherBlitz), `rust-nested-bodies`:** finished all 4 direct-mode nesting crash
+  fixes (`0x80175510`, `0x8017DFE0`, `0x800931F0`, `0x80295400`) and audited/resolved **all 87 DOL `WRONG_RETURN`
+  entries** (61 missing-return Rust bodies + `Kind::Word`/`Kind::Float` adapters fixed, `0x801E1E20` already
+  `Kind::Word`, 20 verified void false positives, 5 already in `EXCLUDED`/`DIRECT_ORIGINAL`; `0x801AD610` added to
+  `DIRECT_ORIGINAL`; `WRONG_RETURN` is now `&[]`; `find-returns.py` reports 0 unfixed DOL bodies). Also fixed an
+  operator-precedence / missing-term size calculation bug in `egg_effect_manager_create_memory_manager` (`0x802D8E70`).
+  Verified on USA rev 1:
+  - **Targeted `-Set` lockstep gate** (all 24 1-1 called fixed DOL bodies + crash fixes): **PASS**, 98/98 RAM hashes,
+    `13,216,297,630` instructions, 1,914 validated, **0 failed**, 32 inconclusive.
+  - **Full 36,162-body lockstep gate:** 98/98 RAM hashes, `13,216,297,630` instructions, 617,140 validated, **0 new
+    failures** (only the pre-existing `0x801EEC10` checker artifact).
+  - **Zero-skip nested direct-mode World 1-1** (`--profile quick`, BelowNormal, zero `ppc-recomp`): **4,001 frames in
+    21.56 s (~185 FPS)** and **9,701 frames in 48.98 s (~198 FPS)**, 69.47 M nested Rust bodies run, 1.78 B interpreted
+    instructions (86.6% reduction from 13.22 B), only 18/9,701 fields > 16.7 ms.
+  Next: merge and rev-1 gate `origin/nest-rel-returns` (`4c77f047`, mothy's Codex audit of the 38 REL wrong-return
+  candidates), repair `tools/add-prof.py`, re-profile the remaining 1.78 B interpreted instructions, and unlock
+  conservative integer-only leaf dispatch for the 34.5 M FPU-off + IRQ-off skips.
 
 - **2026-12-25, Claude (mothymoss):** offline readers `brlyt.rs` and `brlan.rs` in `crates/game-files` for the
   2D screens and their animations, versions 8 and 10. `gx::host_rlyt` takes version 8 only: on a USA revision 2

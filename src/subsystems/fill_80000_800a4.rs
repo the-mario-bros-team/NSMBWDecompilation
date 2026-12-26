@@ -139,8 +139,8 @@ pub unsafe fn course_select_guide_draw_80010b10(this: usize) {
 ///
 /// # Original (untabled)
 /// - Address: `0x80010B40`, `dCourseSelectGuide_c::doDelete()`.
-pub unsafe fn course_select_guide_do_delete_80010b40(this: usize) {
-    call1(0x800C_9930, this as u32 + 8);
+pub unsafe fn course_select_guide_do_delete_80010b40(this: usize) -> u32 {
+    call1(0x800C_9930, this as u32 + 8)
 }
 
 /// Static array destructor.

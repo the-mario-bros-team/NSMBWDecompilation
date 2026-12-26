@@ -225,7 +225,7 @@ pub unsafe fn load_bg_units(manager: usize) {
 /// # Confidence
 /// medium - the loop bounds and stores are observed; the model factory's
 /// arguments are passed through unchanged without knowing its internals.
-pub unsafe fn create_bg_unit_models(manager: usize) {
+pub unsafe fn create_bg_unit_models(manager: usize) -> u32 {
     let archive = DBgGlobal::at(manager).unk_2e4();
     for stage in 0..4usize {
         for unit in 0..3usize {
@@ -259,6 +259,7 @@ pub unsafe fn create_bg_unit_models(manager: usize) {
             write_u32(res_slot, resource);
         }
     }
+    1
 }
 
 // ---------------------------------------------------------------------------

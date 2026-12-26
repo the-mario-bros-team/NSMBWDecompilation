@@ -6427,7 +6427,7 @@ pub(crate) unsafe fn w103_sin_cos_f1(addr: usize, angle_256: f32) -> f64 {
 /// medium - the search, the weight store and the three calls are literal; the
 /// `+0x54`/`+0x74`/`+0x78` roles are inferred from the two inserters that share
 /// them.
-pub unsafe fn nm_snd_object_4_start_sound(key: u32, owner: usize, cue: u32, argument: u32) {
+pub unsafe fn nm_snd_object_4_start_sound(key: u32, owner: usize, cue: u32, argument: u32) -> u32 {
     let count = (NMSndObject::at(owner).unk_54()) as i32;
     let mut slot = 0usize;
     let mut index = 0i32;
@@ -6465,8 +6465,10 @@ pub unsafe fn nm_snd_object_4_start_sound(key: u32, owner: usize, cue: u32, argu
                 key,
                 argument,
             );
+            return slot as u32;
         }
     }
+    0
 }
 
 // ---------------------------------------------------------------------------
@@ -6502,7 +6504,7 @@ pub unsafe fn nm_snd_object_4_start_sound(key: u32, owner: usize, cue: u32, argu
 /// # Confidence
 /// medium - both loops and the swapped attach call are literal; the `+0x9C`
 /// identity word is inferred from the comparison alone.
-pub unsafe fn nm_snd_object_4_hold_sound(key: u32, owner: usize, cue: u32, argument: u32) {
+pub unsafe fn nm_snd_object_4_hold_sound(key: u32, owner: usize, cue: u32, argument: u32) -> u32 {
     let count = (NMSndObject::at(owner).unk_54()) as i32;
     let mut slot = 0usize;
 
@@ -6559,8 +6561,10 @@ pub unsafe fn nm_snd_object_4_hold_sound(key: u32, owner: usize, cue: u32, argum
                 key,
                 argument,
             );
+            return slot as u32;
         }
     }
+    0
 }
 
 /// Resolves the frame object of `slot` through [`W22_FRAME_ARRAY_80429F50`].

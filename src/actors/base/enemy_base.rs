@@ -2914,7 +2914,7 @@ pub unsafe fn d_en_hit_callback_yoshi_hip_attk(this: usize, _arg: u32, event: us
 /// medium - all offsets, calls and guards are literal; the record semantics are
 /// `// unknown:`, the two `r2` floats are re-read, and the frame id is stored
 /// verbatim even when `0x8009F710` returns `-1`.
-pub unsafe fn d_en_hit_callback_yoshi_fire(this: usize, other: usize, event: usize) {
+pub unsafe fn d_en_hit_callback_yoshi_fire(this: usize, other: usize, event: usize) -> u32 {
     let actor = DCc::at(event).owner() as usize;
     let flag = (!(DBaseActor::at(actor).speed().x() >= read_f32(F_HEIGHT_6D88_D))) as u32;
     let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
@@ -2962,6 +2962,7 @@ pub unsafe fn d_en_hit_callback_yoshi_fire(this: usize, other: usize, event: usi
     DEn::at(this as usize).set_death_unk_42c(RecRecA802f0660D::at(REC_A_802F0660_D).unk_18());
     DEn::at(this as usize).set_death_variant(flag as u8);
     DEn::at(this as usize).set_death_killer_slot(slot);
+    1
 }
 
 // ---------------------------------------------------------------------------

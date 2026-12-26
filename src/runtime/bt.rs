@@ -34869,10 +34869,10 @@ pub unsafe fn btsnd_hcic_create_conn(
 ///
 /// # Confidence
 /// high - the header, both reversed copies and the queue call are literal.
-pub unsafe fn btsnd_hcic_link_key_req_reply(bd_addr: usize, link_key: usize) {
+pub unsafe fn btsnd_hcic_link_key_req_reply(bd_addr: usize, link_key: usize) -> u32 {
     let packet = platform::call1(HEAP_ALLOC, 2) as usize;
     if packet == 0 {
-        return;
+        return 0;
     }
 
     // observed: total length 25 = 3 header + 22 parameters, opcode 0x040B.
@@ -34898,6 +34898,7 @@ pub unsafe fn btsnd_hcic_link_key_req_reply(bd_addr: usize, link_key: usize) {
     }
 
     platform::in_frame(0x8020_AC78, || btu_hcif_send_cmd(packet as u32));
+    1
 }
 
 /// Builds and queues HCI `0x040D` (PIN code request reply).
@@ -45053,7 +45054,7 @@ pub unsafe fn advance_wide_text_cursor_line_80229b80(_unused: u32, context: usiz
 /// register, which Ghidra printed as `extraout_r4` because the prologue stub
 /// at `0x802DCD74` preserves `r3`; `status` mirrors that `r3` word.
 #[allow(unused_assignments)]
-pub unsafe fn nw4r_ut_tag_processor_base_wchar_t_calc_rect(_unused: u32, out: usize, kind: i32, context: usize) {
+pub unsafe fn nw4r_ut_tag_processor_base_wchar_t_calc_rect(_unused: u32, out: usize, kind: i32, context: usize) -> u32 {
     let mut status = 0u32;
 
     if kind == 10 {
@@ -45131,7 +45132,7 @@ pub unsafe fn nw4r_ut_tag_processor_base_wchar_t_calc_rect(_unused: u32, out: us
         crate::game::layouts::RecNw4rUtTagProcessorBaseWcharTCalcRectOut::at(out as usize).set_unk_c( max_y);
         status = 1;
     }
-
+    status
 }
 
 /// `0x803DA0F8`: GX render-state cache validity word.

@@ -2093,9 +2093,8 @@ pub unsafe fn dialog_find_named_entry(document: usize, name: u32) -> i32 {
             }
         } else {
             let equal = platform::call2(FN_802E886C, name, node[3]);
-            pending = node[1] as i32;
             if equal == 0 {
-                result = pending;
+                result = node[1] as i32;
                 break;
             }
         }
@@ -4691,7 +4690,7 @@ pub unsafe fn unnamed_hbm_ax_sound_cpp_get_free_player(menu: u32) -> usize {
 ///
 /// # Confidence
 /// high - the two list walks and the termination value are literal.
-pub unsafe fn unnamed_hbm_ax_sound_cpp_audio_sound_thread_proc() {
+pub unsafe fn unnamed_hbm_ax_sound_cpp_audio_sound_thread_proc() -> u32 {
     let mut state = crate::platform::GuestLocal::<u32>::new( 0u32);
     loop {
         loop {
@@ -4764,6 +4763,7 @@ pub unsafe fn unnamed_hbm_ax_sound_cpp_audio_sound_thread_proc() {
             break;
         }
     }
+    0
 }
 
 /// Removes one record from a doubly-linked animation list.
@@ -8239,15 +8239,19 @@ unsafe fn build_pane_group(
     this: usize,
     field: usize,
     count: usize,
-    name_table: usize,
-    name_base: usize,
-    name_stride: usize,
+    pair_table: Option<usize>,
+    anim_table: usize,
     pane_table: usize,
-    pane_base: usize,
-    pane_stride: usize,
 ) {
     let home_button = HomeButton::at(this);
     for index in 0..count {
+        let (pane_index, anim_index) = match pair_table {
+            Some(pairs) => (
+                platform::read_u32(pairs + index * 8) as usize,
+                platform::read_u32(pairs + index * 8 + 4) as usize,
+            ),
+            None => (index, index),
+        };
         let mut name = crate::platform::GuestLocal::new( [0u8; 64]);
         platform::call2(
             FN_802E1938,
@@ -8257,7 +8261,7 @@ unsafe fn build_pane_group(
         platform::call2(
             FN_802E1A3C,
             p32(name.as_mut_ptr() as usize),
-            MenuNameTableArray::at(name_table).unk_0((name_base + index * name_stride) as usize),
+            MenuNameTableArray::at(anim_table).unk_0(anim_index),
         );
 
         let layout = home_button.unk_24c() as usize;
@@ -8289,7 +8293,7 @@ unsafe fn build_pane_group(
         list_view.set_unk_24(handle);
 
         let child_name =
-            MenuPaneTableArray::at(pane_table).unk_0((pane_base + index * pane_stride) as usize);
+            MenuPaneTableArray::at(pane_table).unk_0(pane_index);
         let child =
             dialog_find_child_by_name(gui.unk_14() as usize, child_name);
         list_view.set_unk_20(p32(child));
@@ -8441,34 +8445,25 @@ pub unsafe fn home_button_create(this: usize) {
         this,
         0x2C0,
         home_button.unk_10() as usize,
-        TABLE_802F5AB0,
-        3,
-        2,
+        Some(TABLE_802F5AB0 + 8),
+        TABLE_CNTBTN_IN_BRLAN,
         TABLE_BTNL_00_INOUT,
-        2,
-        2,
     );
     build_pane_group(
         this,
         0x2F0,
         0x4A,
-        TABLE_802F5B18,
-        1,
-        2,
+        Some(TABLE_802F5B18),
+        TABLE_HMMENU_STRT_BRLAN,
         TABLE_HMMENU_STRT,
-        0,
-        2,
     );
     build_pane_group(
         this,
         0x418,
         0xF,
+        None,
         TABLE_LTRICN_ON_BRLAN,
-        0,
-        1,
         TABLE_LTRICN_ON,
-        0,
-        1,
     );
 
     let block = platform::call1(FN_80174DF0, 0xC) as usize;

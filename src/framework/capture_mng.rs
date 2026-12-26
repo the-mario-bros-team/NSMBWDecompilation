@@ -271,7 +271,7 @@ pub unsafe fn stage_block_release_check(this: usize) {
 /// # Confidence
 /// medium - every field and call site is literal; the subobject roles are
 /// inferred from their vtables and call order.
-pub unsafe fn stage_capture_setup(this: usize) {
+pub unsafe fn stage_capture_setup(this: usize) -> u32 {
     let mng = DCaptureMng::at(this);
     platform::call6(
         0x8016_A960,
@@ -575,4 +575,5 @@ pub unsafe fn stage_capture_setup(this: usize) {
         mng.set_has_special(1);
     }
     platform::call1(0x8016_A9B0, mng.allocator().addr());
+    1
 }

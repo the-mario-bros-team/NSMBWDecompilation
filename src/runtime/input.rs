@@ -22089,7 +22089,7 @@ pub unsafe fn wud_get_allocated_mem_size() -> u32 {
 /// role names (`mode`/`value`) are inferred from the surrounding state
 /// machine.
 #[allow(unused_assignments)] // observed: the final status stays in r3.
-pub unsafe fn wud_start_sync_device(_arg0: u32, mode: u32, value: u8, sign_source: i32) {
+pub unsafe fn wud_start_sync_device(_arg0: u32, mode: u32, value: u8, sign_source: i32) -> u32 {
     let key_reuse = _arg0 as u8;
     let mut armed = 0u32;
 
@@ -22134,7 +22134,7 @@ pub unsafe fn wud_start_sync_device(_arg0: u32, mode: u32, value: u8, sign_sourc
             armed = 1;
         }
     }
-
+    armed
 }
 
 /// GKI "yield this task" entry point; a no-op in this build.
@@ -23999,7 +23999,7 @@ unsafe fn wud_alloc_device_record() -> usize {
 /// medium - every loop bound, offset and copy is literal; the record field
 /// roles (address/name/key) come from the copy sizes and the two name strings,
 /// and the device-table scan is factored into [`wud_alloc_device_record`].
-pub unsafe fn wud_init_dev_info() {
+pub unsafe fn wud_init_dev_info() -> u32 {
     platform::call3(MEMSET, WUD_LINK_OBJECT_A as u32, 0, 0x461);
     platform::call3(MEMSET, WUD_LINK_OBJECT_B as u32, 0, 0x205);
     let zero_addr = crate::platform::GuestLocal::new( [0u8; 6]);
@@ -24204,6 +24204,7 @@ pub unsafe fn wud_init_dev_info() {
     platform::call1(WUD_LINK_FINI_A, WUD_LINK_OBJECT_A as u32);
     platform::call1(WUD_LINK_FINI_B, WUD_LINK_OBJECT_B as u32);
     platform::call1(WPAD_START_SAMPLING, 0x801F_1F20);
+    5
 }
 
 /// Finishes one WUD save step with `value` and returns it.
@@ -25270,7 +25271,7 @@ pub unsafe fn iusb_open_device_ids(name: u32, vendor: u32, product: u32, out: u3
 /// status test are literal; the callback/argument roles follow the two stores
 /// and the completion body.
 #[allow(unused_assignments)] // observed: the final status stays in r3.
-pub unsafe fn iusb_close_device_async(fd: u32, completion: u32, argument: u32) {
+pub unsafe fn iusb_close_device_async(fd: u32, completion: u32, argument: u32) -> u32 {
     let heap = platform::read_u32(IUSB_HEAP);
     let result;
 
@@ -25289,6 +25290,7 @@ pub unsafe fn iusb_close_device_async(fd: u32, completion: u32, argument: u32) {
             iusb_free(record);
         }
     }
+    result
 }
 
 /// Sends one long bulk request (IOS request `10`) over the USB descriptor.

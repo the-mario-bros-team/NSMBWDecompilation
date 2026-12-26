@@ -22,15 +22,41 @@ World 1-1, 4,000 fields, `NSMBW_RUST_BODIES=direct`, interpreter, counted from f
 
 1. **Fixed:** a body's scratch buffer for a guest call was always at `0x80001800`, so an inner body overwrote its
    caller's. In direct mode it is now on the game's stack (`call_frame_with_scratch`).
-2. **Fixed by leaving them original:** 125 bodies return nothing where the original returns a value (lockstep never
-   compared `r3` for `Kind::Void`). The 87 DOL ones are in `WRONG_RETURN` (native-hooks). **The 38 REL ones below
-   still run: leave them out too, or better, give each body its return value** (a wrong `Kind::Void`; then
-   regenerate the adapter and take it off the list).
+2. **Fixed (DOL complete; REL audited on `origin/nest-rel-returns`):** 125 bodies returned nothing where the original
+   returns a value (lockstep never compared `r3` for `Kind::Void`).
+   - **All 87 DOL entries resolved (2026-12-26):** 61 missing-return Rust bodies and adapters (`Kind::Word` /
+     `Kind::Float`, 26 in wave 1 + 35 in wave 2, plus `0x801E1E20` already `Kind::Word`) were fixed; 20 were verified
+     void false positives (loop pointer/counter increments, timebase spin loops, `__OSFPRInit`, or 0-arg indirect
+     callbacks); 5 were already in `EXCLUDED`/`DIRECT_ORIGINAL` (`0x800041C0`, `0x800C9F90`, `0x801A9C90`,
+     `0x801ACC00`, `0x801B5FA0`). `0x801AD610` (`OSSetErrorHandler`, self-forwarding shim) was added to
+     `DIRECT_ORIGINAL`, and `WRONG_RETURN` in `crates/native-hooks/src/lib.rs` is now empty (`&[]`).
+     `find-returns.py` confirms **0 unfixed DOL wrong-return bodies remain**.
+   - **All 38 REL entries audited (2026-12-26, Codex on `desktop`):** pushed on `origin/nest-rel-returns`
+     (`4c77f047`, 19 real `Kind::Word` fixes + 19 documented false positives, type-checked, awaiting merge and rev-1
+     gate).
 3. **Avoided:** `OSInit` hangs with its bodies nested. Nesting now starts when the first module is linked.
-4. **Open:** with 1 to 3 in place the first 300 fields still fail. Found so far: `0x80064F50`
-   (dActor_c::ActorScrOutCheck) and `0x80174E10` (HBMCreate), cause of both unknown. The search was stopped there,
-   working below `0x80175D70`. One failure seen: strcmp (`0x802E1AB4`) called with a pointer made of text,
-   `0x534D4EF5`, which looks like another wrong return value or argument.
+4. **Fixed (2026-12-26):** the 4 direct-mode nesting crash bugs were diagnosed and fixed (`0x80175510`,
+   `0x8017DFE0`, `0x800931F0`, `0x80295400`).
+
+## Current nested direct-mode results (2026-12-26)
+
+World 1-1 headless (`--interpreter --unpaced --no-audio`, `--profile quick` without LTO, `NSMBW_RUST_BODIES=direct`,
+`NSMBW_RUST_BODIES_NEST=1`, **zero `NSMBW_NEST_SKIP`**, `WRONG_RETURN = &[]`, BelowNormal priority, zero `ppc-recomp`):
+
+- **4,001 frames:** exit 0 in **21.56 s** (~185 FPS avg), **26,785,860** nested Rust bodies run, **854.1 M**
+  interpreted instructions (down from 3,819 M), 14.21 M calls skipped with FPU off, 124.6 K on another thread,
+  8 sleepers, 19 fields > 16.7 ms.
+- **9,701 frames (full 1-1 replay):** exit 0 in **48.98 s** (~198 FPS avg), **69,465,374** nested Rust bodies run,
+  **1,777.2 M** interpreted instructions (down from 13,216.3 M baseline, **86.6% reduction**), 34.51 M calls skipped
+  with FPU off, 245.9 K on another thread, 8 sleepers (`0x80163280`, `0x80194C50`, `0x801B2F40`, `0x801B5D80`,
+  `0x801DFA50`, `0x802ADDA0`, `0x802BCDE0`, `0x802D6560`), only **18/9,701** fields > 16.7 ms (99.81% under budget).
+
+USA rev 1 lockstep gate (`scripts/rust-gate.ps1`, 9,700 frames):
+
+- **Targeted `-Set` on all 24 1-1 called fixed DOL bodies + crash fixes:** **PASS** — 98/98 RAM hashes exact,
+  `13,216,297,630` instructions exact, **1,914 validated, 0 failed**, 32 inconclusive.
+- **Full 36,162-body run:** 98/98 RAM hashes exact, `13,216,297,630` instructions exact, **617,140 validated**,
+  **0 regressions** (only the pre-existing `0x801EEC10` checker artifact).
 
 ## How to go on
 

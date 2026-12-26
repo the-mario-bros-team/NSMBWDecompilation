@@ -9053,7 +9053,7 @@ pub unsafe fn egg_effect_manager_create(width: u32, height: u32, heap: u32) -> u
 /// explicit in the C and confirmed by the raw entry
 /// `0x802D8E84..0x802D8ECC`. The role names `manager`/`request` are
 /// `// inferred:` from the caller at `0x8016C400`.
-pub unsafe fn egg_effect_manager_create_memory_manager(manager: usize, request: usize) {
+pub unsafe fn egg_effect_manager_create_memory_manager(manager: usize, request: usize) -> u32 {
     let egg_effect_heap_request = EGGEffectHeapRequest::at(request);
     let egg_effect_manager = EGGEffectManager::at(manager);
     if egg_effect_heap_request.unk_0() == 0 {
@@ -9066,15 +9066,12 @@ pub unsafe fn egg_effect_manager_create_memory_manager(manager: usize, request: 
     let count_d = egg_effect_heap_request.unk_10() & 0xFFFF;
     let manager_count = egg_effect_manager.unk_8();
 
-    let total = count_d
-        .wrapping_mul(0xE4)
-        .wrapping_add(0x3F)
-        & !0x1F
-        + count_c.wrapping_mul(0xC0)
-        + (count_a.wrapping_mul(0x138).wrapping_add(0x3F) & !0x1F)
-        + (count_b.wrapping_mul(0x158).wrapping_add(0x3F) & !0x1F)
-        + (manager_count.wrapping_mul(0x1C).wrapping_add(0x3F) & !0x1F)
-        + 0x240;
+    let total = (count_d.wrapping_mul(0xE4).wrapping_add(0x3F) & !0x1F)
+        .wrapping_add(count_c.wrapping_mul(0xC0).wrapping_add(0x3F) & !0x1F)
+        .wrapping_add(count_a.wrapping_mul(0x138).wrapping_add(0x3F) & !0x1F)
+        .wrapping_add(count_b.wrapping_mul(0x158).wrapping_add(0x3F) & !0x1F)
+        .wrapping_add(manager_count.wrapping_mul(0x1C).wrapping_add(0x3F) & !0x1F)
+        .wrapping_add(0x220);
 
     let heap = egg_effect_heap_request.unk_0();
     let block = platform::call3(0x802B_8CC0, total, 0x20, heap) as usize;
@@ -9136,6 +9133,7 @@ pub unsafe fn egg_effect_manager_create_memory_manager(manager: usize, request: 
     } else {
         platform::call2(0x8028_6640, platform_manager as u32, manager_count);
     }
+    total
 }
 
 // ---------------------------------------------------------------------------

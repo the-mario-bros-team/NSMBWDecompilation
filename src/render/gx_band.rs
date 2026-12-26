@@ -15348,11 +15348,11 @@ pub unsafe fn nw4r_ef_resource_relocate_command(header: usize) -> u32 {
                     match RecNw4rEfResourceRelocateCommandRecord::at(record).unk_2() {
                         4 => {
                             missing = missing
-                                .wrapping_add(platform::in_frame(0x8029_51E0, || nw4r_ef_resource_relocate_curve_texture(record, header, found as usize)) as u8);
+                                .wrapping_add(platform::in_frame(0x8029_51E0, || nw4r_ef_resource_relocate_curve_texture(header, record, found as usize)) as u8);
                         }
                         5 | 2 => {
                             missing = missing
-                                .wrapping_add(platform::in_frame(0x8029_5300, || nw4r_ef_resource_relocate_curve_child(record, header, found as usize)) as u8);
+                                .wrapping_add(platform::in_frame(0x8029_5300, || nw4r_ef_resource_relocate_curve_child(header, record, found as usize)) as u8);
                         }
                         _ => {}
                     }
@@ -16916,9 +16916,9 @@ pub unsafe fn nw4r_ef_emitter_create_emitter(
     param_4: usize,
     credit: u32,
     param_6: usize,
-) {
+) -> u32 {
     if Nw4rEfEmitterResource::at(descriptor).flags() & 0x4000_0000 == 0 {
-        return;
+        return 0;
     }
 
     let node = platform::in_frame(0x8028_5B50, || nw4r_ef_effect_create_emitter(
@@ -16928,7 +16928,7 @@ pub unsafe fn nw4r_ef_emitter_create_emitter(
         0,
     )) as usize;
     if node == 0 {
-        return;
+        return 0;
     }
 
     let counter = Nw4rEfEmitter::at(node).unk_e8().wrapping_add(credit as u16);
@@ -17062,6 +17062,7 @@ pub unsafe fn nw4r_ef_emitter_create_emitter(
             i += 1;
         }
     }
+    node as u32
 }
 
 /// Rebuilds the material timeline attached to `+0x114`.
@@ -21501,7 +21502,7 @@ pub unsafe fn nw4r_snd_voice_manager_alloc_voice(
 /// medium - every offset, the kind table and the payload split are literal, but
 /// the export renders the payload as overlapping `u16`/`u32` casts, so the
 /// record's field roles stay inferred.
-pub unsafe fn nw4r_snd_wave_file_reader_read_wave_info(src: usize, dst: usize, param_3: u32) {
+pub unsafe fn nw4r_snd_wave_file_reader_read_wave_info(src: usize, dst: usize, param_3: u32) -> u32 {
     let base = platform::read_u32(src) as usize;
 
     let kind = match Nw4rSndDetailWaveFileWaveInfo::at(base).unk_0() as i8 {
@@ -21554,6 +21555,7 @@ pub unsafe fn nw4r_snd_wave_file_reader_read_wave_info(src: usize, dst: usize, p
         table += 4;
         index += 1;
     }
+    1
 }
 
 /// Maps a squared distance to the complement of a linear fade ramp.

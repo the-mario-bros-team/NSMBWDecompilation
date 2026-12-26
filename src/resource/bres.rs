@@ -5791,7 +5791,7 @@ pub unsafe fn res_palette_cache_copy(this: usize, out: usize) -> u32 {
 ///
 /// # Confidence
 /// medium - the copy loops are literal; the state-table meaning is inferred.
-pub unsafe fn res_palette_table_copy(context: usize, dst: usize) {
+pub unsafe fn res_palette_table_copy(context: usize, dst: usize) -> u32 {
     let src = platform::read_u32(context) as usize;
     let src_view = Nw4rG3dResTexSrt::at(src);
 
@@ -5830,6 +5830,7 @@ pub unsafe fn res_palette_table_copy(context: usize, dst: usize) {
         dst_words += 0x14;
         dst_bytes += 0x34;
     }
+    dst as u32
 }
 /// Sets or clears one material's texture matrix.
 ///

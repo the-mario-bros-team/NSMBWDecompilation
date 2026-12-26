@@ -15012,7 +15012,7 @@ pub unsafe fn m_ef_effect_vfa8(
     arg6: u32,
     arg7: u32,
     arg8: u32,
-) {
+) -> u32 {
     let object = platform::call3(
         W78_FN_802B9240,
         0x1C,
@@ -15021,7 +15021,7 @@ pub unsafe fn m_ef_effect_vfa8(
     ) as usize;
     let object_view = MEfEffectCB::at(object);
     if object == 0 {
-        return;
+        return 0;
     }
     object_view.set_vtable(W89_VT_REQUEST as u32);
     object_view.set_prev(0);
@@ -15033,7 +15033,7 @@ pub unsafe fn m_ef_effect_vfa8(
     if platform::call6(submit, this as u32, arg2, arg3, arg4, arg5, arg6) == 0 {
         let destroy = platform::read_u32(object_view.vtable() as usize + 8) as usize;
         platform::call2(destroy, object as u32, 1);
-        return;
+        return 0;
     }
     platform::call2(W89_FN_80296760, (object + 0x14) as u32, (this + 0x74) as u32);
     let sentinel = W78_LIST_SENTINEL;
@@ -15056,6 +15056,7 @@ pub unsafe fn m_ef_effect_vfa8(
         platform::read_u32(W78_LIST_COUNT).wrapping_add(1),
     );
     platform::write_u32(W78_LIST_SENTINEL, object as u32);
+    1
 }
 
 /// Clears the tail fields of one 0x136-byte record.

@@ -393,7 +393,7 @@ pub unsafe fn stage_tex_manager_destroy(this: usize, size: i32) -> usize {
 /// medium - the file names and every store are observed; the first format
 /// string is built at boot in `r13-0x7C84`, and the allocator argument is
 /// recovered from the single shipped call site.
-pub unsafe fn stage_tex_manager_init(this: usize, allocator: usize) {
+pub unsafe fn stage_tex_manager_init(this: usize, allocator: usize) -> u32 {
     let bg_tex_mng = DBgTexMng::at(this);
     platform::call6(
         STAGE_TEX_ALLOC_INIT,
@@ -503,6 +503,7 @@ pub unsafe fn stage_tex_manager_init(this: usize, allocator: usize) {
         );
     }
     platform::call1(STAGE_TEX_FINISH, (this + DBgTexMng::OFFSET_UNK_8) as u32);
+    1
 }
 
 // ---------------------------------------------------------------------------

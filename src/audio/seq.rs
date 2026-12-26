@@ -3079,14 +3079,14 @@ pub unsafe fn reset_seq_sound_field_284_802724a0(this: usize) {
 /// # Confidence
 /// medium - the three calls are explicit; the notify slot's meaning is
 /// inferred from the player constructor [`nw4r_snd_seq_sound_ctor`].
-pub unsafe fn nw4r_snd_seq_sound_setup(this: usize, param_2: u32, param_3: u32, param_4: u32) {
+pub unsafe fn nw4r_snd_seq_sound_setup(this: usize, param_2: u32, param_3: u32, param_4: u32) -> u32 {
     let vtable = Nw4rSndDetailSeqSound::at(this).unk_0() as usize;
     let notify = Nw4rSndDetailSeqSoundUnk0::at(vtable).unk_20() as usize;
     // observed: r3 = this and r4..r6 still hold the arguments at the `bctrl`.
     platform::call4(notify, this as u32, param_2, param_3, param_4);
 
     let inner = platform::call1(FUN_80267380, this as u32);
-    platform::in_frame(0x8027_12B0, || nw4r_snd_seq_player_setup(this.wrapping_add(0x110), param_2, param_3, inner, param_4));
+    platform::in_frame(0x8027_12B0, || nw4r_snd_seq_player_setup(this.wrapping_add(0x110), param_2, param_3, inner, param_4))
 }
 
 // ===========================================================================
@@ -11980,7 +11980,7 @@ pub unsafe fn reset_eight_ramp_records_8027f510(this: usize) {
 /// # Confidence
 /// medium - every call and offset is literal; the virtual call's argument list
 /// is inferred.
-pub unsafe fn nw4r_snd_strm_sound_setup(this: usize, first: u32, second: u32, third: u32) {
+pub unsafe fn nw4r_snd_strm_sound_setup(this: usize, first: u32, second: u32, third: u32) -> u32 {
     let vtable = Nw4rSndDetailStrmSound::at(this).unk_0() as usize;
     let slot = Nw4rSndDetailStrmSoundUnk0::at(vtable).unk_20() as usize;
     platform::call4(slot, this as u32, first, second, third);
@@ -11993,7 +11993,7 @@ pub unsafe fn nw4r_snd_strm_sound_setup(this: usize, first: u32, second: u32, th
         second,
         third,
         shared,
-    );
+    )
 }
 
 // ===========================================================================

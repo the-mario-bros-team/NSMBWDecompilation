@@ -40,12 +40,12 @@ use crate::game::stage::*;
 /// # Confidence
 /// medium - the allocation/count are literal; the two words of `0x800E28A0`
 /// and the `r10` argument are unresolved.
-pub unsafe fn stage_effect_pool_init(heap: usize, r10: u32) {
+pub unsafe fn stage_effect_pool_init(heap: usize, allocator: u32) -> u32 {
     // observed: `li r4,150` .. `li r9,15` before `bl 0x80093320`.
-    if crate::platform::in_frame(0x8009_3320, || {
+    let created = crate::platform::in_frame(0x8009_3320, || {
         stage_effect_entry_pool(heap, [150, 250, 300, 1500], 1, 15)
-    }) != 0
-    {
+    });
+    if created != 0 {
         let mut index = 0usize;
         while index < 0x0E {
             let entry = platform::call3(0x802B_9240, 0x20, heap as u32, 4) as usize;
@@ -71,20 +71,22 @@ pub unsafe fn stage_effect_pool_init(heap: usize, r10: u32) {
         let screen = read_u32(read_u32(W31_G_SCREEN_INFO) as usize) as usize;
         let packed = platform::call_u64(0x800E_28A0);
         let low = packed as u32;
-        call9(
+        let capture_create = platform::guest_fn!(
             0x8016_9290,
+            fn(u32, u32, u32, u32, u32, u32, u32) -> u32
+        );
+        capture_create(
             W31_EFFECT_DRAW_OBJECT as u32,
-            heap as u32,
+            allocator,
             GXRenderModeObj::at(screen).fb_width() as u32,
             (f32::from_bits(low) as i32 as u32) & 0xFFFF,
             4,
             0,
             1,
-            r10,
-            (packed >> 32) as u32,
         );
         write_u8(SDA_BASE - 0x5787, 0);
     }
+    created
 }
 
 // ---------------------------------------------------------------------------

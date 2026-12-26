@@ -19805,21 +19805,21 @@ pub unsafe fn snd_audio_mgr_get_bgm_tempo(manager: u32) -> u16 {
 /// # Confidence
 /// medium - the row scan, default store and call order are literal; the pair
 /// layout and the `sdata2` level role are inferred.
-pub unsafe fn snd_objct_emy_start_sound(param_1: u32, param_2: u32, param_3: u32, param_4: u32) {
+pub unsafe fn snd_objct_emy_start_sound(param_1: u32, param_2: u32, param_3: u32, param_4: u32) -> u32 {
     let table = param_1;
     let id = param_2;
     let mut row = table;
     let mut remaining = NMSndObject::at(table as usize).unk_54();
     loop {
         if remaining == 0 {
-            return;
+            return 0;
         }
         if NMSndObjectBaseElem8::at(row as usize).handle() == 0 {
             let slot = row + (NMSndObjectBaseElem8::OFFSET_HANDLE) as u32;
             NMSndObjectBaseElem8::at(row as usize).set_volume(read_u32(SDA2_LEVEL_52B8));
             platform::call4(FN_8027B160, table, slot, id, 0);
             if read_u32(slot as usize) == 0 {
-                return;
+                return 0;
             }
             platform::call3(
                 FN_80196190,
@@ -19828,7 +19828,7 @@ pub unsafe fn snd_objct_emy_start_sound(param_1: u32, param_2: u32, param_3: u32
                 param_3,
             );
             platform::in_frame(0x8019_7400, || nm_snd_object_base_send_remote(table, slot, id, param_4));
-            return;
+            return slot;
         }
         row += 8;
         remaining -= 1;
@@ -19865,21 +19865,21 @@ pub unsafe fn snd_objct_emy_start_sound(param_1: u32, param_2: u32, param_3: u32
 /// # Confidence
 /// medium - same body as [`snd_objct_emy_start_sound`]; the row layout and level role are
 /// inferred.
-pub unsafe fn snd_objct_ply_start_sound(param_1: u32, param_2: u32, param_3: u32, param_4: u32) {
+pub unsafe fn snd_objct_ply_start_sound(param_1: u32, param_2: u32, param_3: u32, param_4: u32) -> u32 {
     let table = param_1;
     let id = param_2;
     let mut row = table;
     let mut remaining = NMSndObject::at(table as usize).unk_54();
     loop {
         if remaining == 0 {
-            return;
+            return 0;
         }
         if NMSndObjectBaseElem8::at(row as usize).handle() == 0 {
             let slot = row + (NMSndObjectBaseElem8::OFFSET_HANDLE) as u32;
             NMSndObjectBaseElem8::at(row as usize).set_volume(read_u32(SDA2_LEVEL_52A8));
             platform::call4(FN_8027B160, table, slot, id, 0);
             if read_u32(slot as usize) == 0 {
-                return;
+                return 0;
             }
             platform::call3(
                 FN_80196190,
@@ -19888,7 +19888,7 @@ pub unsafe fn snd_objct_ply_start_sound(param_1: u32, param_2: u32, param_3: u32
                 param_3,
             );
             platform::in_frame(0x8019_7400, || nm_snd_object_base_send_remote(table, slot, id, param_4));
-            return;
+            return slot;
         }
         row += 8;
         remaining -= 1;
@@ -20061,7 +20061,7 @@ unsafe fn wave99_start_stream(
     param_4: u32,
     param_5: u32,
     default_level: usize,
-) {
+) -> u32 {
     let count = NMSndObject::at(table as usize).unk_54();
     let mut slot = 0u32;
 
@@ -20125,9 +20125,11 @@ unsafe fn wave99_start_stream(
                     param_4,
                 );
                 platform::in_frame(0x8019_7400, || nm_snd_object_base_send_remote(table, slot, id, param_5));
+                return slot;
             }
         }
     }
+    0
 }
 
 /// Publishes a cue row matched by tag, allocating when necessary.
@@ -20168,8 +20170,8 @@ pub unsafe fn snd_objct_cmn_emy_hold_sound(
     param_3: u32,
     param_4: u32,
     param_5: u32,
-) {
-    wave99_start_stream(param_1, param_2, param_3, param_4, param_5, SDA2_LEVEL_52B8);
+) -> u32 {
+    wave99_start_stream(param_1, param_2, param_3, param_4, param_5, SDA2_LEVEL_52B8)
 }
 
 /// Same row publisher as [`snd_objct_cmn_emy_hold_sound`] with the second default level.
@@ -20205,8 +20207,8 @@ pub unsafe fn snd_objct_cmn_map_hold_sound(
     param_3: u32,
     param_4: u32,
     param_5: u32,
-) {
-    wave99_start_stream(param_1, param_2, param_3, param_4, param_5, SDA2_LEVEL_52B0);
+) -> u32 {
+    wave99_start_stream(param_1, param_2, param_3, param_4, param_5, SDA2_LEVEL_52B0)
 }
 
 /// Starts one cue/stream row and arms its sequence timer.
@@ -20243,7 +20245,7 @@ pub unsafe fn snd_objct_cmn_map_hold_sound(
 /// # Confidence
 /// medium - the row scan, kind test and call order are literal; the row layout
 /// and the `sdata2` level role are inferred.
-pub unsafe fn snd_objct_ply_hold_sound(param_1: u32, param_2: u32, param_3: u32, param_4: u32) {
+pub unsafe fn snd_objct_ply_hold_sound(param_1: u32, param_2: u32, param_3: u32, param_4: u32) -> u32 {
     let table = param_1;
     let id = param_2;
     let mut row = table;
@@ -20290,8 +20292,10 @@ pub unsafe fn snd_objct_ply_hold_sound(param_1: u32, param_2: u32, param_3: u32,
                 }
                 platform::call1(FN_80272D40, record.as_mut_ptr() as u32);
             }
+            return slot;
         }
     }
+    0
 }
 
 /// Looks up a cue row and starts it through the row vtable.

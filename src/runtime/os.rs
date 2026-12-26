@@ -1619,8 +1619,8 @@ pub unsafe fn os_report(format: u32) {
 /// # Confidence
 /// medium - the table/selector behaviour is clear from the C, but the body is
 /// large and is dispatched to the original address rather than re-created.
-pub unsafe fn set_exception_handler(exception: u32, handler: usize) {
-    call2(0x801a_d610, exception, handler as u32);
+pub unsafe fn set_exception_handler(exception: u32, handler: usize) -> u32 {
+    call2(0x801a_d610, exception, handler as u32)
 }
 
 // ---------------------------------------------------------------------------
@@ -23232,7 +23232,7 @@ pub unsafe fn complete_transfer() -> u32 {
 /// comparison are literal; the two unused leading parameters are `// unknown:`.
 #[allow(clippy::too_many_arguments)]pub unsafe fn si_transfer_801bb250(raw_0x0: u32, raw_0x4: u32,
 command_length: u32, buffer: u32, receive_length: u32, callback: u32, deadline_high: u32,
-    deadline_low: u32,) {
+    deadline_low: u32,) -> u32 {
     let pair = ((raw_0x0 as u64) << 32) | raw_0x4 as u64;
     let channel = (pair >> 32) as u32;
     let device = pair as u32;
@@ -23254,7 +23254,7 @@ command_length: u32, buffer: u32, receive_length: u32, callback: u32, deadline_h
                 ));
             if started != 0 {
                 call1(0x801b_1180, mask);
-                return;
+                return 1;
             }
         }
         write_u64(descriptor, pair);
@@ -23264,8 +23264,10 @@ command_length: u32, buffer: u32, receive_length: u32, callback: u32, deadline_h
         write_u32(descriptor + SiDescriptor::OFFSET_UNK_14, callback);
         write_u64(descriptor + SiDescriptor::OFFSET_UNK_18, deadline);
         call1(0x801b_1180, mask);
+        1
     } else {
         call1(0x801b_1180, mask);
+        0
     }
 }
 
@@ -23384,7 +23386,7 @@ pub unsafe fn get_type_callback(_arg0: u32, _arg1: u32) {
 /// medium - the elapsed-time divides and the two limits are literal; the
 /// `0x802DCD74` pair's low half is the channel here, which is the half the
 /// export indexes with.
-pub unsafe fn si_get_type(_arg0: u32, _arg1: u32) {
+pub unsafe fn si_get_type(_arg0: u32, _arg1: u32) -> u32 {
     let pair = ((_arg0 as u64) << 32) | _arg1 as u64;
     // observed 0x801BB694 `mr r27,r3` - only r3 is kept, and every use indexes
     // with r27, so the channel is the first half of the pair.
@@ -23392,32 +23394,40 @@ pub unsafe fn si_get_type(_arg0: u32, _arg1: u32) {
     let mask = call0_ret(0x801b_1140);
     let state = wave98_si_state(channel);
     let state_word = read_u32(state);
+    let mut ret = state_word;
     let last = W98_SI_LAST + channel as usize * 8;
     let now = get_time();
     let low = SiLastStamp::at(last as usize).unk_4();
     let elapsed_low = (now as u32).wrapping_sub(low);
     let elapsed_high = (now >> 32) as u32 - (((now as u32) < low) as u32 + read_u32(last));
     if read_u32(W98_SI_CONTROL) & (0x80u32 >> (channel & 0x3f)) == 0 {
-        let short = (read_u32(W98_BUS_CLOCK) / 4000 * 0x32) as u64;
+        let bus_step = read_u32(W98_BUS_CLOCK) / 4000;
+        let short = (bus_step * 0x32) as u64;
         let current = ((elapsed_high as u64) << 32) | elapsed_low as u64;
         // observed 0x801BB75C `neg. r4,r4` + `0x801BB760 bc 4,2`: the arm that
         // returns early is taken when `elapsed <= limit` (equality included).
-        if current <= short && state_word != 8 {
+        if (current as i64) <= (short as i64) && state_word != 8 {
             call1(0x801b_1180, mask);
-            return;
+            return ret;
         }
+        let long = (bus_step * 0x4b) as u64;
         write_u32(state, 0x80);
+        if (current as i64) > (long as i64) {
+            ret = 0x80;
+        }
     } else if state_word != 8 {
         write_u64(last, get_time());
         call1(0x801b_1180, mask);
-        return;
+        return ret;
     } else {
         write_u32(state, 0x80);
+        ret = 0x80;
     }
     write_u64(last, get_time());
     wave98_call8(0x801b_b250, channel, sda(SI_TYPE_BUFFER_SDA) as u32, 1, state as u32, 3, 0x801b_b3c0, 0,
         wave98_si_timeout(), );
     call1(0x801b_1180, mask);
+    ret
 }
 
 /// Services the SI interrupt's software half.
@@ -24328,11 +24338,12 @@ pub unsafe fn nw4r_g3d_anm_obj_mat_clr_override_construct(raw_0x0: u32, raw_0x4:
 /// # Confidence
 /// low - the offsets, the relocation and the store are literal; `this` comes
 /// from the undeclared `r4` half of the handoff, marked `// inferred:`.
-pub unsafe fn nw4r_g3d_anm_obj_mat_clr_res_bind(_arg0: u32, _arg1: u32) {
+pub unsafe fn nw4r_g3d_anm_obj_mat_clr_res_bind(_arg0: u32, _arg1: u32) -> u32 {
     let (this, context) = (_arg0, _arg1);
     let this = this as usize;
     let sub = NW4RAnmObjMatClr::at(this).unk_2c() as usize;
     let count = NW4RResAnmClr::at(sub).unk_22();
+    let mut bound = 0u32;
     let mut index = 0u16;
     while index < count {
         let entries ={
@@ -24359,11 +24370,13 @@ pub unsafe fn nw4r_g3d_anm_obj_mat_clr_res_bind(_arg0: u32, _arg1: u32) {
             if hit != 0 {
                 let id = NW4RAnmObjMatClr::at(hit as usize).unk_c() as usize;
                 write_u16(NW4RAnmObjMatClr::at(this).unk_14() as usize + id * 2, index);
+                bound = 1;
             }
         }
         index += 1;
     }
     call3(0x8024_9c60, this as u32, 4, 1);
+    bound
 }
 
 /// Same sweep as [`nw4r_g3d_anm_obj_mat_clr_res_bind`] against the `0x8023B250` lookup.
@@ -24396,11 +24409,12 @@ pub unsafe fn nw4r_g3d_anm_obj_mat_clr_res_bind(_arg0: u32, _arg1: u32) {
 /// # Confidence
 /// low - the body is a byte-for-byte sibling of [`nw4r_g3d_anm_obj_mat_clr_res_bind`] except for the
 /// callee, and inherits the same undeclared-`r4` caveat.
-pub unsafe fn nw4r_g3d_anm_obj_chr_res_bind(_arg0: u32, _arg1: u32) {
+pub unsafe fn nw4r_g3d_anm_obj_chr_res_bind(_arg0: u32, _arg1: u32) -> u32 {
     let (this, context) = (_arg0, _arg1);
     let this = this as usize;
     let sub = NW4RAnmObjChr::at(this).unk_2c() as usize;
     let count = NW4RResAnmChr::at(sub).unk_22();
+    let mut bound = 0u32;
     let mut index = 0u16;
     while index < count {
         let entries ={
@@ -24427,11 +24441,13 @@ pub unsafe fn nw4r_g3d_anm_obj_chr_res_bind(_arg0: u32, _arg1: u32) {
             if hit != 0 {
                 let id = NW4RAnmObjChr::at(hit as usize).unk_c() as usize;
                 write_u16(NW4RAnmObjChr::at(this).unk_14() as usize + id * 2, index);
+                bound = 1;
             }
         }
         index += 1;
     }
     call3(0x8024_9c60, this as u32, 4, 1);
+    bound
 }
 
 /// Applies a bitmask-selected set of channel fields to one object.
@@ -25594,14 +25610,14 @@ pub unsafe fn nw4r_g3d_scn_mdl_remove_anm_obj(this: usize, node: usize) -> u32 {
 /// # Confidence
 /// medium - the count guards, the bit-2 merge and the three copies are
 /// literal; the handoff halves are inferred as (source, destination).
-pub unsafe fn nw4r_g3d_light_setting_import(_arg0: u32, _arg1: u32) {
+pub unsafe fn nw4r_g3d_light_setting_import(_arg0: u32, _arg1: u32) -> u32 {
     // observed 0x8025FAE8/FAF0: r27 = param 1 (written), r28 = param 2 (read);
     // the size guard and every copy run source -> destination.
     let (destination, source) = (_arg0, _arg1);
     let source = source as usize;
     let destination = destination as usize;
     if read_u16(destination) < read_u16(source) || NW4RLightSetting::at(destination).unk_2() < NW4RLightSetting::at(source).unk_2() {
-        return;
+        return 0;
     }
     let count = read_u16(source) as u32;
     let mut index = 0u32;
@@ -25642,6 +25658,7 @@ pub unsafe fn nw4r_g3d_light_setting_import(_arg0: u32, _arg1: u32) {
         offset += 0x0c;
         index += 1;
     }
+    1
 }
 
 /// Forwards one render event to the node when the child is visible.
@@ -27999,7 +28016,7 @@ pub unsafe fn os_signal_cond(queue: usize) {
 /// are literal. `// inferred:` `mode` is also the allocator's encoding
 /// argument, because the export reuses the same register (`iVar7`) for both
 /// and only overwrites it with `1` inside the remap branch.
-pub unsafe fn parse_string_w(mode: u32, text: usize, out_font: usize, out_glyph: usize) {
+pub unsafe fn parse_string_w(mode: u32, text: usize, out_font: usize, out_glyph: usize) -> u32 {
     let mut code = crate::platform::GuestLocal::new( [0u32; 1]);
     let mut cursor = text;
     let mut font = 0u32;
@@ -28062,7 +28079,7 @@ pub unsafe fn parse_string_w(mode: u32, text: usize, out_font: usize, out_glyph:
     }
     write_u32(out_font, font);
     write_u32(out_glyph, call2(0x801a_fdb0, flag, value));
-    let _ = cursor;
+    cursor as u32
 }
 
 /// Walks the reset path that ends in `OSReturnToMenu` or `OSHotReset`.
@@ -34615,7 +34632,7 @@ pub unsafe fn os_ticks_to_calendar_time(time: i64, cal: usize) {
 /// # Confidence
 /// medium - the bit ladder, the polarity arms and the abort test are literal
 /// and match `0x801BE510`; the argument roles come from the handoff fold.
-pub unsafe fn vi_send_i2_c_data(first: u32, buffer: usize, count: u32) {
+pub unsafe fn vi_send_i2_c_data(first: u32, buffer: usize, count: u32) -> u32 {
     let mut cursor = buffer;
     let mut remaining = count;
     if read_u32(sda(VI_I2C_INIT_FLAG_SDA)) == 0 {
@@ -34631,6 +34648,7 @@ pub unsafe fn vi_send_i2_c_data(first: u32, buffer: usize, count: u32) {
     }
     if call1(0x801b_e510, first) == 0 {
         restore_interrupts(was_enabled);
+        return 0;
     } else {
         loop {
             let dir = read_u32(W102_GPIO_DIR) & 0xffff_7fff;
@@ -34654,7 +34672,7 @@ pub unsafe fn vi_send_i2_c_data(first: u32, buffer: usize, count: u32) {
                         (read_u32(W102_GPIO_OUT) & 0xffff_7fff) | 0x8000, );
                 }
                 restore_interrupts(was_enabled);
-                break;
+                return 1;
             }
             let mut bits = read_u8(cursor) as u32;
             cursor = cursor.wrapping_add(1);
@@ -34688,7 +34706,7 @@ pub unsafe fn vi_send_i2_c_data(first: u32, buffer: usize, count: u32) {
             wait_micro_time(2);
             if read_u32(sda(VI_ENCODER_POWER_LEVEL_SDA)) == 1 && (read_u32(W102_GPIO_IN) >> 0x0f) & 1 != 0 {
                 restore_interrupts(was_enabled);
-                break;
+                return 0;
             }
             if read_u32(sda(VI_ENCODER_POWER_LEVEL_SDA)) == 0 {
                 write_u32(W102_GPIO_OUT,

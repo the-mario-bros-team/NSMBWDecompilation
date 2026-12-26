@@ -3701,7 +3701,7 @@ pub unsafe fn adjust_level_by_source_8016d820(this: u32) {
 /// # Confidence
 /// medium - every call, offset and store is literal; the classes behind the
 /// `0x802DB6xx` helper and the two virtual slots are unidentified.
-pub unsafe fn emit_one_shot_effect_at_pos_8016d9a0(this: u32, arg4: u32, arg5: u32) {
+pub unsafe fn emit_one_shot_effect_at_pos_8016d9a0(this: u32, arg4: u32, arg5: u32) -> u32 {
     let obj8016d9a0 = Obj8016d9a0::at(this as usize);
     obj8016d9a0.set_unk_24(arg4);
     let mut vector = GuestLocal::at_frame_unwritten(8, [0u32; 3]);
@@ -3720,6 +3720,7 @@ pub unsafe fn emit_one_shot_effect_at_pos_8016d9a0(this: u32, arg4: u32, arg5: u
     platform::call2(set as usize, this, output);
     platform::call1(0x802D_B970, helper);
     platform::call2(0x802D_B710, helper, 0xFFFF_FFFF);
+    1
 }
 
 // ---------------------------------------------------------------------------

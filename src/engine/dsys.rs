@@ -1951,7 +1951,7 @@ pub unsafe fn tag_processor_text_buf_clear(this: usize) {
 /// # Confidence
 /// medium - the sequence is literal, but the identity of the encoded pointer
 /// and of the `+0xC4` default glyph is inferred.
-pub unsafe fn tag_processor_msg_id_set(this: usize, value: u32, param_3: u32, param_4: u32) {
+pub unsafe fn tag_processor_msg_id_set(this: usize, value: u32, param_3: u32, param_4: u32) -> u32 {
     let tag_processor = TagProcessor::at(this);
     let encoded = platform::call2(FN_800CDC40, param_3, param_4);
     let length = platform::call1(FN_802E441C, encoded) as i32;
@@ -1979,6 +1979,7 @@ pub unsafe fn tag_processor_msg_id_set(this: usize, value: u32, param_3: u32, pa
         0x200u16
     };
     tag_processor.set_unk_6(tag_processor.unk_6().wrapping_add(base));
+    (length as u32).wrapping_add(2)
 }
 
 /// Builds a message from a fixed glyph handle and a mode byte.
@@ -2009,7 +2010,7 @@ pub unsafe fn tag_processor_msg_id_set(this: usize, value: u32, param_3: u32, pa
 ///
 /// # Confidence
 /// high - the three modes and the three handle offsets are literal.
-pub unsafe fn tag_processor_get_world_num(this: usize, text: usize) {
+pub unsafe fn tag_processor_get_world_num(this: usize, text: usize) -> u32 {
     let handle = platform::read_u32(text_context() + 0x3B4);
     tag_processor_text_buf_clear(this);
     match platform::read_u8(text) {
@@ -2038,7 +2039,7 @@ pub unsafe fn tag_processor_get_world_num(this: usize, text: usize) {
         }
         _ => {}
     }
-    platform::call1(FN_802E441C, (this + 4) as u32);
+    platform::call1(FN_802E441C, (this + 4) as u32)
 }
 
 /// Builds a message from the decimal counter at `context + 0x3B8`.
@@ -2064,11 +2065,11 @@ pub unsafe fn tag_processor_get_world_num(this: usize, text: usize) {
 ///
 /// # Confidence
 /// high - the handle, the digit count and the width are literal.
-pub unsafe fn tag_processor_get_course_num(this: usize) {
+pub unsafe fn tag_processor_get_course_num(this: usize) -> u32 {
     let value = platform::read_u32(text_context() + 0x3B8);
     let digits = tag_processor_place_check(this as u32, value);
     platform::call5(FN_800CDC70, value, (this + 4) as u32, 0x10, digits, 1);
-    platform::call1(FN_802E441C, (this + 4) as u32);
+    platform::call1(FN_802E441C, (this + 4) as u32)
 }
 
 /// Builds a message with the style selected by a mode byte.
@@ -2098,14 +2099,14 @@ pub unsafe fn tag_processor_get_course_num(this: usize) {
 ///
 /// # Confidence
 /// high - the two comparisons and the tail call are literal.
-pub unsafe fn tag_processor_get_ok_cancell_disp(this: usize, value: u32, text: usize, style: u32) {
+pub unsafe fn tag_processor_get_ok_cancell_disp(this: usize, value: u32, text: usize, style: u32) -> u32 {
     let mut style = style;
     match platform::read_u8(text) {
         0 => style = 1,
         1 => style = 3,
         _ => {}
     }
-    tag_processor_msg_id_set(this, value, 0, style);
+    tag_processor_msg_id_set(this, value, 0, style)
 }
 
 /// Builds a message with the fixed style `5`.
@@ -2129,8 +2130,8 @@ pub unsafe fn tag_processor_get_ok_cancell_disp(this: usize, value: u32, text: u
 ///
 /// # Confidence
 /// high - one call with four literal arguments.
-pub unsafe fn tag_processor_get_cross_key_disp(this: usize, value: u32) {
-    tag_processor_msg_id_set(this, value, 0, 5);
+pub unsafe fn tag_processor_get_cross_key_disp(this: usize, value: u32) -> u32 {
+    tag_processor_msg_id_set(this, value, 0, 5)
 }
 
 /// Builds a message with a style taken from a 15-entry table.
@@ -2160,7 +2161,7 @@ pub unsafe fn tag_processor_get_cross_key_disp(this: usize, value: u32) {
 ///
 /// # Confidence
 /// high - the switch is fully enumerated in the export.
-pub unsafe fn tag_processor_get_course_select_icon(this: usize, value: u32, text: usize, param_4: u32) {
+pub unsafe fn tag_processor_get_course_select_icon(this: usize, value: u32, text: usize, param_4: u32) -> u32 {
     let style = match platform::read_u8(text) {
         0 => 0x0E,
         1 => 0x0F,
@@ -2179,7 +2180,7 @@ pub unsafe fn tag_processor_get_course_select_icon(this: usize, value: u32, text
         14 => 0x1F,
         _ => param_4,
     };
-    tag_processor_msg_id_set(this, value, 0, style);
+    tag_processor_msg_id_set(this, value, 0, style)
 }
 
 /// Builds a message with a style that depends on a mode and on a context flag.
@@ -2210,7 +2211,7 @@ pub unsafe fn tag_processor_get_course_select_icon(this: usize, value: u32, text
 /// # Confidence
 /// high - three of the four modes are literal; the `3`/`4` branch is the
 /// documented sign-shift of the same flag.
-pub unsafe fn tag_processor_get_course_select_button_function(this: usize, value: u32, text: usize, style: u32) {
+pub unsafe fn tag_processor_get_course_select_button_function(this: usize, value: u32, text: usize, style: u32) -> u32 {
     let flag = platform::read_u8(text_context() + 0x3D9);
     let style = match platform::read_u8(text) {
         0 => {
@@ -2231,7 +2232,7 @@ pub unsafe fn tag_processor_get_course_select_button_function(this: usize, value
         }
         _ => style,
     };
-    tag_processor_msg_id_set(this, value, 0, style);
+    tag_processor_msg_id_set(this, value, 0, style)
 }
 
 /// Builds a message from a two-byte glyph record.
@@ -2295,7 +2296,7 @@ pub unsafe fn tag_processor_set_size(this: usize, src: usize) -> u32 {
 /// # Confidence
 /// medium - the count loop and the packed store are literal; the copy length
 /// is not printed by Ghidra and is taken to be the same count.
-pub unsafe fn tag_processor_set_ru_bi(this: usize, text: usize) {
+pub unsafe fn tag_processor_set_ru_bi(this: usize, text: usize) -> u32 {
     let tag_processor = TagProcessor::at(this);
     tag_processor_text_buf_clear(this);
     let mut length: u16 = 0;
@@ -2311,7 +2312,7 @@ pub unsafe fn tag_processor_set_ru_bi(this: usize, text: usize) {
     tag_processor.set_unk_6(((length & 0x1FE) << 7) | style);
     tag_processor.set_unk_4(2);
     platform::call3(FN_80004364, (this + 8) as u32, (text + 1) as u32, length as u32);
-    platform::call1(FN_802E441C, (this + 4) as u32);
+    platform::call1(FN_802E441C, (this + 4) as u32)
 }
 
 /// Builds a message with a style taken from a six-entry mode table.
@@ -2338,7 +2339,7 @@ pub unsafe fn tag_processor_set_ru_bi(this: usize, text: usize) {
 ///
 /// # Confidence
 /// high - all six comparisons and the default are literal.
-pub unsafe fn tag_processor_get_menu_button(this: usize, value: u32, text: usize) {
+pub unsafe fn tag_processor_get_menu_button(this: usize, value: u32, text: usize) -> u32 {
     let style = match platform::read_u8(text) {
         0 => 6,
         1 => 7,
@@ -2348,7 +2349,7 @@ pub unsafe fn tag_processor_get_menu_button(this: usize, value: u32, text: usize
         5 => 0x0B,
         _ => 0,
     };
-    tag_processor_msg_id_set(this, value, 0, style);
+    tag_processor_msg_id_set(this, value, 0, style)
 }
 
 /// Builds a message with the fixed style `0x20`.
@@ -2372,8 +2373,8 @@ pub unsafe fn tag_processor_get_menu_button(this: usize, value: u32, text: usize
 ///
 /// # Confidence
 /// high - one call with four literal arguments.
-pub unsafe fn tag_processor_get_ok_cancell_disp_800e7190(this: usize, value: u32) {
-    tag_processor_msg_id_set(this, value, 0, 0x20);
+pub unsafe fn tag_processor_get_ok_cancell_disp_800e7190(this: usize, value: u32) -> u32 {
+    tag_processor_msg_id_set(this, value, 0, 0x20)
 }
 
 /// Builds a message with style `0x22` for a zero byte and `0x21` otherwise.
@@ -2401,10 +2402,10 @@ pub unsafe fn tag_processor_get_ok_cancell_disp_800e7190(this: usize, value: u32
 ///
 /// # Confidence
 /// high - the arithmetic is preserved verbatim.
-pub unsafe fn tag_processor_get_red_block(this: usize, value: u32, text: usize) {
+pub unsafe fn tag_processor_get_red_block(this: usize, value: u32, text: usize) -> u32 {
     let flag = platform::read_u8(text) as u32;
     let delta = ((flag.wrapping_neg() | flag) as i32) >> 31;
-    tag_processor_msg_id_set(this, value, 0, (delta + 0x22) as u32);
+    tag_processor_msg_id_set(this, value, 0, (delta + 0x22) as u32)
 }
 
 // ---------------------------------------------------------------------------
@@ -3468,10 +3469,10 @@ pub unsafe fn tag_processor_scale_calc_rect(_context: u32, stream: usize) {
 ///
 /// # Confidence
 /// high - the handle offset and the five encoder arguments are literal.
-pub unsafe fn tag_processor_get_total_collection_coin(this: usize) {
+pub unsafe fn tag_processor_get_total_collection_coin(this: usize) -> u32 {
     let handle = platform::read_u32(text_context() + 0x3BC);
     platform::call5(FN_800CDC70, handle, (this + 4) as u32, 0x10, 3, 1);
-    platform::call1(FN_802E441C, (this + 4) as u32);
+    platform::call1(FN_802E441C, (this + 4) as u32)
 }
 
 /// Builds a decimal label from the counter at `context + 0x3C0`.
@@ -3496,11 +3497,11 @@ pub unsafe fn tag_processor_get_total_collection_coin(this: usize) {
 ///
 /// # Confidence
 /// high - the counter offset and the digit helper's arguments are literal.
-pub unsafe fn tag_processor_get_save_file_number(this: usize) {
+pub unsafe fn tag_processor_get_save_file_number(this: usize) -> u32 {
     let handle = platform::read_u32(text_context() + 0x3C0);
     let digits = tag_processor_place_check(this as u32, handle);
     platform::call5(FN_800CDC70, handle, (this + 4) as u32, 0x10, digits, 1);
-    platform::call1(FN_802E441C, (this + 4) as u32);
+    platform::call1(FN_802E441C, (this + 4) as u32)
 }
 
 /// Places one layout slot of the message block and tags the string.
@@ -3535,7 +3536,7 @@ pub unsafe fn tag_processor_get_save_file_number(this: usize) {
 /// # Confidence
 /// medium - the arithmetic is literal, but the slot's field roles and the
 /// double-dereferenced [`G_DISPLAY_METRICS`] record are inferred.
-pub unsafe fn tag_processor_get_scissor(this: usize, mode: usize) {
+pub unsafe fn tag_processor_get_scissor(this: usize, mode: usize) -> u32 {
     let tag_processor = TagProcessor::at(this);
     let context = text_context();
     let context_view = DInfo::at(context);
@@ -3578,7 +3579,7 @@ pub unsafe fn tag_processor_get_scissor(this: usize, mode: usize) {
     tag_processor_text_buf_clear(this);
     tag_processor.set_unk_4(0xF);
     tag_processor.set_unk_6((((slot << 4) as u32) | (flag as u32).wrapping_add(1)) as u16);
-    platform::call1(FN_802E441C, (this + 4) as u32);
+    platform::call1(FN_802E441C, (this + 4) as u32)
 }
 
 /// Builds a message with the style chosen by a mode byte.
@@ -3605,9 +3606,9 @@ pub unsafe fn tag_processor_get_scissor(this: usize, mode: usize) {
 ///
 /// # Confidence
 /// high - the two styles and the guard are literal.
-pub unsafe fn tag_processor_get_easy_pairing(this: usize, value: u32, text: usize) {
+pub unsafe fn tag_processor_get_easy_pairing(this: usize, value: u32, text: usize) -> u32 {
     let style = if platform::read_u8(text) != 0 { 1 } else { 3 };
-    tag_processor_msg_id_set(this, value, 0, style);
+    tag_processor_msg_id_set(this, value, 0, style)
 }
 
 /// Builds a label from the fixed glyph handle at `context + 0x3C4`.
@@ -3633,10 +3634,10 @@ pub unsafe fn tag_processor_get_easy_pairing(this: usize, value: u32, text: usiz
 ///
 /// # Confidence
 /// high - the handle offset and the encoder arguments are literal.
-pub unsafe fn hash_9_e994207_b38240_c7(this: usize) {
+pub unsafe fn hash_9_e994207_b38240_c7(this: usize) -> u32 {
     let handle = platform::read_u32(text_context() + 0x3C4);
     platform::call5(FN_800CDDB0, handle, (this + 4) as u32, 0x10, 1, 0);
-    platform::call1(FN_802E441C, (this + 4) as u32);
+    platform::call1(FN_802E441C, (this + 4) as u32)
 }
 
 /// Builds the two-part label: a 4-slot prefix and a 4-slot decimal tail.
@@ -3662,7 +3663,7 @@ pub unsafe fn hash_9_e994207_b38240_c7(this: usize) {
 ///
 /// # Confidence
 /// high - both handles, the separator and the two widths are literal.
-pub unsafe fn tag_processor_get_debug_disp(this: usize) {
+pub unsafe fn tag_processor_get_debug_disp(this: usize) -> u32 {
     let tag_processor = TagProcessor::at(this);
     let context = text_context();
     let context_view = DInfo::at(context);
@@ -3671,7 +3672,7 @@ pub unsafe fn tag_processor_get_debug_disp(this: usize) {
     platform::call5(FN_800CDC70, prefix, (this + 4) as u32, 0x10, 4, 0);
     tag_processor.set_unk_c(0x5F);
     platform::call5(FN_800CDC70, tail, (this + 0xE) as u32, 0xC, 4, 0);
-    platform::call1(FN_802E441C, (this + 4) as u32);
+    platform::call1(FN_802E441C, (this + 4) as u32)
 }
 
 /// Clears the message and re-encodes it from the handle at `context + 0x3CC`.
@@ -3695,11 +3696,11 @@ pub unsafe fn tag_processor_get_debug_disp(this: usize) {
 /// # Confidence
 /// high - the handle offset and the three calls are literal; the export drops
 /// the clear call's argument, which is `this` by its signature.
-pub unsafe fn tag_processor_get_play_number(this: usize) {
+pub unsafe fn tag_processor_get_play_number(this: usize) -> u32 {
     let handle = platform::read_u32(text_context() + 0x3CC);
     tag_processor_text_buf_clear(this);
     platform::call5(FN_800CDDB0, handle, (this + 4) as u32, 0x10, 1, 0);
-    platform::call1(FN_802E441C, (this + 4) as u32);
+    platform::call1(FN_802E441C, (this + 4) as u32)
 }
 
 // ---------------------------------------------------------------------------
@@ -9147,7 +9148,7 @@ pub unsafe fn hash_dcf0_a2_a4_c4293603(
     mode: i32,
     count: i32,
     step: f64,
-) {
+) -> u32 {
     let start = start as usize;
     let end = end as usize;
 
@@ -9200,6 +9201,7 @@ pub unsafe fn hash_dcf0_a2_a4_c4293603(
         platform::write_f32(out + 4, read_f32(dst + 4));
         platform::write_f32(out + 8, read_f32(dst + 8));
     }
+    out as u32
 }
 
 /// Decodes one two-float strip into the destination block.
@@ -11104,7 +11106,7 @@ unsafe fn lane_matrix(matrix: u32, temp: u32, ext: u32, a: f64, b: f64, c: f64) 
 /// # Confidence
 /// high - the dynamic frame, the three record strides and the consumer call are
 /// literal in the instruction stream; only the record field names are unknown.
-pub unsafe fn d_save_mng_start_nand_save(source: usize) {
+pub unsafe fn d_save_mng_start_nand_save(source: usize) -> u32 {
     let source_view = DSaveMng::at(source);
     // observed: the copies fill 0x3FA0 of the 0x3FE0-byte frame; the remaining
     // 0x40 bytes are uninitialised stack in the original and zeroed here.
@@ -11147,6 +11149,7 @@ pub unsafe fn d_save_mng_start_nand_save(source: usize) {
     // zero-extended byte, not the full word.
     let byte = (result & 0xFF) as u8;
     source_view.set_unk_0(byte);
+    byte as u32
 }
 
 /// Generates the two rails of one ribbon run from the manager's segment list.

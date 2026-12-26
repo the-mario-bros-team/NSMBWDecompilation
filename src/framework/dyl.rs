@@ -115,7 +115,7 @@ pub unsafe fn ddyl_slot_finish() -> u32 {
 /// high - the allocation size, the two loops and every global store are
 /// explicit; the record/table roles are inferred from the `0x80310E50`
 /// vtable.
-pub unsafe fn ddyl_resource_table_build(count: u32, entries: usize, extra: u32, heap: u32) {
+pub unsafe fn ddyl_resource_table_build(count: u32, entries: usize, extra: u32, heap: u32) -> u32 {
     let size = count
         .wrapping_mul(0x10)
         .wrapping_add(extra.wrapping_mul(0x48));
@@ -176,6 +176,7 @@ pub unsafe fn ddyl_resource_table_build(count: u32, entries: usize, extra: u32, 
     let finish = read_u32(vtable + 0x2c) as usize;
     platform::call1(finish, table);
     platform::call1(HEAP_SWAP_ROOT, saved_heap);
+    1
 }
 
 // ---------------------------------------------------------------------------

@@ -5273,11 +5273,11 @@ pub unsafe fn bg_unit_contains_point(base: f64, object: usize, point: usize) -> 
 /// # Confidence
 /// medium - every branch and string is observed; the interface descriptor
 /// and bit-1 meanings are inferred from the call shape.
-pub unsafe fn stage_block_model_dispatch(this: usize, state: usize) {
+pub unsafe fn stage_block_model_dispatch(this: usize, state: usize) -> u32 {
     let s_stage_block_s = SStageBlockS::at(this);
     let s_stage_block_state_s = SStageBlockStateS::at(state);
     if s_stage_block_s.block_type() != 0x7f {
-        return;
+        return 0;
     }
     let mut descriptor = crate::platform::GuestLocal::new( W23_TYPE_DESC_A as u32);
     let mut has_interface = false;
@@ -5286,7 +5286,7 @@ pub unsafe fn stage_block_model_dispatch(this: usize, state: usize) {
         has_interface = true;
     }
     if !has_interface || state == 0 {
-        return;
+        return 0;
     }
     let mut object_slot = crate::platform::GuestLocal::new( [s_stage_block_s.model_ptr();
  1]);
@@ -5353,6 +5353,7 @@ pub unsafe fn stage_block_model_dispatch(this: usize, state: usize) {
     if changed {
         platform::call5(0x801C_8640, 0, 0, 1, 2, 3);
     }
+    0
 }
 
 /// Selects `"polygon0"` or `"polygon3"` from the load-stage variant flag and
@@ -19937,7 +19938,7 @@ pub unsafe fn overlay_object_arm_record_mask(
     variant: u32,
     texture_index: u32,
     texture: u32,
-) {
+) -> u32 {
     let s_overlay_mask_record_s = SOverlayMaskRecordS::at(this);
     // observed: `uVar2 = FUN_800cab10(param_5);` - the export takes the archive
     // loader's `r3` result as the handle, which `call1` reproduces.
@@ -19990,6 +19991,7 @@ pub unsafe fn overlay_object_arm_record_mask(
             texture,
         ));
     }
+    1
 }
 
 // ===========================================================================

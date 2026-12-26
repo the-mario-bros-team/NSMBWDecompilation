@@ -9643,15 +9643,16 @@ pub unsafe fn text_writer_base_calc_string_rect_8018f400(writer: usize, rect: us
 /// # Confidence
 /// medium - the clone/print/restore order is exact; the export shows the
 /// print implementation without its first three parameters.
-pub unsafe fn text_writer_base_print(writer: usize, text: usize, length: i32) {
+pub unsafe fn text_writer_base_print(writer: usize, text: usize, length: i32) -> f32 {
     let mut copy = crate::platform::GuestLocal::new( [0u8; 0x60]);
     let copy_ptr = copy.as_mut_ptr() as usize;
     copy_text_state(copy_ptr, writer);
-    platform::in_frame(0x8019_0420, || text_writer_base_print_impl_80190420(copy_ptr, text, length));
+    let width = platform::in_frame(0x8019_0420, || text_writer_base_print_impl_80190420(copy_ptr, text, length));
     let x = char_writer_get_cursor_x(copy_ptr);
     let y = char_writer_get_cursor_y(copy_ptr);
     char_writer_set_cursor(x, y, writer);
     let _ = platform::in_frame(0x8018_8D90, || char_writer_dt(copy_ptr, 0));
+    width
 }
 
 /// Prints a NUL-terminated wide string and restores the caller's cursor.
@@ -9678,17 +9679,18 @@ pub unsafe fn text_writer_base_print(writer: usize, text: usize, length: i32) {
 ///
 /// # Confidence
 /// medium - the length call and the clone/print/restore flow are exact.
-pub unsafe fn text_writer_base_print_8018fba0(writer: usize, text: usize) {
+pub unsafe fn text_writer_base_print_8018fba0(writer: usize, text: usize) -> f32 {
     let length = platform::call1(FN_802E441C_STRLEN16, p32(text)) as i32;
 
     let mut copy = crate::platform::GuestLocal::new( [0u8; 0x60]);
     let copy_ptr = copy.as_mut_ptr() as usize;
     copy_text_state(copy_ptr, writer);
-    platform::in_frame(0x8019_0420, || text_writer_base_print_impl_80190420(copy_ptr, text, length));
+    let width = platform::in_frame(0x8019_0420, || text_writer_base_print_impl_80190420(copy_ptr, text, length));
     let x = char_writer_get_cursor_x(copy_ptr);
     let y = char_writer_get_cursor_y(copy_ptr);
     char_writer_set_cursor(x, y, writer);
     let _ = platform::in_frame(0x8018_8D90, || char_writer_dt(copy_ptr, 0));
+    width
 }
 
 /// Formats a `printf`-style string and prints it with the char writer.
@@ -9720,7 +9722,7 @@ pub unsafe fn text_writer_base_print_8018fba0(writer: usize, text: usize) {
 /// # Confidence
 /// medium - buffer fallback, length and clone flow are exact; the varargs
 /// prologue is flattened to an explicit `va_list` pointer, as in wave 17.
-pub unsafe fn text_writer_base_printf(writer: usize, format: usize, args: usize) {
+pub unsafe fn text_writer_base_printf(writer: usize, format: usize, args: usize) -> f32 {
     let mut stack_buffer = crate::platform::GuestLocal::new( [0u8; TEXT_FORMAT_BUFFER]);
     let global_buffer = read_u32(0x8037_8060) as usize;
     let buffer = if global_buffer != 0 {
@@ -9739,11 +9741,12 @@ pub unsafe fn text_writer_base_printf(writer: usize, format: usize, args: usize)
     let mut copy = crate::platform::GuestLocal::new( [0u8; 0x60]);
     let copy_ptr = copy.as_mut_ptr() as usize;
     copy_text_state(copy_ptr, writer);
-    platform::in_frame(0x8018_DA40, || text_writer_base_print_impl(copy_ptr, buffer, length as i32));
+    let width = platform::in_frame(0x8018_DA40, || text_writer_base_print_impl(copy_ptr, buffer, length as i32));
     let x = char_writer_get_cursor_x(copy_ptr);
     let y = char_writer_get_cursor_y(copy_ptr);
     char_writer_set_cursor(x, y, writer);
     let _ = platform::in_frame(0x8018_8D90, || char_writer_dt(copy_ptr, 0));
+    width
 }
 
 /// Formats a `printf`-style wide string and prints it with the wide writer.
@@ -9774,7 +9777,7 @@ pub unsafe fn text_writer_base_printf(writer: usize, format: usize, args: usize)
 /// # Confidence
 /// medium - same flattening as [`text_writer_base_printf`]; the 0x100 count is a character
 /// count, matching the `u16` stack buffer.
-pub unsafe fn text_writer_base_printf_8018f640(writer: usize, format: usize, args: usize) {
+pub unsafe fn text_writer_base_printf_8018f640(writer: usize, format: usize, args: usize) -> f32 {
     let mut stack_buffer = crate::platform::GuestLocal::new( [0u16; TEXT_FORMAT_BUFFER]);
     let global_buffer = read_u32(0x8037_8068) as usize;
     let buffer = if global_buffer != 0 {
@@ -9793,11 +9796,12 @@ pub unsafe fn text_writer_base_printf_8018f640(writer: usize, format: usize, arg
     let mut copy = crate::platform::GuestLocal::new( [0u8; 0x60]);
     let copy_ptr = copy.as_mut_ptr() as usize;
     copy_text_state(copy_ptr, writer);
-    platform::in_frame(0x8019_0420, || text_writer_base_print_impl_80190420(copy_ptr, buffer, length as i32));
+    let width = platform::in_frame(0x8019_0420, || text_writer_base_print_impl_80190420(copy_ptr, buffer, length as i32));
     let x = char_writer_get_cursor_x(copy_ptr);
     let y = char_writer_get_cursor_y(copy_ptr);
     char_writer_set_cursor(x, y, writer);
     let _ = platform::in_frame(0x8018_8D90, || char_writer_dt(copy_ptr, 0));
+    width
 }
 
 /// Accumulates the union of the per-character rectangles of one wide line.
