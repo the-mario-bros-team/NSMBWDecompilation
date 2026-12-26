@@ -465,7 +465,7 @@ pub unsafe fn da_en_puku_execute_state_water_move(actor: usize) {
         }
     }
 
-    let mut direction = crate::platform::GuestLocal::new( [body.speed().x(), body.speed().y(), zero]);
+    let mut direction = crate::platform::GuestLocal::at_frame(8, [body.speed().x(), body.speed().y(), zero]);
     call1(0x8017_0A00, direction.as_mut_ptr() as u32);
     platform::in_frame(crate::platform::rel(0x80AE_7810u32), || blend_yaw_toward(actor, direction.as_mut_ptr() as usize, 0x100));
     call1(D_BASE_ACTOR_CALC_SPEED_X, actor as u32);
@@ -3109,7 +3109,7 @@ pub unsafe fn fill_contact_record(this: usize, point_src: usize, pair: usize) {
         (partner_body.pos().x() + partner_body.center_offset().x()) as f64,
     ) as u8;
 
-    let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
+    let mut position = crate::platform::GuestLocal::at_frame_unwritten(0x10, [0u32; 3]);
     let base = position.as_mut_ptr() as usize;
     platform::write_u32(base, point_source.unk_90());
     platform::write_u32(base + 4, point_source.unk_94());

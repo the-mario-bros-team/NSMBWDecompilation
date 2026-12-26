@@ -162,6 +162,10 @@ pub unsafe fn contains_word_806c9760(needle: usize, entries: usize, count: u32) 
     if needle == 0 {
         return 1;
     }
+    // cmplw skips the search when the end pointer wraps.
+    if (entries as u32).wrapping_add(count * 4) <= entries as u32 {
+        return 0;
+    }
     let mut index = 0usize;
     while index < count as usize {
         if needle == platform::read_u32(entries + index * 4) as usize {

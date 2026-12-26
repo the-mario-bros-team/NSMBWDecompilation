@@ -1148,7 +1148,7 @@ pub unsafe fn execute_state_succession_item_select_wait(this: usize) {
     let pad_base = platform::read_u32(0x8042_9F50) as usize;
     let index = platform::read_u32(0x8042_A464) as usize;
     let flags = platform::read_u32(platform::read_u32(pad_base + index * 4 + 4) as usize + 0x14);
-    let mut cursor = crate::platform::GuestLocal::new( [DStockItem::at(this).selected_column()]);
+    let mut cursor = crate::platform::GuestLocal::at_frame(8, [DStockItem::at(this).selected_column()]);
     if DStockItem::at(this).scroll_direction() == 1 {
         if flags & 8 == 0 {
             vmethod1(this + DStockItem::OFFSET_INTERFACE, 0x18, crate::platform::rel(0x8082_79A8));

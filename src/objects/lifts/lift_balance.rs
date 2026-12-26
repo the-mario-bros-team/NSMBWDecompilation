@@ -241,7 +241,7 @@ pub unsafe fn update_lift_balance_transform_806c76a0(actor: usize) -> u32 {
             crate::game::layouts::DBaseActor::at(actor as usize).pos().z(),
             matrix as u32,
         );
-        let mut yaw = crate::platform::GuestLocal::new( crate::game::layouts::DBaseActor::at(actor as usize).angle().z() as u16);
+        let mut yaw = crate::platform::GuestLocal::at_frame(8, crate::game::layouts::DBaseActor::at(actor as usize).angle().z() as u16);
         abi_call2!(0x8016_EEF0, matrix, (yaw.as_mut_ptr() as *mut u16) as u32);
         abi_call2!(0x8016_A170, actor + 0x3F0, matrix);
         abi_call2!(0x8016_A150, actor + 0x3F0, actor + DBaseActor::OFFSET_SCALE);

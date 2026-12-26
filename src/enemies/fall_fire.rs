@@ -401,12 +401,12 @@ pub unsafe fn fall_fire_call_state_slot_10_and_rebuild_transform_8067a330(this: 
 pub unsafe fn fall_fire_rebuild_nw4r_transform_8067a3e0(this: usize) {
     let body = DBaseActor::at(this);
     let fire = DaFallFire::at(this);
-    let mut position = crate::platform::GuestLocal::new( [
+    let mut position = crate::platform::GuestLocal::at_frame(0x1C, [
         body.pos().x(),
         body.pos().y(),
         body.pos().z(),
     ]);
-    let rotation = crate::platform::GuestLocal::new( [
+    let rotation = crate::platform::GuestLocal::at_frame(0x14, [
         (body.angle().x() as u16),
         (body.angle().y() as u16),
         (body.angle().z() as u16),
@@ -424,11 +424,11 @@ pub unsafe fn fall_fire_rebuild_nw4r_transform_8067a3e0(this: usize) {
         position[2],
         body.matrix_addr(),
     );
-    let yaw = crate::platform::GuestLocal::new( [rotation[1]]);
+    let yaw = crate::platform::GuestLocal::at_frame(0x10, [rotation[1]]);
     abi_call2!(0x8016_EDD0, body.matrix_addr() as usize, yaw.as_ptr() as u32);
-    let pitch = crate::platform::GuestLocal::new( [rotation[0]]);
+    let pitch = crate::platform::GuestLocal::at_frame(0xC, [rotation[0]]);
     abi_call2!(0x8016_ECB0, body.matrix_addr() as usize, pitch.as_ptr() as u32);
-    let roll = crate::platform::GuestLocal::new( [rotation[2]]);
+    let roll = crate::platform::GuestLocal::at_frame(8, [rotation[2]]);
     abi_call2!(0x8016_EEF0, body.matrix_addr() as usize, roll.as_ptr() as u32);
     abi_call2!(0x8016_A170, fire.model_addr() as usize, body.matrix_addr() as usize);
     abi_call2!(0x8016_A150, fire.model_addr() as usize, body.scale().addr as usize);
@@ -459,7 +459,7 @@ pub unsafe fn fall_fire_rebuild_nw4r_transform_8067a3e0(this: usize) {
 /// high - the frame index and both call arguments are literal.
 pub unsafe fn fall_fire_copy_model_node0_translation_8067a4d0(this: usize) {
     let fire = DaFallFire::at(this);
-    let mut sample = crate::platform::GuestLocal::new( [0u32; 13]); // 52-byte animation sample
+    let mut sample = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 13]); // 52-byte animation sample
     abi_call3!(
         0x8016_8180,
         fire.model_addr() as usize,
@@ -675,8 +675,9 @@ pub unsafe fn fall_fire_aim_at_target_8067a520(this: usize) {
     let turn = (angle as u16) as f32 * platform::read_f32(crate::platform::rel(ANGLE_SCALE));
 
     body.speed().set_x(radius * f32_of_f32(0x8023_7C40, turn));
+    let vertical = radius * f32_of_f32(0x8023_7BD0, turn);
     body.speed().set_z(platform::read_f32(crate::platform::rel(TIMER_SEED)));
-    body.speed().set_y(radius * f32_of_f32(0x8023_7BD0, turn));
+    body.speed().set_y(vertical);
 }
 
 /// Forwards both register arguments to the interface embedded at

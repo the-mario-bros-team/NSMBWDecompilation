@@ -512,14 +512,15 @@ pub unsafe fn para_bomb_step_lean_roll_yaw_80adc5f0(this: usize) {
     // observed: `lbz` / `extsb` / `slwi 1`: the index is sign-extended.
     let side = (para.lean_dir() as i8 as i32) * 2;
     let limit = read_i16(rel(W111_PARA_ROLL_LIMIT).wrapping_add(side as usize));
-    let mut delta = para.lean_delta()
+    let delta = para.lean_delta()
         .wrapping_add(read_i16(rel(W111_PARA_ROLL_STEP).wrapping_add(side as usize)));
-    if call1(ABS, limit as i32 as u32) <= call1(ABS, delta as i32 as u32) {
-        delta = limit;
+    para.set_lean_delta(delta);
+    let bound = call1(ABS, limit as i32 as u32) as i32;
+    if call1(ABS, para.lean_delta() as i32 as u32) as i32 >= bound {
+        para.set_lean_delta(limit);
     }
-    para.set_lean_delta(delta as i16);
 
-    let roll = body.angle().z().wrapping_add(delta);
+    let roll = body.angle().z().wrapping_add(para.lean_delta());
     body.angle().set_z(roll as i16);
 
     let mut direction = para.lean_dir();

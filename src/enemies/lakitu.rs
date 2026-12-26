@@ -1269,7 +1269,7 @@ pub unsafe fn lakitu_load_jugem_model_and_clip_80a920d0(actor: usize) {
 /// high - every comparison, both tables and the store are explicit.
 pub unsafe fn lakitu_set_speed_target_x_by_side_80a921f0(actor: usize, player_index: i32) {
     let body = DBaseActor::at(actor);
-    let player = call1(DA_PY_MNG_GET_PLAYER, player_index as u32) as usize;
+    let player = call1(DA_PY_MNG_GET_PLAYER, player_index as i8 as i32 as u32) as usize;
     let reference = call0_ret_f64(D_GAME_COM_GET_DISP_CENTER_X);
     let margin = ro_f32(F_24) as f64;
     let player_x = DBaseActor::at(player).pos().x();

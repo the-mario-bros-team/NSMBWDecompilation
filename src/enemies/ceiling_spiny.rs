@@ -165,7 +165,7 @@ pub unsafe fn da_en_sakasa_togezo_execute_state_sakasa_walk(this: usize) {
     call1(D_BASE_ACTOR_CALC_SPEED_Y, this as u32);
     call1(D_EN_POS_MOVE, this as u32);
 
-    let mut surface = crate::platform::GuestLocal::new( [0.0f32; 2]);
+    let mut surface = crate::platform::GuestLocal::at_frame_unwritten(0x10, [0.0f32; 2]);
     let probe = call2(
         D_ACTOR_SEARCH_NEAR_PLAYER,
         this as u32,
@@ -183,12 +183,12 @@ pub unsafe fn da_en_sakasa_togezo_execute_state_sakasa_walk(this: usize) {
                 switch_state(this, crate::platform::rel(STATE_SAKASA_TURN));
             } else {
                 let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
-                let mut point = crate::platform::GuestLocal::new( [
+                let mut point = crate::platform::GuestLocal::at_frame(0x18, [
                     crate::game::layouts::DBaseActor::at(this as usize).pos().x() + crate::game::layouts::AgTblProbeXOffsetBySide::at(crate::platform::rel(PROBE_X_OFFSET_BY_SIDE)).item_0_f32((side) as usize),
                     crate::game::layouts::DBaseActor::at(this as usize).pos().y() + read_f32(crate::platform::rel(FLOAT_80B315B4)),
                     crate::game::layouts::DBaseActor::at(this as usize).pos().z(),
                 ]);
-                let mut ground = crate::platform::GuestLocal::new( [0.0f32; 2]);
+                let mut ground = crate::platform::GuestLocal::at_frame_unwritten(8, [0.0f32; 2]);
                 let found = call4(
                     D_BC_CHECK_TENJOU,
                     point.as_mut_ptr() as u32,
@@ -415,7 +415,7 @@ pub unsafe fn ceiling_spiny_enter_state_80353a64_from_target_80af8cd0(this: usiz
     );
     act.bc().set_unk_98(act.owner_player() as u8);
 
-    let mut position = crate::platform::GuestLocal::new( [0u32; 2]);
+    let mut position = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 2]);
     call2(D_AUDIO_CVT_SND_OBJCT_POS, position.as_mut_ptr() as u32, body.pos().addr);
     call4(
         SND_OBJCT_CMN_EMY_START_SOUND,

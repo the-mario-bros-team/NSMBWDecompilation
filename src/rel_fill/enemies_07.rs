@@ -2099,20 +2099,14 @@ pub unsafe fn step_through_8008c3e0_80b15510(arg3: u32) -> u32 {
 /// # Original (untabled)
 /// - Address: `0x80B15560` (`d_enemiesNP`), 72 bytes.
 pub unsafe fn copy_into_338_80b15560(this: usize) -> f32 {
-    // The original's frame of 0x20 bytes; `stack` is its `r1 + 8`.
-    let locals = platform::GuestLocal::at_frame_unwritten(8, [0u32; 6]);
-    let stack = locals.as_mut_ptr() as usize;
     let global = read_f32(platform::rel(0x80B3_21E0usize));
     let global_2 = read_f32(0x8042_BB08);
     let global_3 = read_f32(0x8042_BB0C);
-    write_f32(stack, global_3);
-    write_f32(stack + 4, global_3);
-    write_f32(stack + 8, fadds(f64::from(global), f64::from(global_2)));
-    write_f32(stack + 0xC, fadds(f64::from(global), f64::from(global_2)));
+    let sum = fadds(f64::from(global), f64::from(global_2));
     write_f32(this + 0x338, global_3);
     write_f32(this + 0x33C, global_3);
-    write_f32(this + 0x340, fadds(f64::from(global), f64::from(global_2)));
-    write_f32(this + 0x344, fadds(f64::from(global), f64::from(global_2)));
+    write_f32(this + 0x340, sum);
+    write_f32(this + 0x344, sum);
     global
 }
 

@@ -627,7 +627,7 @@ pub unsafe fn da_en_hanachan_execute_state_dush(actor: usize) {
         } else {
             let side = act.facing() as usize;
             let sign = crate::game::layouts::AgTblDat8042c1a0::at(DAT_8042C1A0).item_0_u8((side) as usize) as i8;
-            let mut probe = GuestLocal::new([0u32; 4]);
+            let mut probe = GuestLocal::at_frame(8, [0u32; 1]);
             probe[0] = (sign as f32).to_bits();
 
             if contact

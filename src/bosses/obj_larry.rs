@@ -497,7 +497,7 @@ pub unsafe fn load_larry_block_model_80712b90(actor: usize) {
         crate::platform::rel(0x8080_6CD4u32)
     };
     let model = abi_call2!(0x8023_9E30, actor + DaObjLarry::OFFSET_RES_FILE, pane);
-    let mut model_binding = crate::platform::GuestLocal::new( [model]);
+    let mut model_binding = crate::platform::GuestLocal::at_frame(0x18, [model]);
     abi_call6!(
         0x8016_9D90,
         actor + DaObjLarry::OFFSET_MODEL,
@@ -510,8 +510,8 @@ pub unsafe fn load_larry_block_model_80712b90(actor: usize) {
     abi_call1!(0x8006_4BF0, actor + DaObjLarry::OFFSET_MODEL);
 
     let clip = abi_call2!(0x8023_A0B0, actor + DaObjLarry::OFFSET_RES_FILE, pane);
-    let mut clip_model = crate::platform::GuestLocal::new( [model]);
-    let mut clip_source = crate::platform::GuestLocal::new( [clip]);
+    let mut clip_model = crate::platform::GuestLocal::at_frame(0x14, [model]);
+    let mut clip_source = crate::platform::GuestLocal::at_frame(0x10, [clip]);
     abi_call5!(
         0x8016_50D0,
         actor + DaObjLarry::OFFSET_CHR_ANIM,
@@ -520,7 +520,7 @@ pub unsafe fn load_larry_block_model_80712b90(actor: usize) {
         actor + DaObjLarry::OFFSET_ALLOCATOR,
         0
     );
-    let mut clip_slot = crate::platform::GuestLocal::new( [clip]);
+    let mut clip_slot = crate::platform::GuestLocal::at_frame(0x20, [clip]);
     call_f32x2_u32x4(
         0x800E_7970,
         platform::read_f32(crate::platform::rel(0x807C_CB80)),
@@ -539,8 +539,8 @@ pub unsafe fn load_larry_block_model_80712b90(actor: usize) {
         crate::platform::rel(0x8080_6CD4u32)
     };
     let magic = abi_call2!(0x8023_A270, actor + DaObjLarry::OFFSET_RES_FILE, magic_pane);
-    let mut magic_pane_source = crate::platform::GuestLocal::new( [pane]);
-    let mut magic_source = crate::platform::GuestLocal::new( [magic]);
+    let mut magic_pane_source = crate::platform::GuestLocal::at_frame(0xC, [pane]);
+    let mut magic_source = crate::platform::GuestLocal::at_frame(8, [magic]);
     abi_call6!(
         0x8016_7420,
         actor + DaObjLarry::OFFSET_TEX_SRT_ANIM,
@@ -550,7 +550,7 @@ pub unsafe fn load_larry_block_model_80712b90(actor: usize) {
         0,
         1
     );
-    let mut magic_slot = crate::platform::GuestLocal::new( [magic]);
+    let mut magic_slot = crate::platform::GuestLocal::at_frame(0x1C, [magic]);
     abi_call5!(
         0x8016_7800,
         actor + DaObjLarry::OFFSET_TEX_SRT_ANIM,
@@ -574,7 +574,7 @@ pub unsafe fn load_larry_block_model_80712b90(actor: usize) {
     } else {
         crate::platform::rel(0x8080_6CD4u32)
     };
-    let mut pane_slot = crate::platform::GuestLocal::new( [pane]);
+    let mut pane_slot = crate::platform::GuestLocal::at_frame(0x24, [pane]);
     let entry = abi_call2!(0x8023_B760, pane_slot.as_mut_ptr() as u32, mt_pane);
     DaObjLarry::at(actor).set_unk_6e0(RecResultOf8023b760ObjLarry::at(entry as usize).unk_c() as u8);
     abi_call1!(0x8006_90E0, actor + DaObjLarry::OFFSET_ALLOCATOR);

@@ -405,11 +405,12 @@ pub unsafe fn execute_state_move_80abab50(this: usize) {
     let heading = child_heading.wrapping_add(DaEnLiftRotHalf::at(this).heading_offset());
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_z((heading as u16) as i16);
 
-    let radius = DaEnLiftRotHalf::at(this).radius();
     let angle = (heading as u16) as f32 * read_f32(crate::platform::rel(W143_F32_80B2FFA0));
     let cos = w141_cos16(angle);
-    let sin = w141_sin16(angle);
+    let radius = DaEnLiftRotHalf::at(this).radius();
     crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(DaEnLiftRotHalf::at(this).cached_point_x() + radius * cos);
+    let sin = w141_sin16(angle);
+    let radius = DaEnLiftRotHalf::at(this).radius();
     crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(DaEnLiftRotHalf::at(this).cached_point_y() + radius * sin);
 
     let _ = call1(crate::platform::rel(W143_FN_80ABA950), this as u32);

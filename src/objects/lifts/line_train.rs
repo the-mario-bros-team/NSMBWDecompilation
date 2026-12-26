@@ -1322,16 +1322,14 @@ pub unsafe fn flag_line_train_cart_806ed0f0(distance: f64, manager: usize) {
         let next_entry = ActUnk806ebdc0Next::at(next as usize).unk_0() as usize;
         let span = platform::read_f32(crate::platform::rel(0x807C_BF7C))
             * (DaLineTrainNextEntry::at(next_entry).unk_16c() + previous);
-        // observed 0x806ED11C..0x806ED12C: `cror 2,1,2` (distance >= span) and a
-        // branch-on-true to the continue path, so the cart is flagged when
-        // `distance < span`.
-        if distance < span as f64 {
-            platform::write_u8(ActUnk806ebdc0Cursor::at(cursor as usize).unk_0() as usize + 0x17E, 1);
-            return;
+        // Only the ordered GT or EQ outcomes advance to the next cart.
+        if distance >= span as f64 {
+            cursor = next;
+        } else {
+            break;
         }
-        cursor = next;
         previous = DaLineTrainNextEntry::at(next_entry).unk_16c();
-        if cursor >= DaLineTrain::at(manager).unk_1388() as usize - 4 {
+        if cursor >= DaLineTrain::at(manager).unk_1388().wrapping_sub(4) as usize {
             break;
         }
     }
@@ -1367,7 +1365,7 @@ pub unsafe fn flag_line_train_cart_806ed0f0(distance: f64, manager: usize) {
 /// two calls and the `f1`/`r3` registers are literal. NaN inputs take the
 /// unordered path in the original and are treated as out of range here.
 pub unsafe fn apply_line_train_speed_806ec380(this: usize, value: f32) {
-    let mut sample = crate::platform::GuestLocal::new( [0u32; 2]);
+    let mut sample = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 2]);
     abi_call2!(0x800C_12B0, sample.as_mut_ptr() as u32, this + 0x80);
     let x = f32::from_bits(sample[0]);
     let y = f32::from_bits(sample[1]);

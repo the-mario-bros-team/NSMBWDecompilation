@@ -850,12 +850,12 @@ pub unsafe fn kild_create_top_model_and_shot_anim_80aac270(this: usize) {
 pub unsafe fn kild_place_top_model_and_record_node2_80aacc00(actor: usize) {
     let pos = DBaseActor::at(actor).pos();
     let kild = DaEnKild::at(actor);
-    let mut position = GuestLocal::new([
+    let mut position = GuestLocal::at_frame(0x3C, [
         pos.x(),
         pos.y(),
         pos.z(),
     ]);
-    let mut rotation = GuestLocal::new(angle_words(DBaseActor::at(actor).angle()));
+    let mut rotation = GuestLocal::at_frame(0x10, angle_words(DBaseActor::at(actor).angle()));
     // observed: 0x80064AF0 rotates the position triple in place.
     call3(
         D_ACTOR_CHANGE_POS_ANGLE,
@@ -864,7 +864,7 @@ pub unsafe fn kild_place_top_model_and_record_node2_80aacc00(actor: usize) {
         1,
     );
 
-    let mut matrix = GuestLocal::new([0u32; 12]);
+    let mut matrix = GuestLocal::at_frame_unwritten(0x78, [0u32; 12]);
     call4_f64x3(
         PSMTX_TRANS,
         position[0] as f64,
@@ -872,15 +872,13 @@ pub unsafe fn kild_place_top_model_and_record_node2_80aacc00(actor: usize) {
         position[2] as f64,
         matrix.as_mut_ptr() as u32,
     );
-    // observed: `+0x102` is yaw, `+0x100` is pitch; each setter takes the
-    // halfword followed by a zero word on the stack.
-    let yaw = GuestLocal::new([rotation[1] as u32, 0]);
+    let yaw = GuestLocal::at_frame(0xC, [rotation[1]]);
     call2(
         M_MTX_YROT_M,
         matrix.as_mut_ptr() as u32,
         yaw.as_ptr() as u32,
     );
-    let pitch = GuestLocal::new([rotation[0] as u32, 0]);
+    let pitch = GuestLocal::at_frame(8, [rotation[0]]);
     call2(
         M_MTX_XROT_M,
         matrix.as_mut_ptr() as u32,
@@ -899,7 +897,7 @@ pub unsafe fn kild_place_top_model_and_record_node2_80aacc00(actor: usize) {
     );
     call2(SCN_LEAF_CALC, kild.top_model_addr(), 0);
 
-    let mut node = GuestLocal::new([0u32; 12]);
+    let mut node = GuestLocal::at_frame_unwritten(0x48, [0u32; 12]);
     call3(
         BMDL_GET_NODE_WORLD_MTX,
         kild.top_model_addr(),

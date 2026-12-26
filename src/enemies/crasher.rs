@@ -2029,7 +2029,7 @@ pub unsafe fn crasher_step_scale_y_down_then_up_80a48a80(actor: usize) {
     let body = DBaseActor::at(actor);
     let crasher = DaEnCrasher::at(actor);
     let step = crasher.blend_step();
-    if step > 1 {
+    if (step as i32) > 1 {
         return;
     }
 
@@ -2051,7 +2051,7 @@ pub unsafe fn crasher_step_scale_y_down_then_up_80a48a80(actor: usize) {
     }
 
     if finished {
-        crasher.set_blend_step(step + 1);
+        crasher.set_blend_step(step.wrapping_add(1));
     }
 }
 

@@ -464,12 +464,15 @@ pub unsafe fn dismount_rider_806a3960(this: usize, other: usize) {
     let code = platform::read_u8(actor_method0(rider, 0x6C) as usize) as i8 as i32 as u32;
     abi_call3!(0x800B_3750, code as u32, 2, 0x3C);
 
+    let rider = DaJrClownForPlayer::at(this).rider() as usize;
+    let code = platform::read_u8(actor_method0(rider, 0x6C) as usize) as i8 as i32 as u32;
     let voice = abi_call1!(0x8006_9530, code as u32);
-    let mut sample = crate::platform::GuestLocal::new( [0u32; 2]);
+    let sound = platform::read_u32(0x8042_9D60);
+    let sample = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 2]);
     abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, this + DBaseActor::OFFSET_POS);
     abi_call4!(
         0x8019_8C30,
-        platform::read_u32(0x8042_9D60),
+        sound,
         0x2A7,
         sample.as_mut_ptr() as u32,
         voice
@@ -579,20 +582,19 @@ pub unsafe fn clamp_x_to_center_range_806a3be0(this: usize) {
     let radius = platform::read_f32(crate::platform::rel(0x807C_A3E0)); // 224.0f
     let high = DaJrClownForPlayer::at(this).center_x() + radius;
     let low = DaJrClownForPlayer::at(this).center_x() - radius;
-    let x = DBaseActor::at(this as usize).pos().x();
-
+    let body = DBaseActor::at(this);
     let first = actor_method0_f32(this, 0x314);
-    if low + first <= x {
-        let second = actor_method0_f32(this, 0x314);
-        if high - second < x {
-            let third = actor_method0_f32(this, 0x314);
-            DBaseActor::at(this as usize).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_A3E4)))); // -0.5f
-            DBaseActor::at(this as usize).pos().set_x(high - third);
-        }
+    if body.pos().x() < low + first {
+        let inset = actor_method0_f32(this, 0x314);
+        body.speed().set_x(platform::read_f32(crate::platform::rel(0x807C_A3DC)));
+        body.pos().set_x(low + inset);
     } else {
-        let fourth = actor_method0_f32(this, 0x314);
-        DBaseActor::at(this as usize).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_A3E4))));
-        DBaseActor::at(this as usize).pos().set_x(low + fourth);
+        let second = actor_method0_f32(this, 0x314);
+        if high - second < body.pos().x() {
+            let inset = actor_method0_f32(this, 0x314);
+            body.speed().set_x(platform::read_f32(crate::platform::rel(0x807C_A3E4)));
+            body.pos().set_x(high - inset);
+        }
     }
 }
 
@@ -1485,8 +1487,12 @@ pub unsafe fn play_misshit_effect_806a2300(actor: usize, variant: i32) {
     slot[4] = platform::read_u32(crate::platform::rel(0x807C_A388));
     slot[5] = platform::read_u32(crate::platform::rel(0x807C_A38C));
 
-    let index = variant as usize;
-    abi_call5!(0x8016_C890, slot[index + 3], 0, actor, 0, 0);
+    let table = crate::platform::GuestLocal::at_frame(0x10, slot);
+    let address = (table.as_ptr() as u32).wrapping_add((variant as u32) << 2);
+    let effect = platform::read_u32(address.wrapping_add(12) as usize);
+    abi_call5!(0x8016_C890, effect, 0, actor, 0, 0);
+
+    let manager = platform::read_u32(0x8042_9D5C);
 
     // observed: `addi r3,r1,8` -- the record is the original's `r1+8` slot,
     // filled by `0x8006A4B0` and handed on in `r5`.
@@ -1494,8 +1500,8 @@ pub unsafe fn play_misshit_effect_806a2300(actor: usize, variant: i32) {
     abi_call2!(0x8006_A4B0, record.as_mut_ptr() as u32, actor);
     abi_call4!(
         0x8019_7F00,
-        platform::read_u32(0x8042_9D5C),
-        slot[index],
+        manager,
+        platform::read_u32(address as usize),
         record.as_mut_ptr() as u32,
         0
     );

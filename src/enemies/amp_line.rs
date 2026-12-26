@@ -358,29 +358,29 @@ pub unsafe fn line_birikyu_set_player_link_80abc610(actor: usize, requested: u32
     let current = line.player_link() as usize;
     if player != current {
         if current != 0 {
-            let node = current.wrapping_add(100);
-            let owner = if current == usize::MAX - 99 {
+            let node = (current as u32).wrapping_add(100);
+            let owner = if node == 0 {
                 0
             } else {
                 current as u32
             };
             call3(
                 C_UNARY_TREE_MG_REMOVE,
-                node as u32,
+                node,
                 (actor + DaEnLineBirikyu::OFFSET_PLAYER_LINK) as u32,
                 owner,
             );
         }
         if player != 0 {
-            let node = player.wrapping_add(100);
-            let owner = if player == usize::MAX - 99 {
+            let node = (player as u32).wrapping_add(100);
+            let owner = if node == 0 {
                 0
             } else {
                 player as u32
             };
             call3(
                 C_UNARY_TREE_MG_ADD,
-                node as u32,
+                node,
                 (actor + DaEnLineBirikyu::OFFSET_PLAYER_LINK) as u32,
                 owner,
             );

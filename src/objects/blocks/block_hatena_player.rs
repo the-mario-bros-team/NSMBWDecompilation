@@ -521,7 +521,7 @@ pub unsafe fn play_proximity_sound_80a20900(this: usize) {
                 if call1(platform::read_u32(vtable + crate::game::vslot::DA_PL_BASE_IS_ITEM_KINOPIO) as usize, player as u32) == 0 {
                     let px = DBaseActor::at(player).pos().x();
                     let py = DBaseActor::at(player).pos().y();
-                    let mut rec = crate::platform::GuestLocal::new( [0u32; 5]);
+                    let mut rec = crate::platform::GuestLocal::at_frame_unwritten(0x10, [0u32; 5]);
                     let base = rec.as_mut_ptr() as usize;
                     write_f32(base, (px - this_x).abs());
                     BlockSoundQuery::at(base).set_unk_4((py - this_y).abs());
@@ -536,7 +536,7 @@ pub unsafe fn play_proximity_sound_80a20900(this: usize) {
                         let distance = (call1_f64_ret_f64(0x802B_E470, squared as f64) as f32).abs();
 
                         let handle = call1(0x8006_9530, i as u32);
-                        let mut packed = crate::platform::GuestLocal::new( [0u32; 2]);
+                        let mut packed = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 2]);
                         call2(
                             0x8006_A4B0,
                             packed.as_mut_ptr() as usize as u32,

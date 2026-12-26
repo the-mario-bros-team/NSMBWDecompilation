@@ -577,12 +577,12 @@ pub unsafe fn is_field_4_nonzero_806d5580(slot: usize) -> u32 {
 /// high - every call and offset matches the `kazan_rock` transform writer in
 /// this file; the float arguments are single precision.
 pub unsafe fn update_ride_off_transform_806d58b0(actor: usize) {
-    let mut position = crate::platform::GuestLocal::new( [
+    let mut position = crate::platform::GuestLocal::at_frame(0x14, [
         DBaseActor::at(actor).pos().x(),
         DBaseActor::at(actor).pos().y(),
         DBaseActor::at(actor).pos().z(),
     ]);
-    let mut angles = crate::platform::GuestLocal::new( [
+    let mut angles = crate::platform::GuestLocal::at_frame(0xC, [
         DBaseActor::at(actor).angle().x() as u16,
         DBaseActor::at(actor).angle().y() as u16,
         DBaseActor::at(actor).angle().z() as u16,
@@ -603,7 +603,7 @@ pub unsafe fn update_ride_off_transform_806d58b0(actor: usize) {
     );
 
     // observed: only the third angle halfword is copied to the local.
-    let mut angle_z = crate::platform::GuestLocal::new( [angles[2]]);
+    let mut angle_z = crate::platform::GuestLocal::at_frame(8, [angles[2]]);
     abi_call2!(0x8016_EEF0, actor + DBaseActor::OFFSET_MATRIX, angle_z.as_mut_ptr() as u32);
     abi_call2!(0x8016_A170, actor + 0x3F4, actor + DBaseActor::OFFSET_MATRIX);
     abi_call2!(0x8016_A150, actor + 0x3F4, actor + DBaseActor::OFFSET_SCALE);

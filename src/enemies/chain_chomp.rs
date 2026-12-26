@@ -485,6 +485,8 @@ pub unsafe fn da_en_wan_wan_initialize_state_attack_end(actor: usize) {
     steps[3] = steps[2];
     steps[4] = steps[1];
     steps[5] = steps[0];
+    let table = crate::platform::GuestLocal::at_frame(8, steps);
+    let base = table.as_ptr() as u32;
 
     platform::in_frame(crate::platform::rel(0x80B1_DC00u32), || chain_chomp_blend_clip_into_holder_a_80b1dc00(
         read_f32(crate::platform::rel(ZERO)) as f64,
@@ -501,8 +503,8 @@ pub unsafe fn da_en_wan_wan_initialize_state_attack_end(actor: usize) {
     let value = magic - read_f64(crate::platform::rel(DATA_80B32648));
 
     // observed 0x80B1E768/0x80B1E778: `rlwinm r4,r3,2,0,29` + `lfsx`, no clamp.
-    let index = wanwan.mode_word() as usize;
-    let scale = f32::from_bits(steps[index]);
+    let offset = (wanwan.mode_word() as u32) << 2;
+    let scale = read_f32(base.wrapping_add(offset) as usize);
     body.speed().set_y(read_f32(crate::platform::rel(ZERO)));
     body.speed().set_z(read_f32(crate::platform::rel(ZERO)));
     wanwan.set_hop_counter(5);
@@ -531,10 +533,10 @@ pub unsafe fn da_en_wan_wan_finalize_state_attack_end(actor: usize) {
     let wanwan = DaEnWanWan::at(actor);
     let distance = wanwan.target_x() - wanwan.anchor_x();
     wanwan.set_target_distance(distance);
-    if read_f32(crate::platform::rel(GATE_DISTANCE)) <= distance.abs() {
-        wanwan.set_gate_mode(1);
-    } else {
+    if distance.abs() < read_f32(crate::platform::rel(GATE_DISTANCE)) {
         wanwan.set_gate_mode(2);
+    } else {
+        wanwan.set_gate_mode(1);
     }
     wanwan.set_latch(1);
     crate::game::layouts::DActor::at(actor as usize).set_facing(crate::game::layouts::DActor::at(actor as usize).facing() ^ 1);
@@ -1978,7 +1980,7 @@ pub unsafe fn chain_chomp_rebind_tex_pat_clip_holder_b_80b1dc70(actor: usize, cl
 /// through its `+0xAC`/`+0xB0` position.
 pub unsafe fn chain_chomp_classify_player_position_around_anchor_80b1dcf0(actor: usize) -> i32 {
     let wanwan = DaEnWanWan::at(actor);
-    let mut probe = crate::platform::GuestLocal::new( [0u32; 5]);
+    let mut probe = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 5]);
     let other = call2(D_ACTOR_SEARCH_NEAR_PLAYER, actor as u32, probe.as_mut_ptr() as u32) as usize;
     let other_body = DBaseActor::at(other as usize);
     if other == 0 {
@@ -1987,22 +1989,20 @@ pub unsafe fn chain_chomp_classify_player_position_around_anchor_80b1dcf0(actor:
 
     let mut mode = 0i32;
     let dy = other_body.pos().y() - wanwan.anchor_y();
-    if dy > read_f32(crate::platform::rel(APPROACH_HIGH)) || dy <= read_f32(crate::platform::rel(APPROACH_LOW)) {
-        if dy <= read_f32(crate::platform::rel(APPROACH_LOW)) {
-            mode = 2;
-            let count = wanwan.approach_count() + 1;
-            wanwan.set_approach_count(count);
-            if count <= 0 {
-                mode = 1;
-            }
-        }
-    } else {
+    let lower = read_f32(crate::platform::rel(APPROACH_HIGH));
+    let upper = read_f32(crate::platform::rel(APPROACH_LOW));
+    if dy > lower && dy <= upper {
         mode = 1;
+    } else if dy > upper {
+        let count = wanwan.approach_count().wrapping_add(1);
+        wanwan.set_approach_count(count);
+        mode = if count > 0 { 1 } else { 2 };
     }
     if other_body.pos().x() >= wanwan.anchor_x() {
-        mode = 5 - mode;
+        mode
+    } else {
+        5 - mode
     }
-    mode
 }
 
 /// Rebuilds the render matrix with `+12`/`-12` z translates around the Y, X

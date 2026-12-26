@@ -1091,7 +1091,7 @@ pub unsafe fn launch_jumpdai_slot_80a96dc0(this: usize, mode: u32, slot: i32) {
         DBaseActor::at(player).set_forward_speed(read_f32(crate::platform::rel(W146_F32_80B2ECD4)));
         let phase = crate::game::layouts::DaEnJumpdai::at(this).arr_624(index);
         if phase == 2 {
-            let mut point = crate::platform::GuestLocal::new( [0u32; 4]);
+            let mut point = crate::platform::GuestLocal::at_frame_unwritten(0x10, [0u32; 2]);
             call2(FN_8006A4B0, point.as_mut_ptr() as u32, (this + DBaseActor::OFFSET_POS) as u32);
             call4(
                 FN_80198C30,
@@ -1111,7 +1111,7 @@ pub unsafe fn launch_jumpdai_slot_80a96dc0(this: usize, mode: u32, slot: i32) {
                 0,
             );
         } else if phase == 1 {
-            let mut point = crate::platform::GuestLocal::new( [0u32; 4]);
+            let mut point = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 2]);
             call2(FN_8006A4B0, point.as_mut_ptr() as u32, (this + DBaseActor::OFFSET_POS) as u32);
             call4(
                 FN_80198C30,

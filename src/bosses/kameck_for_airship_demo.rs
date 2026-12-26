@@ -171,12 +171,9 @@ pub unsafe fn da_kameck_for_airship_demo_destruct(this: usize, free: i32) -> usi
 /// still literal, but the switch may have had more arms.
 pub unsafe fn store_mode_apply_side_effect_806a9990(actor: usize, mode: i32) {
     DaKameckForAirshipDemo::at(actor).set_mode(mode);
-    let change = actor_method(actor, 0xD4);
     match mode {
-        0 => {
-            abi_call2!(change, actor, crate::platform::rel(0x8082_BC44u32));
-        }
-        1 => {
+        0 | 1 => {
+            let change = actor_method(actor, 0xD4);
             abi_call2!(change, actor, crate::platform::rel(0x8082_BC44u32));
         }
         2 => {

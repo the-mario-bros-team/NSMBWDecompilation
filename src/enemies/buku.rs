@@ -392,7 +392,7 @@ pub unsafe fn da_en_buku_execute_state_swim(this: usize) {
     }
 
     if buku.turn_in_progress() == 0 {
-        let mut scratch = crate::platform::GuestLocal::new( [0u32; 2]);
+        let mut scratch = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 2]);
         // observed: the export types `0x80064740` void; the raw stream keeps the
         // matched actor in `r3`.
         let other = call2(D_ACTOR_SEARCH_NEAR_PLAYER, this as u32, scratch.as_mut_ptr() as u32) as usize;
@@ -1661,7 +1661,7 @@ pub unsafe fn buku_oscillate_speed_y_turn_and_move_80a049d0(actor: usize) {
         }
     }
 
-    let mut direction = crate::platform::GuestLocal::new( [
+    let mut direction = crate::platform::GuestLocal::at_frame(8, [
         body.speed().x().to_bits(),
         body.speed().y().to_bits(),
         platform::read_u32(crate::platform::rel(DAT_80B2A994)),

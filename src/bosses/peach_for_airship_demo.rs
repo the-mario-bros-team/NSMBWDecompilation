@@ -847,9 +847,11 @@ pub unsafe fn aim_angles_at_target_80721800(this: usize) {
     // observed: the export calls the slot twice, first with `r1+0x18` then with
     // `r1+0x10`; the second write overlaps the first, and only `+0x14`/`+0x18`
     // are read back afterwards. One buffer keeps that aliasing exact.
-    let mut sample = crate::platform::GuestLocal::new( [0f32; 6]);
+    let mut sample = crate::platform::GuestLocal::at_frame_unwritten(0x10, [0f32; 6]);
     let slot = ptr_at(ptr_at(target + 0x60) + 0x70);
     abi_call2!(slot, sample.as_mut_ptr().add(2) as u32, target as u32);
+    let target = DaPeachForAirshipDemo::at(this).aim_target() as usize;
+    let slot = ptr_at(ptr_at(target + 0x60) + 0x70);
     abi_call2!(slot, sample.as_mut_ptr() as u32, target as u32);
 
     DaPeachForAirshipDemo::at(this).set_delta_y(sample[1] - DaPeachForAirshipDemo::at(this).node_pos_y());
@@ -875,7 +877,9 @@ pub unsafe fn aim_angles_at_target_80721800(this: usize) {
         + delta_y * DaPeachForAirshipDemo::at(this).node_axis_y()
         + delta_z * DaPeachForAirshipDemo::at(this).node_axis_z();
 
-    if dot >= window {
+    if dot < window {
+        DaPeachForAirshipDemo::at(this).set_in_window(0);
+    } else {
         DaPeachForAirshipDemo::at(this).set_in_window(1);
 
         // observed: `0x802BE470` is the single-precision square root helper.
@@ -899,23 +903,23 @@ pub unsafe fn aim_angles_at_target_80721800(this: usize) {
         // observed: the four halfwords staged on the stack are
         // `{ (i8)byte[0x8042C1A1], 0x3000, 0xD000, (i8)byte[0x8042C1A0] }`;
         // face 0 uses window `[+2]..[0]`, face 1 `[3]..[1]`.
-        let face = DActor::at(this as usize).facing() as usize;
-        let bounds = [
-            platform::read_u8(0x8042_C1A1) as i8 as i16,
-            0x3000i16,
+        let offset = (DActor::at(this).facing() as u32) << 1;
+        let lower = crate::platform::GuestLocal::at_frame(0xC, [
             -0x3000i16,
             platform::read_u8(0x8042_C1A0) as i8 as i16,
-        ];
-        let lower = bounds[face + 2];
-        let upper = bounds[face];
-        if yaw < lower {
-            yaw = lower;
-        } else if yaw > upper {
-            yaw = upper;
+        ]);
+        let min = platform::read_u16((lower.as_ptr() as u32).wrapping_add(offset) as usize) as i16;
+        let upper = crate::platform::GuestLocal::at_frame(8, [
+            platform::read_u8(0x8042_C1A1) as i8 as i16,
+            0x3000i16,
+        ]);
+        if yaw < min {
+            yaw = min;
+        } else {
+            let max = platform::read_u16((upper.as_ptr() as u32).wrapping_add(offset) as usize) as i16;
+            yaw = yaw.min(max);
         }
         DaPeachForAirshipDemo::at(this).set_aim_yaw_target(yaw as i16);
-    } else {
-        DaPeachForAirshipDemo::at(this).set_in_window(0);
     }
 }
 

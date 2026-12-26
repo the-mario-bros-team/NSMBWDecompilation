@@ -44,27 +44,26 @@ use crate::game::layouts::{DaElasticKinokoActor, DaElasticKinokoNode};
 pub unsafe fn execute_state_move_upper(actor: usize) {
     // observed: Ghidra drops the `this` argument of 0x8006CD40.
     abi_call1!(0x8006_CD40, actor);
-    if DBaseActor::at(actor).pos().y() < DaElasticKinoko::at(actor).unk_4b4() {
-        let mut current = DBaseActor::at(actor).scale().x();
-        let limit = DaElasticKinoko::at(actor).unk_4ac();
-        let step = DaElasticKinoko::at(actor).unk_4bc();
-        if current <= limit {
-            if current < limit {
-                current += step;
-                if limit <= current {
-                    current = limit;
-                }
-            }
-        } else {
-            current -= step;
-            if current <= limit {
-                current = limit;
-            }
-        }
-        DBaseActor::at(actor).scale().set_x(current);
-    } else {
+    if DBaseActor::at(actor).pos().y() >= DaElasticKinoko::at(actor).unk_4b4() {
         set_actor_state(actor, crate::platform::rel(0x8082_A018));
+        return;
     }
+    let mut current = DBaseActor::at(actor).scale().x();
+    let limit = DaElasticKinoko::at(actor).unk_4ac();
+    if current > limit {
+        current -= DaElasticKinoko::at(actor).unk_4bc();
+        if current <= limit {
+            current = limit;
+        }
+    } else if current < limit {
+        current += DaElasticKinoko::at(actor).unk_4bc();
+        if current >= limit {
+            current = limit;
+        }
+    } else {
+        return;
+    }
+    DBaseActor::at(actor).scale().set_x(current);
 }
 
 /// Arms the downward direction and derives the per-frame clip step.
@@ -100,7 +99,7 @@ pub unsafe fn initialize_state_move_under(actor: usize) {
     DBaseActor::at(actor).speed().set_y(-1.0);
     DBaseActor::at(actor).speed().set_z(0.0);
 
-    let frames = DaElasticKinoko::at(actor).unk_4c0() as i32;
+    let frames = crate::rel_fill::fctiwz(DaElasticKinoko::at(actor).unk_4c0()) as i32;
     let span = (DaElasticKinoko::at(actor).unk_4ac() - DaElasticKinoko::at(actor).unk_4b0()).abs();
     DaElasticKinoko::at(actor).set_unk_4bc(span / frames as f32);
 }
@@ -133,27 +132,26 @@ pub unsafe fn initialize_state_move_under(actor: usize) {
 pub unsafe fn execute_state_move_under(actor: usize) {
     // observed: Ghidra drops the `this` argument of 0x8006CD40.
     abi_call1!(0x8006_CD40, actor);
-    if DaElasticKinoko::at(actor).unk_4b8() < DBaseActor::at(actor).pos().y() {
-        let mut current = DBaseActor::at(actor).scale().x();
-        let limit = DaElasticKinoko::at(actor).unk_4b0();
-        let step = DaElasticKinoko::at(actor).unk_4bc();
-        if current <= limit {
-            if current < limit {
-                current += step;
-                if limit <= current {
-                    current = limit;
-                }
-            }
-        } else {
-            current -= step;
-            if current <= limit {
-                current = limit;
-            }
-        }
-        DBaseActor::at(actor).scale().set_x(current);
-    } else {
+    if DBaseActor::at(actor).pos().y() <= DaElasticKinoko::at(actor).unk_4b8() {
         set_actor_state(actor, crate::platform::rel(0x8082_A098));
+        return;
     }
+    let mut current = DBaseActor::at(actor).scale().x();
+    let limit = DaElasticKinoko::at(actor).unk_4b0();
+    if current > limit {
+        current -= DaElasticKinoko::at(actor).unk_4bc();
+        if current <= limit {
+            current = limit;
+        }
+    } else if current < limit {
+        current += DaElasticKinoko::at(actor).unk_4bc();
+        if current >= limit {
+            current = limit;
+        }
+    } else {
+        return;
+    }
+    DBaseActor::at(actor).scale().set_x(current);
 }
 
 /// Resolves the stored partner handle and advances the left-hand approach.
@@ -852,18 +850,16 @@ pub unsafe fn set_y_step_scale_forward_806780c0(actor: usize, partner: usize) {
 
     let target = DaElasticKinoko::at(actor).unk_4b0();
     let limit = DaElasticKinoko::at(actor).unk_4ac();
-    let step = DaElasticKinoko::at(actor).unk_4bc() * DaElasticKinokoPartner::at(partner).unk_3da() as f32;
+    let step = || DaElasticKinoko::at(actor).unk_4bc() * DaElasticKinokoPartner::at(partner).unk_3da() as f32;
     let mut current = target;
-    if target <= limit {
-        if target < limit {
-            current = target + step;
-            if limit <= current {
-                current = limit;
-            }
-        }
-    } else {
-        current = target - step;
+    if target > limit {
+        current -= step();
         if current <= limit {
+            current = limit;
+        }
+    } else if target < limit {
+        current += step();
+        if current >= limit {
             current = limit;
         }
     }

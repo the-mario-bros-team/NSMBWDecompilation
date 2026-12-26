@@ -1550,8 +1550,8 @@ pub unsafe fn basa_place_wait_model_and_nodes_80a0adc0(this: usize) {
     let x = body.pos().x();
     let y = body.pos().y();
     let z = body.pos().z();
-    let mut position = GuestLocal::new([x, y, z]);
-    let mut rotation = GuestLocal::new([
+    let mut position = GuestLocal::at_frame(0x24, [x, y, z]);
+    let mut rotation = GuestLocal::at_frame(0x1C, [
         (body.angle().x() as u16),
         (body.angle().y() as u16),
         (body.angle().z() as u16),
@@ -1571,10 +1571,10 @@ pub unsafe fn basa_place_wait_model_and_nodes_80a0adc0(this: usize) {
         body.matrix_addr(),
     );
 
-    let mut yaw = GuestLocal::new([rotation[1], 0]);
+    let mut yaw = GuestLocal::at_frame(0x18, [rotation[1]]);
     call2(M_MTX_YROT_M, body.matrix_addr(), yaw.as_mut_ptr() as u32);
 
-    let mut scratch = GuestLocal::new([0u32; 12]);
+    let mut scratch = GuestLocal::at_frame_unwritten(0x60, [0u32; 12]);
     call4_f64x3(
         PSMTX_TRANS,
         ro_f32(F_0) as f64,
@@ -1589,9 +1589,10 @@ pub unsafe fn basa_place_wait_model_and_nodes_80a0adc0(this: usize) {
         body.matrix_addr(),
     );
 
-    let mut pitch = GuestLocal::new([rotation[0], 0]);
+    let mut pitch = GuestLocal::at_frame(0x14, [rotation[0]]);
     call2(M_MTX_XROT_M, body.matrix_addr(), pitch.as_mut_ptr() as u32);
 
+    let mut scratch = GuestLocal::at_frame_unwritten(0x30, [0u32; 12]);
     call4_f64x3(
         PSMTX_TRANS,
         ro_f32(F_0) as f64,
@@ -1606,7 +1607,7 @@ pub unsafe fn basa_place_wait_model_and_nodes_80a0adc0(this: usize) {
         body.matrix_addr(),
     );
 
-    let mut roll = GuestLocal::new([rotation[2], 0]);
+    let mut roll = GuestLocal::at_frame(0x10, [rotation[2]]);
     call2(M_MTX_ZROT_M, body.matrix_addr(), roll.as_mut_ptr() as u32);
 
     call2(SCN_LEAF_SET_LOCAL_MTX, (this + DaEnBasa::OFFSET_WAIT_MODEL) as u32, body.matrix_addr());
@@ -1619,7 +1620,7 @@ pub unsafe fn basa_place_wait_model_and_nodes_80a0adc0(this: usize) {
     if basa.has_eye() != 0 && !act.unk_390() {
         let sub = multi.state_mgr_addr() as usize;
         let query = call1(vmethod(sub, 0, 0x28), sub as u32) as usize;
-        let mut matrix = GuestLocal::new([0f32; 12]);
+        let mut matrix = GuestLocal::at_frame_unwritten(0x90, [0f32; 12]);
         if object_has_name(query, rel(STATE_DROP), 0x14) != 0 {
             call3(
                 BMDL_GET_NODE_WORLD_MTX,
@@ -1639,13 +1640,13 @@ pub unsafe fn basa_place_wait_model_and_nodes_80a0adc0(this: usize) {
                 ro_f32(F_7250) as f64,
                 matrix.as_mut_ptr() as u32,
             );
-            let mut opposite = GuestLocal::new([rotation[1].wrapping_sub(0x8000), 0]);
+            let mut opposite = GuestLocal::at_frame(0xC, [rotation[1].wrapping_sub(0x8000)]);
             call2(
                 M_MTX_YROT_M,
                 matrix.as_mut_ptr() as u32,
                 opposite.as_mut_ptr() as u32,
             );
-            let mut half = GuestLocal::new([0x8000u16, 0]);
+            let mut half = GuestLocal::at_frame(8, [0x8000u16]);
             call2(
                 M_MTX_ZROT_M,
                 matrix.as_mut_ptr() as u32,
@@ -1685,8 +1686,8 @@ pub unsafe fn basa_place_fly_model_80a0b080(this: usize) {
     let x = body.pos().x();
     let y = body.pos().y();
     let z = body.pos().z();
-    let mut position = GuestLocal::new([x, y, z]);
-    let mut rotation = GuestLocal::new([
+    let mut position = GuestLocal::at_frame(0x1C, [x, y, z]);
+    let mut rotation = GuestLocal::at_frame(0x14, [
         (body.angle().x() as u16),
         (body.angle().y() as u16),
         (body.angle().z() as u16),
@@ -1705,10 +1706,10 @@ pub unsafe fn basa_place_fly_model_80a0b080(this: usize) {
         body.matrix_addr(),
     );
 
-    let mut yaw = GuestLocal::new([rotation[1], 0]);
+    let mut yaw = GuestLocal::at_frame(0x10, [rotation[1]]);
     call2(M_MTX_YROT_M, body.matrix_addr(), yaw.as_mut_ptr() as u32);
 
-    let mut scratch = GuestLocal::new([0u32; 12]);
+    let mut scratch = GuestLocal::at_frame_unwritten(0x58, [0u32; 12]);
     call4_f64x3(
         PSMTX_TRANS,
         ro_f32(F_0) as f64,
@@ -1723,9 +1724,10 @@ pub unsafe fn basa_place_fly_model_80a0b080(this: usize) {
         body.matrix_addr(),
     );
 
-    let mut pitch = GuestLocal::new([rotation[0], 0]);
+    let mut pitch = GuestLocal::at_frame(0xC, [rotation[0]]);
     call2(M_MTX_XROT_M, body.matrix_addr(), pitch.as_mut_ptr() as u32);
 
+    let mut scratch = GuestLocal::at_frame_unwritten(0x28, [0u32; 12]);
     call4_f64x3(
         PSMTX_TRANS,
         ro_f32(F_0) as f64,
@@ -1740,7 +1742,7 @@ pub unsafe fn basa_place_fly_model_80a0b080(this: usize) {
         body.matrix_addr(),
     );
 
-    let mut roll = GuestLocal::new([rotation[2], 0]);
+    let mut roll = GuestLocal::at_frame(8, [rotation[2]]);
     call2(M_MTX_ZROT_M, body.matrix_addr(), roll.as_mut_ptr() as u32);
 
     call2(SCN_LEAF_SET_LOCAL_MTX, basa.fly_model_addr(), body.matrix_addr());
@@ -1750,7 +1752,7 @@ pub unsafe fn basa_place_fly_model_80a0b080(this: usize) {
     platform::in_frame(rel(0x80A0_B2B0u32), || basa_copy_fly_node0_pos_80a0b2b0(this));
 
     if basa.has_eye() != 0 && !act.unk_390() {
-        let mut matrix = GuestLocal::new([0f32; 12]);
+        let mut matrix = GuestLocal::at_frame_unwritten(0x88, [0f32; 12]);
         call3(
             BMDL_GET_NODE_WORLD_MTX,
             basa.fly_model_addr(),
@@ -1788,7 +1790,7 @@ pub unsafe fn basa_place_fly_model_80a0b080(this: usize) {
 /// its use as a matrix source in the same family.
 pub unsafe fn basa_copy_wait_node0_pos_80a0b210(this: usize) {
     let basa = DaEnBasa::at(this);
-    let mut scratch = GuestLocal::new([0u8; 52]);
+    let mut scratch = GuestLocal::at_frame_unwritten(8, [0u8; 52]);
     call3(
         BMDL_GET_NODE_WORLD_MTX,
         (this + DaEnBasa::OFFSET_WAIT_MODEL) as u32,
@@ -1823,7 +1825,7 @@ pub unsafe fn basa_copy_wait_node0_pos_80a0b210(this: usize) {
 /// established.
 pub unsafe fn basa_copy_wait_node2_pos_80a0b260(this: usize) {
     let basa = DaEnBasa::at(this);
-    let mut scratch = GuestLocal::new([0u8; 52]);
+    let mut scratch = GuestLocal::at_frame_unwritten(8, [0u8; 52]);
     call3(
         BMDL_GET_NODE_WORLD_MTX,
         (this + DaEnBasa::OFFSET_WAIT_MODEL) as u32,
@@ -1857,7 +1859,7 @@ pub unsafe fn basa_copy_wait_node2_pos_80a0b260(this: usize) {
 /// medium - the two calls are literal; the role of `+0x770` is inferred.
 pub unsafe fn basa_copy_fly_node0_pos_80a0b2b0(this: usize) {
     let basa = DaEnBasa::at(this);
-    let mut scratch = GuestLocal::new([0u8; 52]);
+    let mut scratch = GuestLocal::at_frame_unwritten(8, [0u8; 52]);
     call3(
         BMDL_GET_NODE_WORLD_MTX,
         basa.fly_model_addr(),

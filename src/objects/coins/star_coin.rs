@@ -256,11 +256,11 @@ pub unsafe fn execute_state_get_wait(this: usize) {
         let phase = crate::game::layouts::DaEnStarCoin::at(this as usize).unk_6b8() as i16;
         let drift = read_f32(platform::read_u32(W142_PTR_8042A100) as usize + 0x8C0);
         crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(crate::game::layouts::DBaseActor::at(this as usize).pos().x() + drift);
-        crate::game::layouts::DaEnStarCoin::at(this as usize).set_unk_6b8(phase.wrapping_add(0x400) as u16);
         // observed: the sine consumes the *old* phase, then `+0x6B8` advances.
         let lift = read_f32(crate::platform::rel(W142_F32_80B31B98))
             * w141_sin16((phase as u16) as f32 * read_f32(crate::platform::rel(W142_F32_80B31B9C)));
-        crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(target + lift);
+        let phase = crate::game::layouts::DaEnStarCoin::at(this).unk_6b8();
+        crate::game::layouts::DaEnStarCoin::at(this as usize).set_unk_6b8(phase.wrapping_add(0x400) as u16);        crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(target + lift);
     }
 
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((platform::read_u16(W142_DAT_80429E82)) as i16);

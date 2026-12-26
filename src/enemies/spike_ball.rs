@@ -1265,7 +1265,7 @@ pub unsafe fn gabon_rock_sound_volume_from_speed_8068c400(actor: usize) -> i32 {
     if scale <= other {
         scale = other;
     }
-    (platform::read_f32(rel(0x807C_9B40)) * scale) as i32
+    crate::rel_fill::fctiwz(platform::read_f32(rel(0x807C_9B40)) * scale) as i32
 }
 
 /// Rebuilds the horizontal aim and the animation rate from the owner's slot and aim mode: it picks
@@ -1484,18 +1484,18 @@ pub unsafe fn gabon_rock_rebuild_transform_8068b860(actor: usize) {
     let attached = vmethod1(source, 0x14, rel(0x8082_AC30));
 
     if attached != 0 {
-        let mut matrix = GuestLocal::new([0u32; 12]);
+        let mut matrix = GuestLocal::at_frame_unwritten(0x28, [0u32; 12]);
         platform::in_frame(rel(0x8068_B9F0u32), || gabon_rock_fill_matrix_from_target_8068b9f0(matrix.as_mut_ptr() as usize, actor));
         for (index, word) in matrix.iter().enumerate() {
             platform::write_u32(actor + DBaseActor::OFFSET_MATRIX + index * 4, *word);
         }
     } else {
-        let mut position = GuestLocal::new([
+        let mut position = GuestLocal::at_frame(0x1C, [
             body.pos().x(),
             body.pos().y(),
             body.pos().z(),
         ]);
-        let mut angles = GuestLocal::new([
+        let mut angles = GuestLocal::at_frame(0x14, [
             (body.angle().x() as u16),
             (body.angle().y() as u16),
             (body.angle().z() as u16),
@@ -1515,11 +1515,11 @@ pub unsafe fn gabon_rock_rebuild_transform_8068b860(actor: usize) {
             body.matrix_addr(),
         );
 
-        let mut angle_b = GuestLocal::new([angles[1]]);
+        let mut angle_b = GuestLocal::at_frame(0x10, [angles[1]]);
         abi_call2!(0x8016_EDD0, body.matrix_addr() as usize, angle_b.as_mut_ptr() as u32);
-        let mut angle_a = GuestLocal::new([angles[0]]);
+        let mut angle_a = GuestLocal::at_frame(0xC, [angles[0]]);
         abi_call2!(0x8016_ECB0, body.matrix_addr() as usize, angle_a.as_mut_ptr() as u32);
-        let mut angle_c = GuestLocal::new([angles[2]]);
+        let mut angle_c = GuestLocal::at_frame(8, [angles[2]]);
         abi_call2!(0x8016_EEF0, body.matrix_addr() as usize, angle_c.as_mut_ptr() as u32);
     }
 
@@ -1595,7 +1595,7 @@ pub unsafe fn gabon_rock_copy_node0_world_pos_8068bb00(actor: usize) {
     let rock = DaGabonRock::at(actor);
     abi_call1!(0x8016_8400, rock.unk_3f0_addr() as usize);
 
-    let mut block = GuestLocal::new([0u8; 0x3C]);
+    let mut block = GuestLocal::at_frame_unwritten(0x30, [0u8; 0x3C]);
     abi_call3!(0x8016_8180, rock.unk_3f0_addr() as usize, 0, block.as_mut_ptr() as u32);
     abi_call2!(0x8016_F130, block.as_mut_ptr() as u32, actor + DaGabonRock::OFFSET_UNK_478);
 }

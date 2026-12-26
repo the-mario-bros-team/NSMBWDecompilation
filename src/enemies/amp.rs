@@ -624,7 +624,7 @@ pub unsafe fn da_en_birikyu_execute(this: usize) -> u32 {
         let state = call1(platform::read_u32(vtable + 0x28) as usize, state_mgr as u32);
         if !is_same_state(state, STATE_80358004 as u32) {
             let id = platform::read_u32(this);
-            let mut point = crate::platform::GuestLocal::new( [0u32; 4]);
+            let mut point = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 4]);
             call2(D_AUDIO_CVT_SND_OBJCT_POS, point.as_mut_ptr() as u32, body.pos().addr);
             call5(
                 SND_OBJCT_CMN_EMY_HOLD_SOUND,
@@ -679,7 +679,7 @@ pub unsafe fn birikyu_rebuild_model_matrix_80a19df0(this: usize) {
     let amp = DaEnBirikyu::at(this);
     let body = DBaseActor::at(this);
     let y = body.pos().y() + amp.bob_offset();
-    let mut position = crate::platform::GuestLocal::new( [
+    let mut position = crate::platform::GuestLocal::at_frame(0x1C, [
         body.pos().x().to_bits(),
         y.to_bits(),
         body.pos().z().to_bits(),
@@ -689,7 +689,7 @@ pub unsafe fn birikyu_rebuild_model_matrix_80a19df0(this: usize) {
         (body.angle().y() as u16),
         (body.angle().z() as u16),
     ];
-    let mut rotated = crate::platform::GuestLocal::new( angles);
+    let mut rotated = crate::platform::GuestLocal::at_frame(0x14, angles);
     call3(
         D_ACTOR_CHANGE_POS_ANGLE,
         position.as_mut_ptr() as u32,
@@ -710,19 +710,19 @@ pub unsafe fn birikyu_rebuild_model_matrix_80a19df0(this: usize) {
 
     // observed: 0x8016EDD0 receives the middle angle, 0x8016ECB0 the first and
     // 0x8016EEF0 the third, exactly as in clampy_commit_body_matrix_and_snapshot_nodes_80a00940.
-    let mut middle_angle = crate::platform::GuestLocal::new( [angles[1]]);
+    let mut middle_angle = crate::platform::GuestLocal::at_frame(0x10, [rotated[1]]);
     call2(
         M_MTX_YROT_M,
         body.matrix_addr(),
         middle_angle.as_mut_ptr() as u32,
     );
-    let mut first_angle = crate::platform::GuestLocal::new( [angles[0]]);
+    let mut first_angle = crate::platform::GuestLocal::at_frame(0xC, [rotated[0]]);
     call2(
         M_MTX_XROT_M,
         body.matrix_addr(),
         first_angle.as_mut_ptr() as u32,
     );
-    let mut third_angle = crate::platform::GuestLocal::new( [angles[2]]);
+    let mut third_angle = crate::platform::GuestLocal::at_frame(8, [rotated[2]]);
     call2(
         M_MTX_ZROT_M,
         body.matrix_addr(),
@@ -790,7 +790,7 @@ pub unsafe fn birikyu_step_bob_offset_80a19ee0(this: usize) {
 pub unsafe fn birikyu_store_node0_world_origin_80a19f30(this: usize) {
     let amp = DaEnBirikyu::at(this);
     call1(BMDL_GET_RES_MDL, amp.model_addr());
-    let mut matrix = crate::platform::GuestLocal::new( [0u32; 13]);
+    let mut matrix = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 13]);
     call3(
         BMDL_GET_NODE_WORLD_MTX,
         amp.model_addr(),

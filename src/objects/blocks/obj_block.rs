@@ -235,7 +235,7 @@ pub unsafe fn handle_obj_block_contact_80ad3d50(this: usize) {
             // at +0, three bytes at +8..+0xB and a `u16` at +0xC), so the
             // whole structure is built here rather than passed as loose
             // arguments.
-            let mut record = crate::platform::GuestLocal::new( [0u8; 16]);
+            let mut record = crate::platform::GuestLocal::at_frame_unwritten(8, [0u8; 16]);
             let base = record.as_mut_ptr() as usize;
             write_f32(base, DBaseActor::at(this).pos().x() - read_f32(crate::platform::rel(W129_DAT_80B30920)));
             BlockContactRecord::at(base).set_unk_4(DBaseActor::at(this).pos().y() + read_f32(crate::platform::rel(W129_DAT_80B30920)));
@@ -306,7 +306,7 @@ pub unsafe fn handle_obj_block_contact_80ad3d50(this: usize) {
     call1(crate::platform::rel(W129_FN_80AD42B0), this as u32);
 
     // 0x80AD3F60: the 24-byte collision record.
-    let mut record = crate::platform::GuestLocal::new( [0u32; 6]);
+    let mut record = crate::platform::GuestLocal::at_frame_unwritten(0x18, [0u32; 6]);
     let base = record.as_mut_ptr() as usize;
     write_f32(base, DBaseActor::at(this).pos().x());
     BlockContactRecord::at(base).set_unk_4(DBaseActor::at(this).pos().y());
@@ -813,7 +813,7 @@ pub unsafe fn commit_holder_offset(this: usize) {
     DaEnObjBlock::at(this).set_y_delta(DaEnObjBlock::at(this).last_point_y() - y);
     DaEnObjBlock::at(this).set_last_point_x(x);
     DaEnObjBlock::at(this).set_last_point_y(y);
-    DaEnObjBlock::at(this).set_last_point_z(z + DaEnObjBlock::at(this).bias_z());
+    DaEnObjBlock::at(this).set_last_point_z(z);
 }
 
 // --- 136b.7 `0x80AD46C0` carrier/rail frame step -----------------------------
@@ -870,6 +870,6 @@ pub unsafe fn advance_frame(this: usize) {
         DaEnObjBlock::at(this).set_frame_delta_x(wrapped - previous);
     } else {
         DaEnObjBlock::at(this).set_frame_delta_x(read_f32(crate::platform::rel(W154_F32_80B3092C)));
-        ActUnk80ad3c10::at(this).set_unk_b0(DaEnObjBlock::at(this).bias_y() + DaEnObjBlock::at(this).frame_offset_y() + step);
+        ActUnk80ad3c10::at(this).set_unk_b0(DaEnObjBlock::at(this).bias_y() + (DaEnObjBlock::at(this).frame_offset_y() + step));
     }
 }

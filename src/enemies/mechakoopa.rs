@@ -118,7 +118,7 @@ pub unsafe fn da_en_mecha_koopa_execute_state_walk(this: usize) {
 
     let clip = call1_ret_f32(BANM_GET_FRAME, mecha.anm_chr_addr());
     if ro_f32(F_3) == clip {
-        let mut position = GuestLocal::new([0f32; 3]);
+        let mut position = GuestLocal::at_frame_unwritten(8, [0f32; 3]);
         call2(
             D_AUDIO_CVT_SND_OBJCT_POS,
             position.as_mut_ptr() as u32,
@@ -148,7 +148,7 @@ pub unsafe fn da_en_mecha_koopa_execute_state_walk(this: usize) {
     call1(D_EN_EN_BG_CHECK_WALL, this as u32);
 
     let side = act.facing() as u32;
-    let mut turn = (act.bc().unk_88() & (0x15u32 << side)) != 0;
+    let mut turn = (act.bc().unk_88() & 0x15u32.checked_shl(side & 63).unwrap_or(0)) != 0;
 
     let countdown = mecha.probe_timer().wrapping_sub(1);
     mecha.set_probe_timer(countdown);
@@ -410,7 +410,7 @@ pub unsafe fn da_en_mecha_koopa_execute_state_kick(this: usize) {
 
     let side = act.facing() as u32;
     if (act.bc().unk_88() & (0x15u32 << side)) != 0 {
-        let mut position = GuestLocal::new([0f32; 3]);
+        let mut position = GuestLocal::at_frame_unwritten(8, [0f32; 3]);
         call2(
             D_AUDIO_CVT_SND_OBJCT_POS,
             position.as_mut_ptr() as u32,

@@ -546,7 +546,7 @@ pub unsafe fn create_lift_scales_step_806db340(actor: usize) -> u32 {
         actor as u32,
         ((crate::game::layouts::DBaseActor::at(actor as usize).angle().z() as u16) as i16) as i32 as u32,
         1,
-        platform::read_u8(0x8042_9D28) as u32,
+        0,
     );
 
     // observed: `2.0 * band + 16.0` is `16.0 * (index + 1)`.
@@ -569,7 +569,7 @@ pub unsafe fn create_lift_scales_step_806db340(actor: usize) -> u32 {
     // observed: 0.5f is `0x807CB900`, 2.0f is `0x807CB8FC`.
     let offset = -(0.5 * DaLiftScalesStep::at(actor).window_size()) + 2.0;
     DaLiftScalesStep::at(actor).set_window_offset(offset);
-    let position = crate::platform::GuestLocal::new( [
+    let position = crate::platform::GuestLocal::at_frame(0x10, [
         crate::game::layouts::DBaseActor::at(actor as usize).pos().x() + offset,
         crate::game::layouts::DBaseActor::at(actor as usize).pos().y(),
         crate::game::layouts::DBaseActor::at(actor as usize).pos().z(),
@@ -611,7 +611,7 @@ pub unsafe fn create_lift_scales_step_806db340(actor: usize) -> u32 {
 /// family: the two `cmpi` guards, the frame save/restore, the single
 /// `bl 0x802B9280` and the `mr r3,r31` return.
 pub unsafe fn free_when_flagged_806db300(this: usize, count: u32) -> usize {
-    if this != 0 && count > 0 {
+    if this != 0 && (count as i32) > 0 {
         abi_call2!(0x802B_9280, this, count);
     }
     this

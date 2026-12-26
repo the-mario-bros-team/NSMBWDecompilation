@@ -836,13 +836,16 @@ pub unsafe fn manta_feed_point_pairs_to_wheel_records_806f0d00(actor: usize) {
 /// # Confidence
 /// high - the load, the loop bound and the store are literal.
 pub unsafe fn manta_fill_angle_x_history_806f1110(actor: usize) {
-    let manta = DaManta::at(actor);
     let body = DBaseActor::at(actor);
     let angle = body.angle().x() as u16;
-    let mut slot = actor + 0x752;
-    while slot < manta.unk_952_addr() as usize {
-        platform::write_u16(slot, angle);
-        slot += 2;
+    let mut slot = (actor as u32).wrapping_add(0x752);
+    let end = (actor as u32).wrapping_add(DaManta::OFFSET_UNK_952 as u32);
+    loop {
+        platform::write_u16(slot as usize, angle);
+        slot = slot.wrapping_add(2);
+        if slot >= end {
+            break;
+        }
     }
 }
 

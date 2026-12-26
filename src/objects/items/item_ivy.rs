@@ -292,9 +292,7 @@ pub unsafe fn init_item_ivy_variant_80a8aa90(actor: usize) -> u32 {
     DBaseActor::at(actor).angle().set_z((0) as i16);
     crate::platform::in_frame(crate::platform::rel(0x80A8_AE30u32), || bind_tsuta_model_80a8ae30(actor));
 
-    // Seven words of probe scratch: words 0..3 are the near vector, words 4..6
-    // a trailing zero used by the original stack layout.
-    let mut probe = crate::platform::GuestLocal::new( [0u32; 7]);
+    let mut probe = crate::platform::GuestLocal::at_frame(0x14, [0u32; 4]);
     if DaEnItemIvy::at(actor).unk_6e8() == 0 {
         DaEnItemIvy::at(actor).set_unk_6f0(0);
         DaEnItemIvy::at(actor).set_unk_6e4(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E74C))));
@@ -314,7 +312,7 @@ pub unsafe fn init_item_ivy_variant_80a8aa90(actor: usize) -> u32 {
     probe[2] = platform::read_u32(crate::platform::rel(DAT_80B2E754));
     probe[3] = platform::read_u32(crate::platform::rel(DAT_80B2E74C));
 
-    let mut extent = crate::platform::GuestLocal::new( [platform::read_u32(crate::platform::rel(DAT_80B2E748)); 3]);
+    let mut extent = crate::platform::GuestLocal::at_frame(8, [platform::read_u32(crate::platform::rel(DAT_80B2E748)); 3]);
     call6(
         FN_8007FB10,
         (actor + 0x5F4) as u32,

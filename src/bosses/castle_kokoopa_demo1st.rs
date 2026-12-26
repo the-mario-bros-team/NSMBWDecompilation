@@ -852,7 +852,7 @@ pub unsafe fn send_variant_id_value_8066dcf0(actor: usize) {
     // observed: the original places the seven-word array on the guest stack and
     // indexes it via `lwzx`; keep it in GuestLocal so out-of-range synthetic
     // variants never fault the host process.
-    let ids = crate::platform::GuestLocal::new(IDS);
+    let ids = crate::platform::GuestLocal::at_frame(8, IDS);
     let sprite = if let Some(&id) = IDS.get(index) {
         id
     } else {

@@ -778,7 +778,7 @@ pub unsafe fn step_remocon_seesaw_angle_806d1ef0(this: usize, players: u32) {
         if step != 0 {
             DaLiftRemoconSeesaw::at(this).set_debounce(3);
             DaLiftRemoconSeesaw::at(this).set_move_active(0);
-            let mut p = crate::platform::GuestLocal::new( [0f32; 3]);
+            let mut p = crate::platform::GuestLocal::at_frame_unwritten(8, [0f32; 3]);
             abi_call2!(0x8006_A4B0, (p.as_mut_ptr() as *mut [f32; 3]) as usize, this + DBaseActor::OFFSET_POS);
             abi_call4!(
                 0x8019_8C30,
@@ -895,7 +895,7 @@ pub unsafe fn start_remo_lift_rider_shock_806d21a0(this: usize) -> u32 {
 pub unsafe fn da_lift_remocon_seesaw_execute_state_move(this: usize) {
     // Stack slot at `r1+8`: the mask driver stores the driver's cached byte
     // there and returns the four-slot presence mask.
-    let mut driver = crate::platform::GuestLocal::new( [0u32; 2]);
+    let mut driver = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 2]);
     let presence = abi_call2!(0x8004_41E0, this, driver.as_mut_ptr() as u32) as u8;
     let cached = platform::read_u8(driver.as_ptr() as usize);
     let rider = DaLiftRemoconSeesaw::at(this).rider_slot();
@@ -924,7 +924,7 @@ pub unsafe fn da_lift_remocon_seesaw_execute_state_move(this: usize) {
                 DaLiftRemoconSeesaw::at(this).rider_slot() as i32 as u32
             );
             let sound = platform::read_u32(0x8042_9D60);
-            let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
+            let mut position = crate::platform::GuestLocal::at_frame_unwritten(0x10, [0u32; 3]);
             abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, this + DBaseActor::OFFSET_POS);
             abi_call4!(
                 0x8019_8C30,

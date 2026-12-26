@@ -375,9 +375,10 @@ pub unsafe fn waki_ankoh_spawn_chain_actors_80746890(actor: usize) {
         if spawned == 0 {
             return;
         }
-        let count = wa.unk_3e0();
-        platform::write_u32(actor + DaWakiAnkoh::OFFSET_UNK_3E4 + count as usize * 4, spawned as u32);
-        wa.set_unk_3e0(count + 1);
+        let offset = (wa.unk_3e0() as u32) << 2;
+        let base = (actor as u32).wrapping_add(DaWakiAnkoh::OFFSET_UNK_3E4 as u32);
+        platform::write_u32(base.wrapping_add(offset) as usize, spawned as u32);
+        wa.set_unk_3e0(wa.unk_3e0().wrapping_add(1));
         previous = spawned;
     }
 }
@@ -674,7 +675,7 @@ pub unsafe fn waki_ankoh_pick_free_slot_80746c20(
     };
 
     // observed: four-float rectangle; only the y element is used here.
-    let mut rect = GuestLocal::new([0f32; 4]);
+    let mut rect = GuestLocal::at_frame_unwritten(8, [0f32; 4]);
     abi_call3!(
         0x8008_E890,
         stage,

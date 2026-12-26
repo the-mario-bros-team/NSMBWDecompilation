@@ -1176,18 +1176,15 @@ pub unsafe fn kopone_step_piece_speed_x_toward_target_80ab1f10(this: usize, axis
     let kopone = DaEnKopone::at(this);
     let velocity = kopone.piece_velocity(axis - 1);
     let target = read_f32(kopone.piece_target_addr(axis - 1));
-    let step = kopone.piece_drag();
     let mut current = velocity.x();
-    if target <= current {
-        if target < current {
-            current -= step;
-            if current < target {
-                current = target;
-            }
+    if current < target {
+        current += kopone.piece_drag();
+        if current > target {
+            current = target;
         }
-    } else {
-        current += step;
-        if target < current {
+    } else if current > target {
+        current -= kopone.piece_drag();
+        if current < target {
             current = target;
         }
     }

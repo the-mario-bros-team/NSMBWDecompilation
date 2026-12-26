@@ -1343,7 +1343,7 @@ pub unsafe fn koopa_troopa_is_ground_ahead_in_y_window_80ad0f20(this: usize) -> 
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
     let direction = act.facing() as usize;
-    let mut position = GuestLocal::new([
+    let mut position = GuestLocal::at_frame(0xC, [
         body.pos().x() + read_f32(rel(F_2_5) + direction * 4),
         ro_f32(F_4) + body.pos().y(),
         body.pos().z(),
@@ -1359,7 +1359,7 @@ pub unsafe fn koopa_troopa_is_ground_ahead_in_y_window_80ad0f20(this: usize) -> 
         return 0;
     }
 
-    let mut ground = GuestLocal::new(ro_f32(F_0));
+    let mut ground = GuestLocal::at_frame(8, ro_f32(F_0));
     let hit = call5(
         D_BC_CHECK_GROUND,
         position.as_mut_ptr() as u32,
@@ -1368,14 +1368,7 @@ pub unsafe fn koopa_troopa_is_ground_ahead_in_y_window_80ad0f20(this: usize) -> 
         1,
         0xFFFF_FFFF,
     );
-    if hit == 0
-        || position[1] <= *ground
-        || *ground <= body.pos().y() - ro_f32(F_5)
-    {
-        0
-    } else {
-        1
-    }
+    u32::from(hit != 0 && *ground < position[1] && *ground > body.pos().y() - ro_f32(F_5))
 }
 
 /// Plays the landing smoke effect. It uses the soft variant when the ground reports code 12 and the

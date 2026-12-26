@@ -306,7 +306,7 @@ pub unsafe fn initialize_state_move_80729770(actor: usize) {
 /// medium - all clamps and stores are literal; the role of the `0x800D8BB0`
 /// player-hint call and of `+0x5F2` are inferred.
 pub unsafe fn execute_state_move_80729820(actor: usize) {
-    let mut player = crate::platform::GuestLocal::<u32>::new( 0u32);
+    let mut player = crate::platform::GuestLocal::<u32>::at_frame_unwritten(8, 0u32);
     let changed = crate::platform::in_frame(crate::platform::rel(0x8072_8F50u32), || update_remo_line_lift_player_80728f50(actor, (player.as_mut_ptr() as *mut u32) as usize));
     if changed != 0 {
         return;
@@ -340,7 +340,7 @@ pub unsafe fn execute_state_move_80729820(actor: usize) {
 
     crate::platform::guest_fn!(0x800C_1510usize, fn(u32, f32) -> u32)((actor + 0x4F4) as u32, height);
     abi_call1!(0x800C_1230, actor + 0x4F4);
-    let mut scratch = crate::platform::GuestLocal::new( [0u32; 2]);
+    let mut scratch = crate::platform::GuestLocal::at_frame_unwritten(0x18, [0u32; 2]);
     abi_call2!(0x800C_12B0, scratch.as_mut_ptr() as u32, actor + 0x4F4);
     crate::game::layouts::DBaseActor::at(actor as usize).pos().set_x(f32::from_bits(scratch[0]));
     crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(f32::from_bits(scratch[1]));
@@ -372,7 +372,7 @@ pub unsafe fn execute_state_move_80729820(actor: usize) {
 
         // observed: `FUN_80728ed0(param_1)` here keeps its argument.
         if test_remo_line_lift_in_view_80728ed0(actor) != 0 {
-            let mut position = crate::platform::GuestLocal::new( [0u32; 4]);
+            let mut position = crate::platform::GuestLocal::at_frame_unwritten(0x10, [0u32; 2]);
             abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
             abi_call4!(
                 0x8019_8C30,

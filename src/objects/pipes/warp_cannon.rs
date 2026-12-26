@@ -1197,15 +1197,13 @@ pub unsafe fn emit_warp_cannon_shot_effects_8074f600(this: usize) {
 /// are the compiler's dead pointer checks. `0x801C0500` keeps raw register order
 /// (the same choice as `update_hand_light_matrix_806907d0`): `*out` first, scratch second.
 pub unsafe fn rewrite_warp_cannon_matrix_8074eff0(this: usize, mode: u32, out: usize) {
-    let target = platform::read_u32(out) as usize;
-    let part = FBase::at(this).params() as usize;
-
     if mode == 1 {
-        let mut matrix = crate::platform::GuestLocal::new( [0u32; 12]);
-        let mut rotation = crate::platform::GuestLocal::new( [0u32; 12]);
+        let mut matrix = crate::platform::GuestLocal::at_frame_unwritten(0x10, [0u32; 12]);
+        let mut rotation = crate::platform::GuestLocal::at_frame_unwritten(0x70, [0u32; 12]);
 
-        abi_call2!(0x801C_0500, target, rotation.as_mut_ptr() as u32);
-        let mut angle = crate::platform::GuestLocal::new( [DaWarpCannonPart::at(part).unk_6a0()]);
+        abi_call2!(0x801C_0500, platform::read_u32(out), rotation.as_mut_ptr() as u32);
+        let part = FBase::at(this).params() as usize;
+        let mut angle = crate::platform::GuestLocal::at_frame(0xC, [DaWarpCannonPart::at(part).unk_6a0()]);
         abi_call2!(
             0x8016_EDD0,
             rotation.as_mut_ptr() as u32,
@@ -1214,7 +1212,7 @@ pub unsafe fn rewrite_warp_cannon_matrix_8074eff0(this: usize, mode: u32, out: u
         call_f32x3_u32(
             0x801C_0BD0,
             platform::read_f32(crate::platform::rel(0x807C_E6C8)),
-            DaWarpCannonPart::at(part).unk_69c(),
+            DaWarpCannonPart::at(FBase::at(this).params() as usize).unk_69c(),
             platform::read_f32(crate::platform::rel(0x807C_E6C8)),
             matrix.as_mut_ptr() as u32,
         );
@@ -1224,17 +1222,18 @@ pub unsafe fn rewrite_warp_cannon_matrix_8074eff0(this: usize, mode: u32, out: u
             matrix.as_mut_ptr() as u32,
             rotation.as_mut_ptr() as u32
         );
-        abi_call2!(0x801C_0500, rotation.as_mut_ptr() as u32, target);
+        abi_call2!(0x801C_0500, rotation.as_mut_ptr() as u32, platform::read_u32(out));
     } else if mode == 2 {
-        let mut rotation = crate::platform::GuestLocal::new( [0u32; 12]);
+        let mut rotation = crate::platform::GuestLocal::at_frame_unwritten(0x40, [0u32; 12]);
 
-        abi_call2!(0x801C_0500, target, rotation.as_mut_ptr() as u32);
-        let mut angle = crate::platform::GuestLocal::new( [DaWarpCannonPart::at(part).unk_6a2()]);
+        abi_call2!(0x801C_0500, platform::read_u32(out), rotation.as_mut_ptr() as u32);
+        let part = FBase::at(this).params() as usize;
+        let mut angle = crate::platform::GuestLocal::at_frame(8, [DaWarpCannonPart::at(part).unk_6a2()]);
         abi_call2!(
             0x8016_EEF0,
             rotation.as_mut_ptr() as u32,
             angle.as_mut_ptr() as u32
         );
-        abi_call2!(0x801C_0500, rotation.as_mut_ptr() as u32, target);
+        abi_call2!(0x801C_0500, rotation.as_mut_ptr() as u32, platform::read_u32(out));
     }
 }

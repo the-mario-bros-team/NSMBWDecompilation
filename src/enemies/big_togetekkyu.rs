@@ -78,7 +78,7 @@ pub unsafe fn da_en_big_togetekkyu_execute_state_move(this: usize) {
     } else {
         if togetekkyu.unk_560() == 0 {
             let volume = big_togetekkyu_scaled_max_abs_speed_80a14de0(this);
-            let mut position = crate::platform::GuestLocal::new( [0u8; 16]);
+            let mut position = crate::platform::GuestLocal::at_frame_unwritten(0x10, [0u8; 16]);
             call2(
                 D_AUDIO_CVT_SND_OBJCT_POS,
                 position.as_mut_ptr() as u32,
@@ -127,7 +127,7 @@ pub unsafe fn da_en_big_togetekkyu_execute_state_move(this: usize) {
 
     if read_f32(crate::platform::rel(DAT_80B2B0EC)) != crate::game::layouts::DBaseActor::at(this as usize).speed().x() {
         let volume = big_togetekkyu_scaled_max_abs_speed_80a14de0(this);
-        let mut position = crate::platform::GuestLocal::new( [0u8; 8]);
+        let mut position = crate::platform::GuestLocal::at_frame_unwritten(8, [0u8; 8]);
         call2(
             D_AUDIO_CVT_SND_OBJCT_POS,
             position.as_mut_ptr() as u32,
@@ -792,10 +792,10 @@ pub unsafe fn big_togetekkyu_roll_angle_by_distance_moved_80a153e0(this: usize) 
     let wobble = (read_f32(crate::platform::rel(DAT_80B2B138))
         * (sqrt(squared).abs() * read_f32(crate::platform::rel(DAT_80B2B108)))) as i32 as i16;
     let current = body.angle().z() as u16;
-    if body.pos().x() - body.prev_pos().x() < read_f32(crate::platform::rel(DAT_80B2B0EC)) {
-        body.angle().set_z((current.wrapping_add(wobble as u16)) as i16);
-    } else {
+    if body.pos().x() - body.prev_pos().x() >= read_f32(crate::platform::rel(DAT_80B2B0EC)) {
         body.angle().set_z((current.wrapping_sub(wobble as u16)) as i16);
+    } else {
+        body.angle().set_z((current.wrapping_add(wobble as u16)) as i16);
     }
 }
 

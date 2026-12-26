@@ -145,7 +145,7 @@ pub unsafe fn da_en_kuribo_initialize_state_born_split1(this: usize) {
         crate::game::layouts::AgTblTable80b75308::at(crate::platform::rel(TABLE_80B75308)).set_word_c_f32(read_f32(crate::platform::rel(FLOAT_80B2FC04)));
         platform::write_u8(crate::platform::rel(DATA_80B75300), 1);
     }
-    let mut record = crate::platform::GuestLocal::new( [0u32; 4]);
+    let mut record = crate::platform::GuestLocal::at_frame(8, [0u32; 1]);
     record[0] = call2(RES_FILE_GET_RES_ANM_CHR, (this + DaEnKuribo::OFFSET_BRRES) as u32, crate::platform::rel(WALK_CLIP_NAME) as u32);
     call4(
         ANM_CHR_SET_ANM,
@@ -174,7 +174,7 @@ pub unsafe fn da_en_kuribo_initialize_state_born_split1(this: usize) {
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(f32::from_bits(speed_y));
     crate::game::layouts::DBaseActor::at(this as usize).set_accel(zero);
     crate::game::layouts::DBaseActor::at(this as usize).speed_target().set_x(speed_x);
-    crate::game::layouts::DActor::at(this as usize).set_facing((speed_x < zero) as u8);
+    crate::game::layouts::DActor::at(this as usize).set_facing(if speed_x >= zero { 0 } else { 1 });
     crate::game::layouts::DActor::at(this as usize).set_action_state(1);
     let side = crate::game::layouts::DActor::at(this as usize).facing() ^ 1;
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((crate::game::layouts::AgTblData8042c1a4::at(DATA_8042C1A4).item_0_u16(side as usize)) as i16);

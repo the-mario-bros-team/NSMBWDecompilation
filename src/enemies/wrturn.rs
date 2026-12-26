@@ -570,7 +570,7 @@ pub unsafe fn da_en_wrturn_execute_state_move(this: usize) {
 
         if wrturn.variant() == 1 {
             let manager = platform::read_u32(PTR_80429D60);
-            let mut copy = GuestLocal::new([0u32; 2]);
+            let mut copy = GuestLocal::at_frame_unwritten(8, [0u32; 2]);
             let _ = call2(
                 D_AUDIO_CVT_SND_OBJCT_POS,
                 copy.as_mut_ptr() as u32,

@@ -333,7 +333,7 @@ pub unsafe fn da_en_bomhei_execute_state_walk(this: usize) {
     );
 
     let side = crate::game::layouts::DActor::at(this as usize).facing() as u32;
-    if (crate::game::layouts::DActor::at(this as usize).bc().unk_88() & (0x15u32 << side)) != 0 {
+    if (crate::game::layouts::DActor::at(this as usize).bc().unk_88() & 0x15u32.checked_shl(side & 63).unwrap_or(0)) != 0 {
         call2(
             vmethod(this, VPTR, 0xD4),
             this as u32,
@@ -747,7 +747,7 @@ pub unsafe fn da_en_bomhei_execute_state_slide(this: usize) {
     if call1(D_BC_IS_FOOT, act.bc().addr) != 0 {
         call4_f64_f64_f64(D_EN_BOUND, 0.1875, 1.0, 0.5, this as u32);
         if 0.2 < crate::game::layouts::DBaseActor::at(this as usize).speed().x().abs() {
-            let position = crate::platform::GuestLocal::new( [
+            let position = crate::platform::GuestLocal::at_frame(8, [
                 crate::game::layouts::DBaseActor::at(this as usize).pos().x(),
                 crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
                 read_f32(crate::platform::rel(FLOAT_80B2B978)),
@@ -910,7 +910,7 @@ pub unsafe fn da_en_bomhei_execute_state_kick(this: usize) {
     call1(D_EN_EN_BG_CHECK_WALL, this as u32);
 
     if ground_word != 0 && 0.2 < crate::game::layouts::DBaseActor::at(this as usize).speed().x().abs() {
-        let position = crate::platform::GuestLocal::new( [
+        let position = crate::platform::GuestLocal::at_frame(8, [
             crate::game::layouts::DBaseActor::at(this as usize).pos().x(),
             crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
             read_f32(crate::platform::rel(FLOAT_80B2B978)),
@@ -2637,7 +2637,7 @@ pub unsafe fn bomhei_pair_contact_set_death_info_80a277a0(owner: usize, token: u
             partner_obj.unk_134(),
         );
     } else {
-        let mut position = crate::platform::GuestLocal::new( [0f32; 3]);
+        let mut position = crate::platform::GuestLocal::at_frame_unwritten(8, [0f32; 3]);
         call2(
             D_AUDIO_CVT_SND_OBJCT_POS,
             position.as_mut_ptr() as u32,
