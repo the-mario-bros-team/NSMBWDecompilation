@@ -1052,14 +1052,13 @@ const ANM_LIST_HEAD: usize = 0x1C;
 /// # Confidence
 /// high - the shift/mask arithmetic is observed exactly and the caller proves
 /// the section role.
-pub unsafe fn material_get_tex_srt_ary(object: *mut u8) -> *mut u8 {
-    let object = object as usize;
+pub unsafe fn material_get_tex_srt_ary(object: usize) -> usize {
     let base = read_u32(object + ANM_WORK_BUFFER) as usize;
     let packed = read_u32(object + ANM_COUNTS_4C);
 
     // bits 28..31 of +0x4C, scaled by 0x20 (one record per material).
     let material_section_size = ((packed >> 0x17) & 0x1E0) as usize;
-    (base + material_section_size) as *mut u8
+    base + material_section_size
 }
 
 /// Returns the start of the texture-pattern section, one step past
@@ -1091,14 +1090,13 @@ pub unsafe fn material_get_tex_srt_ary(object: *mut u8) -> *mut u8 {
 /// # Confidence
 /// high for the arithmetic; medium for the "texture pattern" section name
 /// (`// inferred:` from its position after the texture-SRT array).
-pub unsafe fn material_get_tex_coord_gen_ary(object: *mut u8) -> *mut u8 {
-    let object = object as usize;
+pub unsafe fn material_get_tex_coord_gen_ary(object: usize) -> usize {
     let base = read_u32(object + ANM_WORK_BUFFER) as usize;
     let packed = read_u32(object + ANM_COUNTS_4C);
 
     let material_color_bytes = ((packed >> 0x17) & 0x1E0) as usize; // count * 0x20
     let material_stride_bytes = (((packed >> 0x18) & 0xF) * 0x14) as usize; // count * 0x14
-    (base + material_color_bytes + material_stride_bytes) as *mut u8
+    base + material_color_bytes + material_stride_bytes
 }
 
 /// Returns the start of the indirect-material section of the animation work
@@ -1135,8 +1133,7 @@ pub unsafe fn material_get_tex_coord_gen_ary(object: *mut u8) -> *mut u8 {
 /// # Confidence
 /// medium - the arithmetic is exact, but the individual packed counts are not
 /// named by the binary; their `*4` grouping is inferred from the record sizes.
-pub unsafe fn material_get_ind_tex_srt_ary(object: *mut u8) -> *mut u8 {
-    let object = object as usize;
+pub unsafe fn material_get_ind_tex_srt_ary(object: usize) -> usize {
     let packed = read_u32(object + ANM_COUNTS_4C);
     let base = read_u32(object + ANM_WORK_BUFFER) as usize;
 
@@ -1150,7 +1147,7 @@ pub unsafe fn material_get_ind_tex_srt_ary(object: *mut u8) -> *mut u8 {
         + ((packed >> 0x0D) & 0x1C)
         + ((packed >> 3) & 4);
 
-    (base + packed_bytes as usize) as *mut u8
+    base + packed_bytes as usize
 }
 
 /// Grows the 0x20-byte record array whose length is stored in bits 28..31 of
@@ -1344,9 +1341,9 @@ pub unsafe fn material_add_animation_link(object: *mut u8, node: *mut u32) {
     // observed: local_8[0] = param_1 + 0x1c; FUN_8018a590(param_1 + 0x18, local_8, param_2)
     let head_word = crate::platform::GuestLocal::<u32>::new( (object + ANM_LIST_HEAD) as u32);
     link_list_impl_insert(
-        (object + ANM_LIST_COUNT) as *mut u32,
-        head_word.as_ptr() as *const u32,
-        node,
+        object + ANM_LIST_COUNT,
+        head_word.as_ptr() as usize,
+        node as usize,
     );
 }
 
@@ -1403,12 +1400,10 @@ pub unsafe fn material_add_animation_link(object: *mut u8, node: *mut u32) {
 ///
 /// # Confidence
 /// high - link update order is observed exactly.
-pub unsafe fn link_list_impl_insert(count: *mut u32, head_word: *const u32, node: *mut u32) -> *mut u32 {
-    let count = count as usize;
-    let head = read_u32(head_word as usize) as usize;
+pub unsafe fn link_list_impl_insert(count: usize, head_word: usize, node: usize) -> usize {
+    let head = read_u32(head_word) as usize;
     let head_fields = UirLytHead::at(head);
     let old_first = head_fields.unk_4() as usize;
-    let node = node as usize;
     let link_node = UtLinkNode::at(node);
 
     link_node.set_unk_4(old_first as u32);
@@ -1417,7 +1412,7 @@ pub unsafe fn link_list_impl_insert(count: *mut u32, head_word: *const u32, node
     write_u32(old_first, node as u32);
     write_u32(count, read_u32(count).wrapping_add(1));
 
-    node as *mut u32
+    node
 }
 
 /// Initialises an intrusive list header and records the per-node link offset.
@@ -1601,16 +1596,15 @@ pub unsafe fn ut_list_remove(list: *mut u8, node: *mut u8) {
 ///
 /// # Confidence
 /// high - exact load is observed.
-pub unsafe fn ut_list_get_next(list: *const u8, node: *const u8) -> *mut u8 {
-    let list = list as usize;
+pub unsafe fn ut_list_get_next(list: usize, node: usize) -> usize {
     let list_view_2 = UtList::at(list);
     let list_view = UtList::at(list);
     let offset = list_view.unk_a() as usize;
 
-    if node.is_null() {
-        list_view_2.unk_0() as *mut u8
+    if node == 0 {
+        list_view_2.unk_0() as usize
     } else {
-        LytNodeArray::at(node as usize).unk_4(offset as usize) as *mut u8
+        LytNodeArray::at(node).unk_4(offset as usize) as usize
     }
 }
 
@@ -1641,8 +1635,7 @@ pub unsafe fn ut_list_get_next(list: *const u8, node: *const u8) -> *mut u8 {
 ///
 /// # Confidence
 /// high - exact loop is observed.
-pub unsafe fn ut_list_get_nth(list: *const u8, index: i32) -> *mut u8 {
-    let list = list as usize;
+pub unsafe fn ut_list_get_nth(list: usize, index: i32) -> usize {
     let list_view_2 = UtList::at(list);
     let list_view = UtList::at(list);
     let offset = list_view.unk_a() as usize;
@@ -1658,10 +1651,10 @@ pub unsafe fn ut_list_get_nth(list: *const u8, index: i32) -> *mut u8 {
         }
 
         if current == 0 {
-            return core::ptr::null_mut();
+            return 0;
         }
         if index == position {
-            return current as *mut u8;
+            return current;
         }
         position += 1;
     }
@@ -3355,9 +3348,9 @@ pub unsafe fn pane_append_child(owner: usize, descriptor: usize) {
     // address, not the sentinel's own link.
     let head_word = crate::platform::GuestLocal::<u32>::new( (owner + 0x14) as u32);
     link_list_impl_insert(
-        (owner + 0x10) as *mut u32,
-        head_word.as_ptr() as *const u32,
-        (descriptor + 4) as *mut u32,
+        owner + 0x10,
+        head_word.as_ptr() as usize,
+        descriptor + 4,
     );
     descriptor_fields.set_unk_c(p32(owner));
 }
@@ -3438,8 +3431,7 @@ pub unsafe fn pane_draw(pane: usize, arg: u32) {
 ///
 /// # Confidence
 /// high - the splice order and the conditional free are exact.
-pub unsafe fn link_list_impl_dt(list: *mut u8, delete_flag: i32) -> *mut u8 {
-    let base = list as usize;
+pub unsafe fn link_list_impl_dt(base: usize, delete_flag: i32) -> usize {
     let list_view = UtList::at(base);
     if base != 0 {
         // observed: sentinel node at +4; loop until the sentinel is reached.
@@ -3461,7 +3453,7 @@ pub unsafe fn link_list_impl_dt(list: *mut u8, delete_flag: i32) -> *mut u8 {
             platform::call1(FN_802B9280, p32(base));
         }
     }
-    list
+    base
 }
 
 /// Detaches every node in front of a circular list's sentinel.
@@ -3492,8 +3484,8 @@ pub unsafe fn link_list_impl_dt(list: *mut u8, delete_flag: i32) -> *mut u8 {
 ///
 /// # Confidence
 /// high - loop condition and link updates are exact.
-pub unsafe fn link_list_impl_erase(count: *mut u32, head_word: *const u32) -> *mut u8 {
-    let first = read_u32(head_word as usize) as usize;
+pub unsafe fn link_list_impl_erase(count: usize, head_word: usize) -> usize {
+    let first = read_u32(head_word) as usize;
     // observed: `puVar2 = *(undefined4 **)*param_2` - the sentinel is reached
     // when the node's first link points back at the node.
     let sentinel = read_u32(first) as usize;
@@ -3504,13 +3496,12 @@ pub unsafe fn link_list_impl_erase(count: *mut u32, head_word: *const u32) -> *m
         let older = UtLinkNode::at(node).unk_4() as usize;
         next_view.set_unk_4(older as u32);
         write_u32(older, next as u32);
-        let count_addr = count as usize;
-        write_u32(count_addr, read_u32(count_addr).wrapping_sub(1));
+        write_u32(count, read_u32(count).wrapping_sub(1));
         UtLinkNode::at(node).set_unk_0(0);
         UtLinkNode::at(node).set_unk_4(0);
         node = next;
     }
-    sentinel as *mut u8
+    sentinel
 }
 
 /// Releases an object when both a non-null pointer and a positive flag hold.
@@ -3538,9 +3529,9 @@ pub unsafe fn link_list_impl_erase(count: *mut u32, head_word: *const u32) -> *m
 /// # Confidence
 /// high - the guard is exact; the dropped argument is restored from r3, the
 /// same convention as the sibling wrappers.
-pub unsafe fn res_font_base_dt(object: *mut u8, delete_flag: i32) -> *mut u8 {
-    if !object.is_null() && delete_flag > 0 {
-        platform::call1(FN_802B9280, p32(object as usize));
+pub unsafe fn res_font_base_dt(object: usize, delete_flag: i32) -> usize {
+    if object != 0 && delete_flag > 0 {
+        platform::call1(FN_802B9280, p32(object));
     }
     object
 }
@@ -4056,7 +4047,7 @@ pub unsafe fn group_ct(group: usize, resource: usize, accessor: usize) -> usize 
                 link_node.set_unk_4(0);
                 link_node.set_unk_8(found);
                 let head = crate::platform::GuestLocal::<u32>::new( p32(group + 0x10));
-                link_list_impl_insert((group + 0x0C) as *mut u32, head.as_ptr() as *const u32, node as *mut u32);
+                link_list_impl_insert(group + 0x0C, head.as_ptr() as usize, node);
             }
         }
         record += 0x10;
@@ -4104,7 +4095,7 @@ pub unsafe fn group_container_dt(owner: usize, delete_flag: i32) -> usize {
         while node != sentinel {
             let next = LytListOwner::at(node).unk_0() as usize;
             let head = crate::platform::GuestLocal::<u32>::new( p32(node));
-            link_list_impl_erase(owner as *mut u32, head.as_ptr() as *const u32);
+            link_list_impl_erase(owner, head.as_ptr() as usize);
             if LytListOwner::at(node).unk_24() == 0 {
                 let child = node - 4;
                 platform::call2(
@@ -4116,7 +4107,7 @@ pub unsafe fn group_container_dt(owner: usize, delete_flag: i32) -> usize {
             }
             node = next;
         }
-        platform::in_frame(0x8018_A4B0, || link_list_impl_dt(owner as *mut u8, 0));
+        platform::in_frame(0x8018_A4B0, || link_list_impl_dt(owner, 0));
         if delete_flag > 0 {
             platform::call1(FN_802B9280, p32(owner));
         }
@@ -4180,13 +4171,13 @@ pub unsafe fn layout_dt_8017f980(layout: usize, delete_flag: i32) -> usize {
         while node != sentinel {
             let next = read_u32(node) as usize;
             let head = crate::platform::GuestLocal::<u32>::new( p32(node));
-            link_list_impl_erase((layout + 0x04) as *mut u32, head.as_ptr() as *const u32);
+            link_list_impl_erase(layout + 0x04, head.as_ptr() as usize);
             let child = node - 4;
             platform::call2(vtable_method(child, 0, 0x08), p32(child), 0xFFFF_FFFF);
             platform::call2(FN_801D5550_FREE, read_u32(HEAP_80378008), p32(child));
             node = next;
         }
-        platform::in_frame(0x8018_A4B0, || link_list_impl_dt((layout + 0x04) as *mut u8, 0));
+        platform::in_frame(0x8018_A4B0, || link_list_impl_dt(layout + 0x04, 0));
         if delete_flag > 0 {
             platform::call1(FN_802B9280, p32(layout));
         }
@@ -4317,7 +4308,7 @@ pub unsafe fn pane_dt(pane: usize, delete_flag: i32) -> usize {
             let next = LytChildNode::at(node).unk_0() as usize;
             let head = crate::platform::GuestLocal::<u32>::new( p32(node));
             // observed: count at +0x10, node passed as the one-element list.
-            link_list_impl_erase((pane + 0x10) as *mut u32, head.as_ptr() as *const u32);
+            link_list_impl_erase(pane + 0x10, head.as_ptr() as usize);
             if LytChildNode::at(node).unk_cc() == 0 {
                 let child = node - 4;
                 platform::call2(
@@ -4346,8 +4337,8 @@ pub unsafe fn pane_dt(pane: usize, delete_flag: i32) -> usize {
         }
         // observed: `if (piVar1 + 7 != 0)` and `if (piVar1 + 4 != 0)` are
         // always true; they clear the headers at +0x1C and +0x10.
-        platform::in_frame(0x8018_A4B0, || link_list_impl_dt((pane + 0x1C) as *mut u8, 0));
-        platform::in_frame(0x8018_A4B0, || link_list_impl_dt((pane + 0x10) as *mut u8, 0));
+        platform::in_frame(0x8018_A4B0, || link_list_impl_dt(pane + 0x1C, 0));
+        platform::in_frame(0x8018_A4B0, || link_list_impl_dt(pane + 0x10, 0));
         if delete_flag > 0 {
             platform::call1(FN_802B9280, p32(pane));
         }
@@ -4446,7 +4437,7 @@ pub unsafe fn pane_unbind_animation_self(pane: usize, key: u32) {
         let next = HbmLytAnimLink::at(node).unk_0() as usize;
         if key == 0 || HbmLytAnimLink::at(node).unk_8() == key {
             let head = crate::platform::GuestLocal::<u32>::new( p32(node));
-            link_list_impl_erase((pane + 0x1C) as *mut u32, head.as_ptr() as *const u32);
+            link_list_impl_erase(pane + 0x1C, head.as_ptr() as usize);
             HbmLytAnimLink::at(node).set_unk_8(0);
             HbmLytAnimLink::at(node).set_unk_c(0);
         }
@@ -4482,9 +4473,9 @@ pub unsafe fn pane_unbind_animation_self(pane: usize, key: u32) {
 pub unsafe fn pane_add_animation_link(pane: usize, node: usize) {
     let head = crate::platform::GuestLocal::<u32>::new( p32(pane + 0x20));
     link_list_impl_insert(
-        (pane + 0x1C) as *mut u32,
-        head.as_ptr() as *const u32,
-        node as *mut u32,
+        pane + 0x1C,
+        head.as_ptr() as usize,
+        node,
     );
 }
 
@@ -18525,7 +18516,7 @@ pub unsafe fn destroy_material_anim_object_80181910(object: usize, release: i32)
         4,
         4,
     );
-    platform::in_frame(0x8018_A4B0, || link_list_impl_dt((object + 0x18) as *mut u8, 0));
+    platform::in_frame(0x8018_A4B0, || link_list_impl_dt(object + 0x18, 0));
     if release > 0 {
         platform::call1(FN_802B9280, p32(object));
     }
@@ -19092,7 +19083,7 @@ pub unsafe fn remove_anim_nodes_by_key_801833e0(object: usize, key: u32) {
         node = UtLinkNode::at(current).unk_0() as usize;
         if key == 0 || link_node.unk_8() == key {
             let mut word = crate::platform::GuestLocal::new( current as u32);
-            link_list_impl_erase((object + 0x18) as *mut u32, word.as_ptr() as *const u32);
+            link_list_impl_erase(object + 0x18, word.as_ptr() as usize);
             link_node.set_unk_8(0);
             link_node.set_unk_c(0);
         }
@@ -19340,7 +19331,7 @@ pub unsafe fn call_slot_14_801833c0(object: usize, other: usize) -> u32 {
 /// (`li r4,0` + `b 0x802B8F70`).
 pub unsafe fn destroy_res_font_8018a770(font: usize, delete_flag: i32) -> usize {
     if font != 0 {
-        platform::in_frame(0x8018_AA80, || res_font_base_dt(font as *mut u8, 0));
+        platform::in_frame(0x8018_AA80, || res_font_base_dt(font, 0));
         if delete_flag > 0 {
             platform::call1(FN_802B9280, p32(font));
         }

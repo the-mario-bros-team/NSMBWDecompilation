@@ -3253,13 +3253,13 @@ pub unsafe fn egg_state_gx_get_scissor_safe_param(param_1: *const f32, param_2: 
 ///
 /// # Confidence
 /// medium
-pub unsafe fn egg_texture_buffer_construct(param_1: *mut u32) -> *mut u32 {
-    platform::call1(0x802C_0A30, param_1 as usize as u32);
-    EGGTextureBuffer::at(param_1 as usize).set_unk_0(0x8035_0528);
-    crate::game::layouts::EGGTextureBuffer::at(param_1 as usize).set_unk_0_u32((0xb), 0);
-    crate::game::layouts::EGGTextureBuffer::at(param_1 as usize).set_unk_0_u32((0xc), 0);
-    crate::game::layouts::EGGTextureBuffer::at(param_1 as usize).set_unk_0_u32((0xd), 0);
-    crate::game::layouts::EGGTextureBuffer::at(param_1 as usize).set_unk_0_u32((0xe), 0);
+pub unsafe fn egg_texture_buffer_construct(param_1: usize) -> usize {
+    platform::call1(0x802C_0A30, param_1 as u32);
+    EGGTextureBuffer::at(param_1).set_unk_0(0x8035_0528);
+    crate::game::layouts::EGGTextureBuffer::at(param_1).set_unk_0_u32((0xb), 0);
+    crate::game::layouts::EGGTextureBuffer::at(param_1).set_unk_0_u32((0xc), 0);
+    crate::game::layouts::EGGTextureBuffer::at(param_1).set_unk_0_u32((0xd), 0);
+    crate::game::layouts::EGGTextureBuffer::at(param_1).set_unk_0_u32((0xe), 0);
     param_1
 }
 
@@ -3405,7 +3405,7 @@ pub unsafe fn egg_texture_buffer_initialize(param_1: u32, param_2: u32) {
     while index < 0x80 {
         let raw = platform::call1(0x802B_9210, 0x3C) as usize;
         let node = if raw != 0 {
-            platform::in_frame(0x802D_32A0, || egg_texture_buffer_construct(raw as *mut u32)) as usize
+            platform::in_frame(0x802D_32A0, || egg_texture_buffer_construct(raw as usize))
         } else {
             0
         };
