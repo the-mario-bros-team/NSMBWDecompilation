@@ -1338,7 +1338,7 @@ pub unsafe fn mini_goomba_is_button_count_limit_reached_after_update_80a0df00(ac
     let kuribo = DaEnBeansKuribo::at(actor);
     let mut timer = kuribo.stomp_timer();
     if timer != 0 {
-        timer -= 1;
+        timer = timer.wrapping_sub(1);
         kuribo.set_stomp_timer(timer);
     }
 
@@ -1362,7 +1362,7 @@ pub unsafe fn mini_goomba_is_button_count_limit_reached_after_update_80a0df00(ac
         bits |= 0x20;
     }
 
-    if timer == 1 {
+    if kuribo.stomp_timer() == 1 {
         kuribo.set_button_bits(0);
         kuribo.set_press_count(0 as i32);
         kuribo.set_change_count(0 as i32);
@@ -1376,11 +1376,11 @@ pub unsafe fn mini_goomba_is_button_count_limit_reached_after_update_80a0df00(ac
 
     let mut fire = false;
     if (kuribo.last_button_bits() as i32) == 0 {
-        // observed 0x80A0E000: `lfs f0,0x1c(r30)` then `fctiwz` -- the word at the\n        // constant is a float VALUE (60.0), not an address.\n        kuribo.set_stomp_timer(ro_f32(F_60) as i32);
+        kuribo.set_stomp_timer(ro_f32(F_60) as i32);
     }
     if (bits & 0x20) != 0 {
         kuribo.set_button_bits(bits);
-        let count = kuribo.press_count() + 1;
+        let count = kuribo.press_count().wrapping_add(1);
         kuribo.set_press_count(count);
         if ((ro_f32(F_1) + ro_f32(F_3_3)) as i32) <= count {
             fire = true;
@@ -1388,7 +1388,7 @@ pub unsafe fn mini_goomba_is_button_count_limit_reached_after_update_80a0df00(ac
     }
     if (bits & kuribo.last_button_bits()) == 0 {
         kuribo.set_last_button_bits(bits);
-        let count = kuribo.change_count() + 1;
+        let count = kuribo.change_count().wrapping_add(1);
         kuribo.set_change_count(count);
         if ((ro_f32(F_1) + ro_f32(F_8_2)) as i32) <= count {
             fire = true;

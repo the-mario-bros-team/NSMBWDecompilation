@@ -340,7 +340,7 @@ pub unsafe fn para_bomb_spawner_pick_free_x_8074b8d0(actor: usize) -> f32 {
         let slot = abi_call1!(0x800B_2EE0, bound);
         // The candidate is stored to the stack slot passed to `para_bomb_spawner_is_x_free_8074ba10`
         // and reloaded from it on success, so model the reload.
-        let mut candidate = crate::platform::GuestLocal::<f32>::new( 24.0f32 + (base + 48.0f32 * slot as f32));
+        let mut candidate = crate::platform::GuestLocal::<f32>::at_frame(8, 24.0f32 + (base + 48.0f32 * slot as i32 as f32));
         if para_bomb_spawner_is_x_free_8074ba10(actor, (candidate.as_mut_ptr() as *mut f32) as usize) != 0 {
             return *candidate;
         }

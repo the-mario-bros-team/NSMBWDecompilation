@@ -1741,13 +1741,15 @@ pub unsafe fn step_through_800437d0_806d8360(this: usize) -> u32 {
     write_u32(this + 0x544, 0x0010_0000);
     write_f32(this + 0xDC, (f64::from(global_11) * f64::from(fsubs(local_28_2, global_10))) as f32);
     let chosen_5: f32;
+    let mut f2 = 0.0f32;
     if (field_4 >> 20) & 0xF == 1 {
         write_u32(stack + 0x2C, (field_4 >> 20) & 0xF);
         let global_12 = read_f32(platform::rel(0x807C_B7BCusize));
         let local_30_2 = f64::from_bits((u64::from(read_u32(stack + 0x28)) << 32) | u64::from(read_u32(stack + 0x28 + 4)));
         let global_13 = read_f32(platform::rel(0x807C_B7B0usize));
         write_f32(this + 0x584, (f64::from(global_13) * f64::from((f64::from(global_12) * f64::from(fsubs(local_30_2, global_10))) as f32)) as f32);
-        chosen_5 = (f64::from(global_12) * f64::from(fsubs(local_30_2, global_10))) as f32;
+        f2 = fsubs(local_30_2, global_10);
+        chosen_5 = (f64::from(global_12) * f64::from(f2)) as f32;
     } else {
         write_u32(stack + 0x24, (field_4 >> 20) & 0xF);
         let global_14 = read_f32(platform::rel(0x807C_B7B0usize));
@@ -1760,12 +1762,12 @@ pub unsafe fn step_through_800437d0_806d8360(this: usize) -> u32 {
         let object_394 = read_u32(this + 0x394) as usize;
         let method = read_u32(object_394 + 0x18) as usize;
         let method_call = platform::guest_fn!(method, fn(u32, u32, f32, f32, f32) -> u32);
-        method_call((this + 0x394) as u32, platform::rel(0x8082_D928u32), chosen_5, 0.0, global_10 as f32);
+        method_call((this + 0x394) as u32, platform::rel(0x8082_D928u32), chosen_5, f2, global_10 as f32);
     } else {
         let object_394_2 = read_u32(this + 0x394) as usize;
         let method_2 = read_u32(object_394_2 + 0x18) as usize;
         let method_call = platform::guest_fn!(method_2, fn(u32, u32, f32, f32, f32) -> u32);
-        method_call((this + 0x394) as u32, platform::rel(0x8082_D968u32), chosen_5, 0.0, global_10 as f32);
+        method_call((this + 0x394) as u32, platform::rel(0x8082_D968u32), chosen_5, f2, global_10 as f32);
     }
     let field_580 = read_f32(this + 0x580);
     let method_call = platform::guest_fn!(0x800C_0750, fn(u32, u32, f32) -> u32);

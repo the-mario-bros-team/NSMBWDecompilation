@@ -382,7 +382,7 @@ pub unsafe fn da_en_jump_puku_initialize_state_eat_out(actor: usize) {
     let grid = platform::read_u32(DAT_80429DD0) as usize;
     let grid_obj = JumpPukuGrid::at(grid as usize);
     let ground = grid_obj.ground_height();
-    if ground <= read_f32(crate::platform::rel(DAT_80B2EF40)) + crate::game::layouts::DBaseActor::at(actor as usize).pos().y() {
+    if !(read_f32(crate::platform::rel(DAT_80B2EF40)) + crate::game::layouts::DBaseActor::at(actor as usize).pos().y() < ground) {
         let base = crate::game::layouts::AgTblDat80b2efa8::at(crate::platform::rel(DAT_80B2EFA8)).item_0_f32((side) as usize);
         let speed = base + child_body.speed().x();
         crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2EEB0))));

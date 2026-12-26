@@ -1191,7 +1191,7 @@ pub unsafe fn animate_jumpdai_squash_80a97180(this: usize) {
     }
     call1(crate::platform::rel(0x80A9_67B0), this as u32);
 
-    if timer != 0 {
+    if DaEnJumpdai::at(this).collapse_timer() != 0 {
         for i in 0..4usize {
             // observed: `lhz r4,0x61c(r29)` — zero-extended, not `lha`.
             let slot = crate::game::layouts::DaEnJumpdai::at(this).arr_61c(i);
@@ -1201,6 +1201,7 @@ pub unsafe fn animate_jumpdai_squash_80a97180(this: usize) {
         }
     }
 
+    let timer = DaEnJumpdai::at(this).collapse_timer();
     if timer == 1 {
         DaEnJumpdai::at(this).set_hit_flag((0) as i16);
         DaEnJumpdai::at(this).set_countdown(4);
@@ -1225,7 +1226,7 @@ pub unsafe fn animate_jumpdai_squash_80a97180(this: usize) {
         }
     } else {
         DaEnJumpdai::at(this).set_anim_mode(1);
-        DaEnJumpdai::at(this).set_squash_scale(base - sixteenth * (0x11 - count) as f32);
+        DaEnJumpdai::at(this).set_squash_scale(base - sixteenth * (0x11 - count as i32) as f32);
     }
 
     if timer != 0 {

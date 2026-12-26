@@ -240,7 +240,7 @@ pub unsafe fn execute_state_wait_806fa500(actor: usize) {
     abi_call3!(0x8015_F4F0, actor + DBaseActor::OFFSET_ANGLE + 2, limit, 0x400);
 
     let speed = platform::read_f32(crate::platform::rel(0x807C_C358));
-    if DaMiniGameKinopio::at(actor).unk_638() < speed {
+    if !(DaMiniGameKinopio::at(actor).unk_638() >= speed) {
         // inferred: the export prints this call as `0x80166F10(anim, 0)`; the
         // instruction stream loads f1 from 0x807CC358 like the else branch.
         call_f32_u32x2(0x8016_6F10, speed, (actor + 0x60C) as u32, 0);

@@ -884,7 +884,7 @@ pub unsafe fn set_rot_dokan_tiles_8072fe10(this: usize) {
 
     let gfx = platform::read_u32(0x8042_9DD0);
     let mut count = 0u32;
-    while count < DaRotDokan::at(this).unk_400() as u32 {
+    while (count as i32) < DaRotDokan::at(this).unk_400() as i32 {
         draw_screen_line(gfx, x0 as i32, (-y0) as i32, id0);
         draw_screen_line(gfx, x1 as i32, (-y1) as i32, id1);
         let player = DActor::at(this).facing() as usize;

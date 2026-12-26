@@ -1860,7 +1860,7 @@ pub unsafe fn da_jr_clown_b_initialize_state_thrust(this: usize) {
         arm_timer_8069acd0(this, 0xFFFF_FFFF);
     } else {
         let mode = actor_method0(child as usize, 0x6C) as usize;
-        arm_timer_8069acd0(this, platform::read_u8(mode) as u32);
+        arm_timer_8069acd0(this, platform::read_u8(mode) as i8 as i32 as u32);
     }
     DActor::at(this as usize).set_action_state(1);
 }

@@ -511,7 +511,7 @@ pub unsafe fn da_en_akoya_execute_state_close_wait(actor: usize) {
         let angle = ((crate::game::layouts::DBaseActor::at(actor as usize).angle().z() as u16) as i16 as i32)
             + (platform::read_u16(crate::platform::rel(0x80B2_A8CC) + direction * 2) as i16 as i32);
         crate::game::layouts::DBaseActor::at(actor as usize).angle().set_z((angle as u16) as i16);
-        if call1(ABS, angle as u32) < 0x201 {
+        if (call1(ABS, angle as i16 as i32 as u32) as i32) <= 0x200 {
             crate::game::layouts::DBaseActor::at(actor as usize).angle().set_z((0) as i16);
         }
     }

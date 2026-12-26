@@ -1488,12 +1488,12 @@ pub unsafe fn buku_steer_turn_around_target_80a04790(actor: usize) -> u32 {
     let turn_speed = platform::read_u32(crate::platform::rel(DAT_80B2AA0C));
     let facing = buku.saved_facing();
     let direction = if facing == 0 {
-        if read_f32(crate::platform::rel(DAT_80B2AA08)) + buku.target_x() <= body.pos().x() {
+        if !(read_f32(crate::platform::rel(DAT_80B2AA08)) + buku.target_x() > body.pos().x()) {
             2
         } else {
             1
         }
-    } else if body.pos().x() <= buku.target_x() - read_f32(crate::platform::rel(DAT_80B2AA08)) {
+    } else if !(buku.target_x() - read_f32(crate::platform::rel(DAT_80B2AA08)) < body.pos().x()) {
         2
     } else {
         1
