@@ -4547,11 +4547,11 @@ pub unsafe fn parse_cl_data(
         KpadStatus801e6d10::at(out).set_unk_32((clamp_i32(dy2, -0x200, 0x1FF) as i16 as u16) as i16);
 
         let left = KpadStatus801e6d10::at(out).unk_34() as i32
-            - (platform::read_u16(control + WPADControlBlock::OFFSET_UNK_89A) & 0xFF) as i32;
+            - platform::read_u8(control + WPADControlBlock::OFFSET_UNK_89A) as i32;
         KpadStatus801e6d10::at(out).set_unk_34(clamp_i32(left, 0, 0xFF) as u8);
 
         let right = KpadStatus801e6d10::at(out).unk_35() as i32
-            - (platform::read_u16(control + WPADControlBlock::OFFSET_UNK_89B) & 0xFF) as i32;
+            - platform::read_u8(control + WPADControlBlock::OFFSET_UNK_89B) as i32;
         KpadStatus801e6d10::at(out).set_unk_35(clamp_i32(right, 0, 0xFF) as u8);
     }
 
