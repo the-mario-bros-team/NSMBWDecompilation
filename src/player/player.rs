@@ -11055,7 +11055,7 @@ pub unsafe fn d_ac_py_update_follow_effect(object: usize) {
 /// medium - the three vtable slots and the sound post are literal, but
 /// `0x8004DD00` is printed without its argument.
 pub unsafe fn d_ac_py_set_forced_damage(object: usize, arg2: u32, arg3: u32) -> u32 {
-    if call0_u32(FUN_8004DD00) == 0
+    if platform::call1(FUN_8004DD00, object as u32) == 0
         && crate::game::layouts::DaPlBase::at(object).powerup() == crate::game::layouts::DAcPy::at(object as usize).unk_14e0()
     {
         let vtable = platform::read_u32(object + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
