@@ -2703,7 +2703,7 @@ pub unsafe fn ibaramushi_push_victim_down_80a79810(a: usize, b: usize, amount: f
             handled = true;
             let push = read_f32(crate::platform::rel(F32_80B2E060)) * amount;
 
-            if w144_actor_vcall(victim as u32, 0xE0) == 0 {
+            if w144_actor_vcall(victim as u32, 0xE0) != 0 {
                 // observed: this arm writes through the linked actor only; the
                 // record's own actor is never touched.
                 let linked = call1(D_AC_PY_GET_RIDE_PLAYER, victim as u32) as usize;

@@ -353,7 +353,7 @@ pub unsafe fn da_en_unizoo_execute_state_ice_break_fall(this: usize) {
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
     if (unz.band_defer() as i32) != 0 {
-        unz.set_band_defer(((unz.band_defer() as i32) - 1) as u32);
+        unz.set_band_defer(unz.band_defer().wrapping_sub(1));
     }
     if (unz.band_defer() as i32) != 0 {
         urchin_ramp_scale_80b174f0(this);

@@ -262,8 +262,6 @@ pub unsafe fn class_init_80a46870() -> usize {
         DaEnCoinWind::at(actor).set_unk_a4c(0);
         DaEnCoinWind::at(actor).set_unk_a50(0);
         platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(EN59_VT_80B4213C));
-        DaEnCoinWind::at(actor).set_unk_ac4(0);
-        DaEnCoinWind::at(actor).set_unk_ac8(0);
     }
     actor
 }

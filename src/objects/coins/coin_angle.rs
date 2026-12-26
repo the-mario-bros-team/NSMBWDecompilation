@@ -303,7 +303,8 @@ pub unsafe fn init_coin_angle_80a42300(actor: usize) -> u32 {
 
     if probe != 0 {
         let flags = platform::read_u32(0x8042_9D14) as usize;
-        ActUnk80a42180Flags::at(flags).set_unk_0(ActUnk80a42180Flags::at(flags).unk_0() | 1);
+        let flag_byte = flags + ActUnk80a42180Flags::OFFSET_UNK_0;
+        platform::write_u8(flag_byte, platform::read_u8(flag_byte) | 1);
         return 2;
     }
 

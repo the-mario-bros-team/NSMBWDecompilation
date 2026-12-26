@@ -365,10 +365,13 @@ pub unsafe fn da_en_beans_kuribo_execute_state_around(this: usize) {
     body.angle().set_y((body.angle().y().wrapping_add(0x400) as u16) as i16);
     let orbit = ((kuribo.orbit_angle() as u16) as i16).wrapping_add(0x400);
     kuribo.set_orbit_angle((orbit as u16) as i16);
+    let y = py + kuribo.hop_height();
     let a = w142_qr3_u16(this + 0x612) * ro_f32(F_0_003906);
     body.pos().set_x(px + ro_f32(F_8) * w141_cos16(a));
-    body.pos().set_y(py + kuribo.hop_height());
-    body.pos().set_z(pz + ro_f32(F_8) * w141_sin16(a));
+    let a = w142_qr3_u16(this + 0x612) * ro_f32(F_0_003906);
+    let z = pz + ro_f32(F_8) * w141_sin16(a);
+    body.pos().set_y(y);
+    body.pos().set_z(z);
 
     // 3. contact mode, pad bookkeeping and the touch cue.
     let scratch = call1(DA_PL_BASE_GET_FOLLOW_MAME_KURIBO, player as u32);

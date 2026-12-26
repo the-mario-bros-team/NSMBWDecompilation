@@ -815,26 +815,26 @@ pub unsafe fn da_jr_clown_b_execute_state_align_move(this: usize) {
             let mut side = -1i32;
             if abi_call1!(crate::platform::rel(0x8069_A8F0), this) == 0 {
                 let mut span = delta_x;
-                if span <= zero {
+                if !(span > zero) {
                     span = -span;
                 }
-                if reach <= span
-                    || DBaseActor::at(this as usize).pos().x() <= DaJrClownB::at(this).mid_min()
-                    || DaJrClownB::at(this).mid_max() <= DBaseActor::at(this as usize).pos().x()
+                if !(span < reach)
+                    || !(DaJrClownB::at(this).mid_min() < DBaseActor::at(this as usize).pos().x())
+                    || !(DBaseActor::at(this as usize).pos().x() < DaJrClownB::at(this).mid_max())
                 {
                     let mut magnitude = delta_x;
-                    if delta_x <= zero {
+                    if !(delta_x > zero) {
                         magnitude = -delta_x;
                     }
                     if platform::read_f32(crate::platform::rel(0x807F_1390)) < magnitude {
-                        side = if zero <= delta_x { 0 } else { 1 };
+                        side = if delta_x < zero { 1 } else { 0 };
                     }
-                } else if zero <= delta_x {
+                } else if !(delta_x < zero) {
                     side = 1;
                 } else {
                     side = 0;
                 }
-            } else if zero <= DaJrClownB::at(this).saved_speed_x() {
+            } else if !(DaJrClownB::at(this).saved_speed_x() < zero) {
                 side = 1;
             } else {
                 side = 0;
@@ -845,7 +845,7 @@ pub unsafe fn da_jr_clown_b_execute_state_align_move(this: usize) {
                 DaJrClownB::at(this).set_unk_d32(1);
             }
 
-            if zero <= target_y - self_y {
+            if !(target_y - self_y < zero) {
                 DaJrClownB::at(this).set_unk_d33(1);
             } else {
                 DaJrClownB::at(this).set_unk_d34(1);
@@ -1434,7 +1434,7 @@ pub unsafe fn da_jr_clown_b_execute_state_escape_move(this: usize) {
     }
 
     // observed: 0x8069BECC - `fcmpo [+0xAC],[+0x750]` then `bge` sets the byte.
-    let above = DBaseActor::at(this as usize).pos().x() >= DEnJrClownBase::at(this).init_x();
+    let above = !(DBaseActor::at(this as usize).pos().x() < DEnJrClownBase::at(this).init_x());
     DActor::at(this as usize).set_facing(above as u8);
     if above {
         DaJrClownB::at(this).set_unk_d31(1);
