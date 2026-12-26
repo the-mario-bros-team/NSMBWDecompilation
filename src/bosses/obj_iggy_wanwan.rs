@@ -2618,8 +2618,6 @@ pub unsafe fn build_vertex_block_8070b550(this: usize) {
         platform::write_f32(v + 8, z);
         v += 12;
     }
-    DaObjIggyWanwan::at(this as usize).set_floor_y(e);
-    DaObjIggyWanwan::at(this as usize).set_unk_78c(e);
 
     abi_call2!(0x800B_9050, this + DaObjIggyWanwan::OFFSET_ALLOCATOR_674, 0x30);
 

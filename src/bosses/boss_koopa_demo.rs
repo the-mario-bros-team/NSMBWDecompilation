@@ -1811,7 +1811,7 @@ pub unsafe fn copy_anim_values_8065c370(this: usize) {
         let nodes = object_method(resource + RecResultOf80164b70BossKoopaDemo::OFFSET_UNK_14, 8);
         let record = crate::platform::rel(0x807E_6F40) + index * 12;
         let node = platform::read_u16(record) as usize;
-        let frame = platform::read_u16(record + 4) as usize;
+        let frame = (platform::read_u32(record + 4) & 0xFFFF) as usize;
         let node_pointer = platform::read_u32(nodes + node * 4) as usize;
         let values = Rec8065c370NodePointer::at(node_pointer).unk_44() as usize;
         platform::write_f32(

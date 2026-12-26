@@ -340,7 +340,7 @@ pub unsafe fn execute_state_wait_80af04a0(actor: usize) {
                 call2(
                     DBaseActor::at(class_vtable).center_offset().y().to_bits() as usize,
                     actor as u32,
-                    crate::platform::rel(0x80B7_77C8),
+                    crate::platform::rel(0x80B7_7890),
                 );
                 invoke_slot(actor + DActorMultiState::OFFSET_STATE_MGR, 0x1C);
                 break;
