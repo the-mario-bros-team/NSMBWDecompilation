@@ -40958,14 +40958,14 @@ pub unsafe fn get_kind_5_child_or_forward_8025eb20(this: usize, kind: u32) -> u3
 /// # Confidence
 /// medium - every branch, mask, offset and call is literal; kinds below 9 are
 /// skipped when bit `kind - 1` of the `+0xCC` flag word is set.
-pub unsafe fn dispatch_scn_mdl_calc_8025db30(this: usize, kind: u32, data1: u32, data2: u32) -> u32 {
+pub unsafe fn dispatch_scn_mdl_calc_8025db30(this: usize, kind: u32, data1: u32, data2: u32) {
     // `slw r5,r6,r5` / `and r0,r5,r0` (0x8025DB64): bit `kind - 1` of `+0xCC`
     // (`slw` takes the low 6 bits; 32..63 give 0).
     let shift = kind.wrapping_sub(1) & 0x3f;
     let bit = if shift < 32 { 1u32 << shift } else { 0 };
     let skip = if kind < 9 { NW4RScnMdlSimple::at(this).unk_cc() & bit != 0 } else { false };
     if skip {
-        return 0;
+        return;
     }
     match kind {
         1 => {
@@ -41014,11 +41014,9 @@ pub unsafe fn dispatch_scn_mdl_calc_8025db30(this: usize, kind: u32, data1: u32,
                 call5(w285_vtable(dispatcher, 0, 0x0c), dispatcher as u32, 4,
                     this as u32, data1, data2, );
             }
-            0
         }
         2 => {
-            crate::platform::in_frame(0x8025_D5B0, || nw4r_g3d_scn_mdl_scn_mdl_g3_dproc_calc_mat(this as u32, data1, data2));
-            0
+            call3(0x8025_D5B0, this as u32, data1, data2);
         }
         3 => {
             let node = NW4RScnMdlSimple::at(this).unk_138() as usize;
@@ -41027,15 +41025,12 @@ pub unsafe fn dispatch_scn_mdl_calc_8025db30(this: usize, kind: u32, data1: u32,
                 crate::platform::in_frame(0x8025_FE30, || nw4r_g3d_calc_vtx((key.as_mut_ptr() as *mut u32) as usize, node, NW4RScnMdlSimple::at(this).unk_178() as usize,
                     NW4RScnMdlSimple::at(this).unk_17c() as usize, NW4RScnMdlSimple::at(this).unk_180() as usize, ));
             }
-            0
         }
         4 => {
             crate::platform::in_frame(0x8025_A7C0, || nw4r_g3d_scn_mdl_simple_scn_mdl_smpl_g3_dproc_calc_view(this, data1, data2));
-            0
         }
         5 => {
             nw4r_g3d_scn_mdl_simple_scn_mdl_smpl_g3_dproc_gather_scnobj(this, data1, data2 as usize);
-            0
         }
         6 | 7 => {
             let (flag_mask, offset) = if kind == 6 { (0x10, 0x110) } else { (0x20, 0x114) };
@@ -41068,7 +41063,6 @@ pub unsafe fn dispatch_scn_mdl_calc_8025db30(this: usize, kind: u32, data1: u32,
                 let method = w285_vtable(dispatcher, 0, if kind == 6 { 0x18 } else { 0x1c });
                 call5(method, dispatcher as u32, 4, this as u32, data1, data2);
             }
-            0
         }
         8 => {
             crate::platform::in_frame(0x8025_BE30, || nw4r_g3d_scn_mdl_simple_update_frame(this));
@@ -41076,14 +41070,14 @@ pub unsafe fn dispatch_scn_mdl_calc_8025db30(this: usize, kind: u32, data1: u32,
             if node != 0 {
                 call1(w285_vtable(node, 0, 0x24), node as u32);
             }
-            0
         }
         0x10001 => {
             call2(w285_vtable(this, 0, 0x38), this as u32, data2);
-            0
         }
         // 0x8025DFB8: r3 = this, r4 = kind (never changed), r5/r6 = data1/data2.
-        _ => call4(0x8025_7a40, this as u32, kind, data1, data2),
+        _ => {
+            call4(0x8025_7a40, this as u32, kind, data1, data2);
+        }
     }
 }
 

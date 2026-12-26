@@ -29014,9 +29014,7 @@ pub unsafe fn nw4r_ef_anim_curve_execute_rotate(desc: usize, out: usize, index: 
     let mut dest = out;
     let mut bit = 1u32;
 
-    // observed: the mode byte lives on the *second* key of a segment, so the
-    // three live arms are "no ramp", "ramp on the second key" and "both".
-    if mode_second == 0 {
+    if mode_first == 0 && mode_second == 0 {
         while bit <= highest {
             if mask & bit != 0 {
                 let blended = band_key_blend(
@@ -29031,6 +29029,53 @@ pub unsafe fn nw4r_ef_anim_curve_execute_rotate(desc: usize, out: usize, index: 
             }
             modes += 1;
             dest += 4;
+            bit = bit_step(bit);
+        }
+        return;
+    }
+
+    if mode_first != 0 && mode_second == 0 {
+        // Only the first key owns a ramp record (PPC 0x8028BF34..0x8028C19C).
+        let key = platform::read_u16(values_first) as u32;
+        let mut seed = key_hash(salt, track_salt, cell_a, key);
+        let ramp = if mode_first & 2 == 0 {
+            desc + Nw4rEfAnimCurveHeader::OFFSET_KEY_COUNT + key as usize * ramp_stride + base_offset
+        } else {
+            let limit = platform::read_u16(wrap) as u32;
+            let r = wrap.wrapping_add(ramp_stride.wrapping_mul((seed >> 16).checked_rem(limit).unwrap_or(seed >> 16) as usize));
+            seed = seed.wrapping_mul(0x0003_43fd).wrapping_add(0x0026_9ec3);
+            r
+        };
+        let mut pair = ramp + 4;
+        let dither = RecNw4rEfAnimCurveExecuteRotatePair::at(pair).unk_0(stride) != 0;
+        let mut state = seed;
+        if dither {
+            state = seed.wrapping_mul(0x0003_43fd).wrapping_add(0x0026_9ec3);
+        }
+        let negate = dither && (seed & 0x1_0000) == 0;
+        while bit <= highest {
+            if mask & bit != 0 {
+                let value = read_f32(pair);
+                let delta = RecNw4rEfAnimCurveExecuteRotatePair::at(pair).unk_4();
+                pair += 8;
+                let mut sampled = value + delta * ((state >> 16) as f32);
+                if negate {
+                    sampled = -sampled;
+                }
+                let blended = band_key_blend(
+                    platform::read_u8(modes),
+                    t,
+                    sampled,
+                    read_f32(values_second),
+                );
+                write_f32(dest, blended);
+                values_second += 4;
+            }
+            modes += 1;
+            dest += 4;
+            if flags & 4 == 0 {
+                state = state.wrapping_mul(0x0003_43fd).wrapping_add(0x0026_9ec3);
+            }
             bit = bit_step(bit);
         }
         return;
@@ -33113,13 +33158,13 @@ pub unsafe fn destroy_window_record_802af980(window: usize, delete_flag: i32) ->
 pub unsafe fn recompute_pane_matrices_802aba60(window: usize, caller: usize) {
     let flags = Nw4rLytPane::at(window).flags();
     let caller_flags = Nw4rLytDrawInfo::at(caller).unk_50();
-    if (flags & 0x01) == 0 && (caller_flags & 0x08) == 0 {
+    if (flags & 0x01) == 0 && (caller_flags & 0x10) == 0 {
         return;
     }
 
     let mut scale_x = Nw4rLytPane::at(window).scale_x();
     let mut scale_y = Nw4rLytPane::at(window).scale_y();
-    if (caller_flags & 0x10) != 0 && (flags & 0x04) != 0 {
+    if (caller_flags & 0x20) != 0 && (flags & 0x04) != 0 {
         // observed 0x802ABAC0..0x802ABADC: the pair becomes
         // {(window+0x44)*(caller+0x44), (window+0x48)*(caller+0x48)}.
         scale_x = Nw4rLytPane::at(window).scale_x() * f32::from_bits(Nw4rLytDrawInfo::at(caller).unk_44());
@@ -33181,7 +33226,7 @@ pub unsafe fn recompute_pane_matrices_802aba60(window: usize, caller: usize) {
         w270_concat(caller + Nw4rLytDrawInfo::OFFSET_UNK_4, window + Nw4rLytPane::OFFSET_UNK_54, window + Nw4rLytPane::OFFSET_UNK_84);
     }
 
-    if (caller_flags & 0x20) != 0 && sub_object != 0 {
+    if (caller_flags & 0x40) != 0 && sub_object != 0 {
         // observed 0x802ABC3C..0x802ABC70: the +0xB8 byte is built through the
         // 2^52 double pair, scaled by caller+0x4C and truncated into +0xB9.
         let hundred = Nw4rLytPane::at(window).alpha() as f32;
@@ -33193,9 +33238,9 @@ pub unsafe fn recompute_pane_matrices_802aba60(window: usize, caller: usize) {
         Nw4rLytPane::at(window).set_unk_b9(Nw4rLytPane::at(window).alpha());
     }
 
-    let flag_bit = (caller_flags >> 5) & 1;
+    let flag_bit = (caller_flags >> 6) & 1;
     let mut apply_alpha = false;
-    if (flags & 0x02) == 0 && Nw4rLytPane::at(window).alpha() != 0xFF {
+    if (flags & 0x02) != 0 && Nw4rLytPane::at(window).alpha() != 0xFF {
         apply_alpha = true;
     }
 
@@ -34004,16 +34049,16 @@ pub unsafe fn read_colour_byte_802ab870(window: usize, index: u32) -> u32 {
 /// high - the compare, both arms and the slot offset are raw-verified.
 pub unsafe fn write_colour_byte_802ab8a0(window: usize, index: u32, value: u32) {
     if index == 16 {
-        let table = Nw4rLytPane::at(window).unk_0() as usize;
-        call3(
-            Nw4rLytPaneVtable::at(table).unk_38() as usize,
-            window as u32,
-            index,
-            value,
-        );
+        Nw4rLytPane::at(window).set_alpha(value as u8);
         return;
     }
-    Nw4rLytPane::at(window).set_alpha(value as u8);
+    let table = Nw4rLytPane::at(window).unk_0() as usize;
+    call3(
+        Nw4rLytPaneVtable::at(table).unk_38() as usize,
+        window as u32,
+        index,
+        value,
+    );
 }
 
 // ---------------------------------------------------------------------------
@@ -35848,9 +35893,25 @@ pub unsafe fn draw_text_record_run_802ae430(this: usize, descriptor: usize) {
     call1(D279_FN_8022C9C0, record_ptr as u32);
     call5(FN_801C86C0, 7, 0, 0, 7, 0);
 
-    let mut remaining = Nw4rLytTextBox::at(this).text_length() as u32;
+    // observed 0x802AE73C..0x802AE7BC: horizontal alignment factor (0.0, 0.5, 1.0)
+    let align_bits = (Nw4rLytTextBox::at(this).text_box_flags() >> 5) & 3;
+    let halign: f32 = match align_bits {
+        1 => 0.0f32,
+        2 => 0.5f32,
+        3 => 1.0f32,
+        _ => match Nw4rLytTextBox::at(this).text_position() % 3 {
+            1 => 0.5f32,
+            2 => 1.0f32,
+            _ => 0.0f32,
+        },
+    };
+    Nw4rUtTextWriterBaseWcharT::at(record_ptr).set_unk_2c(rect[0]);
+    Nw4rUtTextWriterBaseWcharT::at(record_ptr).set_unk_30(-rect[1]);
+    let rect_width = rect[2] - rect[0];
+
+    let mut remaining = Nw4rLytTextBox::at(this).text_length() as i32;
     let mut buffer = Nw4rLytTextBox::at(this).text_buffer() as usize;
-    while remaining != 0 {
+    while remaining > 0 {
         let mut local = crate::platform::GuestLocal::new( [0u32; 25]);
         let local_ptr = local.as_mut_ptr() as usize;
         let mut word = 0;
@@ -35871,12 +35932,15 @@ pub unsafe fn draw_text_record_run_802ae430(this: usize, descriptor: usize) {
             sample.as_mut_ptr() as u32,
             local_ptr as u32,
             buffer as u32,
-            remaining,
+            remaining as u32,
             flag.as_mut_ptr() as u32,
-        );
+        ) as i32;
 
+        let line_width = sample[2] - sample[0];
         call2(FN_802307E0, local_ptr as u32, 0xffff_ffff);
-        call3(D279_FN_80231B70, record_ptr as u32, buffer as u32, used);
+        Nw4rUtTextWriterBaseWcharT::at(record_ptr)
+            .set_unk_2c(rect[0] + halign * (rect_width - line_width));
+        call3(D279_FN_80231B70, record_ptr as u32, buffer as u32, used as u32);
         if flag[0] != 0 {
             call3(
                 D279_FN_80231B70,
@@ -35887,7 +35951,7 @@ pub unsafe fn draw_text_record_run_802ae430(this: usize, descriptor: usize) {
         }
 
         remaining = remaining.wrapping_sub(used);
-        buffer = buffer.wrapping_add(used as usize * 2);
+        buffer = buffer.wrapping_add((used as usize).wrapping_mul(2));
     }
 
     call2(FN_802307E0, record_ptr as u32, 0xffff_ffff);

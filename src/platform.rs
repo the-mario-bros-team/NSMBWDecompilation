@@ -192,7 +192,16 @@ std::thread_local! {
     static GUEST_CONTEXT: RefCell<Option<GuestContext>> = const { RefCell::new(None) };
     /// Guest accesses since the runtime scope began (see [`RUNAWAY_LIMIT`]).
     static ACCESSES: core::cell::Cell<u64> = const { core::cell::Cell::new(0) };
+    /// Active `in_frame` recursion depth on this thread (guards cyclic guest pointers).
+    static FRAME_DEPTH: core::cell::Cell<u32> = const { core::cell::Cell::new(0) };
 }
+
+/// Maximum `in_frame` nesting depth before treating a recursive walk as cyclic.
+/// Real Wii call stacks stay well under 32 frames; capping at 128 prevents
+/// cyclic guest pointers (e.g. fuzz inputs in `diff-test`) from overflowing
+/// the host stack and lets `catch_unwind` turn them into ordinary failures.
+#[cfg(feature = "guest-memory")]
+const MAX_FRAME_DEPTH: u32 = 128;
 
 /// A body that makes more guest accesses than this in one call is stuck in a
 /// loop (a wrong exit test): it panics, so the checker fails the call instead
@@ -542,13 +551,30 @@ pub fn call_rel_registers(
 pub fn in_frame<R>(addr: u32, body: impl FnOnce() -> R) -> R {
     #[cfg(feature = "guest-memory")]
     {
-        let saved = access_guest_runtime(|runtime| Ok(runtime.enter_frame(addr))).unwrap_or(0);
-        let result = body();
-        let _ = access_guest_runtime(|runtime| {
-            runtime.leave_frame(saved);
-            Ok(())
+        struct FrameGuard {
+            saved: u32,
+        }
+        impl Drop for FrameGuard {
+            fn drop(&mut self) {
+                FRAME_DEPTH.with(|d| d.set(d.get().saturating_sub(1)));
+                let _ = access_guest_runtime(|runtime| {
+                    runtime.leave_frame(self.saved);
+                    Ok(())
+                });
+            }
+        }
+        let depth = FRAME_DEPTH.with(|d| {
+            let next = d.get() + 1;
+            d.set(next);
+            next
         });
-        result
+        let saved = access_guest_runtime(|runtime| Ok(runtime.enter_frame(addr))).unwrap_or(0);
+        let _guard = FrameGuard { saved };
+        assert!(
+            depth <= MAX_FRAME_DEPTH,
+            "Rust body exceeded max recursion depth ({MAX_FRAME_DEPTH}) at 0x{addr:08x}"
+        );
+        body()
     }
     #[cfg(not(feature = "guest-memory"))]
     {
@@ -1145,6 +1171,7 @@ trait DirtyLocal {
 struct LocalArena {
     top: u32,
     live: u32,
+    spans: std::vec::Vec<(u32, u32)>,
 }
 
 #[cfg(feature = "guest-memory")]
@@ -1157,7 +1184,7 @@ std::thread_local! {
     static DIRTY_LOCALS: RefCell<std::vec::Vec<(*const (), *const dyn DirtyLocal)>> =
         const { RefCell::new(std::vec::Vec::new()) };
     static LOCAL_ARENA: RefCell<LocalArena> =
-        const { RefCell::new(LocalArena { top: GUEST_LOCALS.0, live: 0 }) };
+        const { RefCell::new(LocalArena { top: GUEST_LOCALS.0, live: 0, spans: std::vec::Vec::new() }) };
 }
 
 #[cfg(feature = "guest-memory")]
@@ -1383,6 +1410,7 @@ impl<T: GuestPod> GuestLocal<T> {
                 assert!(end <= GUEST_LOCALS.1 as usize, "guest locals area is full");
                 arena.top = end as u32;
                 arena.live += 1;
+                arena.spans.push((at, end as u32));
                 at
             });
             self.addr.set(addr);
@@ -1468,9 +1496,16 @@ impl<T: GuestPod> Drop for GuestLocal<T> {
             LOCAL_ARENA.with(|arena| {
                 let mut arena = arena.borrow_mut();
                 arena.live -= 1;
-                if arena.live == 0 {
-                    arena.top = GUEST_LOCALS.0;
+                let start = self.addr.get();
+                if let Some(pos) = arena.spans.iter().rposition(|&(s, _)| s == start) {
+                    arena.spans.swap_remove(pos);
                 }
+                arena.top = arena
+                    .spans
+                    .iter()
+                    .map(|&(_, end)| end)
+                    .max()
+                    .unwrap_or(GUEST_LOCALS.0);
             });
         }
     }

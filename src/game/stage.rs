@@ -31102,7 +31102,7 @@ pub unsafe fn stage_block_list_restart_and_notify(_this: usize) {
 ///
 /// # Confidence
 /// high - the buffer size, the `0x1FF` mask and every call are literal.
-pub unsafe fn scene_temp_node_submit_effect(_object: usize, mode: u32) -> usize {
+pub unsafe fn scene_temp_node_submit_effect(_object: usize, mode: u32) {
     let mut node = crate::platform::GuestLocal::new( [0u32; 0x2E4 / 4]);
     let base = node.as_mut_ptr() as usize;
 
@@ -31112,7 +31112,7 @@ pub unsafe fn scene_temp_node_submit_effect(_object: usize, mode: u32) -> usize 
     crate::runtime::os::nw4r_g3d_g3_d_state_invalidate(0x7FF);
     crate::platform::in_frame(0x8009_3F10, || effect_manager_draw(0, mode));
     crate::platform::in_frame(0x8001_4480, || crate::game::actor::gx_state_save_restore(base));
-    crate::platform::in_frame(0x8001_4340, || crate::game::actor::gx_state_save_destroy(base, 0))
+    let _ = crate::platform::in_frame(0x8001_4340, || crate::game::actor::gx_state_save_destroy(base, 0));
 }
 
 /// Dispatches one mode through the `0x80286630` effect table.
@@ -32384,7 +32384,7 @@ pub unsafe fn d_player_mdl_play_thunk_800bcec0(this: usize) {
 /// # Confidence
 /// high - the branch displacement resolves exactly to `0x800D36E0`.
 pub unsafe fn d_player_mdl_calc_thunk_800bceb0(this: usize) {
-    crate::engine::display::d_player_mdl_calc(this);
+    platform::call1(0x800D_36E0, this as u32);
 }
 
 /// Forwards the receiver to `0x800D3A30` (slot 7).
@@ -33292,7 +33292,7 @@ pub unsafe fn record_float_param_for_mode(this: usize) -> f32 {
             base
         }
     } else {
-        let value = if flags & 0x400 != 0 {
+        let value = if flags & 0x0020_0000 != 0 {
             crate::game::layouts::GlbC269F32TableAt802f1080::at(C269_F32_TABLE_802F1080 as usize).unk_b0(column)
         } else {
             crate::game::layouts::GlbC269F32TableAt802f1080::at(C269_F32_TABLE_802F1080 as usize).unk_a0(column)
@@ -36543,7 +36543,7 @@ pub unsafe fn stage_objects_build_four_publish(heap: u32) {
         platform::call5(
             W29_ARRAY_BUILD,
             array as u32,
-            0x8009_EB90,
+            0x8008_EB90,
             0x8008_EBA0,
             0x03B0,
             4,

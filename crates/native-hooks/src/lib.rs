@@ -15,6 +15,7 @@ use guest_cpu::GuestRuntime;
 use hle_os::System;
 
 mod generated;
+mod generated_extra;
 mod generated_untabled;
 pub mod sdk;
 
@@ -17038,6 +17039,858 @@ unsafe fn m_print_wformat_register(
     })
 }
 
+unsafe fn rt_div2u(
+    _runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    _fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let dividend = ((gprs[3] as u64) << 32) | (gprs[4] as u64);
+    let divisor = ((gprs[5] as u64) << 32) | (gprs[6] as u64);
+    let q = nsmbw::runtime::cpp::div2u(dividend, divisor);
+    hle_os::set_native_r4(q as u32);
+    (q >> 32) as u32
+}
+
+unsafe fn rt_div2i(
+    _runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    _fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let dividend = (((gprs[3] as u64) << 32) | (gprs[4] as u64)) as i64;
+    let divisor = (((gprs[5] as u64) << 32) | (gprs[6] as u64)) as i64;
+    let q = nsmbw::runtime::cpp::div2i(dividend, divisor) as u64;
+    hle_os::set_native_r4(q as u32);
+    (q >> 32) as u32
+}
+
+unsafe fn rt_mod2u(
+    _runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    _fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let dividend = ((gprs[3] as u64) << 32) | (gprs[4] as u64);
+    let divisor = ((gprs[5] as u64) << 32) | (gprs[6] as u64);
+    let r = nsmbw::runtime::cpp::mod2u(dividend, divisor);
+    hle_os::set_native_r4(r as u32);
+    (r >> 32) as u32
+}
+
+unsafe fn rt_mod2i(
+    _runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    _fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let dividend = (((gprs[3] as u64) << 32) | (gprs[4] as u64)) as i64;
+    let divisor = (((gprs[5] as u64) << 32) | (gprs[6] as u64)) as i64;
+    let r = nsmbw::runtime::cpp::mod2i(dividend, divisor) as u64;
+    hle_os::set_native_r4(r as u32);
+    (r >> 32) as u32
+}
+
+unsafe fn rt_shl2i(
+    _runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    _fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let value = ((gprs[3] as u64) << 32) | (gprs[4] as u64);
+    let r = nsmbw::runtime::cpp::shl2i(value, gprs[5]);
+    hle_os::set_native_r4(r as u32);
+    (r >> 32) as u32
+}
+
+unsafe fn rt_shr2i(
+    _runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    _fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let value = ((gprs[3] as u64) << 32) | (gprs[4] as u64);
+    let r = nsmbw::runtime::cpp::shr2i(value, gprs[5]);
+    hle_os::set_native_r4(r as u32);
+    (r >> 32) as u32
+}
+
+unsafe fn rt_cvt_dbl_ull(
+    _runtime: &mut (dyn GuestRuntime + 'static),
+    _gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    let r = nsmbw::runtime::cpp::cvt_dbl_ull(fprs[1][0]);
+    hle_os::set_native_r4(r as u32);
+    (r >> 32) as u32
+}
+
+unsafe fn gx_set_tev_indirect_adapter(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    _fprs: &[[f64; 2]; 32],
+) -> u32 {
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        let sp = gprs[1] as usize;
+        let p9 = nsmbw::platform::read_u8(sp + 0x0b) as u32;
+        let p10 = nsmbw::platform::read_u32(sp + 0x0c);
+        nsmbw::runtime::dvd::gx_set_tev_indirect(
+            gprs[3], gprs[4], gprs[5], gprs[6], gprs[7], gprs[8], gprs[9], gprs[10], p9, p10,
+        );
+        0
+    })
+}
+
+unsafe fn bg_scene_layer_draw_tile_window_adapter(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        let sp = gprs[1] as usize;
+        let offset_y = nsmbw::platform::read_u32(sp + 0x08);
+        nsmbw::game::stage::bg_scene_layer_draw_tile_window(
+            fprs[1][0],
+            fprs[2][0],
+            gprs[3] as usize,
+            gprs[4],
+            gprs[5],
+            gprs[6],
+            gprs[7],
+            gprs[8],
+            gprs[9],
+            gprs[10],
+            offset_y,
+        );
+        0
+    })
+}
+
+#[inline]
+fn fpr8(fprs: &[[f64; 2]; 32]) -> [f64; 8] {
+    [
+        fprs[1][0], fprs[2][0], fprs[3][0], fprs[4][0],
+        fprs[5][0], fprs[6][0], fprs[7][0], fprs[8][0],
+    ]
+}
+
+#[inline]
+unsafe fn stack8(sp: usize) -> [u32; 8] {
+    [
+        nsmbw::platform::read_u32(sp + 0x08),
+        nsmbw::platform::read_u32(sp + 0x0c),
+        nsmbw::platform::read_u32(sp + 0x10),
+        nsmbw::platform::read_u32(sp + 0x14),
+        nsmbw::platform::read_u32(sp + 0x18),
+        nsmbw::platform::read_u32(sp + 0x1c),
+        nsmbw::platform::read_u32(sp + 0x20),
+        nsmbw::platform::read_u32(sp + 0x24),
+    ]
+}
+
+unsafe fn actor_state_pair_rescore_collision_camera_adapter(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    _fprs: &[[f64; 2]; 32],
+) -> u32 {
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        let r = nsmbw::game::stage::actor_state_pair_rescore_collision_camera(
+            gprs[3], gprs[4], gprs[5],
+        );
+        hle_os::set_native_r4(r as u32);
+        (r >> 32) as u32
+    })
+}
+
+unsafe fn stage_effect_entry_pool_adapter(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    _fprs: &[[f64; 2]; 32],
+) -> u32 {
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::game::stage::stage_effect_entry_pool(
+            gprs[3] as usize,
+            [gprs[4], gprs[5], gprs[6], gprs[7]],
+            gprs[8],
+            gprs[9],
+        )
+    })
+}
+
+unsafe fn get_water_switch_flag_bit_800e45c0_adapter(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    _fprs: &[[f64; 2]; 32],
+) -> u32 {
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        let r = nsmbw::subsystems::fill_800a7_800e7::get_water_switch_flag_bit_800e45c0(
+            gprs[3] as usize,
+            gprs[4],
+        );
+        hle_os::set_native_r4(r as u32);
+        (r >> 32) as u32
+    })
+}
+
+unsafe fn text_writer_print_adapter(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::framework::text_writer::text_writer_print(
+            gprs[3] as usize,
+            gprs[4],
+            [gprs[5], gprs[6], gprs[7], gprs[8], gprs[9], gprs[10]],
+            fpr8(fprs),
+        );
+        0
+    })
+}
+
+unsafe fn text_writer_calc_rect_adapter(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::framework::text_writer::text_writer_calc_rect(
+            gprs[3] as usize,
+            gprs[4] as usize,
+            gprs[5],
+            [gprs[6], gprs[7], gprs[8], gprs[9], gprs[10]],
+            fpr8(fprs),
+        );
+        0
+    })
+}
+
+unsafe fn os_report_8015f730_adapter(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::engine::display::os_report_8015f730(
+            gprs[3],
+            [gprs[4], gprs[5], gprs[6], gprs[7], gprs[8], gprs[9], gprs[10]],
+            fpr8(fprs),
+            gprs[1].wrapping_add(8),
+        );
+        0
+    })
+}
+
+unsafe fn material_reserve_gx_mem_adapter(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    _fprs: &[[f64; 2]; 32],
+) -> u32 {
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        let sp = gprs[1] as usize;
+        nsmbw::ui::lyt::material_reserve_gx_mem(
+            gprs[3] as usize,
+            gprs[4],
+            gprs[5],
+            gprs[6],
+            gprs[7],
+            gprs[8],
+            gprs[9],
+            gprs[10],
+            nsmbw::platform::read_u8(sp + 0x0b) as u32,
+            nsmbw::platform::read_u8(sp + 0x0f) as u32,
+            nsmbw::platform::read_u8(sp + 0x13) as u32,
+            nsmbw::platform::read_u8(sp + 0x17) as u32,
+        );
+        0
+    })
+}
+
+unsafe fn pane_get_vtx_pos_adapter(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    _fprs: &[[f64; 2]; 32],
+) -> u32 {
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        let (x, y) = nsmbw::ui::lyt::pane_get_vtx_pos(gprs[3] as usize);
+        hle_os::set_native_r4(y.to_bits());
+        x.to_bits()
+    })
+}
+
+unsafe fn insert_alarm_adapter(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    _fprs: &[[f64; 2]; 32],
+) -> u32 {
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        let deadline = ((gprs[5] as u64) << 32) | (gprs[6] as u64);
+        nsmbw::runtime::os::insert_alarm(gprs[3] as usize, deadline, gprs[7] as usize);
+        0
+    })
+}
+
+unsafe fn set_alarm_adapter(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    _fprs: &[[f64; 2]; 32],
+) -> u32 {
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        let duration = ((gprs[5] as u64) << 32) | (gprs[6] as u64);
+        nsmbw::runtime::os::set_alarm(gprs[3] as usize, duration, gprs[7] as usize);
+        0
+    })
+}
+
+unsafe fn get_time_adapter(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    _gprs: &[u32; 32],
+    _fprs: &[[f64; 2]; 32],
+) -> u32 {
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        let r = nsmbw::runtime::os::get_time();
+        hle_os::set_native_r4(r as u32);
+        (r >> 32) as u32
+    })
+}
+
+unsafe fn get_time_with_delta_adapter(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    _fprs: &[[f64; 2]; 32],
+) -> u32 {
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        let r = nsmbw::runtime::os::get_time_with_delta(gprs[3], gprs[4]);
+        hle_os::set_native_r4(r as u32);
+        (r >> 32) as u32
+    })
+}
+
+unsafe fn os_ticks_to_calendar_time_adapter(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    _fprs: &[[f64; 2]; 32],
+) -> u32 {
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        let time = (((gprs[3] as u64) << 32) | (gprs[4] as u64)) as i64;
+        nsmbw::runtime::os::os_ticks_to_calendar_time(time, gprs[5] as usize);
+        0
+    })
+}
+
+unsafe fn set_vertical_regs_adapter(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    _fprs: &[[f64; 2]; 32],
+) -> u32 {
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        let sp = gprs[1] as usize;
+        let mirror = nsmbw::platform::read_u32(sp + 0x08) as i32;
+        nsmbw::runtime::os::set_vertical_regs(
+            gprs[3],
+            gprs[4] as i32,
+            gprs[5] as u16,
+            gprs[6] as i16,
+            gprs[7] as i16,
+            gprs[8] as i16,
+            gprs[9] as i16,
+            gprs[10] as i16,
+            mirror,
+        );
+        0
+    })
+}
+
+unsafe fn c_mtx_light_frustum_adapter(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        let sp = gprs[1] as usize;
+        let a9 = f32::from_bits(nsmbw::platform::read_u32(sp + 0x08));
+        nsmbw::runtime::dvd::c_mtx_light_frustum(
+            fprs[1][0] as f32,
+            fprs[2][0] as f32,
+            fprs[3][0] as f32,
+            fprs[4][0] as f32,
+            fprs[5][0] as f32,
+            fprs[6][0] as f32,
+            fprs[7][0] as f32,
+            fprs[8][0] as f32,
+            a9,
+            gprs[3] as usize,
+        );
+        0
+    })
+}
+
+unsafe fn gx_init_tex_obj_ci_adapter(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    _fprs: &[[f64; 2]; 32],
+) -> u32 {
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        let sp = gprs[1] as usize;
+        let extent = nsmbw::platform::read_u32(sp + 0x08);
+        nsmbw::runtime::dvd::gx_init_tex_obj_ci(
+            gprs[3] as usize,
+            gprs[4],
+            gprs[5],
+            gprs[6],
+            gprs[7],
+            gprs[8],
+            gprs[9],
+            gprs[10],
+            extent,
+        );
+        0
+    })
+}
+
+unsafe fn gx_get_tex_obj_lod_all_adapter(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    _fprs: &[[f64; 2]; 32],
+) -> u32 {
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        let sp = gprs[1] as usize;
+        let out_index = nsmbw::platform::read_u32(sp + 0x08) as usize;
+        nsmbw::runtime::dvd::gx_get_tex_obj_lod_all(
+            gprs[3] as usize,
+            gprs[4] as usize,
+            gprs[5] as usize,
+            gprs[6] as usize,
+            gprs[7] as usize,
+            gprs[8] as usize,
+            gprs[9] as usize,
+            gprs[10] as usize,
+            out_index,
+        );
+        0
+    })
+}
+
+unsafe fn dvd_low_get_no_disc_open_partition_params_801d1d20_adapter(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    _fprs: &[[f64; 2]; 32],
+) -> u32 {
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        let sp = gprs[1] as usize;
+        let callback = nsmbw::platform::read_u32(sp + 0x08);
+        u32::from(nsmbw::runtime::dvd::dvd_low_get_no_disc_open_partition_params_801d1d20(
+            gprs[3], gprs[4], gprs[5], gprs[6], gprs[7], gprs[8], gprs[9], gprs[10], callback,
+        ))
+    })
+}
+
+unsafe fn usb_log_adapter(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::runtime::input::usb_log(
+            gprs[3],
+            [gprs[4], gprs[5], gprs[6], gprs[7], gprs[8], gprs[9], gprs[10]],
+            fpr8(fprs),
+            stack8(gprs[1] as usize),
+        );
+        0
+    })
+}
+
+unsafe fn usb_err_adapter(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::runtime::input::usb_err(
+            gprs[3],
+            [gprs[4], gprs[5], gprs[6], gprs[7], gprs[8], gprs[9], gprs[10]],
+            fpr8(fprs),
+            stack8(gprs[1] as usize),
+        );
+        0
+    })
+}
+
+unsafe fn ctrl_msg_int_adapter(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    _fprs: &[[f64; 2]; 32],
+) -> u32 {
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        let sp = gprs[1] as usize;
+        let cb_arg = nsmbw::platform::read_u32(sp + 0x08);
+        let async_flag = nsmbw::platform::read_u8(sp + 0x0f) as u32;
+        nsmbw::runtime::input::ctrl_msg_int(
+            gprs[3], gprs[4], gprs[5], gprs[6], gprs[7], gprs[8], gprs[9], gprs[10], cb_arg,
+            async_flag,
+        );
+        0
+    })
+}
+
+unsafe fn iusb_write_ctrl_msg_async_adapter(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    _fprs: &[[f64; 2]; 32],
+) -> u32 {
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        let sp = gprs[1] as usize;
+        let cb_arg = nsmbw::platform::read_u32(sp + 0x08);
+        nsmbw::runtime::input::iusb_write_ctrl_msg_async(
+            gprs[3], gprs[4], gprs[5], gprs[6], gprs[7], gprs[8], gprs[9], gprs[10], cb_arg,
+        );
+        0
+    })
+}
+
+unsafe fn log_msg_adapter(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::runtime::input::log_msg(
+            [gprs[3], gprs[4], gprs[5], gprs[6], gprs[7], gprs[8], gprs[9], gprs[10]],
+            fpr8(fprs),
+            stack8(gprs[1] as usize),
+        );
+        0
+    })
+}
+
+unsafe fn btm_inq_db_first_adapter(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    _gprs: &[u32; 32],
+    _fprs: &[[f64; 2]; 32],
+) -> u32 {
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        let (ptr, idx) = nsmbw::runtime::bt::btm_inq_db_first();
+        hle_os::set_native_r4(idx);
+        ptr as u32
+    })
+}
+
+unsafe fn btm_inq_db_next_adapter(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    _fprs: &[[f64; 2]; 32],
+) -> u32 {
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        let (ptr, idx) = nsmbw::runtime::bt::btm_inq_db_next(gprs[3] as usize);
+        hle_os::set_native_r4(idx);
+        ptr as u32
+    })
+}
+
+unsafe fn isfs_get_attr_async_adapter(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    _fprs: &[[f64; 2]; 32],
+) -> u32 {
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        let sp = gprs[1] as usize;
+        let ctx = nsmbw::platform::read_u32(sp + 0x08);
+        nsmbw::runtime::bt::isfs_get_attr_async(
+            gprs[3] as usize,
+            gprs[4] as usize,
+            gprs[5] as usize,
+            gprs[6] as usize,
+            gprs[7] as usize,
+            gprs[8] as usize,
+            gprs[9] as usize,
+            gprs[10],
+            ctx,
+        ) as u32
+    })
+}
+
+unsafe fn nw4r_g3d_scn_root_ct_adapter(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    _fprs: &[[f64; 2]; 32],
+) -> u32 {
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        let sp = gprs[1] as usize;
+        let p9 = nsmbw::platform::read_u32(sp + 0x08);
+        let p10 = nsmbw::platform::read_u32(sp + 0x0c);
+        nsmbw::runtime::os::nw4r_g3d_scn_root_ct(
+            gprs[3], gprs[4], gprs[5], gprs[6], gprs[7], gprs[8], gprs[9], gprs[10], p9, p10,
+        )
+    })
+}
+
+unsafe fn nw4r_g3d_scn_mdl_simple_ct_adapter(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    _fprs: &[[f64; 2]; 32],
+) -> u32 {
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        let sp = gprs[1] as usize;
+        let p9 = nsmbw::platform::read_u32(sp + 0x08);
+        let p10 = nsmbw::platform::read_u32(sp + 0x0c);
+        nsmbw::runtime::os::nw4r_g3d_scn_mdl_simple_ct(
+            gprs[3] as usize,
+            gprs[4],
+            gprs[5] as usize,
+            gprs[6],
+            gprs[7],
+            gprs[8],
+            gprs[9],
+            gprs[10],
+            p9,
+            p10,
+        ) as u32
+    })
+}
+
+unsafe fn nw4r_ef_cross_check_adapter(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    _fprs: &[[f64; 2]; 32],
+) -> u32 {
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        let sp = gprs[1] as usize;
+        let flag_out = nsmbw::platform::read_u32(sp + 0x08) as usize;
+        let channel_arg = nsmbw::platform::read_u32(sp + 0x0c);
+        let source = nsmbw::platform::read_u32(sp + 0x10) as usize;
+        let out_vector = nsmbw::platform::read_u32(sp + 0x14) as usize;
+        let transformed = nsmbw::platform::read_u32(sp + 0x18) as usize;
+        nsmbw::render::gx_band::nw4r_ef_cross_check(
+            gprs[3] as usize,
+            gprs[4] as usize,
+            gprs[5] as usize,
+            gprs[6] as usize,
+            gprs[7] as usize,
+            gprs[8] as usize,
+            gprs[9] as usize,
+            gprs[10] as usize,
+            flag_out,
+            channel_arg,
+            source,
+            out_vector,
+            transformed,
+        )
+    })
+}
+
+unsafe fn nw4r_ef_calc_post_field_adapter(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    _fprs: &[[f64; 2]; 32],
+) -> u32 {
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        let sp = gprs[1] as usize;
+        let direction = nsmbw::platform::read_u32(sp + 0x08) as usize;
+        let flag_out = nsmbw::platform::read_u32(sp + 0x0c) as usize;
+        nsmbw::render::gx_band::nw4r_ef_calc_post_field(
+            gprs[3] as usize,
+            gprs[4] as usize,
+            gprs[5] as usize,
+            gprs[6] as usize,
+            gprs[7] as usize,
+            gprs[8] as usize,
+            gprs[9] as usize,
+            gprs[10] as usize,
+            direction,
+            flag_out,
+        )
+    })
+}
+
+unsafe fn nw4r_math_mtx34_ctor_802a0e00_adapter(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        let sp = gprs[1] as usize;
+        let vals = [
+            fprs[1][0] as f32,
+            fprs[2][0] as f32,
+            fprs[3][0] as f32,
+            fprs[4][0] as f32,
+            fprs[5][0] as f32,
+            fprs[6][0] as f32,
+            fprs[7][0] as f32,
+            fprs[8][0] as f32,
+            f32::from_bits(nsmbw::platform::read_u32(sp + 0x08)),
+            f32::from_bits(nsmbw::platform::read_u32(sp + 0x0c)),
+            f32::from_bits(nsmbw::platform::read_u32(sp + 0x10)),
+            f32::from_bits(nsmbw::platform::read_u32(sp + 0x14)),
+        ];
+        nsmbw::render::gx_band::nw4r_math_mtx34_ctor_802a0e00(gprs[3] as usize, &vals);
+        0
+    })
+}
+
+unsafe fn nw4r_ef_draw_smooth_stripe_strategy_calc_vertex_adapter(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        let sp = gprs[1] as usize;
+        let out_second = nsmbw::platform::read_u32(sp + 0x08) as usize;
+        nsmbw::render::gx_band::nw4r_ef_draw_smooth_stripe_strategy_calc_vertex(
+            fprs[1][0] as f32,
+            fprs[2][0] as f32,
+            gprs[3] as usize,
+            gprs[4] as usize,
+            gprs[5] as usize,
+            gprs[6],
+            gprs[7] as usize,
+            gprs[8] as usize,
+            gprs[9] as usize,
+            gprs[10] as usize,
+            out_second,
+        );
+        0
+    })
+}
+
+unsafe fn nw4r_lyt_pane_get_vtx_pos_adapter(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    _fprs: &[[f64; 2]; 32],
+) -> u32 {
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        let (x, y) = nsmbw::render::gx_band::nw4r_lyt_pane_get_vtx_pos(gprs[3] as usize);
+        hle_os::set_native_r4(y.to_bits());
+        x.to_bits()
+    })
+}
+
+unsafe fn nw4r_lyt_material_reserve_gx_mem_adapter(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    _fprs: &[[f64; 2]; 32],
+) -> u32 {
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        let sp = gprs[1] as usize;
+        nsmbw::resource::archive::nw4r_lyt_material_reserve_gx_mem(
+            gprs[3] as usize,
+            gprs[4],
+            gprs[5],
+            gprs[6],
+            gprs[7],
+            gprs[8],
+            gprs[9],
+            gprs[10],
+            nsmbw::platform::read_u8(sp + 0x0b),
+            nsmbw::platform::read_u8(sp + 0x0f),
+            nsmbw::platform::read_u8(sp + 0x13),
+            nsmbw::platform::read_u8(sp + 0x17),
+        );
+        0
+    })
+}
+
+unsafe fn arc_object_load_member_adapter(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    _fprs: &[[f64; 2]; 32],
+) -> u32 {
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        let sp = gprs[1] as usize;
+        let produced_out = nsmbw::platform::read_u32(sp + 0x08) as usize;
+        let size_out = nsmbw::platform::read_u32(sp + 0x0c) as usize;
+        nsmbw::resource::archive::arc_object_load_member(
+            gprs[3] as usize,
+            gprs[4] as usize,
+            gprs[5] as usize,
+            gprs[6] as usize,
+            gprs[7],
+            gprs[8],
+            gprs[9],
+            gprs[10],
+            produced_out,
+            size_out,
+        )
+    })
+}
+
+unsafe fn egg_matrix34f_ctor_adapter(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        let sp = gprs[1] as usize;
+        nsmbw::resource::archive::egg_matrix34f_ctor(
+            fprs[1][0] as f32,
+            fprs[2][0] as f32,
+            fprs[3][0] as f32,
+            fprs[4][0] as f32,
+            fprs[5][0] as f32,
+            fprs[6][0] as f32,
+            fprs[7][0] as f32,
+            fprs[8][0] as f32,
+            gprs[3] as usize,
+            f32::from_bits(nsmbw::platform::read_u32(sp + 0x08)),
+            f32::from_bits(nsmbw::platform::read_u32(sp + 0x0c)),
+            f32::from_bits(nsmbw::platform::read_u32(sp + 0x10)),
+            f32::from_bits(nsmbw::platform::read_u32(sp + 0x14)),
+        );
+        0
+    })
+}
+
+unsafe fn ull2dec_adapter(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    _fprs: &[[f64; 2]; 32],
+) -> u32 {
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        let value = ((gprs[5] as u64) << 32) | (gprs[6] as u64);
+        nsmbw::runtime::cpp::ull2dec(gprs[3] as usize, value);
+        0
+    })
+}
+
+unsafe fn longlong2str_802dfcb4_adapter(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    _fprs: &[[f64; 2]; 32],
+) -> u32 {
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        let value = ((gprs[3] as u64) << 32) | (gprs[4] as u64);
+        nsmbw::runtime::cpp::longlong2str_802dfcb4(value, gprs[5] as usize, gprs[6] as usize) as u32
+    })
+}
+
+unsafe fn snprintf_adapter(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::engine::main_loop::snprintf(
+            gprs[3] as usize,
+            gprs[4],
+            gprs[5],
+            [gprs[6], gprs[7], gprs[8], gprs[9], gprs[10]],
+            fpr8(fprs),
+            stack8(gprs[1] as usize),
+        )
+    })
+}
+
+unsafe fn sprintf_adapter(
+    runtime: &mut (dyn GuestRuntime + 'static),
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+) -> u32 {
+    nsmbw::platform::with_guest_runtime(runtime, || {
+        nsmbw::engine::main_loop::sprintf(
+            gprs[3] as usize,
+            gprs[4],
+            [gprs[5], gprs[6], gprs[7], gprs[8], gprs[9], gprs[10]],
+            fpr8(fprs),
+            stack8(gprs[1] as usize),
+        ) as u32
+    })
+}
+
 #[derive(Clone, Copy)]
 enum HandKind {
     Word,
@@ -17071,6 +17924,55 @@ const HAND_GATED: &[(u32, hle_os::NativeBody, HandKind)] = &[
     (0x8000_A0C0, scene_band_init_9, HandKind::Word),
     (0x8016_F870, m_print_format_register, HandKind::Void),
     (0x8017_0000, m_print_wformat_register, HandKind::Void),
+    (0x802D_CDD8, rt_div2u, HandKind::Pair),
+    (0x802D_CEC4, rt_div2i, HandKind::Pair),
+    (0x802D_CFFC, rt_mod2u, HandKind::Pair),
+    (0x802D_D0E0, rt_mod2i, HandKind::Pair),
+    (0x802D_D1EC, rt_shl2i, HandKind::Pair),
+    (0x802D_D210, rt_shr2i, HandKind::Pair),
+    (0x802D_D238, rt_cvt_dbl_ull, HandKind::Pair),
+    (0x801C_7D90, gx_set_tev_indirect_adapter, HandKind::Void),
+    (0x8008_2BE0, bg_scene_layer_draw_tile_window_adapter, HandKind::Void),
+    (0x8008_1960, actor_state_pair_rescore_collision_camera_adapter, HandKind::Pair),
+    (0x8009_3320, stage_effect_entry_pool_adapter, HandKind::Word),
+    (0x800E_45C0, get_water_switch_flag_bit_800e45c0_adapter, HandKind::Pair),
+    (0x8010_7050, text_writer_print_adapter, HandKind::Void),
+    (0x8010_7170, text_writer_calc_rect_adapter, HandKind::Void),
+    (0x8015_F730, os_report_8015f730_adapter, HandKind::Void),
+    (0x8018_19C0, material_reserve_gx_mem_adapter, HandKind::Void),
+    (0x8018_45A0, pane_get_vtx_pos_adapter, HandKind::Pair),
+    (0x801A_B2F0, insert_alarm_adapter, HandKind::Void),
+    (0x801A_B540, set_alarm_adapter, HandKind::Void),
+    (0x801B_5FB0, get_time_adapter, HandKind::Pair),
+    (0x801B_6020, get_time_with_delta_adapter, HandKind::Pair),
+    (0x801B_6080, os_ticks_to_calendar_time_adapter, HandKind::Void),
+    (0x801B_D0E0, set_vertical_regs_adapter, HandKind::Void),
+    (0x801C_0F20, c_mtx_light_frustum_adapter, HandKind::Void),
+    (0x801C_6FA0, gx_init_tex_obj_ci_adapter, HandKind::Void),
+    (0x801C_7260, gx_get_tex_obj_lod_all_adapter, HandKind::Void),
+    (0x801D_1D20, dvd_low_get_no_disc_open_partition_params_801d1d20_adapter, HandKind::Word),
+    (0x801E_E9A0, usb_log_adapter, HandKind::Void),
+    (0x801E_EA50, usb_err_adapter, HandKind::Void),
+    (0x801E_F8B0, ctrl_msg_int_adapter, HandKind::Void),
+    (0x801E_FE60, iusb_write_ctrl_msg_async_adapter, HandKind::Void),
+    (0x801F_9C50, log_msg_adapter, HandKind::Void),
+    (0x8020_4C2C, btm_inq_db_first_adapter, HandKind::Pair),
+    (0x8020_4CE4, btm_inq_db_next_adapter, HandKind::Pair),
+    (0x8022_6D50, isfs_get_attr_async_adapter, HandKind::Word),
+    (0x8025_93E0, nw4r_g3d_scn_root_ct_adapter, HandKind::Word),
+    (0x8025_C030, nw4r_g3d_scn_mdl_simple_ct_adapter, HandKind::Word),
+    (0x8029_0CF0, nw4r_ef_cross_check_adapter, HandKind::Word),
+    (0x8029_1100, nw4r_ef_calc_post_field_adapter, HandKind::Word),
+    (0x802A_0E00, nw4r_math_mtx34_ctor_802a0e00_adapter, HandKind::Void),
+    (0x802A_64B0, nw4r_ef_draw_smooth_stripe_strategy_calc_vertex_adapter, HandKind::Void),
+    (0x802A_C340, nw4r_lyt_pane_get_vtx_pos_adapter, HandKind::Pair),
+    (0x802B_2C70, nw4r_lyt_material_reserve_gx_mem_adapter, HandKind::Void),
+    (0x802B_8150, arc_object_load_member_adapter, HandKind::Word),
+    (0x802B_E580, egg_matrix34f_ctor_adapter, HandKind::Void),
+    (0x802D_DAA0, ull2dec_adapter, HandKind::Void),
+    (0x802D_FCB4, longlong2str_802dfcb4_adapter, HandKind::Word),
+    (0x802E_16E8, snprintf_adapter, HandKind::Word),
+    (0x802E_17DC, sprintf_adapter, HandKind::Word),
 ];
 
 /// Bodies never switched in, with the listing/run evidence for each group:
@@ -17234,6 +18136,11 @@ pub fn all_bodies() -> Vec<TableBody> {
         generated_untabled::Kind::Void => BodyKind::Void,
         generated_untabled::Kind::Float => BodyKind::Float,
     };
+    let extra = |k: generated_extra::Kind| match k {
+        generated_extra::Kind::Word => BodyKind::Word,
+        generated_extra::Kind::Void => BodyKind::Void,
+        generated_extra::Kind::Float => BodyKind::Float,
+    };
     let hand = |k: HandKind| match k {
         HandKind::Word => BodyKind::Word,
         HandKind::Void => BodyKind::Void,
@@ -17245,6 +18152,9 @@ pub fn all_bodies() -> Vec<TableBody> {
     for &(addr, body, kind) in generated::BODIES {
         put(addr, body, tabled(kind));
     }
+    for &(addr, body, kind) in generated_extra::BODIES {
+        put(addr, body, extra(kind));
+    }
     for &(addr, body, kind) in generated_untabled::BODIES {
         put(addr, body, untabled(kind));
     }
@@ -17253,6 +18163,9 @@ pub fn all_bodies() -> Vec<TableBody> {
     }
     for &(addr, _, _, body, kind) in generated::REL_BODIES {
         put(addr, body, tabled(kind));
+    }
+    for &(addr, _, _, body, kind) in generated_extra::REL_BODIES {
+        put(addr, body, extra(kind));
     }
     for &(addr, _, _, body, kind) in generated_untabled::REL_BODIES {
         put(addr, body, untabled(kind));
@@ -17272,10 +18185,6 @@ const DIRECT_ORIGINAL: &[u32] = &[
     // Switches to another thread from an interrupt handler's frame, which
     // then never returns.
     0x801B_50D0,
-    // Fault or run away when run live, though lockstep passes them; not yet
-    // diagnosed: the stream mount switch, two archive helpers (one a square
-    // root), the game key read and the LZ decompressor.
-    0x802B_A710, 0x802B_91D0, 0x802B_E470, 0x800B_5C60, 0x801D_6B60,
     // These sleep until a later field on every call or nearly so, and the
     // host gets a field back only when the outermost body returns:
     // OSReceiveMessage, OSSleepThread, VIWaitForRetrace, GXDrawDone, the
@@ -17383,6 +18292,17 @@ pub fn install(system: &mut System) {
             }
         }
     }
+    // Extra standard-EABI bodies across semantic `src/` modules not covered by
+    // `generated.rs` or `generated_untabled.rs`.
+    for &(addr, body, kind) in generated_extra::BODIES {
+        if (all || GATED.contains(&addr)) && !EXCLUDED.contains(&addr) && !skipped(addr) && (GATED.contains(&addr) || in_range(addr)) {
+            match kind {
+                generated_extra::Kind::Word => system.register_native(addr, body),
+                generated_extra::Kind::Void => system.register_native_void(addr, body),
+                generated_extra::Kind::Float => system.register_native_float(addr, body),
+            }
+        }
+    }
     // Phase 1.5 untabled bodies (`src/subsystems/`). Unlike the tabled
     // bodies above they are NOT registered by default: only the `GATED`
     // ones (plus any in an explicit `NSMBW_RUST_BODIES_ALL=1` run), minus
@@ -17423,6 +18343,16 @@ pub fn install(system: &mut System) {
                 generated::Kind::Word => 0,
                 generated::Kind::Void => 1,
                 generated::Kind::Float => 2,
+            };
+            system.register_native_rel(hle_os::RelAddress { module, section: 1, offset }, body, kind);
+        }
+    }
+    for &(placeholder, module, offset, body, kind) in generated_extra::REL_BODIES {
+        if !EXCLUDED.contains(&placeholder) && !skipped(placeholder) && wanted(placeholder) && (all || in_range(placeholder)) {
+            let kind = match kind {
+                generated_extra::Kind::Word => 0,
+                generated_extra::Kind::Void => 1,
+                generated_extra::Kind::Float => 2,
             };
             system.register_native_rel(hle_os::RelAddress { module, section: 1, offset }, body, kind);
         }

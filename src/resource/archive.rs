@@ -48583,6 +48583,9 @@ const G_RENDER_FLAGS_5B38_F240: usize = SDA_BASE - 0x5B38;
 const SDA2_F_3CD8_F240: usize = SDA2_BASE - 0x3CD8;
 /// `r2 - 0x3CD4` -> `0x8042F3AC`: `1.0f`, upper clamp of [`lerp_fog_records_to_dest_802c6230`].
 const SDA2_F_3CD4_F240: usize = SDA2_BASE - 0x3CD4;
+/// `r2 - 0x3CE8` -> `0x8042F398`: `0.5f`, half-scale factor when `mask != 0` in
+/// [`render_object_mode_update_802c5760`].
+const SDA2_F_3CE8_F240: usize = SDA2_BASE - 0x3CE8;
 /// `r2 - 0x3CEC` -> `0x8042F394`: `1.0f`, the unused third float argument of
 /// the projection block call in [`render_object_mode_update_802c5760`].
 const SDA2_F_3CEC_F240: usize = SDA2_BASE - 0x3CEC;
@@ -48896,7 +48899,8 @@ pub unsafe fn render_object_mode_update_802c5760(this: usize, mode: u32) {
         0 => {
             ArcUnk802c5760::at(this).set_unk_2c(state_word);
             if viewport_one && (ArcUnk802c5760::at(this).unk_18() & 0x0002) == 0 {
-                platform::write_u32(G_802C7A90_STATE_D, state_word & 0x7FFF_FFFE);
+                // 0x802C57E4: rlwinm r0,r0,0,31,29 clears PPC bit 30 (value bit 1, 0x2).
+                platform::write_u32(G_802C7A90_STATE_D, state_word & !0x0000_0002);
             }
         }
         1 => {
@@ -49049,8 +49053,8 @@ pub unsafe fn render_object_mode_update_802c5760(this: usize, mode: u32) {
                     let mask = ArcUnk802c5760::at(this).unk_18() & 0x0001;
                     let mut width = fctiwz_low16_f240(ArcUnk802c5760Geometry::at(geometry).unk_8());
                     let mut height = fctiwz_low16_f240(ArcUnk802c5760Geometry::at(geometry).unk_c());
-                    if mask == 0 {
-                        let scale = platform::read_f32(SDA2_F_3CEC_F240);
+                    if mask != 0 {
+                        let scale = platform::read_f32(SDA2_F_3CE8_F240);
                         width = ArcUnk802c5760Geometry::at(geometry).unk_8() * scale;
                         height = ArcUnk802c5760Geometry::at(geometry).unk_c() * scale;
                     }
@@ -49061,7 +49065,7 @@ pub unsafe fn render_object_mode_update_802c5760(this: usize, mode: u32) {
                         1,
                     ) as usize;
 
-                    if platform::read_u16(G_RENDER_FLAGS_5B38_F240) & 0x0008 != 0 {
+                    if platform::read_u16(G_RENDER_FLAGS_5B38_F240) & 0x0008 == 0 {
                         if viewport_one {
                             if ArcUnk802c5760::at(this).unk_18() & 0x0002 == 0 {
                                 let colour = ArcUnk802c5760::at(this).unk_1a();
@@ -49092,7 +49096,7 @@ pub unsafe fn render_object_mode_update_802c5760(this: usize, mode: u32) {
                         platform::call0(FN_802D2F10_220A);
                     }
 
-                    if viewport_one
+                    if !viewport_one
                         && ArcUnk802c5760::at(this).unk_18() & 0x0020 == 0
                     {
                         vcall_f32_pair_a(
@@ -50263,7 +50267,7 @@ pub unsafe fn row_table_rebuild_and_flush_states_802c86f0(this: usize, transform
 /// high - the three masks, the gate and the reload are literal.
 pub unsafe fn row_table_clear_update_flags_802c8810(this: usize) {
     let flags = ArcUnk802c8620::at(this).unk_1e();
-    if flags & 0x0008 == 0 && flags & 0x0004 == 0 {
+    if flags & 0x0008 != 0 && flags & 0x0004 != 0 {
         ArcUnk802c8620::at(this).set_unk_1e(flags & !0x0010);
     }
 
@@ -58515,9 +58519,9 @@ pub unsafe fn pool_free_block_coalesce_802d98b0(pool: usize, payload: usize) {
 /// # Confidence
 /// high - four instructions, no branch.
 pub unsafe fn advance_word8_by_one_unit_802d9be0(_this: usize, record: usize) -> u32 {
-    let value = ArcUnk802d01b0Record::at(record).unk_8().wrapping_add(0x1_0000);
-    ArcUnk802d01b0Record::at(record).set_unk_8(value);
-    value
+    let old = ArcUnk802d01b0Record::at(record).unk_8();
+    ArcUnk802d01b0Record::at(record).set_unk_8(old.wrapping_add(0x1_0000));
+    old
 }
 
 // ---------------------------------------------------------------------------
@@ -58554,9 +58558,9 @@ pub unsafe fn advance_word8_by_one_unit_802d9be0(_this: usize, record: usize) ->
 /// # Confidence
 /// high - four instructions, no branch.
 pub unsafe fn advance_word8_by_one_unit_802d9d50(_this: usize, record: usize) -> u32 {
-    let value = ArcUnk802d01b0Record::at(record).unk_8().wrapping_add(0x1_0000);
-    ArcUnk802d01b0Record::at(record).set_unk_8(value);
-    value
+    let old = ArcUnk802d01b0Record::at(record).unk_8();
+    ArcUnk802d01b0Record::at(record).set_unk_8(old.wrapping_add(0x1_0000));
+    old
 }
 
 // ---------------------------------------------------------------------------
@@ -58593,9 +58597,9 @@ pub unsafe fn advance_word8_by_one_unit_802d9d50(_this: usize, record: usize) ->
 /// # Confidence
 /// high - four instructions, no branch.
 pub unsafe fn advance_word8_by_one_unit_802d9ec0(_this: usize, record: usize) -> u32 {
-    let value = ArcUnk802d01b0Record::at(record).unk_8().wrapping_add(0x1_0000);
-    ArcUnk802d01b0Record::at(record).set_unk_8(value);
-    value
+    let old = ArcUnk802d01b0Record::at(record).unk_8();
+    ArcUnk802d01b0Record::at(record).set_unk_8(old.wrapping_add(0x1_0000));
+    old
 }
 
 // ---------------------------------------------------------------------------
@@ -58633,9 +58637,9 @@ pub unsafe fn advance_word8_by_one_unit_802d9ec0(_this: usize, record: usize) ->
 /// # Confidence
 /// high - four instructions, no branch.
 pub unsafe fn advance_word8_by_one_unit_802da030(_this: usize, record: usize) -> u32 {
-    let value = ArcUnk802d01b0Record::at(record).unk_8().wrapping_add(0x1_0000);
-    ArcUnk802d01b0Record::at(record).set_unk_8(value);
-    value
+    let old = ArcUnk802d01b0Record::at(record).unk_8();
+    ArcUnk802d01b0Record::at(record).set_unk_8(old.wrapping_add(0x1_0000));
+    old
 }
 
 // ---------------------------------------------------------------------------
@@ -59295,14 +59299,15 @@ pub unsafe fn calc_effect_nodes_by_flags_80285e40(this: usize, flags: u32) {
 /// # Confidence
 /// high for the guard bit, the target load, the slot and the tail call; medium
 /// for the "inactive" reading of the flag.
-pub unsafe fn forward_to_target_if_flag2_80286270(this: usize, _param: u32) -> u32 {
-    if ArcUnk80275630::at(this).unk_50() & 0x02 == 0 {
+pub unsafe fn forward_to_target_if_flag2_80286270(this: usize, param: u32) -> u32 {
+    // 0x8028627c: rlwinm. r0,r0,0,30,30; bnelr (return early when bit 0x02 is set)
+    if ArcUnk80275630::at(this).unk_50() & 0x02 != 0 {
         return this as u32;
     }
     let target = ArcUnk80275630::at(this).unk_9c() as usize;
     let vtable = platform::read_u32(target) as usize;
     let method = ArcUnk80286270VtableView::at(vtable).unk_10() as usize;
-    platform::call2(method, target as u32, this as u32)
+    platform::call4(method, target as u32, this as u32, param, this as u32)
 }
 
 // ---------------------------------------------------------------------------
@@ -60014,12 +60019,14 @@ unsafe fn release_record_d259(owner: usize, record: usize) -> u32 {
 /// the count reaches zero and the state is `2`, unlink it from the owner's
 /// `+0x38`/`+0x44` lists, store state `3` and return `1`.
 unsafe fn release_handle_d259(owner: usize, handle: usize) -> u32 {
-    let live = ArcUnkReleaseHandleD259Handle::at(handle).unk_10().wrapping_sub(1);
-    ArcUnkReleaseHandleD259Handle::at(handle).set_unk_10(live);
-    if live == 0 && ArcUnkReleaseHandleD259Handle::at(handle).unk_c() == 2 {
-        let vtable = ArcUnkReleaseHandleD259Handle::at(handle).unk_1c() as usize;
+    // 0x802928ac: lwz r5, 0xc8(r4) -> decrement parent's +0x10 and check parent's +0x0c == 2
+    let parent = ArcUnk80275630::at(handle).unk_c8() as usize;
+    let live = ArcUnkReleaseHandleD259Handle::at(parent).unk_10().wrapping_sub(1);
+    ArcUnkReleaseHandleD259Handle::at(parent).set_unk_10(live);
+    if live == 0 && ArcUnkReleaseHandleD259Handle::at(parent).unk_c() == 2 {
+        let vtable = ArcUnkReleaseHandleD259Handle::at(parent).unk_1c() as usize;
         let method = ArcUnkReleaseHandleD259VtableView::at(vtable).unk_8() as usize;
-        platform::call1(method, handle as u32);
+        platform::call1(method, parent as u32);
     }
 
     platform::call2(FN_80228F80_D259, (owner + 0x38) as u32, handle as u32);
@@ -60231,7 +60238,7 @@ pub unsafe fn emitter_recompute_scale_and_rotation_80288c50(this: usize) {
 /// high - the entry is three instructions and the shared tail is literal.
 pub unsafe fn forward_to_release_handle_d259_802919f0(this: usize) -> u32 {
     let handle = ArcUnk80275630::at(this).unk_c8() as usize;
-    release_handle_d259(this, handle)
+    release_handle_d259(handle, this)
 }
 
 /// Empty virtual slot `+0x04` of the table based at `0x803509A0`.
@@ -64273,9 +64280,13 @@ pub unsafe fn anim_target_apply_child_tracks_a_802b5620(this: usize, index: u32,
                         ArcUnk802b5110Key::at(key).unk_4() as u32,
                         frame,
                     ) + platform::read_f32(D281_F_HALF);
-                    // observed: `psq_st` writes the single to the scratch word,
-                    // then `lbz` takes its most significant byte.
-                    let byte = (value.to_bits() >> 24) as u8;
+                    // observed 0x802B578C: `psq_st f0,0(r31),1,2` (GQR2 = U8)
+                    // quantizes the float to an unsigned byte in 0..=255.
+                    let byte = if value.is_nan() {
+                        0u8
+                    } else {
+                        value.clamp(0.0, 255.0) as u8
+                    };
                     virtual2_105(
                         target,
                         0x30,
@@ -64352,10 +64363,14 @@ pub unsafe fn anim_target_apply_child_tracks_b_802b5800(this: usize, index: u32,
                         ArcUnk802b5110Key::at(key).unk_4() as u32,
                         frame,
                     ) + platform::read_f32(D281_F_HALF);
-                    // observed: `psq_st` + `lha` take the signed high halfword;
-                    // the `-1024` pre-load is dead and the store clamps at 1023.
-                    let high = ((value.to_bits() >> 16) as u16) as i16;
-                    let clamped = if high > 1023 { 1023 } else { high as i32 };
+                    // observed 0x802B58D0..0x802B5904: `psq_st f0,0(r31),1,5`
+                    // (GQR5 = S16) quantizes to i16, then clamps to -1024..=1023.
+                    let high = if value.is_nan() {
+                        0i32
+                    } else {
+                        value.clamp(-32768.0, 32767.0) as i32
+                    };
+                    let clamped = high.clamp(-1024, 1023);
                     platform::call3(
                         D281_FN_802B3940,
                         target as u32,
@@ -66133,9 +66148,8 @@ pub unsafe fn layout_material_bind_gx_state_802b3b00(this: usize, flag: u32, alp
     platform::call1(B292_FN_801C6AC0, 1);
 
     if (packed >> 8) & 1 != 0 {
-        // observed 0x802B3B6C/0x802B3B74/0x802B3B7C: the count group is added with
-        // stride 1 (`add r6,r6,r5`), not scaled by 4.
-        let record = base + count_18 * 0x14 + count_14 + state_count * 0x1C;
+        // observed 0x802B3B58: `rlwinm r6,r4,14,26,29` scales `count_14` by 4.
+        let record = base + count_18 * 0x14 + count_14 * 4 + state_count * 0x1C;
         let first = ArcUnk802b3b00RecordArr::at(record as usize).unk_0();
         let second = ArcUnk802b3b00RecordArr::at(record as usize).unk_1();
         let _ = platform::call7(B292_FN_801C6AF0, 0, 0, 0, first as u32, 0, 0, 2);
@@ -66143,7 +66157,7 @@ pub unsafe fn layout_material_bind_gx_state_802b3b00(this: usize, flag: u32, alp
         if first != 1 && second != 1 {
             predicate = 0;
         }
-        pattern = u32::from(first == 0 && second == 0);
+        pattern = u32::from(first == 0 || second == 0);
     } else {
         let _ = platform::call7(B292_FN_801C6AF0, 4, 0, 0, 1, 0, 0, 2);
     }
@@ -66155,9 +66169,9 @@ pub unsafe fn layout_material_bind_gx_state_802b3b00(this: usize, flag: u32, alp
         if (packed >> 7) & 1 != 0 {
             let record = base
                 + count_18 * 0x14
-                + count_14
+                + count_14 * 4
                 + state_count * 0x1C
-                + bit_8;
+                + bit_8 * 4;
             *track = ArcUnk802b3b00Record::at(record as usize).unk_0();
         }
         let mut colour = crate::platform::GuestLocal::<u32>::new( 0u32);
@@ -66732,7 +66746,7 @@ pub unsafe fn layout_walk_children_call_slot20_802b4960(this: usize) {
 /// # Confidence
 /// high - the thunk and the inlined 0x802B62A0 walk are literal.
 pub unsafe fn layout_ring_find_by_key_802b4a20(this: usize, key: u32) -> u32 {
-    let sentinel = this + 0x04;
+    let sentinel = this + 0x08;
     let mut node = ArcUnk802b4a20Sentinel::at(sentinel).unk_0() as usize;
     while node != sentinel {
         if ArcUnk802b4a20Node::at(node).unk_8() == key {
@@ -66768,7 +66782,7 @@ pub unsafe fn layout_ring_find_by_key_802b4a20(this: usize, key: u32) -> u32 {
 /// high - the thunk and the inlined 0x802B62E0 walk are literal.
 pub unsafe fn layout_ring_find_by_descriptor_key_802b4a30(this: usize, descriptor: usize) -> u32 {
     let target = ArcUnk802b4a20Descriptor::at(descriptor).unk_4();
-    let sentinel = this + 0x04;
+    let sentinel = this + 0x08;
     let mut node = ArcUnk802b4a20Sentinel::at(sentinel).unk_0() as usize;
     while node != sentinel {
         let child = ArcUnk802b4a20Node::at(node).unk_8() as usize;

@@ -4566,7 +4566,7 @@ pub unsafe fn noop_800452d4() {}
 pub unsafe fn set_facing_motion_80042b40(this: u32) -> u32 {
     let obj80042_b40 = Obj80042B40::at(this as usize);
     let flags = obj80042_b40.unk_4();
-    let facing = (flags >> 17) & 7;
+    let facing = (flags >> 20) & 7;
     if facing >= 4 {
         obj80042_b40.set_unk_3d8(1);
         let object = this.wrapping_add(0x394);
@@ -4574,7 +4574,7 @@ pub unsafe fn set_facing_motion_80042b40(this: u32) -> u32 {
         let change = read_u32(vtable + crate::game::vslot::S_STATE_MGR_CHANGE_STATE) as usize;
         platform::call2(change, object, 0x8035_414C);
     } else {
-        let step = ((flags >> 12) & 0xF) + 1;
+        let step = ((flags >> 16) & 0xF) + 1;
         let amount = platform::fmuls(0.125, f64::from(step));
         let x = obj80042_b40.unk_ac();
         let y = obj80042_b40.unk_b0();
@@ -4589,7 +4589,7 @@ pub unsafe fn set_facing_motion_80042b40(this: u32) -> u32 {
         };
         obj80042_b40.set_unk_e8(dx);
         obj80042_b40.set_unk_ec(dy);
-        obj80042_b40.set_unk_3d9(((flags >> 28) & 0xF) as u8);
+        obj80042_b40.set_unk_3d9(((flags >> 4) & 0xF) as u8);
         let name = if flags & 0x100 != 0 {
             0x8035_40CC
         } else {

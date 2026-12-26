@@ -19918,10 +19918,9 @@ pub unsafe fn forward_to_80278ad0_802755b0(this: usize, a: u32, b: u32, c: u32, 
 /// high - the spill, both register moves and the `mtctr`/`bcctr` sequence are
 /// literal.
 pub unsafe fn forward_to_vslot14_802755d0(this: usize, a: u32, b: u32, c: u8, d: u32) {
-    let mut flag = c;
+    let flag = platform::GuestLocal::new(c);
     let method = platform::read_u32(platform::read_u32(this) as usize + 0x14) as usize;
-    let call = crate::platform::guest_fn!(method, fn(u32, u32, u32, u32, *mut u8));
-    call(this as u32, a, b, d, &mut flag);
+    platform::call5(method, this as u32, a, b, d, flag.as_ptr() as u32);
 }
 
 /// Tail-calls `+0x28` of the sub-object's vtable from slot 2.

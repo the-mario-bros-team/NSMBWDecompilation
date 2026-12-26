@@ -420,7 +420,7 @@ unsafe fn report_unknown(format: usize, reloc_type: u8) {
 ///
 /// # Safety
 /// No memory access.
-unsafe fn os_notify_link() {}
+pub unsafe fn os_notify_link() {}
 
 /// Empty hook called by [`os_unlink`] after the relocation undo pass.
 ///
@@ -433,7 +433,7 @@ unsafe fn os_notify_link() {}
 ///
 /// # Safety
 /// No memory access.
-unsafe fn os_notify_unlink() {}
+pub unsafe fn os_notify_unlink() {}
 
 /// Empty hook called when [`relocate`] or [`undo`] finds a matching import.
 ///
@@ -447,7 +447,7 @@ unsafe fn os_notify_unlink() {}
 ///
 /// # Safety
 /// No memory access.
-unsafe fn os_notify_pre_link() {}
+pub unsafe fn os_notify_pre_link() {}
 
 /// Empty hook called when a relocation stream reaches `R_DOLPHIN_END`.
 ///
@@ -460,7 +460,7 @@ unsafe fn os_notify_pre_link() {}
 ///
 /// # Safety
 /// No memory access.
-unsafe fn os_notify_post_link() {}
+pub unsafe fn os_notify_post_link() {}
 
 // ---------------------------------------------------------------------------
 // String table

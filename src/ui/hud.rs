@@ -4140,7 +4140,7 @@ pub unsafe fn hash_b29_e855_b_0_cd80100(this: usize, info: usize, count: i32, ar
     let flags = if en_block_main.move_dir() == 2 {
         platform::write_f32(
             position_ptr + 4,
-            body.pos().y() + platform::read_f32(W203_F32_RAISE),
+            platform::read_f32(position_ptr + 4) + platform::read_f32(W203_F32_RAISE),
         );
         if count != 0 {
             0x0B00_0000
@@ -4150,7 +4150,7 @@ pub unsafe fn hash_b29_e855_b_0_cd80100(this: usize, info: usize, count: i32, ar
     } else {
         platform::write_f32(
             position_ptr + 4,
-            body.pos().y() - platform::read_f32(W203_F32_LOWER),
+            platform::read_f32(position_ptr + 4) - platform::read_f32(W203_F32_LOWER),
         );
         if count != 0 {
             0x0C00_0000
@@ -11624,10 +11624,10 @@ pub unsafe fn step_phase2_publish_position_countdown_80038670(this: usize, phase
             }
 
             let counter = shell_actor.unk_7b4() as i32;
-            if counter >= 0 {
+            if counter > 0 {
                 let next = counter - 1;
                 shell_actor.set_unk_7b4(next as u32);
-                if next <= 0 {
+                if next == 0 {
                     let holder = platform::call1(
                         FN_80162D00_A,
                         shell_actor.unk_7b0(),

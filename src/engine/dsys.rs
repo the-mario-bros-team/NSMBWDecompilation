@@ -23482,7 +23482,7 @@ pub unsafe fn find_payload_by_index_800f9be0(kind: u32, index: u32) -> u32 {
         if payload == 0 {
             return 0;
         }
-        if (payload_view.unk_4() & 0xFF) == index {
+        if ((payload_view.unk_4() >> 8) & 0xFF) == index {
             return payload;
         }
         previous = payload;
@@ -33865,7 +33865,7 @@ pub unsafe fn pre_execute_save_pos_800f2850(this: usize) -> u32 {
         return 0;
     }
 
-    let session = platform::read_u32(G_SESSION_54E0_B) as usize;
+    let session = platform::read_u32(SDA_BASE - 0x5704) as usize;
     let session_view = DaWmPlayer::at(session);
     if session_view.unk_394() != 0 {
         let kind = d_wm_actor.as_d_base_actor().as_d_base().as_f_base().profile_name();
@@ -33936,7 +33936,7 @@ pub unsafe fn pre_draw_save_pos_800f2910(this: usize) -> u32 {
         }
     }
 
-    let session = platform::read_u32(G_SESSION_54E0_B) as usize;
+    let session = platform::read_u32(SDA_BASE - 0x5704) as usize;
     let session_view = DaWmPlayer::at(session);
     if session_view.unk_394() != 0 {
         let kind = d_wm_actor.as_d_base_actor().as_d_base().as_f_base().profile_name();

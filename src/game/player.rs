@@ -12870,7 +12870,7 @@ pub(crate) const NEAREST_BEST_INIT_A228: f32 = 1.0e9;
 /// high - the loop, both guards, the two period shifts, the metric and the
 /// stores are literal; the "angle" reading comes from the shared period word
 /// and from the wrapper's own use of it.
-pub unsafe fn find_nearest_player_wrapped_x_80064880(out: *mut f32, origin: *const f32) -> u32 {
+pub unsafe fn find_nearest_player_wrapped_x_80064880(out: usize, origin: usize) -> u32 {
     let world = platform::read_u32(W97_EFFECT_POS_80429DD0) as usize;
     let period = DBg::at(world).max_screen_width();
     let wrap = crate::platform::guest_fn!(FN_80101AA0_D, fn(u32, f32) -> f32);

@@ -1512,6 +1512,17 @@ pub unsafe fn arc_build_dir_path(
     out: usize,
     cap: u32,
 ) -> u32 {
+    arc_build_dir_path_depth(handle, directory, out, cap, 0)
+}
+
+unsafe fn arc_build_dir_path_depth(
+    handle: usize,
+    directory: u32,
+    out: usize,
+    cap: u32,
+    depth: u32,
+) -> u32 {
+    assert!(depth < 64, "arc_build_dir_path exceeded max U8 directory depth (cyclic parent)");
     let nodes = platform::read_u32(handle + ARC_NODES) as usize;
     let strings = platform::read_u32(handle + ARC_STRINGS) as usize;
     if directory == 0 {
@@ -1531,11 +1542,12 @@ pub unsafe fn arc_build_dir_path(
         if grand_index != 0 {
             let grand = nodes + grand_index as usize * U8_NODE_SIZE;
             let grand_name = strings + (platform::read_u32(grand) & U8_NAME_MASK) as usize;
-            len = arc_build_dir_path(
+            len = arc_build_dir_path_depth(
                 handle,
                 platform::read_u32(grand + U8_NODE_DATA_OR_PARENT),
                 out,
                 cap,
+                depth + 1,
             );
             if len != cap {
                 len = arc_append_component(out, len, cap, grand_name);

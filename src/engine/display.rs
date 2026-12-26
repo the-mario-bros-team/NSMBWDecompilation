@@ -27368,7 +27368,7 @@ pub unsafe fn init_display_state_80157a30(this: usize) -> u32 {
                 state,
                 index as u32,
             ) & 0xFF)
-                == 0;
+                != 0;
         }
         if bind {
             let pair = this + index * 8;
@@ -27406,7 +27406,7 @@ pub unsafe fn init_display_state_80157a30(this: usize) -> u32 {
         write_float(this, destination + 8, read_float(owner, 0x34));
     }
 
-    let receiver = platform::call1(C293_FN_80158100, this as u32);
+    let _ = platform::call1(C293_FN_80158100, this as u32);
 
     write_byte(this, 0x449, 0);
     write_byte(this, 0x44A, 0);
@@ -27421,11 +27421,12 @@ pub unsafe fn init_display_state_80157a30(this: usize) -> u32 {
     write_byte(this, 0x450, 0);
     write_byte(this, 0x451, 0);
 
-    // observed: the callee leaves `r3 = this + 0x70`, and this tail call reuses
-    // it as the receiver while the entry still comes from `*(this + 0x78)`.
+    // observed: the PPC callee leaves `r3 = this + 0x70`, which the tail call
+    // passes as the receiver to `(*(this + 0x78))->+0x10`. Because the Rust
+    // body for `0x80158100` is void, compute `this + 0x70` explicitly.
     let vtable = read_word(this, 0x78) as usize;
     let entry = read_word(vtable, 0x10) as usize;
-    let _ = platform::call1(entry, receiver);
+    let _ = platform::call1(entry, (this + 0x70) as u32);
     1
 }
 

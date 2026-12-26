@@ -28572,7 +28572,8 @@ pub unsafe fn cx_read_uncomp_rl(state: usize, input: usize, length: u32) -> i32 
                 platform::write_u8(state + 0x0F, 0);
             }
             remaining = remaining.wrapping_sub(1);
-            if remaining == 0 && platform::read_u8(state + 0x0F) != 0 {
+            bits = platform::read_u8(state + 0x0F);
+            if remaining == 0 && bits != 0 {
                 break;
             }
         }
@@ -28731,7 +28732,8 @@ pub unsafe fn cx_read_uncomp_lz(state: usize, input: usize, length: u32) -> i32 
                 CxUncompContext801d6850::at(state).set_unk_13(0);
             }
             remaining = remaining.wrapping_sub(1);
-            if remaining == 0 && CxUncompContext801d6850::at(state).unk_13() != 0 {
+            bits = CxUncompContext801d6850::at(state).unk_13();
+            if remaining == 0 && bits != 0 {
                 break;
             }
         }

@@ -29758,14 +29758,14 @@ pub unsafe fn decode_status_report_801e6d10(channel: u32, report: usize, out: us
     WPADControlBlock::at(control).set_unk_84e(0);
     platform::write_u8(
         control + WPADControlBlock::OFFSET_UNK_84F,
-        (platform::read_u8(report + 5) >> 4) & 0x0F,
+        platform::read_u8(report + 5) & 0xF0,
     );
     platform::write_u32(
         control + WPADControlBlock::OFFSET_UNK_848,
-        ((platform::read_u8(report + 1) >> 6) & 1) as u32,
+        ((platform::read_u8(report + 1) >> 7) & 1) as u32,
     );
-    WPADControlBlock::at(control).set_unk_838(((status >> 2) & 1) as u32);
-    WPADControlBlock::at(control).set_unk_83c(((status >> 1) & 1) as u32);
+    WPADControlBlock::at(control).set_unk_838(((status >> 3) & 1) as u32);
+    WPADControlBlock::at(control).set_unk_83c(((status >> 2) & 1) as u32);
 
     // observed: with extension kind `3` already latched the code byte is
     // ignored and the previously classified kind is copied through.
@@ -30070,7 +30070,7 @@ pub unsafe fn decode_accel_report_801e82d0(channel: u32, report: usize, out: usi
     let buttons = ((platform::read_u8(report + 2) as u16) << 8) | b1 as u16;
     platform::write_u16(out, buttons & 0x9F1F);
     KpadStatus801e6d10::at(out).set_unk_28((WPADControlBlock::at(control).unk_8c1()) as i8);
-    KpadStatus801e6d10::at(out).set_unk_29(if WPADControlBlock::at(control).data_format() < 1 {
+    KpadStatus801e6d10::at(out).set_unk_29(if WPADControlBlock::at(control).data_format() <= 1 {
             0
         } else {
             0xFC

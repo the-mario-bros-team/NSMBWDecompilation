@@ -24510,7 +24510,7 @@ pub unsafe fn get_unk_38d_ptr_8001d200(this: usize) -> usize {
 ///
 /// # Confidence
 /// high - both loads, both stores and the argument order are literal.
-pub unsafe fn get_vec2_784_800aed20(out: *mut f32, this: usize) {
+pub unsafe fn get_vec2_784_800aed20(out: usize, this: usize) {
     let vec_owner = AgVecOwner800aed20::at(this);
     write_f32(out as usize, vec_owner.unk_784());
     write_f32(out as usize + 4, vec_owner.unk_788());

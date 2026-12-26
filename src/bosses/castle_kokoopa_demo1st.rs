@@ -849,9 +849,16 @@ pub unsafe fn send_variant_id_value_8066dcf0(actor: usize) {
     let value = (clock as f32 - origin as f32) as i32;
 
     let index = (DaCastleKokoopaDemo1st::at(actor).variant() as u32) as usize;
-    // observed: the original indexes its seven-word stack array without a
-    // bounds check; callers only take this path for variants 0..6.
-    let sprite = *IDS.get_unchecked(index);
+    // observed: the original places the seven-word array on the guest stack and
+    // indexes it via `lwzx`; keep it in GuestLocal so out-of-range synthetic
+    // variants never fault the host process.
+    let ids = crate::platform::GuestLocal::new(IDS);
+    let sprite = if let Some(&id) = IDS.get(index) {
+        id
+    } else {
+        let addr = (ids.as_ptr() as u32).wrapping_add((index as u32).wrapping_mul(4)) as usize;
+        platform::read_u32(addr)
+    };
 
     let manager = platform::read_u32(0x8042_9D64) as usize;
     let function = ptr_at(ptr_at(manager) + 0x2C);

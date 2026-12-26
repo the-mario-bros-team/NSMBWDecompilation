@@ -6247,9 +6247,9 @@ pub(crate) unsafe fn interface_call_f32_1<R: crate::platform::GuestRet>(
 /// high - the record-set load, the index add, the `+0x09` byte and the sign
 /// extension are literal; only the "ownership" reading is `// inferred:` from
 /// [`open_item_window`]'s seven-entry loop.
-pub unsafe fn get_save_game_item_byte_9_800bb380(item: u32) -> i32 {
+pub unsafe fn get_save_game_item_byte_9_800bb380(_this: usize, item: u32) -> i32 {
     let records = abi_call2!(0x800E_0380, platform::read_u32(0x8042_A040), 0xFFFF_FFFF) as usize;
-    platform::read_u8(records + item as usize + 9) as i8 as i32
+    platform::read_u8(records.wrapping_add(item as usize).wrapping_add(9) as u32 as usize) as i8 as i32
 }
 
 /// Stores the rider distance at `+0x2528` and clears its `0x2C` channel.

@@ -831,7 +831,7 @@ pub unsafe fn drain_state_nodes_80c00180() {
 ///
 /// # Confidence
 /// high - empty function.
-pub(crate) unsafe fn noop_80c001e0() {}
+pub unsafe fn noop_80c001e0() {}
 
 // ---------------------------------------------------------------------------
 // Wave 3 shared helpers

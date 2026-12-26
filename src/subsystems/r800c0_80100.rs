@@ -10426,7 +10426,7 @@ pub unsafe fn update_ring_strip_800cb230(this: u32) {
             2.0,
             0.2,
         );
-        if result.abs() > platform::read_f32(0x8042_C970) {
+        if result.abs() <= platform::read_f32(0x8042_C970) {
             let current = obj800cb230.unk_64();
             let other = obj800cb230.unk_68();
             let value = platform::read_f32((this + 0x3C + index * 4) as usize);

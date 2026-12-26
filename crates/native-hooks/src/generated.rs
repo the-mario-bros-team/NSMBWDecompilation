@@ -101432,7 +101432,7 @@ unsafe fn n_80c4b870(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::bosses::wendy_tower::send_event_to_0x107_objects_80c4b870(gprs[3] as usize);
+        nsmbw::bosses::wendy_tower::send_event_to_0x107_objects_80c4b870(gprs[3] as usize, gprs[4] as usize);
         0
     })
 }

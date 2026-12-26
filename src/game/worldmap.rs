@@ -12729,9 +12729,9 @@ pub unsafe fn d_ac_py_create(this: usize) -> u32 {
     py.set_unk_14dc(item);
     let _ = vcall60_2(this, 0xE4, item, 1);
 
-    // observed: `rlwinm r4,r0,8,31,31` = bit 23 of the actor word.
+    // observed 0x80144DB8: `rlwinm r4,r0,8,31,31` = bit 24 of the actor word.
     let actor_word = fbase.params();
-    act.set_facing(((actor_word >> 23) & 1) as u8);
+    act.set_facing(((actor_word >> 24) & 1) as u8);
 
     // observed: slot `+0x444` returns a halfword stored at `+0x102`.
     let low = vcall60_0(this, 0x444);
@@ -12767,8 +12767,8 @@ pub unsafe fn d_ac_py_create(this: usize) -> u32 {
     d_ac_py_init_cc_data(this);
     d_ac_py_init_bc_data(this);
 
-    // observed: `rlwinm r4,r0,16,24,31` = `(actor_word >> 8) & 0xFF`.
-    let _ = vcall60_1(this, 0x270, (fbase.params() >> 8) & 0xFF);
+    // observed 0x80144EB4: `rlwinm r4,r0,16,24,31` = `(actor_word >> 16) & 0xFF`.
+    let _ = vcall60_1(this, 0x270, (fbase.params() >> 16) & 0xFF);
 
     d_ac_py_calc_model(this);
     let _ = platform::call3(
@@ -41047,13 +41047,13 @@ pub unsafe fn d_bg_gm_execute(this: usize) -> u32 {
     }
 
     if Rec80154f60Info::at(info).unk_120e() == 0
-        && platform::read_u32(W287_SDA_5478) == 1
+        && platform::read_u32(W287_SDA_5478) != 1
     {
         let record = Rec80154f60RecordBase::at(record_base).unk_c() as usize;
         if Rec80154f60Info::at(info).unk_1211() == RecDBgGmExecuteRecord::at(record).unk_10() {
             let state = bg_gm.unk_90114();
-            let not_ten = state.wrapping_sub(10) >= 5;
-            let not_seventeen = state.wrapping_sub(17) >= 6;
+            let not_ten = state.wrapping_sub(10) > 5;
+            let not_seventeen = state.wrapping_sub(17) > 6;
             if not_ten && not_seventeen {
                 let script = Rec80154f60Info::at(info).unk_120c();
                 let scene_byte = platform::read_u8(0x8031_5B9D);
@@ -41062,7 +41062,7 @@ pub unsafe fn d_bg_gm_execute(this: usize) -> u32 {
                 let skip_c = script == 7
                     && Rec80154f60Info::at(info).unk_120d() == 23
                     && Rec80154f60Info::at(info).unk_120e() == 3;
-                let small = scene_byte.wrapping_add(0xE0) < 2;
+                let small = scene_byte.wrapping_add(0xE0) <= 2;
                 if !skip_a
                     && !skip_b
                     && !skip_c
@@ -41078,7 +41078,7 @@ pub unsafe fn d_bg_gm_execute(this: usize) -> u32 {
                         bg_gm.set_unk_90114(8);
                         changed = 1;
                         bg_gm.set_unk_90110(read_f32(W287_F_ONE));
-                    } else if state == 8 && bg_gm.unk_90110() > read_f32(W287_F_ZERO)
+                    } else if state == 8 && bg_gm.unk_90110() <= read_f32(W287_F_ZERO)
                     {
                         bg_gm.set_unk_90114(0);
                     }
@@ -41251,7 +41251,7 @@ pub unsafe fn d_bg_gm_execute(this: usize) -> u32 {
 
     // Phase 6d: record the animation index, blend the overlay and keep the
     // +0x90114 state coherent.
-    let step = if anim < 2 {
+    let step = if anim <= 2 {
         read_f32(W287_F_002)
     } else if anim == 3 {
         read_f32(W287_F_005)
@@ -41260,7 +41260,7 @@ pub unsafe fn d_bg_gm_execute(this: usize) -> u32 {
     };
     bg_gm.set_unk_90118(anim as u8);
     let state = bg_gm.unk_90114();
-    if state.wrapping_sub(10) >= 5 && state.wrapping_sub(17) >= 6 {
+    if state.wrapping_sub(10) > 5 && state.wrapping_sub(17) > 6 {
         let target = if changed == 1 {
             read_f32(W287_F_ONE)
         } else {
@@ -41271,7 +41271,7 @@ pub unsafe fn d_bg_gm_execute(this: usize) -> u32 {
             target,
             read_f32(W287_F_HALF),
             step,
-            read_f32(W287_F_6),
+            read_f32(W287_F_0005),
         );
         if bg_gm.unk_90118() == 0
             && *overlay <= read_f32(W287_F_ZERO)
@@ -41284,7 +41284,7 @@ pub unsafe fn d_bg_gm_execute(this: usize) -> u32 {
     // Phase 6e: the 8 x 16 slide walk.
     let player_row = rider as usize * 0x2200;
     let mut left_hit_x = base_x;
-    let mut right_hit_x = base_y;
+    let mut right_hit_x = base_x;
     let mut left_bound_x = bg_gm.unk_8fe6c();
     let mut right_bound_x = bg_gm.unk_8fe70();
     let mut left_hit_y = base_y;
@@ -41300,8 +41300,8 @@ pub unsafe fn d_bg_gm_execute(this: usize) -> u32 {
         let mut col = 0u32;
         while col < 16 {
             let cell = 0x1078 + player_row + row as usize * 0x440 + col as usize * 0x44;
-            let record = WmWordCell::at(scene + Rec80154f60Scene::OFFSET_UNK_0 + cell).value() as usize + col as usize * 0x44;
-            if bg_gm.unk_90110() != read_f32(W287_F_ZERO) {
+            let record = scene + cell;
+            if platform::read_f32(record) != read_f32(W287_F_ZERO) {
                 let mut out_a = crate::platform::GuestLocal::<f32>::new( 0.0f32);
                 let mut out_b = crate::platform::GuestLocal::<f32>::new( 0.0f32);
                 if platform::call4(
@@ -41316,9 +41316,9 @@ pub unsafe fn d_bg_gm_execute(this: usize) -> u32 {
                     if (flags & 0x10) != 0 {
                         if left_seen == 0 {
                             let hit = -Rec80154f60Record::at(record).unk_10();
-                            left_hit_x = hit;
-                            let probe = (flags & 0x100) == 0 || *out_a > hit;
-                            if probe && base_x < hit {
+                            let probe = (flags & 0x100) != 0 || *out_a <= hit;
+                            if probe && base_x >= hit {
+                                left_hit_x = hit;
                                 left_bound_x = -Rec80154f60Record::at(record).unk_8();
                                 left_seen = 1;
                             }
@@ -41326,45 +41326,45 @@ pub unsafe fn d_bg_gm_execute(this: usize) -> u32 {
                     } else if right_seen == 0 {
                         let raw = -Rec80154f60Record::at(record).unk_14();
                         let hit = raw + dy;
-                        right_hit_x = hit;
-                        let probe = (flags & 0x200) == 0 || *out_b < raw;
-                        if probe && base_x > hit {
+                        let probe = (flags & 0x200) != 0 || *out_b >= raw;
+                        if probe && base_x <= hit {
+                            right_hit_x = hit;
                             right_bound_x = -Rec80154f60Record::at(record).unk_c();
                             right_seen = 1;
                         }
                     }
                 }
-                if Rec80154f60Record::at(record).unk_18() != read_f32(W287_F_ZERO) {
-                    let mut out_c = crate::platform::GuestLocal::<f32>::new( 0.0f32);
-                    let mut out_d = crate::platform::GuestLocal::<f32>::new( 0.0f32);
-                    if platform::call4(
-                        W287_FUN_80156AB0,
-                        this as u32,
-                        record as u32,
-                        (out_c.as_mut_ptr() as *mut f32) as u32,
-                        (out_d.as_mut_ptr() as *mut f32) as u32,
-                    ) == 1
-                    {
-                        let flags = Rec80154f60Record::at(record).unk_40();
-                        if (flags & 0x40) != 0 {
-                            if left2_seen == 0 {
-                                let hit = Rec80154f60Record::at(record).unk_28();
+            }
+            if Rec80154f60Record::at(record).unk_18() != read_f32(W287_F_ZERO) {
+                let mut out_c = crate::platform::GuestLocal::<f32>::new( 0.0f32);
+                let mut out_d = crate::platform::GuestLocal::<f32>::new( 0.0f32);
+                if platform::call4(
+                    W287_FUN_80156AB0,
+                    this as u32,
+                    record as u32,
+                    (out_c.as_mut_ptr() as *mut f32) as u32,
+                    (out_d.as_mut_ptr() as *mut f32) as u32,
+                ) == 1
+                {
+                    let flags = Rec80154f60Record::at(record).unk_40();
+                    if (flags & 0x40) != 0 {
+                        if left2_seen == 0 {
+                            let hit = Rec80154f60Record::at(record).unk_28();
+                            let probe = (flags & 0x100) != 0 || *out_c >= hit;
+                            if probe && base_y <= hit {
                                 left_hit_y = hit;
-                                let probe = (flags & 0x100) == 0 || *out_c < hit;
-                                if probe && base_y > hit {
-                                    left_bound_y = Rec80154f60Record::at(record).unk_20();
-                                    left2_seen = 1;
-                                }
+                                left_bound_y = Rec80154f60Record::at(record).unk_20();
+                                left2_seen = 1;
                             }
-                        } else if right2_seen == 0 {
-                            let raw = Rec80154f60Record::at(record).unk_2c();
-                            let hit = raw - dx - read_f32(W287_F_32);
+                        }
+                    } else if right2_seen == 0 {
+                        let raw = Rec80154f60Record::at(record).unk_2c();
+                        let hit = raw - dx - read_f32(W287_F_32);
+                        let probe = (flags & 0x200) != 0 || *out_d <= raw;
+                        if probe && base_y >= hit {
                             right_hit_y = hit;
-                            let probe = (flags & 0x200) == 0 || *out_d > raw;
-                            if probe && base_y < hit {
-                                right_bound_y = Rec80154f60Record::at(record).unk_24();
-                                right2_seen = 1;
-                            }
+                            right_bound_y = Rec80154f60Record::at(record).unk_24();
+                            right2_seen = 1;
                         }
                     }
                 }
@@ -41382,13 +41382,10 @@ pub unsafe fn d_bg_gm_execute(this: usize) -> u32 {
     });
     let frame = bg_gm.unk_90bd8();
     let cam_z = Rec80154f60Camera::at(camera).unk_3c();
-    if *x_value >= left_bound_x && left_hit_x >= cam_z {
+    if *x_value > left_bound_x && left_hit_x > cam_z {
         *x_value = left_bound_x;
     } else {
-        if *x_value >= left_bound_x {
-            // observed: the >= branch only clamps, it still eases.
-        }
-        if cam_z >= left_bound_x && *x_value - read_f32(W287_F_32) >= cam_z {
+        if cam_z > left_bound_x && *x_value - read_f32(W287_F_32) > cam_z {
             *x_value = read_f32(W287_F_32) + cam_z;
         }
         if frame >= 10 {
@@ -41418,10 +41415,10 @@ pub unsafe fn d_bg_gm_execute(this: usize) -> u32 {
     } else {
         bg_gm.unk_9005c()
     });
-    if *y_value <= right_bound_x && right_hit_x <= cam_z {
+    if *y_value < right_bound_x && right_hit_x < cam_z {
         *y_value = right_bound_x;
     } else {
-        if cam_z > right_bound_x && *y_value + dy + read_f32(W287_F_32) > cam_z {
+        if cam_z < right_bound_x && *y_value + dy + read_f32(W287_F_32) < cam_z {
             *y_value = cam_z - dy - read_f32(W287_F_32);
         }
         if frame >= 10 {
@@ -41516,14 +41513,14 @@ pub unsafe fn d_bg_gm_execute(this: usize) -> u32 {
         let y = bg_gm.unk_90038();
         let shifted_y = dy + x;
         if platform::read_u32(W287_SDA_5478) != 2 {
-            if base_y <= limit_y {
+            if base_y < limit_y {
                 base_y = limit_y;
-            } else if base_y >= span {
+            } else if base_y > span {
                 base_y = span;
             }
-            if base_x > shifted_y {
+            if base_x < shifted_y {
                 base_x = shifted_y;
-            } else if base_x >= y {
+            } else if base_x > y {
                 base_x = y;
             }
         }
@@ -41545,7 +41542,7 @@ pub unsafe fn d_bg_gm_execute(this: usize) -> u32 {
     Rec80154f60Camera::at(camera).set_unk_4c(Rec80154f60Camera::at(camera).unk_3c() - read_f32(W287_F_HALF) * dy);
 
     // Phase 6k: the layout refresh trio.
-    if (platform::read_u8(W287_SDA_5986) & 0x0F) != 0 {
+    if (platform::read_u8(W287_SDA_5986) & 0x0F) == 0 {
         platform::call1(W287_FUN_80087890, (this + 0x90A50) as u32);
         platform::call1(W287_FUN_800D8670, (this + 0x90AAC) as u32);
         platform::call1(W287_FUN_80078300, this as u32);
@@ -41553,7 +41550,7 @@ pub unsafe fn d_bg_gm_execute(this: usize) -> u32 {
     platform::call1(W287_FUN_8007E4E0, (this + 0x90B60) as u32);
     platform::call1(W287_FUN_80089B60, (this + 0x90AC0) as u32);
     let counter = bg_gm.unk_90bd8();
-    if counter <= 100 {
+    if counter < 100 {
         bg_gm.set_unk_90bd8(counter + 1);
     }
     1
@@ -42747,7 +42744,7 @@ pub unsafe fn call_interface_slot_24_8010b800(first: u32, second: u32) {
 /// # Confidence
 /// high - byte-identical to `0x80040800`; `0x802E1C40` is `strrchr` and
 /// `0x802E1AB4` is `strcmp` (both observed in their own bodies).
-pub unsafe fn compare_state_name_suffix_8010bf90(this: usize, name: *const u8) -> bool {
+pub unsafe fn compare_state_name_suffix_8010bf90(this: usize, name: usize) -> bool {
     let mut rhs = name as usize;
 
     // observed 0x8010BFAC..0x8010BFC0: strrchr(name, ':'); only the candidate

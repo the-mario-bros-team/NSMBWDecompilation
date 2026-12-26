@@ -462,10 +462,10 @@ def hooks_at(sections):
     for file in sorted(hooks.glob("generated*.rs")):
         text = file.read_text(encoding="utf-8")
         adapters = dict(
-            re.findall(r"fn (n_\w+)\([^{}]*\) -> u32 \{(.*?)\n}", text, re.DOTALL)
+            re.findall(r"fn (nx?_\w+)\([^{}]*\) -> u32 \{(.*?)\n}", text, re.DOTALL)
         )
         for addr, module, offset, adapter, kind in re.findall(
-            r"\((0x\w+), (?:(\d+), (0x\w+), )?(n_\w+), Kind::(\w+)\)", text
+            r"\((0x\w+), (?:(\d+), (0x\w+), )?(nx?_\w+), Kind::(\w+)\)", text
         ):
             placeholder = int(addr, 16)
             mid = int(module or 0)
