@@ -370,28 +370,7 @@ pub unsafe fn message_itoa(
         if next < 0 {
             break;
         }
-        let mut scale = 1i32;
-        let mut consumed = 0i32;
-        if next > 0 {
-            if next > 8 {
-                let valid = (-1 < next) && (next < 0x7fff_ffff);
-                let mut groups = ((position as u32).wrapping_sub(2)) >> 3;
-                if valid && position > 9 {
-                    while groups != 0 {
-                        scale = scale.wrapping_mul(100_000_000);
-                        consumed += 8;
-                        groups -= 1;
-                    }
-                }
-            }
-            let mut remaining = next - consumed;
-            if consumed < next {
-                while remaining != 0 {
-                    scale = scale.wrapping_mul(10);
-                    remaining -= 1;
-                }
-            }
-        }
+        let scale = 10i32.wrapping_pow(next as u32);
         // observed: the digit is `(value % (scale*10)) / scale`, written as
         // `param_1 - (param_1 / (iVar7 * 10)) * iVar7 * 10`.
         // `divw` by zero (a scale that wrapped to 0) gives -1 for a negative

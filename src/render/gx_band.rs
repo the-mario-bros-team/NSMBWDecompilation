@@ -3517,10 +3517,10 @@ pub unsafe fn nw4r_snd_voice_free(object: usize) {
         call1(FN_801B1180, interrupt);
     } else {
         let mut row = 0u32;
-        while row < (Nw4rSndDetailVoice::at(object).channel_count() as u32) {
+        while (row as i32) < Nw4rSndDetailVoice::at(object).channel_count() {
             let mut cell = object + row as usize * 0x10;
             let mut col = 0u32;
-            while col < Nw4rSndDetailVoice::at(object).voice_out_count() {
+            while (col as i32) < (Nw4rSndDetailVoice::at(object).voice_out_count() as i32) {
                 let handle = Nw4rSndDetailVoiceElem10::at(cell).unk_c();
                 if handle != 0 {
                     let manager = call0_u32(FN_80264AE0);
@@ -3591,7 +3591,7 @@ pub unsafe fn nw4r_snd_voice_setup(object: usize, resource: usize, param_3: u32)
     let base = scratch.as_mut_ptr() as usize;
 
     let mut row = 0u32;
-    while row < (Nw4rSndDetailVoice::at(object).channel_count() as u32) {
+    while (row as i32) < Nw4rSndDetailVoice::at(object).channel_count() {
         let row_resource = resource + row as usize * matrix_stride;
         let matrix_word = RecNw4rSndVoiceSetupRowResource::at(row_resource).unk_18();
 
@@ -3619,7 +3619,7 @@ pub unsafe fn nw4r_snd_voice_setup(object: usize, resource: usize, param_3: u32)
 
         let mut cell = object + row as usize * 0x10;
         let mut col = 0u32;
-        while col < Nw4rSndDetailVoice::at(object).voice_out_count() {
+        while (col as i32) < (Nw4rSndDetailVoice::at(object).voice_out_count() as i32) {
             let handle = Nw4rSndDetailVoiceElem10::at(cell).unk_c();
             if handle != 0 {
                 call4(
@@ -3663,7 +3663,7 @@ pub unsafe fn nw4r_snd_voice_setup(object: usize, resource: usize, param_3: u32)
     // observed 0x802812F8..0x80281334: r2-0x4578 = 1.0f, r2-0x4574 = 0.0f.
     let mut matrix = object;
     let mut col = 0u32;
-    while col < Nw4rSndDetailVoice::at(object).voice_out_count() {
+    while (col as i32) < (Nw4rSndDetailVoice::at(object).voice_out_count() as i32) {
         RecNw4rSndVoiceSetupMatrix::at(matrix).set_unk_2c(1.0);
         RecNw4rSndVoiceSetupMatrix::at(matrix).set_unk_30(1.0);
         RecNw4rSndVoiceSetupMatrix::at(matrix).set_unk_34(0.0);
@@ -3712,10 +3712,10 @@ pub unsafe fn nw4r_snd_voice_setup(object: usize, resource: usize, param_3: u32)
 pub unsafe fn nw4r_snd_voice_stop(object: usize) {
     if Nw4rSndDetailVoice::at(object).unk_9e() != 0 {
         let mut row = 0u32;
-        while row < (Nw4rSndDetailVoice::at(object).channel_count() as u32) {
+        while (row as i32) < Nw4rSndDetailVoice::at(object).channel_count() {
             let mut cell = object + row as usize * 0x10;
             let mut col = 0u32;
-            while col < Nw4rSndDetailVoice::at(object).voice_out_count() {
+            while (col as i32) < (Nw4rSndDetailVoice::at(object).voice_out_count() as i32) {
                 let handle = Nw4rSndDetailVoiceElem10::at(cell).unk_c() as usize;
                 if handle != 0 {
                     let texture = Nw4rSndDetailVoiceElem10Unkc::at(handle).unk_0() as usize;
@@ -3773,10 +3773,10 @@ pub unsafe fn nw4r_snd_voice_set_priority(object: usize, value: u32) {
 
     if (Nw4rSndDetailVoice::at(object).priority() as u32) == 1 {
         let mut row = 0u32;
-        while row < (Nw4rSndDetailVoice::at(object).channel_count() as u32) {
+        while (row as i32) < Nw4rSndDetailVoice::at(object).channel_count() {
             let mut cell = object + row as usize * 0x10;
             let mut col = 0u32;
-            while col < Nw4rSndDetailVoice::at(object).voice_out_count() {
+            while (col as i32) < (Nw4rSndDetailVoice::at(object).voice_out_count() as i32) {
                 let handle = Nw4rSndDetailVoiceElem10::at(cell).unk_c();
                 if handle != 0 {
                     call2(FN_802627C0, handle, 0x0f);
@@ -3814,10 +3814,10 @@ pub unsafe fn nw4r_snd_voice_set_priority(object: usize, value: u32) {
 pub unsafe fn nw4r_snd_voice_update_voices_priority(object: usize) {
     if (Nw4rSndDetailVoice::at(object).priority() as u32) != 1 {
         let mut row = 0u32;
-        while row < (Nw4rSndDetailVoice::at(object).channel_count() as u32) {
+        while (row as i32) < Nw4rSndDetailVoice::at(object).channel_count() {
             let mut cell = object + row as usize * 0x10;
             let mut col = 0u32;
-            while col < Nw4rSndDetailVoice::at(object).voice_out_count() {
+            while (col as i32) < (Nw4rSndDetailVoice::at(object).voice_out_count() as i32) {
                 let handle = Nw4rSndDetailVoiceElem10::at(cell).unk_c();
                 if handle != 0 {
                     call2(FN_802627C0, handle, 0x10);
@@ -3856,7 +3856,7 @@ pub unsafe fn nw4r_snd_voice_update_voices_priority(object: usize) {
 pub unsafe fn nw4r_snd_voice_set_adpcm_loop(object: usize, row: u32, value: u32) {
     let mut cell = object + row.wrapping_shl(4) as usize;
     let mut col = 0u32;
-    while col < Nw4rSndDetailVoice::at(object).voice_out_count() {
+    while (col as i32) < (Nw4rSndDetailVoice::at(object).voice_out_count() as i32) {
         let handle = RecNw4rSndVoiceSetAdpcmLoopCell::at(cell).unk_c();
         if handle != 0 {
             call2(FN_80263110, handle, value);
@@ -3926,7 +3926,7 @@ pub unsafe fn nw4r_snd_voice_get_current_playing_sample(object: usize) -> u32 {
 pub unsafe fn nw4r_snd_voice_set_loop_start(object: usize, row: u32, a: u32, b: u32) {
     let mut cell = object + row.wrapping_shl(4) as usize;
     let mut col = 0u32;
-    while col < Nw4rSndDetailVoice::at(object).voice_out_count() {
+    while (col as i32) < (Nw4rSndDetailVoice::at(object).voice_out_count() as i32) {
         let handle = RecNw4rSndVoiceSetLoopStartCell::at(cell).unk_c();
         if handle != 0 {
             call3(FN_80261FB0, handle, a, b);
@@ -3962,7 +3962,7 @@ pub unsafe fn nw4r_snd_voice_set_loop_start(object: usize, row: u32, a: u32, b: 
 pub unsafe fn nw4r_snd_voice_set_loop_end(object: usize, row: u32, a: u32, b: u32) {
     let mut cell = object + row.wrapping_shl(4) as usize;
     let mut col = 0u32;
-    while col < Nw4rSndDetailVoice::at(object).voice_out_count() {
+    while (col as i32) < (Nw4rSndDetailVoice::at(object).voice_out_count() as i32) {
         let handle = RecNw4rSndVoiceSetLoopEndCell::at(cell).unk_c();
         if handle != 0 {
             call3(FN_802620D0, handle, a, b);
@@ -3996,10 +3996,10 @@ pub unsafe fn nw4r_snd_voice_set_loop_end(object: usize, row: u32, a: u32, b: u3
 /// medium - the walk is exact; the callback's role is out of lane.
 pub unsafe fn nw4r_snd_voice_set_loop_flag(object: usize, value: u32) {
     let mut row = 0u32;
-    while row < (Nw4rSndDetailVoice::at(object).channel_count() as u32) {
+    while (row as i32) < Nw4rSndDetailVoice::at(object).channel_count() {
         let mut cell = object + row as usize * 0x10;
         let mut col = 0u32;
-        while col < Nw4rSndDetailVoice::at(object).voice_out_count() {
+        while (col as i32) < (Nw4rSndDetailVoice::at(object).voice_out_count() as i32) {
             let handle = Nw4rSndDetailVoiceElem10::at(cell).unk_c();
             if handle != 0 {
                 call2(FN_80262200, handle, value);
@@ -4037,7 +4037,7 @@ pub unsafe fn nw4r_snd_voice_set_loop_flag(object: usize, value: u32) {
 pub unsafe fn nw4r_snd_voice_stop_at_point(object: usize, row: u32, a: u32, b: u32) {
     let mut cell = object + row.wrapping_shl(4) as usize;
     let mut col = 0u32;
-    while col < Nw4rSndDetailVoice::at(object).voice_out_count() {
+    while (col as i32) < (Nw4rSndDetailVoice::at(object).voice_out_count() as i32) {
         let handle = RecNw4rSndVoiceStopAtPointCell::at(cell).unk_c();
         if handle != 0 {
             call3(FN_802622A0, handle, a, b);
@@ -4071,10 +4071,10 @@ pub unsafe fn nw4r_snd_voice_stop_at_point(object: usize, row: u32, a: u32, b: u
 /// medium - the walk is exact; the callback's role is out of lane.
 pub unsafe fn nw4r_snd_voice_set_voice_type(object: usize, value: u32) {
     let mut row = 0u32;
-    while row < (Nw4rSndDetailVoice::at(object).channel_count() as u32) {
+    while (row as i32) < Nw4rSndDetailVoice::at(object).channel_count() {
         let mut cell = object + row as usize * 0x10;
         let mut col = 0u32;
-        while col < Nw4rSndDetailVoice::at(object).voice_out_count() {
+        while (col as i32) < (Nw4rSndDetailVoice::at(object).voice_out_count() as i32) {
             let handle = Nw4rSndDetailVoiceElem10::at(cell).unk_c();
             if handle != 0 {
                 call2(FN_802627E0, handle, value);
@@ -5145,12 +5145,12 @@ const FN_80280BA0: usize = 0x8028_0BA0;
 /// all visible in the raw stream; the callee roles are inferred from shape.
 pub unsafe fn nw4r_snd_voice_calc_ax_mix(object: usize) -> i32 {
     let mut any = 0u32;
-    let row_count = (Nw4rSndDetailVoice::at(object).channel_count() as u32);
+    let row_count = Nw4rSndDetailVoice::at(object).channel_count();
     let mut row = 0u32;
-    while row < row_count {
+    while (row as i32) < row_count {
         let mut cell = object + row as usize * 0x10;
         let mut col = 0u32;
-        while col < Nw4rSndDetailVoice::at(object).voice_out_count() {
+        while (col as i32) < (Nw4rSndDetailVoice::at(object).voice_out_count() as i32) {
             let texture = Nw4rSndDetailVoiceElem10::at(cell).unk_c();
             if texture != 0 {
                 // 56-byte status block and 16-byte parameter block, both passed
@@ -5216,10 +5216,10 @@ pub unsafe fn nw4r_snd_voice_calc_ax_mix(object: usize) -> i32 {
 pub unsafe fn nw4r_snd_voice_reset_delta(object: usize) {
     let column_count = Nw4rSndDetailVoice::at(object).voice_out_count();
     let mut col = 0u32;
-    while col < column_count {
+    while (col as i32) < (column_count as i32) {
         let mut cell = object + col as usize * 4;
         let mut row = 0u32;
-        while row < (Nw4rSndDetailVoice::at(object).channel_count() as u32) {
+        while (row as i32) < Nw4rSndDetailVoice::at(object).channel_count() {
             let texture = RecNw4rSndVoiceResetDeltaCell::at(cell).unk_c();
             if texture != 0 {
                 call1(FN_802628A0, texture);
@@ -16216,14 +16216,14 @@ pub unsafe fn nw4r_snd_voice_calc_ax_ve(this: usize) {
     let mut row = 0u32;
     let mut row_ctx = this;
     let mut cell_base = this;
-    while row < Nw4rSndDetailVoice::at(this).voice_out_count() {
+    while (row as i32) < (Nw4rSndDetailVoice::at(this).voice_out_count() as i32) {
         let mut cell = cell_base;
         let phase = scale * RecNw4rSndVoiceCalcAxVeRowCtx::at(row_ctx).unk_2c();
         let first = phase * Nw4rSndDetailVoice::at(this).unk_f0();
         let second = phase * Nw4rSndDetailVoice::at(this).unk_ec();
 
         let mut col = 0u32;
-        while col < (Nw4rSndDetailVoice::at(this).channel_count() as u32) {
+        while (col as i32) < Nw4rSndDetailVoice::at(this).channel_count() {
             let handle = RecNw4rSndVoiceCalcAxVeCell::at(cell).unk_c();
             if handle != 0 {
                 call_f32x2_1(FN_80263A70, first, second, handle);
@@ -16296,14 +16296,14 @@ pub unsafe fn nw4r_snd_voice_calc(this: usize) {
         let mut row = 0u32;
         let mut row_ctx = this;
         let mut cell_base = this;
-        while row < Nw4rSndDetailVoice::at(this).voice_out_count() {
+        while (row as i32) < (Nw4rSndDetailVoice::at(this).voice_out_count() as i32) {
             let mut scale = Nw4rSndDetailVoice::at(this).unk_e4();
             if Nw4rSndDetailVoice::at(this).unk_a1() == 0 {
                 scale *= RecNw4rSndVoiceCalcRowCtx::at(row_ctx).unk_30();
             }
             let mut cell = cell_base;
             let mut col = 0u32;
-            while col < (Nw4rSndDetailVoice::at(this).channel_count() as u32) {
+            while (col as i32) < Nw4rSndDetailVoice::at(this).channel_count() {
                 let handle = RecNw4rSndVoiceCalcCell::at(cell).unk_c();
                 if handle != 0 {
                     called_004 = true;
@@ -16362,7 +16362,7 @@ pub unsafe fn nw4r_snd_voice_calc(this: usize) {
         let mut row = 0u32;
         let mut row_ctx = this;
         let mut cell_base = this;
-        while row < Nw4rSndDetailVoice::at(this).voice_out_count() {
+        while (row as i32) < (Nw4rSndDetailVoice::at(this).voice_out_count() as i32) {
             // Guest-called like every other callee in this body: the Rust
             // `nw4r_snd_util_calc_lpf_freq` reproduces no stack/FP side effects of the original.
             let value = crate::platform::guest_fn!(0x80283940, fn(f32) -> u32)(
@@ -16370,7 +16370,7 @@ pub unsafe fn nw4r_snd_voice_calc(this: usize) {
             );
             let mut cell = cell_base;
             let mut col = 0u32;
-            while col < (Nw4rSndDetailVoice::at(this).channel_count() as u32) {
+            while (col as i32) < Nw4rSndDetailVoice::at(this).channel_count() {
                 let handle = RecNw4rSndVoiceCalcCell::at(cell).unk_c();
                 if handle != 0 {
                     call2(FN_80263B90, handle, value);
@@ -16389,10 +16389,10 @@ pub unsafe fn nw4r_snd_voice_calc(this: usize) {
     if Nw4rSndDetailVoice::at(this).unk_a2() & 0x100 != 0 {
         let mut row = 0u32;
         let mut cell_base = this;
-        while row < Nw4rSndDetailVoice::at(this).voice_out_count() {
+        while (row as i32) < (Nw4rSndDetailVoice::at(this).voice_out_count() as i32) {
             let mut cell = cell_base;
             let mut col = 0u32;
-            while col < (Nw4rSndDetailVoice::at(this).channel_count() as u32) {
+            while (col as i32) < Nw4rSndDetailVoice::at(this).channel_count() {
                 let handle = RecNw4rSndVoiceCalcCell::at(cell).unk_c();
                 if handle != 0 {
                     call_f32_2(
@@ -16415,10 +16415,10 @@ pub unsafe fn nw4r_snd_voice_calc(this: usize) {
     if Nw4rSndDetailVoice::at(this).unk_a2() & 0x080 != 0 {
         let mut row = 0u32;
         let mut cell_base = this;
-        while row < Nw4rSndDetailVoice::at(this).voice_out_count() {
+        while (row as i32) < (Nw4rSndDetailVoice::at(this).voice_out_count() as i32) {
             let mut cell = cell_base;
             let mut col = 0u32;
-            while col < (Nw4rSndDetailVoice::at(this).channel_count() as u32) {
+            while (col as i32) < Nw4rSndDetailVoice::at(this).channel_count() {
                 let handle = RecNw4rSndVoiceCalcCell::at(cell).unk_c();
                 if handle != 0 {
                     call2(FN_80263F50, handle, Nw4rSndDetailVoice::at(this).unk_a4() as u32);
@@ -16488,14 +16488,14 @@ pub unsafe fn nw4r_snd_voice_update(this: usize) {
         let mut row = 0u32;
         let mut row_ctx = this;
         let mut cell_base = this;
-        while row < Nw4rSndDetailVoice::at(this).voice_out_count() {
+        while (row as i32) < (Nw4rSndDetailVoice::at(this).voice_out_count() as i32) {
             let mut scale = Nw4rSndDetailVoice::at(this).unk_e4();
             if Nw4rSndDetailVoice::at(this).unk_a1() == 0 {
                 scale *= RecNw4rSndVoiceUpdateRowCtx::at(row_ctx).unk_30();
             }
             let mut cell = cell_base;
             let mut col = 0u32;
-            while col < (Nw4rSndDetailVoice::at(this).channel_count() as u32) {
+            while (col as i32) < Nw4rSndDetailVoice::at(this).channel_count() {
                 let handle = RecNw4rSndVoiceUpdateCell::at(cell).unk_c();
                 if handle != 0 {
                     call_f32_2(FN_802638A0, scale, handle, 1);
@@ -16528,10 +16528,10 @@ pub unsafe fn nw4r_snd_voice_update(this: usize) {
 
         let mut row = 0u32;
         let mut cell_base = this;
-        while row < (Nw4rSndDetailVoice::at(this).channel_count() as u32) {
+        while (row as i32) < Nw4rSndDetailVoice::at(this).channel_count() {
             let mut cell = cell_base;
             let mut col = 0u32;
-            while col < Nw4rSndDetailVoice::at(this).voice_out_count() {
+            while (col as i32) < (Nw4rSndDetailVoice::at(this).voice_out_count() as i32) {
                 let handle = RecNw4rSndVoiceUpdateCell::at(cell).unk_c();
                 if handle != 0 {
                     call1(FN_80264220, handle);
@@ -16547,10 +16547,10 @@ pub unsafe fn nw4r_snd_voice_update(this: usize) {
     if phase == 1 {
         let mut row = 0u32;
         let mut cell_base = this;
-        while row < (Nw4rSndDetailVoice::at(this).channel_count() as u32) {
+        while (row as i32) < Nw4rSndDetailVoice::at(this).channel_count() {
             let mut cell = cell_base;
             let mut col = 0u32;
-            while col < Nw4rSndDetailVoice::at(this).voice_out_count() {
+            while (col as i32) < (Nw4rSndDetailVoice::at(this).voice_out_count() as i32) {
                 let handle = RecNw4rSndVoiceUpdateCell::at(cell).unk_c() as usize;
                 if handle != 0 {
                     let texture = platform::read_u32(handle) as usize;
@@ -16567,10 +16567,10 @@ pub unsafe fn nw4r_snd_voice_update(this: usize) {
     } else if phase == 2 {
         let mut row = 0u32;
         let mut cell_base = this;
-        while row < (Nw4rSndDetailVoice::at(this).channel_count() as u32) {
+        while (row as i32) < Nw4rSndDetailVoice::at(this).channel_count() {
             let mut cell = cell_base;
             let mut col = 0u32;
-            while col < Nw4rSndDetailVoice::at(this).voice_out_count() {
+            while (col as i32) < (Nw4rSndDetailVoice::at(this).voice_out_count() as i32) {
                 let handle = RecNw4rSndVoiceUpdateCell::at(cell).unk_c() as usize;
                 if handle != 0 {
                     let texture = platform::read_u32(handle) as usize;
@@ -27989,13 +27989,10 @@ pub unsafe fn nw4r_ef_draw_smooth_stripe_strategy_calc_vertex(
     centre[2] += Nw4rEfParticleUnkC8::at(transform).unk_68();
     let scale = Nw4rEfParticle::at(node).size_x() * Nw4rEfParticle::at(node).scale_x() * Nw4rEfParticleUnkC8::at(transform).unk_58();
 
-    let mut sin = crate::platform::GuestLocal::<f32>::new( 0f32);
-    let mut cos = crate::platform::GuestLocal::<f32>::new( 0f32);
-    nw4r_ef_ps_sin_cos_rad_802961e0(
-        centre[1],
-        (sin.as_mut_ptr() as *mut f32) as usize,
-        (cos.as_mut_ptr() as *mut f32) as usize,
-    );
+    let mut sin = crate::platform::GuestLocal::at_frame(0xC, 0.0f32);
+    let mut cos = crate::platform::GuestLocal::at_frame(8, 0.0f32);
+    let trig = crate::platform::guest_fn!(FN_802961E0, fn(f64, *mut f32, *mut f32));
+    trig(centre[1] as f64, sin.as_mut_ptr(), cos.as_mut_ptr());
     *sin *= scale;
     *cos *= scale;
 
@@ -30451,13 +30448,10 @@ pub unsafe fn nw4r_ef_draw_stripe_strategy_draw_particle(
     // `0x802961E0` outputs by it.
     let scale = Nw4rEfParticle::at(node).size_x() * Nw4rEfParticle::at(node).scale_x() * Nw4rEfParticleManager::at(transform).size_scale();
 
-    let mut sin = crate::platform::GuestLocal::<f32>::new( 0f32);
-    let mut cos = crate::platform::GuestLocal::<f32>::new( 0f32);
-    nw4r_ef_ps_sin_cos_rad_802961e0(
-        centre[1],
-        (sin.as_mut_ptr() as *mut f32) as usize,
-        (cos.as_mut_ptr() as *mut f32) as usize,
-    );
+    let mut sin = crate::platform::GuestLocal::at_frame(0xC, 0.0f32);
+    let mut cos = crate::platform::GuestLocal::at_frame(8, 0.0f32);
+    let trig = crate::platform::guest_fn!(FN_802961E0, fn(f64, *mut f32, *mut f32));
+    trig(centre[1] as f64, sin.as_mut_ptr(), cos.as_mut_ptr());
 
     // observed: `0x802A3498..0x802A34F0` fills the side matrix; `f0` is the
     // `1.0f` at 0x8042EFEC and `f1` the `0.0f` at 0x8042F000. `s` is the first

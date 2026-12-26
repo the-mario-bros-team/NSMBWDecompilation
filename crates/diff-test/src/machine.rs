@@ -414,10 +414,11 @@ impl Machine {
     }
 
     /// The size of the frame the function at `addr` makes (`stwu r1,-N(r1)`
-    /// among its first four instructions).
+    /// among its first eight instructions, before any branch).
     fn frame(&self, addr: u32) -> u32 {
-        (0..4)
-            .filter_map(|i| self.image.word(addr + i * 4))
+        (0..8)
+            .map_while(|i| self.image.word(addr + i * 4))
+            .take_while(|&w| !guest_cpu::is_branch(w))
             .find(|w| w >> 16 == 0x9421)
             .map_or(0, |w| u32::from((w as u16 as i16).unsigned_abs()))
     }

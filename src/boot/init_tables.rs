@@ -445,7 +445,7 @@ pub unsafe fn build_eight_state_records_8001ec70() {
     let mut index = 0usize;
     while index < RECORDS.len() {
         let (name, data, event) = RECORDS[index];
-        w229b_build_state(
+        w229b_build_state_reversed_groups(
             STATE_BASE + index * 0x40 + 0x0C,
             name,
             data,
@@ -505,7 +505,7 @@ pub unsafe fn register_object_array_800207a0() {
 
 /// Builds six `daBullet_c` state descriptors.
 ///
-/// Six straight-copy descriptors from `0x80302194` upward, installed at
+/// Six descriptors with reversed groups from `0x80302194` upward, installed at
 /// `0x80352A34` (`0x40` stride), with vtable `0x80302358` and release word
 /// `0x80023920`.
 ///
@@ -546,7 +546,7 @@ pub unsafe fn build_six_state_records_800233b0() {
     let mut index = 0usize;
     while index < RECORDS.len() {
         let (name, data, event) = RECORDS[index];
-        w229b_build_state(
+        w229b_build_state_reversed_groups(
             STATE_BASE + index * 0x40 + 0x0C,
             name,
             data,
@@ -607,7 +607,7 @@ pub unsafe fn build_eight_state_records_80026140() {
     let mut index = 0usize;
     while index < RECORDS.len() {
         let (name, data, event, tag) = RECORDS[index];
-        w229b_build_state(
+        w229b_build_state_reversed_groups(
             STATE_BASE + index * 0x40 + 0x0C,
             name,
             data,
@@ -622,7 +622,7 @@ pub unsafe fn build_eight_state_records_80026140() {
 
 /// Builds one state descriptor with vtable `0x80302CAC`.
 ///
-/// A single straight-copy block: nine words from `0x80302C6C`, state at
+/// A single reversed-group block: nine words from `0x80302C6C`, state at
 /// `0x80352DB4`, name `0x80302C90`, shared tag, release word `0x80026FB0` and
 /// registry node `0x80352DA8`.
 ///
@@ -647,7 +647,7 @@ pub unsafe fn build_eight_state_records_80026140() {
 /// # Confidence
 /// high - the single block's bases are all literal.
 pub unsafe fn build_shared_state_descriptor_80026e20() {
-    w229b_build_state(
+    w229b_build_state_reversed_groups(
         0x8035_2DB4,
         0x8030_2C90,
         0x8030_2C6C,
@@ -958,7 +958,7 @@ unsafe fn w229_install_state(
 /// `+0x0C..+0x2C`, and the state object at `+0x30`,
 /// then registers each descriptor with the destructor
 /// `0x8002A7A0` through `0x802DC780`.
-/// The state objects are published by the getters
+/// The getters return the state objects at
 /// `0x8035324C`, `0x8035328C`, `0x803532CC`, `0x8035330C`, `0x8035338C`, `0x8035334C`.
 ///
 /// # Safety
@@ -979,7 +979,7 @@ pub unsafe fn install_six_states_8002a230() {
         0x8030_3438,
         0x8030_35DC,
         0x8002_A7A0,
-        Some(0x8035_324C),
+        Some(0x8002_A850),
     );
 
     // StateID_Appear (0x80303530)
@@ -990,7 +990,7 @@ pub unsafe fn install_six_states_8002a230() {
         0x8030_345C,
         0x8030_35DC,
         0x8002_A7A0,
-        Some(0x8035_328C),
+        Some(0x8002_A840),
     );
 
     // StateID_Attack (0x80303550)
@@ -1001,7 +1001,7 @@ pub unsafe fn install_six_states_8002a230() {
         0x8030_3480,
         0x8030_35DC,
         0x8002_A7A0,
-        Some(0x8035_32CC),
+        Some(0x8002_A830),
     );
 
     // StateID_Disappear (0x80303570)
@@ -1012,7 +1012,7 @@ pub unsafe fn install_six_states_8002a230() {
         0x8030_34A4,
         0x8030_35DC,
         0x8002_A7A0,
-        Some(0x8035_330C),
+        Some(0x8002_A820),
     );
 
     // StateID_DieVanish (0x80303594)
@@ -1023,7 +1023,7 @@ pub unsafe fn install_six_states_8002a230() {
         0x8030_34C8,
         0x8030_35DC,
         0x8002_A7A0,
-        Some(0x8035_338C),
+        Some(0x8002_A810),
     );
 
     // StateID_DieIceBreak (0x803035B8)
@@ -1034,7 +1034,7 @@ pub unsafe fn install_six_states_8002a230() {
         0x8030_34EC,
         0x8030_35DC,
         0x8002_A7A0,
-        Some(0x8035_334C),
+        Some(0x8002_A800),
     );
 }
 
@@ -1180,7 +1180,7 @@ pub unsafe fn install_five_states_8002b8c0() {
 /// `+0x0C..+0x2C`, and the state object at `+0x30`,
 /// then registers each descriptor with the destructor
 /// `0x8002C7F0` through `0x802DC780`.
-/// The state objects are published by the getters
+/// The getters return the state objects at
 /// `0x8035324C`, `0x8035328C`, `0x803532CC`, `0x8035330C`.
 ///
 /// # Safety
@@ -1201,7 +1201,7 @@ pub unsafe fn install_four_states_8002c410() {
         0x8030_3D80,
         0x8030_3E90,
         0x8002_C7F0,
-        Some(0x8035_324C),
+        Some(0x8002_C880),
     );
 
     // StateID_Appear (0x80303E2C)
@@ -1212,7 +1212,7 @@ pub unsafe fn install_four_states_8002c410() {
         0x8030_3DA4,
         0x8030_3E90,
         0x8002_C7F0,
-        Some(0x8035_328C),
+        Some(0x8002_C870),
     );
 
     // StateID_Attack (0x80303E4C)
@@ -1223,7 +1223,7 @@ pub unsafe fn install_four_states_8002c410() {
         0x8030_3DC8,
         0x8030_3E90,
         0x8002_C7F0,
-        Some(0x8035_32CC),
+        Some(0x8002_C860),
     );
 
     // StateID_Disappear (0x80303E6C)
@@ -1234,7 +1234,7 @@ pub unsafe fn install_four_states_8002c410() {
         0x8030_3DEC,
         0x8030_3E90,
         0x8002_C7F0,
-        Some(0x8035_330C),
+        Some(0x8002_C850),
     );
 }
 
@@ -1277,7 +1277,8 @@ pub unsafe fn install_four_states_8002c410() {
 /// `+0x0C..+0x2C`, and the state object at `+0x30`,
 /// then registers each descriptor with the destructor
 /// `0x8002EC10` through `0x802DC780`.
-/// The state object is published by the getter
+/// Before registration, eight floats are written at `0x80353220`.
+/// The getters return the shared state object at
 /// `0x80377A04`.
 ///
 /// # Safety
@@ -1290,6 +1291,15 @@ pub unsafe fn install_four_states_8002c410() {
 /// literal addresses; every store and all three calls per block are
 /// reproduced, including the reversed nine-word copy.
 pub unsafe fn install_six_states_8002e660() {
+    // 0x8002E6CC..0x8002E6E8 precedes the first state getter.
+    let f3 = platform::read_f32(SDA2_BASE - 0x7C70);
+    let f2 = platform::read_f32(SDA2_BASE - 0x7C20);
+    let f1 = platform::read_f32(SDA2_BASE - 0x7C1C);
+    let f0 = platform::read_f32(SDA2_BASE - 0x7C60);
+    for (i, value) in [f3, f2, f3, f1, f0, f3, f1, f3].into_iter().enumerate() {
+        platform::write_f32(0x8035_3220 + i * 4, value);
+    }
+
     // StateID_Wait (0x80304318)
     w229_install_state(
         0x8035_3240,
@@ -1298,7 +1308,7 @@ pub unsafe fn install_six_states_8002e660() {
         0x8030_4240,
         0x8030_43F8,
         0x8002_EC10,
-        Some(W229B_TAG_SHARED as usize),
+        Some(0x8002_CB70),
     );
 
     // StateID_Appear (0x80304338)
@@ -1309,7 +1319,7 @@ pub unsafe fn install_six_states_8002e660() {
         0x8030_4264,
         0x8030_43F8,
         0x8002_EC10,
-        Some(W229B_TAG_SHARED as usize),
+        Some(0x8002_CB80),
     );
 
     // StateID_Attack (0x8030435C)
@@ -1320,7 +1330,7 @@ pub unsafe fn install_six_states_8002e660() {
         0x8030_4288,
         0x8030_43F8,
         0x8002_EC10,
-        Some(W229B_TAG_SHARED as usize),
+        Some(0x8002_CB90),
     );
 
     // StateID_Disappear (0x80304380)
@@ -1331,7 +1341,7 @@ pub unsafe fn install_six_states_8002e660() {
         0x8030_42AC,
         0x8030_43F8,
         0x8002_EC10,
-        Some(W229B_TAG_SHARED as usize),
+        Some(0x8002_CBA0),
     );
 
     // StateID_DieIceBreak (0x803043A8)
@@ -1342,7 +1352,7 @@ pub unsafe fn install_six_states_8002e660() {
         0x8030_42D0,
         0x8030_43F8,
         0x8002_EC10,
-        Some(W229B_TAG_SHARED as usize),
+        Some(0x8002_CBB0),
     );
 
     // StateID_DieVanish (0x803043D0)
@@ -1353,7 +1363,7 @@ pub unsafe fn install_six_states_8002e660() {
         0x8030_42F4,
         0x8030_43F8,
         0x8002_EC10,
-        Some(W229B_TAG_SHARED as usize),
+        Some(0x8002_CBC0),
     );
 }
 
@@ -1394,7 +1404,7 @@ pub unsafe fn install_six_states_8002e660() {
 /// `+0x0C..+0x2C`, and the state object at `+0x30`,
 /// then registers each descriptor with the destructor
 /// `0x80030E90` through `0x802DC780`.
-/// The state objects are published by the getters
+/// The getters return the state objects at
 /// `0x80357D74`, `0x80377A04`.
 ///
 /// # Safety
@@ -1415,7 +1425,7 @@ pub unsafe fn install_four_states_80030ab0() {
         0x8030_4748,
         0x8030_4880,
         0x8003_0E90,
-        Some(0x8035_7D74),
+        Some(0x8003_0EF0),
     );
 
     // StateID_DieIceBreak (0x80304800)
@@ -1426,7 +1436,7 @@ pub unsafe fn install_four_states_80030ab0() {
         0x8030_476C,
         0x8030_4880,
         0x8003_0E90,
-        Some(W229B_TAG_SHARED as usize),
+        Some(0x8002_EF50),
     );
 
     // StateID_Attack (0x8030482C)
@@ -1437,7 +1447,7 @@ pub unsafe fn install_four_states_80030ab0() {
         0x8030_4790,
         0x8030_4880,
         0x8003_0E90,
-        Some(W229B_TAG_SHARED as usize),
+        Some(0x8002_EF60),
     );
 
     // StateID_SakasaAttack (0x80304854)
@@ -1448,7 +1458,7 @@ pub unsafe fn install_four_states_80030ab0() {
         0x8030_47B4,
         0x8030_4880,
         0x8003_0E90,
-        Some(W229B_TAG_SHARED as usize),
+        Some(0x8002_EF70),
     );
 }
 
@@ -1489,7 +1499,7 @@ pub unsafe fn install_four_states_80030ab0() {
 /// `+0x0C..+0x2C`, and the state object at `+0x30`,
 /// then registers each descriptor with the destructor
 /// `0x80032E90` through `0x802DC780`.
-/// The state objects are published by the getters
+/// The getters return the state objects at
 /// `0x80377A04`, `0x80357D74`.
 ///
 /// # Safety
@@ -1510,7 +1520,7 @@ pub unsafe fn install_four_states_80032ab0() {
         0x8030_4C28,
         0x8030_4D40,
         0x8003_2E90,
-        Some(W229B_TAG_SHARED as usize),
+        Some(0x8003_11E0),
     );
 
     // StateID_Turn (0x80304CD8)
@@ -1521,7 +1531,7 @@ pub unsafe fn install_four_states_80032ab0() {
         0x8030_4C4C,
         0x8030_4D40,
         0x8003_2E90,
-        Some(W229B_TAG_SHARED as usize),
+        Some(0x8003_11F0),
     );
 
     // StateID_TrplnJump (0x80304CF8)
@@ -1532,7 +1542,7 @@ pub unsafe fn install_four_states_80032ab0() {
         0x8030_4C70,
         0x8030_4D40,
         0x8003_2E90,
-        Some(W229B_TAG_SHARED as usize),
+        Some(0x8003_1200),
     );
 
     // StateID_DieOther (0x80304D1C)
@@ -1543,7 +1553,7 @@ pub unsafe fn install_four_states_80032ab0() {
         0x8030_4C94,
         0x8030_4D40,
         0x8003_2E90,
-        Some(0x8035_7D74),
+        Some(0x8003_2EF0),
     );
 }
 
@@ -1586,7 +1596,7 @@ pub unsafe fn install_four_states_80032ab0() {
 /// `+0x0C..+0x2C`, and the state object at `+0x30`,
 /// then registers each descriptor with the destructor
 /// `0x80035380` through `0x802DC780`.
-/// The state objects are published by the getters
+/// The getters return the state objects at
 /// `0x80377A04`, `0x80357BF4`.
 ///
 /// # Safety
@@ -1607,7 +1617,7 @@ pub unsafe fn install_six_states_80034e10() {
         0x8030_5100,
         0x8030_52A8,
         0x8003_5380,
-        Some(W229B_TAG_SHARED as usize),
+        Some(0x8003_31E0),
     );
 
     // StateID_Turn (0x803051F8)
@@ -1618,7 +1628,7 @@ pub unsafe fn install_six_states_80034e10() {
         0x8030_5124,
         0x8030_52A8,
         0x8003_5380,
-        Some(W229B_TAG_SHARED as usize),
+        Some(0x8003_31F0),
     );
 
     // StateID_Press (0x80305218)
@@ -1629,7 +1639,7 @@ pub unsafe fn install_six_states_80034e10() {
         0x8030_5148,
         0x8030_52A8,
         0x8003_5380,
-        Some(W229B_TAG_SHARED as usize),
+        Some(0x8003_3200),
     );
 
     // StateID_Split (0x8030523C)
@@ -1640,7 +1650,7 @@ pub unsafe fn install_six_states_80034e10() {
         0x8030_516C,
         0x8030_52A8,
         0x8003_5380,
-        Some(W229B_TAG_SHARED as usize),
+        Some(0x8003_3210),
     );
 
     // StateID_HipSplit (0x80305260)
@@ -1651,7 +1661,7 @@ pub unsafe fn install_six_states_80034e10() {
         0x8030_5190,
         0x8030_52A8,
         0x8003_5380,
-        Some(W229B_TAG_SHARED as usize),
+        Some(0x8003_3220),
     );
 
     // StateID_DieFall (0x80305284)
@@ -1662,7 +1672,7 @@ pub unsafe fn install_six_states_80034e10() {
         0x8030_51B4,
         0x8030_52A8,
         0x8003_5380,
-        Some(0x8035_7BF4),
+        Some(0x8003_53E0),
     );
 }
 
@@ -1701,7 +1711,7 @@ pub unsafe fn install_six_states_80034e10() {
 /// `+0x0C..+0x2C`, and the state object at `+0x30`,
 /// then registers each descriptor with the destructor
 /// `0x800365D0` through `0x802DC780`.
-/// The state objects are published by the getters
+/// The getters return the state objects at
 /// `0x80357BB4`, `0x80357BF4`.
 ///
 /// # Safety
@@ -1722,7 +1732,7 @@ pub unsafe fn install_two_states_80036390() {
         0x8030_55E8,
         0x8030_5670,
         0x8003_65D0,
-        Some(0x8035_7BB4),
+        Some(0x8003_6640),
     );
 
     // StateID_DieFall (0x80305650)
@@ -1733,7 +1743,7 @@ pub unsafe fn install_two_states_80036390() {
         0x8030_560C,
         0x8030_5670,
         0x8003_65D0,
-        Some(0x8035_7BF4),
+        Some(0x8003_6630),
     );
 }
 
@@ -1774,7 +1784,7 @@ pub unsafe fn install_two_states_80036390() {
 /// `+0x0C..+0x2C`, and the state object at `+0x30`,
 /// then registers each descriptor with the destructor
 /// `0x8003D890` through `0x802DC780`.
-/// The state object is published by the getter
+/// The getters return the shared state object at
 /// `0x80377A04`.
 ///
 /// # Safety
@@ -1795,7 +1805,7 @@ pub unsafe fn install_four_states_8003d4b0() {
         0x8030_61FC,
         0x8030_631C,
         0x8003_D890,
-        Some(W229B_TAG_SHARED as usize),
+        Some(0x8003_C9F0),
     );
 
     // StateID_GoMove (0x803062B0)
@@ -1806,7 +1816,7 @@ pub unsafe fn install_four_states_8003d4b0() {
         0x8030_6220,
         0x8030_631C,
         0x8003_D890,
-        Some(W229B_TAG_SHARED as usize),
+        Some(0x8003_CA00),
     );
 
     // StateID_RetWait (0x803062D4)
@@ -1817,7 +1827,7 @@ pub unsafe fn install_four_states_8003d4b0() {
         0x8030_6244,
         0x8030_631C,
         0x8003_D890,
-        Some(W229B_TAG_SHARED as usize),
+        Some(0x8003_CA10),
     );
 
     // StateID_RetMove (0x803062F8)
@@ -1828,7 +1838,7 @@ pub unsafe fn install_four_states_8003d4b0() {
         0x8030_6268,
         0x8030_631C,
         0x8003_D890,
-        Some(W229B_TAG_SHARED as usize),
+        Some(0x8003_CA20),
     );
 }
 
@@ -1877,7 +1887,7 @@ pub unsafe fn install_four_states_8003d4b0() {
 /// Records `0..4` use vtable `0x803069C4` and destructor `0x80040540`;
 /// records `5..8` switch to vtable `0x80306990` and
 /// destructor `0x800405A0`.
-/// The state objects are published by the getters
+/// The getters return the state objects at
 /// `0x80353B64`, `0x80353AA4`, `0x80353B24`, `0x80353AE4`.
 ///
 /// # Safety
@@ -1953,7 +1963,7 @@ pub unsafe fn install_nine_states_8003fe10() {
         0x8030_67B8,
         0x8030_6990,
         0x8004_05A0,
-        Some(0x8035_3B64),
+        Some(0x8004_0630),
     );
 
     // StateID_Wakeup (0x8030691C)
@@ -1964,7 +1974,7 @@ pub unsafe fn install_nine_states_8003fe10() {
         0x8030_67DC,
         0x8030_6990,
         0x8004_05A0,
-        Some(0x8035_3AA4),
+        Some(0x8004_0620),
     );
 
     // StateID_WakeupTurn (0x80306940)
@@ -1975,7 +1985,7 @@ pub unsafe fn install_nine_states_8003fe10() {
         0x8030_6800,
         0x8030_6990,
         0x8004_05A0,
-        Some(0x8035_3B24),
+        Some(0x8004_0610),
     );
 
     // StateID_WakeupReverse (0x80306968)
@@ -1986,7 +1996,7 @@ pub unsafe fn install_nine_states_8003fe10() {
         0x8030_6824,
         0x8030_6990,
         0x8004_05A0,
-        Some(0x8035_3AE4),
+        Some(0x8004_0600),
     );
 }
 
@@ -2029,7 +2039,7 @@ pub unsafe fn install_nine_states_8003fe10() {
 /// `+0x0C..+0x2C`, and the state object at `+0x30`,
 /// then registers each descriptor with the destructor
 /// `0x80043490` through `0x802DC780`.
-/// The state object is published by the getter
+/// The getters return the shared state object at
 /// `0x80377A04`.
 ///
 /// # Safety
@@ -2050,7 +2060,7 @@ pub unsafe fn install_six_states_80042f20() {
         0x8030_7190,
         0x8030_7354,
         0x8004_3490,
-        Some(W229B_TAG_SHARED as usize),
+        Some(0x8004_2AE0),
     );
 
     // StateID_Go (0x8030728C)
@@ -2061,7 +2071,7 @@ pub unsafe fn install_six_states_80042f20() {
         0x8030_71B4,
         0x8030_7354,
         0x8004_3490,
-        Some(W229B_TAG_SHARED as usize),
+        Some(0x8004_2AF0),
     );
 
     // StateID_Return (0x803072AC)
@@ -2072,7 +2082,7 @@ pub unsafe fn install_six_states_80042f20() {
         0x8030_71D8,
         0x8030_7354,
         0x8004_3490,
-        Some(W229B_TAG_SHARED as usize),
+        Some(0x8004_2B00),
     );
 
     // StateID_WaitMoveForever (0x803072D0)
@@ -2083,7 +2093,7 @@ pub unsafe fn install_six_states_80042f20() {
         0x8030_71FC,
         0x8030_7354,
         0x8004_3490,
-        Some(W229B_TAG_SHARED as usize),
+        Some(0x8004_2B10),
     );
 
     // StateID_MoveForever (0x80307300)
@@ -2094,7 +2104,7 @@ pub unsafe fn install_six_states_80042f20() {
         0x8030_7220,
         0x8030_7354,
         0x8004_3490,
-        Some(W229B_TAG_SHARED as usize),
+        Some(0x8004_2B20),
     );
 
     // StateID_StillForever (0x80307328)
@@ -2105,7 +2115,7 @@ pub unsafe fn install_six_states_80042f20() {
         0x8030_7244,
         0x8030_7354,
         0x8004_3490,
-        Some(W229B_TAG_SHARED as usize),
+        Some(0x8004_2B30),
     );
 }
 
@@ -3690,8 +3700,8 @@ pub unsafe fn install_two_carry_states_8009f070() {
 // from the raw words in `work/wave231/laneB_disasm_57_70.txt`.
 //
 // Slots 57-60 follow the same `dSys`-style descriptor template that wave 229
-// lane B documented in [`w229b_build_state`]: per record a name pointer through
-// `0x8015F7C0`, a straight nine-word payload copy, the vtable word, a 12-byte
+// lane B documented in [`w229b_build_state_reversed_groups`]: a name pointer
+// through `0x8015F7C0`, three groups copied in reverse, the vtable word, a 12-byte
 // getter returning the type tag, and the `0x802DC780` registry node. The getters
 // are `0x8009F7C0..0x8009F830`, `0x800A2B70..0x800A2BE0`, `0x800A7DA0..0x800A7DE0`,
 // `0x800A8710..0x800A8890` and `0x800B04A0..0x800B04C0`; every one of them is a
@@ -3702,7 +3712,7 @@ pub unsafe fn install_two_carry_states_8009f070() {
 ///
 /// The record lives at `dest`, with the state descriptor at `dest + 0x0C`; the
 /// registry node written by `0x802DC780` is `dest` itself. This is exactly
-/// [`w229b_build_state`] with the destination offsets folded in.
+/// [`w229b_build_state_reversed_groups`] with the destination offsets folded in.
 ///
 /// # Safety
 /// `dest..dest + 0x40` must be writable, `data` readable through `+0x20`, and
@@ -3715,7 +3725,7 @@ unsafe fn w231b_build_state(
     tag: u32,
     release: u32,
 ) {
-    w229b_build_state(dest + 0x0C, name, data, dest, vtable, tag, release);
+    w229b_build_state_reversed_groups(dest + 0x0C, name, data, dest, vtable, tag, release);
 }
 
 /// Builds the eight `dEn_c` death-state records at `0x80357BA8`.

@@ -292,7 +292,7 @@ pub unsafe fn s_f_state_id_da_fire_ball_player_is_same_name(object: usize, name:
     if sep != 0 {
         rhs = sep + 1;
     }
-    let own = vcall1(object, 0x20, object as u32);
+    let own = vcall0(object, 0x20);
     let own_sep = platform::call2(FUN_802E1C40, own, 0x3A);
     platform::call2(FUN_802E1AB4, own_sep + 1, rhs) == 0
 }
