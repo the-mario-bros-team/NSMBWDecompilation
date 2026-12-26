@@ -1009,13 +1009,13 @@ pub unsafe fn place_rot_dokan_part_80730360(this: usize) {
     let raw_angle = DaRotDokan::at(this).unk_4f2() as i32
         + DBaseActor::at(parent).angle().z() as i32;
     let radians = platform::read_f32(crate::platform::rel(0x807C_D644)) * (raw_angle as u16) as f32;
-    let radius = DaRotDokan::at(this).unk_4ec();
-    // inferred: 0x80237C40 is cosine (x term), 0x80237BD0 is sine (z term).
-    let offset_x = radius * f32_of_f32(0x8023_7C40, radians);
-    let offset_z = radius * f32_of_f32(0x8023_7BD0, radians);
-
-    DBaseActor::at(this).pos().set_x(offset_x + DBaseActor::at(parent).pos().x());
-    DBaseActor::at(this).pos().set_y(offset_z + DBaseActor::at(parent).pos().y());
+    let pos = DBaseActor::at(this).pos();
+    let cosine = f32_of_f32(0x8023_7C40, radians);
+    pos.set_x(DaRotDokan::at(this).unk_4ec() * cosine);
+    let sine = f32_of_f32(0x8023_7BD0, radians);
+    pos.set_y(DaRotDokan::at(this).unk_4ec() * sine);
+    pos.set_x(pos.x() + DBaseActor::at(parent).pos().x());
+    pos.set_y(pos.y() + DBaseActor::at(parent).pos().y());
 }
 
 /// Forwards both register arguments to the interface embedded at

@@ -553,9 +553,9 @@ pub unsafe fn advance_ladder_tilt_806c0f00(this: usize) -> f32 {
         scale = DaLadderEntry::at(entry as usize).unk_394();
     }
 
-    let step = (platform::read_f32(crate::platform::rel(0x807C_AF6C)) * scale) as i32;
+    let step = crate::rel_fill::fctiwz(platform::read_f32(crate::platform::rel(0x807C_AF6C)) * scale) as i32;
     let mut biased = step.wrapping_add(0x400);
-    if (biased as i16) < 0 {
+    if (step as i16) < 0 {
         biased = step.wrapping_sub(0x400);
     }
     let phase = (DaLadder::at(this).unk_524() as i32).wrapping_add(biased as i16 as i32);

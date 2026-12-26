@@ -675,8 +675,9 @@ pub unsafe fn fall_fire_aim_at_target_8067a520(this: usize) {
     let turn = (angle as u16) as f32 * platform::read_f32(crate::platform::rel(ANGLE_SCALE));
 
     body.speed().set_x(radius * f32_of_f32(0x8023_7C40, turn));
+    let vertical = radius * f32_of_f32(0x8023_7BD0, turn);
     body.speed().set_z(platform::read_f32(crate::platform::rel(TIMER_SEED)));
-    body.speed().set_y(radius * f32_of_f32(0x8023_7BD0, turn));
+    body.speed().set_y(vertical);
 }
 
 /// Forwards both register arguments to the interface embedded at

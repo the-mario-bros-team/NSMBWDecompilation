@@ -703,9 +703,9 @@ pub unsafe fn compute_orbit_point_80a1ebc0(this: usize, out: *mut f32) {
             let angle = target_yaw.wrapping_add(DaEnBlockAngle::at(this).phase_offset());
             let phase = (angle as u16) as f32 * unit;
             let cosine = w147_cos16(phase);
-            let sine = w147_sin16(phase);
             let radius = DaEnBlockAngle::at(this).radius();
             platform::write_f32(out as usize, target_x + radius * cosine);
+            let sine = w147_sin16(phase);
             platform::write_f32(out as usize + (1) * 4, target_y + radius * sine - read_f32(crate::platform::rel(0x80B2_B6E4)));
             platform::write_f32(out as usize + (2) * 4, DBaseActor::at(this).pos().z());
         } else {
@@ -724,9 +724,9 @@ pub unsafe fn compute_orbit_point_80a1ebc0(this: usize, out: *mut f32) {
         let angle = (ActUnk80a1e100::at(this).unk_104()) as i16;
         let phase = (angle as u16) as f32 * unit;
         let cosine = w147_cos16(phase);
-        let sine = w147_sin16(phase);
         let radius = read_f32(crate::platform::rel(0x80B2_B6DC));
         platform::write_f32(out as usize, DBaseActor::at(this).pos().x() + radius * cosine);
+        let sine = w147_sin16(phase);
         platform::write_f32(out as usize + (1) * 4, DBaseActor::at(this).pos().y() + radius * sine);
         platform::write_f32(out as usize + (2) * 4, DBaseActor::at(this).pos().z());
     }
