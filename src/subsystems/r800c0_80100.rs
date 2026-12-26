@@ -5643,7 +5643,7 @@ pub unsafe fn start_wm_model_anim_sounds_and_effect_800ef370(this: u32) {
     obj800ef370.set_unk_b7c(second);
 }
 
-/// Resets one of sixteen `0x14`-byte selector records whose name matches.
+/// Stops the colour animations whose name matches at their last or first frame.
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row for `0x800F02C0`.
@@ -5651,15 +5651,17 @@ pub unsafe fn start_wm_model_anim_sounds_and_effect_800ef370(this: u32) {
 ///   `0x800F0374`; the preceding word is zero.
 /// - Table: none - `unreferenced` in `work/phase15/v2/v07.tsv`; no data word
 ///   names it.
-/// - Observed: walks 16 records at `this+0x548`, compares each `+4` name with
-///   `0x802E1AB4`; on a match it stores `0.0` and the index through
-///   `0x80166310(panel, index, 0.0)`, and, only when the flag is non-zero,
-///   calls `0x80166360(panel, 0)`, before `0x801662F0(panel, index)`.
+/// - Observed: walks 16 names at `this+0x548` and compares each with
+///   `0x802E1AB4`; on a match it sets the rate to `0.0` through
+///   `0x80166310(panel, index, 0.0)`, then the frame through
+///   `0x801662F0(panel, index, f1)`. With a non-zero flag `f1` is the result
+///   of `0x80166360(panel, 0)` (frame maximum), otherwise `0.0`. The walk
+///   does not stop at the first match.
 ///
 /// # Arguments
 /// * `this` - object owning the record array at `+0x548` and panel at `+0x70`.
 /// * `name` - name compared with each record.
-/// * `flag` - selects the extra reset call.
+/// * `flag` - non-zero selects the last frame, zero selects frame `0.0`.
 ///
 /// # Returns
 /// Nothing.
@@ -5668,25 +5670,26 @@ pub unsafe fn start_wm_model_anim_sounds_and_effect_800ef370(this: u32) {
 /// `this` and `name` must be readable; the panel calls must accept this object.
 ///
 /// # Confidence
-/// medium - the loop bound, stride and calls are literal; `flag`'s meaning is
-/// unknown.
+/// high - the loop bound, stride, calls and float arguments are literal.
 pub unsafe fn update_panel_by_name_800f02c0(this: u32, name: u32, flag: u32) {
     let mut record = this.wrapping_add(0x548);
     for index in 0..16u32 {
         if platform::call2(0x802E_1AB4, name, record) == 0 {
             let panel = this.wrapping_add(0x70);
-            let set = platform::guest_fn!(0x8016_6310usize, fn(u32, u32, f32) -> u32);
-            set(panel, index, 0.0);
-            if flag != 0 {
-                platform::call2(0x8016_6360, panel, 0);
-            }
-            platform::call2(0x8016_62F0, panel, index);
+            let set_rate = platform::guest_fn!(0x8016_6310usize, fn(u32, u32, f32));
+            let frame_max = platform::guest_fn!(0x8016_6360usize, fn(u32, u32) -> f32);
+            let set_frame = platform::guest_fn!(0x8016_62F0usize, fn(u32, u32, f32));
+            set_rate(panel, index, 0.0);
+            // observed: the maximum comes back in `f1` and stays there as the
+            // frame argument; it is always read from entry 0, not `index`.
+            let frame = if flag != 0 { frame_max(panel, 0) } else { 0.0 };
+            set_frame(panel, index, frame);
         }
         record = record.wrapping_add(0x14);
     }
 }
 
-/// Resets one of sixteen `0x14`-byte records at `this+0x688` (panel `+0x9C`).
+/// Stops the texture animations whose name matches at their last or first frame.
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row for `0x800F0380`.
@@ -5696,13 +5699,13 @@ pub unsafe fn update_panel_by_name_800f02c0(this: u32, name: u32, flag: u32) {
 ///   names it.
 /// - Observed: the same 16-record walk as `0x800F02C0`, but the records begin
 ///   at `this+0x688`, the panel is `this+0x9C`, and the calls are
-///   `0x80167B40(panel, index, 0.0)`, `0x80167B80(panel, 0)` (flag only) and
-///   `0x80167B20(panel, index)`.
+///   `0x80167B40(panel, index, 0.0)` and `0x80167B20(panel, index, f1)`, with
+///   `f1` from `0x80167B80(panel, 0)` when the flag is non-zero, else `0.0`.
 ///
 /// # Arguments
 /// * `this` - object owning the record array at `+0x688` and panel at `+0x9C`.
 /// * `name` - name compared with each record.
-/// * `flag` - selects the extra reset call.
+/// * `flag` - non-zero selects the last frame, zero selects frame `0.0`.
 ///
 /// # Returns
 /// Nothing.
@@ -5711,19 +5714,20 @@ pub unsafe fn update_panel_by_name_800f02c0(this: u32, name: u32, flag: u32) {
 /// `this` and `name` must be readable; the panel calls must accept this object.
 ///
 /// # Confidence
-/// medium - the loop bound, stride and calls are literal; `flag`'s meaning is
-/// unknown.
+/// high - the loop bound, stride, calls and float arguments are literal.
 pub unsafe fn update_panel_by_name_800f0380(this: u32, name: u32, flag: u32) {
     let mut record = this.wrapping_add(0x688);
     for index in 0..16u32 {
         if platform::call2(0x802E_1AB4, name, record) == 0 {
             let panel = this.wrapping_add(0x9C);
-            let set = platform::guest_fn!(0x8016_7B40usize, fn(u32, u32, f32) -> u32);
-            set(panel, index, 0.0);
-            if flag != 0 {
-                platform::call2(0x8016_7B80, panel, 0);
-            }
-            platform::call2(0x8016_7B20, panel, index);
+            let set_rate = platform::guest_fn!(0x8016_7B40usize, fn(u32, u32, f32));
+            let frame_max = platform::guest_fn!(0x8016_7B80usize, fn(u32, u32) -> f32);
+            let set_frame = platform::guest_fn!(0x8016_7B20usize, fn(u32, u32, f32));
+            set_rate(panel, index, 0.0);
+            // observed: the maximum comes back in `f1` and stays there as the
+            // frame argument; it is always read from entry 0, not `index`.
+            let frame = if flag != 0 { frame_max(panel, 0) } else { 0.0 };
+            set_frame(panel, index, frame);
         }
         record = record.wrapping_add(0x14);
     }
