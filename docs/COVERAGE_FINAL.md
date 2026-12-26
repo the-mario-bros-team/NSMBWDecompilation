@@ -81,6 +81,16 @@ A translated row means a body is present in `src/`. It does not mean every
 field name or branch polarity is proven; the ledger `status` and `confidence`
 columns carry that second axis.
 
+### Phase 1 REL ownership
+
+All **7,649 of 7,649** tracked REL functions that started without a class
+owner now have an ownership record. The generated class table covers 7,620.
+The [29-row audit](rust-plan/phase1-rel-ownership-audit.md) accounts for 24
+module routines, two callbacks shared by the horizontal lift classes, and
+three world-map queries with a `daWmMap_c` receiver. The denominator is the
+Phase 1 ownership inventory. The 20,250-row translation ledger records the
+additional ownership evidence in its existing evidence column.
+
 ## Ledger status and confidence
 
 | Status | Rows | Meaning |

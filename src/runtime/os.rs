@@ -6815,7 +6815,7 @@ pub unsafe fn os_mask_interrupts(bits: u32) -> u32 {
     let combined = next | read_u32(WAVE38_MASK1);
     let mut rest = bits & !old_combined;
     while rest != 0 {
-        rest = set_interrupt_mask(rest, combined);
+        rest = platform::call2(0x801B_12B0, rest, combined);
     }
     restore_interrupts(was_enabled);
     old
@@ -6850,7 +6850,7 @@ pub unsafe fn os_unmask_interrupts(bits: u32) -> u32 {
     let combined = next | read_u32(WAVE38_MASK1);
     let mut rest = bits & old_combined;
     while rest != 0 {
-        rest = set_interrupt_mask(rest, combined);
+        rest = platform::call2(0x801B_12B0, rest, combined);
     }
     restore_interrupts(was_enabled);
     old
@@ -35770,7 +35770,7 @@ pub unsafe fn nw4r_g3d_calc_vtx(slot: usize, tree: usize, meshes: usize, mesh_ta
 /// child method shaped `(child, f32)`.
 unsafe fn c273_dispatch_child_float(object: usize, value: f32, slot: usize) {
     let mut index = 0u32;
-    while index < C273Object::at(object).unk_18() {
+    while (index as i32) < (C273Object::at(object).unk_18() as i32) {
         let child = read_u32(C273Object::at(object).unk_1c() as usize + index as usize * 4) as usize;
         if child != 0 {
             let method = read_u32(read_u32(child) as usize + slot) as usize;
@@ -36689,7 +36689,7 @@ pub unsafe fn call_first_child_slot_20_or_zero_80247bc0(object: usize) -> f32 {
     let count = G3dProcContainer::at(object).unk_18() as u32;
     let array = G3dProcContainer::at(object).unk_1c().to_bits() as usize;
     let mut index = 0u32;
-    while index < count {
+    while (index as i32) < (count as i32) {
         let child = read_u32(array + index as usize * 4) as usize;
         if child != 0 {
             let method = read_u32(read_u32(child) as usize + 0x20) as usize;
@@ -36735,7 +36735,7 @@ pub unsafe fn call_first_child_slot_2c_or_one_80247cb0(object: usize) -> f32 {
     let count = G3dProcContainer::at(object).unk_18() as u32;
     let array = G3dProcContainer::at(object).unk_1c().to_bits() as usize;
     let mut index = 0u32;
-    while index < count {
+    while (index as i32) < (count as i32) {
         let child = read_u32(array + index as usize * 4) as usize;
         if child != 0 {
             let method = read_u32(read_u32(child) as usize + 0x2c) as usize;
@@ -37525,7 +37525,7 @@ pub unsafe fn call_first_child_slot_20_or_zero_802437a0(object: usize) -> f32 {
     let count = G3dProcContainer::at(object).unk_18() as u32;
     let array = G3dProcContainer::at(object).unk_1c().to_bits() as usize;
     let mut index = 0u32;
-    while index < count {
+    while (index as i32) < (count as i32) {
         let child = read_u32(array + index as usize * 4) as usize;
         if child != 0 {
             let method = read_u32(read_u32(child) as usize + 0x20) as usize;
@@ -37571,7 +37571,7 @@ pub unsafe fn call_first_child_slot_2c_or_one_80243890(object: usize) -> f32 {
     let count = G3dProcContainer::at(object).unk_18() as u32;
     let array = G3dProcContainer::at(object).unk_1c().to_bits() as usize;
     let mut index = 0u32;
-    while index < count {
+    while (index as i32) < (count as i32) {
         let child = read_u32(array + index as usize * 4) as usize;
         if child != 0 {
             let method = read_u32(read_u32(child) as usize + 0x2c) as usize;
@@ -38243,7 +38243,7 @@ pub unsafe fn call_first_child_slot_20_or_zero_80244f70(object: usize) -> f32 {
     let count = G3dProcContainer::at(object).unk_18() as u32;
     let array = G3dProcContainer::at(object).unk_1c().to_bits() as usize;
     let mut index = 0u32;
-    while index < count {
+    while (index as i32) < (count as i32) {
         let child = read_u32(array + index as usize * 4) as usize;
         if child != 0 {
             let method = read_u32(read_u32(child) as usize + 0x20) as usize;
@@ -38288,7 +38288,7 @@ pub unsafe fn call_first_child_slot_2c_or_one_80245060(object: usize) -> f32 {
     let count = G3dProcContainer::at(object).unk_18() as u32;
     let array = G3dProcContainer::at(object).unk_1c().to_bits() as usize;
     let mut index = 0u32;
-    while index < count {
+    while (index as i32) < (count as i32) {
         let child = read_u32(array + index as usize * 4) as usize;
         if child != 0 {
             let method = read_u32(read_u32(child) as usize + 0x2c) as usize;
@@ -38962,7 +38962,7 @@ pub unsafe fn call_first_child_slot_20_or_zero_80246570(object: usize) -> f32 {
     let count = G3dProcContainer::at(object).unk_18() as u32;
     let array = G3dProcContainer::at(object).unk_1c().to_bits() as usize;
     let mut index = 0u32;
-    while index < count {
+    while (index as i32) < (count as i32) {
         let child = read_u32(array + index as usize * 4) as usize;
         if child != 0 {
             let method = read_u32(read_u32(child) as usize + 0x20) as usize;
@@ -39001,7 +39001,7 @@ pub unsafe fn call_first_child_slot_2c_or_one_80246660(object: usize) -> f32 {
     let count = G3dProcContainer::at(object).unk_18() as u32;
     let array = G3dProcContainer::at(object).unk_1c().to_bits() as usize;
     let mut index = 0u32;
-    while index < count {
+    while (index as i32) < (count as i32) {
         let child = read_u32(array + index as usize * 4) as usize;
         if child != 0 {
             let method = read_u32(read_u32(child) as usize + 0x2c) as usize;

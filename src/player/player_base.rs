@@ -384,9 +384,8 @@ pub unsafe fn da_pl_base_check_slip(player: usize) -> u32 {
         return 0;
     }
 
-    // observed: the C's vtable call has no printed argument; `player` is still
-    // in r3 at the call site.
-    call_actor_slot(player, 0x398, player as u32);
+    // observed: ELF 8004B2D0 passes only `player` in r3 (leaves r4 untouched).
+    call_actor_slot1(player, 0x398);
     1
 }
 
@@ -436,7 +435,7 @@ pub unsafe fn da_pl_base_check_crouch_slip(player: usize) -> u32 {
         return 0;
     }
 
-    call_actor_slot(player, 0x398, player as u32);
+    call_actor_slot1(player, 0x398);
     1
 }
 

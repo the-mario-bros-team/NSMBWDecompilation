@@ -351,7 +351,8 @@
       "offset": 7624,
       "size": 1,
       "type": "u8",
-      "name": "unk_1dc8"
+      "name": "unk_1dc8",
+      "note": "Index into hang-action direction tables. d_ac_py_set_hang_action_move toggles its low bit and d_ac_py_set_hang_action_wait uses the updated index."
     },
     {
       "offset": 7628,
@@ -477,7 +478,8 @@
       "offset": 8289,
       "size": 1,
       "type": "u8",
-      "name": "unk_2061"
+      "name": "unk_2061",
+      "note": "Swim action substate. The normal, penguin and fire swim actions branch on this byte and update it."
     },
     {
       "offset": 8292,
@@ -801,7 +803,8 @@
       "offset": 10872,
       "size": 4,
       "type": "u32",
-      "name": "unk_2a78"
+      "name": "unk_2a78",
+      "note": "Carried actor guest ID. d_ac_py_set_spin_lift_up_reserve stores FBase::id, d_ac_py_check_carry_actor compares it, and d_ac_py_cancel_carry clears it."
     },
     {
       "offset": 10876,

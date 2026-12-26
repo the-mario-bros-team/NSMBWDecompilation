@@ -479,7 +479,8 @@
       "offset": 4149,
       "size": 1,
       "type": "u8",
-      "name": "unk_1035"
+      "name": "unk_1035",
+      "note": "Collision line kind returned by getCcLineKind when its flags allow. d_ac_py_end_ami_roll_action writes values 1 and 2."
     },
     {
       "offset": 4150,
@@ -599,7 +600,8 @@
       "offset": 4224,
       "size": 1,
       "type": "u8",
-      "name": "unk_1080"
+      "name": "unk_1080",
+      "note": "Tread count byte. clearTreadCount zeros it and calcTreadCount uses a signed comparison before incrementing it."
     },
     {
       "offset": 4225,
@@ -1173,7 +1175,8 @@
       "offset": 5124,
       "size": 1,
       "type": "u8",
-      "name": "unk_1404"
+      "name": "unk_1404",
+      "note": "Marks an accumulated horizontal player-collision adjustment. da_pl_base_set_cc_player_rev sets it and da_pl_base_clear_cc_player_rev clears it."
     },
     {
       "offset": 5125,

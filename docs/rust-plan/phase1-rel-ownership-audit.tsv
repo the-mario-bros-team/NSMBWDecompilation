@@ -1,0 +1,30 @@
+module	address	scope	owner	rustFile	evidence
+d_basesNP	0x806000f0	module	d_basesNP	src/game/bases.rs	REL entry runs the constructor table at 0x807c60f4 and then calls 0x806001e0.
+d_basesNP	0x80600160	module	d_basesNP	src/game/bases.rs	Pushes onto the module registry head shared by the bases state registrars.
+d_basesNP	0x80600180	module	d_basesNP	src/game/bases.rs	Walks the head used by 0x80600160, dispatches cleanup callbacks, then clears it.
+d_basesNP	0x806001e0	module	d_basesNP	src/game/bases.rs	Empty post-initializer hook called by the module entry 0x806000f0.
+d_basesNP	0x806001f0	module	d_basesNP	src/game/bases.rs	Empty companion hook at the REL head in the same bootstrap sequence.
+d_basesNP	0x806cd6e0	shared-lift	daLiftObjbgHMove_c + daLiftObjbgHMoveBig_c	src/game/bases.rs	Tests the flag at +0x9b34 and calls the embedded object at +0x3d4. Both Lift classInits install 0x807fa1a8.
+d_basesNP	0x806cd720	shared-lift	daLiftObjbgHMove_c + daLiftObjbgHMoveBig_c	src/game/bases.rs	Releases the +0x3d4 and +0x9a0c members. Both Lift classInits install 0x807fa1a8.
+d_basesNP	0x80772280	map-receiver	daWmMap_c	src/game/bases.rs	Uses the WM_MAP CSV and connect arrays and normalizes the returned record to 0 or 1.
+d_basesNP	0x80772300	map-receiver	daWmMap_c	src/game/bases.rs	Uses the same WM_MAP arrays and both callees as 0x80772280, returning the raw record.
+d_basesNP	0x80772370	map-receiver	daWmMap_c	src/game/bases.rs	Uses the same WM_MAP arrays and scans the area records for a matching key pair.
+d_en_bossNP	0x80c000f0	module	d_en_bossNP	src/game/bosses.rs	REL entry runs the constructor table at 0x80c5711c and then calls 0x80c001e0.
+d_en_bossNP	0x80c00160	module	d_en_bossNP	src/game/bosses.rs	Pushes a node onto the boss REL state registry. register_state forwards to this function.
+d_en_bossNP	0x80c00180	module	d_en_bossNP	src/game/bosses.rs	Walks the head used by 0x80c00160, dispatches cleanup callbacks, then clears it.
+d_en_bossNP	0x80c001e0	module	d_en_bossNP	src/game/bosses.rs	Empty post-initializer hook called by the module entry 0x80c000f0.
+d_en_bossNP	0x80c001f0	module	d_en_bossNP	src/game/bosses.rs	Empty companion hook at the REL head.
+d_en_bossNP	0x80c00200	module	d_en_bossNP	src/game/bosses.rs	Guarded release callback used with the boss array cleanup path; the body never reads a receiver field.
+d_enemiesNP	0x80a000f0	module	d_enemiesNP	src/game/enemies.rs	REL entry runs the enemies constructor table. Its post-initializer hook at 0x80a001e0 is empty.
+d_enemiesNP	0x80a00160	module	d_enemiesNP	src/game/enemies.rs	Pushes onto the enemies REL state registry, including the registrations in src/objects/coins/coin.rs.
+d_enemiesNP	0x80a00180	module	d_enemiesNP	src/game/enemies.rs	Walks the head used by 0x80a00160, dispatches cleanup callbacks, then clears it.
+d_enemiesNP	0x80a001e0	module	d_enemiesNP	src/game/enemies.rs	Empty post-initializer hook documented by the module entry 0x80a000f0.
+d_enemiesNP	0x80a001f0	module	d_enemiesNP	src/game/enemies.rs	Empty companion hook at the REL head.
+d_enemiesNP	0x80a00200	module	d_enemiesNP	src/game/enemies.rs	Guarded release callback also passed by big_kanon.rs and bramball.rs.
+d_enemiesNP	0x80a00240	module	d_enemiesNP	src/game/enemies.rs	Guarded release callback also passed by cloud_light.rs and fire_snake.rs.
+d_profileNP	0x805000e0	module	d_profileNP	src/game/profile.rs	REL entry runs the constructor table at 0x80502098 and calls the descriptor install thunk.
+d_profileNP	0x80500150	module	d_profileNP	src/game/profile.rs	Pushes a descriptor node onto the profile REL state registry.
+d_profileNP	0x80500170	module	d_profileNP	src/game/profile.rs	Walks the head used by 0x80500150, dispatches cleanup callbacks, then clears it.
+d_profileNP	0x805001d0	module	d_profileNP	src/game/profile.rs	Publishes the REL descriptor table through PROFILE_DESCRIPTOR_SLOT.
+d_profileNP	0x805001f0	module	d_profileNP	src/game/profile.rs	Tail thunk for the descriptor installer at 0x805001d0.
+d_profileNP	0x80500200	module	d_profileNP	src/game/profile.rs	Clears the descriptor slot written by 0x805001d0.

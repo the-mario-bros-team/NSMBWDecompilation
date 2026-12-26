@@ -275,7 +275,8 @@
       "offset": 1292,
       "size": 1,
       "type": "u8",
-      "name": "unk_50c"
+      "name": "unk_50c",
+      "note": "Countdown byte decremented by d_en_pre_execute while death is not pending. Its expiry action is unproven."
     },
     {
       "offset": 1296,
@@ -299,7 +300,8 @@
       "offset": 1308,
       "size": 4,
       "type": "u32",
-      "name": "unk_51c"
+      "name": "unk_51c",
+      "note": "Guest pointer to the four-byte holder allocated by d_en_ctor and released through the holder vtable by d_en_dtor."
     },
     {
       "offset": 1312,

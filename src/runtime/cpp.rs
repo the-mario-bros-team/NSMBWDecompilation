@@ -6050,7 +6050,7 @@ pub unsafe fn egg_effect_manager_stop_all_effect(object: usize) {
 /// # Confidence
 /// high - direct transcription of the shift loop.
 pub unsafe fn egg_effect_manager_get_used_bit_num(object: usize) -> i32 {
-    let mut remaining = EGGEffectManager::at(object).unk_4().wrapping_sub(1);
+    let mut remaining = EGGEffectManager::at(object).unk_4().wrapping_sub(1) as i32;
     let mut count = 0;
     while remaining != 0 {
         remaining >>= 1;
@@ -6098,21 +6098,23 @@ pub unsafe fn egg_effect_manager_construct(object: usize, width: u32, height: u3
     egg_effect_manager.set_unk_0(width);
     egg_effect_manager.set_unk_4(height);
     let shift = egg_effect_manager_get_used_bit_num(object) as u32;
-    // observed 0x802D97E0: `slw`; its 5-bit shift count matches Rust's
-    // wrapping shift for a 32-bit value.
-    egg_effect_manager.set_unk_8(width.wrapping_shl(shift));
+    // observed 0x802D97E0: PPC `slw` yields 0 when bit 5 (shift & 0x20) is set.
+    let shifted = if (shift & 0x20) != 0 { 0 } else { width.wrapping_shl(shift) };
+    egg_effect_manager.set_unk_8(shifted);
 
     // observed 0x802D97EC..0x802D97F4: strcpy(object + 0xC, 0x80350880).
     platform::call2(0x802E_1938, (object + 0x0C) as u32, 0x8035_0880);
     egg_effect_manager.set_unk_2b(0);
 
-    let pointers = platform::call3(0x802B_9270, width.wrapping_shl(2), heap, 4);
+    let alloc_count = egg_effect_manager.unk_0();
+    let pointers = platform::call3(0x802B_9270, alloc_count.wrapping_shl(2), heap, 4);
     egg_effect_manager.set_unk_2c(pointers);
 
     let mut offset: usize = 0;
     let mut index: u32 = 0;
-    while index < egg_effect_manager.unk_0() {
-        crate::game::layouts::RecEggEffectManagerConstructPointers::at(pointers as usize).set_unk_0(offset, 0);
+    while (index as i32) < (egg_effect_manager.unk_0() as i32) {
+        let ptrs = egg_effect_manager.unk_2c() as usize;
+        crate::game::layouts::RecEggEffectManagerConstructPointers::at(ptrs).set_unk_0(offset, 0);
         offset += 4;
         index = index.wrapping_add(1);
     }

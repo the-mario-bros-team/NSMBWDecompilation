@@ -56,13 +56,15 @@
       "offset": 36,
       "size": 4,
       "type": "f32",
-      "name": "unk_24"
+      "name": "unk_24",
+      "note": "Used as the circle radius or the box Y half-extent by collision_area_pair_box_circle_resolve."
     },
     {
       "offset": 40,
       "size": 4,
       "type": "f32",
-      "name": "unk_28"
+      "name": "unk_28",
+      "note": "Used as the box X half-extent by collision_area_pair_box_circle_resolve."
     },
     {
       "offset": 44,

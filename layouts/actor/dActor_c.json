@@ -177,7 +177,8 @@
       "offset": 842,
       "size": 1,
       "type": "u8",
-      "name": "unk_34a"
+      "name": "unk_34a",
+      "note": "Background squeeze-check mask. d_actor_hasamare_bg_check tests bits 0x01, 0x02, 0x04 and 0x08; flag_ride_move_riders_806d8860 sets 0x04 on riders."
     },
     {
       "offset": 843,

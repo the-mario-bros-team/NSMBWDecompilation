@@ -212,6 +212,9 @@ const RUNAWAY_LIMIT: u64 = 20_000_000;
 #[cfg(feature = "guest-memory")]
 #[inline]
 fn count_access() {
+    if std::thread::panicking() {
+        return;
+    }
     let n = ACCESSES.with(|a| {
         let n = a.get() + 1;
         a.set(n);
@@ -253,10 +256,15 @@ pub fn with_guest_runtime<T>(
     f: impl FnOnce() -> T,
 ) -> T {
     // A body can run inside another's guest call: the outer count goes on after.
-    let outer = ACCESSES.with(|a| a.replace(0));
-    let result = with_guest_context(GuestContext::Runtime(NonNull::from(runtime)), f);
-    ACCESSES.with(|a| a.set(outer));
-    result
+    // Restore via Drop so unwinding never leaks a runaway counter into the caller.
+    struct RestoreAccesses(u64);
+    impl Drop for RestoreAccesses {
+        fn drop(&mut self) {
+            ACCESSES.with(|a| a.set(self.0));
+        }
+    }
+    let _restore = RestoreAccesses(ACCESSES.with(|a| a.replace(0)));
+    with_guest_context(GuestContext::Runtime(NonNull::from(runtime)), f)
 }
 
 #[cfg(feature = "guest-memory")]

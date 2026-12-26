@@ -1928,7 +1928,7 @@ pub unsafe fn d_line_mng_execute_state_left45(obj: usize) {
     line_mng.set_unk_44(y);
     if w41_line_contact(obj) == 0 {
         let anchor_x = line_mng.unk_50();
-        if anchor_x <= line_mng.unk_40() {
+        if !(line_mng.unk_40() < anchor_x) {
             if half + anchor_x <= line_mng.unk_40() {
                 crate::platform::in_frame(0x800C_4B50, || d_line_mng_mov_frm_rightupper(obj, obj + DLineMng::OFFSET_UNK_50, 0));
             }
@@ -2023,7 +2023,7 @@ pub unsafe fn d_line_mng_execute_state_right45(obj: usize) {
     let half = read_f32(W38_F_6818);
     if w41_line_contact(obj) == 0 {
         let anchor_x = line_mng.unk_50();
-        if anchor_x <= line_mng.unk_40() {
+        if !(line_mng.unk_40() < anchor_x) {
             if half + anchor_x <= line_mng.unk_40() {
                 crate::platform::in_frame(0x800C_4D50, || d_line_mng_mov_frm_rightlower(obj, obj + DLineMng::OFFSET_UNK_50, 0));
             }
@@ -2114,7 +2114,7 @@ pub unsafe fn d_line_mng_execute_state_side(obj: usize) {
     let half = read_f32(W38_F_6818);
     if w41_line_contact(obj) == 0 {
         let anchor_x = line_mng.unk_50();
-        if anchor_x <= line_mng.unk_40() {
+        if !(line_mng.unk_40() < anchor_x) {
             if half + anchor_x <= line_mng.unk_40() {
                 crate::platform::in_frame(0x800C_4D50, || d_line_mng_mov_frm_rightlower(obj, obj + DLineMng::OFFSET_UNK_50, 0));
             }
@@ -2204,7 +2204,7 @@ pub unsafe fn d_line_mng_execute_state_height(obj: usize) {
     let half = read_f32(W38_F_6818);
     if w41_line_contact(obj) == 0 {
         let limit = line_mng.unk_54();
-        if limit - half <= line_mng.unk_44() {
+        if !(line_mng.unk_44() < limit - half) {
             if limit <= line_mng.unk_44() {
                 crate::platform::in_frame(0x800C_4B50, || d_line_mng_mov_frm_rightupper(obj, obj + DLineMng::OFFSET_UNK_50, 0));
             }
@@ -2294,7 +2294,7 @@ pub unsafe fn d_line_mng_execute_state_corner_height_line(obj: usize) {
     let half = read_f32(W38_F_6818);
     if w41_line_contact(obj) == 0 {
         let limit = line_mng.unk_54();
-        if limit - half <= line_mng.unk_44() {
+        if !(line_mng.unk_44() < limit - half) {
             if limit <= line_mng.unk_44() {
                 crate::platform::in_frame(0x800C_4B50, || d_line_mng_mov_frm_rightupper(obj, obj + DLineMng::OFFSET_UNK_50, 0));
             }
@@ -2384,7 +2384,7 @@ pub unsafe fn d_line_mng_execute_state_corner_side_line(obj: usize) {
     let half = read_f32(W38_F_6818);
     if w41_line_contact(obj) == 0 {
         let anchor_x = line_mng.unk_50();
-        if anchor_x <= line_mng.unk_40() {
+        if !(line_mng.unk_40() < anchor_x) {
             if half + anchor_x <= line_mng.unk_40() {
                 w38_transition(obj, 0x8035_8F90);
             }
@@ -2740,7 +2740,7 @@ pub unsafe fn d_line_mng_execute_state_left30_left(obj: usize) {
     line_mng.set_unk_44((line_mng.unk_54() - half) + slope * (x - line_mng.unk_50()));
     if w41_line_contact(obj) == 0 {
         let anchor_x = line_mng.unk_50();
-        if anchor_x <= line_mng.unk_40() {
+        if !(line_mng.unk_40() < anchor_x) {
             if half + anchor_x <= line_mng.unk_40() {
                 let border_x = anchor_x + half;
                 // unknown: the export prints `FUN_800c17a0()` with no operands.
@@ -2815,7 +2815,7 @@ pub unsafe fn d_line_mng_execute_state_left30_right(obj: usize) {
     line_mng.set_unk_44((line_mng.unk_54() - half_y) + slope * (x - line_mng.unk_50()));
     if w41_line_contact(obj) == 0 {
         let anchor_x = line_mng.unk_50();
-        if anchor_x <= line_mng.unk_40() {
+        if !(line_mng.unk_40() < anchor_x) {
             if half + anchor_x <= line_mng.unk_40() {
                 crate::platform::in_frame(0x800C_4B50, || d_line_mng_mov_frm_rightupper(obj, obj + DLineMng::OFFSET_UNK_50, 0));
             }
@@ -2888,7 +2888,7 @@ pub unsafe fn d_line_mng_execute_state_right30_left(obj: usize) {
     line_mng.set_unk_44(line_mng.unk_54() - slope * (x - line_mng.unk_50()));
     if w41_line_contact(obj) == 0 {
         let anchor_x = line_mng.unk_50();
-        if anchor_x <= line_mng.unk_40() {
+        if !(line_mng.unk_40() < anchor_x) {
             if half + anchor_x <= line_mng.unk_40() {
                 let saved_limit = crate::game::layouts::RecDLineMngExecuteStateRight30LeftObj::at(obj as usize).unk_54();
                 let border_x = anchor_x + half;
@@ -2965,7 +2965,7 @@ pub unsafe fn d_line_mng_execute_state_right30_right(obj: usize) {
     line_mng.set_unk_44((line_mng.unk_54() - half_y) - slope * (x - line_mng.unk_50()));
     if w41_line_contact(obj) == 0 {
         let anchor_x = line_mng.unk_50();
-        if anchor_x <= line_mng.unk_40() {
+        if !(line_mng.unk_40() < anchor_x) {
             if half + anchor_x <= line_mng.unk_40() {
                 crate::platform::in_frame(0x800C_4D50, || d_line_mng_mov_frm_rightlower(obj, obj + DLineMng::OFFSET_UNK_50, 0));
             }
@@ -3118,7 +3118,7 @@ pub unsafe fn d_line_mng_execute_state_left60_down(obj: usize) {
     if w41_line_contact(obj) == 0 {
         let half = read_f32(W38_F_6818);
         let limit = line_mng.unk_54();
-        if limit - half <= line_mng.unk_44() {
+        if !(line_mng.unk_44() < limit - half) {
             if limit <= line_mng.unk_44() {
                 let border_y = limit + half;
                 // unknown: the export prints `FUN_800c17a0()` with no operands.
@@ -3194,7 +3194,7 @@ pub unsafe fn d_line_mng_execute_state_right60_down(obj: usize) {
     if w41_line_contact(obj) == 0 {
         let half = read_f32(W38_F_6818);
         let limit = line_mng.unk_54();
-        if limit - half <= line_mng.unk_44() {
+        if !(line_mng.unk_44() < limit - half) {
             if limit <= line_mng.unk_44() {
                 let border_y = limit + half;
                 // unknown: the export prints `FUN_800c17a0()` with no operands.
@@ -3270,7 +3270,7 @@ pub unsafe fn d_line_mng_execute_state_right60_up(obj: usize) {
     if w41_line_contact(obj) == 0 {
         let half = read_f32(W38_F_6818);
         let limit = line_mng.unk_54();
-        if limit - half <= line_mng.unk_44() {
+        if !(line_mng.unk_44() < limit - half) {
             if limit <= line_mng.unk_44() {
                 crate::platform::in_frame(0x800C_4E50, || d_line_mng_mov_frm_leftupper(obj, obj + DLineMng::OFFSET_UNK_50, 0));
             }

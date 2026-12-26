@@ -24364,10 +24364,10 @@ pub unsafe fn actor_cue_entries_03_04_trigger(this: usize) {
 /// high - six instructions and two guards.
 pub unsafe fn start_effect_entry_5_800ab2c0(this: usize) -> u32 {
     if DEnStageFieldsS::at(this).unk_e6c() == 0 {
-        return 0;
+        return this as u32;
     }
     if !effect_entry_ready_w229(this, 5) {
-        return 0;
+        return this as u32;
     }
     play_effect_entry_w229(this, 0x30, 5)
 }
@@ -24404,10 +24404,10 @@ pub unsafe fn start_effect_entry_5_800ab2c0(this: usize) -> u32 {
 /// high - identical to [`start_effect_entry_5_800ab2c0`] apart from one literal.
 pub unsafe fn start_effect_entry_6_800ab300(this: usize) -> u32 {
     if DEnStageFieldsS::at(this).unk_e6c() == 0 {
-        return 0;
+        return this as u32;
     }
     if !effect_entry_ready_w229(this, 6) {
-        return 0;
+        return this as u32;
     }
     play_effect_entry_w229(this, 0x30, 6)
 }
@@ -24497,7 +24497,7 @@ pub unsafe fn actor_cue_entry_07_trigger(this: usize) {
 /// every caller of this slot ignores the result.
 pub unsafe fn start_effect_entry_10_or_9_800ab440(this: usize) -> u32 {
     if DEnStageFieldsS::at(this).unk_e6c() == 0 {
-        return 0;
+        return this as u32;
     }
     if effect_entry_ready_w229(this, 10) {
         return play_effect_entry_w229(this, 0x30, 10);
@@ -24505,7 +24505,7 @@ pub unsafe fn start_effect_entry_10_or_9_800ab440(this: usize) -> u32 {
     if effect_entry_ready_w229(this, 9) {
         return play_effect_entry_w229(this, 0x30, 9);
     }
-    0
+    this as u32
 }
 
 // ---------------------------------------------------------------------------
@@ -24540,10 +24540,10 @@ pub unsafe fn start_effect_entry_10_or_9_800ab440(this: usize) -> u32 {
 /// high - six instructions and a guard.
 pub unsafe fn start_effect_entry_11_800ab4a0(this: usize) -> u32 {
     if DEnStageFieldsS::at(this).unk_e6c() == 0 {
-        return 0;
+        return this as u32;
     }
     if !effect_entry_ready_w229(this, 11) {
-        return 0;
+        return this as u32;
     }
     play_effect_entry_w229(this, 0x30, 11)
 }
