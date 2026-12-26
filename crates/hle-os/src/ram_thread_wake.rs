@@ -2543,6 +2543,59 @@ fn unlock_owned_stores(
     ))
 }
 
+/// The direct path must never block, inherit priority, or enter the scheduler.
+/// Reuse the accounted list walk and its mirror-aware overlap checks.
+pub(super) fn direct_mutex_stores(
+    mem: &Mem,
+    cpu: &Cpu,
+    protected: &mut Vec<Range<usize>>,
+    lock: bool,
+) -> Option<(Vec<Store>, u64, bool)> {
+    let mutex = cpu.gpr[3];
+    let thread = word(mem, CURRENT_THREAD)?;
+    mem.ram(thread, THREAD_BYTES as usize)?;
+    mem.ram(mutex, MUTEX_BYTES as usize)?;
+    let owner = word(mem, mutex + MUTEX_OWNER)?;
+    let base = word(mem, thread + BASE_PRIORITY)?;
+    if thread == 0
+        || mutex == 0
+        || (owner != 0 && owner != thread)
+        || base >= 32
+        || word(mem, thread + PRIORITY)? != base
+        || word(mem, mutex)? != 0
+        || word(mem, mutex + 4)? != 0
+    {
+        return None;
+    }
+    let operation = if lock {
+        ThreadOperation::MutexLock
+    } else {
+        ThreadOperation::MutexUnlock
+    };
+    let (path, stores) = mutex_stores(mem, protected, mutex, operation, &mut Vec::new())?;
+    // Counts include Disable, GetCurrentThread, Restore and the final BLR.
+    let (cycles, wake) = match path {
+        Path::Mutex { .. } if !lock => (42, false),
+        Path::Mutex { .. } if owner == thread => (47, false),
+        Path::Mutex { .. } => (54 + u64::from(word(mem, thread + OWNED_TAIL)? == 0), false),
+        Path::MutexRelease { priority: None, .. } => {
+            let hint = cpu.gpr[13].checked_sub(HINT_FROM_R13)?;
+            reserve_span(mem, protected, hint, 4)?;
+            if word(mem, hint)? != 0 {
+                return None;
+            }
+            // Unlinking each end takes one extra branch. OSWakeupThread
+            // visits an empty queue and skips SelectThread.
+            let cycles = 97
+                + u64::from(word(mem, mutex + MUTEX_NEXT)? == 0)
+                + u64::from(word(mem, mutex + MUTEX_PREV)? == 0);
+            (cycles, true)
+        }
+        _ => return None,
+    };
+    Some((stores, cycles, wake))
+}
+
 fn mutex_stores(
     mem: &Mem,
     protected: &mut Vec<Range<usize>>,

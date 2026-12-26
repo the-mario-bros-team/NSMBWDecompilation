@@ -12352,9 +12352,9 @@ pub unsafe fn f_base_post_create(this: usize, state: u32) {
 /// Runs `commonPack` on `object` with the three member pointers stored at
 /// `table` (main, pre, post; three words each).
 unsafe fn run_pack(object: u32, table: usize) {
-    let mut main = crate::platform::GuestLocal::new([0u32; 3]);
-    let mut pre = crate::platform::GuestLocal::new([0u32; 3]);
-    let mut post = crate::platform::GuestLocal::new([0u32; 3]);
+    let mut main = crate::platform::GuestLocal::at_frame(0x20, [0u32; 3]);
+    let mut pre = crate::platform::GuestLocal::at_frame(0x14, [0u32; 3]);
+    let mut post = crate::platform::GuestLocal::at_frame(0x08, [0u32; 3]);
     w78_read_row3(&mut main, table);
     w78_read_row3(&mut pre, table + 0xC);
     w78_read_row3(&mut post, table + 0x18);
