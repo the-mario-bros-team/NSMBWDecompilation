@@ -12546,11 +12546,12 @@ pub unsafe fn d_ac_py_finalize_state_ice_damage(this: usize) {
 /// # Confidence
 /// high - the record test, both branches and their calls are literal.
 pub unsafe fn d_ac_py_execute_state_ice_damage(this: usize) {
-    if platform::call1(FUN_80162D00, crate::game::layouts::DaPlBase::at(this as usize).unk_108c()) == 0 {
+    let held = platform::call1(FUN_80162D00, crate::game::layouts::DaPlBase::at(this as usize).unk_108c());
+    if held == 0 {
         platform::call2(FUN_80056CB0, this as u32, 3);
         let _ = vcall60_2(this, 0x294, G_80375C2C as u32, 0);
     } else if (crate::game::layouts::DaPlBase::at(this as usize).flags_10d4() & 0x180000) != 0 {
-        platform::call0(W93_FUN_8014AEF0);
+        platform::call1(W93_FUN_8014AEF0, held);
     }
 }
 
