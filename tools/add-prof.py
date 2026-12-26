@@ -1,7 +1,9 @@
 """Temporary counting for a speed profile: instructions interpreted per block (from the dispatcher, and from
 inside a Rust body's calls), bodies run, and calls a body was skipped for (nested, FPU off). NSMBW_PROF=<file>
 writes it when the run ends. Never commit the result: run it on a copy of the source: add-prof.py <copy>"""
-import pathlib, sys
+
+import pathlib
+import sys
 
 root = pathlib.Path(sys.argv[1]) / 'crates'
 
@@ -35,8 +37,8 @@ std::thread_local! {
 std::thread_local! {
     /// The switched function whose Rust body is running, for the panic message.""")
 
-edit('hle-os/src/lib.rs', """        if self.in_native && !self.direct.nest {
-            return false;""", """        if self.in_native && !self.direct.nest {
+edit('hle-os/src/lib.rs', """        if self.in_native && (!self.direct.nest || self.linked.is_empty() || !nest_allowed(pc)) {
+            return false;""", """        if self.in_native && (!self.direct.nest || self.linked.is_empty() || !nest_allowed(pc)) {
             PROF.with_borrow_mut(|p| if p.on { *p.nested.entry(pc).or_default() += 1 });
             return false;""")
 

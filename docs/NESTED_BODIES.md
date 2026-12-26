@@ -58,6 +58,40 @@ USA rev 1 lockstep gate (`scripts/rust-gate.ps1`, 9,700 frames):
 - **Full 36,162-body run:** 98/98 RAM hashes exact, `13,216,297,630` instructions exact, **617,140 validated**,
   **0 regressions** (only the pre-existing `0x801EEC10` checker artifact).
 
+## E1 integer leaves with FP and interrupts off
+
+In nested direct mode, add `NSMBW_RUST_BODIES_FP_LEAVES=1` to try eight reviewed DOL leaves.
+The default is off. With EE set, the normal FPU-unavailable exception still restores this thread's
+registers. With EE clear, only the addresses in `INTEGER_LEAVES` can bypass the FP check. Thread,
+startup, special-hook and disabled-body checks still apply. Never force MSR_FP here.
+
+Run `python tools/check-fpu-leaves.py main.elf ram.bin MAP.txt prof.txt` with E1 inputs. It compares
+each mapped function's executable bytes, checks an integer opcode subset and local branch targets,
+and rejects calls, unrecognized instructions, FP adapters and excluded addresses. Review Rust callees
+separately. The eight bodies use integer operations and guest memory only. The two largest earlier
+skip counts, OSRestoreInterrupts and OSDisableInterrupts, change MSR and stay out.
+
+The earlier **non-nested** profile counted 1,510,722 skips at these eight addresses out of 10,218,872.
+Measure again with nesting. Run the same seeded 1-1 replay twice with the flag unset and set, compare
+`F` counts, interpreted instructions and sleepers, and time uninstrumented runs separately.
+Lockstep does not exercise this dispatch path.
+
+### Eight sleepers in the nested 1-1 run
+
+`run_in_place` marks the active body when a guest call switches thread and returns in a later field.
+These are static E1 caller sites, not a recording of the switch. None are eligible leaves.
+
+| Body | Incoming site and possible continuation |
+|---|---|
+| `80163280` m2d draw | d2d draw tail branch at `800067A0`, then virtual draw at `801632C0`. |
+| `80194C50` SndAudioMgr calc | Thunk at `80197244`, then SimpleAudioMgr at `80194C68`. |
+| `801B2F40` OSUnlockMutex | 276 DOL call sites including `800CEE64`. Wakes waiters at `801B2FE0`. |
+| `801B5D80` OSWakeupThread | Called from unlock, send (`801B2488`) and receive (`801B256C`). Calls SelectThread at `801B5E54`, which can load another context at `801B50AC`. |
+| `801DFA50` WPADInit | KPADInitEx at `801EDB48`, then WUDInit at `801DFA84`. |
+| `802ADDA0` Picture DrawSelf | Pane Draw at `802ABD98` via slot +0x18 (`8034F8D0`), then DrawQuad at `802ADE58`. |
+| `802BCDE0` CoreController beginFrame | Manager at `802BD934` via slot +0x30 (`8034FFD0`, `80350060`), then KPADReadEx at `802BCE0C`. |
+| `802D6560` SimpleAudioMgr calc | `80194C68` or thunk at `802D4BC4`, then ArcPlayer calc at `802D6594`. |
+
 ## How to go on
 
 1. `python tools/add-prof.py <copy of the source>`, build the copy (`--profile quick`), run 1-1 in direct mode with

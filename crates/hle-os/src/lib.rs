@@ -1509,6 +1509,8 @@ struct Direct {
     guest_calls: u64,
     /// Whether bodies run inside other bodies' guest calls.
     nest: bool,
+    /// Opt-in E1 integer leaves while both FP and EE are clear.
+    integer_leaves: bool,
     /// The thread the running bodies are on.
     thread: u32,
     /// Calls left to the original: on another thread than the running
@@ -1523,6 +1525,26 @@ struct Direct {
     /// In [`System::poll_in_place`], within one of the body's memory
     /// accesses: no other body can open its scope now.
     polling: bool,
+}
+
+// Reviewed E1 bodies and adapters use only integers and guest memory, with no
+// guest calls. Check the corresponding originals with tools/check-fpu-leaves.py.
+const INTEGER_LEAVES: &[u32] = &[
+    0x8000_4600, // __fill_mem
+    0x801A_00C0, // __AXGetStackHead
+    0x801A_2190, // __AXDepopFadeMain
+    0x801A_2200, // __AXDepopFadeRmt
+    0x801A_CDA0, // OSGetCurrentContext
+    0x801F_6440, // WUDiSetQueueSizeForHandle
+    0x801F_6460, // WUDiSetNotAckNumForHandle
+    0x801F_8720, // GKI_get_taskid
+];
+
+impl Direct {
+    fn needs_fpu_restore(&self, pc: u32, msr: u32) -> bool {
+        msr & guest_cpu::MSR_FP == 0
+            && (msr & MSR_EE != 0 || !self.integer_leaves || !INTEGER_LEAVES.contains(&pc))
+    }
 }
 
 /// A body in direct mode that has run this long without a guest call gets a
@@ -3126,8 +3148,9 @@ impl System {
         // With the FPU off the FPRs are another thread's (the OS switches
         // them lazily): take the exception that loads this one's, as its
         // next float instruction would, and come back here. With interrupts
-        // off too this may be an interrupt handler: leave it the original.
-        if self.cpu.msr & guest_cpu::MSR_FP == 0 {
+        // off too this may be an interrupt handler. Only the audited leaves
+        // can run without touching another thread's FPRs or changing the MSR.
+        if self.direct.needs_fpu_restore(pc, self.cpu.msr) {
             if self.cpu.msr & MSR_EE != 0 {
                 self.cpu.exception(0x800, pc);
                 return true;
@@ -3250,6 +3273,9 @@ impl System {
     /// Lets a body reached through another body's guest call run as Rust too.
     pub fn set_native_direct_nest(&mut self, nest: bool) {
         self.direct.nest = nest;
+        self.direct.integer_leaves = nest
+            && self.version == Version::E1
+            && std::env::var("NSMBW_RUST_BODIES_FP_LEAVES").as_deref() == Ok("1");
     }
 
     /// Sets what each guest memory access costs a body in direct mode.
@@ -5372,6 +5398,20 @@ impl System {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn direct_integer_leaves_only_bypass_restore_with_interrupts_off() {
+        let mut direct = Direct::default();
+        let leaf = 0x801A_00C0;
+        assert!(direct.needs_fpu_restore(leaf, 0));
+        direct.integer_leaves = true;
+        assert!(!direct.needs_fpu_restore(leaf, 0));
+        assert!(direct.needs_fpu_restore(leaf, MSR_EE));
+        for pc in [0x801B_1140, 0x801B_1180, 0x801B_2F40, 0x801B_5D80, leaf + 4] {
+            assert!(direct.needs_fpu_restore(pc, 0));
+            assert!(!direct.needs_fpu_restore(pc, guest_cpu::MSR_FP));
+        }
+    }
 
     #[test]
     fn native_memcpy_dispatches_for_disjoint_ram_and_declines_aliases() {
