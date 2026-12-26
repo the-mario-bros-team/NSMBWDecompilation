@@ -368,6 +368,12 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
 
 ## Handoff log (newest first)
 
+- **2026-12-25, Claude (mothymoss):** offline readers `brlyt.rs` and `brlan.rs` in `crates/game-files` for the
+  2D screens and their animations, versions 8 and 10. `gx::host_rlyt` takes version 8 only: on a USA revision 2
+  disc it reads none of the 94 layouts and 81 of the 448 animations; the new ones read them all, and every
+  texture, pane, material and group name they hold leads somewhere. Not wired into the port, nothing drawn or
+  compared with the game's rendering. TEV stages stay packed. Nearly every file type on that disc now has a
+  native reader; `opening.bnr` only has the launcher's own small player (`crates/launcher/src/banner.rs`).
 - **2026-12-24, Claude (WitherBlitz):** START HERE for speed: branch `rust-nested-bodies` (not gated, not merged
   here yet) and its `docs/NESTED_BODIES.md`. 84% of what the game still interprets already has a Rust body, skipped
   because bodies can't call bodies yet. The file has the measurements, what is fixed, 125 bodies with a missing
