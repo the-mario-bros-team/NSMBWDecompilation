@@ -5364,7 +5364,7 @@ pub(crate) unsafe fn call_f64x4_u32x5(
 /// (`work/ghidra/rel-d_basesNP/export/8064f0a0_FUN_8064f0a0.c`, synthetic base
 /// `0x80600000`): `0x801651F0(target, model, &anim, 1)`,
 /// `0x80169F80(model, target, f1 = 0.0)`, `0x80168FE0(target, f1 = weight)`,
-/// the `f32` copy to `this + 0x5FC`, `0x801680E0(target)` and the class message
+/// the `f32` copy to `this + 0x5FC`, `0x801680E0(target, f1 = speed)` and the class message
 /// through vtable slot `+0xD4`.
 ///
 /// # Safety
@@ -5394,7 +5394,7 @@ pub(crate) unsafe fn bind_block_animation(
     call_f32_u32x2(0x8016_9F80, 0.0, (this + 0x544) as u32, (this + handle) as u32);
     call_f32_u32(0x8016_8FE0, weight, (this + handle) as u32);
     DBasesNP::at(this).set_unk_5fc(speed);
-    abi_call1!(0x8016_80E0, this + handle);
+    call_f32_u32(0x8016_80E0, speed, (this + handle) as u32);
     actor_method1(this, 0xD4, message);
 }
 

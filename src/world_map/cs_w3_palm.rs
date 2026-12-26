@@ -208,7 +208,7 @@ pub unsafe fn da_wm_cs_w3_palm_create_model(this: usize) {
 ///
 /// # Side effects
 /// If `*(u8*)(*(node) + 0x0C)` is non-zero, calls `0x80102DB0(node, f1=+0x1E0)`
-/// and then `0x801680E0(+0x1B8)`.
+/// and then `0x801680E0(+0x1B8, f1)` with its result.
 ///
 /// # Safety
 /// `this` and the `+0x1F4` node must be live.
@@ -222,12 +222,13 @@ pub unsafe fn sync_palm_animation_rate_8078d7c0(this: usize) {
     let node = cs_w3_palm.unk_1f4() as usize;
     let node_obj = WmCsW3PalmUnk1f4::at(node);
     if node_obj.unk_c() != 0 {
-        call_f64_u32(
+        // observed: the rate comes back in `f1` and stays there for the setter.
+        let rate = call_f64_u32(
             D_WM_BGM_SYNC_GET_ANM_RATE,
             Rec8078d7c0This::at(this).unk_1e0() as f64,
             node as u32,
         );
-        abi_call1!(BANM_SET_RATE, cs_w3_palm.chr_anim_addr());
+        call_f32_u32(BANM_SET_RATE, rate as f32, cs_w3_palm.chr_anim_addr());
     }
 }
 

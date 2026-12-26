@@ -262,10 +262,11 @@ pub unsafe fn da_wm_switch_create_model(this: usize) {
             0,
         );
     } else {
-        abi_call2!(ANM_TEX_SRT_GET_FRAME_MAX, this + 0x1E8, 0);
+        // observed: the frame maximum stays in `f1` for the frame setter.
+        let last = call_u32x2_f32(ANM_TEX_SRT_GET_FRAME_MAX, (this + 0x1E8) as u32, 0);
         call_f32_u32x2(
             ANM_TEX_SRT_SET_FRAME,
-            platform::read_f32(crate::platform::rel(0x807C_F81C)),
+            last,
             (this + 0x1E8) as u32,
             0,
         );

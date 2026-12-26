@@ -29403,8 +29403,8 @@ pub unsafe fn d_yoshi_mdl_set_frame(param_1: u32, frame: f32) {
 /// Applies the record named by `param_3` to the actor's `+0x218` object.
 ///
 /// The body resolves the object's self-relative `+0x10` pointer, looks the name
-/// up with `0x80239D30`, resets `+0x28`, builds an 88-byte view with
-/// `0x80241690` and applies it with `0x802418B0`.
+/// up with `0x80239D30`, reads the frame of the animation at `+0x28`, builds an
+/// 88-byte view for that frame with `0x80241690` and applies it with `0x802418B0`.
 ///
 /// # Original
 /// - Ghidra: `FUN_800ff180` at `0x800FF180` (144 bytes)
@@ -29424,7 +29424,7 @@ pub unsafe fn d_yoshi_mdl_set_frame(param_1: u32, frame: f32) {
 /// Nothing.
 ///
 /// # Side effects
-/// One record lookup, one reset and two view calls.
+/// One record lookup, one frame read and two view calls.
 ///
 /// # Safety
 /// `+0x218` must hold a readable object and `param_3` a valid name pointer.
@@ -29443,8 +29443,10 @@ pub unsafe fn d_yoshi_mdl_get_foot_anm_trans(param_1: u32, param_2: u32, param_3
     stack[2] = if offset == 0 { 0 } else { manager + offset };
 
     let record = platform::call2(FN_80239D30_W218E, sp + 0x08, param_3);
-    platform::call1(FN_80168080, param_1 + 0x28);
-    platform::call3(FN_80241690_W218E, param_1 + 0x218, sp + 0x0C, record);
+    // observed: the frame comes back in `f1` and stays there for the view builder.
+    let frame = call_u32_f32_ret(FN_80168080, param_1 + 0x28);
+    let build_view = crate::platform::guest_fn!(FN_80241690_W218E, fn(u32, u32, u32, f32));
+    build_view(param_1 + 0x218, sp + 0x0C, record, frame);
     platform::call2(FN_802418B0_W218E, sp + 0x0C, param_2);
 }
 

@@ -4561,7 +4561,7 @@ pub unsafe fn clear_node_list_8016f980(this: u32) {
 /// - Observed: four `xoris ...,0x8000` + `lis 0x4330` + `lfd`/`fsubs` pairs
 ///   with the `0x8042ACC0` double (`2^52 + 2^31`) convert the signed
 ///   `r4`, `r4+r6`, `r5`, `r5+r7` words to singles `f3`, `f4`, `f1`, `f2`;
-///   `0x801C1350(r1+0x38, f1..f4)`; `0x801C9840(r1+0x38, 1)`;
+///   `0x801C1350(r1+0x38, f1..f6)`; `0x801C9840(r1+0x38, 1)`;
 ///   `0x801C04D0(r1+8)`; `0x801C9940(r1+8, 0)`; `0x801C9A60(0)`;
 ///   `0x8016FA10(this)`.
 ///
@@ -4587,9 +4587,12 @@ pub unsafe fn flush_text_page_ortho_8016fc70(this: u32, row: u32, column: u32, h
     let f2 = column.wrapping_add(width) as i32 as f32;
     let build = crate::platform::guest_fn!(
         0x801C_1350,
-        fn(u32, f32, f32, f32, f32)
+        fn(u32, f32, f32, f32, f32, f32, f32)
     );
-    build(rect.as_ptr() as u32, f1, f2, f3, f4);
+    // observed: `lfs f5,-0x5338(r2)` / `lfs f6,-0x5334(r2)`, the near and far planes.
+    let near = platform::read_f32(0x8042_DD48);
+    let far = platform::read_f32(0x8042_DD4C);
+    build(rect.as_ptr() as u32, f1, f2, f3, f4, near, far);
     platform::call2(0x801C_9840, rect.as_ptr() as u32, 1);
     platform::call1(0x801C_04D0, cell.as_ptr() as u32);
     platform::call2(0x801C_9940, cell.as_ptr() as u32, 0);
@@ -4682,7 +4685,7 @@ pub unsafe fn format_and_submit_buffer_80170000(
 /// - Table: none - no data word points at `0x80170410` (unreferenced `.text`
 ///   start; the preceding word is zero).
 /// - Observed: the `0x8016FC70` sequence with the same four signed
-///   `xoris`/`0x4330`/`0x8042ACC0` conversions, `0x801C1350(r1+0x38, f1..f4)`,
+///   `xoris`/`0x4330`/`0x8042ACC0` conversions, `0x801C1350(r1+0x38, f1..f6)`,
 ///   `0x801C9840(r1+0x38, 1)`, `0x801C04D0(r1+8)`,
 ///   `0x801C9940(r1+8, 0)`, `0x801C9A60(0)`, ending in
 ///   `0x801701A0(this)`.
@@ -4709,9 +4712,12 @@ pub unsafe fn draw_rect_cell_80170410(this: u32, row: u32, column: u32, height: 
     let f2 = column.wrapping_add(width) as i32 as f32;
     let build = crate::platform::guest_fn!(
         0x801C_1350,
-        fn(u32, f32, f32, f32, f32)
+        fn(u32, f32, f32, f32, f32, f32, f32)
     );
-    build(rect.as_ptr() as u32, f1, f2, f3, f4);
+    // observed: `lfs f5,-0x5338(r2)` / `lfs f6,-0x5334(r2)`, the near and far planes.
+    let near = platform::read_f32(0x8042_DD48);
+    let far = platform::read_f32(0x8042_DD4C);
+    build(rect.as_ptr() as u32, f1, f2, f3, f4, near, far);
     platform::call2(0x801C_9840, rect.as_ptr() as u32, 1);
     platform::call1(0x801C_04D0, cell.as_ptr() as u32);
     platform::call2(0x801C_9940, cell.as_ptr() as u32, 0);

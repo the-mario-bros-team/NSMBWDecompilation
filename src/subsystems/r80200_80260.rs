@@ -2940,7 +2940,7 @@ pub unsafe fn dispatch_port_event_8021bfd0(port: usize, event: u32, packet: u32)
 /// - Table: none - no data word names this start (unreferenced `.text`).
 /// - Observed: four floats come from the integer arguments with the
 ///   `xoris`/`0x4330000080000000` signed-int idiom (`f3 = r4`, `f4 = r4+r6`,
-///   `f1 = r5`, `f2 = r5+r7`); `bl 0x801C1350(r1+0x38, f1..f4)` builds the
+///   `f1 = r5`, `f2 = r5+r7`); `bl 0x801C1350(r1+0x38, f1..f6)` builds the
 ///   quad, `bl 0x801C9840(r1+0x38,1)` submits it, `bl 0x801C04D0(r1+8)` and
 ///   `bl 0x801C9940(r1+8,0)` reset/load a second matrix, and
 ///   `bl 0x801C9A60(0)` / `bl 0x80237610(this)` close the pen path. The frame
@@ -2970,8 +2970,11 @@ pub unsafe fn build_rect_then_call_802377a0(this: u32, arg4: i32, arg5: i32, arg
     let f2 = arg5.wrapping_add(arg7) as f32;
     let quad = crate::platform::GuestLocal::at_frame(0x38, [0u8; 0x30]);
     let matrix = crate::platform::GuestLocal::at_frame(0x08, [0u8; 0x30]);
-    let build = platform::guest_fn!(0x801C_1350, fn(u32, f32, f32, f32, f32));
-    build(quad.as_ptr() as u32, f1, f2, f3, f4);
+    let build = platform::guest_fn!(0x801C_1350, fn(u32, f32, f32, f32, f32, f32, f32));
+    // observed: `lfs f5,-0x4C14(r2)` / `lfs f6,-0x4C08(r2)`, the near and far planes.
+    let near = platform::read_f32(0x8042_E46C);
+    let far = platform::read_f32(0x8042_E478);
+    build(quad.as_ptr() as u32, f1, f2, f3, f4, near, far);
     platform::call2(0x801C_9840, quad.as_ptr() as u32, 1);
     platform::call1(0x801C_04D0, matrix.as_mut_ptr() as u32);
     platform::call2(0x801C_9940, matrix.as_ptr() as u32, 0);

@@ -247,12 +247,15 @@ pub unsafe fn da_boss_koopa_demo_execute_state_magic(this: usize) {
                 ((cap.as_mut_ptr() as *mut i32)) as u32,
             );
 
-            call_f32_u32x2(crate::platform::rel(0x8065_C210), frac, (this + DaBossKoopaDemo::OFFSET_UNK_9C2C) as u32, (this + DaBossKoopaDemo::OFFSET_DISP_9C30) as u32);
-            call_f32_u32(0x800E_7DE0, DaBossKoopaDemo::at(this).disp_9c30(), (this + DaBossKoopaDemo::OFFSET_DISP_9C20) as u32);
-            call_f32_u32x2(crate::platform::rel(0x8065_C210), frac, (this + DaBossKoopaDemo::OFFSET_UNK_9C34) as u32, (this + DaBossKoopaDemo::OFFSET_DISP_9C38) as u32);
-            call_f32_u32(0x800E_7ED0, DaBossKoopaDemo::at(this).disp_9c38(), (this + DaBossKoopaDemo::OFFSET_DISP_9C20) as u32);
-            call_f32_u32x2(crate::platform::rel(0x8065_C210), frac, (this + DaBossKoopaDemo::OFFSET_UNK_9C44) as u32, (this + DaBossKoopaDemo::OFFSET_DISP_9C48) as u32);
-            call_f32_u32(0x800E_80C0, DaBossKoopaDemo::at(this).disp_9c48(), (this + DaBossKoopaDemo::OFFSET_DISP_9C20) as u32);
+            // observed: `0x8065C210` returns the blend of its two inputs in `f1`,
+            // which the next call takes; neither input is written.
+            let blend = crate::platform::guest_fn!(crate::platform::rel(0x8065_C210u32), fn(f32, u32, u32) -> f32);
+            let value = blend(frac, (this + DaBossKoopaDemo::OFFSET_UNK_9C2C) as u32, (this + DaBossKoopaDemo::OFFSET_DISP_9C30) as u32);
+            call_f32_u32(0x800E_7DE0, value, (this + DaBossKoopaDemo::OFFSET_DISP_9C20) as u32);
+            let value = blend(frac, (this + DaBossKoopaDemo::OFFSET_UNK_9C34) as u32, (this + DaBossKoopaDemo::OFFSET_DISP_9C38) as u32);
+            call_f32_u32(0x800E_7ED0, value, (this + DaBossKoopaDemo::OFFSET_DISP_9C20) as u32);
+            let value = blend(frac, (this + DaBossKoopaDemo::OFFSET_UNK_9C44) as u32, (this + DaBossKoopaDemo::OFFSET_DISP_9C48) as u32);
+            call_f32_u32(0x800E_80C0, value, (this + DaBossKoopaDemo::OFFSET_DISP_9C20) as u32);
 
             let p101 = abi_call2!(0x8016_2D50, 0x101, 0) as usize;
             let below = DaBossKoopaDemo::at(this).unk_3d0() < *cap;
