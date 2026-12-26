@@ -6,6 +6,7 @@
 pub mod alarms;
 pub mod camera;
 mod fp_off;
+mod integer_copy;
 mod memcpy_validation;
 mod native_memcpy;
 #[cfg(test)]
@@ -3174,6 +3175,17 @@ impl System {
                 && matches!(body, RegisteredBody::Function(_))
                 && self.try_direct_interrupt_mask(pc)
             {
+                return true;
+            }
+            if pc == MEMCPY.0
+                && self.direct.integer_leaves
+                && self.version == Version::E1
+                && matches!(body, RegisteredBody::Function(_))
+                && self.cpu.lr != OS_EXIT_THREAD.0
+                && !self.interpreter_observes_body(pc, MEMCPY_END - 4)
+                && integer_copy::try_copy(&mut self.cpu, &mut self.mem, self.slices.borrow().end)
+            {
+                self.direct.calls += 1;
                 return true;
             }
             self.direct.fpu_off += 1;

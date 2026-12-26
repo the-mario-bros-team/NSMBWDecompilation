@@ -3,6 +3,7 @@ Optionally rank by prof.txt. Verify the checked-in table or regenerate with --wr
 """
 
 import argparse
+import hashlib
 import re
 import struct
 from functools import cache
@@ -180,14 +181,19 @@ def accessors():
 
 
 @cache
-def functions(module):
+def module_text(module):
     path = ROOT.parent.joinpath("src", *module.split("::"))
     file = path.with_suffix(".rs")
     if not file.exists():
         file = path / "mod.rs"
     if not file.exists():
-        return {}
-    text = re.sub(r"//[^\n]*", "", file.read_text(encoding="utf-8"))
+        return ""
+    return re.sub(r"//[^\n]*", "", file.read_text(encoding="utf-8"))
+
+
+@cache
+def functions(module):
+    text = module_text(module)
     result = {}
     for m in re.finditer(
         r"(?m)^(?:#\[inline\]\s*)?(?:pub(?:\([^)]*\))? )?(?:const |unsafe )*fn (\w+)\([^{};]*\{",
@@ -205,10 +211,12 @@ def functions(module):
     return result
 
 
-def rust_integer(path, depth=0):
+def rust_integer(path, depth=0, source=None):
     """Restrict Rust to integer helpers, guest memory and checked layout accessors."""
     module, _, name = path.rpartition("::")
-    source = functions(module).get(name, "")
+    paired = source is not None
+    if source is None:
+        source = functions(module).get(name, "")
     if (
         not source
         or depth > 2
@@ -237,7 +245,7 @@ def rust_integer(path, depth=0):
             if re.fullmatch(
                 r"wrapping_(?:add|sub|mul|neg|shl|shr)|leading_zeros|trailing_zeros|rotate_(?:left|right)|clamp|min|max|checked_rem|unwrap_or|count_ones",
                 fn,
-            ):
+            ) or (paired and fn == "checked_div"):
                 continue
             receiver = re.search(r"(\w+)::at\([^();]*\)\s*\.$|(\w+)\s*\.$", prefix)
             if (
@@ -255,6 +263,162 @@ def rust_integer(path, depth=0):
         if prefix.endswith("::") or not rust_integer(module + "::" + fn, depth + 1):
             return False
     return True
+
+
+DISABLE, RESTORE = 0x801B1140, 0x801B1180
+
+
+def paired_code(pc, code):
+    """One disable and one restore. Every returning path carries unmodified r3."""
+    words = list(struct.unpack(f">{len(code) // 4}I", code))
+    while words and not words[-1]:
+        words.pop()
+    if not words or words[-1] != 0x4E800020:
+        return False
+    phase = 0
+    edges = []
+    for i, w in enumerate(words):
+        op = w >> 26
+        if w & 0xFC000003 == 0x48000001:
+            target = pc + 4 * i + ((w & 0x3FFFFFC) ^ 0x2000000) - 0x2000000
+            if phase == 2 or target != (DISABLE, RESTORE)[phase]:
+                return False
+            phase += 1
+        elif op in (16, 18) and not w & 3:
+            sign = 1 << (15 if op == 16 else 25)
+            delta = ((w & (2 * sign - 4)) ^ sign) - sign
+            edges.append((i, i + delta // 4))
+        elif w == 0x4E800020:
+            if phase != 2 or i != len(words) - 1:
+                return False
+        elif w in (0x7C0802A6, 0x7C0803A6):  # mflr/mtlr r0
+            if phase != (0 if w == 0x7C0802A6 else 2):
+                return False
+        elif w & 0xFC1FFFFF == 0x7C0903A6:  # mtctr for counted loops
+            continue
+        elif op in INTEGER_OP or (op == 31 and (w >> 1) & 1023 in INTEGER_XO):
+            # Reject even reads in RT/RA position. lmw can write r3 implicitly.
+            if phase == 1 and (op == 46 or 3 in ((w >> 21) & 31, (w >> 16) & 31)):
+                return False
+        else:
+            return False
+    # Branches may target the call but may neither skip nor repeat it.
+    calls = [i for i, w in enumerate(words) if w & 0xFC000003 == 0x48000001]
+    return all(
+        0 <= dst < len(words)
+        and src != dst
+        and all((src <= call) == (dst <= call) for call in calls)
+        for src, dst in edges
+    )
+
+
+@cache
+def msr_wrappers():
+    """Rust OS wrappers call the two-instruction MSR accessors directly."""
+    os = functions("runtime::os")
+    expected = {
+        "get_msr": "call1(0x801a_9b20, 0)",
+        "set_msr": "call1(0x801a_9b30, msr);",
+        "disable_interrupts": "let msr = get_msr(); set_msr(msr & !MSR_EE); u32::from(msr & MSR_EE != 0)",
+        "restore_interrupts": (
+            "let msr = get_msr(); if was_enabled != 0 { set_msr(msr | MSR_EE); } "
+            "else { set_msr(msr & !MSR_EE); } u32::from(msr & MSR_EE != 0)"
+        ),
+    }
+    return "const MSR_EE: u32 = 0x0000_8000;" in module_text("runtime::os") and all(
+        " ".join(os.get(name, "").partition("{")[2][:-1].split()) == body
+        for name, body in expected.items()
+    )
+
+
+def reviewed(source, digest):
+    return hashlib.sha256(" ".join(source.split()).encode()).hexdigest() == digest
+
+
+def paired_rust(path):
+    module, _, name = path.rpartition("::")
+    source = functions(module).get(name, "")
+    text = module_text(module)
+    # Match complete top-level statements. The same immutable binding must
+    # reach Restore, with no intervening shadow, early return or callback.
+    for m in re.finditer(r"(?m)^    let (\w+) = ([^\n;]+);$", source):
+        token, expr = m.groups()
+        if expr == "disable_interrupts()":
+            if module != "runtime::os" and not re.search(
+                r"use crate::runtime::os::\{[^}]*\bdisable_interrupts,[^}]*\brestore_interrupts[, ]",
+                text,
+            ):
+                continue
+            if not msr_wrappers():
+                return False
+            restore = rf"restore_interrupts\({token}\)"
+        elif module == "runtime::os" and expr == "call0_ret(0x801b_1140)":
+            # The guest-memory branch passes no arguments and returns r3.
+            if not reviewed(
+                functions(module).get("call0_ret", ""),
+                "51cd951825ec7a207b4bf454a07e7a0aeca2144519e29ddc00ddc961ad7c3765",
+            ):
+                return False
+            restore = rf"call1\(0x801b_1180, {token}\)"
+        else:
+            direct = re.fullmatch(
+                r"(?:crate::)?platform::guest_fn!\((\w+), fn\(\) -> u32\)\(\)", expr
+            )
+            helper = re.fullmatch(r"(call0_u32|call0_word|call0_r)\((\w+)\)", expr)
+            if helper:
+                body = functions(module).get(helper[1], "").partition("{")[2]
+                if not re.fullmatch(
+                    r"\s*let (\w+) = crate::platform::guest_fn!\(addr, fn\(\) -> u32\);\s*\1\(\)\s*}",
+                    body,
+                ):
+                    return False
+            elif not direct:
+                continue
+            disable = helper[2] if helper else direct[1]
+            constants = dict(
+                re.findall(r"(?m)^const (\w+): usize = (0x[\da-fA-F_]+);", text)
+            )
+            if (
+                constants.get(disable, disable)
+                .removesuffix("usize")
+                .replace("_", "")
+                .lower()
+                != "0x801b1140"
+            ):
+                return False
+            restore = rf"(?:platform::)?call1\((\w+), {token}\)"
+        # The console writer's single Restore precedes the sole return
+        # inside its outer loop. Pin that reviewed control flow exactly.
+        console = path == "resource::bres::nw4r_db_print_to_buffer" and reviewed(
+            source, "171dc7a88665335d01c3ac8b3c6de0768abb0972e826b57b61a3465e4b2d3a2d"
+        )
+        indent = 12 if console else 4
+        end = re.search(rf"(?m)^{' ' * indent}{restore};$", source)
+        if not end or end.start() <= m.end():
+            return False
+        if (
+            end.groups()
+            and constants.get(end[1], end[1]).replace("_", "").lower() != "0x801b1180"
+        ):
+            return False
+        before, middle = source[: m.start()], source[m.end() : end.start()]
+        if (
+            before.count("{") != before.count("}") + 1
+            or (not console and middle.count("{") != middle.count("}"))
+            or re.search(rf"\b(?:return|{token})\b|[?]", before + middle)
+        ):
+            return False
+        body = before + middle + source[end.end() :]
+        # Callback addresses stored as data only. Never accept an invocation.
+        if re.search(r"\bcallback: (?:u32|usize)\b", before):
+            body = re.sub(r"\bcallback\b(?!\s*\()", "address", body)
+        body = re.sub(
+            r"matches!\(\w+, (?:0x[\da-fA-F]+|\d+)(?: \| (?:0x[\da-fA-F]+|\d+))*\)",
+            "true",
+            body,
+        )
+        return rust_integer(path, source=body)
+    return False
 
 
 def hooks_at(sections):
@@ -328,6 +492,36 @@ def hooks_at(sections):
     return entries
 
 
+def irq_helpers(segments, ram):
+    # Match the same E1 SDK code as hle-os::interrupts, including the two
+    # MSR accessors used by runtime::os instead of a guest Disable/Restore.
+    expected = {
+        DISABLE: (0x7C6000A6, 0x5464045E, 0x7C800124, 0x54638FFE, 0x4E800020),
+        RESTORE: (
+            0x2C030000,
+            0x7C8000A6,
+            0x4182000C,
+            0x60858000,
+            0x48000008,
+            0x5485045E,
+            0x7CA00124,
+            0x54838FFE,
+            0x4E800020,
+        ),
+        0x801A9B20: (0x7C6000A6, 0x4E800020),
+        0x801A9B30: (0x7C600124, 0x4E800020),
+    }
+    for pc, words in expected.items():
+        code = struct.pack(f">{len(words)}I", *words)
+        off = pc - 0x80000000
+        if ram[off : off + len(code)] != code or not any(
+            base <= pc and data[pc - base : pc - base + len(code)] == code
+            for base, data in segments
+        ):
+            return False
+    return True
+
+
 def analyze(args):
     segments = list(executable(args.elf.read_bytes()))
     ram = args.ram.read_bytes()
@@ -344,6 +538,8 @@ def analyze(args):
     ends[0x800046B4] = 0x800046E4
     leaves = {}
     calls = {}
+    pairs = {}
+    irq_ok = irq_helpers(segments, ram)
     reasons = {}
     for pc, entry in entries.items():
         if not entry:
@@ -369,6 +565,9 @@ def analyze(args):
         try:
             targets = check_code(pc, code)
         except ValueError as error:
+            if not mid and irq_ok and paired_code(pc, code) and paired_rust(path):
+                pairs[pc] = entry
+                continue
             reasons[pc] = str(error)
             continue
         if not rust_integer(path):
@@ -383,7 +582,8 @@ def analyze(args):
         for pc, targets in calls.items()
         if targets <= leaves.keys() and (pc != 0x800046B4 or targets == {0x80004600})
     }
-    return names, leaves, shallow, reasons
+    # Do not admit further callers of a paired body.
+    return names, leaves, shallow | pairs, reasons
 
 
 def render(verified):
