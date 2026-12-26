@@ -582,20 +582,19 @@ pub unsafe fn clamp_x_to_center_range_806a3be0(this: usize) {
     let radius = platform::read_f32(crate::platform::rel(0x807C_A3E0)); // 224.0f
     let high = DaJrClownForPlayer::at(this).center_x() + radius;
     let low = DaJrClownForPlayer::at(this).center_x() - radius;
-    let x = DBaseActor::at(this as usize).pos().x();
-
+    let body = DBaseActor::at(this);
     let first = actor_method0_f32(this, 0x314);
-    if low + first <= x {
-        let second = actor_method0_f32(this, 0x314);
-        if high - second < x {
-            let third = actor_method0_f32(this, 0x314);
-            DBaseActor::at(this as usize).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_A3E4)))); // -0.5f
-            DBaseActor::at(this as usize).pos().set_x(high - third);
-        }
+    if body.pos().x() < low + first {
+        let inset = actor_method0_f32(this, 0x314);
+        body.speed().set_x(platform::read_f32(crate::platform::rel(0x807C_A3DC)));
+        body.pos().set_x(low + inset);
     } else {
-        let fourth = actor_method0_f32(this, 0x314);
-        DBaseActor::at(this as usize).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_A3E4))));
-        DBaseActor::at(this as usize).pos().set_x(low + fourth);
+        let second = actor_method0_f32(this, 0x314);
+        if high - second < body.pos().x() {
+            let inset = actor_method0_f32(this, 0x314);
+            body.speed().set_x(platform::read_f32(crate::platform::rel(0x807C_A3E4)));
+            body.pos().set_x(high - inset);
+        }
     }
 }
 

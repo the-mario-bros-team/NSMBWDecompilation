@@ -148,7 +148,7 @@ pub unsafe fn da_en_mecha_koopa_execute_state_walk(this: usize) {
     call1(D_EN_EN_BG_CHECK_WALL, this as u32);
 
     let side = act.facing() as u32;
-    let mut turn = (act.bc().unk_88() & (0x15u32 << side)) != 0;
+    let mut turn = (act.bc().unk_88() & 0x15u32.checked_shl(side & 63).unwrap_or(0)) != 0;
 
     let countdown = mecha.probe_timer().wrapping_sub(1);
     mecha.set_probe_timer(countdown);

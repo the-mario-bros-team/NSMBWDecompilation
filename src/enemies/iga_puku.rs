@@ -1063,7 +1063,9 @@ pub unsafe fn iga_puku_step_tilt_until_limit_80a82c20(this: usize) -> bool {
     let tilt = crate::game::layouts::DBaseActor::at(this as usize).angle().y().wrapping_add(step);
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((tilt as u16) as i16);
 
-    let reached = call1(ABS, limit as i32 as u32) <= call1(ABS, tilt as i32 as u32);
+    let bound = call1(ABS, limit as i32 as u32) as i32;
+    let current = crate::game::layouts::DBaseActor::at(this).angle().y();
+    let reached = call1(ABS, current as i32 as u32) as i32 >= bound;
     if reached {
         crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((limit as u16) as i16);
     }

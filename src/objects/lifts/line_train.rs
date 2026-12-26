@@ -1322,16 +1322,14 @@ pub unsafe fn flag_line_train_cart_806ed0f0(distance: f64, manager: usize) {
         let next_entry = ActUnk806ebdc0Next::at(next as usize).unk_0() as usize;
         let span = platform::read_f32(crate::platform::rel(0x807C_BF7C))
             * (DaLineTrainNextEntry::at(next_entry).unk_16c() + previous);
-        // observed 0x806ED11C..0x806ED12C: `cror 2,1,2` (distance >= span) and a
-        // branch-on-true to the continue path, so the cart is flagged when
-        // `distance < span`.
-        if distance < span as f64 {
-            platform::write_u8(ActUnk806ebdc0Cursor::at(cursor as usize).unk_0() as usize + 0x17E, 1);
-            return;
+        // Only the ordered GT or EQ outcomes advance to the next cart.
+        if distance >= span as f64 {
+            cursor = next;
+        } else {
+            break;
         }
-        cursor = next;
         previous = DaLineTrainNextEntry::at(next_entry).unk_16c();
-        if cursor >= DaLineTrain::at(manager).unk_1388() as usize - 4 {
+        if cursor >= DaLineTrain::at(manager).unk_1388().wrapping_sub(4) as usize {
             break;
         }
     }

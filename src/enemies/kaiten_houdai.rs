@@ -341,7 +341,7 @@ pub unsafe fn kaiten_houdai_step_slot_angle_80a9b870(actor: usize, slot: u32) ->
         } else {
             // `lbz r0,0xC82(r3)`: the step direction is the slot's bit of
             // `+0xC82`, not of `+0x348`.
-            let step_bit = if (kaiten.step_dir() & (1u8 << (slot & 7))) != 0 {
+            let step_bit = if (kaiten.step_dir() & mask) != 0 {
                 1usize
             } else {
                 0usize

@@ -813,7 +813,7 @@ pub unsafe fn commit_holder_offset(this: usize) {
     DaEnObjBlock::at(this).set_y_delta(DaEnObjBlock::at(this).last_point_y() - y);
     DaEnObjBlock::at(this).set_last_point_x(x);
     DaEnObjBlock::at(this).set_last_point_y(y);
-    DaEnObjBlock::at(this).set_last_point_z(z + DaEnObjBlock::at(this).bias_z());
+    DaEnObjBlock::at(this).set_last_point_z(z);
 }
 
 // --- 136b.7 `0x80AD46C0` carrier/rail frame step -----------------------------
@@ -870,6 +870,6 @@ pub unsafe fn advance_frame(this: usize) {
         DaEnObjBlock::at(this).set_frame_delta_x(wrapped - previous);
     } else {
         DaEnObjBlock::at(this).set_frame_delta_x(read_f32(crate::platform::rel(W154_F32_80B3092C)));
-        ActUnk80ad3c10::at(this).set_unk_b0(DaEnObjBlock::at(this).bias_y() + DaEnObjBlock::at(this).frame_offset_y() + step);
+        ActUnk80ad3c10::at(this).set_unk_b0(DaEnObjBlock::at(this).bias_y() + (DaEnObjBlock::at(this).frame_offset_y() + step));
     }
 }

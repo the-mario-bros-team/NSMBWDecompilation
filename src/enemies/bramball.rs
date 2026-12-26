@@ -1449,16 +1449,18 @@ pub unsafe fn ibaramushi_store_target_offsets_to_cc_80a7a430(actor: usize) {
 /// high - the pointer walk and both stores are explicit.
 pub unsafe fn ibaramushi_write_smoke_point_offsets_to_boxes_80a7a5a0(actor: usize) {
     let body = DBaseActor::at(actor);
-    let ibara = DaEnIbaramushi::at(actor);
     let y_offset = read_f32(crate::platform::rel(DAT_80B2E0B0));
-    let mut source = ibara.smoke_points_addr() as usize;
-    let mut record = ibara.box_list_addr() as usize;
-
-    while source < actor + DaEnIbaramushi::OFFSET_DELTA_X {
-        DaEnIbaramushiBox::at(record as usize).set_rel_x(read_f32(source) - body.pos().x());
+    let mut source = (actor as u32).wrapping_add(DaEnIbaramushi::OFFSET_SMOKE_POINTS as u32);
+    let mut record = (actor as u32).wrapping_add(DaEnIbaramushi::OFFSET_BOX_LIST as u32);
+    let end = (actor as u32).wrapping_add(DaEnIbaramushi::OFFSET_DELTA_X as u32);
+    loop {
+        DaEnIbaramushiBox::at(record as usize).set_rel_x(read_f32(source as usize) - body.pos().x());
         DaEnIbaramushiBox::at(record as usize).set_rel_y(y_offset + (DaEnIbaramushiSmoke::at(source as usize).y() - body.pos().y()));
-        source += 0xC;
-        record += 0xA4;
+        source = source.wrapping_add(0xC);
+        record = record.wrapping_add(0xA4);
+        if source >= end {
+            break;
+        }
     }
 }
 

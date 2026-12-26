@@ -952,15 +952,15 @@ pub unsafe fn rebuild_slide_collision_80738580(actor: usize) {
     DaSlideBlock::at(actor).set_collision_record_a(0x81);
     DaSlideBlock::at(actor).set_collision_record_b(0x81);
 
-    let span = (4096.0f32 * (half_x - 4.0f32)) as i32;
+    let span = crate::rel_fill::fctiwz(4096.0f32 * (half_x - 4.0f32)) as i32;
     DaSlideBlock::at(actor).set_collision_record_c(0x81);
     DaSlideBlock::at(actor).set_unk_470(span.wrapping_neg());
     DaSlideBlock::at(actor).set_unk_474(span);
     DaSlideBlock::at(actor).set_unk_480(span.wrapping_neg());
     DaSlideBlock::at(actor).set_unk_484(span);
-    DaSlideBlock::at(actor).set_unk_488((4096.0f32 * tall_y) as i32);
-    DaSlideBlock::at(actor).set_unk_494((4096.0f32 * (raw_y - 4.0f32)) as i32);
-    DaSlideBlock::at(actor).set_unk_498((4096.0f32 * (1.0f32 + half_x)) as i32);
+    DaSlideBlock::at(actor).set_unk_488(crate::rel_fill::fctiwz(4096.0f32 * tall_y) as i32);
+    DaSlideBlock::at(actor).set_unk_494(crate::rel_fill::fctiwz(4096.0f32 * (raw_y - 4.0f32)) as i32);
+    DaSlideBlock::at(actor).set_unk_498(crate::rel_fill::fctiwz(4096.0f32 * (1.0f32 + half_x)) as i32);
     abi_call5!(
         0x8006_D090,
         actor + DActor::OFFSET_BC,
@@ -1006,9 +1006,9 @@ pub unsafe fn rebuild_flat_slide_collision_80738690(actor: usize) {
     DaSlideBlock::at(actor).set_collision_record_c(1);
     DaSlideBlock::at(actor).set_unk_478(0);
 
-    let extent_y = (4096.0f32 * tall_y) as i32;
+    let extent_y = crate::rel_fill::fctiwz(4096.0f32 * tall_y) as i32;
     DaSlideBlock::at(actor).set_unk_490(0);
-    let span = (4096.0f32 * (half_x - 4.0f32)) as i32;
+    let span = crate::rel_fill::fctiwz(4096.0f32 * (half_x - 4.0f32)) as i32;
     DaSlideBlock::at(actor).set_unk_470(span.wrapping_neg());
     DaSlideBlock::at(actor).set_unk_474(span);
     DaSlideBlock::at(actor).set_unk_480(span.wrapping_neg());

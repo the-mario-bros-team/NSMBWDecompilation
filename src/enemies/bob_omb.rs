@@ -333,7 +333,7 @@ pub unsafe fn da_en_bomhei_execute_state_walk(this: usize) {
     );
 
     let side = crate::game::layouts::DActor::at(this as usize).facing() as u32;
-    if (crate::game::layouts::DActor::at(this as usize).bc().unk_88() & (0x15u32 << side)) != 0 {
+    if (crate::game::layouts::DActor::at(this as usize).bc().unk_88() & 0x15u32.checked_shl(side & 63).unwrap_or(0)) != 0 {
         call2(
             vmethod(this, VPTR, 0xD4),
             this as u32,

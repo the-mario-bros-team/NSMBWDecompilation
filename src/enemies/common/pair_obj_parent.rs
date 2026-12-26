@@ -92,10 +92,14 @@ pub unsafe fn da_en_pair_obj_parent_execute_state_vanish(this: usize) {
 /// high - both masks and the early-out condition are literal.
 pub unsafe fn da_en_pair_obj_parent_execute_state_move_normal(this: usize) {
     let carried = (crate::game::layouts::DaEnPairObjParent::at(this).word_4() >> 0x15) & 1 != 0;
-    let touched = crate::game::layouts::DaEnPairObjParent::at(this).word_35c() & platform::read_u32(platform::read_u32(W95_MASK_8042A078) as usize + 4) != 0
-        || crate::game::layouts::DaEnPairObjParent::at(this).word_358() & platform::read_u32(platform::read_u32(W95_MASK_8042A078) as usize) != 0;
-    if carried && touched {
-        return;
+    if carried {
+        let parent = crate::game::layouts::DaEnPairObjParent::at(this);
+        let mask = platform::read_u32(W95_MASK_8042A078) as usize;
+        let first = parent.word_358() & platform::read_u32(mask);
+        let second = parent.word_35c() & platform::read_u32(mask + 4);
+        if first | second != 0 {
+            return;
+        }
     }
     call1(W95_FN_800D7820, (this + 0x52C) as u32);
     crate::game::layouts::DaEnPairObjParent::at(this).set_word_524(crate::game::layouts::DaEnPairObjParent::at(this as usize).unk_588());
