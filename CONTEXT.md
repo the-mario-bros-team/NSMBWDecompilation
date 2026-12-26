@@ -379,6 +379,10 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   because bodies can't call bodies yet. The file has the measurements, what is fixed, 125 bodies with a missing
   return value, and the tools and steps to go on. Free to take. The owner wants speed from Rust code only, not from
   better emulation. Gate the branch before merging it.
+- **2026-12-25, Claude (mothymoss), full 1-1 gate on USA revision 1** (at `dd3189ce`): 98/98 RAM hashes
+  equal the unswitched run of the same disc and seed, 13,216,293,875 instructions in both, 36,162 bodies
+  switched, 617,133 calls validated. The only failing body is `0x801EEC10` (105 calls), the known checker
+  artifact. The extraction had no `bca.bin`, so the run used a local change that answers that disc read.
 - **2026-12-25, Claude (mothymoss), evening:** 25 more switched addresses passed lockstep in new scenes
   aimed at pieces no run had reached (ice, ghost house, HOME menu, file copy, player select, world maps),
   with their fixes pushed. 1-1 with them switched: RAM hashes equal, 43 validated, 0 failed (USA revision 2
