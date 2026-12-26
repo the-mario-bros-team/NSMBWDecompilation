@@ -4,6 +4,7 @@
 //! * [`course`]: `Stage/<w>-<l>.arc`, its `course/course<n>.bin` blocks and
 //!   `course<n>_bgdatL<0-2>.bin` tile layers.
 //! * [`worldmap`]: map points, routes and collection coin course order.
+//! * [`save`]: read and write the player's `wiimj2d.sav` with block CRCs.
 //! * [`bmg`]: message files (`wii_mj2d.bmg` in `Message/Message.arc`).
 //! * [`brlyt`] and [`brlan`]: the 2D screens of `Layout/` and their animations.
 //! * [`tpl`]: `.tpl` textures of the layout archives and the HOME menu.
@@ -29,6 +30,7 @@ pub mod egg;
 pub mod home;
 pub mod rel;
 pub mod replay;
+pub mod save;
 pub mod staffroll;
 pub mod tileset;
 pub mod tpl;
