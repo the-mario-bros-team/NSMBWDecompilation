@@ -11132,7 +11132,7 @@ pub unsafe fn dispatch_pane_children_0c_80171bc0(this: usize) {
     let count = pane_manager.unk_10();
     let mut index: u32 = 0;
     while index < count as u32 {
-        let entry = ut_list_get_nth((this + 8) as *const u8, (index & 0xFFFF) as i32) as usize;
+        let entry = ut_list_get_nth(this + 8, (index & 0xFFFF) as i32);
         let entry_view = HbmComponentEntry::at(entry);
         let object = entry_view.unk_4() as usize;
         platform::call1(vtable_method(object, 0, 0x0C), p32(object));
@@ -11167,7 +11167,7 @@ pub unsafe fn dispatch_pane_children_18_80172080(this: usize) {
     let count = pane_manager.unk_10();
     let mut index: u32 = 0;
     while index < count as u32 {
-        let entry = ut_list_get_nth((this + 8) as *const u8, (index & 0xFFFF) as i32) as usize;
+        let entry = ut_list_get_nth(this + 8, (index & 0xFFFF) as i32);
         let entry_view = HbmComponentEntry::at(entry);
         let object = entry_view.unk_4() as usize;
         platform::call1(vtable_method(object, 0, 0x18), p32(object));
@@ -11217,7 +11217,7 @@ pub unsafe fn destroy_pane_manager_80172190(this: usize, flags: u32) -> usize {
 
     pane_manager.set_unk_0(VT_80329D70_B273);
 
-    let mut node = ut_list_get_next((this + 0x18) as *const u8, core::ptr::null()) as usize;
+    let mut node = ut_list_get_next(this + 0x18, 0);
     while node != 0 {
         ut_list_remove((this + 0x18) as *mut u8, node as *mut u8);
         let heap = pane_manager.unk_14() as usize;
@@ -11231,12 +11231,12 @@ pub unsafe fn destroy_pane_manager_80172190(this: usize, flags: u32) -> usize {
             }
             platform::call1(FN_802B9280, p32(node));
         }
-        node = ut_list_get_next((this + 0x18) as *const u8, core::ptr::null()) as usize;
+        node = ut_list_get_next(this + 0x18, 0);
     }
 
     if this != 0 {
         pane_manager.set_unk_0(VT_80329E10_B273);
-        let mut node = ut_list_get_next((this + 8) as *const u8, core::ptr::null()) as usize;
+        let mut node = ut_list_get_next(this + 8, 0);
         while node != 0 {
             ut_list_remove((this + 8) as *mut u8, node as *mut u8);
             let heap = pane_manager.unk_14() as usize;
@@ -11245,7 +11245,7 @@ pub unsafe fn destroy_pane_manager_80172190(this: usize, flags: u32) -> usize {
             } else {
                 platform::call1(FN_802B9280, p32(node));
             }
-            node = ut_list_get_next((this + 8) as *const u8, core::ptr::null()) as usize;
+            node = ut_list_get_next(this + 8, 0);
         }
     }
 
@@ -11330,12 +11330,12 @@ pub unsafe fn add_pane_child_80171c60(this: usize, child: usize) {
 /// high - the comparison, unlink and release paths are literal.
 pub unsafe fn remove_pane_child_80171d40(this: usize, target: usize) {
     let pane_manager = HbmGuiPaneManager::at(this);
-    let mut node = ut_list_get_next((this + 8) as *const u8, core::ptr::null()) as usize;
+    let mut node = ut_list_get_next(this + 8, 0);
     while node != 0 {
         if UirMenuNode2::at(node).unk_4() as usize == target {
             break;
         }
-        node = ut_list_get_next((this + 8) as *const u8, node as *const u8) as usize;
+        node = ut_list_get_next(this + 8, node);
     }
     ut_list_remove((this + 8) as *mut u8, node as *mut u8);
 
@@ -11400,7 +11400,7 @@ pub unsafe fn forward_pane_hit_test_80171e10(
     let count = pane_manager.unk_10();
     let mut index: u32 = 0;
     while index < count as u32 {
-        let entry = ut_list_get_nth((this + 8) as *const u8, (index & 0xFFFF) as i32) as usize;
+        let entry = ut_list_get_nth(this + 8, (index & 0xFFFF) as i32);
         let entry_view = HbmComponentEntry::at(entry);
         let object = entry_view.unk_4() as usize;
         let accepted = call_f32x2_u32x6(
@@ -11479,7 +11479,7 @@ pub unsafe fn dispatch_pane_children_50_80172100(this: usize, value: u32) {
     let count = pane_manager.unk_10();
     let mut index: u32 = 0;
     while index < count as u32 {
-        let entry = ut_list_get_nth((this + 8) as *const u8, (index & 0xFFFF) as i32) as usize;
+        let entry = ut_list_get_nth(this + 8, (index & 0xFFFF) as i32);
         let entry_view = HbmComponentEntry::at(entry);
         let object = entry_view.unk_4() as usize;
         platform::call2(vtable_method(object, 0, 0x50), p32(object), value);
@@ -11516,7 +11516,7 @@ pub unsafe fn find_pane_entry_by_key_801727c0(this: usize, key: u32) -> u32 {
     let count = pane_manager.unk_10();
     let mut index: u32 = 0;
     while index < count as u32 {
-        let entry = ut_list_get_nth((this + 0x18) as *const u8, (index & 0xFFFF) as i32) as usize;
+        let entry = ut_list_get_nth(this + 0x18, (index & 0xFFFF) as i32);
         let entry_view = HbmPaneEntry::at(entry);
         if entry_view.unk_0() == key {
             return entry_view.unk_4();
@@ -11559,7 +11559,7 @@ pub unsafe fn notify_typed_pane_children_80172840(this: usize, value: u32) {
     let count = pane_manager.unk_10();
     let mut index: u32 = 0;
     while index < count as u32 {
-        let entry = ut_list_get_nth((this + 0x18) as *const u8, (index & 0xFFFF) as i32) as usize;
+        let entry = ut_list_get_nth(this + 0x18, (index & 0xFFFF) as i32);
         let entry_view = HbmPaneEntry::at(entry);
         let object = entry_view.unk_0() as usize;
         if type_chain_contains_b273(object, TYPE_80377FD8_B273) {
@@ -11904,12 +11904,12 @@ pub unsafe fn remove_pane_entries_from_list_801726a0(this: usize, list: usize) {
     let mut node = list_fields.unk_4() as usize;
     while node != sentinel {
         let key = (node - 4) as u32;
-        let mut entry = ut_list_get_next((this + 0x18) as *const u8, core::ptr::null()) as usize;
+        let mut entry = ut_list_get_next(this + 0x18, 0);
         while entry != 0 {
             if HbmPaneEntry::at(entry).unk_0() == key {
                 break;
             }
-            entry = ut_list_get_next((this + 0x18) as *const u8, entry as *const u8) as usize;
+            entry = ut_list_get_next(this + 0x18, entry);
         }
 
         platform::call2(vtable_method(this, 0, 0x24), p32(this), HbmPaneEntry::at(entry).unk_4());
@@ -12662,7 +12662,7 @@ pub unsafe fn destroy_pane_manager_base_80171b00(this: usize, flags: u32) -> usi
 
     component.set_unk_0(VT_80329E10_B273);
 
-    let mut node = ut_list_get_next((this + 8) as *const u8, core::ptr::null()) as usize;
+    let mut node = ut_list_get_next(this + 8, 0);
     while node != 0 {
         ut_list_remove((this + 8) as *mut u8, node as *mut u8);
         let heap = component.unk_14() as usize;
@@ -12671,7 +12671,7 @@ pub unsafe fn destroy_pane_manager_base_80171b00(this: usize, flags: u32) -> usi
         } else {
             platform::call1(FN_802B9280, p32(node));
         }
-        node = ut_list_get_next((this + 8) as *const u8, core::ptr::null()) as usize;
+        node = ut_list_get_next(this + 8, 0);
     }
 
     if (flags as i32) > 0 {

@@ -44,6 +44,11 @@ claims are released. Still held:
   `WRONG_RETURN`, nesting crash root causes, the 87 DOL wrong-return bodies, non-float FPU-off dispatch,
   and remaining speed hotspots). Coordinated with mothy on sshhub project `nsmbw-decomp` (thread
   `#b432bdf9`; the 38 REL wrong-return bodies `0x807998F0..0x80AC2CD0` are taken by Codex on `desktop`).
+- Codex (desktop), since 2026-12-26: `src/ui/lyt.rs` raw-pointer bodies at `0x80182060`, `0x80182080`,
+  `0x801820A0`, `0x8018A4B0`, `0x8018A540`, `0x8018A590`, `0x8018A6C0`, `0x8018A6E0`, `0x8018AA80`;
+  `src/runtime/cpp.rs` `0x802D32A0`; and `src/bosses/wendy_tower.rs` `0x80C4B870`. Does not include
+  `crates/native-hooks`. REL ownership candidates were reviewed; the remaining 29 have no unambiguous
+  class evidence (24 shared module-head templates and five ambiguous functions), so they remain unassigned.
 - Claude (mothymoss), since 2026-12-23: offline Phase 4 native readers: `crates/game-files` (course, tileset, message and other game files, sound archive, fonts), `crates/gx/src/brres/` (skinning and all animation kinds), and `scripts/scenes/d.txt` and `e.txt`. Also since 2026-12-24: writing the state functions that have no body yet, and checking names and doc comments of `src/` against the listings.
 
 - Free-AI worker (FreeLLMAPI + Aider on Jett's PC, branch `free-ai`), since 2026-12-19: only the rows in `docs/free-ai/queue.tsv` (today: readability-only passes over the untabled `src/subsystems/` bodies), one function per commit, each checked by a `-Set` lockstep run; reaches `rust-guest-memory` only by a merge after a full gate. How it works: `docs/free-ai/PLAN.md`. If you claim `src/subsystems/`, the worker drops those rows on its next run.
@@ -69,6 +74,13 @@ Nobody holds these. Add a Holding line for what you take and push it first.
 
 ## Current state (keep this true)
 
+- **Desktop unhooked signatures (2026-12-26):** in `wt-unhooked-fixes`, the ten raw-pointer function
+  signatures from `src/ui/lyt.rs` and `src/runtime/cpp.rs` now use `usize` guest addresses, with local
+  Rust callers updated; `0x80C4B870` now takes its unused receiver plus the list cursor, in `r3`/`r4`
+  order. `crates/native-hooks` was not edited. The 29 unassigned REL entries were not given fabricated
+  owners: 24 are shared head-of-module templates and five lack class evidence. `cargo check --lib -j 2`
+  passed at BelowNormal priority (344 existing warnings). The fetched branch does not contain the
+  `MAP.md` referenced by these instructions.
 - **Per-function differential test (2026-12-24):** `scripts/rust-diff.ps1 -Game <game> -Rels <elfs>`
   compares every body with the original from seeded states, with no gameplay (`crates/diff-test`).
   `-Only <address> -Seed <n>` replays a line of the report; `-Snapshot <ram dump>` starts from real
@@ -372,6 +384,16 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+
+- **2026-12-26, Codex (desktop), `desktop-unhooked-fixes`:** converted the ten requested raw-pointer
+  bodies to `usize` guest-memory signatures and updated their callers in `src/ui/lyt.rs`,
+  `src/ui/menu.rs`, and `src/runtime/cpp.rs`. Corrected `send_event_to_0x107_objects_80c4b870` to accept
+  `(_this, previous)` so PPC `r3`/`r4` map correctly. No `crates/native-hooks` edits. Did not assign
+  the remaining 29 REL ownership candidates because 24 are shared CRT/state-registry head templates
+  and five have ambiguous class evidence. `cargo check --lib -j 2` passed at BelowNormal (344 existing
+  warnings); `git diff --check` passed. The `d_en_bossNP.elf` and `MAP.md` were not present in the
+  isolated worktree, so the Wendy fix follows PPC register evidence reported in hub thread `#b432bdf9`;
+  the ELF itself was not independently inspected.
 
 - **2026-12-26, Antigravity (TRI-BEAST, WitherBlitz), `rust-nested-bodies`:** finished all 4 direct-mode nesting crash
   fixes (`0x80175510`, `0x8017DFE0`, `0x800931F0`, `0x80295400`) and audited/resolved **all 87 DOL `WRONG_RETURN`

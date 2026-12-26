@@ -854,7 +854,8 @@ pub unsafe fn lift_actor_to_model_y_80c4b700(actor: usize) {
 /// `work/ghidra/rel-d_en_bossNP/export/80c4b870_FUN_80c4b870.c`.
 ///
 /// # Arguments
-/// * `previous` - cursor for the list walk; pass `0` to start at the head.
+/// * `_this` - receiver from `r3`; unused by the body.
+/// * `previous` - cursor from `r4`; pass `0` to start at the head.
 ///
 /// # Side effects
 /// One class notification per type-`0x107` object.
@@ -866,7 +867,7 @@ pub unsafe fn lift_actor_to_model_y_80c4b700(actor: usize) {
 /// medium - the notification and the descriptor are exact; the second probe
 /// argument is reconstructed from the sibling walker because the export drops
 /// it.
-pub unsafe fn send_event_to_0x107_objects_80c4b870(mut previous: usize) {
+pub unsafe fn send_event_to_0x107_objects_80c4b870(_this: usize, mut previous: usize) {
     loop {
         let object = platform::call2(0x8016_2D50, 0x107, previous as u32) as usize;
         if object == 0 {
