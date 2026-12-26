@@ -11860,7 +11860,7 @@ pub unsafe fn set_shell_popout_motion_8003e940(this: usize) {
         return;
     }
 
-    let mut scratch = crate::platform::GuestLocal::new([
+    let mut scratch = crate::platform::GuestLocal::at_frame(0x10, [
         body.pos().x(),
         body.pos().y(),
         body.pos().x(),
@@ -11870,7 +11870,7 @@ pub unsafe fn set_shell_popout_motion_8003e940(this: usize) {
     let point = scratch.as_mut_ptr() as usize + 8;
     platform::call2(FN_800954D0_E, p32(this), p32(point));
 
-    let mut record = crate::platform::GuestLocal::new([0u32; 2]);
+    let mut record = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 2]);
     platform::call2(
         FN_8006A4B0_F,
         p32(record.as_mut_ptr() as usize),
@@ -12815,7 +12815,7 @@ pub unsafe fn spawn_hit_contact_effect_800248c0(this: usize, contact: usize, tar
 
     platform::call1(vtable_method(this, 0x60, 0x15C), p32(this));
 
-    let mut hit = crate::platform::GuestLocal::new( [
+    let mut hit = crate::platform::GuestLocal::at_frame(0x14, [
         point_view.unk_90(),
         point_view.unk_94(),
         read_f32(F32_SDA2_7D58),
@@ -13057,7 +13057,7 @@ pub unsafe fn kill_pakkun_on_contact_hit_8002d980(this: usize, other: usize, eve
         return 1;
     }
 
-    let mut point = crate::platform::GuestLocal::new([
+    let mut point = crate::platform::GuestLocal::at_frame(0x18, [
         point_view.unk_90(),
         point_view.unk_94(),
         read_f32(D261_F32_5500_7C50),
@@ -13094,7 +13094,7 @@ pub unsafe fn kill_pakkun_on_contact_hit_8002d980(this: usize, other: usize, eve
             class as u32,
         );
     } else {
-        let mut sound = crate::platform::GuestLocal::new([0u32; 2]);
+        let mut sound = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 2]);
         let sound_ptr = p32(sound.as_mut_ptr() as usize);
         platform::call2(FN_8006A4B0, sound_ptr, p32(this + 0xAC));
         platform::call4(
@@ -13200,7 +13200,7 @@ pub unsafe fn kill_pakkun_on_contact_8002d5e0(this: usize, _other: usize, event:
     }
 
     let side = (body_2.speed().x() > read_f32(F32_SDA2_ZERO_7C70_D)) as u32;
-    let mut offset = crate::platform::GuestLocal::new([0.0f32; 3]);
+    let mut offset = crate::platform::GuestLocal::at_frame_unwritten(8, [0.0f32; 3]);
     let offset_ptr = p32(offset.as_mut_ptr() as usize);
     platform::call2(FN_8006CED0, offset_ptr, p32(this));
     platform::call5(
@@ -13269,7 +13269,7 @@ pub unsafe fn set_pakkun_death_info_8002e020(this: usize, mode: u32) {
     let burst_actor = HudBurstActor::at(this);
     let en = DEn::at(this);
     let entry = burst_actor.unk_6a8() as usize;
-    let mut point = crate::platform::GuestLocal::new([
+    let mut point = crate::platform::GuestLocal::at_frame(8, [
         burst_actor.unk_6c8()
             + D261Table80353220Data::at(D261_TABLE_80353220).unk_0(entry as usize),
         burst_actor.unk_6cc()
@@ -20789,7 +20789,7 @@ pub unsafe fn init_shell_walk_state_8003f9f0(this: usize) {
     let shell_actor = HudShellActor::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
-    let mut animation = crate::platform::GuestLocal::new(platform::call2(
+    let mut animation = crate::platform::GuestLocal::at_frame(8, platform::call2(
         FN_8023A0B0,
         p32(this + 0x7F8),
         p32(S_WALK_7DA8_E),
@@ -29220,7 +29220,7 @@ pub unsafe fn latch_damage_reply_hit_8002fd50(this: usize, hit: usize, contact: 
     }
     jimen_pakkun.set_unk_760(1);
 
-    let mut point = crate::platform::GuestLocal::new( [0f32; 3]);
+    let mut point = crate::platform::GuestLocal::at_frame(0x18, [0f32; 3]);
     point[0] = point_view.unk_90();
     point[1] = point_view.unk_94();
     point[2] = read_f32(F32_SDA2_7BE4_B267);
@@ -29371,7 +29371,7 @@ pub unsafe fn latch_damage_reply_slot_8002fbe0(this: usize, hit: usize, contact:
             class_byte as i32 as u32,
         );
     } else {
-        let mut at = crate::platform::GuestLocal::new( [0u32; 2]);
+        let mut at = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 2]);
         platform::call2(
             FN_8006A4B0_F,
             p32(at.as_mut_ptr() as usize),
@@ -29653,7 +29653,7 @@ pub unsafe fn latch_damage_reply_burst_8002fe60(this: usize, hit: usize, contact
     }
     jimen_pakkun.set_unk_760(1);
 
-    let mut point = crate::platform::GuestLocal::new( [0f32; 3]);
+    let mut point = crate::platform::GuestLocal::at_frame(0x10, [0f32; 3]);
     point[0] = point_view.unk_90();
     point[1] = point_view.unk_94();
     point[2] = read_f32(F32_SDA2_7BE4_B267);

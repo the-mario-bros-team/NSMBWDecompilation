@@ -14588,8 +14588,8 @@ pub unsafe fn nw4r_snd_remote_speaker_manager_remote_speaker_alarm_proc() {
         platform::write_u8(SEQ_TRACK_TABLE_READY, 1);
     }
 
-    if call0_r(FUN_801A2020) > 0x27 {
-        let mut body = crate::platform::GuestLocal::new( [0u8; 0x28]);
+    if (call0_r(FUN_801A2020) as i32) > 0x27 {
+        let mut body = crate::platform::GuestLocal::at_frame_unwritten(8, [0u8; 0x28]);
         let body_ptr = body.as_mut_ptr() as u32;
         let mut index = 0u32;
         let mut record = SEQ_TRACK_RECORDS;
@@ -16325,9 +16325,9 @@ pub unsafe fn nw4r_snd_strm_player_setup_player(this: usize) -> u32 {
     let allocator = Nw4rSndDetailStrmPlayer::at(this).unk_804() as usize;
     let allocator_size = Nw4rSndDetailStrmPlayerUnk804::at(allocator).unk_8();
 
-    let mut row = crate::platform::GuestLocal::new( [0i32; 8]);
-    let mut index = crate::platform::GuestLocal::<i32>::new( 0i32);
-    let mut count = crate::platform::GuestLocal::<i32>::new( 0i32);
+    let mut row = crate::platform::GuestLocal::at_frame(0x10, [0i32; 1]);
+    let mut index = crate::platform::GuestLocal::<i32>::at_frame(0x0C, 0i32);
+    let mut count = crate::platform::GuestLocal::<i32>::at_frame(8, 0i32);
     if platform::in_frame(0x8027_EDE0, || nw4r_snd_strm_player_calc_start_offset(
         this,
         row.as_mut_ptr() as usize,
@@ -17510,8 +17510,8 @@ pub unsafe fn nw4r_snd_sound3_d_calculator_calc_pan_stereo(
     out_level: usize,
     out_default: usize,
 ) {
-    let mut angle = crate::platform::GuestLocal::<f32>::new( 0f32);
-    let mut ratio = crate::platform::GuestLocal::<f32>::new( 0f32);
+    let mut angle = crate::platform::GuestLocal::<f32>::at_frame_unwritten(0x0C, 0f32);
+    let mut ratio = crate::platform::GuestLocal::<f32>::at_frame_unwritten(8, 0f32);
     platform::in_frame(0x8027_4B90, || nw4r_snd_sound3_d_calculator_calc_angle_and_distance(
         max_length,
         length,
@@ -19719,7 +19719,7 @@ pub unsafe fn nw4r_snd_sound3_d_calculator_calc_pitch(this: usize, node: usize, 
         return;
     }
 
-    let mut delta = crate::platform::GuestLocal::new( [
+    let mut delta = crate::platform::GuestLocal::at_frame(8, [
         Nw4rSndSound3DParam::at(vector).unk_0() - Nw4rSndSound3DListener::at(node).unk_30(),
         Nw4rSndSound3DParam::at(vector).unk_4() - Nw4rSndSound3DListener::at(node).unk_34(),
         Nw4rSndSound3DParam::at(vector).unk_8() - Nw4rSndSound3DListener::at(node).unk_38(),

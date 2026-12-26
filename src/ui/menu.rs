@@ -6216,7 +6216,7 @@ pub unsafe fn remote_spk_update_speaker() {
                         HbmRemoteSpk::at(record).set_unk_50(0);
                     }
                 } else {
-                    let mut scaled = crate::platform::GuestLocal::new( [0i16; 0x28]);
+                    let mut scaled = crate::platform::GuestLocal::at_frame(0x20, [0i16; 0x28]);
                     let samples = HbmRemoteSpk::at(record).unk_54() >> 1;
                     let src = HbmRemoteSpk::at(record).unk_50() as usize;
                     let gain = HbmRemoteSpk::at(record).unk_5d() as i8 as i32;
@@ -6234,7 +6234,7 @@ pub unsafe fn remote_spk_update_speaker() {
                             i += 1;
                         }
                     }
-                    let mut output = crate::platform::GuestLocal::new( [0u32; 6]);
+                    let mut output = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 6]);
                     let clear = (HbmRemoteSpk::at(record).unk_5c() == 0) as u32;
                     platform::call5(
                         FN_80227EF0,
@@ -6817,7 +6817,7 @@ pub unsafe fn gui_draw_line(param_1: u32, param_2: usize) {
     platform::call4(FN_801C8790, 0, 0xFF, 0xFF, 4);
     platform::call4(FN_801C8DC0, 0, 0, 0, 5);
 
-    let mut matrix = crate::platform::GuestLocal::new( [0u32; 12]);
+    let mut matrix = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 12]);
     let scale = read_f32(0x802F_5A58) as f64;
     let _ = call_f64x3_u32(
         FN_801C0BD0,
@@ -7292,15 +7292,15 @@ pub unsafe fn pane_component_contain(x: f64, y: f64, this: usize) -> u32 {
         return 0;
     }
 
-    let mut matrix = crate::platform::GuestLocal::new( [0u32; 12]);
+    let mut matrix = crate::platform::GuestLocal::at_frame_unwritten(0x38, [0u32; 12]);
     platform::call2(
         FN_801C07A0,
         component.unk_2c().wrapping_add(0x84),
         p32(matrix.as_mut_ptr() as usize),
     );
 
-    let point = crate::platform::GuestLocal::new( [x as f32, y as f32, read_f32(G_802F5A58)]);
-    let mut projected = crate::platform::GuestLocal::new( [0f32; 4]);
+    let point = crate::platform::GuestLocal::at_frame(8, [x as f32, y as f32, read_f32(G_802F5A58)]);
+    let mut projected = crate::platform::GuestLocal::at_frame_unwritten(0x28, [0f32; 4]);
     platform::call3(
         FN_801C1160,
         p32(matrix.as_mut_ptr() as usize),
@@ -7308,7 +7308,7 @@ pub unsafe fn pane_component_contain(x: f64, y: f64, this: usize) -> u32 {
         p32(projected.as_mut_ptr() as usize),
     );
 
-    let mut bounds = crate::platform::GuestLocal::new( [0f32; 6]);
+    let mut bounds = crate::platform::GuestLocal::at_frame_unwritten(0x18, [0f32; 4]);
     platform::call3(
         FN_80183960,
         p32(bounds.as_mut_ptr() as usize),
@@ -7645,7 +7645,7 @@ pub unsafe fn detail_draw_quad_8017ef70(
     colours: usize,
     scale: u32,
 ) {
-    let mut words = crate::platform::GuestLocal::new( [0xFFFF_FFFFu32; 4]);
+    let mut words = crate::platform::GuestLocal::at_frame(0x10, [0xFFFF_FFFFu32; 4]);
     if colours != 0 {
         let mut index = 0usize;
         while index < 2 {
@@ -8023,7 +8023,7 @@ pub unsafe fn home_button_init(this: usize) {
 
     menu_refresh_buttons(this);
 
-    let mut rectangle = crate::platform::GuestLocal::new( [0u32; 4]);
+    let mut rectangle = crate::platform::GuestLocal::at_frame_unwritten(0x20, [0u32; 4]);
     platform::call2(
         FN_80180020,
         p32(rectangle.as_mut_ptr() as usize),
@@ -9198,7 +9198,7 @@ pub unsafe fn home_button_calc(menu: usize, records: usize) {
             if read_word(indexed_word(menu, 0xBC + index) as usize, 0x14) != 1 {
                 if (home_button.unk_234() as i32) > 0 {
                     let mut channel = 0usize;
-                    let mut buffer = crate::platform::GuestLocal::new( [0u32; 2]);
+                    let mut buffer = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 2]);
                     while channel < 4 {
                         let status = platform::call2(
                             FN_801E0F40,
@@ -9882,7 +9882,7 @@ pub unsafe fn home_button_update(menu: usize, records: usize) {
                 if (record_mode != 2 || sound_state.unk_5c() as i8 != 2)
                     && (sound_state.unk_5e() as i8) < 1
                 {
-                    let mut buffer = crate::platform::GuestLocal::new( [0u32; 4]);
+                    let mut buffer = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 4]);
                     let status = platform::call2(
                         FN_801E0F40,
                         player as u32,
@@ -9971,7 +9971,7 @@ pub unsafe fn home_button_update(menu: usize, records: usize) {
                 if data_info.unk_20() == 0 {
                     let widget_record = controller_get_controller(widget);
                     let pad_state = HbmPadState::at(widget_record);
-                    let mut rect = crate::platform::GuestLocal::new( [0f32; 4]);
+                    let mut rect = crate::platform::GuestLocal::at_frame_unwritten(0x20, [0f32; 4]);
                     platform::call2(
                         FN_80180020,
                         p32(rect.as_mut_ptr() as usize),
@@ -10933,9 +10933,8 @@ unsafe fn write_stream_colour(stream: usize, colour: u32) {
 /// not provable from this export alone.
 pub unsafe fn my_print_base_flush(page: usize) {
     let page_view = HbmTextRunPage::at(page);
-    // The stream is the 0x64-byte object `0x80230780` constructs; 0x100 bytes
-    // give the paired-single helpers room and keep the base 8-byte aligned.
-    let mut stream = crate::platform::GuestLocal::new( [0u64; 0x20]);
+    // The stream is the 0x64-byte object `0x80230780` constructs.
+    let mut stream = crate::platform::GuestLocal::at_frame_unwritten(0x10, [0u64; 0x10]);
     let ctx = stream.as_mut_ptr() as usize;
     let context_view = MyPrintContext::at(ctx);
 

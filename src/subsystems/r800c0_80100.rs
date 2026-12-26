@@ -3389,7 +3389,7 @@ pub unsafe fn match_name_suffix_800de8b0(this: u32, text: u32) -> u32 {
 /// literal; the pair is treated as two `f32`s because the stores are `stfs`.
 pub unsafe fn store_source_point_800e3550(this: u32, source: u32, scale: f32) {
     let obj800e3550 = Obj800e3550::at(this as usize);
-    let mut out = platform::GuestLocal::new([0f32; 2]);
+    let mut out = platform::GuestLocal::at_frame_unwritten(8, [0f32; 2]);
     let vtable = read_u32(source as usize);
     let method = read_u32((vtable + 0x14) as usize);
     platform::call2(method as usize, out.as_mut_ptr() as u32, source);

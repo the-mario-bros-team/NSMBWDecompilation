@@ -5810,7 +5810,7 @@ pub unsafe fn run_indexed_helper_loop_80167a00(this: u32) {
     let target = obj80165780.unk_4();
     let mut supported = 0u32;
     if target != 0 {
-        let descriptor = crate::platform::GuestLocal::new([0x802F_8658u32]);
+        let descriptor = crate::platform::GuestLocal::at_frame(8, [0x802F_8658u32]);
         let vtable = platform::read_u32(target as usize);
         if platform::call2(
             platform::read_u32((vtable + 0x08) as usize) as usize,

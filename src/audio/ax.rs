@@ -1542,7 +1542,7 @@ pub unsafe fn aid_handler(_param_1: u32, interrupted_context: u32) {
         (read_u16(DSP_CONTROL_STATUS) & 0xFF5F) | 0x0008,
     );
 
-    let mut context = AlignedContext(crate::platform::GuestLocal::new([0u8; 0x2D4]));
+    let mut context = AlignedContext(crate::platform::GuestLocal::at_frame_unwritten(8, [0u8; 0x2D4]));
     let context_ptr = context.0.as_mut_ptr() as u32;
     platform::call1(FN_801ACF80, context_ptr);
     platform::call1(FN_801ACD40, context_ptr);
@@ -1938,7 +1938,7 @@ pub unsafe fn ax_out_new_frame() -> i32 {
 
     let write_index = read_u32(SDA_JAS_RING_WRITE);
     let mut next = write_index.wrapping_add(0x12);
-    let routes = crate::platform::GuestLocal::new( [
+    let routes = crate::platform::GuestLocal::at_frame(8, [
         (JAS_RING_A as u32).wrapping_add(write_index.wrapping_mul(2)),
         (JAS_RING_B as u32).wrapping_add(write_index.wrapping_mul(2)),
         (JAS_RING_C as u32).wrapping_add(write_index.wrapping_mul(2)),
@@ -18908,7 +18908,7 @@ pub unsafe fn os_dump_context(context: usize) {
     if OSContext::at(context).unk_1a2() & 1 != 0 {
         let saved_interrupts = call0_u32(FN_801B1140);
         let previous_context = read_u32(OS_ACTIVE_CONTEXT);
-        let mut scratch = crate::platform::GuestLocal::new( [0u8; 0x2E8]);
+        let mut scratch = crate::platform::GuestLocal::at_frame_unwritten(8, [0u8; 0x2E8]);
         let scratch_ptr = scratch.as_mut_ptr() as u32;
         // inferred: the export zeroes `local_148`/`local_146`, the halfwords
         // that follow the scratch block, before installing it.
@@ -26817,9 +26817,9 @@ pub unsafe fn count_cues_by_id_80197570(this: usize, id: u32, filter: i32) -> u8
 /// the status record's third word and `+0x1C` veto role are inferred from the
 /// five sibling publishers that share them.
 pub unsafe fn publish_cue_first_free_80197650(this: usize, id: u32, param_3: u32) -> u32 {
-    if NMSndObjectBase::at(this).unk_18() > 0 {
+    if (platform::call2(0x8027_5560, this as u32, 1) as i32) > 0 {
         let owner = read_u32(read_u32(SDA_SOUND_SYSTEM) as usize + 0x100);
-        let mut status = crate::platform::GuestLocal::new( [0u32; 8]);
+        let mut status = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 8]);
         platform::call3(FN_80275780, owner, id, status.as_mut_ptr() as u32);
         if status[2] == 1 && (d274_call_slot_1c(this, id) & 0xFF) != 0 {
             return 0;
@@ -26917,9 +26917,9 @@ pub unsafe fn publish_cue_reuse_or_first_free_801977a0(this: usize, id: u32, par
 /// medium - every guard and call is literal; the kind word and the wrapper's
 /// `(object, 0, value)` shape are inferred from the two sibling bodies.
 pub unsafe fn publish_cue_first_free_kind1_801978f0(this: usize, id: u32, param_3: u32, param_4: u32) -> u32 {
-    if NMSndObjectBase::at(this).unk_18() > 0 {
+    if (platform::call2(0x8027_5560, this as u32, 1) as i32) > 0 {
         let owner = read_u32(read_u32(SDA_SOUND_SYSTEM) as usize + 0x100);
-        let mut status = crate::platform::GuestLocal::new( [0u32; 8]);
+        let mut status = crate::platform::GuestLocal::at_frame_unwritten(0x10, [0u32; 8]);
         platform::call3(FN_80275780, owner, id, status.as_mut_ptr() as u32);
         if status[2] == 1 && (d274_call_slot_1c(this, id) & 0xFF) != 0 {
             return 0;
@@ -26938,7 +26938,7 @@ pub unsafe fn publish_cue_first_free_kind1_801978f0(this: usize, id: u32, param_
 
     let owner = read_u32(read_u32(SDA_SOUND_SYSTEM) as usize + 0x100);
     if platform::call2(FN_80275770, owner, id) == 1 {
-        let mut object = crate::platform::GuestLocal::<u32>::new( 0u32);
+        let mut object = crate::platform::GuestLocal::<u32>::at_frame_unwritten(8, 0u32);
         platform::call2(FN_80272C40, (object.as_mut_ptr() as *mut u32) as u32, slot as u32);
         if *object != 0 {
             platform::call3(FN_80272A10, *object, 0, param_3);
