@@ -1181,7 +1181,7 @@ pub unsafe fn pick_lift_water_wheel_angle_806e2890(
 ) -> i32 {
     let mut index = 0;
     while index < 4 {
-        if platform::read_u8(occupied + index) != 0 {
+        if platform::read_u8(occupied + index) != 0 && side != 0 {
             let sign = platform::read_u8(signs + index) as i8;
             if (side < 0 && sign < 0) || (side > 0 && sign > 0) {
                 return platform::read_u16(angles + index * 2) as i16 as i32;

@@ -491,16 +491,16 @@ pub unsafe fn da_en_polter_execute_state_search_move(actor: usize) {
 /// `r3` as the call shape requires.
 pub unsafe fn da_en_polter_execute_state_wait(actor: usize) {
     let pol = DaEnPolter::at(actor);
-    let switch_state = platform::read_u32(platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize + 0xD4) as usize;
+    let switch_state = || platform::read_u32(platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize + 0xD4) as usize;
     if platform::in_frame(rel(0x80AE_4080u32), || polter_is_player_in_48_box_80ae4080(actor)) != 0 {
-        call2(switch_state, actor as u32, rel(STATE_UP_MOVE));
+        call2(switch_state(), actor as u32, rel(STATE_UP_MOVE));
         return;
     }
     if platform::in_frame(rel(0x80AE_3ED0u32), || polter_is_player_in_area_80ae3ed0(actor)) != 0 {
         if pol.pick_alt() == 0 {
-            call2(switch_state, actor as u32, rel(STATE_UP_MOVE));
+            call2(switch_state(), actor as u32, rel(STATE_UP_MOVE));
         } else {
-            call2(switch_state, actor as u32, rel(STATE_WAIT_TIME));
+            call2(switch_state(), actor as u32, rel(STATE_WAIT_TIME));
         }
     }
 }

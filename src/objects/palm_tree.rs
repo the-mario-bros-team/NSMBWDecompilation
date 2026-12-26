@@ -301,7 +301,8 @@ pub unsafe fn place_palm_transform_8071f050(this: usize) {
 /// # Confidence
 /// high - `lwzu r12,0x3B4(r3)` then slot `+0x14` then `bctr`.
 pub unsafe fn call_member_3b4_slot_14_8071f780(this: usize) -> u32 {
-    vmethod0(this + 0x3B4, 0x14)
+    vmethod0(this + 0x3B4, 0x14);
+    1
 }
 
 /// Runs `0x8071F340` and reports success.

@@ -377,11 +377,11 @@ pub unsafe fn call_member_394_slot10_then_80691d20_80691f30(actor: usize) {
 /// `0x807481B0` confirms the "fast-forward N frames" role.
 pub unsafe fn advance_ice_water_frames_80691f90(actor: usize, frames: i32) {
     DaIceAshibaWater::at(actor).set_unk_506(1);
-    let vtable = platform::read_u32(actor + DBase::OFFSET_VPTR) as usize;
-    let update = platform::read_u32(vtable + 0xE4) as usize;
     let mut remaining = frames;
     while remaining != 0 {
-        remaining -= 1;
+        remaining = remaining.wrapping_sub(1);
+        let vtable = platform::read_u32(actor + DBase::OFFSET_VPTR) as usize;
+        let update = platform::read_u32(vtable + 0xE4) as usize;
         abi_call1!(update, actor);
     }
     DaIceAshibaWater::at(actor).set_unk_506(0);

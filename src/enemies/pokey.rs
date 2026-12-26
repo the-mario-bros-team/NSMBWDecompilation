@@ -813,7 +813,7 @@ pub unsafe fn pokey_count_live_below_index_80afad80(actor: usize, index: i32) ->
     }
     let mask = sanbo.live_mask();
     let mut live = 0u32;
-    let mut bit = 1u32.wrapping_shl((index - 1) as u32);
+    let mut bit = 1u32.checked_shl((index - 1) as u32 & 63).unwrap_or(0);
     let mut remaining = index;
     while remaining != 0 {
         if mask & bit != 0 {

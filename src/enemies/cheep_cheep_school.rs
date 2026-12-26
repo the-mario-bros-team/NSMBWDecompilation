@@ -254,8 +254,8 @@ pub unsafe fn cheep_cheep_school_spawn_children_in_line_80aeac20(step: f64, acto
         pt.y(),
         pt.z(),
     ]);
-    let mut n = 0u32;
-    while n < count + 1 {
+    let mut n = 0i32;
+    while n < count.wrapping_add(1) as i32 {
         let sample_ptr = sample.as_mut_ptr() as usize;
         platform::in_frame(crate::platform::rel(0x80AE_AB90u32), || cheep_cheep_school_construct_child_actor_80aeab90(actor, sample_ptr, index));
         let shifted = (sample[0] as f64 - step) as f32;
@@ -304,8 +304,8 @@ pub unsafe fn cheep_cheep_school_spawn_children_along_x_every_other_step_80aeace
         pt.y(),
         pt.z(),
     ]);
-    let mut n = 0u32;
-    while n < count + 1 {
+    let mut n = 0i32;
+    while n < count.wrapping_add(1) as i32 {
         if (n & 1) == 0 {
             let sample_ptr = sample.as_mut_ptr() as usize;
             platform::in_frame(crate::platform::rel(0x80AE_AB90u32), || cheep_cheep_school_construct_child_actor_80aeab90(actor, sample_ptr, index));
