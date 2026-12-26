@@ -16252,7 +16252,14 @@ pub unsafe fn os_stop_audio_system() {
     // mailbox busy bit to drop.
     write_u16(DSP_CONTROL_STATUS, 0x08AC);
     write_u16(DSP_MAILBOX, 0);
-    while read_u16(DSP_MAILBOX_STATUS) & 0x8000 != 0 {
+    // Both halves are read each pass: reading the low half (+2) is what
+    // takes the mail and drops the busy bit.
+    loop {
+        let high = read_u16(DSP_MAILBOX_STATUS);
+        let _ = read_u16(DSP_MAILBOX_STATUS + 2);
+        if high & 0x8000 == 0 {
+            break;
+        }
         core::hint::spin_loop();
     }
 
