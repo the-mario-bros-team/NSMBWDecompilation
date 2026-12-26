@@ -3,6 +3,7 @@
 //!
 //! * [`course`]: `Stage/<w>-<l>.arc`, its `course/course<n>.bin` blocks and
 //!   `course<n>_bgdatL<0-2>.bin` tile layers.
+//! * [`recordings`]: Super Guide, hint and title recordings grouped by player track.
 //! * [`worldmap`]: map points, routes and collection coin course order.
 //! * [`save`]: read and write the player's `wiimj2d.sav` with block CRCs.
 //! * [`bmg`]: message files (`wii_mj2d.bmg` in `Message/Message.arc`).
@@ -28,6 +29,7 @@ pub mod csv;
 pub mod demo;
 pub mod egg;
 pub mod home;
+pub mod recordings;
 pub mod rel;
 pub mod replay;
 pub mod save;
