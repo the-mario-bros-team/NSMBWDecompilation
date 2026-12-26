@@ -12045,7 +12045,7 @@ unsafe fn p15_adjust_fourth(base: usize, record: usize, probe: usize, tmp: usize
             let dx = platform::fmuls(RecP15AdjustFourthBase::at(base).unk_0_by_1(tmp) as f64, scale as f64);
             let dy = platform::fmuls(RecP15AdjustFourthBase::at(base).unk_4_by_1(tmp) as f64, scale as f64);
             let dz = platform::fmuls(RecP15AdjustFourthBase::at(base).unk_8_by_1(tmp) as f64, scale as f64);
-            if RecP15AdjustFourthBase::at(base).unk_8_by_1(tmp) <= 0.0 {
+            if RecP15AdjustFourthBase::at(base).unk_8_by_1(tmp) >= 0.0 {
                 RecP15AdjustFourthBase::at(base).set_unk_c_by_1(dst, platform::fadds(RecP15AdjustFourthBase::at(base).unk_c_by_1(dst) as f64, dx as f64));
                 RecP15AdjustFourthBase::at(base).set_unk_1c_by_1(dst, platform::fadds(RecP15AdjustFourthBase::at(base).unk_1c_by_1(dst) as f64, dy as f64));
                 RecP15AdjustFourthBase::at(base).set_unk_2c_by_1(dst, platform::fadds(RecP15AdjustFourthBase::at(base).unk_2c_by_1(dst) as f64, dz as f64));
@@ -12161,7 +12161,7 @@ pub unsafe fn update_and_render_nodes_802a4f70(this: usize, record: usize, descr
     let stride = descriptor_view.stride() as usize;
     let mut node = descriptor_view.first_root() as usize;
     while node != 0 {
-        if Obj802a2940Node::at(node).direction() >= 0.0 {
+        if Obj802a2940Node::at(node).direction() <= 1.0 {
             break;
         }
         Obj802a2940Node::at(node).set_direction(base_view.unk_98());
@@ -12172,7 +12172,7 @@ pub unsafe fn update_and_render_nodes_802a4f70(this: usize, record: usize, descr
 
     let word0 = state_view.flags();
     let selector = state_view.selector();
-    let bit = ((word0 as u32 >> 11) & 1) as u32;
+    let bit = (word0 as u32) & 0x800;
     let mut flags = if selector == 2 { 8u32 } else { 0 };
     if bit != 0 {
         flags |= 0x10;
@@ -12235,13 +12235,13 @@ pub unsafe fn update_and_render_nodes_802a4f70(this: usize, record: usize, descr
                 node as u32,
             );
             let source = if flags & 8 != 0 {
-                node + 0xCC
-            } else {
                 base + 0x268
+            } else {
+                node + 0xCC
             };
             platform::call3(
                 0x801C_1530,
-                this as u32,
+                (base + 0x8C) as u32,
                 source as u32,
                 (base + 0x08) as u32,
             );
@@ -12267,7 +12267,7 @@ pub unsafe fn update_and_render_nodes_802a4f70(this: usize, record: usize, descr
             platform::call3(
                 0x801C_1530,
                 (base + 0x08) as u32,
-                this as u32,
+                (base + 0x8C) as u32,
                 (base + 0x14) as u32,
             );
             let mut v2 = [
@@ -12333,7 +12333,7 @@ pub unsafe fn update_and_render_nodes_802a4f70(this: usize, record: usize, descr
     if obj8029f7e0.unk_d0() != 0 {
         flags |= 1;
     }
-    let node = platform::call2(worker, descriptor as u32, bit) as usize;
+    let node = platform::call1(worker, descriptor as u32) as usize;
     platform::call6(
         0x8029_BAB0,
         this as u32,
@@ -12348,8 +12348,10 @@ pub unsafe fn update_and_render_nodes_802a4f70(this: usize, record: usize, descr
     if selector == 3 {
         let word0 = state_view.flags() as u32;
         let mut extra = 0u32;
-        if word0 & 8 == 0 {
-            let p = obj8029f7e0.unk_c8() as usize;
+        if word0 & 8 != 0 {
+            extra = 1;
+        } else {
+            let p = read_u32(node + 0xC8) as usize;
             let p = Obj802a4f70::at(p).unk_20() as usize;
             let p = Obj802a4f70::at(p).unk_bc() as usize;
             let p = Obj802a4f70::at(p).unk_20() as usize;
@@ -12485,7 +12487,7 @@ pub unsafe fn update_and_render_nodes_802a9e10(this: usize, record: usize, descr
 
     let word0 = state_view.flags();
     let selector = state_view.selector();
-    let bit = ((word0 as u32 >> 11) & 1) as u32;
+    let bit = (word0 as u32) & 0x800;
     let mut flags = if selector == 2 { 8u32 } else { 0 };
     if bit != 0 {
         flags |= 0x10;
@@ -12546,13 +12548,13 @@ pub unsafe fn update_and_render_nodes_802a9e10(this: usize, record: usize, descr
                 node as u32,
             );
             let source = if flags & 8 != 0 {
-                node + 0xCC
-            } else {
                 base + 0x238
+            } else {
+                node + 0xCC
             };
             platform::call3(
                 0x801C_1530,
-                this as u32,
+                (base + 0x5C) as u32,
                 source as u32,
                 (base + 0x08) as u32,
             );
@@ -12578,7 +12580,7 @@ pub unsafe fn update_and_render_nodes_802a9e10(this: usize, record: usize, descr
             platform::call3(
                 0x801C_1530,
                 (base + 0x08) as u32,
-                this as u32,
+                (base + 0x5C) as u32,
                 (base + 0x14) as u32,
             );
             let mut v2 = [
@@ -12644,7 +12646,7 @@ pub unsafe fn update_and_render_nodes_802a9e10(this: usize, record: usize, descr
     if obj8029f7e0.unk_d0() != 0 {
         flags |= 1;
     }
-    let node = platform::call2(worker, descriptor as u32, bit) as usize;
+    let node = platform::call1(worker, descriptor as u32) as usize;
     platform::call6(
         0x8029_BAB0,
         this as u32,
@@ -12719,7 +12721,7 @@ pub unsafe fn update_and_render_nodes_802a9e10(this: usize, record: usize, descr
     if word0 & 8 != 0 {
         extra = 1;
     } else {
-        let p = obj8029f7e0.unk_c8() as usize;
+        let p = read_u32(node + 0xC8) as usize;
         let p = Obj802a4f70::at(p).unk_20() as usize;
         let p = Obj802a4f70::at(p).unk_bc() as usize;
         let p = Obj802a4f70::at(p).unk_20() as usize;

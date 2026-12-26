@@ -36563,7 +36563,7 @@ pub(crate) const D252_G_EFFECT_MANAGER: usize = 0x8042_AFD0;
 /// high - every call target, offset and the two state gates are literal.
 pub unsafe fn refresh_child_effect_802d7b80(this: usize) -> u32 {
     let rec_this = AgEffectOwner802d7b80::at(this);
-    if !d252_child_live(this) {
+    if d252_child_live(this) {
         return 0;
     }
     let vtable = platform::read_u32(this) as usize;
@@ -43836,7 +43836,7 @@ pub unsafe fn clear_offsets_seed_speed_y_80023090(this: usize) {
 /// # Confidence
 /// high - the integration order, bounds and virtual offsets are literal.
 pub unsafe fn integrate_block_velocity_800230d0(this: usize) {
-    let mut rate = DBaseActor::at(this).speed().y() - DaEnBlockMain::at(this).unk_634();
+    let mut rate = DBaseActor::at(this).speed().y() - W283_F32_RATE;
     DBaseActor::at(this).speed().set_y(rate);
     if rate <= W283_F32_MINUS_TWO {
         rate = W283_F32_TWO;

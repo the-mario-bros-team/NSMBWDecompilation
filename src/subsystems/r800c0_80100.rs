@@ -6218,6 +6218,7 @@ pub unsafe fn create_smdl_with_callback_800f6710(this: u32, a: u32, b: u32, c: u
         this.wrapping_add(0x13C),
         this.wrapping_add(0x158),
     );
+    platform::call1(0x8016_A9B0, this.wrapping_add(0x13C));
 }
 
 /// Converts a two-float direction to an angle and forwards it with three

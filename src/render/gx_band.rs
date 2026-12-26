@@ -36461,9 +36461,13 @@ pub unsafe fn append_wide_chars_802aeec0(this: usize, source: u32, count: u32) -
         return 0;
     }
 
-    // observed 0x802AEF08: cntlzw of the zero left by 0x802E441C.
-    let capacity = 15u32;
-    if count > capacity {
+    let bytes = Nw4rLytTextBox::at(this).unk_fc();
+    let capacity = if bytes == 0 {
+        0
+    } else {
+        u32::from((bytes >> 1).wrapping_sub(1))
+    };
+    if count >= capacity {
         return 0;
     }
 

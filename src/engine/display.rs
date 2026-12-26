@@ -25634,7 +25634,10 @@ pub unsafe fn select_body_anim_800d62f0(this: usize, payload: f32) {
         let sample = w99_call1_f32_u32(C267_FN_80168080, (this + 0x28) as u32);
         // observed 0x800D63C8/0x800D63D8: the limit is the halfword at
         // `handle+0x20` (zero-extended u16), not the row word.
-        let limit = read_half(handle.as_mut_ptr() as usize, 0x20) as f32;
+        let limit = read_half(
+            platform::read_u32(handle.as_mut_ptr() as usize) as usize,
+            0x20,
+        ) as f32;
         let clamped = if sample >= limit {
             limit - read_const_f32(C267_F32_1)
         } else {

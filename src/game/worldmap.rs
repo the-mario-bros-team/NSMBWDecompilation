@@ -35568,13 +35568,13 @@ pub unsafe fn latch_actor_height_for_mode_8011a5f0(this: usize) {
         // observed: `mr r3,r0` with `r0` the zero mode byte.
         if e268_terrain_probe(0, Rec8011a5f0This::at(this).unk_ac(), Rec8011a5f0This::at(this).unk_b0()) != 0 {
             let height = Rec8011a5f0This::at(this).unk_424();
-            if height < read_f32(E268_F_5B9C_2000) {
+            if !(height >= 0.0) {
                 Rec8011a5f0This::at(this).set_unk_b4(height);
             } else {
-                Rec8011a5f0This::at(this).set_unk_b4(read_f32(E268_F_5B98_NEG1800));
+                Rec8011a5f0This::at(this).set_unk_b4(read_f32(E268_F_5B9C_2000));
             }
         } else {
-            Rec8011a5f0This::at(this).set_unk_b4(read_f32(E268_F_5B98_NEG1800));
+            Rec8011a5f0This::at(this).set_unk_b4(read_f32(E268_F_5B9C_2000));
         }
     } else if mode == 1 {
         Rec8011a5f0This::at(this).set_unk_b4(read_f32(E268_F_5B98_NEG1800));
@@ -43495,11 +43495,12 @@ pub unsafe fn run_epsilon_gated_mask_updates_80125000(this: usize) -> u32 {
     if crate::platform::in_frame(0x8012_5D20, || da_mask_is_draw_mask(this)) == 0 {
         return 1;
     }
-    if Rec80125000This::at(this).unk_3ac().abs() <= read_f32(W91_R2_599C_EPS) {
+    let eps = read_f32(W91_R2_599C_EPS);
+    if !(Rec80125000This::at(this).unk_3ac().abs() <= eps) {
         crate::platform::in_frame(0x8012_50D0, || da_mask_draw_cave_mask(this));
     }
-    if Rec80125000This::at(this).unk_3b4().abs() <= read_f32(W91_R2_599C_EPS)
-        || Rec80125000This::at(this).unk_3b8().abs() <= read_f32(W91_R2_599C_EPS)
+    if !(Rec80125000This::at(this).unk_3b4().abs() <= eps
+        && Rec80125000This::at(this).unk_3b8().abs() <= eps)
     {
         crate::platform::in_frame(0x8012_5140, || da_mask_draw_dark_mask(this));
     }

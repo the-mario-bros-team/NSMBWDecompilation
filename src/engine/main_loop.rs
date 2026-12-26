@@ -9572,8 +9572,8 @@ pub unsafe fn ieee754_acos(x: f64) -> f64 {
                                 + read_f64(sda2(-0x3968)) * t)));
             read_f64(sda2(-0x3950))
                 * (hi_root
-                    + (t - hi_root * hi_root) / (root + hi_root)
-                    + (numerator / denominator) * root)
+                    + ((t - hi_root * hi_root) / (root + hi_root)
+                        + (numerator / denominator) * root))
         }
     } else {
         let low = bits as u32;

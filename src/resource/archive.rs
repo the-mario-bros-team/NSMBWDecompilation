@@ -30523,7 +30523,7 @@ pub unsafe fn egg_draw_path_dof_internal_draw_standard(owner: usize, mode: u32) 
             platform::in_frame(0x802C_0B60, || egg_cpu_texture_load(created, 0));
 
             // Projection block of the kind-1 pane set (`r1+0x98`).
-            let mut matrix = crate::platform::GuestLocal::new( [0u8; 0x28]);
+            let mut matrix = crate::platform::GuestLocal::new( [0u8; 0x30]);
             let matrix_ptr = matrix.as_mut_ptr() as usize;
             call_f32x3_ptr_a(
                 FN_801C0C60_A,
@@ -30627,7 +30627,7 @@ pub unsafe fn egg_draw_path_dof_internal_draw_standard(owner: usize, mode: u32) 
 
         let flags = EGGDrawPathDOFHud::at(hud).unk_34();
         let half = platform::read_f32(SDA2_HALF_A);
-        let lane = if flags & 0x20 == 0 {
+        let lane = if flags & 0x20 != 0 {
             0usize
         } else if flags & 0x08 != 0 {
             2
@@ -30676,6 +30676,7 @@ pub unsafe fn egg_draw_path_dof_internal_draw_standard(owner: usize, mode: u32) 
         let keep_colour = platform::call1(FN_802D2F20_A, 1);
         let keep_blend = platform::call1(FN_802D2F80_A, 0);
         let keep_depth = platform::call1(FN_802D2FE0_A, 0);
+        platform::write_u32(block_ptr + 0x38, 0);
         ArcUnk802c3d80BlockPtrArr::at(block_ptr).set_unk_2c_u32(platform::read_u32(SDA2_OPAQUE_A));
         ArcUnk802c3d80BlockPtrArr::at(block_ptr).set_unk_0(0);
         ArcUnk802c3d80BlockPtrArr::at(block_ptr).set_unk_4(animation);
@@ -30720,7 +30721,7 @@ pub unsafe fn egg_draw_path_dof_internal_draw_standard(owner: usize, mode: u32) 
         let keep_blend = platform::call1(FN_802D2F80_A, 1);
         let keep_depth = platform::call1(FN_802D2FE0_A, 0);
         let window_tint = platform::read_u32(SDA2_WINDOW_TINT_A);
-        ArcUnk802c3d80BlockPtrArr::at(block_ptr).set_unk_8(1);
+        platform::write_u32(block_ptr + 0x38, 1);
         ArcUnk802c3d80BlockPtrArr::at(block_ptr).set_unk_2c((window_tint >> 24) as u8);
         ArcUnk802c3d80BlockPtrArr::at(block_ptr).set_unk_2d((window_tint >> 16) as u8);
         ArcUnk802c3d80BlockPtrArr::at(block_ptr).set_unk_2e((window_tint >> 8) as u8);
@@ -30758,7 +30759,7 @@ pub unsafe fn egg_draw_path_dof_internal_draw_standard(owner: usize, mode: u32) 
         platform::call1(FN_802C4D80_A, owner as u32);
         platform::in_frame(0x802C_0B60, || egg_cpu_texture_load(EGGDrawPathDOFOwner::at(owner).unk_88() as usize, 0));
 
-        let mut matrix = crate::platform::GuestLocal::new( [0u8; 0x28]);
+        let mut matrix = crate::platform::GuestLocal::new( [0u8; 0x30]);
         let matrix_ptr = matrix.as_mut_ptr() as usize;
         call_f32x3_ptr_a(
             FN_801C0C60_A,
@@ -59577,8 +59578,7 @@ pub unsafe fn create_emitter_if_child_active_802daaa0(
         return 0;
     }
 
-    crate::render::gx_band::nw4r_ef_emitter_create_emitter(this, descriptor, track, param_4, credit, param_6);
-    0
+    crate::render::gx_band::nw4r_ef_emitter_create_emitter(this, descriptor, track, param_4, credit, param_6)
 }
 
 // ---------------------------------------------------------------------------

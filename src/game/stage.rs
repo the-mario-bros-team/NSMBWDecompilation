@@ -26602,7 +26602,7 @@ pub(crate) const W253B_FN_80072BC0: usize = 0x8007_2BC0;
 
 /// `r13 - 0x5630` (`SDA_BASE - 0x5630`): the notice/effect owner word passed to
 /// `0x80066630` by slot 74.
-pub(crate) const W253B_G_NOTICE_OWNER: usize = SDA_BASE - 0x5630;
+pub(crate) const W253B_G_NOTICE_OWNER: usize = SDA_BASE - 0x5940;
 
 // ---------------------------------------------------------------------------
 // slot 74 - 0x800A08D0
@@ -26672,7 +26672,7 @@ pub(crate) const W253B_G_NOTICE_OWNER: usize = SDA_BASE - 0x5630;
 pub unsafe fn contact_state_record_fill_and_notice(this: usize, _target: usize, event: usize) -> u32 {
     let en = DEn::at(this);
     let other = SContactEventS::at(event).contacted_actor() as usize;
-    let not_less = u8::from(!(DBaseActor::at(other as usize).speed().x() < read_f32(W253B_F_ZERO)));
+    let not_less = u8::from(!(DBaseActor::at(other as usize).speed().x() >= read_f32(W253B_F_ZERO)));
     let vtable = read_u32(other + DBaseActor::OFFSET_VPTR) as usize;
     let name = platform::call1(read_u32(vtable + 0x6C) as usize, other as u32) as usize;
     let name_byte = read_u8(name);
@@ -26695,7 +26695,7 @@ pub unsafe fn contact_state_record_fill_and_notice(this: usize, _target: usize, 
     let descriptor = platform::call1(W253B_FN_8009F6D0, (this + 0x510) as u32);
     en.set_death_unk_428(descriptor);
     en.set_death_pending(1);
-    en.set_death_speed_x(read_f32(W253B_RECORD_802F_06A0));
+    en.set_death_speed_x(read_f32(0x8042_C1B0 + 4 * not_less as usize));
     en.set_death_speed_y(SContactRecord06A0S::at(W253B_RECORD_802F_06A0 as usize).death_speed_y());
     en.set_death_fall_limit(SContactRecord06A0S::at(W253B_RECORD_802F_06A0 as usize).death_fall_limit());
     en.set_death_accel(SContactRecord06A0S::at(W253B_RECORD_802F_06A0 as usize).death_accel());

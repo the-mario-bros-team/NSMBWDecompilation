@@ -27009,14 +27009,13 @@ pub unsafe fn nw4r_g3d_scn_mdl_scn_mdl_g3_dproc_calc_mat(_param_1: u32, _param_2
     while index < active {
         let mut tag = crate::platform::GuestLocal::new( NW4RScnMdl::at(this).unk_e8());
         let entry = call2(0x8023_b860, (tag.as_mut_ptr() as *mut u32) as u32, index) as usize;
-        let flags = crate::game::layouts::NW4RScnMdl::at(this).arr_140(index as usize);
         for bit in BITS {
-            if flags & bit != 0 {
+            let flags_ptr = read_u32(this + 0x140) as usize;
+            if read_u32(flags_ptr + index as usize * 4) & bit != 0 {
                 crate::platform::in_frame(0x8025_E400, || nw4r_g3d_scn_mdl_clean_mat_buffer(this, index, bit));
             }
         }
         // 0x8025D8D4/0x8025D9B4/0x8025DA98: each block re-reads the word before ORing.
-        let mut flags = crate::game::layouts::NW4RScnMdl::at(this).arr_140(index as usize);
         if NW4RScnMdl::at(this).unk_130() != 0 && call2(0x8024_4ab0, NW4RScnMdl::at(this).unk_130(), index) != 0 {
             let table = NW4RScnMdl::at(this).unk_130() as usize;
             let mut stage = crate::platform::GuestLocal::new( [0u32; 0x1c]);
@@ -27034,7 +27033,8 @@ pub unsafe fn nw4r_g3d_scn_mdl_scn_mdl_g3_dproc_calc_mat(_param_1: u32, _param_2
             });
             call3(0x8024_5b40, (first.as_mut_ptr() as *mut usize) as u32, (second.as_mut_ptr() as *mut usize) as u32, built,
                 );
-            flags |= 3;
+            let flags_addr = read_u32(this + 0x140) as usize + index as usize * 4;
+            write_u32(flags_addr, read_u32(flags_addr) | 3);
         }
         if NW4RScnMdl::at(this).unk_134() != 0 && call2(0x8024_60b0, NW4RScnMdl::at(this).unk_134(), index) != 0 {
             let table = NW4RScnMdl::at(this).unk_134() as usize;
@@ -27059,7 +27059,8 @@ pub unsafe fn nw4r_g3d_scn_mdl_scn_mdl_g3_dproc_calc_mat(_param_1: u32, _param_2
             call3(0x8024_71e0, (first.as_mut_ptr() as *mut usize) as u32, (second.as_mut_ptr() as *mut usize) as u32, built,
                 );
             call2(0x8023_caa0, (second.as_ptr() as *const usize) as u32, 0);
-            flags |= 0x204;
+            let flags_addr = read_u32(this + 0x140) as usize + index as usize * 4;
+            write_u32(flags_addr, read_u32(flags_addr) | 0x204);
         }
         if NW4RScnMdl::at(this).unk_12c() != 0 && call2(0x8024_32e0, NW4RScnMdl::at(this).unk_12c(), index) != 0 {
             let table = NW4RScnMdl::at(this).unk_12c() as usize;
@@ -27084,9 +27085,9 @@ pub unsafe fn nw4r_g3d_scn_mdl_scn_mdl_g3_dproc_calc_mat(_param_1: u32, _param_2
             call3(0x8024_4360, (second.as_mut_ptr() as *mut usize) as u32, (first.as_mut_ptr() as *mut usize) as u32, built,
                 );
             call2(0x8023_ca80, (first.as_ptr() as *const usize) as u32, 0);
-            flags |= 0x108;
+            let flags_addr = read_u32(this + 0x140) as usize + index as usize * 4;
+            write_u32(flags_addr, read_u32(flags_addr) | 0x108);
         }
-        crate::game::layouts::NW4RScnMdl::at(this).set_arr_140(index as usize, flags);
         index += 1;
     }
     let child = NW4RScnMdl::at(this).unk_d4() as usize;
@@ -36596,7 +36597,7 @@ pub unsafe fn check_container_type_80249500(_object: usize, other: usize) -> u32
 /// high - the three task ids, the linear child scan and the `+0x04` stores are
 /// literal; `bcctr` without `LK` makes arm 1 a tail call.
 pub unsafe fn dispatch_container_task_80248130(object: usize, task: u32, _arg3: u32, arg4: u32) -> usize {
-    match task.wrapping_sub(0xffff_0000) {
+    match task.wrapping_sub(0x0001_0000) {
         1 => {
             let count = G3dProcContainer::at(object).unk_18() as u32;
             let array = G3dProcContainer::at(object).unk_1c().to_bits() as usize;
@@ -36609,17 +36610,17 @@ pub unsafe fn dispatch_container_task_80248130(object: usize, task: u32, _arg3: 
                 }
                 index += 1;
             }
-            0
+            object
         }
         2 => {
             G3dProcContainer::at(object).set_unk_4(f32::from_bits(arg4));
-            0
+            object
         }
         3 => {
             G3dProcContainer::at(object).set_unk_4(f32::from_bits(0));
-            0
+            object
         }
-        _ => 0,
+        _ => object,
     }
 }
 
@@ -37462,7 +37463,7 @@ pub unsafe fn detach_child_80243510(object: usize, index: u32) -> usize {
 /// high - the three task ids, the linear child scan and the `+0x04` stores are
 /// literal; this body is register-for-register the shape of [`dispatch_container_task_80248130`].
 pub unsafe fn dispatch_container_task_80243ab0(object: usize, task: u32, _arg3: u32, arg4: u32) -> usize {
-    match task.wrapping_sub(0xffff_0000) {
+    match task.wrapping_sub(0x0001_0000) {
         1 => {
             let count = G3dProcContainer::at(object).unk_18() as u32;
             let array = G3dProcContainer::at(object).unk_1c().to_bits() as usize;
@@ -37475,17 +37476,17 @@ pub unsafe fn dispatch_container_task_80243ab0(object: usize, task: u32, _arg3: 
                 }
                 index += 1;
             }
-            0
+            object
         }
         2 => {
             G3dProcContainer::at(object).set_unk_4(f32::from_bits(arg4));
-            0
+            object
         }
         3 => {
             G3dProcContainer::at(object).set_unk_4(f32::from_bits(0));
-            0
+            object
         }
-        _ => 0,
+        _ => object,
     }
 }
 
@@ -38147,7 +38148,7 @@ pub unsafe fn detach_child_80244ce0(object: usize, index: u32) -> usize {
 /// high - the three task ids, the linear child scan and the `+0x04` stores are
 /// literal; this body is register-for-register the shape of [`dispatch_container_task_80243ab0`].
 pub unsafe fn dispatch_container_task_80245280(object: usize, task: u32, _arg3: u32, arg4: u32) -> usize {
-    match task.wrapping_sub(0xffff_0000) {
+    match task.wrapping_sub(0x0001_0000) {
         1 => {
             let count = G3dProcContainer::at(object).unk_18() as u32;
             let array = G3dProcContainer::at(object).unk_1c().to_bits() as usize;
@@ -38160,17 +38161,17 @@ pub unsafe fn dispatch_container_task_80245280(object: usize, task: u32, _arg3: 
                 }
                 index += 1;
             }
-            0
+            object
         }
         2 => {
             G3dProcContainer::at(object).set_unk_4(f32::from_bits(arg4));
-            0
+            object
         }
         3 => {
             G3dProcContainer::at(object).set_unk_4(f32::from_bits(0));
-            0
+            object
         }
-        _ => 0,
+        _ => object,
     }
 }
 
@@ -41285,20 +41286,20 @@ unsafe fn w290_is_derived(other: usize, known: &[u32]) -> u32 {
 /// and the slot callable with the original argument registers.
 #[inline]
 unsafe fn w290_task_switch(object: usize, task: u32, arg3: u32, arg4: u32) -> usize {
+    if task == 8 {
+        let method = read_u32(read_u32(object) as usize + 0x24) as usize;
+        return call4(method, object as u32, task, arg3, arg4) as usize;
+    }
     match task.wrapping_sub(0x0001_0000) {
-        8 => {
-            let method = read_u32(read_u32(object) as usize + 0x24) as usize;
-            call4(method, object as u32, task, arg3, arg4) as usize
-        }
         3 => {
             W290Object::at(object).set_unk_4(0);
-            0
+            object
         }
         2 => {
             W290Object::at(object).set_unk_4(arg4);
-            0
+            object
         }
-        _ => 0,
+        _ => object,
     }
 }
 

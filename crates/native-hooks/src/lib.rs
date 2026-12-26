@@ -18045,7 +18045,7 @@ const HAND_GATED: &[(u32, hle_os::NativeBody, HandKind)] = &[
 /// - Untailled 0x801AB760 (lane CL): timebase + context-switch asm stubs;
 ///   lockstep call never completes in-run.
 const EXCLUDED: &[u32] = &[
-    0x8000_41C0, 0x8000_4300, 0x800C_9F60, 0x800C_9F90, 0x800F_6710,
+    0x8000_41C0, 0x8000_4300, 0x800C_9F60, 0x800C_9F90,
     0x8016_B5A0, 0x801A_9B80,
     0x801A_9BC0, 0x801A_9BD0, 0x801A_9BE0, 0x801A_9BF0, 0x801A_9C00,
     0x801A_9C10, 0x801A_9C20, 0x801A_9C40, 0x801A_9C90, 0x801A_9CA0,
@@ -18056,16 +18056,17 @@ const EXCLUDED: &[u32] = &[
     0x801B_3670, 0x801B_3790, 0x801B_3870, 0x801B_3B00, 0x801B_3B40,
     0x801B_3B80, 0x801B_3C30, 0x801B_3CC0, 0x801B_3E20, 0x801B_4EA0, 0x801B_5B00, 0x801B_8F50, 0x801B_9BA0, 0x801B_9F80, 0x801B_BBD0,
     0x801B_8760, 
-    0x801E_12C0, 0x801E_7050,
+    
     0x801F_8F70, 0x801F_9120,
     0x8020_A6C0,
     
-    0x8025_D5B0,
+    
+    
     
     
     
     0x802C_2700, 
-    0x802E_46A0, 0x802E_8608,
+    
     0x802E_C9CC, 0x802E_CCB4,
     // Lane CL: decrementer exception handler (timebase reads plus the
     // 0x801A9B80..0x801ACF50 context-switch asm stubs); its lockstep call

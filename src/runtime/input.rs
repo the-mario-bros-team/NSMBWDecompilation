@@ -1666,10 +1666,11 @@ unsafe fn kpad_ring_push(control: usize, block: &[u8; 0x30]) -> bool {
         let slot = base + head as usize * 0x30;
         platform::call3(MEMSET, slot as u32, 0, 0x30);
         platform::call3(MEMCPY, slot as u32, block.as_ptr() as u32, 0x30);
-        let mut next = head.wrapping_add(1);
-        if next as u32 == capacity.wrapping_sub(1) {
-            next = 0;
-        }
+        let next = if head as u32 == capacity.wrapping_sub(1) {
+            0
+        } else {
+            head.wrapping_add(1)
+        };
         WPADControlBlock::at(control).set_unk_161(next);
     }
     restore_interrupts(token);
@@ -1860,14 +1861,13 @@ pub unsafe fn wpad_get_info_async(channel: u32, buffer: u32, callback: u32) -> i
             WPADControlBlock::at(control).set_unk_988(callback);
             restore_interrupts(token);
 
-            let mut block = [0u8; 0x30];
-            block[3] = 0x15;
-            // unknown: `+4` is masked stack data in the Ghidra body; zeroed.
-            block[0x1A] = 0;
-            block[0x1B] = 1;
-            block[0x28..0x2C].copy_from_slice(&buffer.to_be_bytes());
-            block[0x2C..0x30]
-                .copy_from_slice(&KPAD_EXTENSION_CALLBACK.to_be_bytes());
+            let mut block = crate::platform::GuestLocal::at_frame_unwritten(0x08, [0u8; 0x30]);
+            let _ = block.as_mut_ptr();
+            kpad_block_set_u32(&mut block, 0, 0x15);
+            block[4] = 0;
+            kpad_block_set_u16(&mut block, 0x1A, 1);
+            kpad_block_set_u32(&mut block, 0x28, buffer);
+            kpad_block_set_u32(&mut block, 0x2C, KPAD_EXTENSION_CALLBACK);
 
             if kpad_ring_push(control, &block) {
                 result = 0;
@@ -3479,14 +3479,14 @@ pub unsafe fn wpad_abort_init_extension(channel: u32, result: i32) {
                 KPAD_QUEUE_WRITE,
                 (control + WPADControlBlock::OFFSET_UNK_5EC) as u32,
                 0x55,
-                0x4A40_00F0,
+                0x04A4_00F0,
                 FN_801E5460,
             );
             platform::call4(
                 KPAD_QUEUE_WRITE,
                 (control + WPADControlBlock::OFFSET_UNK_5EC) as u32,
                 0,
-                0x4A40_00FB,
+                0x04A4_00FB,
                 FN_801E5460,
             );
             platform::call5(
@@ -3494,7 +3494,7 @@ pub unsafe fn wpad_abort_init_extension(channel: u32, result: i32) {
                 (control + WPADControlBlock::OFFSET_UNK_5EC) as u32,
                 (control + 0x934) as u32,
                 6,
-                0x4A40_00FA,
+                0x04A4_00FA,
                 FN_801E5460,
             );
             return;
@@ -3920,7 +3920,7 @@ pub unsafe fn wpad_get_ext_type(channel: u32, result: i32) {
         KPAD_QUEUE_WRITE,
         ring as u32,
         0xAA,
-        0x4A40_00F0,
+        0x04A4_00F0,
         FN_801E5460,
     );
     platform::call5(
@@ -3928,7 +3928,7 @@ pub unsafe fn wpad_get_ext_type(channel: u32, result: i32) {
         ring as u32,
         (control + 0x914) as u32,
         6,
-        0x4A40_0040,
+        0x04A4_0040,
         FN_801E5460,
     );
     platform::call5(
@@ -3936,7 +3936,7 @@ pub unsafe fn wpad_get_ext_type(channel: u32, result: i32) {
         ring as u32,
         (control + 0x91A) as u32,
         6,
-        0x4A40_0046,
+        0x04A4_0046,
         FN_801E5460,
     );
     platform::call5(
@@ -3944,7 +3944,7 @@ pub unsafe fn wpad_get_ext_type(channel: u32, result: i32) {
         ring as u32,
         (control + 0x920) as u32,
         4,
-        0x4A40_004C,
+        0x04A4_004C,
         FN_801E5460,
     );
 
@@ -3954,7 +3954,7 @@ pub unsafe fn wpad_get_ext_type(channel: u32, result: i32) {
                 KPAD_QUEUE_WRITE,
                 ring as u32,
                 0xAA,
-                0x4A40_00F1,
+                0x04A4_00F1,
                 FN_801E5460,
             );
         }
@@ -3965,7 +3965,7 @@ pub unsafe fn wpad_get_ext_type(channel: u32, result: i32) {
         ring as u32,
         (control + 0x934) as u32,
         0x20,
-        0x4A40_0020,
+        0x04A4_0020,
         WPADControlBlock::at(control).extension_callback(),
     );
 }
@@ -4133,10 +4133,11 @@ pub unsafe fn wpa_di_hid_parser(channel: u32, report: usize) -> i32 {
 /// explicit; the printed labels are quoted from the string table.
 pub unsafe fn a1_21_user_data(channel: u32, report: usize, out: usize) {
     let control = kpad_control(channel);
+    let disabled_msr = crate::runtime::os::get_msr() & !0x8000;
     let token = disable_interrupts();
 
     if platform::read_u8(report + 3) & 0x0F != 0 {
-        platform::call1(OS_REPORT, MSG_READ_ERROR);
+        platform::call2(OS_REPORT, MSG_READ_ERROR, disabled_msr);
         WPADControlBlock::at(control).set_unk_97c((0xFFFF_FFFF as u32) as i32);
         let callback = WPADControlBlock::at(control).unk_89c();
         if callback != 0 {
@@ -4197,16 +4198,16 @@ pub unsafe fn a1_21_user_data(channel: u32, report: usize, out: usize) {
             {
                 platform::call2(KPAD_CALIBRATION_FINALIZE, channel, result);
             }
-            if base == 0x4A40_0020 {
+            if WPADControlBlock::at(control).unk_978() == 0x04A4_0020 {
                 platform::in_frame(0x801E_60B0, || wpad_get_ext_config(channel, result));
             }
-            if base == 0x4A40_00FA {
+            if WPADControlBlock::at(control).unk_978() == 0x04A4_00FA {
                 platform::in_frame(0x801E_65F0, || wpad_get_ext_type(channel, result as i32));
             }
-            if base == 0x2A {
+            if WPADControlBlock::at(control).unk_978() == 0x2A {
                 platform::in_frame(0x801E_6A30, || wpad_get_game_info(channel, result, 0));
             }
-            if base == 0x62 {
+            if WPADControlBlock::at(control).unk_978() == 0x62 {
                 platform::in_frame(0x801E_6A30, || wpad_get_game_info(channel, result, 1));
             }
 
@@ -4219,6 +4220,7 @@ pub unsafe fn a1_21_user_data(channel: u32, report: usize, out: usize) {
         }
     }
 
+    let control = kpad_control(channel);
     let selector = WPADControlBlock::at(control).unk_8c8() as u32;
     let index = (selector.leading_zeros() >> 5) & 0xFF;
     let block = control + index as usize * 0x60 + 0xA0;
@@ -6475,10 +6477,11 @@ unsafe fn kpad_ring_insert_block(ring: usize, block: &[u8; 0x30]) -> bool {
         let slot = base + head as usize * 0x30;
         platform::call3(MEMSET, slot as u32, 0, 0x30);
         platform::call3(MEMCPY, slot as u32, block.as_ptr() as u32, 0x30);
-        let mut next = head.wrapping_add(1);
-        if next as u32 == capacity.wrapping_sub(1) {
-            next = 0;
-        }
+        let next = if head as u32 == capacity.wrapping_sub(1) {
+            0
+        } else {
+            head.wrapping_add(1)
+        };
         WpadRingHeader801e4a40::at(ring).set_unk_1(next);
     }
     restore_interrupts(token);
@@ -7147,7 +7150,7 @@ pub unsafe fn wpad_write_ext_reg(
                 (control + WPADControlBlock::OFFSET_UNK_160) as usize,
                 buffer,
                 len,
-                register | 0x4A40_0000,
+                register | 0x04A4_0000,
                 callback,
             ));
             result = if queued { 0 } else { 0xFFFF_FFFE };
@@ -29804,9 +29807,9 @@ pub unsafe fn decode_status_report_801e6d10(channel: u32, report: usize, out: us
             WPADControlBlock::at(control).set_unk_98d(1);
             // observed: `lis r27,0x4A4` + `addi`, i.e. the extension register
             // addresses below `0x4A40000`.
-            platform::in_frame(0x801E_4EC0, || wpa_di_send_write_data_cmd(ring, 0x55, 0x4A40_00F0, FN_801E5460));
-            platform::in_frame(0x801E_4EC0, || wpa_di_send_write_data_cmd(ring, 0x00, 0x4A40_00FB, FN_801E5460));
-            platform::in_frame(0x801E_5240, || wpa_di_send_read_data(ring, (control + 0x934) as u32, 6, 0x4A40_00FA, FN_801E5460));
+            platform::in_frame(0x801E_4EC0, || wpa_di_send_write_data_cmd(ring, 0x55, 0x04A4_00F0, FN_801E5460));
+            platform::in_frame(0x801E_4EC0, || wpa_di_send_write_data_cmd(ring, 0x00, 0x04A4_00FB, FN_801E5460));
+            platform::in_frame(0x801E_5240, || wpa_di_send_read_data(ring, (control + 0x934) as u32, 6, 0x04A4_00FA, FN_801E5460));
             WPADControlBlock::at(control).set_unk_8c1(0xFF);
             WPADControlBlock::at(control).set_unk_8c2(0);
             if callback != 0 {

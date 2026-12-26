@@ -8166,8 +8166,8 @@ pub unsafe fn spawn_effect_at_wall_check_hit_800aaf80(this: u32) {
     if owner_view.unk_44() == 0 {
         return;
     }
-    let below = (obj800aaf80.unk_e8()
-        < platform::read_f32(crate::boot::entry::SDA2_BASE - 0x6C0C)) as u32;
+    let below = (!(obj800aaf80.unk_e8()
+        >= platform::read_f32(crate::boot::entry::SDA2_BASE - 0x6C6C))) as u32;
     let scale = platform::read_f32(crate::boot::entry::SDA2_BASE - 0x6C64);
 
     let lifted = platform::GuestLocal::at_frame(0x2C, [0u32; 2]);
@@ -8194,7 +8194,7 @@ pub unsafe fn spawn_effect_at_wall_check_hit_800aaf80(this: u32) {
     );
 
     let far = platform::GuestLocal::at_frame(0x14, [0u32; 3]);
-    let signed = (obj800aaf80.unk_348() as i8) as f32;
+    let signed = platform::read_u8(0x8042_C1A0 + obj800aaf80.unk_348() as usize) as i8 as f32;
     platform::write_f32(
         far.as_ptr() as usize,
         obj800aaf80.unk_ac() + scale * signed,
