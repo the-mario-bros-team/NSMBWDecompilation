@@ -132,3 +132,33 @@ fn a_body_calling_itself_gets_the_original() {
     assert_eq!(system.cpu.gpr[3], 108);
     assert_eq!(system.native_direct_report(), Some(([1, 1, 0, 0], Vec::new())));
 }
+
+#[test]
+fn integer_leaf_preserves_the_suspended_threads_fprs() {
+    const LEAF: u32 = 0x801F_8720;
+    unsafe fn task_id(
+        _: &mut (dyn GuestRuntime + 'static),
+        _: &[u32; 32],
+        _: &[[f64; 2]; 32],
+    ) -> u32 {
+        2
+    }
+    let fixture = DiscFixture::new();
+    let mut system = direct(&fixture, "direct-integer", task_id);
+    system.register_native(LEAF, task_id);
+    system.cpu.msr &= !(MSR_EE | guest_cpu::MSR_FP);
+    system.cpu.gpr[1] = STATE + 0x100;
+    system.cpu.lr = PARK;
+    system.cpu.fpr[1] = [12.5, -8.0];
+    let saved = (system.cpu.msr, system.cpu.fpr);
+    assert!(!system.run_native(LEAF));
+    system.direct.integer_leaves = true;
+    assert!(!system.run_native(BODY));
+    assert!(system.run_native(LEAF));
+    assert_eq!(system.cpu.gpr[3], 2);
+    assert_eq!((system.cpu.msr, system.cpu.fpr), saved);
+    assert_eq!(
+        system.native_direct_report(),
+        Some(([1, 0, 0, 2], Vec::new()))
+    );
+}
