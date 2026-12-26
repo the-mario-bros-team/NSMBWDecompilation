@@ -375,6 +375,13 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
 
 ## Handoff log (newest first)
 
+- **2026-12-26, Claude (mothy), lost float values:** 13 bodies passed no float where the original leaves one in
+  `f1`..`f6` for the next call (the `0x800F02C0` bug class); fixed in `src/` only (`c194808b`). World 1-1 on a USA
+  revision 2 copy with the changed addresses switched: 98/98 RAM hashes equal to the unswitched run, 14 calls
+  validated, 0 failed; only 3 of them run there, the rest are listing-checked. Still losing floats and needing a new
+  signature **and adapter** (`native-hooks`): `0x8078CDB0`, `0x80791070`, `0x80792A00`, `0x807939C0`, `0x807A1000`,
+  `0x800D5D00`+`0x800FF120`, `0x8066DAA0`, `0x80695580`, `0x800C5080`/`52E0`/`5410` (f2), `0x800E4B50`,
+  `0x802BE1E0`/`1F0`/`200`, `0x802C6A20`, `0x802C99F0`, `0x80171680` (body also incomplete).
 - **2026-12-26, Claude (mothy):** `gx::host_rlyt` takes layout and animation version 10 (branch `team/rlyt11`).
   On the game files all 79 version 10 layouts parse and resolve their materials (before the second pass: 66 and 41),
   and all 328 animations parse (294) and apply to their layouts at a middle frame. New: `host_rlyt/program.rs`
