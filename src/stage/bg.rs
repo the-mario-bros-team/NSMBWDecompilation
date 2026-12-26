@@ -1912,17 +1912,31 @@ pub unsafe fn d_bg_get_zoom_target_max(this: usize) {
 ///
 /// # Confidence
 /// medium - the tables and arms are literal; the entry meaning is inferred.
-pub unsafe fn d_bg_get_zoom_spread_line(this: usize) -> f64 {
+unsafe fn zoom_table_lookup(this: usize, tbl_a: usize, tbl_b: usize) -> f64 {
+    let mut stack_a = crate::platform::GuestLocal::at_frame(0x28, [0u32; 11]);
+    for i in 0..11 {
+        stack_a[i] = platform::read_u32(tbl_a + i * 4);
+    }
+    let mut stack_b = crate::platform::GuestLocal::at_frame(0x08, [0u32; 8]);
+    for i in 0..8 {
+        stack_b[i] = platform::read_u32(tbl_b + i * 4);
+    }
+    let ptr_a = stack_a.as_mut_ptr() as u32;
+    let ptr_b = stack_b.as_mut_ptr() as u32;
     let bg = DBg::at(this);
     let mode = bg.scroll_mode();
-    let index = bg.scroll_table_index() as usize;
+    let index = bg.scroll_table_index() as u32;
     let mut value = read_f32(W91_F_ZERO_ALT) as f64;
     if mode < 2 || mode.wrapping_sub(6) < 2 {
-        value = crate::game::layouts::GlbW91TblDAt802ef770::at(W91_TBL_D as usize).unk_0(index) as f64;
+        value = read_f32(ptr_a.wrapping_add(index.wrapping_mul(4)) as usize) as f64;
     } else if mode == 2 {
-        value = crate::game::layouts::GlbW91TblD2At802ef7a0::at(W91_TBL_D2 as usize).unk_0(index) as f64;
+        value = read_f32(ptr_b.wrapping_add(index.wrapping_mul(4)) as usize) as f64;
     }
     value
+}
+
+pub unsafe fn d_bg_get_zoom_spread_line(this: usize) -> f64 {
+    zoom_table_lookup(this, W91_TBL_D, W91_TBL_D2)
 }
 
 // ---------------------------------------------------------------------------
@@ -1954,16 +1968,7 @@ pub unsafe fn d_bg_get_zoom_spread_line(this: usize) -> f64 {
 /// # Confidence
 /// medium - identical shape to [`d_bg_get_zoom_spread_line`].
 pub unsafe fn d_bg_get_zoom_spread_line2(this: usize) -> f64 {
-    let bg = DBg::at(this);
-    let mode = bg.scroll_mode();
-    let index = bg.scroll_table_index() as usize;
-    let mut value = read_f32(W91_F_ZERO_ALT) as f64;
-    if mode < 2 || mode.wrapping_sub(6) < 2 {
-        value = crate::game::layouts::GlbW91TblEAt802ef7c0::at(W91_TBL_E as usize).unk_0(index) as f64;
-    } else if mode == 2 {
-        value = crate::game::layouts::GlbW91TblE2At802ef7f0::at(W91_TBL_E2 as usize).unk_0(index) as f64;
-    }
-    value
+    zoom_table_lookup(this, W91_TBL_E, W91_TBL_E2)
 }
 
 // ---------------------------------------------------------------------------
@@ -1995,16 +2000,7 @@ pub unsafe fn d_bg_get_zoom_spread_line2(this: usize) -> f64 {
 /// # Confidence
 /// medium - identical shape to [`d_bg_get_zoom_spread_line`].
 pub unsafe fn d_bg_get_zoom_shrink_line(this: usize) -> f64 {
-    let bg = DBg::at(this);
-    let mode = bg.scroll_mode();
-    let index = bg.scroll_table_index() as usize;
-    let mut value = read_f32(W91_F_ZERO_ALT) as f64;
-    if mode < 2 || mode.wrapping_sub(6) < 2 {
-        value = crate::game::layouts::GlbW91TblFAt802ef810::at(W91_TBL_F as usize).unk_0(index) as f64;
-    } else if mode == 2 {
-        value = crate::game::layouts::GlbW91TblF2At802ef840::at(W91_TBL_F2 as usize).unk_0(index) as f64;
-    }
-    value
+    zoom_table_lookup(this, W91_TBL_F, W91_TBL_F2)
 }
 
 // ---------------------------------------------------------------------------
@@ -2038,16 +2034,7 @@ pub unsafe fn d_bg_get_zoom_shrink_line(this: usize) -> f64 {
 /// # Confidence
 /// medium - identical shape to [`d_bg_get_zoom_spread_line`].
 pub unsafe fn d_bg_get_zoom_shrink_line2(this: usize) -> f64 {
-    let bg = DBg::at(this);
-    let mode = bg.scroll_mode();
-    let index = bg.scroll_table_index() as usize;
-    let mut value = read_f32(W91_F_ZERO_ALT) as f64;
-    if mode < 2 || mode.wrapping_sub(6) < 2 {
-        value = crate::game::layouts::GlbW91TblGAt802ef860::at(W91_TBL_G as usize).unk_0(index) as f64;
-    } else if mode == 2 {
-        value = crate::game::layouts::GlbW91TblG2At802ef890::at(W91_TBL_G2 as usize).unk_0(index) as f64;
-    }
-    value
+    zoom_table_lookup(this, W91_TBL_G, W91_TBL_G2)
 }
 
 // ---------------------------------------------------------------------------

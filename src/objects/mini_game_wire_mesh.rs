@@ -145,7 +145,7 @@ pub unsafe fn load_rotate_panel_806fb3e0(actor: usize) {
 /// medium - every store is literal; the stride-`0x10` component arrays are
 /// `// inferred:` from the three offsets `+0x744`/`+0x754`/`+0x764`.
 pub unsafe fn update_player_ami_roll(actor: usize, index: u8) {
-    let player = abi_call1!(0x8005_F900, index as u32) as usize;
+    let player = abi_call1!(0x8005_F900, index as i8 as i32 as u32) as usize;
     let accepted = abi_call2!(0x8013_36E0, player, actor + DBaseActor::OFFSET_POS);
     if accepted == 0 {
         return;
@@ -384,7 +384,7 @@ pub unsafe fn execute_state_play_move(actor: usize) {
             {
                 continue;
             }
-            let player = abi_call1!(0x8005_F900, index as u32) as usize;
+            let player = abi_call1!(0x8005_F900, index as i8 as i32 as u32) as usize;
             if platform::read_u8(actor + index + 0x8C0) == 1 {
                 DaPlBase::at(player).set_unk_1035(2);
                 platform::write_u8(actor + index + 0x8BC, 1);

@@ -790,7 +790,7 @@ pub unsafe fn d_hbm_manage_icon_calc(object: usize) {
     }
     let now = call0_u32(FUN_801B5FA0);
     let elapsed = now.wrapping_sub(hbm.icon_start_tick());
-    let ticks = elapsed / (platform::read_u32(BUS_CLOCK_HZ) / 4000);
+    let ticks = elapsed.checked_div(platform::read_u32(BUS_CLOCK_HZ) / 4000).unwrap_or(0);
     let zero = read_f32(R2_5E00_ZERO);
     let one = read_f32(R2_5DFC_ONE);
     let step_time = u32_as_double(ticks, R2_5DF8_TWO52) as f32;

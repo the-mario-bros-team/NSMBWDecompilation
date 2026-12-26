@@ -19616,7 +19616,7 @@ pub unsafe fn hash_ce7_aa539_c49_a8_dfc(manager: u32) {
     } else if countdown > 0 {
         let now = call0_u32(FN_801B5FA0);
         let scale = read_u32(OS_BUS_CLOCK) / 4000;
-        let elapsed = now.wrapping_sub(SndAudioMgr::at(m).unk_920()) / scale;
+        let elapsed = now.wrapping_sub(SndAudioMgr::at(m).unk_920()).checked_div(scale).unwrap_or(0);
         if countdown as u32 <= elapsed {
             SndAudioMgr::at(m).set_unk_91c(0xFFFF_FFFF);
         }

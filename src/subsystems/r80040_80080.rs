@@ -3277,8 +3277,8 @@ pub unsafe fn init_track_entries_80062850(this: usize) {
 pub unsafe fn init_spin_child_from_param_800639e0(this: usize) -> u32 {
     let obj80063_b60 = Obj80063B60::at(this);
     let word = obj80063_b60.unk_4();
-    let flag = ((word >> 7) & 1) as f32;
-    let index = (word >> 24) & 0xF;
+    let flag = ((word >> 8) & 1) as f32;
+    let index = (word >> 28) & 0xF;
     obj80063_b60.set_unk_3d0(0);
     obj80063_b60.set_unk_3d4(flag);
     obj80063_b60.set_unk_3dc(index as u8);

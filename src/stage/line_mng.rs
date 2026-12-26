@@ -319,10 +319,7 @@ pub unsafe fn d_line_mng_line_cross_chk3(radius: f64, a: usize, b: usize) -> u32
         ) as f64,
         radius,
     );
-    if (zero <= d_b || d_a < zero) && (d_b < zero || zero <= d_a) {
-        return 0;
-    }
-    1
+    u32::from((d_b < zero && d_a >= zero) || (d_b >= zero && d_a < zero))
 }
 
 // ---------------------------------------------------------------------------
@@ -3061,7 +3058,7 @@ pub unsafe fn d_line_mng_execute_state_left60_up(obj: usize) {
             } else {
                 w38_transition(obj, W41_STATE_DEFAULT);
             }
-        } else if y < limit {
+        } else if y >= limit {
             crate::platform::in_frame(0x800C_4B50, || d_line_mng_mov_frm_rightupper(obj, obj + DLineMng::OFFSET_UNK_50, 0));
         }
     } else {

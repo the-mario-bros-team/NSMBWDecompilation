@@ -849,11 +849,13 @@ pub unsafe fn register_keronpa_states() {
 /// method convention (`// inferred:`).
 pub unsafe fn da_en_keronpa_c_class_init() -> usize {
     let base = call1(F_BASE_NW, 0xA58);
-    if base != 0 {
-        // inferred: the constructor's receiver is the block just allocated.
-        call1(rel(0x80AA_49A0), base);
+    if base == 0 {
+
+        return 0;
+
     }
-    base as usize // r3: the new actor (the constructor returns it), or 0
+
+    call1(rel(0x80AA_49A0), base) as usize
 }
 
 /// Creates the keronpa model from its resource and binds the body, the attack and pinch clips and

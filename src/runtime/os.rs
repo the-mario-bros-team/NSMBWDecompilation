@@ -4787,17 +4787,16 @@ unsafe fn write_unidentified_spr(spr: u32, value: u32) {
 /// # Confidence
 /// high - loop bounds, stride and vtable slot are explicit in the C.
 pub unsafe fn nw4r_g3d_anm_obj_mat_clr_node_update_frame(container: usize) {
-    let count = NW4RAnmObjMatClr::at(container).unk_18().to_bits();
-    let array = NW4RAnmObjMatClr::at(container).unk_1c() as usize;
-    let mut index = 0u32;
-    while index < count {
+    let mut index = 0i32;
+    while index < NW4RAnmObjMatClr::at(container).unk_18().to_bits() as i32 {
+        let array = NW4RAnmObjMatClr::at(container).unk_1c() as usize;
         let object = read_u32(array + (index as usize) * 4) as usize;
         if object != 0 {
             let vtable = read_u32(object) as usize;
             let method = read_u32(vtable + 0x24) as usize;
             call1(method, object as u32);
         }
-        index += 1;
+        index = index.wrapping_add(1);
     }
 }
 
@@ -11529,11 +11528,11 @@ pub unsafe fn nw4r_g3d_anm_obj_tex_pat_release(object: usize) {
     let count = NW4RAnmObjTexPat::at(object).unk_10();
     let array = NW4RAnmObjTexPat::at(object).unk_14() as usize;
     let mut offset = 0usize;
-    let mut index = 0u32;
-    while index < count {
+    let mut index = 0i32;
+    while index < count as i32 {
         write_u16(array + offset, 0x8000);
         offset += 2;
-        index += 1;
+        index = index.wrapping_add(1);
     }
 // 0x80249C60 is nw4r_g3d_anm_obj_set_anm_flag in runtime::bt; called by address here so this
 // module keeps depending on crate::platform only.
@@ -18361,14 +18360,14 @@ pub unsafe fn nw4r_g3d_anm_obj_chr_blend_construct(_param_1: u32, _param_2: u32,
                 write_u32(block, 0x8034_e638);
                 NW4RAnmObjChrBlend::at(block).set_unk_18(count);
                 NW4RAnmObjChrBlend::at(block).set_unk_1c((block + array_off) as u32);
-                for index in 0..count as usize {
+                for index in 0..(count as i32).max(0) as usize {
                     write_u32(block + array_off + index * 4, 0);
                 }
                 write_u32(block, 0x8034_e5e0);
                 // observed 0x802482DC `lfs f0,0xffffb5c4(r2)`: r2-relative, not r13.
                 let fill = read_u32(sda2(WAVE96_ENTRY_FILL));
                 NW4RAnmObjChrBlend::at(block).set_unk_20((block + total) as u32);
-                for index in 0..count as usize {
+                for index in 0..(count as i32).max(0) as usize {
                     write_u32(block + total + index * 4, fill);
                 }
                 return block as u32;
@@ -24292,10 +24291,10 @@ pub unsafe fn nw4r_g3d_anm_obj_mat_clr_override_construct(raw_0x0: u32, raw_0x4:
                 write_u32(block, 0x8034_e2b8);
                 NW4RAnmObjMatClr::at(block).set_unk_18(f32::from_bits(extra));
                 NW4RAnmObjMatClr::at(block).set_unk_1c((block + payload as usize) as u32);
-                let mut index = 0u32;
-                while index < extra {
+                let mut index = 0i32;
+                while index < extra as i32 {
                     write_u32(block + payload as usize + index as usize * 4, 0);
-                    index += 1;
+                    index = index.wrapping_add(1);
                 }
                 write_u32(block, 0x8034_e270);
                 return block as u32;
@@ -29320,7 +29319,7 @@ pub unsafe fn vi_get_current_line() -> u32 {
     }
     let horizontal = crate::game::layouts::W102ViBaseRecord::at(W102_VI_BASE).unk_2e() & 0x7ff;
     let vertical = (vertical & 0x7ff) as u32;
-    let line = vertical .wrapping_sub(1) .wrapping_mul(2) .wrapping_add((horizontal as u32).wrapping_sub(1) / ViTvFormatRecord::at(record).unk_1a() as u32);
+    let line = vertical .wrapping_sub(1) .wrapping_mul(2) .wrapping_add((horizontal as u32).wrapping_sub(1).checked_div(ViTvFormatRecord::at(record).unk_1a() as u32).unwrap_or(0));
     call1(0x801b_1180, mask);
     let frame = ViTvFormatRecord::at(record).unk_18() as u32;
     let line = if frame <= line {
@@ -29363,7 +29362,7 @@ pub unsafe fn vi_get_current_line() -> u32 {
 /// mask's meaning (which line of the interleaved field) is `// inferred:`.
 pub unsafe fn vi_display_position_to_xy(x: u32, y: i32, line_out: usize, mask_out: usize) {
     let record = read_u32(sda(VI_CURRENT_TIMING_RECORD_SDA)) as usize;
-    let mut line = (y as u32) .wrapping_sub(1) .wrapping_mul(2) .wrapping_add(x.wrapping_sub(1) / ViTvFormatRecord::at(record).unk_1a() as u32);
+    let mut line = (y as u32) .wrapping_sub(1) .wrapping_mul(2) .wrapping_add(x.wrapping_sub(1).checked_div(ViTvFormatRecord::at(record).unk_1a() as u32).unwrap_or(0));
     let field = read_u32(VI_FIELD_MODE);
     if field == 0 {
         let frame = ViTvFormatRecord::at(record).unk_18() as u32;
@@ -31389,7 +31388,7 @@ pub unsafe fn nw4r_g3d_anm_obj_tex_pat_override_construct(_param_1: u32, _param_
                 write_u32(block, 0x8034_e3d8);
                 NW4RAnmObjTexPat::at(block).set_unk_18(f32::from_bits(entries));
                 NW4RAnmObjTexPat::at(block).set_unk_1c((block + array_off) as u32);
-                for index in 0..entries as usize {
+                for index in 0..(entries as i32).max(0) as usize {
                     write_u32(block + array_off + index * 4, 0);
                 }
                 write_u32(block, 0x8034_e390);
@@ -31455,7 +31454,7 @@ pub unsafe fn nw4r_g3d_anm_obj_tex_srt_override_construct(_param_1: u32, _param_
                 write_u32(block, 0x8034_e4f8);
                 NW4RAnmObjTexSrt::at(block).set_unk_18(f32::from_bits(entries));
                 NW4RAnmObjTexSrt::at(block).set_unk_1c((block + array_off) as u32);
-                for index in 0..entries as usize {
+                for index in 0..(entries as i32).max(0) as usize {
                     write_u32(block + array_off + index * 4, 0);
                 }
                 write_u32(block, 0x8034_e4b0);

@@ -145,7 +145,7 @@ pub unsafe fn destroy_object_8008bf50(this: u32, deleting: i32) -> u32 {
     if this != 0 {
         platform::call2(0x8016_A030, this, 0);
     }
-    if deleting > 0 {
+    if this != 0 && deleting > 0 {
         platform::call1(0x802B_9280, this);
     }
     this
@@ -177,7 +177,7 @@ pub unsafe fn destroy_object_8008bfc0(this: u32, deleting: i32) -> u32 {
     if this != 0 {
         platform::call2(0x8016_A030, this, 0);
     }
-    if deleting > 0 {
+    if this != 0 && deleting > 0 {
         platform::call1(0x802B_9280, this);
     }
     this
@@ -208,7 +208,7 @@ pub unsafe fn destroy_object_8008c030(this: u32, deleting: i32) -> u32 {
     if this != 0 {
         platform::call2(0x8016_A030, this, 0);
     }
-    if deleting > 0 {
+    if this != 0 && deleting > 0 {
         platform::call1(0x802B_9280, this);
     }
     this
@@ -242,7 +242,7 @@ pub unsafe fn destroy_object_8008c0b0(this: u32, deleting: i32) -> u32 {
         platform::call2(0x8016_A340, this.wrapping_add(8), 0xFFFF_FFFF);
         platform::call2(0x8016_A030, this, 0);
     }
-    if deleting > 0 {
+    if this != 0 && deleting > 0 {
         platform::call1(0x802B_9280, this);
     }
     this
@@ -273,7 +273,7 @@ pub unsafe fn destroy_object_8008c130(this: u32, deleting: i32) -> u32 {
     if this != 0 {
         platform::call2(0x8016_A030, this, 0);
     }
-    if deleting > 0 {
+    if this != 0 && deleting > 0 {
         platform::call1(0x802B_9280, this);
     }
     this
@@ -310,7 +310,7 @@ pub unsafe fn destroy_object_8008fdb0(this: u32, deleting: i32) -> u32 {
         platform::call1(0x8016_D4B0, this);
         platform::call2(0x802D_7B20, this, 0);
     }
-    if deleting > 0 {
+    if this != 0 && deleting > 0 {
         platform::call1(0x802B_9280, this);
     }
     this
@@ -558,7 +558,7 @@ pub unsafe fn destroy_object_80092e30(this: u32, deleting: i32) -> u32 {
     if this != 0 {
         platform::call2(0x8016_A030, this, 0);
     }
-    if deleting > 0 {
+    if this != 0 && deleting > 0 {
         platform::call1(0x802B_9280, this);
     }
     this
@@ -589,7 +589,7 @@ pub unsafe fn destroy_object_800948f0(this: u32, deleting: i32) -> u32 {
     if this != 0 {
         platform::call2(0x802D_8950, this, 0);
     }
-    if deleting > 0 {
+    if this != 0 && deleting > 0 {
         platform::call1(0x802B_9280, this);
     }
     this
@@ -6579,7 +6579,7 @@ pub unsafe fn destroy_object_8008c1a0(this: u32, deleting: i32) -> u32 {
     if this != 0 {
         platform::call2(0x8016_A030, this, 0);
     }
-    if deleting > 0 {
+    if this != 0 && deleting > 0 {
         platform::call1(0x802B_9280, this);
     }
     this
@@ -8784,20 +8784,22 @@ pub unsafe fn update_jr_clown_control_800a4e90(this: u32) {
     if d_en_jr_clown_base.unk_d29() != 0 {
         let _ = p119_actor_vcall0(this, 0x3B0);
         d_en_jr_clown_base.set_unk_d2c(25);
-        let mut direction = platform::GuestLocal::new([0.0f32; 3]);
+        let mut direction = platform::GuestLocal::at_frame(8, [0.0f32; 3]);
         if d_en_jr_clown_base.unk_d31() != 0 {
             direction[0] = -1.0;
+        } else if d_en_jr_clown_base.unk_d32() != 0 {
+            direction[0] = 1.0;
         } else {
-            direction[1] = -1.0;
+            direction[1] = 1.0;
         }
         if d_en_jr_clown_base.unk_d33() != 0 {
-            direction[1] = -1.0;
+            direction[1] = 1.0;
         } else if d_en_jr_clown_base.unk_d34() != 0 {
             direction[1] = -1.0;
         }
         platform::call1(0x8017_0980, direction.as_mut_ptr() as u32);
         d_en_jr_clown_base.set_propeller_speed(30.0);
-        let speed = 0.1f32;
+        let speed = 5.0f32;
         d_en_jr_clown_base.as_d_en().as_d_actor_multi_state().as_d_actor().as_d_base_actor().speed().set_y(direction[1] * speed);
         d_en_jr_clown_base.as_d_en().as_d_actor_multi_state().as_d_actor().as_d_base_actor().speed().set_x(direction[0] * speed);
     } else if d_en_jr_clown_base.unk_d31() != 0 {

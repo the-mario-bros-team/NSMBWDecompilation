@@ -162570,7 +162570,7 @@ unsafe fn n_80088030(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::bg_unit_effect_spawn_b(gprs[3] as usize, gprs[4] as i32);
+        nsmbw::game::stage::bg_unit_effect_spawn_b(gprs[3] as usize, gprs[4] as usize, gprs[5] as i32);
         0
     })
 }
@@ -221849,7 +221849,7 @@ unsafe fn n_802dbca0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::runtime::cpp::egg_ex_effect_param_set_life(gprs[3] as usize, gprs[4] as u16);
+        nsmbw::runtime::cpp::egg_ex_effect_param_set_life(gprs[3] as usize, gprs[4] as u16, gprs[5] as u32);
         0
     })
 }
@@ -221900,7 +221900,7 @@ unsafe fn n_802dbd50(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::runtime::cpp::egg_ex_effect_param_set_emit_interval(gprs[3] as usize, gprs[4] as u16);
+        nsmbw::runtime::cpp::egg_ex_effect_param_set_emit_interval(gprs[3] as usize, gprs[4] as u16, gprs[5] as u32);
         0
     })
 }

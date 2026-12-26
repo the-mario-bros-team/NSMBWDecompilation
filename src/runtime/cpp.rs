@@ -8043,9 +8043,9 @@ pub unsafe fn egg_ex_effect_param_set_register_color(
 ) {
     // observed 0x802DC110: `li r0,0x2000`; `slw r4,r0,r6`; `mr r5,r7`;
     // `bl 0x802DC5D0`; then six `lbz`/`stb` pairs at +0x48..+0x4e.
-    let mask = 0x2000u32.checked_shl(index).unwrap_or(0);
+    let mask = 0x2000u32.checked_shl(index & 63).unwrap_or(0);
     egg_ex_effect_param_set_flag(object, mask, mode);
-    let base = object + index as usize * 8;
+    let base = (object as u32).wrapping_add(index.wrapping_mul(8)) as usize;
 
     let b0 = platform::read_u8(first);
     let b1 = crate::game::layouts::RecEggExEffectParamSetRegisterColorFirst::at(first as usize).unk_1();
@@ -9604,8 +9604,8 @@ pub unsafe fn egg_ex_effect_param_get_life(object: usize) -> u16 {
 ///
 /// # Confidence
 /// high - the raw body passes mask `1` and stores `sth r4,0x0C`.
-pub unsafe fn egg_ex_effect_param_set_life(object: usize, value: u16) {
-    egg_ex_effect_param_set_flag(object, 1, 0);
+pub unsafe fn egg_ex_effect_param_set_life(object: usize, value: u16, mode: u32) {
+    egg_ex_effect_param_set_flag(object, 1, mode);
     EGGExEffectParam::at(object).set_unk_c(value);
 }
 
@@ -9695,8 +9695,8 @@ pub unsafe fn egg_ex_effect_param_get_emit_interval(object: usize) -> u16 {
 /// # Confidence
 /// high - raw `0x802DBD64..0x802DBD74` shows mask `4` and
 /// `sth r4,0x14(r30)`.
-pub unsafe fn egg_ex_effect_param_set_emit_interval(object: usize, value: u16) {
-    egg_ex_effect_param_set_flag(object, 4, 0);
+pub unsafe fn egg_ex_effect_param_set_emit_interval(object: usize, value: u16, mode: u32) {
+    egg_ex_effect_param_set_flag(object, 4, mode);
     EGGExEffectParam::at(object).set_unk_14(value);
 }
 

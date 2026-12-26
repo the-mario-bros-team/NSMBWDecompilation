@@ -12,12 +12,13 @@ use crate::game::bases::*;
 /// Allocates `0x398` bytes, constructs the manager in them and returns it, or 0.
 pub unsafe fn class_init_806fc9c0() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x398) as usize;
-    if object != 0 {
-        // unknown: 0x806FCA20 installs vtable 0x80803330 and registers the
-        // global 0x8082F078; it is still untranslated, so it stays address-only.
-        abi_call1!(crate::platform::rel(0x806F_CA20), object);
+    if object == 0 {
+
+        return 0;
+
     }
-    object // r3: the new actor (the constructor returns it), or 0
+
+    abi_call1!(crate::platform::rel(0x806F_CA20), object) as usize
 }
 
 /// Constructs one `0x166`-register object in place and stores it in the global

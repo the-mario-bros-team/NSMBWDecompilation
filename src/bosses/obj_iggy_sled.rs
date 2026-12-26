@@ -833,10 +833,13 @@ pub unsafe fn destroy_sub_object_8070af20(object: usize, free: i32) -> usize {
 /// constructor call are literal; the constructor itself stays address-only.
 pub unsafe fn da_obj_iggy_sled_c_class_init() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x828) as usize;
-    if object != 0 {
-        abi_call1!(crate::platform::rel(0x8070_9EC0), object);
+    if object == 0 {
+
+        return 0;
+
     }
-    object // r3: the new actor (the constructor returns it), or 0
+
+    abi_call1!(crate::platform::rel(0x8070_9EC0), object) as usize
 }
 
 /// Forwards both register arguments to the interface embedded at

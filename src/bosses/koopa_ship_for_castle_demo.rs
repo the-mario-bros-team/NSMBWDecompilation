@@ -720,10 +720,13 @@ pub unsafe fn return_data_80377a04_806bf670() -> u32 {
 /// constructor call are literal; the constructor itself stays address-only.
 pub unsafe fn da_koopa_ship_for_castle_demo_c_class_init() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x948) as usize;
-    if object != 0 {
-        abi_call1!(crate::platform::rel(0x806B_F680), object);
+    if object == 0 {
+
+        return 0;
+
     }
-    object // r3: the new actor (the constructor returns it), or 0
+
+    abi_call1!(crate::platform::rel(0x806B_F680), object) as usize
 }
 
 /// Copies the `Position_Jr` bone of the ship model into `+0x910`.

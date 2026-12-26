@@ -6107,7 +6107,7 @@ pub unsafe fn controller_update_sound(this: usize) {
             } else {
                 let now = platform::call_u64(FN_801B5F80);
                 let ticks = platform::read_u32(OS_BUS_CLOCK) / 4000;
-                let elapsed = (now as u32).wrapping_sub(hbm_remote_spk.unk_3c()) / ticks;
+                let elapsed = (now as u32).wrapping_sub(hbm_remote_spk.unk_3c()).checked_div(ticks).unwrap_or(0);
                 if elapsed > 999 {
                     hbm_remote_spk.set_unk_42(0);
                     hbm_remote_spk.set_unk_43(0);
@@ -6119,7 +6119,7 @@ pub unsafe fn controller_update_sound(this: usize) {
             hbm_remote_spk.set_unk_43(0);
             let now = platform::call_u64(FN_801B5F80);
             let ticks = platform::read_u32(OS_BUS_CLOCK) / 4000;
-            let elapsed = (now as u32).wrapping_sub(hbm_remote_spk.unk_34()) / ticks;
+            let elapsed = (now as u32).wrapping_sub(hbm_remote_spk.unk_34()).checked_div(ticks).unwrap_or(0);
             if elapsed > 479_999 {
                 let channel = hbm_remote_spk.unk_0();
                 hbm_remote_spk.set_unk_42(0);

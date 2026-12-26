@@ -102,7 +102,7 @@ pub unsafe fn release_object_800067e0(this: usize, flags: i32) -> u32 {
             platform::call2(0x8022_9030, this.wrapping_add(0x24) as u32, 0);
         }
         platform::call2(0x802B_63B0, this as u32, 0);
-        if flags >= 0 {
+        if flags > 0 {
             platform::call1(0x802B_9280, this as u32);
         }
     }
@@ -233,7 +233,7 @@ pub unsafe fn release_resource_8000f730(this: usize, flags: i32) -> u32 {
         if this != 0 {
             platform::call2(0x8016_A030, this as u32, 0);
         }
-        if flags >= 0 {
+        if flags > 0 {
             platform::call1(0x802B_9280, this as u32);
         }
     }
@@ -302,7 +302,7 @@ pub unsafe fn release_resource_8000f880(this: usize, flags: i32) -> u32 {
         if this != 0 {
             platform::call2(0x8016_A030, this as u32, 0);
         }
-        if flags >= 0 {
+        if flags > 0 {
             platform::call1(0x802B_9280, this as u32);
         }
     }
@@ -2263,7 +2263,7 @@ pub unsafe fn release_object_80006930(this: usize, flags: i32) -> u32 {
             }
             platform::call2(0x802B_63B0, this as u32, 0);
         }
-        if flags >= 0 {
+        if flags > 0 {
             platform::call1(0x802B_9280, this as u32);
         }
     }

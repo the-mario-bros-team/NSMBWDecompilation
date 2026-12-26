@@ -2126,8 +2126,9 @@ pub unsafe fn da_pl_base_set_sand_jump_effect(player: usize) -> u32 {
 /// high - the shift/mask pair is the standard PowerPC bit-array idiom.
 pub unsafe fn da_pl_base_on_status(player: usize, flag: u32) {
     let word = event_flag_word(player, flag);
-    let bit = flag & 0x1F;
-    FBase::at(word as usize).set_id(FBase::at(word as usize).id() | (1u32 << bit));
+    let rem = ((flag as i32) % 32) as u32 & 63;
+    let mask = 1u32.checked_shl(rem).unwrap_or(0);
+    FBase::at(word as usize).set_id(FBase::at(word as usize).id() | mask);
 }
 
 // ---------------------------------------------------------------------------
@@ -2712,12 +2713,10 @@ pub unsafe fn da_pl_base_update_cloud_move(player: usize) -> u32 {
     DBaseActor::at(player).pos().set_y(DBaseActor::at(linked).pos().y());
     DBaseActor::at(player).pos().set_z(DBaseActor::at(linked).pos().z());
 
-    // observed 0x8004A9D4..0x8004A9F8: the +0x3AC result is overwritten by
-    // 0.0 before the add, so only the call's side effects survive.
-    let _ = call_actor_slot_f32_ret(player, 0x3AC);
+    let dy = call_actor_slot_f32_ret(player, 0x3AC);
     let y = DBaseActor::at(player).pos().y();
     crate::game::layouts::DBaseActor::at(player as usize).speed().set_y(0.0);
-    DBaseActor::at(player).pos().set_y(y + 0.0);
+    DBaseActor::at(player).pos().set_y(y + dy);
 
     if platform::call2(0x8005_6CF0, player as u32, 0x2B) == 0 {
         crate::game::layouts::DBaseActor::at(player as usize).angle().set_x(((DBaseActor::at(linked).angle().x()) as u16) as i16);
@@ -9648,9 +9647,9 @@ pub unsafe fn da_pl_base_calc_combo_count(player: usize, limit: i32) -> u8 {
 /// medium - the bit/slot stores are exact; the array's gameplay role is
 /// inferred from the paired `+0x3B0` presence mask.
 pub unsafe fn da_pl_base_set_bg_press_req(player: usize, value: usize, index: u32) {
-    let bit = 1u32.checked_shl(index).unwrap_or(0);
+    let bit = 1u32.checked_shl(index & 63).unwrap_or(0);
     crate::game::layouts::DaPlBase::at(player as usize).set_unk_3b0(crate::game::layouts::DaPlBase::at(player as usize).unk_3b0() | bit);
-    let slot = player + (index as usize) * 4 + 0x3B8;
+    let slot = (player as u32).wrapping_add(index.wrapping_mul(4)).wrapping_add(0x3B8) as usize;
     if value != 0 {
         FBase::at(slot as usize).set_id(FBase::at(value).id());
     } else {

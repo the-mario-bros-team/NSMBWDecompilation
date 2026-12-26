@@ -372,7 +372,7 @@ pub unsafe fn da_en_walk_pakkun_execute_state_attack_st(this: usize) {
         S_LIB_CHASE_ANGLE,
         walk_pakkun.unk_102_addr(),
         0,
-        crate::game::layouts::DaEnWalkPakkun::at(this as usize).unk_5d0() as u32,
+        crate::game::layouts::DaEnWalkPakkun::at(this as usize).unk_5d0() as i16 as i32 as u32,
     );
     let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
     let mirror = (crate::game::layouts::AgTblData8042c1a0::at(DATA_8042C1A0).item_0_u8((side) as usize) as i8 as i32) * 0x3555
@@ -602,7 +602,7 @@ pub unsafe fn da_en_walk_pakkun_execute_state_attack_ed(this: usize) {
         S_LIB_CHASE_ANGLE,
         walk_pakkun.unk_102_addr(),
         target_angle as i32 as u32,
-        crate::game::layouts::DaEnWalkPakkun::at(this as usize).unk_5d0() as u32,
+        crate::game::layouts::DaEnWalkPakkun::at(this as usize).unk_5d0() as i16 as i32 as u32,
     );
     let mirror = (crate::game::layouts::AgTblData8042c1a0::at(DATA_8042C1A0).item_0_u8((side) as usize) as i8 as i32) * 0x3555
         - (crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16) as i32;

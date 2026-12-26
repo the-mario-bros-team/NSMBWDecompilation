@@ -6059,8 +6059,8 @@ unsafe fn lane_p67_refresh_pair(
     if required > available {
         return 0;
     }
-    let _ = call0_u32(0x8026_0860);
-    let mode = call0_u32(0x8026_10B0);
+    let singleton = call0_u32(0x8026_0860);
+    let mode = platform::call1(0x8026_10B0, singleton);
     let (block, size, flush) = if mode == 2 {
         (block_b, size_b, flush_b)
     } else {

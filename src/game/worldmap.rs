@@ -6842,10 +6842,13 @@ pub(crate) const W92_R2_5D38_1_1: usize = SDA2_BASE - 0x5D38;
 /// `r3`; the argument is restored here.
 pub unsafe fn d_small_score_manager_c_class_init() -> usize {
     let object = platform::call1(FUN_801628C0, 0x4A18) as usize;
-    if object != 0 {
-        platform::call1(W92_FUN_8010CA00, object as u32);
+    if object == 0 {
+
+        return 0;
+
     }
-    object // r3: the new object (the constructor returns it), or 0
+
+    platform::call1(W92_FUN_8010CA00, object as u32) as usize
 }
 
 /// Allocates `0xB94` bytes and runs the four-subobject controller constructor.
@@ -6871,10 +6874,13 @@ pub unsafe fn d_small_score_manager_c_class_init() -> usize {
 /// constructor argument is restored from the allocator result in `r3`.
 pub unsafe fn d_warning_manager_c_class_init() -> usize {
     let object = platform::call1(FUN_801628C0, 0xB94) as usize;
-    if object != 0 {
-        platform::call1(W92_FUN_8010D1A0, object as u32);
+    if object == 0 {
+
+        return 0;
+
     }
-    object // r3: the new object (the constructor returns it), or 0
+
+    platform::call1(W92_FUN_8010D1A0, object as u32) as usize
 }
 
 /// Runs one sub-object destructor and optionally frees the base.
@@ -14084,7 +14090,7 @@ pub unsafe fn d_ac_py_set_spin_lift_up_actor(this: usize, record: usize) {
     sub.set_unk_1008(platform::read_u32(record));
 
     // observed: `lwzu r12,0x1464(r3)` then slot `+0x28` on this+0x1464.
-    let name = vcall1(this + 0x1464, 0x28, (this + 0x1464) as u32) as usize;
+    let name = vcall0(this + 0x1464, 0x28) as usize;
     if vcall1(name, 0x10, C232_REC_80376270 as u32) == 0 {
         vcall60_2(this, 0x294, C232_REC_80376270 as u32, 0);
     }
@@ -14259,7 +14265,7 @@ pub unsafe fn d_ac_py_set_eat_tongue_off(this: usize) -> u32 {
 /// from the `+0x3E0` call shape.
 pub unsafe fn d_ac_py_set_eat_mouth(this: usize, other: usize) {
     // observed: `lwz r12,0x1464(r3)` / slot `+0x28` / `addi r3,r3,0x1464`.
-    let name = vcall1(this + 0x1464, 0x28, (this + 0x1464) as u32) as usize;
+    let name = vcall0(this + 0x1464, 0x28) as usize;
     if vcall1(name, 0x10, C232_REC_80376530 as u32) == 0 {
         return;
     }
@@ -15964,7 +15970,7 @@ pub unsafe fn d_ac_py_set_eat_spit_out(this: usize, other: usize) -> u32 {
     let body = DBaseActor::at(this);
     // observed: vtable slot `+0x28` on the embedded `+0x1464` component, then
     // slot `+0x10` on the returned record with the `0x80376530` state id.
-    let name = vcall1(this + 0x1464, 0x28, (this + 0x1464) as u32) as usize;
+    let name = vcall0(this + 0x1464, 0x28) as usize;
     if vcall1(name, 0x10, C232_REC_80376530 as u32) == 0 {
         return 1;
     }
@@ -30778,7 +30784,7 @@ pub unsafe fn d_ac_py_initialize_state_cloud(this: usize) {
 pub unsafe fn d_ac_py_execute_state_cloud(this: usize) {
     let py = DAcPy::at(this);
     let sub = DaPlBase::at(this);
-    if crate::game::player::da_pl_base_update_cloud_move(this) != 0 {
+    if crate::platform::in_frame(0x8004_A920, || crate::game::player::da_pl_base_update_cloud_move(this)) != 0 {
         return;
     }
     let mode = sub.unk_14a4();

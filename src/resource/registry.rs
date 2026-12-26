@@ -7645,11 +7645,11 @@ pub unsafe fn m3d_anm_mat_clr_set_rate(this: usize, index: i32, rate: f32) {
 ///
 /// # Confidence
 /// high - the address arithmetic and the tail call are literal.
-pub unsafe fn m3d_anm_mat_clr_is_stop(this: usize, index: i32) -> bool {
+pub unsafe fn m3d_anm_mat_clr_is_stop(this: usize, index: i32) -> u32 {
     let anmmatclr = M3dAnmMatClr::at(this);
     let element = anmmatclr.children() as usize
         + index as usize * ELEMENT_STRIDE;
-    platform::call1(FN_ELEMENT_TEST, element as u32) != 0
+    platform::call1(FN_ELEMENT_TEST, element as u32)
 }
 
 /// Stores a byte in the `0x38`-stride element's `+0x34` field.
@@ -8068,10 +8068,10 @@ pub unsafe fn m3d_anm_tex_pat_set_rate(this: usize, index: i32, rate: f32) {
 ///
 /// # Confidence
 /// high - the `+0x28` load, `0x38` stride and call are literal.
-pub unsafe fn m3d_anm_tex_pat_is_stop(this: usize, index: i32) -> bool {
+pub unsafe fn m3d_anm_tex_pat_is_stop(this: usize, index: i32) -> u32 {
     let anmtexpat = M3dAnmTexPat::at(this);
     let element = anmtexpat.children() as usize + index as usize * 0x38;
-    platform::call1(0x8016_9020, element as u32) != 0
+    platform::call1(0x8016_9020, element as u32)
 }
 
 /// Dispatches the `index`th `0x38`-byte element to `FUN_801690E0`.
@@ -8266,10 +8266,10 @@ pub unsafe fn m3d_anm_tex_srt_set_rate(this: usize, index: i32, rate: f32) {
 ///
 /// # Confidence
 /// high - the `+0x28` load, `0x38` stride and call are literal.
-pub unsafe fn m3d_anm_tex_srt_is_stop(this: usize, index: i32) -> bool {
+pub unsafe fn m3d_anm_tex_srt_is_stop(this: usize, index: i32) -> u32 {
     let anmtexsrt = M3dAnmTexSrt::at(this);
     let element = anmtexsrt.children() as usize + index as usize * 0x38;
-    platform::call1(0x8016_9020, element as u32) != 0
+    platform::call1(0x8016_9020, element as u32)
 }
 
 /// Writes the byte `value` at the `index`th element's `+0x34`.

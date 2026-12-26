@@ -83,10 +83,13 @@ pub unsafe fn da_floor_jr_a_da_floor_jr_a_c(actor: usize) -> usize {
 /// constructor call are literal; the constructor itself stays address-only.
 pub unsafe fn da_floor_jr_a_c_class_init() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x8A8) as usize;
-    if object != 0 {
-        abi_call1!(crate::platform::rel(0x8068_3750), object);
+    if object == 0 {
+
+        return 0;
+
     }
-    object // r3: the new actor (the constructor returns it), or 0
+
+    abi_call1!(crate::platform::rel(0x8068_3750), object) as usize
 }
 
 

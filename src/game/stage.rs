@@ -5028,10 +5028,9 @@ pub(crate) unsafe fn call4_f64_2(addr: usize, a: f64, b: f64, c: f64, d: f64, e:
 /// # Confidence
 /// medium - the biased position, the packed word and the conditional effect
 /// are observed; the two manager roles are inferred.
-pub unsafe fn bg_unit_effect_spawn_b(record: usize, skip_effect: i32) {
+pub unsafe fn bg_unit_effect_spawn_b(_this: usize, record: usize, skip_effect: i32) {
     let s_bg_unit_placement_s = SBgUnitPlacementS::at(record);
-    let mut position = crate::platform::GuestLocal::new( [0u32;
- 3]);
+    let mut position = crate::platform::GuestLocal::at_frame(0x10, [0u32; 3]);
     let y = s_bg_unit_placement_s.y() - read_f32(W23_F_SIXTEEN);
     let x = s_bg_unit_placement_s.unk_0() + read_f32(W23_F_EIGHT);
     position[0] = x.to_bits();
@@ -5055,14 +5054,13 @@ pub unsafe fn bg_unit_effect_spawn_b(record: usize, skip_effect: i32) {
         index as u32,
     );
     if skip_effect == 0 {
-        let mut effect = crate::platform::GuestLocal::new( [0u32;
- 4]);
+        let mut effect = crate::platform::GuestLocal::at_frame(0x08, [0u32; 2]);
+        let manager = read_u32(W23_G_EFFECT_MANAGER);
         platform::call2(
             0x8006_A4B0,
             effect.as_mut_ptr() as u32,
             position.as_ptr() as u32,
         );
-        let manager = read_u32(W23_G_EFFECT_MANAGER);
         platform::call4(0x8019_8C30, manager, 0x274, effect.as_ptr() as u32, 0);
     }
 }
@@ -6327,7 +6325,7 @@ pub unsafe fn stage_actor_place_effect(_this: u32, record: usize) {
         SEffectPlacementS::at(base).set_unk_8(s_stage_actor_record_s.effect_kind());
         SEffectPlacementS::at(base).set_unk_9(s_stage_actor_record_s.effect_variant());
         crate::game::layouts::RecStageActorPlaceEffectBase::at(base as usize).set_unk_a( shape);
-        crate::platform::in_frame(0x8008_8030, || bg_unit_effect_spawn_b(base, 0));
+        crate::platform::in_frame(0x8008_8030, || bg_unit_effect_spawn_b(_this as usize, base, 0));
     }
 }
 
@@ -6931,7 +6929,7 @@ pub unsafe fn line_clamp_x_to_target_span(obj: usize) {
         line_mng.set_unk_40(target);
     }
     let probe = read_f32(W38_F_6818) + target;
-    if line_mng.unk_40() < probe {
+    if !(line_mng.unk_40() >= probe) {
         return;
     }
     line_mng.set_unk_40(probe - read_f32(W38_F_6810));
@@ -6975,7 +6973,7 @@ pub unsafe fn line_clamp_y_to_target_span(obj: usize) {
         line_mng.set_unk_44(target - read_f32(W38_F_6810));
     }
     let probe = target - read_f32(W38_F_6818);
-    if probe <= line_mng.unk_44() {
+    if !(line_mng.unk_44() < probe) {
         return;
     }
     line_mng.set_unk_44(probe);
@@ -7099,11 +7097,7 @@ pub unsafe fn line_angle_normalise_plus_c000_thunk(value: u16) -> i32 {
 /// high - the add loop is literal; the computation uses 32 bits so the
 /// single step cannot wrap like a 16-bit add would.
 pub unsafe fn line_angle_normalise_plus_c000(value: u16) -> i32 {
-    let mut word = value as u32;
-    while word < 0xc000 {
-        word += 0xc000;
-    }
-    (word as u16 as i16) as i32
+    (value | 0xC000) as i16 as i32
 }
 
 // ---------------------------------------------------------------------------

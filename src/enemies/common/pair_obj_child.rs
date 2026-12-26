@@ -348,10 +348,13 @@ pub unsafe fn da_en_pair_obj_child_execute_state_vanish(this: usize) {
 /// high - allocation size and the single local constructor call are explicit.
 pub unsafe fn alloc_oneway_gate_actor() -> usize {
     let base = call1(FN_801628C0, 0x4BA0) as usize;
-    if base != 0 {
-        call1(crate::platform::rel(FN_80ADAB80), base as u32);
+    if base == 0 {
+
+        return 0;
+
     }
-    base // r3: the new actor (the constructor returns it), or 0
+
+    call1(crate::platform::rel(FN_80ADAB80), base as u32) as usize
 }
 
 /// Finds the live `0x1C0`-byte record whose class byte matches `+0x4B98`.

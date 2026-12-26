@@ -9592,7 +9592,7 @@ unsafe fn nx_802d8000(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::enemies::call_egg_ex_effect_param_set_life_802d8000(gprs[3] as usize, gprs[4] as u16);
+        nsmbw::game::enemies::call_egg_ex_effect_param_set_life_802d8000(gprs[3] as usize, gprs[4] as u16, gprs[5] as u32);
         0
     })
 }
@@ -9618,7 +9618,7 @@ unsafe fn nx_802d8020(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::enemies::call_egg_ex_effect_param_set_emit_interval_802d8020(gprs[3] as usize, gprs[4] as u16);
+        nsmbw::game::enemies::call_egg_ex_effect_param_set_emit_interval_802d8020(gprs[3] as usize, gprs[4] as u16, gprs[5] as u32);
         0
     })
 }

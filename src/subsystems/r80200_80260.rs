@@ -711,7 +711,7 @@ pub unsafe fn call_vslot14_plus4_802496a0(this: usize) -> u32 {
 /// # Confidence
 /// high - the two guards, the release call and the return of `r31` are literal.
 pub unsafe fn release_if_flagged_8024d1d0(this: usize, flag: i32) -> usize {
-    if this != 0 && flag >= 0 {
+    if this != 0 && flag > 0 {
         platform::call1(0x802B_9280, this as u32);
     }
     this

@@ -10000,10 +10000,10 @@ pub unsafe fn char_writer_print_glyph(x: f32, y: f32, z: f32, writer: usize, gly
     // observed 0x80189EB8-0x80189F54: `rlwinm`/`divwu` pairs. The `rlwinm`
     // with SH=15, MB=0, ME=16 is a top-17-bit mask, which for a 16-bit input
     // is exactly `value << 15`; the quotient is then masked to 16 bits.
-    let u0 = ((u_base << 15) / u_size) as u16;
-    let v0 = ((v_base << 15) / v_size) as u16;
-    let u1 = (((u_base + u_add) << 15) / u_size) as u16;
-    let v1 = (((v_base + v_add) << 15) / v_size) as u16;
+    let u0 = (u_base << 15).checked_div(u_size).unwrap_or(0) as u16;
+    let v0 = (v_base << 15).checked_div(v_size).unwrap_or(0) as u16;
+    let u1 = ((u_base + u_add) << 15).checked_div(u_size).unwrap_or(0) as u16;
+    let v1 = ((v_base + v_add) << 15).checked_div(v_size).unwrap_or(0) as u16;
 
     // observed 0x80189F38-0x80189F74: unsigned byte -> single via the
     // 2^52 bias, then `fmuls` and `fadds`.

@@ -136,7 +136,7 @@ pub unsafe fn compare_name_after_colon_800142a0(this: usize, object: u32) -> u32
 pub unsafe fn release_resource_800149c0(this: usize, flags: i32) -> u32 {
     if this != 0 {
         platform::call2(0x8016_A030, this as u32, 0);
-        if flags >= 0 {
+        if flags > 0 {
             platform::call1(0x802B_9280, this as u32);
         }
     }
@@ -168,7 +168,7 @@ pub unsafe fn release_resource_800149c0(this: usize, flags: i32) -> u32 {
 /// high - the two tests and the single guarded call are literal; only the
 /// meaning of the flag word is inferred.
 pub unsafe fn release_object_80015e40(this: usize, flags: i32) -> u32 {
-    if this != 0 && flags >= 0 {
+    if this != 0 && flags > 0 {
         platform::call1(0x802B_9280, this as u32);
     }
     this as u32
@@ -3129,7 +3129,7 @@ pub unsafe fn stop_falling_actor_on_block_800211b0(this: usize, record: u32, f1:
     if actor == 0 {
         return;
     }
-    if actor_view.as_d_base_actor().speed().y() >= 0.0f32 || f1 >= 0.0f32 {
+    if !(actor_view.as_d_base_actor().speed().y() > 0.0f32 && f1 > 0.0f32) {
         return;
     }
     let host = obj800211b0_this.unk_4() as usize;
@@ -3763,7 +3763,7 @@ pub unsafe fn release_object_80014b80(this: usize, flags: i32) -> u32 {
                 platform::call2(0x8016_A030, this as u32, 0);
             }
         }
-        if flags >= 0 {
+        if flags > 0 {
             platform::call1(0x802B_9280, this as u32);
         }
     }
@@ -3867,7 +3867,7 @@ pub unsafe fn compare_name_after_colon_80016ee0(this: usize, object: u32) -> u32
 /// object kind is inferred (the neighbouring `0x800170A0` destructor owns a
 /// `+0x18` sub-object).
 pub unsafe fn release_object_80017020(this: usize, flags: i32) -> u32 {
-    if this != 0 && flags >= 0 {
+    if this != 0 && flags > 0 {
         platform::call1(0x802B_9280, this as u32);
     }
     this as u32
@@ -4111,7 +4111,7 @@ pub unsafe fn clear_and_release_8001b400(this: usize, flags: i32) -> u32 {
         write_u32(0x8042_9C30, 0);
         platform::call2(0x800C_89A0, (this + 0x14) as u32, 0xFFFF_FFFF);
         platform::call2(0x8016_DCA0, this as u32, 0);
-        if flags >= 0 {
+        if flags > 0 {
             platform::call1(0x802B_9280, this as u32);
         }
     }
@@ -4146,7 +4146,7 @@ pub unsafe fn clear_and_release_8001b400(this: usize, flags: i32) -> u32 {
 pub unsafe fn release_object_8001f320(this: usize, flags: i32) -> u32 {
     if this != 0 {
         platform::call2(0x8015_F800, this as u32, 0);
-        if flags >= 0 {
+        if flags > 0 {
             platform::call1(0x802B_9280, this as u32);
         }
     }
@@ -4211,7 +4211,7 @@ pub unsafe fn call_interface_slot_c_8001f630(interface: u32, object: u32) -> u32
 pub unsafe fn release_object_800267f0(this: usize, flags: i32) -> u32 {
     if this != 0 {
         platform::call2(0x8015_F800, this as u32, 0);
-        if flags >= 0 {
+        if flags > 0 {
             platform::call1(0x802B_9280, this as u32);
         }
     }

@@ -36893,8 +36893,8 @@ pub unsafe fn set_child_flags_802d7f30(this: usize, enable: u32) {
 /// # Confidence
 /// high - identical shape to [`crate::runtime::cpp::egg_ex_effect_param_set_life`], only `r3`
 /// adjusted.
-pub unsafe fn call_egg_ex_effect_param_set_life_802d8000(this: usize, value: u16) {
-    crate::runtime::cpp::egg_ex_effect_param_set_life(this + 0x7C, value);
+pub unsafe fn call_egg_ex_effect_param_set_life_802d8000(this: usize, value: u16, mode: u32) {
+    crate::runtime::cpp::egg_ex_effect_param_set_life(this + 0x7C, value, mode);
 }
 
 // ---------------------------------------------------------------------------
@@ -36966,8 +36966,8 @@ pub unsafe fn call_egg_ex_effect_param_set_emit_ratio_802d8010(this: usize, valu
 /// # Confidence
 /// high - identical shape to [`crate::runtime::cpp::egg_ex_effect_param_set_emit_interval`], only `r3`
 /// adjusted.
-pub unsafe fn call_egg_ex_effect_param_set_emit_interval_802d8020(this: usize, value: u16) {
-    crate::runtime::cpp::egg_ex_effect_param_set_emit_interval(this + 0x7C, value);
+pub unsafe fn call_egg_ex_effect_param_set_emit_interval_802d8020(this: usize, value: u16, mode: u32) {
+    crate::runtime::cpp::egg_ex_effect_param_set_emit_interval(this + 0x7C, value, mode);
 }
 
 

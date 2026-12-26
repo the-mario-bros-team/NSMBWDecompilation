@@ -245,7 +245,7 @@ pub unsafe fn d_ac_py_key_trigger_left(object: usize) -> u32 {
 /// # Confidence
 /// high - the offset, the mask complement and the shift are exact.
 pub unsafe fn d_ac_py_key_off_status(object: usize, bit: u32) {
-    let mask = !(1u32.checked_shl(bit).unwrap_or(0) as u16);
+    let mask = !(1u32.checked_shl(bit & 63).unwrap_or(0) as u16);
     DAcPyKey::at(object).set_unk_12(DAcPyKey::at(object).unk_12() & mask);
 }
 
