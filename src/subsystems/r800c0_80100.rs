@@ -5720,16 +5720,6 @@ pub unsafe fn update_panel_by_name_800f0380(this: u32, name: u32, flag: u32) {
     for index in 0..16u32 {
         if platform::call2(0x802E_1AB4, name, record) == 0 {
             let panel = this.wrapping_add(0x9C);
-<<<<<<< HEAD
-            let set_rate = platform::guest_fn!(0x8016_7B40usize, fn(u32, u32, f32));
-            let frame_max = platform::guest_fn!(0x8016_7B80usize, fn(u32, u32) -> f32);
-            let set_frame = platform::guest_fn!(0x8016_7B20usize, fn(u32, u32, f32));
-            set_rate(panel, index, 0.0);
-            // observed: the maximum comes back in `f1` and stays there as the
-            // frame argument; it is always read from entry 0, not `index`.
-            let frame = if flag != 0 { frame_max(panel, 0) } else { 0.0 };
-            set_frame(panel, index, frame);
-=======
             let set = platform::guest_fn!(0x8016_7B40usize, fn(u32, u32, f32) -> u32);
             set(panel, index, 0.0);
             // `0x80167B20` takes its frame in f1: 0.0, or with `flag` the
@@ -5739,7 +5729,6 @@ pub unsafe fn update_panel_by_name_800f0380(this: u32, name: u32, flag: u32) {
                 frame = platform::guest_fn!(0x8016_7B80usize, fn(u32, u32) -> f32)(panel, 0);
             }
             platform::guest_fn!(0x8016_7B20usize, fn(u32, u32, f32) -> u32)(panel, index, frame);
->>>>>>> origin/rust-guest-memory
         }
         record = record.wrapping_add(0x14);
     }
