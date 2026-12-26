@@ -21603,7 +21603,8 @@ pub unsafe fn hash_c9475735_6_f10_dd92(param_1: u32, param_2: i32, param_3: u32)
         let mut counter = d_wm_enemy.unk_6bc() as i32;
         if counter > 0 {
             platform::call1(vt_slot_g(param_1, 0x80), param_1);
-            counter -= 1;
+            // observed 0x800F840C: the counter is read again after the call.
+            counter = d_wm_enemy.unk_6bc() as i32 - 1;
             d_wm_enemy.set_unk_6bc(counter as u32);
         }
         if d_wm_enemy.unk_6b6() != 0 || counter == 0 {
