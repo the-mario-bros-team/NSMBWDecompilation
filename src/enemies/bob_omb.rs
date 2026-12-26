@@ -402,7 +402,9 @@ pub unsafe fn da_en_bomhei_execute_state_turn(this: usize) {
         .wrapping_add(crate::game::layouts::AgTblTbl80b2b934::at(crate::platform::rel(TBL_80B2B934)).item_0_u16((side) as usize)) as i16 as i32;
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((yaw as u16) as i16);
 
-    if call1(ABS, bound as u32) <= call1(ABS, yaw as u32) {
+    let limit = call1(ABS, bound as u32) as i32;
+    let current = crate::game::layouts::DBaseActor::at(this).angle().y() as i32;
+    if (call1(ABS, current as u32) as i32) >= limit {
         crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((bound as u16) as i16);
         call2(
             vmethod(this, VPTR, 0xD4),
@@ -503,7 +505,7 @@ pub unsafe fn da_en_bomhei_execute_state_sleep(this: usize) {
 
     let buttons = crate::game::layouts::DActor::at(this as usize).bc().unk_88();
     if (buttons & 0x3C00_0000) != 0 && 0.0 < crate::game::layouts::DBaseActor::at(this as usize).speed().y() {
-        crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(-read_f32(crate::platform::rel(FLOAT_80B2BA54)) * crate::game::layouts::DBaseActor::at(this as usize).speed().y());
+        crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(crate::platform::rel(FLOAT_80B2BA54)) * crate::game::layouts::DBaseActor::at(this as usize).speed().y());
     }
     if (buttons & 0x3F) != 0 {
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(0.0);
@@ -521,9 +523,9 @@ pub unsafe fn da_en_bomhei_execute_state_sleep(this: usize) {
         0,
     );
 
-    let left = bomhei.fuse_timer() - 1;
+    let left = bomhei.fuse_timer().wrapping_sub(1);
     bomhei.set_fuse_timer(left);
-    if left < 1 {
+    if (left as i32) <= 0 {
         call2(
             vmethod(this, VPTR, 0xD4),
             this as u32,
@@ -1073,7 +1075,7 @@ pub unsafe fn da_en_bomhei_execute_state_kick_bom(this: usize) {
     call1(D_EN_EN_BG_CHECK_WALL, this as u32);
 
     let side = crate::game::layouts::DActor::at(this as usize).facing() as u32;
-    if (crate::game::layouts::DActor::at(this as usize).bc().unk_88() & (0x15u32 << side)) != 0 {
+    if (crate::game::layouts::DActor::at(this as usize).bc().unk_88() & 0x15u32.checked_shl(side & 63).unwrap_or(0)) != 0 {
         let flipped = crate::game::layouts::DActor::at(this as usize).facing() ^ 1;
         crate::game::layouts::DActor::at(this as usize).set_facing(flipped);
         crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((crate::game::layouts::AgTblDat8042c1a4::at(DAT_8042C1A4).item_0_u16(flipped as usize)) as i16);

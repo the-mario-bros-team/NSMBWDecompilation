@@ -1720,7 +1720,7 @@ pub unsafe fn resolve_hit(actor: usize, other: usize) {
 
     let hit_source = call1(D_EN_COMBO_CALC_PL_STAR_CNT, other as u32);
     let hit_id = call2(D_EN_COMBO_GET_COMBO_SCORE, (actor + DEn::OFFSET_UNK_510) as u32, hit_source);
-    if hit_id > 7 {
+    if (hit_id as i32) >= 8 {
         call1(D_MULTI_MNG_SET_CLAP_SE, platform::read_u32(0x8042_9FB0));
     }
 

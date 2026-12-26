@@ -1237,9 +1237,7 @@ pub unsafe fn da_jr_clown_for_player_execute_state_drone(this: usize) {
 
     abi_call1!(actor_method(this, 0x344), this);
 
-    // observed: the angle is truncated with `extsb`, not the `extsh` the sibling
-    // stomp actor uses on the same slot.
-    let angle = abi_call1!(actor_method(this, 0x374), this) as u8 as i8;
+    let angle = abi_call1!(actor_method(this, 0x374), this) as i16;
     abi_call2!(0x800A_4480, this, angle as i32 as u32);
 }
 

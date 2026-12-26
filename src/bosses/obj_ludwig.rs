@@ -776,23 +776,25 @@ pub unsafe fn da_obj_ludwig_c_class_init() -> usize {
 /// high - every guard and release call is literal.
 pub unsafe fn da_obj_ludwig_destruct(actor: usize, free: i32) -> usize {
     if actor != 0 {
-        let inline = actor + DaObjLudwig::OFFSET_EFFECT;
-        platform::write_u32(inline, 0x8032_9958);
-        abi_call1!(0x8016_D4B0, inline);
-        abi_call2!(0x802D_7B20, inline, 0);
+        let inline = (actor as u32).wrapping_add(DaObjLudwig::OFFSET_EFFECT as u32) as usize;
+        if inline != 0 {
+            platform::write_u32(inline, 0x8032_9958);
+            abi_call1!(0x8016_D4B0, inline);
+            abi_call2!(0x802D_7B20, inline, 0);
+        }
         abi_call2!(0x800E_8160, actor + DaObjLudwig::OFFSET_UNK_734, 0xFFFF_FFFF);
         abi_call4!(0x802D_CA98, actor + DaObjLudwig::OFFSET_UNK_6D4, crate::platform::rel(0x8068_5BA0u32), 0x18, 4);
-        if DaObjLudwig::at(actor).unk_6b8() != 0 {
+        if (actor as u32).wrapping_add(DaObjLudwig::OFFSET_UNK_6B8 as u32) != 0 {
             abi_call2!(0x802B_E7C0, actor + DaObjLudwig::OFFSET_UNK_6C4, 0xFFFF_FFFF);
             abi_call2!(0x802B_E7C0, actor + DaObjLudwig::OFFSET_UNK_6B8, 0);
         }
         abi_call2!(0x800E_8160, actor + DaObjLudwig::OFFSET_UNK_6A0, 0xFFFF_FFFF);
         abi_call4!(0x802D_CA98, actor + DaObjLudwig::OFFSET_UNK_600, crate::platform::rel(0x8067_2BE0u32), 0x28, 4);
-        if DaObjLudwig::at(actor).unk_5e4() != 0 {
+        if (actor as u32).wrapping_add(DaObjLudwig::OFFSET_UNK_5E4 as u32) != 0 {
             abi_call2!(0x802B_E7C0, actor + DaObjLudwig::OFFSET_UNK_5F0, 0xFFFF_FFFF);
             abi_call2!(0x802B_E7C0, actor + DaObjLudwig::OFFSET_UNK_5E4, 0);
         }
-        if DaObjLudwig::at(actor).unk_584() != 0 {
+        if (actor as u32).wrapping_add(DaObjLudwig::OFFSET_UNK_584 as u32) != 0 {
             abi_call2!(0x800D_AE00, actor + DaObjLudwig::OFFSET_UNK_584, 0);
         }
         abi_call2!(0x8016_76A0, actor + DaObjLudwig::OFFSET_TEX_SRT_ANIM, 0xFFFF_FFFF);

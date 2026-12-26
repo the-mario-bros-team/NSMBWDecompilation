@@ -436,7 +436,7 @@ pub unsafe fn da_keronpa_fire_execute(actor: usize) -> u32 {
     let result = vmethod1(view, 0x14, rel(0x8082_C1D8));
 
     // observed: `(int)(-u | u) < 0` is the sign bit of the result.
-    if (result as i32) < 0 && platform::in_frame(rel(0x806B_2890u32), || keronpa_fire_is_screen_culled_or_out_of_zone_806b2890(actor)) != 0 {
+    if result != 0 && platform::in_frame(rel(0x806B_2890u32), || keronpa_fire_is_screen_culled_or_out_of_zone_806b2890(actor)) != 0 {
         abi_call1!(0x8016_2510, actor);
     }
 

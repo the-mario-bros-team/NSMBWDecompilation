@@ -458,7 +458,7 @@ pub unsafe fn da_en_pata_execute_state_pata_j_turn(this: usize) {
     if (mask & 0x3C00_0000) != 0 {
         body.speed().set_y(ro_f32(F_0));
     }
-    if (mask & (0x15u32 << act.facing())) == 0 {
+    if (mask & 0x15u32.checked_shl(act.facing() as u32 & 63).unwrap_or(0)) == 0 {
         if w89_class_slot(this, 0x2E4) != 0 {
             switch_state(this, rel(STATE_PATA_J));
             invoke_slot(multi.state_mgr_addr() as usize, 0x1C);
