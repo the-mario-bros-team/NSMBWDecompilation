@@ -151,9 +151,9 @@ pub unsafe fn match_name_suffix_800d8020(this: u32, text: u32) -> u32 {
 pub unsafe fn destroy_object_800d8540(this: u32, deleting: i32) -> u32 {
     if this != 0 {
         let member = this.wrapping_add(0x14);
-        write_u32(member as usize, 0x8032_9958);
-        platform::call1(0x8016_D4B0, member);
         if member != 0 {
+            write_u32(member as usize, 0x8032_9958);
+            platform::call1(0x8016_D4B0, member);
             platform::call2(0x802D_7B20, member, 0);
         }
         if deleting > 0 {
@@ -976,7 +976,7 @@ pub unsafe fn destroy_object_800ee2b0(this: u32, deleting: i32) -> u32 {
         let items = base_view.item_array();
         if items != 0 {
             let mut i = 0u32;
-            while i < base_view.item_count() {
+            while (i as i32) < base_view.item_count() as i32 {
                 let entry = Obj800ee2b0ItemArray::at(base_view.item_array() as usize).unk_0_by_4(i as usize);
                 platform::call1(0x800F_1AA0, entry);
                 i += 1;
@@ -1130,7 +1130,7 @@ pub unsafe fn destroy_object_800f6e30(this: u32, deleting: i32) -> u32 {
         platform::call2(0x8016_A780, this.wrapping_add(0x13C), 0xFFFF_FFFF);
         platform::call2(0x800F_2770, this, 0);
         if deleting > 0 {
-            platform::call1(0x802B_9280, this);
+            platform::call1(0x8016_2920, this);
         }
     }
     this
@@ -6034,16 +6034,15 @@ pub unsafe fn find_point_by_name_and_get_link_800f3270(this: u32, name: u32, arg
 /// is inferred from the four-byte compares.
 pub unsafe fn find_matching_pair_800f5850(this: u32, first: u32, second: u32) -> u32 {
     let obj800f5850 = Obj800f5850::at(this as usize);
-    let count = obj800f5850.count();
     let mut index = 0u32;
-    while index < count {
+    while (index as i32) < obj800f5850.count() as i32 {
         let pair_a = platform::call2(0x800F_5830, this, index);
         let pair_b = platform::call2(0x800F_5830, this, index);
         let word_a = pair_a.wrapping_add(1);
         let word_b = pair_b.wrapping_add(5);
         let direct = platform::call3(0x802E_1BD0, word_a, first, 4) == 0
             && platform::call3(0x802E_1BD0, word_b, second, 4) == 0;
-        let swapped = platform::call3(0x802E_1BD0, word_b, first, 4) == 0
+        let swapped = !direct && platform::call3(0x802E_1BD0, word_b, first, 4) == 0
             && platform::call3(0x802E_1BD0, word_a, second, 4) == 0;
         if direct || swapped {
             return index;
@@ -8788,7 +8787,7 @@ pub unsafe fn play_map_model_anims_800efc70(this: u32) {
         crate::game::bases::vmethod0((this + 0x9C) as usize, 0x14);
     }
     let mut index = 0u32;
-    while index < obj800ee2b0.item_count() {
+    while (index as i32) < obj800ee2b0.item_count() as i32 {
         let list = obj800ee2b0.item_array();
         let child = platform::read_u32((list + index * 4) as usize);
         platform::call1(0x800F_1B70, child);
@@ -8858,7 +8857,7 @@ pub unsafe fn play_route_anims_and_check_done_800f01b0(this: u32, arg4: u32, f1:
     }
     platform::call2(0x800F_0860, this, arg4);
     let mut index = 0u32;
-    while index < obj800ee2b0.item_count() {
+    while (index as i32) < obj800ee2b0.item_count() as i32 {
         let list = obj800ee2b0.item_array();
         let node = platform::read_u32((list + index * 4) as usize);
         if platform::call2(0x800F_1B90, node, arg4) != 0 {
@@ -10582,7 +10581,7 @@ pub unsafe fn calc_map_point_route_open_status_800fa350(table: u32, arg4: u32, a
         }
         let mut step = 0u32;
         let mut next = 0u32;
-        while step < count {
+        while (step as i32) < count as i32 {
             next = platform::call4(0x800F_A6C0, local_ptr, row, next, arg5);
             let mut eligible = false;
             if next == 0 {

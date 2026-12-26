@@ -3465,8 +3465,8 @@ pub unsafe fn controller_start_motor(this: usize) {
 /// high - both guards and both return constants are literal.
 pub unsafe fn controller_get_info_async(this: usize, argument: u32) -> u32 {
     let entry_controller = HbmEntryController::at(this);
-    if entry_controller.unk_0() < 4 {
-        if remote_spk_is_playing(entry_controller.unk_20() as usize, entry_controller.unk_0()) == 0
+    if (entry_controller.unk_0() as i32) < 4 {
+        if platform::call2(0x8017_42E0, entry_controller.unk_20(), entry_controller.unk_0()) == 0
             && entry_controller.unk_1c() == 0
         {
             return platform::call3(
@@ -3500,10 +3500,10 @@ pub unsafe fn controller_get_info_async(this: usize, argument: u32) -> u32 {
 pub unsafe fn controller_get_battery_flag(this: usize) -> u8 {
     let hbm_controller = HbmController::at(this);
     let index = hbm_controller.unk_0();
-    if index > 3 {
+    if (index as i32) > 3 {
         return 0;
     }
-    Dat80377e00DataU8::at(DAT_80377E00).unk_0(index as usize)
+    Dat80377e00DataU8::at((DAT_80377E00 as u32).wrapping_add(index) as usize).unk_0(0)
 }
 
 /// Clears one of the four per-player home-menu bytes.
@@ -3529,10 +3529,10 @@ pub unsafe fn controller_get_battery_flag(this: usize) -> u8 {
 pub unsafe fn controller_clr_battery_flag(this: usize) {
     let hbm_controller = HbmController::at(this);
     let index = hbm_controller.unk_0();
-    if index > 3 {
+    if (index as i32) > 3 {
         return;
     }
-    Dat80377e00DataU8::at(DAT_80377E00).set_unk_0(index as usize, 0);
+    Dat80377e00DataU8::at((DAT_80377E00 as u32).wrapping_add(index) as usize).set_unk_0(0, 0);
 }
 
 /// Resets four 0x68-byte home-menu records.
@@ -11217,13 +11217,13 @@ pub unsafe fn destroy_pane_manager_80172190(this: usize, flags: u32) -> usize {
 
     pane_manager.set_unk_0(VT_80329D70_B273);
 
-    let mut node = ut_list_get_next(this + 0x18, 0);
+    let mut node = platform::call2(0x8018_A6C0, p32(this + 0x18), 0) as usize;
     while node != 0 {
-        ut_list_remove((this + 0x18) as *mut u8, node as *mut u8);
+        platform::call2(0x8018_A650, p32(this + 0x18), p32(node));
         let heap = pane_manager.unk_14() as usize;
         if heap != 0 {
             platform::call2(FN_801D5550, p32(heap), HbmPaneEntry::at(node).unk_4());
-            platform::call2(FN_801D5550, p32(heap), p32(node));
+            platform::call2(FN_801D5550, pane_manager.unk_14(), p32(node));
         } else {
             let payload = HbmPaneEntry::at(node).unk_4() as usize;
             if payload != 0 {
@@ -11231,25 +11231,25 @@ pub unsafe fn destroy_pane_manager_80172190(this: usize, flags: u32) -> usize {
             }
             platform::call1(FN_802B9280, p32(node));
         }
-        node = ut_list_get_next(this + 0x18, 0);
+        node = platform::call2(0x8018_A6C0, p32(this + 0x18), 0) as usize;
     }
 
     if this != 0 {
         pane_manager.set_unk_0(VT_80329E10_B273);
-        let mut node = ut_list_get_next(this + 8, 0);
+        let mut node = platform::call2(0x8018_A6C0, p32(this + 8), 0) as usize;
         while node != 0 {
-            ut_list_remove((this + 8) as *mut u8, node as *mut u8);
+            platform::call2(0x8018_A650, p32(this + 8), p32(node));
             let heap = pane_manager.unk_14() as usize;
             if heap != 0 {
                 platform::call2(FN_801D5550, p32(heap), p32(node));
             } else {
                 platform::call1(FN_802B9280, p32(node));
             }
-            node = ut_list_get_next(this + 8, 0);
+            node = platform::call2(0x8018_A6C0, p32(this + 8), 0) as usize;
         }
     }
 
-    if flags > 0 {
+    if (flags as i32) > 0 {
         platform::call1(FN_802B9280, p32(this));
     }
     this
@@ -11757,7 +11757,7 @@ pub unsafe fn query_child_slot8_or_zero_80171a90(this: usize) -> u32 {
 /// - `object`: object stored at `+4`; may be null.
 ///
 /// # Returns
-/// The forwarded `+0x0C` result, or zero when `object` is null.
+/// The forwarded `+0x0C` result, or `this` when `object` is null.
 ///
 /// # Safety
 /// `this + 4` must be writable; a non-null `object` must carry a live vtable.
@@ -11768,7 +11768,7 @@ pub unsafe fn set_manager_object_owner_80172e40(this: usize, object: usize) -> u
     let pane_manager = HbmGuiPaneManager::at(this);
     pane_manager.set_unk_4(p32(object));
     if object == 0 {
-        return 0;
+        return p32(this);
     }
     platform::call2(vtable_method(object, 0, 0x0C), p32(object), p32(this))
 }

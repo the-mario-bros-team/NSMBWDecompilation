@@ -3159,7 +3159,7 @@ pub unsafe fn noop_8012cf70() {}
 /// - Table: none - `unreferenced` in `work/phase15/v2/v08.tsv`; the preceding
 ///   word is a `blr` after an epilogue.
 /// - Observed: `stwu r1,-0x30`; builds the current record base from
-///   `*(manager+0x338C) * 25880 + 0x3394` and tries masks `4`, `8`, `0x10`,
+///   `*(manager+0x338C) * 0x16518 + 0x3394` and tries masks `4`, `8`, `0x10`,
 ///   `0x20`, `0x40` with `0x800F57A0(base, value, mask)`, remembering the
 ///   first hit index or `-1`; then masks the same `0x3394` records (stride
 ///   `0x16518`, count at `+0x3390`) with `*(0x802F3460 + bit*4)`, skipping the
@@ -3184,7 +3184,7 @@ pub unsafe fn find_unflagged_slot_other_record_80100030(manager: u32, value: u32
     let manager_view = Obj80100030::at(manager as usize);
     let current = manager_view.unk_338c();
     let base = manager
-        .wrapping_add(current.wrapping_mul(25880))
+        .wrapping_add(current.wrapping_mul(0x16518))
         .wrapping_add(0x3394);
 
     let mut bit_index: i32 = -1;
@@ -3198,14 +3198,14 @@ pub unsafe fn find_unflagged_slot_other_record_80100030(manager: u32, value: u32
     let mask = read_u32((0x802F_3460u32.wrapping_add((bit_index as u32) << 2)) as usize);
     let records = manager_view.unk_3390();
     let mut record = 0u32;
-    while record < records {
+    while (record as i32) < records as i32 {
         if record != manager_view.unk_338c() {
             let record_base = manager
-                .wrapping_add(record.wrapping_mul(25880))
+                .wrapping_add(record.wrapping_mul(0x16518))
                 .wrapping_add(0x3394);
             let mut slot = 0u32;
             while slot < 192 {
-                if platform::call3(0x800F_57A0, record_base, slot, mask) == 0 {
+                if platform::call3(0x800F_57A0, record_base, slot, mask) != 0 {
                     let entry = platform::call2(0x800F_56B0, record_base, slot);
                     platform::call3(0x802E_19F8, out, entry, 5);
                     return record;
@@ -3253,7 +3253,7 @@ pub unsafe fn find_slot_with_value_80100390(manager: u32, value: u32) -> u32 {
     let base_view = DCsvData::at(base as usize);
     let count = base_view.unk_c();
     let mut slot = 0u32;
-    while slot < count {
+    while (slot as i32) < count as i32 {
         if platform::call3(0x800F_57A0, base, slot, value) != 0 {
             return slot;
         }
@@ -3266,8 +3266,8 @@ pub unsafe fn find_slot_with_value_80100390(manager: u32, value: u32) -> u32 {
 // 0x80100AA0 - probe two world-record masks and return 47 or a boolean
 // ---------------------------------------------------------------------------
 
-/// Probes one world record with two flag masks: `0x100` short-circuits to `47`,
-/// `0x80` yields `0`/`1`.
+/// Probes one world record with two flag masks: `0x01000000` short-circuits to `47`,
+/// `0x00800000` yields `0`/`1`.
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row for `0x80100AA0`.
@@ -3277,15 +3277,15 @@ pub unsafe fn find_slot_with_value_80100390(manager: u32, value: u32) -> u32 {
 ///   `work/phase15/scan-text.mjs` as an unreferenced `.text` start.
 /// - Observed: `stwu r1,-0x20`; the scene word `*(r13-0x54F4)` supplies
 ///   `+0x338C` (world index); `index * 0x16518 + scene + 0x3394` is passed as
-///   the table to `0x800F57A0(table, arg, 0x100)`; a non-zero result returns
+///   the table to `0x800F57A0(table, arg, 0x01000000)`; a non-zero result returns
 ///   `47`; otherwise the index is reloaded, the same table is probed with
-///   `0x80`, and `(result | -result) >> 31` selects `1`/`0`.
+///   `0x00800000`, and `(result | -result) >> 31` selects `1`/`0`.
 ///
 /// # Arguments
 /// * `index` - record index passed in `r4` (`r3` is forwarded unchanged).
 ///
 /// # Returns
-/// `47` when the `0x100` probe hits, else `1` when the `0x80` probe hits and
+/// `47` when the `0x01000000` probe hits, else `1` when the `0x00800000` probe hits and
 /// `0` otherwise.
 ///
 /// # Confidence
@@ -3298,14 +3298,14 @@ pub unsafe fn test_record_flag_bits_80100aa0(index: u32) -> u32 {
     let record = scene
         .wrapping_add(world.wrapping_mul(0x16518))
         .wrapping_add(0x3394);
-    if platform::call3(0x800F_57A0, record, index, 0x100) != 0 {
+    if platform::call3(0x800F_57A0, record, index, 0x0100_0000) != 0 {
         return 47;
     }
     let world = scene_view.unk_338c();
     let record = scene
         .wrapping_add(world.wrapping_mul(0x16518))
         .wrapping_add(0x3394);
-    if platform::call3(0x800F_57A0, record, index, 0x80) != 0 {
+    if platform::call3(0x800F_57A0, record, index, 0x0080_0000) != 0 {
         1
     } else {
         0

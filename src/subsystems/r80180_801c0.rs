@@ -202,8 +202,8 @@ pub unsafe fn get_vi_current_field_801bdee0() -> u32 {
     let frame_view = Obj801BDEE0::at(frame as usize);
     let base = frame_view.unk_18() as u32;
     let divisor = frame_view.unk_1a() as u32;
-    let quotient = (high.wrapping_sub(1) as u32) / divisor;
-    let mixed = base ^ (low.wrapping_sub(1) as u32).wrapping_shl(1).wrapping_add(quotient);
+    let quotient = (high as u32).wrapping_sub(1).checked_div(divisor).unwrap_or(0);
+    let mixed = base ^ (low as u32).wrapping_sub(1).wrapping_shl(1).wrapping_add(quotient);
     let shifted = ((base as u64) << mixed.leading_zeros()) as u32;
     let bit = shifted >> 31;
     platform::call1(0x801B_1180, token);
@@ -302,7 +302,7 @@ pub unsafe fn set_vi_dimming_timeout_801be350(value: u32) -> u32 {
 pub unsafe fn call_method60_if_flagged_80183fd0(this: u32, arg4: u32) {
     let nw4hbmlyt_picture = Nw4hbmlytPicture::at(this as usize);
     let arg4_view = Obj80183FD0Arg4::at(arg4 as usize);
-    if nw4hbmlyt_picture.unk_c() != 0 && arg4_view.unk_50() & 0x04 != 0 {
+    if nw4hbmlyt_picture.unk_c() != 0 && arg4_view.unk_50() & 0x08 != 0 {
         let vtable = read_u32(this as usize);
         let method = read_u32(vtable as usize + 0x60);
         platform::call1(method as usize, this);

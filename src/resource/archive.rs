@@ -10782,7 +10782,7 @@ pub unsafe fn nw4r_lyt_anim_resource_get_animation_share_info_array(this: usize)
 /// - `count`: number of rows.
 ///
 /// # Returns
-/// `((length + 0xF) & 0xFFFF_FFF0) * count * 2`; `// inferred:` the final
+/// `((length + 0xF) & 0xFFF0) * count * 2`; `// inferred:` the final
 /// factor of two means 16-bit elements.
 ///
 /// # Side effects
@@ -10794,7 +10794,7 @@ pub unsafe fn nw4r_lyt_anim_resource_get_animation_share_info_array(this: usize)
 /// # Confidence
 /// high - the round-up mask and both multiplies are literal.
 pub unsafe fn egg_xfb_calc_buffer_size(length: u32, count: u32) -> u32 {
-    (length.wrapping_add(0xF) & 0xFFFF_FFF0)
+    (length.wrapping_add(0xF) & 0xFFF0)
         .wrapping_mul(count)
         .wrapping_mul(2)
 }
@@ -13089,6 +13089,7 @@ pub unsafe fn egg_controller_rumble_mgr_get_unit_from_list(this: usize, recycle:
             if active != 0 {
                 platform::call2(FN_80228F80, (this + 0x04) as u32, active);
                 platform::call2(FN_80228DF0, (this + 0x04) as u32, active);
+                return active;
             }
         }
         return 0;
@@ -19267,7 +19268,7 @@ pub unsafe fn nw4r_snd_detail_bank_file_reader_get_reference_to_sub_region(this:
         let count = Nw4rSndDetailBankFileReaderTable::at(table).unk_0() as u32;
         let mut index = 0u32;
         loop {
-            if selector <= ArcUnk80265a30TableArr::at(table).arr_1_x1(index as usize) as u32 {
+            if (selector as i32) <= ArcUnk80265a30TableArr::at(table).arr_1_x1(index as usize) as i32 {
                 let base = ((count as usize).wrapping_add(4)) & !3;
                 return table + base + (index as usize) * 8;
             }
@@ -19289,7 +19290,7 @@ pub unsafe fn nw4r_snd_detail_bank_file_reader_get_reference_to_sub_region(this:
         }
         let first = Nw4rSndDetailBankFileReaderTable::at(table).unk_0() as u32;
         let last = Nw4rSndDetailBankFileReaderTable::at(table).unk_1() as u32;
-        if selector < first || last < selector {
+        if (selector as i32) < first as i32 || (last as i32) < selector as i32 {
             return 0;
         }
         return table + (selector - first) as usize * 8 + 4;
@@ -51044,7 +51045,7 @@ pub unsafe fn light_texture_write_binary_block_802cccb0(this: usize, record: usi
 /// high - the four arithmetic instructions are literal.
 pub unsafe fn calc_size_from_count_at_34_802ccda0(this: usize) -> i32 {
     let count = ArcUnk802ccab0::at(this).unk_34() as u32;
-    (((count.wrapping_sub(1) << 3) & 0x1FFF_FFF8) + 0x50) as i32
+    (count as i32 - 1) * 8 + 0x50
 }
 
 // ---------------------------------------------------------------------------
@@ -65636,8 +65637,10 @@ pub unsafe fn expanded_heap_trim_and_resize_parent_802b9680(this: usize) -> u32 
             ArcUnk802b9680::at(this).unk_14(),
             size,
         );
+        size
+    } else {
+        0
     }
-    size
 }
 
 // ---------------------------------------------------------------------------

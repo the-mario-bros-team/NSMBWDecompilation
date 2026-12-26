@@ -1195,7 +1195,7 @@ pub unsafe fn pausewindow_dt(this: usize, flag: i32) -> u32 {
         platform::call2(0x800C_89A0, (this + 0x70) as u32, 0xFFFF_FFFF);
         platform::call2(0x8006_C490, this as u32, 0);
         if flag > 0 {
-            platform::call1(0x802B_9280, this as u32);
+            platform::call1(0x8016_2920, this as u32);
         }
     }
     this as u32
@@ -1635,7 +1635,7 @@ pub unsafe fn clear_then_release_8017e3c0(this: u32, deleting: i32) -> u32 {
 /// the two-word `0x801845A0` result is read through `guest_fn!` as `r3:r4`.
 pub unsafe fn draw_layout_pane_outline_8017e420(this: u32, arg4: u32) {
     let arg4_view = Obj8017e420Arg4::at(arg4 as usize);
-    if arg4_view.unk_50() & 0x04 != 0 {
+    if arg4_view.unk_50() & 0x08 != 0 {
         let vtable = read_u32(this as usize);
         let method = read_u32(vtable as usize + 0x60);
         platform::call1(method as usize, this);
@@ -5330,7 +5330,7 @@ pub unsafe fn run_indexed_helper_loop_801661d0(this: u32) {
     let chosen_view = Obj80165780Target::at(chosen as usize);
     let count = chosen_view.unk_18();
     let mut index = 0u32;
-    while index < count {
+    while (index as i32) < count as i32 {
         platform::call2(0x8016_6280, this, index);
         index += 1;
     }
@@ -5383,7 +5383,7 @@ pub unsafe fn run_indexed_helper_loop_80166dd0(this: u32) {
     let chosen_view = Obj80165780Target::at(chosen as usize);
     let count = chosen_view.unk_18();
     let mut index = 0u32;
-    while index < count {
+    while (index as i32) < count as i32 {
         platform::call2(0x8016_6E80, this, index);
         index += 1;
     }
@@ -5825,7 +5825,7 @@ pub unsafe fn run_indexed_helper_loop_80167a00(this: u32) {
     let chosen_view = Obj80165780Target::at(chosen as usize);
     let count = chosen_view.unk_18();
     let mut index = 0u32;
-    while index < count {
+    while (index as i32) < count as i32 {
         platform::call2(0x8016_7AB0, this, index);
         index += 1;
     }

@@ -23947,7 +23947,7 @@ pub unsafe fn snd_scene_mgr_move_miss_fin(param_1: u32) {
     let frame = SndSceneMgr::at(p).unk_40().wrapping_add(1);
     SndSceneMgr::at(p).set_unk_40(frame);
     if (frame as i32) < 0x78 {
-        if frame > 0x22 {
+        if (frame as i32) > 0x22 {
             let first = snd_calc_solve_liner_function(
                 frame as f64,
                 read_f32(SDA2_CURVE_X_525C) as f64,

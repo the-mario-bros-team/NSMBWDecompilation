@@ -21518,7 +21518,7 @@ pub unsafe fn zero_vec3_fields_80025e20(this: usize) {
 ///   `+0x60`.
 ///
 /// # Returns
-/// The `u32` left in `r3` by virtual slot `+0x2D0`, or `0` when the gate is
+/// The `u32` left in `r3` by virtual slot `+0x2D0`, or `this` when the gate is
 /// closed.
 ///
 /// # Side effects
@@ -21553,7 +21553,7 @@ pub unsafe fn toggle_pose_on_travel_80024cf0(this: usize) -> u32 {
     };
 
     if !reached {
-        return 0;
+        return p32(this);
     }
 
     let pose = bros_actor.unk_714() ^ 1;
@@ -23251,8 +23251,7 @@ pub unsafe fn enter_side_speed_state_8003e2c0(this: usize) {
 /// - `this`: actor with the `+0x77C` state word.
 ///
 /// # Returns
-/// `1` when bit 30 of `+0x77C - 2` is set, else `0`; for the observed state
-/// domain `0..=2` this is `state < 2`.
+/// One when the state at +0x77C differs from 2, zero otherwise.
 ///
 /// # Side effects
 /// None.
@@ -23261,12 +23260,10 @@ pub unsafe fn enter_side_speed_state_8003e2c0(this: usize) {
 /// `this + 0x77C` must be readable.
 ///
 /// # Confidence
-/// high - the arithmetic and the `rlwinm` mask are literal; no wider meaning is
-/// claimed for bit 30.
+/// high - the sign bit of (2 - state) OR (state - 2) tests inequality.
 pub unsafe fn get_bits_77c_8003eb30(this: usize) -> u32 {
     let shell_actor = HudShellActor::at(this);
-    let delta = shell_actor.unk_77c().wrapping_sub(2);
-    ((delta >> 30) & 1) as u32
+    (shell_actor.unk_77c() != 2) as u32
 }
 
 /// Answers whether state `2` carries bit 3 of the `+0x4` word.
@@ -24955,7 +24952,7 @@ pub unsafe fn destroy_daikonbou_actor_8003d410(this: usize, arg: u32) -> u32 {
         platform::call2(FN_80169D20_E265, p32(this + 0x544), 0xFFFF_FFFF);
         platform::call2(FN_80069060_E265, p32(this + 0x524), 0xFFFF_FFFF);
         platform::call2(FN_80095130_E265, p32(this), 0);
-        if (arg as i32) >= 0 {
+        if (arg as i32) > 0 {
             platform::call1(FN_80162920_E265, p32(this));
         }
     }
@@ -29125,7 +29122,7 @@ pub unsafe fn register_jimen_collision_areas_800308d0(this: usize) {
 ///   kind byte.
 ///
 /// # Returns
-/// `1`.
+/// The last call result, or the indexed actor base used for the cooldown store.
 ///
 /// # Side effects
 /// Up to one virtual reaction and one `s16` cooldown write.
@@ -29140,8 +29137,9 @@ pub unsafe fn register_jimen_collision_areas_800308d0(this: usize) {
 pub unsafe fn arm_contact_cooldown_reply_8002f870(this: usize, _unused: u32, contact: usize) -> u32 {
     let collision = DCc::at(contact);
     let other = collision.owner() as usize;
-    if platform::call2(FN_800971F0_B267, p32(this), p32(other)) == 0 {
-        platform::call2(vtable_method(this, 0x60, 0x220), p32(this), p32(other));
+    let mut result = platform::call2(FN_800971F0_B267, p32(this), p32(other));
+    if result == 0 {
+        result = platform::call2(vtable_method(this, 0x60, 0x220), p32(this), p32(other));
 
         if collision.unk_2d() == 10 {
             let name = platform::call1(
@@ -29151,12 +29149,13 @@ pub unsafe fn arm_contact_cooldown_reply_8002f870(this: usize, _unused: u32, con
             // observed: `extsb` then `rlwinm 1,0,30`, i.e. a sign-extended
             // byte doubled with bit 31 cleared.
             let index = ((platform::read_u8(name) as i8 as i32 as u32) << 1) & 0xFFFF_FFFE;
-            let slot = this.wrapping_add(index as usize).wrapping_add(0x504);
+            result = p32(this).wrapping_add(index);
+            let slot = result.wrapping_add(0x504) as usize;
             let slot_fields = UirHudSlot2::at(slot);
             slot_fields.set_unk_0(0x1C);
         }
     }
-    1
+    result
 }
 
 /// Damage reply: latch `+0x760`, submit `Wm_en_hit`, spawn the contact effect

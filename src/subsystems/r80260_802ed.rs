@@ -8673,10 +8673,9 @@ pub unsafe fn run_builder_chain_8027a030(
 /// meaning is inferred from the scan shape.
 pub unsafe fn scan_records_and_callback_80282d90(this: u32, arg2: u32, arg3: u32) {
     let obj80282d90 = Obj80282d90::at(this as usize);
-    let count = obj80282d90.count();
     let mut found = false;
     let mut index = 0u32;
-    while index < count {
+    while (index as i32) < obj80282d90.count() as i32 {
         let record = this.wrapping_add(index.wrapping_mul(0x10));
         let ptr = Obj80282d90Entry::at(record as usize).unk_c();
         if ptr != 0 && platform::call3(0x8026_24A0, ptr, arg2, arg3) != 0 {
@@ -8690,13 +8689,11 @@ pub unsafe fn scan_records_and_callback_80282d90(this: u32, arg2: u32, arg3: u32
     }
 
     if obj80282d90.unk_9e() != 0 {
-        let outer = obj80282d90.count();
-        let inner = obj80282d90.unk_90();
         let mut row = 0u32;
-        while row < outer {
+        while (row as i32) < obj80282d90.count() as i32 {
             let record = this.wrapping_add(row.wrapping_mul(0x10));
             let mut column = 0u32;
-            while column < inner {
+            while (column as i32) < obj80282d90.unk_90() as i32 {
                 let ptr = read_u32((record as usize).wrapping_add(column as usize * 4) + 0x0C);
                 if ptr != 0 {
                     let value = read_u32(ptr as usize);
@@ -16574,32 +16571,30 @@ pub unsafe fn forward_to_egg_video_get_tick_per_v_retrace_802bacf0(this: usize) 
     platform::call1(0x802B_BFA0, this as u32)
 }
 
-/// Advances the `2`-state counter and recomputes the fade byte at `+0x13`.
+/// Starts a fade from state 0 and resets the counter.
 ///
 /// # Original (untabled)
 /// - `0x802BB150..0x802BB174` (0x28 bytes); no `functions.tsv` row.
 /// - observed: `lwz r0,0x4(r3)`, `cntlzw`, `rlwinm. r5,r0,27,5,31` (a
-///   `cntlzw != 0 && != 32` test), on true `stw 2,+0x4` / `sth 0,+0xC`, then
+///   `cntlzw == 32` test), on true `stw 2,+0x4` / `sth 0,+0xC`, then
 ///   `mr r3,r5` - the caller's `r5` is the result.
 ///
 /// # Returns
-/// The shifted flag `((cntlzw(+0x04) & 0x1F) << 27)`.
+/// One if the fade started, zero otherwise.
 ///
 /// # Confidence
-/// high - the `cntlzw`/`rlwinm` pair and both stores are literal; the returned
-/// word is the flag rotated into bit 27, not `0`/`1`.
+/// high - the `cntlzw`/`rlwinm` pair and both stores are literal.
 pub unsafe fn start_fade_in_802bb150(this: usize) -> u32 {
     let obj802bb150 = Obj802bb150::at(this);
-    let word = obj802bb150.state();
-    let zeros = (!word).leading_zeros();
-    if zeros != 0 && zeros != 32 {
+    let start = obj802bb150.state() == 0;
+    if start {
         obj802bb150.set_state(2);
         obj802bb150.set_counter(0);
     }
-    (zeros & 0x1F) << 27
+    start as u32
 }
 
-/// Advances the `3`-state counter and recomputes the fade byte at `+0x13`.
+/// Starts a fade from state 1 and resets the counter.
 ///
 /// # Original (untabled)
 /// - `0x802BB180..0x802BB1A8` (0x2C bytes); no `functions.tsv` row.
@@ -16607,19 +16602,18 @@ pub unsafe fn start_fade_in_802bb150(this: usize) -> u32 {
 ///   written on the true arm is `3`.
 ///
 /// # Returns
-/// The shifted flag `((cntlzw(+0x04 - 1) & 0x1F) << 27)`.
+/// One if the fade started, zero otherwise.
 ///
 /// # Confidence
 /// high - the `addi -1`, the `cntlzw`/`rlwinm` pair and both stores are literal.
 pub unsafe fn start_fade_out_802bb180(this: usize) -> u32 {
     let obj802bb150 = Obj802bb150::at(this);
-    let word = obj802bb150.state().wrapping_sub(1);
-    let zeros = (!word).leading_zeros();
-    if zeros != 0 && zeros != 32 {
+    let start = obj802bb150.state() == 1;
+    if start {
         obj802bb150.set_state(3);
         obj802bb150.set_counter(0);
     }
-    (zeros & 0x1F) << 27
+    start as u32
 }
 
 /// Steps the four-state fade machine on `+0x04` and updates `+0x0C` / `+0x13`.
@@ -16651,26 +16645,28 @@ pub unsafe fn step_fade_state_802bb1b0(this: usize) -> u32 {
             let span = obj802bb150.unk_a() as u32;
             obj802bb150.set_counter((count + 1) as u16);
             let mut value = count;
-            if count <= span {
+            if count > span {
                 flag = (obj802bb150.unk_8() & 1) as u32;
                 obj802bb150.set_state(1);
                 value = span;
             }
-            let q = (((value << 8) & 0x00FF_FF00) - (value & 0xFFFF)) / span;
+            let q = (value * 255).checked_div(span).unwrap_or(0);
             obj802bb150.set_unk_13((255 - q) as u8);
         }
         3 => {
             let count = obj802bb150.counter() as u32;
             let span = obj802bb150.unk_a() as u32;
             obj802bb150.set_counter((count + 1) as u16);
-            let value = if count > span {
+            let value = if count <= span {
                 count
             } else {
-                flag = ((obj802bb150.unk_8() >> 1) & 1) as u32;
-                obj802bb150.set_state(0);
+                if count > span + 1 {
+                    flag = ((obj802bb150.unk_8() >> 1) & 1) as u32;
+                    obj802bb150.set_state(0);
+                }
                 span
             };
-            let q = (((value << 8) & 0x00FF_FF00) - (value & 0xFFFF)) / span;
+            let q = (value * 255).checked_div(span).unwrap_or(0);
             obj802bb150.set_unk_13(q as u8);
         }
         _ => {}

@@ -17666,7 +17666,7 @@ pub unsafe fn write_value_801850d0(text_box: usize, index: u32, source: usize) {
 /// # Arguments
 /// * `text_box` - pane owning the table.
 /// * `index` - packed entry index; the original adds
-///   `(index & 0x7FFF_FFFC) >> 1` and `index & 3`.
+///   `(index >> 1) & 0x7FFF_FFFC` and `index & 3`.
 ///
 /// # Returns
 /// The byte at `+0xD8 + offset`.
@@ -17677,7 +17677,7 @@ pub unsafe fn write_value_801850d0(text_box: usize, index: u32, source: usize) {
 /// # Confidence
 /// high - two `rlwinm` masks, one add and one byte load.
 pub unsafe fn get_byte_d8_80185110(text_box: usize, index: u32) -> u8 {
-    let offset = (((index & 0x7FFF_FFFC) >> 1) + (index & 3)) as usize;
+    let offset = (((index >> 1) & 0x7FFF_FFFC) + (index & 3)) as usize;
     read_u8(text_box + 0xD8 + offset)
 }
 
@@ -17702,7 +17702,7 @@ pub unsafe fn get_byte_d8_80185110(text_box: usize, index: u32) -> u8 {
 /// # Confidence
 /// high - same index decode as the reader, one byte store.
 pub unsafe fn write_value_80185130(text_box: usize, index: u32, value: u32) {
-    let offset = (((index & 0x7FFF_FFFC) >> 1) + (index & 3)) as usize;
+    let offset = (((index >> 1) & 0x7FFF_FFFC) + (index & 3)) as usize;
     write_u8(text_box + 0xD8 + offset, value as u8);
 }
 
