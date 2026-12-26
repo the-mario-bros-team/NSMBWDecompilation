@@ -8705,7 +8705,7 @@ pub unsafe fn d_wm_map_model_is_switch_anim_stop(param_1: u32) -> u32 {
 /// medium - the guards and the three comparisons are literal; the `ldexpf`
 /// prologue is the dead `f31` save.
 pub unsafe fn d_wm_map_model_is_stop_clr_anm(param_1: usize, param_2: u32) -> u32 {
-    if platform::call1(FN_80166320, (param_1 + 0x70) as u32) != 0 {
+    if platform::call2(FN_80166320, (param_1 + 0x70) as u32, param_2) != 0 {
         return 1;
     }
     let current = call_u32x2_f32_ret(FN_80166300, (param_1 + 0x70) as u32, param_2) as f64;
@@ -21606,7 +21606,8 @@ pub unsafe fn hash_c9475735_6_f10_dd92(param_1: u32, param_2: i32, param_3: u32)
         let mut counter = d_wm_enemy.unk_6bc() as i32;
         if counter > 0 {
             platform::call1(vt_slot_g(param_1, 0x80), param_1);
-            counter -= 1;
+            // observed 0x800F840C: the counter is read again after the call.
+            counter = d_wm_enemy.unk_6bc() as i32 - 1;
             d_wm_enemy.set_unk_6bc(counter as u32);
         }
         if d_wm_enemy.unk_6b6() != 0 || counter == 0 {

@@ -625,7 +625,7 @@ pub unsafe fn call_8076da10_and_set_unk_33c_8076d8e0(this: usize, index: u32) {
 ///
 /// # Confidence
 /// high - the same call sequence as [`da_wm_surrender_create_model`], with the six clip names
-/// read out of the relocated pointer table and `0x807CF1A0` a six-byte zero run.
+/// read out of the relocated pointer table and `0x807CF1A0` a six-word table.
 pub unsafe fn da_wm_koopa_jr_create_model(this: usize) {
     let koopa_jr = DaWmKoopaJr::at(this);
     // unknown: 0x800690C0 builds the BRRES accessor; G_GAME_HEAP is the arena
@@ -678,9 +678,10 @@ pub unsafe fn da_wm_koopa_jr_create_model(this: usize) {
             this + 0x188,
             0
         );
-        // observed: the six bytes at 0x807CF1A0 are all zero.
+        // observed: 0x807CF1A0 holds six words (0, 0, 1, 1, 1, 1); `lwz` with
+        // stride 4, then `stb` of the low byte.
         WmByteCell::at(this + DaWmKoopaJr::OFFSET_UNK_21C + slot * 0x38).set_value(
-            platform::read_u8(crate::platform::rel(TBL_807CF1A0) + slot),
+            platform::read_u32(crate::platform::rel(TBL_807CF1A0) + slot * 4) as u8,
         );
         // observed: 0x807CF230 is 0.0f.
         call_f32_u32(BANM_SET_RATE, platform::read_f32(crate::platform::rel(0x807C_F230)), record as u32);

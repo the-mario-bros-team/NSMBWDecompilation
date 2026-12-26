@@ -2596,7 +2596,7 @@ pub unsafe fn da_yoshi_set_cloud_state_crouch(param_1: usize) {
 /// # Confidence
 /// high - both calls are literal.
 pub unsafe fn da_yoshi_initialize_state_funsui(param_1: usize) {
-    platform::call0(W95_FUN_8004A400);
+    platform::call1(W95_FUN_8004A400, param_1 as u32);
     platform::call2(FUN_80056C70, param_1 as u32, 0x91);
 }
 

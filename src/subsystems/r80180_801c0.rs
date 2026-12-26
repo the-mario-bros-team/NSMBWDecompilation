@@ -2145,7 +2145,7 @@ pub unsafe fn init_record_pools_801a2ea0() {
 /// formatted buffer is host-managed instead of the original's `stwux` stack
 /// area, and the two record methods' field names are inferred.
 pub unsafe fn call_lane_p95_formatted_record_8018ceb0(this: u32, arg4: u32, arg5: u32) -> f32 {
-    lane_p95_formatted_record(0x802E_15DC, 0x8018_DA40, 0x8037_8060, this, arg4, arg5)
+    lane_p95_formatted_record(0x802E_15DC, 0x8018_DA40, 0x8037_8060, 0x8032_C938, this, arg4, arg5)
 }
 
 // ---------------------------------------------------------------------------
@@ -2163,7 +2163,7 @@ pub unsafe fn call_lane_p95_formatted_record_8018ceb0(this: u32, arg4: u32, arg5
 /// - Table: none - no data word names the address; `work/phase15/deferred/d06.tsv`
 ///   lists it as a deferred start, and the preceding word is zero.
 /// - Observed: identical shape to `0x8018CEB0`; the buffer comes from
-///   `[0x80378068]` (or `stwux` of `[0x8032C938]` = `0x100` bytes);
+///   `[0x80378068]` (or `stwux` of `[0x8032C93C]` = `0x100` bytes);
 ///   `bl 0x802E4390(buffer, 0x100, arg4, arg5)`; the `this[0x00..0x60)` copy;
 ///   `bl 0x80190420(copy, buffer, length)`; `0x80189E60`/`0x80189E50` read
 ///   `+0x30`/`+0x2C`; `0x80189E00` commits them; `0x80188D90(copy,0)`.
@@ -2181,7 +2181,7 @@ pub unsafe fn call_lane_p95_formatted_record_8018ceb0(this: u32, arg4: u32, arg5
 /// helper addresses and the buffer slot differ, and the buffer placement has
 /// the same host-managed fallback.
 pub unsafe fn call_lane_p95_formatted_record_8018f870(this: u32, arg4: u32, arg5: u32) -> f32 {
-    lane_p95_formatted_record(0x802E_4390, 0x8019_0420, 0x8037_8068, this, arg4, arg5)
+    lane_p95_formatted_record(0x802E_4390, 0x8019_0420, 0x8037_8068, 0x8032_C93C, this, arg4, arg5)
 }
 
 /// Shared body of `0x8018CEB0`/`0x8018F870`.
@@ -2189,6 +2189,7 @@ unsafe fn lane_p95_formatted_record(
     formatter: usize,
     update: usize,
     buffer_slot: usize,
+    size_slot: usize,
     this: u32,
     arg4: u32,
     arg5: u32,
@@ -2200,7 +2201,7 @@ unsafe fn lane_p95_formatted_record(
     } else {
         scratch.as_ptr() as u32
     };
-    let size = read_u32(0x8032_C938);
+    let size = read_u32(size_slot);
     let length = platform::guest_fn!(formatter, fn(u32, u32, u32, u32) -> u32)(
         buffer, size, arg4, arg5,
     );

@@ -128,6 +128,8 @@ pub struct PaneQuad<'a> {
 pub(crate) struct CornerQuad {
     pub bounds: [[f32; 2]; 2],
     pub uv: [[f32; 2]; 4],
+    /// Texture coordinates 1 and up, if the material generates several.
+    pub more_uv: Vec<[[f32; 2]; 4]>,
     pub color: [[f32; 4]; 4],
     pub depth: f32,
 }
@@ -308,6 +310,7 @@ impl Output {
             CornerQuad {
                 bounds: quad.bounds,
                 uv: QUAD_CORNERS.map(|[x, y]| [quad.uv[x][0], quad.uv[y][1]]),
+                more_uv: Vec::new(),
                 color: [quad.color; 4],
                 depth: quad.depth,
             },
@@ -332,6 +335,12 @@ impl Output {
         }
         if !valid_bounds(quad.bounds)
             || !quad.uv.iter().flatten().all(|v| v.is_finite())
+            || !quad
+                .more_uv
+                .as_flattened()
+                .iter()
+                .flatten()
+                .all(|v| v.is_finite())
             || !quad.color.iter().flatten().all(|v| (0.0..=1.0).contains(v))
             || !(0.0..=1.0).contains(&quad.depth)
             || !local_to_viewport.iter().flatten().all(|v| v.is_finite())
@@ -352,7 +361,7 @@ impl Output {
             let [x, y] = QUAD_CORNERS[i];
             let local_x = f64::from(quad.bounds[x][0]);
             let local_y = f64::from(quad.bounds[y][1]);
-            layout_vertex(
+            let mut vertex = layout_vertex(
                 [
                     pixel_to_clip(
                         viewport.to_pixel(0, a * local_x + b * local_y + tx),
@@ -366,7 +375,11 @@ impl Output {
                 quad.uv[i],
                 quad.color[i],
                 quad.depth,
-            )
+            );
+            for (tex, uv) in vertex.tex[1..].iter_mut().zip(&quad.more_uv) {
+                *tex = [uv[i][0], uv[i][1], 1.0];
+            }
+            vertex
         });
         if !vertices
             .iter()

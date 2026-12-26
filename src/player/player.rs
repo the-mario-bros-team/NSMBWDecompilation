@@ -11055,7 +11055,7 @@ pub unsafe fn d_ac_py_update_follow_effect(object: usize) {
 /// medium - the three vtable slots and the sound post are literal, but
 /// `0x8004DD00` is printed without its argument.
 pub unsafe fn d_ac_py_set_forced_damage(object: usize, arg2: u32, arg3: u32) -> u32 {
-    if call0_u32(FUN_8004DD00) == 0
+    if platform::call1(FUN_8004DD00, object as u32) == 0
         && crate::game::layouts::DaPlBase::at(object).powerup() == crate::game::layouts::DAcPy::at(object as usize).unk_14e0()
     {
         let vtable = platform::read_u32(object + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
@@ -12354,7 +12354,7 @@ pub unsafe fn d_ac_py_set_balloon_button_a(this: usize) -> u32 {
 /// medium - the guards and calls are literal; the camera/partner roles are
 /// inferred from the called helpers.
 pub unsafe fn d_ac_py_set_balloon_in_disp_out_by_yoshi(this: usize, mode: u32) -> u32 {
-    if call0_u32(W93_FUN_80050D80) == 0 {
+    if platform::call1(W93_FUN_80050D80, this as u32) == 0 {
         return 0;
     }
     if mode == 2 || mode == 0 {
@@ -20528,7 +20528,7 @@ pub unsafe fn d_ac_py_search_kinopio_near_player(actor: usize, out: usize) -> u3
             continue;
         }
         let other = platform::call1(W107_FUN_8005F900, index) as usize;
-        if other == 0 || other == actor || call0_u32(W107_FUN_80147B60) == 0 {
+        if other == 0 || other == actor || platform::call1(W107_FUN_80147B60, other as u32) == 0 {
             continue;
         }
         let dy = DBaseActor::at(other).pos().y() - crate::game::layouts::DBaseActor::at(actor as usize).pos().y();

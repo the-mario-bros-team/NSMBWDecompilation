@@ -9629,11 +9629,11 @@ pub unsafe fn m_pad_pad_additional_data_t_destroy(this: usize, count: i32) -> us
 ///
 /// # Arguments
 /// - `this`: entry being initialised.
-/// - `_arg2`, `_arg3`: register arguments the export never reads.
+/// - `arg2`, `arg3`: still in `r4`/`r5` at the call to `0x8016FE90`, which reads them.
 /// - `arg4`: forwarded to `0x8016F830`.
 ///
 /// # Side effects
-/// Calls `0x8016FE90()`, `0x8016F830(this, arg4)`, `0x80228DD0(this + 8, 0x14)`,
+/// Calls `0x8016FE90(this, arg2, arg3)`, `0x8016F830(this, arg4)`, `0x80228DD0(this + 8, 0x14)`,
 /// then sets `+0x14` and `+0x15` to `1`.
 ///
 /// # Safety
@@ -9642,9 +9642,9 @@ pub unsafe fn m_pad_pad_additional_data_t_destroy(this: usize, count: i32) -> us
 /// # Confidence
 /// high - all three calls, the buffer size and the two byte stores are
 /// literal.
-pub unsafe fn m_print_my_print_base_initialize(this: usize, _arg2: u32, _arg3: u32, arg4: u32) {
+pub unsafe fn m_print_my_print_base_initialize(this: usize, arg2: u32, arg3: u32, arg4: u32) {
     let m_print_my_print_base_char = MPrintMyPrintBaseChar::at(this);
-    platform::call0(0x8016_FE90);
+    platform::call3(0x8016_FE90, this as u32, arg2, arg3);
     platform::call2(0x8016_F830, this as u32, arg4);
     platform::call2(0x8022_8DD0, (this + 8) as u32, 0x14);
     m_print_my_print_base_char.set_unk_14(1);

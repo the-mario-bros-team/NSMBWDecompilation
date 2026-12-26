@@ -506,10 +506,12 @@ pub unsafe fn da_far_bg_get_model_base_pos_x(speed: f64, object: usize, cell: i3
 /// but the extents' role as screen coverage is inferred.
 pub unsafe fn da_far_bg_get_model_num_xy(_object: usize, columns: usize, rows: usize) -> u32 {
     let world = platform::read_u32(W89_SDA_58B0) as usize;
+    // observed 0x80117A44/0x80117A48: both spans are converted by `fctiwz`, which is
+    // signed, so a negative span keeps its two's-complement word.
     let mut width = ((DBg::at(world as usize).area_right() - DBg::at(world as usize).area_left())
-        / read_f32(W89_SDA_5388_WIDTH)) as u32;
+        / read_f32(W89_SDA_5388_WIDTH)) as i32 as u32;
     let mut depth = ((DBg::at(world as usize).area_top() - DBg::at(world as usize).area_bottom())
-        / read_f32(W89_SDA_5380_HEIGHT)) as u32;
+        / read_f32(W89_SDA_5380_HEIGHT)) as i32 as u32;
     if width == 0 {
         width = 1;
     }

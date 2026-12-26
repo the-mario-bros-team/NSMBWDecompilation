@@ -49,7 +49,9 @@ claims are released. Still held:
   `src/runtime/cpp.rs` `0x802D32A0`; and `src/bosses/wendy_tower.rs` `0x80C4B870`. Does not include
   `crates/native-hooks`. REL ownership candidates were reviewed; the remaining 29 have no unambiguous
   class evidence (24 shared module-head templates and five ambiguous functions), so they remain unassigned.
-- Claude (mothymoss), since 2026-12-23: offline Phase 4 native readers: `crates/game-files` (course, tileset, message and other game files, sound archive, fonts), `crates/gx/src/brres/` (skinning and all animation kinds), and `scripts/scenes/d.txt` and `e.txt`. Also since 2026-12-24: writing the state functions that have no body yet, and checking names and doc comments of `src/` against the listings.
+- Claude (mothy), since 2026-12-23: offline Phase 4 native readers: `crates/game-files` (course, tileset, message and other game files, sound archive, fonts), `crates/gx/src/brres/` (skinning and all animation kinds), and `scripts/scenes/d.txt` and `e.txt`. Also since 2026-12-24: writing the state functions that have no body yet, and checking names and doc comments of `src/` against the listings.
+  From 2026-12-26 also: listing checks of the open `audit-leftovers.md` items and of bodies no run can
+  reach (not the nested or wrong-return bodies), and version 10 `.brlyt`/`.brlan` in `gx::host_rlyt`.
 
 - Free-AI worker (FreeLLMAPI + Aider on Jett's PC, branch `free-ai`), since 2026-12-19: only the rows in `docs/free-ai/queue.tsv` (today: readability-only passes over the untabled `src/subsystems/` bodies), one function per commit, each checked by a `-Set` lockstep run; reaches `rust-guest-memory` only by a merge after a full gate. How it works: `docs/free-ai/PLAN.md`. If you claim `src/subsystems/`, the worker drops those rows on its next run.
 - Ryan's AI, since 2026-12-19: Phase 2 Scenes C lockstep sweep (`scripts/scenes/c.txt`: `mp-free`, `mp-coin`, `wm-2..wm-9` press scripts and any unheld failures found) and `README.md` progress refresh.
@@ -419,21 +421,40 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   candidates), repair `tools/add-prof.py`, re-profile the remaining 1.78 B interpreted instructions, and unlock
   conservative integer-only leaf dispatch for the 34.5 M FPU-off + IRQ-off skips.
 
-- **2026-12-25, Claude (mothymoss):** offline readers `brlyt.rs` and `brlan.rs` in `crates/game-files` for the
+- **2026-12-26, Claude (mothy):** `gx::host_rlyt` takes layout and animation version 10 (branch `team/rlyt11`).
+  On the game files all 79 version 10 layouts parse and resolve their materials (before the second pass: 66 and 41),
+  and all 328 animations parse (294) and apply to their layouts at a middle frame. New: `host_rlyt/program.rs`
+  (any direct TEV stages, several texture maps and coordinates, both default combiners), any texture rotation,
+  negative null-pane sizes, and clips with several materials, all TEV registers, and window materials. No default
+  route changed, and nothing was compared with the game's picture. Open: drawing text (drawing fails on a visible
+  text pane unless the caller says `omit_text`), indirect textures and the default combiner for two or more textures
+  (no game file uses them), and texture patterns on window materials. Check:
+  with `NSMBW_EXTRACT` set, `cargo test -p gx version_10 -- --ignored --nocapture`.
+- **2026-12-26, Claude (mothy), listing fixes landed:** about 37 bodies corrected against their listings (the open
+  `audit-leftovers.md` items and bodies no run reaches, plus a few proven by new lockstep scenes: `0x800A74C0`,
+  `0x800D1190`, `0x800EF9F0`). World 1-1 on a USA revision 2 copy (local test patches, not
+  committed) with these switched: all 98 RAM hashes equal to the unswitched run, 22 calls validated, 0 failed,
+  9 inconclusive; only 5 of them are reached there, so **most are checked by listing and type-check only**.
+  `cargo test -p gx` passed (154); on the game files 66 of 79 version 10 layouts parse, 41 resolve all materials,
+  294 of 328 animations parse. `0x800F02C0` (and its twin `0x800F0380`) set frame 0 instead of the last frame; fixed, `0x800F02C0`
+  now validates in the clear-2-6 scene, `0x800F0380` checked by listing only. Open: `0x80279CE0` passes its
+  arguments wrong and needs a new signature and adapter (`native-hooks`); `0x80C4B870` is fixed on
+  `desktop-unhooked-fixes`, not here.
+- **2026-12-25, Claude (mothy):** offline readers `brlyt.rs` and `brlan.rs` in `crates/game-files` for the
   2D screens and their animations, versions 8 and 10. `gx::host_rlyt` takes version 8 only: on a USA revision 2
   disc it reads none of the 94 layouts and 81 of the 448 animations; the new ones read them all, and every
   texture, pane, material and group name they hold leads somewhere. Not wired into the port, nothing drawn or
   compared with the game's rendering. TEV stages stay packed. Nearly every file type on that disc now has a
   native reader; `opening.bnr` only has the launcher's own small player (`crates/launcher/src/banner.rs`).
-- **2026-12-25, Claude (mothymoss), full 1-1 gate on USA revision 1** (at `dd3189ce`): 98/98 RAM hashes
+- **2026-12-25, Claude (mothy), full 1-1 gate on USA revision 1** (at `dd3189ce`): 98/98 RAM hashes
   equal the unswitched run of the same disc and seed, 13,216,293,875 instructions in both, 36,162 bodies
   switched, 617,133 calls validated. The only failing body is `0x801EEC10` (105 calls), the known checker
   artifact. The extraction had no `bca.bin`, so the run used a local change that answers that disc read.
-- **2026-12-25, Claude (mothymoss), evening:** 25 more switched addresses passed lockstep in new scenes
+- **2026-12-25, Claude (mothy), evening:** 25 more switched addresses passed lockstep in new scenes
   aimed at pieces no run had reached (ice, ghost house, HOME menu, file copy, player select, world maps),
   with their fixes pushed. 1-1 with them switched: RAM hashes equal, 43 validated, 0 failed (USA revision 2
   with local corrections, as below). `0x80C4B870` still fails in 4-24.
-- **2026-12-25, Claude (mothymoss):** fixes for 62 switched addresses that passed lockstep in the Super
+- **2026-12-25, Claude (mothy):** fixes for 62 switched addresses that passed lockstep in the Super
   Guide recordings (`--course w-l:guide`) with no failure. 1-1 with the 62 switched: RAM hashes equal to
   the plain run, 48 validated, 0 failed. Run on a USA revision 2 disc, which needs local corrections for
   the BCA read and for `d_basesNP` REL offsets; not run on revision 1. Some had only one to three calls.
@@ -444,16 +465,16 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   wait inside an OS call stay original in direct mode (`TaskManager::WaitTask` held the frame until memory ran out);
   the first fixes for bodies calling bodies; `scripts/play-package`, which builds the game on first start. Nesting is
   still off by default and doesn't get through the boot yet. Free to take: everything in that file's "How to go on".
-- **2026-12-24, Claude (mothymoss):** two offline readers in `crates/game-files`: `tpl.rs` (`.tpl`
+- **2026-12-24, Claude (mothy):** two offline readers in `crates/game-files`: `tpl.rs` (`.tpl`
   textures) and `rel.rs` (the code modules, read only, no loading or patching). Checked against every such
   file of a USA revision 2 disc; not compared with the game's rendering and not wired into the port.
   That disc has one REL24 fewer in `d_basesNP` than `docs/REL2ELF.md` states (198,455 in all, not 198,456).
-- **2026-12-24, Claude (mothymoss):** 45 state functions and their helpers that had no body are now in
+- **2026-12-24, Claude (mothy):** 45 state functions and their helpers that had no body are now in
   `src/` (not registered in `crates/native-hooks`, never run; two readings against the listings). 212 doc
   comments corrected. Fixes pushed today passed `-Set` lockstep on a USA revision 2 disc only, so they still
   need the revision 1 gate. Not pushed: fixes no run has reached.
 
-- **2026-12-24, Claude (mothymoss), running the port on a USA revision 2 disc (for the `hle-os` /
+- **2026-12-24, Claude (mothy), running the port on a USA revision 2 disc (for the `hle-os` /
   `native-hooks` holder):** REL bodies are installed at revision 1 offsets with no translation. On revision 2
   `d_basesNP` text is 0x30 shorter (one function at offset `0x3D2C0`), so in a seeded 1-1 run 101 bodies
   behind it failed lockstep (318 calls), none for another reason found; no `main.dol` body failed, and the
@@ -463,7 +484,7 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   stops at boot, because the disc BCA read answers with a drive error. `0x80161390` and `0x800B2F00`
   are registered `Void` although they return a float.
 
-- **2026-12-24, Claude (mothymoss):** pushed, checked offline only (no replay): the `disasm-ppc.js` dot
+- **2026-12-24, Claude (mothy):** pushed, checked offline only (no replay): the `disasm-ppc.js` dot
   fix, scene lists `scripts/scenes/e.txt` and `d.txt` (never run), readers `crates/game-files` and
   `crates/gx/src/brres/` (unit tests; not wired in), and doc comment corrections. This PC has a USA
   revision 2 disc, so the 1-1 gate cannot run here. Listing-proven fixes held back until someone can gate
