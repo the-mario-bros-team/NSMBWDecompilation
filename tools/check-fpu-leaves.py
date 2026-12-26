@@ -1,13 +1,11 @@
-"""Audit the reviewed E1 integer leaves. Usage: check-fpu-leaves.py main.elf ram.bin MAP.txt [prof.txt]
-
-MAP.txt is the address/name map used by analyze-prof.py. The optional F counts
-rank the reviewed set only. Inspect Rust implementations manually before adding
-addresses: an integer adapter alone says nothing about a body's guest calls.
+"""Find E1 integer leaves from main.elf, linked ram.bin and MAP.txt.
+Optionally rank by prof.txt. Verify the checked-in table or regenerate with --write.
 """
 
 import argparse
 import re
 import struct
+from functools import cache
 from itertools import pairwise
 from pathlib import Path
 
@@ -44,27 +42,364 @@ def executable(elf):
             yield va, elf[pos : pos + size]
 
 
-def check_code(code):
-    # Scan even unreachable words. Only zero alignment after a final blr is padding.
+# Only integer arithmetic, integer loads/stores, and branches proved local.
+# Opcode 31 also contains FP, system and cache instructions. Admit individual XOs.
+INTEGER_XO = {
+    0,
+    8,
+    10,
+    11,
+    19,
+    23,
+    24,
+    26,
+    28,
+    32,
+    40,
+    55,
+    60,
+    75,
+    87,
+    104,
+    119,
+    124,
+    136,
+    138,
+    144,
+    151,
+    183,
+    200,
+    202,
+    215,
+    232,
+    234,
+    235,
+    247,
+    266,
+    279,
+    284,
+    311,
+    316,
+    343,
+    375,
+    407,
+    412,
+    439,
+    444,
+    459,
+    476,
+    491,
+    536,
+    792,
+    824,
+    922,
+    954,
+}
+INTEGER_OP = {7, 8, 10, 11, 12, 13, 14, 15, 20, 21, 23, *range(24, 30), *range(32, 48)}
+
+
+def check_code(pc, code):
+    """Return direct callees. Reject unknown control flow, including padding targets."""
     words = list(struct.unpack(f">{len(code) // 4}I", code))
     while words and words[-1] == 0:
         words.pop()
-    if not words or words[-1] != 0x4E800020:
-        raise ValueError("missing final blr")
+    if not words or (words[-1] != 0x4E800020 and words[-1] & 0xFC000003 != 0x48000000):
+        raise ValueError("missing final return or tail branch")
+    calls = set()
     for i, w in enumerate(words):
         op = w >> 26
-        if op in {7, 10, 11, 13, 14, 15, 21, 32, 36, 37, 39, 44}:
+        if op in INTEGER_OP or (op == 31 and (w >> 1) & 1023 in INTEGER_XO):
             continue
-        # lwzx, subf, mulhw, neg, nor, add, sthx, or, srawi. No SPR/MSR or FP.
-        if op == 31 and ((w >> 1) & 1023) in {23, 40, 75, 104, 124, 266, 407, 444, 824}:
+        if w & 0xFC00FFFF == 0x4C000020:  # bclr, no link
             continue
-        if w in (0x4E800020, 0x4D820020):  # blr, beqlr
+        if w & 0xFC1FFFFF == 0x7C0903A6:  # mtctr for counted loops, never bctr
             continue
-        if op == 16 and w & 3 == 0:  # relative bc without link, within this leaf
-            delta = ((w & 0xFFFC) ^ 0x8000) - 0x8000
-            if 0 <= i + delta // 4 < len(words):
+        if op in (16, 18) and not w & 2:
+            sign = 1 << (15 if op == 16 else 25)
+            delta = ((w & (2 * sign - 4)) ^ sign) - sign
+            target = i + delta // 4
+            if (
+                not w & 1
+                and 0 <= target < len(words)
+                and target != i
+                and i != len(words) - 1
+            ):
                 continue
+            if (
+                op == 18
+                and not 0 <= target < len(words)
+                and (not w & 1 or pc == 0x800046B4)
+            ):
+                calls.add(pc + target * 4)
+                continue
+        # The reviewed memset wrapper saves/restores LR around __fill_mem.
+        if pc == 0x800046B4 and w in (0x7C0802A6, 0x7C0803A6):
+            continue
         raise ValueError(f"unapproved instruction at +{4 * i:#x}")
+    return calls
+
+
+def rel_sections(ram):
+    """Read the linked E1 section tables, as resolve_rel_address_in_memory does."""
+
+    def word(addr):
+        if not 0x80000000 <= addr <= 0x80000000 + len(ram) - 4 or addr % 4:
+            raise ValueError("invalid module pointer")
+        return struct.unpack_from(">I", ram, addr - 0x80000000)[0]
+
+    sections = {}
+    prev, header = 0, word(0x800030C8)
+    while header:
+        module = word(header)
+        if module in sections or word(header + 8) != prev or word(header + 12) < 2:
+            raise ValueError("invalid module chain")
+        text = word(header + 16) + 8
+        base, size = word(text) & ~1, word(text + 4)
+        if not word(text) & 1 or not size or size % 4:
+            raise ValueError("invalid REL text")
+        word(base)
+        word(base + size - 4)
+        sections[module] = base, base + size
+        prev, header = header, word(header + 4)
+    return sections
+
+
+# The generated integer view methods have one-line bodies. Check the actual
+# type and accessor together: unk_0, for example, can be either f32 or u32.
+@cache
+def accessors():
+    views = set()
+    source = (ROOT.parent / "src/game/layouts.rs").read_text(encoding="utf-8")
+    for name, block in re.findall(r"(?ms)^impl (\w+) \{(.*?)^}", source):
+        for method, line in re.findall(r"fn (\w+)([^\n]+)", block):
+            if re.search(
+                r"platform::(?:read|write)_[iu](?:8|16|32|64)\(", line
+            ) and not re.search(r"f32|f64|call|guest_fn", line):
+                views.add((name, method))
+    return views, {name for name, _ in views}
+
+
+@cache
+def functions(module):
+    path = ROOT.parent.joinpath("src", *module.split("::"))
+    file = path.with_suffix(".rs")
+    if not file.exists():
+        file = path / "mod.rs"
+    if not file.exists():
+        return {}
+    text = re.sub(r"//[^\n]*", "", file.read_text(encoding="utf-8"))
+    result = {}
+    for m in re.finditer(
+        r"(?m)^(?:#\[inline\]\s*)?(?:pub(?:\([^)]*\))? )?(?:const |unsafe )*fn (\w+)\([^{};]*\{",
+        text,
+    ):
+        depth = 1
+        for brace in re.compile("[{}]").finditer(text, m.end()):
+            depth += 1 if brace[0] == "{" else -1
+            if not depth:
+                name = m[1]
+                result[name] = (
+                    text[m.start() : brace.end()] if name not in result else ""
+                )
+                break
+    return result
+
+
+def rust_integer(path, depth=0):
+    """Restrict Rust to integer helpers, guest memory and checked layout accessors."""
+    module, _, name = path.rpartition("::")
+    source = functions(module).get(name, "")
+    if (
+        not source
+        or depth > 2
+        or re.search(
+            r"\bf(?:32|64)\b|\bfprs?\b|\b(?:asm|unsafe)\s*\{|/\*|\w+\s*!\s*[({[]|\d+\.\d+|"
+            r"\bwhile\s+true|\bas\s+\*|\b(?:while|loop)\b[^{]*\{\s*\}|"
+            r"\b(?:call\w*|guest_\w+|transmute)\b|::\s*<|[)\]]\s*\(",
+            source,
+        )
+    ):
+        return False
+    body = source.partition("{")[2]
+    # Only accept a view method if its receiver is known, not just its name.
+    views = dict(re.findall(r"let\s+(\w+)\s*=\s*(?:\w+::)*(\w+)::at\(", body))
+    for m in re.finditer(r"\b(\w+)\s*\(", body):
+        fn = m[1]
+        if fn in {"if", "while", "match", "return", "as", "in"}:
+            continue
+        prefix = body[: m.start()].rstrip()
+        if fn == "at":
+            view = re.search(r"(\w+)::$", prefix)
+            if view and view[1] in accessors()[1]:
+                continue
+            return False
+        if prefix.endswith("."):
+            if re.fullmatch(
+                r"wrapping_(?:add|sub|mul|neg|shl|shr)|leading_zeros|trailing_zeros|rotate_(?:left|right)|clamp|min|max|checked_rem|unwrap_or|count_ones",
+                fn,
+            ):
+                continue
+            receiver = re.search(r"(\w+)::at\([^();]*\)\s*\.$|(\w+)\s*\.$", prefix)
+            if (
+                receiver
+                and (receiver[1] or views.get(receiver[2]), fn) in accessors()[0]
+            ):
+                continue
+            return False
+        if re.fullmatch(r"(?:read|write)_[ui](?:8|16|32|64)|rel", fn) and (
+            not prefix.endswith("::") or prefix.endswith("platform::")
+        ):
+            continue
+        if fn == "from" and re.search(r"\b[ui](?:8|16|32|64|size)::$", prefix):
+            continue
+        if prefix.endswith("::") or not rust_integer(module + "::" + fn, depth + 1):
+            return False
+    return True
+
+
+def hooks_at(sections):
+    hooks = ROOT / "native-hooks/src"
+    source = (hooks / "lib.rs").read_text(encoding="utf-8")
+    denied = SLEEPERS.copy()
+    for name in ("EXCLUDED", "DIRECT_ORIGINAL", "WRONG_RETURN"):
+        denied.update(addresses(source, name))
+    gated = addresses(source, "GATED")
+    entries = {}
+    # The two reviewed nonstandard ABIs return a pair via r4 or read a
+    # ninth integer argument from the stack. Never infer a hand ABI by PC.
+    hand = {
+        "bg_get_bg_check_buff": ("Pair", "stage::bg::bg_unit_cell_pair"),
+        "d_rot_shake_init": ("Void", "engine::display::d_rot_shake_init_800df860"),
+    }
+    for addr, fn, kind in re.findall(r"\((0x\w+), (\w+), HandKind::(\w+)\)", source):
+        pc = int(addr, 16)
+        entries[pc] = None
+        if fn not in hand or pc in denied or pc not in gated:
+            continue
+        expected, path = hand[fn]
+        body = (
+            source.split(f"fn {fn}(", 1)[1].split(") -> u32 {", 1)[1].split("\n}", 1)[0]
+        )
+        calls = set(re.findall(r"([\w:]+)\(", body))
+        allowed = {
+            "nsmbw::platform::with_guest_runtime",
+            "nsmbw::" + path,
+            "hle_os::set_native_r4",
+            "nsmbw::platform::read_u16",
+            "wrapping_add",
+        }
+        if (
+            kind == expected
+            and "nsmbw::" + path in calls
+            and calls <= allowed
+            and not re.search("fprs|f32|f64|unsafe|!", body)
+        ):
+            entries[pc] = 0, pc, path
+    for file in sorted(hooks.glob("generated*.rs")):
+        text = file.read_text(encoding="utf-8")
+        adapters = dict(
+            re.findall(r"fn (n_\w+)\([^{}]*\) -> u32 \{(.*?)\n}", text, re.DOTALL)
+        )
+        for addr, module, offset, adapter, kind in re.findall(
+            r"\((0x\w+), (?:(\d+), (0x\w+), )?(n_\w+), Kind::(\w+)\)", text
+        ):
+            placeholder = int(addr, 16)
+            mid = int(module or 0)
+            off = int(offset, 16) if mid else placeholder
+            pc = sections[mid][0] + off if mid else off
+            rust = adapters.get(adapter, "").replace("let _ = (gprs, fprs);", "")
+            paths = re.findall(r"nsmbw::([\w:]+)\(", rust)
+            if (
+                pc in entries
+                or kind not in ("Void", "Word")
+                or placeholder in denied
+                or (
+                    not mid
+                    and file.stem == "generated_untabled"
+                    and placeholder not in gated
+                )
+                or len(paths) != 2
+                or paths[0] != "platform::with_guest_runtime"
+                or re.search(r"\bfprs\b|\bf(?:32|64)\b|unsafe|guest_fn", rust)
+            ):
+                entries[pc] = None
+            else:
+                entries[pc] = mid, off, paths[1]
+    return entries
+
+
+def analyze(args):
+    segments = list(executable(args.elf.read_bytes()))
+    ram = args.ram.read_bytes()
+    sections = rel_sections(ram)
+    entries = hooks_at(sections)
+    names = {}
+    for line in args.map.read_text(encoding="utf-8", errors="replace").splitlines():
+        if line.strip():
+            address, _, name = line.partition(" ")
+            names[int(address, 16)] = name
+    starts = sorted(names.keys() | entries.keys())
+    ends = dict(pairwise(starts))
+    # The final .init function abuts a string table, before the next symbol.
+    ends[0x800046B4] = 0x800046E4
+    leaves = {}
+    calls = {}
+    reasons = {}
+    for pc, entry in entries.items():
+        if not entry:
+            reasons[pc] = "excluded or unverified adapter"
+            continue
+        mid, _, path = entry
+        end = ends.get(pc, 0)
+        if pc % 4 or end % 4 or end <= pc:
+            reasons[pc] = "unknown extent"
+            continue
+        code = ram[pc - 0x80000000 : end - 0x80000000]
+        if mid:
+            if end > sections[mid][1] or pc not in names:
+                reasons[pc] = "unmapped REL"
+                continue
+        elif not any(
+            base <= pc < end <= base + len(data)
+            and data[pc - base : end - base] == code
+            for base, data in segments
+        ):
+            reasons[pc] = "outside ELF text or RAM mismatch"
+            continue
+        try:
+            targets = check_code(pc, code)
+        except ValueError as error:
+            reasons[pc] = str(error)
+            continue
+        if not rust_integer(path):
+            reasons[pc] = "unverified Rust"
+        elif targets:
+            calls[pc] = targets
+        else:
+            leaves[pc] = entry
+    # One level only. Cycles and unhooked or excluded callees fail closed.
+    shallow = {
+        pc: entries[pc]
+        for pc, targets in calls.items()
+        if targets <= leaves.keys() and (pc != 0x800046B4 or targets == {0x80004600})
+    }
+    return names, leaves, shallow, reasons
+
+
+def render(verified):
+    lines = [
+        "// Generated by tools/check-fpu-leaves.py --write for E1. REL keys are section 1 offsets."
+    ]
+    for mid in sorted({m for m, _, _ in verified.values()}):
+        label = f"REL_{mid}" if mid else "DOL"
+        offsets = sorted(off for m, off, _ in verified.values() if m == mid)
+        lines.extend(["#[rustfmt::skip]", f"pub(super) const {label}: &[u32] = &["])
+        for i in range(0, len(offsets), 8):
+            lines.append(
+                "    " + ", ".join(f"0x{x:08x}" for x in offsets[i : i + 8]) + ","
+            )
+        lines.append("];")
+    return "\n".join(lines) + "\n"
 
 
 def main():
@@ -72,65 +407,45 @@ def main():
     for name in ("elf", "ram", "map"):
         parser.add_argument(name, type=Path)
     parser.add_argument("profile", type=Path, nargs="?")
+    parser.add_argument("--write", action="store_true")
     args = parser.parse_args()
-    segments = list(executable(args.elf.read_bytes()))
-    ram = args.ram.read_bytes()
-    starts = sorted(
-        {
-            int(line.split()[0], 16)
-            for line in args.map.read_text(
-                encoding="utf-8", errors="replace"
-            ).splitlines()
-            if line.strip()
-        }
+    names, leaves, shallow, reasons = analyze(args)
+    verified = leaves | shallow
+    if {mid for mid, _, _ in verified.values()} != {
+        0,
+        1,
+        2,
+        3,
+        4,
+    } or SLEEPERS & verified.keys():
+        raise ValueError("incomplete or unsafe list")
+    print(
+        f"{len(leaves)} leaves + {len(shallow)} shallow, {sum(not m for m, _, _ in verified.values())} DOL"
     )
-    ends = dict(pairwise(starts))
-    leaves = addresses(
-        (ROOT / "hle-os/src/lib.rs").read_text(encoding="utf-8"), "INTEGER_LEAVES"
-    )
-    hooks = ROOT / "native-hooks/src"
-    source = (hooks / "lib.rs").read_text(encoding="utf-8")
-    denied = SLEEPERS.copy()
-    for name in ("EXCLUDED", "DIRECT_ORIGINAL", "WRONG_RETURN"):
-        denied.update(addresses(source, name))
-    if not leaves or leaves & denied:
-        raise ValueError(f"empty list or denied addresses: {leaves & denied}")
-    adapters = "\n".join(
-        (hooks / file).read_text(encoding="utf-8")
-        for file in ("generated.rs", "generated_untabled.rs")
-    )
-    counts = {}
     if args.profile:
+        counts = {}
         for line in args.profile.read_text().splitlines():
             if line.startswith("F "):
                 _, pc, count = line.split()
                 counts[int(pc, 16)] = int(count)
-    for pc in sorted(leaves, key=lambda a: (-counts.get(a, 0), a)):
-        end = ends[pc]
-        for base, data in segments:
-            if base <= pc < end <= base + len(data):
-                code = data[pc - base : end - base]
-                break
-        else:
-            raise ValueError(f"{pc:08x}: outside executable ELF segments")
-        if code != ram[pc - 0x80000000 : end - 0x80000000]:
-            raise ValueError(f"{pc:08x}: RAM mismatch")
-        try:
-            check_code(code)
-        except ValueError as error:
-            raise ValueError(f"{pc:08x}: {error}") from error
-        addr = f"0x{pc >> 16:04X}_{pc & 65535:04X}"
-        if not re.search(rf"\({addr}, n_{pc:08x}, Kind::(Void|Word)\)", adapters):
-            raise ValueError(f"{pc:08x}: no integer/void adapter")
-        adapter = adapters.split(f"fn n_{pc:08x}(", 1)[1].split("\n}", 1)[0]
-        body = adapter.split(") -> u32 {", 1)[1].replace("let _ = (gprs, fprs);", "")
-        if re.search(r"\bfprs\b|\bf(32|64)\b|unsafe", body):
-            raise ValueError(f"{pc:08x}: review adapter")
-        print(f"{pc:08x} OK" + (f"  F={counts.get(pc, 0)}" if args.profile else ""))
-    if args.profile:
+        for pc in sorted(counts, key=counts.get, reverse=True):
+            status = (
+                "leaf"
+                if pc in leaves
+                else "shallow"
+                if pc in shallow
+                else reasons.get(pc, "unverified callee or missing hook")
+            )
+            print(f"{pc:08x} {counts[pc]:9} {status} {names.get(pc, '?')}")
         print(
-            f"Listed skips: {sum(counts.get(a, 0) for a in leaves)} / {sum(counts.values())}"
+            f"Listed skips: {sum(counts.get(a, 0) for a in verified)} / {sum(counts.values())}"
         )
+    output = ROOT / "hle-os/src/fp_off.rs"
+    table = render(verified)
+    if args.write:
+        output.write_text(table, encoding="utf-8")
+    elif not output.exists() or output.read_text(encoding="utf-8") != table:
+        raise SystemExit("FP-off table is stale; review before running with --write")
 
 
 if __name__ == "__main__":

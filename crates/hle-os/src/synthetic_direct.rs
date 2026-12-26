@@ -162,3 +162,35 @@ fn integer_leaf_preserves_the_suspended_threads_fprs() {
         Some(([1, 0, 0, 2], Vec::new()))
     );
 }
+
+#[test]
+fn fp_off_rel_eligibility_follows_the_binding() {
+    unsafe fn stub(
+        _: &mut (dyn GuestRuntime + 'static),
+        _: &[u32; 32],
+        _: &[[f64; 2]; 32],
+    ) -> u32 {
+        7
+    }
+    let fixture = DiscFixture::new();
+    let mut system = direct(&fixture, "direct-rel-leaf", stub);
+    system.direct.integer_leaves = true;
+    let at = RelAddress {
+        module: 1,
+        section: 1,
+        offset: 0x70,
+    };
+    system.register_native_kind(at, BODY, stub, 0);
+    assert!(!system.direct.needs_fpu_restore(BODY, 0));
+    assert!(system.direct.needs_fpu_restore(BODY, MSR_EE));
+    system.register_native_kind(RelAddress { module: 2, ..at }, BODY, stub, 0);
+    assert!(system.direct.needs_fpu_restore(BODY, 0));
+    system.register_native_kind(RelAddress { section: 2, ..at }, BODY, stub, 0);
+    assert!(system.direct.needs_fpu_restore(BODY, 0));
+    system.register_native_kind(at, BODY, stub, 2);
+    assert!(system.direct.needs_fpu_restore(BODY, 0));
+    system.register_native_kind(at, STORE_SP, stub, 1);
+    assert!(!system.direct.needs_fpu_restore(STORE_SP, 0));
+    system.register_native(STORE_SP, stub);
+    assert!(system.direct.needs_fpu_restore(STORE_SP, 0));
+}
