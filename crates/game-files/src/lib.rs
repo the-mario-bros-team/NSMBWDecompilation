@@ -2,6 +2,8 @@
 //! player's extracted disc (no guest memory):
 //!
 //! * [`banner`]: the opening banner, icon and sound metadata.
+//! * [`brres`]: resource dictionaries in BRRES archives and HOME's BRTEX.
+//! * [`rel_names`]: the separate REL module name table.
 //! * [`course`]: `Stage/<w>-<l>.arc`, its `course/course<n>.bin` blocks and
 //!   `course<n>_bgdatL<0-2>.bin` tile layers.
 //! * [`recordings`]: Super Guide, hint and title recordings grouped by player track.
@@ -25,6 +27,7 @@ pub mod breft;
 pub mod brfnt;
 pub mod brlan;
 pub mod brlyt;
+pub mod brres;
 pub mod brsar;
 pub mod bti;
 pub mod course;
@@ -35,6 +38,7 @@ pub mod environment;
 pub mod home;
 pub mod recordings;
 pub mod rel;
+pub mod rel_names;
 pub mod replay;
 pub mod save;
 pub mod staffroll;
