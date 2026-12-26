@@ -17,6 +17,7 @@ SLEEPERS = {
     0x801B2F40,
     0x801B5D80,
     0x801DFA50,
+    0x8027A750,
     0x802ADDA0,
     0x802BCDE0,
     0x802D6560,
@@ -539,6 +540,7 @@ def analyze(args):
     leaves = {}
     calls = {}
     pairs = {}
+    aligned_tail = False
     irq_ok = irq_helpers(segments, ram)
     reasons = {}
     for pc, entry in entries.items():
@@ -570,7 +572,21 @@ def analyze(args):
                 continue
             reasons[pc] = str(error)
             continue
-        if not rust_integer(path):
+        # iosAllocAligned is exactly b __iosAlloc followed by alignment zeros.
+        # Only this wrapper may tail-call the independently verified IRQ pair.
+        if pc == 0x802260B0:
+            wrapper = functions("runtime::bt").get("ios_alloc_aligned", "")
+            aligned_tail = (
+                entry == (0, pc, "runtime::bt::ios_alloc_aligned")
+                and code == struct.pack(">4I", 0x4BFFFE00, 0, 0, 0)
+                and targets == {0x80225EB0}
+                and " ".join(wrapper.split())
+                == "pub unsafe fn ios_alloc_aligned(pool: u32, size: u32, align: u32) "
+                "-> usize { ios_alloc(pool, size, align) }"
+            )
+            if not aligned_tail:
+                reasons[pc] = "unverified iosAllocAligned wrapper"
+        elif not rust_integer(path):
             reasons[pc] = "unverified Rust"
         elif targets:
             calls[pc] = targets
@@ -582,6 +598,12 @@ def analyze(args):
         for pc, targets in calls.items()
         if targets <= leaves.keys() and (pc != 0x800046B4 or targets == {0x80004600})
     }
+    if aligned_tail and pairs.get(0x80225EB0) == (
+        0,
+        0x80225EB0,
+        "runtime::bt::ios_alloc",
+    ):
+        shallow[0x802260B0] = entries[0x802260B0]
     # Do not admit further callers of a paired body.
     return names, leaves, shallow | pairs, reasons
 

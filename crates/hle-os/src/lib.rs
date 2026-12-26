@@ -7,6 +7,7 @@ pub mod alarms;
 pub mod camera;
 mod fp_off;
 mod integer_copy;
+mod integer_sync;
 mod memcpy_validation;
 mod native_memcpy;
 #[cfg(test)]
@@ -3042,10 +3043,10 @@ impl System {
             return false;
         }
         if self.native_accounted {
+            let Some(body) = self.native_body(pc) else { return false };
             if self.accounted_budget(pc) == 0 || self.body_stats(pc)[0] == u64::MAX {
                 return false;
             }
-            let Some(body) = self.native_body(pc) else { return false };
             if self.message_thread_operation(body).is_some()
                 || matches!(
                     body,
@@ -3159,6 +3160,12 @@ impl System {
             self.direct.other_thread += 1;
             return false;
         }
+        // The general lock adapter can sleep. Only the checked paths may
+        // handle these mutex entries on the live host stack.
+        if matches!(pc, integer_sync::LOCK | integer_sync::UNLOCK) {
+            return matches!(body, RegisteredBody::Function(_))
+                && self.try_direct_sync(pc).is_some();
+        }
         // With the FPU off the FPRs are another thread's (the OS switches
         // them lazily): take the exception that loads this one's, as its
         // next float instruction would, and come back here. With interrupts
@@ -3173,7 +3180,9 @@ impl System {
             // call back into the guest, so use the checked CPU transition instead.
             if self.direct.integer_leaves
                 && matches!(body, RegisteredBody::Function(_))
-                && self.try_direct_interrupt_mask(pc)
+                && (self.try_direct_interrupt_mask(pc)
+                    || (matches!(pc, integer_sync::GKI_DISABLE | integer_sync::GKI_ENABLE)
+                        && self.try_direct_sync(pc).is_some()))
             {
                 return true;
             }

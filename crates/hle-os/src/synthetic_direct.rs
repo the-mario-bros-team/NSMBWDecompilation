@@ -110,6 +110,9 @@ fn bodies_nest_on_one_thread() {
     }
     let fixture = DiscFixture::new();
     let mut system = direct(&fixture, "direct-nested", outer);
+    // Nesting starts only after the first module links.
+    system.cpu.gpr[3] = 1;
+    system.record_link(HEADER);
     system.set_native_direct_nest(true);
     system.register_native(INNER, inner);
     system.mem.write_u32(INNER, 0x3863_0001).unwrap(); // addi r3,r3,1
@@ -118,6 +121,9 @@ fn bodies_nest_on_one_thread() {
     assert_eq!(system.cpu.gpr[3], 107 + 8);
     assert_eq!(system.native_direct_report(), Some(([2, 2, 1, 0], Vec::new())));
 }
+
+#[path = "synthetic_sync.rs"]
+mod synthetic_sync;
 
 /// The hand-written bodies reach privileged instructions this way.
 #[test]

@@ -1168,7 +1168,7 @@ fn mapped_strcmp_audits_the_ppc_body_at_the_legacy_hook_address() {
             .unwrap()
             .copy_from_slice(&[1, 0, 255, 0]);
         system.cpu.gpr[1] = STATE + 0x100;
-        system.cpu.gpr[3..7].copy_from_slice(&[LIBC_TEST_RAM, LIBC_TEST_RAM + 2, 0, 0]);
+        system.cpu.gpr[3..7].copy_from_slice(&[LIBC_TEST_RAM, LIBC_TEST_RAM + 2, 17, 23]);
         system.cpu.pc = CALL;
         system.cpu.lr = PARK;
         system.run_field(system.cpu.cycles + SLICE).unwrap();
@@ -1178,10 +1178,12 @@ fn mapped_strcmp_audits_the_ppc_body_at_the_legacy_hook_address() {
         assert_eq!(system.cpu.gpr[3] as i32, -254, "{mode}");
         assert_eq!(
             system.cpu.gpr[5..7],
-            if audited || mode == "reference" {
+            // Lockstep audits against the live legacy shortcut, which preserves
+            // r5/r6. Only the accounted runs execute the original byte loads.
+            if matches!(mode, "accounted" | "reference") {
                 [1, 255]
             } else {
-                [0, 0]
+                [17, 23]
             },
             "{mode}"
         );
