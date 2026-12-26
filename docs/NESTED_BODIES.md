@@ -62,18 +62,29 @@ USA rev 1 lockstep gate (`scripts/rust-gate.ps1`, 9,700 frames):
 
 ## E1 integer leaves with FP and interrupts off
 
-In nested direct mode, add `NSMBW_RUST_BODIES_FP_LEAVES=1` to try eight reviewed DOL leaves.
+In nested direct mode, add `NSMBW_RUST_BODIES_FP_LEAVES=1` to try the E1 integer bodies.
 The default is off. With EE set, the normal FPU-unavailable exception still restores this thread's
-registers. With EE clear, only the addresses in `INTEGER_LEAVES` can bypass the FP check. Thread,
-startup, special-hook and disabled-body checks still apply. Never force MSR_FP here.
+registers. With EE clear, only bodies listed in `crates/hle-os/src/fp_off.rs` can bypass the FP
+check. REL entries are section 1 offsets by module, resolved at registration. Thread, startup,
+special-hook and disabled-body checks still apply. Never force MSR_FP here.
 
-Run `python tools/check-fpu-leaves.py main.elf ram.bin MAP.txt prof.txt` with E1 inputs. It compares
-each mapped function's executable bytes, checks an integer opcode subset and local branch targets,
-and rejects calls, unrecognized instructions, FP adapters and excluded addresses. Review Rust callees
-separately. The eight bodies use integer operations and guest memory only. The two largest earlier
-skip counts, OSRestoreInterrupts and OSDisableInterrupts, change MSR and stay out.
+Run `python tools/check-fpu-leaves.py main.elf ram.bin MAP.txt prof.txt` with E1 inputs and all four
+modules linked in the dump. Use the matching live map from `analyze-prof.py`. Add `--write` to
+regenerate the table after hook changes, review the diff and rerun without it. The checker compares
+DOL bytes with the ELF, uses relocated REL instructions from RAM, and screens generated adapters and
+Rust source for integer operations, memory accessors and known helpers. This source check depends on
+the generator's syntax. Review any new helper patterns before accepting them.
 
-The earlier **non-nested** profile counted 1,510,722 skips at these eight addresses out of 10,218,872.
+For the hooks at `1911e1ca` the table covers 7,853 leaves and 36 one-level callers (3,161 DOL
+and 4,728 REL). The two eligible hand adapters use an integer register pair or a ninth stack argument.
+Direct tail branches must target verified leaves. The public `memset` wrapper saves LR and calls
+`__fill_mem`. Both qualify. The long paths of `memcpy` use floating-point loads and stores.
+OSDisableInterrupts and OSRestoreInterrupts access MSR through guest helpers, and the latter can
+enable EE. Both stay out, as do their callers `__iosAlloc` and `iosFree`. `__AXSyncPBs` calls cache
+maintenance and other unverified routines.
+
+The earlier **non-nested** profile counted 2,608,719 of 10,218,872 skips at 57 eligible DOL addresses
+(previous eight alone, 1,510,722). It recorded no REL skips. Caller and callee counts can overlap.
 Measure again with nesting. Run the same seeded 1-1 replay twice with the flag unset and set, compare
 `F` counts, interpreted instructions and sleepers, and time uninstrumented runs separately.
 Lockstep does not exercise this dispatch path.

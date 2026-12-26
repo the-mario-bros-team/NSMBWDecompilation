@@ -5,6 +5,7 @@
 
 pub mod alarms;
 pub mod camera;
+mod fp_off;
 mod memcpy_validation;
 mod native_memcpy;
 #[cfg(test)]
@@ -1511,6 +1512,8 @@ struct Direct {
     nest: bool,
     /// Opt-in E1 integer leaves while both FP and EE are clear.
     integer_leaves: bool,
+    /// Live addresses resolved from audited (module, text offset) pairs.
+    rel_leaves: std::collections::HashSet<u32>,
     /// The thread the running bodies are on.
     thread: u32,
     /// Calls left to the original: on another thread than the running
@@ -1527,23 +1530,28 @@ struct Direct {
     polling: bool,
 }
 
-// Reviewed E1 bodies and adapters use only integers and guest memory, with no
-// guest calls. Check the corresponding originals with tools/check-fpu-leaves.py.
-const INTEGER_LEAVES: &[u32] = &[
-    0x8000_4600, // __fill_mem
-    0x801A_00C0, // __AXGetStackHead
-    0x801A_2190, // __AXDepopFadeMain
-    0x801A_2200, // __AXDepopFadeRmt
-    0x801A_CDA0, // OSGetCurrentContext
-    0x801F_6440, // WUDiSetQueueSizeForHandle
-    0x801F_6460, // WUDiSetNotAckNumForHandle
-    0x801F_8720, // GKI_get_taskid
-];
-
 impl Direct {
     fn needs_fpu_restore(&self, pc: u32, msr: u32) -> bool {
         msr & guest_cpu::MSR_FP == 0
-            && (msr & MSR_EE != 0 || !self.integer_leaves || !INTEGER_LEAVES.contains(&pc))
+            && (msr & MSR_EE != 0
+                || !self.integer_leaves
+                || (fp_off::DOL.binary_search(&pc).is_err() && !self.rel_leaves.contains(&pc)))
+    }
+
+    fn register_rel_leaf(&mut self, at: RelAddress, pc: u32, kind: u8) {
+        if !self.integer_leaves || at.section != 1 || kind > 1 {
+            return;
+        }
+        let offsets = match at.module {
+            1 => fp_off::REL_1,
+            2 => fp_off::REL_2,
+            3 => fp_off::REL_3,
+            4 => fp_off::REL_4,
+            _ => return,
+        };
+        if offsets.binary_search(&at.offset).is_ok() {
+            self.rel_leaves.insert(pc);
+        }
     }
 }
 
@@ -2790,6 +2798,10 @@ impl System {
     }
 
     fn register_body(&mut self, addr: u32, body: RegisteredBody) {
+        // A new binding at the same address cannot inherit REL eligibility.
+        if !self.direct.rel_leaves.is_empty() {
+            self.direct.rel_leaves.remove(&addr);
+        }
         match self.native_bodies.binary_search_by_key(&addr, |(a, _)| *a) {
             Ok(i) => self.native_bodies[i].1 = body,
             Err(i) => self.native_bodies.insert(i, (addr, body)),
@@ -2831,18 +2843,19 @@ impl System {
     /// 1 nothing (see [`Self::register_native_void`]), 2 a float.
     pub fn register_native_rel(&mut self, at: RelAddress, body: NativeBody, kind: u8) {
         if let Some(addr) = resolve_rel_address_in_memory(&self.mem, at, 4, true) {
-            self.register_native_kind(addr, body, kind);
+            self.register_native_kind(at, addr, body, kind);
         } else {
             self.native_rel_pending.push((at, body, kind));
         }
     }
 
-    fn register_native_kind(&mut self, addr: u32, body: NativeBody, kind: u8) {
+    fn register_native_kind(&mut self, at: RelAddress, addr: u32, body: NativeBody, kind: u8) {
         match kind {
             1 => self.register_native_void(addr, body),
             2 => self.register_native_float(addr, body),
             _ => self.register_native(addr, body),
         }
+        self.direct.register_rel_leaf(at, addr, kind);
     }
 
     /// REL bodies still waiting for their module to link.
@@ -5171,7 +5184,7 @@ impl System {
             for (at, body, kind) in pending {
                 match (at.module == id).then(|| resolve_rel_address_in_memory(&self.mem, at, 4, true)).flatten() {
                     Some(addr) => {
-                        self.register_native_kind(addr, body, kind);
+                        self.register_native_kind(at, addr, body, kind);
                         switched += 1;
                     }
                     None => self.native_rel_pending.push((at, body, kind)),
@@ -5370,7 +5383,7 @@ impl System {
         for (at, body, kind) in pending {
             match resolve_rel_address_in_memory(&self.mem, at, 4, true) {
                 Some(addr) => {
-                    self.register_native_kind(addr, body, kind);
+                    self.register_native_kind(at, addr, body, kind);
                     switched += 1;
                 }
                 None => self.native_rel_pending.push((at, body, kind)),
