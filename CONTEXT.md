@@ -373,6 +373,10 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   because bodies can't call bodies yet. The file has the measurements, what is fixed, 125 bodies with a missing
   return value, and the tools and steps to go on. Free to take. The owner wants speed from Rust code only, not from
   better emulation. Gate the branch before merging it.
+- **2026-12-25, Claude (mothymoss), evening:** 25 more switched addresses passed lockstep in new scenes
+  aimed at pieces no run had reached (ice, ghost house, HOME menu, file copy, player select, world maps),
+  with their fixes pushed. 1-1 with them switched: RAM hashes equal, 43 validated, 0 failed (USA revision 2
+  with local corrections, as below). `0x80C4B870` still fails in 4-24.
 - **2026-12-25, Claude (mothymoss):** fixes for 62 switched addresses that passed lockstep in the Super
   Guide recordings (`--course w-l:guide`) with no failure. 1-1 with the 62 switched: RAM hashes equal to
   the plain run, 48 validated, 0 failed. Run on a USA revision 2 disc, which needs local corrections for
