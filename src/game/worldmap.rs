@@ -10063,12 +10063,11 @@ pub(crate) unsafe fn w102_vcall60_stage(
     c: u32,
     d: u32,
     e: u32,
-    f: u32,
 ) -> u32 {
     let vtable = RecW102Vcall60StageObject::at(object).unk_60() as usize;
     let entry = platform::read_u32(vtable + slot) as usize;
-    let call = crate::platform::guest_fn!(entry, fn(usize, f64, f64, u32, u32, u32, u32) -> u32);
-    call(object, a, b, c, d, e, f)
+    let call = crate::platform::guest_fn!(entry, fn(usize, f64, f64, u32, u32, u32) -> u32);
+    call(object, a, b, c, d, e)
 }
 
 /// Applies the `+0x3B` slide deceleration to one speed word.
@@ -20441,10 +20440,10 @@ pub unsafe fn da_pl_base_initialize_state_demo_in_water_tank(this: usize) {
 
     body.angle().set_y(0);
 
-    if mode == 1 {
+    if pl.unk_1454() == 1 {
         pl.set_unk_1074(0);
         act.set_layer(0);
-        vcall60_f64(this, 0x428, 1.2);
+        vcall60_f64(this, 0x428, read_f32(D246_R2_76F8_3000) as f64);
     } else {
         pl.set_unk_1074(0x23);
         let table = platform::read_u32(F234_SDA_59EC_INDEX) as usize;
@@ -31605,7 +31604,7 @@ pub unsafe fn d_ac_py_walk_action_move(this: usize) {
     py.set_unk_1558(0);
     py.set_unk_155c(0);
     // Virtual in the original (vtable +0x448, da_pl_base_turn_angle for players).
-    wm_actor_vcall1(this, 0x448, 0);
+    vcall60_0(this, 0x448);
     d_ac_py_set_run_on_water_effect(this);
     crate::game::player::da_pl_base_walk_action_move(this);
     if py.unk_1560() == 0
@@ -32454,7 +32453,7 @@ pub unsafe fn d_ac_py_set_damage(this: usize, a: u32, b: u32) -> u32 {
     if vcall60_2(this, 0x120, a, b) != 0 {
         return 0;
     }
-    if vcall60_2(this, 0x3F0, a, b) != 0 {
+    if vcall60_0(this, 0x3F0) != 0 {
         return 0;
     }
     if vcall60_2(this, 0x450, a, b) == 0 {

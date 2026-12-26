@@ -346,7 +346,7 @@ pub unsafe fn wm_player_wait_counter(player: usize) -> u32 {
 /// high - both branches and the constant `3072.0` are resolved; the
 /// "facing angle" role is inferred from the field use.
 pub unsafe fn wm_player_update_facing_angle(player: usize) {
-    let use_alternate = platform::call2(FUN_80056CF0, player as u32, 0xB0) == 0;
+    let use_alternate = platform::call2(FUN_80056CF0, player as u32, 0xB0) != 0;
     let facing = if use_alternate {
         crate::game::layouts::DaYoshi::at(player as usize).unk_1540()
     } else {
@@ -354,11 +354,11 @@ pub unsafe fn wm_player_update_facing_angle(player: usize) {
     };
     let vtable = platform::read_u32(player + crate::game::layouts::DaYoshi::OFFSET_VPTR) as usize;
     let entry = ActUnk8014ba20VtableView::at(vtable).unk_444() as usize;
-    let angle = platform::call2(entry, player as u32, facing as u32) as u16;
+    let angle = platform::call2(entry, player as u32, facing as u32) as i16;
     platform::call3(
         FUN_8015F340,
         (player + 0x102) as u32,
-        angle as u32,
+        angle as i32 as u32,
         read_f32(R2_5648_3072) as i16 as u32,
     );
 }
@@ -1034,7 +1034,7 @@ pub unsafe fn wm_player_update(player: usize) {
 /// is inferred.
 pub unsafe fn wm_player_maybe_dismount(player: usize) {
     let product = crate::game::layouts::DBaseActor::at(player as usize).forward_speed() * crate::game::layouts::DBaseActor::at(player as usize).forward_speed_target();
-    if 0.0f32 <= product || platform::call1(FUN_80048A60, player as u32) == 0 {
+    if !(product < 0.0) || platform::call1(FUN_80048A60, player as u32) == 0 {
         vcall60_2(player, 0x294, WM_EVENT_DATA_B as u32, 0);
     }
 }
@@ -1917,7 +1917,7 @@ pub unsafe fn da_yoshi_set_jump_common_base(param_1: usize) {
     crate::game::layouts::DaPlBase::at(param_1 as usize).set_flags_10d4(crate::game::layouts::DaPlBase::at(param_1 as usize).flags_10d4() & 0xFFFF_FFFE);
     platform::call1(FUN_80057860, param_1 as u32);
     platform::call1(FUN_8004C480, param_1 as u32);
-    wm_actor_vcall1(param_1, 0x44C, param_1 as u32);
+    vcall60_0(param_1, 0x44C);
 }
 
 /// Selects the slide/skid sound parameter set from the current action.
@@ -2211,7 +2211,7 @@ pub unsafe fn da_yoshi_update_jump_action(param_1: usize) {
         wm_actor_vcall2(param_1, 0x294, W95_DATA_80376CC4 as u32, 2);
         return;
     }
-    if wm_actor_vcall1(param_1, 0x374, param_1 as u32) != 0 {
+    if vcall60_0(param_1, 0x374) != 0 {
         return;
     }
     crate::game::layouts::DBaseActor::at(param_1 as usize).angle().set_x((0) as i16);

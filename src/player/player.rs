@@ -134,7 +134,7 @@ pub unsafe fn wm_start_anim(wm: usize, immediate: u32, anim_id: u32) {
     }
     if anim_id != 0 {
         crate::game::layouts::DaPlBase::at(wm as usize).set_unk_1070(anim_id);
-        if anim_id > 0x3B {
+        if (anim_id as i32) >= 0x3C {
             platform::call0(AUDIO_LONG_ANIM_START);
         }
         let controller = crate::game::layouts::DAcPy::at(wm as usize).model() as usize;
@@ -751,10 +751,12 @@ pub unsafe fn wm_map_child_chain(node: usize) -> usize {
 /// # Confidence
 /// high - both searches and the comparison are explicit.
 pub unsafe fn wm_map_object_name_matches(object: usize, name: usize) -> bool {
-    let mut candidate = platform::call2(FUN_802E1C40, name as u32, 0x3A);
-    if candidate != 0 {
-        candidate = candidate.wrapping_add(1);
-    }
+    let sep = platform::call2(FUN_802E1C40, name as u32, 0x3A);
+    let candidate = if sep == 0 {
+        name as u32
+    } else {
+        sep.wrapping_add(1)
+    };
     let own = vcall0(object, 0x20);
     let own_suffix = platform::call2(FUN_802E1C40, own, 0x3A);
     platform::call2(FUN_802E1AB4, own_suffix.wrapping_add(1), candidate) == 0
@@ -12974,7 +12976,7 @@ pub unsafe fn d_ac_py_get_spin_action_mode(param_1: usize) -> u32 {
     if first == 0 {
         let second = platform::call1(W95_FUN_8012DBE0, param_1 as u32) as usize;
         if second == 0 {
-            if kind == 4 && wm_actor_vcall1(param_1, 0x3CC, param_1 as u32) != 0 {
+            if kind == 4 && vcall60_0(param_1, 0x3CC) != 0 {
                 kind = 1;
             }
         } else {
@@ -13149,7 +13151,7 @@ pub unsafe fn d_ac_py_end_power_up_effect(param_1: usize) {
     if crate::game::layouts::DAcPy::at(param_1 as usize).unk_27fc() != 0 {
         let _ = vcall0(param_1 + crate::game::layouts::DAcPy::OFFSET_UNK_2804, 0x10);
         if crate::game::layouts::DAcPy::at(param_1 as usize).unk_2800() == 0 {
-            let _ = vcall1(param_1 + crate::game::layouts::DAcPy::OFFSET_UNK_292C, 0x10, (param_1 + crate::game::layouts::DAcPy::OFFSET_UNK_292C) as u32);
+            let _ = vcall0(param_1 + crate::game::layouts::DAcPy::OFFSET_UNK_292C, 0x10);
         }
     }
     crate::game::layouts::DAcPy::at(param_1 as usize).set_unk_27fc(0);
@@ -13274,7 +13276,7 @@ pub unsafe fn d_ac_py_manage_propel_fukidashi(param_1: usize) {
     if crate::game::layouts::DAcPy::at(param_1 as usize).unk_2a5c() != 0 {
         crate::game::layouts::DAcPy::at(param_1 as usize).set_unk_2a5c(crate::game::layouts::DAcPy::at(param_1 as usize).unk_2a5c() - 1);
     }
-    if wm_actor_vcall1(param_1, 0xE0, param_1 as u32) == 0 {
+    if vcall60_0(param_1, 0xE0) == 0 {
         let mut latch = false;
         if d_ac_py_is_drawing_fukidashi(param_1) == 0
             || d_ac_py_is_enable_propel_jump(param_1) == 0
@@ -13314,7 +13316,7 @@ pub unsafe fn d_ac_py_manage_propel_fukidashi(param_1: usize) {
     }
     let mut distance = crate::platform::GuestLocal::new( [0f32; 4]);
     let mut latch = false;
-    if wm_actor_vcall1(param_1, 0x74, param_1 as u32) != 0
+    if vcall60_0(param_1, 0x74) != 0
         && platform::call2(
             W95_FUN_80147700,
             param_1 as u32,
@@ -18015,7 +18017,6 @@ pub unsafe fn d_ac_py_execute_state_roll_slip(object: usize) {
             0x3FC,
             read_f32(R2_7838_3_628) as f64,
             (read_f32(R2_58A8_0_8) * crate::game::layouts::DBaseActor::at(object as usize).forward_speed()) as f64,
-            object as u32,
             1,
             0,
             1,
@@ -18156,7 +18157,6 @@ pub unsafe fn d_ac_py_check_penguin_slide_jump(object: usize) -> u32 {
             0x3FC,
             read_f32(R2_7838_3_628) as f64,
             (read_f32(R2_58A8_0_8) * crate::game::layouts::DBaseActor::at(object as usize).forward_speed()) as f64,
-            object as u32,
             1,
             0,
             1,
@@ -18255,7 +18255,7 @@ pub unsafe fn d_ac_py_execute_state_penguin_slide(object: usize) {
     platform::call5(
         W102_FUN_8015F200,
         (object + 0x100) as u32,
-        step as u32,
+        step as i16 as i32 as u32,
         4,
         0x2000,
         0x40,
@@ -19941,15 +19941,15 @@ pub unsafe fn d_ac_py_initialize_state_fly_damage(object: usize) {
     let zero = read_f32(W98_R2_5928_ZERO);
     crate::game::layouts::DAcPy::at(object as usize).set_unk_2514(index);
     let controller = crate::game::layouts::DAcPy::at(object as usize).model() as usize;
-    let base =
-        WM_VECTOR_TABLE + platform::read_u8(W104_R2_5750 + index as usize) as usize * 12;
+    let anim_id = platform::read_u8(W104_R2_5750 + index as usize) as u32;
+    let base = WM_VECTOR_TABLE + anim_id as usize * 12;
     vcall_f64_f64_f64_u32(
         controller,
         0x5C,
         DAcPyCBase::at(base as usize).unk_0() as f64,
         zero as f64,
         zero as f64,
-        0,
+        anim_id,
     );
     if packed & 0x100 == 0 {
         vcall60_2(object, 0x434, 0x35, 0);
@@ -21828,17 +21828,17 @@ pub unsafe fn d_ac_py_set_normal_walk_anm(value: f64, object: usize, use_second:
                 );
                 DaPlBase::at(object).set_unk_484(1);
             } else {
-                vcall60_2(object, 0x378, object as u32, use_second);
+                vcall60_1(object, 0x378, use_second);
             }
         } else if state == 1 {
             platform::call1(W102_FUN_80047920, object as u32);
             if platform::call1(FUN_80169020, (controller + 0x28) as u32) != 0 {
-                vcall60_2(object, 0x378, object as u32, use_second);
+                vcall60_1(object, 0x378, use_second);
                 DaPlBase::at(object).set_unk_484(2);
             }
         } else if state == 2 {
             platform::call1(W102_FUN_80047920, object as u32);
-            vcall60_2(object, 0x378, object as u32, use_second);
+            vcall60_1(object, 0x378, use_second);
         }
         platform::call4(
             W102_FUN_80057FD0,
@@ -22147,8 +22147,8 @@ pub unsafe fn d_ac_py_set_break_balloon_jump(this: usize, _control: u32, angle: 
         w113_vcall60_f64_f64(
             this,
             0x410,
-            (read_f32(R2_5918_TWO) * cosine) as f64,
             (read_f32(R2_5918_TWO) * sine) as f64,
+            (read_f32(R2_5918_TWO) * cosine) as f64,
         );
         return;
     }
@@ -22160,7 +22160,7 @@ pub unsafe fn d_ac_py_set_break_balloon_jump(this: usize, _control: u32, angle: 
     if forward < read_f32(R2_5928_ZERO) {
         forward = read_f32(R2_5928_ZERO);
     }
-    vcall_f64_f64_u32_u32_u32(
+    w102_vcall60_stage(
         this,
         0x3FC,
         forward as f64,
