@@ -418,13 +418,13 @@ pub unsafe fn destroy_object_via_8027a200_806ab8e0(obj: usize, free: i32) -> usi
 /// `0x806ABCD0` passes the same `0x8082BD04` to slot `+0xD4` of the
 /// `Wm_bs_kameckmagic` vtable at `0x807F3FF8`, which is why the class is
 /// described only loosely.
-pub unsafe fn compare_state_id_806abbc0(this: usize) {
+pub unsafe fn compare_state_id_806abbc0(this: usize) -> u32 {
     let interface = platform::read_u32(this + DActorMultiState::OFFSET_STATE_MGR) as usize;
     let target = abi_call1!(
         Rec806abbc0Interface::at(interface).unk_28() as usize,
         this + DActorMultiState::OFFSET_STATE_MGR
     ) as usize;
-    vmethod1(target, 0x14, crate::platform::rel(0x8082_BD04));
+    vmethod1(target, 0x14, crate::platform::rel(0x8082_BD04))
 }
 
 /// Stops the motion, swaps the callback and enters the `1` state.

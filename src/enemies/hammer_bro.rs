@@ -396,7 +396,7 @@ pub unsafe fn da_en_hammer_bros_hit_callback_ice(actor: usize, _unused: u32, col
 ///
 /// # Confidence
 /// high - the buffer, the id and the five call arguments are explicit.
-pub unsafe fn hammer_bro_construct_actor_73_at_aim_mtx_80a6f720(actor: usize) {
+pub unsafe fn hammer_bro_construct_actor_73_at_aim_mtx_80a6f720(actor: usize) -> u32 {
     let bro = DaEnHammerBros::at(actor);
     let act = DActor::at(actor);
     // observed: a global keeps this local's address; it is the original's `r1 + 8`.
@@ -413,7 +413,7 @@ pub unsafe fn hammer_bro_construct_actor_73_at_aim_mtx_80a6f720(actor: usize) {
         position.as_mut_ptr() as u32,
         0,
         0,
-    );
+    )
 }
 
 /// Starts the throw animation at blend 4.0 and sets its blend rate to 1.3 or 1.5 depending on

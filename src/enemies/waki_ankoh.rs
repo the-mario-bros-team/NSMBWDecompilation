@@ -743,7 +743,7 @@ pub unsafe fn waki_ankoh_pick_free_slot_80746c20(
 /// high - the probe is the same `call_f32x2_u32x2(D_BC_CHECK_WATER, x, y, mode,
 /// &out)` shape already used at `para_bomb_spawner_is_any_player_in_rect_8074b770`; the `40.0` bound is
 /// `0x807CE480` and the clamp branch is the `fcmpo` + `bc` pair.
-pub unsafe fn waki_ankoh_spawn_actor_0x145_below_water_80747120(this: usize, position: usize) {
+pub unsafe fn waki_ankoh_spawn_actor_0x145_below_water_80747120(this: usize, position: usize) -> u32 {
     let act = DActor::at(this);
     // `addi r5,r1,0xC`: 0x80064610 keeps this slot's address in `0x80429D98`.
     let mut point = crate::platform::GuestLocal::at_frame(0xC, [
@@ -783,7 +783,7 @@ pub unsafe fn waki_ankoh_spawn_actor_0x145_below_water_80747120(this: usize, pos
         point.as_ptr() as u32,
         0u32,
         0u32
-    );
+    )
 }
 
 /// Returns 1 when any active player's position lies inside the stage rectangle for the actor's

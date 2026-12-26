@@ -553,7 +553,7 @@ pub unsafe fn chain_chomp_stake_bind_two_models_80b1ff30(this: usize) {
 /// medium - the record, the two offsets and the effect id are literal; the index
 /// returned by `0x80096240` selects among entries of `0x80B32760` whose count
 /// the export does not bound.
-pub unsafe fn chain_chomp_stake_construct_actor_bd_80b20010(this: usize) {
+pub unsafe fn chain_chomp_stake_construct_actor_bd_80b20010(this: usize) -> u32 {
     let body = DBaseActor::at(this);
     let index = call2(D_EN_GET_PL_L_RFLAG, this as u32, body.pos().addr) as i32;
     let mut record = crate::platform::GuestLocal::at_frame(8, [0f32; 3]);
@@ -561,5 +561,5 @@ pub unsafe fn chain_chomp_stake_construct_actor_bd_80b20010(this: usize) {
         + read_f32(crate::platform::rel(0x80B3_2760usize).wrapping_add((index as isize * 4) as usize));
     record[1] = (body.pos().y() as f64 + read_f32(crate::platform::rel(0x80B3_2768)) as f64) as f32;
     record[2] = read_f32(crate::platform::rel(0x80B3_2738));
-    call5(D_ACTOR_CONSTRUCT, 0xBD, 0, record.as_ptr() as u32, 0, 0);
+    call5(D_ACTOR_CONSTRUCT, 0xBD, 0, record.as_ptr() as u32, 0, 0)
 }

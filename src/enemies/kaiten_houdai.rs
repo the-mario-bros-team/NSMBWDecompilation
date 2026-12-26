@@ -610,7 +610,7 @@ pub unsafe fn kaiten_houdai_step_armed_slot_models_and_anims_80a9b310(actor: usi
 /// constants and offsets are literal; the `0x800B2EE0`/`0x802DCBC0`/
 /// `0x80A9B1B0`/`0x80A9AF80`/`0x80AAA360` contracts are inferred from this
 /// body's staging only, and the slot argument comes from an indirect caller.
-pub unsafe fn kaiten_houdai_step_slot_shot_cycle_80a9b3c0(this: usize, slot: usize) {
+pub unsafe fn kaiten_houdai_step_slot_shot_cycle_80a9b3c0(this: usize, slot: usize) -> u32 {
     let kaiten = DaEnKaitenHoudai::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
@@ -640,11 +640,11 @@ pub unsafe fn kaiten_houdai_step_slot_shot_cycle_80a9b3c0(this: usize, slot: usi
         }
         DaEnKaitenHoudai::at(this).set_arr_c50(slot, 0x40);
         platform::write_u8(per_slot + 0xC88, state.wrapping_add(1) as u8);
-        return;
+        return 1;
     }
     // observed: `cmpwi r0,-1` / `beq` to the epilogue.
     if state == -1 {
-        return;
+        return 1;
     }
 
     // observed: `lbz r7,0xC80` loaded once for the slot test and both scans.
@@ -799,7 +799,7 @@ pub unsafe fn kaiten_houdai_step_slot_shot_cycle_80a9b3c0(this: usize, slot: usi
                         slot as u32,
                     );
                 }
-                return;
+                return 1;
             }
             index += 1;
         }
@@ -829,4 +829,5 @@ pub unsafe fn kaiten_houdai_step_slot_shot_cycle_80a9b3c0(this: usize, slot: usi
             down -= 1;
         }
     }
+    1
 }

@@ -460,13 +460,13 @@ pub unsafe fn noop_807811b0() {
 ///
 /// # Confidence
 /// high - the two field reads and the call are literal.
-pub unsafe fn check_direction_reversal_807811c0(this: usize) {
+pub unsafe fn check_direction_reversal_807811c0(this: usize) -> u32 {
     let sub_player = DaWmSubPlayer::at(this);
     da_wm_sub_player_is_wrong_direction(
         this,
         sub_player.unk_200() as u32,
         sub_player.unk_204(),
-    );
+    )
 }
 
 /// Returns the animation-length entry selected for this actor.

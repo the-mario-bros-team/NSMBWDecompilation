@@ -608,7 +608,7 @@ pub unsafe fn advance_boss_animation_blend_80789c60(actor: usize) {
 ///
 /// # Confidence
 /// high - the fallback, stride and call are literal.
-pub unsafe fn check_boss_animation_stopped_80789e60(actor: usize, slot: i32) {
+pub unsafe fn check_boss_animation_stopped_80789e60(actor: usize, slot: i32) -> u32 {
     let boss_base = DaWmBossBase::at(actor);
     let name = platform::read_u32(
         boss_base.unk_438() as usize + (slot as usize) * 4,
@@ -617,7 +617,7 @@ pub unsafe fn check_boss_animation_stopped_80789e60(actor: usize, slot: i32) {
     if abi_call2!(RES_FILE_GET_RES_ANM_CHR, actor + 0x1A0, name) == 0 {
         index = 5;
     }
-    abi_call1!(FANM_IS_STOP, actor + (index as usize) * 0x38 + 0x1E4);
+    abi_call1!(FANM_IS_STOP, actor + (index as usize) * 0x38 + 0x1E4)
 }
 
 /// Recomputes the broom's lean angle from the stick and the slope.

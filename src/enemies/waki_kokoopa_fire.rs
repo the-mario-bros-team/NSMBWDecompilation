@@ -870,7 +870,7 @@ pub unsafe fn waki_kokoopa_fire_dispatch_slot_80749310(param_1: u32, param_2: u3
 /// # Confidence
 /// high - `rlwinm r4,r0,20,26,27` folds to `(x >> 12) & 0x30`; the `0x118` id and
 /// the zero arguments are literal.
-pub unsafe fn waki_kokoopa_fire_spawn_actor_0x118_807492b0(this: usize, param: u32) {
+pub unsafe fn waki_kokoopa_fire_spawn_actor_0x118_807492b0(this: usize, param: u32) -> u32 {
     let fbase = FBase::at(this);
     // observed: Ghidra sizes the block as 20 bytes (`auStack_18[20]`).
     let mut record = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 5]);
@@ -888,7 +888,7 @@ pub unsafe fn waki_kokoopa_fire_spawn_actor_0x118_807492b0(this: usize, param: u
         record.as_mut_ptr() as u32,
         0u32,
         0u32,
-    );
+    )
 }
 
 /// Writes a blend of two players' x and y positions, each weighted by fixed constants, and copies
