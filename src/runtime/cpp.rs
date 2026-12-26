@@ -1533,15 +1533,16 @@ pub unsafe fn block_link(pool: usize, block: usize) {
                 let flags = MemBlock::at(previous).unk_0() & 7;
                 // observed: the flags are rewritten first, then the merged size.
                 MemBlock::at(previous).set_unk_0(flags);
-                let merged = previous_size
-                    .wrapping_add(MemBlock::at(inserted).unk_0() & 0xFFFF_FFF8)
-                    & 0xFFFF_FFF8
-                    | flags;
+                let size = previous_size
+                    .wrapping_add(MemBlock::at(inserted).unk_0() & 0xFFFF_FFF8);
+                let merged = size & 0xFFFF_FFF8 | flags;
                 MemBlock::at(previous).set_unk_0(merged);
                 if (flags & 2) == 0 {
+                    // observed 0x802DD53C..0x802DD54C: the footer takes the size
+                    // without the flag bits, for both its address and value.
                     platform::write_u32(
-                        previous.wrapping_add(merged as usize).wrapping_sub(4),
-                        merged,
+                        previous.wrapping_add(size as usize).wrapping_sub(4),
+                        size,
                     );
                 }
                 // Unlink `inserted` from the free ring before re-inserting the
