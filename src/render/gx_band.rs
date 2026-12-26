@@ -9328,7 +9328,7 @@ pub unsafe fn nw4r_lyt_pane_unbind_animation_self(object: usize, arg: u32) {
 ///
 /// # Arguments
 /// * `object` - object with the virtual slot.
-/// * `param_2` - unused by the raw body; kept for ABI fidelity.
+/// * `param_2` - still in `r4` at the `0x802B5B10` call, which reads it.
 /// * `param_3` - forwarded to the virtual slot.
 ///
 /// # Returns
@@ -9344,10 +9344,10 @@ pub unsafe fn nw4r_lyt_pane_unbind_animation_self(object: usize, arg: u32) {
 /// high - the scratch pointer and the `r5 = param_3` argument are raw-verified.
 pub unsafe fn nw4r_lyt_layout_create_anim_transform_802ad080(object: usize, param_2: u32, param_3: u32) -> u32 {
     let mut scratch = crate::platform::GuestLocal::new( [0u32; 4]);
-    call1(FN_802B5B10, scratch.as_mut_ptr() as u32);
+    platform::call2(FN_802B5B10, scratch.as_mut_ptr() as u32, param_2);
 
     let vtable = Nw4rLytLayout::at(object).unk_0() as usize;
-    let _ = param_2;
+    // (param_2 is the animation resource; 0x802B5B10 reads it from r4.)
     call3(
         Nw4rLytLayoutUnk0::at(vtable).unk_18() as usize,
         object as u32,
