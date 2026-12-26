@@ -3190,9 +3190,9 @@ pub unsafe fn arc_object_load_member(
     let alignment_a = if direction == 1 { 0x20 } else { 0xFFFF_FFE0 };
     let alignment_b = if direction == 1 { 0xFFFF_FFE0 } else { 0x20 };
 
-    let archive_vtable = EGGDvdRipperArchive::at(archive).unk_0() as usize;
+    let archive_vtable = || EGGDvdRipperArchiveVtable::at(EGGDvdRipperArchive::at(archive).unk_0() as usize);
     let file_size = platform::call1(
-        EGGDvdRipperArchiveVtable::at(archive_vtable).unk_1c() as usize,
+        archive_vtable().unk_1c() as usize,
         archive as u32,
     );
     if size_out != 0 {
@@ -3200,7 +3200,7 @@ pub unsafe fn arc_object_load_member(
     }
 
     let sized = platform::call1(
-        EGGDvdRipperArchiveVtable::at(archive_vtable).unk_1c() as usize,
+        archive_vtable().unk_1c() as usize,
         archive as u32,
     );
     let mut total = sized.wrapping_add(0x1F) & 0xFFFF_FFE0;
@@ -3209,15 +3209,15 @@ pub unsafe fn arc_object_load_member(
         total = length_override;
     }
 
-    let decoder_vtable = EGGDvdRipperDecoder::at(decoder).unk_0() as usize;
+    let decoder_vtable = || EGGDvdRipperDecoderVtable::at(EGGDvdRipperDecoder::at(decoder).unk_0() as usize);
     let compressed_size = platform::call1(
-        EGGDvdRipperDecoderVtable::at(decoder_vtable).unk_10() as usize,
+        decoder_vtable().unk_10() as usize,
         decoder as u32,
     );
 
-    let allocator_vtable = EGGDvdRipperAllocator::at(allocator).unk_0() as usize;
+    let allocator_vtable = || EGGDvdRipperAllocatorVtable::at(EGGDvdRipperAllocator::at(allocator).unk_0() as usize);
     let temporary = platform::call3(
-        EGGDvdRipperAllocatorVtable::at(allocator_vtable).unk_14() as usize,
+        allocator_vtable().unk_14() as usize,
         allocator as u32,
         compressed_size,
         alignment_b,
@@ -3227,7 +3227,7 @@ pub unsafe fn arc_object_load_member(
     }
 
     let read_size = platform::call1(
-        EGGDvdRipperDecoderVtable::at(decoder_vtable).unk_10() as usize,
+        decoder_vtable().unk_10() as usize,
         decoder as u32,
     );
     let read = platform::call5(
@@ -3239,7 +3239,7 @@ pub unsafe fn arc_object_load_member(
         2,
     ) as i32;
     let expected = platform::call1(
-        EGGDvdRipperDecoderVtable::at(decoder_vtable).unk_10() as usize,
+        decoder_vtable().unk_10() as usize,
         decoder as u32,
     );
     if read as u32 != expected {
@@ -3247,28 +3247,25 @@ pub unsafe fn arc_object_load_member(
     }
 
     let expanded = platform::call2(
-        EGGDvdRipperDecoderVtable::at(decoder_vtable).unk_14() as usize,
+        decoder_vtable().unk_14() as usize,
         decoder as u32,
         temporary as u32,
     );
     platform::call2(
-        EGGDvdRipperAllocatorVtable::at(allocator_vtable).unk_18() as usize,
+        allocator_vtable().unk_18() as usize,
         allocator as u32,
         temporary as u32,
     );
 
-    let produced = platform::call1(
-        EGGDvdRipperDecoderVtable::at(decoder_vtable).unk_10() as usize,
-        decoder as u32,
-    );
     if produced_out != 0 {
+        let produced = platform::call1(decoder_vtable().unk_10() as usize, decoder as u32);
         EGGDvdRipperProducedOut::at(produced_out).set_unk_0(produced);
     }
 
     let mut destination = out;
     if destination == 0 {
         destination = platform::call3(
-            EGGDvdRipperAllocatorVtable::at(allocator_vtable).unk_14() as usize,
+            allocator_vtable().unk_14() as usize,
             allocator as u32,
             expanded,
             alignment_a,
@@ -3279,7 +3276,7 @@ pub unsafe fn arc_object_load_member(
     }
 
     let chunk_buffer = platform::call3(
-        EGGDvdRipperAllocatorVtable::at(allocator_vtable).unk_14() as usize,
+        allocator_vtable().unk_14() as usize,
         allocator as u32,
         chunk,
         alignment_b,
@@ -3290,7 +3287,7 @@ pub unsafe fn arc_object_load_member(
     }
 
     platform::call3(
-        EGGDvdRipperDecoderVtable::at(decoder_vtable).unk_8() as usize,
+        decoder_vtable().unk_8() as usize,
         decoder as u32,
         destination as u32,
         total,
@@ -3314,7 +3311,7 @@ pub unsafe fn arc_object_load_member(
             break;
         }
         let status = platform::call3(
-            EGGDvdRipperDecoderVtable::at(decoder_vtable).unk_c() as usize,
+            decoder_vtable().unk_c() as usize,
             decoder as u32,
             chunk_buffer as u32,
             read as u32,
@@ -3326,13 +3323,13 @@ pub unsafe fn arc_object_load_member(
     }
 
     platform::call2(
-        EGGDvdRipperAllocatorVtable::at(allocator_vtable).unk_18() as usize,
+        allocator_vtable().unk_18() as usize,
         allocator as u32,
         chunk_buffer as u32,
     );
     if produced_out != 0 {
         let tail = platform::call1(
-            EGGDvdRipperDecoderVtable::at(decoder_vtable).unk_10() as usize,
+            decoder_vtable().unk_10() as usize,
             decoder as u32,
         );
         EGGDvdRipperProducedOut::at(produced_out).set_unk_0(consumed.wrapping_add(tail));

@@ -4445,7 +4445,7 @@ pub unsafe fn noop_8016f6d0() {}
 /// - Table: none - no data word points at `0x8016F870` (unreferenced `.text`
 ///   start; the preceding word is zero).
 /// - Observed: `0x802DCD5C` saves `r21..r31` (elided); the body returns early
-///   when `[this+0x15] == 0`; `r9 == 1` selects step `4`, else `-4`;
+///   when `[this+0x15] == 0`; `r9 == 1` selects step `-4`, else `4`;
 ///   `0x801D4860([this], 4)` is halved after `-36`; `0x801D49A0([this], 0)`
 ///   and `0x801D4460([this], size, step)` give the buffer; `0x800046B4`
 ///   clears it; `0x802E15DC(buffer, size, r10, stack-arg)` returns the count;
@@ -4487,7 +4487,7 @@ pub unsafe fn format_and_submit_buffer_8016f870(
     if base_view.unk_15() == 0 {
         return;
     }
-    let step = if a6 == 1 { 4 } else { 0xFFFF_FFFC };
+    let step = if a6 == 1 { 0xFFFF_FFFC } else { 4 };
     let raw = platform::call2(0x801D_4860, base_view.unk_0(), 4);
     let size = raw.wrapping_sub(36) >> 1;
     platform::call2(0x801D_49A0, base_view.unk_0(), 0);
@@ -4651,7 +4651,7 @@ pub unsafe fn format_and_submit_buffer_80170000(
     if base_view.unk_15() == 0 {
         return;
     }
-    let step = if a6 == 1 { 4 } else { 0xFFFF_FFFC };
+    let step = if a6 == 1 { 0xFFFF_FFFC } else { 4 };
     let raw = platform::call2(0x801D_4860, base_view.unk_0(), 4);
     let size = raw.wrapping_sub(36) >> 1;
     platform::call2(0x801D_49A0, base_view.unk_0(), 0);
