@@ -2375,7 +2375,7 @@ pub unsafe fn write_cached_anim_values_8065c740(this: usize) {
     // observed: the first table holds pairs of (destination slot, format handle).
     let count = platform::read_i32(crate::platform::rel(0x807E_6EF8));
     for index in 0..count.max(0) as usize {
-        let mut packed = crate::platform::GuestLocal::new( [0xFFFF_FFFFu32; 1]);
+        let mut packed = crate::platform::GuestLocal::at_frame(8, [0xFFFF_FFFFu32; 1]);
         call_f32_u32x3(
             0x8016_AA70,
             clamp,

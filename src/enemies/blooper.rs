@@ -1916,12 +1916,12 @@ pub unsafe fn gesso_rebuild_model_matrix_with_pivoted_roll_80a61c00(actor: usize
     let body = DBaseActor::at(actor);
     let en = DEn::at(actor);
     let gesso = DaEnGesso::at(actor);
-    let mut position = crate::platform::GuestLocal::new( [
+    let mut position = crate::platform::GuestLocal::at_frame(0x28, [
         body.pos().x().to_bits(),
         body.pos().y().to_bits(),
         body.pos().z().to_bits(),
     ]);
-    let mut angles = crate::platform::GuestLocal::new( [
+    let mut angles = crate::platform::GuestLocal::at_frame(0x14, [
         (body.angle().x() as u16),
         (body.angle().y() as u16),
         (body.angle().z() as u16),
@@ -1946,7 +1946,7 @@ pub unsafe fn gesso_rebuild_model_matrix_with_pivoted_roll_80a61c00(actor: usize
 
     // observed: the yaw at `+0xD4` is applied twice, once positive and once
     // negative, bracketing the `+0x104` angle.
-    let mut yaw_matrix = crate::platform::GuestLocal::new( [0u32; 12]);
+    let mut yaw_matrix = crate::platform::GuestLocal::at_frame_unwritten(0x68, [0u32; 12]);
     call4_f64x3(
         PSMTX_TRANS,
         0.0,
@@ -1960,14 +1960,14 @@ pub unsafe fn gesso_rebuild_model_matrix_with_pivoted_roll_80a61c00(actor: usize
         yaw_matrix.as_mut_ptr() as u32,
         body.matrix_addr(),
     );
-    let mut third_angle = crate::platform::GuestLocal::new( [angles[2]]);
+    let mut third_angle = crate::platform::GuestLocal::at_frame(0x10, [angles[2]]);
     call2(
         M_MTX_ZROT_M,
         body.matrix_addr(),
         third_angle.as_mut_ptr() as u32,
     );
 
-    let mut yaw_matrix = crate::platform::GuestLocal::new( [0u32; 12]);
+    let mut yaw_matrix = crate::platform::GuestLocal::at_frame_unwritten(0x38, [0u32; 12]);
     call4_f64x3(
         PSMTX_TRANS,
         0.0,
@@ -1981,13 +1981,13 @@ pub unsafe fn gesso_rebuild_model_matrix_with_pivoted_roll_80a61c00(actor: usize
         yaw_matrix.as_mut_ptr() as u32,
         body.matrix_addr(),
     );
-    let mut middle_angle = crate::platform::GuestLocal::new( [angles[1]]);
+    let mut middle_angle = crate::platform::GuestLocal::at_frame(0xC, [angles[1]]);
     call2(
         M_MTX_YROT_M,
         body.matrix_addr(),
         middle_angle.as_mut_ptr() as u32,
     );
-    let mut first_angle = crate::platform::GuestLocal::new( [angles[0]]);
+    let mut first_angle = crate::platform::GuestLocal::at_frame(8, [angles[0]]);
     call2(
         M_MTX_XROT_M,
         body.matrix_addr(),
@@ -1995,7 +1995,7 @@ pub unsafe fn gesso_rebuild_model_matrix_with_pivoted_roll_80a61c00(actor: usize
     );
 
     call2(SCN_LEAF_SET_LOCAL_MTX, gesso.body_holder_addr(), body.matrix_addr());
-    let mut vector = crate::platform::GuestLocal::new( [
+    let mut vector = crate::platform::GuestLocal::at_frame(0x1C, [
         en.boyo_scale().x().to_bits(),
         en.boyo_scale().y().to_bits(),
         en.boyo_scale().z().to_bits(),

@@ -674,7 +674,7 @@ pub unsafe fn waki_ankoh_pick_free_slot_80746c20(
     };
 
     // observed: four-float rectangle; only the y element is used here.
-    let mut rect = GuestLocal::new([0f32; 4]);
+    let mut rect = GuestLocal::at_frame_unwritten(8, [0f32; 4]);
     abi_call3!(
         0x8008_E890,
         stage,

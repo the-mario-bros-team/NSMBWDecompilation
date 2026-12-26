@@ -572,12 +572,12 @@ pub unsafe fn call_interface_slot_24_80af0cc0(first: u32, second: u32) {
 /// only the direction convention of `0x80064AF0` is taken from its existing
 /// use elsewhere in this file.
 pub unsafe fn place_red_ring_holders_80af0010(actor: usize) {
-    let mut position = crate::platform::GuestLocal::new( [
+    let mut position = crate::platform::GuestLocal::at_frame(0x1C, [
         DBaseActor::at(actor).pos().x(),
         DBaseActor::at(actor).pos().y(),
         DBaseActor::at(actor).pos().z(),
     ]);
-    let mut angles = crate::platform::GuestLocal::new( [
+    let mut angles = crate::platform::GuestLocal::at_frame(0x14, [
         DBaseActor::at(actor).angle().x() as u16,
         DBaseActor::at(actor).angle().y() as u16,
         DBaseActor::at(actor).angle().z() as u16,
@@ -597,11 +597,11 @@ pub unsafe fn place_red_ring_holders_80af0010(actor: usize) {
 
     // observed: the export writes angle 1 (pitch), angle 0 (yaw), then angle 2
     // (roll), each through a pointer to one `u16`.
-    let mut pitch = crate::platform::GuestLocal::new( [angles[1]]);
+    let mut pitch = crate::platform::GuestLocal::at_frame(0x10, [angles[1]]);
     call2(FN_8016EDD0, (actor + DBaseActor::OFFSET_MATRIX) as u32, pitch.as_mut_ptr() as u32);
-    let mut yaw = crate::platform::GuestLocal::new( [angles[0]]);
+    let mut yaw = crate::platform::GuestLocal::at_frame(0xC, [angles[0]]);
     call2(FN_8016ECB0, (actor + DBaseActor::OFFSET_MATRIX) as u32, yaw.as_mut_ptr() as u32);
-    let mut roll = crate::platform::GuestLocal::new( [angles[2]]);
+    let mut roll = crate::platform::GuestLocal::at_frame(8, [angles[2]]);
     call2(FN_8016EEF0, (actor + DBaseActor::OFFSET_MATRIX) as u32, roll.as_mut_ptr() as u32);
 
     call2(FN_8016A170, (actor + 0x544) as u32, (actor + DBaseActor::OFFSET_MATRIX) as u32);
@@ -609,7 +609,7 @@ pub unsafe fn place_red_ring_holders_80af0010(actor: usize) {
     call2(FN_8016A1A0, (actor + 0x544) as u32, 0);
     platform::in_frame(crate::platform::rel(0x80AF_01E0u32), || undef_80_a92_e80(actor));
 
-    let mut position = crate::platform::GuestLocal::new( [
+    let mut position = crate::platform::GuestLocal::at_frame(0x1C, [
         DBaseActor::at(actor).pos().x(),
         DBaseActor::at(actor).pos().y(),
         DBaseActor::at(actor).pos().z(),

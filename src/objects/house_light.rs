@@ -278,7 +278,7 @@ pub unsafe fn load_house_light_model_8072d7a0(actor: usize) {
     DaHouseLight::at(actor).set_unk_3ec(resource);
 
     let model = abi_call2!(0x8023_9E30, actor + DaHouseLight::OFFSET_UNK_3EC, crate::platform::rel(0x8080_CA10u32));
-    let mut model_binding = crate::platform::GuestLocal::new( [model]);
+    let mut model_binding = crate::platform::GuestLocal::at_frame(0x14, [model]);
     abi_call6!(
         0x8016_9D90,
         actor + 0x3F0,
@@ -292,8 +292,8 @@ pub unsafe fn load_house_light_model_8072d7a0(actor: usize) {
 
     let clip = abi_call2!(0x8023_A270, actor + DaHouseLight::OFFSET_UNK_3EC, crate::platform::rel(0x8080_CA10u32));
     DaHouseLight::at(actor).set_unk_430(clip);
-    let mut clip_model = crate::platform::GuestLocal::new( [model]);
-    let mut clip_value = crate::platform::GuestLocal::new( [clip]);
+    let mut clip_model = crate::platform::GuestLocal::at_frame(0xC, [model]);
+    let mut clip_value = crate::platform::GuestLocal::at_frame(8, [clip]);
     abi_call6!(
         0x8016_7420,
         actor + DaHouseLight::OFFSET_UNK_430,
@@ -303,7 +303,7 @@ pub unsafe fn load_house_light_model_8072d7a0(actor: usize) {
         0,
         1
     );
-    let mut clip_slot = crate::platform::GuestLocal::new( [clip]);
+    let mut clip_slot = crate::platform::GuestLocal::at_frame(0x10, [clip]);
     abi_call5!(
         0x8016_7800,
         actor + DaHouseLight::OFFSET_UNK_430,

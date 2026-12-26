@@ -353,7 +353,7 @@ pub unsafe fn execute_state_throw_80725270(actor: usize) {
     abi_call3!(0x8015_F4F0, actor + DBaseActor::OFFSET_ANGLE + 2, 0, 0x200);
 
     if crate::game::layouts::DaPowBlock::at(actor as usize).unk_4bc() == 0 {
-        let mut probe = crate::platform::GuestLocal::new( [platform::read_f32(crate::platform::rel(0x807C_D1BC)), 0.0]);
+        let mut probe = crate::platform::GuestLocal::at_frame(8, [platform::read_f32(crate::platform::rel(0x807C_D1BC)), 0.0]);
         let kind = call_f32x2_u32x2(
             0x8007_5270,
             crate::game::layouts::DBaseActor::at(actor as usize).pos().x(),
@@ -365,7 +365,7 @@ pub unsafe fn execute_state_throw_80725270(actor: usize) {
         let one = platform::read_f32(crate::platform::rel(0x807C_D1B4));
 
         if kind.wrapping_sub(1) < 2 {
-            let mut centre = crate::platform::GuestLocal::new( [
+            let mut centre = crate::platform::GuestLocal::at_frame(0x70, [
                 crate::game::layouts::DBaseActor::at(actor as usize).pos().x(),
                 probe[0],
                 platform::read_f32(crate::platform::rel(0x807C_D21C)),
@@ -378,7 +378,7 @@ pub unsafe fn execute_state_throw_80725270(actor: usize) {
                 crate::game::layouts::DBaseActor::at(actor as usize).pos().x(),
                 probe[0],
             );
-            let mut extra = crate::platform::GuestLocal::new( [one; 3]);
+            let mut extra = crate::platform::GuestLocal::at_frame(0x40, [one; 3]);
             abi_call5!(
                 0x8009_29F0,
                 platform::read_u32(0x8042_9EE8),
@@ -387,7 +387,7 @@ pub unsafe fn execute_state_throw_80725270(actor: usize) {
                 0xFFFF_FFFF,
                 extra.as_mut_ptr() as u32
             );
-            let mut sample = crate::platform::GuestLocal::new( [0u32; 3]);
+            let mut sample = crate::platform::GuestLocal::at_frame_unwritten(0x20, [0u32; 2]);
             abi_call2!(
                 0x8006_A4B0,
                 sample.as_mut_ptr() as u32,
@@ -419,12 +419,12 @@ pub unsafe fn execute_state_throw_80725270(actor: usize) {
             }
             crate::game::layouts::DaPowBlock::at(actor as usize).set_unk_4bc(1);
         } else if kind == 4 {
-            let mut centre = crate::platform::GuestLocal::new( [
+            let mut centre = crate::platform::GuestLocal::at_frame(0x58, [
                 crate::game::layouts::DBaseActor::at(actor as usize).pos().x(),
                 probe[0],
                 platform::read_f32(crate::platform::rel(0x807C_D21C)),
             ]);
-            let mut extra = crate::platform::GuestLocal::new( [one; 3]);
+            let mut extra = crate::platform::GuestLocal::at_frame(0x34, [one; 3]);
             abi_call5!(
                 0x8009_29F0,
                 platform::read_u32(0x8042_9EE8),
@@ -433,7 +433,7 @@ pub unsafe fn execute_state_throw_80725270(actor: usize) {
                 0xFFFF_FFFF,
                 extra.as_mut_ptr() as u32
             );
-            let mut sample = crate::platform::GuestLocal::new( [0u32; 3]);
+            let mut sample = crate::platform::GuestLocal::at_frame_unwritten(0x18, [0u32; 2]);
             abi_call2!(
                 0x8006_A4B0,
                 sample.as_mut_ptr() as u32,
@@ -455,12 +455,12 @@ pub unsafe fn execute_state_throw_80725270(actor: usize) {
             );
             crate::game::layouts::DaPowBlock::at(actor as usize).set_unk_4bc(1);
         } else if kind == 3 {
-            let mut centre = crate::platform::GuestLocal::new( [
+            let mut centre = crate::platform::GuestLocal::at_frame(0x4C, [
                 crate::game::layouts::DBaseActor::at(actor as usize).pos().x(),
                 probe[0],
                 platform::read_f32(crate::platform::rel(0x807C_D21C)),
             ]);
-            let mut extra = crate::platform::GuestLocal::new( [one; 3]);
+            let mut extra = crate::platform::GuestLocal::at_frame(0x28, [one; 3]);
             abi_call5!(
                 0x8009_29F0,
                 platform::read_u32(0x8042_9EE8),
@@ -469,7 +469,7 @@ pub unsafe fn execute_state_throw_80725270(actor: usize) {
                 0xFFFF_FFFF,
                 extra.as_mut_ptr() as u32
             );
-            let mut sample = crate::platform::GuestLocal::new( [0u32; 3]);
+            let mut sample = crate::platform::GuestLocal::at_frame_unwritten(0x10, [0u32; 2]);
             abi_call2!(
                 0x8006_A4B0,
                 sample.as_mut_ptr() as u32,

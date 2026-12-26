@@ -460,12 +460,12 @@ pub unsafe fn da_kazan_rock_execute(actor: usize) -> u32 {
 pub unsafe fn kazan_rock_rebuild_model_transform_806b1970(actor: usize) {
     let rock = DaKazanRock::at(actor);
     let body = DBaseActor::at(actor);
-    let mut position = GuestLocal::new([
+    let mut position = GuestLocal::at_frame(0x1C, [
         body.pos().x(),
         body.pos().y(),
         body.pos().z(),
     ]);
-    let mut angles = GuestLocal::new([
+    let mut angles = GuestLocal::at_frame(0x14, [
         (body.angle().x() as u16),
         (body.angle().y() as u16),
         (body.angle().z() as u16),
@@ -486,11 +486,11 @@ pub unsafe fn kazan_rock_rebuild_model_transform_806b1970(actor: usize) {
     );
 
     // observed: each setter receives a pointer to one halfword copy.
-    let mut angle_y = GuestLocal::new([angles[1]]);
+    let mut angle_y = GuestLocal::at_frame(0x10, [angles[1]]);
     abi_call2!(0x8016_EDD0, body.matrix_addr() as usize, angle_y.as_mut_ptr() as u32);
-    let mut angle_x = GuestLocal::new([angles[0]]);
+    let mut angle_x = GuestLocal::at_frame(0xC, [angles[0]]);
     abi_call2!(0x8016_ECB0, body.matrix_addr() as usize, angle_x.as_mut_ptr() as u32);
-    let mut angle_z = GuestLocal::new([angles[2]]);
+    let mut angle_z = GuestLocal::at_frame(8, [angles[2]]);
     abi_call2!(0x8016_EEF0, body.matrix_addr() as usize, angle_z.as_mut_ptr() as u32);
 
     abi_call2!(0x8016_A170, rock.unk_3f0_addr() as usize, body.matrix_addr() as usize);

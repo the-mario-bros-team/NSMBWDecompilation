@@ -490,7 +490,7 @@ pub unsafe fn drive_lift_along_curve_80714d40(actor: usize) {
         };
         DaObjLudwig::at(actor).set_unk_740(lateral);
     }
-    let mut sample = crate::platform::GuestLocal::new( [0f32; 4]);
+    let mut sample = crate::platform::GuestLocal::at_frame_unwritten(8, [0f32; 4]);
     call_f32_u32x2(
         0x800E_8770,
         DaObjLudwig::at(actor).unk_6a0(),

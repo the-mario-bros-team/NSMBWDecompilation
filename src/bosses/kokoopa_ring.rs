@@ -1333,13 +1333,13 @@ pub unsafe fn emit_ringburst_effects_806b7690(this: usize) {
     while slot < count {
         let index = DaKokoopaRing::at(this).unk_cc0_list(slot as usize) as usize;
         let record = this + index * 12 + 0x540;
-        let position = crate::platform::GuestLocal::new( [
+        let position = crate::platform::GuestLocal::at_frame(0x28, [
             platform::read_u32(record),
             platform::read_u32(record + 4),
             lifetime.to_bits(),
         ]);
         let scale = platform::read_u32(crate::platform::rel(0x807C_AB84) + slot as usize * 4);
-        let scales = crate::platform::GuestLocal::new( [scale, scale, scale]);
+        let scales = crate::platform::GuestLocal::at_frame(0x1C, [scale, scale, scale]);
         // unknown: 0x8016C890(name, 0, &position, 0, &scale).
         abi_call5!(
             0x8016_C890,
@@ -1363,8 +1363,8 @@ pub unsafe fn emit_ringburst_effects_806b7690(this: usize) {
     // `lwz r31,-25248(r3)`, i.e. 0x80430000 - 0x62A0.
     let message = platform::read_u32(0x8042_9D60);
     let byte = DaKokoopaRing::at(this as usize).unk_1040();
-    let mut text = crate::platform::GuestLocal::new( [0u32; 4]);
-    let mut payload = crate::platform::GuestLocal::new( [0u32; 4]);
+    let mut text = crate::platform::GuestLocal::at_frame_unwritten(0x10, [0u32; 3]);
+    let mut payload = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 2]);
     abi_call2!(0x8006_CED0, text.as_mut_ptr() as u32, this);
     abi_call2!(
         0x8006_A4B0,

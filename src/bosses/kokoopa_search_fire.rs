@@ -95,7 +95,7 @@ pub unsafe fn da_kokoopa_search_fire_initialize_state_move(actor: usize) {
 
     DaKokoopaSearchFire::at(actor as usize).set_unk_480(abi_call1!(crate::platform::rel(0x80C3_DFD0), player as u32));
 
-    let mut sample = crate::platform::GuestLocal::new( [0u32; 2]);
+    let mut sample = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 2]);
     abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
     abi_call4!(
         0x8019_8C30,

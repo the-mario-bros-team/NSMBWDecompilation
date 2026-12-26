@@ -296,7 +296,7 @@ pub unsafe fn bind_shiroboss_background_806f5640(this: usize) {
     );
     DaMiddleBGForCastleLudwig::at(this).set_unk_540(resource);
 
-    let mut binding = crate::platform::GuestLocal::new( [abi_call2!(0x8023_9E30, this + DaMiddleBGForCastleLudwig::OFFSET_UNK_540, crate::platform::rel(0x8080_1554u32))]);
+    let mut binding = crate::platform::GuestLocal::at_frame(0xC, [abi_call2!(0x8023_9E30, this + DaMiddleBGForCastleLudwig::OFFSET_UNK_540, crate::platform::rel(0x8080_1554u32))]);
     abi_call6!(
         0x8016_9D90,
         this + 0x544,
@@ -310,7 +310,7 @@ pub unsafe fn bind_shiroboss_background_806f5640(this: usize) {
     let object = DaMiddleBGForCastleLudwig::at(this).unk_548() as usize;
     let mut verified = false;
     if object != 0 {
-        let mut token = crate::platform::GuestLocal::new( [0x802F_8FF0u32]);
+        let mut token = crate::platform::GuestLocal::at_frame(8, [0x802F_8FF0u32]);
         let function = platform::read_u32(platform::read_u32(object) as usize + 8) as usize;
         if abi_call2!(function, object, token.as_mut_ptr() as u32) != 0 {
             verified = true;
@@ -318,7 +318,7 @@ pub unsafe fn bind_shiroboss_background_806f5640(this: usize) {
     }
     let chosen = if verified { object } else { 0 };
     let function = platform::read_u32(platform::read_u32(chosen) as usize + 0x20) as usize;
-    abi_call3!(function, chosen, 0x30_0001, 0);
+    abi_call3!(function, chosen, 0x0003_0001, 0);
 
     abi_call1!(0x8006_4BE0, this + 0x544);
     abi_call1!(0x8006_90E0, this + 0x524);

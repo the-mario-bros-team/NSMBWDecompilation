@@ -1367,7 +1367,7 @@ pub unsafe fn flag_line_train_cart_806ed0f0(distance: f64, manager: usize) {
 /// two calls and the `f1`/`r3` registers are literal. NaN inputs take the
 /// unordered path in the original and are treated as out of range here.
 pub unsafe fn apply_line_train_speed_806ec380(this: usize, value: f32) {
-    let mut sample = crate::platform::GuestLocal::new( [0u32; 2]);
+    let mut sample = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 2]);
     abi_call2!(0x800C_12B0, sample.as_mut_ptr() as u32, this + 0x80);
     let x = f32::from_bits(sample[0]);
     let y = f32::from_bits(sample[1]);

@@ -233,8 +233,8 @@ pub unsafe fn da_obj_wendy_execute_state_fall(this: usize) {
 pub unsafe fn da_obj_wendy_execute_state_drop(this: usize) {
     let cam_y = call_f32_0(0x800B_30E0);
     let cam_x = call_f32_0(0x800B_30C0);
-    let mut out = crate::platform::GuestLocal::new( [0u8; 8]);
-    let mut cue = crate::platform::GuestLocal::new( [cam_x, cam_y]);
+    let mut out = crate::platform::GuestLocal::at_frame_unwritten(0x18, [0u8; 8]);
+    let mut cue = crate::platform::GuestLocal::at_frame(0x20, [cam_x, cam_y]);
     abi_call2!(0x8006_A3F0, out.as_mut_ptr(), cue.as_mut_ptr());
     abi_call5!(
         0x8019_9390,
@@ -248,7 +248,7 @@ pub unsafe fn da_obj_wendy_execute_state_drop(this: usize) {
     // `800` is a stack copy of `0x8080964C` that the ratio helper reads by
     // pointer; `0x80809610`/`0x80809614`/`0x80809618` are the three curve
     // parameters, all zero in the image.
-    let mut limit = crate::platform::GuestLocal::<i32>::new( 800);
+    let mut limit = crate::platform::GuestLocal::<i32>::at_frame(0x14, 800);
 
     if platform::read_i32(crate::platform::rel(0x8082_FFEC)) == 3 {
         let lo = DaObjWendy::at(this).unk_1a488();
@@ -269,7 +269,7 @@ pub unsafe fn da_obj_wendy_execute_state_drop(this: usize) {
                 );
         }
 
-        let mut target = crate::platform::GuestLocal::new( platform::read_f32(crate::platform::rel(0x8082_FFE4)) + platform::read_f32(crate::platform::rel(0x8080_9628)));
+        let mut target = crate::platform::GuestLocal::at_frame(0x10, platform::read_f32(crate::platform::rel(0x8082_FFE4)) + platform::read_f32(crate::platform::rel(0x8080_9628)));
         let t = call_u32x3_f32(
             crate::platform::rel(0x8066_01B0),
             (this + DaObjWendy::OFFSET_UNK_1AC98) as u32,
@@ -277,7 +277,7 @@ pub unsafe fn da_obj_wendy_execute_state_drop(this: usize) {
             crate::platform::rel(0x8080_9614),
         );
         let step = (100.0f32 * t) as i32;
-        let next = crate::platform::GuestLocal::new( DaObjWendy::at(this).unk_1ac98() + step);
+        let next = crate::platform::GuestLocal::at_frame(0xC, DaObjWendy::at(this).unk_1ac98() + step);
         if *next > 0 && DaObjWendy::at(this).unk_1a488() < *next {
             *target += lift
                 * call_u32x3_f32(
@@ -302,7 +302,7 @@ pub unsafe fn da_obj_wendy_execute_state_drop(this: usize) {
         }
     } else {
         let lo = DaObjWendy::at(this).unk_1a488();
-        let mut target = crate::platform::GuestLocal::new( platform::read_f32(crate::platform::rel(0x8082_FFE4)) + platform::read_f32(crate::platform::rel(0x8080_9628)));
+        let mut target = crate::platform::GuestLocal::at_frame(8, platform::read_f32(crate::platform::rel(0x8082_FFE4)) + platform::read_f32(crate::platform::rel(0x8080_9628)));
         if *limit > 0 && lo <= *limit {
             *target += 216.0
                 * call_u32x3_f32(
@@ -411,8 +411,8 @@ pub unsafe fn da_obj_wendy_execute_state_rise(this: usize) {
 
         let y = call_f32_0(0x800B_30E0);
         let x = call_f32_0(0x800B_30C0);
-        let mut out = crate::platform::GuestLocal::new( [0u8; 8]);
-        let mut position = crate::platform::GuestLocal::new( [x, y]);
+        let mut out = crate::platform::GuestLocal::at_frame_unwritten(0x10, [0u8; 8]);
+        let mut position = crate::platform::GuestLocal::at_frame(0x18, [x, y]);
         abi_call2!(0x8006_A3F0, out.as_mut_ptr(), position.as_mut_ptr());
         abi_call5!(
             0x8019_9390,
@@ -449,7 +449,7 @@ pub unsafe fn da_obj_wendy_execute_state_rise(this: usize) {
             if c216 < scaled {
                 target = scaled;
             }
-            let mut dst = crate::platform::GuestLocal::new( platform::read_f32(crate::platform::rel(0x8082_FFE4))
+            let mut dst = crate::platform::GuestLocal::at_frame(8, platform::read_f32(crate::platform::rel(0x8082_FFE4))
                 + platform::read_f32(crate::platform::rel(0x8080_9628))
                 + target);
             DBaseActor::at(this as usize).pos().set_y(clamp_and_lerp_floats_8065c210(

@@ -529,7 +529,7 @@ pub unsafe fn init_lift_line_mng_806cc530(this: usize) {
     let selector = FBase::at(this).params();
     let index = (((selector >> 16) & 1) * 0x18 + ((selector >> 24) & 0xF) * 4) as usize;
 
-    let position = crate::platform::GuestLocal::new( [
+    let position = crate::platform::GuestLocal::at_frame(0x18, [
         DBaseActor::at(this).pos().x(),
         DBaseActor::at(this).pos().y(),
     ]);
@@ -547,9 +547,9 @@ pub unsafe fn init_lift_line_mng_806cc530(this: usize) {
     let middle = platform::read_f32(crate::platform::rel(0x807C_B2E8)); // 0.0
     let low = platform::read_f32(crate::platform::rel(0x807C_B2EC)); // 8.0
 
-    let mut first = crate::platform::GuestLocal::new( [span * scale - low, middle]);
+    let mut first = crate::platform::GuestLocal::at_frame(0x10, [span * scale - low, middle]);
     abi_call3!(0x800C_1560, this + DaLiftLine::OFFSET_UNK_568, first.as_mut_ptr(), 1u32);
-    let mut second = crate::platform::GuestLocal::new( [low - span * scale, middle]);
+    let mut second = crate::platform::GuestLocal::at_frame(8, [low - span * scale, middle]);
     abi_call3!(0x800C_1560, this + DaLiftLine::OFFSET_UNK_568, second.as_mut_ptr(), 2u32);
     abi_call1!(0x800C_1580, this + DaLiftLine::OFFSET_UNK_568);
 }
