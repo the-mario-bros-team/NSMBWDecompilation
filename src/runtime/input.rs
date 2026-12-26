@@ -28623,7 +28623,9 @@ unsafe fn kpad_ring_has_room(control: usize, blocks: u32) -> bool {
 /// size at `+8`, the payload from `+9`, the record length `0x15` at `+0x1A` and
 /// the completion at `+0x2C`. The length is 21 because the extension driver
 /// reads the four address bytes, the size byte and a sixteen-byte data window;
-/// only `size` of the window bytes are data.
+/// only `size` of the window bytes are data. The original never writes the rest
+/// of the record and queues whatever its stack slot held, so the record is built
+/// at that slot: `frame_offset` is its offset from the original's `r1`.
 ///
 /// # Original
 /// - Inlined in `FUN_801e1e20` (six call sites) and `FUN_801e39c0` (five).
@@ -28632,8 +28634,16 @@ unsafe fn kpad_ring_has_room(control: usize, blocks: u32) -> bool {
 ///
 /// # Confidence
 /// high - the field offsets and the `0x15` length are literal at every site.
-fn kpad_register_write(register: u32, data: &[u8], callback: u32) -> [u8; 0x30] {
-    let mut block = kpad_cmd_block(0x16);
+fn kpad_register_write(
+    frame_offset: u32,
+    register: u32,
+    data: &[u8],
+    callback: u32,
+) -> [u8; 0x30] {
+    let mut block = crate::platform::GuestLocal::at_frame_unwritten(frame_offset, [0u8; 0x30]);
+    // Adopts the slot's bytes before the fields are set.
+    let _ = block.as_mut_ptr();
+    kpad_block_set_u32(&mut block, 0, 0x16);
     kpad_block_set_u32(&mut block, 4, register);
     block[8] = data.len() as u8;
     for (index, byte) in data.iter().enumerate() {
@@ -28641,15 +28651,16 @@ fn kpad_register_write(register: u32, data: &[u8], callback: u32) -> [u8; 0x30] 
     }
     kpad_block_set_u16(&mut block, 0x1A, 0x15);
     kpad_block_set_u32(&mut block, 0x2C, callback);
-    block
+    *block
 }
 
 /// Builds a one-byte record: the id at `+3`, the data byte at `+4`, the record
 /// length `1` at `+0x1A` and the completion at `+0x2C`.
 ///
 /// The `0x15` form also carries a value word at `+0x28` (the consumer stores it
-/// at `+0x850`); every producer here leaves it zero, which the zeroed block
-/// already provides.
+/// at `+0x850`), which every producer here sets to zero. The other bytes are the
+/// leftovers of the original's stack slot at `r1 + frame_offset`, as in
+/// [`kpad_register_write`].
 ///
 /// # Original
 /// - Inlined in `FUN_801e1e20` (nine call sites) and `FUN_801e39c0` (six).
@@ -28658,12 +28669,23 @@ fn kpad_register_write(register: u32, data: &[u8], callback: u32) -> [u8; 0x30] 
 ///
 /// # Confidence
 /// high - id, one-byte length and completion offsets are literal.
-fn kpad_single_byte_block(kind: u8, data: u8, callback: u32) -> [u8; 0x30] {
-    let mut block = kpad_cmd_block(kind);
+fn kpad_single_byte_block(
+    frame_offset: u32,
+    kind: u8,
+    data: u8,
+    callback: u32,
+) -> [u8; 0x30] {
+    let mut block = crate::platform::GuestLocal::at_frame_unwritten(frame_offset, [0u8; 0x30]);
+    // Adopts the slot's bytes before the fields are set.
+    let _ = block.as_mut_ptr();
+    kpad_block_set_u32(&mut block, 0, kind as u32);
     block[4] = data;
     kpad_block_set_u16(&mut block, 0x1A, 1);
+    if kind == 0x15 {
+        kpad_block_set_u32(&mut block, 0x28, 0);
+    }
     kpad_block_set_u32(&mut block, 0x2C, callback);
-    block
+    *block
 }
 
 /// Queues the WPAD extension register sequence for a channel mode change.
@@ -28706,7 +28728,8 @@ fn kpad_single_byte_block(kind: u8, data: u8, callback: u32) -> [u8; 0x30] {
 ///   record was queued.
 ///
 /// # Returns
-/// `()`; the result word travels through the `0x802DCDB8` epilogue.
+/// `0` when the records were queued or there was nothing to do, `-2` when not
+/// connected or the ring is full, else the link word (`+0x8BC`).
 ///
 /// # Side effects
 /// Appends up to seven 0x30-byte records to `+0x160`, advancing its head byte
@@ -28722,9 +28745,9 @@ fn kpad_single_byte_block(kind: u8, data: u8, callback: u32) -> [u8; 0x30] {
 /// medium - every branch, record id, length, register, size and payload byte is
 /// literal; the block field roles come from the consumer [`wpad_send_data_sub`]. The
 /// bytes of a `0x16` record beyond `9 + size` (and beyond `+4` for the
-/// one-byte records) are never written by the export, are not data for the
-/// declared size, and are left zero here (see the coverage doc).
-pub unsafe fn wpad_control_speaker(channel: u32, mode: u32, callback: u32) {
+/// one-byte records) are never written by the original: they are its stack
+/// slot's leftovers, taken from the same slot here.
+pub unsafe fn wpad_control_speaker(channel: u32, mode: u32, callback: u32) -> u32 {
     let control = kpad_control(channel);
 
     // observed: seven bytes are copied from r2-0x4DA0 before the lock; the
@@ -28755,15 +28778,15 @@ pub unsafe fn wpad_control_speaker(channel: u32, mode: u32, callback: u32) {
                 let token = disable_interrupts();
                 if kpad_ring_has_room(control, 5) {
                     // observed: five records, queued in this order.
-                    kpad_ring_push(control, &kpad_single_byte_block(0x19, 0x04, 0));
-                    kpad_ring_push(control, &kpad_register_write(0x04A2_0001, &[0x01], 0));
-                    kpad_ring_push(control, &kpad_register_write(0x04A2_0009, &[0x00], 0));
-                    kpad_ring_push(control, &kpad_single_byte_block(0x14, 0x00, 0));
+                    kpad_ring_push(control, &kpad_single_byte_block(0x578, 0x19, 0x04, 0));
+                    kpad_ring_push(control, &kpad_register_write(0x548, 0x04A2_0001, &[0x01], 0));
+                    kpad_ring_push(control, &kpad_register_write(0x4E8, 0x04A2_0009, &[0x00], 0));
+                    kpad_ring_push(control, &kpad_single_byte_block(0x458, 0x14, 0x00, 0));
                     // observed: only the trailing 0x15 record carries the
                     // caller's completion.
                     kpad_ring_push(
                         control,
-                        &kpad_single_byte_block(0x15, 0x00, callback),
+                        &kpad_single_byte_block(0x3F8, 0x15, 0x00, callback),
                     );
                     queued = true;
                     result = 0;
@@ -28776,21 +28799,21 @@ pub unsafe fn wpad_control_speaker(channel: u32, mode: u32, callback: u32) {
             let token = disable_interrupts();
             if kpad_ring_has_room(control, 7) {
                 // observed: seven records, queued in this order.
-                kpad_ring_push(control, &kpad_single_byte_block(0x14, 0x04, 0));
-                kpad_ring_push(control, &kpad_single_byte_block(0x19, 0x04, 0));
-                kpad_ring_push(control, &kpad_register_write(0x04A2_0009, &[0x01], 0));
-                kpad_ring_push(control, &kpad_register_write(0x04A2_0001, &[0x80], 0));
+                kpad_ring_push(control, &kpad_single_byte_block(0x398, 0x14, 0x04, 0));
+                kpad_ring_push(control, &kpad_single_byte_block(0x338, 0x19, 0x04, 0));
+                kpad_ring_push(control, &kpad_register_write(0x308, 0x04A2_0009, &[0x01], 0));
+                kpad_ring_push(control, &kpad_register_write(0x2A8, 0x04A2_0001, &[0x80], 0));
                 // observed: the template's fifth byte is the sampling mode at
                 // the point the enable record is built.
                 template[4] = platform::read_u8(SDA_WPAD_4BC9);
                 kpad_ring_push(
                     control,
-                    &kpad_register_write(0x04A2_0001, &template, 0),
+                    &kpad_register_write(0x218, 0x04A2_0001, &template, 0),
                 );
-                kpad_ring_push(control, &kpad_single_byte_block(0x19, 0x00, 0));
+                kpad_ring_push(control, &kpad_single_byte_block(0x1B8, 0x19, 0x00, 0));
                 kpad_ring_push(
                     control,
-                    &kpad_single_byte_block(0x15, 0x00, callback),
+                    &kpad_single_byte_block(0x158, 0x15, 0x00, callback),
                 );
                 queued = true;
                 result = 0;
@@ -28799,7 +28822,7 @@ pub unsafe fn wpad_control_speaker(channel: u32, mode: u32, callback: u32) {
             }
             restore_interrupts(token);
         } else if mode == 2 {
-            let block = kpad_single_byte_block(0x19, 0x04, callback);
+            let block = kpad_single_byte_block(0xF8, 0x19, 0x04, callback);
             if kpad_ring_push(control, &block) {
                 queued = true;
                 result = 0;
@@ -28807,7 +28830,7 @@ pub unsafe fn wpad_control_speaker(channel: u32, mode: u32, callback: u32) {
                 result = -2;
             }
         } else if mode == 3 {
-            let block = kpad_single_byte_block(0x19, 0x00, callback);
+            let block = kpad_single_byte_block(0x98, 0x19, 0x00, callback);
             if kpad_ring_push(control, &block) {
                 queued = true;
                 result = 0;
@@ -28815,7 +28838,7 @@ pub unsafe fn wpad_control_speaker(channel: u32, mode: u32, callback: u32) {
                 result = -2;
             }
         } else if mode == 4 {
-            let block = kpad_register_write(0x04A2_0008, &[0x01], callback);
+            let block = kpad_register_write(0x68, 0x04A2_0008, &[0x01], callback);
             if kpad_ring_push(control, &block) {
                 queued = true;
                 result = 0;
@@ -28830,6 +28853,8 @@ pub unsafe fn wpad_control_speaker(channel: u32, mode: u32, callback: u32) {
     if !queued && callback != 0 {
         platform::call2(callback as usize, channel, result as u32);
     }
+    // observed: `li r3,0` once queued, else `mr r3,r26`.
+    result as u32
 }
 
 /// Writes the per-extension-kind activation sequence for a channel mode change.
@@ -28872,8 +28897,9 @@ pub unsafe fn wpad_control_speaker(channel: u32, mode: u32, callback: u32) {
 ///   record was queued.
 ///
 /// # Returns
-/// `()`; the result word travels through the `0x802DCDB4` epilogue. A channel
-/// already in the requested mode reports the link word (`+0x8BC`) unchanged.
+/// `0` when the records were queued or there was nothing to do, `-2` when not
+/// connected or the ring is full. A channel already in the requested mode
+/// reports the link word (`+0x8BC`) unchanged.
 ///
 /// # Side effects
 /// Stores `+0x8CC` (and `+0x994` when enabling), appends three or eight
@@ -28888,8 +28914,9 @@ pub unsafe fn wpad_control_speaker(channel: u32, mode: u32, callback: u32) {
 /// # Confidence
 /// medium - the gate, the latch stores, all eight records and the two table
 /// strides are literal; `0x801E3980` is a code label rather than a Ghidra
-/// function, and the record bytes beyond the declared size are left zero (see
-/// the coverage doc). The `0x4B000xx` register roles are `// unknown:`.
+/// function, and the record bytes beyond the declared size are the leftovers of
+/// the original's stack slot, taken from the same slot here. The
+/// `0x4B000xx` register roles are `// unknown:`.
 pub unsafe fn wpad_control_dpd(channel: u32, mode: u32, callback: u32) -> u32 {
     let control = kpad_control(channel);
 
@@ -28915,14 +28942,14 @@ pub unsafe fn wpad_control_dpd(channel: u32, mode: u32, callback: u32) -> u32 {
                     // observed: the mode latch is cleared before the records go
                     // out, so the disable sequence cannot be replayed.
                     WPADControlBlock::at(control).set_unk_8cc(0);
-                    kpad_ring_push(control, &kpad_single_byte_block(0x13, 0x00, 0));
+                    kpad_ring_push(control, &kpad_single_byte_block(0x3E8, 0x13, 0x00, 0));
                     kpad_ring_push(
                         control,
-                        &kpad_single_byte_block(0x1A, 0x00, KPAD_WBC_STEP_801E3980),
+                        &kpad_single_byte_block(0x388, 0x1A, 0x00, KPAD_WBC_STEP_801E3980),
                     );
                     kpad_ring_push(
                         control,
-                        &kpad_single_byte_block(0x15, 0x00, callback),
+                        &kpad_single_byte_block(0x328, 0x15, 0x00, callback),
                     );
                     queued = true;
                     result = 0;
@@ -28942,9 +28969,9 @@ pub unsafe fn wpad_control_dpd(channel: u32, mode: u32, callback: u32) -> u32 {
                 let kind = platform::read_u8(SDA_WPAD_4BC3);
                 let row = kind.wrapping_sub(1) as usize;
 
-                kpad_ring_push(control, &kpad_single_byte_block(0x13, 0x04, 0));
-                kpad_ring_push(control, &kpad_single_byte_block(0x1A, 0x04, 0));
-                kpad_ring_push(control, &kpad_register_write(0x04B0_0030, &[0x01], 0));
+                kpad_ring_push(control, &kpad_single_byte_block(0x2C8, 0x13, 0x04, 0));
+                kpad_ring_push(control, &kpad_single_byte_block(0x268, 0x1A, 0x04, 0));
+                kpad_ring_push(control, &kpad_register_write(0x238, 0x04B0_0030, &[0x01], 0));
 
                 let mut nine = [0u8; 9];
                 for (offset, byte) in nine.iter_mut().enumerate() {
@@ -28952,25 +28979,25 @@ pub unsafe fn wpad_control_dpd(channel: u32, mode: u32, callback: u32) -> u32 {
                 }
                 // unknown: the `0x04B000xx` register bank has no name in the
                 // export; only the addresses and the payload strides are literal.
-                kpad_ring_push(control, &kpad_register_write(0x04B0_0000, &nine, 0));
+                kpad_ring_push(control, &kpad_register_write(0x1A8, 0x04B0_0000, &nine, 0));
 
                 let mut two = [0u8; 2];
                 for (offset, byte) in two.iter_mut().enumerate() {
                     *byte = platform::read_u8(KPAD_WBC_TABLE_802F6D08 + row * 2 + offset);
                 }
-                kpad_ring_push(control, &kpad_register_write(0x04B0_001A, &two, 0));
+                kpad_ring_push(control, &kpad_register_write(0x148, 0x04B0_001A, &two, 0));
 
                 kpad_ring_push(
                     control,
-                    &kpad_register_write(0x04B0_0033, &[mode as u8], 0),
+                    &kpad_register_write(0x118, 0x04B0_0033, &[mode as u8], 0),
                 );
                 kpad_ring_push(
                     control,
-                    &kpad_register_write(0x04B0_0030, &[0x08], KPAD_WBC_STEP_801E3980),
+                    &kpad_register_write(0xB8, 0x04B0_0030, &[0x08], KPAD_WBC_STEP_801E3980),
                 );
                 kpad_ring_push(
                     control,
-                    &kpad_single_byte_block(0x15, 0x00, callback),
+                    &kpad_single_byte_block(0x28, 0x15, 0x00, callback),
                 );
 
                 queued = true;

@@ -230315,8 +230315,7 @@ unsafe fn n_801e1e20(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::runtime::input::wpad_control_speaker(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32);
-        0
+        nsmbw::runtime::input::wpad_control_speaker(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32)
     })
 }
 
@@ -266122,7 +266121,7 @@ pub const BODIES: &[(u32, NativeBody, Kind)] = &[
     (0x801E_1B70, n_801e1b70, Kind::Void),
     (0x801E_1C90, n_801e1c90, Kind::Void),
     (0x801E_1DD0, n_801e1dd0, Kind::Word),
-    (0x801E_1E20, n_801e1e20, Kind::Void),
+    (0x801E_1E20, n_801e1e20, Kind::Word),
     (0x801E_3420, n_801e3420, Kind::Word),
     (0x801E_3460, n_801e3460, Kind::Void),
     (0x801E_34B0, n_801e34b0, Kind::Word),
