@@ -1742,7 +1742,7 @@ pub unsafe fn d_en_pos_move(this: usize) {
         } else {
             // `death_info`'s byte at +0x1E (0x432), and `dActor_c`'s +0x390.
             let busy = enemy.death_pending() != 0 || actor.unk_390();
-            if !busy && speed.y() > zero {
+            if !busy && speed.y() <= zero {
                 x_step += push.x();
             }
         }

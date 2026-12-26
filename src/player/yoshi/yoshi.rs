@@ -2305,7 +2305,7 @@ pub unsafe fn da_yoshi_finalize_state_fall(param_1: usize) {
 /// the stack stores.
 pub unsafe fn da_yoshi_execute_state_sit_jump(param_1: usize) {
     platform::call0(FUN_8004C480);
-    wm_actor_vcall1(param_1, 0x44C, param_1 as u32);
+    vcall60_0(param_1, 0x44C);
     platform::call1(FUN_8004B730, param_1 as u32);
     platform::call1(FUN_8004C310, param_1 as u32);
     da_yoshi_update_jump_action(param_1);
@@ -2401,7 +2401,7 @@ pub unsafe fn da_yoshi_set_crouch_smoke_effect(param_1: usize) {
 pub unsafe fn da_yoshi_crouch_action_ground(param_1: usize) {
     platform::call2(FUN_80056CB0, param_1 as u32, 0xA0);
     if ((crate::game::layouts::DaPlBase::at(param_1 as usize).flags_10d4() & 0x1800_0000) == 0
-        || wm_actor_vcall1(param_1, 0x394, param_1 as u32) == 0)
+        || vcall60_0(param_1, 0x394) == 0)
         && platform::call1(W95_FUN_80047B70, param_1 as u32) == 0
         && platform::call1(W95_FUN_8004B2F0, param_1 as u32) == 0
     {
@@ -2410,7 +2410,7 @@ pub unsafe fn da_yoshi_crouch_action_ground(param_1: usize) {
         } else {
             da_yoshi_set_crouch_smoke_effect(param_1);
             if platform::call1(FUN_8005E830, (param_1 + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) == 0 {
-                let _ = wm_actor_vcall1(param_1, 0x394, param_1 as u32);
+                let _ = vcall60_0(param_1, 0x394);
             }
         }
     }
