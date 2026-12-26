@@ -13130,7 +13130,7 @@ pub unsafe fn gx_set_gen_mode() {
     gx_state_ack(state);
 }
 
-/// Writes two GX size words at `+0x230` and `+0x234`.
+/// `GXSetDispCopySrc`: packs the source rectangle into `+0x230` and `+0x234`.
 ///
 /// # Original
 /// - Ghidra: `FUN_801c5920` at `0x801C5920` (64 bytes)
@@ -13165,7 +13165,7 @@ pub unsafe fn gx_set_disp_copy_src(x: u32, y: u32, count_x: i32, count_y: i32) {
     GXRenderState801c1b10::at(state as usize).set_unk_234(word1);
 }
 
-/// Writes two GX size words at `+0x240` and `+0x244`.
+/// `GXSetTexCopySrc`: packs the source rectangle into `+0x240` and `+0x244`.
 ///
 /// # Original
 /// - Ghidra: `FUN_801c5960` at `0x801C5960` (64 bytes)
@@ -13198,7 +13198,8 @@ pub unsafe fn gx_set_tex_copy_src(x: u32, y: u32, count_x: i32, count_y: i32) {
     GXRenderState801c1b10::at(state as usize).set_unk_244(word1);
 }
 
-/// Packs a shifted ten-bit value into the command word at `+0x238`.
+/// `GXSetDispCopyDst`: packs the destination stride into the command word at
+/// `+0x238`.
 ///
 /// # Original
 /// - Ghidra: `FUN_801c59a0` at `0x801C59A0` (36 bytes)
@@ -15478,8 +15479,8 @@ pub unsafe fn gxpe_init() {
     platform::write_u16(block + 0xA, platform::read_u16(block + 0xA) | 0xF);
 }
 
-/// Programs the indirect-texture registers `+0x248`/`+0x24C`/`+0x250` for one
-/// texture format.
+/// `GXSetTexCopyDst`: sets the texture-copy stride and control words
+/// (`+0x248`/`+0x24C`/`+0x250`) for one destination size and format.
 ///
 /// # Original
 /// - Ghidra: `FUN_801c59d0` at `0x801C59D0` (268 bytes)

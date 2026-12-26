@@ -610,7 +610,7 @@ pub unsafe fn play_sound_on_anim_frames_80c35990(actor: usize) {
 /// medium - the joint/rotation roles are inferred from the `face_1` string and
 /// the 90-degree scale; the arithmetic and calls are literal.
 pub unsafe fn add_joint_heading_80c36f60(owner: usize, _unused: u32, joint: usize, resource: usize) {
-    let entry = platform::call1(0x8023_B300, resource as u32) as usize;
+    let entry = platform::call2(0x8023_B300, resource as u32, _unused) as usize;
     let name = if platform::read_i32(entry + 8) == 0 {
         0
     } else {

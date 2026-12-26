@@ -1026,7 +1026,7 @@ pub unsafe fn file_select_initialize_state_info_window_on_stage_anime_end_wait(s
 /// high - the idle check and the target descriptor are explicit.
 pub unsafe fn file_select_execute_state_info_window_on_stage_anime_end_wait(screen: usize) {
     if abi_call2!(0x800C_9610, screen + DFileSelect::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
-        vmethod1(screen + DFileSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_41F0));
+        vmethod1(screen + DFileSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_42F0));
     }
 }
 

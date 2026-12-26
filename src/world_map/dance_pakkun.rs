@@ -249,7 +249,7 @@ pub unsafe fn da_wm_dance_pakkun_create_model(plant: usize) {
         0
     );
 
-    dance_pakkun.set_unk_260(platform::read_u8(crate::platform::rel(0x807C_EE04)));
+    dance_pakkun.set_unk_260(platform::read_u32(crate::platform::rel(0x807C_EE04)) as u8);
     call_f32_u32(
         BANM_SET_RATE,
         platform::read_f32(crate::platform::rel(0x807C_EDF4)),

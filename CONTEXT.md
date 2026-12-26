@@ -39,6 +39,11 @@ claims are released. Still held:
 - Claude (TRI-BEAST), since 2026-12-22: Phase 2's sweeps (every course, scenes A and B) and the fixes they prove: `scripts/rust-sweep.ps1`, `scripts/scenes/a.txt` and `b.txt`, `crates/native-hooks`.
 - Claude (TRI-BEAST), since 2026-12-23: playing the courses from their Super Guide recordings
   (`--course <w>-<l>:guide`, `crates/frontend`) and fixing what those runs prove.
+- Antigravity (TRI-BEAST, WitherBlitz), since 2026-12-25: direct-mode nested Rust bodies on branch
+  `rust-nested-bodies` (`docs/NESTED_BODIES.md`, `crates/hle-os`, `crates/native-hooks` direct-mode /
+  `WRONG_RETURN`, nesting crash root causes, the 87 DOL wrong-return bodies, non-float FPU-off dispatch,
+  and remaining speed hotspots). Coordinated with `mothymoss` on sshhub project `nsmbw-decomp` (thread
+  `#b432bdf9`; the 38 REL wrong-return bodies `0x807998F0..0x80AC2CD0` are open for a 50/50 split).
 - Claude (mothymoss), since 2026-12-23: offline Phase 4 native readers: `crates/game-files` (course, tileset, message and other game files, sound archive, fonts), `crates/gx/src/brres/` (skinning and all animation kinds), and `scripts/scenes/d.txt` and `e.txt`. Also since 2026-12-24: writing the state functions that have no body yet, and checking names and doc comments of `src/` against the listings.
 
 - Free-AI worker (FreeLLMAPI + Aider on Jett's PC, branch `free-ai`), since 2026-12-19: only the rows in `docs/free-ai/queue.tsv` (today: readability-only passes over the untabled `src/subsystems/` bodies), one function per commit, each checked by a `-Set` lockstep run; reaches `rust-guest-memory` only by a merge after a full gate. How it works: `docs/free-ai/PLAN.md`. If you claim `src/subsystems/`, the worker drops those rows on its next run.
@@ -368,12 +373,35 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
 
 ## Handoff log (newest first)
 
+- **2026-12-25, Claude (mothymoss):** offline readers `brlyt.rs` and `brlan.rs` in `crates/game-files` for the
+  2D screens and their animations, versions 8 and 10. `gx::host_rlyt` takes version 8 only: on a USA revision 2
+  disc it reads none of the 94 layouts and 81 of the 448 animations; the new ones read them all, and every
+  texture, pane, material and group name they hold leads somewhere. Not wired into the port, nothing drawn or
+  compared with the game's rendering. TEV stages stay packed. Nearly every file type on that disc now has a
+  native reader; `opening.bnr` only has the launcher's own small player (`crates/launcher/src/banner.rs`).
+- **2026-12-25, Claude (mothymoss), full 1-1 gate on USA revision 1** (at `dd3189ce`): 98/98 RAM hashes
+  equal the unswitched run of the same disc and seed, 13,216,293,875 instructions in both, 36,162 bodies
+  switched, 617,133 calls validated. The only failing body is `0x801EEC10` (105 calls), the known checker
+  artifact. The extraction had no `bca.bin`, so the run used a local change that answers that disc read.
+- **2026-12-25, Claude (mothymoss), evening:** 25 more switched addresses passed lockstep in new scenes
+  aimed at pieces no run had reached (ice, ghost house, HOME menu, file copy, player select, world maps),
+  with their fixes pushed. 1-1 with them switched: RAM hashes equal, 43 validated, 0 failed (USA revision 2
+  with local corrections, as below). `0x80C4B870` still fails in 4-24.
+- **2026-12-25, Claude (mothymoss):** fixes for 62 switched addresses that passed lockstep in the Super
+  Guide recordings (`--course w-l:guide`) with no failure. 1-1 with the 62 switched: RAM hashes equal to
+  the plain run, 48 validated, 0 failed. Run on a USA revision 2 disc, which needs local corrections for
+  the BCA read and for `d_basesNP` REL offsets; not run on revision 1. Some had only one to three calls.
+  Known still failing: `0x80144D60` and `0x80C4B870`.
 - **2026-12-24, Claude (WitherBlitz):** START HERE for speed: `docs/NESTED_BODIES.md`. Branch `rust-nested-bodies`,
   **not gated and not merged into `rust-guest-memory`**: run the gate on it first. In it: no in-between frames any more
   (30 or 60 FPS only); the title bar shows FPS and the share of calls not run as Rust, once a second; 57 bodies that
   wait inside an OS call stay original in direct mode (`TaskManager::WaitTask` held the frame until memory ran out);
   the first fixes for bodies calling bodies; `scripts/play-package`, which builds the game on first start. Nesting is
   still off by default and doesn't get through the boot yet. Free to take: everything in that file's "How to go on".
+- **2026-12-24, Claude (mothymoss):** two offline readers in `crates/game-files`: `tpl.rs` (`.tpl`
+  textures) and `rel.rs` (the code modules, read only, no loading or patching). Checked against every such
+  file of a USA revision 2 disc; not compared with the game's rendering and not wired into the port.
+  That disc has one REL24 fewer in `d_basesNP` than `docs/REL2ELF.md` states (198,455 in all, not 198,456).
 - **2026-12-24, Claude (mothymoss):** 45 state functions and their helpers that had no body are now in
   `src/` (not registered in `crates/native-hooks`, never run; two readings against the listings). 212 doc
   comments corrected. Fixes pushed today passed `-Set` lockstep on a USA revision 2 disc only, so they still

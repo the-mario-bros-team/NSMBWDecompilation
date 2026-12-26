@@ -324,7 +324,7 @@ pub unsafe fn d_enemy_mng_common_create_yoshi_egg(
     let signed_route = (route as i8) as i32;
     let category = if signed_route == -1 { 15 } else { signed_route };
 
-    let mut mapped = W224Pair8_C([0u8; 8]);
+    let mut mapped = crate::platform::GuestLocal::new([0u8; 8]);
     // observed: `r1 + 0x10`, whose address 0x80064610 keeps in `0x80429D98`.
     let mut vector = crate::platform::GuestLocal::at_frame(0x10, [0.0f32; 3]);
     // observed: `rlwinm r0,r6,2,29,29` / `lfsx f0,r5,r0` / `fadds f0,f3,f0`
@@ -337,7 +337,7 @@ pub unsafe fn d_enemy_mng_common_create_yoshi_egg(
     // (`0x800A75A0`/`0x800A75B8`/`0x800A75C8`).
     platform::call2(
         FN_8006A4B0_C,
-        mapped.0.as_mut_ptr() as u32,
+        mapped.as_mut_ptr() as u32,
         vector.as_ptr() as u32,
     );
     // observed: `lwz r31,0xffffa6e0(r13)` (0x80429D60) then
@@ -346,7 +346,7 @@ pub unsafe fn d_enemy_mng_common_create_yoshi_egg(
         FN_80198C30_C,
         read_u32(W23_G_EFFECT_MANAGER),
         0x25D,
-        mapped.0.as_ptr() as u32,
+        mapped.as_ptr() as u32,
         0,
     );
 

@@ -216,7 +216,7 @@ pub unsafe fn da_ice_enlarge_bgc(value: u32) {
 /// high - the operand order matches [`da_enemy_ice_update_pos`] and the export exactly.
 pub unsafe fn da_ice_enemy_attach(object: usize) {
     let ice = DaIce::at(object);
-    let target = call0_u32(FUN_80162590) as usize;
+    let target = crate::platform::call1(FUN_80162590, object as u32) as usize;
     let high = ice.unk_5a4();
     let low = ice.unk_58c();
     let mid_high = ice.unk_5a0();
@@ -949,7 +949,7 @@ pub unsafe fn da_ice_call_back_wall(object: usize, other: usize) {
 /// inferred from the sibling handlers.
 pub unsafe fn da_ice_break_req(object: usize, flag: u8, id: u32) {
     let ice = DaIce::at(object);
-    let player = call0_u32(FUN_80162590) as usize;
+    let player = crate::platform::call1(FUN_80162590, object as u32) as usize;
     DAcPyStageFieldsS::at(player).set_unk_459(flag);
     crate::game::layouts::RecDaIceBreakReqPlayer::at(player as usize).set_owner_player( id as u8);
     let child = ice.unk_61c() as usize;
@@ -994,7 +994,7 @@ pub unsafe fn da_ice_break_req(object: usize, flag: u8, id: u32) {
 /// # Confidence
 /// medium - the two `+0x61C` lookups and all stores are literal.
 pub unsafe fn da_ice_floatbreak_req(object: usize) {
-    let player = call0_u32(FUN_80162590) as usize;
+    let player = crate::platform::call1(FUN_80162590, object as u32) as usize;
     let child = platform::call1(FUN_8011DCE0, object as u32) as usize;
     crate::game::layouts::RecDaIceFloatbreakReqPlayer::at(player as usize).set_owner_player( SIceChildS::at(child as usize).tag_30() as u8);
     let child_again = platform::call1(FUN_8011DCE0, object as u32) as usize;
@@ -1626,7 +1626,7 @@ pub unsafe fn da_ice_execute_state_land(object: usize) {
 /// # Confidence
 /// high - all three reads, three writes and the query are literal.
 pub unsafe fn da_ice_execute_state_cover(object: usize) {
-    let target = call0_u32(FUN_80162590) as usize;
+    let target = crate::platform::call1(FUN_80162590, object as u32) as usize;
     let x = DBaseActor::at(target as usize).pos().x();
     let y = DBaseActor::at(target as usize).pos().y();
     let z = DBaseActor::at(target as usize).pos().z() - crate::game::layouts::DaIce::at(object as usize).unk_58c();
@@ -1833,7 +1833,7 @@ pub unsafe fn s_f_state_id_c_da_ice_c_finalize_state(first: u32, second: u32) {
 /// high - the mask, the call and the single store are literal.
 pub unsafe fn da_ice_finalize_state_fall(object: usize) {
     crate::game::layouts::DaIce::at(object as usize).set_unk_574(crate::game::layouts::DaIce::at(object as usize).unk_574() & 0xBFFF_FFFF);
-    let record = call0_u32(FUN_8011DCE0) as usize;
+    let record = crate::platform::call1(FUN_8011DCE0, object as u32) as usize;
     SIceChildS::at(record as usize).set_active_2c(0);
 }
 
@@ -2195,7 +2195,7 @@ pub unsafe fn da_ice_execute_state_toge_float(object: usize) {
 /// medium - the constants and calls are literal; the state roles are inferred
 /// from [`da_ice_execute_state_toge_float`].
 pub unsafe fn da_ice_execute_state_shake_float(object: usize) {
-    platform::call0(FUN_8011DAB0);
+    platform::call1(FUN_8011DAB0, object as u32);
     platform::call1(FUN_8006CD40, object as u32);
     if crate::game::layouts::DActor::at(object as usize).action_state() == 1 {
         let limit = read_f32(R2_5AE0_0_05);

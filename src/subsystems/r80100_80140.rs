@@ -4046,7 +4046,7 @@ pub unsafe fn create_actor_560_8011a470() -> u32 {
         base_view.set_unk_60(0x8030_6A20);
         platform::call2(0x8006_9020, this.wrapping_add(0x3D0), 0x8030_6A20);
         base_view.set_unk_3ec(0x8031_7860);
-        let default = platform::read_f32(crate::boot::entry::SDA2_BASE - 0x60E8);
+        let default = platform::read_f32(crate::boot::entry::SDA2_BASE - 0x5BA0);
         base_view.set_unk_3fc(default);
         base_view.set_unk_400(0);
         base_view.set_unk_404(0);

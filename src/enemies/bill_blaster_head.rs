@@ -81,7 +81,7 @@ const STATE_SEARCH_END: usize = 0x80B7_4988;
 /// high - every source field, table index and store is explicit.
 pub unsafe fn da_en_kanon_head_initialize_state_dead(actor: usize) {
     let head = DaEnKanonHead::at(actor);
-    let target = call0_ret_u32(F_BASE_GET_CONNECT_PARENT) as usize;
+    let target = crate::platform::call1(F_BASE_GET_CONNECT_PARENT, actor as u32) as usize;
     let target_obj = BillBlasterHeadTarget::at(target as usize);
     let target_body = DBaseActor::at(target as usize);
     if target == 0 {
@@ -244,7 +244,7 @@ pub unsafe fn da_en_kanon_head_execute_state_vibration(actor: usize) {
 /// high - the normalise/scale/add step, the reach test and the yaw wrap are
 /// literal.
 pub unsafe fn da_en_kanon_head_execute_state_search(actor: usize) {
-    let target = call0_ret_u32(F_BASE_GET_CONNECT_PARENT) as usize;
+    let target = crate::platform::call1(F_BASE_GET_CONNECT_PARENT, actor as u32) as usize;
     let target_obj = BillBlasterHeadTarget::at(target as usize);
     if target == 0 {
         return;
@@ -305,7 +305,7 @@ pub unsafe fn da_en_kanon_head_execute_state_search(actor: usize) {
 /// # Confidence
 /// high - three copies behind one null guard.
 pub unsafe fn da_en_kanon_head_execute_state_search_end(actor: usize) {
-    let target = call0_ret_u32(F_BASE_GET_CONNECT_PARENT) as usize;
+    let target = crate::platform::call1(F_BASE_GET_CONNECT_PARENT, actor as u32) as usize;
     let target_obj = BillBlasterHeadTarget::at(target as usize);
     if target != 0 {
         crate::game::layouts::DBaseActor::at(actor as usize).pos().set_x(target_obj.unk_75c());

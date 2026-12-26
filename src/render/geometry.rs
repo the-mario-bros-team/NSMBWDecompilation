@@ -4177,7 +4177,7 @@ pub unsafe fn d3d_rtex_move_pipe_c_draw_tex_move_pipe(this: usize) {
     // observed 0x8000E544..0x8000E6CC: eight rings closing the end.
     let width = RecD3dRtexMovePipeCDrawTexMovePipeThis::at(this).unk_34();
     let last_angle = platform::read_u16(cursor - 4);
-    let cap_radius = (length - width) * read_f32(F32_HALF_B098);
+    let cap_radius = (length - width) * read_f32(crate::boot::entry::SDA2_BASE - 0x7F70);
     let tie_angle = last_angle.wrapping_add(0x4000);
     let mut ring_angle = 0x7000u16;
     // observed: the ring points use the centre held in f29/f30 from before the

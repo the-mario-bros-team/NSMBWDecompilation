@@ -3379,7 +3379,7 @@ pub unsafe fn apply_value_to_typed_nodes_80180090(this: u32, value: u32) {
 /// comparison and call sequence is literal.
 pub unsafe fn start_sound_in_slot_80198290(this: u32, sound_id: u32, arg5: u32, arg6: u32, arg7: u32) -> u32 {
     let nm_snd_object_base = NMSndObjectBase::at(this as usize);
-    if platform::call1(0x8019_DC90, read_u32(0x8042_A4A8)) != 0 {
+    if platform::call2(0x8019_DC90, read_u32(0x8042_A4A8), sound_id) != 0 {
         return 0;
     }
 

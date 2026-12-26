@@ -1130,7 +1130,7 @@ pub unsafe fn da2_d_player_execute_state_standby_wait(this: usize) {
         return;
     }
 
-    if crate::game::layouts::Da2DPlayer::at(this as usize).unk_266() != 0 && index != 0 {
+    if crate::game::layouts::Da2DPlayer::at(this as usize).unk_266() != 0 && index == 0 {
         return;
     }
 

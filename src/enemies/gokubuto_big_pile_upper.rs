@@ -215,7 +215,7 @@ pub unsafe fn gokubuto_big_pile_upper_bind_model_and_anim_80a6a730(actor: usize)
 /// are inferred from neighbouring code.
 pub unsafe fn da_en_gokubuto_big_pile_upper_pre_draw(actor: usize) -> u32 {
     let body = DBaseActor::at(actor);
-    if call0_ret_u32(D_EN_PRE_DRAW) == 0 {
+    if crate::platform::call1(D_EN_PRE_DRAW, actor as u32) == 0 {
         return 0;
     }
     let scene = platform::read_u32(DAT_80429E00) as usize;

@@ -63,7 +63,7 @@ const DATA_80B3148C: usize = 0x80B3_148C;
 /// `0x80162590` manager identity is not established.
 pub unsafe fn da_en_rotarion_ghost_execute_state_rotetion_move(this: usize) {
     let rotarion_ghost = DaEnRotarionGhost::at(this);
-    let manager = call0_ret_u32(F_BASE_GET_CONNECT_PARENT);
+    let manager = crate::platform::call1(F_BASE_GET_CONNECT_PARENT, this as u32);
     if manager != 0 {
         let mut position = crate::platform::GuestLocal::new( [0u32; 2]);
         call3(

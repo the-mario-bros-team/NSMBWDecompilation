@@ -5282,7 +5282,8 @@ pub unsafe fn cursor_target_value(cursor: usize) -> i32 {
         }
 
         if index == 0 {
-            return read_half(target, 0x30) as i16 as i32;
+            let halfwords = read_word(target, 0x30) as usize;
+            return read_half(halfwords, 0) as i16 as i32;
         }
 
         let halfwords = read_word(target, 0x30) as usize;
@@ -5290,7 +5291,7 @@ pub unsafe fn cursor_target_value(cursor: usize) -> i32 {
         let current = read_half(halfwords, index as usize * 2) as i16 as i32;
         let scale = read_float(cursor, 0x20)
             / RecCursorTargetValueTable::at(table).unk_0_by_4(index as usize);
-        let delta = (current - previous) as f32 * scale;
+        let delta = (current - previous) as i16 as f32 * scale;
         return (delta as i32).wrapping_add(previous) as i16 as i32;
     }
 

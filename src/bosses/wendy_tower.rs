@@ -721,9 +721,7 @@ pub unsafe fn find_lowest_0x107_object_80c4b0e0() -> usize {
 pub unsafe fn spawn_helper_object_80c4b230(actor: usize) -> u32 {
     let target = platform::in_frame(crate::platform::rel(0x80C4_B0E0u32), || find_lowest_0x107_object_80c4b0e0());
     if target != 0 {
-        // unknown: 0x806B7690 takes no printed argument; the selected object
-        // is passed here because the surrounding code only uses it for this
-        // call.
+        // observed 0x80C4B250: relocated to `0x806B7690`; `r3` is the object.
         platform::call1(crate::platform::rel(0x806B_7690), target as u32);
     }
 

@@ -925,6 +925,13 @@ pub unsafe fn da_en_bomhei_execute_state_kick(this: usize) {
         );
     }
 
+    // 0x80A293D8..0x80A293FC: a fast rise is damped under these contacts.
+    if act.bc().unk_88() & 0x3C00_0000 != 0
+        && body.speed().y() > read_f32(crate::platform::rel(FLOAT_80B2B93C))
+    {
+        body.speed().set_y(body.speed().y() * read_f32(crate::platform::rel(FLOAT_80B2BA54)));
+    }
+
     let side = crate::game::layouts::DActor::at(this as usize).facing() as u32;
     if (crate::game::layouts::DActor::at(this as usize).bc().unk_88() & (0x15u32 << side)) != 0 {
         let flipped = crate::game::layouts::DActor::at(this as usize).facing() ^ 1;

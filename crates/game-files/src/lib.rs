@@ -4,6 +4,9 @@
 //! * [`course`]: `Stage/<w>-<l>.arc`, its `course/course<n>.bin` blocks and
 //!   `course<n>_bgdatL<0-2>.bin` tile layers.
 //! * [`bmg`]: message files (`wii_mj2d.bmg` in `Message/Message.arc`).
+//! * [`brlyt`] and [`brlan`]: the 2D screens of `Layout/` and their animations.
+//! * [`tpl`]: `.tpl` textures of the layout archives and the HOME menu.
+//! * [`rel`]: the code modules `rels/*.rel.LZ`, unpacked: sections and relocations.
 //!
 //! Field names come from this repository's own loading code; a field nothing
 //! there explains is `unk_<offset>`. All numbers in the files are big-endian.
@@ -14,6 +17,8 @@ pub mod bmg;
 pub mod breff;
 pub mod breft;
 pub mod brfnt;
+pub mod brlan;
+pub mod brlyt;
 pub mod brsar;
 pub mod bti;
 pub mod course;
@@ -21,9 +26,11 @@ pub mod csv;
 pub mod demo;
 pub mod egg;
 pub mod home;
+pub mod rel;
 pub mod replay;
 pub mod staffroll;
 pub mod tileset;
+pub mod tpl;
 
 use std::fmt;
 

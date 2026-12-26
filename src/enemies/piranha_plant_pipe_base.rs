@@ -408,7 +408,7 @@ pub unsafe fn da_en_dpakkun_base_hit_callback_fire(this: usize, _unused: u32, co
     if pakkun.kill_latch() != 0 {
         return 1;
     }
-    if (crate::game::layouts::FBase::at(this as usize).params() >> 15) & 1 != 0 {
+    if (crate::game::layouts::FBase::at(this as usize).params() >> 16) & 1 != 0 {
         // observed: `r3..r5` still hold `this`, the unused word and `contact`.
         platform::call3(FN_80097E50_D, p32(this), _unused, p32(contact));
         return 1;

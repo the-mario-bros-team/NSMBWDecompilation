@@ -1455,7 +1455,7 @@ pub unsafe fn da_jr_clown_b_execute_state_escape_move(this: usize) {
             {
                 DaJrClownB::at(this).set_unk_d30(1);
                 // observed: `lwz r4,[0x807F13D8]; sth r4,0x500` = 0x50.
-                DEn::at(this as usize).set_timer_0(platform::read_u16(crate::platform::rel(0x807F_13D8)));
+                DEn::at(this as usize).set_timer_0(platform::read_u32(crate::platform::rel(0x807F_13D8)) as u16);
                 DActor::at(this as usize).set_action_state(2);
             }
         }

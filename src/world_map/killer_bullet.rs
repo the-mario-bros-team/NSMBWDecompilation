@@ -1034,7 +1034,7 @@ pub unsafe fn drive_bullet_roll_807699d0(actor: usize) {
         if add_bullet_roll_step_80769c70(actor, value as i16 as i32) {
             killer_bullet.set_unk_1cc(killer_bullet.unk_1cc() + 1);
         }
-        if platform::read_i32(crate::platform::rel(0x8081_604C)) < killer_bullet.unk_1cc()
+        if (platform::read_u16(crate::platform::rel(0x8081_604C)) as i16 as i32) < killer_bullet.unk_1cc()
             && (platform::read_u16(crate::platform::rel(0x8081_604A)) as i16)
                 < (body.angle().z())
         {
