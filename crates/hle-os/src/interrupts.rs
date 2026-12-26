@@ -12,21 +12,21 @@ pub enum InterruptMask {
     Restore,
 }
 
-const DISABLE: [u32; 5] = [
+pub(super) const DISABLE: [u32; 5] = [
     0x7c60_00a6, // mfmsr r3
     0x5464_045e, // rlwinm r4,r3,0,17,15
     0x7c80_0124, // mtmsr r4
     0x5463_8ffe, // rlwinm r3,r3,17,31,31
     0x4e80_0020, // blr
 ];
-const ENABLE: [u32; 5] = [
+pub(super) const ENABLE: [u32; 5] = [
     0x7c60_00a6, // mfmsr r3
     0x6064_8000, // ori r4,r3,0x8000
     0x7c80_0124, // mtmsr r4
     0x5463_8ffe, // rlwinm r3,r3,17,31,31
     0x4e80_0020, // blr
 ];
-const RESTORE: [u32; 9] = [
+pub(super) const RESTORE: [u32; 9] = [
     0x2c03_0000, // cmpwi r3,0
     0x7c80_00a6, // mfmsr r4
     0x4182_000c, // beq disable
@@ -89,6 +89,21 @@ impl InterruptMaskPlan {
     /// interpreter so the retired PC, LR masking and cycle count agree.
     pub(super) fn apply(&self, cpu: &Cpu, mem: &mut Mem) -> Option<Cpu> {
         let mut next = cpu.clone();
+        self.update_registers(&mut next);
+        next.pc = self.blr;
+        next.cycles = cpu.cycles.checked_add(self.cycles)? - 1;
+        next.step(mem).ok()?;
+        Some(next)
+    }
+
+    /// Used only after checking that the entire leaf fits before the next poll.
+    pub(super) fn apply_direct(&self, cpu: &mut Cpu) {
+        self.update_registers(cpu);
+        cpu.cycles += self.cycles;
+        cpu.finish_native_leaf(self.blr);
+    }
+
+    fn update_registers(&self, cpu: &mut Cpu) {
         let old = cpu.msr;
         let enabled = match self.operation {
             InterruptMask::Disable => false,
@@ -102,17 +117,13 @@ impl InterruptMaskPlan {
                 Ordering::Equal => 2,
                 Ordering::Greater => 4,
             } | (cpu.xer >> 31);
-            next.cr = (cpu.cr & 0x0fff_ffff) | (cr0 << 28);
-            next.gpr[4] = old;
-            next.gpr[5] = msr;
+            cpu.cr = (cpu.cr & 0x0fff_ffff) | (cr0 << 28);
+            cpu.gpr[4] = old;
+            cpu.gpr[5] = msr;
         } else {
-            next.gpr[4] = msr;
+            cpu.gpr[4] = msr;
         }
-        next.gpr[3] = u32::from(old & MSR_EE != 0);
-        next.msr = msr;
-        next.pc = self.blr;
-        next.cycles = cpu.cycles.checked_add(self.cycles)? - 1;
-        next.step(mem).ok()?;
-        Some(next)
+        cpu.gpr[3] = u32::from(old & MSR_EE != 0);
+        cpu.msr = msr;
     }
 }

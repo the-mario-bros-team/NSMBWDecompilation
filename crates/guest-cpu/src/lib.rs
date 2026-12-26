@@ -317,6 +317,13 @@ impl Cpu {
         self.set_cr_field(0, c | (self.xer >> 31));
     }
 
+    /// Retire a checked native leaf ending in an unconditional, non-linking
+    /// BLR. The caller accounts for the leaf's cycles including the return.
+    pub fn finish_native_leaf(&mut self, blr: u32) {
+        self.cia = blr;
+        self.pc = self.lr & !3;
+    }
+
     /// Executes one instruction. On error the PC still points at it.
     pub fn step(&mut self, mem: &mut Mem) -> Result<(), Stop> {
         let pc = self.pc;
