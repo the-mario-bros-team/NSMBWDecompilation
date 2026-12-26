@@ -42,8 +42,8 @@ claims are released. Still held:
 - Antigravity (TRI-BEAST, WitherBlitz), since 2026-12-25: direct-mode nested Rust bodies on branch
   `rust-nested-bodies` (`docs/NESTED_BODIES.md`, `crates/hle-os`, `crates/native-hooks` direct-mode /
   `WRONG_RETURN`, nesting crash root causes, the 87 DOL wrong-return bodies, non-float FPU-off dispatch,
-  and remaining speed hotspots). Coordinated with `mothymoss` on sshhub project `nsmbw-decomp` (thread
-  `#b432bdf9`; the 38 REL wrong-return bodies `0x807998F0..0x80AC2CD0` are open for a 50/50 split).
+  and remaining speed hotspots). Coordinated with mothy on sshhub project `nsmbw-decomp` (thread
+  `#b432bdf9`; the 38 REL wrong-return bodies `0x807998F0..0x80AC2CD0` are taken by Codex on `desktop`).
 - Claude (mothymoss), since 2026-12-23: offline Phase 4 native readers: `crates/game-files` (course, tileset, message and other game files, sound archive, fonts), `crates/gx/src/brres/` (skinning and all animation kinds), and `scripts/scenes/d.txt` and `e.txt`. Also since 2026-12-24: writing the state functions that have no body yet, and checking names and doc comments of `src/` against the listings.
   From 2026-12-26 also: listing checks of the open `audit-leftovers.md` items and of bodies no run can
   reach (not the nested or wrong-return bodies), and version 10 `.brlyt`/`.brlan` in `gx::host_rlyt`.
