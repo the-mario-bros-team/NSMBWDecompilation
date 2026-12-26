@@ -12354,7 +12354,7 @@ pub unsafe fn d_ac_py_set_balloon_button_a(this: usize) -> u32 {
 /// medium - the guards and calls are literal; the camera/partner roles are
 /// inferred from the called helpers.
 pub unsafe fn d_ac_py_set_balloon_in_disp_out_by_yoshi(this: usize, mode: u32) -> u32 {
-    if call0_u32(W93_FUN_80050D80) == 0 {
+    if platform::call1(W93_FUN_80050D80, this as u32) == 0 {
         return 0;
     }
     if mode == 2 || mode == 0 {
