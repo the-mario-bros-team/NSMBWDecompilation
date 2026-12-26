@@ -218,7 +218,8 @@ pub unsafe fn create_mdl_800630b0(this: usize) {
         let mut part_name = crate::platform::GuestLocal::new( platform::call2(
             W92_ANIM_RESOLVE_80239E30,
             (this + DaSinkDokan::OFFSET_UNK_3B0) as u32,
-            DOKAN_B_NAME_80309C60_F as u32,
+            // observed: `r31 + 0x60`, the second `obj_dokan_B` string.
+            0x8030_9C98,
         ));
         platform::call6(
             W92_MODEL_BUILD_8016A3A0,

@@ -1393,7 +1393,9 @@ pub unsafe fn da_ice_poison_effect(object: usize) {
 /// # Confidence
 /// medium - every store and constant is literal; field roles are inferred.
 pub unsafe fn da_ice_initialize_state_hop(object: usize) {
-    let player = call0_u32(FUN_80162590) as usize;
+    // observed 0x8011F644: `r3` still holds the object, whose `+0x10` link
+    // 0x80162590 reads.
+    let player = crate::platform::call1(FUN_80162590, object as u32) as usize;
     crate::game::layouts::DBaseActor::at(object as usize).speed().set_x(DBaseActor::at(player as usize).speed().x());
     crate::game::layouts::DBaseActor::at(object as usize).speed().set_y(DBaseActor::at(player as usize).speed().y());
     crate::game::layouts::DBaseActor::at(object as usize).speed().set_z(read_f32(R2_5B54_ZERO));

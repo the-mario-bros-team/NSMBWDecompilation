@@ -1,4 +1,4 @@
-//! Pane and material animation from a big-endian version 8 RLAN resource.
+//! Pane and material animation from a big-endian version 8 or 10 RLAN resource.
 
 use super::{
     float_at, texture_srt_transform, u16_at, u32_at, Error, ModulateMaterial, Pane, Picture,
@@ -108,21 +108,35 @@ impl PictureAnimation {
         Self::parse(bytes)
     }
 
+    /// Version 10 may name its part of the timeline and its pane groups in a
+    /// `pat1` block, which sampling does not need, and may give two keys one
+    /// frame: a jump.
     pub fn parse(bytes: &[u8]) -> Result<Self, Error> {
         if bytes.len() < 36
-            || &bytes[..8] != b"RLAN\xfe\xff\0\x08"
+            || &bytes[..6] != b"RLAN\xfe\xff"
+            || !super::SUPPORTED_VERSIONS.contains(&u16_at(bytes, 6))
             || u32_at(bytes, 8) as usize != bytes.len()
             || u16_at(bytes, 12) != 16
         {
             return Err(Error::InvalidAnimationHeader);
         }
-        const BLOCK: usize = 16;
-        let block = &bytes[BLOCK..];
-        if u16_at(bytes, 14) != 1 || &block[..4] != b"pai1" {
-            return Err(Error::UnsupportedAnimation { offset: BLOCK });
+        let v10 = u16_at(bytes, 6) == 10;
+        let mut at = 16;
+        let mut blocks = u16_at(bytes, 14);
+        if v10 && blocks == 2 && &bytes[at..at + 4] == b"pat1" {
+            let size = u32_at(bytes, at + 4) as usize;
+            if size < 8 || size > bytes.len() - at {
+                return Err(Error::MalformedAnimation { offset: at });
+            }
+            at += size;
+            blocks = 1;
         }
-        if u32_at(block, 4) as usize != block.len() || block[10] > 1 {
-            return Err(Error::MalformedAnimation { offset: BLOCK });
+        let block = &bytes[at..];
+        if blocks != 1 || !block.starts_with(b"pai1") {
+            return Err(Error::UnsupportedAnimation { offset: at });
+        }
+        if block.len() < 20 || u32_at(block, 4) as usize != block.len() || block[10] > 1 {
+            return Err(Error::MalformedAnimation { offset: at });
         }
         let frame_count = u16_at(block, 8);
         let table = u32_at(block, 16) as usize;
@@ -130,20 +144,20 @@ impl PictureAnimation {
         let count = usize::from(u16_at(block, 14));
         let mut panes = BTreeMap::new();
         let mut material = None;
-        for (at, content) in records(block, BLOCK, 20, table, count)? {
+        for (at, content) in records(block, at, 20, table, count)? {
             if content.len() < 24 || content[0] == 0 {
                 return Err(Error::MalformedAnimation { offset: at });
             }
             match content[21] {
                 0 => {
                     let name = pane_name(content);
-                    let tracks = PaneTracks::parse(content, at)?;
+                    let tracks = PaneTracks::parse(content, at, v10)?;
                     if panes.insert(name, tracks).is_some() {
                         return Err(Error::AmbiguousAnimationPane(name));
                     }
                 }
                 1 if material.is_none() => {
-                    material = Some(MaterialTracks::parse(content, at)?);
+                    material = Some(MaterialTracks::parse(content, at, v10)?);
                 }
                 _ => return Err(Error::UnsupportedAnimation { offset: at }),
             }
@@ -152,12 +166,12 @@ impl PictureAnimation {
             material.as_ref().map(|track| &track.kind)
         {
             if file_count == 0 || keys.iter().any(|key| usize::from(key.value) >= file_count) {
-                return Err(Error::MalformedAnimation { offset: BLOCK });
+                return Err(Error::MalformedAnimation { offset: at });
             }
-            pattern_names(block, table, file_count, BLOCK)?
+            pattern_names(block, table, file_count, at)?
         } else {
             if file_count != 0 {
-                return Err(Error::UnsupportedAnimation { offset: BLOCK });
+                return Err(Error::UnsupportedAnimation { offset: at });
             }
             Vec::new()
         };
@@ -230,8 +244,10 @@ impl PictureAnimation {
                 if !bound.insert(pane.name) {
                     return Err(Error::AmbiguousAnimationPane(pane.name));
                 }
-                let surface_tracks =
-                    tracks.size.iter().any(Option::is_some) || !tracks.corner_colors.is_empty();
+                // Tracks for a text pane's surface have nothing to change.
+                let surface_tracks = pane.text.is_none()
+                    && (tracks.size.iter().any(Option::is_some)
+                        || !tracks.corner_colors.is_empty());
                 if surface_tracks
                     && !pane.picture.as_ref().is_some_and(|picture| {
                         // One-frame windows expand to the same four strips.
@@ -435,7 +451,7 @@ fn pattern_names(
 }
 
 impl MaterialTracks {
-    fn parse(bytes: &[u8], base: usize) -> Result<Self, Error> {
+    fn parse(bytes: &[u8], base: usize, jumps: bool) -> Result<Self, Error> {
         let categories = records(bytes, base, 24, 24, usize::from(bytes[20]))?;
         let [(at, info)] = categories.as_slice() else {
             return Err(Error::UnsupportedAnimation { offset: base });
@@ -460,7 +476,7 @@ impl MaterialTracks {
             }
             return Ok(Self {
                 name,
-                kind: MaterialTrack::Pattern(keys::<8, _>(target, *at, |key| {
+                kind: MaterialTrack::Pattern(keys::<8, _>(target, *at, jumps, |key| {
                     Some(u16_at(key, 4))
                 })?),
             });
@@ -479,7 +495,7 @@ impl MaterialTracks {
                     return Err(Error::UnsupportedAnimation { offset: at });
                 }
                 // Material color is addressed by element; the target ID is unused.
-                channels.insert(element, hermite_keys(target, at)?);
+                channels.insert(element, hermite_keys(target, at, jumps)?);
             }
             return Ok(Self {
                 name,
@@ -499,7 +515,7 @@ impl MaterialTracks {
             if track.is_some() {
                 return Err(Error::UnsupportedAnimation { offset: at });
             }
-            *track = Some(hermite_keys(target, at)?);
+            *track = Some(hermite_keys(target, at, jumps)?);
         }
         Ok(Self {
             name,
@@ -509,7 +525,7 @@ impl MaterialTracks {
 }
 
 impl PaneTracks {
-    fn parse(bytes: &[u8], base: usize) -> Result<Self, Error> {
+    fn parse(bytes: &[u8], base: usize, jumps: bool) -> Result<Self, Error> {
         let mut tracks = Self::default();
         for (at, info) in records(bytes, base, 24, 24, usize::from(bytes[20]))? {
             if info.len() < 8 {
@@ -535,21 +551,21 @@ impl PaneTracks {
                         if track.is_some() {
                             return Err(unsupported);
                         }
-                        *track = Some(hermite_keys(target, at)?);
+                        *track = Some(hermite_keys(target, at, jumps)?);
                     }
                     (b"RLVC", PANE_ALPHA_TARGET, 2) if tracks.alpha.is_none() => {
-                        tracks.alpha = Some(hermite_keys(target, at)?);
+                        tracks.alpha = Some(hermite_keys(target, at, jumps)?);
                     }
                     (b"RLVC", channel @ 0..=15, 2)
                         if !tracks.corner_colors.contains_key(&channel) =>
                     {
                         tracks
                             .corner_colors
-                            .insert(channel, hermite_keys(target, at)?);
+                            .insert(channel, hermite_keys(target, at, jumps)?);
                     }
                     (b"RLVI", 0, 1) if tracks.visibility.is_none() => {
                         tracks.visibility =
-                            Some(keys::<8, _>(target, at, |key| Some(u16_at(key, 4)))?);
+                            Some(keys::<8, _>(target, at, jumps, |key| Some(u16_at(key, 4)))?);
                     }
                     _ => return Err(Error::UnsupportedAnimation { offset: at }),
                 }
@@ -559,8 +575,8 @@ impl PaneTracks {
     }
 }
 
-fn hermite_keys(target: &[u8], at: usize) -> Result<HermiteCurve, Error> {
-    keys::<12, _>(target, at, |key| {
+fn hermite_keys(target: &[u8], at: usize, jumps: bool) -> Result<HermiteCurve, Error> {
+    keys::<12, _>(target, at, jumps, |key| {
         let value = [float_at(key, 4), float_at(key, 8)];
         value.into_iter().all(f32::is_finite).then_some(value)
     })
@@ -620,6 +636,7 @@ fn records(
 fn keys<const N: usize, T>(
     target: &[u8],
     at: usize,
+    jumps: bool,
     value: impl Fn(&[u8]) -> Option<T>,
 ) -> Result<Vec<Key<T>>, Error> {
     let malformed = Error::MalformedAnimation { offset: at };
@@ -634,7 +651,7 @@ fn keys<const N: usize, T>(
     let mut keys = Vec::with_capacity(count);
     for key in raw.as_chunks::<N>().0 {
         let frame = float_at(key, 0);
-        if !frame.is_finite() || frame <= previous {
+        if !frame.is_finite() || frame < previous || (!jumps && frame == previous) {
             return Err(malformed);
         }
         keys.push(Key {
@@ -659,7 +676,11 @@ fn hermite(keys: &[Key<[f32; 2]>], frame: f32) -> f32 {
     let [v0, s0] = left.value;
     let [v1, s1] = right.value;
     if near_key(frame, right.frame) {
-        return v1;
+        // On a doubled key the later value holds.
+        return match keys.get(upper + 1) {
+            Some(next) if next.frame == right.frame => next.value[0],
+            _ => v1,
+        };
     }
     let delta = frame - left.frame;
     let reciprocal = 1.0 / (right.frame - left.frame);
@@ -742,6 +763,52 @@ mod tests {
     }
 
     #[test]
+    fn version_10_allows_a_tag_block_and_two_keys_on_one_frame() {
+        let words =
+            |values: &[u32]| -> Vec<u8> { values.iter().flat_map(|v| v.to_be_bytes()).collect() };
+        let block = |tag: &[u8; 4], body: &[u8]| -> Vec<u8> {
+            let size = (8 + body.len()) as u32;
+            [&tag[..], &size.to_be_bytes(), body].concat()
+        };
+        let keys: Vec<u8> = [[0.0f32, 0.0], [5.0, 10.0], [5.0, 20.0], [10.0, 20.0]]
+            .iter()
+            .flat_map(|&[frame, value]| [frame, value, 0.0])
+            .flat_map(f32::to_be_bytes)
+            .collect();
+        let target = [&[0, 0, 2, 0, 0, 4, 0, 0, 0, 0, 0, 12][..], &keys].concat();
+        let info = [&b"RLPA\x01\0\0\0"[..], &words(&[12]), &target].concat();
+        let mut content = b"root".to_vec();
+        content.resize(20, 0);
+        content.extend([1, 0, 0, 0]);
+        content.extend(words(&[28]));
+        content.extend(info);
+        let pai1 = [&[0, 10, 0, 0, 0, 0, 0, 1][..], &words(&[20, 24]), &content].concat();
+        let file = |version: u8, blocks: &[Vec<u8>]| -> Vec<u8> {
+            let body = blocks.concat();
+            let mut file = b"RLAN\xfe\xff\0".to_vec();
+            file.push(version);
+            file.extend(words(&[16 + body.len() as u32]));
+            file.extend([0, 16, 0, blocks.len() as u8]);
+            file.extend(body);
+            file
+        };
+        let tagged = [block(b"pat1", &[0; 20]), block(b"pai1", &pai1)];
+        let clip = PictureAnimation::parse(&file(10, &tagged)).unwrap();
+        let curve = clip.panes[&pane_name(b"root")].pose[0].as_ref().unwrap();
+        assert_eq!(hermite(curve, 4.9995), 20.0);
+        assert_eq!(hermite(curve, 5.0), 20.0);
+        assert!(hermite(curve, 4.0) < 10.0);
+        assert!(matches!(
+            PictureAnimation::parse(&file(8, &tagged)),
+            Err(Error::UnsupportedAnimation { .. })
+        ));
+        assert!(matches!(
+            PictureAnimation::parse(&file(8, &tagged[1..])),
+            Err(Error::MalformedAnimation { .. })
+        ));
+    }
+
+    #[test]
     fn child_and_key_offsets_cannot_reach_other_records() {
         let table = [
             0, 0, 0, 12, // a later record listed before its sibling
@@ -763,7 +830,7 @@ mod tests {
         }
         let key = [0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 12, 0, 0, 0, 0];
         assert!(matches!(
-            keys::<8, _>(&key, 64, |_| Some(true)),
+            keys::<8, _>(&key, 64, false, |_| Some(true)),
             Err(Error::MalformedAnimation { offset: 64 })
         ));
     }

@@ -615,7 +615,7 @@ pub unsafe fn run_switch_closing_states_80783ce0(actor: usize) {
                 actor as u32,
                 point.as_mut_ptr() as u32,
                 0,
-                platform::read_i32(crate::platform::rel(0x8081_87EC)) as u32,
+                platform::read_u16(crate::platform::rel(0x8081_87EC)) as i16 as i32 as u32,
                 0x8037_7DE0,
             );
             teresa.set_unk_450(10);
@@ -623,7 +623,7 @@ pub unsafe fn run_switch_closing_states_80783ce0(actor: usize) {
         10 => {
             if abi_call1!(D_WM_DEMO_ACTOR_PROC_DEMO_JUMP_BASE, actor) != 0 {
                 abi_call1!(0x800F_6CB0, actor);
-                teresa.set_unk_43c(platform::read_i32(crate::platform::rel(0x8081_87C8)));
+                teresa.set_unk_43c(platform::read_u16(crate::platform::rel(0x8081_87C8)) as i16 as i32);
                 teresa.set_unk_450(0x0B);
             }
         }
@@ -659,7 +659,7 @@ pub unsafe fn run_switch_closing_states_80783ce0(actor: usize) {
                 0,
                 0xFFFF_FFFF,
             );
-            teresa.set_unk_43c(platform::read_i32(crate::platform::rel(0x8081_87CA)));
+            teresa.set_unk_43c(platform::read_u16(crate::platform::rel(0x8081_87CA)) as i16 as i32);
             abi_call4!(
                 D_WM_SE_MANAGER_PLAY_SOUND,
                 platform::read_u32(0x8042_A27C),
@@ -690,8 +690,8 @@ pub unsafe fn run_switch_closing_states_80783ce0(actor: usize) {
                 -platform::read_f32(0x8037_7DD4),
                 -platform::read_f32(0x8037_7DDC),
             ) as i16;
-            teresa.set_unk_438(angle as i32 / platform::read_i32(crate::platform::rel(0x8081_87C6)));
-            teresa.set_unk_43c(platform::read_i32(crate::platform::rel(0x8081_87C6)));
+            teresa.set_unk_438(angle as i32 / platform::read_u16(crate::platform::rel(0x8081_87C6)) as i16 as i32);
+            teresa.set_unk_43c(platform::read_u16(crate::platform::rel(0x8081_87C6)) as i16 as i32);
             teresa.set_unk_450(0x0F);
         }
         0x0F => {

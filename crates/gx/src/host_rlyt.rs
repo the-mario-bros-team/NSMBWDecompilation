@@ -1,4 +1,5 @@
-//! Reader and GX adapter for a big-endian RLYT version 8 layout subset.
+//! Reader and GX adapter for a subset of big-endian RLYT version 8 and 10
+//! layouts, the two versions the game ships.
 //!
 //! Supports canvas placement, 2D panes, pictures and window content with
 //! four RGBA colors and up to one authored UV set, single- and four-frame windows,
@@ -6,6 +7,16 @@
 //! their children without drawing or clipping. Callers may supply GX
 //! materials or resolve explicit texture-modulate and textureless raster-color
 //! materials. TPL images use caller-provided resource lookup.
+//!
+//! Version 10 adds these to what version 8 accepts:
+//!
+//! * `usd1` blocks (named values for game code) and `fnl1` are skipped.
+//! * Text panes keep their place in the pane tree but this adapter cannot draw
+//!   them: see [PictureLayout::omit_text].
+//! * Pane flag bit 2 (wide-screen location adjustment) is ignored, so panes
+//!   sit where they do with that adjustment off.
+//! * Textured materials without TEV stages use the library's default combiner:
+//!   C0 to C1 by texture, then times vertex color.
 
 use crate::host_layout::{
     AffinePane, CornerPaneQuad, CornerQuad, PaneDrawError, PaneQuad, Quad, Viewport,
@@ -165,6 +176,9 @@ struct ModulateMaterial {
     c1: Option<[u32; 2]>,
     konst: Option<KonstModulation>,
     two_stage: bool,
+    /// Register C0 of a material without authored TEV stages, which draws
+    /// with the library's default combiner from C0 to C1.
+    default_tev_c0: Option<[u32; 2]>,
     authored_register_color: bool,
     register_color: Option<RegisterColor>,
     swap_tables: [u8; 4],
@@ -268,6 +282,8 @@ struct Pane {
     flags: u8,
     alpha: u8,
     picture: Option<Picture>,
+    /// Resource offset of a text pane, which draws nothing here.
+    text: Option<usize>,
 }
 
 impl Pane {
@@ -408,7 +424,11 @@ pub struct PictureLayout {
     groups: BTreeMap<PaneName, Vec<PaneName>>,
     materials: Vec<Result<ModulateMaterial, Error>>,
     textures: TextureDirectory,
+    omit_text: bool,
 }
+
+/// The two layout and animation versions the game ships.
+const SUPPORTED_VERSIONS: [u16; 2] = [8, 10];
 
 fn read_sections<'a>(
     bytes: &'a [u8],
@@ -422,7 +442,7 @@ fn read_sections<'a>(
         return Err(Error::InvalidHeader);
     }
     let version = u16_at(bytes, 6);
-    if version != 8 {
+    if !SUPPORTED_VERSIONS.contains(&version) {
         return Err(Error::UnsupportedVersion(version));
     }
     let mut offset = 16;
@@ -455,20 +475,23 @@ impl PictureLayout {
         let mut group_root = false;
         let mut group_depth = 0usize;
         let mut group_can_open = false;
+        let mut text_materials = BTreeSet::new();
+        // [read_sections] checks the header before it visits a section.
+        let v10 = bytes.get(6..8) == Some(&[0, 10]);
         read_sections(bytes, |tag, section, offset| {
             let malformed = Error::MalformedSection { offset };
             let body = &section[8..];
             match &tag {
                 b"lyt1" if offset == 16 => canvas = Some(parse_canvas(body, offset)?),
                 b"mat1" if canvas.is_some() && materials.is_none() && panes.is_empty() => {
-                    materials = Some(read_materials(section, offset).ok_or(malformed)?);
+                    materials = Some(read_materials(section, offset, v10).ok_or(malformed)?);
                 }
                 b"txl1" if canvas.is_some() && textures.is_none() && panes.is_empty() => {
                     textures = Some(read_texture_directory(section).ok_or(malformed)?);
                 }
                 b"pan1" | b"bnd1" | b"pic1" | b"wnd1" if canvas.is_some() && !group_root => {
                     let recipes = materials.as_deref().unwrap_or_default();
-                    let mut pane = parse_pane(section, &tag, offset, recipes)?;
+                    let mut pane = parse_pane(section, &tag, offset, recipes, v10)?;
                     pane.parent = parents.last().copied();
                     if pane.parent.is_none() && !panes.is_empty() {
                         return Err(Error::InvalidHierarchy);
@@ -476,6 +499,24 @@ impl PictureLayout {
                     last = Some(panes.len());
                     panes.push(pane);
                 }
+                b"txt1" if v10 && canvas.is_some() && !group_root => {
+                    let recipes = materials.as_deref().unwrap_or_default();
+                    let mut pane = parse_pane(section, &tag, offset, recipes, v10)?;
+                    if section.len() < 0x52 {
+                        return Err(malformed);
+                    }
+                    text_materials.insert(material_index(section, 0x50, offset, recipes.len())?);
+                    pane.parent = parents.last().copied();
+                    if pane.parent.is_none() && !panes.is_empty() {
+                        return Err(Error::InvalidHierarchy);
+                    }
+                    last = Some(panes.len());
+                    panes.push(pane);
+                }
+                // Font names matter only to text, which is not drawn here.
+                b"fnl1" if v10 && canvas.is_some() && panes.is_empty() => {}
+                // Named values of the pane just read; the game's code uses them.
+                b"usd1" if v10 && last.is_some() && !group_root => {}
                 b"pas1" if body.is_empty() && !group_root => {
                     parents.push(last.take().ok_or(Error::InvalidHierarchy)?);
                 }
@@ -531,14 +572,36 @@ impl PictureLayout {
                 members.retain(|member| pane_names.contains(member));
             }
         }
+        let mut materials = materials.unwrap_or_default();
+        // A material that only text uses is never bound by this adapter, so
+        // its recipe must not stop the pictures from resolving.
+        for pane in &panes {
+            let Some(picture) = &pane.picture else {
+                continue;
+            };
+            text_materials.remove(&picture.material);
+            for frame in picture.window.iter().flat_map(|window| &window.frames) {
+                text_materials.remove(&frame.material);
+            }
+        }
+        for index in text_materials {
+            materials[usize::from(index)] = Ok(ModulateMaterial::undrawn());
+        }
         Ok(Self {
             logical_size,
             origin,
             panes,
             groups,
-            materials: materials.unwrap_or_default(),
+            materials,
             textures: textures.unwrap_or_default(),
+            omit_text: false,
         })
+    }
+
+    /// Lets this layout draw without its text. Until then, drawing a layout
+    /// with a visible text pane fails, so that text is never lost silently.
+    pub fn omit_text(&mut self) {
+        self.omit_text = true;
     }
 
     /// Returns the resolved member names of a top-level pane group in file order.
@@ -777,6 +840,7 @@ impl PictureLayout {
         let mut samples = samples.iter().flatten();
         let mut panes = Vec::with_capacity(self.panes.len());
         let mut descendant_opacity = Vec::<(f32, bool)>::with_capacity(self.panes.len());
+        let mut shown = Vec::<bool>::with_capacity(self.panes.len());
         for pane in &self.panes {
             let mut local_to_parent = pane.local_to_parent;
             let mut visible = pane.flags & 1 != 0;
@@ -789,6 +853,14 @@ impl PictureLayout {
                 animated_alpha = sample.alpha;
                 animated_colors = sample.corner_colors;
                 sampled_size = sample.size;
+            }
+            let on_screen = visible && pane.parent.is_none_or(|parent| shown[parent]);
+            shown.push(on_screen);
+            if let Some(offset) = pane.text.filter(|_| on_screen && !self.omit_text) {
+                return Err(Error::UnsupportedFeature {
+                    offset,
+                    feature: "text pane",
+                });
             }
             if pane.parent.is_none() {
                 local_to_parent[0][2] += self.origin[0];
@@ -1364,7 +1436,27 @@ impl<'a> TplImage<&'a [u8]> {
 }
 
 impl ModulateMaterial {
-    fn parse(record: &[u8], offset: usize) -> Result<Self, Error> {
+    /// Stands in for a material that nothing drawn here uses.
+    fn undrawn() -> Self {
+        Self {
+            name: [0; animation::MATERIAL_NAME_BYTES],
+            offset: 0,
+            source: MaterialSource::VertexOffset,
+            c1: Some([0; 2]),
+            konst: None,
+            two_stage: false,
+            default_tev_c0: None,
+            authored_register_color: false,
+            register_color: None,
+            swap_tables: [0xe4, 0xc0, 0xd5, 0xea],
+            swap_selectors: 0,
+            alpha_compare: 0x3f_0000,
+            blend: 1 | (4 << 8) | (5 << 5) | (15 << 12),
+        }
+    }
+
+    /// `default_tev` allows a textured material without TEV stages.
+    fn parse(record: &[u8], offset: usize, default_tev: bool) -> Result<Self, Error> {
         let unsupported = |feature| Error::UnsupportedFeature { offset, feature };
         let malformed = Error::MalformedSection { offset };
         const STAGE_COUNT: u32 = 0x1f << 18;
@@ -1380,10 +1472,13 @@ impl ModulateMaterial {
         let has_register_color = flags & REGISTER_COLOR != 0;
         let stage_count = (flags & STAGE_COUNT) >> 18;
         let two_stage = stage_count == 2;
+        let implicit = default_tev && stage_count == 0;
         let srt_bytes = match (flags & !(OPTIONAL | STAGE_COUNT), stage_count) {
             (0, 1) => None,
             (TEXTURE_FLAGS, 1 | 2) => Some(0),
             (WITH_TEXTURE_SRT, 1 | 2) => Some(20),
+            (TEXTURE_FLAGS, 0) if implicit => Some(0),
+            (WITH_TEXTURE_SRT, 0) if implicit => Some(20),
             _ => return Err(unsupported("material structure flags")),
         };
         let payload = &record[MATERIAL_HEADER_BYTES..];
@@ -1414,7 +1509,15 @@ impl ModulateMaterial {
         };
         // GX defaults to identity followed by monochrome R, G, and B swaps.
         let swap_tables = read_optional(&mut state, SWAP, [0xe4, 0xc0, 0xd5, 0xea])?;
-        let (stage, mut state) = state.split_first_chunk::<16>().ok_or(malformed)?;
+        // Without authored stages, the checks below see plain modulation; the
+        // default combiner is chosen when binding.
+        let authored_stage = if implicit {
+            None
+        } else {
+            let (stage, rest) = state.split_first_chunk::<16>().ok_or(malformed)?;
+            state = rest;
+            Some(stage)
+        };
         // First clamp texture RGB plus signed C1, keeping texture alpha.
         // Then modulate PREV with raster RGBA without another texture fetch.
         const TEXTURE_OFFSET_STAGE: [u8; 16] =
@@ -1424,7 +1527,7 @@ impl ModulateMaterial {
         ];
         if two_stage {
             let (next_stage, rest) = state.split_first_chunk::<16>().ok_or(malformed)?;
-            if *stage != TEXTURE_OFFSET_STAGE || *next_stage != PREV_MODULATE_STAGE {
+            if authored_stage != Some(&TEXTURE_OFFSET_STAGE) || *next_stage != PREV_MODULATE_STAGE {
                 return Err(unsupported("two-stage TEV sequence"));
             }
             state = rest;
@@ -1444,7 +1547,7 @@ impl ModulateMaterial {
         const COLOR_STAGE: [u8; 16] = [
             0xff, 4, 0xff, 0, 0xaf, 0x4c, 0, 1, 0x27, 0x75, 0, 1, 0, 0, 0, 0,
         ];
-        let mut stage = *stage;
+        let mut stage = authored_stage.copied().unwrap_or(MODULATE_STAGE);
         // Packed order stores raster and texture selectors above the map's
         // ninth bit. The alpha environment stores them in its low nibble.
         let swap_selectors = (stage[3] >> 1) & 0xf;
@@ -1483,8 +1586,12 @@ impl ModulateMaterial {
             | (MaterialSource::VertexOffset, COLOR_STAGE) => true,
             _ => return Err(unsupported("material TEV stage")),
         };
-        let c1 = if uses_c1 {
-            Some(parse_tev_c1(record).ok_or_else(|| unsupported("signed TEV color"))?)
+        let register =
+            |at| parse_tev_color(record, at).ok_or_else(|| unsupported("signed TEV color"));
+        // C0 and C1 are consecutive in the record.
+        let default_tev_c0 = if implicit { Some(register(20)?) } else { None };
+        let c1 = if uses_c1 || implicit {
+            Some(register(28)?)
         } else {
             None
         };
@@ -1520,6 +1627,7 @@ impl ModulateMaterial {
             c1,
             konst,
             two_stage,
+            default_tev_c0,
             authored_register_color: has_register_color,
             register_color,
             swap_tables,
@@ -1553,7 +1661,14 @@ impl ModulateMaterial {
                 let size = u32::from(bound.width) | (u32::from(bound.height) << 16);
                 words[sh::GENMODE] |= 1;
                 words[sh::TREF] = 1 << 6;
-                if self.two_stage {
+                if let Some(c0) = self.default_tev_c0 {
+                    // Stage 0 mixes C0 and C1 by the texture, stage 1
+                    // modulates the result by raster RGBA.
+                    words[sh::GENMODE] |= 1 << 10;
+                    words[sh::ENV..sh::ENV + 4]
+                        .copy_from_slice(&[0x8_248f, 0x8_2a70, 0x8_f0af, 0x8_e2f0]);
+                    words[sh::TEV_COLOR + 2..sh::TEV_COLOR + 4].copy_from_slice(&c0);
+                } else if self.two_stage {
                     words[sh::GENMODE] |= 1 << 10; // Two TEV stages.
                     words[sh::ENV..sh::ENV + 4]
                         .copy_from_slice(&[0x8_f8c4, 0x8_ffc0, 0x8_f0af, 0x8_e2f0]);
@@ -1617,9 +1732,9 @@ fn parse_tev_konst(record: &[u8]) -> [u32; 8] {
     registers
 }
 
-fn parse_tev_c1(record: &[u8]) -> Option<[u32; 2]> {
+fn parse_tev_color(record: &[u8], at: usize) -> Option<[u32; 2]> {
     // RLYT stores C0, C1, C2 as consecutive big-endian s16 RGBA.
-    let rgba: [i16; 4] = std::array::from_fn(|index| u16_at(record, 28 + index * 2) as i16);
+    let rgba: [i16; 4] = std::array::from_fn(|index| u16_at(record, at + index * 2) as i16);
     if rgba.iter().any(|&value| !(-1024..=1023).contains(&value)) {
         return None;
     }
@@ -1728,6 +1843,7 @@ fn parse_pane(
     tag: &[u8; 4],
     offset: usize,
     materials: &[Result<ModulateMaterial, Error>],
+    v10: bool,
 ) -> Result<Pane, Error> {
     let malformed = Error::MalformedSection { offset };
     let unsupported = |feature| Error::UnsupportedFeature { offset, feature };
@@ -1736,7 +1852,9 @@ fn parse_pane(
         return Err(malformed);
     }
     let (flags, base_position, alpha) = (body[0], body[1], body[2]);
-    if flags & !3 != 0 || base_position > 8 {
+    // Bit 2, location adjustment, appears in version 10 and is ignored.
+    let known_flags = if v10 { 7 } else { 3 };
+    if flags & !known_flags != 0 || base_position > 8 {
         return Err(unsupported("pane flags or origin"));
     }
     let [tx, ty, tz, rx, ry, rz, sx, sy, w, h] =
@@ -1777,6 +1895,7 @@ fn parse_pane(
         flags,
         alpha,
         picture,
+        text: (tag == b"txt1").then_some(offset),
     })
 }
 
@@ -1948,7 +2067,11 @@ fn parse_window(
 
 // Both resource directories begin with a count and an entry table. Material
 // offsets are section-relative. Texture filenames are relative to their table.
-fn read_materials(section: &[u8], offset: usize) -> Option<Vec<Result<ModulateMaterial, Error>>> {
+fn read_materials(
+    section: &[u8],
+    offset: usize,
+    default_tev: bool,
+) -> Option<Vec<Result<ModulateMaterial, Error>>> {
     let count = usize::from(u16_at(section.get(..12)?, 8));
     let table_end = 12 + count * 4;
     let starts = section
@@ -1963,7 +2086,7 @@ fn read_materials(section: &[u8], offset: usize) -> Option<Vec<Result<ModulateMa
         .map(|(start, end)| {
             let record = section.get(start..end)?;
             (start >= table_end && record.len() >= MATERIAL_HEADER_BYTES)
-                .then(|| ModulateMaterial::parse(record, offset + start))
+                .then(|| ModulateMaterial::parse(record, offset + start, default_tev))
         })
         .collect()
 }
@@ -2021,6 +2144,7 @@ mod tests {
             flags: 1,
             alpha: 255,
             picture: None,
+            text: None,
         };
         // The rounded NW4R lookup value scaled by two.
         let scaled_cosine = f32::from_bits(0x3fb5_04f7);
@@ -2652,6 +2776,168 @@ mod tests {
         cull: 0,
         efb_alpha: true,
     };
+
+    fn version_10(mut bytes: Vec<u8>) -> Vec<u8> {
+        bytes[7] = 10;
+        bytes
+    }
+
+    fn picture_positions(layout: &PictureLayout, materials: &[Material]) -> Vec<String> {
+        let mut out = Output::default();
+        layout
+            .append_to(&mut out, EFB, EFB, materials, 0.5)
+            .unwrap();
+        out.vertices
+            .iter()
+            .map(|vertex| format!("{:?}", vertex.pos))
+            .collect()
+    }
+
+    fn paper(_: u16, _: &[u8]) -> Option<TextureBinding> {
+        Some(TextureBinding {
+            id: 24,
+            width: 8,
+            height: 8,
+        })
+    }
+
+    #[test]
+    fn version_10_skips_game_data_and_draws_text_layouts_only_on_request() {
+        let plain = explicit_material_fixture();
+        let plain_layout = PictureLayout::parse(&resource(&plain)).unwrap();
+        let plain_materials = plain_layout
+            .resolve_materials(MATERIAL_RASTER, paper)
+            .unwrap();
+
+        let mut sections = plain.clone();
+        // Pane flag bit 2: wide-screen location adjustment.
+        sections[5][8] = 5;
+        assert!(matches!(
+            PictureLayout::parse(&resource(&sections)),
+            Err(Error::UnsupportedFeature { .. })
+        ));
+        // A second material, textureless, which only the text uses.
+        let record = sections[2][16..].to_vec();
+        let mut table = vec![0, 2, 0, 0];
+        table.extend(20u32.to_be_bytes());
+        table.extend((20 + record.len() as u32).to_be_bytes());
+        table.extend(record);
+        table.extend([0; 64]);
+        sections[2] = block(b"mat1", &table);
+        let mut text = text_block(b"words", 0, &[65]);
+        text[0x50..0x52].copy_from_slice(&1u16.to_be_bytes());
+        sections.insert(6, block(b"usd1", &[0; 4]));
+        sections.insert(7, text);
+        sections.insert(2, font_block(&[b"font.brfnt"]));
+        assert!(matches!(
+            PictureLayout::parse(&resource(&sections)),
+            Err(Error::UnsupportedSection { tag, .. }) if tag == *b"fnl1"
+        ));
+
+        let bytes = version_10(resource(&sections));
+        assert_eq!(parse_text_panes(&bytes).unwrap().len(), 1);
+        let mut layout = PictureLayout::parse(&bytes).unwrap();
+        let materials = layout.resolve_materials(MATERIAL_RASTER, paper).unwrap();
+        let mut out = Output::default();
+        assert!(matches!(
+            layout.append_to(&mut out, EFB, EFB, &materials, 0.5),
+            Err(Error::UnsupportedFeature {
+                feature: "text pane",
+                ..
+            })
+        ));
+        assert!(out.cmds.is_empty());
+        layout.omit_text();
+        assert_eq!(
+            picture_positions(&layout, &materials),
+            picture_positions(&plain_layout, &plain_materials)
+        );
+    }
+
+    #[test]
+    fn version_10_material_without_stages_uses_the_default_combiner() {
+        let mut sections = explicit_material_fixture();
+        let record = &mut sections[2];
+        record[36..44].copy_from_slice(&[0, 1, 0, 2, 0, 3, 0, 4]);
+        record[44..52].copy_from_slice(&[0, 5, 0, 6, 0, 7, 0, 8]);
+        record[76..80].copy_from_slice(&0x0380_1101u32.to_be_bytes());
+        record.drain(96..112);
+        let size = record.len() as u32;
+        record[4..8].copy_from_slice(&size.to_be_bytes());
+
+        let old = PictureLayout::parse(&resource(&sections)).unwrap();
+        assert!(matches!(
+            old.resolve_materials(MATERIAL_RASTER, paper),
+            Err(Error::UnsupportedFeature { .. })
+        ));
+
+        let layout = PictureLayout::parse(&version_10(resource(&sections))).unwrap();
+        let materials = layout.resolve_materials(MATERIAL_RASTER, paper).unwrap();
+        let words = materials[0].shading.0;
+        assert_eq!(words[sh::GENMODE], 0x411);
+        assert_eq!(words[sh::TREF], 0x40);
+        assert_eq!(
+            words[sh::ENV..sh::ENV + 4],
+            [0x8_248f, 0x8_2a70, 0x8_f0af, 0x8_e2f0]
+        );
+        assert_eq!(
+            words[sh::TEV_COLOR + 2..sh::TEV_COLOR + 6],
+            [0x4001, 0x2003, 0x8005, 0x6007]
+        );
+    }
+
+    #[test]
+    #[ignore = "needs an extracted game in NSMBW_EXTRACT"]
+    fn version_10_layouts_and_animations_of_the_game_read() {
+        fn walk(folder: &std::path::Path, seen: &mut [usize; 6]) {
+            for entry in std::fs::read_dir(folder).unwrap() {
+                let path = entry.unwrap().path();
+                if path.is_dir() {
+                    walk(&path, seen);
+                } else if path.extension().is_some_and(|e| e == "arc") {
+                    read(std::fs::read(&path).unwrap(), seen);
+                }
+            }
+        }
+        fn read(data: Vec<u8>, seen: &mut [usize; 6]) {
+            let data = u8_archive::unpack(data, 64 << 20).unwrap();
+            let archive = u8_archive::Archive::parse(&data).unwrap();
+            for (path, start, size) in archive.files() {
+                let bytes = &data[start as usize..][..size as usize];
+                if bytes.get(6..8) != Some(&[0, 10]) {
+                    continue;
+                }
+                let name = String::from_utf8_lossy(&path).into_owned();
+                if name.ends_with(".brlyt") {
+                    seen[0] += 1;
+                    // Some layouts still need features the reader lacks: count them.
+                    let Ok(layout) = PictureLayout::parse(bytes) else {
+                        continue;
+                    };
+                    seen[5] += 1;
+                    let timg = name.split_once("blyt/").map_or("", |(root, _)| root);
+                    let timg = texture_resource_directory(timg.trim_end_matches('/').as_bytes());
+                    let mut gpu = Gpu::default();
+                    let resolved =
+                        layout.resolve_tpl_materials(&mut gpu, MATERIAL_RASTER, |_, texture| {
+                            archive.file_in(&timg, texture).unwrap()
+                        });
+                    seen[1] += usize::from(resolved.is_ok());
+                } else if name.ends_with(".brlan") {
+                    seen[2] += 1;
+                    seen[3] += usize::from(PictureAnimation::parse(bytes).is_ok());
+                }
+            }
+            seen[4] += 1;
+        }
+        let root = std::env::var_os("NSMBW_EXTRACT").expect("NSMBW_EXTRACT");
+        let mut seen = [0; 6];
+        walk(&std::path::Path::new(&root).join("DATA/files"), &mut seen);
+        let [layouts, resolved, animations, parsed, archives, read] = seen;
+        println!("{read} of {layouts} version 10 layouts parse, {resolved} resolve all materials");
+        println!("{parsed} of {animations} version 10 animations parse, {archives} archives");
+        assert!(resolved > 0 && parsed > 0);
+    }
 
     #[test]
     fn explicit_material_resolves_directory_slot_and_gx_state() {

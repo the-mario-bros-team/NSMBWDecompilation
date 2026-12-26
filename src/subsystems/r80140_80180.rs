@@ -6010,7 +6010,7 @@ unsafe fn call8_u32(addr: usize, args: [u32; 8]) -> u32 {
 // 0x801848F0 - insert or update one animation entry in the `+0x28` table
 // ---------------------------------------------------------------------------
 
-/// Updates entry `(word at +0x50 >> 24) & 0xF` in the table at `[this+0x28]`:
+/// Updates entry `word at +0x50 >> 28` in the table at `[this+0x28]`:
 /// it rewrites the four-byte record, runs the `0x80182100`/`0x80182380`/
 /// `0x80182190` helpers, and when the `+0x4C`/`+0x50` pair equals the
 /// `0x802F5EA0` marker and the entry is the first, recomputes the pair with
@@ -6022,8 +6022,8 @@ unsafe fn call8_u32(addr: usize, args: [u32; 8]) -> u32 {
 /// - Address: `0x801848F0`, extent 368 bytes, ending at the `bclr 20,0` at
 ///   `0x80184A5C`; the preceding word is zero.
 /// - Table: word at `0x8032B3E0` (single pointer site in slice w02).
-/// - Observed: `index = ([info+0x50]>>24)&0xF`; the body returns unless
-///   `index < ([info+0x4C]>>24)&0xF` and `index < ([info+0x4C]>>16)&0xF`.
+/// - Observed: `index = [info+0x50]>>28`; the body returns unless
+///   `index < [info+0x4C]>>28` and `index < ([info+0x4C]>>20)&0xF`.
 ///   `0x80182100(info,(index+1)&0xFF)`, `0x80182380(info,index,value)`,
 ///   `0x80182190(info,count)`, then `0x80182080(info)` returns the record
 ///   base and the four bytes `01 04 3C 00` go to `base + ((index<<2)&0x3FC)`.
@@ -6046,18 +6046,18 @@ pub unsafe fn append_material_texture_801848f0(this: u32, value: u32) {
     let obj801848f0 = Obj801848f0::at(this as usize);
     let info = obj801848f0.unk_28();
     let info_view = Obj801848f0Info::at(info as usize);
-    let index = (info_view.unk_50() >> 24) & 0xF;
-    let limit = (info_view.unk_4c() >> 24) & 0xF;
+    let index = info_view.unk_50() >> 28;
+    let limit = info_view.unk_4c() >> 28;
     if index >= limit {
         return;
     }
-    let second_limit = (info_view.unk_4c() >> 16) & 0xF;
+    let second_limit = (info_view.unk_4c() >> 20) & 0xF;
     if index >= second_limit {
         return;
     }
     platform::call2(0x8018_2100, info, (index + 1) & 0xFF);
     platform::call3(0x8018_2380, info, index, value);
-    let count = (info_view.unk_50() >> 24) & 0xF;
+    let count = info_view.unk_50() >> 28;
     platform::call2(0x8018_2190, info, count);
     let record = platform::call1(0x8018_2080, info);
     let offset = ((index << 2) & 0x3FC) as usize;

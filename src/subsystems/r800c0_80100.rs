@@ -5720,6 +5720,7 @@ pub unsafe fn update_panel_by_name_800f0380(this: u32, name: u32, flag: u32) {
     for index in 0..16u32 {
         if platform::call2(0x802E_1AB4, name, record) == 0 {
             let panel = this.wrapping_add(0x9C);
+<<<<<<< HEAD
             let set_rate = platform::guest_fn!(0x8016_7B40usize, fn(u32, u32, f32));
             let frame_max = platform::guest_fn!(0x8016_7B80usize, fn(u32, u32) -> f32);
             let set_frame = platform::guest_fn!(0x8016_7B20usize, fn(u32, u32, f32));
@@ -5728,6 +5729,17 @@ pub unsafe fn update_panel_by_name_800f0380(this: u32, name: u32, flag: u32) {
             // frame argument; it is always read from entry 0, not `index`.
             let frame = if flag != 0 { frame_max(panel, 0) } else { 0.0 };
             set_frame(panel, index, frame);
+=======
+            let set = platform::guest_fn!(0x8016_7B40usize, fn(u32, u32, f32) -> u32);
+            set(panel, index, 0.0);
+            // `0x80167B20` takes its frame in f1: 0.0, or with `flag` the
+            // float `0x80167B80(panel, 0)` returns.
+            let mut frame = 0.0f32;
+            if flag != 0 {
+                frame = platform::guest_fn!(0x8016_7B80usize, fn(u32, u32) -> f32)(panel, 0);
+            }
+            platform::guest_fn!(0x8016_7B20usize, fn(u32, u32, f32) -> u32)(panel, index, frame);
+>>>>>>> origin/rust-guest-memory
         }
         record = record.wrapping_add(0x14);
     }
@@ -14336,7 +14348,7 @@ pub unsafe fn return_0_800cfbe0() -> u32 {
 /// high - the SDA addresses, both arms and the byte mask are literal.
 pub unsafe fn toggle_global_flag_800d1190(this: usize) {
     let obj800d0fe0 = Obj800d0fe0::at(this);
-    let manager = crate::platform::read_u32(0x8042_9BDC) as usize;
+    let manager = crate::platform::read_u32(0x8042_9FDC) as usize;
     let manager_view = Obj800d1190Manager::at(manager);
     if manager_view.unk_269() != 0 {
         return;
@@ -14344,12 +14356,12 @@ pub unsafe fn toggle_global_flag_800d1190(this: usize) {
     if obj800d0fe0.unk_1c() != 0 {
         obj800d0fe0.set_unk_1c(0);
         obj800d0fe0.set_unk_1b(0);
-        crate::platform::write_u8(0x8042_9BE0, 0);
+        crate::platform::write_u8(0x8042_9FE0, 0);
         let flags = obj800d0fe0.unk_18() & 0xFE;
         obj800d0fe0.set_unk_18(flags);
     } else {
         obj800d0fe0.set_unk_1b(1);
-        crate::platform::write_u8(0x8042_9BE0, 1);
+        crate::platform::write_u8(0x8042_9FE0, 1);
     }
     obj800d0fe0.set_unk_4(0);
 }

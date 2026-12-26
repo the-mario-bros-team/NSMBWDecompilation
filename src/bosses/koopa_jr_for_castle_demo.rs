@@ -690,7 +690,7 @@ pub unsafe fn da_koopa_jr_for_castle_demo_execute_state_provocate_on_floor_long(
     } else if state == 2 {
         if call_f32_u32(
             0x8016_90E0,
-            platform::read_f32(crate::platform::rel(0x807C_AD98)),
+            platform::read_f32(crate::platform::rel(0x807C_AD9C)),
             (actor + DaKoopaJrForCastleDemo::OFFSET_CHR_ANIM) as u32,
         ) != 0
             || call_f32_u32(

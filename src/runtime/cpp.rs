@@ -1533,15 +1533,16 @@ pub unsafe fn block_link(pool: usize, block: usize) {
                 let flags = MemBlock::at(previous).unk_0() & 7;
                 // observed: the flags are rewritten first, then the merged size.
                 MemBlock::at(previous).set_unk_0(flags);
-                let merged = previous_size
-                    .wrapping_add(MemBlock::at(inserted).unk_0() & 0xFFFF_FFF8)
-                    & 0xFFFF_FFF8
-                    | flags;
+                let size = previous_size
+                    .wrapping_add(MemBlock::at(inserted).unk_0() & 0xFFFF_FFF8);
+                let merged = size & 0xFFFF_FFF8 | flags;
                 MemBlock::at(previous).set_unk_0(merged);
                 if (flags & 2) == 0 {
+                    // observed 0x802DD53C..0x802DD54C: the footer takes the size
+                    // without the flag bits, for both its address and value.
                     platform::write_u32(
-                        previous.wrapping_add(merged as usize).wrapping_sub(4),
-                        merged,
+                        previous.wrapping_add(size as usize).wrapping_sub(4),
+                        size,
                     );
                 }
                 // Unlink `inserted` from the free ring before re-inserting the
@@ -13668,7 +13669,7 @@ pub unsafe fn egg_state_gx_reset_tex_gen() {
 ///   state word, `+0x4D0` a per-element size multiplier, `+0x4D4` the `ARCH`
 ///   loader handle, `+0x128` / `+0x130` the two archive sizes, `+6` the
 ///   "load the second archive too" byte and `+4` the in-progress byte.
-/// - `argument`: second forwarded word; unused by this body.
+/// - `argument`: second forwarded word, passed on in `r4` to the child's open call.
 /// - `archive`: archive to read from; `0` selects `+0x4C8`.
 ///
 /// # Returns
@@ -13762,7 +13763,7 @@ pub unsafe fn egg_arc_player_open_dvd_archive(this: usize, argument: u32, archiv
 /// # Arguments
 /// - `this`: view object; `+0x198` is the second child, `+0x2B4` / `+0x2BC`
 ///   its two sizes, the rest of the layout matches [`egg_arc_player_open_dvd_archive`].
-/// - `argument`: second forwarded word; unused by this body.
+/// - `argument`: second forwarded word, passed on in `r4` to the child's open call.
 /// - `archive`: archive to read from; `0` selects `+0x4C8`.
 ///
 /// # Returns
@@ -13782,7 +13783,6 @@ pub unsafe fn egg_arc_player_open_dvd_archive(this: usize, argument: u32, archiv
 /// only the callee identities are new.
 pub unsafe fn egg_arc_player_open_nand_archive(this: usize, argument: u32, archive: u32) -> u32 {
     let egg_arc_player = EGGArcPlayer::at(this);
-    let _ = argument;
     let archive = if archive == 0 {
         egg_arc_player.unk_4c8()
     } else {
@@ -13794,7 +13794,7 @@ pub unsafe fn egg_arc_player_open_nand_archive(this: usize, argument: u32, archi
     }
 
     egg_arc_player.set_unk_8((this + 0x198) as u32);
-    if platform::call1(0x8026_F770, (this + 0x198) as u32) == 0 {
+    if platform::call2(0x8026_F770, (this + 0x198) as u32, argument) == 0 {
         return 0;
     }
 
@@ -13846,7 +13846,7 @@ pub unsafe fn egg_arc_player_open_nand_archive(this: usize, argument: u32, archi
 /// # Arguments
 /// - `this`: view object; `+0x374` is the third child, the rest of the layout
 ///   matches [`egg_arc_player_open_dvd_archive`].
-/// - `argument`: second forwarded word; unused by this body.
+/// - `argument`: second forwarded word, passed on in `r4` to the child's open call.
 /// - `archive`: archive to read from; `0` selects `+0x4C8`.
 ///
 /// # Returns
@@ -13867,7 +13867,6 @@ pub unsafe fn egg_arc_player_open_nand_archive(this: usize, argument: u32, archi
 /// [`egg_arc_player_destruct`] and [`egg_arc_player_close_archive`], which release the same offset.
 pub unsafe fn egg_arc_player_setup_memory_archive(this: usize, argument: u32, archive: u32) -> u32 {
     let egg_arc_player = EGGArcPlayer::at(this);
-    let _ = argument;
     let archive = if archive == 0 {
         egg_arc_player.unk_4c8()
     } else {
@@ -13879,7 +13878,7 @@ pub unsafe fn egg_arc_player_setup_memory_archive(this: usize, argument: u32, ar
     }
 
     egg_arc_player.set_unk_8((this + 0x374) as u32);
-    if platform::call1(0x8026_DE10, (this + 0x374) as u32) == 0 {
+    if platform::call2(0x8026_DE10, (this + 0x374) as u32, argument) == 0 {
         return 0;
     }
 

@@ -1551,7 +1551,8 @@ pub unsafe fn aid_handler(_param_1: u32, interrupted_context: u32) {
     if callback != 0 && read_u32(SDA_IRQ_IN_CALLBACK) == 0 {
         write_u32(SDA_IRQ_IN_CALLBACK, 1);
         if read_u32(SDA_IRQ_CALLBACK_ARG) == 0 {
-            call0_u32(callback as usize);
+            // observed 0x8019F3E0: `mr r12,r3` leaves the callback in r3.
+            platform::call1(callback as usize, callback);
         } else {
             // unknown: Ghidra prints `FUN_8019f420()` with no argument; the
             // trampoline's own C takes the code pointer in r3.
@@ -12324,7 +12325,9 @@ pub unsafe fn snd_audio_mgr_prepare_sound_offset_ms(manager: u32, first: u32, se
         return platform::call4(dispatch as usize, manager, first, second, mode);
     }
 
-    let mut selector = crate::platform::GuestLocal::new( [0u32; 3]);
+    // observed 0x80195338/0x8019533C: the record is 32 bytes and words 6 and 7
+    // are cleared (the array starts zeroed).
+    let mut selector = crate::platform::GuestLocal::new( [0u32; 8]);
     selector[0] = 1;
     selector[1] = 0;
     selector[2] = mode;
@@ -16249,7 +16252,14 @@ pub unsafe fn os_stop_audio_system() {
     // mailbox busy bit to drop.
     write_u16(DSP_CONTROL_STATUS, 0x08AC);
     write_u16(DSP_MAILBOX, 0);
-    while read_u16(DSP_MAILBOX_STATUS) & 0x8000 != 0 {
+    // Both halves are read each pass: reading the low half (+2) is what
+    // takes the mail and drops the busy bit.
+    loop {
+        let high = read_u16(DSP_MAILBOX_STATUS);
+        let _ = read_u16(DSP_MAILBOX_STATUS + 2);
+        if high & 0x8000 == 0 {
+            break;
+        }
         core::hint::spin_loop();
     }
 

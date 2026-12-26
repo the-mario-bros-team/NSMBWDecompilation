@@ -1955,7 +1955,8 @@ pub unsafe fn fly_dispin_check(this: usize) -> u32 {
     {
         let projected =
             call_f64_u32_f32(FUN_80082240, crate::game::layouts::DBaseActor::at(this as usize).pos().x() as f64, scene as u32);
-        if (read_f32(R2_5CEC_SIXTEEN) as f64 + projected as f64) <= crate::game::layouts::DBaseActor::at(this as usize).pos().x() as f64 {
+        // observed 0x80112E14 `fadds`: the sum is rounded to single before the compare.
+        if crate::platform::fadds(read_f32(R2_5CEC_SIXTEEN) as f64, projected as f64) as f64 <= crate::game::layouts::DBaseActor::at(this as usize).pos().x() as f64 {
             let half = DaEnHatenaBalloonScene::at(scene).unk_40();
             let projected =
                 call_f64_u32_f32(FUN_80082240, crate::game::layouts::DBaseActor::at(this as usize).pos().x() as f64, scene as u32);

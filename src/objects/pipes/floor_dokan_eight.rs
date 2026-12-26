@@ -377,9 +377,14 @@ pub unsafe fn class_init_8067f4d0() -> usize {
 /// the divide-by-3 magic-number correction; the residue-mod-3 invariant is what
 /// makes the folded body provable.
 pub unsafe fn get_remainder_3_806809c0(value: u32) -> u32 {
-    // observed: the C subtracts 0x18 (a multiple of 3) in the first loop and 3
-    // in the second, so the returned word is the remainder modulo three.
-    value % 3
+    // observed: the first loop subtracts 0x18 (a multiple of 3) and the second 3,
+    // giving the remainder modulo three. 0x80680A6C `cmpi r3,3` / `bclr` is
+    // signed, so a word with the top bit set is returned unchanged.
+    if (value as i32) < 3 {
+        value
+    } else {
+        value % 3
+    }
 }
 
 /// Releases an object through two helpers and returns it.
