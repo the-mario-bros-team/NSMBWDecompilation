@@ -20508,7 +20508,7 @@ pub unsafe fn da_pl_base_execute_state_demo_in_water_tank(this: usize) {
     match pl.unk_1458() {
         0 => {
             let manager = platform::read_u32(F234_SDA_5240_MANAGER) as usize;
-            if vcall0(manager, 0x10) <= 1 {
+            if vcall0(manager, 0x10) != 1 {
                 return;
             }
 
@@ -21016,14 +21016,14 @@ pub unsafe fn da_pl_base_execute_state_demo_out_water_tank(this: usize) {
                     read_f32(C237_R2_7808_ZERO),
                 );
             }
-            if pl.unk_145c() == 0 {
+            if pl.unk_145c() != 0 {
                 return;
             }
             crate::game::player::da_pl_base_on_status(this, 187);
             if pl.unk_414() == 3 {
                 let _ = c237_vcall60_f32(this, 0x428, read_f32(C237_R2_772C_NEG1800));
                 let mode = pl.unk_1454();
-                if mode <= 1 {
+                if (mode as i32) <= 1 {
                     let scale = c237_pose_scale(mode);
                     pl.set_unk_3fc(body.pos().x() + read_f32(C237_R2_7724_32) * scale);
                     pl.set_unk_1458(2);

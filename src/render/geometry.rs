@@ -590,15 +590,13 @@ pub unsafe fn vec2_sub(out: usize, a: usize, b: usize) {
 /// `fcmpo` + `cror` (see `0x8000D8C4..0x8000D914`), so a NaN input takes the
 /// "differs" branch; the comparisons below reproduce the C pseudocode.
 pub unsafe fn vec2_differs_from(a: usize, b: usize) -> bool {
-    let mut delta = crate::platform::GuestLocal::new( [0u32; 2]);
-    vec2_sub(delta.as_mut_ptr() as usize, a, b);
+    let mut delta = crate::platform::GuestLocal::at_frame(8, [0u32; 2]);
+    crate::platform::call3(0x8000_D870, delta.as_mut_ptr() as u32, a as u32, b as u32);
     let dx = f32::from_bits(delta[0]);
     let dy = f32::from_bits(delta[1]);
     let eps = read_f32(DUP_TOLERANCE_F32);
 
-    // observed: `if (dx < eps) { if (-eps < dx) { if (dy < eps) ...
-    // Only the all-inside case returns false.
-    !(dx < eps && -eps < dx && dy < eps && -eps < dy)
+    dx >= eps || dx <= -eps || dy >= eps || dy <= -eps
 }
 
 /// Length of the 2D delta `b - a`.
