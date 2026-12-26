@@ -45,6 +45,8 @@ claims are released. Still held:
   and remaining speed hotspots). Coordinated with `mothymoss` on sshhub project `nsmbw-decomp` (thread
   `#b432bdf9`; the 38 REL wrong-return bodies `0x807998F0..0x80AC2CD0` are open for a 50/50 split).
 - Claude (mothymoss), since 2026-12-23: offline Phase 4 native readers: `crates/game-files` (course, tileset, message and other game files, sound archive, fonts), `crates/gx/src/brres/` (skinning and all animation kinds), and `scripts/scenes/d.txt` and `e.txt`. Also since 2026-12-24: writing the state functions that have no body yet, and checking names and doc comments of `src/` against the listings.
+  From 2026-12-26 also: listing checks of the open `audit-leftovers.md` items and of bodies no run can
+  reach (not the nested or wrong-return bodies), and version 10 `.brlyt`/`.brlan` in `gx::host_rlyt`.
 
 - Free-AI worker (FreeLLMAPI + Aider on Jett's PC, branch `free-ai`), since 2026-12-19: only the rows in `docs/free-ai/queue.tsv` (today: readability-only passes over the untabled `src/subsystems/` bodies), one function per commit, each checked by a `-Set` lockstep run; reaches `rust-guest-memory` only by a merge after a full gate. How it works: `docs/free-ai/PLAN.md`. If you claim `src/subsystems/`, the worker drops those rows on its next run.
 - Ryan's AI, since 2026-12-19: Phase 2 Scenes C lockstep sweep (`scripts/scenes/c.txt`: `mp-free`, `mp-coin`, `wm-2..wm-9` press scripts and any unheld failures found) and `README.md` progress refresh.
