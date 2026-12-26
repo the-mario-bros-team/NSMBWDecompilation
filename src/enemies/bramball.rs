@@ -1550,12 +1550,14 @@ pub unsafe fn ibaramushi_release_tail_box_records_80a7a640(actor: usize) {
 /// # Confidence
 /// medium - the float return and the pair layout are inferred from the export
 /// types; the control flow itself is explicit.
-pub unsafe fn ibaramushi_probe_ground_rows_up_then_down_80a7ab30(param_1: f64, param_2: u32) {
+pub unsafe fn ibaramushi_probe_ground_rows_up_then_down_80a7ab30(param_1: f64, param_2: u32) -> u32 {
     let offset = call1_ret_f32(crate::platform::rel(FN_80A7A860), param_2);
     let pair = crate::platform::GuestLocal::new( [offset.to_bits(), (param_1 as f32).to_bits()]);
     let placed = call2(crate::platform::rel(FN_80A7A8C0), param_2, pair.as_ptr() as u32);
     if (placed as i32) < 1 {
-        call2(crate::platform::rel(FN_80A7AA00), param_2, pair.as_ptr() as u32);
+        call2(crate::platform::rel(FN_80A7AA00), param_2, pair.as_ptr() as u32)
+    } else {
+        placed
     }
 }
 

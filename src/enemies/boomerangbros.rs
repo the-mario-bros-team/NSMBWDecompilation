@@ -309,7 +309,7 @@ pub unsafe fn boomerangbros_return_constant_27_80a2b490() -> f32 {
 ///
 /// # Confidence
 /// high - the id, the composed argument and the `4.0` drop are literal.
-pub unsafe fn boomerangbros_spawn_actor_0x6c_below_origin_80a2b780(this: usize) {
+pub unsafe fn boomerangbros_spawn_actor_0x6c_below_origin_80a2b780(this: usize) -> u32 {
     let act = DActor::at(this);
     let bros = DaEnBoomerangbros::at(this);
     let mut origin = crate::platform::GuestLocal::at_frame_unwritten(8, [0.0f32; 3]);
@@ -326,5 +326,5 @@ pub unsafe fn boomerangbros_spawn_actor_0x6c_below_origin_80a2b780(this: usize) 
         origin.as_mut_ptr() as u32,
         0,
         0,
-    );
+    )
 }

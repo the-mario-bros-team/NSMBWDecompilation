@@ -372,6 +372,12 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+- **2026-12-26, Codex:** audited all 38 REL wrong-return candidates on
+  `nest-rel-returns`; 19 meaningful results now propagate through Rust and
+  native adapters, and 19 false positives are listed in
+  `docs/NESTED_BODIES.md`. Only type-checked: `cargo check -p native-hooks -j 2`
+  passed; the rev-1 runtime gate remains pending. The branch is published
+  separately and has not been merged.
 
 - **2026-12-26, Antigravity (TRI-BEAST, WitherBlitz), `rust-nested-bodies`:** finished all 4 direct-mode nesting crash
   fixes (`0x80175510`, `0x8017DFE0`, `0x800931F0`, `0x80295400`) and audited/resolved **all 87 DOL `WRONG_RETURN`

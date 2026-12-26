@@ -341,7 +341,7 @@ pub unsafe fn find_active_owner_80ab8f40(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the id, the flag word and the copy are literal.
-pub unsafe fn spawn_hammer_bro_child_actor_80ab8fe0(actor: usize) {
+pub unsafe fn spawn_hammer_bro_child_actor_80ab8fe0(actor: usize) -> u32 {
     let mut buffer = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 5]);
     call2(FN_8016F130, (actor + 0x5EC) as u32, buffer.as_mut_ptr() as u32);
     call5(
@@ -351,5 +351,5 @@ pub unsafe fn spawn_hammer_bro_child_actor_80ab8fe0(actor: usize) {
         buffer.as_mut_ptr() as u32,
         0,
         0,
-    );
+    )
 }

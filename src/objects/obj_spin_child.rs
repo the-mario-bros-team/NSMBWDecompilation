@@ -155,7 +155,7 @@ pub unsafe fn set_visible_bounds_8071bc50(this: usize, variant: i32) {
 /// `this`), the two `rlwinm` nibbles, the `0x43300000` conversions and the
 /// `(b+2)*16`/`-(c+2)*16` vector are literal; the trailing `0x802DCDC0(1)` is
 /// the `_restgpr_27` epilogue and is not emitted.
-pub unsafe fn resize_spin_child_area_8071bd20(this: usize) {
+pub unsafe fn resize_spin_child_area_8071bd20(this: usize) -> u32 {
     let id = FBase::at(this).params();
     let horizontal = (id >> 4) & 0xF;
     let variant = (id >> 0x18) & 3;
@@ -185,4 +185,5 @@ pub unsafe fn resize_spin_child_area_8071bd20(this: usize) {
         vector.as_mut_ptr() as u32
     );
     set_visible_bounds_8071bc50(this, variant as i32);
+    1
 }

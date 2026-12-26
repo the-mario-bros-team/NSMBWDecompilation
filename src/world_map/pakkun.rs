@@ -449,9 +449,10 @@ pub unsafe fn start_follow_animation_when_finished_80793a60(this: usize) -> bool
 /// # Confidence
 /// high - the zero test, the `rlwinm r0,r0,0,28,31` mask and the two calls are
 /// the whole body.
-pub unsafe fn find_chain_actor_by_kind_80793bc0(kind: u32) {
+pub unsafe fn find_chain_actor_by_kind_80793bc0(kind: u32) -> u32 {
     let mut node = abi_call2!(F_MANAGER_SEARCH_BASE_BY_PROF_NAME, 0x291u32, 0u32) as usize;
     while node != 0 && kind != (Rec80793bc0Node::at(node).unk_4() & 0xF) {
         node = abi_call2!(F_MANAGER_SEARCH_BASE_BY_PROF_NAME, 0x291u32, node) as usize;
     }
+    node as u32
 }

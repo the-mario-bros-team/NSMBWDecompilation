@@ -1787,7 +1787,7 @@ pub unsafe fn check_collision_allowed_at_position_8079f320(this: usize, position
 /// * `this` - course-tree node record.
 ///
 /// # Returns
-/// Nothing.
+/// The word returned by `0x80775100`.
 ///
 /// # Side effects
 /// Calls `0x80775100` with the scene and the id. The callee's C body reads only
@@ -1798,13 +1798,13 @@ pub unsafe fn check_collision_allowed_at_position_8079f320(this: usize, position
 ///
 /// # Confidence
 /// medium - the two-argument call is literal, but the callee drops `arg2`.
-pub unsafe fn query_record_probe_807995a0(this: usize) {
+pub unsafe fn query_record_probe_807995a0(this: usize) -> u32 {
     let player = DaWmPlayer::at(this);
     abi_call2!(
         crate::platform::rel(0x8077_5100),
         platform::read_u32(0x8042_A18C),
         player.unk_22c()
-    );
+    )
 }
 
 /// Returns the `0x80775100` probe for `+0x234`, or `0x2A` when it is unset.
@@ -7564,7 +7564,7 @@ pub unsafe fn init_child_from_peer_8079c150(this: usize, peer: usize) {
 /// high - the `0x3388` world byte, the `0x58` slot, the three floats and the
 /// four `da_wm_player_start_game` arguments are literal; `0x800BBBB0`/`0x800BBB70` are an
 /// unexported get/put pair whose record layout is read out of the raw copy.
-pub unsafe fn start_map_enemy_course_8079f500(this: usize) {
+pub unsafe fn start_map_enemy_course_8079f500(this: usize) -> u32 {
     let player = DaWmPlayer::at(this);
     let scene = platform::read_u32(0x8042_A18C) as usize;
     let world_scene = SceneA18C::at(scene);
@@ -7600,7 +7600,7 @@ pub unsafe fn start_map_enemy_course_8079f500(this: usize) {
     platform::write_f32(crate::platform::rel(0x80C7_1158), member_29c.unk_24());
     platform::write_f32(crate::platform::rel(0x80C7_115C), member_29c.unk_28());
     platform::write_f32(crate::platform::rel(0x80C7_1160), member_29c.unk_2c());
-    crate::platform::in_frame(crate::platform::rel(0x8079_F790u32), || da_wm_player_start_game(this, world, selection & 0xFF, 0xFF));
+    crate::platform::in_frame(crate::platform::rel(0x8079_F790u32), || da_wm_player_start_game(this, world, selection & 0xFF, 0xFF))
 }
 
 /// Large `daHatenaSwitch_c` state dispatcher: runs the handler for `state`.

@@ -781,12 +781,12 @@ pub unsafe fn get_params_80769600(actor: usize) -> usize {
 ///
 /// # Confidence
 /// high - the variant read, the `9` fallback and the call are literal.
-pub unsafe fn check_cannon_slot_for_variant_80769620(actor: usize) {
+pub unsafe fn check_cannon_slot_for_variant_80769620(actor: usize) -> u32 {
     let killer_bullet = DaWmKillerBullet::at(actor);
     let fbase = FBase::at(actor);
     let variant = fbase.params() & 0xFF;
     let index = if variant == 0 { 9 } else { variant as i32 - 1 };
-    check_slot_armed_80768350(killer_bullet.unk_1b4() as usize, index);
+    check_slot_armed_80768350(killer_bullet.unk_1b4() as usize, index)
 }
 
 /// Resets all ten projectile slots and advances the armed slot.

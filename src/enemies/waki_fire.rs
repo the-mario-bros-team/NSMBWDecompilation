@@ -360,7 +360,7 @@ pub unsafe fn s_f_state_virtual_id_da_waki_fire_destruct(state: usize, free: i32
 /// medium - the arithmetic, the table read and both calls are literal; the
 /// spawn-variant argument and the deliberate `pos[0]` height override are
 /// inferred from the instruction order.
-pub unsafe fn waki_fire_spawn_actor_0x11a_80747b30(this: usize) {
+pub unsafe fn waki_fire_spawn_actor_0x11a_80747b30(this: usize) -> u32 {
     let body = DBaseActor::at(this);
     let fire = DaWakiFire::at(this);
     let mut position = crate::platform::GuestLocal::at_frame(8, [
@@ -384,7 +384,7 @@ pub unsafe fn waki_fire_spawn_actor_0x11a_80747b30(this: usize) {
 
     // unknown: 0x80064610(effect=282, variant, &[f32; 3], 0, 0) spawns the
     // effect; the variant is the same bit-4 index, not the sign.
-    abi_call5!(0x8006_4610, 0x11A, index, position.as_ptr(), 0, 0);
+    abi_call5!(0x8006_4610, 0x11A, index, position.as_ptr(), 0, 0)
 }
 
 /// Forwards both register arguments to the interface embedded at

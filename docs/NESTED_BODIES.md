@@ -31,9 +31,11 @@ World 1-1, 4,000 fields, `NSMBW_RUST_BODIES=direct`, interpreter, counted from f
      `0x801ACC00`, `0x801B5FA0`). `0x801AD610` (`OSSetErrorHandler`, self-forwarding shim) was added to
      `DIRECT_ORIGINAL`, and `WRONG_RETURN` in `crates/native-hooks/src/lib.rs` is now empty (`&[]`).
      `find-returns.py` confirms **0 unfixed DOL wrong-return bodies remain**.
-   - **All 38 REL entries audited (2026-12-26, Codex on `desktop`):** pushed on `origin/nest-rel-returns`
-     (`4c77f047`, 19 real `Kind::Word` fixes + 19 documented false positives, type-checked, awaiting merge and rev-1
-     gate).
+   - **All 38 REL entries resolved (2026-12-26, Codex on `desktop`, gated & merged on `tri-beast`):** merged from
+     `origin/nest-rel-returns` (`4c77f047`, 19 real `Kind::Word` fixes + 19 documented false positives).
+     `find-returns.py` now reports **0 unfixed wrong-return bodies across both DOL and REL**; targeted `-Set` USA
+     rev 1 gate **PASS** (98/98 hashes, `13,216,297,630` instructions, 255 validated, 0 failed); 9,701-frame
+     zero-skip nested 1-1 passes identically.
 3. **Avoided:** `OSInit` hangs with its bodies nested. Nesting now starts when the first module is linked.
 4. **Fixed (2026-12-26):** the 4 direct-mode nesting crash bugs were diagnosed and fixed (`0x80175510`,
    `0x8017DFE0`, `0x800931F0`, `0x80295400`).
@@ -206,3 +208,22 @@ from the 1-1 run above.
 | `0x80ABCAF0` | 0 | B r3 at 80abcbe0 |  |
 | `0x80AC2CD0` | 0 | B r3 at 80ac2aa8 |  |
 | `0x80010B40` | 0 | B r3 at 8092f5a8 | doDelete__20dCourseSelectGuide_cFv |
+
+## REL return audit (2026-12-26)
+
+The 38 REL entries above were checked against their REL ELF instructions and
+Rust bodies. Nineteen have a meaningful word result in `r3`; their Rust body
+and native adapter now preserve it:
+
+`0x80819240`, `0x808893A0`, `0x808B47A0`, `0x808B51B0`, `0x808B6930`,
+`0x808D6CA0`, `0x808EE840`, `0x808F74E0`, `0x80901240`, `0x80906C20`,
+`0x8090CB80`, `0x809CE440`, `0x80A123E0`, `0x80A1D7F0`, `0x80A3E080`,
+`0x80A5BCA0`, `0x80A64990`, `0x80ABCAF0`, `0x80AC2CD0`.
+
+The other nineteen were false positives: `r3` held an input, scratch value,
+loop cursor, or call result that the body did not expose as its result:
+
+`0x807998F0`, `0x807A0BF0`, `0x807A9410`, `0x807D03B0`, `0x8083D380`,
+`0x80838690`, `0x80843940`, `0x8084B3C0`, `0x8084D0E0`, `0x808CBBB0`,
+`0x808FA720`, `0x809A8DA0`, `0x809DD160`, `0x80A36DC0`, `0x80A4A9F0`,
+`0x80A896A0`, `0x80A97D00`, `0x80A9D3E0`, `0x80AB3A10`.
