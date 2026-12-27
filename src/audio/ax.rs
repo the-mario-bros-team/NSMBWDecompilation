@@ -15276,7 +15276,7 @@ const SDA2_TAP4_CAP: usize = SDA2_BASE - 0x50D8;
 /// limits at `+0x120..+0x144` and a three-entry ramp table. On success it fills
 /// the three output pointers at `+0xC..+0x14` relative to the per-slot peak
 /// word, three band gains at `+0x20..+0x28`, the sample count at `+0x3C`, three
-/// `pow(0x802E55A4)` ramp gains at `+0x8C..+0x94`, five per-selector words at
+/// `pow(0x802E861C)` ramp gains at `+0x8C..+0x94`, five per-selector words at
 /// `+0xB8..+0xE8`, the envelope start at `+0xF8`, the capped ramp at `+0x108`
 /// and the `r2 - 0x5144` defaults at `+0xFC..+0x104`.
 ///
@@ -15295,7 +15295,7 @@ const SDA2_TAP4_CAP: usize = SDA2_BASE - 0x50D8;
 /// Writes the voice fields listed above.
 ///
 /// # Safety
-/// `voice` must be a live block of at least `0x110` bytes.
+/// `voice` must be a live block of at least `0x148` bytes.
 ///
 /// # Confidence
 /// medium - the guard chain, table offsets and every store are literal; the
@@ -15313,31 +15313,49 @@ pub unsafe fn init_params(voice: u32) -> u32 {
             if AXFXReverbHiExp::at(v).table_select() < 6 {
                 if !(AXFXReverbHiExp::at(v).unk_120() < low) {
                     let high = read_f32(SDA2_TAP3_HIGH);
-                    if !(AXFXReverbHiExp::at(v).unk_124() < low || high < AXFXReverbHiExp::at(v).unk_124())
-                        && !(AXFXReverbHiExp::at(v).unk_128() < low || high < AXFXReverbHiExp::at(v).unk_128())
-                        && !(AXFXReverbHiExp::at(v).unk_12c() < low || high < AXFXReverbHiExp::at(v).unk_12c())
-                        && !(AXFXReverbHiExp::at(v).unk_130() < low || high < AXFXReverbHiExp::at(v).unk_130())
-                        && !(AXFXReverbHiExp::at(v).unk_134() < low || high < AXFXReverbHiExp::at(v).unk_134())
-                        && !(AXFXReverbHiExp::at(v).unk_140() < low || high < AXFXReverbHiExp::at(v).unk_140())
-                        && !(AXFXReverbHiExp::at(v).unk_144() < low || high < AXFXReverbHiExp::at(v).unk_144())
+                    if !(AXFXReverbHiExp::at(v).unk_124() < low
+                        || high < AXFXReverbHiExp::at(v).unk_124())
+                        && !(AXFXReverbHiExp::at(v).unk_128() < low
+                            || high < AXFXReverbHiExp::at(v).unk_128())
+                        && !(AXFXReverbHiExp::at(v).unk_12c() < low
+                            || high < AXFXReverbHiExp::at(v).unk_12c())
+                        && !(AXFXReverbHiExp::at(v).unk_130() < low
+                            || high < AXFXReverbHiExp::at(v).unk_130())
+                        && !(AXFXReverbHiExp::at(v).unk_134() < low
+                            || high < AXFXReverbHiExp::at(v).unk_134())
+                        && !(AXFXReverbHiExp::at(v).unk_140() < low
+                            || high < AXFXReverbHiExp::at(v).unk_140())
+                        && !(AXFXReverbHiExp::at(v).unk_144() < low
+                            || high < AXFXReverbHiExp::at(v).unk_144())
                     {
                         let band = AXFXReverbHiExp::at(v).unk_130();
                         let selector = AXFXReverbHiExp::at(v).table_select() as usize;
-                        let table = selector * 0xC;
+                        // r4 retains the early slot until 0x801A42E0. The late table uses +0x11C.
+                        let table = slot as usize * 0xC;
 
                         let mix = read_f32(SDA2_TAP3_MIX);
                         let peak = read_u32(JAS_TAP3_PEAK + table) as i32;
                         AXFXReverbHiExp::at(v).set_unk_18(peak as u32);
-                        AXFXReverbHiExp::at(v).set_unk_c((peak as u32).wrapping_sub(read_u32(JAS_TAP3_BASE + table)));
-                        AXFXReverbHiExp::at(v).set_unk_20(mix * (band * read_f32(JAS_TAP3_GAIN + table)));
-                        AXFXReverbHiExp::at(v).set_unk_10((peak as u32).wrapping_sub(read_u32(JAS_TAP3_BASE + table + 4)));
-                        AXFXReverbHiExp::at(v).set_unk_24(mix * (band * read_f32(JAS_TAP3_GAIN + table + 4)));
-                        AXFXReverbHiExp::at(v).set_unk_14((peak as u32).wrapping_sub(read_u32(JAS_TAP3_PEAK + table)));
+                        AXFXReverbHiExp::at(v)
+                            .set_unk_c((peak as u32).wrapping_sub(read_u32(JAS_TAP3_BASE + table)));
+                        AXFXReverbHiExp::at(v)
+                            .set_unk_20(mix * (band * read_f32(JAS_TAP3_GAIN + table)));
+                        AXFXReverbHiExp::at(v).set_unk_10(
+                            (peak as u32).wrapping_sub(read_u32(JAS_TAP3_BASE + table + 4)),
+                        );
+                        AXFXReverbHiExp::at(v)
+                            .set_unk_24(mix * (band * read_f32(JAS_TAP3_GAIN + table + 4)));
+                        AXFXReverbHiExp::at(v).set_unk_14(
+                            (peak as u32).wrapping_sub(read_u32(JAS_TAP3_PEAK + table)),
+                        );
                         let fVar5 = read_f32(JAS_TAP3_GAIN + table + 8);
                         AXFXReverbHiExp::at(v).set_unk_38(0);
                         AXFXReverbHiExp::at(v).set_unk_28(mix * (band * fVar5));
                         let scale = read_f32(SDA2_TAP3_SCALE);
-                        AXFXReverbHiExp::at(v).set_unk_3c(wave90_call_f64_i32(FN_802DCC4C, (scale * pitch) as f64) as u32);
+                        AXFXReverbHiExp::at(v)
+                            .set_unk_3c(
+                                wave90_call_f64_i32(FN_802DCC4C, (scale * pitch) as f64) as u32
+                            );
 
                         let ramp_offset = wave90_read_f64(SDA2_TAP3_RAMP_OFFSET);
                         let ramp_scale = read_f32(SDA2_TAP3_RAMP_SCALE);
@@ -15347,15 +15365,15 @@ pub unsafe fn init_params(voice: u32) -> u32 {
 
                         for tap in 0..3usize {
                             AXFXReverbHiExp::at(v).set_unk_68_x4(tap, 0);
-                            let index =
-                                read_u32(JAS_TAP3_RAMP + selector_offset + tap * 4) as u32;
+                            let index = read_u32(JAS_TAP3_RAMP + selector_offset + tap * 4) as u32;
                             AXFXReverbHiExp::at(v).set_unk_74_x4(tap, index);
                             // observed 0x801A43B4..0x801A43C4: `fsubs`, `fmuls`,
                             // `fmuls`, `fdivs` - the ratio is a single-precision value.
                             let ratio = ramp_scale
-                                * ((f64::from_bits(0x4330_0000_0000_0000 | index as u64) - ramp_offset) as f32)
+                                * ((f64::from_bits(0x4330_0000_0000_0000 | index as u64)
+                                    - ramp_offset) as f32)
                                 / divisor;
-                            let ramp = wave90_call_f64x2(FN_802E55A4, pow_base, ratio as f64);
+                            let ramp = wave90_call_f64x2(0x802E_861C, pow_base, ratio as f64);
                             AXFXReverbHiExp::at(v).set_unk_8c_x4(tap, ramp as f32);
                         }
 
@@ -15363,16 +15381,22 @@ pub unsafe fn init_params(voice: u32) -> u32 {
                         let high = read_f32(SDA2_TAP3_HIGH);
                         let ramp = high - AXFXReverbHiExp::at(v).unk_128();
                         let cap = read_f32(SDA2_TAP3_CAP);
-                        AXFXReverbHiExp::at(v).set_unk_b8(read_u32(JAS_TAP3_WORDS + selector_offset));
+                        AXFXReverbHiExp::at(v)
+                            .set_unk_b8(read_u32(JAS_TAP3_WORDS + selector_offset));
                         AXFXReverbHiExp::at(v).set_unk_b4(0);
-                        AXFXReverbHiExp::at(v).set_unk_bc(read_u32(JAS_TAP3_WORDS + selector_offset + 4));
+                        AXFXReverbHiExp::at(v)
+                            .set_unk_bc(read_u32(JAS_TAP3_WORDS + selector_offset + 4));
                         AXFXReverbHiExp::at(v).set_unk_d4_u32(0);
-                        AXFXReverbHiExp::at(v).set_unk_e0_u32(read_u32(JAS_TAP3_WORDS + selector_offset + 8));
+                        AXFXReverbHiExp::at(v)
+                            .set_unk_e0_u32(read_u32(JAS_TAP3_WORDS + selector_offset + 8));
                         AXFXReverbHiExp::at(v).set_unk_d8(0);
-                        AXFXReverbHiExp::at(v).set_unk_e4(read_u32(JAS_TAP3_WORDS + selector_offset + 0xC));
+                        AXFXReverbHiExp::at(v)
+                            .set_unk_e4(read_u32(JAS_TAP3_WORDS + selector_offset + 0xC));
                         AXFXReverbHiExp::at(v).set_unk_dc(0);
-                        AXFXReverbHiExp::at(v).set_unk_e8(read_u32(JAS_TAP3_WORDS + selector_offset + 0x10));
-                        AXFXReverbHiExp::at(v).set_unk_f8(f32::from_bits(AXFXReverbHiExp::at(v).unk_124().to_bits()));
+                        AXFXReverbHiExp::at(v)
+                            .set_unk_e8(read_u32(JAS_TAP3_WORDS + selector_offset + 0x10));
+                        AXFXReverbHiExp::at(v)
+                            .set_unk_f8(f32::from_bits(AXFXReverbHiExp::at(v).unk_124().to_bits()));
                         AXFXReverbHiExp::at(v).set_unk_108(ramp);
                         if cap < ramp {
                             AXFXReverbHiExp::at(v).set_unk_108(cap);

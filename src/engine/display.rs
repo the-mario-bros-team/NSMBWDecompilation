@@ -15057,14 +15057,15 @@ pub unsafe fn d_player_mdl_set_personal_anm(
 /// interface tag `&DAT_802F8FF0` and the five staged keys are opaque library
 /// values, and the export prints `FUN_80168400` with only one operand.
 pub unsafe fn d_player_mdl_change_light_texture(owner: usize, name: usize) {
-    let mut key = crate::platform::GuestLocal::new( [0u32; 1]);
-    key[0] = platform::call1(W93_FN_80168400, owner as u32);
+    use crate::platform::GuestLocal;
+    let key = GuestLocal::at_frame(0x20, platform::call1(W93_FN_80168400, owner as u32));
+    let key_ptr = key.as_ptr() as u32;
 
-    let mut tag = crate::platform::GuestLocal::new( W93_TAG_802F8FF0 as u32);
     let mut interface = read_word(owner, 0x04) as usize;
     let mut valid = false;
     if interface != 0 {
-        let answer = vcall1(interface, 0x08, ((tag.as_mut_ptr() as *mut u32)) as u32);
+        let tag = GuestLocal::at_frame(8, W93_TAG_802F8FF0 as u32);
+        let answer = vcall1(interface, 0x08, tag.as_ptr() as u32);
         valid = answer != 0;
     }
     if !valid {
@@ -15074,14 +15075,14 @@ pub unsafe fn d_player_mdl_change_light_texture(owner: usize, name: usize) {
         return;
     }
 
-    let mut entry = crate::platform::GuestLocal::new( [0u8; 0x40]);
-    let mut part_a = crate::platform::GuestLocal::<u32>::new( 0u32);
-    let mut part_b = crate::platform::GuestLocal::<u32>::new( 0u32);
-    let mut part_c = crate::platform::GuestLocal::<u32>::new( 0u32);
+    let entry = GuestLocal::at_frame_unwritten(0x24, [0u8; 0x40]);
+    let part_a = GuestLocal::at_frame_unwritten(0x14, 0u32);
+    let part_b = GuestLocal::at_frame_unwritten(0x10, 0u32);
+    let part_c = GuestLocal::at_frame_unwritten(0x0c, 0u32);
 
     let mut index = 0u32;
     // observed: the count is recomputed by the loop condition on every pass.
-    while index < platform::call1(W93_FN_8023B8C0, key.as_ptr() as u32) {
+    while index < platform::call1(W93_FN_8023B8C0, key_ptr) {
         let _ = platform::call3(
             W93_FN_8025C660,
             entry.as_mut_ptr() as u32,
@@ -15089,32 +15090,28 @@ pub unsafe fn d_player_mdl_change_light_texture(owner: usize, name: usize) {
             index,
         );
         let lookup = platform::call2(W93_FN_8025C420, entry.as_mut_ptr() as u32, 0);
-        let mut lookup_word = crate::platform::GuestLocal::new( lookup);
-        if platform::call2(W93_FN_8023CCC0, ((lookup_word.as_mut_ptr() as *mut u32)) as u32, name as u32) != 0
-        {
+        let lookup_word = GuestLocal::at_frame(0x1c, lookup);
+        if platform::call2(W93_FN_8023CCC0, lookup_word.as_ptr() as u32, name as u32) != 0 {
             let second = platform::call2(W93_FN_8025C5B0, entry.as_mut_ptr() as u32, 0);
-            let mut second_word = crate::platform::GuestLocal::new( second);
+            let second_word = GuestLocal::at_frame(0x18, second);
+            let second_ptr = second_word.as_ptr() as u32;
             let _ = platform::call5(
                 W93_FN_8023C760,
-                ((second_word.as_mut_ptr() as *mut u32)) as u32,
+                second_ptr,
                 1,
-                ((part_a.as_mut_ptr() as *mut u32)) as u32,
-                ((part_b.as_mut_ptr() as *mut u32)) as u32,
-                ((part_c.as_mut_ptr() as *mut u32)) as u32,
+                part_a.as_ptr() as u32,
+                part_b.as_ptr() as u32,
+                part_c.as_ptr() as u32,
             );
             let _ = platform::call5(
                 W93_FN_8023C830,
-                ((second_word.as_mut_ptr() as *mut u32)) as u32,
+                second_ptr,
                 1,
                 *part_a,
                 name as u32,
                 *part_c,
             );
-            let _ = platform::call2(
-                W93_FN_8023CA20,
-                ((second_word.as_mut_ptr() as *mut u32)) as u32,
-                0,
-            );
+            let _ = platform::call2(W93_FN_8023CA20, second_ptr, 0);
         }
         index = index.wrapping_add(1);
     }
@@ -25435,8 +25432,10 @@ pub unsafe fn enable_star_anim_800d49d0(this: usize) {
     let flags = read_word(this, 0x17C);
     if flags & 0x100 == 0 {
         write_word(this, 0x17C, flags | 0x100);
-        let node = this + read_word(this, 0x770) as usize * 0x80 + 0x4A8;
-        platform::call3(0x800D_4C10, this as u32, node as u32, (this + 0x744) as u32);
+        let node = (this as u32)
+            .wrapping_add(read_word(this, 0x770) << 7)
+            .wrapping_add(0x4A8);
+        platform::call3(0x800D_4C10, this as u32, node, (this + 0x744) as u32);
 
         let group = vcall0(this, 0x28);
         platform::call3(
