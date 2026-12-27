@@ -1,5 +1,48 @@
 use super::*;
 use std::fs;
+use std::path::PathBuf;
+
+#[test]
+fn direct_source_reads_only_indexed_paths_and_caches_layouts() {
+    use std::sync::Mutex;
+    let requests = Arc::new(Mutex::new(Vec::new()));
+    let calls = Arc::clone(&requests);
+    let paths = vec![
+        "opening.bnr".into(),
+        "Layout/test/test.arc".into(),
+        "Effect/demo.breff".into(),
+    ];
+    let bundle = GameBundle::from_source((paths, move |p: &str| {
+        calls.lock().unwrap().push(p.to_owned());
+        match p {
+            "files/Layout/test/test.arc" => Ok(archive()),
+            _ => Err(format!("missing {p}")),
+        }
+    }))
+    .unwrap();
+    assert!(requests.lock().unwrap().is_empty());
+    for _ in 0..2 {
+        assert_eq!(bundle.layouts().get("", "test").unwrap().layouts.len(), 2);
+        assert!(bundle.profiles().is_err());
+    }
+    assert!(bundle.read(&Id::File("../sys/main.dol".into())).is_err());
+    assert!(bundle.effects().is_err());
+    assert_eq!(
+        *requests.lock().unwrap(),
+        [
+            "files/Layout/test/test.arc",
+            "sys/main.dol",
+            "files/Effect/demo.breff"
+        ]
+    );
+    for bad in [
+        vec![],
+        vec!["opening.bnr".into(), "../x".into()],
+        vec!["opening.bnr".into(); 2],
+    ] {
+        assert!(GameBundle::from_source((bad, |_: &str| unreachable!())).is_err());
+    }
+}
 
 // Private extraction per test. Never reuse or clean an existing directory.
 struct Fixture(PathBuf);

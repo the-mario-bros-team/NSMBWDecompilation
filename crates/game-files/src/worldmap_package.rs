@@ -166,11 +166,7 @@ impl WorldMapPackage {
     ) -> Result<Self, Error> {
         profile.check(&save)?;
         let dir = files.join("WorldMap");
-        let graph = Graph::parse(
-            read(&dir.join("RouteInfo.arc"))?,
-            read(&dir.join("CollectionCoinCourseSort.arc"))?,
-        )?;
-        let mut archives = BTreeMap::new();
+        let mut names = Vec::new();
         let io = |e: std::io::Error| Error(format!("WorldMap: {e}"));
         for entry in std::fs::read_dir(dir).map_err(io)? {
             let path = entry.map_err(io)?.path();
@@ -181,10 +177,35 @@ impl WorldMapPackage {
                 .file_stem()
                 .and_then(|x| x.to_str())
                 .ok_or_else(|| Error("invalid map archive name".into()))?;
+            names.push(stem.to_owned());
+        }
+        Self::from_reader(
+            names.iter().map(String::as_str),
+            |name| read(&files.join(name)),
+            language,
+            save,
+            profile,
+        )
+    }
+
+    pub(crate) fn from_reader<'a>(
+        names: impl IntoIterator<Item = &'a str>,
+        read: impl Fn(&str) -> Result<Vec<u8>, Error>,
+        language: Language,
+        save: Save,
+        profile: Profile,
+    ) -> Result<Self, Error> {
+        profile.check(&save)?;
+        let graph = Graph::parse(
+            read("WorldMap/RouteInfo.arc")?,
+            read("WorldMap/CollectionCoinCourseSort.arc")?,
+        )?;
+        let mut archives = BTreeMap::new();
+        for stem in names {
             if matches!(stem, "RouteInfo" | "CollectionCoinCourseSort") {
                 continue;
             }
-            let members = Members::parse(read(&path)?)?;
+            let members = Members::parse(read(&format!("WorldMap/{stem}.arc"))?)?;
             // WorldSelect.arc on the US disc contains only the g3d directory.
             if let Some(model) = members.get("g3d/model.brres") {
                 brres::parse(model).map_err(|e| Error(format!("{stem}: {e}")))?;
@@ -196,11 +217,11 @@ impl WorldMapPackage {
 
         let mut screens = BTreeMap::new();
         for name in SCREENS {
-            let path = files.join(format!("Layout/{name}/{name}.arc"));
+            let path = format!("Layout/{name}/{name}.arc");
             let screen = Screen::parse(read(&path)?).map_err(|e| Error(format!("{name}: {e}")))?;
             screens.insert(name.to_owned(), screen);
         }
-        let path = files.join(format!("US/{}/Message/Message.arc", language.folder()));
+        let path = format!("US/{}/Message/Message.arc", language.folder());
         let messages = Catalog::from_archive(read(&path)?)?;
         for index in [60, 62] {
             if messages.get(2, index).is_none() {

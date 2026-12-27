@@ -1,4 +1,4 @@
-//! An extracted disc with lazy, native catalogs. Opening scans paths only.
+//! A disc image or extracted disc with lazy, native catalogs.
 //! Cached resources (including parse errors) describe one immutable extraction.
 //! Reopen after replacing files. Saves are external and never written here.
 
@@ -12,8 +12,8 @@ use crate::tileset::Tileset;
 use crate::worldmap_package::{Language, Profile, WorldMapPackage};
 use crate::{bmg, brlan, brlyt, effect_catalog, tpl, Error};
 use std::collections::BTreeMap;
-use std::path::{Path, PathBuf};
-use std::sync::OnceLock;
+use std::path::Path;
+use std::sync::{Arc, OnceLock};
 
 mod integrity;
 #[cfg(test)]
@@ -22,6 +22,7 @@ pub use integrity::Integrity;
 
 const LANGUAGES: [Language; 3] = [Language::English, Language::French, Language::Spanish];
 type Cache<T> = OnceLock<Result<T, Error>>;
+type Reader = Arc<dyn Fn(&str) -> Result<Vec<u8>, String> + Send + Sync>;
 
 fn cached<T>(cell: &Cache<T>, load: impl FnOnce() -> Result<T, Error>) -> Result<&T, Error> {
     cell.get_or_init(load).as_ref().map_err(Clone::clone)
@@ -63,17 +64,18 @@ impl LayoutArchive {
 }
 
 pub struct LayoutCatalog {
-    entries: BTreeMap<Id, (PathBuf, Cache<LayoutArchive>)>,
+    read: Reader,
+    entries: BTreeMap<Id, (String, Cache<LayoutArchive>)>,
 }
 
 impl LayoutCatalog {
-    fn new(files: &Path, index: &Index) -> Self {
+    fn new(read: Reader, index: &Index) -> Self {
         let entries = index
             .iter()
             .filter(|a| matches!(a.id, Id::Layout { .. }))
-            .map(|a| (a.id.clone(), (files.join(a.path), Cache::new())))
+            .map(|a| (a.id.clone(), (format!("files/{}", a.path), Cache::new())))
             .collect();
-        Self { entries }
+        Self { read, entries }
     }
 
     /// Exact scope, e.g. "", "US" or "US/FraUS". No implicit fallback.
@@ -87,7 +89,7 @@ impl LayoutCatalog {
             .get(&key)
             .ok_or_else(|| Error(format!("unknown layout {scope}/{name}")))?;
         cached(cell, || {
-            let bytes = std::fs::read(path).map_err(|e| Error(format!("{name}: {e}")))?;
+            let bytes = (self.read)(path).map_err(|e| Error(format!("{name}: {e}")))?;
             LayoutArchive::parse(bytes).map_err(|e| Error(format!("{name}: {e}")))
         })
     }
@@ -97,7 +99,7 @@ impl LayoutCatalog {
 pub type RecordingCatalog = BTreeMap<recordings::Id, Recording>;
 
 pub struct GameBundle {
-    files: PathBuf,
+    read: Reader,
     assets: Index,
     layouts: LayoutCatalog,
     profiles: Cache<Profiles>,
@@ -120,9 +122,34 @@ impl GameBundle {
             .canonicalize()
             .map_err(|e| Error(format!("files: {e}")))?;
         let assets = Index::scan(&files)?;
-        let layouts = LayoutCatalog::new(&files, &assets);
+        let partition = files
+            .parent()
+            .ok_or_else(|| Error("missing partition".into()))?
+            .to_owned();
+        Self::indexed(
+            assets,
+            Arc::new(move |path| {
+                std::fs::read(partition.join(path)).map_err(|e| format!("{path}: {e}"))
+            }),
+        )
+    }
+
+    /// Pass `image.bundle_source()?.into_parts()` from disc-image. The list
+    /// is relative to files/. Reads use files/<name> or sys/main.dol.
+    pub fn from_source<F>((paths, read): (Vec<String>, F)) -> Result<Self, Error>
+    where
+        F: Fn(&str) -> Result<Vec<u8>, String> + Send + Sync + 'static,
+    {
+        Self::indexed(Index::from_paths(paths)?, Arc::new(read))
+    }
+
+    fn indexed(assets: Index, read: Reader) -> Result<Self, Error> {
+        if assets.by_path("opening.bnr").is_none() {
+            return Err(Error("missing files/opening.bnr".into()));
+        }
+        let layouts = LayoutCatalog::new(Arc::clone(&read), &assets);
         Ok(Self {
-            files,
+            read,
             assets,
             layouts,
             profiles: Cache::new(),
@@ -143,17 +170,20 @@ impl GameBundle {
             .assets
             .get(id)
             .ok_or_else(|| Error(format!("missing asset {id:?}")))?;
-        self.assets.read(&self.files, asset.path)
+        (self.read)(&format!("files/{}", asset.path)).map_err(Error)
+    }
+
+    fn read_path(&self, path: &str) -> Result<Vec<u8>, Error> {
+        let asset = self
+            .assets
+            .by_path(path)
+            .ok_or_else(|| Error(format!("unknown asset {path}")))?;
+        self.read(asset.id)
     }
 
     pub fn profiles(&self) -> Result<&Profiles, Error> {
         cached(&self.profiles, || {
-            let root = self
-                .files
-                .parent()
-                .ok_or_else(|| Error("missing partition".into()))?;
-            let bytes = std::fs::read(root.join("sys/main.dol"))
-                .map_err(|e| Error(format!("sys/main.dol: {e}")))?;
+            let bytes = (self.read)("sys/main.dol").map_err(Error)?;
             Profiles::parse(&bytes)
         })
     }
@@ -164,7 +194,20 @@ impl GameBundle {
     }
 
     pub fn effects(&self) -> Result<&effect_catalog::Catalog, Error> {
-        cached(&self.effects, || effect_catalog::Catalog::load(&self.files))
+        cached(&self.effects, || {
+            let mut catalog = effect_catalog::Catalog::default();
+            for asset in self.assets.iter() {
+                if let Id::Effect(name) = asset.id {
+                    let effects = self.read(asset.id)?;
+                    let textures = self.read(&Id::EffectTextures(name.clone()))?;
+                    catalog.insert(effect_catalog::Project::parse(&effects, &textures)?)?;
+                }
+            }
+            if catalog.projects().len() == 0 {
+                return Err(Error("no effect projects".into()));
+            }
+            Ok(catalog)
+        })
     }
 
     pub fn layouts(&self) -> &LayoutCatalog {
@@ -179,7 +222,7 @@ impl GameBundle {
         };
         cached(&self.messages[i], || {
             let path = format!("US/{}/Message/Message.arc", language.folder());
-            bmg::Catalog::from_archive(self.assets.read(&self.files, &path)?)
+            bmg::Catalog::from_archive(self.read_path(&path)?)
         })
     }
 
@@ -257,7 +300,17 @@ impl GameBundle {
             .save
             .as_ref()
             .ok_or_else(|| Error("attach a save before opening the map".into()))?;
-        WorldMapPackage::load(&self.files, language, save.clone(), profile)
+        let names = self.assets.iter().filter_map(|asset| match asset.id {
+            Id::WorldMap(name) => Some(name.as_str()),
+            _ => None,
+        });
+        WorldMapPackage::from_reader(
+            names,
+            |p| self.read_path(p),
+            language,
+            save.clone(),
+            profile,
+        )
     }
 }
 
@@ -270,7 +323,7 @@ impl Courses<'_> {
     pub fn load(&mut self, id: CourseId) -> Result<CoursePackage, Error> {
         self.bundle.require_course(id)?;
         self.loader.load(id.world() + 1, id.stage() + 1, |path| {
-            self.bundle.assets.read(&self.bundle.files, path)
+            self.bundle.read_path(path)
         })
     }
 }

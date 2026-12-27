@@ -23,10 +23,18 @@
 //! }
 //! ```
 
+#![cfg_attr(not(windows), forbid(unsafe_code))]
+#![cfg_attr(windows, deny(unsafe_code))]
+
 use std::path::{Path, PathBuf};
 
+// The existing WinHTTP bindings are the only Windows FFI boundary.
+#[cfg_attr(windows, allow(unsafe_code))]
 pub mod http;
 pub mod install;
+mod manifest;
+use manifest::parse_release;
+pub use manifest::{is_newer, is_web_url};
 
 /// This build's version, as a release's tag names it (without the `v`).
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
@@ -157,21 +165,6 @@ pub fn check_from(source: &str, current: &str) -> Result<Status, String> {
     Ok(if is_newer(&release.version, current) { Status::Available(release) } else { Status::UpToDate })
 }
 
-/// True for an `https://` address, or an `http://` one on this computer (a
-/// stand-in for testing). Only such an address may be opened in the browser.
-pub fn is_web_url(url: &str) -> bool {
-    let local = |rest: &str| {
-        let host = rest.split(['/', ':']).next().unwrap_or("");
-        host == "127.0.0.1" || host.eq_ignore_ascii_case("localhost")
-    };
-    let plain = |u: &str| !u.chars().any(|c| c.is_whitespace() || c.is_control() || c == '"');
-    match url.split_once("://") {
-        Some((scheme, rest)) if scheme.eq_ignore_ascii_case("https") => !rest.is_empty() && plain(url),
-        Some((scheme, rest)) if scheme.eq_ignore_ascii_case("http") => local(rest) && plain(url),
-        _ => false,
-    }
-}
-
 /// The source's answer; `None` when it has no release (GitHub answers 404
 /// until the first one is published).
 fn fetch(source: &str) -> Result<Option<String>, String> {
@@ -181,6 +174,9 @@ fn fetch(source: &str) -> Result<Option<String>, String> {
     }
     let lower = source.to_ascii_lowercase();
     if lower.starts_with("http://") || lower.starts_with("https://") {
+        if !is_web_url(source) {
+            return Err("invalid release source URL".into());
+        }
         return http::get(source);
     }
     let path = source.strip_prefix("file:///").or_else(|| source.strip_prefix("file://")).unwrap_or(source);
@@ -189,70 +185,6 @@ fn fetch(source: &str) -> Result<Option<String>, String> {
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
         Err(e) => Err(format!("{path}: {e}")),
     }
-}
-
-fn parse_release(json: &str) -> Result<Release, String> {
-    let v: serde_json::Value = serde_json::from_str(json).map_err(|e| format!("the release source's answer is not JSON: {e}"))?;
-    if !v.is_object() {
-        return Err("the release source's answer is not a release object".into());
-    }
-    let text = |v: &serde_json::Value, key: &str| v.get(key).and_then(|x| x.as_str()).unwrap_or("").trim().to_string();
-    let tag = text(&v, "tag_name");
-    let version = tag.strip_prefix(['v', 'V']).unwrap_or(&tag).to_string();
-    if version.is_empty() || !version.as_bytes()[0].is_ascii_digit() {
-        return Err("the release source's answer has no valid tag_name".into());
-    }
-    let name = match text(&v, "name") {
-        n if n.is_empty() => version.clone(),
-        n => n,
-    };
-    let page = Some(text(&v, "html_url")).filter(|p| is_web_url(p)).unwrap_or_default();
-    let download = match v.get("assets") {
-        Some(assets) if !assets.is_array() => return Err("the release source's assets field is not a list".into()),
-        Some(assets) => {
-            let mut found = None;
-            for asset in assets.as_array().into_iter().flatten() {
-                let name = text(asset, "name");
-                if !name.to_ascii_lowercase().ends_with(ASSET_SUFFIX) { continue; }
-                let url = text(asset, "browser_download_url");
-                if !is_web_url(&url) { continue; }
-                let size = asset.get("size").and_then(|s| s.as_u64()).ok_or_else(|| format!("the release asset {name} has no valid size"))?;
-                let digest = text(asset, "digest");
-                let sha256 = if digest.is_empty() {
-                    None
-                } else {
-                    let hash = digest.strip_prefix("sha256:").ok_or_else(|| format!("the release asset {name} has an unsupported digest"))?;
-                    if hash.len() != 64 || !hash.bytes().all(|b| b.is_ascii_hexdigit()) {
-                        return Err(format!("the release asset {name} has an invalid SHA-256 digest"));
-                    }
-                    Some(hash.to_ascii_lowercase())
-                };
-                found = Some(Download { name, url, size, sha256 });
-                break;
-            }
-            found
-        }
-        None => None,
-    };
-    Ok(Release { version, name, notes: text(&v, "body"), page, download })
-}
-
-/// True when version `remote` ("0.2.3") is later than `local`. Parts are
-/// compared as numbers; a missing part counts as 0, and anything after a
-/// part's digits ("3-beta") is ignored.
-pub fn is_newer(remote: &str, local: &str) -> bool {
-    let parts = |v: &str| -> Vec<u64> {
-        let v = v.trim().strip_prefix(['v', 'V']).unwrap_or(v.trim());
-        v.split('.').map(|p| p.chars().take_while(char::is_ascii_digit).collect::<String>().parse().unwrap_or(0)).collect()
-    };
-    let (r, l) = (parts(remote), parts(local));
-    for i in 0..r.len().max(l.len()) {
-        let (a, b) = (r.get(i).copied().unwrap_or(0), l.get(i).copied().unwrap_or(0));
-        if a != b {
-            return a > b;
-        }
-    }
-    false
 }
 
 #[cfg(test)]
@@ -312,53 +244,6 @@ mod tests {
         assert_eq!(r.download, Some(Download { name: "nsmbw-port-0.2.0-windows-x64.zip".into(), url: "https://github.com/example/a.zip".into(), size: 1234, sha256: Some("e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855".into()) }));
         assert!(parse_release("{}").is_err());
         assert!(parse_release("<html>").is_err());
-        assert!(parse_release("[]").is_err());
-        assert!(parse_release(r#"{"tag_name":"release"}"#).is_err());
-        assert!(parse_release(r#"{"tag_name":"1.0","assets":{}}"#).is_err());
-        assert!(parse_release(r#"{"tag_name":"1.0","assets":[{"name":"port-windows-x64.zip","browser_download_url":"https://example.test/a.zip","size":1,"digest":"sha256:nope"}]}"#).is_err());
-        assert!(parse_release(r#"{"tag_name":"1.0","assets":[{"name":"port-windows-x64.zip","browser_download_url":"https://example.test/a.zip","size":-1}]}"#).is_err());
-    }
-
-    #[test]
-    fn a_release_without_a_windows_download_is_valid() {
-        let release = parse_release(r#"{"tag_name":"v1.2.3","assets":[]}"#).unwrap();
-        assert_eq!(release.version, "1.2.3");
-        assert_eq!(release.download, None);
-    }
-
-    #[test]
-    fn an_invalid_download_url_is_not_selected() {
-        let json = r#"{"tag_name":"1.0","assets":[{"name":"port-windows-x64.zip","browser_download_url":"http://outside.example/a.zip","size":42}]}"#;
-        assert_eq!(parse_release(json).unwrap().download, None);
-    }
-
-    #[test]
-    fn malformed_non_windows_assets_do_not_hide_a_valid_asset() {
-        let json = r#"{"tag_name":"1.0","assets":[{}, {"name":"port-windows-x64.zip","browser_download_url":"https://example.test/a.zip","size":42}]}"#;
-        assert_eq!(parse_release(json).unwrap().download.unwrap().size, 42);
-    }
-
-    #[test]
-    fn release_page_and_digest_are_normalized_safely() {
-        let hash = "A".repeat(64);
-        let json = format!(r#"{{"tag_name":"v2.0","html_url":"file:///bad","assets":[{{"name":"port-windows-x64.zip","browser_download_url":"https://example.test/a.zip","size":0,"digest":"sha256:{hash}"}}]}}"#);
-        let release = parse_release(&json).unwrap();
-        assert_eq!(release.page, "");
-        assert_eq!(release.download.unwrap().sha256, Some("a".repeat(64)));
-    }
-
-    #[test]
-    fn malformed_release_tags_are_refused() {
-        for json in [r#"{"tag_name":""}"#, r#"{"tag_name":"v"}"#, r#"{"tag_name":"release-1.0"}"#] {
-            assert!(parse_release(json).is_err(), "{json}");
-        }
-    }
-
-    #[test]
-    fn a_release_assets_field_must_be_a_json_list() {
-        for json in [r#"{"tag_name":"1.0","assets":null}"#, r#"{"tag_name":"1.0","assets":"none"}"#] {
-            assert!(parse_release(json).is_err(), "{json}");
-        }
     }
 
     #[test]
