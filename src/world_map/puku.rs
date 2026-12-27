@@ -538,8 +538,8 @@ pub unsafe fn start_puku_jump_in_place_807a0d80(actor: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls `0x80102DB0` with the amount, then `0x801680E0` on the model at
-/// `+0x744`.
+/// Calls `0x80102DB0` with the amount, then `0x801680E0` with its result on
+/// the model at `+0x744`.
 ///
 /// # Safety
 /// `actor` must be live.
@@ -548,12 +548,13 @@ pub unsafe fn start_puku_jump_in_place_807a0d80(actor: usize) {
 /// high - the two calls and both arguments are literal.
 pub unsafe fn set_model_anim_rate_807a10b0(actor: usize) {
     let puku = DaWmPuku::at(actor);
-    call_f64_u32(
+    // observed: the rate comes back in `f1` and stays there for the setter.
+    let rate = call_f64_u32(
         D_WM_BGM_SYNC_GET_ANM_RATE,
         puku.unk_76c() as f64,
         puku.unk_6d0(),
     );
-    abi_call1!(BANM_SET_RATE, actor + 0x744);
+    call_f32_u32(BANM_SET_RATE, rate as f32, (actor + 0x744) as u32);
 }
 
 /// Recomputes the world-map rail vehicle's position and the aim point it steers

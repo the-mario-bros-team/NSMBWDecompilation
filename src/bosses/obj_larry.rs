@@ -135,7 +135,7 @@ pub unsafe fn normalise_i16_position_807137a0(probe: usize, start: usize, target
 /// with the endpoints `0x8080_6D3E` (`0x4000`); otherwise the unsigned sampler
 /// [`normalise_u16_position_80713690`] sees the two stack copies of the pair against `0x8080_6D40`
 /// (`0xC000`). Crossing the interval sets the same flag in both arms. The body
-/// then refreshes the `+0x584` clip with `0x801680E0`, dispatches slot `+0x1C` of
+/// then sets the `+0x584` clip's rate to the sampler's result (`0x801680E0`), dispatches slot `+0x1C` of
 /// the `+0x544` interface, and writes
 /// `state[0x8082_F8C4] + (y - 160.0) + (32.0 - |y|) * sin(angle / 256.0)` to
 /// `+0xB0`, where `y` is `+0x6D8` and `angle` is the unsigned `+0x6D6`.
@@ -174,9 +174,11 @@ pub unsafe fn da_obj_larry_execute_state_brake(this: usize) {
     DaObjLarry::at(this).set_unk_6d6(new_angle);
 
     let mut crossed = false;
+    // observed: either sampler leaves its result in `f1` for `0x801680E0`.
+    let rate: f64;
     // observed: the first test is on the old `+0x6D4` value (`addi r0,r6,0x4000`).
     if old_angle.wrapping_add(0x4000) <= 0x7FFF {
-        let _ = normalise_i16_position_807137a0(this + DaObjLarry::OFFSET_UNK_6D6, crate::platform::rel(0x8080_6D3E), this + DaObjLarry::OFFSET_UNK_6D4);
+        rate = normalise_i16_position_807137a0(this + DaObjLarry::OFFSET_UNK_6D6, crate::platform::rel(0x8080_6D3E), this + DaObjLarry::OFFSET_UNK_6D4);
         if DaObjLarry::at(this).unk_6d6().wrapping_add(0x4000) > 0x7FFF {
             crossed = true;
         }
@@ -187,7 +189,7 @@ pub unsafe fn da_obj_larry_execute_state_brake(this: usize) {
         let mut pair = crate::platform::GuestLocal::new( [0u16; 2]);
         pair[0] = old_angle;
         pair[1] = new_angle;
-        let _ = normalise_u16_position_80713690(
+        rate = normalise_u16_position_80713690(
             pair.as_ptr().add(1) as usize,
             crate::platform::rel(0x8080_6D40),
             pair.as_ptr() as usize,
@@ -197,7 +199,7 @@ pub unsafe fn da_obj_larry_execute_state_brake(this: usize) {
         }
     }
 
-    abi_call1!(0x8016_80E0, (this + DaObjLarry::OFFSET_CHR_ANIM) as u32);
+    call_f32_u32(0x8016_80E0, rate as f32, (this + DaObjLarry::OFFSET_CHR_ANIM) as u32);
     let update = ptr_at((DaObjLarry::at(this).model() as usize) + 0x1C);
     abi_call1!(update, (this + DaObjLarry::OFFSET_MODEL) as u32);
 

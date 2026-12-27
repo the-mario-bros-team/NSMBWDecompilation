@@ -165,7 +165,7 @@ pub unsafe fn initialize_state_wait_for_leader(this: usize) {
             call_f32_u32x2(0x8016_9F80, 0.0, (this + 0x544) as u32, (this + 0x584) as u32);
             call_f32_u32(0x8016_8FE0, 0.0, (this + 0x584) as u32);
             DaBgmInterlockingDummyBlock::at(this).set_clip_speed(0.0);
-            abi_call1!(0x8016_80E0, (this + 0x584) as u32);
+            call_f32_u32(0x8016_80E0, 0.0, (this + 0x584) as u32);
             let camera = platform::read_u32(crate::platform::rel(0x8082_83E8)) as usize;
             if camera != 0 {
                 Unk808283E8::at(camera).set_unk_3f6(Unk808283E8::at(camera).unk_3f4());
@@ -184,7 +184,7 @@ pub unsafe fn initialize_state_wait_for_leader(this: usize) {
             call_f32_u32x2(0x8016_9F80, 0.0, (this + 0x544) as u32, (this + 0x5BC) as u32);
             call_f32_u32(0x8016_8FE0, 0.0, (this + 0x5BC) as u32);
             DaBgmInterlockingDummyBlock::at(this).set_clip_speed(0.0);
-            abi_call1!(0x8016_80E0, (this + 0x5BC) as u32);
+            call_f32_u32(0x8016_80E0, 0.0, (this + 0x5BC) as u32);
             let camera = platform::read_u32(crate::platform::rel(0x8082_83E8)) as usize;
             if camera != 0 {
                 Unk808283E8::at(camera).set_unk_3f7(Unk808283E8::at(camera).unk_3f5());

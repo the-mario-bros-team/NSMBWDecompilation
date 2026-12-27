@@ -81,9 +81,9 @@ pub unsafe fn class_init_8068f0d0() -> usize {
 /// # Confidence
 /// medium - every field, the four-global block and both clamp-to-`512.0` scales
 /// are literal; the record table contents and the `0x80064680` spawner contract
-/// are inputs from `main.dol`. `observed:` the `stfs f1,16(r1)` after
-/// `0x801017B0` is a dead store of the incoming `f1` - no path reloads that slot -
-/// so this body has no float parameter.
+/// are inputs from `main.dol`. `observed:` the `stfs f1,16(r1)` stores the
+/// result of whichever of the four `0x80068BC0..0x80068D70` calls ran, as the
+/// third word of the position at `r1+8`, so this body has no float parameter.
 pub unsafe fn spawn_group_object_8068f220(this: usize, spec: usize, flags: usize, extra: u32) {
     let index = ActUnk8068f0d0Spec::at(spec).unk_0() as usize;
     let record = 0x8030_A040usize + index * 40;
@@ -97,17 +97,19 @@ pub unsafe fn spawn_group_object_8068f220(this: usize, spec: usize, flags: usize
 
     let screen = platform::read_u32(0x8042_9D48) as usize;
     let selector = DaGroupIDSpec::at(spec).unk_d() != 0;
-    if ActUnk8068f0d0Record::at(record as usize).unk_24() & 8 != 0 {
+    // observed: each arm returns the depth in `f1`, stored as the position's
+    // third word (`stfs f1,0x10(r1)`).
+    let depth = if ActUnk8068f0d0Record::at(record as usize).unk_24() & 8 != 0 {
         if selector {
-            abi_call1!(0x8006_8D70, screen);
+            call_f32_1(0x8006_8D70, screen as u32)
         } else {
-            abi_call1!(0x8006_8CE0, screen);
+            call_f32_1(0x8006_8CE0, screen as u32)
         }
     } else if selector {
-        abi_call1!(0x8006_8C50, screen);
+        call_f32_1(0x8006_8C50, screen as u32)
     } else {
-        abi_call1!(0x8006_8BC0, screen);
-    }
+        call_f32_1(0x8006_8BC0, screen as u32)
+    };
 
     // observed: two signed-`s32` -> `f64` conversions against
     // `0x807C9C58` (`2^52 + 2^31`), narrowed by `fsubs`. The `neg` after
@@ -115,7 +117,7 @@ pub unsafe fn spawn_group_object_8068f220(this: usize, spec: usize, flags: usize
     let dy = (ActUnk8068f0d0Record::at(record as usize).unk_8() as i32 - DaGroupIDSpec::at(spec).unk_4() as i32) as f32;
     let dx = (ActUnk8068f0d0Record::at(record as usize).unk_4() as i32 + DaGroupIDSpec::at(spec).unk_2() as i32) as f32;
     // `addi r6,r1,8`: 0x80064680 keeps this slot's address in `0x80429D98`.
-    let mut pair = crate::platform::GuestLocal::at_frame(8, [dx, dy]);
+    let mut position = crate::platform::GuestLocal::at_frame(8, [dx, dy, depth]);
 
     platform::write_u16(0x8042_9D18, DaGroupIDSpec::at(spec).unk_6());
     platform::write_u8(0x8042_9D28, DaGroupIDSpec::at(spec).unk_d());
@@ -144,7 +146,7 @@ pub unsafe fn spawn_group_object_8068f220(this: usize, spec: usize, flags: usize
         id,
         this,
         DaGroupIDSpec::at(spec).unk_8(),
-        pair.as_mut_ptr() as usize,
+        position.as_mut_ptr() as usize,
         0,
         DaGroupIDSpec::at(spec).unk_d()
     ) as usize;

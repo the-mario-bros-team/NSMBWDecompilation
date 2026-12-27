@@ -1374,16 +1374,16 @@ pub unsafe fn load_model_resources_807882e0(this: usize) -> u32 {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80788b50_FUN_80788b50.c`
 /// - Raw words re-read at `work/rels/elf/d_basesNP.elf`: `fmr f31,f3` and
 ///   `fmr f30,f2` save the second and third float arguments; `r6` is saved in
-///   `r31` and stored to `+0x3CC`; `r5` is never read.
+///   `r31` and stored to `+0x3CC`; `f1` and `r5` pass through to `0x800F6320`.
 ///
 /// # Arguments
-/// * `first` - first float argument (f1); never read by this body.
+/// * `first` - jump speed handed to `0x800F6320` (f1).
 /// * `speed_a` - stored to `+0x3C4`.
 /// * `speed_b` - stored to `+0x3C8`.
 /// * `this` - live effect actor (r3); position `+0xAC..+0xB4`, `+0x334`,
 ///   vtable-independent block `+0x338..+0x414`.
 /// * `position` - pointer to three `f32`; the spawn position (r4).
-/// * `_param5` - fourth integer argument (r5); never read.
+/// * `param5` - frame count handed to `0x800F6320` (r5).
 /// * `mode` - stored to `+0x3CC` (r6).
 ///
 /// # Returns
@@ -1412,18 +1412,24 @@ pub unsafe fn start_boss_jump_to_position_80788b50(
     speed_b: f32,
     this: usize,
     position: usize,
-    _param5: u32,
+    param5: u32,
     mode: u32,
 ) {
     let boss_base = DaWmBossBase::at(this);
     let body = DBaseActor::at(this);
-    let _ = first;
     let mut target = crate::platform::GuestLocal::new( [
         platform::read_f32(position),
         RecPlayEffectAtPositionPosition::at(position).unk_4(),
         RecPlayEffectAtPositionPosition::at(position).unk_8(),
     ]);
-    abi_call2!(D_WM_DEMO_ACTOR_INIT_JUMP_BASE, this, target.as_mut_ptr() as u32);
+    // observed: `f1` and `r5` reach the call at 0x80788BA8 untouched.
+    call_f32_u32x3(
+        D_WM_DEMO_ACTOR_INIT_JUMP_BASE,
+        first,
+        this as u32,
+        target.as_mut_ptr() as u32,
+        param5,
+    );
     let _ = call_f32_u32x2(
         crate::platform::rel(0x8078_9B80),
         platform::read_f32(crate::platform::rel(0x807C_FA5C)),
