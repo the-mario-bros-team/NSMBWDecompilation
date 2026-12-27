@@ -3423,7 +3423,7 @@ pub unsafe fn l2c_link_hci_disc_comp(handle: u32, reason: u8) -> u32 {
 
     // observed: `char local_18[12]; local_18[0] = param_2;` - only the first
     // byte is written; the rest is passed to the event dispatcher as-is.
-    let mut reason_buf = crate::platform::GuestLocal::new( [0u8; 12]);
+    let mut reason_buf = crate::platform::GuestLocal::at_frame(8, [0u8; 1]);
     reason_buf[0] = reason;
 
     let channel = platform::call1(L2CAP_FIND_BY_HANDLE, handle);
@@ -3449,9 +3449,12 @@ pub unsafe fn l2c_link_hci_disc_comp(handle: u32, reason: u8) -> u32 {
         }
 
         // observed: `FUN_80207240(iVar1 + 0x2a)` - connection slot release.
-        platform::in_frame(0x8020_7240, || btm_sco_acl_removed(channel.wrapping_add(L2CAP_CH_BDADDR as u32)));
+        crate::platform::call1(
+            0x8020_7240,
+            channel.wrapping_add(L2CAP_CH_BDADDR as u32) as u32,
+        );
         // observed: `FUN_802169ac(iVar1)` - full channel teardown.
-        platform::in_frame(0x8021_69AC, || l2cu_release_lcb(channel as usize));
+        crate::platform::call1(0x8021_69AC, channel as u32);
     }
 
     // observed: `iVar1 = FUN_80218624(1); if (iVar1 != 0) FUN_8021843c();`
@@ -5394,11 +5397,8 @@ pub unsafe fn l2_ca_data_write(cid: u32, packet: u32) -> u32 {
 /// high - the list walk and the two event values are explicit.
 pub unsafe fn l2c_link_sec_comp(bd_addr: usize, _status: u32, result: u32) {
     // observed: `FUN_80004364(auStack_18, param_1, 6)` - local copy.
-    let mut address = crate::platform::GuestLocal::new( [0u8; 6]);
-    for i in 0..6 {
-        address[i] = crate::game::layouts::RecL2cLinkSecCompBdAddr::at(bd_addr as usize).unk_0(i);
-    }
-
+    let address = crate::platform::GuestLocal::at_frame_unwritten(8, [0u8; 6]);
+    platform::call3(MEMCPY, address.as_mut_ptr() as u32, bd_addr as u32, 6);
     let connection = platform::call1(L2CAP_FIND_CONN_BY_BDADDR, bd_addr as u32);
     if connection == 0 {
         if platform::read_u8(G_L2CAP_TRACE_LEVEL) > 1 {
@@ -5413,7 +5413,12 @@ pub unsafe fn l2c_link_sec_comp(bd_addr: usize, _status: u32, result: u32) {
     let mut child = BteL2cLcb::at(connection as usize).head();
     while child != 0 {
         let next = BteL2cCcb::at(child as usize).ccb_next();
-        platform::call3(L2CAP_CHANNEL_EVENT, child as u32, event as u32, address.as_ptr() as u32);
+        platform::call3(
+            L2CAP_CHANNEL_EVENT,
+            child as u32,
+            event as u32,
+            address.as_ptr() as u32,
+        );
         child = next;
     }
 }
@@ -14470,12 +14475,12 @@ pub unsafe fn sdp_snd_service_search_req(ccb: u32, length: u32, data: u32) {
 
     let packet = platform::call1(HEAP_ALLOC, 2);
     if packet == 0 {
-        platform::in_frame(0x8022_2364, || sdp_disconnect(ccb, 6));
+        crate::platform::call2(0x8022_2364, ccb as u32, 6);
         return;
     }
 
     let buffer = packet as usize;
-    crate::game::layouts::BteBtHdr::at(buffer as usize).set_unk_4_u16( 9);
+    crate::game::layouts::BteBtHdr::at(buffer as usize).set_unk_4_u16(9);
     BteBtHdr::at(buffer).set_unk_11(2);
 
     let transaction = BteSdpCcb::at(this).ccb_transaction();
@@ -14484,16 +14489,18 @@ pub unsafe fn sdp_snd_service_search_req(ccb: u32, length: u32, data: u32) {
     BteSdpCcb::at(this).set_ccb_transaction(transaction.wrapping_add(1));
 
     let database = BteSdpCcb::at(this).ccb_db() as usize;
-    let mut cursor = sdpu_build_uuid_seq(
-        buffer + BteBtHdr::OFFSET_UNK_16,
-        BteSdpDiscDb::at(database).unk_c() as i32,
-        database + 0x10,
-    );
+    let mut cursor = platform::call3(
+        0x8022_0760,
+        (buffer + BteBtHdr::OFFSET_UNK_16) as u32,
+        BteSdpDiscDb::at(database).unk_c() as u32,
+        (database + 0x10) as u32,
+    ) as usize;
 
     let cap = platform::read_u16(SDP_MAX_SERVICE_COUNT);
     platform::write_u8(cursor, (cap >> 8) as u8);
-    crate::game::layouts::RecSdpSndServiceSearchReqCursor::at(cursor as usize).set_unk_1( cap as u8);
-    crate::game::layouts::RecSdpSndServiceSearchReqCursor::at(cursor as usize).set_unk_2( length as u8);
+    crate::game::layouts::RecSdpSndServiceSearchReqCursor::at(cursor as usize).set_unk_1(cap as u8);
+    crate::game::layouts::RecSdpSndServiceSearchReqCursor::at(cursor as usize)
+        .set_unk_2(length as u8);
     cursor += 3;
 
     if length != 0 && data != 0 {
@@ -14502,7 +14509,9 @@ pub unsafe fn sdp_snd_service_search_req(ccb: u32, length: u32, data: u32) {
     }
 
     // observed: `(uint)(puVar5 + (-2 - (iVar2 + 0x14))) >> 8` and its low byte.
-    let body_len = cursor.wrapping_sub(buffer + BteBtHdr::OFFSET_UNK_14).wrapping_sub(2);
+    let body_len = cursor
+        .wrapping_sub(buffer + BteBtHdr::OFFSET_UNK_14)
+        .wrapping_sub(2);
     BteBtHdr::at(buffer).set_unk_14((body_len >> 8) as u8);
     BteBtHdr::at(buffer).set_unk_15(body_len as u8);
 
@@ -14547,12 +14556,12 @@ pub unsafe fn sdp_disc_connected(ccb: usize) {
     let bte_sdp_ccb = BteSdpCcb::at(ccb);
     if bte_sdp_ccb.ccb_defer() != 0 {
         bte_sdp_ccb.set_ccb_pdu_state(3);
-        process_service_search_attr_rsp(ccb as u32, 0);
+        platform::call3(0x8022_0EE0, ccb as u32, 0, 0);
         return;
     }
 
     bte_sdp_ccb.set_ccb_handle_count(0);
-    sdp_snd_service_search_req(ccb as u32, 0, 0);
+    platform::call3(0x8022_084C, ccb as u32, 0, 0);
 }
 
 /// Dispatches one received L2CAP payload by SDP PDU type and client state.
@@ -14882,12 +14891,13 @@ pub unsafe fn process_service_search_attr_rsp(ccb: u32, pdu: u32) {
     let mut has_data = false;
 
     if buffer != 0 {
-        let fragment = (crate::game::layouts::BteBtHdr::at(buffer as usize).unk_4_u8() as u32) * 0x100
+        let fragment = (crate::game::layouts::BteBtHdr::at(buffer as usize).unk_4_u8() as u32)
+            * 0x100
             + BteBtHdr::at(buffer).unk_5() as u32;
         let accumulated = BteSdpCcb::at(this).ccb_rx_len() as u32;
 
         if accumulated + fragment > SDP_RX_LIMIT {
-            platform::in_frame(0x8022_2364, || sdp_disconnect(ccb, 4));
+            crate::platform::call2(0x8022_2364, ccb as u32, 4);
             return;
         }
 
@@ -14902,7 +14912,7 @@ pub unsafe fn process_service_search_attr_rsp(ccb: u32, pdu: u32) {
         data = buffer + BteBtHdr::OFFSET_UNK_6 + fragment as usize;
         if platform::read_u8(data) != 0 {
             if platform::read_u8(data) > 0x10 {
-                platform::in_frame(0x8022_2364, || sdp_disconnect(ccb, 5));
+                crate::platform::call2(0x8022_2364, ccb as u32, 5);
                 return;
             }
             has_data = true;
@@ -14912,12 +14922,12 @@ pub unsafe fn process_service_search_attr_rsp(ccb: u32, pdu: u32) {
     if has_data || data == 0 {
         let packet = platform::call1(HEAP_ALLOC, 2);
         if packet == 0 {
-            platform::in_frame(0x8022_2364, || sdp_disconnect(ccb, 6));
+            crate::platform::call2(0x8022_2364, ccb as u32, 6);
             return;
         }
 
         let out = packet as usize;
-        crate::game::layouts::BteBtHdr::at(out as usize).set_unk_4_u16( 9);
+        crate::game::layouts::BteBtHdr::at(out as usize).set_unk_4_u16(9);
         BteBtHdr::at(out).set_unk_11(6);
 
         let transaction = BteSdpCcb::at(this).ccb_transaction();
@@ -14926,15 +14936,17 @@ pub unsafe fn process_service_search_attr_rsp(ccb: u32, pdu: u32) {
         BteSdpCcb::at(this).set_ccb_transaction(transaction.wrapping_add(1));
 
         let database = BteSdpCcb::at(this).ccb_db() as usize;
-        let mut cursor = sdpu_build_uuid_seq(
-            out + BteBtHdr::OFFSET_UNK_16,
-            BteSdpDiscDb::at(database).unk_c() as i32,
-            database + 0x10,
-        );
+        let mut cursor = platform::call3(
+            0x8022_0760,
+            (out + BteBtHdr::OFFSET_UNK_16) as u32,
+            BteSdpDiscDb::at(database).unk_c() as u32,
+            (database + 0x10) as u32,
+        ) as usize;
 
         let cap = platform::read_u16(SDP_MAX_ATTRIBUTE_BYTES);
         platform::write_u8(cursor, (cap >> 8) as u8);
-        crate::game::layouts::RecProcessServiceSearchAttrRspCursor::at(cursor as usize).set_unk_1( cap as u8);
+        crate::game::layouts::RecProcessServiceSearchAttrRspCursor::at(cursor as usize)
+            .set_unk_1(cap as u8);
 
         cursor = if BteSdpDiscDb::at(database).unk_4c() == 0 {
             platform::call3(SDP_ATTRIBUTE_ENCODE, (cursor + 2) as u32, 0, 0) as usize
@@ -14957,7 +14969,9 @@ pub unsafe fn process_service_search_attr_rsp(ccb: u32, pdu: u32) {
         }
         cursor += 1;
 
-        let body_len = cursor.wrapping_sub(out + BteBtHdr::OFFSET_UNK_14).wrapping_sub(2);
+        let body_len = cursor
+            .wrapping_sub(out + BteBtHdr::OFFSET_UNK_14)
+            .wrapping_sub(2);
         BteBtHdr::at(out).set_unk_14((body_len >> 8) as u8);
         BteBtHdr::at(out).set_unk_15(body_len as u8);
 
@@ -14970,7 +14984,7 @@ pub unsafe fn process_service_search_attr_rsp(ccb: u32, pdu: u32) {
         );
         platform::call3(TIMER_ARM, (this + SDP_CCB_TIMER) as u32, 5, 0x1E);
     } else if (BteSdpCcb::at(this).ccb_rx_buffer() >> 3) == 6 {
-        let mut decoded_len = crate::platform::GuestLocal::<u32>::new( 0);
+        let mut decoded_len = crate::platform::GuestLocal::<u32>::new(0);
         let decoded = platform::call3(
             SDP_ATTRIBUTE_DECODE,
             (this + SDP_CCB_RX_BUFFER + 1) as u32,
@@ -14983,17 +14997,18 @@ pub unsafe fn process_service_search_attr_rsp(ccb: u32, pdu: u32) {
             let mut cursor = decoded;
             loop {
                 if end <= cursor {
-                    platform::in_frame(0x8022_2364, || sdp_disconnect(ccb, 0));
+                    crate::platform::call2(0x8022_2364, ccb as u32, 0);
                     return;
                 }
-                cursor = platform::in_frame(0x8022_11B4, || save_attr_seq(ccb, cursor as u32, end as u32));
+                cursor = (crate::platform::call3(0x8022_11B4, ccb as u32, cursor as u32, end as u32)
+                    as usize);
                 if cursor == 0 {
                     break;
                 }
             }
-            platform::in_frame(0x8022_2364, || sdp_disconnect(ccb, 0xFFF4));
+            crate::platform::call2(0x8022_2364, ccb as u32, 0xFFF4);
         } else {
-            platform::in_frame(0x8022_2364, || sdp_disconnect(ccb, 5));
+            crate::platform::call2(0x8022_2364, ccb as u32, 5);
         }
     } else if platform::read_u8(SDP_TRACE_LEVEL) > 1 {
         platform::call2(LOG_1, 0x000A_0001, S_SDP_WRONG_TYPE);
@@ -22979,7 +22994,7 @@ pub unsafe fn l2c_link_timeout(conn: usize) {
 
     if state == 1 || state == 2 || state == 3 || state == 5 {
         close_children(conn, 3);
-        platform::in_frame(0x8021_69AC, || l2cu_release_lcb(conn));
+        crate::platform::call1(0x8021_69AC, conn as u32);
     }
 
     if bte_l2c_lcb.state() == 4 {
@@ -22994,11 +23009,8 @@ pub unsafe fn l2c_link_timeout(conn: usize) {
         }
 
         if bte_l2c_lcb.head() == 0 {
-            let secure = platform::call2(
-                L2CAP_SECURITY_CHECK,
-                bte_l2c_lcb.handle() as u32,
-                0x13,
-            ) as u8;
+            let secure =
+                platform::call2(L2CAP_SECURITY_CHECK, bte_l2c_lcb.handle() as u32, 0x13) as u8;
 
             let mut delay: u32 = 1;
             if secure == 1 {
@@ -23704,7 +23716,7 @@ pub unsafe fn l2cu_device_reset() {
         if crate::game::layouts::BteL2cLcb::at(block as usize).unk_0_u8() != 0
             && BteL2cLcb::at(block).handle() != 0xFFFF
         {
-            platform::in_frame(0x8021_4B5C, || l2c_link_hci_disc_comp(BteL2cLcb::at(block).handle() as u32, 0xFF));
+            crate::platform::call2(0x8021_4B5C, BteL2cLcb::at(block).handle() as u32, 0xFF);
         }
         block += L2CAP_CHANNEL_STRIDE;
         index += 1;
@@ -25508,8 +25520,12 @@ pub unsafe fn ios_ioctl_async(
     context: u32,
 ) -> i32 {
     let pool = platform::read_u32(SDA_IPC_POOL);
-    let block =
-        platform::call3(IPC_ALLOC_80225EB0, pool, IPC_REQUEST_SIZE, IPC_REQUEST_ALIGN) as usize;
+    let block = platform::call3(
+        IPC_ALLOC_80225EB0,
+        pool,
+        IPC_REQUEST_SIZE,
+        IPC_REQUEST_ALIGN,
+    ) as usize;
     if block == 0 {
         return -0x16;
     }
@@ -25779,7 +25795,14 @@ pub unsafe fn ios_ioctlv_async(
     SdkIosIpcReq::at(block).set_unk_0(7);
     SdkIosIpcReq::at(block).set_unk_8(id);
 
-    let rc = platform::in_frame(0x8022_5770, || ios_ioctlv_80225770(block as u32, table, count_a, count_b, entries));
+    let rc = (crate::platform::call5(
+        0x8022_5770,
+        block as u32,
+        table as u32,
+        count_a as u32,
+        count_b as u32,
+        entries as u32,
+    ) as i32);
     if rc != 0 {
         return rc;
     }
@@ -25822,8 +25845,12 @@ pub unsafe fn ios_ioctlv_802259a0(
     entries: u32,
 ) -> i32 {
     let pool = platform::read_u32(SDA_IPC_POOL);
-    let block =
-        platform::call3(IPC_ALLOC_80225EB0, pool, IPC_REQUEST_SIZE, IPC_REQUEST_ALIGN) as usize;
+    let block = platform::call3(
+        IPC_ALLOC_80225EB0,
+        pool,
+        IPC_REQUEST_SIZE,
+        IPC_REQUEST_ALIGN,
+    ) as usize;
     if block == 0 {
         return -0x16;
     }
@@ -25834,7 +25861,14 @@ pub unsafe fn ios_ioctlv_802259a0(
     SdkIosIpcReq::at(block).set_unk_0(7);
     SdkIosIpcReq::at(block).set_unk_8(id);
 
-    let rc = platform::in_frame(0x8022_5770, || ios_ioctlv_80225770(block as u32, table, count_a, count_b, entries));
+    let rc = (crate::platform::call5(
+        0x8022_5770,
+        block as u32,
+        table as u32,
+        count_a as u32,
+        count_b as u32,
+        entries as u32,
+    ) as i32);
     if rc != 0 {
         return rc;
     }
@@ -30121,11 +30155,11 @@ pub unsafe fn l2c_link_hci_conn_req(bd_addr: u32) {
 /// high - every state, the copy to the local array and both timer arms are
 /// literal; the accepted-reason values come from [`l2cu_lcb_disconnecting`].
 pub unsafe fn l2c_link_hci_conn_comp(result: u32, handle: u32, bd_addr: u32) -> u32 {
-    let mut local = crate::platform::GuestLocal::new( [0u8; 6]);
+    let mut local = crate::platform::GuestLocal::new([0u8; 6]);
     platform::call3(MEMCPY, local.as_mut_ptr() as u32, bd_addr, 6);
     let address = local.as_mut_ptr() as u32;
 
-    let channel = platform::in_frame(0x8021_6AAC, || l2cu_find_lcb_by_bd_addr(address as usize));
+    let channel = (crate::platform::call1(0x8021_6AAC, address as u32) as usize);
     if channel == 0 {
         let known = platform::call1(0x8020_92FC, result);
         if known == 0 && platform::read_u8(G_L2CAP_TRACE_LEVEL) > 1 {
@@ -30145,7 +30179,11 @@ pub unsafe fn l2c_link_hci_conn_comp(result: u32, handle: u32, bd_addr: u32) -> 
             );
         }
         if result != 0 {
-            platform::in_frame(0x8021_4B5C, || l2c_link_hci_disc_comp(BteL2cLcb::at(channel).handle() as u32, result as u8));
+            crate::platform::call2(
+                0x8021_4B5C,
+                BteL2cLcb::at(channel).handle() as u32,
+                result as u8 as u32,
+            );
         }
         return 0;
     }
@@ -30154,23 +30192,25 @@ pub unsafe fn l2c_link_hci_conn_comp(result: u32, handle: u32, bd_addr: u32) -> 
     if result == 0 {
         BteL2cLcb::at(channel).set_state(4);
 
-        let record = platform::in_frame(0x8020_2460, || btm_find_dev(bd_addr as usize));
+        let record = (crate::platform::call1(0x8020_2460, bd_addr as u32) as usize);
         if record == 0 {
-            platform::in_frame(0x8020_0310, || btm_acl_created(
-                address,
+            crate::platform::call5(
+                0x8020_0310,
+                address as u32,
                 0,
                 0,
-                handle,
-                BteL2cLcb::at(channel).conn_mode(),
-            ));
+                handle as u32,
+                BteL2cLcb::at(channel).conn_mode() as u32,
+            );
         } else {
-            platform::in_frame(0x8020_0310, || btm_acl_created(
-                address,
+            crate::platform::call5(
+                0x8020_0310,
+                address as u32,
                 (record + 0x22) as u32,
                 (record + 0x35) as u32,
-                handle,
-                BteL2cLcb::at(channel).conn_mode(),
-            ));
+                handle as u32,
+                BteL2cLcb::at(channel).conn_mode() as u32,
+            );
         }
 
         platform::call1(L2CAP_HOLD_POLL, 0);
@@ -30188,7 +30228,7 @@ pub unsafe fn l2c_link_hci_conn_comp(result: u32, handle: u32, bd_addr: u32) -> 
                 platform::call3(TIMER_ARM, (channel + L2CAP_CONN_TIMER) as u32, 2, 0x3C);
             }
         } else {
-            platform::in_frame(0x8021_7928, || l2cu_send_peer_echo_req(channel, 0, 0));
+            crate::platform::call3(0x8021_7928, channel as u32, 0, 0);
             platform::call3(TIMER_ARM, (channel + L2CAP_CONN_TIMER) as u32, 2, 0x1E);
         }
     } else if result == 9 && l2cu_lcb_disconnecting() != 0 {
@@ -30201,7 +30241,7 @@ pub unsafe fn l2c_link_hci_conn_comp(result: u32, handle: u32, bd_addr: u32) -> 
             platform::call3(L2CAP_CHANNEL_EVENT, packet as u32, 1, address);
             packet = next;
         }
-        platform::in_frame(0x8021_69AC, || l2cu_release_lcb(channel));
+        crate::platform::call1(0x8021_69AC, channel as u32);
     }
     1
 }
@@ -30618,7 +30658,7 @@ pub unsafe fn l2cu_create_conn_after_switch(channel: usize) -> u32 {
         if platform::read_u8(G_L2CAP_TRACE_LEVEL) != 0 {
             platform::call2(LOG_1, 0x0008_0000, S_L2CAP_NO_BUFFER_CONN_CFG);
         }
-        platform::in_frame(0x8021_69AC, || l2cu_release_lcb(channel));
+        crate::platform::call1(0x8021_69AC, channel as u32);
         return 0;
     }
 
@@ -33092,15 +33132,16 @@ pub unsafe fn isfs_open_async(
     if name == 0 {
         status = -0x65;
     } else {
-        let len = strnlen(name, 0x40);
+        let len = platform::call2(0x8022_4390, name as u32, 0x40);
         if len == 0x40 {
             status = -0x65;
         } else {
-            let block = ios_alloc(
+            let block = platform::call3(
+                0x8022_60B0,
                 platform::read_u32(SDA_IPC_BLOCK_HEAP),
                 IPC_COMPLETION_BLOCK,
                 IPC_REQUEST_ALIGN,
-            );
+            ) as usize;
             if block == 0 {
                 status = -0x76;
             } else {
@@ -33108,7 +33149,13 @@ pub unsafe fn isfs_open_async(
                 SdkIosIpcCompletion::at(block).set_unk_104(callback_context);
                 SdkIosIpcCompletion::at(block).set_unk_108(0);
                 platform::call3(MEMCPY, block as u32, name as u32, (len + 1) as u32);
-                status = platform::in_frame(0x8022_4B50, || ios_open_async(block, context, IPC_DONE_802265C0, block as u32));
+                status = (crate::platform::call4(
+                    0x8022_4B50,
+                    block as u32,
+                    context as u32,
+                    IPC_DONE_802265C0 as u32,
+                    block as u32,
+                ) as i32);
             }
         }
     }
@@ -39095,10 +39142,10 @@ pub unsafe fn db_write(buf: usize, len: u32) -> u32 {
     let mask = call0_ret(OS_DEBUG_ENTER);
     // 0x80228550: the status is a one-byte local (`r1+0xA`, `+9`, `+8`) and
     // `lbz` + `rlwinm. 0x4` tests that byte.
-    let mut status = crate::platform::GuestLocal::<u8>::new( 0);
+    let mut status = crate::platform::GuestLocal::<u8>::at_frame_unwritten(0xA, 0);
 
     loop {
-        platform::in_frame(0x8022_89E8, || dbexi_read_reg(0x3400_0000, status.as_mut_ptr() as usize, 1));
+        crate::platform::call3(0x8022_89E8, 0x3400_0000, status.as_mut_ptr() as u32, 1);
         if *status & 4 == 0 {
             break;
         }
@@ -39110,13 +39157,20 @@ pub unsafe fn db_write(buf: usize, len: u32) -> u32 {
     let window = (((tag & 1) as u32).wrapping_neg() & 0x800) + 0x00D1_0000;
     let window = window * 0x40 | 0x8000_0000;
     loop {
-        if platform::in_frame(0x8022_8CF0, || dbexi_write_ram(window, buf, (len + 3) as i32 & !3)) != 0 {
+        if crate::platform::call3(
+            0x8022_8CF0,
+            window as u32,
+            buf as u32,
+            ((len + 3) as i32 & !3) as u32,
+        ) != 0
+        {
             break;
         }
     }
 
+    let status = crate::platform::GuestLocal::<u8>::at_frame_unwritten(9, 0);
     loop {
-        platform::in_frame(0x8022_89E8, || dbexi_read_reg(0x3400_0000, status.as_mut_ptr() as usize, 1));
+        crate::platform::call3(0x8022_89E8, 0x3400_0000, status.as_mut_ptr() as u32, 1);
         if *status & 4 == 0 {
             break;
         }
@@ -39124,15 +39178,25 @@ pub unsafe fn db_write(buf: usize, len: u32) -> u32 {
 
     let tag = platform::read_u8(SDA_XFER_TAG);
     // observed 0x802285D0 `rlwinm r0,r28,0,19,31` with r28 = len.
-    let mut command = crate::platform::GuestLocal::new( (tag as u32) << 16 | (len & 0x1FFF) | 0x1F00_0000);
+    let mut command = crate::platform::GuestLocal::at_frame(
+        0xC,
+        (tag as u32) << 16 | (len & 0x1FFF) | 0x1F00_0000,
+    );
     loop {
-        if platform::in_frame(0x8022_8B0C, || dbexi_write_reg(0xB400_0100, (command.as_mut_ptr() as *mut u32) as usize, 4)) != 0 {
+        if crate::platform::call3(
+            0x8022_8B0C,
+            0xB400_0100,
+            (command.as_mut_ptr() as *mut u32) as u32,
+            4,
+        ) != 0
+        {
             break;
         }
     }
 
+    let status = crate::platform::GuestLocal::<u8>::at_frame_unwritten(8, 0);
     loop {
-        platform::in_frame(0x8022_89E8, || dbexi_read_reg(0x3400_0000, status.as_mut_ptr() as usize, 1));
+        crate::platform::call3(0x8022_89E8, 0x3400_0000, status.as_mut_ptr() as u32, 1);
         if *status & 4 == 0 {
             break;
         }
@@ -43129,12 +43193,13 @@ pub unsafe fn l2cu_send_peer_cmd_reject(
         0u32
     };
 
-    let packet = platform::in_frame(0x8021_6BD4, || l2cu_build_header(
+    let packet = (crate::platform::call4(
+        0x8021_6BD4,
         BteL2cLcb::at(conn).handle() as u32,
-        width + 2,
+        (width + 2) as u32,
         1,
-        ident,
-    ));
+        ident as u32,
+    ) as usize);
     if packet == 0 {
         if platform::read_u8(L2CAP_CONTEXT) > 1 {
             platform::call2(LOG_1, 0x0008_0001, S_L2CAP_NO_BUFFER_CMD_REJ);
@@ -43154,7 +43219,7 @@ pub unsafe fn l2cu_send_peer_cmd_reject(
         platform::write_u8(packet + 0x19, (second >> 8) as u8);
     }
 
-    platform::in_frame(0x8021_4F04, || l2c_link_check_send_pkts(conn, 0, packet as u32));
+    crate::platform::call3(0x8021_4F04, conn as u32, 0, packet as u32);
 }
 
 /// Builds and queues an L2CAP configuration-reject packet with echoed options.
@@ -43284,7 +43349,7 @@ pub unsafe fn l2cu_send_peer_config_rej(ccb: usize, data: usize, len: u32, reaso
 /// two `r13` strings passed to the log are unknown in content.
 pub unsafe fn l2cu_create_conn(conn: usize) -> u32 {
     let bte_l2c_lcb = BteL2cLcb::at(conn);
-    crate::game::layouts::BteL2cLcb::at(conn as usize).set_unk_4( 0);
+    crate::game::layouts::BteL2cLcb::at(conn as usize).set_unk_4(0);
     bte_l2c_lcb.set_unk_5(0);
     bte_l2c_lcb.set_unk_6(0);
     bte_l2c_lcb.set_unk_7(3);
@@ -43296,18 +43361,18 @@ pub unsafe fn l2cu_create_conn(conn: usize) -> u32 {
             && crate::game::layouts::BteL2cLcb::at(block as usize).unk_0_u8() != 0
             && BteL2cLcb::at(block).conn_mode() == 1
         {
-            let sco = platform::in_frame(0x8020_7674, || btm_is_sco_active_by_bdaddr((block + L2CAP_CH_BDADDR) as u32));
+            let sco = crate::platform::call1(0x8020_7674, (block + L2CAP_CH_BDADDR) as u32);
             if platform::read_u8(L2CAP_CONTEXT) > 2 {
                 let text = if sco == 1 { S_R13_5D38 } else { S_R13_5D30 };
                 platform::call3(LOG_2, 0x0008_0002, S_L2CU_CREATE_CONN_SCO, text);
             }
             if sco != 1 && platform::read_u8(G_BT_FEATURES) & 0x20 != 0 {
-                crate::game::layouts::BteL2cLcb::at(conn as usize).set_unk_4( 0);
+                crate::game::layouts::BteL2cLcb::at(conn as usize).set_unk_4(0);
                 bte_l2c_lcb.set_unk_5(0);
                 bte_l2c_lcb.set_unk_6(0);
                 bte_l2c_lcb.set_unk_7(2);
                 bte_l2c_lcb.set_conn_mode(0);
-                platform::in_frame(0x8020_074C, || btm_switch_role((block + L2CAP_CH_BDADDR) as u32, 0, 0));
+                crate::platform::call3(0x8020_074C, (block + L2CAP_CH_BDADDR) as u32, 0, 0);
                 platform::call3(TIMER_ARM, (conn + L2CAP_CONN_TIMER) as u32, 2, 10);
                 return 1;
             }
@@ -43316,7 +43381,7 @@ pub unsafe fn l2cu_create_conn(conn: usize) -> u32 {
         index += 1;
         block += L2CAP_CHANNEL_STRIDE;
         if index > 3 {
-            return platform::in_frame(0x8021_8554, || l2cu_create_conn_after_switch(conn));
+            return crate::platform::call1(0x8021_8554, conn as u32);
         }
     }
 }
@@ -50661,7 +50726,14 @@ pub unsafe fn ios_ioctlv_reboot(
             // observed: `local_28[10] = 1;` - mark the block as synchronous.
             SdkIosIpcReq::at(block).set_unk_28(1);
 
-            rc = platform::in_frame(0x8022_5770, || ios_ioctlv_80225770(block as u32, table, count_a, count_b, entries));
+            rc = (crate::platform::call5(
+                0x8022_5770,
+                block as u32,
+                table as u32,
+                count_a as u32,
+                count_b as u32,
+                entries as u32,
+            ) as i32);
             if rc == 0 {
                 platform::call3(
                     MEMCPY,
@@ -50687,7 +50759,8 @@ pub unsafe fn ios_ioctlv_reboot(
 
                 if probe == 0 {
                     let push = platform::read_u32(IPC_RING_PUSH) as usize;
-                    crate::game::layouts::GlbIpcRingAt803d9e90::at(IPC_RING as usize).set_unk_0(push, block as u32);
+                    crate::game::layouts::GlbIpcRingAt803d9e90::at(IPC_RING as usize)
+                        .set_unk_0(push, block as u32);
                     platform::write_u32(IPC_RING_PUSH, ((push as u32) + 1) & 0xF);
                     platform::write_u32(IPC_ENQUEUED, enqueued + 1);
                     ip_ci_prof_queue_req(block as u32, SdkIosIpcReq::at(block).unk_8());
@@ -50703,7 +50776,9 @@ pub unsafe fn ios_ioctlv_reboot(
                         let empty = (diff == 0) as u32;
                         if empty == 0 {
                             let pop = platform::read_u32(IPC_RING_POP) as usize;
-                            let queued = crate::game::layouts::GlbIpcRingAt803d9e90::at(IPC_RING as usize).unk_0(pop);
+                            let queued =
+                                crate::game::layouts::GlbIpcRingAt803d9e90::at(IPC_RING as usize)
+                                    .unk_0(pop);
                             if queued != 0 {
                                 if SdkIosIpcReq::at(queued as usize).unk_28() != 0 {
                                     let v = platform::read_i32(SDA_IPC_PENDING);
@@ -50724,7 +50799,10 @@ pub unsafe fn ios_ioctlv_reboot(
                     // observed: `FUN_801b5c90(*(int *)(r13 - 0x4ac4) + 0x2c);`
                     platform::call1(UNLOCK_801B5C90, IPC_STATIC_LOCK as u32);
                     platform::call1(OS_DEBUG_RESTORE, guard);
-                    rc = crate::game::layouts::GlbIpcStaticBlockAt803d9f00::at(IPC_STATIC_BLOCK as usize).unk_4();
+                    rc = crate::game::layouts::GlbIpcStaticBlockAt803d9f00::at(
+                        IPC_STATIC_BLOCK as usize,
+                    )
+                    .unk_4();
                 } else {
                     platform::call1(OS_DEBUG_RESTORE, guard);
                 }
@@ -50734,7 +50812,11 @@ pub unsafe fn ios_ioctlv_reboot(
         platform::write_u32(SDA_IPC_DONE_REQUEST, 0);
         platform::write_u32(SDA_IPC_SYNC_BLOCK, 0);
         if block != 0 && rc != 0 {
-            platform::in_frame(0x8022_60C0, || ios_free(platform::read_u32(SDA_IPC_POOL), block as u32));
+            crate::platform::call2(
+                0x8022_60C0,
+                platform::read_u32(SDA_IPC_POOL) as u32,
+                block as u32,
+            );
         }
     }
 
