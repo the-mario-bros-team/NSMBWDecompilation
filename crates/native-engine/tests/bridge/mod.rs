@@ -816,3 +816,103 @@ fn spent_reward_block_stays_spent_across_engine_snapshot() {
     assert_eq!(restored.session().hud.coins, 1);
     assert_eq!(game.session().snapshot(), restored.session().snapshot());
 }
+
+#[test]
+fn authored_source_tile_id_dispatches_event_conduit_and_replays_after_restore() {
+    use native_runtime::{
+        course_events::{
+            ChannelChange, ConduitRoute, CourseEvents, EventSwitch, LocationRect, SwitchTrigger,
+        },
+        Input, TileCell, TileKind,
+    };
+    let archive = CourseArchive::parse(u8_archive(&[
+        ("course1.bin", stage_bytes()),
+        (
+            "course1_bgdatL1.bin",
+            placements(&[[0, 0, 0, 30, 1], [1, 4, 1, 1, 2]]),
+        ),
+    ]))
+    .unwrap();
+    let mut sets = tilesets();
+    sets[1] = sets[0].clone();
+    let row = &mut sets[0].as_mut().unwrap().objects[1].rows[0];
+    row.marker = None;
+    row.tiles[0].unk_2 = 1;
+    let behaviors = BTreeMap::from([
+        (1, TileCell::for_kind(TileKind::Water)),
+        (257, TileCell::for_kind(TileKind::Pipe)),
+    ]);
+    let mut game = engine();
+    let id = course(0, 0);
+    archive
+        .register_with_tile_behaviors(&mut game, id, rules(&sets), &behaviors)
+        .unwrap();
+    game.register_course_events(
+        id,
+        CourseEvents {
+            // Interacting at the entry switch unlocks the route for that same tick.
+            locations: vec![
+                LocationRect {
+                    id: 3,
+                    bounds: region(60.0, 72.0),
+                },
+                LocationRect {
+                    id: 4,
+                    bounds: native_runtime::Aabb {
+                        min: point(224.0, 34.0),
+                        max: point(232.0, 42.0),
+                    },
+                },
+            ],
+            switches: vec![EventSwitch {
+                location: 3,
+                channel: 4,
+                trigger: SwitchTrigger::Interact,
+                change: ChannelChange::Set,
+            }],
+            conduits: vec![ConduitRoute {
+                source: 3,
+                destination: 4,
+                channel: Some(4),
+            }],
+            ..CourseEvents::default()
+        },
+    )
+    .unwrap();
+    map(&mut game, 1);
+    let stage = menu(&mut game, MenuAction::Confirm);
+    assert_eq!(stage.screen, Screen::Stage);
+    assert!(stage
+        .world
+        .unwrap()
+        .tiles
+        .iter()
+        .any(|tile| tile.material == TileVisual::Conduit as u32));
+    assert_eq!(game.session().event_channels(), 0);
+    assert_eq!(
+        game.session().collision_grid().cell(4, 1).kind,
+        TileKind::Pipe
+    );
+    let mut restored = NativeEngine::from_snapshot(&game.snapshot()).unwrap();
+    let press = Input {
+        interact: true,
+        ..Input::default()
+    };
+    let used = game.tick(None, &[press]).unwrap();
+    assert_eq!(
+        used.digests(),
+        restored.tick(None, &[press]).unwrap().digests()
+    );
+    assert_eq!(game.session().event_channels(), 1 << 4);
+    assert_eq!(game.session().players[0].position, point(228.0, 38.0));
+    assert!(used
+        .cues
+        .iter()
+        .any(|&(_, cue)| cue == native_runtime::AudioCue::AreaChange));
+    let mut restored = NativeEngine::from_snapshot(&game.snapshot()).unwrap();
+    assert_eq!(
+        game.tick(None, &[press]).unwrap().digests(),
+        restored.tick(None, &[press]).unwrap().digests()
+    );
+    assert_eq!(game.session().snapshot(), restored.session().snapshot());
+}

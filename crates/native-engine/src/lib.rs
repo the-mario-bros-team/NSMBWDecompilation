@@ -16,6 +16,7 @@ use native_audio::{
 };
 use native_runtime::{
     authored_actors::ActorRules,
+    course_events::CourseEvents,
     course_play::CourseFeatures,
     encounter::{ArenaEncounter, ArenaPhase},
     inventory::{StockItem, StockUse},
@@ -116,6 +117,7 @@ struct EngineState {
     match_result: Option<native_runtime::multiplayer::MatchResult>,
     arenas: BTreeMap<CourseId, ArenaSpec>,
     course_features: BTreeMap<CourseId, CourseFeatures>,
+    course_events: BTreeMap<CourseId, CourseEvents>,
     actor_rules: BTreeMap<CourseId, ActorRules>,
     arena: Option<arena::ActiveArena>,
     gift_houses: BTreeMap<CourseId, StockItem>,
@@ -183,6 +185,7 @@ impl NativeEngine {
                 match_result: None,
                 arenas: BTreeMap::new(),
                 course_features: BTreeMap::new(),
+                course_events: BTreeMap::new(),
                 actor_rules: BTreeMap::new(),
                 arena: None,
                 gift_houses: BTreeMap::new(),
@@ -257,6 +260,20 @@ impl NativeEngine {
         }
         features.validate().map_err(EngineError::Stage)?;
         self.state.course_features.insert(id, features);
+        Ok(())
+    }
+
+    /// Register stage-local event channels, locations and conduit routes.
+    pub fn register_course_events(
+        &mut self,
+        id: CourseId,
+        events: CourseEvents,
+    ) -> Result<(), EngineError> {
+        if !self.state.courses.contains_key(&id) {
+            return Err(EngineError::UnknownCourse(id));
+        }
+        events.validate().map_err(EngineError::Stage)?;
+        self.state.course_events.insert(id, events);
         Ok(())
     }
 
@@ -762,6 +779,11 @@ impl NativeEngine {
             if let Some(rules) = self.state.actor_rules.get(&id) {
                 self.session
                     .configure_actor_rules(rules.clone())
+                    .map_err(EngineError::Stage)?;
+            }
+            if let Some(events) = self.state.course_events.get(&id) {
+                self.session
+                    .configure_course_events(events.clone())
                     .map_err(EngineError::Stage)?;
             }
             if let Some(features) = self.state.course_features.get(&id) {

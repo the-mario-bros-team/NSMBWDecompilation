@@ -115,9 +115,16 @@ impl Player {
         if self.invincibility > 0 {
             self.invincibility -= 1;
         }
-        let submerged = environment.submerged(self.position);
+        let submerged =
+            environment.submerged(self.position) || grid.kind_at(self.position) == TileKind::Water;
         let grounded = self.motion == Motion::Grounded || self.motion == Motion::Crouching;
-        let on_ice = grounded && environment.slippery(self.feet());
+        let feet = self.feet();
+        let below = feet.translated(Vec3 {
+            y: -0.1,
+            ..Vec3::ZERO
+        });
+        let on_ice =
+            grounded && (environment.slippery(feet) || grid.kind_at(below) == TileKind::Ice);
         let direction = i8::from(input.right) - i8::from(input.left);
         if direction != 0 {
             self.facing = direction;

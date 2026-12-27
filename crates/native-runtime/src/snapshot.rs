@@ -25,7 +25,7 @@ use std::{
 };
 
 const MAGIC: &[u8; 4] = b"NRTS";
-const VERSION: u16 = 4;
+const VERSION: u16 = 5;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SnapshotError {
@@ -55,8 +55,10 @@ impl std::error::Error for SnapshotError {}
 impl GameSession {
     pub fn snapshot(&self) -> Vec<u8> {
         let mut output = MAGIC.to_vec();
-        let version = if self.authored_actors.extended() {
+        let version = if self.course_events.enabled() || self.collision_grid().extended_tiles() {
             VERSION
+        } else if self.authored_actors.extended() {
+            4
         } else if self.authored_actors.enabled() {
             3
         } else {
@@ -70,6 +72,9 @@ impl GameSession {
         }
         if version >= 4 {
             self.authored_actors.activated.write(&mut output);
+        }
+        if version >= 5 {
+            self.course_events.write(&mut output);
         }
         output
     }
@@ -96,6 +101,9 @@ impl GameSession {
                     "extended actor rules require version 4",
                 ));
             }
+        }
+        if version >= 5 {
+            session.course_events = State::read(&mut input)?;
         }
         if !input.0.is_empty() {
             return Err(SnapshotError::TrailingBytes);
@@ -404,7 +412,9 @@ state_fields!(Player {
     collected_tiles
 });
 state_enum!(SessionPhase { 0 => Title, 1 => SaveSelect, 2 => WorldMap, 3 => Stage, 4 => CourseClear, 5 => GameOver });
-state_enum!(TileKind { 0 => Empty, 1 => Solid, 2 => Breakable, 3 => Question, 4 => Coin, 5 => Damage, 6 => Semisolid });
+state_enum!(TileKind { 0 => Empty, 1 => Solid, 2 => Breakable, 3 => Question, 4 => Coin, 5 => Damage, 6 => Semisolid, 7 => Pipe, 8 => Ice, 9 => Water });
+state_enum!(crate::course_events::SwitchTrigger { 0 => Enter, 1 => Interact });
+state_enum!(crate::course_events::ChannelChange { 0 => Set, 1 => Clear, 2 => Toggle });
 state_enum!(Slope { 0 => Flat, 1 => RisingRight, 2 => RisingLeft, 3 => CeilingRisingRight, 4 => CeilingRisingLeft });
 state_fields!(TileCell { flags, kind, slope });
 state_fields!(CourseId { world, course });
@@ -441,7 +451,7 @@ state_fields!(Wind {
     period,
     active_ticks
 });
-state_enum!(Hazard { 0 => Lava, 1 => Poison });
+state_enum!(Hazard { 0 => Lava, 1 => Poison, 2 => Tile });
 state_fields!(Tide {
     hazard,
     low,

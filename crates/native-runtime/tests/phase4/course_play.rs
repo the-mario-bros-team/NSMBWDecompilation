@@ -421,3 +421,125 @@ fn feature_validation_rejects_nonfinite_positions_and_empty_assist_steps() {
     .validate()
     .is_err());
 }
+
+#[test]
+fn event_locations_track_the_party_and_survive_snapshot_restore() {
+    use native_runtime::course_events::{
+        ChannelChange, CourseEvents, EventSwitch, LocationRect, SwitchTrigger,
+    };
+    let mut game = co_op(2);
+    let rectangle = |id, x: f32| LocationRect {
+        id,
+        bounds: Aabb {
+            min: point(x - 12.0, 20.0),
+            max: point(x + 12.0, 36.0),
+        },
+    };
+    game.configure_course_events(CourseEvents {
+        locations: vec![rectangle(1, 32.0), rectangle(1, 96.0), rectangle(2, 32.0)],
+        switches: vec![
+            EventSwitch {
+                location: 1,
+                channel: 63,
+                trigger: SwitchTrigger::Enter,
+                change: ChannelChange::Toggle,
+            },
+            EventSwitch {
+                location: 2,
+                channel: 0,
+                trigger: SwitchTrigger::Interact,
+                change: ChannelChange::Toggle,
+            },
+        ],
+        ..CourseEvents::default()
+    })
+    .unwrap();
+    game.tick(&[action(), action()]).unwrap();
+    assert_eq!(game.event_channels(), 1 << 63 | 1);
+    let saved = game.snapshot();
+    assert_eq!(&saved[4..6], &5_u16.to_le_bytes());
+    let mut restored = GameSession::from_snapshot(&saved).unwrap();
+    assert_eq!(restored.snapshot(), saved);
+    for input in [
+        [action(), action()],
+        [Input::default(); 2],
+        [action(), action()],
+    ] {
+        assert_eq!(game.tick(&input).unwrap(), restored.tick(&input).unwrap());
+        assert_eq!(game.snapshot(), restored.snapshot());
+    }
+    assert_eq!(game.event_channels(), 1 << 63);
+    game.players[0].position = point(160.0, 28.0);
+    game.tick(&[]).unwrap();
+    assert_eq!(game.event_channels(), 1 << 63);
+    game.players[1].position = point(192.0, 28.0);
+    game.tick(&[]).unwrap();
+    game.players[0].position = point(32.0, 28.0);
+    game.tick(&[]).unwrap();
+    assert_eq!(game.event_channels(), 0);
+}
+
+#[test]
+fn course_event_configuration_rejects_ambiguous_destinations() {
+    use native_runtime::course_events::{ConduitRoute, CourseEvents, LocationRect};
+    let mut game = co_op(1);
+    let rect = LocationRect {
+        id: 1,
+        bounds: checkpoint().trigger,
+    };
+    let destination = LocationRect { id: 2, ..rect };
+    assert_eq!(
+        game.configure_course_events(CourseEvents {
+            locations: vec![rect, destination, destination],
+            conduits: vec![ConduitRoute {
+                source: 1,
+                destination: 2,
+                channel: None
+            }],
+            ..CourseEvents::default()
+        }),
+        Err("invalid or ambiguous conduit route")
+    );
+    assert_eq!(game.event_channels(), 0);
+}
+
+#[test]
+fn authored_ice_and_water_tiles_dispatch_existing_player_physics() {
+    let mut game = co_op(2);
+    game.players[0].position = point(40.0, 28.0);
+    game.players[1].position = point(104.0, 28.0);
+    let mut grid = game.collision_grid().clone();
+    grid.set(2, 0, TileCell::for_kind(TileKind::Ice));
+    grid.set(6, 1, TileCell::for_kind(TileKind::Water));
+    game.set_collision_grid(grid);
+    let mut restored = GameSession::from_snapshot(&game.snapshot()).unwrap();
+    let input = [
+        Input {
+            right: true,
+            ..Input::default()
+        },
+        Input {
+            jump: true,
+            ..Input::default()
+        },
+    ];
+    assert_eq!(game.tick(&input).unwrap(), restored.tick(&input).unwrap());
+    assert_eq!(game.players[0].velocity.x, 0.18);
+    assert_eq!(game.players[1].velocity.y, 2.8);
+    assert_eq!(game.snapshot(), restored.snapshot());
+}
+
+#[test]
+fn tile_hazard_costs_one_life_and_uses_the_existing_checkpoint_flow() {
+    let mut game = with_checkpoint();
+    game.tick(&[]).unwrap();
+    assert!(game.checkpoint_active());
+    let mut grid = game.collision_grid().clone();
+    grid.set(5, 1, TileCell::for_kind(TileKind::Damage));
+    game.set_collision_grid(grid);
+    game.players[0].position = point(88.0, 28.0);
+    let result = game.tick(&[]).unwrap();
+    assert_eq!(result.hazard_hits, [(0, Hazard::Tile)]);
+    assert_eq!(game.save_slot().lives[0], 4);
+    assert_eq!(game.players[0].position, checkpoint().respawn);
+}

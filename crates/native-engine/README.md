@@ -59,6 +59,14 @@ Use `register_course_features` or `CourseArchive::register_with_features` to sup
 
 Set `Input::interact` to mount the glider and collect nearby fruit or seeds. Hold jump in midair for a short burst of lift. A second interaction throws a carried seed, and every three fruits grant a power reward. An authored solo assist is available after eight course losses. `Command::StartAssist` starts the route and `Command::StopAssist` returns control. The compact replay inputs `b` and `i` map to bubble and interact.
 
+## Authored events and tile behaviors
+
+Use `NativeEngine::register_course_events` after registering a story course. Define location rectangles in native world coordinates with Y up. Repeated location IDs form one trigger region. Switches apply set, clear, or toggle operations to channels 0 through 63 in declaration order. An entry switch fires when the region changes from empty to occupied by walking players. An interact switch fires on a fresh press by a walking player in the region. Each switch can fire once per tick, even with several players present.
+
+Use `CourseArchive::register_with_tile_behaviors` to override the collision layer by source tile ID (tileset slot times 256 plus tile index). `TileCell::for_kind` provides solid ground, coins, breakable and question block contact, hazard, conduit, ice, and water. `TileCell::on_slope` adds a slope. Water and ice use the same swimming and traction paths as authored rectangular environments. Hazard tiles use the existing life-loss and checkpoint flow.
+
+A conduit route starts in a location with a pipe tile and ends at the center of one destination rectangle. A fresh interact press uses the route if its optional channel is set. Switches are evaluated before routes. Save-state snapshots keep the live channel mask and entry-switch occupancy, and starting a course initializes them again from the authored configuration.
+
 ## Party replay and nine-world progression
 
 `--course-arc PATH --ticks N` runs a caller-authored U8 course through the same archive adapter as `--course-archive`. Supply collision tilesets with `--tileset SLOT PATH` when the selected layer references them. Use `--goal X,Y,W,H` to test a finish region. Omitting it runs the simulation without a reachable exit.

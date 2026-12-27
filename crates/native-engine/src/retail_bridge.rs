@@ -10,7 +10,7 @@ use game_files::{
 use native_runtime::course_play::CourseFeatures;
 use native_runtime::{
     stage::COURSE_CELL,
-    tile_collision::{GridWindow, Slope, CELL_SIZE, MAX_COURSE_CELLS},
+    tile_collision::{GridWindow, Slope, TileBehaviors, CELL_SIZE, MAX_COURSE_CELLS},
     Aabb, ActorId, Campaign, CollisionGrid, CourseId, CourseUnlockGraph, Environment, ProfileId,
     Quad, Sprite, TileKind, Vec3,
 };
@@ -85,7 +85,7 @@ impl CourseArchive {
         import: CourseImport<'_>,
         features: CourseFeatures,
     ) -> Result<(), ImportError> {
-        self.register_inner(engine, id, import, features, false)
+        self.register_inner(engine, id, import, features, false, &TileBehaviors::new())
     }
 
     /// Register explicit profiles and draw other sprite records as static markers.
@@ -95,7 +95,32 @@ impl CourseArchive {
         id: CourseId,
         import: CourseImport<'_>,
     ) -> Result<(), ImportError> {
-        self.register_inner(engine, id, import, CourseFeatures::default(), true)
+        self.register_inner(
+            engine,
+            id,
+            import,
+            CourseFeatures::default(),
+            true,
+            &TileBehaviors::new(),
+        )
+    }
+
+    /// Override behaviors by source tile ID for a caller-authored archive.
+    pub fn register_with_tile_behaviors(
+        &self,
+        engine: &mut NativeEngine,
+        id: CourseId,
+        import: CourseImport<'_>,
+        behaviors: &TileBehaviors,
+    ) -> Result<(), ImportError> {
+        self.register_inner(
+            engine,
+            id,
+            import,
+            CourseFeatures::default(),
+            false,
+            behaviors,
+        )
     }
 
     fn register_inner(
@@ -105,7 +130,13 @@ impl CourseArchive {
         import: CourseImport<'_>,
         features: CourseFeatures,
         show_unmapped_markers: bool,
+        behaviors: &TileBehaviors,
     ) -> Result<(), ImportError> {
+        if behaviors.keys().any(|id| *id >= 1024) {
+            return Err(ImportError::Stage(
+                "tile behavior ID exceeds four tileset slots",
+            ));
+        }
         features.validate().map_err(ImportError::Stage)?;
         let mut file = self
             .0
@@ -204,11 +235,12 @@ impl CourseArchive {
                 ));
             }
         }
-        let grid = if let Some(window) = window {
-            CollisionGrid::from_layer_in(collision, import.tilesets, window)
+        let mut grid = if let Some(window) = window {
+            CollisionGrid::with_window(window)
         } else {
-            CollisionGrid::from_layer(collision, import.tilesets, width, height)
+            CollisionGrid::new(width, height)
         };
+        grid.apply_layer(collision, import.tilesets, behaviors);
         if !grid.contains(usize::from(start.x), usize::from(start.y)) {
             return Err(ImportError::Stage("entry is outside the collision extent"));
         }
@@ -330,6 +362,9 @@ pub(crate) fn geometry(course: &CourseSpec, collision_layer: usize) -> Vec<Quad>
                         (TileKind::Question, _) => TileVisual::Question,
                         (TileKind::Coin, _) => TileVisual::Coin,
                         (TileKind::Damage, _) => TileVisual::Hazard,
+                        (TileKind::Pipe, _) => TileVisual::Conduit,
+                        (TileKind::Ice, _) => TileVisual::Ice,
+                        (TileKind::Water, _) => TileVisual::Water,
                         (TileKind::Empty, _) => continue,
                     };
                     quads.push(quad(
