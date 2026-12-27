@@ -135,8 +135,12 @@ pub unsafe fn check_any_player_slot_e0_80a20770() -> u32 {
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a207e0_FUN_80a207e0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
+/// - observed: `lfs f1,0x0(r4)` / `lfs f2,0x4(r4)`; `r3` is never read (the caller
+///   at `0x80A2097C` passes the actor there).
+///
 /// # Arguments
-/// * `delta` - two consecutive big-endian `f32` values; only the first two
+/// * `_this` - unused receiver (`r3`).
+/// * `delta` - two consecutive big-endian `f32` values (`r4`); only the first two
 ///   words are read.
 ///
 /// # Returns
@@ -152,7 +156,7 @@ pub unsafe fn check_any_player_slot_e0_80a20770() -> u32 {
 /// # Confidence
 /// high - the two reads, the `double` ABI and the `short` truncation are
 /// literal.
-pub unsafe fn compute_delta_angle_80a207e0(delta: usize) -> i32 {
+pub unsafe fn compute_delta_angle_80a207e0(_this: usize, delta: usize) -> i32 {
     let x = ActUnk80a20130Delta::at(delta).unk_0() as f64;
     let y = DaEnBlockHatenaPlayerDelta::at(delta).unk_4() as f64;
     (call2_f64_f64(FN_801611C0, x, y) as u16 as i16) as i32
@@ -529,7 +533,7 @@ pub unsafe fn play_proximity_sound_80a20900(this: usize) {
                     BlockSoundQuery::at(base).set_unk_c(py);
                     BlockSoundQuery::at(base).set_unk_10(DBaseActor::at(player).pos().z().to_bits());
 
-                    let angle = crate::platform::in_frame(crate::platform::rel(0x80A2_07E0u32), || compute_delta_angle_80a207e0(base)) as i16;
+                    let angle = crate::platform::in_frame(crate::platform::rel(0x80A2_07E0u32), || compute_delta_angle_80a207e0(this, base)) as i16;
                     if crate::platform::in_frame(crate::platform::rel(0x80A2_0810u32), || check_radius_exceeds_vector_80a20810(this, limit, rec.as_ptr() as *const f32, angle)) {
                         let squared =
                             read_f32(base) * read_f32(base) + BlockSoundQuery::at(base).unk_4() * BlockSoundQuery::at(base).unk_4();

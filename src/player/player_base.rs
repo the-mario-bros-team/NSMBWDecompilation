@@ -1105,8 +1105,12 @@ pub unsafe fn da_pl_base_set_brake_smoke_effect(player: usize, param_2: u32) {
 /// - Symbol: `daPlBase_c::fadeOutTurnEffect()`
 /// - Evidence: `work/ghidra/main-gb/export/8004d210_FUN_8004d210.c`
 ///
+/// - observed: `lwzu r12,0x494(r3)` makes `r3` the interface; `r4` is never
+///   written, so the slot `+0x14` call gets the incoming `r4` untouched.
+///
 /// # Arguments
 /// - `player`: object owning the interface at `+0x494`.
+/// - `arg4`: the incoming `r4`, passed on to the virtual call.
 ///
 /// # Returns
 /// Nothing.
@@ -1118,12 +1122,12 @@ pub unsafe fn da_pl_base_set_brake_smoke_effect(player: usize, param_2: u32) {
 /// `player + 0x494` must hold a live interface whose vtable has slot `+0x14`.
 ///
 /// # Confidence
-/// medium - the latch and vtable slot are explicit; the argument of the
-/// argument-less virtual call is supplied as the interface object itself.
-pub unsafe fn da_pl_base_fade_out_turn_effect(player: usize) {
+/// medium - the latch and vtable slot are explicit; the base slot
+/// (`0x802D7CE0`, table `0x803507B8`) does not read `r4`.
+pub unsafe fn da_pl_base_fade_out_turn_effect(player: usize, arg4: u32) {
     if DaPlBase::at(player as usize).unk_5ac() == 1 {
         let interface = player + 0x494;
-        call_interface_slot(interface, 0x14, interface as u32);
+        call_interface_slot(interface, 0x14, arg4);
         DaPlBase::at(player as usize).set_unk_5ac(0);
     }
 }
@@ -1781,7 +1785,8 @@ pub unsafe fn da_pl_base_set_turn_smoke_effect(player: usize) {
         && !(crate::game::layouts::DaPlBase::at(player as usize).unk_1138() - 4.0
             <= DBaseActor::at(player).pos().y())
     {
-        da_pl_base_fade_out_turn_effect(player);
+        // observed 0x8004D124: `r4` is whatever `0x800D5790` left; the slot does not read it.
+        da_pl_base_fade_out_turn_effect(player, 0);
         return;
     }
     // observed 0x8004D12C `stfs f1,0x18(r1)`: in state 5 the effect's height is `+0x1138`

@@ -107828,7 +107828,7 @@ unsafe fn n_80a207e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::objects::blocks::block_hatena_player::compute_delta_angle_80a207e0(gprs[3] as usize) as u32
+        nsmbw::objects::blocks::block_hatena_player::compute_delta_angle_80a207e0(gprs[3] as usize, gprs[4] as usize) as u32
     })
 }
 
@@ -137419,7 +137419,7 @@ unsafe fn n_80aec4e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::objects::lifts::rail_poly_child::rebuild_rail_poly_child_records_80aec4e0(gprs[3] as usize);
+        nsmbw::objects::lifts::rail_poly_child::rebuild_rail_poly_child_records_80aec4e0(gprs[4] as usize);
         0
     })
 }
@@ -137709,7 +137709,7 @@ unsafe fn n_80aeefa0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::objects::lifts::rail_poly::rebuild_rail_poly_records_80aeefa0(gprs[3] as usize);
+        nsmbw::objects::lifts::rail_poly::rebuild_rail_poly_records_80aeefa0(gprs[4] as usize);
         0
     })
 }
@@ -150523,7 +150523,7 @@ unsafe fn n_8004d210(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::player::player_base::da_pl_base_fade_out_turn_effect(gprs[3] as usize);
+        nsmbw::player::player_base::da_pl_base_fade_out_turn_effect(gprs[3] as usize, gprs[4] as u32);
         0
     })
 }
@@ -160503,7 +160503,7 @@ unsafe fn n_80078830(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::stage::bg::d_bg_d_bg_get_scrl_area_data_p(gprs[3] as u32) as u32
+        nsmbw::stage::bg::d_bg_d_bg_get_scrl_area_data_p(gprs[4] as u32) as u32
     })
 }
 
