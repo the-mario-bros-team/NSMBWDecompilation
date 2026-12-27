@@ -8,6 +8,8 @@ native-nsmbw --headless-demo --ticks N [--out-png PATH] [--out-wav PATH]
 native-nsmbw --course-arc PATH --ticks N [--goal X,Y,W,H] [--actor-profiles PATH] [--actor-rules PATH]
             [--tileset SLOT PATH] [--course-file N] [--entrance N] [--save-in PATH] [--area-links PATH]
 native-nsmbw --audit-course-actors PATH [--actor-profiles PATH] [--actor-rules PATH] [--summary-json PATH]
+native-nsmbw --author-course OUTPUT [--blueprint-source PATH] [--ticks N] [--inputs SCRIPT]
+native-nsmbw --validate-authored-course PATH [--ticks N] [--inputs SCRIPT]
 native-nsmbw --audit-retail GAME-DIR [--ticks N]
 native-nsmbw --play-retail-course GAME-DIR STAGE [--ticks N]
 native-nsmbw --validate-pack PATH [--tileset SLOT PATH] [--actor-profiles PATH] [--actor-rules PATH]
@@ -39,6 +41,8 @@ pub(super) enum Mode {
     ValidatePack,
     AuditRetail,
     RetailCourse,
+    AuthorCourse,
+    ValidateCourse,
     Campaign,
     FullSuite,
     Benchmark,
@@ -63,6 +67,8 @@ pub(super) struct Options {
     pub script_path: Option<PathBuf>,
     pub archive: Option<ArchiveOptions>,
     pub actor_audit: Option<PathBuf>,
+    pub blueprint: Option<PathBuf>,
+    pub blueprint_source: Option<PathBuf>,
     pub extraction: Option<native_runtime::disc::DiscLayout>,
     pub actor_rules: Option<PathBuf>,
     pub actor_profiles: Option<PathBuf>,
@@ -105,6 +111,7 @@ pub(super) fn parse(mut args: impl Iterator<Item = OsString>) -> Result<Option<O
     let (mut area_links, mut seed) = (None, None);
     let mut tilesets = [None, None, None, None];
     let mut extraction = None;
+    let (mut blueprint, mut blueprint_source) = (None, None);
     while let Some(arg) = args.next() {
         let flag = arg.to_str().ok_or("option name must be valid UTF-8")?;
         let mut value = || args.next().ok_or_else(|| format!("{flag} needs a value"));
@@ -141,6 +148,19 @@ pub(super) fn parse(mut args: impl Iterator<Item = OsString>) -> Result<Option<O
                 once(&mut mode, Mode::ValidatePack, flag)?;
                 archive = Some(PathBuf::from(value()?));
             }
+            "--author-course" | "--validate-authored-course" => {
+                once(
+                    &mut mode,
+                    if flag == "--author-course" {
+                        Mode::AuthorCourse
+                    } else {
+                        Mode::ValidateCourse
+                    },
+                    flag,
+                )?;
+                blueprint = Some(PathBuf::from(value()?));
+            }
+            "--blueprint-source" => once(&mut blueprint_source, PathBuf::from(value()?), flag)?,
             "--audit-retail" | "--play-retail-course" => {
                 let play = flag == "--play-retail-course";
                 once(
@@ -298,6 +318,9 @@ pub(super) fn parse(mut args: impl Iterator<Item = OsString>) -> Result<Option<O
             "challenge modifiers require a playable course, campaign soak, or boss rush".into(),
         );
     }
+    if blueprint_source.is_some() && mode != Mode::AuthorCourse {
+        return Err("--blueprint-source requires --author-course".into());
+    }
     if mode == Mode::FullSuite {
         if inputs.is_some() || script_path.is_some() {
             return Err("full suite uses its built-in controls or a recorded replay".into());
@@ -385,6 +408,28 @@ pub(super) fn parse(mut args: impl Iterator<Item = OsString>) -> Result<Option<O
             Some(demo_ticks.ok_or("headless mode requires --ticks")?)
         }
         Mode::RetailCourse if play_replay.is_none() => demo_ticks.or(Some(180)),
+        Mode::AuthorCourse | Mode::ValidateCourse => {
+            if players.is_some()
+                || save_slot.is_some()
+                || script_path.is_some()
+                || record_replay.is_some()
+                || play_replay.is_some()
+                || verify_determinism
+                || seed.is_some()
+                || png.is_some()
+                || ppm.is_some()
+                || wav.is_some()
+                || save_out.is_some()
+                || width.is_some()
+                || height.is_some()
+                || speedrun
+                || palette.is_some()
+                || sound_captions
+            {
+                return Err("course blueprints accept a source, tick budget, compact inputs, and JSON output".into());
+            }
+            demo_ticks.or(Some(120))
+        }
         Mode::AuditRetail => {
             if players.is_some()
                 || save_slot.is_some()
@@ -491,6 +536,8 @@ pub(super) fn parse(mut args: impl Iterator<Item = OsString>) -> Result<Option<O
             || actor_profiles.as_ref() == Some(*path)
             || actor_audit.as_ref() == Some(*path)
             || ghost_replay.as_ref() == Some(*path)
+            || blueprint.as_ref() == Some(*path)
+            || blueprint_source.as_ref() == Some(*path)
             || archive
                 .as_ref()
                 .is_some_and(|archive| &archive.path == *path)
@@ -517,6 +564,8 @@ pub(super) fn parse(mut args: impl Iterator<Item = OsString>) -> Result<Option<O
         script_path,
         archive,
         actor_audit,
+        blueprint,
+        blueprint_source,
         extraction,
         actor_rules,
         actor_profiles,

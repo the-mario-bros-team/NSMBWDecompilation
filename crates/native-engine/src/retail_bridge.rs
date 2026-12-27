@@ -67,6 +67,77 @@ impl CourseArchive {
         &self.0.files
     }
 
+    /// Secondary files can be entered by a connection from another file,
+    /// even when their nominal start is not a local spawn. For a standalone
+    /// preview, use a recorded inbound entrance and keep the actual archive
+    /// topology and bytes untouched.
+    pub fn arrival_preview(&self, number: u8) -> Result<Option<Self>, ImportError> {
+        let file = self
+            .files()
+            .iter()
+            .find(|file| file.number == number)
+            .ok_or(ImportError::Stage("course file is missing"))?;
+        let start = file.course.settings.start_entrance;
+        let valid = |entry: &&game_files::course::Entrance| {
+            file.course.areas.iter().any(|zone| zone.id == entry.area)
+        };
+        if file
+            .course
+            .entrances
+            .iter()
+            .filter(valid)
+            .any(|entry| entry.id == start && entry.dest_file == 0)
+        {
+            return Ok(None);
+        }
+        let inbound = self
+            .files()
+            .iter()
+            .filter(|other| other.number != number)
+            .flat_map(|other| &other.course.entrances)
+            .filter(|entry| entry.dest_file == number)
+            .map(|entry| {
+                if entry.dest_entrance == u8::MAX {
+                    start
+                } else {
+                    entry.dest_entrance
+                }
+            })
+            .find_map(|id| {
+                file.course
+                    .entrances
+                    .iter()
+                    .filter(valid)
+                    .find(|entry| entry.id == id)
+            });
+        let chosen = inbound
+            .or_else(|| {
+                file.course
+                    .entrances
+                    .iter()
+                    .filter(valid)
+                    .find(|entry| entry.dest_file == 0)
+            })
+            .or_else(|| file.course.entrances.iter().find(valid))
+            .ok_or(ImportError::Stage(
+                "course file has no recorded arrival in a zone",
+            ))?;
+        let mut preview = file.clone();
+        preview.course.settings.start_entrance = chosen.id;
+        let arrival = preview
+            .course
+            .entrances
+            .iter_mut()
+            .find(|entry| entry.id == chosen.id)
+            .ok_or(ImportError::Stage("preview entrance is missing"))?;
+        arrival.dest_file = 0;
+        arrival.dest_entrance = u8::MAX;
+        Ok(Some(Self(Stage {
+            files: vec![preview],
+            other: Vec::new(),
+        })))
+    }
+
     pub fn register(
         &self,
         engine: &mut NativeEngine,

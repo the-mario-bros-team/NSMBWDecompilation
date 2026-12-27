@@ -70,13 +70,24 @@ impl Census {
                     .map(|section| section.routes.len())
                     .sum::<usize>()
             });
+        let worlds = routes
+            .as_ref()
+            .ok()
+            .and_then(Option::as_ref)
+            .map(|sections| {
+                sections
+                    .iter()
+                    .filter_map(|section| section.name.as_bytes().get(1).copied())
+                    .collect::<BTreeSet<_>>()
+                    .len()
+            });
         let sound = disc.sound_count();
         let number = |value: Option<usize>| value.map_or_else(|| "null".into(), |v| v.to_string());
         format!(
-            "\"archives\":{},\"unreadable_archives\":{},\"course_files\":{},\"zones\":{},\"entrances\":{},\"actors\":{},\"actors_bound\":{},\"scenery_zones\":{},\"tile_objects\":{},\"zone_bgm_ids\":{:?},\"map_routes\":{},\"sound_cue_ids\":{},\"metadata_errors\":{}",
+            "\"archives\":{},\"unreadable_archives\":{},\"course_files\":{},\"zones\":{},\"entrances\":{},\"actors\":{},\"actors_bound\":{},\"scenery_zones\":{},\"tile_objects\":{},\"zone_bgm_ids\":{:?},\"map_routes\":{},\"world_maps\":{},\"sound_cue_ids\":{},\"metadata_errors\":{}",
             self.archives, self.unreadable, self.files, self.zones, self.entrances, self.actors,
             self.bound, self.scenery, self.tile_objects, self.bgm.iter().copied().collect::<Vec<_>>(),
-            number(route_count), number(sound.as_ref().ok().copied().flatten()),
+            number(route_count), number(worlds), number(sound.as_ref().ok().copied().flatten()),
             u8::from(routes.is_err()) + u8::from(sound.is_err()),
         )
     }
@@ -104,6 +115,8 @@ pub(super) fn audit(args: &Options) -> Result<String, Box<dyn Error>> {
     };
     let mut pixels = Framebuffer::new(Resolution::R640x360);
     let (mut simulated, mut failed, mut stepped) = (0usize, 0usize, 0usize);
+    let mut archive_successes = 0;
+    let mut previews = 0;
     for name in names {
         let attempt = || {
             let path = disc.stage_path(&name).ok()?;
@@ -114,6 +127,7 @@ pub(super) fn audit(args: &Options) -> Result<String, Box<dyn Error>> {
             summary.unreadable += 1;
             continue;
         };
+        let rejected_before = failed;
         for course in archive.files() {
             summary.add(course, &bindings);
             let entry = ArchiveOptions {
@@ -126,7 +140,21 @@ pub(super) fn audit(args: &Options) -> Result<String, Box<dyn Error>> {
                 area_links: None,
                 extraction: Some(disc.clone()),
             };
-            match authored::boot_archive(&archive, &entry, None, 1, bindings.clone()) {
+            let preview = match archive.arrival_preview(course.number) {
+                Ok(value) => value,
+                Err(_) => {
+                    failed += 1;
+                    continue;
+                }
+            };
+            previews += usize::from(preview.is_some());
+            match authored::boot_archive(
+                preview.as_ref().unwrap_or(&archive),
+                &entry,
+                None,
+                1,
+                bindings.clone(),
+            ) {
                 Ok(mut engine) => {
                     let mut complete = true;
                     for _ in 0..ticks {
@@ -150,8 +178,11 @@ pub(super) fn audit(args: &Options) -> Result<String, Box<dyn Error>> {
                 Err(_) => failed += 1,
             }
         }
+        if failed == rejected_before {
+            archive_successes += 1;
+        }
     }
-    Ok(format!("{{\"mode\":\"audit-retail\",{},\"course_files_simulated\":{simulated},\"course_files_rejected\":{failed},\"ticks_stepped\":{stepped},\"stereo_pcm_frames\":{},\"panics\":0}}",
+    Ok(format!("{{\"mode\":\"audit-retail\",{},\"archives_simulated\":{archive_successes},\"arrival_previews\":{previews},\"course_files_simulated\":{simulated},\"course_files_rejected\":{failed},\"ticks_stepped\":{stepped},\"stereo_pcm_frames\":{},\"panics\":0}}",
         summary.summary(disc), stepped as u128 * SAMPLES_PER_TICK as u128))
 }
 

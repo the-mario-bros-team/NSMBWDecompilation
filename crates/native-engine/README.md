@@ -49,9 +49,33 @@ Create a `rollback::NativeRollback` from an active two- to four-seat stage. Subm
 
 A complete profile shows five badges for the finale, course clears, regular coins, bonus coins, and all exits. Five stars shine when the profile has never used assistance. The versioned native save archive preserves the distinction between an offered guide and an activated guide. Legacy saves without that distinction are interpreted conservatively.
 
+## Native authored courses
+
+Run `--author-course OUTPUT --blueprint-source SOURCE` to build a native course image, or omit the source path to enter the same commands on standard input. The builder encodes the course, reloads it, and compares both simulations. `--validate-authored-course PATH` repeats the round-trip check on a saved image. Set `--ticks` and `--inputs` to exercise transitions between areas.
+
+An authoring line starts with `course WIDTH HEIGHT SECONDS`, then defines the zones, entries, tiles, actors, links, and the goal. Zone bounds, goal bounds, and link triggers are in world units. Tiles, entrances, and actors use grid cells.
+
+```text
+course 32 16 90
+zone 1 0 0 256 256
+zone 2 256 0 256 256
+entry 1 1 3 2
+entry 2 2 17 2
+start 1
+link door 1 2 26 0 64 110
+goal 420 0 40 140
+tile 0 0 solid right
+actor 2 patrol 18 2
+modifiers 2 1 0.5 0.7 80
+```
+
+The modifiers row takes zone, wind, conveyor, retained quicksand momentum, and spotlight radius. Use a dash for an optional modifier. The native authoring format uses the same actor rules and simulation as the engine.
+
+Four-seat speedrun HUDs show each player's arrival split or their co-op status. Arena telegraphs show remaining phase ticks and numeric health. `Keybinds::assign` validates collisions across a shared keyboard and separately addressed controllers. Register a `ZoneAcoustics` preset per area to fade its reverb, music low-pass, and effects-triggered music ducking without resetting the music cursor.
+
 ## User-supplied extraction compatibility
 
-`--audit-retail GAME-DIR [--ticks N]` scans the extraction's Stage archives, optionally uses typed world-map routes and the sound archive's cue table for metadata counts, and exercises each course file whose default entrance and collision objects the native importer can load. The audit defaults to one tick per file and reports parsed, rejected and simulated files separately. The input may be the extraction root or its files directory.
+`--audit-retail GAME-DIR [--ticks N]` scans the extraction's Stage archives, optionally uses typed world-map routes and the sound archive's cue table for metadata counts, and exercises each course file whose default entrance and collision objects the native importer can load. The audit defaults to one tick per file and reports parsed, rejected and simulated files separately. Secondary course files can be previewed at their recorded inbound entrances when their default entry leads elsewhere. The summary counts preview entries and distinct route-table worlds. The input may be the extraction root or its files directory.
 
 `--play-retail-course GAME-DIR STAGE` runs one supplied archive through the existing native adapter and accepts the normal deterministic replay and export options. It resolves collision tilesets inside the extraction. Supply `--actor-profiles` and `--actor-rules` to attach authored behaviors. Unbound placements remain markers. Route and sound tables are counted as metadata, and the playback uses the native adapter's original cue effects.
 

@@ -659,3 +659,113 @@ fn challenge_switches_do_not_silently_change_benchmarks() {
         "challenge modifiers require",
     );
 }
+
+const BLUEPRINT_SOURCE: &str = "course 32 16 60\nzone 1 0 0 256 256\nzone 2 256 0 256 256\nentry 1 1 3 2\nentry 2 2 17 2\nstart 1\nlink door 1 2 26 0 64 110\ngoal 420 0 40 140\nmodifiers 2 1 0.5 0.5 80\nactor 2 patrol 18 2\n";
+
+#[test]
+fn cli_blueprint_constructs_reloads_and_steps_two_areas() {
+    let tmp = Scratch::new();
+    let source = tmp.path("authored.txt");
+    let out = tmp.path("authored.ncrs");
+    fs::write(&source, BLUEPRINT_SOURCE).unwrap();
+    let authored = stdout(run(&[
+        "--author-course",
+        path(&out),
+        "--blueprint-source",
+        path(&source),
+        "--ticks",
+        "6",
+        "--inputs",
+        "irrrrr",
+    ]));
+    assert_eq!(field(&authored, "zones_visited"), "2");
+    assert_eq!(field(&authored, "digest_verified"), "true");
+    let loaded = stdout(run(&[
+        "--validate-authored-course",
+        path(&out),
+        "--ticks",
+        "6",
+        "--inputs",
+        "irrrrr",
+    ]));
+    assert_eq!(
+        field(&loaded, "state_digest"),
+        field(&authored, "state_digest")
+    );
+}
+
+#[test]
+fn cli_blueprint_accepts_incremental_commands_from_stdin() {
+    use std::{io::Write, process::Stdio};
+    let tmp = Scratch::new();
+    let output = tmp.path("stdin.ncrs");
+    let mut child = Command::new(env!("CARGO_BIN_EXE_native-nsmbw"))
+        .args(["--author-course", path(&output), "--ticks", "2"])
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+    child
+        .stdin
+        .take()
+        .unwrap()
+        .write_all(BLUEPRINT_SOURCE.as_bytes())
+        .unwrap();
+    let result = stdout(child.wait_with_output().unwrap());
+    assert_eq!(field(&result, "actors"), "1");
+    assert!(fs::read(&output).unwrap().starts_with(b"NCRS"));
+}
+
+#[test]
+fn cli_blueprint_does_not_write_after_an_invalid_line() {
+    let tmp = Scratch::new();
+    let source = tmp.path("broken.txt");
+    let output = tmp.path("broken.ncrs");
+    fs::write(&source, "course 32 12 90\nactor 7 potato 2 3").unwrap();
+    rejection(
+        &[
+            "--author-course",
+            path(&output),
+            "--blueprint-source",
+            path(&source),
+        ],
+        "course source line 2: unknown actor behavior",
+    );
+    assert!(!output.exists());
+}
+
+#[test]
+fn cli_blueprint_checks_the_binary_payload_before_simulation() {
+    let tmp = Scratch::new();
+    let forged = tmp.path("forged.ncrs");
+    let mut bytes = native_runtime::blueprint::Blueprint::compile(BLUEPRINT_SOURCE)
+        .unwrap()
+        .to_bytes()
+        .unwrap();
+    bytes[10] ^= 1;
+    fs::write(&forged, bytes).unwrap();
+    rejection(
+        &["--validate-authored-course", path(&forged)],
+        "course image checksum mismatch",
+    );
+}
+
+#[test]
+fn cli_blueprint_does_not_overwrite_existing_outputs() {
+    let tmp = Scratch::new();
+    let script = tmp.path("course.txt");
+    let out = tmp.path("course.ncrs");
+    fs::write(&script, BLUEPRINT_SOURCE).unwrap();
+    fs::write(&out, b"previous").unwrap();
+    let result = run(&[
+        "--author-course",
+        path(&out),
+        "--blueprint-source",
+        path(&script),
+        "--ticks",
+        "2",
+    ]);
+    assert!(!result.status.success());
+    assert_eq!(fs::read(out).unwrap(), b"previous");
+}

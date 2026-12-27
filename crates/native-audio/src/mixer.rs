@@ -180,6 +180,30 @@ pub enum RoomReverb {
     HauntedRoom,
 }
 
+/// Mix targets for a zone, expressed in Q15 so snapshots remain bit-exact.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ZoneAcoustics {
+    pub room: RoomReverb,
+    pub low_pass_q15: u16,
+    pub duck_q15: u16,
+}
+
+impl ZoneAcoustics {
+    pub const fn for_room(room: RoomReverb) -> Self {
+        let (low_pass_q15, duck_q15) = match room {
+            RoomReverb::Dry => (0, 32768),
+            RoomReverb::Cavern => (12288, 24576),
+            RoomReverb::StoneHall => (8192, 28672),
+            RoomReverb::HauntedRoom => (20480, 20480),
+        };
+        Self {
+            room,
+            low_pass_q15,
+            duck_q15,
+        }
+    }
+}
+
 #[derive(Clone)]
 struct Echo {
     ring: Vec<[i64; 2]>,
@@ -249,6 +273,10 @@ pub struct NativeAudioMixer {
     effects_muted: bool,
     room: RoomReverb,
     echo: Option<Echo>,
+    previous_echo: Option<Echo>,
+    room_blend: Ramp,
+    zone_low_pass: Ramp,
+    zone_duck: Ramp,
 }
 
 /// Opaque in-process snapshot. Sample data is shared and playback state is owned.
@@ -305,6 +333,22 @@ impl NativeAudioMixer {
             effects_muted: false,
             room: RoomReverb::Dry,
             echo: None,
+            previous_echo: None,
+            room_blend: Ramp {
+                current: 32768,
+                target: 32768,
+                left: 0,
+            },
+            zone_low_pass: Ramp {
+                current: 0,
+                target: 0,
+                left: 0,
+            },
+            zone_duck: Ramp {
+                current: 32768,
+                target: 32768,
+                left: 0,
+            },
             master: Ramp {
                 current: 32768,
                 target: 32768,
@@ -380,7 +424,27 @@ impl NativeAudioMixer {
     pub fn set_room(&mut self, room: RoomReverb) {
         if self.room != room {
             self.echo = Echo::new(room, self.rate);
+            self.previous_echo = None;
+            self.room_blend.set(32768, 0);
             self.room = room;
+        }
+    }
+
+    pub fn set_zone_acoustics(&mut self, zone: ZoneAcoustics, frames: u32) {
+        if self.room != zone.room {
+            self.previous_echo = if frames == 0 { None } else { self.echo.take() };
+            self.echo = Echo::new(zone.room, self.rate);
+            self.room = zone.room;
+            self.room_blend.set(0, 0);
+            self.room_blend.set(32768, frames);
+        }
+        let low_pass = i32::from(zone.low_pass_q15.min(32768));
+        if self.zone_low_pass.target != low_pass {
+            self.zone_low_pass.set(low_pass, frames);
+        }
+        let duck = i32::from(zone.duck_q15.min(32768));
+        if self.zone_duck.target != duck {
+            self.zone_duck.set(duck, frames);
         }
     }
 
@@ -604,8 +668,9 @@ impl NativeAudioMixer {
                     .voices
                     .iter()
                     .any(|voice| !voice.muted && voice.gains != (0, 0) && voice.has_audio());
+            let zone_duck = self.zone_duck.step();
             let duck_target = if sfx_active {
-                i32::from(self.duck_target_q15)
+                i32::from(self.duck_target_q15) * zone_duck / 32768
             } else {
                 32768
             };
@@ -660,7 +725,16 @@ impl NativeAudioMixer {
                     *sum = (*sum * (32768 - priority) + sample * priority) / 32768;
                 }
             }
-            filter_music(&mut sum, &mut self.filtered, self.music.underwater);
+            let tone = self.zone_low_pass.step();
+            if self.music.underwater || tone == 0 {
+                filter_music(&mut sum, &mut self.filtered, self.music.underwater);
+            } else {
+                let dry = sum;
+                filter_music(&mut sum, &mut self.filtered, true);
+                for (wet, raw) in sum.iter_mut().zip(dry) {
+                    *wet = raw + (*wet - raw) * i64::from(tone) / 32768;
+                }
+            }
             let mut effects = [0_i64; 2];
             let mut i = 0;
             while i < self.voices.len() {
@@ -676,8 +750,21 @@ impl NativeAudioMixer {
                     self.voices.swap_remove(i);
                 }
             }
+            let mut previous = effects;
             if let Some(echo) = &mut self.echo {
                 echo.mix(&mut effects);
+            }
+            if self.room_blend.left != 0 {
+                if let Some(echo) = &mut self.previous_echo {
+                    echo.mix(&mut previous);
+                }
+                let blend = i64::from(self.room_blend.step());
+                for (current, old) in effects.iter_mut().zip(previous) {
+                    *current = old + (*current - old) * blend / 32768;
+                }
+                if self.room_blend.left == 0 {
+                    self.previous_echo = None;
+                }
             }
             for (sum, effects) in sum.iter_mut().zip(effects) {
                 *sum = *sum * music_gain / 32768 + effects * effects_gain / 32768;

@@ -1790,3 +1790,32 @@ fn retail_audit_reports_bad_optional_metadata_and_still_checks_courses() {
     assert_eq!(field(&report, "metadata_errors"), "1");
     assert_eq!(field(&report, "course_files_simulated"), "1");
 }
+
+#[test]
+fn extraction_audit_previews_secondary_files_at_recorded_inbound_entrances() {
+    let tmp = Scratch::new();
+    local_extraction(&tmp);
+    let mut first = stage_bytes();
+    let entrance_at = be32(&first, 6 * 8) as usize;
+    first[entrance_at + 49] = 2;
+    first[entrance_at + 50] = 2;
+    let mut second = stage_bytes();
+    let settings_at = be32(&second, 8) as usize;
+    second[settings_at + 16] = 99;
+    let entry = be32(&second, 6 * 8) as usize;
+    second[entry + 29] = 1;
+    let path = tmp.path("files/Stage/01-01.arc");
+    let data = pack(&[("course", &[("course1.bin", first), ("course2.bin", second)])]);
+    fs::write(&path, &data).unwrap();
+    let report = stdout(run(&[
+        "--audit-retail",
+        super::path(&tmp.0),
+        "--ticks",
+        "2",
+    ]));
+    assert_eq!(field(&report, "arrival_previews"), "1");
+    assert_eq!(field(&report, "archives_simulated"), "1");
+    assert_eq!(field(&report, "course_files_simulated"), "2");
+    assert_eq!(field(&report, "ticks_stepped"), "4");
+    assert!(fs::read(&path).unwrap() == data);
+}

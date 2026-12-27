@@ -26,6 +26,15 @@ pub(super) fn boot(
         fs::read(&options.path)?
     };
     let archive = CourseArchive::parse(bytes)?;
+    if options.extraction.is_some() && options.entrance.is_none() {
+        let number = options
+            .file
+            .or_else(|| archive.files().iter().map(|file| file.number).min())
+            .ok_or("course file is missing")?;
+        if let Some(preview) = archive.arrival_preview(number)? {
+            return boot_archive(&preview, options, slot, players, bindings);
+        }
+    }
     boot_archive(&archive, options, slot, players, bindings)
 }
 

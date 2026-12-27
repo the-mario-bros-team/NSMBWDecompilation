@@ -146,8 +146,10 @@ struct EngineState {
     opened_star_road: u8,
     map_routes: Vec<native_runtime::world::UnlockEdge>,
     room_audio: BTreeMap<(CourseId, u8), RoomReverb>,
+    acoustic_zones: BTreeMap<(CourseId, u8), native_audio::ZoneAcoustics>,
     demo: Option<(Arc<native_runtime::party_replay::PartyReplay>, u32)>,
     speedrun: Option<native_runtime::speedrun::RaceClock>,
+    split_arrivals: [Option<u64>; 4],
     ghost: Option<Arc<ghost::Ghost>>,
     hint_movies: BTreeMap<u8, Arc<native_runtime::party_replay::PartyReplay>>,
     captions: Option<native_ui::accessibility::CaptionQueue>,
@@ -239,8 +241,10 @@ impl NativeEngine {
                 opened_star_road: 0,
                 map_routes: Vec::new(),
                 room_audio: BTreeMap::new(),
+                acoustic_zones: BTreeMap::new(),
                 demo: None,
                 speedrun: None,
+                split_arrivals: [None; 4],
                 ghost: None,
                 hint_movies: BTreeMap::new(),
                 captions: None,
@@ -557,6 +561,17 @@ impl NativeEngine {
 
     pub fn set_invincibility_music(&mut self, enabled: bool) {
         self.state.priority_music = enabled;
+    }
+
+    pub fn register_acoustic_zone(
+        &mut self,
+        course: CourseId,
+        area: u8,
+        profile: native_audio::ZoneAcoustics,
+    ) -> Result<(), EngineError> {
+        self.register_room_audio(course, area, profile.room)?;
+        self.state.acoustic_zones.insert((course, area), profile);
+        Ok(())
     }
 
     pub fn register_room_audio(
@@ -956,14 +971,26 @@ impl NativeEngine {
                     || self.state.star_music_frames != 0
                     || self.session.authored_shield_active()),
         });
-        let room = self
+        let zone = self
             .session
             .active_stage()
             .zip(self.state.selected)
-            .and_then(|(stage, course)| self.state.room_audio.get(&(course, stage.current_area())))
+            .map(|(stage, course)| (course, stage.current_area()));
+        let room = zone
+            .and_then(|key| self.state.room_audio.get(&key))
             .copied()
             .unwrap_or_default();
-        self.state.mixer.set_room(room);
+        if self.state.acoustic_zones.is_empty() {
+            self.state.mixer.set_room(room);
+        } else {
+            let profile = zone
+                .and_then(|key| self.state.acoustic_zones.get(&key))
+                .copied()
+                .unwrap_or_else(|| native_audio::ZoneAcoustics::for_room(room));
+            self.state
+                .mixer
+                .set_zone_acoustics(profile, SAMPLES_PER_TICK as u32 * 6);
+        }
         self.state.mixer.set_paused(paused);
         let mut pcm = [[0, 0]; SAMPLES_PER_TICK];
         self.state.mixer.mix(&mut pcm);
@@ -1279,6 +1306,7 @@ impl NativeEngine {
             player.position = spec.spawn;
         }
         self.state.star_mask = 0;
+        self.state.split_arrivals = [None; 4];
         self.state.opened_star_road = 0;
         self.state.last_gift = None;
         self.state.star_music_frames = 0;
@@ -1470,6 +1498,27 @@ impl NativeEngine {
             } else {
                 secret || normal
             };
+            if arena_cleared && !competitive {
+                if let Some(split) = self
+                    .state
+                    .speedrun
+                    .as_ref()
+                    .and_then(|clock| clock.current())
+                {
+                    for (index, player) in self.session.players.iter().enumerate() {
+                        if active_players[index]
+                            && (contains(spec.normal_goal, player.position)
+                                || spec
+                                    .secret_goal
+                                    .is_some_and(|goal| contains(goal, player.position))
+                                || player.goal_capture)
+                        {
+                            self.state.split_arrivals[index]
+                                .get_or_insert(split.course_ticks.saturating_add(1));
+                        }
+                    }
+                }
+            }
             if arena_cleared && cleared {
                 if competitive {
                     finish_match = true;

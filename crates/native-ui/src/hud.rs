@@ -394,6 +394,80 @@ impl HudRenderer {
         frame
     }
 
+    pub fn party_splits(status: [PartyStatus; 4], arrivals: [Option<u64>; 4]) -> UiFrame {
+        let mut frame = UiFrame::default();
+        for (seat, (status, arrival)) in status.into_iter().zip(arrivals).enumerate() {
+            let text = if let Some(tick) = arrival {
+                format!(
+                    "P{}  {:02}:{:02}.{:02}",
+                    seat + 1,
+                    tick / 3600,
+                    tick / 60 % 60,
+                    (tick % 60) * 100 / 60
+                )
+            } else if status == PartyStatus::Finished {
+                format!("P{}  TEAM CLEAR", seat + 1)
+            } else {
+                format!("P{}  {}", seat + 1, status.label())
+            };
+            add_text(
+                &mut frame,
+                &format!("party-split-{seat}"),
+                text,
+                Point {
+                    x: 16.0 + (seat % 2) as f32 * 320.0,
+                    y: 246.0 + (seat / 2) as f32 * 21.0,
+                },
+                [248, 236, 175, 255],
+            );
+        }
+        frame
+    }
+
+    pub fn boss_telegraph(health: u8, maximum: u8, phase: &str, remaining: u16) -> UiFrame {
+        let mut frame = Self::arena_status(health, maximum, phase);
+        if maximum != 0 {
+            add_text(
+                &mut frame,
+                "arena-health-value",
+                format!("HP {}/{}", health.min(maximum), maximum),
+                Point { x: 184.0, y: 104.0 },
+                [255; 4],
+            );
+        }
+        if remaining != 0 {
+            add_text(
+                &mut frame,
+                "arena-phase-timer",
+                format!("{remaining}F LEFT"),
+                Point { x: 370.0, y: 104.0 },
+                [255, 222, 130, 255],
+            );
+        }
+        frame
+    }
+
+    pub fn keybind_conflict(conflict: crate::keybinds::BindError) -> UiFrame {
+        let text = match conflict {
+            crate::keybinds::BindError::InvalidSeat => "Invalid player seat".into(),
+            crate::keybinds::BindError::InvalidInput => "Invalid input".into(),
+            crate::keybinds::BindError::Conflict { seat, control } => format!(
+                "Already assigned to P{} / {}",
+                u16::from(seat) + 1,
+                control.label()
+            ),
+        };
+        let mut frame = UiFrame::default();
+        add_text(
+            &mut frame,
+            "binding-conflict",
+            text,
+            Point { x: 16.0, y: 346.0 },
+            [255, 211, 141, 255],
+        );
+        frame
+    }
+
     pub fn arena_status(health: u8, maximum: u8, phase: &str) -> UiFrame {
         let mut frame = UiFrame::default();
         add_text(
@@ -1057,5 +1131,51 @@ mod challenge_tests {
     fn a_missing_exit_remains_visible_without_color() {
         let base = HudRenderer::profile_badges([true, true, true, true, false], false);
         assert_eq!(base.texts[4].text, "[ ] ALL EXITS");
+    }
+}
+
+#[cfg(test)]
+mod polish_tests {
+    use super::*;
+
+    #[test]
+    fn each_seat_has_a_distinct_split_and_status_line() {
+        let hud = HudRenderer::party_splits(
+            [
+                PartyStatus::Finished,
+                PartyStatus::Finished,
+                PartyStatus::Rescue,
+                PartyStatus::Out,
+            ],
+            [Some(90), None, None, None],
+        );
+        let labels: Vec<_> = hud.texts.iter().map(|row| row.text.as_str()).collect();
+        assert_eq!(
+            labels,
+            ["P1  00:01.50", "P2  TEAM CLEAR", "P3  BUBBLE", "P4  OUT"]
+        );
+    }
+
+    #[test]
+    fn full_health_telegraph_prints_live_ticks() {
+        let hud = HudRenderer::boss_telegraph(5, 5, "GUARDED", 17);
+        assert!(hud.texts.iter().any(|row| row.text == "HP 5/5"));
+        assert!(hud.texts.iter().any(|row| row.text == "17F LEFT"));
+    }
+
+    #[test]
+    fn untimed_objectives_do_not_display_zero_tick_warning() {
+        let hud = HudRenderer::boss_telegraph(0, 5, "COLLECT KEY", 0);
+        assert!(hud.texts.iter().all(|row| row.pane != "arena-phase-timer"));
+    }
+
+    #[test]
+    fn conflict_text_identifies_the_existing_player_and_control() {
+        use crate::keybinds::{BindError, Control};
+        let hud = HudRenderer::keybind_conflict(BindError::Conflict {
+            seat: 2,
+            control: Control::Jump,
+        });
+        assert_eq!(hud.texts[0].text, "Already assigned to P3 / Jump");
     }
 }

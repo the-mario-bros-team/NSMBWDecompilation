@@ -11,6 +11,6 @@ mod wav;
 
 pub use mixer::{
     AudioBus, MixRate, MixerSnapshot, MusicState, NativeAudioMixer, PcmVoice, RoomReverb,
-    SpatialSource, VoiceHandle,
+    SpatialSource, VoiceHandle, ZoneAcoustics,
 };
 pub use stream::{BrstmStreamPlayer, ChannelConfig, StreamError};

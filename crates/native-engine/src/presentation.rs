@@ -102,7 +102,7 @@ pub(crate) fn render(state: &EngineState, session: &GameSession) -> UiFrame {
                 .map(|number| format!("ROUND {number}/9  {label}"));
             let label = rush.as_deref().unwrap_or(label);
             let (health, max) = round.health();
-            let panel = HudRenderer::arena_status(health, max, label);
+            let panel = HudRenderer::boss_telegraph(health, max, label, round.phase_ticks());
             frame.quads.extend(panel.quads);
             frame.texts.extend(panel.texts);
         }
@@ -252,6 +252,11 @@ pub(crate) fn render(state: &EngineState, session: &GameSession) -> UiFrame {
             let badges = HudRenderer::party_badges(&party, statuses);
             frame.quads.extend(badges.quads);
             frame.texts.extend(badges.texts);
+            if team.players.len() == 4 && state.speedrun.is_some() {
+                frame
+                    .texts
+                    .extend(HudRenderer::party_splits(statuses, state.split_arrivals).texts);
+            }
         }
     }
 

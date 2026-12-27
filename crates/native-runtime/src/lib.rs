@@ -8,6 +8,7 @@
 pub mod actor;
 pub mod audio_cues;
 pub mod authored_actors;
+pub mod blueprint;
 pub mod bosses;
 pub mod campaign;
 pub mod course_events;

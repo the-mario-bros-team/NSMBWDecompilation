@@ -1,6 +1,6 @@
 use native_audio::{
     AudioBus, BrstmStreamPlayer, MixRate, MusicState, NativeAudioMixer, PcmVoice, RoomReverb,
-    SpatialSource, StreamError,
+    SpatialSource, StreamError, ZoneAcoustics,
 };
 
 fn chunk(wav: &mut Vec<u8>, name: &[u8; 4], bytes: &[u8]) {
@@ -737,4 +737,100 @@ fn changing_blend_keeps_the_main_cursor_frozen_while_paused() {
     mixer.set_loop_crossfade_ms(2);
     mix(&mut mixer, 200);
     assert_eq!(mixer.bgm_position(), before);
+}
+
+#[test]
+fn acoustics_fade_preserves_old_room_tail_during_door_crossing() {
+    let mut mixer = impulse(RoomReverb::Cavern);
+    mix(&mut mixer, 5500);
+    mixer.set_zone_acoustics(ZoneAcoustics::for_room(RoomReverb::Dry), 1000);
+    let blend = mix(&mut mixer, 600);
+    assert_ne!(blend[260], [0, 0]);
+    assert!(mix(&mut mixer, 800).iter().all(|sample| *sample == [0, 0]));
+}
+
+#[test]
+fn acoustics_pause_does_not_advance_a_room_fade() {
+    let mut mixer = impulse(RoomReverb::Cavern);
+    mix(&mut mixer, 5500);
+    mixer.set_zone_acoustics(ZoneAcoustics::for_room(RoomReverb::StoneHall), 1200);
+    let mut expected = mixer.clone();
+    mixer.set_paused(true);
+    mix(&mut mixer, 1800);
+    mixer.set_paused(false);
+    assert_eq!(mix(&mut mixer, 1300), mix(&mut expected, 1300));
+}
+
+#[test]
+fn theme_changes_and_music_ramps_restore_exactly_mid_fade() {
+    let mut mixer = impulse(RoomReverb::Cavern);
+    mixer.set_bgm(Some(looped(&[10000, -4000, 4200, -900])), 0);
+    mixer.set_zone_acoustics(ZoneAcoustics::for_room(RoomReverb::HauntedRoom), 500);
+    mix(&mut mixer, 200);
+    let mut replay = NativeAudioMixer::from_snapshot(&mixer.snapshot());
+    assert_eq!(mix(&mut mixer, 5200), mix(&mut replay, 5200));
+}
+
+#[test]
+fn theme_low_pass_reduces_alternating_waveform_energy() {
+    let mut dry = NativeAudioMixer::new(MixRate::Hz48000, 0);
+    dry.set_bgm(Some(looped(&[12000, -12000])), 0);
+    let mut wet = dry.clone();
+    wet.set_zone_acoustics(ZoneAcoustics::for_room(RoomReverb::HauntedRoom), 0);
+    assert!(magnitude(&mix(&mut wet, 240)) < magnitude(&mix(&mut dry, 240)));
+}
+
+#[test]
+fn theme_ducking_attenuates_music_under_an_effect() {
+    let mut dry = NativeAudioMixer::new(MixRate::Hz48000, 2);
+    dry.set_bgm(Some(looped(&[9000; 10])), 0);
+    dry.play(PcmVoice::new(vec![0; 256], 48000, false, 2, 64));
+    let mut damped = dry.clone();
+    damped.set_zone_acoustics(
+        ZoneAcoustics {
+            room: RoomReverb::Dry,
+            low_pass_q15: 0,
+            duck_q15: 10000,
+        },
+        0,
+    );
+    assert!(magnitude(&mix(&mut damped, 128)[80..]) < magnitude(&mix(&mut dry, 128)[80..]));
+}
+
+#[test]
+fn reasserting_the_same_theme_does_not_restart_its_ramps() {
+    let mut mixer = NativeAudioMixer::new(MixRate::Hz48000, 1);
+    mixer.set_bgm(Some(looped(&[2000, -3200])), 0);
+    let zone = ZoneAcoustics::for_room(RoomReverb::Cavern);
+    mixer.set_zone_acoustics(zone, 160);
+    mix(&mut mixer, 72);
+    let mut expected = mixer.clone();
+    mixer.set_zone_acoustics(zone, 160);
+    assert_eq!(mix(&mut mixer, 160), mix(&mut expected, 160));
+}
+
+#[test]
+fn all_four_zone_presets_stay_in_range_for_a_loud_signal() {
+    let mut mixer = NativeAudioMixer::new(MixRate::Hz48000, 1);
+    mixer.set_bgm(Some(looped(&[i16::MAX, i16::MIN])), 0);
+    for room in [
+        RoomReverb::Dry,
+        RoomReverb::StoneHall,
+        RoomReverb::Cavern,
+        RoomReverb::HauntedRoom,
+    ] {
+        mixer.set_zone_acoustics(ZoneAcoustics::for_room(room), 12);
+        assert!(mix(&mut mixer, 300).iter().any(|frame| *frame != [0, 0]));
+    }
+}
+
+#[test]
+fn zone_switches_keep_music_cursor_progression() {
+    let mut mixer = NativeAudioMixer::new(MixRate::Hz48000, 1);
+    mixer.set_bgm(Some(looped(&[4000; 150])), 0);
+    mix(&mut mixer, 15);
+    mixer.set_zone_acoustics(ZoneAcoustics::for_room(RoomReverb::HauntedRoom), 40);
+    assert_eq!(mixer.bgm_position(), Some(15));
+    mix(&mut mixer, 8);
+    assert_eq!(mixer.bgm_position(), Some(23));
 }

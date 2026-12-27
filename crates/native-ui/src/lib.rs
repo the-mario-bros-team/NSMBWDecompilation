@@ -6,6 +6,7 @@
 pub mod accessibility;
 pub mod animator;
 pub mod hud;
+pub mod keybinds;
 pub mod layout_tree;
 pub mod localized;
 pub mod navigation;

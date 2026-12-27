@@ -4,6 +4,8 @@
 mod actor_audit;
 #[path = "native_nsmbw/authored.rs"]
 mod authored;
+#[path = "native_nsmbw/blueprint.rs"]
+mod blueprint;
 #[path = "native_nsmbw/boss_rush.rs"]
 mod boss_rush;
 #[path = "native_nsmbw/campaign_soak.rs"]
@@ -200,6 +202,7 @@ fn headless_worker(args: &Options) -> Result<String, Box<dyn Error>> {
                 match args.mode {
                     Mode::ValidatePack => authored::validate_pack(args),
                     Mode::AuditRetail => retail::audit(args),
+                    Mode::AuthorCourse | Mode::ValidateCourse => blueprint::run(args),
                     _ => headless(args),
                 }
                 .map_err(|err| err.to_string())

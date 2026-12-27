@@ -63,6 +63,10 @@ impl ArenaEncounter {
         self.phase
     }
 
+    pub fn phase_ticks(self) -> u16 {
+        self.remaining
+    }
+
     pub fn health(self) -> (u8, u8) {
         (self.health, self.max_health)
     }
