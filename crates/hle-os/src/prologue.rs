@@ -148,4 +148,14 @@ mod tests {
         // a size from an argument stays unknown even with r1 known
         assert_eq!(frame_size_with_sp([0x7d83_00d0, STWUX_R12], 0x8040_0008), 0);
     }
+
+    #[test]
+    fn stwux_of_0x800cec10() {
+        // rlwinm r11,r1,0,27,31 ; mr r12,r1 ; subfic r11,r11,-16352 ; stwux r1,r1,r11
+        let words = [0x542b_06fe, 0x7c2c_0b78, 0x216b_c020, STWUX_R11];
+        assert_eq!(frame_size(words), 0);
+        assert_eq!(frame_size_with_sp(words, 0x8043_fba0), 0x3fe0);
+        assert_eq!(frame_size_with_sp(words, 0x8043_fba8), 0x3fe8);
+        assert_eq!(frame_size_with_sp(words, 0x8043_fbbf), 0x3fe0 + 31);
+    }
 }

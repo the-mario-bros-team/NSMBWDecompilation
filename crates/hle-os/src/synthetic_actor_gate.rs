@@ -378,16 +378,18 @@ mod lockstep_replay {
 
     #[test]
     fn long_replay_still_checks_ram_and_declines_over_budget() {
-        for (iterations, fault, expected) in [
-            (3000, 0, (1, 0, 0)),
-            (3000, 1, (0, 1, 0)),
-            (9000, 0, (0, 0, 1)),
+        // `li r4,3000` is ~6k cycles, within the replay budget; `lis r4,1`
+        // (65536 iterations, ~131k cycles) is over `REPLAY_CYCLES`.
+        for (first, fault, expected) in [
+            (0x3880_0bb8u32, 0, (1, 0, 0)),
+            (0x3880_0bb8, 1, (0, 1, 0)),
+            (0x3c80_0001, 0, (0, 0, 1)),
         ] {
             let fixture = DiscFixture::new();
             let mut s = setup(&fixture, true);
-            s.mem.write_u32(ACTOR, 0x3880_0000 | iterations).unwrap();
+            s.mem.write_u32(ACTOR, first).unwrap();
             s.cpu.gpr[5] = fault;
-            s.run_field(s.cpu.cycles + 40 * SLICE).unwrap();
+            s.run_field(s.cpu.cycles + 300 * SLICE).unwrap();
             assert_eq!(s.native_report(), (expected.0, expected.1));
             assert_eq!(s.native_inconclusive(), expected.2);
             assert_eq!(s.mem.read_u32(VALUE), Ok(103));
