@@ -30,7 +30,7 @@
 
 use guest_mem::{Mem, NullMmio};
 use gx::capture::{Capture, Rec};
-use gx::host_rlyt::{AnimationFrame, GroupClip, PictureAnimation};
+use gx::host_rlyt::{AnimationFrame, GroupClip, LivePane, PictureAnimation};
 use gx::thread::GpuPort;
 use gx::{sh, u8_archive, Cmd, Draw, Gpu, Output, Rect};
 use render::{EfbSnapshot, Options};
@@ -313,28 +313,36 @@ fn describe(out: &Output, draw: Draw) -> String {
 
 /// Where the game's projection and viewport put the layout canvas.
 fn canvas(out: &Output, draw: Draw) -> Rect {
+    let area = canvas_at(out, draw).expect("a canvas on whole pixels");
+    println!("projection and viewport put the canvas at {area:?}");
+    area
+}
+
+/// [canvas], or none if the draw is not on a layout canvas.
+fn canvas_at(out: &Output, draw: Draw) -> Option<Rect> {
     let vertex = out.indices[draw.first as usize];
     let record = out
         .records
         .iter()
-        .find(|r| (r.first..r.first + r.count).contains(&vertex))
-        .expect("the draw's record");
+        .find(|r| (r.first..r.first + r.count).contains(&vertex))?;
     let (p, v) = (record.projection, record.viewport);
-    println!("projection {p:?}, viewport {v:?}");
     let x = |x: f32| (x * p[0] + p[1]) * v[0] + v[3] - 342.0;
     let y = |y: f32| (y * p[2] + p[3]) * v[1] + v[4] - 342.0;
     let [w, h] = CANVAS.map(|v| v / 2.0);
     let edges = [x(-w), y(h), x(w), y(-h)];
-    let [left, top, right, bottom] = edges.map(|v| {
-        assert!((v - v.round()).abs() < 0.01, "canvas edge {v}");
-        v.round() as u32
-    });
-    Rect {
+    if edges
+        .iter()
+        .any(|v| !((v - v.round()).abs() < 0.01 && *v >= 0.0))
+    {
+        return None;
+    }
+    let [left, top, right, bottom] = edges.map(|v| v.round() as u32);
+    (right > left && bottom > top).then_some(Rect {
         x: left,
         y: top,
         w: right - left,
         h: bottom - top,
-    }
+    })
 }
 
 /// The capture's first field's RAM (MEM1 then MEM2) with its base addresses.
@@ -413,12 +421,100 @@ fn group_names(brlyt: &[u8]) -> Vec<String> {
     names
 }
 
+/// The names of a layout's panes, from its `pan1`, `pic1`, `txt1`, `wnd1` and
+/// `bnd1` blocks, in file order.
+fn pane_names(brlyt: &[u8]) -> Vec<Vec<u8>> {
+    let mut names = Vec::new();
+    let mut at = 0x10;
+    while at + 8 <= brlyt.len() {
+        let size = u32::from_be_bytes(brlyt[at + 4..at + 8].try_into().unwrap()) as usize;
+        let tag = &brlyt[at..at + 4];
+        if [b"pan1", b"pic1", b"txt1", b"wnd1", b"bnd1"]
+            .contains(&<&[u8; 4]>::try_from(tag).unwrap())
+            && at + 0x1c <= brlyt.len()
+        {
+            let name = &brlyt[at + 0xc..at + 0x1c];
+            let end = name.iter().position(|&b| b == 0).unwrap_or(16);
+            names.push(name[..end].to_vec());
+        }
+        if size < 8 {
+            break;
+        }
+        at += size;
+    }
+    names
+}
+
+/// The state of the game's `nw4r::lyt::Pane` objects for a layout's panes. A
+/// pane's 16-byte name sits at offset 0x5C of the object; before it come
+/// `[alpha, global alpha, base position, flags]` (a word at 0x58), and the
+/// floats translate (3), rotate (3), scale (2) and size (2) from 0x2C. Several
+/// objects may carry a name (other layouts, freed ones): the objects chosen are
+/// those nearest to one `RootPane`, the one that finds the most panes.
+fn live_panes(ram: &[(u32, Vec<u8>)], names: &[Vec<u8>]) -> Vec<(Vec<u8>, LivePane)> {
+    let float = |data: &[u8], at: usize| {
+        f32::from_bits(u32::from_be_bytes(data[at..at + 4].try_into().unwrap()))
+    };
+    let mut found: Vec<Vec<(u32, LivePane)>> = Vec::new();
+    let (base, data) = (&ram[0].0, &ram[0].1);
+    for name in names {
+        let mut key = name.clone();
+        key.resize(17, 0);
+        let mut here = Vec::new();
+        let mut from = 0;
+        while let Some(i) = data[from..].windows(17).position(|w| w == key.as_slice()) {
+            let at = from + i;
+            from = at + 1;
+            if at < 0x5c + 4 {
+                continue;
+            }
+            let object = at - 0x5c;
+            let v = |offset: usize| float(data, object + offset);
+            let word = &data[object + 0x58..object + 0x5c];
+            let state = LivePane {
+                visible: word[3] & 1 != 0,
+                alpha: word[0],
+                translate: [v(0x2c), v(0x30)],
+                rotate_z: v(0x40),
+                scale: [v(0x44), v(0x48)],
+                size: [v(0x4c), v(0x50)],
+            };
+            let numbers = [state.translate[0], state.translate[1], state.rotate_z]
+                .into_iter()
+                .chain(state.scale)
+                .chain(state.size);
+            if word[2] <= 8 && numbers.into_iter().all(f32::is_finite) {
+                here.push((base + object as u32, state));
+            }
+        }
+        found.push(here);
+    }
+    let Some(root) = names.iter().position(|n| n == b"RootPane") else {
+        return Vec::new();
+    };
+    let mut best: Vec<(Vec<u8>, LivePane)> = Vec::new();
+    for (anchor, _) in &found[root] {
+        let pick: Vec<_> = names
+            .iter()
+            .zip(&found)
+            .filter_map(|(name, objects)| {
+                let near = objects.iter().min_by_key(|(at, _)| at.abs_diff(*anchor))?;
+                (near.0.abs_diff(*anchor) < 0x10000).then(|| (name.clone(), near.1))
+            })
+            .collect();
+        if pick.len() > best.len() {
+            best = pick;
+        }
+    }
+    best
+}
+
 /// Draws every layout of an archive at its first frame, without text, and looks
 /// in the game's quads for them in order, skipping quads that are not theirs
 /// (text, other layouts). A layout whose quads all show up with the same
 /// corners and pixels is the game's own drawing of it. (State words differ in
 /// ways that change no pixel, so only the pixels decide.)
-fn scan(game: &mut Output, capture: &str, arc: &str, adjust: f32) {
+fn scan(game: &mut Output, ram: &[(u32, Vec<u8>)], arc: &str, adjust: f32) {
     let data = u8_archive::unpack(std::fs::read(arc).expect("the archive"), 64 << 20).unwrap();
     let archive = u8_archive::Archive::parse(&data).unwrap();
     let seen = |out: &Output| -> Vec<Quad> {
@@ -426,13 +522,11 @@ fn scan(game: &mut Output, capture: &str, arc: &str, adjust: f32) {
         quads.filter(|quad| quad.corners.len() > 2).collect()
     };
     let theirs = seen(game);
-    // The first quad that sits on a layout canvas (`canvas` asserts it).
-    std::panic::set_hook(Box::new(|_| {}));
-    let found = theirs.iter().map(|q| q.draw).find_map(|draw| {
-        let area = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| canvas(game, draw)));
-        area.ok().map(|area| (draw, area))
-    });
-    let _ = std::panic::take_hook();
+    // The first quad that sits on a layout canvas.
+    let found = theirs
+        .iter()
+        .map(|q| q.draw)
+        .find_map(|draw| canvas_at(game, draw).map(|area| (draw, area)));
     let Some((first, area)) = found else {
         println!("no quad of the field sits on a layout canvas");
         return;
@@ -447,10 +541,8 @@ fn scan(game: &mut Output, capture: &str, arc: &str, adjust: f32) {
             Some((String::from_utf8_lossy(&path).into_owned(), animation, head))
         })
         .collect();
-    let ram = capture_ram(capture);
     let heads: Vec<[u8; 32]> = clips.iter().map(|clip| clip.2).collect();
-    let running = running_clips(&ram, &heads);
-    drop(ram);
+    let running = running_clips(ram, &heads);
     for &(clip, frame) in &running {
         println!("running: {}@{frame}", clips[clip].0);
     }
@@ -469,6 +561,24 @@ fn scan(game: &mut Output, capture: &str, arc: &str, adjust: f32) {
         };
         layout.omit_text();
         layout.set_location_adjust([adjust, 1.0]);
+        let brlyt = archive.file(&path).ok().flatten().unwrap_or(&[]);
+        let names = pane_names(brlyt);
+        let live = live_panes(ram, &names);
+        println!(
+            "{name}: {} of {} panes found in RAM",
+            live.len(),
+            names.len()
+        );
+        let Ok(mut live_layout) =
+            port.load_rlyt_layout(&archive, &path, root.as_bytes(), first.raster)
+        else {
+            continue;
+        };
+        live_layout.omit_text();
+        live_layout.set_location_adjust([adjust, 1.0]);
+        for (pane, state) in &live {
+            live_layout.set_live_pane(pane, *state);
+        }
         // The clips the game has running, all together and each left out, then
         // no clip, then each clip alone at each of its frames. A clip named
         // `<layout>_<group>` plays on that group.
@@ -487,34 +597,42 @@ fn scan(game: &mut Output, capture: &str, arc: &str, adjust: f32) {
                 })
                 .max_by_key(|&g| groups[g].len())
         };
-        type Try = (Vec<(usize, f32)>, bool);
+        type Try = (Vec<(usize, f32)>, bool, bool);
         let mut tries: Vec<Try> = Vec::new();
+        // The game's own pane state first: clips then drive materials only.
+        if !live.is_empty() {
+            for grouped in [true, false] {
+                tries.push((running.clone(), grouped, true));
+            }
+            tries.push((Vec::new(), false, true));
+        }
         // Each clip on the whole layout, then on its group.
         for grouped in [false, true] {
             // Clips at frame 0 are most likely loaded, not playing.
             let moving: Vec<_> = running.iter().copied().filter(|c| c.1 > 0.0).collect();
             if !moving.is_empty() && moving.len() != running.len() {
-                tries.push((moving, grouped));
+                tries.push((moving, grouped, false));
             }
             if !running.is_empty() {
-                tries.push((running.clone(), grouped));
+                tries.push((running.clone(), grouped, false));
                 for skip in 0..running.len() {
                     let mut rest = running.clone();
                     rest.remove(skip);
-                    tries.push((rest, grouped));
+                    tries.push((rest, grouped, false));
                 }
             }
         }
-        tries.push((Vec::new(), false));
-        for (i, (_, animation, _)) in clips.iter().enumerate() {
+        tries.push((Vec::new(), false, false));
+        for (i, (_, animation, _)) in clips.iter().enumerate().filter(|_| live.is_empty()) {
             tries.extend(
-                (0..=animation.frame_count()).map(|frame| (vec![(i, f32::from(frame))], false)),
+                (0..=animation.frame_count())
+                    .map(|frame| (vec![(i, f32::from(frame))], false, false)),
             );
         }
         let mut best: Option<(usize, usize, String)> = None;
         let mut result = None;
         let mut least: Option<usize> = None;
-        for (attempt, grouped) in tries {
+        for (attempt, grouped, use_live) in tries {
             let playing: Vec<_> = attempt
                 .iter()
                 .map(|&(i, frame)| GroupClip {
@@ -528,7 +646,12 @@ fn scan(game: &mut Output, capture: &str, arc: &str, adjust: f32) {
                 })
                 .collect();
             let label = if attempt.is_empty() {
-                "no clip".to_string()
+                if use_live {
+                    "no clip + live panes"
+                } else {
+                    "no clip"
+                }
+                .to_string()
             } else {
                 let names: Vec<_> = attempt
                     .iter()
@@ -537,10 +660,17 @@ fn scan(game: &mut Output, capture: &str, arc: &str, adjust: f32) {
                     })
                     .collect();
                 let how = if grouped { " (on groups)" } else { "" };
-                format!("{}{how}", names.join(" + "))
+                let panes = if use_live { " + live panes" } else { "" };
+                format!("{}{how}{panes}", names.join(" + "))
             };
             if port
-                .submit_animated_rlyt_clips(&layout, &playing, area, first.scissor, depth)
+                .submit_animated_rlyt_clips(
+                    if use_live { &live_layout } else { &layout },
+                    &playing,
+                    area,
+                    first.scissor,
+                    depth,
+                )
                 .is_err()
             {
                 continue;
@@ -566,6 +696,20 @@ fn scan(game: &mut Output, capture: &str, arc: &str, adjust: f32) {
                 found.push(theirs[at + hit].draw);
                 at += hit + 1;
             }
+            if std::env::var("LC_DEBUG").is_ok() && use_live {
+                let any = ours
+                    .iter()
+                    .filter(|h| theirs.iter().any(|g| same(g, h)))
+                    .count();
+                println!(
+                    "  try {label}: {} in order, {any} anywhere, of {}",
+                    found.len(),
+                    ours.len()
+                );
+                for (i, h) in ours.iter().enumerate().take(6) {
+                    println!("    host {i}: {}", describe(&host, h.draw));
+                }
+            }
             if least.is_none() && best.as_ref().is_none_or(|b| found.len() > b.0) {
                 best = Some((found.len(), ours.len(), label.clone()));
             }
@@ -589,6 +733,11 @@ fn scan(game: &mut Output, capture: &str, arc: &str, adjust: f32) {
             };
             again.omit_text();
             again.set_location_adjust([adjust, 1.0]);
+            if use_live {
+                for (pane, state) in &live {
+                    again.set_live_pane(pane, *state);
+                }
+            }
             if fresh
                 .submit_animated_rlyt_clips(&again, &playing, area, first.scissor, depth)
                 .is_err()
@@ -669,9 +818,13 @@ fn main() {
     if let Some(out) = get("--out") {
         save(&format!("{out}-game.png"), &picture);
     }
-    if let Some(arc) = get("--scan") {
+    if get("--scan").is_some() {
         let adjust = get("--adjust").map_or(608.0 / 832.0, |v| v.parse().unwrap());
-        scan(&mut game, args.first().unwrap(), arc, adjust);
+        let ram = capture_ram(args.first().unwrap());
+        for arc in all("--scan") {
+            println!("== {arc}");
+            scan(&mut game, &ram, arc, adjust);
+        }
         return;
     }
     let Some(arc) = get("--arc") else {
