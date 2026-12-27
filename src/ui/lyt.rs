@@ -7438,7 +7438,9 @@ pub unsafe fn tag_processor_base_process(_unused: u32, mode: i32, record: usize)
             let position = char_writer_get_cursor_x(object);
             let current = context.unk_8();
             let step = ((steps as f32) as f64 * advance) as f32;
-            let quotient = ((position - current as f64) as f32 / step) as i32 as u32;
+            let ratio = (position - current as f64) as f32 / step;
+            // fctiwz yields INT_MIN on NaN. The xoris conversion is signed.
+            let quotient = if ratio.is_nan() { i32::MIN } else { ratio as i32 };
             let whole_steps = quotient.wrapping_add(1);
             let value = (current as f64 + ((step * (whole_steps as f32)) as f64)) as f32;
             char_writer_set_cursor_x(value as f64, object);
@@ -7504,7 +7506,9 @@ pub unsafe fn tag_processor_base_process_8018b630(_unused: u32, mode: i32, recor
             let position = char_writer_get_cursor_x(object);
             let current = context.unk_8();
             let step = ((steps as f32) as f64 * advance) as f32;
-            let quotient = ((position - current as f64) as f32 / step) as i32 as u32;
+            let ratio = (position - current as f64) as f32 / step;
+            // fctiwz yields INT_MIN on NaN. The xoris conversion is signed.
+            let quotient = if ratio.is_nan() { i32::MIN } else { ratio as i32 };
             let whole_steps = quotient.wrapping_add(1);
             let value = (current as f64 + ((step * (whole_steps as f32)) as f64)) as f32;
             char_writer_set_cursor_x(value as f64, object);
@@ -7665,7 +7669,9 @@ pub unsafe fn tag_processor_base_process_tab(_unused: u32, record: usize) {
         let position = char_writer_get_cursor_x(object);
         let current = context.unk_8();
         let step = ((steps as f32) as f64 * advance) as f32;
-        let quotient = ((position - current as f64) as f32 / step) as i32 as u32;
+        let ratio = (position - current as f64) as f32 / step;
+        // fctiwz yields INT_MIN on NaN. The xoris conversion is signed.
+        let quotient = if ratio.is_nan() { i32::MIN } else { ratio as i32 };
         let whole_steps = quotient.wrapping_add(1);
         let value = (current as f64 + ((step * (whole_steps as f32)) as f64)) as f32;
         char_writer_set_cursor_x(value as f64, object);
@@ -7709,7 +7715,9 @@ pub unsafe fn tag_processor_base_process_tab_8018ba40(_unused: u32, record: usiz
         let position = char_writer_get_cursor_x(object);
         let current = context.unk_8();
         let step = ((steps as f32) as f64 * advance) as f32;
-        let quotient = ((position - current as f64) as f32 / step) as i32 as u32;
+        let ratio = (position - current as f64) as f32 / step;
+        // fctiwz yields INT_MIN on NaN. The xoris conversion is signed.
+        let quotient = if ratio.is_nan() { i32::MIN } else { ratio as i32 };
         let whole_steps = quotient.wrapping_add(1);
         let value = (current as f64 + ((step * (whole_steps as f32)) as f64)) as f32;
         char_writer_set_cursor_x(value as f64, object);
@@ -17476,7 +17484,7 @@ pub unsafe fn draw_text_box_pane_80185150(text_box: usize, draw_info: u32) {
 
     platform::call2(vtable_method(text_box, 0, 0x60), p32(text_box), draw_info);
 
-    let mut writer = crate::platform::GuestLocal::new( [0u8; 0x60]);
+    let mut writer = crate::platform::GuestLocal::at_frame_unwritten(0x138, [0u8; 0x60]);
     let writer_ptr = writer.as_mut_ptr() as usize;
     platform::in_frame(0x8018_E500, || text_writer_base_ct(writer_ptr));
     char_writer_set_font(writer_ptr, pane_view.unk_e0().to_bits() as usize);
@@ -17489,8 +17497,8 @@ pub unsafe fn draw_text_box_pane_80185150(text_box: usize, draw_info: u32) {
     text_writer_base_set_char_space(pane_view.unk_f0() as f64, writer_ptr);
 
     let alpha = pane_view.unk_ce() as u32;
-    let mut gradient_a = crate::platform::GuestLocal::new( [0u8; 4]);
-    let mut gradient_b = crate::platform::GuestLocal::new( [0u8; 4]);
+    let mut gradient_a = crate::platform::GuestLocal::at_frame_unwritten(0x30, [0u8; 4]);
+    let mut gradient_b = crate::platform::GuestLocal::at_frame_unwritten(0x2C, [0u8; 4]);
     let gradient_a_ptr = gradient_a.as_mut_ptr() as usize;
     let gradient_b_ptr = gradient_b.as_mut_ptr() as usize;
     write_u32(gradient_a_ptr, pane_view.unk_d8().to_bits());
@@ -17507,8 +17515,8 @@ pub unsafe fn draw_text_box_pane_80185150(text_box: usize, draw_info: u32) {
     char_writer_set_text_color(writer_ptr, gradient_a_ptr, gradient_b_ptr);
 
     let material = pane_view.unk_28() as usize;
-    let mut primary = crate::platform::GuestLocal::new( [0u8; 4]);
-    let mut secondary = crate::platform::GuestLocal::new( [0u8; 4]);
+    let mut primary = crate::platform::GuestLocal::at_frame(0x18, [0u8; 4]);
+    let mut secondary = crate::platform::GuestLocal::at_frame(0x14, [0u8; 4]);
     for index in 0..4 {
         let channel = LytRow2::at(material + index * 2).unk_24() as i16 as i32;
         primary[index] = w271_clamp_channel(channel);
@@ -17526,12 +17534,12 @@ pub unsafe fn draw_text_box_pane_80185150(text_box: usize, draw_info: u32) {
     }
     platform::in_frame(0x8018_8DF0, || char_writer_setup_gx(writer_ptr));
 
-    let mut rect = crate::platform::GuestLocal::new( [0f32; 4]);
+    let mut rect = crate::platform::GuestLocal::at_frame(0x68, [0f32; 4]);
     let rect_ptr = rect.as_mut_ptr() as usize;
-    char_writer_set_cursor(0.0, 0.0, rect_ptr);
+    char_writer_set_cursor(0.0, 0.0, writer_ptr);
     // The original measures with a clone of the writer (copied to `r1+0xD8`)
     // and destroys the clone, so the configured writer is left untouched.
-    let mut measure = crate::platform::GuestLocal::new( [0u8; 0x60]);
+    let mut measure = crate::platform::GuestLocal::at_frame_unwritten(0xD8, [0u8; 0x60]);
     let measure_ptr = measure.as_mut_ptr() as usize;
     copy_text_state(measure_ptr, writer_ptr);
     platform::in_frame(0x8018_5F10, || void_unnamed_lyt_text_box_cpp_calc_string_rect_impl(
@@ -17567,20 +17575,21 @@ pub unsafe fn draw_text_box_pane_80185150(text_box: usize, draw_info: u32) {
     let mut text = pane_view.unk_d4().to_bits() as usize;
     let mut remaining = text_box_fields.unk_fa() as i32;
     while remaining > 0 {
-        let mut line = crate::platform::GuestLocal::new( [0f32; 4]);
+        let mut line = crate::platform::GuestLocal::at_frame(0x58, [0f32; 4]);
         let line_ptr = line.as_mut_ptr() as usize;
-        let mut clone = crate::platform::GuestLocal::new( [0u8; 0x60]);
+        let mut clone = crate::platform::GuestLocal::at_frame_unwritten(0x78, [0u8; 0x60]);
         let clone_ptr = clone.as_mut_ptr() as usize;
         copy_text_state(clone_ptr, writer_ptr);
         char_writer_set_cursor(0.0, 0.0, clone_ptr);
 
-        let mut overflow = crate::platform::GuestLocal::<u8>::new( 0u8);
+        let mut overflow = crate::platform::GuestLocal::<u8>::at_frame_unwritten(8, 0u8);
+        let overflow_ptr = overflow.as_mut_ptr() as usize;
         let consumed = platform::in_frame(0x8018_5870, || int_unnamed_lyt_text_box_cpp_calc_line_rect_impl(
             line_ptr,
             clone_ptr,
             text,
             remaining,
-            (overflow.as_mut_ptr() as *mut u8) as usize,
+            overflow_ptr,
             pane_view.unk_4c(),
         ));
         let line_width = line[2] - line[0];
@@ -18589,15 +18598,15 @@ pub unsafe fn bind_material_gx_state_801825a0(object: usize, flag: usize, contex
                 let record_fields = UirLytRecord3::at(record);
             track = record_fields.unk_0();
         }
-        let mut colour = crate::platform::GuestLocal::new( [0u8; 4]);
-        let mut source = crate::platform::GuestLocal::new( track);
+        let mut colour = crate::platform::GuestLocal::at_frame_unwritten(0x24, [0u8; 4]);
+        let mut source = crate::platform::GuestLocal::at_frame(0x28, track);
         platform::call3(
             W285_FN_8017E8E0,
             colour.as_mut_ptr() as u32,
             (source.as_mut_ptr() as *mut u32) as u32,
             p32(context),
         );
-        let packed = crate::platform::GuestLocal::new( u32::from_be_bytes(*colour));
+        let packed = crate::platform::GuestLocal::at_frame(0x20, u32::from_be_bytes(*colour));
         let _ = platform::call2(W285_FN_801C69E0, 4, (packed.as_ptr() as *const u32) as u32);
         bound = if bound != 0 || packed.wrapping_add(0x10000) != 0xFFFF {
             1
@@ -18646,12 +18655,13 @@ pub unsafe fn bind_material_gx_state_801825a0(object: usize, flag: usize, contex
 
     if processed != 0 {
         let srt = base + ((((packed4c >> 28) & 0xF) << 5) as usize);
-        let mut matrix = crate::platform::GuestLocal::new( [0u32; 0x60 / 4]);
+        let mut matrix = crate::platform::GuestLocal::at_frame_unwritten(0xA0, [0u32; 12]);
         let mut index = 0usize;
         while index < ((packed50 >> 24) & 0xF) as usize {
             if flags[index] != 0 {
                 let record = srt + index * 0x14;
-                platform::in_frame(0x8018_0440, || unnamed_lyt_material_cpp_calc_texture_mtx(matrix.as_mut_ptr() as usize, record));
+                let matrix_addr = matrix.as_mut_ptr() as usize;
+                platform::in_frame(0x8018_0440, || unnamed_lyt_material_cpp_calc_texture_mtx(matrix_addr, record));
                 let _ = platform::call3(
                     FN_801C9A80,
                     matrix.as_mut_ptr() as u32,
@@ -18668,7 +18678,7 @@ pub unsafe fn bind_material_gx_state_801825a0(object: usize, flag: usize, contex
         let mut loaded = 0u32;
         let count = ((packed50 >> 28) & 0xF) as usize;
         while index < count {
-            let mut record = crate::platform::GuestLocal::new( [0u32; 8]);
+            let mut record = crate::platform::GuestLocal::at_frame_unwritten(0x80, [0u32; 8]);
             let source = base + index * 0x20;
             let mut word = 0usize;
             while word < 8 {
@@ -18681,7 +18691,7 @@ pub unsafe fn bind_material_gx_state_801825a0(object: usize, flag: usize, contex
                 let texture = platform::call1(W285_FN_801C7170, record_ptr) as usize;
                 let texture_view = LytTextureRecord::at(texture);
                 if texture != 0 {
-                    let mut object_word = crate::platform::GuestLocal::new( [0u32; 4]);
+                    let mut object_word = crate::platform::GuestLocal::at_frame_unwritten(0x50, [0u32; 4]);
                     platform::call4(
                         W285_FN_801C7520,
                         object_word.as_mut_ptr() as u32,
@@ -18952,14 +18962,15 @@ pub unsafe fn bind_material_gx_state_801825a0(object: usize, flag: usize, contex
                 let angle = LytRow20::at(record + index * 0x14).unk_8();
                 let cosine = call_f64_f64(FN_80188630, (sin_scale * angle) as f64) as f32;
                 let sine = call_f64_f64(FN_801885B0, (sin_scale * angle) as f64) as f32;
-                let mut matrix = crate::platform::GuestLocal::new( [0f32; 6]);
+                let mut matrix = crate::platform::GuestLocal::at_frame(0x68, [0f32; 6]);
                 matrix[0] = cosine * LytRow20::at(record + index * 0x14).unk_c();
                 matrix[1] = -sine * LytRow20::at(record + index * 0x14).unk_10();
                 matrix[2] = LytRecordArrayF32::at(record).unk_0(index as usize);
                 matrix[3] = sine * LytRow20::at(record + index * 0x14).unk_c();
                 matrix[4] = cosine * LytRow20::at(record + index * 0x14).unk_10();
                 matrix[5] = LytRow20::at(record + index * 0x14).unk_4();
-                platform::in_frame(0x8018_0560, || unnamed_lyt_material_cpp_set_ind_tex_mtx(index + 1, matrix.as_mut_ptr() as usize));
+                let matrix_addr = matrix.as_mut_ptr() as usize;
+                platform::in_frame(0x8018_0560, || unnamed_lyt_material_cpp_set_ind_tex_mtx(index + 1, matrix_addr));
             }
             index += 1;
         }
@@ -19183,19 +19194,19 @@ pub unsafe fn set_anim_link_disabled_80183550(object: usize, _a4: u32, flag: u32
 /// - Evidence: `work/wave285/b_dis.txt`.
 ///
 /// # Arguments
-/// - `object`: receiver whose `+0x14` slot is called.
-/// - `other`: argument forwarded as the first call parameter.
+/// - `object`: argument forwarded in `r4`.
+/// - `other`: receiver whose `+0x14` slot is called.
 ///
 /// # Returns
 /// The forwarded result.
 ///
 /// # Safety
-/// `object` must expose a callable `+0x14` slot.
+/// `other` must expose a callable `+0x14` slot.
 ///
 /// # Confidence
 /// high - one vtable load, one `bcctr` and the argument copy are literal.
 pub unsafe fn call_slot_14_801833c0(object: usize, other: usize) -> u32 {
-    platform::call2(vtable_method(object, 0, 0x14), p32(object), p32(other))
+    platform::call2(vtable_method(other, 0, 0x14), p32(other), p32(object))
 }
 
 

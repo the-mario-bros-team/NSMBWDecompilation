@@ -3694,7 +3694,8 @@ pub unsafe fn hash_4575_ca38_5_a92_e34_b(this: usize, player: u8) {
         0,
     );
 
-    HudThisArray::at(this).set_unk_675(player as usize, 1);
+    let slot = (this as u32).wrapping_add(player as i8 as u32);
+    HudThisArray::at(slot as usize).set_unk_675(0, 1);
 }
 
 // ===========================================================================
@@ -12060,7 +12061,7 @@ pub unsafe fn adopt_shell_source_pose_8003e5c0(this: usize, source: usize) -> u3
     let select = vtable_method(this, 0x60, 0x9C);
     platform::call1(select, p32(this));
 
-    let half = read_f32(F32_SDA2_69AC_A261);
+    let half = read_f32(F32_SDA2_79AC_C);
     body.scale().set_x(half);
     body.scale().set_y(half);
     body.scale().set_z(half);
@@ -12076,7 +12077,7 @@ pub unsafe fn adopt_shell_source_pose_8003e5c0(this: usize, source: usize) -> u3
     shell_actor.set_unk_638(0x5000);
     shell_actor.set_unk_63c(0x8000);
     body.center_offset().set_x(read_f32(F32_SDA2_79C0_A261));
-    body.center_offset().set_y(read_f32(F32_SDA2_69B4_A261));
+    body.center_offset().set_y(read_f32(F32_SDA2_79B4_C));
     body.center_offset().set_z(read_f32(F32_SDA2_79C0_A261));
 
     let notify = vtable_method(this, 0x60, 0xD4);
@@ -12603,7 +12604,7 @@ pub unsafe fn dispatch_collision_mode_simple_80024440(this: usize, arg2: u32, co
 /// (with `object + 0xAC`) and `+0x158`; `0x8009F5F0(object)` returns the digit
 /// key and `0x8009F710(+0x510, key)` resolves it. Virtual `+0x6C` of the
 /// object supplies the `+0x431` class byte. The record receives
-/// `+0x414 = object.x`, `+0x418..+0x420 = 3.9, -4.0, -0.1875`,
+/// `+0x414 = speed[side]`, `+0x418..+0x420 = 3.9, -4.0, -0.24375`,
 /// `+0x424 = 0x80357BB4`, `+0x428 = key`, `+0x42C = -1`, `+0x430 = side`,
 /// `+0x431 = class byte`, `+0x432 = 1`.
 ///
@@ -12612,8 +12613,7 @@ pub unsafe fn dispatch_collision_mode_simple_80024440(this: usize, arg2: u32, co
 /// - Evidence: `work/wave261/c/disasm.txt` slot 65; raw words `9421FFC0`,
 ///   `7C0802A6`, `90010044` at `0x800245A0..0x800245A8`.
 /// - observed: `0x800245D8 bl 0x80064A30`; `0x800245F4` virtual `+0x20C`;
-///   `0x80024608` virtual `+0x158`; `0x80024644 lfsx f1,r3,r0` is dead (f1 is
-///   reloaded at `0x80024654`); `0x80024680 bl 0x8009F5F0`;
+///   `0x80024608` virtual `+0x158`; `lfsx` selects the speed from `0x8042C1B0`; `0x80024680 bl 0x8009F5F0`;
 ///   `0x8002468C bl 0x8009F710`; `0x800246A8` virtual `+0x6C`;
 ///   `0x800246DC..0x800246FC` the record stores.
 ///
@@ -12632,8 +12632,7 @@ pub unsafe fn dispatch_collision_mode_simple_80024440(this: usize, arg2: u32, co
 /// Both records must be live and expose the `+0x60` slots used here.
 ///
 /// # Confidence
-/// high - every load, store, constant and call is literal; the dead `lfsx` is
-/// recorded but not reproduced.
+/// high - every load, store, constant and call is literal.
 pub unsafe fn set_death_info_from_contact_800245a0(this: usize, _arg2: u32, contact: usize) -> u32 {
     let en = DEn::at(this);
     let collision = DCc::at(contact);
@@ -12655,14 +12654,13 @@ pub unsafe fn set_death_info_from_contact_800245a0(this: usize, _arg2: u32, cont
     );
     platform::call1(vtable_method(this, 0x60, 0x158), p32(this));
 
-    // observed: `lfsx` of `0x8042C1B0[side]` at `0x80024644` is dead - the
-    // scale is reloaded below, so only the literal record words survive.
+    let speed_x = f32::from_bits(Dat8042c1b0A262Data::at(DAT_8042C1B0_A262).unk_0(side as usize));
     let key = platform::call1(FN_8009F5F0, p32(object));
     let resolved = platform::call2(FN_8009F710, p32(this + 0x510), key);
     let class_ptr = platform::call1(vtable_method(object, 0x60, 0x6C), p32(object)) as usize;
     let class_byte = platform::read_u8(class_ptr);
 
-    en.set_death_speed_x(body_2.pos().x());
+    en.set_death_speed_x(speed_x);
     en.set_death_speed_y(read_f32(F32_SDA2_6DAC));
     en.set_death_fall_limit(read_f32(F32_SDA2_6DA8));
     en.set_death_accel(read_f32(F32_SDA2_6DB0));
@@ -16213,7 +16211,7 @@ pub unsafe fn da_en_lkuribo_base_final_update(this: usize) {
 /// The body reads side `+0x348` and `f32 *(contact + 0x5C)` and fires when
 /// `(side == 1 && height > 0.0)` or `(side == 0 && height < 0.0)`. On firing
 /// it runs virtual `+0x28` of `this + 0x394`, queries the returned object's
-/// `+0x14` slot with `0x8035362C`, and on a non-zero answer hands
+/// `+0x14` slot with `0x8035362C`, and on a zero answer hands
 /// `0x8035362C` to virtual `+0xD4`. Otherwise it does nothing.
 ///
 /// # Original (untabled)
@@ -16259,7 +16257,7 @@ pub unsafe fn gate_contact_state_by_height_80033740(this: usize, contact: usize)
 
         let query = vtable_method(queried, 0, 0x14);
         let found = platform::call2(query, p32(queried), p32(DAT_8035362C_E262));
-        if found != 0 {
+        if found == 0 {
             platform::call2(
                 vtable_method(this, 0x60, 0xD4),
                 p32(this),
@@ -17081,7 +17079,7 @@ pub unsafe fn dispatch_shell_contact_event_800389e0(this: usize, other: usize, c
 
             let index = act.owner_player() as i32;
             platform::write_u16((this as isize + 0x504 + index as isize * 2) as usize, 24);
-            body.set_accel(read_f32(F32_SDA2_8560_A262));
+            body.set_accel(read_f32(F32_SDA2_8550_A262));
 
             let side = act.facing();
             let offset = Dat8042c1a0A262Data::at(DAT_8042C1A0_A262).unk_0(side as usize) as i8 as i32;
@@ -17253,7 +17251,7 @@ pub unsafe fn dispatch_held_contact_event_80039010(this: usize, other: usize, co
 /// `+0x158` and `+0x20C` hooks, copies the contact pose with
 /// [`FN_80096790_A262`], computes the side byte from the two `x + 0xD0`
 /// coordinates, reads the class byte from slot `+0x6C`, and writes the
-/// eight-word hit record `(other.x, 3.9, -4.0, -0.24375, 0x80357BF4, -1, -1,
+/// eight-word hit record `(speed[side], 3.9, -4.0, -0.24375, 0x80357BF4, -1, -1,
 /// side, class)` to `+0x414`, then sets `+0x432 = 1`.
 ///
 /// # Original
@@ -17264,9 +17262,7 @@ pub unsafe fn dispatch_held_contact_event_80039010(this: usize, other: usize, co
 /// - observed: the original also builds an identical copy of the record on the
 ///   stack (`r1+0x08..r1+0x25`) and never reads it back; it is reproduced below
 ///   as the dead `scratch` block.
-/// - observed: the `lwzx`-style load from `0x8042C1B0 + 4*side` at
-///   `0x80039CE4` writes `r3`, which is overwritten by the `1` literal two
-///   instructions later; the load is dead in the original.
+/// - observed: `lfsx` loads the horizontal speed at `0x8042C1B0 + 4*side`.
 ///
 /// # Arguments
 /// - `this`: the actor; `+0x60` class vtable, `+0xAC..+0xD0` position,
@@ -17284,8 +17280,7 @@ pub unsafe fn dispatch_held_contact_event_80039010(this: usize, other: usize, co
 /// `this + 0x60` and `sub + 0x60` must be live vtables.
 ///
 /// # Confidence
-/// high - every offset, constant and store is literal; the two dead blocks are
-/// called out in the body.
+/// high - every offset, constant and store is literal.
 pub unsafe fn build_contact_hit_block_80039bf0(this: usize, _other: usize, contact: usize) -> u32 {
     let en = DEn::at(this);
     let body = DBaseActor::at(this);
@@ -17316,12 +17311,11 @@ pub unsafe fn build_contact_hit_block_80039bf0(this: usize, _other: usize, conta
     let class_word = platform::call1(class_slot, p32(sub)) as usize;
     let class = platform::read_u8(class_word);
 
-    // observed: the original loads `0x8042C1B0 + 4*side` here and drops it.
-    let _ = Dat8042c1b0A262Data::at(DAT_8042C1B0_A262).unk_0(side as usize);
+    let speed_x = f32::from_bits(Dat8042c1b0A262Data::at(DAT_8042C1B0_A262).unk_0(side as usize));
 
     let mut scratch = crate::platform::GuestLocal::new([0u32; 10]);
     let scratch_ptr = scratch.as_mut_ptr() as usize;
-    write_f32(scratch_ptr + 8, other_x);
+    write_f32(scratch_ptr + 8, speed_x);
     write_f32(scratch_ptr + 0xC, read_f32(F32_SDA2_9254_A262));
     write_f32(scratch_ptr + 0x10, read_f32(F32_SDA2_9258_A262));
     write_f32(scratch_ptr + 0x14, read_f32(F32_SDA2_9250_A262));
@@ -17333,7 +17327,7 @@ pub unsafe fn build_contact_hit_block_80039bf0(this: usize, _other: usize, conta
     let _ = scratch;
 
     en.set_death_pending(1);
-    en.set_death_speed_x(other_x);
+    en.set_death_speed_x(speed_x);
     en.set_death_speed_y(read_f32(F32_SDA2_9254_A262));
     en.set_death_fall_limit(read_f32(F32_SDA2_9258_A262));
     en.set_death_accel(read_f32(F32_SDA2_9250_A262));
@@ -17354,7 +17348,7 @@ pub unsafe fn build_contact_hit_block_80039bf0(this: usize, _other: usize, conta
 /// asks [`FN_8009F710`] for a handle at `this + 0x510` and uses that handle as
 /// the record's second word. The pose weight is `0.7` when the owner names
 /// [`DAT_80352DB4`] and `1.0` otherwise, and the first record float is
-/// `weight * this.z`.
+/// `weight * speed[side]`.
 ///
 /// # Original
 /// - Ghidra: none (untabled; corpus row
@@ -17404,15 +17398,15 @@ pub unsafe fn build_carry_hit_block_800393a0(this: usize, other: usize, contact:
     let mut handle: i32 = -1;
     if status < 0 {
         let manager = platform::read_u32(G_SDA_5924_F);
-        let mut point = crate::platform::GuestLocal::new([0u32; 3]);
+        let mut point = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 2]);
         let point_ptr = point.as_mut_ptr() as usize;
         platform::call2(FN_8006A4B0, p32(point_ptr), p32(this + 0xAC));
         platform::call4(B261_FN_80197F00, manager, 379, p32(point_ptr), 0);
     } else {
         let count = contact_actor.unk_134();
         platform::call3(B261_FN_80065B80, p32(sub), count, 0);
-        let mut next = count.wrapping_add(1);
-        if next >= 8 {
+        let mut next = contact_actor.unk_134().wrapping_add(1);
+        if (next as i32) >= 8 {
             next = 8;
         }
         contact_actor.set_unk_134(next);
@@ -17423,7 +17417,7 @@ pub unsafe fn build_carry_hit_block_800393a0(this: usize, other: usize, contact:
     if a262_owner_names(this, DAT_80352DB4) {
         weight = read_f32(F32_SDA2_8564_A262);
     }
-    let scaled = weight * body.center_offset().x();
+    let scaled = weight * f32::from_bits(Dat8042c1b0A262Data::at(DAT_8042C1B0_A262).unk_0(side as usize));
 
     en.set_death_pending(1);
     en.set_death_speed_x(scaled);
@@ -17827,7 +17821,7 @@ pub unsafe fn update_shell_side_flags_8003b200(this: usize) {
 /// The body resolves the `+0x7C8` player, hands `this` to it with
 /// `0x8012E510`, copies `+0x7A0..+0x7AC` into `+0x164..+0x170`, clears bit
 /// `0x80` of `+0x178`, zeroes `+0x175`, runs `0x800D98F0(this + 0x2DC, 0)`,
-/// writes `(*(f32*)(this + 0xB4) < 0.0f)` into `+0x391`, clears `+0x274`,
+/// writes `!(*(f32*)(this + 0xB4) >= 0.0f)` into `+0x391`, clears `+0x274`,
 /// masks the low two bits of `+0x12C` and zeroes `+0x7C2`.
 ///
 /// # Original
@@ -17873,7 +17867,7 @@ pub unsafe fn restore_shell_collision_8003b140(this: usize) {
     act.cc().set_unk_2d(0);
     platform::call2(FN_800D98F0_A262, p32(this + 0x2DC), 0);
 
-    let sign = (body.pos().z() < 0.0) as u8;
+    let sign = (!(body.pos().z() >= read_f32(F32_SDA2_7AD0_F))) as u8;
     this_fields.set_unk_391(sign);
 
     act.bc().set_unk_88(0);
@@ -19585,7 +19579,7 @@ pub unsafe fn step_angle_limit_side_reset_800345e0(this: usize) {
 
     // observed: `li r3,21` / `slw r0,r3,r0` / `and. r0,r4,r0`; the mask is
     // `0x15 << side` and the branch fires when the intersection is non-zero.
-    let mask = 0x15u32.wrapping_shl(side as u32);
+    let mask = 0x15u32.checked_shl(act.facing() as u32 & 63).unwrap_or(0);
     if act.bc().unk_88() & mask != 0 {
         base_actor.pos().set_x(base_actor.prev_pos().x());
         platform::call2(
@@ -20514,11 +20508,10 @@ pub unsafe fn enter_shell_carry_state_8003b3e0(this: usize) {
 /// 5. when `0x80070CB0(+0x1EC)` answers non-zero, it restores `+0x114 =
 ///    -0.1875`, `+0xEC = 0`, clears `+0x79C`/`+0x150` and, when the
 ///    `0x80070720` low half is `3`, drops the `+0x148` edge record.
-///    Any other low half turns the shell over (see below);
 /// 6. when `0x80070CB0` is zero and `+0x79C` is set, a `0x800757B0` probe at
 ///    `(+0xAC, +0xB0 + 6, +0xB4)` may lower `+0xB0`;
-/// 7. when `+0x274 & 0x3C000000` is non-zero, `+0xEC = -0.625` is stored and
-///    the shell turns over as well.
+/// 7. the airborne branch sets `+0xEC = -0.625` for `+0x274 & 0x3C000000`.
+///    Both paths turn the shell when `+0x274` intersects `0x15 << facing`.
 ///
 /// The turn-over negates `+0xE8`/`+0xF4`, subtracts `0.8125` from `+0xEC`,
 /// flips `+0x348`, and posts effect `647` at the actor position through
@@ -20587,7 +20580,6 @@ pub unsafe fn update_shell_carry_frame_8003b830(this: usize) {
         }
     }
 
-    let mut flip = false;
     if platform::call1(FN_80070CB0_D, p32(this + 0x1EC)) != 0 {
         base_actor.set_gravity(read_f32(F32_SDA2_7A1C_A263));
         base_actor.speed().set_y(read_f32(F32_SDA2_7AD0_F));
@@ -20598,19 +20590,15 @@ pub unsafe fn update_shell_carry_frame_8003b830(this: usize) {
             platform::call1(FN_8008C380_A263, p32(this + 0x148));
             let height = base_actor.pos().y() - read_f32(F32_SDA2_79FC_A263);
             base_actor.pos().set_y(height);
-        } else {
-            // observed: `cr0` from the `class == 3` test survives into the
-            // flip test, so the turn-over runs when the class is *not* 3.
-            flip = true;
         }
     } else {
         if shell_actor.unk_79c() != 0 {
-            let mut point = crate::platform::GuestLocal::new([0f32; 3]);
+            let mut point = crate::platform::GuestLocal::at_frame(0x24, [0f32; 3]);
             point[0] = base_actor.pos().x();
             point[1] = base_actor.pos().y() + 6.0;
             point[2] = base_actor.pos().z();
 
-            let mut hit = crate::platform::GuestLocal::new([0f32; 3]);
+            let hit = crate::platform::GuestLocal::at_frame_unwritten(8, [0f32; 1]);
             let side = act.layer();
             let found = platform::call5(
                 FN_800757B0_E,
@@ -20640,12 +20628,12 @@ pub unsafe fn update_shell_carry_frame_8003b830(this: usize) {
 
         if act.bc().unk_88() & 0x3C00_0000 != 0 {
             base_actor.speed().set_y(read_f32(F32_SDA2_79F8_A263));
-            flip = true;
         }
     }
 
-    if flip {
-        let side = act.facing();
+    let side = act.facing();
+    let mask = 0x15u32.checked_shl(side as u32 & 63).unwrap_or(0);
+    if act.bc().unk_88() & mask != 0 {
         act.set_facing(side ^ 1);
         let x = -base_actor.speed().x();
         let z = -base_actor.speed_target().x();
@@ -20654,14 +20642,14 @@ pub unsafe fn update_shell_carry_frame_8003b830(this: usize) {
         base_actor.speed_target().set_x(z);
         base_actor.speed().set_y(y);
 
-        let mut position = crate::platform::GuestLocal::new([0f32; 3]);
+        let position = crate::platform::GuestLocal::at_frame_unwritten(0x18, [0f32; 3]);
         platform::call2(
             FN_8006CED0_E,
             p32(position.as_mut_ptr() as usize),
             p32(this),
         );
         let manager = platform::read_u32(G_SDA_5924_F);
-        let mut record = crate::platform::GuestLocal::new([0u32; 2]);
+        let record = crate::platform::GuestLocal::at_frame_unwritten(0x10, [0u32; 2]);
         platform::call2(
             FN_8006A4B0_F,
             p32(record.as_mut_ptr() as usize),
@@ -22749,55 +22737,19 @@ pub unsafe fn reset_shell_frame_or_handoff_8003a8c0(this: usize) {
     }
 }
 
-/// Probes `+0x7CC`, then either forwards to the class-table probe or bumps the
-/// receiver by the observed sign term.
-///
-/// With `+0x7CC` non-zero the body tail-branches to
-/// [`crate::game::enemies::compare_value_to_table_entry_800968e0`] with the untouched `r4`. With it zero
-/// the literal `srawi r4,r3,31` / `subfc r0,r0,r4` / `adde r3,r3,r0` sequence
-/// adds the borrow bit of `sign - 8` to the receiver address.
-///
-/// # Original (untabled)
-/// - Ghidra: none - no row/export for `0x800392C0`.
-/// - Extent: `0x800392C0..0x800392E8` (40 bytes); the word at `0x800392E8` is
-///   an unreferenced `bclr 20,0`, then one zero word, and the next tabled body
-///   starts at `0x800392F0`.
-/// - Table: slot 144 of the `0x80306400` method array (word `0x80306640`,
-///   offset `+0x240`).
-/// - observed: `lwz r0,r3+0x7CC`, `cmpi cr0,0,r0,0`, `beq 0x800392E4`,
-///   `srawi r4,r3,31`, `li r0,8`, `subfc r0,r0,r4`, `li r0,0`,
-///   `adde r3,r3,r0`, `blr`; the taken path is `b 0x800968E0`.
-///
-/// # Arguments
-/// - `this`: actor with the `+0x7CC` latch.
-/// - `value`: second argument, passed to `0x800968E0` on the tail path.
-///
-/// # Returns
-/// The probe answer on the tail path, else the bumped receiver address.
-///
-/// # Side effects
-/// None on the zero path; the probe's read on the other.
+/// Tests the signed value against 8 when `+0x7CC` is set. Otherwise the
+/// tail branch at `0x800392E4` uses the class threshold at `0x800968E0`.
 ///
 /// # Safety
-/// `this + 0x7CC` must be readable and `this + 0x510` (the probe index) must
-/// index the mapped class table on the tail path.
-///
-/// # Confidence
-/// high - the gate, the unlinked branch and all six arithmetic words are
-/// literal; the purpose of the receiver bump is not established.
+/// `this` must expose the selector at `+0x7CC` and a valid class index.
 pub unsafe fn probe_class_table_or_offset_address_800392c0(this: usize, value: u32) -> u32 {
     let shell_actor = HudShellActor::at(this);
-    if shell_actor.unk_7cc() != 0 {
+    if shell_actor.unk_7cc() == 0 {
         return crate::game::enemies::compare_value_to_table_entry_800968e0(this, value);
     }
 
-    // observed: `srawi r4,r3,31` - 0 for a non-negative word, all ones otherwise.
-    let sign = ((this as i32) >> 31) as u32;
-    // observed: `li r0,8` / `subfc r0,r0,r4` - CA is set exactly when the
-    // unsigned mask is not below 8, i.e. for the all-ones (negative) form.
-    let borrow = (sign >= 8) as u32;
-    // observed: `li r0,0` / `adde r3,r3,r0` - CA is added to the receiver.
-    (this as u32).wrapping_add(borrow)
+    // srawi supplies the sign mask, then adde adds the carry from value - 8.
+    u32::from((value as i32) >= 8)
 }
 
 /// Forwards `(this, other)` to the existing contact body at `0x80039590`.
@@ -24390,7 +24342,7 @@ pub unsafe fn da_en_shell_initialize_state_wakeup(this: usize) {
     body.speed_target().set_z(zero);
 }
 
-/// Writes the motion triplet `{0.0f, 4.5f, 0.0f}` to `+0xE8..+0xF0`.
+/// Writes the motion triplet `{0.0f, 3.0f, 0.0f}` to `+0xE8..+0xF0`.
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no row/export for `0x8003BD30`.
@@ -24399,7 +24351,7 @@ pub unsafe fn da_en_shell_initialize_state_wakeup(this: usize) {
 /// - Table: slot 170 of the `0x80305950` method array (word `0x80305C00`,
 ///   offset `+0x2A8`).
 /// - Evidence: `work/wave264/e_dis.txt`; `lfs f1,-0x7AD0(r2)` (`0.0f`),
-///   `lfs f0,-0x7A70(r2)` (`4.5f`) and the three `stfs` at
+///   `lfs f0,-0x79F0(r2)` (`3.0f`) and the three `stfs` at
 ///   `0x8003BD38..0x8003BD40`, then `bclr 20,0`.
 ///
 /// # Arguments
@@ -24415,11 +24367,11 @@ pub unsafe fn da_en_shell_initialize_state_wakeup(this: usize) {
 /// `this + 0xE8..+0xF0` must be writable.
 ///
 /// # Confidence
-/// high - both constants (`0.0f`, `4.5f`) and the three stores are literal.
+/// high - both constants (`0.0f`, `3.0f`) and the three stores are literal.
 pub unsafe fn set_shell_motion_triplet_8003bd30(this: usize) {
     let body = DBaseActor::at(this);
     body.speed().set_x(read_f32(F32_SDA2_7AD0_F));
-    body.speed().set_y(read_f32(F32_SDA2_7A70_E264));
+    body.speed().set_y(read_f32(SDA2_BASE - 0x79F0));
     body.speed().set_z(read_f32(F32_SDA2_7AD0_F));
 }
 
@@ -25068,7 +25020,7 @@ pub unsafe fn forward_to_80097ea0_e265_8003d140(this: usize) -> u32 {
 }
 
 /// `+0x694` gate that ticks virtual slots `+0x2D8`, `+0x2D4` and, when bit
-/// `0x8000` of `+0x04` is set, `+0x2E8`.
+/// `0x10000` of `+0x04` is set, `+0x2E8`.
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no row/export for `0x8003D2F0`.
@@ -25078,7 +25030,7 @@ pub unsafe fn forward_to_80097ea0_e265_8003d140(this: usize) -> u32 {
 /// - Evidence: `lwz r0,0x694(r3)` / `cmpi r0,0` / `beq` at
 ///   `0x8003D304..0x8003D30C`; virtual `+0x2D8` at `0x8003D310..0x8003D31C`;
 ///   virtual `+0x2D4` at `0x8003D320..0x8003D330`;
-///   `rlwinm r0,r0,16,31,31` at `0x8003D338` (bit 15 of `+0x04`); virtual
+///   `rlwinm r0,r0,16,31,31` at `0x8003D338` (bit 16 of `+0x04`); virtual
 ///   `+0x2E8` at `0x8003D340..0x8003D350`.
 ///
 /// # Arguments
@@ -25104,7 +25056,7 @@ pub unsafe fn tick_shell_gate_slots_8003d2f0(this: usize) {
     }
     platform::call1(vtable_method(this, 0x60, 0x2D8), p32(this));
     platform::call1(vtable_method(this, 0x60, 0x2D4), p32(this));
-    if (fbase.params() >> 15) & 1 != 0 {
+    if (fbase.params() >> 16) & 1 != 0 {
         platform::call1(vtable_method(this, 0x60, 0x2E8), p32(this));
     }
 }
@@ -25937,7 +25889,7 @@ pub unsafe fn update_airborne_walk_80032170(this: usize) {
         en.unk_44c().set_x(moved);
     }
 
-    let mask = 21u32 << (actor.facing() & 31);
+    let mask = 21u32.checked_shl(actor.facing() as u32 & 63).unwrap_or(0);
     if actor.bc().unk_88() & mask != 0 {
         platform::call2(
             vtable_method(this, 0x60, 0xD4),
@@ -31288,14 +31240,14 @@ pub unsafe fn update_turn_scale_frame_80036120(this: usize) {
 ///
 /// # Confidence
 /// high - the `0x8042B560` (`0.2815f`) addend, the `+0x10C` float, the
-/// `0x8042B564` (`0.8125f`) multiplier, the `(1, 0, 2)` integer triple and the
+/// `r2 - 0x7B1C` multiplier, the `(1, 0, 2)` integer triple and the
 /// scene store are literal; the twin is [`hash_414_ea225_c5_ca88_d6`].
 pub unsafe fn call_actor_slot_400_latch_scene_80035d60(_owner: usize, actor: usize) {
     let actor_fields = UirHudActor::at(actor);
     let set_position = crate::platform::guest_fn!(vtable_method(actor, 0x60, 0x400), fn(f32, f32, u32, u32, u32, u32) -> u32);
     set_position(
         (read_f32(F32_0P2815_7B20_F269) + read_f32(F32_G_STAGE_8042A310_F269))
-            * read_f32(F32_0P8125_7B24_F269),
+            * read_f32(SDA2_BASE - 0x7B1C),
         actor_fields.unk_10c(),
         actor as u32,
         1,
@@ -32950,10 +32902,9 @@ pub unsafe fn claim_demo_wipe_singleton_8001cbf0(this: usize) -> u32 {
     let post = vtable_method(this, 0x394, 0x18);
     let _ = platform::call2(post, p32(this + 0x394), W271_WIPE_RECORD_CIRCLE);
 
-    // observed: the receiver is recomputed, but r4 is not reloaded before the
-    // second call; the slot's second argument is whatever the post left.
+    // The tick call only sets up the receiver.
     let tick = vtable_method(this, 0x394, 0x1C);
-    let _ = platform::call2(tick, p32(this + 0x394), W271_WIPE_RECORD_CIRCLE);
+    let _ = platform::call1(tick, p32(this + 0x394));
     1
 }
 

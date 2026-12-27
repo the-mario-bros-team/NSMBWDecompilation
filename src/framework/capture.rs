@@ -153,11 +153,11 @@ pub unsafe fn stage_capture_render(this: usize, split: i32, create_target: i32) 
         mode_flag,
     );
     platform::call4(0x801C_5F40, 0, 0, 0, 0);
-    let mut colour = crate::platform::GuestLocal::new( [0u32;
- 2]);
-    platform::call1(0x800E_48A0, (colour.as_mut_ptr() as usize + 4) as u32);
-    colour[0] = colour[1];
-    platform::call2(0x801C_5EC0, colour.as_ptr() as u32, 0x00FF_FFFF);
+    let colour = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 2]);
+    let ptr = colour.as_mut_ptr() as usize;
+    platform::call1(0x800E_48A0, ptr as u32);
+    platform::write_u32(ptr + 4, platform::read_u32(ptr));
+    platform::call2(0x801C_5EC0, (ptr + 4) as u32, 0x00FF_FFFF);
     platform::call2(
         0x801C_6290,
         M3dCaptureTarget::at(capture.target() as usize).image(),

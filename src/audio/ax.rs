@@ -1925,11 +1925,12 @@ pub unsafe fn ax_out_new_frame() -> i32 {
     write_u64(JAS_TIMING_B, platform::call_u64(FN_801B5F80));
     platform::call0(FN_801A08F0);
     write_u64(JAS_TIMING_C, platform::call_u64(FN_801B5F80));
-    write_u64(JAS_TIMING_D, platform::call_u64(FN_801B5F80));
-
+    let stamp = platform::call_u64(FN_801B5F80);
     let frame_cb = read_u32(SDA_JAS_FRAME_CB);
+    write_u64(JAS_TIMING_D, stamp);
     if frame_cb != 0 {
-        call0_u32(frame_cb as usize);
+        // The callback sees the time base still in r3:r4.
+        platform::call2(frame_cb as usize, (stamp >> 32) as u32, stamp as u32);
     }
     // observed: the C copies the same 64-bit word back to JAS_TIMING_D here;
     // that is a no-op and is not emitted.
@@ -2040,7 +2041,7 @@ pub unsafe fn ax_out_ai_callback() {
                 (JAS_MIX_BUFFER as u32).wrapping_add(index.wrapping_mul(0x180)),
                 0x180,
             ));
-            let next = index.wrapping_add(1) % 3;
+            let next = read_u32(SDA_JAS_DMA_INDEX_B).wrapping_add(1) % 3;
             if next != read_u32(SDA_JAS_DMA_INDEX) {
                 write_u32(SDA_JAS_DMA_INDEX_B, next);
             }
@@ -2076,10 +2077,10 @@ pub unsafe fn ax_out_ai_callback() {
 pub unsafe fn axdsp_resume_callback() {
     if read_u32(SDA_JAS_DMA_STATE) == 2 {
         write_u32(SDA_JAS_DMA_STATE, 0);
-        platform::in_frame(0x801A_1940, || ax_out_new_frame());
+        let elapsed = platform::in_frame(0x801A_1940, || ax_out_new_frame());
         let callback = read_u32(SDA_JAS_FRAME_END_CB);
         if callback != 0 {
-            call0_u32(callback as usize);
+            platform::call1(callback as usize, elapsed as u32);
         }
     } else {
         write_u32(SDA_JAS_DMA_STATE, 1);
@@ -4173,7 +4174,7 @@ pub unsafe fn axfx_delay_exp_init(ctx: u32) -> u32 {
     let limit = read_f32(SDA2_VOICE_PITCH_LOW);
     AXFXDelayExp::at(v).set_unk_34(1);
 
-    if limit < AXFXDelayExp::at(v).unk_38() {
+    if !(AXFXDelayExp::at(v).unk_38() <= limit) {
         let scale = read_f32(SDA2_VOICE_PITCH_SCALE);
         let mut words = wave5_f32_to_i32(scale * AXFXDelayExp::at(v).unk_38());
         AXFXDelayExp::at(v).set_unk_14(words as u32);
@@ -4187,10 +4188,10 @@ pub unsafe fn axfx_delay_exp_init(ctx: u32) -> u32 {
 
         let mut ok = 0u32;
         if first != 0 {
-            let second = wave5_alloc((words as u32) << 2);
+            let second = wave5_alloc(AXFXDelayExp::at(v).unk_14() << 2);
             AXFXDelayExp::at(v).set_unk_4(second);
             if second != 0 {
-                let third = wave5_alloc((words as u32) << 2);
+                let third = wave5_alloc(AXFXDelayExp::at(v).unk_14() << 2);
                 AXFXDelayExp::at(v).set_unk_8(third);
                 ok = (third != 0) as u32;
             }
@@ -6049,10 +6050,10 @@ pub unsafe fn axfx_reverb_std_exp_init(voice: u32) -> u32 {
     let state = call0_u32(FN_801B1140);
     AXFXReverbStdExp::at(v).set_unk_b0(1);
 
-    if read_f32(SDA2_VOICE_2BUF_LOW) <= AXFXReverbStdExp::at(v).delay_time_max() {
+    if !(AXFXReverbStdExp::at(v).delay_time_max() < read_f32(SDA2_VOICE_2BUF_LOW)) {
         let scale = read_f32(SDA2_VOICE_2BUF_SCALE);
         AXFXReverbStdExp::at(v).set_unk_14(read_u32(DAT_8033177C));
-        AXFXReverbStdExp::at(v).set_unk_30((scale * AXFXReverbStdExp::at(v).delay_time_max()) as i32 as u32);
+        AXFXReverbStdExp::at(v).set_unk_30(wave5_f32_to_i32(scale * AXFXReverbStdExp::at(v).delay_time_max()) as u32);
         AXFXReverbStdExp::at(v).set_unk_5c(read_u32(DAT_803317E0));
         AXFXReverbStdExp::at(v).set_unk_60(read_u32(DAT_803317E4));
         AXFXReverbStdExp::at(v).set_unk_94(read_u32(DAT_803317E8));
@@ -7396,7 +7397,7 @@ pub unsafe fn axfx_chorus_exp_init(voice: u32) -> u32 {
         }
 
         if ok {
-            let scaled = (read_f32(SDA2_SEQ3_RATE) * AXFXChorusExp::at(v).unk_80()) as i32;
+            let scaled = wave5_f32_to_i32(read_f32(SDA2_SEQ3_RATE) * AXFXChorusExp::at(v).unk_80());
             AXFXChorusExp::at(v).set_unk_c(0);
             let phase = AXFXChorusExp::at(v).unk_1c()
                 .wrapping_sub(scaled)
@@ -7457,7 +7458,7 @@ pub unsafe fn axfx_chorus_exp_settings_update(voice: u32) -> u32 {
     }
 
     if ok {
-        let scaled = (read_f32(SDA2_SEQ3_RATE) * AXFXChorusExp::at(v).unk_80()) as i32;
+        let scaled = wave5_f32_to_i32(read_f32(SDA2_SEQ3_RATE) * AXFXChorusExp::at(v).unk_80());
         AXFXChorusExp::at(v).set_unk_c(0);
         let phase = AXFXChorusExp::at(v).unk_1c()
             .wrapping_sub(scaled)
@@ -7835,7 +7836,7 @@ pub unsafe fn axfx_chorus_exp_settings_update_dpl2(voice: u32) -> u32 {
     }
 
     if ok {
-        let scaled = (read_f32(SDA2_SEQ4_RATE) * AXFXChorusExpDpl2::at(v).unk_94()) as i32;
+        let scaled = wave5_f32_to_i32(read_f32(SDA2_SEQ4_RATE) * AXFXChorusExpDpl2::at(v).unk_94());
         AXFXChorusExpDpl2::at(v).set_unk_10(0);
         let phase = AXFXChorusExpDpl2::at(v).unk_20()
             .wrapping_sub(scaled)
@@ -15304,7 +15305,7 @@ pub unsafe fn init_params(voice: u32) -> u32 {
         let pitch = AXFXReverbHiExp::at(v).delay_time();
         if !(pitch < low) && !(AXFXReverbHiExp::at(v).delay_time_max() < pitch) {
             if AXFXReverbHiExp::at(v).table_select() < 6 {
-                if low <= AXFXReverbHiExp::at(v).unk_120() {
+                if !(AXFXReverbHiExp::at(v).unk_120() < low) {
                     let high = read_f32(SDA2_TAP3_HIGH);
                     if !(AXFXReverbHiExp::at(v).unk_124() < low || high < AXFXReverbHiExp::at(v).unk_124())
                         && !(AXFXReverbHiExp::at(v).unk_128() < low || high < AXFXReverbHiExp::at(v).unk_128())
@@ -15322,13 +15323,13 @@ pub unsafe fn init_params(voice: u32) -> u32 {
                         let peak = read_u32(JAS_TAP3_PEAK + table) as i32;
                         AXFXReverbHiExp::at(v).set_unk_18(peak as u32);
                         AXFXReverbHiExp::at(v).set_unk_c((peak as u32).wrapping_sub(read_u32(JAS_TAP3_BASE + table)));
-                        AXFXReverbHiExp::at(v).set_unk_20(mix * band * read_f32(JAS_TAP3_GAIN + table));
+                        AXFXReverbHiExp::at(v).set_unk_20(mix * (band * read_f32(JAS_TAP3_GAIN + table)));
                         AXFXReverbHiExp::at(v).set_unk_10((peak as u32).wrapping_sub(read_u32(JAS_TAP3_BASE + table + 4)));
-                        AXFXReverbHiExp::at(v).set_unk_24(mix * band * read_f32(JAS_TAP3_GAIN + table + 4));
+                        AXFXReverbHiExp::at(v).set_unk_24(mix * (band * read_f32(JAS_TAP3_GAIN + table + 4)));
                         AXFXReverbHiExp::at(v).set_unk_14((peak as u32).wrapping_sub(read_u32(JAS_TAP3_PEAK + table)));
                         let fVar5 = read_f32(JAS_TAP3_GAIN + table + 8);
                         AXFXReverbHiExp::at(v).set_unk_38(0);
-                        AXFXReverbHiExp::at(v).set_unk_28(mix * band * fVar5);
+                        AXFXReverbHiExp::at(v).set_unk_28(mix * (band * fVar5));
                         let scale = read_f32(SDA2_TAP3_SCALE);
                         AXFXReverbHiExp::at(v).set_unk_3c(wave90_call_f64_i32(FN_802DCC4C, (scale * pitch) as f64) as u32);
 
@@ -16663,7 +16664,7 @@ unsafe fn call_f32_1(addr: usize, value: f32, first: u32) {
 /// Resets the shared cue object and applies a silent level with `argument`.
 ///
 /// The body is the left half of [`snd_audio_mgr_recover_reset`]: it resets the shared cue
-/// ([`snd_scene_mgr_exit_hbm_with_reset`] on the [`SDA_SOUND_SYSTEM`] object), resets that object's
+/// ([`snd_scene_mgr_exit_hbm_with_reset`] on the [`SDA_SOUND_OBJECT`] object), resets that object's
 /// `+0xF8` sub-object to `argument` (`0x802D4250`), then applies
 /// [`SDA2_SILENCE_52E4`] (`0.0f`) to a fresh timestamp (`0x80260860` ->
 /// `0x802610C0`) with the same `argument`.
@@ -16676,7 +16677,7 @@ unsafe fn call_f32_1(addr: usize, value: f32, first: u32) {
 /// - Reach: no `b`/`bl` in the main image and no data word names it. The only
 ///   reference is the `0x800695D0` hook, whose `4812B768 b 0x80194D40` at
 ///   `0x800695D8` moves the caller's `r3` into `r4` and loads `r3` from
-///   `r13 - 0x51F8` (the same [`SDA_SOUND_SYSTEM`] word). It is installed at
+///   `r13 - 0x51F8` (the [`SDA_SOUND_SYSTEM`] word). It is installed at
 ///   `+0x34` of the hook table documented in `game::player`.
 /// - Observed: `9421FFF0 stwu r1,-0x10(r1)`; `mflr r0`; `stw r0,0x14(r1)`;
 ///   `stw r31,0xC(r1)`; `mr r31,r4`; `stw r30,0x8(r1)`; `mr r30,r3`;
@@ -16705,7 +16706,7 @@ unsafe fn call_f32_1(addr: usize, value: f32, first: u32) {
 /// literal; the level-apply role of the tail is the one [`snd_audio_mgr_recover_reset`] and
 /// [`snd_scene_mgr_exit_hbm_with_reset`] already document.
 pub unsafe fn reset_sound_system_and_silence_80194d40(this: usize, argument: u32) {
-    platform::in_frame(0x8019_CE00, || snd_scene_mgr_exit_hbm_with_reset(read_u32(SDA_SOUND_SYSTEM)));
+    platform::in_frame(0x8019_CE00, || snd_scene_mgr_exit_hbm_with_reset(read_u32(SDA_SOUND_OBJECT)));
     platform::call2(FN_802D4250, (this + 0xF8) as u32, argument);
     let stamp = call0_u32(FN_80260860);
     call_f32_2(FN_802610C0, read_f32(SDA2_SILENCE_52E4), stamp, argument);
@@ -23713,8 +23714,8 @@ pub unsafe fn snd_objct_ply_start_foot_sound(param_1: f64, param_2: u32, param_3
 pub unsafe fn snd_speaker_mgr_set_remote_send(param_1: u32, param_2: u32, param_3: u32, param_4: u32) {
     let _ = param_1; // observed: `r3` is never read.
     let record = param_2;
-    // observed 0x8019B244 `rlwinm rc r0,r6,0,0,23` - mask 0xFF000000, not 0xFFFFFF00.
-    if param_4 & 0xFF00_0000 == 0 || record == 0 {
+    // rlwinm. r0,r6,0,0,23 keeps the upper three bytes.
+    if param_4 & 0xFFFF_FF00 == 0 || record == 0 {
         return;
     }
 
@@ -27596,7 +27597,7 @@ unsafe fn c287_first_free_link(this: usize) -> u32 {
 ///
 /// The shipped loop also probes the null-handle case with `-1`, but the
 /// `+0x9C` comparison is only reached for a non-zero handle, so a null link is
-/// never dereferenced. Returns `0` when no link matches.
+/// never dereferenced. Falls back to the first free link on a miss.
 ///
 /// # Safety
 /// Every non-zero link word must be a live record exposing `+0x9C`.
@@ -27611,7 +27612,7 @@ unsafe fn c287_find_link_by_id(this: usize, id: u32) -> u32 {
         }
         index += 1;
     }
-    0
+    c287_first_free_link(this)
 }
 
 /// Fills one link through `lookup`, publishes it and returns the link.
@@ -27656,7 +27657,7 @@ unsafe fn c287_alloc_and_publish(
 unsafe fn c287_arm_sequence_timer(id: u32, link: u32, control: u32) {
     let owner = read_u32(read_u32(SDA_SOUND_SYSTEM) as usize + 0x100);
     if platform::call2(FN_80275770, owner, id) == 1 {
-        let mut record = crate::platform::GuestLocal::new( [0u32; 10]);
+        let mut record = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 1]);
         platform::call2(FN_80272C40, record.as_mut_ptr() as u32, link);
         if record[0] != 0 {
             platform::call3(FN_80272A10, record[0], 0, control);
@@ -27882,8 +27883,7 @@ pub unsafe fn publish_link_and_apply_seq_value_8006aa90(this: u32, id: u32, cont
 ///
 /// The link is found by comparing `id` with each non-null holder's record
 /// `+0x9C`, then refilled through `0x8027B1C0` and published through
-/// [`nm_snd_object_base_send_remote`]. Unlike [`forward_to_c287_alloc_and_publish_8006a9b0`] this never claims a free link: a
-/// record that has no matching holder returns `0`.
+/// [`nm_snd_object_base_send_remote`]. On a miss the second scan takes the first free link.
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row for `0x8006ABB0`.
@@ -27900,7 +27900,7 @@ pub unsafe fn publish_link_and_apply_seq_value_8006aa90(this: u32, id: u32, cont
 /// - `value`: publish value forwarded to [`nm_snd_object_base_send_remote`] (`r5`).
 ///
 /// # Returns
-/// The matched link address, or `0` when no holder carries `id` or the row
+/// The selected link address, or `0` when no link is available or the row
 /// lookup failed.
 ///
 /// # Side effects
@@ -27919,17 +27919,17 @@ pub unsafe fn hold_sound_on_link_by_id_8006abb0(this: u32, id: u32, value: u32) 
 /// Reuses the id-matched link and arms its timer
 /// (base array `0x8030F0F8`, slot 9).
 ///
-/// The first half is [`hold_sound_on_link_by_id_8006abb0`]; the tail is the timer block of
-/// [`publish_link_and_apply_seq_value_8006aa90`] with `control` applied through `0x80272A10`.
+/// The link search matches [`hold_sound_on_link_by_id_8006abb0`]. Here the
+/// sequence timer is armed before sending the remote value.
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row for `0x8006ACF0`.
 /// - Extent: `0x8006ACF0..0x8006AE68` (376 bytes, 94 words), ending at the
 ///   `blr` at `0x8006AE64`; two zero words follow.
 /// - Table: slot 9, word `0x8030F11C`.
-/// - Observed: the id-matched scan, `0x8027B1C0`, `nm_snd_object_base_send_remote(this, link, r4,
-///   r6)`, then the `0x80275770`/`0x80272C40`/`0x80272A10` (`r5`) /
-///   `0x80272D40` block. The `_savegpr_27` pair is removed.
+/// - Observed: the id-matched scan, `0x8027B1C0`, the `0x80275770`/`0x80272C40`/
+///   `0x80272A10` (`r5`) / `0x80272D40` block, then
+///   `nm_snd_object_base_send_remote(this, link, r4, r6)`. The `_savegpr_27` pair is removed.
 ///
 /// # Arguments
 /// - `this`: class-A record (`r3`).
@@ -27948,14 +27948,18 @@ pub unsafe fn hold_sound_on_link_by_id_8006abb0(this: u32, id: u32, value: u32) 
 /// helpers must be live.
 ///
 /// # Confidence
-/// high - identical call sequence to [`publish_link_and_apply_seq_value_8006aa90`] with the id-matched
-/// lookup of [`hold_sound_on_link_by_id_8006abb0`].
+/// high - both scans and the call order are literal.
 pub unsafe fn publish_reused_link_and_apply_seq_value_8006acf0(this: u32, id: u32, control: u32, override_value: u32) -> u32 {
     let link = c287_find_link_by_id(this as usize, id);
-    let link = c287_alloc_and_publish(this, link, id, override_value, FN_8027B1C0);
-    if link != 0 {
-        c287_arm_sequence_timer(id, link, control);
+    if link == 0 {
+        return 0;
     }
+    platform::call4(FN_8027B1C0, this, link, id, 0);
+    if Nw4rSndSoundHandle::at(link as usize).unk_0() == 0 {
+        return 0;
+    }
+    c287_arm_sequence_timer(id, link, control);
+    platform::in_frame(0x8019_7400, || nm_snd_object_base_send_remote(this, link, id, override_value));
     link
 }
 

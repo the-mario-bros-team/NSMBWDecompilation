@@ -1602,7 +1602,7 @@ pub unsafe fn dialog_copy_vertex_rows(this: usize, src: usize, count: u32) {
     }
     hbm_lyt_tex_coord_ary.set_unk_1(total);
 
-    if count < 1 {
+    if (count as i32) < 1 {
         return;
     }
 
@@ -3713,12 +3713,12 @@ pub unsafe fn remote_spk_is_playing_id(base: usize, index: u32, selector: i32) -
 /// high - the null guard and both calls are literal.
 pub unsafe fn unnamed_hbm_ax_sound_cpp_audio_frame_callback() {
     let manager = platform::read_u32(DAT_80377FA0) as usize;
-    let anim_manager = HbmAnimManager::at(manager);
     if manager != 0 {
         platform::call3(FN_801B23F0, p32(manager + 0x14680), 1, 0);
-        let callback = anim_manager.unk_14348() as usize;
+        let manager = platform::read_u32(DAT_80377FA0);
+        let callback = HbmAnimManager::at(manager as usize).unk_14348() as usize;
         if callback != 0 {
-            platform::call0(callback);
+            platform::call1(callback, manager.wrapping_add(0x10000));
         }
     }
 }
@@ -11994,10 +11994,9 @@ const FN_80171680_A274: usize = 0x8017_1680;
 /// # Confidence
 /// high - the register/float setup is literal at `0x80172AE0..0x80172B0C`.
 #[inline]
-unsafe fn draw_quad_a274(colour: u32, f1: f32, f2: f32, f3: f32, f4: f32, f5: f32) {
+unsafe fn draw_quad_a274(colour: *const u32, f1: f32, f2: f32, f3: f32, f4: f32, f5: f32) {
     let emit = crate::platform::guest_fn!(FN_80171680_A274, fn(u32, *const u32, f32, f32, f32, f32, f32));
-    let packed = colour;
-    emit(8, &packed, f1, f2, f3, f4, f5);
+    emit(8, colour, f1, f2, f3, f4, f5);
 }
 
 /// Slot 2 of `0x80329CD0`: empty virtual member.
@@ -12065,20 +12064,21 @@ pub unsafe fn draw_component_frame_quads_80172a50(this: usize) {
     let centre_x = frame_pane.unk_90();
     let centre_y = frame_pane.unk_a0();
 
-    let mut colour = 0xFF00_00FFu32;
+    let mut colour = platform::read_u32(0x802F_5A5C);
     if component.unk_4() != 0 {
-        colour = 0x0000_FFFF;
+        colour = (colour & 0x00FF_00FF) | 0x0000_FF00;
     }
 
+    let packed = crate::platform::GuestLocal::at_frame(8, [colour]);
     let left = centre_x - half_width;
     let right = centre_x + half_width;
     let top = centre_y - half_height;
     let bottom = centre_y + half_height;
 
-    draw_quad_a274(colour, left, top, right, top, 0.0);
-    draw_quad_a274(colour, right, top, right, bottom, 0.0);
-    draw_quad_a274(colour, right, bottom, left, bottom, 0.0);
-    draw_quad_a274(colour, left, bottom, left, top, 0.0);
+    draw_quad_a274(packed.as_ptr(), left, top, right, top, 0.0);
+    draw_quad_a274(packed.as_ptr(), right, top, right, bottom, 0.0);
+    draw_quad_a274(packed.as_ptr(), right, bottom, left, bottom, 0.0);
+    draw_quad_a274(packed.as_ptr(), left, bottom, left, top, 0.0);
 }
 
 /// Slot 5 of `0x80329CD0`: scalar deleting destructor of a render component.
@@ -12193,8 +12193,7 @@ pub unsafe fn write_indexed_byte_80171ad0(this: usize, index: u32, value: u8) {
 
 /// Slot 13 of `0x80329CD0`: copies a 3-float vector into `+0xC`.
 ///
-/// Returns early when the word at `+0x1C` is zero (the original tests it with
-/// `and. r4,r0,r0`, so the incoming `r4` is clobbered). Otherwise stores
+/// Returns early when no bits at `+0x1C` match the incoming mask. Otherwise stores
 /// `vec[0..3]` at `+0xC`, `+0x10`, `+0x14` and sets the `+0x18` byte to one.
 ///
 /// # Original (untabled)
@@ -12220,7 +12219,7 @@ pub unsafe fn write_indexed_byte_80171ad0(this: usize, index: u32, value: u8) {
 pub unsafe fn copy_component_vector_80171fd0(this: usize, _flags: u32, vec: usize) {
     let vec_view = UtVec3::at(vec);
     let component = HbmGuiPaneComponent::at(this);
-    if component.unk_1c() == 0 {
+    if component.unk_1c() & _flags == 0 {
         return;
     }
     component.set_unk_c(vec_view.unk_0().to_bits());

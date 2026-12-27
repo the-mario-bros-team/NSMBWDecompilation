@@ -2630,10 +2630,13 @@ pub unsafe fn lz_stream_parse_header(
                     return -1;
                 }
             }
-            0x08..=0x0B => {
-                let shift = (index as u32 - 8) * 8;
+            0x08.. => {
+                let shift = ((index as u32 - 8) * 8) & 63;
                 let current = platform::read_u32(remaining);
-                platform::write_u32(remaining, current | (byte as u32) << shift);
+                platform::write_u32(
+                    remaining,
+                    current | (byte as u32).checked_shl(shift).unwrap_or(0),
+                );
             }
             _ => {}
         }
@@ -2697,13 +2700,15 @@ pub unsafe fn lz_stream_decode(state: usize, src: usize, len: u32) -> i32 {
     let mut input = len;
 
     if EGGState::at(state).unk_12() != 0 {
-        let consumed = lz_stream_parse_header(
-            state + 0x12,
-            state + 0x04,
-            source,
-            input,
-            EGGState::at(state).unk_8() as i32,
-        );
+        let consumed = platform::in_frame(0x802B_8600, || {
+            lz_stream_parse_header(
+                state + 0x12,
+                state + 0x04,
+                source,
+                input,
+                EGGState::at(state).unk_8() as i32,
+            )
+        });
         // observed: the C subtracts the result even when it is -1.
         input = input.wrapping_sub(consumed as u32);
         source = source.wrapping_add(consumed as isize as usize);
@@ -2738,13 +2743,13 @@ pub unsafe fn lz_stream_decode(state: usize, src: usize, len: u32) -> i32 {
             }
             EGGState::at(state).set_unk_4(remaining.wrapping_sub(length));
 
-            let distance = EGGState::at(state).unk_10() as usize;
             loop {
+                let distance = EGGState::at(state).unk_10() as usize;
                 length = length.wrapping_sub(1);
                 let output = EGGState::at(state).unk_0() as usize;
                 let byte = platform::read_u8(output.wrapping_sub(distance));
                 EGGOutput::at(output).set_unk_0(byte);
-                EGGState::at(state).set_unk_0((output + 1) as u32);
+                EGGState::at(state).set_unk_0(EGGState::at(state).unk_0().wrapping_add(1));
                 if length == 0 {
                     break;
                 }
@@ -2777,9 +2782,10 @@ pub unsafe fn lz_stream_decode(state: usize, src: usize, len: u32) -> i32 {
                 loop {
                     length = length.wrapping_sub(1);
                     let output = EGGState::at(state).unk_0() as usize;
-                    let byte = platform::read_u8(output.wrapping_sub(distance as usize));
+                    let distance = EGGState::at(state).unk_10() as usize;
+                    let byte = platform::read_u8(output.wrapping_sub(distance));
                     EGGOutput::at(output).set_unk_0(byte);
-                    EGGState::at(state).set_unk_0((output + 1) as u32);
+                    EGGState::at(state).set_unk_0(EGGState::at(state).unk_0().wrapping_add(1));
                     if length == 0 {
                         break;
                     }
@@ -2898,7 +2904,7 @@ pub unsafe fn lz_stream_object_init(this: usize, output: usize, size: u32) -> u3
 /// # Confidence
 /// high - the tail call and the `countLeadingZeros(x) >> 5` idiom are explicit.
 pub unsafe fn lz_stream_object_feed(this: usize, src: usize, len: u32) -> u32 {
-    (lz_stream_decode(this + 0x0C, src, len) == 0) as u32
+    (platform::in_frame(0x802B_8700, || lz_stream_decode(this + 0x0C, src, len)) == 0) as u32
 }
 
 // ===========================================================================
@@ -12252,18 +12258,20 @@ pub unsafe fn nw4r_lyt_material_set_texture_num(this: usize, count: u32) {
         let default_word = platform::read_u32(SDA2_SECTION_DEFAULT);
         let mut entry = Nw4rLytMaterial::at(this).unk_40() as usize + old as usize * 0x1C;
         if old < count {
-            let mut remaining = count.wrapping_sub(old) as i32;
+            let mut remaining = count - old;
             loop {
-                Nw4rLytMaterialEntry::at(entry as usize).set_unk_0(0);
-                Nw4rLytMaterialEntry::at(entry as usize).set_unk_8(0);
-                Nw4rLytMaterialEntry::at(entry as usize).set_unk_a(0);
-                Nw4rLytMaterialEntry::at(entry as usize).set_unk_c(default_word);
-                Nw4rLytMaterialEntry::at(entry as usize).set_unk_10(default_word);
-                Nw4rLytMaterialEntry::at(entry as usize).set_unk_14(0);
-                Nw4rLytMaterialEntry::at(entry as usize).set_unk_4(0);
-                Nw4rLytMaterialEntry::at(entry as usize).set_unk_18((Nw4rLytMaterialEntry::at(entry as usize).unk_18() & 0x81FFF) | 0x180000);
-                Nw4rLytMaterialEntry::at(entry as usize).set_unk_16(0);
-                entry += 0x1C;
+                if entry as u32 != 0 {
+                    Nw4rLytMaterialEntry::at(entry as usize).set_unk_0(0);
+                    Nw4rLytMaterialEntry::at(entry as usize).set_unk_8(0);
+                    Nw4rLytMaterialEntry::at(entry as usize).set_unk_a(0);
+                    Nw4rLytMaterialEntry::at(entry as usize).set_unk_c(default_word);
+                    Nw4rLytMaterialEntry::at(entry as usize).set_unk_10(default_word);
+                    Nw4rLytMaterialEntry::at(entry as usize).set_unk_14(0);
+                    Nw4rLytMaterialEntry::at(entry as usize).set_unk_4(0);
+                    Nw4rLytMaterialEntry::at(entry as usize).set_unk_18((Nw4rLytMaterialEntry::at(entry as usize).unk_18() & 0x81FFF) | 0x180000);
+                    Nw4rLytMaterialEntry::at(entry as usize).set_unk_16(0);
+                }
+                entry = (entry as u32).wrapping_add(0x1C) as usize;
                 remaining -= 1;
                 if remaining == 0 {
                     break;
@@ -12271,6 +12279,7 @@ pub unsafe fn nw4r_lyt_material_set_texture_num(this: usize, count: u32) {
             }
         }
     }
+    let key = Nw4rLytMaterial::at(this).unk_3c();
     Nw4rLytMaterial::at(this).set_unk_3c((count << 28) | (key & 0x0FFF_FFFF));
 }
 
@@ -12312,13 +12321,15 @@ pub unsafe fn nw4r_lyt_material_set_tex_coord_gen_num(this: usize, count: u32) {
             + Nw4rLytMaterial::at(this).unk_40() as usize
             + ((summary >> 24) & 0xF) as usize * 0x14;
         if old < count {
-            let mut remaining = count.wrapping_sub(old) as i32;
+            let mut remaining = count - old;
             loop {
-                ArcUnk802b36b0EntryArr::at(entry as usize).set_unk_3(0);
-                ArcUnk802b36b0EntryArr::at(entry as usize).set_unk_0(1);
-                ArcUnk802b36b0EntryArr::at(entry as usize).set_unk_1(4);
-                ArcUnk802b36b0EntryArr::at(entry as usize).set_unk_2(0x3C);
-                entry += 4;
+                if entry as u32 != 0 {
+                    ArcUnk802b36b0EntryArr::at(entry as usize).set_unk_3(0);
+                    ArcUnk802b36b0EntryArr::at(entry as usize).set_unk_0(1);
+                    ArcUnk802b36b0EntryArr::at(entry as usize).set_unk_1(4);
+                    ArcUnk802b36b0EntryArr::at(entry as usize).set_unk_2(0x3C);
+                }
+                entry = (entry as u32).wrapping_add(4) as usize;
                 remaining -= 1;
                 if remaining == 0 {
                     break;
@@ -12326,6 +12337,7 @@ pub unsafe fn nw4r_lyt_material_set_tex_coord_gen_num(this: usize, count: u32) {
             }
         }
     }
+    let key = Nw4rLytMaterial::at(this).unk_3c();
     Nw4rLytMaterial::at(this).set_unk_3c(((count & 0xF) << 20) | (key & 0xFF0F_FFFF));
 }
 
@@ -12371,25 +12383,27 @@ pub unsafe fn nw4r_lyt_material_set_tev_stage_num(this: usize, count: u32) {
             + ((summary >> 18) & 0x3C) as usize
             + ((summary >> 6) & 4) as usize;
         if old < count {
-            let mut remaining = count.wrapping_sub(old) as i32;
+            let mut remaining = count - old;
             loop {
-                ArcUnk802b3740EntryArr::at(entry).set_unk_0(0xFF);
-                ArcUnk802b3740EntryArr::at(entry).set_unk_1(4);
-                ArcUnk802b3740EntryArr::at(entry).set_unk_2(0xFF);
-                ArcUnk802b3740EntryArr::at(entry).set_unk_3(0);
-                ArcUnk802b3740EntryArr::at(entry).set_unk_4(0xFF);
-                ArcUnk802b3740EntryArr::at(entry).set_unk_5(0xAF);
-                ArcUnk802b3740EntryArr::at(entry).set_unk_8(0x77);
-                ArcUnk802b3740EntryArr::at(entry).set_unk_9(0x57);
-                ArcUnk802b3740EntryArr::at(entry).set_unk_6(0);
-                ArcUnk802b3740EntryArr::at(entry).set_unk_7(0x61);
-                ArcUnk802b3740EntryArr::at(entry).set_unk_a(0);
-                ArcUnk802b3740EntryArr::at(entry).set_unk_b(0x81);
-                ArcUnk802b3740EntryArr::at(entry).set_unk_c(0);
-                ArcUnk802b3740EntryArr::at(entry).set_unk_d(0);
-                ArcUnk802b3740EntryArr::at(entry).set_unk_e(0);
-                ArcUnk802b3740EntryArr::at(entry).set_unk_f(0);
-                entry += 0x10;
+                if entry as u32 != 0 {
+                    ArcUnk802b3740EntryArr::at(entry).set_unk_0(0xFF);
+                    ArcUnk802b3740EntryArr::at(entry).set_unk_1(4);
+                    ArcUnk802b3740EntryArr::at(entry).set_unk_2(0xFF);
+                    ArcUnk802b3740EntryArr::at(entry).set_unk_3(0);
+                    ArcUnk802b3740EntryArr::at(entry).set_unk_4(0xFF);
+                    ArcUnk802b3740EntryArr::at(entry).set_unk_5(0xAF);
+                    ArcUnk802b3740EntryArr::at(entry).set_unk_8(0x77);
+                    ArcUnk802b3740EntryArr::at(entry).set_unk_9(0x57);
+                    ArcUnk802b3740EntryArr::at(entry).set_unk_6(0);
+                    ArcUnk802b3740EntryArr::at(entry).set_unk_7(0x61);
+                    ArcUnk802b3740EntryArr::at(entry).set_unk_a(0);
+                    ArcUnk802b3740EntryArr::at(entry).set_unk_b(0x81);
+                    ArcUnk802b3740EntryArr::at(entry).set_unk_c(0);
+                    ArcUnk802b3740EntryArr::at(entry).set_unk_d(0);
+                    ArcUnk802b3740EntryArr::at(entry).set_unk_e(0);
+                    ArcUnk802b3740EntryArr::at(entry).set_unk_f(0);
+                }
+                entry = (entry as u32).wrapping_add(0x10) as usize;
                 remaining -= 1;
                 if remaining == 0 {
                     break;
@@ -12397,6 +12411,7 @@ pub unsafe fn nw4r_lyt_material_set_tev_stage_num(this: usize, count: u32) {
             }
         }
     }
+    let key = Nw4rLytMaterial::at(this).unk_3c();
     Nw4rLytMaterial::at(this).set_unk_3c(((count & 0x1F) << 9) | (key & 0xFFFF_C1FF));
 }
 
@@ -12440,10 +12455,12 @@ pub unsafe fn nw4r_lyt_material_set_ind_stage_num(this: usize, count: u32) {
             + ((summary >> 24) & 0xF) as usize * 0x14
             + (summary >> 28) as usize * 0x1C;
         if old < count {
-            let mut remaining = count.wrapping_sub(old) as i32;
+            let mut remaining = count - old;
             loop {
-                Nw4rLytMaterialEntry::at(entry as usize).set_unk_0(0);
-                entry += 4;
+                if entry as u32 != 0 {
+                    Nw4rLytMaterialEntry::at(entry as usize).set_unk_0(0);
+                }
+                entry = (entry as u32).wrapping_add(4) as usize;
                 remaining -= 1;
                 if remaining == 0 {
                     break;
@@ -12451,6 +12468,7 @@ pub unsafe fn nw4r_lyt_material_set_ind_stage_num(this: usize, count: u32) {
             }
         }
     }
+    let key = Nw4rLytMaterial::at(this).unk_3c();
     Nw4rLytMaterial::at(this).set_unk_3c(((count & 7) << 15) | (key & 0xFFFC_7FFF));
 }
 
@@ -15150,7 +15168,7 @@ pub unsafe fn egg_async_display_calc_s(this: usize) {
     let limit = platform::read_f32(SDA2_802BB600_LIMIT);
     let total = EGGAsyncDisplay::at(this).unk_9c() + EGGAsyncDisplay::at(this).unk_a0();
     EGGAsyncDisplay::at(this).set_unk_9c(total);
-    if total <= limit {
+    if !(total > limit) {
         return;
     }
     if (EGGAsyncDisplay::at(this).unk_9() & 0x10) != 0 {
@@ -30539,7 +30557,7 @@ pub unsafe fn egg_draw_path_dof_internal_draw_standard(owner: usize, mode: u32) 
             platform::in_frame(0x802C_0B60, || egg_cpu_texture_load(created, 0));
 
             // Projection block of the kind-1 pane set (`r1+0x98`).
-            let mut matrix = crate::platform::GuestLocal::new( [0u8; 0x30]);
+            let mut matrix = crate::platform::GuestLocal::at_frame_unwritten(0x98, [0u8; 0x30]);
             let matrix_ptr = matrix.as_mut_ptr() as usize;
             call_f32x3_ptr_a(
                 FN_801C0C60_A,
@@ -30551,7 +30569,7 @@ pub unsafe fn egg_draw_path_dof_internal_draw_standard(owner: usize, mode: u32) 
             platform::call2(FN_802D2E90_A, 0, 0);
 
             // Orthographic window over the owner's centre and half-extent.
-            let mut depth = crate::platform::GuestLocal::new( [0u8; 4]);
+            let mut depth = crate::platform::GuestLocal::at_frame_unwritten(0x18, [0u8; 4]);
             let depth_ptr = depth.as_mut_ptr() as usize;
             platform::write_u32(depth_ptr, platform::read_u32(SDA2_DESC_3FFF_A));
             let extent = EGGDrawPathDOFOwner::at(owner).unk_28() * platform::read_f32(SDA2_HALF_A);
@@ -30585,10 +30603,11 @@ pub unsafe fn egg_draw_path_dof_internal_draw_standard(owner: usize, mode: u32) 
             platform::call4(FN_801C8DC0, 2, 1, 1, 7);
             platform::call1(FN_802C2360_A, 0x0B);
 
-            let mut tint = crate::platform::GuestLocal::<u32>::new( 0u32);
-            platform::in_frame(0x802C_2F70, || egg_draw_gx_draw_dl_802c2f70(0x10, matrix_ptr, (tint.as_mut_ptr() as *mut u32) as usize));
+            let mut tint = crate::platform::GuestLocal::<u32>::at_frame(0x0C, 0u32);
+            let tint_addr = (tint.as_mut_ptr() as *mut u32) as usize;
+            platform::in_frame(0x802C_2F70, || egg_draw_gx_draw_dl_802c2f70(0x10, matrix_ptr, tint_addr));
 
-            let mut scissor = crate::platform::GuestLocal::new( [0u8; 4]);
+            let mut scissor = crate::platform::GuestLocal::at_frame_unwritten(0x14, [0u8; 4]);
             let scissor_ptr = scissor.as_mut_ptr() as usize;
             platform::write_u32(scissor_ptr, platform::read_u32(SDA2_DESC_FF_A));
             call_f32x4_u32_ptr_a(
@@ -30685,7 +30704,7 @@ pub unsafe fn egg_draw_path_dof_internal_draw_standard(owner: usize, mode: u32) 
         );
 
         // First window block: the opaque lane strip.
-        let mut block = crate::platform::GuestLocal::new( [0u8; 0x40]);
+        let mut block = crate::platform::GuestLocal::at_frame_unwritten(0x58, [0u8; 0x40]);
         let block_ptr = block.as_mut_ptr() as usize;
         platform::call1(FN_802D0830_A, block_ptr as u32);
         ArcUnk802c3d80BlockPtrArr::at(block_ptr).set_unk_8(0);
@@ -30775,7 +30794,7 @@ pub unsafe fn egg_draw_path_dof_internal_draw_standard(owner: usize, mode: u32) 
         platform::call1(FN_802C4D80_A, owner as u32);
         platform::in_frame(0x802C_0B60, || egg_cpu_texture_load(EGGDrawPathDOFOwner::at(owner).unk_88() as usize, 0));
 
-        let mut matrix = crate::platform::GuestLocal::new( [0u8; 0x30]);
+        let mut matrix = crate::platform::GuestLocal::at_frame_unwritten(0x28, [0u8; 0x30]);
         let matrix_ptr = matrix.as_mut_ptr() as usize;
         call_f32x3_ptr_a(
             FN_801C0C60_A,
@@ -30785,8 +30804,9 @@ pub unsafe fn egg_draw_path_dof_internal_draw_standard(owner: usize, mode: u32) 
             matrix.as_mut_ptr(),
         );
         platform::call1(FN_802C2360_A, 0x0B);
-        let marker = crate::platform::GuestLocal::new( platform::read_u32(SDA2_OPAQUE_A));
-        platform::in_frame(0x802C_2F70, || egg_draw_gx_draw_dl_802c2f70(0x10, matrix_ptr, (marker.as_ptr() as *const u32) as usize));
+        let marker = crate::platform::GuestLocal::at_frame(8, platform::read_u32(SDA2_OPAQUE_A));
+        let marker_addr = (marker.as_ptr() as *const u32) as usize;
+        platform::in_frame(0x802C_2F70, || egg_draw_gx_draw_dl_802c2f70(0x10, matrix_ptr, marker_addr));
 
         platform::call1(FN_802D2FE0_A, keep_depth);
         platform::call1(FN_802D2F80_A, keep_blend);
@@ -50356,7 +50376,6 @@ pub unsafe fn instance_apply_mode_record_802ca8e0(this: usize, record: usize) {
                 flags &= !0x0002;
             }
             ArcUnk802ca8e0::at(this).set_unk_68(flags);
-            ArcUnk802ca8e0::at(this).set_unk_6(0);
         }
         2 => {
             ArcUnk802ca8e0::at(this).set_unk_3d(ArcUnk802ca8e0Record::at(record).unk_13());
@@ -50364,7 +50383,6 @@ pub unsafe fn instance_apply_mode_record_802ca8e0(this: usize, record: usize) {
             ArcUnk802ca8e0::at(this).set_unk_3e(ArcUnk802ca8e0Record::at(record).unk_10());
             ArcUnk802ca8e0::at(this).set_unk_3f(ArcUnk802ca8e0Record::at(record).unk_11());
             ArcUnk802ca8e0::at(this).set_unk_68(ArcUnk802ca8e0Record::at(record).unk_16());
-            ArcUnk802ca8e0::at(this).set_unk_6(ArcUnk802ca8e0Record::at(record).unk_4c());
         }
         _ => {
             egg_light_object_calc(this);
@@ -50372,13 +50390,14 @@ pub unsafe fn instance_apply_mode_record_802ca8e0(this: usize, record: usize) {
         }
     }
 
-    let mut first = crate::platform::GuestLocal::new( [0.0f32; 3]);
+    let pos_offset = 0x44 - u32::from(mode) * 0x18;
+    let mut first = crate::platform::GuestLocal::at_frame(pos_offset, [0.0f32; 3]);
     first[0] = ArcUnk802ca8e0Record::at(record).unk_18();
     first[1] = ArcUnk802ca8e0Record::at(record).unk_1c();
     first[2] = ArcUnk802ca8e0Record::at(record).unk_20();
     egg_light_object_set_pos(this, first.as_ptr() as usize);
 
-    let mut second = crate::platform::GuestLocal::new( [0.0f32; 3]);
+    let mut second = crate::platform::GuestLocal::at_frame(pos_offset - 12, [0.0f32; 3]);
     second[0] = ArcUnk802ca8e0Record::at(record).unk_24();
     second[1] = ArcUnk802ca8e0Record::at(record).unk_28();
     second[2] = ArcUnk802ca8e0Record::at(record).unk_2c();
@@ -50399,6 +50418,8 @@ pub unsafe fn instance_apply_mode_record_802ca8e0(this: usize, record: usize) {
     ArcUnk802ca8e0::at(this).set_unk_44(ArcUnk802ca8e0Record::at(record).unk_40());
     ArcUnk802ca8e0::at(this).set_unk_48(ArcUnk802ca8e0Record::at(record).unk_44());
 
+    let extra = if mode == 2 { ArcUnk802ca8e0Record::at(record).unk_4c() } else { 0 };
+    ArcUnk802ca8e0::at(this).set_unk_6(extra);
     egg_light_object_calc(this);
 }
 
@@ -50846,22 +50867,18 @@ pub unsafe fn forward_to_802cbd90_802cce00(this: usize, deleting: i32) -> usize 
 ///   `record + 0x3C` arm, and returns for every mode above `2`.
 /// - observed: both arms copy `record + 0x34` into `+0x37`, clamp the copy
 ///   count to `min(*(u16 *)(record + 0x10), *(u8 *)(this + 0x34))`, and only
-///   run the entry loop when the record count is strictly greater than the pane
-///   count.
+///   run the entry loop when that minimum is nonzero.
 /// - observed: each entry is eight bytes: the `f32` at `+0` goes to
 ///   `*(f32 *)(*(this + 0x44) + i * 4)`, the byte at `+4` goes to
-///   `*(u8 *)(*(this + 0x4C) + i)`, and bit 0 of the entry selects bit 0 of
-///   `*(u8 *)(*(this + 0x48) + i)` (see the per-arm notes).
+///   `*(u8 *)(*(this + 0x4C) + i)`. The flag updates bit 0 of
+///   `*(u8 *)(*(this + 0x48) + i)`.
 /// - observed: the mode-0 arm ends by clearing bit 0 of `+0x36`, zeroing
 ///   `+0x35` and storing the `r2 - 0x3C1C` `1.0f` at `+0x50`.
 /// - observed: the modes-1/2 arm ends by taking bit 0 of `record + 0x12` into
 ///   `+0x36`, copying `record + 0x13` to `+0x35` and `record + 0x3C` to
 ///   `+0x50`.
-/// - observed: the mode-0 flag source is the shipped `count == 0` guard, which
-///   the `count > 0` loop bound makes impossible, so the set arm always runs;
-///   that arm also computes `count << i` and reloads `record + 0x38` without
-///   reading either. The modes-1/2 arm instead tests the entry itself: mode `1`
-///   sets bit 0 unconditionally and mode `2` copies bit 0 of `entry + 5`.
+/// - Modes `0` and `1` test the mask at `record + 0x38` with `slw` and `and.`.
+///   Mode `2` copies bit 0 of `entry + 5`.
 ///
 /// # Arguments
 /// - `this`: pane record owning the arrays at `+0x44`, `+0x48`, `+0x4C` and the
@@ -50875,8 +50892,7 @@ pub unsafe fn forward_to_802cbd90_802cce00(this: usize, deleting: i32) -> usize 
 ///
 /// # Confidence
 /// high - the mode ladder, the clamps, both eight-byte layouts, every store and
-/// all three tails are literal; only the dead mode-0 `count == 0` test is
-/// reported rather than reproduced as source intent.
+/// all three tails are literal.
 pub unsafe fn light_texture_apply_binary_block_802ccab0(this: usize, record: usize) {
     let mode = ArcUnk802ccab0Record::at(record).unk_8();
 
@@ -50891,12 +50907,14 @@ pub unsafe fn light_texture_apply_binary_block_802ccab0(this: usize, record: usi
             pane_count
         };
 
-        if source_count > pane_count {
+        if count != 0 {
             let mut index = 0u32;
             while index < count {
+                let bit = 1u32.checked_shl(index & 63).unwrap_or(0);
+                let flag = platform::read_u32(record + 0x38) & bit != 0;
                 let flags = ArcUnk802ccab0::at(this).unk_48() as usize;
                 let current = ArcUnk802ccab0FlagsArr::at(flags).arr_0_x1(index as usize);
-                ArcUnk802ccab0FlagsArr::at(flags).set_arr_0_x1(index as usize, if count == 0 { current & !1 } else { current | 1 });
+                ArcUnk802ccab0FlagsArr::at(flags).set_arr_0_x1(index as usize, if flag { current | 1 } else { current & !1 });
 
                 let entry = record + 0x3C + index as usize * 8;
                 let values = ArcUnk802ccab0::at(this).unk_44() as usize;
@@ -50923,12 +50941,13 @@ pub unsafe fn light_texture_apply_binary_block_802ccab0(this: usize, record: usi
             pane_count
         };
 
-        if source_count > pane_count {
+        if count != 0 {
             let mut index = 0u32;
             let mut entry = record + 0x48;
             while index < count {
-                let flag = if mode == 1 {
-                    true
+                let flag = if ArcUnk802ccab0Record::at(record).unk_8() == 1 {
+                    let bit = 1u32.checked_shl(index & 63).unwrap_or(0);
+                    platform::read_u32(record + 0x38) & bit != 0
                 } else {
                     ArcUnk802ccab0Entry::at(entry as usize).unk_5() & 1 != 0
                 };
@@ -50953,8 +50972,10 @@ pub unsafe fn light_texture_apply_binary_block_802ccab0(this: usize, record: usi
             } else {
                 flags & !1
             });
-        ArcUnk802ccab0::at(this).set_unk_35(ArcUnk802ccab0Record::at(record).unk_13());
-        ArcUnk802ccab0::at(this).set_unk_50(ArcUnk802ccab0Record::at(record).unk_3c());
+        let byte = ArcUnk802ccab0Record::at(record).unk_13();
+        let value = ArcUnk802ccab0Record::at(record).unk_3c();
+        ArcUnk802ccab0::at(this).set_unk_35(byte);
+        ArcUnk802ccab0::at(this).set_unk_50(value);
     }
 }
 
@@ -51714,7 +51735,8 @@ pub unsafe fn noop_802ce840() {}
 /// high - both loads, the zero test and the two call targets are literal; the
 /// pane/material split follows from [`egg_cpu_texture_load`]'s own signature.
 pub unsafe fn post_effect_bind_texture_pairs_802ce8f0(this: usize) {
-    platform::in_frame(0x802C_0B60, || egg_cpu_texture_load(this + 0x04, ArcUnk802ce7a0::at(this).unk_8()));
+    let first = platform::read_u32(this + 4);
+    platform::in_frame(0x802C_0B60, || egg_cpu_texture_load(first as usize, ArcUnk802ce7a0::at(this).unk_8()));
 
     let second = ArcUnk802ce7a0::at(this).unk_c();
     if second != 0 {
@@ -60993,7 +61015,7 @@ pub unsafe fn particle_manager_derived_calc_802db4b0(this: usize) {
         {
             derived = 0;
         }
-        let base = manager + if derived != 0 { 0x08 } else { 0 };
+        let base = manager + if derived != 0 { 4 } else { 0 };
         if ArcUnk802d01b0Base::at(base as usize).unk_4() & 0x0000_1000 != 0 {
             ArcUnk802db4b0ThisArr::at(this).set_unk_6c(1);
             let source = crate::runtime::cpp::egg_ex_effect_param_get_color(manager) as usize;
@@ -61062,15 +61084,19 @@ pub unsafe fn particle_manager_derived_draw_802db590(this: usize, source: usize)
         {
             derived = 0;
         }
-        let base = manager + if derived != 0 { 0x08 } else { 0 };
+        let offset = if derived != 0 { 4 } else { 0 };
+        let base = manager + offset;
 
         if ArcUnk802d01b0Base::at(base as usize).unk_4() & 0x0004_0000 != 0 {
             let values = crate::runtime::cpp::egg_ex_effect_param_get_particle_scale(manager) as usize;
-            ArcUnk802d01b0::at(this).set_unk_58(ArcUnk802d01b0Values::at(values).unk_0());
-            ArcUnk802d01b0::at(this).set_unk_5c(ArcUnk802d01b0Values::at(values).unk_4());
+            let x = ArcUnk802d01b0Values::at(values).unk_0();
+            let y = ArcUnk802d01b0Values::at(values).unk_4();
+            ArcUnk802d01b0::at(this).set_unk_58(x);
+            ArcUnk802d01b0::at(this).set_unk_5c(y);
         }
 
-        if ArcUnk802d01b0Base::at(base as usize).unk_4() & 0x0010_0000 != 0 {
+        let manager = ArcUnk802d01b0::at(this).unk_bc() as usize;
+        if ArcUnk802d01b0Base::at(manager + offset).unk_4() & 0x0010_0000 != 0 {
             let values = crate::runtime::cpp::egg_ex_effect_param_get_particle_rotate(manager) as usize;
             ArcUnk802d01b0::at(this).set_unk_60(ArcUnk802d01b0Values::at(values).unk_0());
             ArcUnk802d01b0::at(this).set_unk_64(ArcUnk802d01b0Values::at(values).unk_4());
@@ -61128,8 +61154,8 @@ pub unsafe fn particle_manager_derived_draw_802db590(this: usize, source: usize)
 /// Stops the `lyt` state record: forward the stop to the bound object or fall
 /// back to the idle phase.
 ///
-/// When the phase word at `+0x08` is `1` the body tail-calls the bound object's
-/// virtual `+0x10` slot with `r3 = object`; otherwise it stores `0` at `+0x08`.
+/// When the phase word at `+0x08` is `1` the body calls the bound object's
+/// virtual `+0x10` slot with `r3 = object`; it then stores `0` at `+0x08`.
 /// A record in phase `2` (self-timed) is therefore reset to idle without any
 /// object call, while a phase-1 record hands the stop to its object.
 ///
@@ -61148,7 +61174,7 @@ pub unsafe fn particle_manager_derived_draw_802db590(this: usize, source: usize)
 /// - `this`: state record (`+4` object pointer, `+8` phase).
 ///
 /// # Side effects
-/// Sets `+0x08 = 0`, or tail-calls the object's virtual `+0x10` slot.
+/// Sets `+0x08 = 0` after any virtual stop call.
 ///
 /// # Safety
 /// `this` must be live; when the phase is `1`, the object at `+4` and its vtable
@@ -61162,9 +61188,7 @@ pub unsafe fn one_emitter_state_stop_802db870(this: usize) {
         let object = ArcUnk802d01b0::at(this).unk_4() as usize;
         let vtable = platform::read_u32(object) as usize;
         let slot = ArcUnk802db870VtableView::at(vtable).unk_10() as usize;
-        // observed: `bcctr` tail branch with `r3 = object`.
         platform::call1(slot, object as u32);
-        return;
     }
     ArcUnk802d01b0::at(this).set_unk_8(0);
 }
@@ -66182,7 +66206,7 @@ pub unsafe fn layout_material_bind_gx_state_802b3b00(this: usize, flag: u32, alp
     let mut bound = u32::from(predicate != 0 && flag != 0);
 
     if pattern != 0 {
-        let mut track = crate::platform::GuestLocal::<u32>::new( 0xFFFF_FFFFu32);
+        let mut track = crate::platform::GuestLocal::<u32>::at_frame(0x28, 0xFFFF_FFFFu32);
         if (packed >> 7) & 1 != 0 {
             let record = base
                 + count_18 * 0x14
@@ -66191,17 +66215,14 @@ pub unsafe fn layout_material_bind_gx_state_802b3b00(this: usize, flag: u32, alp
                 + bit_8 * 4;
             *track = ArcUnk802b3b00Record::at(record as usize).unk_0();
         }
-        let mut colour = crate::platform::GuestLocal::<u32>::new( 0u32);
+        let mut colour = crate::platform::GuestLocal::<u32>::at_frame_unwritten(0x24, 0u32);
         nw4r_lyt_detail_multiple_alpha(
             (colour.as_mut_ptr() as *mut u32) as usize,
             (track.as_ptr() as *const u32) as usize,
             alpha,
         );
-        platform::call2(
-            B292_FN_801C69E0,
-            4,
-            (colour.as_ptr() as *const u32) as u32,
-        );
+        let packed = crate::platform::GuestLocal::at_frame(0x20, *colour);
+        platform::call2(B292_FN_801C69E0, 4, packed.as_ptr() as u32);
         // observed 0x802B3CE0..0x802B3CFC: `cmpwi r29,0` / `li r29,0` /
         // `lwz r3,0x30(r1)` / `addis r0,r3,1` / `cmplwi r0,0xFFFF` - the bound
         // stays 0 only when it was already 0 and the packed colour is
@@ -66249,13 +66270,14 @@ pub unsafe fn layout_material_bind_gx_state_802b3b00(this: usize, flag: u32, alp
 
     if processed != 0 {
         let srt = base + state_count * 0x1C;
-        let mut matrix = crate::platform::GuestLocal::new( [0u32; 0x60 / 4]);
+        let mut matrix = crate::platform::GuestLocal::at_frame_unwritten(0xA0, [0u32; 12]);
         let mut index = 0usize;
         let mut counter = 0u32;
         while index < stage_count as usize {
             if stages[index] != 0 {
                 let record = srt + index * 0x14;
-                platform::in_frame(0x802B_1D60, || nw4r_lyt_unnamed_lyt_material_cpp_calc_texture_mtx(matrix.as_mut_ptr() as usize, record));
+                let matrix_addr = matrix.as_mut_ptr() as usize;
+                platform::in_frame(0x802B_1D60, || nw4r_lyt_unnamed_lyt_material_cpp_calc_texture_mtx(matrix_addr, record));
                 let _ = platform::call3(
                     B292_FN_801C9A80,
                     matrix.as_mut_ptr() as u32,
@@ -66277,8 +66299,9 @@ pub unsafe fn layout_material_bind_gx_state_802b3b00(this: usize, flag: u32, alp
         let mut index = 0usize;
         while index < count {
             let record = base + index * 0x1C;
-            let mut texobj = crate::platform::GuestLocal::new( [0u32; 8]);
-            platform::in_frame(0x802B_4B50, || nw4r_lyt_tex_map_get(record, texobj.as_mut_ptr() as u32));
+            let mut texobj = crate::platform::GuestLocal::at_frame_unwritten(0x80, [0u32; 8]);
+            let texobj_addr = texobj.as_mut_ptr() as u32;
+            platform::in_frame(0x802B_4B50, || nw4r_lyt_tex_map_get(record, texobj_addr));
             let kind = (ArcUnk802b3b00Record::at(record as usize).unk_18() >> 28) & 0xF;
             if (8..=10).contains(&kind) {
                 let slot = if kind == 10 {
@@ -66294,7 +66317,7 @@ pub unsafe fn layout_material_bind_gx_state_802b3b00(this: usize, flag: u32, alp
                 // indirect-stage gate.
                 indirect = slot;
                 let _ = platform::call2(B292_FN_801C7120, texobj.as_mut_ptr() as u32, slot);
-                let mut attr = crate::platform::GuestLocal::new( [0u32; 4]);
+                let mut attr = crate::platform::GuestLocal::at_frame_unwritten(0x50, [0u32; 4]);
                 nw4r_lyt_tex_map_get_802b4c40(record, attr.as_mut_ptr() as u32);
                 let _ = platform::call2(B292_FN_801C7550, attr.as_mut_ptr() as u32, slot);
             }
@@ -66564,14 +66587,15 @@ pub unsafe fn layout_material_bind_gx_state_802b3b00(this: usize, flag: u32, alp
                 let scaled = (angle_scale * angle) as f64;
                 let sine = call_double(B292_FN_80237C40, scaled) as f32;
                 let cosine = call_double(B292_FN_80237BD0, scaled) as f32;
-                let mut matrix = crate::platform::GuestLocal::new( [0f32; 6]);
+                let mut matrix = crate::platform::GuestLocal::at_frame(0x68, [0f32; 6]);
                 matrix[0] = sine * platform::read_f32(record + index * 0x14 + 0x0C);
                 matrix[1] = -cosine * platform::read_f32(record + index * 0x14 + 0x10);
                 matrix[2] = platform::read_f32(record + index * 0x14);
                 matrix[3] = cosine * platform::read_f32(record + index * 0x14 + 0x0C);
                 matrix[4] = sine * platform::read_f32(record + index * 0x14 + 0x10);
                 matrix[5] = platform::read_f32(record + index * 0x14 + 4);
-                platform::in_frame(0x802B_1E70, || nw4r_lyt_unnamed_lyt_material_cpp_set_ind_tex_mtx(index as u32 + 1, matrix.as_mut_ptr() as usize));
+                let matrix_addr = matrix.as_mut_ptr() as usize;
+                platform::in_frame(0x802B_1E70, || nw4r_lyt_unnamed_lyt_material_cpp_set_ind_tex_mtx(index as u32 + 1, matrix_addr));
             }
             index += 1;
         }

@@ -2792,7 +2792,8 @@ pub unsafe fn nw4r_snd_seq_player_setup(this: usize, bank: u32, mask: u32, param
             let manager = Nw4rSndDetailSeqPlayer::at(this).unk_f4() as usize;
             let vtable = platform::read_u32(manager) as usize;
             let destroy = Nw4rSndDetailSeqTrackAllocatorUnk0::at(vtable).free_track() as usize;
-            platform::call2(destroy, manager as u32, track);
+            let current = Nw4rSndDetailSeqPlayer::at(this).unk_100_x4(slot);
+            platform::call2(destroy, manager as u32, current);
             Nw4rSndDetailSeqPlayer::at(this).set_unk_100_x4(slot, 0);
             unlock_seq_manager();
         }
@@ -2835,6 +2836,7 @@ pub unsafe fn nw4r_snd_seq_player_setup(this: usize, bank: u32, mask: u32, param
                 break;
             }
             if remaining & 1 != 0 {
+                let bank_vtable = Nw4rSndDetailSeqTrackAllocator::at(bank as usize).unk_0() as usize;
                 let create_slot = Nw4rSndDetailSeqTrackAllocatorUnk0::at(bank_vtable).unk_c() as usize;
                 let track = platform::call2(create_slot, bank, this as u32);
                 lock_seq_manager();

@@ -618,10 +618,10 @@ pub unsafe fn d_hbm_manage_check_begin() -> u32 {
 pub unsafe fn d_hbm_manage_menu_init(object: usize) {
     let hbm = DHbmManage::at(object);
     platform::call0(FUN_80174F30);
-    crate::platform::in_frame(0x8010_A030, || d_hbm_manage_stop_motor());
+    let result = crate::platform::in_frame(0x8010_A030, || stop_motors_and_get_result());
     let callback = hbm.open_callback();
     if callback != 0 {
-        platform::call0(callback as usize);
+        platform::call1(callback as usize, result);
     }
     for index in 0..4u32 {
         platform::call1(FUN_801EE170, index);
@@ -674,7 +674,7 @@ pub unsafe fn d_hbm_manage_menu_calc(object: usize) {
             completed = true;
             let callback = hbm.return_callback();
             if callback != 0 {
-                platform::call0(callback as usize);
+                platform::call1(callback as usize, 0);
             }
         } else if progress == 1 {
             // observed: the instance 0x80107F10 returns is still in r3 for the setter.
@@ -683,7 +683,7 @@ pub unsafe fn d_hbm_manage_menu_calc(object: usize) {
             completed = true;
             let callback = DHbmManage::at(object).reset_callback();
             if callback != 0 {
-                platform::call0(callback as usize);
+                platform::call1(callback as usize, hbm);
             }
         } else if progress == 2 {
             // observed: the instance 0x80107F10 returns is still in r3 for the setter.
@@ -692,7 +692,7 @@ pub unsafe fn d_hbm_manage_menu_calc(object: usize) {
             completed = true;
             let callback = DHbmManage::at(object).reset_callback();
             if callback != 0 {
-                platform::call0(callback as usize);
+                platform::call1(callback as usize, hbm);
             }
             if platform::read_u16(SDA_6F4E_MODE) == 0 {
                 let owner = platform::read_u32(SDA_5340_OBJECT) as usize;
@@ -882,12 +882,19 @@ pub unsafe fn d_hbm_manage_icon_clear(object: usize) {
 /// # Confidence
 /// high - the loop and the call are literal.
 pub unsafe fn d_hbm_manage_stop_motor() {
+    stop_motors_and_get_result();
+}
+
+// The menu-open callback receives the last motor call's r3.
+unsafe fn stop_motors_and_get_result() -> u32 {
+    let mut result = 0;
     for index in 0..4usize {
-        platform::call1(
+        result = platform::call1(
             FUN_802BC9C0,
             DatG80377c88SlotTable::at(G_80377C88_SLOT_TABLE).unk_0_by_4(index),
         );
     }
+    result
 }
 
 /// Rebuilds the `+0x1D8` flag word from the system state, the load step, the
@@ -1029,10 +1036,9 @@ pub unsafe fn d_hbm_manage_draw_icon(this: usize) {
         // low byte, i.e. white with the truncated alpha.
         let colour = 0xFFFF_FF00 | alpha as u32;
 
-        let mut descriptor = crate::platform::GuestLocal::new( [0u32; 3]);
-        descriptor[2] = colour;
+        let mut descriptor = crate::platform::GuestLocal::at_frame(8, [0u32, 0, colour]);
 
-        let mut record = crate::platform::GuestLocal::new( [0u8; 0x38]);
+        let mut record = crate::platform::GuestLocal::at_frame_unwritten(0x50, [0u8; 0x38]);
         let rec = record.as_mut_ptr() as usize;
         let rec_view = RecDHbmManageDrawIcon::at(rec);
         platform::call1(W103_FUN_802D0CC0, rec as u32);
@@ -1064,7 +1070,7 @@ pub unsafe fn d_hbm_manage_draw_icon(this: usize) {
         );
 
         let base = read_f32(W111_R2_5DD0);
-        let mut rect = crate::platform::GuestLocal::new( [0u8; 0x30]);
+        let mut rect = crate::platform::GuestLocal::at_frame_unwritten(0x20, [0u8; 0x30]);
         w103_call_f64x4_u32_u32(
             W111_FUN_802D1850,
             f64::from(rect_x - base),

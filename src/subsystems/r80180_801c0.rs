@@ -967,14 +967,13 @@ pub unsafe fn set_clamped_level_80196eb0(value: i32) {
         1.0,
         0.3,
     );
-    let mut clamped = 1.0f32;
-    if ratio <= 1.0 {
-        if ratio >= 0.6 {
-            clamped = ratio;
-        } else {
-            clamped = 0.6;
-        }
-    }
+    let clamped = if ratio > 1.0 {
+        1.0
+    } else if ratio < 0.6 {
+        0.6
+    } else {
+        ratio
+    };
     let manager = read_u32(0x8042_A4B0);
     platform::guest_fn!(0x8019_E9A0, fn(u32, u32, f32))(manager, 10, clamped);
 }
@@ -1996,7 +1995,7 @@ pub unsafe fn noop_801b50e4() {}
 ///   `((clock-hi)>>1)+hi >> 9` at `0x8042A620`, zeroes `0x8042A61C`; clears
 ///   `count*80`, `count*16` and `count*90` **words** at `0x8042A608`,
 ///   `0x8042A60C`, `0x8042A610` with `count = [0x8042A614]`; for each entry
-///   stores `+0x18=0`, `+0x24=pool B+0x40*i`, `+0x1C=0x18A824`,
+///   stores `+0x18=0`, `+0x24=pool B+0x40*i`, `+0x1C=0x18A80024`,
 ///   `+0x0C=1`, zero halfwords `+0x38`,`+0x6C`,`+0xE2`,`+0xEA`,`+0xFE`,
 ///   `+0x132..+0x13C`, the record's `+0x28/+0x2A` next-pointer halves (zero
 ///   on the last entry), `+0x2C/+0x2E` pool-A halves, `+0x6E/+0x70` pool-B
@@ -2022,29 +2021,32 @@ pub unsafe fn init_record_pools_801a2ea0() {
     write_u32(0x8042_A620, seed);
 
     let pool_a = read_u32(0x8042_A608);
-    let pool_b = read_u32(0x8042_A60C);
-    let pool_c = read_u32(0x8042_A610);
     let words_a = count.wrapping_mul(80);
-    let words_b = count.wrapping_mul(16);
-    let words_c = count.wrapping_mul(90);
     let mut i = 0u32;
     while i < words_a {
         write_u32(pool_a.wrapping_add(i.wrapping_mul(4)) as usize, 0);
         i += 1;
     }
     i = 0;
+    let words_b = read_u32(0x8042_A614).wrapping_mul(16);
+    let pool_b = read_u32(0x8042_A60C);
     while i < words_b {
         write_u32(pool_b.wrapping_add(i.wrapping_mul(4)) as usize, 0);
         i += 1;
     }
     i = 0;
+    let words_c = read_u32(0x8042_A614).wrapping_mul(90);
+    let pool_c = read_u32(0x8042_A610);
     while i < words_c {
         write_u32(pool_c.wrapping_add(i.wrapping_mul(4)) as usize, 0);
         i += 1;
     }
 
     let mut index = 0u32;
-    while index < count {
+    while index < read_u32(0x8042_A614) {
+        let pool_c = read_u32(0x8042_A610);
+        let pool_a = read_u32(0x8042_A608);
+        let pool_b = read_u32(0x8042_A60C);
         let record = pool_c.wrapping_add(index.wrapping_mul(0x168));
         let elems = pool_a.wrapping_add(index.wrapping_mul(0x140));
         let elems_view = Obj801A2EA0::at(elems as usize);
@@ -2054,14 +2056,14 @@ pub unsafe fn init_record_pools_801a2ea0() {
         write_u32(record.wrapping_add(0x24) as usize, pairs);
         write_u16(record.wrapping_add(0x38) as usize, 0);
         write_u16(record.wrapping_add(0x6C) as usize, 0);
-        write_u32(record.wrapping_add(0x1C) as usize, 0x0018_A824);
+        write_u32(record.wrapping_add(0x1C) as usize, 0x18A8_0024);
         for offset in [
             0xE2u32, 0xEA, 0xFE, 0x13C, 0x132, 0x134, 0x136, 0x138, 0x13A,
         ] {
             write_u16(record.wrapping_add(offset) as usize, 0);
         }
 
-        if index + 1 == count {
+        if index + 1 == read_u32(0x8042_A614) {
             elems_view.set_unk_0(0);
             write_u16(elems.wrapping_add(2) as usize, 0);
             write_u16(record.wrapping_add(0x28) as usize, 0);
@@ -2095,7 +2097,7 @@ pub unsafe fn init_record_pools_801a2ea0() {
     platform::call2(
         0x801A_C470,
         read_u32(0x8042_A608),
-        count.wrapping_mul(0x140),
+        read_u32(0x8042_A614).wrapping_mul(0x140),
     );
 }
 
@@ -2721,6 +2723,8 @@ unsafe fn lane_p107_format_measure(
     args: u32,
 ) -> f32 {
     let mut scratch = GuestLocal::new([0u8; 0x100]);
+    let rect = GuestLocal::at_frame(0x78, [read_f32(0x802F_5F28); 4]);
+    let rect_ptr = rect.as_mut_ptr() as u32;
     let stored = read_u32(buffer_slot);
     let buffer = if stored != 0 {
         stored
@@ -2730,12 +2734,10 @@ unsafe fn lane_p107_format_measure(
     let size = read_u32(size_slot);
     let length = platform::call4(formatter, buffer, size, format, args) as i32;
 
-    let mut state = GuestLocal::new([0u8; 0x60]);
+    let state = GuestLocal::at_frame_unwritten(0x88, [0u8; 0x60]);
     let state_ptr = state.as_mut_ptr() as usize;
     lane_p107_copy_text_state(state_ptr, writer as usize);
 
-    let mut rect = GuestLocal::new([0.0f32; 4]);
-    let rect_ptr = rect.as_mut_ptr() as u32;
     platform::guest_fn!(measure, fn(u32, u32, u32, i32))(
         state_ptr as u32,
         rect_ptr,
@@ -2768,7 +2770,7 @@ unsafe fn lane_p107_format_into_rect(
     let size = read_u32(size_slot);
     let length = platform::call4(formatter, buffer, size, format, args) as i32;
 
-    let mut state = GuestLocal::new([0u8; 0x60]);
+    let state = GuestLocal::at_frame_unwritten(0x78, [0u8; 0x60]);
     let state_ptr = state.as_mut_ptr() as usize;
     lane_p107_copy_text_state(state_ptr, writer as usize);
     platform::guest_fn!(measure, fn(u32, u32, u32, i32))(
