@@ -4366,16 +4366,16 @@ unsafe fn dvd_submit_partition_read() {
     platform::write_u32(SDA_DVD_ERROR_COUNT, 0);
     platform::call1(DVD_LOW_CLEAR_COVER, 0);
 
-    let token = disable_interrupts();
+    let token = call0_ret(0x801B_1140);
     dvd_push_event_locked(0x21, 0x0001_0000, 0x20);
-    restore_interrupts(token);
+    platform::call1(0x801B_1180, token);
 
     call4(
         DVD_LOW_UNENCRYPTED_READ,
         DVD_STATE_READ_ID as u32,
         0x20,
         0x0001_0000,
-        DVD_ID_READ_CALLBACK,
+        0x801C_C240, // lis r6,0x801d followed by addi r6,r6,-0x3dc0
     );
 }
 
@@ -18219,15 +18219,14 @@ const GX_TEX_STATE_RESET: usize = 0x801C_1C80;
 /// `vi` must address the video-interface register window.
 #[inline]
 unsafe fn gx_wait_vi_stable(vi: usize) -> u32 {
-    let mut last = platform::read_u16(vi + 0x4E);
+    let mut high = platform::read_u16(vi + 0x4E);
     loop {
-        let now = platform::read_u16(vi + 0x4E);
-        let word = platform::read_u32(vi + 0x4E);
-        let changed = now != last;
-        last = now;
-        if !changed {
-            return word;
+        let low = platform::read_u16(vi + 0x50);
+        let next = platform::read_u16(vi + 0x4E);
+        if high == next {
+            return (u32::from(high) << 16) | u32::from(low);
         }
+        high = next;
     }
 }
 
@@ -18238,7 +18237,7 @@ unsafe fn gx_wait_vi_stable(vi: usize) -> u32 {
 #[inline]
 unsafe fn gx_wait_ticks(ticks: u64) {
     let start = platform::call_u64(OS_GET_TICK_64);
-    while platform::call_u64(OS_GET_TICK_64).wrapping_sub(start) <= ticks {}
+    while platform::call_u64(OS_GET_TICK_64).wrapping_sub(start) as i64 <= ticks as i64 {}
 }
 
 /// Sets one texcoord-generation record.
@@ -18471,12 +18470,13 @@ pub unsafe fn gx_abort() {
 /// opens the export is omitted.
 pub unsafe fn gx_abort_frame() {
     let state = gx_state_base();
-    if GXRenderState801c1b10::at(state as usize).unk_5fa() != 0 && gx_is_gp_fifo_ready() != 0 {
+    if GXRenderState801c1b10::at(state as usize).unk_5fa() != 0 && call0_ret(0x801C_33E0) as u8 != 0
+    {
         let vi = platform::read_u32(SDA_VI_REGS) as usize;
         let mut snapshot = gx_wait_vi_stable(vi);
         loop {
             gx_wait_ticks(8);
-            let next = gx_wait_vi_stable(vi);
+            let next = gx_wait_vi_stable(platform::read_u32(SDA_VI_REGS) as usize);
             let changed = next != snapshot;
             snapshot = next;
             if !changed {
@@ -18488,8 +18488,8 @@ pub unsafe fn gx_abort_frame() {
     gx_wait_ticks(0x32);
     platform::write_u32(MMIO_CC003018, 0);
     gx_wait_ticks(5);
-    if gx_is_gp_fifo_ready() != 0 {
-        platform::in_frame(0x801C_35C0, || gx_clean_gp_fifo());
+    if call0_ret(0x801C_33E0) as u8 != 0 {
+        platform::call0(0x801C_35C0);
         platform::call0(GX_TEX_STATE_RESET);
         GXRenderState801c1b10::at(state as usize).set_unk_5fc(0);
         // Listing: eight zero words (32 bytes) before the drain.
@@ -21007,8 +21007,8 @@ pub unsafe fn gx_project(
 ) {
     // observed 0x801C96A4..0x801C96EC: each row is summed as
     // `m[3] + (m[2]*z + (m[0]*x + m[1]*y))`.
-    let mul = |a: f32, c: f32| platform::fmuls(a as f64, c as f64);
-    let add = |a: f32, b: f32| platform::fadds(a as f64, b as f64);
+    let mul = gx_mul_single;
+    let add = gx_add_single;
     let row = |base: usize| {
         let x = mul(platform::read_f32(base), a1);
         let y = mul(platform::read_f32(base + 4), a2);
@@ -23124,7 +23124,8 @@ pub unsafe fn psmtx_quat(out: usize, quat: usize) {
     let wy = platform::fmadds(wd, wd, yy) as f64;
     let norm = platform::fadds(zx, wy) as f64;
     let estimate = (1.0 / norm) as f32 as f64;
-    let inv = mul(estimate, nmsub(norm, estimate, two) as f64);
+    // ps_mul f3,f13,f3 keeps the reciprocal estimate in the first lane operand.
+    let inv = gx_mul_single(estimate as f32, nmsub(norm, estimate, two)) as f64;
     let scale = mul(inv, two);
     let (xw, yw, zw) = (mul(xd, wd), mul(yd, wd), mul(zd, wd));
     let xz_yw = platform::fmadds(xd, zd, yw) as f64;
@@ -26952,22 +26953,41 @@ pub unsafe fn psmtx_rot_axis_rad_internal(s: f32, c: f32, out: usize, axis: usiz
 
     // observed 0x801C0B08/0x801C0B10: `+0x04` and `+0x10` are the fused
     // `fnmsubs f0,f2,f12,f5` (xy - z*s) and `fmadds f8,f2,f12,f5` (z*s + xy).
-    platform::write_f32(out, xt * x + c);
-    crate::game::layouts::RecPsmtxRotAxisRadInternalOut::at(out as usize)
-        .set_unk_4(platform::fnmsubs(z as f64, s as f64, xy as f64));
-    crate::game::layouts::RecPsmtxRotAxisRadInternalOut::at(out as usize).set_unk_8(xz + y * s);
-    crate::game::layouts::RecPsmtxRotAxisRadInternalOut::at(out as usize).set_unk_c(zero);
-    crate::game::layouts::RecPsmtxRotAxisRadInternalOut::at(out as usize)
-        .set_unk_10(platform::fmadds(z as f64, s as f64, xy as f64));
-    crate::game::layouts::RecPsmtxRotAxisRadInternalOut::at(out as usize).set_unk_14(c + yt * y);
-    crate::game::layouts::RecPsmtxRotAxisRadInternalOut::at(out as usize)
-        .set_unk_18(platform::fadds(-((x * s) as f64), yz as f64));
-    crate::game::layouts::RecPsmtxRotAxisRadInternalOut::at(out as usize).set_unk_1c(zero);
-    crate::game::layouts::RecPsmtxRotAxisRadInternalOut::at(out as usize)
-        .set_unk_20(platform::fadds(xz as f64, -((y * s) as f64)));
-    crate::game::layouts::RecPsmtxRotAxisRadInternalOut::at(out as usize).set_unk_24(x * s + yz);
-    crate::game::layouts::RecPsmtxRotAxisRadInternalOut::at(out as usize).set_unk_28(zt * z + c);
-    crate::game::layouts::RecPsmtxRotAxisRadInternalOut::at(out as usize).set_unk_2c(zero);
+    let matrix = crate::game::layouts::RecPsmtxRotAxisRadInternalOut::at(out);
+    let xs = x * s;
+    let ys = y * s;
+    platform::write_f32(out, gx_add_single(xt * x, c));
+    matrix.set_unk_4(platform::fnmsubs(z as f64, s as f64, xy as f64));
+    matrix.set_unk_18(gx_add_single(-xs, yz));
+    matrix.set_unk_1c(zero);
+    matrix.set_unk_8(gx_add_single(xz, ys));
+    matrix.set_unk_c(zero);
+    matrix.set_unk_10(platform::fmadds(z as f64, s as f64, xy as f64));
+    matrix.set_unk_14(gx_add_single(c, yt * y));
+    matrix.set_unk_20(gx_add_single(xz, -ys));
+    matrix.set_unk_24(gx_add_single(xs, yz));
+    matrix.set_unk_28(gx_add_single(zt * z, c));
+    matrix.set_unk_2c(zero);
+}
+
+// Preserve the first source's NaN sign and payload when both operands are
+// NaNs. Host optimizers can commute + and * even across a paired ps_neg.
+#[inline]
+fn gx_add_single(a: f32, b: f32) -> f32 {
+    if a.is_nan() && b.is_nan() {
+        f32::from_bits(a.to_bits() | 0x0040_0000)
+    } else {
+        platform::fadds(a as f64, b as f64)
+    }
+}
+
+#[inline]
+fn gx_mul_single(a: f32, c: f32) -> f32 {
+    if a.is_nan() && c.is_nan() {
+        f32::from_bits(a.to_bits() | 0x0040_0000)
+    } else {
+        platform::fmuls(a as f64, c as f64)
+    }
 }
 
 /// Sets the "dirty/ready" bits of the three GX channel-control word pairs.
@@ -28020,20 +28040,20 @@ pub unsafe fn gx_init(base: u32, size: u32) -> u32 {
     GXRenderState801c1b10::at(state as usize).set_unk_5fa(1);
     GXRenderState801c1b10::at(state as usize).set_unk_5e4(0);
     GXRenderState801c1b10::at(state as usize).set_unk_5e8(0);
-    gx_set_misc(1, 0);
+    platform::call2(0x801C_4A50, 1, 0);
     platform::write_u32(SDA_GX_STATUS_BLOCK, 0xCC00_0000);
     platform::write_u32(SDA_GX_GP_REGS, 0xCC00_3000);
     platform::write_u32(SDA_GX_IRQ_STATUS, 0xCC00_1000);
     platform::write_u32(SDA_RETRACE_BLOCK, 0xCC00_4000);
-    platform::in_frame(0x801C_3540, || gx_fifo_init());
-    platform::in_frame(0x801C_2CE0, || gx_init_fifo_base(GX_FIFO_RECORD, base, size));
-    platform::in_frame(0x801C_2E70, || gx_set_cpu_fifo(GX_FIFO_RECORD));
-    platform::in_frame(0x801C_3050, || gx_set_gp_fifo(GX_FIFO_RECORD));
+    platform::call0(0x801C_3540);
+    platform::call3(0x801C_2CE0, GX_FIFO_RECORD as u32, base, size);
+    platform::call1(0x801C_2E70, GX_FIFO_RECORD as u32);
+    platform::call1(0x801C_3050, GX_FIFO_RECORD as u32);
     if platform::read_u32(SDA_GX_IRQ_INSTALLED) == 0 {
         platform::call1(GX_HANDLER_TABLE_INSTALL, GX_HANDLER_TABLE as u32);
         platform::write_u32(SDA_GX_IRQ_INSTALLED, 1);
     }
-    platform::in_frame(0x801C_5280, || gxpe_init());
+    platform::call0(0x801C_5280);
     // observed 0x801C1E68: `bl 0x801A9C70` (PPCMfhid2), whose value goes back
     // through 0x801A9C80 (PPCMthid2) with bit 0x40000000 set.
     let fifo_status = call0_ret(0x801A_9C70);
@@ -28145,36 +28165,39 @@ pub unsafe fn gx_init(base: u32, size: u32) -> u32 {
     GXRenderState801c1b10::at(state as usize).set_unk_5fc(0);
     GXRenderState801c1b10::at(state as usize).set_unk_5fb(0);
     let ticks = platform::read_u32(LOW_MEM_BUS_CLOCK) / 500;
-    gx_flush_texture_state();
+    platform::call0(0x801C_8220);
     gx_bp_write((ticks >> 0x0B) | 0x6900_0400);
     // Listing: a second `0x801C8220` call, then BP `0x46000200 |
     // (mulhwu(0x3E0F83E1, ticks) >> 10)` (ticks / 4224).
-    gx_flush_texture_state();
+    platform::call0(0x801C_8220);
     let quotient = ((ticks as u64 * 0x3E0F_83E1) >> 32) as u32;
     gx_bp_write((quotient >> 10) | 0x4600_0200);
-    gx_init_revision_bits();
+    platform::call0(GX_TEX_STATE_RESET);
 
     let mut index = 0usize;
     while index < 8 {
         let entry = GX_TEXCOORD_TABLE + index * 4;
-        gx_init_tex_cache_region(
-            state + 0x258 + index * 0x10,
+        call6(
+            0x801C_75F0,
+            (state + 0x258 + index * 0x10) as u32,
             0,
             platform::read_u32(entry),
             0,
             platform::read_u32(entry + 0x20),
             0,
         );
-        gx_init_tex_cache_region(
-            state + 0x2D8 + index * 0x10,
+        call6(
+            0x801C_75F0,
+            (state + 0x2D8 + index * 0x10) as u32,
             0,
             platform::read_u32(entry + 0x40),
             0,
             platform::read_u32(entry + 0x60),
             0,
         );
-        gx_init_tex_cache_region(
-            state + 0x358 + index * 0x10,
+        call6(
+            0x801C_75F0,
+            (state + 0x358 + index * 0x10) as u32,
             1,
             platform::read_u32(entry + 0x80),
             0,
@@ -28188,7 +28211,7 @@ pub unsafe fn gx_init(base: u32, size: u32) -> u32 {
     let mut position = 0xC0000i32;
     let mut index = 0u32;
     while index < 0x10 {
-        gx_init_tlut_region(dst, position, 0x10);
+        platform::call3(0x801C_76A0, dst as u32, position as u32, 0x10);
         index += 1;
         dst += 0x10;
         position += 0x2000;
@@ -28196,7 +28219,12 @@ pub unsafe fn gx_init(base: u32, size: u32) -> u32 {
     let mut index = 0u32;
     let mut position = 0xE0000i32;
     while index < 4 {
-        gx_init_tlut_region(state + 0x3D8 + (index as usize + 0x10) * 0x10, position, 0x40);
+        platform::call3(
+            0x801C_76A0,
+            (state + 0x3D8 + (index as usize + 0x10) * 0x10) as u32,
+            position as u32,
+            0x40,
+        );
         index += 1;
         position += 0x8000;
     }
@@ -28215,7 +28243,7 @@ pub unsafe fn gx_init(base: u32, size: u32) -> u32 {
     gx_bp_write(0x2300_0000);
     gx_bp_write(0x2400_0000);
     gx_bp_write(0x6700_0000);
-    gx_set_indirect_mask(0);
+    platform::call1(0x801C_81F0, 0);
     platform::call1(GX_VI_SELECT, 2);
     platform::call0(GX_POST_INIT);
     // 0x801C2294: r3 is the GX FIFO object.
