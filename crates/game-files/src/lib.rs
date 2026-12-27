@@ -17,6 +17,7 @@
 //!   `course<n>_bgdatL<0-2>.bin` tile layers.
 //! * [`recordings`]: Super Guide, hint and title recordings grouped by player track.
 //! * [`environment`]: lights, light maps, fog and depth of field from Env archives.
+//! * [`effect_catalog`]: project-scoped particle emitters, children and textures.
 //! * [`worldmap`]: map points, routes and collection coin course order.
 //! * [`worldmap_graph`]: section-aware paths and save-based progression.
 //! * [`save`]: read and write the player's `wiimj2d.sav` with block CRCs.
@@ -47,6 +48,7 @@ pub mod course;
 pub mod course_package;
 pub mod csv;
 pub mod demo;
+pub mod effect_catalog;
 pub mod egg;
 pub mod environment;
 pub mod home;
