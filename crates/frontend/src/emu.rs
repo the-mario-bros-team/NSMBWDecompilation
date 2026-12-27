@@ -1650,6 +1650,33 @@ mod press_tests {
     }
 
     #[test]
+    fn scripted_ir_only_overrides_its_remote_until_the_press_ends() {
+        let script = parse_script("p2:10:ir=0,1:2 p3:10:ir=off:1 p4:11:ir=1,0+2:1").unwrap();
+        let center = IrPointer::new(0.5, 0.5);
+        let live = ([Input::default(); REMOTES], [center, None, center, None]);
+
+        let (pads, ir) = controls(&live, &script, 10);
+        assert_eq!(pads.map(|pad| pad.connected), [false, true, true, false]);
+        assert_eq!(ir, [center, IrPointer::new(0.0, 1.0), None, None]);
+
+        let (pads, ir) = controls(&live, &script, 11);
+        assert_eq!(pads.map(|pad| pad.buttons), [0, 0, 0, button::TWO]);
+        assert_eq!(
+            ir,
+            [
+                center,
+                IrPointer::new(0.0, 1.0),
+                center,
+                IrPointer::new(1.0, 0.0)
+            ]
+        );
+
+        let (pads, ir) = controls(&live, &script, 12);
+        assert_eq!(pads.map(|pad| pad.connected), [false, true, true, true]);
+        assert_eq!(ir, live.1);
+    }
+
+    #[test]
     fn four_players_record_and_play_back_in_field_order() {
         use guest_mem::snap::{Snap, Snapshot};
 
