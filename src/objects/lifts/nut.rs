@@ -594,15 +594,8 @@ pub unsafe fn init_nut_actor_80705c60(this: usize) -> u32 {
     DaNut::at(this).set_unk_16c(0.5 * DaNut::at(this).width());
     DaNut::at(this).set_unk_170(2.0);
 
-    // observed: the shipped sequence is `fsubs` of `(f32)(2^52 + 0x30000)` and
-    // `(f32)2^52`, then `fmuls` by `[+0xDC]` and `fctiwz`. Both operands round
-    // to 2^52 in single precision, so the product is 0.0 in both arms. The
-    // expression is kept so the provenance is visible.
-    // observed 0x80705DB8: `lis r0,0x3` builds 0x4330_0000_8003_0000, so the
-    // addend is 0x30000 (the value rounds to 0 either way).
-    let arm_value = (((1u64 << 52) + 0x30000) as f64 as f32
-        - ((1u64 << 52) as f64) as f32)
-        * DBaseActor::at(this).scale().x();
+    // The biased doubles are subtracted before the single-precision rounding.
+    let arm_value = 196608.0f32 * DBaseActor::at(this).scale().x();
 
     // observed: `rlwinm. r0,r0,28,31,31` selects one bit, so the `== 2` and
     // `== 3` arms at 0x80705E84..0x80705F68 are dead in the shipped image.

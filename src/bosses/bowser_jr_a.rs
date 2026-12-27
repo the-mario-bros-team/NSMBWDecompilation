@@ -595,6 +595,7 @@ pub unsafe fn spawn_companion_object_80c2e8d0(actor: usize) {
 /// high - every table word and store is quoted from the analysis image; the
 /// `0x8005FEF0` role is unknown but its index use is literal.
 pub unsafe fn seed_spawn_table_80c2e980(actor: usize) {
+    let players = call0_ret(0x8005_FEF0);
     let x = DEnBossKoopaJrBase::at(actor).spawn_x();
     let z = DaEnBossKoopaJrA::at(actor).unk_78c();
     let center_offset = platform::read_f32(crate::platform::rel(0x80C5_7FA0)); // 184
@@ -618,10 +619,14 @@ pub unsafe fn seed_spawn_table_80c2e980(actor: usize) {
         platform::write_f32(crate::platform::rel(0x80C6_F458), z - below);
     }
 
-    let players = call0_ret(0x8005_FEF0);
-    let row_count = platform::read_i32(
-        crate::platform::rel(0x80C5_7F90) + players.wrapping_sub(1).wrapping_mul(4) as usize,
-    );
+    let counts = crate::platform::GuestLocal::at_frame(8, [
+        platform::read_u32(crate::platform::rel(0x80C5_7F90)),
+        platform::read_u32(crate::platform::rel(0x80C5_7F94)),
+        platform::read_u32(crate::platform::rel(0x80C5_7F98)),
+        platform::read_u32(crate::platform::rel(0x80C5_7F9C)),
+    ]);
+    let offset = (players as u32).wrapping_sub(1) << 2;
+    let row_count = platform::read_i32((counts.as_ptr() as u32).wrapping_add(offset) as usize);
     let mut i = 0i32;
     while i < row_count {
         platform::call6(

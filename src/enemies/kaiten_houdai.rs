@@ -555,12 +555,11 @@ pub unsafe fn call_indexed_interface_b04_80a9b280(actor: u32, slot: u32) {
 /// literal.
 pub unsafe fn kaiten_houdai_step_armed_slot_models_and_anims_80a9b310(actor: usize) {
     let kaiten = DaEnKaitenHoudai::at(actor);
-    let count = kaiten.slot_count() as usize;
 
     let mut holder = kaiten.body_models_addr() as usize;
     let mut animation = kaiten.anims_addr() as usize;
     let mut index = 0;
-    while index < count {
+    while index < kaiten.slot_count() as usize {
         if DaEnKaitenHoudai::at(actor).arr_c58(index) != 0 {
             call1(vmethod(holder, 0, 0x1C), holder as u32);
             if call1(FANM_IS_STOP, animation as u32) != 0 {
@@ -623,11 +622,11 @@ pub unsafe fn kaiten_houdai_step_slot_shot_cycle_80a9b3c0(this: usize, slot: usi
     if state == 0 {
         // observed: `lbz r5,0x348` / `slw r8,1,slot` / `and` / `sraw` /
         // `rlwinm 1,23,30` / `lwzx` on 0x80B2EFDC / `sth 0xC38(this+slot*2)`.
-        let facing = (act.facing().wrapping_shr(slot as u32)) & 1;
+        let facing = (act.facing().checked_shr(slot as u32 & 63).unwrap_or(0)) & 1;
         let angle = Tbl80B2EFDC::at(rel(W156_TABLE_80B2EFDC)).arr_0_u16x2(facing as usize);
         DaEnKaitenHoudai::at(this).set_arr_c38(slot, angle);
         // observed: `lbz r0,0xC80` / `and` / `sraw` / `bne` past the timer arm.
-        if (kaiten.side_mask().wrapping_shr(slot as u32)) & 1 == 0 {
+        if (kaiten.side_mask().checked_shr(slot as u32 & 63).unwrap_or(0)) & 1 == 0 {
             // observed: `lwz r0,4(r3)` / `rlwinm 0,4,31,31` / `beq`.
             if platform::read_u32(this + 4) & 0x1000_0000 == 0 {
                 platform::write_u8(per_slot + 0xC48, 0x20);
@@ -649,7 +648,7 @@ pub unsafe fn kaiten_houdai_step_slot_shot_cycle_80a9b3c0(this: usize, slot: usi
 
     // observed: `lbz r7,0xC80` loaded once for the slot test and both scans.
     let mask = kaiten.side_mask();
-    if (mask.wrapping_shr(slot as u32)) & 1 == 0 {
+    if (mask.checked_shr(slot as u32 & 63).unwrap_or(0)) & 1 == 0 {
         let timer = platform::read_u8(per_slot + 0xC48) as i8;
         if timer == 0 {
             // observed: `lbz r4,0xC50` / `cmpwi 0` / `beq`, then the
@@ -659,7 +658,7 @@ pub unsafe fn kaiten_houdai_step_slot_shot_cycle_80a9b3c0(this: usize, slot: usi
                 let next = pre.wrapping_sub(1);
                 platform::write_u8(per_slot + 0xC50, next as u8);
                 if next == 0 {
-                    let mut record = GuestLocal::new([KEYFRAME[0], KEYFRAME[1], rel(KEYFRAME[2])]);
+                    let mut record = GuestLocal::at_frame(0x18, [KEYFRAME[0], KEYFRAME[1], rel(KEYFRAME[2])]);
                     let _ = call3(
                         rel(W156_FN_80A9B1B0),
                         this as u32,
@@ -705,7 +704,7 @@ pub unsafe fn kaiten_houdai_step_slot_shot_cycle_80a9b3c0(this: usize, slot: usi
                     if inside {
                         // observed: `lbz r0,0x348` / `and` / `sraw` / `rlwinm`
                         // then `bl 0x80A9AF80(this,slot,side)`.
-                        let side = (act.facing().wrapping_shr(slot as u32)) & 1;
+                        let side = (act.facing().checked_shr(slot as u32 & 63).unwrap_or(0)) & 1;
                         let hit = call3(rel(W156_FN_80A9AF80), this as u32, slot as u32, side as u32);
                         if hit != 0xFFFF_FFFF {
                             // observed: `lfs r1,0xB4` / `lfs r0,16.0` / `fsubs`.
@@ -750,7 +749,7 @@ pub unsafe fn kaiten_houdai_step_slot_shot_cycle_80a9b3c0(this: usize, slot: usi
                                     + 0xA04;
                                 platform::write_u32(word, platform::read_u32(object as usize));
                                 let sound = platform::read_u32(W156_PTR_80429D60);
-                                let mut vector = GuestLocal::new([0u32; 3]);
+                                let mut vector = GuestLocal::at_frame_unwritten(0x10, [0u32; 2]);
                                 let _ = call2(
                                     D_AUDIO_CVT_SND_OBJCT_POS,
                                     vector.as_mut_ptr() as u32,
@@ -779,19 +778,19 @@ pub unsafe fn kaiten_houdai_step_slot_shot_cycle_80a9b3c0(this: usize, slot: usi
         // observed: `addi r8,r4,1` / `lbz r4,0xC81` / `subf` then the upward
         // scan with `cntlzw` + `rlwinm 27,5,31` (i.e. `result == 0`).
         let count = kaiten.slot_count() as usize;
-        let mut index = slot + 1;
-        while index < count {
-            if (mask.wrapping_shr(index as u32)) & 1 == 0 {
+        let mut index = (slot as u32).wrapping_add(1) as usize;
+        while (index as i32) < count as i32 {
+            if (mask.checked_shr(index as u32 & 63).unwrap_or(0)) & 1 == 0 {
                 // observed: the 0x80B51CC8 copy, the 0x802DCBC0 compare and the
                 // 0x80B51CD4 fallback record.
-                let mut record = GuestLocal::new([KEYFRAME[0], KEYFRAME[1], rel(KEYFRAME[2])]);
+                let mut record = GuestLocal::at_frame(0x48, [KEYFRAME[0], KEYFRAME[1], rel(KEYFRAME[2])]);
                 let result = call2(
                     W156_FN_802DCBC0,
                     (this + index * 0xC + 0xB04) as u32,
                     record.as_mut_ptr() as u32,
                 );
                 if result == 0 {
-                    let mut alternate = GuestLocal::new([KEYFRAME[0], KEYFRAME[1], rel(KEYFRAME[2])]);
+                    let mut alternate = GuestLocal::at_frame(0x3c, [KEYFRAME[0], KEYFRAME[1], rel(KEYFRAME[2])]);
                     let _ = call3(
                         rel(W156_FN_80A9B1B0),
                         this as u32,
@@ -801,22 +800,22 @@ pub unsafe fn kaiten_houdai_step_slot_shot_cycle_80a9b3c0(this: usize, slot: usi
                 }
                 return 1;
             }
-            index += 1;
+            index = (index as u32).wrapping_add(1) as usize;
         }
         // observed: `addic. r5,r4,-1` / `blt` then the downward scan with the
         // 0x80B51CE0 record and the 0x80B51CEC fallback.
-        let mut down = slot as i32 - 1;
+        let mut down = (slot as i32).wrapping_sub(1);
         while down >= 0 {
             let index = down as usize;
-            if (mask.wrapping_shr(index as u32)) & 1 == 0 {
-                let mut record = GuestLocal::new([KEYFRAME[0], KEYFRAME[1], rel(KEYFRAME[2])]);
+            if (mask.checked_shr(index as u32 & 63).unwrap_or(0)) & 1 == 0 {
+                let mut record = GuestLocal::at_frame(0x30, [KEYFRAME[0], KEYFRAME[1], rel(KEYFRAME[2])]);
                 let result = call2(
                     W156_FN_802DCBC0,
                     (this + index * 0xC + 0xB04) as u32,
                     record.as_mut_ptr() as u32,
                 );
                 if result == 0 {
-                    let mut alternate = GuestLocal::new([KEYFRAME[0], KEYFRAME[1], rel(KEYFRAME[2])]);
+                    let mut alternate = GuestLocal::at_frame(0x24, [KEYFRAME[0], KEYFRAME[1], rel(KEYFRAME[2])]);
                     let _ = call3(
                         rel(W156_FN_80A9B1B0),
                         this as u32,

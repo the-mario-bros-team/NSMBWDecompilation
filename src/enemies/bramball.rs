@@ -525,7 +525,7 @@ pub unsafe fn da_en_ibaramushi_execute_state_walk(this: usize) {
             crate::game::layouts::DaEnIbaramushi::at(this as usize).set_unk_e9c(1);
             // observed: the `(side, pair)` collision-box bit and its `0xA4` box.
             let bit = platform::read_u8(crate::platform::rel(BOX_INDEX_TABLE) + side * 2 + pair as usize);
-            crate::game::layouts::DaEnIbaramushi::at(this as usize).set_unk_ea8(crate::game::layouts::DaEnIbaramushi::at(this as usize).unk_ea8() & !(1u8 << bit));
+            crate::game::layouts::DaEnIbaramushi::at(this as usize).set_unk_ea8(crate::game::layouts::DaEnIbaramushi::at(this as usize).unk_ea8() & !1u8.checked_shl(bit as u32 & 63).unwrap_or(0));
             call1(D_CC_RELEASE, (this + crate::game::layouts::DaEnIbaramushi::OFFSET_BOX_LIST + bit as usize * 0xA4) as u32);
         } else {
             mode = 2;
@@ -671,7 +671,7 @@ pub unsafe fn da_en_ibaramushi_execute_state_walk(this: usize) {
                         platform::in_frame(crate::platform::rel(0x80A7_A2C0u32), || ibaramushi_set_speed_from_clip_rate_80a7a2c0(read_f32(crate::platform::rel(F32_80B2DE40)) as f64, this));
                         platform::in_frame(crate::platform::rel(0x80A7_A360u32), || ibaramushi_arm_landing_countdown_80a7a360(read_f32(crate::platform::rel(F32_80B2DE40)) as f64, this));
                         let bit = platform::read_u8(crate::platform::rel(BOX_INDEX_TABLE) + side * 2 + pair);
-                        crate::game::layouts::DaEnIbaramushi::at(this as usize).set_unk_ea8(crate::game::layouts::DaEnIbaramushi::at(this as usize).unk_ea8() & !(1u8 << bit));
+                        crate::game::layouts::DaEnIbaramushi::at(this as usize).set_unk_ea8(crate::game::layouts::DaEnIbaramushi::at(this as usize).unk_ea8() & !1u8.checked_shl(bit as u32 & 63).unwrap_or(0));
                         call1(D_CC_RELEASE, (this + crate::game::layouts::DaEnIbaramushi::OFFSET_BOX_LIST + bit as usize * 0xA4) as u32);
                         platform::in_frame(crate::platform::rel(0x80A7_A030u32), || ibaramushi_rebuild_model_matrix_80a7a030(this));
                         platform::in_frame(crate::platform::rel(0x80A7_A170u32), || ibaramushi_rebuild_placement_rows_and_node21_80a7a170(this));
@@ -2703,7 +2703,7 @@ pub unsafe fn ibaramushi_push_victim_down_80a79810(a: usize, b: usize, amount: f
             handled = true;
             let push = read_f32(crate::platform::rel(F32_80B2E060)) * amount;
 
-            if w144_actor_vcall(victim as u32, 0xE0) == 0 {
+            if w144_actor_vcall(victim as u32, 0xE0) != 0 {
                 // observed: this arm writes through the linked actor only; the
                 // record's own actor is never touched.
                 let linked = call1(D_AC_PY_GET_RIDE_PLAYER, victim as u32) as usize;
@@ -2975,7 +2975,7 @@ pub unsafe fn ibaramushi_probe_ground_rows_down_80a7aa00(actor: usize, pair: usi
             if clamped {
                 break;
             }
-            if probe < read_f32(crate::platform::rel(F32_80B2E0B8)) {
+            if probe >= read_f32(crate::platform::rel(F32_80B2E0B8)) {
                 probe = read_f32(crate::platform::rel(F32_80B2E0B8));
                 clamped = true;
             }

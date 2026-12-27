@@ -407,19 +407,20 @@ pub unsafe fn update_orbit_position_80ad8900(this: usize) {
     let sub = call1(W141_FN_80162D00, DaEnObjRotationBlock::at(this).target_id()) as usize;
     let sub_x = DBaseActor::at(sub).pos().x();
     let sub_y = DBaseActor::at(sub).pos().y();
-    let sub_z = DBaseActor::at(sub).pos().z();
     let base = DBaseActor::at(sub).angle().z();
 
     DaEnObjRotationBlock::at(this).set_cached_target_angle(base as u16);
     DBaseActor::at(this).angle().set_z((base.wrapping_add(DaEnObjRotationBlock::at(this).heading_offset()) as u16) as i16);
 
     let phase = base.wrapping_add(DaEnObjRotationBlock::at(this).phase_offset());
-    let radius = DaEnObjRotationBlock::at(this).radius();
     let angle = (phase as u16) as f32 * read_f32(crate::platform::rel(W143_F32_80B309FC));
-    let x = sub_x + radius * w141_cos16(angle);
-    let y = sub_y + radius * w141_sin16(angle);
+    let cos = w141_cos16(angle);
+    let x = sub_x + DaEnObjRotationBlock::at(this).radius() * cos;
+    let sin = w141_sin16(angle);
+    let y = sub_y + DaEnObjRotationBlock::at(this).radius() * sin;
+    let own_z = DBaseActor::at(this).pos().z();
 
     DBaseActor::at(this).pos().set_x((x - DBaseActor::at(this).center_offset().x()) + DaEnObjRotationBlock::at(this).orbit_bias().x());
     ActUnk80ad83a0::at(this).set_unk_b0((y - DBaseActor::at(this).center_offset().y()) + DaEnObjRotationBlock::at(this).orbit_bias().y());
-    ActUnk80ad83a0::at(this).set_unk_b4((sub_z - DBaseActor::at(this).center_offset().z()) + DaEnObjRotationBlock::at(this).orbit_bias().z());
+    ActUnk80ad83a0::at(this).set_unk_b4((own_z - DBaseActor::at(this).center_offset().z()) + DaEnObjRotationBlock::at(this).orbit_bias().z());
 }

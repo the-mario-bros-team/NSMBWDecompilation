@@ -515,7 +515,7 @@ pub unsafe fn reset_jumpdai_slot_80a96990(actor: usize, slot: i32) {
 /// high - the guard, the step call and both stores are explicit.
 pub unsafe fn step_jumpdai_yaw_80a97110(actor: usize) {
     if DaEnJumpdai::at(actor).drift_flag() != 0 {
-        let mut angle = crate::platform::GuestLocal::new( crate::game::layouts::DBaseActor::at(actor as usize).angle().y());
+        let mut angle = crate::platform::GuestLocal::at_frame(8, crate::game::layouts::DBaseActor::at(actor as usize).angle().y());
         let arrived = call3(
             FN_8015F4F0,
             ((angle.as_mut_ptr() as *mut i16)) as u32,
@@ -771,10 +771,9 @@ pub unsafe fn execute_state_carry_up_throw(actor: usize) {
         );
     }
 
-    // observed: the mask is `0x15 << (u8 at +0x348)`; PowerPC `slw` yields 0
-    // for a shift of 32 or more, which `checked_shl` reproduces.
+    // slw uses six count bits and returns zero for counts 32 through 63.
     let shift = crate::game::layouts::DActor::at(actor as usize).facing() as u32;
-    let mask = crate::game::layouts::DActor::at(actor as usize).bc().unk_88() & 0x15u32.checked_shl(shift).unwrap_or(0);
+    let mask = crate::game::layouts::DActor::at(actor as usize).bc().unk_88() & 0x15u32.checked_shl(shift & 63).unwrap_or(0);
     if mask != 0 {
         crate::game::layouts::DActor::at(actor as usize).set_facing(crate::game::layouts::DActor::at(actor as usize).facing() ^ 1);
         crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(-crate::game::layouts::DBaseActor::at(actor as usize).speed().x());
@@ -1191,7 +1190,7 @@ pub unsafe fn animate_jumpdai_squash_80a97180(this: usize) {
     }
     call1(crate::platform::rel(0x80A9_67B0), this as u32);
 
-    if timer != 0 {
+    if DaEnJumpdai::at(this).collapse_timer() != 0 {
         for i in 0..4usize {
             // observed: `lhz r4,0x61c(r29)` — zero-extended, not `lha`.
             let slot = crate::game::layouts::DaEnJumpdai::at(this).arr_61c(i);
@@ -1201,6 +1200,7 @@ pub unsafe fn animate_jumpdai_squash_80a97180(this: usize) {
         }
     }
 
+    let timer = DaEnJumpdai::at(this).collapse_timer();
     if timer == 1 {
         DaEnJumpdai::at(this).set_hit_flag((0) as i16);
         DaEnJumpdai::at(this).set_countdown(4);
@@ -1225,7 +1225,7 @@ pub unsafe fn animate_jumpdai_squash_80a97180(this: usize) {
         }
     } else {
         DaEnJumpdai::at(this).set_anim_mode(1);
-        DaEnJumpdai::at(this).set_squash_scale(base - sixteenth * (0x11 - count) as f32);
+        DaEnJumpdai::at(this).set_squash_scale(base - sixteenth * (0x11 - count as i32) as f32);
     }
 
     if timer != 0 {

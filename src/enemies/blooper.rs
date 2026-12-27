@@ -145,6 +145,7 @@ pub unsafe fn da_en_gesso_execute_state_swim_ready(actor: usize) {
     } else {
         let vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         call1(platform::read_u32(vtable + 0x2A8) as usize, actor as u32);
+        let vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         call2(
             platform::read_u32(vtable + vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
             actor as u32,
@@ -574,10 +575,10 @@ pub unsafe fn da_en_gesso_execute_state_rest(actor: usize) {
     gesso_damp_y_speed_toward_target_80a61e60(actor);
     call1(D_BASE_ACTOR_POS_MOVE, actor as u32);
 
-    let vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
+    let vtable = || platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     if call1(D_BC_CHECK_FOOT, act.bc().addr) == 0 {
         call2(
-            platform::read_u32(vtable + vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
+            platform::read_u32(vtable() + vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
             actor as u32,
             crate::platform::rel(DESC_80B71F10) as u32,
         );
@@ -591,7 +592,7 @@ pub unsafe fn da_en_gesso_execute_state_rest(actor: usize) {
             }
         } else if crate::game::layouts::DActor::at(actor as usize).action_state() == 2 && platform::in_frame(crate::platform::rel(0x80A6_1F20u32), || gesso_is_below_near_participant_tol8_80a61f20(actor)) {
             call2(
-                platform::read_u32(vtable + vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
+                platform::read_u32(vtable() + vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
                 actor as u32,
                 crate::platform::rel(DESC_80B71F10) as u32,
             );
@@ -1064,6 +1065,7 @@ pub unsafe fn da_en_gesso_initialize_state_shoot_ed(actor: usize) {
 /// its contents must be read before a byte-exact comparison. The port reads the
 /// shipped address at run time instead of inventing the table.
 pub unsafe fn da_en_gesso_initialize_state_swim_up(this: usize) {
+    let default_scale = read_f32(crate::platform::rel(DATA_80B2D454));
     let owner_vtable = platform::read_u32(this + STATE_MGR) as usize;
     let owner = call1(
         platform::read_u32(owner_vtable + 0x2C) as usize,
@@ -1078,7 +1080,7 @@ pub unsafe fn da_en_gesso_initialize_state_swim_up(this: usize) {
     let scale = if kind != 0 {
         read_f32(crate::platform::rel(TWO))
     } else {
-        read_f32(crate::platform::rel(DATA_80B2D454))
+        default_scale
     };
 
     platform::in_frame(crate::platform::rel(0x80A6_1A80u32), || gesso_set_clip_by_index_with_frame_and_rate_80a61a80(
@@ -1763,7 +1765,7 @@ pub unsafe fn gesso_set_clip_by_index_with_frame_and_rate_80a61a80(frame: f64, b
         (actor + DaEnGesso::OFFSET_MODEL) as u32,
         crate::game::layouts::AgTblPtrBreak80b2d360::at(crate::platform::rel(PTR_BREAK_80B2D360)).item_0(index as usize),
     ) as usize;
-    let mut clip_slot = crate::platform::GuestLocal::new( [clip as u32]);
+    let mut clip_slot = crate::platform::GuestLocal::at_frame(8, [clip as u32]);
     call4(
         ANM_CHR_SET_ANM,
         gesso.anim_holder_addr(),
@@ -2040,8 +2042,9 @@ pub unsafe fn gesso_set_angles_from_height_diff_80a61d90(actor: usize) {
     let body = DBaseActor::at(actor);
     let gesso = DaEnGesso::at(actor);
     platform::in_frame(crate::platform::rel(0x80A6_1C00u32), || gesso_rebuild_model_matrix_with_pivoted_roll_80a61c00(actor));
-    let angle =
-        (read_f32(crate::platform::rel(DAT_80B2D3EC)) * (gesso.snapshot_height() - body.pos().y())) as i32;
+    let angle = crate::rel_fill::fctiwz(
+        read_f32(crate::platform::rel(DAT_80B2D3EC)) * (gesso.snapshot_height() - body.pos().y()),
+    ) as i32;
     gesso.set_angle_base(angle);
     gesso.set_angle_plus(angle.wrapping_add(0x8000));
     gesso.set_angle_minus(angle.wrapping_sub(0x8000));
@@ -2075,17 +2078,14 @@ pub unsafe fn gesso_damp_y_speed_toward_target_80a61e60(actor: usize) {
     let body = DBaseActor::at(actor);
     let target = body.speed_target().y();
     let mut current = body.speed().y();
-    let step = body.gravity();
-    if target <= current {
-        if target < current {
-            current -= step;
-            if current < target {
-                current = target;
-            }
+    if current < target {
+        current += body.gravity();
+        if current > target {
+            current = target;
         }
-    } else {
-        current += step;
-        if target < current {
+    } else if current > target {
+        current -= body.gravity();
+        if current < target {
             current = target;
         }
     }
@@ -2160,7 +2160,7 @@ pub unsafe fn gesso_is_below_near_participant_80a61eb0(actor: usize) -> bool {
 /// medium - identical flow to [`gesso_is_below_near_participant_80a61eb0`]; only the tolerance differs.
 pub unsafe fn gesso_is_below_near_participant_tol8_80a61f20(actor: usize) -> bool {
     let body = DBaseActor::at(actor);
-    let mut scratch = crate::platform::GuestLocal::new( [0u32; 5]);
+    let mut scratch = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 5]);
     let other = call2(D_ACTOR_SEARCH_NEAR_PLAYER, actor as u32, scratch.as_mut_ptr() as u32) as usize;
     let other_obj = DaEnGessoOther::at(other as usize);
     let other_body = DBaseActor::at(other as usize);
@@ -2204,7 +2204,7 @@ pub unsafe fn gesso_choose_facing_variant_80a61f90(actor: usize) -> u32 {
     let act = DActor::at(actor);
     let fbase = FBase::at(actor);
     let gesso = DaEnGesso::at(actor);
-    let mut scratch = crate::platform::GuestLocal::new( [0.0f32; 5]);
+    let mut scratch = crate::platform::GuestLocal::at_frame_unwritten(8, [0.0f32; 5]);
     let other = call2(D_ACTOR_SEARCH_NEAR_PLAYER, actor as u32, scratch.as_mut_ptr() as u32) as usize;
     let other_obj = DActor::at(other as usize);
     let phase = gesso.phase_counter().wrapping_add(1) & 3;

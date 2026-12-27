@@ -105,7 +105,7 @@ pub unsafe fn da_boss_koopa_demo_execute_state_magic(this: usize) {
                     if players & (1u8 << slot) != 0 {
                         let p = abi_call1!(0x8005_F900, slot as u32) as usize;
                         let offset = platform::read_f32(crate::platform::rel(0x807E_7304) + offset_index * 4);
-                        let x = crate::platform::GuestLocal::new( offset + DBaseActor::at(p102).pos().x());
+                        let x = crate::platform::GuestLocal::at_frame(0xc, offset + DBaseActor::at(p102).pos().x());
                         if DBaseActor::at(p).pos().x() == *x {
                             // observed: the facing bit follows the sign of the
                             // rail offset, not of the final position.
@@ -116,7 +116,7 @@ pub unsafe fn da_boss_koopa_demo_execute_state_magic(this: usize) {
                                 abi_call2!(0x8005_1F30, p, facing);
                             }
                         } else {
-                            let scale = crate::platform::GuestLocal::new( platform::read_f32(crate::platform::rel(0x807E_7314)));
+                            let scale = crate::platform::GuestLocal::at_frame(0x14, platform::read_f32(crate::platform::rel(0x807E_7314)));
                             abi_call3!(
                                 0x8005_2080,
                                 p,
@@ -143,7 +143,7 @@ pub unsafe fn da_boss_koopa_demo_execute_state_magic(this: usize) {
 
             if DBaseActor::at(p102).unk_778() > 0.0 {
                 let emitter = this + DaBossKoopaDemo::OFFSET_UNK_9AF8;
-                let pos = crate::platform::GuestLocal::new( [
+                let pos = crate::platform::GuestLocal::at_frame(0x54, [
                     platform::read_f32(crate::platform::rel(0x807E_7324)) + DBaseActor::at(this as usize).pos().x(),
                     platform::read_f32(crate::platform::rel(0x807E_7328)) + DBaseActor::at(this as usize).pos().y(),
                     platform::read_f32(crate::platform::rel(0x807C_8B0C)),
@@ -158,7 +158,7 @@ pub unsafe fn da_boss_koopa_demo_execute_state_magic(this: usize) {
                     0,
                     0
                 );
-                let rot = crate::platform::GuestLocal::new( [
+                let rot = crate::platform::GuestLocal::at_frame(0x48, [
                     platform::read_f32(crate::platform::rel(0x807E_7338)),
                     platform::read_f32(crate::platform::rel(0x807E_733C)),
                     platform::read_f32(crate::platform::rel(0x807E_7340)),
@@ -178,8 +178,8 @@ pub unsafe fn da_boss_koopa_demo_execute_state_magic(this: usize) {
                 == platform::read_f32(crate::platform::rel(0x807E_7320)) as i32
             {
                 abi_call4!(0x800D_8960, effects, 5, 1, 0);
-                let v = crate::platform::GuestLocal::new( [call_f32_0(0x800B_30C0), call_f32_0(0x800B_30E0)]);
-                let mut buf = crate::platform::GuestLocal::new( [0u8; 8]);
+                let v = crate::platform::GuestLocal::at_frame(0x20, [call_f32_0(0x800B_30C0), call_f32_0(0x800B_30E0)]);
+                let mut buf = crate::platform::GuestLocal::at_frame_unwritten(0x18, [0u8; 8]);
                 abi_call2!(0x8006_A3F0, buf.as_mut_ptr() as u32, v.as_ptr() as u32);
                 abi_call4!(0x8019_8C30, sound, 0x5D4, buf.as_ptr() as u32, 0);
             }
@@ -238,8 +238,8 @@ pub unsafe fn da_boss_koopa_demo_execute_state_magic(this: usize) {
                 platform::call1(0x8016_2510, spawned);
             }
 
-            let mut timer_in = crate::platform::GuestLocal::new( DaBossKoopaDemo::at(this).unk_3d0());
-            let mut cap = crate::platform::GuestLocal::<i32>::new( 0x3C);
+            let mut timer_in = crate::platform::GuestLocal::at_frame(8, DaBossKoopaDemo::at(this).unk_3d0());
+            let mut cap = crate::platform::GuestLocal::<i32>::at_frame(0x10, 0x3C);
             let frac = call_u32x3_f32(
                 crate::platform::rel(0x8066_01B0),
                 ((timer_in.as_mut_ptr() as *mut i32)) as u32,
@@ -1195,8 +1195,8 @@ pub unsafe fn da_boss_koopa_demo_execute_state_end(this: usize) {
             let along = f32_of_obj(0x800E_80B0, moving) - half_a;
             let half_b = f32_of_obj(0x800E_7E30, moving) * 0.5;
             let across = f32_of_obj(0x800E_7E40, moving) + half_b;
-            let mut pair = crate::platform::GuestLocal::new( [across, along]);
-            let mut record = crate::platform::GuestLocal::new( [0u8; 8]);
+            let mut pair = crate::platform::GuestLocal::at_frame(0x28, [across, along]);
+            let mut record = crate::platform::GuestLocal::at_frame_unwritten(0x20, [0u8; 8]);
             abi_call2!(0x8006_A3F0, record.as_mut_ptr(), pair.as_ptr());
 
             let flagged = iface_query(actor, crate::platform::rel(0x80C6_EF0C)) != 0
@@ -1271,8 +1271,8 @@ pub unsafe fn da_boss_koopa_demo_execute_state_end(this: usize) {
                         };
                         let offset =
                             24.0 * (0.5 * step + bias); // observed: 0x807E73C4, 0x807C8AEC
-                        let mut near = crate::platform::GuestLocal::new( [offset + target_height]);
-                        let mut door = crate::platform::GuestLocal::new( [1.0f32]); // observed: 0x807E7400
+                        let mut near = crate::platform::GuestLocal::at_frame(0x10, [offset + target_height]);
+                        let mut door = crate::platform::GuestLocal::at_frame(0x1c, [1.0f32]); // observed: 0x807E7400
                         if DBaseActor::at(actor).pos().x() == near[0] {
                             if abi_call2!(0x8005_6CF0, actor, 0x24) == 0 {
                                 abi_call2!(0x8005_2170, actor, 0);
@@ -1292,8 +1292,8 @@ pub unsafe fn da_boss_koopa_demo_execute_state_end(this: usize) {
                     slot += 1;
                 }
 
-                let mut position = crate::platform::GuestLocal::new( [DaBossKoopaDemo::at(this).unk_3d0()]);
-                let mut high = crate::platform::GuestLocal::new( [425i32]); // observed: 0x807E73E4
+                let mut position = crate::platform::GuestLocal::at_frame(0xc, [DaBossKoopaDemo::at(this).unk_3d0()]);
+                let mut high = crate::platform::GuestLocal::at_frame(0x18, [425i32]); // observed: 0x807E73E4
                 let t = window_ratio_806601b0(
                     position.as_mut_ptr() as usize,
                     crate::platform::rel(0x807E_6E70), // observed: 0
@@ -1416,8 +1416,8 @@ pub unsafe fn da_boss_koopa_demo_execute_state_end(this: usize) {
                             abi_call2!(0x8005_1F30, player, facing);
                         }
                     } else {
-                        let mut near = crate::platform::GuestLocal::new( [offset + anchor_height]);
-                        let mut door = crate::platform::GuestLocal::new( [1.0f32]); // observed: 0x807E7400
+                        let mut near = crate::platform::GuestLocal::at_frame(8, [offset + anchor_height]);
+                        let mut door = crate::platform::GuestLocal::at_frame(0x14, [1.0f32]); // observed: 0x807E7400
                         abi_call3!(
                             0x8005_2080,
                             player,
@@ -1814,7 +1814,7 @@ pub unsafe fn copy_anim_values_8065c370(this: usize) {
         let nodes = object_method(resource + RecResultOf80164b70BossKoopaDemo::OFFSET_UNK_14, 8);
         let record = crate::platform::rel(0x807E_6F40) + index * 12;
         let node = platform::read_u16(record) as usize;
-        let frame = platform::read_u16(record + 4) as usize;
+        let frame = (platform::read_u32(record + 4) & 0xFFFF) as usize;
         let node_pointer = platform::read_u32(nodes + node * 4) as usize;
         let values = Rec8065c370NodePointer::at(node_pointer).unk_44() as usize;
         platform::write_f32(
@@ -2954,7 +2954,7 @@ pub unsafe fn sample_tile_grid_8065cb20(
                     platform::write_f32(cursor + 4, -py);
                     platform::write_f32(cursor + 8, platform::read_f32(crate::platform::rel(0x807C_8AE8))); // 0.0
                 }
-                let probe = crate::platform::GuestLocal::new( [px, -py, platform::read_f32(crate::platform::rel(0x807C_8B0C))]); // 5500.0
+                let probe = crate::platform::GuestLocal::at_frame(0x10, [px, -py, platform::read_f32(crate::platform::rel(0x807C_8B0C))]); // 5500.0
                 cursor += 12;
                 written += 1;
 

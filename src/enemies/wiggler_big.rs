@@ -848,15 +848,12 @@ pub unsafe fn wiggler_big_push_trail_record_80a10410(this: usize) {
     let wiggler = DaEnBigHanachan::at(this);
     let act = DActor::at(this);
     let count = wiggler.trail_count();
-    let ring = wiggler.trail_ring() as usize;
-    let stride = 0x1Cisize;
-
-    // observed: the two pointers are seeded from `count - 1` and `count - 2`
-    // even when the loop body never runs, so the signed arithmetic is kept.
-    let mut dst = (ring as isize + (count as isize - 1) * stride) as usize;
-    let mut src = (ring as isize + (count as isize - 2) * stride) as usize;
+    let ring = wiggler.trail_ring();
+    let slot = |i: i32| ring.wrapping_add((i as u32).wrapping_mul(0x1C)) as usize;
+    let mut dst = slot(count.wrapping_sub(1));
+    let mut src = slot(count.wrapping_sub(2));
     let mut index = 0i32;
-    while index < count - 1 {
+    while index < wiggler.trail_count().wrapping_sub(1) {
         HanaTrailRecord::at(dst).set_x(HanaTrailRecord::at(src).x());
         HanaTrailRecord::at(dst).set_y(HanaTrailRecord::at(src).y());
         HanaTrailRecord::at(dst).set_angle_x(HanaTrailRecord::at(src).angle_x());
@@ -865,12 +862,12 @@ pub unsafe fn wiggler_big_push_trail_record_80a10410(this: usize) {
         HanaTrailRecord::at(dst).set_length(HanaTrailRecord::at(src).length());
         HanaTrailRecord::at(dst).set_unk_14(HanaTrailRecord::at(src).unk_14());
         HanaTrailRecord::at(dst).set_unk_18(HanaTrailRecord::at(src).unk_18());
-        dst = (dst as isize - stride) as usize;
-        src = (src as isize - stride) as usize;
+        dst = (dst as u32).wrapping_sub(0x1C) as usize;
+        src = (src as u32).wrapping_sub(0x1C) as usize;
         index += 1;
     }
 
-    let record = ring;
+    let record = wiggler.trail_ring() as usize;
     let y = wiggler.head_pos().y();
     // observed: the export subtracts `+0x5CC` from itself, so this term is
     // always zero and is kept only to mirror the distance expression.
@@ -888,7 +885,7 @@ pub unsafe fn wiggler_big_push_trail_record_80a10410(this: usize) {
 
     let length = call1_f64_ret_f32(
         MATH_SQRT,
-        (cancelled * cancelled + dx * dx + dy * dy) as f64,
+        (cancelled * cancelled + (dx * dx + dy * dy)) as f64,
     );
     HanaTrailRecord::at(record).set_length(length);
 

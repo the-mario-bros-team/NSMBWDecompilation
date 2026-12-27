@@ -197,9 +197,9 @@ pub unsafe fn da_en_noko_execute_state_walk(this: usize) {
         koopa.model_addr(),
     );
 
-    let direction = act.facing() as usize;
     let distance = platform::in_frame(rel(0x80AD_0E00u32), || koopa_troopa_read_f32_of_profile_121_80ad0e00(this));
-    if distance.abs() <= ro_f32(F_0_475) {
+    let direction = act.facing() as usize;
+    if !(distance.abs() > ro_f32(F_0_475)) {
         body.speed_target().set_x(f32::from_bits(platform::read_u32(rel(F_0_5) + direction * 4)));
     } else {
         // observed: signed-byte to double, biased by 2^52 (0x80B30840).
@@ -238,7 +238,7 @@ pub unsafe fn da_en_noko_execute_state_walk(this: usize) {
         }
     }
 
-    let mask = 0x15u32.wrapping_shl(direction as u32);
+    let mask = 0x15u32.checked_shl(act.facing() as u32 & 63).unwrap_or(0);
     if (act.bc().unk_88() & mask) != 0 {
         switch_state(this, rel(STATE_TURN));
     }
@@ -1859,7 +1859,7 @@ pub unsafe fn da_en_noko_create_80acf950(this: usize) -> u32 {
     platform::in_frame(rel(0x80AC_FC20u32), || koopa_troopa_load_model_and_anms_80acfc20(this));
 
     // observed: `2^52` idiom for `(f32)variant`, then `fsubs` into `f1`.
-    let variant_f = (f64::from_bits(0x4330_0000_0000_0000 | variant as u64)
+    let variant_f = (f64::from_bits(0x4330_0000_0000_0000 | koopa.variant() as u64)
         - read_f64(rel(W134_DAT_80B30838))) as f32;
     let _ = w130_call6_f64(
         DA_EN_SHELL_CREATE_SHELL,
@@ -1920,6 +1920,8 @@ pub unsafe fn da_en_noko_create_80acf950(this: usize) -> u32 {
         koopa.model_addr(),
         koopa.tex_anm_addr(),
     );
+    let variant_f = (f64::from_bits(0x4330_0000_0000_0000 | koopa.variant() as u64)
+        - read_f64(rel(W134_DAT_80B30838))) as f32;
     let _ = call3_f64(ANM_TEX_PAT_SET_FRAME, variant_f as f64, koopa.tex_anm_addr(), 0);
     let _ = call3_f64(ANM_TEX_PAT_SET_RATE, zero as f64, koopa.tex_anm_addr(), 0);
 
@@ -1947,6 +1949,7 @@ pub unsafe fn da_en_noko_create_80acf950(this: usize) -> u32 {
     platform::write_u16(this + 0x60C, 0);
     platform::write_u32(this + 0x610, platform::read_u32(rel(W134_WORD_80B30808)));
 
+    let other = platform::read_u8(this + 0x391);
     let kind = Tbl8042BB18::at(W134_TABLE_8042BB18).arr_0(other as usize) as u32;
     let _ = call4(
         D_CC_SET_8008C440,
@@ -1957,13 +1960,13 @@ pub unsafe fn da_en_noko_create_80acf950(this: usize) -> u32 {
     );
     let _ = call1(D_CC_ENTRY, act.cc().addr);
 
-    // observed: `oris r0,r0,0x8000` + `lfd` - the same `2^52 + 2^31` idiom on
+    // observed: `xoris r0,r0,0x8000` + `lfd` - the same `2^52 + 2^31` idiom on
     // the shared 4-bit effect counter.
     let effect_mgr = platform::read_u32(W134_PTR_80429D40) as usize;
     let counter = platform::read_u32(effect_mgr + 0x28);
-    let phase = (f64::from_bits(0x4330_0000_0000_0000 | (counter | 0x8000_0000) as u64)
+    let phase = (f64::from_bits(0x4330_0000_0000_0000 | (counter ^ 0x8000_0000) as u64)
         - read_f64(rel(W134_DAT_80B30840))) as f32;
-    koopa.set_surface_height(sixteen * phase);
+    koopa.set_surface_height(ro_f32(F_16) * phase);
     let effect_mgr = platform::read_u32(W134_PTR_80429D40) as usize;
     platform::write_u32(
         effect_mgr + 0x28,
@@ -2027,7 +2030,8 @@ pub unsafe fn koopa_troopa_load_model_and_anms_80acfc20(this: usize) {
     );
     platform::write_u32(koopa.model_file_addr() as usize, model);
 
-    let mut node = GuestLocal::new(call2(RES_FILE_GET_RES_MDL, koopa.model_file_addr(), rel(STR_NOKONOKO_A)));
+    let model_handle = call2(RES_FILE_GET_RES_MDL, koopa.model_file_addr(), rel(STR_NOKONOKO_A));
+    let node = GuestLocal::at_frame(0x1c, model_handle);
     let _ = call6(
         MDL_CREATE,
         koopa.model_addr(),
@@ -2039,7 +2043,8 @@ pub unsafe fn koopa_troopa_load_model_and_anms_80acfc20(this: usize) {
     );
     let _ = call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, koopa.model_addr());
 
-    let mut anim = GuestLocal::new(call2(RES_FILE_GET_RES_ANM_CHR, koopa.model_file_addr(), rel(STR_WALK_A)));
+    let mut anim = GuestLocal::at_frame(0x14, call2(RES_FILE_GET_RES_ANM_CHR, koopa.model_file_addr(), rel(STR_WALK_A)));
+    let node = GuestLocal::at_frame(0x18, model_handle);
     let _ = call5(
         ANM_CHR_CREATE,
         koopa.anm_addr(),
@@ -2049,8 +2054,9 @@ pub unsafe fn koopa_troopa_load_model_and_anms_80acfc20(this: usize) {
         0,
     );
 
-    let mut shell = GuestLocal::new(call2(RES_FILE_GET_RES_ANM_TEX_PAT, koopa.model_file_addr(), rel(STR_NOKONOKO_A)));
+    let mut shell = GuestLocal::at_frame(0xc, call2(RES_FILE_GET_RES_ANM_TEX_PAT, koopa.model_file_addr(), rel(STR_NOKONOKO_A)));
     koopa.set_tex_clip(*shell);
+    let node = GuestLocal::at_frame(0x10, model_handle);
     let _ = call6(
         ANM_TEX_PAT_CREATE,
         koopa.tex_anm_addr(),
@@ -2064,7 +2070,7 @@ pub unsafe fn koopa_troopa_load_model_and_anms_80acfc20(this: usize) {
     let _ = w134_class_slot1(this, 0x324);
     let _ = call1(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, koopa.heap_addr());
 
-    let mut clip = GuestLocal::new(koopa.tex_clip());
+    let mut clip = GuestLocal::at_frame(8, koopa.tex_clip());
     let _ = call5(
         ANM_TEX_PAT_SET_ANM,
         koopa.tex_anm_addr(),

@@ -353,7 +353,7 @@ pub unsafe fn da_en_unizoo_execute_state_ice_break_fall(this: usize) {
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
     if (unz.band_defer() as i32) != 0 {
-        unz.set_band_defer(((unz.band_defer() as i32) - 1) as u32);
+        unz.set_band_defer(unz.band_defer().wrapping_sub(1));
     }
     if (unz.band_defer() as i32) != 0 {
         urchin_ramp_scale_80b174f0(this);
@@ -838,19 +838,19 @@ pub unsafe fn urchin_idle_sway_80b17670(actor: usize) {
     let unz = DaEnUnizoo::at(actor);
     let body = DBaseActor::at(actor);
     if ((unz.idle_timer() as u32) as i32) != 0 {
-        unz.set_idle_timer(((((unz.idle_timer() as u32) as i32) - 1) as u32) as i32);
+        unz.set_idle_timer((unz.idle_timer() as i32).wrapping_sub(1));
     }
     if ((unz.idle_timer() as u32) as i32) == 1 {
         unz.set_saved_yaw_x((body.angle().x() as u16) as i16);
         unz.set_saved_yaw_y((body.angle().y() as u16) as i16);
     }
 
-    let mut value = GuestLocal::new([0u16; 8]);
+    let mut value = GuestLocal::at_frame(8, [0u16; 1]);
     value[0] = body.angle().x() as u16;
     urchin_ramp_value_between_zero_and_limit_80b175b0(
         actor,
         unz.dir_x() as i32,
-        ((unz.saved_yaw_x() as u16) as i16 + 0x800) as i32,
+        ((unz.saved_yaw_x() as u16) as i16).wrapping_add(0x800) as i32,
         platform::read_u16(rel(DATA_80B69E64)) as i16 as i32,
         platform::read_u16(rel(DATA_80B69E66)) as i16,
         value[0] as i16 as i32,
@@ -868,7 +868,7 @@ pub unsafe fn urchin_idle_sway_80b17670(actor: usize) {
     urchin_ramp_value_between_zero_and_limit_80b175b0(
         actor,
         unz.dir_y() as i32,
-        ((unz.saved_yaw_y() as u16) as i16 + 0x200) as i32,
+        ((unz.saved_yaw_y() as u16) as i16).wrapping_add(0x200) as i32,
         platform::read_u16(rel(DATA_80B69E68)) as i16 as i32,
         platform::read_u16(rel(DATA_80B69E6A)) as i16,
         value[0] as i16 as i32,

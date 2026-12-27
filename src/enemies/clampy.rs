@@ -160,7 +160,7 @@ pub unsafe fn da_en_akoya_execute_state_down_move(actor: usize) {
     let input = call1(D_EN_EN_BG_CHECK, actor as u32);
 
     if input & 4 != 0 {
-        let side = if crate::game::layouts::DBaseActor::at(actor as usize).speed().x() < read_f32(crate::platform::rel(ZERO)) { 1 } else { 2 };
+        let side = if crate::game::layouts::DBaseActor::at(actor as usize).speed().x() >= read_f32(crate::platform::rel(ZERO)) { 2 } else { 1 };
         crate::game::layouts::DActor::at(actor as usize).set_facing(side);
         switch_state(actor, crate::platform::rel(STATE_ANGLE_DOWN));
         return;
@@ -171,9 +171,9 @@ pub unsafe fn da_en_akoya_execute_state_down_move(actor: usize) {
         // "Wm_mr_sealandsmk_s" seed effect at the actor position.
         call5(M_EF_CREATE_EFFECT, crate::platform::rel(EFFECT_SEALANDSMK_S as u32), 0, body.pos().addr, 0, 0);
         if status == 3 || status == 0 {
-            let count = akoya.bounce_count() + 1;
+            let count = akoya.bounce_count().wrapping_add(1);
             akoya.set_bounce_count(count);
-            if count < 3 {
+            if (count as i32) < 3 {
                 if count == 1 {
                     akoya.set_roll_step_index(0);
                     let direction = if ((crate::game::layouts::DBaseActor::at(actor as usize).angle().z() as u16) as i16) < 1 {
@@ -225,7 +225,7 @@ pub unsafe fn da_en_akoya_execute_state_down_move(actor: usize) {
         // `fVar4 = DAT_80b2a854` (the rest speed).
         let index = usize::from(read_f32(crate::platform::rel(ZERO)) < speed);
         let angle = ((crate::game::layouts::DBaseActor::at(actor as usize).angle().z() as u16) as i16)
-            + (platform::read_u16(crate::platform::rel(0x80B2_A8AC) + index * 2) as i16);
+            .wrapping_add(platform::read_u16(crate::platform::rel(0x80B2_A8AC) + index * 2) as i16);
         crate::game::layouts::DBaseActor::at(actor as usize).angle().set_z((angle as u16) as i16);
         if angle > 0x2FF || angle < -0x2FF {
             crate::game::layouts::DBaseActor::at(actor as usize).angle().set_z((platform::read_u16(crate::platform::rel(0x80B2_A8B0) + index * 2)) as i16);
@@ -511,7 +511,7 @@ pub unsafe fn da_en_akoya_execute_state_close_wait(actor: usize) {
         let angle = ((crate::game::layouts::DBaseActor::at(actor as usize).angle().z() as u16) as i16 as i32)
             + (platform::read_u16(crate::platform::rel(0x80B2_A8CC) + direction * 2) as i16 as i32);
         crate::game::layouts::DBaseActor::at(actor as usize).angle().set_z((angle as u16) as i16);
-        if call1(ABS, angle as u32) < 0x201 {
+        if (call1(ABS, angle as i16 as i32 as u32) as i32) <= 0x200 {
             crate::game::layouts::DBaseActor::at(actor as usize).angle().set_z((0) as i16);
         }
     }
@@ -2234,10 +2234,10 @@ pub unsafe fn clampy_step_roll_angle_table_80a01900(actor: usize) -> u32 {
         return 1;
     }
 
-    let mut angle = crate::platform::GuestLocal::new( [(body.angle().z() as u16)]);
+    let mut angle = crate::platform::GuestLocal::at_frame(8, [(body.angle().z() as u16)]);
     let mut step = platform::read_u16(crate::platform::rel(0x80B2_A8A0) + index as usize * 2) as i16 as i32;
     if akoya.roll_direction() == 0 {
-        step = -step;
+        step = (-step) as i16 as i32;
     }
     let arrived = call3(S_LIB_CHASE_ANGLE, angle.as_mut_ptr() as u32, step as u32, 0x40) != 0;
 

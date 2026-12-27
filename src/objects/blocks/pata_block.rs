@@ -848,14 +848,14 @@ pub unsafe fn update_pata_spring_80addac0(this: usize) {
 /// high - the three guards, both `8.0` biases and the two state tokens are
 /// literal; the `(u16)(s32)` casts are the two `fctiwz` truncations.
 pub unsafe fn enter_pata_hit_state_80adde10(this: usize, variant: u32) {
-    if w148_state_has(this, 0x8035_2A34) {
-        return;
-    }
-    if w148_state_has(this, 0x8035_2A74) {
-        return;
-    }
-    if w148_state_has(this, crate::platform::rel(0x80B7_6DA8)) {
-        return;
+    for token in [0x8035_2A34, 0x8035_2A74, crate::platform::rel(0x80B7_6DA8u32)] {
+        let manager = this + crate::game::layouts::DActorState::OFFSET_STATE_MGR;
+        let vtable = platform::read_u32(manager) as usize;
+        let state = crate::platform::call1(platform::read_u32(vtable + 0x28) as usize, manager as u32);
+        let state_vtable = platform::read_u32(state as usize) as usize;
+        if call2(platform::read_u32(state_vtable + 0x14) as usize, state, token) != 0 {
+            return;
+        }
     }
 
     DActor::at(this).set_unk_390(true);

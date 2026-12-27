@@ -319,7 +319,7 @@ pub unsafe fn line_birikyu_move_along_line_80abc940(actor: usize) {
     let line = DaEnLineBirikyu::at(actor);
     call1(D_LINE_MNG_MOVE, line.model_transform_addr());
 
-    let mut position = crate::platform::GuestLocal::new( [0u32; 2]);
+    let mut position = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 2]);
     call2(D_LINE_MNG_GET_POS, position.as_mut_ptr() as u32, line.model_transform_addr());
 
     body.pos().set_y(f32::from_bits(position[1]));
@@ -474,12 +474,11 @@ pub unsafe fn da_en_line_birikyu_execute(actor: usize) -> u32 {
         );
     }
 
-    let shift = line.player_bit() & 0x1F;
-    let bit = 1u16 << shift;
+    let bit = || 1u16.checked_shl(line.player_bit() as u32 & 63).unwrap_or(0);
     let mask = linked_obj.unk_614();
-    linked_obj.set_unk_614(mask & !bit);
+    linked_obj.set_unk_614(mask & !bit());
     if call2(D_ACTOR_ACTOR_SCR_OUT_CHECK, actor as u32, 1) != 0 {
-        linked_obj.set_unk_614(linked_obj.unk_614() | bit);
+        linked_obj.set_unk_614(linked_obj.unk_614() | bit());
     }
     1
 }

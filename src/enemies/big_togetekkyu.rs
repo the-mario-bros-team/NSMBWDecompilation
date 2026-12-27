@@ -345,7 +345,7 @@ pub unsafe fn big_togetekkyu_bind_iron_ball_model_80a14940(this: usize) {
     );
     togetekkyu.set_model(model);
 
-    let mut body = crate::platform::GuestLocal::new( [call2(RES_FILE_GET_RES_MDL, (this + DaEnBigTogetekkyu::OFFSET_MODEL) as u32, crate::platform::rel(STR_80B35FFC) as u32)]);
+    let mut body = crate::platform::GuestLocal::at_frame(8, [call2(RES_FILE_GET_RES_MDL, (this + DaEnBigTogetekkyu::OFFSET_MODEL) as u32, crate::platform::rel(STR_80B35FFC) as u32)]);
     call6(
         SMDL_CREATE,
         togetekkyu.anim_holder_addr(),
@@ -436,10 +436,10 @@ pub unsafe fn big_togetekkyu_check_spawn_gate_80a14a60(this: usize) -> u32 {
         return 1;
     }
 
-    let mut contact = crate::platform::GuestLocal::new( [0f32; 4]);
+    let mut contact = crate::platform::GuestLocal::at_frame_unwritten(8, [0f32; 4]);
     let probe = call2(D_ACTOR_SEARCH_NEAR_PLAYER, this as u32, contact.as_mut_ptr() as u32);
     let below = (probe == 0 || contact[0] < read_f32(crate::platform::rel(DAT_80B2B0EC))) as u8;
-    if below == (act.facing() != 0) as u8 {
+    if below == act.facing() {
         1
     } else {
         0

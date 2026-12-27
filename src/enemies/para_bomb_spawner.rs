@@ -79,8 +79,9 @@ pub unsafe fn da_waki_parabom_execute_state_waki(this: usize) {
     }
 
     let old = waki.unk_3d4();
-    waki.set_unk_3d4(old - 1);
-    if old - 1 < 1 {
+    let remaining = old.wrapping_sub(1);
+    waki.set_unk_3d4(remaining);
+    if remaining <= 0 {
         let interface = waki.unk_394() as usize;
         abi_call2!(
             platform::read_u32(interface + 0x18) as usize,
@@ -90,8 +91,8 @@ pub unsafe fn da_waki_parabom_execute_state_waki(this: usize) {
     } else {
         let row = waki.unk_3e0();
         waki.set_unk_3d8(platform::read_i32((delays.as_ptr() as u32).wrapping_add(row << 2) as usize));
-        let back = (3 - old).wrapping_mul(4) as usize;
-        platform::write_f32(this + back + 0x3E4, x);
+        let back = 3u32.wrapping_sub(old as u32) << 2;
+        platform::write_f32((this as u32).wrapping_add(back).wrapping_add(0x3E4) as usize, x);
     }
 }
 
@@ -340,7 +341,7 @@ pub unsafe fn para_bomb_spawner_pick_free_x_8074b8d0(actor: usize) -> f32 {
         let slot = abi_call1!(0x800B_2EE0, bound);
         // The candidate is stored to the stack slot passed to `para_bomb_spawner_is_x_free_8074ba10`
         // and reloaded from it on success, so model the reload.
-        let mut candidate = crate::platform::GuestLocal::<f32>::new( 24.0f32 + (base + 48.0f32 * slot as f32));
+        let mut candidate = crate::platform::GuestLocal::<f32>::at_frame(8, 24.0f32 + (base + 48.0f32 * slot as i32 as f32));
         if para_bomb_spawner_is_x_free_8074ba10(actor, (candidate.as_mut_ptr() as *mut f32) as usize) != 0 {
             return *candidate;
         }

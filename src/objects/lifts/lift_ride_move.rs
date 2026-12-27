@@ -126,13 +126,14 @@ pub unsafe fn initialize_state_wait_806d89d0(actor: usize) {
 /// literal; the return value of `0x806D86E0` is inferred to be a platform-load
 /// flag from the call site only.
 pub unsafe fn execute_state_wait_806d8a40(actor: usize) {
-    let masks = platform::read_u32(0x8042_A078) as usize;
-    let input_a = platform::read_u32(masks + 4);
-    let input_b = platform::read_u32(masks);
-    if crate::game::layouts::DaLiftRideMove::at(actor as usize).unk_588() != 0
-        && (input_a & DaLiftRideMove::at(actor).unk_35c()) == 0
-        && (input_b & platform::read_u32(actor + DActor::OFFSET_UNK_358)) == 0
-    {
+    let lift = DaLiftRideMove::at(actor);
+    let released = lift.unk_588() != 0 && {
+        let masks = platform::read_u32(0x8042_A078) as usize;
+        let first = platform::read_u32(masks) & platform::read_u32(actor + DActor::OFFSET_UNK_358);
+        let second = platform::read_u32(masks + 4) & lift.unk_35c();
+        first | second == 0
+    };
+    if released {
         abi_call1!(0x800D_AED0, actor + 0x508);
         vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_D928));
     } else if abi_call1!(crate::platform::rel(0x806D_86E0), actor) != 0 {

@@ -529,7 +529,7 @@ pub unsafe fn iga_puku_emit_water_dash_and_wave_80a824c0(this: usize) {
     let puku = DaEnIgaPuku::at(this);
     let x = puku.node6_pos().x();
     let y = puku.band_a();
-    let mut point = GuestLocal::new([
+    let mut point = GuestLocal::at_frame(0x10, [
         x.to_bits(),
         y.to_bits(),
         ro_f32(F_6500).to_bits(), // 6500.0
@@ -559,7 +559,7 @@ pub unsafe fn iga_puku_emit_water_dash_and_wave_80a824c0(this: usize) {
     );
 
     let volume = (ro_f32(F_10) * crate::game::layouts::DBaseActor::at(this as usize).speed().x().abs()) as i32; // 10.0
-    let mut position = GuestLocal::new([0u32; 2]);
+    let mut position = GuestLocal::at_frame_unwritten(8, [0u32; 2]);
     call2(D_AUDIO_CVT_SND_OBJCT_POS, position.as_mut_ptr() as u32, (this + 0xAC) as u32);
     call6(
         W108_FN_80198870,

@@ -219,7 +219,7 @@ pub unsafe fn call_interface_slot_24_80ad4f10(first: u32, second: u32) {
 /// high - the class test, the two animation tokens and the record layout are
 /// literal; the `main.dol` pointers are operands only.
 pub unsafe fn handle_obj_block_contact_80ad3d50(this: usize) {
-    if w129_kind_test(this, crate::platform::rel(W129_TOKEN_80B76630)) >= 0 {
+    if w129_kind_test(this, crate::platform::rel(W129_TOKEN_80B76630)) == 0 {
         return;
     }
     let class = call1(W129_FN_800212C0, this as u32) & 0xFF;

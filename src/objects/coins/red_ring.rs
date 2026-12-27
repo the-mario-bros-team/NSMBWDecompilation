@@ -138,8 +138,8 @@ pub unsafe fn refresh_ring_player_offsets_80af02c0(actor: usize, player_index: u
     } else {
         // observed 0x80AF02F0/0x80AF02FC: both slots are 12 bytes (`+0/+4/+8`
         // stores by 0x8006CED0) with the y terms read at `0x18`/`0xC`.
-        let mut player_position = crate::platform::GuestLocal::new( [0f32; 3]);
-        let mut actor_position = crate::platform::GuestLocal::new( [0f32; 3]);
+        let mut player_position = crate::platform::GuestLocal::at_frame_unwritten(0x14, [0f32; 3]);
+        let mut actor_position = crate::platform::GuestLocal::at_frame_unwritten(8, [0f32; 3]);
         call2(
             FN_8006CED0,
             player_position.as_mut_ptr() as u32,
@@ -340,7 +340,7 @@ pub unsafe fn execute_state_wait_80af04a0(actor: usize) {
                 call2(
                     DBaseActor::at(class_vtable).center_offset().y().to_bits() as usize,
                     actor as u32,
-                    crate::platform::rel(0x80B7_77C8),
+                    crate::platform::rel(0x80B7_7890),
                 );
                 invoke_slot(actor + DActorMultiState::OFFSET_STATE_MGR, 0x1C);
                 break;

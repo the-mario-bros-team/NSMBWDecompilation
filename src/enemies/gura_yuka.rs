@@ -641,7 +641,7 @@ pub unsafe fn gura_yuka_damp_spring_speed_and_offset_80a6dae0(actor: usize) {
     speed -= read_f32(crate::platform::rel(SPEED_DAMP)) * speed;
     lift.set_spring_speed(speed);
 
-    if speed <= read_f32(crate::platform::rel(SPEED_LOW)) {
+    if speed.is_nan() || speed <= read_f32(crate::platform::rel(SPEED_LOW)) {
         return;
     }
     if speed >= read_f32(crate::platform::rel(SPEED_STEP)) {
@@ -660,7 +660,7 @@ pub unsafe fn gura_yuka_damp_spring_speed_and_offset_80a6dae0(actor: usize) {
         lift.set_spring_offset(zero);
         return;
     }
-    if offset <= zero {
+    if offset.is_nan() || offset <= zero {
         return;
     }
     offset -= step;

@@ -297,18 +297,18 @@ pub unsafe fn da_en_wan_wan_initialize_state_attack_ready(actor: usize) {
     );
 
     let ring = wanwan.ring_index() as usize;
-    if platform::read_u32(crate::platform::rel(RING_TABLE) + ring * 4) == 0 {
+    if platform::read_u32(crate::platform::rel(RING_TABLE) + (ring as u32).wrapping_mul(4) as usize) == 0 {
         wanwan.set_mode_word((platform::in_frame(crate::platform::rel(0x80B1_DCF0u32), || chain_chomp_classify_player_position_around_anchor_80b1dcf0(actor))) as u32);
     } else {
         let index = call1(D_GAME_COM_RND_INT, 0x10) as usize;
-        wanwan.set_mode_word(platform::read_u32(crate::platform::rel(MODE_TABLE) + index * 4));
+        wanwan.set_mode_word(platform::read_u32(crate::platform::rel(MODE_TABLE) + (index as u32).wrapping_mul(4) as usize));
     }
     call1(crate::platform::rel(EN113_FN_80B1D520), actor as u32);
 
     let mode = wanwan.mode_word();
     let side = ((mode as i32 >> 31) as u32).wrapping_add((mode > 2) as u32);
     wanwan.set_unk_610(1);
-    wanwan.set_ring_index((wanwan.ring_index() + 1) & 7);
+    wanwan.set_ring_index(wanwan.ring_index().wrapping_add(1) & 7);
     body.speed().set_x(read_f32(crate::platform::rel(ZERO)));
     if side == act.facing() as u32 {
         act.set_action_state(2);

@@ -5648,10 +5648,97 @@ pub unsafe fn step_through_8008c440_80a83f90(this: usize) -> u32 {
                     write_f32(this + 0xB4, global_29);
                 } else {
                     let field_d94 = read_u32(this + 0xD94);
-                    if field_d94 <= 0xF {
-                        let method_8 = read_u32(((field_d94 << 2).wrapping_add(platform::rel(0x80B4_E174u32))) as usize) as usize;
-                        let result_19 = call1(method_8, method_8 as u32);
-                        return result_19;
+                    // The table at 0x80B4E174 branches within this frame. Its
+                    // destinations share r26 (actor), r27 (mode) and the epilogue.
+                    let switch_state = |state: u32| {
+                        let vtable = read_u32(this + 0x60) as usize;
+                        call2(read_u32(vtable + 0xD4) as usize, this as u32, platform::rel(state));
+                    };
+                    match field_d94 {
+                        1 | 3 => {
+                            call1(platform::rel(0x80A8_5E10usize), this as u32);
+                            if field_d94 == 1 {
+                                call1(platform::rel(0x80A8_5EF0usize), this as u32);
+                            }
+                            if field_d94 == 3 && read_u32(this + 0xD9C) != 0 {
+                                let zero = read_f32(platform::rel(0x80B2_E4B4usize));
+                                write_f32(this + 0xEC, zero);
+                                write_f32(this + 0xE8, zero);
+                                write_u16(this + 0xDCC, 9);
+                            } else {
+                                let side = read_u8(this + 0x348) as usize;
+                                let y = if field_d94 == 1 { 0x80B2_E5A8usize } else { 0x80B2_E5C0usize };
+                                write_f32(this + 0xEC, read_f32(platform::rel(y)));
+                                write_f32(this + 0xE8, read_f32(platform::rel(0x80B2_E4B8usize) + side * 4));
+                            }
+                            return 1;
+                        }
+                        2 => {
+                            write_f32(this + 0xB4, read_f32(platform::rel(0x80B2_E588usize)));
+                            if read_u16(this + 0xDCA) == 0xD {
+                                let y = read_f32(this + 0xB0) + read_f32(platform::rel(0x80B2_E5C0usize));
+                                write_f32(this + 0xB0, y);
+                            }
+                            if (field_4 >> 5) & 3 == 3 {
+                                write_u8(this + 0xDFB, 1);
+                            }
+                            switch_state(0x80B7_3978);
+                            return 1;
+                        }
+                        4 | 7 => {
+                            switch_state(0x80B7_3878);
+                            return 1;
+                        }
+                        5 | 6 => {
+                            switch_state(0x80B7_38B8);
+                            return 1;
+                        }
+                        8 => {
+                            let facing = call2(0x8009_6240, this as u32, (this + 0xAC) as u32);
+                            write_u8(this + 0x348, (facing ^ 1) as u8);
+                            switch_state(0x80B7_39B8);
+                            call1(platform::rel(0x80A8_5EF0usize), this as u32);
+                            return 1;
+                        }
+                        10 => {
+                            let mut y = read_f32(platform::rel(0x80B2_E5C0usize));
+                            if read_u16(this + 0xDCA) == 0xB {
+                                write_f32(this + 0xB4, read_f32(platform::rel(0x80B2_E5C8usize)));
+                                y = read_f32(platform::rel(0x80B2_E5C4usize));
+                            }
+                            let table = if read_u32(this + 0xDA8) != 0 { 0x80B2_E578usize } else { 0x80B2_E4B8usize };
+                            let side = read_u8(this + 0x348) as usize;
+                            write_f32(this + 0xEC, y);
+                            write_f32(this + 0xE8, read_f32(platform::rel(table) + side * 4));
+                            write_f32(this + 0xF0, read_f32(platform::rel(0x80B2_E4B4usize)));
+                            switch_state(0x80B7_39F8);
+                            return 1;
+                        }
+                        11 | 13 => {
+                            switch_state(0x80B7_3A38);
+                            return 1;
+                        }
+                        12 | 14 => {
+                            switch_state(0x80B7_3A78);
+                            return 1;
+                        }
+                        15 => {
+                            let stage = read_u32(0x8042_A1C8) as usize;
+                            let probe = platform::guest_fn!(0x800B_0FD0usize, fn(u32, u32, f32, f32) -> u32);
+                            let result = probe(
+                                read_u32(0x8042_9F30),
+                                read_u8(stage + 0x120E) as u32,
+                                read_f32(this + 0xC00),
+                                read_f32(this + 0xC04),
+                            );
+                            if result as u16 != 0 {
+                                return 2;
+                            }
+                            call1(platform::rel(0x80A8_5EF0usize), this as u32);
+                            switch_state(0x80B7_3B38);
+                            return 1;
+                        }
+                        _ => {}
                     }
                     let field_d8c = read_u32(this + 0xD8C);
                     let result_20 = call1(platform::rel(0x80A1_C790usize), field_d8c);

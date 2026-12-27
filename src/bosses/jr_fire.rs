@@ -407,35 +407,30 @@ pub unsafe fn handle_collision_owner_806a6450(record: usize, event: usize) {
 /// literal; the meaning of the `+0x18` virtual calls (a bounds/grow notification)
 /// is inferred from the three identical guards.
 pub unsafe fn take_first_free_slot_806a6b10(this: usize) -> usize {
-    let interface = Rec806a6b10This::at(this).unk_c() as usize;
-    let grow = Rec806a6b10Interface::at(interface).unk_18() as usize;
-    let count = Rec806a6b10This::at(this).unk_4();
-    let capacity = Rec806a6b10This::at(this).unk_10();
-    let bits = Rec806a6b10This::at(this).unk_14() as usize;
-
-    let mut index: i32 = 0;
-    while index < count {
-        if !(index >= 0 && index < capacity) {
+    let slots = Rec806a6b10This::at(this);
+    let slot_address = |index: i32| {
+        if index >= slots.unk_10() {
+            let interface = slots.unk_c() as usize;
+            let grow = Rec806a6b10Interface::at(interface).unk_18() as usize;
             abi_call1!(grow, this + Rec806a6b10This::OFFSET_UNK_C);
         }
-        if platform::read_u8(bits + index as usize) & 1 == 0 {
-            break;
+        slots.unk_14().wrapping_add(index as u32) as usize
+    };
+
+    let mut index = 0i32;
+    while index < slots.unk_4() {
+        if platform::read_u8(slot_address(index)) & 1 == 0 {
+            let addr = slot_address(index);
+            platform::write_u8(addr, platform::read_u8(addr) | 1);
+            slots.set_unk_18(slots.unk_18().wrapping_add(1));
+            if index >= slots.unk_4() {
+                abi_call1!(object_method(this, 0x18), this);
+            }
+            return slots.unk_8().wrapping_add((index as u32) << 2) as usize;
         }
         index += 1;
     }
-    if index >= count {
-        return 0;
-    }
-
-    if !(index >= 0 && index < capacity) {
-        abi_call1!(grow, this + Rec806a6b10This::OFFSET_UNK_C);
-    }
-    platform::write_u8(bits + index as usize, platform::read_u8(bits + index as usize) | 1);
-    Rec806a6b10This::at(this).set_unk_18(Rec806a6b10This::at(this).unk_18() + 1);
-    if !(index >= 0 && index < count) {
-        abi_call1!(object_method(this, 0x18), this);
-    }
-    Rec806a6b10This::at(this).unk_8() as usize + index as usize * 4
+    0
 }
 
 /// Reports whether the `+0x730` word is zero.

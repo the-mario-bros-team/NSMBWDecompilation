@@ -147,7 +147,14 @@ pub unsafe fn swing_spin_80713910(this: usize) {
     let sine = sin_idx(mul(scale, f32::from(phase)));
     let swing = mul(amplitude, sine);
     let origin = read_f32(shared + 4);
-    write_f32(this + 0xB0, add(add(origin, offset), swing));
+    let center = add(origin, offset);
+    // fadds f0,f1,f0 keeps f1's NaN sign even when fabs made the swing NaN positive.
+    let y = if center.is_nan() {
+        center
+    } else {
+        add(center, swing)
+    };
+    write_f32(this + 0xB0, y);
     if read_u32(shared + 0xC) != 3 {
         return;
     }

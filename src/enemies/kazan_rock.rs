@@ -411,6 +411,7 @@ pub unsafe fn da_kazan_rock_execute(actor: usize) -> u32 {
                 body.pos().y() - act.visible_size().y(),
                 body.pos().z(),
             ]);
+            let sound = platform::read_u32(0x8042_9D60);
             abi_call2!(
                 0x8006_A4B0,
                 sample.as_mut_ptr() as u32,
@@ -418,7 +419,7 @@ pub unsafe fn da_kazan_rock_execute(actor: usize) -> u32 {
             );
             abi_call4!(
                 0x8019_8C30,
-                platform::read_u32(0x8042_9D60),
+                sound,
                 0x2CC,
                 sample.as_ptr() as u32,
                 0
@@ -756,7 +757,7 @@ pub unsafe fn kazan_rock_call_80094600_or_80094630_by_variant_806b1d40(actor: us
     let rock = DaKazanRock::at(actor);
     let body = DBaseActor::at(actor);
     // observed: the record order in memory is x, z, y+0x807CA948.
-    let mut record = GuestLocal::new([
+    let mut record = GuestLocal::at_frame(8, [
         rock.unk_470(),
         rock.unk_474(),
         platform::read_f32(rel(0x807C_A948)) + body.pos().z(),

@@ -995,17 +995,17 @@ pub unsafe fn check_owner_entity_in_state_80678280(actor: usize) -> u32 {
 pub unsafe fn layout_kinoko_panes_806787c0(this: usize) -> u32 {
     // observed: 0x807C93D8 is 0.5 and 0x807C93DC is 1.0.
     let offset = platform::read_f32(crate::platform::rel(0x807C_93D8));
-    let limit = if DaElasticKinoko::at(this).unk_4b0() > DaElasticKinoko::at(this).unk_4ac() {
-        DaElasticKinoko::at(this).unk_4b0()
-    } else {
+    let limit = if DaElasticKinoko::at(this).unk_4ac() > DaElasticKinoko::at(this).unk_4b0() {
         DaElasticKinoko::at(this).unk_4ac()
+    } else {
+        DaElasticKinoko::at(this).unk_4b0()
     };
     // observed: 0x807C93E0 is 0.25 and 0x807C93CC is 0.0.
     let span = limit - offset;
     let travel = DBaseActor::at(this).scale().x() - offset;
     let unit = platform::read_f32(crate::platform::rel(0x807C_93C0)); // 16.0
     let mut step = platform::read_f32(crate::platform::rel(0x807C_93CC));
-    if span >= platform::read_f32(crate::platform::rel(0x807C_93E0)) {
+    if !(span < platform::read_f32(crate::platform::rel(0x807C_93E0))) {
         step = unit * travel / span;
     }
     let wide = unit * travel;

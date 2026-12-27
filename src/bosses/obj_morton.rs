@@ -220,12 +220,12 @@ pub unsafe fn react_to_player_contact_80715a60(actor: usize, player: usize) {
 /// `// inferred:` from the branch structure.
 pub unsafe fn update_pillar_state_80715c90(actor: usize) -> u32 {
     if DBaseActor::at(actor).pos().y()
-        <= (DaObjMorton::at(actor).floor_y() + platform::read_f32(crate::platform::rel(0x807C_CCB4)))
+        > (DaObjMorton::at(actor).floor_y() + platform::read_f32(crate::platform::rel(0x807C_CCB4)))
             - platform::read_f32(crate::platform::rel(0x807C_CD50))
     {
-        DaObjMorton::at(actor).set_unk_698(0);
-    } else {
         DaObjMorton::at(actor).set_unk_698(1);
+    } else {
+        DaObjMorton::at(actor).set_unk_698(0);
     }
     if DaObjMorton::at(actor).unk_694() == platform::read_f32(crate::platform::rel(0x807C_CD30)) {
         let timer = DaObjMorton::at(actor).unk_7c4();

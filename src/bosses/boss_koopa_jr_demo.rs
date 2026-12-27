@@ -1002,9 +1002,8 @@ pub unsafe fn run_player_demo_sequence_806639a0(this: usize) {
         1 => {
             let mut target = this + DaBossKoopaJrDemo::OFFSET_UNK_3EC;
             let mut ok = true;
-            let count = platform::read_u32(0x8042_9CA0);
             let mut index = 0u32;
-            while index < count {
+            while (index as i32) < platform::read_u32(0x8042_9CA0) as i32 {
                 let actor = abi_call1!(0x8006_01E0, index);
                 let state = abi_call1!(0x8005_F900, actor) as usize;
                 // observed: the registration test re-runs the actor lookup.
@@ -1061,9 +1060,8 @@ pub unsafe fn run_player_demo_sequence_806639a0(this: usize) {
         }
         2 => {
             let mut all = true;
-            let count = platform::read_u32(0x8042_9CA0);
             let mut index = 0u32;
-            while index < count {
+            while (index as i32) < platform::read_u32(0x8042_9CA0) as i32 {
                 let actor = abi_call1!(0x8006_01E0, index);
                 let state = abi_call1!(0x8005_F900, actor) as usize;
                 let actor = abi_call1!(0x8006_01E0, index);

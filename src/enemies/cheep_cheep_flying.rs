@@ -124,13 +124,12 @@ pub unsafe fn da_en_tobi_puku_initialize_state_jump(this: usize) {
 /// literal; the float at the `+0xB0` call is the raw stage field, not the
 /// `+0x5FC` sum (the `fadds` writes `f0`, and only `f0` is stored).
 pub unsafe fn da_en_tobi_puku_execute_state_jump(this: usize) {
-    let stage = platform::read_u32(PTR_80429DD0) as usize;
-    let stage_obj = CheepCheepFlyingStage::at(stage as usize);
+    let surface_y = || CheepCheepFlyingStage::at(platform::read_u32(PTR_80429DD0) as usize).unk_8fec4();
 
     if crate::game::layouts::DaEnTobiPuku::at(this as usize).unk_5f0() != 0 {
         // 0x80B0F828: tick the countdown and keep the slot glued to the surface.
         crate::game::layouts::DaEnTobiPuku::at(this as usize).set_unk_5f0(crate::game::layouts::DaEnTobiPuku::at(this as usize).unk_5f0() - 1);
-        let surface = stage_obj.unk_8fec4();
+        let surface = surface_y();
         crate::game::layouts::DaEnTobiPuku::at(this as usize).set_unk_5fc(read_f32(crate::platform::rel(DATA_80B31FB0)) + surface);
         let vtable = crate::game::layouts::DaEnTobiPuku::at(this as usize).unk_604() as usize;
         // observed: `lwzu r12,0x604(r3)`: r3 = this + 0x604, then r4 = this +
@@ -149,13 +148,13 @@ pub unsafe fn da_en_tobi_puku_execute_state_jump(this: usize) {
     let mut event = 0u32;
     let state = crate::game::layouts::DaEnTobiPuku::at(this as usize).unk_5ec() as i32;
     if state == 0 {
-        if read_f32(crate::platform::rel(DATA_80B31FB4)) + crate::game::layouts::DBaseActor::at(this as usize).pos().y() <= stage_obj.unk_8fec4() {
+        if read_f32(crate::platform::rel(DATA_80B31FB4)) + crate::game::layouts::DBaseActor::at(this as usize).pos().y() >= surface_y() {
             crate::game::layouts::DaEnTobiPuku::at(this as usize).set_unk_5ec(1);
             event = 1;
         }
     } else if state == 1
         && crate::game::layouts::DBaseActor::at(this as usize).speed().y() < read_f32(crate::platform::rel(DATA_80B31F80_1F80))
-        && read_f32(crate::platform::rel(DATA_80B31FB8)) + crate::game::layouts::DBaseActor::at(this as usize).pos().y() < stage_obj.unk_8fec4()
+        && read_f32(crate::platform::rel(DATA_80B31FB8)) + crate::game::layouts::DBaseActor::at(this as usize).pos().y() < surface_y()
     {
         crate::game::layouts::DaEnTobiPuku::at(this as usize).set_unk_5ec(2);
         event = 2;
@@ -164,7 +163,7 @@ pub unsafe fn da_en_tobi_puku_execute_state_jump(this: usize) {
     if event != 0 {
         // 0x80B0F914: arm the effect record and pick the sound/water arm.
         crate::game::layouts::DaEnTobiPuku::at(this as usize).set_unk_5f0(0x50);
-        let surface = stage_obj.unk_8fec4();
+        let surface = surface_y();
         crate::game::layouts::DaEnTobiPuku::at(this as usize).set_unk_5f8(f32::from_bits(crate::game::layouts::DBaseActor::at(this as usize).pos().x().to_bits()));
         crate::game::layouts::DaEnTobiPuku::at(this as usize).set_unk_5fc(read_f32(crate::platform::rel(DATA_80B31FB0)) + surface);
         crate::game::layouts::DaEnTobiPuku::at(this as usize).set_unk_600(platform::read_u32(crate::platform::rel(DATA_80B31FBC)));
@@ -182,14 +181,18 @@ pub unsafe fn da_en_tobi_puku_execute_state_jump(this: usize) {
         let sound = platform::read_u32(PTR_80429D5C);
         let (slot, id, mode) = if event == 1 { (0, 0x1DB, 7) } else { (1, 0x1DC, 6) };
         crate::game::layouts::DaEnTobiPuku::at(this as usize).set_unk_5f4(slot);
-        let mut record = crate::platform::GuestLocal::new( [0u32; 2]);
+        let mut record = if event == 1 {
+            crate::platform::GuestLocal::at_frame_unwritten(0x10, [0u32; 2])
+        } else {
+            crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 2])
+        };
         call2(D_AUDIO_CVT_SND_OBJCT_POS, record.as_mut_ptr() as u32, (this + DaEnTobiPuku::OFFSET_UNK_5F8) as u32);
         call4(SND_OBJCT_CMN_EMY_START_SOUND, sound, id, record.as_ptr() as u32, 0);
         let _ = call2_f64_2u32(
             D_BG_SET_WATER_IN_WAVE,
             crate::game::layouts::DaEnTobiPuku::at(this as usize).unk_5f8() as f64,
             crate::game::layouts::DaEnTobiPuku::at(this as usize).unk_5fc() as f64,
-            stage as u32,
+            platform::read_u32(PTR_80429DD0),
             mode,
         );
     }

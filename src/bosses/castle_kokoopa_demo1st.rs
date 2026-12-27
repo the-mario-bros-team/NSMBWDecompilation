@@ -183,11 +183,10 @@ pub unsafe fn da_castle_kokoopa_demo1st_kill_player_fireball() {
 /// character id is the sign-extended first byte of the vtable result.
 pub unsafe fn da_castle_kokoopa_demo1st_calc_battle_st_demo_control(this: usize) -> u32 {
     let count = platform::read_u32(0x8042_9CA0);
-    let slots = count as usize;
+    let slots = (count as i32).max(0) as usize;
     let step = platform::read_f32(crate::platform::rel(0x807C_8F58))
-        / (platform::read_f32(crate::platform::rel(0x807C_8FA0)) + count as f32);
-    let base = DaCastleKokoopaDemo1st::at(this as usize).ramp_base()
-        - platform::read_f32(crate::platform::rel(0x807C_8F58)) * platform::read_f32(crate::platform::rel(0x807C_8F94));
+        / (platform::read_f32(crate::platform::rel(0x807C_8FA0)) + count as i32 as f32);
+
     let near = platform::read_f32(crate::platform::rel(0x807C_8F54)); // 24.0
     let target = platform::read_f32(crate::platform::rel(0x807C_8F60)); // 2.5
     let rate = platform::read_f32(crate::platform::rel(0x807C_8F64)); // 0.1
@@ -205,15 +204,15 @@ pub unsafe fn da_castle_kokoopa_demo1st_calc_battle_st_demo_control(this: usize)
 
         match platform::read_i32(state) {
             1 => {
+                let base = DaCastleKokoopaDemo1st::at(this).ramp_base()
+                    - platform::read_f32(crate::platform::rel(0x807C_8F58)) * platform::read_f32(crate::platform::rel(0x807C_8F94));
                 platform::write_f32(cell, step * (slot + 1) as f32 + base);
                 if (DBaseActor::at(player).unk_10d4() & 1) != 0 {
-                    let mut value = crate::platform::GuestLocal::new( DBaseActor::at(player).speed().x());
-                    // observed: `fcmpo`/`fneg` pair, i.e. `if x <= 0.0 { -x }`.
-                    if *value <= 0.0 {
-                        *value = -*value;
-                    }
+                    let speed = DBaseActor::at(player).speed().x();
+                    let magnitude = if speed > 0.0 { speed } else { -speed };
                     if slot == slots - 1 {
-                        let smoothed = crate::platform::GuestLocal::new( clamp_and_lerp_floats_8065c210(
+                        let mut value = crate::platform::GuestLocal::at_frame(0x14, magnitude);
+                        let smoothed = crate::platform::GuestLocal::at_frame(0x20, clamp_and_lerp_floats_8065c210(
                             rate,
                             (value.as_mut_ptr() as *mut f32) as usize,
                             crate::platform::rel(0x807C_8F60),
@@ -233,8 +232,9 @@ pub unsafe fn da_castle_kokoopa_demo1st_calc_battle_st_demo_control(this: usize)
                             - DBaseActor::at(player).pos().x()
                             <= near
                         {
-                            let mut half = crate::platform::GuestLocal::new( target * platform::read_f32(crate::platform::rel(0x807C_8F94)));
-                            let smoothed = crate::platform::GuestLocal::new( clamp_and_lerp_floats_8065c210(
+                            let mut value = crate::platform::GuestLocal::at_frame(0xc, magnitude);
+                            let mut half = crate::platform::GuestLocal::at_frame(8, target * platform::read_f32(crate::platform::rel(0x807C_8F94)));
+                            let smoothed = crate::platform::GuestLocal::at_frame(0x18, clamp_and_lerp_floats_8065c210(
                                 rate,
                                 (value.as_mut_ptr() as *mut f32) as usize,
                                 (half.as_mut_ptr() as *mut f32) as usize,
@@ -246,7 +246,8 @@ pub unsafe fn da_castle_kokoopa_demo1st_calc_battle_st_demo_control(this: usize)
                                 (smoothed.as_ptr() as *const f32) as u32
                             );
                         } else {
-                            let smoothed = crate::platform::GuestLocal::new( clamp_and_lerp_floats_8065c210(
+                            let mut value = crate::platform::GuestLocal::at_frame(0x10, magnitude);
+                            let smoothed = crate::platform::GuestLocal::at_frame(0x1c, clamp_and_lerp_floats_8065c210(
                                 rate,
                                 (value.as_mut_ptr() as *mut f32) as usize,
                                 crate::platform::rel(0x807C_8F60),
@@ -672,7 +673,7 @@ pub unsafe fn init_demo_and_spawn_actors_8066d800(actor: usize) {
     let base_x = DBaseActor::at(actor as usize).pos().x();
     let base_y = DBaseActor::at(actor as usize).pos().y();
 
-    let center = base_x + step * (bias + Rec8066d800Table::at(table).unk_0()) * scale;
+    let center = base_x + step * ((bias + Rec8066d800Table::at(table).unk_0()) * scale);
     DaCastleKokoopaDemo1st::at(actor as usize).set_center_x(center);
 
     let depth = Rec8066d800Table::at(table).unk_c();
@@ -693,6 +694,7 @@ pub unsafe fn init_demo_and_spawn_actors_8066d800(actor: usize) {
     DaCastleKokoopaDemo1st::at(actor as usize).set_unk_3e4(0);
 
     let lane_a = base_y + step * Rec8066d800Table::at(table).unk_14();
+    let lane_b = base_y + step * platform::read_f32(table + 0x18);
     let half_gap = step * (near + Rec8066d800Table::at(table).unk_0() * scale);
     let left_x = center - half_gap;
     let right_x = center + half_gap;
@@ -711,7 +713,7 @@ pub unsafe fn init_demo_and_spawn_actors_8066d800(actor: usize) {
     ) as usize;
     DaCastleKokoopaDemo1st::at(actor as usize).set_left_actor(first as u32);
 
-    let mut right = crate::platform::GuestLocal::at_frame(0x2C, [right_x.to_bits(), lane_a.to_bits(), plane]);
+    let mut right = crate::platform::GuestLocal::at_frame(0x2C, [right_x.to_bits(), lane_b.to_bits(), plane]);
     let second = abi_call6!(
         0x8006_4680,
         0x21,
@@ -723,16 +725,18 @@ pub unsafe fn init_demo_and_spawn_actors_8066d800(actor: usize) {
     ) as usize;
     DaCastleKokoopaDemo1st::at(actor as usize).set_right_actor(second as u32);
 
+    left[1] = (f32::from_bits(left[1]) + lift).to_bits();
+    let first = DaCastleKokoopaDemo1st::at(actor).left_actor() as usize;
     if first != 0 {
-        DBaseActor::at(first).pos().set_x(left_x);
-        DBaseActor::at(first).pos().set_y(lane_a + lift);
-        DBaseActor::at(first).pos().set_z(f32::from_bits(plane));
+        DBaseActor::at(first).pos().set_x(f32::from_bits(left[0]));
+        DBaseActor::at(first).pos().set_y(f32::from_bits(left[1]));
+        DBaseActor::at(first).pos().set_z(f32::from_bits(left[2]));
     }
 
     let offset = get_height_offset_8066e350(actor);
     let mut middle = crate::platform::GuestLocal::at_frame(0x14, [
         DaCastleKokoopaDemo1st::at(actor as usize).center_x().to_bits(),
-        (base_y + step * (extra + offset)).to_bits(),
+        (DBaseActor::at(actor).pos().y() + step * (extra + offset)).to_bits(),
         three,
     ]);
     let third = abi_call6!(
@@ -752,9 +756,11 @@ pub unsafe fn init_demo_and_spawn_actors_8066d800(actor: usize) {
         publish(third as u32, crate::platform::rel(0x8082_9888));
     }
 
+    let variant = DaCastleKokoopaDemo1st::at(actor).variant() as u32;
+    let table = crate::platform::rel(0x807E_97D8u32).wrapping_add(variant.wrapping_mul(0x1C)) as usize;
     let mut low = crate::platform::GuestLocal::at_frame(8, [
         DaCastleKokoopaDemo1st::at(actor as usize).center_x().to_bits(),
-        (base_y + step * Rec8066d800Table::at(table).unk_10()).to_bits(),
+        (DBaseActor::at(actor).pos().y() + step * Rec8066d800Table::at(table).unk_10()).to_bits(),
         pad,
     ]);
     let fourth = abi_call6!(

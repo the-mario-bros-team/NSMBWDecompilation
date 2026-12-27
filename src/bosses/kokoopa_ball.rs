@@ -131,11 +131,12 @@ pub unsafe fn da_kokoopa_ball_execute_state_move(this: usize) {
             if abi_call1!(0x8007_2BC0, this + DActor::OFFSET_BC) != 0
                 && DBaseActor::at(this as usize).speed().y() <= zero
             {
-                let lift = actor_method0_f32(this, 0x288);
-                let mut point = crate::platform::GuestLocal::new( [0u32; 3]);
+                let mut point = crate::platform::GuestLocal::at_frame(0x18, [0u32; 3]);
                 point[0] = DBaseActor::at(this as usize).pos().x().to_bits();
-                point[1] = (DBaseActor::at(this as usize).pos().y() - lift).to_bits();
+                point[1] = DBaseActor::at(this as usize).pos().y().to_bits();
                 point[2] = DBaseActor::at(this as usize).pos().z().to_bits();
+                let lift = actor_method0_f32(this, 0x288);
+                point[1] = (f32::from_bits(point[1]) - lift).to_bits();
                 abi_call5!(
                     0x8007_57B0,
                     point.as_mut_ptr() as u32,
@@ -146,7 +147,7 @@ pub unsafe fn da_kokoopa_ball_execute_state_move(this: usize) {
                 );
                 abi_call2!(crate::platform::rel(0x806B_4ED0), this, 1);
                 DActor::at(this as usize).set_action_state(2);
-                let mut position = crate::platform::GuestLocal::new( [0u32; 2]);
+                let mut position = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 2]);
                 abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, this + DBaseActor::OFFSET_POS);
                 abi_call4!(
                     0x8019_8C30,
@@ -181,7 +182,7 @@ pub unsafe fn da_kokoopa_ball_execute_state_move(this: usize) {
             }
         }
     } else {
-        let mut position = crate::platform::GuestLocal::new( [0u32; 2]);
+        let mut position = crate::platform::GuestLocal::at_frame_unwritten(0x10, [0u32; 2]);
         abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, this + DBaseActor::OFFSET_POS);
         abi_call4!(
             0x8019_8C30,
