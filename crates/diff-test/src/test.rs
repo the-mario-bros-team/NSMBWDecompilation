@@ -361,7 +361,25 @@ impl Tester {
                 }
             }
             if x.digest != y.digest {
-                return Verdict::Differ(format!("call {k} to {}: memory written before it differs", self.name(x.target)), None);
+                // With `--only`, name the first word that differs.
+                let first = match (&x.written, &y.written) {
+                    (Some(p), Some(q)) => {
+                        let (pm, qm): (HashMap<u32, u32>, HashMap<u32, u32>) =
+                            (p.iter().copied().collect(), q.iter().copied().collect());
+                        let mut addrs: Vec<u32> = pm.keys().chain(qm.keys()).copied().collect();
+                        addrs.sort_unstable();
+                        addrs.dedup();
+                        addrs.into_iter().find(|a| pm.get(a) != qm.get(a)).map(|a| {
+                            let show = |v: Option<&u32>| v.map_or("unwritten".to_string(), |v| format!("{v:#010x}"));
+                            format!(" (first at {a:#010x}: original {}, Rust {})", show(pm.get(&a)), show(qm.get(&a)))
+                        })
+                    }
+                    _ => None,
+                };
+                return Verdict::Differ(
+                    format!("call {k} to {}: memory written before it differs{}", self.name(x.target), first.unwrap_or_default()),
+                    None,
+                );
             }
         }
         if a.calls.len() != b.calls.len() {
@@ -460,6 +478,8 @@ impl Tester {
             separate(&mut entry);
         }
         let variant = self.words(state);
+        self.original.record_writes = self.verbose;
+        self.rust.record_writes = self.verbose;
         self.original.setup(seed, &entry, &variant);
         let original = self.original.run_original(real);
         // A state the original cannot get through says nothing, and may send

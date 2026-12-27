@@ -40682,7 +40682,7 @@ pub unsafe fn d_bg_gm_execute(this: usize) -> u32 {
     let player = platform::call1(W287_FUN_8005F900, model as u32) as usize;
     let _current = platform::call1(W287_FUN_8005FD20, player as u32);
     let player_index = Rec80154f60Info::at(info).unk_120e() as usize;
-    let rider = Rec80154f60Info::at(info).unk_120f() as u32;
+    let mut rider = Rec80154f60Info::at(info).unk_120f() as u32;
     let mut record_base = platform::read_u32(W287_SDA_57E8) as usize + player_index * 0x3B0;
     if Rec80154f60RecordBase::at(record_base).unk_2c() == 0 {
         record_base = 0;
@@ -40857,6 +40857,10 @@ pub unsafe fn d_bg_gm_execute(this: usize) -> u32 {
     // Phase 4: collection bookkeeping for the live player object.
     if player != 0 {
         let rider_kind = Rec80154f60Player::at(player).unk_349() as u32;
+        // observed 0x80155600: `lbz r23,0x349(r29)` replaces the `+0x120F`
+        // byte for every later use of r23 (the 0x190 row at 0x80155AC4 and
+        // the 0x2200 row at 0x80156098).
+        rider = rider_kind;
         // observed 0x80155608: `bc 4,0` skips when LT is false -> runs when < 0.
         if bg_gm.unk_90098() < read_f32(W287_F_ZERO) {
             bg_gm.set_unk_900fe(

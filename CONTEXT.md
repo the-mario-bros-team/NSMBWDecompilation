@@ -392,6 +392,26 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+- **2026-12-27, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 13:** the eight 1-seed v25 `FAIL`s, replayed with
+  `bin-v25/diff-test.exe --only`.
+  - **LR seen by the Rust side:** `run_original` enters the original with `lr = RETURN` (`0xCAFE0000`), but
+    `run_rust` published the entry state's LR, which is 0. `run_rust` now publishes `lr = RETURN`. Each address's
+    status:
+    - `0x80C0F5C0`, `0x80C19810`: the indexed load at `r1+8` reaches the LR word at entry `sp+4` (`0xCAFE0000`
+      vs 0). Fixed by the harness change.
+    - `0x8014A660`: its `_with_lr` vtable read faulted on LR 0. Fixed by the harness change.
+    - `0x802ECCB4`, `0x802B0680`: their context or LR-slot stores use the entry LR. Expected to clear as well;
+      only a v26 run will confirm.
+  - **`0x80A715E0`/`0x80A71700`:** the frame walk's index 23 reads the caller's LR word at `r1+0x64`; the
+    adapters now spill it too (`spill_caller_lr`).
+  - **`0x80154F60`:** when the player is non-null, `lbz r23,0x349(r29)` (`0x80155600`) replaces the `+0x120F`
+    rider byte for every later `r23` use (the `0x190` row at `0x80155AC4`, the `0x2200` row at `0x80156098`).
+    The Rust now does the same.
+  - **diff-test diagnostic:** with `--only`, each stubbed call keeps the written words
+    (`Machine::record_writes`, `Call::written`), and "memory written before it differs" now names the first
+    differing address. Off in full runs. Meant for `0x80187710` with v26.
+  - `cargo check -p native-hooks -p diff-test` passed.
+
 - **2026-12-27, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 12:** merged `codex-e1-perf` (`da47b577`: HID2,
   WPAR and GQR0..7 in the hook-entry registers). Then:
   - `0x801A9C90` (`PPCMfwpar`) returns `hook_entry_wpar()` and is now `Kind::Word`; it was registered `Void`.

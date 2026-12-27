@@ -119273,6 +119273,8 @@ unsafe fn n_80a715e0(
         // `stfd f31,0x50(r1)` / `psq_st f31,0x58(r1),0,0`: the body's frame walk
         // reads these slots when the segment count passes the five-frame table.
         crate::spill_saved_fpr(gprs, fprs, 0x60, 0x50, 0x58, 31);
+        // `stw r0,0x64(r1)`: the walk reaches the caller's LR word at index 23.
+        crate::spill_caller_lr(gprs);
         nsmbw::enemies::wiggler::wiggler_start_walk_normal_clips_80a715e0(gprs[3] as usize);
         0
     })
@@ -119291,6 +119293,8 @@ unsafe fn n_80a71700(
         // `stfd f31,0x50(r1)` / `psq_st f31,0x58(r1),0,0`: the body's frame walk
         // reads these slots when the segment count passes the five-frame table.
         crate::spill_saved_fpr(gprs, fprs, 0x60, 0x50, 0x58, 31);
+        // `stw r0,0x64(r1)`: the walk reaches the caller's LR word at index 23.
+        crate::spill_caller_lr(gprs);
         nsmbw::enemies::wiggler::wiggler_start_walk_angly_clips_80a71700(gprs[3] as usize);
         0
     })

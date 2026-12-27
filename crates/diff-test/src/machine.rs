@@ -74,6 +74,9 @@ pub struct Call {
     pub behind: [u32; 8],
     /// What memory holds by now that it did not at entry.
     pub digest: u64,
+    /// The words behind `digest`, kept only with `Machine::record_writes`
+    /// (`--only`), to name the first one that differs.
+    pub written: Option<Vec<(u32, u32)>>,
 }
 
 pub fn gpr_sentinel(reg: usize, v: u32) -> bool {
@@ -153,6 +156,8 @@ pub struct Machine {
     steps: u64,
     error: Option<End>,
     seed: u64,
+    /// Keep each call's written words (`Call::written`); off in full runs.
+    pub record_writes: bool,
 }
 
 impl Machine {
@@ -182,6 +187,7 @@ impl Machine {
             steps: 0,
             error: None,
             seed: 0,
+            record_writes: false,
         }
     }
 
@@ -242,6 +248,23 @@ impl Machine {
         } else {
             self.image.word(addr).unwrap_or(0)
         }
+    }
+
+    /// The `(address, word)` pairs [`Machine::digest`] hashes, in order.
+    fn written(&self) -> Vec<(u32, u32)> {
+        let mut out = Vec::new();
+        for (page, len) in self.dirty_pages() {
+            let Some(bytes) = self.mem.ram(page, len) else { continue };
+            for (i, w) in bytes.chunks_exact(4).enumerate() {
+                let addr = page + (i * 4) as u32;
+                let v = u32::from_be_bytes(w.try_into().unwrap());
+                if ignored(addr) || v == self.initial(addr) {
+                    continue;
+                }
+                out.push((addr, if stackish(v) { 0x5747_4143 } else { v }));
+            }
+        }
+        out
     }
 
     fn digest(&self) -> u64 {
@@ -327,7 +350,8 @@ impl Machine {
         let behind = std::array::from_fn(|i| if stackish(gpr[i]) { self.mem.read_u32(gpr[i] & !3).unwrap_or(0) } else { 0 });
         let digest = self.digest();
         let cr1_fp = cr & 0x0200_0000 != 0;
-        self.calls.push(Call { target, gpr, fpr, passed, cr1_fp, behind, digest });
+        let written = self.record_writes.then(|| self.written());
+        self.calls.push(Call { target, gpr, fpr, passed, cr1_fp, behind, digest, written });
         let h = splitmix(self.seed.wrapping_mul(0x1000_0001) ^ index as u64);
         // Zero, small and pointer results agree on every width a caller tests.
         let word = |h: u64| match h % 10 {
@@ -440,7 +464,10 @@ impl Machine {
         let _ = hle_os::take_native_r4();
         // The entry's LR, CR, MSR, FPSCR, CTR, XER, DAR and DSISR, for bodies
         // that read them through `hle_os::hook_entry*`.
-        let outer = hle_os::set_hook_entry(self.entry.hook_entry_regs());
+        // LR is `RETURN`, as `run_original` enters the original with it.
+        let mut regs = self.entry.hook_entry_regs();
+        regs.lr = RETURN;
+        let outer = hle_os::set_hook_entry(regs);
         let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| unsafe { body(self, &gprs, &fprs) }));
         hle_os::set_hook_entry(outer);
         if let Some(e) = self.error.take() {
