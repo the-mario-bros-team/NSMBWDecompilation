@@ -1195,11 +1195,11 @@ pub unsafe fn os_unlink(module: usize) -> bool {
     // that remain and removes this module's patches from each of them.
     let mut iter = read_u32(MODULE_LIST_HEAD) as usize;
     while iter != 0 {
-        undo(module, iter);
+        crate::platform::call2(0x801B_1F50, module as u32, iter as u32);
         iter = SdkOSModuleHeader::at(iter).module_next() as usize;
     }
 
-    os_notify_unlink();
+    crate::platform::call1(0x801B_1920, module as u32);
 
     let string_table = read_u32(STRING_TABLE_BASE);
     if string_table != 0 {

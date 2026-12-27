@@ -526,7 +526,7 @@ use crate::game::layouts::SettingsRecord801dc280;
 use crate::game::layouts::{CxUncompContext801d6850, DSPTask801d5810, DVDBootInfo801cad30, DVDCaseTableRoot, DVDCommandBlock, DVDDriverWork801cdd30, DVDErrorInfo801d00a0, DVDEventRecord801cac60, DVDFileInfo, DVDLowCommandSlot801d1630, DVDLowContext801d1060, DVDLowIovec801d1630, DVDPartitionEntry801cc3e0, DVDPartitionHeader801cc3e0, DVDQueueHead801cfa70, FstEntry801ca650, GXCPFifoBlock801c2d70, GXCPFlags801c3050, GXDrawToken801c2e70, GXFifoObject801c2ce0, GXFrameBlock801c9470, GXGPFifoBlock801c2d70, GXGPUFlags801c2e70, GXLightRecord801c6430, GXRenderModeObj, GXRenderState801c1b10, GXTexCacheRegion801c75f0, GXTexObjRecord801c6d90, GXTlutObject801c7350, HeapAllocatorRec801d54d0, HeapBlock801d3880, HeapFreeList801d3e30, HeapHead801d39c0, HeapSaveRecord801d49f0, NANDBannerHeader801dafa0, NANDFile801d9320, NANDRequestBlock801d86e0, NANDStatusBlock801d91c0, RcCoder801d79f0, RcModel801d7760, SettingsDescriptor801dc100, SettingsNameEntry801dbeb0, StrideLink801d55e0, StrideList801d55c0, WPADControlBlock, WpadPositionRecord801de010, WpadRingHeader801e4a40};
 use crate::platform::{self, call4, call6, call7};
 use crate::runtime::os::{
-    call0_ret, disable_interrupts, enable_interrupts, get_time, restore_interrupts, sda2, SDA_BASE,
+    call0_ret, disable_interrupts, enable_interrupts, restore_interrupts, sda2, SDA_BASE,
 };
 
 // Static data and hardware locations, named from how this file uses them.
@@ -4067,7 +4067,7 @@ unsafe fn dvd_low_init_contexts() {
         let record = DVD_LOW_CONTEXT + index as usize * DVD_LOW_CONTEXT_STRIDE;
         platform::write_u32(record, 0);
         DVDLowContext801d1060::at(record as usize).set_unk_4(0);
-        platform::write_u32(record + DVDLowContext801d1060::OFFSET_UNK_8, 0);
+        platform::write_u8(record + DVDLowContext801d1060::OFFSET_UNK_8, 0);
         DVDLowContext801d1060::at(record as usize).set_unk_c(DVD_LOW_CONTEXT_MAGIC);
         DVDLowContext801d1060::at(record as usize).set_unk_10(index);
         index += 1;
@@ -4288,9 +4288,9 @@ pub unsafe fn cb_for_state_go_to_retry(status: u32) {
 /// # Side effects
 /// For command kind `3` compares [`DVD_PARTITION_BUFFER`] with the pointer
 /// stored at `state + 0x24` through `0x801D0710`; otherwise compares it with
-/// [`SDA_DVD_4CD4`] through `memcmp`. A match copies the block to
-/// [`SDA_DVD_4CD4`], invalidates
-/// `0x80395700`, records event `0x21`, and submits the `0x8D` unencrypted read.
+/// [`SDA_DVD_4CD4`] through `memcmp`. Only the kind 3 match copies the header
+/// and invalidates the FST buffer. Both matches record event 0x21 and submit
+/// the unencrypted read.
 /// A mismatch records event `0x10` and submits the stop-motor command.
 ///
 /// # Safety
@@ -4314,7 +4314,7 @@ pub unsafe fn dvd_check_partition_header_801cbf00() {
             platform::call1(0x801B_1180, token);
             platform::call3(DVD_LOW_RETRY, 0, 0, DVD_COMPLETION_801CCB60);
         } else {
-            dvd_submit_partition_read();
+            dvd_submit_partition_read(kind == 3);
         }
     } else {
         let equal = platform::call3(
@@ -4324,7 +4324,7 @@ pub unsafe fn dvd_check_partition_header_801cbf00() {
             0x20,
         );
         if equal == 0 {
-            dvd_submit_partition_read();
+            dvd_submit_partition_read(kind == 3);
         } else {
             let token = call0_ret(0x801B_1140);
             dvd_push_event_locked(0x10, 0, 0);
@@ -4334,7 +4334,7 @@ pub unsafe fn dvd_check_partition_header_801cbf00() {
     }
 }
 
-/// Copies the accepted partition block into the caller buffer and submits the
+/// Optionally copies the accepted header into the caller buffer and submits the
 /// `0x8D` unencrypted read of `0x20` bytes at offset `0x10000`.
 ///
 /// # Original
@@ -4342,8 +4342,7 @@ pub unsafe fn dvd_check_partition_header_801cbf00() {
 /// - Evidence: `work/ghidra/main-gb/export/801cbf00_FUN_801cbf00.c`.
 ///
 /// # Arguments
-/// None; the destination is [`SDA_DVD_4CD4`] and the source is
-/// [`DVD_PARTITION_BUFFER`].
+/// Only command kind 3 copies the staging buffer and invalidates the FST cache.
 ///
 /// # Returns
 /// `()`.
@@ -4352,17 +4351,19 @@ pub unsafe fn dvd_check_partition_header_801cbf00() {
 /// [`SDA_DVD_4CD4`] must point at a writable 0x20-byte block.
 ///
 /// # Confidence
-/// high - the memcpy, event and read arguments are identical in both copies.
-unsafe fn dvd_submit_partition_read() {
-    platform::call3(
-        MEMCPY,
-        platform::read_u32(SDA_DVD_4CD4),
-        DVD_PARTITION_BUFFER as u32,
-        0x20,
-    );
-    let state = platform::read_u32(SDA_DVD_STATE) as usize;
-    DVDCommandBlock::at(state).set_unk_c(1);
-    platform::call2(DVD_CACHE_INVALIDATE, DVD_FST_BUFFER as u32, 0x20);
+/// high - both paths share the cover, event and read sequence.
+unsafe fn dvd_submit_partition_read(copy_header: bool) {
+    if copy_header {
+        platform::call3(
+            MEMCPY,
+            platform::read_u32(SDA_DVD_4CD4),
+            DVD_PARTITION_BUFFER as u32,
+            0x20,
+        );
+        let state = platform::read_u32(SDA_DVD_STATE) as usize;
+        DVDCommandBlock::at(state).set_unk_c(1);
+        platform::call2(DVD_CACHE_INVALIDATE, DVD_FST_BUFFER as u32, 0x20);
+    }
     platform::write_u32(SDA_DVD_ERROR_COUNT, 0);
     platform::call1(DVD_LOW_CLEAR_COVER, 0);
 
@@ -5261,47 +5262,70 @@ pub unsafe fn dvd_low_finish_801d11e0() -> bool {
 /// [`SDA_DVD_DEVICE_PATH`] must be a valid 0x20-byte string.
 ///
 /// # Confidence
-/// medium - all calls/stores are exact; Ghidra prints the alignment mask as
-/// `& 0x1F`, but the surrounding pointer arithmetic requires `& !0x1F`, which
-/// is what this reconstruction applies.
+/// high - both heap masks are confirmed by the original instruction words.
 pub unsafe fn dvd_low_init_801d1230() -> u32 {
+    // Reports clear CR1.eq but leave the preceding IOS call's f1 live.
+    #[cfg(feature = "guest-memory")]
+    let mut call = {
+        let mut previous: Option<f64> = None;
+        move |addr: usize, args: &[u32]| {
+            let fprs = if addr == DVD_LOW_REPORT {
+                previous.as_slice()
+            } else {
+                &[]
+            };
+            let result =
+                platform::call_registers(addr, args, fprs).expect("DVD initialization call failed");
+            previous = Some(result.f1);
+            result.r3
+        }
+    };
+    #[cfg(not(feature = "guest-memory"))]
+    let call = |addr: usize, args: &[u32]| match *args {
+        [] => call0_ret(addr),
+        [a] => platform::call1(addr, a),
+        [a, b] => platform::call2(addr, a, b),
+        _ => unreachable!(),
+    };
     if platform::read_u8(SDA_DVD_IOS_READY) == 0 {
         platform::write_u8(SDA_DVD_IOS_READY, 1);
 
-        let error = call0_ret(IOS_IPC_INIT);
+        let error = call(IOS_IPC_INIT, &[]);
         if error != 0 {
-            platform::call2(DVD_LOW_REPORT, MSG_DVD_IPC_INIT, error);
+            call(DVD_LOW_REPORT, &[MSG_DVD_IPC_INIT, error]);
             return 0;
         }
 
-        let mut command = call0_ret(IOS_HEAP_CURRENT);
-        let end = call0_ret(IOS_HEAP_END);
+        // Both misaligned branches use clrlwi r30,r0,27 (0x541e06fe).
+        // Only the low five bits of the sum survive.
+        let mut command = call(IOS_HEAP_CURRENT, &[]);
+        let end = call(IOS_HEAP_END, &[]);
         if command & 0x1F != 0 {
-            command = command.wrapping_add(0x1F) & !0x1F;
+            command = command.wrapping_add(0x1F) & 0x1F;
         }
         if end < command.wrapping_add(0x80) {
-            platform::call2(DVD_LOW_REPORT, MSG_DVD_DDR_SPACE, 0x80);
+            call(DVD_LOW_REPORT, &[MSG_DVD_DDR_SPACE, 0x80]);
         }
-        platform::call1(IOS_HEAP_SET, command.wrapping_add(0x80));
+        call(IOS_HEAP_SET, &[command.wrapping_add(0x80)]);
         platform::write_u32(SDA_DVD_COMMAND_BUFFER, command);
 
         let mut ok = false;
         if command == 0 {
-            platform::call1(DVD_LOW_REPORT, MSG_DVD_ALLOC_COMMAND);
+            call(DVD_LOW_REPORT, &[MSG_DVD_ALLOC_COMMAND]);
         } else {
-            let mut path = call0_ret(IOS_HEAP_CURRENT);
-            let path_end = call0_ret(IOS_HEAP_END);
+            let mut path = call(IOS_HEAP_CURRENT, &[]);
+            let path_end = call(IOS_HEAP_END, &[]);
             if path & 0x1F != 0 {
-                path = path.wrapping_add(0x1F) & !0x1F;
+                path = path.wrapping_add(0x1F) & 0x1F;
             }
             if path_end < path.wrapping_add(0x20) {
-                platform::call2(DVD_LOW_REPORT, MSG_DVD_DDR_SPACE, 0x20);
+                call(DVD_LOW_REPORT, &[MSG_DVD_DDR_SPACE, 0x20]);
             }
-            platform::call1(IOS_HEAP_SET, path.wrapping_add(0x20));
+            call(IOS_HEAP_SET, &[path.wrapping_add(0x20)]);
             platform::write_u32(SDA_DVD_PATH_BUFFER, path);
             ok = path != 0;
             if !ok {
-                platform::call1(DVD_LOW_REPORT, MSG_DVD_ALLOC_PATH);
+                call(DVD_LOW_REPORT, &[MSG_DVD_ALLOC_PATH]);
             }
         }
         if !ok {
@@ -5319,24 +5343,24 @@ pub unsafe fn dvd_low_init_801d1230() -> u32 {
         SDA_DVD_DEVICE_PATH as u32,
         0x20,
     );
-    let fd = platform::call2(IOS_OPEN, platform::read_u32(SDA_DVD_PATH_BUFFER), 0);
+    let fd = call(IOS_OPEN, &[platform::read_u32(SDA_DVD_PATH_BUFFER), 0]);
     platform::write_u32(SDA_DVD_IOS_FD, fd);
 
     if (fd as i32) < 0 {
         let signed = fd as i32;
         if signed == -5 {
-            platform::call1(DVD_LOW_REPORT, MSG_DVD_OPEN_FAIL_5);
+            call(DVD_LOW_REPORT, &[MSG_DVD_OPEN_FAIL_5]);
         } else if signed < -5 {
             if signed > -7 {
-                platform::call1(DVD_LOW_REPORT, MSG_DVD_OPEN_FAIL_6);
+                call(DVD_LOW_REPORT, &[MSG_DVD_OPEN_FAIL_6]);
                 return 0;
             }
-            platform::call2(DVD_LOW_REPORT, MSG_DVD_OPEN_FAILED, fd);
+            call(DVD_LOW_REPORT, &[MSG_DVD_OPEN_FAILED, fd]);
         } else if signed == -1 {
-            platform::call1(DVD_LOW_REPORT, MSG_DVD_OPEN_FAIL_1);
+            call(DVD_LOW_REPORT, &[MSG_DVD_OPEN_FAIL_1]);
             return 0;
         } else {
-            platform::call2(DVD_LOW_REPORT, MSG_DVD_OPEN_FAILED, fd);
+            call(DVD_LOW_REPORT, &[MSG_DVD_OPEN_FAILED, fd]);
         }
         0
     } else {
@@ -7771,7 +7795,7 @@ pub unsafe fn dvd_completion_801ce2e0(status: u32) {
                                 state as u32,
                             );
                         }
-                        dvd_state_dispatch_801cda10();
+                        platform::call0(0x801C_DA10);
                     }
                 } else {
                     stamp_command(0x27, 0, 0);
@@ -7794,7 +7818,7 @@ pub unsafe fn dvd_completion_801ce2e0(status: u32) {
                 if completion != 0 {
                     platform::call2(completion as usize, 0, state as u32);
                 }
-                dvd_state_dispatch_801cda10();
+                platform::call0(0x801C_DA10);
             } else if kind == 0x20 {
                 let time = platform::call_u64(OS_GET_TIME);
                 let state = platform::read_u32(SDA_DVD_STATE) as usize;
@@ -7808,7 +7832,7 @@ pub unsafe fn dvd_completion_801ce2e0(status: u32) {
                 if completion != 0 {
                     platform::call2(completion as usize, 0, state as u32);
                 }
-                dvd_state_dispatch_801cda10();
+                platform::call0(0x801C_DA10);
             } else {
                 let mut completed = false;
                 if platform::read_u32(SDA_DVD_4D50) != 0 {
@@ -7819,9 +7843,10 @@ pub unsafe fn dvd_completion_801ce2e0(status: u32) {
                         let cover = call0_ret(DVD_COVER_STATUS_READ);
                         let now = platform::call_u64(OS_GET_TIME);
                         let saved = ((platform::read_u32(SDA_DVD_4CF8) as u64) << 32)
-                            | crate::game::layouts::SdaDvd4cf8Record::at(SDA_DVD_4CF8).unk_4() as u64;
-                        let period = (platform::read_u32(LOW_MEM_BUS_CLOCK) / 4000)
-                            .wrapping_mul(100) as u64;
+                            | crate::game::layouts::SdaDvd4cf8Record::at(SDA_DVD_4CF8).unk_4()
+                                as u64;
+                        let period =
+                            (platform::read_u32(LOW_MEM_BUS_CLOCK) / 4000).wrapping_mul(100) as u64;
                         let verdict = if now.wrapping_sub(saved) < period {
                             0
                         } else if cover & 1 == 0 {
@@ -7837,7 +7862,7 @@ pub unsafe fn dvd_completion_801ce2e0(status: u32) {
                         if completion != 0 {
                             platform::call2(completion as usize, verdict, state as u32);
                         }
-                        dvd_state_dispatch_801cda10();
+                        platform::call0(0x801C_DA10);
                     } else if kind == 0x24 {
                         let cover = call0_ret(DVD_COVER_STATUS_READ);
                         let verdict = if (cover >> 2) & 1 == 0 && cover & 1 == 0 {
@@ -7857,23 +7882,17 @@ pub unsafe fn dvd_completion_801ce2e0(status: u32) {
                         if completion != 0 {
                             platform::call2(completion as usize, verdict, state as u32);
                         }
-                        dvd_state_dispatch_801cda10();
+                        platform::call0(0x801C_DA10);
                     } else if kind == 0x28 {
                         let state = platform::read_u32(SDA_DVD_STATE) as usize;
                         let stored = DVDCommandBlock::at(state).unk_24();
-                        if dvd_compare_disc_header_801d0710(
-                            DVD_PARTITION_BUFFER as *const u8,
-                            stored as *const u8,
-                        ) == 0
+                        if platform::call2(DVD_COMPARE_HEADER, DVD_PARTITION_BUFFER as u32, stored)
+                            == 0
                         {
-                            let token = disable_interrupts();
+                            let token = call0_ret(0x801B_1140);
                             dvd_push_event_locked(0x10, 0, 0);
-                            restore_interrupts(token);
-                            dvd_low_stop_motor_801d22d0(
-                                0,
-                                0,
-                                DVD_COMPLETION_801CCB60,
-                            );
+                            platform::call1(0x801B_1180, token);
+                            platform::call3(DVD_LOW_RETRY, 0, 0, DVD_COMPLETION_801CCB60);
                         } else {
                             platform::call3(
                                 MEMCPY,
@@ -7890,13 +7909,13 @@ pub unsafe fn dvd_completion_801ce2e0(status: u32) {
                                 platform::call2(completion as usize, 1, state as u32);
                             }
                             platform::write_u32(SDA_DVD_ERROR_COUNT, 0);
-                            dvd_state_dispatch_801cda10();
+                            platform::call0(0x801C_DA10);
                         }
                     } else if kind == 0x29 {
                         let state = platform::read_u32(SDA_DVD_STATE) as usize;
                         let work = DVDCommandBlock::at(state).unk_18() as usize;
                         if DVDDriverWork801cdd30::at(work).unk_5de0() == 0 {
-                            dvd_state_step_801cdd30(state);
+                            platform::call1(0x801C_DD30, state as u32);
                         } else {
                             platform::write_u32(SDA_DVD_STATE, DVD_STATE_DEFAULT);
                             DVDCommandBlock::at(state).set_unk_c(0);
@@ -7904,7 +7923,7 @@ pub unsafe fn dvd_completion_801ce2e0(status: u32) {
                             if completion != 0 {
                                 platform::call2(completion as usize, 0, state as u32);
                             }
-                            dvd_state_dispatch_801cda10();
+                            platform::call0(0x801C_DA10);
                         }
                     } else {
                         let kind = platform::read_u32(SDA_DVD_4CDC);
@@ -7922,9 +7941,9 @@ pub unsafe fn dvd_completion_801ce2e0(status: u32) {
                                 if completion != 0 {
                                     platform::call2(completion as usize, done, state as u32);
                                 }
-                                dvd_state_dispatch_801cda10();
+                                platform::call0(0x801C_DA10);
                             } else {
-                                dvd_state_step_801cdd30(state);
+                                platform::call1(0x801C_DD30, state as u32);
                             }
                         } else {
                             let known = matches!(kind, 9 | 10 | 0x0B | 0x0C)
@@ -7948,7 +7967,7 @@ pub unsafe fn dvd_completion_801ce2e0(status: u32) {
                             if completion != 0 {
                                 platform::call2(completion as usize, value, state as u32);
                             }
-                            dvd_state_dispatch_801cda10();
+                            platform::call0(0x801C_DA10);
                         }
                     }
                 }
@@ -7968,7 +7987,7 @@ pub unsafe fn dvd_completion_801ce2e0(status: u32) {
         if second != 0 {
             platform::call2(second as usize, 0, state as u32);
         }
-        dvd_state_dispatch_801cda10();
+        platform::call0(0x801C_DA10);
     }
 }
 
@@ -24805,7 +24824,13 @@ pub unsafe fn rc_search(model: usize, code: u32, range: u32, low: u32) -> u32 {
 /// "symbol step" reading is `// inferred:` from [`rc_search`]/[`rc_add_count`]
 /// and the byte-emitting caller [`cx_read_uncomp_lrc`]. The trailing call to the
 /// `0x802DCDB8` register-restore helper is the function epilogue, not a call.
-pub unsafe fn rc_get_data(input: usize, model: usize, state: usize, budget: u32, consumed: usize) -> u32 {
+pub unsafe fn rc_get_data(
+    input: usize,
+    model: usize,
+    state: usize,
+    budget: u32,
+    consumed: usize,
+) -> u32 {
     let symbol = crate::platform::guest_fn!(0x801D_7950usize, fn(usize, u32, u32, u32) -> u32)(
         model,
         RcCoder801d79f0::at(state).unk_8(),
@@ -24813,19 +24838,31 @@ pub unsafe fn rc_get_data(input: usize, model: usize, state: usize, budget: u32,
         platform::read_u32(state),
     );
     let total = RcModel801d7760::at(model).unk_8();
-    let index = (symbol & 0xFFFF) as usize * 4;
-    let cum = RcModel801d7760::at(model).unk_4() as usize;
-    let freq = platform::read_u32(model) as usize;
+    let index = (symbol & 0xFFFF) * 4;
+    let cum = RcModel801d7760::at(model).unk_4();
     // `divwu` by zero gives 0 (no trap).
-    let unit = RcCoder801d79f0::at(state).unk_4().checked_div(total).unwrap_or(0);
+    let unit = RcCoder801d79f0::at(state)
+        .unk_4()
+        .checked_div(total)
+        .unwrap_or(0);
     let low = platform::read_u32(state);
     platform::write_u32(
         state,
-        low.wrapping_add(unit.wrapping_mul(platform::read_u32(cum + index))),
+        low.wrapping_add(unit.wrapping_mul(platform::read_u32(cum.wrapping_add(index) as usize))),
     );
-    RcCoder801d79f0::at(state).set_unk_4(unit.wrapping_mul(platform::read_u32(freq + index)));
+    // The low-word store precedes the frequency table reload (the arguments may alias).
+    let freq = platform::read_u32(model);
+    RcCoder801d79f0::at(state)
+        .set_unk_4(unit.wrapping_mul(platform::read_u32(freq.wrapping_add(index) as usize)));
     crate::platform::guest_fn!(0x801D_7760usize, fn(usize, u32))(model, symbol & 0xFFFF);
 
+    // A collapsed interval cannot reach 0x01000000 by shifting. Reject
+    // malformed input explicitly instead of spinning after the budget runs out.
+    assert_ne!(
+        RcCoder801d79f0::at(state).unk_4(),
+        0,
+        "zero range in RCGetData"
+    );
     let mut used: i32 = 0;
     let mut left = budget;
     while RcCoder801d79f0::at(state).unk_4() < 0x0100_0000 {
@@ -24836,11 +24873,14 @@ pub unsafe fn rc_get_data(input: usize, model: usize, state: usize, budget: u32,
             left -= 1;
             next = used.wrapping_add(1);
             // `used` is non-negative on this arm.
-            let byte = platform::read_u8(input + used as usize) as u32;
+            let byte = platform::read_u8((input as u32).wrapping_add(used as u32) as usize) as u32;
             let code = (RcCoder801d79f0::at(state).unk_8() << 8) | byte;
             RcCoder801d79f0::at(state).set_unk_8(code);
         }
-        platform::write_u32(state + RcCoder801d79f0::OFFSET_UNK_4, RcCoder801d79f0::at(state).unk_4() << 8);
+        platform::write_u32(
+            state + RcCoder801d79f0::OFFSET_UNK_4,
+            RcCoder801d79f0::at(state).unk_4() << 8,
+        );
         platform::write_u32(state, platform::read_u32(state) << 8);
         used = next;
     }
@@ -26933,40 +26973,40 @@ pub unsafe fn psmtx_rot_axis_rad_internal(s: f32, c: f32, out: usize, axis: usiz
     // est*0.5, fused `fnmsubs` 3 - est²*len2, and `fmuls`.
     let axx = platform::fmuls(ax as f64, ax as f64) as f64;
     let ayy = platform::fmuls(ay as f64, ay as f64) as f64;
-    let len2 = platform::fadds(platform::fmadds(az as f64, az as f64, axx) as f64, ayy) as f64;
+    let len2 = gx_add_single(platform::fmadds(az as f64, az as f64, axx), ayy as f32) as f64;
     let estimate = platform::frsqrte(len2);
     let square = platform::fmuls(estimate, estimate) as f64;
     let scaled = platform::fmuls(estimate, half as f64) as f64;
     let step = platform::fnmsubs(square, len2, three as f64) as f64;
     let inv = platform::fmuls(step, scaled);
-    let x = ax * inv;
-    let y = ay * inv;
-    let z = az * inv;
+    let x = gx_mul_single(ax, inv);
+    let y = gx_mul_single(ay, inv);
+    let z = gx_mul_single(az, inv);
     let t = (half + half) - c;
-    let xt = x * t;
-    let yt = y * t;
-    let zt = z * t;
-    let xy = xt * y;
-    let yz = yt * z;
-    let xz = xt * z;
+    let xt = gx_mul_single(x, t);
+    let yt = gx_mul_single(y, t);
+    let zt = gx_mul_single(z, t);
+    let xy = gx_mul_single(xt, y);
+    let yz = gx_mul_single(yt, z);
+    let xz = gx_mul_single(xt, z);
     let zero = half - half;
 
     // observed 0x801C0B08/0x801C0B10: `+0x04` and `+0x10` are the fused
     // `fnmsubs f0,f2,f12,f5` (xy - z*s) and `fmadds f8,f2,f12,f5` (z*s + xy).
     let matrix = crate::game::layouts::RecPsmtxRotAxisRadInternalOut::at(out);
-    let xs = x * s;
-    let ys = y * s;
-    platform::write_f32(out, gx_add_single(xt * x, c));
+    let xs = gx_mul_single(x, s);
+    let ys = gx_mul_single(y, s);
+    platform::write_f32(out, gx_add_single(gx_mul_single(xt, x), c));
     matrix.set_unk_4(platform::fnmsubs(z as f64, s as f64, xy as f64));
     matrix.set_unk_18(gx_add_single(-xs, yz));
     matrix.set_unk_1c(zero);
     matrix.set_unk_8(gx_add_single(xz, ys));
     matrix.set_unk_c(zero);
     matrix.set_unk_10(platform::fmadds(z as f64, s as f64, xy as f64));
-    matrix.set_unk_14(gx_add_single(c, yt * y));
+    matrix.set_unk_14(gx_add_single(c, gx_mul_single(yt, y)));
     matrix.set_unk_20(gx_add_single(xz, -ys));
     matrix.set_unk_24(gx_add_single(xs, yz));
-    matrix.set_unk_28(gx_add_single(zt * z, c));
+    matrix.set_unk_28(gx_add_single(gx_mul_single(zt, z), c));
     matrix.set_unk_2c(zero);
 }
 
@@ -29693,7 +29733,7 @@ pub unsafe fn create_item_by_id(index: u32, kind: u32, src: u32, len: u32) -> u3
         MEMMOVE,
         (SETTINGS_DIR_BASE + 2 + total as usize) as u32,
         (SETTINGS_DIR_BASE + total as usize) as u32,
-        platform::read_u16(last_slot).wrapping_sub(total as u16) as u32,
+        (platform::read_u16(last_slot) as u32).wrapping_sub(total),
     );
     while end_slot <= last_slot {
         let value = platform::read_u16(end_slot);
@@ -29724,7 +29764,10 @@ pub unsafe fn create_item_by_id(index: u32, kind: u32, src: u32, len: u32) -> u3
             + platform::read_i32(SETTINGS_DIR_PTR) as isize) as usize,
         (last_slot - SETTINGS_DIR_BASE) as u16,
     );
-    platform::write_u32(SDA_SYSCONF_BUDGET, platform::read_u32(SDA_SYSCONF_BUDGET).wrapping_sub(size + 2));
+    platform::write_u32(
+        SDA_SYSCONF_BUDGET,
+        platform::read_u32(SDA_SYSCONF_BUDGET).wrapping_sub(size + 2),
+    );
     platform::write_u16(
         (SETTINGS_DIR_BASE + 8 + count as usize * 2) as usize,
         platform::read_u16(last_slot).wrapping_add(size as u16),
@@ -32993,21 +33036,15 @@ fn dvd_wpad_block_u32(block: &[u8; 0x30], offset: usize) -> u32 {
 /// # Confidence
 /// medium - the subtraction and divide arguments are literal; the unit of the
 /// quotient and the link-key role are inferred from the sibling translations.
-unsafe fn dvd_wpad_retry(control: usize) {
-    let now = get_time();
+unsafe fn dvd_wpad_retry(channel: u32, control: usize, key_offset: u32) {
+    let now = platform::call_u64(OS_GET_TIME);
     // observed: the export loads the low word first, then the high word.
     let stored_low = WPADControlBlock::at(control).unk_90c() as u64;
     let stored_high = WPADControlBlock::at(control).unk_908() as u64;
     let stored = (stored_high << 32) | stored_low;
     let divisor = platform::read_u32(LOW_MEM_BUS_CLOCK) >> 2;
     let diff = now.wrapping_sub(stored);
-    let quotient = dvd_call4_u64(
-        DVD_DIV_U64,
-        (diff >> 32) as u32,
-        diff as u32,
-        0,
-        divisor,
-    );
+    let quotient = dvd_call4_u64(DVD_DIV_U64, (diff >> 32) as u32, diff as u32, 0, divisor);
 
     // observed: `cmpwi r4,1` tests the low word of the quotient with a signed
     // GT, so the retry runs only when that word is above one.
@@ -33015,24 +33052,28 @@ unsafe fn dvd_wpad_retry(control: usize) {
         return;
     }
 
-    let stamp = get_time();
+    let stamp = platform::call_u64(OS_GET_TIME);
     // observed: the low word is stored first, then the high word.
     WPADControlBlock::at(control).set_unk_90c(stamp as u32);
     WPADControlBlock::at(control).set_unk_908((stamp >> 32) as u32);
 
-    let token = disable_interrupts();
+    let control = crate::game::layouts::WpadControlTableRecord::at(WPAD_CONTROL_TABLE)
+        .entry(channel as usize) as usize;
+    let token = call0_ret(0x801B_1140);
     let link = WPADControlBlock::at(control).unk_8bc();
-    restore_interrupts(token);
+    platform::call1(0x801B_1180, token);
     if link == -1 {
         return;
     }
 
-    let token = disable_interrupts();
+    let control = crate::game::layouts::WpadControlTableRecord::at(WPAD_CONTROL_TABLE)
+        .entry(channel as usize) as usize;
+    let token = call0_ret(0x801B_1140);
     let device = WPADControlBlock::at(control).unk_8c3() as u8;
-    restore_interrupts(token);
+    platform::call1(0x801B_1180, token);
 
     let source = platform::call1(BT_GET_LINK_KEY, device as u32) as usize;
-    let mut key = crate::platform::GuestLocal::new( [0u8; 6]);
+    let key = platform::GuestLocal::at_frame_unwritten(key_offset, [0u8; 6]);
     if source == 0 {
         platform::call3(MEMSET, key.as_mut_ptr() as u32, 0, 6);
     } else {
@@ -33072,25 +33113,22 @@ unsafe fn dvd_wpad_retry(control: usize) {
 /// # Confidence
 /// medium - the copy, gate, link read and consume sequence are literal; the
 /// interrupt pairing follows the `0x801B1140`/`0x801B1180` convention.
-unsafe fn dvd_wpad_drain(
-    channel: u32,
-    control: usize,
-    ring: usize,
-    require_kind_12: bool,
-) -> bool {
-    let token = disable_interrupts();
+unsafe fn dvd_wpad_drain(channel: u32, control: usize, ring: usize, require_kind_12: bool) -> bool {
+    let token = call0_ret(0x801B_1140);
     let pending = dvd_wpad_ring_count(ring);
-    restore_interrupts(token);
+    platform::call1(0x801B_1180, token);
     if pending == 0 {
         return false;
     }
 
-    let mut block = crate::platform::GuestLocal::new( [0u8; 0x30]);
-    let token = disable_interrupts();
-    let source =
-        WpadRingHeader801e4a40::at(ring).unk_4() as usize + platform::read_u8(ring) as usize * 0x30;
-    platform::call3(MEMCPY, block.as_mut_ptr() as u32, source as u32, 0x30);
-    restore_interrupts(token);
+    let offset = if require_kind_12 { 0x108 } else { 0x78 };
+    let block = platform::GuestLocal::at_frame_unwritten(offset, [0u8; 0x30]);
+    let token = call0_ret(0x801B_1140);
+    let source = WpadRingHeader801e4a40::at(ring)
+        .unk_4()
+        .wrapping_add_signed(platform::read_u8(ring) as i8 as i32 * 0x30);
+    platform::call3(MEMCPY, block.as_mut_ptr() as u32, source, 0x30);
+    platform::call1(0x801B_1180, token);
 
     if require_kind_12
         && dvd_wpad_block_u32(&block, 0) != 0x12
@@ -33099,43 +33137,56 @@ unsafe fn dvd_wpad_drain(
         return false;
     }
 
+    let saved = platform::GuestLocal::at_frame(offset + 0x30, *block);
+    let _ = saved.as_ptr();
+    let control = crate::game::layouts::WpadControlTableRecord::at(WPAD_CONTROL_TABLE)
+        .entry(channel as usize) as usize;
     // observed: `+0x8C0` selects `-2` without reading `+0x8BC`; the inner
     // disable/restore pair is the export's nested `FUN_801b1140` call.
-    let token = disable_interrupts();
+    let token = call0_ret(0x801B_1140);
     let status = if WPADControlBlock::at(control).unk_8c0() == 0 {
-        let inner = disable_interrupts();
-        let link = WPADControlBlock::at(control).unk_8bc();
-        restore_interrupts(inner);
+        let current = crate::game::layouts::WpadControlTableRecord::at(WPAD_CONTROL_TABLE)
+            .entry(channel as usize) as usize;
+        let inner = call0_ret(0x801B_1140);
+        let link = WPADControlBlock::at(current).unk_8bc();
+        platform::call1(0x801B_1180, inner);
         link
     } else {
         -2
     };
-    restore_interrupts(token);
+    platform::call1(0x801B_1180, token);
 
     if status == 0 {
-        platform::call2(WPAD_QUEUE_CONSUMER, channel, block.as_ptr() as u32);
+        let message = platform::GuestLocal::at_frame(offset + 0x60, *saved);
+        platform::call2(WPAD_QUEUE_CONSUMER, channel, message.as_ptr() as u32);
     }
     if status == -2 {
-        dvd_wpad_retry(control);
+        dvd_wpad_retry(channel, control, if require_kind_12 { 0x10 } else { 8 });
     }
     if status != 0 {
         return false;
     }
 
-    let token = disable_interrupts();
-    if dvd_wpad_ring_count(ring) != 0 {
-        let tail = platform::read_u8(ring);
+    let token = call0_ret(0x801B_1140);
+    let inner = call0_ret(0x801B_1140);
+    let pending = dvd_wpad_ring_count(ring);
+    platform::call1(0x801B_1180, inner);
+    if pending != 0 {
+        let tail = platform::read_u8(ring) as i8 as i32;
+        let entry = WpadRingHeader801e4a40::at(ring)
+            .unk_4()
+            .wrapping_add_signed(tail * 0x30);
+        platform::call3(MEMSET, entry, 0, 0x30);
+        let tail = platform::read_u8(ring) as i8 as i32;
         let capacity = WpadRingHeader801e4a40::at(ring).unk_8();
-        let entry = WpadRingHeader801e4a40::at(ring).unk_4() as usize + tail as usize * 0x30;
-        platform::call3(MEMSET, entry as u32, 0, 0x30);
-        let next = if (tail as u32).wrapping_add(1) >= capacity {
+        let next = if tail as u32 == capacity.wrapping_sub(1) {
             0
         } else {
-            tail.wrapping_add(1)
+            (tail + 1) as u8
         };
         platform::write_u8(ring, next);
     }
-    restore_interrupts(token);
+    platform::call1(0x801B_1180, token);
     true
 }
 
@@ -33225,7 +33276,7 @@ pub unsafe fn wpad_manage_handler() {
         if link_state >= 0 {
             // observed: a pending reconnect counts down; at zero the four
             // reconnect steps run and the periodic update is skipped this tick.
-            let remaining = platform::read_i32(SDA_WPAD_RECONNECT_DELAY) - 1;
+            let remaining = platform::read_i32(SDA_WPAD_RECONNECT_DELAY).wrapping_sub(1);
             platform::write_u32(SDA_WPAD_RECONNECT_DELAY, remaining as u32);
             if remaining < 1 {
                 platform::call1(OS_REPORT, MSG_RECONNECT_START);
@@ -33245,11 +33296,16 @@ pub unsafe fn wpad_manage_handler() {
                 platform::call1(OS_REPORT, MSG_WIFI_UPDATE);
                 let wifi_channel = platform::read_u8(WIFI_CHANNEL);
                 platform::call2(OS_REPORT, MSG_WIFI_CHANNEL, wifi_channel as u32);
-                if platform::read_u8(SDA_WPAD_WIFI_CHANNEL) != wifi_channel {
+                if platform::read_u8(SDA_WPAD_WIFI_CHANNEL) as i8 as i32
+                    != platform::read_u8(WIFI_CHANNEL) as i32
+                {
                     let token = call0_ret(0x801B_1140);
-                    platform::write_u8(SDA_WPAD_WIFI_CHANNEL, wifi_channel);
+                    platform::write_u8(SDA_WPAD_WIFI_CHANNEL, platform::read_u8(WIFI_CHANNEL));
                     platform::call1(0x801B_1180, token);
-                    platform::call1(BT_WUD_SET_DISABLE_CHANNEL, wifi_channel as u32);
+                    platform::call1(
+                        BT_WUD_SET_DISABLE_CHANNEL,
+                        platform::read_u8(SDA_WPAD_WIFI_CHANNEL) as i8 as i32 as u32,
+                    );
                 }
             }
 
@@ -33257,7 +33313,7 @@ pub unsafe fn wpad_manage_handler() {
                 // observed: the link-key flush is polled before the flag.
                 platform::call0(BT_FLUSH_LINK_KEY_CHANGE);
                 if platform::read_u8(SDA_WPAD_CONFIG_PENDING) != 0 {
-                    let mut level = call0_ret(WPAD_CONFIG_1_TO_5);
+                    let mut level = call0_ret(WPAD_CONFIG_1_TO_5) & 0xff;
                     if level == 0 {
                         level = 1;
                     }
@@ -33273,7 +33329,7 @@ pub unsafe fn wpad_manage_handler() {
                     let flag_b = call0_ret(WPAD_CONFIG_BOOL_B);
                     platform::write_u32(SDA_WPAD_FLAG_4BC8, ((flag_b & 0xFF) == 1) as u32);
 
-                    let mut flag_c = call0_ret(WPAD_CONFIG_0_TO_7F);
+                    let mut flag_c = call0_ret(WPAD_CONFIG_0_TO_7F) & 0xff;
                     if flag_c > 0x7E {
                         flag_c = 0x7F;
                     }
@@ -33285,8 +33341,11 @@ pub unsafe fn wpad_manage_handler() {
 
             let mut channel = 0u32;
             while channel < 4 {
-                let control = crate::game::layouts::WpadControlTableRecord::at(WPAD_CONTROL_TABLE)
-                    .entry(channel as usize) as usize;
+                let current = || {
+                    crate::game::layouts::WpadControlTableRecord::at(WPAD_CONTROL_TABLE)
+                        .entry(channel as usize) as usize
+                };
+                let control = current();
 
                 if WPADControlBlock::at(control).unk_8d8() != 0 {
                     let state_a = SDA_WPAD_RING_A_STATE + channel as usize;
@@ -33315,6 +33374,7 @@ pub unsafe fn wpad_manage_handler() {
                     };
                     platform::write_u8(state_a, next_a);
 
+                    let control = current();
                     let mut drained_b = false;
                     if !drained {
                         drained_b = dvd_wpad_drain(
@@ -33325,34 +33385,38 @@ pub unsafe fn wpad_manage_handler() {
                         );
                     }
 
+                    let control = current();
                     if drained || drained_b {
-                        WPADControlBlock::at(control).set_unk_8d0(0);
+                        WPADControlBlock::at(current()).set_unk_8d0(0);
                     } else {
                         let token = call0_ret(0x801B_1140);
                         let pending_b =
                             dvd_wpad_ring_count(control + WPADControlBlock::OFFSET_UNK_160);
                         platform::call1(0x801B_1180, token);
 
-                        if pending_b != 0 {
-                            WPADControlBlock::at(control).set_unk_8d0(0);
+                        if pending_b as i8 > 0 {
+                            WPADControlBlock::at(current()).set_unk_8d0(0);
                         } else if platform::read_u8(state_b) == 5 {
-                            WPADControlBlock::at(control).set_unk_8d0(0);
+                            WPADControlBlock::at(current()).set_unk_8d0(0);
 
                             // observed: word 0 = 0x10, byte +4 = 0, half-word
                             // +0x1A = 1, word +0x2C = 0. The original leaves
                             // the other bytes as stack residue; for kind 0x10
                             // `0x801DDD20` reads none of them (see doc block).
-                            let mut block = crate::platform::GuestLocal::new([0u8; 0x30]);
-                            block[3] = 0x10;
-                            block[4] = 0;
-                            block[0x1A] = 0;
-                            block[0x1B] = 1;
+                            let template =
+                                platform::GuestLocal::at_frame_unwritten(0x18, [0u8; 0x30]);
+                            let ptr = template.as_mut_ptr() as usize;
+                            platform::write_u16(ptr + 0x1a, 1);
+                            platform::write_u8(ptr + 4, 0);
+                            platform::write_u32(ptr, 0x10);
+                            platform::write_u32(ptr + 0x2c, 0);
+                            let block = platform::GuestLocal::at_frame(0x48, *template);
                             platform::call2(WPAD_QUEUE_CONSUMER, channel, block.as_ptr() as u32);
                         }
                     }
 
                     let ring_b_state = platform::read_u8(state_b);
-                    let next_b = if WPADControlBlock::at(control).unk_8d0() == 0 {
+                    let next_b = if WPADControlBlock::at(current()).unk_8d0() == 0 {
                         0
                     } else {
                         ring_b_state.wrapping_add(1)
@@ -33366,6 +33430,7 @@ pub unsafe fn wpad_manage_handler() {
                 // observed: `0x801DF480` decrements the timer for every
                 // channel, including inactive ones, and tests the value that
                 // was loaded (not the decremented one).
+                let control = current();
                 if WPADControlBlock::at(control).unk_991() != 0 {
                     let timer = WPADControlBlock::at(control).unk_992() as i16;
                     let next = timer.wrapping_sub(1);

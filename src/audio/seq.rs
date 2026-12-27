@@ -16071,25 +16071,37 @@ pub unsafe fn nw4r_snd_sound_thread_frame_process(this: usize) {
 /// # Confidence
 /// medium - the guards, decoders and stores are literal; the save-stub halves
 /// and the exact meaning of `+0xC0`/`+0xC4` are inferred.
-pub unsafe fn nw4r_snd_strm_player_load_header(this: usize, stream: usize, mode: i32, frames: i32) -> u32 {
-    let mut handle = crate::platform::GuestLocal::new( [stream as u32, 0, 0]);
-    let mut header = crate::platform::GuestLocal::new( [0u32; 2]);
+pub unsafe fn nw4r_snd_strm_player_load_header(
+    this: usize,
+    stream: usize,
+    mode: i32,
+    frames: i32,
+) -> u32 {
     let mut duration = frames;
+    let mutex = platform::GuestLocal::at_frame(8, DAT_80416FA0 as u32);
+    let _ = mutex.as_ptr();
+    platform::call1(MUTEX_LOCK, *mutex);
+    let loader = platform::GuestLocal::at_frame_unwritten(0x0c, [0u32; 3]);
+    let handle = loader.as_mut_ptr() as u32;
+    platform::write_u32(handle as usize, stream as u32);
+    platform::call1(0x8027_BE30, handle.wrapping_add(4));
 
-    platform::call1(MUTEX_LOCK, DAT_80416FA0 as u32);
-    nw4r_snd_strm_file_reader_ctor(header.as_mut_ptr() as usize);
-
-    if platform::in_frame(0x8027_C210, || nw4r_snd_strm_file_loader_load_file_header(handle.as_mut_ptr() as usize, SEQ_STREAM_BUFFER, 0x4000)) == 0 {
-        platform::call1(MUTEX_UNLOCK, DAT_80416FA0 as u32);
+    if platform::call3(0x8027_C210, handle, SEQ_STREAM_BUFFER as u32, 0x4000) == 0 {
+        platform::call1(MUTEX_UNLOCK, *mutex);
         return 0;
     }
-    if platform::in_frame(0x8027_C430, || nw4r_snd_strm_file_loader_read_strm_info(handle.as_mut_ptr() as usize, this + Nw4rSndDetailStrmPlayer::OFFSET_UNK_C0)) == 0 {
-        platform::call1(MUTEX_UNLOCK, DAT_80416FA0 as u32);
+    if platform::call2(
+        0x8027_C430,
+        handle,
+        (this + Nw4rSndDetailStrmPlayer::OFFSET_UNK_C0) as u32,
+    ) == 0
+    {
+        platform::call1(MUTEX_UNLOCK, *mutex);
         return 0;
     }
 
     if (Nw4rSndDetailStrmPlayer::at(this).unk_810() as u32) == 0 {
-        let mut tracks = platform::in_frame(0x8027_C3E0, || nw4r_snd_strm_file_loader_get_channel_count(handle.as_mut_ptr() as usize)) as i32;
+        let mut tracks = platform::call1(0x8027_C3E0, handle) as i32;
         if tracks > 0x10 {
             tracks = 0x10;
         }
@@ -16099,8 +16111,14 @@ pub unsafe fn nw4r_snd_strm_player_load_header(this: usize, stream: usize, mode:
     let mut offset = 0usize;
     let mut index = 0i32;
     while index < Nw4rSndDetailStrmPlayer::at(this).unk_80c() {
-        if platform::in_frame(0x8027_C470, || nw4r_snd_strm_file_loader_read_strm_track_info(handle.as_mut_ptr() as usize, this + offset + 0xB60, index)) == 0 {
-            platform::call1(MUTEX_UNLOCK, DAT_80416FA0 as u32);
+        if platform::call3(
+            0x8027_C470,
+            handle,
+            (this + offset + 0xB60) as u32,
+            index as u32,
+        ) == 0
+        {
+            platform::call1(MUTEX_UNLOCK, *mutex);
             return 0;
         }
         offset += 0x38;
@@ -16111,14 +16129,15 @@ pub unsafe fn nw4r_snd_strm_player_load_header(this: usize, stream: usize, mode:
         let mut offset = 0usize;
         let mut index = 0i32;
         while index < Nw4rSndDetailStrmPlayer::at(this).unk_810() {
-            if platform::in_frame(0x8027_C4B0, || nw4r_snd_strm_file_loader_read_adpcm_info(
-                handle.as_mut_ptr() as usize,
-                this + offset + 0x81c,
-                this + offset + 0x844,
-                index,
-            )) == 0
+            if platform::call4(
+                0x8027_C4B0,
+                handle,
+                (this + offset + 0x81c) as u32,
+                (this + offset + 0x844) as u32,
+                index as u32,
+            ) == 0
             {
-                platform::call1(MUTEX_UNLOCK, DAT_80416FA0 as u32);
+                platform::call1(MUTEX_UNLOCK, *mutex);
                 return 0;
             }
             offset += 0x34;
@@ -16127,43 +16146,48 @@ pub unsafe fn nw4r_snd_strm_player_load_header(this: usize, stream: usize, mode:
 
         if duration != 0 {
             if mode == 1 {
-                duration = duration * Nw4rSndDetailStrmPlayer::at(this).unk_cc();
+                duration = duration.wrapping_mul(Nw4rSndDetailStrmPlayer::at(this).unk_cc());
                 duration /= 1000;
             }
-            let mut first = crate::platform::GuestLocal::new( [0u16; 28]);
-            let mut second = crate::platform::GuestLocal::new( [0u16; 16]);
+            let first = platform::GuestLocal::at_frame_unwritten(0x38, [0u16; 16]);
+            let second = platform::GuestLocal::at_frame_unwritten(0x18, [0u16; 16]);
             // `divw` by zero gives -1 for a negative dividend, 0 otherwise.
             let row = duration
                 .checked_div(Nw4rSndDetailStrmPlayer::at(this).block_samples())
                 .unwrap_or(if duration < 0 { -1 } else { 0 });
-            let count = (Nw4rSndDetailStrmPlayer::at(this).unk_c8() as u32);
-            if nw4r_snd_strm_file_loader_read_adpc_block_data(
-                handle.as_mut_ptr() as usize,
-                first.as_mut_ptr() as usize,
-                second.as_mut_ptr() as usize,
+            let count = Nw4rSndDetailStrmPlayer::at(this).unk_c8() as u32;
+            let left = first.as_mut_ptr() as usize;
+            let right = second.as_mut_ptr() as usize;
+            if platform::call5(
+                0x8027_C600,
+                handle,
+                left as u32,
+                right as u32,
                 row as u32,
                 count,
             ) == 0
             {
-                platform::call1(MUTEX_UNLOCK, DAT_80416FA0 as u32);
+                platform::call1(MUTEX_UNLOCK, *mutex);
                 return 0;
             }
 
             let mut element = 0usize;
             let mut pair = 0usize;
-            let mut index = 0u32;
-            while index < count {
-                Nw4rSndDetailStrmPlayer::at(this).set_unk_840(element, first[pair]);
-                Nw4rSndDetailStrmPlayer::at(this).set_unk_842(element, second[pair]);
+            let mut index = 0i32;
+            while index < Nw4rSndDetailStrmPlayer::at(this).unk_c8() {
+                Nw4rSndDetailStrmPlayer::at(this)
+                    .set_unk_840(element, platform::read_u16(left + pair));
+                Nw4rSndDetailStrmPlayer::at(this)
+                    .set_unk_842(element, platform::read_u16(right + pair));
                 element += 0x34;
-                pair += 1;
+                pair += 2;
                 index += 1;
             }
         }
     }
 
-    if platform::in_frame(0x8027_DBD0, || nw4r_snd_strm_player_setup_player(this)) == 0 {
-        platform::call1(MUTEX_UNLOCK, DAT_80416FA0 as u32);
+    if platform::call1(0x8027_DBD0, this as u32) == 0 {
+        platform::call1(MUTEX_UNLOCK, *mutex);
         return 0;
     }
 
@@ -16171,19 +16195,21 @@ pub unsafe fn nw4r_snd_strm_player_load_header(this: usize, stream: usize, mode:
     let mut index = 0i32;
     while index < Nw4rSndDetailStrmPlayer::at(this).unk_124() {
         platform::call1(FUN_8027EAF0, this as u32);
-        Nw4rSndDetailStrmPlayer::at(this).set_unk_114(((Nw4rSndDetailStrmPlayer::at(this).unk_114() as u32).wrapping_add(1)) as i32);
+        Nw4rSndDetailStrmPlayer::at(this).set_unk_114(
+            ((Nw4rSndDetailStrmPlayer::at(this).unk_114() as u32).wrapping_add(1)) as i32,
+        );
         if Nw4rSndDetailStrmPlayer::at(this).unk_10e() != 0 {
             break;
         }
         index += 1;
     }
 
-    let play_mode = (Nw4rSndDetailStrmPlayer::at(this).unk_e0() as u32);
+    let play_mode = Nw4rSndDetailStrmPlayer::at(this).unk_e0() as u32;
     if play_mode < 3 && Nw4rSndDetailStrmPlayer::at(this).loop_enabled() == 0 {
-        platform::in_frame(0x8027_EA00, || nw4r_snd_strm_player_set_loop_end_to_zero_buffer(this, play_mode.wrapping_sub(1)));
+        platform::call2(0x8027_EA00, this as u32, play_mode.wrapping_sub(1));
     }
 
-    platform::call1(MUTEX_UNLOCK, DAT_80416FA0 as u32);
+    platform::call1(MUTEX_UNLOCK, *mutex);
     1
 }
 
@@ -16436,8 +16462,7 @@ pub unsafe fn nw4r_snd_strm_player_setup_player(this: usize) -> u32 {
     let last = slot_count - 1;
     Nw4rSndDetailStrmPlayer::at(this).set_unk_124((last as u32) as i32);
     Nw4rSndDetailStrmPlayer::at(this).set_unk_118(last as u32);
-    Nw4rSndDetailStrmPlayer::at(this)
-        .set_play_block_index(Nw4rSndDetailStrmPlayer::at(this).unk_10a() as i32);
+    Nw4rSndDetailStrmPlayer::at(this).set_play_block_index(row[0]);
     Nw4rSndDetailStrmPlayer::at(this).set_unk_130((row[0] as u32) as i32);
     Nw4rSndDetailStrmPlayer::at(this).set_unk_12c(0);
     Nw4rSndDetailStrmPlayer::at(this).set_loading_block_index(0);

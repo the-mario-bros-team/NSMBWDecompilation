@@ -8415,11 +8415,10 @@ pub unsafe fn num2dec_internal(value: f64, out: usize) {
     // observed 0x802DE270: classification 1 = NaN, 2 = infinity, 3 = zero.
     let classify = platform::guest_fn!(0x802D_F42Cusize, fn(f64) -> i32);
     if classify(value) <= 2 {
-        let class = classify(value);
         decimal.set_unk_0(negative as u8);
         decimal.set_unk_2(0);
         decimal.set_unk_4(1);
-        decimal.set_unk_5(if class == 1 { b'N' } else { b'I' });
+        decimal.set_unk_5(if classify(value) == 1 { b'N' } else { b'I' });
         return;
     }
 
@@ -16582,7 +16581,7 @@ pub unsafe fn egg_state_gx_gx_get_scissor(x_out: usize, y_out: usize, width_out:
 /// high - the word at `0x802DEBB4` is `0x4BFFFF58`, a branch back to
 /// `0x802DEB0C`.
 pub unsafe fn ftell_ebb4(file: usize) -> i32 {
-    ftell(file)
+    platform::call1(0x802D_EB0C, file as u32) as i32
 }
 
 /// Does nothing: the four bytes at `0x802DB0E0` are a bare `blr`.
