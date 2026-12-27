@@ -39888,9 +39888,10 @@ pub unsafe fn enter_state_rebind_clip_800acc20(this: usize) {
     let record = DEnBoss::at(this).unk_75c() as usize;
     let handle = DEnTorideKokoopaCUnk75c::at(record).unk_4();
     if handle != 0 {
-        let key = DEnTorideKokoopaCUnk75c::at(record).unk_0();
-        let mut entry = crate::platform::GuestLocal::new( [0u32; 5]);
-        entry[0] = call2(W253C_FN_8023A0B0, (this + DEnBoss::OFFSET_UNK_600) as u32, key);
+        // observed: `lwz r4,0x4(r4)` / `bl 0x8023A0B0`: the clip is looked up by
+        // the `+4` word just tested, and the result is the original's `r1+8`.
+        let mut entry = crate::platform::GuestLocal::at_frame(8, 0u32);
+        *entry = call2(W253C_FN_8023A0B0, (this + DEnBoss::OFFSET_UNK_600) as u32, handle);
         call4(
             W253C_FN_801651F0,
             (this + DEnBoss::OFFSET_UNK_644) as u32,
@@ -39923,9 +39924,9 @@ pub unsafe fn enter_state_rebind_clip_800acc20(this: usize) {
     DBaseActor::at(this).angle().set_x(0);
     DBaseActor::at(this).angle().set_y(0);
 
-    // observed: the virtual receives the stack destination in `r3` and `this`
-    // in `r4`, so the three floats come back through memory.
-    let mut transform = crate::platform::GuestLocal::new( [0f32; 3]);
+    // observed: the virtual receives the stack destination in `r3` (`r1+0xC`)
+    // and `this` in `r4`, so the three floats come back through memory.
+    let mut transform = crate::platform::GuestLocal::at_frame_unwritten(0xC, [0f32; 3]);
     let vtable = platform::read_u32(this + DEnTorideKokoopa::OFFSET_VPTR) as usize;
     let _ = call2(
         DEnTorideKokoopaCVtable::at(vtable).unk_518() as usize,

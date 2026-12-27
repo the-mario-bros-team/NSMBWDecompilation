@@ -9113,7 +9113,9 @@ pub unsafe fn home_button_calc(menu: usize, records: usize) {
         let widget = indexed_word(menu, 0xAB + player as i32) as usize;
         let widget_view = HbmController::at(widget);
         let current = slice_view.unk_210();
-        if current as f64 <= read_f32(DAT_802F5D90) as f64 {
+        // observed: `fcmpo` / `bc 4,1`: only `current > 0` takes the countdown
+        // arm, so a NaN takes the `+0x220` arm.
+        if !(current as f64 > read_f32(DAT_802F5D90) as f64) {
             if slice_view.unk_220() as f64 > read_f32(DAT_802F5D90) as f64 {
                 let mut target = slice_view.unk_220() - data_info.unk_30();
                 slice_view.set_unk_220(target);

@@ -392,6 +392,16 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+- **2026-12-27, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 32:**
+  - **`0x8029D340` (World 1-1 replay `fifo_diff=@0x1DA`)**: the rotated-quad arm never stored the corner's y
+    (`stfs f28,0x34(r1)` at `0x8029D9AC`), so every vertex y read stale stack. Now stored; the `stfd` doubles at
+    `+0x160`/`+0x168` are written too. (`diff-test` covers only 13/52 branches here; confirm in the next replay.)
+  - **`0x801769B0` (`HomeButton::calc`) passes**: the per-player `+0x210` test is `bc 4,1` (only `> 0` counts down), so
+    a NaN takes the `+0x220` arm; the Rust's `<= 0` form sent NaN into the countdown and the motor stop.
+  - **`0x800ACC20` passes** (live Phase 2 bonus): the clip is looked up with the `+4` word just tested
+    (`lwz r4,0x4(r4)`), not `+0`; result word at `r1+8`, transform at `r1+0xC`.
+  - Still failing: `0x80187710` only.
+
 - **2026-12-27, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 31:**
   - **`0x80021C80` passes** (siblings `0x80021BD0`/`0x80021EA0`/`0x80021F50` still pass): two causes. (1) r26 (the slot)
     is set only by the first loop, so when it runs no pass the second loop starts from the caller's r26: new
