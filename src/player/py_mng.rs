@@ -3119,12 +3119,18 @@ pub unsafe fn da_py_mng_check_correct_create_info() {
 /// high - the loop counter, the two guards and the increment are literal; the
 /// callee is the module's own [`da_py_mng_get_player`].
 pub unsafe fn da_py_mng_get_item_kinopio_num() -> u8 {
-    let da_py_mng_get_player = crate::platform::guest_fn!(0x8005_F900usize, fn(usize) -> u32);
     let mut count: u8 = 0;
     let mut index: u32 = 0;
     while index < 4 {
-        let player = da_py_mng_get_player(index as usize) as usize;
-        if player != 0 && call_actor_slot(player, 0xE0, 0) != 0 {
+        #[cfg(feature = "guest-memory")]
+        let (player, r4) = {
+            let ret = crate::platform::call_registers(0x8005_F900, &[index], &[])
+                .expect("player lookup failed");
+            (ret.r3 as usize, ret.r4)
+        };
+        #[cfg(not(feature = "guest-memory"))]
+        let (player, r4) = (crate::platform::call1(0x8005_F900, index) as usize, 0);
+        if player != 0 && call_actor_slot(player, 0xE0, r4) != 0 {
             count = count.wrapping_add(1);
         }
         index += 1;

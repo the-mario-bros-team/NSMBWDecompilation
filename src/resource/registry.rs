@@ -21021,15 +21021,30 @@ pub unsafe fn deleting_dtor_release_if_positive_8016ff20(this: usize, release: i
 /// high - the null test and the call-through-`r12` loop are explicit.
 pub unsafe fn run_init_table_80160a20(table: usize) {
     let mut cursor = table;
-    // bctrl leaves r3 live for the next initializer.
+    // Each bctrl inherits the previous initializer's r3 and r4.
+    #[cfg(feature = "guest-memory")]
+    let mut r4 = None;
     let mut r3 = table as u32;
     loop {
         let init = platform::read_u32(cursor) as usize;
         if init == 0 {
             return;
         }
-        r3 = platform::call1(init, r3);
-        cursor += 4;
+        #[cfg(feature = "guest-memory")]
+        {
+            let ret = match r4 {
+                Some(word) => platform::call_registers(init, &[r3, word], &[]),
+                None => platform::call_registers(init, &[r3], &[]),
+            }
+            .expect("initializer call failed");
+            r3 = ret.r3;
+            r4 = Some(ret.r4);
+        }
+        #[cfg(not(feature = "guest-memory"))]
+        {
+            r3 = platform::call1(init, r3);
+        }
+        cursor = (cursor as u32).wrapping_add(4) as usize;
     }
 }
 

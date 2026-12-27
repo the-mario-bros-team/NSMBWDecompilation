@@ -536,20 +536,21 @@ pub unsafe fn da_ply_ice_execute_action(object: usize) {
 
     if platform::call1(FUN_8005E780, (owner + 0xEA4) as u32) != 0 {
         if DaPlyIce::at(object).unk_51c() == 0 {
+            let audio = platform::read_u32(SDA_5678_WORD);
             let name = vcall60_0(owner, 0x6C) as usize;
             platform::call5(
                 FUN_800D8BB0,
-                platform::read_u32(SDA_5678_WORD),
+                audio,
                 platform::read_u8(name) as i8 as i32 as u32,
                 6,
                 0,
                 0,
             );
         }
+        let count = DaPlyIce::at(object).unk_518().wrapping_add(1);
         DaPlyIce::at(object).set_unk_51c(10);
-        let count = DaPlyIce::at(object).unk_518() + 1;
         DaPlyIce::at(object).set_unk_518(count);
-        if count > 2 {
+        if count as i32 >= 3 {
             platform::call1(W93_FUN_8014AEF0, object as u32);
             return;
         }
@@ -557,11 +558,11 @@ pub unsafe fn da_ply_ice_execute_action(object: usize) {
     if DaPlyIce::at(object).unk_51c() != 0 {
         step = read_f32(W107_R2_5678_1_5);
     }
-    if flags & 2 != 0 {
+    if DaPlyIce::at(object).unk_514() & 2 != 0 {
         step = -step;
     }
     call_f64_u32(W107_FUN_801393D0, step as f64, owner as u32);
-    let mut position = crate::platform::GuestLocal::new( [0f32; 3]);
+    let position = crate::platform::GuestLocal::at_frame_unwritten(8, [0f32; 3]);
     platform::call2(
         W107_FUN_80139420,
         position.as_mut_ptr() as u32,

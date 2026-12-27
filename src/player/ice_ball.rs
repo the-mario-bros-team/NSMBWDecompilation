@@ -169,7 +169,11 @@ pub unsafe fn da_ice_ball_light_proc(object: usize) {
 /// # Confidence
 /// high - both virtual calls and the event address are literal.
 pub unsafe fn da_ice_ball_set_eat_tongue(object: usize) {
-    vcall0(object + 0x60, 0x98);
+    let vtable = crate::platform::read_u32(object + 0x60) as usize;
+    crate::platform::call1(
+        crate::platform::read_u32(vtable + 0x98) as usize,
+        object as u32,
+    );
     vcall1(object + 0x394, 0x18, WM_EVENT_80375B58 as u32);
 }
 

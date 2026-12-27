@@ -18880,11 +18880,28 @@ pub unsafe fn d_ac_py_set_water_surface_jump(object: usize) -> u32 {
 pub unsafe fn d_ac_py_set_water_move_speed(object: usize) {
     let ease = crate::platform::guest_fn!(FUN_8015F470, fn(f64, f64, usize) -> u32);
     let mut vertical = read_f32(W104_R2_5834) as f64;
+    #[cfg(feature = "guest-memory")]
+    let method = |slot: usize| {
+        crate::platform::read_u32(crate::platform::read_u32(object + 0x60) as usize + slot) as usize
+    };
+    #[cfg(feature = "guest-memory")]
+    let ret = crate::platform::call_registers(method(0x3c4), &[object as u32], &[])
+        .expect("water velocity lookup failed");
+    #[cfg(feature = "guest-memory")]
+    let velocity = ret.r3 as usize;
+    #[cfg(not(feature = "guest-memory"))]
     let velocity = vcall60_0(object, 0x3C4) as usize;
     let mut lateral = DAcPyCVelocity::at(velocity).unk_0() as f64;
     let half = read_f32(W98_R2_591C_HALF);
     let zero = read_f32(W98_R2_5928_ZERO);
-    if vcall60_0(object, 0x3C8) == 0 {
+    #[cfg(feature = "guest-memory")]
+    let moving =
+        crate::platform::call_registers(method(0x3c8), &[object as u32, ret.r4], &[ret.f1])
+            .expect("water motion test failed")
+            .r3;
+    #[cfg(not(feature = "guest-memory"))]
+    let moving = vcall60_0(object, 0x3c8);
+    if moving == 0 {
         if crate::game::layouts::DaPlBase::at(object as usize).flags_10d4() & 0x4000 != 0 {
             if platform::call2(W103_FUN_80056CF0, object as u32, 0x39) == 0 {
                 vertical = if platform::call1(
@@ -18928,7 +18945,7 @@ pub unsafe fn d_ac_py_set_water_move_speed(object: usize) {
                 .abs()
                 < read_f32(W98_R2_5920_TENTH))
         {
-            if crate::game::layouts::DaPlBase::at(object as usize).unk_1138() <= probe {
+            if !(crate::game::layouts::DaPlBase::at(object as usize).unk_1138() > probe) {
                 vertical = read_f32(W104_R2_5834) as f64;
                 lateral = read_f32(W104_R2_57F8) as f64;
                 if zero
@@ -21522,10 +21539,10 @@ pub unsafe fn d_ac_py_set_bc_data(this: usize, immediate: u32) {
     }
 
     let table = platform::call1(0x8014_2580, this as u32) as usize;
-    let mut first = [0u32; 4];
+    let mut first = crate::platform::GuestLocal::at_frame(0x60, [0u32; 4]);
     let mut second = crate::platform::GuestLocal::at_frame(0x50, [0u32; 4]);
     let mut third = crate::platform::GuestLocal::at_frame(0x40, [0u32; 4]);
-    let mut fourth = [0u32; 4];
+    let mut fourth = crate::platform::GuestLocal::at_frame(0x30, [0u32; 4]);
     for word in 0..4usize {
         first[word] = ActUnk80142660TableArr::at(table).arr_0_x4(word);
         second[word] = ActUnk80142660TableArr::at(table).arr_10_x4(word);
@@ -21533,15 +21550,24 @@ pub unsafe fn d_ac_py_set_bc_data(this: usize, immediate: u32) {
         fourth[word] = ActUnk80142660TableArr::at(table).arr_30_x4(word);
     }
 
-    if platform::call1(FUN_80056BD0, this as u32) == 0
+    // All four sensor records are on the caller's stack before the status tests.
+    let _ = (
+        first.as_ptr(),
+        second.as_ptr(),
+        third.as_ptr(),
+        fourth.as_ptr(),
+    );
+    if platform::call2(FUN_80056BD0, this as u32, fourth[2]) == 0
         && platform::call2(FUN_80056CF0, this as u32, 0x4E) == 0
         && platform::call2(FUN_80056CF0, this as u32, 0x60) == 0
     {
         first[0] |= 0x20_0000;
     }
 
+    let mut sensor_flags = None;
     if platform::call2(FUN_80056CF0, this as u32, 0xBD) != 0 {
         third[0] |= 0x1090_0100;
+        sensor_flags = Some(third[0]);
         second[0] |= 0x1090_0100;
         first[0] |= 0x1090_0100;
         crate::game::layouts::DAcPy::at(this as usize).set_unk_2a90(5);
@@ -21645,7 +21671,18 @@ pub unsafe fn d_ac_py_set_bc_data(this: usize, immediate: u32) {
         }
     }
 
-    if vcall60_0(this, 0x120) != 0 {
+    // The 0xBD arm leaves the updated flags in r4 through the indirect call.
+    let status = if let Some(flags) = sensor_flags {
+        let vtable = platform::read_u32(this + 0x60) as usize;
+        platform::call2(
+            platform::read_u32(vtable + 0x120) as usize,
+            this as u32,
+            flags,
+        )
+    } else {
+        vcall60_0(this, 0x120)
+    };
+    if status != 0 {
         second[0] |= 0x400_0000;
     }
     if platform::call2(FUN_80056CF0, this as u32, 0x30) != 0 {

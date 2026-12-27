@@ -44403,8 +44403,9 @@ pub unsafe fn add_attr(
     BteSdpDiscAttr::at(node).set_unk_6((*payload_len | (kind << 12)) as u16);
     BteSdpDiscAttr::at(node).set_unk_0(0);
 
-    let value_end = payload + *payload_len as usize;
-    let mut result = 0usize;
+    let value_end = (payload as u32).wrapping_add(*payload_len) as usize;
+    // r22 still holds the payload for a tag without a decoding arm.
+    let mut result = payload;
     let mut advance = node_size;
 
     match kind & 0xF {
@@ -44417,13 +44418,13 @@ pub unsafe fn add_attr(
                     == 4;
             if !continuation_ok {
                 sdp_store_integer(node, payload, *payload_len);
-                result = payload + *payload_len as usize;
+                result = (payload as u32).wrapping_add(*payload_len) as usize;
             } else {
                 // observed: the "value 4" form is a nested element: the 0x0C
                 // header is charged here and the child starts two bytes in.
                 advance = 0;
                 bte_sdp_disc_db.set_unk_68((bte_sdp_disc_db.unk_68()).wrapping_add(0x0C));
-                bte_sdp_disc_db.set_unk_4(bte_sdp_disc_db.unk_4() - 0x0C);
+                bte_sdp_disc_db.set_unk_4(bte_sdp_disc_db.unk_4().wrapping_sub(0x0C));
                 result = payload + 4;
                 if (depth & 0x7F) > SDP_MAX_DEPTH {
                     if platform::read_u8(SDP_TRACE_LEVEL) != 0 {
@@ -44445,7 +44446,7 @@ pub unsafe fn add_attr(
         // signed integer
         2 => {
             sdp_store_integer(node, payload, *payload_len);
-            result = payload + *payload_len as usize;
+            result = (payload as u32).wrapping_add(*payload_len) as usize;
         }
         // UUID
         3 => {
@@ -44483,14 +44484,14 @@ pub unsafe fn add_attr(
                 if platform::read_u8(SDP_TRACE_LEVEL) > 1 {
                     platform::call3(LOG_2, 0x000A_0001, S_SDP_BAD_LEN_UUID, *payload_len);
                 }
-                return payload + *payload_len as usize;
+                return (payload as u32).wrapping_add(*payload_len) as usize;
             }
-            result = payload + *payload_len as usize;
+            result = (payload as u32).wrapping_add(*payload_len) as usize;
         }
         // text (0x20) and URL (0x40)
         4 | 8 => {
             sdp_copy_bytes(node + BteSdpDiscAttr::OFFSET_UNK_8, payload, *payload_len);
-            result = payload + *payload_len as usize;
+            result = (payload as u32).wrapping_add(*payload_len) as usize;
         }
         // boolean
         5 => {
@@ -44498,7 +44499,7 @@ pub unsafe fn add_attr(
                 if platform::read_u8(SDP_TRACE_LEVEL) > 1 {
                     platform::call3(LOG_2, 0x000A_0001, S_SDP_BAD_LEN_BOOLEAN, *payload_len);
                 }
-                return payload + *payload_len as usize;
+                return (payload as u32).wrapping_add(*payload_len) as usize;
             }
             crate::game::layouts::BteSdpDiscAttr::at(node as usize)
                 .set_unk_8_u8(platform::read_u8(payload));
@@ -44508,7 +44509,7 @@ pub unsafe fn add_attr(
         6 | 7 => {
             advance = 0;
             bte_sdp_disc_db.set_unk_68((bte_sdp_disc_db.unk_68()).wrapping_add(0x0C));
-            bte_sdp_disc_db.set_unk_4(bte_sdp_disc_db.unk_4() - 0x0C);
+            bte_sdp_disc_db.set_unk_4(bte_sdp_disc_db.unk_4().wrapping_sub(0x0C));
             if (depth & 0x7F) >= 5 {
                 // observed: the too-deep path returns the payload end and never
                 // links the node, even when tracing is off.
@@ -44544,7 +44545,7 @@ pub unsafe fn add_attr(
     }
 
     bte_sdp_disc_db.set_unk_68((bte_sdp_disc_db.unk_68()).wrapping_add(advance));
-    bte_sdp_disc_db.set_unk_4(bte_sdp_disc_db.unk_4() - advance);
+    bte_sdp_disc_db.set_unk_4(bte_sdp_disc_db.unk_4().wrapping_sub(advance));
 
     if parent == 0 {
         let mut link = platform::read_u32(record) as usize;
@@ -51316,42 +51317,95 @@ unsafe fn copy_text_state(dst: usize, src: usize) {
 /// is the remaining byte count, proven by the loop bound and by the four-argument
 /// call in `0x8022FA70`. The opening `ldexpf`/`GQR0` block is the compiler's
 /// paired-single save of `f27..f31` and is not data flow.
-pub unsafe fn nw4r_ut_text_writer_base_char_calc_string_rect_impl(object: usize, out: usize, start: u32, length: u32) {
+pub unsafe fn nw4r_ut_text_writer_base_char_calc_string_rect_impl(
+    object: usize,
+    out: usize,
+    start: u32,
+    length: u32,
+) {
     let sdk_text_writer_base = SdkTextWriterBase::at(object);
     let sentinel = platform::read_f32(SDA2_F32_4C34);
     platform::write_f32(out, sentinel);
-    crate::game::layouts::RecNw4rUtTextWriterBaseCharCalcStringRectImplOut::at(out as usize).set_unk_4( sentinel);
-    crate::game::layouts::RecNw4rUtTextWriterBaseCharCalcStringRectImplOut::at(out as usize).set_unk_8( sentinel);
-    crate::game::layouts::RecNw4rUtTextWriterBaseCharCalcStringRectImplOut::at(out as usize).set_unk_c( sentinel);
+    crate::game::layouts::RecNw4rUtTextWriterBaseCharCalcStringRectImplOut::at(out as usize)
+        .set_unk_4(sentinel);
+    crate::game::layouts::RecNw4rUtTextWriterBaseCharCalcStringRectImplOut::at(out as usize)
+        .set_unk_8(sentinel);
+    crate::game::layouts::RecNw4rUtTextWriterBaseCharCalcStringRectImplOut::at(out as usize)
+        .set_unk_c(sentinel);
     sdk_text_writer_base.set_unk_2c(sentinel);
     sdk_text_writer_base.set_unk_30(sentinel);
 
     // 0x8022F9D8..0x8022FA34: `fcmpo` + `ble`/`bge` keeps the box's value when
-    // the comparison holds, else takes the glyph's (NaN takes the glyph's).
-    fn keep_le(a: f32, b: f32) -> f32 { if a <= b { a } else { b } }
-    fn keep_ge(a: f32, b: f32) -> f32 { if a >= b { a } else { b } }
+    // the comparison holds, else takes the glyph's (unordered keeps the box).
+    fn keep_le(a: f32, b: f32) -> f32 {
+        if a > b {
+            b
+        } else {
+            a
+        }
+    }
+    fn keep_ge(a: f32, b: f32) -> f32 {
+        if a < b {
+            b
+        } else {
+            a
+        }
+    }
 
     let end = start.wrapping_add(length);
     // The cursor is the original's stack slot `r1+8`, handed to the worker by
     // address, so it must be a guest local (a host `&mut` is not a guest address).
-    let cursor_slot = crate::platform::GuestLocal::new(start);
+    let cursor_slot = crate::platform::GuestLocal::at_frame(8, start);
     loop {
-        let mut rect = crate::platform::GuestLocal::new( [sentinel; 4]);
+        let rect = crate::platform::GuestLocal::at_frame(0x10, [sentinel; 4]);
         let base = rect.as_mut_ptr() as usize;
         let remaining = end.wrapping_sub(*cursor_slot);
-        let _ = platform::in_frame(0x8022_F350, || nw4r_ut_text_writer_base_char_calc_line_rect_impl(object, base, cursor_slot.as_mut_ptr(), remaining));
+        crate::platform::call4(
+            0x8022_F350,
+            object as u32,
+            base as u32,
+            cursor_slot.as_mut_ptr() as u32,
+            remaining,
+        );
         let cursor = *cursor_slot;
 
-        platform::write_f32(out, keep_le(platform::read_f32(out), platform::read_f32(base)));
-        crate::game::layouts::RecNw4rUtTextWriterBaseCharCalcStringRectImplOut::at(out as usize).set_unk_4(
-            keep_le(crate::game::layouts::RecNw4rUtTextWriterBaseCharCalcStringRectImplOut::at(out as usize).unk_4(), crate::game::layouts::RecNw4rUtTextWriterBaseCharCalcStringRectImplBase::at(base as usize).unk_4()),
+        platform::write_f32(
+            out,
+            keep_le(platform::read_f32(out), platform::read_f32(base)),
         );
-        crate::game::layouts::RecNw4rUtTextWriterBaseCharCalcStringRectImplOut::at(out as usize).set_unk_8(
-            keep_ge(crate::game::layouts::RecNw4rUtTextWriterBaseCharCalcStringRectImplOut::at(out as usize).unk_8(), crate::game::layouts::RecNw4rUtTextWriterBaseCharCalcStringRectImplBase::at(base as usize).unk_8()),
-        );
-        crate::game::layouts::RecNw4rUtTextWriterBaseCharCalcStringRectImplOut::at(out as usize).set_unk_c(
-            keep_ge(crate::game::layouts::RecNw4rUtTextWriterBaseCharCalcStringRectImplOut::at(out as usize).unk_c(), crate::game::layouts::RecNw4rUtTextWriterBaseCharCalcStringRectImplBase::at(base as usize).unk_c()),
-        );
+        crate::game::layouts::RecNw4rUtTextWriterBaseCharCalcStringRectImplOut::at(out as usize)
+            .set_unk_4(keep_le(
+                crate::game::layouts::RecNw4rUtTextWriterBaseCharCalcStringRectImplOut::at(
+                    out as usize,
+                )
+                .unk_4(),
+                crate::game::layouts::RecNw4rUtTextWriterBaseCharCalcStringRectImplBase::at(
+                    base as usize,
+                )
+                .unk_4(),
+            ));
+        crate::game::layouts::RecNw4rUtTextWriterBaseCharCalcStringRectImplOut::at(out as usize)
+            .set_unk_8(keep_ge(
+                crate::game::layouts::RecNw4rUtTextWriterBaseCharCalcStringRectImplOut::at(
+                    out as usize,
+                )
+                .unk_8(),
+                crate::game::layouts::RecNw4rUtTextWriterBaseCharCalcStringRectImplBase::at(
+                    base as usize,
+                )
+                .unk_8(),
+            ));
+        crate::game::layouts::RecNw4rUtTextWriterBaseCharCalcStringRectImplOut::at(out as usize)
+            .set_unk_c(keep_ge(
+                crate::game::layouts::RecNw4rUtTextWriterBaseCharCalcStringRectImplOut::at(
+                    out as usize,
+                )
+                .unk_c(),
+                crate::game::layouts::RecNw4rUtTextWriterBaseCharCalcStringRectImplBase::at(
+                    base as usize,
+                )
+                .unk_c(),
+            ));
 
         // observed: `while (0 < (param_3 + param_4) - local_38[0]);`
         if end.wrapping_sub(cursor) as i32 <= 0 {
@@ -52764,16 +52818,6 @@ pub unsafe fn nw4r_ut_text_writer_base_char_print_impl(
     // finish path. The difference is rounded to f32 first.
     let y_delta = ((saved_pen_y - sdk_text_writer_base.unk_30() as f64) as f32) as f64;
 
-    // observed: the 16-byte decode record is seeded from the inner object.
-    let mut record = crate::platform::GuestLocal::at_frame_unwritten(0x48, [0u32; 4]);
-    platform::call2(
-        0x8022_f910,
-        record.as_mut_ptr() as u32,
-        sdk_text_writer_base.unk_48() as u32,
-    );
-    record[0] = buffer;
-    let start = buffer;
-
     // observed: `local_224` is the five-word `{object, cursor, pen_x, pen_y,
     // first_pass}` context handed to the draw slot; the slot may advance its
     // second word.
@@ -52788,6 +52832,15 @@ pub unsafe fn nw4r_ut_text_writer_base_char_print_impl(
         pair.as_mut_ptr() as usize
     )
     .set_unk_c(*pen_y);
+    // observed: the 16-byte decode record is seeded from the inner object.
+    let mut record = crate::platform::GuestLocal::at_frame_unwritten(0x48, [0u32; 4]);
+    platform::call2(
+        0x8022_f910,
+        record.as_mut_ptr() as u32,
+        sdk_text_writer_base.unk_48() as u32,
+    );
+    record[0] = buffer;
+    let start = buffer;
     let mut code = interface_call_desc(
         Descriptor::new(record.as_ptr().add(1) as usize),
         record.as_mut_ptr() as u32,
@@ -52918,7 +52971,7 @@ pub unsafe fn nw4r_ut_text_writer_base_char_print_impl(
                 } else {
                     // 0x8022FFFC: `fcmpo f25,f1` + `bge` keeps the measure.
                     let span = sdk_text_writer_base.unk_2c() - pair_x(&pair);
-                    if !(measured >= span as f64) {
+                    if measured < span as f64 {
                         measured = span as f64;
                     }
                     sdk_text_writer_base.set_unk_2c(pair_x(&pair));
@@ -53027,7 +53080,7 @@ pub unsafe fn nw4r_ut_text_writer_base_char_print_impl(
     // observed: LAB_80230198. The reported width is at least the pen travel.
     let travel = (sdk_text_writer_base.unk_2c() - pair_x(&pair)) as f64;
     // 0x802301A4: `fcmpo f25,f23` + `bge` keeps the measure.
-    if !(measured >= travel) {
+    if measured < travel {
         measured = travel;
     }
 
