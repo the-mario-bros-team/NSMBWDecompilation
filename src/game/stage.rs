@@ -35037,7 +35037,7 @@ pub unsafe fn element_apply_placement_record_rederive_ground(this: usize, record
     let previous = hana_big_body.ground_flag();
     hana_big_body.set_ground_flag_prev(previous);
 
-    let mut height = crate::platform::GuestLocal::new(read_f32(B278_F_ZERO));
+    let mut height = crate::platform::GuestLocal::at_frame(8, read_f32(B278_F_ZERO));
     let probe_x = hana_big_body.pos();
     let probe_y = read_f32(B278_F_PROBE_20) + hana_big_body.pos_y();
     let side = SOwnerActorBytesS::at(hana_big_body.owner() as usize).unk_38f() as u32;
@@ -35059,25 +35059,22 @@ pub unsafe fn element_apply_placement_record_rederive_ground(this: usize, record
     if hana_big_body.ground_flag() != hana_big_body.ground_flag_prev()
         && *height < read_f32(B278_F_ZERO)
     {
-        let position = crate::platform::GuestLocal::new([
-            hana_big_body.pos(),
-            *height,
-            read_f32(B278_F_FAR_Z2),
-        ]);
-        let motion = crate::platform::GuestLocal::new([
-            read_f32(B278_F_ONE),
-            read_f32(B278_F_ONE),
-            read_f32(B278_F_ONE),
-        ]);
+        let position = crate::platform::GuestLocal::at_frame(
+            0x40,
+            [hana_big_body.pos(), *height, read_f32(B278_F_FAR_Z2)],
+        );
+        let motion = crate::platform::GuestLocal::at_frame(0x28, [read_f32(B278_F_ONE); 3]);
         let side = SOwnerActorBytesS::at(hana_big_body.owner() as usize).unk_38f() as u32;
-        stage_block_spawn_motion(
+        platform::call5(
+            0x8009_29F0,
             read_u32(W23_G_STAGE_BLOCK_ROOT),
-            position.as_ptr() as usize,
+            position.as_ptr() as u32,
             (side << 16) | 6,
             u32::MAX,
-            motion.as_ptr() as usize,
+            motion.as_ptr() as u32,
         );
-        let mut converted = crate::platform::GuestLocal::new([0f32; 4]);
+        let manager = read_u32(W23_G_EFFECT_MANAGER);
+        let mut converted = crate::platform::GuestLocal::at_frame_unwritten(0x10, [0f32; 4]);
         platform::call2(
             0x8006_A4B0,
             converted.as_mut_ptr() as u32,
@@ -35085,17 +35082,13 @@ pub unsafe fn element_apply_placement_record_rederive_ground(this: usize, record
         );
         platform::call4(
             B278_FUN_80198C30,
-            read_u32(W23_G_EFFECT_MANAGER),
+            manager,
             0x283,
             converted.as_mut_ptr() as u32,
             0,
         );
-        d_bg_set_water_in_wave(
-            hana_big_body.pos() as f64,
-            *height as f64,
-            read_u32(G_CAMERA_OWNER) as usize,
-            6,
-        );
+        let wave = platform::guest_fn!(0x8007_8410, fn(f32, f32, u32, u32));
+        wave(hana_big_body.pos(), *height, read_u32(G_CAMERA_OWNER), 6);
     }
     1
 }
