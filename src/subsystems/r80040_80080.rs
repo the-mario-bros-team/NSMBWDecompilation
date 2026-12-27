@@ -682,11 +682,14 @@ pub unsafe fn run_track_records_80062920(this: u32) {
     let t = this as usize;
     let t_view = Obj80062920::at(t);
     if t_view.unk_3d8() != 0 {
-        let mut record = t_view.track_begin() as usize;
-        let end = t_view.track_end() as usize;
-        while record < end {
+        let mut record = t_view.track_begin() as u32;
+        let end = t_view.track_end() as u32;
+        loop {
             platform::call1(0x8007_FDA0, record as u32);
-            record += 0xE4;
+            record = record.wrapping_add(0xE4);
+            if record >= end {
+                break;
+            }
         }
     }
 }
@@ -2135,7 +2138,7 @@ pub unsafe fn normalize_xy_to_dims_8006a570(out: u32, src: u32) {
     let out_view = Obj8006a570Out::at(out as usize);
     let src_view = Obj8006a570Src::at(src as usize);
     let dims = read_u32(crate::boot::entry::SDA1_BASE - 0x5200) as usize;
-    let dims_view = Obj8006A570::at(dims);
+    let dims_view = Obj8006A570::at(platform::read_u32(dims) as usize);
     let width = dims_view.unk_4() as f32;
     let height = dims_view.unk_6() as f32;
     let x = src_view.unk_0();
@@ -2143,8 +2146,8 @@ pub unsafe fn normalize_xy_to_dims_8006a570(out: u32, src: u32) {
     // `fmuls` (single) by the `2.0f` loaded from `r2-0x7480`, then `fdivs`.
     let two_x = platform::fmuls(2.0, x as f64) as f32;
     let two_y = platform::fmuls(2.0, y as f64) as f32;
-    out_view.set_unk_0(two_x / width);
     out_view.set_unk_4(two_y / height);
+    out_view.set_unk_0(two_x / width);
 }
 
 /// Empty leaf surrounded by zero words.

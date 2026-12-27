@@ -1233,7 +1233,7 @@ pub unsafe fn return_11_801fc2f4() -> u32 {
 /// role is inferred from the `0x803D1814` block being the boot settings area.
 pub unsafe fn stage_block_fields_801fc444(this: usize) {
     let obj801fc444 = Obj801fc444::at(this);
-    if obj801fc444.unk_c() != 0 {
+    if obj801fc444.unk_c() == 0 {
         platform::call1(0x801F_A88C, 0x803D_1868u32);
         return;
     }

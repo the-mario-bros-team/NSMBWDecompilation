@@ -14341,7 +14341,7 @@ pub unsafe fn init_stream_view_8026e000(
     if stream == 0 {
         return 0;
     }
-    if index >= 0x20 {
+    if index < 0x20 {
         return 0;
     }
     if object == 0 {
@@ -15206,16 +15206,17 @@ pub unsafe fn clamp_position_to_range_8026fe40(this: usize, position: u32, mode:
         0 => pos = pos.wrapping_add(obj8026f980_child.range_min()),
         1 => pos = pos.wrapping_add(obj8026f980_child.unk_18()),
         2 => {
-            pos = obj8026f980_child.range_min()
+            pos = obj8026f980_child
+                .range_min()
                 .wrapping_add(obj8026f980_child.range_size())
                 .wrapping_sub(pos)
         }
         _ => return,
     }
     let lower = obj8026f980_child.range_min();
-    if pos >= lower {
+    if (pos as i32) >= lower as i32 {
         let upper = lower.wrapping_add(obj8026f980_child.range_size());
-        if pos > upper {
+        if (pos as i32) > upper as i32 {
             pos = upper;
         }
     } else {

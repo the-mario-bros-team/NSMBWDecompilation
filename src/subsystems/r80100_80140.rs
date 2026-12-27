@@ -590,9 +590,9 @@ pub unsafe fn advance_indexed_timer_80102ca0(this: u32) -> u32 {
     if finished != 0 {
         return 1;
     }
-    if platform::call1(0x8006_A1C0, 0) & 0xFF != 0 {
+    if platform::call1(0x8006_A1C0, this) & 0xFF != 0 {
         let delay = obj80102ca0.delay();
-        if delay > 0 {
+        if delay as i32 > 0 {
             obj80102ca0.set_delay(delay - 1);
         }
         if obj80102ca0.delay() == 0 {

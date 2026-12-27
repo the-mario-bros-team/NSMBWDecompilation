@@ -7540,7 +7540,7 @@ pub unsafe fn game_display_execute_state_proc_goal_end(this: usize) {
     let obj80158e10 = Obj80158e10::at(this);
     let current = obj80158e10.unk_400();
     let limit = obj80158e10.unk_408();
-    if current < limit {
+    if (current as i32) < limit as i32 {
         obj80158e10.set_unk_400(current.wrapping_add(1));
     } else {
         obj80158e10.set_unk_444(0);

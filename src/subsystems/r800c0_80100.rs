@@ -3843,8 +3843,8 @@ pub unsafe fn update_node_list_if_heap_changed_800e8d30(this: u32) {
         let base = obj800e8d30.unk_1c();
         let count = obj800e8d30.unk_20();
         let mut node = obj800e8d30.unk_24();
-        let end = base.wrapping_add(count);
-        let mut index = 0u32;
+        let end = base.wrapping_add(count) as i32;
+        let mut index = 0i32;
         while index < end {
             let vtable = read_u32(node.wrapping_add(4) as usize) as usize;
             let slot = read_u32(vtable + 0x10) as usize;
@@ -4632,7 +4632,7 @@ pub unsafe fn alloc_list_node_800d03a0(_this: u32, vector: u32, kind: u32, mode:
 /// helper rather than guessed.
 pub unsafe fn dispatch_indexed_member_pointer_unless_warning_800d0a70(this: u32) {
     let obj800d0a70 = Obj800d0a70::at(this as usize);
-    if platform::call1(0x800B_3B20, 0) != 0 {
+    if platform::call1(0x800B_3B20, this) != 0 {
         return;
     }
     let mut flags = obj800d0a70.flags();
@@ -4645,12 +4645,8 @@ pub unsafe fn dispatch_indexed_member_pointer_unless_warning_800d0a70(this: u32)
     let index = obj800d0a70.descriptor_index();
     let entry = 0x802F_1198u32.wrapping_add(index.wrapping_mul(12));
     let entry_view = Obj800d0a70Entry::at(entry as usize);
-    let words = [
-        entry_view.unk_0(),
-        entry_view.unk_4(),
-        entry_view.unk_8(),
-    ];
-    if words.iter().all(|&word| word != 0) {
+    let words = [entry_view.unk_0(), entry_view.unk_4(), entry_view.unk_8()];
+    if words.iter().any(|&word| word != 0) {
         let descriptor = platform::GuestLocal::at_frame(0x08, words);
         let _ = crate::runtime::cpp::ptmf_scall(
             this as usize,
@@ -5146,19 +5142,12 @@ pub unsafe fn compute_screen_bounds_800f9fc0(low: u32, high: u32, t: f32) {
     let low_view = Obj800f9fc0Low::at(low as usize);
     let constant = platform::read_f32(0x8042_D014);
     let shared = constant - t;
-    let info = read_u32(read_u32(0x8042_A480) as usize) as usize;
-    let info_view = Obj800f9d30::at(info);
-    let bias = f64::from_bits(0x4330_0000_0000_0000);
-
-    let raw1 = info_view.unk_4() as u32;
-    let v1 = (f64::from_bits(0x4330_0000_0000_0000 | raw1 as u64) - bias) as f32;
-    low_view.set_unk_0(shared * v1);
-    high_view.set_unk_0(t * v1);
-
-    let raw2 = info_view.unk_6() as u32;
-    let v2 = (f64::from_bits(0x4330_0000_0000_0000 | raw2 as u64) - bias) as f32;
-    low_view.set_unk_4(shared * v2);
-    high_view.set_unk_4(t * v2);
+    let info =
+        || Obj800f9d30::at(platform::read_u32(platform::read_u32(0x8042_A480) as usize) as usize);
+    low_view.set_unk_0(shared * info().unk_4() as f32);
+    high_view.set_unk_0(t * info().unk_4() as f32);
+    low_view.set_unk_4(shared * info().unk_6() as f32);
+    high_view.set_unk_4(t * info().unk_6() as f32);
 }
 
 /// Maps a control/panel kind to a slot index and writes a byte flag to `out`.
@@ -8488,20 +8477,17 @@ pub unsafe fn init_rail_follower_800d9130(
     let slot = if count as u32 > arg8 { arg8 } else { 0 };
     let half_base = Obj800d0030::at(record as usize).unk_3c();
     let entry_offset = ((entry_view.unk_2() as u32) << 4) & 0xFFFF_FFF0;
-    let half = half_base + entry_offset;
+    let half = half_base.wrapping_add(entry_offset);
     let half_view = Obj800d9130Half::at(half as usize);
     let slot_offset = (slot << 4) & 0x000F_FFF0;
-    let pair = half + slot_offset;
+    let pair = half.wrapping_add(slot_offset);
     let pair_view = Obj800d9130Pair::at(pair as usize);
     base_view.set_count(count);
     base_view.set_unk_10(arg5);
-    write_f32(
-        arg5 as usize,
-        (pair_view.unk_0() as i16) as f32,
-    );
+    write_f32(arg5 as usize, (pair_view.unk_0() as i16) as f32);
     write_f32(
         arg5 as usize + 0x4,
-        -((pair_view.unk_2() as i16) as f32),
+        -(pair_view.unk_2() as i16 as i32) as f32,
     );
     base_view.set_unk_14(arg6);
     base_view.set_unk_18(arg7);
@@ -8562,7 +8548,7 @@ pub unsafe fn check_pause_menu_request_800d1260(this: u32) {
     let base = this as usize;
     let base_view = Obj800d0fe0::at(base);
     let first = crate::platform::guest_fn!(0x800D_0B50usize, fn() -> u32)();
-    if first == 0 {
+    if first != 0 {
         return;
     }
     if base_view.unk_1d() != 0 {
@@ -8620,8 +8606,7 @@ pub unsafe fn check_pause_menu_request_800d1260(this: u32) {
         }
         let mut run_transition = platform::call1(0x8005_F880, 0) != 0;
         if run_transition {
-            run_transition =
-                platform::call2(0x800B_63A0, slots_view.unk_4(), 0x10) != 0;
+            run_transition = platform::call2(0x800B_63A0, slots_view.unk_4(), 0x10) != 0;
         }
         if run_transition {
             if read_u32(0x8042_A204) == 1 {
@@ -8639,10 +8624,9 @@ pub unsafe fn check_pause_menu_request_800d1260(this: u32) {
     }
     let mut i = 0u32;
     while i < 4 {
-        let slot_object = Obj800d1260Slots::at(slots as usize).unk_4_by_4(i as usize);
-        let slot_object_view = Obj800d1260SlotObject::at(slot_object as usize);
         if platform::call1(0x8005_F900, i) != 0
-            && slot_object_view.unk_1c() & 0x10 != 0
+            && Obj800d1260SlotObject::at(slots_view.unk_4_by_4(i as usize) as usize).unk_1c() & 0x10
+                != 0
             && platform::call1(0x8005_F880, i) != 0
         {
             platform::call2(0x800D_11F0, this, i);
@@ -8650,10 +8634,12 @@ pub unsafe fn check_pause_menu_request_800d1260(this: u32) {
         i += 1;
     }
     if read_u8(0x8042_9FE1) != 0 && read_u8(0x8042_9FE0) != 0 {
-        let rows = read_u32(0x8042_A028);
         let mut j = 0u32;
         while j < 4 {
-            platform::call1(0x800D_C9A0, Obj800d1260Rows::at(rows as usize).unk_4_by_4(j as usize));
+            platform::call1(
+                0x800D_C9A0,
+                Obj800d1260Rows::at(read_u32(0x8042_A028) as usize).unk_4_by_4(j as usize),
+            );
             j += 1;
         }
     }
@@ -10732,7 +10718,7 @@ pub unsafe fn adjust_yoshi_joint_matrix_800ff320(this: u32, mode: u32, matrix_pt
         let second_speed = Obj800ff230Holder::at(record as usize).second_speed();
         if second_speed > 0.0 {
             let second = (-5000.0f32 * second_speed) as i32;
-            if (value as i16 as i32) <= (second as i16 as i32) {
+            if (value as i16 as i32) > (second as i16 as i32) {
                 value = second;
             }
             translation[0] = 3.0f32 * second_speed;
@@ -10744,17 +10730,10 @@ pub unsafe fn adjust_yoshi_joint_matrix_800ff320(this: u32, mode: u32, matrix_pt
 
         let halfwords = platform::GuestLocal::at_frame_unwritten(0x08, [0u8; 12]);
         let half_at = halfwords.as_mut_ptr() as u32;
-        let half_at_view = Obj800ff320HalfAt::at(half_at as usize);
-        half_at_view.set_unk_8(value as u16);
-        half_at_view.set_unk_c(0);
-        half_at_view.set_unk_10(0);
-        platform::call4(
-            0x8016_EF50,
-            matrix_at,
-            half_at + 0x10,
-            half_at + 0x0C,
-            half_at + 0x08,
-        );
+        platform::write_u16(half_at as usize, value as u16);
+        platform::write_u16(half_at as usize + 4, 0);
+        platform::write_u16(half_at as usize + 8, 0);
+        platform::call4(0x8016_EF50, matrix_at, half_at + 8, half_at + 4, half_at);
 
         let transform = platform::GuestLocal::at_frame_unwritten(0x60, [0u32; 12]);
         let transform_at = transform.as_mut_ptr() as u32;
@@ -10789,7 +10768,7 @@ pub unsafe fn adjust_yoshi_joint_matrix_800ff320(this: u32, mode: u32, matrix_pt
         platform::call3(0x801C_0540, matrix_at, scale_at, matrix_at);
         platform::call2(0x801C_0500, matrix_at, read_u32(matrix_ptr as usize));
         let record = obj800ff320.record();
-        platform::call3(0x800F_F6A0, record, 17, matrix_at);
+        platform::call3(0x800F_F6A0, record, 0x17, matrix_at);
     }
 }
 
@@ -13234,23 +13213,15 @@ pub unsafe fn init_record_cursor_for_current_index_800d0010(this: u32, a: u32, b
 /// unknown.
 pub unsafe fn marshal_object_to_save_800e0c20(source: usize) -> u32 {
     let source_view = Obj800e0c20Source::at(source);
-    // observed: 0x3FE0-byte dynamic frame; the marshal fills its first 0x6A0
-    // bytes (the trailing 0x3940 bytes stay uninitialised in the original).
-    let buffer = crate::platform::GuestLocal::new([0u8; 0x3FE0]);
-    platform::call3(
-        0x8000_4364, // memcpy
-        buffer.as_mut_ptr() as u32,
-        (source + 0x20) as u32,
-        0x6A0,
-    );
-    // observed: `bl 0x800CFBB0` with `r3` still the incoming object; the callee
-    // ignores it and returns the save-image base `0x8035DCC0`.
     let image = platform::call1(0x800C_FBB0, source as u32) as usize;
+    let buffer = crate::platform::GuestLocal::at_frame_unwritten(0x20, [0u8; 0x3FA0]);
+    let dest = buffer.as_mut_ptr() as usize;
+    platform::call3(0x8000_4364, dest as u32, image as u32, 0x3FA0);
+    for off in (0..0x6a0).step_by(4) {
+        platform::write_u32(dest + off, platform::read_u32(source + 0x20 + off));
+    }
     let image_view = Obj800e0c20Image::at(image);
-    platform::write_u8(
-        buffer.as_mut_ptr() as usize + 6,
-        image_view.unk_6(),
-    );
+    platform::write_u8(buffer.as_mut_ptr() as usize + 6, image_view.unk_6());
     let result = platform::call2(
         0x800C_F080,
         platform::read_u32(0x8042_9FB8),
@@ -14401,24 +14372,24 @@ pub unsafe fn attach_to_range_list_800d1dc0(this: usize, other: usize, wide: u32
     let point = other_view.unk_28() as usize;
     let point_view = Obj800d1dc0::at(point);
     let dx = (object_view.unk_ac() - point_view.unk_0()).abs();
-    if dx > limit {
+    if !(dx <= limit) {
         return crate::platform::call3(0x800D_19E0, this as u32, other as u32, wide);
     }
 
     let point_y = point_view.unk_4();
     let span = object_view.unk_b0();
-    if span < point_y - 4.0 || span > point_y + 4.0 {
+    if !(span >= point_y - 4.0 && span <= point_y + 4.0) {
         return crate::platform::call3(0x800D_19E0, this as u32, other as u32, wide);
     }
 
     let scale = object_view.radius_y();
-    let threshold = crate::platform::fmuls(3.0, scale as f64);
+    let threshold = crate::platform::fmuls(2.0, scale as f64);
     obj800d16f0.set_unk_1c(threshold);
     let mut height = other_view.unk_14();
     if (other_view.unk_23() & 1) == 0 {
         height = crate::platform::fadds(height as f64, scale as f64);
     }
-    if threshold > height {
+    if !(threshold <= height) {
         return crate::platform::call3(0x800D_19E0, this as u32, other as u32, wide);
     }
 
