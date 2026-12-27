@@ -321,7 +321,7 @@ mod tests {
         let mut data = vec![0; crate::save::SIZE];
         data[..5].copy_from_slice(b"SMNE\x0e");
         data[0x69c..0x6a0].copy_from_slice(&0xbfb4_b64au32.to_be_bytes());
-        for block in data[0x6a0..].chunks_exact_mut(0x980) {
+        for block in data[0x6a0..].as_chunks_mut::<0x980>().0 {
             block[0] = 14;
             block[0x97c..].copy_from_slice(&0x58a0_e274u32.to_be_bytes());
         }

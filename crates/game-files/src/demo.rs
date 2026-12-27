@@ -17,7 +17,12 @@ pub fn parse(data: &[u8]) -> Result<Vec<Record>, Error> {
     if data.len() != RECORDS * WORDS * 4 {
         return Err(Error(format!("demo table of {} bytes", data.len())));
     }
-    Ok(data.chunks_exact(WORDS * 4).map(|r| std::array::from_fn(|i| be32(r, i * 4))).collect())
+    Ok(data
+        .as_chunks::<{ WORDS * 4 }>()
+        .0
+        .iter()
+        .map(|r| std::array::from_fn(|i| be32(r, i * 4)))
+        .collect())
 }
 
 #[cfg(test)]

@@ -108,6 +108,12 @@ fn install(staged: &Path, folder: &Path, rels: &[PathBuf]) -> Result<(), String>
     };
     for rel in rels {
         let (from, to) = (staged.join(rel), folder.join(rel));
+        // Never move an installed directory (including its user data) aside
+        // to make room for a file, or install a staged directory as a file.
+        if !from.is_file() || to.is_dir() {
+            undo(&done);
+            return Err(format!("invalid update file: {}", rel.display()));
+        }
         if let Some(parent) = to.parent() {
             if let Err(e) = std::fs::create_dir_all(parent) {
                 undo(&done);
@@ -388,6 +394,7 @@ pub fn hex(bytes: &[u8]) -> String {
 
 #[cfg(test)]
 mod tests {
+    mod recovery;
     use super::*;
 
     /// A zip with "top/a.txt" stored, "top/sub/b.txt" deflated and a folder.

@@ -160,19 +160,26 @@ pub fn parse_collision(data: &[u8]) -> Result<Vec<Collision>, Error> {
         return Err(Error(format!("collision file of {} bytes", data.len())));
     }
     Ok(data
-        .chunks_exact(COLLISION_SIZE)
-        .map(|r| Collision { flags: be32(r, 0), unk_4: array(r, 4) })
+        .as_chunks::<COLLISION_SIZE>()
+        .0
+        .iter()
+        .map(|r| Collision {
+            flags: be32(r, 0),
+            unk_4: array(r, 4),
+        })
         .collect())
 }
 
 /// Objects from the header file (4 bytes each: offset into the data, width,
 /// height) and the data file.
 pub fn parse_objects(header: &[u8], data: &[u8]) -> Result<Vec<Object>, Error> {
-    if header.len() % HEADER_SIZE != 0 {
+    if !header.len().is_multiple_of(HEADER_SIZE) {
         return Err(Error(format!("object header of {} bytes", header.len())));
     }
     header
-        .chunks_exact(HEADER_SIZE)
+        .as_chunks::<HEADER_SIZE>()
+        .0
+        .iter()
         .enumerate()
         .map(|(i, record)| {
             let rows = parse_rows(data, usize::from(be16(record, 0)))
@@ -218,7 +225,7 @@ impl Animation {
 
     /// One frame as a 32x32 RGBA8 image, border included.
     pub fn frame_rgba(&self, frame: usize) -> Option<Vec<u8>> {
-        let data = self.frames.chunks_exact(FRAME_SIZE).nth(frame)?;
+        let data = self.frames.as_chunks::<FRAME_SIZE>().0.get(frame)?;
         Some(decode(CELL_PIXELS, CELL_PIXELS, data))
     }
 }

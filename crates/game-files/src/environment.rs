@@ -198,7 +198,9 @@ fn texture(record: &RawRecord) -> Result<Texture, Error> {
         unk_12: array(b, 10),
         unk_34: array(b, 0x2c),
         stages: b[0x40..]
-            .chunks_exact(8)
+            .as_chunks::<8>()
+            .0
+            .iter()
             .map(|s| Stage {
                 intensity: float(s, 0),
                 gradient: s[4],

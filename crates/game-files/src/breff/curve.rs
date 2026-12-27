@@ -341,7 +341,12 @@ impl Curve {
                         unk_1: info[1],
                         unk_2: info[2],
                         unk_3: info[3],
-                        words: infos[4..].chunks_exact(4).map(|w| be32(w, 0)).collect(),
+                        words: infos[4..]
+                            .as_chunks::<4>()
+                            .0
+                            .iter()
+                            .map(|w| be32(w, 0))
+                            .collect(),
                     };
                     infos = &[];
                     CurveData::Field { field, curve: floats()? }

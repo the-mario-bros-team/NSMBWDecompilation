@@ -125,7 +125,7 @@ fn save_bytes() -> Vec<u8> {
     let mut bytes = vec![0; crate::save::SIZE];
     bytes[..5].copy_from_slice(b"SMNE\x0e");
     bytes[0x69c..0x6a0].copy_from_slice(&0xbfb4_b64au32.to_be_bytes());
-    for slot in bytes[0x6a0..].chunks_exact_mut(0x980) {
+    for slot in bytes[0x6a0..].as_chunks_mut::<0x980>().0 {
         slot[0] = 14;
         slot[0x97c..].copy_from_slice(&0x58a0_e274u32.to_be_bytes());
     }

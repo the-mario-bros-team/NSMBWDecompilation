@@ -407,13 +407,10 @@ pub fn op31(cpu: &mut Cpu, mem: &mut Mem, w: u32) -> R {
                 let (r, _, o) = add3(a, b, 0);
                 (r, None, o)
             }
-            459 => {
-                if b == 0 {
-                    (0, None, true)
-                } else {
-                    (a / b, None, false)
-                }
-            }
+            459 => match a.checked_div(b) {
+                Some(value) => (value, None, false),
+                None => (0, None, true),
+            },
             _ => {
                 let (sa, sb) = (a as i32, b as i32);
                 if sb == 0 || (sa == i32::MIN && sb == -1) {

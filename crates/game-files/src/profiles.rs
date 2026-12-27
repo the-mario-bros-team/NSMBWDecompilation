@@ -94,7 +94,7 @@ impl Profiles {
             .get(..PROFILE_COUNT * 4)
             .ok_or_else(|| Error("short profile pointer table".into()))?;
         let mut names = Vec::with_capacity(PROFILE_COUNT);
-        for (id, ptr) in pointers.chunks_exact(4).enumerate() {
+        for (id, ptr) in pointers.as_chunks::<4>().0.iter().enumerate() {
             let bytes = section_tail(dol, be32(ptr, 0))?;
             let len = bytes
                 .iter()
@@ -112,7 +112,7 @@ impl Profiles {
             .get(..SPRITE_COUNT * ROW_SIZE)
             .ok_or_else(|| Error("short sprite table".into()))?;
         let mut sprites = Vec::with_capacity(SPRITE_COUNT);
-        for (kind, row) in rows.chunks_exact(ROW_SIZE).enumerate() {
+        for (kind, row) in rows.as_chunks::<ROW_SIZE>().0.iter().enumerate() {
             let profile = ProfileId(be16(row, 0));
             let signed = |at| be32(row, at) as i32;
             let half_size = [signed(20), signed(24)];

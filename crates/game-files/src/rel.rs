@@ -98,7 +98,9 @@ impl Rel {
             return Err(bad(format_args!("{count} sections")));
         }
         let sections = slice(file, word(0x10) as usize, count * 8)?
-            .chunks_exact(8)
+            .as_chunks::<8>()
+            .0
+            .iter()
             .map(|entry| {
                 let (raw, size) = (be32(entry, 0), be32(entry, 4));
                 let at = (raw & !1) as usize;
@@ -112,7 +114,9 @@ impl Rel {
             return Err(bad("import table is not whole entries"));
         }
         let imports = slice(file, imports_at, imports_size)?
-            .chunks_exact(8)
+            .as_chunks::<8>()
+            .0
+            .iter()
             .map(|entry| {
                 Ok(Import {
                     module: be32(entry, 0),

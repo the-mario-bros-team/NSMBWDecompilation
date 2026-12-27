@@ -29,10 +29,10 @@ impl Line {
 
 /// The lines in order; `None` is a blank one.
 pub fn parse(data: &[u8]) -> Result<Vec<Option<Line>>, Error> {
-    if data.len() % 4 != 0 || data.is_empty() {
+    if !data.len().is_multiple_of(4) || data.is_empty() {
         return Err(Error(format!("staff roll of {} bytes", data.len())));
     }
-    let mut words = data.chunks_exact(4).map(|w| be32(w, 0));
+    let mut words = data.as_chunks::<4>().0.iter().map(|w| be32(w, 0));
     let count = words.next().unwrap_or(0);
     let cut = || Error("staff roll is cut short".into());
     let mut lines = Vec::new();
