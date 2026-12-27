@@ -26291,14 +26291,21 @@ pub unsafe fn nw4r_ef_cross_check_cube(
 /// `from`, `to`, `out` readable/writable for three `f32` each.
 #[inline]
 unsafe fn segment_lerp(from: usize, to: usize, t: f32, out: usize) {
+    // observed: all six components are loaded (`psq_l`) before the x/y pair is
+    // stored, so an `out` overlapping `to` still reads the old z.
     let x = Nw4rMathVEC3::at(from).unk_0();
     let y = Nw4rMathVEC3::at(from).unk_4();
     let z = Nw4rMathVEC3::at(from).unk_8();
+    let (tx, ty, tz) = (
+        Nw4rMathVEC3::at(to).unk_0(),
+        Nw4rMathVEC3::at(to).unk_4(),
+        Nw4rMathVEC3::at(to).unk_8(),
+    );
     // observed: `ps_sub` (rounded) then the fused `ps_madds0` (one rounding).
     let lerp = |to: f32, from: f32| platform::fmadds((to - from) as f64, t as f64, from as f64);
-    Nw4rMathVEC3::at(out).set_unk_0(lerp(Nw4rMathVEC3::at(to).unk_0(), x));
-    Nw4rMathVEC3::at(out).set_unk_4(lerp(Nw4rMathVEC3::at(to).unk_4(), y));
-    Nw4rMathVEC3::at(out).set_unk_8(lerp(Nw4rMathVEC3::at(to).unk_8(), z));
+    Nw4rMathVEC3::at(out).set_unk_0(lerp(tx, x));
+    Nw4rMathVEC3::at(out).set_unk_4(lerp(ty, y));
+    Nw4rMathVEC3::at(out).set_unk_8(lerp(tz, z));
 }
 
 /// Applies the `state+0x2A` half-space rule to a hit point's `y`.

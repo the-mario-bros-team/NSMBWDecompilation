@@ -392,6 +392,17 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+- **2026-12-27, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 29:** final four, none closed yet.
+  - `GuestCallResult` was not extended: neither "leftover register" lead holds. `0x8017E920` never reads r5
+    (`0x801C4070` writes it first), and `0x801C1160`'s only f6 read is `ps_sum0 f6,f5,f6,f5`, whose `c` operand
+    only feeds `d.ps1`. The checker's liveness (`crates/diff-test/src/image.rs` `registers`) now treats `ps_sum0`'s
+    `c` as unread in slot 0 (exact, not a relaxation: the compared value is slot 0); `diff-test` tests pass.
+  - `0x8028FEA0`: `segment_lerp` now loads all six components before storing (listing order). Still FAIL: the
+    first sample's z differs by 2-3 ulp (`0xBF7FFFFE` vs `0xBF800001`) before the first `0x801C1160` call; the
+    formulas, constants and `fmadds` operand order all match the listing, so the open question is the rounding.
+  - `0x80187710`: the difference is a stack word above the frame (`0x81700114`, 253.0 vs -inf) before call 23, not
+    a register. `0x80079E80`, `0x801769B0`: not changed this round.
+
 - **2026-12-27, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 28:**
   - `diff-test` final five: **`0x802D9670` passes** (output word at `r1+8`; the target reloaded before each store,
     both descriptor halfwords loaded before the `+4` store). Still failing: `0x80079E80` (signed point compare and a
