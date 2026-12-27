@@ -78,6 +78,28 @@ impl ToadHouseVisit {
     }
 }
 
+impl crate::snapshot::State for CourseUnlockGraph {
+    fn write(&self, output: &mut Vec<u8>) {
+        self.edges.write(output);
+    }
+
+    fn read(
+        input: &mut crate::snapshot::Reader<'_>,
+    ) -> Result<Self, crate::snapshot::SnapshotError> {
+        let edges: Vec<UnlockEdge> = Vec::read(input)?;
+        if edges.iter().any(|edge| {
+            [edge.from, edge.to]
+                .into_iter()
+                .any(|id| CourseId::new(id.world, id.course).is_none())
+        }) {
+            return Err(crate::snapshot::SnapshotError::InvalidState(
+                "invalid unlock edge",
+            ));
+        }
+        Ok(Self { edges })
+    }
+}
+
 impl CourseUnlockGraph {
     pub fn add(&mut self, edge: UnlockEdge) {
         if CourseId::new(edge.from.world, edge.from.course).is_some()

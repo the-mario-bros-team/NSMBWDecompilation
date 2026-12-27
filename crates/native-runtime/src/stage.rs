@@ -37,6 +37,17 @@ pub struct StageRuntime {
     camera: Vec3,
 }
 
+crate::snapshot::state_fields!(StageRuntime {
+    file_number,
+    actors,
+    course,
+    object_profiles,
+    object_actors,
+    current_area,
+    camera_target,
+    camera
+});
+
 impl StageRuntime {
     pub fn boot(
         course: StageFile,

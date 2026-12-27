@@ -17,6 +17,30 @@ pub struct SaveSession {
     selected_kind: SlotKind,
 }
 
+impl crate::snapshot::State for SaveSession {
+    fn write(&self, output: &mut Vec<u8>) {
+        self.to_bytes().write(output);
+        self.selected.write(output);
+        (self.selected_kind == SlotKind::Quick).write(output);
+    }
+
+    fn read(
+        input: &mut crate::snapshot::Reader<'_>,
+    ) -> Result<Self, crate::snapshot::SnapshotError> {
+        use crate::snapshot::SnapshotError::InvalidState;
+        let bytes = Vec::<u8>::read(input)?;
+        let selected = usize::read(input)?;
+        let kind = if bool::read(input)? {
+            SlotKind::Quick
+        } else {
+            SlotKind::Regular
+        };
+        let mut save = Self::parse(&bytes).map_err(|_| InvalidState("invalid slot data"))?;
+        save.select(kind, selected).map_err(InvalidState)?;
+        Ok(save)
+    }
+}
+
 impl SaveSession {
     pub fn parse(bytes: &[u8]) -> Result<Self, game_files::Error> {
         let save = Save::parse(bytes)?;
@@ -146,7 +170,7 @@ mod tests {
         bytes[..5].copy_from_slice(b"SMNE\x0e");
         bytes[0x100] = 0x4a;
         seal(&mut bytes[4..HEADER]);
-        for slot in bytes[HEADER..].chunks_exact_mut(SLOT) {
+        for slot in bytes[HEADER..].as_chunks_mut::<SLOT>().0 {
             slot[0] = 14;
             slot[0x500] = 0xb7;
             seal(slot);

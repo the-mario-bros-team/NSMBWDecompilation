@@ -18,6 +18,11 @@ pub struct AudioCueQueue {
     events: Vec<(u64, AudioCue)>,
 }
 
+crate::snapshot::state_fields!(AudioCueQueue {
+    next_sequence,
+    events
+});
+
 impl AudioCueQueue {
     pub fn emit(&mut self, cue: AudioCue) -> u64 {
         self.next_sequence = self.next_sequence.wrapping_add(1);

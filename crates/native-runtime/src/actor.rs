@@ -110,6 +110,8 @@ pub struct ActorRegistry {
     actors: BTreeMap<ActorId, Actor>,
 }
 
+crate::snapshot::state_fields!(ActorRegistry { next_id, actors });
+
 impl ActorRegistry {
     pub fn spawn(
         &mut self,

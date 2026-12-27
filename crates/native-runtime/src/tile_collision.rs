@@ -56,6 +56,32 @@ pub struct CollisionGrid {
     cells: Vec<TileCell>,
 }
 
+impl crate::snapshot::State for CollisionGrid {
+    fn write(&self, output: &mut Vec<u8>) {
+        self.width.write(output);
+        self.height.write(output);
+        self.cells.write(output);
+    }
+
+    fn read(
+        input: &mut crate::snapshot::Reader<'_>,
+    ) -> Result<Self, crate::snapshot::SnapshotError> {
+        let width = usize::read(input)?;
+        let height = usize::read(input)?;
+        let cells = Vec::read(input)?;
+        if width.checked_mul(height) != Some(cells.len()) {
+            return Err(crate::snapshot::SnapshotError::InvalidState(
+                "invalid collision grid dimensions",
+            ));
+        }
+        Ok(Self {
+            width,
+            height,
+            cells,
+        })
+    }
+}
+
 impl CollisionGrid {
     pub fn new(width: usize, height: usize) -> Self {
         Self {

@@ -86,11 +86,9 @@ impl Enemy {
                     self.timer = 120;
                 }
             }
-            EnemyState::Retreating => {
-                if self.timer == 0 {
-                    self.state = EnemyState::Emerging;
-                    self.timer = 60;
-                }
+            EnemyState::Retreating if self.timer == 0 => {
+                self.state = EnemyState::Emerging;
+                self.timer = 60;
             }
             _ => {}
         }

@@ -3,6 +3,7 @@ use crate::{
     actor::Vec3,
     audio_cues::{AudioCue, AudioCueQueue},
     bosses::Boss,
+    campaign::Campaign,
     hud_state::HudState,
     multiplayer::{Multiplayer, MultiplayerMode},
     player::{Input, Player},
@@ -10,6 +11,7 @@ use crate::{
     save_session::{SaveSession, SlotKind},
     stage::StageRuntime,
     tile_collision::CollisionGrid,
+    water_ice::{Environment, Hazard, Spotlight},
     world::{CourseId, CourseUnlockGraph, ProgressEvent},
     yoshi::Yoshi,
 };
@@ -27,6 +29,8 @@ pub struct SessionTick {
     pub tick: u64,
     pub frame: RenderFrame,
     pub phase: SessionPhase,
+    pub hazard_hits: Vec<(usize, Hazard)>,
+    pub spotlights: Vec<Spotlight>,
 }
 pub struct GameSession {
     save: SaveSession,
@@ -45,8 +49,55 @@ pub struct GameSession {
     tick: u64,
     zone_min: Vec3,
     zone_max: Vec3,
+    campaign: Option<Campaign>,
+    environment: Environment,
+    environment_start: u64,
 }
+crate::snapshot::state_fields!(GameSession {
+    save,
+    graph,
+    slot,
+    phase,
+    stage,
+    course,
+    players,
+    multiplayer,
+    yoshi,
+    boss,
+    hud,
+    audio,
+    grid,
+    tick,
+    zone_min,
+    zone_max,
+    campaign,
+    environment,
+    environment_start
+});
+
 impl GameSession {
+    pub(crate) fn validate_snapshot(&self) -> Result<(), crate::snapshot::SnapshotError> {
+        use crate::snapshot::SnapshotError::InvalidState;
+        if self.slot >= 3 {
+            return Err(InvalidState("invalid session save slot"));
+        }
+        if matches!(self.phase, SessionPhase::Stage | SessionPhase::CourseClear)
+            && (self.stage.is_none() || self.course.is_none())
+        {
+            return Err(InvalidState("active stage missing"));
+        }
+        if self.hud.timer_frames >= 60 {
+            return Err(InvalidState("invalid HUD timer frame"));
+        }
+        if let Some(mp) = &self.multiplayer {
+            let (min, max) = (mp.camera.min, mp.camera.max);
+            if !(min.x <= max.x && min.y <= max.y) {
+                return Err(InvalidState("invalid camera bounds"));
+            }
+        }
+        Ok(())
+    }
+
     pub fn new(
         save_bytes: &[u8],
         graph: CourseUnlockGraph,
@@ -67,6 +118,9 @@ impl GameSession {
             audio: AudioCueQueue::default(),
             grid,
             tick: 0,
+            campaign: None,
+            environment: Environment::default(),
+            environment_start: 0,
             zone_min: Vec3 {
                 x: -1000.,
                 y: -500.,
@@ -79,8 +133,40 @@ impl GameSession {
             },
         })
     }
+    pub fn with_campaign(mut self, campaign: Campaign) -> Self {
+        self.campaign = Some(campaign);
+        self
+    }
+    pub fn completion_rank(&self) -> Option<u8> {
+        self.campaign
+            .as_ref()
+            .map(|campaign| campaign.completion_rank(self.save_slot()))
+    }
+    pub fn super_guide_available(&self, course: CourseId) -> bool {
+        self.campaign
+            .as_ref()
+            .is_some_and(|campaign| campaign.super_guide_available(self.save_slot(), course))
+    }
+    pub fn record_death(&mut self) -> Result<bool, &'static str> {
+        if self.phase != SessionPhase::Stage {
+            return Err("death requires an active stage");
+        }
+        let course = self.course.ok_or("course id missing")?;
+        let Some(campaign) = &self.campaign else {
+            return Ok(false);
+        };
+        let slot = self.save.slot_mut(SlotKind::Regular, self.slot)?;
+        campaign.record_death(slot, course)
+    }
+    pub fn set_environment(&mut self, environment: Environment) {
+        self.environment = environment;
+        self.environment_start = self.tick;
+    }
     pub fn phase(&self) -> SessionPhase {
         self.phase
+    }
+    pub fn active_stage(&self) -> Option<&StageRuntime> {
+        self.stage.as_ref()
     }
     pub fn tick_count(&self) -> u64 {
         self.tick
@@ -104,6 +190,9 @@ impl GameSession {
         if !(1..=4).contains(&players) {
             return Err("stage session supports 1..=4 players");
         }
+        if self.campaign.is_some() && !self.can_enter(course)? {
+            return Err("campaign course is locked");
+        }
         self.players = vec![Player::default(); usize::from(players)];
         self.multiplayer = if players > 1 {
             Some(Multiplayer::new(
@@ -118,6 +207,7 @@ impl GameSession {
         self.course = Some(course);
         self.stage = Some(stage);
         self.phase = SessionPhase::Stage;
+        self.set_environment(Environment::default());
         Ok(())
     }
     pub fn attach_yoshi(&mut self, yoshi: Yoshi) {
@@ -135,13 +225,35 @@ impl GameSession {
         if previous_timer > 100 && self.hud.timer_seconds == 100 {
             self.audio.emit(AudioCue::HurryUp);
         }
+        let elapsed = self.tick.wrapping_sub(self.environment_start);
+        let mut hazard_hits = Vec::new();
         for (i, p) in self.players.iter_mut().enumerate() {
-            p.tick(
+            let multiplayer_player = self.multiplayer.as_mut().and_then(|m| m.players.get_mut(i));
+            if multiplayer_player.as_ref().is_some_and(|mp| !mp.alive) {
+                continue;
+            }
+            p.tick_in_environment(
                 inputs.get(i).copied().unwrap_or_default(),
                 &self.grid,
                 &mut self.hud,
                 &mut self.audio,
+                self.environment,
+                elapsed,
             );
+            if let Some(hazard) = self.environment.hazard_at(p.feet(), elapsed) {
+                hazard_hits.push((i, hazard));
+                if let Some(mp) = multiplayer_player {
+                    mp.alive = false;
+                }
+            }
+        }
+        if !hazard_hits.is_empty()
+            && self
+                .multiplayer
+                .as_ref()
+                .is_none_or(|m| m.players.iter().all(|p| !p.alive))
+        {
+            self.game_over();
         }
         if let Some(yoshi) = &mut self.yoshi {
             if inputs.first().is_some_and(|input| input.jump_held) {
@@ -203,6 +315,19 @@ impl GameSession {
             tick: self.tick,
             frame,
             phase: self.phase,
+            hazard_hits,
+            spotlights: self
+                .players
+                .iter()
+                .enumerate()
+                .filter(|(i, _)| {
+                    self.multiplayer
+                        .as_ref()
+                        .and_then(|m| m.players.get(*i))
+                        .is_none_or(|mp| mp.alive)
+                })
+                .filter_map(|(_, p)| self.environment.spotlight(p.position))
+                .collect(),
         })
     }
     pub fn clear_course(
@@ -215,6 +340,14 @@ impl GameSession {
             return Err("course clear requires an active stage");
         }
         let course = self.course.ok_or("course id missing")?;
+        if let Some(campaign) = &self.campaign {
+            let metadata = campaign
+                .course(course)
+                .ok_or("course is outside the campaign")?;
+            if (secret_exit && !metadata.secret_exit) || star_coins & !metadata.star_coins != 0 {
+                return Err("exit or Star Coins are not present in this course");
+            }
+        }
         self.save.record_completion(
             SlotKind::Regular,
             self.slot,
@@ -229,6 +362,9 @@ impl GameSession {
                 award_score: score,
             },
         )?;
+        if let Some(campaign) = &self.campaign {
+            campaign.update_completion(self.save.slot_mut(SlotKind::Regular, self.slot)?);
+        }
         self.save.quick_save(self.slot)?;
         self.phase = SessionPhase::CourseClear;
         self.audio.emit(AudioCue::Goal);
@@ -241,9 +377,13 @@ impl GameSession {
         }
     }
     pub fn game_over(&mut self) {
+        let _ = self.record_death();
         self.phase = SessionPhase::GameOver;
     }
     pub fn can_enter(&self, course: CourseId) -> Result<bool, &'static str> {
+        if let Some(campaign) = &self.campaign {
+            return Ok(campaign.can_enter(self.save_slot(), &self.graph, course));
+        }
         Ok(self
             .save
             .progress(SlotKind::Regular, self.slot, self.graph.clone())?
@@ -283,7 +423,7 @@ mod tests {
         let mut b = vec![0; save::SIZE];
         b[..5].copy_from_slice(b"SMNE\x0e");
         seal(&mut b[4..HEADER]);
-        for s in b[HEADER..].chunks_exact_mut(SLOT) {
+        for s in b[HEADER..].as_chunks_mut::<SLOT>().0 {
             s[0] = 14;
             seal(s);
         }
