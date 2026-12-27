@@ -396,6 +396,8 @@ pub struct Course {
     /// index in the game's table `SUCG` (`0x8042D13C`), the `+4` byte of the
     /// course record that `createReplayPath` takes as its variant.
     pub hint: Option<u8>,
+    /// Play the course's 4-player title-screen attract demo (`Replay/title`).
+    pub title: bool,
 }
 
 /// `dScene_c`'s requested scene (r13 - 0x6F50, a u16): the id waits there
@@ -437,6 +439,12 @@ fn switch_course(sys: &mut System, c: Course) -> Result<(), String> {
         record[4] = variant;
         record[7] |= 1;
         record[8..12].copy_from_slice(&4u32.to_be_bytes());
+    }
+    if c.title {
+        // Kind 2 is `title` (`createReplayPath`'s folder table): plays all four
+        // players' attract-mode recordings `Replay/title/<w>-<l>_1..4.bin`.
+        record[7] |= 1;
+        record[8..12].copy_from_slice(&2u32.to_be_bytes());
     }
     let info = sys.mem.read_u32(INFO.va()).map_err(|_| "dInfo_c")?;
     // As the world map does just before (d_basesNP 0x8079F790).
