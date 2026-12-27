@@ -291,7 +291,8 @@ mod tests {
         for word in [0x3c60_8031u32, 0x3863_a040, 0, 0x1c00_0028] {
             dol.extend_from_slice(&word.to_be_bytes());
         }
-        for (i, row) in dol[ROWS..PTRS].chunks_exact_mut(ROW_SIZE).enumerate() {
+        let (rows, _) = dol[ROWS..PTRS].as_chunks_mut::<ROW_SIZE>();
+        for (i, row) in rows.iter_mut().enumerate() {
             row[..2].copy_from_slice(&(i as u16 + 100).to_be_bytes());
             row[2..4].fill(0xff);
         }
