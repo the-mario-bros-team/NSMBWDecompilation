@@ -1517,7 +1517,8 @@ pub unsafe fn trkpost_event(event: usize) -> u32 {
         slot_addr_view.set_unk_4(platform::read_u32(EVENT_SEQ));
         let seq_next = platform::read_u32(EVENT_SEQ).wrapping_add(1);
         platform::write_u32(EVENT_SEQ, seq_next);
-        if (seq_next as i32) < 0x100 {
+        // observed 0x802E9B8C: `cmplwi r0,0x100` - unsigned.
+        if seq_next < 0x100 {
             platform::write_u32(EVENT_SEQ, 0x100);
         }
         let count_next = platform::read_i32(EVENT_COUNT).wrapping_add(1);
@@ -3878,7 +3879,9 @@ pub unsafe fn trkappend_buffer_ui8(buf: usize, src: usize, count: u32) -> i32 {
     let buf_view = TRKBuffer::at(buf);
     let mut status = 0_i32;
     let mut i = 0_u32;
-    while i < count {
+    // observed 0x802EAD28: the loop stops at the first non-zero status, and the
+    // count compare is `cmpw` (signed).
+    while status == 0 && (i as i32) < (count as i32) {
         let used = buf_view.position();
         if used < TRK_BUFFER_DATA_MAX {
             let value = platform::read_u8(src.wrapping_add(i as usize));
@@ -3930,7 +3933,9 @@ pub unsafe fn trkappend_buffer_ui32(buf: usize, words: usize, count: u32) -> i32
     let big_endian = platform::read_u32(G_TRK_BIG_ENDIAN) != 0;
     let mut status = 0_i32;
     let mut i = 0_u32;
-    while i < count {
+    // observed 0x802EAE08: the loop stops at the first non-zero status, and the
+    // count compare is `cmpw` (signed).
+    while status == 0 && (i as i32) < (count as i32) {
         let value = platform::read_u32(words.wrapping_add(i as usize * 4));
         let bytes = crate::platform::GuestLocal::new( if big_endian {
             value.to_be_bytes()
@@ -4043,7 +4048,9 @@ pub unsafe fn trkread_buffer_ui8(buf: usize, dst: usize, count: u32) -> i32 {
     let buf_view = TRKBuffer::at(buf);
     let mut status = 0_i32;
     let mut i = 0_u32;
-    while i < count {
+    // observed 0x802EAF80: the loop stops at the first non-zero status, and the
+    // count compare is `cmpw` (signed).
+    while status == 0 && (i as i32) < (count as i32) {
         let used = buf_view.position();
         status = 0;
         let empty = buf_view.length() == used;
@@ -4094,7 +4101,9 @@ pub unsafe fn trkread_buffer_ui32(buf: usize, dst: usize, count: u32) -> i32 {
     let big_endian = platform::read_u32(G_TRK_BIG_ENDIAN) != 0;
     let mut status = 0_i32;
     let mut i = 0_u32;
-    while i < count {
+    // observed 0x802EB068: the loop stops at the first non-zero status, and the
+    // count compare is `cmpw` (signed).
+    while status == 0 && (i as i32) < (count as i32) {
         let mut tmp = crate::platform::GuestLocal::new( [0_u8; 4]);
         let target = if big_endian {
             dst.wrapping_add(i as usize * 4)
@@ -8597,7 +8606,8 @@ pub unsafe fn kernel_tan(y: f64, x: f64, quadrant: u32) -> f64 {
                                                             + fourth
                                                                 * (read_f64(0x802F_E258)
                                                                     + fourth * read_f64(0x802F_E268))))))))
-            + read_f64(0x802F_E208) * sq * reduced;
+            // observed 0x802E7AD0: `fmul f5,f5,f4` - `T0 * (z*x)`, with `z*x` formed first.
+            + read_f64(0x802F_E208) * (sq * reduced);
 
         let angle = reduced + poly;
 
@@ -11785,9 +11795,11 @@ pub unsafe fn float2str(value: f64, buf_end: u32, spec: usize) -> u32 {
                 platform::write_u8(cursor as usize, b'0');
             }
         }
+        // observed 0x802E0934..0x802E0940: `addic. r3,r3,-1` before each copy, so
+        // only digits `1..count` are copied; the lead digit follows the point.
         let digits = out[4] as usize;
         let mut src = 5 + digits;
-        for _ in 0..digits {
+        for _ in 1..digits {
             src -= 1;
             cursor -= 1;
             platform::write_u8(cursor as usize, out[src]);
@@ -12102,9 +12114,10 @@ pub unsafe fn float2str_802e3208(value: f64, buf_end: u32, spec: usize) -> u32 {
                 tmp[cursor] = b'0';
             }
         }
+        // observed 0x802E36B0..0x802E36BC: only digits `1..count` are copied.
         let digits = out[4] as usize;
         let mut src = 5 + digits;
-        for _ in 0..digits {
+        for _ in 1..digits {
             src -= 1;
             cursor -= 1;
             tmp[cursor] = out[src];
@@ -12976,9 +12989,11 @@ pub unsafe fn parse_format_802e21fc(fmt: u32, ap: u32, spec: u32) -> u32 {
         // The `%` conversion carries no flags and no argument.
         out[6] = 0;
         out[7] = 0x25;
+        // observed 0x802E2260..0x802E226C: bytes 0..7 then width/precision words;
+        // `copy_spec` writes all 16 bytes, so it must come first.
+        copy_spec(&out, sp);
         sp_view.set_field_width(0);
         sp_view.set_precision((0u32 as i32));
-        copy_spec(&out, sp);
         return fmt.wrapping_add(4);
     }
 
@@ -13178,18 +13193,20 @@ pub unsafe fn parse_format_802e21fc(fmt: u32, ap: u32, spec: u32) -> u32 {
         out[5] = 0;
         out[6] = (conv >> 8) as u8;
         out[7] = conv as u8;
+        // observed 0x802E2760..0x802E276C: width at +8, precision at +0xC.
+        copy_spec(&out, sp);
         sp_view.set_field_width(width as u32);
         sp_view.set_precision(((precision as u32) as i32));
-        copy_spec(&out, sp);
         return probe.wrapping_add(2);
     }
 
     // Width alone is already too large for the caller's buffer.
     out[6] = 0xFF;
     out[7] = 0xFF;
+    // observed 0x802E23B0..0x802E23BC: width at +8, precision (0) at +0xC.
+    copy_spec(&out, sp);
     sp_view.set_field_width(width as u32);
     sp_view.set_precision((0u32 as i32));
-    copy_spec(&out, sp);
     cursor.wrapping_add(2)
 }
 
