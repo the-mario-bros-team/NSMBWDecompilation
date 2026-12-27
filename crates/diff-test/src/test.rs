@@ -1,6 +1,8 @@
 //! Tests one body: makes each seed's starting state, runs both sides and
 //! compares what they did.
 
+mod fallback;
+
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::rc::Rc;
 
@@ -108,6 +110,7 @@ fn shape(what: &str) -> String {
 #[derive(Clone, Default)]
 struct State {
     seed: u64,
+    fallback: Option<usize>,
     patches: Vec<Patch>,
 }
 
@@ -116,7 +119,7 @@ pub struct Tester {
     original: Machine,
     rust: Machine,
     narrows: Narrows,
-    variants: HashMap<u64, Rc<Variant>>,
+    variants: HashMap<(u64, Option<usize>), Rc<Variant>>,
     pub verbose: bool,
     /// A worker says which seed it is on, so a hang names one.
     pub progress: bool,
@@ -139,11 +142,15 @@ impl Tester {
 
     /// The random words a seed puts in the argument objects and the
     /// zero-initialised small data (the same for every function).
-    fn variant(&mut self, seed: u64) -> Rc<Variant> {
+    fn variant(&mut self, state: &State) -> Rc<Variant> {
+        let seed = state.seed;
         let image = &self.image;
         self.variants
-            .entry(seed)
+            .entry((seed, state.fallback))
             .or_insert_with(|| {
+                if let Some(index) = state.fallback {
+                    return Rc::new(fallback::words(image, index));
+                }
                 let mut out = Variant::new();
                 if image.snapshot {
                     return Rc::new(out);
@@ -165,7 +172,8 @@ impl Tester {
     }
 
     /// The registers a seed enters the function at `addr` with.
-    fn entry(&self, addr: u32, real: u32, seed: u64) -> Cpu {
+    fn entry(&self, addr: u32, real: u32, state: &State) -> Cpu {
+        let seed = state.seed;
         let mut h = splitmix(u64::from(addr) << 20 ^ seed);
         let mut next = move || {
             h = splitmix(h);
@@ -215,6 +223,9 @@ impl Tester {
                     cpu.gpr[r] = any[next() as usize % any.len()].1;
                 }
             }
+        }
+        if let Some(index) = state.fallback {
+            fallback::arguments(&mut cpu, index);
         }
         for &(reg, narrow) in self.narrows.get(&addr).into_iter().flatten() {
             if let Some(v) = cpu.gpr.get_mut(reg) {
@@ -377,7 +388,7 @@ impl Tester {
 
     /// The entry registers of a state.
     fn registers(&self, body: &TableBody, real: u32, state: &State) -> Cpu {
-        let mut entry = self.entry(body.addr, real, state.seed);
+        let mut entry = self.entry(body.addr, real, state);
         for p in &state.patches {
             if let Source::Reg(r) = p.at {
                 entry.gpr[r as usize] = u32::from_be_bytes([p.bytes[0], p.bytes[1], p.bytes[2], p.bytes[3]]);
@@ -388,7 +399,7 @@ impl Tester {
 
     /// The memory of a state: its seed's words, then the patched ones.
     fn words(&mut self, state: &State) -> Rc<Variant> {
-        let base = self.variant(state.seed);
+        let base = self.variant(state);
         if state.patches.iter().all(|p| matches!(p.at, Source::Reg(_))) {
             return base;
         }
@@ -478,6 +489,7 @@ impl Tester {
         let mut reached = seen.clone();
         let mut tried: HashMap<u32, usize> = HashMap::new();
         let mut random = 0u64;
+        let mut fallback_start = None;
         let verbose = self.verbose;
         for n in 0..u64::from(seeds) * 4 {
             if only_seed.is_some_and(|only| n > only) {
@@ -488,17 +500,44 @@ impl Tester {
             if report.failed >= ENOUGH_FAILS || (ran >= seeds && conditional.iter().all(|&i| seen[i] == 3)) {
                 break;
             }
-            // A function no state gets through is not worth more tries.
-            if ran == 0 && report.invalid >= seeds * 2 {
+            // Only replace the old all-invalid early exit. Keep snapshot inputs
+            // and every existing pass, failure, alias or suspect untouched.
+            if fallback_start.is_none()
+                && ran == 0
+                && u64::from(report.invalid) >= u64::from(seeds) * 2
+            {
+                if self.image.snapshot || alias.is_some() || !suspects.is_empty() {
+                    break;
+                }
+                fallback_start = Some(n);
+            }
+            let fallback = fallback_start.map(|start| (n - start) as usize);
+            if fallback == Some(fallback::LIMIT) {
                 break;
             }
             if self.progress {
                 println!("s {n}");
             }
-            let state = if n % 2 == 1 { steered.pop_front() } else { None }.unwrap_or_else(|| {
-                random += 1;
-                State { seed: random - 1, patches: Vec::new() }
-            });
+            let state = if let Some(index) = fallback {
+                State {
+                    seed: index as u64,
+                    fallback,
+                    ..State::default()
+                }
+            } else {
+                let next = if n % 2 == 1 {
+                    steered.pop_front()
+                } else {
+                    None
+                };
+                next.unwrap_or_else(|| {
+                    random += 1;
+                    State {
+                        seed: random - 1,
+                        ..State::default()
+                    }
+                })
+            };
             let mut pending: Option<String> = None;
             // Callees this seed has both sides execute.
             let mut run: Rc<HashSet<u32>> = Rc::new(HashSet::new());
@@ -528,7 +567,7 @@ impl Tester {
                 }
             };
             // Steer from what the original did with this state.
-            if state.patches.len() < 24 {
+            if state.fallback.is_none() && state.patches.len() < 24 {
                 let verbose = self.verbose;
                 let image = self.image.clone();
                 let usable = |p: &Patch| !matches!(p.at, Source::Mem(a, _) if !image.free(a));
@@ -564,7 +603,13 @@ impl Tester {
             }
             let seed = n;
             match verdict {
-                Verdict::Pass => report.passed += 1,
+                Verdict::Pass => {
+                    if fallback.is_some() && ran == 0 {
+                        report.seed = seed;
+                        report.message = "structured fallback".into();
+                    }
+                    report.passed += 1;
+                }
                 Verdict::Invalid(why) => {
                     report.invalid += 1;
                     // Not a difference: a callee that takes a local, or both
