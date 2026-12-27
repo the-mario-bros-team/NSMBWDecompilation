@@ -489,7 +489,8 @@
       "offset": 589844,
       "size": 4,
       "type": "u32",
-      "name": "unk_90014"
+      "name": "unk_90014",
+      "note": "actor_scroll_zoom_reference. The constructor initializes the zoom reference to one and actor creation compares it with the current world zoom rate. See src/stage/bg.rs#d_bg_construct and src/actors/base/actor_create_manager.rs#d_actor_create_mng_map_actor_scrool_create_check."
     },
     {
       "offset": 589848,
@@ -768,13 +769,15 @@
       "offset": 589988,
       "size": 4,
       "type": "f32",
-      "name": "unk_900a4"
+      "name": "unk_900a4",
+      "note": "multi_scroll_track_offset. The multi-scroll update loads this offset when computing the camera track and adjusts it during scrolling. See src/stage/bg.rs#d_bg_construct and src/stage/bg.rs#d_bg_c_update_multi_scroll_camera."
     },
     {
       "offset": 589992,
       "size": 4,
       "type": "f32",
-      "name": "unk_900a8"
+      "name": "unk_900a8",
+      "note": "multi_scroll_horizontal_offset. The multi-scroll update reads the offset in camera math and decreases it by the horizontal row displacement. See src/stage/bg.rs#d_bg_construct and src/stage/bg.rs#d_bg_c_update_multi_scroll_camera."
     },
     {
       "offset": 589996,

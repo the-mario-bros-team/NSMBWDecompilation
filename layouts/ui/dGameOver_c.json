@@ -15,7 +15,8 @@
       "offset": 520,
       "size": 4,
       "type": "u32",
-      "name": "unk_208"
+      "name": "unk_208",
+      "note": "game_over_effect_vtable. Construction installs the table address and effect spawning reads it to dispatch a virtual method. See src/hud/game_over.rs#game_over_construct and src/hud/game_over.rs#spawn_game_over_effect_8061b530."
     },
     {
       "offset": 796,

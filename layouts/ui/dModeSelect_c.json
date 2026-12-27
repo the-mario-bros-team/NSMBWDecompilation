@@ -52,13 +52,15 @@
       "offset": 612,
       "size": 4,
       "type": "u32",
-      "name": "unk_264"
+      "name": "unk_264",
+      "note": "requested_mode_selection. The selection poll stores the target and button-change setup reads it as the chosen mode. See src/menus/mode_select.rs#mode_select_execute_state_select_wait and src/menus/mode_select.rs#mode_select_initialize_state_button_change_anime_end_wait."
     },
     {
       "offset": 616,
       "size": 4,
       "type": "u32",
-      "name": "unk_268"
+      "name": "unk_268",
+      "note": "applied_mode_selection. Button-change setup saves the chosen value here and reads it as the previous mode on subsequent changes. See src/menus/mode_select.rs#mode_select_initialize_state_button_change_anime_end_wait."
     },
     {
       "offset": 620,

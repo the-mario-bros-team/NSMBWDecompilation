@@ -23,6 +23,7 @@
       "size": 4,
       "type": "u32",
       "name": "unk_11d4",
+      "note": "game_display_handle. Stage resource setup stores the display handle and the game-display getter reads that signed handle. See src/scenes/sc_stage.rs#bring_up_stage_resources_807b87f0 and src/engine/globals.rs#d_sc_stage_get_game_display.",
       "evidence": "fn_807b87f0 L967 stores a handle (handle_708)"
     },
     {

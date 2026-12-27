@@ -40,7 +40,8 @@
       "offset": 612,
       "size": 4,
       "type": "u32",
-      "name": "unk_264"
+      "name": "unk_264",
+      "note": "cursor_animation_handle. The loader stores the animation handle and on-stage setup reads it to access the cursor animation. See src/menus/character_change_select_base.rs#load_char_select_layout_80602160 and src/menus/character_change_select_base.rs#character_change_select_base_initialize_state_on_stage_anime_end_wait."
     },
     {
       "offset": 628,
@@ -106,25 +107,29 @@
       "offset": 665,
       "size": 1,
       "type": "u8",
-      "name": "unk_299"
+      "name": "unk_299",
+      "note": "player_display_ready. The player display state sets this flag and the on-stage wait state checks whether it is clear. See src/menus/character_change_select_base.rs#character_change_select_base_execute_state_player_disp and src/menus/character_change_select_base.rs#character_change_select_base_execute_state_on_stage_anime_end_wait."
     },
     {
       "offset": 672,
       "size": 4,
       "type": "u32",
-      "name": "unk_2a0"
+      "name": "unk_2a0",
+      "note": "move_animation_phase. Select-wait sets this phase and the move animation initializer branches on the phase value. See src/menus/character_change_select_base.rs#character_change_select_base_execute_state_select_wait and src/menus/character_change_select_base.rs#character_change_select_base_initialize_state_move_anime_end_wait."
     },
     {
       "offset": 724,
       "size": 4,
       "type": "u32",
-      "name": "unk_2d4"
+      "name": "unk_2d4",
+      "note": "character_preview_index. The decided-character initializer loads the preview index. Hit animation setup reads it as its preview selection. See src/menus/character_change_select_base.rs#character_change_select_base_init_decided_character and src/menus/character_change_select_base.rs#character_change_select_base_initialize_state_hit_anime_end_wait."
     },
     {
       "offset": 728,
       "size": 4,
       "type": "u32",
-      "name": "unk_2d8"
+      "name": "unk_2d8",
+      "note": "selected_player_number. The clear-player routine stores minus one and the controller update reads the signed selected player number. See src/menus/character_change_select_base.rs#character_change_select_base_clear_player_no and src/menus/character_change_select_base.rs#character_change_select_base_update_remocon."
     },
     {
       "offset": 732,
@@ -136,7 +141,8 @@
       "offset": 736,
       "size": 4,
       "type": "u32",
-      "name": "unk_2e0"
+      "name": "unk_2e0",
+      "note": "character_option_index. Option setup writes the index and decided-character setup reads it to select the character. See src/menus/character_change_select_base.rs#character_change_select_base_init_option and src/menus/character_change_select_base.rs#character_change_select_base_init_decided_character."
     },
     {
       "offset": 744,

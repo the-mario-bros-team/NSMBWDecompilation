@@ -21,13 +21,15 @@
       "offset": 300,
       "size": 4,
       "type": "u32",
-      "name": "unk_12c"
+      "name": "unk_12c",
+      "note": "carry_control_bits. Carry finalization clears the bottom two bits and the carry executor tests the low bit before updating the object. See src/objects/blocks/block_taru.rs#finalize_state_carry_80655300 and src/objects/blocks/block_taru.rs#execute_state_carry_80655360."
     },
     {
       "offset": 304,
       "size": 1,
       "type": "u8",
-      "name": "unk_130"
+      "name": "unk_130",
+      "note": "carried_object_facing. Release and throw setup copy the player's facing into this byte. Carry execution reads it when choosing the carried object's facing. See src/player/player.rs#d_ac_py_release_carry_actor and src/objects/blocks/block_taru.rs#execute_state_carry_80655360."
     },
     {
       "offset": 305,
@@ -64,7 +66,8 @@
       "offset": 316,
       "size": 4,
       "type": "u32",
-      "name": "unk_13c"
+      "name": "unk_13c",
+      "note": "cached_model_update_frame_id. Actor construction clears the cached value and the Chikuwa model update compares it against the current frame identifier. See src/actors/base/actor.rs#d_actor_ctor and src/objects/unit_chikuwa.rs#update_chikuwa_model_80744c50."
     },
     {
       "offset": 320,
@@ -254,7 +257,8 @@
       "offset": 872,
       "size": 4,
       "type": "u32",
-      "name": "unk_368"
+      "name": "unk_368",
+      "note": "linked_actor_handle. Vacuum entry copies the linked object's handle here and the eat-out path passes it to the actor lookup routine. See src/enemies/pokey_el.rs#pokey_el_enter_vacume_state_80afd670 and src/enemies/cheep_cheep_jumping.rs#da_en_jump_puku_initialize_state_eat_out."
     },
     {
       "offset": 876,

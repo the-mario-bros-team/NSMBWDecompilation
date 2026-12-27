@@ -45,7 +45,8 @@
       "offset": 1064,
       "size": 4,
       "type": "i32",
-      "name": "unk_428"
+      "name": "unk_428",
+      "note": "switch_variant_index. Switch setup initializes the variant and the selected sub-object dispatcher branches on this field. See src/world_map/teresa.rs#setup_switch_variant_80783400 and src/world_map/teresa.rs#dispatch_selected_sub_object_80782ed0."
     },
     {
       "offset": 1068,
@@ -57,7 +58,8 @@
       "offset": 1072,
       "size": 4,
       "type": "u32",
-      "name": "unk_430"
+      "name": "unk_430",
+      "note": "switch_model_handle. Variant setup stores the model and the model-position query reads the handle. See src/world_map/teresa.rs#setup_switch_variant_80783400 and src/world_map/teresa.rs#read_switch_model_position_80783890."
     },
     {
       "offset": 1076,
@@ -69,13 +71,15 @@
       "offset": 1080,
       "size": 4,
       "type": "i32",
-      "name": "unk_438"
+      "name": "unk_438",
+      "note": "switch_angle_step. The opening phase computes the angle step from the current yaw and the closing phase adds the stored step. See src/world_map/teresa.rs#run_switch_opening_states_807839d0 and src/world_map/teresa.rs#run_switch_closing_states_80783ce0."
     },
     {
       "offset": 1084,
       "size": 4,
       "type": "i32",
-      "name": "unk_43c"
+      "name": "unk_43c",
+      "note": "switch_motion_countdown. The opening phase seeds this value from the divisor and the movement phases test whether it reached its limit. See src/world_map/teresa.rs#run_switch_opening_states_807839d0 and src/world_map/teresa.rs#run_switch_closing_states_80783ce0."
     },
     {
       "offset": 1088,
@@ -87,7 +91,8 @@
       "offset": 1104,
       "size": 4,
       "type": "u32",
-      "name": "unk_450"
+      "name": "unk_450",
+      "note": "switch_motion_phase. The phase setter writes the next phase and both opening and closing dispatch on the field. See src/world_map/teresa.rs#set_unk_450_80783cd0 and src/world_map/teresa.rs#run_switch_opening_states_807839d0."
     }
   ]
 }

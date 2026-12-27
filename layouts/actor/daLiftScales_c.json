@@ -77,7 +77,8 @@
       "offset": 1424,
       "size": 4,
       "type": "u32",
-      "name": "unk_590"
+      "name": "unk_590",
+      "note": "first_side_load_value. The lift load classifier resets the first load word and reads it as the load on the first side. See src/objects/lifts/lift_scales.rs#classify_lift_scales_load_806da120."
     },
     {
       "offset": 1424,
@@ -90,7 +91,8 @@
       "offset": 1428,
       "size": 4,
       "type": "u32",
-      "name": "unk_594"
+      "name": "unk_594",
+      "note": "second_side_load_value. The lift load classifier resets the second load word and reads it as the load on the second side. See src/objects/lifts/lift_scales.rs#classify_lift_scales_load_806da120."
     },
     {
       "offset": 1440,
@@ -114,13 +116,15 @@
       "offset": 1452,
       "size": 4,
       "type": "f32",
-      "name": "unk_5ac"
+      "name": "unk_5ac",
+      "note": "hold_motion_accumulator. The hold move state reads this value and adds the current motion rate before storing the sum. See src/objects/lifts/lift_scales.rs#execute_state_no_disp_806da220 and src/objects/lifts/lift_scales.rs#execute_state_hold_move."
     },
     {
       "offset": 1456,
       "size": 4,
       "type": "f32",
-      "name": "unk_5b0"
+      "name": "unk_5b0",
+      "note": "hold_motion_rate. The hold move state reads the current rate, adjusts it, and writes the updated rate back. See src/objects/lifts/lift_scales.rs#execute_state_hold_move."
     },
     {
       "offset": 1460,
@@ -144,13 +148,15 @@
       "offset": 1468,
       "size": 1,
       "type": "u8",
-      "name": "unk_5bc"
+      "name": "unk_5bc",
+      "note": "still_state_countdown. The hold-stop state writes the counter and the still state reads and decrements it. See src/objects/lifts/lift_scales.rs#execute_state_hold_stop_move and src/objects/lifts/lift_scales.rs#execute_state_still."
     },
     {
       "offset": 1469,
       "size": 1,
       "type": "u8",
-      "name": "unk_5bd"
+      "name": "unk_5bd",
+      "note": "hold_motion_choice. The hold-move state initializes the choice to a negative sentinel and tests its signed value before using it. See src/objects/lifts/lift_scales.rs#execute_state_hold_move."
     }
   ]
 }

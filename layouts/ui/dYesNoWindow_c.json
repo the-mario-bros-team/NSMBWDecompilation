@@ -82,13 +82,15 @@
       "offset": 644,
       "size": 4,
       "type": "u32",
-      "name": "unk_284"
+      "name": "unk_284",
+      "note": "requested_button_index. The owning scene writes the desired choice and the selection poll compares it with the last displayed button. See src/hud/otehon_clear.rs#otehon_clear_execute_state_yes_no_window_select_wait and src/hud/otehon_clear.rs#otehon_clear_execute_state_clear_confirmation_select_wait."
     },
     {
       "offset": 648,
       "size": 4,
       "type": "u32",
-      "name": "unk_288"
+      "name": "unk_288",
+      "note": "displayed_button_index. Button-change setup records the displayed button and the selection poll compares it with the requested index. See src/menus/yes_no_window.rs#state_enter_button_change and src/menus/yes_no_window.rs#state_poll_select."
     },
     {
       "offset": 652,
@@ -106,7 +108,8 @@
       "offset": 661,
       "size": 1,
       "type": "u8",
-      "name": "unk_295"
+      "name": "unk_295",
+      "note": "dialog_active. The close poll clears the byte once the close animation ends. The return-title scene waits for it to clear. See src/menus/yes_no_window.rs#state_poll_close and src/scenes/sc_multi.rs#sc_multi_execute_state_return_title_final_confirm."
     },
     {
       "offset": 662,
@@ -118,19 +121,22 @@
       "offset": 663,
       "size": 1,
       "type": "u8",
-      "name": "unk_297"
+      "name": "unk_297",
+      "note": "button_animation_in_progress. The open and button-change entries enable the byte, and the confirmation owner tests it while an animation is active. See src/menus/yes_no_window.rs#state_enter_open_wait and src/hud/otehon_clear.rs#otehon_clear_execute_state_yes_no_window_select_wait."
     },
     {
       "offset": 664,
       "size": 1,
       "type": "u8",
-      "name": "unk_298"
+      "name": "unk_298",
+      "note": "hit_followup_selector. The confirmation owner sets this byte and the hit-animation poll uses it to select the next descriptor. See src/hud/otehon_clear.rs#otehon_clear_execute_state_yes_no_window_select_wait and src/menus/yes_no_window.rs#state_poll_hit."
     },
     {
       "offset": 665,
       "size": 1,
       "type": "u8",
-      "name": "unk_299"
+      "name": "unk_299",
+      "note": "selection_poll_blocked. Open setup clears the byte and the selection poll checks it before acting. The owning scene sets it to block polling during final confirmation. See src/scenes/sc_multi.rs#sc_multi_execute_state_return_title_final_confirm and src/menus/yes_no_window.rs#state_poll_select."
     },
     {
       "offset": 666,

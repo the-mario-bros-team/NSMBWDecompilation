@@ -126,7 +126,8 @@
       "offset": 5432,
       "size": 4,
       "type": "u32",
-      "name": "unk_1538"
+      "name": "unk_1538",
+      "note": "rope_hang_countdown. Rope hang setup sets this timer to ten and the post-execute path checks it before advancing the timed rope action. See src/player/player.rs#d_ac_py_set_tarzan_rope_action_hasigo_hang_up and src/game/worldmap.rs#d_ac_py_post_execute."
     },
     {
       "offset": 5436,
@@ -272,7 +273,8 @@
       "offset": 6672,
       "size": 4,
       "type": "u32",
-      "name": "unk_1a10"
+      "name": "unk_1a10",
+      "note": "spin_jump_effect_phase. The spin-jump effect update branches on this phase and writes the next phase when the attached effect changes. See src/player/player.rs#wm_spinjump_effect and src/player/player.rs#wm_spin_enter."
     },
     {
       "offset": 6676,
@@ -505,7 +507,8 @@
       "offset": 8280,
       "size": 4,
       "type": "u32",
-      "name": "unk_2058"
+      "name": "unk_2058",
+      "note": "swim_entry_gate. Swim initialization sets this flag and penguin swim action tests whether it is clear before taking its setup path. See src/game/worldmap.rs#d_ac_py_initialize_state_swim and src/player/player.rs#d_ac_py_set_swim_action_penguin."
     },
     {
       "offset": 8284,
@@ -532,7 +535,8 @@
       "offset": 8292,
       "size": 4,
       "type": "f32",
-      "name": "unk_2064"
+      "name": "unk_2064",
+      "note": "penguin_swim_action_value. Penguin swim selection writes the chosen float. The swim update compares it with the default action value. See src/player/player.rs#d_ac_py_set_swim_action_penguin and src/player/player.rs#d_ac_py_swim_action_penguin."
     },
     {
       "offset": 8296,
@@ -584,7 +588,8 @@
       "offset": 9500,
       "size": 4,
       "type": "u32",
-      "name": "unk_251c"
+      "name": "unk_251c",
+      "note": "spin_speed_timer. Spin speed setup stores thirty here and the spin-jump update tests it before applying the spin speed path. See src/player/player.rs#d_ac_py_set_spin_speed and src/player/player.rs#d_ac_py_execute_state_spin_jump."
     },
     {
       "offset": 9504,
@@ -603,7 +608,8 @@
       "offset": 9516,
       "size": 4,
       "type": "u32",
-      "name": "unk_252c"
+      "name": "unk_252c",
+      "note": "spin_jump_countdown. The spin-jump update checks the counter and decrements it when it is nonzero. See src/player/player.rs#d_ac_py_execute_state_spin_jump."
     },
     {
       "offset": 9520,
@@ -616,7 +622,8 @@
       "offset": 9524,
       "size": 2,
       "type": "u16",
-      "name": "unk_2534"
+      "name": "unk_2534",
+      "note": "air_spin_timer. Air-spin setup writes 0x1400 into this timer and the spin timer query returns its signed halfword value. See src/player/player.rs#wm_spin_timer_start and src/player/player.rs#wm_spin_timer_value."
     },
     {
       "offset": 9528,
@@ -634,7 +641,8 @@
       "offset": 10080,
       "size": 4,
       "type": "u32",
-      "name": "unk_2760"
+      "name": "unk_2760",
+      "note": "spin_jump_effect_active. Spin effect setup sets the flag and effect teardown checks whether it is already clear. See src/player/player.rs#d_ac_py_set_spin_jump_effect_sub and src/player/player.rs#d_ac_py_end_spin_jump_effect."
     },
     {
       "offset": 10084,
@@ -647,13 +655,15 @@
       "offset": 10096,
       "size": 4,
       "type": "u32",
-      "name": "unk_2770"
+      "name": "unk_2770",
+      "note": "eat_spit_phase. The eat update writes phase one and spit setup tests this selection before applying its path. See src/player/player.rs#d_ac_py_execute_state_player_eat and src/game/worldmap.rs#d_ac_py_set_eat_spit_out."
     },
     {
       "offset": 10100,
       "size": 4,
       "type": "f32",
-      "name": "unk_2774"
+      "name": "unk_2774",
+      "note": "eat_relative_x_displacement. Eat setup records the horizontal displacement and eat movement multiplies it by cosine to reconstruct the player position. See src/player/player.rs#d_ac_py_set_player_eat_pos and src/game/worldmap.rs#d_ac_py_eat_move."
     },
     {
       "offset": 10104,

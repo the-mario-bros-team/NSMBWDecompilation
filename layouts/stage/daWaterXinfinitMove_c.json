@@ -225,6 +225,7 @@
       "size": 4,
       "type": "u32",
       "name": "unk_1a498",
+      "note": "switch_move_timer. The switch-move routine reads the timer and writes the updated value after applying its motion step. See src/stage/water_xinfinit_move.rs#da_water_xinfinit_move_execute_state_switch_move.",
       "evidence": "accessed as u32 in water_xinfinit_move.rs"
     },
     {

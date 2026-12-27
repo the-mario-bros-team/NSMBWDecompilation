@@ -34,19 +34,22 @@
       "offset": 608,
       "size": 4,
       "type": "u32",
-      "name": "unk_260"
+      "name": "unk_260",
+      "note": "confirmation_button_choice. The confirmation poll writes the selected choice and the button-animation entry tests whether the value is one. See src/menus/file_select.rs#file_select_execute_state_confirmation_button_select and src/menus/file_select.rs#file_select_initialize_state_confirmation_button_anime_end_wait."
     },
     {
       "offset": 612,
       "size": 4,
       "type": "u32",
-      "name": "unk_264"
+      "name": "unk_264",
+      "note": "cached_confirmation_index. The confirmation poll saves its current index and the button-change entry reads the saved selection. See src/menus/file_select.rs#file_select_execute_state_confirmation_button_select and src/menus/file_select.rs#file_select_initialize_state_confirmation_button_anime_end_wait."
     },
     {
       "offset": 616,
       "size": 4,
       "type": "u32",
-      "name": "unk_268"
+      "name": "unk_268",
+      "note": "start_wait_pane_handle. The file-select loader stores the pane handle and start-wait initialization reads it for pane setup. See src/menus/file_select.rs#load_file_select_layout_80615800 and src/menus/file_select.rs#file_select_initialize_state_start_wait."
     },
     {
       "offset": 636,
@@ -82,7 +85,8 @@
       "offset": 672,
       "size": 4,
       "type": "u32",
-      "name": "unk_2a0"
+      "name": "unk_2a0",
+      "note": "cached_file_slot_animation_entry. Animation setup stores the selected table entry and the animation apply routine reads the stored entry. See src/menus/file_select.rs#start_file_select_anim_slot_2b4_80615cc0 and src/menus/file_select.rs#apply_file_select_anim_slot_2b4_80615e00."
     },
     {
       "offset": 676,
@@ -94,13 +98,15 @@
       "offset": 680,
       "size": 4,
       "type": "u32",
-      "name": "unk_2a8"
+      "name": "unk_2a8",
+      "note": "back_selection_index. The file-select wait state stores the selected index and button animation setup reads it as the back selection. See src/menus/file_select.rs#file_select_execute_state_select_wait and src/menus/file_select.rs#file_select_initialize_state_button_select_anime_end_wait."
     },
     {
       "offset": 684,
       "size": 4,
       "type": "u32",
-      "name": "unk_2ac"
+      "name": "unk_2ac",
+      "note": "free_file_slot_index. Selection saves the free slot result and copy-or-delete animation setup reads the stored index. See src/menus/file_select.rs#file_select_execute_state_select_wait and src/menus/file_select.rs#file_select_initialize_state_from_copy_or_delete_button_select_anime_end_wait."
     },
     {
       "offset": 688,

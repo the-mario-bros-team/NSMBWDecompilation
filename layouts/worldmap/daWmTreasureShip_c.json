@@ -22,55 +22,64 @@
       "offset": 428,
       "size": 1,
       "type": "u8",
-      "name": "unk_1ac"
+      "name": "unk_1ac",
+      "note": "draw_ship_model. The event handler sets the flag and the model draw routine checks it before submitting the ship. See src/world_map/treasure_ship.rs#d_file_select_vt_0x60 and src/world_map/treasure_ship.rs#draw_treasure_ship_model_80785e50."
     },
     {
       "offset": 429,
       "size": 1,
       "type": "u8",
-      "name": "unk_1ad"
+      "name": "unk_1ad",
+      "note": "ship_target_snap_complete. The target snap routine sets this byte and the event handler tests it when processing event four. See src/world_map/treasure_ship.rs#snap_ship_to_object_80786380 and src/world_map/treasure_ship.rs#d_file_select_vt_0x60."
     },
     {
       "offset": 432,
       "size": 4,
       "type": "i32",
-      "name": "unk_1b0"
+      "name": "unk_1b0",
+      "note": "settle_camera_phase. The phase setter writes the phase and the ship settle camera routine dispatches on the stored value. See src/world_map/treasure_ship.rs#set_field_1b0_80786170 and src/world_map/treasure_ship.rs#run_ship_settle_camera_machine_80786180."
     },
     {
       "offset": 436,
       "size": 4,
       "type": "u32",
-      "name": "unk_1b4"
+      "name": "unk_1b4",
+      "note": "saved_path_target_handle. Path restart saves the target handle and position restore copies it into the active target field. See src/world_map/treasure_ship.rs#restart_path_from_target_80786290 and src/world_map/treasure_ship.rs#restore_saved_treasure_ship_position_80786330."
     },
     {
       "offset": 440,
       "size": 4,
       "type": "u32",
-      "name": "unk_1b8"
+      "name": "unk_1b8",
+      "note": "saved_ship_position_x. The event handler saves the first position component and the restore routine writes it to the actor x coordinate. See src/world_map/treasure_ship.rs#d_file_select_vt_0x60 and src/world_map/treasure_ship.rs#restore_saved_treasure_ship_position_80786330."
     },
     {
       "offset": 444,
       "size": 4,
       "type": "f32",
-      "name": "unk_1bc"
+      "name": "unk_1bc",
+      "note": "saved_ship_position_y. The event handler saves the second position component and the restore routine writes it to the actor y coordinate. See src/world_map/treasure_ship.rs#d_file_select_vt_0x60 and src/world_map/treasure_ship.rs#restore_saved_treasure_ship_position_80786330."
     },
     {
       "offset": 448,
       "size": 4,
       "type": "u32",
-      "name": "unk_1c0"
+      "name": "unk_1c0",
+      "note": "saved_ship_position_z. The event handler saves the third position component and the restore routine writes it to the actor z coordinate. See src/world_map/treasure_ship.rs#d_file_select_vt_0x60 and src/world_map/treasure_ship.rs#restore_saved_treasure_ship_position_80786330."
     },
     {
       "offset": 452,
       "size": 4,
       "type": "u32",
-      "name": "unk_1c4"
+      "name": "unk_1c4",
+      "note": "active_path_target_handle. The event handler stores the active target and path restart uses it when looking up the next target. See src/world_map/treasure_ship.rs#d_file_select_vt_0x60 and src/world_map/treasure_ship.rs#restart_path_from_target_80786290."
     },
     {
       "offset": 456,
       "size": 4,
       "type": "i32",
-      "name": "unk_1c8"
+      "name": "unk_1c8",
+      "note": "settle_camera_countdown. The settle routine seeds the counter to sixty and checks whether time remains. See src/world_map/treasure_ship.rs#run_ship_settle_camera_machine_80786180."
     }
   ]
 }

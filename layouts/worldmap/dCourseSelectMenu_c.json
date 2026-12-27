@@ -50,7 +50,8 @@
       "offset": 580,
       "size": 4,
       "type": "u32",
-      "name": "unk_244"
+      "name": "unk_244",
+      "note": "menu_window_animation_handle. Layout creation stores the animation and the initialization wait reads it as the window handle. See src/world_map/course_select_menu.rs#d_course_select_menu_create_layout and src/world_map/course_select_menu.rs#d_course_select_menu_execute_state_init_wait."
     },
     {
       "offset": 584,
@@ -63,13 +64,15 @@
       "offset": 616,
       "size": 4,
       "type": "i32",
-      "name": "unk_268"
+      "name": "unk_268",
+      "note": "pause_selection_slot. The pause display state writes the slot and button-change setup copies it into its working slot. See src/world_map/course_select_menu.rs#d_course_select_menu_execute_state_pause_disp and src/world_map/course_select_menu.rs#d_course_select_menu_initialize_state_button_change_anime_end_wait."
     },
     {
       "offset": 620,
       "size": 4,
       "type": "i32",
-      "name": "unk_26c"
+      "name": "unk_26c",
+      "note": "button_change_slot. Button-change setup saves the current pause selection here and tests the copied slot against the negative sentinel. See src/world_map/course_select_menu.rs#d_course_select_menu_initialize_state_button_change_anime_end_wait."
     },
     {
       "offset": 624,
@@ -81,7 +84,8 @@
       "offset": 625,
       "size": 1,
       "type": "u8",
-      "name": "unk_271"
+      "name": "unk_271",
+      "note": "menu_update_active. The close animation state clears this flag and the menu update helper checks whether it remains set. See src/world_map/course_select_menu.rs#d_course_select_menu_execute_state_clouse_anime_end_wait and src/world_map/course_select_menu.rs#update_menu_when_flag_set_8060d620."
     },
     {
       "offset": 626,
@@ -99,7 +103,8 @@
       "offset": 628,
       "size": 1,
       "type": "u8",
-      "name": "unk_274"
+      "name": "unk_274",
+      "note": "cursor_setup_gate. The cursor setup helper tests this flag before setup and clears it on its reset path. See src/world_map/course_select_menu.rs#setup_menu_select_cursor_8060d6f0."
     }
   ]
 }

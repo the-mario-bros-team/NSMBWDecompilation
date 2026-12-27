@@ -56,7 +56,8 @@
       "offset": 5404,
       "size": 4,
       "type": "u32",
-      "name": "unk_151c"
+      "name": "unk_151c",
+      "note": "attachment_result_index. The commit routine stores the active result index and the facing reset uses it as a twelve-byte table index. See src/player/yoshi/yoshi.rs#wm_attach_committed and src/player/yoshi/yoshi.rs#wm_reset_facing_and_notify."
     },
     {
       "offset": 5408,
@@ -102,7 +103,8 @@
       "offset": 5428,
       "size": 4,
       "type": "u32",
-      "name": "unk_1534"
+      "name": "unk_1534",
+      "note": "attachment_finished. Attachment completion sets the byte and release checks it before following the release path. See src/player/yoshi/yoshi.rs#wm_attach_finish and src/player/yoshi/yoshi.rs#wm_attach_release."
     },
     {
       "offset": 5432,
@@ -274,7 +276,8 @@
       "offset": 6076,
       "size": 4,
       "type": "u32",
-      "name": "unk_17bc"
+      "name": "unk_17bc",
+      "note": "tongue_hit_effect_gate. The tongue-hit routine reads this flag when deciding whether to run its effect path and sets it after handling the hit. See src/player/yoshi/yoshi.rs#da_yoshi_set_tongue_hit_effect."
     }
   ]
 }

@@ -57,19 +57,22 @@
       "offset": 570,
       "size": 1,
       "type": "u8",
-      "name": "unk_23a"
+      "name": "unk_23a",
+      "note": "indicator_setup_complete. The indicator update sets the flag after setup and tests whether it is clear on entry. See src/hud/character_change_indicator.rs#character_change_indicator_undef_8076_dc80."
     },
     {
       "offset": 572,
       "size": 4,
       "type": "u32",
-      "name": "unk_23c"
+      "name": "unk_23c",
+      "note": "indicator_slot_index. The indicator update initializes the index to zero and reads it as the slot for the indicator. See src/hud/character_change_indicator.rs#character_change_indicator_undef_8076_dc80."
     },
     {
       "offset": 584,
       "size": 4,
       "type": "u32",
-      "name": "unk_248"
+      "name": "unk_248",
+      "note": "requested_indicator_selection. The indicator update saves the request and reads the stored value as its current selection. See src/hud/character_change_indicator.rs#character_change_indicator_undef_8076_dc80."
     },
     {
       "offset": 588,

@@ -35,49 +35,57 @@
       "offset": 492,
       "size": 4,
       "type": "f32",
-      "name": "unk_1ec"
+      "name": "unk_1ec",
+      "note": "projectile_spawn_x. The cannon spawn-point calculation records position element zero and bullet spawning consumes it as the x coordinate. See src/world_map/killer.rs#compute_spawn_point_807681e0 and src/world_map/killer.rs#spawn_cannon_bullets_80768010."
     },
     {
       "offset": 496,
       "size": 4,
       "type": "f32",
-      "name": "unk_1f0"
+      "name": "unk_1f0",
+      "note": "projectile_spawn_y. The cannon spawn-point calculation records position element one and bullet spawning consumes it as the y coordinate. See src/world_map/killer.rs#compute_spawn_point_807681e0 and src/world_map/killer.rs#spawn_cannon_bullets_80768010."
     },
     {
       "offset": 500,
       "size": 4,
       "type": "f32",
-      "name": "unk_1f4"
+      "name": "unk_1f4",
+      "note": "projectile_spawn_z. The cannon spawn-point calculation records position element two and bullet spawning consumes it as the z coordinate. See src/world_map/killer.rs#compute_spawn_point_807681e0 and src/world_map/killer.rs#spawn_cannon_bullets_80768010."
     },
     {
       "offset": 504,
       "size": 4,
       "type": "f32",
-      "name": "unk_1f8"
+      "name": "unk_1f8",
+      "note": "cannon_anchor_x. Anchor lookup records its x coordinate and cannon setup subtracts the actor x coordinate from it. See src/world_map/killer.rs#lookup_spawn_anchor_807682b0 and src/world_map/killer.rs#init_bullet_cannon_80767d60."
     },
     {
       "offset": 508,
       "size": 4,
       "type": "f32",
-      "name": "unk_1fc"
+      "name": "unk_1fc",
+      "note": "cannon_anchor_y. Anchor lookup records its y coordinate and cannon setup subtracts the actor y coordinate from it. See src/world_map/killer.rs#lookup_spawn_anchor_807682b0 and src/world_map/killer.rs#init_bullet_cannon_80767d60."
     },
     {
       "offset": 512,
       "size": 4,
       "type": "f32",
-      "name": "unk_200"
+      "name": "unk_200",
+      "note": "cannon_anchor_z. Anchor lookup records its z coordinate and cannon setup subtracts the actor z coordinate from it. See src/world_map/killer.rs#lookup_spawn_anchor_807682b0 and src/world_map/killer.rs#init_bullet_cannon_80767d60."
     },
     {
       "offset": 516,
       "size": 4,
       "type": "u32",
-      "name": "unk_204"
+      "name": "unk_204",
+      "note": "in_range_candidate_id. The candidate latch compares this stored ID with the incoming ID and uses minus one as the empty sentinel. See src/world_map/killer.rs#latch_in_range_candidate_80768470."
     },
     {
       "offset": 520,
       "size": 1,
       "type": "u8",
-      "name": "unk_208"
+      "name": "unk_208",
+      "note": "cannon_fire_gate. Cut handling stores the result of the firing check and the firing predicate can return the cached value. See src/world_map/killer.rs#handle_cannon_cut_80768150 and src/world_map/killer.rs#check_cannon_can_fire_80768590."
     },
     {
       "offset": 524,

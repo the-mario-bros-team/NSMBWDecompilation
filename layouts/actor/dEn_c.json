@@ -115,7 +115,8 @@
       "offset": 1112,
       "size": 1,
       "type": "u8",
-      "name": "unk_458"
+      "name": "unk_458",
+      "note": "reaction_facing. Enemy contact stores the reaction direction and shell block-hit initialization reads it into the actor facing field. See src/objects/blocks/block_base.rs#common_call_back_f_enemy and src/actors/base/enemy_base.rs#d_en_block_hit_init."
     },
     {
       "offset": 1113,
@@ -204,7 +205,8 @@
       "offset": 1168,
       "size": 4,
       "type": "u32",
-      "name": "unk_490"
+      "name": "unk_490",
+      "note": "ice_hit_enabled. Ice manager setup enables the byte and the ice hit callbacks test it before applying an ice reaction. See src/game/enemies.rs#init_ice_mng_800a7e90 and src/actors/base/enemy_base.rs#d_en_hit_callback_ice."
     },
     {
       "offset": 1204,

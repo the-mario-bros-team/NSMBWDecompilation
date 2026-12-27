@@ -22,7 +22,8 @@
       "offset": 580,
       "size": 4,
       "type": "u32",
-      "name": "unk_244"
+      "name": "unk_244",
+      "note": "arrow_animation_handle. Layout mounting stores the animation handle and the on-stage setup reads it before configuring the animation. See src/menus/character_change_select_arrow.rs#mount_arrow_layout_80600d40 and src/menus/character_change_select_arrow.rs#character_change_select_arrow_initialize_state_on_stage_anime_end_wait."
     },
     {
       "offset": 584,
@@ -40,13 +41,15 @@
       "offset": 592,
       "size": 4,
       "type": "u32",
-      "name": "unk_250"
+      "name": "unk_250",
+      "note": "first_arrow_animation_phase. The hit-animation state assigns this phase and exit setup branches on its value. See src/menus/character_change_select_arrow.rs#character_change_select_arrow_execute_state_hit_anime_end_wait and src/menus/character_change_select_arrow.rs#character_change_select_arrow_initialize_state_exit_anime_end_wait."
     },
     {
       "offset": 596,
       "size": 4,
       "type": "u32",
-      "name": "unk_254"
+      "name": "unk_254",
+      "note": "second_arrow_animation_phase. The hit-animation state assigns this separate phase and exit setup tests it for the other arrow. See src/menus/character_change_select_arrow.rs#character_change_select_arrow_execute_state_hit_anime_end_wait and src/menus/character_change_select_arrow.rs#character_change_select_arrow_initialize_state_exit_anime_end_wait."
     },
     {
       "offset": 600,
@@ -64,7 +67,8 @@
       "offset": 608,
       "size": 4,
       "type": "u32",
-      "name": "unk_260"
+      "name": "unk_260",
+      "note": "cached_arrow_selection. The hit-animation state saves the current selection and the animation setup compares against that saved selection. See src/menus/character_change_select_arrow.rs#character_change_select_arrow_execute_state_hit_anime_end_wait and src/menus/character_change_select_arrow.rs#character_change_select_arrow_initialize_state_exit_anime_end_wait."
     },
     {
       "offset": 612,

@@ -421,7 +421,8 @@
       "offset": 3476,
       "size": 4,
       "type": "i32",
-      "name": "unk_d94"
+      "name": "unk_d94",
+      "note": "item_movement_phase. The mushroom movement routine advances this phase and down movement tests it before taking its phase-three path. See src/objects/items/item.rs#execute_state_kinoko_move and src/objects/items/item.rs#execute_state_down_move."
     },
     {
       "offset": 3480,
@@ -472,7 +473,8 @@
       "offset": 3516,
       "size": 4,
       "type": "u32",
-      "name": "unk_dbc"
+      "name": "unk_dbc",
+      "note": "item_pop_started. The pop initializer sets this flag and the propeller movement state checks for zero before choosing its path. See src/objects/items/item.rs#start_item_pop_80a86680 and src/objects/items/item.rs#execute_state_propeller_move."
     },
     {
       "offset": 3520,
@@ -557,7 +559,8 @@
       "offset": 3571,
       "size": 1,
       "type": "u8",
-      "name": "unk_df3"
+      "name": "unk_df3",
+      "note": "wait_follow_motion_started. The item wait routine sets the flag after starting follow motion and checks that it is clear before taking that path. See src/objects/items/item.rs#execute_state_wait_80a87030."
     },
     {
       "offset": 3572,
@@ -595,7 +598,8 @@
       "offset": 3583,
       "size": 1,
       "type": "u8",
-      "name": "unk_dff"
+      "name": "unk_dff",
+      "note": "other_player_slot. Item collection clears the byte to minus one and the player check reads it as the signed other-player slot. See src/objects/items/item.rs#collect_item and src/objects/items/item.rs#check_item_player_bytes_80a85610."
     },
     {
       "offset": 3584,
@@ -620,7 +624,8 @@
       "offset": 3588,
       "size": 4,
       "type": "u32",
-      "name": "unk_e04"
+      "name": "unk_e04",
+      "note": "mushroom_move_entry_gate. Mushroom movement setup enables this flag and the movement loop checks it before proceeding. See src/objects/items/item.rs#initialize_state_kinoko_move and src/objects/items/item.rs#execute_state_kinoko_move."
     },
     {
       "offset": 3592,
@@ -645,7 +650,8 @@
       "offset": 3656,
       "size": 4,
       "type": "u32",
-      "name": "unk_e48"
+      "name": "unk_e48",
+      "note": "item_model_vtable. The item constructor installs this table and the ten-model update reads it for a virtual dispatch. See src/objects/items/item.rs#class_init_80a83de0 and src/objects/items/item.rs#update_item_ten_models_80a84a00."
     },
     {
       "offset": 3672,
