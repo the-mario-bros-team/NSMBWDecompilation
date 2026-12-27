@@ -21007,29 +21007,30 @@ pub unsafe fn gx_project(
 ) {
     // observed 0x801C96A4..0x801C96EC: each row is summed as
     // `m[3] + (m[2]*z + (m[0]*x + m[1]*y))`.
-    let r0 = platform::read_f32(m + Mtx34::OFFSET_M03)
-        + (platform::read_f32(m + Mtx34::OFFSET_M02) * a3
-            + (platform::read_f32(m) * a1 + platform::read_f32(m + Mtx34::OFFSET_M01) * a2));
-    let r1 = platform::read_f32(m + Mtx34::OFFSET_M13)
-        + (platform::read_f32(m + Mtx34::OFFSET_M12) * a3
-            + (platform::read_f32(m + Mtx34::OFFSET_M10) * a1 + platform::read_f32(m + Mtx34::OFFSET_M11) * a2));
-    let r2 = platform::read_f32(m + Mtx34::OFFSET_M23)
-        + (platform::read_f32(m + Mtx34::OFFSET_M22) * a3
-            + (platform::read_f32(m + Mtx34::OFFSET_M20) * a1 + platform::read_f32(m + Mtx34::OFFSET_M21) * a2));
-    let (f1, v9, v7, v8) = if sda_f32(-0x4DD8) == platform::read_f32(p5) {
+    let mul = |a: f32, c: f32| platform::fmuls(a as f64, c as f64);
+    let add = |a: f32, b: f32| platform::fadds(a as f64, b as f64);
+    let row = |base: usize| {
+        let x = mul(platform::read_f32(base), a1);
+        let y = mul(platform::read_f32(base + 4), a2);
+        let z = mul(platform::read_f32(base + 8), a3);
+        add(platform::read_f32(base + 12), add(z, add(x, y)))
+    };
+    let r0 = row(m);
+    let r1 = row(m + Mtx34::OFFSET_M10);
+    let r2 = row(m + Mtx34::OFFSET_M20);
+    let projection = GXProjectionParams::at(p5);
+    let x = mul(r0, projection.unk_4());
+    let y = mul(r1, projection.unk_c());
+    let v7 = add(projection.unk_18(), mul(r2, projection.unk_14()));
+    let one = sda_f32(-0x4DD4);
+    let (f1, v9, v8) = if sda_f32(-0x4DD8) == platform::read_f32(p5) {
         (
-            sda_f32(-0x4DD4) / -r2,
-            r0 * GXProjectionParams::at(p5).unk_4() + r2 * GXProjectionParams::at(p5).unk_8(),
-            GXProjectionParams::at(p5).unk_18() + r2 * GXProjectionParams::at(p5).unk_14(),
-            r1 * GXProjectionParams::at(p5).unk_c() + r2 * GXProjectionParams::at(p5).unk_10(),
+            (one as f64 / -(r2 as f64)) as f32,
+            add(x, mul(r2, projection.unk_8())),
+            add(y, mul(r2, projection.unk_10())),
         )
     } else {
-        (
-            sda_f32(-0x4DD4),
-            GXProjectionParams::at(p5).unk_8() + r0 * GXProjectionParams::at(p5).unk_4(),
-            GXProjectionParams::at(p5).unk_18() + r2 * GXProjectionParams::at(p5).unk_14(),
-            GXProjectionParams::at(p5).unk_10() + r1 * GXProjectionParams::at(p5).unk_c(),
-        )
+        (one, add(projection.unk_8(), x), add(projection.unk_10(), y))
     };
     let e0 = platform::read_f32(p6);
     let e1 = GXViewportParams::at(p6).unk_4();
@@ -21040,9 +21041,12 @@ pub unsafe fn gx_project(
     let k = sda_f32(-0x4DD0);
     // observed 0x801C9774..0x801C97D4: the scale multiplies the products, and
     // the sums close inside out.
-    platform::write_f32(p7, e2 * k + (e0 + f1 * (v9 * e2 * k)));
-    platform::write_f32(p8, e3 * k + (e1 + f1 * (-v8 * e3 * k)));
-    platform::write_f32(p9, e5 + f1 * (v7 * (e5 - e4)));
+    let x = add(mul(e2, k), add(e0, mul(f1, mul(mul(v9, e2), k))));
+    let y = add(mul(e3, k), add(e1, mul(f1, mul(mul(-v8, e3), k))));
+    let z = add(e5, mul(f1, mul(v7, platform::fsubs(e5 as f64, e4 as f64))));
+    platform::write_f32(p7, x);
+    platform::write_f32(p8, y);
+    platform::write_f32(p9, z);
 }
 
 /// Stores a twelve-word colour block into the GX channel state.
@@ -26914,7 +26918,7 @@ pub unsafe fn psmtx_rot_axis_rad_internal(s: f32, c: f32, out: usize, axis: usiz
     // est*0.5, fused `fnmsubs` 3 - est²*len2, and `fmuls`.
     let axx = platform::fmuls(ax as f64, ax as f64) as f64;
     let ayy = platform::fmuls(ay as f64, ay as f64) as f64;
-    let len2 = platform::fadds((az as f64 * az as f64 + axx) as f32 as f64, ayy) as f64;
+    let len2 = platform::fadds(platform::fmadds(az as f64, az as f64, axx) as f64, ayy) as f64;
     let estimate = platform::frsqrte(len2);
     let square = platform::fmuls(estimate, estimate) as f64;
     let scaled = platform::fmuls(estimate, half as f64) as f64;
@@ -26935,17 +26939,21 @@ pub unsafe fn psmtx_rot_axis_rad_internal(s: f32, c: f32, out: usize, axis: usiz
     // observed 0x801C0B08/0x801C0B10: `+0x04` and `+0x10` are the fused
     // `fnmsubs f0,f2,f12,f5` (xy - z*s) and `fmadds f8,f2,f12,f5` (z*s + xy).
     platform::write_f32(out, xt * x + c);
-    crate::game::layouts::RecPsmtxRotAxisRadInternalOut::at(out as usize).set_unk_4( platform::fnmsubs(z as f64, s as f64, xy as f64));
-    crate::game::layouts::RecPsmtxRotAxisRadInternalOut::at(out as usize).set_unk_8( xz + y * s);
-    crate::game::layouts::RecPsmtxRotAxisRadInternalOut::at(out as usize).set_unk_c( zero);
-    crate::game::layouts::RecPsmtxRotAxisRadInternalOut::at(out as usize).set_unk_10( (z as f64 * s as f64 + xy as f64) as f32);
-    crate::game::layouts::RecPsmtxRotAxisRadInternalOut::at(out as usize).set_unk_14( yt * y + c);
-    crate::game::layouts::RecPsmtxRotAxisRadInternalOut::at(out as usize).set_unk_18( yz - x * s);
-    crate::game::layouts::RecPsmtxRotAxisRadInternalOut::at(out as usize).set_unk_1c( zero);
-    crate::game::layouts::RecPsmtxRotAxisRadInternalOut::at(out as usize).set_unk_20( xz - y * s);
-    crate::game::layouts::RecPsmtxRotAxisRadInternalOut::at(out as usize).set_unk_24( x * s + yz);
-    crate::game::layouts::RecPsmtxRotAxisRadInternalOut::at(out as usize).set_unk_28( zt * z + c);
-    crate::game::layouts::RecPsmtxRotAxisRadInternalOut::at(out as usize).set_unk_2c( zero);
+    crate::game::layouts::RecPsmtxRotAxisRadInternalOut::at(out as usize)
+        .set_unk_4(platform::fnmsubs(z as f64, s as f64, xy as f64));
+    crate::game::layouts::RecPsmtxRotAxisRadInternalOut::at(out as usize).set_unk_8(xz + y * s);
+    crate::game::layouts::RecPsmtxRotAxisRadInternalOut::at(out as usize).set_unk_c(zero);
+    crate::game::layouts::RecPsmtxRotAxisRadInternalOut::at(out as usize)
+        .set_unk_10(platform::fmadds(z as f64, s as f64, xy as f64));
+    crate::game::layouts::RecPsmtxRotAxisRadInternalOut::at(out as usize).set_unk_14(c + yt * y);
+    crate::game::layouts::RecPsmtxRotAxisRadInternalOut::at(out as usize)
+        .set_unk_18(platform::fadds(-((x * s) as f64), yz as f64));
+    crate::game::layouts::RecPsmtxRotAxisRadInternalOut::at(out as usize).set_unk_1c(zero);
+    crate::game::layouts::RecPsmtxRotAxisRadInternalOut::at(out as usize)
+        .set_unk_20(platform::fadds(xz as f64, -((y * s) as f64)));
+    crate::game::layouts::RecPsmtxRotAxisRadInternalOut::at(out as usize).set_unk_24(x * s + yz);
+    crate::game::layouts::RecPsmtxRotAxisRadInternalOut::at(out as usize).set_unk_28(zt * z + c);
+    crate::game::layouts::RecPsmtxRotAxisRadInternalOut::at(out as usize).set_unk_2c(zero);
 }
 
 /// Sets the "dirty/ready" bits of the three GX channel-control word pairs.
@@ -31313,21 +31321,19 @@ pub unsafe fn psmtx_concat_array(m: usize, src: usize, dst: usize, count: u32) {
         return;
     }
     let left: [f32; 12] = core::array::from_fn(|i| platform::read_f32(m + i * 4));
-    let mut index = 0u32;
-    while index < count {
-        let b = src + index as usize * 0x30;
+    let mut right: [f32; 12] = core::array::from_fn(|i| platform::read_f32(src + i * 4));
+    for index in 0..count {
         let out = dst + index as usize * 0x30;
-        let right: [f32; 12] = core::array::from_fn(|i| platform::read_f32(b + i * 4));
-        let mut row = 0usize;
-        while row < 3 {
+        let mut result = [0.0f32; 12];
+        for row in 0..3 {
             let [a0, a1, a2, a3] = [
                 left[4 * row],
                 left[4 * row + 1],
                 left[4 * row + 2],
                 left[4 * row + 3],
             ];
-            let d = out + row * 0x10;
-            // observed: products run backwards (column 2 first), as in
+            let d = row * 4;
+            // observed: as in
             // [`psmtx_concat`]: `ps_muls0` b0*a0 (rounded), fused `ps_madds1`/
             // `ps_madds0` by a1 and a2, then the fused `ps_madd f12,f28,f1`
             // with [c0, c1] times [a2, a3] lane by lane (so column 2 adds c0*a2).
@@ -31336,19 +31342,29 @@ pub unsafe fn psmtx_concat_array(m: usize, src: usize, dst: usize, count: u32) {
                 let p = platform::fmadds(right[4 + o / 4] as f64, a1 as f64, p) as f64;
                 platform::fmadds(right[8 + o / 4] as f64, a2 as f64, p)
             };
-            platform::write_f32(d, column(0x00));
-            platform::write_f32(d + Mtx34::OFFSET_M01, column(0x04));
-            platform::write_f32(
-                d + Mtx34::OFFSET_M02,
-                platform::fmadds(c0 as f64, a2 as f64, column(0x08) as f64),
-            );
-            platform::write_f32(
-                d + Mtx34::OFFSET_M03,
-                platform::fmadds(c1 as f64, a3 as f64, column(0x0C) as f64),
-            );
-            row += 1;
+            result[d] = column(0);
+            result[d + 1] = column(4);
+            result[d + 2] = platform::fmadds(c0 as f64, a2 as f64, column(8) as f64);
+            result[d + 3] = platform::fmadds(c1 as f64, a3 as f64, column(12) as f64);
         }
-        index += 1;
+        // The paired stores straddle loads from the next matrix if the buffers overlap.
+        let next = src + (index as usize + 1) * 0x30;
+        let mut transfer = |store: usize, load: &[usize]| {
+            platform::write_f32(out + store * 4, result[store]);
+            platform::write_f32(out + store * 4 + 4, result[store + 1]);
+            if index + 1 < count {
+                for &i in load {
+                    right[i] = platform::read_f32(next + i * 4);
+                    right[i + 1] = platform::read_f32(next + i * 4 + 4);
+                }
+            }
+        };
+        transfer(0, &[]);
+        transfer(4, &[0]);
+        transfer(8, &[4, 8, 2]);
+        transfer(2, &[]);
+        transfer(6, &[6, 10]);
+        transfer(10, &[]);
     }
 }
 
