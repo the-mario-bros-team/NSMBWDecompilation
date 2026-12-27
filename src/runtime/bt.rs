@@ -10809,32 +10809,37 @@ pub unsafe fn nw4r_ut_nand_file_stream_read(object: usize, source: u32, len: u32
     written
 }
 
-/// Rewinds the range owned by the 0x16C-byte class.
+/// Seeks the range owned by the 0x16C-byte class (`NandFileStream::Seek`).
 ///
-/// A one-line tail call: the range at `+0x14` is rewound through
-/// [`nw4r_ut_file_stream_file_position_seek`] with a zero delta.
+/// A one-line tail call: the range at `+0x14` is moved through
+/// [`nw4r_ut_file_stream_file_position_seek`] with the caller's offset and
+/// origin.
 ///
 /// # Original
 /// - Ghidra: `FUN_8022B150` at `0x8022B150` (8 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/8022b150_FUN_8022b150.c`
+/// - observed (`main.dol`): `addi r3,r3,0x14` / `b 0x80229E20`; `r4` and
+///   `r5` reach the callee untouched.
 ///
 /// # Arguments
-/// - `object`: object whose range is rewound.
+/// - `object`: object whose range is moved (`r3`).
+/// - `offset`: delta added after the origin step (`r4`).
+/// - `origin`: `0` rewinds, `2` seeks to the end, anything else keeps the
+///   cursor (`r5`).
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Side effects
-/// Writes the range cursor at `object + 0x18` to `0`.
+/// Writes the range cursor at `object + 0x18`.
 ///
 /// # Safety
 /// `object` must be readable for `0x16C` bytes.
 ///
 /// # Confidence
-/// high - the export is one call to the function translated above.
-pub unsafe fn nw4r_ut_nand_file_stream_seek(object: usize) {
-    // observed: `FUN_80229e20(param_1 + 0x14);`
-    nw4r_ut_file_stream_file_position_seek(object + RANGE_OWNER_OFFSET, 0, 0);
+/// high - the body is one tail branch to the function translated above.
+pub unsafe fn nw4r_ut_nand_file_stream_seek(object: usize, offset: u32, origin: u32) {
+    nw4r_ut_file_stream_file_position_seek(object + RANGE_OWNER_OFFSET, offset, origin);
 }
 
 /// Opens the guarded drain queue.
