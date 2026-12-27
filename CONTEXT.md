@@ -392,6 +392,16 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+- **2026-12-27, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 38:**
+  - **`0x80123D70`** (`da_ice_ball_waterline_check`): the four splash calls (`0x80123E60` x2, `0x80123F30`,
+    `0x80123FF0`) now run inside `platform::in_frame`, so their `at_frame` locals sit one frame lower, as after the
+    original's `bl`. `diff-test --only` passes for all four with the default seed and seeds 1..5. No other `src/`
+    caller of the splash bodies exists.
+  - `0x8028FEA0` (`nw4r_ef_cross_check_cylinder`): every cap-arm divide now reloads `delta.y`, as the listing does
+    (`lfs f0,4(r28)` at `0x802900C0/0x802901A4/0x802902B8/0x8029039C`). The `alias` status remains on the default
+    seed (seeds 1..5 pass): the overlapping run is `r3 == r4` (matrix == state) and differs at `sample.y`
+    (`0xBF800001` vs `0xBF7FFFFE`, which looks like the `state+0x2C & 2` mirror arm). Neither pointer is written
+    before `0x801C1160`, so it is value-driven. Still open.
 - **2026-12-27, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 37:**
   - **`0x800D5790` fixed:** the original leaves the caller's `r5` (joint index 4/7, 0x11, 0x0B, ...) untouched for the
     `+0x50` virtual; the Rust body went through `call2` and dropped it. `d_py_mdl_base_get_joint_pos(object, out, joint)`

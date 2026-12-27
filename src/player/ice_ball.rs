@@ -410,22 +410,22 @@ pub unsafe fn da_ice_ball_waterline_check(object: usize) -> u32 {
     DaIceBall::at(object).set_unk_3dc(ground);
     if ground == 1 {
         if previous == 0 {
-            da_ice_ball_water_splash(DaIceBall::at(object).unk_3e0() as f64, object);
+            crate::platform::in_frame(0x8012_3E60, || da_ice_ball_water_splash(DaIceBall::at(object).unk_3e0() as f64, object));
         }
         0
     } else if ground == 2 {
         if previous == 0 {
-            da_ice_ball_water_splash(DBaseActor::at(object).pos().y() as f64, object);
+            crate::platform::in_frame(0x8012_3E60, || da_ice_ball_water_splash(DBaseActor::at(object).pos().y() as f64, object));
         }
         0
     } else if ground == 3 {
         if previous == 0 {
-            da_ice_ball_yogan_splash(DaIceBall::at(object).unk_3e0() as f64, object);
+            crate::platform::in_frame(0x8012_3F30, || da_ice_ball_yogan_splash(DaIceBall::at(object).unk_3e0() as f64, object));
         }
         1
     } else if ground == 4 {
         if previous == 0 {
-            da_ice_ball_poison_splash(DaIceBall::at(object).unk_3e0() as f64, object);
+            crate::platform::in_frame(0x8012_3FF0, || da_ice_ball_poison_splash(DaIceBall::at(object).unk_3e0() as f64, object));
         }
         1
     } else {

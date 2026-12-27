@@ -26691,7 +26691,6 @@ pub unsafe fn nw4r_ef_cross_check_cylinder(
     let pz = Nw4rMathVEC3::at(point_from).unk_8();
     let dx = Nw4rMathVEC3::at(delta).unk_0();
     let dz = Nw4rMathVEC3::at(delta).unk_8();
-    let dy = Nw4rMathVEC3::at(delta).unk_4();
 
     // observed: the xz quadratic only; y is handled by the cap arms below.
     let aa = dx * dx + dz * dz;
@@ -26737,6 +26736,8 @@ pub unsafe fn nw4r_ef_cross_check_cylinder(
         }
     }
 
+    // observed: every cap divide reloads `delta.y` (`lfs f0,4(r28)`): the side
+    // roots above may already have written `sample`, which can be `delta`.
     // observed: the y = +1 cap. When both endpoints already sit on the plane the
     // whole +1 arm is skipped.
     let mut cap_hit = false;
@@ -26749,7 +26750,7 @@ pub unsafe fn nw4r_ef_cross_check_cylinder(
     }
     if run_plus {
         if from_y > one && to_y < one_eps {
-            let t = (one - from_y) / dy;
+            let t = (one - from_y) / Nw4rMathVEC3::at(delta).unk_4();
             let mut candidate = crate::platform::GuestLocal::at_frame_unwritten(0x38, [zero; 3]);
             segment_lerp(
                 point_from,
@@ -26770,7 +26771,7 @@ pub unsafe fn nw4r_ef_cross_check_cylinder(
                 cap_hit = true;
             }
         } else if from_y < one && to_y > one_eps {
-            let t = (one - from_y) / dy;
+            let t = (one - from_y) / Nw4rMathVEC3::at(delta).unk_4();
             let mut candidate = crate::platform::GuestLocal::at_frame_unwritten(0x2C, [zero; 3]);
             segment_lerp(
                 point_from,
@@ -26802,7 +26803,7 @@ pub unsafe fn nw4r_ef_cross_check_cylinder(
         }
         if run_minus {
             if from_y > minus_one && to_y < eps - one {
-                let t = (minus_one - from_y) / dy;
+                let t = (minus_one - from_y) / Nw4rMathVEC3::at(delta).unk_4();
                 let mut candidate = crate::platform::GuestLocal::at_frame_unwritten(0x20, [zero; 3]);
                 segment_lerp(
                     point_from,
@@ -26824,7 +26825,7 @@ pub unsafe fn nw4r_ef_cross_check_cylinder(
                     cap_hit = true;
                 }
             } else if from_y < minus_one && to_y > eps - one {
-                let t = (minus_one - from_y) / dy;
+                let t = (minus_one - from_y) / Nw4rMathVEC3::at(delta).unk_4();
                 let mut candidate = crate::platform::GuestLocal::at_frame_unwritten(0x14, [zero; 3]);
                 segment_lerp(
                     point_from,
