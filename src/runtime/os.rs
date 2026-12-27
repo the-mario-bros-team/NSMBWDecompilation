@@ -21044,38 +21044,31 @@ pub unsafe fn nw4r_g3d_detail_dcc_unnamed_g3d_3dsmax_cpp_product_tex_srt_mtx_r(m
 /// high - every product is literal; `sda2(-0x4930)` and `sda2(-0x492C)` keep
 /// their offsets because their values cannot be read from the image.
 pub unsafe fn nw4r_g3d_detail_dcc_unnamed_g3d_xsi_cpp_make_tex_srt_mtx_rt(out: usize, src: usize) {
-    let angle = read_f32(sda2(WAVE97_ANGLE_SCALE_B))
-        * crate::game::layouts::RecNw4rG3dDetailDccUnnamedG3dXsiCppMakeTexSrtMtxRtSrc::at(
-            src as usize,
-        )
-        .unk_8();
+    use crate::platform::{fadds, fmuls, fsubs};
+    let input =
+        crate::game::layouts::RecNw4rG3dDetailDccUnnamedG3dXsiCppMakeTexSrtMtxRtSrc::at(src);
+    let angle = fmuls(
+        read_f32(sda2(WAVE97_ANGLE_SCALE_B)) as f64,
+        input.unk_8() as f64,
+    );
     let (sin, cos) = wave101_sin_cos(angle, 0xc, 8);
-    let zero = read_f32(sda2(WAVE97_AFFINE_ZERO_B));
-    let base = read_f32(sda2(WAVE97_AFFINE_ONE_B));
-    let a = crate::game::layouts::RecNw4rG3dDetailDccUnnamedG3dXsiCppMakeTexSrtMtxRtSrc::at(
-        src as usize,
-    )
-    .unk_c();
-    let b = crate::game::layouts::RecNw4rG3dDetailDccUnnamedG3dXsiCppMakeTexSrtMtxRtSrc::at(
-        src as usize,
-    )
-    .unk_10();
+    let output =
+        crate::game::layouts::RecNw4rG3dDetailDccUnnamedG3dXsiCppMakeTexSrtMtxRtOut::at(out);
     write_f32(out, cos);
-    crate::game::layouts::RecNw4rG3dDetailDccUnnamedG3dXsiCppMakeTexSrtMtxRtOut::at(out as usize)
-        .set_unk_8(zero);
-    crate::game::layouts::RecNw4rG3dDetailDccUnnamedG3dXsiCppMakeTexSrtMtxRtOut::at(out as usize)
-        .set_unk_4(-sin);
-    crate::game::layouts::RecNw4rG3dDetailDccUnnamedG3dXsiCppMakeTexSrtMtxRtOut::at(out as usize)
-        .set_unk_c((sin - cos * a) - sin * b);
-    crate::game::layouts::RecNw4rG3dDetailDccUnnamedG3dXsiCppMakeTexSrtMtxRtOut::at(out as usize)
-        .set_unk_10(sin);
-    crate::game::layouts::RecNw4rG3dDetailDccUnnamedG3dXsiCppMakeTexSrtMtxRtOut::at(out as usize)
-        .set_unk_14(cos);
-    crate::game::layouts::RecNw4rG3dDetailDccUnnamedG3dXsiCppMakeTexSrtMtxRtOut::at(out as usize)
-        .set_unk_18(zero);
-    // observed: `(-cos - sin*a) + cos*b` first, `base` added last.
-    crate::game::layouts::RecNw4rG3dDetailDccUnnamedG3dXsiCppMakeTexSrtMtxRtOut::at(out as usize)
-        .set_unk_1c(base + ((-cos - sin * a) + cos * b));
+    let zero = read_f32(sda2(WAVE97_AFFINE_ZERO_B));
+    let a = input.unk_c() as f64;
+    output.set_unk_8(zero);
+    let b = input.unk_10() as f64;
+    output.set_unk_4(-sin);
+    let base = read_f32(sda2(WAVE97_AFFINE_ONE_B)) as f64;
+    let x = fsubs(sin as f64, fmuls(cos as f64, a) as f64);
+    output.set_unk_c(fsubs(x as f64, fmuls(sin as f64, b) as f64));
+    output.set_unk_10(sin);
+    output.set_unk_14(cos);
+    output.set_unk_18(zero);
+    let y = fsubs(-cos as f64, fmuls(sin as f64, a) as f64);
+    let offset = fadds(y as f64, fmuls(cos as f64, b) as f64);
+    output.set_unk_1c(fadds(base, offset as f64));
 }
 
 /// Pre-scales the two columns of [`nw4r_g3d_detail_dcc_unnamed_g3d_xsi_cpp_make_tex_srt_mtx_rt`] by the source vector.
@@ -27650,7 +27643,9 @@ pub unsafe fn nw4r_g3d_camera_update_camera_mtx(holder: usize) {
         let y = NW4RCamera::at(object).unk_78();
         let z = NW4RCamera::at(object).unk_7c();
         let yz = (m(y, row[1]), m(z, row[2]));
-        -add(fmadds(x as f64, row[0] as f64, yz.0 as f64), yz.1)
+        let sum = add(fmadds(x as f64, row[0] as f64, yz.0 as f64), yz.1);
+        // fneg flips the sign bit after ps_sum0 rounds to single.
+        f32::from_bits(sum.to_bits() ^ 0x8000_0000)
     };
     let store_rows = |rows: [[f32; 3]; 3], first_slot: u32| {
         let mut at = object;
@@ -27679,30 +27674,21 @@ pub unsafe fn nw4r_g3d_camera_update_camera_mtx(holder: usize) {
         );
     } else if flags & 4 == 0 {
         // observed 0x80254774: the scale literal is reloaded for each angle.
-        let (s0, c0) = wave101_sin_cos(
-            m(
-                read_f32(sda2(W101_ANGLE_SCALE)),
-                NW4RCamera::at(object).unk_98(),
-            ),
-            0x1c,
-            0x10,
-        );
-        let (s1, c1) = wave101_sin_cos(
-            m(
-                read_f32(sda2(W101_ANGLE_SCALE)),
-                NW4RCamera::at(object).unk_9c(),
-            ),
-            0x18,
-            0x0c,
-        );
-        let (s2, c2) = wave101_sin_cos(
-            m(
-                read_f32(sda2(W101_ANGLE_SCALE)),
-                NW4RCamera::at(object).unk_a0(),
-            ),
-            0x14,
-            0x08,
-        );
+        // The three calls populate adjacent slots. The DOL loads all six
+        // components only after the final call returns.
+        let sin = crate::platform::GuestLocal::at_frame_unwritten(0x14, [0.0f32; 3]);
+        let cos = crate::platform::GuestLocal::at_frame_unwritten(8, [0.0f32; 3]);
+        let sin_cos = crate::platform::guest_fn!(0x8023_7ca0usize, fn(f64, u32, u32));
+        for (index, offset) in [(2, 0x98), (1, 0x9c), (0, 0xa0)] {
+            let angle = m(read_f32(sda2(W101_ANGLE_SCALE)), read_f32(object + offset));
+            sin_cos(
+                angle as f64,
+                sin.elem_ptr(index) as u32,
+                cos.elem_ptr(index) as u32,
+            );
+        }
+        let [s2, s1, s0] = *sin;
+        let [c2, c1, c0] = *cos;
         let s0s1 = m(s0, s1);
         let s0c1 = m(s0, c1);
         store_rows(
