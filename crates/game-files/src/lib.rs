@@ -7,6 +7,7 @@
 //! * [`audio`]: native sound, instrument bank, wave and stream lookup.
 //! * [`scene`]: native course areas, zone spawns, paths and shared assets.
 //! * [`profiles`]: sprite IDs, named actor profiles and spawn geometry from main.dol.
+//! * [`tileset_behavior`]: per-tile collision, slope geometry and interaction flags.
 //! * [`banner`]: the opening banner, icon and sound metadata.
 //! * [`brres`]: resource dictionaries in BRRES archives and HOME's BRTEX.
 //! * [`sound_index`] and [`brstm`]: sound archive lookups and stream track maps.
@@ -59,6 +60,7 @@ pub mod scene;
 pub mod sound_index;
 pub mod staffroll;
 pub mod tileset;
+pub mod tileset_behavior;
 pub mod tpl;
 pub mod worldmap;
 pub mod worldmap_graph;
