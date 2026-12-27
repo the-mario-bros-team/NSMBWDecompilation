@@ -20460,7 +20460,12 @@ pub unsafe fn enter_shell_carry_state_8003b3e0(this: usize) {
 
     py_mng.set_unk_79c(0);
     let owner_slot = vtable_method(this, 0x394, 0x2C);
-    let owner = platform::call1(owner_slot, p32(this + 0x394)) as usize;
+    let live_r4 = if digit <= 3 {
+        platform::read_u32(this + 0x620)
+    } else {
+        0x2000
+    };
+    let owner = platform::call2(owner_slot, p32(this + 0x394), live_r4) as usize;
     let named = platform::call2(
         vtable_method(owner, 0, 0x14),
         p32(owner),
@@ -20577,7 +20582,14 @@ pub unsafe fn update_shell_carry_frame_8003b830(this: usize) {
     platform::call2(FN_8006EF40, p32(this + 0x1EC), act.bc().unk_88());
 
     if shell_actor.unk_7cc() != 0 {
-        let travelled = shell_actor.unk_7d0() + base_actor.speed().x().abs();
+        let speed = base_actor.speed().x().abs();
+        let accumulated = shell_actor.unk_7d0();
+        // fadds f0,f0,f1 selects the accumulator payload when both operands are NaNs.
+        let travelled = if accumulated.is_nan() && speed.is_nan() {
+            f32::from_bits(accumulated.to_bits() | 0x0040_0000)
+        } else {
+            platform::fadds(accumulated as f64, speed as f64)
+        };
         shell_actor.set_unk_7d0(travelled);
         if travelled.abs() > read_f32(F32_SDA2_7A78_A263) {
             install_shell_reset_pose(this);
@@ -20705,12 +20717,13 @@ pub(crate) unsafe fn install_shell_reset_pose(this: usize) {
     body.set_accel(read_f32(F32_SDA2_7A00_A263));
     shell_actor.set_unk_7cc(0);
     let digit = actor.owner_player() as u8;
-    let state_slot = this + 0x504 + (digit as i8 as i32 as u32) as usize * 2;
+    let state_slot = (this as u32).wrapping_add_signed(0x504 + digit as i8 as i32 * 2) as usize;
     let state_slot_fields = UirHudStateSlot::at(state_slot);
     state_slot_fields.set_unk_0(16);
 
     let side = actor.facing();
-    body.speed_target().set_x(TableSda27ad8A263Data::at(TABLE_SDA2_7AD8_A263).unk_0(side as usize));
+    body.speed_target()
+        .set_x(TableSda27ad8A263Data::at(TABLE_SDA2_7AD8_A263).unk_0(side as usize));
 }
 
 /// Releases the `+0x7FC` pane and runs the shared shell tick.
