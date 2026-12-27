@@ -347,8 +347,8 @@ pub unsafe fn release_if_flagged_8016af50(this: usize, flags: i32) -> u32 {
 /// * `this` - object owning the callback and the argument word.
 ///
 /// # Returns
-/// `1` when the combined `word | -word` has bit 30 set (the compiler's boolean
-/// test on a value that is expected to be a small integer), otherwise `0`.
+/// `1` when the cached word is not zero (the sign bit of `word | -word`),
+/// otherwise `0`.
 ///
 /// # Safety
 /// `this` must be live and `this + 0x0C` must hold the address of a function
@@ -365,8 +365,8 @@ pub unsafe fn invoke_callback_test_bit_8016b960(this: usize) -> u32 {
     obj8016b960.set_callback_result(value);
     platform::call1(0x8016_B4D0, this as u32);
     let cached = obj8016b960.callback_result();
-    let combined = cached | cached.wrapping_neg();
-    (combined >> 30) & 1
+    // observed 0x8016B998..0x8016B9A0: the sign of `cached | -cached`.
+    (cached != 0) as u32
 }
 
 /// Deleting destructor: destroys through `0x8016B440` and releases through

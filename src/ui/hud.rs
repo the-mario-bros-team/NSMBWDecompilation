@@ -23229,13 +23229,11 @@ pub unsafe fn enter_side_speed_state_8003e2c0(this: usize) {
     platform::call2(state, p32(this), p32(DAT_80353CA8_A263));
 }
 
-/// Returns bit 30 of `+0x77C - 2`.
+/// Answers whether the `+0x77C` state is anything but `2`.
 ///
 /// The emitted sequence is `lwz r4,0x77C(r3)`, `subfic r3,r4,2`,
-/// `addi r0,r4,-2`, `or r3,r0,r0`, `rlwinm r3,r0,1,31,31`, then `bclr`.
-/// Only the last word determines the result: rotate-left by one with mask
-/// `31..31` selects old bit 30 of the difference. The `subfic` and `or` words
-/// are preserved here only as documentation of the original.
+/// `addi r0,r4,-2`, `or r0,r3,r0`, `rlwinm r3,r0,1,31,31`, then `bclr`:
+/// the sign bit of `(2 - x) | (x - 2)`, which is set for every `x` but `2`.
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no row/export for `0x8003EB30`.
@@ -23251,7 +23249,7 @@ pub unsafe fn enter_side_speed_state_8003e2c0(this: usize) {
 /// - `this`: actor with the `+0x77C` state word.
 ///
 /// # Returns
-/// One when the state at +0x77C differs from 2, zero otherwise.
+/// `1` when `+0x77C` is not `2`, else `0`.
 ///
 /// # Side effects
 /// None.
@@ -23260,7 +23258,7 @@ pub unsafe fn enter_side_speed_state_8003e2c0(this: usize) {
 /// `this + 0x77C` must be readable.
 ///
 /// # Confidence
-/// high - the sign bit of (2 - state) OR (state - 2) tests inequality.
+/// high - the arithmetic and the `rlwinm` mask are literal.
 pub unsafe fn get_bits_77c_8003eb30(this: usize) -> u32 {
     let shell_actor = HudShellActor::at(this);
     (shell_actor.unk_77c() != 2) as u32

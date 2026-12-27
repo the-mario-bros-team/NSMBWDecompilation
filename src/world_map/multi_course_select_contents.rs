@@ -1154,9 +1154,9 @@ pub unsafe fn release_buffer_if_nonzero_8062fff0(this: usize, count: u32) -> usi
 /// (`0x80429F80 & 0x20`) selects the 8-byte entry array at `+0x770` or `+0x400`
 /// behind `0x80429F7C`. Entry `index` holds a next-row byte (`+0`), a wanted
 /// key byte (`+1`) and a value word (`+4`). When `+0x29C` is non-zero the
-/// wanted key is looked up in the ten 8-byte entries of row `next` (row stride
+/// wanted key is looked up in the ten 8-byte entries of row `next + 1` (row stride
 /// `0x50`, key at `+1`); the value word of the matching entry - or of the
-/// eleventh entry (`next * 10 + 10`) when nothing matches - is returned.
+/// eleventh entry (`next * 10 + 20`) when nothing matches - is returned.
 ///
 /// # Original
 /// - Ghidra: `FUN_80630bf0` at `0x80630BF0` (484 bytes)
@@ -1208,11 +1208,12 @@ pub unsafe fn lookup_course_table_value_80630bf0(this: usize) -> u32 {
         let next = WmByteCell::at(entry + Rec80630bf0Entry::OFFSET_UNK_0 + link).value() as i32;
         let wanted = WmByteCell::at(entry + Rec80630bf0Entry::OFFSET_UNK_0 + key).value();
 
-        // observed: the scan starts at the first of the ten entries and walks
-        // +8 per step inside the row; a miss leaves `next * 10 + 10`.
-        index = next * 10 + 10;
+        // 0x80630C3C / 0x80630D14: the ten candidates are row `next + 1`; no
+        // match leaves the entry after them.
+        let first = (next + 1) * 10;
+        index = first + 10;
         for slot in 0..10i32 {
-            let candidate = next * 10 + slot;
+            let candidate = first + slot;
             if wanted == WmByteCell::at(table + DInfo::OFFSET_UNK_0 + candidate as usize * 8 + key).value() {
                 index = candidate;
                 break;

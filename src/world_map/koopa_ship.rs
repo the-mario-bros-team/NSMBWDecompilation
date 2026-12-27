@@ -265,7 +265,7 @@ pub unsafe fn run_ship_takeoff_state_machine_807702a0(actor: usize) -> u32 {
         }
     } else if state == 8 {
         if koopa_ship.unk_498() < 1 {
-            koopa_ship.set_unk_498(platform::read_u16(crate::platform::rel(0x8081_6C86)) as i32);
+            koopa_ship.set_unk_498(platform::read_u16(crate::platform::rel(0x8081_6C86)) as i16 as i32);
             koopa_ship.set_unk_478(9);
         } else {
             let frames = platform::read_u16(crate::platform::rel(0x8081_6C64)) as i16 as i32;
@@ -384,9 +384,9 @@ pub unsafe fn convert_frames_to_rise_distance_80770620(_unused: u32, frames: u32
 /// high - three literal stores, including the overwrite.
 pub unsafe fn rearm_second_state_machine_80770680(actor: usize) {
     let koopa_ship = DaWmKoopaShip::at(actor);
-    koopa_ship.set_unk_498(platform::read_u16(crate::platform::rel(0x8081_6C5E)) as i32);
+    koopa_ship.set_unk_498(platform::read_u16(crate::platform::rel(0x8081_6C5E)) as i16 as i32);
     koopa_ship.set_unk_4a0(6);
-    koopa_ship.set_unk_498(platform::read_u16(crate::platform::rel(0x8081_6C86)) as i32);
+    koopa_ship.set_unk_498(platform::read_u16(crate::platform::rel(0x8081_6C86)) as i16 as i32);
 }
 
 /// Runs the ship actor's second five-state machine (`+0x4A0`).
@@ -434,7 +434,7 @@ pub unsafe fn run_second_state_machine_807706b0(actor: usize) {
         koopa_ship.set_unk_4a8(koopa_ship.unk_4a8() + platform::read_f32(crate::platform::rel(0x8081_6C68)));
         if platform::read_f32(crate::platform::rel(0x8081_6C6C)) < y {
             koopa_ship.set_unk_4a0(6);
-            koopa_ship.set_unk_498(platform::read_u16(crate::platform::rel(0x8081_6C86)) as i32);
+            koopa_ship.set_unk_498(platform::read_u16(crate::platform::rel(0x8081_6C86)) as i16 as i32);
         }
     } else if state == 6 {
         if koopa_ship.unk_498() < 1 {

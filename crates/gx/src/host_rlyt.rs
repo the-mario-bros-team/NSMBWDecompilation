@@ -11,10 +11,11 @@
 //! Version 10 adds these to what version 8 accepts:
 //!
 //! * `usd1` blocks (named values for game code) and `fnl1` are skipped.
-//! * Text panes keep their place in the pane tree but this adapter cannot draw
-//!   them: see [PictureLayout::omit_text].
-//! * Pane flag bit 2 (wide-screen location adjustment) is ignored, so panes
-//!   sit where they do with that adjustment off.
+//! * Text panes draw with fonts the caller supplies: see
+//!   [PictureLayout::append_with_text]. The other draws refuse a visible text
+//!   pane unless [PictureLayout::omit_text] was called.
+//! * Pane flag bit 2 (wide-screen location adjustment) scales a pane by
+//!   [PictureLayout::set_location_adjust], off by default.
 //! * Null and bounding panes may have a negative size, which nothing here uses.
 //! * Materials may have several texture maps and coordinates, any texture
 //!   rotation, any direct TEV stages, and the library's default combiners when
@@ -34,9 +35,12 @@ use std::ops::Range;
 mod animation;
 mod program;
 mod text;
-pub use animation::{AnimationFrame, PictureAnimation};
+mod text_draw;
+pub use animation::{AnimationFrame, GroupClip, PictureAnimation};
 use program::Program;
 pub use text::{parse_text_panes, TextPaneMetadata};
+pub use text_draw::{FontData, FontMetrics, Glyph, TextFont};
+use text_draw::{TextPlacement, TextRun};
 
 const MATERIAL_HEADER_BYTES: usize = 64;
 const PANE_BYTES: usize = 68;
@@ -86,6 +90,8 @@ pub enum Error {
     MissingMaterial(u16),
     MissingPictureUv(u16),
     MissingTexture(u16),
+    /// No font was given for this index of the layout's font names.
+    MissingFont(u16),
     InvalidTextureBinding(u16),
     InvalidWindowFrameTexture(u16),
     MalformedTpl(u16),
@@ -100,6 +106,7 @@ pub enum Error {
     UnsupportedAnimation {
         offset: usize,
     },
+    MissingPaneGroup([u8; animation::PANE_NAME_BYTES]),
     MissingAnimationPane([u8; animation::PANE_NAME_BYTES]),
     AmbiguousAnimationPane([u8; animation::PANE_NAME_BYTES]),
     UnsupportedAnimationPane([u8; animation::PANE_NAME_BYTES]),
@@ -152,9 +159,36 @@ pub(crate) struct BoundTexturePattern {
     images: Vec<TextureBinding>,
 }
 
+#[derive(Clone, Copy)]
 pub(crate) struct PictureFrame<'a> {
     pub(crate) sample: AnimationFrame<'a>,
+    /// The pane group `sample` plays on, or none for the whole layout.
+    pub(crate) group: Option<&'a [u8]>,
+    /// Clips playing at the same time, applied after `sample` in this order.
+    pub(crate) more: &'a [GroupClip<'a>],
     pub(crate) pattern: Option<&'a BoundTexturePattern>,
+}
+
+impl LoadedPictureLayout {
+    /// See [PictureLayout::omit_text].
+    pub fn omit_text(&mut self) {
+        self.layout.omit_text();
+    }
+
+    /// See [PictureLayout::set_location_adjust].
+    pub fn set_location_adjust(&mut self, scale: [f32; 2]) {
+        self.layout.set_location_adjust(scale);
+    }
+}
+
+impl<'a> PictureFrame<'a> {
+    fn clips(&self) -> impl Iterator<Item = GroupClip<'a>> {
+        let first = GroupClip {
+            clip: self.sample,
+            group: self.group,
+        };
+        std::iter::once(first).chain(self.more.iter().copied())
+    }
 }
 
 impl TplMaterials {
@@ -329,8 +363,14 @@ struct Pane {
     flags: u8,
     alpha: u8,
     picture: Option<Picture>,
-    /// Resource offset of a text pane, which draws nothing here.
-    text: Option<usize>,
+    text: Option<TextPane>,
+}
+
+struct TextPane {
+    /// Resource offset.
+    offset: usize,
+    /// The words, or why they cannot be drawn.
+    words: Result<TextRun, Error>,
 }
 
 impl Pane {
@@ -480,9 +520,12 @@ pub struct PictureLayout {
     materials: Vec<Result<ModulateMaterial, Error>>,
     textures: TextureDirectory,
     omit_text: bool,
+    location_adjust: [f32; 2],
     v10: bool,
     /// Materials that only text panes use.
     text_materials: BTreeSet<u16>,
+    /// C0 and C1 of each version 10 material as authored.
+    text_registers: Vec<[[i16; 4]; 2]>,
 }
 
 /// One material at a clip's frame.
@@ -545,6 +588,8 @@ impl PictureLayout {
         let mut group_depth = 0usize;
         let mut group_can_open = false;
         let mut text_materials = BTreeSet::new();
+        let mut text_registers = Vec::new();
+        let mut fonts = Vec::new();
         // [read_sections] checks the header before it visits a section.
         let v10 = bytes.get(6..8) == Some(&[0, 10]);
         read_sections(bytes, |tag, section, offset| {
@@ -554,6 +599,9 @@ impl PictureLayout {
                 b"lyt1" if offset == 16 => canvas = Some(parse_canvas(body, offset)?),
                 b"mat1" if canvas.is_some() && materials.is_none() && panes.is_empty() => {
                     materials = Some(read_materials(section, offset, v10).ok_or(malformed)?);
+                    if v10 {
+                        text_registers = read_text_registers(section);
+                    }
                 }
                 b"txl1" if canvas.is_some() && textures.is_none() && panes.is_empty() => {
                     textures = Some(read_texture_directory(section).ok_or(malformed)?);
@@ -574,7 +622,23 @@ impl PictureLayout {
                     if section.len() < 0x52 {
                         return Err(malformed);
                     }
-                    text_materials.insert(material_index(section, 0x50, offset, recipes.len())?);
+                    let material = material_index(section, 0x50, offset, recipes.len())?;
+                    text_materials.insert(material);
+                    let words = text::read_text(section, offset, &fonts, recipes.len());
+                    let words = words.map(|words| TextRun {
+                        offset,
+                        font: words.font_index,
+                        material,
+                        units: words.text,
+                        capacity: words.capacity,
+                        position: words.position,
+                        alignment: words.alignment,
+                        colors: words.colors,
+                        font_size: words.font_size,
+                        character_spacing: words.character_spacing,
+                        line_spacing: words.line_spacing,
+                    });
+                    pane.text = Some(TextPane { offset, words });
                     pane.parent = parents.last().copied();
                     if pane.parent.is_none() && !panes.is_empty() {
                         return Err(Error::InvalidHierarchy);
@@ -582,8 +646,11 @@ impl PictureLayout {
                     last = Some(panes.len());
                     panes.push(pane);
                 }
-                // Font names matter only to text, which is not drawn here.
-                b"fnl1" if v10 && canvas.is_some() && panes.is_empty() => {}
+                // Font names matter only where text is drawn: a bad table
+                // leaves the text panes without a font.
+                b"fnl1" if v10 && canvas.is_some() && panes.is_empty() => {
+                    fonts = text::read_font_names(section).unwrap_or_default();
+                }
                 // Named values of the pane just read; the game's code uses them.
                 b"usd1" if v10 && last.is_some() && !group_root => {}
                 b"pas1" if body.is_empty() && !group_root => {
@@ -642,8 +709,8 @@ impl PictureLayout {
             }
         }
         let mut materials = materials.unwrap_or_default();
-        // A material that only text uses is never bound by this adapter, so
-        // its recipe must not stop the pictures from resolving.
+        // Text takes nothing but C0 and C1 from its material, so the recipe of
+        // one that only text uses must not stop the pictures from resolving.
         for pane in &panes {
             let Some(picture) = &pane.picture else {
                 continue;
@@ -667,8 +734,10 @@ impl PictureLayout {
             materials,
             textures: textures.unwrap_or_default(),
             omit_text: false,
+            location_adjust: [1.0; 2],
             v10,
             text_materials,
+            text_registers,
         })
     }
 
@@ -676,6 +745,38 @@ impl PictureLayout {
     /// with a visible text pane fails, so that text is never lost silently.
     pub fn omit_text(&mut self) {
         self.omit_text = true;
+    }
+
+    /// Replaces a text pane's string as the library does: up to a zero unit, and
+    /// up to what the authored buffer holds. Returns how many units it kept, or
+    /// None if no text pane that can be drawn has this name.
+    pub fn set_text(&mut self, pane: &[u8], units: &[u16]) -> Option<usize> {
+        let name = animation::pane_name(pane);
+        let pane = self.panes.iter_mut().find(|pane| pane.name == name)?;
+        Some(pane.text.as_mut()?.words.as_mut().ok()?.set(units))
+    }
+
+    /// How many material instances the layout makes of one resource material.
+    fn material_users(&self, index: u16) -> usize {
+        let pane_users = |pane: &Pane| {
+            let text = pane.text.iter().flat_map(|text| &text.words);
+            let window = pane.picture.iter().flat_map(|picture| &picture.window);
+            text.filter(|text| text.material == index).count()
+                + pane.picture.iter().filter(|p| p.material == index).count()
+                + window
+                    .flat_map(|window| window.frames.iter().take(window.authored_frames))
+                    .filter(|frame| frame.material == index)
+                    .count()
+        };
+        self.panes.iter().map(pane_users).sum()
+    }
+
+    /// Scales every pane with flag bit 2, on top of its own scale and before its
+    /// rotation, as `nw4r::lyt::DrawInfo`'s location adjustment does. Its
+    /// position stays. On a 16:9 screen the game uses 608/832 across and 1 down,
+    /// which undoes the stretch of its 608 units over the wide picture.
+    pub fn set_location_adjust(&mut self, scale: [f32; 2]) {
+        self.location_adjust = scale;
     }
 
     /// Returns the resolved member names of a top-level pane group in file order.
@@ -854,9 +955,66 @@ impl PictureLayout {
         materials: &[Material],
         depth: f32,
     ) -> Result<(), Error> {
-        self.append_frame(output, pixels, scissor, materials, depth, None)
+        self.append_frame(output, pixels, scissor, materials, depth, None, None)
     }
 
+    /// Draws like [Self::append_to], and the text panes with it, in resource
+    /// order. `fonts` holds an uploaded font for each index into the layout's
+    /// font names that visible text uses; [parse_text_panes] gives both. A clip
+    /// without texture patterns may move and recolor everything, text included.
+    /// `materials` are the resolved ones, whose raster state text shares.
+    #[allow(clippy::too_many_arguments)]
+    pub fn append_with_text(
+        &self,
+        output: &mut Output,
+        pixels: Rect,
+        scissor: Rect,
+        materials: &[Material],
+        depth: f32,
+        animation: Option<AnimationFrame<'_>>,
+        fonts: &BTreeMap<u16, TextFont>,
+    ) -> Result<(), Error> {
+        let animation = animation.map(|sample| PictureFrame {
+            sample,
+            group: None,
+            more: &[],
+            pattern: None,
+        });
+        self.append_frame(
+            output,
+            pixels,
+            scissor,
+            materials,
+            depth,
+            animation,
+            Some(fonts),
+        )
+    }
+
+    /// The materials of a text pane, one per sheet of its font. Empty if this
+    /// pane has nothing to draw or no font.
+    fn text_sheets(
+        &self,
+        pane: &Pane,
+        materials: &[Material],
+        sample: Option<AnimationFrame<'_>>,
+        fonts: &BTreeMap<u16, TextFont>,
+    ) -> Result<Vec<Material>, Error> {
+        let Some(Ok(text)) = pane.text.as_ref().map(|text| &text.words) else {
+            return Ok(Vec::new());
+        };
+        let Some(font) = fonts.get(&text.font).filter(|_| !text.units.is_empty()) else {
+            return Ok(Vec::new());
+        };
+        let (material, _) = self.material_for_draw(materials, text.material)?;
+        let mut registers = self.text_registers[usize::from(text.material)];
+        if let Some(AnimationFrame { animation, frame }) = sample {
+            animation.sample_text_registers(frame, self, text.material, &mut registers)?;
+        }
+        Ok(font.materials(registers, material.raster))
+    }
+
+    #[allow(clippy::too_many_arguments)]
     pub(crate) fn append_frame(
         &self,
         output: &mut Output,
@@ -865,26 +1023,32 @@ impl PictureLayout {
         materials: &[Material],
         depth: f32,
         animation: Option<PictureFrame<'_>>,
+        fonts: Option<&BTreeMap<u16, TextFont>>,
     ) -> Result<(), Error> {
         if !(0.0..=1.0).contains(&depth) {
             return Err(Error::InvalidDepth);
         }
+        let (samples, animated) = match &animation {
+            Some(frame) => (
+                Some(self.sample_panes(frame)?),
+                self.animated_materials(frame, materials)?,
+            ),
+            None => (None, BTreeMap::new()),
+        };
         let sample = animation.as_ref().map(|frame| frame.sample);
-        let samples = sample
-            .map(|sample| sample.animation.sample(sample.frame, &self.panes))
-            .transpose()?;
-        let animated = match sample {
-            Some(sample) => {
-                let pattern = animation.and_then(|frame| frame.pattern);
-                self.animated_materials(sample, pattern, materials)?
-            }
-            None => BTreeMap::new(),
+        let text_sheets = match fonts {
+            Some(fonts) => self
+                .panes
+                .iter()
+                .map(|pane| self.text_sheets(pane, materials, sample, fonts))
+                .collect::<Result<Vec<_>, _>>()?,
+            None => Vec::new(),
         };
         let mut samples = samples.iter().flatten();
         let mut panes = Vec::with_capacity(self.panes.len());
         let mut descendant_opacity = Vec::<(f32, bool)>::with_capacity(self.panes.len());
         let mut shown = Vec::<bool>::with_capacity(self.panes.len());
-        for pane in &self.panes {
+        for (index, pane) in self.panes.iter().enumerate() {
             let mut local_to_parent = pane.local_to_parent;
             let mut visible = pane.flags & 1 != 0;
             let mut animated_alpha = None;
@@ -897,14 +1061,14 @@ impl PictureLayout {
                 animated_colors = sample.corner_colors;
                 sampled_size = sample.size;
             }
+            if pane.flags & 4 != 0 {
+                for row in &mut local_to_parent {
+                    row[0] *= self.location_adjust[0];
+                    row[1] *= self.location_adjust[1];
+                }
+            }
             let on_screen = visible && pane.parent.is_none_or(|parent| shown[parent]);
             shown.push(on_screen);
-            if let Some(offset) = pane.text.filter(|_| on_screen && !self.omit_text) {
-                return Err(Error::UnsupportedFeature {
-                    offset,
-                    feature: "text pane",
-                });
-            }
             if pane.parent.is_none() {
                 local_to_parent[0][2] += self.origin[0];
                 local_to_parent[1][2] += self.origin[1];
@@ -1037,6 +1201,37 @@ impl PictureLayout {
             } else {
                 (None, None)
             };
+            if let Some(text) = pane.text.as_ref().filter(|_| on_screen) {
+                if let Some(fonts) = fonts {
+                    let text = text.words.as_ref().map_err(|&error| error)?;
+                    let [w, h] = pane.authored_size;
+                    let [width, height] = sampled_size;
+                    let place = TextPlacement {
+                        base_position: pane.base_position,
+                        size: [width.unwrap_or(w), height.unwrap_or(h)],
+                        colors: text_colors(text.colors, animated_colors)
+                            .ok_or(Error::UnsupportedAnimationPane(pane.name))?,
+                        alpha: (f32::from(alpha) * inherited) as u8,
+                        depth,
+                    };
+                    if !text.units.is_empty() {
+                        let font = fonts.get(&text.font).ok_or(Error::MissingFont(text.font))?;
+                        for (sheet, quad) in text.quads(font, &place)? {
+                            let material = &text_sheets[index][sheet];
+                            frame.push(CornerPaneQuad {
+                                quad,
+                                shading: &material.shading,
+                                raster: material.raster,
+                            });
+                        }
+                    }
+                } else if !self.omit_text {
+                    return Err(Error::UnsupportedFeature {
+                        offset: text.offset,
+                        feature: "text pane",
+                    });
+                }
+            }
             panes.push((
                 AffinePane {
                     parent: pane.parent,
@@ -1065,19 +1260,70 @@ impl PictureLayout {
             .map_err(Error::Draw)
     }
 
-    /// Applies a clip's material tracks to the materials they name.
+    /// Whether each pane belongs to `group`. All do without one.
+    fn in_group(&self, group: Option<&[u8]>) -> Result<Vec<bool>, Error> {
+        let Some(group) = group else {
+            return Ok(vec![true; self.panes.len()]);
+        };
+        let members = self
+            .group_members(group)
+            .ok_or(Error::MissingPaneGroup(animation::pane_name(group)))?;
+        let named = self.panes.iter().map(|pane| members.contains(&pane.name));
+        Ok(named.collect())
+    }
+
+    /// Samples the pane tracks of all clips, each for the panes of its group.
+    fn sample_panes(&self, frame: &PictureFrame<'_>) -> Result<Vec<animation::PaneSample>, Error> {
+        let mut samples = Vec::new();
+        samples.resize_with(self.panes.len(), animation::PaneSample::default);
+        for GroupClip { clip, group } in frame.clips() {
+            let later = clip.animation.sample(clip.frame, &self.panes)?;
+            let members = self.in_group(group)?;
+            for ((sample, later), member) in samples.iter_mut().zip(later).zip(members) {
+                if member {
+                    sample.apply(later);
+                }
+            }
+        }
+        Ok(samples)
+    }
+
+    /// Applies the clips' material tracks to the materials they name, each for
+    /// the pictures and windows of its group. Only the first clip may have
+    /// texture patterns.
     fn animated_materials(
         &self,
-        sample: AnimationFrame<'_>,
-        pattern: Option<&BoundTexturePattern>,
+        frame: &PictureFrame<'_>,
         materials: &[Material],
     ) -> Result<BTreeMap<u16, AnimatedMaterial>, Error> {
-        if pattern.is_none() && !sample.animation.pattern_names().is_empty() {
-            return Err(Error::UnboundAnimationPattern);
+        let pattern = frame.pattern;
+        let mut samples = Vec::new();
+        for (index, GroupClip { clip, group }) in frame.clips().enumerate() {
+            let bound = index == 0 && pattern.is_some();
+            if !bound && !clip.animation.pattern_names().is_empty() {
+                return Err(Error::UnboundAnimationPattern);
+            }
+            let members = self.in_group(group)?;
+            let used = |material: u16| {
+                let mut panes = self.panes.iter().zip(&members);
+                panes.any(|(pane, &member)| {
+                    member
+                        && pane.picture.as_ref().is_some_and(|picture| {
+                            let frames = picture.window.iter().flat_map(|window| &window.frames);
+                            picture.material == material
+                                || frames.into_iter().any(|frame| frame.material == material)
+                        })
+                })
+            };
+            let found = clip.animation.sample_materials(clip.frame, self)?;
+            samples.extend(found.into_iter().filter(|sample| used(sample.material)));
         }
         let mut animated = BTreeMap::new();
-        for sample in sample.animation.sample_materials(sample.frame, self)? {
+        for sample in samples {
             let (material, recipe) = self.material_for_draw(materials, sample.material)?;
+            if let Some(recipe) = recipe.filter(|_| animated.contains_key(&sample.material)) {
+                return Err(Error::AmbiguousAnimationMaterial(recipe.name));
+            }
             let mut material = *material;
             let words = &mut material.shading.0;
             for (index, color) in sample.colors.iter().enumerate() {
@@ -1203,6 +1449,28 @@ impl Window {
             .collect();
         Ok((content_bounds, quads))
     }
+}
+
+/// Upper and lower text color with a clip's vertex colors. Both upper corners
+/// write the one upper color, both lower corners the lower one. None if a clip
+/// gives two corners of a pair different values: the last track would win.
+fn text_colors(
+    mut colors: [[u8; 4]; 2],
+    corners: Option<[[Option<u8>; 4]; 4]>,
+) -> Option<[[u8; 4]; 2]> {
+    let Some([left_top, right_top, right_bottom, left_bottom]) = corners else {
+        return Some(colors);
+    };
+    let pairs = [[left_top, right_top], [left_bottom, right_bottom]];
+    for (color, [left, right]) in colors.iter_mut().zip(pairs) {
+        for (channel, pair) in color.iter_mut().zip(left.into_iter().zip(right)) {
+            match pair {
+                (Some(left), Some(right)) if left != right => return None,
+                (left, right) => *channel = left.or(right).unwrap_or(*channel),
+            }
+        }
+    }
+    Some(colors)
 }
 
 fn scaled_color([r, g, b, a]: [u8; 4], register: Option<RegisterColor>, alpha: u8) -> [f32; 4] {
@@ -1988,7 +2256,7 @@ fn parse_pane(
         return Err(malformed);
     }
     let (flags, base_position, alpha) = (body[0], body[1], body[2]);
-    // Bit 2, location adjustment, appears in version 10 and is ignored.
+    // Bit 2, location adjustment, appears in version 10.
     let known_flags = if v10 { 7 } else { 3 };
     if flags & !known_flags != 0 || base_position > 8 {
         return Err(unsupported("pane flags or origin"));
@@ -2030,7 +2298,7 @@ fn parse_pane(
         flags,
         alpha,
         picture,
-        text: (tag == b"txt1").then_some(offset),
+        text: None,
     })
 }
 
@@ -2228,6 +2496,17 @@ fn read_materials(
             };
             (start >= table_end && record.len() >= MATERIAL_HEADER_BYTES)
                 .then(|| parse(record, offset + start))
+        })
+        .collect()
+}
+
+/// C0 and C1 of each material in a table [read_materials] accepted.
+fn read_text_registers(section: &[u8]) -> Vec<[[i16; 4]; 2]> {
+    let count = usize::from(u16_at(section, 8));
+    (0..count)
+        .map(|index| {
+            let record = &section[u32_at(section, 12 + index * 4) as usize..];
+            [20, 28].map(|at| std::array::from_fn(|i| u16_at(record, at + i * 2) as i16))
         })
         .collect()
 }
@@ -2995,6 +3274,302 @@ mod tests {
         );
     }
 
+    /// A 16 by 32 I4 sheet. A is 4 wide with a bearing of 1 and moves the pen
+    /// by 6, B is 8 wide and moves it by 10, the stand-in is blank and moves by 2.
+    fn test_font(gpu: &mut Gpu, sheet_format: u32) -> TextFont {
+        let glyph = |left, width, bearing, advance| Glyph {
+            sheet: 0,
+            left,
+            top: 1,
+            bearing,
+            width,
+            advance,
+        };
+        let sheet = vec![0xff; texture::level_size(sheet_format, 16, 32)];
+        FontData {
+            metrics: FontMetrics {
+                width: 10,
+                height: 20,
+                ascent: 16,
+                baseline: 14,
+                line_feed: 24,
+                cell_height: 18,
+            },
+            sheet_format,
+            sheet_size: [16, 32],
+            sheets: vec![&sheet],
+            glyphs: BTreeMap::from([(65, glyph(1, 4, 1, 6)), (66, glyph(6, 8, 0, 10))]),
+            alternate: Some(glyph(15, 0, 0, 2)),
+        }
+        .upload(gpu)
+        .unwrap()
+    }
+
+    fn text_run(text: &str, position: u8, alignment: u8) -> TextRun {
+        TextRun {
+            offset: 0,
+            font: 0,
+            material: 0,
+            units: text.encode_utf16().collect(),
+            capacity: 40,
+            position,
+            alignment,
+            colors: [[10, 20, 30, 200], [40, 50, 60, 100]],
+            font_size: [20.0, 20.0],
+            character_spacing: 3.0,
+            line_spacing: 5.0,
+        }
+    }
+
+    /// Left and top of each glyph drawn in a pane whose origin is its corner.
+    fn glyph_origins(run: &TextRun, size: [f32; 2]) -> Vec<[f32; 2]> {
+        let font = test_font(&mut Gpu::default(), texture::I4);
+        let place = TextPlacement {
+            base_position: 0,
+            size,
+            colors: run.colors,
+            alpha: 255,
+            depth: 0.5,
+        };
+        let quads = run.quads(&font, &place).unwrap();
+        quads.iter().map(|(_, quad)| quad.bounds[0]).collect()
+    }
+
+    #[test]
+    fn text_places_glyphs_by_bearing_advance_and_baseline() {
+        // Twice as wide as the font, as high: ascent 16 less baseline 14.
+        let run = text_run("ABA", 0, 0);
+        let wide = [200.0, 100.0];
+        // A: 12 on, B: 20 on, 3 between characters.
+        assert_eq!(
+            glyph_origins(&run, wide),
+            [[2.0, 2.0], [15.0, 2.0], [40.0, 2.0]]
+        );
+        let font = test_font(&mut Gpu::default(), texture::I4);
+        let place = TextPlacement {
+            base_position: 4,
+            size: wide,
+            colors: run.colors,
+            alpha: 128,
+            depth: 0.5,
+        };
+        let quads = run.quads(&font, &place).unwrap();
+        let (sheet, quad) = &quads[1];
+        assert_eq!(*sheet, 0);
+        // The pane's origin is its center.
+        assert_eq!(quad.bounds, [[-85.0, -48.0], [-69.0, -30.0]]);
+        let (left, right) = (6.0 / 16.0, 14.0 / 16.0);
+        let (top, bottom) = (1.0 / 32.0, 19.0 / 32.0);
+        assert_eq!(
+            quad.uv,
+            [[left, top], [right, top], [right, bottom], [left, bottom]]
+        );
+        // Alpha 200 and 100 by 128, cut to a byte.
+        let upper = [10.0, 20.0, 30.0, 100.0].map(|v| v / 255.0);
+        let lower = [40.0, 50.0, 60.0, 50.0].map(|v| v / 255.0);
+        assert_eq!(quad.color, [upper, upper, lower, lower]);
+    }
+
+    #[test]
+    fn text_position_and_alignment_are_separate() {
+        // "AB" is 12 + 3 + 20 = 35 wide and "A" 12. A line is 5 + 24 high, and
+        // the line feed's area ends a font height, 20, below the second line.
+        let size = [100.0, 89.0];
+        let two =
+            |position, alignment| glyph_origins(&text_run("AB\nA", position, alignment), size);
+        assert_eq!(two(0, 0), [[2.0, 2.0], [15.0, 2.0], [2.0, 31.0]]);
+        // Position 4: half of the 65 and 40 left over. Lines align alike.
+        assert_eq!(two(4, 0), [[34.5, 22.0], [47.5, 22.0], [46.0, 51.0]]);
+        // Authored alignment 1 to 3: left, center, right within the text.
+        assert_eq!(two(4, 1)[2], [34.5, 51.0]);
+        assert_eq!(two(4, 2)[2], [46.0, 51.0]);
+        assert_eq!(two(4, 3)[2], [57.5, 51.0]);
+        // Position 8 is right and bottom, 2 right and top.
+        assert_eq!(two(8, 0)[2], [90.0, 71.0]);
+        assert_eq!(two(2, 1)[2], [67.0, 31.0]);
+    }
+
+    #[test]
+    fn text_breaks_before_the_character_that_does_not_fit() {
+        let break_at = |text, width| {
+            let origins = glyph_origins(&text_run(text, 0, 0), [width, 100.0]);
+            origins.iter().map(|at| (at[0], at[1])).collect::<Vec<_>>()
+        };
+        // "AB" is 35 wide: exactly fitting text stays on its line.
+        assert_eq!(
+            break_at("ABA", 35.0),
+            [(2.0, 2.0), (15.0, 2.0), (2.0, 31.0)]
+        );
+        assert_eq!(
+            break_at("ABA", 34.0),
+            [(2.0, 2.0), (0.0, 31.0), (2.0, 60.0)]
+        );
+        // A line keeps its first character even if that is too wide.
+        assert_eq!(break_at("AB", 5.0), [(2.0, 2.0), (0.0, 31.0)]);
+        // Tab stops are four font widths of 20 apart, without spacing after.
+        assert_eq!(break_at("A\tA", 200.0), [(2.0, 2.0), (82.0, 2.0)]);
+        // A missing character takes the stand-in's place: 3 + 4 + 3.
+        assert_eq!(
+            break_at("A?A", 200.0),
+            [(2.0, 2.0), (15.0, 2.0), (24.0, 2.0)]
+        );
+    }
+
+    #[test]
+    fn text_refuses_tags_and_characters_without_a_glyph() {
+        let mut font = test_font(&mut Gpu::default(), texture::I4);
+        let place = TextPlacement {
+            base_position: 0,
+            size: [100.0; 2],
+            colors: [[255; 4]; 2],
+            alpha: 255,
+            depth: 0.5,
+        };
+        let refused = |run: TextRun, font: &TextFont| match run.quads(font, &place) {
+            Err(Error::UnsupportedFeature { feature, .. }) => feature,
+            _ => panic!("drawn"),
+        };
+        assert_eq!(refused(text_run("A\u{1a}", 0, 0), &font), "text tag");
+        font = TextFont::without_alternate(font);
+        let feature = refused(text_run("A?", 0, 0), &font);
+        assert_eq!(feature, "character the font lacks");
+    }
+
+    #[test]
+    fn text_material_uses_only_the_first_two_registers() {
+        let words = |format, registers| {
+            let font = test_font(&mut Gpu::default(), format);
+            let materials = font.materials(registers, MATERIAL_RASTER);
+            assert_eq!(materials[0].raster.blend, 0xf4b9);
+            materials[0].shading.0
+        };
+        let plain = [[0; 4], [255; 4]];
+        let intensity = words(texture::I4, plain);
+        assert_eq!(intensity[sh::GENMODE], 0x11);
+        assert_eq!(intensity[sh::TREF], 0x40);
+        assert_eq!(intensity[sh::ENV..sh::ENV + 2], [0x8_fffa, 0x8_f2f0]);
+        assert_eq!(intensity[sh::SAMPLER], 0x90);
+        assert_eq!(intensity[sh::TEX_SIZE], 0x20_0010);
+        let color = words(texture::RGB5A3, plain);
+        assert_eq!(color[sh::ENV..sh::ENV + 2], [0x8_f8af, 0x8_f2f0]);
+        // Registers are cut to bytes: these are the plain ones still.
+        let wide = words(texture::I4, [[-5, 0, -1, 0], [255, 900, 256, 255]]);
+        assert_eq!(wide, intensity);
+        let mapped = words(texture::I4, [[1, 2, 3, 4], [5, 6, 7, 8]]);
+        assert_eq!(mapped[sh::GENMODE], 0x411);
+        assert_eq!(mapped[sh::TREF], 0x3c0);
+        assert_eq!(
+            mapped[sh::ENV..sh::ENV + 4],
+            [0x8_248f, 0x8_2a70, 0x8_f0af, 0x8_e2f0]
+        );
+        assert_eq!(
+            mapped[sh::TEV_COLOR + 2..sh::TEV_COLOR + 6],
+            [0x4001, 0x2003, 0x8005, 0x6007]
+        );
+    }
+
+    #[test]
+    fn layouts_draw_their_text_with_the_fonts_given() {
+        let mut sections = explicit_material_fixture();
+        sections[2][36..44].copy_from_slice(&[0; 8]);
+        sections[2][44..52].copy_from_slice(&[0, 255, 0, 255, 0, 255, 0, 255]);
+        let mut words = text_block(b"words", 0, &[65, 66]);
+        put_float(&mut words, 60, 1.0);
+        put_float(&mut words, 64, 1.0);
+        sections.insert(6, words);
+        sections.insert(2, font_block(&[b"font.brfnt"]));
+        let mut layout = PictureLayout::parse(&version_10(resource(&sections))).unwrap();
+        let materials = layout.resolve_materials(MATERIAL_RASTER, paper).unwrap();
+        let mut gpu = Gpu::default();
+        let mut fonts = BTreeMap::new();
+        let draw = |layout: &PictureLayout, clip, fonts: &BTreeMap<_, _>| {
+            let mut out = Output::default();
+            layout
+                .append_with_text(&mut out, EFB, EFB, &materials, 0.5, clip, fonts)
+                .map(|()| out)
+        };
+        assert!(matches!(
+            draw(&layout, None, &fonts),
+            Err(Error::MissingFont(0))
+        ));
+        fonts.insert(0, test_font(&mut gpu, texture::I4));
+        // The text pane of the fixture has no size: every glyph has a line.
+        let count = |out: Output| out.vertices.len() / 4;
+        assert_eq!(count(draw(&layout, None, &fonts).unwrap()), 3);
+        assert!(layout
+            .append_to(&mut Output::default(), EFB, EFB, &materials, 0.5)
+            .is_err());
+
+        // Strings end at a zero unit and at the authored capacity.
+        assert_eq!(layout.set_text(b"words", &[65, 0, 65]), Some(1));
+        assert_eq!(count(draw(&layout, None, &fonts).unwrap()), 2);
+        assert_eq!(layout.set_text(b"words", &[65; 30]), Some(8));
+        assert_eq!(layout.set_text(b"none", &[65]), None);
+        assert_eq!(layout.set_text(b"words", &[]), Some(0));
+        assert_eq!(count(draw(&layout, None, &BTreeMap::new()).unwrap()), 1);
+
+        // C0's red. The picture and the text would each own an instance of
+        // the material, so a clip cannot say which one it changes.
+        layout.set_text(b"words", &[65]);
+        let clip = PictureAnimation::parse(&material_clip(
+            10,
+            &[(b"paper", &[(b"RLMC", &[(0, 4, 77.0)])])],
+        ))
+        .unwrap();
+        let clip = AnimationFrame {
+            animation: &clip,
+            frame: 0.0,
+        };
+        assert!(matches!(
+            draw(&layout, Some(clip), &fonts),
+            Err(Error::AmbiguousAnimationMaterial(_))
+        ));
+        sections.retain(|section| !section.starts_with(b"pic1"));
+        let layout = PictureLayout::parse(&version_10(resource(&sections))).unwrap();
+        let out = draw(&layout, Some(clip), &fonts).unwrap();
+        // One for each of the two letters.
+        let [Cmd::Draw(command), Cmd::Draw(_)] = out.cmds.as_slice() else {
+            panic!("expected two draws, got {}", out.cmds.len());
+        };
+        let shading = out.shadings[command.shading as usize];
+        assert_eq!(shading.0[sh::TEV_COLOR + 2] & 0x7ff, 77);
+    }
+
+    #[test]
+    fn clips_recolor_text() {
+        let colors = [[1, 2, 3, 4], [5, 6, 7, 8]];
+        assert_eq!(text_colors(colors, None), Some(colors));
+        let mut corners = [[None; 4]; 4];
+        corners[0][0] = Some(9);
+        corners[1][0] = Some(9);
+        corners[3][2] = Some(10);
+        let expected = [[9, 2, 3, 4], [5, 6, 10, 8]];
+        assert_eq!(text_colors(colors, Some(corners)), Some(expected));
+        corners[1][0] = Some(8);
+        assert_eq!(text_colors(colors, Some(corners)), None);
+    }
+
+    #[test]
+    fn location_adjustment_scales_flagged_panes_and_keeps_their_position() {
+        let positions = |flags: u8, scale_x: f32, adjust: Option<[f32; 2]>| {
+            let mut sections = explicit_material_fixture();
+            // The root pane is turned by 90 degrees and has the picture as a child.
+            sections[3][8] = flags;
+            put_float(&mut sections[3], 60, scale_x);
+            let mut layout = PictureLayout::parse(&version_10(resource(&sections))).unwrap();
+            if let Some(scale) = adjust {
+                layout.set_location_adjust(scale);
+            }
+            let materials = layout.resolve_materials(MATERIAL_RASTER, paper).unwrap();
+            picture_positions(&layout, &materials)
+        };
+        let half = Some([0.5, 1.0]);
+        assert_eq!(positions(7, 1.0, half), positions(3, 0.5, None));
+        assert_eq!(positions(7, 1.0, None), positions(3, 1.0, None));
+        assert_eq!(positions(3, 1.0, half), positions(3, 1.0, None));
+        assert_ne!(positions(7, 1.0, half), positions(3, 1.0, None));
+    }
+
     #[test]
     fn version_10_material_without_stages_uses_the_default_combiner() {
         let mut sections = explicit_material_fixture();
@@ -3299,6 +3874,13 @@ mod tests {
         second[12..18].copy_from_slice(b"second");
         second[8 + 85] = 1;
         sections.insert(6, second);
+        sections.extend([
+            group_block(b"RootGroup", &[]),
+            block(b"grs1", &[]),
+            group_block(b"First", &[b"ticket"]),
+            group_block(b"Second", &[b"second"]),
+            block(b"gre1", &[]),
+        ]);
         let layout = PictureLayout::parse(&version_10(resource(&sections))).unwrap();
         let materials = layout
             .resolve_materials(MATERIAL_RASTER, two_sizes)
@@ -3311,16 +3893,21 @@ mod tests {
         let pattern = BoundTexturePattern {
             images: images.to_vec(),
         };
-        let sample = AnimationFrame {
-            animation: &clip,
-            frame: 3.0,
+        let frame = |pattern| PictureFrame {
+            sample: AnimationFrame {
+                animation: &clip,
+                frame: 3.0,
+            },
+            group: None,
+            more: &[],
+            pattern,
         };
         assert!(matches!(
-            layout.animated_materials(sample, None, &materials),
+            layout.animated_materials(&frame(None), &materials),
             Err(Error::UnboundAnimationPattern)
         ));
         let animated = layout
-            .animated_materials(sample, Some(&pattern), &materials)
+            .animated_materials(&frame(Some(&pattern)), &materials)
             .unwrap();
         assert_eq!(animated.len(), 2);
         let words = animated[&0].material.shading.0;
@@ -3339,15 +3926,52 @@ mod tests {
         assert_eq!(words[sh::TEV_COLOR + 6] & 0x7ff, 0x400); // C2 red, clamped
 
         let mut out = Output::default();
-        let frame = PictureFrame {
-            sample,
-            pattern: Some(&pattern),
-        };
+        let frame = frame(Some(&pattern));
         layout
-            .append_frame(&mut out, EFB, EFB, &materials, 0.5, Some(frame))
+            .append_frame(&mut out, EFB, EFB, &materials, 0.5, Some(frame), None)
             .unwrap();
         assert_eq!(out.vertices.len(), 8);
         assert_ne!(out.vertices[0].tex[1], out.vertices[4].tex[1]);
+
+        // The same tracks in two clips playing together draw the same.
+        let [first, second] =
+            [paper, other].map(|m| PictureAnimation::parse(&material_clip(10, &[m])).unwrap());
+        let playing = |animation, group| GroupClip {
+            clip: AnimationFrame {
+                animation,
+                frame: 3.0,
+            },
+            group,
+        };
+        let together = |group, more: &[GroupClip<'_>]| {
+            let mut out = Output::default();
+            let frame = PictureFrame {
+                sample: playing(&first, None).clip,
+                group,
+                more,
+                pattern: Some(&pattern),
+            };
+            layout
+                .append_frame(&mut out, EFB, EFB, &materials, 0.5, Some(frame), None)
+                .map(|()| out.digest())
+        };
+        let later = playing(&second, None);
+        assert_eq!(together(None, &[later]), Ok(out.digest()));
+        assert_ne!(together(None, &[]), Ok(out.digest()));
+        assert!(matches!(
+            together(None, &[later, later]),
+            Err(Error::AmbiguousAnimationMaterial(_))
+        ));
+        // On the group of its own picture a clip draws the same, on another
+        // group it does nothing.
+        let own = playing(&second, Some(b"Second"));
+        assert_eq!(together(Some(b"First"), &[own]), Ok(out.digest()));
+        let other = playing(&second, Some(b"First"));
+        assert_eq!(together(None, &[other]), together(None, &[]));
+        assert!(matches!(
+            together(Some(b"Third"), &[]),
+            Err(Error::MissingPaneGroup(_))
+        ));
     }
 
     #[test]
@@ -3364,16 +3988,21 @@ mod tests {
         window.extend(0x68u32.to_be_bytes());
         window.extend([0; 4]);
         window.extend(&picture[8 + PANE_BYTES..]);
-        let sample = AnimationFrame {
-            animation: &clip,
-            frame: 0.0,
+        let frame = PictureFrame {
+            sample: AnimationFrame {
+                animation: &clip,
+                frame: 0.0,
+            },
+            group: None,
+            more: &[],
+            pattern: None,
         };
         let animated = |sections: &[Vec<u8>]| {
             let layout = PictureLayout::parse(&version_10(resource(sections))).unwrap();
             let materials = layout
                 .resolve_materials(MATERIAL_RASTER, two_sizes)
                 .unwrap();
-            layout.animated_materials(sample, None, &materials)
+            layout.animated_materials(&frame, &materials)
         };
         sections[5] = block(b"wnd1", &window);
         let words = animated(&sections).unwrap()[&0].material.shading.0;

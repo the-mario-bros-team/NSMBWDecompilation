@@ -434,6 +434,36 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   candidates), repair `tools/add-prof.py`, re-profile the remaining 1.78 B interpreted instructions, and unlock
   conservative integer-only leaf dispatch for the 34.5 M FPU-off + IRQ-off skips.
 
+- **2026-12-26, Claude (mothy), masks, branches and constants in `src/render/`:** the masks and shifts of all 490
+  bodies with an original address (1,139 `rlwinm`/`rlwimi`/`andi.` sites) were compared with the P1 listings by
+  script, and each suspect read (branch `team/bitsweep`). No further mask is one bit off. Corrected:
+  `0x802ABE00`, `0x802AFE40` (the children are skipped when the pane's flag `0x01` is clear and `param_2 & 1` is
+  set); `0x8028B6C0` (the arm where only the first key owns a ramp was missing); `0x80290CF0` (`1.0 - result`, and
+  2.0 = no hit for an unknown shape); `0x802A1090` (tangent `(v.y, -v.x, 0)` was never set, draw flag inverted);
+  `0x8029F900` (matrix entries 5 and 6 swapped, zero-length test); constants one step off in `0x80282040`,
+  `0x80283940`, `0x802925D0`, `0x80295A90`. The same mask comparison over 11,399 `d_basesNP` bodies outside
+  `src/world_map` and `src/render` (4,658 sites; mask sets and `mfcr` results only, not every branch) gave three more:
+  `0x80647E60` (table index `>> 28`, not `>> 26`), `0x806ED0F0` (`distance >= span`, was inverted), `0x806DA120`
+  (`>> 31`, not `>> 30`). A text search for the same misreading of `rlwinm 1,31,31` (it keeps the sign bit) gave
+  six in other files: `0x8003EB30` (state is not 2; was 0 from state 3 on), `0x8022A280` (sizes round to 32 bytes,
+  not 64), `0x8016B960`, `0x800E85A0`, `0x800E8370`, `0x800E8770`. Checked by listing and `check --lib` only, not run.
+- **2026-12-26, Claude (mothy), pane matrices in `src/render/gx_band.rs`:** `0x802ABA60` corrected after the P1
+  listing (branch `team/textpane`). All five tests of the draw info's flag byte `+0x50` were one bit too low (now
+  `0x10`, `0x20`, `0x80`, `0x40`, and `>> 6` for the saved bit); the children's alpha is passed on when the pane's
+  flag `0x02` is set, not clear, and is scaled by 1/255, not 0.5. Checked by listing and `check --lib` only, not
+  run; the body has no `native-hooks` entry.
+- **2026-12-26, Claude (mothy), world map bugs:** 14 bodies in `src/world_map/` fixed after the P1 listing (branch
+  `team/worldmap`, `src/` only). Wrong behaviour: `0x807BC310` (pad bit `0x1000`, was `0x2000`), `0x8079E310` (jump
+  target is 60 units towards the node, was the player's own position), `0x807819B0` (near test was inverted),
+  `0x8079C330` (state `0xA4` passes `!= 0`, was `< 0`), `0x80630BF0` (looks in row `next + 1`), `0x80784360`,
+  `0x80785A50`, `0x80785EA0` (the two `getRes` names were swapped). Small: `0x80770680`, `0x807702A0`, `0x807706B0`
+  (`lha`), `0x807813F0` (sum order), `0x80780E20`, `0x8077CE20`. Checked by listing and `check --lib` only, not run.
+  The older `rlwinm` mask sweep never covered `d_basesNP`; masks there are only checked for the world map.
+- **2026-12-26, Claude (mothy), text drawing in `src/render/gx_band.rs`:** the errors the `gx::host_rlyt` text entry
+  below names are fixed after the P1 listing (branch `team/textpane`). `0x802AE430` now sets the cursor start and each
+  line's alignment (flags `+0x101` bits 5..6, else text position `% 3`) and loops while the signed count is above
+  zero; `0x802AF240` takes text position `/ 3` for the vertical anchor. The rest of both bodies matches the listing.
+  Checked by listing and `check --lib` only, not run; `0x802AE430` has no `native-hooks` entry.
 - **2026-12-26, Claude (mothy), lost float values:** 13 bodies passed no float where the original leaves one in
   `f1`..`f6` for the next call (the `0x800F02C0` bug class); fixed in `src/` only (`c194808b`). World 1-1 on a USA
   revision 2 copy with the changed addresses switched: 98/98 RAM hashes equal to the unswitched run, 14 calls
@@ -441,6 +471,36 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   signature **and adapter** (`native-hooks`): `0x8078CDB0`, `0x80791070`, `0x80792A00`, `0x807939C0`, `0x807A1000`,
   `0x800D5D00`+`0x800FF120`, `0x8066DAA0`, `0x80695580`, `0x800C5080`/`52E0`/`5410` (f2), `0x800E4B50`,
   `0x802BE1E0`/`1F0`/`200`, `0x802C6A20`, `0x802C99F0`, `0x80171680` (body also incomplete).
+- **2026-12-26, Claude (mothy):** two more offline readers (branch `team/readers4`). `gx::brres`
+  `Archive::load_materials` reads model materials with their shaders: textures, coordinates, lighting channels,
+  TEV and indirect stages, blending. On a USA revision 2 disc it takes all 2,473 materials of the 918 models;
+  the older `mdl0_tev_program` takes 587. `game-files` `egg.rs` now gives the fields of the light, light map, fog
+  and depth-of-field files (all 101), after their loaders in `src/resource/archive.rs`; it used to keep raw
+  bytes and say no code reads them, which was wrong. Not wired into the port, nothing drawn or compared with the
+  game's rendering. Still without a shared reader: `opening.bnr` and its sound (the Wii Menu's, not the game's).
+  Check: with `NSMBW_EXTRACT` set, `cargo test -p gx -p game-files -- --ignored --nocapture every_material environment_file`.
+- **2026-12-26, Claude (mothy):** `gx::host_rlyt` draws text panes (branch `team/textpane`), opt-in through
+  `PictureLayout::append_with_text` with fonts from `game_files::brfnt::Font::layout_font` and `FontData::upload`; the
+  rules (`host_rlyt/text_draw.rs`) come from the P1 listing. All 55 version 10 layouts of the game with text draw
+  without an error. No default route changed, and nothing was compared with the game's picture. Refused: the game's
+  own text tags (0x1A), fonts that are not UTF-16, paletted sheets. **Found, not fixed:** in `src/render/gx_band.rs`,
+  `0x802AE430` leaves out the line alignment and the cursor start, which its comment calls dead but the listing uses
+  (`0x802AE7BC`, `0x802AE938`), and loops on `remaining != 0` where the listing loops while it is above zero
+  (a line can count one more than remains); `0x802AF240` takes `text_position % 3` for both axes, the listing
+  `/ 3` for the vertical one (`0x802AF454` to `0x802AF488`). Check: `cargo test -p gx`, and with `NSMBW_EXTRACT` set
+  `cargo test -p game-files brfnt -- --include-ignored --nocapture`.
+- **2026-12-26, Claude (mothy):** version 10 layouts compared with the game's own drawing (branch `team/picture`).
+  `crates/vk-render/examples/layout_compare.rs` replays a GX capture (`NSMBW_GX_CAPTURE`) for the game's side, draws
+  the same layout with `gx::host_rlyt`, both offscreen at 640x528, and compares quads and pixels. Text left out on
+  both sides, all pixels are equal in: `wiiStrap_EngUS` (8 frames of its loop, through the fade),
+  `controllerInformation_07` (1 frame, windows) and `sequenceBG_00` (1 frame, 8 clips at once). In `sequenceBG_00`
+  11 of 14 quads have 8x8 placeholder images that the game replaces while it runs; there the host borrowed the
+  game's images (`--borrow`), so only their place, color and state are proven. It took two additions: the location
+  adjustment (pane flag 4, 608/832 across on a 16:9 screen; without it corners are up to 72 px off) and clips
+  playing together, each on its own pane group (`GpuPort::submit_animated_rlyt_clips`). Open: text, the other 76
+  layouts, 4:3, texture patterns, and a default route. Suspect, not fixed: the body of `0x802ABA60`
+  (`src/render/gx_band.rs`) against its listing: the alpha branch on flag 0x02 is the wrong way round, its factor
+  is 1/255 (`0x8042F068`) and not 0.5 (`0x8042F060`), and the saved draw-info bit is 0x40 (`>> 6`, not `>> 5`).
 - **2026-12-26, Claude (mothy):** `gx::host_rlyt` takes layout and animation version 10 (branch `team/rlyt11`).
   On the game files all 79 version 10 layouts parse and resolve their materials (before the second pass: 66 and 41),
   and all 328 animations parse (294) and apply to their layouts at a middle frame. New: `host_rlyt/program.rs`

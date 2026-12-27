@@ -53,7 +53,13 @@ impl Totals {
                 Ok(())
             }
             _ => egg::parse(data).map(|f| {
-                self.add("environment records", f.records.len());
+                let records = match &f.content {
+                    egg::Content::LightMap(textures) => textures.len(),
+                    egg::Content::LightSet(set) => set.lights.len(),
+                    egg::Content::Fog(fogs) => fogs.len(),
+                    egg::Content::DepthOfField(_) => 1,
+                };
+                self.add("environment records", records);
                 self.add("environment files with bytes past their length", usize::from(!f.rest.is_empty()));
                 if !f.rest.is_empty() {
                     let next = egg::parse(&f.rest).is_ok_and(|n| n.rest.is_empty());

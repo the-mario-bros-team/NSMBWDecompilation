@@ -25,7 +25,7 @@ use crate::brres::{
 };
 use crate::host_draw::{DisplayListSequence, HostInsertError};
 use crate::host_rlyt::{
-    self, AnimationFrame, LoadedPictureLayout, LoadedPicturePattern, PictureAnimation,
+    self, AnimationFrame, GroupClip, LoadedPictureLayout, LoadedPicturePattern, PictureAnimation,
     PictureFrame, PictureLayout,
 };
 use crate::u8_archive;
@@ -1079,9 +1079,32 @@ impl GpuPort {
             None,
             Some(PictureFrame {
                 sample: frame,
+                group: None,
+                more: &[],
                 pattern: None,
             }),
         )
+    }
+
+    /// As [Self::submit_animated_rlyt_layout], with several clips playing at
+    /// once, each at its own frame and on its own pane group. Where two of them
+    /// change the same thing about a pane the later one counts. Two clips for
+    /// one material are refused.
+    pub fn submit_animated_rlyt_clips(
+        &mut self,
+        layout: &LoadedPictureLayout,
+        clips: &[GroupClip<'_>],
+        pixels: Rect,
+        scissor: Rect,
+        depth: f32,
+    ) -> Result<bool, HostPortError> {
+        let frame = clips.split_first().map(|(first, more)| PictureFrame {
+            sample: first.clip,
+            group: first.group,
+            more,
+            pattern: None,
+        });
+        self.submit_picture(layout, pixels, scissor, depth, None, frame)
     }
 
     /// Samples a bound texture pattern at an absolute frame and inserts the
@@ -1105,6 +1128,8 @@ impl GpuPort {
                     animation: &loaded.animation,
                     frame,
                 },
+                group: None,
+                more: &[],
                 pattern: Some(&loaded.pattern),
             }),
         )
@@ -1159,6 +1184,7 @@ impl GpuPort {
                 &layout.materials,
                 depth,
                 animation,
+                None,
             )
             .map_err(HostPortError::Layout)?;
         if draws.cmds.is_empty()

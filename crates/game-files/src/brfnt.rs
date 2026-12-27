@@ -8,6 +8,8 @@
 
 use std::collections::BTreeMap;
 
+use gx::host_rlyt::{FontData, FontMetrics, Glyph};
+
 use crate::brsar::Bytes;
 use crate::Error;
 
@@ -187,6 +189,43 @@ impl<'a> Font<'a> {
         let y = (cell / row) as u32 * (u32::from(self.cell_height) + 1) + 1;
         Some((index / per_sheet, x, y))
     }
+
+    /// This font for drawing layout text. None unless it is UTF-16, the only
+    /// encoding that names characters as layouts do. Characters whose glyph is
+    /// off the sheets are left out.
+    pub fn layout_font(&self) -> Option<FontData<'a>> {
+        const UTF_16: u8 = 1;
+        if self.encoding != UTF_16 {
+            return None;
+        }
+        let place = |index: u16| {
+            let (sheet, left, top) = self.cell(index)?;
+            let widths = self.widths(index);
+            Some(Glyph {
+                sheet: sheet.try_into().ok()?,
+                left: left.try_into().ok()?,
+                top: top.try_into().ok()?,
+                bearing: widths.left,
+                width: widths.glyph,
+                advance: widths.advance,
+            })
+        };
+        Some(FontData {
+            metrics: FontMetrics {
+                width: self.width,
+                height: self.height,
+                ascent: self.ascent,
+                baseline: self.baseline,
+                line_feed: self.line_feed,
+                cell_height: self.cell_height,
+            },
+            sheet_format: self.sheet_format.into(),
+            sheet_size: [self.sheet_width, self.sheet_height],
+            sheets: self.sheets.clone(),
+            glyphs: self.map.iter().filter_map(|(&code, &index)| Some((code, place(index)?))).collect(),
+            alternate: place(self.alternate_glyph),
+        })
+    }
 }
 
 #[cfg(test)]
@@ -239,6 +278,103 @@ mod tests {
         assert_eq!(f.widths(3), f.default_widths);
         assert_eq!(f.cell(3), Some((0, 6, 8)));
         assert_eq!(f.cell(4), None);
+    }
+
+    #[test]
+    fn layout_fonts_place_every_mapped_glyph() {
+        let mut data = font();
+        let layout = Font::parse(&data).unwrap().layout_font().unwrap();
+        let glyph = |left, top, bearing, width, advance| Glyph { sheet: 0, left, top, bearing, width, advance };
+        // Glyph 2 has no width record: the default applies.
+        let c = glyph(6, 1, -1, 3, 6);
+        assert_eq!(layout.glyphs, BTreeMap::from([(65, glyph(1, 1, 1, 4, 5)), (67, c), (90, glyph(1, 8, 0, 8, 8))]));
+        assert_eq!(layout.alternate, Some(c));
+        assert_eq!((layout.metrics.line_feed, layout.metrics.cell_height), (20, 6));
+        // Shift-JIS.
+        data[0x18 + 7] = 2;
+        assert!(Font::parse(&data).unwrap().layout_font().is_none());
+    }
+
+    /// Draws every text pane of every version 10 layout of the game with its
+    /// own font, archived or loose.
+    #[test]
+    #[ignore = "needs an extracted game in NSMBW_EXTRACT"]
+    fn text_of_the_game_draws() {
+        use gx::host_rlyt::{parse_text_panes, PictureLayout};
+        use gx::{u8_archive, Gpu, Output, Raster, Rect};
+        fn walk(folder: &std::path::Path, out: &mut Vec<std::path::PathBuf>) {
+            for entry in std::fs::read_dir(folder).unwrap() {
+                let path = entry.unwrap().path();
+                if path.is_dir() {
+                    walk(&path, out);
+                } else if path.extension().is_some_and(|e| e == "arc" || e == "brfnt") {
+                    out.push(path);
+                }
+            }
+        }
+        let root = std::env::var_os("NSMBW_EXTRACT").expect("NSMBW_EXTRACT");
+        let mut paths = Vec::new();
+        walk(&std::path::Path::new(&root).join("DATA/files"), &mut paths);
+        let (loose, paths): (Vec<_>, Vec<_>) =
+            paths.into_iter().partition(|p| p.extension().is_some_and(|e| e == "brfnt"));
+        let loose: Vec<_> = loose
+            .iter()
+            .map(|p| (p.file_name().unwrap().as_encoded_bytes().to_vec(), std::fs::read(p).unwrap()))
+            .collect();
+        let archives: Vec<_> =
+            paths.iter().map(|p| u8_archive::unpack(std::fs::read(p).unwrap(), 64 << 20).unwrap()).collect();
+        let mut fonts: BTreeMap<_, _> = loose.iter().map(|(name, data)| (name.clone(), &data[..])).collect();
+        let mut layouts = Vec::new();
+        for data in &archives {
+            for (path, start, size) in u8_archive::Archive::parse(data).unwrap().files() {
+                let bytes = &data[start as usize..][..size as usize];
+                let name = path.rsplit(|&b| b == b'/').next().unwrap().to_vec();
+                if name.ends_with(b".brfnt") {
+                    fonts.insert(name, bytes);
+                } else if name.ends_with(b".brlyt") && bytes.get(6..8) == Some(&[0, 10]) {
+                    layouts.push((name, bytes));
+                }
+            }
+        }
+        println!("{} fonts, {} layouts", fonts.len(), layouts.len());
+        let (mut drawn, mut quads) = (0, 0);
+        let mut refused = BTreeMap::<String, usize>::new();
+        let area = Rect { x: 0, y: 0, w: 640, h: 456 };
+        for (name, bytes) in layouts {
+            let Ok(layout) = PictureLayout::parse(bytes) else { continue };
+            let Ok(texts) = parse_text_panes(bytes) else { continue };
+            if texts.is_empty() {
+                continue;
+            }
+            let mut gpu = Gpu::default();
+            let mut uploaded = BTreeMap::new();
+            for text in &texts {
+                let Some(data) = fonts.get(text.font_name) else {
+                    *refused.entry(format!("no font {}", String::from_utf8_lossy(text.font_name))).or_default() += 1;
+                    continue;
+                };
+                uploaded.entry(text.font_index).or_insert_with(|| {
+                    Font::parse(data).unwrap().layout_font().unwrap().upload(&mut gpu).expect("font uploads")
+                });
+            }
+            let raster = Raster { blend: 0x18, zmode: 0, cull: 0, efb_alpha: true };
+            let binding = gx::texture::TextureBinding { id: 1, width: 8, height: 8 };
+            let result = layout.resolve_materials(raster, |_, _| Some(binding)).and_then(|materials| {
+                let mut out = Output::default();
+                layout
+                    .append_with_text(&mut out, area, area, &materials, 0.0, None, &uploaded)
+                    .map(|()| out.vertices.len() / 4)
+            });
+            match result {
+                Ok(count) => (drawn, quads) = (drawn + 1, quads + count),
+                Err(error) => {
+                    let name = String::from_utf8_lossy(&name).into_owned();
+                    *refused.entry(format!("{name}: {error:?}")).or_default() += 1;
+                }
+            }
+        }
+        println!("{drawn} layouts with text draw, {quads} quads; not drawn: {refused:#?}");
+        assert!(drawn > 0);
     }
 
     #[test]

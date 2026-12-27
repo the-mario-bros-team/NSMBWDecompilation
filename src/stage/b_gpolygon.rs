@@ -1124,7 +1124,7 @@ pub unsafe fn b_gpolygon_ramp_pitch(this: usize, silent: u32) -> u32 {
 /// # Arguments
 /// * `this` - actor: message group `+0x394`, record fields `+0x1A488..+0x1A4B8`,
 ///   height `+0xB0`, flags `+0x1A4F6`/`+0x1A4F7`.
-/// * `packed` - descriptor: direction `>>26 & 7`, lane `>>12 & 0xFF`, nibbles
+/// * `packed` - descriptor: direction `>>28 & 7`, lane `>>12 & 0xFF`, nibbles
 ///   `>>20 & 0xF` and `>>24 & 0xF`, sign in the top bit.
 /// * `reset` - non-zero selects the reset/prespawn path.
 ///
@@ -1186,7 +1186,7 @@ pub unsafe fn b_gpolygon_spawn_packed_actor(this: usize, packed: u32, reset: i32
     }
 
     let direction =
-        crate::game::layouts::RecBGpolygonSpawnPackedActorBlock::at(crate::platform::rel(0x807C_8498)).unk_0(((packed >> 26) & 7) as usize);
+        crate::game::layouts::RecBGpolygonSpawnPackedActorBlock::at(crate::platform::rel(0x807C_8498)).unk_0(((packed >> 28) & 7) as usize);
     b_gpolygon.set_unk_1a4b4(if (packed as i32) < 0 { -direction } else { direction },
     );
     b_gpolygon.set_unk_1a4b0(platform::read_f32(crate::platform::rel(0x807C_84D8)) * ((packed >> 12) & 0xFF) as f32);

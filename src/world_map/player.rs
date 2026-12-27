@@ -5571,9 +5571,8 @@ pub unsafe fn seed_actor_pose_8079b3f0(this: usize) {
 /// high - both branches, the eight `0x8031D39C` field offsets and the final
 /// spawn argument split were read out of the raw words. Ghidra's paired-single
 /// reconstruction produced negative displacements and three wrong `+0x1FC`
-/// results; the machine code stores the raw `+0xAC..+0xB4` copy in the open-gate
-/// branch and only the normalised delta lands in stack slots that are never
-/// read.
+/// results; the machine code stores `+0xAC..+0xB4` plus the normalised delta times
+/// `+0x210` in the open-gate branch.
 pub unsafe fn start_jump_from_current_position_8079e310(this: usize) {
     let player = DaWmPlayer::at(this);
     let body = DBaseActor::at(this);
@@ -5614,11 +5613,12 @@ pub unsafe fn start_jump_from_current_position_8079e310(this: usize) {
             node[2] - position[2],
         ]);
         abi_call1!(M_VEC3_NORMALIZE, delta.as_mut_ptr() as u32);
-        // observed: `position + delta * 0x8031D39C[0x210]` and the scaled
-        // delta are stored only to `sp+0x20..0x34`, which nothing reads.
-        player.set_unk_1fc(position[0]);
-        player.set_unk_200(position[1]);
-        player.set_unk_204(position[2]);
+        // 0x8079E3A8..0x8079E404: the target lies `+0x210` (60.0) units from
+        // the player towards the node.
+        let reach = GlobTbl8031d39c::at(TBL_8031D39C).unk_210();
+        player.set_unk_1fc(position[0] + delta[0] * reach);
+        player.set_unk_200(position[1] + delta[1] * reach);
+        player.set_unk_204(position[2] + delta[2] * reach);
     }
 
     abi_call3!(crate::platform::rel(0x8079_9960), this, 9, 0xFFFF_FFFF);
@@ -8379,12 +8379,13 @@ pub unsafe fn dispatch_state_handler_8079c330(this: usize, state: i32) {
         }
         0xA4 => {
             let carrier = abi_call2!(0x8010_1630, manager, peer) as i32;
-            // observed: `neg r0,r3`/`or`/`rlwinm ...,31,31` is `carrier < 0`.
+            // 0x8079D388..0x8079D398: `neg`/`or`/`rlwinm 1,31,31` is
+            // `carrier != 0`.
             abi_call3!(
                 crate::platform::rel(0x80C5_6270),
                 player.unk_29c(),
                 1,
-                (carrier < 0) as u32
+                (carrier != 0) as u32
             );
         }
         _ => {}

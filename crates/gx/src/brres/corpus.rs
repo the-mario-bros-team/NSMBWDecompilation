@@ -164,3 +164,76 @@ fn every_model_of_the_game_loads() {
     }
     assert!(models > 0 && failures.is_empty());
 }
+
+#[test]
+#[ignore = "needs an extracted game in NSMBW_EXTRACT"]
+fn every_material_of_the_game_loads() {
+    let (mut models, mut failures) = (0, Vec::new());
+    let (mut materials, mut textures, mut coordinates, mut stages) = (0, 0, 0, 0);
+    let (mut elsewhere, mut indirect, mut old_programs) = (0, 0, 0);
+    each_brres(&mut |label, data| {
+        let archive = Archive::parse(data).unwrap();
+        for name in archive.model_names() {
+            models += 1;
+            let label = format!("{label}: {}", String::from_utf8_lossy(name));
+            let loaded = match archive.load_materials(name) {
+                Ok(loaded) => loaded.unwrap(),
+                Err(error) => {
+                    failures.push(format!("{label}: {error:?}"));
+                    continue;
+                }
+            };
+            let model = archive.load_skinned_model(name).unwrap().unwrap();
+            assert!(
+                model.draws.iter().all(|draw| usize::from(draw.material) < loaded.len()),
+                "{label}: draw without a material"
+            );
+            let member = archive.mdl0_v11(name).unwrap().unwrap();
+            for (record, material) in
+                archive.model_records(member, 0x30, 0x40).unwrap().iter().zip(&loaded)
+            {
+                let label = format!("{label}: {}", String::from_utf8_lossy(&material.name));
+                assert_eq!(record.name, &*material.name);
+                materials += 1;
+                textures += material.textures.len();
+                coordinates += material.coordinates.len();
+                stages += material.stages.len();
+                indirect += usize::from(!material.indirect_stages.is_empty());
+                for texture in &material.textures {
+                    let here = |all: &[super::Member], name: &[u8]| all.iter().any(|m| m.name == name);
+                    if !here(&archive.textures, &texture.texture) {
+                        elsewhere += 1;
+                    }
+                }
+                // The shader also lists the map each coordinate is used with:
+                // the stages must say the same.
+                let link = record.start - member.start + super::word(record.bytes, 0x28) as usize;
+                let shader = &member.bytes[link..];
+                let mut maps = [0xff; 8];
+                let direct = material.stages.iter().filter_map(|stage| stage.texture);
+                let bumps = material.indirect_stages.iter().map(|s| (s.map, s.coordinate));
+                for (map, coordinate) in direct.chain(bumps) {
+                    maps[usize::from(coordinate)] = map;
+                    assert!(
+                        material.textures.iter().any(|texture| texture.map == map),
+                        "{label}: no texture for map {map}"
+                    );
+                    assert!(usize::from(coordinate) < material.coordinates.len(), "{label}");
+                }
+                assert_eq!(maps, shader[0x10..0x18], "{label}");
+                old_programs +=
+                    usize::from(matches!(archive.mdl0_tev_program(name, &material.name), Ok(Some(_))));
+            }
+        }
+    });
+    println!(
+        "models {models}, materials {materials} ({indirect} with indirect stages), textures \
+         {textures} ({elsewhere} not in the same archive), coordinates {coordinates}, stages \
+         {stages}, failures {}; the older combiner reader takes {old_programs}",
+        failures.len()
+    );
+    for failure in failures.iter().take(30) {
+        println!("{failure}");
+    }
+    assert!(models > 0 && failures.is_empty());
+}
