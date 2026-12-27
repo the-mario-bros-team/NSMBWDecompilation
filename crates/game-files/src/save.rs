@@ -93,6 +93,206 @@ pub struct Save {
     pub quick: [Slot; 3],
 }
 
+/// Zero-based save indices. The spare tenth row is not a playable world.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct CourseId {
+    world: u8,
+    stage: u8,
+}
+
+impl CourseId {
+    pub fn new(world: u8, stage: u8) -> Result<Self, Error> {
+        if world >= 9 || stage >= 42 {
+            return Err(Error(format!("bad save course {world}/{stage}")));
+        }
+        Ok(Self { world, stage })
+    }
+
+    pub fn world(self) -> u8 {
+        self.world
+    }
+    pub fn stage(self) -> u8 {
+        self.stage
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Exit {
+    Normal,
+    Secret,
+    GuideNormal,
+    GuideSecret,
+}
+
+impl Exit {
+    fn mask(self) -> u32 {
+        match self {
+            Self::Normal => CourseFlags::NORMAL_EXIT,
+            Self::Secret => CourseFlags::SECRET_EXIT,
+            Self::GuideNormal => CourseFlags::GUIDE_NORMAL_EXIT,
+            Self::GuideSecret => CourseFlags::GUIDE_SECRET_EXIT,
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[repr(u8)]
+pub enum Powerup {
+    Small = 0,
+    Super = 1,
+    Fire = 2,
+    Mini = 3,
+    Propeller = 4,
+    Penguin = 5,
+    Ice = 6,
+}
+
+impl TryFrom<u8> for Powerup {
+    type Error = Error;
+    fn try_from(mode: u8) -> Result<Self, Error> {
+        match mode {
+            0 => Ok(Self::Small),
+            1 => Ok(Self::Super),
+            2 => Ok(Self::Fire),
+            3 => Ok(Self::Mini),
+            4 => Ok(Self::Propeller),
+            5 => Ok(Self::Penguin),
+            6 => Ok(Self::Ice),
+            _ => Err(Error(format!("unknown powerup {mode}"))),
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct PlayerStats {
+    pub lives: u8,
+    pub coins: u8,
+    pub powerup: Powerup,
+}
+
+impl PlayerStats {
+    fn validate(self) -> Result<Self, Error> {
+        if self.lives > 99 || self.coins > 99 {
+            return Err(Error("lives and coins must be in 0..=99".into()));
+        }
+        Ok(self)
+    }
+}
+
+impl Slot {
+    pub fn is_empty(&self) -> bool {
+        self.completion.0 & Completion::EMPTY != 0
+    }
+
+    /// Player is a zero-based index into the saved arrays, before player ID remapping.
+    pub fn player(&self, player: usize) -> Result<PlayerStats, Error> {
+        let lives = *self
+            .lives
+            .get(player)
+            .ok_or_else(|| Error("invalid player".into()))?;
+        PlayerStats {
+            lives,
+            coins: self.coins[player],
+            powerup: self.player_modes[player].try_into()?,
+        }
+        .validate()
+    }
+
+    /// Validate all fields before changing any of the three arrays.
+    pub fn set_player(&mut self, player: usize, stats: PlayerStats) -> Result<(), Error> {
+        let stats = stats.validate()?;
+        let lives = self
+            .lives
+            .get_mut(player)
+            .ok_or_else(|| Error("invalid player".into()))?;
+        *lives = stats.lives;
+        self.coins[player] = stats.coins;
+        self.player_modes[player] = stats.powerup as u8;
+        Ok(())
+    }
+
+    pub fn course(&self, id: CourseId) -> CourseFlags {
+        self.courses[id.world as usize][id.stage as usize]
+    }
+
+    pub fn cleared(&self, id: CourseId, exit: Exit) -> bool {
+        self.course(id).0 & exit.mask() != 0
+    }
+
+    pub fn set_cleared(&mut self, id: CourseId, exit: Exit, cleared: bool) {
+        let flags = &mut self.courses[id.world as usize][id.stage as usize].0;
+        if cleared {
+            *flags |= exit.mask();
+        } else {
+            *flags &= !exit.mask();
+        }
+    }
+
+    /// The numbered worlds with castles use stage 24 (save index 23).
+    /// This query concerns the castle exit only. World unlocks and global
+    /// completion badges are independent. World 9 has no castle.
+    pub fn world_cleared(&self, world: u8) -> Result<bool, Error> {
+        Ok(self.cleared(castle(world)?, Exit::Normal))
+    }
+
+    pub fn set_world_cleared(&mut self, world: u8, cleared: bool) -> Result<(), Error> {
+        self.set_cleared(castle(world)?, Exit::Normal, cleared);
+        Ok(())
+    }
+
+    pub fn set_star_coins(&mut self, id: CourseId, mask: u8) -> Result<(), Error> {
+        if mask > 7 {
+            return Err(Error("expected three Star Coin bits".into()));
+        }
+        self.courses[id.world as usize][id.stage as usize].set_star_coins(mask);
+        Ok(())
+    }
+}
+
+fn castle(world: u8) -> Result<CourseId, Error> {
+    if world >= 8 {
+        return Err(Error("no castle in this world".into()));
+    }
+    CourseId::new(world, 23)
+}
+
+impl Save {
+    pub fn quick_active(&self, file: usize) -> Result<bool, Error> {
+        self.quick
+            .get(file)
+            .map(|s| !s.is_empty())
+            .ok_or_else(|| Error("invalid save file".into()))
+    }
+
+    /// Change only the quick slot's presence bit, retaining its payload.
+    /// As with all profile edits, to_bytes seals the updated blocks.
+    pub fn set_quick_active(&mut self, file: usize, active: bool) -> Result<(), Error> {
+        let slot = self
+            .quick
+            .get_mut(file)
+            .ok_or_else(|| Error("invalid save file".into()))?;
+        if active {
+            slot.completion.0 &= !Completion::EMPTY;
+        } else {
+            slot.completion.0 |= Completion::EMPTY;
+        }
+        Ok(())
+    }
+
+    /// Validate profile fields without preventing lossless reads of unknown data.
+    pub fn validate_profiles(&self) -> Result<(), Error> {
+        for (i, slot) in self.regular.iter().chain(&self.quick).enumerate() {
+            if !slot.is_empty() {
+                for player in 0..4 {
+                    slot.player(player)
+                        .map_err(|e| Error(format!("slot {i} player {player}: {e}")))?;
+                }
+            }
+        }
+        Ok(())
+    }
+}
+
 // Reflected IEEE CRC-32, with all-ones initial state and final complement.
 fn crc32(data: &[u8]) -> u32 {
     let mut crc = u32::MAX;
@@ -212,6 +412,109 @@ impl Save {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn edits_reseal_only_the_affected_blocks() {
+        let original = fixture();
+        let mut save = Save::parse(&original).unwrap();
+        let id = CourseId::new(2, 3).unwrap();
+        let s = &mut save.regular[1];
+        let stats = PlayerStats {
+            lives: 99,
+            coins: 98,
+            powerup: Powerup::Penguin,
+        };
+        s.set_player(3, stats).unwrap();
+        s.set_cleared(id, Exit::Normal, true);
+        s.set_cleared(id, Exit::Secret, true);
+        s.set_cleared(id, Exit::Normal, false);
+        s.set_star_coins(id, 5).unwrap();
+        s.set_world_cleared(2, true).unwrap();
+        save.quick[1].completion.0 = Completion::SUPER_GUIDE_TRIGGERED;
+        save.set_quick_active(1, false).unwrap();
+        let out = save.to_bytes();
+        assert_eq!(&out[..HEADER], &original[..HEADER]);
+        for i in [0, 2, 3, 5] {
+            let r = HEADER + i * SLOT..HEADER + (i + 1) * SLOT;
+            assert_eq!(out[r.clone()], original[r]);
+        }
+        let mut parsed = Save::parse(&out).unwrap();
+        parsed.validate_profiles().unwrap();
+        let s = &parsed.regular[1];
+        assert_eq!(s.player(3).unwrap(), stats);
+        assert!(s.world_cleared(2).unwrap());
+        assert_eq!(s.course(id).0, 0x25);
+        assert!(!parsed.quick_active(1).unwrap());
+        parsed.set_quick_active(1, true).unwrap();
+        assert_eq!(
+            parsed.quick[1].completion.0,
+            Completion::SUPER_GUIDE_TRIGGERED
+        );
+        assert!(parsed.quick_active(1).unwrap());
+    }
+
+    #[test]
+    fn rejects_invalid_edits_without_mutating() {
+        let bytes = fixture();
+        let mut save = Save::parse(&bytes).unwrap();
+        let s = &mut save.regular[0];
+        let stats = PlayerStats {
+            lives: 3,
+            coins: 5,
+            powerup: Powerup::Ice,
+        };
+        assert!(s.set_player(4, stats).is_err());
+        assert!(s
+            .set_player(
+                0,
+                PlayerStats {
+                    coins: 100,
+                    ..stats
+                }
+            )
+            .is_err());
+        assert!(s
+            .set_player(
+                1,
+                PlayerStats {
+                    lives: 100,
+                    ..stats
+                }
+            )
+            .is_err());
+        assert!(s.set_star_coins(CourseId::new(0, 0).unwrap(), 8).is_err());
+        assert!(s.set_world_cleared(8, true).is_err());
+        assert!(CourseId::new(9, 0).is_err());
+        assert!(CourseId::new(0, 42).is_err());
+        assert!(save.set_quick_active(3, true).is_err());
+        assert_eq!(save.to_bytes(), bytes);
+        save.regular[2].player_modes[0] = 7;
+        assert!(save.validate_profiles().is_err());
+    }
+
+    #[test]
+    fn retail_profile_edits_are_reversible() {
+        let Some(path) = std::env::var_os("NSMBW_SAVE") else {
+            return;
+        };
+        let bytes = std::fs::read(path).unwrap();
+        let mut save = Save::parse(&bytes).unwrap();
+        save.validate_profiles().unwrap();
+        let original = save.regular[0].player(0).unwrap();
+        let quick = save.quick_active(0).unwrap();
+        let edited = PlayerStats {
+            coins: (original.coins + 1) % 100,
+            ..original
+        };
+        save.regular[0].set_player(0, edited).unwrap();
+        save.set_quick_active(0, !quick).unwrap();
+        let mut save = Save::parse(&save.to_bytes()).unwrap();
+        assert_eq!(save.regular[0].player(0).unwrap(), edited);
+        assert_eq!(save.quick_active(0).unwrap(), !quick);
+        save.regular[0].set_player(0, original).unwrap();
+        save.set_quick_active(0, quick).unwrap();
+        assert_eq!(save.to_bytes(), bytes);
+    }
 
     fn fixture() -> Vec<u8> {
         // Independent CRCs for version 14 followed by zeroes.

@@ -1,6 +1,9 @@
 //! Native readers for the game's own data files, working on bytes from the
 //! player's extracted disc (no guest memory):
 //!
+//! * [`assets`]: typed asset IDs, disc paths and archive member lookup.
+//! * [`audio`]: native sound, instrument bank, wave and stream lookup.
+//! * [`scene`]: native course areas, zone spawns, paths and shared assets.
 //! * [`banner`]: the opening banner, icon and sound metadata.
 //! * [`brres`]: resource dictionaries in BRRES archives and HOME's BRTEX.
 //! * [`sound_index`] and [`brstm`]: sound archive lookups and stream track maps.
@@ -10,6 +13,7 @@
 //! * [`recordings`]: Super Guide, hint and title recordings grouped by player track.
 //! * [`environment`]: lights, light maps, fog and depth of field from Env archives.
 //! * [`worldmap`]: map points, routes and collection coin course order.
+//! * [`worldmap_graph`]: section-aware paths and save-based progression.
 //! * [`save`]: read and write the player's `wiimj2d.sav` with block CRCs.
 //! * [`bmg`]: message files (`wii_mj2d.bmg` in `Message/Message.arc`).
 //! * [`brlyt`] and [`brlan`]: the 2D screens of `Layout/` and their animations.
@@ -21,6 +25,8 @@
 //! `cargo run -p game-files --example check -- <extracted game>/DATA/files`
 //! reads every such file of a disc and reports what does not fit.
 
+pub mod assets;
+pub mod audio;
 pub mod banner;
 pub mod bmg;
 pub mod breff;
@@ -45,11 +51,13 @@ pub mod replay;
 #[cfg(test)]
 mod retail;
 pub mod save;
+pub mod scene;
 pub mod sound_index;
 pub mod staffroll;
 pub mod tileset;
 pub mod tpl;
 pub mod worldmap;
+pub mod worldmap_graph;
 
 use std::fmt;
 
