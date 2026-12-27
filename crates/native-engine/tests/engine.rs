@@ -2,6 +2,7 @@ mod adaptive;
 mod atlas;
 mod bridge;
 mod course_play;
+mod navigation;
 mod rendering;
 mod round19;
 mod support;

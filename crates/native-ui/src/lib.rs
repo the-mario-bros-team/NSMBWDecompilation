@@ -7,6 +7,7 @@ pub mod animator;
 pub mod hud;
 pub mod layout_tree;
 pub mod localized;
+pub mod navigation;
 pub mod screens;
 
 pub use layout_tree::{Color, Point, Rect, UiFrame, UiQuad, UiText};

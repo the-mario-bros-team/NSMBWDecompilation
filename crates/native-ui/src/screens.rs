@@ -10,6 +10,15 @@ pub enum Screen {
     CourseClear,
     GameOver,
     Options,
+    CourseSelect,
+    CharacterSelect,
+    Controls,
+}
+
+impl Screen {
+    pub fn is_map(self) -> bool {
+        matches!(self, Self::WorldMap | Self::CourseSelect)
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -29,7 +38,38 @@ pub enum MenuAction {
     Copy,
     Erase,
     QuickSave,
+    Courses,
+    Characters,
+    Controls,
 }
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Character {
+    Scout,
+    Pilot,
+    Diver,
+    Runner,
+}
+
+impl Character {
+    pub const ALL: [Self; 4] = [Self::Scout, Self::Pilot, Self::Diver, Self::Runner];
+
+    pub const fn label(self) -> &'static str {
+        match self {
+            Self::Scout => "Scout",
+            Self::Pilot => "Pilot",
+            Self::Diver => "Diver",
+            Self::Runner => "Runner",
+        }
+    }
+
+    fn cycle(self, forward: bool) -> Self {
+        let index = self as usize;
+        Self::ALL[(index + if forward { 1 } else { 3 }) % Self::ALL.len()]
+    }
+}
+
+pub const PAUSE_OPTIONS: [&str; 4] = ["Resume", "World map", "Options", "Title"];
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ScreenFlow {
@@ -42,6 +82,11 @@ pub struct ScreenFlow {
     pub copied_slots: Vec<(u8, u8)>,
     pub erased_slots: Vec<u8>,
     return_from_options: Screen,
+    return_from_controls: (Screen, u8),
+    return_from_characters: Screen,
+    character_player: u8,
+    character_preview: Character,
+    pub characters: [Character; 4],
 }
 
 impl Default for ScreenFlow {
@@ -56,14 +101,34 @@ impl Default for ScreenFlow {
             copied_slots: Vec::new(),
             erased_slots: Vec::new(),
             return_from_options: Screen::Title,
+            return_from_controls: (Screen::Title, 0),
+            return_from_characters: Screen::PlayerCount,
+            character_player: 0,
+            character_preview: Character::Scout,
+            characters: Character::ALL,
         }
     }
 }
 
 impl ScreenFlow {
     pub fn handle(&mut self, action: MenuAction) {
+        if action == MenuAction::Controls
+            && matches!(
+                self.screen,
+                Screen::Title
+                    | Screen::SaveSelect
+                    | Screen::PlayerCount
+                    | Screen::WorldMap
+                    | Screen::CourseSelect
+                    | Screen::PauseMenu
+            )
+        {
+            self.open_controls();
+            return;
+        }
         match self.screen {
             Screen::Title => match action {
+                MenuAction::Confirm if self.selected == 1 => self.open_controls(),
                 MenuAction::Confirm => self.enter(Screen::SaveSelect),
                 MenuAction::Next | MenuAction::Previous => self.selected = (self.selected + 1) % 2,
                 _ => {}
@@ -87,6 +152,7 @@ impl ScreenFlow {
                 MenuAction::Next => self.player_count = self.player_count % 4 + 1,
                 MenuAction::Previous => self.player_count = (self.player_count + 2) % 4 + 1,
                 MenuAction::Confirm => self.enter(Screen::ModeSelect),
+                MenuAction::Characters => self.open_characters(),
                 MenuAction::Back => self.enter(Screen::SaveSelect),
                 _ => {}
             },
@@ -98,12 +164,30 @@ impl ScreenFlow {
                 _ => {}
             },
             Screen::WorldMap => match action {
+                MenuAction::Courses => self.enter(Screen::CourseSelect),
+                MenuAction::Characters => self.open_characters(),
                 MenuAction::Confirm => self.enter(Screen::Stage),
                 MenuAction::Pause => self.enter(Screen::PauseMenu),
                 MenuAction::QuickSave => self.quick_save_count += 1,
                 MenuAction::Back => self.enter(Screen::Title),
                 _ => {}
             },
+            Screen::CourseSelect => match action {
+                MenuAction::Confirm => self.enter(Screen::Stage),
+                MenuAction::Back | MenuAction::Courses => self.enter(Screen::WorldMap),
+                _ => {}
+            },
+            Screen::CharacterSelect => self.choose_character(action),
+            Screen::Controls => {
+                if matches!(
+                    action,
+                    MenuAction::Back | MenuAction::Confirm | MenuAction::Controls
+                ) {
+                    let (screen, focus) = self.return_from_controls;
+                    self.enter(screen);
+                    self.selected = focus;
+                }
+            }
             Screen::Stage => match action {
                 MenuAction::Pause => self.enter(Screen::PauseMenu),
                 MenuAction::Confirm => self.enter(Screen::CourseClear),
@@ -146,6 +230,57 @@ impl ScreenFlow {
     pub fn enter(&mut self, screen: Screen) {
         self.screen = screen;
         self.selected = 0;
+    }
+
+    pub fn is_paused(&self) -> bool {
+        match self.screen {
+            Screen::PauseMenu => true,
+            Screen::Options => self.return_from_options == Screen::PauseMenu,
+            Screen::Controls => self.return_from_controls.0 == Screen::PauseMenu,
+            _ => false,
+        }
+    }
+
+    /// The current seat and the unconfirmed selection for that seat.
+    pub fn character_focus(&self) -> Option<(u8, Character)> {
+        (self.screen == Screen::CharacterSelect)
+            .then_some((self.character_player, self.character_preview))
+    }
+
+    fn open_characters(&mut self) {
+        self.return_from_characters = self.screen;
+        self.character_player = 0;
+        self.character_preview = self.characters[0];
+        self.enter(Screen::CharacterSelect);
+    }
+
+    fn choose_character(&mut self, action: MenuAction) {
+        let index = usize::from(self.character_player);
+        match action {
+            MenuAction::Next | MenuAction::Previous => {
+                self.character_preview = self.character_preview.cycle(action == MenuAction::Next);
+            }
+            MenuAction::Confirm => {
+                self.characters[index] = self.character_preview;
+                if index + 1 < usize::from(self.player_count.clamp(1, 4)) {
+                    self.character_player += 1;
+                    self.character_preview = self.characters[index + 1];
+                } else {
+                    self.enter(self.return_from_characters);
+                }
+            }
+            MenuAction::Back if index > 0 => {
+                self.character_player -= 1;
+                self.character_preview = self.characters[index - 1];
+            }
+            MenuAction::Back => self.enter(self.return_from_characters),
+            _ => {}
+        }
+    }
+
+    fn open_controls(&mut self) {
+        self.return_from_controls = (self.screen, self.selected);
+        self.enter(Screen::Controls);
     }
 
     fn open_options(&mut self) {

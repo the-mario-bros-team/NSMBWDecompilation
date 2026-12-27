@@ -205,7 +205,9 @@ impl Framebuffer {
             .sprite_order
             .iter()
             .map(|&index| &frame.sprites[index])
-            .find(|sprite| sprite.resource == Marker::Player as u32)
+            .find(|sprite| {
+                sprite.resource == Marker::Player as u32 || avatar(sprite.resource).is_some()
+            })
             .map_or_else(|| project(frame.camera), |sprite| project(sprite.position));
         for effect in &frame.effects {
             self.effect(center, frame.tick, *effect);
@@ -270,7 +272,7 @@ impl Framebuffer {
     fn sprite(&mut self, project: impl Fn(Vec3) -> Point, scale: Scale, sprite: &Sprite) {
         let center = project(sprite.position);
         let (width, height, color) = match sprite.resource {
-            n if n == Marker::Player as u32 => {
+            n if n == Marker::Player as u32 || avatar(n).is_some() => {
                 let colors = [
                     [238, 103, 106, 255],
                     [104, 209, 167, 255],
@@ -280,7 +282,7 @@ impl Framebuffer {
                 (
                     14.0,
                     24.0,
-                    colors[((u64::MAX - sprite.actor.0) % 4) as usize],
+                    colors[avatar(n).unwrap_or(((u64::MAX - sprite.actor.0) % 4) as usize)],
                 )
             }
             n if n == Marker::Enemy as u32 => (20.0, 13.0, [202, 125, 95, 255]),
@@ -603,4 +605,10 @@ fn blend_color(a: Color, b: Color, position: u32, length: u32) -> Color {
     std::array::from_fn(|i| {
         ((u32::from(a[i]) * (length - position) + u32::from(b[i]) * position) / length) as u8
     })
+}
+
+fn avatar(resource: u32) -> Option<usize> {
+    (crate::AVATAR_RESOURCE..crate::AVATAR_RESOURCE + 4)
+        .contains(&resource)
+        .then(|| (resource - crate::AVATAR_RESOURCE) as usize)
 }

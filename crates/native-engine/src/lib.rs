@@ -11,7 +11,9 @@ pub mod retail_bridge;
 pub use frame::{EngineFrame, FrameDigests};
 
 use game_files::{brlyt::Layout, course::StageFile};
-use native_audio::{BrstmStreamPlayer, MixRate, MusicState, NativeAudioMixer, PcmVoice};
+use native_audio::{
+    BrstmStreamPlayer, MixRate, MusicState, NativeAudioMixer, PcmVoice, SpatialSource,
+};
 use native_runtime::{
     course_play::CourseFeatures,
     encounter::{ArenaEncounter, ArenaPhase},
@@ -21,12 +23,13 @@ use native_runtime::{
     SessionPhase, SnapshotError, Spotlight, StageRuntime, Vec3,
 };
 use native_ui::localized::{Language, LocalizedBmg};
-use native_ui::screens::{GameMode, MenuAction, Screen, ScreenFlow};
+use native_ui::screens::{Character, GameMode, MenuAction, Screen, ScreenFlow};
 use std::{collections::BTreeMap, fmt, sync::Arc};
 
 pub const TICK_RATE: usize = 60;
 pub const SAMPLE_RATE: usize = 48_000;
 pub const SAMPLES_PER_TICK: usize = SAMPLE_RATE / TICK_RATE;
+const AVATAR_RESOURCE: u32 = 0x2_0000;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Command {
@@ -85,10 +88,17 @@ struct RegisteredCourse {
 }
 
 #[derive(Clone)]
+struct CueVoice {
+    cue: AudioCue,
+    voice: PcmVoice,
+    range: Option<u32>,
+}
+
+#[derive(Clone)]
 struct EngineState {
     screen: ScreenFlow,
     mixer: NativeAudioMixer,
-    cues: Vec<(AudioCue, PcmVoice)>,
+    cues: Vec<CueVoice>,
     layouts: Vec<(Screen, Arc<Layout>)>,
     courses: BTreeMap<CourseId, Arc<RegisteredCourse>>,
     selected: Option<CourseId>,
@@ -110,6 +120,20 @@ struct EngineState {
     armed_stars: [u8; 3],
     star_music_frames: u16,
     opened_star_road: u8,
+}
+
+impl EngineState {
+    fn course_order(&self, session: &GameSession) -> Vec<CourseId> {
+        let mut courses: Vec<_> = self
+            .courses
+            .keys()
+            .chain(self.gift_houses.keys())
+            .copied()
+            .chain(session.campaign_cannons())
+            .collect();
+        courses.sort_unstable();
+        courses
+    }
 }
 
 /// Owned in-process checkpoint. The runtime payload uses its versioned binary
@@ -387,8 +411,22 @@ impl NativeEngine {
 
     /// Supply an unplayed effect voice for a runtime cue.
     pub fn set_sound(&mut self, cue: AudioCue, sound: PcmVoice) {
-        self.state.cues.retain(|(key, _)| *key != cue);
-        self.state.cues.push((cue, sound));
+        self.install_sound(cue, sound, None);
+    }
+
+    /// Position this cue at the lead player's X coordinate during gameplay.
+    /// The current stage camera is the listener.
+    pub fn set_spatial_sound(&mut self, cue: AudioCue, sound: PcmVoice, range: u32) {
+        self.install_sound(cue, sound, Some(range));
+    }
+
+    fn install_sound(&mut self, cue: AudioCue, voice: PcmVoice, range: Option<u32>) {
+        self.state.cues.retain(|entry| entry.cue != cue);
+        self.state.cues.push(CueVoice { cue, voice, range });
+    }
+
+    pub fn set_pause_duck_q15(&mut self, gain: Option<u16>) {
+        self.state.mixer.set_pause_duck_q15(gain);
     }
 
     pub fn set_bgm(&mut self, stream: Option<BrstmStreamPlayer>, crossfade_samples: u32) {
@@ -418,8 +456,8 @@ impl NativeEngine {
         Ok(())
     }
 
-    /// Advance one 60 Hz frame. A paused frame keeps its previous world
-    /// output and emits silence without advancing the game or audio cursors.
+    /// Advance one 60 Hz frame. Pause keeps the previous world frame and
+    /// stage audio cursors. An optional music preview has its own cursor.
     pub fn tick(
         &mut self,
         command: Option<Command>,
@@ -428,7 +466,7 @@ impl NativeEngine {
         let mut committed_save = match command {
             Some(Command::Menu(action)) => self.menu(action)?,
             Some(Command::SelectCourse(course)) => {
-                if self.state.screen.screen != Screen::WorldMap {
+                if !self.state.screen.screen.is_map() {
                     return Err(EngineError::SelectCourseOnMap);
                 }
                 if !self.state.courses.contains_key(&course)
@@ -461,17 +499,32 @@ impl NativeEngine {
         }
         self.state.tick = self.state.tick.wrapping_add(1);
         let cues: Vec<_> = self.session.audio.drain().collect();
+        if let Some(world) = &self.state.world {
+            self.state
+                .mixer
+                .set_listener_x(world.camera.x.round() as i32);
+        }
+        let source_x = self
+            .state
+            .world
+            .as_ref()
+            .and_then(|_| self.session.players.first())
+            .map(|player| player.position.x.round() as i32);
         for (_, cue) in &cues {
-            if let Some((_, voice)) = self.state.cues.iter().find(|(key, _)| key == cue) {
-                let mut voice = voice.clone();
+            if let Some(entry) = self.state.cues.iter().find(|entry| entry.cue == *cue) {
+                let mut voice = entry.voice.clone();
                 voice.set_pitch_q16(1 << 16, self.state.mixer.rate());
-                self.state.mixer.play(voice);
+                if let Some((x, range)) = source_x.zip(entry.range) {
+                    self.state
+                        .mixer
+                        .play_spatial(voice, SpatialSource { x, range });
+                } else {
+                    self.state.mixer.play(voice);
+                }
             }
         }
-        let in_stage = matches!(
-            self.state.screen.screen,
-            Screen::Stage | Screen::PauseMenu | Screen::Options
-        );
+        let paused = self.state.screen.is_paused();
+        let in_stage = paused || self.state.screen.screen == Screen::Stage;
         self.state.mixer.set_music_state(MusicState {
             hurry: in_stage && self.session.hud.hurry_up,
             underwater: in_stage && self.session.listener_submerged(),
@@ -483,10 +536,7 @@ impl NativeEngine {
                     .is_some_and(|yoshi| yoshi.mounted_player.is_some()),
             priority: in_stage && (self.state.priority_music || self.state.star_music_frames != 0),
         });
-        self.state.mixer.set_paused(matches!(
-            self.state.screen.screen,
-            Screen::PauseMenu | Screen::Options
-        ));
+        self.state.mixer.set_paused(paused);
         let mut pcm = [[0, 0]; SAMPLES_PER_TICK];
         self.state.mixer.mix(&mut pcm);
         Ok(EngineFrame {
@@ -536,7 +586,7 @@ impl NativeEngine {
     fn menu(&mut self, action: MenuAction) -> Result<Option<Vec<u8>>, EngineError> {
         let from = self.state.screen.screen;
         match (from, action) {
-            (Screen::WorldMap, MenuAction::Confirm) => {
+            (screen, MenuAction::Confirm) if screen.is_map() => {
                 if let Some(id) = self.state.selected {
                     if self.is_cannon(id) {
                         if !self.session.can_enter(id).map_err(EngineError::Stage)? {
@@ -547,6 +597,7 @@ impl NativeEngine {
                             .activate_cannon(id)
                             .map_err(EngineError::Stage)?;
                         self.state.selected = Some(landing);
+                        self.state.screen.enter(Screen::WorldMap);
                         self.session.audio.emit(AudioCue::AreaChange);
                         return Ok(Some(self.save_bytes()));
                     }
@@ -555,6 +606,7 @@ impl NativeEngine {
                             .claim_gift(id, item)
                             .map_err(EngineError::Stage)?;
                         self.state.last_gift = Some(item);
+                        self.state.screen.enter(Screen::WorldMap);
                         self.session.audio.emit(AudioCue::PowerUp);
                         return Ok(Some(self.save_bytes()));
                     }
@@ -562,7 +614,7 @@ impl NativeEngine {
                 self.enter_course()?;
                 return Ok(None);
             }
-            (Screen::WorldMap, MenuAction::Next | MenuAction::Previous) => {
+            (screen, MenuAction::Next | MenuAction::Previous) if screen.is_map() => {
                 self.cycle_course(action == MenuAction::Next);
                 return Ok(None);
             }
@@ -632,20 +684,13 @@ impl NativeEngine {
     }
 
     fn cycle_course(&mut self, next: bool) {
-        let mut courses: Vec<_> = self
-            .state
-            .courses
-            .keys()
-            .chain(self.state.gift_houses.keys())
-            .copied()
-            .chain(self.session.campaign_cannons())
-            .collect();
-        courses.sort_unstable();
+        let courses = self.state.course_order(&self.session);
         self.state.last_gift = None;
-        let Some(selected) = self.state.selected else {
-            return;
-        };
-        let Some(index) = courses.iter().position(|id| *id == selected) else {
+        let Some(index) = courses
+            .iter()
+            .position(|id| Some(*id) == self.state.selected)
+        else {
+            self.state.selected = courses.first().copied();
             return;
         };
         let count = courses.len();
@@ -736,6 +781,16 @@ impl NativeEngine {
     fn gameplay(&mut self, inputs: &[Input]) -> Result<Option<Vec<u8>>, EngineError> {
         let feet = std::array::from_fn(|i| self.session.players.get(i).map_or(0.0, |p| p.feet().y));
         let mut step = self.session.tick(inputs).map_err(EngineError::Stage)?;
+        for sprite in &mut step.frame.sprites {
+            if sprite.resource == native_runtime::render_list::Marker::Player as u32 {
+                let seat = (u64::MAX - sprite.actor.0) as usize;
+                if let Some(&choice) = self.state.screen.characters.get(seat) {
+                    if choice != Character::ALL[seat] {
+                        sprite.resource = AVATAR_RESOURCE + choice as u32;
+                    }
+                }
+            }
+        }
         self.state.star_music_frames = self.state.star_music_frames.saturating_sub(1);
         let active_players: [bool; 4] = std::array::from_fn(|index| {
             self.session

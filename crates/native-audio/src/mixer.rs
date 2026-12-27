@@ -20,6 +20,24 @@ impl MixRate {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct VoiceHandle(u64);
 
+/// Horizontal world-space emitter. Gain reaches zero at `range` units.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct SpatialSource {
+    pub x: i32,
+    pub range: u32,
+}
+
+impl SpatialSource {
+    fn gains(self, listener_x: i32) -> (u32, u32) {
+        let range = i64::from(self.range.max(1));
+        let dx = (i64::from(self.x) - i64::from(listener_x)).clamp(-range, range);
+        let pan = (64 + dx * 64 / range).clamp(0, 127) as u8;
+        let gain = ((range - dx.abs()) * 32768 / range) as u32;
+        let (left, right) = pan_gains(pan);
+        (left * gain / 32768, right * gain / 32768)
+    }
+}
+
 #[derive(Clone, Debug)]
 pub struct PcmVoice {
     samples: Arc<[i16]>,
@@ -28,7 +46,8 @@ pub struct PcmVoice {
     step_q16: u32,
     looping: bool,
     volume: Ramp,
-    pan: u8,
+    gains: (u32, u32),
+    spatial: Option<SpatialSource>,
     priority: u8,
     id: VoiceHandle,
 }
@@ -74,7 +93,8 @@ impl PcmVoice {
                 target: 32768,
                 left: 0,
             },
-            pan: pan.min(127),
+            gains: pan_gains(pan),
+            spatial: None,
             priority,
             id: VoiceHandle(0),
         }
@@ -92,6 +112,15 @@ impl PcmVoice {
     }
     pub fn priority(&self) -> u8 {
         self.priority
+    }
+    fn update_emitter(&mut self, listener_x: i32) {
+        if let Some(source) = self.spatial {
+            self.gains = source.gains(listener_x);
+        }
+    }
+    fn has_audio(&self) -> bool {
+        !self.samples.is_empty()
+            && (self.looping || self.cursor_q16 >> 16 < self.samples.len() as u64)
     }
     fn next(&mut self) -> Option<i16> {
         if self.samples.is_empty() {
@@ -139,6 +168,7 @@ pub struct NativeAudioMixer {
     voices: Vec<PcmVoice>,
     max_voices: usize,
     next_id: u64,
+    listener_x: i32,
     bgm: Option<BrstmStreamPlayer>,
     old_bgm: Option<BrstmStreamPlayer>,
     percussion: Option<BrstmStreamPlayer>,
@@ -153,16 +183,31 @@ pub struct NativeAudioMixer {
     duck_target_q15: u16,
     muted: bool,
     paused: bool,
+    pause_gain_q15: Option<u16>,
+    pause_preview: Option<BrstmStreamPlayer>,
     master: Ramp,
 }
 
+/// Opaque in-process snapshot. Sample data is shared and playback state is owned.
+#[derive(Clone)]
+pub struct MixerSnapshot(NativeAudioMixer);
+
 impl NativeAudioMixer {
+    pub fn snapshot(&self) -> MixerSnapshot {
+        MixerSnapshot(self.clone())
+    }
+
+    pub fn from_snapshot(snapshot: &MixerSnapshot) -> Self {
+        snapshot.0.clone()
+    }
+
     pub fn new(rate: MixRate, max_voices: usize) -> Self {
         Self {
             rate,
             voices: Vec::with_capacity(max_voices),
             max_voices,
             next_id: 1,
+            listener_x: 0,
             bgm: None,
             old_bgm: None,
             percussion: None,
@@ -189,6 +234,8 @@ impl NativeAudioMixer {
             duck_target_q15: 16384,
             muted: false,
             paused: false,
+            pause_gain_q15: None,
+            pause_preview: None,
             master: Ramp {
                 current: 32768,
                 target: 32768,
@@ -209,7 +256,34 @@ impl NativeAudioMixer {
         self.muted = muted;
     }
     pub fn set_paused(&mut self, paused: bool) {
-        self.paused = paused;
+        if self.paused != paused {
+            self.paused = paused;
+            self.refresh_pause_preview();
+        }
+    }
+    /// Opt into a ducked copy of the base music while paused. The stage
+    /// cursor, SFX, ramps and adaptive layers remain frozen.
+    pub fn set_pause_duck_q15(&mut self, gain: Option<u16>) {
+        let was_enabled = self.pause_gain_q15.is_some();
+        self.pause_gain_q15 = gain.map(|gain| gain.min(32768));
+        if was_enabled != gain.is_some() {
+            self.refresh_pause_preview();
+        }
+    }
+    fn refresh_pause_preview(&mut self) {
+        self.pause_preview = if self.paused && self.pause_gain_q15.is_some() {
+            self.bgm.clone()
+        } else {
+            None
+        };
+    }
+    pub fn set_listener_x(&mut self, x: i32) {
+        if self.listener_x != x {
+            self.listener_x = x;
+            for voice in &mut self.voices {
+                voice.update_emitter(x);
+            }
+        }
     }
     pub fn ramp_master_q15(&mut self, target: u16, frames: u32) {
         self.master.set(i32::from(target.min(32768)), frames);
@@ -294,11 +368,38 @@ impl NativeAudioMixer {
         if crossfade_frames == 0 {
             self.old_bgm = None;
         }
+        self.refresh_pause_preview();
+    }
+    pub fn play_spatial(
+        &mut self,
+        mut voice: PcmVoice,
+        source: SpatialSource,
+    ) -> Option<VoiceHandle> {
+        voice.spatial = Some(source);
+        voice.update_emitter(self.listener_x);
+        self.play(voice)
+    }
+    /// Change an active emitter without disturbing its playback cursor.
+    pub fn move_voice(&mut self, handle: VoiceHandle, source: SpatialSource) -> bool {
+        let Some(voice) = self.voices.iter_mut().find(|voice| voice.id == handle) else {
+            return false;
+        };
+        voice.spatial = Some(source);
+        voice.update_emitter(self.listener_x);
+        true
+    }
+    pub fn set_voice_priority(&mut self, handle: VoiceHandle, priority: u8) -> bool {
+        let Some(voice) = self.voices.iter_mut().find(|voice| voice.id == handle) else {
+            return false;
+        };
+        voice.priority = priority;
+        true
     }
     pub fn play(&mut self, mut voice: PcmVoice) -> Option<VoiceHandle> {
-        if self.max_voices == 0 {
+        if self.max_voices == 0 || !voice.has_audio() {
             return None;
         }
+        self.voices.retain(PcmVoice::has_audio);
         if self.voices.len() == self.max_voices {
             let (i, lowest) = self
                 .voices
@@ -327,11 +428,23 @@ impl NativeAudioMixer {
     /// Mix into caller-owned stereo frames. This method performs no allocation.
     pub fn mix(&mut self, output: &mut [[i16; 2]]) {
         if self.paused {
-            output.fill([0, 0]);
+            if let (Some(preview), Some(gain)) = (&mut self.pause_preview, self.pause_gain_q15) {
+                let gain = i64::from(gain) * i64::from(self.master.current) / 32768;
+                for frame in output {
+                    let sample = preview.next_stereo().unwrap_or([0, 0]);
+                    *frame = if self.muted {
+                        [0, 0]
+                    } else {
+                        sample.map(|channel| soft_limit(i64::from(channel) * gain / 32768))
+                    };
+                }
+            } else {
+                output.fill([0, 0]);
+            }
             return;
         }
         for frame in output {
-            let sfx_active = !self.voices.is_empty();
+            let sfx_active = self.voices.iter().any(|voice| voice.gains != (0, 0));
             let duck_target = if sfx_active {
                 i32::from(self.duck_target_q15)
             } else {
@@ -398,9 +511,8 @@ impl NativeAudioMixer {
             }
             let mut i = 0;
             while i < self.voices.len() {
-                let pan = self.voices[i].pan;
+                let (l, r) = self.voices[i].gains;
                 if let Some(sample) = self.voices[i].next() {
-                    let (l, r) = pan_gains(pan);
                     sum[0] += i64::from(sample) * i64::from(l) / 32768;
                     sum[1] += i64::from(sample) * i64::from(r) / 32768;
                     i += 1;

@@ -66,3 +66,9 @@ Set `Input::interact` to mount the glider and collect nearby fruit or seeds. Hol
 Use `--record-replay PATH` to record the controls sent to each party slot. Use `--play-replay PATH` to infer the party size and tick count from the recording. Playback defaults to the demo. For a campaign, arena, or archive run, supply the same mode and setup options when playing the tape. Recordings written by the CLI include the initial and final state digests and the ordered frame digest, which are checked during playback. Use `--verify-determinism` to run an independent simulation and compare the runtime snapshot and frame digests on every tick. `--summary-json PATH` writes the same JSON report printed to standard output.
 
 `Campaign::original` supplies a nine-world roster and route graph for original courses. The regular route runs through each world's ambush arena and castle. Secret exits open optional cannon nodes, which activate on the map and save their destination unlock. Stage authors supply the course geometry and register an arena for each ambush. The active save profile exposes five badges for the finale, regular clears, regular coins, bonus coins, and all exits.
+
+## Navigation and positional sound
+
+In the controller, use `MenuAction::Courses` on the world map to browse courses, and `MenuAction::Characters` to choose an appearance for each player. The browser shows which courses are locked. `MenuAction::Controls` opens the available control hints and returns to the same menu and focus. Character choices affect the rendered party appearance.
+
+`set_spatial_sound` positions an effect at the lead player's X coordinate when it plays. The camera is the listener, and the supplied range sets where the effect becomes inaudible. `set_sound` retains its fixed panning. Hard pause is silent by default. Opt into a ducked base-music preview with `set_pause_duck_q15(Some(gain))`; it uses its own cursor while the game and stage audio stay frozen.

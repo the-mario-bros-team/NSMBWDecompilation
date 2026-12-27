@@ -6,6 +6,7 @@ use native_runtime::{
 use native_ui::{
     hud::{HudRenderer, HudState, MatchMode, MatchPlayer, PlayerHud},
     layout_tree::{evaluate, Rect, UiFrame, UiText},
+    navigation::{render_navigation, CourseChoice, CourseKind},
     screens::{GameMode, Screen},
 };
 
@@ -175,6 +176,33 @@ pub(crate) fn render(state: &EngineState, session: &GameSession) -> UiFrame {
         }
     }
 
+    let choices = if screen == Screen::CourseSelect {
+        state
+            .course_order(session)
+            .into_iter()
+            .map(|id| {
+                let kind = match session.campaign_course(id).map(|course| course.role) {
+                    Some(native_runtime::CourseRole::Cannon) => CourseKind::Cannon,
+                    Some(native_runtime::CourseRole::Ambush) => CourseKind::Ambush,
+                    _ if state.gift_houses.contains_key(&id) => CourseKind::Gift,
+                    _ => CourseKind::Course,
+                };
+                CourseChoice {
+                    world: id.world,
+                    course: id.course,
+                    kind,
+                    unlocked: session.can_enter(id).unwrap_or(false),
+                    selected: state.selected == Some(id),
+                }
+            })
+            .collect()
+    } else {
+        Vec::new()
+    };
+    let mut navigation = render_navigation(&state.screen, &choices);
+    frame.quads.append(&mut navigation.quads);
+    frame.texts.append(&mut navigation.texts);
+
     let label = match screen {
         Screen::Title => "Press Confirm".into(),
         Screen::SaveSelect => format!("Save slot {}", state.screen.save_slot + 1),
@@ -204,10 +232,11 @@ pub(crate) fn render(state: &EngineState, session: &GameSession) -> UiFrame {
             }
             Some(_) => return frame,
         },
-        Screen::Stage => return frame,
-        Screen::PauseMenu => {
-            ["Resume", "World map", "Options", "Title"][usize::from(state.screen.selected)].into()
-        }
+        Screen::Stage
+        | Screen::PauseMenu
+        | Screen::CourseSelect
+        | Screen::CharacterSelect
+        | Screen::Controls => return frame,
         Screen::CourseClear if state.match_result.is_some() => "Match complete".into(),
         Screen::CourseClear => "Course clear".into(),
         Screen::GameOver => "Game over".into(),

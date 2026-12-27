@@ -61,10 +61,12 @@ pub(super) fn add_effects(engine: &mut NativeEngine) {
         (AudioCue::AreaChange, 1900, 900, 50),
         (AudioCue::PowerUp, 2600, 1200, 74),
     ] {
-        engine.set_sound(
-            cue,
-            PcmVoice::new(pulse(level, length), 48_000, false, 4, pan),
-        );
+        let voice = PcmVoice::new(pulse(level, length), 48_000, false, 4, pan);
+        if matches!(cue, AudioCue::Jump | AudioCue::Stomp) {
+            engine.set_spatial_sound(cue, voice, 320);
+        } else {
+            engine.set_sound(cue, voice);
+        }
     }
 }
 
