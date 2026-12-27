@@ -21044,38 +21044,31 @@ pub unsafe fn nw4r_g3d_detail_dcc_unnamed_g3d_3dsmax_cpp_product_tex_srt_mtx_r(m
 /// high - every product is literal; `sda2(-0x4930)` and `sda2(-0x492C)` keep
 /// their offsets because their values cannot be read from the image.
 pub unsafe fn nw4r_g3d_detail_dcc_unnamed_g3d_xsi_cpp_make_tex_srt_mtx_rt(out: usize, src: usize) {
-    let angle = read_f32(sda2(WAVE97_ANGLE_SCALE_B))
-        * crate::game::layouts::RecNw4rG3dDetailDccUnnamedG3dXsiCppMakeTexSrtMtxRtSrc::at(
-            src as usize,
-        )
-        .unk_8();
+    use crate::platform::{fadds, fmuls, fsubs};
+    let input =
+        crate::game::layouts::RecNw4rG3dDetailDccUnnamedG3dXsiCppMakeTexSrtMtxRtSrc::at(src);
+    let angle = fmuls(
+        read_f32(sda2(WAVE97_ANGLE_SCALE_B)) as f64,
+        input.unk_8() as f64,
+    );
     let (sin, cos) = wave101_sin_cos(angle, 0xc, 8);
-    let zero = read_f32(sda2(WAVE97_AFFINE_ZERO_B));
-    let base = read_f32(sda2(WAVE97_AFFINE_ONE_B));
-    let a = crate::game::layouts::RecNw4rG3dDetailDccUnnamedG3dXsiCppMakeTexSrtMtxRtSrc::at(
-        src as usize,
-    )
-    .unk_c();
-    let b = crate::game::layouts::RecNw4rG3dDetailDccUnnamedG3dXsiCppMakeTexSrtMtxRtSrc::at(
-        src as usize,
-    )
-    .unk_10();
+    let output =
+        crate::game::layouts::RecNw4rG3dDetailDccUnnamedG3dXsiCppMakeTexSrtMtxRtOut::at(out);
     write_f32(out, cos);
-    crate::game::layouts::RecNw4rG3dDetailDccUnnamedG3dXsiCppMakeTexSrtMtxRtOut::at(out as usize)
-        .set_unk_8(zero);
-    crate::game::layouts::RecNw4rG3dDetailDccUnnamedG3dXsiCppMakeTexSrtMtxRtOut::at(out as usize)
-        .set_unk_4(-sin);
-    crate::game::layouts::RecNw4rG3dDetailDccUnnamedG3dXsiCppMakeTexSrtMtxRtOut::at(out as usize)
-        .set_unk_c((sin - cos * a) - sin * b);
-    crate::game::layouts::RecNw4rG3dDetailDccUnnamedG3dXsiCppMakeTexSrtMtxRtOut::at(out as usize)
-        .set_unk_10(sin);
-    crate::game::layouts::RecNw4rG3dDetailDccUnnamedG3dXsiCppMakeTexSrtMtxRtOut::at(out as usize)
-        .set_unk_14(cos);
-    crate::game::layouts::RecNw4rG3dDetailDccUnnamedG3dXsiCppMakeTexSrtMtxRtOut::at(out as usize)
-        .set_unk_18(zero);
-    // observed: `(-cos - sin*a) + cos*b` first, `base` added last.
-    crate::game::layouts::RecNw4rG3dDetailDccUnnamedG3dXsiCppMakeTexSrtMtxRtOut::at(out as usize)
-        .set_unk_1c(base + ((-cos - sin * a) + cos * b));
+    let zero = read_f32(sda2(WAVE97_AFFINE_ZERO_B));
+    let a = input.unk_c() as f64;
+    output.set_unk_8(zero);
+    let b = input.unk_10() as f64;
+    output.set_unk_4(-sin);
+    let base = read_f32(sda2(WAVE97_AFFINE_ONE_B)) as f64;
+    let x = fsubs(sin as f64, fmuls(cos as f64, a) as f64);
+    output.set_unk_c(fsubs(x as f64, fmuls(sin as f64, b) as f64));
+    output.set_unk_10(sin);
+    output.set_unk_14(cos);
+    output.set_unk_18(zero);
+    let y = fsubs(-cos as f64, fmuls(sin as f64, a) as f64);
+    let offset = fadds(y as f64, fmuls(cos as f64, b) as f64);
+    output.set_unk_1c(fadds(base, offset as f64));
 }
 
 /// Pre-scales the two columns of [`nw4r_g3d_detail_dcc_unnamed_g3d_xsi_cpp_make_tex_srt_mtx_rt`] by the source vector.
@@ -23831,23 +23824,34 @@ pub unsafe fn si_interrupt_handler(_arg0: u32, _arg1: u32) {
     let pair = ((_arg0 as u64) << 32) | _arg1 as u64;
     let low = pair as u32;
     let status = read_u32(SI_COMCSR);
-    let index = read_u32(W98_SI_INDEX);
     if status & 0xc000_0000 == 0xc000_0000 {
-        let received = crate::platform::in_frame(0x801B_A800, || complete_transfer());
+        let index = read_u32(W98_SI_INDEX);
+        let received = call0_ret(0x801B_A800);
         let callback = read_u32(W98_SI_CALLBACK_PTR) as usize;
         write_u32(W98_SI_CALLBACK_PTR, 0);
         let mut found = 0i32;
         let mut cursor = index;
         loop {
-            cursor = cursor.wrapping_add(1) & 3;
-            let descriptor = wave98_si_desc(cursor, 0);
+            cursor = ((cursor.wrapping_add(1) as i32) % 4) as u32;
+            let descriptor = (W98_SI_DESC as u32).wrapping_add(cursor.wrapping_mul(0x20)) as usize;
             if read_u32(descriptor) != 0xffff_ffff {
+                let now = call_u64(0x801B_5FB0);
                 let deadline = read_u64(descriptor + SiDescriptor::OFFSET_UNK_18);
-                if (get_time() as i64) >= (deadline as i64) {
-                    found = crate::platform::in_frame(0x801B_AFB0, || si_transfer_801bafb0(read_u32(descriptor), SiDescriptor::at(descriptor as usize).unk_4(), SiDescriptor::at(descriptor as usize).unk_8(),
-                        SiDescriptor::at(descriptor as usize).unk_c(), SiDescriptor::at(descriptor as usize).unk_10(), SiDescriptor::at(descriptor as usize).unk_14(), )) as i32;
+                if (now as i64) >= (deadline as i64) {
+                    found = call6(
+                        0x801B_AFB0,
+                        read_u32(descriptor),
+                        SiDescriptor::at(descriptor as usize).unk_4(),
+                        SiDescriptor::at(descriptor as usize).unk_8(),
+                        SiDescriptor::at(descriptor as usize).unk_c(),
+                        SiDescriptor::at(descriptor as usize).unk_10(),
+                        SiDescriptor::at(descriptor as usize).unk_14(),
+                    ) as i32;
                     if found != 0 {
-                        call1(0x801a_b640, 0x8038_f890u32.wrapping_add(cursor.wrapping_mul(0x30)), );
+                        call1(
+                            0x801a_b640,
+                            0x8038_f890u32.wrapping_add(cursor.wrapping_mul(0x30)),
+                        );
                         write_u32(descriptor, 0xffff_ffff);
                     }
                     break;
@@ -23861,18 +23865,34 @@ pub unsafe fn si_interrupt_handler(_arg0: u32, _arg1: u32) {
         if callback != 0 {
             call3(callback, index, received, low);
         }
-        write_u32(SI_STATUS, read_u32(SI_STATUS) & (0x0f00_0000u32 >> ((index & 7) << 3)), );
-        if read_u32(wave98_si_state(index)) == 0x80 {
-            let occupied = read_u32(wave98_si_desc(index, 0)) != 0xffff_ffff || read_u32(W98_SI_INDEX) == index;
+        write_u32(
+            SI_STATUS,
+            read_u32(SI_STATUS) & 0x0f00_0000u32.checked_shr((index & 7) << 3).unwrap_or(0),
+        );
+        let state = (W98_SI_STATE as u32).wrapping_add(index.wrapping_mul(4));
+        if read_u32(state as usize) == 0x80 {
+            let occupied =
+                read_u32((W98_SI_DESC as u32).wrapping_add(index.wrapping_mul(32)) as usize)
+                    != 0xffff_ffff
+                    || read_u32(W98_SI_INDEX) == index;
             if !occupied {
-                wave98_call8(0x801b_b250, index, sda(SI_INTERRUPT_STATE_BUFFER_SDA) as u32, 1, wave98_si_state(index) as u32, 3,
-                    0x801b_b3c0, 0, wave98_si_timeout(), );
+                wave98_call8(
+                    0x801b_b250,
+                    index,
+                    sda(SI_INTERRUPT_STATE_BUFFER_SDA) as u32,
+                    1,
+                    state,
+                    3,
+                    0x801b_b3c0,
+                    0,
+                    wave98_si_timeout(),
+                );
             }
         }
     }
     if status & 0x1800_0000 == 0x1800_0000 {
         let stamp = call0_ret(0x801b_df80).wrapping_add(1);
-        let mut index = 0u32;
+        let limit = (read_u32(W98_SI_CONTROL) >> 16 & 0x3ff) >> 1;
         let mut registers = 0xcd00_6400usize;
         let mut channel = 0u32;
         while channel < 4 {
@@ -23884,23 +23904,31 @@ pub unsafe fn si_interrupt_handler(_arg0: u32, _arg1: u32) {
             }
             call1(0x801b_1180, mask);
             if byte & 0x20 != 0 {
-                crate::game::layouts::SiChannelReplyTableRecord::at(SI_CHANNEL_REPLY_TABLE).set_entry(channel as usize, read_u32(registers + 4));
-                crate::game::layouts::SiChannelReplyTableRecord::at(SI_CHANNEL_REPLY_TABLE).set_arr_4(channel as usize, read_u32(registers + 8));
-                crate::game::layouts::SiChannelArmedTableRecord::at(SI_CHANNEL_ARMED_TABLE).set_entry(channel as usize, 1);
-                crate::game::layouts::SiChannelStamp0Record::at(SI_CHANNEL_STAMP_0).set_entry(channel as usize, stamp);
+                crate::game::layouts::SiChannelReplyTableRecord::at(SI_CHANNEL_REPLY_TABLE)
+                    .set_entry(channel as usize, read_u32(registers + 4));
+                crate::game::layouts::SiChannelReplyTableRecord::at(SI_CHANNEL_REPLY_TABLE)
+                    .set_arr_4(channel as usize, read_u32(registers + 8));
+                crate::game::layouts::SiChannelArmedTableRecord::at(SI_CHANNEL_ARMED_TABLE)
+                    .set_entry(channel as usize, 1);
+                crate::game::layouts::SiChannelStamp0Record::at(SI_CHANNEL_STAMP_0)
+                    .set_entry(channel as usize, stamp);
             }
-            let _ = index;
-            index += 1;
             registers += 0xc;
             channel += 1;
         }
-        let _ = index;
-        let limit = (read_u32(W98_SI_CONTROL) >> 16 & 0x3ff) >> 1;
         let control = read_u32(W98_SI_CONTROL);
-        let first_ok = control & 0x80 == 0 || (read_u32(SI_CHANNEL_STAMP_0) != 0 && stamp <= limit.wrapping_add(read_u32(SI_CHANNEL_STAMP_0)));
-        let second_ok = control & 0x40 == 0 || (read_u32(SI_CHANNEL_STAMP_1) != 0 && stamp <= limit.wrapping_add(read_u32(SI_CHANNEL_STAMP_1)));
-        let third_ok = control & 0x20 == 0 || (read_u32(SI_CHANNEL_STAMP_2) != 0 && stamp <= limit.wrapping_add(read_u32(SI_CHANNEL_STAMP_2)));
-        let fourth_ok = control & 0x10 == 0 || (read_u32(SI_CHANNEL_STAMP_3) != 0 && stamp <= limit.wrapping_add(read_u32(SI_CHANNEL_STAMP_3)));
+        let first_ok = control & 0x80 == 0
+            || (read_u32(SI_CHANNEL_STAMP_0) != 0
+                && stamp <= limit.wrapping_add(read_u32(SI_CHANNEL_STAMP_0)));
+        let second_ok = control & 0x40 == 0
+            || (read_u32(SI_CHANNEL_STAMP_1) != 0
+                && stamp <= limit.wrapping_add(read_u32(SI_CHANNEL_STAMP_1)));
+        let third_ok = control & 0x20 == 0
+            || (read_u32(SI_CHANNEL_STAMP_2) != 0
+                && stamp <= limit.wrapping_add(read_u32(SI_CHANNEL_STAMP_2)));
+        let fourth_ok = control & 0x10 == 0
+            || (read_u32(SI_CHANNEL_STAMP_3) != 0
+                && stamp <= limit.wrapping_add(read_u32(SI_CHANNEL_STAMP_3)));
         if first_ok && second_ok && third_ok && fourth_ok {
             write_u32(SI_CHANNEL_STAMP_0, 0);
             write_u32(SI_CHANNEL_STAMP_1, 0);
@@ -23908,7 +23936,8 @@ pub unsafe fn si_interrupt_handler(_arg0: u32, _arg1: u32) {
             write_u32(SI_CHANNEL_STAMP_3, 0);
             let mut slot = 0usize;
             while slot < 4 {
-                let callback = crate::game::layouts::SiCallbackTableRecord::at(SI_CALLBACK_TABLE).entry(slot) as usize;
+                let callback = crate::game::layouts::SiCallbackTableRecord::at(SI_CALLBACK_TABLE)
+                    .entry(slot) as usize;
                 if callback != 0 {
                     call2(callback, (pair >> 32) as u32, low);
                 }
@@ -27614,7 +27643,9 @@ pub unsafe fn nw4r_g3d_camera_update_camera_mtx(holder: usize) {
         let y = NW4RCamera::at(object).unk_78();
         let z = NW4RCamera::at(object).unk_7c();
         let yz = (m(y, row[1]), m(z, row[2]));
-        -add(fmadds(x as f64, row[0] as f64, yz.0 as f64), yz.1)
+        let sum = add(fmadds(x as f64, row[0] as f64, yz.0 as f64), yz.1);
+        // fneg flips the sign bit after ps_sum0 rounds to single.
+        f32::from_bits(sum.to_bits() ^ 0x8000_0000)
     };
     let store_rows = |rows: [[f32; 3]; 3], first_slot: u32| {
         let mut at = object;
@@ -27643,30 +27674,21 @@ pub unsafe fn nw4r_g3d_camera_update_camera_mtx(holder: usize) {
         );
     } else if flags & 4 == 0 {
         // observed 0x80254774: the scale literal is reloaded for each angle.
-        let (s0, c0) = wave101_sin_cos(
-            m(
-                read_f32(sda2(W101_ANGLE_SCALE)),
-                NW4RCamera::at(object).unk_98(),
-            ),
-            0x1c,
-            0x10,
-        );
-        let (s1, c1) = wave101_sin_cos(
-            m(
-                read_f32(sda2(W101_ANGLE_SCALE)),
-                NW4RCamera::at(object).unk_9c(),
-            ),
-            0x18,
-            0x0c,
-        );
-        let (s2, c2) = wave101_sin_cos(
-            m(
-                read_f32(sda2(W101_ANGLE_SCALE)),
-                NW4RCamera::at(object).unk_a0(),
-            ),
-            0x14,
-            0x08,
-        );
+        // The three calls populate adjacent slots. The DOL loads all six
+        // components only after the final call returns.
+        let sin = crate::platform::GuestLocal::at_frame_unwritten(0x14, [0.0f32; 3]);
+        let cos = crate::platform::GuestLocal::at_frame_unwritten(8, [0.0f32; 3]);
+        let sin_cos = crate::platform::guest_fn!(0x8023_7ca0usize, fn(f64, u32, u32));
+        for (index, offset) in [(2, 0x98), (1, 0x9c), (0, 0xa0)] {
+            let angle = m(read_f32(sda2(W101_ANGLE_SCALE)), read_f32(object + offset));
+            sin_cos(
+                angle as f64,
+                sin.elem_ptr(index) as u32,
+                cos.elem_ptr(index) as u32,
+            );
+        }
+        let [s2, s1, s0] = *sin;
+        let [c2, c1, c0] = *cos;
         let s0s1 = m(s0, s1);
         let s0c1 = m(s0, c1);
         store_rows(
@@ -29899,7 +29921,7 @@ pub unsafe fn vi_configure(record: usize) {
         write_u32(VI_FIELD_MODE, format & 3);
     }
     let boot_format = read_u32(W102_BOOT_FORMAT);
-    format >>= 2;
+    format = read_u32(record) >> 2;
     if format == 4 && read_u32(sda(VI_SDA_4E5C)) == 0 {
         write_u32(sda(VI_SDA_4E5C), 1);
         for line in [
@@ -29966,10 +29988,11 @@ pub unsafe fn vi_configure(record: usize) {
     );
     write_u16(VI_VISIBLE_HEIGHT, read_u16(VI_VISIBLE_WIDTH));
     write_u16(VI_PREVIOUS_BOTTOM, read_u16(VI_DATA_8038FAF4));
-    let record_ptr = get_timing(tv_format * 4 + field) as usize;
+    let record_ptr = get_timing(tv_format.wrapping_mul(4).wrapping_add(field)) as usize;
     let limit = 0x2d0u32.wrapping_sub(read_u16(VI_FRAME_HEIGHT) as u32);
     let wanted = (read_u16(VI_DATA_8038FAE0) as i16 as i32
         + read_u16(sda(VI_PANEL_OFFSET_LINES_SDA)) as i16 as i32) as u32;
+    write_u32(VI_DISPLAY_RECORD, record_ptr as u32);
     let visible = if wanted as i32 <= limit as i32 {
         wanted & (!((wanted as i32) >> 31) as u32)
     } else {
@@ -29985,9 +30008,10 @@ pub unsafe fn vi_configure(record: usize) {
         top = stacked;
     }
     write_u16(VI_TOP_SCANLINE, top as u16);
-    let bottom = extra + stacked + (field_height as i16 as i32)
-        - ((ViTimingRecord::at(record_ptr).unk_2() as i32) * 2 - interlace);
-    let span = (stacked + extra) - interlace;
+    let field_height = read_u16(VI_FIELD_HEIGHT);
+    let bottom = stacked + (field_height as i16 as i32)
+        - ((ViTimingRecord::at(record_ptr).unk_2() as i16 as i32) * 2 - interlace);
+    let span = stacked - interlace;
     write_u16(
         VI_BOTTOM_SCANLINE,
         ((field_height as i16 as i32) + span.min(0) - bottom.max(0)) as u16,
@@ -30007,11 +30031,12 @@ pub unsafe fn vi_configure(record: usize) {
     } else {
         0
     };
-    write_u32(VI_DISPLAY_RECORD, record_ptr as u32);
     wave102_publish(0x0000_0040);
     write_u16(VI_DATA_8038FA9A, line.wrapping_add(1));
     write_u16(VI_DATA_8038FA98, (descriptor >> 1).wrapping_add(1) | 0x1000);
     wave102_publish(0x0000_0080);
+    let field = read_u32(VI_FIELD_MODE);
+    let tv_format = read_u32(VI_TV_FORMAT_SHADOW);
     let scaled = read_u32(VI_SCALED_FLAG);
     let mut flags = read_u16(VI_DISPLAY_CONFIG_SHADOW);
     if field.wrapping_sub(2) < 2 {
@@ -31247,6 +31272,18 @@ unsafe fn wave102_arm_play_alarm(seconds: u32) {
 /// `// unknown:` the meaning of the `sda(-0x4E60)`/`sda(-0x4E64)` flags, which
 /// are only ever cleared through `0x801B6A40`.
 pub unsafe fn vi_retrace_handler(interrupted_context: u32) {
+    vi_retrace_handler_with_r29(interrupted_context, 0);
+}
+
+/// VI retrace with the caller's register for formats outside the jump table.
+///
+/// # Original
+/// At 0x801BBF04 the unsigned range check skips all assignments to r29
+/// for TV formats above eight.
+///
+/// # Confidence
+/// High, from the branch to 0x801BBF34.
+pub unsafe fn vi_retrace_handler_with_r29(interrupted_context: u32, incoming_r29: u32) {
     let vi_display_position_to_xy =
         crate::platform::guest_fn!(0x801B_E0B0usize, fn(u32, i32, usize, usize));
     let mut context = crate::platform::GuestLocal::at_frame_unwritten(0x10, [0u8; 0x2c8]);
@@ -31384,6 +31421,7 @@ pub unsafe fn vi_retrace_handler(interrupted_context: u32) {
         1 | 4 => 1u32,
         2 => 2,
         5 => 5,
+        9.. => incoming_r29,
         _ => 0,
     };
     call1(0x801b_1180, mask);
@@ -36089,11 +36127,16 @@ pub unsafe fn vi_send_i2_c_data(first: u32, buffer: usize, count: u32) -> u32 {
         crate::platform::call1(0x801B_1180, was_enabled);
         return 0;
     } else {
+        let drive_bus = || {
+            write_u32(
+                W102_GPIO_DIR,
+                (read_u32(W102_GPIO_DIR) & 0xffff_7fff) | 0xc000,
+            )
+        };
+        drive_bus();
         loop {
-            let dir = read_u32(W102_GPIO_DIR) & 0xffff_7fff;
-            write_u32(W102_GPIO_DIR, dir | 0xc000);
             if remaining == 0 {
-                write_u32(W102_GPIO_DIR, dir | 0xc000);
+                drive_bus();
                 if read_u32(sda(VI_ENCODER_POWER_LEVEL_SDA)) == 0 {
                     write_u32(
                         W102_GPIO_OUT,
@@ -36176,6 +36219,7 @@ pub unsafe fn vi_send_i2_c_data(first: u32, buffer: usize, count: u32) -> u32 {
                 write_u32(W102_GPIO_OUT, read_u32(W102_GPIO_OUT) & 0xffff_7fff);
             }
             remaining -= 1;
+            drive_bus();
             write_u32(W102_GPIO_OUT, read_u32(W102_GPIO_OUT) & 0xffff_bfff);
         }
     }
