@@ -17263,6 +17263,200 @@ pub unsafe fn draw_window_frame_four_cell_80187040(
 /// `0x80378028`: the `Window` runtime-type-info head returned by slot 1.
 const A271_WINDOW_RTTI: usize = 0x8037_8028;
 
+/// The four texture-row templates of `0x80187710`, in the listing's exact
+/// order of memory accesses.
+///
+/// Each cell converts four record bytes through the doubles at `r1+0x138`
+/// and `r1+0x140` (`stw` of the low word, `lfd`, subtract the 2^52 or
+/// 2^52+2^31 bias), reads the two UV scales with `lfsx` from `r1+uv + 4*byte`
+/// and stores eight rows with `stfsx` from `r1+0x118 + 4*k`. The bytes are
+/// record indexes up to 255, so a UV read or a conversion reload can land on
+/// a slot this sequence (or an earlier cell) just wrote: the stores, reloads
+/// and reads keep the original's order. Rows: `r22 = +0x118` (k), `r23 =
+/// +0x120` (k+2), `r21 = +0x128` (k+4), `r25 = +0x130` (k+6).
+///
+/// # Original (untabled)
+/// - `0x80187710`, cells 0/1 (template A, e.g. `0x801877C4..0x801878D0`),
+///   2/3 (B, `0x80187AE4..0x80187BD4`), 4/5 (C, `0x80187E14..0x80187F04`) and
+///   6/7 (D, `0x80188154..0x80188244`).
+///
+/// # Safety
+/// `record` must be a readable glyph record; the frame must be the
+/// original's.
+unsafe fn window8_rows(
+    template: u8,
+    uv: usize,
+    record: usize,
+    vector: [f32; 4],
+    b: [f32; 2],
+) -> platform::GuestLocal<[f32; 8]> {
+    let rows = platform::GuestLocal::at_frame_unwritten(0x118, [0f32; 8]);
+    let r1 = rows.as_ptr() as usize - 0x118;
+    let rec = |k: usize| platform::read_u8(record + k) as u32;
+    let lfd = |off: usize| {
+        let bits = (u64::from(platform::read_u32(r1 + off)) << 32)
+            | u64::from(platform::read_u32(r1 + off + 4));
+        f64::from_bits(bits)
+    };
+    let stw = |off: usize, v: u32| platform::write_u32(r1 + off, v);
+    let lfsx = |k: usize| platform::read_f32(r1 + uv + 4 * k) as f64;
+    let row = |k: usize, v: f32| platform::write_f32(r1 + 0x118 + 4 * k, v);
+    let bias_u = f64::from_bits(
+        (u64::from(platform::read_u32(0x802F_5EC8)) << 32)
+            | u64::from(platform::read_u32(0x802F_5ECC)),
+    );
+    let bias_s = f64::from_bits(
+        (u64::from(platform::read_u32(0x802F_5ED0)) << 32)
+            | u64::from(platform::read_u32(0x802F_5ED4)),
+    );
+    let fdivs = |a: f64, c: f64| (a / c) as f32;
+    // The UV pair the 0x801835A0 output was copied into (`stfs` first).
+    platform::write_f32(r1 + uv, vector[0]);
+    platform::write_f32(r1 + uv + 4, vector[1]);
+    let (b0, b1) = (b[0] as f64, b[1] as f64);
+    let b8 = rec(8) as usize;
+    let b9 = rec(9) as usize;
+    match template {
+        // A: o = rec[b], da = rec[b8+2] - o8, db = rec[b9+4] - o9.
+        0 => {
+            let (o8, o9) = (rec(b8), rec(b9));
+            stw(0x144, o9);
+            let f6 = platform::fsubs(lfd(0x140), bias_u);
+            stw(0x144, rec(b8 + 2).wrapping_sub(o8) ^ 0x8000_0000);
+            let f4 = platform::fsubs(lfd(0x140), bias_s);
+            stw(0x144, rec(b9 + 4).wrapping_sub(o9) ^ 0x8000_0000);
+            let u8_ = lfsx(b8);
+            let f2 = platform::fsubs(lfd(0x140), bias_s);
+            let f4 = platform::fmuls(f4 as f64, u8_);
+            let u9 = lfsx(b9);
+            stw(0x13C, o8);
+            let f7 = lfd(0x138);
+            let f4 = fdivs(b0, f4 as f64);
+            stw(0x13C, o8);
+            let f5 = lfd(0x138);
+            stw(0x13C, o9);
+            let f3 = lfd(0x138);
+            let f1 = platform::fmuls(f2 as f64, u9);
+            let f7 = platform::fsubs(f7, bias_u);
+            let f2 = platform::fsubs(f5, bias_u);
+            let f0 = fdivs(b1, f1 as f64);
+            row(b8 + 4, f7);
+            row(b8, f7);
+            row(b9 + 2, f6);
+            row(b9, f6);
+            let f2 = platform::fadds(f2 as f64, f4 as f64);
+            let f1 = platform::fsubs(f3, bias_u);
+            row(b8 + 2, f2);
+            row(b8 + 6, f2);
+            let f0 = platform::fadds(f1 as f64, f0 as f64);
+            row(b9 + 4, f0);
+            row(b9 + 6, f0);
+        }
+        // B (o = rec[b+2], da = rec[b8] - o8, db = rec[b9+6] - o9) and
+        // C (o = rec[b+6], da = rec[b8+4] - o8, db = rec[b9+2] - o9).
+        1 | 2 => {
+            let (o, d8, d9) = if template == 1 { (2, 0, 6) } else { (6, 4, 2) };
+            let (o8, o9) = (rec(b8 + o), rec(b9 + o));
+            stw(0x144, o9);
+            let f1 = lfd(0x140);
+            stw(0x144, rec(b8 + d8).wrapping_sub(o8) ^ 0x8000_0000);
+            let f0 = lfd(0x140);
+            let f6 = platform::fsubs(f1, bias_u);
+            stw(0x13C, o8);
+            let f2 = platform::fsubs(f0, bias_s);
+            let u8_ = lfsx(b8);
+            stw(0x144, rec(b9 + d9).wrapping_sub(o9) ^ 0x8000_0000);
+            let f7 = lfd(0x138);
+            let f4 = platform::fmuls(f2 as f64, u8_);
+            let f0 = lfd(0x140);
+            let f7 = platform::fsubs(f7, bias_u);
+            let f2 = platform::fsubs(f0, bias_s);
+            let u9 = lfsx(b9);
+            let f3 = fdivs(b0, f4 as f64);
+            stw(0x13C, o8);
+            let f4 = lfd(0x138);
+            // B: f7 -> k+6, k+2; C: f7 -> k+2, k+6.
+            if template == 1 {
+                row(b8 + 6, f7);
+                row(b8 + 2, f7);
+            } else {
+                row(b8 + 2, f7);
+                row(b8 + 6, f7);
+            }
+            let f1 = platform::fmuls(f2 as f64, u9);
+            stw(0x13C, o9);
+            let f4 = platform::fsubs(f4, bias_u);
+            if template == 1 {
+                row(b9, f6);
+            } else {
+                row(b9 + 4, f6);
+            }
+            let f0 = fdivs(b1, f1 as f64);
+            let f2 = lfd(0x138);
+            if template == 1 {
+                row(b9 + 2, f6);
+            } else {
+                row(b9 + 6, f6);
+            }
+            let f3 = platform::fadds(f4 as f64, f3 as f64);
+            let f1 = platform::fsubs(f2, bias_u);
+            if template == 1 {
+                row(b8, f3);
+                row(b8 + 4, f3);
+            } else {
+                row(b8 + 4, f3);
+                row(b8, f3);
+            }
+            let f0 = platform::fadds(f1 as f64, f0 as f64);
+            if template == 1 {
+                row(b9 + 6, f0);
+                row(b9 + 4, f0);
+            } else {
+                row(b9 + 2, f0);
+                row(b9, f0);
+            }
+        }
+        // D: o = rec[b+4], da = rec[b8+6] - o8, db = rec[b9] - o9.
+        _ => {
+            let (o8, o9) = (rec(b8 + 4), rec(b9 + 4));
+            stw(0x144, o9);
+            let f6 = platform::fsubs(lfd(0x140), bias_u);
+            stw(0x144, rec(b8 + 6).wrapping_sub(o8) ^ 0x8000_0000);
+            let f0 = lfd(0x140);
+            let u8_ = lfsx(b8);
+            let f4 = platform::fsubs(f0, bias_s);
+            stw(0x144, rec(b9).wrapping_sub(o9) ^ 0x8000_0000);
+            let f0 = lfd(0x140);
+            let f4 = platform::fmuls(f4 as f64, u8_);
+            let u9 = lfsx(b9);
+            let f2 = platform::fsubs(f0, bias_s);
+            stw(0x13C, o8);
+            let f4 = fdivs(b0, f4 as f64);
+            let f7 = lfd(0x138);
+            stw(0x13C, o8);
+            let f5 = lfd(0x138);
+            stw(0x13C, o9);
+            let f3 = lfd(0x138);
+            let f1 = platform::fmuls(f2 as f64, u9);
+            let f7 = platform::fsubs(f7, bias_u);
+            let f2 = platform::fsubs(f5, bias_u);
+            let f0 = fdivs(b1, f1 as f64);
+            row(b8, f7);
+            row(b8 + 4, f7);
+            row(b9 + 6, f6);
+            row(b9 + 4, f6);
+            let f2 = platform::fadds(f2 as f64, f4 as f64);
+            let f1 = platform::fsubs(f3, bias_u);
+            row(b8 + 6, f2);
+            row(b8 + 2, f2);
+            let f0 = platform::fadds(f1 as f64, f0 as f64);
+            row(b9, f0);
+            row(b9 + 2, f0);
+        }
+    }
+    rows
+}
+
 /// Draws one cell of the eight-cell window frame.
 ///
 /// # Original (untabled)
@@ -17320,22 +17514,7 @@ unsafe fn a271_window_cell(
     );
     let b = *size;
     let vector = [uv[0], uv[1], 0.0, 0.0];
-    // The DOL converts the signed UV span through r1+0x140. The
-    // template's indexed scale load can reach that same word.
-    if template == 0 {
-        let lane = platform::read_u8(record + 9) as usize;
-        let span = i32::from(platform::read_u8(record + lane + 4))
-            - i32::from(platform::read_u8(record + lane));
-        let conversion =
-            platform::GuestLocal::at_frame(0x140, [0x4330_0000u32, (span as u32) ^ 0x8000_0000]);
-        let _ = conversion.as_ptr();
-    }
-    let rows = match template {
-        0 => window_rows_a(0x118, 0x40 - cell * 8, record, vector, b),
-        1 => window_rows_b(0x118, 0x40 - cell * 8, record, vector, b),
-        2 => window_rows_c(0x118, 0x40 - cell * 8, record, vector, b),
-        _ => window_rows_d(0x118, 0x40 - cell * 8, record, vector, b),
-    };
+    let rows = window8_rows(template, (0x40 - cell * 8) as usize, record, vector, b);
     platform::call2(0x8017_E920, found as u32, 1);
     window_emit_cell(
         if cell == 0 {
@@ -17727,6 +17906,12 @@ pub unsafe fn draw_window_frame_eight_cell_80187710(
     let point_view = UtVec2::at(point);
     let bounds = UtRect::at(rect);
     let window_view = HbmLytWindow::at(window);
+    // observed: the prologue stores the 0x43300000 high words of the two
+    // int-to-float doubles every cell rewrites (`stw r8,0x138(r1)`,
+    // `stw r8,0x140(r1)`).
+    let high_138 = platform::GuestLocal::at_frame(0x138, 0x4330_0000u32);
+    let high_140 = platform::GuestLocal::at_frame(0x140, 0x4330_0000u32);
+    let _ = (high_138.as_ptr(), high_140.as_ptr());
     let entry = platform::call2(FN_8017E870, 0, id);
     let px = || UtVec2::at(point).unk_0();
     let py = || point_view.unk_4();

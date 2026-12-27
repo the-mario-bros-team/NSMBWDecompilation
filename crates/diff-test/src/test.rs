@@ -391,9 +391,12 @@ impl Tester {
         }
         if let Some((addr, p, q)) = Machine::first_difference(a, b) {
             // A stubbed call leaves `0xDEAD_0000 | reg << 8 | call` in r0 and
-            // r5..r12. When the original stored half of one, the real callee
-            // may have kept that register: run that call for real on both sides.
-            let stubbed = [p & 0xFFFF, p >> 16].into_iter().find_map(|half| {
+            // r5..r12. When the original stored half of one (a `sth` may
+            // straddle this word and the next), the real callee may have kept
+            // that register: run that call for real on both sides.
+            let next = a.mem.ram(addr.wrapping_add(4), 4).map_or(0, |w| u32::from_be_bytes([w[0], w[1], w[2], w[3]]));
+            let pair = (u64::from(p) << 32) | u64::from(next);
+            let stubbed = (0..4).map(|byte| ((pair >> (48 - 8 * byte)) & 0xFFFF) as u32).find_map(|half| {
                 let (reg, call) = (half >> 8, (half & 0xFF) as usize);
                 let clobbered = matches!(reg, 0 | 5..=12);
                 (clobbered && call >= 1).then(|| a.calls.get(call - 1).map(|c| c.target)).flatten()
