@@ -331,6 +331,44 @@ fn empty_wake_matches_ppc_but_waiters_and_rescheduling_decline() {
 }
 
 #[test]
+fn bta_send_tail_matches_ppc_and_declines_before_masking() {
+    use crate::integer_sync::BTA_SEND;
+    let fixture = DiscFixture::new();
+    let mut s = nested(&fixture, "bta-send");
+    s.register_native_void(BTA_SEND, unexpected_mask_adapter);
+    let slot = s.cpu.gpr[13] - 0x5d80;
+    let config = STATE + 0x900;
+    s.mem.write_u32(slot, config).unwrap();
+    s.mem.write_u8(config + 2, 3).unwrap();
+    s.mem.write_u8(0x803d_1755, 2).unwrap();
+    s.mem.write_u8(READY + 2, 1).unwrap();
+    s.mem.write_u16(POOL + 8, 0x20).unwrap();
+    s.mem.write_u32(BLOCK + 0x28, 0xddba_ddba).unwrap();
+    for (head, cycles) in [(0, 179), (BLOCK + 0x80, 181)] {
+        s.mem.write_u32(MBOX + 12, head).unwrap();
+        s.mem.write_u32(MBOX + 0x8c, BLOCK + 0x80).unwrap();
+        s.mem.write_u32(BLOCK + 4, 0x0203_0100).unwrap();
+        compare_arg(&mut s, BTA_SEND, BLOCK + 8, cycles);
+    }
+    s.slices.borrow_mut().end += SLICE;
+    s.cpu.gpr[3] = BLOCK + 8;
+    s.mem.write_u32(BLOCK + 4, 0x0203_0100).unwrap();
+    s.mem.write_u32(MBOX + 12, 0).unwrap();
+    for (addr, bad) in [
+        (slot, 0),
+        (slot, 0xcc00_0000),
+        (config, 0x400),
+        (BTA_SEND + 24, 0),
+        (GKI_SEND, 0),
+    ] {
+        let saved = s.mem.read_u32(addr).unwrap();
+        s.mem.write_u32(addr, bad).unwrap();
+        decline(&mut s, BTA_SEND);
+        s.mem.write_u32(addr, saved).unwrap();
+    }
+}
+
+#[test]
 fn gki_send_matches_ppc_for_stale_tail_append_and_pending_events() {
     let fixture = DiscFixture::new();
     let mut s = nested(&fixture, "gki-send");

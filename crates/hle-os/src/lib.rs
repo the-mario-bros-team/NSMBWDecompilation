@@ -3217,6 +3217,7 @@ impl System {
                     | integer_sync::TV_FORMAT
                     | integer_sync::READ_MBOX
                     | integer_sync::GKI_SEND
+                    | integer_sync::BTA_SEND
                     | integer_sync::FREEBUF
                     | integer_sync::AX_SERVICE
                     | threads::INSTALL_CONTEXT => self.try_direct_sync(pc).is_some(),
@@ -3698,14 +3699,21 @@ impl System {
                 }),
             _ => false,
         };
+        let e1_receive = self.version == Version::E1
+            && pc == integer_sync::RECEIVE
+            && matches!(
+                body,
+                RegisteredBody::RamMessageAdaptive(ram_message::RamMessage::Receive)
+            );
         if observable_return
             || observable_leaf
             || observable_call
             || observable_wide_copy
             || observable_condition_init
             || observable_flush
-            || !body.supports_entry(&self.cpu)
-            || matches!(body, RegisteredBody::RamMessage(operation) | RegisteredBody::RamMessageAdaptive(operation)
+            || (!e1_receive && !body.supports_entry(&self.cpu))
+            || !e1_receive
+                && matches!(body, RegisteredBody::RamMessage(operation) | RegisteredBody::RamMessageAdaptive(operation)
                 if !operation.can_execute(&self.mem, &self.cpu.gpr))
             || matches!(body, RegisteredBody::RamClearPair
                 if !ram_init::can_clear_pair(&self.mem, pc, self.cpu.gpr[3]))
@@ -3730,6 +3738,9 @@ impl System {
         }
         let end = self.slices.borrow().end;
         let leaf = match body {
+            _ if e1_receive => self
+                .accounted_receive(end)
+                .map_or(AccountedLeaf::Unsupported, AccountedLeaf::Retired),
             RegisteredBody::RamThreadBasePriority => {
                 threads::run_thread_base_priority(pc, &mut self.cpu, &mut self.mem, end)
             }
@@ -3798,7 +3809,8 @@ impl System {
             }
             AccountedLeaf::Poll => return false,
             AccountedLeaf::Unsupported
-                if body.writes_gx_fifo()
+                if e1_receive
+                    || body.writes_gx_fifo()
                     || matches!(
                         body,
                         RegisteredBody::RamThreadBasePriority

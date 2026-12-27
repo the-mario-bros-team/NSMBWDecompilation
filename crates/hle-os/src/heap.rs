@@ -268,6 +268,17 @@ const EXP_ALLOC_FRONT_ENTRY: u32 = 0x801d_4060;
 const EXP_ALLOC_FRONT_BYTES: u32 = 220;
 const EXP_ALLOC_TAIL_ENTRY: u32 = 0x801d_4140;
 const EXP_ALLOC_TAIL_BYTES: u32 = 200;
+#[rustfmt::skip]
+pub(super) const E1_TAIL: [u32; 50] = [
+    0x9421fff0, 0x7c0802a6, 0x3863003c, 0x7c862378, 0x90010014, 0x3805ffff, 0x7c0800f8,
+    0x39800000, 0x93e1000c, 0x3be0ffff, 0x93c10008, 0xa0a30012, 0x81630004, 0x54a007fe,
+    0x38a00000, 0x7c000034, 0x540ad97e, 0x48000048, 0x812b0004, 0x38eb0010, 0x7c093a14,
+    0x7c040050, 0x7d1e0038, 0x7c07f051, 0x41800028, 0x7c1f4840, 0x40810020, 0x2c0a0000,
+    0x7d6c5b78, 0x7d3f4b78, 0x7fc5f378, 0x40820018, 0x7c092040, 0x41820010, 0x816b0008,
+    0x2c0b0000, 0x4082ffb8, 0x2c0c0000, 0x41820014, 0x7d846378, 0x38e00001, 0x4bfffc4d,
+    0x48000008, 0x38600000, 0x80010014, 0x83e1000c, 0x83c10008, 0x7c0803a6, 0x38210010,
+    0x4e800020,
+];
 const FRAME_RESTORE_BYTES: u32 = 180;
 const FRAME_ADJUST_BYTES: u32 = 132;
 const FRAME_CREATE_ENTRY: u32 = 0x801d_4b80;
@@ -508,12 +519,26 @@ impl HeapCall {
                 (EXP_RECYCLE_BYTES, bounds, stores, result, None)
             }
             HeapOperation::ExpAlloc(direction) => {
+                let e1_tail = direction == ExpAllocDirection::Tail && entry == EXP_ALLOC_TAIL_ENTRY;
+                if e1_tail
+                    && !mem
+                        .ram(entry, EXP_ALLOC_TAIL_BYTES as usize)?
+                        .as_chunks::<4>()
+                        .0
+                        .iter()
+                        .copied()
+                        .map(u32::from_be_bytes)
+                        .eq(E1_TAIL)
+                {
+                    return None;
+                }
                 let (bounds, arguments) = exp_alloc_select(
                     mem,
                     heap,
                     cpu.gpr[4],
                     cpu.gpr[5],
                     direction,
+                    e1_tail,
                     &mut metadata_reads,
                 )?;
                 carve_arguments = arguments;
@@ -640,6 +665,16 @@ impl HeapCall {
             (bounds.start, bounds.end - bounds.start),
         ] {
             reserve_span(mem, &mut protected, address, size)?;
+        }
+        if matches!(operation, HeapOperation::ExpAlloc(ExpAllocDirection::Tail))
+            && entry == EXP_ALLOC_TAIL_ENTRY
+            && word(mem, heap + 0x38)? & 4 != 0
+        {
+            // MEMAllocFromExpHeapEx holds this mutex across selection and
+            // carving. The selector never changes the owner or lock count.
+            let owner = locked_exp_heap_owner(mem, heap)?;
+            reserve_span(mem, &mut protected, CURRENT_THREAD, 4)?;
+            reserve_span(mem, &mut protected, owner, THREAD_BYTES)?;
         }
         if recycle {
             reserve_span(mem, &mut protected, cpu.gpr[4], 8)?;
@@ -1242,6 +1277,7 @@ fn exp_alloc_select(
     requested: u32,
     alignment: u32,
     direction: ExpAllocDirection,
+    e1_tail: bool,
     reads: &mut Vec<u32>,
 ) -> Option<(Range<u32>, Option<[u32; 5]>)> {
     if requested == 0
@@ -1251,16 +1287,30 @@ fn exp_alloc_select(
     {
         return None;
     }
-    let (bounds, _, tail) = unlocked_exp_heap(mem, heap)?;
+    // A locked E1 tail must also pass the ownership and alias checks in
+    // HeapCall::check before this plan can be used.
+    let (bounds, head, tail) = if e1_tail {
+        let (_, bounds) = exp_heap_descriptor(mem, heap)?;
+        (
+            bounds,
+            word(mem, heap + EXP_FREE_LINKS)?,
+            word(mem, heap + EXP_FREE_LINKS + 4)?,
+        )
+    } else {
+        unlocked_exp_heap(mem, heap)?
+    };
     let mode = u16::from_be_bytes(mem.ram(heap.checked_add(0x4e)?, 2)?.try_into().ok()?);
-    if mode & 1 != 0 {
+    if !e1_tail && mode & 1 != 0 {
         return None;
     }
+    // The SMNE01 tail selector sets r10 = cntlzw(mode & 1) >> 5.
+    // A set r10 takes the first fit, otherwise it searches for the best fit.
+    let first_fit = e1_tail && mode & 1 == 0;
 
     let mut before = bounds.start;
     let mut previous = 0;
     let mut nodes = Vec::new();
-    walk_exp_free_list(mem, heap, |address, available, _| {
+    walk_exp_free_records(mem, &bounds, head, tail, |address, available, _| {
         let payload = address.checked_add(EXP_RECORD_BYTES)?;
         let end = payload.checked_add(available)?;
         if address < before
@@ -1315,8 +1365,8 @@ fn exp_alloc_select(
                 carve_direction,
             ]);
             best = available;
-            // An exact payload fit ends the guest scan before it reads the link.
-            if available == requested {
+            // Both exits precede the load of the previous/next node.
+            if first_fit || available == requested {
                 break;
             }
         }

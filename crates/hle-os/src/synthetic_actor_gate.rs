@@ -2630,6 +2630,8 @@ mod synthetic_gx_lighting;
 mod synthetic_gx_tev_select;
 #[path = "synthetic_gx_fog.rs"]
 mod synthetic_gx_fog;
+#[path = "synthetic_sdk_e1.rs"]
+mod synthetic_sdk_e1;
 
 #[test]
 fn accounted_gx_projection_state_round_trips_and_flushes_exact_xf_words() {

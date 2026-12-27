@@ -34,6 +34,10 @@ pub(super) const DEQUEUE: u32 = 0x801f_78f0;
 pub(super) const CANCEL: u32 = 0x801a_b640;
 const CANCEL_END: u32 = 0x801a_b73c;
 pub(super) const GKI_SEND: u32 = 0x801f_7400;
+pub(super) const BTA_SEND: u32 = 0x801f_a850;
+const BTA_SEND_CODE: &[u32] = &[
+    0x808da280, 0x3cc0803d, 0x38c616d8, 0x7c651b78, 0x8866007d, 0x88840002, 0x4bffcb98,
+];
 const SEND_EVENT: u32 = 0x801f_8670;
 const TASK_READY: u32 = 0x803c_dac8;
 const HEADS: u32 = 0x803c_dba8;
@@ -423,6 +427,7 @@ pub(super) const CODE: &[(u32, &[u32])] = &[
     (CANCEL, CANCEL_CODE),
     (CANCEL_END, CANCEL_END_CODE),
     (GKI_SEND, GKI_SEND_CODE),
+    (BTA_SEND, BTA_SEND_CODE),
     (SEND_EVENT, EVENT_CODE),
     (SEND, SEND_CODE),
     (RECEIVE, RECEIVE_CODE),
@@ -464,6 +469,30 @@ impl System {
         Some(())
     }
 
+    /// Account the returning E1 paths only. The dispatcher handles blocked
+    /// rings and sender wakes separately, before reaching this check.
+    pub(super) fn accounted_receive(&mut self, end: u64) -> Option<u64> {
+        let ret = self.cpu.lr & !3;
+        if self.cpu.pc != RECEIVE
+            || self.cpu.msr & MSR_FP_FORCE != 0
+            || self.cpu.lr == OS_EXIT_THREAD.0
+            || self.addrs.special.binary_search(&ret).is_ok()
+            || self.native_body(ret).is_some()
+            || self.gx_trace_sites.contains(&ret)
+        {
+            return None;
+        }
+        let mut protected = Vec::with_capacity(12);
+        reserve_span(&self.mem, &mut protected, ret, 4)?;
+        reserve_span(&self.mem, &mut protected, super::CURRENT_THREAD, 4)?;
+        let (cycles, blr, calls) = self.direct_message(RECEIVE, end, &mut protected, true)?;
+        self.finish_mask_restore(RECEIVE);
+        self.cpu.calls += calls;
+        self.cpu.cycles += cycles;
+        self.cpu.finish_native_leaf(blr);
+        Some(cycles)
+    }
+
     /// Both successful transfers call OSWakeupThread even with an empty list.
     /// Its scheduler hint, saved registers and nested interrupt pair still matter.
     fn direct_message(
@@ -471,11 +500,18 @@ impl System {
         pc: u32,
         end: u64,
         protected: &mut Vec<Range<usize>>,
+        allow_empty: bool,
     ) -> Option<(u64, u32, u64)> {
         let receive = pc == RECEIVE;
         let ee = u32::from(self.cpu.msr & MSR_EE != 0);
         let output = receive && self.cpu.gpr[4] != 0;
-        let cycles = 93 + 5 * u64::from(output) + u64::from(ee);
+        let empty =
+            allow_empty && receive && word(&self.mem, self.cpu.gpr[3].checked_add(0x1c)?)? == 0;
+        let cycles = if empty {
+            43
+        } else {
+            93 + 5 * u64::from(output)
+        } + u64::from(ee);
         if self.cpu.cycles.saturating_add(cycles) >= end {
             return None;
         }
@@ -487,10 +523,36 @@ impl System {
         self.sync_code(protected, pc, code)?;
         self.sync_code(protected, DISABLE, &interrupts::DISABLE)?;
         self.sync_code(protected, RESTORE, &interrupts::RESTORE)?;
-        self.sync_code(protected, WAKE_THREAD, WAKE)?;
-        self.sync_code(protected, EMPTY_QUEUE, WAKE_TAIL)?;
         let sp = self.cpu.gpr[1];
         let frame = sp.checked_sub(0x20)?;
+        if empty {
+            // A nonblocking miss never touches the output or calls the scheduler.
+            // The frame and linkage word must not overwrite the ring or queue.
+            if !op.can_execute(&self.mem, &self.cpu.gpr) {
+                return None;
+            }
+            let queue = self.cpu.gpr[3];
+            reserve_span(&self.mem, protected, frame, 0x28)?;
+            reserve_span(&self.mem, protected, queue, 0x20)?;
+            reserve_span(
+                &self.mem,
+                protected,
+                word(&self.mem, queue + 16)?,
+                word(&self.mem, queue + 20)?.checked_mul(4)?,
+            )?;
+            reserve_span(
+                &self.mem,
+                protected,
+                self.cpu.gpr[13].checked_sub(0x4f7c)?,
+                4,
+            )?;
+            self.save_message_frame(sp, frame);
+            self.cpu.gpr[0] = self.cpu.lr;
+            self.cpu.gpr[3] = 0;
+            return Some((cycles, pc + code.len() as u32 * 4 - 4, 2));
+        }
+        self.sync_code(protected, WAKE_THREAD, WAKE)?;
+        self.sync_code(protected, EMPTY_QUEUE, WAKE_TAIL)?;
         reserve_span(&self.mem, protected, frame.checked_sub(16)?, 0x38)?;
         let stores = op.direct_stores(&self.mem, &self.cpu.gpr, protected)?;
         let flag = self.cpu.gpr[5] & 1;
@@ -502,13 +564,7 @@ impl System {
             (flag, ee)
         };
 
-        self.mem.write_u32(frame, sp).unwrap();
-        self.mem.write_u32(sp + 4, self.cpu.lr).unwrap();
-        for reg in 28..32 {
-            self.mem
-                .write_u32(sp - 4 * (32 - reg), self.cpu.gpr[reg as usize])
-                .unwrap();
-        }
+        self.save_message_frame(sp, frame);
         for (addr, value) in stores.into_iter().flatten() {
             self.mem.write_u32(addr, value).unwrap();
         }
@@ -521,6 +577,16 @@ impl System {
         self.cpu.gpr[6] = 0;
         self.cpu.gpr[8] = 0;
         Some((cycles, pc + code.len() as u32 * 4 - 4, 5))
+    }
+
+    fn save_message_frame(&mut self, sp: u32, frame: u32) {
+        self.mem.write_u32(frame, sp).unwrap();
+        self.mem.write_u32(sp + 4, self.cpu.lr).unwrap();
+        for reg in (28..32).rev() {
+            self.mem
+                .write_u32(sp - 4 * (32 - reg), self.cpu.gpr[reg as usize])
+                .unwrap();
+        }
     }
 
     /// Successful GKI_getbuf and GKI_getpoolbuf share the free-list pop.
@@ -752,9 +818,35 @@ impl System {
         end: u64,
         protected: &mut Vec<Range<usize>>,
     ) -> Option<(u64, u32, u64)> {
+        // bta_sys_sendmsg tail-branches without linking. Resolve its arguments
+        // before any mutation and charge the seven instructions at the same poll.
+        let (pc, arg, mailbox, message, prefix) = if pc == BTA_SEND {
+            if !super::nest_allowed(GKI_SEND) || self.direct.off.contains_key(&GKI_SEND) {
+                return None;
+            }
+            self.sync_code(protected, pc, BTA_SEND_CODE)?;
+            let slot = self.cpu.gpr[13].checked_sub(0x5d80)?;
+            reserve_span(&self.mem, protected, slot, 4)?;
+            let config = word(&self.mem, slot)?;
+            if config == 0 {
+                return None;
+            }
+            reserve_span(&self.mem, protected, config, 4)?;
+            reserve_span(&self.mem, protected, 0x803d_1754, 4)?;
+            let task = self.mem.ram(0x803d_1755, 1)?[0];
+            let mailbox = self.mem.ram(config, 4)?[2];
+            (
+                GKI_SEND,
+                u32::from(task),
+                u32::from(mailbox),
+                self.cpu.gpr[3],
+                BTA_SEND_CODE.len() as u64,
+            )
+        } else {
+            (pc, self.cpu.gpr[3], self.cpu.gpr[4], self.cpu.gpr[5], 0)
+        };
         let read = pc == READ_MBOX;
         let send = pc == GKI_SEND;
-        let arg = self.cpu.gpr[3];
         let sp = self.cpu.gpr[1];
         let alloc = matches!(pc, GETBUF | GETPOOLBUF);
         let (code, size, disable_lr) = if alloc {
@@ -842,10 +934,9 @@ impl System {
             self.cpu.gpr[6] = TASK_TWO_HEADS;
             cycles
         } else {
-            let payload = if send { self.cpu.gpr[5] } else { arg };
+            let payload = if send { message } else { arg };
             let (block, record) = self.checked_gki_payload(payload, protected)?;
             if send {
-                let mailbox = self.cpu.gpr[4];
                 if arg >= 8 || mailbox >= 4 || self.mem.ram(TASK_READY + arg, 1)?[0] == 0 {
                     return None;
                 }
@@ -869,7 +960,7 @@ impl System {
                 };
                 let event = TASK_READY + 8 + 2 * arg;
                 let pending = self.mem.read_u16(event).ok()?;
-                let cycles = if head == 0 { 172 } else { 174 };
+                let cycles = prefix + if head == 0 { 172 } else { 174 };
                 if self.cpu.cycles.saturating_add(cycles) >= end {
                     return None;
                 }
@@ -975,6 +1066,7 @@ impl System {
                 | READ_MBOX
                 | FREEBUF
                 | GKI_SEND
+                | BTA_SEND
                 | GETBUF
                 | GETPOOLBUF
                 | ENQUEUE
@@ -988,7 +1080,7 @@ impl System {
         }
         let sp = self.cpu.gpr[1];
         let (cycles, blr, calls) = match pc {
-            SEND | RECEIVE => self.direct_message(pc, end, &mut protected)?,
+            SEND | RECEIVE => self.direct_message(pc, end, &mut protected, false)?,
             TV_FORMAT => {
                 let slot = self.cpu.gpr[13].checked_sub(0x4e50)?;
                 let frame = sp.checked_sub(16)?;
@@ -1151,7 +1243,7 @@ impl System {
                 self.cpu.gpr[0] = self.cpu.lr;
                 (33, CANCEL_END + 0x18, 2)
             }
-            READ_MBOX | FREEBUF | GKI_SEND | GETBUF | GETPOOLBUF | ENQUEUE | DEQUEUE => {
+            READ_MBOX | FREEBUF | GKI_SEND | BTA_SEND | GETBUF | GETPOOLBUF | ENQUEUE | DEQUEUE => {
                 self.direct_gki_buffer(pc, end, &mut protected)?
             }
             AX_SERVICE => {
@@ -1368,6 +1460,16 @@ impl System {
             }
             _ => return None,
         };
+        self.finish_mask_restore(pc);
+        self.cpu.calls += calls;
+        self.cpu.cycles += cycles;
+        self.cpu.finish_native_leaf(blr);
+        self.steps += cycles;
+        self.direct.calls += 1;
+        Some(())
+    }
+
+    fn finish_mask_restore(&mut self, pc: u32) {
         // The final OSRestoreInterrupts sees EE masked. Allocations later
         // load r4 = 1 for the buffer status byte.
         if !matches!(pc, GKI_DISABLE | AX_SERVICE | WPAD_INIT | END_PAD) {
@@ -1386,11 +1488,5 @@ impl System {
             let cr0 = if self.cpu.msr & MSR_EE == 0 { 2 } else { 4 };
             self.cpu.cr = (self.cpu.cr & 0x0fff_ffff) | ((cr0 | (self.cpu.xer >> 31)) << 28);
         }
-        self.cpu.calls += calls;
-        self.cpu.cycles += cycles;
-        self.cpu.finish_native_leaf(blr);
-        self.steps += cycles;
-        self.direct.calls += 1;
-        Some(())
     }
 }
