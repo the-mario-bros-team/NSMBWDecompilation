@@ -241,7 +241,8 @@ pub unsafe fn d_ka_dr_node_callback_timing_b(this: usize, index: u32, matrix: us
         let name = if entry == 0 {
             0
         } else {
-            let offset = crate::game::layouts::RecDKaDrNodeCallbackTimingBEntry::at(entry as usize).name_offset();
+            let offset = crate::game::layouts::RecDKaDrNodeCallbackTimingBEntry::at(entry as usize)
+                .name_offset();
             if offset == 0 {
                 0
             } else {
@@ -257,7 +258,7 @@ pub unsafe fn d_ka_dr_node_callback_timing_b(this: usize, index: u32, matrix: us
         }
     }
 
-    let mut scratch = crate::platform::GuestLocal::new( [0f32; 12]);
+    let mut scratch = crate::platform::GuestLocal::at_frame_unwritten(0x60, [0f32; 12]);
     platform::call2(
         W114_MATRIX_COPY,
         read_u32(matrix),
@@ -265,12 +266,15 @@ pub unsafe fn d_ka_dr_node_callback_timing_b(this: usize, index: u32, matrix: us
     );
 
     let node = dka_dr.unk_4() as usize;
-    let mut delta = crate::platform::GuestLocal::new( [
-        scratch[3] - SKADrNodeS::at(node as usize).offset_x(),
-        scratch[7] - SKADrNodeS::at(node as usize).offset_y(),
-        scratch[11] - SKADrNodeS::at(node as usize).offset_z(),
-    ]);
-    let mut projected = crate::platform::GuestLocal::new( [0f32; 3]);
+    let mut delta = crate::platform::GuestLocal::at_frame(
+        0x20,
+        [
+            scratch[3] - SKADrNodeS::at(node as usize).offset_x(),
+            scratch[7] - SKADrNodeS::at(node as usize).offset_y(),
+            scratch[11] - SKADrNodeS::at(node as usize).offset_z(),
+        ],
+    );
+    let mut projected = crate::platform::GuestLocal::at_frame_unwritten(0x14, [0f32; 3]);
     point_project_onto_z0_plane(delta.as_mut_ptr() as usize, projected.as_mut_ptr() as usize);
     // observed: `fdivs f1,f0,f1` inside `0x800BBDD0` leaves the factor in `f1`;
     // `0x801C0C60` is then called with it three times.
@@ -282,7 +286,7 @@ pub unsafe fn d_ka_dr_node_callback_timing_b(this: usize, index: u32, matrix: us
     scratch[7] = projected[1] + SKADrNodeS::at(node as usize).offset_y();
     scratch[11] = projected[2] + SKADrNodeS::at(node as usize).offset_z();
 
-    let mut scale_matrix = crate::platform::GuestLocal::new( [0f32; 12]);
+    let mut scale_matrix = crate::platform::GuestLocal::at_frame_unwritten(0x30, [0f32; 12]);
     call3_f32_ptr(
         W114_MATRIX_SCALE,
         factor,
@@ -296,5 +300,9 @@ pub unsafe fn d_ka_dr_node_callback_timing_b(this: usize, index: u32, matrix: us
         scale_matrix.as_mut_ptr() as u32,
         scratch.as_mut_ptr() as u32,
     );
-    platform::call2(W114_MATRIX_COPY, scratch.as_mut_ptr() as u32, read_u32(matrix));
+    platform::call2(
+        W114_MATRIX_COPY,
+        scratch.as_mut_ptr() as u32,
+        read_u32(matrix),
+    );
 }

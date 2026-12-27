@@ -2132,13 +2132,20 @@ pub unsafe fn d_bc_set_ride_on_obj_bg(this: usize, owner: usize, point: usize) {
 /// `r4`/`r5` on the *first* probe, so those two arguments are supplied from the
 /// other two call sites.
 pub unsafe fn d_bc_check_obj_head_loop(param_1: u32, param_2: u32) {
-    let scene = read_u32(G_CAMERA_OWNER) as usize;
-    let bound = DBg::at(scene).max_screen_width() as f64;
-    let mut hit = w91_call_f64_u32_u32(W91_CALL_80073FC0, read_f32(W91_F_ZERO) as f64, param_1, param_2);
+    let mut hit = w91_call_f64_u32_u32(
+        W91_CALL_80073FC0,
+        read_f32(W91_F_ZERO) as f64,
+        param_1,
+        param_2,
+    );
     if hit == 0 {
+        let scene = read_u32(G_CAMERA_OWNER) as usize;
+        let bound = DBg::at(scene).max_screen_width() as f64;
         hit = w91_call_f64_u32_u32(W91_CALL_80073FC0, bound, param_1, param_2);
     }
     if hit == 0 {
+        let scene = read_u32(G_CAMERA_OWNER) as usize;
+        let bound = DBg::at(scene).max_screen_width() as f64;
         w91_call_f64_u32_u32(W91_CALL_80073FC0, -bound, param_1, param_2);
     }
 }
@@ -2228,21 +2235,20 @@ pub unsafe fn d_bc_get_foot_ofs(this: usize, out: usize) -> u32 {
     if record == 0 {
         return 0;
     }
-    let first = SBcSensorS::at(record).unk_4();
-    let second = SBcSensorS::at(record).unk_8();
-    if SBcSensorS::at(record).unk_0() & 1 == 0 {
-        m_vec3.set_x(w91_fixed_to_f32(first));
-        m_vec3.set_y(w91_fixed_to_f32(first));
-        m_vec3.set_z(w91_fixed_to_f32(second));
+    let sensor = SBcSensorS::at(record);
+    if sensor.unk_0() & 1 == 0 {
+        m_vec3.set_x(w91_fixed_to_f32(sensor.unk_4()));
+        m_vec3.set_y(w91_fixed_to_f32(sensor.unk_4()));
+        m_vec3.set_z(w91_fixed_to_f32(sensor.unk_8()));
     } else {
-        if first < second {
-            m_vec3.set_x(w91_fixed_to_f32(first));
-            m_vec3.set_y(w91_fixed_to_f32(second));
+        if sensor.unk_4() < sensor.unk_8() {
+            m_vec3.set_x(w91_fixed_to_f32(sensor.unk_4()));
+            m_vec3.set_y(w91_fixed_to_f32(sensor.unk_8()));
         } else {
-            m_vec3.set_x(w91_fixed_to_f32(second));
-            m_vec3.set_y(w91_fixed_to_f32(first));
+            m_vec3.set_x(w91_fixed_to_f32(sensor.unk_8()));
+            m_vec3.set_y(w91_fixed_to_f32(sensor.unk_4()));
         }
-        m_vec3.set_z(w91_fixed_to_f32(SBcSensorS::at(record).unk_c()));
+        m_vec3.set_z(w91_fixed_to_f32(sensor.unk_c()));
     }
     1
 }
@@ -2283,21 +2289,20 @@ pub unsafe fn d_bc_get_head_ofs(this: usize, out: usize) -> u32 {
     if record == 0 {
         return 0;
     }
-    let first = SBcSensorS::at(record).unk_4();
-    let second = SBcSensorS::at(record).unk_8();
-    if SBcSensorS::at(record).unk_0() & 1 == 0 {
-        m_vec3.set_x(w91_fixed_to_f32(first));
-        m_vec3.set_y(w91_fixed_to_f32(first));
-        m_vec3.set_z(w91_fixed_to_f32(second));
+    let sensor = SBcSensorS::at(record);
+    if sensor.unk_0() & 1 == 0 {
+        m_vec3.set_x(w91_fixed_to_f32(sensor.unk_4()));
+        m_vec3.set_y(w91_fixed_to_f32(sensor.unk_4()));
+        m_vec3.set_z(w91_fixed_to_f32(sensor.unk_8()));
     } else {
-        if first < second {
-            m_vec3.set_x(w91_fixed_to_f32(first));
-            m_vec3.set_y(w91_fixed_to_f32(second));
+        if sensor.unk_4() < sensor.unk_8() {
+            m_vec3.set_x(w91_fixed_to_f32(sensor.unk_4()));
+            m_vec3.set_y(w91_fixed_to_f32(sensor.unk_8()));
         } else {
-            m_vec3.set_x(w91_fixed_to_f32(second));
-            m_vec3.set_y(w91_fixed_to_f32(first));
+            m_vec3.set_x(w91_fixed_to_f32(sensor.unk_8()));
+            m_vec3.set_y(w91_fixed_to_f32(sensor.unk_4()));
         }
-        m_vec3.set_z(w91_fixed_to_f32(SBcSensorS::at(record).unk_c()));
+        m_vec3.set_z(w91_fixed_to_f32(sensor.unk_c()));
     }
     1
 }
@@ -2344,20 +2349,19 @@ pub unsafe fn d_bc_get_wall_ofs(this: usize, out: usize, mirror: u32) -> u32 {
     if record == 0 {
         return 0;
     }
-    let first = SBcSensorS::at(record).unk_4();
-    let second = SBcSensorS::at(record).unk_8();
-    if SBcSensorS::at(record).unk_0() & 1 == 0 {
-        m_vec3.set_x(w91_fixed_to_f32(first));
-        m_vec3.set_y(w91_fixed_to_f32(second));
-        m_vec3.set_z(w91_fixed_to_f32(second));
+    let sensor = SBcSensorS::at(record);
+    if sensor.unk_0() & 1 == 0 {
+        m_vec3.set_x(w91_fixed_to_f32(sensor.unk_4()));
+        m_vec3.set_y(w91_fixed_to_f32(sensor.unk_8()));
+        m_vec3.set_z(w91_fixed_to_f32(sensor.unk_8()));
     } else {
-        m_vec3.set_x(w91_fixed_to_f32(SBcSensorS::at(record).unk_c()));
-        if first < second {
-            m_vec3.set_y(w91_fixed_to_f32(first));
-            m_vec3.set_z(w91_fixed_to_f32(second));
+        m_vec3.set_x(w91_fixed_to_f32(sensor.unk_c()));
+        if sensor.unk_4() < sensor.unk_8() {
+            m_vec3.set_y(w91_fixed_to_f32(sensor.unk_4()));
+            m_vec3.set_z(w91_fixed_to_f32(sensor.unk_8()));
         } else {
-            m_vec3.set_y(w91_fixed_to_f32(second));
-            m_vec3.set_z(w91_fixed_to_f32(first));
+            m_vec3.set_y(w91_fixed_to_f32(sensor.unk_8()));
+            m_vec3.set_z(w91_fixed_to_f32(sensor.unk_4()));
         }
     }
     if mirror != 0 {
@@ -3428,8 +3432,11 @@ pub unsafe fn d_bc_check_wall_player(this: usize, from: usize, to: usize, out: u
     let to_x = m_vec2_view.x();
     let mut fallback = zero as f64;
     let mut hit = false;
-    let mut snapped = crate::platform::GuestLocal::new( [from_x, from_y, zero, to_x, m_vec2_view.y(), zero]);
-    if crate::platform::in_frame(0x8007_22C0, || scroll_layer_sweep_snap_first_hit_to_grid(this, snapped.as_mut_ptr() as usize)) != 0 {
+    let mut snapped = crate::platform::GuestLocal::at_frame(
+        0x28,
+        [from_x, from_y, zero, to_x, m_vec2_view.y(), zero],
+    );
+    if platform::call2(0x8007_22C0, this as u32, snapped.as_mut_ptr() as u32) != 0 {
         hit = true;
         fallback = snapped[3] as f64;
         if from_x == snapped[3] && from_y == snapped[4] && zero == snapped[5] {
@@ -3441,7 +3448,7 @@ pub unsafe fn d_bc_check_wall_player(this: usize, from: usize, to: usize, out: u
     }
     let target_x = snapped[3];
     let mut slope_y = from_y as f64;
-    let mut sample = crate::platform::GuestLocal::new( from_x);
+    let mut sample = crate::platform::GuestLocal::at_frame(0x8, from_x);
     let slope = ((snapped[4] - from_y) / (target_x - from_x)).abs() as f64;
     let camera = read_u32(G_CAMERA_OWNER) as usize;
     let mut cell_x = call1_f32(W101_CAMERA_X, camera as u32) as i32;
@@ -4162,29 +4169,26 @@ pub unsafe fn d_bc_check_dokan_lr(
 /// comments of the already translated tile routines.
 pub unsafe fn d_bc_check_obj_foot(bias: f32, actor: usize, flags: u32) -> u32 {
     let bc = DBc::at(actor);
-    let mut decoded = crate::platform::GuestLocal::new( [0.0f32; 3]);
-    if d_bc_get_foot_ofs(actor, decoded.as_mut_ptr() as usize) == 0 {
+    let mut decoded = crate::platform::GuestLocal::at_frame_unwritten(0x54, [0.0f32; 3]);
+    if platform::call2(0x8007_2DB0, actor as u32, decoded.as_mut_ptr() as u32) == 0 {
         return 0;
     }
     let position = bc.unk_14() as usize;
     let pos_x = MVec2::at(position).x();
     let mut pos_y = MVec2::at(position).y();
-    let start = [
-        decoded[0] + pos_x,
-        decoded[1] + pos_x,
-        decoded[2] + pos_y,
-    ];
+    let start = [decoded[0] + pos_x, decoded[1] + pos_x, decoded[2] + pos_y];
     let zero = read_f32(W91_F_ZERO);
     let half = read_f32(W103_F_73F4);
     let mut result = 0u32;
     let mut entry = read_u32(W33_G_SCROLL_HEAD) as usize;
     while entry != 0 {
         if call4(W101_ACTOR_FILTER, entry as u32, actor as u32, flags, 3) != 0 {
-            let mut point = crate::platform::GuestLocal::new( start);
-            let mut normal = crate::platform::GuestLocal::new( [0.0f32; 3]);
+            let mut point = crate::platform::GuestLocal::at_frame(0x18, start);
+            let mut normal = crate::platform::GuestLocal::at_frame_unwritten(0x24, [0.0f32; 3]);
             // 0x8007375C: the original 0x80073290 (the Rust one in
             // src/game/stage.rs does its circle arm in doubles).
-            let contact = crate::platform::guest_fn!(0x8007_3290, fn(f64, u32, u32, u32, u32) -> u32);
+            let contact =
+                crate::platform::guest_fn!(0x8007_3290, fn(f64, u32, u32, u32, u32) -> u32);
             if contact(
                 bias as f64,
                 actor as u32,
@@ -4193,18 +4197,22 @@ pub unsafe fn d_bc_check_obj_foot(bias: f32, actor: usize, flags: u32) -> u32 {
                 normal.as_mut_ptr() as u32,
             ) != 0
             {
-                let mut probe = crate::platform::GuestLocal::new( [0.0f32; 3]);
-                probe[0] = (DBgCtr::at(entry).corner_0().x() + DBgCtr::at(entry).corner_2().x()) * half + bias;
-                probe[1] = (DBgCtr::at(entry).corner_0().y() + DBgCtr::at(entry).corner_2().y()) * half;
+                let mut probe = crate::platform::GuestLocal::at_frame(0x30, [0.0f32; 3]);
+                probe[0] = (DBgCtr::at(entry).corner_0().x() + DBgCtr::at(entry).corner_2().x())
+                    * half
+                    + bias;
+                probe[1] =
+                    (DBgCtr::at(entry).corner_0().y() + DBgCtr::at(entry).corner_2().y()) * half;
                 probe[2] = zero;
                 let kind = crate::game::layouts::RecDBcCheckObjFootEntry::at(entry as usize).mode();
                 if kind.wrapping_sub(5) < 3 {
-                    crate::platform::in_frame(0x8007_4FF0, || d_bc_get_obj_bg_coin(
+                    platform::call4(
+                        0x8007_4FF0,
                         actor as u32,
-                        entry,
+                        entry as u32,
                         probe.as_mut_ptr() as u32,
                         flags,
-                    ));
+                    );
                 } else {
                     let attr = DBgCtr::at(entry).flags();
                     let mut value;
@@ -4224,7 +4232,8 @@ pub unsafe fn d_bc_check_obj_foot(bias: f32, actor: usize, flags: u32) -> u32 {
                             if flags & 0x0080_0000 == 0 {
                                 if flags & 0x0040_0000 != 0 {
                                     value |= 0x80_0000;
-                                    DBgCtr::at(entry).set_rev_state(DBgCtr::at(entry).rev_state() | 0x20);
+                                    DBgCtr::at(entry)
+                                        .set_rev_state(DBgCtr::at(entry).rev_state() | 0x20);
                                 }
                             } else {
                                 value |= 0x40_0000;
@@ -4235,7 +4244,7 @@ pub unsafe fn d_bc_check_obj_foot(bias: f32, actor: usize, flags: u32) -> u32 {
                             value |= 0x40_0000;
                             DBgCtr::at(entry).set_rev_state(DBgCtr::at(entry).rev_state() | 8);
                         }
-                        if crate::platform::in_frame(0x8007_0760, || d_bc_get_saka_type(actor)) != 0 {
+                        if platform::call1(0x8007_0760, actor as u32) != 0 {
                             value |= 0x4000;
                         }
                         if flags & 8 != 0 && kind == 10 {
@@ -4249,14 +4258,14 @@ pub unsafe fn d_bc_check_obj_foot(bias: f32, actor: usize, flags: u32) -> u32 {
                                 value |= 0x2_0000;
                             }
                             if attr & 4 != 0 {
-                                d_bc_set_foot_attr(actor, 1);
+                                platform::call2(0x8007_0600, actor as u32, 1);
                             }
                             if DBgCtr::at(entry).flags() & 8 != 0 {
-                                d_bc_set_foot_attr(actor, 1);
+                                platform::call2(0x8007_0600, actor as u32, 1);
                                 value |= 0x0200_0000;
                             }
                             if DBgCtr::at(entry).flags() & 0x10 != 0 {
-                                d_bc_set_foot_attr(actor, 10);
+                                platform::call2(0x8007_0600, actor as u32, 10);
                             }
                             // 0x80073960: the contact height is the normal's
                             // y (r1+0x28), not its x.
@@ -4267,7 +4276,12 @@ pub unsafe fn d_bc_check_obj_foot(bias: f32, actor: usize, flags: u32) -> u32 {
                         }
                     }
                     if bc.unk_4() != 0 {
-                        d_bc_set_ride_on_obj_bg(actor, entry, normal.as_mut_ptr() as usize);
+                        platform::call3(
+                            0x8007_31E0,
+                            actor as u32,
+                            entry as u32,
+                            normal.as_mut_ptr() as u32,
+                        );
                     }
                     result |= value;
                 }
@@ -4281,7 +4295,8 @@ pub unsafe fn d_bc_check_obj_foot(bias: f32, actor: usize, flags: u32) -> u32 {
                         let vtable = read_u32(target as usize + DActor::OFFSET_VPTR) as usize;
                         let function = read_u32(vtable + 0x68) as usize;
                         if platform::call2(function, target, entry as u32) != 0 {
-                            DActor::at(target as usize).set_unk_34a(DActor::at(target as usize).unk_34a() | 4);
+                            DActor::at(target as usize)
+                                .set_unk_34a(DActor::at(target as usize).unk_34a() | 4);
                         }
                     }
                     let callback = DBgCtr::at(entry).contact_callback_0() as usize;
@@ -4362,11 +4377,14 @@ pub unsafe fn d_bc_check_roof_player(owner: usize, position: usize, out_floor: u
     let d_bc_check_hit_mame_block =
         crate::platform::guest_fn!(0x8007_0A40usize, fn(f64, f64, u32) -> u32);
     let m_vec2 = MVec2::at(position);
-    let area = DBc::at(owner).unk_ec() as u32;
+    let area = || DBc::at(owner).unk_ec() as u32;
     let pos_x = m_vec2.x();
     let pos_y = m_vec2.y();
     let pad = read_f32(W96_F_CEILING_PAD);
-    let mut probe = crate::platform::GuestLocal::new( [pos_x, pos_y, 0.0f32, pos_x, pos_y + pad, 0.0f32]);
+    let mut probe = crate::platform::GuestLocal::at_frame(
+        0x20,
+        [pos_x, pos_y, 0.0f32, pos_x, pos_y + pad, 0.0f32],
+    );
     let mut floor = pos_y + pad;
     // 0x80072990: a successful 0x80072790 probe already counts as "found".
     let mut result = 0u32;
@@ -4376,33 +4394,39 @@ pub unsafe fn d_bc_check_roof_player(owner: usize, position: usize, out_floor: u
     }
     let step = read_f32(W96_F_STEP_TIER);
     let scale = read_f32(W91_F_FIXED_ONE);
-    let mut y = pos_y;
+    let pos_x = m_vec2.x();
+    let mut y = m_vec2.y();
+    let truncate = |v: f32| if v.is_nan() { i32::MIN } else { v as i32 };
     loop {
-        if floor < y {
+        if !(floor >= y) {
             break;
         }
-        let type_word = d_bc_get_unit_type(pos_x as f64, y as f64, area);
-        let info = d_bc_get_unit_kind(pos_x as f64, y as f64, area);
-        let row = (-(y as i32)) as u32;
+        let type_word = d_bc_get_unit_type(pos_x as f64, y as f64, area());
+        let info = d_bc_get_unit_kind(pos_x as f64, y as f64, area());
+        let row = truncate(-y) as u32;
         if type_word & 0x40 != 0 {
             let index = (info & 0xff) as usize * 8;
-            let slope = crate::game::layouts::GlbW107TblSlopeBAt802ef488::at(W107_TBL_SLOPE_B as usize).unk_0(index);
-            let cross = crate::game::layouts::GlbW107TblSlopeBAt802ef488::at(W107_TBL_SLOPE_B as usize).unk_4(index);
+            let slope =
+                crate::game::layouts::GlbW107TblSlopeBAt802ef488::at(W107_TBL_SLOPE_B as usize)
+                    .unk_0(index);
+            let cross =
+                crate::game::layouts::GlbW107TblSlopeBAt802ef488::at(W107_TBL_SLOPE_B as usize)
+                    .unk_4(index);
             // observed 0x80072A0C / 0x80075E18 `lfs r0,0x4(reg)` (the position
             // argument, loop invariant) and the following `fmuls f3,f5,f0`.
-            let fixed_y = (scale * pos_y) as i32;
-            let fixed_slope = (scale * slope) as i32;
+            let fixed_y = truncate(scale * m_vec2.y());
+            let fixed_slope = truncate(scale * slope);
             let blend = fixed_slope as f32 + (fixed_y as u32 & 0xffff) as f32 * cross;
-            floor = -((row & 0xfff0) as f32 + (blend as i32) as f32 / scale);
+            floor = -((row & 0xfff0) as f32 + truncate(blend) as f32 / scale);
             result = 1;
             break;
         }
         if type_word & 0x4899 != 0 {
-            let kind = d_bc_check_hit_mame_block(pos_x as f64, y as f64, area);
+            let kind = d_bc_check_hit_mame_block(pos_x as f64, y as f64, area());
             if kind == 0 {
                 // observed 0x80072AFC / 0x80075F08 `neg r0,r0` before the
                 // conversion: the arm starts from the negative of the masked word.
-                floor = -((((-(y as i32)) & 0xfff8) + 8) as f32);
+                floor = -(((row & 0xfff8) + 8) as f32);
                 result = 1;
             } else if kind == 2 {
                 // observed 0x80072B14/1C and 0x80075F20/28: `addi 16` then `neg`.
@@ -4478,30 +4502,25 @@ pub unsafe fn d_bc_check_roof_player(owner: usize, position: usize, out_floor: u
 /// virtual offsets (`+0x60`/`+0x68`, `+0x44`) are read from the record.
 pub unsafe fn d_bc_check_obj_head(angle: f64, owner: u32, token: u32) -> u32 {
     let actor = owner as usize;
-    let mut decoded = crate::platform::GuestLocal::new( [0f32; 3]);
+    let mut decoded = crate::platform::GuestLocal::at_frame_unwritten(0x48, [0f32; 3]);
     let mut result = 0u32;
-    if d_bc_get_head_ofs(actor, decoded.as_mut_ptr() as usize) == 0 {
+    if platform::call2(0x8007_2F10, actor as u32, decoded.as_mut_ptr() as u32) == 0 {
         return 0;
     }
     let position = DBc::at(actor).unk_14() as usize;
     let pos_x = MVec2::at(position).x();
     let pos_y = MVec2::at(position).y();
-    let mut point = crate::platform::GuestLocal::new( [
-        decoded[0] + pos_x,
-        decoded[1] + pos_x,
-        decoded[2] + pos_y,
-    ]);
-    let mut normal = crate::platform::GuestLocal::new( [0f32; 3]);
+    let mut point = crate::platform::GuestLocal::at_frame(
+        0x30,
+        [decoded[0] + pos_x, decoded[1] + pos_x, decoded[2] + pos_y],
+    );
+    let mut normal = crate::platform::GuestLocal::at_frame_unwritten(0x18, [0f32; 3]);
     let half = read_f32(W103_F_73F4);
     let zero = read_f32(W91_F_ZERO);
     let mut top = pos_y;
     // 0x800740A0: `0x80073BC0` (f1 = the angle as received, r3 = actor,
     // r4 = entry, r5 = point, r6 = normal), in its own frame.
-    let probe = |angle: f64, actor: u32, entry: u32, point: u32, normal: u32| {
-        platform::in_frame(0x8007_3BC0, || unsafe {
-            crate::game::stage::scroll_layer_edge_probe_keep_highest_contact(angle as f32, actor as usize, entry as usize, point as usize, normal as usize)
-        })
-    };
+    let probe = crate::platform::guest_fn!(0x8007_3BC0usize, fn(f64, u32, u32, u32, u32) -> u32);
     let mut entry = read_u32(W33_G_SCROLL_HEAD) as usize;
     while entry != 0 {
         if platform::call4(W101_ACTOR_FILTER, entry as u32, actor as u32, token, 2) != 0
@@ -4515,12 +4534,21 @@ pub unsafe fn d_bc_check_obj_head(angle: f64, owner: u32, token: u32) -> u32 {
         {
             let kind = DBgCtr::at(entry).mode();
             let mut bits = 0x2000_0000u32;
-            let mut contact = crate::platform::GuestLocal::new( [0f32; 3]);
-            contact[0] = (DBgCtr::at(entry).corner_0().x() + DBgCtr::at(entry).corner_2().x()) * half + angle as f32;
-            contact[1] = (DBgCtr::at(entry).corner_0().y() + DBgCtr::at(entry).corner_2().y()) * half;
+            let mut contact = crate::platform::GuestLocal::at_frame(0x24, [0f32; 3]);
+            contact[0] = (DBgCtr::at(entry).corner_0().x() + DBgCtr::at(entry).corner_2().x())
+                * half
+                + angle as f32;
+            contact[1] =
+                (DBgCtr::at(entry).corner_0().y() + DBgCtr::at(entry).corner_2().y()) * half;
             contact[2] = zero;
             if (kind as u32).wrapping_sub(5) < 3 {
-                crate::platform::in_frame(0x8007_4FF0, || d_bc_get_obj_bg_coin(actor as u32, entry, contact.as_mut_ptr() as u32, token));
+                platform::call4(
+                    0x8007_4FF0,
+                    actor as u32,
+                    entry as u32,
+                    contact.as_mut_ptr() as u32,
+                    token,
+                );
             } else {
                 DBc::at(actor).set_unk_c4(0);
                 let flags = DBgCtr::at(entry).flags();
@@ -4539,17 +4567,20 @@ pub unsafe fn d_bc_check_obj_head(angle: f64, owner: u32, token: u32) -> u32 {
                         {
                             if flags & 0x200 != 0 && token & 0x10_0000 != 0 {
                                 bits = 0xa000_0000;
-                                DBgCtr::at(entry).set_rev_state(DBgCtr::at(entry).rev_state() | 0x20);
+                                DBgCtr::at(entry)
+                                    .set_rev_state(DBgCtr::at(entry).rev_state() | 0x20);
                             }
                             if flags & 0x80 != 0 {
                                 if token & 0x80_0000 == 0 {
                                     if token & 0x40_0000 != 0 {
                                         bits |= 0x8000_0000;
-                                        DBgCtr::at(entry).set_rev_state(DBgCtr::at(entry).rev_state() | 0x20);
+                                        DBgCtr::at(entry)
+                                            .set_rev_state(DBgCtr::at(entry).rev_state() | 0x20);
                                     }
                                 } else {
                                     bits |= 0x4000_0000;
-                                    DBgCtr::at(entry).set_rev_state(DBgCtr::at(entry).rev_state() | 8);
+                                    DBgCtr::at(entry)
+                                        .set_rev_state(DBgCtr::at(entry).rev_state() | 8);
                                 }
                             }
                             if flags & 0x100 != 0 && token & 0xc0_0000 != 0 {
@@ -4583,15 +4614,20 @@ pub unsafe fn d_bc_check_obj_head(angle: f64, owner: u32, token: u32) -> u32 {
                 result |= bits;
             }
             // 0x800742AC: f1 = the float at r1+0x1C, i.e. `normal[1]` (r1+0x18 is `normal`).
-            let player = crate::platform::in_frame(0x8007_05B0, || d_bc_get_actor(actor, normal[1]));
+            let player = crate::platform::guest_fn!(0x8007_05B0usize, fn(u32, f32) -> u32)(
+                actor as u32,
+                normal[1],
+            );
             if player != 0 {
-                if kind <= 2
-                    && platform::call2(W107_CALL_80080D40, entry as u32, player) != 0
-                {
+                if kind <= 2 && platform::call2(W107_CALL_80080D40, entry as u32, player) != 0 {
                     let vtable = read_u32(player as usize + DActor::OFFSET_VPTR) as usize;
-                    let hook = crate::platform::guest_fn!(read_u32(vtable + 0x68) as usize, fn(u32, u32) -> u32);
+                    let hook = crate::platform::guest_fn!(
+                        read_u32(vtable + 0x68) as usize,
+                        fn(u32, u32) -> u32
+                    );
                     if hook(player, entry as u32) != 0 {
-                        DActor::at(player as usize).set_unk_34a(DActor::at(player as usize).unk_34a() | 8);
+                        DActor::at(player as usize)
+                            .set_unk_34a(DActor::at(player as usize).unk_34a() | 8);
                     }
                 }
                 let callback = DBgCtr::at(entry).contact_callback_1();
@@ -4886,12 +4922,7 @@ pub unsafe fn d_bc_check_obj_wall(angle: f64, owner: u32, token: u32, lane: u32)
 /// # Confidence
 /// medium - every branch and store is literal; the masked folds are the
 /// low-word truncations of the `CONCAT44(0x43300000, word)` idiom.
-pub unsafe fn d_bc_check_tenjou(
-    position: usize,
-    out_floor: usize,
-    layer: u32,
-    mask: u32,
-) -> u32 {
+pub unsafe fn d_bc_check_tenjou(position: usize, out_floor: usize, layer: u32, mask: u32) -> u32 {
     let scroll_layer_find_entry_word =
         crate::platform::guest_fn!(0x8007_66F0usize, fn(usize, u32, u32, u32) -> u32);
     let d_bc_get_unit_type = crate::platform::guest_fn!(0x8007_0BA0usize, fn(f64, f64, u32) -> u32);
@@ -4906,7 +4937,8 @@ pub unsafe fn d_bc_check_tenjou(
     if read_f32(W91_F_ZERO) <= start {
         start = read_f32(W91_F_ZERO);
     }
-    let mut probe = crate::platform::GuestLocal::new( [pos_x, pos_y, 0.0f32, pos_x, start, 0.0f32]);
+    let mut probe =
+        crate::platform::GuestLocal::at_frame(0x20, [pos_x, pos_y, 0.0f32, pos_x, start, 0.0f32]);
     let mut floor = start;
     let mut result = 0u32;
     if scroll_layer_find_entry_word(probe.as_mut_ptr() as usize, 0, mask, layer) != 0 {
@@ -4916,24 +4948,30 @@ pub unsafe fn d_bc_check_tenjou(
     }
     let step = read_f32(W96_F_STEP_TIER);
     let scale = read_f32(W91_F_FIXED_ONE);
-    let mut y = pos_y;
+    let pos_x = m_vec2.x();
+    let mut y = m_vec2.y();
+    let truncate = |v: f32| if v.is_nan() { i32::MIN } else { v as i32 };
     loop {
-        if floor < y {
+        if !(floor >= y) {
             break;
         }
         let type_word = d_bc_get_unit_type(pos_x as f64, y as f64, layer);
         let info = d_bc_get_unit_kind(pos_x as f64, y as f64, layer);
-        let row = (-(y as i32)) as u32;
+        let row = truncate(-y) as u32;
         if type_word & 0x40 != 0 {
             let index = (info & 0xff) as usize * 8;
-            let slope = crate::game::layouts::GlbW107TblSlopeBAt802ef488::at(W107_TBL_SLOPE_B as usize).unk_0(index);
-            let cross = crate::game::layouts::GlbW107TblSlopeBAt802ef488::at(W107_TBL_SLOPE_B as usize).unk_4(index);
+            let slope =
+                crate::game::layouts::GlbW107TblSlopeBAt802ef488::at(W107_TBL_SLOPE_B as usize)
+                    .unk_0(index);
+            let cross =
+                crate::game::layouts::GlbW107TblSlopeBAt802ef488::at(W107_TBL_SLOPE_B as usize)
+                    .unk_4(index);
             // observed 0x80072A0C / 0x80075E18 `lfs r0,0x4(reg)` (the position
             // argument, loop invariant) and the following `fmuls f3,f5,f0`.
-            let fixed_y = (scale * pos_y) as i32;
-            let fixed_slope = (scale * slope) as i32;
+            let fixed_y = truncate(scale * m_vec2.y());
+            let fixed_slope = truncate(scale * slope);
             let blend = fixed_slope as f32 + (fixed_y as u32 & 0xffff) as f32 * cross;
-            floor = -((row & 0xfff0) as f32 + (blend as i32) as f32 / scale);
+            floor = -((row & 0xfff0) as f32 + truncate(blend) as f32 / scale);
             result = 1;
             break;
         }
@@ -4942,7 +4980,7 @@ pub unsafe fn d_bc_check_tenjou(
             if kind == 0 {
                 // observed 0x80072AFC / 0x80075F08 `neg r0,r0` before the
                 // conversion: the arm starts from the negative of the masked word.
-                floor = -((((-(y as i32)) & 0xfff8) + 8) as f32);
+                floor = -(((row & 0xfff8) + 8) as f32);
                 result = 1;
             } else if kind == 2 {
                 // observed 0x80072B14/1C and 0x80075F20/28: `addi 16` then `neg`.
@@ -6029,7 +6067,7 @@ pub unsafe fn d_bc_set_bg_damage_flag(node: usize, index: u32, x: f64, y: f64) -
     let bc_view = DBc::at(node);
     let layer = bc_view.unk_ec() as u32;
     let mask = w214d_probe_D(W214D_PROBE_MASK_80070BA0, x, y, layer);
-    let kind = w214d_probe_D(W214D_PROBE_KIND_80070BF0, x, y, layer) & 0xff;
+    let kind = w214d_probe_D(W214D_PROBE_KIND_80070BF0, x, y, bc_view.unk_ec() as u32) & 0xff;
     let zero = read_f32(W214D_F_ZERO_8042BC40);
     let height = bc_view.unk_2c();
 
@@ -6041,9 +6079,8 @@ pub unsafe fn d_bc_set_bg_damage_flag(node: usize, index: u32, x: f64, y: f64) -
                     accepted = true;
                 } else if kind == 1 && height < zero {
                     accepted = true;
-                // 0x8006D504/D508: `fcmpo height,0` then `bgt` to the reject
-                // path, so kind 0 accepts a height that is not above zero.
-                } else if kind == 0 && height <= zero {
+                // 0x8006D508 branches to rejection unless height is positive.
+                } else if kind == 0 && height > zero {
                     accepted = true;
                 }
             }
@@ -6057,8 +6094,11 @@ pub unsafe fn d_bc_set_bg_damage_flag(node: usize, index: u32, x: f64, y: f64) -
             // fadds of 8.0 and the converted cell index.
             let edge = read_f32(W214D_F_EIGHT_8042BC44) + cell as f32;
             // fmod(-y, 16.0) in double, then frsp.
-            let fraction = w214d_fmod_D(W214D_FMOD_THUNK_802E8614, -y, read_f64_D(W214D_D_SIXTEEN_8042BC50))
-                as f32;
+            let fraction = w214d_fmod_D(
+                W214D_FMOD_THUNK_802E8614,
+                -y,
+                read_f64_D(W214D_D_SIXTEEN_8042BC50),
+            ) as f32;
             let span = if kind == 4 {
                 (read_f32(W214D_F_SIXTEEN_8042BC58) - fraction) * read_f32(W214D_F_QUARTER_8042BC5C)
             } else if kind == 5 {
@@ -6068,6 +6108,7 @@ pub unsafe fn d_bc_set_bg_damage_flag(node: usize, index: u32, x: f64, y: f64) -
             } else {
                 (read_f32(W214D_F_SIXTEEN_8042BC58) - fraction) * read_f32(W214D_F_EIGHTH_8042BC64)
             };
+            let pos0 = MVec2::at(bc_view.unk_14() as usize).x();
             let reach = (span + delta.abs()) - read_f32(W214D_F_ONE_8042BC68);
             if (edge - pos0).abs() < reach {
                 if delta >= 0.0 {
@@ -6086,7 +6127,8 @@ pub unsafe fn d_bc_set_bg_damage_flag(node: usize, index: u32, x: f64, y: f64) -
     }
 
     if accepted {
-        let previous = crate::game::layouts::RecDBcSetBgDamageFlagNode::at(node as usize).unk_e1() as i32 as u32;
+        let previous = crate::game::layouts::RecDBcSetBgDamageFlagNode::at(node as usize).unk_e1()
+            as i32 as u32;
         let bits = (1u32.checked_shl(index & 63).unwrap_or(0) & 0xff) as u8;
         bc_view.set_unk_e0(bc_view.unk_e0() | bits);
         if previous < kind {
@@ -6094,7 +6136,9 @@ pub unsafe fn d_bc_set_bg_damage_flag(node: usize, index: u32, x: f64, y: f64) -
         }
         1
     } else {
-        let table = crate::game::layouts::GlbW214dHitTableAt802ef5e0::at(W214D_HIT_TABLE_802EF5E0 as usize).unk_0(index as usize);
+        let table =
+            crate::game::layouts::GlbW214dHitTableAt802ef5e0::at(W214D_HIT_TABLE_802EF5E0 as usize)
+                .unk_0(index as usize);
         if mask & table != 0 {
             bc_view.set_unk_e0(bc_view.unk_e0() | 0x80);
         }

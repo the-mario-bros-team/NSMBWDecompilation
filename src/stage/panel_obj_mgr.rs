@@ -171,7 +171,7 @@ pub unsafe fn d_panel_obj_mgr_remove_all_panel_obj_list(list: usize) {
 pub unsafe fn d_panel_obj_mgr_destruct(this: usize, release: i32) -> usize {
     if this != 0 {
         if DPanelObjMgr::at(this).unk_0() != 0 {
-            crate::platform::in_frame(0x8001_48B0, || d_panel_obj_mgr_remove_all_panel_obj_list(this));
+            crate::platform::call1(0x8001_48B0, this as u32);
         }
         if release > 0 {
             let _ = call1(FN_802B9280, this as u32);

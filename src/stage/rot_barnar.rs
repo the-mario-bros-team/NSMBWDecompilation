@@ -665,16 +665,22 @@ pub unsafe fn rot_barnar_rebuild_mount_transforms(this: usize) {
 
     // observed: a 3-float position and a 3-halfword angle triple are passed to
     // 0x80064AF0 in place; the helper rewrites both in the stack slots.
-    let mut position = crate::platform::GuestLocal::new( [
-        base_actor.pos().x(),
-        base_actor.pos().y(),
-        base_actor.pos().z(),
-    ]);
-    let mut angle3 = crate::platform::GuestLocal::new( [
-        (base_actor.angle().x() as u16),
-        (base_actor.angle().y() as u16),
-        (base_actor.angle().z() as u16),
-    ]);
+    let mut position = crate::platform::GuestLocal::at_frame(
+        0x30,
+        [
+            base_actor.pos().x(),
+            base_actor.pos().y(),
+            base_actor.pos().z(),
+        ],
+    );
+    let mut angle3 = crate::platform::GuestLocal::at_frame(
+        0x28,
+        [
+            (base_actor.angle().x() as u16),
+            (base_actor.angle().y() as u16),
+            (base_actor.angle().z() as u16),
+        ],
+    );
     abi_call3!(
         0x8006_4AF0,
         position.as_mut_ptr() as usize,
@@ -682,31 +688,21 @@ pub unsafe fn rot_barnar_rebuild_mount_transforms(this: usize) {
         1
     );
 
-    let mut matrix = crate::platform::GuestLocal::new( [0u32; 12]);
-    let mut offset = crate::platform::GuestLocal::new( [0u32; 12]);
+    let mut matrix = crate::platform::GuestLocal::at_frame_unwritten(0xa0, [0u32; 12]);
+    let mut offset = crate::platform::GuestLocal::at_frame_unwritten(0x70, [0u32; 12]);
     let out = matrix.as_mut_ptr() as u32;
     call_f32x3_u32(0x801C_0BD0, position[0], position[1], position[2], out);
     // observed: each setter takes a pointer to one halfword.
-    let mut half = crate::platform::GuestLocal::new( [0u16; 1]);
+    let mut half = crate::platform::GuestLocal::at_frame(0x18, [0u16; 1]);
     half[0] = angle3[1];
     abi_call2!(0x8016_EDD0, out, half.as_mut_ptr() as usize);
-    half[0] = angle3[0];
+    let half = crate::platform::GuestLocal::at_frame(0x14, angle3[0]);
     abi_call2!(0x8016_ECB0, out, half.as_mut_ptr() as usize);
 
-    call_f32x3_u32(
-        0x801C_0BD0,
-        zero,
-        eight,
-        zero,
-        offset.as_mut_ptr() as u32,
-    );
-    abi_call3!(
-        0x801C_0540,
-        out,
-        offset.as_mut_ptr() as u32,
-        out
-    );
-    half[0] = angle3[2];
+    call_f32x3_u32(0x801C_0BD0, zero, eight, zero, offset.as_mut_ptr() as u32);
+    abi_call3!(0x801C_0540, out, offset.as_mut_ptr() as u32, out);
+    let half = crate::platform::GuestLocal::at_frame(0x10, angle3[2]);
+    let offset = crate::platform::GuestLocal::at_frame_unwritten(0x40, [0u32; 12]);
     abi_call2!(0x8016_EEF0, out, half.as_mut_ptr() as usize);
     call_f32x3_u32(
         0x801C_0BD0,
@@ -715,20 +711,20 @@ pub unsafe fn rot_barnar_rebuild_mount_transforms(this: usize) {
         zero,
         offset.as_mut_ptr() as u32,
     );
-    abi_call3!(
-        0x801C_0540,
-        out,
-        offset.as_mut_ptr() as u32,
-        out
-    );
+    abi_call3!(0x801C_0540, out, offset.as_mut_ptr() as u32, out);
 
     abi_call2!(0x8016_A170, this + DaRotBarnar::OFFSET_UNK_3F0, out);
-    abi_call2!(0x8016_A150, this + DaRotBarnar::OFFSET_UNK_3F0, this + DBaseActor::OFFSET_SCALE);
+    abi_call2!(
+        0x8016_A150,
+        this + DaRotBarnar::OFFSET_UNK_3F0,
+        this + DBaseActor::OFFSET_SCALE
+    );
     abi_call2!(0x8016_A1A0, this + DaRotBarnar::OFFSET_UNK_3F0, 0);
-    crate::platform::in_frame(crate::platform::rel(0x8072_C180u32), || rot_barnar_copy_gun_pane_transform(this));
+    abi_call1!(crate::platform::rel(0x8072_C180), this);
 
     // observed: the second mount uses the radial offset (0.0, 13.0).
-    let mut radial = crate::platform::GuestLocal::new( [zero, thirteen, zero]);
+    let radius = crate::platform::GuestLocal::at_frame(0x20, [zero, thirteen]);
+    let _ = radius.as_ptr();
     let angle = if rot_barnar.unk_4d0() == 0 {
         rot_barnar.unk_4a0() as i16 as i32
     } else {
@@ -737,30 +733,24 @@ pub unsafe fn rot_barnar_rebuild_mount_transforms(this: usize) {
     let radians = angle as f32 * inverse256;
     let cosine = f32_of_f32(0x8023_7C40, radians);
     let sine = f32_of_f32(0x8023_7BD0, radians);
-    let offset_x = radial[0];
-    let offset_y = radial[1];
+    let mut radial = crate::platform::GuestLocal::at_frame(0x30, [zero; 3]);
+    let offset_x = radius[0];
+    let offset_y = radius[1];
     radial[0] = rot_barnar.unk_4a8() + (offset_x * cosine - offset_y * sine);
     radial[1] = rot_barnar.unk_4ac() + (offset_x * sine + offset_y * cosine);
     radial[2] = rot_barnar.unk_4b0();
-    abi_call3!(
-        0x8006_4AF0,
-        radial.as_mut_ptr() as usize,
-        0,
-        1
-    );
-    call_f32x3_u32(
-        0x801C_0BD0,
-        radial[0],
-        radial[1],
-        radial[2],
-        out,
-    );
-    half[0] = angle;
+    abi_call3!(0x8006_4AF0, radial.as_mut_ptr() as usize, 0, 1);
+    call_f32x3_u32(0x801C_0BD0, radial[0], radial[1], radial[2], out);
+    let half = crate::platform::GuestLocal::at_frame(0xc, angle);
     abi_call2!(0x8016_EEF0, out, half.as_mut_ptr() as usize);
     abi_call2!(0x8016_A170, this + DaRotBarnar::OFFSET_UNK_430, out);
-    abi_call2!(0x8016_A150, this + DaRotBarnar::OFFSET_UNK_430, this + DaRotBarnar::OFFSET_UNK_4C0);
+    abi_call2!(
+        0x8016_A150,
+        this + DaRotBarnar::OFFSET_UNK_430,
+        this + DaRotBarnar::OFFSET_UNK_4C0
+    );
     abi_call2!(0x8016_A1A0, this + DaRotBarnar::OFFSET_UNK_430, 0);
-    crate::platform::in_frame(crate::platform::rel(0x8072_BEA0u32), || rot_barnar_read_clip_matrix(this));
+    abi_call1!(crate::platform::rel(0x8072_BEA0), this);
 }
 
 /// Rebuilds the per-record radial motion offsets for the current angle.
