@@ -269,6 +269,7 @@ impl Default for DisplayOptions {
 pub(crate) struct BenchmarkGame {
     pub fields: crate::perf::BenchmarkSamples,
     pub audio_output_active: bool,
+    pub audio_playback_observed: bool,
     pub audio_dropouts: u64,
     pub native_bodies_run: u64,
     pub fpu_off_skips: u64,
@@ -1336,10 +1337,10 @@ fn run(
             eprintln!("WAV: {e}");
         }
     }
-    if let Some(a) = &audio {
-        totals.audio_dropouts = a.dropouts();
-    }
+    let (played, dropouts) = audio.as_ref().map_or((false, 0), crate::audio::Audio::playback_health);
+    totals.audio_dropouts = dropouts;
     if let Some(bench) = &mut totals.bench {
+        bench.audio_playback_observed = played;
         bench.audio_dropouts = totals.audio_dropouts;
         bench.native_bodies_run = sys.call_counts().0 + sys.native_game_report().0;
     }

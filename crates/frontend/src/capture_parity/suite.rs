@@ -139,7 +139,7 @@ fn scene_report(path: &Path) -> (Table, bool) {
     (report, passed)
 }
 
-pub fn check_suite(dir: &Path) -> Result<(String, bool), String> {
+pub fn check_suite(dir: &Path, json: bool) -> Result<(String, bool), String> {
     let scan = || -> io::Result<Vec<_>> {
         let mut paths = Vec::new();
         for entry in fs::read_dir(dir)? {
@@ -171,9 +171,15 @@ pub fn check_suite(dir: &Path) -> Result<(String, bool), String> {
         ("failed".into(), failed.into()),
         ("scenes".into(), Value::Array(scenes)),
     ]);
-    toml::to_string_pretty(&report)
-        .map(|text| (text, failed == 0))
-        .map_err(|e| e.to_string())
+    let text = if json {
+        format!(
+            "{}\n",
+            serde_json::to_string_pretty(&report).map_err(|e| e.to_string())?
+        )
+    } else {
+        toml::to_string_pretty(&report).map_err(|e| e.to_string())?
+    };
+    Ok((text, failed == 0))
 }
 
 #[cfg(test)]
@@ -189,10 +195,39 @@ mod tests {
     const WAV: &[u8] = b"RIFF\x2c\0\0\0WAVEfmt \x10\0\0\0\x01\0\x02\0\x00\x7d\0\0\x00\xf4\x01\0\x04\0\x10\0data\x08\0\0\0\x01\0\x02\0\x03\0\x04\0";
 
     #[test]
+    fn suite_json_preserves_failure_details_and_toml_values() {
+        let root = std::env::temp_dir().join(format!("parity-json-{}", std::process::id()));
+        let scene = root.join("missing-captures");
+        fs::create_dir_all(&scene).unwrap();
+        let (json, passed) = check_suite(&root, true).unwrap();
+        let (toml, toml_passed) = check_suite(&root, false).unwrap();
+        fs::remove_dir(scene).unwrap();
+        fs::remove_dir(root).unwrap();
+        let report: serde_json::Value = serde_json::from_str(&json).unwrap();
+        assert!(!passed);
+        assert_eq!(passed, toml_passed);
+        assert_eq!(
+            report,
+            serde_json::to_value(toml.parse::<Table>().unwrap()).unwrap()
+        );
+        assert_eq!(report["failed"], 1);
+        assert_eq!(report["scenes"][0]["errors"].as_array().unwrap().len(), 4);
+    }
+
+    #[test]
+    fn json_suite_with_no_scenes_fails_instead_of_reporting_success() {
+        let dir = std::env::temp_dir().join(format!("parity-json-empty-{}", std::process::id()));
+        fs::create_dir(&dir).unwrap();
+        let result = check_suite(&dir, true);
+        fs::remove_dir(dir).unwrap();
+        assert!(result.unwrap_err().contains("no scene subfolders"));
+    }
+
+    #[test]
     fn suite_reports_each_scene_even_when_video_audio_or_inputs_fail() {
         let root = std::env::temp_dir().join(format!("nsmbw-parity-suite-{}", std::process::id()));
         fs::create_dir(&root).unwrap();
-        assert!(check_suite(&root)
+        assert!(check_suite(&root, false)
             .unwrap_err()
             .contains("no scene subfolders"));
         for name in ["title save", "boss", "1-1"] {
@@ -211,7 +246,7 @@ mod tests {
                 fs::write(dir.join("candidate.wav"), wav).unwrap();
             }
         }
-        let (report, passed) = check_suite(&root).unwrap();
+        let (report, passed) = check_suite(&root, false).unwrap();
         for name in ["title save", "boss", "1-1"] {
             let dir = root.join(name);
             for entry in fs::read_dir(&dir).unwrap() {

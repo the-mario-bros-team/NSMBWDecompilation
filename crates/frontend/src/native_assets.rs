@@ -10,6 +10,7 @@ use gx::u8_archive::{self, Archive};
 mod disc;
 
 pub use disc::run;
+pub(crate) use disc::save_readiness;
 
 pub(super) const MAX_ARCHIVE_BYTES: usize = 64 * 1024 * 1024;
 

@@ -403,15 +403,7 @@ fn inspect(kind: Kind, path: &Path, bytes: Vec<u8>, summary: &mut Summary) -> Re
             let ext = path.extension().unwrap_or_default().as_encoded_bytes();
             super::check_member(ext, &bytes, &mut Counts::default())?;
         }
-        Kind::Save => {
-            let title = bytes.get(..4).ok_or("truncated save title header")?;
-            if !Version::ALL
-                .iter()
-                .any(|version| version.game_id().as_bytes().starts_with(title))
-            {
-                return Err("unrecognized save title header".into());
-            }
-        }
+        Kind::Save => check_save_title(&bytes)?,
         Kind::Disc => unreachable!("not an individual disc asset"),
     }
     Ok(())
@@ -442,6 +434,18 @@ fn scan(files: &Path, summary: &mut Summary) {
     }
 }
 
+fn check_save_title(bytes: &[u8]) -> Result<(), String> {
+    let title = bytes.get(..4).ok_or("truncated save title header")?;
+    if Version::ALL
+        .iter()
+        .any(|version| version.game_id().as_bytes().starts_with(title))
+    {
+        Ok(())
+    } else {
+        Err("unrecognized save title header".into())
+    }
+}
+
 fn scan_save(path: &Path, summary: &mut Summary) {
     if path.is_dir() {
         walk(path, &mut |file, entry| {
@@ -458,6 +462,99 @@ fn scan_save(path: &Path, summary: &mut Summary) {
     } else {
         inspect_file(Kind::Save, path, path, summary);
     }
+}
+
+// The NAND read path checks the stored CRCs in the header and both records
+// for each of three slots (see src/game_data/nand_thread.rs).
+const SAVE_HEADER_BYTES: usize = 0x6a0;
+const SAVE_SLOT_BYTES: usize = 0x980;
+const SAVE_SLOTS: usize = 3;
+const SAVE_BYTES: usize = SAVE_HEADER_BYTES + 2 * SAVE_SLOTS * SAVE_SLOT_BYTES;
+
+fn save_crc32(bytes: &[u8]) -> u32 {
+    let mut crc = u32::MAX;
+    for &byte in bytes {
+        crc ^= u32::from(byte);
+        for _ in 0..8 {
+            crc = (crc >> 1) ^ (0xedb8_8320 & (crc & 1).wrapping_neg());
+        }
+    }
+    !crc
+}
+
+fn valid_save_record(bytes: &[u8]) -> bool {
+    let (data, stored) = bytes
+        .split_last_chunk::<4>()
+        .expect("save records have a CRC");
+    save_crc32(data) == u32::from_be_bytes(*stored)
+}
+
+fn save_file_readiness(bytes: &[u8]) -> Result<Value, String> {
+    check_save_title(bytes)?;
+    if bytes.len() != SAVE_BYTES {
+        return Err(format!(
+            "expected {SAVE_BYTES} save bytes, found {}",
+            bytes.len()
+        ));
+    }
+    let header_ok = valid_save_record(&bytes[4..SAVE_HEADER_BYTES]);
+    let mut passed = header_ok;
+    let slots: Vec<_> = (0..SAVE_SLOTS)
+        .map(|slot| {
+            let start = SAVE_HEADER_BYTES + slot * SAVE_SLOT_BYTES;
+            let quick = start + SAVE_SLOTS * SAVE_SLOT_BYTES;
+            let regular_ok = valid_save_record(&bytes[start..start + SAVE_SLOT_BYTES]);
+            let quick_ok = valid_save_record(&bytes[quick..quick + SAVE_SLOT_BYTES]);
+            passed &= regular_ok && quick_ok;
+            json!({
+                "slot": slot + 1,
+                "regular_crc_valid": regular_ok,
+                "quick_save_crc_valid": quick_ok,
+            })
+        })
+        .collect();
+    Ok(json!({ "passed": passed, "header_crc_valid": header_ok, "slots": slots }))
+}
+
+pub(crate) fn save_readiness(dir: &Path) -> Value {
+    let path = dir.join("saves/nand/title/00010000");
+    let mut files = Vec::new();
+    let mut errors = Vec::new();
+    match path.try_exists() {
+        Ok(true) => walk(&path, &mut |file, entry| {
+            if let Err(error) = entry {
+                errors.push(format!("{}: {error}", file.display()));
+            } else if file
+                .file_name()
+                .is_some_and(|name| name.eq_ignore_ascii_case("wiimj2d.sav"))
+            {
+                let check = read_asset(file).and_then(|bytes| save_file_readiness(&bytes));
+                let mut report =
+                    check.unwrap_or_else(|error| json!({ "passed": false, "error": error }));
+                report["path"] = json!(file.to_string_lossy());
+                files.push(report);
+            }
+        }),
+        Ok(false) => (),
+        Err(error) => errors.push(format!("{}: {error}", path.display())),
+    }
+    files.sort_by(|a, b| a["path"].as_str().cmp(&b["path"].as_str()));
+    errors.sort_unstable();
+    let passed = errors.is_empty() && files.iter().all(|file| file["passed"] == true);
+    let status = if !passed {
+        "failed"
+    } else if files.is_empty() {
+        "empty"
+    } else {
+        "valid"
+    };
+    json!({
+        "status": status,
+        "passed": passed,
+        "validation": "title_header_and_save_slot_crc32",
+        "files": files,
+        "errors": errors,
+    })
 }
 
 pub fn run(mut args: impl Iterator<Item = OsString>) -> ExitCode {
@@ -576,6 +673,99 @@ pub fn run(mut args: impl Iterator<Item = OsString>) -> ExitCode {
 mod tests {
     use super::*;
     use crate::native_assets::tests::{animation, archive, layout};
+
+    #[test]
+    fn readiness_accepts_a_new_install_without_save_files() {
+        let dir = std::env::temp_dir().join(format!("save-readiness-empty-{}", std::process::id()));
+        let report = save_readiness(&dir);
+        assert_eq!(report["status"], "empty");
+        assert_eq!(report["passed"], true);
+        assert_eq!(report["files"], json!([]));
+        assert!(!dir.exists());
+    }
+
+    fn readiness_with_save(case: &str, bytes: &[u8]) -> Value {
+        let root =
+            std::env::temp_dir().join(format!("save-readiness-{case}-{}", std::process::id()));
+        let relative = ["saves", "nand", "title", "00010000", "534d4e45", "data"];
+        let dir = relative
+            .iter()
+            .fold(root.clone(), |dir, part| dir.join(part));
+        fs::create_dir_all(&dir).unwrap();
+        let file = dir.join("wiimj2d.sav");
+        fs::write(&file, bytes).unwrap();
+        let report = save_readiness(&root);
+        assert_eq!(fs::read(&file).unwrap(), bytes);
+        fs::remove_file(file).unwrap();
+        let mut dir = dir;
+        for _ in relative {
+            fs::remove_dir(&dir).unwrap();
+            dir.pop();
+        }
+        fs::remove_dir(root).unwrap();
+        report
+    }
+
+    fn save_fixture() -> Vec<u8> {
+        fn stamp(record: &mut [u8]) {
+            let (data, stored) = record.split_last_chunk_mut::<4>().unwrap();
+            *stored = save_crc32(data).to_be_bytes();
+        }
+
+        let mut bytes = vec![0; SAVE_BYTES];
+        bytes[..4].copy_from_slice(b"SMNE");
+        stamp(&mut bytes[4..SAVE_HEADER_BYTES]);
+        let (slots, tail) = bytes[SAVE_HEADER_BYTES..].as_chunks_mut::<SAVE_SLOT_BYTES>();
+        assert!(tail.is_empty());
+        for slot in slots {
+            stamp(slot);
+        }
+        bytes
+    }
+
+    #[test]
+    fn save_crc_matches_the_standard_implementation_vector() {
+        assert_eq!(save_crc32(b"123456789"), 0xcbf4_3926);
+    }
+
+    #[test]
+    fn readiness_reports_header_and_all_save_slot_checks() {
+        let report = readiness_with_save("valid", &save_fixture());
+        assert_eq!(report["status"], "valid");
+        assert_eq!(report["validation"], "title_header_and_save_slot_crc32");
+        let file = &report["files"][0];
+        assert_eq!(file["header_crc_valid"], true);
+        let slots = file["slots"].as_array().unwrap();
+        assert_eq!(slots.len(), 3);
+        for slot in slots {
+            assert_eq!(slot["regular_crc_valid"], true);
+            assert_eq!(slot["quick_save_crc_valid"], true);
+        }
+    }
+
+    #[test]
+    fn readiness_reports_corrupt_save_headers() {
+        let report = readiness_with_save("invalid", b"bad");
+        assert_eq!(report["status"], "failed");
+        assert_eq!(report["passed"], false);
+        assert_eq!(report["files"][0]["error"], "truncated save title header");
+    }
+
+    #[test]
+    fn readiness_identifies_the_corrupt_regular_and_quick_save_slots() {
+        let mut bytes = save_fixture();
+        bytes[SAVE_HEADER_BYTES] ^= 1;
+        bytes[SAVE_HEADER_BYTES + (SAVE_SLOTS + 1) * SAVE_SLOT_BYTES] ^= 1;
+        let report = readiness_with_save("slot-corruption", &bytes);
+        assert_eq!(report["passed"], false);
+        let slots = &report["files"][0]["slots"];
+        assert_eq!(slots[0]["regular_crc_valid"], false);
+        assert_eq!(slots[0]["quick_save_crc_valid"], true);
+        assert_eq!(slots[1]["regular_crc_valid"], true);
+        assert_eq!(slots[1]["quick_save_crc_valid"], false);
+        assert_eq!(slots[2]["regular_crc_valid"], true);
+        assert_eq!(slots[2]["quick_save_crc_valid"], true);
+    }
 
     fn message_file() -> Vec<u8> {
         let mut bytes = vec![0; 0x20];

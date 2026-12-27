@@ -50,7 +50,7 @@ const USAGE: &str = "usage: nsmbw-port [--check | --boot [--steps <n>]] [--game 
                    [--press <frame>:<buttons>[:<frames>]]... [--shot <frame>:<file.png>]... [--trace-ios] [--profile-guest]
        nsmbw-port --replay <log.dff> [--frame <n>] [--scale <n>] [--renderer <r>] [--screenshot <png>] [--compare <png>] [--min-psnr <dB>]
 nsmbw-port --check-parity <reference.log> <reference.wav> <candidate.log> <candidate.wav>
-nsmbw-port --check-parity-dir <suite-dir>
+nsmbw-port --check-parity-dir <suite-dir> [--json]
 nsmbw-port --phase4-native-check [--json] <disc-dir|layout.arc|file.brlyt|file.brlan> [...] [--save <path>]
   (no mode)          run the game in a window (display settings from settings.toml; F1 lists the hotkeys)
   --replay <log.dff> play a Dolphin FIFO log headless, capture a frame (default the last), compare by PSNR (default 30 dB)
@@ -84,6 +84,8 @@ nsmbw-port --phase4-native-check [--json] <disc-dir|layout.arc|file.brlyt|file.b
   --profile-guest    sample the guest PC and print the hottest functions at exit
   --log-fps          print frames shown and game speed once a second
   --bench-json <path>  write native field timing and game counters as JSON at exit
+--bench-assert-fps <min_fps>  fail if measured output FPS is below the minimum
+--bench-assert-zero-dropouts  fail if active playback reported dropouts or was not measured
   --perf <file.csv>  time every game frame (game thread, GX threads, render) into a CSV file, with
                      p50/p99/worst in the log every --perf-window frames (default 300) and at the end
   --perf-skip <list> leave out one draw category per window, in turn, to measure what it costs: none, all,
@@ -160,6 +162,7 @@ struct Args {
     log_fps: bool,
     perf: Option<perf::Options>,
     bench_json: Option<PathBuf>,
+    bench_assertions: bench::Assertions,
     gx_inline: bool,
     watch_player: bool,
     save_states: Vec<(u64, PathBuf)>,
@@ -275,7 +278,7 @@ fn parse_args_from(
     mut it: impl Iterator<Item = String>,
     settings: settings::Settings,
 ) -> Result<Args, String> {
-    let mut args = Args { settings_buttons: false, gameplay_options: false, check: false, boot: false, steps: 500_000_000, frames: None, screenshot: None, unpaced: false, gpu_vertex_pull: false, game: None, settings, replay: None, frame: None, compare: None, min_psnr: 30.0, script: Vec::new(), clicks: Vec::new(), shots: Vec::new(), trace_ios: false, profile: false, log_fps: false, perf: None, bench_json: None, gx_inline: false, watch_player: false, save_states: Vec::new(), stop_on_save_state: false, load_state: None, hash_every: 0, hash_gx: false, efb_hash_interval: None, no_feedback: false, net: net::Mode::Off, dump_ram: Vec::new(), view_player: None, view_zoom: 1.0, game_camera: false, wav: None, no_audio: false, code_profile: None, gx_trace: None, interpreter: false, sdk_hooks: None, native_ax_pcm16: false, native_ax_adpcm: false, native_ax_pcm8: false, native_ax_cubic_src: false, native_ax_direct_src2: false, native_ax_fixed_src1: false, ax_main_dsp_coefficients: None, ax_remote_dsp_coefficients: None, e1_stream_binding: None, headless: false, wide: None, course: None };
+    let mut args = Args { settings_buttons: false, gameplay_options: false, check: false, boot: false, steps: 500_000_000, frames: None, screenshot: None, unpaced: false, gpu_vertex_pull: false, game: None, settings, replay: None, frame: None, compare: None, min_psnr: 30.0, script: Vec::new(), clicks: Vec::new(), shots: Vec::new(), trace_ios: false, profile: false, log_fps: false, perf: None, bench_json: None, bench_assertions: Default::default(), gx_inline: false, watch_player: false, save_states: Vec::new(), stop_on_save_state: false, load_state: None, hash_every: 0, hash_gx: false, efb_hash_interval: None, no_feedback: false, net: net::Mode::Off, dump_ram: Vec::new(), view_player: None, view_zoom: 1.0, game_camera: false, wav: None, no_audio: false, code_profile: None, gx_trace: None, interpreter: false, sdk_hooks: None, native_ax_pcm16: false, native_ax_adpcm: false, native_ax_pcm8: false, native_ax_cubic_src: false, native_ax_direct_src2: false, native_ax_fixed_src1: false, ax_main_dsp_coefficients: None, ax_remote_dsp_coefficients: None, e1_stream_binding: None, headless: false, wide: None, course: None };
     let mut hash_efb = false;
     let mut gx_ram_watches = Vec::new();
     while let Some(a) = it.next() {
@@ -313,6 +316,20 @@ fn parse_args_from(
                 let path = it.next().filter(|path| !path.starts_with("--")).ok_or("--bench-json needs a path")?;
                 if args.bench_json.replace(path.into()).is_some() {
                     return Err("--bench-json can only be specified once".into());
+                }
+            }
+            "--bench-assert-fps" => {
+                let min: f64 = number(&mut it, "--bench-assert-fps")?;
+                if !min.is_finite() || min <= 0.0 {
+                    return Err("--bench-assert-fps needs a positive finite FPS".into());
+                }
+                if args.bench_assertions.min_fps.replace(min).is_some() {
+                    return Err("--bench-assert-fps can only be specified once".into());
+                }
+            }
+            "--bench-assert-zero-dropouts" => {
+                if std::mem::replace(&mut args.bench_assertions.zero_dropouts, true) {
+                    return Err("--bench-assert-zero-dropouts can only be specified once".into());
                 }
             }
             "--perf" => args.perf.get_or_insert_with(Default::default).csv = Some(it.next().ok_or("--perf needs a CSV file")?.into()),
@@ -439,6 +456,9 @@ fn parse_args_from(
     }
     if args.bench_json.is_some() && (args.check || args.boot || args.replay.is_some()) {
         return Err("--bench-json requires a headless or windowed game run".into());
+    }
+    if args.bench_assertions.enabled() && (args.check || args.boot || args.replay.is_some()) {
+        return Err("benchmark assertions require a headless or windowed game run".into());
     }
     if args.screenshot.is_some() && args.frames.is_none() && args.replay.is_none() {
         return Err("--screenshot needs --frames".into());
@@ -998,27 +1018,191 @@ mod cli_tests {
             assert!(result.err().is_some_and(|error| error.contains(message)), "{args:?}");
         }
     }
+
+    #[test]
+    fn benchmark_assertions_can_run_with_or_without_json() {
+        let parsed = parse(&["--headless", "--frames", "120", "--bench-assert-fps", "59.94"]).unwrap();
+        assert_eq!(parsed.bench_assertions.min_fps, Some(59.94));
+        assert!(parsed.bench_json.is_none());
+        let parsed = parse(&["--bench-json", "report.json", "--bench-assert-zero-dropouts"]).unwrap();
+        assert!(parsed.bench_assertions.zero_dropouts);
+        assert_eq!(parsed.bench_json.as_deref(), Some(Path::new("report.json")));
+    }
+
+    #[test]
+    fn invalid_benchmark_fps_thresholds_are_rejected() {
+        for threshold in ["0", "-60", "NaN", "inf", "fast"] {
+            assert!(parse(&["--bench-assert-fps", threshold]).is_err(), "{threshold}");
+        }
+        assert!(parse(&["--bench-assert-fps"]).is_err());
+    }
+
+    #[test]
+    fn duplicate_benchmark_assertions_are_rejected() {
+        assert!(parse(&["--bench-assert-fps", "60", "--bench-assert-fps", "50"]).is_err());
+        assert!(parse(&["--bench-assert-zero-dropouts", "--bench-assert-zero-dropouts"]).is_err());
+    }
+
+    #[test]
+    fn benchmark_assertions_are_rejected_outside_gameplay() {
+        assert!(parse(&["--check", "--bench-assert-fps", "60"]).is_err());
+        assert!(parse(&["--boot", "--bench-assert-zero-dropouts"]).is_err());
+    }
+
+    #[test]
+    fn failed_benchmark_assertion_is_returned_and_written_to_json() {
+        let path = std::env::temp_dir().join(format!("bench-assertion-{}.json", std::process::id()));
+        let run = bench::Run::new(true, false);
+        let assertions = bench::Assertions { min_fps: Some(60.0), zero_dropouts: false };
+        assert!(!finish_benchmark(Some(&path), Some(run), &assertions, None));
+        let text = std::fs::read_to_string(&path).unwrap();
+        std::fs::remove_file(path).unwrap();
+        let report: serde_json::Value = serde_json::from_str(&text).unwrap();
+        assert_eq!(report["passed"], false);
+        assert_eq!(report["assertions"]["minimum_fps"], 60.0);
+        assert_eq!(report["error"], "minimum FPS: no field timings were measured");
+    }
+
+    #[test]
+    fn parity_suite_cli_accepts_toml_and_json() {
+        let parse = |args: &[&str]| parity_suite_args(args.iter().copied().map(std::ffi::OsString::from));
+        assert_eq!(parse(&["my suite"]), Some((PathBuf::from("my suite"), false)));
+        assert_eq!(parse(&["my suite", "--json"]), Some((PathBuf::from("my suite"), true)));
+        assert_eq!(parse(&["--json", "my suite"]), Some((PathBuf::from("my suite"), true)));
+    }
+
+    #[test]
+    fn parity_suite_cli_rejects_missing_paths_and_extra_options() {
+        let parse = |args: &[&str]| parity_suite_args(args.iter().copied().map(std::ffi::OsString::from));
+        for args in [
+            &["--json"][..],
+            &["suite", "other"],
+            &["suite", "--json", "--json"],
+            &["suite", "--toml"],
+        ] {
+            assert_eq!(parse(args), None);
+        }
+    }
 }
 
-fn write_benchmark(path: Option<&Path>, run: Option<bench::Run>, error: Option<&str>) -> bool {
-    if let (Some(path), Some(mut run)) = (path, run) {
-        if let Err(e) = run.write(path, error) {
+fn finish_benchmark(
+    path: Option<&Path>,
+    run: Option<bench::Run>,
+    assertions: &bench::Assertions,
+    error: Option<&str>,
+) -> bool {
+    let Some(mut run) = run else {
+        return true;
+    };
+    let failures = if error.is_none() { assertions.failures(&run) } else { Vec::new() };
+    for failure in &failures {
+        eprintln!("benchmark: {failure}");
+    }
+    let gate_error = (!failures.is_empty()).then(|| failures.join("; "));
+    let error = error.or(gate_error.as_deref());
+    if let Some(path) = path {
+        if let Err(e) = run.write(path, error, assertions) {
             eprintln!("{e}");
             return false;
         }
     }
-    true
+    error.is_none()
+}
+
+fn parity_suite_args(args: impl Iterator<Item = std::ffi::OsString>) -> Option<(PathBuf, bool)> {
+    let mut dir = None;
+    let mut json = false;
+    for arg in args {
+        if arg == "--json" {
+            if std::mem::replace(&mut json, true) {
+                return None;
+            }
+        } else if arg.as_encoded_bytes().starts_with(b"--") || dir.replace(PathBuf::from(arg)).is_some() {
+            return None;
+        }
+    }
+    Some((dir?, json))
+}
+
+fn runtime_diagnostics(mut raw_args: impl Iterator<Item = std::ffi::OsString>) -> ExitCode {
+    use serde_json::json;
+
+    let Some(dir) = raw_args.next().filter(|arg| !arg.as_encoded_bytes().starts_with(b"--")) else {
+        eprintln!("usage: nsmbw-port --runtime-diagnostics <version-dir> [port options]");
+        return ExitCode::from(2);
+    };
+    let dir = PathBuf::from(dir);
+    let options: Result<Vec<_>, _> = raw_args.map(std::ffi::OsString::into_string).collect();
+    let settings = settings::Settings::load(&dir.join(settings::FILE));
+    let args = match options
+        .map_err(|_| "runtime options must be UTF-8".to_owned())
+        .and_then(|options| parse_args_from(options.into_iter(), settings))
+    {
+        Ok(args) => args,
+        Err(error) => {
+            eprintln!("runtime diagnostics: {error}");
+            return ExitCode::from(2);
+        }
+    };
+    let requested = args.settings.renderer.key();
+    let renderer = gfx::headless(
+        args.settings.renderer,
+        render::Options {
+            scale: 1.0,
+            vsync: false,
+            pipeline_cache: None,
+            efb_copies_to_ram: false,
+        },
+    );
+    let renderer = match renderer {
+        Ok(renderer) => json!({
+            "passed": true, "scope": "headless", "requested": requested,
+            "api": renderer.api().name(), "device": renderer.device_name(),
+        }),
+        Err(error) => json!({ "passed": false, "scope": "headless", "requested": requested, "error": error }),
+    };
+    let saves = native_assets::save_readiness(&dir);
+    let passed = renderer["passed"] == true && saves["passed"] == true;
+    // Backends may print initialization messages. The final stdout line is the report.
+    println!("{}", json!({
+        "schema_version": 1,
+        "passed": passed,
+        "renderer": renderer,
+        "saves": saves,
+        "native_mode": {
+            "presentation_fps": args.settings.fps,
+            "battery_saver": args.settings.battery_saver,
+            "vsync": args.settings.vsync,
+            "gpu_vertex_pull_requested": args.gpu_vertex_pull || args.settings.gpu_vertex_pull,
+            "interpreter_requested": args.interpreter,
+            "sdk_hooks_requested": args.sdk_hooks.is_some(),
+            "unpaced": args.unpaced,
+            "audio_requested": !args.no_audio && !args.unpaced,
+            "ax_requested": {
+                "pcm16": args.native_ax_pcm16,
+                "adpcm": args.native_ax_adpcm,
+                "pcm8": args.native_ax_pcm8,
+                "cubic_src": args.native_ax_cubic_src,
+                "direct_src2": args.native_ax_direct_src2,
+                "fixed_src1": args.native_ax_fixed_src1,
+            },
+        },
+    }));
+    if passed { ExitCode::SUCCESS } else { ExitCode::FAILURE }
 }
 
 fn main() -> ExitCode {
     let mut raw_args = std::env::args_os().skip(1);
     let command = raw_args.next();
+    if command.as_deref().is_some_and(|arg| arg == "--runtime-diagnostics") {
+        return runtime_diagnostics(raw_args);
+    }
     if command
         .as_deref()
         .is_some_and(|arg| arg == "--check-parity-dir")
     {
-        if let (Some(dir), None) = (raw_args.next(), raw_args.next()) {
-            return match capture_parity::check_suite(Path::new(&dir)) {
+        if let Some((dir, json)) = parity_suite_args(raw_args) {
+            return match capture_parity::check_suite(&dir, json) {
                 Ok((report, passed)) => {
                     print!("{report}");
                     if passed {
@@ -1033,7 +1217,7 @@ fn main() -> ExitCode {
                 }
             };
         }
-        eprintln!("usage: nsmbw-port --check-parity-dir <suite-dir>");
+        eprintln!("usage: nsmbw-port --check-parity-dir <suite-dir> [--json]");
         return ExitCode::from(2);
     }
     if command
@@ -1150,7 +1334,8 @@ fn main() -> ExitCode {
     // A window always applies settings.toml's Gameplay options (play.rs).
     let gameplay = if args.gameplay_options { play::gameplay_options(&args.settings) } else { Default::default() };
     let (texture_pack, mods) = (mods::PackSpec::from_settings(&args.settings), args.settings.mods.clone());
-    let mut benchmark = args.bench_json.as_ref().map(|_| bench::Run::new(args.headless, args.unpaced));
+    let mut benchmark = (args.bench_json.is_some() || args.bench_assertions.enabled())
+        .then(|| bench::Run::new(args.headless, args.unpaced));
     let opts = play::Options { game, max_frames: args.frames, screenshot: args.screenshot, unpaced: args.unpaced, gpu_vertex_pull: args.gpu_vertex_pull, settings: args.settings, shots: args.shots, log_fps: args.log_fps, perf: args.perf, emu: emu::EmuOptions { benchmark: benchmark.is_some(), unpaced: args.unpaced, trace_ios: args.trace_ios, profile: args.profile, script: args.script, gx_inline: args.gx_inline, watch_player: args.watch_player, save_states: args.save_states, stop_on_save_state: args.stop_on_save_state, load_state: args.load_state, hash_every: args.hash_every, hash_gx: args.hash_gx, no_feedback: args.no_feedback, net: args.net, dump_ram: args.dump_ram, view_player: args.view_player, view_zoom: args.view_zoom, game_camera: args.game_camera, wav: args.wav, audio: !args.no_audio, code_profile: args.code_profile, gx_trace: args.gx_trace, interpreter: args.interpreter, sdk_hooks, native_ax_pcm16: args.native_ax_pcm16, native_ax_adpcm: args.native_ax_adpcm, native_ax_pcm8: args.native_ax_pcm8, native_ax_cubic_src: args.native_ax_cubic_src, native_ax_direct_src2: args.native_ax_direct_src2, native_ax_fixed_src1: args.native_ax_fixed_src1, ax_main_dsp_coefficients, ax_remote_dsp_coefficients, e1_stream_binding, stop_after: None, settings_label: args.settings_buttons.then(|| "Settings".into()), force_settings_buttons: args.settings_buttons, auto_close_settings: false, cheats: Default::default(), gameplay, force_gameplay_options: args.gameplay_options, characters: Default::default(), clicks: args.clicks, wide: args.wide, texture_pack, mods, course: args.course, bt_passthrough: false } };
     if args.headless {
         let efb = match args
@@ -1185,12 +1370,17 @@ fn main() -> ExitCode {
         };
         let samples = benchmark.as_mut().map(|b| (&mut b.output, &mut b.game));
         let result = emu::run_headless(opts.game, emu, perf, efb, samples);
-        let saved = write_benchmark(args.bench_json.as_deref(), benchmark, result.as_ref().err().map(String::as_str));
+        let passed = finish_benchmark(
+            args.bench_json.as_deref(),
+            benchmark,
+            &args.bench_assertions,
+            result.as_ref().err().map(String::as_str),
+        );
         return match result {
             Ok((totals, fields)) => {
                 play::report(&totals);
                 println!("{fields} game frames, headless");
-                if saved { ExitCode::SUCCESS } else { ExitCode::FAILURE }
+                if passed { ExitCode::SUCCESS } else { ExitCode::FAILURE }
             }
             Err(e) => {
                 eprintln!("error: {e}");
@@ -1202,11 +1392,11 @@ fn main() -> ExitCode {
     let errors = render::validation_errors();
     let validation = (errors != 0).then(|| format!("renderer reported {errors} validation errors"));
     let error = result.as_ref().err().map(String::as_str).or(validation.as_deref());
-    let saved = write_benchmark(args.bench_json.as_deref(), benchmark, error);
+    let passed = finish_benchmark(args.bench_json.as_deref(), benchmark, &args.bench_assertions, error);
     match result {
         Ok((games, presented)) => {
             println!("{games} game frames, {presented} presented; validation errors: {errors}, warnings: {}", render::validation_warnings());
-            if errors == 0 && saved {
+            if errors == 0 && passed {
                 ExitCode::SUCCESS
             } else {
                 ExitCode::FAILURE

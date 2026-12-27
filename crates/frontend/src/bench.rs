@@ -12,6 +12,42 @@ const BUDGET: Duration = Duration::from_micros(16_700);
 
 use crate::{emu::BenchmarkGame, perf::BenchmarkSamples};
 
+#[derive(Default)]
+pub(crate) struct Assertions {
+    pub min_fps: Option<f64>,
+    pub zero_dropouts: bool,
+}
+
+impl Assertions {
+    pub fn enabled(&self) -> bool {
+        self.min_fps.is_some() || self.zero_dropouts
+    }
+
+    pub fn failures(&self, run: &Run) -> Vec<String> {
+        let mut failures = Vec::new();
+        if let Some(min) = self.min_fps {
+            match run.output.fps() {
+                Some(fps) if fps >= min => (),
+                Some(fps) => failures.push(format!(
+                    "measured {fps:.3} FPS, below the {min} FPS minimum"
+                )),
+                None => failures.push("minimum FPS: no field timings were measured".into()),
+            }
+        }
+        if self.zero_dropouts {
+            if !run.game.audio_playback_observed {
+                failures.push("zero audio dropouts: audio playback was not measured".into());
+            } else if run.game.audio_dropouts != 0 {
+                failures.push(format!(
+                    "measured {} audio dropouts, expected zero",
+                    run.game.audio_dropouts
+                ));
+            }
+        }
+        failures
+    }
+}
+
 pub(crate) struct Run {
     headless: bool,
     unpaced: bool,
@@ -50,6 +86,7 @@ impl Run {
             "game_thread_fields": self.game.fields.times.len(),
             "game_thread_fps": self.game.fields.fps(),
             "audio_output_active": self.game.audio_output_active,
+            "audio_playback_observed": self.game.audio_playback_observed,
             "audio_dropouts": self.game.audio_dropouts,
             "native_bodies_run": self.game.native_bodies_run,
             "native_bodies_scope": "direct_and_committed_accounted_game_bodies",
@@ -57,8 +94,20 @@ impl Run {
         })
     }
 
-    pub(crate) fn write(&mut self, path: &Path, error: Option<&str>) -> Result<(), String> {
-        let json = format!("{:#}\n", self.report(error));
+    pub(crate) fn write(
+        &mut self,
+        path: &Path,
+        error: Option<&str>,
+        assertions: &Assertions,
+    ) -> Result<(), String> {
+        let mut report = self.report(error);
+        if assertions.enabled() {
+            report["assertions"] = json!({
+                "minimum_fps": assertions.min_fps,
+                "zero_audio_dropouts": assertions.zero_dropouts,
+            });
+        }
+        let json = format!("{report:#}\n");
         std::fs::write(path, json).map_err(|e| format!("--bench-json {}: {e}", path.display()))
     }
 }
@@ -66,6 +115,96 @@ impl Run {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn measured_run(interval: Duration) -> Run {
+        let start = Instant::now();
+        let mut run = Run::new(true, false);
+        run.output.record(start, start + interval);
+        run
+    }
+
+    #[test]
+    fn exact_fps_threshold_passes() {
+        let run = measured_run(Duration::from_millis(20));
+        let assertions = Assertions {
+            min_fps: Some(50.0),
+            zero_dropouts: false,
+        };
+        assert!(assertions.failures(&run).is_empty());
+    }
+
+    #[test]
+    fn minimum_fps_uses_completed_output_fields() {
+        let mut run = measured_run(Duration::from_millis(20));
+        let start = Instant::now();
+        run.game
+            .fields
+            .record(start, start + Duration::from_millis(10));
+        let assertions = Assertions {
+            min_fps: Some(60.0),
+            zero_dropouts: false,
+        };
+        assert_eq!(
+            assertions.failures(&run),
+            ["measured 50.000 FPS, below the 60 FPS minimum"]
+        );
+    }
+
+    #[test]
+    fn no_elapsed_timing_cannot_pass_the_fps_gate() {
+        let run = measured_run(Duration::ZERO);
+        let assertions = Assertions {
+            min_fps: Some(1.0),
+            zero_dropouts: false,
+        };
+        assert_eq!(
+            assertions.failures(&run),
+            ["minimum FPS: no field timings were measured"]
+        );
+    }
+
+    #[test]
+    fn opening_an_audio_device_without_playback_is_insufficient() {
+        let mut run = Run::new(true, false);
+        run.game.audio_output_active = true;
+        let assertions = Assertions {
+            min_fps: None,
+            zero_dropouts: true,
+        };
+        assert_eq!(
+            assertions.failures(&run),
+            ["zero audio dropouts: audio playback was not measured"]
+        );
+    }
+
+    #[test]
+    fn observed_playback_with_zero_dropouts_passes() {
+        let mut run = Run::new(true, false);
+        run.game.audio_playback_observed = true;
+        let assertions = Assertions {
+            min_fps: None,
+            zero_dropouts: true,
+        };
+        assert!(assertions.failures(&run).is_empty());
+    }
+
+    #[test]
+    fn fps_and_dropout_failures_are_both_reported() {
+        let mut run = measured_run(Duration::from_millis(20));
+        run.game.audio_playback_observed = true;
+        run.game.audio_dropouts = 1;
+        let assertions = Assertions {
+            min_fps: Some(60.0),
+            zero_dropouts: true,
+        };
+        assert_eq!(
+            assertions.failures(&run),
+            [
+                "measured 50.000 FPS, below the 60 FPS minimum",
+                "measured 1 audio dropouts, expected zero"
+            ]
+        );
+    }
 
     #[test]
     fn percentiles_use_nearest_rank_with_a_retained_tail() {

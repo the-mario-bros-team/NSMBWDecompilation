@@ -13,6 +13,7 @@
 mod app;
 mod banner;
 mod cpu;
+mod diagnostics;
 mod dialogs;
 mod disc;
 mod draw;
@@ -37,6 +38,7 @@ const USAGE: &str = "usage: nsmbw-launcher [--launcher] [--root <folder>] [<game
                       [--script <frame>:<move>,...] [--shot <frame>:<file.png>]... [--frames <n>] [--size <w>x<h>]
   --launcher         show the launcher even when Skip Launcher is on (as holding Shift does)
   --disc-health [--json|--toml] <path>  report retail disc identity, file table, and asset health
+  --diagnostics-json <path> [--root <folder>]  export selected-version readiness
   --root <folder>    where the launcher keeps everything and looks for nsmbw-port.exe
                      (default: the folder nsmbw-launcher.exe is in)
   <path>             a game folder or a disc image (ISO, WBFS, RVZ, WIA, ...) to use, as if dropped
@@ -185,8 +187,10 @@ fn disc_health(args: impl Iterator<Item = OsString>) -> ExitCode {
 
 fn main() -> ExitCode {
     let mut command = std::env::args_os().skip(1);
-    if command.next().is_some_and(|arg| arg == "--disc-health") {
-        return disc_health(command);
+    match command.next().as_deref().and_then(|arg| arg.to_str()) {
+        Some("--disc-health") => return disc_health(command),
+        Some("--diagnostics-json") => return diagnostics::run(command),
+        _ => (),
     }
     if std::env::args().any(|a| a == "-h" || a == "--help") {
         println!("{USAGE}");

@@ -46,6 +46,7 @@ struct Queue {
     /// One output frame advances this by `PCM_TICKS_PER_SECOND`.
     pos: u64,
     playing: bool,
+    played: bool,
     dropouts: u64,
 }
 
@@ -57,6 +58,7 @@ impl Queue {
             queued_ticks: 0,
             pos: 0,
             playing: false,
+            played: false,
             dropouts: 0,
         }
     }
@@ -65,6 +67,7 @@ impl Queue {
         if !self.playing && self.remaining() >= TARGET_TICKS * self.device_rate {
             self.playing = true;
         }
+        self.played |= self.playing && !out.is_empty();
         for frame in out.chunks_mut(channels) {
             let pcm = if self.playing {
                 self.read_frame()
@@ -279,9 +282,10 @@ impl Audio {
         self.queue.lock().unwrap().fill_silence(rate);
     }
 
-    /// Times playback ran dry, so far.
-    pub fn dropouts(&self) -> u64 {
-        self.queue.lock().unwrap().dropouts
+    /// Whether the output callback played queued audio, and how often playback ran dry.
+    pub fn playback_health(&self) -> (bool, u64) {
+        let queue = self.queue.lock().unwrap();
+        (queue.played, queue.dropouts)
     }
 }
 
