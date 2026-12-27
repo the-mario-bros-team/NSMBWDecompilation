@@ -34644,67 +34644,71 @@ const W108_ELEMENT_HANDLERS: usize = 0x802f_8ed0;
 /// medium - the twin `0x8023F000` fixes the layout, the search and the Hermite
 /// expression; the `psq_l` index hint is modelled with the zero-fraction
 /// 16-bit GQR arm (`// inferred:` from `0x801AB150` clearing the GQRs).
-pub unsafe fn float_nw4r_g3d_unnamed_g3d_resanmchr_cpp_calc_animation_fvs_nw4r_g3d_unnamed_g3d_resanmchr_cpp_c_anm_fmt_traits_nw4r_g3d_res_anm_chr_fvs96_data(time: f64, track: usize) -> f64 {
+pub unsafe fn float_nw4r_g3d_unnamed_g3d_resanmchr_cpp_calc_animation_fvs_nw4r_g3d_unnamed_g3d_resanmchr_cpp_c_anm_fmt_traits_nw4r_g3d_res_anm_chr_fvs96_data(
+    time: f64,
+    track: usize,
+) -> f64 {
     let count = read_u16(track) as u32;
     let start = read_f32(track + 8) as f64;
-    let last_key = track + count.wrapping_sub(1) as usize * 12 + 8;
-    let last = read_f32(last_key) as f64;
-    if start < time {
-        if time < last {
-            let rate = read_f32(track + 4);
-            let hint = (rate * (((time - start) as f32 as f64 * count as f64) as f32)) as u16 as usize;
-            let mut key = track + 8 + hint * 12;
-            if read_f32(key) as f64 <= time {
-                loop {
-                    let next = key + 12;
-                    if !(read_f32(next) as f64 <= time) {
-                        break;
-                    }
-                    key = next;
-                }
-            } else {
-                loop {
-                    key -= 12;
-                    if !(time < read_f32(key) as f64) {
-                        break;
-                    }
-                }
-            }
-            let key_time = read_f32(key) as f64;
-            if key_time == time {
-                return read_f32(key + 4) as f64;
-            }
-            // observed 0x802401C8..0x80240228: `fres` plus one paired Newton
-            // step (`ps_add`, `ps_mul`, fused `ps_nmsub`), then single and fused
-            // (`fmsubs`/`fmadds`) ops; each rounds to single once.
-            let dt = crate::platform::fsubs(time, key_time) as f64;
-            let span = crate::platform::fsubs(read_f32(key + 12) as f64, key_time) as f64;
-            let value = read_f32(key + 4) as f64;
-            let tangent = read_f32(key + 8) as f64;
-            let next_value = read_f32(key + 16) as f64;
-            let next_tangent = read_f32(key + 20) as f64;
-            let two = read_f32(sda2(W108_SPLINE_TWO)) as f64;
-            let three = read_f32(sda2(W108_SPLINE_THREE)) as f64;
-            let unit = read_f32(sda2(WAVE96_FLOAT_UNIT)) as f64;
-            let diff = crate::platform::fsubs(value, next_value) as f64;
-            let estimate = (1.0 / span) as f32 as f64;
-            let twice = (estimate + estimate) as f32 as f64;
-            let square = crate::platform::fmuls(estimate, estimate) as f64;
-            let inv = crate::platform::fnmsubs(span, square, twice) as f64;
-            let u = crate::platform::fmuls(dt, inv) as f64;
-            let v = (dt * inv - unit) as f32 as f64;
-            let w = (two * u - three) as f32 as f64;
-            let u_next = crate::platform::fmuls(u, next_tangent) as f64;
-            let dt_v = crate::platform::fmuls(dt, v) as f64;
-            let slope = crate::platform::fmuls(w, diff) as f64;
-            let tangents = (v * tangent + u_next) as f32 as f64;
-            let curve = crate::platform::fmuls(u, slope) as f64;
-            let base = (u * curve + value) as f32 as f64;
-            return (dt_v * tangents + base) as f32 as f64;
-        }
+    if time <= start {
+        return read_f32(track + 12) as f64;
+    }
+    let last_key = (track as u32)
+        .wrapping_add(count.wrapping_sub(1).wrapping_mul(12))
+        .wrapping_add(8) as usize;
+    if read_f32(last_key) as f64 <= time {
         return read_f32(last_key + 4) as f64;
     }
-    read_f32(track + 12) as f64
+    let rate = read_f32(track + 4);
+    let hint = (rate * (((time - start) as f32 as f64 * count as f64) as f32)) as u16 as usize;
+    let mut key = track + 8 + hint * 12;
+    if !(time < read_f32(key) as f64) {
+        loop {
+            let next = key + 12;
+            if !(read_f32(next) as f64 <= time) {
+                break;
+            }
+            key = next;
+        }
+    } else {
+        loop {
+            key -= 12;
+            if !(time < read_f32(key) as f64) {
+                break;
+            }
+        }
+    }
+    let key_time = read_f32(key) as f64;
+    if key_time == time {
+        return read_f32(key + 4) as f64;
+    }
+    // observed 0x802401C8..0x80240228: `fres` plus one paired Newton
+    // step (`ps_add`, `ps_mul`, fused `ps_nmsub`), then single and fused
+    // (`fmsubs`/`fmadds`) ops; each rounds to single once.
+    let dt = crate::platform::fsubs(time, key_time) as f64;
+    let span = crate::platform::fsubs(read_f32(key + 12) as f64, key_time) as f64;
+    let value = read_f32(key + 4) as f64;
+    let tangent = read_f32(key + 8) as f64;
+    let next_value = read_f32(key + 16) as f64;
+    let next_tangent = read_f32(key + 20) as f64;
+    let two = read_f32(sda2(W108_SPLINE_TWO)) as f64;
+    let three = read_f32(sda2(W108_SPLINE_THREE)) as f64;
+    let unit = read_f32(sda2(WAVE96_FLOAT_UNIT)) as f64;
+    let diff = crate::platform::fsubs(value, next_value) as f64;
+    let estimate = (1.0 / span) as f32 as f64;
+    let twice = (estimate + estimate) as f32 as f64;
+    let square = crate::platform::fmuls(estimate, estimate) as f64;
+    let inv = crate::platform::fnmsubs(span, square, twice) as f64;
+    let u = crate::platform::fmuls(dt, inv) as f64;
+    let v = crate::platform::fmsubs(dt, inv, unit) as f64;
+    let w = crate::platform::fmsubs(two, u, three) as f64;
+    let u_next = crate::platform::fmuls(u, next_tangent) as f64;
+    let dt_v = crate::platform::fmuls(dt, v) as f64;
+    let slope = crate::platform::fmuls(w, diff) as f64;
+    let tangents = crate::platform::fmadds(v, tangent, u_next) as f64;
+    let curve = crate::platform::fmuls(u, slope) as f64;
+    let base = crate::platform::fmadds(u, curve, value) as f64;
+    crate::platform::fmadds(dt_v, tangents, base) as f64
 }
 
 /// Samples one 16-bit Hermite key track.
@@ -34744,11 +34748,14 @@ pub unsafe fn float_nw4r_g3d_unnamed_g3d_resanmchr_cpp_calc_animation_fvs_nw4r_g
 /// (0x80240240..0x802403B8); the fused ops are an exact single product in
 /// `f64` plus one rounding, and `fres` is the exact reciprocal rounded to
 /// single, as the emulator computes them.
-pub unsafe fn float_nw4r_g3d_unnamed_g3d_resanmchr_cpp_calc_animation_fvs_nw4r_g3d_unnamed_g3d_resanmchr_cpp_c_anm_fmt_traits_nw4r_g3d_res_anm_chr_fvs48_data(time: f64, track: usize) -> f64 {
+pub unsafe fn float_nw4r_g3d_unnamed_g3d_resanmchr_cpp_calc_animation_fvs_nw4r_g3d_unnamed_g3d_resanmchr_cpp_c_anm_fmt_traits_nw4r_g3d_res_anm_chr_fvs48_data(
+    time: f64,
+    track: usize,
+) -> f64 {
     // GQR6 = s16 scaled 2^-5, GQR3 = u16, GQR7 = s16 scaled 2^-8.
     let key_time = |key: usize| read_u16(key) as i16 as f32 / 32.0;
     let tangent = |key: usize| read_u16(key + 4) as i16 as f32 / 256.0;
-    let fused = |a: f32, c: f32, b: f32| ((a as f64) * (c as f64) + b as f64) as f32;
+    let fused = |a: f32, c: f32, b: f32| crate::platform::fmadds(a as f64, c as f64, b as f64);
     let scale = read_f32(track + 8);
     let bias = read_f32(track + 12);
     // `fmadds f, scale, (u16)value, bias`.
@@ -34809,11 +34816,11 @@ pub unsafe fn float_nw4r_g3d_unnamed_g3d_resanmchr_cpp_calc_animation_fvs_nw4r_g
     let estimate = (1.0f64 / width as f64) as f32;
     let twice = estimate + estimate;
     let square = estimate * estimate;
-    let inverse = (-((width as f64) * (square as f64) - twice as f64)) as f32;
+    let inverse = crate::platform::fnmsubs(width as f64, square as f64, twice as f64);
     let u = dt * inverse;
     // `fmsubs f8,f10,f9,f4` and `fmsubs f1,f2,f3,f1`.
-    let v = ((dt as f64) * (inverse as f64) - one as f64) as f32;
-    let basis = ((two as f64) * (u as f64) - three as f64) as f32;
+    let v = crate::platform::fmsubs(dt as f64, inverse as f64, one as f64);
+    let basis = crate::platform::fmsubs(two as f64, u as f64, three as f64);
     let weighted = u * tan1;
     let lead = dt * v;
     let shaped = u * (basis * difference);
@@ -35917,8 +35924,11 @@ unsafe fn w111_ldexp(mantissa: f64, exponent: i32) -> f64 {
 /// # Confidence
 /// medium - every load, GQR, branch and fused operation follows the listing
 /// (0x802403C0..0x802405A8); the tail is the one of [`float_nw4r_g3d_unnamed_g3d_resanmchr_cpp_calc_animation_fvs_nw4r_g3d_unnamed_g3d_resanmchr_cpp_c_anm_fmt_traits_nw4r_g3d_res_anm_chr_fvs48_data`].
-pub unsafe fn float_nw4r_g3d_unnamed_g3d_resanmchr_cpp_calc_animation_fvs_nw4r_g3d_unnamed_g3d_resanmchr_cpp_c_anm_fmt_traits_nw4r_g3d_res_anm_chr_fvs32_data(time: f64, track: usize) -> f64 {
-    let fused = |a: f32, c: f32, b: f32| ((a as f64) * (c as f64) + b as f64) as f32;
+pub unsafe fn float_nw4r_g3d_unnamed_g3d_resanmchr_cpp_calc_animation_fvs_nw4r_g3d_unnamed_g3d_resanmchr_cpp_c_anm_fmt_traits_nw4r_g3d_res_anm_chr_fvs32_data(
+    time: f64,
+    track: usize,
+) -> f64 {
+    let fused = |a: f32, c: f32, b: f32| crate::platform::fmadds(a as f64, c as f64, b as f64);
     let scale = read_f32(track + 8);
     let bias = read_f32(track + 12);
     // `rlwinm ..,20,20,31` + `sth` + GQR3, then `fmadds f, scale, raw, bias`.
@@ -35980,10 +35990,10 @@ pub unsafe fn float_nw4r_g3d_unnamed_g3d_resanmchr_cpp_calc_animation_fvs_nw4r_g
     let estimate = (1.0f64 / width as f64) as f32;
     let twice = estimate + estimate;
     let square = estimate * estimate;
-    let inverse = (-((width as f64) * (square as f64) - twice as f64)) as f32;
+    let inverse = crate::platform::fnmsubs(width as f64, square as f64, twice as f64);
     let u = dt * inverse;
-    let v = ((dt as f64) * (inverse as f64) - one as f64) as f32;
-    let basis = ((two as f64) * (u as f64) - three as f64) as f32;
+    let v = crate::platform::fmsubs(dt as f64, inverse as f64, one as f64);
+    let basis = crate::platform::fmsubs(two as f64, u as f64, three as f64);
     let weighted = u * tan1;
     let lead = dt * v;
     let shaped = u * (basis * difference);
