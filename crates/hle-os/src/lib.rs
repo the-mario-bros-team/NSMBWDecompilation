@@ -830,14 +830,23 @@ enum Why {
     SliceEndDrop,
     ExtendDrop,
     HleReplace,
+    SliceNoReplay,
+    SliceCycles,
+    SliceExceptions,
+    SliceTimebase,
+    SliceThread,
+    SliceBodyKind,
+    SliceMmioBody,
+    ExtendIos,
 }
 
-const WHY_NAMES: [&str; 21] = [
+const WHY_NAMES: [&str; 29] = [
     "ram_body_poll", "dsp_mailbox", "shadow_load", "exception_or_irq", "ios_reply", "thread_switch",
     "mftb_unreplayed", "mftb_inexact", "body_none", "replay_slices_cap", "replay_pages_cap",
     "extra_dirty_pages", "replay_mmio", "replay_cpu_diff", "cross_slice_mmio", "nested_depth_cap",
     "nested_other", "parent_resume", "slice_end_drop", "extend_drop",
-    "hle_replace",
+    "hle_replace", "slice_no_replay", "slice_cycles", "slice_exceptions", "slice_timebase", "slice_thread",
+    "slice_body_kind", "slice_mmio_body", "extend_ios",
 ];
 
 /// Parents a nested check may keep suspended at once.
@@ -922,11 +931,23 @@ fn original_frame(mem: &Mem, addr: u32, entry_r1: u32) -> Option<u32> {
 struct MmioSnapshot {
     dsp: hw::MailboxSnapshot,
     ipc: hw::IpcSnapshot,
+    /// SI `COMCSR` (`0xCD006434`) and `SISR` (`0xCD006438`) at entry.
+    /// `CompleteTransfer` (`0x801BA800`) reads them, then clears `SISR`
+    /// error bits: the live hardware no longer holds the entry value when
+    /// the shadow runs.
+    si: [u32; 2],
 }
 
 impl MmioSnapshot {
-    fn capture(hw: &Hw) -> Self {
-        Self { dsp: hw.mailbox_snapshot(), ipc: hw.ipc_snapshot() }
+    fn capture(hw: &Rc<RefCell<Hw>>) -> Self {
+        let (dsp, ipc) = {
+            let h = hw.borrow();
+            (h.mailbox_snapshot(), h.ipc_snapshot())
+        };
+        // SI register reads have no side effects.
+        let mut port = HwPort(hw.clone());
+        let si = [0xCD00_6434, 0xCD00_6438].map(|a| guest_mem::Mmio::read(&mut port, a, 4));
+        Self { dsp, ipc, si }
     }
 
     /// `Dsp::read16` against the copy (see the struct doc for the
@@ -1035,6 +1056,9 @@ impl MmioSnapshot {
                 }
             });
         }
+        if size == 4 && matches!(a, 0x0D006_434 | 0x0D006_438) {
+            return Some(self.si[((a - 0x0D006_434) / 4) as usize]);
+        }
         if (0x0D000_000..0x0D000_100).contains(&a) {
             let w = self.ipc_read32(a & !3);
             return Some(match size {
@@ -1062,6 +1086,21 @@ impl MmioSnapshot {
                     let old = self.dsp_read16(off & !1);
                     let v = if off & 1 == 0 { (old & 0xFF) | (value as u16) << 8 } else { (old & 0xFF00) | (value as u16 & 0xFF) };
                     self.dsp_write16(off & !1, v);
+                }
+            }
+            return true;
+        }
+        if size == 4 && matches!(a, 0x0D006_434 | 0x0D006_438) {
+            // `Si::write`: SISR error bits clear on 1; COMCSR interrupt bits
+            // clear on 1 and TSTART's transfer effect is shadow-local.
+            if a == 0x0D006_438 {
+                self.si[1] &= !(value & 0x0F0F_0F0F);
+            } else {
+                let ints = self.si[0] & 0x9000_0000 & !(value & 0x9000_0000);
+                self.si[0] = (value & !0x9000_0001) | ints;
+                if value & 1 != 0 {
+                    self.si[0] |= 0xA000_0000;
+                    self.si[1] |= 1 << (27 - 8 * ((value >> 1) & 3));
                 }
             }
             return true;
@@ -1159,7 +1198,7 @@ const TB_TIMING_EXEMPT: &[u32] = &[0x801B_EF50, 0x801B_EEE0, 0x801C_0020, 0x801A
 /// write the control/IRQ words and the doorbell). Writes stay
 /// shadow-local in all four: a delegated IPC control write with bit 0
 /// set would enqueue a duplicate request on the live device.
-const MMIO_SNAPSHOT: &[u32] = &[0x801D_5700, 0x801D_5990, 0x8022_43C0, 0x8022_4620];
+const MMIO_SNAPSHOT: &[u32] = &[0x801D_5700, 0x801D_5990, 0x8022_43C0, 0x8022_4620, 0x801B_A800];
 
 /// A CPU and RAM that run the body for validation without touching the live
 /// machine. Guest calls the body makes run here too.
@@ -1168,6 +1207,9 @@ struct ShadowRuntime {
     cpu: Cpu,
     mem: Mem,
     blocks: Blocks,
+    /// Blocks that stop at every [`Addrs::special`] pc, for replaying a
+    /// cross-slice call the way the live machine ran it. Built on first use.
+    replay_blocks: Option<Blocks>,
     mmio_accessed: Rc<Cell<bool>>,
     /// Live hardware for delegated MMIO reads; set only for the duration
     /// of a [`MMIO_READ_DELEGATE`] check and cleared by every `load`.
@@ -1197,6 +1239,7 @@ impl ShadowRuntime {
                 snapshot: mmio_snapshot.clone(),
             })),
             blocks: Blocks::new(&[]),
+            replay_blocks: None,
             mmio_accessed,
             mmio_hw,
             mmio_snapshot,
@@ -1337,7 +1380,7 @@ impl ShadowRuntime {
     /// entry bytes for the Rust run. A replay writing any additional page
     /// cannot be rewound here, so decline it. On rejection the next load
     /// resynchronizes every page dirtied by either machine.
-    fn replay_return(&mut self, pending: &PendingNative, live: &Mem, cpu: &mut Cpu) -> Result<(), Why> {
+    fn replay_return(&mut self, pending: &PendingNative, live: &Mem, cpu: &mut Cpu, addrs: &Addrs, aux_effects: bool) -> Result<(), Why> {
         let elapsed = cpu.cycles.saturating_sub(pending.cpu.cycles);
         if elapsed > REPLAY_CYCLES {
             return Err(Why::ReplaySlicesCap);
@@ -1352,7 +1395,7 @@ impl ShadowRuntime {
             };
             saved.push((page, bytes.to_vec()));
         }
-        if self.run_function(pending.addr, pending.return_to, elapsed, &[]) != Some(elapsed)
+        if self.run_function_replaced(pending.addr, pending.return_to, elapsed, addrs, aux_effects) != Some(elapsed)
             || self.cpu.calls != cpu.calls
             || !same_cpu_state(&mut self.cpu, cpu)
         {
@@ -1379,6 +1422,38 @@ impl ShadowRuntime {
         }
         self.cpu = pending.cpu.clone();
         Ok(())
+    }
+
+    /// [`Self::run_function`] for a replay of the live run: where the live
+    /// dispatcher took a [`replace`] shortcut (strcmp, sqrt, the reverb, the
+    /// return-at-once hooks) the replay takes the same one, since the live
+    /// original never ran that code. `replace` is a pure function of the CPU
+    /// and RAM, so a replay that disagrees with live still disagrees.
+    fn run_function_replaced(
+        &mut self,
+        entry: u32,
+        return_to: u32,
+        max_steps: u64,
+        addrs: &Addrs,
+        aux_effects: bool,
+    ) -> Option<u64> {
+        let entry_sp = self.cpu.gpr[1];
+        self.cpu.pc = entry;
+        let blocks = self.replay_blocks.get_or_insert_with(|| Blocks::new(&addrs.special));
+        let mut steps = 0u64;
+        while !(self.cpu.pc == return_to && self.cpu.gpr[1] == entry_sp) {
+            let pc = self.cpu.pc;
+            // The entry pc itself is the call being replayed, not a nested one.
+            if pc != entry && addrs.may_be_special(pc) && replace(&mut self.cpu, &mut self.mem, addrs, pc, aux_effects) {
+                continue;
+            }
+            let (n, _) = self.cpu.run_block(&mut self.mem, blocks).ok()?;
+            steps += u64::from(n).max(1);
+            if steps > max_steps {
+                return None;
+            }
+        }
+        Some(steps)
     }
 
     /// Runs the guest function at `entry` on the shadow until it returns to
@@ -1770,7 +1845,7 @@ pub struct System {
     /// up as differences that aren't the body's.
     native_inconclusive: u64,
     /// Inconclusive reasons, kept only when `NSMBW_RUST_LOCKSTEP_STATS` is set.
-    lockstep_why: Option<Box<[u64; 21]>>,
+    lockstep_why: Option<Box<[u64; 29]>>,
     pub cpu: Cpu,
     pub mem: Mem,
     pub hw: Rc<RefCell<Hw>>,
@@ -2035,7 +2110,7 @@ impl System {
         }
         let native_memcpy = (addrs.memcpy != 0)
             .then(|| native_memcpy::NativeCopy::new(addrs.memcpy..MEMCPY_END));
-        Ok(Self { memcpy_validator, native_memcpy, e1_ring_copy: None, native_bodies: Vec::new(), native_filter: BodyFilter::default(), native_rel_pending: Vec::new(), native_rel_skip: Default::default(), native_void: Default::default(), native_float: Vec::new(), native_pair: Vec::new(), native_lockstep: false, native_accounted: false, direct: Direct::default(), in_native: false, native_budget: 0, accounted_entry_budgets: Vec::new(), native_per_body: Vec::new(), native_pending: None, native_frame: (0, 0, 0), native_shadow: None, native_validated: 0, native_failed: 0, native_game_report: (0, 0), native_inconclusive: 0, lockstep_why: std::env::var_os("NSMBW_RUST_LOCKSTEP_STATS").filter(|v| v != "0").map(|_| Box::new([0; 21])), cpu, mem, hw, gx_trace_sites: Vec::new(), ios_version, linked: Vec::new(), link_calls: Vec::new(), steps: 0, slices, idle_cycles: 0, blocks: Blocks::new(&addrs.special), light_textures: Default::default(), aux_effects: true, recomp: None, recomp_steps: 0, recomp_entries: 0, menu, p1: Default::default(), display: Default::default(), camera: Default::default(), joins: Default::default(), version, addrs })
+        Ok(Self { memcpy_validator, native_memcpy, e1_ring_copy: None, native_bodies: Vec::new(), native_filter: BodyFilter::default(), native_rel_pending: Vec::new(), native_rel_skip: Default::default(), native_void: Default::default(), native_float: Vec::new(), native_pair: Vec::new(), native_lockstep: false, native_accounted: false, direct: Direct::default(), in_native: false, native_budget: 0, accounted_entry_budgets: Vec::new(), native_per_body: Vec::new(), native_pending: None, native_frame: (0, 0, 0), native_shadow: None, native_validated: 0, native_failed: 0, native_game_report: (0, 0), native_inconclusive: 0, lockstep_why: std::env::var_os("NSMBW_RUST_LOCKSTEP_STATS").filter(|v| v != "0").map(|_| Box::new([0; 29])), cpu, mem, hw, gx_trace_sites: Vec::new(), ios_version, linked: Vec::new(), link_calls: Vec::new(), steps: 0, slices, idle_cycles: 0, blocks: Blocks::new(&addrs.special), light_textures: Default::default(), aux_effects: true, recomp: None, recomp_steps: 0, recomp_entries: 0, menu, p1: Default::default(), display: Default::default(), camera: Default::default(), joins: Default::default(), version, addrs })
     }
 
     /// Registers a Rust body that replaces the guest function at `addr`.
@@ -3675,7 +3750,7 @@ impl System {
         // `load` copies RAM only, so capturing before it is equivalent.
         let snapshot = MMIO_SNAPSHOT
             .contains(&pc)
-            .then(|| MmioSnapshot::capture(&self.hw.borrow()));
+            .then(|| MmioSnapshot::capture(&self.hw));
         if pc == 0x801D_5990
             && snapshot.as_ref().is_some_and(|s| s.dsp.queue.is_empty())
         {
@@ -3835,7 +3910,7 @@ impl System {
         let fifo = self.hw.borrow().cpu_fifo();
         let Some(shadow) = self.native_shadow.as_mut() else { return };
         let replay = if pending.crossed_slice {
-            shadow.replay_return(&pending, &self.mem, &mut self.cpu)
+            shadow.replay_return(&pending, &self.mem, &mut self.cpu, &self.addrs, self.aux_effects)
         } else {
             Ok(())
         };
@@ -5553,9 +5628,31 @@ impl System {
             if running && self.hw.borrow().ios_writes == pending.ios_writes {
                 pending.crossed_slice = true;
             } else {
-                self.discard_lockstep(Why::ExtendDrop);
+                self.discard_lockstep(if running { Why::ExtendIos } else { Why::ExtendDrop });
             }
         } else {
+            // Say which clause of `extend` refused, so the statistics split
+            // `slice_end_drop` (behaviour is unchanged: end_slice drops it).
+            if let Some(p) = self.native_pending.as_ref() {
+                if self.cpu.pc != p.return_to || self.cpu.gpr[1] != p.sp {
+                    let why = if !self.native_shadow.as_ref().is_some_and(|s| s.replay_slices) {
+                        Why::SliceNoReplay
+                    } else if self.cpu.cycles.saturating_sub(p.cpu.cycles) >= REPLAY_CYCLES {
+                        Why::SliceCycles
+                    } else if self.cpu.exceptions != p.exceptions {
+                        Why::SliceExceptions
+                    } else if self.cpu.tb_reads != p.tb_reads {
+                        Why::SliceTimebase
+                    } else if self.mem.ram(CURRENT_THREAD, 4) != Some(p.thread.to_be_bytes().as_slice()) {
+                        Why::SliceThread
+                    } else if !matches!(self.native_body(p.addr), Some(RegisteredBody::Function(_))) {
+                        Why::SliceBodyKind
+                    } else {
+                        Why::SliceMmioBody
+                    };
+                    self.discard_lockstep(why);
+                }
+            }
             self.end_slice();
         }
         let s = self.slices.borrow();

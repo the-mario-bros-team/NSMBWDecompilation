@@ -411,6 +411,59 @@ mod lockstep_replay {
         assert_eq!(old.mem.hash(), new.mem.hash());
     }
 
+    /// The live call took a `replace` shortcut (zero instructions) where a raw
+    /// PowerPC replay would run the target's `blr`: the replay must take the
+    /// same shortcut to validate, and a wrong body must still fail.
+    #[test]
+    fn replay_takes_the_same_replace_shortcut_as_live() {
+        for fault in [0, 1] {
+            let fixture = DiscFixture::new();
+            let mut s = fixture.boot("replay-replace");
+            let target = s.addrs.return_at_once[0];
+            assert_ne!(target, 0);
+            let delay_then_call = [
+                0x3880_012c, // li r4,300
+                0x7c89_03a6, // mtctr r4
+                0x3884_ffff, // addi r4,r4,-1
+                0x4200_fffc, // bdnz -4 (crosses the first poll)
+                0x7d88_02a6, // mflr r12
+                0x3d60_0000 | (target >> 16),     // lis r11,hi
+                0x616b_0000 | (target & 0xffff),  // ori r11,r11,lo
+                0x7d69_03a6, // mtctr r11
+                0x4e80_0421, // bctrl
+                0x7d88_03a6, // mtlr r12
+                0x8003_0000, // lwz r0,0(r3)
+                0x3800_0000 | 0, // placeholder replaced below
+                0x9003_0000, // stw r0,0(r3)
+                0x4e80_0020, // blr
+            ];
+            let mut words = delay_then_call;
+            words[11] = 0x3000_0003; // addic r0,r0,3 (not addi: r0 would read as 0)
+            for (i, word) in words.into_iter().enumerate() {
+                s.mem.write_u32(ACTOR + i as u32 * 4, word).unwrap();
+            }
+            s.mem.write_u32(target, 0x4e80_0020).unwrap(); // blr
+            s.mem.write_u32(VALUE, 100).unwrap();
+            s.cpu.pc = ACTOR;
+            s.cpu.lr = PARK;
+            s.cpu.gpr[3] = VALUE;
+            s.cpu.gpr[5] = fault;
+            s.cpu.msr &= !MSR_EE;
+            s.set_native_lockstep(true, 1);
+            s.register_native(ACTOR, update);
+            let mut shadow = ShadowRuntime::new();
+            shadow.replay_slices = true;
+            s.native_shadow = Some(shadow);
+            s.run_field(s.cpu.cycles + 2 * SLICE).unwrap();
+            assert_eq!(s.mem.read_u32(VALUE), Ok(103));
+            if fault == 0 {
+                assert_eq!(s.native_per_body(), vec![(ACTOR, 1, 0, 0)]);
+            } else {
+                assert_eq!(s.native_per_body(), vec![(ACTOR, 0, 1, 0)]);
+            }
+        }
+    }
+
     #[test]
     fn wrong_ram_or_return_fails_after_poll() {
         for fault in [1, 2] {
