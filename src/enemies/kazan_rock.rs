@@ -411,6 +411,7 @@ pub unsafe fn da_kazan_rock_execute(actor: usize) -> u32 {
                 body.pos().y() - act.visible_size().y(),
                 body.pos().z(),
             ]);
+            let sound = platform::read_u32(0x8042_9D60);
             abi_call2!(
                 0x8006_A4B0,
                 sample.as_mut_ptr() as u32,
@@ -418,7 +419,7 @@ pub unsafe fn da_kazan_rock_execute(actor: usize) -> u32 {
             );
             abi_call4!(
                 0x8019_8C30,
-                platform::read_u32(0x8042_9D60),
+                sound,
                 0x2CC,
                 sample.as_ptr() as u32,
                 0

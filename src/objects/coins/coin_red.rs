@@ -111,14 +111,14 @@ pub unsafe fn select_items(owner: usize) {
 pub unsafe fn execute_state_move_80af18b0(actor: usize) {
     if crate::platform::in_frame(crate::platform::rel(0x80AF_1200u32), || collect_red_coin_80af1200(actor)) == 0 {
         let mask_table = platform::read_u32(DAT_8042A078) as usize;
-        if (platform::read_u32(mask_table + 4) & DaEnRedcoin::at(actor).unk_35c()) == 0
-            && (platform::read_u32(mask_table) & platform::read_u32(actor + DActor::OFFSET_UNK_358)) == 0
-        {
+        let low = platform::read_u32(mask_table) & platform::read_u32(actor + DActor::OFFSET_UNK_358);
+        let high = platform::read_u32(mask_table + 4) & DaEnRedcoin::at(actor).unk_35c();
+        if low | high == 0 {
             crate::game::layouts::DaEnRedcoin::at(actor as usize).set_unk_69c(4);
             crate::game::layouts::DaEnRedcoin::at(actor as usize).set_unk_674(0);
             let class_vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
             call2(
-                DBaseActor::at(class_vtable).center_offset().y().to_bits() as usize,
+                platform::read_u32(class_vtable + 0xD4) as usize,
                 actor as u32,
                 crate::platform::rel(0x80B7_78D0),
             );

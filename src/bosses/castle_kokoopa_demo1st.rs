@@ -673,7 +673,7 @@ pub unsafe fn init_demo_and_spawn_actors_8066d800(actor: usize) {
     let base_x = DBaseActor::at(actor as usize).pos().x();
     let base_y = DBaseActor::at(actor as usize).pos().y();
 
-    let center = base_x + step * (bias + Rec8066d800Table::at(table).unk_0()) * scale;
+    let center = base_x + step * ((bias + Rec8066d800Table::at(table).unk_0()) * scale);
     DaCastleKokoopaDemo1st::at(actor as usize).set_center_x(center);
 
     let depth = Rec8066d800Table::at(table).unk_c();
@@ -694,6 +694,7 @@ pub unsafe fn init_demo_and_spawn_actors_8066d800(actor: usize) {
     DaCastleKokoopaDemo1st::at(actor as usize).set_unk_3e4(0);
 
     let lane_a = base_y + step * Rec8066d800Table::at(table).unk_14();
+    let lane_b = base_y + step * platform::read_f32(table + 0x18);
     let half_gap = step * (near + Rec8066d800Table::at(table).unk_0() * scale);
     let left_x = center - half_gap;
     let right_x = center + half_gap;
@@ -712,7 +713,7 @@ pub unsafe fn init_demo_and_spawn_actors_8066d800(actor: usize) {
     ) as usize;
     DaCastleKokoopaDemo1st::at(actor as usize).set_left_actor(first as u32);
 
-    let mut right = crate::platform::GuestLocal::at_frame(0x2C, [right_x.to_bits(), lane_a.to_bits(), plane]);
+    let mut right = crate::platform::GuestLocal::at_frame(0x2C, [right_x.to_bits(), lane_b.to_bits(), plane]);
     let second = abi_call6!(
         0x8006_4680,
         0x21,
@@ -724,16 +725,18 @@ pub unsafe fn init_demo_and_spawn_actors_8066d800(actor: usize) {
     ) as usize;
     DaCastleKokoopaDemo1st::at(actor as usize).set_right_actor(second as u32);
 
+    left[1] = (f32::from_bits(left[1]) + lift).to_bits();
+    let first = DaCastleKokoopaDemo1st::at(actor).left_actor() as usize;
     if first != 0 {
-        DBaseActor::at(first).pos().set_x(left_x);
-        DBaseActor::at(first).pos().set_y(lane_a + lift);
-        DBaseActor::at(first).pos().set_z(f32::from_bits(plane));
+        DBaseActor::at(first).pos().set_x(f32::from_bits(left[0]));
+        DBaseActor::at(first).pos().set_y(f32::from_bits(left[1]));
+        DBaseActor::at(first).pos().set_z(f32::from_bits(left[2]));
     }
 
     let offset = get_height_offset_8066e350(actor);
     let mut middle = crate::platform::GuestLocal::at_frame(0x14, [
         DaCastleKokoopaDemo1st::at(actor as usize).center_x().to_bits(),
-        (base_y + step * (extra + offset)).to_bits(),
+        (DBaseActor::at(actor).pos().y() + step * (extra + offset)).to_bits(),
         three,
     ]);
     let third = abi_call6!(
@@ -753,9 +756,11 @@ pub unsafe fn init_demo_and_spawn_actors_8066d800(actor: usize) {
         publish(third as u32, crate::platform::rel(0x8082_9888));
     }
 
+    let variant = DaCastleKokoopaDemo1st::at(actor).variant() as u32;
+    let table = crate::platform::rel(0x807E_97D8u32).wrapping_add(variant.wrapping_mul(0x1C)) as usize;
     let mut low = crate::platform::GuestLocal::at_frame(8, [
         DaCastleKokoopaDemo1st::at(actor as usize).center_x().to_bits(),
-        (base_y + step * Rec8066d800Table::at(table).unk_10()).to_bits(),
+        (DBaseActor::at(actor).pos().y() + step * Rec8066d800Table::at(table).unk_10()).to_bits(),
         pad,
     ]);
     let fourth = abi_call6!(
