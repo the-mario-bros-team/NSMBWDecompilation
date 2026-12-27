@@ -7584,7 +7584,11 @@ pub unsafe fn nw4r_snd_sound_archive_file_reader_get_file_count(this: usize) -> 
 /// # Confidence
 /// medium - every lookup and store is literal; the split between the raw entry
 /// words and the resolved name pointer is inferred from the call result.
-pub unsafe fn nw4r_snd_sound_archive_file_reader_read_file_info(this: usize, id: u32, out: usize) -> u32 {
+pub unsafe fn nw4r_snd_sound_archive_file_reader_read_file_info(
+    this: usize,
+    id: u32,
+    out: usize,
+) -> u32 {
     let base = Nw4rSndSoundArchiveFileReader::at(this).info_chunk() as usize;
     let table = platform::call3(
         FUN_80283A60,
@@ -7600,12 +7604,12 @@ pub unsafe fn nw4r_snd_sound_archive_file_reader_read_file_info(this: usize, id:
         return 0;
     }
 
-    let slot = table + id as usize * 8;
+    let slot = (table as u32).wrapping_add(id.wrapping_mul(8)) as usize;
     let entry = platform::call3(
         FUN_80283A60,
         RecNw4rSndSoundArchiveFileReaderReadFileInfoSlot::at(slot).unk_4() as u32,
         RecNw4rSndSoundArchiveFileReaderReadFileInfoSlot::at(slot).unk_8(),
-        base as u32,
+        Nw4rSndSoundArchiveFileReader::at(this).info_chunk() as u32,
     ) as usize;
     if entry == 0 {
         return 0;
@@ -7615,21 +7619,23 @@ pub unsafe fn nw4r_snd_sound_archive_file_reader_read_file_info(this: usize, id:
         FUN_80283A60,
         Nw4rSndSoundArchiveFileInfoRecord::at(entry).position_table_ref_type() as u32,
         Nw4rSndSoundArchiveFileInfoRecord::at(entry).position_table_offset(),
-        base as u32,
+        Nw4rSndSoundArchiveFileReader::at(this).info_chunk() as u32,
     ) as usize;
     if sub_table == 0 {
         return 0;
     }
 
+    Nw4rSndSoundArchiveFileInfo::at(out)
+        .set_unk_0(Nw4rSndSoundArchiveFileInfoRecord::at(entry).unk_0());
+    Nw4rSndSoundArchiveFileInfo::at(out)
+        .set_unk_4(Nw4rSndSoundArchiveFileInfoRecord::at(entry).unk_4());
     let name = platform::call3(
         FUN_80283A60,
         Nw4rSndSoundArchiveFileInfoRecord::at(entry).ext_file_path_ref_type() as u32,
         Nw4rSndSoundArchiveFileInfoRecord::at(entry).ext_file_path_offset(),
-        base as u32,
+        Nw4rSndSoundArchiveFileReader::at(this).info_chunk() as u32,
     ) as u32;
 
-    Nw4rSndSoundArchiveFileInfo::at(out).set_unk_0(Nw4rSndSoundArchiveFileInfoRecord::at(entry).unk_0());
-    Nw4rSndSoundArchiveFileInfo::at(out).set_unk_4(Nw4rSndSoundArchiveFileInfoRecord::at(entry).unk_4());
     Nw4rSndSoundArchiveFileInfo::at(out).set_unk_8(name);
     Nw4rSndSoundArchiveFileInfo::at(out).set_position_count(platform::read_u32(sub_table));
     1
@@ -7972,7 +7978,13 @@ pub unsafe fn nw4r_snd_sound_archive_file_reader_convert_label_string_to_id(this
 /// # Confidence
 /// medium - every branch and store is literal; the descriptor field roles are
 /// inferred from the three record decoders that call this function.
-pub unsafe fn nw4r_snd_sound_archive_file_reader_impl_get_sound_info_offset(this: usize, id: u32, out: usize, _arg4: u32, tag: u16) -> u32 {
+pub unsafe fn nw4r_snd_sound_archive_file_reader_impl_get_sound_info_offset(
+    this: usize,
+    id: u32,
+    out: usize,
+    _arg4: u32,
+    tag: u16,
+) -> u32 {
     let base = Nw4rSndSoundArchiveFileReader::at(this).info_chunk() as usize;
     let table = platform::call3(
         FUN_80283A60,
@@ -7984,12 +7996,15 @@ pub unsafe fn nw4r_snd_sound_archive_file_reader_impl_get_sound_info_offset(this
         return 0;
     }
 
-    let slot = table + id as usize * 8;
+    let slot = (table as u32).wrapping_add(id.wrapping_mul(8)) as usize;
     if Nw4rSndSoundArchiveFileReader::at(this).unk_6() < 0x101 {
-        platform::write_u8(out, RecNw4rSndSoundArchiveFileReaderImplGetSoundInfoOffsetSlot::at(slot).unk_4());
-        crate::game::layouts::RecNw4rSndSoundArchiveFileReaderImplGetSoundInfoOffsetOut::at(out as usize).set_unk_1( RecNw4rSndSoundArchiveFileReaderImplGetSoundInfoOffsetSlot::at(slot).unk_5());
-        crate::game::layouts::RecNw4rSndSoundArchiveFileReaderImplGetSoundInfoOffsetOut::at(out as usize).set_unk_2( tag);
-        crate::game::layouts::RecNw4rSndSoundArchiveFileReaderImplGetSoundInfoOffsetOut::at(out as usize).set_unk_4( RecNw4rSndSoundArchiveFileReaderImplGetSoundInfoOffsetSlot::at(slot).unk_8().wrapping_add(0x1c));
+        let offset = platform::read_u32(slot + 8).wrapping_add(0x1c);
+        let kind = platform::read_u8(slot + 5);
+        let reference = platform::read_u8(slot + 4);
+        platform::write_u8(out, reference);
+        platform::write_u8(out + 1, kind);
+        platform::write_u16(out + 2, tag);
+        platform::write_u32(out + 4, offset);
         return 1;
     }
 
@@ -7997,15 +8012,27 @@ pub unsafe fn nw4r_snd_sound_archive_file_reader_impl_get_sound_info_offset(this
         FUN_80283A60,
         RecNw4rSndSoundArchiveFileReaderImplGetSoundInfoOffsetSlot::at(slot).unk_4() as u32,
         RecNw4rSndSoundArchiveFileReaderImplGetSoundInfoOffsetSlot::at(slot).unk_8(),
-        base as u32,
+        Nw4rSndSoundArchiveFileReader::at(this).info_chunk() as u32,
     ) as usize;
     if entry == 0 {
         return 0;
     }
-    platform::write_u8(out, Nw4rSndSoundArchiveSoundCommonInfo::at(entry).detail_ref_type());
-    crate::game::layouts::RecNw4rSndSoundArchiveFileReaderImplGetSoundInfoOffsetOut::at(out as usize).set_unk_1( Nw4rSndSoundArchiveSoundCommonInfo::at(entry).detail_data_type());
-    crate::game::layouts::RecNw4rSndSoundArchiveFileReaderImplGetSoundInfoOffsetOut::at(out as usize).set_unk_2( Nw4rSndSoundArchiveSoundCommonInfo::at(entry).unk_1a());
-    crate::game::layouts::RecNw4rSndSoundArchiveFileReaderImplGetSoundInfoOffsetOut::at(out as usize).set_unk_4( Nw4rSndSoundArchiveSoundCommonInfo::at(entry).detail_offset());
+    platform::write_u8(
+        out,
+        Nw4rSndSoundArchiveSoundCommonInfo::at(entry).detail_ref_type(),
+    );
+    crate::game::layouts::RecNw4rSndSoundArchiveFileReaderImplGetSoundInfoOffsetOut::at(
+        out as usize,
+    )
+    .set_unk_1(Nw4rSndSoundArchiveSoundCommonInfo::at(entry).detail_data_type());
+    crate::game::layouts::RecNw4rSndSoundArchiveFileReaderImplGetSoundInfoOffsetOut::at(
+        out as usize,
+    )
+    .set_unk_2(Nw4rSndSoundArchiveSoundCommonInfo::at(entry).unk_1a());
+    crate::game::layouts::RecNw4rSndSoundArchiveFileReaderImplGetSoundInfoOffsetOut::at(
+        out as usize,
+    )
+    .set_unk_4(Nw4rSndSoundArchiveSoundCommonInfo::at(entry).detail_offset());
     1
 }
 
@@ -16330,23 +16357,29 @@ pub unsafe fn nw4r_snd_strm_player_setup_player(this: usize) -> u32 {
     let mut row = crate::platform::GuestLocal::at_frame(0x10, [0i32; 1]);
     let mut index = crate::platform::GuestLocal::<i32>::at_frame(0x0C, 0i32);
     let mut count = crate::platform::GuestLocal::<i32>::at_frame(8, 0i32);
-    if platform::in_frame(0x8027_EDE0, || nw4r_snd_strm_player_calc_start_offset(
-        this,
-        row.as_mut_ptr() as usize,
-        ((index.as_mut_ptr() as *mut i32)) as usize,
-        ((count.as_mut_ptr() as *mut i32)) as usize,
-    )) == 0
+    if platform::call4(
+        0x8027_EDE0,
+        this as u32,
+        row.as_mut_ptr() as u32,
+        index.as_mut_ptr() as u32,
+        count.as_mut_ptr() as u32,
+    ) == 0
     {
         return 0;
     }
 
     let rate = (Nw4rSndDetailStrmPlayer::at(this).unk_e4() as u32);
     Nw4rSndDetailStrmPlayer::at(this).set_unk_11c(rate as i32);
-    Nw4rSndDetailStrmPlayer::at(this).set_unk_144(((Nw4rSndDetailStrmPlayer::at(this).unk_e0() as u32).wrapping_sub(1)) as i32);
-    Nw4rSndDetailStrmPlayer::at(this).set_unk_140((// `divwu` by zero gives 0 (no trap).
-        (Nw4rSndDetailStrmPlayer::at(this).unk_d4() as u32)
-            .checked_div((Nw4rSndDetailStrmPlayer::at(this).block_samples() as u32))
-            .unwrap_or(0)) as i32);
+    Nw4rSndDetailStrmPlayer::at(this)
+        .set_unk_144(((Nw4rSndDetailStrmPlayer::at(this).unk_e0() as u32).wrapping_sub(1)) as i32);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_140(
+        (
+            // `divwu` by zero gives 0 (no trap).
+            (Nw4rSndDetailStrmPlayer::at(this).unk_d4() as u32)
+                .checked_div((Nw4rSndDetailStrmPlayer::at(this).block_samples() as u32))
+                .unwrap_or(0)
+        ) as i32,
+    );
 
     if (rate as i32) >= 0x2001 {
         return 0;
@@ -16366,15 +16399,18 @@ pub unsafe fn nw4r_snd_strm_player_setup_player(this: usize) -> u32 {
     let last = slot_count - 1;
     Nw4rSndDetailStrmPlayer::at(this).set_unk_124((last as u32) as i32);
     Nw4rSndDetailStrmPlayer::at(this).set_unk_118(last as u32);
-    Nw4rSndDetailStrmPlayer::at(this).set_play_block_index((row[0] as u32) as i32);
+    Nw4rSndDetailStrmPlayer::at(this)
+        .set_play_block_index(Nw4rSndDetailStrmPlayer::at(this).unk_10a() as i32);
     Nw4rSndDetailStrmPlayer::at(this).set_unk_130((row[0] as u32) as i32);
     Nw4rSndDetailStrmPlayer::at(this).set_unk_12c(0);
     Nw4rSndDetailStrmPlayer::at(this).set_loading_block_index(0);
 
     if Nw4rSndDetailStrmPlayer::at(this).unk_10a() == 0 {
-        let remainder = slot_count
-            - ((Nw4rSndDetailStrmPlayer::at(this).unk_144() - row[0]) + 1);
-        let span = (Nw4rSndDetailStrmPlayer::at(this).unk_144() - Nw4rSndDetailStrmPlayer::at(this).unk_140()) + 1;
+        let end = Nw4rSndDetailStrmPlayer::at(this).unk_144();
+        let remainder = slot_count.wrapping_sub(end.wrapping_sub(row[0]).wrapping_add(1));
+        let span = end
+            .wrapping_sub(Nw4rSndDetailStrmPlayer::at(this).unk_140())
+            .wrapping_add(1);
         let mut limit = last;
         // `divw` by zero gives -1 for a negative dividend, 0 otherwise.
         let quotient = remainder
@@ -16385,16 +16421,21 @@ pub unsafe fn nw4r_snd_strm_player_setup_player(this: usize) -> u32 {
         }
         Nw4rSndDetailStrmPlayer::at(this).set_unk_128((limit as u32) as i32);
     } else {
-        Nw4rSndDetailStrmPlayer::at(this).set_unk_128(((Nw4rSndDetailStrmPlayer::at(this).unk_e0() as u32)) as i32);
+        Nw4rSndDetailStrmPlayer::at(this)
+            .set_unk_128((Nw4rSndDetailStrmPlayer::at(this).unk_e0() as u32) as i32);
     }
-    Nw4rSndDetailStrmPlayer::at(this).set_unk_134(((Nw4rSndDetailStrmPlayer::at(this).unk_128() as u32)) as i32);
+    Nw4rSndDetailStrmPlayer::at(this)
+        .set_unk_134((Nw4rSndDetailStrmPlayer::at(this).unk_128() as u32) as i32);
 
     let token = call0_r(FUN_801B1140);
     if Nw4rSndDetailStrmPlayer::at(this).unk_10f() == 0 {
         let mut element = 0usize;
         let mut claimed = 0i32;
         while claimed < Nw4rSndDetailStrmPlayer::at(this).unk_810() {
-            let slot = platform::call1(FUN_8027BCC0, allocator as u32);
+            let slot = platform::call1(
+                FUN_8027BCC0,
+                Nw4rSndDetailStrmPlayer::at(this).unk_804() as u32,
+            );
             if slot != 0 {
                 Nw4rSndDetailStrmPlayer::at(this).set_unk_818_x1(element, slot);
                 element += 0x34;
@@ -16407,7 +16448,7 @@ pub unsafe fn nw4r_snd_strm_player_setup_player(this: usize) -> u32 {
             while release < claimed {
                 platform::call2(
                     FUN_8027BDB0,
-                    allocator as u32,
+                    Nw4rSndDetailStrmPlayer::at(this).unk_804() as u32,
                     Nw4rSndDetailStrmPlayer::at(this).unk_818_x1(undo),
                 );
                 Nw4rSndDetailStrmPlayer::at(this).set_unk_818_x1(undo, 0);
@@ -17514,13 +17555,14 @@ pub unsafe fn nw4r_snd_sound3_d_calculator_calc_pan_stereo(
 ) {
     let mut angle = crate::platform::GuestLocal::<f32>::at_frame_unwritten(0x0C, 0f32);
     let mut ratio = crate::platform::GuestLocal::<f32>::at_frame_unwritten(8, 0f32);
-    platform::in_frame(0x8027_4B90, || nw4r_snd_sound3_d_calculator_calc_angle_and_distance(
+    let calculate = platform::guest_fn!(0x8027_4B90usize, fn(f64, f64, u32, u32, u32));
+    calculate(
         max_length,
         length,
-        vector as usize,
-        ((angle.as_mut_ptr() as *mut f32)) as u32 as usize,
-        ((ratio.as_mut_ptr() as *mut f32)) as u32 as usize,
-    ));
+        vector,
+        angle.as_mut_ptr() as u32,
+        ratio.as_mut_ptr() as u32,
+    );
 
     let low = platform::read_f32(SDA2_EA60) as f64;
     let mut slope: f64;
@@ -17530,10 +17572,10 @@ pub unsafe fn nw4r_snd_sound3_d_calculator_calc_pan_stereo(
     let value = *angle as f64;
     let minus = (high - width) as f32 as f64;
 
-    if plus <= value {
-        if neg <= value {
-            if width <= value {
-                if minus <= value {
+    if !(value < plus) {
+        if !(value < neg) {
+            if !(value < width) {
+                if !(value < minus) {
                     if minus == high {
                         slope = platform::read_f32(SDA2_EA74) as f64;
                     } else {
@@ -17565,8 +17607,8 @@ pub unsafe fn nw4r_snd_sound3_d_calculator_calc_pan_stereo(
     } else {
         let denom = (low - plus) as f32;
         let term1 = (value * platform::read_f32(SDA2_EA3C) as f64) as f32 / denom;
-        let term2 = (high - ((plus * platform::read_f32(SDA2_EA40) as f64) as f32 as f64)) as f32
-            / denom;
+        let term2 =
+            (high - ((plus * platform::read_f32(SDA2_EA40) as f64) as f32 as f64)) as f32 / denom;
         slope = (term1 + term2) as f64;
     }
 
@@ -17855,9 +17897,8 @@ pub unsafe fn nw4r_snd_seq_player_update_tick(this: usize, target: u32) {
     let count = (Nw4rSndDetailSeqPlayer::at(this).unk_ea() as u32)
         .wrapping_mul(Nw4rSndDetailSeqPlayer::at(this).unk_ec() as u32);
 
-    let mut speed = ((Nw4rSndDetailSeqPlayer::at(this).unk_d4() as f64
-        * (int_to_f64(count) as f32 as f64))
-        / divisor) as f32 as f64;
+    let mut speed = ((Nw4rSndDetailSeqPlayer::at(this).unk_d4() * int_to_f64(count) as f32)
+        / divisor as f32) as f64;
 
     if base != speed {
         let mut remaining = int_to_f64(target) as f32 as f64;
@@ -17882,9 +17923,8 @@ pub unsafe fn nw4r_snd_seq_player_update_tick(this: usize, target: u32) {
             // `mullw r0,r3,r0` re-read the beat product after every 0x80271BB0 call.
             let count = (Nw4rSndDetailSeqPlayer::at(this).unk_ea() as u32)
                 .wrapping_mul(Nw4rSndDetailSeqPlayer::at(this).unk_ec() as u32);
-            speed = ((Nw4rSndDetailSeqPlayer::at(this).unk_d4() as f64
-                * (int_to_f64(count) as f32 as f64))
-                / divisor) as f32 as f64;
+            speed = ((Nw4rSndDetailSeqPlayer::at(this).unk_d4() * int_to_f64(count) as f32)
+                / divisor as f32) as f64;
             if base == speed {
                 return;
             }
@@ -19515,17 +19555,14 @@ pub unsafe fn nw4r_snd_seq_track_update_channel_param(this: usize) {
     let element_level = seq_byte_level(Nw4rSndDetailSeqTrackUnkC4::at(element).unk_e8());
 
     let mut gain = platform::read_f32(SDA2_TRACK_DEFAULT_A);
-    gain *= level;
-    gain *= level;
-    gain *= track_level;
-    gain *= track_level;
-    gain *= element_level;
-    gain *= element_level;
+    gain *= level * level;
+    gain *= track_level * track_level;
+    gain *= element_level * element_level;
     gain *= Nw4rSndDetailSeqTrack::at(this).unk_8();
     gain *= Nw4rSndDetailSeqTrackUnkC4::at(element).unk_4();
 
     // Pitch offset: `envelope / 63`, clamped to `-1.0..1.0`.
-    let pitch = track_envelope(this, 0x76, true) as f32 / platform::read_f32(SDA2_EA18);
+    let pitch = track_envelope(this, 0x76, true) as i8 as f32 / platform::read_f32(SDA2_EA18);
     let mut pitch_level = platform::read_f32(SDA2_TRACK_DEFAULT_A);
     if pitch <= pitch_level {
         pitch_level = pitch;
@@ -19535,7 +19572,7 @@ pub unsafe fn nw4r_snd_seq_track_update_channel_param(this: usize) {
     }
 
     // Surround offset: `envelope / 63`, clamped to `0.0..2.0`.
-    let surround = track_envelope(this, 0x7c, true) as f32 / platform::read_f32(SDA2_EA18);
+    let surround = track_envelope(this, 0x7c, true) as i8 as f32 / platform::read_f32(SDA2_EA18);
     let mut surround_level = platform::read_f32(SDA2_EA20);
     if surround <= surround_level {
         surround_level = surround;
@@ -19544,10 +19581,9 @@ pub unsafe fn nw4r_snd_seq_track_update_channel_param(this: usize) {
         }
     }
 
-    // Spread: the `+0x8A` byte times the unclamped trim byte, scaled by 1/32.
-    let mut spread = Nw4rSndDetailSeqTrack::at(this).unk_8a() as f32;
-    spread *= track_envelope(this, 0x82, true) as f32;
-    spread *= platform::read_f32(SDA2_EA58);
+    // Scale the signed trim by 1/128 before multiplying by the range.
+    let trim = track_envelope(this, 0x82, true) as i8 as f32 * platform::read_f32(0x8042_EA14);
+    let spread = Nw4rSndDetailSeqTrack::at(this).unk_8a() as f32 * trim;
 
     let curve = platform::read_f32(SDA2_TRACK_DEFAULT_A)
         * Nw4rSndDetailSeqTrackUnkC4::at(element).unk_8()
@@ -19561,13 +19597,15 @@ pub unsafe fn nw4r_snd_seq_track_update_channel_param(this: usize) {
         + surround_level
         + Nw4rSndDetailSeqTrack::at(this).unk_14()
         + Nw4rSndDetailSeqTrackUnkC4::at(element).unk_10();
-    let tail_value = zero + Nw4rSndDetailSeqTrack::at(this).unk_9c() + Nw4rSndDetailSeqTrackUnkC4::at(element).unk_14();
+    let tail_value = zero
+        + Nw4rSndDetailSeqTrack::at(this).unk_9c()
+        + Nw4rSndDetailSeqTrackUnkC4::at(element).unk_14();
 
     let mut pan = Nw4rSndDetailSeqTrack::at(this).unk_a0();
-    let mut pan_byte = Nw4rSndDetailSeqTrack::at(this).unk_9a() as i8;
+    let mut pan_byte = Nw4rSndDetailSeqTrack::at(this).unk_9a() as u8;
     if Nw4rSndDetailSeqTrackUnkC4::at(element).unk_1c() != 0 {
         pan = Nw4rSndDetailSeqTrackUnkC4::at(element).unk_18();
-        pan_byte = Nw4rSndDetailSeqTrackUnkC4::at(element).unk_1c() as i8;
+        pan_byte = Nw4rSndDetailSeqTrackUnkC4::at(element).unk_1c() as u8;
     }
     let voice_byte = Nw4rSndDetailSeqTrackUnkC4::at(element).unk_1d();
     let attenuation = seq_byte_level(Nw4rSndDetailSeqTrack::at(this).unk_96())
@@ -19582,14 +19620,12 @@ pub unsafe fn nw4r_snd_seq_track_update_channel_param(this: usize) {
         let level = seq_byte_level(Nw4rSndDetailSeqTrack::at(this).unk_97_x1(index));
         values[index] = zero
             + level
-            + call_f32_u32_u32(FUN_80265F60, level, element as u32, index as u32);
-        index += 1;
-    }
-
-    let mut words = [0f32; 4];
-    index = 0;
-    while index < 4 {
-        words[index] = call_u32_u32_f32(FUN_80265FA0, element as u32, index as u32);
+            + call_f32_u32_u32(
+                FUN_80265F60,
+                level,
+                Nw4rSndDetailSeqTrack::at(this).seq_player() as u32,
+                index as u32,
+            );
         index += 1;
     }
 
@@ -19603,8 +19639,14 @@ pub unsafe fn nw4r_snd_seq_track_update_channel_param(this: usize) {
         Nw4rSndDetailSeqTrackUnkC8::at(voice).set_unk_50(tail_value);
         call_f32_u32_u32(FUN_80268900, pan, voice as u32, pan_byte as u32);
         Nw4rSndDetailSeqTrackUnkC8::at(voice).set_unk_3c(voice_byte);
-        Nw4rSndDetailSeqTrackUnkC8::at(voice).set_unk_58(Nw4rSndDetailSeqTrackUnkC4::at(element).unk_20());
-        Nw4rSndDetailSeqTrackUnkC8::at(voice).set_unk_5c(Nw4rSndDetailSeqTrackUnkC4::at(element).unk_24());
+        Nw4rSndDetailSeqTrackUnkC8::at(voice).set_unk_58(
+            Nw4rSndDetailSeqTrackUnkC4::at(Nw4rSndDetailSeqTrack::at(this).seq_player() as usize)
+                .unk_20(),
+        );
+        Nw4rSndDetailSeqTrackUnkC8::at(voice).set_unk_5c(
+            Nw4rSndDetailSeqTrackUnkC4::at(Nw4rSndDetailSeqTrack::at(this).seq_player() as usize)
+                .unk_24(),
+        );
         Nw4rSndDetailSeqTrackUnkC8::at(voice).set_unk_60(attenuation);
         Nw4rSndDetailSeqTrackUnkC8::at(voice).set_unk_64(values[0]);
         Nw4rSndDetailSeqTrackUnkC8::at(voice).set_unk_68(values[1]);
@@ -19613,22 +19655,27 @@ pub unsafe fn nw4r_snd_seq_track_update_channel_param(this: usize) {
         let mut slot = voice + Nw4rSndDetailSeqTrackUnkC8::OFFSET_UNK_70;
         index = 0;
         while index < 4 {
-            platform::write_f32(slot, words[index]);
+            let player = Nw4rSndDetailSeqTrack::at(this).seq_player();
+            let word = call_u32_u32_f32(FUN_80265FA0, player as u32, index as u32);
+            platform::write_f32(slot, word);
             slot += 4;
             index += 1;
         }
 
-        let rows = Nw4rSndDetailSeqTrackUnkC4::at(element).unk_e4();
-        let mut row = element + Nw4rSndDetailSeqTrackUnkC4::OFFSET_UNK_50;
         index = 0;
-        while (index as i32) < rows {
+        loop {
+            let player = Nw4rSndDetailSeqTrack::at(this).seq_player() as usize;
+            if (index as i32) >= Nw4rSndDetailSeqTrackUnkC4::at(player).unk_e4() {
+                break;
+            }
+            let row = player + Nw4rSndDetailSeqTrackUnkC4::OFFSET_UNK_50 + index * 0x18;
             platform::call3(
                 FUN_802817D0,
                 Nw4rSndDetailSeqTrackUnkC8::at(voice).unk_d0(),
                 index as u32,
                 row as u32,
             );
-            row += 0x18;
+
             index += 1;
         }
 
@@ -19712,7 +19759,12 @@ pub unsafe fn nw4r_snd_seq_track_update_channel_param(this: usize) {
 /// # Confidence
 /// medium - the guards, the two dot products and the ramp are literal; the GQR
 /// class and the physical meaning of the limit are inferred as noted.
-pub unsafe fn nw4r_snd_sound3_d_calculator_calc_pitch(this: usize, node: usize, vector: usize, out: usize) {
+pub unsafe fn nw4r_snd_sound3_d_calculator_calc_pitch(
+    this: usize,
+    node: usize,
+    vector: usize,
+    out: usize,
+) {
     let limit = Nw4rSndSound3DManager::at(this).unk_24() as f64;
     let zero = platform::read_f32(SDA2_EA40) as f64;
 
@@ -19721,11 +19773,14 @@ pub unsafe fn nw4r_snd_sound3_d_calculator_calc_pitch(this: usize, node: usize, 
         return;
     }
 
-    let mut delta = crate::platform::GuestLocal::at_frame(8, [
-        Nw4rSndSound3DParam::at(vector).unk_0() - Nw4rSndSound3DListener::at(node).unk_30(),
-        Nw4rSndSound3DParam::at(vector).unk_4() - Nw4rSndSound3DListener::at(node).unk_34(),
-        Nw4rSndSound3DParam::at(vector).unk_8() - Nw4rSndSound3DListener::at(node).unk_38(),
-    ]);
+    let mut delta = crate::platform::GuestLocal::at_frame(
+        8,
+        [
+            Nw4rSndSound3DParam::at(vector).unk_0() - Nw4rSndSound3DListener::at(node).unk_30(),
+            Nw4rSndSound3DParam::at(vector).unk_4() - Nw4rSndSound3DListener::at(node).unk_34(),
+            Nw4rSndSound3DParam::at(vector).unk_8() - Nw4rSndSound3DListener::at(node).unk_38(),
+        ],
+    );
     let distance = call_ptr_f32(FUN_801C14C0, delta.as_ptr() as u32) as f64;
 
     if zero < distance {
@@ -19740,9 +19795,15 @@ pub unsafe fn nw4r_snd_sound3_d_calculator_calc_pitch(this: usize, node: usize, 
 
     // Edge A is the axis dot product, edge B the node-normal one; with no
     // distance the original substitutes the two vector lengths.
-    let (edge_a, edge_b) = if distance <= zero {
-        let axis_length = call_ptr_f32(FUN_801C14C0, (vector + Nw4rSndSound3DParam::OFFSET_UNK_C) as u32) as f64;
-        let normal_length = call_ptr_f32(FUN_801C14C0, (node + Nw4rSndSound3DListener::OFFSET_UNK_3C) as u32) as f64;
+    let (edge_a, edge_b) = if !(distance > zero) {
+        let axis_length = call_ptr_f32(
+            FUN_801C14C0,
+            (vector + Nw4rSndSound3DParam::OFFSET_UNK_C) as u32,
+        ) as f64;
+        let normal_length = call_ptr_f32(
+            FUN_801C14C0,
+            (node + Nw4rSndSound3DListener::OFFSET_UNK_3C) as u32,
+        ) as f64;
         (-axis_length, normal_length)
     } else {
         let x = delta[0] as f64;
@@ -19751,18 +19812,30 @@ pub unsafe fn nw4r_snd_sound3_d_calculator_calc_pitch(this: usize, node: usize, 
         // observed 0x8027457C..0x80274598: `ps_mul` [y*b, z*c] (rounded to
         // single), fused `ps_madd` x*a + y*b, then `ps_sum0` adds z*c.
         let dot = |a: usize| {
-            let yz = platform::fmuls(y, RecNw4rSndSound3DCalculatorCalcPitchA::at(a).unk_4() as f64) as f64;
-            let xy = (x * platform::read_f32(a) as f64 + yz) as f32 as f64;
-            platform::fadds(xy, platform::fmuls(z, RecNw4rSndSound3DCalculatorCalcPitchA::at(a).unk_8() as f64) as f64) as f64
+            let yz = platform::fmuls(
+                y,
+                RecNw4rSndSound3DCalculatorCalcPitchA::at(a).unk_4() as f64,
+            ) as f64;
+            let xy = platform::fmadds(x, platform::read_f32(a) as f64, yz) as f64;
+            platform::fadds(
+                xy,
+                platform::fmuls(
+                    z,
+                    RecNw4rSndSound3DCalculatorCalcPitchA::at(a).unk_8() as f64,
+                ) as f64,
+            ) as f64
         };
-        (-dot(vector + Nw4rSndSound3DParam::OFFSET_UNK_C), -dot(node + Nw4rSndSound3DListener::OFFSET_UNK_3C))
+        (
+            -dot(vector + Nw4rSndSound3DParam::OFFSET_UNK_C),
+            -dot(node + Nw4rSndSound3DListener::OFFSET_UNK_3C),
+        )
     };
 
     let first = ((edge_b * scale) as f32) as f64;
     let second = ((edge_a * scale) as f32) as f64;
 
-    let gain = if first <= limit {
-        if second < limit {
+    let gain = if !(first > limit) {
+        if !(second >= limit) {
             ((limit - first) as f32) / ((limit - second) as f32)
         } else {
             platform::read_f32(SDA2_EA5C)

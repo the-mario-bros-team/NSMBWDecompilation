@@ -591,8 +591,8 @@ pub unsafe fn build_eight_state_records_80026140() {
     const STATE_BASE: usize = 0x8035_2BA8;
     const VTABLE: u32 = 0x8030_2978;
     const RELEASE: u32 = 0x8002_6850;
-    const TAG_A: u32 = 0x8037_7BB4;
-    const TAG_B: u32 = 0x8037_7BF4;
+    const TAG_A: u32 = 0x8035_7BB4;
+    const TAG_B: u32 = 0x8035_7BF4;
 
     const RECORDS: [(usize, usize, usize, u32); 8] = [
         (0x8030_2870, 0x8030_2750, 0x8035_2BA8, W229B_TAG_SHARED),
@@ -3065,34 +3065,41 @@ const D230_ROWS: [[f32; 5]; 62] = [
 ///
 /// # Confidence
 /// high - read from the store list of the body.
-const D230_VEC3_A: [usize; 20] = [
-    0x60, 0x6C, 0x78, 0xA8, 0xFC, 0x108, 0x114, 0x120, 0x12C, 0x138,
-    0x144, 0x150, 0x15C, 0x168, 0x174, 0x18C, 0x198, 0x1A4, 0x1B0, 0x1BC,
+const D230_VEC3_A: [usize; 60] = [
+    0x60, 0x64, 0x68, 0x6C, 0x70, 0x74, 0x78, 0x7C, 0x80, 0xA8, 0xAC, 0xB0,
+    0xFC, 0x100, 0x104, 0x108, 0x10C, 0x110, 0x114, 0x118, 0x11C, 0x120,
+    0x124, 0x128, 0x12C, 0x130, 0x134, 0x138, 0x13C, 0x140, 0x144, 0x148,
+    0x14C, 0x150, 0x154, 0x158, 0x15C, 0x160, 0x164, 0x168, 0x16C, 0x170,
+    0x174, 0x178, 0x17C, 0x18C, 0x190, 0x194, 0x198, 0x19C, 0x1A0, 0x1A4,
+    0x1A8, 0x1AC, 0x1B0, 0x1B4, 0x1B8, 0x1BC, 0x1C0, 0x1C4,
 ];
 
 /// Field offsets of `0x803106B8` that receive the `0x802FD328` vector in
 /// [`broadcast_vec3_80087100`].
 ///
 /// # Original
-/// 8 triple stores (`+0x0C, +0x24, +0x3C, +0x48, +0x54, +0x60, +0x6C, +0xA8`);
-/// the gaps are the fields the compiler did not touch.
+/// 24 triple stores: `+0x0C..+0x74`, `+0xA8..+0xB0`; the gaps are the fields
+/// the compiler did not touch.
 ///
 /// # Confidence
 /// high - read from the store list of the body.
-const D230_VEC3_B: [usize; 8] = [
-    0x0C, 0x24, 0x3C, 0x48, 0x54, 0x60, 0x6C, 0xA8,
+const D230_VEC3_B: [usize; 24] = [
+    0x0C, 0x10, 0x14, 0x24, 0x28, 0x2C, 0x3C, 0x40, 0x44, 0x48, 0x4C, 0x50,
+    0x54, 0x58, 0x5C, 0x60, 0x64, 0x68, 0x6C, 0x70, 0x74, 0xA8, 0xAC, 0xB0,
 ];
 
-/// Consecutive triple offsets of `0x80355F60` that receive the `0x802FD328`
+/// Consecutive word offsets of `0x80355F60` that receive the `0x802FD328`
 /// vector in [`broadcast_vec3_80087100`].
 ///
 /// # Original
-/// 6 triple stores at `+0x00..+0x3C` (18 words total).
+/// 18 triple stores at `+0x00..+0x44`, i.e. the whole three-word stride runs
+/// contiguously.
 ///
 /// # Confidence
 /// high - read from the store list of the body.
-const D230_VEC3_C: [usize; 6] = [
-    0x00, 0x0C, 0x18, 0x24, 0x30, 0x3C,
+const D230_VEC3_C: [usize; 18] = [
+    0x00, 0x04, 0x08, 0x0C, 0x10, 0x14, 0x18, 0x1C, 0x20, 0x24, 0x28, 0x2C,
+    0x30, 0x34, 0x38, 0x3C, 0x40, 0x44,
 ];
 
 /// Fills a run of `0x20`-byte rows with five floats each.
@@ -3154,7 +3161,8 @@ unsafe fn d230_store_vec3(base: usize, offsets: &[usize], value: [u32; 3]) {
         field_view.set_unk_0(value[0]);
         field_view.set_unk_4(value[1]);
         field_view.set_unk_8(value[2]);
-        index += 1;
+        // The tables list individual words, three offsets per vector.
+        index += 3;
     }
 }
 
@@ -4138,8 +4146,8 @@ pub unsafe fn copy_float_table_800b8340() {
         one, one, one, one, one, one, one, half, one, one, one, one, one, one_four, one_four,
         zero_eight, one, one, one, one, one, one_three, one_three, zero_eight, one_seven,
         one_eight, one_six, one_five, two, two_five, two_five, one_three, one_eight, one_eight,
-        one_eight, one_five, two, two_eight, two_eight, one_three, one_eight, one_eight,
-        one_seven, one_eight, two, three, three, one_three,
+        one_eight, one_five, two, two_eight, two_eight, one_three, one_eight, one_eight, one_seven,
+        one_eight, two, three, three, one_three,
     ];
     let mut index = 0usize;
     while index < values.len() {
@@ -9387,19 +9395,19 @@ pub unsafe fn construct_and_set_vtable_802be3d0() {
 /// `0x80424558`: 12-float (3x4) matrix written by [`store_matrix_constants_802be5e0`].
 const MATRIX_80424558_C236: usize = 0x8042_4558;
 
-/// Writes a Y-mirror 3x4 matrix at `0x80424558`.
+/// Writes a unit 3x4 matrix at `0x80424558`.
 ///
 /// # Original (untabled)
 /// - Ghidra: none - `functions.tsv` has no row for `0x802BE5E0`.
-/// - Extent: `0x802BE5E0..0x802BE638` (88 bytes, leaf).
+/// - Extent: `0x802BE5E0..0x802BE638` (88 bytes).
 /// - Table: slot 170 of the `.ctors` table at `0x802ED9E0`
 ///   (table word `0x802EDC88`).
-/// - observed: `f2 = r2-0xC110` (`0.0`), `f1 = r2-0xC114` (`1.0`); then
-///   `f3..f5 = -f2`, `f6 = -f1`, `f7..f8 = -f2`; four floats are spilled to
+/// - observed: `f2 = r2-0x3EF0` (`0.0`), `f1 = r2-0x3EEC` (`1.0`); then
+///   `f3..f5 = f2`, `f6 = f1`, `f7..f8 = f2`; four floats are spilled to
 ///   `r1+8..r1+20` and `bl 0x802BE580` is called with `r3 = 0x80424558`.
 /// - observed: `0x802BE580` is a straight twelve-float copy to `r3`
 ///   (`work/ghidra/main-export/802be580_FUN_802be580.c`), so the matrix is
-///   `{1, 0, -0, -0, -0, -1, -0, -0, 0, 0, 1, 0}`.
+///   `{1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0}`.
 ///
 /// # Arguments
 /// None. All values are constants and the destination is link-time fixed.
@@ -9414,7 +9422,7 @@ const MATRIX_80424558_C236: usize = 0x8042_4558;
 /// The matrix must be writable.
 ///
 /// # Confidence
-/// high - the constants, their negations and the copy order are literal; the
+/// high - the constants and the copy order are literal; the
 /// callee's body is a flat twelve-store copy.
 pub unsafe fn store_matrix_constants_802be5e0() {
     let zero = platform::read_f32(SDA2_BASE - 0x3EF0);
@@ -9423,18 +9431,7 @@ pub unsafe fn store_matrix_constants_802be5e0() {
     // floats; that ABI cannot be expressed by `platform::callN`, so the
     // callee's twelve stores are inlined in the same order.
     let matrix = [
-        one,
-        zero,
-        zero,
-        zero,
-        zero,
-        one,
-        zero,
-        zero,
-        zero,
-        zero,
-        one,
-        zero,
+        one, zero, zero, zero, zero, one, zero, zero, zero, zero, one, zero,
     ];
     let mut index = 0usize;
     while index < matrix.len() {

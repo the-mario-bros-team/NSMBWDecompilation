@@ -1813,35 +1813,41 @@ pub unsafe fn collision_area_pair_ellipse_resolve(a: usize, b: usize) -> u32 {
     let cc_stage_fields_view = DCcStageFieldsS::at(b);
     let cc = DCc::at(a);
     let cc_view = DCc::at(b);
-    let ax = collision_area_center_x(a);
-    let ay = collision_area_center_y(a);
-    let bx = collision_area_center_x(b);
-    let by = collision_area_center_y(b);
+    let center_y = platform::guest_fn!(0x8008_C510usize, fn(u32) -> f32);
+    let center_x = platform::guest_fn!(0x8008_C570usize, fn(u32) -> f32);
+    let ax = center_y(a as u32);
+    let ay = center_x(a as u32);
+    let bx = center_y(b as u32);
+    let by = center_x(b as u32);
     let dx = bx - ax;
     let dy = by - ay;
-    let combined = ((cc.unk_24() + cc_view.unk_24())
-        + (cc.unk_28() + cc_view.unk_28()))
+    let combined = ((cc.unk_24() + cc_view.unk_24()) + (cc.unk_28() + cc_view.unk_28()))
         * read_f32(F_COLLISION_HALF);
     let distance = call1_f64(FN_802BE470_D228, (dy * dy + dx * dx) as f64);
-    if distance > combined as f64 {
+    if !(distance <= combined as f64) {
         return 0;
     }
-    let penetration = combined - distance as f32;
+    let distance = call1_f64(FN_802BE470_D228, (dy * dy + dx * dx) as f64);
+    let penetration = platform::fsubs(combined as f64, distance);
     // observed 0x8008CE84: `lfs f1,0x14(r1)` (dx) and `frsp f2,|0x10(r1)|` (|dy|).
     let angle = call2_f64_i16(FN_801611C0_D228, dx as f64, dy.abs() as f64) as u16 as f32
         * read_f32(F_COLLISION_D228_INV_256);
     let cosine = call1_f64(FN_80237C40_D228, angle as f64) as f32;
     let sine = call1_f64(FN_80237BD0_D228, angle as f64) as f32;
     let push_cos = penetration * cosine;
-    let push_sin = -(penetration * sine);
+    let push_sin = -penetration * sine;
     let b_pair = cc_view.unk_2c() as usize;
     let a_pair = cc.unk_2c() as usize;
-    crate::game::layouts::RecCollisionAreaPairEllipseResolveA::at(a as usize).set_unk_50(b_pair, push_cos);
-    crate::game::layouts::RecCollisionAreaPairEllipseResolveA::at(a as usize).set_unk_70(b_pair, push_sin);
+    crate::game::layouts::RecCollisionAreaPairEllipseResolveA::at(a as usize)
+        .set_unk_50(b_pair, push_cos);
+    crate::game::layouts::RecCollisionAreaPairEllipseResolveA::at(a as usize)
+        .set_unk_70(b_pair, push_sin);
     cc_stage_fields.set_unk_90(ay);
     cc_stage_fields.set_unk_94(ax);
-    crate::game::layouts::RecCollisionAreaPairEllipseResolveB::at(b as usize).set_unk_50(a_pair, -push_cos);
-    crate::game::layouts::RecCollisionAreaPairEllipseResolveB::at(b as usize).set_unk_70(a_pair, -push_sin);
+    crate::game::layouts::RecCollisionAreaPairEllipseResolveB::at(b as usize)
+        .set_unk_50(a_pair, -push_cos);
+    crate::game::layouts::RecCollisionAreaPairEllipseResolveB::at(b as usize)
+        .set_unk_70(a_pair, -push_sin);
     cc_stage_fields_view.set_unk_90(by);
     cc_stage_fields_view.set_unk_94(bx);
     1
@@ -2056,7 +2062,7 @@ pub unsafe fn collision_area_pair_swap_x_fwd(a: usize, b: usize) -> u32 {
 /// high - the four instructions are observed, and the branch target is the
 /// already-translated descriptive body.
 pub unsafe fn collision_area_pair_swap_y_fwd(a: usize, b: usize) -> u32 {
-    stage_area_overlap_y(b, a)
+    platform::call2(0x8008_D8B0, b as u32, a as u32)
 }
 
 /// Alias for the x-ordered overlap resolver.
@@ -6511,7 +6517,7 @@ pub unsafe fn stage_effect_entry_pool(heap: usize, sizes: [u32; 4], count: u32, 
         return 0;
     }
     let mut index = 0u32;
-    while index < count {
+    while (index as i32) < count as i32 {
         let entry = platform::call3(0x802B_9240, 0x18, heap as u32, 4) as usize;
         if entry != 0 {
             platform::call2(0x802D_88D0, entry as u32, index);
@@ -6560,11 +6566,11 @@ pub unsafe fn stage_effect_entry_pool(heap: usize, sizes: [u32; 4], count: u32, 
 /// medium - the arithmetic is literal; the letterbox field roles are
 /// inferred.
 pub unsafe fn stage_effect_screen_matrix(_this: u32, out: usize) {
-    let mut matrix = crate::platform::GuestLocal::new( [0u32;
- 12]);
+    let mut matrix = crate::platform::GuestLocal::new([0u32; 12]);
     let scene = read_u32(G_BG_SCENE) as usize;
     if scene == 0 {
-        let screen = SDisplayOwnerS::at(platform::read_u32(W31_G_SCREEN_INFO) as usize).unk_0() as usize;
+        let screen =
+            SDisplayOwnerS::at(platform::read_u32(W31_G_SCREEN_INFO) as usize).unk_0() as usize;
         let width = SScreenInfoS::at(screen as usize).width() as f32;
         let height = SScreenInfoS::at(screen as usize).height() as f32;
         let half = read_f32(W31_F_HALF_B);
@@ -6587,16 +6593,15 @@ pub unsafe fn stage_effect_screen_matrix(_this: u32, out: usize) {
         let mut front = read_f32(W31_F_HALF_B) as f64;
         let (d6, d7, d8, d9);
         if call0_ret(0x800B_54B0) as u8 == 0 {
-            let inset = read_f32(W31_F_INSET) as f64;
-            back = -(read_f32(W31_F_HALF_B) as f64) + inset;
-            front = read_f32(W31_F_HALF_B) as f64 - inset;
+            let inset = read_f32(W31_F_INSET);
+            back = (read_f32(W31_F_MINUS_HALF) + inset) as f64;
+            front = (read_f32(W31_F_HALF_B) - inset) as f64;
             d6 = half_width as f64;
             d7 = -(half_width as f64);
             d8 = -(half_height as f64);
             d9 = half_height as f64;
         } else {
-            let mut quad = crate::platform::GuestLocal::new( [0f32;
- 4]);
+            let mut quad = crate::platform::GuestLocal::new([0f32; 4]);
             let base = quad.as_mut_ptr() as usize;
             platform::call4(
                 0x802D_1280,
@@ -6634,7 +6639,8 @@ pub unsafe fn stage_effect_screen_matrix(_this: u32, out: usize) {
     }
     let mut word = 0usize;
     while word < 12 {
-        crate::game::layouts::RecStageEffectScreenMatrixOut::at(out as usize).set_matrix_30(word, matrix[word]);
+        crate::game::layouts::RecStageEffectScreenMatrixOut::at(out as usize)
+            .set_matrix_30(word, matrix[word]);
         word += 1;
     }
 }
@@ -10458,10 +10464,12 @@ pub unsafe fn point_project_onto_z0_plane(source: usize, target: usize) {
     let m_vec3_view = MVec3::at(target);
     let z = m_vec3.z();
     let denom_base = read_f32(W88_F_256_6970);
+    let x = m_vec3.x();
+    let y = m_vec3.y();
     m_vec3_view.set_z(z);
-    let scale = denom_base / (denom_base - z);
-    m_vec3_view.set_x(scale * m_vec3.x());
-    m_vec3_view.set_y(scale * m_vec3.y());
+    let scale = denom_base / platform::fadds(denom_base as f64, -z as f64);
+    m_vec3_view.set_x(platform::fmuls(scale as f64, x as f64));
+    m_vec3_view.set_y(platform::fmuls(scale as f64, y as f64));
 }
 
 // ---------------------------------------------------------------------------
@@ -11993,8 +12001,9 @@ pub unsafe fn trigger_height_snap_to_camera_z_window(this: usize, point: usize) 
     let bg = DBg::at(this);
     let scene = read_u32(G_BG_SCENE) as usize;
     let cache = bg.unk_8fe80();
-    let reference = read_f32(W96_F_REF_HEIGHT) - DBgParameterStageFieldsS::at(scene as usize).ref_height_offset();
-    let mut height = if bg.unk_90079() == 2 || bg.unk_9007a() == 2 {
+    let reference = read_f32(W96_F_REF_HEIGHT)
+        - DBgParameterStageFieldsS::at(scene as usize).ref_height_offset();
+    let height = if bg.unk_90079() == 2 || bg.unk_9007a() == 2 {
         m_vec2.x()
     } else {
         m_vec2.y()
@@ -12006,7 +12015,7 @@ pub unsafe fn trigger_height_snap_to_camera_z_window(this: usize, point: usize) 
     };
     let mut delta = height - offset;
     let centre = bg.unk_8fe90();
-    if delta - centre <= read_f32(W91_F_6) {
+    if !(delta - centre > read_f32(W91_F_6)) {
         if delta - centre < read_f32(W91_F_MINUS6) {
             delta = centre - read_f32(W91_F_6);
         }
@@ -12018,7 +12027,7 @@ pub unsafe fn trigger_height_snap_to_camera_z_window(this: usize, point: usize) 
     let mut result = delta;
     if read_u32(G_GAME_MODE) != 2 {
         result = front;
-        if front <= delta {
+        if !(delta < front) {
             result = delta;
             if back - cache < delta {
                 result = back - cache;
@@ -12117,7 +12126,13 @@ pub unsafe fn rect_inside_camera_z_window(depth: f32, this: usize, rect: usize) 
 ///
 /// # Confidence
 /// medium - every clamp and store is literal; the rectangle roles are inferred.
-pub unsafe fn calculate_scroll_bounds_fit_scales(depth: f32, scale: f32, out: usize, this: usize, rect: usize) {
+pub unsafe fn calculate_scroll_bounds_fit_scales(
+    depth: f32,
+    scale: f32,
+    out: usize,
+    this: usize,
+    rect: usize,
+) {
     let m_vec2 = MVec2::at(out);
     let bg_rect = SBgRectS::at(rect);
     let bg = DBg::at(this);
@@ -12137,13 +12152,11 @@ pub unsafe fn calculate_scroll_bounds_fit_scales(depth: f32, scale: f32, out: us
         right = back - bg_rect.y_min();
     }
     let horizontal = (right + (left + (bg_rect.y_min() - bg_rect.unk_0()))) / colour_a;
-    // observed 0x8007BE18..0x8007BE30: clamp up to 1.0 first, then down to
-    // `depth` (the second test runs on the clamped value too).
+    // The lower clamp branches past the depth comparison.
     let mut horizontal_out = horizontal;
     if horizontal_out < read_f32(W91_F_ONE_ALT) {
         horizontal_out = read_f32(W91_F_ONE_ALT);
-    }
-    if depth < horizontal_out {
+    } else if depth < horizontal_out {
         horizontal_out = depth;
     }
     let mut top = read_f32(W96_F_SCENE_C);
@@ -12160,8 +12173,7 @@ pub unsafe fn calculate_scroll_bounds_fit_scales(depth: f32, scale: f32, out: us
     let mut vertical_out = vertical;
     if vertical_out < read_f32(W91_F_ONE_ALT) {
         vertical_out = read_f32(W91_F_ONE_ALT);
-    }
-    if depth < vertical_out {
+    } else if depth < vertical_out {
         vertical_out = depth;
     }
     m_vec2.set_x(horizontal_out);
@@ -15093,8 +15105,14 @@ pub unsafe fn viewport_record_from_source_spans_and_frame(source: usize, frame: 
     let width = ((double_of(screen_w) - basis) as f32) / span_y;
     let height = ((double_of(screen_h) - basis) as f32) / span_z;
 
-    let dy = (f_98 * (f_4c * width)) as f64;
-    let dz = (f_98 * (f_50 * height)) as f64;
+    let dy = platform::fmuls(
+        f_98 as f64,
+        platform::fmuls(f_4c as f64, width as f64) as f64,
+    ) as f64;
+    let dz = platform::fmuls(
+        f_98 as f64,
+        platform::fmuls(f_50 as f64, height as f64) as f64,
+    ) as f64;
     let dx = ((f_90 / den_y) * width) as f64;
     let dh = (low_scale * f_a0 * height) as f64;
 
@@ -15108,8 +15126,8 @@ pub unsafe fn viewport_record_from_source_spans_and_frame(source: usize, frame: 
     );
 
     let base = read_f32(W102_F_6780) as f64;
-    s_viewport_record_s.set_origin_x((base + dy) as f32);
-    s_viewport_record_s.set_origin_y((base + dz) as f32);
+    s_viewport_record_s.set_origin_x(platform::fadds(base, dy));
+    s_viewport_record_s.set_origin_y(platform::fadds(base, dz));
 
     // observed: each of the three terms is rounded to f32 before the sum.
     let x0 = (double_of(matrix[3]) - basis) as f32;
@@ -15439,7 +15457,7 @@ pub unsafe fn scroll_layer_entry_probe_contact_normal(
     let bc = DBc::at(actor);
     let zero = read_f32(W91_F_ZERO);
     if bg_ctr.shape() == 1 {
-        let mut probe = crate::platform::GuestLocal::new( [0.0f32; 3]);
+        let mut probe = crate::platform::GuestLocal::at_frame(0x30, [0.0f32; 3]);
         // 0x800732F0/0x80073300: fadds then fmuls, both single precision.
         probe[0] = platform::fmuls(
             platform::fadds(m_vec3.x() as f64, m_vec3.y() as f64) as f64,
@@ -15463,7 +15481,7 @@ pub unsafe fn scroll_layer_entry_probe_contact_normal(
                 platform::fmuls(dx, dx) as f64,
             ) as f64;
             let mut root = zero as f64;
-            if (zero as f64) < square {
+            if !(square <= zero as f64) {
                 let inverse = call1_f64(W100_RSQRT, square);
                 root = platform::fmuls(square, inverse) as f64;
             }
@@ -15471,9 +15489,25 @@ pub unsafe fn scroll_layer_entry_probe_contact_normal(
             if w101_bias(angle as u32).abs() < read_f64(W103_D_73A0) {
                 bc.set_unk_be(angle as u16);
                 let source = bc.unk_14() as usize;
-                crate::game::layouts::RecScrollLayerEntryProbeContactNormalOutNormal::at(out_normal as usize).set_x( crate::game::layouts::RecScrollLayerEntryProbeContactNormalSource::at(source as usize).x());
+                crate::game::layouts::RecScrollLayerEntryProbeContactNormalOutNormal::at(
+                    out_normal as usize,
+                )
+                .set_x(
+                    crate::game::layouts::RecScrollLayerEntryProbeContactNormalSource::at(
+                        source as usize,
+                    )
+                    .x(),
+                );
                 m_vec3_view.set_y(platform::fadds(root, bg_ctr.center().y() as f64));
-                crate::game::layouts::RecScrollLayerEntryProbeContactNormalOutNormal::at(out_normal as usize).set_z( crate::game::layouts::RecScrollLayerEntryProbeContactNormalSource::at(source as usize).z());
+                crate::game::layouts::RecScrollLayerEntryProbeContactNormalOutNormal::at(
+                    out_normal as usize,
+                )
+                .set_z(
+                    crate::game::layouts::RecScrollLayerEntryProbeContactNormalSource::at(
+                        source as usize,
+                    )
+                    .z(),
+                );
                 return 1;
             }
         }
@@ -15488,9 +15522,33 @@ pub unsafe fn scroll_layer_entry_probe_contact_normal(
         {
             bc.set_unk_be(0);
             let source = bc.unk_14() as usize;
-            crate::game::layouts::RecScrollLayerEntryProbeContactNormalOutNormal::at(out_normal as usize).set_x( crate::game::layouts::RecScrollLayerEntryProbeContactNormalSource::at(source as usize).x());
-            crate::game::layouts::RecScrollLayerEntryProbeContactNormalOutNormal::at(out_normal as usize).set_y( crate::game::layouts::RecScrollLayerEntryProbeContactNormalEntry::at(entry as usize).corner_0());
-            crate::game::layouts::RecScrollLayerEntryProbeContactNormalOutNormal::at(out_normal as usize).set_z( crate::game::layouts::RecScrollLayerEntryProbeContactNormalSource::at(source as usize).z());
+            crate::game::layouts::RecScrollLayerEntryProbeContactNormalOutNormal::at(
+                out_normal as usize,
+            )
+            .set_x(
+                crate::game::layouts::RecScrollLayerEntryProbeContactNormalSource::at(
+                    source as usize,
+                )
+                .x(),
+            );
+            crate::game::layouts::RecScrollLayerEntryProbeContactNormalOutNormal::at(
+                out_normal as usize,
+            )
+            .set_y(
+                crate::game::layouts::RecScrollLayerEntryProbeContactNormalEntry::at(
+                    entry as usize,
+                )
+                .corner_0(),
+            );
+            crate::game::layouts::RecScrollLayerEntryProbeContactNormalOutNormal::at(
+                out_normal as usize,
+            )
+            .set_z(
+                crate::game::layouts::RecScrollLayerEntryProbeContactNormalSource::at(
+                    source as usize,
+                )
+                .z(),
+            );
             return 1;
         }
         return 0;
@@ -15513,7 +15571,10 @@ pub unsafe fn scroll_layer_entry_probe_contact_normal(
     if call_f64_u32_u32(W101_POINT_TEST, bias as f64, entry as u32, point as u32) == 0 {
         return 0;
     }
-    let first = entry + crate::game::layouts::GlbW103EdgeTableAt802ef628::at(W103_EDGE_TABLE as usize).unk_0(((kind >> 12) & 0xc) as usize) as usize * 8;
+    let first = entry
+        + crate::game::layouts::GlbW103EdgeTableAt802ef628::at(W103_EDGE_TABLE as usize)
+            .unk_0(((kind >> 12) & 0xc) as usize) as usize
+            * 8;
     let edge_x = SEdgeVertexS::at(first as usize).x();
     let edge_y = SEdgeVertexS::at(first as usize).y();
     let group = (kind >> 14) & 3;
@@ -15521,15 +15582,16 @@ pub unsafe fn scroll_layer_entry_probe_contact_normal(
     let mut angle;
     if m_vec3.x() <= edge_x {
         edge = entry
-            + read_u32(W103_EDGE_TABLE + (group.wrapping_sub(1) * 4 & 0xc) as usize) as usize * 8;
+            + read_u32(W103_EDGE_TABLE + (group.wrapping_sub(1).wrapping_mul(4) & 0xc) as usize)
+                as usize
+                * 8;
         let dy = SEdgeVertexS::at(edge as usize).y() - edge_y;
         let dx = SEdgeVertexS::at(edge as usize).x() - edge_x;
         let raw = call2_f64_i32(W103_ATAN2, dx as f64, -(dy as f64)) as i16;
         let snapped = call1_i32(W103_ANGLE_SNAP, raw as i32) as i16;
-        angle = (0x4000 - snapped) as i16;
+        angle = 0x4000i16.wrapping_sub(snapped);
     } else {
-        edge = entry
-            + read_u32(W103_EDGE_TABLE + (((group + 1) * 4) & 0xc) as usize) as usize * 8;
+        edge = entry + read_u32(W103_EDGE_TABLE + (((group + 1) * 4) & 0xc) as usize) as usize * 8;
         let dy = SEdgeVertexS::at(edge as usize).y() - edge_y;
         let dx = SEdgeVertexS::at(edge as usize).x() - edge_x;
         let raw = call2_f64_i32(W103_ATAN2, dx as f64, -(dy as f64)) as i16;
@@ -15540,16 +15602,29 @@ pub unsafe fn scroll_layer_entry_probe_contact_normal(
     let dy = SEdgeVertexS::at(edge as usize).y() - edge_y;
     if w101_bias(angle as u32).abs() < read_f64(W103_D_73A0) && dx != zero {
         let y = (dy * (m_vec3.x() - edge_x).abs()) / dx.abs() + edge_y;
-        let mut scratch = crate::platform::GuestLocal::new( [dx, dy]);
+        let mut scratch = crate::platform::GuestLocal::at_frame(0x20, [dx, dy]);
         platform::call1(W103_VEC_NORMALISE, scratch.as_mut_ptr() as u32);
         // `sth r27` then `psq_l ..,1,3`: the angle is widened unsigned.
-        let radians = (read_f32(crate::boot::entry::SDA2_BASE - 0x73B8) as f64 * angle as u16 as f64) as f32;
+        let radians =
+            (read_f32(crate::boot::entry::SDA2_BASE - 0x73B8) as f64 * angle as u16 as f64) as f32;
         let _ = call1_f64(W33_TRIG_A, radians as f64);
         let source = bc.unk_14() as usize;
         bc.set_unk_be(angle as u16);
-        crate::game::layouts::RecScrollLayerEntryProbeContactNormalOutNormal::at(out_normal as usize).set_x( crate::game::layouts::RecScrollLayerEntryProbeContactNormalSource::at(source as usize).x());
+        crate::game::layouts::RecScrollLayerEntryProbeContactNormalOutNormal::at(
+            out_normal as usize,
+        )
+        .set_x(
+            crate::game::layouts::RecScrollLayerEntryProbeContactNormalSource::at(source as usize)
+                .x(),
+        );
         m_vec3_view.set_y(y);
-        crate::game::layouts::RecScrollLayerEntryProbeContactNormalOutNormal::at(out_normal as usize).set_z( crate::game::layouts::RecScrollLayerEntryProbeContactNormalSource::at(source as usize).z());
+        crate::game::layouts::RecScrollLayerEntryProbeContactNormalOutNormal::at(
+            out_normal as usize,
+        )
+        .set_z(
+            crate::game::layouts::RecScrollLayerEntryProbeContactNormalSource::at(source as usize)
+                .z(),
+        );
         return 1;
     }
     0
@@ -16367,7 +16442,11 @@ pub unsafe fn lift_write_up_to_four_travel_cells(this: usize, first: i32, second
         s_lift_actor_s.set_unk_20e8(word_a);
         s_lift_actor_s.set_unk_20ec(second_f);
         s_lift_actor_s.set_unk_20f0(word_c);
-        let vector = crate::platform::GuestLocal::new( [second_f, word_b as f32, word_c as f32]);
+        let vector = crate::platform::GuestLocal::new([
+            second_f,
+            f32::from_bits(word_b),
+            f32::from_bits(word_c),
+        ]);
         effect_node_submit_translated(this + SLiftActorS::OFFSET_SLOT_A, vector.as_ptr() as usize);
         s_lift_actor_s.set_unk_20f4(read_f32(W104_F_68C0) * first_f);
         s_lift_actor_s.set_unk_20f8(read_f32(W104_F_68D4) * second_f);
@@ -16377,7 +16456,11 @@ pub unsafe fn lift_write_up_to_four_travel_cells(this: usize, first: i32, second
         s_lift_actor_s.set_unk_216c(word_a);
         s_lift_actor_s.set_unk_2170(second_f);
         s_lift_actor_s.set_unk_2174(word_c);
-        let vector = crate::platform::GuestLocal::new( [second_f, word_b as f32, word_c as f32]);
+        let vector = crate::platform::GuestLocal::new([
+            second_f,
+            f32::from_bits(word_b),
+            f32::from_bits(word_c),
+        ]);
         effect_node_submit_translated(this + SLiftActorS::OFFSET_SLOT_B, vector.as_ptr() as usize);
         s_lift_actor_s.set_unk_2178(zero);
         s_lift_actor_s.set_unk_217c(read_f32(W104_F_68D4) * second_f);
@@ -16387,7 +16470,11 @@ pub unsafe fn lift_write_up_to_four_travel_cells(this: usize, first: i32, second
         s_lift_actor_s.set_unk_21f0(first_f);
         s_lift_actor_s.set_unk_21f4(word_b);
         s_lift_actor_s.set_unk_21f8(word_c);
-        let vector = crate::platform::GuestLocal::new( [first_f, word_b as f32, word_c as f32]);
+        let vector = crate::platform::GuestLocal::new([
+            first_f,
+            f32::from_bits(word_b),
+            f32::from_bits(word_c),
+        ]);
         effect_node_submit_translated(this + SLiftActorS::OFFSET_SLOT_C, vector.as_ptr() as usize);
         s_lift_actor_s.set_unk_21fc(read_f32(W104_F_68D8) * first_f);
         s_lift_actor_s.set_unk_2200(read_f32(W104_F_68BC) * second_f);
@@ -16397,7 +16484,11 @@ pub unsafe fn lift_write_up_to_four_travel_cells(this: usize, first: i32, second
         s_lift_actor_s.set_unk_2274(first_f);
         s_lift_actor_s.set_unk_2278(word_b);
         s_lift_actor_s.set_unk_227c(word_c);
-        let vector = crate::platform::GuestLocal::new( [first_f, word_b as f32, word_c as f32]);
+        let vector = crate::platform::GuestLocal::new([
+            first_f,
+            f32::from_bits(word_b),
+            f32::from_bits(word_c),
+        ]);
         effect_node_submit_translated(this + SLiftActorS::OFFSET_SLOT_D, vector.as_ptr() as usize);
         s_lift_actor_s.set_unk_2280(read_f32(W104_F_68D8) * first_f);
         s_lift_actor_s.set_unk_2284(zero);
@@ -16783,9 +16874,9 @@ pub unsafe fn object_set_position_and_heading(this: usize, source: usize, headin
     s_lift_actor_s.set_pos_y(y);
     s_lift_actor_s.set_pos_z(z);
     s_lift_actor_s.set_heading(heading);
-    if guard != read_f32(W106_F_6878) {
-        center_pos_set(this);
-        crate::platform::in_frame(0x800C_0440, || repeat_set(this));
+    if guard != read_f32(W106_F_6868) {
+        platform::call1(0x800C_0540, this as u32);
+        platform::call1(0x800C_0440, this as u32);
     }
 }
 
@@ -18006,8 +18097,8 @@ pub unsafe fn bg_scene_layer_draw_tile_window(
     offset_y: u32,
 ) {
     let s_bg_layer_desc_s = SBgLayerDescS::at(desc);
-    let mut e8 = crate::platform::GuestLocal::new( [0u32; 12]);
-    let mut b8 = crate::platform::GuestLocal::new( [0u32; 12]);
+    let mut e8 = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 12]);
+    let mut b8 = crate::platform::GuestLocal::at_frame_unwritten(0x38, [0u32; 12]);
     let e8_ptr = e8.as_mut_ptr() as u32;
     let b8_ptr = b8.as_mut_ptr() as u32;
     let shape = s_bg_layer_desc_s.shape();
@@ -18045,37 +18136,44 @@ pub unsafe fn bg_scene_layer_draw_tile_window(
             if layer_mode == 0 {
                 let sum = cell_width.wrapping_add(cursor);
                 // `divwu` by zero gives 0 (no trap); likewise `stripes` below.
-                let index = (sum.wrapping_sub(sum.checked_div(cell_width).unwrap_or(0).wrapping_mul(cell_width)))
-                    .wrapping_mul(2)
-                    .wrapping_add(tiles)
-                    .wrapping_add(cell_width.wrapping_mul(y).wrapping_mul(2));
+                let index = (sum.wrapping_sub(
+                    sum.checked_div(cell_width)
+                        .unwrap_or(0)
+                        .wrapping_mul(cell_width),
+                ))
+                .wrapping_mul(2)
+                .wrapping_add(tiles)
+                .wrapping_add(cell_width.wrapping_mul(y).wrapping_mul(2));
                 raw = read_u16(index as usize) as u32;
             } else if layer_mode == 1 {
                 let divisor = stripes as u32;
                 let sum = divisor.wrapping_add(cursor);
-                let index = (sum.wrapping_sub(sum.checked_div(divisor).unwrap_or(0).wrapping_mul(divisor)))
-                    .wrapping_mul(2)
-                    .wrapping_add(tiles)
-                    .wrapping_add(cell_width.wrapping_mul(y).wrapping_mul(2))
-                    .wrapping_add(0x4e);
+                let index = (sum
+                    .wrapping_sub(sum.checked_div(divisor).unwrap_or(0).wrapping_mul(divisor)))
+                .wrapping_mul(2)
+                .wrapping_add(tiles)
+                .wrapping_add(cell_width.wrapping_mul(y).wrapping_mul(2))
+                .wrapping_add(0x4e);
                 raw = read_u16(index as usize) as u32;
             } else if layer_mode == 2 {
                 let divisor = stripes as u32;
                 let sum = divisor.wrapping_add(cursor);
-                let index = (sum.wrapping_sub(sum.checked_div(divisor).unwrap_or(0).wrapping_mul(divisor)))
-                    .wrapping_mul(2)
-                    .wrapping_add(tiles)
-                    .wrapping_add(cell_width.wrapping_mul(y).wrapping_mul(2))
-                    .wrapping_add(0x10e);
+                let index = (sum
+                    .wrapping_sub(sum.checked_div(divisor).unwrap_or(0).wrapping_mul(divisor)))
+                .wrapping_mul(2)
+                .wrapping_add(tiles)
+                .wrapping_add(cell_width.wrapping_mul(y).wrapping_mul(2))
+                .wrapping_add(0x10e);
                 raw = read_u16(index as usize) as u32;
             } else if layer_mode == 3 {
                 let divisor = stripes as u32;
                 let sum = divisor.wrapping_add(cursor);
-                let index = (sum.wrapping_sub(sum.checked_div(divisor).unwrap_or(0).wrapping_mul(divisor)))
-                    .wrapping_mul(2)
-                    .wrapping_add(tiles)
-                    .wrapping_add(cell_width.wrapping_mul(y).wrapping_mul(2))
-                    .wrapping_add(0x1ca);
+                let index = (sum
+                    .wrapping_sub(sum.checked_div(divisor).unwrap_or(0).wrapping_mul(divisor)))
+                .wrapping_mul(2)
+                .wrapping_add(tiles)
+                .wrapping_add(cell_width.wrapping_mul(y).wrapping_mul(2))
+                .wrapping_add(0x1ca);
                 raw = read_u16(index as usize) as u32;
             } else {
                 raw = 0;
@@ -18094,7 +18192,7 @@ pub unsafe fn bg_scene_layer_draw_tile_window(
                         tile
                     };
                     platform::call1(W108_CALL_8010AA40, 1);
-                    platform::call3(W108_CALL_8010A6C0, value & 0xffff, column, row);
+                    platform::call3(0x8010_AA60, value & 0xffff, column, row);
                     platform::call0(W108_CALL_8010AA90);
                 }
             }
@@ -26032,13 +26130,24 @@ pub unsafe fn actor_defeat_step(this: usize) -> u32 {
     stage_fields.set_unk_794(1);
     let vtable = read_u32(this + DEn::OFFSET_VPTR) as usize;
     platform::call1(read_u32(vtable + 0x328) as usize, this as u32);
-    let vtable = crate::game::layouts::RecActorDefeatStepThis::at(this as usize).state_mgr() as usize;
-    platform::call1(read_u32(vtable + crate::game::vslot::S_STATE_STATE_MGR_EXECUTE_STATE) as usize, (this + DActorMultiState::OFFSET_STATE_MGR) as u32);
+    let vtable =
+        crate::game::layouts::RecActorDefeatStepThis::at(this as usize).state_mgr() as usize;
+    platform::call1(
+        read_u32(vtable + crate::game::vslot::S_STATE_STATE_MGR_EXECUTE_STATE) as usize,
+        (this + DActorMultiState::OFFSET_STATE_MGR) as u32,
+    );
     let vtable = read_u32(this + DEn::OFFSET_VPTR) as usize;
-    platform::call1(read_u32(vtable + crate::game::vslot::D_EN_JR_CLOWN_BASE_CALC_MODEL_MATRIX) as usize, this as u32);
-    let vtable = crate::game::layouts::RecActorDefeatStepThis::at(this as usize).state_mgr() as usize;
-    let object = platform::call1(read_u32(vtable + crate::game::vslot::S_STATE_STATE_MGR_GET_STATE_ID) as usize, (this + DActorMultiState::OFFSET_STATE_MGR) as u32) as usize;
-    if object != 0 {
+    platform::call1(
+        read_u32(vtable + crate::game::vslot::D_EN_JR_CLOWN_BASE_CALC_MODEL_MATRIX) as usize,
+        this as u32,
+    );
+    let vtable =
+        crate::game::layouts::RecActorDefeatStepThis::at(this as usize).state_mgr() as usize;
+    let object = platform::call1(
+        read_u32(vtable + crate::game::vslot::S_STATE_STATE_MGR_GET_STATE_ID) as usize,
+        (this + DActorMultiState::OFFSET_STATE_MGR) as u32,
+    ) as usize;
+    {
         let inner = SVtableObjectS::at(object as usize).vtable() as usize;
         if platform::call2(
             crate::game::layouts::RecActorDefeatStepInner::at(inner as usize).unk_18() as usize,
@@ -26047,7 +26156,11 @@ pub unsafe fn actor_defeat_step(this: usize) -> u32 {
         ) != 0
         {
             let vtable = read_u32(this + DEn::OFFSET_VPTR) as usize;
-            platform::call1(read_u32(vtable + crate::game::vslot::D_EN_JR_CLOWN_BASE_SUBMIT_SPIN_EFFECTS) as usize, this as u32);
+            platform::call1(
+                read_u32(vtable + crate::game::vslot::D_EN_JR_CLOWN_BASE_SUBMIT_SPIN_EFFECTS)
+                    as usize,
+                this as u32,
+            );
         }
     }
     let first = stage_fields.unk_748();
@@ -26055,11 +26168,11 @@ pub unsafe fn actor_defeat_step(this: usize) -> u32 {
         stage_fields.set_unk_748(first - 1);
     }
     let second = stage_fields.unk_74c();
-    if (second as i32) > 0 {
-        stage_fields.set_unk_74c(second - 1);
+    if second != 0 {
+        stage_fields.set_unk_74c(second.wrapping_sub(1));
     }
     if stage_fields.unk_794() != 0 {
-        d_en_jr_clown_base_stop_spin_forcely(this);
+        platform::call1(0x800A_5440, this as u32);
     }
     stage_fields.set_unk_d28(0);
     1
@@ -26378,15 +26491,17 @@ pub unsafe fn contact_record_fill_event_17b(this: usize, _target: usize, event: 
     let base_actor = DBaseActor::at(this);
     let en = DEn::at(this);
     let other = SContactEventS::at(event).contacted_actor() as usize;
-    let sector = (crate::game::player::d_actor_get_trg_to_src_dir_main(
+    let direction = platform::guest_fn!(0x8006_4A30usize, fn(f32, f32) -> u32);
+    let sector = (direction(
         base_actor.pos().x() + base_actor.center_offset().x(),
-        DBaseActor::at(other as usize).pos().x() + DBaseActor::at(other as usize).center_offset().x(),
+        DBaseActor::at(other as usize).pos().x()
+            + DBaseActor::at(other as usize).center_offset().x(),
     ) & 0xFF) as usize;
     let vtable = read_u32(other + DBaseActor::OFFSET_VPTR) as usize;
     let name = platform::call1(read_u32(vtable + 0x6C) as usize, other as u32) as usize;
     let name_byte = read_u8(name);
     let manager = read_u32(W69_G_EVENT_MANAGER);
-    let mut text = crate::platform::GuestLocal::new( [0u32; 2]);
+    let mut text = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 2]);
     platform::call2(
         E252_FN_8006A4B0,
         text.as_mut_ptr() as u32,
@@ -26399,16 +26514,23 @@ pub unsafe fn contact_record_fill_event_17b(this: usize, _target: usize, event: 
         text.as_mut_ptr() as u32,
         0,
     );
-    let descriptor = d_en_combo_get_damage_score(this + 0x510);
-    let scaled = base_actor.center_offset().x() * read_f32(E252_F_0_75_8042_C2E4);
+    let scaled =
+        read_f32(E252_F_0_75_8042_C2E4) * read_f32(E252_FLOAT_TABLE_8042_C1B0 + sector * 4);
+    let record = SContactRecord05C0S::at(E252_RECORD_802F_05C0 as usize);
+    let speed_y = record.death_speed_y();
+    let fall_limit = record.death_fall_limit();
+    let accel = record.death_accel();
+    let state = record.death_state();
+    let unk_42c = record.death_unk_42c();
+    let descriptor = platform::call1(W253B_FN_8009F6D0, (this + 0x510) as u32);
+    en.set_death_unk_428(descriptor);
     en.set_death_pending(1);
     en.set_death_speed_x(scaled);
-    en.set_death_speed_y(SContactRecord05C0S::at(E252_RECORD_802F_05C0 as usize).death_speed_y());
-    en.set_death_fall_limit(SContactRecord05C0S::at(E252_RECORD_802F_05C0 as usize).death_fall_limit());
-    en.set_death_accel(SContactRecord05C0S::at(E252_RECORD_802F_05C0 as usize).death_accel());
-    en.set_death_state(SContactRecord05C0S::at(E252_RECORD_802F_05C0 as usize).death_state());
-    en.set_death_unk_428(descriptor);
-    en.set_death_unk_42c(SContactRecord05C0S::at(E252_RECORD_802F_05C0 as usize).death_unk_42c());
+    en.set_death_speed_y(speed_y);
+    en.set_death_fall_limit(fall_limit);
+    en.set_death_accel(accel);
+    en.set_death_state(state);
+    en.set_death_unk_42c(unk_42c);
     en.set_death_variant(sector as u8);
     en.set_death_killer_slot(name_byte);
 }
@@ -27796,26 +27918,50 @@ pub unsafe fn actor_die_four_state_stepper(this: usize) {
     let base_actor = DBaseActor::at(this);
     let motion = this + 0x544;
     let motion_vtable = SVtableObjectS::at(motion as usize).vtable() as usize;
-    platform::call1(read_u32(motion_vtable + crate::game::vslot::M3D_MDL_PLAY_BMDL_AND_CALC_BLEND) as usize, motion as u32);
-    crate::platform::in_frame(0x8016_6280, || crate::resource::registry::m3d_anm_mat_clr_play(this + 0x5BC, 0));
+    platform::call1(
+        read_u32(motion_vtable + crate::game::vslot::M3D_MDL_PLAY_BMDL_AND_CALC_BLEND) as usize,
+        motion as u32,
+    );
+    platform::call2(0x8016_6280, (this + 0x5BC) as u32, 0);
 
     let vtable = read_u32(this + DEn::OFFSET_VPTR) as usize;
-    platform::call1(read_u32(vtable + crate::game::vslot::D_EN_JR_CLOWN_BASE_CALC_PROPELLER_ROT) as usize, this as u32);
+    platform::call1(
+        read_u32(vtable + crate::game::vslot::D_EN_JR_CLOWN_BASE_CALC_PROPELLER_ROT) as usize,
+        this as u32,
+    );
     let vtable = read_u32(this + DEn::OFFSET_VPTR) as usize;
-    platform::call1(read_u32(vtable + crate::game::vslot::D_EN_JR_CLOWN_BASE_CLAMP_SWING_ANGLE_AND_STEP) as usize, this as u32);
+    platform::call1(
+        read_u32(vtable + crate::game::vslot::D_EN_JR_CLOWN_BASE_CLAMP_SWING_ANGLE_AND_STEP)
+            as usize,
+        this as u32,
+    );
 
     match actor.action_state() {
         1 => {
-            let _ = platform::call3(FN_8015F4F0_F, (this + DBaseActor::OFFSET_ANGLE + 2) as u32, 0, 0x1000);
+            let _ = platform::call3(
+                FN_8015F4F0_F,
+                (this + DBaseActor::OFFSET_ANGLE + 2) as u32,
+                0,
+                0x1000,
+            );
             let remaining = stage_fields.unk_d1c().wrapping_sub(1);
             stage_fields.set_unk_d1c(remaining);
             if remaining == 0 {
                 actor.set_action_state(actor.action_state() + 1);
                 let vtable = read_u32(this + DEn::OFFSET_VPTR) as usize;
-                let owner =
-                    platform::call1(read_u32(vtable + crate::game::vslot::D_EN_JR_CLOWN_BASE_GET_UNK_738_ALT) as usize, this as u32) as usize;
+                let owner = platform::call1(
+                    read_u32(vtable + crate::game::vslot::D_EN_JR_CLOWN_BASE_GET_UNK_738_ALT)
+                        as usize,
+                    this as u32,
+                ) as usize;
                 let record = DActorMultiStateStageFieldsS::at(owner).unk_5f8() as usize;
                 if (SOwnerRecordS::at(record as usize).unk_4() as i32) <= 0 {
+                    let vtable = read_u32(this + DEn::OFFSET_VPTR) as usize;
+                    let owner = platform::call1(
+                        read_u32(vtable + crate::game::vslot::D_EN_JR_CLOWN_BASE_GET_UNK_738_ALT)
+                            as usize,
+                        this as u32,
+                    ) as usize;
                     let owner_vtable = read_u32(owner + DActorMultiState::OFFSET_VPTR) as usize;
                     platform::call2(
                         read_u32(owner_vtable + 0xD4) as usize,
@@ -27834,31 +27980,40 @@ pub unsafe fn actor_die_four_state_stepper(this: usize) {
         2 => {
             let angle = (stage_fields.unk_d14() as i16 as i32)
                 .wrapping_add((base_actor.angle().y() as u16) as i16 as i32);
-            crate::game::layouts::RecActorDieFourStateStepperThis::at(this as usize).set_angle( angle as u16);
-            crate::platform::in_frame(0x8009_55F0, || d_en_pos_move(this));
+            crate::game::layouts::RecActorDieFourStateStepperThis::at(this as usize)
+                .set_angle(angle as u16);
+            platform::call1(0x8009_55F0, this as u32);
 
             let actor_word = f_base.id();
             let manager = read_u32(W69_G_EVENT_MANAGER);
-            let mut point = crate::platform::GuestLocal::new( [0u32; 2]);
-            crate::platform::in_frame(0x8006_A4B0, || crate::game::player::d_audio_cvt_snd_objct_pos_8006a4b0(point.as_mut_ptr() as usize, this + DBaseActor::OFFSET_POS));
-            crate::platform::in_frame(0x8019_8660, || crate::audio::ax::snd_objct_cmn_emy_hold_sound(
+            let mut point = crate::platform::GuestLocal::at_frame_unwritten(0x10, [0u32; 2]);
+            platform::call2(
+                0x8006_A4B0,
+                point.as_mut_ptr() as u32,
+                (this + DBaseActor::OFFSET_POS) as u32,
+            );
+            platform::call5(
+                0x8019_8660,
                 manager,
                 0x5AC,
                 actor_word,
                 point.as_ptr() as u32,
                 0,
-            ));
+            );
 
             // observed 0x800A5D28..0x800A5D40: `lwz 0xD18` + `xoris 0x8000` + the
-    // 2^52+2^31 bias, i.e. a signed int -> float conversion.
-    if (stage_fields.unk_d18() as i32 as f32) != read_f32(W255B_F_45_0) {
+            // 2^52+2^31 bias, i.e. a signed int -> float conversion.
+            if (stage_fields.unk_d18() as i32 as f32) != read_f32(W255B_F_45_0) {
                 stage_fields.set_unk_d18(stage_fields.unk_d18().wrapping_sub(1));
             } else {
                 let angle = (base_actor.angle().y() as u16) as i16 as i32;
                 if angle >= -24576 && angle <= 24576 {
                     let vtable = read_u32(this + DEn::OFFSET_VPTR) as usize;
-                    let owner =
-                        platform::call1(read_u32(vtable + crate::game::vslot::D_EN_JR_CLOWN_BASE_GET_UNK_738_ALT) as usize, this as u32) as usize;
+                    let owner = platform::call1(
+                        read_u32(vtable + crate::game::vslot::D_EN_JR_CLOWN_BASE_GET_UNK_738_ALT)
+                            as usize,
+                        this as u32,
+                    ) as usize;
                     let owner_vtable = read_u32(owner + DActorMultiState::OFFSET_VPTR) as usize;
                     platform::call2(
                         read_u32(owner_vtable + 0xD4) as usize,
@@ -27874,20 +28029,26 @@ pub unsafe fn actor_die_four_state_stepper(this: usize) {
         3 => {
             let angle = (stage_fields.unk_d14() as i16 as i32)
                 .wrapping_add((base_actor.angle().y() as u16) as i16 as i32);
-            crate::game::layouts::RecActorDieFourStateStepperThis::at(this as usize).set_angle( angle as u16);
-            crate::platform::in_frame(0x8009_55F0, || d_en_pos_move(this));
+            crate::game::layouts::RecActorDieFourStateStepperThis::at(this as usize)
+                .set_angle(angle as u16);
+            platform::call1(0x8009_55F0, this as u32);
 
             let actor_word = f_base.id();
             let manager = read_u32(W69_G_EVENT_MANAGER);
-            let mut point = crate::platform::GuestLocal::new( [0u32; 2]);
-            crate::platform::in_frame(0x8006_A4B0, || crate::game::player::d_audio_cvt_snd_objct_pos_8006a4b0(point.as_mut_ptr() as usize, this + DBaseActor::OFFSET_POS));
-            crate::platform::in_frame(0x8019_8660, || crate::audio::ax::snd_objct_cmn_emy_hold_sound(
+            let mut point = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 2]);
+            platform::call2(
+                0x8006_A4B0,
+                point.as_mut_ptr() as u32,
+                (this + DBaseActor::OFFSET_POS) as u32,
+            );
+            platform::call5(
+                0x8019_8660,
                 manager,
                 0x5AC,
                 actor_word,
                 point.as_ptr() as u32,
                 0,
-            ));
+            );
 
             let scale = read_f32(W255B_F_0_6);
             let bounce = stage_fields.unk_d14() as i16 as f32 * scale;
@@ -27906,24 +28067,31 @@ pub unsafe fn actor_die_four_state_stepper(this: usize) {
             base_actor.speed().set_x(base_actor.speed().x() * scale);
 
             let vtable = read_u32(this + DEn::OFFSET_VPTR) as usize;
-            let _ = platform::call1(read_u32(vtable + 0x374) as usize, this as u32);
+            let yaw = (base_actor.angle().y() as i16 as i32).abs();
+            let threshold = platform::call1(read_u32(vtable + 0x374) as usize, this as u32);
 
             let speed = base_actor.speed().x();
             let speed_magnitude = if speed > 0.0 { speed } else { -speed };
-            if speed_magnitude < read_f32(W255B_F_2_0)
-                && ((base_actor.angle().y() as u16) as i16) != -1
-            {
+            if speed_magnitude < read_f32(W255B_F_2_0) && (threshold as i16 as i32) >= yaw {
                 base_actor.speed().set_x(read_f32(W254B_F_ZERO));
                 stage_fields.set_unk_d14(0);
-                crate::game::layouts::RecActorDieFourStateStepperThis::at(this as usize).set_angle( 0);
+                crate::game::layouts::RecActorDieFourStateStepperThis::at(this as usize)
+                    .set_angle(0);
                 let vtable = read_u32(this + DEn::OFFSET_VPTR) as usize;
-                platform::call1(read_u32(vtable + crate::game::vslot::D_EN_JR_CLOWN_BASE_RESET_DAMAGE_CLIP) as usize, this as u32);
+                platform::call1(
+                    read_u32(vtable + crate::game::vslot::D_EN_JR_CLOWN_BASE_RESET_DAMAGE_CLIP)
+                        as usize,
+                    this as u32,
+                );
                 actor.set_action_state(actor.action_state() + 1);
             }
         }
         4 => {
             let vtable = read_u32(this + DEn::OFFSET_VPTR) as usize;
-            let owner = platform::call1(read_u32(vtable + crate::game::vslot::D_EN_JR_CLOWN_BASE_GET_UNK_738_ALT) as usize, this as u32) as usize;
+            let owner = platform::call1(
+                read_u32(vtable + crate::game::vslot::D_EN_JR_CLOWN_BASE_GET_UNK_738_ALT) as usize,
+                this as u32,
+            ) as usize;
             let part = owner + DActorMultiState::OFFSET_STATE_MGR;
             let part_vtable = SVtableObjectS::at(part as usize).vtable() as usize;
             let child =
@@ -27936,8 +28104,11 @@ pub unsafe fn actor_die_four_state_stepper(this: usize) {
             ) != 0
             {
                 let vtable = read_u32(this + DEn::OFFSET_VPTR) as usize;
-                let owner =
-                    platform::call1(read_u32(vtable + crate::game::vslot::D_EN_JR_CLOWN_BASE_GET_UNK_738_ALT) as usize, this as u32) as usize;
+                let owner = platform::call1(
+                    read_u32(vtable + crate::game::vslot::D_EN_JR_CLOWN_BASE_GET_UNK_738_ALT)
+                        as usize,
+                    this as u32,
+                ) as usize;
                 if platform::call1(W229_FN_80169020, (owner + 0x644) as u32) != 0 {
                     let vtable = read_u32(this + DEn::OFFSET_VPTR) as usize;
                     platform::call2(
@@ -27946,8 +28117,11 @@ pub unsafe fn actor_die_four_state_stepper(this: usize) {
                         W254B_RECORD_80357E5C as u32,
                     );
                     let vtable = read_u32(this + DEn::OFFSET_VPTR) as usize;
-                    let owner =
-                        platform::call1(read_u32(vtable + crate::game::vslot::D_EN_JR_CLOWN_BASE_GET_UNK_738_ALT) as usize, this as u32) as usize;
+                    let owner = platform::call1(
+                        read_u32(vtable + crate::game::vslot::D_EN_JR_CLOWN_BASE_GET_UNK_738_ALT)
+                            as usize,
+                        this as u32,
+                    ) as usize;
                     let owner_vtable = read_u32(owner + DActorMultiState::OFFSET_VPTR) as usize;
                     platform::call2(
                         read_u32(owner_vtable + 0xD4) as usize,
@@ -28617,7 +28791,12 @@ pub unsafe fn actor_die_steer_step_gated(this: usize, heading: f32) -> u32 {
 /// high - the index, constants, sign handling and both clamps are literal.
 /// `|f2|` and `|f1|` are the reductions of the `fcmpo`/`fneg` pairs at
 /// `0x800A406C..0x800A407C` and `0x800A40C4..0x800A40CC`.
-pub unsafe fn actor_die_steer_indexed_step(this: usize, index: u32, heading: f32, rate: f32) -> u32 {
+pub unsafe fn actor_die_steer_indexed_step(
+    this: usize,
+    index: u32,
+    heading: f32,
+    rate: f32,
+) -> u32 {
     let stage_fields = DEnStageFieldsS::at(this);
     let base_actor = DBaseActor::at(this);
     if stage_fields.unk_74c() != 0 {
@@ -28628,11 +28807,13 @@ pub unsafe fn actor_die_steer_indexed_step(this: usize, index: u32, heading: f32
     }
 
     let side = read_u8(W69_SIDE_TABLE + index as usize) as i8 as f32;
-    base_actor.speed_target().set_x(side * rate.abs());
+    base_actor
+        .speed_target()
+        .set_x(side * if rate > 0.0 { rate } else { -rate });
 
     let cap = read_f32(W256B_TBL_CAP_2);
     let mut steer = heading.abs();
-    if steer > cap {
+    if !(steer <= cap) {
         steer = cap;
     }
     base_actor.set_accel(steer);
@@ -29585,7 +29766,7 @@ pub unsafe fn actor_death_spin_submit_draws(this: usize) {
     let stage_fields = DEnStageFieldsS::at(this);
     let base_actor = DBaseActor::at(this);
     platform::call2(W29_MODEL_SET_FLAG, (this + 0x544) as u32, 0);
-    let mut matrix = crate::platform::GuestLocal::new( [0u32; 12]);
+    let mut matrix = crate::platform::GuestLocal::new([0u32; 12]);
     platform::call3(
         0x8016_8180,
         (this + 0x544) as u32,
@@ -29593,7 +29774,7 @@ pub unsafe fn actor_death_spin_submit_draws(this: usize) {
         matrix.as_mut_ptr() as u32,
     );
     let base = matrix.as_ptr() as usize;
-    let mut axis = crate::platform::GuestLocal::new( [
+    let mut axis = crate::platform::GuestLocal::new([
         crate::game::layouts::RecActorDeathSpinSubmitDrawsBase::at(base as usize).unk_4(),
         crate::game::layouts::RecActorDeathSpinSubmitDrawsBase::at(base as usize).unk_14(),
         crate::game::layouts::RecActorDeathSpinSubmitDrawsBase::at(base as usize).unk_24(),
@@ -29601,7 +29782,8 @@ pub unsafe fn actor_death_spin_submit_draws(this: usize) {
     platform::call1(W85_MTX_SET, axis.as_mut_ptr() as u32);
     let negated = [-axis[0], -axis[1], -axis[2]];
 
-    let mut position = crate::platform::GuestLocal::new( [
+    let yaw = base_actor.angle().z() as u16;
+    let mut position = crate::platform::GuestLocal::new([
         base_actor.pos().x(),
         base_actor.pos().y(),
         base_actor.pos().z(),
@@ -29613,18 +29795,17 @@ pub unsafe fn actor_death_spin_submit_draws(this: usize) {
     position[2] += negated[2] * direction_scale;
 
     let uniform = vtable_f32_e(read_u32(vtable + 0x300) as usize, this as u32);
-    let mut scale = crate::platform::GuestLocal::new( [uniform; 3]);
-    let mut descriptor = crate::platform::GuestLocal::new( [0u16; 3]);
+    let mut scale = crate::platform::GuestLocal::new([uniform; 3]);
+    let mut descriptor = crate::platform::GuestLocal::new([0u16; 3]);
     descriptor[0] = 0x600;
-    descriptor[2] = (base_actor.angle().z() as u16);
+    descriptor[2] = yaw;
 
     let blend = read_f32(W257_TBL_F_0_2)
         // observed 0x800A3964: the divisor is 0x802F081C = 30.0, not the +0xC word.
-        * (stage_fields.unk_740().abs() / read_f32(0x802F_081C));
+        * ({let tilt=stage_fields.unk_740(); if tilt > 0.0 {tilt} else {-tilt}} / read_f32(0x802F_081C));
     if blend > read_f32(W257_TBL_F_0_02) {
         let index = stage_fields.unk_790() as usize;
-        let hit =
-            platform::call1(W257_FN_NODE_MATCH, (this + index * 276 + 0xA34) as u32) as usize;
+        let hit = platform::call1(W257_FN_NODE_MATCH, (this + index * 276 + 0xA34) as u32) as usize;
         let mode = if hit != 0 {
             SMatchedNodeS::at(hit as usize).node_mode()
         } else {
@@ -31727,27 +31908,34 @@ pub unsafe fn kinopio_variant_resolve_anim_id(this: usize, id: u32, out: usize, 
 
     if variant == 3 {
         let name = match id {
-            0 => Some(C267_STR_KB_WAIT),
+            0 => Some(C267_STR_PKB_WAIT),
             92 => Some(C267_STR_PKB_GOAL_PUTON_CAP),
             117 => Some(C267_STR_PKB_STAR_ROLL),
             _ => None,
         };
         if let Some(name) = name {
-            let handle = platform::call2(C267_FN_8023A0B0, (this + DKinopioMdl::OFFSET_ANIM_CHR_TABLE) as u32, name as u32);
+            let mut buffer = platform::GuestLocal::at_frame_unwritten(8, [0u8; 32]);
+            platform::call3(0x802E_19F8, buffer.as_mut_ptr() as u32, name as u32, 32);
+            let handle = platform::call2(
+                C267_FN_8023A0B0,
+                (this + DKinopioMdl::OFFSET_ANIM_CHR_TABLE) as u32,
+                buffer.as_ptr() as u32,
+            );
             platform::write_u32(out, handle);
             if skip == 0 {
-                kinopio_mdl.set_mask_primary(kinopio_mdl.mask_primary() | 0xC000);
+                kinopio_mdl.set_mask_primary(kinopio_mdl.mask_primary() | 0x00C0_0000);
             }
-            kinopio_mdl.set_mask_secondary(kinopio_mdl.mask_secondary() | 0xC000);
+            kinopio_mdl.set_mask_secondary(kinopio_mdl.mask_secondary() | 0x00C0_0000);
             return 1;
         }
     }
 
-    if crate::platform::in_frame(0x800D_3EF0, || crate::engine::display::d_player_mdl_set_personal_anm(this, id as i32, out, skip)) != 0 {
+    if platform::call4(0x800D_3EF0, this as u32, id, out as u32, skip as u32) != 0 {
         return 1;
     }
 
     let name = match id {
+        0 => Some(C267_STR_KB_WAIT),
         11 => Some(C267_STR_KB_ROLL_JUMP),
         20 => Some(C267_STR_KB_STOOP),
         21 => Some(C267_STR_KB_STOOP_START),
@@ -31757,19 +31945,26 @@ pub unsafe fn kinopio_variant_resolve_anim_id(this: usize, id: u32, out: usize, 
         50 => Some(C267_STR_KB_MONKEY_R_TO_L),
         51 => Some(C267_STR_KB_MONKEY_L_TO_R),
         90 => Some(C267_STR_KB_GOAL_PUTON_CAP),
+        117 => Some(C267_STR_KB_STAR_ROLL),
         120 => Some(C267_STR_KB_SJUMPED),
         171 => Some(C267_STR_KB_DEMO_TALK),
         172 => Some(C267_STR_KB_BUSY_WAIT),
-        175 => Some(C267_STR_KB_RGOAL_PUTON_CAP),
+        175 => Some(0x8031_5EC0), // KB_ending_wait
         _ => None,
     };
     if let Some(name) = name {
-        let handle = platform::call2(C267_FN_8023A0B0, (this + DKinopioMdl::OFFSET_ANIM_CHR_TABLE) as u32, name as u32);
+        let mut buffer = platform::GuestLocal::at_frame_unwritten(8, [0u8; 32]);
+        platform::call3(0x802E_19F8, buffer.as_mut_ptr() as u32, name as u32, 32);
+        let handle = platform::call2(
+            C267_FN_8023A0B0,
+            (this + DKinopioMdl::OFFSET_ANIM_CHR_TABLE) as u32,
+            buffer.as_ptr() as u32,
+        );
         platform::write_u32(out, handle);
         if skip == 0 {
-            kinopio_mdl.set_mask_primary(kinopio_mdl.mask_primary() | 0xC000);
+            kinopio_mdl.set_mask_primary(kinopio_mdl.mask_primary() | 0x0040_0000);
         }
-        kinopio_mdl.set_mask_secondary(kinopio_mdl.mask_secondary() | 0xC000);
+        kinopio_mdl.set_mask_secondary(kinopio_mdl.mask_secondary() | 0x0040_0000);
         return 1;
     }
     0
@@ -33873,7 +34068,7 @@ pub(crate) const W278_F_RANDOM_SCALE_2: usize = SDA2_BASE - 0x6B10;
 /// high - the compare bound, the `r13` load and the two stores are literal.
 pub unsafe fn event_slot_counter_reset_stop_sound(this: usize) {
     let s_event_slot_owner_s = SEventSlotOwnerS::at(this);
-    if s_event_slot_owner_s.event_slot_counter() >= 8 {
+    if (s_event_slot_owner_s.event_slot_counter() as i32) >= 8 {
         platform::call1(0x800C_E8C0, read_u32(W48_G_PLAYER_STATS));
     }
     s_event_slot_owner_s.set_event_slot_counter(0);
@@ -34438,8 +34633,12 @@ pub unsafe fn hanachan_big_body_load_bind_assets(this: usize, owner: u32) {
 /// literal `7.0f` scale.
 pub unsafe fn element_anim_frame_from_counter_270(this: usize) {
     let count = DHanaBigBody::at(this).variant_selector().wrapping_add(1);
-    let value = read_f32(B278_F_SEVEN) * count as f32;
-    w94_call_f64_u32(B278_FUN_80168FE0, value as f64, (this + DHanaBigBody::OFFSET_ANIM_NODE_48) as u32);
+    let value = read_f32(B278_F_SEVEN) * count as i32 as f32;
+    w94_call_f64_u32(
+        B278_FUN_80168FE0,
+        value as f64,
+        (this + DHanaBigBody::OFFSET_ANIM_NODE_48) as u32,
+    );
 }
 
 // ---------------------------------------------------------------------------
@@ -34675,7 +34874,10 @@ pub unsafe fn element_ease_position_reprobe_ground(this: usize, source: usize, s
     let hana_big_body = DHanaBigBody::at(this);
     let s_hana_follow_source_s = SHanaFollowSourceS::at(source);
     let vtable = hana_big_body.node() as usize;
-    platform::call1(read_u32(vtable + crate::game::vslot::M3D_MDL_PLAY_BMDL_AND_CALC_BLEND) as usize, (this + DHanaBigBody::OFFSET_NODE) as u32);
+    platform::call1(
+        read_u32(vtable + crate::game::vslot::M3D_MDL_PLAY_BMDL_AND_CALC_BLEND) as usize,
+        (this + DHanaBigBody::OFFSET_NODE) as u32,
+    );
 
     let source_x = s_hana_follow_source_s.cur_x();
     let source_y = s_hana_follow_source_s.cur_y();
@@ -34686,10 +34888,13 @@ pub unsafe fn element_ease_position_reprobe_ground(this: usize, source: usize, s
     let target_y = hana_big_body.target_y();
     let target_z = hana_big_body.target_z();
     let next_x = hana_big_body.cur_x() + easing * (source_x - target_x);
-    let next_y = hana_big_body.cur_y() + easing * (source_y - target_y);
+    let next_y = hana_big_body.cur_y() + (source_y - target_y);
     let next_z = hana_big_body.cur_z() + easing * (source_z - target_z);
 
-    let delta = crate::platform::GuestLocal::new( [next_x - source_x, next_y - source_y, next_z - source_z]);
+    let delta = crate::platform::GuestLocal::at_frame(
+        0x18,
+        [next_x - source_x, next_y - source_y, next_z - source_z],
+    );
     let length = call1_ptr_f64(B278_FUN_801C14C0, delta.as_ptr() as u32) as f32;
     let factor = step / length;
 
@@ -34702,19 +34907,22 @@ pub unsafe fn element_ease_position_reprobe_ground(this: usize, source: usize, s
 
     crate::platform::in_frame(0x800B_6930, || d_hana_body_base_calc_pos_angle(this));
 
-    let mut probe = crate::platform::GuestLocal::new( [
-        hana_big_body.pos(),
-        read_f32(B278_F_PROBE_24) + source_y,
-        hana_big_body.pos_z(),
-    ]);
-    let mut height = crate::platform::GuestLocal::<f32>::new( 0.0f32);
+    let mut probe = crate::platform::GuestLocal::at_frame(
+        0xc,
+        [
+            hana_big_body.pos(),
+            read_f32(B278_F_PROBE_24) + source_y,
+            hana_big_body.pos_z(),
+        ],
+    );
+    let mut height = crate::platform::GuestLocal::<f32>::at_frame_unwritten(8, 0.0f32);
     let side = SOwnerActorBytesS::at(hana_big_body.owner() as usize).unk_38f() as u32;
     let hit = b278_scroll_layer(
         probe.as_mut_ptr() as u32,
-        ((height.as_mut_ptr() as *mut f32)) as u32,
+        (height.as_mut_ptr() as *mut f32) as u32,
         side,
         1,
-        0xFF,
+        u32::MAX,
     );
     if hit != 0 {
         hana_big_body.set_pos_y(*height);
@@ -34772,7 +34980,10 @@ pub unsafe fn element_apply_placement_record_rederive_ground(this: usize, record
     let hana_big_body = DHanaBigBody::at(this);
     let s_hana_placement_record_s = SHanaPlacementRecordS::at(record);
     let vtable = hana_big_body.node() as usize;
-    platform::call1(read_u32(vtable + crate::game::vslot::M3D_MDL_PLAY_BMDL_AND_CALC_BLEND) as usize, (this + DHanaBigBody::OFFSET_NODE) as u32);
+    platform::call1(
+        read_u32(vtable + crate::game::vslot::M3D_MDL_PLAY_BMDL_AND_CALC_BLEND) as usize,
+        (this + DHanaBigBody::OFFSET_NODE) as u32,
+    );
 
     let x = s_hana_placement_record_s.unk_0();
     let y = s_hana_placement_record_s.pos_y();
@@ -34826,43 +35037,44 @@ pub unsafe fn element_apply_placement_record_rederive_ground(this: usize, record
     let previous = hana_big_body.ground_flag();
     hana_big_body.set_ground_flag_prev(previous);
 
-    let mut height = crate::platform::GuestLocal::new( read_f32(B278_F_ZERO));
+    let mut height = crate::platform::GuestLocal::at_frame(8, read_f32(B278_F_ZERO));
     let probe_x = hana_big_body.pos();
     let probe_y = read_f32(B278_F_PROBE_20) + hana_big_body.pos_y();
     let side = SOwnerActorBytesS::at(hana_big_body.owner() as usize).unk_38f() as u32;
-    let hit = crate::platform::in_frame(0x8007_5270, || d_bc_check_water(
-        probe_x as f64,
-        probe_y as f64,
-        side,
-        ((height.as_mut_ptr() as *mut f32)) as usize,
-    ));
+    let check = platform::guest_fn!(0x8007_5270usize, fn(f32, f32, u32, u32) -> u32);
+    let hit = check(probe_x, probe_y, side, height.as_mut_ptr() as u32);
     if hit != 0 {
         hana_big_body.set_ground_flag(1);
     } else {
         hana_big_body.set_ground_flag(0);
-        let _ = crate::platform::in_frame(0x8007_5560, || d_bc_check_water_face(probe_x, probe_y, side, ((height.as_mut_ptr() as *mut f32)) as usize));
+        let face = platform::guest_fn!(0x8007_5560usize, fn(f32, f32, u32, u32) -> u32);
+        face(
+            hana_big_body.pos(),
+            read_f32(B278_F_PROBE_20) + hana_big_body.pos_y(),
+            SOwnerActorBytesS::at(hana_big_body.owner() as usize).unk_38f() as u32,
+            height.as_mut_ptr() as u32,
+        );
     }
 
-    if hana_big_body.ground_flag() != hana_big_body.ground_flag_prev() && *height < read_f32(B278_F_ZERO) {
-        let position = crate::platform::GuestLocal::new( [
-            hana_big_body.pos(),
-            *height,
-            read_f32(B278_F_FAR_Z2),
-        ]);
-        let motion = crate::platform::GuestLocal::new( [
-            read_f32(B278_F_ONE),
-            read_f32(B278_F_ONE),
-            read_f32(B278_F_ONE),
-        ]);
-        let side = SOwnerActorBytesS::at(hana_big_body.owner() as usize).unk_38f() as u32;
-        stage_block_spawn_motion(
-            read_u32(W23_G_STAGE_BLOCK_ROOT),
-            position.as_ptr() as usize,
-            (side << 16) | 6,
-            0xFF,
-            motion.as_ptr() as usize,
+    if hana_big_body.ground_flag() != hana_big_body.ground_flag_prev()
+        && *height < read_f32(B278_F_ZERO)
+    {
+        let position = crate::platform::GuestLocal::at_frame(
+            0x40,
+            [hana_big_body.pos(), *height, read_f32(B278_F_FAR_Z2)],
         );
-        let mut converted = crate::platform::GuestLocal::new( [0f32; 4]);
+        let motion = crate::platform::GuestLocal::at_frame(0x28, [read_f32(B278_F_ONE); 3]);
+        let side = SOwnerActorBytesS::at(hana_big_body.owner() as usize).unk_38f() as u32;
+        platform::call5(
+            0x8009_29F0,
+            read_u32(W23_G_STAGE_BLOCK_ROOT),
+            position.as_ptr() as u32,
+            (side << 16) | 6,
+            u32::MAX,
+            motion.as_ptr() as u32,
+        );
+        let manager = read_u32(W23_G_EFFECT_MANAGER);
+        let mut converted = crate::platform::GuestLocal::at_frame_unwritten(0x10, [0f32; 4]);
         platform::call2(
             0x8006_A4B0,
             converted.as_mut_ptr() as u32,
@@ -34870,17 +35082,13 @@ pub unsafe fn element_apply_placement_record_rederive_ground(this: usize, record
         );
         platform::call4(
             B278_FUN_80198C30,
-            read_u32(W23_G_EFFECT_MANAGER),
+            manager,
             0x283,
             converted.as_mut_ptr() as u32,
             0,
         );
-        d_bg_set_water_in_wave(
-            hana_big_body.pos() as f64,
-            *height as f64,
-            read_u32(G_CAMERA_OWNER) as usize,
-            6,
-        );
+        let wave = platform::guest_fn!(0x8007_8410usize, fn(f32, f32, u32, u32));
+        wave(hana_big_body.pos(), *height, read_u32(G_CAMERA_OWNER), 6);
     }
     1
 }
@@ -37442,7 +37650,6 @@ pub unsafe fn stage_effect_set_build_fragments(this: usize) {
     if state >= 9 {
         state = 0;
     }
-    let variant = (flags & 3) as usize;
 
     s_ice_piece_set_s.set_state(state as u32);
     s_ice_piece_set_s.set_frame(0);
@@ -37469,11 +37676,12 @@ pub unsafe fn stage_effect_set_build_fragments(this: usize) {
     };
     s_ice_piece_set_s.set_countdown(timer);
     s_ice_piece_set_s.set_fragment_count(count);
-    s_ice_piece_set_s.set_block_z(read_f32(A293_F_Z));
-
-    let owner = read_u32(G_CAMERA_OWNER) as usize;
     let geometry_index = (platform::call1(0x800B_2EE0, 0x8000) & 1) as usize;
-    let mut geometry = crate::game::layouts::GlbA293GeometryTableAt80311358::at(A293_GEOMETRY_TABLE as usize).unk_0(geometry_index) as usize;
+    let mut geometry =
+        crate::game::layouts::GlbA293GeometryTableAt80311358::at(A293_GEOMETRY_TABLE as usize)
+            .unk_0(geometry_index) as usize;
+    let variant = (s_ice_piece_set_s.flags() & 3) as usize;
+    s_ice_piece_set_s.set_block_z(read_f32(A293_F_Z));
     let zero = read_f32(A293_F_ZERO);
     let spread = read_f32(A293_F_EIGHT);
     let mirrored = read_f32(A293_F_EIGHT_TENTHS);
@@ -37483,33 +37691,64 @@ pub unsafe fn stage_effect_set_build_fragments(this: usize) {
     let mut model = this + SIcePieceSetS::OFFSET_MODEL_ARRAY;
     let mut index = 0u32;
     while index < count {
-        SIcePieceRecordS::at(record).set_unk_0(s_ice_piece_set_s.block_pos_x() - spread + SIcePieceGeometryS::at(geometry).unk_0());
-        SIcePieceRecordS::at(record as usize).set_pos_y(s_ice_piece_set_s.block_pos_y() + spread + SIcePieceGeometryS::at(geometry as usize).base_y());
+        SIcePieceRecordS::at(record).set_unk_0(
+            s_ice_piece_set_s.block_pos_x() - spread + SIcePieceGeometryS::at(geometry).unk_0(),
+        );
+        SIcePieceRecordS::at(record as usize).set_pos_y(
+            s_ice_piece_set_s.block_pos_y()
+                + spread
+                + SIcePieceGeometryS::at(geometry as usize).base_y(),
+        );
         SIcePieceRecordS::at(record as usize).set_pos_z(s_ice_piece_set_s.block_z());
 
         let (mut offset_x, mut offset_y) = match variant {
-            0 => (SIcePieceGeometryS::at(geometry as usize).variant0_x(), SIcePieceGeometryS::at(geometry as usize).variant0_y()),
-            1 => (SIcePieceGeometryS::at(geometry as usize).variant1_x(), SIcePieceGeometryS::at(geometry as usize).variant1_y()),
+            0 => (
+                SIcePieceGeometryS::at(geometry as usize).variant0_x(),
+                SIcePieceGeometryS::at(geometry as usize).variant0_y(),
+            ),
+            1 => (
+                SIcePieceGeometryS::at(geometry as usize).variant1_x(),
+                SIcePieceGeometryS::at(geometry as usize).variant1_y(),
+            ),
             // observed 0x80090B8C: `fadds f0,f29,f0` with f29 = 0.8, i.e. `0.8 + geo[0x1C]`.
-            2 => (SIcePieceGeometryS::at(geometry as usize).variant2_x(), mirrored + SIcePieceGeometryS::at(geometry as usize).variant2_y()),
-            _ => (SIcePieceGeometryS::at(geometry as usize).variant3_x(), SIcePieceGeometryS::at(geometry as usize).variant3_y()),
+            2 => (
+                SIcePieceGeometryS::at(geometry as usize).variant2_x(),
+                mirrored + SIcePieceGeometryS::at(geometry as usize).variant2_y(),
+            ),
+            _ => (
+                SIcePieceGeometryS::at(geometry as usize).variant3_x(),
+                SIcePieceGeometryS::at(geometry as usize).variant3_y(),
+            ),
         };
+        SIcePieceRecordS::at(record).set_offset_x(offset_x);
+        SIcePieceRecordS::at(record).set_offset_y(offset_y);
         if platform::call1(0x800B_2EE0, 0x8000) & 1 != 0 {
-            offset_x += crate::platform::in_frame(0x800B_2F10, || d_game_com_rnd_f(f64::from(read_f32(A293_F_HALF)))) as f32;
+            offset_x += crate::platform::in_frame(0x800B_2F10, || {
+                d_game_com_rnd_f(f64::from(read_f32(A293_F_HALF)))
+            }) as f32;
         } else {
-            offset_x -= crate::platform::in_frame(0x800B_2F10, || d_game_com_rnd_f(f64::from(read_f32(A293_F_HALF)))) as f32;
+            offset_x -= crate::platform::in_frame(0x800B_2F10, || {
+                d_game_com_rnd_f(f64::from(read_f32(A293_F_HALF)))
+            }) as f32;
         }
-        offset_y += crate::platform::in_frame(0x800B_2F10, || d_game_com_rnd_f(f64::from(read_f32(A293_F_ONE)))) as f32;
         SIcePieceRecordS::at(record as usize).set_offset_x(offset_x);
+        offset_y += crate::platform::in_frame(0x800B_2F10, || {
+            d_game_com_rnd_f(f64::from(read_f32(A293_F_ONE)))
+        }) as f32;
         SIcePieceRecordS::at(record as usize).set_offset_y(offset_y);
         SIcePieceRecordS::at(record as usize).set_offset_z(zero);
         SIcePieceRecordS::at(record as usize).set_variant_flag(((index << 1) & 2) as u8);
 
         // observed 0x80090C0C..0x80090C58: move the child between owner lists.
+        let owner = read_u32(G_CAMERA_OWNER) as usize;
         let child = read_u32(child_slot) as usize;
         if owner != child {
             if child != 0 {
-                let argument = if child == 0xFFFF_FF9C { 0 } else { child as u32 };
+                let argument = if child == 0xFFFF_FF9C {
+                    0
+                } else {
+                    child as u32
+                };
                 platform::call3(
                     0x8016_1800,
                     (child + 100) as u32,
@@ -37518,7 +37757,11 @@ pub unsafe fn stage_effect_set_build_fragments(this: usize) {
                 );
             }
             if owner != 0 {
-                let argument = if owner == 0xFFFF_FF9C { 0 } else { owner as u32 };
+                let argument = if owner == 0xFFFF_FF9C {
+                    0
+                } else {
+                    owner as u32
+                };
                 platform::call3(
                     0x8016_1750,
                     (owner + 100) as u32,
@@ -37532,7 +37775,13 @@ pub unsafe fn stage_effect_set_build_fragments(this: usize) {
         // attach stores the owner there), not the pre-relink child.
         let list = d_bg_get_panel_obj_mgr(read_u32(child_slot) as usize, 0);
         crate::game::actor::d_panel_obj_mgr_add_panel_obj_list(list, model);
-        crate::game::layouts::RecStageEffectSetBuildFragmentsThis::at(this as usize).set_model_node_id(index as usize, crate::game::layouts::GlbA293NodeTableAt802f03d8::at(A293_NODE_TABLE as usize).unk_0(state).unk_0(index as usize));
+        crate::game::layouts::RecStageEffectSetBuildFragmentsThis::at(this as usize)
+            .set_model_node_id(
+                index as usize,
+                crate::game::layouts::GlbA293NodeTableAt802f03d8::at(A293_NODE_TABLE as usize)
+                    .unk_0(state)
+                    .unk_0(index as usize),
+            );
         crate::game::actor::d_panel_obj_list_set_pos(
             SIcePieceRecordS::at(record).unk_0(),
             -SIcePieceRecordS::at(record as usize).pos_y(),
@@ -37624,7 +37873,7 @@ pub unsafe fn stage_effect_set_advance_frame(this: usize) {
         s_ice_piece_set_s.set_delta_x(SIcePieceRecordS::at(record as usize).offset_x());
         s_ice_piece_set_s.set_delta_y(SIcePieceRecordS::at(record as usize).offset_y());
         s_ice_piece_set_s.set_delta_z(SIcePieceRecordS::at(record as usize).offset_z());
-        stage_block_vertical_advance(this);
+        platform::call1(0x8009_22D0, this as u32);
 
         let mut x = s_ice_piece_set_s.delta_x();
         let mut y = s_ice_piece_set_s.delta_y();
@@ -37634,8 +37883,8 @@ pub unsafe fn stage_effect_set_advance_frame(this: usize) {
             y *= scale;
             z *= scale;
         }
-        let point = crate::platform::GuestLocal::new( [x, y, z]);
-        stage_block_position_add(this, point.as_ptr() as usize);
+        let point = crate::platform::GuestLocal::at_frame(8, [x, y, z]);
+        platform::call2(0x8009_2290, this as u32, point.as_ptr() as u32);
 
         SIcePieceRecordS::at(record as usize).set_offset_x(s_ice_piece_set_s.delta_x());
         SIcePieceRecordS::at(record as usize).set_offset_y(s_ice_piece_set_s.delta_y());
@@ -37644,20 +37893,27 @@ pub unsafe fn stage_effect_set_advance_frame(this: usize) {
         SIcePieceRecordS::at(record as usize).set_pos_y(s_ice_piece_set_s.block_pos_y());
         SIcePieceRecordS::at(record as usize).set_pos_z(s_ice_piece_set_s.block_z());
 
-        crate::game::actor::d_panel_obj_list_set_pos(
+        let set_pos = platform::guest_fn!(0x8001_46B0usize, fn(u32, f32, f32, f32));
+        set_pos(
+            model as u32,
             s_ice_piece_set_s.block_pos_x(),
             -s_ice_piece_set_s.block_pos_y(),
             s_ice_piece_set_s.block_z(),
-            model,
         );
-        crate::game::actor::d_panel_obj_list_set_scale_angle(
+        let set_scale = platform::guest_fn!(0x8001_46F0usize, fn(u32, u32, f32));
+        set_scale(
+            model as u32,
+            s_ice_piece_set_s.yaw() as i16 as i32 as u32,
             s_ice_piece_set_s.scale_x(),
-            model,
-            s_ice_piece_set_s.yaw(),
         );
 
-        if frame == 0 {
-            SIcePieceRecordS::at(record as usize).set_variant_flag(SIcePieceRecordS::at(record as usize).variant_flag().wrapping_add(1) & 3);
+        if s_ice_piece_set_s.frame() == 0 {
+            SIcePieceRecordS::at(record as usize).set_variant_flag(
+                SIcePieceRecordS::at(record as usize)
+                    .variant_flag()
+                    .wrapping_add(1)
+                    & 3,
+            );
         }
         record += 0x1C;
         model += 0x24;
@@ -37918,13 +38174,13 @@ pub unsafe fn water_wave_block_init(this: usize) {
 /// high - both calls and the low-halfword zero test are literal.
 pub unsafe fn water_wave_block_advance(this: usize) {
     let s_water_wave_block_s = SWaterWaveBlockS::at(this);
-    stage_block_six_segment_advance(this);
+    platform::call1(0x8009_1D60, this as u32);
     let timer = s_water_wave_block_s.countdown().wrapping_sub(1);
     s_water_wave_block_s.set_countdown(timer);
     if timer == 0 {
         s_water_wave_block_s.set_done(1);
     } else {
-        stage_block_six_segment_matrices(this);
+        platform::call1(0x8009_1A80, this as u32);
     }
 }
 

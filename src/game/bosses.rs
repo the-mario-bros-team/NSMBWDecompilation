@@ -4270,11 +4270,15 @@ pub unsafe fn bind_clown_wait_clip_8009d780(this: usize) {
 /// # Confidence
 /// high - every call, slot and the sign extension are literal.
 pub unsafe fn step_aim_toward_player_8009d810(this: usize) {
-    vcall1(this + DEnBossKoopaJrBase::OFFSET_MODEL_604, 0x1C, (this + DEnBossKoopaJrBase::OFFSET_MODEL_604) as u32);
-    platform::in_frame(0x8009_BAD0u32, || crate::game::stage::d_en_boss_koopa_jr_base_calc_look_angle(this));
+    vcall1(
+        this + DEnBossKoopaJrBase::OFFSET_MODEL_604,
+        0x1C,
+        (this + DEnBossKoopaJrBase::OFFSET_MODEL_604) as u32,
+    );
+    platform::call1(0x8009_BAD0, this as u32);
 
     let value = vcall1(this + DEnBossKoopaJrBase::OFFSET_VPTR, 0x40C, this as u32);
-    platform::in_frame(0x8009_B980u32, || crate::game::stage::d_en_boss_koopa_jr_base_calc_dir_angle(this, (value as u16 as i16 as i32) as u32));
+    platform::call2(0x8009_B980, this as u32, value as i16 as i32 as u32);
 }
 
 /// `dEnBoss_c` slot 231 (`0x80312AEC`): empty vtable stub.
@@ -4738,7 +4742,11 @@ pub unsafe fn start_clown_damage_anims_8009cc20(this: usize) {
 /// high - every test, the `fcmpo`/`cror` ordering, the three sums, the clamp and
 /// the two callees are literal.
 pub unsafe fn step_clown_scale_state_8009ced0(this: usize) {
-    vcall1(this + DEnBossKoopaJrBase::OFFSET_MODEL_604, 0x1C, (this + DEnBossKoopaJrBase::OFFSET_MODEL_604) as u32);
+    vcall1(
+        this + DEnBossKoopaJrBase::OFFSET_MODEL_604,
+        0x1C,
+        (this + DEnBossKoopaJrBase::OFFSET_MODEL_604) as u32,
+    );
     vcall1(this + DActor::OFFSET_VPTR, 0x2DC, this as u32);
 
     let state = DActor::at(this).action_state();
@@ -4749,20 +4757,34 @@ pub unsafe fn step_clown_scale_state_8009ced0(this: usize) {
             }
         }
         2 => {
-            DBaseActor::at(this).scale().set_x(DBaseActor::at(this).scale().x() + platform::read_f32(this + DEnBossKoopaJrBase::OFFSET_UNK_770));
-            DBaseActor::at(this).scale().set_y(DBaseActor::at(this).scale().y() + platform::read_f32(this + DEnBossKoopaJrBase::OFFSET_UNK_774));
-            DBaseActor::at(this).scale().set_z(DBaseActor::at(this).scale().z() + platform::read_f32(this + DEnBossKoopaJrBase::OFFSET_UNK_778));
+            DBaseActor::at(this).scale().set_x(
+                DBaseActor::at(this).scale().x()
+                    + platform::read_f32(this + DEnBossKoopaJrBase::OFFSET_UNK_770),
+            );
+            DBaseActor::at(this).scale().set_y(
+                DBaseActor::at(this).scale().y()
+                    + platform::read_f32(this + DEnBossKoopaJrBase::OFFSET_UNK_774),
+            );
+            DBaseActor::at(this).scale().set_z(
+                DBaseActor::at(this).scale().z()
+                    + platform::read_f32(this + DEnBossKoopaJrBase::OFFSET_UNK_778),
+            );
 
             let limit = vcall_f32_arg1(this + DActor::OFFSET_VPTR, 0x418, this as u32);
             if DBaseActor::at(this).scale().y() >= limit {
+                let limit = vcall_f32_arg1(this + DActor::OFFSET_VPTR, 0x418, this as u32);
                 DBaseActor::at(this).scale().set_x(limit);
                 DBaseActor::at(this).scale().set_y(limit);
                 DBaseActor::at(this).scale().set_z(limit);
-                platform::in_frame(0x8009_C650u32, || crate::game::stage::d_en_boss_koopa_jr_base_create_damage_spin_effect(this));
-                DActor::at(this).set_action_state(state.wrapping_add(1));
+                platform::in_frame(0x8009_C650u32, || {
+                    crate::game::stage::d_en_boss_koopa_jr_base_create_damage_spin_effect(this)
+                });
+                DActor::at(this).set_action_state(DActor::at(this).action_state().wrapping_add(1));
             }
         }
-        3 => platform::in_frame(0x8009_C710u32, || crate::game::stage::d_en_boss_koopa_jr_base_follow_damage_spin_effect(this)),
+        3 => platform::in_frame(0x8009_C710u32, || {
+            crate::game::stage::d_en_boss_koopa_jr_base_follow_damage_spin_effect(this)
+        }),
         _ => {}
     }
 }
