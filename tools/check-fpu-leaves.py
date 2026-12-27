@@ -230,45 +230,62 @@ def functions(module):
     return result
 
 
-def integer_tail_args(module, source, target):
-    """Expose all arguments to the normal Rust scan after proving one literal call."""
+@cache
+def address_constants(module):
+    """Only unambiguous module-level literal addresses."""
+    result = {}
+    for name, addr in re.findall(
+        r"(?m)^const (\w+): usize = (0x[0-9a-fA-F_]+);$", module_text(module)
+    ):
+        result[name] = addr if name not in result else None
+    return result
+
+
+def integer_call_args(module, source, targets):
+    """Resolve platform calls and leave all arguments in the Rust scan."""
+    text = module_text(module)
     calls = list(
         re.finditer(
             r"(?<![\w.:])((?:crate::)?platform::)?(call[0-8])\s*"
-            r"\(\s*(0x[0-9a-fA-F_]+)\s*([,)])",
+            r"\(\s*(0x[0-9a-fA-F_]+|[A-Z][A-Z0-9_]*)\s*([,)])",
             source,
         )
     )
-    if len(calls) != 1:
-        return ""
-    call = calls[0]
-    if int(call[3], 16) != target or (call[2] == "call0") != (call[4] == ")"):
-        return ""
-    # Resolve bare callN and platform::callN imports explicitly. Never infer
-    # an integer ABI from a local function or a method with the same name.
-    if call[1] != "crate::platform::":
-        text = module_text(module)
-        binding = "self" if call[1] else call[2]
-        direct = "platform" if call[1] else "platform::" + binding
-        if not re.search(
-            rf"(?m)^use crate::(?:{direct}\s*;|platform::\s*\{{[^{{}};]*\b{binding}\s*[,}}])",
-            text,
-        ):
+    found = []
+    for call in reversed(calls):
+        addr = call[3]
+        if not addr.startswith("0x"):
+            if re.search(rf"\b{addr}\b\s*(?::|=)", source):
+                return ""
+            addr = address_constants(module).get(addr)
+            if not addr:
+                return ""
+        found.append(int(addr, 16))
+        if (call[2] == "call0") != (call[4] == ")"):
             return ""
-        if not call[1] and re.search(rf"\b{binding}\b", source[: call.start()]):
-            return ""
-    # Remove only the resolved function name, not its arguments. Dynamic
-    # calls, float helpers and additional invocations still fail the scan.
-    return source[: call.start()] + source[call.end(2) :]
+        if call[1] != "crate::platform::":
+            binding = "self" if call[1] else call[2]
+            direct = "platform" if call[1] else "platform::" + binding
+            if not re.search(
+                rf"(?m)^use crate::(?:{direct}\s*;|platform::\s*\{{[^{{}};]*\b{binding}\s*[,}}])",
+                text,
+            ):
+                return ""
+            if not call[1] and re.search(rf"\b{binding}\b", source[: call.start()]):
+                return ""
+        source = source[: call.start()] + source[call.end(2) :]
+    # Match multiplicities too. A tail may have exactly one call, while
+    # the framed wrappers can contain several BLs to the same leaf.
+    return source if found and sorted(found) == sorted(targets) else ""
 
 
-def rust_integer(path, depth=0, source=None, *, tail=None):
+def rust_integer(path, depth=0, source=None, *, targets=None):
     """Restrict Rust to integer helpers, guest memory and checked layout accessors."""
     module, _, name = path.rpartition("::")
     if source is None:
         source = functions(module).get(name, "")
-    if tail is not None:
-        source = integer_tail_args(module, source, tail)
+    if targets is not None:
+        source = integer_call_args(module, source, targets)
     if (
         not source
         or depth > 2
@@ -611,6 +628,52 @@ def irq_helpers(segments, ram):
     return True
 
 
+def linked_calls(pc, code):
+    """Straight E1 LR frame with only direct calls to be proved separately."""
+    words = list(struct.unpack(f">{len(code) // 4}I", code))
+    while words and not words[-1]:
+        words.pop()
+    if len(words) < 8 or words[0] >> 16 != 0x9421 or words[1] != 0x7C0802A6:
+        return []
+    frame = 0x10000 - (words[0] & 0xFFFF)
+    if (
+        not 16 <= frame <= 0x400
+        or frame % 8
+        or words[-3:] != [0x7C0803A6, 0x38210000 + frame, 0x4E800020]
+        or 0x90010004 + frame not in words[2:7]
+        or 0x80010004 + frame not in words[-8:-3]
+    ):
+        return []
+    saved = words.index(0x90010004 + frame)
+    restored = words.index(0x80010004 + frame, len(words) - 8)
+    targets = []
+    # Keep instruction indices stable for the existing local-branch check.
+    # Only the two LR moves and the direct BLs are accounted for here.
+    words[1] = words[-3] = 0x60000000
+    for i, word in enumerate(words[:-1]):
+        if word & 0xFC000003 == 0x48000001:
+            if not saved < i < restored:
+                return []
+            delta = ((word & 0x3FFFFFC) ^ 0x2000000) - 0x2000000
+            targets.append(pc + 4 * i + delta)
+            words[i] = 0x60000000
+        elif word >> 26 in (16, 18):
+            sign = 1 << (15 if word >> 26 == 16 else 25)
+            delta = ((word & (2 * sign - 4)) ^ sign) - sign
+            if not saved < i < restored or not saved < i + delta // 4 <= restored:
+                return []
+        elif word & 0xFC00FFFF == 0x4C000020:
+            return []
+    if not targets:
+        return []
+    try:
+        if check_code(pc, struct.pack(f">{len(words)}I", *words)):
+            return []
+    except ValueError:
+        return []
+    return targets
+
+
 def analyze(args):
     segments = list(executable(args.elf.read_bytes()))
     ram = args.ram.read_bytes()
@@ -627,6 +690,7 @@ def analyze(args):
     ends[0x800046B4] = 0x800046E4
     leaves = {}
     calls = {}
+    linked = {}
     pairs = {}
     aligned_tail = False
     irq_ok = irq_helpers(segments, ram)
@@ -657,6 +721,10 @@ def analyze(args):
         except ValueError as error:
             if not mid and irq_ok and paired_code(pc, code) and paired_rust(path):
                 pairs[pc] = entry
+                continue
+            targets = linked_calls(pc, code)
+            if targets:
+                linked[pc] = targets
                 continue
             reasons[pc] = str(error)
             continue
@@ -698,7 +766,7 @@ def analyze(args):
             if (
                 entries.get(target)
                 and entries[target][0] == 0
-                and rust_integer(path, tail=target)
+                and rust_integer(path, targets=targets)
             ):
                 calls[pc] = targets
             else:
@@ -708,6 +776,12 @@ def analyze(args):
         else:
             leaves[pc] = entry
     # One level only. Cycles and unhooked or excluded callees fail closed.
+    for pc, targets in linked.items():
+        if all(t in leaves and leaves[t][0] == 0 for t in targets):
+            if rust_integer(entries[pc][2], targets=targets):
+                calls[pc] = set(targets)
+            else:
+                reasons[pc] = "unverified Rust"
     shallow = {
         pc: entries[pc]
         for pc, targets in calls.items()

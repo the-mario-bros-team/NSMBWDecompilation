@@ -9,6 +9,28 @@ use guest_cpu::{MSR_EE, MSR_FP, MSR_FP_FORCE, XER_CA};
 use std::ops::Range;
 
 pub(super) const GKI_DISABLE: u32 = 0x801f_8760;
+pub(super) const AX_VOICE: u32 = 0x801a_3130;
+#[rustfmt::skip]
+const AX_VOICE_CODE: &[u32] = &[
+    0x9421fff0, 0x7c0802a6, 0x90010014, 0x93e1000c, 0x7c9f2378, 0x93c10008, 0x7c7e1b78, 0x4800dff5,
+    0xa01e0038, 0x7c00f840, 0x4082000c, 0x4800e025, 0x48000028, 0x801e001c, 0x2c1f0000, 0xb3fe0038,
+    0x60000004, 0x901e001c, 0x4082000c, 0x38000001, 0x901e0020, 0x4800dffd, 0x80010014, 0x83e1000c,
+    0x83c10008, 0x7c0803a6, 0x38210010, 0x4e800020,
+];
+pub(super) const GX_THREAD: u32 = 0x801c_3760;
+#[rustfmt::skip]
+const GX_THREAD_CODE: &[u32] = &[
+    0x9421fff0, 0x7c0802a6, 0x90010014, 0x93e1000c, 0x93c10008, 0x4bfed9cd, 0x83cdb24c, 0x7c7f1b78,
+    0x4bff13b1, 0x906db24c, 0x7fe3fb78, 0x4bfed9f5, 0x7fc3f378, 0x83e1000c, 0x83c10008, 0x80010014,
+    0x7c0803a6, 0x38210010, 0x4e800020,
+];
+pub(super) const DVD_WORK: u32 = 0x801c_fbc0;
+#[rustfmt::skip]
+const DVD_WORK_CODE: &[u32] = &[
+    0x9421fff0, 0x7c0802a6, 0x90010014, 0x4bfe1575, 0x3c808039, 0x38000004, 0x388458b0, 0x7c0903a6,
+    0x80040000, 0x7c002040, 0x41820010, 0x4bfe1595, 0x38600001, 0x48000014, 0x38840008, 0x4200ffe4,
+    0x4bfe1581, 0x38600000, 0x80010014, 0x7c0803a6, 0x38210010, 0x4e800020,
+];
 pub(super) const FRAME_ALLOC: u32 = 0x801d_4c40;
 #[rustfmt::skip]
 const FRAME_ALLOC_CODE: &[u32] = &[
@@ -481,6 +503,9 @@ pub(super) const CODE: &[(u32, &[u32])] = &[
     (FRAME_ALLOC, FRAME_ALLOC_CODE),
     (EXP_FREE, EXP_FREE_CODE),
     (AX_CALLBACK, AX_CALLBACK_CODE),
+    (AX_VOICE, AX_VOICE_CODE),
+    (GX_THREAD, GX_THREAD_CODE),
+    (DVD_WORK, DVD_WORK_CODE),
     (SC_STATUS, SC_STATUS_CODE),
     (SPEAKER_UPDATE, SPEAKER_UPDATE_CODE),
     (SPEAKER_EXEC, SPEAKER_EXEC_CODE),
@@ -1225,6 +1250,104 @@ impl System {
         Some((cycles, SPEAKER_EXEC + 24, 0))
     }
 
+    // All three routines have a 16-byte frame and restore the incoming
+    // interrupt mask. Only GX calls a third leaf (OSGetCurrentThread).
+    fn masked_sdk(
+        &mut self,
+        pc: u32,
+        end: u64,
+        protected: &mut Vec<Range<usize>>,
+    ) -> Option<(u64, u32, u64)> {
+        let sp = self.cpu.gpr[1];
+        let frame = sp.checked_sub(16)?;
+        reserve_span(&self.mem, protected, frame, 24)?;
+        self.sync_code(protected, DISABLE, &interrupts::DISABLE)?;
+        self.sync_code(protected, RESTORE, &interrupts::RESTORE)?;
+        let save = |s: &mut Self| {
+            s.mem.write_u32(frame, sp).unwrap();
+            s.mem.write_u32(sp + 4, s.cpu.lr).unwrap();
+            if pc != DVD_WORK {
+                s.mem.write_u32(sp - 4, s.cpu.gpr[31]).unwrap();
+                s.mem.write_u32(sp - 8, s.cpu.gpr[30]).unwrap();
+            }
+            s.cpu.gpr[0] = s.cpu.lr;
+        };
+        match pc {
+            AX_VOICE => {
+                self.sync_code(protected, pc, AX_VOICE_CODE)?;
+                let voice = self.cpu.gpr[3];
+                let state = self.cpu.gpr[4];
+                if voice == 0 {
+                    return None;
+                }
+                reserve_span(&self.mem, protected, voice, 0x3c)?;
+                // cmplw compares all 32 bits, sth stores only the low 16.
+                let changed = u32::from(self.mem.read_u16(voice + 0x38).ok()?) != state;
+                let flags = word(&self.mem, voice + 0x1c)?;
+                let cycles = if changed {
+                    36 + 2 * u64::from(state == 0)
+                } else {
+                    31
+                };
+                if self.cpu.cycles.saturating_add(cycles) >= end {
+                    return None;
+                }
+                save(self);
+                if changed {
+                    self.mem.write_u16(voice + 0x38, state as u16).unwrap();
+                    self.mem.write_u32(voice + 0x1c, flags | 4).unwrap();
+                    if state == 0 {
+                        self.mem.write_u32(voice + 0x20, 1).unwrap();
+                    }
+                }
+                Some((cycles, pc + 0x6c, 2))
+            }
+            GX_THREAD => {
+                self.sync_code(protected, pc, GX_THREAD_CODE)?;
+                self.sync_code(protected, GET_THREAD, CURRENT)?;
+                let slot = self.cpu.gpr[13].checked_sub(0x4db4)?;
+                reserve_span(&self.mem, protected, slot, 4)?;
+                let previous = word(&self.mem, slot)?;
+                let current = word(&self.mem, super::CURRENT_THREAD)?;
+                if self.cpu.cycles.saturating_add(34) >= end {
+                    return None;
+                }
+                save(self);
+                self.mem.write_u32(slot, current).unwrap();
+                self.cpu.gpr[3] = previous;
+                Some((34, pc + 0x48, 3))
+            }
+            DVD_WORK => {
+                self.sync_code(protected, pc, DVD_WORK_CODE)?;
+                // Four intrusive queue sentinels. Do not follow a link or
+                // touch the drive. A hit exits before the bdnz decrement.
+                let base = 0x8039_58b0;
+                reserve_span(&self.mem, protected, base, 32)?;
+                let mut left = 4;
+                while left != 0 {
+                    let head = base + (4 - left) * 8;
+                    if word(&self.mem, head)? != head {
+                        break;
+                    }
+                    left -= 1;
+                }
+                let cycles = if left == 0 {
+                    46
+                } else {
+                    30 + 5 * u64::from(4 - left)
+                };
+                if self.cpu.cycles.saturating_add(cycles) >= end {
+                    return None;
+                }
+                save(self);
+                self.cpu.ctr = left;
+                self.cpu.gpr[3] = u32::from(left != 0);
+                Some((cycles, pc + 0x54, 2))
+            }
+            _ => None,
+        }
+    }
+
     pub(super) fn try_direct_sync(&mut self, pc: u32) -> Option<()> {
         if !self.in_native
             || !self.direct.nest
@@ -1275,6 +1398,9 @@ impl System {
                 | WPAD_INIT
                 | END_PAD
                 | AX_CALLBACK
+                | AX_VOICE
+                | GX_THREAD
+                | DVD_WORK
                 | SC_STATUS
                 | EXP_FREE
                 | FRAME_ALLOC
@@ -1284,6 +1410,7 @@ impl System {
         }
         let sp = self.cpu.gpr[1];
         let (cycles, blr, calls) = match pc {
+            AX_VOICE | GX_THREAD | DVD_WORK => self.masked_sdk(pc, end, &mut protected)?,
             FRAME_ALLOC | EXP_FREE => self.direct_heap(pc, end, &mut protected)?,
             SPEAKER_UPDATE | SPEAKER_EXEC => self.idle_speaker(pc, end, &mut protected)?,
             AX_CALLBACK | SC_STATUS => {
@@ -1744,6 +1871,8 @@ impl System {
                     | DEQUEUE
                     | TRY_LOCK
                     | TV_FORMAT
+                    | GX_THREAD
+                    | DVD_WORK
                     | SC_STATUS
             ) {
                 self.cpu.gpr[3] = 0;

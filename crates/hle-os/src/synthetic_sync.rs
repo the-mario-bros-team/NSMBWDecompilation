@@ -6,6 +6,7 @@ use crate::integer_sync::{
     GKI_DISABLE, GKI_ENABLE, GKI_SEND, LOCK, READ_MBOX, RECEIVE, SEND, TRY_LOCK, TV_FORMAT, UNLOCK,
     WAKE_THREAD, WPAD_INIT,
 };
+use crate::integer_sync::{AX_VOICE, DVD_WORK, GX_THREAD};
 use crate::threads::{FPU_OWNER, INSTALL_CONTEXT};
 
 const DEPTH: u32 = 0x803a_52c8;
@@ -933,6 +934,84 @@ fn mutex_declines_contention_inheritance_bad_lists_and_scheduler_work() {
 }
 
 #[test]
+fn ax_voice_state_matches_both_restores_and_halfword_stores() {
+    let fixture = DiscFixture::new();
+    let mut s = nested(&fixture, "voice");
+    s.register_native_void(AX_VOICE, unexpected_mask_adapter);
+    for (old, state, cycles) in [
+        (0, 0, 31),
+        (1, 1, 31),
+        (0, 1, 36),
+        (1, 0, 38),
+        (0, 65536, 36),
+    ] {
+        s.mem.write_u16(BLOCK + 0x38, old).unwrap();
+        s.mem.write_u32(BLOCK + 0x1c, 0x100).unwrap();
+        s.mem.write_u32(BLOCK + 0x20, 0x1357).unwrap();
+        s.cpu.gpr[4] = state;
+        compare_arg(&mut s, AX_VOICE, BLOCK, cycles);
+    }
+    s.slices.borrow_mut().end += SLICE;
+    for bad in [0, BLOCK + 1, (SP - 0x30) ^ 0x4000_0000, 0xcc00_0000] {
+        s.cpu.gpr[3] = bad;
+        decline(&mut s, AX_VOICE);
+    }
+}
+
+#[test]
+fn dvd_queue_predicate_matches_early_exits_and_ctr() {
+    let fixture = DiscFixture::new();
+    let mut s = nested(&fixture, "dvd-queues");
+    s.register_native(DVD_WORK, unexpected_mask_adapter);
+    for (first, cycles) in [30, 35, 40, 45, 46].into_iter().enumerate() {
+        for i in 0..4 {
+            let head = 0x8039_58b0 + 8 * i;
+            s.mem
+                .write_u32(head, if i as usize >= first { BLOCK } else { head })
+                .unwrap();
+        }
+        let queues = s.mem.ram(0x8039_58b0, 32).unwrap().to_vec();
+        compare(&mut s, DVD_WORK, cycles);
+        assert_eq!(s.mem.ram(0x8039_58b0, 32).unwrap(), queues);
+    }
+}
+
+#[test]
+fn gx_current_thread_matches_owner_swap_and_sdk_guards_fail_closed() {
+    let fixture = DiscFixture::new();
+    let mut s = nested(&fixture, "gx-owner");
+    s.register_native(GX_THREAD, unexpected_mask_adapter);
+    s.register_native(DVD_WORK, unexpected_mask_adapter);
+    s.register_native_void(AX_VOICE, unexpected_mask_adapter);
+    s.cpu.gpr[13] = HINT + 0x4db4;
+    for previous in [0, THREAD, BLOCK] {
+        s.mem.write_u32(HINT, previous).unwrap();
+        compare(&mut s, GX_THREAD, 34);
+        assert_eq!(s.cpu.gpr[3], previous);
+        assert_eq!(s.mem.read_u32(HINT).unwrap(), THREAD);
+    }
+    s.slices.borrow_mut().end += SLICE;
+    s.cpu.gpr[3] = BLOCK;
+    for (pc, patch) in [
+        (GX_THREAD, 0x801b_4b30),
+        (GX_THREAD, GX_THREAD + 0x24),
+        (AX_VOICE, AX_VOICE + 0x3c),
+        (DVD_WORK, DVD_WORK + 0x3c),
+        (DVD_WORK, 0x801b_1180),
+        (AX_VOICE, 0x801b_1140),
+    ] {
+        let old = s.mem.read_u32(patch).unwrap();
+        s.mem.write_u32(patch, 0).unwrap();
+        decline(&mut s, pc);
+        s.mem.write_u32(patch, old).unwrap();
+    }
+    s.cpu.gpr[13] = CURRENT_THREAD + 0x4db4;
+    decline(&mut s, GX_THREAD);
+    s.cpu.gpr[1] = 0x8039_58c0;
+    decline(&mut s, DVD_WORK);
+}
+
+#[test]
 fn frame_heap_and_null_free_match_ppc_and_reject_side_effects() {
     use crate::integer_sync::{EXP_FREE, FRAME_ALLOC};
     let fixture = DiscFixture::new();
@@ -1045,6 +1124,24 @@ fn speaker_update_matches_ppc_without_issuing_commands() {
     decline(&mut s, SPEAKER_UPDATE);
     s.cpu.gpr[3] = 0xcc00_0000;
     decline(&mut s, SPEAKER_UPDATE);
+}
+
+#[test]
+fn fp_off_wrappers_keep_masked_sdk_calls_on_the_checked_path() {
+    let mut direct = Direct::default();
+    // DVDCompareDiscHeader, NANDGetRelativeName and a world-map path lookup.
+    let wrappers = [0x801d_0710, 0x801d_a2d0, 0x800f_71f0];
+    for pc in wrappers {
+        assert!(direct.needs_fpu_restore(pc, 0));
+    }
+    direct.integer_leaves = true;
+    for pc in wrappers {
+        assert!(!direct.needs_fpu_restore(pc, 0));
+        assert!(direct.needs_fpu_restore(pc, MSR_EE));
+    }
+    for pc in [AX_VOICE, GX_THREAD, DVD_WORK, 0x801b_1140, 0x801b_1180] {
+        assert!(direct.needs_fpu_restore(pc, 0));
+    }
 }
 
 #[test]

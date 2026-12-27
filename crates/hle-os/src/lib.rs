@@ -3221,6 +3221,9 @@ impl System {
                     | integer_sync::FREEBUF
                     | integer_sync::AX_SERVICE
                     | integer_sync::AX_CALLBACK
+                    | integer_sync::AX_VOICE
+                    | integer_sync::DVD_WORK
+                    | integer_sync::GX_THREAD
                     | integer_sync::FRAME_ALLOC
                     | integer_sync::EXP_FREE
                     | integer_sync::SC_STATUS
