@@ -595,20 +595,20 @@ pub unsafe fn init_nut_actor_80705c60(this: usize) -> u32 {
     DaNut::at(this).set_unk_170(2.0);
 
     // The biased doubles are subtracted before the single-precision rounding.
-    let arm_value = 196608.0f32 * DBaseActor::at(this).scale().x();
+    let arm_value = crate::rel_fill::fctiwz(196608.0f32 * DBaseActor::at(this).scale().x()) as i32;
 
     // observed: `rlwinm. r0,r0,28,31,31` selects one bit, so the `== 2` and
     // `== 3` arms at 0x80705E84..0x80705F68 are dead in the shipped image.
     if ((bits >> 4) & 1) == 0 {
         DaNut::at(this).set_motion_record_a(0);
         DaNut::at(this).set_unk_424(0);
-        DaNut::at(this).set_unk_420(arm_value as i32);
+        DaNut::at(this).set_unk_420(arm_value);
         abi_call5!(0x8006_D090, this + DActor::OFFSET_BC, this, 0u32, 0u32, this + DaNut::OFFSET_MOTION_RECORD_A);
     } else {
         DaNut::at(this).set_motion_record_b(1);
         DaNut::at(this).set_unk_42c(0x0000_C000);
         DaNut::at(this).set_unk_430(0xFFFF_4000);
-        DaNut::at(this).set_unk_434(arm_value as i32);
+        DaNut::at(this).set_unk_434(arm_value);
         abi_call5!(0x8006_D090, this + DActor::OFFSET_BC, this, 0u32, 0u32, this + DaNut::OFFSET_MOTION_RECORD_B);
     }
 

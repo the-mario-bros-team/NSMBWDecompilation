@@ -349,8 +349,10 @@ pub unsafe fn da_en_ibaramushi_initialize_state_walk(this: usize) {
     call2_f64(crate::platform::rel(W131_FN_80A7A360), rate as f64, this as u32);
 
     // 0x80A7BE54: `lbzx` from the per-side index table, then clear that bit.
+    let side = crate::game::layouts::DActor::at(this).facing() as usize;
+    let sub1 = ibara.ladder_pair() as usize;
     let index = platform::read_u8(crate::platform::rel(TABLE_80B2DE38) + side * 2 + sub1);
-    crate::game::layouts::DaEnIbaramushi::at(this as usize).set_unk_ea8(crate::game::layouts::DaEnIbaramushi::at(this as usize).unk_ea8() & !(1u8 << index));
+    crate::game::layouts::DaEnIbaramushi::at(this as usize).set_unk_ea8(crate::game::layouts::DaEnIbaramushi::at(this as usize).unk_ea8() & !1u8.checked_shl(index as u32 & 63).unwrap_or(0));
     call1(
         D_CC_RELEASE,
         (this + crate::game::layouts::DaEnIbaramushi::OFFSET_BOX_LIST + index as usize * 0xA4) as u32,

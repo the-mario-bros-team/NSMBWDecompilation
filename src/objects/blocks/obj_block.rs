@@ -729,7 +729,7 @@ pub unsafe fn enter_popped(this: usize) {
         }
     }
 
-    let mut record = crate::platform::GuestLocal::new( [0u32; 6]);
+    let mut record = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 6]);
     let base = record.as_mut_ptr() as usize;
     platform::write_u32(base, DBaseActor::at(this).pos().x().to_bits());
     BlockItemRequest::at(base).set_unk_4(DBaseActor::at(this).pos().y().to_bits());

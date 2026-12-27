@@ -234,6 +234,16 @@ pub unsafe fn update_lift_balance_transform_806c76a0(actor: usize) -> u32 {
         || ((timer as i16 as i32 as u32) >> 2) & 1 == 0
     {
         let matrix = actor + DBaseActor::OFFSET_MATRIX;
+        // lfs passes even signaling NaNs to the matrix call without quieting them.
+        #[cfg(feature = "guest-memory")]
+        {
+            let pos = DBaseActor::at(actor).pos();
+            let xyz = [pos.x(), pos.y(), pos.z()]
+                .map(|v| f64::from_bits(guest_cpu::fp::single_to_double(v.to_bits())));
+            crate::platform::call_registers(0x801C_0BD0, &[matrix as u32], &xyz)
+                .expect("guest call failed");
+        }
+        #[cfg(not(feature = "guest-memory"))]
         call_f32x3_u32(
             0x801C_0BD0,
             crate::game::layouts::DBaseActor::at(actor as usize).pos().x(),

@@ -115,7 +115,7 @@ pub unsafe fn da_en_big_togetekkyu_execute_state_move(this: usize) {
     call2(D_BC_CHECK_WALL, togetekkyu.aux_object_addr(), 0);
 
     let direction = crate::game::layouts::DActor::at(this as usize).facing() as u32;
-    if crate::game::layouts::DActor::at(this as usize).bc().unk_88() & (0x15u32 << direction) != 0 {
+    if crate::game::layouts::DActor::at(this as usize).bc().unk_88() & 0x15u32.checked_shl(direction & 63).unwrap_or(0) != 0 {
         if call1(D_BC_IS_FOOT, act.bc().addr) != 0 {
             togetekkyu.set_latch(1);
         }
@@ -261,6 +261,9 @@ pub unsafe fn da_en_big_togetekkyu_create(this: usize) -> u32 {
     body.scale().set_x(f32::from_bits(zero_seed));
     body.scale().set_y(f32::from_bits(zero_seed));
     body.scale().set_z(f32::from_bits(zero_seed));
+    // stfs f4,f4,f3,f3 also populates the local bounds at r1+8.
+    let bounds = platform::GuestLocal::at_frame(8, [height_seed, height_seed, vertical.to_bits(), vertical.to_bits()]);
+    let _ = bounds.as_ptr();
     act.visible_offset().set_x(f32::from_bits(base_seed));
     act.visible_offset().set_y(f32::from_bits(base_seed));
     act.visible_size().set_x(f32::from_bits(left_seed));

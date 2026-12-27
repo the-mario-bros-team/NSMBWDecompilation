@@ -468,7 +468,9 @@ pub unsafe fn cheep_cheep_spawner_spawn_actor_0x9f_at_screen_edge_8074c540(this:
     // Slot B: the horizontal count is the camera's +0x44 scaled by 0.0625.
     let screen = platform::read_u32(0x8042_9E00) as usize;
     let screen_stage = CheepPanelStageView::at(screen as usize);
-    let count = (screen_stage.unk_44() * platform::read_f32(crate::platform::rel(SLOT_COUNT_SCALE))) as i32;
+    let count = crate::rel_fill::fctiwz(
+        screen_stage.unk_44() * platform::read_f32(crate::platform::rel(SLOT_COUNT_SCALE)),
+    ) as i32;
     let mut slot_b = abi_call1!(0x800B_2EE0, count) as u8;
     let mask_b = crate::game::layouts::DaWakiPukuPuku::at(this as usize).slot_mask_b();
     if (mask_b & slot_bit(slot_b)) != 0 {

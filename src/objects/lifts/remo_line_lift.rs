@@ -351,7 +351,7 @@ pub unsafe fn execute_state_move_80729820(actor: usize) {
         let mut riding = DaRemoLineLift::at(actor).riding_players() as u32;
         // observed: the mask is 1 << variant, not 1 << player.
         let variant = crate::game::layouts::DActor::at(actor as usize).facing();
-        DaRemoLineLift::at(actor).set_rider_mask((1u32 << variant) as u8);
+        DaRemoLineLift::at(actor).set_rider_mask(1u8.checked_shl(variant as u32 & 63).unwrap_or(0));
 
         let mut index = 0;
         while index < 4 {

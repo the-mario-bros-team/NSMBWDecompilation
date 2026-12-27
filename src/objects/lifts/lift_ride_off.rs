@@ -594,6 +594,15 @@ pub unsafe fn update_ride_off_transform_806d58b0(actor: usize) {
         angles.as_mut_ptr() as u32,
         1
     );
+    // lfs passes even signaling NaNs to the matrix call without quieting them.
+    #[cfg(feature = "guest-memory")]
+    {
+        let xyz = [position[0], position[1], position[2]]
+            .map(|v| f64::from_bits(guest_cpu::fp::single_to_double(v.to_bits())));
+        crate::platform::call_registers(0x801C_0BD0, &[(actor + DBaseActor::OFFSET_MATRIX) as u32], &xyz)
+            .expect("guest call failed");
+    }
+    #[cfg(not(feature = "guest-memory"))]
     call_f32x3_u32(
         0x801C_0BD0,
         position[0],

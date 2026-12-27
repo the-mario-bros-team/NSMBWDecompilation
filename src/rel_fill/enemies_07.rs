@@ -906,6 +906,12 @@ pub unsafe fn step_through_8015f7c0_80b0fae0() -> u32 {
 /// # Original (untabled)
 /// - Address: `0x80B0FC50` (`d_enemiesNP`), 136 bytes.
 pub unsafe fn step_through_802e1c40_80b0fc50(this: usize, arg4: u32) -> u32 {
+    // The virtual dispatch replaces r3 but leaves the search's r4 live.
+    #[cfg(feature = "guest-memory")]
+    let regs = platform::call_registers(0x802E_1C40, &[arg4, 0x3A], &[]).expect("guest call failed");
+    #[cfg(feature = "guest-memory")]
+    let result = regs.r3;
+    #[cfg(not(feature = "guest-memory"))]
     let result = call2(0x802E_1C40, arg4, 0x3A);
     let chosen: u32;
     if result != 0 {
@@ -915,6 +921,9 @@ pub unsafe fn step_through_802e1c40_80b0fc50(this: usize, arg4: u32) -> u32 {
     }
     let vtable = read_u32(this) as usize;
     let method = read_u32(vtable + 0x20) as usize;
+    #[cfg(feature = "guest-memory")]
+    let result_2 = call2(method, this as u32, regs.r4);
+    #[cfg(not(feature = "guest-memory"))]
     let result_2 = call1(method, this as u32);
     let result_3 = call2(0x802E_1C40, result_2, 0x3A);
     let result_4 = call2(0x802E_1AB4, result_3.wrapping_add(1), chosen);

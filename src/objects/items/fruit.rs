@@ -445,7 +445,7 @@ pub unsafe fn set_sound_voice_params_80a5c660(this: usize, position: usize) {
     DaEnFruit::at(this).set_unk_a8(DaEnFruitPosition::at(position).unk_4());
 
     let mut slot = 0usize;
-    while call2(0x8027_5560, this as u32, slot as u32) < 1 {
+    while call2(0x8027_5560, this as u32, slot as u32) as i32 <= 0 {
         slot += 1;
         if slot > 3 {
             return;
@@ -460,9 +460,12 @@ pub unsafe fn set_sound_voice_params_80a5c660(this: usize, position: usize) {
         0,
     );
 
-    let count = ActUnk80a5c660::at(this).unk_54() as usize;
-    for index in 0..count {
-        let reference = crate::game::layouts::DaEnFruit::at(this).arr_74(index) as usize;
+    for index in 0.. {
+        if index >= ActUnk80a5c660::at(this).unk_54() as usize {
+            break;
+        }
+        let voice = || DaEnFruit::at(this).arr_74(index);
+        let reference = voice() as usize;
         if reference == 0 {
             continue;
         }
@@ -481,11 +484,19 @@ pub unsafe fn set_sound_voice_params_80a5c660(this: usize, position: usize) {
                     && (PlUnk8042a4a8::at(mode).unk_10()) as u32 == 3);
         }
         if hit {
-            call3_f64(0x8026_7420, read_f32(this + DBase::OFFSET_OWNER_SET) as f64, reference as u32, 0);
+            let reference = voice();
+            if reference != 0 {
+                call3_f64(0x8026_7420, read_f32(this + DBase::OFFSET_OWNER_SET) as f64, reference, 0);
+            }
         }
 
         if (mask & 8) != 0 {
-            let id = DaEnFruitReference::at(reference).unk_9c();
+            let reference = voice();
+            let id = if reference == 0 {
+                u32::MAX
+            } else {
+                DaEnFruitReference::at(reference as usize).unk_9c()
+            };
             let mut record = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 4]);
             call3(
                 0x8027_5780,
@@ -496,12 +507,18 @@ pub unsafe fn set_sound_voice_params_80a5c660(this: usize, position: usize) {
             // observed: the value is read back at `r1+0x14`, i.e. `out+0x0C`.
             let value = platform::read_i32(record.as_ptr() as usize + 0x0C);
             let delta = (DBase::at(this).kind_string()) as i32;
-            let target = if delta < 0 { value + delta } else { value };
-            call2(0x8026_7390, reference as u32, target as u32);
+            let target = if delta < 0 { value.wrapping_add(delta) } else { value };
+            let reference = voice();
+            if reference != 0 {
+                call2(0x8026_7390, reference, target as u32);
+            }
         }
 
         if (mask & 2) != 0 {
-            call2_f64(0x8026_74C0, f32::from_bits(DBaseActor::at(this).actor_link_prev()) as f64, reference as u32);
+            let reference = voice();
+            if reference != 0 {
+                call2_f64(0x8026_74C0, f32::from_bits(DBaseActor::at(this).actor_link_prev()) as f64, reference);
+            }
         }
     }
 }

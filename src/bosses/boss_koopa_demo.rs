@@ -2373,7 +2373,6 @@ pub unsafe fn write_cached_anim_values_8065c740(this: usize) {
     }
 
     let resource = abi_call1!(0x8016_4B70, 0u32) as usize;
-    let clamp = DaBossKoopaDemo::at(this).unk_9cc8();
 
     // observed: the first table holds pairs of (destination slot, format handle).
     let count = platform::read_i32(crate::platform::rel(0x807E_6EF8));
@@ -2381,26 +2380,29 @@ pub unsafe fn write_cached_anim_values_8065c740(this: usize) {
         let mut packed = crate::platform::GuestLocal::at_frame(8, [0xFFFF_FFFFu32; 1]);
         call_f32_u32x3(
             0x8016_AA70,
-            clamp,
+            DaBossKoopaDemo::at(this).unk_9cc8(),
             packed.as_mut_ptr() as u32,
             (this + DaBossKoopaDemo::OFFSET_UNK_9C54 + index * 4) as u32,
             (crate::platform::rel(0x807E_6EFC) + index * 8 + 4) as u32,
         );
         let slot = platform::read_u32(crate::platform::rel(0x807E_6EFC) + index * 8) as usize;
         let track = RecResultOf80164b70BossKoopaDemo::at(resource).unk_c() as usize;
-        // observed: `stwbrx` - identical bytes to a big-endian word store.
         platform::write_u32(track + slot * 12, packed[0]);
     }
 
-    // observed: 12-byte records at 0x807E6F40: (node u16, frame u16, lerp end f32).
+    // observed: 12-byte records at 0x807E6F40: (node u16, frame in low half of word, lerp end f32).
     let count = platform::read_i32(crate::platform::rel(0x807E_6F3C));
     for index in 0..count.max(0) as usize {
         let record = crate::platform::rel(0x807E_6F40) + index * 12;
         let nodes = object_method(resource + RecResultOf80164b70BossKoopaDemo::OFFSET_UNK_14, 8);
         let node = platform::read_u16(record) as usize;
-        let frame = platform::read_u16(record + 4) as usize;
         let node_pointer = platform::read_u32(nodes + node * 4) as usize;
-        let value = clamp_and_lerp_floats_8065c210(clamp, this + DaBossKoopaDemo::OFFSET_UNK_9C74 + index * 4, record + 8);
+        let value = clamp_and_lerp_floats_8065c210(
+            DaBossKoopaDemo::at(this).unk_9cc8(),
+            this + DaBossKoopaDemo::OFFSET_UNK_9C74 + index * 4,
+            record + 8,
+        );
+        let frame = (platform::read_u32(record + 4) & 0xFFFF) as usize;
         let values = Rec8065c740NodePointer::at(node_pointer).unk_44() as usize;
         platform::write_f32(values + frame * 4, value);
     }
@@ -2494,14 +2496,14 @@ pub unsafe fn sample_tile_grid_8065cb20(
     let half = platform::read_f32(crate::platform::rel(0x807C_8B04)); // observed: 8.0
     let step = platform::read_f32(crate::platform::rel(0x807C_8B08)); // observed: 16.0
 
-    let base = ((radius * scale) as i32) + 3;
-    let n_i = base * 2 + 1;
+    let base = (crate::rel_fill::fctiwz(radius * scale) as i32).wrapping_add(3);
+    let n_i = base.wrapping_mul(2).wrapping_add(1);
     if n_i <= 0 {
         return 0;
     }
     let n = n_i as usize;
-    let x0 = (x * scale) as i32; // fctiwz truncation
-    let y0 = (y * scale) as i32;
+    let x0 = crate::rel_fill::fctiwz(x * scale) as i32;
+    let y0 = crate::rel_fill::fctiwz(y * scale) as i32;
 
     // Pass 1: fill the grid.
     let mut found = false;
@@ -2515,8 +2517,10 @@ pub unsafe fn sample_tile_grid_8065cb20(
             let flag = flag_row + j * 0x1E0;
 
             // `fadds fctiwz` gives 8 + 16*(x - n) and -(16*(y - n) - 8).
-            let gx = (half + step * ((x0 + j as i32 - base) as f32)) as i32;
-            let gy = (-(step * ((y0 + i as i32 - base) as f32) - half)) as i32;
+            let col = x0.wrapping_add(j as i32).wrapping_sub(base);
+            let row = y0.wrapping_add(i as i32).wrapping_sub(base);
+            let gx = crate::rel_fill::fctiwz(half + step * col as f32);
+            let gy = crate::rel_fill::fctiwz(-(step * row as f32 - half));
             platform::write_u16(coord + DaBossKoopaDemo::OFFSET_UNK_3E4, gx as u16);
             platform::write_u16(coord + DaBossKoopaDemo::OFFSET_UNK_3E6, gy as u16);
 
@@ -2572,7 +2576,7 @@ pub unsafe fn sample_tile_grid_8065cb20(
     }
 
     // Pass 2: mark cells close to (x, y) and propagate edge bits.
-    let limit = 2 * base; // 2*n
+    let limit = base.wrapping_mul(2);
     let mut marked = false;
     if limit > 1 {
         for i in 1..(limit as usize) {

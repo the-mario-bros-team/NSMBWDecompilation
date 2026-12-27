@@ -882,11 +882,11 @@ pub unsafe fn set_rot_dokan_tiles_8072fe10(this: usize) {
     let id0 = crate::game::layouts::Rel807CD680Record::at(crate::platform::rel(0x807C_D680)).entry(player);
     let id1 = crate::game::layouts::Rel807CD684Record::at(crate::platform::rel(0x807C_D684)).entry(player);
 
-    let gfx = platform::read_u32(0x8042_9DD0);
+    let gfx = || platform::read_u32(0x8042_9DD0);
     let mut count = 0u32;
     while (count as i32) < DaRotDokan::at(this).unk_400() as i32 {
-        draw_screen_line(gfx, x0 as i32, (-y0) as i32, id0);
-        draw_screen_line(gfx, x1 as i32, (-y1) as i32, id1);
+        draw_screen_line(gfx(), x0 as i32, (-y0) as i32, id0);
+        draw_screen_line(gfx(), x1 as i32, (-y1) as i32, id1);
         let player = DActor::at(this).facing() as usize;
         let dx = crate::game::layouts::StepTableRecord::at(crate::platform::rel(STEP_TABLE)).entry(player);
         let dy = crate::game::layouts::StepTableRecord::at(crate::platform::rel(STEP_TABLE)).arr_4(player);
@@ -897,18 +897,16 @@ pub unsafe fn set_rot_dokan_tiles_8072fe10(this: usize) {
         count += 1;
     }
 
-    // observed: the closing block re-reads the same player byte and masks it
-    // with `& 0x3F` before indexing the 8-word closing-id table.
-    let player = DActor::at(this).facing() as usize;
-    let closing = (player & 0x3F) * 8;
+    // rlwinm r28,r9,3,21,28 retains all eight bits of the byte index.
+    let closing = DActor::at(this).facing() as usize * 8;
     draw_screen_line(
-        gfx,
+        gfx(),
         x0 as i32,
         (-y0) as i32,
         platform::read_u32(crate::platform::rel(0x807C_D6A0) + closing),
     );
     draw_screen_line(
-        gfx,
+        gfx(),
         x1 as i32,
         (-y1) as i32,
         platform::read_u32(crate::platform::rel(0x807C_D6A4) + closing),

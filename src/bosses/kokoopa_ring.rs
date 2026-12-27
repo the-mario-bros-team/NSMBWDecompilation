@@ -1328,9 +1328,8 @@ pub unsafe fn follow_four_effects_806b7890(this: usize) {
 /// five-argument effect contract and the role of the index array are inferred.
 pub unsafe fn emit_ringburst_effects_806b7690(this: usize) {
     let lifetime = platform::read_f32(crate::platform::rel(0x807C_AB5C)); // 5500.0
-    let count = (DaKokoopaRing::at(this as usize).record_count() as u32);
-    let mut slot = 0u32;
-    while slot < count {
+    let mut slot = 0i32;
+    while slot < DaKokoopaRing::at(this).record_count() as i32 {
         let index = DaKokoopaRing::at(this).unk_cc0_list(slot as usize) as usize;
         let record = this + index * 12 + 0x540;
         let position = crate::platform::GuestLocal::at_frame(0x28, [
@@ -1361,11 +1360,11 @@ pub unsafe fn emit_ringburst_effects_806b7690(this: usize) {
     // observed: the message singleton cell is 0x80429D60; the wave-132 prose
     // printed 0x80439D60, but the shipped pair is `lis r3,0x8043` followed by
     // `lwz r31,-25248(r3)`, i.e. 0x80430000 - 0x62A0.
-    let message = platform::read_u32(0x8042_9D60);
-    let byte = DaKokoopaRing::at(this as usize).unk_1040();
     let mut text = crate::platform::GuestLocal::at_frame_unwritten(0x10, [0u32; 3]);
     let mut payload = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 2]);
     abi_call2!(0x8006_CED0, text.as_mut_ptr() as u32, this);
+    let byte = DaKokoopaRing::at(this).unk_1040();
+    let message = platform::read_u32(0x8042_9D60);
     abi_call2!(
         0x8006_A4B0,
         payload.as_mut_ptr() as u32,

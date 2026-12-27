@@ -1657,7 +1657,7 @@ pub unsafe fn buku_oscillate_speed_y_turn_and_move_80a049d0(actor: usize) {
         let value = body.speed().y() + read_f32(crate::platform::rel(DAT_80B2AA18) + index);
         body.speed().set_y(value);
         if value == limit {
-            buku.set_pitch_index(buku.pitch_index() + 1);
+            buku.set_pitch_index(buku.pitch_index().wrapping_add(1));
         }
     }
 

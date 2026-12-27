@@ -75,7 +75,7 @@ pub unsafe fn da_en_jugem_body_execute_state_move(actor: usize) {
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
     platform::in_frame(rel(0x80A9_47F0u32), || lakitu_body_snap_to_owner_or_delete_80a947f0(actor));
-    lakitu_body_set_four_cc_floats_from_scale_80a950c0(actor);
+    platform::in_frame(rel(0x80A9_50C0u32), || lakitu_body_set_four_cc_floats_from_scale_80a950c0(actor));
 
     if jugem.alt_form() == 1 {
         let owner = call1(F_BASE_GET_CONNECT_PARENT, actor as u32) as usize;
@@ -749,10 +749,19 @@ pub unsafe fn lakitu_body_set_four_cc_floats_from_scale_80a950c0(actor: usize) {
     let x = body.scale().x();
     let y = body.scale().y();
 
-    act.cc().set_unk_1c(ro_f32(F_0_2) * x);
-    act.cc().set_unk_20(ro_f32(F_8) * y);
-    act.cc().set_unk_24(ro_f32(F_8_2) * x);
-    act.cc().set_unk_28(ro_f32(F_8_3) * y);
+    // The four products are stored at r1+8 before the collision fields.
+    let values = [
+        ro_f32(F_0_2) * x,
+        ro_f32(F_8) * y,
+        ro_f32(F_8_2) * x,
+        ro_f32(F_8_3) * y,
+    ];
+    let scratch = platform::GuestLocal::at_frame(8, values);
+    let _ = scratch.as_ptr();
+    act.cc().set_unk_1c(values[0]);
+    act.cc().set_unk_20(values[1]);
+    act.cc().set_unk_24(values[2]);
+    act.cc().set_unk_28(values[3]);
 }
 
 /// Turns the body's pitch by a fixed step.

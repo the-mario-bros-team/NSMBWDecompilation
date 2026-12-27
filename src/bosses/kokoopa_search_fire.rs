@@ -96,10 +96,11 @@ pub unsafe fn da_kokoopa_search_fire_initialize_state_move(actor: usize) {
     DaKokoopaSearchFire::at(actor as usize).set_unk_480(abi_call1!(crate::platform::rel(0x80C3_DFD0), player as u32));
 
     let mut sample = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 2]);
+    let sound = platform::read_u32(0x8042_9D60);
     abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
     abi_call4!(
         0x8019_8C30,
-        platform::read_u32(0x8042_9D60),
+        sound,
         0x51D,
         sample.as_mut_ptr() as u32,
         0
@@ -853,21 +854,21 @@ pub unsafe fn pick_random_player_slot_806b9740(_actor: usize) -> u32 {
     candidates[1] = platform::read_u32(crate::platform::rel(0x807C_AC44));
     candidates[2] = platform::read_u32(crate::platform::rel(0x807C_AC48));
     candidates[3] = platform::read_u32(crate::platform::rel(0x807C_AC4C));
-    let mut count = 0i32;
+    let slots = crate::platform::GuestLocal::at_frame(8, candidates);
+    let base = slots.as_mut_ptr() as u32;
+    let mut count = 0u32;
 
     let mut index = 0u32;
     while (index as i32) < 4 {
         let player = abi_call1!(0x8005_F900, index);
         if player != 0 && (platform::read_u8(0x8042_9CA8) as u32 & ((1u64 << ((index & 0xFF) & 63)) as u32)) != 0 {
-            candidates[count as usize] = index;
+            platform::write_u32(base.wrapping_add(count * 4) as usize, index);
             count += 1;
         }
         index += 1;
     }
 
-    let slots = crate::platform::GuestLocal::at_frame(8, candidates);
-    let base = slots.as_ptr() as u32;
-    let pick = abi_call1!(0x800B_2EE0, count as u32) as u32;
+    let pick = abi_call1!(0x800B_2EE0, count);
     platform::read_u32(base.wrapping_add(pick << 2) as usize)
 }
 
@@ -962,12 +963,12 @@ pub unsafe fn forward_to_m_ef_create_effect_806b9720(actor: usize) -> u32 {
 /// `0x8006CED0` usage in [`place_lift_down_on_model_806c9b70`].
 pub unsafe fn compute_angle_to_player_806b9800(this: usize) -> u32 {
     let target = abi_call1!(0x8005_F900, DaKokoopaSearchFire::at(this as usize).player_no());
-    let mut first = crate::platform::GuestLocal::new( [0.0f32; 3]);
-    let mut second = crate::platform::GuestLocal::new( [0.0f32; 3]);
+    let mut first = crate::platform::GuestLocal::at_frame_unwritten(0x14, [0.0f32; 3]);
+    let mut second = crate::platform::GuestLocal::at_frame_unwritten(8, [0.0f32; 3]);
     abi_call2!(0x8006_CED0, first.as_mut_ptr(), target);
+    let dx = first[0] - DBaseActor::at(this as usize).pos().x();
     abi_call2!(0x8006_CED0, second.as_mut_ptr(), target);
     let dy = second[1] - DBaseActor::at(this as usize).pos().y();
-    let dx = first[0] - DBaseActor::at(this as usize).pos().x();
     call_f32x2(0x8016_11C0, dy, dx)
 }
 

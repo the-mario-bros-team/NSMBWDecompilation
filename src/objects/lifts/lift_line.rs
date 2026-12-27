@@ -549,7 +549,8 @@ pub unsafe fn init_lift_line_mng_806cc530(this: usize) {
 
     let mut first = crate::platform::GuestLocal::at_frame(0x10, [span * scale - low, middle]);
     abi_call3!(0x800C_1560, this + DaLiftLine::OFFSET_UNK_568, first.as_mut_ptr(), 1u32);
-    let mut second = crate::platform::GuestLocal::at_frame(8, [low - span * scale, middle]);
+    let span = DaLiftLine::at(this).unk_670();
+    let mut second = crate::platform::GuestLocal::at_frame(8, [low + (-span * scale), middle]);
     abi_call3!(0x800C_1560, this + DaLiftLine::OFFSET_UNK_568, second.as_mut_ptr(), 2u32);
     abi_call1!(0x800C_1580, this + DaLiftLine::OFFSET_UNK_568);
 }

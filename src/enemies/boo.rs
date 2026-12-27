@@ -1445,50 +1445,31 @@ pub unsafe fn teresa_steer_speed_and_angle_toward_target_80b0d6e0(this: usize) -
     }
 
     if en.timer_0() == 0 && teresa.overlap_counter() == 0 {
-        let idx = ((teresa.limit_index() * 2 + side as i32) & 0xFF) as usize;
+        let idx = ((teresa.limit_index().wrapping_mul(2).wrapping_add(side as i32)) & 0xFF) as usize;
         let limit = read_f32(crate::platform::rel(0x80B3_1E90) + idx * 4);
         let mut tilt = body.speed().x();
-        let mut carry = false;
-        if side == 0 {
-            if limit < tilt {
-                tilt = limit;
-            } else {
-                carry = true;
-            }
-        } else if tilt < limit {
-            tilt = limit;
-        } else {
-            carry = true;
-        }
-        if carry {
+        let accelerate = if side == 0 { tilt <= limit } else { tilt >= limit };
+        if accelerate {
             tilt += read_f32(crate::platform::rel(0x80B3_1EB0) + idx * 4);
+        } else {
+            tilt = limit;
         }
         body.speed().set_x(tilt);
     }
 
     let target_y = read_f32(target.as_ptr() as usize + 4);
     let dy = target_y - (read_f32(crate::platform::rel(0x80B3_1E38)) + body.pos().y());
-    if dy.abs() >= read_f32(crate::platform::rel(0x80B3_1ED0)) {
+    if !(dy.abs() < read_f32(crate::platform::rel(0x80B3_1ED0))) {
         if en.timer_0() == 0 && teresa.overlap_counter() == 0 {
-            let idx = ((teresa.limit_index() * 2
-                + if dy < 0.0 { 1 } else { 0 })
-                & 0xFF) as usize;
+            let negative = dy < 0.0;
+            let idx = ((teresa.limit_index() << 1 | negative as i32) & 0xFF) as usize;
             let limit = read_f32(crate::platform::rel(0x80B3_1EA0) + idx * 4);
             let mut pitch = body.speed().y();
-            let mut carry = false;
-            if dy >= 0.0 {
-                if limit <= pitch {
-                    pitch = limit;
-                } else {
-                    carry = true;
-                }
-            } else if pitch <= limit {
-                pitch = limit;
-            } else {
-                carry = true;
-            }
-            if carry {
+            let accelerate = if negative { pitch > limit } else { pitch < limit };
+            if accelerate {
                 pitch += read_f32(crate::platform::rel(0x80B3_1EC0) + idx * 4);
+            } else {
+                pitch = limit;
             }
             body.speed().set_y(pitch);
         }

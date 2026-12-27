@@ -409,13 +409,21 @@ pub unsafe fn execute_state_move_80abab50(this: usize) {
     let cos = w141_cos16(angle);
     let radius = DaEnLiftRotHalf::at(this).radius();
     crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(DaEnLiftRotHalf::at(this).cached_point_x() + radius * cos);
+    let heading = DBaseActor::at(this).angle().z();
+    let angle = (heading as u16) as f32 * read_f32(crate::platform::rel(W143_F32_80B2FFA0));
     let sin = w141_sin16(angle);
     let radius = DaEnLiftRotHalf::at(this).radius();
     crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(DaEnLiftRotHalf::at(this).cached_point_y() + radius * sin);
 
-    let _ = call1(crate::platform::rel(W143_FN_80ABA950), this as u32);
+    // The publisher leaves the new sine component in f1 for the virtual call.
+    let publish = platform::guest_fn!(crate::platform::rel(W143_FN_80ABA950), fn(u32) -> f64);
+    let sine_component = publish(this as u32);
+    let heading = DBaseActor::at(this).angle().z();
     DaEnLiftRotHalf::at(this).set_heading_quarter_turn(heading.wrapping_add(0x4000) as u16);
-    let _ = w143_vcall_f32((this + 0x584) as u32, 0x0C, radius * sin);
+    let vtable = platform::read_u32(this + 0x584) as usize;
+    let entry = platform::read_u32(vtable + 0x0C) as usize;
+    let update = platform::guest_fn!(entry, fn(u32, u32, f64) -> u32);
+    let _ = update((this + 0x584) as u32, heading as i32 as u32, sine_component);
 }
 
 // --- 126b.6 `0x80ABA950` radius/heading publisher ----------------------------
