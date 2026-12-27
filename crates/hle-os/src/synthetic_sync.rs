@@ -1,7 +1,8 @@
 //! Compare the checked live paths with single-stepped E1 instructions.
 use super::*;
 use crate::integer_sync::{
-    AX_SERVICE, CODE, FREEBUF, GKI_DISABLE, GKI_ENABLE, LOCK, READ_MBOX, RECEIVE, SEND, UNLOCK,
+    AX_SERVICE, AX_SHORT, CODE, FREEBUF, GKI_DISABLE, GKI_ENABLE, GKI_SEND, LOCK, READ_MBOX,
+    RECEIVE, SEND, UNLOCK, WAKE_THREAD,
 };
 use crate::threads::{FPU_OWNER, INSTALL_CONTEXT};
 
@@ -25,7 +26,7 @@ fn nested(fixture: &DiscFixture, name: &str) -> System {
     system.mem.write_u32(THREAD + 0x2d0, 12).unwrap();
     system.mem.write_u32(THREAD + 0x2d4, 12).unwrap();
     system.mem.ram_mut(DEPTH, 0x58).unwrap().fill(0);
-    system.mem.ram_mut(MBOX, 0x170).unwrap().fill(0);
+    system.mem.ram_mut(READY, 0x270).unwrap().fill(0);
     for &(pc, words) in CODE {
         for (i, &word) in words.iter().enumerate() {
             system.mem.write_u32(pc + i as u32 * 4, word).unwrap();
@@ -34,6 +35,8 @@ fn nested(fixture: &DiscFixture, name: &str) -> System {
     for pc in [
         GKI_DISABLE,
         GKI_ENABLE,
+        GKI_SEND,
+        WAKE_THREAD,
         FREEBUF,
         LOCK,
         UNLOCK,
@@ -64,7 +67,7 @@ fn snapshot(mem: &Mem) -> Vec<u8> {
         mem.ram(STATE, 0x1600).unwrap(),
         mem.ram(DEPTH, 0x58).unwrap(),
         mem.ram(0x8000_00c0, 0x1c).unwrap(),
-        mem.ram(MBOX, 0x170).unwrap(),
+        mem.ram(READY, 0x270).unwrap(),
     ]
     .concat()
 }
@@ -115,7 +118,7 @@ fn compare_arg(system: &mut System, pc: u32, arg: u32, cycles: u64) {
         .copy_from_slice(&ram[0x1658..0x1674]);
     system
         .mem
-        .ram_mut(MBOX, 0x170)
+        .ram_mut(READY, 0x270)
         .unwrap()
         .copy_from_slice(&ram[0x1674..]);
     system.slices.borrow_mut().end = original.cycles;
@@ -133,8 +136,130 @@ const QUEUE: u32 = MUTEX;
 const RING: u32 = STATE + 0x600;
 const OUTPUT: u32 = STATE + 0x700;
 const MBOX: u32 = 0x803c_dbc8;
+const READY: u32 = MBOX - 0x100;
 const POOL: u32 = 0x803c_dcc8;
 const BLOCK: u32 = STATE + 0x800;
+
+#[test]
+fn empty_wake_matches_ppc_but_waiters_and_rescheduling_decline() {
+    let fixture = DiscFixture::new();
+    let mut s = nested(&fixture, "empty-wake");
+    for ee in [0, MSR_EE] {
+        s.cpu.msr = 0x1030 | ee;
+        compare(&mut s, WAKE_THREAD, if ee == 0 { 39 } else { 40 });
+        s.slices.borrow_mut().end += SLICE;
+        s.cpu.gpr[3] = QUEUE;
+        for at in [QUEUE, HINT] {
+            s.mem.write_u32(at, THREAD).unwrap();
+            decline(&mut s, WAKE_THREAD);
+            s.mem.write_u32(at, 0).unwrap();
+        }
+    }
+    for bad in [0, QUEUE + 1, SP ^ 0x4000_0000, 0xcc00_0000] {
+        s.cpu.gpr[3] = bad;
+        decline(&mut s, WAKE_THREAD);
+    }
+    s.cpu.gpr[3] = QUEUE;
+    s.mem.write_u32(0x801b_5e4c, 0x6000_0000).unwrap();
+    decline(&mut s, WAKE_THREAD);
+}
+
+#[test]
+fn gki_send_matches_ppc_for_stale_tail_append_and_pending_events() {
+    let fixture = DiscFixture::new();
+    let mut s = nested(&fixture, "gki-send");
+    s.mem.write_u8(READY + 2, 1).unwrap();
+    s.mem.write_u16(POOL + 8, 0x20).unwrap();
+    s.mem.write_u8(DEPTH, 19).unwrap();
+    for (head, cycles) in [(0, 172), (BLOCK + 0x80, 174)] {
+        s.cpu.gpr[4..6].copy_from_slice(&[3, BLOCK + 8]);
+        s.mem.write_u16(READY + 12, 0x5010).unwrap();
+        s.mem.write_u32(MBOX + 12, head).unwrap();
+        s.mem.write_u32(MBOX + 0x8c, BLOCK + 0x80).unwrap();
+        s.mem.write_u32(BLOCK + 4, 0x0203_0100).unwrap();
+        s.mem.write_u32(BLOCK + 0x28, 0xddba_ddba).unwrap();
+        compare_arg(&mut s, GKI_SEND, 2, cycles);
+        assert_eq!(s.mem.read_u16(READY + 12), Ok(0x5018));
+    }
+    s.slices.borrow_mut().end += SLICE;
+    s.mem.write_u32(MBOX + 12, 0).unwrap();
+    s.mem.write_u32(BLOCK + 4, 0x0203_0100).unwrap();
+    s.cpu.gpr[3..6].copy_from_slice(&[2, 3, BLOCK + 8]);
+    for (reg, bad) in [(3, 8), (4, 4), (5, BLOCK + 9)] {
+        let saved = s.cpu.gpr[reg];
+        s.cpu.gpr[reg] = bad;
+        decline(&mut s, GKI_SEND);
+        s.cpu.gpr[reg] = saved;
+    }
+    for (addr, bad) in [
+        (READY, 0),
+        (DEPTH, 20 << 24),
+        (BLOCK + 4, 0x0203_0200),
+        (BLOCK + 0x28, 0),
+        (MBOX + 12, BLOCK),
+        (0x801f_86d8, 0x6000_0000),
+    ] {
+        let saved = s.mem.read_u32(addr).unwrap();
+        s.mem.write_u32(addr, bad).unwrap();
+        decline(&mut s, GKI_SEND);
+        s.mem.write_u32(addr, saved).unwrap();
+    }
+}
+
+#[test]
+fn ax_short_copies_match_ppc_in_both_directions_and_reject_aliases() {
+    let fixture = DiscFixture::new();
+    let mut s = nested(&fixture, "ax-short");
+    for (pc, words) in AX_SHORT.iter().copied().chain(
+        crate::integer_copy::INTEGER_CODE
+            .iter()
+            .map(|&(off, words)| (crate::MEMCPY.0 + off as u32, words)),
+    ) {
+        for (i, &word) in words.iter().enumerate() {
+            s.mem.write_u32(pc + i as u32 * 4, word).unwrap();
+        }
+    }
+    const PTR: u32 = STATE + 0x200;
+    s.cpu.gpr[13] = PTR + 0x5078;
+    let voice = STATE + 0x800;
+    for (flag, forward, backward) in [
+        (0x10, 106, 53),
+        (0x80, 67, 60),
+        (0x0200_0000, 91, 84),
+        (0x0400_0000, 63, 62),
+        (0x0800_0000, 45, 44),
+    ] {
+        s.mem.write_u32(voice + 0x1c, flag).unwrap();
+        for (table, cost) in [(STATE + 0x400, forward), (STATE + 0xc00, backward)] {
+            s.mem.write_u32(PTR, table).unwrap();
+            s.mem.ram_mut(table, 0x140).unwrap().fill(0xa5);
+            for (i, b) in s
+                .mem
+                .ram_mut(voice + 0x28, 0x140)
+                .unwrap()
+                .iter_mut()
+                .enumerate()
+            {
+                *b = i as u8;
+            }
+            compare_arg(&mut s, AX_SERVICE, voice, 95 + cost);
+        }
+    }
+    s.slices.borrow_mut().end += SLICE;
+    s.cpu.gpr[3] = voice;
+    for (addr, bad) in [
+        (voice + 0x1c, 0x90),
+        (PTR, voice ^ 0x4000_0000),
+        (PTR, STATE + 0x402),
+        (0x801a_2a44, 0x6000_0000),
+        (crate::MEMCPY.0, 0x6000_0000),
+    ] {
+        let saved = s.mem.read_u32(addr).unwrap();
+        s.mem.write_u32(addr, bad).unwrap();
+        decline(&mut s, AX_SERVICE);
+        s.mem.write_u32(addr, saved).unwrap();
+    }
+}
 
 fn ring(s: &mut System, used: u32) {
     for (i, word) in [0, 0, 0, 0, RING, 3, 2, used].into_iter().enumerate() {

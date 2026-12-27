@@ -3,6 +3,7 @@
 
 use super::ram_alarm_cancel::{reserve_span, word};
 use super::ram_message::RamMessage;
+use super::{integer_copy, MEMCPY, MEMCPY_END};
 use super::{interrupts, ram_thread_wake, threads, AccountedLeaf, System, Version, OS_EXIT_THREAD};
 use guest_cpu::{MSR_EE, MSR_FP, MSR_FP_FORCE, XER_CA};
 use std::ops::Range;
@@ -16,6 +17,10 @@ pub(super) const SEND: u32 = 0x801b_23f0;
 pub(super) const RECEIVE: u32 = 0x801b_24c0;
 pub(super) const READ_MBOX: u32 = 0x801f_75c0;
 pub(super) const FREEBUF: u32 = 0x801f_7240;
+pub(super) const GKI_SEND: u32 = 0x801f_7400;
+const SEND_EVENT: u32 = 0x801f_8670;
+const TASK_READY: u32 = 0x803c_dac8;
+const HEADS: u32 = 0x803c_dba8;
 const GET_TASK: u32 = 0x801f_8720;
 const TASK_TWO_HEADS: u32 = 0x803c_dbc8;
 const POOLS: u32 = 0x803c_dca8;
@@ -27,7 +32,7 @@ const MASK_END: u32 = 0x803a_531c;
 const DISABLE: u32 = 0x801b_1140;
 const RESTORE: u32 = 0x801b_1180;
 const GET_THREAD: u32 = 0x801b_4b30;
-const WAKE_THREAD: u32 = 0x801b_5d80;
+pub(super) const WAKE_THREAD: u32 = 0x801b_5d80;
 const EMPTY_QUEUE: u32 = 0x801b_5e38;
 
 // Live E1 instruction signatures. The nonempty wake loop is never entered.
@@ -148,8 +153,119 @@ const FREE_CODE: &[u32] = &[
     0x4e800020,
 ];
 
+#[rustfmt::skip]
+const GKI_SEND_CODE: &[u32] = &[
+    0x9421ffe0, 0x7c0802a6, 0x3ce0803a, 0x3cc08034, 0x90010024, 0x28030008, 0x38e752c8,
+    0x38c673f8, 0x93e1001c, 0x7cbf2b78, 0x93c10018, 0x3bc70054, 0x93a10014, 0x7c9d2378,
+    0x93810010, 0x7c7c1b78, 0x40800020, 0x28040004, 0x40800018, 0x3c1e0003, 0x7c601a14,
+    0x880387ac, 0x2c000000, 0x40820024, 0x3c600001, 0x38860068, 0x3803fffb, 0x5403043e,
+    0x48001341, 0x7fe3fb78, 0x4bfffdc9, 0x48000120, 0x3be5fff8, 0x57e007ff, 0x4182000c,
+    0x38000000, 0x48000028, 0x881f0004, 0x28000009, 0x40800018, 0x3c670003, 0x54002536,
+    0x7c630214, 0xa00389e8, 0x48000008, 0x38000000, 0x7c850214, 0x548007ff, 0x4182000c,
+    0x38000001, 0x48000020, 0x3c60ddbb, 0x80840000, 0x3803ddba, 0x7c640050, 0x7c002050,
+    0x7c600378, 0x54000ffe, 0x5400063f, 0x4182001c, 0x3c600001, 0x38860080, 0x3803ffff,
+    0x5403043e, 0x480012b1, 0x48000098, 0x881f0006, 0x28000001, 0x4182001c, 0x3c600001,
+    0x38860098, 0x3803fffa, 0x5403043e, 0x4800128d, 0x48000074, 0x48001235, 0x57842536,
+    0x3c1e0003, 0x57a515ba, 0x7c002214, 0x7c602a14, 0x8003888c, 0x2c000000, 0x41820010,
+    0x8063890c, 0x93e30000, 0x48000008, 0x93e3888c, 0x3c1e0003, 0x38600000, 0x7c802214,
+    0x7c842a14, 0x38000002, 0x93e4890c, 0x907f0000, 0x981f0006, 0x9b9f0005, 0x480011ad,
+    0x38000001, 0x7f83e378, 0x7c00e830, 0x5404043e, 0x480010d9, 0x80010024, 0x83e1001c,
+    0x83c10018, 0x83a10014, 0x83810010, 0x7c0803a6, 0x38210020, 0x4e800020,
+];
+#[rustfmt::skip]
+const EVENT_CODE: &[u32] = &[
+    0x9421fff0, 0x7c0802a6, 0x28030008, 0x90010014, 0x93e1000c, 0x7c9f2378, 0x93c10008,
+    0x7c7e1b78, 0x4180000c, 0x38600001, 0x48000064, 0x4bfb8aa5, 0x3ce0803a, 0x57c00dfc,
+    0x88a752c8, 0x38c752c8, 0x3c860003, 0x54a5103a, 0x7ca62a14, 0x7c840214, 0x90650004,
+    0x886752c8, 0x38030001, 0x980752c8, 0xa0048808, 0x7c00fb78, 0xb0048808, 0x886752c8,
+    0x3803ffff, 0x980752c8, 0x540015ba, 0x7c660214, 0x80630004, 0x4bfb8a8d, 0x38600000,
+    0x80010014, 0x83e1000c, 0x83c10008, 0x7c0803a6, 0x38210010, 0x4e800020,
+];
+// Union of the executed dirty-flag tests, copy calls and copybacks.
+#[rustfmt::skip]
+pub(super) const AX_SHORT: &[(u32, &[u32])] = &[
+    (0x801a2630, &[
+        0x57a00001, 0x41820018,
+    ]),
+    (0x801a264c, &[
+        0x57a007ff, 0x41820014,
+    ]),
+    (0x801a2664, &[
+        0x57a007bd, 0x4182000c,
+    ]),
+    (0x801a2674, &[
+        0x57a0077b, 0x41820010,
+    ]),
+    (0x801a2688, &[
+        0xa01f0010, 0xb01e0010, 0x57a00739, 0x4182000c,
+    ]),
+    (0x801a26a0, &[
+        0x57a006f7, 0x41820014, 0x387f0014, 0x389e0014, 0x38a00030, 0x4be61cb1, 0x57a00673,
+        0x41820018,
+    ]),
+    (0x801a26d4, &[
+        0x57a006b5, 0x41820084,
+    ]),
+    (0x801a275c, &[
+        0x57a00631, 0x41820014, 0x387f0052, 0x389e0052, 0x38a00018, 0x4be61bf5, 0x57a005ad,
+        0x41820018,
+    ]),
+    (0x801a2790, &[
+        0x57a005ef, 0x41820014,
+    ]),
+    (0x801a27a8, &[
+        0x57a00469, 0x41820054,
+    ]),
+    (0x801a2800, &[
+        0x57a0056b, 0x41820028,
+    ]),
+    (0x801a282c, &[
+        0xa01f007a, 0xb01e007a, 0xa01f007c, 0xb01e007c, 0x57a00421, 0x41820054,
+    ]),
+    (0x801a2894, &[
+        0x57a0039d, 0x41820018,
+    ]),
+    (0x801a28b0, &[
+        0x57a003df, 0x4182003c,
+    ]),
+    (0x801a28f0, &[
+        0x57a0035b, 0x4182001c,
+    ]),
+    (0x801a2910, &[
+        0x57a002d7, 0x41820018,
+    ]),
+    (0x801a292c, &[
+        0x57a00319, 0x41820024,
+    ]),
+    (0x801a2954, &[
+        0x57a00253, 0x41820030,
+    ]),
+    (0x801a2988, &[
+        0x57a00295, 0x41820054,
+    ]),
+    (0x801a29e0, &[
+        0x57a00211, 0x4182000c,
+    ]),
+    (0x801a29f0, &[
+        0x57a001cf, 0x4182000c,
+    ]),
+    (0x801a2a00, &[
+        0x57a0018d, 0x41820014, 0x387f00da, 0x389e00da, 0x38a00020, 0x4be61951, 0x57a0014b,
+        0x41820014, 0x387f00fa, 0x389e00fa, 0x38a00010, 0x4be61939, 0x57a00109, 0x41820014,
+        0x387f010a, 0x389e010a, 0x38a0000a, 0x4be61921, 0x57a00085, 0x41820018,
+    ]),
+    (0x801a2a64, &[
+        0x57a00043, 0x41820030,
+    ]),
+    (0x801a2a98, &[
+        0x57a000c7, 0x41820054,
+    ]),
+];
+
 #[cfg(test)]
 pub(super) const CODE: &[(u32, &[u32])] = &[
+    (GKI_SEND, GKI_SEND_CODE),
+    (SEND_EVENT, EVENT_CODE),
     (SEND, SEND_CODE),
     (RECEIVE, RECEIVE_CODE),
     (READ_MBOX, READ_CODE),
@@ -249,7 +365,7 @@ impl System {
         Some((cycles, pc + code.len() as u32 * 4 - 4, 5))
     }
 
-    /// Both GKI operations push a zero interrupt mask and pop it before
+    /// GKI operations push a zero interrupt mask and pop it before
     /// returning. Keep the nested frame and mask slot visible in guest RAM.
     fn direct_gki_buffer(
         &mut self,
@@ -258,6 +374,7 @@ impl System {
         protected: &mut Vec<Range<usize>>,
     ) -> Option<(u64, u32, u64)> {
         let read = pc == READ_MBOX;
+        let send = pc == GKI_SEND;
         let arg = self.cpu.gpr[3];
         let sp = self.cpu.gpr[1];
         let (code, size, disable_lr) = if read {
@@ -266,6 +383,9 @@ impl System {
             }
             self.sync_code(protected, GET_TASK, TASK_CODE)?;
             (READ_CODE, 0x20, 0x801f_7608)
+        } else if send {
+            self.sync_code(protected, SEND_EVENT, EVENT_CODE)?;
+            (GKI_SEND_CODE, 0x20, 0x801f_7530)
         } else {
             (FREE_CODE, 0x10, 0x801f_733c)
         };
@@ -287,9 +407,12 @@ impl System {
             system.mem.write_u32(frame, sp).unwrap();
             system.mem.write_u32(sp + 4, system.cpu.lr).unwrap();
             system.mem.write_u32(sp - 4, system.cpu.gpr[31]).unwrap();
-            if read {
+            if read || send {
                 system.mem.write_u32(sp - 8, system.cpu.gpr[30]).unwrap();
                 system.mem.write_u32(sp - 12, system.cpu.gpr[29]).unwrap();
+            }
+            if send {
+                system.mem.write_u32(sp - 16, system.cpu.gpr[28]).unwrap();
             }
             system.mem.write_u32(frame - 16, frame).unwrap();
             system.mem.write_u32(frame + 4, disable_lr).unwrap();
@@ -322,7 +445,8 @@ impl System {
             self.cpu.gpr[6] = TASK_TWO_HEADS;
             cycles
         } else {
-            let block = arg.checked_sub(8)?;
+            let payload = if send { self.cpu.gpr[5] } else { arg };
+            let block = payload.checked_sub(8)?;
             let header = self.mem.ram(block, 8)?;
             let pool = header[4];
             if pool >= 9 || header[6] != 1 || block == 0 {
@@ -331,10 +455,61 @@ impl System {
             let record = POOLS + 16 * u32::from(pool);
             reserve_span(&self.mem, protected, record, 16)?;
             let size = self.mem.read_u16(record + 8).ok()?;
-            let guard = arg.checked_add(u32::from(size))?;
+            let guard = payload.checked_add(u32::from(size))?;
             reserve_span(&self.mem, protected, block, u32::from(size) + 12)?;
             if guard & 3 != 0 || word(&self.mem, guard)? != 0xddba_ddba {
                 return None;
+            }
+            if send {
+                let mailbox = self.cpu.gpr[4];
+                if arg >= 8 || mailbox >= 4 || self.mem.ram(TASK_READY + arg, 1)?[0] == 0 {
+                    return None;
+                }
+                reserve_span(&self.mem, protected, TASK_READY, 24)?;
+                reserve_span(&self.mem, protected, HEADS, 0x100)?;
+                let slot = HEADS + 16 * arg + 4 * mailbox;
+                let head = word(&self.mem, slot)?;
+                let link = if head == 0 {
+                    // GKI_read_mbox leaves a stale tail when draining the queue.
+                    slot
+                } else {
+                    let tail = word(&self.mem, slot + 0x80)?;
+                    if tail == 0 || word(&self.mem, tail)? != 0 {
+                        return None;
+                    }
+                    reserve_span(&self.mem, protected, tail, 8)?;
+                    if head != tail {
+                        reserve_span(&self.mem, protected, head, 8)?;
+                    }
+                    tail
+                };
+                let event = TASK_READY + 8 + 2 * arg;
+                let pending = self.mem.read_u16(event).ok()?;
+                let cycles = if head == 0 { 172 } else { 174 };
+                if self.cpu.cycles.saturating_add(cycles) >= end {
+                    return None;
+                }
+                enter(self);
+                self.mem.write_u32(link, block).unwrap();
+                self.mem.write_u32(slot + 0x80, block).unwrap();
+                self.mem.write_u32(block, 0).unwrap();
+                self.mem.write_u8(block + 6, 2).unwrap();
+                self.mem.write_u8(block + 5, arg as u8).unwrap();
+                self.mem.write_u8(DEPTH, depth).unwrap();
+
+                // E1 GKI_send_event only ORs a halfword under a second mask.
+                self.mem.write_u32(frame - 16, frame).unwrap();
+                self.mem.write_u32(frame + 4, 0x801f_759c).unwrap();
+                self.mem.write_u32(frame - 4, block).unwrap();
+                self.mem.write_u32(frame - 8, MASK_END).unwrap();
+                self.mem.write_u32(mask, 0).unwrap();
+                self.mem.write_u8(DEPTH, depth + 1).unwrap();
+                self.mem.write_u16(event, pending | (1 << mailbox)).unwrap();
+                self.mem.write_u8(DEPTH, depth).unwrap();
+                self.cpu.gpr[0] = self.cpu.lr;
+                self.cpu.gpr[6] = DEPTH;
+                self.cpu.gpr[7] = DEPTH & 0xffff_0000;
+                return Some((cycles, GKI_SEND + 0x1b8, 6));
             }
             let head = word(&self.mem, record)?;
             let tail = word(&self.mem, record + 4)?;
@@ -380,7 +555,8 @@ impl System {
             || !self.direct.integer_leaves
             || self.version != Version::E1
             || self.cpu.msr & MSR_FP_FORCE != 0
-            || (!matches!(pc, SEND | RECEIVE) && self.cpu.msr & (MSR_FP | MSR_EE) != 0)
+            || (!matches!(pc, SEND | RECEIVE | WAKE_THREAD)
+                && self.cpu.msr & (MSR_FP | MSR_EE) != 0)
             || self.cpu.lr == OS_EXIT_THREAD.0
             || self.cpu.lr & !3 == 0
         {
@@ -404,29 +580,77 @@ impl System {
         }
         let mut protected = Vec::with_capacity(12);
         reserve_span(&self.mem, &mut protected, self.cpu.lr & !3, 4)?;
-        if matches!(pc, SEND | RECEIVE | READ_MBOX | FREEBUF) {
+        if matches!(
+            pc,
+            SEND | RECEIVE | WAKE_THREAD | READ_MBOX | FREEBUF | GKI_SEND
+        ) {
             reserve_span(&self.mem, &mut protected, super::CURRENT_THREAD, 4)?;
         }
         let sp = self.cpu.gpr[1];
         let (cycles, blr, calls) = match pc {
             SEND | RECEIVE => self.direct_message(pc, end, &mut protected)?,
-            READ_MBOX | FREEBUF => self.direct_gki_buffer(pc, end, &mut protected)?,
+            WAKE_THREAD => {
+                // Even an empty queue can run SelectThread via the scheduler hint.
+                let cycles = 39 + u64::from(self.cpu.msr & MSR_EE != 0);
+                let queue = self.cpu.gpr[3];
+                let hint = self.cpu.gpr[13].checked_sub(0x4f7c)?;
+                let frame = sp.checked_sub(16)?;
+                if self.cpu.cycles.saturating_add(cycles) >= end
+                    || queue == 0
+                    || word(&self.mem, queue)? != 0
+                    || word(&self.mem, hint)? != 0
+                {
+                    return None;
+                }
+                self.sync_code(&mut protected, pc, WAKE)?;
+                self.sync_code(&mut protected, EMPTY_QUEUE, WAKE_TAIL)?;
+                self.sync_code(&mut protected, DISABLE, &interrupts::DISABLE)?;
+                self.sync_code(&mut protected, RESTORE, &interrupts::RESTORE)?;
+                for (addr, len) in [(queue, 8), (hint, 4), (frame, 24)] {
+                    reserve_span(&self.mem, &mut protected, addr, len)?;
+                }
+                self.mem.write_u32(frame, sp).unwrap();
+                self.mem.write_u32(sp + 4, self.cpu.lr).unwrap();
+                self.mem.write_u32(sp - 4, self.cpu.gpr[31]).unwrap();
+                self.mem.write_u32(sp - 8, self.cpu.gpr[30]).unwrap();
+                self.cpu.gpr[0] = self.cpu.lr;
+                self.cpu.gpr[6] = 0;
+                self.cpu.gpr[8] = 0;
+                (cycles, EMPTY_QUEUE + 0x3c, 2)
+            }
+            READ_MBOX | FREEBUF | GKI_SEND => self.direct_gki_buffer(pc, end, &mut protected)?,
             AX_SERVICE => {
-                let cycles = (AX_CLEAN.len() + AX_EPILOGUE.len()) as u64;
+                let mut cycles = (AX_CLEAN.len() + AX_EPILOGUE.len()) as u64;
                 let voice = self.cpu.gpr[3];
                 if self.cpu.cycles.saturating_add(cycles) >= end
                     || voice == 0
-                    || word(&self.mem, voice.checked_add(0x1c)?)? != 0
                     || self.native_body(AX_RETURN).is_some()
                 {
                     return None;
                 }
+                // Only one flag at a time. Each path has one memcpy and
+                // three disjoint halfword copybacks (no clean-only 0x6a).
+                let copy = match word(&self.mem, voice.checked_add(0x1c)?)? {
+                    0 => None,
+                    0x10 => Some((0x14, 0x30, 0x801a_26b8)),
+                    0x80 => Some((0x52, 0x18, 0x801a_2774)),
+                    0x0200_0000 => Some((0xda, 0x20, 0x801a_2a18)),
+                    0x0400_0000 => Some((0xfa, 0x10, 0x801a_2a30)),
+                    0x0800_0000 => Some((0x10a, 0x0a, 0x801a_2a48)),
+                    _ => return None,
+                };
                 self.sync_code(&mut protected, pc, AX_CLEAN)?;
                 self.sync_code(&mut protected, AX_RETURN, AX_EPILOGUE)?;
                 let frame = sp.checked_sub(0x20)?;
                 let counter = self.cpu.gpr[13].checked_sub(0x5068)?;
                 let table_ptr = self.cpu.gpr[13].checked_sub(0x5078)?;
-                for (addr, len) in [(frame, 0x28), (counter, 4), (table_ptr, 4), (voice, 0xa6)] {
+                let voice_len = if copy.is_some() { 0x168 } else { 0xa6 };
+                for (addr, len) in [
+                    (frame, 0x28),
+                    (counter, 4),
+                    (table_ptr, 4),
+                    (voice, voice_len),
+                ] {
                     reserve_span(&self.mem, &mut protected, addr, len)?;
                 }
                 let table = word(&self.mem, table_ptr)?;
@@ -435,8 +659,51 @@ impl System {
                 }
                 let index = word(&self.mem, voice + 0x18)?;
                 let source = table.checked_add(index.checked_mul(0x140)?)?;
-                reserve_span(&self.mem, &mut protected, source, 0x7e)?;
+                let pb_len = if copy.is_some() { 0x140 } else { 0x7e };
+                reserve_span(&self.mem, &mut protected, source, pb_len)?;
                 let count = word(&self.mem, counter)?;
+                if let Some((offset, len, resume)) = copy {
+                    let start = AX_SHORT[0].0;
+                    reserve_span(&self.mem, &mut protected, start, AX_RETURN - start)?;
+                    reserve_span(&self.mem, &mut protected, MEMCPY.0, MEMCPY_END - MEMCPY.0)?;
+                    if self.interpreter_observes_body(start, AX_RETURN - 4)
+                        || self.native_body(start).is_some()
+                        || self.gx_trace_sites.contains(&start)
+                        || self.interpreter_observes_body(MEMCPY.0, MEMCPY_END - 4)
+                        || self.gx_trace_sites.contains(&MEMCPY.0)
+                    {
+                        return None;
+                    }
+                    for &(addr, words) in AX_SHORT {
+                        let bytes = self.mem.ram(addr, words.len() * 4)?;
+                        if !bytes
+                            .as_chunks::<4>()
+                            .0
+                            .iter()
+                            .copied()
+                            .map(u32::from_be_bytes)
+                            .eq(words.iter().copied())
+                        {
+                            return None;
+                        }
+                    }
+                    // The validated spans are disjoint. Commit the copy only
+                    // after budgeting every instruction outside memcpy too.
+                    let mut next = self.cpu.clone();
+                    next.pc = MEMCPY.0;
+                    next.lr = resume;
+                    next.gpr[3..6].copy_from_slice(&[source + offset, voice + 0x28 + offset, len]);
+                    if !integer_copy::try_copy(&mut next, &mut self.mem, end.saturating_sub(95)) {
+                        return None;
+                    }
+                    cycles = 95 + (next.cycles - self.cpu.cycles);
+                    self.cpu.gpr[3..13].copy_from_slice(&next.gpr[3..13]);
+                    self.cpu.ctr = next.ctr;
+                    self.cpu.cr = next.cr;
+                } else {
+                    self.cpu.gpr[4] = table;
+                    self.cpu.gpr[5] = count;
+                }
 
                 self.mem.write_u32(frame, sp).unwrap();
                 self.mem.write_u32(sp + 4, self.cpu.lr).unwrap();
@@ -447,14 +714,15 @@ impl System {
                 }
                 self.mem.write_u32(counter, count.wrapping_add(1)).unwrap();
                 for offset in [0x10, 0x6a, 0x7a, 0x7c] {
+                    if copy.is_some() && offset == 0x6a {
+                        continue;
+                    }
                     let value = self.mem.read_u16(source + offset).unwrap();
                     self.mem.write_u16(voice + 0x28 + offset, value).unwrap();
                 }
                 self.cpu.gpr[0] = self.cpu.lr;
-                self.cpu.gpr[4] = table;
-                self.cpu.gpr[5] = count;
                 self.cpu.cr = (self.cpu.cr & 0x0fff_ffff) | ((2 | (self.cpu.xer >> 31)) << 28);
-                (cycles, AX_RETURN + 0x1c, 0)
+                (cycles, AX_RETURN + 0x1c, u64::from(copy.is_some()))
             }
             GKI_DISABLE | GKI_ENABLE => {
                 let push = pc == GKI_DISABLE;

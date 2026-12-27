@@ -270,6 +270,19 @@ def rust_integer(path, depth=0, source=None):
             continue
         if fn == "from" and re.search(r"\b[ui](?:8|16|32|64|size)::$", prefix):
             continue
+        # Resolve only the imported SDA2 integer offset helper used to load
+        # the GX state pointer. Keep both bodies under the normal depth cap.
+        if (
+            path == "runtime::dvd::gx_state_base"
+            and fn == "sda2"
+            and not prefix.endswith("::")
+            and re.search(
+                r"(?m)^use crate::runtime::os::\{[^{};]*\bsda2\s*[,}]",
+                module_text(module),
+            )
+            and rust_integer("runtime::os::sda2", depth + 1)
+        ):
+            continue
         if prefix.endswith("::") or not rust_integer(module + "::" + fn, depth + 1):
             return False
     return True
