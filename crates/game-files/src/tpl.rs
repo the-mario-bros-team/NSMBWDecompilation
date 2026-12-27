@@ -7,8 +7,6 @@
 //! the GX calls `detail_init_gx_tex_obj_from_tpl` (`src/ui/lyt.rs`) makes with
 //! them.
 
-use gx::texture::{is_paletted, level_size};
-
 use crate::{be16, be32, Error};
 
 const MAGIC: u32 = 0x0020_af30;
