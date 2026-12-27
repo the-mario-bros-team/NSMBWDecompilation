@@ -139,6 +139,234 @@ fn e1_sdk_matrices_match_scheduled_registers_and_rounding() {
 }
 
 #[test]
+fn e1_blocking_receive_reaches_sleep_with_sdk_interrupt_hooks() {
+    let mut s = setup(&DiscFixture::new(), "sdk-receive-sleep");
+    s.register_interrupt_mask(0x801b_1140, interrupts::InterruptMask::Disable);
+    s.register_interrupt_mask(0x801b_1180, interrupts::InterruptMask::Restore);
+    check_sleep(&mut s);
+}
+
+#[test]
+fn e1_blocking_receive_reaches_sleep_without_nested_hooks() {
+    let mut s = setup(&DiscFixture::new(), "sdk-receive-alone");
+    check_sleep(&mut s);
+}
+
+const DISABLE: u32 = 0x801b_1140;
+const THREAD: u32 = STATE + 0x900;
+
+fn prepare_sleep(s: &mut System) {
+    // AudioSoundThreadProc passes r1 + 8, flag 1, and a four-word ring
+    // immediately after the queue. The SDK hands control to OSSleepThread.
+    put(s, CURRENT_THREAD, &[THREAD]);
+    s.mem.write_u16(THREAD + 0x2c8, 2).unwrap();
+    put(s, DATA, &[0, 0, 0, 0, DATA + 32, 4, 0, 0]);
+    s.cpu.gpr[3..6].copy_from_slice(&[DATA, SP + 8, 1]);
+    s.cpu.msr = 0x9032;
+    s.cpu.pc = RECEIVE;
+    s.cpu.lr = 0x8017_4598;
+}
+
+fn check_sleep(s: &mut System) {
+    prepare_sleep(s);
+    compare_sleep(s);
+}
+
+fn compare_sleep(s: &mut System) {
+    let op = s
+        .message_thread_operation(s.native_body(RECEIVE).unwrap())
+        .unwrap();
+    let saved = s.mem.ram(STATE, 0x1000).unwrap().to_vec();
+    let mut reference = s.cpu.clone();
+    for _ in 0..48 {
+        reference.step(&mut s.mem).unwrap();
+        if reference.pc == 0x801b_5c90 {
+            break;
+        }
+    }
+    assert_eq!(reference.pc, 0x801b_5c90);
+    assert_eq!(reference.lr, RECEIVE + 0x58);
+    assert_eq!(reference.gpr[3], DATA + 8);
+    let expected = s.mem.ram(STATE, 0x1000).unwrap().to_vec();
+    s.mem
+        .ram_mut(STATE, 0x1000)
+        .unwrap()
+        .copy_from_slice(&saved);
+    let before = s.native_report();
+    assert!(s.try_accounted_thread(RECEIVE, s.cpu.cycles + SLICE, op));
+    assert_eq!(s.native_report(), (before.0 + 1, before.1));
+    assert!(same_cpu_state(&mut s.cpu, &mut reference));
+    assert_eq!(s.cpu.calls, reference.calls);
+    assert_eq!(s.mem.ram(STATE, 0x1000).unwrap(), expected);
+}
+
+fn blocking_receive() -> System {
+    let mut s = setup(&DiscFixture::new(), "sdk-receive-guard");
+    s.register_interrupt_mask(DISABLE, interrupts::InterruptMask::Disable);
+    prepare_sleep(&mut s);
+    s
+}
+
+fn decline_sleep(s: &mut System, budget: u64) {
+    let op = s
+        .message_thread_operation(s.native_body(RECEIVE).unwrap())
+        .unwrap();
+    let saved = s.mem.ram(STATE, 0x1000).unwrap().to_vec();
+    let mut before = s.cpu.clone();
+    let validated = s.native_report();
+    let remaining = s.accounted_budget(RECEIVE);
+    assert!(!s.try_accounted_thread(RECEIVE, before.cycles + budget, op));
+    assert!(same_cpu_state(&mut s.cpu, &mut before));
+    assert_eq!(s.cpu.calls, before.calls);
+    assert_eq!(s.native_report(), validated);
+    assert_eq!(s.accounted_budget(RECEIVE), remaining);
+    assert_eq!(s.mem.ram(STATE, 0x1000).unwrap(), saved);
+}
+
+#[test]
+fn e1_blocking_receive_accounts_audio_queue_at_field_dispatch() {
+    // Reconstruct the pre-sleep state from the E1 audio thread's linkage
+    // and queue. Park at the handoff so the scheduler stays guest-owned.
+    let mut s = blocking_receive();
+    let thread = 0x80d1_c288;
+    let queue = thread + 0x318;
+    let sp = 0x80d2_05e8;
+    put(&mut s, CURRENT_THREAD, &[thread]);
+    put(&mut s, thread + 0x2c8, &[2 << 16, 0, 4, 4, u32::MAX, 0]);
+    put(
+        &mut s,
+        queue,
+        &[0, 0, 0, 0, queue + 32, 4, 0, 0, 1, 1, 1, 1],
+    );
+    put(&mut s, sp, &[0x80d2_0618, 0, 1]);
+    s.cpu.gpr[1] = sp;
+    s.cpu.gpr[3..6].copy_from_slice(&[queue, sp + 8, 1]);
+    s.register_interrupt_mask(0x801b_1180, interrupts::InterruptMask::Restore);
+    s.set_sdk_accounted_budget([RECEIVE, DISABLE].into_iter(), 256);
+    put(&mut s, 0x801b_5c90, &[0x4800_0000]);
+    s.run_field(s.cpu.cycles + SLICE).unwrap();
+    assert_eq!(s.cpu.pc, 0x801b_5c90);
+    assert_eq!(s.cpu.lr, RECEIVE + 0x58);
+    assert_eq!(s.cpu.gpr[3], queue + 8);
+    assert_eq!(s.mem.read_u32(sp + 4).unwrap(), 0x8017_4598);
+    assert_eq!(s.native_per_body(), vec![(RECEIVE, 1, 0, 0)]);
+}
+
+#[test]
+fn e1_blocking_receive_preserves_already_masked_state() {
+    let mut s = blocking_receive();
+    s.cpu.msr &= !guest_cpu::MSR_EE;
+    compare_sleep(&mut s);
+    assert_eq!(s.cpu.gpr[29], 0);
+}
+
+#[test]
+fn e1_blocking_receive_null_output_and_high_flags() {
+    let mut s = blocking_receive();
+    s.cpu.gpr[4] = 0;
+    s.cpu.gpr[5] = u32::MAX;
+    compare_sleep(&mut s);
+    assert_eq!(s.cpu.gpr[30], 1);
+}
+
+#[test]
+fn e1_blocking_receive_charges_only_the_outer_sdk_budget() {
+    let mut s = blocking_receive();
+    s.set_sdk_accounted_budget([RECEIVE, DISABLE].into_iter(), 1);
+    compare_sleep(&mut s);
+    assert_eq!(s.accounted_budget(RECEIVE), 0);
+    assert_eq!(s.accounted_budget(DISABLE), 1);
+    prepare_sleep(&mut s);
+    decline_sleep(&mut s, SLICE);
+}
+
+#[test]
+fn e1_blocking_receive_after_disable_budget_exhaustion() {
+    let mut s = blocking_receive();
+    s.set_sdk_accounted_budget([DISABLE].into_iter(), 0);
+    compare_sleep(&mut s);
+    assert_eq!(s.accounted_budget(DISABLE), 0);
+}
+
+#[test]
+fn e1_blocking_receive_declines_a_different_nested_body() {
+    let mut s = setup(&DiscFixture::new(), "sdk-wrong-disable");
+    s.register_interrupt_mask(DISABLE, interrupts::InterruptMask::Enable);
+    prepare_sleep(&mut s);
+    decline_sleep(&mut s, SLICE);
+}
+
+#[test]
+fn e1_blocking_receive_checks_disable_words() {
+    let mut s = blocking_receive();
+    for at in (DISABLE..DISABLE + 20).step_by(4) {
+        let word = s.mem.read_u32(at).unwrap();
+        put(&mut s, at, &[0x6000_0000]);
+        decline_sleep(&mut s, SLICE);
+        put(&mut s, at, &[word]);
+    }
+}
+
+#[test]
+fn e1_blocking_receive_checks_even_the_post_sleep_epilogue() {
+    let mut s = blocking_receive();
+    put(&mut s, RECEIVE + 0xd8, &[0x6000_0000]);
+    decline_sleep(&mut s, SLICE);
+}
+
+#[test]
+fn e1_blocking_receive_respects_trace_sites() {
+    let mut s = blocking_receive();
+    for site in [DISABLE, DISABLE + 8, RECEIVE + 0x54] {
+        s.gx_trace_sites = vec![site];
+        decline_sleep(&mut s, SLICE);
+    }
+}
+
+#[test]
+fn e1_blocking_receive_declines_output_overlapping_saved_lr() {
+    let mut s = blocking_receive();
+    s.cpu.gpr[4] = SP + 4;
+    decline_sleep(&mut s, SLICE);
+}
+
+#[test]
+fn e1_blocking_receive_declines_a_suspended_thread() {
+    let mut s = blocking_receive();
+    put(&mut s, THREAD + 0x2cc, &[1]);
+    decline_sleep(&mut s, SLICE);
+}
+
+#[test]
+fn e1_blocking_receive_declines_stale_sender_links() {
+    let mut s = blocking_receive();
+    put(&mut s, DATA + 4, &[THREAD]);
+    decline_sleep(&mut s, SLICE);
+}
+
+#[test]
+fn e1_blocking_receive_does_not_commit_partial_prefix() {
+    let mut s = blocking_receive();
+    for end in [1, 11, 14, 17, 21] {
+        decline_sleep(&mut s, end);
+    }
+    compare_sleep(&mut s);
+}
+
+#[test]
+fn e1_blocking_receive_uses_return_path_when_ring_has_data() {
+    let mut s = blocking_receive();
+    s.cpu.lr = PARK;
+    put(&mut s, DATA + 24, &[3, 1, 1, 2, 3, 4]);
+    assert!(s
+        .message_thread_operation(s.native_body(RECEIVE).unwrap())
+        .is_none());
+    compare(&mut s, RECEIVE, PARK);
+    assert_eq!(s.mem.read_u32(SP + 8).unwrap(), 4);
+    assert_eq!(s.mem.read_u32(DATA + 24).unwrap(), 0);
+}
+
+#[test]
 fn e1_sdk_queue_init_and_returning_receives_match_ppc() {
     let mut s = setup(&DiscFixture::new(), "smne-queue");
     s.cpu.gpr[3] = DATA;

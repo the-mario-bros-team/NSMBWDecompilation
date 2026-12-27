@@ -639,6 +639,27 @@ impl System {
         Some(())
     }
 
+    /// run_interrupt checks the exact disable leaf and executes it on the
+    /// shadow CPU. Allow that same registered hook in the E1 sleep prefix.
+    pub(super) fn receive_disable_hook(
+        &self,
+        operation: ram_thread_wake::ThreadOperation,
+        entry: u32,
+        blr: u32,
+    ) -> bool {
+        self.version == Version::E1
+            && self.cpu.pc == RECEIVE
+            && matches!(
+                operation,
+                ram_thread_wake::ThreadOperation::MessageBlock(RamMessage::Receive)
+            )
+            && entry == DISABLE
+            && blr == DISABLE + 16
+            && self
+                .sync_code(&mut Vec::new(), RECEIVE, RECEIVE_CODE)
+                .is_some()
+    }
+
     /// Account the returning E1 paths only. The dispatcher handles blocked
     /// rings and sender wakes separately, before reaching this check.
     pub(super) fn accounted_receive(&mut self, end: u64) -> Option<u64> {

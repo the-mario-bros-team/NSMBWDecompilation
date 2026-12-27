@@ -91,6 +91,12 @@ impl DiscFixture {
     }
 
     fn boot(&self, name: &str) -> System {
+        // AUX is a reserved device name on Windows, even under a temp directory.
+        let name = if name.eq_ignore_ascii_case("aux") {
+            "nand-aux"
+        } else {
+            name
+        };
         let mut system = System::boot(&self.0, self.0.join(name)).unwrap();
         system.memcpy_validator = None;
         system.native_memcpy = None;

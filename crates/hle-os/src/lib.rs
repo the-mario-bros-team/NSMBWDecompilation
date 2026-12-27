@@ -4204,8 +4204,14 @@ impl System {
         let checked = if shadow.load(&self.cpu, &self.mem) {
             thread.verify(&mut shadow.cpu, &mut shadow.mem, end, |entry, terminal| {
                 self.interpreter_observes_body(entry, terminal)
-                    || self.native_body(entry).is_some()
                     || self.gx_trace_sites.binary_search(&entry).is_ok()
+                    || match self.native_body(entry) {
+                        None => false,
+                        Some(RegisteredBody::InterruptMask(interrupts::InterruptMask::Disable)) => {
+                            !self.receive_disable_hook(operation, entry, terminal)
+                        }
+                        Some(_) => true,
+                    }
             })
         } else {
             None
