@@ -12,6 +12,9 @@ pub enum AudioCue {
     HurryUp,
     AreaChange,
     BattleCountdown,
+    ArenaOpen,
+    ArenaPhase,
+    RushClear,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]

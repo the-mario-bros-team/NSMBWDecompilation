@@ -41,6 +41,14 @@ Use `--speedrun` for course-attempt and cumulative world timers. Only gameplay t
 
 `--validate-pack PATH` checks one authored U8 archive or every top-level `.arc` in a directory. Supply referenced collision sets with `--tileset SLOT PATH` and profile names or rules with the same arguments as gameplay. The check validates zone and entrance references and runs the native import for each course file's default entrance. It emits JSON counts after all imports succeed.
 
+## Rollback simulation and challenge runs
+
+Create a `rollback::NativeRollback` from an active two- to four-seat stage. Submit each tick's connected-seat mask and known inputs with `push`. Correct missing inputs by tick and seat with `receive`. The rollback window is bounded and applies backpressure if missing inputs prevent confirmation. The preview labels the latest input arrival delay and rollback depth. Only `drain_confirmed` delivers audio and save commits. Co-op reserves all seats at stage entry so reconnecting players with lives remaining can rejoin in a rescue bubble.
+
+`--boss-rush` chains nine authored arenas and ends at the ninth round's results. The default driver attacks exposed targets, then moves to the clear objective. Pass `--low-gravity` for 55% gravity, `--time-attack` for a 45-second ceiling, or `--ironman` to end the attempt on the first party hazard hit.
+
+A complete profile shows five badges for the finale, course clears, regular coins, bonus coins, and all exits. Five stars shine when the profile has never used assistance. The versioned native save archive preserves the distinction between an offered guide and an activated guide. Legacy saves without that distinction are interpreted conservatively.
+
 ## Authored archive and campaign replay
 
 `--course-archive PATH --goal X,Y,W,H --ticks N` plays one caller-authored U8 course. The goal specifies the lower-left corner and size in native world units. Set `--course-file N` or `--entrance N` to override the defaults. Pass each authored collision tileset with `--tileset SLOT PATH` (slots 0–3). The bridge reads the collision table and tile-object commands from the supplied archive. Use `--save-in PATH` to select a slot from an existing save image and `--out-save PATH` to export the resulting save.

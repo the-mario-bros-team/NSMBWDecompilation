@@ -1,8 +1,9 @@
 use crate::world::{CourseUnlockGraph, ProgressEvent, WorldProgress};
-use game_files::save::{Save, Slot};
+use game_files::save::{Completion, CourseFlags, Save, Slot};
 use std::{fs, path::Path};
 
-const ARCHIVE_HEADER: &[u8; 8] = b"NSAV\x01\0\0\0";
+const LEGACY_HEADER: &[u8; 8] = b"NSAV\x01\0\0\0";
+const ARCHIVE_HEADER: &[u8; 8] = b"NSAV\x02\0\0\0";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SlotKind {
@@ -17,11 +18,16 @@ pub struct SaveSession {
     save: Save,
     selected: usize,
     selected_kind: SlotKind,
+    assist_used: u8,
 }
 
 impl crate::snapshot::State for SaveSession {
     fn write(&self, output: &mut Vec<u8>) {
-        self.to_bytes().write(output);
+        if self.assist_used == legacy_assist_mask(&self.save) {
+            self.to_bytes().write(output);
+        } else {
+            self.archive_bytes().write(output);
+        }
         self.selected.write(output);
         (self.selected_kind == SlotKind::Quick).write(output);
     }
@@ -64,13 +70,16 @@ impl SaveSession {
     }
 
     pub fn parse(bytes: &[u8]) -> Result<Self, game_files::Error> {
+        let mut assist = None;
         let raw = if bytes.starts_with(b"NSAV") {
-            if !bytes.starts_with(ARCHIVE_HEADER) {
+            let has_metadata = bytes.starts_with(ARCHIVE_HEADER);
+            if !has_metadata && !bytes.starts_with(LEGACY_HEADER) {
                 return Err(game_files::Error(
                     "native save: unsupported archive version".into(),
                 ));
             }
-            if bytes.len() != ARCHIVE_HEADER.len() + game_files::save::SIZE + 4 {
+            let raw_end = ARCHIVE_HEADER.len() + game_files::save::SIZE;
+            if bytes.len() != raw_end + 4 + usize::from(has_metadata) {
                 return Err(game_files::Error(
                     "native save: invalid archive length".into(),
                 ));
@@ -81,7 +90,16 @@ impl SaveSession {
                     "native save: archive checksum mismatch".into(),
                 ));
             }
-            &bytes[ARCHIVE_HEADER.len()..end]
+            if has_metadata {
+                let flags = bytes[raw_end];
+                if flags & !7 != 0 {
+                    return Err(game_files::Error(
+                        "native save: invalid assist flags".into(),
+                    ));
+                }
+                assist = Some(flags);
+            }
+            &bytes[ARCHIVE_HEADER.len()..raw_end]
         } else {
             bytes
         };
@@ -89,8 +107,10 @@ impl SaveSession {
         let selected = usize::try_from(save.header.selected_file)
             .unwrap_or(0)
             .min(2);
+        let assist_used = assist.unwrap_or_else(|| legacy_assist_mask(&save));
         Ok(Self {
             save,
+            assist_used,
             selected,
             selected_kind: SlotKind::Regular,
         })
@@ -116,8 +136,17 @@ impl SaveSession {
     pub fn archive_bytes(&self) -> Vec<u8> {
         let mut bytes = ARCHIVE_HEADER.to_vec();
         bytes.extend(self.to_bytes());
+        bytes.push(self.assist_used);
         bytes.extend(checksum(&bytes).to_be_bytes());
         bytes
+    }
+
+    pub(crate) fn guide_used(&self, slot: usize) -> bool {
+        self.assist_used & (1 << slot) != 0
+    }
+
+    pub(crate) fn record_assist_used(&mut self, slot: usize) {
+        self.assist_used |= 1 << slot;
     }
 
     pub fn read(path: impl AsRef<Path>) -> Result<Self, Box<dyn std::error::Error>> {
@@ -203,6 +232,8 @@ impl SaveSession {
         }
         self.save.regular[destination] = self.save.regular[source].clone();
         self.save.quick[destination] = self.save.quick[source].clone();
+        let used = u8::from(self.guide_used(source));
+        self.assist_used = (self.assist_used & !(1 << destination)) | (used << destination);
         Ok(())
     }
 
@@ -213,6 +244,7 @@ impl SaveSession {
         let blank = Save::parse(&Self::empty_image()).map_err(|_| "invalid empty save template")?;
         self.save.regular[index] = blank.regular[0].clone();
         self.save.quick[index] = blank.quick[0].clone();
+        self.assist_used &= !(1 << index);
         Ok(())
     }
 
@@ -233,6 +265,23 @@ impl SaveSession {
     pub fn write(&self, path: impl AsRef<Path>) -> Result<(), std::io::Error> {
         fs::write(path, self.to_bytes())
     }
+}
+
+fn legacy_assist_mask(save: &Save) -> u8 {
+    save.regular
+        .iter()
+        .zip(&save.quick)
+        .enumerate()
+        .fold(0, |mask, (index, (regular, quick))| {
+            let used = [regular, quick].into_iter().any(|slot| {
+                slot.completion.0 & Completion::SUPER_GUIDE_TRIGGERED != 0
+                    || slot.courses.iter().flatten().any(|flags| {
+                        flags.0 & (CourseFlags::GUIDE_NORMAL_EXIT | CourseFlags::GUIDE_SECRET_EXIT)
+                            != 0
+                    })
+            });
+            mask | (u8::from(used) << index)
+        })
 }
 
 fn seal(bytes: &mut [u8]) {
@@ -443,5 +492,30 @@ mod archive_tests {
         assert_eq!(reopened.slot(SlotKind::Regular, 1).score, 3002);
         assert!(reopened.slot(SlotKind::Regular, 2).is_empty());
         assert!(reopened.slot(SlotKind::Quick, 2).is_empty());
+    }
+}
+
+#[cfg(test)]
+mod guide_archive_tests {
+    use super::*;
+    #[test]
+    fn version_one_archives_keep_their_legacy_guide_interpretation() {
+        let mut raw = Save::parse(&SaveSession::empty_image()).unwrap();
+        raw.regular[0].completion.0 |= Completion::SUPER_GUIDE_TRIGGERED;
+        let mut archive = LEGACY_HEADER.to_vec();
+        archive.extend(raw.to_bytes());
+        archive.extend(checksum(&archive).to_be_bytes());
+        assert!(SaveSession::parse(&archive).unwrap().guide_used(0));
+    }
+    #[test]
+    fn copy_and_erase_keep_native_guide_use_scoped_to_the_selected_profile() {
+        let mut save = SaveSession::parse(&SaveSession::empty_image()).unwrap();
+        save.slot_mut(SlotKind::Regular, 0).unwrap().completion.0 = 0;
+        save.record_assist_used(0);
+        save.copy_file(0, 2).unwrap();
+        save.erase_file(0).unwrap();
+        let reopened = SaveSession::parse(&save.archive_bytes()).unwrap();
+        assert!(!reopened.guide_used(0));
+        assert!(reopened.guide_used(2));
     }
 }

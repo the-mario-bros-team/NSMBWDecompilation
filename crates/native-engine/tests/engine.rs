@@ -796,3 +796,167 @@ fn sound_captions_and_palette_round_trip_with_engine_state() {
     let mut restored = NativeEngine::from_snapshot(&game.snapshot()).unwrap();
     assert_eq!(frame(&mut game).digests(), frame(&mut restored).digests());
 }
+
+fn rollback_ready(seats: u8) -> NativeEngine {
+    let mut game = configured();
+    map(&mut game, seats);
+    menu(&mut game, MenuAction::Confirm);
+    game
+}
+
+#[test]
+fn rollback_confirms_corrected_stereo_and_cues_exactly_once() {
+    use native_engine::rollback::NativeRollback;
+    let mut baseline = rollback_ready(2);
+    let mut party = NativeRollback::new(
+        NativeEngine::from_snapshot(&baseline.snapshot()).unwrap(),
+        8,
+    )
+    .unwrap();
+    let silent = Input::default();
+    let jump = Input {
+        jump: true,
+        ..Input::default()
+    };
+    let first = baseline.tick(None, &[silent, jump]).unwrap();
+    let second = baseline.tick(None, &[silent, silent]).unwrap();
+    party.push(3, [Some(silent), None, None, None]).unwrap();
+    party
+        .push(3, [Some(silent), Some(silent), None, None])
+        .unwrap();
+    let preview = party.preview().unwrap();
+    assert!(preview.pcm.iter().all(|sample| *sample == [0, 0]));
+    assert!(preview.cues.is_empty());
+    assert!(party.drain_confirmed().is_empty());
+    party.receive(0, 1, jump).unwrap();
+    party.receive(0, 1, jump).unwrap();
+    let confirmed = party.drain_confirmed();
+    assert_eq!(confirmed[0].1, first);
+    assert_eq!(confirmed[1].1, second);
+    assert!(confirmed[0]
+        .1
+        .cues
+        .iter()
+        .any(|(_, cue)| *cue == AudioCue::Jump));
+    assert!(party.drain_confirmed().is_empty());
+}
+
+#[test]
+fn native_rollback_shows_jitter_and_depth_on_preview_only() {
+    let mut party = native_engine::rollback::NativeRollback::new(rollback_ready(2), 8).unwrap();
+    party
+        .push(3, [Some(Input::default()), None, None, None])
+        .unwrap();
+    party
+        .push(
+            3,
+            [Some(Input::default()), Some(Input::default()), None, None],
+        )
+        .unwrap();
+    party
+        .receive(
+            0,
+            1,
+            Input {
+                right: true,
+                ..Input::default()
+            },
+        )
+        .unwrap();
+    let preview = party.preview().unwrap();
+    assert!(preview
+        .ui
+        .texts
+        .iter()
+        .any(|text| text.pane == "rollback-status" && text.text.contains("ROLLBACK 1 / 2F")));
+    assert!(party.drain_confirmed().iter().all(|(_, frame)| frame
+        .ui
+        .texts
+        .iter()
+        .all(|text| text.pane != "rollback-status")));
+}
+
+#[test]
+fn four_seat_engine_rollback_matches_the_known_membership_schedule() {
+    let mut baseline = rollback_ready(4);
+    let mut peer = native_engine::rollback::NativeRollback::new(
+        NativeEngine::from_snapshot(&baseline.snapshot()).unwrap(),
+        16,
+    )
+    .unwrap();
+    for tick in 0..12 {
+        let mask = if (4..8).contains(&tick) { 7 } else { 15 };
+        let inputs = [
+            Input::default(),
+            Input {
+                right: tick % 3 == 0,
+                ..Input::default()
+            },
+            Input::default(),
+            Input::default(),
+        ];
+        let expected =
+            native_runtime::rollback::RollbackMachine::advance(&mut baseline, mask, &inputs)
+                .unwrap();
+        peer.push(
+            mask,
+            [
+                Some(inputs[0]),
+                None,
+                Some(inputs[2]),
+                (mask == 15).then_some(inputs[3]),
+            ],
+        )
+        .unwrap();
+        peer.receive(tick, 1, inputs[1]).unwrap();
+        let confirmed = peer.drain_confirmed();
+        assert_eq!(confirmed[0].1.digests(), expected.digests());
+        assert_eq!(
+            peer.engine().session().snapshot_digest(),
+            baseline.session().snapshot_digest()
+        );
+    }
+}
+
+#[test]
+fn challenge_selection_appears_in_save_picker_and_caps_time_and_lives() {
+    let mut game = configured();
+    game.set_challenges(native_engine::ChallengeRules {
+        low_gravity: true,
+        countdown: true,
+        ironman: true,
+    });
+    let picker = menu(&mut game, MenuAction::Confirm);
+    assert!(picker
+        .ui
+        .texts
+        .iter()
+        .any(|line| line.text == "LOW GRAVITY / TIME ATTACK / IRONMAN"));
+    for _ in 0..4 {
+        menu(&mut game, MenuAction::Confirm);
+    }
+    assert_eq!(game.session().hud.timer_seconds, 45);
+    assert_eq!(game.session().hud.lives, 1);
+    assert!(game.session().ironman_enabled());
+}
+
+#[test]
+fn low_gravity_launch_gains_height_over_the_same_inputs() {
+    let mut normal = rollback_ready(2);
+    let mut low = NativeEngine::from_snapshot(&normal.snapshot()).unwrap();
+    low.set_challenges(native_engine::ChallengeRules {
+        low_gravity: true,
+        ..Default::default()
+    });
+    let jump = [Input {
+        jump: true,
+        ..Input::default()
+    }];
+    normal.tick(None, &jump).unwrap();
+    low.tick(None, &jump).unwrap();
+    for _ in 0..8 {
+        frame(&mut normal);
+        frame(&mut low);
+    }
+    assert!(low.session().players[0].position.y > normal.session().players[0].position.y);
+}

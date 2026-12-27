@@ -63,6 +63,8 @@ pub struct GameSession {
     pub(crate) course_events: EventState,
     pub(crate) area_links: Vec<AreaLink>,
     pub(crate) dynamics: StageDynamicsState,
+    pub(crate) disconnected: u8,
+    pub(crate) ironman: bool,
     pub(crate) area_checkpoints: BTreeMap<u8, (Option<CheckpointSpec>, bool)>,
 }
 crate::snapshot::state_fields!(GameSession {
@@ -85,12 +87,29 @@ crate::snapshot::state_fields!(GameSession {
     campaign,
     environment,
     environment_start;
-    default course_play, authored_actors, course_events, area_links, area_checkpoints, dynamics
+    default course_play, authored_actors, course_events, area_links, area_checkpoints, dynamics, disconnected, ironman
 });
 
 impl GameSession {
     pub(crate) fn validate_snapshot(&self) -> Result<(), crate::snapshot::SnapshotError> {
         use crate::snapshot::SnapshotError::InvalidState;
+        if self.disconnected != 0
+            && self.multiplayer.as_ref().is_none_or(|team| {
+                team.is_competitive()
+                    || self
+                        .disconnected
+                        .checked_shr(team.players.len() as u32)
+                        .unwrap_or(0)
+                        != 0
+                    || team.players.len() > 4
+                    || (0..team.players.len()).all(|seat| self.disconnected & (1 << seat) != 0)
+                    || team.players.iter().enumerate().any(|(seat, player)| {
+                        self.disconnected & (1 << seat) != 0 && (player.alive || player.bubble)
+                    })
+            })
+        {
+            return Err(InvalidState("invalid disconnected party seats"));
+        }
         if !self.area_links.is_empty()
             && self
                 .stage
@@ -159,6 +178,8 @@ impl GameSession {
             course_events: EventState::default(),
             area_links: Vec::new(),
             dynamics: StageDynamicsState::default(),
+            disconnected: 0,
+            ironman: false,
             area_checkpoints: BTreeMap::new(),
             zone_min: Vec3 {
                 x: -1000.,
@@ -237,6 +258,8 @@ impl GameSession {
         self.course_events = EventState::default();
         self.area_links.clear();
         self.dynamics = StageDynamicsState::default();
+        self.disconnected = 0;
+        self.ironman = false;
         self.area_checkpoints.clear();
         self.phase = phase;
     }
@@ -294,10 +317,16 @@ impl GameSession {
         })
     }
 
+    pub fn profile_badges_for(&self, slot: usize) -> Option<crate::ProfileBadges> {
+        let (profile, _) = self.save_profile(slot)?;
+        let campaign = self.campaign.as_ref()?;
+        let mut badges = campaign.badges(profile);
+        badges.shiny = campaign.completion_rank(profile) == 5 && !self.save.guide_used(slot);
+        Some(badges)
+    }
+
     pub fn profile_badges(&self) -> Option<crate::ProfileBadges> {
-        self.campaign
-            .as_ref()
-            .map(|campaign| campaign.badges(self.save_slot()))
+        self.profile_badges_for(self.slot)
     }
 
     pub fn campaign_cannons(&self) -> impl Iterator<Item = CourseId> + '_ {
@@ -458,6 +487,8 @@ impl GameSession {
         self.course_events = EventState::default();
         self.area_links.clear();
         self.dynamics = StageDynamicsState::default();
+        self.disconnected = 0;
+        self.ironman = false;
         self.area_checkpoints.clear();
         self.set_environment(Environment::default());
         Ok(())
@@ -753,12 +784,109 @@ impl GameSession {
             return Err("course assist is unavailable");
         }
         self.course_play.assist = Some((0, self.course_play.spec.assist[0].frames));
+        self.save.record_assist_used(self.slot);
         self.audio.emit(AudioCue::AreaChange);
         Ok(())
     }
 
     pub fn stop_assist(&mut self) -> bool {
         self.course_play.assist.take().is_some()
+    }
+
+    pub fn ironman_enabled(&self) -> bool {
+        self.ironman
+    }
+
+    pub fn configure_ironman(&mut self, enabled: bool) {
+        if self.ironman == enabled {
+            return;
+        }
+        self.ironman = enabled;
+        self.hud.lives = if enabled {
+            1
+        } else {
+            self.save_slot().lives[0]
+        };
+    }
+
+    /// Update the connectivity of reserved Story Co-op seats at a tick boundary.
+    /// Rejoining with a remaining life creates a rescue bubble beside the party.
+    pub fn configure_connected_seats(&mut self, connected: u8) -> Result<(), &'static str> {
+        if !(1..=4).contains(&self.players.len()) {
+            return Err("invalid party size");
+        }
+        let all = (1 << self.players.len()) - 1;
+        if connected == 0 || connected & !all != 0 {
+            return Err("invalid connected seats");
+        }
+        let next = all ^ connected;
+        let changed = next ^ self.disconnected;
+        if changed == 0 {
+            return Ok(());
+        }
+        if self.phase != SessionPhase::Stage {
+            return Err("seat changes require active play");
+        }
+        let lives = self.save_slot().lives;
+        let team = self
+            .multiplayer
+            .as_mut()
+            .filter(|team| !team.is_competitive())
+            .ok_or("seat changes require story co-op")?;
+        let mut anchor = team
+            .players
+            .iter()
+            .enumerate()
+            .find(|(seat, mate)| connected & (1 << seat) != 0 && Multiplayer::walking(mate))
+            .map(|(seat, _)| self.players[seat].position);
+
+        for (seat, mate) in team.players.iter_mut().enumerate() {
+            let bit = 1 << seat;
+            if mate
+                .carried_by
+                .is_some_and(|carrier| next & (1 << carrier) != 0)
+            {
+                mate.carried_by = None;
+            }
+            if changed & bit == 0 {
+                continue;
+            }
+            let joined = connected & bit != 0 && lives[seat] != 0;
+            mate.alive = joined;
+            mate.bubble = joined && anchor.is_some();
+            mate.carried_by = None;
+            let player = &mut self.players[seat];
+            if joined {
+                if let Some(position) = anchor {
+                    player.position = position.translated(Vec3 {
+                        y: 20.0,
+                        ..Vec3::ZERO
+                    });
+                } else {
+                    // A simultaneous handoff with no surviving walker needs a rescuer.
+                    anchor = Some(player.position);
+                }
+                mate.position = player.position;
+            }
+            player.motion = Motion::Airborne;
+            player.velocity = Vec3::ZERO;
+            player.jump_hold = 0;
+            player.wall_jump_ready = false;
+            player.goal_capture = false;
+            self.course_play.bubble_wait[seat] = if mate.bubble { 12 } else { 0 };
+            self.course_play.bubble_held &= !bit;
+            self.course_play.interact_held &= !bit;
+            self.dynamics.seats[seat] = Default::default();
+            if let Some(glider) = &mut self.course_play.glider {
+                glider.release(seat as u8);
+            }
+        }
+        self.disconnected = next;
+        Ok(())
+    }
+
+    pub fn connected_seats(&self) -> u8 {
+        ((1 << self.players.len()) - 1) & !self.disconnected
     }
 
     pub fn bubble_player(&mut self, id: u8) -> bool {
@@ -802,6 +930,11 @@ impl GameSession {
     }
 
     fn handle_story_deaths(&mut self, hazard_hits: &[(usize, Hazard)]) -> Result<(), &'static str> {
+        if self.ironman && !hazard_hits.is_empty() {
+            self.hud.lives = 0;
+            self.game_over();
+            return Ok(());
+        }
         let slot = self.save.slot_mut(SlotKind::Regular, self.slot)?;
         for &(index, _) in hazard_hits {
             slot.lives[index] = slot.lives[index].saturating_sub(1);
@@ -853,7 +986,8 @@ impl GameSession {
                     player.jump_hold = 0;
                     player.invincibility = 60;
                     if let Some(multi) = &mut self.multiplayer {
-                        multi.players[index].alive = lives[index] != 0;
+                        multi.players[index].alive =
+                            lives[index] != 0 && self.disconnected & (1 << index) == 0;
                         multi.players[index].bubble = false;
                         multi.players[index].carried_by = None;
                     }
@@ -1280,6 +1414,9 @@ impl GameSession {
             if !effects.contains(&effect) {
                 effects.push(effect);
             }
+        }
+        if self.ironman {
+            self.hud.lives = self.hud.lives.min(1);
         }
         let frame = RenderFrame {
             tick: self.tick,

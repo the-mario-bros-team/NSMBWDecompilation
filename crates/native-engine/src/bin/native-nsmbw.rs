@@ -4,6 +4,8 @@
 mod actor_audit;
 #[path = "native_nsmbw/authored.rs"]
 mod authored;
+#[path = "native_nsmbw/boss_rush.rs"]
+mod boss_rush;
 #[path = "native_nsmbw/campaign_soak.rs"]
 mod campaign_soak;
 #[path = "native_nsmbw/demo.rs"]
@@ -89,6 +91,7 @@ enum Driver {
     Free,
     Campaign(campaign_soak::Soak),
     Smoke(full_suite::Smoke),
+    Rush(boss_rush::Rush),
 }
 
 impl Driver {
@@ -101,6 +104,7 @@ impl Driver {
         match self {
             Self::Campaign(soak) => (soak.gameplay_ticks, soak.cleared, soak.reloads),
             Self::Smoke(smoke) => (smoke.gameplay_ticks, smoke.cleared, smoke.reloads),
+            Self::Rush(rush) => (rush.gameplay_ticks, usize::from(rush.cleared), 0),
             Self::Free => (
                 engine.session().tick_count().wrapping_sub(tick_start),
                 usize::from(frame.screen == native_ui::screens::Screen::CourseClear),
@@ -111,15 +115,19 @@ impl Driver {
 }
 
 fn boot_run(args: &Options, players: u8) -> Result<(NativeEngine, Driver), Box<dyn Error>> {
-    match args.mode {
+    let (mut engine, driver) = match args.mode {
+        Mode::BossRush => (
+            boss_rush::Rush::boot(args.save_slot, players)?,
+            Driver::Rush(boss_rush::Rush::default()),
+        ),
         Mode::FullSuite => {
             let (engine, smoke) = full_suite::Smoke::boot(args.save_slot, players)?;
-            Ok((engine, Driver::Smoke(smoke)))
+            (engine, Driver::Smoke(smoke))
         }
-        Mode::Campaign => Ok((
+        Mode::Campaign => (
             campaign_soak::Soak::boot(&demo::blank_save(), args.save_slot, players)?,
             Driver::Campaign(campaign_soak::Soak::default()),
-        )),
+        ),
         _ => {
             let engine = match &args.archive {
                 Some(options) => authored::boot(
@@ -133,9 +141,11 @@ fn boot_run(args: &Options, players: u8) -> Result<(NativeEngine, Driver), Box<d
                 )?,
                 None => demo::boot(args.save_slot, players, args.mode == Mode::Boss)?,
             };
-            Ok((engine, Driver::Free))
+            (engine, Driver::Free)
         }
-    }
+    };
+    engine.set_challenges(args.challenges);
+    Ok((engine, driver))
 }
 
 fn advance(
@@ -146,6 +156,7 @@ fn advance(
     match driver {
         Driver::Smoke(smoke) => smoke.tick(engine, inputs),
         Driver::Campaign(soak) => soak.tick(engine, inputs),
+        Driver::Rush(rush) => rush.tick(engine, inputs),
         Driver::Free => Ok(engine.tick(None, inputs)?),
     }
 }
@@ -403,6 +414,7 @@ fn headless(args: &Options) -> Result<String, Box<dyn Error>> {
         Mode::Campaign => "campaign-soak",
         Mode::FullSuite => "full-suite-smoke",
         Mode::Boss => "boss-demo",
+        Mode::BossRush => "boss-rush",
         _ => "headless-demo",
     };
     let screen = frame.screen;

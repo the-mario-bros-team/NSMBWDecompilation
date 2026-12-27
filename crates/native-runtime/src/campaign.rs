@@ -16,6 +16,7 @@ pub struct ProfileBadges {
     pub regular_coins: bool,
     pub bonus_coins: bool,
     pub all_exits: bool,
+    pub shiny: bool,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -223,6 +224,13 @@ impl Campaign {
             regular_coins: rank & Completion::ALL_REGULAR_COINS != 0,
             bonus_coins: rank & Completion::ALL_SPECIAL_COINS != 0,
             all_exits: rank & Completion::ALL_GOALS != 0,
+            shiny: rank.count_ones() == 5
+                && slot.completion.0 & Completion::SUPER_GUIDE_TRIGGERED == 0
+                && self.courses.values().all(|course| {
+                    Self::flags(slot, course.id).0
+                        & (CourseFlags::GUIDE_NORMAL_EXIT | CourseFlags::GUIDE_SECRET_EXIT)
+                        == 0
+                }),
         }
     }
 

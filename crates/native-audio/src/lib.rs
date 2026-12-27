@@ -3,6 +3,7 @@
 //! Native PCM and DSP-ADPCM playback primitives with no guest RAM dependency.
 
 pub mod adpcm;
+pub mod confirmed;
 pub mod mixer;
 pub mod sound_bank;
 pub mod stream;

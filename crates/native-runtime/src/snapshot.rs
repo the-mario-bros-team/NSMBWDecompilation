@@ -25,7 +25,7 @@ use std::{
 };
 
 const MAGIC: &[u8; 4] = b"NRTS";
-const VERSION: u16 = 8;
+const VERSION: u16 = 9;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SnapshotError {
@@ -55,8 +55,10 @@ impl std::error::Error for SnapshotError {}
 impl GameSession {
     pub fn snapshot(&self) -> Vec<u8> {
         let mut output = MAGIC.to_vec();
-        let version = if self.dynamics.enabled() {
+        let version = if self.disconnected != 0 || self.ironman {
             VERSION
+        } else if self.dynamics.enabled() {
+            8
         } else if !self.area_links.is_empty()
             || !self.area_checkpoints.is_empty()
             || !self.audio.origins.is_empty()
@@ -102,6 +104,10 @@ impl GameSession {
         }
         if version >= 8 {
             self.dynamics.write(&mut output);
+        }
+        if version >= 9 {
+            self.disconnected.write(&mut output);
+            self.ironman.write(&mut output);
         }
         output
     }
@@ -149,6 +155,10 @@ impl GameSession {
         }
         if version >= 8 {
             session.dynamics = State::read(&mut input)?;
+        }
+        if version >= 9 {
+            session.disconnected = State::read(&mut input)?;
+            session.ironman = State::read(&mut input)?;
         }
         if !input.0.is_empty() {
             return Err(SnapshotError::TrailingBytes);
@@ -393,7 +403,7 @@ state_fields!(Actor {
 });
 state_enum!(AudioCue {
     0 => Jump, 1 => Coin, 2 => Stomp, 3 => PowerUp, 4 => Checkpoint, 5 => Goal,
-    6 => HurryUp, 7 => AreaChange, 8 => BattleCountdown
+    6 => HurryUp, 7 => AreaChange, 8 => BattleCountdown, 9 => ArenaOpen, 10 => ArenaPhase, 11 => RushClear
 });
 state_enum!(BossKind { 0 => Koopaling, 1 => BowserJr, 2 => Bowser });
 state_enum!(BossState {

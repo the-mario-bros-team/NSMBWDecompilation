@@ -42,7 +42,7 @@ pub struct ArenaEncounter {
 
 impl ArenaEncounter {
     pub fn for_world(world: u8, kind: ArenaKind) -> Option<Self> {
-        (world < 8).then(|| {
+        (world < 8 || (world == 8 && kind == ArenaKind::BridgeKeeper)).then(|| {
             let max_health = (if kind == ArenaKind::BridgeKeeper {
                 4
             } else {

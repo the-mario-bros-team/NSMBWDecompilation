@@ -4,6 +4,7 @@ mod campaign;
 mod collision_window;
 mod course_play;
 mod environment;
+mod rollback;
 mod round19;
 mod snapshot;
 

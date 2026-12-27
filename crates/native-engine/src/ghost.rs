@@ -124,6 +124,9 @@ pub(crate) fn caption(cue: AudioCue) -> SoundCaption {
         AudioCue::Checkpoint => SoundCaption::Checkpoint,
         AudioCue::Goal => SoundCaption::Goal,
         AudioCue::HurryUp | AudioCue::BattleCountdown => SoundCaption::Countdown,
-        AudioCue::AreaChange => SoundCaption::Transition,
+        AudioCue::AreaChange | AudioCue::ArenaOpen | AudioCue::ArenaPhase => {
+            SoundCaption::Transition
+        }
+        AudioCue::RushClear => SoundCaption::Goal,
     }
 }

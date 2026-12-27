@@ -9,6 +9,7 @@ pub use arena::{ArenaSpec, BridgeSpan};
 pub mod rasterizer;
 pub mod replay;
 pub mod retail_bridge;
+pub mod rollback;
 pub use frame::{EngineFrame, FrameDigests};
 
 use game_files::{brlyt::Layout, course::StageFile};
@@ -46,6 +47,14 @@ pub enum Command {
     StartAssist,
     StopAssist,
     TakeOverDemo,
+}
+
+/// Optional rules for an authored run. Ironman shares one life per attempt.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct ChallengeRules {
+    pub low_gravity: bool,
+    pub countdown: bool,
+    pub ironman: bool,
 }
 
 /// Stage authored by the caller. Goal and collectible regions test the
@@ -140,6 +149,8 @@ struct EngineState {
     ghost: Option<Arc<ghost::Ghost>>,
     hud_palette: native_ui::accessibility::HudPalette,
     captions: Option<native_ui::accessibility::CaptionQueue>,
+    challenges: ChallengeRules,
+    rush_round: Option<u8>,
 }
 
 impl EngineState {
@@ -230,6 +241,8 @@ impl NativeEngine {
                 ghost: None,
                 hud_palette: Default::default(),
                 captions: None,
+                challenges: ChallengeRules::default(),
+                rush_round: None,
             },
         })
     }
@@ -388,7 +401,9 @@ impl NativeEngine {
             .courses
             .get(&id)
             .ok_or(EngineError::UnknownCourse(id))?;
-        if id.world >= 8 || !arena_fits(&spec, &course.spec.grid) {
+        if ArenaEncounter::for_world(id.world, spec.kind).is_none()
+            || !arena_fits(&spec, &course.spec.grid)
+        {
             return Err(EngineError::Stage("invalid authored arena"));
         }
         self.state.arenas.insert(id, spec);
@@ -641,7 +656,46 @@ impl NativeEngine {
             clock.leave();
         }
         self.state.hud_palette = previous.state.hud_palette;
+        self.state.challenges = previous.state.challenges;
         self.set_sound_captions(previous.state.captions.is_some());
+    }
+
+    pub fn set_challenges(&mut self, rules: ChallengeRules) {
+        if rules == self.state.challenges {
+            return;
+        }
+        let previous = self.state.challenges;
+        self.state.challenges = rules;
+        if self.state.screen.screen == Screen::Stage {
+            if previous.low_gravity != rules.low_gravity {
+                if let Some(course) = &self.state.active {
+                    let mut environment = course.spec.environment;
+                    if rules.low_gravity {
+                        environment.gravity_scale *= 0.55;
+                    }
+                    self.session.set_environment(environment);
+                }
+            }
+            self.apply_challenges();
+        }
+    }
+
+    fn apply_challenges(&mut self) {
+        if self.state.challenges.countdown {
+            self.session.hud.timer_seconds = self.session.hud.timer_seconds.min(45);
+        }
+        if self.state.challenges.ironman || self.session.ironman_enabled() {
+            self.session
+                .configure_ironman(self.state.challenges.ironman);
+        }
+    }
+
+    pub fn set_boss_rush_round(&mut self, round: u8) -> Result<(), EngineError> {
+        if !(1..=9).contains(&round) {
+            return Err(EngineError::Stage("invalid boss rush round"));
+        }
+        self.state.rush_round = Some(round);
+        Ok(())
     }
 
     pub fn set_hud_palette(&mut self, palette: native_ui::accessibility::HudPalette) {
@@ -1055,7 +1109,11 @@ impl NativeEngine {
             .enter_stage(id, stage, self.state.screen.player_count, mode)
             .map_err(EngineError::Stage)?;
         self.session.set_collision_grid(spec.grid.clone());
-        self.session.set_environment(spec.environment);
+        let mut environment = spec.environment;
+        if self.state.challenges.low_gravity {
+            environment.gravity_scale *= 0.55;
+        }
+        self.session.set_environment(environment);
         if mode == MultiplayerMode::StoryCoop {
             if let Some(rules) = self.state.actor_rules.get(&id) {
                 self.session
@@ -1089,6 +1147,7 @@ impl NativeEngine {
             coins: u16::from(self.session.save_slot().coins[0]),
             ..HudState::default()
         };
+        self.apply_challenges();
         for player in &mut self.session.players {
             player.position = spec.spawn;
         }
@@ -1115,6 +1174,9 @@ impl NativeEngine {
         } else {
             None
         };
+        if self.state.rush_round.is_some() && self.state.arena.is_some() {
+            self.session.audio.emit(AudioCue::ArenaOpen);
+        }
         self.state.active = Some(course);
         if let Some(clock) = &mut self.state.speedrun {
             clock.start(id);
@@ -1166,7 +1228,17 @@ impl NativeEngine {
                 .is_none_or(|p| p.alive && !p.bubble && p.carried_by.is_none())
         });
         if let Some(arena) = &mut self.state.arena {
+            let previous = arena.encounter.phase();
             arena.tick(&mut self.session, inputs, feet, active_players);
+            if self.state.rush_round.is_some()
+                && previous != arena.encounter.phase()
+                && matches!(
+                    arena.encounter.phase(),
+                    ArenaPhase::Exposed | ArenaPhase::Objective
+                )
+            {
+                self.session.audio.emit(AudioCue::ArenaPhase);
+            }
             arena.draw(&mut step.frame);
         }
         let bridge = self
@@ -1231,7 +1303,9 @@ impl NativeEngine {
                         && m.players.iter().filter(|p| p.alive).count() <= 1)
             });
         if !competitive && ended {
-            self.session.game_over();
+            if step.phase != SessionPhase::GameOver {
+                self.session.game_over();
+            }
             self.state.screen.enter(Screen::GameOver);
         } else if !finish_match {
             for (index, player) in self.session.players.iter_mut().enumerate() {
@@ -1283,6 +1357,9 @@ impl NativeEngine {
                         self.session.audio.emit(AudioCue::AreaChange);
                     }
                     step.frame.effects.push(native_runtime::EffectCue::Goal);
+                    if self.state.rush_round == Some(9) {
+                        self.session.audio.emit(AudioCue::RushClear);
+                    }
                     self.state.screen.enter(Screen::CourseClear);
                 }
             }

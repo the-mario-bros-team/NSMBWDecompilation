@@ -24,6 +24,7 @@ pub mod platforms;
 pub mod player;
 pub mod render_list;
 pub mod replay;
+pub mod rollback;
 pub mod save_session;
 pub mod session;
 pub mod snapshot;

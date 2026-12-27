@@ -626,3 +626,36 @@ fn campaign_speedrun_splits_continue_after_loading_the_save() {
     assert!(field(&report, "world_ticks").parse::<u64>().unwrap() > 0);
     assert_eq!(field(&report, "determinism_verified"), "true");
 }
+
+#[test]
+fn boss_rush_clears_all_nine_worlds_with_frame_exact_verification() {
+    let report = stdout(run(&["--boss-rush", "--verify-determinism"]));
+    assert_eq!(field(&report, "mode"), "boss-rush");
+    assert_eq!(field(&report, "cleared_courses"), "9");
+    assert_eq!(field(&report, "determinism_verified"), "true");
+}
+
+#[test]
+fn short_boss_rush_can_export_its_opening_arena_cue() {
+    let scratch = Scratch::new();
+    let wav = scratch.path("rush.wav");
+    let report = stdout(run(&[
+        "--boss-rush",
+        "--ticks",
+        "14",
+        "--out-wav",
+        path(&wav),
+    ]));
+    let data = fs::read(wav).unwrap();
+    assert_eq!(field(&report, "cleared_courses"), "0");
+    assert_eq!(&data[..4], b"RIFF");
+    assert!(data[44..].iter().any(|&byte| byte != 0));
+}
+
+#[test]
+fn challenge_switches_do_not_silently_change_benchmarks() {
+    rejection(
+        &["--benchmark-ticks", "4", "--ironman"],
+        "challenge modifiers require",
+    );
+}

@@ -551,6 +551,81 @@ impl HudRenderer {
         frame
     }
 
+    pub fn rollback_status(delay_ticks: u64, corrections: u64, depth: usize) -> UiText {
+        let mut frame = UiFrame::default();
+        let milliseconds = delay_ticks.saturating_mul(1000) / 60;
+        add_text(
+            &mut frame,
+            "rollback-status",
+            format!("INPUT DELAY {milliseconds} MS  ROLLBACK {corrections} / {depth}F"),
+            Point { x: 16.0, y: 116.0 },
+            [255; 4],
+        );
+        frame.texts.pop().unwrap()
+    }
+
+    pub fn challenge_banner(low_gravity: bool, countdown: bool, ironman: bool) -> UiFrame {
+        let mut frame = UiFrame::default();
+        let rules: Vec<_> = [
+            (low_gravity, "LOW GRAVITY"),
+            (countdown, "TIME ATTACK"),
+            (ironman, "IRONMAN"),
+        ]
+        .into_iter()
+        .filter_map(|(enabled, name)| enabled.then_some(name))
+        .collect();
+        if !rules.is_empty() {
+            add_text(
+                &mut frame,
+                "challenge-rules",
+                rules.join(" / "),
+                Point { x: 16.0, y: 141.0 },
+                [252, 230, 157, 255],
+            );
+        }
+        frame
+    }
+
+    pub fn profile_badges(badges: [bool; 5], shiny: bool) -> UiFrame {
+        let mut frame = UiFrame::default();
+        for (index, (earned, name)) in badges
+            .into_iter()
+            .zip([
+                "FINALE",
+                "COURSE CLEARS",
+                "COURSE COINS",
+                "BONUS COINS",
+                "ALL EXITS",
+            ])
+            .enumerate()
+        {
+            add_text(
+                &mut frame,
+                &format!("profile-badge-{index}"),
+                format!("{} {name}", if earned { "[*]" } else { "[ ]" }),
+                Point {
+                    x: 272.0,
+                    y: 160.0 + 22.0 * index as f32,
+                },
+                if earned {
+                    [255, 224, 123, 255]
+                } else {
+                    [206, 212, 220, 255]
+                },
+            );
+        }
+        if shiny {
+            add_text(
+                &mut frame,
+                "profile-shiny",
+                "SHINY FIVE STARS".into(),
+                Point { x: 272.0, y: 279.0 },
+                [255, 234, 143, 255],
+            );
+        }
+        frame
+    }
+
     pub fn victory_summary(score: u32, medals: u32, rank: Option<u8>) -> UiFrame {
         let mut frame = UiFrame::default();
         let stats = [
@@ -949,5 +1024,38 @@ mod victory_tests {
                 base
             );
         }
+    }
+}
+
+#[cfg(test)]
+mod challenge_tests {
+    use super::*;
+    #[test]
+    fn latency_hud_shows_ticks_as_milliseconds_and_replay_depth() {
+        assert_eq!(
+            HudRenderer::rollback_status(3, 2, 8).text,
+            "INPUT DELAY 50 MS  ROLLBACK 2 / 8F"
+        );
+    }
+    #[test]
+    fn challenge_banner_lists_only_enabled_rules() {
+        let frame = HudRenderer::challenge_banner(true, false, true);
+        assert_eq!(frame.texts[0].text, "LOW GRAVITY / IRONMAN");
+        assert!(HudRenderer::challenge_banner(false, false, false)
+            .texts
+            .is_empty());
+    }
+    #[test]
+    fn five_badges_and_shine_have_independent_labels() {
+        let base = HudRenderer::profile_badges([true; 5], false);
+        let shiny = HudRenderer::profile_badges([true; 5], true);
+        assert_eq!(base.texts.len(), 5);
+        assert_eq!(shiny.texts[5].text, "SHINY FIVE STARS");
+        assert_ne!(base.stable_hash(), shiny.stable_hash());
+    }
+    #[test]
+    fn a_missing_exit_remains_visible_without_color() {
+        let base = HudRenderer::profile_badges([true, true, true, true, false], false);
+        assert_eq!(base.texts[4].text, "[ ] ALL EXITS");
     }
 }

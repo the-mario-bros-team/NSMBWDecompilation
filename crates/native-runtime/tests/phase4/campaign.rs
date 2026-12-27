@@ -195,3 +195,101 @@ fn campaign_rejects_missing_castle_and_incomplete_coin_roster() {
     courses[0].star_coins = 3;
     assert!(Campaign::new(courses).is_err());
 }
+
+fn completed_campaign() -> GameSession {
+    use game_files::save::Save;
+    let campaign = Campaign::new(campaign_courses()).unwrap();
+    let mut save = Save::parse(&valid_save()).unwrap();
+    for course in campaign.courses() {
+        let flags = &mut save.regular[0].courses[usize::from(course.id.world)]
+            [usize::from(course.id.course)];
+        flags.0 = CourseFlags::NORMAL_EXIT
+            | if course.secret_exit {
+                CourseFlags::SECRET_EXIT
+            } else {
+                0
+            };
+        flags.set_star_coins(course.star_coins);
+    }
+    save.regular[0]
+        .worlds
+        .iter_mut()
+        .for_each(|world| world.set_unlocked(true));
+    GameSession::new(&save.to_bytes(), route_graph(), CollisionGrid::default())
+        .unwrap()
+        .with_campaign(campaign)
+}
+
+#[test]
+fn shiny_five_star_profile_survives_native_archive_round_trip() {
+    let session = completed_campaign();
+    assert_eq!(session.completion_rank(), Some(5));
+    assert!(session.profile_badges().unwrap().shiny);
+    let restored = GameSession::new(
+        &session.save_archive_bytes(),
+        route_graph(),
+        CollisionGrid::default(),
+    )
+    .unwrap()
+    .with_campaign(Campaign::new(campaign_courses()).unwrap());
+    assert_eq!(restored.profile_badges(), session.profile_badges());
+}
+
+#[test]
+fn guide_offered_but_not_used_does_not_tarnish_native_stars() {
+    let mut session = completed_campaign();
+    enter(&mut session, course(0, 0), 1);
+    for _ in 0..8 {
+        session.record_death().unwrap();
+    }
+    assert!(session.super_guide_available(course(0, 0)));
+    let archive = session.save_archive_bytes();
+    let restored = GameSession::new(&archive, route_graph(), CollisionGrid::default())
+        .unwrap()
+        .with_campaign(Campaign::new(campaign_courses()).unwrap());
+    assert!(restored.profile_badges().unwrap().shiny);
+    assert!(
+        GameSession::from_snapshot(&session.snapshot())
+            .unwrap()
+            .profile_badges()
+            .unwrap()
+            .shiny
+    );
+}
+
+#[test]
+fn activating_guide_tarnishes_the_profile_even_after_a_manual_takeover() {
+    use native_runtime::course_play::{AssistStep, CourseFeatures};
+    let mut session = completed_campaign();
+    enter(&mut session, course(0, 0), 1);
+    for _ in 0..8 {
+        session.record_death().unwrap();
+    }
+    session
+        .configure_course_features(CourseFeatures {
+            assist: vec![AssistStep {
+                frames: 2,
+                direction: 1,
+                jump: false,
+            }],
+            ..CourseFeatures::default()
+        })
+        .unwrap();
+    session.start_assist().unwrap();
+    assert!(session.stop_assist());
+    let restored = GameSession::from_snapshot(&session.snapshot()).unwrap();
+    assert_eq!(restored.completion_rank(), Some(5));
+    assert!(!restored.profile_badges().unwrap().shiny);
+}
+
+#[test]
+fn legacy_guide_exit_is_conservatively_tarnished_when_importing_raw_save() {
+    use game_files::save::Save;
+    let mut image = Save::parse(&completed_campaign().save_bytes()).unwrap();
+    image.regular[0].courses[0][0].0 |= CourseFlags::GUIDE_NORMAL_EXIT;
+    let restored = GameSession::new(&image.to_bytes(), route_graph(), CollisionGrid::default())
+        .unwrap()
+        .with_campaign(Campaign::new(campaign_courses()).unwrap());
+    assert!(!restored.profile_badges().unwrap().shiny);
+    assert_eq!(restored.completion_rank(), Some(5));
+}

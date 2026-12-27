@@ -51,6 +51,30 @@ pub(crate) fn render(state: &EngineState, session: &GameSession) -> UiFrame {
         frame
             .texts
             .extend(HudRenderer::save_picker(state.screen.save_slot, slots).texts);
+        if let Some(badges) = session.profile_badges_for(usize::from(state.screen.save_slot)) {
+            frame.texts.extend(
+                HudRenderer::profile_badges(
+                    [
+                        badges.finale,
+                        badges.regular_exits,
+                        badges.regular_coins,
+                        badges.bonus_coins,
+                        badges.all_exits,
+                    ],
+                    badges.shiny,
+                )
+                .texts,
+            );
+        }
+    }
+    if matches!(
+        screen,
+        Screen::SaveSelect | Screen::Stage | Screen::PauseMenu
+    ) {
+        let rules = state.challenges;
+        frame.texts.extend(
+            HudRenderer::challenge_banner(rules.low_gravity, rules.countdown, rules.ironman).texts,
+        );
     }
     if matches!(
         screen,
@@ -70,6 +94,10 @@ pub(crate) fn render(state: &EngineState, session: &GameSession) -> UiFrame {
                 ArenaPhase::Objective => "REACH THE BRIDGE SWITCH",
                 ArenaPhase::Cleared => "ARENA CLEAR",
             };
+            let rush = state
+                .rush_round
+                .map(|number| format!("ROUND {number}/9  {label}"));
+            let label = rush.as_deref().unwrap_or(label);
             let (health, max) = round.health();
             let panel = HudRenderer::arena_status(health, max, label);
             frame.quads.extend(panel.quads);
@@ -404,7 +432,11 @@ fn hud_state(state: &EngineState, session: &GameSession) -> HudState {
                 player: mp.id,
                 score: mp.score.saturating_add(u32::from(p.coins) * 100),
                 coins: mp.coins.saturating_add(p.coins),
-                lives: slot.lives.get(usize::from(mp.id)).copied().unwrap_or(0),
+                lives: if session.ironman_enabled() {
+                    session.hud.lives
+                } else {
+                    slot.lives.get(usize::from(mp.id)).copied().unwrap_or(0)
+                },
             })
             .collect();
     }

@@ -12,6 +12,7 @@ native-nsmbw --validate-pack PATH [--tileset SLOT PATH] [--actor-profiles PATH] 
 native-nsmbw --campaign-soak --ticks N
 native-nsmbw --full-suite-smoke [--ticks N] [--out-png PATH] [--out-wav PATH]
 native-nsmbw --boss-demo --ticks N
+native-nsmbw --boss-rush [--ticks N] [--low-gravity] [--time-attack] [--ironman]
 native-nsmbw --benchmark-ticks N [--width W --height H]
 native-nsmbw --benchmark-campaign [--ticks N] [--width W --height H]
 
@@ -30,6 +31,7 @@ Script files also accept whitespace, # comments and repeats such as r*60.
 pub(super) enum Mode {
     Demo,
     Boss,
+    BossRush,
     Archive,
     ActorAudit,
     ValidatePack,
@@ -48,6 +50,7 @@ pub(super) struct Options {
     pub screenshot_tick: Option<usize>,
     pub speedrun: bool,
     pub ghost_replay: Option<PathBuf>,
+    pub challenges: native_engine::ChallengeRules,
     pub hud_palette: HudPalette,
     pub sound_captions: bool,
     pub wav: Option<PathBuf>,
@@ -89,6 +92,7 @@ pub(super) fn parse(mut args: impl Iterator<Item = OsString>) -> Result<Option<O
     let (mut actor_audit, mut actor_rules, mut actor_profiles) = (None, None, None);
     let (mut ppm, mut screenshot_tick, mut ghost_replay, mut palette) = (None, None, None, None);
     let (mut speedrun, mut sound_captions) = (false, false);
+    let mut challenges = native_engine::ChallengeRules::default();
     let (mut record_replay, mut play_replay, mut summary_json) = (None, None, None);
     let (mut verify_determinism, mut archive_requires_goal, mut strict_replay) =
         (false, false, false);
@@ -101,6 +105,10 @@ pub(super) fn parse(mut args: impl Iterator<Item = OsString>) -> Result<Option<O
             "--help" | "-h" => return Ok(None),
             "--headless-demo" => once(&mut mode, Mode::Demo, flag)?,
             "--boss-demo" => once(&mut mode, Mode::Boss, flag)?,
+            "--boss-rush" => once(&mut mode, Mode::BossRush, flag)?,
+            "--low-gravity" => challenges.low_gravity = true,
+            "--time-attack" => challenges.countdown = true,
+            "--ironman" => challenges.ironman = true,
             "--save-slot" => {
                 let n = number(value()?, flag)?;
                 if n > 3 {
@@ -232,6 +240,16 @@ pub(super) fn parse(mut args: impl Iterator<Item = OsString>) -> Result<Option<O
     {
         return Err("actor profiles require an authored archive or actor audit".into());
     }
+    if challenges != native_engine::ChallengeRules::default()
+        && !matches!(
+            mode,
+            Mode::Demo | Mode::Boss | Mode::BossRush | Mode::Archive | Mode::Campaign
+        )
+    {
+        return Err(
+            "challenge modifiers require a playable course, campaign soak, or boss rush".into(),
+        );
+    }
     if mode == Mode::FullSuite {
         if inputs.is_some() || script_path.is_some() {
             return Err("full suite uses its built-in controls or a recorded replay".into());
@@ -308,10 +326,16 @@ pub(super) fn parse(mut args: impl Iterator<Item = OsString>) -> Result<Option<O
         Mode::Boss | Mode::Archive | Mode::Campaign if play_replay.is_none() => {
             Some(demo_ticks.ok_or("headless mode requires --ticks")?)
         }
+        Mode::BossRush if play_replay.is_none() => demo_ticks.or(Some(super::boss_rush::TICKS)),
         Mode::FullSuite if play_replay.is_none() => {
             demo_ticks.or(Some(super::full_suite::DEFAULT_TICKS))
         }
-        Mode::Demo | Mode::Boss | Mode::Archive | Mode::Campaign | Mode::FullSuite => demo_ticks,
+        Mode::Demo
+        | Mode::Boss
+        | Mode::BossRush
+        | Mode::Archive
+        | Mode::Campaign
+        | Mode::FullSuite => demo_ticks,
         Mode::ActorAudit | Mode::ValidatePack => {
             if demo_ticks.is_some()
                 || players.is_some()
@@ -402,6 +426,7 @@ pub(super) fn parse(mut args: impl Iterator<Item = OsString>) -> Result<Option<O
         screenshot_tick,
         speedrun,
         ghost_replay,
+        challenges,
         hud_palette: palette.unwrap_or_default(),
         sound_captions,
         wav,

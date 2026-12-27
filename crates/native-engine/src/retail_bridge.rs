@@ -325,7 +325,7 @@ fn boot_validated_save(
     campaign: Option<Campaign>,
 ) -> Result<NativeEngine, ImportError> {
     let mut engine =
-        NativeEngine::boot(&save.to_bytes(), graph, campaign).map_err(ImportError::File)?;
+        NativeEngine::boot(&save.archive_bytes(), graph, campaign).map_err(ImportError::File)?;
     engine.state.screen.save_slot = save.selected_index() as u8;
     Ok(engine)
 }
