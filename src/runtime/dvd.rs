@@ -25004,9 +25004,9 @@ pub unsafe fn cx_read_uncomp_lrc(state: usize, input: usize, length: u32) -> i32
     // The two model records and the coder triple are stack locals in the
     // export. Every word goes through the big-endian helpers so that the
     // callees see the same bytes the target would.
-    let mut model_a = crate::platform::GuestLocal::new( [0u32; 4]);
-    let mut model_b = crate::platform::GuestLocal::new( [0u32; 4]);
-    let mut coder = crate::platform::GuestLocal::new( [0u32; 3]);
+    let mut model_a = crate::platform::GuestLocal::at_frame_unwritten(0x20, [0u32; 4]);
+    let mut model_b = crate::platform::GuestLocal::at_frame_unwritten(0x10, [0u32; 4]);
+    let mut coder = crate::platform::GuestLocal::at_frame_unwritten(0x30, [0u32; 3]);
     let model_a_ptr = model_a.as_mut_ptr() as usize;
     let model_b_ptr = model_b.as_mut_ptr() as usize;
     let coder_ptr = coder.as_mut_ptr() as usize;
@@ -25015,11 +25015,11 @@ pub unsafe fn cx_read_uncomp_lrc(state: usize, input: usize, length: u32) -> i32
     RcModel801d7760::at(model_a_ptr).set_unk_8(CxUncompContext801d6850::at(state).unk_900c());
     // `9` occupies the first byte of the fourth word, matching the export's
     // `local_34` byte at `model + 0x0C`.
-    platform::write_u32(model_a_ptr + RcModel801d7760::OFFSET_UNK_C, 9 << 24);
+    platform::write_u8(model_a_ptr + RcModel801d7760::OFFSET_UNK_C, 9);
     platform::write_u32(model_b_ptr, freq_b as u32);
     RcModel801d7760::at(model_b_ptr).set_unk_4(cum_b as u32);
     RcModel801d7760::at(model_b_ptr).set_unk_8(CxUncompContext801d6850::at(state).unk_9010());
-    platform::write_u32(model_b_ptr + RcModel801d7760::OFFSET_UNK_C, 12 << 24);
+    platform::write_u8(model_b_ptr + RcModel801d7760::OFFSET_UNK_C, 12);
     platform::write_u32(coder_ptr, CxUncompContext801d6850::at(state).unk_901c());
     RcCoder801d79f0::at(coder_ptr).set_unk_4(CxUncompContext801d6850::at(state).unk_9014());
     RcCoder801d79f0::at(coder_ptr).set_unk_8(CxUncompContext801d6850::at(state).unk_9018());
@@ -25092,7 +25092,10 @@ pub unsafe fn cx_read_uncomp_lrc(state: usize, input: usize, length: u32) -> i32
         src += 1;
         let code = (RcCoder801d79f0::at(coder_ptr).unk_8() << 8) | byte;
         RcCoder801d79f0::at(coder_ptr).set_unk_8(code);
-        platform::write_u8(state + CxUncompContext801d6850::OFFSET_UNK_9025, CxUncompContext801d6850::at(state).unk_9025() - 1);
+        platform::write_u8(
+            state + CxUncompContext801d6850::OFFSET_UNK_9025,
+            CxUncompContext801d6850::at(state).unk_9025() - 1,
+        );
     }
 
     loop {
@@ -25100,7 +25103,7 @@ pub unsafe fn cx_read_uncomp_lrc(state: usize, input: usize, length: u32) -> i32
             break;
         }
         if CxUncompContext801d6850::at(state).unk_9026() == 0 {
-            let mut consumed = crate::platform::GuestLocal::<i32>::new( 0i32);
+            let mut consumed = crate::platform::GuestLocal::<i32>::at_frame_unwritten(0xc, 0i32);
             let symbol = rc_get_data(
                 src,
                 model_a_ptr,
@@ -25112,19 +25115,22 @@ pub unsafe fn cx_read_uncomp_lrc(state: usize, input: usize, length: u32) -> i32
                 let out = platform::read_u32(state) as usize;
                 platform::write_u8(out, symbol as u8);
                 platform::write_u32(state, (out + 1) as u32);
-                platform::write_u32(state + CxUncompContext801d6850::OFFSET_UNK_4, CxUncompContext801d6850::at(state).unk_4() as u32 - 1);
+                platform::write_u32(
+                    state + CxUncompContext801d6850::OFFSET_UNK_4,
+                    CxUncompContext801d6850::at(state).unk_4() as u32 - 1,
+                );
             } else {
                 CxUncompContext801d6850::at(state).set_unk_9026(((symbol & 0xFF) + 3) as u16);
             }
             if *consumed < 0 {
-                CxUncompContext801d6850::at(state).set_unk_9025((-*consumed) as u8);
+                CxUncompContext801d6850::at(state).set_unk_9025(consumed.wrapping_neg() as u8);
                 break;
             }
             src += *consumed as usize;
-            left -= *consumed as u32;
+            left = left.wrapping_sub(*consumed as u32);
         }
         if CxUncompContext801d6850::at(state).unk_9026() != 0 {
-            let mut consumed = crate::platform::GuestLocal::<i32>::new( 0i32);
+            let mut consumed = crate::platform::GuestLocal::<i32>::at_frame_unwritten(8, 0i32);
             let distance = rc_get_data(
                 src,
                 model_b_ptr,
@@ -25146,24 +25152,42 @@ pub unsafe fn cx_read_uncomp_lrc(state: usize, input: usize, length: u32) -> i32
                 let byte = platform::read_u8(out.wrapping_sub(back));
                 platform::write_u8(out, byte);
                 platform::write_u32(state, (out + 1) as u32);
-                platform::write_u32(state + CxUncompContext801d6850::OFFSET_UNK_4, CxUncompContext801d6850::at(state).unk_4() as u32 - 1);
-                platform::write_u16(state + CxUncompContext801d6850::OFFSET_UNK_9026, CxUncompContext801d6850::at(state).unk_9026() - 1);
+                platform::write_u32(
+                    state + CxUncompContext801d6850::OFFSET_UNK_4,
+                    CxUncompContext801d6850::at(state).unk_4() as u32 - 1,
+                );
+                platform::write_u16(
+                    state + CxUncompContext801d6850::OFFSET_UNK_9026,
+                    CxUncompContext801d6850::at(state).unk_9026() - 1,
+                );
             }
             if *consumed < 0 {
-                CxUncompContext801d6850::at(state).set_unk_9025((-*consumed) as u8);
+                CxUncompContext801d6850::at(state).set_unk_9025(consumed.wrapping_neg() as u8);
                 break;
             }
             src += *consumed as usize;
-            left -= *consumed as u32;
+            left = left.wrapping_sub(*consumed as u32);
         }
     }
 
-    platform::write_u32(state + CxUncompContext801d6850::OFFSET_UNK_900C, RcModel801d7760::at(model_a_ptr).unk_8());
+    platform::write_u32(
+        state + CxUncompContext801d6850::OFFSET_UNK_900C,
+        RcModel801d7760::at(model_a_ptr).unk_8(),
+    );
     let result = CxUncompContext801d6850::at(state).unk_4();
-    platform::write_u32(state + CxUncompContext801d6850::OFFSET_UNK_9010, RcModel801d7760::at(model_b_ptr).unk_8());
+    platform::write_u32(
+        state + CxUncompContext801d6850::OFFSET_UNK_9010,
+        RcModel801d7760::at(model_b_ptr).unk_8(),
+    );
     CxUncompContext801d6850::at(state).set_unk_901c(platform::read_u32(coder_ptr));
-    platform::write_u32(state + CxUncompContext801d6850::OFFSET_UNK_9014, RcCoder801d79f0::at(coder_ptr).unk_4());
-    platform::write_u32(state + CxUncompContext801d6850::OFFSET_UNK_9018, RcCoder801d79f0::at(coder_ptr).unk_8());
+    platform::write_u32(
+        state + CxUncompContext801d6850::OFFSET_UNK_9014,
+        RcCoder801d79f0::at(coder_ptr).unk_4(),
+    );
+    platform::write_u32(
+        state + CxUncompContext801d6850::OFFSET_UNK_9018,
+        RcCoder801d79f0::at(coder_ptr).unk_8(),
+    );
     CxUncompContext801d6850::at(state).set_unk_9024(saved_byte);
     CxUncompContext801d6850::at(state).set_unk_9020(saved_word);
 
@@ -31001,7 +31025,7 @@ pub unsafe fn gx_init_gx() {
     };
 
     // observed: `addi r3,r1,0x1C`: the colour word's stack slot, not its value.
-    let color_slot = crate::platform::GuestLocal::new(color);
+    let color_slot = crate::platform::GuestLocal::at_frame(0x1c, color);
     crate::platform::call2(0x801C_5EC0, color_slot.as_ptr() as u32, 0x00FF_FFFF);
 
     // observed: texcoord 0-7 get a type-1 generator whose format is index + 4.
@@ -31028,7 +31052,7 @@ pub unsafe fn gx_init_gx() {
 
     // observed: a twelve-word 3x4 block with `diagonal` on the diagonal and
     // `off_diagonal` everywhere else; the same block is loaded three times.
-    let mut matrix = crate::platform::GuestLocal::new( [off_diagonal.to_bits(); 12]);
+    let mut matrix = crate::platform::GuestLocal::at_frame(0x40, [off_diagonal.to_bits(); 12]);
     matrix[0] = diagonal.to_bits();
     matrix[5] = diagonal.to_bits();
     matrix[10] = diagonal.to_bits();
@@ -31066,21 +31090,24 @@ pub unsafe fn gx_init_gx() {
     // observed: two texture objects (selectors 4 and 5) with the same 7-argument
     // format word and the shared `0x4EE8` image word.
     platform::call7(0x801C_6AF0, 4, 0, 0, 1, 0, 0, 2);
-    let mut texture_selector = crate::platform::GuestLocal::<u32>::new( 0u32);
+    let mut texture_selector = crate::platform::GuestLocal::<u32>::at_frame(0x18, 0u32);
     gx_set_chan_amb_color(4, (texture_selector.as_mut_ptr() as *mut u32) as usize);
-    let mut texture_image = crate::platform::GuestLocal::new( image);
+    let mut texture_image = crate::platform::GuestLocal::at_frame(0x14, image);
     gx_set_chan_mat_color(4, (texture_image.as_mut_ptr() as *mut u32) as usize);
     platform::call7(0x801C_6AF0, 5, 0, 0, 1, 0, 0, 2);
-    let mut texture_selector_hi = crate::platform::GuestLocal::<u32>::new( 0u32);
+    let mut texture_selector_hi = crate::platform::GuestLocal::<u32>::at_frame(0x10, 0u32);
     gx_set_chan_amb_color(5, (texture_selector_hi.as_mut_ptr() as *mut u32) as usize);
-    let mut texture_image_hi = crate::platform::GuestLocal::new( image);
+    let mut texture_image_hi = crate::platform::GuestLocal::at_frame(0xc, image);
     gx_set_chan_mat_color(5, (texture_image_hi.as_mut_ptr() as *mut u32) as usize);
 
     crate::platform::call0(0x801C_76C0);
     crate::platform::call1(0x801C_7710, 0x801C_19F0);
     crate::platform::call1(0x801C_7730, 0x801C_1AE0);
-    let mut object = crate::platform::GuestLocal::new( [0u32; 8]);
-    crate::platform::guest_fn!(0x801C_6D90usize, fn(usize, u32, u32, u32, u32, u32, u32, u32))(
+    let mut object = crate::platform::GuestLocal::at_frame_unwritten(0x20, [0u32; 8]);
+    crate::platform::guest_fn!(
+        0x801C_6D90usize,
+        fn(usize, u32, u32, u32, u32, u32, u32, u32)
+    )(
         object.as_mut_ptr() as usize,
         GX_TEXTURE_FORMAT_TABLE as u32,
         4,
@@ -31125,7 +31152,7 @@ pub unsafe fn gx_init_gx() {
 
     // observed: the fog setup takes four doubles and a pointer to the six-word
     // result block.
-    let mut fog_state = crate::platform::GuestLocal::<u32>::new( 0u32);
+    let mut fog_state = crate::platform::GuestLocal::<u32>::at_frame(8, 0u32);
     call_f64x4(
         0x801C_8920,
         off_diagonal as f64,
@@ -31148,7 +31175,8 @@ pub unsafe fn gx_init_gx() {
     crate::platform::call2(0x801C_8FF0, 1, 1);
     crate::platform::guest_fn!(0x801C_9030usize, fn(u32, u32))(
         GXRenderModeObj::at(mode as usize).unk_18() as u32,
-        (GXRenderModeObj::at(mode as usize).unk_10() as u32 == (GXRenderModeObj::at(mode as usize).unk_8() as u32) << 1) as u32,
+        (GXRenderModeObj::at(mode as usize).unk_10() as u32
+            == (GXRenderModeObj::at(mode as usize).unk_8() as u32) << 1) as u32,
     );
     gx_set_disp_copy_src(0, 0, width as i32, height as i32);
     platform::call2(0x801C_59A0, width as u32, height as u32);
