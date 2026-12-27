@@ -14,8 +14,8 @@
 //! * Text panes draw with fonts the caller supplies: see
 //!   [PictureLayout::append_with_text]. The other draws refuse a visible text
 //!   pane unless [PictureLayout::omit_text] was called.
-//! * Pane flag bit 2 (wide-screen location adjustment) is ignored, so panes
-//!   sit where they do with that adjustment off.
+//! * Pane flag bit 2 (wide-screen location adjustment) scales a pane by
+//!   [PictureLayout::set_location_adjust], off by default.
 //! * Null and bounding panes may have a negative size, which nothing here uses.
 //! * Materials may have several texture maps and coordinates, any texture
 //!   rotation, any direct TEV stages, and the library's default combiners when
@@ -36,7 +36,7 @@ mod animation;
 mod program;
 mod text;
 mod text_draw;
-pub use animation::{AnimationFrame, PictureAnimation};
+pub use animation::{AnimationFrame, GroupClip, PictureAnimation};
 use program::Program;
 pub use text::{parse_text_panes, TextPaneMetadata};
 pub use text_draw::{FontData, FontMetrics, Glyph, TextFont};
@@ -106,6 +106,7 @@ pub enum Error {
     UnsupportedAnimation {
         offset: usize,
     },
+    MissingPaneGroup([u8; animation::PANE_NAME_BYTES]),
     MissingAnimationPane([u8; animation::PANE_NAME_BYTES]),
     AmbiguousAnimationPane([u8; animation::PANE_NAME_BYTES]),
     UnsupportedAnimationPane([u8; animation::PANE_NAME_BYTES]),
@@ -158,9 +159,36 @@ pub(crate) struct BoundTexturePattern {
     images: Vec<TextureBinding>,
 }
 
+#[derive(Clone, Copy)]
 pub(crate) struct PictureFrame<'a> {
     pub(crate) sample: AnimationFrame<'a>,
+    /// The pane group `sample` plays on, or none for the whole layout.
+    pub(crate) group: Option<&'a [u8]>,
+    /// Clips playing at the same time, applied after `sample` in this order.
+    pub(crate) more: &'a [GroupClip<'a>],
     pub(crate) pattern: Option<&'a BoundTexturePattern>,
+}
+
+impl LoadedPictureLayout {
+    /// See [PictureLayout::omit_text].
+    pub fn omit_text(&mut self) {
+        self.layout.omit_text();
+    }
+
+    /// See [PictureLayout::set_location_adjust].
+    pub fn set_location_adjust(&mut self, scale: [f32; 2]) {
+        self.layout.set_location_adjust(scale);
+    }
+}
+
+impl<'a> PictureFrame<'a> {
+    fn clips(&self) -> impl Iterator<Item = GroupClip<'a>> {
+        let first = GroupClip {
+            clip: self.sample,
+            group: self.group,
+        };
+        std::iter::once(first).chain(self.more.iter().copied())
+    }
 }
 
 impl TplMaterials {
@@ -492,6 +520,7 @@ pub struct PictureLayout {
     materials: Vec<Result<ModulateMaterial, Error>>,
     textures: TextureDirectory,
     omit_text: bool,
+    location_adjust: [f32; 2],
     v10: bool,
     /// Materials that only text panes use.
     text_materials: BTreeSet<u16>,
@@ -705,6 +734,7 @@ impl PictureLayout {
             materials,
             textures: textures.unwrap_or_default(),
             omit_text: false,
+            location_adjust: [1.0; 2],
             v10,
             text_materials,
             text_registers,
@@ -739,6 +769,14 @@ impl PictureLayout {
                     .count()
         };
         self.panes.iter().map(pane_users).sum()
+    }
+
+    /// Scales every pane with flag bit 2, on top of its own scale and before its
+    /// rotation, as `nw4r::lyt::DrawInfo`'s location adjustment does. Its
+    /// position stays. On a 16:9 screen the game uses 608/832 across and 1 down,
+    /// which undoes the stretch of its 608 units over the wide picture.
+    pub fn set_location_adjust(&mut self, scale: [f32; 2]) {
+        self.location_adjust = scale;
     }
 
     /// Returns the resolved member names of a top-level pane group in file order.
@@ -938,6 +976,8 @@ impl PictureLayout {
     ) -> Result<(), Error> {
         let animation = animation.map(|sample| PictureFrame {
             sample,
+            group: None,
+            more: &[],
             pattern: None,
         });
         self.append_frame(
@@ -988,17 +1028,14 @@ impl PictureLayout {
         if !(0.0..=1.0).contains(&depth) {
             return Err(Error::InvalidDepth);
         }
-        let sample = animation.as_ref().map(|frame| frame.sample);
-        let samples = sample
-            .map(|sample| sample.animation.sample(sample.frame, &self.panes))
-            .transpose()?;
-        let animated = match sample {
-            Some(sample) => {
-                let pattern = animation.and_then(|frame| frame.pattern);
-                self.animated_materials(sample, pattern, materials)?
-            }
-            None => BTreeMap::new(),
+        let (samples, animated) = match &animation {
+            Some(frame) => (
+                Some(self.sample_panes(frame)?),
+                self.animated_materials(frame, materials)?,
+            ),
+            None => (None, BTreeMap::new()),
         };
+        let sample = animation.as_ref().map(|frame| frame.sample);
         let text_sheets = match fonts {
             Some(fonts) => self
                 .panes
@@ -1023,6 +1060,12 @@ impl PictureLayout {
                 animated_alpha = sample.alpha;
                 animated_colors = sample.corner_colors;
                 sampled_size = sample.size;
+            }
+            if pane.flags & 4 != 0 {
+                for row in &mut local_to_parent {
+                    row[0] *= self.location_adjust[0];
+                    row[1] *= self.location_adjust[1];
+                }
             }
             let on_screen = visible && pane.parent.is_none_or(|parent| shown[parent]);
             shown.push(on_screen);
@@ -1217,19 +1260,70 @@ impl PictureLayout {
             .map_err(Error::Draw)
     }
 
-    /// Applies a clip's material tracks to the materials they name.
+    /// Whether each pane belongs to `group`. All do without one.
+    fn in_group(&self, group: Option<&[u8]>) -> Result<Vec<bool>, Error> {
+        let Some(group) = group else {
+            return Ok(vec![true; self.panes.len()]);
+        };
+        let members = self
+            .group_members(group)
+            .ok_or(Error::MissingPaneGroup(animation::pane_name(group)))?;
+        let named = self.panes.iter().map(|pane| members.contains(&pane.name));
+        Ok(named.collect())
+    }
+
+    /// Samples the pane tracks of all clips, each for the panes of its group.
+    fn sample_panes(&self, frame: &PictureFrame<'_>) -> Result<Vec<animation::PaneSample>, Error> {
+        let mut samples = Vec::new();
+        samples.resize_with(self.panes.len(), animation::PaneSample::default);
+        for GroupClip { clip, group } in frame.clips() {
+            let later = clip.animation.sample(clip.frame, &self.panes)?;
+            let members = self.in_group(group)?;
+            for ((sample, later), member) in samples.iter_mut().zip(later).zip(members) {
+                if member {
+                    sample.apply(later);
+                }
+            }
+        }
+        Ok(samples)
+    }
+
+    /// Applies the clips' material tracks to the materials they name, each for
+    /// the pictures and windows of its group. Only the first clip may have
+    /// texture patterns.
     fn animated_materials(
         &self,
-        sample: AnimationFrame<'_>,
-        pattern: Option<&BoundTexturePattern>,
+        frame: &PictureFrame<'_>,
         materials: &[Material],
     ) -> Result<BTreeMap<u16, AnimatedMaterial>, Error> {
-        if pattern.is_none() && !sample.animation.pattern_names().is_empty() {
-            return Err(Error::UnboundAnimationPattern);
+        let pattern = frame.pattern;
+        let mut samples = Vec::new();
+        for (index, GroupClip { clip, group }) in frame.clips().enumerate() {
+            let bound = index == 0 && pattern.is_some();
+            if !bound && !clip.animation.pattern_names().is_empty() {
+                return Err(Error::UnboundAnimationPattern);
+            }
+            let members = self.in_group(group)?;
+            let used = |material: u16| {
+                let mut panes = self.panes.iter().zip(&members);
+                panes.any(|(pane, &member)| {
+                    member
+                        && pane.picture.as_ref().is_some_and(|picture| {
+                            let frames = picture.window.iter().flat_map(|window| &window.frames);
+                            picture.material == material
+                                || frames.into_iter().any(|frame| frame.material == material)
+                        })
+                })
+            };
+            let found = clip.animation.sample_materials(clip.frame, self)?;
+            samples.extend(found.into_iter().filter(|sample| used(sample.material)));
         }
         let mut animated = BTreeMap::new();
-        for sample in sample.animation.sample_materials(sample.frame, self)? {
+        for sample in samples {
             let (material, recipe) = self.material_for_draw(materials, sample.material)?;
+            if let Some(recipe) = recipe.filter(|_| animated.contains_key(&sample.material)) {
+                return Err(Error::AmbiguousAnimationMaterial(recipe.name));
+            }
             let mut material = *material;
             let words = &mut material.shading.0;
             for (index, color) in sample.colors.iter().enumerate() {
@@ -2162,7 +2256,7 @@ fn parse_pane(
         return Err(malformed);
     }
     let (flags, base_position, alpha) = (body[0], body[1], body[2]);
-    // Bit 2, location adjustment, appears in version 10 and is ignored.
+    // Bit 2, location adjustment, appears in version 10.
     let known_flags = if v10 { 7 } else { 3 };
     if flags & !known_flags != 0 || base_position > 8 {
         return Err(unsupported("pane flags or origin"));
@@ -3456,6 +3550,27 @@ mod tests {
     }
 
     #[test]
+    fn location_adjustment_scales_flagged_panes_and_keeps_their_position() {
+        let positions = |flags: u8, scale_x: f32, adjust: Option<[f32; 2]>| {
+            let mut sections = explicit_material_fixture();
+            // The root pane is turned by 90 degrees and has the picture as a child.
+            sections[3][8] = flags;
+            put_float(&mut sections[3], 60, scale_x);
+            let mut layout = PictureLayout::parse(&version_10(resource(&sections))).unwrap();
+            if let Some(scale) = adjust {
+                layout.set_location_adjust(scale);
+            }
+            let materials = layout.resolve_materials(MATERIAL_RASTER, paper).unwrap();
+            picture_positions(&layout, &materials)
+        };
+        let half = Some([0.5, 1.0]);
+        assert_eq!(positions(7, 1.0, half), positions(3, 0.5, None));
+        assert_eq!(positions(7, 1.0, None), positions(3, 1.0, None));
+        assert_eq!(positions(3, 1.0, half), positions(3, 1.0, None));
+        assert_ne!(positions(7, 1.0, half), positions(3, 1.0, None));
+    }
+
+    #[test]
     fn version_10_material_without_stages_uses_the_default_combiner() {
         let mut sections = explicit_material_fixture();
         let record = &mut sections[2];
@@ -3759,6 +3874,13 @@ mod tests {
         second[12..18].copy_from_slice(b"second");
         second[8 + 85] = 1;
         sections.insert(6, second);
+        sections.extend([
+            group_block(b"RootGroup", &[]),
+            block(b"grs1", &[]),
+            group_block(b"First", &[b"ticket"]),
+            group_block(b"Second", &[b"second"]),
+            block(b"gre1", &[]),
+        ]);
         let layout = PictureLayout::parse(&version_10(resource(&sections))).unwrap();
         let materials = layout
             .resolve_materials(MATERIAL_RASTER, two_sizes)
@@ -3771,16 +3893,21 @@ mod tests {
         let pattern = BoundTexturePattern {
             images: images.to_vec(),
         };
-        let sample = AnimationFrame {
-            animation: &clip,
-            frame: 3.0,
+        let frame = |pattern| PictureFrame {
+            sample: AnimationFrame {
+                animation: &clip,
+                frame: 3.0,
+            },
+            group: None,
+            more: &[],
+            pattern,
         };
         assert!(matches!(
-            layout.animated_materials(sample, None, &materials),
+            layout.animated_materials(&frame(None), &materials),
             Err(Error::UnboundAnimationPattern)
         ));
         let animated = layout
-            .animated_materials(sample, Some(&pattern), &materials)
+            .animated_materials(&frame(Some(&pattern)), &materials)
             .unwrap();
         assert_eq!(animated.len(), 2);
         let words = animated[&0].material.shading.0;
@@ -3799,15 +3926,52 @@ mod tests {
         assert_eq!(words[sh::TEV_COLOR + 6] & 0x7ff, 0x400); // C2 red, clamped
 
         let mut out = Output::default();
-        let frame = PictureFrame {
-            sample,
-            pattern: Some(&pattern),
-        };
+        let frame = frame(Some(&pattern));
         layout
             .append_frame(&mut out, EFB, EFB, &materials, 0.5, Some(frame), None)
             .unwrap();
         assert_eq!(out.vertices.len(), 8);
         assert_ne!(out.vertices[0].tex[1], out.vertices[4].tex[1]);
+
+        // The same tracks in two clips playing together draw the same.
+        let [first, second] =
+            [paper, other].map(|m| PictureAnimation::parse(&material_clip(10, &[m])).unwrap());
+        let playing = |animation, group| GroupClip {
+            clip: AnimationFrame {
+                animation,
+                frame: 3.0,
+            },
+            group,
+        };
+        let together = |group, more: &[GroupClip<'_>]| {
+            let mut out = Output::default();
+            let frame = PictureFrame {
+                sample: playing(&first, None).clip,
+                group,
+                more,
+                pattern: Some(&pattern),
+            };
+            layout
+                .append_frame(&mut out, EFB, EFB, &materials, 0.5, Some(frame), None)
+                .map(|()| out.digest())
+        };
+        let later = playing(&second, None);
+        assert_eq!(together(None, &[later]), Ok(out.digest()));
+        assert_ne!(together(None, &[]), Ok(out.digest()));
+        assert!(matches!(
+            together(None, &[later, later]),
+            Err(Error::AmbiguousAnimationMaterial(_))
+        ));
+        // On the group of its own picture a clip draws the same, on another
+        // group it does nothing.
+        let own = playing(&second, Some(b"Second"));
+        assert_eq!(together(Some(b"First"), &[own]), Ok(out.digest()));
+        let other = playing(&second, Some(b"First"));
+        assert_eq!(together(None, &[other]), together(None, &[]));
+        assert!(matches!(
+            together(Some(b"Third"), &[]),
+            Err(Error::MissingPaneGroup(_))
+        ));
     }
 
     #[test]
@@ -3824,16 +3988,21 @@ mod tests {
         window.extend(0x68u32.to_be_bytes());
         window.extend([0; 4]);
         window.extend(&picture[8 + PANE_BYTES..]);
-        let sample = AnimationFrame {
-            animation: &clip,
-            frame: 0.0,
+        let frame = PictureFrame {
+            sample: AnimationFrame {
+                animation: &clip,
+                frame: 0.0,
+            },
+            group: None,
+            more: &[],
+            pattern: None,
         };
         let animated = |sections: &[Vec<u8>]| {
             let layout = PictureLayout::parse(&version_10(resource(sections))).unwrap();
             let materials = layout
                 .resolve_materials(MATERIAL_RASTER, two_sizes)
                 .unwrap();
-            layout.animated_materials(sample, None, &materials)
+            layout.animated_materials(&frame, &materials)
         };
         sections[5] = block(b"wnd1", &window);
         let words = animated(&sections).unwrap()[&0].material.shading.0;

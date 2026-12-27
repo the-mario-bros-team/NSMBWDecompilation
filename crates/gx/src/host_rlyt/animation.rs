@@ -37,6 +37,15 @@ pub struct AnimationFrame<'a> {
     pub frame: f32,
 }
 
+/// A clip and its frame, playing on one of the layout's pane groups only.
+#[derive(Clone, Copy)]
+pub struct GroupClip<'a> {
+    pub clip: AnimationFrame<'a>,
+    /// A group's name, or none for the whole layout. A version 10 clip may have
+    /// tracks for panes of other groups, left from the timeline it was cut from.
+    pub group: Option<&'a [u8]>,
+}
+
 struct Key<T> {
     frame: f32,
     value: T,
@@ -80,6 +89,31 @@ pub(super) struct PaneSample {
     pub alpha: Option<u8>,
     pub corner_colors: Option<[[Option<u8>; 4]; 4]>,
     pub visible: Option<bool>,
+}
+
+impl PaneSample {
+    /// Lets a later clip change what it has tracks for.
+    pub fn apply(&mut self, later: Self) {
+        fn replace<T>(value: &mut Option<T>, later: Option<T>) {
+            if later.is_some() {
+                *value = later;
+            }
+        }
+        for (value, later) in self.pose.iter_mut().zip(later.pose) {
+            replace(value, later);
+        }
+        for (value, later) in self.size.iter_mut().zip(later.size) {
+            replace(value, later);
+        }
+        replace(&mut self.alpha, later.alpha);
+        if let Some(later) = later.corner_colors {
+            let colors = self.corner_colors.get_or_insert_default();
+            for (value, later) in colors.iter_mut().flatten().zip(later.into_iter().flatten()) {
+                replace(value, later);
+            }
+        }
+        replace(&mut self.visible, later.visible);
+    }
 }
 
 /// The SDK compares the first 16 bytes as a bounded C string for panes.
@@ -848,6 +882,26 @@ fn near_key(frame: f32, key: f32) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_later_clip_replaces_only_what_it_animates() {
+        let mut sample = PaneSample {
+            pose: [Some(1.0), Some(2.0), None, None, None],
+            alpha: Some(9),
+            ..PaneSample::default()
+        };
+        let mut colors = [[None; 4]; 4];
+        colors[2][3] = Some(7);
+        sample.apply(PaneSample {
+            pose: [None, Some(5.0), Some(6.0), None, None],
+            corner_colors: Some(colors),
+            visible: Some(false),
+            ..PaneSample::default()
+        });
+        assert_eq!(sample.pose, [Some(1.0), Some(5.0), Some(6.0), None, None]);
+        assert_eq!((sample.alpha, sample.visible), (Some(9), Some(false)));
+        assert_eq!(sample.corner_colors, Some(colors));
+    }
 
     #[test]
     fn pane_curves_clamp_and_use_the_upcoming_key_tolerance() {

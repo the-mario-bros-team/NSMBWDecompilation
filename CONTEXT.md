@@ -405,6 +405,18 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   (a line can count one more than remains); `0x802AF240` takes `text_position % 3` for both axes, the listing
   `/ 3` for the vertical one (`0x802AF454` to `0x802AF488`). Check: `cargo test -p gx`, and with `NSMBW_EXTRACT` set
   `cargo test -p game-files brfnt -- --include-ignored --nocapture`.
+- **2026-12-26, Claude (mothy):** version 10 layouts compared with the game's own drawing (branch `team/picture`).
+  `crates/vk-render/examples/layout_compare.rs` replays a GX capture (`NSMBW_GX_CAPTURE`) for the game's side, draws
+  the same layout with `gx::host_rlyt`, both offscreen at 640x528, and compares quads and pixels. Text left out on
+  both sides, all pixels are equal in: `wiiStrap_EngUS` (8 frames of its loop, through the fade),
+  `controllerInformation_07` (1 frame, windows) and `sequenceBG_00` (1 frame, 8 clips at once). In `sequenceBG_00`
+  11 of 14 quads have 8x8 placeholder images that the game replaces while it runs; there the host borrowed the
+  game's images (`--borrow`), so only their place, color and state are proven. It took two additions: the location
+  adjustment (pane flag 4, 608/832 across on a 16:9 screen; without it corners are up to 72 px off) and clips
+  playing together, each on its own pane group (`GpuPort::submit_animated_rlyt_clips`). Open: text, the other 76
+  layouts, 4:3, texture patterns, and a default route. Suspect, not fixed: the body of `0x802ABA60`
+  (`src/render/gx_band.rs`) against its listing: the alpha branch on flag 0x02 is the wrong way round, its factor
+  is 1/255 (`0x8042F068`) and not 0.5 (`0x8042F060`), and the saved draw-info bit is 0x40 (`>> 6`, not `>> 5`).
 - **2026-12-26, Claude (mothy):** `gx::host_rlyt` takes layout and animation version 10 (branch `team/rlyt11`).
   On the game files all 79 version 10 layouts parse and resolve their materials (before the second pass: 66 and 41),
   and all 328 animations parse (294) and apply to their layouts at a middle frame. New: `host_rlyt/program.rs`

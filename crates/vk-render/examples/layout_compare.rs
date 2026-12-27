@@ -1,0 +1,481 @@
+//! Compares a layout drawn by `gx::host_rlyt` with the game's own drawing of
+//! it in a GX capture ([`gx::capture`], taken in a `--headless` run). Offscreen.
+//!
+//!   layout_compare <capture> [--field <n>] [--quads <first>:<count>,...] [--out <prefix>]
+//!       lists the field's quads and saves them as <prefix>-game.png
+//!   ... --arc <file.arc> --layout <member> [--clip <member>@<frame>[@<group>]]...
+//!       [--adjust <x scale>] [--borrow]
+//!       also draws the layout, without its text, over the same canvas, prints
+//!       how far corners, texture coordinates, colors, state and pixels are
+//!       apart, and saves <prefix>-host.png and <prefix>-diff.png (differences
+//!       eight times as bright)
+//!
+//! `--quads` picks the layout's quads out of the field: leave out its text and
+//! whatever else is on screen. The game keeps a clip's frame in its
+//! `AnimTransform` (offset 0x10), which the capture's RAM has. `--adjust` is the
+//! location adjustment, by default the one of a 16:9 screen (608/832).
+//! `--borrow` is for a layout with placeholder images that the game replaces
+//! while it runs: a host quad whose image has another size than the game's gets
+//! the game's image, so such a quad proves nothing about its own image.
+//! Captures and pictures hold game data: keep them out of git.
+
+use guest_mem::{Mem, NullMmio};
+use gx::capture::{Capture, Rec};
+use gx::host_rlyt::{AnimationFrame, GroupClip, PictureAnimation};
+use gx::thread::GpuPort;
+use gx::{sh, u8_archive, Cmd, Draw, Gpu, Output, Rect};
+use render::{EfbSnapshot, Options};
+use std::path::Path;
+
+const EFB: [f32; 2] = [640.0, 528.0];
+/// Layout units across and down: every layout here has this canvas.
+const CANVAS: [f32; 2] = [608.0, 456.0];
+
+#[derive(Clone, Copy, Default)]
+struct Corner {
+    /// In EFB pixels.
+    pos: [f32; 2],
+    tex: [[f32; 2]; 8],
+    color: [f32; 4],
+}
+
+/// Corners sorted by position, clipped to the scissor.
+struct Quad {
+    corners: Vec<Corner>,
+    draw: Draw,
+}
+
+/// Makes every quad a draw of its own: the decoder joins draws of one state.
+fn split(out: &mut Output) {
+    let cmds = std::mem::take(&mut out.cmds);
+    for cmd in cmds {
+        if let Cmd::Draw(draw) = cmd {
+            out.cmds.extend((0..draw.count / 6).map(|i| {
+                Cmd::Draw(Draw {
+                    first: draw.first + i * 6,
+                    count: 6,
+                    ..draw
+                })
+            }));
+        }
+    }
+}
+
+fn draws(out: &Output) -> impl Iterator<Item = Draw> + '_ {
+    out.cmds.iter().filter_map(|cmd| match cmd {
+        Cmd::Draw(draw) => Some(*draw),
+        _ => None,
+    })
+}
+
+fn quad(out: &Output, draw: Draw) -> Quad {
+    let mut used = out.indices[draw.first as usize..][..draw.count as usize].to_vec();
+    used.sort_unstable();
+    used.dedup();
+    let corners = used.iter().map(|&index| {
+        let v = &out.vertices[index as usize];
+        let [x, y] = [v.pos[0] / v.pos[3], v.pos[1] / v.pos[3]];
+        Corner {
+            pos: [(x + 1.0) * 0.5 * EFB[0], (1.0 - y) * 0.5 * EFB[1]],
+            tex: v.tex.map(|t| [t[0], t[1]]),
+            color: v.color[0],
+        }
+    });
+    let mut corners: Vec<_> = corners.collect();
+    clip(&mut corners, draw.scissor);
+    corners.sort_by_key(|c| c.pos.map(|v| (v * 16.0).round() as i32));
+    Quad { corners, draw }
+}
+
+/// Cuts a polygon at the scissor's edges. Empty if nothing is left.
+fn clip(corners: &mut Vec<Corner>, scissor: Rect) {
+    let low = [scissor.x, scissor.y].map(|v| v as f32);
+    let high = [scissor.x + scissor.w, scissor.y + scissor.h].map(|v| v as f32);
+    for axis in 0..2 {
+        for (edge, sign) in [(low[axis], 1.0), (high[axis], -1.0)] {
+            let inside = |c: &Corner| (c.pos[axis] - edge) * sign;
+            let mut kept = Vec::new();
+            for (i, a) in corners.iter().enumerate() {
+                let b = &corners[(i + 1) % corners.len()];
+                let (da, db) = (inside(a), inside(b));
+                if da >= 0.0 {
+                    kept.push(*a);
+                }
+                if (da > 0.0 && db < 0.0) || (da < 0.0 && db > 0.0) {
+                    let t = da / (da - db);
+                    let mix = |a: f32, b: f32| a + (b - a) * t;
+                    let mut cut = Corner::default();
+                    cut.pos = std::array::from_fn(|n| mix(a.pos[n], b.pos[n]));
+                    cut.pos[axis] = edge;
+                    cut.color = std::array::from_fn(|n| mix(a.color[n], b.color[n]));
+                    cut.tex = std::array::from_fn(|m| {
+                        std::array::from_fn(|n| mix(a.tex[m][n], b.tex[m][n]))
+                    });
+                    kept.push(cut);
+                }
+            }
+            *corners = kept;
+        }
+    }
+}
+
+/// The captured field's output, from guest registers and RAM.
+fn game_field(path: &str, field: usize) -> Output {
+    let bytes = std::fs::read(path).expect("reading the capture");
+    let cap = Capture::parse(&bytes).expect("parsing the capture");
+    let mut mem = Mem::new(Box::new(NullMmio));
+    for (base, ram) in [(0x8000_0000, &cap.mem1), (0x9000_0000, &cap.mem2)] {
+        if let Some(at) = mem.ram_mut(base, ram.len()) {
+            at.copy_from_slice(ram);
+        }
+    }
+    let mut gpu = Gpu::default();
+    gpu.snap_regs(&mut guest_mem::snap::Snap::loader(cap.regs.clone()));
+    let mut out = Output::default();
+    let mut textures = Vec::new();
+    for recs in &cap.fields[..=field] {
+        // The switch counts from the next field on.
+        gpu.records_next = true;
+        out = gpu.take_output();
+        textures.append(&mut out.new_textures);
+        for rec in recs {
+            match rec {
+                Rec::Data(data) => gpu.feed(data, &mem.view(), &mut Vec::new()),
+                Rec::World(camera) => gpu.set_world(*camera),
+            }
+        }
+    }
+    let mut last = gpu.take_output();
+    textures.append(&mut last.new_textures);
+    drop(out);
+    last.new_textures = textures;
+    last
+}
+
+fn render(out: &Output) -> EfbSnapshot {
+    let mut r = vk_render::Renderer::headless(Options {
+        scale: 1.0,
+        ..Options::default()
+    })
+    .expect("a Vulkan device");
+    r.render(out, &out.vertices, true, 0, 0, 0).unwrap();
+    r.efb_snapshot().unwrap()
+}
+
+fn save(path: &str, rgba: &[u8]) {
+    let opaque: Vec<u8> = rgba
+        .chunks_exact(4)
+        .flat_map(|p| [p[0], p[1], p[2], 255])
+        .collect();
+    render::save_png(Path::new(path), 640, 528, &opaque).unwrap();
+}
+
+/// Largest distances: corners in pixels, coordinates, and colors of 255.
+fn distance(a: &Quad, b: &Quad, texgens: usize) -> Option<[f32; 3]> {
+    if a.corners.len() != b.corners.len() {
+        return None;
+    }
+    let mut worst = [0f32; 3];
+    for (a, b) in a.corners.iter().zip(&b.corners) {
+        let far = |a: &[f32], b: &[f32]| {
+            let far = a.iter().zip(b).map(|(a, b)| (a - b).abs());
+            far.fold(0f32, f32::max)
+        };
+        let tex = [a, b].map(|c| c.tex[..texgens].as_flattened());
+        let found = [
+            far(&a.pos, &b.pos),
+            far(tex[0], tex[1]),
+            far(&a.color, &b.color) * 255.0,
+        ];
+        for (worst, found) in worst.iter_mut().zip(found) {
+            *worst = worst.max(found);
+        }
+    }
+    Some(worst)
+}
+
+/// Words that can change a pixel: the shared stages, used coordinates, and
+/// indirect textures, fog and Z texture only if on. A stage more on one side
+/// shows in `GENMODE`.
+fn state(words: &[u32], stages: usize) -> Vec<u32> {
+    let mut words = words.to_vec();
+    let mode = words[sh::GENMODE];
+    let clear = |words: &mut [u32], range: std::ops::Range<usize>| words[range].fill(0);
+    for stage in stages..16 {
+        clear(&mut words, sh::ENV + stage * 2..sh::ENV + stage * 2 + 2);
+        clear(&mut words, sh::IND_CMD + stage..sh::IND_CMD + stage + 1);
+        // Two stages to a word. A KSEL word also has a swap table row.
+        let half = stage % 2 * 12;
+        words[sh::TREF + stage / 2] &= !(0xfff << half);
+        words[sh::KSEL + stage / 2] &= !(0x3ff << (4 + stage % 2 * 10));
+    }
+    for ksel in &mut words[sh::KSEL..sh::KSEL + 8] {
+        *ksel &= 0xff_ffff;
+    }
+    // PREV: stage 0 reading it would show in the pixels.
+    clear(&mut words, sh::TEV_COLOR..sh::TEV_COLOR + 2);
+    clear(
+        &mut words,
+        sh::SU_SIZE + (mode & 15) as usize..sh::SU_SIZE + 8,
+    );
+    if mode >> 16 & 7 == 0 {
+        clear(&mut words, sh::IND_CMD..sh::IND_MTX + 9);
+    }
+    if words[sh::FOG + 3] >> 21 & 7 == 0 {
+        clear(&mut words, sh::FOG..sh::ZTEX);
+    }
+    if words[sh::ZTEX + 1] >> 2 & 3 == 0 {
+        clear(&mut words, sh::ZTEX..sh::ZTEX + 2);
+    }
+    // When depth is tested, not what is drawn.
+    words[sh::PE_CONTROL] &= !(1 << 6);
+    for sampler in &mut words[sh::SAMPLER..sh::SAMPLER + 8] {
+        if *sampler >> 5 & 3 == 0 {
+            *sampler &= !(1 << 8); // Level of detail without mipmaps.
+        }
+    }
+    // Texture IDs are each decoder's own.
+    clear(&mut words, sh::TEX..sh::TEX + 8);
+    words
+}
+
+/// Gives the host quads the game's images where the sizes differ.
+fn borrow(host: &mut Output, game: &Output, pairs: &[(Draw, Draw)]) {
+    const APART: u32 = 1 << 30;
+    let mut borrowed = 0;
+    for (theirs, ours) in pairs {
+        let from = &game.shadings[theirs.shading as usize].0;
+        let mut shading = host.shadings[ours.shading as usize].clone();
+        if from[sh::TEX_SIZE] == shading.0[sh::TEX_SIZE] {
+            continue;
+        }
+        borrowed += 1;
+        shading.0[sh::TEX] = from[sh::TEX] + APART;
+        for word in [sh::TEX_SIZE, sh::SU_SIZE] {
+            shading.0[word] = from[word];
+        }
+        for cmd in &mut host.cmds {
+            if let Cmd::Draw(draw) = cmd {
+                if draw.first == ours.first {
+                    draw.shading = host.shadings.len() as u32;
+                }
+            }
+        }
+        host.shadings.push(shading);
+    }
+    let images = game.new_textures.iter().cloned();
+    host.new_textures.extend(images.map(|mut image| {
+        image.id += APART;
+        image
+    }));
+    println!("{borrowed} quads borrow the game's image");
+}
+
+fn describe(out: &Output, draw: Draw) -> String {
+    let quad = quad(out, draw);
+    let words = &out.shadings[draw.shading as usize].0;
+    let maps: Vec<_> = (0..8)
+        .filter(|&map| words[sh::TEX + map] != gx::NO_TEXTURE)
+        .map(|map| words[sh::TEX_SIZE + map])
+        .map(|size| format!("{}x{}", size & 0xffff, size >> 16))
+        .collect();
+    let [first, last] = [quad.corners.first(), quad.corners.last()].map(|c| c.map(|c| c.pos));
+    let color = quad
+        .corners
+        .first()
+        .map(|c| c.color.map(|v| (v * 255.0).round()));
+    format!(
+        "{first:.1?} to {last:.1?} maps {maps:?} stages {} color {color:?} {:?}",
+        (words[sh::GENMODE] >> 10 & 15) + 1,
+        draw.raster
+    )
+}
+
+/// Where the game's projection and viewport put the layout canvas.
+fn canvas(out: &Output, draw: Draw) -> Rect {
+    let vertex = out.indices[draw.first as usize];
+    let record = out
+        .records
+        .iter()
+        .find(|r| (r.first..r.first + r.count).contains(&vertex))
+        .expect("the draw's record");
+    let (p, v) = (record.projection, record.viewport);
+    println!("projection {p:?}, viewport {v:?}");
+    let x = |x: f32| (x * p[0] + p[1]) * v[0] + v[3] - 342.0;
+    let y = |y: f32| (y * p[2] + p[3]) * v[1] + v[4] - 342.0;
+    let [w, h] = CANVAS.map(|v| v / 2.0);
+    let edges = [x(-w), y(h), x(w), y(-h)];
+    let [left, top, right, bottom] = edges.map(|v| {
+        assert!((v - v.round()).abs() < 0.01, "canvas edge {v}");
+        v.round() as u32
+    });
+    Rect {
+        x: left,
+        y: top,
+        w: right - left,
+        h: bottom - top,
+    }
+}
+
+fn main() {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let all = |name: &'static str| {
+        let at = args.iter().enumerate().filter(move |(_, arg)| *arg == name);
+        at.map(|(i, _)| args[i + 1].as_str())
+    };
+    let get = |name| all(name).next();
+    let field = get("--field").map_or(0, |n| n.parse().unwrap());
+    let mut game = game_field(args.first().expect("a capture"), field);
+    split(&mut game);
+    let total = game.cmds.len();
+    let wanted: Vec<usize> = match get("--quads") {
+        Some(list) => list
+            .split(',')
+            .flat_map(|range| {
+                let (first, count) = range.split_once(':').expect("<first>:<count>");
+                let first: usize = first.parse().unwrap();
+                first..first + count.parse::<usize>().unwrap()
+            })
+            .collect(),
+        None => (0..total).collect(),
+    };
+    game.cmds = wanted.iter().map(|&i| game.cmds[i]).collect();
+    println!("{total} quads in the field, {} taken", wanted.len());
+    let picture = render(&game).color;
+    if let Some(out) = get("--out") {
+        save(&format!("{out}-game.png"), &picture);
+    }
+    let Some(arc) = get("--arc") else {
+        for (i, draw) in wanted.iter().zip(draws(&game)) {
+            println!("{i:3}: {}", describe(&game, draw));
+        }
+        return;
+    };
+
+    let data = u8_archive::unpack(std::fs::read(arc).expect("the archive"), 64 << 20).unwrap();
+    let archive = u8_archive::Archive::parse(&data).unwrap();
+    let member = get("--layout").expect("--layout");
+    let root = member.split_once("/blyt/").map_or("", |(root, _)| root);
+    let first = draws(&game).next().expect("a quad");
+    let depth = game.vertices[game.indices[first.first as usize] as usize].pos[2];
+    let area = canvas(&game, first);
+    println!(
+        "canvas {area:?}, scissor {:?}, depth {depth}",
+        first.scissor
+    );
+    let clips: Vec<_> = all("--clip")
+        .map(|clip| {
+            let mut parts = clip.split('@');
+            let name = parts.next().unwrap();
+            let frame = parts.next().expect("<member>@<frame>");
+            let animation = PictureAnimation::from_u8(&archive, name.as_bytes()).unwrap();
+            (animation, frame.parse::<f32>().unwrap(), parts.next())
+        })
+        .collect();
+    let playing: Vec<_> = clips
+        .iter()
+        .map(|(animation, frame, group)| GroupClip {
+            clip: AnimationFrame {
+                animation,
+                frame: *frame,
+            },
+            group: group.map(str::as_bytes),
+        })
+        .collect();
+    let mut port = GpuPort::default();
+    let mut layout = port
+        .load_rlyt_layout(&archive, member.as_bytes(), root.as_bytes(), first.raster)
+        .unwrap();
+    layout.omit_text();
+    let adjust = get("--adjust").map_or(608.0 / 832.0, |v| v.parse().unwrap());
+    layout.set_location_adjust([adjust, 1.0]);
+    port.submit_animated_rlyt_clips(&layout, &playing, area, first.scissor, depth)
+        .unwrap();
+    let mut host = port.take_output();
+    split(&mut host);
+
+    // The host leaves out quads beside the picture, the game does not.
+    let seen = |out: &Output| -> Vec<Quad> {
+        let quads = draws(out).map(|draw| quad(out, draw));
+        quads.filter(|quad| quad.corners.len() > 2).collect()
+    };
+    let (theirs, ours) = (seen(&game), seen(&host));
+    let (theirs, ours) = if args.iter().any(|arg| arg == "--borrow") {
+        let pairs: Vec<_> = theirs
+            .iter()
+            .map(|q| q.draw)
+            .zip(ours.iter().map(|q| q.draw))
+            .collect();
+        borrow(&mut host, &game, &pairs);
+        (theirs, seen(&host))
+    } else {
+        (theirs, ours)
+    };
+    println!(
+        "on screen: the game draws {} quads, the host {}",
+        theirs.len(),
+        ours.len()
+    );
+    let mut worst = [0f32; 3];
+    let mut same_state = 0;
+    for (i, (a, b)) in theirs.iter().zip(&ours).enumerate() {
+        let [wa, wb] =
+            [(&game, a), (&host, b)].map(|(out, q)| &out.shadings[q.draw.shading as usize].0);
+        let texgens = (wa[sh::GENMODE] & 15).min(wb[sh::GENMODE] & 15) as usize;
+        let stages = [wa, wb].map(|words| (words[sh::GENMODE] >> 10 & 15) as usize + 1);
+        let shared = stages[0].min(stages[1]);
+        let [wa, wb] = [wa, wb].map(|words| state(words, shared));
+        let mut state: Vec<_> = (0..wa.len())
+            .filter(|&word| wa[word] != wb[word])
+            .map(|word| format!("word {word} {:x}/{:x}", wa[word], wb[word]))
+            .collect();
+        if a.draw.raster != b.draw.raster {
+            state.push(format!("{:?}/{:?}", a.draw.raster, b.draw.raster));
+        }
+        same_state += usize::from(state.is_empty());
+        let Some(found) = distance(a, b, texgens) else {
+            println!("{i:3}: different shape");
+            println!("     game {}", describe(&game, a.draw));
+            println!("     host {}", describe(&host, b.draw));
+            continue;
+        };
+        for (worst, found) in worst.iter_mut().zip(found) {
+            *worst = worst.max(found);
+        }
+        let [pos, tex, color] = found;
+        println!(
+            "{i:3}: corners {pos:.4} px, coordinates {tex:.6}, colors {color:.2}; {}",
+            state.join(", ")
+        );
+    }
+    let [pos, tex, color] = worst;
+    println!("worst: corners {pos:.4} px, coordinates {tex:.6}, colors {color:.2} of 255; same state in {same_state}");
+
+    let ours = render(&host).color;
+    let (mut sum, mut off, mut most, mut drawn) = (0u64, [0usize; 3], 0u8, 0usize);
+    let mut difference = Vec::with_capacity(picture.len());
+    for (p, q) in picture.chunks_exact(4).zip(ours.chunks_exact(4)) {
+        let d = [0, 1, 2].map(|c| p[c].abs_diff(q[c]));
+        let max = *d.iter().max().unwrap();
+        sum += d.iter().map(|&d| u64::from(d).pow(2)).sum::<u64>();
+        drawn += usize::from(p[..3] != [0; 3]);
+        for (count, limit) in off.iter_mut().zip([0, 2, 16]) {
+            *count += usize::from(max > limit);
+        }
+        most = most.max(max);
+        difference.extend(d.map(|d| d.saturating_mul(8)));
+        difference.push(255);
+    }
+    let mean = sum as f64 / (picture.len() / 4 * 3) as f64;
+    println!(
+        "{drawn} pixels not black; different {}, by more than 2 {}, by more than 16 {}; largest {most}; PSNR {:.2} dB",
+        off[0],
+        off[1],
+        off[2],
+        10.0 * (255.0f64.powi(2) / mean).log10()
+    );
+    if let Some(out) = get("--out") {
+        save(&format!("{out}-host.png"), &ours);
+        save(&format!("{out}-diff.png"), &difference);
+    }
+}
