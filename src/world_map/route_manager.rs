@@ -116,7 +116,8 @@ pub unsafe fn d_wm_route_manager_reset_route(param_1: usize) {
 /// high for the arithmetic and clamps; medium for the "damped zoom" role.
 pub unsafe fn wm_effect_motion_step(record: usize) -> bool {
     let route = DWmRouteManager::at(record);
-    let distance = wm_effect_weight(record, record + 0x1C);
+    let distance =
+        crate::game::bases::call_u32x2_f64(0x8010_3D30, record as u32, (record + 0x1C) as u32);
     let limit = route.unk_18();
     let old_position = route.unk_2c();
     if !(((distance - old_position as f64) as f32) > limit) {
@@ -128,8 +129,7 @@ pub unsafe fn wm_effect_motion_step(record: usize) -> bool {
             let counter_signed = counter as i32 as f32;
             let product = counter.wrapping_mul(1u32.wrapping_sub(counter));
             let product_signed = product as i32 as f32;
-            let numerator = (-2.0f32 * limit + 2.0f32 * position * counter_signed)
-                - position;
+            let numerator = (-2.0f32 * limit + 2.0f32 * position * counter_signed) - position;
             route.set_unk_34(numerator / product_signed);
         }
         let moved = route.unk_28() + route.unk_34();
@@ -185,5 +185,5 @@ pub unsafe fn wm_effect_motion_step(record: usize) -> bool {
 /// medium - the second argument is inferred from the only caller.
 pub unsafe fn wm_effect_weight(record: usize, query: usize) -> f64 {
     let route = DWmRouteManager::at(record);
-    d_wm_spline_get_length_to(route.unk_4() as usize, query)
+    crate::game::bases::call_u32x2_f64(0x8010_6C70, route.unk_4() as u32, query as u32)
 }

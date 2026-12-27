@@ -561,7 +561,7 @@ pub unsafe fn da_wm_player_set_player_entry(actor: usize, key: u32, arm: u32, re
         if child == 0 {
             return;
         }
-        if da_wm_sub_player_is_player_type(child, key) != 0 {
+        if abi_call2!(crate::platform::rel(0x8078_1C30), child, key) != 0 {
             break;
         }
         child = RecDaWmPlayerSetPlayerEntryChild::at(child).unk_184() as usize;
@@ -612,7 +612,7 @@ pub unsafe fn da_wm_player_update_sub_player_model(actor: usize, key: u32, model
         if child == 0 {
             return;
         }
-        if da_wm_sub_player_is_player_type(child, key) != 0 {
+        if abi_call2!(crate::platform::rel(0x8078_1C30), child, key) != 0 {
             break;
         }
         child = RecDaWmPlayerUpdateSubPlayerModelChild::at(child).unk_184() as usize;
@@ -673,7 +673,13 @@ pub unsafe fn da_wm_player_update_player_mode(actor: usize) {
         if WmWordCell::at(board + DInfo::OFFSET_UNK_384 + slot * 4).value() == 3 {
             let next = abi_call2!(crate::platform::rel(0x807C_3B60), player, slot as u32);
             let flag = platform::read_u32(TBL_80354E80 + character as usize * 4) & 1;
-            crate::platform::in_frame(crate::platform::rel(0x8079_5850u32), || da_wm_player_update_sub_player_model(actor, character, next, flag));
+            abi_call4!(
+                crate::platform::rel(0x8079_5850),
+                actor,
+                character,
+                next,
+                flag
+            );
         }
     }
 }
@@ -821,7 +827,10 @@ pub unsafe fn da_wm_player_init_camera(actor: usize) {
     let scene = platform::read_u32(0x8042_A18C) as usize;
     let world_scene = SceneA18C::at(scene);
     let layout_index = (world_scene.unk_338c() as u32) as usize;
-    let kind = abi_call1!(D_WM_MAP_MODEL_GET_START_NODE_TYPE, scene + layout_index * 0xBF8 + 0x1A0);
+    let kind = abi_call1!(
+        D_WM_MAP_MODEL_GET_START_NODE_TYPE,
+        scene + layout_index * 0xBF8 + 0x1A0
+    );
     match kind {
         0 => {
             let mut panel = 0u32;
@@ -890,12 +899,13 @@ pub unsafe fn da_wm_player_init_camera(actor: usize) {
     );
     let buffer = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 6]);
     let buffer_ptr = buffer.as_mut_ptr() as u32;
-    crate::platform::in_frame(crate::platform::rel(0x8079_6180u32), || build_route_for_point_pair_80796180(
+    abi_call4!(
+        crate::platform::rel(0x8079_6180),
         actor as u32,
         buffer_ptr,
         name as u32,
-        label,
-    ));
+        label
+    );
     abi_call2!(
         crate::platform::rel(0x80C5_6A10),
         player.unk_29c(),
@@ -907,38 +917,77 @@ pub unsafe fn da_wm_player_init_camera(actor: usize) {
     if panel_state == 0xC || panel_state == 9 {
         let player_count = platform::read_u8(0x8042_A24D);
         if player_count == 5 {
-            crate::platform::in_frame(crate::platform::rel(0x8079_5FE0u32), || build_route_between_points_80795fe0(
+            abi_call4!(
+                crate::platform::rel(0x8079_5FE0),
                 actor as u32,
                 buffer_ptr,
                 player.unk_22c(),
-                platform::read_u32(platform::read_u32(0x8042_9F7C) as usize + 0x48),
-            ));
+                platform::read_u32(platform::read_u32(0x8042_9F7C) as usize + 0x48)
+            );
         } else if player_count == 1 {
             let board = platform::read_u32(0x8042_9F7C) as usize;
             let info = DInfo::at(board);
-            let slot0 = abi_call2!(DA_WM_MAP_GET_INDEX, scene, crate::platform::rel(0x8081_B788u32));
-            let slot1 = abi_call2!(DA_WM_MAP_GET_INDEX, scene, crate::platform::rel(0x8081_B790u32));
-            let slot2 = abi_call2!(DA_WM_MAP_GET_INDEX, scene, crate::platform::rel(0x8081_B798u32));
-            let slot3 = abi_call2!(DA_WM_MAP_GET_INDEX, scene, crate::platform::rel(0x8081_B7A0u32));
+            let slot0 = abi_call2!(
+                DA_WM_MAP_GET_INDEX,
+                scene,
+                crate::platform::rel(0x8081_B788u32)
+            );
+            let slot1 = abi_call2!(
+                DA_WM_MAP_GET_INDEX,
+                scene,
+                crate::platform::rel(0x8081_B790u32)
+            );
+            let slot2 = abi_call2!(
+                DA_WM_MAP_GET_INDEX,
+                scene,
+                crate::platform::rel(0x8081_B798u32)
+            );
+            let slot3 = abi_call2!(
+                DA_WM_MAP_GET_INDEX,
+                scene,
+                crate::platform::rel(0x8081_B7A0u32)
+            );
             let selected = (info.unk_48() as i32);
             let mut label_id = 0xFFFF_FFFF;
             if selected == slot0 as i32 {
-                label_id = abi_call3!(DA_WM_MAP_GET_INDEX, scene, crate::platform::rel(0x8081_B7A8u32), 0xFFFF_FFFF);
+                label_id = abi_call3!(
+                    DA_WM_MAP_GET_INDEX,
+                    scene,
+                    crate::platform::rel(0x8081_B7A8u32),
+                    0xFFFF_FFFF
+                );
             } else if selected == slot1 as i32 {
-                label_id = abi_call3!(DA_WM_MAP_GET_INDEX, scene, crate::platform::rel(0x8081_B7B0u32), 0xFFFF_FFFF);
+                label_id = abi_call3!(
+                    DA_WM_MAP_GET_INDEX,
+                    scene,
+                    crate::platform::rel(0x8081_B7B0u32),
+                    0xFFFF_FFFF
+                );
             } else if selected == slot2 as i32 {
-                label_id = abi_call3!(DA_WM_MAP_GET_INDEX, scene, crate::platform::rel(0x8081_B7B8u32), 0xFFFF_FFFF);
+                label_id = abi_call3!(
+                    DA_WM_MAP_GET_INDEX,
+                    scene,
+                    crate::platform::rel(0x8081_B7B8u32),
+                    0xFFFF_FFFF
+                );
             } else if selected == slot3 as i32 {
-                label_id = abi_call3!(DA_WM_MAP_GET_INDEX, scene, crate::platform::rel(0x8081_B7C0u32), 0xFFFF_FFFF);
+                label_id = abi_call3!(
+                    DA_WM_MAP_GET_INDEX,
+                    scene,
+                    crate::platform::rel(0x8081_B7C0u32),
+                    0xFFFF_FFFF
+                );
             }
-            crate::platform::in_frame(crate::platform::rel(0x8079_5FE0u32), || build_route_between_points_80795fe0(
+            abi_call4!(
+                crate::platform::rel(0x8079_5FE0),
                 actor as u32,
                 buffer_ptr,
                 label_id,
-                selected as u32,
-            ));
+                selected as u32
+            );
         } else {
-            WmPlayerUnk29c::at(player.unk_29c() as usize).set_unk_190(platform::read_u32(crate::platform::rel(0x807D_0160)));
+            WmPlayerUnk29c::at(player.unk_29c() as usize)
+                .set_unk_190(platform::read_u32(crate::platform::rel(0x807D_0160)));
         }
     }
     platform::write_u8(0x8042_A248, 0);
@@ -3361,7 +3410,8 @@ pub unsafe fn update_route_node_flag_8079a930(this: usize, course: u32, mask: u3
     };
     let mut enabled = false;
     if node_on || self_bit {
-        let alternate = crate::platform::in_frame(crate::platform::rel(0x8079_9B00u32), || resolve_neighbour_node_80799b00(this, node as u32, course));
+        let alternate =
+            abi_call3!(crate::platform::rel(0x8079_9B00), this, node as u32, course) as i32;
 
         let position = position_at(if self_bit { 0x68 } else { 0x38 });
         if self_bit {
@@ -3376,13 +3426,24 @@ pub unsafe fn update_route_node_flag_8079a930(this: usize, course: u32, mask: u3
             );
             let again = position_at(0x50);
             let layer = abi_call2!(crate::platform::rel(0x80C5_6B90), ability, mask);
-            abi_call3!(crate::platform::rel(0x80C5_65A0), ability, layer, again.as_ptr() as u32);
+            abi_call3!(
+                crate::platform::rel(0x80C5_65A0),
+                ability,
+                layer,
+                again.as_ptr() as u32
+            );
         } else {
             let layer = abi_call2!(crate::platform::rel(0x80C5_6B90), ability, mask);
-            abi_call3!(crate::platform::rel(0x80C5_65A0), ability, layer, position.as_ptr() as u32);
+            abi_call3!(
+                crate::platform::rel(0x80C5_65A0),
+                ability,
+                layer,
+                position.as_ptr() as u32
+            );
         }
 
-        let mut next = abi_call4!(crate::platform::rel(0x8079_9A50), this, node, node, course) as i32;
+        let mut next =
+            abi_call4!(crate::platform::rel(0x8079_9A50), this, node, node, course) as i32;
         if next >= 0 {
             let mut previous = node;
             let mut to_tail = false;
@@ -3398,7 +3459,13 @@ pub unsafe fn update_route_node_flag_8079a930(this: usize, course: u32, mask: u3
                     to_tail = true;
                     break;
                 }
-                let following = abi_call4!(crate::platform::rel(0x8079_9A50), this, previous, next, course) as i32;
+                let following = abi_call4!(
+                    crate::platform::rel(0x8079_9A50),
+                    this,
+                    previous,
+                    next,
+                    course
+                ) as i32;
                 previous = next;
                 next = following;
                 if next < 0 {
@@ -3422,12 +3489,22 @@ pub unsafe fn update_route_node_flag_8079a930(this: usize, course: u32, mask: u3
         if WmByteCell::at(ability + WmPlayerUnk29c::OFFSET_UNK_27C + layer as usize).value() != 0 {
             let position = position_at(0x20);
             let layer = abi_call2!(crate::platform::rel(0x80C5_6B90), ability, mask);
-            abi_call3!(crate::platform::rel(0x80C5_6600), ability, layer, position.as_ptr() as u32);
+            abi_call3!(
+                crate::platform::rel(0x80C5_6600),
+                ability,
+                layer,
+                position.as_ptr() as u32
+            );
         }
         if self_bit {
             let position = position_at(8);
             let layer = abi_call2!(crate::platform::rel(0x80C5_6B90), ability, mask);
-            abi_call3!(crate::platform::rel(0x80C5_6600), ability, layer, position.as_ptr() as u32);
+            abi_call3!(
+                crate::platform::rel(0x80C5_6600),
+                ability,
+                layer,
+                position.as_ptr() as u32
+            );
         }
         player.set_unk_294(0);
         abi_call3!(crate::platform::rel(0x80C5_61E0), ability, bit, 0u32);
@@ -4149,9 +4226,9 @@ pub unsafe fn move_to_adjacent_node_80799340(this: usize, position: *const [f32;
             // `r4` is dead on entry in both resolvers; the key is `r5`.
             let node = player.unk_22c();
             let hit = if pass == 0 {
-                crate::platform::in_frame(crate::platform::rel(0x8077_2370u32), || test_key_pair_link_80772370(scene, node, slot))
+                abi_call3!(crate::platform::rel(0x8077_2370), scene, node, slot)
             } else {
-                crate::platform::in_frame(crate::platform::rel(0x8077_2280u32), || lookup_record_key_80772280(scene, node, slot))
+                abi_call3!(crate::platform::rel(0x8077_2280), scene, node, slot)
             };
             if hit == 0 {
                 continue;
@@ -4173,12 +4250,16 @@ pub unsafe fn move_to_adjacent_node_80799340(this: usize, position: *const [f32;
 
             // 0x807D00C4 is 1.0f ("still parallel"), 0x807D01C4 is 0.05f.
             let cosine = call_u32_f64(crate::platform::rel(0x8079_B7C0), this as u32) as f32;
-            let deviation = (cosine.abs() - platform::read_f32(crate::platform::rel(0x807D_00C4))).abs();
+            let deviation =
+                (cosine.abs() - platform::read_f32(crate::platform::rel(0x807D_00C4))).abs();
             if platform::read_f32(crate::platform::rel(0x807D_01C4)) < deviation {
                 // `position` is a guest address.
-                body.pos().set_x(RecMoveToAdjacentNodePosition::at(position as usize).unk_0());
-                body.pos().set_y(RecMoveToAdjacentNodePosition::at(position as usize).unk_4());
-                body.pos().set_z(RecMoveToAdjacentNodePosition::at(position as usize).unk_8());
+                body.pos()
+                    .set_x(RecMoveToAdjacentNodePosition::at(position as usize).unk_0());
+                body.pos()
+                    .set_y(RecMoveToAdjacentNodePosition::at(position as usize).unk_4());
+                body.pos()
+                    .set_z(RecMoveToAdjacentNodePosition::at(position as usize).unk_8());
             }
 
             abi_call3!(crate::platform::rel(0x8079_9200), this, new_id, 1);
@@ -4236,20 +4317,15 @@ pub unsafe fn check_proximity_flags_8079bf00(this: usize, node: u32, kind: u32) 
         platform::read_u32(0x8042_A040),
         0xFFFF_FFFF
     );
-    let id = crate::platform::in_frame(crate::platform::rel(0x8079_9B00u32), || resolve_neighbour_node_80799b00(this, node, kind));
+    let id = abi_call3!(crate::platform::rel(0x8079_9B00), this, node, kind) as i32;
 
-    let mut position = crate::platform::GuestLocal::new( [0.0f32; 3]);
-    abi_call3!(
-        0x8010_0200,
-        position.as_mut_ptr() as u32,
-        scene,
-        id
-    );
+    let position = crate::platform::GuestLocal::at_frame_unwritten(0x20, [0.0f32; 3]);
+    abi_call3!(0x8010_0200, position.as_mut_ptr() as u32, scene, id);
     let table = scene + world_scene.unk_338c() as usize * 0x16518 + 0x3394;
 
     // Half 1: layer 0x1000. `countLeadingZeros(v) >> 5` is `v == 0`.
     if abi_call3!(0x800F_57A0, table, id, 0x1000) != 0 {
-        let probe = crate::platform::GuestLocal::new( *position);
+        let probe = crate::platform::GuestLocal::at_frame(0x14, *position);
         if abi_call1!(0x800F_A070, probe.as_ptr() as u32) == 0 {
             player.set_unk_25a(1);
             abi_call3!(crate::platform::rel(0x80C5_61E0), player.unk_29c(), 4, 1);
@@ -4258,7 +4334,7 @@ pub unsafe fn check_proximity_flags_8079bf00(this: usize, node: u32, kind: u32) 
 
     // Half 2: layer 0x2000 (the store follows the sound call here).
     if abi_call3!(0x800F_57A0, table, id, 0x2000) != 0 {
-        let probe = crate::platform::GuestLocal::new( *position);
+        let probe = crate::platform::GuestLocal::at_frame(8, *position);
         if abi_call1!(D_WM_LIB_CHECK_HALF_AREA_Y, probe.as_ptr() as u32) == 0 {
             abi_call3!(crate::platform::rel(0x80C5_61E0), player.unk_29c(), 8, 1);
             player.set_unk_25b(1);
@@ -4788,7 +4864,8 @@ pub unsafe fn set_player_scale_factor_from_route_8079ae00(this: usize, key: u32)
     let mut enabled = false;
 
     if abi_call3!(0x800F_57A0, base, node, 0x100) != 0 {
-        let alternate = crate::platform::in_frame(crate::platform::rel(0x8079_9B00u32), || resolve_neighbour_node_80799b00(this, node as u32, key));
+        let alternate =
+            abi_call3!(crate::platform::rel(0x8079_9B00), this, node as u32, key) as i32;
         let mut next = abi_call4!(crate::platform::rel(0x8079_9A50), this, node, node, key) as i32;
         let mut previous = node as i32;
 
@@ -4806,7 +4883,8 @@ pub unsafe fn set_player_scale_factor_from_route_8079ae00(this: usize, key: u32)
                 if next == alternate {
                     break;
                 }
-                let following = abi_call4!(crate::platform::rel(0x8079_9A50), this, previous, next, key) as i32;
+                let following =
+                    abi_call4!(crate::platform::rel(0x8079_9A50), this, previous, next, key) as i32;
                 previous = next;
                 next = following;
                 if next < 0 {
@@ -4963,9 +5041,16 @@ pub unsafe fn update_node_ability_bit_8079ac60(this: usize, course: u32, mask: u
     let node_on = abi_call3!(0x800F_57A0, route, node, mask) != 0;
     let mut enabled = false;
     if node_on || self_bit {
-        let alternate = crate::platform::in_frame(crate::platform::rel(0x8079_9B00u32), || resolve_neighbour_node_80799b00(this, node as u32, course));
+        let alternate =
+            abi_call3!(crate::platform::rel(0x8079_9B00), this, node as u32, course) as i32;
         let mut previous = node;
-        let mut next = crate::platform::in_frame(crate::platform::rel(0x8079_9A50u32), || find_next_sibling_id_80799a50(this, previous, previous as u32, course));
+        let mut next = abi_call4!(
+            crate::platform::rel(0x8079_9A50),
+            this,
+            previous,
+            previous as u32,
+            course
+        ) as i32;
         while next >= 0 {
             let record = abi_call2!(D_CSV_DATA_GET_POINT_NAME, route, next);
             if abi_call1!(D_WM_LIB_GET_POINT_TYPE_FROM_POINT_NAME, record) != 1 {
@@ -4979,7 +5064,13 @@ pub unsafe fn update_node_ability_bit_8079ac60(this: usize, course: u32, mask: u
             if next == alternate {
                 break;
             }
-            let following = crate::platform::in_frame(crate::platform::rel(0x8079_9A50u32), || find_next_sibling_id_80799a50(this, previous, next as u32, course));
+            let following = abi_call4!(
+                crate::platform::rel(0x8079_9A50),
+                this,
+                previous,
+                next as u32,
+                course
+            ) as i32;
             previous = next;
             next = following;
         }
@@ -5691,20 +5782,26 @@ pub unsafe fn da_wm_player_init_demo(this: usize) {
     match player.unk_27c() as u32 {
         // observed: the two thunks at `0x807968D4` and `0x807969DC` are both a
         // call to `0x80796A10` followed by the tail.
-        0 | 3 | 4 | 9 | 10 => crate::platform::in_frame(crate::platform::rel(0x8079_6A10u32), || leave_flag_state_80796a10(this)),
+        0 | 3 | 4 | 9 | 10 => {
+            abi_call1!(crate::platform::rel(0x8079_6A10), this);
+        }
         1 => {
             // unknown: 0x80796CF0 initialises the pose with a mode argument.
             abi_call2!(crate::platform::rel(0x8079_6CF0), this, 0u32);
-            crate::platform::in_frame(crate::platform::rel(0x8079_9340u32), || move_to_adjacent_node_80799340(this, (this + 0xAC) as *const [f32; 3]));
+            abi_call2!(crate::platform::rel(0x8079_9340), this, this + 0xAC);
             // unknown: 0x8079BE80 takes the object's `+0x23C` slot word.
-            abi_call2!(crate::platform::rel(0x8079_BE80), this, player.unk_23c() as u32);
+            abi_call2!(
+                crate::platform::rel(0x8079_BE80),
+                this,
+                player.unk_23c() as u32
+            );
             // unknown: 0x807970A0 is the per-state tick.
             abi_call1!(crate::platform::rel(0x8079_70A0), this);
 
             // observed: 0x80100200 projects one id of the current scene into a
             // three-float point ([`crate::engine::globals::get_point_pos_80100200`]).
             let scene = platform::read_u32(0x8042_A18C) as usize;
-            let mut point = crate::platform::GuestLocal::new( [0f32; 3]);
+            let point = crate::platform::GuestLocal::at_frame_unwritten(0x28, [0f32; 3]);
             abi_call3!(
                 0x8010_0200,
                 point.as_mut_ptr() as u32,
@@ -5713,8 +5810,9 @@ pub unsafe fn da_wm_player_init_demo(this: usize) {
             );
             // observed: the body copies the three floats into a second stack
             // slot before the second call; the copy has no other reader.
-            let mut copied = crate::platform::GuestLocal::new( [point[0], point[1], point[2]]);
-            let mut out = crate::platform::GuestLocal::new( [0f32; 2]);
+            let copied =
+                crate::platform::GuestLocal::at_frame(0x1C, [point[0], point[1], point[2]]);
+            let out = crate::platform::GuestLocal::at_frame_unwritten(8, [0f32; 2]);
             // unknown: 0x80100DA0 resolves the projected point against the
             // actor; its first two words are the result.
             abi_call3!(
@@ -5725,7 +5823,7 @@ pub unsafe fn da_wm_player_init_demo(this: usize) {
             );
 
             let info = platform::read_u32(0x8042_9C30) as usize;
-    let info_obj = Obj80429C30::at(info);
+            let info_obj = Obj80429C30::at(info);
             info_obj.set_unk_1b4(out[0]);
             info_obj.set_unk_1b8(out[1]);
             info_obj.set_unk_1c2(1);
@@ -5754,8 +5852,12 @@ pub unsafe fn da_wm_player_init_demo(this: usize) {
         }
         5 | 6 | 7 => {
             // unknown: 0x8079B300 writes the three-float pose for the state.
-            let mut pose = crate::platform::GuestLocal::new( [0f32; 3]);
-            abi_call2!(crate::platform::rel(0x8079_B300), pose.as_mut_ptr() as u32, this);
+            let pose = crate::platform::GuestLocal::at_frame_unwritten(0x10, [0f32; 3]);
+            abi_call2!(
+                crate::platform::rel(0x8079_B300),
+                pose.as_mut_ptr() as u32,
+                this
+            );
             body.pos().set_x(pose[0]);
             body.pos().set_y(pose[1]);
             body.pos().set_z(pose[2]);
@@ -5768,7 +5870,8 @@ pub unsafe fn da_wm_player_init_demo(this: usize) {
         0xC => {
             // observed: `+0xB0 -= 0x807D0170 * 0x8031D5A8`, with
             // 0x807D0170 = 0.3.
-            let step = platform::read_f32(crate::platform::rel(0x807D_0170)) * platform::read_f32(0x8031_D5A8);
+            let step = platform::read_f32(crate::platform::rel(0x807D_0170))
+                * platform::read_f32(0x8031_D5A8);
             body.pos().set_y(body.pos().y() - step);
         }
         // observed: case 8 and the default jump straight to the tail.
@@ -6095,7 +6198,12 @@ pub unsafe fn reset_proximity_latches_8079be80(this: usize, kind: u32) {
     abi_call3!(crate::platform::rel(0x80C5_61E0), player.unk_29c(), 8, 0);
     player.set_unk_25c(player.unk_22c());
     player.set_unk_260(kind);
-    crate::platform::in_frame(crate::platform::rel(0x8079_BF00u32), || check_proximity_flags_8079bf00(this, player.unk_22c(), kind));
+    abi_call3!(
+        crate::platform::rel(0x8079_BF00),
+        this,
+        player.unk_22c(),
+        kind
+    );
 }
 
 /// Sets the save mode to `3` and re-selects the current world when needed.
@@ -6952,28 +7060,33 @@ pub unsafe fn da_wm_player_undef_80904810(this: usize) {
 pub unsafe fn resolve_neighbour_node_80799b00(this: usize, node: u32, kind: u32) -> i32 {
     let scene = platform::read_u32(0x8042_A18C) as usize;
 
-    if crate::platform::in_frame(crate::platform::rel(0x8077_2280u32), || lookup_record_key_80772280(scene, node, kind)) == 0 {
+    if abi_call3!(crate::platform::rel(0x8077_2280), scene, node, kind) == 0 {
         return -1;
     }
-    if crate::platform::in_frame(crate::platform::rel(0x8077_2370u32), || test_key_pair_link_80772370(scene, node, kind)) == 0 {
+    if abi_call3!(crate::platform::rel(0x8077_2370), scene, node, kind) == 0 {
         return -1;
     }
 
     let record = abi_call3!(crate::platform::rel(0x8077_2300), scene, node, kind) as usize;
     let mut id = RecResolveNeighbourNodeRecord::at(record).unk_4c();
 
-    if crate::platform::in_frame(crate::platform::rel(0x8077_5150u32), || get_point_field_50_80775150(scene, id)) != 0 && crate::platform::in_frame(crate::platform::rel(0x8079_A4B0u32), || test_record_low_flag_bits_8079a4b0(this, id)) == 0 {
+    if abi_call2!(crate::platform::rel(0x8077_5150), scene, id) != 0
+        && abi_call2!(crate::platform::rel(0x8079_A4B0), this, id) == 0
+    {
         let mut previous = node;
         loop {
             let mut index = 0u32;
             loop {
-                let entry = abi_call3!(crate::platform::rel(0x8077_2300), scene, id, index) as usize;
+                let entry =
+                    abi_call3!(crate::platform::rel(0x8077_2300), scene, id, index) as usize;
                 if entry != 0 {
                     let candidate = RecResolveNeighbourNodeEntry::at(entry).unk_4c();
                     if previous != candidate {
                         previous = id;
                         id = candidate;
-                        if crate::platform::in_frame(crate::platform::rel(0x8077_5150u32), || get_point_field_50_80775150(scene, candidate)) == 0 || crate::platform::in_frame(crate::platform::rel(0x8079_A4B0u32), || test_record_low_flag_bits_8079a4b0(this, candidate)) != 0 {
+                        if abi_call2!(crate::platform::rel(0x8077_5150), scene, candidate) == 0
+                            || abi_call2!(crate::platform::rel(0x8079_A4B0), this, candidate) != 0
+                        {
                             return candidate as i32;
                         }
                         break;

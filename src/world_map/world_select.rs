@@ -1482,7 +1482,7 @@ pub unsafe fn d_world_select_check_island_move(this: usize, index: i32, directio
     } else {
         index.wrapping_sub(1)
     };
-    let mut current = d_world_select_wrap_island(this, step);
+    let mut current = abi_call2!(crate::platform::rel(0x807B_B840), this, step) as i32;
     select.set_unk_284(0);
 
     while WmByteCell::at(this + DWorldSelect::OFFSET_UNK_2A8 + current as usize).value() == 0 {
@@ -1491,7 +1491,7 @@ pub unsafe fn d_world_select_check_island_move(this: usize, index: i32, directio
         } else {
             current.wrapping_sub(1)
         };
-        current = d_world_select_wrap_island(this, next);
+        current = abi_call2!(crate::platform::rel(0x807B_B840), this, next) as i32;
         let steps = select.unk_284().wrapping_add(1);
         select.set_unk_284(steps);
     }
@@ -1504,7 +1504,7 @@ pub unsafe fn d_world_select_check_island_move(this: usize, index: i32, directio
     let steps = select.unk_284().wrapping_add(1);
     select.set_unk_284(steps);
 
-    let truncated = d_world_select_get_island_move_angle(this) as i32;
+    let truncated = call_f32_1(crate::platform::rel(0x807B_B870), this as u32) as i32;
     select.set_unk_2a4(truncated as u16);
     if direction == 0 {
         let signed = select.unk_2a4() as i16 as i32;

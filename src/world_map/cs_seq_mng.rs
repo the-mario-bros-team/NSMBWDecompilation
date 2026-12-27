@@ -711,15 +711,20 @@ pub unsafe fn set_camera_focus_to_named_node_807a7c40(this: usize) {
     let scene = platform::read_u32(0x8042_A18C) as usize;
     let camera = platform::read_u32(0x8042_A284) as usize;
     let wm_camera = DWCamera::at(camera);
-    let mut name = crate::platform::GuestLocal::at_frame_unwritten(8, [0u8; 8]);
-    abi_call3!(SNPRINTF, name.as_mut_ptr() as u32, 8, crate::platform::rel(STR_CAMERAA));
-    name[6] = name[6].wrapping_add(seq.unk_1b8() as i8 as u8);
-    abi_call3!(
-        DA_WM_MAP_GET_NODE_POS,
-        scene,
-        name.as_mut_ptr() as u32,
-        this + 0x1C0
+    let name = crate::platform::GuestLocal::at_frame_unwritten(8, [0u8; 8]);
+    let buffer = name.as_mut_ptr() as usize;
+    // The variadic prologue saves r6, still the high half of the camera global.
+    abi_call4!(
+        SNPRINTF,
+        buffer,
+        8,
+        crate::platform::rel(STR_CAMERAA),
+        0x8043_0000
     );
+    let offset = seq.unk_1b8() as u8;
+    let letter = platform::read_u8(buffer + 6);
+    platform::write_u8(buffer + 6, letter.wrapping_add(offset));
+    abi_call3!(DA_WM_MAP_GET_NODE_POS, scene, buffer, this + 0x1C0);
     wm_camera.set_unk_604((4) as i32);
     wm_camera.set_unk_5f4(((this + 0x1C0) as u32) as i32);
     wm_camera.set_unk_5f0((0) as i32);

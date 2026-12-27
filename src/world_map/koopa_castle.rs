@@ -322,14 +322,14 @@ pub unsafe fn select_door_state_807916c0(this: usize) {
                 (this + 0x1B8) as u32,
             );
             koopa_castle.set_unk_260((9) as i32);
-            crate::platform::in_frame(crate::platform::rel(0x8079_1C60u32), || spawn_actor_at_koopa_node_80791c60(this));
+            abi_call1!(crate::platform::rel(0x8079_1C60), this);
         } else if mode == 6 {
             if platform::call1(0x800F_D880, this as u32) == 0 {
                 koopa_castle.set_unk_260((0xB) as i32);
             } else {
                 koopa_castle.set_unk_260((10) as i32);
             }
-            crate::platform::in_frame(crate::platform::rel(0x8079_1C60u32), || spawn_actor_at_koopa_node_80791c60(this));
+            abi_call1!(crate::platform::rel(0x8079_1C60), this);
         } else if mode == 5 || mode == 7 {
             vmethod1(this + 0x1AC, 0x18, (this + 0x1B8) as u32);
             call_f32_u32(
@@ -338,7 +338,7 @@ pub unsafe fn select_door_state_807916c0(this: usize) {
                 (this + 0x1B8) as u32,
             );
             koopa_castle.set_unk_260((9) as i32);
-            crate::platform::in_frame(crate::platform::rel(0x8079_1C60u32), || spawn_actor_at_koopa_node_80791c60(this));
+            abi_call1!(crate::platform::rel(0x8079_1C60), this);
         } else if (mode == 0 || mode == 8) && platform::call1(0x800F_D880, this as u32) == 0 {
             koopa_castle.set_unk_268(1);
             vmethod1(this + 0x1AC, 0x18, (this + 0x1B8) as u32);
@@ -347,7 +347,7 @@ pub unsafe fn select_door_state_807916c0(this: usize) {
                 koopa_castle.unk_1e0() - platform::read_f32(crate::platform::rel(0x807C_FE80)),
                 (this + 0x1B8) as u32,
             );
-            crate::platform::in_frame(crate::platform::rel(0x8079_1C60u32), || spawn_actor_at_koopa_node_80791c60(this));
+            abi_call1!(crate::platform::rel(0x8079_1C60), this);
         }
     }
     if koopa_castle.unk_260() >= 0 {

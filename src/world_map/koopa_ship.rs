@@ -688,7 +688,7 @@ pub unsafe fn broadcast_to_ship_actors_80770aa0(value: u32) {
     let mut actor = abi_call2!(F_MANAGER_SEARCH_BASE_BY_PROF_NAME, 0x284, 0) as usize;
     while actor != 0 {
         if Rec80770aa0Actor::at(actor).unk_124() != 0 {
-            crate::platform::in_frame(crate::platform::rel(0x8077_09F0u32), || start_handover_effect_807709f0(actor, value as u8));
+            abi_call2!(crate::platform::rel(0x8077_09F0), actor, value);
         }
         actor = abi_call2!(F_MANAGER_SEARCH_BASE_BY_PROF_NAME, 0x284, actor) as usize;
     }
@@ -841,8 +841,16 @@ pub unsafe fn build_ship_route_controller_8076fc60(this: usize) {
         return;
     }
     let world = platform::read_u32(0x8042_A18C) as usize;
-    let routes = abi_call2!(0x8010_0430, world as u32, platform::read_u32(crate::platform::rel(0x8081_6D44usize))) as i32;
-    let stops = abi_call2!(0x8010_0430, world as u32, platform::read_u32(crate::platform::rel(0x8081_6D54usize))) as i32;
+    let routes = abi_call2!(
+        0x8010_0430,
+        world as u32,
+        platform::read_u32(crate::platform::rel(0x8081_6D44usize))
+    ) as i32;
+    let stops = abi_call2!(
+        0x8010_0430,
+        world as u32,
+        platform::read_u32(crate::platform::rel(0x8081_6D54usize))
+    ) as i32;
     koopa_ship.set_unk_470((routes.wrapping_sub(stops).wrapping_add(1)) as u32);
 
     let mut config = crate::platform::GuestLocal::at_frame(8, [0u32; 9]);
@@ -874,7 +882,7 @@ pub unsafe fn build_ship_route_controller_8076fc60(this: usize) {
     };
     platform::write_u32(crate::platform::rel(0x8083_27E4), value);
     abi_call2!(0x8010_3D40, value, config.as_ptr() as u32);
-    crate::platform::in_frame(crate::platform::rel(0x8076_FDA0u32), || append_route_records_to_stops_8076fda0(this));
+    abi_call1!(crate::platform::rel(0x8076_FDA0), this);
 }
 
 /// Rebuilds the `cobKoopaShip` child transform from the scene record's name.
@@ -1173,7 +1181,11 @@ pub unsafe fn build_ship_prop_actor_8076ecf0(this: usize) {
             (part.as_ptr() as *const u32) as u32,
             0,
         );
-        call_f32_u32(BANM_SET_RATE, platform::read_f32(crate::platform::rel(0x807C_F2A8)), record as u32);
+        call_f32_u32(
+            BANM_SET_RATE,
+            platform::read_f32(crate::platform::rel(0x807C_F2A8)),
+            record as u32,
+        );
     }
 
     let model = crate::platform::GuestLocal::at_frame(0x14, model_word);
@@ -1185,9 +1197,12 @@ pub unsafe fn build_ship_prop_actor_8076ecf0(this: usize) {
         koopa_ship.heap_allocator_addr(),
         0,
     );
-    crate::platform::in_frame(crate::platform::rel(0x8076_FC60u32), || build_ship_route_controller_8076fc60(this));
-    crate::platform::in_frame(crate::platform::rel(0x8076_FF80u32), || rebuild_child_transform_from_name_8076ff80(this));
-    abi_call1!(M_HEAP_ALLOCATOR_ADJUST_FRM_HEAP_RESTORE_CURRENT, koopa_ship.heap_allocator_addr());
+    abi_call1!(crate::platform::rel(0x8076_FC60), this);
+    abi_call1!(crate::platform::rel(0x8076_FF80), this);
+    abi_call1!(
+        M_HEAP_ALLOCATOR_ADJUST_FRM_HEAP_RESTORE_CURRENT,
+        koopa_ship.heap_allocator_addr()
+    );
     abi_call5!(
         0x800F_6710,
         this,

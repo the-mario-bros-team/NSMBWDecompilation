@@ -170,10 +170,10 @@ pub unsafe fn run_effect_state_machine_8075c070(this: usize) -> u32 {
             antlion_mng.set_unk_1a4(3);
         }
     } else if state == 3 {
-        crate::platform::in_frame(crate::platform::rel(0x8075_BE90u32), || set_antlion_models_per_occupied_slot_8075be90(this, 0, 1));
+        abi_call3!(crate::platform::rel(0x8075_BE90), this, 0, 1);
         antlion_mng.set_unk_1a4(4);
     } else if state == 4 {
-        crate::platform::in_frame(crate::platform::rel(0x8075_BE90u32), || set_antlion_models_per_occupied_slot_8075be90(this, 0, 1));
+        abi_call3!(crate::platform::rel(0x8075_BE90), this, 0, 1);
         antlion_mng.set_unk_1a4(5);
         antlion_mng.set_unk_1ac(0x14);
     } else if state == 5 {
@@ -248,13 +248,14 @@ pub unsafe fn emit_enemy_pair_entries_8075bd20(this: usize) {
         let out = found.as_mut_ptr() as usize;
         // unknown: 0x8075BB60 fills up to two ids of one class and returns 1
         // when it found the requested count.
-        if crate::platform::in_frame(crate::platform::rel(0x8075_BB60u32), || collect_random_point_ids_8075bb60(
+        if abi_call5!(
+            crate::platform::rel(0x8075_BB60),
             this,
             out,
             2u32,
             ids[pass],
-            platform::read_u8(crate::platform::rel(0x8081_4560)) as u32,
-        )) == 0
+            platform::read_u8(crate::platform::rel(0x8081_4560)) as u32
+        ) == 0
         {
             continue;
         }
@@ -271,7 +272,11 @@ pub unsafe fn emit_enemy_pair_entries_8075bd20(this: usize) {
             // unknown: 0x800F56B0 resolves the current element of the actor
             // table; its `+3` byte is a decimal digit.
             // observed: r4 = the slot's id (`lwz r4,0(r26)`), the element index.
-            let entry = abi_call2!(D_CSV_DATA_GET_POINT_NAME, scene + (world_scene.unk_338c() as u32) as usize * 0x16518 + 0x3394, id);
+            let entry = abi_call2!(
+                D_CSV_DATA_GET_POINT_NAME,
+                scene + (world_scene.unk_338c() as u32) as usize * 0x16518 + 0x3394,
+                id
+            );
             let digit = Rec8075bd20Entry::at(entry as usize).unk_3() as i8;
 
             // observed: `bl 0x800BBBD0` (dInfo_c::SetMapEnemyInfo).
@@ -294,7 +299,7 @@ pub unsafe fn emit_enemy_pair_entries_8075bd20(this: usize) {
 
             // observed: 0x80100200 projects one id into a three-float point
             // ([`crate::engine::globals::get_point_pos_80100200`]).
-            let mut point = crate::platform::GuestLocal::new( [0u32; 3]);
+            let mut point = crate::platform::GuestLocal::new([0u32; 3]);
             abi_call3!(0x8010_0200, point.as_mut_ptr() as u32, scene, id);
             // observed: the body copies the three words to a second stack slot
             // before the cue; the copy has no other reader.
