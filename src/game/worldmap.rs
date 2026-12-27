@@ -14434,9 +14434,9 @@ pub(crate) const A232_EVENT_80376B08: usize = 0x8037_6B08;
 /// free of four global slots at `0x80354E20` and answers `0` when the table is
 /// full (or the pointer is null); that case returns `2` immediately. Otherwise
 /// it clears the list at `+0x14D4` (passing the low nibble of the actor word
-/// `+0x04` as the second argument), seeds the two move limits `+0x320 = 20.0`
-/// and `+0x324 = 31.0`, with `+0x318`/`+0x31C = 32.0`, writes `-4.0` to
-/// `+0x1030`, `0.0` to `+0xD0`/`+0xD8` and `-2.0` to `+0xD4`, and binds the
+/// `+0x04` as the second argument), seeds the two move limits `+0x320 = 0.0`
+/// and `+0x324 = 20.0`, with `+0x318`/`+0x31C = 32.0`, writes `31.0` to
+/// `+0x1030`, `0.0` to `+0xD0`/`+0xD8` and `15.5` to `+0xD4`, and binds the
 /// animation layout at `+0x1EC` to `this` plus the three static parameter blocks
 /// [`A232_REC_802F5838`], [`A232_REC_802F5848`], [`A232_REC_802F5858`].
 ///
@@ -14489,13 +14489,15 @@ pub unsafe fn wm_player_enter(this: usize) -> u32 {
     // observed: `0x800D6DF0` gets the low nibble of the actor word in `r4` and
     // `r5` = `r6` = 0 (its tail `0x800D5580` reads all three).
     let lanes = RecWmPlayerEnterThis::at(this).unk_4() & 0xF;
-    RecWmPlayerEnterThis::at(this).set_unk_320(read_f32(R2_5664_TWENTY));
-    RecWmPlayerEnterThis::at(this).set_unk_324(read_f32(A232_SDA2_565C_31));
+    // observed: `lfs f2,-0x5668(r2)` (0.0) -> `+0x320` at 0x8014B6C0, `lfs f1,-0x5664(r2)` (20.0) -> `+0x324` at 0x8014B6C8.
+    RecWmPlayerEnterThis::at(this).set_unk_320(read_f32(R2_5668_ZERO));
+    RecWmPlayerEnterThis::at(this).set_unk_324(read_f32(R2_5664_TWENTY));
     RecWmPlayerEnterThis::at(this).set_unk_318(read_f32(A232_SDA2_5660_32));
     RecWmPlayerEnterThis::at(this).set_unk_31c(read_f32(A232_SDA2_5660_32));
     let _ = platform::call4(A232_FN_800D6DF0, (this + 0x14D4) as u32, lanes, 0, 0);
 
-    let fall_step = read_f32(A232_SDA2_5654_NEG4);
+    // observed: `lfs f2,-0x565C(r2)` (31.0) at 0x8014B6D8, `lfs f1,-0x5658(r2)` (0.5), `fmuls f1,f2,f1` at 0x8014B6F0.
+    let fall_step = read_f32(A232_SDA2_565C_31);
     let half = read_f32(R2_5658_HALF);
     RecWmPlayerEnterThis::at(this).set_unk_1030(fall_step);
     RecWmPlayerEnterThis::at(this).set_unk_d0(read_f32(R2_5668_ZERO));
