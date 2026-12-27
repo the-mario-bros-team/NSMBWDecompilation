@@ -382,9 +382,11 @@ pub unsafe fn para_bomb_update_model_and_deployed_chute_matrix_80adc440(this: us
     // the three angle halves `r1+0x10`, `+0xC` and `+0x8`.
     let position = crate::platform::GuestLocal::at_frame_unwritten(0x14, [0f32; 3]);
     let position_ptr = position.as_mut_ptr() as usize;
-    platform::in_frame(rel(0x80AD_C570u32), || {
-        para_bomb_copy_root_parachute_pos_80adc570(position_ptr, this)
-    });
+    crate::platform::call2(
+        crate::platform::rel(0x80AD_C570usize),
+        position_ptr as u32,
+        this as u32,
+    );
 
     let matrix = crate::platform::GuestLocal::at_frame_unwritten(0x20, [0u8; 0x30]);
     call4_f64x3(

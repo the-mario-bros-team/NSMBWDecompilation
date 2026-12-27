@@ -55,13 +55,14 @@ use crate::game::layouts::{DaEnSuperBigPile, SuperBigPileNode};
 /// to the neighbouring bodies and the literal `li r3,1` are all explicit.
 pub unsafe fn da_en_super_big_pile_execute(this: usize) -> u32 {
     let query = vtable_method(this, 0x60, 0x2E0);
-    crate::game::layouts::DaEnSuperBigPile::at(this as usize).set_unk_694(platform::call1(query, p32(this)));
+    crate::game::layouts::DaEnSuperBigPile::at(this as usize)
+        .set_unk_694(platform::call1(query, p32(this)));
 
     let reset = vtable_method(this + 0x394, 0x00, 0x10);
     platform::call1(reset, p32(this + crate::enemies::common_ag::STATE_MGR));
 
-    platform::in_frame(0x8003_CF40u32, || da_en_super_big_pile_rolling(this));
-    platform::in_frame(0x8003_CE20u32, || da_en_super_big_pile_calc_mdl(this));
+    crate::platform::call1(0x8003_CF40usize, this as u32);
+    crate::platform::call1(0x8003_CE20usize, this as u32);
 
     let dispatch = vtable_method(this, 0x60, 0x2CC);
     platform::call1(dispatch, p32(this));

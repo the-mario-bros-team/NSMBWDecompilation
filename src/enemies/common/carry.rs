@@ -163,25 +163,17 @@ pub unsafe fn s_f_state_virtual_id_da_en_carry_destruct(this: usize, flag: i32) 
 /// probe call carries the child in `r3` when the slot is entered, so the child
 /// is forwarded here.
 pub unsafe fn s_f_state_virtual_id_da_en_carry_super_id(this: usize) -> usize {
-    let mut object = this;
-    let mut probes = 4;
-    while probes != 0 {
-        let child = platform::read_u32(object + 0x30) as usize;
-        let test = vtable_method(object, 0x30, 0xC);
-        if platform::call1(test, p32(child)) != 0 {
-            return object;
+    let mut current = this;
+    for _ in 0..5 {
+        let child = platform::read_u32(current + 0x30);
+        let vtable = platform::read_u32(child as usize);
+        let test = platform::read_u32(vtable.wrapping_add(0xc) as usize);
+        if platform::call1(test as usize, child) != 0 {
+            return current;
         }
-        object = child;
-        probes -= 1;
+        current = platform::read_u32(current + 0x30) as usize;
     }
-
-    // Fifth probe; on failure the recursion head is the fifth child itself.
-    let child = platform::read_u32(object + 0x30) as usize;
-    let test = vtable_method(object, 0x30, 0xC);
-    if platform::call1(test, p32(child)) != 0 {
-        return object;
-    }
-    platform::in_frame(0x8002_70F0u32, || s_f_state_virtual_id_da_en_carry_super_id(child))
+    platform::call1(0x8002_70F0, current as u32) as usize
 }
 
 /// Compares a name against the current name of an object.

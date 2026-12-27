@@ -1370,13 +1370,10 @@ pub unsafe fn dispatch_boss_phase_80c21fe0(actor: usize) -> u32 {
             0x14,
             (actor + DaEnBossKoopa::OFFSET_UNK_67C) as u32,
         );
-        platform::in_frame(crate::platform::rel(0x80C2_2CA0u32), || {
-            run_spawn_trail_manager_80c22ca0(actor)
-        });
+        crate::platform::call1(crate::platform::rel(0x80C2_2CA0usize), actor as u32);
 
-        let target = platform::in_frame(crate::platform::rel(0x80C2_3CD0u32), || {
-            select_player_max_x_offset_80c23cd0(actor)
-        }) as usize;
+        let target =
+            crate::platform::call1(crate::platform::rel(0x80C2_3CD0usize), actor as u32) as usize;
         if target != 0 {
             let slot = DaEnBossKoopa::at(actor).slot_index() as usize * 4;
             let mut limit = platform::read_f32(actor + slot + 0x758);
@@ -1409,9 +1406,7 @@ pub unsafe fn dispatch_boss_phase_80c21fe0(actor: usize) -> u32 {
 
     vcall1(actor + DaEnBossKoopa::OFFSET_VPTR, 0x390, actor as u32);
     crate::platform::call1(crate::platform::rel(0x80C2_3680usize), actor as u32);
-    platform::in_frame(crate::platform::rel(0x80C2_39C0u32), || {
-        step_secondary_aim_heading_80c239c0(actor)
-    });
+    crate::platform::call1(crate::platform::rel(0x80C2_39C0usize), actor as u32);
 
     DaEnBossKoopa::at(actor)
         .set_frame_timer(((DaEnBossKoopa::at(actor).frame_timer() as u32) + 1) as i32);

@@ -16210,7 +16210,7 @@ pub unsafe fn destroy_kuribo_big_actor_80034d40(this: usize, flag: i32) -> usize
 /// high - both calls and their order are literal.
 pub unsafe fn da_en_lkuribo_base_final_update(this: usize) {
     crate::platform::call1(0x8003_34F0, this as u32);
-    crate::platform::in_frame(0x8003_3650, || da_en_lkuribo_base_calc_jnt(this));
+    crate::platform::call1(0x8003_3650, this as u32);
 }
 
 /// Gates the contact state on the side byte and the contact height.

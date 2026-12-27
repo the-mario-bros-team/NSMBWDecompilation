@@ -211,10 +211,14 @@ pub unsafe fn da_enemy_ice_break_effect() {}
 /// # Confidence
 /// high - the four calls and the slot offset are literal.
 pub unsafe fn da_enemy_ice_execute_state_freeze(object: usize) {
-    platform::call0(FUN_801151F0);
+    platform::call1(FUN_801151F0, object as u32);
     let sub = object + 0x434;
-    vcall1(sub, 0x14, sub as u32);
-    platform::in_frame(0x8011_4FC0u32, || da_enemy_ice_update_pos(object));
+    let vtable = platform::read_u32(sub);
+    platform::call1(
+        platform::read_u32(vtable.wrapping_add(0x14) as usize) as usize,
+        sub as u32,
+    );
+    platform::call1(0x8011_4FC0, object as u32);
     platform::call1(FUN_8007FDA0, (object + 0x460) as u32);
 }
 

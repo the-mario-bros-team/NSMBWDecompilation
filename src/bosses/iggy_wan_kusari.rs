@@ -606,7 +606,7 @@ pub unsafe fn d_iggy_wan_kusari_remove(this: usize) {
 /// high - the subtraction, the word-to-float idiom and the single multiply are
 /// literal; Ghidra prints the `f1` result as `double`.
 pub unsafe fn d_iggy_wan_kusari_get_length(this: usize) -> f32 {
-    let count = ((DIggyWanKusari::at(this).node_count() as i32) as u32).wrapping_sub(2);
+    let count = (DIggyWanKusari::at(this).node_count() as i32).wrapping_sub(2);
     count as f32 * read_f32(W94_F_STEP_SCALE)
 }
 
@@ -698,13 +698,19 @@ pub unsafe fn d_iggy_wan_kusari_make_kusari(this: usize) {
 /// `r2-0x69F4` word, as the export shows.
 pub unsafe fn d_iggy_wan_kusari_calc_tight_rate(this: usize) -> f32 {
     let source = DIggyWanKusari::at(this).source_actor() as usize;
-    let mut vector = crate::platform::GuestLocal::new( [
-        RecDIggyWanKusariSourceActor::at(source).unk_638() - RecDIggyWanKusariSourceActor::at(source).unk_62c(),
-        RecDIggyWanKusariSourceActor::at(source).unk_63c() - RecDIggyWanKusariSourceActor::at(source).unk_630(),
-        read_f32(W100_F_69F4),
-    ]);
+    let mut vector = crate::platform::GuestLocal::at_frame(
+        8,
+        [
+            RecDIggyWanKusariSourceActor::at(source).unk_638()
+                - RecDIggyWanKusariSourceActor::at(source).unk_62c(),
+            RecDIggyWanKusariSourceActor::at(source).unk_63c()
+                - RecDIggyWanKusariSourceActor::at(source).unk_630(),
+            read_f32(W100_F_69F4),
+        ],
+    );
     let length = call1_f32(W88_VEC_LENGTH, vector.as_mut_ptr() as u32);
-    let ratio = length / d_iggy_wan_kusari_get_length(this) + read_f32(W100_F_69F8);
+    let ratio = length / crate::platform::guest_fn!(0x800B_9570usize, fn(usize) -> f32)(this)
+        + read_f32(W100_F_69F8);
     let ceiling = read_f32(W100_F_69E8);
     if ceiling < ratio {
         ceiling
@@ -761,10 +767,9 @@ pub unsafe fn d_iggy_wan_kusari_release(this: usize) {
     let mut source_z = RecDIggyWanKusariSourceActor::at(source_record).unk_640();
     let pull = read_f32(W100_F_69C8);
     let target = read_f32(W100_F_69B8);
-    let count = DIggyWanKusari::at(this).node_count() as i32;
     let mut node = DIggyWanKusari::at(this).head_node() as usize;
     let mut index = 0;
-    while index < count {
+    while index < DIggyWanKusari::at(this).node_count() as i32 {
         let x1 = DIggyWanKusariPiece::at(node).start_x();
         let y1 = DIggyWanKusariPiece::at(node).start_y();
         let z1 = DIggyWanKusariPiece::at(node).start_z();
@@ -774,7 +779,10 @@ pub unsafe fn d_iggy_wan_kusari_release(this: usize) {
         let ex = x2 + pull * (source_x - x1);
         let ey = y2 + pull * (source_y - y1);
         let ez = z2 + pull * (source_z - z1);
-        let mut delta = crate::platform::GuestLocal::new( [ex - source_x, ey - source_y, ez - source_z]);
+        let mut delta = crate::platform::GuestLocal::at_frame(
+            0x74,
+            [ex - source_x, ey - source_y, ez - source_z],
+        );
         let length = call1_f32(W88_VEC_LENGTH, delta.as_mut_ptr() as u32);
         let scale = target / length;
         DIggyWanKusariPiece::at(node).set_start_x(source_x);
@@ -783,7 +791,7 @@ pub unsafe fn d_iggy_wan_kusari_release(this: usize) {
         DIggyWanKusariPiece::at(node).set_end_x(source_x + delta[0] * scale);
         DIggyWanKusariPiece::at(node).set_end_y(source_y + delta[1] * scale);
         DIggyWanKusariPiece::at(node).set_end_z(source_z + delta[2] * scale);
-        platform::in_frame(0x800B_AE60u32, || d_iggy_wan_kusari_piece_calc_pos_angle(node));
+        crate::platform::call1(0x800B_AE60usize, node as u32);
         source_x = source_x + delta[0] * scale;
         source_y = source_y + delta[1] * scale;
         source_z = source_z + delta[2] * scale;
@@ -839,14 +847,21 @@ pub unsafe fn d_iggy_wan_kusari_release(this: usize) {
 /// reproduced, and the five `r2` constants are read by address.
 pub unsafe fn d_iggy_wan_kusari_normal(this: usize) {
     let source = DIggyWanKusari::at(this).source_actor() as usize;
+    let clamp_y =
+        (read_f32(W110_F_69D4) + RecDIggyWanKusariSourceActor::at(source).unk_78c()) as f64;
+    let anchor_x = RecDIggyWanKusariSourceActor::at(source).unk_62c();
+    let anchor_y = RecDIggyWanKusariSourceActor::at(source).unk_630();
+    let anchor_z = read_f32(W110_F_69E0);
+    let mut start_x = RecDIggyWanKusariSourceActor::at(source).unk_638();
+    let mut start_y = RecDIggyWanKusariSourceActor::at(source).unk_63c();
+    let mut start_z = RecDIggyWanKusariSourceActor::at(source).unk_640();
+    let ratio = crate::platform::guest_fn!(0x800B_95E0usize, fn(usize) -> f32)(this) as f64;
     let count = DIggyWanKusari::at(this).node_count() as i32;
-    let clamp_y = (read_f32(W110_F_69D4) + RecDIggyWanKusariSourceActor::at(source).unk_78c()) as f64;
-    let ratio = platform::in_frame(0x800B_95E0u32, || d_iggy_wan_kusari_calc_tight_rate(this)) as f64;
     let ceiling = read_f32(W100_F_69E8);
     // observed: the `CONCAT44(0x43300000,count^0x80000000) - [r2-0x69f0]`
     // chain is the int-to-float idiom; `fmuls f0,f0,f1` (0x800B9B78) rounds the
     // product to single before `fctiwz` (0x800B9B88).
-    let steps = (((count as u32) as f32) * (ratio as f32)) as u32;
+    let steps = crate::rel_fill::fctiwz(platform::fmuls(count as f64, ratio)) as i32;
     // observed: `dVar6 = (float)(ceiling / (float)steps)`.
     let step = (ceiling as f64 / (steps as f32 as f64)) as f32 as f64;
     let mut weight = read_f32(W100_F_69F4) as f64;
@@ -854,17 +869,11 @@ pub unsafe fn d_iggy_wan_kusari_normal(this: usize) {
     let y_offset = read_f32(W110_F_69CC) as f64;
     let z_clamp = read_f32(W110_F_69E0) as f64;
     let target = read_f32(W100_F_69B8) as f64;
-    let anchor_x = RecDIggyWanKusariSourceActor::at(source).unk_62c();
-    let anchor_y = RecDIggyWanKusariSourceActor::at(source).unk_630();
-    let anchor_z = read_f32(W110_F_69E0);
-    let mut start_x = RecDIggyWanKusariSourceActor::at(source).unk_638();
-    let mut start_y = RecDIggyWanKusariSourceActor::at(source).unk_63c();
-    let mut start_z = RecDIggyWanKusariSourceActor::at(source).unk_640();
     let mut node = DIggyWanKusari::at(this).head_node() as usize;
     // observed: `(int)(count - uVar1)`, i.e. a wrapping unsigned difference.
-    let tail_start = (count as u32).wrapping_sub(steps) as i32;
+    let tail_start = count.wrapping_sub(steps);
     let mut index = 0i32;
-    while index < count {
+    while index < DIggyWanKusari::at(this).node_count() as i32 {
         let node_x1 = DIggyWanKusariPiece::at(node).start_x();
         let node_y1 = DIggyWanKusariPiece::at(node).start_y();
         let node_z1 = DIggyWanKusariPiece::at(node).start_z();
@@ -889,7 +898,10 @@ pub unsafe fn d_iggy_wan_kusari_normal(this: usize) {
             end_y = (weight * anchor_y as f64) as f32 + rest * end_y;
             end_z = (weight * anchor_z as f64) as f32 + rest * end_z;
         }
-        let mut delta = crate::platform::GuestLocal::new( [end_x - start_x, end_y - start_y, end_z - start_z]);
+        let mut delta = crate::platform::GuestLocal::at_frame(
+            0x50,
+            [end_x - start_x, end_y - start_y, end_z - start_z],
+        );
         let length = call1_f32(W88_VEC_LENGTH, delta.as_mut_ptr() as u32) as f64;
         let scale = (target / length) as f32;
         DIggyWanKusariPiece::at(node).set_start_x(start_x);
@@ -898,7 +910,7 @@ pub unsafe fn d_iggy_wan_kusari_normal(this: usize) {
         DIggyWanKusariPiece::at(node).set_end_x(start_x + delta[0] * scale);
         DIggyWanKusariPiece::at(node).set_end_y(start_y + delta[1] * scale);
         DIggyWanKusariPiece::at(node).set_end_z(start_z + delta[2] * scale);
-        platform::in_frame(0x800B_AE60u32, || d_iggy_wan_kusari_piece_calc_pos_angle(node));
+        crate::platform::call1(0x800B_AE60usize, node as u32);
         start_x += delta[0] * scale;
         start_y += delta[1] * scale;
         start_z += delta[2] * scale;
@@ -984,11 +996,11 @@ pub unsafe fn d_iggy_wan_kusari_ready(this: usize) {
     // observed 0x800B9704 `fcmpo cr0,end_x,anchor_x` / 0x800B972C `cror 2,1,2` /
     // mfcr + 0x800B9740 `cntlzw` + 0x800B9748 `rlwinm 27,5,31`: r30 = 1 iff
     // end_x < anchor_x. The +0x634 anchor-z word is stored and never read.
-    let side = end_x < anchor_x;
+    let side = !(end_x >= anchor_x);
 
     // observed: the fixed `0x3A00` halfword is stored to the frame, reloaded
     // through `psq_l` (GQR3 dequantisation) and scaled by `r2-0x69DC`.
-    let fixed_angle = f32::from_bits(0x3a00_0000) * read_f32(W114_F_69DC);
+    let fixed_angle = 0x3A00u16 as f32 * read_f32(W114_F_69DC);
     let sine = call1_f64(W114_SIN, fixed_angle as f64) as f32;
     let cosine = call1_f64(W114_COS, fixed_angle as f64) as f32;
 
@@ -997,16 +1009,15 @@ pub unsafe fn d_iggy_wan_kusari_ready(this: usize) {
     let sag = read_f32(W100_F_69E8);
     let step = read_f32(W114_F_69D8);
     let neg_one = -one;
-    let table_angle = read_u16(W114_ANGLE_TABLE + side as usize * 2) as u32;
+    let table_angle = read_u16(W114_ANGLE_TABLE + side as usize * 2);
 
-    let mut rotation = crate::platform::GuestLocal::new( [0u32; 12]);
-    let mut translation = crate::platform::GuestLocal::new( [0u32; 12]);
-    let mut angle = crate::platform::GuestLocal::new( [0u32; 1]);
-    let mut offset = crate::platform::GuestLocal::new( [0f32; 3]);
+    let mut rotation = crate::platform::GuestLocal::at_frame_unwritten(0x100, [0u32; 12]);
+    let mut offset = crate::platform::GuestLocal::at_frame_unwritten(0x48, [0f32; 3]);
 
     // observed: `FUN_8016ed10(auStack_c0,local_1ac)` then the `(0, -sin, -cos)`
     // translation, `FUN_801c0540` and `FUN_8016f130(auStack_c0,&local_178)`.
-    angle[0] = table_angle;
+    let angle = crate::platform::GuestLocal::at_frame(0x14, table_angle);
+    let translation = crate::platform::GuestLocal::at_frame_unwritten(0xd0, [0u32; 12]);
     platform::call2(
         W114_ROTATION,
         rotation.as_mut_ptr() as u32,
@@ -1036,12 +1047,11 @@ pub unsafe fn d_iggy_wan_kusari_ready(this: usize) {
     let mut next_x: f32;
     let mut next_y: f32;
     let mut node = DIggyWanKusari::at(this).head_node() as usize;
-    let count = DIggyWanKusari::at(this).node_count() as i32;
     let mut index = 0i32;
     let mut bent = false;
     let mut alternated = false;
 
-    while index < count {
+    while index < DIggyWanKusari::at(this).node_count() as i32 {
         if alternated {
             let lateral = step * one;
             if side {
@@ -1069,7 +1079,8 @@ pub unsafe fn d_iggy_wan_kusari_ready(this: usize) {
                 } else {
                     zero
                 };
-                angle[0] = table_angle;
+                let angle = crate::platform::GuestLocal::at_frame(0x10, table_angle);
+                let translation = crate::platform::GuestLocal::at_frame_unwritten(0xa0, [0u32; 12]);
                 platform::call2(
                     W114_ROTATION,
                     rotation.as_mut_ptr() as u32,
@@ -1098,7 +1109,8 @@ pub unsafe fn d_iggy_wan_kusari_ready(this: usize) {
                 // the point is taken from the offset *before* the second build.
                 let forward_x = point_x + offset[0];
                 let forward_y = point_y + offset[1];
-                angle[0] = table_angle;
+                let angle = crate::platform::GuestLocal::at_frame(0xc, table_angle);
+                let translation = crate::platform::GuestLocal::at_frame_unwritten(0x70, [0u32; 12]);
                 platform::call2(
                     W114_ROTATION,
                     rotation.as_mut_ptr() as u32,
@@ -1137,7 +1149,7 @@ pub unsafe fn d_iggy_wan_kusari_ready(this: usize) {
         DIggyWanKusariPiece::at(node).set_end_x(next_x);
         DIggyWanKusariPiece::at(node).set_end_y(next_y);
         DIggyWanKusariPiece::at(node).set_end_z(plane_z);
-        platform::in_frame(0x800B_AE60u32, || d_iggy_wan_kusari_piece_calc_pos_angle(node));
+        crate::platform::call1(0x800B_AE60usize, node as u32);
         point_x = next_x;
         point_y = next_y;
         node = DIggyWanKusariPiece::at(node).next_piece() as usize;

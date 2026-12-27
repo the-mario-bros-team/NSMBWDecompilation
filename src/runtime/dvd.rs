@@ -21007,29 +21007,30 @@ pub unsafe fn gx_project(
 ) {
     // observed 0x801C96A4..0x801C96EC: each row is summed as
     // `m[3] + (m[2]*z + (m[0]*x + m[1]*y))`.
-    let r0 = platform::read_f32(m + Mtx34::OFFSET_M03)
-        + (platform::read_f32(m + Mtx34::OFFSET_M02) * a3
-            + (platform::read_f32(m) * a1 + platform::read_f32(m + Mtx34::OFFSET_M01) * a2));
-    let r1 = platform::read_f32(m + Mtx34::OFFSET_M13)
-        + (platform::read_f32(m + Mtx34::OFFSET_M12) * a3
-            + (platform::read_f32(m + Mtx34::OFFSET_M10) * a1 + platform::read_f32(m + Mtx34::OFFSET_M11) * a2));
-    let r2 = platform::read_f32(m + Mtx34::OFFSET_M23)
-        + (platform::read_f32(m + Mtx34::OFFSET_M22) * a3
-            + (platform::read_f32(m + Mtx34::OFFSET_M20) * a1 + platform::read_f32(m + Mtx34::OFFSET_M21) * a2));
-    let (f1, v9, v7, v8) = if sda_f32(-0x4DD8) == platform::read_f32(p5) {
+    let mul = |a: f32, c: f32| platform::fmuls(a as f64, c as f64);
+    let add = |a: f32, b: f32| platform::fadds(a as f64, b as f64);
+    let row = |base: usize| {
+        let x = mul(platform::read_f32(base), a1);
+        let y = mul(platform::read_f32(base + 4), a2);
+        let z = mul(platform::read_f32(base + 8), a3);
+        add(platform::read_f32(base + 12), add(z, add(x, y)))
+    };
+    let r0 = row(m);
+    let r1 = row(m + Mtx34::OFFSET_M10);
+    let r2 = row(m + Mtx34::OFFSET_M20);
+    let projection = GXProjectionParams::at(p5);
+    let x = mul(r0, projection.unk_4());
+    let y = mul(r1, projection.unk_c());
+    let v7 = add(projection.unk_18(), mul(r2, projection.unk_14()));
+    let one = sda_f32(-0x4DD4);
+    let (f1, v9, v8) = if sda_f32(-0x4DD8) == platform::read_f32(p5) {
         (
-            sda_f32(-0x4DD4) / -r2,
-            r0 * GXProjectionParams::at(p5).unk_4() + r2 * GXProjectionParams::at(p5).unk_8(),
-            GXProjectionParams::at(p5).unk_18() + r2 * GXProjectionParams::at(p5).unk_14(),
-            r1 * GXProjectionParams::at(p5).unk_c() + r2 * GXProjectionParams::at(p5).unk_10(),
+            (one as f64 / -(r2 as f64)) as f32,
+            add(x, mul(r2, projection.unk_8())),
+            add(y, mul(r2, projection.unk_10())),
         )
     } else {
-        (
-            sda_f32(-0x4DD4),
-            GXProjectionParams::at(p5).unk_8() + r0 * GXProjectionParams::at(p5).unk_4(),
-            GXProjectionParams::at(p5).unk_18() + r2 * GXProjectionParams::at(p5).unk_14(),
-            GXProjectionParams::at(p5).unk_10() + r1 * GXProjectionParams::at(p5).unk_c(),
-        )
+        (one, add(projection.unk_8(), x), add(projection.unk_10(), y))
     };
     let e0 = platform::read_f32(p6);
     let e1 = GXViewportParams::at(p6).unk_4();
@@ -21040,9 +21041,12 @@ pub unsafe fn gx_project(
     let k = sda_f32(-0x4DD0);
     // observed 0x801C9774..0x801C97D4: the scale multiplies the products, and
     // the sums close inside out.
-    platform::write_f32(p7, e2 * k + (e0 + f1 * (v9 * e2 * k)));
-    platform::write_f32(p8, e3 * k + (e1 + f1 * (-v8 * e3 * k)));
-    platform::write_f32(p9, e5 + f1 * (v7 * (e5 - e4)));
+    let x = add(mul(e2, k), add(e0, mul(f1, mul(mul(v9, e2), k))));
+    let y = add(mul(e3, k), add(e1, mul(f1, mul(mul(-v8, e3), k))));
+    let z = add(e5, mul(f1, mul(v7, platform::fsubs(e5 as f64, e4 as f64))));
+    platform::write_f32(p7, x);
+    platform::write_f32(p8, y);
+    platform::write_f32(p9, z);
 }
 
 /// Stores a twelve-word colour block into the GX channel state.
@@ -23107,32 +23111,35 @@ pub unsafe fn psmtx_quat(out: usize, quat: usize) {
     // `one + one` and zero `one - one`; 1/norm is `fres` plus one Newton step.
     let (xd, yd, zd, wd) = (x as f64, y as f64, z as f64, w as f64);
     let mul = |a: f64, c: f64| platform::fmuls(a, c) as f64;
+    // ps_nmsub negates the rounded lane, including its NaN sign.
+    let nmsub = |a: f64, c: f64, b: f64| -platform::fmsubs(a, c, b);
     let one = sda_f32(-0x4F50) as f64;
     let two = platform::fadds(one, one) as f64;
     let zero = platform::fsubs(one, one);
+    let matrix = crate::game::layouts::RecPsmtxQuatOut::at(out);
+    matrix.set_unk_c(zero);
+    matrix.set_unk_2c(zero);
     let (xx, yy) = (mul(xd, xd), mul(yd, yd));
     let zx = platform::fmadds(zd, zd, xx) as f64;
     let wy = platform::fmadds(wd, wd, yy) as f64;
     let norm = platform::fadds(zx, wy) as f64;
     let estimate = (1.0 / norm) as f32 as f64;
-    let inv = mul(estimate, platform::fnmsubs(norm, estimate, two) as f64);
+    let inv = mul(estimate, nmsub(norm, estimate, two) as f64);
     let scale = mul(inv, two);
     let (xw, yw, zw) = (mul(xd, wd), mul(yd, wd), mul(zd, wd));
     let xz_yw = platform::fmadds(xd, zd, yw) as f64;
     let yz_xw = platform::fmadds(yd, zd, xw) as f64;
-    crate::game::layouts::RecPsmtxQuatOut::at(out as usize).set_unk_0( platform::fnmsubs(platform::fadds(mul(zd, zd), yy) as f64, scale, one));
-    crate::game::layouts::RecPsmtxQuatOut::at(out as usize).set_unk_4( platform::fmuls(platform::fmsubs(xd, yd, zw) as f64, scale));
-    crate::game::layouts::RecPsmtxQuatOut::at(out as usize).set_unk_8( platform::fmuls(xz_yw, scale));
-    crate::game::layouts::RecPsmtxQuatOut::at(out as usize).set_unk_c( zero);
-    crate::game::layouts::RecPsmtxQuatOut::at(out as usize).set_unk_10( platform::fmuls(platform::fmadds(xd, yd, zw) as f64, scale));
-    crate::game::layouts::RecPsmtxQuatOut::at(out as usize).set_unk_14( platform::fnmsubs(zx, scale, one));
-    // observed: `ps_nmsub` (y*z + x*w) - 2*x*w, and likewise for `+0x20`.
-    crate::game::layouts::RecPsmtxQuatOut::at(out as usize).set_unk_18( platform::fmuls(platform::fnmsubs(xw, two, yz_xw) as f64, scale));
-    crate::game::layouts::RecPsmtxQuatOut::at(out as usize).set_unk_1c( zero);
-    crate::game::layouts::RecPsmtxQuatOut::at(out as usize).set_unk_20( platform::fmuls(platform::fnmsubs(yw, two, xz_yw) as f64, scale));
-    crate::game::layouts::RecPsmtxQuatOut::at(out as usize).set_unk_24( platform::fmuls(yz_xw, scale));
-    crate::game::layouts::RecPsmtxQuatOut::at(out as usize).set_unk_28( platform::fnmsubs(platform::fadds(xx, yy) as f64, scale, one));
-    crate::game::layouts::RecPsmtxQuatOut::at(out as usize).set_unk_2c( zero);
+    // The paired stores use merge10 for (m00, m01) and merge01 for (m20, m21).
+    matrix.set_unk_8(platform::fmuls(xz_yw, scale));
+    matrix.set_unk_18(platform::fmuls(nmsub(xw, two, yz_xw) as f64, scale));
+    matrix.set_unk_1c(zero);
+    matrix.set_unk_10(platform::fmuls(platform::fmadds(xd, yd, zw) as f64, scale));
+    matrix.set_unk_14(nmsub(zx, scale, one));
+    matrix.set_unk_28(nmsub(platform::fadds(xx, yy) as f64, scale, one));
+    matrix.set_unk_0(nmsub(platform::fadds(mul(zd, zd), yy) as f64, scale, one));
+    matrix.set_unk_4(platform::fmuls(platform::fmsubs(xd, yd, zw) as f64, scale));
+    matrix.set_unk_20(platform::fmuls(nmsub(yw, two, xz_yw) as f64, scale));
+    matrix.set_unk_24(platform::fmuls(yz_xw, scale));
 }
 
 /// Builds a skewed 4x4 projection matrix from six scalar terms.
@@ -25026,7 +25033,7 @@ pub unsafe fn cx_read_uncomp_lrc(state: usize, input: usize, length: u32) -> i32
     // callees see the same bytes the target would.
     let mut model_a = crate::platform::GuestLocal::at_frame_unwritten(0x20, [0u32; 4]);
     let mut model_b = crate::platform::GuestLocal::at_frame_unwritten(0x10, [0u32; 4]);
-    let mut coder = crate::platform::GuestLocal::at_frame_unwritten(0x30, [0u32; 3]);
+    let mut coder = crate::platform::GuestLocal::at_frame_unwritten(0x30, [0u32; 5]);
     let model_a_ptr = model_a.as_mut_ptr() as usize;
     let model_b_ptr = model_b.as_mut_ptr() as usize;
     let coder_ptr = coder.as_mut_ptr() as usize;
@@ -25044,8 +25051,14 @@ pub unsafe fn cx_read_uncomp_lrc(state: usize, input: usize, length: u32) -> i32
     RcCoder801d79f0::at(coder_ptr).set_unk_4(CxUncompContext801d6850::at(state).unk_9014());
     RcCoder801d79f0::at(coder_ptr).set_unk_8(CxUncompContext801d6850::at(state).unk_9018());
 
-    let saved_byte = CxUncompContext801d6850::at(state).unk_9024();
-    let saved_word = CxUncompContext801d6850::at(state).unk_9020();
+    platform::write_u8(
+        coder_ptr + 0xc,
+        CxUncompContext801d6850::at(state).unk_9024(),
+    );
+    platform::write_u32(
+        coder_ptr + 0x10,
+        CxUncompContext801d6850::at(state).unk_9020(),
+    );
 
     let mut src = input;
     let mut left = length;
@@ -25072,7 +25085,7 @@ pub unsafe fn cx_read_uncomp_lrc(state: usize, input: usize, length: u32) -> i32
                 }
                 break;
             }
-            let next_mode = mode - 1;
+            let next_mode = mode.wrapping_sub(1);
             CxUncompContext801d6850::at(state).set_unk_9028(next_mode);
             let shift_index = next_mode as u32;
             let mut word = CxUncompContext801d6850::at(state).unk_4() as u32;
@@ -25081,18 +25094,20 @@ pub unsafe fn cx_read_uncomp_lrc(state: usize, input: usize, length: u32) -> i32
             } else if shift_index < 7 {
                 word |= (platform::read_u8(cursor) as u32) << ((6 - shift_index) * 8);
             }
-            CxUncompContext801d6850::at(state).set_unk_4((word) as i32);
+            if shift_index < 7 {
+                CxUncompContext801d6850::at(state).set_unk_4(word as i32);
+            }
             cursor += 1;
             used += 1;
-            if CxUncompContext801d6850::at(state).unk_9028() == 4 && word > 0 {
+            if CxUncompContext801d6850::at(state).unk_9028() == 4 && (word as i32) > 0 {
                 CxUncompContext801d6850::at(state).set_unk_9028(0);
             }
-            budget -= 1;
+            budget = budget.wrapping_sub(1);
             if budget == 0 && CxUncompContext801d6850::at(state).unk_9028() != 0 {
                 break;
             }
         }
-        left -= used;
+        left = left.wrapping_sub(used);
         src = cursor;
         if left == 0 {
             if CxUncompContext801d6850::at(state).unk_9028() == 0 {
@@ -25118,7 +25133,8 @@ pub unsafe fn cx_read_uncomp_lrc(state: usize, input: usize, length: u32) -> i32
         );
     }
 
-    loop {
+    // A partial refill branches directly to the writeback at 0x801D80C8.
+    while CxUncompContext801d6850::at(state).unk_9025() == 0 {
         if CxUncompContext801d6850::at(state).unk_4() < 1 {
             break;
         }
@@ -25131,13 +25147,13 @@ pub unsafe fn cx_read_uncomp_lrc(state: usize, input: usize, length: u32) -> i32
                 left,
                 (consumed.as_mut_ptr() as *mut i32) as usize,
             );
-            if symbol < 0x100 {
+            if (symbol as u16) < 0x100 {
                 let out = platform::read_u32(state) as usize;
                 platform::write_u8(out, symbol as u8);
                 platform::write_u32(state, (out + 1) as u32);
                 platform::write_u32(
                     state + CxUncompContext801d6850::OFFSET_UNK_4,
-                    CxUncompContext801d6850::at(state).unk_4() as u32 - 1,
+                    (CxUncompContext801d6850::at(state).unk_4() as u32).wrapping_sub(1),
                 );
             } else {
                 CxUncompContext801d6850::at(state).set_unk_9026(((symbol & 0xFF) + 3) as u16);
@@ -25169,16 +25185,18 @@ pub unsafe fn cx_read_uncomp_lrc(state: usize, input: usize, length: u32) -> i32
             while CxUncompContext801d6850::at(state).unk_9026() != 0 {
                 let out = platform::read_u32(state) as usize;
                 let back = (distance.wrapping_add(1) & 0xFFFF) as usize;
-                let byte = platform::read_u8(out.wrapping_sub(back));
+                let byte = platform::read_u8((out as u32).wrapping_sub(back as u32) as usize);
                 platform::write_u8(out, byte);
-                platform::write_u32(state, (out + 1) as u32);
+                platform::write_u32(state, platform::read_u32(state).wrapping_add(1));
                 platform::write_u32(
                     state + CxUncompContext801d6850::OFFSET_UNK_4,
-                    CxUncompContext801d6850::at(state).unk_4() as u32 - 1,
+                    (CxUncompContext801d6850::at(state).unk_4() as u32).wrapping_sub(1),
                 );
                 platform::write_u16(
                     state + CxUncompContext801d6850::OFFSET_UNK_9026,
-                    CxUncompContext801d6850::at(state).unk_9026() - 1,
+                    CxUncompContext801d6850::at(state)
+                        .unk_9026()
+                        .wrapping_sub(1),
                 );
             }
             if *consumed < 0 {
@@ -25208,8 +25226,8 @@ pub unsafe fn cx_read_uncomp_lrc(state: usize, input: usize, length: u32) -> i32
         state + CxUncompContext801d6850::OFFSET_UNK_9018,
         RcCoder801d79f0::at(coder_ptr).unk_8(),
     );
-    CxUncompContext801d6850::at(state).set_unk_9024(saved_byte);
-    CxUncompContext801d6850::at(state).set_unk_9020(saved_word);
+    CxUncompContext801d6850::at(state).set_unk_9024(platform::read_u8(coder_ptr + 0xc));
+    CxUncompContext801d6850::at(state).set_unk_9020(platform::read_u32(coder_ptr + 0x10));
 
     if result == 0 && CxUncompContext801d6850::at(state).unk_8() == 0 && left > 0x20 {
         return -3;
@@ -26914,7 +26932,7 @@ pub unsafe fn psmtx_rot_axis_rad_internal(s: f32, c: f32, out: usize, axis: usiz
     // est*0.5, fused `fnmsubs` 3 - est²*len2, and `fmuls`.
     let axx = platform::fmuls(ax as f64, ax as f64) as f64;
     let ayy = platform::fmuls(ay as f64, ay as f64) as f64;
-    let len2 = platform::fadds((az as f64 * az as f64 + axx) as f32 as f64, ayy) as f64;
+    let len2 = platform::fadds(platform::fmadds(az as f64, az as f64, axx) as f64, ayy) as f64;
     let estimate = platform::frsqrte(len2);
     let square = platform::fmuls(estimate, estimate) as f64;
     let scaled = platform::fmuls(estimate, half as f64) as f64;
@@ -26935,17 +26953,21 @@ pub unsafe fn psmtx_rot_axis_rad_internal(s: f32, c: f32, out: usize, axis: usiz
     // observed 0x801C0B08/0x801C0B10: `+0x04` and `+0x10` are the fused
     // `fnmsubs f0,f2,f12,f5` (xy - z*s) and `fmadds f8,f2,f12,f5` (z*s + xy).
     platform::write_f32(out, xt * x + c);
-    crate::game::layouts::RecPsmtxRotAxisRadInternalOut::at(out as usize).set_unk_4( platform::fnmsubs(z as f64, s as f64, xy as f64));
-    crate::game::layouts::RecPsmtxRotAxisRadInternalOut::at(out as usize).set_unk_8( xz + y * s);
-    crate::game::layouts::RecPsmtxRotAxisRadInternalOut::at(out as usize).set_unk_c( zero);
-    crate::game::layouts::RecPsmtxRotAxisRadInternalOut::at(out as usize).set_unk_10( (z as f64 * s as f64 + xy as f64) as f32);
-    crate::game::layouts::RecPsmtxRotAxisRadInternalOut::at(out as usize).set_unk_14( yt * y + c);
-    crate::game::layouts::RecPsmtxRotAxisRadInternalOut::at(out as usize).set_unk_18( yz - x * s);
-    crate::game::layouts::RecPsmtxRotAxisRadInternalOut::at(out as usize).set_unk_1c( zero);
-    crate::game::layouts::RecPsmtxRotAxisRadInternalOut::at(out as usize).set_unk_20( xz - y * s);
-    crate::game::layouts::RecPsmtxRotAxisRadInternalOut::at(out as usize).set_unk_24( x * s + yz);
-    crate::game::layouts::RecPsmtxRotAxisRadInternalOut::at(out as usize).set_unk_28( zt * z + c);
-    crate::game::layouts::RecPsmtxRotAxisRadInternalOut::at(out as usize).set_unk_2c( zero);
+    crate::game::layouts::RecPsmtxRotAxisRadInternalOut::at(out as usize)
+        .set_unk_4(platform::fnmsubs(z as f64, s as f64, xy as f64));
+    crate::game::layouts::RecPsmtxRotAxisRadInternalOut::at(out as usize).set_unk_8(xz + y * s);
+    crate::game::layouts::RecPsmtxRotAxisRadInternalOut::at(out as usize).set_unk_c(zero);
+    crate::game::layouts::RecPsmtxRotAxisRadInternalOut::at(out as usize)
+        .set_unk_10(platform::fmadds(z as f64, s as f64, xy as f64));
+    crate::game::layouts::RecPsmtxRotAxisRadInternalOut::at(out as usize).set_unk_14(c + yt * y);
+    crate::game::layouts::RecPsmtxRotAxisRadInternalOut::at(out as usize)
+        .set_unk_18(platform::fadds(-((x * s) as f64), yz as f64));
+    crate::game::layouts::RecPsmtxRotAxisRadInternalOut::at(out as usize).set_unk_1c(zero);
+    crate::game::layouts::RecPsmtxRotAxisRadInternalOut::at(out as usize)
+        .set_unk_20(platform::fadds(xz as f64, -((y * s) as f64)));
+    crate::game::layouts::RecPsmtxRotAxisRadInternalOut::at(out as usize).set_unk_24(x * s + yz);
+    crate::game::layouts::RecPsmtxRotAxisRadInternalOut::at(out as usize).set_unk_28(zt * z + c);
+    crate::game::layouts::RecPsmtxRotAxisRadInternalOut::at(out as usize).set_unk_2c(zero);
 }
 
 /// Sets the "dirty/ready" bits of the three GX channel-control word pairs.
@@ -27692,17 +27714,20 @@ pub unsafe fn gx_set_gp_fifo(token: usize) {
 /// export's `^ 0x80000000` idiom shows.
 pub unsafe fn gx_shutdown(shutdown: u32) -> u32 {
     if shutdown == 0 {
-        let block = platform::read_u32(SDA_RETRACE_BLOCK) as usize;
-        if platform::read_u32(SDA_RETRACE_STARTED) == 0 {
-            let mut sample = platform::read_u16(block + 0x4E);
+        let sample = || {
+            let block = platform::read_u32(SDA_RETRACE_BLOCK) as usize;
+            let mut high = platform::read_u16(block + 0x4E);
             loop {
+                let low = platform::read_u16(block + 0x50);
                 let next = platform::read_u16(block + 0x4E);
-                if next == sample {
-                    break;
+                if next == high {
+                    break ((high as u32) << 16) | low as u32;
                 }
-                sample = next;
+                high = next;
             }
-            platform::write_u32(SDA_RETRACE_SAMPLE, platform::read_u32(block + 0x4E));
+        };
+        if platform::read_u32(SDA_RETRACE_STARTED) == 0 {
+            platform::write_u32(SDA_RETRACE_SAMPLE, sample());
             let now = platform::call_u64(OS_TICK_64);
             platform::write_u32(SDA_RETRACE_TICK_HI, (now >> 32) as u32);
             platform::write_u32(SDA_RETRACE_TICK_LO, now as u32);
@@ -27710,17 +27735,7 @@ pub unsafe fn gx_shutdown(shutdown: u32) -> u32 {
             return 0;
         }
         let now = platform::call_u64(OS_TICK_64);
-        let mut sample = platform::read_u16(block + 0x4E);
-        let mut current;
-        loop {
-            current = platform::read_u32(block + 0x4E);
-            // observed: the loop compares the `+0x4E` halfword (`lhz`), the high half.
-            let next = (current >> 16) as u16;
-            if next == sample {
-                break;
-            }
-            sample = next;
-        }
+        let current = sample();
         let then_hi = platform::read_u32(SDA_RETRACE_TICK_HI);
         let then_lo = platform::read_u32(SDA_RETRACE_TICK_LO);
         let now_hi = (now >> 32) as u32;
@@ -27741,8 +27756,8 @@ pub unsafe fn gx_shutdown(shutdown: u32) -> u32 {
         return 1;
     }
     crate::platform::call1(0x801C_34F0, 0);
-    platform::in_frame(0x801C_50D0, || gx_set_draw_sync_callback(0));
-    platform::in_frame(0x801C_51B0, || gx_set_draw_done_callback(0));
+    crate::platform::call1(0x801C_50D0usize, 0);
+    crate::platform::call1(0x801C_51B0usize, 0);
     // Listing: eight zero words (32 bytes) before the drain.
     for _ in 0..8 {
         gx_fifo_write(0);
@@ -27751,9 +27766,9 @@ pub unsafe fn gx_shutdown(shutdown: u32) -> u32 {
     let state = gx_state_base();
     let block = platform::read_u32(SDA_GX_STATUS_BLOCK) as usize;
     platform::write_u16(block + 2, 0);
-    platform::write_u16(block + 4, 3);
+    platform::write_u16(platform::read_u32(SDA_GX_STATUS_BLOCK) as usize + 4, 3);
     GXRenderState801c1b10::at(state as usize).set_unk_5fa(1);
-    platform::in_frame(0x801C_4B70, || gx_abort());
+    crate::platform::call0(0x801C_4B70usize);
     1
 }
 
@@ -28788,12 +28803,13 @@ pub unsafe fn cx_read_uncomp_lz(state: usize, input: usize, length: u32) -> i32 
             let next = bits - 1;
             CxUncompContext801d6850::at(state).set_unk_13(next);
             let shift = next as u32;
-            let byte = platform::read_u8(cursor) as u32;
             if shift < 4 {
+                let byte = platform::read_u8(cursor) as u32;
                 let value =
                     CxUncompContext801d6850::at(state).unk_4() as u32 | byte << ((3 - shift) * 8);
                 CxUncompContext801d6850::at(state).set_unk_4((value) as i32);
             } else if shift < 7 {
+                let byte = platform::read_u8(cursor) as u32;
                 let value =
                     CxUncompContext801d6850::at(state).unk_4() as u32 | byte << ((6 - shift) * 8);
                 CxUncompContext801d6850::at(state).set_unk_4((value) as i32);
@@ -28865,13 +28881,14 @@ pub unsafe fn cx_read_uncomp_lz(state: usize, input: usize, length: u32) -> i32 
                     } else if next == 1 {
                         let byte = platform::read_u8(cursor);
                         cursor += 1;
-                        let value =
-                            CxUncompContext801d6850::at(state).unk_c() as u32 + byte as u32 * 0x100;
+                        let value = (CxUncompContext801d6850::at(state).unk_c() as u32)
+                            .wrapping_add(byte as u32 * 0x100);
                         CxUncompContext801d6850::at(state).set_unk_c((value) as i32);
                     } else if next == 0 {
                         let byte = platform::read_u8(cursor);
                         cursor += 1;
-                        let value = CxUncompContext801d6850::at(state).unk_c() as u32 + byte as u32;
+                        let value = (CxUncompContext801d6850::at(state).unk_c() as u32)
+                            .wrapping_add(byte as u32);
                         CxUncompContext801d6850::at(state).set_unk_c((value) as i32);
                     }
                     remaining = remaining.wrapping_sub(1);
@@ -28933,7 +28950,7 @@ pub unsafe fn cx_read_uncomp_lz(state: usize, input: usize, length: u32) -> i32 
         CxUncompContext801d6850::at(state).set_unk_12(8);
     }
 
-    if limit == 0 && remaining > 0x20 {
+    if CxUncompContext801d6850::at(state).unk_8() == 0 && remaining > 0x20 {
         -3
     } else {
         0
@@ -28988,9 +29005,11 @@ unsafe fn dvd_take_bits(
         }
     }
     let shift = *bits - n;
-    let value = (*acc >> shift) & ((1u32 << n) - 1);
+    // srw/slw use six count bits and yield zero for counts 32..63.
+    let mask = 1u32.checked_shl(n & 63).unwrap_or(0).wrapping_sub(1);
+    let value = acc.checked_shr(shift & 63).unwrap_or(0) & mask;
     *bits = shift;
-    Some(value)
+    ((value as i32) >= 0).then_some(value)
 }
 
 /// Decodes one bit-coded LZ block into the caller's output buffer.
@@ -29089,7 +29108,9 @@ pub unsafe fn cx_read_uncomp_lh(state: usize, input: usize, length: u32) -> i32 
         // `(extra:acc) >> (bits - 32)` is the call to `__ashrdi3` at
         // `0x802DD210`; `0x801D7008` drops the 32 bits it consumed.
         let wide = ((extra as u64) << 32) | acc as u64;
-        let value = (wide as i64) >> (bits - 32);
+        let value =
+            crate::platform::guest_fn!(0x802D_D210usize, fn(u64, u32) -> u64)(wide, bits - 32)
+                as i64;
         bits -= 32;
         // `0x801D700C`-`0x801D7024` takes the tail when the 64-bit result is
         // negative (only reachable through the sentinel above).
@@ -29146,8 +29167,7 @@ pub unsafe fn cx_read_uncomp_lh(state: usize, input: usize, length: u32) -> i32 
         if CxUncompContext801d6850::at(state).unk_890() < 0 {
             // 16-bit budget, stored byte-swapped, then expanded to
             // `(budget + 1) * 32 - 16` bits.
-            let Some(budget) =
-                dvd_take_bits(&mut src, &mut remaining, &mut acc, &mut bits, 16)
+            let Some(budget) = dvd_take_bits(&mut src, &mut remaining, &mut acc, &mut bits, 16)
             else {
                 break 'end;
             };
@@ -29158,8 +29178,7 @@ pub unsafe fn cx_read_uncomp_lh(state: usize, input: usize, length: u32) -> i32 
 
         // 9-bit code lengths for the literal/length table at `+0x0C`.
         while CxUncompContext801d6850::at(state).unk_890() > 8 {
-            let Some(value) =
-                dvd_take_bits(&mut src, &mut remaining, &mut acc, &mut bits, 9)
+            let Some(value) = dvd_take_bits(&mut src, &mut remaining, &mut acc, &mut bits, 9)
             else {
                 break 'end;
             };
@@ -29167,7 +29186,7 @@ pub unsafe fn cx_read_uncomp_lh(state: usize, input: usize, length: u32) -> i32 
             crate::game::layouts::CxUncompContext801d6850::at(state).set_arr_c(index, value as u16);
             CxUncompContext801d6850::at(state).set_unk_898((index + 1) as u32);
             let left = CxUncompContext801d6850::at(state).unk_890() as u32;
-            CxUncompContext801d6850::at(state).set_unk_890((left - 9) as i32);
+            CxUncompContext801d6850::at(state).set_unk_890(left.wrapping_sub(9) as i32);
         }
         // Trailing bits of the budget are consumed and discarded.
         while CxUncompContext801d6850::at(state).unk_890() > 0 {
@@ -29183,27 +29202,27 @@ pub unsafe fn cx_read_uncomp_lh(state: usize, input: usize, length: u32) -> i32 
 
         if CxUncompContext801d6850::at(state).unk_894() < 0 {
             // 8-bit budget with the same `(budget + 1) * 32 - 8` expansion.
-            let Some(budget) =
-                dvd_take_bits(&mut src, &mut remaining, &mut acc, &mut bits, 8)
+            let Some(budget) = dvd_take_bits(&mut src, &mut remaining, &mut acc, &mut bits, 8)
             else {
                 break 'end;
             };
             CxUncompContext801d6850::at(state).set_unk_898(1);
-            CxUncompContext801d6850::at(state).set_unk_894(((((budget & 0xFFFF) + 1) << 5) - 8) as i32);
+            CxUncompContext801d6850::at(state)
+                .set_unk_894(((((budget & 0xFFFF) + 1) << 5) - 8) as i32);
         }
 
         // 5-bit code lengths for the distance table at `+0x80C`.
         while CxUncompContext801d6850::at(state).unk_894() > 4 {
-            let Some(value) =
-                dvd_take_bits(&mut src, &mut remaining, &mut acc, &mut bits, 5)
+            let Some(value) = dvd_take_bits(&mut src, &mut remaining, &mut acc, &mut bits, 5)
             else {
                 break 'end;
             };
             let index = CxUncompContext801d6850::at(state).unk_898() as usize;
-            crate::game::layouts::CxUncompContext801d6850::at(state).set_arr_80c(index, value as u16);
+            crate::game::layouts::CxUncompContext801d6850::at(state)
+                .set_arr_80c(index, value as u16);
             CxUncompContext801d6850::at(state).set_unk_898((index + 1) as u32);
             let left = CxUncompContext801d6850::at(state).unk_894() as u32;
-            CxUncompContext801d6850::at(state).set_unk_894((left - 5) as i32);
+            CxUncompContext801d6850::at(state).set_unk_894(left.wrapping_sub(5) as i32);
         }
         while CxUncompContext801d6850::at(state).unk_894() > 0 {
             let width = CxUncompContext801d6850::at(state).unk_894() as u32 & 0xFF;
@@ -29235,7 +29254,7 @@ pub unsafe fn cx_read_uncomp_lh(state: usize, input: usize, length: u32) -> i32 
                         remaining -= 1;
                     }
                     bits -= 1;
-                    let branch = (acc >> bits) & 1;
+                    let branch = acc.checked_shr(bits & 63).unwrap_or(0) & 1;
                     let node = platform::read_u16(tree) as u32;
                     let index = ((node & 0x7F) + 1) * 2 + branch;
                     let base = (tree as u32 & !3) as usize;
@@ -29277,7 +29296,7 @@ pub unsafe fn cx_read_uncomp_lh(state: usize, input: usize, length: u32) -> i32 
                             remaining -= 1;
                         }
                         bits -= 1;
-                        let branch = (acc >> bits) & 1;
+                        let branch = acc.checked_shr(bits & 63).unwrap_or(0) & 1;
                         let node = platform::read_u16(tree) as u32;
                         let index = ((node & 7) + 1) * 2 + branch;
                         let base = (tree as u32 & !3) as usize;
@@ -29286,7 +29305,9 @@ pub unsafe fn cx_read_uncomp_lh(state: usize, input: usize, length: u32) -> i32 
                             continue;
                         }
                         tree = base;
-                        CxUncompContext801d6850::at(state).set_unk_8a6((platform::read_u16(base + index as usize * 2) as u8) as i8);
+                        CxUncompContext801d6850::at(state).set_unk_8a6(
+                            (platform::read_u16(base + index as usize * 2) as u8) as i8,
+                        );
                         break;
                     }
                 }
@@ -29306,7 +29327,7 @@ pub unsafe fn cx_read_uncomp_lh(state: usize, input: usize, length: u32) -> i32 
                         CxUncompContext801d6850::at(state).set_unk_8a4(saved as u16);
                         break 'end;
                     };
-                    distance = value | (1u32 << width);
+                    distance = value | 1u32.checked_shl(width & 63).unwrap_or(0);
                 }
                 CxUncompContext801d6850::at(state).set_unk_8a6((0xFF as u8) as i8);
 
@@ -29323,9 +29344,9 @@ pub unsafe fn cx_read_uncomp_lh(state: usize, input: usize, length: u32) -> i32 
                 let mut left = copy;
                 while left != 0 {
                     let out = platform::read_u32(state) as usize;
-                    let byte = platform::read_u8(out.wrapping_sub(back as usize));
+                    let byte = platform::read_u8((out as u32).wrapping_sub(back) as usize);
                     platform::write_u8(out, byte);
-                    platform::write_u32(state, (out + 1) as u32);
+                    platform::write_u32(state, platform::read_u32(state).wrapping_add(1));
                     left -= 1;
                 }
                 saved = 0;
@@ -31320,21 +31341,19 @@ pub unsafe fn psmtx_concat_array(m: usize, src: usize, dst: usize, count: u32) {
         return;
     }
     let left: [f32; 12] = core::array::from_fn(|i| platform::read_f32(m + i * 4));
-    let mut index = 0u32;
-    while index < count {
-        let b = src + index as usize * 0x30;
+    let mut right: [f32; 12] = core::array::from_fn(|i| platform::read_f32(src + i * 4));
+    for index in 0..count {
         let out = dst + index as usize * 0x30;
-        let right: [f32; 12] = core::array::from_fn(|i| platform::read_f32(b + i * 4));
-        let mut row = 0usize;
-        while row < 3 {
+        let mut result = [0.0f32; 12];
+        for row in 0..3 {
             let [a0, a1, a2, a3] = [
                 left[4 * row],
                 left[4 * row + 1],
                 left[4 * row + 2],
                 left[4 * row + 3],
             ];
-            let d = out + row * 0x10;
-            // observed: products run backwards (column 2 first), as in
+            let d = row * 4;
+            // observed: as in
             // [`psmtx_concat`]: `ps_muls0` b0*a0 (rounded), fused `ps_madds1`/
             // `ps_madds0` by a1 and a2, then the fused `ps_madd f12,f28,f1`
             // with [c0, c1] times [a2, a3] lane by lane (so column 2 adds c0*a2).
@@ -31343,19 +31362,29 @@ pub unsafe fn psmtx_concat_array(m: usize, src: usize, dst: usize, count: u32) {
                 let p = platform::fmadds(right[4 + o / 4] as f64, a1 as f64, p) as f64;
                 platform::fmadds(right[8 + o / 4] as f64, a2 as f64, p)
             };
-            platform::write_f32(d, column(0x00));
-            platform::write_f32(d + Mtx34::OFFSET_M01, column(0x04));
-            platform::write_f32(
-                d + Mtx34::OFFSET_M02,
-                platform::fmadds(c0 as f64, a2 as f64, column(0x08) as f64),
-            );
-            platform::write_f32(
-                d + Mtx34::OFFSET_M03,
-                platform::fmadds(c1 as f64, a3 as f64, column(0x0C) as f64),
-            );
-            row += 1;
+            result[d] = column(0);
+            result[d + 1] = column(4);
+            result[d + 2] = platform::fmadds(c0 as f64, a2 as f64, column(8) as f64);
+            result[d + 3] = platform::fmadds(c1 as f64, a3 as f64, column(12) as f64);
         }
-        index += 1;
+        // The paired stores straddle loads from the next matrix if the buffers overlap.
+        let next = src + (index as usize + 1) * 0x30;
+        let mut transfer = |store: usize, load: &[usize]| {
+            platform::write_f32(out + store * 4, result[store]);
+            platform::write_f32(out + store * 4 + 4, result[store + 1]);
+            if index + 1 < count {
+                for &i in load {
+                    right[i] = platform::read_f32(next + i * 4);
+                    right[i + 1] = platform::read_f32(next + i * 4 + 4);
+                }
+            }
+        };
+        transfer(0, &[]);
+        transfer(4, &[0]);
+        transfer(8, &[4, 8, 2]);
+        transfer(2, &[]);
+        transfer(6, &[6, 10]);
+        transfer(10, &[]);
     }
 }
 

@@ -1284,7 +1284,19 @@ pub fn shl2i(value: u64, count: u32) -> u64 {
 /// high - the word formula is unambiguous and the function is four
 /// instructions long.
 pub fn shr2i(value: u64, count: u32) -> u64 {
-    (value as i64).wrapping_shr(count) as u64
+    // Each word shift consumes six bits. The carry from sraw is
+    // merged only when the signed addic. result is positive.
+    let hi = (value >> 32) as u32;
+    let lo = value as u32;
+    let right = count & 63;
+    let left = 32u32.wrapping_sub(count) & 63;
+    let excess = count.wrapping_sub(32);
+    let mut low = lo.checked_shr(right).unwrap_or(0) | hi.checked_shl(left).unwrap_or(0);
+    if (excess as i32) > 0 {
+        low |= ((hi as i32) >> (excess & 63).min(31)) as u32;
+    }
+    let high = ((hi as i32) >> right.min(31)) as u32;
+    ((high as u64) << 32) | low as u64
 }
 
 // ---------------------------------------------------------------------------
@@ -4751,7 +4763,8 @@ pub unsafe fn timesdec(result: usize, left: usize, right: usize) {
     let total = left_length.wrapping_add(right_length);
     let end = total as usize;
     // The two lengths are bytes. With malformed inputs the product can span 510 digits.
-    let mut digits = [0u8; 2 * u8::MAX as usize];
+    let scratch = crate::platform::GuestLocal::at_frame_unwritten(8, [0u8; 2 * u8::MAX as usize]);
+    let digits = scratch.as_mut_ptr() as usize;
     decimal_view_result.set_unk_0(0);
 
     let mut carry: u32 = 0;
@@ -4783,7 +4796,7 @@ pub unsafe fn timesdec(result: usize, left: usize, right: usize) {
             }
         }
         out -= 1;
-        digits[out] = (carry % 10) as u8;
+        platform::write_u8(digits + out, (carry % 10) as u8);
         carry /= 10;
         remaining -= 1;
     }
@@ -4792,32 +4805,33 @@ pub unsafe fn timesdec(result: usize, left: usize, right: usize) {
     decimal_view_result.set_unk_2(exponent as u16);
     if carry != 0 {
         out -= 1;
-        digits[out] = carry as u8;
+        platform::write_u8(digits + out, carry as u8);
         decimal_view_result.set_unk_2(exponent.wrapping_add(1) as u16);
     }
 
     let mut copied = 0usize;
     while copied < 0x24 && out < end {
-        platform::write_u8(result + Decimal::OFFSET_UNK_5 + copied, digits[out]);
+        platform::write_u8(
+            result + Decimal::OFFSET_UNK_5 + copied,
+            platform::read_u8(digits + out),
+        );
         out += 1;
         copied += 1;
     }
     decimal_view_result.set_unk_4(copied as u8);
 
-    if out < end && digits[out] > 4 {
-        if digits[out] == 5 {
+    if out < end && platform::read_u8(digits + out) > 4 {
+        if platform::read_u8(digits + out) == 5 {
             let mut scan = out + 1;
             while scan < end {
-                if digits[scan] != 0 {
+                if platform::read_u8(digits + scan) != 0 {
                     break;
                 }
                 scan += 1;
             }
             if scan == end {
                 // observed: exact half and an even last kept digit -> no round.
-                if copied == 0
-                    || (platform::read_u8(result + Decimal::OFFSET_UNK_4 + copied) & 1) == 0
-                {
+                if copied == 0 || (platform::read_u8(digits + out - 1) & 1) == 0 {
                     return;
                 }
             }
@@ -5631,9 +5645,7 @@ pub unsafe fn long2str_802dfa74(value: u32, end: usize, spec: usize) -> usize {
     let conversion = print_format.unk_5();
     let mut base: u32;
 
-    if value == 0
-        && print_format.unk_c() == 0
-        && (print_format.unk_3() == 0 || conversion != b'o')
+    if value == 0 && print_format.unk_c() == 0 && (print_format.unk_3() == 0 || conversion != b'o')
     {
         return cursor;
     }
@@ -5673,7 +5685,7 @@ pub unsafe fn long2str_802dfa74(value: u32, end: usize, spec: usize) -> usize {
         // observed 0x802DFB58: a signed compare.
         let character = if (digit as i32) < 10 {
             b'0'.wrapping_add(digit as u8)
-        } else if conversion == b'x' {
+        } else if print_format.unk_5() == b'x' {
             b'W'.wrapping_add(digit as u8)
         } else {
             b'7'.wrapping_add(digit as u8)
@@ -5766,14 +5778,12 @@ pub unsafe fn long2str_802dfa74(value: u32, end: usize, spec: usize) -> usize {
 /// restoring-division loops.
 pub unsafe fn longlong2str_802dfcb4(value: u64, end: usize, spec: usize) -> usize {
     let print_format = PrintFormat::at(spec);
-    let conversion = print_format.unk_5();
     platform::write_u8(end - 1, 0);
+    let conversion = print_format.unk_5();
     let mut cursor = end - 1;
     let mut base: u32;
 
-    if value == 0
-        && print_format.unk_c() == 0
-        && (print_format.unk_3() == 0 || conversion != b'o')
+    if value == 0 && print_format.unk_c() == 0 && (print_format.unk_3() == 0 || conversion != b'o')
     {
         return cursor;
     }
@@ -5807,11 +5817,14 @@ pub unsafe fn longlong2str_802dfcb4(value: u64, end: usize, spec: usize) -> usiz
 
     let mut digits: u32 = 0;
     loop {
-        let digit = (magnitude % base as u64) as u32;
-        magnitude /= base as u64;
-        let character = if digit < 10 {
+        let digit =
+            platform::guest_fn!(0x802D_CFFCusize, fn(u64, u64) -> u64)(magnitude, base as u64)
+                as u32;
+        magnitude =
+            platform::guest_fn!(0x802D_CDD8usize, fn(u64, u64) -> u64)(magnitude, base as u64);
+        let character = if (digit as i32) < 10 {
             b'0'.wrapping_add(digit as u8)
-        } else if conversion == b'x' {
+        } else if print_format.unk_5() == b'x' {
             b'W'.wrapping_add(digit as u8)
         } else {
             b'7'.wrapping_add(digit as u8)
@@ -5831,7 +5844,8 @@ pub unsafe fn longlong2str_802dfcb4(value: u64, end: usize, spec: usize) -> usiz
     }
 
     if crate::game::layouts::RecLonglong2str802dfcb4Spec::at(spec as usize).unk_0() == 2 {
-        let mut width = crate::game::layouts::RecLonglong2str802dfcb4Spec::at(spec as usize).unk_8();
+        let mut width =
+            crate::game::layouts::RecLonglong2str802dfcb4Spec::at(spec as usize).unk_8();
         if negative || print_format.unk_1() != 0 {
             width = width.wrapping_sub(1);
         }
@@ -7071,15 +7085,16 @@ pub unsafe fn ull2dec(out: usize, value: u64) {
     let mut length: u8 = 0;
     while remaining != 0 {
         // observed 0x802DDAE4/0x802DDB0C: remainder then quotient by ten.
-        let digit = mod2u(remaining, 10) as u8;
+        let digit = platform::guest_fn!(0x802D_CFFCusize, fn(u64, u64) -> u64)(remaining, 10) as u8;
         platform::write_u8(out + Decimal::OFFSET_UNK_5 + length as usize, digit);
         length = length.wrapping_add(1);
-        remaining = div2u(remaining, 10);
+        decimal.set_unk_4(length);
+        remaining = platform::guest_fn!(0x802D_CDD8usize, fn(u64, u64) -> u64)(remaining, 10);
     }
 
     let mut low = out + Decimal::OFFSET_UNK_5;
     let mut high = out + Decimal::OFFSET_UNK_5 + length as usize;
-    while low < high {
+    while low + 1 < high {
         high -= 1;
         let left = platform::read_u8(low);
         let right = platform::read_u8(high);
@@ -9147,7 +9162,7 @@ pub unsafe fn egg_effect_manager_create_memory_manager(manager: usize, request: 
 
         EGGEffectMemoryManager::at(pool).set_unk_8(build_element_list(
             pool,
-            count_a,
+            0x4,
             0x138,
             0x802D_A5A0,
             0x802D_A600,
@@ -9155,7 +9170,7 @@ pub unsafe fn egg_effect_manager_create_memory_manager(manager: usize, request: 
         ) as u32);
         EGGEffectMemoryManager::at(pool).set_unk_10(build_element_list(
             pool,
-            count_b,
+            0xc,
             0x158,
             0x802D_A970,
             0x802D_A9C0,
@@ -9163,7 +9178,7 @@ pub unsafe fn egg_effect_manager_create_memory_manager(manager: usize, request: 
         ) as u32);
         EGGEffectMemoryManager::at(pool).set_unk_18(build_element_list(
             pool,
-            count_c,
+            0x14,
             0xC0,
             0x802D_B0F0,
             0x802D_B140,
@@ -9171,7 +9186,7 @@ pub unsafe fn egg_effect_manager_create_memory_manager(manager: usize, request: 
         ) as u32);
         EGGEffectMemoryManager::at(pool).set_unk_20(build_element_list(
             pool,
-            count_d,
+            0x1c,
             0xE4,
             0x802D_B030,
             0x802D_B080,
@@ -9180,6 +9195,7 @@ pub unsafe fn egg_effect_manager_create_memory_manager(manager: usize, request: 
     }
 
     let platform_manager = call0_u32(0x8028_6630) as usize;
+    let manager_count = egg_effect_manager.unk_8();
     EGGEffectSingleton::at(platform_manager).set_unk_0(pool as u32);
     if pool == 0 {
         // observed 0x802D9300: the two cache words are manager + 0xC014 and
@@ -9187,11 +9203,7 @@ pub unsafe fn egg_effect_manager_create_memory_manager(manager: usize, request: 
         EGGEffectSingleton::at(platform_manager).set_unk_c014(0);
         EGGEffectSingleton::at(platform_manager).set_unk_c018(0);
     } else {
-        platform::call2(
-            0x8028_6640,
-            platform_manager as u32,
-            egg_effect_manager.unk_8(),
-        );
+        platform::call2(0x8028_6640, platform_manager as u32, manager_count);
     }
     total
 }
@@ -9778,18 +9790,18 @@ pub unsafe fn egg_ex_effect_param_set_emit_interval(object: usize, value: u16, m
 /// vtable arguments; the argument order here matches the call sites.
 unsafe fn build_element_list(
     owner: usize,
-    count: u32,
+    count_offset: usize,
     stride: u32,
     construct: usize,
     destroy: usize,
     vtable: u32,
 ) -> usize {
-    let vtable_ptr = platform::read_u32(owner) as usize;
-    let allocate =
-        platform::read_u32(vtable_ptr + crate::game::vslot::MEMORY_MANAGER_ALLOC_HEAP) as usize;
-
+    let count = platform::read_u32(owner + count_offset);
     let mut first: usize = 0;
     if (count as i32) > 0 {
+        let vtable_ptr = platform::read_u32(owner) as usize;
+        let allocate =
+            platform::read_u32(vtable_ptr + crate::game::vslot::MEMORY_MANAGER_ALLOC_HEAP) as usize;
         let storage = platform::call2(
             allocate,
             owner as u32,
@@ -9813,6 +9825,7 @@ unsafe fn build_element_list(
         return 0;
     }
 
+    let count = platform::read_u32(owner + count_offset);
     SdkElementList::at(list).set_unk_20(vtable);
     platform::call2(0x8022_8DD0, (list + 4) as u32, 0);
     platform::call2(0x8022_8DD0, (list + 0x10) as u32, 0);
@@ -9824,7 +9837,7 @@ unsafe fn build_element_list(
     while index < count {
         crate::game::layouts::RecBuildElementListElement::at(element as usize).set_unk_8(index);
         platform::call2(0x8022_8DF0, (list + 4) as u32, element as u32);
-        element += stride as usize;
+        element = (element as u32).wrapping_add(stride) as usize;
         index += 1;
     }
 
@@ -16719,22 +16732,22 @@ pub unsafe fn egg_screen_get_pos_size_in_efb(this: usize) {
     // convention the console scroller uses: a negative coordinate keeps its
     // fractional part and hands the even part of its magnitude to +0x80/+0x84.
     if x < 0.0 {
-        let trunc = x as i32;
+        let trunc = crate::rel_fill::fctiwz(x) as i32;
         let magnitude = trunc.wrapping_neg() as u32;
         egg_screen.set_unk_80(magnitude & !1u32);
-        x -= (-(trunc as f64)) as f32;
+        x -= trunc as f32;
         egg_screen.set_unk_58(x);
     }
     if y < 0.0 {
-        let trunc = y as i32;
+        let trunc = crate::rel_fill::fctiwz(y) as i32;
         let magnitude = trunc.wrapping_neg() as u32;
         egg_screen.set_unk_84(magnitude & !1u32);
-        y -= (-(trunc as f64)) as f32;
+        y -= trunc as f32;
         egg_screen.set_unk_5c(y);
     }
     if flags & 0x0002 != 0 {
-        x -= ((x as i32) & 1) as f32;
-        y -= ((y as i32) & 1) as f32;
+        x -= ((crate::rel_fill::fctiwz(x) as i32) & 1) as f32;
+        y -= ((crate::rel_fill::fctiwz(y) as i32) & 1) as f32;
         egg_screen.set_unk_58(x);
         egg_screen.set_unk_5c(y);
     }
@@ -16744,15 +16757,13 @@ pub unsafe fn egg_screen_get_pos_size_in_efb(this: usize) {
     egg_screen.set_unk_60(content_width);
     egg_screen.set_unk_64(content_height);
     if flags & 0x0004 != 0 {
-        content_width -= ((content_width as i32) & 3) as f32;
-        content_height -= ((content_height as i32) & 3) as f32;
+        content_width -= ((crate::rel_fill::fctiwz(content_width) as i32) & 3) as f32;
+        content_height -= ((crate::rel_fill::fctiwz(content_height) as i32) & 3) as f32;
         egg_screen.set_unk_60(content_width);
         egg_screen.set_unk_64(content_height);
     }
-    // observed: the final store is `(float)(double)(int)v`, a truncation
-    // toward zero; `as i32 as f32` performs the same two conversions.
-    let content_width = (content_width as i32) as f32;
-    let content_height = (content_height as i32) as f32;
+    let content_width = (crate::rel_fill::fctiwz(content_width) as i32) as f32;
+    let content_height = (crate::rel_fill::fctiwz(content_height) as i32) as f32;
     egg_screen.set_unk_60(content_width);
     egg_screen.set_unk_64(content_height);
 

@@ -220,7 +220,7 @@ pub unsafe fn da_en_gesso_initialize_state_swim_wait(actor: usize) {
 pub unsafe fn da_en_gesso_execute_state_swim_wait(actor: usize) {
     let gesso = DaEnGesso::at(actor);
     crate::platform::call1(crate::platform::rel(0x80A6_1B60usize), actor as u32);
-    gesso_step_countdown_and_angle_80a61b20(actor);
+    platform::call1(crate::platform::rel(0x80A6_1B20usize), actor as u32);
     let holder = platform::read_u32(
         crate::game::layouts::DaEnGesso::at(actor as usize).body_holder_addr() as usize,
     ) as usize;
@@ -230,11 +230,9 @@ pub unsafe fn da_en_gesso_execute_state_swim_wait(actor: usize) {
         gesso.body_holder_addr(),
     );
     call1(D_BASE_ACTOR_CALC_SPEED_X, actor as u32);
-    gesso_damp_y_speed_toward_target_80a61e60(actor);
+    platform::call1(crate::platform::rel(0x80A6_1E60usize), actor as u32);
     call1(D_BASE_ACTOR_POS_MOVE, actor as u32);
-    platform::in_frame(crate::platform::rel(0x80A6_1D90u32), || {
-        gesso_set_angles_from_height_diff_80a61d90(actor)
-    });
+    crate::platform::call1(crate::platform::rel(0x80A6_1D90usize), actor as u32);
 
     if call1(FANM_IS_STOP, gesso.anim_holder_addr()) != 0
         && crate::game::layouts::DBaseActor::at(actor as usize)
@@ -1106,19 +1104,18 @@ pub unsafe fn da_en_gesso_initialize_state_swim_up(this: usize) {
         default_scale
     };
 
-    platform::in_frame(crate::platform::rel(0x80A6_1A80u32), || {
-        gesso_set_clip_by_index_with_frame_and_rate_80a61a80(
-            scale as f64,
-            read_f32(crate::platform::rel(BLEND)) as f64,
-            this,
-            4,
-            1,
-        )
-    });
+    crate::platform::guest_fn!(
+        crate::platform::rel(0x80A6_1A80usize),
+        fn(f64, f64, usize, u32, u32)
+    )(
+        scale as f64,
+        read_f32(crate::platform::rel(BLEND)) as f64,
+        this,
+        4,
+        1,
+    );
 
-    let side = platform::in_frame(crate::platform::rel(0x80A6_1F90u32), || {
-        gesso_choose_facing_variant_80a61f90(this)
-    }) as u8;
+    let side = crate::platform::call1(crate::platform::rel(0x80A6_1F90usize), this as u32) as u8;
     // **(ext)** `main.dol` byte table (`01 ff`): `lbzx`, `extsb r4,r4`, then the
     // signed `xoris 0x8000` int-to-float, so side 1 is `-1.0`.
     let count = crate::game::layouts::AgTblW132Table8042c1a0::at(W132_TABLE_8042C1A0)
@@ -1129,13 +1126,25 @@ pub unsafe fn da_en_gesso_initialize_state_swim_up(this: usize) {
 
     crate::game::layouts::DActor::at(this as usize).set_facing(side);
     let zero = read_f32(crate::platform::rel(ZERO));
-    crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(zero);
-    crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(zero);
-    crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(zero);
-    crate::game::layouts::DBaseActor::at(this as usize).set_accel(read_f32(crate::platform::rel(DATA_80B2D2B8)));
-    crate::game::layouts::DBaseActor::at(this as usize).set_gravity(read_f32(crate::platform::rel(DATA_80B2D2BC)));
-    crate::game::layouts::DBaseActor::at(this as usize).speed_target().set_x(speed);
-    crate::game::layouts::DBaseActor::at(this as usize).speed_target().set_y(read_f32(crate::platform::rel(DATA_80B2D2B4)));
+    crate::game::layouts::DBaseActor::at(this as usize)
+        .speed()
+        .set_x(zero);
+    crate::game::layouts::DBaseActor::at(this as usize)
+        .speed()
+        .set_y(zero);
+    crate::game::layouts::DBaseActor::at(this as usize)
+        .speed()
+        .set_z(zero);
+    crate::game::layouts::DBaseActor::at(this as usize)
+        .set_accel(read_f32(crate::platform::rel(DATA_80B2D2B8)));
+    crate::game::layouts::DBaseActor::at(this as usize)
+        .set_gravity(read_f32(crate::platform::rel(DATA_80B2D2BC)));
+    crate::game::layouts::DBaseActor::at(this as usize)
+        .speed_target()
+        .set_x(speed);
+    crate::game::layouts::DBaseActor::at(this as usize)
+        .speed_target()
+        .set_y(read_f32(crate::platform::rel(DATA_80B2D2B4)));
 
     let _ = w144_actor_vcall(this as u32, 0x2B0);
 }

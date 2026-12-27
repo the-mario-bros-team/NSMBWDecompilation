@@ -794,8 +794,14 @@ pub unsafe fn glpole_capture_player_slot_80a68170(actor: usize, target: usize, p
 /// epilogue artefacts are elided and hide no value.
 pub unsafe fn glpole_has_unclaimed_player_in_band_80a682a0(actor: usize) -> u32 {
     let goal = DaEnGlpole::at(actor);
-    let left = crate::game::layouts::DBaseActor::at(actor as usize).pos().x() - read_f32(crate::platform::rel(F32_80B4939C));
-    let right = crate::game::layouts::DBaseActor::at(actor as usize).pos().x() + read_f32(crate::platform::rel(F32_80B4939C));
+    let left = crate::game::layouts::DBaseActor::at(actor as usize)
+        .pos()
+        .x()
+        - read_f32(crate::platform::rel(F32_80B4939C));
+    let right = crate::game::layouts::DBaseActor::at(actor as usize)
+        .pos()
+        .x()
+        + read_f32(crate::platform::rel(F32_80B4939C));
     let mut bit = 1u8;
     let mut index = 0u32;
     loop {
@@ -807,7 +813,7 @@ pub unsafe fn glpole_has_unclaimed_player_in_band_80a682a0(actor: usize) -> u32 
                 skip = true;
             } else {
                 let x = player_body.pos().x();
-                skip = x < left || right < x;
+                skip = !(x >= left && x <= right);
             }
         }
         if !skip {

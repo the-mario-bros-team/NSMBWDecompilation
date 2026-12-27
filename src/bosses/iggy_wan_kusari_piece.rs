@@ -432,7 +432,7 @@ pub unsafe fn d_iggy_wan_kusari_piece_calc_pos_angle(this: usize) {
     DIggyWanKusariPiece::at(this).set_angle_y(heading as i16);
     let square = dz * dz + dx * dx;
     let mut length = read_f32(W88_W_69B0);
-    if length < square {
+    if !(square <= length) {
         let inverse = call1_f64(W100_RSQRT, square as f64) as f32;
         length = square * inverse;
     }
@@ -441,7 +441,11 @@ pub unsafe fn d_iggy_wan_kusari_piece_calc_pos_angle(this: usize) {
     let tail = read_u32(SDA2_BASE - 0x69A8);
     DIggyWanKusariPiece::at(this).set_angle_x(bearing as i16);
     DIggyWanKusariPiece::at(this).set_angle_z(0);
-    DIggyWanKusariPiece::at(this).set_pos_x(scale * (DIggyWanKusariPiece::at(this).start_x() + DIggyWanKusariPiece::at(this).end_x()));
-    DIggyWanKusariPiece::at(this).set_pos_y(scale * (DIggyWanKusariPiece::at(this).start_y() + DIggyWanKusariPiece::at(this).end_y()));
+    DIggyWanKusariPiece::at(this).set_pos_x(
+        scale * (DIggyWanKusariPiece::at(this).start_x() + DIggyWanKusariPiece::at(this).end_x()),
+    );
+    DIggyWanKusariPiece::at(this).set_pos_y(
+        scale * (DIggyWanKusariPiece::at(this).start_y() + DIggyWanKusariPiece::at(this).end_y()),
+    );
     write_u32(this + DIggyWanKusariPiece::OFFSET_POS_Z, tail);
 }

@@ -922,7 +922,7 @@ unsafe fn play_yoshi_egg_sound(position_ptr: usize) {
 /// # Confidence
 /// high - the calls are literal.
 pub unsafe fn yossy_set(this: usize, mode: u32) {
-    let slot = crate::platform::in_frame(0x8002_1B30, || yossy_color_search(this));
+    let slot = crate::platform::call1(0x8002_1B30usize, this as u32);
     let mut position = crate::platform::GuestLocal::at_frame(0x10, pos_words(this));
     if mode == 2 {
         position[1] += platform::read_f32(F32_SDA2_MODE_LIFT);
@@ -932,7 +932,7 @@ pub unsafe fn yossy_set(this: usize, mode: u32) {
     platform::call5(
         CONSTRUCT,
         PROFILE_YOSHI_EGG,
-        (slot & 0xFFFF) | ((mode << 4) & 0x0FFF_FFFF),
+        (slot & 0xFFFF) | (mode << 4),
         position_ptr as u32,
         0,
         0,
@@ -1075,26 +1075,30 @@ pub unsafe fn eggitem_set(this: usize, mode: u32) {
 /// # Confidence
 /// high - the loop and parameter words are literal.
 pub unsafe fn multi_eggitem_set(this: usize, mode: u32) {
-    let players = platform::call1(FN_80022390, this as u32) as i32 + 1;
-    let mut slot = crate::platform::in_frame(0x8002_1B30, || yossy_color_search(this));
+    let players = (platform::call1(FN_80022390, this as u32) as i32).wrapping_add(1);
+    let mut slot = crate::platform::call1(0x8002_1B30usize, this as u32);
     if players <= 0 {
         return;
     }
     let lift = platform::read_f32(F32_SDA2_MODE_LIFT);
     let mut index = 0usize;
     while (index as i32) < players {
-        slot = (slot + 1) & 3;
+        slot = slot.wrapping_add(1) & 3;
         let mut position = crate::platform::GuestLocal::at_frame(0x10, pos_words(this));
         if mode == 2 {
             position[1] += lift;
         }
         let position_ptr = position.as_mut_ptr() as usize;
-        let params = egg_table_bits(index)
-            | slot
-            | ((mode << 4) & 0x0FFF_FFFF)
-            | 0x0100_2000;
+        let params = egg_table_bits(index) | slot | (mode << 4) | 0x0100_2000;
         play_yoshi_egg_sound(position_ptr);
-        platform::call5(CONSTRUCT, PROFILE_YOSHI_EGG, params, position_ptr as u32, 0, 0);
+        platform::call5(
+            CONSTRUCT,
+            PROFILE_YOSHI_EGG,
+            params,
+            position_ptr as u32,
+            0,
+            0,
+        );
         index += 1;
     }
 }

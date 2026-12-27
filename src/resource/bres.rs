@@ -919,7 +919,7 @@ const ARC_SOURCE_FILE: usize = 0x8042_94A8;
 /// `0x8032A3E0` - `ARCInitHandle: bad archive format`.
 const ARC_BAD_FORMAT: usize = 0x8032_A3E0;
 /// `0x8032E404` - `Warning: ARCOpen(): file '%s' was not found under %s in the archive.`
-const ARC_WARN_FORMAT: usize = 0x8032_E404;
+const ARC_WARN_FORMAT: usize = 0x8032_E304;
 
 /// Line in `arc.c` reported by the `ARCInitHandle` panic.
 const ARC_INIT_LINE: u32 = 0x4A;
