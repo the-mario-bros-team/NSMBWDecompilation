@@ -449,6 +449,7 @@ impl GameSession {
         {
             return Err("actor rules require active story play");
         }
+        self.validate_actor_rules(self.course.ok_or("course id missing")?, &rules)?;
         self.authored_actors = AuthoredActors::new(rules);
         Ok(())
     }
@@ -492,6 +493,52 @@ impl GameSession {
 
     pub fn checkpoint_active(&self) -> bool {
         self.course_play.checkpoint
+    }
+
+    pub fn validate_actor_rules(
+        &self,
+        course: CourseId,
+        rules: &ActorRules,
+    ) -> Result<(), &'static str> {
+        let allowed = self
+            .campaign_course(course)
+            .map_or(7, |metadata| metadata.star_coins);
+        if !AuthoredActors::allows_medals(rules, allowed) {
+            return Err("actor medal is outside the course's medal slots");
+        }
+        Ok(())
+    }
+
+    pub fn authored_medals(&self) -> u8 {
+        self.authored_actors.advanced.medals
+    }
+
+    /// Keep geometric and actor medals in the same three per-course slots.
+    pub fn sync_authored_medals(&mut self, mask: u8) {
+        if self.authored_actors.has_advanced_rules() {
+            self.authored_actors.advanced.medals |= mask & 7;
+        }
+    }
+
+    /// Advance a scoring exit by one fixed tick once the course allows a clear.
+    /// Returns `None` for no timed exit, or whether the animation is complete.
+    pub fn advance_scoring_exit(&mut self) -> Option<bool> {
+        if self.phase != SessionPhase::Stage {
+            return None;
+        }
+        let walking = std::array::from_fn(|i| {
+            self.multiplayer
+                .as_ref()
+                .and_then(|team| team.players.get(i))
+                .is_none_or(Multiplayer::walking)
+        });
+        self.authored_actors.advance_scoring_exit(
+            &self.stage.as_ref()?.actors,
+            &mut self.players,
+            walking,
+            &mut self.hud,
+            &mut self.audio,
+        )
     }
 
     /// Authored normal exits feed the same save and clear path as goal bounds.
@@ -736,9 +783,10 @@ impl GameSession {
         {
             let mut multiplayer_player =
                 self.multiplayer.as_mut().and_then(|m| m.players.get_mut(i));
-            if multiplayer_player
-                .as_ref()
-                .is_some_and(|mp| !mp.alive || mp.bubble || mp.carried_by.is_some())
+            if p.motion == Motion::Goal
+                || multiplayer_player
+                    .as_ref()
+                    .is_some_and(|mp| !mp.alive || mp.bubble || mp.carried_by.is_some())
             {
                 continue;
             }
@@ -876,6 +924,7 @@ impl GameSession {
                 &self.grid,
                 Contacts {
                     players: &mut self.players,
+                    inputs,
                     before,
                     before_feet,
                     interact: interact_pressed,
@@ -969,6 +1018,7 @@ impl GameSession {
             position.y += 28.0;
             sprites.push(marker(7, position, Marker::Assist, 3));
         }
+        sprites.extend(self.authored_actors.combat_sprites());
         for (i, (position, kind)) in self.course_play.markers().enumerate() {
             sprites.push(marker(16 + i as u64, position, kind, 1));
         }

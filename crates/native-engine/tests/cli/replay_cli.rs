@@ -1269,7 +1269,7 @@ fn authored_named_profile_records_and_verifies_replay() {
     let rules = tmp.path("rules.txt");
     let replay = tmp.path("authored.nirp");
     fs::write(&aliases, "7 1001 ridge-exit\n").unwrap();
-    fs::write(&rules, "ridge-exit exit\n").unwrap();
+    fs::write(&rules, "ridge-exit scoring-exit\n").unwrap();
     let report = stdout(run(&[
         "--audit-course-actors",
         path(&arc),
@@ -1286,7 +1286,7 @@ fn authored_named_profile_records_and_verifies_replay() {
         "0",
         path(&tiles),
         "--ticks",
-        "24",
+        "50",
         "--actor-profiles",
         path(&aliases),
         "--actor-rules",

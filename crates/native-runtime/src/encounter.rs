@@ -11,6 +11,7 @@ pub enum ArenaKind {
 pub enum ArenaStrike {
     Stomp,
     Projectile,
+    Chill,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -120,7 +121,8 @@ impl ArenaEncounter {
             self.remaining = 0;
         } else {
             self.phase = ArenaPhase::Recovery;
-            self.remaining = 18 + u16::from(self.world) * 2;
+            self.remaining =
+                18 + u16::from(self.world) * 2 + if strike == ArenaStrike::Chill { 12 } else { 0 };
         }
         true
     }
@@ -131,5 +133,33 @@ impl ArenaEncounter {
         }
         self.phase = ArenaPhase::Cleared;
         true
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn chill_extends_recovery_before_the_multi_phase_objective() {
+        let mut initial = ArenaEncounter::for_world(0, ArenaKind::Sentinel).unwrap();
+        assert!(!initial.strike(ArenaStrike::Chill));
+        while initial.phase() != ArenaPhase::Exposed {
+            initial.tick();
+        }
+        let mut ordinary = initial;
+        assert!(ordinary.strike(ArenaStrike::Projectile));
+        assert!(initial.strike(ArenaStrike::Chill));
+        for _ in 0..18 {
+            initial.tick();
+            ordinary.tick();
+        }
+        assert_eq!(ordinary.phase(), ArenaPhase::Guarded);
+        assert_eq!(initial.phase(), ArenaPhase::Recovery);
+        for _ in 0..12 {
+            initial.tick();
+        }
+        assert_eq!(initial.phase(), ArenaPhase::Guarded);
+        assert_eq!(initial.health(), ordinary.health());
     }
 }

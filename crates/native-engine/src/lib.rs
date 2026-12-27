@@ -286,6 +286,9 @@ impl NativeEngine {
         if !self.state.courses.contains_key(&id) {
             return Err(EngineError::UnknownCourse(id));
         }
+        self.session
+            .validate_actor_rules(id, &rules)
+            .map_err(EngineError::Stage)?;
         self.state.actor_rules.insert(id, rules);
         Ok(())
     }
@@ -831,7 +834,9 @@ impl NativeEngine {
 
     fn gameplay(&mut self, inputs: &[Input]) -> Result<Option<Vec<u8>>, EngineError> {
         let feet = std::array::from_fn(|i| self.session.players.get(i).map_or(0.0, |p| p.feet().y));
+        self.session.sync_authored_medals(self.state.star_mask);
         let mut step = self.session.tick(inputs).map_err(EngineError::Stage)?;
+        self.state.star_mask |= self.session.authored_medals();
         for sprite in &mut step.frame.sprites {
             if sprite.resource == native_runtime::render_list::Marker::Player as u32 {
                 let seat = (u64::MAX - sprite.actor.0) as usize;
@@ -947,11 +952,14 @@ impl NativeEngine {
             let arena_cleared = self
                 .encounter()
                 .is_none_or(|arena| arena.phase() == ArenaPhase::Cleared);
-            if arena_cleared
-                && (secret
-                    || reached(spec.normal_goal)
-                    || (!competitive && self.session.at_authored_exit()))
-            {
+            let normal =
+                reached(spec.normal_goal) || (!competitive && self.session.at_authored_exit());
+            let cleared = if !competitive && !secret && arena_cleared {
+                self.session.advance_scoring_exit().unwrap_or(normal)
+            } else {
+                secret || normal
+            };
+            if arena_cleared && cleared {
                 if competitive {
                     finish_match = true;
                 } else {

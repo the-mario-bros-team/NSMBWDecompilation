@@ -4,7 +4,7 @@ use crate::{
     actor::Vec3,
     audio_cues::{AudioCue, AudioCueQueue},
     hud_state::HudState,
-    tile_collision::{CollisionGrid, TileKind},
+    tile_collision::{CollisionGrid, Slope, TileKind},
     water_ice::Environment,
 };
 use std::collections::BTreeSet;
@@ -123,12 +123,24 @@ impl Player {
             y: -0.1,
             ..Vec3::ZERO
         });
-        let on_ice =
-            grounded && (environment.slippery(feet) || grid.kind_at(below) == TileKind::Ice);
+        let support = grid.cell_at(below);
+        let on_ice = grounded && (environment.slippery(feet) || support.kind == TileKind::Ice);
+        let downslope = if input.crouch && grounded && !submerged {
+            match support.slope {
+                Slope::RisingLeft => 1.0,
+                Slope::RisingRight => -1.0,
+                _ => 0.0,
+            }
+        } else {
+            0.0
+        };
+        let streamlined = self.power == PowerUp::Penguin;
         let direction = i8::from(input.right) - i8::from(input.left);
         if direction != 0 {
             self.facing = direction;
-            let (traction, speed) = if submerged {
+            let (traction, speed) = if submerged && streamlined {
+                (0.40, 4.25)
+            } else if submerged {
                 (0.30, 3.0)
             } else if on_ice {
                 (0.18, 4.5)
@@ -138,7 +150,9 @@ impl Player {
             self.velocity.x =
                 (self.velocity.x + f32::from(direction) * traction).clamp(-speed, speed);
         } else {
-            self.velocity.x *= if submerged {
+            self.velocity.x *= if submerged && streamlined {
+                0.91
+            } else if submerged {
                 0.82
             } else if on_ice {
                 0.96
@@ -151,6 +165,9 @@ impl Player {
                 self.velocity.x = 0.0;
             }
         }
+        if downslope != 0.0 {
+            self.velocity.x = (self.velocity.x + 0.55 * downslope).clamp(-6.0, 6.0);
+        }
         if let Some(wind) = environment.wind {
             self.velocity.x = (self.velocity.x + wind.at(elapsed)).clamp(-6.0, 6.0);
         }
@@ -160,14 +177,22 @@ impl Player {
             self.wall_jump_ready = false;
             self.velocity.y = self.velocity.y * 0.84 + 0.48 - 0.38 * environment.gravity_scale;
             if input.jump {
-                self.velocity.y = self.velocity.y.max(2.8);
+                self.velocity.y = self.velocity.y.max(if streamlined { 3.4 } else { 2.8 });
             } else if input.crouch {
-                self.velocity.y -= 0.55;
+                self.velocity.y -= if streamlined { 0.85 } else { 0.55 };
             }
-            self.velocity.y = self.velocity.y.clamp(-2.8, 3.2);
+            self.velocity.y = if streamlined {
+                self.velocity.y.clamp(-3.6, 4.0)
+            } else {
+                self.velocity.y.clamp(-2.8, 3.2)
+            };
         } else {
             if grounded && input.jump {
-                self.velocity.y = 7.5;
+                self.velocity.y = if self.power == PowerUp::Mini {
+                    9.0
+                } else {
+                    7.5
+                };
                 self.motion = Motion::Airborne;
                 self.jump_hold = 0;
                 audio.emit(AudioCue::Jump);
@@ -178,7 +203,14 @@ impl Player {
                 self.jump_hold = 20;
             }
             if input.spin && !grounded {
-                self.velocity.y = self.velocity.y.max(4.0);
+                if self.power == PowerUp::Propeller {
+                    if self.jump_hold < 13 {
+                        self.velocity.y = self.velocity.y.max(8.0);
+                        self.jump_hold = 13;
+                    }
+                } else {
+                    self.velocity.y = self.velocity.y.max(4.0);
+                }
             }
             if self.velocity.y > 0.0 && input.jump_held && self.jump_hold < 12 {
                 self.velocity.y += 0.28;
@@ -188,11 +220,15 @@ impl Player {
             }
         }
         let mut half = Vec3 {
-            x: 7.0,
+            x: if self.power == PowerUp::Mini {
+                4.5
+            } else {
+                7.0
+            },
             y: 12.0,
             z: 4.0,
         };
-        if input.crouch && grounded && !submerged {
+        if input.crouch && grounded && !submerged && downslope == 0.0 {
             half.y = 8.0;
             self.motion = Motion::Crouching;
         } else if self.motion == Motion::Crouching {
@@ -414,5 +450,78 @@ mod tests {
         }
         assert_eq!(p.coins, 1);
         assert_eq!(h.coins, 1);
+    }
+    #[test]
+    fn crouching_slides_down_an_authored_floor_slope() {
+        let mut grid = CollisionGrid::new(8, 8);
+        grid.set(
+            2,
+            1,
+            crate::TileCell::for_kind(TileKind::Solid).on_slope(Slope::RisingRight),
+        );
+        let mut player = Player {
+            position: Vec3 {
+                x: 40.0,
+                y: 36.0,
+                z: 0.0,
+            },
+            ..Player::default()
+        };
+        player.tick(
+            Input {
+                crouch: true,
+                ..Input::default()
+            },
+            &grid,
+            &mut HudState::default(),
+            &mut AudioCueQueue::default(),
+        );
+        assert!(player.position.x < 40.0);
+        assert!(player.velocity.x < 0.0);
+    }
+
+    #[test]
+    fn rotor_lift_is_single_use_in_air_and_current_form_swims_faster() {
+        let mut grid = CollisionGrid::new(8, 8);
+        let point = Vec3 {
+            x: 40.0,
+            y: 40.0,
+            z: 0.0,
+        };
+        let mut player = Player {
+            position: point,
+            motion: Motion::Airborne,
+            power: PowerUp::Propeller,
+            ..Player::default()
+        };
+        let mut hud = HudState::default();
+        let mut audio = AudioCueQueue::default();
+        let spin = Input {
+            spin: true,
+            ..Input::default()
+        };
+        player.tick(spin, &grid, &mut hud, &mut audio);
+        let boost = player.velocity.y;
+        assert!(boost > 7.0);
+        player.tick(spin, &grid, &mut hud, &mut audio);
+        assert!(player.velocity.y < boost);
+        grid.set(2, 2, crate::TileCell::for_kind(TileKind::Water));
+        let mut swimmer = Player {
+            position: point,
+            ..Player::default()
+        };
+        let mut streamlined = Player {
+            power: PowerUp::Penguin,
+            ..swimmer.clone()
+        };
+        let swim = Input {
+            right: true,
+            jump: true,
+            ..Input::default()
+        };
+        swimmer.tick(swim, &grid, &mut hud, &mut audio);
+        streamlined.tick(swim, &grid, &mut hud, &mut audio);
+        assert!(streamlined.velocity.x > swimmer.velocity.x);
+        assert!(streamlined.velocity.y > swimmer.velocity.y);
     }
 }

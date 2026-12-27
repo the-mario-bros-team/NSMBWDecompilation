@@ -303,11 +303,14 @@ impl CollisionGrid {
     }
 
     pub fn kind_at(&self, point: Vec3) -> TileKind {
+        self.cell_at(point).kind
+    }
+
+    pub(crate) fn cell_at(&self, point: Vec3) -> TileCell {
         self.cell(
             (point.x / CELL_SIZE).floor() as i32,
             (point.y / CELL_SIZE).floor() as i32,
         )
-        .kind
     }
 
     /// Fill this grid's window from the selected collision layer.

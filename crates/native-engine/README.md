@@ -112,6 +112,16 @@ For caller-authored courses, `--course-arc PATH --actor-rules RULES --ticks N` u
 | `moving-platform` | Land on the platform to ride it horizontally. |
 | `checkpoint` | Touch to record a story respawn point. |
 | `exit` | Touch to request a normal course clear. Existing course clear conditions still apply. |
+| `flare-pickup`, `frost-pickup` | Equip a fire or ice shot. A fresh ability press fires once. Ice briefly freezes hostile actors. |
+| `rotor-pickup`, `current-pickup`, `compact-pickup` | Equip an aerial lift, stronger swim movement, or a narrower high-jumping form. The compact form needs a ground pound to defeat a patrol from above. |
+| `shield-pickup` | Temporarily defeat hostile actors on contact. |
+| `kickable-prop` | Stomp to launch, or interact to carry, then interact again to throw. A moving prop can hit a hostile actor. |
+| `falling-mass` | A timed falling obstacle returns to its starting height. |
+| `orbit-platform`, `swing-platform`, `balance-platform` | Ride a cyclic or swinging platform, or one that lowers under a rider and rises when empty. |
+| `medal-1`, `medal-2`, `medal-3` | Collect one of the course's three medal slots. Geometric and actor pickups share those slots. |
+| `scoring-exit` | Touch the beacon to start a short scoring animation, then clear through the normal save path. |
+
+Crouching on a floor slope slides downhill. Input scripts accept `s` for an ability or shot, `c` to crouch, and `p` for a ground pound. Advanced actor snapshots preserve carried props, projectiles, frozen hazards, medals, and the scoring exit timer.
 
 Provide `--actor-profiles ALIASES` with either `--course-arc` or `--audit-course-actors` to separate a course's sprite type from its native profile ID. Each row contains two decimal numbers, sprite type followed by profile ID, and an optional name such as `7 1001 ridge-cache`. Use `ridge-cache reward-block` or `1001 reward-block` in the rules file. Names start with an ASCII letter and can contain letters, digits, hyphens, and underscores. Several sprite types can point to one profile, with one unique name per named profile. An explicit manifest uses only listed aliases for behavior, while unlisted sprites remain visible as static markers in their area. Omitting the manifest retains the authored archive's identity convention.
 

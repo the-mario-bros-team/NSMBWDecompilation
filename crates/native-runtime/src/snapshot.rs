@@ -25,7 +25,7 @@ use std::{
 };
 
 const MAGIC: &[u8; 4] = b"NRTS";
-const VERSION: u16 = 5;
+const VERSION: u16 = 6;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SnapshotError {
@@ -55,8 +55,10 @@ impl std::error::Error for SnapshotError {}
 impl GameSession {
     pub fn snapshot(&self) -> Vec<u8> {
         let mut output = MAGIC.to_vec();
-        let version = if self.course_events.enabled() || self.collision_grid().extended_tiles() {
+        let version = if self.authored_actors.has_advanced_rules() {
             VERSION
+        } else if self.course_events.enabled() || self.collision_grid().extended_tiles() {
+            5
         } else if self.authored_actors.extended() {
             4
         } else if self.authored_actors.enabled() {
@@ -75,6 +77,9 @@ impl GameSession {
         }
         if version >= 5 {
             self.course_events.write(&mut output);
+        }
+        if version >= 6 {
+            self.authored_actors.advanced.write(&mut output);
         }
         output
     }
@@ -104,6 +109,13 @@ impl GameSession {
         }
         if version >= 5 {
             session.course_events = State::read(&mut input)?;
+        }
+        if version >= 6 {
+            session.authored_actors.advanced = State::read(&mut input)?;
+        } else if session.authored_actors.has_advanced_rules() {
+            return Err(SnapshotError::InvalidState(
+                "advanced actor rules require version 6",
+            ));
         }
         if !input.0.is_empty() {
             return Err(SnapshotError::TrailingBytes);
@@ -438,8 +450,11 @@ state_enum!(CourseRole { 0 => Regular, 1 => Tower, 2 => Castle, 3 => Airship, 4 
 state_enum!(crate::authored_actors::ActorBehavior {
     0 => Pickup, 1 => Patrol, 2 => LaunchPad, 3 => RewardBlock, 4 => BreakableBlock,
     5 => RollingHazard, 6 => RisingHazard, 7 => TransitGate, 8 => MovingPlatform,
-    9 => Checkpoint, 10 => Exit
+    9 => Checkpoint, 10 => Exit, 11 => PowerPickup(power), 12 => ShieldPickup,
+    13 => KickableProp, 14 => FallingMass, 15 => OrbitPlatform, 16 => SwingPlatform,
+    17 => BalancePlatform, 18 => Medal(slot), 19 => ScoringExit
 });
+state_enum!(crate::items::ProjectileKind { 0 => Fireball, 1 => Iceball });
 state_fields!(CampaignCourse {
     id,
     role,

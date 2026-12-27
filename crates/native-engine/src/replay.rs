@@ -46,10 +46,10 @@ impl InputScript {
     }
 
     fn append(&mut self, key: u8, count: usize, line: usize) -> Result<(), ScriptError> {
-        if !b".lrjLRbi".contains(&key) {
+        if !b".lrjLRbiscp".contains(&key) {
             return Err(ScriptError {
                 line,
-                reason: "inputs must use only . l r j L R b i",
+                reason: "inputs must use only . l r j L R b i s c p",
             });
         }
         let end = self.len().checked_add(count).ok_or(ScriptError {
@@ -113,6 +113,22 @@ fn input_for(key: u8) -> Input {
         jump_held: matches!(key, b'j' | b'L' | b'R'),
         bubble: key == b'b',
         interact: key == b'i',
-        ..Input::default()
+        spin: key == b's',
+        crouch: key == b'c',
+        ground_pound: key == b'p',
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn ability_controls_are_available_in_authored_scripts() {
+        let script: InputScript = "s c*2 p".parse().unwrap();
+        assert!(script.input_at(0).spin);
+        assert!(script.input_at(1).crouch && script.input_at(2).crouch);
+        assert!(script.input_at(3).ground_pound);
+        assert_eq!(script.input_at(4), Input::default());
     }
 }

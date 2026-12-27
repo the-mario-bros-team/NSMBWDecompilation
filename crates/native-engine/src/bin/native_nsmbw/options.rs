@@ -18,7 +18,7 @@ and --multiplayer 1..4.\nRecord or play a party input file with --record-replay 
 
 Resolutions: 640x360 (default), 854x480, 1280x720.
 Script: one action per tick: . idle, l left, r right, j jump,
-L left+jump, R right+jump, b bubble, i interact. Ticks after the script are idle.
+L left+jump, R right+jump, b bubble, i interact, s ability, c crouch, p ground pound.\nTicks after the script are idle.
 Script files also accept whitespace, # comments and repeats such as r*60.
 ";
 

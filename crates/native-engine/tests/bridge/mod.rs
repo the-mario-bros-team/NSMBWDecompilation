@@ -916,3 +916,190 @@ fn authored_source_tile_id_dispatches_event_conduit_and_replays_after_restore() 
     );
     assert_eq!(game.session().snapshot(), restored.session().snapshot());
 }
+
+#[test]
+fn authored_medal_and_scoring_exit_replay_through_clear_and_save() {
+    use native_runtime::authored_actors::ActorBehavior;
+    let mut bytes = stage_bytes();
+    let offset = u32::from_be_bytes(bytes[56..60].try_into().unwrap()) as usize;
+    for (object, x) in bytes[offset..offset + 32]
+        .as_chunks_mut::<16>()
+        .0
+        .iter_mut()
+        .zip([5_u16, 9])
+    {
+        object[2..4].copy_from_slice(&x.to_be_bytes());
+        object[4..6].copy_from_slice(&2_u16.to_be_bytes());
+        object[12] = 1;
+    }
+    let archive = CourseArchive::parse(u8_archive(&[
+        ("course1.bin", bytes),
+        ("course1_bgdatL1.bin", placements(&[[0, 0, 0, 30, 1]])),
+    ]))
+    .unwrap();
+    let mut game = engine();
+    let id = course(0, 0);
+    let sets = tilesets();
+    archive.register(&mut game, id, rules(&sets)).unwrap();
+    game.register_actor_rules(
+        id,
+        BTreeMap::from([
+            (ProfileId(29), ActorBehavior::Medal(0)),
+            (ProfileId(30), ActorBehavior::ScoringExit),
+        ]),
+    )
+    .unwrap();
+    map(&mut game, 1);
+    assert_eq!(menu(&mut game, MenuAction::Confirm).screen, Screen::Stage);
+    for _ in 0..48 {
+        assert_eq!(right(&mut game).screen, Screen::Stage);
+        if game.session().players[0].goal_capture {
+            break;
+        }
+    }
+    assert!(game.session().players[0].goal_capture);
+    assert_eq!(game.session().authored_medals(), 1);
+    assert_eq!(game.session().hud.star_coins, 1);
+    let initial_score = game.session().hud.score;
+    let snapshot = game.session().snapshot();
+    assert_eq!(&snapshot[4..6], &6_u16.to_le_bytes());
+    let mut restored = NativeEngine::from_snapshot(&game.snapshot()).unwrap();
+    for tick in 0..18 {
+        let actual = frame(&mut game);
+        let replay = frame(&mut restored);
+        assert_eq!(actual.digests(), replay.digests());
+        assert_eq!(
+            actual.screen,
+            if tick == 17 {
+                Screen::CourseClear
+            } else {
+                Screen::Stage
+            }
+        );
+    }
+    assert!(game.session().hud.score >= initial_score + 100);
+    assert_eq!(game.save_bytes(), restored.save_bytes());
+    let save = Save::parse(&game.save_bytes()).unwrap();
+    assert_ne!(
+        save.regular[0].courses[0][0].0 & CourseFlags::NORMAL_EXIT,
+        0
+    );
+}
+
+#[test]
+fn moving_authored_combat_shot_survives_midflight_restore() {
+    use native_runtime::{authored_actors::ActorBehavior, Input, PowerUp};
+    let mut game = engine();
+    let id = course(0, 0);
+    let mut authored = spec(region(220.0, 240.0));
+    let mut target = authored.stage.course.objects[0];
+    authored.stage.course.objects[0].y = 2;
+    target.kind = 12;
+    target.x = 5;
+    target.y = 2;
+    authored.stage.course.objects.push(target);
+    authored.profiles.insert(12, ProfileId(24));
+    game.register_course(id, authored).unwrap();
+    game.register_actor_rules(
+        id,
+        BTreeMap::from([
+            (ProfileId(19), ActorBehavior::PowerPickup(PowerUp::Ice)),
+            (ProfileId(24), ActorBehavior::Patrol),
+        ]),
+    )
+    .unwrap();
+    map(&mut game, 1);
+    menu(&mut game, MenuAction::Confirm);
+    assert_eq!(game.session().players[0].power, PowerUp::Ice);
+    let ability = Input {
+        spin: true,
+        ..Input::default()
+    };
+    let shot = game.tick(None, &[ability]).unwrap();
+    assert!(shot
+        .world
+        .unwrap()
+        .sprites
+        .iter()
+        .any(|s| s.resource == Marker::Particle as u32));
+    let mut restored = NativeEngine::from_snapshot(&game.snapshot()).unwrap();
+    for _ in 0..20 {
+        assert_eq!(frame(&mut game).digests(), frame(&mut restored).digests());
+        assert_eq!(game.session().snapshot(), restored.session().snapshot());
+    }
+}
+
+#[test]
+fn every_advanced_manifest_rule_replays_from_a_live_engine_snapshot() {
+    use native_runtime::{authored_actors::ActorBehavior, Input};
+    let names = [
+        "flare-pickup",
+        "frost-pickup",
+        "rotor-pickup",
+        "current-pickup",
+        "compact-pickup",
+        "shield-pickup",
+        "kickable-prop",
+        "falling-mass",
+        "orbit-platform",
+        "swing-platform",
+        "balance-platform",
+        "medal-1",
+        "medal-2",
+        "medal-3",
+        "scoring-exit",
+    ];
+    for name in names {
+        let mut game = engine();
+        let id = course(0, 0);
+        let behavior = ActorBehavior::from_name(name).unwrap();
+        let mut authored = spec(region(220.0, 240.0));
+        // Put carried and collectible actors within reach, and leave a clear
+        // vertical path for moving platforms and the falling obstacle.
+        authored.stage.course.objects[0].y = if matches!(
+            behavior,
+            ActorBehavior::FallingMass
+                | ActorBehavior::OrbitPlatform
+                | ActorBehavior::SwingPlatform
+                | ActorBehavior::BalancePlatform
+        ) {
+            5
+        } else {
+            2
+        };
+        game.register_course(id, authored).unwrap();
+        game.register_actor_rules(id, BTreeMap::from([(ProfileId(19), behavior)]))
+            .unwrap();
+        map(&mut game, 1);
+        assert_eq!(menu(&mut game, MenuAction::Confirm).screen, Screen::Stage);
+        let activate = Input {
+            interact: true,
+            spin: true,
+            ..Input::default()
+        };
+        game.tick(None, &[activate]).unwrap();
+        let snapshot = game.snapshot();
+        let mut restored = NativeEngine::from_snapshot(&snapshot).unwrap();
+        for tick in 0..30 {
+            let input = Input {
+                right: tick < 14,
+                crouch: tick == 2,
+                interact: tick == 4,
+                spin: tick == 8,
+                jump: tick == 10,
+                ground_pound: tick == 12,
+                ..Input::default()
+            };
+            assert_eq!(
+                game.tick(None, &[input]).unwrap().digests(),
+                restored.tick(None, &[input]).unwrap().digests(),
+                "{name}, tick {tick}",
+            );
+            assert_eq!(
+                game.session().snapshot(),
+                restored.session().snapshot(),
+                "{name}, tick {tick}"
+            );
+        }
+    }
+}

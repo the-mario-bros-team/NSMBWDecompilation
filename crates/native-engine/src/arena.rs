@@ -75,7 +75,7 @@ impl ActiveArena {
                 {
                     player.stomp_bounce(false, &mut session.audio);
                 }
-                if player.power == PowerUp::Fire
+                if matches!(player.power, PowerUp::Fire | PowerUp::Ice)
                     && spin
                     && !self.previous_spin[i]
                     && self.shots[i].is_none()
@@ -86,7 +86,11 @@ impl ActiveArena {
                 {
                     self.shots[i] = Some((
                         Projectile {
-                            kind: ProjectileKind::Fireball,
+                            kind: if player.power == PowerUp::Ice {
+                                ProjectileKind::Iceball
+                            } else {
+                                ProjectileKind::Fireball
+                            },
                             position: player.position,
                             velocity: Vec3 {
                                 x: f32::from(player.facing) * 8.0,
@@ -120,7 +124,12 @@ impl ActiveArena {
                 projectile.tick(1.0, false);
                 *remaining -= 1;
                 if projectile.hits(body) {
-                    if self.encounter.strike(ArenaStrike::Projectile) {
+                    let strike = if projectile.kind == ProjectileKind::Iceball {
+                        ArenaStrike::Chill
+                    } else {
+                        ArenaStrike::Projectile
+                    };
+                    if self.encounter.strike(strike) {
                         session.audio.emit(AudioCue::Stomp);
                     }
                     *shot = None;

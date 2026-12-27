@@ -1,9 +1,12 @@
 //! Fixed-tick behaviors for explicitly authored stage actor profiles.
+pub(crate) mod advanced;
+
+use self::advanced::AdvancedActors;
 use crate::{
     actor::{Actor, ActorId, ActorKind, ActorRegistry, Lifecycle, ProfileId, Vec3},
     player::{Motion, Player},
     render_list::Marker,
-    AudioCue, AudioCueQueue, CollisionGrid, HudState,
+    AudioCue, AudioCueQueue, CollisionGrid, HudState, Input, PowerUp, Sprite,
 };
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -20,6 +23,15 @@ pub enum ActorBehavior {
     MovingPlatform,
     Checkpoint,
     Exit,
+    PowerPickup(PowerUp),
+    ShieldPickup,
+    KickableProp,
+    FallingMass,
+    OrbitPlatform,
+    SwingPlatform,
+    BalancePlatform,
+    Medal(u8),
+    ScoringExit,
 }
 
 impl ActorBehavior {
@@ -36,6 +48,21 @@ impl ActorBehavior {
             "moving-platform" => Self::MovingPlatform,
             "checkpoint" => Self::Checkpoint,
             "exit" => Self::Exit,
+            "flare-pickup" => Self::PowerPickup(PowerUp::Fire),
+            "frost-pickup" => Self::PowerPickup(PowerUp::Ice),
+            "rotor-pickup" => Self::PowerPickup(PowerUp::Propeller),
+            "current-pickup" => Self::PowerPickup(PowerUp::Penguin),
+            "compact-pickup" => Self::PowerPickup(PowerUp::Mini),
+            "shield-pickup" => Self::ShieldPickup,
+            "kickable-prop" => Self::KickableProp,
+            "falling-mass" => Self::FallingMass,
+            "orbit-platform" => Self::OrbitPlatform,
+            "swing-platform" => Self::SwingPlatform,
+            "balance-platform" => Self::BalancePlatform,
+            "medal-1" => Self::Medal(0),
+            "medal-2" => Self::Medal(1),
+            "medal-3" => Self::Medal(2),
+            "scoring-exit" => Self::ScoringExit,
             _ => return None,
         })
     }
@@ -54,10 +81,12 @@ pub(crate) struct AuthoredActors {
     rules: ActorRules,
     patrols: BTreeMap<ActorId, Patrol>,
     pub(crate) activated: BTreeSet<ActorId>,
+    pub(crate) advanced: AdvancedActors,
 }
 
 pub(crate) struct Contacts<'a> {
     pub players: &'a mut [Player],
+    pub inputs: &'a [Input],
     pub before: [Vec3; 4],
     pub before_feet: [f32; 4],
     pub interact: [bool; 4],
@@ -88,9 +117,17 @@ impl AuthoredActors {
 
     pub fn marker(&self, profile: ProfileId) -> u32 {
         match self.rules.get(&profile) {
-            Some(ActorBehavior::Pickup) => Marker::Item as u32,
             Some(
-                ActorBehavior::Patrol | ActorBehavior::RollingHazard | ActorBehavior::RisingHazard,
+                ActorBehavior::Pickup
+                | ActorBehavior::PowerPickup(_)
+                | ActorBehavior::ShieldPickup
+                | ActorBehavior::Medal(_),
+            ) => Marker::Item as u32,
+            Some(
+                ActorBehavior::Patrol
+                | ActorBehavior::RollingHazard
+                | ActorBehavior::RisingHazard
+                | ActorBehavior::FallingMass,
             ) => Marker::Enemy as u32,
             Some(ActorBehavior::Checkpoint) => Marker::Checkpoint as u32,
             Some(_) => Marker::Object as u32,
@@ -107,6 +144,54 @@ impl AuthoredActors {
         })
     }
 
+    pub(crate) fn has_advanced_rules(&self) -> bool {
+        self.rules.values().any(|behavior| {
+            matches!(
+                behavior,
+                ActorBehavior::PowerPickup(_)
+                    | ActorBehavior::ShieldPickup
+                    | ActorBehavior::KickableProp
+                    | ActorBehavior::FallingMass
+                    | ActorBehavior::OrbitPlatform
+                    | ActorBehavior::SwingPlatform
+                    | ActorBehavior::BalancePlatform
+                    | ActorBehavior::Medal(_)
+                    | ActorBehavior::ScoringExit
+            )
+        })
+    }
+
+    pub(crate) fn allows_medals(rules: &ActorRules, allowed: u8) -> bool {
+        rules.values().all(|behavior| match *behavior {
+            ActorBehavior::Medal(index) => index < 3 && allowed & (1 << index) != 0,
+            _ => true,
+        })
+    }
+
+    pub(crate) fn advance_scoring_exit(
+        &mut self,
+        registry: &ActorRegistry,
+        players: &mut [Player],
+        active: [bool; 4],
+        hud: &mut HudState,
+        audio: &mut AudioCueQueue,
+    ) -> Option<bool> {
+        if self
+            .rules
+            .values()
+            .any(|rule| *rule == ActorBehavior::ScoringExit)
+        {
+            self.advanced
+                .scoring_exit(registry, &self.rules, players, active, hud, audio)
+        } else {
+            None
+        }
+    }
+
+    pub(crate) fn combat_sprites(&self) -> impl Iterator<Item = Sprite> + '_ {
+        self.advanced.sprites()
+    }
+
     pub fn at_exit(&self, registry: &ActorRegistry, player: &Player) -> bool {
         registry.iter().any(|actor| {
             matches!(actor.kind, ActorKind::Profile(profile)
@@ -120,6 +205,8 @@ impl AuthoredActors {
         self.patrols
             .values()
             .all(|patrol| patrol.home.is_finite() && matches!(patrol.direction, -1 | 1))
+            && Self::allows_medals(&self.rules, 7)
+            && self.advanced.valid()
     }
 
     pub fn tick(
@@ -129,6 +216,12 @@ impl AuthoredActors {
         mut contacts: Contacts<'_>,
     ) -> ActorEvents {
         use ActorBehavior::*;
+        let mut events = ActorEvents::default();
+        if self.has_advanced_rules() {
+            events.deleted = self
+                .advanced
+                .advance(registry, &self.rules, grid, &mut contacts);
+        }
         let mut gates = BTreeMap::<ProfileId, Vec<Vec3>>::new();
         let actors: Vec<_> = registry
             .iter()
@@ -147,17 +240,21 @@ impl AuthoredActors {
             })
             .collect();
 
-        let mut events = ActorEvents::default();
         for (id, profile, behavior) in actors {
             let Some(actor) = registry.get_mut(id) else {
                 continue;
             };
-            let old_x = actor.position.x;
-            if matches!(behavior, Patrol | MovingPlatform)
-                || (behavior == RollingHazard && self.activated.contains(&id))
+            let old = actor.position;
+            let frozen = self.advanced.frozen(id);
+            if !frozen {
+                self.advanced.move_actor(actor, behavior, grid, &contacts);
+            }
+            if !frozen
+                && (matches!(behavior, Patrol | MovingPlatform)
+                    || (behavior == RollingHazard && self.activated.contains(&id)))
             {
                 let patrol = self.patrols.entry(id).or_insert(self::Patrol {
-                    home: old_x,
+                    home: old.x,
                     direction: 1,
                 });
                 let speed = match behavior {
@@ -167,7 +264,7 @@ impl AuthoredActors {
                 };
                 step_patrol(actor, patrol, grid, speed);
             }
-            if behavior == RisingHazard {
+            if !frozen && behavior == RisingHazard {
                 let tick = actor.execute_count % 120;
                 let rise = |time: u64| {
                     time.saturating_sub(40)
@@ -188,8 +285,9 @@ impl AuthoredActors {
                 let bounds = actor.bounds();
                 let top = bounds.max.y;
                 let mut previous_bounds = bounds;
-                previous_bounds.min.x += old_x - actor.position.x;
-                previous_bounds.max.x += old_x - actor.position.x;
+                previous_bounds.min.x += old.x - actor.position.x;
+                previous_bounds.max.x += old.x - actor.position.x;
+                let previous_top = top + old.y - actor.position.y;
                 let near = |point: Vec3| {
                     point.x >= previous_bounds.min.x - 6.0
                         && point.x <= previous_bounds.max.x + 6.0
@@ -197,18 +295,64 @@ impl AuthoredActors {
                         && point.z <= bounds.max.z
                 };
                 let landed = near(player.position)
-                    && contacts.before_feet[index] >= top
-                    && player.feet().y <= top
+                    && contacts.before_feet[index] >= previous_top
+                    && player.feet().y <= previous_top.max(top)
                     && player.velocity.y <= 0.0;
+                if frozen {
+                    if landed {
+                        stand_on(player, top);
+                    }
+                    continue;
+                }
                 let body_touch = touching(player, actor);
+                let input = contacts.inputs.get(index).copied().unwrap_or_default();
+                if body_touch
+                    && behavior.hostile()
+                    && self.advanced.melee(index, player, grid, &input)
+                {
+                    contacts.hud.score = contacts.hud.score.saturating_add(150);
+                    contacts.audio.emit(AudioCue::Stomp);
+                    consumed = true;
+                    break;
+                }
                 match behavior {
                     Pickup if body_touch => {
                         award_coin(player, contacts.hud, contacts.audio);
                         consumed = true;
                     }
+                    PowerPickup(power) if body_touch => {
+                        player.take_power_up(power, contacts.audio);
+                        consumed = true;
+                    }
+                    ShieldPickup if body_touch => {
+                        self.advanced.grant_shield(index, player, contacts.audio);
+                        consumed = true;
+                    }
+                    Medal(bit) if body_touch => {
+                        let mask = 1 << bit;
+                        if self.advanced.medals & mask == 0 {
+                            self.advanced.medals |= mask;
+                            player.collect_star_coin(contacts.hud, contacts.audio);
+                        }
+                        consumed = true;
+                    }
+                    KickableProp if landed && self.advanced.kick_prop(actor, player.facing) => {
+                        stand_on(player, top);
+                        player.stomp_bounce(false, contacts.audio);
+                    }
+                    KickableProp
+                        if body_touch
+                            && contacts.interact[index]
+                            && self.advanced.take_prop(actor, index) =>
+                    {
+                        contacts.interact[index] = false;
+                    }
                     Patrol | RollingHazard if landed => {
                         player.position.y = top + 12.0;
                         player.stomp_bounce(false, contacts.audio);
+                        if player.power == PowerUp::Mini && !input.ground_pound {
+                            continue;
+                        }
                         if behavior == Patrol || self.activated.insert(id) {
                             contacts.hud.score = contacts.hud.score.saturating_add(100);
                         }
@@ -221,7 +365,7 @@ impl AuthoredActors {
                             self.patrols
                                 .entry(id)
                                 .or_insert(self::Patrol {
-                                    home: old_x,
+                                    home: old.x,
                                     direction,
                                 })
                                 .direction = direction;
@@ -229,7 +373,7 @@ impl AuthoredActors {
                             consumed = true;
                         }
                     }
-                    Patrol | RollingHazard | RisingHazard
+                    Patrol | RollingHazard | RisingHazard | FallingMass
                         if body_touch && player.invincibility == 0 =>
                     {
                         player.invincibility = 30;
@@ -248,11 +392,12 @@ impl AuthoredActors {
                         player.motion = Motion::Airborne;
                         contacts.audio.emit(AudioCue::Jump);
                     }
-                    MovingPlatform if landed => {
-                        stand_on(player, top);
+                    MovingPlatform | OrbitPlatform | SwingPlatform | BalancePlatform if landed => {
+                        stand_on(player, previous_top);
                         let mut carry = Vec3 {
-                            x: actor.position.x - old_x,
-                            ..Vec3::ZERO
+                            x: actor.position.x - old.x,
+                            y: actor.position.y - old.y,
+                            z: 0.0,
                         };
                         grid.resolve(
                             &mut player.position,
@@ -396,7 +541,7 @@ fn step_patrol(actor: &mut Actor, patrol: &mut Patrol, grid: &CollisionGrid, spe
 }
 
 crate::snapshot::state_fields!(Patrol { home, direction });
-crate::snapshot::state_fields!(AuthoredActors { rules, patrols; default activated });
+crate::snapshot::state_fields!(AuthoredActors { rules, patrols; default activated, advanced });
 
 #[cfg(test)]
 mod tests {
@@ -409,6 +554,7 @@ mod tests {
         registry: ActorRegistry,
         grid: CollisionGrid,
         player: Player,
+        input: Input,
         hud: HudState,
         audio: AudioCueQueue,
     }
@@ -424,6 +570,7 @@ mod tests {
                 registry: ActorRegistry::default(),
                 grid: CollisionGrid::new(32, 16),
                 player: Player::default(),
+                input: Input::default(),
                 hud: HudState::default(),
                 audio: AudioCueQueue::default(),
             };
@@ -450,6 +597,7 @@ mod tests {
                 &self.grid,
                 Contacts {
                     players: std::slice::from_mut(&mut self.player),
+                    inputs: std::slice::from_ref(&self.input),
                     before: [from; 4],
                     before_feet: [from.y - 12.0; 4],
                     interact: [interact; 4],
@@ -550,5 +698,101 @@ mod tests {
         assert_eq!(scene.player.position, point(65.0, 52.0));
         assert_eq!(scene.player.motion, Motion::Grounded);
         assert_eq!(scene.registry.get(id).unwrap().position.x, 65.0);
+    }
+    #[test]
+    fn authored_elemental_shots_freeze_or_defeat_a_patrol() {
+        for power in [PowerUp::Ice, PowerUp::Fire] {
+            let (mut scene, id) = Scene::new(ActorBehavior::Patrol, 66.0, 32.0);
+            scene
+                .actors
+                .rules
+                .insert(ProfileId(1002), ActorBehavior::ShieldPickup);
+            scene.player.position = point(40.0, 32.0);
+            scene.player.power = power;
+            scene.input.spin = true;
+            for _ in 0..12 {
+                scene.tick(scene.player.position, false);
+            }
+            if power == PowerUp::Ice {
+                assert!(scene.actors.advanced.frozen(id));
+                let position = scene.registry.get(id).unwrap().position;
+                scene.tick(scene.player.position, false);
+                assert_eq!(scene.registry.get(id).unwrap().position, position);
+            } else {
+                assert!(scene.registry.get(id).is_none());
+                assert_eq!(scene.hud.score, 150);
+            }
+        }
+    }
+
+    #[test]
+    fn authored_prop_can_be_carried_and_launched_once_on_interact() {
+        let (mut scene, prop) = Scene::new(ActorBehavior::KickableProp, 64.0, 32.0);
+        scene.player.position = point(64.0, 32.0);
+        scene.tick(scene.player.position, true);
+        scene.player.position.x = 80.0;
+        scene.tick(scene.player.position, false);
+        assert_eq!(
+            scene.registry.get(prop).unwrap().position,
+            point(92.0, 36.0)
+        );
+        scene.tick(scene.player.position, true);
+        let released = scene.registry.get(prop).unwrap().position;
+        scene.tick(scene.player.position, false);
+        assert!(scene.registry.get(prop).unwrap().position.x > released.x);
+    }
+
+    #[test]
+    fn authored_orbit_swing_and_falling_mass_run_bounded_cycles() {
+        for (behavior, period) in [
+            (ActorBehavior::OrbitPlatform, 96),
+            (ActorBehavior::SwingPlatform, 128),
+            (ActorBehavior::FallingMass, 96),
+        ] {
+            let (mut scene, id) = Scene::new(behavior, 96.0, 96.0);
+            let start = scene.registry.get(id).unwrap().position;
+            let mut changed = false;
+            for _ in 0..=period {
+                scene.tick(scene.player.position, false);
+                let position = scene.registry.get(id).unwrap().position;
+                changed |= position != start;
+                assert!((position.x - start.x).abs() <= 32.0);
+                assert!((position.y - start.y).abs() <= 48.0);
+            }
+            assert!(changed);
+            assert_eq!(scene.registry.get(id).unwrap().position, start);
+        }
+    }
+
+    #[test]
+    fn authored_balance_platform_lowers_with_a_rider_and_recovers_without_one() {
+        let (mut scene, id) = Scene::new(ActorBehavior::BalancePlatform, 64.0, 48.0);
+        scene.player.position = point(64.0, 68.0);
+        scene.tick(scene.player.position, false);
+        assert_eq!(scene.player.position, point(64.0, 67.25));
+        assert_eq!(scene.registry.get(id).unwrap().position.y, 47.25);
+        scene.player.position.x = 192.0;
+        scene.tick(scene.player.position, false);
+        assert_eq!(scene.registry.get(id).unwrap().position.y, 48.0);
+    }
+
+    #[test]
+    fn authored_shield_defeats_on_contact_and_stays_separate_from_invincibility() {
+        let (mut scene, _) = Scene::new(ActorBehavior::ShieldPickup, 64.0, 32.0);
+        scene.player.position = point(64.0, 32.0);
+        assert!(scene.tick(scene.player.position, false).deleted);
+        let patrol = scene.registry.spawn(
+            ActorKind::Profile(ProfileId(1002)),
+            point(64.0, 32.0),
+            point(8.0, 8.0),
+            None,
+        );
+        scene
+            .actors
+            .rules
+            .insert(ProfileId(1002), ActorBehavior::Patrol);
+        assert!(scene.tick(scene.player.position, false).deleted);
+        assert!(scene.registry.get(patrol).is_none());
+        assert_eq!(scene.hud.score, 150);
     }
 }
