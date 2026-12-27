@@ -237,7 +237,7 @@ pub unsafe fn d_file_select_vt_0x60(actor: usize, event: i32, flag: i32) {
             treasure_ship.set_unk_1ac(1);
             body.angle().set_y(0x4000);
             let target = abi_call2!(F_MANAGER_SEARCH_BASE_BY_PROF_NAME, 0x296, 0) as usize;
-    let target_obj = ActorProf296::at(target);
+            let target_obj = ActorProf296::at(target);
             treasure_ship.set_unk_1c4(target_obj.unk_1b4());
             let point = crate::platform::GuestLocal::at_frame_unwritten(8, [0.0f32; 3]);
             // 0x8078607C loads the target point index into r5.
@@ -252,7 +252,8 @@ pub unsafe fn d_file_select_vt_0x60(actor: usize, event: i32, flag: i32) {
             treasure_ship.set_unk_1c0(point[2].to_bits());
             body.pos().set_x(point[0]);
             body.pos().set_z(point[2]);
-            body.pos().set_y(point[1] + platform::read_f32(crate::platform::rel(0x807C_F934)));
+            body.pos()
+                .set_y(point[1] + platform::read_f32(crate::platform::rel(0x807C_F934)));
             let course = platform::read_u32(0x8042_9F7C) as usize;
             Rec80786000Course::at(course).set_unk_37c(treasure_ship.unk_1c4());
             Rec80786000Course::at(course).set_unk_378(platform::read_u8(0x8042_A24E) as u32);
@@ -260,7 +261,7 @@ pub unsafe fn d_file_select_vt_0x60(actor: usize, event: i32, flag: i32) {
         } else if event == 0x22 {
             set_field_1b0_80786170(actor);
         } else if event == 4 && treasure_ship.unk_1ad() != 0 {
-            crate::platform::in_frame(crate::platform::rel(0x8078_6290u32), || restart_path_from_target_80786290(actor));
+            abi_call1!(crate::platform::rel(0x8078_6290), actor);
         }
     }
     if event == 0x22 {

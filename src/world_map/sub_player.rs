@@ -2536,35 +2536,41 @@ pub unsafe fn start_arc_move_to_player_80780010(this: usize) {
     let sub_player = DaWmSubPlayer::at(this);
     let body = DBaseActor::at(this);
     let manager = platform::read_u32(0x8042_A1A0) as usize;
-    let demo = DWmDemoActor::at(manager);
+    let current_demo = || DWmDemoActor::at(platform::read_u32(0x8042_A1A0) as usize);
     let zero = platform::read_f32(crate::platform::rel(0x807C_F698)); // 0.0
 
     sub_player.set_unk_18c(1);
     sub_player.set_unk_204(sub_player.unk_200() as u32);
-    sub_player.set_unk_200((da_wm_player_get_movement_direction(manager)) as i32);
+    sub_player.set_unk_200(abi_call1!(crate::platform::rel(0x8079_A3E0), manager) as i32);
     sub_player.set_unk_20c(0);
     sub_player.set_unk_2a4(0);
-    sub_player.set_unk_1e6(demo.unk_102());
+    sub_player.set_unk_1e6(current_demo().unk_102());
 
-    apply_motion_preset_by_direction_80780510(this);
-    call_f32_u32x3(crate::platform::rel(0x8077_E410), zero, this as u32, 2, 0xFFFF_FFFFu32);
+    abi_call1!(crate::platform::rel(0x8078_0510), this);
+    call_f32_u32x3(
+        crate::platform::rel(0x8077_E410),
+        zero,
+        this as u32,
+        2,
+        0xFFFF_FFFFu32,
+    );
     sub_player.set_unk_1d0((7) as i32);
 
-    // observed: A and C are the same three manager loads emitted twice.
+    // The first vector uses the reloaded global, the third uses the saved r28.
+    let demo = current_demo();
     let mut first =
         crate::platform::GuestLocal::at_frame(0x2C, [demo.unk_ac(), demo.unk_b0(), demo.unk_b4()]);
-    let mut second = crate::platform::GuestLocal::at_frame(
+    let second = crate::platform::GuestLocal::at_frame(
         0x20,
         [body.pos().x(), body.pos().y(), body.pos().z()],
     );
+    let demo = DWmDemoActor::at(manager);
     let mut third =
         crate::platform::GuestLocal::at_frame(0x14, [demo.unk_ac(), demo.unk_b0(), demo.unk_b4()]);
 
     let scene = platform::read_u32(0x8042_A18C) as usize;
     let world_scene = SceneA18C::at(scene);
-    let course = scene
-        + world_scene.unk_338c() as usize * 0x16518
-        + 0x3394;
+    let course = scene + world_scene.unk_338c() as usize * 0x16518 + 0x3394;
     if abi_call3!(0x800F_57A0, course, sub_player.unk_1f4(), 0x800) != 0 {
         body.pos().set_y(zero);
         third[1] = zero;
@@ -2573,22 +2579,23 @@ pub unsafe fn start_arc_move_to_player_80780010(this: usize) {
 
     // unknown: 0x80780BD0 / 0x807813F0 vector roles; the argument order is the
     // export's own (`&first`, `&second`, `&third`).
-    let mut out = crate::platform::GuestLocal::at_frame(8, [0u32; 3]);
+    let out = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 3]);
     abi_call4!(
         crate::platform::rel(0x8078_0BD0),
         out.as_mut_ptr() as usize,
         this,
         first.as_mut_ptr() as usize,
-        (demo.unk_102() as i16) as i32 as u32
+        (current_demo().unk_102() as i16) as i32 as u32
     );
     let second_ptr = second.as_mut_ptr() as usize;
     let third_ptr = third.as_mut_ptr() as usize;
-    crate::platform::in_frame(crate::platform::rel(0x8078_13F0u32), || fit_arc_through_three_points_807813f0(
+    abi_call4!(
+        crate::platform::rel(0x8078_13F0),
         this,
         second_ptr,
         third_ptr,
-        out.as_mut_ptr() as usize,
-    ));
+        out.as_mut_ptr() as usize
+    );
 
     sub_player.set_unk_284(0);
     sub_player.set_unk_2c4(zero);
@@ -3112,7 +3119,7 @@ pub unsafe fn check_opponent_angle_gap_807811d0(this: usize) -> u32 {
 pub unsafe fn da_wm_sub_player_get_distance_to_ahead_player(this: usize) -> f32 {
     let sub_player = DaWmSubPlayer::at(this);
     let body = DBaseActor::at(this);
-    let other = da_wm_sub_player_get_ahead_player(this);
+    let other = abi_call1!(crate::platform::rel(0x8078_0B80), this) as usize;
 
     // unknown: 0x801C1650 returns the *squared* distance between two positions.
     let d1 = call_f32_f32(
@@ -3129,16 +3136,18 @@ pub unsafe fn da_wm_sub_player_get_distance_to_ahead_player(this: usize) -> f32 
     );
     let two_leg = d2 + d3;
 
-    let count = da_wm_sub_player_get_player_order(this);
+    let count = abi_call1!(crate::platform::rel(0x8078_0A40), this) as i32;
     if count == 1 {
         if (sub_player.unk_200() as u32)
-            == RecDaWmSubPlayerGetDistanceToAheadPlayerPtrAt0x8042A1A0::at(ptr_at(0x8042_A1A0)).unk_23c()
+            == RecDaWmSubPlayerGetDistanceToAheadPlayerPtrAt0x8042A1A0::at(ptr_at(0x8042_A1A0))
+                .unk_23c()
         {
             d1
         } else {
             two_leg
         }
-    } else if (sub_player.unk_200() as u32) == RecDaWmSubPlayerGetDistanceToAheadPlayerOther::at(other).unk_200()
+    } else if (sub_player.unk_200() as u32)
+        == RecDaWmSubPlayerGetDistanceToAheadPlayerOther::at(other).unk_200()
         || (sub_player.unk_1d0() as u32) == 3
     {
         d1

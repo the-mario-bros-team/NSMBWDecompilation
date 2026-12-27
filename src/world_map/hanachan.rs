@@ -249,7 +249,7 @@ pub unsafe fn fill_offset_array_80765770(actor: usize) {
     loop {
         let vector = crate::platform::GuestLocal::at_frame_unwritten(8, [0f32; 3]);
         let out = vector.as_mut_ptr() as usize;
-        crate::platform::in_frame(crate::platform::rel(0x8076_57F0u32), || sample_random_offset_bias_set_a_807657f0(out, actor));
+        abi_call2!(crate::platform::rel(0x8076_57F0), out, actor);
         WmFloatCell::at(actor + DaWmHanachan::OFFSET_UNK_484 + record).set_value(vector[0]);
         WmFloatCell::at(actor + DaWmHanachan::OFFSET_UNK_488 + record).set_value(vector[1]);
         WmFloatCell::at(actor + DaWmHanachan::OFFSET_UNK_48C + record).set_value(vector[2]);

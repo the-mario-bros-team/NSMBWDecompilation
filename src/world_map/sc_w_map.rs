@@ -620,7 +620,7 @@ pub unsafe fn init_world_global_table_807ba860(this: usize) {
 
     let mut index = 0u32;
     while index < 10 {
-        crate::platform::in_frame(crate::platform::rel(0x807B_AC40u32), || load_world_route_info_807bac40(this, index));
+        abi_call2!(crate::platform::rel(0x807B_AC40), this, index);
         index += 1;
     }
 }
