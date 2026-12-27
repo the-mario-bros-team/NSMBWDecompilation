@@ -5623,7 +5623,7 @@ pub unsafe fn bta_hh_sdp_cmpl(control: usize, status: usize) {
         );
     }
 
-    let mut payload = crate::platform::GuestLocal::new( [0u8; 8]);
+    let mut payload = crate::platform::GuestLocal::at_frame_unwritten(8, [0u8; 8]);
     platform::call3(MEMSET, payload.as_mut_ptr() as u32, 0, 8);
     payload[7] = BTAHHDeviceCB::at(control).unk_16();
     platform::call2(
@@ -5640,25 +5640,20 @@ pub unsafe fn bta_hh_sdp_cmpl(control: usize, status: usize) {
                 SDA_BTA_SDP_CONTEXT as u32,
                 BTAHHDeviceCB::at(control).unk_14() as u32,
             );
-            failed = platform::call1(
-                0x8021_01C8,
-                BTAHHDeviceCB::at(control).unk_16() as u32,
-            ) as u8;
+            failed = platform::call1(0x8021_01C8, BTAHHDeviceCB::at(control).unk_16() as u32) as u8;
             if failed != 0 {
                 if bta_trace_level() > 4 {
-                    platform::call2(
+                    platform::call3(
                         BTA_TRACE_0,
                         0x504,
-                        0x8034_7870, // "bta_hh_sdp_cmpl: HID_HostOpenDev"
+                        0x8034_7870,
+                        failed as u32, // "bta_hh_sdp_cmpl: HID_HostOpenDev"
                     );
                 }
-                platform::call1(
-                    0x8021_0100,
-                    BTAHHDeviceCB::at(control).unk_16() as u32,
-                );
+                platform::call1(0x8021_0100, BTAHHDeviceCB::at(control).unk_16() as u32);
             }
         } else {
-            platform::in_frame(0x801F_F970, || bta_hh_sm_execute(control, 0x170B, 0));
+            platform::call3(0x801F_F970, control as u32, 0x170B, 0);
         }
     }
 
@@ -5669,13 +5664,11 @@ pub unsafe fn bta_hh_sdp_cmpl(control: usize, status: usize) {
             7
         };
         let callback = platform::read_u32(BTA_HH_APP_CALLBACK);
-        if callback != 0 {
+        {
             platform::call2(callback as usize, 2, payload.as_ptr() as u32);
         }
-        platform::in_frame(0x801F_F970, || bta_hh_sm_execute(control, 0x1701, 0));
-        if BTAHHDeviceCB::at(control).unk_15() == 0
-            && BTAHHDeviceCB::at(control).unk_19() == 0
-        {
+        platform::call3(0x801F_F970, control as u32, 0x1701, 0);
+        if BTAHHDeviceCB::at(control).unk_15() == 0 && BTAHHDeviceCB::at(control).unk_19() == 0 {
             platform::call1(0x8020_0000, control as u32);
         }
         platform::call0(0x8020_0190);
@@ -16372,16 +16365,13 @@ pub unsafe fn bta_dm_inq_cmpl(record: usize) {
 /// `+0x10` role is inferred as in [bta_dm_inq_cmpl].
 pub unsafe fn bta_dm_rmt_name(record: usize) {
     let mut finished = true;
-    let mut payload = crate::platform::GuestLocal::new( [0u8; 0x104]);
+    let mut payload = crate::platform::GuestLocal::at_frame_unwritten(8, [0u8; 0x104]);
     let base = payload.as_mut_ptr() as usize;
 
     loop {
         platform::write_u32(
             BTA_DM_INQUIRY_RECORD,
-            platform::call1(
-                BTM_INQUIRY_NEXT,
-                platform::read_u32(BTA_DM_INQUIRY_RECORD),
-            ),
+            platform::call1(BTM_INQUIRY_NEXT, platform::read_u32(BTA_DM_INQUIRY_RECORD)),
         );
         let cur = platform::read_u32(BTA_DM_INQUIRY_RECORD) as usize;
         if cur == 0 {
@@ -16389,8 +16379,9 @@ pub unsafe fn bta_dm_rmt_name(record: usize) {
         }
         if BtaDmInqRecord801fb1d8::at(cur).unk_10() == 0 {
             if platform::read_u16(BTA_SYSTEM_TICKS) < 30000 {
-                bta_sys_start_timer(
-                    BTA_DM_TIMER_NODE,
+                platform::call3(
+                    0x801F_A86C,
+                    BTA_DM_TIMER_NODE as u32,
                     0x205,
                     platform::read_u16(BTA_SYSTEM_TICKS) as u32 + 100,
                 );
@@ -16401,29 +16392,30 @@ pub unsafe fn bta_dm_rmt_name(record: usize) {
                 0x801F_BF24usize as u32,
             ) != 1
             {
-                bta_sys_stop_timer(BTA_DM_TIMER_NODE);
-                let buffer = platform::in_frame(0x801F_6FB0, || gki_getbuf(0x110));
+                platform::call1(0x801F_A88C, BTA_DM_TIMER_NODE as u32);
+                let cur = platform::read_u32(BTA_DM_INQUIRY_RECORD) as usize;
+                let buffer = platform::call1(0x801F_6FB0, 0x110) as usize;
                 if buffer != 0 {
-                    bdcpy(buffer + 8, cur + 2);
+                    platform::call2(0x801F_A3A4, (buffer + 8) as u32, (cur + 2) as u32);
                     GkiBuffer801ddd20::at(buffer as usize).set_unk_e(0);
                     platform::write_u16(buffer, 0x204);
-                    bta_sys_sendmsg(buffer);
+                    platform::call1(0x801F_A850, buffer as u32);
                 }
             }
             finished = false;
             break;
         }
-        bdcpy(base, cur + 2);
+        platform::call2(0x801F_A3A4, base as u32, (cur + 2) as u32);
         BtaDmSecMsg::at(base).set_unk_6(0);
         platform::write_u32(base + BtaDmSecMsg::OFFSET_UNK_100, 0);
         platform::call2(bta_dm_app_callback(), 2, base as u32);
     }
 
     if finished {
-        let buffer = platform::in_frame(0x801F_6FB0, || gki_getbuf(0x110));
+        let buffer = platform::call1(0x801F_6FB0, 0x110) as usize;
         if buffer != 0 {
             platform::write_u16(buffer, 0x207);
-            bta_sys_sendmsg(buffer);
+            platform::call1(0x801F_A850, buffer as u32);
         }
     }
     platform::call2(bta_dm_app_callback(), 2, (record + 8) as u32);
@@ -21263,25 +21255,26 @@ pub unsafe fn select_2obj_continue(block: usize) -> u32 {
             while second <= block + 0x114 {
                 if platform::read_u8(second + 8) == 0 {
                     let dx = platform::read_f32(second) - platform::read_f32(first);
-                    let dy = KpadSensorPoint801ea9c0::at(second as usize).unk_4() - KpadSensorPoint801ea9c0::at(first as usize).unk_4();
+                    let dy = KpadSensorPoint801ea9c0::at(second as usize).unk_4()
+                        - KpadSensorPoint801ea9c0::at(first as usize).unk_4();
                     let distance = call_f64_1(KPAD_SQRT_F64, (dx * dx + dy * dy) as f64) as f32;
                     let inverse = one / distance;
                     let score = KPADChannel::at(block).unk_544() * inverse;
-                    if KPADChannel::at(block).unk_548() < score && score < window {
+                    if !(score <= KPADChannel::at(block).unk_548() || score >= window) {
                         let bias = score - KPADChannel::at(block).unk_4d0();
-                        let factor = if bias >= zero {
+                        let factor = if !(bias < zero) {
                             KPADChannel::at(block).unk_538()
                         } else {
                             KPADChannel::at(block).unk_53c()
                         };
                         let weighted = bias * factor;
-                        if weighted < one {
+                        if !(weighted >= one) {
                             let dot = KPADChannel::at(block).unk_4c8() * (dx * inverse)
                                 + KPADChannel::at(block).unk_4cc() * (dy * inverse);
                             let negative = dot < zero;
                             let magnitude = if negative { -dot } else { dot };
                             let candidate = weighted + (one - magnitude) / (one - cosine);
-                            if magnitude > cosine && candidate < best {
+                            if !(magnitude <= cosine) && candidate < best {
                                 best = candidate;
                                 primary = first;
                                 secondary = second;
@@ -21302,12 +21295,14 @@ pub unsafe fn select_2obj_continue(block: usize) -> u32 {
     let result = if best == limit {
         0
     } else {
-        KPADChannel::at(block).set_unk_120(platform::read_f32(primary));
-        platform::write_f32(block + KPADChannel::OFFSET_UNK_124, KpadSensorPoint801ea9c0::at(primary as usize).unk_4());
-        platform::write_f32(block + KPADChannel::OFFSET_UNK_128, KpadSensorPoint801ea9c0::at(primary as usize).unk_8());
-        KPADChannel::at(block).set_unk_12c(platform::read_f32(secondary));
-        platform::write_f32(block + KPADChannel::OFFSET_UNK_130, KpadSensorPoint801ea9c0::at(secondary as usize).unk_4());
-        platform::write_f32(block + KPADChannel::OFFSET_UNK_134, KpadSensorPoint801ea9c0::at(secondary as usize).unk_8());
+        // The DOL copies three raw words per point, including the status bytes.
+        for (src, dst) in [(primary, block + 0x120), (secondary, block + 0x12c)] {
+            let x = platform::read_u32(src);
+            let y = platform::read_u32(src + 4);
+            platform::write_u32(dst + 4, y);
+            platform::write_u32(dst, x);
+            platform::write_u32(dst + 8, platform::read_u32(src + 8));
+        }
         2
     };
     result
@@ -24136,15 +24131,17 @@ unsafe fn wud_alloc_device_record() -> usize {
     if platform::read_u8(WUD_KEY_REUSE_TAIL) == 0 {
         let mut index = 0usize;
         while index < 10 {
-            if crate::game::layouts::WudDeviceFreeFlagRecord::at(WUD_DEVICE_FREE_FLAG).entry(index) == 0 {
-                wud_debug_print();
+            if crate::game::layouts::WudDeviceFreeFlagRecord::at(WUD_DEVICE_FREE_FLAG).entry(index)
+                == 0
+            {
+                platform::call2(0x801F_6A70, WUD_DEVICE_PARAMS as u32 + 0x2cc, index as u32);
                 record = BTA_HH_DEVICE_TABLE + index * 0x60;
                 break;
             }
             index += 1;
         }
     } else {
-        record = platform::read_u32(WUD_TAIL_A) as usize;
+        record = platform::read_u32(platform::read_u32(WUD_TAIL_A) as usize) as usize;
     }
     record
 }
@@ -24248,9 +24245,9 @@ pub unsafe fn wud_init_dev_info() -> u32 {
         }
 
         if add_device {
-            let token = disable_interrupts();
+            let token = crate::platform::guest_fn!(0x801B_1140usize, fn() -> u32)();
             let record = wud_alloc_device_record();
-            restore_interrupts(token);
+            platform::call1(0x801B_1180, token);
             if record != 0 {
                 platform::call3(MEMCPY, (record + 0x40) as u32, address as u32, 6);
                 platform::call3(MEMCPY, record as u32, name as u32, 0x40);
@@ -24260,8 +24257,17 @@ pub unsafe fn wud_init_dev_info() -> u32 {
                 HidDeviceRecord801e0700::at(record as usize).set_unk_57(2);
                 HidDeviceRecord801e0700::at(record as usize).set_unk_5e(0x8074);
                 HidDeviceRecord801e0700::at(record as usize).set_unk_58(3);
-                wud_debug_print();
-                wud_debug_print();
+                platform::call7(
+                    0x801F_6A70,
+                    WUD_DEVICE_PARAMS as u32 + 0x378,
+                    platform::read_u8(record + 0x40) as u32,
+                    platform::read_u8(record + 0x41) as u32,
+                    platform::read_u8(record + 0x42) as u32,
+                    platform::read_u8(record + 0x43) as u32,
+                    platform::read_u8(record + 0x44) as u32,
+                    platform::read_u8(record + 0x45) as u32,
+                );
+                platform::call2(0x801F_6A70, WUD_DEVICE_PARAMS as u32 + 0x5f0, record as u32);
                 published = published.wrapping_add(1);
                 count_a -= 1;
             }
@@ -24278,12 +24284,12 @@ pub unsafe fn wud_init_dev_info() -> u32 {
             0x10,
         ) == 0
     {
-        let token = disable_interrupts();
+        let token = crate::platform::guest_fn!(0x801B_1140usize, fn() -> u32)();
         let mut record = wud_alloc_device_record();
-        restore_interrupts(token);
+        platform::call1(0x801B_1180, token);
         if record == 0 {
-            let token = disable_interrupts();
-            restore_interrupts(token);
+            let token = crate::platform::guest_fn!(0x801B_1140usize, fn() -> u32)();
+            platform::call1(0x801B_1180, token);
             published = published.wrapping_sub(1);
             record = BTA_HH_DEVICE_TABLE + 9 * 0x60;
         }
@@ -24296,8 +24302,17 @@ pub unsafe fn wud_init_dev_info() -> u32 {
         HidDeviceRecord801e0700::at(record as usize).set_unk_5e(0x8074);
         HidDeviceRecord801e0700::at(record as usize).set_unk_58(3);
         HidDeviceRecord801e0700::at(record as usize).set_unk_5c(3);
-        wud_debug_print();
-        wud_debug_print();
+        platform::call7(
+            0x801F_6A70,
+            WUD_DEVICE_PARAMS as u32 + 0x378,
+            platform::read_u8(record + 0x40) as u32,
+            platform::read_u8(record + 0x41) as u32,
+            platform::read_u8(record + 0x42) as u32,
+            platform::read_u8(record + 0x43) as u32,
+            platform::read_u8(record + 0x44) as u32,
+            platform::read_u8(record + 0x45) as u32,
+        );
+        platform::call2(0x801F_6A70, WUD_DEVICE_PARAMS as u32 + 0x5f0, record as u32);
         platform::call3(
             MEMSET,
             (WUD_LINK_OBJECT_A + 1 + published as usize * 0x46) as u32,
@@ -24347,9 +24362,9 @@ pub unsafe fn wud_init_dev_info() -> u32 {
             }
 
             if !known {
-                let token = disable_interrupts();
+                let token = crate::platform::guest_fn!(0x801B_1140usize, fn() -> u32)();
                 let record = wud_alloc_device_record();
-                restore_interrupts(token);
+                platform::call1(0x801B_1180, token);
                 if record != 0 {
                     platform::call3(MEMCPY, (record + 0x40) as u32, address as u32, 6);
                     platform::call3(MEMCPY, record as u32, name as u32, 0x40);
@@ -24363,9 +24378,18 @@ pub unsafe fn wud_init_dev_info() -> u32 {
                         HidDeviceRecord801e0700::at(record as usize).set_unk_5e(0x8074);
                         HidDeviceRecord801e0700::at(record as usize).set_unk_58(3);
                     }
-                    wud_debug_print();
-                    wud_debug_print();
-                    platform::in_frame(0x801F_4880, || wu_di_move_top_smp_dev_info_ptr(record));
+                    platform::call7(
+                        0x801F_6A70,
+                        WUD_DEVICE_PARAMS as u32 + 0x378,
+                        platform::read_u8(record + 0x40) as u32,
+                        platform::read_u8(record + 0x41) as u32,
+                        platform::read_u8(record + 0x42) as u32,
+                        platform::read_u8(record + 0x43) as u32,
+                        platform::read_u8(record + 0x44) as u32,
+                        platform::read_u8(record + 0x45) as u32,
+                    );
+                    platform::call2(0x801F_6A70, WUD_DEVICE_PARAMS as u32 + 0x5f0, record as u32);
+                    platform::call1(0x801F_4880, record as u32);
                     count_b = count_b.wrapping_sub(1);
                 }
             }
@@ -24699,6 +24723,13 @@ pub unsafe fn wud_sync_handler() {
         crate::platform::guest_fn!(0x801F_49A0usize, fn(usize));
     let wud_sync_virgin_standard = crate::platform::guest_fn!(0x801F_02F0usize, fn() -> u32);
     let state = platform::read_u8(WUD_STATE_312C);
+    if matches!(state, 0 | 9 | 11 | 12 | 0x1b | 0x1c) {
+        platform::call1(0x801F_6A70, messages + 0x4d8);
+        return;
+    }
+    if matches!(state, 6 | 0xd | 0x1a) {
+        return;
+    }
     let mut next = state;
 
     if state == 0x13 {
@@ -24706,7 +24737,9 @@ pub unsafe fn wud_sync_handler() {
         let removed = platform::read_u8(WUD_REMOVE_COUNT);
         crate::platform::call1(0x801B_1180, token);
         if removed == 6 {
-            wu_di_remove_device(platform::read_u32(WUD_TAIL_A).wrapping_add(0x40));
+            wu_di_remove_device(
+                platform::read_u32(platform::read_u32(WUD_TAIL_A) as usize).wrapping_add(0x40),
+            );
         }
 
         let token = disable_interrupts();
@@ -24965,7 +24998,10 @@ pub unsafe fn wud_sync_handler() {
                         next = 0x11;
                     } else {
                         wu_di_move_bottom_smp_dev_info_ptr(BTA_HH_DEFAULT_DEVICE);
-                        wu_di_remove_device(platform::read_u32(WUD_TAIL_A).wrapping_add(0x40));
+                        wu_di_remove_device(
+                            platform::read_u32(platform::read_u32(WUD_TAIL_A) as usize)
+                                .wrapping_add(0x40),
+                        );
                         next = 0x11;
                     }
                 }
@@ -25031,7 +25067,10 @@ pub unsafe fn wud_sync_handler() {
                     next = wud_sync_virgin_standard() as u8;
                 } else {
                     wu_di_move_bottom_smp_dev_info_ptr(BTA_HH_DEFAULT_DEVICE);
-                    wu_di_remove_device(platform::read_u32(WUD_TAIL_A).wrapping_add(0x40));
+                    wu_di_remove_device(
+                        platform::read_u32(platform::read_u32(WUD_TAIL_A) as usize)
+                            .wrapping_add(0x40),
+                    );
                     next = wud_sync_virgin_standard() as u8;
                 }
             } else {
@@ -28076,19 +28115,19 @@ unsafe fn write_f64(addr: usize, value: f64) {
 /// # Safety
 /// `dst` must be twelve writable bytes inside a KPAD channel block.
 unsafe fn kpad_accel_scale(dst: usize, sample: &[u16; 3], zero_word_addr: usize) {
-    let x = sample[0] as u32;
-    let y = sample[1] as u32;
-    let z = sample[2] as u32;
+    let x = sample[0] as i16 as i32;
+    let y = sample[1] as i16 as i32;
+    let z = sample[2] as i16 as i32;
     if z.wrapping_mul(x).wrapping_mul(y) == 0 {
         let placeholder = platform::read_u32(zero_word_addr);
         platform::write_u32(dst, placeholder);
-        crate::game::layouts::RecKpadAccelScaleDst::at(dst as usize).set_unk_4( placeholder);
-        crate::game::layouts::RecKpadAccelScaleDst::at(dst as usize).set_unk_8( placeholder);
+        crate::game::layouts::RecKpadAccelScaleDst::at(dst as usize).set_unk_4(placeholder);
+        crate::game::layouts::RecKpadAccelScaleDst::at(dst as usize).set_unk_8(placeholder);
     } else {
         let one = platform::read_f32(SDA2_F32_4D2C);
         platform::write_f32(dst, one / x as f32);
-        crate::game::layouts::RecKpadAccelScaleDst::at(dst as usize).set_unk_4_f32( one / y as f32);
-        crate::game::layouts::RecKpadAccelScaleDst::at(dst as usize).set_unk_8_f32( one / z as f32);
+        crate::game::layouts::RecKpadAccelScaleDst::at(dst as usize).set_unk_4_f32(one / y as f32);
+        crate::game::layouts::RecKpadAccelScaleDst::at(dst as usize).set_unk_8_f32(one / z as f32);
     }
 }
 
@@ -28162,6 +28201,15 @@ pub unsafe fn kpa_di_sampling_callback(channel: u32) {
     let head_addr = KPAD_STATUS_HEAD + channel as usize * KPAD_CHANNEL_STRIDE;
     let count_addr = KPAD_STATUS_COUNT + channel as usize * KPAD_CHANNEL_STRIDE;
 
+    let sample = crate::platform::GuestLocal::at_frame(
+        0xc,
+        [
+            platform::read_u16(SDA2_BASE - 0x4ce0),
+            platform::read_u16(SDA2_BASE - 0x4cde),
+            platform::read_u16(SDA2_BASE - 0x4cdc),
+        ],
+    );
+    let _ = sample.as_ptr();
     let mut kind = crate::platform::GuestLocal::<u32>::at_frame_unwritten(8, 0);
     let link = wpad_probe(channel, (kind.as_mut_ptr() as *mut u32) as usize);
     let kind = *kind as i32;
@@ -28187,6 +28235,8 @@ pub unsafe fn kpa_di_sampling_callback(channel: u32) {
         KpadStatus801e6d10::at(slot as usize)
             .set_unk_36((crate::platform::call1(0x801E_1150, channel) as u8) as i8);
         platform::write_u8(head_addr, index.wrapping_add(1) as u8);
+        let capacity =
+            platform::read_u32(KPAD_EXTRA_COUNT + channel as usize * KPAD_CHANNEL_STRIDE);
         if (platform::read_u8(count_addr) as u32) < capacity.wrapping_add(0x10) {
             platform::write_u8(count_addr, platform::read_u8(count_addr).wrapping_add(1));
         }
@@ -28196,14 +28246,13 @@ pub unsafe fn kpa_di_sampling_callback(channel: u32) {
             platform::write_u8(block + KPADChannel::OFFSET_UNK_68, 1);
         }
         if platform::read_u8(block + KPADChannel::OFFSET_UNK_68) != 0 {
-            let mut sample = crate::platform::GuestLocal::at_frame_unwritten(0xc, [0u16; 3]);
-            wpad_get_acc_gravity_unit(channel, 0, sample.as_mut_ptr() as usize);
+            wpad_get_acc_gravity_unit(channel, 0, sample.as_ptr() as usize);
             kpad_accel_scale(
                 block + KPADChannel::OFFSET_UNK_4,
                 &sample,
                 SDA2_ACCEL_ZERO_WORD,
             );
-            wpad_get_acc_gravity_unit(channel, 1, sample.as_mut_ptr() as usize);
+            wpad_get_acc_gravity_unit(channel, 1, sample.as_ptr() as usize);
             kpad_accel_scale(
                 block + KPADChannel::OFFSET_UNK_10,
                 &sample,
