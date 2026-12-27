@@ -4,6 +4,7 @@
 //! player's extracted disc (no guest memory):
 //!
 //! * [`assets`]: typed asset IDs, disc paths and archive member lookup.
+//! * [`GameBundle`]: open a disc extraction, load native resources and check their links.
 //! * [`audio`]: native sound, instrument bank, wave and stream lookup.
 //! * [`scene`]: native course areas, zone spawns, paths and shared assets.
 //! * [`course_package`]: scenes with resolved actors, tile tables, lighting and music.
@@ -52,6 +53,7 @@ pub mod demo;
 pub mod effect_catalog;
 pub mod egg;
 pub mod environment;
+pub mod game_bundle;
 pub mod home;
 pub mod profiles;
 pub mod recordings;
@@ -70,6 +72,8 @@ pub mod tpl;
 pub mod worldmap;
 pub mod worldmap_graph;
 pub mod worldmap_package;
+
+pub use game_bundle::GameBundle;
 
 use std::fmt;
 
