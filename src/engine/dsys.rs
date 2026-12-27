@@ -7650,13 +7650,14 @@ pub unsafe fn d_water_entry_mng_circle_check(
 
     let record = param_1.wrapping_add((param_3 as u32).wrapping_mul(0x1C)) as usize;
     let record_view = WaterEntry::at(record);
-    let mut dx = crate::platform::GuestLocal::new(position_view.x() - record_view.left());
+    let dx = position_view.x() - record_view.left();
     let dy = position_view.y() - record_view.top();
+    let point = crate::platform::GuestLocal::at_frame(8, [dx, dy]);
     let radius_x = record_view.size_x();
     let radius_y = record_view.size_y();
     let kind = record_view.kind();
 
-    let (mut scale_x, mut scale_y) = match kind {
+    let (scale_x, scale_y) = match kind {
         3 => (
             (radius_x * read_f32(F_CONST_6274)) as f64,
             (radius_y * read_f32(F_CONST_6274)) as f64,
@@ -7671,7 +7672,7 @@ pub unsafe fn d_water_entry_mng_circle_check(
         ),
     };
 
-    let dx64 = *dx as f64;
+    let dx64 = point[0] as f64;
     let normalised_y = (dy as f64 / scale_y) as f32;
     let normalised_x = (dx64 / scale_x) as f32;
     if !(normalised_x * normalised_x + normalised_y * normalised_y < read_f32(F_CONST_626C)) {
@@ -7681,7 +7682,7 @@ pub unsafe fn d_water_entry_mng_circle_check(
     let near_zero = read_f32(F_CONST_6278) as f64;
     if near_zero == dx64 {
         platform::write_f32(param_4, record_view.left());
-        let vertical = if (dy as f64) <= near_zero {
+        let vertical = if !(point[1] as f64 > near_zero) {
             -scale_y
         } else {
             scale_y
@@ -7697,22 +7698,23 @@ pub unsafe fn d_water_entry_mng_circle_check(
         let denominator = (sloped * sloped + squared_y) as f64;
 
         let mut shift = near_zero;
-        if near_zero < (squared_product / denominator) as f32 as f64 {
+        // cror lt,eq skips the reciprocal square root only for ordered <=.
+        if !((squared_product / denominator) as f32 as f64 <= near_zero) {
             let ratio = (squared_product / denominator) as f32;
             shift = (ratio * call_f32_arg_ret(FN_80237BA0, ratio)) as f64;
         }
-        if *dx < read_f32(F_CONST_6278) {
+        if point[0] < read_f32(F_CONST_6278) {
             shift = -shift;
         }
 
         platform::write_f32(param_4, (shift + record_view.left() as f64) as f32);
         platform::write_f32(param_4 + 4, record_view.top() + (slope * shift) as f32);
 
-        let ratio = (dx64 / scale_x) as f32;
+        let ratio = (point[0] as f64 / scale_x) as f32;
         let squared_ratio = (ratio * ratio) as f64;
         let limit = read_f32(F_CONST_626C) as f64;
         let mut vertical = read_f32(F_CONST_6278) as f64;
-        if vertical < ((limit - squared_ratio) as f32) as f64 {
+        if !(((limit - squared_ratio) as f32 as f64) <= vertical) {
             let inner = (limit - squared_ratio) as f32;
             vertical = (inner * call_f32_arg_ret(FN_80237BA0, inner)) as f64;
         }
@@ -7721,7 +7723,6 @@ pub unsafe fn d_water_entry_mng_circle_check(
 
     // observed 0x800EB8D0: the angle helper reads a two-float point, and the
     // original passes `r1 + 8`, where the `dx`/`dy` pair is contiguous.
-    let point = crate::platform::GuestLocal::at_frame(8, [*dx, dy]);
     let angle = d_water_entry_mng_get_pos_distanceto_angle(base as u32, point.as_ptr() as usize);
     platform::write_u16(param_6, angle as u16);
     // observed 0x800EB8E0 `extsb r3,r0`: the returned type byte is sign-extended.

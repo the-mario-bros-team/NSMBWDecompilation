@@ -4818,9 +4818,9 @@ pub unsafe fn trkappend_buffer1_ui64(buf: usize, _reg: u32, hi: u32, lo: u32) ->
 /// # Confidence
 /// high - the four calls and the zero return are literal.
 pub unsafe fn trktarget_continue() -> u32 {
-    trktarget_set_stopped(0);
+    platform::call1(0x802E_D4F8, 0);
     platform::call0(FN_802E9940);
-    let _ = trkswap_and_go();
+    platform::call0(0x802E_CCB4);
     platform::call0(FN_802E992C);
     0
 }
@@ -11826,7 +11826,7 @@ pub unsafe fn float2str(value: f64, buf_end: u32, spec: usize) -> u32 {
             break;
         }
         out[4] -= 1;
-        let exponent = i16::from_be_bytes([out[2], out[3]]) + 1;
+        let exponent = i16::from_be_bytes([out[2], out[3]]).wrapping_add(1);
         let bytes = exponent.to_be_bytes();
         out[2] = bytes[0];
         out[3] = bytes[1];
@@ -11876,11 +11876,13 @@ pub unsafe fn float2str(value: f64, buf_end: u32, spec: usize) -> u32 {
     // `%g` / `%e` / `%f` selection. `out[2..4]` becomes the position of the
     // decimal point relative to the first digit (the export's `local_42`,
     // which `FUN_802e032c` may then bump on a carry).
-    let mut conv = spec_view.unk_5();
     let mut exponent = i16::from_be_bytes([out[2], out[3]]) as i32 + out[4] as i32 - 1;
     let stored = (exponent as i16).to_be_bytes();
     out[2] = stored[0];
     out[3] = stored[1];
+    let mut cursor = buf_end.wrapping_sub(1);
+    platform::write_u8(cursor as usize, 0);
+    let mut conv = spec_view.unk_5();
     let mut exponent_form = false;
 
     if conv == b'g' || conv == b'G' {
@@ -11913,8 +11915,6 @@ pub unsafe fn float2str(value: f64, buf_end: u32, spec: usize) -> u32 {
     }
 
     let precision = spec_view.precision();
-    let mut cursor = buf_end.wrapping_sub(1);
-    platform::write_u8(cursor as usize, 0);
 
     if exponent_form {
         // `LAB_802e0848`: `d.dddde+XX`.
@@ -14542,6 +14542,16 @@ pub unsafe fn kernel_rem_pio2(
         f64::from_bits(0x4330_0000_0000_0000 | ((w ^ 0x8000_0000) as u64)) - two52p31
     }
 
+    // fctiwz produces the integer indefinite for NaN. Rust casts NaN to zero.
+    #[inline]
+    fn fctiwz(value: f64) -> u32 {
+        if value.is_nan() {
+            0x8000_0000
+        } else {
+            value as i32 as u32
+        }
+    }
+
     // observed: the ten `.sdata2` constants, resolved through `r2 = 0x80433080`.
     let zero = read_f64(sda2(-0x3608));
     let one = read_f64(sda2(-0x35D8));
@@ -14624,8 +14634,8 @@ pub unsafe fn kernel_rem_pio2(
         let mut i = 0;
         let mut j = jz;
         while j > 0 {
-            let fw = word_to_f64((twon24 * z) as i32 as u32, two52p31);
-            platform::write_u32(iq_addr(i), (z - two24 * fw) as i32 as u32);
+            let fw = word_to_f64(fctiwz(twon24 * z), two52p31);
+            platform::write_u32(iq_addr(i), fctiwz(z - two24 * fw));
             z = read_f64(q_addr(j - 1)) + fw;
             i += 1;
             j -= 1;
@@ -14635,19 +14645,19 @@ pub unsafe fn kernel_rem_pio2(
         z = scale(z, q0);
         let mut fw = floor_value(eighth * z);
         z -= eight * fw;
-        n = z as i32 as u32;
+        n = fctiwz(z);
         z -= word_to_f64(n, two52p31);
         ih = 0;
 
         // observed: the three ways to recover the high bits that `(int)z` lost.
-        let last = platform::read_u32(iq_addr(jz - 1));
         if q0 > 0 {
+            let last = platform::read_u32(iq_addr(jz - 1));
             let high = (last as i32 >> (24 - q0)) as u32;
             platform::write_u32(iq_addr(jz - 1), last.wrapping_sub(high << (24 - q0)));
             n = n.wrapping_add(high);
             ih = platform::read_u32(iq_addr(jz - 1)) as i32 >> (23 - q0);
         } else if q0 == 0 {
-            ih = last as i32 >> 23;
+            ih = platform::read_u32(iq_addr(jz - 1)) as i32 >> 23;
         } else if z >= half {
             ih = 2;
         }
@@ -14736,16 +14746,13 @@ pub unsafe fn kernel_rem_pio2(
     } else {
         z = scale(z, -q0);
         if z >= two24 {
-            let fw = (twon24 * z) as i32 as u32;
-            platform::write_u32(
-                iq_addr(jz),
-                (z - two24 * word_to_f64(fw, two52p31)) as i32 as u32,
-            );
+            let fw = fctiwz(twon24 * z);
+            platform::write_u32(iq_addr(jz), fctiwz(z - two24 * word_to_f64(fw, two52p31)));
             jz += 1;
             q0 += 24;
             platform::write_u32(iq_addr(jz), fw);
         } else {
-            platform::write_u32(iq_addr(jz), z as i32 as u32);
+            platform::write_u32(iq_addr(jz), fctiwz(z));
         }
     }
 
@@ -15139,13 +15146,38 @@ pub unsafe fn trk_interrupt_handler(
 /// both `rfi` teardowns are machine state and are documented in place instead
 /// of executed.
 pub unsafe fn trkswap_and_go() -> u32 {
-    // partial: 0x802ECCB4..0x802ECD00 saves r0..r31 with `stmw r0,0`, MSR at
-    // +0x8C, LR at +0x80, CTR at +0x84, XER at +0x88, DAR at +0x90 and DSISR
-    // at +0x94 into 0x80427198.
+    trkswap_and_go_dispatch(trk_get_msr())
+}
 
-    // observed 0x802ECCF0..0x802ECD00: `li r1,0x8002; nor r1,r1,r1` builds
-    // ~0x8002, `mfmsr r3; and r3,r3,r1; mtmsr r3` clears EE and RI.
-    trk_set_msr(trk_get_msr() & !0x8002);
+/// Entry for a runtime that can supply the registers saved by 0x802ECCB4.
+pub unsafe fn trkswap_and_go_with_context(
+    gprs: &[u32; 32],
+    msr: u32,
+    lr: u32,
+    ctr: u32,
+    xer: u32,
+    dar: u32,
+    dsisr: u32,
+) -> u32 {
+    // lis/ori replace r3 with the context address before stmw r0,0(r3).
+    for (index, &word) in gprs.iter().enumerate() {
+        platform::write_u32(
+            G_80427198 + index * 4,
+            if index == 3 { G_80427198 as u32 } else { word },
+        );
+    }
+    platform::write_u32(G_80427198 + 0x8c, msr);
+    platform::write_u32(G_80427198 + 0x80, lr);
+    platform::write_u32(G_80427198 + 0x84, ctr);
+    platform::write_u32(G_80427198 + 0x88, xer);
+    platform::write_u32(G_80427198 + 0x94, dsisr);
+    platform::write_u32(G_80427198 + 0x90, dar);
+    trkswap_and_go_dispatch(msr)
+}
+
+unsafe fn trkswap_and_go_dispatch(msr: u32) -> u32 {
+    // li sign-extends 0x8002 before nor complements the word.
+    trk_set_msr(msr & 0x7ffd);
 
     // observed 0x802ECD04..0x802ECD18: test the first byte of the handler the
     // pointer at 0x80427238 names.
@@ -15156,7 +15188,8 @@ pub unsafe fn trkswap_and_go() -> u32 {
         // request in flight, then the branch at 0x802ECD2C reloads the saved
         // context and reaches 0x802ECBFC.
         platform::write_u8(G_80427234, 1);
-        // partial: 0x802ECD78..0x802ECDC8 restores the MSR, LR, CTR, XER,
+        trk_set_msr(msr);
+        // partial: 0x802ECD78..0x802ECDC8 also restores LR, CTR, XER,
         // DSISR, DAR, r3..r31, r0, r1 and r2 from 0x80427198 and branches to
         // the shared tail.
         crate::platform::guest_fn!(0x802E_CBFCusize, fn() -> u32)()

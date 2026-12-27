@@ -5939,13 +5939,12 @@ pub unsafe fn text_box_ct(text_box: usize, resource: usize, block: usize) -> usi
     let low = (step & 0xFF) as u8;
     let correction = (low / 3).wrapping_mul(0xFD); // -3 * (low / 3)
     pane_view.set_unk_fc(low.wrapping_add(correction).wrapping_add(3));
-    platform::call3(MEMSET, p32(text_box + 0xFD), 0, 1);
-
     pane_view.set_unk_e4(zero);
     pane_view.set_unk_e8(zero);
     pane_view.set_unk_ec(zero);
     pane_view.set_unk_f0(zero);
     pane_view.set_unk_f4(0);
+    platform::call3(MEMSET, p32(text_box + 0xFD), 0, 1);
 
     if cells != 0 {
         platform::call2(vtable_method(text_box, 0, 0x64), p32(text_box), cells);
@@ -9703,16 +9702,7 @@ pub unsafe fn text_writer_base_print(writer: usize, text: usize, length: i32) ->
 /// medium - the length call and the clone/print/restore flow are exact.
 pub unsafe fn text_writer_base_print_8018fba0(writer: usize, text: usize) -> f32 {
     let length = platform::call1(FN_802E441C_STRLEN16, p32(text)) as i32;
-
-    let mut copy = crate::platform::GuestLocal::new( [0u8; 0x60]);
-    let copy_ptr = copy.as_mut_ptr() as usize;
-    copy_text_state(copy_ptr, writer);
-    let width = platform::in_frame(0x8019_0420, || text_writer_base_print_impl_80190420(copy_ptr, text, length));
-    let x = char_writer_get_cursor_x(copy_ptr);
-    let y = char_writer_get_cursor_y(copy_ptr);
-    char_writer_set_cursor(x, y, writer);
-    let _ = platform::in_frame(0x8018_8D90, || char_writer_dt(copy_ptr, 0));
-    width
+    text_writer_base_print(writer, text, length)
 }
 
 /// Formats a `printf`-style string and prints it with the char writer.
@@ -10170,11 +10160,24 @@ pub unsafe fn text_writer_base_calc_line_rect_impl(
     let rect_view = UtRect::at(rect);
     let bounds = UtRect::at(rect);
     let hbm_text_writer_char = HbmTextWriterChar::at(writer);
-    let font = platform::call1(0x8018_8DE0, p32(writer)) as usize;
-
     let mut tag_state = crate::platform::GuestLocal::at_frame(0x38, [0u32; 5]);
     tag_state[0] = p32(writer);
     tag_state[1] = p32(text);
+    let _ = tag_state.as_ptr();
+    let font = platform::call1(0x8018_8DE0, p32(writer)) as usize;
+    let font_reader = UtCharStrmReader::at(font);
+    let mut reader = crate::platform::GuestLocal::at_frame(
+        0x28,
+        [
+            0,
+            font_reader.unk_4(),
+            font_reader.unk_8(),
+            font_reader.unk_c(),
+        ],
+    );
+    let _ = reader.as_ptr();
+    let descriptor = crate::platform::GuestLocal::at_frame(8, [reader[1], reader[2], reader[3]]);
+    let _ = descriptor.as_ptr();
 
     rect_view.set_unk_0(0.0);
     bounds.set_unk_8(0.0);
@@ -10186,7 +10189,7 @@ pub unsafe fn text_writer_base_calc_line_rect_impl(
         0
     };
     let scale = platform::guest_fn!(0x8018_9A70usize, fn(usize) -> f64)(writer);
-    let delta = (height as i32 as f64 * scale) as f32;
+    let delta = crate::platform::fmuls(height as i32 as f32 as f64, scale);
     let base = hbm_text_writer_char.unk_50() + delta;
     let mut value = 0.0f32;
     if base < 0.0 {
@@ -10201,7 +10204,7 @@ pub unsafe fn text_writer_base_calc_line_rect_impl(
         0
     };
     let scale = platform::guest_fn!(0x8018_9A70usize, fn(usize) -> f64)(writer);
-    let delta = (height as i32 as f64 * scale) as f32;
+    let delta = crate::platform::fmuls(height as i32 as f32 as f64, scale);
     let base = hbm_text_writer_char.unk_50() + delta;
     value = 0.0f32;
     if 0.0 < base {
@@ -10209,13 +10212,13 @@ pub unsafe fn text_writer_base_calc_line_rect_impl(
     }
     bounds.set_unk_c(value);
 
-    let mut cursor = text;
-    let mut character = next_text_char(font, &mut cursor);
+    reader[0] = p32(text);
+    let mut character = next_text_char(&reader);
     let mut x = 0.0f64;
     let mut wrap = 0i32;
 
     loop {
-        if cursor.wrapping_sub(text) as i32 > length {
+        if reader[0].wrapping_sub(p32(text)) as i32 > length {
             break;
         }
         if character < 0x20 {
@@ -10224,7 +10227,8 @@ pub unsafe fn text_writer_base_calc_line_rect_impl(
             local[1] = 0.0;
             local[2] = 0.0;
             local[3] = 0.0;
-            tag_state[1] = p32(cursor);
+            let _ = local.as_ptr();
+            tag_state[1] = reader[0];
             tag_state[4] = if wrap == 0 { 1 } else { 0 };
             platform::guest_fn!(0x8018_9E10usize, fn(f64, usize))(x, writer);
 
@@ -10236,7 +10240,7 @@ pub unsafe fn text_writer_base_calc_line_rect_impl(
                 character as u32,
                 tag_state.as_mut_ptr() as usize as u32,
             ) as i32;
-            cursor = tag_state[1] as usize;
+            reader[0] = tag_state[1];
 
             let mut extent = rect_view.unk_0();
             if local[0] < extent {
@@ -10289,7 +10293,8 @@ pub unsafe fn text_writer_base_calc_line_rect_impl(
                 // i.e. a signed int -> float conversion.
                 // observed 0x8018D888 / 0x80190248: `fmuls` rounds the
                 // glyph*scale product to single before the `fadds`.
-                x = (x as f32 + (((glyph as i32) as f32) * (letter_scale as f32))) as f64;
+                let advance = crate::platform::fmuls(glyph as i32 as f32 as f64, letter_scale);
+                x = crate::platform::fadds(x, advance as f64) as f64;
             } else {
                 x += platform::guest_fn!(0x8018_9CB0usize, fn(usize) -> f64)(writer);
             }
@@ -10308,10 +10313,10 @@ pub unsafe fn text_writer_base_calc_line_rect_impl(
             bounds.set_unk_8(right);
         }
 
-        character = next_text_char(font, &mut cursor);
+        character = next_text_char(&reader);
     }
 
-    cursor.wrapping_sub(text) as i32
+    reader[0].wrapping_sub(p32(text)) as i32
 }
 
 /// Measures or draws one wide character of a line and fills its rectangle.
@@ -10353,11 +10358,24 @@ pub unsafe fn text_writer_base_calc_line_rect_impl_8018ff00(
     let rect_view = UtRect::at(rect);
     let bounds = UtRect::at(rect);
     let hbm_text_writer_wchar = HbmTextWriterWchar::at(writer);
-    let font = platform::call1(0x8018_8DE0, p32(writer)) as usize;
-
     let mut tag_state = crate::platform::GuestLocal::at_frame(0x38, [0u32; 5]);
     tag_state[0] = p32(writer);
     tag_state[1] = p32(text);
+    let _ = tag_state.as_ptr();
+    let font = platform::call1(0x8018_8DE0, p32(writer)) as usize;
+    let font_reader = UtCharStrmReader::at(font);
+    let mut reader = crate::platform::GuestLocal::at_frame(
+        0x28,
+        [
+            0,
+            font_reader.unk_4(),
+            font_reader.unk_8(),
+            font_reader.unk_c(),
+        ],
+    );
+    let _ = reader.as_ptr();
+    let descriptor = crate::platform::GuestLocal::at_frame(8, [reader[1], reader[2], reader[3]]);
+    let _ = descriptor.as_ptr();
 
     rect_view.set_unk_0(0.0);
     bounds.set_unk_8(0.0);
@@ -10369,7 +10387,7 @@ pub unsafe fn text_writer_base_calc_line_rect_impl_8018ff00(
         0
     };
     let scale = platform::guest_fn!(0x8018_9A70usize, fn(usize) -> f64)(writer);
-    let delta = (height as i32 as f64 * scale) as f32;
+    let delta = crate::platform::fmuls(height as i32 as f32 as f64, scale);
     let base = hbm_text_writer_wchar.unk_50() + delta;
     let mut value = 0.0f32;
     if base < 0.0 {
@@ -10384,7 +10402,7 @@ pub unsafe fn text_writer_base_calc_line_rect_impl_8018ff00(
         0
     };
     let scale = platform::guest_fn!(0x8018_9A70usize, fn(usize) -> f64)(writer);
-    let delta = (height as i32 as f64 * scale) as f32;
+    let delta = crate::platform::fmuls(height as i32 as f32 as f64, scale);
     let base = hbm_text_writer_wchar.unk_50() + delta;
     value = 0.0f32;
     if 0.0 < base {
@@ -10392,13 +10410,13 @@ pub unsafe fn text_writer_base_calc_line_rect_impl_8018ff00(
     }
     bounds.set_unk_c(value);
 
-    let mut cursor = text;
-    let mut character = next_text_char(font, &mut cursor);
+    reader[0] = p32(text);
+    let mut character = next_text_char(&reader);
     let mut x = 0.0f64;
     let mut wrap = 0i32;
 
     loop {
-        if cursor.wrapping_sub(text) as i32 / 2 > length {
+        if reader[0].wrapping_sub(p32(text)) as i32 / 2 > length {
             break;
         }
         if character < 0x20 {
@@ -10407,7 +10425,8 @@ pub unsafe fn text_writer_base_calc_line_rect_impl_8018ff00(
             local[1] = 0.0;
             local[2] = 0.0;
             local[3] = 0.0;
-            tag_state[1] = p32(cursor);
+            let _ = local.as_ptr();
+            tag_state[1] = reader[0];
             tag_state[4] = if wrap == 0 { 1 } else { 0 };
             platform::guest_fn!(0x8018_9E10usize, fn(f64, usize))(x, writer);
 
@@ -10419,7 +10438,7 @@ pub unsafe fn text_writer_base_calc_line_rect_impl_8018ff00(
                 character as u32,
                 tag_state.as_mut_ptr() as usize as u32,
             ) as i32;
-            cursor = tag_state[1] as usize;
+            reader[0] = tag_state[1];
 
             let mut extent = rect_view.unk_0();
             if local[0] < extent {
@@ -10472,7 +10491,8 @@ pub unsafe fn text_writer_base_calc_line_rect_impl_8018ff00(
                 // i.e. a signed int -> float conversion.
                 // observed 0x8018D888 / 0x80190248: `fmuls` rounds the
                 // glyph*scale product to single before the `fadds`.
-                x = (x as f32 + (((glyph as i32) as f32) * (letter_scale as f32))) as f64;
+                let advance = crate::platform::fmuls(glyph as i32 as f32 as f64, letter_scale);
+                x = crate::platform::fadds(x, advance as f64) as f64;
             } else {
                 x += platform::guest_fn!(0x8018_9CB0usize, fn(usize) -> f64)(writer);
             }
@@ -10491,10 +10511,10 @@ pub unsafe fn text_writer_base_calc_line_rect_impl_8018ff00(
             bounds.set_unk_8(right);
         }
 
-        character = next_text_char(font, &mut cursor);
+        character = next_text_char(&reader);
     }
 
-    cursor.wrapping_sub(text) as i32 / 2
+    reader[0].wrapping_sub(p32(text)) as i32 / 2
 }
 
 /// Prints a char string, handling the writer's alignment flags.
@@ -15566,20 +15586,10 @@ pub unsafe fn material_ct(object: usize, resource: usize, block: usize) -> usize
 /// high - builds the 16-byte `CharStrmReader` (`[cursor, font+4, font+8,
 /// font+12]`) on the guest stack and dispatches through `0x802DCBFC` with
 /// `r3 = &reader` and `r12 = &reader[1]`, matching PPC.
-unsafe fn next_text_char(font: usize, cursor: &mut usize) -> u16 {
-    let reader_2 = UtCharStrmReader::at(font);
-    let reader = crate::platform::GuestLocal::new([
-        p32(*cursor),
-        reader_2.unk_4(),
-        reader_2.unk_8(),
-        reader_2.unk_c(),
-    ]);
+unsafe fn next_text_char(reader: &crate::platform::GuestLocal<[u32; 4]>) -> u16 {
     let base = reader.as_mut_ptr() as usize;
-    let ch = crate::runtime::cpp::ptmf_scall(
-        base,
-        crate::runtime::cpp::Descriptor::new(base + 4),
-    ) as u16;
-    *cursor = reader[0] as usize;
+    let ch = crate::runtime::cpp::ptmf_scall(base, crate::runtime::cpp::Descriptor::new(base + 4))
+        as u16;
     ch
 }
 
@@ -15641,10 +15651,24 @@ pub unsafe fn int_unnamed_lyt_text_box_cpp_calc_line_rect_impl(
     let overflow_view = LytOverflowFlags::at(overflow);
     let rect_view = UtRect::at(rect);
     let bounds = UtRect::at(rect);
-    let font = platform::call1(0x8018_8DE0, p32(writer)) as usize;
-
     let mut tag_state = crate::platform::GuestLocal::at_frame(0x48, [0u32; 5]);
     tag_state[0] = p32(writer);
+    tag_state[1] = p32(text);
+    let _ = tag_state.as_ptr();
+    let font = platform::call1(0x8018_8DE0, p32(writer)) as usize;
+    let font_reader = UtCharStrmReader::at(font);
+    let mut reader = crate::platform::GuestLocal::at_frame(
+        0x38,
+        [
+            0,
+            font_reader.unk_4(),
+            font_reader.unk_8(),
+            font_reader.unk_c(),
+        ],
+    );
+    let _ = reader.as_ptr();
+    let descriptor = crate::platform::GuestLocal::at_frame(8, [reader[1], reader[2], reader[3]]);
+    let _ = descriptor.as_ptr();
 
     rect_view.set_unk_0(0.0);
     bounds.set_unk_8(0.0);
@@ -15664,23 +15688,27 @@ pub unsafe fn int_unnamed_lyt_text_box_cpp_calc_line_rect_impl(
     bounds.set_unk_c(bottom as f32);
 
     overflow_view.set_unk_0(0);
-    let mut saved = [
-        rect_view.unk_0(),
-        bounds.unk_4(),
-        bounds.unk_8(),
-        bounds.unk_c(),
-    ];
+    let mut saved = crate::platform::GuestLocal::at_frame(
+        0x28,
+        [
+            rect_view.unk_0(),
+            bounds.unk_4(),
+            bounds.unk_8(),
+            bounds.unk_c(),
+        ],
+    );
+    let _ = saved.as_ptr();
 
     let base = p32(text);
-    let mut cursor = text;
-    let mut character = next_text_char(font, &mut cursor);
+    reader[0] = p32(text);
+    let mut character = next_text_char(&reader);
     let mut x = 0.0f64;
     let mut last_good = 0i32;
     let mut wrap = 0i32;
     let mut finished = false;
 
     loop {
-        if length < (cursor.wrapping_sub(text) as i32) / 2 {
+        if length < (reader[0].wrapping_sub(p32(text)) as i32) / 2 {
             break;
         }
 
@@ -15690,7 +15718,8 @@ pub unsafe fn int_unnamed_lyt_text_box_cpp_calc_line_rect_impl(
             local[1] = 0.0;
             local[2] = 0.0;
             local[3] = 0.0;
-            tag_state[1] = p32(cursor);
+            let _ = local.as_ptr();
+            tag_state[1] = reader[0];
             tag_state[4] = if wrap == 0 { 1 } else { 0 };
             platform::guest_fn!(0x8018_9E10usize, fn(f64, usize))(x, writer);
 
@@ -15702,7 +15731,7 @@ pub unsafe fn int_unnamed_lyt_text_box_cpp_calc_line_rect_impl(
                 character as u32,
                 tag_state.as_mut_ptr() as usize as u32,
             ) as i32;
-            cursor = tag_state[1] as usize;
+            reader[0] = tag_state[1];
 
             let mut value = rect_view.unk_0();
             if local[0] < value {
@@ -15759,7 +15788,8 @@ pub unsafe fn int_unnamed_lyt_text_box_cpp_calc_line_rect_impl(
                 // i.e. a signed int -> float conversion.
                 // observed 0x8018D888 / 0x80190248: `fmuls` rounds the
                 // glyph*scale product to single before the `fadds`.
-                x = (x as f32 + (((glyph as i32) as f32) * (letter_scale as f32))) as f64;
+                let advance = crate::platform::fmuls(glyph as i32 as f32 as f64, letter_scale);
+                x = crate::platform::fadds(x, advance as f64) as f64;
             } else {
                 x += platform::guest_fn!(0x8018_9CB0usize, fn(usize) -> f64)(writer);
             }
@@ -15783,9 +15813,9 @@ pub unsafe fn int_unnamed_lyt_text_box_cpp_calc_line_rect_impl(
             }
         }
 
-        last_good = p32(cursor) as i32;
-        character = next_text_char(font, &mut cursor);
-        saved = [
+        last_good = reader[0] as i32;
+        character = next_text_char(&reader);
+        *saved = [
             rect_view.unk_0(),
             bounds.unk_4(),
             bounds.unk_8(),
@@ -15797,7 +15827,7 @@ pub unsafe fn int_unnamed_lyt_text_box_cpp_calc_line_rect_impl(
         return length;
     }
     if overflow_view.unk_0() == 0 || last_good == 0 {
-        (cursor.wrapping_sub(text) as i32) / 2
+        (reader[0].wrapping_sub(p32(text)) as i32) / 2
     } else {
         rect_view.set_unk_0(saved[0]);
         bounds.set_unk_4(saved[1]);
@@ -16965,14 +16995,6 @@ pub unsafe fn draw_window_frame_four_cell_80187040(
     let bounds = UtRect::at(rect);
     let window_view = HbmLytWindow::at(window);
     let entry = platform::call2(FN_8017E870, 0, id);
-    let px = UtVec2::at(point).unk_0();
-    let py = point_view.unk_4();
-    let width = window_view.unk_4c();
-    let height = window_view.unk_50();
-    let rx = UtRect::at(rect).unk_0();
-    let ry = bounds.unk_4();
-    let rz = bounds.unk_8();
-    let rw = bounds.unk_c();
 
     let material_a = frame_glyphs.unk_4() as usize;
     let found_a = platform::call3(
@@ -16981,21 +17003,31 @@ pub unsafe fn draw_window_frame_four_cell_80187040(
         entry,
         id,
     ) as usize;
+    let px = UtVec2::at(point).unk_0();
+    let py = point_view.unk_4();
+    let width = window_view.unk_4c();
+    let ry = bounds.unk_4();
+    let rz = bounds.unk_8();
+    let origin = platform::GuestLocal::at_frame(0x68, [px, py]);
+    let extent = platform::GuestLocal::at_frame(0x60, [width - ry, rz]);
+    let _ = (origin.as_ptr(), extent.as_ptr());
+    let record_a = WINDOW_GLYPH_RECORDS + LytFrameGlyphs::at(glyphs).unk_0() as usize * 10;
+    let material_a = frame_glyphs.unk_4() as usize;
     let uv = platform::GuestLocal::at_frame_unwritten(0x58, [0f32; 2]);
     platform::guest_fn!(0x8018_35A0usize, fn(usize, usize, u32))(
         uv.as_mut_ptr() as usize,
         material_a,
         0,
     );
-    let record_a = WINDOW_GLYPH_RECORDS + LytFrameGlyphs::at(glyphs).unk_0() as usize * 10;
-    let vector_a = [uv[0], uv[1], width - ry, rz];
+
+    let vector_a = [uv[0], uv[1], 0.0, 0.0];
     window_emit_cell(
         0x68,
         0x70,
         0,
-        [px, py],
-        [vector_a[2], vector_a[3]],
-        window_rows_a(0x80, 0x38, record_a, vector_a, [vector_a[2], vector_a[3]]),
+        *origin,
+        *extent,
+        window_rows_a(0x80, 0x38, record_a, vector_a, *extent),
         found_a,
         id,
         true,
@@ -17008,75 +17040,107 @@ pub unsafe fn draw_window_frame_four_cell_80187040(
         entry,
         id,
     ) as usize;
+    let px = UtVec2::at(point).unk_0();
+    let py = point_view.unk_4();
+    let width = window_view.unk_4c();
+    let height = window_view.unk_50();
+    let ry = bounds.unk_4();
+    let rw = bounds.unk_c();
+    let origin = platform::GuestLocal::at_frame(0x68, [(px + width) - ry, py]);
+    let extent = platform::GuestLocal::at_frame(0x60, [ry, height - rw]);
+    let _ = (origin.as_ptr(), extent.as_ptr());
+    let record_b = WINDOW_GLYPH_RECORDS + frame_glyphs.unk_8() as usize * 10;
+    let material_b = frame_glyphs.unk_c() as usize;
     let uv = platform::GuestLocal::at_frame_unwritten(0x50, [0f32; 2]);
     platform::guest_fn!(0x8018_35A0usize, fn(usize, usize, u32))(
         uv.as_mut_ptr() as usize,
         material_b,
         0,
     );
-    let record_b = WINDOW_GLYPH_RECORDS + frame_glyphs.unk_8() as usize * 10;
-    let vector_b = [uv[0], uv[1], (px + width) - ry, py];
+
+    let vector_b = [uv[0], uv[1], 0.0, 0.0];
     window_emit_cell(
         0x68,
         0x70,
         0,
-        [vector_b[2], vector_b[3]],
-        [ry, height - rw],
-        window_rows_b(0x80, 0x28, record_b, vector_b, [ry, height - rw]),
+        *origin,
+        *extent,
+        window_rows_b(0x80, 0x28, record_b, vector_b, *extent),
         found_b,
         id,
         true,
     );
 
-    let material_c = frame_glyphs.unk_14() as usize;
+    let material_c = frame_glyphs.unk_1c() as usize;
     let found_c = platform::call3(
         vtable_method(material_c, 0, 0x0C),
         p32(material_c),
         entry,
         id,
     ) as usize;
+    let px = UtVec2::at(point).unk_0();
+    let py = point_view.unk_4();
+    let width = window_view.unk_4c();
+    let height = window_view.unk_50();
+    let rx = UtRect::at(rect).unk_0();
+    let rw = bounds.unk_c();
+    let origin = platform::GuestLocal::at_frame(0x68, [px + rx, (py + height) - rw]);
+    let extent = platform::GuestLocal::at_frame(0x60, [width - rx, rw]);
+    let _ = (origin.as_ptr(), extent.as_ptr());
+    let record_c = WINDOW_GLYPH_RECORDS + frame_glyphs.unk_18() as usize * 10;
+    let material_c = frame_glyphs.unk_1c() as usize;
     let uv = platform::GuestLocal::at_frame_unwritten(0x48, [0f32; 2]);
     platform::guest_fn!(0x8018_35A0usize, fn(usize, usize, u32))(
         uv.as_mut_ptr() as usize,
         material_c,
         0,
     );
-    let record_c = WINDOW_GLYPH_RECORDS + frame_glyphs.unk_10() as usize * 10;
-    let vector_c = [uv[0], uv[1], px + rx, (py + height) - rw];
+
+    let vector_c = [uv[0], uv[1], 0.0, 0.0];
     window_emit_cell(
         0x68,
         0x70,
         0,
-        [vector_c[2], vector_c[3]],
-        [width - rx, height - rw],
-        window_rows_c(0x80, 0x18, record_c, vector_c, [width - rx, height - rw]),
+        *origin,
+        *extent,
+        window_rows_c(0x80, 0x18, record_c, vector_c, *extent),
         found_c,
         id,
         true,
     );
 
-    let material_d = frame_glyphs.unk_1c() as usize;
+    let material_d = frame_glyphs.unk_14() as usize;
     let found_d = platform::call3(
         vtable_method(material_d, 0, 0x0C),
         p32(material_d),
         entry,
         id,
     ) as usize;
+    let px = UtVec2::at(point).unk_0();
+    let py = point_view.unk_4();
+    let height = window_view.unk_50();
+    let rx = UtRect::at(rect).unk_0();
+    let rz = bounds.unk_8();
+    let origin = platform::GuestLocal::at_frame(0x68, [px, py + rz]);
+    let extent = platform::GuestLocal::at_frame(0x60, [rx, height - rz]);
+    let _ = (origin.as_ptr(), extent.as_ptr());
+    let record_d = WINDOW_GLYPH_RECORDS + frame_glyphs.unk_10() as usize * 10;
+    let material_d = frame_glyphs.unk_14() as usize;
     let uv = platform::GuestLocal::at_frame_unwritten(0x40, [0f32; 2]);
     platform::guest_fn!(0x8018_35A0usize, fn(usize, usize, u32))(
         uv.as_mut_ptr() as usize,
         material_d,
         0,
     );
-    let record_d = WINDOW_GLYPH_RECORDS + frame_glyphs.unk_18() as usize * 10;
-    let vector_d = [uv[0], uv[1], px, py + rz];
+
+    let vector_d = [uv[0], uv[1], 0.0, 0.0];
     window_emit_cell(
         0x68,
         0x70,
         0,
-        [vector_d[2], vector_d[3]],
-        [rx, height - rz],
-        window_rows_d(0x80, 0x8, record_d, vector_d, [rx, height - rz]),
+        *origin,
+        *extent,
+        window_rows_d(0x80, 0x8, record_d, vector_d, *extent),
         found_d,
         id,
         true,
@@ -17132,12 +17196,23 @@ unsafe fn a271_window_cell(
     entry: u32,
     id: u32,
     template: u8,
-    a: [f32; 2],
-    b: [f32; 2],
+    position: impl FnOnce() -> [f32; 2],
+    extent: impl FnOnce() -> [f32; 2],
 ) {
     let material = LytGlyphsArray::at(glyphs).unk_4(glyph_offset as usize) as usize;
     let found =
         platform::call3(vtable_method(material, 0, 0x0C), p32(material), entry, id) as usize;
+    let dimensions = extent();
+    let dims = crate::platform::GuestLocal::at_frame(
+        if cell == 0 {
+            0xf8
+        } else {
+            0xe8 - 24 * (cell - 1)
+        },
+        dimensions,
+    );
+    let size = crate::platform::GuestLocal::at_frame(0x100, dimensions);
+    let _ = (dims.as_ptr(), size.as_ptr());
     let mut uv = crate::platform::GuestLocal::at_frame_unwritten(
         if cell == 0 {
             0xf0
@@ -17146,13 +17221,15 @@ unsafe fn a271_window_cell(
         },
         [0f32; 2],
     );
+    let record = WINDOW_GLYPH_RECORDS
+        + LytGlyphsArray::at(glyphs).unk_0(glyph_offset as usize) as usize * 10;
+    let material = LytGlyphsArray::at(glyphs).unk_4(glyph_offset) as usize;
     platform::guest_fn!(0x8018_35A0usize, fn(usize, usize, u32))(
         uv.as_mut_ptr() as usize,
         material,
         0,
     );
-    let record = WINDOW_GLYPH_RECORDS
-        + LytGlyphsArray::at(glyphs).unk_0(glyph_offset as usize) as usize * 10;
+    let b = *size;
     let vector = [uv[0], uv[1], 0.0, 0.0];
     let rows = match template {
         0 => window_rows_a(0x118, 0x40 - cell * 8, record, vector, b),
@@ -17160,6 +17237,7 @@ unsafe fn a271_window_cell(
         2 => window_rows_c(0x118, 0x40 - cell * 8, record, vector, b),
         _ => window_rows_d(0x118, 0x40 - cell * 8, record, vector, b),
     };
+    platform::call2(0x8017_E920, found as u32, 1);
     window_emit_cell(
         if cell == 0 {
             0xf8
@@ -17168,12 +17246,12 @@ unsafe fn a271_window_cell(
         },
         0x108,
         point,
-        a,
+        position(),
         b,
         rows,
         found,
         id,
-        true,
+        false,
     );
 }
 
@@ -17551,16 +17629,26 @@ pub unsafe fn draw_window_frame_eight_cell_80187710(
     let bounds = UtRect::at(rect);
     let window_view = HbmLytWindow::at(window);
     let entry = platform::call2(FN_8017E870, 0, id);
-    let px = UtVec2::at(point).unk_0();
-    let py = point_view.unk_4();
-    let width = window_view.unk_4c();
-    let height = window_view.unk_50();
-    let left = UtRect::at(rect).unk_0();
-    let right = bounds.unk_4();
-    let top = bounds.unk_8();
-    let bottom = bounds.unk_c();
+    let px = || UtVec2::at(point).unk_0();
+    let py = || point_view.unk_4();
+    let width = || window_view.unk_4c();
+    let height = || window_view.unk_50();
+    let left = || UtRect::at(rect).unk_0();
+    let right = || bounds.unk_4();
+    let top = || bounds.unk_8();
+    let bottom = || bounds.unk_c();
 
-    a271_window_cell(glyphs, 0x00, 0, point, entry, id, 0, [px, py], [left, top]);
+    a271_window_cell(
+        glyphs,
+        0x00,
+        0,
+        point,
+        entry,
+        id,
+        0,
+        || [0.0; 2],
+        || [left(), top()],
+    );
     a271_window_cell(
         glyphs,
         0x30,
@@ -17569,8 +17657,8 @@ pub unsafe fn draw_window_frame_eight_cell_80187710(
         entry,
         id,
         0,
-        [px + left, py],
-        [(width - left) - right, top],
+        || [px() + left(), py()],
+        || [(width() - left()) - right(), top()],
     );
     a271_window_cell(
         glyphs,
@@ -17580,8 +17668,8 @@ pub unsafe fn draw_window_frame_eight_cell_80187710(
         entry,
         id,
         1,
-        [(px + width) - right, py],
-        [right, top],
+        || [(px() + width()) - right(), py()],
+        || [right(), top()],
     );
     a271_window_cell(
         glyphs,
@@ -17591,8 +17679,8 @@ pub unsafe fn draw_window_frame_eight_cell_80187710(
         entry,
         id,
         1,
-        [(px + width) - right, py + top],
-        [right, (height - top) - bottom],
+        || [(px() + width()) - right(), py() + top()],
+        || [right(), (height() - top()) - bottom()],
     );
     a271_window_cell(
         glyphs,
@@ -17602,8 +17690,8 @@ pub unsafe fn draw_window_frame_eight_cell_80187710(
         entry,
         id,
         2,
-        [(px + width) - right, (py + height) - bottom],
-        [right, bottom],
+        || [(px() + width()) - right(), (py() + height()) - bottom()],
+        || [right(), bottom()],
     );
     a271_window_cell(
         glyphs,
@@ -17613,8 +17701,8 @@ pub unsafe fn draw_window_frame_eight_cell_80187710(
         entry,
         id,
         2,
-        [px + left, (py + height) - bottom],
-        [(width - left) - right, bottom],
+        || [px() + left(), (py() + height()) - bottom()],
+        || [(width() - left()) - right(), bottom()],
     );
     a271_window_cell(
         glyphs,
@@ -17624,8 +17712,8 @@ pub unsafe fn draw_window_frame_eight_cell_80187710(
         entry,
         id,
         3,
-        [px, (py + height) - bottom],
-        [left, bottom],
+        || [px(), (py() + height()) - bottom()],
+        || [left(), bottom()],
     );
     a271_window_cell(
         glyphs,
@@ -17635,8 +17723,8 @@ pub unsafe fn draw_window_frame_eight_cell_80187710(
         entry,
         id,
         3,
-        [px, py + top],
-        [left, (height - top) - bottom],
+        || [px(), py() + top()],
+        || [left(), (height() - top()) - bottom()],
     );
 }
 
@@ -18950,13 +19038,13 @@ pub unsafe fn destroy_material_anim_object_80181910(object: usize, release: i32)
 /// are `// unknown:`.
 pub unsafe fn bind_material_gx_state_801825a0(object: usize, flag: usize, context: usize) -> u32 {
     let material_view = HbmLytMaterial::at(object);
+    platform::call1(FN_801C6AC0, 1);
     let packed4c = material_view.unk_4c().to_bits();
     let packed50 = material_view.unk_50().to_bits();
     let base = material_view.unk_58() as usize;
 
     let mut predicate = 1u32;
     let mut pattern = 0u32;
-    platform::call1(FN_801C6AC0, 1);
 
     if packed4c & 0x100 != 0 {
         let record = base
@@ -19143,7 +19231,8 @@ pub unsafe fn bind_material_gx_state_801825a0(object: usize, flag: usize, contex
         let _ = call5(FN_801C8640, 3, 2, 2, 2, 3);
     }
 
-    let mut stages = [0u8; 3];
+    let mut stages = crate::platform::GuestLocal::at_frame(0x2c, [0u8; 3]);
+    let _ = stages.as_ptr();
     let mut indirect = 0u32;
     let long_count = (packed50 >> 9) & 0x1F;
     if long_count != 0 {
@@ -19357,14 +19446,26 @@ pub unsafe fn bind_material_gx_state_801825a0(object: usize, flag: usize, contex
         while index < ((packed50 >> 18) & 3) as usize {
             if stages[index] != 0 {
                 let angle = LytRow20::at(record + index * 0x14).unk_8();
-                let cosine = call_f64_f64(FN_80188630, (sin_scale * angle) as f64) as f32;
-                let sine = call_f64_f64(FN_801885B0, (sin_scale * angle) as f64) as f32;
+                let cosine = call_f64_f64(FN_80188630, (sin_scale * angle) as f64);
+                let sine = call_f64_f64(FN_801885B0, (sin_scale * angle) as f64);
                 let mut matrix = crate::platform::GuestLocal::at_frame(0x68, [0f32; 6]);
-                matrix[0] = cosine * LytRow20::at(record + index * 0x14).unk_c();
-                matrix[1] = -sine * LytRow20::at(record + index * 0x14).unk_10();
-                matrix[2] = LytRecordArrayF32::at(record).unk_0(index as usize);
-                matrix[3] = sine * LytRow20::at(record + index * 0x14).unk_c();
-                matrix[4] = cosine * LytRow20::at(record + index * 0x14).unk_10();
+                matrix[0] = crate::platform::fmuls(
+                    cosine,
+                    LytRow20::at(record + index * 0x14).unk_c() as f64,
+                );
+                matrix[1] = crate::platform::fmuls(
+                    -sine,
+                    LytRow20::at(record + index * 0x14).unk_10() as f64,
+                );
+                matrix[2] = platform::read_f32(record + index * 0x14);
+                matrix[3] = crate::platform::fmuls(
+                    sine,
+                    LytRow20::at(record + index * 0x14).unk_c() as f64,
+                );
+                matrix[4] = crate::platform::fmuls(
+                    cosine,
+                    LytRow20::at(record + index * 0x14).unk_10() as f64,
+                );
                 matrix[5] = LytRow20::at(record + index * 0x14).unk_4();
                 let matrix_addr = matrix.as_mut_ptr() as usize;
                 platform::call2(0x8018_0560, (index + 1) as u32, matrix_addr as u32);
