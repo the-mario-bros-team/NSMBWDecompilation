@@ -13079,17 +13079,17 @@ pub unsafe fn draw_material_quads_8029d340(this: u32, arg4: u32, arg5: u32) {
     // `0x8029B340` with `[r5+0x24]+0x9C`); its role is not established.
     platform::call3(0x8029_ED70, this, arg4, arg5);
 
-    // 0x8029D594: the record's two signed bytes as hundredths, in x/y order.
+    // 0x8029D594: the record's two signed bytes as hundredths, in x/y order (`xoris r0,r0,0x8000`).
     let byte_a9 = record_view.pivot_x() as i8 as i32 as u32;
     let byte_aa = record_view.pivot_y() as i8 as i32 as u32;
-    write_u32(fw(0x144), byte_a9 ^ 0x8000);
-    write_u32(fw(0x14C), byte_aa ^ 0x8000);
+    write_u32(fw(0x144), byte_a9 ^ 0x8000_0000);
+    write_u32(fw(0x14C), byte_aa ^ 0x8000_0000);
     let offset_x = platform::fsubs(
-        f64::from_bits(0x4330_0000_0000_0000 | (byte_a9 ^ 0x8000) as u64),
+        f64::from_bits(0x4330_0000_0000_0000 | (byte_a9 ^ 0x8000_0000) as u64),
         TWO52_31,
     ) / 100.0;
     let offset_y = platform::fsubs(
-        f64::from_bits(0x4330_0000_0000_0000 | (byte_aa ^ 0x8000) as u64),
+        f64::from_bits(0x4330_0000_0000_0000 | (byte_aa ^ 0x8000_0000) as u64),
         TWO52_31,
     ) / 100.0;
     write_f32(fw(0x10), offset_x);

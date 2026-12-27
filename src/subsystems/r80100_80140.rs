@@ -3545,7 +3545,7 @@ pub unsafe fn classify_entry_kind_80101990() {
     }
     let selector = manager_view.unk_120f() as u32;
     let value = platform::call2(0x8008_E740, object, selector) & 0xFFFF;
-    let raw = f64::from_bits((0x4330u64 << 32) | ((value ^ 0x8000) as u64));
+    let raw = f64::from_bits((0x4330u64 << 32) | ((value ^ 0x8000_0000) as u64));
     let diff = platform::fsubs(raw, 4_503_601_774_854_144.0);
     let scaled = platform::fmuls(diff as f64, 0.0625);
     let sum = platform::fadds(f32::from_bits(0x3F7F_F972) as f64, scaled as f64);
