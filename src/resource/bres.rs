@@ -5692,10 +5692,14 @@ pub unsafe fn res_texture_cache_copy_present(this: usize, out: usize) -> u32 {
 /// high - all ten word copies are explicit.
 pub unsafe fn res_record_copy_40(this: usize, out: usize) -> u32 {
     let src = platform::read_u32(this) as usize;
-    let mut index = 0usize;
-    while index < 10 {
-        crate::game::layouts::RecResRecordCopy40Out::at(out as usize).set_unk_0(index, crate::game::layouts::RecResRecordCopy40Src::at(src as usize).unk_0(index));
-        index += 1;
+    let source = crate::game::layouts::RecResRecordCopy40Src::at(src);
+    let dest = crate::game::layouts::RecResRecordCopy40Out::at(out);
+    // Each pair is loaded before either word is written.
+    for index in (0..10usize).step_by(2) {
+        let first = source.unk_0(index);
+        let second = source.unk_0(index + 1);
+        dest.set_unk_0(index + 1, second);
+        dest.set_unk_0(index, first);
     }
     out as u32
 }

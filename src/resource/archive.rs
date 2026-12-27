@@ -2584,13 +2584,13 @@ pub unsafe fn lz_stream_init(state: usize, output: usize) {
 /// # Confidence
 /// high - the four magic bytes and the size accumulation are explicit.
 pub unsafe fn lz_stream_parse_header(state: usize, src: usize, len: u32) -> i32 {
+    let limit = ArcUnk802b8600State::at(state).unk_8() as i32;
     let mut source = src;
     let mut available = len as i32;
     let mut consumed = 0i32;
 
     loop {
         if ArcUnk802b8600State::at(state).unk_12() == 0 {
-            let limit = ArcUnk802b8600State::at(state).unk_8() as i32;
             let remaining = ArcUnk802b8600State::at(state).unk_4() as i32;
             if limit > 0 && limit < remaining {
                 ArcUnk802b8600State::at(state).set_unk_4(limit as u32);
@@ -2624,10 +2624,10 @@ pub unsafe fn lz_stream_parse_header(state: usize, src: usize, len: u32) -> i32 
                     return -1;
                 }
             }
-            0x08..=0x0B => {
-                let shift = (index as u32 - 8) * 8;
+            0x08.. => {
+                let shift = ((index as u32 - 8) * 8) & 63;
                 let current = ArcUnk802b8600State::at(state).unk_4();
-                ArcUnk802b8600State::at(state).set_unk_4(current | (byte as u32) << shift);
+                ArcUnk802b8600State::at(state).set_unk_4(current | (byte as u32).checked_shl(shift).unwrap_or(0));
             }
             _ => {}
         }
@@ -2687,7 +2687,7 @@ pub unsafe fn lz_stream_decode(state: usize, src: usize, len: u32) -> i32 {
     let mut input = len;
 
     if EGGState::at(state).unk_12() != 0 {
-        let consumed = lz_stream_parse_header(state, source, input);
+        let consumed = platform::in_frame(0x802B_8600, || lz_stream_parse_header(state, source, input));
         // observed: the C subtracts the result even when it is -1.
         input = input.wrapping_sub(consumed as u32);
         source = source.wrapping_add(consumed as isize as usize);
@@ -2722,13 +2722,13 @@ pub unsafe fn lz_stream_decode(state: usize, src: usize, len: u32) -> i32 {
             }
             EGGState::at(state).set_unk_4(remaining.wrapping_sub(length));
 
-            let distance = EGGState::at(state).unk_10() as usize;
             loop {
+                let distance = EGGState::at(state).unk_10() as usize;
                 length = length.wrapping_sub(1);
                 let output = EGGState::at(state).unk_0() as usize;
                 let byte = platform::read_u8(output.wrapping_sub(distance));
                 EGGOutput::at(output).set_unk_0(byte);
-                EGGState::at(state).set_unk_0((output + 1) as u32);
+                EGGState::at(state).set_unk_0(EGGState::at(state).unk_0().wrapping_add(1));
                 if length == 0 {
                     break;
                 }
@@ -2761,9 +2761,10 @@ pub unsafe fn lz_stream_decode(state: usize, src: usize, len: u32) -> i32 {
                 loop {
                     length = length.wrapping_sub(1);
                     let output = EGGState::at(state).unk_0() as usize;
-                    let byte = platform::read_u8(output.wrapping_sub(distance as usize));
+                    let distance = EGGState::at(state).unk_10() as usize;
+                    let byte = platform::read_u8(output.wrapping_sub(distance));
                     EGGOutput::at(output).set_unk_0(byte);
-                    EGGState::at(state).set_unk_0((output + 1) as u32);
+                    EGGState::at(state).set_unk_0(EGGState::at(state).unk_0().wrapping_add(1));
                     if length == 0 {
                         break;
                     }
@@ -2882,7 +2883,7 @@ pub unsafe fn lz_stream_object_init(this: usize, output: usize, size: u32) -> u3
 /// # Confidence
 /// high - the tail call and the `countLeadingZeros(x) >> 5` idiom are explicit.
 pub unsafe fn lz_stream_object_feed(this: usize, src: usize, len: u32) -> u32 {
-    (lz_stream_decode(this + 0x0C, src, len) == 0) as u32
+    (platform::in_frame(0x802B_8700, || lz_stream_decode(this + 0x0C, src, len)) == 0) as u32
 }
 
 // ===========================================================================
@@ -12236,18 +12237,20 @@ pub unsafe fn nw4r_lyt_material_set_texture_num(this: usize, count: u32) {
         let default_word = platform::read_u32(SDA2_SECTION_DEFAULT);
         let mut entry = Nw4rLytMaterial::at(this).unk_40() as usize + old as usize * 0x1C;
         if old < count {
-            let mut remaining = count.wrapping_sub(old) as i32;
+            let mut remaining = count - old;
             loop {
-                Nw4rLytMaterialEntry::at(entry as usize).set_unk_0(0);
-                Nw4rLytMaterialEntry::at(entry as usize).set_unk_8(0);
-                Nw4rLytMaterialEntry::at(entry as usize).set_unk_a(0);
-                Nw4rLytMaterialEntry::at(entry as usize).set_unk_c(default_word);
-                Nw4rLytMaterialEntry::at(entry as usize).set_unk_10(default_word);
-                Nw4rLytMaterialEntry::at(entry as usize).set_unk_14(0);
-                Nw4rLytMaterialEntry::at(entry as usize).set_unk_4(0);
-                Nw4rLytMaterialEntry::at(entry as usize).set_unk_18((Nw4rLytMaterialEntry::at(entry as usize).unk_18() & 0x81FFF) | 0x180000);
-                Nw4rLytMaterialEntry::at(entry as usize).set_unk_16(0);
-                entry += 0x1C;
+                if entry as u32 != 0 {
+                    Nw4rLytMaterialEntry::at(entry as usize).set_unk_0(0);
+                    Nw4rLytMaterialEntry::at(entry as usize).set_unk_8(0);
+                    Nw4rLytMaterialEntry::at(entry as usize).set_unk_a(0);
+                    Nw4rLytMaterialEntry::at(entry as usize).set_unk_c(default_word);
+                    Nw4rLytMaterialEntry::at(entry as usize).set_unk_10(default_word);
+                    Nw4rLytMaterialEntry::at(entry as usize).set_unk_14(0);
+                    Nw4rLytMaterialEntry::at(entry as usize).set_unk_4(0);
+                    Nw4rLytMaterialEntry::at(entry as usize).set_unk_18((Nw4rLytMaterialEntry::at(entry as usize).unk_18() & 0x81FFF) | 0x180000);
+                    Nw4rLytMaterialEntry::at(entry as usize).set_unk_16(0);
+                }
+                entry = (entry as u32).wrapping_add(0x1C) as usize;
                 remaining -= 1;
                 if remaining == 0 {
                     break;
@@ -12255,6 +12258,7 @@ pub unsafe fn nw4r_lyt_material_set_texture_num(this: usize, count: u32) {
             }
         }
     }
+    let key = Nw4rLytMaterial::at(this).unk_3c();
     Nw4rLytMaterial::at(this).set_unk_3c((count << 28) | (key & 0x0FFF_FFFF));
 }
 
@@ -12296,13 +12300,15 @@ pub unsafe fn nw4r_lyt_material_set_tex_coord_gen_num(this: usize, count: u32) {
             + Nw4rLytMaterial::at(this).unk_40() as usize
             + ((summary >> 24) & 0xF) as usize * 0x14;
         if old < count {
-            let mut remaining = count.wrapping_sub(old) as i32;
+            let mut remaining = count - old;
             loop {
-                ArcUnk802b36b0EntryArr::at(entry as usize).set_unk_3(0);
-                ArcUnk802b36b0EntryArr::at(entry as usize).set_unk_0(1);
-                ArcUnk802b36b0EntryArr::at(entry as usize).set_unk_1(4);
-                ArcUnk802b36b0EntryArr::at(entry as usize).set_unk_2(0x3C);
-                entry += 4;
+                if entry as u32 != 0 {
+                    ArcUnk802b36b0EntryArr::at(entry as usize).set_unk_3(0);
+                    ArcUnk802b36b0EntryArr::at(entry as usize).set_unk_0(1);
+                    ArcUnk802b36b0EntryArr::at(entry as usize).set_unk_1(4);
+                    ArcUnk802b36b0EntryArr::at(entry as usize).set_unk_2(0x3C);
+                }
+                entry = (entry as u32).wrapping_add(4) as usize;
                 remaining -= 1;
                 if remaining == 0 {
                     break;
@@ -12310,6 +12316,7 @@ pub unsafe fn nw4r_lyt_material_set_tex_coord_gen_num(this: usize, count: u32) {
             }
         }
     }
+    let key = Nw4rLytMaterial::at(this).unk_3c();
     Nw4rLytMaterial::at(this).set_unk_3c(((count & 0xF) << 20) | (key & 0xFF0F_FFFF));
 }
 
@@ -12355,25 +12362,27 @@ pub unsafe fn nw4r_lyt_material_set_tev_stage_num(this: usize, count: u32) {
             + ((summary >> 18) & 0x3C) as usize
             + ((summary >> 6) & 4) as usize;
         if old < count {
-            let mut remaining = count.wrapping_sub(old) as i32;
+            let mut remaining = count - old;
             loop {
-                ArcUnk802b3740EntryArr::at(entry).set_unk_0(0xFF);
-                ArcUnk802b3740EntryArr::at(entry).set_unk_1(4);
-                ArcUnk802b3740EntryArr::at(entry).set_unk_2(0xFF);
-                ArcUnk802b3740EntryArr::at(entry).set_unk_3(0);
-                ArcUnk802b3740EntryArr::at(entry).set_unk_4(0xFF);
-                ArcUnk802b3740EntryArr::at(entry).set_unk_5(0xAF);
-                ArcUnk802b3740EntryArr::at(entry).set_unk_8(0x77);
-                ArcUnk802b3740EntryArr::at(entry).set_unk_9(0x57);
-                ArcUnk802b3740EntryArr::at(entry).set_unk_6(0);
-                ArcUnk802b3740EntryArr::at(entry).set_unk_7(0x61);
-                ArcUnk802b3740EntryArr::at(entry).set_unk_a(0);
-                ArcUnk802b3740EntryArr::at(entry).set_unk_b(0x81);
-                ArcUnk802b3740EntryArr::at(entry).set_unk_c(0);
-                ArcUnk802b3740EntryArr::at(entry).set_unk_d(0);
-                ArcUnk802b3740EntryArr::at(entry).set_unk_e(0);
-                ArcUnk802b3740EntryArr::at(entry).set_unk_f(0);
-                entry += 0x10;
+                if entry as u32 != 0 {
+                    ArcUnk802b3740EntryArr::at(entry).set_unk_0(0xFF);
+                    ArcUnk802b3740EntryArr::at(entry).set_unk_1(4);
+                    ArcUnk802b3740EntryArr::at(entry).set_unk_2(0xFF);
+                    ArcUnk802b3740EntryArr::at(entry).set_unk_3(0);
+                    ArcUnk802b3740EntryArr::at(entry).set_unk_4(0xFF);
+                    ArcUnk802b3740EntryArr::at(entry).set_unk_5(0xAF);
+                    ArcUnk802b3740EntryArr::at(entry).set_unk_8(0x77);
+                    ArcUnk802b3740EntryArr::at(entry).set_unk_9(0x57);
+                    ArcUnk802b3740EntryArr::at(entry).set_unk_6(0);
+                    ArcUnk802b3740EntryArr::at(entry).set_unk_7(0x61);
+                    ArcUnk802b3740EntryArr::at(entry).set_unk_a(0);
+                    ArcUnk802b3740EntryArr::at(entry).set_unk_b(0x81);
+                    ArcUnk802b3740EntryArr::at(entry).set_unk_c(0);
+                    ArcUnk802b3740EntryArr::at(entry).set_unk_d(0);
+                    ArcUnk802b3740EntryArr::at(entry).set_unk_e(0);
+                    ArcUnk802b3740EntryArr::at(entry).set_unk_f(0);
+                }
+                entry = (entry as u32).wrapping_add(0x10) as usize;
                 remaining -= 1;
                 if remaining == 0 {
                     break;
@@ -12381,6 +12390,7 @@ pub unsafe fn nw4r_lyt_material_set_tev_stage_num(this: usize, count: u32) {
             }
         }
     }
+    let key = Nw4rLytMaterial::at(this).unk_3c();
     Nw4rLytMaterial::at(this).set_unk_3c(((count & 0x1F) << 9) | (key & 0xFFFF_C1FF));
 }
 
@@ -12424,10 +12434,12 @@ pub unsafe fn nw4r_lyt_material_set_ind_stage_num(this: usize, count: u32) {
             + ((summary >> 24) & 0xF) as usize * 0x14
             + (summary >> 28) as usize * 0x1C;
         if old < count {
-            let mut remaining = count.wrapping_sub(old) as i32;
+            let mut remaining = count - old;
             loop {
-                Nw4rLytMaterialEntry::at(entry as usize).set_unk_0(0);
-                entry += 4;
+                if entry as u32 != 0 {
+                    Nw4rLytMaterialEntry::at(entry as usize).set_unk_0(0);
+                }
+                entry = (entry as u32).wrapping_add(4) as usize;
                 remaining -= 1;
                 if remaining == 0 {
                     break;
@@ -12435,6 +12447,7 @@ pub unsafe fn nw4r_lyt_material_set_ind_stage_num(this: usize, count: u32) {
             }
         }
     }
+    let key = Nw4rLytMaterial::at(this).unk_3c();
     Nw4rLytMaterial::at(this).set_unk_3c(((count & 7) << 15) | (key & 0xFFFC_7FFF));
 }
 
@@ -51695,7 +51708,8 @@ pub unsafe fn noop_802ce840() {}
 /// high - both loads, the zero test and the two call targets are literal; the
 /// pane/material split follows from [`egg_cpu_texture_load`]'s own signature.
 pub unsafe fn post_effect_bind_texture_pairs_802ce8f0(this: usize) {
-    platform::in_frame(0x802C_0B60, || egg_cpu_texture_load(this + 0x04, ArcUnk802ce7a0::at(this).unk_8()));
+    let first = platform::read_u32(this + 4);
+    platform::in_frame(0x802C_0B60, || egg_cpu_texture_load(first as usize, ArcUnk802ce7a0::at(this).unk_8()));
 
     let second = ArcUnk802ce7a0::at(this).unk_c();
     if second != 0 {
