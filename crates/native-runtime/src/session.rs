@@ -11,7 +11,7 @@ use crate::{
     inventory::{StockItem, StockUse},
     multiplayer::{Multiplayer, MultiplayerMode},
     player::{Input, Motion, Player, PowerUp},
-    render_list::{HudOverlay, RenderFrame, Viewport},
+    render_list::{EffectCue, HudOverlay, RenderFrame, Viewport},
     save_session::{SaveSession, SlotKind},
     stage::{AreaLink, StageRuntime},
     tile_collision::{CollisionGrid, TileKind},
@@ -881,6 +881,7 @@ impl GameSession {
         if self.phase != SessionPhase::Stage {
             return Err("gameplay tick requires an active stage");
         }
+        let cue_start = self.audio.events().len();
         let previous_timer = self.hud.timer_seconds;
         self.hud.tick();
         if previous_timer > 100 && self.hud.timer_seconds == 100 {
@@ -1083,8 +1084,13 @@ impl GameSession {
             if events.deleted {
                 stage.flush_actor_deletes();
             }
-            if events.bumped {
-                effects.push(crate::render_list::EffectCue::BlockBump);
+            if events.brick_shattered {
+                effects.push(EffectCue::BrickShatter);
+            } else if events.bumped {
+                effects.push(EffectCue::BlockBump);
+            }
+            if events.ice_shattered {
+                effects.push(EffectCue::IceShatter);
             }
             if let Some(checkpoint) = events.checkpoint {
                 self.course_play.spec.checkpoint = Some(checkpoint);
@@ -1167,6 +1173,21 @@ impl GameSession {
         sprites.extend(self.authored_actors.combat_sprites());
         for (i, (position, kind)) in self.course_play.markers().enumerate() {
             sprites.push(marker(16 + i as u64, position, kind, 1));
+        }
+        for &(_, cue) in &self.audio.events()[cue_start..] {
+            let effect = match cue {
+                AudioCue::Coin => EffectCue::CoinSparkle,
+                AudioCue::Stomp
+                    if !effects.contains(&EffectCue::BrickShatter)
+                        && !effects.contains(&EffectCue::IceShatter) =>
+                {
+                    EffectCue::StompPuff
+                }
+                _ => continue,
+            };
+            if !effects.contains(&effect) {
+                effects.push(effect);
+            }
         }
         let frame = RenderFrame {
             tick: self.tick,

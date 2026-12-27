@@ -1,10 +1,17 @@
-use super::{actor_audit::ActorBindings, demo, options::ArchiveOptions};
+use super::{
+    actor_audit::ActorBindings,
+    demo,
+    options::{goal_region, ArchiveOptions},
+};
 use game_files::course::StageFile;
 use native_engine::{
     retail_bridge::{boot_from_save, load_collision_tileset, CourseArchive, CourseImport},
     NativeEngine,
 };
-use native_runtime::{tile_collision::CELL_SIZE, CourseId, CourseUnlockGraph, Environment};
+use native_runtime::{
+    stage::AreaLink, tile_collision::CELL_SIZE, CourseId, CourseUnlockGraph, Environment,
+    TransitionKind,
+};
 use std::{error::Error, fs};
 
 pub(super) fn boot(
@@ -79,9 +86,44 @@ pub(super) fn boot(
     if !bindings.rules.is_empty() {
         engine.register_actor_rules(id, bindings.rules)?;
     }
+    if let Some(path) = &options.area_links {
+        engine.register_area_links(id, parse_links(&fs::read_to_string(path)?)?)?;
+    }
     demo::add_effects(&mut engine);
     demo::enter_first_course(&mut engine)?;
     Ok(engine)
+}
+
+fn parse_links(manifest: &str) -> Result<Vec<AreaLink>, String> {
+    let mut links = Vec::new();
+    for (index, line) in manifest.lines().enumerate() {
+        let line = line.split('#').next().unwrap_or_default();
+        let fields: Vec<_> = line.split_ascii_whitespace().collect();
+        let fail = || {
+            format!(
+                "invalid area link at line {} (expected AREA pipe|door ENTRANCE X,Y,W,H)",
+                index + 1
+            )
+        };
+        match fields.as_slice() {
+            [] => {}
+            [area, kind, target, rect] => {
+                let kind = match *kind {
+                    "pipe" => TransitionKind::Pipe,
+                    "door" => TransitionKind::Door,
+                    _ => return Err(fail()),
+                };
+                links.push(AreaLink {
+                    source_area: area.parse().map_err(|_| fail())?,
+                    entrance: target.parse().map_err(|_| fail())?,
+                    trigger: goal_region((*rect).into()).map_err(|_| fail())?,
+                    kind,
+                });
+            }
+            _ => return Err(fail()),
+        }
+    }
+    Ok(links)
 }
 
 fn grid_size(file: &StageFile) -> (usize, usize) {

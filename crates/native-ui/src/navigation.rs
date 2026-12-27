@@ -50,6 +50,7 @@ pub fn render_navigation(flow: &ScreenFlow, courses: &[CourseChoice]) -> UiFrame
             &mut frame,
             "Courses  Browse     Characters  Choose     Confirm  Enter     Quick Save",
         ),
+        Screen::Credits => hint(&mut frame, "Confirm  Return to the world map"),
         Screen::PauseMenu => {
             frame.quads.push(UiQuad {
                 pane: "pause-panel".into(),

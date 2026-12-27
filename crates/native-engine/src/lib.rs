@@ -21,9 +21,9 @@ use native_runtime::{
     encounter::{ArenaEncounter, ArenaPhase},
     inventory::{StockItem, StockUse},
     stage::{validate_area_links, AreaLink},
-    Aabb, AudioCue, Campaign, CollisionGrid, CourseId, CourseRole, CourseUnlockGraph, Environment,
-    GameSession, HudState, Input, Multiplayer, MultiplayerMode, ProfileId, RenderFrame,
-    SessionPhase, SnapshotError, Spotlight, StageRuntime, Vec3,
+    Aabb, AudioCue, Campaign, CollisionGrid, CourseId, CourseRole, CourseUnlockGraph, EffectCue,
+    Environment, GameSession, HudState, Input, Multiplayer, MultiplayerMode, ProfileId,
+    RenderFrame, SessionPhase, SnapshotError, Spotlight, StageRuntime, Vec3,
 };
 use native_ui::localized::{Language, LocalizedBmg};
 use native_ui::screens::{Character, GameMode, MenuAction, Screen, ScreenFlow};
@@ -111,6 +111,7 @@ struct EngineState {
     tick: u64,
     world: Option<RenderFrame>,
     lights: Vec<Spotlight>,
+    effects: Vec<(EffectCue, u64)>,
     catalog: Option<Arc<LocalizedBmg>>,
     language: Language,
     course_banners: BTreeMap<CourseId, (u32, u32)>,
@@ -180,6 +181,7 @@ impl NativeEngine {
                 tick: 0,
                 world: None,
                 lights: Vec::new(),
+                effects: Vec::new(),
                 catalog: None,
                 language: Language::En,
                 course_banners: BTreeMap::new(),
@@ -686,6 +688,15 @@ impl NativeEngine {
                 self.cycle_course(action == MenuAction::Next);
                 return Ok(None);
             }
+            (Screen::WorldMap, MenuAction::Credits) => {
+                if self.session.save_slot().completion.0 & game_files::save::Completion::FINAL_BOSS
+                    == 0
+                {
+                    return Err(EngineError::Stage("credits require a saved finale clear"));
+                }
+                self.state.screen.enter(Screen::Credits);
+                return Ok(None);
+            }
             (Screen::WorldMap, MenuAction::Pause) => return Ok(None),
             (Screen::Stage, action) if action != MenuAction::Pause => return Ok(None),
             (Screen::SaveSelect, MenuAction::Copy) => {
@@ -744,6 +755,7 @@ impl NativeEngine {
         self.state.active = None;
         self.state.world = None;
         self.state.lights.clear();
+        self.state.effects.clear();
         self.state.priority_music = false;
         self.state.match_result = None;
         self.state.arena = None;
@@ -865,6 +877,25 @@ impl NativeEngine {
         let feet = std::array::from_fn(|i| self.session.players.get(i).map_or(0.0, |p| p.feet().y));
         self.session.sync_authored_medals(self.state.star_mask);
         let mut step = self.session.tick(inputs).map_err(EngineError::Stage)?;
+        let tick = step.frame.tick;
+        self.state
+            .effects
+            .retain(|&(_, since)| tick.wrapping_sub(since) < 8);
+        for cue in step.frame.effects.drain(..) {
+            if let Some((_, since)) = self
+                .state
+                .effects
+                .iter_mut()
+                .find(|(effect, _)| *effect == cue)
+            {
+                *since = tick;
+            } else {
+                self.state.effects.push((cue, tick));
+            }
+        }
+        step.frame
+            .effects
+            .extend(self.state.effects.iter().map(|&(cue, _)| cue));
         self.state.star_mask |= self.session.authored_medals();
         for sprite in &mut step.frame.sprites {
             if sprite.resource == native_runtime::render_list::Marker::Player as u32 {

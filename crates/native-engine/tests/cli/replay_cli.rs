@@ -420,9 +420,9 @@ fn authored_archive_180_tick_cli_exports_are_repeatable() {
 fn compact_story_actions_match_script_file_controls() {
     let tmp = Scratch::new();
     let script = tmp.path("story-actions.txt");
-    fs::write(&script, "b i .\n").unwrap();
+    fs::write(&script, "b i s c p .\n").unwrap();
     assert_eq!(
-        demo("20", &["--multiplayer", "2", "--inputs", "bi."]),
+        demo("20", &["--multiplayer", "2", "--inputs", "biscp."]),
         demo("20", &["--multiplayer", "2", "--script", path(&script)])
     );
 }
@@ -870,6 +870,10 @@ fn smoke_runs_every_original_campaign_milestone() {
         ("secret_exits", "6"),
         ("cannon_warps", "6"),
         ("ambushes", "8"),
+        ("gift_claimed", "true"),
+        ("credits_seen", "true"),
+        ("closing_save_preserved", "true"),
+        ("screen", "Credits"),
         ("cleared_courses", "86"),
         ("reloads", "1"),
         ("save_slot", "3"),
@@ -1404,4 +1408,228 @@ fn actor_census_counts_named_identities_separately_from_behavior_rules() {
     assert_eq!(field(&with_rule, "profile_name_instances"), "3");
     assert_eq!(field(&with_rule, "behavior_rule_instances"), "3");
     assert_eq!(field(&with_rule, "archives_with_all_actor_rules"), "1");
+}
+
+#[test]
+fn strict_seeded_replay_exports_identical_png_and_pcm() {
+    let tmp = Scratch::new();
+    let tape = tmp.path("verified.nirp");
+    let png = tmp.path("record.png");
+    let wav = tmp.path("record.wav");
+    let png_verify = tmp.path("verify.png");
+    let wav_verify = tmp.path("verify.wav");
+    let recorded = demo(
+        "24",
+        &[
+            "--seed",
+            "18446744073709551615",
+            "--record-replay",
+            path(&tape),
+            "--out-png",
+            path(&png),
+            "--out-wav",
+            path(&wav),
+        ],
+    );
+    let verified = stdout(run(&[
+        "--verify-replay",
+        path(&tape),
+        "--out-png",
+        path(&png_verify),
+        "--out-wav",
+        path(&wav_verify),
+    ]));
+    assert_eq!(field(&verified, "seed"), "18446744073709551615");
+    assert_eq!(field(&verified, "determinism_verified"), "true");
+    for key in [
+        "pixel_digest",
+        "pcm_digest",
+        "replay_digest",
+        "state_digest",
+    ] {
+        assert_eq!(field(&recorded, key), field(&verified, key));
+    }
+    assert_eq!(fs::read(png).unwrap(), fs::read(png_verify).unwrap());
+    assert_eq!(fs::read(wav).unwrap(), fs::read(wav_verify).unwrap());
+}
+
+#[test]
+fn verification_rejects_a_seed_that_differs_from_the_tape() {
+    let tmp = Scratch::new();
+    let tape = tmp.path("seed.nirp");
+    demo("8", &["--seed", "41", "--record-replay", path(&tape)]);
+    rejection(
+        &["--verify-replay", path(&tape), "--seed", "42"],
+        "seed differs",
+    );
+}
+
+#[test]
+fn strict_verification_requires_an_aggregate_seal() {
+    use native_runtime::{party_replay::PartyReplay, Input};
+    let tmp = Scratch::new();
+    let tape = tmp.path("unsealed.nirp");
+    let mut raw = PartyReplay::new(1).unwrap();
+    raw.push(&[Input::default()]).unwrap();
+    fs::write(&tape, raw.to_bytes()).unwrap();
+    rejection(
+        &["--verify-replay", path(&tape)],
+        "requires a sealed recording",
+    );
+    assert_eq!(
+        field(&stdout(run(&["--play-replay", path(&tape)])), "ticks"),
+        "1"
+    );
+}
+
+#[test]
+fn verification_names_the_first_edited_trace_tick() {
+    let tmp = Scratch::new();
+    let tape = tmp.path("edited-trace.nirp");
+    demo("24", &["--record-replay", path(&tape)]);
+    let mut bytes = fs::read(&tape).unwrap();
+    let trace_start = bytes.len() - 24 - 24 * 8;
+    bytes[trace_start + 11 * 8] ^= 1;
+    fs::write(&tape, bytes).unwrap();
+    rejection(
+        &["--verify-replay", path(&tape)],
+        "replay desync at tick 11:",
+    );
+}
+
+#[test]
+fn changing_a_valid_input_record_is_detected_at_the_first_tick() {
+    let tmp = Scratch::new();
+    let tape = tmp.path("changed-control.nirp");
+    demo(
+        "18",
+        &[
+            "--record-replay",
+            path(&tape),
+            "--inputs",
+            "rrrrrrrrrrrrrrrrrr",
+        ],
+    );
+    let mut bytes = fs::read(&tape).unwrap();
+    bytes[24] ^= 4;
+    fs::write(&tape, bytes).unwrap();
+    rejection(
+        &["--verify-replay", path(&tape)],
+        "replay desync at tick 0:",
+    );
+}
+
+#[test]
+fn four_player_replay_crosses_a_linked_area_in_an_authored_archive() {
+    let tmp = Scratch::new();
+    let (arc, tiles) = wide_cli(&tmp, (0, 0));
+    let links = tmp.path("links.txt");
+    let tape = tmp.path("party.nirp");
+    fs::write(
+        &links,
+        "# authored route\n1 pipe 2 54,15,24,45\n2 door 1 2640,15,32,45\n",
+    )
+    .unwrap();
+    let args = [
+        "--course-arc",
+        path(&arc),
+        "--tileset",
+        "0",
+        path(&tiles),
+        "--area-links",
+        path(&links),
+    ];
+    let recorded = stdout(run(&[
+        args.as_slice(),
+        &[
+            "--ticks",
+            "36",
+            "--multiplayer",
+            "4",
+            "--inputs",
+            "i",
+            "--record-replay",
+            path(&tape),
+        ],
+    ]
+    .concat()));
+    let verified = stdout(run(
+        &[args.as_slice(), &["--verify-replay", path(&tape)]].concat()
+    ));
+    assert_eq!(field(&verified, "area"), "2");
+    assert_eq!(field(&verified, "players"), "4");
+    for key in [
+        "state_digest",
+        "replay_digest",
+        "pcm_digest",
+        "pixel_digest",
+    ] {
+        assert_eq!(field(&recorded, key), field(&verified, key));
+    }
+}
+
+#[test]
+fn malformed_link_manifest_identifies_its_line() {
+    let tmp = Scratch::new();
+    let (arc, tiles) = wide_cli(&tmp, (0, 0));
+    let links = tmp.path("bad-links.txt");
+    fs::write(&links, "# line one\n1 hatch 2 54,15,24,45\n").unwrap();
+    rejection(
+        &[
+            "--course-arc",
+            path(&arc),
+            "--tileset",
+            "0",
+            path(&tiles),
+            "--area-links",
+            path(&links),
+            "--ticks",
+            "4",
+        ],
+        "invalid area link at line 2",
+    );
+}
+
+#[test]
+fn archive_links_reject_an_entrance_that_points_to_another_file() {
+    let tmp = Scratch::new();
+    let (arc, tiles) = wide_cli(&tmp, (0, 0));
+    let links = tmp.path("external-links.txt");
+    fs::write(&links, "1 pipe 3 54,15,24,45\n").unwrap();
+    rejection(
+        &[
+            "--course-arc",
+            path(&arc),
+            "--tileset",
+            "0",
+            path(&tiles),
+            "--area-links",
+            path(&links),
+            "--ticks",
+            "4",
+        ],
+        "requires a local destination entrance",
+    );
+}
+
+#[test]
+fn boss_arena_replay_with_four_players_verifies() {
+    let tmp = Scratch::new();
+    let tape = tmp.path("arena.nirp");
+    let recorded = stdout(run(&[
+        "--boss-demo",
+        "--ticks",
+        "180",
+        "--multiplayer",
+        "4",
+        "--record-replay",
+        path(&tape),
+    ]));
+    let verified = stdout(run(&["--boss-demo", "--verify-replay", path(&tape)]));
+    assert_eq!(field(&verified, "players"), "4");
+    assert_eq!(field(&verified, "determinism_verified"), "true");
+    assert_eq!(
+        field(&verified, "replay_digest"),
+        field(&recorded, "replay_digest")
+    );
 }

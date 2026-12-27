@@ -265,10 +265,10 @@ fn recorded_change_takes_effect_on_its_exact_tick() {
 #[test]
 fn replay_rejects_reserved_bits_and_new_versions() {
     let mut bytes = tape(1).to_bytes();
-    bytes[4] = 2;
+    bytes[4] = u8::MAX;
     assert_eq!(
         PartyReplay::from_bytes(&bytes),
-        Err(ReplayError::UnsupportedVersion(2))
+        Err(ReplayError::UnsupportedVersion(u8::MAX))
     );
     bytes[4] = 1;
     bytes[7] = 1;

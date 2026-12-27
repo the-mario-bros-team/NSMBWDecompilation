@@ -13,6 +13,7 @@ pub enum Screen {
     CourseSelect,
     CharacterSelect,
     Controls,
+    Credits,
 }
 
 impl Screen {
@@ -41,6 +42,7 @@ pub enum MenuAction {
     Courses,
     Characters,
     Controls,
+    Credits,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -215,6 +217,10 @@ impl ScreenFlow {
             Screen::GameOver => match action {
                 MenuAction::Confirm => self.enter(Screen::SaveSelect),
                 MenuAction::Back => self.enter(Screen::Title),
+                _ => {}
+            },
+            Screen::Credits => match action {
+                MenuAction::Back | MenuAction::Confirm => self.enter(Screen::WorldMap),
                 _ => {}
             },
             Screen::Options => match action {
@@ -428,5 +434,19 @@ mod tests {
         assert_eq!(flow.screen, Screen::SaveSelect);
         flow.handle(MenuAction::Back);
         assert_eq!(flow.screen, Screen::Title);
+    }
+}
+
+#[cfg(test)]
+mod credits_tests {
+    use super::*;
+    #[test]
+    fn credits_dismiss_to_world_map_by_both_actions() {
+        for action in [MenuAction::Back, MenuAction::Confirm] {
+            let mut flow = ScreenFlow::default();
+            flow.enter(Screen::Credits);
+            flow.handle(action);
+            assert_eq!(flow.screen, Screen::WorldMap);
+        }
     }
 }

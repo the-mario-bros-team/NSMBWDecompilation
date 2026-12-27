@@ -101,6 +101,8 @@ pub(crate) struct Contacts<'a> {
 pub(crate) struct ActorEvents {
     pub deleted: bool,
     pub bumped: bool,
+    pub brick_shattered: bool,
+    pub ice_shattered: bool,
     pub checkpoint: Option<crate::course_play::CheckpointSpec>,
 }
 
@@ -224,9 +226,8 @@ impl AuthoredActors {
         let spatial_party = contacts.players.len() > 1;
         let mut events = ActorEvents::default();
         if self.has_advanced_rules() {
-            events.deleted = self
-                .advanced
-                .advance(registry, &self.rules, grid, &mut contacts);
+            self.advanced
+                .advance(registry, &self.rules, grid, &mut contacts, &mut events);
         }
         let mut gates = BTreeMap::<ProfileId, Vec<Vec3>>::new();
         let actors: Vec<_> = registry
@@ -428,6 +429,7 @@ impl AuthoredActors {
                                 contacts.hud.score = contacts.hud.score.saturating_add(50);
                                 contacts.audio.emit(AudioCue::Stomp);
                                 events.bumped = true;
+                                events.brick_shattered = true;
                                 consumed = true;
                             } else if self.activated.insert(id) {
                                 award_coin(player, contacts.hud, contacts.audio);

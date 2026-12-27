@@ -53,6 +53,7 @@ pub struct Framebuffer {
     width: u32,
     height: u32,
     rgba: Vec<u8>,
+    seed: u64,
     sprite_order: Vec<usize>,
     lights: Vec<(Point, f32)>,
 }
@@ -74,9 +75,15 @@ impl Framebuffer {
             width,
             height,
             rgba: vec![0; (width * height * 4) as usize],
+            seed: 0,
             sprite_order: Vec::new(),
             lights: Vec::new(),
         }
+    }
+
+    /// Select the deterministic procedural background and particle variation.
+    pub fn set_seed(&mut self, seed: u64) {
+        self.seed = seed;
     }
 
     /// Retained sprite and spotlight capacity. Repeated renders within these
@@ -128,6 +135,7 @@ impl Framebuffer {
     pub fn render(&mut self, frame: &EngineFrame) {
         self.background(frame.screen, frame.world.is_some());
         if let Some(world) = &frame.world {
+            self.parallax(world.camera.x);
             self.world(world, &frame.spotlights);
         }
         let ui = Scale {
@@ -165,6 +173,32 @@ impl Framebuffer {
         }
     }
 
+    fn parallax(&mut self, camera_x: f32) {
+        for (rate, period, baseline, height, color) in [
+            (0.23, 212_i32, 0.57, 0.13, [113, 171, 173, 255]),
+            (0.51, 144_i32, 0.76, 0.11, [67, 134, 131, 255]),
+        ] {
+            let phase = ((camera_x * rate) as i32).rem_euclid(period);
+            let seeded = (self.seed.rotate_left(period as u32) % period as u64) as i32;
+            let h = self.height as f32;
+            for x in (0..self.width).step_by(8) {
+                let logical = (640 * x / self.width) as i32;
+                let part = (logical + phase + seeded).rem_euclid(period);
+                let ridge = 2.0 * part.min(period - part) as f32 / period as f32;
+                let y = h * (baseline - height * ridge);
+                self.rect(
+                    Rect {
+                        x: x as f32,
+                        y,
+                        width: 8.0,
+                        height: h - y,
+                    },
+                    color,
+                );
+            }
+        }
+    }
+
     fn world(&mut self, frame: &RenderFrame, lights: &[Spotlight]) {
         if !frame.viewport.width.is_finite()
             || frame.viewport.width <= 0.0
@@ -186,7 +220,7 @@ impl Framebuffer {
             .iter()
             .filter(|q| q.material != TileVisual::Foreground as u32)
         {
-            self.tile(project, tile);
+            self.tile(project, tile, frame.tick);
         }
         self.sprite_order.clear();
         self.sprite_order.extend(0..frame.sprites.len());
@@ -195,14 +229,19 @@ impl Framebuffer {
             (sprite.layer, sprite.actor, index)
         });
         for order in 0..self.sprite_order.len() {
-            self.sprite(project, scale, &frame.sprites[self.sprite_order[order]]);
+            self.sprite(
+                project,
+                scale,
+                &frame.sprites[self.sprite_order[order]],
+                frame.tick,
+            );
         }
         for tile in frame
             .tiles
             .iter()
             .filter(|q| q.material == TileVisual::Foreground as u32)
         {
-            self.tile(project, tile);
+            self.tile(project, tile, frame.tick);
         }
         let center = self
             .sprite_order
@@ -218,7 +257,7 @@ impl Framebuffer {
         self.light(project, scale, lights);
     }
 
-    fn tile(&mut self, project: impl Fn(Vec3) -> Point, tile: &Quad) {
+    fn tile(&mut self, project: impl Fn(Vec3) -> Point, tile: &Quad, tick: u64) {
         let left = project(tile.position);
         let right = project(Vec3 {
             x: tile.position.x + tile.size.x,
@@ -240,10 +279,17 @@ impl Framebuffer {
         };
         if let Some(corners) = slope {
             let points = corners.map(|i| rect_points(rect)[i]);
-            self.polygon(&points, &[[78, 148, 103, 255]; 3], 255, None);
+            let colors = corners.map(|corner| {
+                if corner < 2 {
+                    [113, 186, 131, 255]
+                } else {
+                    [56, 113, 88, 255]
+                }
+            });
+            self.polygon(&points, &colors, 255, None);
             return;
         }
-        let (fill, accent) = match tile.material {
+        let (fill, mut accent) = match tile.material {
             n if n == TileVisual::Breakable as u32 => ([155, 81, 55, 255], [211, 129, 82, 255]),
             n if n == TileVisual::Question as u32 => ([202, 142, 47, 255], [255, 218, 125, 255]),
             n if n == TileVisual::Coin as u32 => ([242, 187, 56, 255], [255, 231, 148, 255]),
@@ -256,18 +302,28 @@ impl Framebuffer {
             _ => ([60, 109, 83, 255], [96, 158, 114, 255]),
         };
         let rect = if tile.material == TileVisual::Coin as u32 {
+            let phase = ((tick / 4 + u64::from(tile.position.x.to_bits() >> 20)) % 8) as usize;
+            let span = [0.50, 0.42, 0.32, 0.20, 0.14, 0.20, 0.32, 0.42][phase];
             Rect {
-                x: rect.x + rect.width * 0.3,
+                x: rect.x + rect.width * (1.0 - span) * 0.5,
                 y: rect.y + rect.height * 0.2,
-                width: rect.width * 0.4,
+                width: rect.width * span,
                 height: rect.height * 0.6,
             }
         } else {
             rect
         };
         self.rect(rect, fill);
+        let mut top = rect.y;
+        if tile.material == TileVisual::Water as u32 {
+            let phase = ((tick / 3) % 12) as f32;
+            top += rect.height * (phase * 0.04 + 0.1);
+        } else if tile.material == TileVisual::Question as u32 && (tick / 8).is_multiple_of(4) {
+            accent = [255, 240, 175, 255];
+        }
         self.rect(
             Rect {
+                y: top,
                 height: (rect.height * 0.15).min(3.0),
                 ..rect
             },
@@ -275,8 +331,18 @@ impl Framebuffer {
         );
     }
 
-    fn sprite(&mut self, project: impl Fn(Vec3) -> Point, scale: Scale, sprite: &Sprite) {
-        let center = project(sprite.position);
+    fn sprite(
+        &mut self,
+        project: impl Fn(Vec3) -> Point,
+        scale: Scale,
+        sprite: &Sprite,
+        tick: u64,
+    ) {
+        let mut center = project(sprite.position);
+        if sprite.resource == Marker::Bubble as u32 || sprite.resource == Marker::Item as u32 {
+            let phase = ((tick / 4).wrapping_add(sprite.actor.0) % 8) as usize;
+            center.y += [0.0, -0.5, -1.0, -1.5, -2.0, -1.5, -1.0, -0.5][phase] * scale.y;
+        }
         let (width, height, color) = match sprite.resource {
             n if n == Marker::Player as u32 || avatar(n).is_some() => {
                 let colors = [
@@ -336,20 +402,36 @@ impl Framebuffer {
     }
 
     fn effect(&mut self, center: Point, tick: u64, cue: EffectCue) {
-        let color = match cue {
-            EffectCue::Dust => [208, 206, 193, 185],
-            EffectCue::BlockBump => [255, 154, 85, 215],
-            EffectCue::PowerUp => [152, 237, 194, 220],
-            EffectCue::Goal => [255, 217, 114, 240],
+        let (color, rays, size, height) = match cue {
+            EffectCue::Dust => ([208, 206, 193, 185], 4, 4.0, 0.3),
+            EffectCue::BlockBump => ([255, 154, 85, 215], 4, 4.0, 0.8),
+            EffectCue::PowerUp => ([152, 237, 194, 220], 6, 3.0, 1.0),
+            EffectCue::Goal => ([255, 217, 114, 240], 8, 4.0, 1.5),
+            EffectCue::BrickShatter => ([216, 111, 77, 232], 8, 4.0, 0.85),
+            EffectCue::CoinSparkle => ([255, 237, 148, 235], 6, 2.5, 1.5),
+            EffectCue::StompPuff => ([219, 229, 216, 180], 6, 4.0, 0.28),
+            EffectCue::IceShatter => ([174, 236, 254, 235], 8, 3.0, 1.1),
         };
-        let radius = 12.0 + (tick % 6) as f32;
-        for (x, y) in [(-radius, 0.0), (radius, 0.0), (0.0, -radius), (0.0, radius)] {
+        let directions = [
+            (1.0, 0.0),
+            (0.7, -0.7),
+            (0.0, -1.0),
+            (-0.7, -0.7),
+            (-1.0, 0.0),
+            (-0.7, 0.7),
+            (0.0, 1.0),
+            (0.7, 0.7),
+        ];
+        let phase = (self.seed.wrapping_add(tick / 2) % 8) as usize;
+        let radius = 11.0 + (tick % 8) as f32;
+        for ray in 0..rays {
+            let (x, y) = directions[(phase + ray) % directions.len()];
             self.rect(
                 Rect {
-                    x: center.x + x,
-                    y: center.y + y,
-                    width: 4.0,
-                    height: 4.0,
+                    x: center.x + x * radius,
+                    y: center.y + y * radius * height,
+                    width: size,
+                    height: size,
                 },
                 color,
             );
@@ -448,9 +530,19 @@ impl Framebuffer {
         let Some((x0, y0, x1, y1)) = self.bounds(rect) else {
             return;
         };
-        for y in y0..y1 {
-            for x in x0..x1 {
-                self.blend(x, y, color);
+        if color[3] == 255 {
+            for y in y0..y1 {
+                let row = y as usize * self.width as usize;
+                let span = &mut self.rgba[(row + x0 as usize) * 4..(row + x1 as usize) * 4];
+                for pixel in span.as_chunks_mut::<4>().0 {
+                    *pixel = color;
+                }
+            }
+        } else {
+            for y in y0..y1 {
+                for x in x0..x1 {
+                    self.blend(x, y, color);
+                }
             }
         }
     }

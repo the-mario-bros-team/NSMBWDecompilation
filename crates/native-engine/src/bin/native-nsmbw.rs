@@ -197,6 +197,14 @@ fn headless(args: &Options) -> Result<String, Box<dyn Error>> {
         .as_ref()
         .map(|path| PartyReplay::from_bytes(&fs::read(path)?).map_err(io::Error::other))
         .transpose()?;
+    let tape_seed = playback.as_ref().and_then(PartyReplay::seed);
+    let seed = args.seed.or(tape_seed).unwrap_or(0);
+    if playback.is_some() && seed != tape_seed.unwrap_or(0) {
+        return Err("replay seed differs from --seed".into());
+    }
+    if args.strict_replay && playback.as_ref().and_then(PartyReplay::digests).is_none() {
+        return Err("--verify-replay requires a sealed recording".into());
+    }
     let (ticks, players) = if let Some(tape) = &playback {
         let length = tape.ticks() as usize;
         if length == 0
@@ -235,10 +243,12 @@ fn headless(args: &Options) -> Result<String, Box<dyn Error>> {
     if expected.is_some_and(|digest| digest.initial_state != initial_state) {
         return Err("replay initial state differs from the selected course or save".into());
     }
-    let mut capture = (args.record_replay.is_some()
-        || (args.verify_determinism && playback.is_none()))
-    .then(|| PartyReplay::new(players))
-    .transpose()?;
+    let mut capture = args
+        .record_replay
+        .is_some()
+        .then(|| PartyReplay::with_seed(players, seed))
+        .transpose()?;
+    let traced = capture.is_some() || tape_seed.is_some();
     let mut verification = args
         .verify_determinism
         .then(|| boot_run(args, players))
@@ -269,23 +279,29 @@ fn headless(args: &Options) -> Result<String, Box<dyn Error>> {
             ),
         };
         let count = usize::from(players);
-        if let Some(tape) = &mut capture {
-            tape.push(&inputs[..count])?;
-        }
         let frame = advance(&mut engine, &mut driver, &inputs[..count])?;
-        if let Some((other, other_soak)) = &mut verification {
-            let tape = playback
+        let digests = frame.digests();
+        let state = (traced || verification.is_some()).then(|| engine.session().snapshot());
+        if traced {
+            let observed = trace_outcome(seed, &frame, digests, state.as_deref().unwrap());
+            if let Some(expected) = playback
                 .as_ref()
-                .or(capture.as_ref())
-                .ok_or("verification input is unavailable")?;
-            let inputs = tape
-                .input_at(tick as u32)
-                .ok_or("verification input ended early")?;
+                .and_then(|tape| tape.outcome_at(tick as u32))
+            {
+                if expected != observed {
+                    return Err(format!("replay desync at tick {tick}: expected {expected:016x}, got {observed:016x}").into());
+                }
+            }
+            if let Some(tape) = &mut capture {
+                tape.push_traced(&inputs[..count], observed)?;
+            }
+        }
+        if let Some((other, other_soak)) = &mut verification {
             let comparison = advance(other, other_soak, &inputs[..count])?;
             if comparison.tick != frame.tick
                 || comparison.screen != frame.screen
-                || comparison.digests() != frame.digests()
-                || other.session().snapshot() != engine.session().snapshot()
+                || comparison.digests() != digests
+                || other.session().snapshot().as_slice() != state.as_deref().unwrap()
             {
                 return Err(format!("determinism mismatch at tick {tick}").into());
             }
@@ -293,7 +309,6 @@ fn headless(args: &Options) -> Result<String, Box<dyn Error>> {
         if !finite_frame(&engine, &frame) {
             return Err(format!("non-finite coordinates at scripted tick {tick}").into());
         }
-        let digests = frame.digests();
         for value in [
             frame.tick,
             digests.world.unwrap_or(0),
@@ -344,6 +359,7 @@ fn headless(args: &Options) -> Result<String, Box<dyn Error>> {
     let mut frame = final_frame.ok_or("no frames requested")?;
     original_hud(&mut frame, engine.session().hud.lives);
     let mut pixels = Framebuffer::new(args.resolution);
+    pixels.set_seed(seed);
     pixels.render(&frame);
     if let Some(output) = &mut png {
         pixels.write_png(&mut *output)?;
@@ -359,16 +375,43 @@ fn headless(args: &Options) -> Result<String, Box<dyn Error>> {
         _ => "headless-demo",
     };
     let screen = frame.screen;
+    let area = engine
+        .session()
+        .active_stage()
+        .map_or_else(|| "null".into(), |stage| stage.current_area().to_string());
     let save_slot = engine.screen().save_slot + 1;
     let players = engine.screen().player_count;
     let verified = args.verify_determinism;
     Ok(format!(
-        "{{\"mode\":\"{mode}\",\"ticks\":{},\"gameplay_ticks\":{gameplay_ticks},\"screen\":\"{screen:?}\",\"determinism_verified\":{verified},\"cleared_courses\":{clears},\"reloads\":{reloads},\"save_slot\":{save_slot},\"players\":{players},\"width\":{width},\"height\":{height},\"sample_rate\":{SAMPLE_RATE},\"pcm_frames\":{},\"pixel_digest\":\"{:016x}\",\"pcm_digest\":\"{pcm_hash:016x}\",\"replay_digest\":\"{replay_hash:016x}\",\"state_digest\":\"{:016x}\"{smoke_summary}}}",
+        "{{\"mode\":\"{mode}\",\"ticks\":{},\"gameplay_ticks\":{gameplay_ticks},\"screen\":\"{screen:?}\",\"determinism_verified\":{verified},\"seed\":{seed},\"area\":{area},\"cleared_courses\":{clears},\"reloads\":{reloads},\"save_slot\":{save_slot},\"players\":{players},\"width\":{width},\"height\":{height},\"sample_rate\":{SAMPLE_RATE},\"pcm_frames\":{},\"pixel_digest\":\"{:016x}\",\"pcm_digest\":\"{pcm_hash:016x}\",\"replay_digest\":\"{replay_hash:016x}\",\"state_digest\":\"{:016x}\"{smoke_summary}}}",
         ticks,
         ticks as u128 * SAMPLES_PER_TICK as u128,
         pixels.pixel_digest(),
         run_digests.final_state
     ))
+}
+
+fn trace_outcome(
+    seed: u64,
+    frame: &EngineFrame,
+    digests: native_engine::FrameDigests,
+    state: &[u8],
+) -> u64 {
+    let mut hash = 0xcbf29ce484222325;
+    for value in [
+        seed,
+        frame.tick,
+        digests.world.unwrap_or(0),
+        digests.ui,
+        digests.pcm,
+    ] {
+        hash_bytes(&mut hash, &value.to_le_bytes());
+    }
+    hash_bytes(&mut hash, state);
+    if let Some(save) = &frame.committed_save {
+        hash_bytes(&mut hash, save);
+    }
+    hash
 }
 
 fn hash_bytes(hash: &mut u64, bytes: &[u8]) {

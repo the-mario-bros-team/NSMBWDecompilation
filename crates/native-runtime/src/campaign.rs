@@ -226,6 +226,10 @@ impl Campaign {
         }
     }
 
+    pub fn courses(&self) -> impl Iterator<Item = CampaignCourse> + '_ {
+        self.courses.values().copied()
+    }
+
     pub fn course(&self, id: CourseId) -> Option<&CampaignCourse> {
         self.courses.get(&id)
     }

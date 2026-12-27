@@ -6,7 +6,8 @@ use native_engine::{
 };
 use native_runtime::{
     encounter::{ArenaKind, ArenaPhase},
-    AudioCue, Campaign, CourseId, Input,
+    inventory::StockItem,
+    AudioCue, Campaign, CampaignCourse, CourseId, CourseRole, Input, UnlockEdge,
 };
 use native_ui::screens::{MenuAction, Screen};
 use std::error::Error;
@@ -18,6 +19,7 @@ enum Exit {
     Normal,
     Secret,
     Cannon,
+    Gift,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -39,6 +41,9 @@ pub(super) struct Smoke {
     rescued: bool,
     spatial: bool,
     boss_cleared: bool,
+    gift_claimed: bool,
+    credits_seen: bool,
+    closing_save: Option<Vec<u8>>,
     pub cleared: usize,
     pub reloads: u32,
     pub gameplay_ticks: u64,
@@ -56,6 +61,12 @@ fn visits() -> Vec<Visit> {
                 id: node(world, course),
                 exit: Exit::Normal,
             });
+            if world == 0 && course == 0 {
+                route.push(Visit {
+                    id: node(0, 10),
+                    exit: Exit::Gift,
+                });
+            }
             if world < 6 && course == 1 {
                 route.push(Visit {
                     id: node(world, course),
@@ -105,6 +116,9 @@ impl Smoke {
                 rescued: false,
                 spatial: false,
                 boss_cleared: false,
+                gift_claimed: false,
+                credits_seen: false,
+                closing_save: None,
                 cleared: 0,
                 reloads: 0,
                 gameplay_ticks: 0,
@@ -118,7 +132,19 @@ impl Smoke {
         players: u8,
         route: &[Visit],
     ) -> Result<NativeEngine, Box<dyn Error>> {
-        let (campaign, graph) = Campaign::original();
+        let (campaign, mut graph) = Campaign::original();
+        let gift = node(0, 10);
+        graph.add(UnlockEdge {
+            from: node(0, 0),
+            to: gift,
+            requires_secret: false,
+        });
+        let campaign = Campaign::new(campaign.courses().chain([CampaignCourse {
+            id: gift,
+            role: CourseRole::Regular,
+            secret_exit: false,
+            star_coins: 0,
+        }]))?;
         let mut engine = boot_from_save(save, graph, Some(campaign))?;
         engine.configure_start(Some(slot), players)?;
         for visit in route.iter().filter(|visit| visit.exit == Exit::Normal) {
@@ -162,6 +188,7 @@ impl Smoke {
                 engine.register_arena(id, arena)?;
             }
         }
+        engine.register_gift_house(gift, StockItem::Propeller)?;
         demo::add_effects(&mut engine);
         Ok(engine)
     }
@@ -209,7 +236,14 @@ impl Smoke {
         }
         let before = engine.screen().screen;
         let Some(step) = self.route.get(self.visit).copied() else {
-            return Ok(engine.tick(None, &[])?);
+            let command = match before {
+                Screen::CourseClear => Some(Command::Menu(MenuAction::Confirm)),
+                Screen::WorldMap if !self.credits_seen => Some(Command::Menu(MenuAction::Credits)),
+                _ => None,
+            };
+            let frame = engine.tick(command, &[])?;
+            self.credits_seen |= frame.screen == Screen::Credits;
+            return Ok(frame);
         };
         let confirm = Some(Command::Menu(MenuAction::Confirm));
         let command = match before {
@@ -249,6 +283,11 @@ impl Smoke {
                 return Err("full suite bubble rescue did not complete".into());
             }
         }
+        if step.exit == Exit::Gift && before == Screen::WorldMap && frame.committed_save.is_some() {
+            self.gift_claimed =
+                engine.session().save_slot().stock[StockItem::Propeller.index()] == 1;
+            self.visit += 1;
+        }
         if step.exit == Exit::Cannon && before == Screen::WorldMap && frame.committed_save.is_some()
         {
             if engine.selected_course() != Some(node(step.id.world + 2, 0)) {
@@ -281,6 +320,9 @@ impl Smoke {
                     .is_some_and(|arena| arena.phase() == ArenaPhase::Cleared);
             self.visit += 1;
             self.cleared += 1;
+            if self.visit == self.route.len() {
+                self.closing_save = frame.committed_save.clone();
+            }
             self.stage_ticks = 0;
             self.reload = step.id == node(3, 7);
         }
@@ -312,6 +354,10 @@ impl Smoke {
             || !self.rescued
             || !self.spatial
             || !self.boss_cleared
+            || !self.gift_claimed
+            || !self.credits_seen
+            || self.closing_save.as_deref() != Some(engine.save_bytes().as_slice())
+            || engine.session().save_slot().stock[StockItem::Propeller.index()] != 1
             || self.reloads != 1
             || star_road != 0xff
             || rank != 5
@@ -323,7 +369,7 @@ impl Smoke {
             );
         }
         Ok(format!(
-            ",\"smoke\":{{\"world_mask\":{},\"secret_exits\":{},\"cannon_warps\":{},\"ambushes\":{},\"star_road_mask\":{star_road},\"profile_rank\":{rank},\"boss_cleared\":true,\"bubble_rescued\":true,\"spatial_audio\":true,\"other_slots_empty\":true}}",
+            ",\"smoke\":{{\"world_mask\":{},\"secret_exits\":{},\"cannon_warps\":{},\"ambushes\":{},\"star_road_mask\":{star_road},\"profile_rank\":{rank},\"boss_cleared\":true,\"bubble_rescued\":true,\"spatial_audio\":true,\"other_slots_empty\":true,\"gift_claimed\":true,\"credits_seen\":true,\"closing_save_preserved\":true}}",
             self.worlds, self.secrets, self.cannons, self.ambushes
         ))
     }

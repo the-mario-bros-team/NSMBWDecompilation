@@ -51,6 +51,10 @@ pub enum EffectCue {
     BlockBump,
     PowerUp,
     Goal,
+    BrickShatter,
+    CoinSparkle,
+    StompPuff,
+    IceShatter,
 }
 #[derive(Clone, Debug, PartialEq)]
 pub struct RenderFrame {

@@ -74,6 +74,24 @@ pub(crate) fn render(state: &EngineState, session: &GameSession) -> UiFrame {
     }
 
     if screen == Screen::WorldMap {
+        if session.save_slot().completion.0 & game_files::save::Completion::FINAL_BOSS != 0 {
+            frame.texts.push(UiText {
+                pane: "world-map-credits".into(),
+                text: "Credits".into(),
+                bounds: Rect {
+                    x: 500.0,
+                    y: 62.0,
+                    width: 130.0,
+                    height: 20.0,
+                },
+                colors: [[240, 243, 248, 255]; 2],
+                font: 0,
+                font_size: [14.0; 2],
+                alignment: 0,
+                alpha: 255,
+                clip: None,
+            });
+        }
         frame.texts.extend(
             HudRenderer::map_inventory(
                 session.save_slot().stock,
@@ -262,6 +280,7 @@ pub(crate) fn render(state: &EngineState, session: &GameSession) -> UiFrame {
         Screen::CourseClear => "Course clear".into(),
         Screen::GameOver => "Game over".into(),
         Screen::Options => "Options".into(),
+        Screen::Credits => "Campaign complete".into(),
     };
     frame.texts.push(UiText {
         pane: "engine-status".into(),

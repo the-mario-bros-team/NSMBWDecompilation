@@ -1,5 +1,5 @@
 //! Stateful combat, props, moving obstacles and goals for authored actors.
-use super::{ActorBehavior, ActorRules, Contacts};
+use super::{ActorBehavior, ActorEvents, ActorRules, Contacts};
 use crate::{
     render_list::{Marker, Sprite},
     Aabb, Actor, ActorId, ActorKind, ActorRegistry, AudioCue, AudioCueQueue, CollisionGrid,
@@ -93,7 +93,8 @@ impl AdvancedActors {
         rules: &ActorRules,
         grid: &CollisionGrid,
         contacts: &mut Contacts<'_>,
-    ) -> bool {
+        events: &mut ActorEvents,
+    ) {
         let parked = |id| contacts.parked.values().any(|area| area.contains(id));
         let present = |id| registry.get(id).is_some() || parked(id);
         self.origins.retain(|id, _| present(*id));
@@ -106,7 +107,6 @@ impl AdvancedActors {
             }
         });
         self.props.retain(|id, _| present(*id));
-        let mut deleted = false;
         for (seat, player) in contacts.players.iter().enumerate() {
             self.shield[seat] = self.shield[seat].saturating_sub(1);
             let spin = contacts.inputs.get(seat).is_some_and(|input| input.spin);
@@ -146,9 +146,11 @@ impl AdvancedActors {
             if let Some(actor) = target {
                 if shot.projectile.kind == ProjectileKind::Iceball {
                     self.frozen.insert(actor.id, 90);
+                    events.ice_shattered = true;
                 } else {
                     let id = actor.id;
-                    deleted |= registry.request_delete(id);
+                    events.ice_shattered |= self.frozen.contains_key(&id);
+                    events.deleted |= registry.request_delete(id);
                     contacts.hud.score = contacts.hud.score.saturating_add(150);
                 }
                 contacts.audio.emit(AudioCue::Stomp);
@@ -197,14 +199,14 @@ impl AdvancedActors {
                     .find(|a| is_target(a, rules) && area.intersects(a.bounds()));
                 if let Some(target) = target {
                     let id = target.id;
-                    deleted |= registry.request_delete(id);
+                    events.ice_shattered |= self.frozen.contains_key(&id);
+                    events.deleted |= registry.request_delete(id);
                     prop.velocity.x = 0.0;
                     contacts.hud.score = contacts.hud.score.saturating_add(150);
                     contacts.audio.emit(AudioCue::Stomp);
                 }
             }
         }
-        deleted
     }
 
     pub(super) fn kick_prop(&mut self, actor: &Actor, facing: i8) -> bool {

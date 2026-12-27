@@ -188,7 +188,7 @@ fn right_rising_floor_slope_fills_below_its_diagonal() {
         .push(tile(TileVisual::SlopeRight));
     let pixels = render(&scene);
     assert_eq!(pixels.pixel(312, 172), background.pixel(312, 172));
-    assert_eq!(pixels.pixel(327, 185), Some([78, 148, 103, 255]));
+    assert_eq!(pixels.pixel(327, 185), Some([69, 129, 98, 255]));
 }
 
 #[test]
@@ -202,7 +202,7 @@ fn left_rising_ceiling_slope_fills_above_its_diagonal() {
         .tiles
         .push(tile(TileVisual::CeilingLeft));
     let pixels = render(&scene);
-    assert_eq!(pixels.pixel(327, 172), Some([78, 148, 103, 255]));
+    assert_eq!(pixels.pixel(327, 172), Some([106, 177, 126, 255]));
     assert_eq!(pixels.pixel(312, 185), background.pixel(312, 185));
 }
 
@@ -449,4 +449,184 @@ fn title_and_world_map_render_distinct_menu_pixels() {
         title.pixel_digest(),
         render(&frame(&mut engine)).pixel_digest()
     );
+}
+
+fn seeded_pixels(frame: &EngineFrame, seed: u64) -> Framebuffer {
+    let mut pixels = Framebuffer::new(Resolution::R640x360);
+    pixels.set_seed(seed);
+    pixels.render(frame);
+    pixels
+}
+
+#[test]
+fn stage_background_parallax_changes_with_horizontal_camera_movement() {
+    let mut frame = scene();
+    let before = render(&frame);
+    frame.world.as_mut().unwrap().camera.x = 97.0;
+    let after = render(&frame);
+    assert_ne!(before.pixel_digest(), after.pixel_digest());
+    assert_eq!(before.pixel(64, 18), after.pixel(64, 18));
+}
+
+#[test]
+fn procedural_background_seed_is_repeatable_and_changes_the_ridgelines() {
+    let frame = scene();
+    let first = seeded_pixels(&frame, 17);
+    assert_eq!(first, seeded_pixels(&frame, 17));
+    assert_ne!(first, seeded_pixels(&frame, 29));
+}
+
+#[test]
+fn moving_the_camera_does_not_animate_a_ui_only_background() {
+    let mut frame = scene();
+    frame.screen = Screen::WorldMap;
+    frame.world = None;
+    assert_eq!(seeded_pixels(&frame, 1), seeded_pixels(&frame, 2));
+}
+
+#[test]
+fn animated_coin_width_repeats_after_eight_fixed_phases() {
+    let mut frame = scene();
+    frame
+        .world
+        .as_mut()
+        .unwrap()
+        .tiles
+        .push(tile(TileVisual::Coin));
+    let start = render(&frame);
+    frame.world.as_mut().unwrap().tick += 12;
+    assert_ne!(start.pixel_digest(), render(&frame).pixel_digest());
+    frame.world.as_mut().unwrap().tick += 20;
+    assert_eq!(start.pixel_digest(), render(&frame).pixel_digest());
+}
+
+#[test]
+fn animated_water_shimmer_cycles_without_advancing_the_world() {
+    let mut frame = scene();
+    frame
+        .world
+        .as_mut()
+        .unwrap()
+        .tiles
+        .push(tile(TileVisual::Water));
+    let start = render(&frame);
+    frame.world.as_mut().unwrap().tick += 18;
+    assert_ne!(start, render(&frame));
+    frame.world.as_mut().unwrap().tick += 18;
+    assert_eq!(start, render(&frame));
+}
+
+#[test]
+fn bubble_sprite_animates_and_returns_to_the_original_marker_pixels() {
+    let mut frame = scene();
+    frame
+        .world
+        .as_mut()
+        .unwrap()
+        .sprites
+        .push(sprite(17, Marker::Bubble, 0.0, 2));
+    let start = render(&frame);
+    frame.world.as_mut().unwrap().tick += 12;
+    assert_ne!(start, render(&frame));
+    frame.world.as_mut().unwrap().tick += 20;
+    assert_eq!(start, render(&frame));
+}
+
+#[test]
+fn floor_slope_has_a_lit_top_and_a_darker_base() {
+    let mut frame = scene();
+    frame
+        .world
+        .as_mut()
+        .unwrap()
+        .tiles
+        .push(tile(TileVisual::SlopeRight));
+    let pixels = render(&frame);
+    assert!(pixels.pixel(327, 175).unwrap()[1] > pixels.pixel(327, 188).unwrap()[1]);
+}
+
+#[test]
+fn shatter_sparkle_stomp_and_ice_have_distinct_pixels() {
+    let mut frame = scene();
+    let mut digests = Vec::new();
+    for effect in [
+        EffectCue::BrickShatter,
+        EffectCue::CoinSparkle,
+        EffectCue::StompPuff,
+        EffectCue::IceShatter,
+    ] {
+        frame.world.as_mut().unwrap().effects = vec![effect];
+        let digest = render(&frame).pixel_digest();
+        assert!(!digests.contains(&digest));
+        digests.push(digest);
+    }
+}
+
+#[test]
+fn changing_particle_seed_preserves_frame_state_and_changes_raster_output() {
+    let mut frame = scene();
+    frame
+        .world
+        .as_mut()
+        .unwrap()
+        .effects
+        .push(EffectCue::IceShatter);
+    let before = frame.digests();
+    assert_ne!(seeded_pixels(&frame, 4), seeded_pixels(&frame, 5));
+    assert_eq!(frame.digests(), before);
+}
+
+#[test]
+fn world_particles_do_not_change_the_last_drawn_hud_pixels() {
+    let mut frame = scene();
+    let mut panel = ui_quad([[245, 60, 70, 255]; 4]);
+    for point in &mut panel.points {
+        point.x += 267.0;
+        point.y += 215.0;
+    }
+    frame.ui.quads.push(panel);
+    frame
+        .world
+        .as_mut()
+        .unwrap()
+        .effects
+        .push(EffectCue::BrickShatter);
+    assert_eq!(render(&frame).pixel(320, 180), Some([245, 60, 70, 255]));
+}
+
+#[test]
+fn solid_tile_shading_does_not_depend_on_animation_tick() {
+    let mut frame = scene();
+    frame
+        .world
+        .as_mut()
+        .unwrap()
+        .tiles
+        .push(tile(TileVisual::Solid));
+    let first = render(&frame);
+    frame.world.as_mut().unwrap().tick += 21;
+    assert_eq!(first, render(&frame));
+}
+
+#[test]
+fn parallax_accepts_negative_camera_positions_at_all_resolutions() {
+    let mut frame = scene();
+    frame.world.as_mut().unwrap().camera.x = -137.0;
+    for mode in [
+        Resolution::R640x360,
+        Resolution::R854x480,
+        Resolution::R1280x720,
+    ] {
+        let mut pixels = Framebuffer::new(mode);
+        pixels.render(&frame);
+        let capacity = pixels.scene_capacity();
+        assert!(pixels
+            .rgba()
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .all(|rgba| rgba[3] == 255));
+        pixels.render(&frame);
+        assert_eq!(pixels.scene_capacity(), capacity);
+    }
 }

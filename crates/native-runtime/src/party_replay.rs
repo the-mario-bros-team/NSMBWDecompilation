@@ -3,7 +3,8 @@ use crate::Input;
 use std::fmt;
 
 const MAGIC: &[u8; 4] = b"NIRP";
-const VERSION: u8 = 1;
+const LEGACY_VERSION: u8 = 1;
+const TRACED_VERSION: u8 = 2;
 const HEADER: usize = 12;
 const DIGEST_BYTES: usize = 24;
 const INPUT_MASK: u16 = 0x01ff;
@@ -45,6 +46,12 @@ struct Change {
     buttons: [u16; 4],
 }
 
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct Trace {
+    seed: u64,
+    outcomes: Vec<u64>,
+}
+
 /// A complete tick stream. Only changes in packed input are stored.
 /// Repeated buttons are held until the next record.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -53,6 +60,7 @@ pub struct PartyReplay {
     ticks: u32,
     changes: Vec<Change>,
     digests: Option<ReplayDigests>,
+    trace: Option<Trace>,
 }
 
 impl PartyReplay {
@@ -65,7 +73,25 @@ impl PartyReplay {
             ticks: 0,
             changes: Vec::new(),
             digests: None,
+            trace: None,
         })
+    }
+
+    pub fn with_seed(players: u8, seed: u64) -> Result<Self, ReplayError> {
+        let mut tape = Self::new(players)?;
+        tape.trace = Some(Trace {
+            seed,
+            outcomes: Vec::new(),
+        });
+        Ok(tape)
+    }
+
+    pub fn seed(&self) -> Option<u64> {
+        self.trace.as_ref().map(|trace| trace.seed)
+    }
+
+    pub fn outcome_at(&self, tick: u32) -> Option<u64> {
+        self.trace.as_ref()?.outcomes.get(tick as usize).copied()
     }
 
     pub fn players(&self) -> u8 {
@@ -85,6 +111,22 @@ impl PartyReplay {
     }
 
     pub fn push(&mut self, inputs: &[Input]) -> Result<(), ReplayError> {
+        if self.trace.is_some() {
+            return Err(ReplayError::InvalidRecords);
+        }
+        self.push_inputs(inputs)
+    }
+
+    pub fn push_traced(&mut self, inputs: &[Input], outcome: u64) -> Result<(), ReplayError> {
+        if self.trace.is_none() {
+            return Err(ReplayError::InvalidRecords);
+        }
+        self.push_inputs(inputs)?;
+        self.trace.as_mut().unwrap().outcomes.push(outcome);
+        Ok(())
+    }
+
+    fn push_inputs(&mut self, inputs: &[Input]) -> Result<(), ReplayError> {
         if inputs.len() != usize::from(self.players) {
             return Err(ReplayError::InvalidParty);
         }
@@ -119,12 +161,25 @@ impl PartyReplay {
 
     pub fn to_bytes(&self) -> Vec<u8> {
         let mut out = MAGIC.to_vec();
-        out.extend([VERSION, self.players, u8::from(self.digests.is_some()), 0]);
+        let version = if self.trace.is_some() {
+            TRACED_VERSION
+        } else {
+            LEGACY_VERSION
+        };
+        out.extend([version, self.players, u8::from(self.digests.is_some()), 0]);
         out.extend(self.ticks.to_le_bytes());
+        if let Some(trace) = &self.trace {
+            out.extend(trace.seed.to_le_bytes());
+        }
         for change in &self.changes {
             out.extend(change.tick.to_le_bytes());
             for mask in &change.buttons[..usize::from(self.players)] {
                 out.extend(mask.to_le_bytes());
+            }
+        }
+        if let Some(trace) = &self.trace {
+            for outcome in &trace.outcomes {
+                out.extend(outcome.to_le_bytes());
             }
         }
         if let Some(digests) = self.digests {
@@ -142,7 +197,7 @@ impl PartyReplay {
         if &head[..4] != MAGIC || head[6] > 1 || head[7] != 0 {
             return Err(ReplayError::InvalidHeader);
         }
-        if head[4] != VERSION {
+        if !matches!(head[4], LEGACY_VERSION | TRACED_VERSION) {
             return Err(ReplayError::UnsupportedVersion(head[4]));
         }
         let mut tape = Self::new(head[5])?;
@@ -157,6 +212,30 @@ impl PartyReplay {
                 initial_state: word(0),
                 final_state: word(8),
                 frames: word(16),
+            });
+            data = records;
+        }
+        if head[4] == TRACED_VERSION {
+            let (seed, after_seed) = data
+                .split_first_chunk::<8>()
+                .ok_or(ReplayError::InvalidRecords)?;
+            let trace_bytes = usize::try_from(tape.ticks)
+                .ok()
+                .and_then(|ticks| ticks.checked_mul(8))
+                .ok_or(ReplayError::InvalidRecords)?;
+            let record_len = after_seed
+                .len()
+                .checked_sub(trace_bytes)
+                .ok_or(ReplayError::InvalidRecords)?;
+            let (records, trace) = after_seed.split_at(record_len);
+            tape.trace = Some(Trace {
+                seed: u64::from_le_bytes(*seed),
+                outcomes: trace
+                    .as_chunks::<8>()
+                    .0
+                    .iter()
+                    .map(|x| u64::from_le_bytes(*x))
+                    .collect(),
             });
             data = records;
         }
@@ -224,5 +303,143 @@ fn unpack(bits: u16) -> Input {
         spin: pressed(6),
         bubble: pressed(7),
         interact: pressed(8),
+    }
+}
+
+#[cfg(test)]
+mod trace_tests {
+    use super::*;
+
+    fn input() -> [Input; 4] {
+        [
+            Input {
+                interact: true,
+                ..Input::default()
+            },
+            Input {
+                spin: true,
+                ..Input::default()
+            },
+            Input {
+                left: true,
+                ..Input::default()
+            },
+            Input {
+                jump: true,
+                ..Input::default()
+            },
+        ]
+    }
+
+    fn tape() -> PartyReplay {
+        let mut tape = PartyReplay::with_seed(4, 0xffee_abcd_1234_5678).unwrap();
+        tape.push_traced(&input(), 19).unwrap();
+        tape.push_traced(&input(), 53).unwrap();
+        tape.set_digests(ReplayDigests {
+            initial_state: 1,
+            final_state: 2,
+            frames: 3,
+        });
+        tape
+    }
+
+    #[test]
+    fn traced_encoding_keeps_unsigned_seed_and_four_independent_inputs() {
+        let tape = tape();
+        let decoded = PartyReplay::from_bytes(&tape.to_bytes()).unwrap();
+        assert_eq!(decoded.seed(), Some(0xffee_abcd_1234_5678));
+        assert_eq!(decoded.input_at(1), Some(input()));
+        assert_eq!(decoded.to_bytes(), tape.to_bytes());
+    }
+
+    #[test]
+    fn trace_has_only_one_input_change_for_held_buttons() {
+        let tape = tape();
+        assert_eq!(
+            tape.to_bytes().len(),
+            HEADER + 8 + 12 + 2 * 8 + DIGEST_BYTES
+        );
+        assert_eq!(tape.outcome_at(0), Some(19));
+        assert_eq!(tape.outcome_at(1), Some(53));
+        assert_eq!(tape.outcome_at(2), None);
+    }
+
+    #[test]
+    fn traces_do_not_remove_the_existing_aggregate_seal() {
+        let tape = tape();
+        let decoded = PartyReplay::from_bytes(&tape.to_bytes()).unwrap();
+        assert_eq!(decoded.digests(), tape.digests());
+    }
+
+    #[test]
+    fn legacy_encoding_keeps_v1_and_has_no_seed_or_outcomes() {
+        let mut tape = PartyReplay::new(1).unwrap();
+        tape.push(&input()[..1]).unwrap();
+        let bytes = tape.to_bytes();
+        assert_eq!(bytes[4], LEGACY_VERSION);
+        let decoded = PartyReplay::from_bytes(&bytes).unwrap();
+        assert_eq!((decoded.seed(), decoded.outcome_at(0)), (None, None));
+    }
+
+    #[test]
+    fn empty_traced_tape_round_trips_its_seed() {
+        let empty = PartyReplay::with_seed(1, 5).unwrap();
+        let decoded = PartyReplay::from_bytes(&empty.to_bytes()).unwrap();
+        assert_eq!(decoded, empty);
+        assert_eq!(decoded.ticks(), 0);
+    }
+
+    #[test]
+    fn traced_decoder_rejects_a_truncated_seed() {
+        let empty = PartyReplay::with_seed(1, 5).unwrap().to_bytes();
+        assert_eq!(
+            PartyReplay::from_bytes(&empty[..HEADER + 7]),
+            Err(ReplayError::InvalidRecords)
+        );
+    }
+
+    #[test]
+    fn traced_decoder_rejects_an_incomplete_outcome_section() {
+        let mut tape = PartyReplay::with_seed(4, 5).unwrap();
+        tape.push_traced(&input(), 77).unwrap();
+        let mut data = tape.to_bytes();
+        data.pop();
+        assert_eq!(
+            PartyReplay::from_bytes(&data),
+            Err(ReplayError::InvalidRecords)
+        );
+    }
+
+    #[test]
+    fn trace_tick_count_is_bounded_by_bytes_before_allocation() {
+        let mut bytes = tape().to_bytes();
+        bytes[8..12].copy_from_slice(&u32::MAX.to_le_bytes());
+        assert_eq!(
+            PartyReplay::from_bytes(&bytes),
+            Err(ReplayError::InvalidRecords)
+        );
+    }
+
+    #[test]
+    fn missing_outcome_or_wrong_party_size_leaves_the_recording_unchanged() {
+        let mut tape = tape();
+        let before = tape.clone();
+        assert_eq!(tape.push(&input()), Err(ReplayError::InvalidRecords));
+        assert_eq!(
+            tape.push_traced(&input()[..2], 23),
+            Err(ReplayError::InvalidParty)
+        );
+        assert_eq!(tape, before);
+    }
+
+    #[test]
+    fn editing_one_outcome_does_not_shift_the_following_tick() {
+        let mut bytes = tape().to_bytes();
+        let outcomes = bytes.len() - DIGEST_BYTES - 16;
+        bytes[outcomes] ^= 1;
+        let decoded = PartyReplay::from_bytes(&bytes).unwrap();
+        assert_eq!(decoded.outcome_at(0), Some(18));
+        assert_eq!(decoded.outcome_at(1), Some(53));
+        assert_eq!(decoded.input_at(0), Some(input()));
     }
 }

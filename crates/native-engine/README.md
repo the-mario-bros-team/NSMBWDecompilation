@@ -69,7 +69,7 @@ A conduit route starts in a location with a pipe tile and ends at the center of 
 
 ### Authored area links and four-player play
 
-Use `NativeEngine::register_area_links` for a course whose parsed stage file contains several areas. Each `AreaLink` supplies its source area, a rectangle in world coordinates, pipe or door kind, and an existing destination entrance in the same course file. A fresh interact press in that rectangle moves the party together. Area visits preserve actor and checkpoint state. The timer, power-ups, stock, medals, and teammate bubble state travel with the party.
+Use `NativeEngine::register_area_links` for a course whose parsed stage file contains several areas. Each `AreaLink` supplies its source area, a rectangle in world coordinates, pipe or door kind, and an existing destination entrance in the same course file. A fresh interact press in that rectangle moves the party together. For the archive CLI, pass `--area-links PATH` with one `AREA pipe|door ENTRANCE X,Y,W,H` row per link. Use native world coordinates with Y up. Area visits preserve actor and checkpoint state. The timer, power-ups, stock, medals, and teammate bubble state travel with the party.
 
 Walking teammates can bounce off each other in story co-op. The course commits one save when the party clears. Stage and pause HUD cards show each seat's status, coins, lives, and score. The world map shows medal slots and clear status for the selected course.
 
@@ -79,7 +79,9 @@ Walking teammates can bounce off each other in story co-op. The course commits o
 
 `--course-arc PATH --ticks N` runs a caller-authored U8 course through the same archive adapter as `--course-archive`. Supply collision tilesets with `--tileset SLOT PATH` when the selected layer references them. Use `--goal X,Y,W,H` to test a finish region. Omitting it runs the simulation without a reachable exit.
 
-Use `--record-replay PATH` to record the controls sent to each party slot. Use `--play-replay PATH` to infer the party size and tick count from the recording. Playback defaults to the demo. For a campaign, arena, or archive run, supply the same mode and setup options when playing the tape. Recordings written by the CLI include the initial and final state digests and the ordered frame digest, which are checked during playback. Use `--verify-determinism` to run an independent simulation and compare the runtime snapshot and frame digests on every tick. `--summary-json PATH` writes the same JSON report printed to standard output.
+Use `--record-replay PATH` to record the controls sent to each party slot. Version 2 tapes store input changes, a seed, an eight-byte state and frame digest per tick, and the original run-level seal. `--verify-replay PATH` requires a sealed recording and compares an independent simulation. A version 2 mismatch reports the first divergent zero-based tick. `--play-replay PATH` accepts old tapes and infers the party size and tick count. Both commands check seals when present.
+
+Playback defaults to the demo. For a campaign, arena, or archive run, supply the same mode and setup options used for recording. `--seed N` selects the procedural render variation for the run. Playback uses the seed from the tape. `--verify-determinism` compares a second run when recording or playing with scripted input. `--summary-json PATH` writes the same JSON report printed to standard output.
 
 `Campaign::original` supplies a nine-world roster and route graph for original courses. The regular route runs through each world's ambush arena and castle. Secret exits open optional cannon nodes, which activate on the map and save their destination unlock. Stage authors supply the course geometry and register an arena for each ambush. The active save profile exposes five badges for the finale, regular clears, regular coins, bonus coins, and all exits.
 
@@ -99,7 +101,7 @@ Run the complete authored verification with:
 native-nsmbw --full-suite-smoke --out-png smoke.png --out-wav smoke.wav --summary-json smoke.json
 ```
 
-The run plays all nine worlds, takes the six secret cannon routes, clears the eight ambushes and final arena, and earns all five profile badges. It verifies a save reload, teammate bubble rescue, and audible stereo panning. A second simulation compares the frame and native state against the recorded input on every tick. Use `--record-replay` and `--play-replay` with the same mode to save or verify the input recording. The smoke defaults to file 3 and a two-player party.
+The run plays all nine worlds, takes the six secret cannon routes, clears the eight ambushes and final arena, and earns all five profile badges. It verifies a one-time gift house grant, a save reload, teammate bubble rescue, and audible stereo panning. The route ends on the credits screen with the final save bytes intact. A second simulation compares the frame and native state against the recorded input on every tick. Use `--record-replay` and `--play-replay` with the same mode to save or verify the input recording. The smoke defaults to file 3 and a two-player party.
 
 ## Authored actor profiles and inventory
 

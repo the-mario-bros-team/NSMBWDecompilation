@@ -5,7 +5,7 @@ use std::{ffi::OsString, path::PathBuf};
 pub(super) const HELP: &str = "\
 native-nsmbw --headless-demo --ticks N [--out-png PATH] [--out-wav PATH]
 native-nsmbw --course-arc PATH --ticks N [--goal X,Y,W,H] [--actor-profiles PATH] [--actor-rules PATH]
-            [--tileset SLOT PATH] [--course-file N] [--entrance N] [--save-in PATH]
+            [--tileset SLOT PATH] [--course-file N] [--entrance N] [--save-in PATH] [--area-links PATH]
 native-nsmbw --audit-course-actors PATH [--actor-profiles PATH] [--actor-rules PATH] [--summary-json PATH]
 native-nsmbw --campaign-soak --ticks N
 native-nsmbw --full-suite-smoke [--ticks N] [--out-png PATH] [--out-wav PATH]
@@ -14,7 +14,7 @@ native-nsmbw --benchmark-ticks N [--width W --height H]
 
 Headless modes also accept --script PATH, --inputs SCRIPT, --width W --height H,
 --out-png PATH, --out-wav PATH, --out-save PATH, --save-slot 1..3,
-and --multiplayer 1..4.\nRecord or play a party input file with --record-replay PATH or --play-replay PATH.\nUse --verify-determinism to compare a second run and --summary-json PATH to save the report.
+and --multiplayer 1..4.\nRecord or play a party input file with --record-replay PATH, --play-replay PATH or --verify-replay PATH.\nSet an optional unsigned --seed N for rendering and the replay trace.\nUse --verify-determinism to compare a second run and --summary-json PATH to save the report.
 
 Resolutions: 640x360 (default), 854x480, 1280x720.
 Script: one action per tick: . idle, l left, r right, j jump,
@@ -51,6 +51,8 @@ pub(super) struct Options {
     pub record_replay: Option<PathBuf>,
     pub play_replay: Option<PathBuf>,
     pub verify_determinism: bool,
+    pub strict_replay: bool,
+    pub seed: Option<u64>,
     pub summary_json: Option<PathBuf>,
 }
 
@@ -61,6 +63,7 @@ pub(super) struct ArchiveOptions {
     pub file: Option<u8>,
     pub entrance: Option<u8>,
     pub save_in: Option<PathBuf>,
+    pub area_links: Option<PathBuf>,
 }
 
 pub(super) fn parse(mut args: impl Iterator<Item = OsString>) -> Result<Option<Options>, String> {
@@ -72,7 +75,9 @@ pub(super) fn parse(mut args: impl Iterator<Item = OsString>) -> Result<Option<O
     let (mut save_slot, mut players) = (None, None);
     let (mut actor_audit, mut actor_rules, mut actor_profiles) = (None, None, None);
     let (mut record_replay, mut play_replay, mut summary_json) = (None, None, None);
-    let (mut verify_determinism, mut archive_requires_goal) = (false, false);
+    let (mut verify_determinism, mut archive_requires_goal, mut strict_replay) =
+        (false, false, false);
+    let (mut area_links, mut seed) = (None, None);
     let mut tilesets = [None, None, None, None];
     while let Some(arg) = args.next() {
         let flag = arg.to_str().ok_or("option name must be valid UTF-8")?;
@@ -109,7 +114,21 @@ pub(super) fn parse(mut args: impl Iterator<Item = OsString>) -> Result<Option<O
                 archive_requires_goal = flag == "--course-archive";
             }
             "--record-replay" => once(&mut record_replay, PathBuf::from(value()?), flag)?,
-            "--play-replay" => once(&mut play_replay, PathBuf::from(value()?), flag)?,
+            "--play-replay" | "--verify-replay" => {
+                once(&mut play_replay, PathBuf::from(value()?), flag)?;
+                if flag == "--verify-replay" {
+                    verify_determinism = true;
+                    strict_replay = true;
+                }
+            }
+            "--area-links" => once(&mut area_links, PathBuf::from(value()?), flag)?,
+            "--seed" => {
+                let n = value()?
+                    .to_str()
+                    .and_then(|text| text.parse::<u64>().ok())
+                    .ok_or("--seed requires an unsigned 64-bit integer")?;
+                once(&mut seed, n, flag)?;
+            }
             "--summary-json" => once(&mut summary_json, PathBuf::from(value()?), flag)?,
             "--verify-determinism" => verify_determinism = true,
             "--goal" => once(&mut goal, goal_region(value()?)?, flag)?,
@@ -154,8 +173,8 @@ pub(super) fn parse(mut args: impl Iterator<Item = OsString>) -> Result<Option<O
                     .into_string()
                     .map_err(|_| "input script must be ASCII")?
                     .into_bytes();
-                if !script.iter().all(|b| b".lrjLRbi".contains(b)) {
-                    return Err("inputs must use only . l r j L R b i".into());
+                if !script.iter().all(|b| b".lrjLRbiscp".contains(b)) {
+                    return Err("inputs must use only . l r j L R b i s c p".into());
                 }
                 let script = std::str::from_utf8(&script)
                     .map_err(|_| "input script must be ASCII")?
@@ -189,6 +208,7 @@ pub(super) fn parse(mut args: impl Iterator<Item = OsString>) -> Result<Option<O
     if inputs.is_some() && script_path.is_some() {
         return Err("choose --inputs or --script".into());
     }
+    let links_input = area_links.clone();
     let archive = if let Some(path) = archive {
         if archive_requires_goal && goal.is_none() {
             return Err("--course-archive requires --goal X,Y,W,H".into());
@@ -200,12 +220,14 @@ pub(super) fn parse(mut args: impl Iterator<Item = OsString>) -> Result<Option<O
             file: file.or(archive_requires_goal.then_some(1)),
             entrance,
             save_in,
+            area_links,
         })
     } else {
         if goal.is_some()
             || file.is_some()
             || entrance.is_some()
             || save_in.is_some()
+            || area_links.is_some()
             || tilesets.iter().any(Option::is_some)
         {
             return Err("archive options require --course-archive".into());
@@ -232,6 +254,7 @@ pub(super) fn parse(mut args: impl Iterator<Item = OsString>) -> Result<Option<O
                 || record_replay.is_some()
                 || play_replay.is_some()
                 || verify_determinism
+                || seed.is_some()
                 || png.is_some()
                 || wav.is_some()
                 || save_out.is_some()
@@ -256,6 +279,7 @@ pub(super) fn parse(mut args: impl Iterator<Item = OsString>) -> Result<Option<O
                 || record_replay.is_some()
                 || play_replay.is_some()
                 || verify_determinism
+                || seed.is_some()
             {
                 return Err("benchmark accepts only a tick count and optional resolution".into());
             }
@@ -286,6 +310,7 @@ pub(super) fn parse(mut args: impl Iterator<Item = OsString>) -> Result<Option<O
             || actor_rules.as_ref() == Some(*path)
             || actor_profiles.as_ref() == Some(*path)
             || actor_audit.as_ref() == Some(*path)
+            || links_input.as_ref() == Some(*path)
         {
             return Err("input and output files need distinct paths".into());
         }
@@ -308,11 +333,13 @@ pub(super) fn parse(mut args: impl Iterator<Item = OsString>) -> Result<Option<O
         record_replay,
         play_replay,
         verify_determinism,
+        strict_replay,
+        seed,
         summary_json,
     }))
 }
 
-fn goal_region(value: OsString) -> Result<Aabb, String> {
+pub(super) fn goal_region(value: OsString) -> Result<Aabb, String> {
     let parse = || {
         let values: Vec<f32> = value
             .to_str()?
