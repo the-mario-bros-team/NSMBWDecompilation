@@ -28020,7 +28020,7 @@ unsafe fn n_8061dc70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::menus::message_window::message_window_initialize_state_start_anime_end_wait(gprs[3] as usize);
+        nsmbw::menus::message_window::message_window_initialize_state_start_anime_end_wait_with_r28(gprs[3] as usize, gprs[28]);
         0
     })
 }
@@ -34892,7 +34892,7 @@ unsafe fn n_80648060(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::stage::b_gpolygon::b_gpolygon_project_marker_to_screen(gprs[3] as usize);
+        nsmbw::stage::b_gpolygon::b_gpolygon_project_marker_to_screen_with_r29(gprs[3] as usize, gprs[29]);
         0
     })
 }
@@ -50753,6 +50753,8 @@ unsafe fn n_806b9740(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
+        // `bl 0x802DCD74` (`_savegpr_27`, `r11 = r1+0x30`): `r27..r31` at `+0x1C`.
+        crate::spill_saved_gprs(gprs, 0x30, 0x1C, 27);
         nsmbw::bosses::kokoopa_search_fire::pick_random_player_slot_806b9740(gprs[3] as usize) as u32
     })
 }
@@ -61508,7 +61510,7 @@ unsafe fn n_806fb740(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::objects::mini_game_wire_mesh::reaim_child_slots_806fb740(gprs[3] as usize, gprs[4] as i16);
+        nsmbw::objects::mini_game_wire_mesh::reaim_child_slots_806fb740_with_r4(gprs[3] as usize, gprs[4]);
         0
     })
 }
@@ -76429,7 +76431,7 @@ unsafe fn n_80758880(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::player::n2_d_player::da2_d_player_execute_state_mu_ki_change(gprs[3] as usize);
+        nsmbw::player::n2_d_player::da2_d_player_execute_state_mu_ki_change_with_f30(gprs[3] as usize, fprs[30][0]);
         0
     })
 }
@@ -126582,6 +126584,8 @@ unsafe fn n_80aa0f90(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
+        // `stw r31,0x1C(r1)` / `stw r30,0x18(r1)` in the `0x20` frame.
+        crate::spill_saved_gprs(gprs, 0x20, 0x18, 30);
         nsmbw::enemies::bill_blaster::da_en_kanon_initialize_state_spin_die(gprs[3] as usize);
         0
     })
@@ -218558,7 +218562,7 @@ unsafe fn n_8022dfb0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::subsystems::r80180_801c0::lane_p107_with_va_list(gprs, fprs, 2, |args| nsmbw::runtime::bt::nw4r_ut_text_writer_base_char_calc_format_string_width(gprs[3] as usize, gprs[4] as u32, args)) as f64);
+        hle_os::set_native_f1(nsmbw::subsystems::r80180_801c0::lane_p107_with_va_list(gprs, 2, |args| nsmbw::runtime::bt::nw4r_ut_text_writer_base_char_calc_format_string_width(gprs[3] as usize, gprs[4] as u32, args)) as f64);
         0
     })
 }
@@ -218571,7 +218575,7 @@ unsafe fn n_8022e1c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::subsystems::r80180_801c0::lane_p107_with_va_list(gprs, fprs, 2, |args| nsmbw::runtime::bt::nw4r_ut_text_writer_base_char_calc_format_string_height(gprs[3] as usize, gprs[4] as u32, args)) as f64);
+        hle_os::set_native_f1(nsmbw::subsystems::r80180_801c0::lane_p107_with_va_list(gprs, 2, |args| nsmbw::runtime::bt::nw4r_ut_text_writer_base_char_calc_format_string_height(gprs[3] as usize, gprs[4] as u32, args)) as f64);
         0
     })
 }
@@ -218610,7 +218614,7 @@ unsafe fn n_8022eaf0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::runtime::bt::nw4r_ut_text_writer_base_char_printf(gprs[3] as usize, gprs[4] as u32) as f64);
+        hle_os::set_native_f1(nsmbw::subsystems::r80180_801c0::lane_p107_with_va_list(gprs, 2, |args| nsmbw::runtime::bt::nw4r_ut_text_writer_base_char_printf(gprs[3] as usize, gprs[4] as u32, args)) as f64);
         0
     })
 }
@@ -218636,7 +218640,7 @@ unsafe fn n_8022f010(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::runtime::bt::nw4r_ut_text_writer_base_char_printf_mutable(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::subsystems::r80180_801c0::lane_p107_with_va_list(gprs, 2, |args| nsmbw::runtime::bt::nw4r_ut_text_writer_base_char_printf_mutable(gprs[3] as usize, gprs[4] as u32, args));
         0
     })
 }

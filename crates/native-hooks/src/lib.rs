@@ -16467,6 +16467,26 @@ const GATED: &[u32] = &[
     0x802E_8970, 0x802E_8994,
 ];
 
+/// Stores the caller's `r{first}..r31` where the original prologue spills
+/// them: one word each from `frame + offset`, where `frame` is the entry `sp`
+/// (`gprs[1]`) minus the original's `stwu` size. The Rust body never writes
+/// these slots, so without this the words below the caller's `sp` differ.
+///
+/// # Safety
+/// Must run inside the hooked call, with the guest runtime installed.
+pub(crate) unsafe fn spill_saved_gprs(
+    gprs: &[u32; 32],
+    frame_size: u32,
+    offset: u32,
+    first: usize,
+) {
+    let frame = gprs[1].wrapping_sub(frame_size);
+    for (index, &value) in gprs[first..].iter().enumerate() {
+        let slot = frame.wrapping_add(offset).wrapping_add(4 * index as u32);
+        nsmbw::platform::write_u32(slot as usize, value);
+    }
+}
+
 /// `fBase_c::__ct` (`0x80161AD0`): constructs the node every base derives from.
 unsafe fn f_base_ctor(
     runtime: &mut (dyn GuestRuntime + 'static),
@@ -16744,11 +16764,8 @@ unsafe fn lyt_text_box_set_message(
     fprs: &[[f64; 2]; 32],
 ) -> u32 {
     nsmbw::platform::with_guest_runtime(runtime, || {
+        let _ = fprs;
         let gpr = [gprs[8], gprs[9], gprs[10]];
-        let fpr = [
-            fprs[1][0], fprs[2][0], fprs[3][0], fprs[4][0],
-            fprs[5][0], fprs[6][0], fprs[7][0], fprs[8][0],
-        ];
         nsmbw::framework::lyt_text_box::lyt_text_box_set_message_800c9a60(
             gprs[3],
             gprs[4],
@@ -16756,7 +16773,6 @@ unsafe fn lyt_text_box_set_message(
             gprs[6],
             gprs[7],
             gpr,
-            fpr,
             gprs[1].wrapping_add(8),
         );
         0

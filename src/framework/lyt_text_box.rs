@@ -107,8 +107,11 @@ pub unsafe fn lyt_text_box_set_text_800c9e80(this: usize, format: u32, a3: u32, 
 /// - `end`: `r6`, second frame word; stored at message state `+0x3D4`.
 /// - `tail`: `r7`, the fifth and last named word (`long`, arg count).
 /// - `gpr`: `r8..r10`, the remaining register varargs.
-/// - `fpr`: `f1..f8`, the floating-point varargs.
 /// - `overflow_arg_area`: `r1 + 8` at entry (caller's stacked varargs).
+///
+/// `f1..f8` are not taken: all 110 `bl 0x800C9A60` sites in `main.dol` and
+/// the four RELs clear `cr1` bit 6 first (`crxor 6,6,6`), so the guarded
+/// `stfd` block never runs and `r1+0x28..0x68` keeps its stale bytes.
 ///
 /// # Returns
 /// Nothing.
@@ -133,33 +136,25 @@ pub unsafe fn lyt_text_box_set_message_800c9a60(
     end: u32,
     tail: u32,
     gpr: [u32; 3],
-    fpr: [f64; 8],
     overflow_arg_area: u32,
 ) {
-    // 0x08(r1): the eight saved GPRs (r3..r10); the eight FPRs follow at
-    // 0x28(r1) (`reg_save_area + 0x20`), the offset the MSL va_list expects.
-    let mut save = crate::platform::GuestLocal::new([0u32; 24]);
-    save[0] = this;
-    save[1] = handle;
-    save[2] = start;
-    save[3] = end;
-    save[4] = tail;
-    save[5..8].copy_from_slice(&gpr);
-    let mut index = 0;
-    while index < 8 {
-        let bits = fpr[index].to_bits();
-        save[8 + index * 2] = (bits >> 32) as u32;
-        save[8 + index * 2 + 1] = bits as u32;
-        index += 1;
-    }
+    // 0x08(r1): the eight saved GPRs (r3..r10). The FPR half at 0x28(r1)
+    // (`reg_save_area + 0x20`) is left as it is, as with `cr1` bit 6 clear.
+    let mut words = [0u32; 8];
+    words[0] = this;
+    words[1] = handle;
+    words[2] = start;
+    words[3] = end;
+    words[4] = tail;
+    words[5..8].copy_from_slice(&gpr);
+    let save = crate::platform::GuestLocal::at_frame(0x08, words);
 
     // 0x68(r1): the va_list {register word, overflow_arg_area, reg_save_area}.
     // 0x0500_0000 = gpr index 5 (five named words), fpr index 0.
-    let va = crate::platform::GuestLocal::new([
-        0x0500_0000,
-        overflow_arg_area,
-        save.as_mut_ptr() as u32,
-    ]);
+    let va = crate::platform::GuestLocal::at_frame(
+        0x68,
+        [0x0500_0000, overflow_arg_area, save.as_mut_ptr() as u32],
+    );
 
     let state = read_u32(W112_G_MESSAGE_STATE) as usize;
     DInfo::at(state).set_unk_3d0(start);

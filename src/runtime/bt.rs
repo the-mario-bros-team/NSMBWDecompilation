@@ -45633,28 +45633,15 @@ pub unsafe fn nw4r_ut_char_writer_print(object: usize, page: u32) -> f64 {
 /// non-null, otherwise the caller's stack buffer; the size is
 /// [`SDA_TEXT_SIZE`]; the result is clamped to `size - 1`.
 ///
-/// Both call sites of the two measuring wrappers pass an already formatted
-/// string, so the variadic register area is passed zeroed and no argument is
-/// invented. `// unknown:` the exact `va_list` layout inside
-/// [`FORMAT_802E15DC`] is not visible in its export.
+/// `args` is the `va_list` handed to [`FORMAT_802E15DC`]: the four variadic
+/// forms pass their own `r1+0x68` list, `0x8022E5B0` its incoming `r6`.
 ///
 /// # Returns
 /// The buffer address and the clamped length.
 ///
 /// # Safety
-/// `fallback` must be at least `SDA_TEXT_SIZE` bytes and `format` a valid
-/// NUL-terminated string.
-unsafe fn text_format_buffer(format: u32, fallback: &mut crate::platform::GuestLocal<[u8; 0x100]>) -> (usize, u32) {
-    let va = crate::platform::GuestLocal::new([0u32; 8]);
-    text_format_buffer_va(format, va.as_mut_ptr() as u32, fallback)
-}
-
-/// [`text_format_buffer`] with the caller's `va_list` (`args`), as
-/// `0x8022DFB0`/`0x8022E1C0` (their own `r1+0x68` list) and `0x8022E5B0`
-/// (the incoming `r6`) pass it to [`FORMAT_802E15DC`].
-///
-/// # Safety
-/// As [`text_format_buffer`]; `args` must be a valid PowerPC `va_list`.
+/// `fallback` must be at least `SDA_TEXT_SIZE` bytes, `format` a valid
+/// NUL-terminated string and `args` a valid PowerPC `va_list`.
 unsafe fn text_format_buffer_va(
     format: u32,
     args: u32,
@@ -45846,6 +45833,9 @@ pub unsafe fn nw4r_ut_text_writer_base_char_calc_v_string_rect(
 /// # Arguments
 /// - `text`: `0x64`-byte text object (`r3`).
 /// - `format`: format string (`r4`).
+/// - `args`: the `va_list` the prologue builds at `r1+0x68` (`main.dol`:
+///   `{0x02000000, r31+0x108, r31+8}`, then `bl 0x802E15DC(.., r28 = format,
+///   r31+0x68)`).
 ///
 /// # Returns
 /// The width [`TEXT_OUT_8022FA70`] returns in f1.
@@ -45858,11 +45848,10 @@ pub unsafe fn nw4r_ut_text_writer_base_char_calc_v_string_rect(
 ///
 /// # Confidence
 /// medium - every step is literal; the variable-length part of the copy in the
-/// export (`SDA_TEXT_SIZE`-aligned stack) is a fixed `0x100`-byte stand-in, and
-/// the variadic tail is not modelled (the only caller passes two arguments).
-pub unsafe fn nw4r_ut_text_writer_base_char_printf(text: usize, format: u32) -> f32 {
+/// export (`SDA_TEXT_SIZE`-aligned stack) is a fixed `0x100`-byte stand-in.
+pub unsafe fn nw4r_ut_text_writer_base_char_printf(text: usize, format: u32, args: u32) -> f32 {
     let mut fallback = crate::platform::GuestLocal::new( [0u8; 0x100]);
-    let (buffer, length) = text_format_buffer(format, &mut fallback);
+    let (buffer, length) = text_format_buffer_va(format, args, &mut fallback);
 
     let mut copy = crate::platform::GuestLocal::new( [0u32; 0x19]);
     sdp_copy_bytes(copy.as_mut_ptr() as usize, text, 0x64);
@@ -45942,6 +45931,8 @@ pub unsafe fn nw4r_ut_text_writer_base_char_print(text: usize, buffer: u32, leng
 /// # Arguments
 /// - `text`: text object / sink (`r3`).
 /// - `format`: format string (`r4`).
+/// - `args`: the prologue's `r1+0x68` `va_list` (`{0x02000000, r31+0x98,
+///   r31+8}` in `main.dol`).
 ///
 /// # Returns
 /// Nothing.
@@ -45954,11 +45945,11 @@ pub unsafe fn nw4r_ut_text_writer_base_char_print(text: usize, buffer: u32, leng
 ///
 /// # Confidence
 /// medium - the formatter/append pair and the newline flag are literal; the
-/// variadic tail is not modelled, and the `SDA_TEXT_SIZE`-aligned stack buffer
-/// is a fixed `0x100`-byte stand-in as in [`nw4r_ut_text_writer_base_char_v_printf_mutable`].
-pub unsafe fn nw4r_ut_text_writer_base_char_printf_mutable(text: usize, format: u32) {
+/// `SDA_TEXT_SIZE`-aligned stack buffer is a fixed `0x100`-byte stand-in as in
+/// [`nw4r_ut_text_writer_base_char_v_printf_mutable`].
+pub unsafe fn nw4r_ut_text_writer_base_char_printf_mutable(text: usize, format: u32, args: u32) {
     let mut fallback = crate::platform::GuestLocal::new( [0u8; 0x100]);
-    let (buffer, length) = text_format_buffer(format, &mut fallback);
+    let (buffer, length) = text_format_buffer_va(format, args, &mut fallback);
     platform::call4(TEXT_OUT_8022FA70, text as u32, buffer as u32, length, 1);
 }
 

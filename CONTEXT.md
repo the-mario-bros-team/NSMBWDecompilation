@@ -386,6 +386,27 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+- **2026-12-27, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 6:** merged `570ff1f0` (`9c9bc881`).
+  Its conflicts in `src/player/player.rs` and `src/runtime/bt.rs` keep round 5's live `r4`/`va_list` forwarding.
+  Then, each read in `main.dol` or the REL ELFs:
+  - REL adapters wired to W3 R6's entries: `0x8061DC70` to `_with_r28` (`gprs[28]`), `0x80648060` to
+    `_with_r29`, `0x806FB740` to `_with_r4` (full `gprs[4]`), and `0x80758880` to `_with_f30` (`fprs[30][0]`).
+  - Callee-saved spills: a new `spill_saved_gprs` (`crates/native-hooks`) writes the caller's GPRs where the
+    prologue stores them: `0x806B9740` `r27..r31` at `+0x1C` (`_savegpr_27`), `0x80AA0F90` `r30..r31` at
+    `+0x18`, `0x80A80060` `r28..r31` at `+0x10`, and `0x80C0F5C0`/`0x80C19810` `r31` at `+0x1C`.
+  - `0x800C9A60`: all 110 `bl` sites in the DOL and RELs clear `cr1` bit 6, so the original never homes
+    `f1..f8`. The body now writes only `r3..r10` at frame `+0x08` and the `va_list` at `+0x68`
+    (`at_frame`), and drops the `fpr` parameter. `lane_p107_with_va_list` likewise writes only the GPR half
+    and drops `fprs`.
+  - `0x8009FCE0` and `0x8003A5D0` return `1` (`Kind::Word`).
+  - `0x8022EAF0`/`0x8022F010` take the prologue's `r1+0x68` `va_list`. The dummy `text_format_buffer` is
+    removed.
+  - Checked and unchanged: `0x80276F50` (`0x80283A60` is a leaf that never touches `r7`).
+  - **Blocked:** `0x80626DB0`. Its `r6` for counters `25..36`/`38+` is what `0x800B3BE0` leaves, and
+    `platform::call*` only returns `r3`/`r4`/`f1`, so this needs a runtime API in `guest-cpu`/`hle-os`.
+  - **Not built or gated:** checked only with `rustfmt --check` on the changed functions and
+    `git diff --check`.
+
 - **2026-12-26, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 5:** W6 R6's handoffs (`#e9685c75`),
   each read in `main.dol`, on top of `3a019199`. `3db29b3e` is not merged here: a test merge conflicts in
   `src/resource/bres.rs`, `src/runtime/bt.rs` and `src/runtime/os.rs`, so the integrator must resolve those. W6 also
