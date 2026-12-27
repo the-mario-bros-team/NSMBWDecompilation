@@ -21,7 +21,8 @@ const PARAM_80B2B2E0: usize = 0x80B2_B2E0;
 ///
 /// Same shape as [`big_pile_left_init_cc_and_params_80a17230`] but with the mirrored records `0x80B2B298` and
 /// `0x80B2B2BC` (the `-x` pair) and the float block `0x80B2B2E0`
-/// (`16.0, -16.0, 1.0, -1.0`); the animation blend uses the first of those.
+/// (`16.0, -16.0, 1.0, -1.0`); unlike the left variant, the animation blend uses the
+/// third of those (`lfs f1,0x50(r31)` = `0x80B2B2E8`, `1.0`).
 ///
 /// # Original
 /// - Ghidra: `FUN_80a176d0` at `0x80A176D0` (160 bytes)
@@ -40,8 +41,8 @@ const PARAM_80B2B2E0: usize = 0x80B2_B2E0;
 /// be initialised.
 ///
 /// # Confidence
-/// high - the export differs from [`big_pile_left_init_cc_and_params_80a17230`] only in the four constant
-/// addresses, all of which are literal.
+/// high - the listing differs from [`big_pile_left_init_cc_and_params_80a17230`] in the four constant
+/// addresses and in the blend's float offset (`0x50`, not `0x48`), all literal.
 pub unsafe fn big_pile_right_init_cc_and_params_80a176d0(this: usize) {
     let act = DActor::at(this);
     let right = DaEnBigPileRight::at(this);
@@ -71,7 +72,7 @@ pub unsafe fn big_pile_right_init_cc_and_params_80a176d0(this: usize) {
     call1(D_CC_ENTRY, right.record_list_addr());
     call3_f64(
         ANM_TEX_SRT_SET_FRAME,
-        read_f32(crate::platform::rel(PARAM_80B2B2E0)) as f64,
+        read_f32(crate::platform::rel(PARAM_80B2B2E0) + 8) as f64,
         sup.unk_5b8_addr(),
         0,
     );

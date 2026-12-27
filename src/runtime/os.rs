@@ -23297,7 +23297,8 @@ pub unsafe fn exi_write_reg(channel: u32, device: u32, command: u32, source: usi
 /// None.
 ///
 /// # Returns
-/// The decoded channel result (`0`, `4` or `1..0xF`).
+/// The decoded channel result (`0`, `4` or `1..0xF`); with no active channel,
+/// the SI status word read at entry.
 ///
 /// # Side effects
 /// The SI status register, the pending buffer, the start/last stamps and the
@@ -23314,10 +23315,10 @@ pub unsafe fn complete_transfer() -> u32 {
     let saved_out = read_u32(SI_STATUS);
     let status = read_u32(SI_COMCSR);
     write_u32(SI_COMCSR, (status & !1) | 0x8000_0000);
-    let after = read_u32(SI_STATUS);
     let channel = read_u32(W98_SI_INDEX);
     if channel == 0xffff_ffff {
-        return after;
+        // `mr r3,r31`: the SISR word read once at entry (`0x801BA820`).
+        return saved_out;
     }
     let now = get_time();
     let mut length = read_u32(W98_SI_LENGTH);

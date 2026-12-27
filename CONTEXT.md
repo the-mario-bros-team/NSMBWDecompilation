@@ -392,6 +392,20 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+- **2026-12-27, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 17:** three `bin-v26` Phase 2 mismatches
+  (`areas98` + `boot-menus`), each read in the listing:
+  - **`0x80A176D0` (runtime `0x809BA390`, big pile right init):** the texture-SRT frame is `lfs f1,0x50(r31)`
+    = `0x80B2B2E8` (`1.0`), not the block's first float (`16.0`) as in the left variant.
+  - **`0x800E6090` (`setScissorCursorX`):** the font's `+0x48` virtual gets `r4` = the current character; the
+    Rust's `call1` left `r4` = the entry `PrintContext*` (`0x...F5C4` landed in the font's cache). Now
+    `call2(..., holder, mode)`, and the cursor is re-read each pass as the listing does.
+  - **`0x801BA800` (`CompleteTransfer`):** the reported diff is a checker artifact: the body reads SI MMIO
+    (`0xCD006434`/`6438`), which the shadow serves as 0 (it is in neither `MMIO_READ_DELEGATE` nor
+    `MMIO_SNAPSHOT`), so the body saw no `COMERR` and took the success branch. Needs an `hle-os` listing.
+    Fixed while there: with no active channel the original returns the entry SISR word (`r31`); the Rust
+    did a second SISR read.
+  - `cargo check -j 4 -p native-hooks -p diff-test` passed.
+
 - **2026-12-27, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 16:** the five live World 1-1 lockstep
   mismatches from `bin-v26` `NSMBW_RUST_LOCKSTEP_REPLAY=1` (excluding `0x8026C210`, C3's), each read in `main.dol`:
   - **`0x8005B810`** (`stopBgmGoalDemo`, tail `b 0x8019BD20`) and the same call in `da_py_mng_stop_star_bgm`:
