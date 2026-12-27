@@ -314,7 +314,7 @@ pub unsafe fn select_door_state_807916c0(this: usize) {
         }
     } else {
         let mode = platform::call1(0x800F_D820, this as u32) as i32;
-        if ((mode - 2) as u32) < 3 {
+        if (mode.wrapping_sub(2) as u32) < 3 {
             vmethod1(this + 0x1AC, 0x18, (this + 0x1B8) as u32);
             call_f32_u32(
                 FANM_SET_FRAME,

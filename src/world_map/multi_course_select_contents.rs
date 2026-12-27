@@ -1115,8 +1115,8 @@ pub unsafe fn refresh_texture_banner_80630820(this: usize) {
     }
 }
 
-/// A-type destructor: releases `this` through `0x802B9280` when both
-/// `this` and `count` are non-zero, then returns `this`.
+/// A-type destructor: releases `this` through `0x802B9280` when
+/// `this` is non-null and the signed count is positive, then returns `this`.
 ///
 /// # Original
 /// - Ghidra: `FUN_8062fff0` at `0x8062FFF0` (64 bytes)
@@ -1125,13 +1125,13 @@ pub unsafe fn refresh_texture_banner_80630820(this: usize) {
 ///
 /// # Arguments
 /// * `this` - candidate object pointer.
-/// * `count` - release count; the call is skipped when it is `0`.
+/// * `count` - signed release count in r4.
 ///
 /// # Returns
 /// `this`, unchanged.
 ///
 /// # Side effects
-/// Calls `0x802B9280(this, count)` when `this != 0 && count > 0`.
+/// Calls `0x802B9280(this, count)` when `this != 0 && (count as i32) > 0`.
 ///
 /// # Safety
 /// `this` must be null or a live allocation owned by the `0x802B9280`
@@ -1141,7 +1141,7 @@ pub unsafe fn refresh_texture_banner_80630820(this: usize) {
 /// high - byte-identical to the twenty-one Wave 165 destructors after
 /// normalising the single `bl` displacement.
 pub unsafe fn release_buffer_if_nonzero_8062fff0(this: usize, count: u32) -> usize {
-    if this != 0 && count > 0 {
+    if this != 0 && (count as i32) > 0 {
         abi_call2!(0x802B_9280, this, count);
     }
     this

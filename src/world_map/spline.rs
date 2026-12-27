@@ -63,8 +63,8 @@ pub unsafe fn d_wm_spline_get_length_to(param_1: usize, param_2: usize) -> f64 {
     let mut sum = read_f32(R2_5E78_ZERO) as f64;
     let mut vector_offset = 0x0Cusize;
     let mut weight_offset = 0x14usize;
-    let mut remaining = count + 1;
-    if 1 < count + 2 {
+    let mut remaining = count.wrapping_add(1);
+    if count.wrapping_add(2) > 1 {
         loop {
             let vector = vectors + vector_offset;
             let matched = read_f32(vector) == read_f32(param_2)
@@ -87,7 +87,7 @@ pub unsafe fn d_wm_spline_get_length_to(param_1: usize, param_2: usize) -> f64 {
             }
         }
     }
-    if visited != count + 1 {
+    if visited != count.wrapping_add(1) {
         sum
     } else {
         read_f32(R2_5E74_NEG1) as f64
@@ -210,10 +210,11 @@ pub unsafe fn d_wm_spline_calc_current_point(mut value: f64, out: usize, track: 
     if count > 0 {
         loop {
             let duration = WmFloatCell::at(segments + RecDWmSplineCalcCurrentPointSegments::OFFSET_UNK_C + offset).value() as f64;
-            if value <= duration {
+            if !(value > duration) {
                 let base = segments + (segment as usize) * 0x14;
-                let points_count = platform::read_u32(base) as i32 - 1;
+                let points_count = (platform::read_u32(base) as i32).wrapping_sub(1);
                 let points = RecDWmSplineCalcCurrentPointBase::at(base).unk_8() as usize;
+                let mut offset = 0usize;
                 let mut point = 0u32;
                 let mut next = 0u32;
                 let mut left = points_count;
@@ -221,10 +222,10 @@ pub unsafe fn d_wm_spline_calc_current_point(mut value: f64, out: usize, track: 
                     loop {
                         point = next;
                         let limit = WmFloatCell::at(points + RecDWmSplineCalcCurrentPointPoints::OFFSET_UNK_0 + offset).value() as f64;
-                        if value <= limit {
+                        if !(value > limit) {
                             break;
                         }
-                        value -= limit;
+                        value = (value - limit) as f32 as f64;
                         offset += 4;
                         next = point + 1;
                         left -= 1;
@@ -237,13 +238,12 @@ pub unsafe fn d_wm_spline_calc_current_point(mut value: f64, out: usize, track: 
                 // The point index survives unless the inner loop exhausted its
                 // counter, in which case Ghidra's `uVar5 = 0` store wins.
                 let point_index = point;
-                let point_count = platform::read_u32(base) as i32;
                 let point_scale =
                     WmFloatCell::at(points + RecDWmSplineCalcCurrentPointPoints::OFFSET_UNK_0 + point_index as usize * 4).value() as f64;
                 let bias = read_f64(SDA2_5E70_DOUBLE);
                 let numerator = (unsigned_to_double(point_index) - bias) as f32
                     + (value / point_scale) as f32;
-                let denominator = (unsigned_to_double((point_count - 1) as u32) - bias) as f32;
+                let denominator = (unsigned_to_double(points_count as u32) - bias) as f32;
                 call_f64_u32_u32_u32(
                     FUN_80106620,
                     (numerator / denominator) as f64,
@@ -262,7 +262,7 @@ pub unsafe fn d_wm_spline_calc_current_point(mut value: f64, out: usize, track: 
             }
         }
     }
-    let last = segments + (count as usize).wrapping_sub(1) * 0x14;
+    let last = segments + count.wrapping_sub(1).wrapping_mul(0x14) as u32 as usize;
     call_f64_u32_u32_u32(
         FUN_80106620,
         platform::read_f32(SDA2_5E54_FLOAT) as f64,

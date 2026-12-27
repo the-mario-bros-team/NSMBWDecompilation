@@ -330,24 +330,28 @@ pub unsafe fn da_wm_sand_pillar_execute_state_move_up(this: usize) {
     let height = body.scale().y() + sand_pillar.unk_4f4();
     body.scale().set_y(height);
 
-    let message = this + 0x4B0;
-    let post = ptr_at(ptr_at(message) + 0x18);
-    if sand_pillar.unk_504() == 0 {
-        if lower < upper {
-            if height <= lower {
-                body.scale().set_y(lower);
-                abi_call2!(post, message, crate::platform::rel(0x8083_2A60u32));
-            }
-        } else if lower <= height {
-            body.scale().set_y(lower);
-            abi_call2!(post, message, crate::platform::rel(0x8083_2A60u32));
+    let state: u32 = if sand_pillar.unk_504() == 0 {
+        let reached = if lower >= upper {
+            height >= lower
+        } else {
+            height <= lower
+        };
+        if !reached {
+            return;
         }
+        0x8083_2A60
     } else if sand_pillar.unk_4f4() <= platform::read_f32(crate::platform::rel(0x807C_F584))
         && height <= lower
     {
-        body.scale().set_y(lower);
-        abi_call2!(post, message, crate::platform::rel(0x8083_2B20u32));
-    }
+        0x8083_2B20
+    } else {
+        return;
+    };
+
+    body.scale().set_y(lower);
+    let message = this + 0x4B0;
+    let post = ptr_at(ptr_at(message) + 0x18);
+    abi_call2!(post, message, crate::platform::rel(state));
 }
 
 /// Advances the height gauge with the full step/clamp state machine.
@@ -446,21 +450,16 @@ pub unsafe fn step_value_toward_target_80777f60(this: usize) {
     if value < target {
         value += sand_pillar.unk_500();
         sand_pillar.set_unk_4f4(value);
-        if value <= target {
-            return;
+        if value > target {
+            sand_pillar.set_unk_4f4(target);
         }
-        sand_pillar.set_unk_4f4(target);
-        return;
+    } else if value > target {
+        value -= sand_pillar.unk_500();
+        sand_pillar.set_unk_4f4(value);
+        if value < target {
+            sand_pillar.set_unk_4f4(target);
+        }
     }
-    if value <= target {
-        return;
-    }
-    value -= sand_pillar.unk_500();
-    sand_pillar.set_unk_4f4(value);
-    if target <= value {
-        return;
-    }
-    sand_pillar.set_unk_4f4(target);
 }
 
 /// Deleting destructor: releases the object through `0x802B9280` when asked.

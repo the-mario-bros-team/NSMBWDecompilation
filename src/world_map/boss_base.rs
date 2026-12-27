@@ -1140,9 +1140,8 @@ pub unsafe fn finish_koopa_spawn_80787bd0(this: usize) -> u32 {
     let src = boss_base.unk_420() as usize;
     let src_obj = WmBossBaseUnk420::at(src);
     boss_base.set_unk_428(record as u32);
-    if record != 0 {
-        // observed: the shipped body writes these three words even when the
-        // allocator returned 0 (a null-store fault on hardware); guarded here.
+    // 0x80787DFC rejoins before these stores, even for guest address zero.
+    if record != 0 || cfg!(feature = "guest-memory") {
         record_obj.set_unk_18((src + 0x26) as u32);
         let count = src_obj.unk_26() as i16 as i32 - 1;
         record_obj.set_unk_4(count as u32);

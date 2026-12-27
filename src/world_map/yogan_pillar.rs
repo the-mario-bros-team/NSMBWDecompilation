@@ -584,13 +584,13 @@ pub unsafe fn da_wm_yogan_pillar_execute_state_wait(this: usize) {
     if yogan_pillar.unk_515() != 0 {
         let target = platform::read_f32(crate::platform::rel(TBL_807CF984) + index * 4);
         let angle = yogan_pillar.unk_258();
-        if target <= angle {
-            yogan_pillar.set_unk_258(target);
-        } else {
+        if angle < target {
             let angular_speed = call_u32_f64(0x8010_2E00, yogan_pillar.unk_2b4());
             let step =
                 platform::read_f32(crate::platform::rel(TBL_807CF9CC) + index * 4) as f64 / angular_speed;
             yogan_pillar.set_unk_258(angle + step as f32);
+        } else {
+            yogan_pillar.set_unk_258(target);
         }
     }
 

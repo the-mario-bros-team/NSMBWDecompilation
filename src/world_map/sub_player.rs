@@ -550,22 +550,31 @@ pub unsafe fn da_wm_sub_player_get_player_order_angle(this: usize) -> i32 {
 /// No pointer is dereferenced; `this` may be anything.
 ///
 /// # Confidence
-/// medium - the table and the three offsets are literal, but modes above 3
-/// index past the table in the C and are mapped to `0` here.
+/// The three words are copied to r1+8 before the indexed load.
 pub unsafe fn da_wm_sub_player_get_player_order_table_index(this: usize, base: i32) -> i32 {
     let _ = this;
     let mode = call0_ret(0x8010_0940) as i32;
     if mode == 0 {
         return 0;
     }
-    let offsets = [crate::platform::rel(0x807C_F7E4), crate::platform::rel(0x807C_F7E8), crate::platform::rel(0x807C_F7EC)];
-    // unknown: the C indexes `local_18[mode - 1]` without a bound check.
-    let offset = if mode >= 1 && mode <= 3 {
-        platform::read_i32(offsets[mode as usize - 1])
+    let table = crate::platform::rel(0x807C_F7E4usize);
+    let offsets = crate::platform::GuestLocal::at_frame(
+        8,
+        [
+            platform::read_i32(table),
+            platform::read_i32(table + 4),
+            platform::read_i32(table + 8),
+        ],
+    );
+    let index = mode.wrapping_sub(1) as u32;
+    let offset = if index < 3 {
+        offsets[index as usize]
+    } else if cfg!(feature = "guest-memory") {
+        platform::read_i32(offsets.as_ptr() as usize + index.wrapping_mul(4) as usize)
     } else {
         0
     };
-    base + offset
+    base.wrapping_add(offset)
 }
 
 /// Tests whether two player numbers form one of the three swap pairs.
@@ -1703,7 +1712,7 @@ pub unsafe fn forward_to_build_proxy_position_8077f7e0(out: usize, actor: usize)
 /// high - the anchor call, the four branches and the reach reads are literal.
 pub unsafe fn build_offset_anchor_position_8077f830(out: usize, actor: usize) {
     let sub_player = DaWmSubPlayer::at(actor);
-    let mut anchor = crate::platform::GuestLocal::new( [0f32; 3]);
+    let mut anchor = crate::platform::GuestLocal::at_frame_unwritten(8, [0f32; 3]);
     abi_call3!(
         0x8010_0200,
         anchor.as_mut_ptr() as u32,
@@ -1714,10 +1723,14 @@ pub unsafe fn build_offset_anchor_position_8077f830(out: usize, actor: usize) {
     platform::write_f32(out + 4, anchor[1]);
     platform::write_f32(out + 8, anchor[2]);
 
+    let direction = sub_player.unk_200();
+    if !(2..=5).contains(&direction) {
+        return;
+    }
     let slot = sub_player.unk_294() as usize;
     let sub_member_294 = WmSubPlayerUnk294::at(slot);
     let reach = sub_member_294.unk_bc();
-    match sub_player.unk_200() {
+    match direction {
         2 => platform::write_f32(out + 8, anchor[2] + reach),
         3 => platform::write_f32(out + 8, anchor[2] - reach),
         4 => platform::write_f32(out, anchor[0] - reach),
@@ -2192,17 +2205,20 @@ pub unsafe fn select_sub_player_animation_807807e0(this: usize) {
         (sub_player.unk_200() as u32)
     ) as i32;
     let table = sub_player.unk_294() as usize;
-    let mut value = WmWordCell::at(table + Rec807807e0Table::OFFSET_UNK_298 + index as usize * 12).value();
+    let mut value = WmWordCell::at(
+        table + Rec807807e0Table::OFFSET_UNK_298 + index.wrapping_mul(12) as u32 as usize,
+    )
+    .value();
 
     if platform::call1(0x8010_0F70, index as u32) != 0 {
-        let mut first = crate::platform::GuestLocal::new( [0f32; 3]);
+        let mut first = crate::platform::GuestLocal::at_frame_unwritten(0x14, [0f32; 3]);
         abi_call3!(
             0x8010_0200,
             first.as_mut_ptr() as u32,
             manager,
             sub_player.unk_1f4()
         );
-        let mut second = crate::platform::GuestLocal::new( [0f32; 3]);
+        let mut second = crate::platform::GuestLocal::at_frame_unwritten(8, [0f32; 3]);
         abi_call3!(
             0x8010_0200,
             second.as_mut_ptr() as u32,
@@ -2228,8 +2244,12 @@ pub unsafe fn select_sub_player_animation_807807e0(this: usize) {
 
     let model = ptr_at(ptr_at(this + 0x1CC) + 4);
     let current = Rec807807e0Model::at(model).unk_154();
-    let height = WmFloatCell::at(table + Rec807807e0Table::OFFSET_UNK_29C + current as usize * 12).value();
-    if value != current || call_f32_1(BANM_GET_RATE, (model + 0x28) as u32) != height {
+    if value != current || {
+        let rate = call_f32_1(BANM_GET_RATE, (model + 0x28) as u32);
+        let table = sub_player.unk_294() as usize;
+        let offset = current.wrapping_mul(12) as usize;
+        rate != WmFloatCell::at(table + Rec807807e0Table::OFFSET_UNK_29C + offset).value()
+    } {
         call_f32_u32x3(
             crate::platform::rel(0x8077_E410),
             platform::read_f32(crate::platform::rel(0x807C_F698)),
@@ -2531,21 +2551,14 @@ pub unsafe fn start_arc_move_to_player_80780010(this: usize) {
     sub_player.set_unk_1d0((7) as i32);
 
     // observed: A and C are the same three manager loads emitted twice.
-    let mut first = crate::platform::GuestLocal::new( [
-        demo.unk_ac(),
-        demo.unk_b0(),
-        demo.unk_b4(),
-    ]);
-    let mut second = crate::platform::GuestLocal::new( [
-        body.pos().x(),
-        body.pos().y(),
-        body.pos().z(),
-    ]);
-    let mut third = crate::platform::GuestLocal::new( [
-        demo.unk_ac(),
-        demo.unk_b0(),
-        demo.unk_b4(),
-    ]);
+    let mut first =
+        crate::platform::GuestLocal::at_frame(0x2C, [demo.unk_ac(), demo.unk_b0(), demo.unk_b4()]);
+    let mut second = crate::platform::GuestLocal::at_frame(
+        0x20,
+        [body.pos().x(), body.pos().y(), body.pos().z()],
+    );
+    let mut third =
+        crate::platform::GuestLocal::at_frame(0x14, [demo.unk_ac(), demo.unk_b0(), demo.unk_b4()]);
 
     let scene = platform::read_u32(0x8042_A18C) as usize;
     let world_scene = SceneA18C::at(scene);
@@ -2560,7 +2573,7 @@ pub unsafe fn start_arc_move_to_player_80780010(this: usize) {
 
     // unknown: 0x80780BD0 / 0x807813F0 vector roles; the argument order is the
     // export's own (`&first`, `&second`, `&third`).
-    let mut out = crate::platform::GuestLocal::new( [0u32; 3]);
+    let mut out = crate::platform::GuestLocal::at_frame(8, [0u32; 3]);
     abi_call4!(
         crate::platform::rel(0x8078_0BD0),
         out.as_mut_ptr() as usize,
@@ -2568,10 +2581,12 @@ pub unsafe fn start_arc_move_to_player_80780010(this: usize) {
         first.as_mut_ptr() as usize,
         (demo.unk_102() as i16) as i32 as u32
     );
+    let second_ptr = second.as_mut_ptr() as usize;
+    let third_ptr = third.as_mut_ptr() as usize;
     crate::platform::in_frame(crate::platform::rel(0x8078_13F0u32), || fit_arc_through_three_points_807813f0(
         this,
-        second.as_mut_ptr() as usize,
-        third.as_mut_ptr() as usize,
+        second_ptr,
+        third_ptr,
         out.as_mut_ptr() as usize,
     ));
 
@@ -4098,13 +4113,9 @@ pub unsafe fn execute_sub_player_frame_8077dc80(this: usize) -> u32 {
         || abi_call1!(D_CS_SEQ_MNG_GET_CUT_NAME, controller) == 0x5E
         || abi_call1!(D_CS_SEQ_MNG_GET_CUT_NAME, controller) == 0x70
     {
-        // observed: the eight triplets at 0x807CF6C8 are { offset 0, index -1,
-        // handler }; with index < 0 the CodeWarrior thunk 0x802DCBFC reduces to
-        // `handler(this, state * 12)`, so the table is read directly.
-        let state = sub_player.unk_1d0();
-        let entry = crate::platform::rel(0x807C_F6C8) + state as usize * 12;
-        let handler = RecExecuteSubPlayerFrameEntry::at(entry).unk_8() as usize;
-        abi_call2!(handler, this, (state * 12) as u32);
+        let base = crate::platform::rel(0x807C_F6C8usize);
+        let offset = sub_player.unk_1d0().wrapping_mul(12) as u32;
+        interface_call2::<u32>(base, this as u32, offset, offset);
     }
 
     // observed: interface id at vtable slot +0x60 with three arguments.

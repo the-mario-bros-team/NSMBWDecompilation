@@ -1477,18 +1477,22 @@ pub unsafe fn d_world_select_check_island_move(this: usize, index: i32, directio
     let select = DWorldSelect::at(this);
     select.set_unk_2b4(direction as u8);
 
-    let step = if direction != 0 { index + 1 } else { index - 1 };
+    let step = if direction != 0 {
+        index.wrapping_add(1)
+    } else {
+        index.wrapping_sub(1)
+    };
     let mut current = d_world_select_wrap_island(this, step);
     select.set_unk_284(0);
 
     while WmByteCell::at(this + DWorldSelect::OFFSET_UNK_2A8 + current as usize).value() == 0 {
         let next = if direction != 0 {
-            current + 1
+            current.wrapping_add(1)
         } else {
-            current - 1
+            current.wrapping_sub(1)
         };
         current = d_world_select_wrap_island(this, next);
-        let steps = select.unk_284() + 1;
+        let steps = select.unk_284().wrapping_add(1);
         select.set_unk_284(steps);
     }
 
@@ -1497,7 +1501,7 @@ pub unsafe fn d_world_select_check_island_move(this: usize, index: i32, directio
     }
 
     select.set_unk_280(current);
-    let steps = select.unk_284() + 1;
+    let steps = select.unk_284().wrapping_add(1);
     select.set_unk_284(steps);
 
     let truncated = d_world_select_get_island_move_angle(this) as i32;
@@ -1654,12 +1658,12 @@ pub unsafe fn build_world_select_state_objects_807bd110() {
         // The three values built with the 2^52 magic number in the export are
         // plain `int` -> `float` conversions of 3500, 5300 and 5.
         platform::write_f32(crate::platform::rel(0x8082_0C20), 165.0);
-        platform::write_f32(crate::platform::rel(0x8082_0C24), 3500.0);
+        platform::write_f32(crate::platform::rel(0x8082_0C24), 5300.0);
         platform::write_f32(crate::platform::rel(0x8082_0C28), 100.0 * 1.2);
         platform::write_f32(crate::platform::rel(0x8082_0C2C), 100.0 * 0.9);
         platform::write_f32(crate::platform::rel(0x8082_0C30), 0.0);
         platform::write_f32(crate::platform::rel(0x8082_0C34), -73.0);
-        platform::write_f32(crate::platform::rel(0x8082_0C38), 5300.0);
+        platform::write_f32(crate::platform::rel(0x8082_0C38), 3500.0);
         platform::write_f32(crate::platform::rel(0x8082_0C3C), 190.0);
         platform::write_f32(crate::platform::rel(0x8082_0C40), 0.2);
         platform::write_f32(crate::platform::rel(0x8082_0C44), 1.6);

@@ -117,7 +117,9 @@ pub unsafe fn d_wcamera_ctor(this: usize) -> usize {
     camera.set_unk_4f8(crate::platform::rel(0x8082_1938));
     camera.set_unk_5ec(platform::read_f32(crate::platform::rel(0x807D_0AD0))); // 2400.0
 
-    // unknown: 0x802DC9A0 constructs a 12-element array of 4-byte elements;
+    camera.set_unk_6c0(0);
+    camera.set_unk_6c4(0);
+    // 0x802DC9A0 constructs four 12-byte elements.
     // the callbacks are 0x80601E60 and 0x80601CD0, as in d_stock_item_c.
     abi_call5!(
         CONSTRUCT_ARRAY,
@@ -127,8 +129,6 @@ pub unsafe fn d_wcamera_ctor(this: usize) -> usize {
         0xC,
         4
     );
-    camera.set_unk_6c0(0);
-    camera.set_unk_6c4(0);
     camera.set_unk_740(-1);
     camera.set_unk_3ec(platform::read_f32(crate::platform::rel(0x807D_0AD4))); // -100000.0
     camera.set_unk_3f0(platform::read_f32(crate::platform::rel(0x807D_0AD8))); // 100000.0
