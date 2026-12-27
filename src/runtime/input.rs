@@ -19460,7 +19460,10 @@ pub unsafe fn gki_create_pool(_arg0: u32, _arg1: u32, flag: u32, buffer: usize) 
                         platform::write_u16(GKI_POOL_EXCLUDE, mask & !bit);
                     }
                 }
-                platform::write_u8(GKI_POOL_ORDER_COUNT, (order_count + 1) as u8);
+                platform::write_u8(
+                    GKI_POOL_ORDER_COUNT,
+                    platform::read_u8(GKI_POOL_ORDER_COUNT).wrapping_add(1),
+                );
                 result = index as u32;
             }
         }
@@ -25245,10 +25248,17 @@ pub unsafe fn iusb_open_lib() -> u32 {
             platform::write_u32(SDA_IUSB_ARENA_START, start);
             let size = call0_ret(IOS_ARENA_SIZE);
             platform::write_u32(SDA_IUSB_ARENA_SIZE, size);
+            platform::call4(
+                IUSB_TRACE,
+                IUSB_MESSAGES + 0x3c,
+                0x80,
+                platform::read_u32(SDA_IUSB_ARENA_START),
+                size,
+            );
             if platform::read_u32(SDA_IUSB_ARENA_SIZE)
                 < platform::read_u32(SDA_IUSB_ARENA_START).wrapping_add(IUSB_HEAP_BYTES)
             {
-                // observed: "Not enough IPC arena" (trace only).
+                platform::call1(IUSB_ERROR, IUSB_MESSAGES + 0x5c);
                 result = 0xFFFF_FFEA;
                 crate::platform::call1(0x801B_1180, token);
                 return result;
@@ -25267,11 +25277,15 @@ pub unsafe fn iusb_open_lib() -> u32 {
         ) as i32;
         platform::write_i32(IUSB_HEAP, heap);
         if heap < 0 {
-            // observed: "Not enough heaps" (trace only).
+            platform::call1(IUSB_ERROR, IUSB_MESSAGES + 0x74);
             result = 0xFFFF_FFEA;
         }
     } else {
-        // observed: "Library is already initialized." (trace only).
+        platform::call2(
+            IUSB_TRACE,
+            IUSB_MESSAGES + 0xc,
+            platform::read_u32(IUSB_HEAP),
+        );
     }
 
     crate::platform::call1(0x801B_1180, token);
@@ -25781,23 +25795,34 @@ pub unsafe fn ctrl_msg_int(
     callback: u32,
     callback_argument: u32,
     async_flag: u32,
-) {
-    let heap = platform::read_u32(IUSB_HEAP);
-    let mut result;
+) -> u32 {
+    let result;
+    let allocate = |size: u32| {
+        let ptr = platform::call3(IOS_ALLOC_ALIGNED, platform::read_u32(IUSB_HEAP), size, 0x20);
+        if ptr == 0 {
+            platform::call4(
+                IUSB_ERROR,
+                IUSB_MESSAGES + 0x154,
+                platform::read_u32(IUSB_HEAP),
+                size,
+                ptr,
+            );
+        }
+        ptr as usize
+    };
 
     if (buffer == 0 && length != 0) || (buffer & 0x1F) != 0 {
-        // observed: "ctrlmsg: bad data buffer" (trace only).
-        result = 0xFFFF_FFFC_u32;
-        return;
+        platform::call1(IUSB_ERROR, IUSB_MESSAGES + 0x48c);
+        return 0xFFFF_FFFC;
     }
 
-    let context = platform::call3(IOS_ALLOC_ALIGNED, heap, 0xE0, 0x20) as usize;
-    let request_type_block = platform::call3(IOS_ALLOC_ALIGNED, heap, 0x20, 0x20) as usize;
-    let request_block = platform::call3(IOS_ALLOC_ALIGNED, heap, 0x20, 0x20) as usize;
-    let unused_block = platform::call3(IOS_ALLOC_ALIGNED, heap, 0x20, 0x20) as usize;
-    let value_block = platform::call3(IOS_ALLOC_ALIGNED, heap, 0x20, 0x20) as usize;
-    let index_block = platform::call3(IOS_ALLOC_ALIGNED, heap, 0x20, 0x20) as usize;
-    let length_block = platform::call3(IOS_ALLOC_ALIGNED, heap, 0x20, 0x20) as usize;
+    let context = allocate(0xE0);
+    let request_type_block = allocate(0x20);
+    let request_block = allocate(0x20);
+    let unused_block = allocate(0x20);
+    let value_block = allocate(0x20);
+    let index_block = allocate(0x20);
+    let length_block = allocate(0x20);
 
     if request_type_block == 0
         || request_block == 0
@@ -25807,7 +25832,7 @@ pub unsafe fn ctrl_msg_int(
         || length_block == 0
         || context == 0
     {
-        // observed: "Ctrl Msg: Not enough memory" (trace only).
+        platform::call1(IUSB_ERROR, IUSB_MESSAGES + 0x4a8);
         result = 0xFFFF_FFEA_u32;
     } else {
         platform::write_u8(request_type_block, request_type as u8);
@@ -25843,15 +25868,20 @@ pub unsafe fn ctrl_msg_int(
         if async_flag == 0 {
             result = platform::call5(IOS_IOCTL, fd, 0, 6, 1, context as u32);
         } else {
-            let record = platform::call3(IOS_ALLOC_ALIGNED, heap, 0x80, 0x20) as usize;
+            let record = allocate(0x80);
             if record == 0 {
-                // observed: "CtrlMsgInt: async - Not enough memory"
-                // (trace only).
+                platform::call1(IUSB_ERROR, IUSB_MESSAGES + 0x4c8);
                 result = 0xFFFF_FFEA_u32;
             } else {
                 platform::call3(MEMSET, record as u32, 0, 0x80);
                 platform::write_u32(record, callback);
                 IosUsbRecord801eec10::at(record).set_unk_8(callback_argument);
+                platform::call3(
+                    IUSB_TRACE,
+                    IUSB_MESSAGES + 0x4f0,
+                    callback,
+                    callback_argument,
+                );
                 IosUsbRecord801eec10::at(record).set_unk_34(7);
                 IosUsbRecord801eec10::at(record).set_unk_14(request_type_block as u32);
                 IosUsbRecord801eec10::at(record).set_unk_18(request_block as u32);
@@ -25872,9 +25902,9 @@ pub unsafe fn ctrl_msg_int(
                     IOS_USB_COMPLETION,
                     record as u32,
                 );
-                // observed: "Ctrl Msg async returned: %d" (trace only).
+                platform::call2(IUSB_TRACE, IUSB_MESSAGES + 0x514, result);
                 if (result as i32) >= 0 {
-                    return;
+                    return result;
                 }
                 iusb_free(record);
             }
@@ -25888,6 +25918,7 @@ pub unsafe fn ctrl_msg_int(
     iusb_free(length_block);
     iusb_free(unused_block);
     iusb_free(context);
+    result
 }
 
 /// Forwards a nine-argument control transfer with the asynchronous flag set.
@@ -25928,8 +25959,14 @@ pub unsafe fn iusb_write_ctrl_msg_async(
     buffer: u32,
     callback: u32,
     callback_argument: u32,
-) {
-    platform::in_frame(0x801E_F8B0, || ctrl_msg_int(
+) -> u32 {
+    platform::call2(DC_FLUSH_RANGE, buffer, length);
+    let args = crate::platform::GuestLocal::at_frame(8, [callback_argument, 1u32]);
+    let _ = args.as_ptr();
+    crate::platform::guest_fn!(
+        0x801E_F8B0usize,
+        fn(u32, u32, u32, u32, u32, u32, u32, u32) -> u32
+    )(
         fd,
         request_type,
         request,
@@ -25938,9 +25975,7 @@ pub unsafe fn iusb_write_ctrl_msg_async(
         length,
         buffer,
         callback,
-        callback_argument,
-        1,
-    ));
+    )
 }
 
 /// `0x803A1AC8`: the base of the four `0x578`-byte KPAD channel records this
