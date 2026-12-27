@@ -114,9 +114,15 @@ fn report(store: &Store, probe: impl FnOnce(&Store, &Version) -> Result<Value, S
             "native_mode": null,
         })
     });
+    let hybrid_passed =
+        launch_problem.is_none() && disc["passed"] == true && runtime["passed"] == true;
     json!({
         "schema_version": 1,
-        "passed": launch_problem.is_none() && disc["passed"] == true && runtime["passed"] == true,
+        "passed": hybrid_passed,
+        "targets": {
+            "hybrid_port": { "passed": hybrid_passed, "executable": store.game_exe().display().to_string() },
+            "native_engine": crate::native_target::readiness(&store.native_exe()),
+        },
         "version": { "id": version.id, "title": version.title, "playable": version.playable },
         "catalog_error": catalog_error,
         "launch_problem": launch_problem,
@@ -248,6 +254,12 @@ mod tests {
         assert_eq!(report["renderer"]["passed"], true);
         assert_eq!(report["saves"]["status"], "empty");
         assert_eq!(report["native_mode"]["presentation_fps"], 60);
+        assert_eq!(report["targets"]["hybrid_port"]["passed"], false);
+        assert_eq!(
+            report["targets"]["native_engine"]["mode"],
+            "zero_wii_ram_native_engine"
+        );
+        assert_eq!(report["targets"]["native_engine"]["passed"], false);
         assert_eq!(
             std::fs::read_to_string(&state).unwrap(),
             "selected='second'\n"

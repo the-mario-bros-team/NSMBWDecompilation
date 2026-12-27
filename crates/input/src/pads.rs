@@ -331,5 +331,16 @@ mod tests {
         for i in [0, 2, 3] {
             assert_eq!(updated[i], original[i]);
         }
+        let queued = VirtualPad::new();
+        inputs.poll();
+        assert_eq!(pad_ids(&inputs), updated, "a fifth controller cannot evict a player");
+        drop(virtual_pads[2].take());
+        let frame = inputs.poll();
+        assert_eq!(frame[2].buttons, 0);
+        let after = pad_ids(&inputs);
+        assert_eq!(after[2], Some(queued.0.0));
+        for i in [0, 1, 3] {
+            assert_eq!(after[i], updated[i]);
+        }
     }
 }

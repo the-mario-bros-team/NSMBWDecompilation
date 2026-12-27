@@ -12,6 +12,9 @@ const BUDGET: Duration = Duration::from_micros(16_700);
 
 use crate::{emu::BenchmarkGame, perf::BenchmarkSamples};
 
+mod compare;
+pub(crate) use compare::run as compare_reports;
+
 #[derive(Default)]
 pub(crate) struct Assertions {
     pub min_fps: Option<f64>,
@@ -90,6 +93,8 @@ impl Run {
             "audio_dropouts": self.game.audio_dropouts,
             "native_bodies_run": self.game.native_bodies_run,
             "native_bodies_scope": "direct_and_committed_accounted_game_bodies",
+            "ppc_instructions": self.game.ppc_instructions,
+            "ppc_instructions_scope": "port_guest_step_counter",
             "fpu_off_skips": self.game.fpu_off_skips,
         })
     }
@@ -246,6 +251,7 @@ mod tests {
         run.game.audio_output_active = true;
         run.game.audio_dropouts = 2;
         run.game.native_bodies_run = 300;
+        run.game.ppc_instructions = 10_200;
         run.game.fpu_off_skips = 3;
         let result = run.report(None);
         assert_eq!(result["mode"], "windowed");
@@ -257,6 +263,8 @@ mod tests {
         assert_eq!(result["audio_output_active"], true);
         assert_eq!(result["audio_dropouts"], 2);
         assert_eq!(result["native_bodies_run"], 300);
+        assert_eq!(result["ppc_instructions"], 10_200);
+        assert_eq!(result["ppc_instructions_scope"], "port_guest_step_counter");
         assert_eq!(result["fpu_off_skips"], 3);
     }
 

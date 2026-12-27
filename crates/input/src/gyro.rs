@@ -107,4 +107,32 @@ mod tests {
         assert_eq!(g.update(510.0, 1280.0, ms(10)).tilt, 0.0);
         assert_eq!(g.update(515.0, 1280.0, ms(17)).tilt, 1.0);
     }
+
+    #[test]
+    fn a_small_window_still_requires_four_pixels_of_motion() {
+        let mut motion = Gyro::default();
+        motion.update(0.0, 100.0, Duration::ZERO);
+        assert_eq!(motion.update(3.0, 100.0, ms(17)), Motion::default());
+        assert_eq!(motion.update(7.0, 100.0, ms(34)).tilt, 1.0);
+    }
+
+    #[test]
+    fn reversal_at_the_deadline_is_a_tilt_instead_of_a_shake() {
+        let mut motion = Gyro::default();
+        motion.update(0.0, 100.0, Duration::ZERO);
+        motion.update(5.0, 100.0, ms(17));
+        assert_eq!(
+            motion.update(0.0, 100.0, ms(17) + SHAKE_WITHIN),
+            Motion { tilt: -1.0, shake: false },
+        );
+    }
+
+    #[test]
+    fn resetting_the_pointer_forgets_the_active_tilt_and_swing() {
+        let mut motion = Gyro::default();
+        motion.update(0.0, 100.0, Duration::ZERO);
+        assert_eq!(motion.update(5.0, 100.0, ms(17)).tilt, 1.0);
+        motion.reset();
+        assert_eq!(motion.update(0.0, 100.0, ms(20)), Motion::default());
+    }
 }

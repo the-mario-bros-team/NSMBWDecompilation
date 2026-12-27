@@ -150,4 +150,63 @@ mod tests {
         let f = fast.update(a, Duration::from_secs_f32(FIELD)).tilt;
         assert!((s - f).abs() < 1e-3, "{s} {f}");
     }
+
+    #[test]
+    fn tilt_dead_zone_is_symmetric() {
+        for degrees in [-3.9, 3.9] {
+            let motion = PadMotion::default().update(turned(degrees, 0.0), Duration::ZERO);
+            assert_eq!(motion, Motion::default());
+        }
+    }
+
+    #[test]
+    fn a_turn_just_outside_the_dead_zone_preserves_its_direction() {
+        for degrees in [-4.1, 4.1] {
+            let motion = PadMotion::default().update(turned(degrees, 0.0), Duration::ZERO);
+            assert_eq!(motion.tilt.signum(), degrees.signum());
+            assert!(motion.tilt.abs() > 0.0 && motion.tilt.abs() < 0.01);
+        }
+    }
+
+    #[test]
+    fn full_tilt_clamps_in_both_directions() {
+        for degrees in [-65.0, 65.0] {
+            let motion = PadMotion::default().update(turned(degrees, 0.0), Duration::ZERO);
+            assert_eq!(motion.tilt, degrees.signum());
+            assert!(!motion.shake);
+        }
+    }
+
+    #[test]
+    fn the_exact_shake_threshold_does_not_trigger() {
+        let mut motion = PadMotion::default();
+        motion.update([0.0, G, 0.0], Duration::ZERO);
+        assert!(!motion.update([SHAKE, G, 0.0], Duration::ZERO).shake);
+        assert!(motion.update([SHAKE + 0.1, G, 0.0], Duration::ZERO).shake);
+    }
+
+    #[test]
+    fn a_shake_expires_at_its_deadline() {
+        let mut motion = PadMotion::default();
+        motion.update([0.0, G, 0.0], Duration::ZERO);
+        assert!(motion.update([SHAKE + 1.0, G, 0.0], Duration::ZERO).shake);
+        assert!(motion.update([0.0, G, 0.0], SHAKE_HOLD - ms(1)).shake);
+        assert!(!motion.update([0.0, G, 0.0], SHAKE_HOLD).shake);
+    }
+
+    #[test]
+    fn reconnect_discards_the_previous_sensor_history() {
+        let mut motion = PadMotion::default();
+        assert_eq!(motion.update(turned(40.0, 0.0), Duration::ZERO).tilt, 1.0);
+        assert!(motion.update([20.0, G, 0.0], Duration::ZERO).shake);
+        motion.reset();
+        assert_eq!(motion.update([0.0, G, 0.0], ms(1)), Motion::default());
+    }
+
+    #[test]
+    fn a_backward_clock_sample_does_not_reverse_gravity_following() {
+        let mut motion = PadMotion::default();
+        motion.update([0.0, G, 0.0], ms(30));
+        assert_eq!(motion.update(turned(26.0, 0.0), ms(20)), Motion::default());
+    }
 }

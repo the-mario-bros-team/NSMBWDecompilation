@@ -219,4 +219,89 @@ mod tests {
         a.store(false, Ordering::Relaxed);
         assert_eq!(s.place(b"a"), Some(0));
     }
+
+    fn attach(slots: &mut Slots, path: &[u8]) -> (usize, Arc<AtomicBool>) {
+        let player = slots.place(path).unwrap();
+        let alive = Arc::new(AtomicBool::new(true));
+        slots.taken[player] = Some((path.to_vec(), alive.clone()));
+        (player, alive)
+    }
+
+    #[test]
+    fn two_hot_unplugs_refill_the_earliest_slots_without_shifting_the_rest() {
+        let mut slots = Slots::default();
+        let initial = [b"a", b"b", b"c", b"d"].map(|path| attach(&mut slots, path));
+        initial[2].1.store(false, Ordering::Relaxed);
+        initial[0].1.store(false, Ordering::Relaxed);
+        assert_eq!(attach(&mut slots, b"e").0, 0);
+        assert_eq!(attach(&mut slots, b"a").0, 2);
+        assert_eq!(slots.taken[1].as_ref().unwrap().0, b"b");
+        assert_eq!(slots.taken[3].as_ref().unwrap().0, b"d");
+        assert_eq!(slots.place(b"fifth"), None);
+    }
+
+    #[test]
+    fn an_already_open_remote_does_not_take_a_vacant_slot() {
+        let mut slots = Slots::default();
+        let (_, first) = attach(&mut slots, b"first");
+        assert_eq!(attach(&mut slots, b"second").0, 1);
+        first.store(false, Ordering::Relaxed);
+        assert_eq!(slots.place(b"second"), None);
+        assert_eq!(attach(&mut slots, b"replacement").0, 0);
+    }
+
+    #[test]
+    fn repeated_disconnects_release_all_four_slots() {
+        let mut slots = Slots::default();
+        for _ in 0..16 {
+            let handles = std::array::from_fn::<_, REMOTES, _>(|player| {
+                let (slot, alive) = attach(&mut slots, &[player as u8]);
+                assert_eq!(slot, player);
+                alive
+            });
+            assert_eq!(slots.place(b"fifth"), None);
+            for alive in handles {
+                alive.store(false, Ordering::Relaxed);
+            }
+        }
+        assert_eq!(slots.place(b"fifth"), Some(0));
+    }
+
+    fn relay(packets: &[&[u8]]) -> Vec<Vec<u8>> {
+        let (to, _writes) = mpsc::channel();
+        let (device, from) = mpsc::channel();
+        for packet in packets {
+            device.send(packet.to_vec()).unwrap();
+        }
+        drop(device);
+        let mut remote = Remote { to, from, alive: Arc::new(AtomicBool::new(false)) };
+        let received = std::iter::from_fn(|| remote.recv()).collect();
+        assert!(!remote.alive());
+        assert!(remote.recv().is_none());
+        received
+    }
+
+    #[test]
+    fn sideways_acceleration_reaches_the_guest_without_host_clamping() {
+        let packets: [&[u8]; 2] = [&[0x31, 0, 8, 0, 255, 127], &[0x31, 0, 8, 255, 0, 128]];
+        assert_eq!(relay(&packets), packets.map(<[u8]>::to_vec));
+    }
+
+    #[test]
+    fn nunchuk_motion_and_button_samples_keep_order_and_extension_bytes() {
+        let packets: [&[u8]; 2] = [
+            &[0x32, 0x00, 0x08, 0x80, 0x81, 0x85, 0x86, 0x99, 0xfd, 0xff, 0xff],
+            &[0x32, 0x00, 0x08, 0x80, 0x81, 0x00, 0xff, 0x99, 0x03, 0xff, 0xff],
+        ];
+        assert_eq!(relay(&packets), packets.map(<[u8]>::to_vec));
+    }
+
+    #[test]
+    fn classic_extension_bytes_and_core_motion_reports_remain_distinct() {
+        let packets: [&[u8]; 2] = [
+            &[0x32, 0x10, 0x00, 0x61, 0x63, 0x97, 0x42, 0xeb, 0xbd, 0xff, 0xff],
+            &[0x31, 0x10, 0x00, 0xff, 0x00, 0x80],
+        ];
+        assert_eq!(relay(&packets), packets.map(<[u8]>::to_vec));
+    }
 }

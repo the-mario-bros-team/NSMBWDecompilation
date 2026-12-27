@@ -51,12 +51,14 @@ const USAGE: &str = "usage: nsmbw-port [--check | --boot [--steps <n>]] [--game 
        nsmbw-port --replay <log.dff> [--frame <n>] [--scale <n>] [--renderer <r>] [--screenshot <png>] [--compare <png>] [--min-psnr <dB>]
 nsmbw-port --check-parity <reference.log> <reference.wav> <candidate.log> <candidate.wav>
 nsmbw-port --check-parity-dir <suite-dir> [--json]
+nsmbw-port --bench-compare <baseline.json> <candidate.json>
 nsmbw-port --phase4-native-check [--json] <disc-dir|layout.arc|file.brlyt|file.brlan> [...] [--save <path>]
   (no mode)          run the game in a window (display settings from settings.toml; F1 lists the hotkeys)
   --replay <log.dff> play a Dolphin FIFO log headless, capture a frame (default the last), compare by PSNR (default 30 dB)
   --check-parity     compare completed headless --hash-efb / --wav captures; the candidate must report native AX blocks
   --check-parity-dir compare each scene subfolder's reference.log, reference.wav, candidate.log and candidate.wav
                      and write a TOML report to stdout
+  --bench-compare   write benchmark deltas as JSON, exit 1 for a regression or missing timing
   --phase4-native-check  audit native assets in an extracted disc or individual layout files
                        --json adds per-asset SHA-256 fingerprints and integrity results
   --check            validate the extracted game folder and exit
@@ -1194,6 +1196,9 @@ fn runtime_diagnostics(mut raw_args: impl Iterator<Item = std::ffi::OsString>) -
 fn main() -> ExitCode {
     let mut raw_args = std::env::args_os().skip(1);
     let command = raw_args.next();
+    if command.as_deref().is_some_and(|arg| arg == "--bench-compare") {
+        return bench::compare_reports(raw_args);
+    }
     if command.as_deref().is_some_and(|arg| arg == "--runtime-diagnostics") {
         return runtime_diagnostics(raw_args);
     }

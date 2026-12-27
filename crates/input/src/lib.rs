@@ -597,6 +597,73 @@ mod tests {
     }
 
     #[test]
+    fn scripted_input_replays_the_same_four_player_frames() {
+        fn replay() -> Vec<[Input; PLAYERS]> {
+            let mut input = Inputs::without_pads();
+            for player in 0..PLAYERS {
+                input.connect_pad(player);
+            }
+            let script = [
+                (KeyCode::ArrowRight, true),
+                (KeyCode::KeyX, true),
+                (KeyCode::KeyC, true),
+                (KeyCode::KeyX, false),
+                (KeyCode::KeyQ, true),
+                (KeyCode::KeyC, false),
+                (KeyCode::ArrowRight, false),
+                (KeyCode::KeyQ, false),
+            ];
+            script.into_iter().enumerate().map(|(field, (key, down))| {
+                assert!(input.key(key, down));
+                input.poll_at(Duration::from_millis(field as u64 * 17))
+            }).collect()
+        }
+
+        let trace = replay();
+        assert_eq!(trace, replay());
+        assert_eq!(trace[1][0].buttons, button::DOWN | button::TWO);
+        assert!(trace[2][0].shake);
+        assert_eq!(trace[4][0].tilt, -1.0);
+        assert!(!trace[5][0].shake);
+        assert_eq!(trace[7][0].buttons, 0);
+        for frame in trace {
+            assert!(frame.iter().all(|remote| remote.connected));
+            assert!(frame[1..].iter().all(|remote| {
+                remote.buttons == 0 && remote.tilt == 0.0 && !remote.shake
+            }));
+        }
+    }
+
+    #[test]
+    fn opposing_sideways_tilts_cancel_in_either_key_order() {
+        for keys in [[KeyCode::KeyQ, KeyCode::KeyE], [KeyCode::KeyE, KeyCode::KeyQ]] {
+            let mut input = Inputs::without_pads();
+            for key in keys {
+                assert!(input.key(key, true));
+            }
+            assert_eq!(input.poll_at(Duration::ZERO)[0].tilt, 0.0);
+        }
+    }
+
+    #[test]
+    fn reconnect_resets_the_reassigned_players_motion_and_rumble_only() {
+        let mut input = Inputs::without_pads();
+        for player in 0..PLAYERS {
+            input.connect_pad(player);
+            input.rumble(player, true);
+            assert_eq!(input.pad_motion[player].update([-10.0, 0.0, 0.0], Duration::ZERO).tilt, 1.0);
+        }
+        input.connect_pad(2);
+        assert_eq!(input.rumbling, [true, true, false, true]);
+        for (player, motion) in input.pad_motion.iter_mut().enumerate() {
+            assert_eq!(
+                motion.update([0.0, 10.0, 0.0], Duration::ZERO).tilt,
+                if player == 2 { 0.0 } else { 1.0 },
+            );
+        }
+    }
+
+    #[test]
     fn hotkeys_are_not_the_remote() {
         let mut i = Inputs::without_pads();
         assert!(i.key(KeyCode::Backquote, true), "Fast Forward is a control");

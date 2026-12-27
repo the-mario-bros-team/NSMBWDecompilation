@@ -26,6 +26,8 @@ pub struct State {
     pub skip_launcher: bool,
     /// The game program, relative to the root; empty = `nsmbw-port.exe`.
     pub game_exe: String,
+    /// The standalone executable, or the engine next to the ordinary port.
+    pub native_exe: String,
     /// A release found while the launcher was skipped: it shows itself once.
     pub update_pending: String,
     /// The newest release the player has been shown.
@@ -48,6 +50,7 @@ impl Store {
             state.selected = text("selected");
             state.skip_launcher = t.get("skip_launcher").and_then(toml::Value::as_bool).unwrap_or(false);
             state.game_exe = text("game_exe");
+            state.native_exe = text("native_exe");
             state.update_pending = text("update_pending");
             state.update_told = text("update_told");
             if let Some(options) = t.get("options").and_then(toml::Value::as_table) {
@@ -72,6 +75,8 @@ impl Store {
              skip_launcher = {}\n\
              # game_exe: the game program, when it is not nsmbw-port.exe in this folder.\n\
              game_exe = {}\n\
+             # native_exe: defaults to native-nsmbw.exe next to the game program.\n\
+             native_exe = {}\n\
              # Kept by the launcher: a release found while it was skipped, and the\n\
              # newest release it has shown.\n\
              update_pending = {}\nupdate_told = {}\n\n\
@@ -81,6 +86,7 @@ impl Store {
             quote(&s.selected),
             s.skip_launcher,
             quote(&s.game_exe),
+            quote(&s.native_exe),
             quote(&s.update_pending),
             quote(&s.update_told)
         );
@@ -97,11 +103,23 @@ impl Store {
     /// `NSMBW_FORCE_COMPAT` set), its compat build in the `compat` folder
     /// next to it (`crate::cpu`).
     pub fn game_exe(&self) -> PathBuf {
-        let name = if self.state.game_exe.is_empty() { DEFAULT_EXE } else { &self.state.game_exe };
-        let exe = self.root.join(name);
+        let exe = self.port_exe();
         match (crate::cpu::wants_compat(), exe.parent(), exe.file_name()) {
             (true, Some(dir), Some(file)) => dir.join(crate::cpu::COMPAT_DIR).join(file),
             _ => exe,
+        }
+    }
+
+    fn port_exe(&self) -> PathBuf {
+        let name = if self.state.game_exe.is_empty() { DEFAULT_EXE } else { &self.state.game_exe };
+        self.root.join(name)
+    }
+
+    pub fn native_exe(&self) -> PathBuf {
+        if self.state.native_exe.is_empty() {
+            self.port_exe().with_file_name("native-nsmbw.exe")
+        } else {
+            self.root.join(&self.state.native_exe)
         }
     }
 
@@ -302,12 +320,23 @@ mod tests {
         let root = temp("state");
         let mut store = Store::load(root.clone());
         assert_eq!(store.state, State::default());
-        store.state = State { selected: "newer".into(), skip_launcher: true, game_exe: r"bin\port.exe".into(), update_pending: "0.2.0".into(), update_told: "0.1.5".into(), options: BTreeMap::from([("nsmbw".to_string(), vec!["--no-audio".to_string(), "--fps".into(), "120".into()])]) };
+        store.state = State { selected: "newer".into(), skip_launcher: true, game_exe: r"bin\port.exe".into(), native_exe: r"engine\native.exe".into(), update_pending: "0.2.0".into(), update_told: "0.1.5".into(), options: BTreeMap::from([("nsmbw".to_string(), vec!["--no-audio".to_string(), "--fps".into(), "120".into()])]) };
         store.save();
         let again = Store::load(root.clone());
         assert_eq!(again.state, store.state);
         assert_eq!(again.game_exe(), root.join(r"bin\port.exe"));
+        assert_eq!(again.native_exe(), root.join(r"engine\native.exe"));
         std::fs::remove_dir_all(&root).unwrap();
+    }
+
+    #[test]
+    fn unconfigured_native_target_follows_the_port_installation() {
+        let root = temp("native-target-location");
+        let mut store = Store::load(root.clone());
+        assert_eq!(store.native_exe(), root.join("native-nsmbw.exe"));
+        store.state.game_exe = "bin/port.exe".into();
+        assert_eq!(store.native_exe(), root.join("bin").join("native-nsmbw.exe"));
+        std::fs::remove_dir(&root).unwrap();
     }
 
     #[test]

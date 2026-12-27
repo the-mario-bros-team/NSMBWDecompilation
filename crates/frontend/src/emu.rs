@@ -272,6 +272,7 @@ pub(crate) struct BenchmarkGame {
     pub audio_playback_observed: bool,
     pub audio_dropouts: u64,
     pub native_bodies_run: u64,
+    pub ppc_instructions: u64,
     pub fpu_off_skips: u64,
 }
 
@@ -831,6 +832,7 @@ fn run(
         let on = sys.enable_p1_character();
         println!("player 1's character pick: {}", if on { "on" } else { "not applied (main.dol is not the one it is for)" });
     }
+    let initial_guest_steps = sys.steps;
     let last_field = stop_after.map(|n| index + n);
     let checkpoint_field = if stop_on_save_state {
         match save_states.as_slice() {
@@ -1343,6 +1345,7 @@ fn run(
         bench.audio_playback_observed = played;
         bench.audio_dropouts = totals.audio_dropouts;
         bench.native_bodies_run = sys.call_counts().0 + sys.native_game_report().0;
+        bench.ppc_instructions = sys.steps.saturating_sub(initial_guest_steps);
     }
     if let Some((stats, counts)) = sys.hw.borrow_mut().ios.stop_passthrough() {
         let counts: Vec<String> = counts.iter().map(|(op, n)| format!("{op:#06x} x{n}")).collect();
