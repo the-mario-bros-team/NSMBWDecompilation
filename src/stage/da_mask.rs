@@ -1098,7 +1098,7 @@ pub unsafe fn da_mask_calc_player_dark_mask(actor: usize, pose: usize, out_x: us
             } else {
                 w102_call_f64_0(W108_FUN_800CD360)
             };
-            mask.set_unk_3bc((mask.unk_3bc() as f64 * factor) as f32);
+            mask.set_unk_3bc(platform::fmuls(mask.unk_3bc() as f64, factor));
             let count = mask.unk_3c8() - 1;
             crate::game::layouts::RecDaMaskCalcPlayerDarkMaskActor::at(actor as usize).set_unk_3c8( count as u32);
             if count == 0 {
@@ -1108,7 +1108,9 @@ pub unsafe fn da_mask_calc_player_dark_mask(actor: usize, pose: usize, out_x: us
     } else {
         let speed = DBaseActor::at(player as usize).forward_speed().abs() as f64;
         let limit = read_f32(platform::call1(W108_FUN_80057650, player as u32) as usize) as f64;
-        if speed <= limit {
+        // observed: `fcmpo f0,f31` / `bc 4,0`: only `limit < speed` takes the
+        // reset arm, so a NaN takes the countdown arm.
+        if !(limit < speed) {
             if mask.unk_3cc() > 0 {
                 let count = mask.unk_3cc() - 1;
                 crate::game::layouts::RecDaMaskCalcPlayerDarkMaskActor::at(actor as usize).set_unk_3cc( count as u32);
@@ -1118,10 +1120,10 @@ pub unsafe fn da_mask_calc_player_dark_mask(actor: usize, pose: usize, out_x: us
             } else {
                 w102_call_f64_0(W108_FUN_800CD370)
             };
-            mask.set_unk_3bc((mask.unk_3bc() as f64 * factor) as f32);
+            mask.set_unk_3bc(platform::fmuls(mask.unk_3bc() as f64, factor));
         } else {
             let factor = w102_call_f64_0(W108_FUN_800CD370);
-            mask.set_unk_3bc((mask.unk_3bc() as f64 * factor) as f32);
+            mask.set_unk_3bc(platform::fmuls(mask.unk_3bc() as f64, factor));
             crate::game::layouts::RecDaMaskCalcPlayerDarkMaskActor::at(actor as usize).set_unk_3cc( 0x3C);
         }
         let count = call0_u32(W108_FUN_800CD380);

@@ -3093,9 +3093,11 @@ pub unsafe fn da_pl_base_normal_power_set(player: usize) {
         return;
     }
 
-    let state = da_pl_base_get_power_change_type(player, 0);
-    let mut pose = crate::platform::GuestLocal::new( [0.0f32; 9]);
-    hash_40536_d1_e_9_e6_f1_c48(player, pose.as_mut_ptr() as usize);
+    // `bl 0x8004BF00` / `bl 0x8004BF80` (rates at `r1+8`), called by address
+    // as the listing does.
+    let state = platform::call2(0x8004_BF00, player as u32, 0);
+    let mut pose = crate::platform::GuestLocal::at_frame_unwritten(8, [0.0f32; 9]);
+    platform::call2(0x8004_BF80, player as u32, pose.as_mut_ptr() as u32);
 
     let has_entry = platform::call2(
         0x8005_E7A0,
@@ -3108,10 +3110,12 @@ pub unsafe fn da_pl_base_normal_power_set(player: usize) {
             * platform::read_f32(
                 ANIM_DIR_SCALE + (crate::game::layouts::DActor::at(player as usize).facing() as usize) * 4,
             );
-        let rate = if 0.0 <= direction {
+        // observed: `fcmpo` / `bc 4,0` (branch unless `<`) at both tests, so a
+        // NaN takes the `>=` arm.
+        let rate = if !(direction < 0.0) {
             let abs_speed = crate::game::layouts::DBaseActor::at(player as usize).forward_speed().abs();
             let speed_data = platform::call1(0x8005_7650, player as u32) as usize;
-            if platform::read_f32(speed_data) <= abs_speed {
+            if !(abs_speed < platform::read_f32(speed_data)) {
                 pose[0]
             } else {
                 pose[1]

@@ -878,12 +878,12 @@ pub unsafe fn yossy_color_search(this: usize) -> u32 {
             let owner = platform::read_u32(G_SDA_SLOT_OWNER) as usize;
             ActUnkYossyColorSearchOwner::at(owner).set_unk_bc8(slot as u16);
             let owner = platform::read_u32(G_SDA_SLOT_OWNER) as usize;
-            let advanced = (ActUnkYossyColorSearchOwner::at(owner).unk_bc8() + 1) & 3;
+            let advanced = ActUnkYossyColorSearchOwner::at(owner).unk_bc8().wrapping_add(1) & 3;
             ActUnkYossyColorSearchOwner::at(owner).set_unk_bc8(advanced);
             return slot;
         }
         tries += 1;
-        slot = (slot + 1) & 3;
+        slot = slot.wrapping_add(1) & 3;
         if tries >= 4 {
             return 0xFFFF;
         }
@@ -891,8 +891,11 @@ pub unsafe fn yossy_color_search(this: usize) -> u32 {
 }
 
 /// Plays the egg sound at `position`.
-unsafe fn play_yoshi_egg_sound(position_ptr: usize) {
-    let mut sound_pos = crate::platform::GuestLocal::new([0u32; 2]);
+///
+/// `sound_slot` is the caller's frame offset of the converted sound position
+/// (`addi r3,r1,..` before `bl 0x8006A4B0`).
+unsafe fn play_yoshi_egg_sound(position_ptr: usize, sound_slot: u32) {
+    let mut sound_pos = crate::platform::GuestLocal::at_frame_unwritten(sound_slot, [0u32; 2]);
     let sound_pos_ptr = sound_pos.as_mut_ptr() as usize;
     platform::call2(CVT_SND_POS, sound_pos_ptr as u32, position_ptr as u32);
     platform::call4(
@@ -928,7 +931,7 @@ pub unsafe fn yossy_set(this: usize, mode: u32) {
         position[1] += platform::read_f32(F32_SDA2_MODE_LIFT);
     }
     let position_ptr = position.as_mut_ptr() as usize;
-    play_yoshi_egg_sound(position_ptr);
+    play_yoshi_egg_sound(position_ptr, 8);
     platform::call5(
         CONSTRUCT,
         PROFILE_YOSHI_EGG,
@@ -965,16 +968,20 @@ unsafe fn egg_table_bits(index: usize) -> u32 {
 /// # Confidence
 /// high - the loop bounds and parameter words are literal.
 pub unsafe fn multi_yossy_set(this: usize, mode: u32) {
-    let players = platform::call1(FN_80022390, this as u32) as i32 + 1;
+    let players = (platform::call1(FN_80022390, this as u32) as i32).wrapping_add(1);
     let yoshis_first = platform::call1(GET_YOSHI_NUM, 0) as i32;
-    let missing = players - yoshis_first;
-    if missing <= 0 {
+    if players.wrapping_sub(yoshis_first) <= 0 {
         return;
     }
+    // observed: `subf r27,r3,r21` takes the loop count from the second
+    // `0x8005FB00` call, not the first.
     let yoshis = platform::call1(GET_YOSHI_NUM, 0) as i32;
+    let missing = players.wrapping_sub(yoshis);
     let lift = platform::read_f32(F32_SDA2_MODE_LIFT);
     let mut index = 0usize;
-    let mut last = 0usize;
+    // observed: r21 is both the first loop's parameter word and, `+1`, the
+    // second loop's table index (`addi r21,r21,1` / `rlwinm r0,r21,2`).
+    let mut last_params = 0u32;
     let mut slot = 0u32;
     while (index as i32) < missing {
         slot = crate::platform::in_frame(0x8002_1B30, || yossy_color_search(this));
@@ -990,9 +997,9 @@ pub unsafe fn multi_yossy_set(this: usize, mode: u32) {
             | (slot & 0xFFFF)
             | (mode << 4)
             | 0x0100_0000;
-        play_yoshi_egg_sound(position_ptr);
+        play_yoshi_egg_sound(position_ptr, 0x10);
         platform::call5(CONSTRUCT, PROFILE_YOSHI_EGG, params, position_ptr as u32, 0, 0);
-        last = index;
+        last_params = params;
         index += 1;
     }
 
@@ -1002,10 +1009,10 @@ pub unsafe fn multi_yossy_set(this: usize, mode: u32) {
     if yoshis <= 0 {
         return;
     }
-    let base = last + 1;
+    let base = last_params.wrapping_add(1) as usize;
     let mut index = 0usize;
     while (index as i32) < yoshis {
-        slot = (slot + 1) & 3;
+        slot = slot.wrapping_add(1) & 3;
         let mut position = crate::platform::GuestLocal::at_frame(0x18, pos_words(this));
         if mode == 2 {
             position[1] += lift;
@@ -1015,7 +1022,7 @@ pub unsafe fn multi_yossy_set(this: usize, mode: u32) {
             | slot
             | (mode << 4)
             | 0x0100_2000;
-        play_yoshi_egg_sound(position_ptr);
+        play_yoshi_egg_sound(position_ptr, 8);
         platform::call5(CONSTRUCT, PROFILE_YOSHI_EGG, params, position_ptr as u32, 0, 0);
         index += 1;
     }
@@ -1045,7 +1052,7 @@ pub unsafe fn eggitem_set(this: usize, mode: u32) {
         position[1] += platform::read_f32(F32_SDA2_MODE_LIFT);
     }
     let position_ptr = position.as_mut_ptr() as usize;
-    play_yoshi_egg_sound(position_ptr);
+    play_yoshi_egg_sound(position_ptr, 8);
     platform::call5(
         CONSTRUCT,
         PROFILE_YOSHI_EGG,
@@ -1090,7 +1097,7 @@ pub unsafe fn multi_eggitem_set(this: usize, mode: u32) {
         }
         let position_ptr = position.as_mut_ptr() as usize;
         let params = egg_table_bits(index) | slot | (mode << 4) | 0x0100_2000;
-        play_yoshi_egg_sound(position_ptr);
+        play_yoshi_egg_sound(position_ptr, 8);
         platform::call5(
             CONSTRUCT,
             PROFILE_YOSHI_EGG,

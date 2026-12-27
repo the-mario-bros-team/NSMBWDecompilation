@@ -2898,11 +2898,12 @@ pub unsafe fn d_bg_get_area_up_limit_scroll(this: usize) -> f32 {
 /// medium - the null test and both arms are literal; `r7` is recovered from the
 /// call site rather than the export.
 pub unsafe fn d_bg_get_unit_number(owner: u32, x: u32, y: u32, layer: u32, convert: i32) -> u32 {
-    let cell = crate::platform::in_frame(0x8007_7520, || d_bg_get_unit_pointer(owner, x, y, layer, 0, 0));
+    // `li r7,0` / `li r8,0` / `bl 0x80077520`, called by address as the listing does.
+    let cell = platform::call6(0x8007_7520, owner, x, y, layer, 0, 0);
     if cell == 0 {
         return 0xffff;
     }
-    let tile = read_u16(cell) as u32;
+    let tile = read_u16(cell as usize) as u32;
     if convert == 0 {
         tile
     } else {

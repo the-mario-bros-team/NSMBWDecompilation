@@ -44570,10 +44570,17 @@ pub unsafe fn egg_light_object_calc_dir_dist(this: usize) {
 /// # Confidence
 /// high - the three copies and the tail branch are literal.
 pub unsafe fn egg_light_object_set_at(this: usize, vector: usize) {
-    EGGLightObject::at(this).set_unk_8(platform::read_f32(vector));
-    EGGLightObject::at(this).set_unk_c(ArcUnk802ca880VectorView::at(vector).unk_4());
-    EGGLightObject::at(this).set_unk_10(ArcUnk802ca880VectorView::at(vector).unk_8());
-    egg_light_object_calc_dir_dist(this);
+    // observed: the three floats are loaded before any store.
+    let (x, y, z) = (
+        platform::read_f32(vector),
+        ArcUnk802ca880VectorView::at(vector).unk_4(),
+        ArcUnk802ca880VectorView::at(vector).unk_8(),
+    );
+    EGGLightObject::at(this).set_unk_8(x);
+    EGGLightObject::at(this).set_unk_c(y);
+    EGGLightObject::at(this).set_unk_10(z);
+    // `b 0x802CA780`, called by address as the listing does.
+    platform::call1(0x802C_A780, this as u32);
 }
 
 /// Releases one instance slot through its virtual `+0x08`.
@@ -48838,7 +48845,8 @@ pub unsafe fn adjustor_thunk_8008a040(this: usize, record: usize) {
 /// high - both instructions are literal; the reverse direction of the copy is
 /// read from the callee's stores.
 pub unsafe fn adjustor_thunk_8008a060(this: usize, record: usize) {
-    read_render_object_to_draw_record_802c51d0(this.wrapping_sub(0x18), record);
+    // `addi r3,r3,-0x18` / `b 0x802C51D0`.
+    platform::call2(0x802C_51D0, this.wrapping_sub(0x18) as u32, record as u32);
 }
 
 // ---------------------------------------------------------------------------
@@ -50977,34 +50985,41 @@ pub unsafe fn instance_apply_mode_record_802ca8e0(this: usize, record: usize) {
 /// # Confidence
 /// high - every load/store pair is literal.
 pub unsafe fn instance_write_mode_record_802cad00(this: usize, record: usize) {
-    ArcUnk802ca8e0Record::at(record).set_unk_13(ArcUnk802ca8e0::at(this).unk_3d());
-    ArcUnk802ca8e0Record::at(record).set_unk_10(ArcUnk802ca8e0::at(this).unk_3e());
-    ArcUnk802ca8e0Record::at(record).set_unk_11(ArcUnk802ca8e0::at(this).unk_3f());
-    ArcUnk802ca8e0Record::at(record).set_unk_12(ArcUnk802ca8e0::at(this).unk_3c());
-    ArcUnk802ca8e0Record::at(record).set_unk_14(ArcUnk802ca8e0::at(this).unk_4());
-    ArcUnk802ca8e0Record::at(record).set_unk_16(ArcUnk802ca8e0::at(this).unk_68());
-    ArcUnk802ca8e0Record::at(record).set_unk_4c(ArcUnk802ca8e0::at(this).unk_6());
-
-    ArcUnk802ca8e0Record::at(record).set_unk_18(ArcUnk802ca8e0::at(this).unk_14());
-    ArcUnk802ca8e0Record::at(record).set_unk_1c(ArcUnk802ca8e0::at(this).unk_18());
-    ArcUnk802ca8e0Record::at(record).set_unk_20(ArcUnk802ca8e0::at(this).unk_1c());
-    ArcUnk802ca8e0Record::at(record).set_unk_24(ArcUnk802ca8e0::at(this).unk_8());
-    ArcUnk802ca8e0Record::at(record).set_unk_28(ArcUnk802ca8e0::at(this).unk_c());
-    ArcUnk802ca8e0Record::at(record).set_unk_2c(ArcUnk802ca8e0::at(this).unk_10());
-
-    ArcUnk802ca8e0Record::at(record).set_unk_30(ArcUnk802ca8e0::at(this).unk_30());
-    ArcUnk802ca8e0Record::at(record).set_unk_34(ArcUnk802ca8e0::at(this).unk_2c());
-    ArcUnk802ca8e0Record::at(record).set_unk_35(ArcUnk802ca8e0::at(this).unk_2d());
-    ArcUnk802ca8e0Record::at(record).set_unk_36(ArcUnk802ca8e0::at(this).unk_2e());
-    ArcUnk802ca8e0Record::at(record).set_unk_37(ArcUnk802ca8e0::at(this).unk_2f());
-    ArcUnk802ca8e0Record::at(record).set_unk_38(ArcUnk802ca8e0::at(this).unk_38());
-    ArcUnk802ca8e0Record::at(record).set_unk_39(ArcUnk802ca8e0::at(this).unk_39());
-    ArcUnk802ca8e0Record::at(record).set_unk_3a(ArcUnk802ca8e0::at(this).unk_3a());
-    ArcUnk802ca8e0Record::at(record).set_unk_3b(ArcUnk802ca8e0::at(this).unk_3b());
-
-    ArcUnk802ca8e0Record::at(record).set_unk_3c(ArcUnk802ca8e0::at(this).unk_40());
-    ArcUnk802ca8e0Record::at(record).set_unk_40(ArcUnk802ca8e0::at(this).unk_44());
-    ArcUnk802ca8e0Record::at(record).set_unk_44(ArcUnk802ca8e0::at(this).unk_48());
+    // observed: every field is loaded first (`0x802CAD14..0x802CAD74`) and only
+    // then stored, in the listing's order, so an overlapping `record` sees the
+    // original's values.
+    let src = ArcUnk802ca8e0::at(this);
+    let (b3d, b3e, b3f, h4, h68, b3c) = (src.unk_3d(), src.unk_3e(), src.unk_3f(), src.unk_4(), src.unk_68(), src.unk_3c());
+    let (f30, f14, f18, f1c, f8, fc, f10) = (src.unk_30(), src.unk_14(), src.unk_18(), src.unk_1c(), src.unk_8(), src.unk_c(), src.unk_10());
+    let (b2c, b2d, b2e, b2f) = (src.unk_2c(), src.unk_2d(), src.unk_2e(), src.unk_2f());
+    let (b38, b39, b3a, b3b) = (src.unk_38(), src.unk_39(), src.unk_3a(), src.unk_3b());
+    let (f40, f44, f48, h6) = (src.unk_40(), src.unk_44(), src.unk_48(), src.unk_6());
+    let dst = ArcUnk802ca8e0Record::at(record);
+    dst.set_unk_35(b2d);
+    dst.set_unk_13(b3d);
+    dst.set_unk_10(b3e);
+    dst.set_unk_11(b3f);
+    dst.set_unk_14(h4);
+    dst.set_unk_16(h68);
+    dst.set_unk_12(b3c);
+    dst.set_unk_30(f30);
+    dst.set_unk_18(f14);
+    dst.set_unk_1c(f18);
+    dst.set_unk_20(f1c);
+    dst.set_unk_24(f8);
+    dst.set_unk_28(fc);
+    dst.set_unk_2c(f10);
+    dst.set_unk_34(b2c);
+    dst.set_unk_36(b2e);
+    dst.set_unk_37(b2f);
+    dst.set_unk_38(b38);
+    dst.set_unk_39(b39);
+    dst.set_unk_3a(b3a);
+    dst.set_unk_3b(b3b);
+    dst.set_unk_3c(f40);
+    dst.set_unk_40(f44);
+    dst.set_unk_44(f48);
+    dst.set_unk_4c(h6);
 }
 
 // ---------------------------------------------------------------------------
@@ -64890,8 +64905,12 @@ pub unsafe fn anim_target_init_from_descriptor_802b51c0(
         let heap = platform::read_u32(EGG_ROOT_HEAP);
         let block = platform::call2(FN_801D5540, heap, count.wrapping_mul(4)) as usize;
         if block != 0 {
+            // observed: each word store sits behind `cmpwi r4,0` on the stepped
+            // pointer (32 bits).
             for index in 0..count as usize {
-                ArcUnk802b51c0BlockArr::at(block).set_arr_0_x4(index, 0);
+                if (block as u32).wrapping_add(index as u32 * 4) != 0 {
+                    ArcUnk802b51c0BlockArr::at(block).set_arr_0_x4(index, 0);
+                }
             }
             ArcUnk802b5110::at(this).set_unk_14(block as u32);
             let descriptor = ArcUnk802b5110::at(this).unk_c() as usize;
@@ -64919,16 +64938,23 @@ pub unsafe fn anim_target_init_from_descriptor_802b51c0(
 
     let heap = platform::read_u32(EGG_ROOT_HEAP);
     let slots = platform::call2(FN_801D5540, heap, (count2 & 0xffff).wrapping_mul(0x10)) as usize;
+    // observed: the slots are cleared before `stw r3,0x18(r31)`, each one
+    // behind its own `cmpwi r4,0` (the stepped pointer, in 32 bits).
+    if slots != 0 {
+        let mut slot = slots as u32;
+        for _ in 0..count2 {
+            if slot != 0 {
+                ArcUnk802b5110Slot::at(slot as usize).set_unk_0(0);
+                ArcUnk802b5110Slot::at(slot as usize).set_unk_4(0);
+                ArcUnk802b5110Slot::at(slot as usize).set_unk_8(0);
+                ArcUnk802b5110Slot::at(slot as usize).set_unk_c(0);
+                ArcUnk802b5110Slot::at(slot as usize).set_unk_e(0);
+            }
+            slot = slot.wrapping_add(0x10);
+        }
+    }
     ArcUnk802b5110::at(this).set_unk_18(slots as u32);
     if slots != 0 {
-        for index in 0..count2 as usize {
-            let slot = slots + index * 0x10;
-            ArcUnk802b5110Slot::at(slot as usize).set_unk_0(0);
-            ArcUnk802b5110Slot::at(slot as usize).set_unk_4(0);
-            ArcUnk802b5110Slot::at(slot as usize).set_unk_8(0);
-            ArcUnk802b5110Slot::at(slot as usize).set_unk_c(0);
-            ArcUnk802b5110Slot::at(slot as usize).set_unk_e(0);
-        }
         ArcUnk802b5110::at(this).set_unk_1c(count2 as u16);
     }
 }

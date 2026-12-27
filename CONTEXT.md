@@ -392,6 +392,41 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+- **2026-12-27, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 24:** v29 backlog. Passing in a local debug
+  `diff-test --only` (14):
+  - REL (all 6): `0x806E3970` (clear loop compares/counts on 32-bit addresses), `0x806F1E10`/`0x806F1EA0`
+    (callees by address; `unk_394 - 1` wraps), `0x80A06080` (bottom-tested loop on 32-bit addresses; was a runaway),
+    `0x80A107B0` (callee by address), `0x80B1A860` (all locals at the original's frame; tail callee by address).
+  - DOL (8): `0x80098CB0`, `0x80152A00`, `0x801DAEC0`, `0x802167AC`, `0x802CA880` (callees by address; `0x802CA880`
+    also loads before stores), `0x80126310` (NaN: only `limit < speed` resets; `fmuls`), `0x80160300` (`snprintf`
+    by address into `r1+8`), `0x80250230` (`0x80242A40` by address into `r1+0x20`; relocated-address test).
+  - Still failing: `0x8004BC80` (callees by address and NaN arms fixed; a local at call 2 and a 7-vs-4 call count
+    remain), `0x801E8DD0` (memory before `0x801E74C0` differs).
+
+- **2026-12-27, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 23:** burn-down of the exposed v28 regressions.
+  Passing in a local debug `diff-test --only` after this round (11): `0x800775A0`, `0x80095C20`, `0x8008A060`,
+  `0x801938C0` (bodies now call their `bl` targets by address; `0x801938C0` also reloads the window and does the two
+  `+0x1C` read-modify-writes separately), `0x800D8850` (no null test of the player slot before `lbz 0x55`),
+  `0x801170B0` (callees by address; array reloaded per cell; each field stored when known, `+8` reloaded for the inset),
+  `0x802B51C0` (slots cleared before `stw 0x18`, per-element `cmpwi` on the stepped pointer), `0x802CAD00` (all loads
+  before the stores), `0x8024D900` (pairwise copy order, flags loaded after the first pair), `0x80695760` (NaN:
+  each test returns unless the strict compare holds), `0x80AFA3F0` (`slw`: shifts 32..63 give 0; 133 other
+  `wrapping_shl` sites may share this). Still failing: `0x80021C80` (loop-count from the second `0x8005FB00` call, the
+  r21 table index and the sound slot fixed; the second-loop Yoshi slot is still off by one), `0x80A06080`,
+  `0x80060F20`, `0x80233EC0` (runaway loops), and the rest of the round-21 list.
+
+- **2026-12-27, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 22:** the two live World 1-1 lockstep
+  mismatches from `bin-v28` `LOCKSTEP_REPLAY=1`, read in `main.dol`:
+  - **`0x8029D340`** (`draw_material_quads_8029d340`, GX FIFO bytes differ): three bugs in the flat-quad arm
+    (`0x8029DB04..0x8029DBC8`): `psq_l f1,0xB4(r18),1,0` loads `(z, 1.0)`, so each row adds its translation
+    (`m*3 * 1.0`, the Rust used `0.0`); `ps_madds0 f26,f25,f27,f14` adds the transformed `(row0, row1)`, not the
+    corner sum term (the Rust never used row0/row1); and f20 is column 1's length, f21 column 0's, with
+    `ps_merge01` giving `(sin*l1, -cos*l1)`. `diff-test` covers only 13/52 branches here, so it passes before and
+    after; check it in the next live replay.
+  - **`0x80096D60`** (`spawn_hit_effect_80096d60`): the two ankle vectors and the effect position are the original's
+    `r1+0x14`, `r1+8`, `r1+0x20` (`at_frame_unwritten`); they were arena locals, so `0x8016C890` saw other addresses.
+  - Priority-2 list (47) not worked this round. `cargo check -j 4 -p native-hooks -p diff-test` passed.
+
 - **2026-12-27, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 21:** the 51 v28 regressions left after round 20.
   - Systemic: the 40 local vtable-slot helper loads (`read_u32(vtable + slot)` and similar, in `game/`, `rel_hand/`,
     `resource/archive.rs`, `subsystems/`, `render/geometry.rs`) and the 5 `other + OFFSET_VPTR` / `vtable + 0x6C` reads in

@@ -21617,21 +21617,17 @@ pub unsafe fn mount_module_80160300(this: usize) -> u32 {
             platform::call2(release, owner as u32, dynamic_module_control.unk_14());
             dynamic_module_control.set_unk_14(0);
         }
-        let mut path = crate::platform::GuestLocal::new( [0u8; 64]);
-        platform::in_frame(0x802E_16E8, || crate::engine::main_loop::snprintf(
-            path.as_mut_ptr() as usize,
+        // observed: the path buffer is the original's `r1+8`, and `snprintf`
+        // (`bl 0x802E16E8`, after `crxor 6,6,6`) is called by address.
+        let mut path = crate::platform::GuestLocal::at_frame_unwritten(8, [0u8; 64]);
+        platform::call5(
+            0x802E_16E8,
+            path.as_mut_ptr() as u32,
             64,
             W286_FMT_REL_80328AC0 as u32,
-            [
-                platform::read_u32(W286_SDA_REL_NAME),
-                dynamic_module_control.unk_20(),
-                0,
-                0,
-                0,
-            ],
-            [0.0; 8],
-            [0u32; 8],
-        ));
+            platform::read_u32(W286_SDA_REL_NAME),
+            dynamic_module_control.unk_20(),
+        );
         if dynamic_module_control.unk_14() == 0 {
             let mount = platform::call3(
                 W286_FN_8016BF70,

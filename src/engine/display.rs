@@ -15811,7 +15811,8 @@ pub unsafe fn d_quake_start_quake(
     if (flags & 2) != 0 && (player as i32) < 4 {
         let slots = read_global_word(G_PLAYER_SLOTS) as usize;
         let slot = read_word(slots, player as usize * 4 + 4) as usize;
-        if slot != 0 && read_byte(slot, 0x55) != 0 {
+        // observed: no null test of the slot; `lbz r0,0x55(r3)` reads it as is.
+        if read_byte(slot, 0x55) != 0 {
             // observed 0x800D88A8..0x800D88E0: as in [`d_quake_shock_motor`], a
             // pointer table; `f1` = record[0], `r4` = record[1], `r5` = `extra`.
             let record = read_global_word(W93_TABLE_80318D58 + row as usize * 4) as usize;

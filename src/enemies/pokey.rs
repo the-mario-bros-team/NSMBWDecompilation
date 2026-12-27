@@ -538,7 +538,9 @@ pub unsafe fn pokey_rebuild_live_mask_80afa3f0(actor: usize) {
     let mut child = call1(F_BASE_GET_CONNECT_CHILD, actor as u32) as usize;
     while child != 0 {
         if FBase::at(child).profile_name() == 0x93 {
-            let bit = 1u32.wrapping_shl((DaEnSanboEl::at(child).slot() as i32) as u32);
+            // observed: `slw` takes the low 6 bits of the shift; 32..63 give 0.
+            let shift = (DaEnSanboEl::at(child).slot() as u32) & 0x3F;
+            let bit = if shift < 32 { 1u32 << shift } else { 0 };
             let mask = sanbo.live_mask();
             if DaEnSanboEl::at(child).alive() == 0 {
                 sanbo.set_live_mask(mask & !bit);
