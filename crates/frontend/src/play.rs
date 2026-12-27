@@ -569,11 +569,16 @@ fn gpu_vertices_allowed() -> bool {
         && std::env::var_os("NSMBW_PROBE_FIELD").is_none()
 }
 
+/// Native field presentation has no interpolated frames.
+pub(crate) fn uses_native_presentation(fps: u32, unpaced: bool, speed: u32) -> bool {
+    matches!(fps, 60 | 30) || unpaced || !(1..=100).contains(&speed)
+}
+
 impl App {
     /// 60 or 30 fps, or unpaced runs: no interpolation. Nor above 100%
     /// game speed, whose fields come at 90 a second or more.
     fn native(&self) -> bool {
-        self.settings.fps == 60 || self.settings.fps == 30 || self.opts.unpaced || !(1..=100).contains(&self.speed())
+        uses_native_presentation(self.settings.fps, self.opts.unpaced, self.speed())
     }
 
     /// The game speed the game thread runs at (percent, 0 unlimited).
@@ -633,7 +638,7 @@ impl App {
         let ropts = render::Options { scale, vsync: self.settings.vsync, pipeline_cache: Some(PathBuf::from("cache/pipelines.bin")), efb_copies_to_ram: self.settings.efb_copies_to_ram };
         let renderer = crate::gfx::create(self.settings.renderer, display, handle, ropts)?;
         self.direct3d_vertex_pull = false;
-        if self.opts.gpu_vertex_pull
+        if (self.opts.gpu_vertex_pull || self.settings.gpu_vertex_pull)
             && renderer.api() != render::Api::Vulkan
             && gpu_vertices_allowed()
         {

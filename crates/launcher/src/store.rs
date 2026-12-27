@@ -184,7 +184,7 @@ use Value::{Flag, Number, Word};
 
 const ON_OFF: [(Value, &str, bool); 2] = [(Flag(false), "Off", true), (Flag(true), "On", false)];
 
-pub const SETTINGS: [Setting; 7] = [
+pub const SETTINGS: [Setting; 8] = [
     Setting {
         key: "fps",
         label: "Frame rate",
@@ -215,6 +215,12 @@ pub const SETTINGS: [Setting; 7] = [
     Setting { key: "aspect", label: "Picture shape", help: "Widescreen or the classic 4:3 picture.", choices: &[(Word("16:9"), "16:9", true), (Word("4:3"), "4:3", false)] },
     Setting { key: "perf_monitor", label: "Performance monitor", help: "Show the frame rate and a frame-time graph while playing.", choices: &ON_OFF },
     Setting { key: "battery_saver", label: "Battery saver", help: "Show 30 frames a second while the game keeps running at 60.", choices: &ON_OFF },
+    Setting {
+        key: "gpu_vertex_pull",
+        label: "Direct3D vertex pulling",
+        help: "Use GPU vertex processing when the Direct3D startup check passes.",
+        choices: &ON_OFF,
+    },
 ];
 
 impl Setting {
@@ -354,6 +360,29 @@ mod tests {
         let choice = read_settings(&dir)[0];
         assert_eq!(SETTINGS[0].choices[choice].0, Number(60));
         std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn direct3d_vertex_pulling_is_an_opt_in_display_setting() {
+        let dir = temp("vertex-pulling");
+        let row = SETTINGS
+            .iter()
+            .position(|setting| setting.key == "gpu_vertex_pull")
+            .unwrap();
+        let file = settings_file(&dir);
+        std::fs::write(&file, "renderer = \"d3d12\"\n\n[keyboard]\njump = \"X\"\n").unwrap();
+        assert_eq!(read_settings(&dir)[row], 0);
+        write_setting(&dir, row, 1).unwrap();
+        let text = std::fs::read_to_string(&file).unwrap();
+        let table = text.parse::<toml::Table>().unwrap();
+        assert_eq!(table["gpu_vertex_pull"].as_bool(), Some(true));
+        assert_eq!(table["renderer"].as_str(), Some("d3d12"));
+        assert_eq!(table["keyboard"]["jump"].as_str(), Some("X"));
+        assert_eq!(read_settings(&dir)[row], 1);
+        write_setting(&dir, row, 0).unwrap();
+        assert_eq!(read_settings(&dir)[row], 0);
+        std::fs::remove_file(file).unwrap();
+        std::fs::remove_dir(dir).unwrap();
     }
 
     #[test]

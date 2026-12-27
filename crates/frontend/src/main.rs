@@ -49,10 +49,13 @@ const USAGE: &str = "usage: nsmbw-port [--check | --boot [--steps <n>]] [--game 
                    [--press <frame>:<buttons>[:<frames>]]... [--shot <frame>:<file.png>]... [--trace-ios] [--profile-guest]
        nsmbw-port --replay <log.dff> [--frame <n>] [--scale <n>] [--renderer <r>] [--screenshot <png>] [--compare <png>] [--min-psnr <dB>]
 nsmbw-port --check-parity <reference.log> <reference.wav> <candidate.log> <candidate.wav>
+nsmbw-port --check-parity-dir <suite-dir>
 nsmbw-port --phase4-native-check <disc-dir|layout.arc|file.brlyt|file.brlan> [...] [--save <path>]
   (no mode)          run the game in a window (display settings from settings.toml; F1 lists the hotkeys)
   --replay <log.dff> play a Dolphin FIFO log headless, capture a frame (default the last), compare by PSNR (default 30 dB)
   --check-parity     compare completed headless --hash-efb / --wav captures; the candidate must report native AX blocks
+  --check-parity-dir compare each scene subfolder's reference.log, reference.wav, candidate.log and candidate.wav
+                     and write a TOML report to stdout
   --phase4-native-check  audit native assets in an extracted disc or individual layout files
   --check            validate the extracted game folder and exit
   --boot             boot main.dol without a window and report progress (default limit 500M guest cycles)
@@ -968,6 +971,29 @@ mod cli_tests {
 fn main() -> ExitCode {
     let mut raw_args = std::env::args_os().skip(1);
     let command = raw_args.next();
+    if command
+        .as_deref()
+        .is_some_and(|arg| arg == "--check-parity-dir")
+    {
+        if let (Some(dir), None) = (raw_args.next(), raw_args.next()) {
+            return match capture_parity::check_suite(Path::new(&dir)) {
+                Ok((report, passed)) => {
+                    print!("{report}");
+                    if passed {
+                        ExitCode::SUCCESS
+                    } else {
+                        ExitCode::FAILURE
+                    }
+                }
+                Err(error) => {
+                    eprintln!("parity suite: {error}");
+                    ExitCode::FAILURE
+                }
+            };
+        }
+        eprintln!("usage: nsmbw-port --check-parity-dir <suite-dir>");
+        return ExitCode::from(2);
+    }
     if command
         .as_ref()
         .is_some_and(|arg| arg == "--phase4-native-check")

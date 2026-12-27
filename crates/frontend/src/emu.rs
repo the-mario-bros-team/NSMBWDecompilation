@@ -22,10 +22,6 @@ use render::{EfbSnapshot, Writeback};
 
 /// One NTSC field.
 pub const FIELD: Duration = Duration::from_nanos(1_000_000_000 * 1001 / 60_000);
-/// How late (paced) a field may finish and still have the time made up by
-/// the next fields skipping their sleep; later than this, the schedule
-/// restarts from now (PORT_PLAN 11.6).
-const CATCH_UP: Duration = Duration::from_nanos(2 * 1_000_000_000 * 1001 / 60_000);
 /// Guest cycles per field; a field that runs 4x longer without a retrace
 /// (video interrupts off) is cut short so the window stays responsive.
 const FIELD_CYCLES: u64 = 729_000_000 * 1001 / 60_000;
@@ -213,17 +209,23 @@ fn field_period(speed: u32) -> Duration {
     }
 }
 
-fn wait_for_field(due: &mut Instant, speed: u32) -> Instant {
-    let now = Instant::now();
-    if *due > now {
-        std::thread::sleep(*due - now);
-    } else if now - *due > CATCH_UP * 100 / speed {
+pub(crate) fn take_field_slot(due: &mut Instant, now: Instant, period: Duration) -> Instant {
+    if now.saturating_duration_since(*due) > period * 2 {
         // Rebase after a stall instead of publishing an overdue burst.
         *due = now;
     }
     let delivered = *due;
-    *due += field_period(speed);
+    *due += period;
     delivered
+}
+
+fn wait_for_field(due: &mut Instant, speed: u32) -> Instant {
+    let now = Instant::now();
+    if *due > now {
+        std::thread::sleep(*due - now);
+    }
+    // Include oversleep in the same late-field check as an emulation stall.
+    take_field_slot(due, Instant::now(), field_period(speed))
 }
 
 /// The save cards' "Cheated", in the language the Settings buttons read.
