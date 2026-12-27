@@ -27596,7 +27596,7 @@ unsafe fn c287_first_free_link(this: usize) -> u32 {
 ///
 /// The shipped loop also probes the null-handle case with `-1`, but the
 /// `+0x9C` comparison is only reached for a non-zero handle, so a null link is
-/// never dereferenced. Returns `0` when no link matches.
+/// never dereferenced. Falls back to the first free link on a miss.
 ///
 /// # Safety
 /// Every non-zero link word must be a live record exposing `+0x9C`.
@@ -27611,7 +27611,7 @@ unsafe fn c287_find_link_by_id(this: usize, id: u32) -> u32 {
         }
         index += 1;
     }
-    0
+    c287_first_free_link(this)
 }
 
 /// Fills one link through `lookup`, publishes it and returns the link.
@@ -27656,7 +27656,7 @@ unsafe fn c287_alloc_and_publish(
 unsafe fn c287_arm_sequence_timer(id: u32, link: u32, control: u32) {
     let owner = read_u32(read_u32(SDA_SOUND_SYSTEM) as usize + 0x100);
     if platform::call2(FN_80275770, owner, id) == 1 {
-        let mut record = crate::platform::GuestLocal::new( [0u32; 10]);
+        let mut record = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 1]);
         platform::call2(FN_80272C40, record.as_mut_ptr() as u32, link);
         if record[0] != 0 {
             platform::call3(FN_80272A10, record[0], 0, control);
@@ -27882,8 +27882,7 @@ pub unsafe fn publish_link_and_apply_seq_value_8006aa90(this: u32, id: u32, cont
 ///
 /// The link is found by comparing `id` with each non-null holder's record
 /// `+0x9C`, then refilled through `0x8027B1C0` and published through
-/// [`nm_snd_object_base_send_remote`]. Unlike [`forward_to_c287_alloc_and_publish_8006a9b0`] this never claims a free link: a
-/// record that has no matching holder returns `0`.
+/// [`nm_snd_object_base_send_remote`]. On a miss the second scan takes the first free link.
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row for `0x8006ABB0`.
@@ -27900,7 +27899,7 @@ pub unsafe fn publish_link_and_apply_seq_value_8006aa90(this: u32, id: u32, cont
 /// - `value`: publish value forwarded to [`nm_snd_object_base_send_remote`] (`r5`).
 ///
 /// # Returns
-/// The matched link address, or `0` when no holder carries `id` or the row
+/// The selected link address, or `0` when no link is available or the row
 /// lookup failed.
 ///
 /// # Side effects
@@ -27919,17 +27918,17 @@ pub unsafe fn hold_sound_on_link_by_id_8006abb0(this: u32, id: u32, value: u32) 
 /// Reuses the id-matched link and arms its timer
 /// (base array `0x8030F0F8`, slot 9).
 ///
-/// The first half is [`hold_sound_on_link_by_id_8006abb0`]; the tail is the timer block of
-/// [`publish_link_and_apply_seq_value_8006aa90`] with `control` applied through `0x80272A10`.
+/// The link search matches [`hold_sound_on_link_by_id_8006abb0`]. Here the
+/// sequence timer is armed before sending the remote value.
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row for `0x8006ACF0`.
 /// - Extent: `0x8006ACF0..0x8006AE68` (376 bytes, 94 words), ending at the
 ///   `blr` at `0x8006AE64`; two zero words follow.
 /// - Table: slot 9, word `0x8030F11C`.
-/// - Observed: the id-matched scan, `0x8027B1C0`, `nm_snd_object_base_send_remote(this, link, r4,
-///   r6)`, then the `0x80275770`/`0x80272C40`/`0x80272A10` (`r5`) /
-///   `0x80272D40` block. The `_savegpr_27` pair is removed.
+/// - Observed: the id-matched scan, `0x8027B1C0`, the `0x80275770`/`0x80272C40`/
+///   `0x80272A10` (`r5`) / `0x80272D40` block, then
+///   `nm_snd_object_base_send_remote(this, link, r4, r6)`. The `_savegpr_27` pair is removed.
 ///
 /// # Arguments
 /// - `this`: class-A record (`r3`).
@@ -27948,14 +27947,18 @@ pub unsafe fn hold_sound_on_link_by_id_8006abb0(this: u32, id: u32, value: u32) 
 /// helpers must be live.
 ///
 /// # Confidence
-/// high - identical call sequence to [`publish_link_and_apply_seq_value_8006aa90`] with the id-matched
-/// lookup of [`hold_sound_on_link_by_id_8006abb0`].
+/// high - both scans and the call order are literal.
 pub unsafe fn publish_reused_link_and_apply_seq_value_8006acf0(this: u32, id: u32, control: u32, override_value: u32) -> u32 {
     let link = c287_find_link_by_id(this as usize, id);
-    let link = c287_alloc_and_publish(this, link, id, override_value, FN_8027B1C0);
-    if link != 0 {
-        c287_arm_sequence_timer(id, link, control);
+    if link == 0 {
+        return 0;
     }
+    platform::call4(FN_8027B1C0, this, link, id, 0);
+    if Nw4rSndSoundHandle::at(link as usize).unk_0() == 0 {
+        return 0;
+    }
+    c287_arm_sequence_timer(id, link, control);
+    platform::in_frame(0x8019_7400, || nm_snd_object_base_send_remote(this, link, id, override_value));
     link
 }
 

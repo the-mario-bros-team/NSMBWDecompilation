@@ -61109,8 +61109,8 @@ pub unsafe fn particle_manager_derived_draw_802db590(this: usize, source: usize)
 /// Stops the `lyt` state record: forward the stop to the bound object or fall
 /// back to the idle phase.
 ///
-/// When the phase word at `+0x08` is `1` the body tail-calls the bound object's
-/// virtual `+0x10` slot with `r3 = object`; otherwise it stores `0` at `+0x08`.
+/// When the phase word at `+0x08` is `1` the body calls the bound object's
+/// virtual `+0x10` slot with `r3 = object`; it then stores `0` at `+0x08`.
 /// A record in phase `2` (self-timed) is therefore reset to idle without any
 /// object call, while a phase-1 record hands the stop to its object.
 ///
@@ -61129,7 +61129,7 @@ pub unsafe fn particle_manager_derived_draw_802db590(this: usize, source: usize)
 /// - `this`: state record (`+4` object pointer, `+8` phase).
 ///
 /// # Side effects
-/// Sets `+0x08 = 0`, or tail-calls the object's virtual `+0x10` slot.
+/// Sets `+0x08 = 0` after any virtual stop call.
 ///
 /// # Safety
 /// `this` must be live; when the phase is `1`, the object at `+4` and its vtable
@@ -61143,9 +61143,7 @@ pub unsafe fn one_emitter_state_stop_802db870(this: usize) {
         let object = ArcUnk802d01b0::at(this).unk_4() as usize;
         let vtable = platform::read_u32(object) as usize;
         let slot = ArcUnk802db870VtableView::at(vtable).unk_10() as usize;
-        // observed: `bcctr` tail branch with `r3 = object`.
         platform::call1(slot, object as u32);
-        return;
     }
     ArcUnk802d01b0::at(this).set_unk_8(0);
 }

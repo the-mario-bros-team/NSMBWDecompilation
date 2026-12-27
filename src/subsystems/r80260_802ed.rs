@@ -1328,10 +1328,10 @@ pub unsafe fn dispatch_virtual_slots_8027f0a0(this: u32) {
     let object = obj8027f0a0.object();
     if object != 0 {
         if vcall1(object, 0x54, owner) != 0 {
-            if vcall1(object, 0x28, owner) != 0 {
-                vcall2(object, 0x4C, 0, 0);
+            if vcall0(obj8027f0a0.object(), 0x28) != 0 {
+                vcall2(obj8027f0a0.object(), 0x4C, 0, 0);
             } else {
-                vcall1(object, 0x48, owner);
+                vcall0(obj8027f0a0.object(), 0x48);
             }
         }
     }
@@ -5049,10 +5049,10 @@ pub unsafe fn dispatch_virtual_slots_8027f300(this: u32) {
     let object = obj8027f0a0.object();
     if object != 0 {
         if vcall1(object, 0x54, owner) != 0 {
-            if vcall1(object, 0x28, owner) != 0 {
-                vcall2(object, 0x4C, 0, 0);
+            if vcall0(obj8027f0a0.object(), 0x28) != 0 {
+                vcall2(obj8027f0a0.object(), 0x4C, 0, 0);
             } else {
-                vcall1(object, 0x48, owner);
+                vcall0(obj8027f0a0.object(), 0x48);
             }
         }
     }
