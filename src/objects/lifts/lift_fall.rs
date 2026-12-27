@@ -96,11 +96,19 @@ pub unsafe fn check_ride_start(actor: usize) -> u32 {
 /// stream keeps the incoming actor in `r3` at the `0x806CA130` call
 /// (`0x806CA250`), so the dropped receiver is recovered.
 pub unsafe fn execute_state_wait_806ca240(actor: usize) {
-    if crate::platform::in_frame(crate::platform::rel(0x806C_A130u32), || check_ride_start(actor)) != 0 {
+    if crate::platform::call1(crate::platform::rel(0x806C_A130usize), actor as u32) != 0 {
         if (FBase::at(actor).params() >> 4) & 0xF == 0 {
-            vmethod1(actor + DaLiftFall::OFFSET_UNK_394, 0x18, crate::platform::rel(0x8082_D208));
+            vmethod1(
+                actor + DaLiftFall::OFFSET_UNK_394,
+                0x18,
+                crate::platform::rel(0x8082_D208),
+            );
         } else {
-            vmethod1(actor + DaLiftFall::OFFSET_UNK_394, 0x18, crate::platform::rel(0x8082_D248));
+            vmethod1(
+                actor + DaLiftFall::OFFSET_UNK_394,
+                0x18,
+                crate::platform::rel(0x8082_D248),
+            );
         }
     }
 }

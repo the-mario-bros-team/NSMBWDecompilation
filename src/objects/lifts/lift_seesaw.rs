@@ -76,8 +76,8 @@ pub unsafe fn initialize_state_move_806dc7e0(this: usize) {
 /// Ghidra's byte trick `(byte)(-step >> 24) & ~(byte)(step >> 24)`, which reduces
 /// to `-2` for a positive step and `-1` otherwise.
 pub unsafe fn execute_state_move_806dc850(this: usize) {
-    let mut step = DaLiftSeesaw::at(this).steer_step() as i32
-        + DaLiftSeesaw::at(this).steer_bias() as i32;
+    let mut step =
+        DaLiftSeesaw::at(this).steer_step() as i32 + DaLiftSeesaw::at(this).steer_bias() as i32;
     if step < -0x7F {
         step = -0x7F;
     } else if step > 0x7F {
@@ -85,7 +85,10 @@ pub unsafe fn execute_state_move_806dc850(this: usize) {
     }
 
     let limit = DaLiftSeesaw::at(this).heading_limit();
-    let mut heading = (crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16) as i16 as i32 + step;
+    let mut heading = (crate::game::layouts::DBaseActor::at(this as usize)
+        .angle()
+        .z() as u16) as i16 as i32
+        + step;
     if limit < heading {
         step = -(step >> 1);
         heading = limit;
@@ -94,7 +97,7 @@ pub unsafe fn execute_state_move_806dc850(this: usize) {
         heading = -limit;
     }
 
-    if choose_lift_seesaw_steer_806dc660(this) == 0 {
+    if crate::platform::call1(crate::platform::rel(0x806D_C660usize), this as u32) == 0 {
         let mut direction = 0i8;
         if (heading as u32).wrapping_add(0x3FF) < 0x7FF {
             if (step as u32).wrapping_add(0xF) < 0xF {
@@ -113,11 +116,17 @@ pub unsafe fn execute_state_move_806dc850(this: usize) {
     }
 
     DaLiftSeesaw::at(this).set_steer_step((step as u8) as i8);
-    crate::game::layouts::DBaseActor::at(this as usize).angle().set_z((heading as u16) as i16);
+    crate::game::layouts::DBaseActor::at(this as usize)
+        .angle()
+        .set_z((heading as u16) as i16);
 
     if DaLiftSeesaw::at(this).exit_flag() != 0 {
-        let quiet = (platform::read_u32(platform::read_u32(0x8042_A078) as usize + 4) & DaLiftSeesaw::at(this).unk_35c()) == 0
-            && (platform::read_u32(platform::read_u32(0x8042_A078) as usize) & platform::read_u32(this + DActor::OFFSET_UNK_358)) == 0;
+        let quiet = (platform::read_u32(platform::read_u32(0x8042_A078) as usize + 4)
+            & DaLiftSeesaw::at(this).unk_35c())
+            == 0
+            && (platform::read_u32(platform::read_u32(0x8042_A078) as usize)
+                & platform::read_u32(this + DActor::OFFSET_UNK_358))
+                == 0;
         if quiet {
             vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8082_DC68));
         }

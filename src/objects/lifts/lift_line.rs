@@ -106,12 +106,20 @@ pub unsafe fn execute_state_wait_806cc990(actor: usize) {
         if (input_a & DaLiftLine::at(actor).unk_35c()) == 0
             && (input_b & platform::read_u32(actor + DActor::OFFSET_UNK_358)) == 0
         {
-            vmethod1(actor + DaLiftLine::OFFSET_UNK_394, 0x18, crate::platform::rel(0x8082_D310));
+            vmethod1(
+                actor + DaLiftLine::OFFSET_UNK_394,
+                0x18,
+                crate::platform::rel(0x8082_D310),
+            );
             return;
         }
     }
-    if crate::platform::in_frame(crate::platform::rel(0x806C_C480u32), || count_lift_line_riders_806cc480(actor)) != 0 {
-        vmethod1(actor + DaLiftLine::OFFSET_UNK_394, 0x18, crate::platform::rel(0x8082_D390));
+    if crate::platform::call1(crate::platform::rel(0x806C_C480usize), actor as u32) != 0 {
+        vmethod1(
+            actor + DaLiftLine::OFFSET_UNK_394,
+            0x18,
+            crate::platform::rel(0x8082_D390),
+        );
     }
     vmethod0(actor + DaLiftLine::OFFSET_UNK_508, 0x0C);
 }

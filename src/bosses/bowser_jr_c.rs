@@ -1066,11 +1066,15 @@ pub unsafe fn da_en_boss_koopa_jr_c_initialize_state_demo_awake(actor: usize) {
 /// # Confidence
 /// high - the slot, the test and the two translated callees are literal.
 pub unsafe fn da_en_boss_koopa_jr_c_execute_state_demo_st(actor: usize) {
-    vcall1(actor + DEnBossKoopaJrBase::OFFSET_MODEL_604, 0x1C, (actor + DEnBossKoopaJrBase::OFFSET_MODEL_604) as u32);
+    vcall1(
+        actor + DEnBossKoopaJrBase::OFFSET_MODEL_604,
+        0x1C,
+        (actor + DEnBossKoopaJrBase::OFFSET_MODEL_604) as u32,
+    );
     if platform::call1(crate::platform::rel(0x8066_3290), actor as u32) == 0 {
-        platform::in_frame(crate::platform::rel(0x80C3_2800u32), || run_twelve_state_actions_80c32800(actor));
+        crate::platform::call1(crate::platform::rel(0x80C3_2800usize), actor as u32);
     } else {
-        platform::in_frame(crate::platform::rel(0x80C3_31C0u32), || run_seven_state_actions_80c331c0(actor));
+        crate::platform::call1(crate::platform::rel(0x80C3_31C0usize), actor as u32);
     }
 }
 

@@ -1360,8 +1360,8 @@ pub unsafe fn build_80654e30(actor: usize) -> u32 {
 /// drops for [`age_occupancy`] is the actor itself.
 pub unsafe fn execute_frame(actor: usize) -> u32 {
     age_occupancy(actor);
-    if crate::platform::in_frame(crate::platform::rel(0x8065_4670u32), || has_contact_rider(actor)) != 0 {
-        crate::platform::in_frame(crate::platform::rel(0x8065_4700u32), || restart_hold_timer(actor));
+    if crate::platform::call1(crate::platform::rel(0x8065_4670usize), actor as u32) != 0 {
+        crate::platform::call1(crate::platform::rel(0x8065_4700usize), actor as u32);
     }
 
     if DaBlockTaru::at(actor).hold_flag() == 0 {
@@ -1369,12 +1369,16 @@ pub unsafe fn execute_frame(actor: usize) -> u32 {
         if abi_call2!(0x8006_4F50, actor as u32, 0) == 0 {
             vmethod0(actor + DActorState::OFFSET_STATE_MGR, 0x10);
             abi_call1!(0x8007_FDA0, actor + DaBlockTaru::OFFSET_TIMER);
-            if crate::platform::in_frame(crate::platform::rel(0x8065_4580u32), || is_on_ground_surface(actor)) != 0 {
-                crate::platform::in_frame(crate::platform::rel(0x8065_4600u32), || spawn_quicksand(actor));
+            if crate::platform::call1(crate::platform::rel(0x8065_4580usize), actor as u32) != 0 {
+                crate::platform::call1(crate::platform::rel(0x8065_4600usize), actor as u32);
             }
         }
     } else {
-        vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_8840));
+        vmethod1(
+            actor + DActorState::OFFSET_STATE_MGR,
+            0x18,
+            crate::platform::rel(0x8082_8840),
+        );
     }
     1
 }

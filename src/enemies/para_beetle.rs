@@ -73,7 +73,7 @@ pub unsafe fn da_en_pata_met_execute_state_move(actor: usize) {
     body.speed().set_y(speed);
 
     call1(D_BASE_ACTOR_POS_MOVE, actor as u32);
-    crate::platform::in_frame(rel(0x80AE_0D30u32), || para_beetle_update_contacts_and_height_snap_80ae0d30(actor));
+    crate::platform::call1(crate::platform::rel(0x80AE_0D30usize), actor as u32);
     invoke_slot(met.model_addr() as usize, 0x1C);
 }
 

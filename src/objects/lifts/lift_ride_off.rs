@@ -111,11 +111,15 @@ pub unsafe fn execute_state_move_806d6f20(actor: usize) {
 /// comparison and the target state; both are literal.
 pub unsafe fn execute_state_stop(actor: usize) {
     platform::call1(0x8006_CD40, actor as u32);
-    let count = crate::platform::in_frame(crate::platform::rel(0x806D_6B70u32), || sum_ride_off_rider_load_806d6b70(actor));
+    let count = crate::platform::call1(crate::platform::rel(0x806D_6B70usize), actor as u32);
     let previous = DaLiftRideOff::at(actor).previous_count();
     abi_call2!(crate::platform::rel(0x806D_6680), actor, count);
     if count <= previous as u32 {
-        vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_D7D0));
+        vmethod1(
+            actor + DActorState::OFFSET_STATE_MGR,
+            0x18,
+            crate::platform::rel(0x8082_D7D0),
+        );
     }
     DaLiftRideOff::at(actor).set_cached_count(count as u8);
 }

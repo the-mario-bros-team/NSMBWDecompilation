@@ -876,9 +876,12 @@ pub unsafe fn wiggler_init_heap_and_segments_80a70770(actor: usize) {
     // unknown: 0x80A707E0 allocates one 0x278-byte object per missing segment,
     // but its export has removed unreachable blocks and GQR artefacts.
     call1(rel(FN_80A707E0), actor as u32);
-    platform::in_frame(rel(0x80A7_0A70u32), || wiggler_run_segment_hooks_80a70a70(actor));
-    platform::in_frame(rel(0x80A7_0B00u32), || wiggler_create_segment_container_80a70b00(actor));
-    call1(M_HEAP_ALLOCATOR_ADJUST_FRM_HEAP_RESTORE_CURRENT, wiggler.render_heap_addr());
+    crate::platform::call1(crate::platform::rel(0x80A7_0A70usize), actor as u32);
+    crate::platform::call1(crate::platform::rel(0x80A7_0B00usize), actor as u32);
+    call1(
+        M_HEAP_ALLOCATOR_ADJUST_FRM_HEAP_RESTORE_CURRENT,
+        wiggler.render_heap_addr(),
+    );
 }
 
 /// For every segment, runs its model hook with the render heap and then its advance hook.

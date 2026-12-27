@@ -41,20 +41,32 @@ use crate::game::layouts::{DaLiftSlideKinokoNode};
 /// # Confidence
 /// high - the countdown, the wrap, the sound id and the two calls are literal.
 pub unsafe fn execute_state_stretch_move(actor: usize) {
-    let remaining = crate::game::layouts::DaLiftSlideKinoko::at(actor as usize).unk_724().wrapping_sub(1);
+    let remaining = crate::game::layouts::DaLiftSlideKinoko::at(actor as usize)
+        .unk_724()
+        .wrapping_sub(1);
     crate::game::layouts::DaLiftSlideKinoko::at(actor as usize).set_unk_724(remaining);
     if remaining == 0 {
-        vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_DD28));
+        vmethod1(
+            actor + DActorState::OFFSET_STATE_MGR,
+            0x18,
+            crate::platform::rel(0x8082_DD28),
+        );
     } else {
-        let phase = crate::game::layouts::DaLiftSlideKinoko::at(actor as usize).unk_720().wrapping_add(0x2C8);
+        let phase = crate::game::layouts::DaLiftSlideKinoko::at(actor as usize)
+            .unk_720()
+            .wrapping_add(0x2C8);
         crate::game::layouts::DaLiftSlideKinoko::at(actor as usize).set_unk_720(phase);
         if (phase as i16) < 0 {
             crate::game::layouts::DaLiftSlideKinoko::at(actor as usize).set_unk_720(0x8000);
         }
         let sound = platform::read_u32(0x8042_9D60);
         let id = FBase::at(actor).id();
-        let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
-        abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
+        let mut position = crate::platform::GuestLocal::new([0u32; 3]);
+        abi_call2!(
+            0x8006_A4B0,
+            position.as_mut_ptr() as u32,
+            actor + DBaseActor::OFFSET_POS
+        );
         abi_call5!(
             0x8019_9390,
             sound,
@@ -64,9 +76,13 @@ pub unsafe fn execute_state_stretch_move(actor: usize) {
             0
         );
     }
-    let height = call_u32x2_f32(crate::platform::rel(0x806D_DA10), actor as u32, crate::game::layouts::DaLiftSlideKinoko::at(actor as usize).unk_720() as u32);
+    let height = call_u32x2_f32(
+        crate::platform::rel(0x806D_DA10),
+        actor as u32,
+        crate::game::layouts::DaLiftSlideKinoko::at(actor as usize).unk_720() as u32,
+    );
     crate::game::layouts::DaLiftSlideKinoko::at(actor as usize).set_unk_710(height);
-    crate::platform::in_frame(crate::platform::rel(0x806D_DAF0u32), || recompute_lift_slide_planes_806ddaf0(actor));
+    crate::platform::call1(crate::platform::rel(0x806D_DAF0usize), actor as u32);
 }
 
 /// Steps the second bite/gear countdown and re-applies the plane heights.
@@ -96,20 +112,32 @@ pub unsafe fn execute_state_stretch_move(actor: usize) {
 /// high - the clamp direction, the state pointer and the sound id are literal and
 /// differ from [`execute_state_stretch_move`] exactly as the export shows.
 pub unsafe fn execute_state_shrink_move(actor: usize) {
-    let remaining = crate::game::layouts::DaLiftSlideKinoko::at(actor as usize).unk_724().wrapping_sub(1);
+    let remaining = crate::game::layouts::DaLiftSlideKinoko::at(actor as usize)
+        .unk_724()
+        .wrapping_sub(1);
     crate::game::layouts::DaLiftSlideKinoko::at(actor as usize).set_unk_724(remaining);
     if remaining == 0 {
-        vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_DE28));
+        vmethod1(
+            actor + DActorState::OFFSET_STATE_MGR,
+            0x18,
+            crate::platform::rel(0x8082_DE28),
+        );
     } else {
-        let phase = crate::game::layouts::DaLiftSlideKinoko::at(actor as usize).unk_720().wrapping_add(0x2C8);
+        let phase = crate::game::layouts::DaLiftSlideKinoko::at(actor as usize)
+            .unk_720()
+            .wrapping_add(0x2C8);
         crate::game::layouts::DaLiftSlideKinoko::at(actor as usize).set_unk_720(phase);
         if (phase as i16) >= 0 {
             crate::game::layouts::DaLiftSlideKinoko::at(actor as usize).set_unk_720(0);
         }
         let sound = platform::read_u32(0x8042_9D60);
         let id = FBase::at(actor).id();
-        let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
-        abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
+        let mut position = crate::platform::GuestLocal::new([0u32; 3]);
+        abi_call2!(
+            0x8006_A4B0,
+            position.as_mut_ptr() as u32,
+            actor + DBaseActor::OFFSET_POS
+        );
         abi_call5!(
             0x8019_9390,
             sound,
@@ -119,9 +147,13 @@ pub unsafe fn execute_state_shrink_move(actor: usize) {
             0
         );
     }
-    let height = call_u32x2_f32(crate::platform::rel(0x806D_DA10), actor as u32, crate::game::layouts::DaLiftSlideKinoko::at(actor as usize).unk_720() as u32);
+    let height = call_u32x2_f32(
+        crate::platform::rel(0x806D_DA10),
+        actor as u32,
+        crate::game::layouts::DaLiftSlideKinoko::at(actor as usize).unk_720() as u32,
+    );
     crate::game::layouts::DaLiftSlideKinoko::at(actor as usize).set_unk_710(height);
-    crate::platform::in_frame(crate::platform::rel(0x806D_DAF0u32), || recompute_lift_slide_planes_806ddaf0(actor));
+    crate::platform::call1(crate::platform::rel(0x806D_DAF0usize), actor as u32);
 }
 
 /// Counts down the effect timer; on expiry resets the `+0x394` interface,
@@ -430,10 +462,11 @@ pub unsafe fn test_lift_slide_child_mode_806dda70(owner: usize, node: usize) -> 
 /// arithmetic to `double` because `0x800DB2D0` has no prototype, so the ratio is
 /// rebuilt in `f32`.
 pub unsafe fn recompute_lift_slide_planes_806ddaf0(actor: usize) {
-    crate::platform::in_frame(crate::platform::rel(0x806D_DBA0u32), || rescale_lift_slide_riders_806ddba0(actor));
+    crate::platform::call1(crate::platform::rel(0x806D_DBA0usize), actor as u32);
 
     let span = platform::read_f32(crate::platform::rel(0x807C_B98C));
-    let rate = platform::read_f32(crate::platform::rel(0x807C_B9D8)) * DaLiftSlideKinoko::at(actor).unk_710();
+    let rate = platform::read_f32(crate::platform::rel(0x807C_B9D8))
+        * DaLiftSlideKinoko::at(actor).unk_710();
     call_f32x3_u32(
         0x800D_B2D0,
         platform::read_f32(crate::platform::rel(0x807C_B9E8)),

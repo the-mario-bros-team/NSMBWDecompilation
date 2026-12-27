@@ -72,13 +72,13 @@ pub unsafe fn da_en_fire_bar_execute_state_roll(this: usize) {
     let angle = fbar.spin_angle().wrapping_add(fbar.spin_step());
     fbar.set_spin_angle((angle) as i16);
 
-    let count = fbar.segment_count() as usize;
     let base_radius = read_f32(crate::platform::rel(RING_RADIUS));
     let unit = read_f32(crate::platform::rel(PHASE_UNIT));
     let y_offset = read_f32(crate::platform::rel(Y_LIFT));
     let mut radius = base_radius;
 
-    for i in 0..count {
+    let mut i = 0usize;
+    while i < fbar.segment_count() as usize {
         crate::game::layouts::DaEnFireBar::at(this).set_unk_5e8_at_bya4_u16(i, 0);
         let phase = (fbar.spin_angle() as u16) as f32 * unit;
         let cosine = w147_cos16(phase);
@@ -89,24 +89,38 @@ pub unsafe fn da_en_fire_bar_execute_state_roll(this: usize) {
             this + DaEnFireBar::OFFSET_SEG_X + i * 0xA4,
             crate::game::layouts::DaEnFireBar::at(this).seg_offset_x_at_byc(i),
         );
-        crate::game::layouts::DaEnFireBar::at(this).set_seg_y_at_bya4_f32(i, y_offset + radius * sine);
+        crate::game::layouts::DaEnFireBar::at(this)
+            .set_seg_y_at_bya4_f32(i, y_offset + radius * sine);
 
         if fbar.mirror() == 1 {
-            let j = i + count;
+            let j = i + fbar.segment_count() as usize;
             platform::write_u16(this + DaEnFireBar::OFFSET_UNK_5E8 + j * 0xA4, 0);
             let mirror_angle = (fbar.spin_angle() as u16 ^ 0x8000) as i16;
             let phase = (mirror_angle as u16) as f32 * unit;
             let cosine = w147_cos16(phase);
             let sine = w147_sin16(phase);
-            write_f32(this + DaEnFireBar::OFFSET_SEG_OFFSET_X + j * 0xC, radius * cosine);
-            write_f32(this + DaEnFireBar::OFFSET_SEG_OFFSET_Y + j * 0xC, radius * sine);
+            let j = i + fbar.segment_count() as usize;
+            write_f32(
+                this + DaEnFireBar::OFFSET_SEG_OFFSET_X + j * 0xC,
+                radius * cosine,
+            );
+            let j = i + fbar.segment_count() as usize;
+            write_f32(
+                this + DaEnFireBar::OFFSET_SEG_OFFSET_Y + j * 0xC,
+                radius * sine,
+            );
+            let j = i + fbar.segment_count() as usize;
             platform::write_u32(
                 this + DaEnFireBar::OFFSET_SEG_X + j * 0xA4,
                 platform::read_u32(this + DaEnFireBar::OFFSET_SEG_OFFSET_X + j * 0xC),
             );
-            write_f32(this + DaEnFireBar::OFFSET_SEG_Y + j * 0xA4, y_offset + radius * sine);
+            write_f32(
+                this + DaEnFireBar::OFFSET_SEG_Y + j * 0xA4,
+                y_offset + radius * sine,
+            );
         }
 
+        i += 1;
         radius += base_radius;
     }
 }

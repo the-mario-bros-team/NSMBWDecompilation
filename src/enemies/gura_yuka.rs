@@ -72,8 +72,12 @@ const MATRIX_Y_OFFSET: usize = 0x80B2_D9C4;
 pub unsafe fn da_en_gura_yuka_execute_state_wait(actor: usize) {
     let body = DBaseActor::at(actor);
     let lift = DaEnGuraYuka::at(actor);
-    if crate::game::layouts::DBaseActor::at(actor as usize).pos_change().y() <= read_f32(crate::platform::rel(SOUND_FALL_SPEED)) {
-        let mut position = crate::platform::GuestLocal::new( [0u8; 16]);
+    if crate::game::layouts::DBaseActor::at(actor as usize)
+        .pos_change()
+        .y()
+        <= read_f32(crate::platform::rel(SOUND_FALL_SPEED))
+    {
+        let mut position = crate::platform::GuestLocal::new([0u8; 16]);
         call2(
             D_AUDIO_CVT_SND_OBJCT_POS,
             position.as_mut_ptr() as u32,
@@ -107,16 +111,21 @@ pub unsafe fn da_en_gura_yuka_execute_state_wait(actor: usize) {
     if limit < tilt as i32 {
         lift.set_tilt((limit) as i16);
     } else if (tilt as i32) < -limit {
-        lift.set_tilt(((-limit)) as i16);
+        lift.set_tilt((-limit) as i16);
     }
 
     gura_yuka_set_roll_feedback_from_tilt_80a6d6e0(actor);
-    crate::game::layouts::DBaseActor::at(actor as usize).angle().set_z(((lift.tilt() as u16)) as i16);
-    platform::in_frame(crate::platform::rel(0x80A6_DB60u32), || gura_yuka_integrate_spring_and_set_y_80a6db60(actor));
+    crate::game::layouts::DBaseActor::at(actor as usize)
+        .angle()
+        .set_z((lift.tilt() as u16) as i16);
+    crate::platform::call1(crate::platform::rel(0x80A6_DB60usize), actor as u32);
 
-    let flags = platform::in_frame(crate::platform::rel(0x80A6_D950u32), || gura_yuka_accumulate_listed_actors_into_roll_and_spring_80a6d950(actor));
+    let flags = crate::platform::call1(crate::platform::rel(0x80A6_D950usize), actor as u32);
     if flags != lift.neighbour_mask() as u32 {
-        platform::write_u16(actor + DEn::OFFSET_BOYO_SCALE + 8, platform::read_u16(actor + DEn::OFFSET_BOYO_UNK_14 + 2));
+        platform::write_u16(
+            actor + DEn::OFFSET_BOYO_SCALE + 8,
+            platform::read_u16(actor + DEn::OFFSET_BOYO_UNK_14 + 2),
+        );
     }
     lift.set_neighbour_mask(flags as u8);
 }
@@ -413,31 +422,33 @@ pub unsafe fn gura_yuka_accumulate_rider_offsets_80a6d780(
         let node_type = node_fbase.profile_name();
 
         if node_type == 0x19B || node_type == 0x1A1 {
-            if gura_yuka_item_already_listed_80a6d710(platform::read_u32(node), ids, count) == 0 {
+            if crate::platform::call3(
+                crate::platform::rel(0x80A6_D710usize),
+                platform::read_u32(node) as u32,
+                ids as u32,
+                count as u32,
+            ) == 0
+            {
                 rider_list = if node_type == 0x19B {
                     node_obj.unk_460_addr() as usize
                 } else {
                     node_obj.unk_4cc_addr() as usize
                 };
                 platform::write_u32(ids + count as usize * 4, platform::read_u32(node));
-                count += 1;
+                count = count.wrapping_add(1);
             }
         }
 
         if rider_list == 0 {
             if node_neighbour.kind() == 1 {
-                let type_ptr = call1(
-                    vmethod(node, VPTR, 0x6C),
-                    node as u32,
-                ) as usize;
+                let type_ptr = call1(vmethod(node, VPTR, 0x6C), node as u32) as usize;
                 let type_index = platform::read_u8(type_ptr);
                 if type_index < 4 {
                     let bit = 1u32 << type_index;
                     if platform::read_u32(seen) & bit == 0 {
                         platform::write_u32(seen, platform::read_u32(seen) | bit);
-                        let delta = ((body.pos().x() - node_body.pos().x()) as i32)
-                            .wrapping_mul(0xC0)
-                            >> 8;
+                        let delta =
+                            ((body.pos().x() - node_body.pos().x()) as i32).wrapping_mul(0xC0) >> 8;
                         let yaw = platform::read_u32(yaw_offset) as i32;
                         platform::write_u32(yaw_offset, yaw.wrapping_add(delta) as u32);
                         write_f32(
@@ -445,16 +456,18 @@ pub unsafe fn gura_yuka_accumulate_rider_offsets_80a6d780(
                             read_f32(lift_offset) + read_f32(crate::platform::rel(LIFT_STEP)),
                         );
 
-                        let linked = call1(F_MANAGER_SEARCH_BASE_BY_ID, node_obj.unk_2a78()) as usize;
-                        count = platform::in_frame(crate::platform::rel(0x80A6_D780u32), || gura_yuka_accumulate_rider_offsets_80a6d780(
-                            actor,
-                            linked,
-                            yaw_offset,
-                            lift_offset,
-                            seen,
-                            ids,
-                            count,
-                        ));
+                        let linked =
+                            call1(F_MANAGER_SEARCH_BASE_BY_ID, node_obj.unk_2a78()) as usize;
+                        count = crate::platform::call7(
+                            crate::platform::rel(0x80A6_D780usize),
+                            actor as u32,
+                            linked as u32,
+                            yaw_offset as u32,
+                            lift_offset as u32,
+                            seen as u32,
+                            ids as u32,
+                            count as u32,
+                        );
                     }
                 }
             }
@@ -462,15 +475,16 @@ pub unsafe fn gura_yuka_accumulate_rider_offsets_80a6d780(
             let mut link = GuraYukaRiderList::at(rider_list as usize).head() as usize;
             while link != 0 {
                 let child = GuraYukaLink::at(link as usize).item() as usize;
-                count = platform::in_frame(crate::platform::rel(0x80A6_D780u32), || gura_yuka_accumulate_rider_offsets_80a6d780(
-                    actor,
-                    child,
-                    yaw_offset,
-                    lift_offset,
-                    seen,
-                    ids,
-                    count,
-                ));
+                count = crate::platform::call7(
+                    crate::platform::rel(0x80A6_D780usize),
+                    actor as u32,
+                    child as u32,
+                    yaw_offset as u32,
+                    lift_offset as u32,
+                    seen as u32,
+                    ids as u32,
+                    count as u32,
+                );
                 link = GuraYukaLink::at(link as usize).unk_6c() as usize;
             }
         }

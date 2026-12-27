@@ -2041,12 +2041,12 @@ pub unsafe fn cooligan_scan_links_b_for_kind1_80b00e60(actor: usize) -> u32 {
 /// # Confidence
 /// high - the short-circuit order of the two list checks is explicit.
 pub unsafe fn cooligan_refresh_attack_if_linked_80b00ea0(actor: usize) {
-    let mut found = cooligan_scan_links_b_for_kind1_80b00e60(actor);
+    let mut found = crate::platform::call1(crate::platform::rel(0x80B0_0E60usize), actor as u32);
     if found == 0 {
-        found = platform::in_frame(crate::platform::rel(0x80B0_0DD0u32), || cooligan_scan_links_a_for_flag_pair_80b00dd0(actor));
+        found = crate::platform::call1(crate::platform::rel(0x80B0_0DD0usize), actor as u32);
     }
     if found != 0 {
-        platform::in_frame(crate::platform::rel(0x80B0_0730u32), || refresh_attack_block(actor));
+        crate::platform::call1(crate::platform::rel(0x80B0_0730usize), actor as u32);
     }
 }
 

@@ -123,11 +123,20 @@ pub unsafe fn da_en_kaiten_houdai_c_class_init_80a9a800() -> usize {
 /// high - the loop bounds, both releases and the three-way tail are explicit.
 pub unsafe fn da_en_kaiten_houdai_execute(actor: usize) -> u32 {
     let kaiten = DaEnKaitenHoudai::at(actor);
-    let count = kaiten.slot_count() as i32;
     let mut index = 0i32;
-    while index < count {
-        platform::in_frame(rel(0x80A9_AFF0u32), || kaiten_houdai_clear_dead_shot_handles_80a9aff0(actor, index as usize, 0));
-        platform::in_frame(rel(0x80A9_AFF0u32), || kaiten_houdai_clear_dead_shot_handles_80a9aff0(actor, index as usize, 1));
+    while index < kaiten.slot_count() as i32 {
+        crate::platform::call3(
+            crate::platform::rel(0x80A9_AFF0usize),
+            actor as u32,
+            index as u32,
+            0,
+        );
+        crate::platform::call3(
+            crate::platform::rel(0x80A9_AFF0usize),
+            actor as u32,
+            index as u32,
+            1,
+        );
         call2(rel(FN_80A9B280), actor as u32, index as u32);
         index += 1;
     }

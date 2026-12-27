@@ -588,8 +588,8 @@ pub unsafe fn init_rot_dokan_models_8072f370(this: usize) {
         0x20,
         0
     );
-    crate::platform::in_frame(crate::platform::rel(0x8072_F3D0u32), || allocate_rot_dokan_model_array_8072f3d0(this));
-    crate::platform::in_frame(crate::platform::rel(0x8072_F430u32), || load_rot_dokan_models_8072f430(this));
+    crate::platform::call1(crate::platform::rel(0x8072_F3D0usize), this as u32);
+    crate::platform::call1(crate::platform::rel(0x8072_F430usize), this as u32);
     abi_call1!(0x8016_A9B0, this + 0x3D0);
 }
 

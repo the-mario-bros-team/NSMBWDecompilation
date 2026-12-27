@@ -77,11 +77,15 @@ pub unsafe fn execute_state_fall_806ea410(actor: usize) {
 /// `observed:` the C prints the two helpers without arguments; both take the
 /// owner mask and count from this reconstruction.
 pub unsafe fn execute_state_wait_806ea4e0(actor: usize) {
-    let mask = crate::platform::in_frame(crate::platform::rel(0x806E_A030u32), || collect_collision_masks_806ea030(actor));
+    let mask = crate::platform::call1(crate::platform::rel(0x806E_A030usize), actor as u32);
     let count = count_mask_bits_806ea0f0(mask);
     let limit = platform::read_u32(0x8042_9CA0);
     if limit != 0 && limit <= count {
-        vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_E5C8));
+        vmethod1(
+            actor + DActorState::OFFSET_STATE_MGR,
+            0x18,
+            crate::platform::rel(0x8082_E5C8),
+        );
     }
 }
 

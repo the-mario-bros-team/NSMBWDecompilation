@@ -527,11 +527,11 @@ pub unsafe fn kild_create_models_by_size_type_80aabef0(this: usize) {
         0x20,
     );
     if kild.size_type() == 1 {
-        platform::in_frame(rel(0x80AA_BF70u32), || kild_create_segmented_models_80aabf70(this));
+        crate::platform::call1(crate::platform::rel(0x80AA_BF70usize), this as u32);
     } else if kild.size_type() == 2 {
-        platform::in_frame(rel(0x80AA_C110u32), || kild_create_single_segment_models_80aac110(this));
+        crate::platform::call1(crate::platform::rel(0x80AA_C110usize), this as u32);
     } else {
-        platform::in_frame(rel(0x80AA_C270u32), || kild_create_top_model_and_shot_anim_80aac270(this));
+        crate::platform::call1(crate::platform::rel(0x80AA_C270usize), this as u32);
     }
     call1(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, kild.allocator_addr());
 }

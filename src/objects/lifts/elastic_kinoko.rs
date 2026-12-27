@@ -671,10 +671,15 @@ pub unsafe fn load_kinoko_slide_models_80677dd0(actor: usize, count: u32) {
     DaElasticKinoko::at(actor).set_unk_3ec(resource);
 
     // observed: the C uses `do { ... } while (cursor < actor + count*0xC + 0x3F0)`.
-    let mut cursor = actor + 0x3F0;
+    let mut cursor = (actor as u32).wrapping_add(0x3F0);
+    let end = cursor.wrapping_add(count.wrapping_mul(0xC));
     loop {
-        let model = abi_call2!(0x8023_9E30, actor + DaElasticKinoko::OFFSET_UNK_3EC, crate::platform::rel(0x807E_B7ECu32));
-        let mut binding = crate::platform::GuestLocal::new( [model]);
+        let model = abi_call2!(
+            0x8023_9E30,
+            actor + DaElasticKinoko::OFFSET_UNK_3EC,
+            crate::platform::rel(0x807E_B7ECu32)
+        );
+        let mut binding = crate::platform::GuestLocal::at_frame(8, [model]);
         abi_call6!(
             0x8016_A3A0,
             cursor,
@@ -685,8 +690,8 @@ pub unsafe fn load_kinoko_slide_models_80677dd0(actor: usize, count: u32) {
             0
         );
         abi_call1!(0x8006_4BF0, cursor);
-        cursor += 0xC;
-        if cursor >= actor + count as usize * 0xC + 0x3F0 {
+        cursor = cursor.wrapping_add(0xC);
+        if cursor >= end {
             break;
         }
     }

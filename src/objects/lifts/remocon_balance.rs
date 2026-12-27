@@ -2135,10 +2135,14 @@ pub unsafe fn update_target_height(this: usize) -> u32 {
 /// `cmp`/`extsb` sign gates plus the `0x65E <= count` test were re-read from the
 /// raw words.
 pub unsafe fn update_rider_pass(this: usize) {
-    let mut report = crate::platform::GuestLocal::new( [0u8; 20]);
+    let mut report = crate::platform::GuestLocal::at_frame_unwritten(8, [0u8; 4]);
     abi_call2!(0x8004_41E0, this, report.as_mut_ptr());
-    let mut flags = crate::platform::GuestLocal::<u32>::new( 0u32);
-    let count = crate::platform::in_frame(crate::platform::rel(0x806C_FB30u32), || scan_child_status(this, (flags.as_mut_ptr() as *mut u32) as usize));
+    let mut flags = crate::platform::GuestLocal::<u32>::at_frame_unwritten(0xC, 0u32);
+    let count = crate::platform::call2(
+        crate::platform::rel(0x806C_FB30usize),
+        this as u32,
+        (flags.as_mut_ptr() as *mut u32) as u32,
+    );
 
     let slot = report[0] as i8;
     if slot < 0 {
@@ -2150,8 +2154,12 @@ pub unsafe fn update_rider_pass(this: usize) {
     if (count as i32) >= DaRemoconBalance::at(this).required_rider_count() as i32
         && (DaLiftRemoconMain::at(this).rider_slot()) >= 0
     {
-        crate::platform::in_frame(crate::platform::rel(0x806D_06A0u32), || start_achievement(this));
-        vmethod1(this + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_D550));
+        crate::platform::call1(crate::platform::rel(0x806D_06A0usize), this as u32);
+        vmethod1(
+            this + DActorState::OFFSET_STATE_MGR,
+            0x18,
+            crate::platform::rel(0x8082_D550),
+        );
     }
 
     release_rider_slot(this);

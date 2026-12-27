@@ -78,18 +78,28 @@ pub unsafe fn execute_state_fall_806eb540(actor: usize) {
 /// # Confidence
 /// high - the scan, the latch update and the event are explicit.
 pub unsafe fn execute_state_wait_806eb600(actor: usize) {
-    let mut slot = crate::platform::GuestLocal::new( [0u16; 2]);
-    let mut mask = crate::platform::GuestLocal::<u32>::new( 0u32);
-    let mut held = crate::platform::GuestLocal::<u32>::new( 0u32);
-    let result = crate::platform::in_frame(crate::platform::rel(0x806E_AE50u32), || build_line_spin_masks_806eae50(
-        actor,
+    let mut slot = crate::platform::GuestLocal::at_frame_unwritten(8, [0u16; 2]);
+    let mut mask = crate::platform::GuestLocal::<u32>::at_frame_unwritten(0x10, 0u32);
+    let mut held = crate::platform::GuestLocal::<u32>::at_frame_unwritten(0xC, 0u32);
+    let result = (crate::platform::call4(
+        crate::platform::rel(0x806E_AE50usize),
+        actor as u32,
         slot.as_mut_ptr() as u32,
         (mask.as_mut_ptr() as *mut u32) as u32,
         (held.as_mut_ptr() as *mut u32) as u32,
-    ));
-    crate::platform::in_frame(crate::platform::rel(0x806E_B060u32), || feed_line_spin_latches_806eb060(actor, *mask, *held));
+    ) as i32);
+    crate::platform::call3(
+        crate::platform::rel(0x806E_B060usize),
+        actor as u32,
+        *mask as u32,
+        *held as u32,
+    );
     if result == 2 {
-        vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_E688));
+        vmethod1(
+            actor + DActorState::OFFSET_STATE_MGR,
+            0x18,
+            crate::platform::rel(0x8082_E688),
+        );
     }
 }
 
@@ -125,27 +135,44 @@ pub unsafe fn execute_state_wait_806eb600(actor: usize) {
 /// `ldexpf` noise around the float fields is the paired-single artifact.
 pub unsafe fn execute_state_move_806eb6b0(actor: usize) {
     let flag = DaLineSpinLift::at(actor).suppress_event();
-    let mut slot = crate::platform::GuestLocal::new( [0u16; 2]);
-    let mut mask = crate::platform::GuestLocal::<u32>::new( 0u32);
-    let mut held = crate::platform::GuestLocal::<u32>::new( 0u32);
-    let mut position = crate::platform::GuestLocal::new( [0f32; 2]);
-    let mut out = crate::platform::GuestLocal::new( [0f32; 2]);
+    let mut slot = crate::platform::GuestLocal::at_frame_unwritten(8, [0u16; 2]);
+    let mut mask = crate::platform::GuestLocal::<u32>::at_frame_unwritten(0x10, 0u32);
+    let mut held = crate::platform::GuestLocal::<u32>::at_frame_unwritten(0xC, 0u32);
+    let mut position = crate::platform::GuestLocal::new([0f32; 2]);
+    let mut out = crate::platform::GuestLocal::new([0f32; 2]);
 
-    let result = crate::platform::in_frame(crate::platform::rel(0x806E_AE50u32), || build_line_spin_masks_806eae50(
-        actor,
+    let result = (crate::platform::call4(
+        crate::platform::rel(0x806E_AE50usize),
+        actor as u32,
         slot.as_mut_ptr() as u32,
         (mask.as_mut_ptr() as *mut u32) as u32,
         (held.as_mut_ptr() as *mut u32) as u32,
-    ));
-    crate::platform::in_frame(crate::platform::rel(0x806E_B060u32), || feed_line_spin_latches_806eb060(actor, *mask, *held));
+    ) as i32);
+    crate::platform::call3(
+        crate::platform::rel(0x806E_B060usize),
+        actor as u32,
+        *mask as u32,
+        *held as u32,
+    );
 
     if result == 2 {
         let speed = DaLineSpinLift::at(actor).carried_speed();
         DaLineSpinLift::at(actor).set_carry_speed(speed);
         if flag == 0 {
             let owner_word = FBase::at(actor).id();
-            crate::game::layouts::DBaseActor::at(actor as usize).angle().set_y(((crate::game::layouts::DBaseActor::at(actor as usize).angle().y() as u16).wrapping_sub(slot[0])) as i16);
-            abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
+            crate::game::layouts::DBaseActor::at(actor as usize)
+                .angle()
+                .set_y(
+                    ((crate::game::layouts::DBaseActor::at(actor as usize)
+                        .angle()
+                        .y() as u16)
+                        .wrapping_sub(slot[0])) as i16,
+                );
+            abi_call2!(
+                0x8006_A4B0,
+                position.as_mut_ptr() as u32,
+                actor + DBaseActor::OFFSET_POS
+            );
             abi_call5!(
                 0x8019_9390,
                 platform::read_u32(0x8042_9D60),
@@ -158,15 +185,27 @@ pub unsafe fn execute_state_move_806eb6b0(actor: usize) {
         DaLineSpinLift::at(actor).set_suppress_event(0);
         call_f32_u32(0x800C_1510, speed, (actor + 0x604) as u32);
     } else {
-        let mut speed = DaLineSpinLift::at(actor).carry_speed() + platform::read_f32(crate::platform::rel(0x807C_BED4));
+        let mut speed = DaLineSpinLift::at(actor).carry_speed()
+            + platform::read_f32(crate::platform::rel(0x807C_BED4));
         let floor = DaLineSpinLift::at(actor).speed_floor();
         if speed <= floor {
             speed = floor;
         }
         if flag == 0 {
             let owner_word = FBase::at(actor).id();
-            crate::game::layouts::DBaseActor::at(actor as usize).angle().set_y(((crate::game::layouts::DBaseActor::at(actor as usize).angle().y() as u16).wrapping_sub(0x333)) as i16);
-            abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
+            crate::game::layouts::DBaseActor::at(actor as usize)
+                .angle()
+                .set_y(
+                    ((crate::game::layouts::DBaseActor::at(actor as usize)
+                        .angle()
+                        .y() as u16)
+                        .wrapping_sub(0x333)) as i16,
+                );
+            abi_call2!(
+                0x8006_A4B0,
+                position.as_mut_ptr() as u32,
+                actor + DBaseActor::OFFSET_POS
+            );
             abi_call5!(
                 0x8019_9390,
                 platform::read_u32(0x8042_9D60),
@@ -185,8 +224,12 @@ pub unsafe fn execute_state_move_806eb6b0(actor: usize) {
 
     abi_call1!(0x800C_1230, actor + 0x604);
     abi_call2!(0x800C_12B0, out.as_mut_ptr() as u32, actor + 0x604);
-    crate::game::layouts::DBaseActor::at(actor as usize).pos().set_x(out[0]);
-    crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(out[1]);
+    crate::game::layouts::DBaseActor::at(actor as usize)
+        .pos()
+        .set_x(out[0]);
+    crate::game::layouts::DBaseActor::at(actor as usize)
+        .pos()
+        .set_y(out[1]);
 }
 
 

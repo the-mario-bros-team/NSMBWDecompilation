@@ -1578,8 +1578,13 @@ pub unsafe fn rebuild_lift_water_wheel_planks_806e26b0(this: usize) {
 /// to the buffer slot in the reflection test; the raw `addi` uses the plain
 /// `+0x48`/`-0x48` on `iVar2`, which is what is reproduced here.
 pub unsafe fn steer_lift_water_wheel_tilt_806e2e40(actor: usize) {
-    let mut probe = crate::platform::GuestLocal::new( [0u16; 10]);
-    if crate::platform::in_frame(crate::platform::rel(0x806E_2950u32), || pick_lift_water_wheel_rider_angle_806e2950(actor, probe.as_mut_ptr() as usize)) == 0 {
+    let mut probe = crate::platform::GuestLocal::at_frame_unwritten(8, [0u16; 1]);
+    if crate::platform::call2(
+        crate::platform::rel(0x806E_2950usize),
+        actor as u32,
+        probe.as_mut_ptr() as u32,
+    ) == 0
+    {
         step_lift_water_wheel_tilt_806e2e10(actor);
         return;
     }

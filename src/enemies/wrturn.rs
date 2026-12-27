@@ -418,7 +418,7 @@ pub unsafe fn da_en_wrturn_initialize_state_move(this: usize) {
     let body = DBaseActor::at(this);
     wrturn.set_raw_angle(0);
     wrturn.set_angle_sum(0);
-    platform::in_frame(rel(0x80B2_7CE0u32), || da_en_wrturn_bg_update(this, 1));
+    crate::platform::call2(crate::platform::rel(0x80B2_7CE0usize), this as u32, 1);
     wrturn.set_player_flag(0);
     wrturn.set_player_flag_1(0);
     wrturn.set_player_flag_2(0);

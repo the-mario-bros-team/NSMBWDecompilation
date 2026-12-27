@@ -530,38 +530,103 @@ pub unsafe fn waki_kokoopa_fire_write_point_by_mode_807499d0(out: usize, actor: 
     let mode = if count < 2 { 0 } else { mode };
 
     match mode {
-        0 => platform::in_frame(rel(0x8074_9C00u32), || waki_kokoopa_fire_copy_player_pos_80749c00(out, actor as u32, waki_kokoopa_fire.unk_3dc())),
-        1 => platform::in_frame(rel(0x8074_9C00u32), || waki_kokoopa_fire_copy_player_pos_80749c00(out, actor as u32, waki_kokoopa_fire.unk_3e0())),
+        0 => {
+            crate::platform::call3(
+                crate::platform::rel(0x8074_9C00usize),
+                out as u32,
+                actor as u32,
+                waki_kokoopa_fire.unk_3dc() as u32,
+            );
+        }
+        1 => {
+            crate::platform::call3(
+                crate::platform::rel(0x8074_9C00usize),
+                out as u32,
+                actor as u32,
+                waki_kokoopa_fire.unk_3e0() as u32,
+            );
+        }
         2 => {
             let mut index = count - 2;
             if index < 0 {
                 index = 0;
             }
-            let slot = (actor as i32 + index * 4 + 0x3DC) as u32 as usize;
-            platform::in_frame(rel(0x8074_9C00u32), || waki_kokoopa_fire_copy_player_pos_80749c00(out, actor as u32, platform::read_u32(slot)));
+            let slot = (actor as u32)
+                .wrapping_add((index as u32).wrapping_mul(4))
+                .wrapping_add(0x3DC) as usize;
+            {
+                crate::platform::call3(
+                    crate::platform::rel(0x8074_9C00usize),
+                    out as u32,
+                    actor as u32,
+                    platform::read_u32(slot) as u32,
+                );
+            };
         }
         3 => {
             let mut index = count - 1;
             if index < 0 {
                 index = 0;
             }
-            let slot = (actor as i32 + index * 4 + 0x3DC) as u32 as usize;
-            platform::in_frame(rel(0x8074_9C00u32), || waki_kokoopa_fire_copy_player_pos_80749c00(out, actor as u32, platform::read_u32(slot)));
+            let slot = (actor as u32)
+                .wrapping_add((index as u32).wrapping_mul(4))
+                .wrapping_add(0x3DC) as usize;
+            {
+                crate::platform::call3(
+                    crate::platform::rel(0x8074_9C00usize),
+                    out as u32,
+                    actor as u32,
+                    platform::read_u32(slot) as u32,
+                );
+            };
         }
         4 => {
-            let index = platform::in_frame(rel(0x8074_9D00u32), || waki_kokoopa_fire_nearest_axis_player_80749d00(actor));
-            let slot = (actor as i32 + index * 4 + 0x3DC) as u32 as usize;
-            platform::in_frame(rel(0x8074_9C00u32), || waki_kokoopa_fire_copy_player_pos_80749c00(out, actor as u32, platform::read_u32(slot)));
+            let index =
+                (crate::platform::call1(crate::platform::rel(0x8074_9D00usize), actor as u32)
+                    as i32);
+            let slot = (actor as u32)
+                .wrapping_add((index as u32).wrapping_mul(4))
+                .wrapping_add(0x3DC) as usize;
+            {
+                crate::platform::call3(
+                    crate::platform::rel(0x8074_9C00usize),
+                    out as u32,
+                    actor as u32,
+                    platform::read_u32(slot) as u32,
+                );
+            };
         }
         5 => {
-            let index = platform::in_frame(rel(0x8074_9DE0u32), || waki_kokoopa_fire_max_axis_player_80749de0(actor));
-            let slot = (actor as i32 + index * 4 + 0x3DC) as u32 as usize;
-            platform::in_frame(rel(0x8074_9C00u32), || waki_kokoopa_fire_copy_player_pos_80749c00(out, actor as u32, platform::read_u32(slot)));
+            let index =
+                (crate::platform::call1(crate::platform::rel(0x8074_9DE0usize), actor as u32)
+                    as i32);
+            let slot = (actor as u32)
+                .wrapping_add((index as u32).wrapping_mul(4))
+                .wrapping_add(0x3DC) as usize;
+            {
+                crate::platform::call3(
+                    crate::platform::rel(0x8074_9C00usize),
+                    out as u32,
+                    actor as u32,
+                    platform::read_u32(slot) as u32,
+                );
+            };
         }
         6 => {
-            let index = platform::in_frame(rel(0x8074_9E90u32), || waki_kokoopa_fire_min_axis_player_80749e90(actor));
-            let slot = (actor as i32 + index * 4 + 0x3DC) as u32 as usize;
-            platform::in_frame(rel(0x8074_9C00u32), || waki_kokoopa_fire_copy_player_pos_80749c00(out, actor as u32, platform::read_u32(slot)));
+            let index =
+                (crate::platform::call1(crate::platform::rel(0x8074_9E90usize), actor as u32)
+                    as i32);
+            let slot = (actor as u32)
+                .wrapping_add((index as u32).wrapping_mul(4))
+                .wrapping_add(0x3DC) as usize;
+            {
+                crate::platform::call3(
+                    crate::platform::rel(0x8074_9C00usize),
+                    out as u32,
+                    actor as u32,
+                    platform::read_u32(slot) as u32,
+                );
+            };
         }
         7 => {
             // unknown: 0x80749C50 blends the first two entries; it has no

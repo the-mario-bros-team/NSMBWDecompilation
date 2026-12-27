@@ -888,8 +888,10 @@ pub unsafe fn load_wendy_models_806b7170(actor: usize) {
 /// GQR-rejected but is called by address, as the C does.
 pub unsafe fn run_wendy_state_init_806b6f10(actor: usize) -> u32 {
     let variant = abi_call1!(crate::platform::rel(0x806B_7800), actor);
-    DaKokoopaRing::at(actor as usize).set_record_count((platform::read_u32(crate::platform::rel(0x807C_ABAC) + variant as usize * 4)) as i32);
-    platform::in_frame(crate::platform::rel(0x806B_7170u32), || load_wendy_models_806b7170(actor));
+    DaKokoopaRing::at(actor as usize).set_record_count(
+        (platform::read_u32(crate::platform::rel(0x807C_ABAC) + variant as usize * 4)) as i32,
+    );
+    crate::platform::call1(crate::platform::rel(0x806B_7170usize), actor as u32);
 
     let shared_scale = platform::read_u32(crate::platform::rel(0x807C_AB84));
     let speed_a = platform::read_u32(crate::platform::rel(0x807C_AB4C));
@@ -897,15 +899,33 @@ pub unsafe fn run_wendy_state_init_806b6f10(actor: usize) -> u32 {
     let speed_c = platform::read_u32(crate::platform::rel(0x807C_AB50));
     let block_speed = platform::read_u32(crate::platform::rel(0x807C_AB54));
 
-    DBaseActor::at(actor as usize).scale().set_x(f32::from_bits(shared_scale));
-    DBaseActor::at(actor as usize).scale().set_y(f32::from_bits(shared_scale));
-    DBaseActor::at(actor as usize).scale().set_z(f32::from_bits(shared_scale));
-    DActor::at(actor as usize).visible_offset().set_x(f32::from_bits(speed_b));
-    DActor::at(actor as usize).visible_offset().set_y(f32::from_bits(speed_b));
-    DActor::at(actor as usize).visible_size().set_x(f32::from_bits(speed_a));
-    DActor::at(actor as usize).visible_size().set_y(f32::from_bits(speed_a));
-    DActor::at(actor as usize).unk_328().set_x(f32::from_bits(speed_c));
-    DActor::at(actor as usize).unk_328().set_y(f32::from_bits(speed_c));
+    DBaseActor::at(actor as usize)
+        .scale()
+        .set_x(f32::from_bits(shared_scale));
+    DBaseActor::at(actor as usize)
+        .scale()
+        .set_y(f32::from_bits(shared_scale));
+    DBaseActor::at(actor as usize)
+        .scale()
+        .set_z(f32::from_bits(shared_scale));
+    DActor::at(actor as usize)
+        .visible_offset()
+        .set_x(f32::from_bits(speed_b));
+    DActor::at(actor as usize)
+        .visible_offset()
+        .set_y(f32::from_bits(speed_b));
+    DActor::at(actor as usize)
+        .visible_size()
+        .set_x(f32::from_bits(speed_a));
+    DActor::at(actor as usize)
+        .visible_size()
+        .set_y(f32::from_bits(speed_a));
+    DActor::at(actor as usize)
+        .unk_328()
+        .set_x(f32::from_bits(speed_c));
+    DActor::at(actor as usize)
+        .unk_328()
+        .set_y(f32::from_bits(speed_c));
 
     DBaseActor::at(actor as usize).set_flags_120(DBaseActor::at(actor as usize).flags_120() | 0x80);
     DaKokoopaRing::at(actor as usize).set_unk_534(platform::read_u32(0x8042_A200));
@@ -936,18 +956,31 @@ pub unsafe fn run_wendy_state_init_806b6f10(actor: usize) -> u32 {
         block += 1;
     }
 
-    DaKokoopaRing::at(actor as usize).set_unk_1048(abi_call1!(crate::platform::rel(0x806B_77D0), actor));
+    DaKokoopaRing::at(actor as usize)
+        .set_unk_1048(abi_call1!(crate::platform::rel(0x806B_77D0), actor));
     abi_call1!(crate::platform::rel(0x806B_7340), actor);
 
     // observed: the C calls 0x806B7830 twice; the second result decides between
     // the two interface states and the fallback.
     let state = abi_call1!(crate::platform::rel(0x806B_7830), actor);
     if state == 0 {
-        vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_C5C0));
+        vmethod1(
+            actor + DActorState::OFFSET_STATE_MGR,
+            0x18,
+            crate::platform::rel(0x8082_C5C0),
+        );
     } else if abi_call1!(crate::platform::rel(0x806B_7830), actor) == 1 {
-        vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_C580));
+        vmethod1(
+            actor + DActorState::OFFSET_STATE_MGR,
+            0x18,
+            crate::platform::rel(0x8082_C580),
+        );
     } else {
-        vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_C5C0));
+        vmethod1(
+            actor + DActorState::OFFSET_STATE_MGR,
+            0x18,
+            crate::platform::rel(0x8082_C5C0),
+        );
     }
 
     1

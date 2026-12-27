@@ -92,12 +92,16 @@ const PATH_80B342FC: usize = 0x80B3_42FC;
 /// high - both branches and the switch are literal.
 pub unsafe fn da_en_barrel_execute_state_wait(actor: usize) {
     let barrel = DaEnBarrel::at(actor);
-    if platform::in_frame(crate::platform::rel(0x80A0_8DC0u32), || lift_taru_adopt_first_rider_player_80a08dc0(actor)) == 0 {
-        crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(barrel.ride_height());
+    if crate::platform::call1(crate::platform::rel(0x80A0_8DC0usize), actor as u32) == 0 {
+        crate::game::layouts::DBaseActor::at(actor as usize)
+            .pos()
+            .set_y(barrel.ride_height());
     } else {
         call4_f64x2(
             D_BG_SET_WATER_IN_WAVE,
-            crate::game::layouts::DBaseActor::at(actor as usize).pos().x() as f64,
+            crate::game::layouts::DBaseActor::at(actor as usize)
+                .pos()
+                .x() as f64,
             barrel.ride_height() as f64,
             platform::read_u32(DATA_80429DD0),
             0x16,
@@ -132,11 +136,11 @@ pub unsafe fn da_en_barrel_execute_state_wait(actor: usize) {
 /// are inferred from the neighbouring steps.
 pub unsafe fn da_en_barrel_execute_state_wait2(actor: usize) {
     let barrel = DaEnBarrel::at(actor);
-    if platform::in_frame(crate::platform::rel(0x80A0_8DC0u32), || lift_taru_adopt_first_rider_player_80a08dc0(actor)) == 0 {
+    if crate::platform::call1(crate::platform::rel(0x80A0_8DC0usize), actor as u32) == 0 {
         barrel.set_walk_timer(0x14);
         switch_state(actor, crate::platform::rel(STATE_WAIT));
     } else if barrel.rider_type() == 3 {
-        if platform::in_frame(crate::platform::rel(0x80A0_8DC0u32), || lift_taru_adopt_first_rider_player_80a08dc0(actor)) == 0 {
+        if crate::platform::call1(crate::platform::rel(0x80A0_8DC0usize), actor as u32) == 0 {
             switch_state(actor, crate::platform::rel(STATE_WAIT));
         }
     } else {
@@ -169,7 +173,7 @@ pub unsafe fn da_en_barrel_execute_state_wait2(actor: usize) {
 /// medium - the arithmetic is literal; the timer and type roles are inferred.
 pub unsafe fn da_en_barrel_execute_state_down(actor: usize) {
     let barrel = DaEnBarrel::at(actor);
-    if platform::in_frame(crate::platform::rel(0x80A0_8DC0u32), || lift_taru_adopt_first_rider_player_80a08dc0(actor)) == 0 {
+    if crate::platform::call1(crate::platform::rel(0x80A0_8DC0usize), actor as u32) == 0 {
         if barrel.rider_type() == 3 {
             barrel.set_walk_timer(0x14);
         } else {
@@ -178,13 +182,28 @@ pub unsafe fn da_en_barrel_execute_state_down(actor: usize) {
         switch_state(actor, crate::platform::rel(STATE_UP));
     } else {
         let floor = barrel.ride_height() - read_f32(crate::platform::rel(FALL_FLOOR_OFFSET));
-        crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(crate::game::layouts::DBaseActor::at(actor as usize).speed().y() - barrel.vertical_step());
-        if crate::game::layouts::DBaseActor::at(actor as usize).pos().y() < floor {
+        crate::game::layouts::DBaseActor::at(actor as usize)
+            .speed()
+            .set_y(
+                crate::game::layouts::DBaseActor::at(actor as usize)
+                    .speed()
+                    .y()
+                    - barrel.vertical_step(),
+            );
+        if crate::game::layouts::DBaseActor::at(actor as usize)
+            .pos()
+            .y()
+            < floor
+        {
             if barrel.rider_type() == 3 {
                 switch_state(actor, crate::platform::rel(STATE_UP));
             } else {
-                crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(floor);
-                crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(read_f32(crate::platform::rel(LANDING_LIMIT)));
+                crate::game::layouts::DBaseActor::at(actor as usize)
+                    .pos()
+                    .set_y(floor);
+                crate::game::layouts::DBaseActor::at(actor as usize)
+                    .speed()
+                    .set_y(read_f32(crate::platform::rel(LANDING_LIMIT)));
                 switch_state(actor, crate::platform::rel(STATE_FALL));
             }
         }
@@ -214,10 +233,23 @@ pub unsafe fn da_en_barrel_execute_state_down(actor: usize) {
 /// medium - the three branch tails are literal, the state roles are inferred.
 pub unsafe fn da_en_barrel_execute_state_up(actor: usize) {
     let barrel = DaEnBarrel::at(actor);
-    if platform::in_frame(crate::platform::rel(0x80A0_8DC0u32), || lift_taru_adopt_first_rider_player_80a08dc0(actor)) == 0 {
-        crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(crate::game::layouts::DBaseActor::at(actor as usize).speed().y() + barrel.vertical_step());
-        if crate::game::layouts::DBaseActor::at(actor as usize).pos().y() > barrel.ride_height() {
-            crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(barrel.ride_height());
+    if crate::platform::call1(crate::platform::rel(0x80A0_8DC0usize), actor as u32) == 0 {
+        crate::game::layouts::DBaseActor::at(actor as usize)
+            .speed()
+            .set_y(
+                crate::game::layouts::DBaseActor::at(actor as usize)
+                    .speed()
+                    .y()
+                    + barrel.vertical_step(),
+            );
+        if crate::game::layouts::DBaseActor::at(actor as usize)
+            .pos()
+            .y()
+            > barrel.ride_height()
+        {
+            crate::game::layouts::DBaseActor::at(actor as usize)
+                .pos()
+                .set_y(barrel.ride_height());
             if barrel.rider_type() == 3 {
                 barrel.set_walk_timer(0x14);
                 switch_state(actor, crate::platform::rel(STATE_WAIT2));
@@ -227,9 +259,22 @@ pub unsafe fn da_en_barrel_execute_state_up(actor: usize) {
             }
         }
     } else if barrel.rider_type() == 3 {
-        crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(crate::game::layouts::DBaseActor::at(actor as usize).speed().y() + barrel.vertical_step());
-        if crate::game::layouts::DBaseActor::at(actor as usize).pos().y() > barrel.ride_height() {
-            crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(barrel.ride_height());
+        crate::game::layouts::DBaseActor::at(actor as usize)
+            .speed()
+            .set_y(
+                crate::game::layouts::DBaseActor::at(actor as usize)
+                    .speed()
+                    .y()
+                    + barrel.vertical_step(),
+            );
+        if crate::game::layouts::DBaseActor::at(actor as usize)
+            .pos()
+            .y()
+            > barrel.ride_height()
+        {
+            crate::game::layouts::DBaseActor::at(actor as usize)
+                .pos()
+                .set_y(barrel.ride_height());
             switch_state(actor, crate::platform::rel(STATE_WAIT2));
         }
     } else {
@@ -269,7 +314,7 @@ pub unsafe fn da_en_barrel_execute_state_fall(actor: usize) {
     let act = DActor::at(actor);
     let barrel = DaEnBarrel::at(actor);
     let body = DBaseActor::at(actor);
-    if platform::in_frame(crate::platform::rel(0x80A0_8DC0u32), || lift_taru_adopt_first_rider_player_80a08dc0(actor)) == 0 {
+    if crate::platform::call1(crate::platform::rel(0x80A0_8DC0usize), actor as u32) == 0 {
         barrel.set_unk_55e(0x14);
         switch_state(actor, crate::platform::rel(STATE_RISE));
         return;
@@ -277,23 +322,24 @@ pub unsafe fn da_en_barrel_execute_state_fall(actor: usize) {
     if read_f32(crate::platform::rel(IMPACT_OFFSET_LIMIT)) <= body.speed().y() {
         body.speed().set_y(body.speed().y() - barrel.decel_step());
     }
-    let within_band = body.pos().y() <= barrel.ride_height() - read_f32(crate::platform::rel(IMPACT_BAND));
+    let within_band =
+        body.pos().y() <= barrel.ride_height() - read_f32(crate::platform::rel(IMPACT_BAND));
     if !within_band && barrel.impact_armed() == 0 {
         barrel.set_impact_armed(1);
-        body.speed().set_y(body.speed().y() * read_f32(crate::platform::rel(DAMP_FACTOR)));
+        body.speed()
+            .set_y(body.speed().y() * read_f32(crate::platform::rel(DAMP_FACTOR)));
         return;
     }
     if body.speed().y() < read_f32(crate::platform::rel(LANDING_LIMIT)) {
-        if body.pos().y() >= barrel.ride_height() - read_f32(crate::platform::rel(IMPACT_CONTACT_BAND)) {
+        if body.pos().y()
+            >= barrel.ride_height() - read_f32(crate::platform::rel(IMPACT_CONTACT_BAND))
+        {
             let flags = barrel.impact_flags() & !0x40;
             barrel.set_impact_flags(flags);
         } else {
             let flags = barrel.impact_flags() | 0x40;
             barrel.set_impact_flags(flags);
-            let player = call1(
-                DA_PY_MNG_GET_PLAYER,
-                act.owner_player() as u32,
-            ) as usize;
+            let player = call1(DA_PY_MNG_GET_PLAYER, act.owner_player() as u32) as usize;
             let player_body = DBaseActor::at(player as usize);
             call6_f64x2(
                 vmethod(player, VPTR, 0x3FC),
@@ -333,25 +379,54 @@ pub unsafe fn da_en_barrel_execute_state_fall(actor: usize) {
 /// medium - the flow is literal, the state roles are inferred.
 pub unsafe fn da_en_barrel_execute_state_rise(actor: usize) {
     let barrel = DaEnBarrel::at(actor);
-    let has_rider = platform::in_frame(crate::platform::rel(0x80A0_8DC0u32), || lift_taru_adopt_first_rider_player_80a08dc0(actor)) != 0;
+    let has_rider =
+        crate::platform::call1(crate::platform::rel(0x80A0_8DC0usize), actor as u32) != 0;
     if !has_rider || barrel.rider_type() == 3 {
-        if crate::game::layouts::DBaseActor::at(actor as usize).speed().y() < read_f32(crate::platform::rel(BOUNCE_SPEED_LIMIT)) {
-            crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(crate::game::layouts::DBaseActor::at(actor as usize).speed().y() - barrel.decel_step());
+        if crate::game::layouts::DBaseActor::at(actor as usize)
+            .speed()
+            .y()
+            < read_f32(crate::platform::rel(BOUNCE_SPEED_LIMIT))
+        {
+            crate::game::layouts::DBaseActor::at(actor as usize)
+                .speed()
+                .set_y(
+                    crate::game::layouts::DBaseActor::at(actor as usize)
+                        .speed()
+                        .y()
+                        - barrel.decel_step(),
+                );
         }
-        if crate::game::layouts::DBaseActor::at(actor as usize).pos().y() > barrel.ride_height() {
+        if crate::game::layouts::DBaseActor::at(actor as usize)
+            .pos()
+            .y()
+            > barrel.ride_height()
+        {
             switch_state(actor, crate::platform::rel(STATE_STOP));
         }
         return;
     }
     let floor = barrel.ride_height() - read_f32(crate::platform::rel(BOUNCE_FLOOR_OFFSET));
     barrel.set_impact_flags(barrel.impact_flags() & !0x40);
-    if crate::game::layouts::DBaseActor::at(actor as usize).pos().y() < floor {
+    if crate::game::layouts::DBaseActor::at(actor as usize)
+        .pos()
+        .y()
+        < floor
+    {
         switch_state(actor, crate::platform::rel(STATE_RISE2));
     } else {
-        crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(crate::game::layouts::DBaseActor::at(actor as usize).speed().y() * read_f32(crate::platform::rel(BOUNCE_DAMP)));
+        crate::game::layouts::DBaseActor::at(actor as usize)
+            .speed()
+            .set_y(
+                crate::game::layouts::DBaseActor::at(actor as usize)
+                    .speed()
+                    .y()
+                    * read_f32(crate::platform::rel(BOUNCE_DAMP)),
+            );
         switch_state(actor, crate::platform::rel(STATE_FALL));
         // observed: `lfs r0,0x64(r31)` (0x80B2ABAC) / `stfs`: the float at the address.
-        barrel.set_decel_step(f32::from_bits(platform::read_u32(crate::platform::rel(DECEL_RESET_A) as usize)));
+        barrel.set_decel_step(f32::from_bits(platform::read_u32(
+            crate::platform::rel(DECEL_RESET_A) as usize,
+        )));
     }
 }
 
@@ -381,29 +456,52 @@ pub unsafe fn da_en_barrel_execute_state_rise(actor: usize) {
 /// use as a distance.
 pub unsafe fn da_en_barrel_execute_state_stop(actor: usize) {
     let barrel = DaEnBarrel::at(actor);
-    let has_rider = platform::in_frame(crate::platform::rel(0x80A0_8DC0u32), || lift_taru_adopt_first_rider_player_80a08dc0(actor)) != 0;
+    let has_rider =
+        crate::platform::call1(crate::platform::rel(0x80A0_8DC0usize), actor as u32) != 0;
     if !has_rider || barrel.rider_type() == 3 {
-        let reduced = crate::game::layouts::DBaseActor::at(actor as usize).speed().y() - barrel.decel_step();
+        let reduced = crate::game::layouts::DBaseActor::at(actor as usize)
+            .speed()
+            .y()
+            - barrel.decel_step();
         let slow = barrel.decel_step() <= read_f32(crate::platform::rel(LANDING_LIMIT));
-        crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(reduced);
+        crate::game::layouts::DBaseActor::at(actor as usize)
+            .speed()
+            .set_y(reduced);
         if slow {
-            if crate::game::layouts::DBaseActor::at(actor as usize).pos().y() > barrel.ride_height() {
+            if crate::game::layouts::DBaseActor::at(actor as usize)
+                .pos()
+                .y()
+                > barrel.ride_height()
+            {
                 let scaled = reduced * read_f32(crate::platform::rel(BOUNCE_DAMP));
                 // observed: `lfs`/`stfs`: the float at the address.
-                barrel.set_decel_step(f32::from_bits(platform::read_u32(crate::platform::rel(DECEL_RESET_B) as usize)));
-                crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(scaled);
+                barrel.set_decel_step(f32::from_bits(platform::read_u32(crate::platform::rel(
+                    DECEL_RESET_B,
+                )
+                    as usize)));
+                crate::game::layouts::DBaseActor::at(actor as usize)
+                    .speed()
+                    .set_y(scaled);
                 if barrel.rider_count() == 0 {
-                    crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(barrel.ride_height());
+                    crate::game::layouts::DBaseActor::at(actor as usize)
+                        .pos()
+                        .set_y(barrel.ride_height());
                     switch_state(actor, crate::platform::rel(STATE_WAIT));
                 }
             }
-        } else if crate::game::layouts::DBaseActor::at(actor as usize).pos().y()
+        } else if crate::game::layouts::DBaseActor::at(actor as usize)
+            .pos()
+            .y()
             < barrel.ride_height() - barrel.rider_count() as f32
         {
             let scaled = reduced * read_f32(crate::platform::rel(DAMP_FACTOR));
             // observed: `lfs`/`stfs`: the float at the address.
-            barrel.set_decel_step(f32::from_bits(platform::read_u32(crate::platform::rel(DECEL_RESET_C) as usize)));
-            crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(scaled);
+            barrel.set_decel_step(f32::from_bits(platform::read_u32(crate::platform::rel(
+                DECEL_RESET_C,
+            ) as usize)));
+            crate::game::layouts::DBaseActor::at(actor as usize)
+                .speed()
+                .set_y(scaled);
             barrel.set_rider_count(barrel.rider_count() >> 2);
         }
     } else {
