@@ -74,13 +74,17 @@ pub unsafe fn da_en_jugem_body_execute_state_move(actor: usize) {
     let jugem = DaEnJugemBody::at(actor);
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
-    platform::in_frame(rel(0x80A9_47F0u32), || lakitu_body_snap_to_owner_or_delete_80a947f0(actor));
-    platform::in_frame(rel(0x80A9_50C0u32), || lakitu_body_set_four_cc_floats_from_scale_80a950c0(actor));
+    call1(rel(0x80A9_47F0), actor as u32);
+    call1(rel(0x80A9_50C0), actor as u32);
 
     if jugem.alt_form() == 1 {
         let owner = call1(F_BASE_GET_CONNECT_PARENT, actor as u32) as usize;
         let state = call1(
-            vmethod(DActorMultiState::at(owner).state_mgr_addr() as usize, 0, 0x28),
+            vmethod(
+                DActorMultiState::at(owner).state_mgr_addr() as usize,
+                0,
+                0x28,
+            ),
             DActorMultiState::at(owner).state_mgr_addr(),
         ) as usize;
         let matched = call2(
@@ -90,16 +94,14 @@ pub unsafe fn da_en_jugem_body_execute_state_move(actor: usize) {
         );
 
         // observed: `-1 < (int)(-x | x)` is the compiler's `x == 0` test.
-        if (0u32.wrapping_sub(matched) | matched) as i32 >= 0
-            && jugem.armed() == 0
-        {
-            jugem.set_armed(1 as i32);
+        if (0u32.wrapping_sub(matched) | matched) as i32 >= 0 && jugem.armed() == 0 {
+            jugem.set_armed(1);
             call1(D_CC_ENTRY, act.cc().addr);
         }
 
         let cap = ro_f32(F_0);
         if jugem.fade() < cap {
-            let mut fade = jugem.fade() + ro_f32(F_1);
+            let fade = jugem.fade() + ro_f32(F_1);
             jugem.set_fade(fade);
             if cap <= fade {
                 jugem.set_fade(cap);
@@ -107,14 +109,12 @@ pub unsafe fn da_en_jugem_body_execute_state_move(actor: usize) {
         }
     }
 
-    if ro_f32(F_1_24) <= body.scale().x()
-        && jugem.armed() == 0
-    {
-        jugem.set_armed(1 as i32);
+    if ro_f32(F_1_24) <= body.scale().x() && jugem.armed() == 0 {
+        jugem.set_armed(1);
         call1(D_CC_ENTRY, act.cc().addr);
     }
 
-    if platform::in_frame(rel(0x80A9_4BF0u32), || lakitu_body_tick_retry_or_throw_if_parent_in_move_80a94bf0(actor)) != 0 {
+    if call1(rel(0x80A9_4BF0), actor as u32) != 0 {
         call1(
             vmethod(jugem.model_addr() as usize, 0, 0x1C),
             jugem.model_addr(),

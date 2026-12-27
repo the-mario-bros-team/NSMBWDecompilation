@@ -5,7 +5,6 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::{ScMultiReadU32Array};
 use crate::game::bases::*;
 use crate::game::layouts::{DScMulti, DScene};
 use crate::game::layouts::{GXRenderModeObj};
@@ -188,41 +187,36 @@ pub unsafe fn destroy_member_then_free_when_flagged_807ad1b0(object: usize, free
 /// The scene table, the holder and the 10x10 grid must be live.
 ///
 /// # Confidence
-/// medium - the strides, mask and index swap are literal; the two-byte output
-/// layout of `0x8062ED90` is inferred from the stack order in the export.
+/// high - the loop passes the same two bytes at `r1+9` and `r1+8` in every call.
 pub unsafe fn sc_multi_initialize_state_fade_in_end_wait(scene: usize) {
     let scene_fields = UirScMultiScene::at(scene);
     let screen = platform::read_u32(0x8042_9F7C) as usize;
-    let holder = scene_fields.unk_bc() as usize;
-    let holder_view = ScMultiHolder::at(holder);
-    let saved = holder_view.unk_500();
+    let saved = ScMultiHolder::at(scene_fields.unk_bc() as usize).unk_500();
+    let out = platform::GuestLocal::at_frame_unwritten(8, [0u8; 2]);
+    let ptr = out.as_mut_ptr() as usize;
 
     for row in 0..10usize {
         let base = screen + row * 0x50;
+        ScMultiHolder::at(scene_fields.unk_bc() as usize).set_unk_500(row as u32);
         for col in 0..10usize {
-            holder_view.set_unk_500(row as u32);
-            // inferred: the export declares `local_28` before `local_27[39]`,
-            // so byte 0 is local_28 and byte 1 is local_27[0].
-            let mut out = crate::platform::GuestLocal::new( [0u8; 40]);
-            let ptr = out.as_mut_ptr();
             abi_call4!(
                 crate::platform::rel(0x8062_ED90),
-                holder,
-                (ptr as usize + 1) as u32,
-                ptr as u32,
+                scene_fields.unk_bc(),
+                ptr + 1,
+                ptr,
                 col as u32
             );
             if platform::read_u32(0x8042_9F80) & 0x40 == 0 {
-                ScMultiRow8::at(base + col * 8).set_unk_770(out[1]);
-                ScMultiRow8::at(base + col * 8).set_unk_771(out[0]);
+                ScMultiRow8::at(base + col * 8).set_unk_770(platform::read_u8(ptr + 1));
+                ScMultiRow8::at(base + col * 8).set_unk_771(platform::read_u8(ptr));
             } else {
-                ScMultiRow8::at(base + col * 8).set_unk_400(out[1]);
-                ScMultiRow8::at(base + col * 8).set_unk_401(out[0]);
+                ScMultiRow8::at(base + col * 8).set_unk_400(platform::read_u8(ptr + 1));
+                ScMultiRow8::at(base + col * 8).set_unk_401(platform::read_u8(ptr));
             }
         }
     }
 
-    holder_view.set_unk_500(saved);
+    ScMultiHolder::at(scene_fields.unk_bc() as usize).set_unk_500(saved);
 }
 
 /// Queues the exit page when the course-setup confirm is pressed.
@@ -297,27 +291,31 @@ pub unsafe fn sc_multi_execute_state_return_title_final_confirm(screen: usize) {
         return;
     }
 
-    let pad = ScMultiReadU32Array::at(platform::read_u32(0x8042_9F50) as usize).unk_4(platform::read_u32(0x8042_A464) as usize) as usize;
-    let pad_fields = UirScMultiPad::at(pad);
-    let input = pad_fields.unk_1c();
+    let row = multi.selected_row();
+    let pads = platform::read_u32(0x8042_9F50);
+    let input = || {
+        let offset = platform::read_u32(0x8042_A464).wrapping_mul(4);
+        let pad = platform::read_u32(pads.wrapping_add(offset).wrapping_add(4) as usize);
+        UirScMultiPad::at(pad as usize).unk_1c()
+    };
 
-    if (multi.selected_row() as i32) == 1 && (input & 4) != 0 {
+    if row == 1 && (input() & 4) != 0 {
         multi.set_selected_row(0);
         DYesNoWindow::at(owner).set_unk_284(0);
-    } else if (multi.selected_row() as i32) == 0 && (input & 8) != 0 {
+    } else if row == 0 && (input() & 8) != 0 {
         multi.set_selected_row(1);
         DYesNoWindow::at(multi.yes_no_window() as usize).set_unk_284(1);
     } else {
         let confirm = vmethod1(platform::read_u32(0x8042_A468) as usize, 0x20, 0x900);
         if confirm == 0 {
             if abi_call1!(0x800B_53A0, 0) != 0 {
-                DYesNoWindow::at(owner).set_unk_299(1);
-                DYesNoWindow::at(owner).set_unk_284(1);
+                DYesNoWindow::at(multi.yes_no_window() as usize).set_unk_299(1);
+                DYesNoWindow::at(multi.yes_no_window() as usize).set_unk_284(1);
             }
         } else {
-            DYesNoWindow::at(owner).set_unk_296(1);
+            DYesNoWindow::at(multi.yes_no_window() as usize).set_unk_296(1);
             if (multi.selected_row() as i32) == 0 {
-                DYesNoWindow::at(owner).set_unk_298(1);
+                DYesNoWindow::at(multi.yes_no_window() as usize).set_unk_298(1);
                 vmethod1(screen + 0x74, 0x18, crate::platform::rel(0x8083_3960));
             }
         }

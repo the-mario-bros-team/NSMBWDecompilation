@@ -175,31 +175,37 @@ pub unsafe fn da_obj_larry_execute_state_brake(this: usize) {
 
     let mut crossed = false;
     // observed: either sampler leaves its result in `f1` for `0x801680E0`.
-    let rate: f64;
+    let rate: f32;
     // observed: the first test is on the old `+0x6D4` value (`addi r0,r6,0x4000`).
     if old_angle.wrapping_add(0x4000) <= 0x7FFF {
-        rate = normalise_i16_position_807137a0(this + DaObjLarry::OFFSET_UNK_6D6, crate::platform::rel(0x8080_6D3E), this + DaObjLarry::OFFSET_UNK_6D4);
+        rate = call_u32x3_f32(
+            platform::rel(0x8071_37A0),
+            (this + DaObjLarry::OFFSET_UNK_6D6) as u32,
+            platform::rel(0x8080_6D3E),
+            (this + DaObjLarry::OFFSET_UNK_6D4) as u32,
+        );
         if DaObjLarry::at(this).unk_6d6().wrapping_add(0x4000) > 0x7FFF {
             crossed = true;
         }
     } else {
-        // observed: the export keeps two overlapping halfword views of one
-        // 4-byte stack slot (`r1+0x0A` old, `r1+0x0C` new) and hands their
-        // addresses to the unsigned sampler.
-        let mut pair = crate::platform::GuestLocal::at_frame(0xa, [0u16; 2]);
-        pair[0] = old_angle;
-        pair[1] = new_angle;
-        rate = normalise_u16_position_80713690(
-            pair.as_ptr().add(1) as usize,
-            crate::platform::rel(0x8080_6D40),
-            pair.as_ptr() as usize,
+        let pair = platform::GuestLocal::at_frame(0xA, [old_angle, new_angle]);
+        let base = pair.as_ptr() as u32;
+        rate = call_u32x3_f32(
+            platform::rel(0x8071_3690),
+            base + 2,
+            platform::rel(0x8080_6D40),
+            base,
         );
         if DaObjLarry::at(this).unk_6d6().wrapping_add(0x4000) <= 0x7FFF {
             crossed = true;
         }
     }
 
-    call_f32_u32(0x8016_80E0, rate as f32, (this + DaObjLarry::OFFSET_CHR_ANIM) as u32);
+    call_f32_u32(
+        0x8016_80E0,
+        rate,
+        (this + DaObjLarry::OFFSET_CHR_ANIM) as u32,
+    );
     let update = ptr_at((DaObjLarry::at(this).model() as usize) + 0x1C);
     abi_call1!(update, (this + DaObjLarry::OFFSET_MODEL) as u32);
 
@@ -211,7 +217,9 @@ pub unsafe fn da_obj_larry_execute_state_brake(this: usize) {
         0x8023_7BD0,
         angle * platform::read_f32(crate::platform::rel(0x807C_CB74)), // 0.00390625
     );
-    DBaseActor::at(this as usize).pos().set_y((platform::read_f32(crate::platform::rel(0x8082_F8C4)) + bias) + span * wave);
+    DBaseActor::at(this as usize)
+        .pos()
+        .set_y((platform::read_f32(crate::platform::rel(0x8082_F8C4)) + bias) + span * wave);
 
     if crossed {
         let dispatch = actor_method(this, 0xD4);
