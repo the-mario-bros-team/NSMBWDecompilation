@@ -35923,6 +35923,9 @@ unsafe fn nx_80187710(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
+        // The prologue's `stw r0,0x194(r1)` saves LR in the caller's frame; the
+        // cells' indexed UV loads (`lfsx`) can reach that word.
+        crate::spill_caller_lr(gprs);
         nsmbw::ui::lyt::draw_window_frame_eight_cell_80187710_with_gprs(gprs);
         0
     })

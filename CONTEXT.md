@@ -392,6 +392,16 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+- **2026-12-27, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 34:**
+  - **`0x80187710` passes** (the last non-asm `diff-test` FAIL): the prologue's `stw r0,0x194(r1)` saves LR in the caller's
+    frame (entry `sp+4`), and cell 7's indexed UV load (`lfsx f1,r5,r9` with `rec[9] = 99`) reads that word. The Rust never
+    stored LR there, so u9 was 0 and `b1/(db*u9)` gave -inf at row slot 99 where the original kept 253.0. The
+    `nx_80187710` adapter now calls `crate::spill_caller_lr(gprs)` first (hand-wired in `generated_extra.rs`).
+  - **`0x8013F350` passes** (live boss SG, 16.0 vs 0.0): the ride model's `+0x5C` virtual also gets `f3 = 0.0`
+    (`lfs f3,-0x5928(r2)`); the Rust left f3 as it was. The three dead stack spills (`r1+0x20/0xC/0x1C`) are written too.
+  - Not done: `0x80159630` (its `0x8016C890` call sees the r8..r10 that `0x800B37E0` leaves; `GuestCallResult` has no
+    r8, so this needs r5..r10 results from `call_registers`), `0x8013C5F0`.
+
 - **2026-12-27, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 33:**
   - `0x80187710` still FAIL. Findings: r1 is `0x816FFE70` in the failing state, so `0x81700114` is `rows (r1+0x118) +
     4*99` - a `stfsx` row store whose index is a glyph-record byte (`rec[8]`/`rec[9]` + 0..6). The per-cell store order

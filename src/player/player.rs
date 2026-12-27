@@ -16494,17 +16494,32 @@ pub unsafe fn d_ac_py_initialize_state_demo_out_door(this: usize) {
         vcall60_f64(this, 0x428, (read_f32(W98_R2_5700_NEG2000) + yaw) as f64);
     }
     let ride = crate::game::layouts::DAcPy::at(this as usize).model() as usize;
-    vcall_f64_f64_u32(
-        ride,
-        0x5C,
-        read_f32(W98_VEC0) as f64,
-        RecW98Vec0::at(W98_VEC0).unk_4() as f64,
-        0,
-    );
+    // observed: `lfs f3,-0x5928(r2)` (0.0) is loaded for the `+0x5C` call too.
+    let ride_vtable = platform::read_u32(ride);
+    let ride_entry = platform::read_u32(ride_vtable.wrapping_add(0x5C) as usize) as usize;
+    platform::call_registers(
+        ride_entry,
+        &[ride as u32, 0],
+        &[
+            read_f32(W98_VEC0) as f64,
+            RecW98Vec0::at(W98_VEC0).unk_4() as f64,
+            f32::from_bits(zero) as f64,
+        ],
+    )
+    .expect("+0x5C call");
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_x((0) as i16);
     if platform::read_u32(SDA_59E0_WORD) == 1 {
         platform::call1(W98_FUN_8004E050, this as u32);
     }
+    // observed 0x8013F464..0x8013F47C: `+0x3FC`, `+0x400` and 0.0 are stored
+    // to the original's `r1+0x20`, `r1+0xC` and `r1+0x1C` (never read back).
+    let spill = |offset: u32, value: u32| {
+        let slot = platform::GuestLocal::at_frame(offset, value);
+        let _ = slot.as_ptr();
+    };
+    spill(0x20, platform::read_u32(this + 0x3FC));
+    spill(0xC, platform::read_u32(this + 0x400));
+    spill(0x1C, zero);
     if crate::game::layouts::DaPlBase::at(this as usize).unk_100c() != 0 {
         // observed: the export drops the repeated link argument here.
         let linked = platform::call1(W98_FUN_80162D00, crate::game::layouts::DaPlBase::at(this as usize).unk_100c()) as usize;
