@@ -11,7 +11,8 @@
 //! * [`profiles`]: sprite IDs, named actor profiles and spawn geometry from main.dol.
 //! * [`tileset_behavior`]: per-tile collision, slope geometry and interaction flags.
 //! * [`banner`]: the opening banner, icon and sound metadata.
-//! * [`brres`]: resource dictionaries in BRRES archives and HOME's BRTEX.
+//! * [`brres`]: textures, models and animation tracks in BRRES and HOME's BRTEX.
+//! * [`build_marker`]: revision and timestamp records in disc filenames.
 //! * [`sound_index`] and [`brstm`]: sound archive lookups and stream track maps.
 //! * [`rel_names`]: the separate REL module name table.
 //! * [`course`]: `Stage/<w>-<l>.arc`, its `course/course<n>.bin` blocks and
@@ -46,6 +47,7 @@ pub mod brres;
 pub mod brsar;
 pub mod brstm;
 pub mod bti;
+pub mod build_marker;
 pub mod course;
 pub mod course_package;
 pub mod csv;

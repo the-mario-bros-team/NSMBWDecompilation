@@ -39,7 +39,7 @@ fn sound_archive(data: &[u8]) -> Result<(), Error> {
 fn asset(name: &str, data: &[u8]) -> Result<(), Error> {
     match name.rsplit('.').next().unwrap_or_default() {
         "brres" | "brtex" => {
-            brres::parse(data)?;
+            brres::read(data)?;
         }
         "brlan" => {
             brlan::parse(data)?;
@@ -101,8 +101,9 @@ fn asset(name: &str, data: &[u8]) -> Result<(), Error> {
         "str" if name == "WIIMJ2DNP.str" => {
             rel_names::parse(data)?;
         }
-        _ if data.is_empty()
-            && (name.starts_with("COPYDATE_") || name.starts_with("REV_INFO_")) => {}
+        _ if name.starts_with("COPYDATE_") || name.starts_with("REV_INFO_") => {
+            build_marker::parse(name, data)?;
+        }
         _ => return Err(Error(format!("unhandled file {name}"))),
     }
     Ok(())

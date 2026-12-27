@@ -264,8 +264,14 @@ fn light_texture(data: &[u8]) -> Result<(LightTexture, &[u8]), Error> {
         ambient_scale: f32_at(b, 0x3c),
         mode: b[0x34],
         weights: weights
-            .chunks_exact(8)
-            .map(|w| LightWeight { scale: f32_at(w, 0), gradient: w[4], enabled: w[5] & 1 != 0 })
+            .as_chunks::<8>()
+            .0
+            .iter()
+            .map(|w| LightWeight {
+                scale: f32_at(w, 0),
+                gradient: w[4],
+                enabled: w[5] & 1 != 0,
+            })
             .collect(),
     };
     Ok((texture, rest))
@@ -304,7 +310,12 @@ pub fn parse(data: &[u8]) -> Result<EnvFile, Error> {
             if left.len() != usize::from(be16(b, 0x12)) * 8 {
                 return Err(bad("ambient colours do not fit"));
             }
-            let ambient = left.chunks_exact(8).map(|c| array(c, 0)).collect();
+            let ambient = left
+                .as_chunks::<8>()
+                .0
+                .iter()
+                .map(|c| array(c, 0))
+                .collect();
             (Content::LightSet(LightSet { lights, ambient, unk_14: array(b, 0x14) }), rest)
         }
         Some(b"FOGM") => {

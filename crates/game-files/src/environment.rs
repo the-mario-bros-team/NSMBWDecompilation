@@ -70,10 +70,7 @@ fn frame_env(data: &[u8]) -> Result<RawEnvFile, Error> {
     if data.len() - at != tail_count * LGHT_TAIL_SIZE {
         return Err(bad("bytes left over"));
     }
-    let tail = data[at..]
-        .chunks_exact(LGHT_TAIL_SIZE)
-        .map(|e| array(e, 0))
-        .collect();
+    let tail = data[at..].as_chunks::<LGHT_TAIL_SIZE>().0.to_vec();
     Ok(RawEnvFile {
         magic,
         header,

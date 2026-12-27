@@ -4,7 +4,7 @@ use crate::{assets::Id, brres, bti, demo, environment, rel, rel_names, staffroll
 fn extra_member(path: &str, data: &[u8]) -> Result<(), Error> {
     match path.rsplit('.').next() {
         Some("brres") => {
-            brres::parse(data)?;
+            brres::read(data)?;
         }
         Some("bti") => {
             bti::Bti::parse(data)?;
@@ -59,9 +59,9 @@ impl GameBundle {
             rel_names::parse(&data)?;
         } else if path.ends_with("/staffroll.bin") {
             staffroll::parse(&data)?;
-        } else if !data.is_empty()
-            || !(path.starts_with("COPYDATE_") || path.starts_with("REV_INFO_"))
-        {
+        } else if path.starts_with("COPYDATE_") || path.starts_with("REV_INFO_") {
+            crate::build_marker::parse(path, &data)?;
+        } else {
             return Err(Error(format!("unhandled disc file {path}")));
         }
         Ok(())

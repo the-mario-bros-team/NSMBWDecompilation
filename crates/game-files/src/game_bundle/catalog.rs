@@ -236,10 +236,7 @@ impl GameBundle {
             let dialogs_saved = dialogs(&read("home.csv")?)?;
             let no_save_dialogs = dialogs(&read("home_nosave.csv")?)?;
             let icons = tpl::parse(&read("homeBtnIcon.tpl")?)?;
-            let icon_resources = brres::parse(&read("HomeBtnIcon.brtex")?)?
-                .iter()
-                .map(|g| g.resources.len())
-                .sum();
+            let icon_resources = brres::read(&read("HomeBtnIcon.brtex")?)?.len();
             let (sequences, bank_samples) =
                 sounds(crate::archive_files(read("HomeButtonSe.arc")?)?)?;
             let mut speaker_samples = BTreeMap::new();
