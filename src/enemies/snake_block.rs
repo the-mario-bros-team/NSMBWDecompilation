@@ -1464,7 +1464,7 @@ pub unsafe fn snake_block_init_render_and_rail_80b04a30(actor: usize) {
         0x20,
         0,
     );
-    platform::in_frame(rel(0x80B0_4D00u32), || snake_block_run_helper_3ed0_on_all_segments_80b04d00(actor));
+    call1(rel(0x80B0_4D00), actor as u32);
     // untranslated: 0x80B04E90 fills the rail direction buffer; kept by
     // address so the call order stays literal.
     call1(rel(0x80B0_4E90), actor as u32);

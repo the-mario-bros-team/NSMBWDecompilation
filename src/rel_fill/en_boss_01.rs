@@ -754,7 +754,9 @@ pub unsafe fn forward_to_800ac560_80c19800(arg3: u32) -> u32 {
 /// # Original (untabled)
 /// - Address: `0x80C19810` (`d_en_bossNP`), 132 bytes.
 pub unsafe fn call_80096240_80c19810(this: usize) -> u32 {
-    call_80096240_80c19810_with_r31(this, 0)
+    // The adapter has already spilled the incoming r31 at r1+0x1C.
+    let saved = platform::GuestLocal::at_frame_unwritten(0x1C, [0u32; 1]);
+    call_80096240_80c19810_with_r31(this, read_u32(saved.as_ptr() as usize))
 }
 
 /// The indexed load at r1+8 can select the saved r31 at r1+0x1c.

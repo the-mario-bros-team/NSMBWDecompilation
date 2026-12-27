@@ -347,8 +347,16 @@ pub unsafe fn da_en_unizoo_initialize_state_ice_break_fall(this: usize) {
 ///
 /// # Confidence
 /// high - every branch, band value and immediate is literal; a band outside
-/// `1..4` is left at the zero default, which the original leaves undefined.
+/// `1..=4` uses the incoming f31, defaulting to zero without a register context.
 pub unsafe fn da_en_unizoo_execute_state_ice_break_fall(this: usize) {
+    da_en_unizoo_execute_state_ice_break_fall_with_f31(this, 0.0);
+}
+
+/// Preserves the incoming slope speed for bands outside the lookup table.
+///
+/// # Safety
+/// The clip holder and vtable must be valid as for [`da_en_unizoo_execute_state_ice_break_fall`].
+pub unsafe fn da_en_unizoo_execute_state_ice_break_fall_with_f31(this: usize, f31: f64) {
     let unz = DaEnUnizoo::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
@@ -399,7 +407,7 @@ pub unsafe fn da_en_unizoo_execute_state_ice_break_fall(this: usize) {
         } else {
             body.set_accel(ro_f32(F_0_1));
             // Outside 1..=4, r29 still holds the table base and f31 is live-in.
-            let mut speed = 0.0f32;
+            let mut speed = f31 as f32;
             let mut step = rel(TABLE_80B32230) as u16;
             if band == 1 {
                 speed = ro_f32(F_0_39);

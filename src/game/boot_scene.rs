@@ -881,7 +881,7 @@ pub unsafe fn is_global_byte_8042a2dd_set_8015c070() -> u32 {
 /// Waits for the display manager's six-resource load to finish.
 ///
 /// In plain English: take the live display manager and ask
-/// `0x80109480(manager)`; the step completes when that call reports `1`.
+/// `0x80109480(manager)` and treat any nonzero result as completion.
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row for `0x8015BE20`.
@@ -894,8 +894,7 @@ pub unsafe fn is_global_byte_8042a2dd_set_8015c070() -> u32 {
 /// None.
 ///
 /// # Returns
-/// `1` when `0x80109480` returns exactly `1` (the `cntlzw(value - 1) >> 5`
-/// fold, i.e. [`positive_test`]), `0` otherwise.
+/// `1` when `0x80109480` returns a nonzero word, `0` otherwise.
 ///
 /// # Side effects
 /// Whatever [`crate::game::worldmap::d_hbm_manage_load`] does: up to six resource
@@ -909,7 +908,7 @@ pub unsafe fn is_global_byte_8042a2dd_set_8015c070() -> u32 {
 pub unsafe fn is_80109480_step_done_8015be20() -> u32 {
     // observed: `bl 0x80109340` then `bl 0x80109480` with that result in `r3`.
     let manager = call0_r(W228_FN_80109340);
-    positive_test(platform::call1(W228_FN_80109480, manager)) as u32
+    u32::from(platform::call1(W228_FN_80109480, manager) != 0)
 }
 
 /// Creates resource `0x2E5` for the boot object and stores it at `+0xFC`.

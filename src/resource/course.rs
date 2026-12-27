@@ -760,7 +760,7 @@ pub unsafe fn section4b_entry_by_id(stage: usize, id: u32, out: usize) -> usize 
 /// # Confidence
 /// high - direct call and load.
 pub unsafe fn section4b_byte_c(stage: usize, id: u32) -> u8 {
-    let entry = section4b_entry_by_id(stage, id, 0);
+    let entry = platform::call3(0x8008_E410, stage as u32, id, 0) as usize;
     let entry_view = CourseSec4bEntry::at(entry);
     entry_view.unk_c()
 }
@@ -785,7 +785,7 @@ pub unsafe fn section4b_byte_c(stage: usize, id: u32) -> u8 {
 /// # Confidence
 /// high - direct call and load.
 pub unsafe fn section4b_byte_d(stage: usize, id: u32) -> u8 {
-    let entry = section4b_entry_by_id(stage, id, 0);
+    let entry = platform::call3(0x8008_E410, stage as u32, id, 0) as usize;
     let entry_view = CourseSec4bEntry::at(entry);
     entry_view.unk_d()
 }
@@ -810,7 +810,7 @@ pub unsafe fn section4b_byte_d(stage: usize, id: u32) -> u8 {
 /// # Confidence
 /// high - direct call and load.
 pub unsafe fn section4b_byte_12(stage: usize, id: u32) -> u8 {
-    let entry = section4b_entry_by_id(stage, id, 0);
+    let entry = platform::call3(0x8008_E410, stage as u32, id, 0) as usize;
     let entry_view = CourseSec4bEntry::at(entry);
     entry_view.unk_12()
 }
@@ -835,7 +835,7 @@ pub unsafe fn section4b_byte_12(stage: usize, id: u32) -> u8 {
 /// # Confidence
 /// high - direct call and load.
 pub unsafe fn section4b_byte_13(stage: usize, id: u32) -> u8 {
-    let entry = section4b_entry_by_id(stage, id, 0);
+    let entry = platform::call3(0x8008_E410, stage as u32, id, 0) as usize;
     let entry_view = CourseSec4bEntry::at(entry);
     entry_view.unk_13()
 }

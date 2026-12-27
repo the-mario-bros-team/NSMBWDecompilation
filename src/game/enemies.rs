@@ -21426,10 +21426,10 @@ pub(crate) const W145_FN_80AAF2B0: usize = 0x80AA_F2B0;
 /// Converts a float to the module's Q12 fixed-point word.
 ///
 /// The stream is `fctiwz` + `stfd` + `lwz` + `rlwinm rX,rX,12,0,19`, so the
-/// value is truncated toward zero, shifted left 12 and masked to 20 bits.
+/// value is truncated toward zero and its low 20 bits move to bits 31..12.
 #[inline]
 pub(crate) fn w145_q12(value: f32) -> u32 {
-    ((value as i32) as u32) << 12 & 0x000F_FFFF
+    (value as i32 as u32) << 12
 }
 
 /// Calls `fn(f32, f32, u32) -> f32`: the ring sampler `0x80AAF2B0`.

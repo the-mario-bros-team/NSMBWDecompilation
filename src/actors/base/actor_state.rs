@@ -137,8 +137,10 @@ pub unsafe fn s_f_state_fct_d_actor_state_dtor(this: usize, count: i32) -> usize
 /// `0x800671B0..0x80067224`.
 pub unsafe fn d_actor_state_dtor(this: usize, count: i32) -> usize {
     if this != 0 {
-        if this + 0x394 != 0 && this + 0x3AC != 0 {
-            platform::call2(W72_MEMBER_RELEASE_8015F9F0, (this + 0x3AC) as u32, 0);
+        let owner = (this as u32).wrapping_add(0x394);
+        let member = owner.wrapping_add(0x18);
+        if owner != 0 && member != 0 {
+            platform::call2(W72_MEMBER_RELEASE_8015F9F0, member, 0);
         }
         platform::call2(W72_MEMBER_RESET_800642B0, this as u32, 0);
         if count > 0 {
