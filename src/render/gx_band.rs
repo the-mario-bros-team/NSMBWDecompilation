@@ -11327,9 +11327,13 @@ pub unsafe fn nw4r_snd_task_manager_cancel_task(queue: usize, task: usize) {
 /// * `texture` - handle currently being destroyed (`r3`).
 /// * `mode` - release mode (`r4`): `0` = borrowed, `1` = owned.
 /// * `object` - the `0x104`-byte grid owner (`r5`).
+/// * `incoming_r27` - the caller's `r27` at entry. For any `mode` other than
+///   `0`/`1` the original never sets `r27` (saved by `_savegpr_22` at
+///   `0x80281F00`), so `mr r4,r27` at `0x80282014` hands the callback this value.
 ///
 /// # Returns
-/// Nothing; the callback receives `1` for mode 0 and `3` for mode 1.
+/// Nothing; the callback receives `1` for mode 0, `3` for mode 1, and
+/// `incoming_r27` otherwise.
 ///
 /// # Side effects
 /// Releases up to eight texture handles, clears `+0x8C/+0x9D/+0x9F`, possibly
@@ -11343,10 +11347,9 @@ pub unsafe fn nw4r_snd_task_manager_cancel_task(queue: usize, task: usize) {
 /// # Confidence
 /// medium - the loop and the two release calls are literal; the callback and
 /// mode roles are inferred from the `+0x94` store in `nw4r_snd_voice_acquire`.
-pub unsafe fn nw4r_snd_voice_ax_voice_callback_func(texture: usize, mode: i32, object: usize) {
-    // `// unknown:` for any other mode the C feeds an uninitialised local to
-    // the callback; `0` is used here so the body stays defined.
-    let mut callback_mode = 0u32;
+pub unsafe fn nw4r_snd_voice_ax_voice_callback_func(texture: usize, mode: i32, object: usize, incoming_r27: u32) {
+    // observed: modes other than 0/1 leave `r27` as the caller left it.
+    let mut callback_mode = incoming_r27;
     let mut owned = false;
     if mode == 0 {
         callback_mode = 1;

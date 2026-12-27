@@ -15780,7 +15780,7 @@ unsafe fn nx_800bb2e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::short_message_republish_byte_clamped(gprs[3] as u32);
+        nsmbw::game::stage::short_message_republish_byte_clamped(gprs[4] as u32);
         0
     })
 }
@@ -15909,7 +15909,7 @@ unsafe fn nx_800bb330(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::short_message_republish_byte_clamped_twin(gprs[3] as u32);
+        nsmbw::game::stage::short_message_republish_byte_clamped_twin(gprs[4] as u32);
         0
     })
 }
@@ -16992,7 +16992,7 @@ unsafe fn nx_8014e360(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::worldmap::da_yoshi_finalize_state_turn(gprs[3] as usize);
+        nsmbw::game::worldmap::da_yoshi_finalize_state_turn(gprs[3] as usize, gprs[4]);
         0
     })
 }
@@ -35443,7 +35443,7 @@ unsafe fn nx_8001ce60(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::arm_ready_owner_value_8001ce60(gprs[3] as u32) as u32
+        nsmbw::ui::hud::arm_ready_owner_value_8001ce60(gprs[4] as u32) as u32
     })
 }
 

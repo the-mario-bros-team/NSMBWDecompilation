@@ -9111,7 +9111,7 @@ unsafe fn n_800d4ad0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::engine::display::d_player_mdl_change_light_texture(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::engine::display::d_player_mdl_change_light_texture(gprs[4] as usize, gprs[5] as usize);
         0
     })
 }
@@ -30412,7 +30412,7 @@ unsafe fn n_8062ba30(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::world_map::multi_course_select::get_tbl_8062ba30(gprs[3] as i32) as u32
+        nsmbw::world_map::multi_course_select::get_tbl_8062ba30(gprs[4] as i32) as u32
     })
 }
 
@@ -45853,7 +45853,7 @@ unsafe fn n_806954c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::stage::intermittent::sand_pillar_release_targets(gprs[3] as usize);
+        nsmbw::stage::intermittent::sand_pillar_release_targets(gprs[3] as usize, fprs[1][0] as f32);
         0
     })
 }
@@ -45892,7 +45892,7 @@ unsafe fn n_806956b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::stage::intermittent::sand_pillar_retire_target_copy(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::stage::intermittent::sand_pillar_retire_target_copy(gprs[3] as usize, gprs[4] as usize, fprs[1][0] as f32);
         0
     })
 }
@@ -136565,8 +136565,7 @@ unsafe fn n_80ae69e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::enemies::cheep_cheep::fill_contact_record(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize);
-        0
+        nsmbw::enemies::cheep_cheep::fill_contact_record(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize)
     })
 }
 
@@ -188630,7 +188629,7 @@ unsafe fn n_80281ef0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::render::gx_band::nw4r_snd_voice_ax_voice_callback_func(gprs[3] as usize, gprs[4] as i32, gprs[5] as usize);
+        nsmbw::render::gx_band::nw4r_snd_voice_ax_voice_callback_func(gprs[3] as usize, gprs[4] as i32, gprs[5] as usize, gprs[27]);
         0
     })
 }
@@ -277296,7 +277295,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x80AE_65C0, 3, 0xE64D0, n_80ae65c0, Kind::Word),
     (0x80AE_6600, 3, 0xE6510, n_80ae6600, Kind::Word),
     (0x80AE_6880, 3, 0xE6790, n_80ae6880, Kind::Void),
-    (0x80AE_69E0, 3, 0xE68F0, n_80ae69e0, Kind::Void),
+    (0x80AE_69E0, 3, 0xE68F0, n_80ae69e0, Kind::Word),
     (0x80AE_6D70, 3, 0xE6C80, n_80ae6d70, Kind::Word),
     (0x80AE_6F00, 3, 0xE6E10, n_80ae6f00, Kind::Void),
     (0x80AE_6F10, 3, 0xE6E20, n_80ae6f10, Kind::Word),

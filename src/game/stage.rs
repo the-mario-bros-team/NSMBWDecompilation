@@ -35525,11 +35525,9 @@ pub unsafe fn state_children_reset_four(this: usize) {
 ///
 /// Resolves the current course/world record through [`W88_SLOT_OPEN`]
 /// (`0x800E0380(*(r13-0x5640), -1)`), reads the byte at `record + index + 9`,
-/// and passes that byte back through [`W88_SLOT_SET`] (`0x800CE330`), whose only
-/// observable effect is to clamp values above `'c'` (`0x63`) down to `0x63`.
-/// The stream also computes `r5 + 1` and sign-extends `r5` into the volatile
-/// scratch register `r0`; both results are discarded, so they are not
-/// translated.
+/// and passes that byte plus one, sign-extended (`addi r0,r5,1`;
+/// `extsb r5,r0`), to [`W88_SLOT_SET`] (`0x800CE330`), whose only observable
+/// effect is to clamp values above `'c'` (`0x63`) down to `0x63`.
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row and no export file for `0x800BB2E0`.
@@ -35543,7 +35541,7 @@ pub unsafe fn state_children_reset_four(this: usize) {
 ///   `stw r31,0x0C(r1)`; `mr r31,r4`; `3880FFFF li r4,-1`;
 ///   `806DA9C0 lwz r3,-0x5640(r13)`; `48025085 bl 0x800E0380`;
 ///   `7CA3FA14 add r5,r3,r31`; `mr r4,r31`; `88A50009 lbz r5,9(r5)`;
-///   `38050001 addi r0,r5,1` (dead); `7C050774 extsb r0,r5` (dead);
+///   `38050001 addi r0,r5,1`; `7C050774 extsb r5,r0`;
 ///   `4801301D bl 0x800CE330`; epilogue; `4E800020 bclr 20,0` (blr).
 ///
 /// # Arguments
@@ -35566,7 +35564,7 @@ pub unsafe fn state_children_reset_four(this: usize) {
 pub unsafe fn short_message_republish_byte_clamped(index: u32) {
     let record = platform::call2(W88_SLOT_OPEN, read_u32(G_WORLD_STATE), 0xffff_ffff);
     let value = read_u8((record as usize).wrapping_add(index as usize).wrapping_add(9));
-    platform::call3(W88_SLOT_SET, record, index, value as u32);
+    platform::call3(W88_SLOT_SET, record, index, value.wrapping_add(1) as i8 as i32 as u32);
 }
 
 // ===========================================================================
@@ -36325,9 +36323,9 @@ pub unsafe fn bake_flower2_skl_root_translations(this: usize) {
 /// Byte-for-byte the same shape as [`short_message_republish_byte_clamped`]: it resolves the current
 /// course/world record through [`W88_SLOT_OPEN`]
 /// (`0x800E0380(*(r13-0x5640), -1)`), reads `record + index + 9` and hands the
-/// byte to [`W88_SLOT_SET`] (`0x800CE330`), which clamps values above `'c'`.
-/// The only difference from the sibling is the discarded scratch write: this
-/// body computes `r5 - 1` instead of `r5 + 1` into `r0` before the `extsb`.
+/// byte minus one, sign-extended, to [`W88_SLOT_SET`] (`0x800CE330`), which
+/// clamps values above `'c'`. The only difference from the sibling: this body
+/// computes `r5 - 1` instead of `r5 + 1` before the `extsb`.
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row and no export file for `0x800BB330`.
@@ -36340,7 +36338,7 @@ pub unsafe fn bake_flower2_skl_root_translations(this: usize) {
 ///   `stw r31,0xC(r1)`; `mr r31,r4`; `3880FFFF li r4,-1`;
 ///   `806DA9C0 lwz r3,-0x5640(r13)`; `48025035 bl 0x800E0380`;
 ///   `7CA3FA14 add r5,r3,r31`; `mr r4,r31`; `88A50009 lbz r5,9(r5)`;
-///   `3805FFFF addi r0,r5,-1` (dead); `7C050774 extsb r0,r5` (dead);
+///   `3805FFFF addi r0,r5,-1`; `7C050774 extsb r5,r0`;
 ///   `48012FCD bl 0x800CE330`; epilogue; `4E800020 bclr 20,0` (blr).
 ///
 /// # Arguments
@@ -36363,7 +36361,7 @@ pub unsafe fn bake_flower2_skl_root_translations(this: usize) {
 pub unsafe fn short_message_republish_byte_clamped_twin(index: u32) {
     let record = platform::call2(W88_SLOT_OPEN, read_u32(G_WORLD_STATE), 0xffff_ffff);
     let value = read_u8((record as usize).wrapping_add(index as usize).wrapping_add(9));
-    platform::call3(W88_SLOT_SET, record, index, value as u32);
+    platform::call3(W88_SLOT_SET, record, index, value.wrapping_sub(1) as i8 as i32 as u32);
 }
 
 /// Rebinds a strip model when its cached stream word no longer matches.

@@ -26188,6 +26188,8 @@ pub unsafe fn da_yoshi_execute_state_turn(this: usize) {
 ///
 /// # Arguments
 /// - `this`: the WorldMap player, forwarded unchanged.
+/// - `arg4`: the caller's `r4`, forwarded unchanged; `0x8004D210` hands it on
+///   to the `+0x14` slot of the `+0x494` interface.
 ///
 /// # Returns
 /// Whatever `0x8004D210` returns.
@@ -26197,10 +26199,8 @@ pub unsafe fn da_yoshi_execute_state_turn(this: usize) {
 ///
 /// # Confidence
 /// high - single unconditional branch.
-pub unsafe fn da_yoshi_finalize_state_turn(this: usize) {
-    // unknown: the `b` forwards the caller's `r4`, which this signature does not
-    // carry; the `+0x14` slot (`0x802D7CE0`) does not read it.
-    crate::game::player::da_pl_base_fade_out_turn_effect(this, 0);
+pub unsafe fn da_yoshi_finalize_state_turn(this: usize, arg4: u32) {
+    crate::game::player::da_pl_base_fade_out_turn_effect(this, arg4);
 }
 
 // ---------------------------------------------------------------------------

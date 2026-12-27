@@ -3085,6 +3085,9 @@ pub unsafe fn refresh_matrix(this: usize) {
 /// - `point_src`: source of the `+0x90`/`+0x94` position pair.
 /// - `pair`: record whose `+4` is the partner actor.
 ///
+/// # Returns
+/// Always `1` (`li r3,1` at `0x80AE6B48`, kept through `_restgpr`).
+///
 /// # Side effects
 /// Copies the position into the owner through `0x800954D0`, applies the side
 /// animation code and writes the nine record words.
@@ -3095,7 +3098,7 @@ pub unsafe fn refresh_matrix(this: usize) {
 /// # Confidence
 /// high - every offset, both template blocks and the slot call are literal; the
 /// side byte is not bounds-checked in the original either.
-pub unsafe fn fill_contact_record(this: usize, point_src: usize, pair: usize) {
+pub unsafe fn fill_contact_record(this: usize, point_src: usize, pair: usize) -> u32 {
     let point_source = CheepCheepPointSource::at(point_src);
     let en = DEn::at(this);
     let body = DBaseActor::at(this);
@@ -3137,4 +3140,5 @@ pub unsafe fn fill_contact_record(this: usize, point_src: usize, pair: usize) {
         partner as u32,
     ) as usize;
     en.set_death_killer_slot(platform::read_u8(class));
+    1
 }

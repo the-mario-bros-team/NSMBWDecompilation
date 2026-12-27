@@ -19347,7 +19347,7 @@ unsafe fn n_800e3550(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r800c0_80100::store_source_point_800e3550(gprs[3] as u32, gprs[4] as u32, fprs[1][0] as f32);
+        nsmbw::subsystems::r800c0_80100::store_source_point_800e3550(gprs[3] as u32, gprs[4] as u32, fprs[2][0] as f32);
         0
     })
 }
@@ -31603,7 +31603,7 @@ unsafe fn n_80196eb0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80180_801c0::set_clamped_level_80196eb0(gprs[3] as i32);
+        nsmbw::subsystems::r80180_801c0::set_clamped_level_80196eb0(gprs[4] as i32);
         0
     })
 }
