@@ -11039,6 +11039,7 @@ fn run_e1_brstm_ring_fixture(
     let boot_path = fixture.0.join("sys/boot.bin");
     let mut boot = fs::read(&boot_path).unwrap();
     boot[..8].copy_from_slice(b"SMNE01\0\x01");
+    boot[24..28].copy_from_slice(&0x5d1c_9ea3u32.to_be_bytes()); // Wii magic for full headers
     fs::write(boot_path, boot).unwrap();
     fs::create_dir(fixture.0.join("files")).unwrap();
     fs::write(fixture.0.join("files/probe.brstm"), &file).unwrap();
