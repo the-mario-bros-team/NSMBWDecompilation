@@ -5782,11 +5782,26 @@ pub unsafe fn long2str_802dfa74(value: u32, end: usize, spec: usize, radix: u32)
 /// `/` and `%`, which produce the same quotient and remainder as the shipped
 /// restoring-division loops.
 pub unsafe fn longlong2str_802dfcb4(value: u64, end: usize, spec: usize) -> usize {
+    longlong2str_with_radix(value, end, spec, None)
+}
+
+/// The dispatch default at 0x802DFDC0 keeps the incoming r29:r28 pair.
+/// Ordinary formatting callers supply a supported conversion and need no pair.
+///
+/// # Safety
+/// As for [`longlong2str_802dfcb4`]. For an unknown conversion the adapter
+/// must pass the live register pair to reproduce the division calls.
+pub unsafe fn longlong2str_with_radix(
+    value: u64,
+    end: usize,
+    spec: usize,
+    incoming_radix: Option<u64>,
+) -> usize {
     let print_format = PrintFormat::at(spec);
     platform::write_u8(end - 1, 0);
     let conversion = print_format.unk_5();
     let mut cursor = end - 1;
-    let mut base: u32;
+    let base: u64;
 
     if value == 0 && print_format.unk_c() == 0 && (print_format.unk_3() == 0 || conversion != b'o')
     {
@@ -5812,21 +5827,17 @@ pub unsafe fn longlong2str_802dfcb4(value: u64, end: usize, spec: usize) -> usiz
         print_format.set_unk_1(0);
         base = 16;
     } else {
-        // unknown: any other letter goes to 0x802DFDC0 with the divisor pair
-        // r29:r28 never set here, so it is the caller's: at both callers
-        // (0x802E0DF8, 0x802E0F54) r29 is the value's low word and r28 is
-        // 0x802E0BF0's own `r7` argument, which this body cannot see. Both
-        // callers reach this function only from their d/i/o/u/x/X cases.
-        return 0;
+        let Some(radix) = incoming_radix else {
+            return 0;
+        };
+        base = radix;
     }
 
     let mut digits: u32 = 0;
     loop {
         let digit =
-            platform::guest_fn!(0x802D_CFFCusize, fn(u64, u64) -> u64)(magnitude, base as u64)
-                as u32;
-        magnitude =
-            platform::guest_fn!(0x802D_CDD8usize, fn(u64, u64) -> u64)(magnitude, base as u64);
+            platform::guest_fn!(0x802D_CFFCusize, fn(u64, u64) -> u64)(magnitude, base) as u32;
+        magnitude = platform::guest_fn!(0x802D_CDD8usize, fn(u64, u64) -> u64)(magnitude, base);
         let character = if (digit as i32) < 10 {
             b'0'.wrapping_add(digit as u8)
         } else if print_format.unk_5() == b'x' {
@@ -8389,7 +8400,7 @@ pub unsafe fn num2dec_internal(value: f64, out: usize) {
     let decimal = Decimal::at(out);
     // observed 0x802DE230: `bl 0x802DF414` with the original `f1`; the result
     // is a sign mask (0 or 0x80000000).
-    let negative = signbitd(value) != 0;
+    let negative = platform::guest_fn!(0x802D_F414usize, fn(f64) -> u32)(value) != 0;
 
     // observed 0x802DE234: compare against the f64 constant at 0x8042F680,
     // which is `0.0`. The comparison also matches -0.0.
@@ -8402,8 +8413,9 @@ pub unsafe fn num2dec_internal(value: f64, out: usize) {
     }
 
     // observed 0x802DE270: classification 1 = NaN, 2 = infinity, 3 = zero.
-    let class = fpclassifyd(value);
-    if class < 3 {
+    let classify = platform::guest_fn!(0x802D_F42Cusize, fn(f64) -> i32);
+    if classify(value) <= 2 {
+        let class = classify(value);
         decimal.set_unk_0(negative as u8);
         decimal.set_unk_2(0);
         decimal.set_unk_4(1);
@@ -8415,13 +8427,13 @@ pub unsafe fn num2dec_internal(value: f64, out: usize) {
     // restored at the end.
     let magnitude = if negative { -value } else { value };
 
-    let mut binary_exponent = crate::platform::GuestLocal::<i32>::new( 0);
+    let binary_exponent = platform::GuestLocal::at_frame_unwritten(8, 0i32);
     // unknown: 0x802E81D4 normalises the magnitude and returns the mantissa in
     // `[0.5, 1)`, writing the binary exponent through the pointer.
     let mantissa = call_f64_ptr(
         0x802E_81D4,
         magnitude,
-        (binary_exponent.as_mut_ptr() as *mut i32) as usize,
+        binary_exponent.as_mut_ptr() as usize,
     );
 
     // observed 0x802DE2C8..0x802DE304: the bit scan is over the IEEE-754 words
@@ -8437,23 +8449,27 @@ pub unsafe fn num2dec_internal(value: f64, out: usize) {
     let scale = 0x35 - significant_bits;
 
     // observed 0x802DE308..0x802DE318: `r4 = exponent - (0x35 - bits)`.
-    let mut exponent_record = crate::platform::GuestLocal::new( [0u8; 44]);
-    two_exp(
-        exponent_record.as_mut_ptr() as usize,
-        (*binary_exponent - scale) as u32,
+    let exponent_record = platform::GuestLocal::at_frame_unwritten(0x18, [0u8; 44]);
+    platform::call2(
+        0x802D_DEF0,
+        exponent_record.as_mut_ptr() as u32,
+        binary_exponent.wrapping_sub(scale) as u32,
     );
 
     // observed 0x802DE31C..0x802DE328: scale in `f1`/`r3`, then truncate the
     // scaled double to an integer.
     let scaled = call_f64_i32(0x802E_825C, mantissa, scale);
-    let integer = cvt_dbl_ull(scaled);
-
-    let mut digit_record = crate::platform::GuestLocal::new( [0u8; 56]);
-    platform::in_frame(0x802D_DAA0, || ull2dec(digit_record.as_mut_ptr() as usize, integer));
-    timesdec(
-        out,
+    let integer = platform::guest_fn!(0x802D_D238usize, fn(f64) -> u64)(scaled);
+    let digit_record = platform::GuestLocal::at_frame_unwritten(0x44, [0u8; 44]);
+    platform::guest_fn!(0x802D_DAA0usize, fn(usize, u64))(
         digit_record.as_mut_ptr() as usize,
-        exponent_record.as_mut_ptr() as usize,
+        integer,
+    );
+    platform::call3(
+        0x802D_DB7C,
+        out as u32,
+        digit_record.as_mut_ptr() as u32,
+        exponent_record.as_ptr() as u32,
     );
     decimal.set_unk_0(negative as u8);
 }
@@ -9155,14 +9171,20 @@ pub unsafe fn egg_effect_manager_create_memory_manager(manager: usize, request: 
         EGGEffectMemoryManager::at(pool).set_unk_24(payload as u32);
         EGGEffectMemoryManager::at(pool).set_unk_30(payload as u32);
 
+        // Each header store except the first reloads the current block
+        // from pool+0x30. The header and pool may overlap.
+        let manager = EGGEffectMemoryManager::at(pool);
         EGGEffectHeapPayload::at(payload).set_unk_0(0);
-        EGGEffectHeapPayload::at(payload).set_unk_4(0);
-        EGGEffectHeapPayload::at(payload).set_unk_8(0);
-        EGGEffectHeapPayload::at(payload).set_unk_c(0);
-        EGGEffectHeapPayload::at(payload).set_unk_14(0);
-        EGGEffectHeapPayload::at(payload)
-            .set_unk_10((end as u32).wrapping_sub(payload as u32).wrapping_sub(0x20));
-        EGGEffectMemoryManager::at(pool).set_unk_38(payload as u32);
+        EGGEffectHeapPayload::at(manager.unk_30() as usize).set_unk_4(0);
+        EGGEffectHeapPayload::at(manager.unk_30() as usize).set_unk_8(0);
+        EGGEffectHeapPayload::at(manager.unk_30() as usize).set_unk_c(0);
+        EGGEffectHeapPayload::at(manager.unk_30() as usize).set_unk_14(0);
+        let size = manager
+            .unk_28()
+            .wrapping_sub(manager.unk_24())
+            .wrapping_sub(0x20);
+        EGGEffectHeapPayload::at(manager.unk_30() as usize).set_unk_10(size);
+        manager.set_unk_38(manager.unk_30());
         EGGEffectMemoryManager::at(pool).set_unk_2c(0);
 
         EGGEffectMemoryManager::at(pool).set_unk_8(build_element_list(
@@ -9399,7 +9421,11 @@ pub unsafe fn memory_manager_garbage_collection(this: usize) {
     let outer_head = outer_list + 0x10;
     let mut node = platform::call2(0x8022_8FF0, outer_head as u32, 0) as usize;
     while node != 0 {
-        let next_outer = platform::call2(0x8022_8FF0, outer_head as u32, node as u32) as usize;
+        let next_outer = platform::call2(
+            0x8022_8FF0,
+            memory_manager.unk_18().wrapping_add(0x10),
+            node as u32,
+        ) as usize;
         let mut child = SdkEfEffect::at(node).unk_44() as usize;
         while child != 0 {
             let stride = SdkEfEffect::at(node).unk_4e() as usize;
@@ -9409,7 +9435,11 @@ pub unsafe fn memory_manager_garbage_collection(this: usize) {
 
             let move_list = memory_manager.unk_20() as usize;
             platform::call2(0x8022_8F80, (move_list + 0x10) as u32, child as u32);
-            platform::call2(0x8022_8DF0, (move_list + 4) as u32, child as u32);
+            platform::call2(
+                0x8022_8DF0,
+                memory_manager.unk_20().wrapping_add(4),
+                child as u32,
+            );
             child = next_child;
         }
         node = next_outer;
@@ -9429,6 +9459,10 @@ pub unsafe fn memory_manager_garbage_collection(this: usize) {
                 platform::call2(0x8022_8DF0, (list + 4) as u32, node as u32);
             }
             node = next;
+            if node == 0 {
+                // The loop prefetches even on the final, null iteration.
+                platform::call2(0x8022_8FF0, head as u32, 0);
+            }
         }
     }
 
@@ -9446,6 +9480,10 @@ pub unsafe fn memory_manager_garbage_collection(this: usize) {
                 platform::call2(0x8022_8DF0, (list + 4) as u32, node as u32);
             }
             node = next;
+            if node == 0 {
+                // The loop prefetches even on the final, null iteration.
+                platform::call2(0x8022_8FF0, head as u32, 0);
+            }
         }
     }
 
@@ -9460,12 +9498,17 @@ pub unsafe fn memory_manager_garbage_collection(this: usize) {
             if SdkEfEffect::at(node).unk_c() == 3 && SdkEfEffect::at(node).unk_10() == 0 {
                 let owner = SdkEfEffect::at(node).unk_20() as usize;
                 let table = MemoryManager::at(owner).unk_c018() as usize;
-                let slot = table + (SdkEfEffect::at(node).unk_40() as usize).wrapping_mul(0x1C);
-                platform::call2(0x8022_8F80, (slot + 0x0C) as u32, node as u32);
+                let slot =
+                    (table as u32).wrapping_add(SdkEfEffect::at(node).unk_40().wrapping_mul(0x1C));
+                platform::call2(0x8022_8F80, slot.wrapping_add(0x0C), node as u32);
                 platform::call2(0x8022_8F80, head as u32, node as u32);
                 platform::call2(0x8022_8DF0, (list + 4) as u32, node as u32);
             }
             node = next;
+            if node == 0 {
+                // The loop prefetches even on the final, null iteration.
+                platform::call2(0x8022_8FF0, head as u32, 0);
+            }
         }
     }
 }
