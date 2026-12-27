@@ -29769,12 +29769,14 @@ pub unsafe fn nw4r_ef_anim_curve_execute_u8(desc: usize, out: usize, index: u32,
 /// stride, the missing dither byte and the per-selected-channel LCG step); the
 /// `0xAB` tag is `unknown:` in meaning, only its dispatch is reproduced.
 pub unsafe fn nw4r_ef_anim_curve_execute_f32(desc: usize, out: usize, index: u32, salt: u32, frames: u32) {
+    let nw4r_ef_anim_baked_execute_f32 =
+        crate::platform::guest_fn!(0x8028_DFC0usize, fn(usize, usize, u32, u32));
     // observed: sdata2 0x8042EC04 = FLT_EPSILON.
     let epsilon = read_f32(F32_1_1921ENEG_7_AT_8042EC04);
 
     // observed: `lbz r0,0(r3); cmpli r0,0xAB` selects the plain word sampler.
     if Nw4rEfAnimCurveHeader::at(desc).unk_0() == 0xab {
-        platform::in_frame(0x8028_DFC0, || nw4r_ef_anim_baked_execute_f32(desc, out, index, frames));
+        nw4r_ef_anim_baked_execute_f32(desc, out, index, frames);
         return;
     }
 

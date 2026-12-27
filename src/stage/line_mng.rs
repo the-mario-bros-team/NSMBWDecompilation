@@ -4538,6 +4538,10 @@ pub unsafe fn d_line_mng_line_cross_chk2(
     q: usize,
     out: usize,
 ) -> u32 {
+    let d_line_mng_line_cross_slope_check =
+        crate::platform::guest_fn!(0x800C_19E0usize, fn(usize, usize, usize, usize) -> bool);
+    let d_line_mng_line_cross_range_check =
+        crate::platform::guest_fn!(0x800C_1A40usize, fn(f64, f64, f64) -> u32);
     let m_vec2 = MVec2::at(p);
     let m_vec2_view = MVec2::at(q);
     let zero = read_f32(W38_F_6844);

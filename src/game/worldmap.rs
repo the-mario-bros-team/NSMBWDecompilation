@@ -30172,14 +30172,17 @@ pub unsafe fn d_ac_py_finalize_state_hip_attack(this: usize) {
 /// high - the four thresholds, the probe vector, the stage split and the tail
 /// gate are literal.
 pub unsafe fn d_ac_py_initialize_state_swim(this: usize) {
+    let wm_anim_table_entry =
+        crate::platform::guest_fn!(0x8014_2510usize, fn(usize, u32, u32) -> usize);
+    let d_ac_py_set_swim_action_swim = crate::platform::guest_fn!(0x8013_0500usize, fn(usize, u32));
     let py = DAcPy::at(this);
     let sub = DaPlBase::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
     for flag in [0x3Au32, 0xAA, 0xA8, 0x92] {
-        crate::game::player::da_pl_base_on_status(this, flag);
+        crate::platform::guest_fn!(0x8005_6C70usize, fn(usize, u32))(this, flag);
     }
-    crate::game::player::da_pl_base_off_status(this, 0xC1);
+    crate::platform::guest_fn!(0x8005_6CB0usize, fn(usize, u32))(this, 0xC1);
     let mode = sub.unk_14a0();
     py.set_unk_205c(0);
     py.set_unk_2060(0);
@@ -30197,7 +30200,7 @@ pub unsafe fn d_ac_py_initialize_state_swim(this: usize) {
         }
     }
     if mode == 2 {
-        d_ac_py_set_init_swim_action_fire_ball(this);
+        crate::platform::guest_fn!(0x8013_1700usize, fn(usize))(this);
     } else {
         if platform::call1(D240_FN_8012DBE0, this as u32) != 0 {
             let mut floor = crate::platform::GuestLocal::new( read_f32(R2_5928_ZERO));
@@ -30206,7 +30209,7 @@ pub unsafe fn d_ac_py_initialize_state_swim(this: usize) {
                 body.pos().y() + read_f32(R2_5914_FOUR),
                 body.pos().z(),
             ]);
-            if crate::game::stage::d_bc_check_tenjou(
+            if crate::platform::guest_fn!(0x8007_5CA0usize, fn(usize, usize, u32, u32) -> u32)(
                 position.as_ptr() as usize,
                 (floor.as_mut_ptr() as *mut f32) as usize,
                 act.layer() as u32,
@@ -30221,19 +30224,19 @@ pub unsafe fn d_ac_py_initialize_state_swim(this: usize) {
                 let top = (body.pos().y() + rise)
                     + speed / read_f32(D242_R2_58E8_4096);
                 if top > *floor {
-                    d_ac_py_release_carry_actor(this);
+                    crate::platform::guest_fn!(0x8012_E5A0usize, fn(usize))(this);
                 }
             }
         }
         let variant = if mode == 3 { 0u32 } else { 1 };
         if sub.powerup() == 5 {
             if vcall60_0(this, 0x3C8) == 0 {
-                d_ac_py_set_swim_action_penguin(this, variant);
+                crate::platform::guest_fn!(0x8013_0DA0usize, fn(usize, u32))(this, variant);
             } else {
                 d_ac_py_set_swim_action_swim(this, variant);
             }
         } else if (sub.flags_10d4() & 1) != 0 {
-            d_ac_py_set_swim_action_walk(this, variant);
+            crate::platform::guest_fn!(0x8013_0B20usize, fn(usize, u32))(this, variant);
         } else {
             d_ac_py_set_swim_action_swim(this, variant);
         }
@@ -30241,10 +30244,10 @@ pub unsafe fn d_ac_py_initialize_state_swim(this: usize) {
     if (sub.flags_10d4() & 0x4000) != 0
         && (sub.unk_10dc() & 0x4000) == 0
     {
-        d_ac_py_set_water_in_effect(this);
+        crate::platform::guest_fn!(0x8012_FB10usize, fn(usize))(this);
     }
     if vcall60_0(this, 0xE0) != 0 {
-        crate::game::player::da_pl_base_set_control_demo_kinopio_swim(this);
+        crate::platform::guest_fn!(0x8005_2390usize, fn(usize))(this);
     }
 }
 

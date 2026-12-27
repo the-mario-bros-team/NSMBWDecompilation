@@ -1168,10 +1168,10 @@ pub unsafe fn da_py_mng_add_num_8005fdb0(slot: u32) -> u32 {
     let mask = platform::read_u8(SDA_SLOT_MASK_80429CA8) | bit as u8;
     platform::write_u8(SDA_SLOT_MASK_80429CA8, mask);
 
-    let actor = da_py_mng_get_player(slot as usize);
+    let actor = crate::platform::guest_fn!(0x8005_F900usize, fn(usize) -> u32)(slot as usize);
     let ready = actor != 0 && call_actor_slot1(actor as usize, 0xE0) != 0;
     if !ready {
-        da_py_mng_add_num_8005feb0();
+        crate::platform::guest_fn!(0x8005_FEB0usize, fn())();
     }
     1
 }
@@ -2529,13 +2529,15 @@ pub unsafe fn da_py_mng_delete_culling_yoshi() -> bool {
 /// word for the `cmp` exclusions), the `others - 1 < 3` guard and every call
 /// argument were verified in `0x80060C10..0x80060DAC`.
 pub unsafe fn da_py_mng_set_hip_attack_quake(mode: i32, index: u32) {
+    let d_quake_shock_motor =
+        crate::platform::guest_fn!(0x800D_8BB0usize, fn(usize, u8, i32, u32, u32));
     if index == 0xFFFF_FFFF {
         return;
     }
     let slot = (index & 0xFF) as usize;
     let player = (index as u8) as i8 as i32 as u32;
     if mode == 2 {
-        crate::engine::display::d_quake_shock_motor(
+        d_quake_shock_motor(
             platform::read_u32(OWNER_TABLE_8042A008) as usize,
             player as u8,
             7,
@@ -2562,7 +2564,7 @@ pub unsafe fn da_py_mng_set_hip_attack_quake(mode: i32, index: u32) {
     }
     if others == 0 {
         if mode == 1 {
-            crate::engine::display::d_quake_start_shock(
+            crate::platform::guest_fn!(0x800D_8B00usize, fn(usize, u32, i32, u32, u32, u32))(
                 platform::read_u32(OWNER_TABLE_8042A008) as usize,
                 player,
                 3,
@@ -2571,7 +2573,7 @@ pub unsafe fn da_py_mng_set_hip_attack_quake(mode: i32, index: u32) {
                 0,
             );
         } else {
-            crate::engine::display::d_quake_shock_motor(
+            d_quake_shock_motor(
                 platform::read_u32(OWNER_TABLE_8042A008) as usize,
                 player as u8,
                 4,
@@ -2588,13 +2590,13 @@ pub unsafe fn da_py_mng_set_hip_attack_quake(mode: i32, index: u32) {
         platform::write_u8(W210_ROWS_SEEDED_80429CF0_B, 1);
     }
     if (others - 1) < 3 {
-        crate::audio::ax::snd_audio_mgr_start_system_se(
+        crate::platform::guest_fn!(0x8019_5370usize, fn(u32, u32, u32))(
             platform::read_u32(W18_UI_8042A488),
             platform::read_u32(W210_EFFECT_ROWS_80355CB0_B + (others as usize - 1) * 4),
             1,
         );
     }
-    da_py_mng_set_hip_attack_special_effect();
+    crate::platform::guest_fn!(0x8006_0DB0usize, fn())();
 }
 
 // ---------------------------------------------------------------------------
@@ -3117,6 +3119,7 @@ pub unsafe fn da_py_mng_check_correct_create_info() {
 /// high - the loop counter, the two guards and the increment are literal; the
 /// callee is the module's own [`da_py_mng_get_player`].
 pub unsafe fn da_py_mng_get_item_kinopio_num() -> u8 {
+    let da_py_mng_get_player = crate::platform::guest_fn!(0x8005_F900usize, fn(usize) -> u32);
     let mut count: u8 = 0;
     let mut index: u32 = 0;
     while index < 4 {

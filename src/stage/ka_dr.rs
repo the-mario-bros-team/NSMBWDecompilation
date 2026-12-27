@@ -230,6 +230,8 @@ pub unsafe fn d_ka_dr_calc_vtx_pos(this: usize) {
 /// inferred from the `strcmp` argument, and `0x801C0C60`'s arguments come from
 /// `f1` rather than from the export's `uVar6`.
 pub unsafe fn d_ka_dr_node_callback_timing_b(this: usize, index: u32, matrix: usize, record: u32) {
+    let point_project_onto_z0_plane =
+        crate::platform::guest_fn!(0x800B_BDD0usize, fn(usize, usize));
     let dka_dr = DKADr::at(this);
     let entry = platform::call2(W114_NAME_LOOKUP, record, index) as usize;
     let mut slot = W114_NODE_NAMES;

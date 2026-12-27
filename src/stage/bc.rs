@@ -4892,6 +4892,12 @@ pub unsafe fn d_bc_check_tenjou(
     layer: u32,
     mask: u32,
 ) -> u32 {
+    let scroll_layer_find_entry_word =
+        crate::platform::guest_fn!(0x8007_66F0usize, fn(usize, u32, u32, u32) -> u32);
+    let d_bc_get_unit_type = crate::platform::guest_fn!(0x8007_0BA0usize, fn(f64, f64, u32) -> u32);
+    let d_bc_get_unit_kind = crate::platform::guest_fn!(0x8007_0BF0usize, fn(f64, f64, u32) -> u32);
+    let d_bc_check_hit_mame_block =
+        crate::platform::guest_fn!(0x8007_0A40usize, fn(f64, f64, u32) -> u32);
     let m_vec2 = MVec2::at(position);
     let pos_x = m_vec2.x();
     let pos_y = m_vec2.y();
@@ -4903,7 +4909,7 @@ pub unsafe fn d_bc_check_tenjou(
     let mut probe = crate::platform::GuestLocal::new( [pos_x, pos_y, 0.0f32, pos_x, start, 0.0f32]);
     let mut floor = start;
     let mut result = 0u32;
-    if crate::platform::in_frame(0x8007_66F0, || scroll_layer_find_entry_word(probe.as_mut_ptr() as usize, 0, mask, layer)) != 0 {
+    if scroll_layer_find_entry_word(probe.as_mut_ptr() as usize, 0, mask, layer) != 0 {
         // observed 0x80075D9C: a probe hit already counts as found (`li r31,1`).
         floor = probe[4];
         result = 1;
@@ -4915,8 +4921,8 @@ pub unsafe fn d_bc_check_tenjou(
         if floor < y {
             break;
         }
-        let type_word = crate::platform::in_frame(0x8007_0BA0, || d_bc_get_unit_type(pos_x as f64, y as f64, layer));
-        let info = crate::platform::in_frame(0x8007_0BF0, || d_bc_get_unit_kind(pos_x as f64, y as f64, layer));
+        let type_word = d_bc_get_unit_type(pos_x as f64, y as f64, layer);
+        let info = d_bc_get_unit_kind(pos_x as f64, y as f64, layer);
         let row = (-(y as i32)) as u32;
         if type_word & 0x40 != 0 {
             let index = (info & 0xff) as usize * 8;
@@ -4932,7 +4938,7 @@ pub unsafe fn d_bc_check_tenjou(
             break;
         }
         if type_word & 0x4899 != 0 {
-            let kind = crate::platform::in_frame(0x8007_0A40, || d_bc_check_hit_mame_block(pos_x as f64, y as f64, layer));
+            let kind = d_bc_check_hit_mame_block(pos_x as f64, y as f64, layer);
             if kind == 0 {
                 // observed 0x80072AFC / 0x80075F08 `neg r0,r0` before the
                 // conversion: the arm starts from the negative of the masked word.

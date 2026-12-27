@@ -27138,6 +27138,8 @@ pub unsafe fn nw4r_g3d_scn_mdl_scn_mdl_g3_dproc_calc_mat(_param_1: u32, _param_2
 /// conversion are literal; the `+0xAC`/`+0xB4` angle pairs are `// inferred:`
 /// from the arms each builder takes.
 pub unsafe fn nw4r_g3d_camera_project(holder: usize, out: usize, direction: usize) {
+    let nw4r_g3d_camera_get_viewport =
+        crate::platform::guest_fn!(0x8025_3E60usize, fn(usize, usize, usize, usize, usize, usize, usize));
     if out == 0 {
         return;
     }
@@ -27148,7 +27150,7 @@ pub unsafe fn nw4r_g3d_camera_project(holder: usize, out: usize, direction: usiz
     let mut staging = crate::platform::GuestLocal::new( [0.0f32; 0x14]);
     if object != 0 {
         if NW4RCamera::at(object).unk_70() & 8 == 0 {
-            crate::platform::in_frame(0x8025_44F0, || nw4r_g3d_camera_update_camera_mtx(holder));
+            crate::platform::guest_fn!(0x8025_44F0usize, fn(usize))(holder);
         }
         call2(0x801c_0500, object as u32, matrix.as_mut_ptr() as u32);
     }
@@ -27195,7 +27197,7 @@ pub unsafe fn nw4r_g3d_camera_project(holder: usize, out: usize, direction: usiz
     let mut d = crate::platform::GuestLocal::<f32>::new( 0.0f32);
     let mut e = crate::platform::GuestLocal::<f32>::new( 0.0f32);
     let mut f = crate::platform::GuestLocal::<f32>::new( 0.0f32);
-    crate::runtime::bt::nw4r_g3d_camera_get_viewport(holder, (a.as_mut_ptr() as *mut f32) as usize, (b.as_mut_ptr() as *mut f32) as usize,
+    nw4r_g3d_camera_get_viewport(holder, (a.as_mut_ptr() as *mut f32) as usize, (b.as_mut_ptr() as *mut f32) as usize,
     (c.as_mut_ptr() as *mut f32) as usize, (d.as_mut_ptr() as *mut f32) as usize, (e.as_mut_ptr() as *mut f32) as usize, (f.as_mut_ptr() as *mut f32) as usize,
         );
     wave101_call_f3p6(0x801c_9660, read_f32(direction) as f64, read_f32(direction + 4) as f64,
@@ -30130,6 +30132,8 @@ unsafe fn wave102_arm_play_alarm(seconds: u32) {
 /// `// unknown:` the meaning of the `sda(-0x4E60)`/`sda(-0x4E64)` flags, which
 /// are only ever cleared through `0x801B6A40`.
 pub unsafe fn vi_retrace_handler(interrupted_context: u32) {
+    let vi_display_position_to_xy =
+        crate::platform::guest_fn!(0x801B_E0B0usize, fn(u32, i32, usize, usize));
     let mut context = crate::platform::GuestLocal::new( [0u8; 0x2e0]);
 // The four VI interrupt words: bit `0x8000` is "asserted". The two field
 // bits are sampled before they are acknowledged because the export branches
@@ -30260,7 +30264,7 @@ pub unsafe fn vi_retrace_handler(interrupted_context: u32) {
         let callback = crate::platform::guest_fn!(read_u32(sda(SWAP_WORD_B)) as usize, fn(u32));
         callback(read_u32(sda(VI_RETRACE_COUNT_SDA)));
     }
-    wake_all(sda(VI_RETRACE_THREAD_QUEUE_SDA));
+    crate::platform::guest_fn!(0x801B_5D80usize, fn(usize))(sda(VI_RETRACE_THREAD_QUEUE_SDA));
     call1(0x801a_cf80, context.as_mut_ptr() as u32);
         call1(0x801a_cd40, interrupted_context);
     if read_u32(sda(VI_PORT_RESET_PENDING_SDA)) == 1 && call3(0x801b_6a40, 0, 0, 0) == 1 {
@@ -32943,7 +32947,7 @@ pub unsafe fn nw4r_g3d_calc_skinning(matrices: u32, state_words: u32, root: usiz
     if commands == 0 {
         return;
     }
-    let sources = nw4r_g3d_detail_workmem_get_skinning_mtx_temporary();
+    let sources = crate::platform::guest_fn!(0x8025_0DD0usize, fn() -> usize)();
     while read_u8(commands) != 1 {
         if read_u8(commands) == 3 {
             let zero = read_f32(sda2(W107_BLEND_ZERO));

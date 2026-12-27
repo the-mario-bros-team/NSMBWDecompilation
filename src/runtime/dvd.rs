@@ -9533,6 +9533,10 @@ pub unsafe fn mem_destroy_exp_heap(block: usize) -> usize {
 /// # Confidence
 /// high - the lock gate and dispatch are literal.
 pub unsafe fn mem_alloc_from_exp_heap_ex(heap: usize, size: i32, dir: i32) -> usize {
+    let alloc_from_tail =
+        crate::platform::guest_fn!(0x801D_4140usize, fn(usize, u32, u32) -> usize);
+    let alloc_from_head =
+        crate::platform::guest_fn!(0x801D_4060usize, fn(usize, u32, u32) -> usize);
     let mut want = size;
     if want == 0 {
         want = 1;
@@ -9542,9 +9546,9 @@ pub unsafe fn mem_alloc_from_exp_heap_ex(heap: usize, size: i32, dir: i32) -> us
         platform::call1(HEAP_MUTEX_LOCK, (heap + 0x20) as u32);
     }
     let result = if dir < 0 {
-        platform::in_frame(0x801D_4140, || alloc_from_tail(heap, aligned, (-dir) as u32))
+        alloc_from_tail(heap, aligned, (-dir) as u32)
     } else {
-        platform::in_frame(0x801D_4060, || alloc_from_head(heap, aligned, dir as u32))
+        alloc_from_head(heap, aligned, dir as u32)
     };
     if HeapHead801d39c0::at(heap).unk_38() & 4 != 0 {
         platform::call1(HEAP_MUTEX_UNLOCK, (heap + 0x20) as u32);
@@ -24996,6 +25000,8 @@ pub unsafe fn c_xi_lh_verify_table(table: usize, depth: u32) -> u32 {
 /// [`cx_init_uncomp_context_lrc`], and the "literal vs match" split follows the `0x100`
 /// threshold on the first model's symbol.
 pub unsafe fn cx_read_uncomp_lrc(state: usize, input: usize, length: u32) -> i32 {
+    let rc_get_data =
+        crate::platform::guest_fn!(0x801D_79F0usize, fn(usize, usize, usize, u32, usize) -> u32);
     let freq_a = state + CxUncompContext801d6850::OFFSET_UNK_C;
     let cum_a = state + CxUncompContext801d6850::OFFSET_UNK_80C;
     let freq_b = state + 0x100C;
@@ -25101,13 +25107,13 @@ pub unsafe fn cx_read_uncomp_lrc(state: usize, input: usize, length: u32) -> i32
         }
         if CxUncompContext801d6850::at(state).unk_9026() == 0 {
             let mut consumed = crate::platform::GuestLocal::<i32>::new( 0i32);
-            let symbol = platform::in_frame(0x801D_79F0, || rc_get_data(
+            let symbol = rc_get_data(
                 src,
                 model_a_ptr,
                 coder_ptr,
                 left,
                 (consumed.as_mut_ptr() as *mut i32) as usize,
-            ));
+            );
             if symbol < 0x100 {
                 let out = platform::read_u32(state) as usize;
                 platform::write_u8(out, symbol as u8);
@@ -25125,13 +25131,13 @@ pub unsafe fn cx_read_uncomp_lrc(state: usize, input: usize, length: u32) -> i32
         }
         if CxUncompContext801d6850::at(state).unk_9026() != 0 {
             let mut consumed = crate::platform::GuestLocal::<i32>::new( 0i32);
-            let distance = platform::in_frame(0x801D_79F0, || rc_get_data(
+            let distance = rc_get_data(
                 src,
                 model_b_ptr,
                 coder_ptr,
                 left,
                 (consumed.as_mut_ptr() as *mut i32) as usize,
-            ));
+            );
             let mut count = CxUncompContext801d6850::at(state).unk_9026() as i32;
             if CxUncompContext801d6850::at(state).unk_4() < count {
                 if CxUncompContext801d6850::at(state).unk_8() == 0 {

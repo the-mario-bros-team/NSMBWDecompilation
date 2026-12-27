@@ -4691,6 +4691,8 @@ pub unsafe fn parse_vs_data(
 /// # Confidence
 /// high - every field and both extension dispatch paths are explicit.
 pub unsafe fn a1_35_data_type(channel: u32, report: usize, out: usize) {
+    let parse_vs_data =
+        crate::platform::guest_fn!(0x801E_80B0usize, fn(u32, usize, u32, usize, u32));
     let control = kpad_control(channel);
 
     let buttons = ((platform::read_u8(report + 2) as u16) << 8)
@@ -4777,7 +4779,7 @@ pub unsafe fn a1_35_data_type(channel: u32, report: usize, out: usize) {
                 - (WPADControlBlock::at(control).unk_888() as u16 & 0xFF) as i32;
             KpadStatus801e6d10::at(out).set_unk_31((clamp_i32(dy, -0x80, 0x7F) as i8 as u8) as i8);
         } else if extension == 2 {
-            parse_cl_data(
+            crate::platform::guest_fn!(0x801E_7BE0usize, fn(u32, usize, u32, usize, u32))(
                 channel,
                 out,
                 WPADControlBlock::at(control).unk_8c2() as u32,
@@ -5779,18 +5781,19 @@ pub unsafe fn bta_hh_open_cmpl_act(control: usize, event: usize) {
 /// # Confidence
 /// high - the stack layout and both branches are explicit.
 pub unsafe fn bta_hh_open_act(control: usize, event: usize) {
+    let bta_hh_start_sdp = crate::platform::guest_fn!(0x801F_E2A8usize, fn(usize, usize));
+    let bta_hh_sm_execute = crate::platform::guest_fn!(0x801F_F970usize, fn(usize, u32, usize));
     let handle = if event == 0 {
         BTAHHDeviceCB::at(control).unk_16() as u16
     } else {
         BtaHhEventMsg801f6480::at(event).unk_6() & 0xFF
     };
     if bta_trace_level() > 3 {
-        platform::call4(
-            BTA_TRACE_2,
+        platform::call3(
+            BTA_TRACE_1,
             0x503,
             0x8034_78BC, // "bta_hh_open_act: Device: %d conn..."
             handle as u32,
-            0,
         );
     }
     if BTAHHDeviceCB::at(control).unk_15() == 0 {
@@ -5802,9 +5805,9 @@ pub unsafe fn bta_hh_open_act(control: usize, event: usize) {
             payload.elem_ptr(8) as u32,
             (control + 8) as u32,
         );
-        platform::in_frame(0x801F_E2A8, || bta_hh_start_sdp(control, payload.as_ptr() as usize));
+        bta_hh_start_sdp(control, payload.as_ptr() as usize);
     } else {
-        platform::in_frame(0x801F_F970, || bta_hh_sm_execute(control, 0x170B, event as usize));
+        bta_hh_sm_execute(control, 0x170B, event as usize);
     }
 }
 
@@ -27621,7 +27624,7 @@ pub unsafe fn wpa_di_create_key(channel: u32) {
     let t = |index: u32| platform::read_u8(KPAD_SELFTEST_T0_80344430 + index as usize) as u32;
     let r = |index: usize| rnd[index] as u32;
 
-    let token = disable_interrupts();
+    let token = crate::platform::guest_fn!(0x801B_1140usize, fn() -> u32)();
     let b1 = t(r(5));
     let b2 = t(r(7));
     let n0 = t(r(0)) & 7;
@@ -27655,7 +27658,7 @@ pub unsafe fn wpa_di_create_key(channel: u32) {
     platform::call3(MEMCPY, (block + WPADControlBlock::OFFSET_UNK_924) as u32, ft.as_ptr() as u32, 8);
     platform::call3(MEMCPY, (block + WPADControlBlock::OFFSET_UNK_92C) as u32, sb.as_ptr() as u32, 8);
 
-    restore_interrupts(token);
+    crate::platform::guest_fn!(0x801B_1180usize, fn(u32) -> u32)(token);
 }
 
 /// Runs the second extension self-test generator and publishes its report block.
@@ -27725,7 +27728,7 @@ pub unsafe fn wpa_di_create_key_for3rd(channel: u32) {
     let t = |index: u32| platform::read_u8(KPAD_SELFTEST_T0_80344D60 + index as usize) as u32;
     let r = |index: usize| rnd[index] as u32;
 
-    let token = disable_interrupts();
+    let token = crate::platform::guest_fn!(0x801B_1140usize, fn() -> u32)();
     let b0 = t(r(1));
     let b1 = t(r(4));
     let raised = t(r(8));
@@ -27759,7 +27762,7 @@ pub unsafe fn wpa_di_create_key_for3rd(channel: u32) {
     platform::call3(MEMCPY, (block + WPADControlBlock::OFFSET_UNK_924) as u32, ft.as_ptr() as u32, 8);
     platform::call3(MEMCPY, (block + WPADControlBlock::OFFSET_UNK_92C) as u32, sb.as_ptr() as u32, 8);
 
-    restore_interrupts(token);
+    crate::platform::guest_fn!(0x801B_1180usize, fn(u32) -> u32)(token);
 }
 
 // ---------------------------------------------------------------------------

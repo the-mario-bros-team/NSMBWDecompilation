@@ -7632,6 +7632,8 @@ pub unsafe fn d_water_entry_mng_circle_check(
     param_5: usize,
     param_6: usize,
 ) -> i32 {
+    let d_water_entry_mng_get_pos_distanceto_angle =
+        crate::platform::guest_fn!(0x800E_B6B0usize, fn(u32, usize) -> i32);
     let base = param_1 as usize;
     let position = param_2 as usize;
     let position_view = RecDWaterEntryMngCircleCheck::at(position);
@@ -7722,7 +7724,7 @@ pub unsafe fn d_water_entry_mng_circle_check(
     // observed 0x800EB8D0: the angle helper reads a two-float point, and the
     // original passes `r1 + 8`, where the `dx`/`dy` pair is contiguous.
     let point = crate::platform::GuestLocal::new( [*dx, dy]);
-    let angle = platform::in_frame(0x800E_B6B0, || d_water_entry_mng_get_pos_distanceto_angle(base as u32, point.as_ptr() as usize));
+    let angle = d_water_entry_mng_get_pos_distanceto_angle(base as u32, point.as_ptr() as usize);
     platform::write_u16(param_6, angle as u16);
     // observed 0x800EB8E0 `extsb r3,r0`: the returned type byte is sign-extended.
     record_view.kind() as i8 as i32
@@ -11343,7 +11345,7 @@ pub unsafe fn d_wan_kusari_ready(manager: u32) {
         WanKusariNode::at(node).set_rail_end_y(y2);
         WanKusariNode::at(node).set_rail_end_z(layer);
 
-        platform::in_frame(0x800E_A7D0, || d_wan_kusari_piece_calc_pos_angle(node));
+        crate::platform::guest_fn!(0x800E_A7D0usize, fn(usize))(node);
         x1 = x2;
         y1 = y2;
         node = WanKusariNode::at(node).next() as usize;
@@ -25814,9 +25816,13 @@ pub unsafe fn d_wm_lib_make_route_name_by_material_name(param_1: u32, param_2: u
 /// # Confidence
 /// high - the loop, both compares and the bias are literal.
 pub unsafe fn d_wm_lib_find_route_by_material(param_1: u32, param_2: u32, param_3: u32) -> u32 {
+    let d_wm_lib_get_end_point_name_from_route_name =
+        crate::platform::guest_fn!(0x800F_92C0usize, fn(u32, u32));
+    let d_wm_lib_make_route_name_by_material_name =
+        crate::platform::guest_fn!(0x800F_B670usize, fn(u32, u32));
     // The reference half: `param_1 + 5..+9`, copied once before the walk.
     let mut reference = crate::platform::GuestLocal::new( [0u8; 5]);
-    platform::in_frame(0x800F_92C0, || d_wm_lib_get_end_point_name_from_route_name(param_1, reference.as_mut_ptr() as u32));
+    d_wm_lib_get_end_point_name_from_route_name(param_1, reference.as_mut_ptr() as u32);
 
     // The candidate name, rebuilt for every entry of the sheet record.
     let mut name = crate::platform::GuestLocal::new( [0u8; 10]);
@@ -25828,12 +25834,12 @@ pub unsafe fn d_wm_lib_find_route_by_material(param_1: u32, param_2: u32, param_
         let sheet = scene
             .wrapping_add((scene_view.sheet_index() as i32) as usize * SHEET_STRIDE_A)
             .wrapping_add(SHEET_TABLE_A) as u32;
-        if index >= d_wm_map_model_get_material_num(sheet) {
+        if index >= crate::platform::guest_fn!(0x800F_11D0usize, fn(u32) -> u32)(sheet) {
             break;
         }
 
-        let entry = d_wm_map_model_get_material_name(sheet, index);
-        platform::in_frame(0x800F_B670, || d_wm_lib_make_route_name_by_material_name(entry, name.as_mut_ptr() as u32));
+        let entry = crate::platform::guest_fn!(0x800F_11E0usize, fn(u32, u32) -> u32)(sheet, index);
+        d_wm_lib_make_route_name_by_material_name(entry, name.as_mut_ptr() as u32);
 
         // Last character of the entry, sign-extended, as the digit it may be.
         let length = platform::call1(FN_802DC69C, entry) as i32;
@@ -25841,7 +25847,7 @@ pub unsafe fn d_wm_lib_find_route_by_material(param_1: u32, param_2: u32, param_
         if ((last - 0x30) as u32 & 0xFF) < 10 && last - 0x30 == param_2 as i32 {
             // `0x800F92C0(name, tmp)` puts the candidate's own `+5..+9` at tmp.
             let mut tail = crate::platform::GuestLocal::new( [0u8; 5]);
-            platform::in_frame(0x800F_92C0, || d_wm_lib_get_end_point_name_from_route_name(name.as_ptr() as u32, tail.as_mut_ptr() as u32));
+            d_wm_lib_get_end_point_name_from_route_name(name.as_ptr() as u32, tail.as_mut_ptr() as u32);
             if platform::call3(FN_802E1BD0, param_1, name.as_ptr() as u32, 10) != 0
                 && platform::call3(FN_802E1BD0, reference.as_ptr() as u32, tail.as_ptr() as u32, 5)
                     == 0
@@ -25853,7 +25859,7 @@ pub unsafe fn d_wm_lib_find_route_by_material(param_1: u32, param_2: u32, param_
         index += 1;
     }
 
-    platform::in_frame(0x800F_A7E0, || d_wm_lib_get_route_type(name.as_ptr() as u32))
+    crate::platform::guest_fn!(0x800F_A7E0usize, fn(u32) -> u32)(name.as_ptr() as u32)
 }
 
 // ---------------------------------------------------------------------------
@@ -25897,10 +25903,14 @@ pub unsafe fn d_wm_lib_find_route_by_material(param_1: u32, param_2: u32, param_
 /// # Confidence
 /// high - every offset, the bias and the counts are literal.
 pub unsafe fn d_wm_lib_find_short_material(param_1: u32, param_2: u32, param_3: u32) {
+    let d_wm_lib_get_start_point_name_from_route_name =
+        crate::platform::guest_fn!(0x800F_9270usize, fn(u32, u32));
+    let d_wm_lib_make_route_name_by_material_name =
+        crate::platform::guest_fn!(0x800F_B670usize, fn(u32, u32));
     let wanted = param_2.wrapping_add(1);
 
     let mut field = crate::platform::GuestLocal::new( [0u8; 5]);
-    platform::in_frame(0x800F_9270, || d_wm_lib_get_start_point_name_from_route_name(param_1, field.as_mut_ptr() as u32));
+    d_wm_lib_get_start_point_name_from_route_name(param_1, field.as_mut_ptr() as u32);
 
     let mut name = crate::platform::GuestLocal::new( [0u8; 10]);
     let mut index = 0u32;
@@ -25910,18 +25920,18 @@ pub unsafe fn d_wm_lib_find_short_material(param_1: u32, param_2: u32, param_3: 
         let sheet = scene
             .wrapping_add((scene_view.sheet_index() as i32) as usize * SHEET_STRIDE_A)
             .wrapping_add(SHEET_TABLE_A) as u32;
-        if index >= d_wm_map_model_get_material_num(sheet) {
+        if index >= crate::platform::guest_fn!(0x800F_11D0usize, fn(u32) -> u32)(sheet) {
             break;
         }
 
-        let entry = d_wm_map_model_get_material_name(sheet, index);
-        platform::in_frame(0x800F_B670, || d_wm_lib_make_route_name_by_material_name(entry, name.as_mut_ptr() as u32));
+        let entry = crate::platform::guest_fn!(0x800F_11E0usize, fn(u32, u32) -> u32)(sheet, index);
+        d_wm_lib_make_route_name_by_material_name(entry, name.as_mut_ptr() as u32);
 
         let length = platform::call1(FN_802DC69C, entry) as i32;
         let last = platform::read_u8(entry.wrapping_add((length - 1) as u32) as usize) as i8 as i32;
         if ((last - 0x30) as u32 & 0xFF) < 10 && last - 0x30 == wanted as i32 {
             let mut wide = crate::platform::GuestLocal::new( [0u8; 5]);
-            platform::in_frame(0x800F_9270, || d_wm_lib_get_start_point_name_from_route_name(name.as_ptr() as u32, wide.as_mut_ptr() as u32));
+            d_wm_lib_get_start_point_name_from_route_name(name.as_ptr() as u32, wide.as_mut_ptr() as u32);
             if platform::call3(
                 FN_802E1BD0,
                 wide.as_ptr() as u32,
@@ -26061,6 +26071,22 @@ pub unsafe fn d_wm_lib_is_material_anim_play_end(param_1: u32, param_2: u8, para
 /// high for the control flow, the digits and every call argument; medium for
 /// the guard-key byte modelled as `0`.
 pub unsafe fn d_wm_lib_make_mat_name_by_route_name(param_1: u32, param_2: u32, param_3: u32) -> u32 {
+    let d_wm_map_model_is_material_exist =
+        crate::platform::guest_fn!(0x800F_11C0usize, fn(u32, u32) -> u32);
+    let d_wm_lib_get_end_point_name_from_route_name =
+        crate::platform::guest_fn!(0x800F_92C0usize, fn(u32, u32));
+    let d_wm_lib_find_route_by_material =
+        crate::platform::guest_fn!(0x800F_B6C0usize, fn(u32, u32, u32) -> u32);
+    let d_wm_lib_get_start_point_name_from_route_name =
+        crate::platform::guest_fn!(0x800F_9270usize, fn(u32, u32));
+    let d_wm_lib_get_course_no_from_point_name =
+        crate::platform::guest_fn!(0x800F_9530usize, fn(u32) -> i32);
+    let d_wm_lib_is_course_omote_clear =
+        crate::platform::guest_fn!(0x800F_AD60usize, fn(u8, u8) -> u32);
+    let d_wm_lib_is_material_anim_play_end =
+        crate::platform::guest_fn!(0x800F_B900usize, fn(u32, u8, u8) -> bool);
+    let d_wm_lib_find_short_material =
+        crate::platform::guest_fn!(0x800F_B7F0usize, fn(u32, u32, u32));
     let manager = param_1;
     let manager_view = DWmMapModel::at(manager as usize);
     let record = param_2;
@@ -26090,39 +26116,39 @@ pub unsafe fn d_wm_lib_make_mat_name_by_route_name(param_1: u32, param_2: u32, p
             if d_wm_map_model_is_material_exist(manager, key.as_ptr() as u32) != 0 {
                 // Dead copy: the field is written and never read.
                 let mut field = crate::platform::GuestLocal::new( [0u8; 5]);
-                platform::in_frame(0x800F_92C0, || d_wm_lib_get_end_point_name_from_route_name(record, field.as_mut_ptr() as u32));
+                d_wm_lib_get_end_point_name_from_route_name(record, field.as_mut_ptr() as u32);
 
                 let mut entry = crate::platform::GuestLocal::new( [0u8; 10]);
-                let group = platform::in_frame(0x800F_B6C0, || d_wm_lib_find_route_by_material(record, index, entry.as_mut_ptr() as u32));
+                let group = d_wm_lib_find_route_by_material(record, index, entry.as_mut_ptr() as u32);
 
                 let mut code = crate::platform::GuestLocal::new( [0u8; 5]);
-                platform::in_frame(0x800F_9270, || d_wm_lib_get_start_point_name_from_route_name(entry.as_ptr() as u32, code.as_mut_ptr() as u32));
-                let value = platform::in_frame(0x800F_9530, || d_wm_lib_get_course_no_from_point_name(code.as_ptr() as u32)) as u32;
+                d_wm_lib_get_start_point_name_from_route_name(entry.as_ptr() as u32, code.as_mut_ptr() as u32);
+                let value = d_wm_lib_get_course_no_from_point_name(code.as_ptr() as u32) as u32;
 
                 // `+0x7D4` is re-read for each of the three calls, as the
                 // original does.
-                platform::in_frame(0x800F_A8C0, || d_wm_lib_get_clear_status(
+                crate::platform::guest_fn!(0x800F_A8C0usize, fn(u8, u8) -> i32)(
                     manager_view.unk_7d4() as u8,
                     value as u8,
-                ));
+                );
 
                 let mut published = false;
                 if group == 0 {
                     let predicate = manager_view.unk_7d4();
-                    if platform::in_frame(0x800F_AD60, || d_wm_lib_is_course_omote_clear(predicate as u8, value as u8)) != 0 {
-                        published = platform::in_frame(0x800F_B900, || d_wm_lib_is_material_anim_play_end(entry.as_ptr() as u32, b'a', index as u8));
+                    if d_wm_lib_is_course_omote_clear(predicate as u8, value as u8) != 0 {
+                        published = d_wm_lib_is_material_anim_play_end(entry.as_ptr() as u32, b'a', index as u8);
                     }
                 } else if group == 1
-                    && platform::in_frame(0x800F_ADB0, || d_wm_lib_is_course_ura_clear(
+                    && crate::platform::guest_fn!(0x800F_ADB0usize, fn(u32, u32) -> u32)(
                         manager_view.unk_7d4(),
                         value,
-                    )) != 0
+                    ) != 0
                 {
-                    published = platform::in_frame(0x800F_B900, || d_wm_lib_is_material_anim_play_end(entry.as_ptr() as u32, b'a', index as u8));
+                    published = d_wm_lib_is_material_anim_play_end(entry.as_ptr() as u32, b'a', index as u8);
                 }
 
                 if published {
-                    platform::in_frame(0x800F_B7F0, || d_wm_lib_find_short_material(record, index, out));
+                    d_wm_lib_find_short_material(record, index, out);
                 } else {
                     platform::call3(FN_802E19F8_C, out, key.as_ptr() as u32, 0xE);
                 }
