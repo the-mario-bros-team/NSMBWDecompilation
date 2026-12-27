@@ -1134,13 +1134,16 @@ pub unsafe fn nw4r_snd_task_manager_wait_task(queue: usize) {
     let saved = call0_u32(FN_801B1140);
     Nw4rSndDetailTaskManager::at(queue).set_unk_28(0);
     loop {
-        if platform::in_frame(0x8028_0140, || nw4r_snd_task_manager_get_next_task(queue)) != 0 {
+        if call1(0x8028_0140, queue as u32) != 0 {
             break;
         }
         if Nw4rSndDetailTaskManager::at(queue).unk_28() != 0 {
             break;
         }
-        call1(FN_801B5C90, (queue + Nw4rSndDetailTaskManager::OFFSET_UNK_2C) as u32);
+        call1(
+            FN_801B5C90,
+            (queue + Nw4rSndDetailTaskManager::OFFSET_UNK_2C) as u32,
+        );
     }
     call1(FN_801B1180, saved);
 }
@@ -3349,20 +3352,8 @@ pub unsafe fn nw4r_snd_voice_acquire(
     param_5: u32,
     param_6: u32,
 ) -> u32 {
-    let rows = if rows > 2 {
-        2
-    } else if rows >= 1 {
-        rows
-    } else {
-        1
-    };
-    let cols = if cols > 4 {
-        4
-    } else if cols >= 1 {
-        cols
-    } else {
-        1
-    };
+    let rows = (rows as i32).clamp(1, 2) as u32;
+    let cols = (cols as i32).clamp(1, 4) as u32;
     let total = rows * cols;
     let format = if alpha_test == 0xff { 0x1f } else { 0x10 };
 
@@ -3394,8 +3385,8 @@ pub unsafe fn nw4r_snd_voice_acquire(
                 if alpha_test < platform::read_i32(node - 0x54) {
                     break;
                 }
-                let area = platform::read_i32(node - 0x70)
-                    .wrapping_mul(platform::read_i32(node - 0x6c));
+                let area =
+                    platform::read_i32(node - 0x70).wrapping_mul(platform::read_i32(node - 0x6c));
                 remaining = remaining.wrapping_sub(area);
                 if remaining < 1 {
                     break;
@@ -3449,13 +3440,7 @@ pub unsafe fn nw4r_snd_voice_acquire(
         row += 1;
     }
 
-    nw4r_snd_voice_init_param(
-        object,
-        rows,
-        cols,
-        param_5,
-        param_6,
-    );
+    call5(0x8028_07E0, object as u32, rows, cols, param_5, param_6);
     Nw4rSndDetailVoice::at(object).set_unk_9c(1);
     call1(FN_801B1180, interrupt);
 
@@ -3587,25 +3572,37 @@ pub unsafe fn nw4r_snd_voice_setup(object: usize, resource: usize, param_3: u32)
     // Scratch block at r1+8: eight material words followed by four halfwords.
     // The three pointers passed to 0x802640E0 point at the last three
     // halfwords, while r8 points at the start of the block.
-    let mut scratch = crate::platform::GuestLocal::new( [0u32; 10]);
+    let mut scratch = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 10]);
     let base = scratch.as_mut_ptr() as usize;
 
     let mut row = 0u32;
     while (row as i32) < Nw4rSndDetailVoice::at(object).channel_count() {
+        let mut cell = object + row as usize * 0x10;
+        if Nw4rSndDetailVoiceElem10::at(cell).unk_c() == 0 {
+            row += 1;
+            continue;
+        }
         let row_resource = resource + row as usize * matrix_stride;
         let matrix_word = RecNw4rSndVoiceSetupRowResource::at(row_resource).unk_18();
 
-        let mut k = 0usize;
-        while k < 8 {
-            RecNw4rSndVoiceSetupBase::at(base).set_unk_0(k, RecNw4rSndVoiceSetupRowResource::at(row_resource).unk_1c(k));
-            k += 1;
-        }
-        RecNw4rSndVoiceSetupBase::at(base).set_unk_20(RecNw4rSndVoiceSetupRowResource::at(row_resource).unk_3c());
-        RecNw4rSndVoiceSetupBase::at(base).set_unk_22(RecNw4rSndVoiceSetupRowResource::at(row_resource).unk_3e());
-        RecNw4rSndVoiceSetupBase::at(base).set_unk_24(RecNw4rSndVoiceSetupRowResource::at(row_resource).unk_40());
-        RecNw4rSndVoiceSetupBase::at(base).set_unk_26(RecNw4rSndVoiceSetupRowResource::at(row_resource).unk_42());
-
         if Nw4rSndDetailWaveInfo::at(resource).unk_0() == 3 {
+            let mut k = 0usize;
+            while k < 8 {
+                RecNw4rSndVoiceSetupBase::at(base).set_unk_0(
+                    k,
+                    RecNw4rSndVoiceSetupRowResource::at(row_resource).unk_1c(k),
+                );
+                k += 1;
+            }
+            RecNw4rSndVoiceSetupBase::at(base)
+                .set_unk_20(RecNw4rSndVoiceSetupRowResource::at(row_resource).unk_3c());
+            RecNw4rSndVoiceSetupBase::at(base)
+                .set_unk_22(RecNw4rSndVoiceSetupRowResource::at(row_resource).unk_3e());
+            RecNw4rSndVoiceSetupBase::at(base)
+                .set_unk_24(RecNw4rSndVoiceSetupRowResource::at(row_resource).unk_40());
+            RecNw4rSndVoiceSetupBase::at(base)
+                .set_unk_26(RecNw4rSndVoiceSetupRowResource::at(row_resource).unk_42());
+
             call6(
                 FN_802640E0,
                 (base + 0x22) as u32,
@@ -3617,7 +3614,6 @@ pub unsafe fn nw4r_snd_voice_setup(object: usize, resource: usize, param_3: u32)
             );
         }
 
-        let mut cell = object + row as usize * 0x10;
         let mut col = 0u32;
         while (col as i32) < (Nw4rSndDetailVoice::at(object).voice_out_count() as i32) {
             let handle = Nw4rSndDetailVoiceElem10::at(cell).unk_c();
@@ -3625,7 +3621,7 @@ pub unsafe fn nw4r_snd_voice_setup(object: usize, resource: usize, param_3: u32)
                 call4(
                     FN_80261DF0,
                     handle,
-                    matrix_word,
+                    RecNw4rSndVoiceSetupRowResource::at(row_resource).unk_18(),
                     Nw4rSndDetailWaveInfo::at(resource).unk_0(),
                     resource_word,
                 );
@@ -3640,11 +3636,7 @@ pub unsafe fn nw4r_snd_voice_setup(object: usize, resource: usize, param_3: u32)
                 );
                 if Nw4rSndDetailWaveInfo::at(resource).unk_0() == 3 {
                     call2(FN_80262E90, handle, base as u32);
-                    call2(
-                        FN_80263110,
-                        handle,
-                        (row_resource + 0x44) as u32,
-                    );
+                    call2(FN_80263110, handle, (row_resource + 0x44) as u32);
                 }
                 call_f32_2(
                     FN_80262DB0,
@@ -5303,11 +5295,13 @@ pub unsafe fn nw4r_snd_voice_manager_get_instance() -> usize {
 /// high - the guards, offsets and free condition match the raw stream.
 pub unsafe fn nw4r_snd_voice_manager_dtor(node: usize, free_flag: i32) -> usize {
     if node != 0 {
-        if node + 0x10 != 0 {
-            call2(FN_80229030, (node + 0x10) as u32, 0);
+        let list = (node as u32).wrapping_add(0x10);
+        if list != 0 {
+            call2(FN_80229030, list, 0);
         }
-        if node + 0x04 != 0 {
-            call2(FN_80229030, (node + 0x04) as u32, 0);
+        let list = (node as u32).wrapping_add(0x04);
+        if list != 0 {
+            call2(FN_80229030, list, 0);
         }
         if free_flag > 0 {
             call1(FN_802B9280, node as u32);
@@ -5801,13 +5795,8 @@ pub unsafe fn sinit_ef_effectsystem_cpp() {
     platform::write_u32(GLOBAL_804170D4, 0);
     platform::write_u32(GLOBAL_804230E8, 0);
     platform::write_u32(GLOBAL_8042313C, 0);
-    platform::write_u32(GLOBAL_80423138, 0);
-    call3(
-        FN_802DC780,
-        0x8041_70D4,
-        FN_802865A0 as u32,
-        0x8041_70C8,
-    );
+    platform::write_u8(GLOBAL_80423138, 0);
+    call3(FN_802DC780, 0x8041_70D4, FN_802865A0 as u32, 0x8041_70C8);
 }
 
 /// Returns the cached world matrix of an object, recomputing it when dirty.
@@ -5856,10 +5845,18 @@ pub unsafe fn nw4r_ef_emitter_calc_global_mtx(object: usize, out: usize) -> usiz
         let parent = Nw4rEfEmitter::at(object).parent_emitter() as usize;
         if parent == 0 {
             let source = Nw4rEfEmitter::at(object).effect() as usize + 0x54;
-            call2(FN_801C0500, source as u32, (object + Nw4rEfEmitter::OFFSET_UNK_124) as u32);
+            call2(
+                FN_801C0500,
+                source as u32,
+                (object + Nw4rEfEmitter::OFFSET_UNK_124) as u32,
+            );
         } else {
-            let mut parent_matrix = crate::platform::GuestLocal::new( [0u32; 12]);
-            platform::in_frame(0x8028_9070, || nw4r_ef_emitter_calc_global_mtx(parent, parent_matrix.as_mut_ptr() as usize));
+            let mut parent_matrix = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 12]);
+            call2(
+                FN_80289070,
+                parent as u32,
+                parent_matrix.as_mut_ptr() as u32,
+            );
 
             let flags = Nw4rEfEmitter::at(object).inherit_flags() as u32;
             call6(
@@ -5880,7 +5877,7 @@ pub unsafe fn nw4r_ef_emitter_calc_global_mtx(object: usize, out: usize) -> usiz
             (object + Nw4rEfEmitter::OFFSET_TRANSLATE_X) as u32,
         );
 
-        let mut scale = crate::platform::GuestLocal::new( [0u32; 12]);
+        let mut scale = crate::platform::GuestLocal::at_frame_unwritten(0x38, [0u32; 12]);
         call_f32x3_1(
             FN_802963B0,
             Nw4rEfEmitter::at(object).unk_a8(),
@@ -5908,9 +5905,13 @@ pub unsafe fn nw4r_ef_emitter_calc_global_mtx(object: usize, out: usize) -> usiz
     } else {
         let mut i = 0usize;
         while i < 12 {
-            let value = Nw4rEfEmitter::at(object).unk_124_x4(i);
-            crate::game::layouts::RecNw4rEfEmitterCalcGlobalMtxOut::at(out as usize).set_unk_0(i, value);
-            i += 1;
+            let pair = Nw4rEfEmitter::at(object);
+            let lo = pair.unk_124_x4(i);
+            let hi = pair.unk_124_x4(i + 1);
+            let dst = crate::game::layouts::RecNw4rEfEmitterCalcGlobalMtxOut::at(out);
+            dst.set_unk_0(i + 1, hi);
+            dst.set_unk_0(i, lo);
+            i += 2;
         }
         out
     }
@@ -5955,18 +5956,20 @@ pub unsafe fn nw4r_ef_emitter_calc_global_mtx(object: usize, out: usize) -> usiz
 /// high for the call order and buffer addresses from the raw stream; medium
 /// for the matrix roles.
 pub unsafe fn nw4r_ef_particle_manager_begin_draw(object: usize) {
-    let mut matrix = crate::platform::GuestLocal::new( [0u32; 12]);
-    platform::in_frame(0x8028_9070, || nw4r_ef_emitter_calc_global_mtx(
-        Nw4rEfParticleManager::at(object).emitter() as usize,
-        matrix.as_mut_ptr() as usize,
-    ));
+    let mut matrix = crate::platform::GuestLocal::at_frame_unwritten(0x68, [0u32; 12]);
+    call2(
+        FN_80289070,
+        Nw4rEfParticleManager::at(object).emitter(),
+        matrix.as_mut_ptr() as u32,
+    );
 
     if Nw4rEfParticleManager::at(object).mtx_dirty() != 0 {
-        let mut parent_matrix = crate::platform::GuestLocal::new( [0u32; 12]);
-        platform::in_frame(0x8028_9070, || nw4r_ef_emitter_calc_global_mtx(
-            Nw4rEfParticleManager::at(object).emitter() as usize,
-            parent_matrix.as_mut_ptr() as usize,
-        ));
+        let mut parent_matrix = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 12]);
+        call2(
+            FN_80289070,
+            Nw4rEfParticleManager::at(object).emitter(),
+            parent_matrix.as_mut_ptr() as u32,
+        );
 
         let flags = Nw4rEfParticleManager::at(object).inherit_flags();
         call6(
@@ -5981,7 +5984,7 @@ pub unsafe fn nw4r_ef_particle_manager_begin_draw(object: usize) {
         Nw4rEfParticleManager::at(object).set_mtx_dirty(0);
     }
 
-    let mut block = crate::platform::GuestLocal::new( [0u32; 12]);
+    let mut block = crate::platform::GuestLocal::at_frame(0x38, [0u32; 12]);
     let mut i = 0usize;
     while i < 12 {
         block[i] = Nw4rEfParticleManager::at(object).unk_8c_x4(i);
@@ -8389,35 +8392,53 @@ unsafe fn append_command_entry(
     if (count as i32) >= 0x400 {
         return;
     }
-    let entry = (entries as u32).wrapping_add(count.wrapping_mul(0x30)) as usize;
-
-    Nw4rEfCreationQueueElem30::at(entry).set_unk_4(kind);
-    Nw4rEfCreationQueueElem30::at(entry).set_unk_5(0);
-    Nw4rEfCreationQueueElem30::at(entry).set_unk_6(id);
-    Nw4rEfCreationQueueElem30::at(entry).set_unk_8(Nw4rEfEmitterInheritSetting::at(source).unk_0());
-    let mut i = 0u32;
-    while i < 8 {
-        Nw4rEfCreationQueueElem30::at(entry).set_unk_a_x1(i as usize, Nw4rEfEmitterInheritSetting::at(source).unk_2_x1(i as usize));
-        i += 1;
+    // The DOL reloads the count after stores that can alias the header.
+    let current = || {
+        let count = Nw4rEfCreationQueue::at(entries).unk_0();
+        (entries as u32).wrapping_add(count.wrapping_mul(0x30)) as usize
+    };
+    let setting = Nw4rEfEmitterInheritSetting::at(source);
+    let header = setting.unk_0();
+    let mut fields = [0u8; 8];
+    fields[0] = setting.unk_2_x1(0);
+    fields[1] = setting.unk_2_x1(1);
+    Nw4rEfCreationQueueElem30::at(current()).set_unk_4(kind);
+    for i in 2..8 {
+        fields[i] = setting.unk_2_x1(i);
     }
-    Nw4rEfCreationQueueElem30::at(entry).set_unk_14(owner as u32);
-    Nw4rEfParticle::at(owner).set_reference_count(Nw4rEfParticle::at(owner).reference_count().wrapping_add(1));
-    Nw4rEfCreationQueueElem30::at(entry).set_unk_18(arg4);
+    Nw4rEfCreationQueueElem30::at(current()).set_unk_5(0);
+    Nw4rEfCreationQueueElem30::at(current()).set_unk_6(id);
+    let entry = Nw4rEfCreationQueueElem30::at(current());
+    entry.set_unk_8(header);
+    for (i, field) in fields.into_iter().enumerate() {
+        entry.set_unk_a_x1(i, field);
+    }
+    Nw4rEfCreationQueueElem30::at(current()).set_unk_14(owner as u32);
+    Nw4rEfParticle::at(owner)
+        .set_reference_count(Nw4rEfParticle::at(owner).reference_count().wrapping_add(1));
+    Nw4rEfCreationQueueElem30::at(current()).set_unk_18(arg4);
 
     if color0 != 0 {
-        Nw4rEfCreationQueueElem30::at(entry).set_unk_5(Nw4rEfCreationQueueElem30::at(entry).unk_5() | 1);
+        let entry = current();
+        Nw4rEfCreationQueueElem30::at(entry)
+            .set_unk_5(Nw4rEfCreationQueueElem30::at(entry).unk_5() | 1);
+        let entry = current();
         Nw4rEfCreationQueueElem30::at(entry).set_unk_1c(Nw4rMathVEC3::at(color0).unk_0());
         Nw4rEfCreationQueueElem30::at(entry).set_unk_20(Nw4rMathVEC3::at(color0).unk_4());
         Nw4rEfCreationQueueElem30::at(entry).set_unk_24(Nw4rMathVEC3::at(color0).unk_8());
     }
     if color1 != 0 {
-        Nw4rEfCreationQueueElem30::at(entry).set_unk_5(Nw4rEfCreationQueueElem30::at(entry).unk_5() | 2);
+        let entry = current();
+        Nw4rEfCreationQueueElem30::at(entry)
+            .set_unk_5(Nw4rEfCreationQueueElem30::at(entry).unk_5() | 2);
+        let entry = current();
         Nw4rEfCreationQueueElem30::at(entry).set_unk_28(Nw4rMathVEC3::at(color1).unk_0());
         Nw4rEfCreationQueueElem30::at(entry).set_unk_2c(Nw4rMathVEC3::at(color1).unk_4());
         Nw4rEfCreationQueueElem30::at(entry).set_unk_30(Nw4rMathVEC3::at(color1).unk_8());
     }
 
-    Nw4rEfCreationQueue::at(entries).set_unk_0(count.wrapping_add(1));
+    Nw4rEfCreationQueue::at(entries)
+        .set_unk_0(Nw4rEfCreationQueue::at(entries).unk_0().wrapping_add(1));
 }
 
 // ---------------------------------------------------------------------------
@@ -10360,17 +10381,20 @@ pub unsafe fn nw4r_ef_swap(list: usize, a: usize, b: usize) {
 /// # Confidence
 /// high - offsets and loop are raw-verified.
 pub unsafe fn nw4r_ef_emitter_retire_particle_all(object: usize) -> i32 {
-    let mut entries = crate::platform::GuestLocal::new( [0u32; 1026]);
-    let count = platform::in_frame(0x8029_57D0, || nw4r_ef_utlist_to_array(
-        object + Nw4rEfEmitter::OFFSET_UNK_C0,
-        entries.as_mut_ptr() as usize,
-        Nw4rEfEmitter::at(object).unk_c8() as i32,
-    ));
+    let mut entries = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 1026]);
+    let base = entries.as_mut_ptr() as usize;
+    let count = call3(
+        0x8029_57D0,
+        (object + Nw4rEfEmitter::OFFSET_UNK_C0) as u32,
+        base as u32,
+        Nw4rEfEmitter::at(object).unk_c8() as u32,
+    );
 
     let mut total = 0i32;
     let mut i = 0u16;
     while i < count as u16 {
-        total = total.wrapping_add(platform::in_frame(0x8029_2920, || nw4r_ef_particle_manager_retire_particle_all(entries[i as usize] as usize)) as i32);
+        total = total
+            .wrapping_add(call1(0x8029_2920, platform::read_u32(base + i as usize * 4)) as i32);
         i += 1;
     }
     total
@@ -12537,14 +12561,16 @@ pub unsafe fn nw4r_ef_get_type_position_cylinder(vector: usize) -> u32 {
 /// uninitialised for `mode > 2`; `// unknown:` the behaviour there is not
 /// reconstructed (all call sites in the band pass 0, 1 or 2).
 pub unsafe fn nw4r_ef_get_type_position_circle(vector: usize, mode: i32) -> u32 {
-    let x = Nw4rMathVEC3::at(vector).unk_0();
-    let y = Nw4rMathVEC3::at(vector).unk_4();
-    let z = Nw4rMathVEC3::at(vector).unk_8();
-
     let (a, b, c) = match mode {
-        1 => (x, z, -y),
-        2 => (-y, x, z),
-        0 => (x, y, z),
+        0..=2 => {
+            let v = Nw4rMathVEC3::at(vector);
+            let (x, y, z) = (v.unk_0(), v.unk_4(), v.unk_8());
+            match mode {
+                1 => (x, z, -y),
+                2 => (-y, x, z),
+                _ => (x, y, z),
+            }
+        }
         _ => {
             // Other modes leave the vector at r1+8 untouched.
             let slot = crate::platform::GuestLocal::at_frame_unwritten(8, [0.0f32; 3]);
@@ -12601,14 +12627,16 @@ pub unsafe fn nw4r_ef_get_type_position_circle(vector: usize, mode: i32) -> u32 
 /// medium - literal arithmetic; `// unknown:` `mode > 2` is undefined in the
 /// export and mode 0 is used as the fallback.
 pub unsafe fn nw4r_ef_get_type_position_rectangle(vector: usize, mode: i32) -> u32 {
-    let x = Nw4rMathVEC3::at(vector).unk_0();
-    let y = Nw4rMathVEC3::at(vector).unk_4();
-    let z = Nw4rMathVEC3::at(vector).unk_8();
-
     let (a, b, c) = match mode {
-        1 => (x, z, -y),
-        2 => (-y, x, z),
-        0 => (x, y, z),
+        0..=2 => {
+            let v = Nw4rMathVEC3::at(vector);
+            let (x, y, z) = (v.unk_0(), v.unk_4(), v.unk_8());
+            match mode {
+                1 => (x, z, -y),
+                2 => (-y, x, z),
+                _ => (x, y, z),
+            }
+        }
         _ => {
             // Other modes leave the vector at r1+8 untouched.
             let slot = crate::platform::GuestLocal::at_frame_unwritten(8, [0.0f32; 3]);
@@ -15433,9 +15461,9 @@ pub unsafe fn nw4r_ef_get_dir_mtx_y(dst: usize, v: usize) {
     let mut first = 1.0f32;
     let mut divisor = 0.0f32;
     let mut twist = 0.0f32;
-    if 1.0 - z.abs() >= 1.192_092_9e-7 {
+    if !(1.0 - z.abs() < 1.192_092_9e-7) {
         first = 1.0 - z * z;
-        if 0.0 < first {
+        if !(first <= 0.0) {
             divisor = first * call_f32_ret(FN_80237BA0, first);
         }
         first = y / divisor;
@@ -15451,7 +15479,7 @@ pub unsafe fn nw4r_ef_get_dir_mtx_y(dst: usize, v: usize) {
     Nw4rMathMTX34::at(dst).set_unk_18(-first * z);
     Nw4rMathMTX34::at(dst).set_unk_1c(0.0);
     Nw4rMathMTX34::at(dst).set_unk_20(0.0);
-    Nw4rMathMTX34::at(dst).set_unk_24(Nw4rMathVEC3::at(v).unk_8());
+    Nw4rMathMTX34::at(dst).set_unk_24(z);
     Nw4rMathMTX34::at(dst).set_unk_28(divisor);
     Nw4rMathMTX34::at(dst).set_unk_2c(0.0);
 }
@@ -15715,7 +15743,14 @@ pub unsafe fn nw4r_ef_draw_quad_8029f640(a: usize, param_2: u32, b: usize, flags
         for k in 0..3usize {
             let base = RecNw4rEfDrawQuad8029f640A::at(a).unk_0(k);
             let delta = RecNw4rEfDrawQuad8029f640Edge::at(edge).unk_0(k);
-            write_f32(GX_FIFO, if add { base + delta } else { base - delta });
+            let value = if base.is_nan() {
+                f32::from_bits(base.to_bits() | 0x0040_0000)
+            } else if add {
+                platform::fadds(base as f64, delta as f64)
+            } else {
+                platform::fsubs(base as f64, delta as f64)
+            };
+            write_f32(GX_FIFO, value);
         }
         if flags & 1 != 0 {
             platform::write_u8(GX_FIFO, index as u8);
@@ -16652,8 +16687,15 @@ pub unsafe fn nw4r_snd_voice_manager_change_voice_priority(owner: usize, chunk: 
     let inner = call0_u32(FN_801B1140);
 
     let node = chunk + Nw4rSndDetailVoice::OFFSET_UNK_FC;
-    call2(FN_80229190, (owner + Nw4rSndDetailVoiceManager::OFFSET_UNK_4) as u32, node as u32);
-    let mut slot = crate::platform::GuestLocal::new( [owner + Nw4rSndDetailVoiceManager::OFFSET_UNK_14]);
+    call2(
+        FN_80229190,
+        (owner + Nw4rSndDetailVoiceManager::OFFSET_UNK_4) as u32,
+        node as u32,
+    );
+    let mut slot = crate::platform::GuestLocal::at_frame(
+        0xc,
+        (owner + Nw4rSndDetailVoiceManager::OFFSET_UNK_14) as u32,
+    );
     call3(
         FN_80229160,
         (owner + Nw4rSndDetailVoiceManager::OFFSET_UNK_10) as u32,
@@ -16663,7 +16705,11 @@ pub unsafe fn nw4r_snd_voice_manager_change_voice_priority(owner: usize, chunk: 
     call1(FN_801B1180, inner);
 
     let guard = call0_u32(FN_801B1140);
-    call2(FN_80229190, (owner + Nw4rSndDetailVoiceManager::OFFSET_UNK_10) as u32, node as u32);
+    call2(
+        FN_80229190,
+        (owner + Nw4rSndDetailVoiceManager::OFFSET_UNK_10) as u32,
+        node as u32,
+    );
 
     let level = Nw4rSndDetailVoice::at(chunk).priority();
     let head = Nw4rSndDetailVoiceManager::at(owner).unk_8() as usize;
@@ -16675,12 +16721,12 @@ pub unsafe fn nw4r_snd_voice_manager_change_voice_priority(owner: usize, chunk: 
         }
         let next = Nw4rUtLinkListNode::at(position).previous() as usize;
         // observed: keep walking while this chunk is lighter than the next one.
-        if level >= platform::read_i32(next - 0x54) {
+        if level >= platform::read_i32((next as u32).wrapping_sub(0x54) as usize) {
             break position;
         }
         cursor = next;
     };
-    let mut slot = crate::platform::GuestLocal::new( [position]);
+    let mut slot = crate::platform::GuestLocal::at_frame(8, position as u32);
     call3(
         FN_80229160,
         (owner + Nw4rSndDetailVoiceManager::OFFSET_UNK_4) as u32,
@@ -16692,12 +16738,12 @@ pub unsafe fn nw4r_snd_voice_manager_change_voice_priority(owner: usize, chunk: 
     let mut walk = node;
     let stop = owner + Nw4rSndDetailVoiceManager::OFFSET_UNK_8;
     while walk != stop {
-        let walk_level = platform::read_i32(walk - 0x54);
+        let walk_level = platform::read_i32((walk as u32).wrapping_sub(0x54) as usize);
         if walk_level < 2 {
             break;
         }
         if walk_level != 0xff {
-            platform::in_frame(0x8028_18C0, || nw4r_snd_voice_update_voices_priority(walk - 0xfc));
+            call1(0x8028_18C0, (walk as u32).wrapping_sub(0xfc));
         }
         walk = platform::read_u32(walk) as usize;
     }
@@ -17890,7 +17936,7 @@ pub unsafe fn nw4r_ef_draw_strategy_impl_normalize(vector: usize) -> u32 {
     let z = Nw4rMathVEC3::at(vector).unk_8();
     let length2 = square_length(&[x, y, z]);
     let epsilon = read_f32(F32_1_1921ENEG_7_AT_8042EF7C);
-    if epsilon <= length2 {
+    if !(length2 < epsilon) {
         let rsqrt = crate::platform::guest_fn!(FN_80237BA0, fn(f32) -> f32);
         let scale = rsqrt(length2);
         Nw4rMathVEC3::at(vector).set_unk_0(x * scale);
@@ -18338,7 +18384,15 @@ unsafe fn draw_range_node(
 /// # Confidence
 /// medium - the four `ldexpf` blocks are dead entry/exit spills; the phase
 /// arithmetic, the two records and the iterator are literal.
-pub unsafe fn nw4r_ef_draw_stripe_strategy_draw_stripe_tube_connect_none(scene: usize, ctx: usize, param: u32) {
+pub unsafe fn nw4r_ef_draw_stripe_strategy_draw_stripe_tube_connect_none(
+    scene: usize,
+    ctx: usize,
+    param: u32,
+) {
+    let calc_vertex = crate::platform::guest_fn!(
+        0x802A_35C0usize,
+        fn(f32, f32, f32, usize, usize, usize, u32, usize, usize)
+    );
     let descriptor = Nw4rEfDrawStripeStrategyAheadContextStripe::at(ctx).unk_0() as usize;
     let source = Nw4rEfDrawStripeStrategyAheadContextStripeUnk0::at(descriptor).unk_24() as usize;
 
@@ -18350,14 +18404,17 @@ pub unsafe fn nw4r_ef_draw_stripe_strategy_draw_stripe_tube_connect_none(scene: 
     let first = vtable_get1(scene, 0x10, word & 0x800);
     let next = vtable_get1(scene, 0x14, word & 0x800);
 
-    let phase_x = read_i8_f32(source + Nw4rEfDrawStripeStrategyAheadContextStripeUnk0Unk24::OFFSET_UNK_145);
-    let phase_y = read_i8_f32(source + Nw4rEfDrawStripeStrategyAheadContextStripeUnk0Unk24::OFFSET_UNK_146);
+    let phase_x =
+        read_i8_f32(source + Nw4rEfDrawStripeStrategyAheadContextStripeUnk0Unk24::OFFSET_UNK_145);
+    let phase_y =
+        read_i8_f32(source + Nw4rEfDrawStripeStrategyAheadContextStripeUnk0Unk24::OFFSET_UNK_146);
     let f1 = 0.01f32 * phase_x;
     let f2 = 0.01f32 * phase_y;
     let mut step = 1.0f32;
 
     if Nw4rEfDrawStripeStrategyAheadContextStripeUnk0Unk24::at(source).unk_14e() & 0xc0 != 0x40 {
-        let frames = (Nw4rEfDrawStripeStrategyAheadContextStripeUnk0::at(descriptor).unk_50() - 1) as i32 as f64;
+        let frames = (Nw4rEfDrawStripeStrategyAheadContextStripeUnk0::at(descriptor).unk_50() - 1)
+            as i32 as f64;
         // observed: `fres` (single), `ps_add`/`ps_mul` (rounded) and the fused
         // `ps_nmsub` frames*inv² - 2*inv, one rounding.
         let inv = (1.0 / frames) as f32 as f64;
@@ -18375,11 +18432,11 @@ pub unsafe fn nw4r_ef_draw_stripe_strategy_draw_stripe_tube_connect_none(scene: 
         direction = 1;
     }
 
-    let mut record = crate::platform::GuestLocal::new( [0u8; 0x28]);
-    let mut previous = crate::platform::GuestLocal::new( [0u8; 0x28]);
+    let mut record = crate::platform::GuestLocal::at_frame(0x30, [0u8; 0x28]);
+    let mut previous = crate::platform::GuestLocal::at_frame(0x8, [0u8; 0x28]);
 
     let mut node = call_fn1(first, descriptor as u32);
-    platform::in_frame(0x802A_35C0, || nw4r_ef_draw_stripe_strategy_calc_vertex_tube(
+    calc_vertex(
         f1 as f32,
         f2 as f32,
         step * index as i32 as f32,
@@ -18389,13 +18446,13 @@ pub unsafe fn nw4r_ef_draw_stripe_strategy_draw_stripe_tube_connect_none(scene: 
         param,
         node,
         callback,
-    ));
+    );
 
     index = index.wrapping_add(direction as u32);
     node = call_fn2(next, descriptor as u32, node as u32);
     while node != 0 {
         previous.copy_from_slice(&record[..]);
-        platform::in_frame(0x802A_35C0, || nw4r_ef_draw_stripe_strategy_calc_vertex_tube(
+        calc_vertex(
             f1 as f32,
             f2 as f32,
             step * index as i32 as f32,
@@ -18405,7 +18462,7 @@ pub unsafe fn nw4r_ef_draw_stripe_strategy_draw_stripe_tube_connect_none(scene: 
             param,
             node,
             callback,
-        ));
+        );
         call6(
             FN_802A3A20,
             scene as u32,
@@ -18450,7 +18507,15 @@ pub unsafe fn nw4r_ef_draw_stripe_strategy_draw_stripe_tube_connect_none(scene: 
 /// # Confidence
 /// medium - all four `ldexpf` blocks are dead entry/exit spills; the two
 /// ten-word record copies and the closing call are literal.
-pub unsafe fn nw4r_ef_draw_stripe_strategy_draw_stripe_tube_connect_ring(scene: usize, ctx: usize, param: u32) {
+pub unsafe fn nw4r_ef_draw_stripe_strategy_draw_stripe_tube_connect_ring(
+    scene: usize,
+    ctx: usize,
+    param: u32,
+) {
+    let calc_vertex = crate::platform::guest_fn!(
+        0x802A_35C0usize,
+        fn(f32, f32, f32, usize, usize, usize, u32, usize, usize)
+    );
     let descriptor = Nw4rEfDrawStripeStrategyAheadContextStripe::at(ctx).unk_0() as usize;
     let source = Nw4rEfDrawStripeStrategyAheadContextStripeUnk0::at(descriptor).unk_24() as usize;
 
@@ -18462,14 +18527,17 @@ pub unsafe fn nw4r_ef_draw_stripe_strategy_draw_stripe_tube_connect_ring(scene: 
     let first = vtable_get1(scene, 0x10, word & 0x800);
     let next = vtable_get1(scene, 0x14, word & 0x800);
 
-    let phase_x = read_i8_f32(source + Nw4rEfDrawStripeStrategyAheadContextStripeUnk0Unk24::OFFSET_UNK_145);
-    let phase_y = read_i8_f32(source + Nw4rEfDrawStripeStrategyAheadContextStripeUnk0Unk24::OFFSET_UNK_146);
+    let phase_x =
+        read_i8_f32(source + Nw4rEfDrawStripeStrategyAheadContextStripeUnk0Unk24::OFFSET_UNK_145);
+    let phase_y =
+        read_i8_f32(source + Nw4rEfDrawStripeStrategyAheadContextStripeUnk0Unk24::OFFSET_UNK_146);
     let f1 = 0.01f32 * phase_x;
     let f2 = 0.01f32 * phase_y;
     let mut step = 1.0f32;
 
     if Nw4rEfDrawStripeStrategyAheadContextStripeUnk0Unk24::at(source).unk_14e() & 0xc0 != 0x40 {
-        let frames = Nw4rEfDrawStripeStrategyAheadContextStripeUnk0::at(descriptor).unk_50() as i32 as f64;
+        let frames =
+            Nw4rEfDrawStripeStrategyAheadContextStripeUnk0::at(descriptor).unk_50() as i32 as f64;
         // observed: `fres` (single), `ps_add`/`ps_mul` (rounded) and the fused
         // `ps_nmsub` frames*inv² - 2*inv, one rounding.
         let inv = (1.0 / frames) as f32 as f64;
@@ -18487,12 +18555,12 @@ pub unsafe fn nw4r_ef_draw_stripe_strategy_draw_stripe_tube_connect_ring(scene: 
         direction = 1;
     }
 
-    let mut first_record = crate::platform::GuestLocal::new( [0u8; 0x28]);
-    let mut record = crate::platform::GuestLocal::new( [0u8; 0x28]);
-    let mut previous = crate::platform::GuestLocal::new( [0u8; 0x28]);
+    let mut first_record = crate::platform::GuestLocal::at_frame(0x8, [0u8; 0x28]);
+    let mut record = crate::platform::GuestLocal::at_frame(0x58, [0u8; 0x28]);
+    let mut previous = crate::platform::GuestLocal::at_frame(0x30, [0u8; 0x28]);
 
     let mut node = call_fn1(first, descriptor as u32);
-    platform::in_frame(0x802A_35C0, || nw4r_ef_draw_stripe_strategy_calc_vertex_tube(
+    calc_vertex(
         f1 as f32,
         f2 as f32,
         step * index as i32 as f32,
@@ -18502,14 +18570,14 @@ pub unsafe fn nw4r_ef_draw_stripe_strategy_draw_stripe_tube_connect_ring(scene: 
         param,
         node,
         callback,
-    ));
+    );
     record[..0x28].copy_from_slice(&first_record[..]);
 
     index = index.wrapping_add(direction as u32);
     node = call_fn2(next, descriptor as u32, node as u32);
     while node != 0 {
         previous.copy_from_slice(&record[..]);
-        platform::in_frame(0x802A_35C0, || nw4r_ef_draw_stripe_strategy_calc_vertex_tube(
+        calc_vertex(
             f1 as f32,
             f2 as f32,
             step * index as i32 as f32,
@@ -18519,7 +18587,7 @@ pub unsafe fn nw4r_ef_draw_stripe_strategy_draw_stripe_tube_connect_ring(scene: 
             param,
             node,
             callback,
-        ));
+        );
         call6(
             FN_802A3A20,
             scene as u32,
@@ -18627,7 +18695,12 @@ unsafe fn range_draw_pair(
 /// medium - the ramp endpoints, angle and dispatch tree are literal; the
 /// three `ldexpf` blocks are dead entry/exit spills. `// inferred:` the
 /// transient ramp is the `alloca` block Ghidra prints as `BADSPACEBASE`.
-pub unsafe fn nw4r_ef_draw_stripe_strategy_draw_stripe_tube(scene: usize, ctx: usize, param: u32, extra: u32) {
+pub unsafe fn nw4r_ef_draw_stripe_strategy_draw_stripe_tube(
+    scene: usize,
+    ctx: usize,
+    param: u32,
+    extra: u32,
+) {
     let descriptor = Nw4rEfDrawStripeStrategyAheadContextStripe::at(ctx).unk_0() as usize;
     let source = Nw4rEfDrawStripeStrategyAheadContextStripeUnk0::at(descriptor).unk_24() as usize;
     let count = Nw4rEfDrawStripeStrategyAheadContextStripeUnk0Unk24::at(source).unk_14c() as usize;
@@ -18637,8 +18710,13 @@ pub unsafe fn nw4r_ef_draw_stripe_strategy_draw_stripe_tube(scene: usize, ctx: u
 
     let zero = read_f32(F32_0_0_AT_8042F000);
     let one = read_f32(F32_1_0_AT_8042EFEC);
-    let mut ramp = crate::platform::GuestLocal::new( [0f32; 512]);
+    // stwux lowers r1 by (count + 1) pairs, then r22 points to r1+8.
+    let offset = 8u32.wrapping_sub((count as u32 + 1) * 8);
+    let ramp = crate::platform::GuestLocal::at_frame_unwritten(offset, [0f32; 512]);
     let base = ramp.as_mut_ptr() as usize;
+    if base == 0 {
+        return;
+    }
     let step = 360.0f32 / count as i32 as f32;
     let sincos = crate::platform::guest_fn!(FN_80237CA0, fn(f32, u32, u32));
 
@@ -18880,14 +18958,18 @@ unsafe fn billboard_record(
     zero: usize,
     one: usize,
 ) {
-    let mut reference = crate::platform::GuestLocal::at_frame(0x40, [0f32; 3]);
+    let mut reference = crate::platform::GuestLocal::at_frame_unwritten(0x40, [0f32; 3]);
     let cb = crate::platform::guest_fn!(callback, fn(u32, u32, u32) -> u32);
     cb(reference.as_mut_ptr() as u32, ctx as u32, node as u32);
 
     let multiply = crate::platform::guest_fn!(FN_801C1530_MAT, fn(u32, u32, u32) -> u32);
-    let bias = if mode & 8 == 0 { node + Nw4rEfParticle::OFFSET_PREV_AXIS_X } else { ctx + Nw4rEfDrawStripeStrategyAheadContextStripe::OFFSET_UNK_C8 };
+    let bias = if mode & 8 == 0 {
+        node + Nw4rEfParticle::OFFSET_PREV_AXIS_X
+    } else {
+        ctx + Nw4rEfDrawStripeStrategyAheadContextStripe::OFFSET_UNK_C8
+    };
 
-    let mut axis0 = crate::platform::GuestLocal::at_frame(0x10, [0f32; 3]);
+    let mut axis0 = crate::platform::GuestLocal::at_frame_unwritten(0x10, [0f32; 3]);
     multiply(
         reference.as_ptr() as u32,
         bias as u32,
@@ -18903,14 +18985,14 @@ unsafe fn billboard_record(
         ],
     );
 
-    let mut axis2 = crate::platform::GuestLocal::at_frame(0x1C, [0f32; 3]);
+    let mut axis2 = crate::platform::GuestLocal::at_frame_unwritten(0x1C, [0f32; 3]);
     multiply(
         axis0.as_ptr() as u32,
         reference.as_ptr() as u32,
         axis2.as_mut_ptr() as u32,
     );
     let length2 = square_length(&axis2);
-    if read_f32(epsilon) <= length2 {
+    if !(length2 < read_f32(epsilon)) {
         let rsqrt = crate::platform::guest_fn!(FN_80237BA0, fn(f32) -> f32);
         let factor = rsqrt(length2);
         axis2[0] *= factor;
@@ -18976,7 +19058,14 @@ unsafe fn billboard_record(
     let (s0, s1) = (*sin, *cos);
 
     let d0 = s1 * scaled;
-    let c8 = -(s0 * other);
+    // fneg precedes fmuls. Only the sine's NaN changes sign.
+    let c8 = if s0.is_nan() {
+        f32::from_bits((-s0).to_bits() | 0x0040_0000)
+    } else if other.is_nan() {
+        f32::from_bits(other.to_bits() | 0x0040_0000)
+    } else {
+        -s0 * other
+    };
     let c4 = (f1 - f1 * d0) + f2 * (s0 * other);
     let b0 = s0 * scaled;
     let a8 = s1 * other;
@@ -18997,7 +19086,7 @@ unsafe fn billboard_record(
     side[11] = a4;
 
     let compose = crate::platform::guest_fn!(FN_801C0540_MAT, fn(u32, u32, u32) -> u32);
-    let mut result = crate::platform::GuestLocal::at_frame(0x50, [0f32; 12]);
+    let mut result = crate::platform::GuestLocal::at_frame_unwritten(0x50, [0f32; 12]);
     compose(
         matrix.as_ptr() as u32,
         side.as_ptr() as u32,
@@ -19005,11 +19094,21 @@ unsafe fn billboard_record(
     );
 
     write_f32(out, result[3]);
-    crate::game::layouts::RecBillboardRecordOut::at(out as usize).set_unk_4( result[7]);
-    crate::game::layouts::RecBillboardRecordOut::at(out as usize).set_unk_8( result[11]);
-    call3(FN_80238420, (out + 12) as u32, result.as_ptr() as u32, BASIS_TABLE_A as u32);
-    call3(FN_80238420, (out + 24) as u32, result.as_ptr() as u32, BASIS_TABLE_B as u32);
-    crate::game::layouts::RecBillboardRecordOut::at(out as usize).set_unk_24( f3);
+    crate::game::layouts::RecBillboardRecordOut::at(out as usize).set_unk_4(result[7]);
+    crate::game::layouts::RecBillboardRecordOut::at(out as usize).set_unk_8(result[11]);
+    call3(
+        FN_80238420,
+        (out + 12) as u32,
+        result.as_ptr() as u32,
+        BASIS_TABLE_A as u32,
+    );
+    call3(
+        FN_80238420,
+        (out + 24) as u32,
+        result.as_ptr() as u32,
+        BASIS_TABLE_B as u32,
+    );
+    crate::game::layouts::RecBillboardRecordOut::at(out as usize).set_unk_24(f3);
 }
 
 /// The squared length as the inline `PSVECSquareMag` computes it: `ps_mul`
@@ -19066,28 +19165,52 @@ unsafe fn normalize3(vector: &mut [f32; 3], epsilon: f32, fallback: [f32; 3]) {
 /// # Confidence
 /// medium - the four `ldexpf` blocks are dead entry/exit spills; the ring
 /// indices and the closing call are literal.
-pub unsafe fn nw4r_ef_draw_smooth_stripe_strategy_draw_smooth_stripe_tube_b_spline_connect_none(scene: usize, ctx: usize, param: u32, mode: u32) {
+pub unsafe fn nw4r_ef_draw_smooth_stripe_strategy_draw_smooth_stripe_tube_b_spline_connect_none(
+    scene: usize,
+    ctx: usize,
+    param: u32,
+    mode: u32,
+) {
+    let calc_vertex = crate::platform::guest_fn!(
+        0x802A_6850usize,
+        fn(f32, f32, f32, usize, usize, usize, u32, usize, usize)
+    );
     let descriptor = Nw4rEfDrawSmoothStripeStrategyAheadContextStripe::at(ctx).unk_0() as usize;
-    let source = Nw4rEfDrawSmoothStripeStrategyAheadContextStripeUnk0::at(descriptor).unk_24() as usize;
+    let source =
+        Nw4rEfDrawSmoothStripeStrategyAheadContextStripeUnk0::at(descriptor).unk_24() as usize;
     let vtable = Nw4rEfDrawSmoothStripeStrategy::at(scene).unk_0() as usize;
 
-    let callback_fn = crate::platform::guest_fn!(Nw4rEfDrawSmoothStripeStrategyUnk0::at(vtable).unk_18() as usize, fn(u32, u32) -> u32);
+    let callback_fn = crate::platform::guest_fn!(
+        Nw4rEfDrawSmoothStripeStrategyUnk0::at(vtable).unk_18() as usize,
+        fn(u32, u32) -> u32
+    );
     let callback = callback_fn(scene as u32, descriptor as u32);
     // +0x10 and +0x14 return the node iterators; each takes `(scene, word[0x9C] & 0x800)`.
-    let flag = Nw4rEfDrawSmoothStripeStrategyAheadContextStripeUnk0Unk24::at(source).unk_9c() as u32 & 0x800;
+    let flag = Nw4rEfDrawSmoothStripeStrategyAheadContextStripeUnk0Unk24::at(source).unk_9c()
+        as u32
+        & 0x800;
     let first = crate::platform::guest_fn!(vtable_get1(scene, 0x10, flag), fn(u32) -> u32);
     let next = crate::platform::guest_fn!(vtable_get1(scene, 0x14, flag), fn(u32, u32) -> u32);
 
-    let word = Nw4rEfDrawSmoothStripeStrategyAheadContextStripeUnk0Unk24::at(source).unk_9c() as u32;
-    let phase_x = read_i8_f32(source + Nw4rEfDrawSmoothStripeStrategyAheadContextStripeUnk0Unk24::OFFSET_UNK_145);
-    let phase_y = read_i8_f32(source + Nw4rEfDrawSmoothStripeStrategyAheadContextStripeUnk0Unk24::OFFSET_UNK_146);
+    let word =
+        Nw4rEfDrawSmoothStripeStrategyAheadContextStripeUnk0Unk24::at(source).unk_9c() as u32;
+    let phase_x = read_i8_f32(
+        source + Nw4rEfDrawSmoothStripeStrategyAheadContextStripeUnk0Unk24::OFFSET_UNK_145,
+    );
+    let phase_y = read_i8_f32(
+        source + Nw4rEfDrawSmoothStripeStrategyAheadContextStripeUnk0Unk24::OFFSET_UNK_146,
+    );
     let f1 = 0.01f32 * phase_x;
     let f2 = 0.01f32 * phase_y;
     let mut step = 1.0f32;
 
-    if Nw4rEfDrawSmoothStripeStrategyAheadContextStripeUnk0Unk24::at(source).unk_14e() & 0xc0 != 0x40 {
+    if Nw4rEfDrawSmoothStripeStrategyAheadContextStripeUnk0Unk24::at(source).unk_14e() & 0xc0
+        != 0x40
+    {
         // observed 0x802A8B14: `addi r0,r3,-1` before the conversion.
-        let frames = (Nw4rEfDrawSmoothStripeStrategyAheadContextStripeUnk0::at(descriptor).unk_50() as i32 - 1) as f64;
+        let frames = (Nw4rEfDrawSmoothStripeStrategyAheadContextStripeUnk0::at(descriptor).unk_50()
+            as i32
+            - 1) as f64;
         // observed: `fres` (single), `ps_add`/`ps_mul` (rounded) and the fused
         // `ps_nmsub` frames*inv² - 2*inv, one rounding.
         let inv = (1.0 / frames) as f32 as f64;
@@ -19099,15 +19222,17 @@ pub unsafe fn nw4r_ef_draw_smooth_stripe_strategy_draw_smooth_stripe_tube_b_spli
     let mut index = 0u32;
     let direction: i32;
     if word & 0x800 != 0 {
-        index = Nw4rEfDrawSmoothStripeStrategyAheadContextStripeUnk0::at(descriptor).unk_50() as u32 - 1;
+        index = Nw4rEfDrawSmoothStripeStrategyAheadContextStripeUnk0::at(descriptor).unk_50()
+            as u32
+            - 1;
         direction = -1;
     } else {
         direction = 1;
     }
 
-    let mut ring = crate::platform::GuestLocal::new( [[0u8; 0x28]; 3]);
+    let mut ring = crate::platform::GuestLocal::at_frame(0x8, [[0u8; 0x28]; 3]);
     let mut node = first(descriptor as u32) as usize;
-    platform::in_frame(0x802A_6850, || nw4r_ef_draw_smooth_stripe_strategy_calc_vertex_tube(
+    calc_vertex(
         f1 as f32,
         f2 as f32,
         step * index as i32 as f32,
@@ -19117,7 +19242,7 @@ pub unsafe fn nw4r_ef_draw_smooth_stripe_strategy_draw_smooth_stripe_tube_b_spli
         mode,
         node,
         callback as usize,
-    ));
+    );
 
     node = next(descriptor as u32, node as u32) as usize;
     let mut slot = 0usize;
@@ -19126,7 +19251,7 @@ pub unsafe fn nw4r_ef_draw_smooth_stripe_strategy_draw_smooth_stripe_tube_b_spli
         let current = slot;
         index = index.wrapping_add(direction as u32);
         slot = (current + 1) % 3;
-        platform::in_frame(0x802A_6850, || nw4r_ef_draw_smooth_stripe_strategy_calc_vertex_tube(
+        calc_vertex(
             f1 as f32,
             f2 as f32,
             step * index as i32 as f32,
@@ -19136,7 +19261,7 @@ pub unsafe fn nw4r_ef_draw_smooth_stripe_strategy_draw_smooth_stripe_tube_b_spli
             mode,
             node,
             callback as usize,
-        ));
+        );
         draw_ring_triple(
             scene,
             param,
@@ -19222,45 +19347,71 @@ unsafe fn draw_ring_triple(
 /// # Confidence
 /// medium - the five records, the `0.5/n` step and the three closing calls
 /// are literal; the four `ldexpf` blocks are dead spills.
-pub unsafe fn nw4r_ef_draw_smooth_stripe_strategy_draw_smooth_stripe_tube_b_spline_connect_ring(scene: usize, ctx: usize, param: u32, mode: u32) {
+pub unsafe fn nw4r_ef_draw_smooth_stripe_strategy_draw_smooth_stripe_tube_b_spline_connect_ring(
+    scene: usize,
+    ctx: usize,
+    param: u32,
+    mode: u32,
+) {
+    let calc_vertex = crate::platform::guest_fn!(
+        0x802A_6850usize,
+        fn(f32, f32, f32, usize, usize, usize, u32, usize, usize)
+    );
     let descriptor = Nw4rEfDrawSmoothStripeStrategyAheadContextStripe::at(ctx).unk_0() as usize;
-    let source = Nw4rEfDrawSmoothStripeStrategyAheadContextStripeUnk0::at(descriptor).unk_24() as usize;
+    let source =
+        Nw4rEfDrawSmoothStripeStrategyAheadContextStripeUnk0::at(descriptor).unk_24() as usize;
     let vtable = Nw4rEfDrawSmoothStripeStrategy::at(scene).unk_0() as usize;
 
-    let callback_fn = crate::platform::guest_fn!(Nw4rEfDrawSmoothStripeStrategyUnk0::at(vtable).unk_18() as usize, fn(u32, u32) -> u32);
+    let callback_fn = crate::platform::guest_fn!(
+        Nw4rEfDrawSmoothStripeStrategyUnk0::at(vtable).unk_18() as usize,
+        fn(u32, u32) -> u32
+    );
     let callback = callback_fn(scene as u32, descriptor as u32);
     // +0x10 and +0x14 return the node iterators; each takes `(scene, word[0x9C] & 0x800)`.
-    let flag = Nw4rEfDrawSmoothStripeStrategyAheadContextStripeUnk0Unk24::at(source).unk_9c() as u32 & 0x800;
+    let flag = Nw4rEfDrawSmoothStripeStrategyAheadContextStripeUnk0Unk24::at(source).unk_9c()
+        as u32
+        & 0x800;
     let first = crate::platform::guest_fn!(vtable_get1(scene, 0x10, flag), fn(u32) -> u32);
     let next = crate::platform::guest_fn!(vtable_get1(scene, 0x14, flag), fn(u32, u32) -> u32);
 
-    let word = Nw4rEfDrawSmoothStripeStrategyAheadContextStripeUnk0Unk24::at(source).unk_9c() as u32;
-    let phase_x = read_i8_f32(source + Nw4rEfDrawSmoothStripeStrategyAheadContextStripeUnk0Unk24::OFFSET_UNK_145);
-    let phase_y = read_i8_f32(source + Nw4rEfDrawSmoothStripeStrategyAheadContextStripeUnk0Unk24::OFFSET_UNK_146);
+    let word =
+        Nw4rEfDrawSmoothStripeStrategyAheadContextStripeUnk0Unk24::at(source).unk_9c() as u32;
+    let phase_x = read_i8_f32(
+        source + Nw4rEfDrawSmoothStripeStrategyAheadContextStripeUnk0Unk24::OFFSET_UNK_145,
+    );
+    let phase_y = read_i8_f32(
+        source + Nw4rEfDrawSmoothStripeStrategyAheadContextStripeUnk0Unk24::OFFSET_UNK_146,
+    );
     let f1 = 0.01f32 * phase_x;
     let f2 = 0.01f32 * phase_y;
     let half = read_f32(F32_0_5_AT_8042F038);
     let mut step = half;
 
-    if Nw4rEfDrawSmoothStripeStrategyAheadContextStripeUnk0Unk24::at(source).unk_14e() & 0xc0 != 0x40 {
-        let frames = Nw4rEfDrawSmoothStripeStrategyAheadContextStripeUnk0::at(descriptor).unk_50() as i32 as f32;
+    if Nw4rEfDrawSmoothStripeStrategyAheadContextStripeUnk0Unk24::at(source).unk_14e() & 0xc0
+        != 0x40
+    {
+        let frames = Nw4rEfDrawSmoothStripeStrategyAheadContextStripeUnk0::at(descriptor).unk_50()
+            as i32 as f32;
         step = half / frames;
     }
 
     let mut index: u32;
     let direction: i32;
     if word & 0x800 != 0 {
-        index = Nw4rEfDrawSmoothStripeStrategyAheadContextStripeUnk0::at(descriptor).unk_50() as u32 * 2 + 1;
+        index = Nw4rEfDrawSmoothStripeStrategyAheadContextStripeUnk0::at(descriptor).unk_50()
+            as u32
+            * 2
+            + 1;
         direction = -2;
     } else {
         direction = 2;
         index = 0xffff_ffff;
     }
 
-    let mut records = crate::platform::GuestLocal::new( [[0u8; 0x28]; 5]);
+    let mut records = crate::platform::GuestLocal::at_frame(0x8, [[0u8; 0x28]; 5]);
 
     let mut node = first(descriptor as u32) as usize;
-    platform::in_frame(0x802A_6850, || nw4r_ef_draw_smooth_stripe_strategy_calc_vertex_tube(
+    calc_vertex(
         f1 as f32,
         f2 as f32,
         step * index as i32 as f32,
@@ -19270,10 +19421,10 @@ pub unsafe fn nw4r_ef_draw_smooth_stripe_strategy_draw_smooth_stripe_tube_b_spli
         mode,
         node,
         callback as usize,
-    ));
+    );
     node = next(descriptor as u32, node as u32) as usize;
     index = index.wrapping_add(direction as u32);
-    platform::in_frame(0x802A_6850, || nw4r_ef_draw_smooth_stripe_strategy_calc_vertex_tube(
+    calc_vertex(
         f1 as f32,
         f2 as f32,
         step * index as i32 as f32,
@@ -19283,7 +19434,7 @@ pub unsafe fn nw4r_ef_draw_smooth_stripe_strategy_draw_smooth_stripe_tube_b_spli
         mode,
         node,
         callback as usize,
-    ));
+    );
     node = next(descriptor as u32, node as u32) as usize;
 
     let mut next_slot = 4usize;
@@ -19293,7 +19444,7 @@ pub unsafe fn nw4r_ef_draw_smooth_stripe_strategy_draw_smooth_stripe_tube_b_spli
         let current = next_slot;
         index = index.wrapping_add(direction as u32);
         next_slot = (current + 1) % 3;
-        platform::in_frame(0x802A_6850, || nw4r_ef_draw_smooth_stripe_strategy_calc_vertex_tube(
+        calc_vertex(
             f1 as f32,
             f2 as f32,
             step * index as i32 as f32,
@@ -19303,7 +19454,7 @@ pub unsafe fn nw4r_ef_draw_smooth_stripe_strategy_draw_smooth_stripe_tube_b_spli
             mode,
             node,
             callback as usize,
-        ));
+        );
         draw_ring_triple(
             scene,
             param,
@@ -19424,12 +19575,16 @@ pub unsafe fn nw4r_ef_draw_smooth_stripe_strategy_draw_smooth_stripe_b_spline_co
     p6: u32,
 ) {
     let descriptor = Nw4rEfDrawSmoothStripeStrategyAheadContextStripe::at(ctx).unk_0() as usize;
-    let source = Nw4rEfDrawSmoothStripeStrategyAheadContextStripeUnk0::at(descriptor).unk_24() as usize;
+    let source =
+        Nw4rEfDrawSmoothStripeStrategyAheadContextStripeUnk0::at(descriptor).unk_24() as usize;
+    let object = call1(FN_8029F8F0, source as u32) as usize;
     let vtable = Nw4rEfDrawSmoothStripeStrategy::at(scene).unk_0() as usize;
 
-    let callback_fn = crate::platform::guest_fn!(Nw4rEfDrawSmoothStripeStrategyUnk0::at(vtable).unk_18() as usize, fn(u32, u32) -> u32);
+    let callback_fn = crate::platform::guest_fn!(
+        Nw4rEfDrawSmoothStripeStrategyUnk0::at(vtable).unk_18() as usize,
+        fn(u32, u32) -> u32
+    );
     let callback = callback_fn(scene as u32, descriptor as u32);
-    let object = call1(FN_8029F8F0, Nw4rEfDrawSmoothStripeStrategyAheadContextStripeUnk0::at(descriptor).unk_24()) as usize;
     let flag = call2(FN_802A7FF0, scene as u32, object as u32);
     let first = vtable_get1(scene, 0x10, flag);
     let next_fn = vtable_get1(scene, 0x14, flag);
@@ -19462,7 +19617,7 @@ pub unsafe fn nw4r_ef_draw_smooth_stripe_strategy_draw_smooth_stripe_b_spline_co
         direction = 1;
     }
 
-    let mut records = crate::platform::GuestLocal::new( [[0u8; 0x1c]; 3]);
+    let mut records = crate::platform::GuestLocal::new([[0u8; 0x1c]; 3]);
     let mut slot = 0;
     while slot < 3 {
         call1(FN_802A8010, records.elem_ptr(slot) as u32);
@@ -19577,12 +19732,16 @@ pub unsafe fn nw4r_ef_draw_smooth_stripe_strategy_draw_smooth_stripe_b_spline_co
     p6: u32,
 ) {
     let descriptor = Nw4rEfDrawSmoothStripeStrategyAheadContextStripe::at(ctx).unk_0() as usize;
-    let source = Nw4rEfDrawSmoothStripeStrategyAheadContextStripeUnk0::at(descriptor).unk_24() as usize;
+    let source =
+        Nw4rEfDrawSmoothStripeStrategyAheadContextStripeUnk0::at(descriptor).unk_24() as usize;
+    let object = call1(FN_8029F8F0, source as u32) as usize;
     let vtable = Nw4rEfDrawSmoothStripeStrategy::at(scene).unk_0() as usize;
 
-    let callback_fn = crate::platform::guest_fn!(Nw4rEfDrawSmoothStripeStrategyUnk0::at(vtable).unk_18() as usize, fn(u32, u32) -> u32);
+    let callback_fn = crate::platform::guest_fn!(
+        Nw4rEfDrawSmoothStripeStrategyUnk0::at(vtable).unk_18() as usize,
+        fn(u32, u32) -> u32
+    );
     let callback = callback_fn(scene as u32, descriptor as u32);
-    let object = call1(FN_8029F8F0, Nw4rEfDrawSmoothStripeStrategyAheadContextStripeUnk0::at(descriptor).unk_24()) as usize;
     let flag = call2(FN_802A7FF0, scene as u32, object as u32);
     let first = vtable_get1(scene, 0x10, flag);
     let next_fn = vtable_get1(scene, 0x14, flag);
@@ -19615,7 +19774,7 @@ pub unsafe fn nw4r_ef_draw_smooth_stripe_strategy_draw_smooth_stripe_b_spline_co
         direction = 2;
     }
 
-    let mut records = crate::platform::GuestLocal::new( [[0u8; 0x1c]; 5]);
+    let mut records = crate::platform::GuestLocal::new([[0u8; 0x1c]; 5]);
     let mut slot = 0;
     while slot < 5 {
         call1(FN_802A8010, records.elem_ptr(slot) as u32);
@@ -19769,12 +19928,16 @@ pub unsafe fn nw4r_ef_draw_smooth_stripe_strategy_draw_smooth_stripe_b_spline_co
     p6: u32,
 ) {
     let descriptor = Nw4rEfDrawSmoothStripeStrategyAheadContextStripe::at(ctx).unk_0() as usize;
-    let source = Nw4rEfDrawSmoothStripeStrategyAheadContextStripeUnk0::at(descriptor).unk_24() as usize;
+    let source =
+        Nw4rEfDrawSmoothStripeStrategyAheadContextStripeUnk0::at(descriptor).unk_24() as usize;
+    let object = call1(FN_8029F8F0, source as u32) as usize;
     let vtable = Nw4rEfDrawSmoothStripeStrategy::at(scene).unk_0() as usize;
 
-    let callback_fn = crate::platform::guest_fn!(Nw4rEfDrawSmoothStripeStrategyUnk0::at(vtable).unk_18() as usize, fn(u32, u32) -> u32);
+    let callback_fn = crate::platform::guest_fn!(
+        Nw4rEfDrawSmoothStripeStrategyUnk0::at(vtable).unk_18() as usize,
+        fn(u32, u32) -> u32
+    );
     let callback = callback_fn(scene as u32, descriptor as u32);
-    let object = call1(FN_8029F8F0, source as u32) as usize;
     let flag = call2(FN_802A7FF0, scene as u32, object as u32);
     let first = vtable_get1(scene, 0x10, flag);
     let next_fn = vtable_get1(scene, 0x14, flag);
@@ -19783,8 +19946,12 @@ pub unsafe fn nw4r_ef_draw_smooth_stripe_strategy_draw_smooth_stripe_b_spline_co
     let f1 = 0.01f32 * phase;
     let entry = crate::platform::guest_fn!(FN_802A88E0, fn(f32, u32) -> u32);
     let mut node = entry(phase, descriptor as u32) as usize;
-    let mut direction = crate::platform::GuestLocal::new( [0f32; 3]);
-    nw4r_math_vec3_mi(direction.as_mut_ptr() as usize, ctx + Nw4rEfDrawSmoothStripeStrategyAheadContextStripe::OFFSET_UNK_A4, node + 0xac);
+    let mut direction = crate::platform::GuestLocal::new([0f32; 3]);
+    nw4r_math_vec3_mi(
+        direction.as_mut_ptr() as usize,
+        ctx + Nw4rEfDrawSmoothStripeStrategyAheadContextStripe::OFFSET_UNK_A4,
+        node + 0xac,
+    );
 
     let count = call2(FN_802A3120, scene as u32, descriptor as u32);
     let begin = crate::platform::guest_fn!(FN_801C5570_RANGE, fn(f32, u32, u32, u32));
@@ -19812,15 +19979,15 @@ pub unsafe fn nw4r_ef_draw_smooth_stripe_strategy_draw_smooth_stripe_b_spline_co
         step_dir = 1;
     }
 
-    let mut records = crate::platform::GuestLocal::new( [[0u8; 0x1c]; 3]);
+    let mut records = crate::platform::GuestLocal::new([[0u8; 0x1c]; 3]);
     let mut slot = 0;
     while slot < 3 {
         call1(FN_802A8010, records.elem_ptr(slot) as u32);
         slot += 1;
     }
-    let mut pack = crate::platform::GuestLocal::new( [0u8; 0x1c]);
-    let mut first_axis = crate::platform::GuestLocal::new( [0f32; 3]);
-    let mut second_axis = crate::platform::GuestLocal::new( [0f32; 3]);
+    let mut pack = crate::platform::GuestLocal::new([0u8; 0x1c]);
+    let mut first_axis = crate::platform::GuestLocal::new([0f32; 3]);
+    let mut second_axis = crate::platform::GuestLocal::new([0f32; 3]);
     call1(FN_8029F5E0, first_axis.as_mut_ptr() as u32);
     call1(FN_8029F5E0, second_axis.as_mut_ptr() as u32);
 
@@ -19841,15 +20008,15 @@ pub unsafe fn nw4r_ef_draw_smooth_stripe_strategy_draw_smooth_stripe_b_spline_co
     index = index.wrapping_add(step_dir as u32);
 
     if flag == 0 {
-        nw4r_ef_draw_smooth_stripe_strategy_vertex_as(records.elem_ptr(1) as usize, records.elem_ptr(0) as usize);
+        nw4r_ef_draw_smooth_stripe_strategy_vertex_as(
+            records.elem_ptr(1) as usize,
+            records.elem_ptr(0) as usize,
+        );
         write_f32(
             records.elem_ptr(1) as usize + 0x18,
             scale * index as i32 as f32,
         );
-        nw4r_math_vec3_apl(
-            records.elem_ptr(0) as usize,
-            direction.as_ptr() as usize,
-        );
+        nw4r_math_vec3_apl(records.elem_ptr(0) as usize, direction.as_ptr() as usize);
         nw4r_math_vec3_apl(
             records.elem_ptr(0) as usize + 0x0c,
             direction.as_ptr() as usize,
@@ -20386,44 +20553,101 @@ pub unsafe fn nw4r_ef_draw_smooth_stripe_strategy_draw_section_b_spline(_scene: 
 /// # Confidence
 /// medium - the four column arms and the normaliser fallback are literal; the
 /// 19 `ldexpf` blocks are dead register spills around the matrix reads.
-pub unsafe fn nw4r_ef_draw_stripe_strategy_get_initial_prev_axis(out: usize, _unused: u32, descriptor: usize, matrix: usize) {
+pub unsafe fn nw4r_ef_draw_stripe_strategy_get_initial_prev_axis(
+    out: usize,
+    _unused: u32,
+    descriptor: usize,
+    matrix: usize,
+) {
     let mode = Nw4rEfEmitterDrawSetting::at(descriptor).type_axis();
     let column = Nw4rEfEmitterDrawSetting::at(descriptor).type_option() & 0x38;
 
     if mode == 7 {
         if column == 8 {
-            Nw4rMathVEC3::at(out).set_unk_0(Nw4rEfDrawStrategyImplAheadContext::at(matrix).unk_68_f32());
-            Nw4rMathVEC3::at(out).set_unk_4(Nw4rEfDrawStrategyImplAheadContext::at(matrix).unk_78());
-            Nw4rMathVEC3::at(out).set_unk_8(Nw4rEfDrawStrategyImplAheadContext::at(matrix).unk_88());
+            Nw4rMathVEC3::at(out)
+                .set_unk_0(Nw4rEfDrawStrategyImplAheadContext::at(matrix).unk_68_f32());
+            Nw4rMathVEC3::at(out)
+                .set_unk_4(Nw4rEfDrawStrategyImplAheadContext::at(matrix).unk_78());
+            Nw4rMathVEC3::at(out)
+                .set_unk_8(Nw4rEfDrawStrategyImplAheadContext::at(matrix).unk_88());
         } else if column == 0x10 {
-            Nw4rMathVEC3::at(out).set_unk_0(Nw4rEfDrawStrategyImplAheadContext::at(matrix).unk_70());
-            Nw4rMathVEC3::at(out).set_unk_4(Nw4rEfDrawStrategyImplAheadContext::at(matrix).unk_80());
-            Nw4rMathVEC3::at(out).set_unk_8(Nw4rEfDrawStrategyImplAheadContext::at(matrix).unk_90());
+            Nw4rMathVEC3::at(out)
+                .set_unk_0(Nw4rEfDrawStrategyImplAheadContext::at(matrix).unk_70());
+            Nw4rMathVEC3::at(out)
+                .set_unk_4(Nw4rEfDrawStrategyImplAheadContext::at(matrix).unk_80());
+            Nw4rMathVEC3::at(out)
+                .set_unk_8(Nw4rEfDrawStrategyImplAheadContext::at(matrix).unk_90());
         } else if column == 0x18 {
-            Nw4rMathVEC3::at(out).set_unk_0(Nw4rEfDrawStrategyImplAheadContext::at(matrix).unk_68_f32() + Nw4rEfDrawStrategyImplAheadContext::at(matrix).unk_6c() + Nw4rEfDrawStrategyImplAheadContext::at(matrix).unk_70());
-            Nw4rMathVEC3::at(out).set_unk_4(Nw4rEfDrawStrategyImplAheadContext::at(matrix).unk_78() + Nw4rEfDrawStrategyImplAheadContext::at(matrix).unk_7c() + Nw4rEfDrawStrategyImplAheadContext::at(matrix).unk_80());
-            Nw4rMathVEC3::at(out).set_unk_8(Nw4rEfDrawStrategyImplAheadContext::at(matrix).unk_88() + Nw4rEfDrawStrategyImplAheadContext::at(matrix).unk_8c() + Nw4rEfDrawStrategyImplAheadContext::at(matrix).unk_90());
+            Nw4rMathVEC3::at(out).set_unk_0(
+                Nw4rEfDrawStrategyImplAheadContext::at(matrix).unk_68_f32()
+                    + Nw4rEfDrawStrategyImplAheadContext::at(matrix).unk_6c()
+                    + Nw4rEfDrawStrategyImplAheadContext::at(matrix).unk_70(),
+            );
+            Nw4rMathVEC3::at(out).set_unk_4(
+                Nw4rEfDrawStrategyImplAheadContext::at(matrix).unk_78()
+                    + Nw4rEfDrawStrategyImplAheadContext::at(matrix).unk_7c()
+                    + Nw4rEfDrawStrategyImplAheadContext::at(matrix).unk_80(),
+            );
+            Nw4rMathVEC3::at(out).set_unk_8(
+                Nw4rEfDrawStrategyImplAheadContext::at(matrix).unk_88()
+                    + Nw4rEfDrawStrategyImplAheadContext::at(matrix).unk_8c()
+                    + Nw4rEfDrawStrategyImplAheadContext::at(matrix).unk_90(),
+            );
         } else {
-            Nw4rMathVEC3::at(out).set_unk_0(Nw4rEfDrawStrategyImplAheadContext::at(matrix).unk_6c());
-            Nw4rMathVEC3::at(out).set_unk_4(Nw4rEfDrawStrategyImplAheadContext::at(matrix).unk_7c());
-            Nw4rMathVEC3::at(out).set_unk_8(Nw4rEfDrawStrategyImplAheadContext::at(matrix).unk_8c());
+            Nw4rMathVEC3::at(out)
+                .set_unk_0(Nw4rEfDrawStrategyImplAheadContext::at(matrix).unk_6c());
+            Nw4rMathVEC3::at(out)
+                .set_unk_4(Nw4rEfDrawStrategyImplAheadContext::at(matrix).unk_7c());
+            Nw4rMathVEC3::at(out)
+                .set_unk_8(Nw4rEfDrawStrategyImplAheadContext::at(matrix).unk_8c());
         }
     } else {
         let compose = crate::platform::guest_fn!(FN_80238420, fn(u32, u32, u32) -> u32);
         if column == 8 {
-            compose(out as u32, (matrix + Nw4rEfDrawStrategyImplAheadContext::OFFSET_UNK_8) as u32, BASIS_TABLE_A as u32);
-            compose(out as u32, (matrix + Nw4rEfDrawStrategyImplAheadContext::OFFSET_UNK_68) as u32, out as u32);
+            compose(
+                out as u32,
+                (matrix + Nw4rEfDrawStrategyImplAheadContext::OFFSET_UNK_8) as u32,
+                BASIS_TABLE_A as u32,
+            );
+            compose(
+                out as u32,
+                (matrix + Nw4rEfDrawStrategyImplAheadContext::OFFSET_UNK_68) as u32,
+                out as u32,
+            );
         } else if column == 0x10 {
-            compose(out as u32, (matrix + Nw4rEfDrawStrategyImplAheadContext::OFFSET_UNK_8) as u32, BASIS_TABLE_B as u32);
-            compose(out as u32, (matrix + Nw4rEfDrawStrategyImplAheadContext::OFFSET_UNK_68) as u32, out as u32);
+            compose(
+                out as u32,
+                (matrix + Nw4rEfDrawStrategyImplAheadContext::OFFSET_UNK_8) as u32,
+                BASIS_TABLE_B as u32,
+            );
+            compose(
+                out as u32,
+                (matrix + Nw4rEfDrawStrategyImplAheadContext::OFFSET_UNK_68) as u32,
+                out as u32,
+            );
         } else if column == 0x18 {
-            let ones = crate::platform::GuestLocal::at_frame(0x68, [read_f32(F32_1_0_AT_8042EFEC); 3]);
-            compose(out as u32, (matrix + Nw4rEfDrawStrategyImplAheadContext::OFFSET_UNK_8) as u32, ones.as_ptr() as u32);
-            compose(out as u32, (matrix + Nw4rEfDrawStrategyImplAheadContext::OFFSET_UNK_68) as u32, out as u32);
+            let ones =
+                crate::platform::GuestLocal::at_frame(0x68, [read_f32(F32_1_0_AT_8042EFEC); 3]);
+            compose(
+                out as u32,
+                (matrix + Nw4rEfDrawStrategyImplAheadContext::OFFSET_UNK_8) as u32,
+                ones.as_ptr() as u32,
+            );
+            compose(
+                out as u32,
+                (matrix + Nw4rEfDrawStrategyImplAheadContext::OFFSET_UNK_68) as u32,
+                out as u32,
+            );
         } else {
-            Nw4rMathVEC3::at(out).set_unk_0(f32::from_bits(Nw4rEfDrawStrategyImplAheadContext::at(matrix).unk_98()));
-            Nw4rMathVEC3::at(out).set_unk_4(f32::from_bits(Nw4rEfDrawStrategyImplAheadContext::at(matrix).unk_9c()));
-            Nw4rMathVEC3::at(out).set_unk_8(f32::from_bits(Nw4rEfDrawStrategyImplAheadContext::at(matrix).unk_a0()));
+            Nw4rMathVEC3::at(out).set_unk_0(f32::from_bits(
+                Nw4rEfDrawStrategyImplAheadContext::at(matrix).unk_98(),
+            ));
+            Nw4rMathVEC3::at(out).set_unk_4(f32::from_bits(
+                Nw4rEfDrawStrategyImplAheadContext::at(matrix).unk_9c(),
+            ));
+            Nw4rMathVEC3::at(out).set_unk_8(f32::from_bits(
+                Nw4rEfDrawStrategyImplAheadContext::at(matrix).unk_a0(),
+            ));
             return;
         }
     }
@@ -20432,16 +20656,22 @@ pub unsafe fn nw4r_ef_draw_stripe_strategy_get_initial_prev_axis(out: usize, _un
     let y = Nw4rMathVEC3::at(out).unk_4();
     let z = Nw4rMathVEC3::at(out).unk_8();
     let length2 = square_length(&[x, y, z]);
-    if read_f32(F32_1_1921ENEG_7_AT_8042EFF8) <= length2 {
+    if !(length2 < read_f32(F32_1_1921ENEG_7_AT_8042EFF8)) {
         let rsqrt = crate::platform::guest_fn!(FN_80237BA0, fn(f32) -> f32);
         let scale = rsqrt(length2);
         Nw4rMathVEC3::at(out).set_unk_0(x * scale);
         Nw4rMathVEC3::at(out).set_unk_4(y * scale);
         Nw4rMathVEC3::at(out).set_unk_8(z * scale);
     } else {
-        Nw4rMathVEC3::at(out).set_unk_0(f32::from_bits(Nw4rEfDrawStrategyImplAheadContext::at(matrix).unk_98()));
-        Nw4rMathVEC3::at(out).set_unk_4(f32::from_bits(Nw4rEfDrawStrategyImplAheadContext::at(matrix).unk_9c()));
-        Nw4rMathVEC3::at(out).set_unk_8(f32::from_bits(Nw4rEfDrawStrategyImplAheadContext::at(matrix).unk_a0()));
+        Nw4rMathVEC3::at(out).set_unk_0(f32::from_bits(
+            Nw4rEfDrawStrategyImplAheadContext::at(matrix).unk_98(),
+        ));
+        Nw4rMathVEC3::at(out).set_unk_4(f32::from_bits(
+            Nw4rEfDrawStrategyImplAheadContext::at(matrix).unk_9c(),
+        ));
+        Nw4rMathVEC3::at(out).set_unk_8(f32::from_bits(
+            Nw4rEfDrawStrategyImplAheadContext::at(matrix).unk_a0(),
+        ));
     }
 }
 
@@ -20882,9 +21112,16 @@ pub unsafe fn nw4r_ef_normalize(out: usize, src: usize) -> u32 {
     let half = platform::fmuls(estimate, read_f32(F32_0_5_AT_8042ED18) as f64) as f64;
     let step = platform::fnmsubs(square, length, read_f32(F32_3_0_AT_8042ED1C) as f64) as f64;
     let scale = platform::fmuls(step, half) as f64;
-    Nw4rMathVEC3::at(out).set_unk_0(platform::fmuls(x as f64, scale));
-    Nw4rMathVEC3::at(out).set_unk_4(platform::fmuls(y as f64, scale));
-    Nw4rMathVEC3::at(out).set_unk_8(platform::fmuls(z as f64, scale));
+    let component = |v: f32| {
+        if v.is_nan() {
+            f32::from_bits(v.to_bits() | 0x0040_0000)
+        } else {
+            platform::fmuls(v as f64, scale)
+        }
+    };
+    Nw4rMathVEC3::at(out).set_unk_0(component(x));
+    Nw4rMathVEC3::at(out).set_unk_4(component(y));
+    Nw4rMathVEC3::at(out).set_unk_8(component(z));
     1
 }
 
@@ -21198,7 +21435,11 @@ pub unsafe fn nw4r_ef_emitter_form_calc_life(scale: f64, _param_2: u32, value: u
 /// literal. The float columns are read through `psq_l`, so only the type-0 arm
 /// is used, and the two `0x80237BA0` calls are read as reciprocal square roots
 /// of the squared length, the same role they have in `0x802A0A40`.
-pub unsafe fn nw4r_ef_draw_strategy_impl_ahead_context_ctor(this: usize, param_2: u32, param_3: usize) -> usize {
+pub unsafe fn nw4r_ef_draw_strategy_impl_ahead_context_ctor(
+    this: usize,
+    param_2: u32,
+    param_3: usize,
+) -> usize {
     Nw4rEfDrawStrategyImplAheadContext::at(this).set_unk_4(param_2);
     Nw4rEfDrawStrategyImplAheadContext::at(this).set_unk_0(param_3 as u32);
 
@@ -21207,14 +21448,26 @@ pub unsafe fn nw4r_ef_draw_strategy_impl_ahead_context_ctor(this: usize, param_2
         Nw4rEfParticleManager::at(param_3).emitter(),
         (this + Nw4rEfDrawStrategyImplAheadContext::OFFSET_UNK_8) as u32,
     );
-    platform::in_frame(0x8029_4440, || nw4r_ef_particle_manager_calc_global_mtx(param_3, this + Nw4rEfDrawStrategyImplAheadContext::OFFSET_UNK_38));
+    call2(
+        0x8029_4440,
+        param_3 as u32,
+        (this + Nw4rEfDrawStrategyImplAheadContext::OFFSET_UNK_38) as u32,
+    );
 
-    if call2(FN_801C07A0, (this + Nw4rEfDrawStrategyImplAheadContext::OFFSET_UNK_38) as u32, (this + Nw4rEfDrawStrategyImplAheadContext::OFFSET_UNK_68) as u32) == 0 {
-        call1(FN_801C04D0, (this + Nw4rEfDrawStrategyImplAheadContext::OFFSET_UNK_68) as u32);
+    if call2(
+        FN_801C07A0,
+        (this + Nw4rEfDrawStrategyImplAheadContext::OFFSET_UNK_38) as u32,
+        (this + Nw4rEfDrawStrategyImplAheadContext::OFFSET_UNK_68) as u32,
+    ) == 0
+    {
+        call1(
+            FN_801C04D0,
+            (this + Nw4rEfDrawStrategyImplAheadContext::OFFSET_UNK_68) as u32,
+        );
     }
 
     // Axis 1: the +0x0C/+0x1C/+0x2C column through the inverse matrix.
-    let mut axis = crate::platform::GuestLocal::new( [
+    let mut axis = crate::platform::GuestLocal::new([
         Nw4rEfDrawStrategyImplAheadContext::at(this).unk_c(),
         Nw4rEfDrawStrategyImplAheadContext::at(this).unk_1c(),
         Nw4rEfDrawStrategyImplAheadContext::at(this).unk_2c(),
@@ -21231,7 +21484,7 @@ pub unsafe fn nw4r_ef_draw_strategy_impl_ahead_context_ctor(this: usize, param_2
     Nw4rEfDrawStrategyImplAheadContext::at(this).set_unk_a0(axis[2].to_bits());
 
     // The +0x14/+0x24/+0x34 column through the same inverse.
-    let mut direction = crate::platform::GuestLocal::new( [
+    let mut direction = crate::platform::GuestLocal::new([
         Nw4rEfDrawStrategyImplAheadContext::at(this).unk_14(),
         Nw4rEfDrawStrategyImplAheadContext::at(this).unk_24(),
         Nw4rEfDrawStrategyImplAheadContext::at(this).unk_34(),
@@ -21251,7 +21504,7 @@ pub unsafe fn nw4r_ef_draw_strategy_impl_ahead_context_ctor(this: usize, param_2
     if mode == 5 || mode == 7 {
         // observed 0x8029D128..0x8029D15C: the +0x6C/+0x7C/+0x8C column is
         // normalised directly; there is no inverse-matrix transform here.
-        let up = crate::platform::GuestLocal::new( [
+        let up = crate::platform::GuestLocal::new([
             Nw4rEfDrawStrategyImplAheadContext::at(this).unk_6c(),
             Nw4rEfDrawStrategyImplAheadContext::at(this).unk_7c(),
             Nw4rEfDrawStrategyImplAheadContext::at(this).unk_8c(),
@@ -21410,10 +21663,12 @@ pub unsafe fn nw4r_snd_voice_manager_alloc_voice(
         let mut count = 0u32;
         if alpha_test >= Nw4rSndDetailVoice::at(first_chunk).priority() {
             // observed: the first chunk reports its row/column capacity.
-            count = Nw4rSndDetailVoice::at(first_chunk).channel_count()
-                .wrapping_mul((Nw4rSndDetailVoice::at(first_chunk).voice_out_count() as i32)) as u32;
-            platform::in_frame(0x8028_1390, || nw4r_snd_voice_stop(first_chunk));
-            platform::in_frame(0x8028_10A0, || nw4r_snd_voice_free(first_chunk));
+            count = Nw4rSndDetailVoice::at(first_chunk)
+                .channel_count()
+                .wrapping_mul((Nw4rSndDetailVoice::at(first_chunk).voice_out_count() as i32))
+                as u32;
+            call1(0x8028_1390, first_chunk as u32);
+            call1(0x8028_10A0, first_chunk as u32);
             let hook = Nw4rSndDetailVoice::at(first_chunk).callback() as usize;
             if hook != 0 {
                 call3(
@@ -21433,7 +21688,16 @@ pub unsafe fn nw4r_snd_voice_manager_alloc_voice(
 
     let tail = Nw4rSndDetailVoiceManager::at(this).unk_14() as usize;
     let chunk = tail.wrapping_sub(0xfc);
-    if platform::in_frame(0x8028_0E60, || nw4r_snd_voice_acquire(chunk, rows, cols, alpha_test, callback, arg)) == 0 {
+    if call6(
+        0x8028_0E60,
+        chunk as u32,
+        rows,
+        cols,
+        alpha_test as u32,
+        callback,
+        arg,
+    ) == 0
+    {
         call1(FN_801B1180, outer);
         return 0;
     }
@@ -21441,7 +21705,11 @@ pub unsafe fn nw4r_snd_voice_manager_alloc_voice(
     Nw4rSndDetailVoice::at(chunk).set_priority(((alpha_test as u32) & 0xff) as i32);
 
     let inner = call0_u32(FN_801B1140);
-    call2(FN_80229190, (this + Nw4rSndDetailVoiceManager::OFFSET_UNK_10) as u32, tail as u32);
+    call2(
+        FN_80229190,
+        (this + Nw4rSndDetailVoiceManager::OFFSET_UNK_10) as u32,
+        tail as u32,
+    );
 
     // observed: descending level order, the same loop as nw4r_snd_voice_manager_change_voice_priority.
     let level = Nw4rSndDetailVoice::at(chunk).priority();
@@ -21458,7 +21726,7 @@ pub unsafe fn nw4r_snd_voice_manager_alloc_voice(
         }
         cursor = next;
     };
-    let mut slot = crate::platform::GuestLocal::new( [position]);
+    let mut slot = crate::platform::GuestLocal::at_frame(8, position as u32);
     call3(
         FN_80229160,
         (this + Nw4rSndDetailVoiceManager::OFFSET_UNK_4) as u32,
@@ -21475,7 +21743,7 @@ pub unsafe fn nw4r_snd_voice_manager_alloc_voice(
             break;
         }
         if walk_level != 0xff {
-            platform::in_frame(0x8028_18C0, || nw4r_snd_voice_update_voices_priority(walk.wrapping_sub(0xfc)));
+            call1(0x8028_18C0, (walk as u32).wrapping_sub(0xfc));
         }
         walk = platform::read_u32(walk) as usize;
     }
@@ -21712,16 +21980,20 @@ pub unsafe fn nw4r_ef_emitter_emission(this: usize, param_2: u32, param_3: usize
 
     let rate_a = Nw4rEfEmitter::at(this).unk_34();
     if zero != rate_a {
-        let seed = Nw4rEfEmitter::at(this).random_state()
+        let seed = Nw4rEfEmitter::at(this)
+            .random_state()
             .wrapping_mul(0x0003_43fd)
             .wrapping_add(0x0026_9ec3);
         Nw4rEfEmitter::at(this).set_random_state(seed);
         let random = ((seed >> 16) as f64 / 65536.0) as f32;
         let step = (base_value as f32 * rate_a - one) * random;
         let ceil = crate::platform::guest_fn!(FN_802E7E44, fn(f64) -> f64);
-        let rounded = ceil(step as f64) as i32 as i16;
-        Nw4rEfEmitter::at(this).set_unk_e0(Nw4rEfEmitter::at(this).unk_e0()
-                .wrapping_add(rounded as u16));
+        let rounded = ceil(step as f64) as f32 as i32 as i16;
+        Nw4rEfEmitter::at(this).set_unk_e0(
+            Nw4rEfEmitter::at(this)
+                .unk_e0()
+                .wrapping_add(rounded as u16),
+        );
     }
 
     let flags = Nw4rEfEmitter::at(this).unk_24();
@@ -21733,7 +22005,8 @@ pub unsafe fn nw4r_ef_emitter_emission(this: usize, param_2: u32, param_3: usize
         if zero == rate_b {
             amount = base_scale;
         } else {
-            let seed = Nw4rEfEmitter::at(this).random_state()
+            let seed = Nw4rEfEmitter::at(this)
+                .random_state()
                 .wrapping_mul(0x0003_43fd)
                 .wrapping_add(0x0026_9ec3);
             Nw4rEfEmitter::at(this).set_random_state(seed);
@@ -21753,23 +22026,24 @@ pub unsafe fn nw4r_ef_emitter_emission(this: usize, param_2: u32, param_3: usize
                 scratch.as_mut_ptr() as u32,
             );
             let offset = Nw4rEfEmitter::at(this).unk_48();
-            let factor = platform::in_frame(0x8028_8390, || nw4r_ef_get_lo_dratio(
+            let ratio = crate::platform::guest_fn!(
+                0x8028_8390usize,
+                fn(f32, f32, f32, f32, usize, usize) -> f32
+            );
+            let factor = ratio(
                 Nw4rEfEmitterUnkBcUnk20::at(context).unk_c05c(),
                 Nw4rEfEmitterUnkBcUnk20::at(context).unk_c060(),
                 Nw4rEfEmitter::at(this).unk_44(),
                 Nw4rEfEmitter::at(this).unk_40(),
                 scratch.as_ptr() as usize,
                 context + Nw4rEfEmitterUnkBcUnk20::OFFSET_UNK_C020,
-            ));
+            );
             amount *= offset + (one - offset) * factor;
         }
 
         let accumulated = Nw4rEfEmitter::at(this).unk_38() + amount;
         Nw4rEfEmitter::at(this).set_unk_38(accumulated);
-        if Nw4rEfEmitter::at(this).unk_dc() != 0
-            && zero != base_scale
-            && accumulated < one
-        {
+        if Nw4rEfEmitter::at(this).unk_dc() != 0 && zero != base_scale && accumulated < one {
             Nw4rEfEmitter::at(this).set_unk_38(one);
         }
     } else {
@@ -21779,6 +22053,7 @@ pub unsafe fn nw4r_ef_emitter_emission(this: usize, param_2: u32, param_3: usize
 
     let accumulated = Nw4rEfEmitter::at(this).unk_38();
     if one <= accumulated {
+        call0(FN_80294B20);
         let object = Nw4rEfEmitter::at(this).unk_f0() as usize;
         let descriptor = Nw4rEfEmitter::at(this).unk_b8() as usize;
         if object != 0 {
@@ -21786,7 +22061,7 @@ pub unsafe fn nw4r_ef_emitter_emission(this: usize, param_2: u32, param_3: usize
             let vtable = Nw4rEfEmitterUnkF0::at(object).unk_0() as usize;
             let slot = Nw4rEfEmitterUnkF0Unk0::at(vtable).unk_8() as usize;
             let angle = (Nw4rEfEmitterUnkB8::at(descriptor).unk_14() as i8) as f32 / hundred;
-            let count = accumulated as i32 as u32;
+            let count = Nw4rEfEmitter::at(this).unk_38() as i32 as u32;
             let hook = Nw4rEfEmitterUnkBc::at(controller).unk_44() as usize;
 
             if hook == 0 {
@@ -21806,14 +22081,18 @@ pub unsafe fn nw4r_ef_emitter_emission(this: usize, param_2: u32, param_3: usize
                 // observed: the hook receives the same packet as six separate
                 // pointers; the layout matches the export's stack locals.
                 let mut count_slot = crate::platform::GuestLocal::at_frame(0x14, [count]);
-                let mut flags_slot = crate::platform::GuestLocal::at_frame(0x10, [Nw4rEfEmitter::at(this).unk_24()]);
+                let mut flags_slot =
+                    crate::platform::GuestLocal::at_frame(0x10, [Nw4rEfEmitter::at(this).unk_24()]);
                 let mut floats = crate::platform::GuestLocal::at_frame(0x28, [0u32; 6]);
                 let mut i = 0usize;
                 while i < 6 {
                     floats[i] = Nw4rEfEmitter::at(this).unk_4c_x4(i);
                     i += 1;
                 }
-                let mut pair = crate::platform::GuestLocal::at_frame(0x8, [Nw4rEfEmitterUnkB8::at(descriptor).unk_12(), 0u16]);
+                let mut pair = crate::platform::GuestLocal::at_frame(
+                    0x8,
+                    [Nw4rEfEmitterUnkB8::at(descriptor).unk_12(), 0u16],
+                );
                 let mut angle_slot = crate::platform::GuestLocal::at_frame(0xc, [angle]);
                 let mut record = crate::platform::GuestLocal::at_frame(0x40, [0u32; 12]);
                 i = 0;
@@ -21833,6 +22112,9 @@ pub unsafe fn nw4r_ef_emitter_emission(this: usize, param_2: u32, param_3: usize
                     angle_slot.as_mut_ptr() as u32,
                     record.as_mut_ptr() as u32,
                 );
+                let object = Nw4rEfEmitter::at(this).unk_f0() as usize;
+                let vtable = Nw4rEfEmitterUnkF0::at(object).unk_0() as usize;
+                let slot = Nw4rEfEmitterUnkF0Unk0::at(vtable).unk_8() as usize;
                 call8_f64(
                     slot,
                     angle_slot[0] as f64,
@@ -22445,9 +22727,10 @@ pub unsafe fn nw4r_ef_emitter_form_cylinder_emission_sub(
     let mut offset = angle_offset;
 
     let trig = crate::platform::guest_fn!(FN_802961E0, fn(f64, *mut f32, *mut f32));
-    let visit = crate::platform::guest_fn!(FN_80296820, fn(u32, usize, usize, usize, usize, usize, usize));
-    let draw = crate::platform::guest_fn!(platform::read_u32(Nw4rEfParticleManager::at(emitter as usize).vtable() as usize + 0x14)
-                as usize, fn(f64, usize, u32, usize, usize, u32, usize, u32, u32));
+    let visit = crate::platform::guest_fn!(
+        FN_80296820,
+        fn(u32, usize, usize, usize, usize, usize, usize)
+    );
 
     for _ in 0..count {
         let fraction = (particle_lcg(node) >> 16) as f32 / divisor;
@@ -22471,7 +22754,9 @@ pub unsafe fn nw4r_ef_emitter_form_cylinder_emission_sub(
 
         if !wrap_mode {
             let fraction = (particle_lcg(node) >> 16) as f32 / divisor;
-            offset = (Nw4rEfEmitterShapeParams::at(params).unk_c() - Nw4rEfEmitterShapeParams::at(params).unk_8()) * fraction;
+            offset = (Nw4rEfEmitterShapeParams::at(params).unk_c()
+                - Nw4rEfEmitterShapeParams::at(params).unk_8())
+                * fraction;
         }
 
         // The sin/cos outputs are guest stack slots in the original; host
@@ -22489,11 +22774,14 @@ pub unsafe fn nw4r_ef_emitter_form_cylinder_emission_sub(
         // observed: the axis record is (sin, 0, -cos) and the ring vector is
         // (radial*sin, 0, radial_z*-cos), both scaled by the distance factor.
         let axis = crate::platform::GuestLocal::at_frame(0x40, [sin_angle, zero, -cos_angle]);
-        let mut ring = crate::platform::GuestLocal::at_frame(0x34, [
-            radial * (sin_angle * length),
-            zero,
-            radial_z * (-cos_angle * length),
-        ]);
+        let mut ring = crate::platform::GuestLocal::at_frame(
+            0x34,
+            [
+                radial * (sin_angle * length),
+                zero,
+                radial_z * (-cos_angle * length),
+            ],
+        );
 
         let middle = if !wrap_mode {
             let fraction = (particle_lcg(node) >> 16) as f32 / divisor;
@@ -22522,11 +22810,17 @@ pub unsafe fn nw4r_ef_emitter_form_cylinder_emission_sub(
         );
 
         let fraction = (particle_lcg(node) >> 16) as f32 / divisor;
-        let value = nw4r_ef_emitter_form_calc_life(scale, ctx, param_15, node);
+        let life = crate::platform::guest_fn!(0x8029_6CE0usize, fn(f64, u32, u32, usize) -> u32);
+        let value = life(scale, ctx, param_15, node) & 0xffff;
         let angle = one + hundredth * (Nw4rEfEmitter::at(node).unk_67() as i8 as f32) * fraction;
 
-        let mut draw_vec = crate::platform::GuestLocal::new( *out);
-        let mut tail_vec = crate::platform::GuestLocal::new( *middle_vec);
+        let mut draw_vec = crate::platform::GuestLocal::at_frame(0x10, *out);
+        let mut tail_vec = crate::platform::GuestLocal::at_frame(0x1c, *middle_vec);
+        let draw = crate::platform::guest_fn!(
+            platform::read_u32(Nw4rEfParticleManager::at(emitter as usize).vtable() as usize + 0x14)
+                as usize,
+            fn(f64, usize, u32, usize, usize, u32, usize, u32, u32)
+        );
         draw(
             angle as f64,
             emitter as usize,
@@ -22780,9 +23074,10 @@ pub unsafe fn nw4r_ef_emitter_form_torus_emission(
     let two_pi = read_f32(F32_6_2832_AT_8042EECC);
 
     let trig = crate::platform::guest_fn!(FN_802961E0, fn(f64, *mut f32, *mut f32));
-    let visit = crate::platform::guest_fn!(FN_80296820, fn(u32, usize, usize, usize, usize, usize, usize));
-    let draw = crate::platform::guest_fn!(platform::read_u32(Nw4rEfParticleManager::at(emitter as usize).vtable() as usize + 0x14)
-                as usize, fn(f64, usize, u32, usize, usize, u32, usize, u32, u32));
+    let visit = crate::platform::guest_fn!(
+        FN_80296820,
+        fn(u32, usize, usize, usize, usize, usize, usize)
+    );
 
     // observed 0x80298F78/0x80298FA4: signed `cmpi r6,1` + `blt`.
     if count <= 0 {
@@ -22822,8 +23117,9 @@ pub unsafe fn nw4r_ef_emitter_form_torus_emission(
     let mut ring_angle = zero;
     let mut spacing = start;
     if wrap_mode {
-        let span = Nw4rEfEmitterShapeParams::at(params).unk_c() - Nw4rEfEmitterShapeParams::at(params).unk_8();
-        let wrap = crate::platform::guest_fn!(FN_802E4E5C, fn(f64, f64) -> f64);
+        let span = Nw4rEfEmitterShapeParams::at(params).unk_c()
+            - Nw4rEfEmitterShapeParams::at(params).unk_8();
+        let wrap = crate::platform::guest_fn!(0x802E_8614usize, fn(f64, f64) -> f64);
         let reduced = wrap(span as f64, read_f64(0x8042_EEB0)) as f32;
         let slots = Nw4rEfEmitter::at(node).unk_32();
         spacing = if reduced < near_zero || near_turn < reduced || slots == 1 {
@@ -22841,10 +23137,12 @@ pub unsafe fn nw4r_ef_emitter_form_torus_emission(
 
     let mut index = 0i32;
     while index < total {
-        let ratio = (hundred - Nw4rEfEmitterShapeParams::at(params).unk_4()) / (hundred + Nw4rEfEmitterShapeParams::at(params).unk_4());
+        let ratio = (hundred - Nw4rEfEmitterShapeParams::at(params).unk_4())
+            / (hundred + Nw4rEfEmitterShapeParams::at(params).unk_4());
 
         if !wrap_mode {
-            arc = (Nw4rEfEmitterShapeParams::at(params).unk_c() - Nw4rEfEmitterShapeParams::at(params).unk_8())
+            arc = (Nw4rEfEmitterShapeParams::at(params).unk_c()
+                - Nw4rEfEmitterShapeParams::at(params).unk_8())
                 * ((particle_lcg(node) >> 16) as f32 / divisor);
             // observed 0x802991D4/0x802991DC/0x802991E0: `(pi*frac)` then `*2`.
             ring_angle = two * (pi * ((particle_lcg(node) >> 16) as f32 / divisor));
@@ -22852,22 +23150,33 @@ pub unsafe fn nw4r_ef_emitter_form_torus_emission(
 
         let mut sin_arc = crate::platform::GuestLocal::at_frame(0x14, 0.0f32);
         let mut cos_arc = crate::platform::GuestLocal::at_frame(0x10, 0.0f32);
-        trig((start + arc) as f64, sin_arc.as_mut_ptr(), cos_arc.as_mut_ptr());
+        trig(
+            (start + arc) as f64,
+            sin_arc.as_mut_ptr(),
+            cos_arc.as_mut_ptr(),
+        );
         let sin_arc = *sin_arc;
         let cos_arc = *cos_arc;
         let mut sin_ring = crate::platform::GuestLocal::at_frame(0xC, 0.0f32);
         let mut cos_ring = crate::platform::GuestLocal::at_frame(8, 0.0f32);
-        trig(ring_angle as f64, sin_ring.as_mut_ptr(), cos_ring.as_mut_ptr());
+        trig(
+            ring_angle as f64,
+            sin_ring.as_mut_ptr(),
+            cos_ring.as_mut_ptr(),
+        );
         let sin_ring = *sin_ring;
         let cos_ring = *cos_ring;
 
         // observed: v1 is the ellipse term, v2 the offset term and v3 the
         // pre-normalised copy of v1's x/z pair with a zero y.
-        let mut v1 = crate::platform::GuestLocal::at_frame(0x48, [
-            radial * (sin_arc + sin_arc * (ratio * cos_ring)) / (one + ratio),
-            depth * sin_ring,
-            height * (cos_arc * (-ratio * cos_ring) - cos_arc) / (one + ratio),
-        ]);
+        let mut v1 = crate::platform::GuestLocal::at_frame(
+            0x48,
+            [
+                radial * (sin_arc + sin_arc * (ratio * cos_ring)) / (one + ratio),
+                depth * sin_ring,
+                height * (cos_arc * (-ratio * cos_ring) - cos_arc) / (one + ratio),
+            ],
+        );
         let pre = crate::platform::GuestLocal::at_frame(0x60, *v1);
         let ptr = v1.as_mut_ptr() as u32;
         call2(0x8029_60F0, ptr, ptr);
@@ -22875,19 +23184,22 @@ pub unsafe fn nw4r_ef_emitter_form_torus_emission(
         let ptr = v3.as_mut_ptr() as u32;
         call2(0x8029_60F0, ptr, ptr);
 
-        let mut v2 = crate::platform::GuestLocal::at_frame(0x30, if zero == ratio {
-            [
-                sin_arc * (radial * cos_ring),
-                depth * sin_ring,
-                cos_arc * (-height * cos_ring),
-            ]
-        } else {
-            [
-                radial * (sin_arc * (ratio * cos_ring)) / (one + ratio),
-                depth * sin_ring,
-                height * (cos_arc * (-ratio * cos_ring)) / (one + ratio),
-            ]
-        });
+        let mut v2 = crate::platform::GuestLocal::at_frame(
+            0x30,
+            if zero == ratio {
+                [
+                    sin_arc * (radial * cos_ring),
+                    depth * sin_ring,
+                    cos_arc * (-height * cos_ring),
+                ]
+            } else {
+                [
+                    radial * (sin_arc * (ratio * cos_ring)) / (one + ratio),
+                    depth * sin_ring,
+                    height * (cos_arc * (-ratio * cos_ring)) / (one + ratio),
+                ]
+            },
+        );
         let ptr = v2.as_mut_ptr() as u32;
         call2(0x8029_60F0, ptr, ptr);
 
@@ -22903,11 +23215,17 @@ pub unsafe fn nw4r_ef_emitter_form_torus_emission(
         );
 
         let fraction = (particle_lcg(node) >> 16) as f32 / divisor;
-        let value = nw4r_ef_emitter_form_calc_life(scale, ctx, param_7, node);
+        let life = crate::platform::guest_fn!(0x8029_6CE0usize, fn(f64, u32, u32, usize) -> u32);
+        let value = life(scale, ctx, param_7, node) & 0xffff;
         let angle = one + hundredth * (Nw4rEfEmitter::at(node).unk_67() as i8 as f32) * fraction;
 
-        let mut draw_pre = crate::platform::GuestLocal::new( *pre);
-        let mut draw_out = crate::platform::GuestLocal::new( *out);
+        let mut draw_pre = crate::platform::GuestLocal::at_frame(0x24, *pre);
+        let mut draw_out = crate::platform::GuestLocal::at_frame(0x18, *out);
+        let draw = crate::platform::guest_fn!(
+            platform::read_u32(Nw4rEfParticleManager::at(emitter as usize).vtable() as usize + 0x14)
+                as usize,
+            fn(f64, usize, u32, usize, usize, u32, usize, u32, u32)
+        );
         draw(
             angle as f64,
             emitter as usize,
@@ -23047,10 +23365,14 @@ pub unsafe fn nw4r_ef_draw_strategy_impl_setup_texture(
 
     let identity = crate::platform::guest_fn!(FN_801C04D0_TEX, fn(usize));
     let tex8 = crate::platform::guest_fn!(FN_801C6D90, fn(usize, u32, u16, u16, u8, u32, u32, u32));
-    let tex9 = crate::platform::guest_fn!(FN_801C6FA0, fn(usize, u32, u16, u16, u8, u32, u32, u32, u32));
+    let tex9 = crate::platform::guest_fn!(
+        FN_801C6FA0,
+        fn(usize, u32, u16, u16, u8, u32, u32, u32, u32)
+    );
     let tlut_init = crate::platform::guest_fn!(FN_801C7520, fn(usize, u32, u8, u16));
     let tlut_apply = crate::platform::guest_fn!(FN_801C7550, fn(usize, u32));
-    let lod = crate::platform::guest_fn!(FN_801C6FF0, fn(f64, f64, f64, usize, u8, u8, u32, u32, u32));
+    let lod =
+        crate::platform::guest_fn!(FN_801C6FF0, fn(f64, f64, f64, usize, u8, u8, u32, u32, u32));
     let load = crate::platform::guest_fn!(FN_801C74C0, fn(usize, u32));
     let multiply = crate::platform::guest_fn!(FN_801C0540_TEX, fn(usize, usize, usize));
     let submit = crate::platform::guest_fn!(FN_801C9A80, fn(usize, u32, u32));
@@ -23083,9 +23405,11 @@ pub unsafe fn nw4r_ef_draw_strategy_impl_setup_texture(
                 Nw4rEfDrawStrategyImplElem30::at(dst).set_unk_18(wrap_s);
                 Nw4rEfDrawStrategyImplElem30::at(dst).set_unk_1c(mirror_t);
 
-                let mut scratch = crate::platform::GuestLocal::new( [0u8; 0x30]);
+                let mut scratch =
+                    crate::platform::GuestLocal::at_frame_unwritten(0x28, [0u8; 0x20]);
                 let format = Nw4rEfTextureData::at(object).format();
-                let one_minus_mip = ((1i32 - Nw4rEfTextureData::at(object).mipmap_level() as i32) >> 31) as u32;
+                let one_minus_mip =
+                    ((1i32 - Nw4rEfTextureData::at(object).mipmap_level() as i32) >> 31) as u32;
 
                 if format < 7 {
                     tex8(
@@ -23106,7 +23430,10 @@ pub unsafe fn nw4r_ef_draw_strategy_impl_setup_texture(
                         Nw4rEfTextureData::at(object).tlut_format(),
                         Nw4rEfTextureData::at(object).tlut_entry_count(),
                     );
-                    tlut_apply(tlut.as_mut_ptr() as usize, (RecNw4rEfDrawStrategyImplSetupTextureMeta::at(meta).unk_d4() as u32));
+                    tlut_apply(
+                        tlut.as_mut_ptr() as usize,
+                        (RecNw4rEfDrawStrategyImplSetupTextureMeta::at(meta).unk_d4() as u32),
+                    );
                     tex9(
                         scratch.as_mut_ptr() as usize,
                         Nw4rEfTextureData::at(object).image(),
@@ -23143,7 +23470,10 @@ pub unsafe fn nw4r_ef_draw_strategy_impl_setup_texture(
                     0,
                     0,
                 );
-                load(scratch.as_mut_ptr() as usize, (RecNw4rEfDrawStrategyImplSetupTextureMeta::at(meta).unk_d4() as u32));
+                load(
+                    scratch.as_mut_ptr() as usize,
+                    (RecNw4rEfDrawStrategyImplSetupTextureMeta::at(meta).unk_d4() as u32),
+                );
             }
 
             // observed: the four texgen flags come from the two wrap pairs and
@@ -23186,28 +23516,45 @@ pub unsafe fn nw4r_ef_draw_strategy_impl_setup_texture(
                 || b != Nw4rEfDrawStrategyImplElem30::at(dst).unk_c()
                 || c != Nw4rEfDrawStrategyImplElem30::at(dst).unk_10()
                 || d != Nw4rEfDrawStrategyImplElem30::at(dst).unk_14()
-                || Nw4rEfParticleElem8::at(chan).unk_4c() != Nw4rEfDrawStrategyImplElem30::at(dst).unk_20()
-                || Nw4rEfParticleElem8::at(chan).unk_50() != Nw4rEfDrawStrategyImplElem30::at(dst).unk_24()
-                || RecNw4rEfDrawStrategyImplSetupTextureRead::at(read).unk_64() != Nw4rEfDrawStrategyImplElem30::at(dst).unk_28()
-                || Nw4rEfParticleElem8::at(chan).unk_70() != Nw4rEfDrawStrategyImplElem30::at(dst).unk_2c()
-                || Nw4rEfParticleElem8::at(chan).unk_74() != Nw4rEfDrawStrategyImplElem30::at(dst).unk_30()
+                || Nw4rEfParticleElem8::at(chan).unk_4c()
+                    != Nw4rEfDrawStrategyImplElem30::at(dst).unk_20()
+                || Nw4rEfParticleElem8::at(chan).unk_50()
+                    != Nw4rEfDrawStrategyImplElem30::at(dst).unk_24()
+                || RecNw4rEfDrawStrategyImplSetupTextureRead::at(read).unk_64()
+                    != Nw4rEfDrawStrategyImplElem30::at(dst).unk_28()
+                || Nw4rEfParticleElem8::at(chan).unk_70()
+                    != Nw4rEfDrawStrategyImplElem30::at(dst).unk_2c()
+                || Nw4rEfParticleElem8::at(chan).unk_74()
+                    != Nw4rEfDrawStrategyImplElem30::at(dst).unk_30()
             {
                 changed = 1;
                 Nw4rEfDrawStrategyImplElem30::at(dst).set_unk_8(a);
                 Nw4rEfDrawStrategyImplElem30::at(dst).set_unk_c(b);
                 Nw4rEfDrawStrategyImplElem30::at(dst).set_unk_10(c);
                 Nw4rEfDrawStrategyImplElem30::at(dst).set_unk_14(d);
-                Nw4rEfDrawStrategyImplElem30::at(dst).set_unk_20(f32::from_bits(Nw4rEfParticleElem8::at(chan).unk_4c().to_bits()));
-                Nw4rEfDrawStrategyImplElem30::at(dst).set_unk_24(f32::from_bits(Nw4rEfParticleElem8::at(chan).unk_50().to_bits()));
-                Nw4rEfDrawStrategyImplElem30::at(dst).set_unk_28(f32::from_bits(RecNw4rEfDrawStrategyImplSetupTextureRead::at(read).unk_64_u32()));
-                Nw4rEfDrawStrategyImplElem30::at(dst).set_unk_2c(f32::from_bits(Nw4rEfParticleElem8::at(chan).unk_70().to_bits()));
-                Nw4rEfDrawStrategyImplElem30::at(dst).set_unk_30(f32::from_bits(Nw4rEfParticleElem8::at(chan).unk_74().to_bits()));
+                Nw4rEfDrawStrategyImplElem30::at(dst).set_unk_20(f32::from_bits(
+                    Nw4rEfParticleElem8::at(chan).unk_4c().to_bits(),
+                ));
+                Nw4rEfDrawStrategyImplElem30::at(dst).set_unk_24(f32::from_bits(
+                    Nw4rEfParticleElem8::at(chan).unk_50().to_bits(),
+                ));
+                Nw4rEfDrawStrategyImplElem30::at(dst).set_unk_28(f32::from_bits(
+                    RecNw4rEfDrawStrategyImplSetupTextureRead::at(read).unk_64_u32(),
+                ));
+                Nw4rEfDrawStrategyImplElem30::at(dst).set_unk_2c(f32::from_bits(
+                    Nw4rEfParticleElem8::at(chan).unk_70().to_bits(),
+                ));
+                Nw4rEfDrawStrategyImplElem30::at(dst).set_unk_30(f32::from_bits(
+                    Nw4rEfParticleElem8::at(chan).unk_74().to_bits(),
+                ));
 
                 let mut matrix = crate::platform::GuestLocal::at_frame(0x48, [zero; 12]);
                 identity(matrix.as_mut_ptr() as usize);
 
-                let mut scale_x = Nw4rEfParticleElem8::at(chan).unk_70();
-                let mut scale_y = Nw4rEfParticleElem8::at(chan).unk_74();
+                let scale_x = Nw4rEfParticleElem8::at(chan).unk_70();
+                let scale_y = Nw4rEfParticleElem8::at(chan).unk_74();
+                matrix[3] = scale_x;
+                matrix[7] = scale_y;
                 let angle = RecNw4rEfDrawStrategyImplSetupTextureRead::at(read).unk_64();
                 if zero != angle {
                     let dx = scale_x - half;
@@ -23226,27 +23573,30 @@ pub unsafe fn nw4r_ef_draw_strategy_impl_setup_texture(
                     matrix[7] = (half + sin_angle * dx) + cos_angle * dy;
                 }
 
-                let weight_x = a * Nw4rEfParticleElem8::at(chan).unk_4c();
-                let weight_y = b * Nw4rEfParticleElem8::at(chan).unk_50();
-                matrix[0] *= weight_x;
-                matrix[1] *= weight_x;
-                matrix[3] = c + a * (half + (matrix[3] - half) * Nw4rEfParticleElem8::at(chan).unk_4c());
-                matrix[4] *= weight_y;
-                matrix[5] *= weight_y;
-                matrix[7] = d + b * (half + (matrix[7] - half) * Nw4rEfParticleElem8::at(chan).unk_50());
-
-                let enable = (Nw4rEfEmitterDrawSetting::at(mask).unk_0() >> ((channel + 7) & 0x3f)) & 1;
+                if a != 1.0
+                    || b != 1.0
+                    || Nw4rEfParticleElem8::at(chan).unk_4c() != 1.0
+                    || Nw4rEfParticleElem8::at(chan).unk_50() != 1.0
+                    || c != zero
+                    || d != zero
+                {
+                    let weight_x = a * Nw4rEfParticleElem8::at(chan).unk_4c();
+                    let weight_y = b * Nw4rEfParticleElem8::at(chan).unk_50();
+                    matrix[0] *= weight_x;
+                    matrix[1] *= weight_x;
+                    matrix[3] = c + a
+                        * (half + (matrix[3] - half) * Nw4rEfParticleElem8::at(chan).unk_4c());
+                    matrix[4] *= weight_y;
+                    matrix[5] *= weight_y;
+                    matrix[7] = d + b
+                        * (half + (matrix[7] - half) * Nw4rEfParticleElem8::at(chan).unk_50());
+                }
+                let enable =
+                    (Nw4rEfEmitterDrawSetting::at(mask).unk_0() >> ((channel + 7) & 0x3f)) & 1;
                 if enable == 0 {
                     submit(matrix.as_mut_ptr() as usize, tex_id as u32 * 3 + 0x1e, 1);
                     if force != 0 {
-                        texparam(
-                            tex_id as u32,
-                            1,
-                            4,
-                            tex_id as u32 * 3 + 0x1e,
-                            0,
-                            0x7d,
-                        );
+                        texparam(tex_id as u32, 1, 4, tex_id as u32 * 3 + 0x1e, 0, 0x7d);
                     }
                 } else {
                     multiply(
@@ -23330,8 +23680,10 @@ pub unsafe fn nw4r_ef_emitter_form_cube_emission_sub(
     let zero = read_f32(F32_0_0_AT_8042EEF0);
     let hundredth = read_f32(F32_0_01_AT_8042EEF4);
 
-    let visit = crate::platform::guest_fn!(FN_80296820, fn(u32, usize, usize, usize, usize, usize, usize));
-    let draw = crate::platform::guest_fn!(platform::read_u32(Nw4rEfParticleManager::at(emitter).vtable() as usize + 0x14) as usize, fn(f64, usize, u32, usize, usize, u32, usize, u32, u32));
+    let visit = crate::platform::guest_fn!(
+        FN_80296820,
+        fn(u32, usize, usize, usize, usize, usize, usize)
+    );
 
     let ptr = dir as u32;
     call2(0x8029_60F0, ptr, ptr);
@@ -23384,11 +23736,16 @@ pub unsafe fn nw4r_ef_emitter_form_cube_emission_sub(
     );
 
     let fraction = (particle_lcg(node) >> 16) as f32 / divisor;
-    let value = nw4r_ef_emitter_form_calc_life(scale, ctx, param_6, node);
+    let life = crate::platform::guest_fn!(0x8029_6CE0usize, fn(f64, u32, u32, usize) -> u32);
+    let value = life(scale, ctx, param_6, node) & 0xffff;
     let angle = one + hundredth * (Nw4rEfEmitter::at(node).unk_67() as i8 as f32) * fraction;
 
-    let mut draw_vec = crate::platform::GuestLocal::new( [v0, v1, v2]);
-    let mut draw_out = crate::platform::GuestLocal::new( *out);
+    let mut draw_vec = crate::platform::GuestLocal::at_frame(0x14, [v0, v1, v2]);
+    let mut draw_out = crate::platform::GuestLocal::at_frame(8, *out);
+    let draw = crate::platform::guest_fn!(
+        platform::read_u32(Nw4rEfParticleManager::at(emitter).vtable() as usize + 0x14) as usize,
+        fn(f64, usize, u32, usize, usize, u32, usize, u32, u32)
+    );
     draw(
         angle as f64,
         emitter,
@@ -23459,39 +23816,34 @@ const FN_80283760: usize = 0x8028_3760;
 /// untranslated in this lane; called opaquely by [`nw4r_ef_anim_curve_execute_child`].
 const FN_8028CD70: usize = 0x8028_CD70;
 
-/// Clamps a weight to `[0, 1]`, defaulting to `1` for NaN.
-///
-/// This is the `if (v <= 1.0) { w = v; if (v < 0.0) w = 0.0; }` shape that
-/// [`nw4r_snd_voice_calc_mix_param`] applies to its four corner weights.
+/// The two ordered comparisons leave an unordered weight unchanged.
 #[inline]
 fn clamp_unit(value: f32) -> f32 {
-    if value <= 1.0 {
-        if value < 0.0 {
-            0.0
-        } else {
-            value
-        }
-    } else {
+    if value > 1.0 {
         1.0
+    } else if value < 0.0 {
+        0.0
+    } else {
+        value
     }
 }
 
 /// Converts one float component to the 16-bit fixed-point value used by the
 /// texture-grid vertex buffers.
 ///
-/// The value is scaled by `32768.0` and saturated through `0x802DCC4C`; every
-/// non-positive input and every value that reaches `0xFFFF` stores all ones.
+/// Non-positive inputs yield zero. Other inputs are scaled by `32768.0`,
+/// converted through `0x802DCC4C` and saturated at `0xFFFF`.
 ///
 /// # Safety
 /// None; the whole computation is local.
 #[inline]
 unsafe fn fixed_s16(value: f32) -> u16 {
-    if 0.0 < value {
+    if !(value <= 0.0) {
         let scaled = 32768.0f32 * value;
         let convert = crate::platform::guest_fn!(FN_802DCC4C, fn(f64) -> u32);
         let quantised = convert(scaled as f64);
         if quantised < 0xffff {
-            quantised as u16
+            convert(scaled as f64) as u16
         } else {
             0xffff
         }
@@ -23705,7 +24057,29 @@ pub unsafe fn nw4r_snd_wsd_player_update_channel(object: usize) {
 /// medium - the corner arithmetic, both clamps, the four-mode table and the
 /// `32768.0` saturation are literal; the meaning of the two grid coordinates
 /// and of the `+0xF8` triples is `// inferred:` from the caller's loop.
-pub unsafe fn nw4r_snd_voice_calc_mix_param(object: usize, row: u32, col: u32, positions: usize, uvs: usize) {
+pub unsafe fn nw4r_snd_voice_calc_mix_param(
+    object: usize,
+    row: u32,
+    col: u32,
+    positions: usize,
+    uvs: usize,
+) {
+    nw4r_snd_voice_calc_mix_param_with_fprs(object, row, col, positions, uvs, &[[0.0; 2]; 32]);
+}
+
+/// Register-aware entry for 0x802821E0. Invalid modes leave the corresponding
+/// nonvolatile registers and stack slots untouched.
+///
+/// # Safety
+/// The same buffer requirements as [`nw4r_snd_voice_calc_mix_param`] apply.
+pub unsafe fn nw4r_snd_voice_calc_mix_param_with_fprs(
+    object: usize,
+    row: u32,
+    col: u32,
+    positions: usize,
+    uvs: usize,
+    fprs: &[[f64; 2]; 32],
+) {
     // observed: sdata2 0x8042EB0C = 0.0f, 0x8042EB08 = 1.0f,
     // 0x8042EB30 = -1.0f, 0x8042EB28 = 2.0f, 0x8042EB34 = -3.0f,
     // 0x8042EB18 = 0.5f, 0x8042EB38 = 32768.0f.
@@ -23724,7 +24098,8 @@ pub unsafe fn nw4r_snd_voice_calc_mix_param(object: usize, row: u32, col: u32, p
     if flags & 1 != 0 {
         base = Nw4rSndDetailVoice::at(object).unk_c0();
         width[0] = Nw4rSndDetailVoice::at(object).unk_c4();
-        width[1] = Nw4rSndDetailVoice::at(object).unk_c8() + Nw4rSndDetailVoiceElem18::at(cell).unk_3c();
+        width[1] =
+            Nw4rSndDetailVoice::at(object).unk_c8() + Nw4rSndDetailVoiceElem18::at(cell).unk_3c();
         if width[1] < zero {
             width[1] = zero;
         }
@@ -23756,7 +24131,7 @@ pub unsafe fn nw4r_snd_voice_calc_mix_param(object: usize, row: u32, col: u32, p
     }
 
     // observed: `object+0xF8` is `3 * table index + flag pair`.
-    let mut shape = crate::platform::GuestLocal::at_frame(0x24, [0u8; 12]);
+    let shape = crate::platform::GuestLocal::at_frame_unwritten(0x24, [0u8; 12]);
     let mut curve_index = 0u32;
     let mut normalise = 0u8;
     let mut window = 0u8;
@@ -23789,9 +24164,10 @@ pub unsafe fn nw4r_snd_voice_calc_mix_param(object: usize, row: u32, col: u32, p
         }
         _ => {}
     }
-    crate::game::layouts::RecNw4rSndVoiceCalcMixParamAsMutPtr::at(shape.as_mut_ptr() as usize).set_unk_4( curve_index);
-    shape[8] = normalise;
-    shape[9] = window;
+    crate::game::layouts::RecNw4rSndVoiceCalcMixParamAsMutPtr::at(shape.as_mut_ptr() as usize)
+        .set_unk_4(curve_index);
+    platform::write_u8(shape.as_mut_ptr() as usize + 8, normalise);
+    platform::write_u8(shape.as_mut_ptr() as usize + 9, window);
     let shape_ptr = shape.as_mut_ptr() as usize;
     let curve = shape_ptr + 0x04;
 
@@ -23799,12 +24175,14 @@ pub unsafe fn nw4r_snd_voice_calc_mix_param(object: usize, row: u32, col: u32, p
     let pan = crate::platform::guest_fn!(0x8028_37C0usize, fn(f32, usize) -> f32);
     let surround = crate::platform::guest_fn!(0x8028_38A0usize, fn(f32, usize) -> f32);
     let mut edge = 0.0f64;
-    let mut sin_x = zero;
-    let mut sin_neg_x = zero;
+    let mut sin_x = fprs[27][0] as f32;
+    let mut sin_neg_x = fprs[26][0] as f32;
     let mut cos_y;
     let mut cos_neg_y;
 
-    if Nw4rSndDetailVoice::at(object).channel_count() < 2 || Nw4rSndDetailVoice::at(object).unk_f4() != 1 {
+    if Nw4rSndDetailVoice::at(object).channel_count() < 2
+        || Nw4rSndDetailVoice::at(object).unk_f4() != 1
+    {
         if Nw4rSndDetailVoice::at(object).channel_count() == 2 {
             if row == 0 {
                 edge = minus_one as f64;
@@ -23818,9 +24196,13 @@ pub unsafe fn nw4r_snd_voice_calc_mix_param(object: usize, row: u32, col: u32, p
         let instance = call0_u32(FN_80260860);
         let bake = crate::platform::call1(FN_802610B0, instance);
         if bake == 2 {
-            nw4r_snd_voice_transform_dpl2_pan(
-                (Nw4rSndDetailVoice::at(object).unk_ac() as f64 + edge) as f32 + Nw4rSndDetailVoiceElem18::at(cell).unk_34(),
-                Nw4rSndDetailVoice::at(object).unk_b0() + Nw4rSndDetailVoiceElem18::at(cell).unk_38(),
+            let transform =
+                crate::platform::guest_fn!(0x8028_2040usize, fn(f32, f32, u32, usize, usize));
+            transform(
+                (Nw4rSndDetailVoice::at(object).unk_ac() as f64 + edge) as f32
+                    + Nw4rSndDetailVoiceElem18::at(cell).unk_34(),
+                Nw4rSndDetailVoice::at(object).unk_b0()
+                    + Nw4rSndDetailVoiceElem18::at(cell).unk_38(),
                 object as u32,
                 shape_ptr,
                 (vertical.as_mut_ptr() as *mut f32) as usize,
@@ -23828,17 +24210,21 @@ pub unsafe fn nw4r_snd_voice_calc_mix_param(object: usize, row: u32, col: u32, p
         } else {
             write_f32(
                 shape_ptr,
-                (Nw4rSndDetailVoice::at(object).unk_ac() as f64 + edge) as f32 + Nw4rSndDetailVoiceElem18::at(cell).unk_34(),
+                (Nw4rSndDetailVoice::at(object).unk_ac() as f64 + edge) as f32
+                    + Nw4rSndDetailVoiceElem18::at(cell).unk_34(),
             );
-            *vertical = Nw4rSndDetailVoice::at(object).unk_b0() + Nw4rSndDetailVoiceElem18::at(cell).unk_38();
+            *vertical = Nw4rSndDetailVoice::at(object).unk_b0()
+                + Nw4rSndDetailVoiceElem18::at(cell).unk_38();
         }
         sin_x = pan(read_f32(shape_ptr), curve);
         sin_neg_x = pan(-read_f32(shape_ptr), curve);
         cos_y = surround(*vertical, curve);
         cos_neg_y = surround(two - *vertical, curve);
     } else {
-        let dx = Nw4rSndDetailVoice::at(object).unk_ac() as f64 + Nw4rSndDetailVoiceElem18::at(cell).unk_34() as f64;
-        let dy = Nw4rSndDetailVoice::at(object).unk_b0() as f64 + Nw4rSndDetailVoiceElem18::at(cell).unk_38() as f64;
+        let dx = Nw4rSndDetailVoice::at(object).unk_ac() as f64
+            + Nw4rSndDetailVoiceElem18::at(cell).unk_34() as f64;
+        let dy = Nw4rSndDetailVoice::at(object).unk_b0() as f64
+            + Nw4rSndDetailVoiceElem18::at(cell).unk_38() as f64;
         if row == 0 {
             sin_x = pan(dx as f32, curve);
             sin_neg_x = zero;
@@ -23920,11 +24306,22 @@ pub unsafe fn nw4r_snd_voice_calc_mix_param(object: usize, row: u32, col: u32, p
             corners[6] = factor[2] * depth;
             corners[7] = factor[2] * depth_neg;
             corners[8] = factor[2] * width_x;
-            corners[9] = factor[3] * depth;
-            corners[10] = factor[3] * depth_neg;
-            corners[11] = factor[3] * width_x;
+            corners[9] = factor[0] * width_x_neg;
+            corners[10] = factor[1] * width_x_neg;
+            corners[11] = factor[2] * width_x_neg;
         }
-        _ => {}
+        _ => {
+            // 0x80282690 skips straight to the conversion loop. Six elements
+            // come from f23..f18 and the others from r1+0x1c down to r1+8.
+            let slots = crate::platform::GuestLocal::at_frame_unwritten(8, [0f32; 6]);
+            let _ = slots.as_ptr();
+            for i in 0..3 {
+                corners[3 * i] = fprs[23 - 2 * i][0] as f32;
+                corners[3 * i + 1] = fprs[22 - 2 * i][0] as f32;
+                corners[3 * i + 2] = slots[5 - i];
+                corners[9 + i] = slots[2 - i];
+            }
+        }
     }
 
     let mut uv = [zero; 4];
@@ -23936,7 +24333,8 @@ pub unsafe fn nw4r_snd_voice_calc_mix_param(object: usize, row: u32, col: u32, p
 
     index = 0;
     while index < 12 {
-        RecNw4rSndVoiceCalcMixParamPositions::at(positions).set_unk_0(index, fixed_s16(corners[index]));
+        RecNw4rSndVoiceCalcMixParamPositions::at(positions)
+            .set_unk_0(index, fixed_s16(corners[index]));
         index += 1;
     }
 
@@ -24725,29 +25123,42 @@ pub unsafe fn nw4r_ef_emitter_form_calc_velocity(
     let hundredth = 0.01f32;
     let divisor = 65536.0f32;
     let pi = core::f32::consts::PI;
-    let step = |seed: u32| {
-        seed.wrapping_mul(0x0003_43fd)
-            .wrapping_add(0x0026_9ec3)
-    };
+    let step = |seed: u32| seed.wrapping_mul(0x0003_43fd).wrapping_add(0x0026_9ec3);
 
+    // Position, axis and ring may overlap out. The DOL reads all three
+    // components of each vector before writing its first result.
     // 1. Replace (or zero) the vector with the scaled position.
     let scale = f32::from_bits(Nw4rEfEmitter::at(emitter).radial_speed());
     if scale == zero {
         write_f32(out, zero);
-        crate::game::layouts::RecNw4rEfEmitterFormCalcVelocityOut::at(out as usize).set_unk_4( zero);
-        crate::game::layouts::RecNw4rEfEmitterFormCalcVelocityOut::at(out as usize).set_unk_8( zero);
+        crate::game::layouts::RecNw4rEfEmitterFormCalcVelocityOut::at(out as usize).set_unk_4(zero);
+        crate::game::layouts::RecNw4rEfEmitterFormCalcVelocityOut::at(out as usize).set_unk_8(zero);
     } else {
-        write_f32(out, read_f32(position) * scale);
-        crate::game::layouts::RecNw4rEfEmitterFormCalcVelocityOut::at(out as usize).set_unk_4( RecNw4rEfEmitterFormCalcVelocityPosition::at(position).unk_4() * scale);
-        crate::game::layouts::RecNw4rEfEmitterFormCalcVelocityOut::at(out as usize).set_unk_8( RecNw4rEfEmitterFormCalcVelocityPosition::at(position).unk_8() * scale);
+        let x = read_f32(position);
+        let y = RecNw4rEfEmitterFormCalcVelocityPosition::at(position).unk_4();
+        let z = RecNw4rEfEmitterFormCalcVelocityPosition::at(position).unk_8();
+        write_f32(out, x * scale);
+        crate::game::layouts::RecNw4rEfEmitterFormCalcVelocityOut::at(out as usize)
+            .set_unk_4(y * scale);
+        crate::game::layouts::RecNw4rEfEmitterFormCalcVelocityOut::at(out as usize)
+            .set_unk_8(z * scale);
     }
 
     // 2. Add the scaled axis.
     let drift = f32::from_bits(Nw4rEfEmitter::at(emitter).axis_speed());
     if drift != zero {
-        write_f32(out, read_f32(out) + read_f32(axis) * drift);
-        crate::game::layouts::RecNw4rEfEmitterFormCalcVelocityOut::at(out as usize).set_unk_4( crate::game::layouts::RecNw4rEfEmitterFormCalcVelocityOut::at(out as usize).unk_4() + RecNw4rEfEmitterFormCalcVelocityAxis::at(axis).unk_4() * drift);
-        crate::game::layouts::RecNw4rEfEmitterFormCalcVelocityOut::at(out as usize).set_unk_8( crate::game::layouts::RecNw4rEfEmitterFormCalcVelocityOut::at(out as usize).unk_8() + RecNw4rEfEmitterFormCalcVelocityAxis::at(axis).unk_8() * drift);
+        let x = read_f32(axis);
+        let y = RecNw4rEfEmitterFormCalcVelocityAxis::at(axis).unk_4();
+        let z = RecNw4rEfEmitterFormCalcVelocityAxis::at(axis).unk_8();
+        write_f32(out, read_f32(out) + x * drift);
+        crate::game::layouts::RecNw4rEfEmitterFormCalcVelocityOut::at(out as usize).set_unk_4(
+            crate::game::layouts::RecNw4rEfEmitterFormCalcVelocityOut::at(out as usize).unk_4()
+                + y * drift,
+        );
+        crate::game::layouts::RecNw4rEfEmitterFormCalcVelocityOut::at(out as usize).set_unk_8(
+            crate::game::layouts::RecNw4rEfEmitterFormCalcVelocityOut::at(out as usize).unk_8()
+                + z * drift,
+        );
     }
 
     // 3. Add the random spin. Three draws are consumed and only the last seed is
@@ -24767,41 +25178,62 @@ pub unsafe fn nw4r_ef_emitter_form_calc_velocity(
         let trig = crate::platform::guest_fn!(FN_802961E0, fn(f64, *mut f32, *mut f32));
         let mut sin1 = crate::platform::GuestLocal::at_frame(0x1C, zero);
         let mut cos1 = crate::platform::GuestLocal::at_frame(0x18, zero);
-        trig((two * (pi * r1)) as f64, sin1.as_mut_ptr(), cos1.as_mut_ptr());
+        trig(
+            (two * (pi * r1)) as f64,
+            sin1.as_mut_ptr(),
+            cos1.as_mut_ptr(),
+        );
         let mut sin2 = crate::platform::GuestLocal::at_frame(0x14, zero);
         let mut cos2 = crate::platform::GuestLocal::at_frame(0x10, zero);
-        trig((two * (pi * r2)) as f64, sin2.as_mut_ptr(), cos2.as_mut_ptr());
+        trig(
+            (two * (pi * r2)) as f64,
+            sin2.as_mut_ptr(),
+            cos2.as_mut_ptr(),
+        );
         let mut sin3 = crate::platform::GuestLocal::at_frame(0xC, zero);
         let mut cos3 = crate::platform::GuestLocal::at_frame(8, zero);
-        trig((two * (pi * r3)) as f64, sin3.as_mut_ptr(), cos3.as_mut_ptr());
-        let (sin1, cos1, sin2, cos2, sin3, cos3) =
-            (*sin1, *cos1, *sin2, *cos2, *sin3, *cos3);
+        trig(
+            (two * (pi * r3)) as f64,
+            sin3.as_mut_ptr(),
+            cos3.as_mut_ptr(),
+        );
+        let (sin1, cos1, sin2, cos2, sin3, cos3) = (*sin1, *cos1, *sin2, *cos2, *sin3, *cos3);
 
         let cross = cos1 * sin2;
-        write_f32(
-            out,
-            read_f32(out) + strength * (cos3 * cross + sin1 * sin3),
-        );
+        write_f32(out, read_f32(out) + strength * (cos3 * cross + sin1 * sin3));
         crate::game::layouts::RecNw4rEfEmitterFormCalcVelocityOut::at(out as usize).set_unk_4(
-            crate::game::layouts::RecNw4rEfEmitterFormCalcVelocityOut::at(out as usize).unk_4() + strength * (sin3 * cross - sin1 * cos3),
+            crate::game::layouts::RecNw4rEfEmitterFormCalcVelocityOut::at(out as usize).unk_4()
+                + strength * (sin3 * cross - sin1 * cos3),
         );
-        crate::game::layouts::RecNw4rEfEmitterFormCalcVelocityOut::at(out as usize).set_unk_8( crate::game::layouts::RecNw4rEfEmitterFormCalcVelocityOut::at(out as usize).unk_8() + cos2 * (strength * cos1));
+        crate::game::layouts::RecNw4rEfEmitterFormCalcVelocityOut::at(out as usize).set_unk_8(
+            crate::game::layouts::RecNw4rEfEmitterFormCalcVelocityOut::at(out as usize).unk_8()
+                + cos2 * (strength * cos1),
+        );
     }
 
     // 4. Add the scaled ring vector.
     let velocity = f32::from_bits(Nw4rEfEmitter::at(emitter).ring_speed());
     if velocity != zero {
-        write_f32(out, read_f32(out) + read_f32(ring) * velocity);
-        crate::game::layouts::RecNw4rEfEmitterFormCalcVelocityOut::at(out as usize).set_unk_4( crate::game::layouts::RecNw4rEfEmitterFormCalcVelocityOut::at(out as usize).unk_4() + RecNw4rEfEmitterFormCalcVelocityRing::at(ring).unk_4() * velocity);
-        crate::game::layouts::RecNw4rEfEmitterFormCalcVelocityOut::at(out as usize).set_unk_8( crate::game::layouts::RecNw4rEfEmitterFormCalcVelocityOut::at(out as usize).unk_8() + RecNw4rEfEmitterFormCalcVelocityRing::at(ring).unk_8() * velocity);
+        let x = read_f32(ring);
+        let y = RecNw4rEfEmitterFormCalcVelocityRing::at(ring).unk_4();
+        let z = RecNw4rEfEmitterFormCalcVelocityRing::at(ring).unk_8();
+        write_f32(out, read_f32(out) + x * velocity);
+        crate::game::layouts::RecNw4rEfEmitterFormCalcVelocityOut::at(out as usize).set_unk_4(
+            crate::game::layouts::RecNw4rEfEmitterFormCalcVelocityOut::at(out as usize).unk_4()
+                + y * f32::from_bits(Nw4rEfEmitter::at(emitter).ring_speed()),
+        );
+        crate::game::layouts::RecNw4rEfEmitterFormCalcVelocityOut::at(out as usize).set_unk_8(
+            crate::game::layouts::RecNw4rEfEmitterFormCalcVelocityOut::at(out as usize).unk_8()
+                + z * f32::from_bits(Nw4rEfEmitter::at(emitter).ring_speed()),
+        );
     }
 
     // 5. Add the scaled rotation of the unit Y axis.
     let magnitude = f32::from_bits(Nw4rEfEmitter::at(emitter).direction_speed());
     if magnitude != zero {
-        let mut warp = crate::platform::GuestLocal::new( [zero; 3]);
+        let mut warp = crate::platform::GuestLocal::at_frame(0x20, [zero; 3]);
         if f32::from_bits(Nw4rEfEmitter::at(emitter).direction_spread()) == zero {
-            let mut matrix = crate::platform::GuestLocal::new( [0u32; 12]);
+            let mut matrix = crate::platform::GuestLocal::at_frame_unwritten(0x98, [0u32; 12]);
             call_f32x3_1(
                 FN_802963B0,
                 f32::from_bits(Nw4rEfEmitter::at(emitter).direction_angle_x()),
@@ -24829,7 +25261,7 @@ pub unsafe fn nw4r_ef_emitter_form_calc_velocity(
             // fixed euler triple; `0x801C0540` composes them into the spin slot.
             // observed 0x80296B98..0x80296BA4: `f2 = 2*(pi*r1)` is built first
             // (r1 is seed1's fraction), then `f1 = 0x80 * r2` (seed2's).
-            let mut spin = crate::platform::GuestLocal::new( [0u32; 12]);
+            let mut spin = crate::platform::GuestLocal::at_frame_unwritten(0x68, [0u32; 12]);
             call_f32x3_1(
                 FN_802963B0,
                 f32::from_bits(Nw4rEfEmitter::at(emitter).direction_spread()) * r2,
@@ -24837,7 +25269,7 @@ pub unsafe fn nw4r_ef_emitter_form_calc_velocity(
                 zero,
                 spin.as_mut_ptr() as u32,
             );
-            let mut fixed = crate::platform::GuestLocal::new( [0u32; 12]);
+            let mut fixed = crate::platform::GuestLocal::at_frame_unwritten(0x38, [0u32; 12]);
             call_f32x3_1(
                 FN_802963B0,
                 f32::from_bits(Nw4rEfEmitter::at(emitter).direction_angle_x()),
@@ -24857,9 +25289,16 @@ pub unsafe fn nw4r_ef_emitter_form_calc_velocity(
             warp[1] = f32::from_bits(spin[5]);
             warp[2] = f32::from_bits(spin[9]);
         }
+        let magnitude = f32::from_bits(Nw4rEfEmitter::at(emitter).direction_speed());
         write_f32(out, read_f32(out) + magnitude * warp[0]);
-        crate::game::layouts::RecNw4rEfEmitterFormCalcVelocityOut::at(out as usize).set_unk_4( crate::game::layouts::RecNw4rEfEmitterFormCalcVelocityOut::at(out as usize).unk_4() + magnitude * warp[1]);
-        crate::game::layouts::RecNw4rEfEmitterFormCalcVelocityOut::at(out as usize).set_unk_8( crate::game::layouts::RecNw4rEfEmitterFormCalcVelocityOut::at(out as usize).unk_8() + magnitude * warp[2]);
+        crate::game::layouts::RecNw4rEfEmitterFormCalcVelocityOut::at(out as usize).set_unk_4(
+            crate::game::layouts::RecNw4rEfEmitterFormCalcVelocityOut::at(out as usize).unk_4()
+                + magnitude * warp[1],
+        );
+        crate::game::layouts::RecNw4rEfEmitterFormCalcVelocityOut::at(out as usize).set_unk_8(
+            crate::game::layouts::RecNw4rEfEmitterFormCalcVelocityOut::at(out as usize).unk_8()
+                + magnitude * warp[2],
+        );
     }
 
     // 6. Scale the whole vector by a random percentage.
@@ -24870,8 +25309,14 @@ pub unsafe fn nw4r_ef_emitter_form_calc_velocity(
         let fraction = (seed >> 16) as f32 / divisor;
         let factor = one - hundredth * (percent as f32) * (two * fraction - one);
         write_f32(out, read_f32(out) * factor);
-        crate::game::layouts::RecNw4rEfEmitterFormCalcVelocityOut::at(out as usize).set_unk_4( crate::game::layouts::RecNw4rEfEmitterFormCalcVelocityOut::at(out as usize).unk_4() * factor);
-        crate::game::layouts::RecNw4rEfEmitterFormCalcVelocityOut::at(out as usize).set_unk_8( crate::game::layouts::RecNw4rEfEmitterFormCalcVelocityOut::at(out as usize).unk_8() * factor);
+        crate::game::layouts::RecNw4rEfEmitterFormCalcVelocityOut::at(out as usize).set_unk_4(
+            crate::game::layouts::RecNw4rEfEmitterFormCalcVelocityOut::at(out as usize).unk_4()
+                * factor,
+        );
+        crate::game::layouts::RecNw4rEfEmitterFormCalcVelocityOut::at(out as usize).set_unk_8(
+            crate::game::layouts::RecNw4rEfEmitterFormCalcVelocityOut::at(out as usize).unk_8()
+                * factor,
+        );
     }
 }
 
@@ -25655,11 +26100,11 @@ pub unsafe fn nw4r_ef_cross_check_cube(
         slope[axis] = RecNw4rEfCrossCheckCubeDelta::at(delta).unk_0(axis);
     }
 
-    // observed: one slot per face, both starting at `0.0`; a slot only becomes
+    // observed: one slot per face, both starting at `2.0`; a slot only becomes
     // meaningful once its face passed the range and in-plane tests, and the
     // mirror block below compares it against the winner.
-    let mut positive = [zero; 3];
-    let mut negative = [zero; 3];
+    let mut positive = [miss; 3];
+    let mut negative = [miss; 3];
     let mut best = miss;
 
     for axis in 0..3 {
@@ -25678,7 +26123,8 @@ pub unsafe fn nw4r_ef_cross_check_cube(
             // observed: `0.0 < t && t <= 1 + FLT_EPSILON`.
             if zero < t && t <= limit {
                 // `ps_sub` (rounded) then the fused `ps_madds0` (one rounding).
-                let lerp = |i: usize| platform::fmadds((to[i] - from[i]) as f64, t as f64, from[i] as f64);
+                let lerp =
+                    |i: usize| platform::fmadds((to[i] - from[i]) as f64, t as f64, from[i] as f64);
                 let hit = [lerp(0), lerp(1), lerp(2)];
 
                 // observed: the face is a candidate only when both in-plane
@@ -25709,11 +26155,15 @@ pub unsafe fn nw4r_ef_cross_check_cube(
         // face parameter is within one epsilon step of the winner.
         if Nw4rEfPostFieldInfo::at(state).unk_2c() & 0x02 != 0 {
             for axis in 0..3 {
-                if (positive[axis] - best).abs() <= eps
-                    || (negative[axis] - best).abs() <= eps
-                {
-                    RecNw4rEfCrossCheckCubeDirection::at(direction).set_unk_0(axis, RecNw4rEfCrossCheckCubeDirection::at(direction).unk_0(axis) * minus_one);
-                    RecNw4rEfCrossCheckCubeDelta::at(delta).set_unk_0(axis, RecNw4rEfCrossCheckCubeDelta::at(delta).unk_0(axis) * minus_one);
+                if (positive[axis] - best).abs() <= eps || (negative[axis] - best).abs() <= eps {
+                    RecNw4rEfCrossCheckCubeDirection::at(direction).set_unk_0(
+                        axis,
+                        RecNw4rEfCrossCheckCubeDirection::at(direction).unk_0(axis) * minus_one,
+                    );
+                    RecNw4rEfCrossCheckCubeDelta::at(delta).set_unk_0(
+                        axis,
+                        RecNw4rEfCrossCheckCubeDelta::at(delta).unk_0(axis) * minus_one,
+                    );
                 }
             }
 
@@ -27132,13 +27582,15 @@ pub unsafe fn nw4r_ef_emitter_restruct_matrix(
 
     // observed: the mode byte compared against the literal 100 (`'d'`).
     const MODE_COPY: i32 = 0x64;
+    let mode = mode as i8 as i32;
 
     // observed: `if (parent != 0 && use_basis != 0 && mode == 'd')` is a plain
     // twelve-word copy; the raw stream loads/stores in pairs from 0x00 to 0x2C.
     if use_ortho != 0 && use_basis != 0 && mode == MODE_COPY {
         let mut word = 0;
         while word < 12 {
-            crate::game::layouts::RecNw4rEfEmitterRestructMatrixOut::at(out as usize).set_unk_0(word,
+            crate::game::layouts::RecNw4rEfEmitterRestructMatrixOut::at(out as usize).set_unk_0(
+                word,
                 RecNw4rEfEmitterRestructMatrixParent::at(parent).unk_0(word),
             );
             word += 1;
@@ -27155,7 +27607,7 @@ pub unsafe fn nw4r_ef_emitter_restruct_matrix(
     call1(FN_801C04D0, out as u32);
 
     // observed: `0x80295C00` copies parent+0x0C, +0x1C and +0x2C.
-    let mut translation = crate::platform::GuestLocal::at_frame(0x2C, [0.0f32; 3]);
+    let mut translation = crate::platform::GuestLocal::at_frame_unwritten(0x2C, [0.0f32; 3]);
     call2(0x8029_5C00, parent as u32, translation.as_mut_ptr() as u32);
 
     if mode == MODE_COPY {
@@ -27172,7 +27624,7 @@ pub unsafe fn nw4r_ef_emitter_restruct_matrix(
         // signed-integer-to-float conversion, divided by the `100.0f` at
         // 0x8042EBB0.
         let scale = mode as f32 / 100.0;
-        let mut scaled = crate::platform::GuestLocal::new( [0.0f32; 3]);
+        let mut scaled = crate::platform::GuestLocal::at_frame(0x20, [0.0f32; 3]);
         let mut axis = 0;
         while axis < 3 {
             scaled[axis] = translation[axis] * scale;
@@ -27180,12 +27632,7 @@ pub unsafe fn nw4r_ef_emitter_restruct_matrix(
         }
         // observed: `ps_muls0` broadcasts the single scale over both lanes,
         // then the third component is stored through `psq_st ...,1,0`.
-        call3(
-            FN_80238200,
-            out as u32,
-            out as u32,
-            scaled.as_ptr() as u32,
-        );
+        call3(FN_80238200, out as u32, out as u32, scaled.as_ptr() as u32);
     }
 
     // observed: `if (use_basis == 0 && use_ortho == 0) return out`.
@@ -27205,32 +27652,22 @@ pub unsafe fn nw4r_ef_emitter_restruct_matrix(
     if use_basis != 0 {
         // observed: `0x80295970(parent, stack)` builds the orthonormal basis
         // and `0x801C0540(out, basis, out)` concatenates it.
-        let mut basis = crate::platform::GuestLocal::new( [0.0f32; 12]);
-        platform::in_frame(0x8029_5970, || nw4r_ef_mtx_get_rotation_mtx(parent, basis.as_mut_ptr() as usize));
-        call3(
-            FN_801C0540,
-            out as u32,
-            basis.as_ptr() as u32,
-            out as u32,
-        );
+        let mut basis = crate::platform::GuestLocal::at_frame_unwritten(0x38, [0.0f32; 12]);
+        call2(0x8029_5970, parent as u32, basis.as_mut_ptr() as u32);
+        call3(FN_801C0540, out as u32, basis.as_ptr() as u32, out as u32);
     }
 
     if use_ortho != 0 {
-        let mut ortho = crate::platform::GuestLocal::new( [0.0f32; 12]);
+        let mut ortho = crate::platform::GuestLocal::at_frame_unwritten(0x14, [0.0f32; 3]);
         call2(FN_80295C20, parent as u32, ortho.as_mut_ptr() as u32);
-        call3(
-            FN_80296530,
-            out as u32,
-            out as u32,
-            ortho.as_ptr() as u32,
-        );
+        call3(FN_80296530, out as u32, out as u32, ortho.as_ptr() as u32);
     }
 
     if translate_extra != 0 && mode != MODE_COPY {
         // observed: the second tail scales the translation by the `-1.0f` at
         // 0x8042EBD0 before applying it.
         let minus_one = read_f32(F32_NEG_1_0_AT_8042EBD0);
-        let mut undo = crate::platform::GuestLocal::new( [0.0f32; 3]);
+        let mut undo = crate::platform::GuestLocal::at_frame(8, [0.0f32; 3]);
         let mut axis = 0;
         while axis < 3 {
             undo[axis] = translation[axis] * minus_one;
@@ -27754,21 +28191,35 @@ pub unsafe fn nw4r_ef_emitter_create_emitter_tmp(
 /// `+0x24` advance, the five-word translation bias and the strip calls are
 /// literal in the export. The only inference is the vtable argument shape,
 /// which was since corrected: `+0x10`/`+0x14` return the iterators.
-pub unsafe fn nw4r_ef_draw_stripe_strategy_draw_stripe_tube_connect_emitter(scene: usize, ctx: usize, param: u32) {
+pub unsafe fn nw4r_ef_draw_stripe_strategy_draw_stripe_tube_connect_emitter(
+    scene: usize,
+    ctx: usize,
+    param: u32,
+) {
+    let calc_vertex = crate::platform::guest_fn!(
+        0x802A_35C0usize,
+        fn(f32, f32, f32, usize, usize, usize, u32, usize, usize)
+    );
     let descriptor = Nw4rEfDrawStripeStrategyAheadContextStripe::at(ctx).unk_0() as usize;
     let source = Nw4rEfDrawStripeStrategyAheadContextStripeUnk0::at(descriptor).unk_24() as usize;
     let vtable = Nw4rEfDrawStripeStrategy::at(scene).unk_0() as usize;
 
-    let callback_fn = crate::platform::guest_fn!(Nw4rEfDrawStripeStrategyUnk0::at(vtable).unk_18() as usize, fn(u32, u32) -> u32);
+    let callback_fn = crate::platform::guest_fn!(
+        Nw4rEfDrawStripeStrategyUnk0::at(vtable).unk_18() as usize,
+        fn(u32, u32) -> u32
+    );
     let callback = callback_fn(scene as u32, descriptor as u32);
     // +0x10 and +0x14 return the node iterators; each takes `(scene, word[0x9C] & 0x800)`.
-    let flag = Nw4rEfDrawStripeStrategyAheadContextStripeUnk0Unk24::at(source).unk_9c() as u32 & 0x800;
+    let flag =
+        Nw4rEfDrawStripeStrategyAheadContextStripeUnk0Unk24::at(source).unk_9c() as u32 & 0x800;
     let first = crate::platform::guest_fn!(vtable_get1(scene, 0x10, flag), fn(u32) -> u32);
     let next = crate::platform::guest_fn!(vtable_get1(scene, 0x14, flag), fn(u32, u32) -> u32);
 
     let word = Nw4rEfDrawStripeStrategyAheadContextStripeUnk0Unk24::at(source).unk_9c() as u32;
-    let phase_x = read_i8_f32(source + Nw4rEfDrawStripeStrategyAheadContextStripeUnk0Unk24::OFFSET_UNK_145);
-    let phase_y = read_i8_f32(source + Nw4rEfDrawStripeStrategyAheadContextStripeUnk0Unk24::OFFSET_UNK_146);
+    let phase_x =
+        read_i8_f32(source + Nw4rEfDrawStripeStrategyAheadContextStripeUnk0Unk24::OFFSET_UNK_145);
+    let phase_y =
+        read_i8_f32(source + Nw4rEfDrawStripeStrategyAheadContextStripeUnk0Unk24::OFFSET_UNK_146);
     // observed: `0x8042EFE8` = 0.01f, the phase scale for both axes.
     let f1 = 0.01 * phase_x as f64;
     let f2 = 0.01 * phase_y as f64;
@@ -27795,9 +28246,9 @@ pub unsafe fn nw4r_ef_draw_stripe_strategy_draw_stripe_tube_connect_emitter(scen
         direction = 1;
     }
 
-    let mut record = crate::platform::GuestLocal::new( [0f32; 10]);
+    let mut record = crate::platform::GuestLocal::at_frame(0x18, [0f32; 10]);
     let node = first(descriptor as u32) as usize;
-    platform::in_frame(0x802A_35C0, || nw4r_ef_draw_stripe_strategy_calc_vertex_tube(
+    calc_vertex(
         f1 as f32,
         f2 as f32,
         step * index as i32 as f32,
@@ -27807,7 +28258,7 @@ pub unsafe fn nw4r_ef_draw_stripe_strategy_draw_stripe_tube_connect_emitter(scen
         param,
         node,
         callback as usize,
-    ));
+    );
 
     // observed: the translation bias is measured against the last child whose
     // `+0x0C` type word is not 1 (the same walk the sibling paths use).
@@ -27817,14 +28268,17 @@ pub unsafe fn nw4r_ef_draw_stripe_strategy_draw_stripe_tube_connect_emitter(scen
         tail = Nw4rEfDrawStripeStrategyAheadContextStripeUnk0Unk3c::at(tail).unk_0(stride) as usize;
     }
 
-    let mut previous = crate::platform::GuestLocal::new( *record);
+    let mut previous = crate::platform::GuestLocal::at_frame(0x40, *record);
     index = index.wrapping_add(direction as u32);
     previous[9] = step * index as i32 as f32;
     // observed 0x802A4640/0x802A4684: the bias is added to the record that is
     // passed as the first strip vertex, not to the copy.
-    record[0] += Nw4rEfDrawStripeStrategyAheadContextStripe::at(ctx).unk_a4() - Nw4rEfDrawStripeStrategyAheadContextStripeUnk0Unk3c::at(tail).unk_ac();
-    record[1] += Nw4rEfDrawStripeStrategyAheadContextStripe::at(ctx).unk_a8() - Nw4rEfDrawStripeStrategyAheadContextStripeUnk0Unk3c::at(tail).unk_b0();
-    record[2] += Nw4rEfDrawStripeStrategyAheadContextStripe::at(ctx).unk_ac() - Nw4rEfDrawStripeStrategyAheadContextStripeUnk0Unk3c::at(tail).unk_b4();
+    record[0] += Nw4rEfDrawStripeStrategyAheadContextStripe::at(ctx).unk_a4()
+        - Nw4rEfDrawStripeStrategyAheadContextStripeUnk0Unk3c::at(tail).unk_ac();
+    record[1] += Nw4rEfDrawStripeStrategyAheadContextStripe::at(ctx).unk_a8()
+        - Nw4rEfDrawStripeStrategyAheadContextStripeUnk0Unk3c::at(tail).unk_b0();
+    record[2] += Nw4rEfDrawStripeStrategyAheadContextStripe::at(ctx).unk_ac()
+        - Nw4rEfDrawStripeStrategyAheadContextStripeUnk0Unk3c::at(tail).unk_b4();
 
     let count = Nw4rEfDrawStripeStrategyAheadContextStripeUnk0Unk24::at(source).unk_14c() as u32;
     let ramp = Nw4rEfDrawStripeStrategyAheadContextStripe::at(ctx).unk_d4();
@@ -27842,7 +28296,7 @@ pub unsafe fn nw4r_ef_draw_stripe_strategy_draw_stripe_tube_connect_emitter(scen
     while node != 0 {
         index = index.wrapping_add(direction as u32);
         *record = *previous;
-        platform::in_frame(0x802A_35C0, || nw4r_ef_draw_stripe_strategy_calc_vertex_tube(
+        calc_vertex(
             f1 as f32,
             f2 as f32,
             step * index as i32 as f32,
@@ -27852,7 +28306,7 @@ pub unsafe fn nw4r_ef_draw_stripe_strategy_draw_stripe_tube_connect_emitter(scen
             param,
             node,
             callback as usize,
-        ));
+        );
         call6(
             FN_802A3A20,
             scene as u32,
@@ -28121,40 +28575,65 @@ pub unsafe fn nw4r_ef_draw_smooth_stripe_strategy_calc_vertex(
 /// factories (raw `0x802A1254..0x802A12B4`), and the five float arguments of
 /// slot `+0x10` (`100.0`, `phase_x/100`, `phase_y/100`) are raw-verified. All
 /// 20 `psq_l`/`psq_st` operands in the body are stack spills with `I = 0`.
-pub unsafe fn nw4r_ef_draw_directional_strategy_draw_directional_billboard(scene: usize, ctx: usize, descriptor: usize) {
+pub unsafe fn nw4r_ef_draw_directional_strategy_draw_directional_billboard(
+    scene: usize,
+    ctx: usize,
+    descriptor: usize,
+) {
     // observed: `0x8029F630` is a 4-byte stub; it returns its argument here.
     const FN_8029F630_STUB: usize = 0x8029_F630;
     const BASIS_TABLE: usize = 0x8042_37B0;
     const ZERO_VECTOR: usize = 0x8042_37D4;
     const EPSILON: usize = 0x8042_EF7C;
 
-    let source = call1(FN_8029F8F0, Nw4rEfParticleManager::at(descriptor).resource()) as usize;
-    platform::in_frame(0x802A_16D0, || nw4r_ef_draw_directional_strategy_init_graphics(scene, ctx as u32, descriptor));
-
-    let mut base = crate::platform::GuestLocal::new( [0f32; 12]);
-    platform::in_frame(0x802A_0660, || nw4r_ef_draw_info_get_view_mtx_cooked(ctx, base.as_mut_ptr() as usize));
-    let mut matrices = crate::platform::GuestLocal::new( [0f32; 48]);
-    platform::in_frame(0x8029_CFC0, || nw4r_ef_draw_strategy_impl_ahead_context_ctor(
-        matrices.as_mut_ptr() as usize,
+    call3(0x802A_16D0, scene as u32, ctx as u32, descriptor as u32);
+    let source = call1(
+        FN_8029F8F0,
+        Nw4rEfParticleManager::at(descriptor).resource(),
+    ) as usize;
+    let base = crate::platform::GuestLocal::at_frame_unwritten(0x1d8, [0f32; 12]);
+    call1(0x802A_0650, base.as_mut_ptr() as u32);
+    call2(0x802A_0660, ctx as u32, base.as_mut_ptr() as u32);
+    let matrices = crate::platform::GuestLocal::at_frame_unwritten(0x208, [0f32; 48]);
+    call3(
+        0x8029_CFC0,
+        matrices.as_mut_ptr() as u32,
         base.as_ptr() as u32,
-        descriptor,
-    ));
+        descriptor as u32,
+    );
 
     let vtable = Nw4rEfDrawDirectionalStrategy::at(scene).unk_0() as usize;
-    let callback_factory = crate::platform::guest_fn!(Nw4rEfDrawDirectionalStrategyUnk0::at(vtable).unk_18() as usize, fn(u32, u32) -> usize);
-    let first_factory = crate::platform::guest_fn!(Nw4rEfDrawDirectionalStrategyUnk0::at(vtable).unk_10() as usize, fn(u32, u32, f32, f32, f32) -> usize);
-    let next_factory = crate::platform::guest_fn!(Nw4rEfDrawDirectionalStrategyUnk0::at(vtable).unk_14() as usize, fn(u32, u32) -> usize);
+    let callback_factory = crate::platform::guest_fn!(
+        Nw4rEfDrawDirectionalStrategyUnk0::at(vtable).unk_18() as usize,
+        fn(u32, u32) -> usize
+    );
+    let first_factory = crate::platform::guest_fn!(
+        Nw4rEfDrawDirectionalStrategyUnk0::at(vtable).unk_10() as usize,
+        fn(u32, u32, f32, f32, f32) -> usize
+    );
+    let next_factory = crate::platform::guest_fn!(
+        Nw4rEfDrawDirectionalStrategyUnk0::at(vtable).unk_14() as usize,
+        fn(u32, u32) -> usize
+    );
 
+    let callback = callback_factory(scene as u32, descriptor as u32);
     let draw_flag = (Nw4rEfDrawDirectionalStrategy::at(scene).unk_d0() != 0) as u32;
 
-    let mut billboard = crate::platform::GuestLocal::new( [0f32; 12]);
-    platform::in_frame(0x8029_4440, || nw4r_ef_particle_manager_calc_global_mtx(descriptor, billboard.as_mut_ptr() as usize));
-    let mut world = crate::platform::GuestLocal::new( [0f32; 12]);
-    platform::in_frame(0x802A_0830, || nw4r_math_mtx34_mult(
-        world.as_mut_ptr() as usize,
-        base.as_ptr() as usize,
-        billboard.as_ptr() as usize,
-    ));
+    let world = crate::platform::GuestLocal::at_frame_unwritten(0x1a8, [0f32; 12]);
+    let billboard = crate::platform::GuestLocal::at_frame_unwritten(0x178, [0f32; 12]);
+    call1(0x802A_0650, world.as_mut_ptr() as u32);
+    call1(0x802A_0650, billboard.as_mut_ptr() as u32);
+    call2(
+        0x8029_4440,
+        descriptor as u32,
+        billboard.as_mut_ptr() as u32,
+    );
+    call3(
+        0x802A_0830,
+        world.as_mut_ptr() as u32,
+        base.as_ptr() as u32,
+        billboard.as_ptr() as u32,
+    );
 
     let gx_matrix = call1(FN_8029F630_STUB, 0x8042_37E0);
     call2(FN_801C9940, gx_matrix, 0);
@@ -28173,7 +28652,6 @@ pub unsafe fn nw4r_ef_draw_directional_strategy_draw_directional_billboard(scene
         node = nw4r_ef_draw_strategy_impl_get_elder_particle(descriptor, node) as usize;
     }
 
-    let callback = callback_factory(scene as u32, descriptor as u32);
     let callback_fn = crate::platform::guest_fn!(callback, fn(u32, u32, u32) -> u32);
     let first = first_factory(
         scene as u32,
@@ -28183,7 +28661,10 @@ pub unsafe fn nw4r_ef_draw_directional_strategy_draw_directional_billboard(scene
         phase_y / 100.0,
     );
     let first_fn = crate::platform::guest_fn!(first, fn(u32) -> usize);
-    let next = next_factory(scene as u32, Nw4rEfEmitterDrawSetting::at(source).unk_9c() as u32 & 0x800);
+    let next = next_factory(
+        scene as u32,
+        Nw4rEfEmitterDrawSetting::at(source).unk_9c() as u32 & 0x800,
+    );
     let next_fn = crate::platform::guest_fn!(next, fn(u32, u32) -> usize);
     node = first_fn(descriptor as u32);
 
@@ -28195,25 +28676,31 @@ pub unsafe fn nw4r_ef_draw_directional_strategy_draw_directional_billboard(scene
         if epsilon <= factor_x && epsilon <= factor_y {
             let mut scale = 1.0f32;
             if Nw4rEfEmitterDrawSetting::at(source).unk_b0() != 0 {
-                let mut chord = crate::platform::GuestLocal::new( [0f32; 3]);
+                let mut chord = crate::platform::GuestLocal::new([0f32; 3]);
                 nw4r_ef_particle_get_move_dir(node, chord.as_mut_ptr() as usize);
-                let length = platform::in_frame(0x802A_0A40, || nw4r_math_f_sqrt(nw4r_math_vec3_dot(
-                    chord.as_ptr() as usize,
-                    chord.as_ptr() as usize,
-                )));
+                let length = platform::in_frame(0x802A_0A40, || {
+                    nw4r_math_f_sqrt(nw4r_math_vec3_dot(
+                        chord.as_ptr() as usize,
+                        chord.as_ptr() as usize,
+                    ))
+                });
                 scale = 1.0 + (0.5 * length / factor_y);
             }
 
-            platform::in_frame(0x8029_BAB0, || nw4r_ef_draw_strategy_impl_setup_gp(scene, node, source, ctx as u32, first_quad, 0));
+            platform::in_frame(0x8029_BAB0, || {
+                nw4r_ef_draw_strategy_impl_setup_gp(scene, node, source, ctx as u32, first_quad, 0)
+            });
             first_quad = 0;
 
-            let mut oriented = crate::platform::GuestLocal::new( [0f32; 12]);
-            platform::in_frame(0x802A_0A90, || nw4r_ef_calc_rotate(
-                oriented.as_mut_ptr() as usize,
-                node,
-                Nw4rEfEmitterDrawSetting::at(source).unk_af() as i32,
-            ));
-            let mut rectangle = crate::platform::GuestLocal::new( [0f32; 12]);
+            let mut oriented = crate::platform::GuestLocal::new([0f32; 12]);
+            platform::in_frame(0x802A_0A90, || {
+                nw4r_ef_calc_rotate(
+                    oriented.as_mut_ptr() as usize,
+                    node,
+                    Nw4rEfEmitterDrawSetting::at(source).unk_af() as i32,
+                )
+            });
+            let mut rectangle = crate::platform::GuestLocal::new([0f32; 12]);
             nw4r_ef_calc_local_transform(
                 (phase_x / 100.0) as f64,
                 (phase_y / 100.0) as f64,
@@ -28225,7 +28712,7 @@ pub unsafe fn nw4r_ef_draw_directional_strategy_draw_directional_billboard(scene
                 oriented.as_ptr() as usize,
             );
 
-            let mut vector = crate::platform::GuestLocal::new( [0f32; 3]);
+            let mut vector = crate::platform::GuestLocal::new([0f32; 3]);
             callback_fn(
                 vector.as_mut_ptr() as u32,
                 matrices.as_ptr() as u32,
@@ -28238,14 +28725,16 @@ pub unsafe fn nw4r_ef_draw_directional_strategy_draw_directional_billboard(scene
                 vector.as_ptr() as u32,
             );
 
-            let mut normal = crate::platform::GuestLocal::new( [0f32; 3]);
+            let mut normal = crate::platform::GuestLocal::new([0f32; 3]);
             nw4r_math_vec3_as(normal.as_mut_ptr() as usize, vector.as_ptr() as usize);
-            let mut tangent = crate::platform::GuestLocal::new( [0f32; 3]);
-            let mut binormal = crate::platform::GuestLocal::new( [0f32; 3]);
+            let mut tangent = crate::platform::GuestLocal::new([0f32; 3]);
+            let mut binormal = crate::platform::GuestLocal::new([0f32; 3]);
             // observed 0x802A13DC..0x802A1410: the normal is normalised without a
             // test; the branch is on the length of `(v.y, -v.x, 0)`.
-            platform::in_frame(0x802A_08A0, || nw4r_ef_draw_strategy_impl_normalize(normal.as_ptr() as usize));
-            let mut flat = crate::platform::GuestLocal::new( [0f32; 3]);
+            platform::in_frame(0x802A_08A0, || {
+                nw4r_ef_draw_strategy_impl_normalize(normal.as_ptr() as usize)
+            });
+            let mut flat = crate::platform::GuestLocal::new([0f32; 3]);
             nw4r_math_vec3_ctor_802a0890(
                 flat.as_mut_ptr() as usize,
                 vector[1] as f64,
@@ -28253,22 +28742,32 @@ pub unsafe fn nw4r_ef_draw_directional_strategy_draw_directional_billboard(scene
                 0.0,
             );
             nw4r_math_vec3_as(tangent.as_mut_ptr() as usize, flat.as_ptr() as usize);
-            if platform::in_frame(0x802A_08A0, || nw4r_ef_draw_strategy_impl_normalize(tangent.as_ptr() as usize)) == 0 {
-                platform::in_frame(0x802A_1050, || nw4r_math_vec3_cross(
-                    tangent.as_mut_ptr() as usize,
-                    vector.as_ptr() as usize,
-                    node + Nw4rEfParticle::OFFSET_PREV_AXIS_X,
-                ));
-                if platform::in_frame(0x802A_08A0, || nw4r_ef_draw_strategy_impl_normalize(tangent.as_ptr() as usize)) == 0 {
+            if platform::in_frame(0x802A_08A0, || {
+                nw4r_ef_draw_strategy_impl_normalize(tangent.as_ptr() as usize)
+            }) == 0
+            {
+                platform::in_frame(0x802A_1050, || {
+                    nw4r_math_vec3_cross(
+                        tangent.as_mut_ptr() as usize,
+                        vector.as_ptr() as usize,
+                        node + Nw4rEfParticle::OFFSET_PREV_AXIS_X,
+                    )
+                });
+                if platform::in_frame(0x802A_08A0, || {
+                    nw4r_ef_draw_strategy_impl_normalize(tangent.as_ptr() as usize)
+                }) == 0
+                {
                     nw4r_math_vec3_as(tangent.as_mut_ptr() as usize, BASIS_TABLE);
                 }
-                platform::in_frame(0x802A_1050, || nw4r_math_vec3_cross(
-                    binormal.as_mut_ptr() as usize,
-                    tangent.as_ptr() as usize,
-                    vector.as_ptr() as usize,
-                ));
+                platform::in_frame(0x802A_1050, || {
+                    nw4r_math_vec3_cross(
+                        binormal.as_mut_ptr() as usize,
+                        tangent.as_ptr() as usize,
+                        vector.as_ptr() as usize,
+                    )
+                });
             } else {
-                let mut cross = crate::platform::GuestLocal::new( [0f32; 3]);
+                let mut cross = crate::platform::GuestLocal::new([0f32; 3]);
                 nw4r_math_vec3_ctor_802a0890(
                     cross.as_mut_ptr() as usize,
                     -(vector[0] * vector[2]) as f64,
@@ -28277,18 +28776,25 @@ pub unsafe fn nw4r_ef_draw_directional_strategy_draw_directional_billboard(scene
                 );
                 nw4r_math_vec3_as(binormal.as_mut_ptr() as usize, cross.as_ptr() as usize);
             }
-            platform::in_frame(0x802A_08A0, || nw4r_ef_draw_strategy_impl_normalize(binormal.as_ptr() as usize));
-            nw4r_math_vec3_as(node + Nw4rEfParticle::OFFSET_PREV_AXIS_X, binormal.as_ptr() as usize);
+            platform::in_frame(0x802A_08A0, || {
+                nw4r_ef_draw_strategy_impl_normalize(binormal.as_ptr() as usize)
+            });
+            nw4r_math_vec3_as(
+                node + Nw4rEfParticle::OFFSET_PREV_AXIS_X,
+                binormal.as_ptr() as usize,
+            );
 
-            let mut point = crate::platform::GuestLocal::new( [0f32; 3]);
+            let mut point = crate::platform::GuestLocal::new([0f32; 3]);
             nw4r_math_vec3_ctor();
-            platform::in_frame(0x8029_F5F0, || nw4r_math_vec3_transform(
-                point.as_mut_ptr() as usize,
-                world.as_ptr() as usize,
-                node + Nw4rEfParticle::OFFSET_POSITION_X,
-            ));
+            platform::in_frame(0x8029_F5F0, || {
+                nw4r_math_vec3_transform(
+                    point.as_mut_ptr() as usize,
+                    world.as_ptr() as usize,
+                    node + Nw4rEfParticle::OFFSET_POSITION_X,
+                )
+            });
 
-            let mut local_matrix = crate::platform::GuestLocal::new( [0f32; 12]);
+            let mut local_matrix = crate::platform::GuestLocal::new([0f32; 12]);
             nw4r_math_mtx34_ctor_802a0e00(
                 local_matrix.as_mut_ptr() as usize,
                 &[
@@ -28307,16 +28813,18 @@ pub unsafe fn nw4r_ef_draw_directional_strategy_draw_directional_billboard(scene
                 ],
             );
 
-            let mut result = crate::platform::GuestLocal::new( [0f32; 12]);
-            platform::in_frame(0x802A_0830, || nw4r_math_mtx34_mult(
-                result.as_mut_ptr() as usize,
-                local_matrix.as_ptr() as usize,
-                rectangle.as_ptr() as usize,
-            ));
+            let mut result = crate::platform::GuestLocal::new([0f32; 12]);
+            platform::in_frame(0x802A_0830, || {
+                nw4r_math_mtx34_mult(
+                    result.as_mut_ptr() as usize,
+                    local_matrix.as_ptr() as usize,
+                    rectangle.as_ptr() as usize,
+                )
+            });
 
-            let mut corner = crate::platform::GuestLocal::new( [0f32; 3]);
-            let mut edge_a = crate::platform::GuestLocal::new( [0f32; 3]);
-            let mut edge_b = crate::platform::GuestLocal::new( [0f32; 3]);
+            let mut corner = crate::platform::GuestLocal::new([0f32; 3]);
+            let mut edge_a = crate::platform::GuestLocal::new([0f32; 3]);
+            let mut edge_b = crate::platform::GuestLocal::new([0f32; 3]);
             nw4r_math_vec3_ctor_802a0890(
                 corner.as_mut_ptr() as usize,
                 result[3] as f64,
@@ -28335,16 +28843,18 @@ pub unsafe fn nw4r_ef_draw_directional_strategy_draw_directional_billboard(scene
                 (result[4] - result[5]) as f64,
                 (result[8] - result[9]) as f64,
             );
-            platform::in_frame(0x8029_F640, || nw4r_ef_draw_quad_8029f640(
-                corner.as_ptr() as usize,
-                edge_a.as_ptr() as u32,
-                edge_b.as_ptr() as usize,
-                draw_flag,
-            ));
+            platform::in_frame(0x8029_F640, || {
+                nw4r_ef_draw_quad_8029f640(
+                    corner.as_ptr() as usize,
+                    edge_a.as_ptr() as u32,
+                    edge_b.as_ptr() as usize,
+                    draw_flag,
+                )
+            });
 
             if read_i8_f32(source + Nw4rEfEmitterDrawSetting::OFFSET_UNK_AA + 0x3) == 1.0 {
-                let mut upper_a = crate::platform::GuestLocal::new( [0f32; 3]);
-                let mut upper_b = crate::platform::GuestLocal::new( [0f32; 3]);
+                let mut upper_a = crate::platform::GuestLocal::new([0f32; 3]);
+                let mut upper_b = crate::platform::GuestLocal::new([0f32; 3]);
                 nw4r_math_vec3_ctor_802a0890(
                     upper_a.as_mut_ptr() as usize,
                     (result[1] + result[2]) as f64,
@@ -28357,12 +28867,14 @@ pub unsafe fn nw4r_ef_draw_directional_strategy_draw_directional_billboard(scene
                     (result[5] - result[6]) as f64,
                     (result[9] - result[10]) as f64,
                 );
-                platform::in_frame(0x8029_F640, || nw4r_ef_draw_quad_8029f640(
-                    corner.as_ptr() as usize,
-                    upper_a.as_ptr() as u32,
-                    upper_b.as_ptr() as usize,
-                    draw_flag,
-                ));
+                platform::in_frame(0x8029_F640, || {
+                    nw4r_ef_draw_quad_8029f640(
+                        corner.as_ptr() as usize,
+                        upper_a.as_ptr() as u32,
+                        upper_b.as_ptr() as usize,
+                        draw_flag,
+                    )
+                });
             }
         }
 
@@ -28889,7 +29401,13 @@ unsafe fn band_key_blend(mode: u8, t: f32, from: f32, to: f32) -> f32 {
 /// and the frame resolver is shared with the byte sampler, but the role of the
 /// per-entry mode byte is still inferred. All four arms of the two mode bytes
 /// are read from the listing.
-pub unsafe fn nw4r_ef_anim_curve_execute_rotate(desc: usize, out: usize, index: u32, salt: u32, frames: u32) {
+pub unsafe fn nw4r_ef_anim_curve_execute_rotate(
+    desc: usize,
+    out: usize,
+    index: u32,
+    salt: u32,
+    frames: u32,
+) {
     // observed: sdata2 0x8042EBE8 = 0.0f, 0x8042EC04 = FLT_EPSILON,
     // 0x8042EC0C = 3.0f, 0x8042EC10 = 2.0f, 0x8042EC14 = 1.5f,
     // 0x8042EC18 = -2.0f.
@@ -28907,15 +29425,18 @@ pub unsafe fn nw4r_ef_anim_curve_execute_rotate(desc: usize, out: usize, index: 
     let (frame, cell, position) = track_frame_position(desc, index, frames);
     let frame = frame & 0xffff;
     let base_offset = (Nw4rEfAnimCurveHeader::at(desc).key_table_size() as u32) as usize;
-    let wrap = desc + Nw4rEfAnimCurveHeader::OFFSET_KEY_COUNT + (Nw4rEfAnimCurveHeader::at(desc).unk_10() as u32) as usize + base_offset;
+    let wrap = desc
+        + Nw4rEfAnimCurveHeader::OFFSET_KEY_COUNT
+        + (Nw4rEfAnimCurveHeader::at(desc).unk_10() as u32) as usize
+        + base_offset;
     let times = desc + Nw4rEfAnimCurveHeader::OFFSET_UNK_24;
     let entry_stride = stride * 4 + 0x0c;
     let ramp_stride = stride * 8 + 4;
-    let last = Nw4rEfAnimCurveHeader::at(desc).key_count().wrapping_sub(1) as i32;
+    let last = Nw4rEfAnimCurveHeader::at(desc).key_count() as i32 - 1;
     // observed: the key time of index `key` lives at `times + key * entry_stride`.
     let at = |key: i32| times.wrapping_add((key as usize).wrapping_mul(entry_stride));
 
-    let mut mid = last >> 1;
+    let mut mid = last / 2;
     let mut low = 0i32;
     let mut exact = ((frame as f32) - position).abs() < epsilon;
     let mut lower_time = platform::read_u16(times) as u32;
@@ -28990,10 +29511,16 @@ pub unsafe fn nw4r_ef_anim_curve_execute_rotate(desc: usize, out: usize, index: 
             let mut seed = key_hash(salt, track_salt, cell, key);
             let mut ramp;
             if mode & 2 == 0 {
-                ramp = desc + Nw4rEfAnimCurveHeader::OFFSET_KEY_COUNT + key as usize * ramp_stride + base_offset;
+                ramp = desc
+                    + Nw4rEfAnimCurveHeader::OFFSET_KEY_COUNT
+                    + key as usize * ramp_stride
+                    + base_offset;
             } else {
                 let limit = platform::read_u16(wrap) as u32;
-                ramp = wrap.wrapping_add(ramp_stride.wrapping_mul((seed >> 16).checked_rem(limit).unwrap_or(seed >> 16) as usize));
+                ramp =
+                    wrap.wrapping_add(ramp_stride.wrapping_mul(
+                        (seed >> 16).checked_rem(limit).unwrap_or(seed >> 16) as usize,
+                    ));
                 // observed: the wrapped arm advances the seed before the record.
                 seed = seed.wrapping_mul(0x0003_43fd).wrapping_add(0x0026_9ec3);
             }
@@ -29082,10 +29609,16 @@ pub unsafe fn nw4r_ef_anim_curve_execute_rotate(desc: usize, out: usize, index: 
         let mut seed = key_hash(salt, track_salt, cell_a, key);
         let mut ramp;
         if mode_first & 2 == 0 {
-            ramp = desc + Nw4rEfAnimCurveHeader::OFFSET_KEY_COUNT + key as usize * ramp_stride + base_offset;
+            ramp = desc
+                + Nw4rEfAnimCurveHeader::OFFSET_KEY_COUNT
+                + key as usize * ramp_stride
+                + base_offset;
         } else {
             let limit = platform::read_u16(wrap) as u32;
-            ramp = wrap.wrapping_add(ramp_stride.wrapping_mul((seed >> 16).checked_rem(limit).unwrap_or(seed >> 16) as usize));
+            ramp = wrap.wrapping_add(
+                ramp_stride
+                    .wrapping_mul((seed >> 16).checked_rem(limit).unwrap_or(seed >> 16) as usize),
+            );
             seed = seed.wrapping_mul(0x0003_43fd).wrapping_add(0x0026_9ec3);
         }
         let mut pair = ramp + 4;
@@ -29129,10 +29662,16 @@ pub unsafe fn nw4r_ef_anim_curve_execute_rotate(desc: usize, out: usize, index: 
         let mut seed = key_hash(salt, track_salt, cell_b, key);
         let mut ramp;
         if mode_second & 2 == 0 {
-            ramp = desc + Nw4rEfAnimCurveHeader::OFFSET_KEY_COUNT + key as usize * ramp_stride + base_offset;
+            ramp = desc
+                + Nw4rEfAnimCurveHeader::OFFSET_KEY_COUNT
+                + key as usize * ramp_stride
+                + base_offset;
         } else {
             let limit = platform::read_u16(wrap) as u32;
-            ramp = wrap.wrapping_add(ramp_stride.wrapping_mul((seed >> 16).checked_rem(limit).unwrap_or(seed >> 16) as usize));
+            ramp = wrap.wrapping_add(
+                ramp_stride
+                    .wrapping_mul((seed >> 16).checked_rem(limit).unwrap_or(seed >> 16) as usize),
+            );
             seed = seed.wrapping_mul(0x0003_43fd).wrapping_add(0x0026_9ec3);
         }
         let mut pair = ramp + 4;
@@ -29151,12 +29690,8 @@ pub unsafe fn nw4r_ef_anim_curve_execute_rotate(desc: usize, out: usize, index: 
                 if negate {
                     sampled = -sampled;
                 }
-                let blended = band_key_blend(
-                    platform::read_u8(modes),
-                    t,
-                    read_f32(values_first),
-                    sampled,
-                );
+                let blended =
+                    band_key_blend(platform::read_u8(modes), t, read_f32(values_first), sampled);
                 write_f32(dest, blended);
                 values_first += 4;
             }
@@ -29177,33 +29712,53 @@ pub unsafe fn nw4r_ef_anim_curve_execute_rotate(desc: usize, out: usize, index: 
     let mut seed_first = key_hash(salt, track_salt, cell_a, key_first);
     let mut ramp_first;
     if mode_first & 2 == 0 {
-        ramp_first = desc + Nw4rEfAnimCurveHeader::OFFSET_KEY_COUNT + key_first as usize * ramp_stride + base_offset;
+        ramp_first = desc
+            + Nw4rEfAnimCurveHeader::OFFSET_KEY_COUNT
+            + key_first as usize * ramp_stride
+            + base_offset;
     } else {
         ramp_first =
             // `divwu` by a zero limit leaves the dividend as the remainder.
             wrap.wrapping_add(ramp_stride.wrapping_mul((seed_first >> 16).checked_rem(limit).unwrap_or(seed_first >> 16) as usize));
-        seed_first = seed_first.wrapping_mul(0x0003_43fd).wrapping_add(0x0026_9ec3);
+        seed_first = seed_first
+            .wrapping_mul(0x0003_43fd)
+            .wrapping_add(0x0026_9ec3);
     }
     let mut seed_second = key_hash(salt, track_salt, cell_b, key_second);
     let mut ramp_second;
     if mode_second & 2 == 0 {
-        ramp_second = desc + Nw4rEfAnimCurveHeader::OFFSET_KEY_COUNT + key_second as usize * ramp_stride + base_offset;
+        ramp_second = desc
+            + Nw4rEfAnimCurveHeader::OFFSET_KEY_COUNT
+            + key_second as usize * ramp_stride
+            + base_offset;
     } else {
-        ramp_second =
-            wrap.wrapping_add(ramp_stride.wrapping_mul((seed_second >> 16).checked_rem(limit).unwrap_or(seed_second >> 16) as usize));
-        seed_second = seed_second.wrapping_mul(0x0003_43fd).wrapping_add(0x0026_9ec3);
+        ramp_second = wrap.wrapping_add(
+            ramp_stride.wrapping_mul(
+                (seed_second >> 16)
+                    .checked_rem(limit)
+                    .unwrap_or(seed_second >> 16) as usize,
+            ),
+        );
+        seed_second = seed_second
+            .wrapping_mul(0x0003_43fd)
+            .wrapping_add(0x0026_9ec3);
     }
     let mut pair_first = ramp_first + 4;
     let mut pair_second = ramp_second + 4;
     let dither_first = RecNw4rEfAnimCurveExecuteRotatePairFirst::at(pair_first).unk_0(stride) != 0;
-    let dither_second = RecNw4rEfAnimCurveExecuteRotatePairSecond::at(pair_second).unk_0(stride) != 0;
+    let dither_second =
+        RecNw4rEfAnimCurveExecuteRotatePairSecond::at(pair_second).unk_0(stride) != 0;
     let mut state_first = seed_first;
     if dither_first {
-        state_first = seed_first.wrapping_mul(0x0003_43fd).wrapping_add(0x0026_9ec3);
+        state_first = seed_first
+            .wrapping_mul(0x0003_43fd)
+            .wrapping_add(0x0026_9ec3);
     }
     let mut state_second = seed_second;
     if dither_second {
-        state_second = seed_second.wrapping_mul(0x0003_43fd).wrapping_add(0x0026_9ec3);
+        state_second = seed_second
+            .wrapping_mul(0x0003_43fd)
+            .wrapping_add(0x0026_9ec3);
     }
     let negate_first = dither_first && (seed_first & 0x1_0000) == 0;
     let negate_second = dither_second && (seed_second & 0x1_0000) == 0;
@@ -29223,12 +29778,8 @@ pub unsafe fn nw4r_ef_anim_curve_execute_rotate(desc: usize, out: usize, index: 
             if negate_second {
                 sampled_second = -sampled_second;
             }
-            let blended = band_key_blend(
-                platform::read_u8(modes),
-                t,
-                sampled_first,
-                sampled_second,
-            );
+            let blended =
+                band_key_blend(platform::read_u8(modes), t, sampled_first, sampled_second);
             write_f32(dest, blended);
         }
         modes += 1;
@@ -29786,7 +30337,13 @@ pub unsafe fn nw4r_ef_anim_curve_execute_u8(desc: usize, out: usize, index: u32,
 /// export and was checked against the raw stream (the `8 * channels` ramp
 /// stride, the missing dither byte and the per-selected-channel LCG step); the
 /// `0xAB` tag is `unknown:` in meaning, only its dispatch is reproduced.
-pub unsafe fn nw4r_ef_anim_curve_execute_f32(desc: usize, out: usize, index: u32, salt: u32, frames: u32) {
+pub unsafe fn nw4r_ef_anim_curve_execute_f32(
+    desc: usize,
+    out: usize,
+    index: u32,
+    salt: u32,
+    frames: u32,
+) {
     let nw4r_ef_anim_baked_execute_f32 =
         crate::platform::guest_fn!(0x8028_DFC0usize, fn(usize, usize, u32, u32));
     // observed: sdata2 0x8042EC04 = FLT_EPSILON.
@@ -29813,15 +30370,18 @@ pub unsafe fn nw4r_ef_anim_curve_execute_f32(desc: usize, out: usize, index: u32
     let track_salt = Nw4rEfAnimCurveHeader::at(desc).random_seed() as u32;
     let flags = Nw4rEfAnimCurveHeader::at(desc).flags();
     let base_offset = (Nw4rEfAnimCurveHeader::at(desc).key_table_size() as u32) as usize;
-    let wrap = desc + Nw4rEfAnimCurveHeader::OFFSET_KEY_COUNT + (Nw4rEfAnimCurveHeader::at(desc).unk_10() as u32) as usize + base_offset;
+    let wrap = desc
+        + Nw4rEfAnimCurveHeader::OFFSET_KEY_COUNT
+        + (Nw4rEfAnimCurveHeader::at(desc).unk_10() as u32) as usize
+        + base_offset;
     let times = desc + Nw4rEfAnimCurveHeader::OFFSET_UNK_24;
     let entry_stride = stride * 4 + 0x0c;
     // observed: `rlwinm r0,r9,3,0,28` -> eight bytes per channel, no `+4`.
     let ramp_stride = stride * 8;
-    let last = Nw4rEfAnimCurveHeader::at(desc).key_count().wrapping_sub(1) as i32;
+    let last = Nw4rEfAnimCurveHeader::at(desc).key_count() as i32 - 1;
     let at = |key: i32| times.wrapping_add((key as usize).wrapping_mul(entry_stride));
 
-    let mut mid = last >> 1;
+    let mut mid = last / 2;
     let mut low = 0i32;
     let mut exact = ((frame as f32) - position).abs() < epsilon;
     let mut lower_time = platform::read_u16(times) as u32;
@@ -30028,12 +30588,8 @@ pub unsafe fn nw4r_ef_anim_curve_execute_f32(desc: usize, out: usize, index: u32
                 let delta = RecNw4rEfAnimCurveExecuteF32Pair::at(pair).unk_4();
                 pair += 8;
                 let sampled = value + delta * ((state >> 16) as f32);
-                let blended = band_key_blend(
-                    platform::read_u8(modes),
-                    t,
-                    read_f32(first_values),
-                    sampled,
-                );
+                let blended =
+                    band_key_blend(platform::read_u8(modes), t, read_f32(first_values), sampled);
                 write_f32(dest, blended);
                 first_values += 4;
                 if flags & 4 == 0 {
@@ -30090,12 +30646,8 @@ pub unsafe fn nw4r_ef_anim_curve_execute_f32(desc: usize, out: usize, index: u32
                     .wrapping_mul(0x0003_43fd)
                     .wrapping_add(0x0026_9ec3);
             }
-            let blended = band_key_blend(
-                platform::read_u8(modes),
-                t,
-                sampled_first,
-                sampled_second,
-            );
+            let blended =
+                band_key_blend(platform::read_u8(modes), t, sampled_first, sampled_second);
             write_f32(dest, blended);
         }
         modes += 1;
@@ -30219,14 +30771,12 @@ pub unsafe fn nw4r_ef_mtx_get_scale(src: usize, out: usize) {
     // seed with itself and `ps_nmsub f6,f1,f3,f5`, i.e. `2a - inv*a*a` (fused;
     // f1 is still the `0x80237BA0` result): one Newton step for `1/inv`.
     let length_of = |inv: f32, _length2: f32| {
-        let estimate = 1.0f32 / inv;
+        let estimate = (1.0 / inv as f64) as f32;
         let square = platform::fmuls(estimate as f64, estimate as f64) as f64;
         platform::fnmsubs(inv as f64, square, (estimate + estimate) as f64)
     };
 
     let col0 = column(0x00);
-    let col1 = column(0x04);
-    let col2 = column(0x08);
     let length0 = squared(col0);
 
     // observed: `fcmpo` + `bc 4,1`, i.e. the degenerate arm runs when the
@@ -30235,27 +30785,26 @@ pub unsafe fn nw4r_ef_mtx_get_scale(src: usize, out: usize) {
         // observed: `stfs 0(r28)` with the 0.0 constant, before any column-1
         // work; this arm never reaches the handedness test at 0x80295E80.
         Nw4rMathVEC3::at(out).set_unk_0(zero);
+        let col1 = column(4);
         let length1 = squared(col1);
         if !(epsilon < length1) {
             Nw4rMathVEC3::at(out).set_unk_4(zero);
-            let mut raw = crate::platform::GuestLocal::new( col2);
+            let mut raw = crate::platform::GuestLocal::at_frame(0x14, column(8));
             Nw4rMathVEC3::at(out).set_unk_8(vec3_length(raw.as_mut_ptr() as u32));
         } else {
             let inv1 = rsqrt(length1);
+            let col2 = column(8);
             Nw4rMathVEC3::at(out).set_unk_4(length_of(inv1, length1));
             let n1 = scale(col1, inv1);
-            let residual = subtract(col2, n1, dot(n1, col2));
-            let length2 = squared(residual);
-            Nw4rMathVEC3::at(out).set_unk_8(if !(epsilon < length2) {
-                    zero
-                } else {
-                    length2 * rsqrt(length2)
-                });
+            let residual =
+                crate::platform::GuestLocal::at_frame(0x14, subtract(col2, n1, dot(n1, col2)));
+            Nw4rMathVEC3::at(out).set_unk_8(vec3_length(residual.as_ptr() as u32));
         }
         return;
     }
 
     let inv0 = rsqrt(length0);
+    let col1 = column(4);
     Nw4rMathVEC3::at(out).set_unk_0(length_of(inv0, length0));
     let n0 = scale(col0, inv0);
 
@@ -30265,34 +30814,37 @@ pub unsafe fn nw4r_ef_mtx_get_scale(src: usize, out: usize) {
         // observed: `stfs 4(r28)` with 0.0, then the column-2 residual against
         // n0 only (n1 does not exist), then an early return.
         Nw4rMathVEC3::at(out).set_unk_4(zero);
+        let col2 = column(8);
         let projected = subtract(col2, n0, dot(n0, col2));
         let length2 = squared(projected);
         Nw4rMathVEC3::at(out).set_unk_8(if !(epsilon < length2) {
-                zero
-            } else {
-                length2 * rsqrt(length2)
-            });
+            zero
+        } else {
+            length2 * rsqrt(length2)
+        });
         return;
     }
 
     let inv1 = rsqrt(length1);
     Nw4rMathVEC3::at(out).set_unk_4(length_of(inv1, length1));
-    let n1 = crate::platform::GuestLocal::new( scale(residual1, inv1));
+    let n1 = crate::platform::GuestLocal::at_frame(0x20, scale(residual1, inv1));
+    let col2 = column(8);
     // observed: the second projection is applied to the raw column and the
     // residual is then re-projected against n0 at 0x80295E04, which removes the
     // drift the first projection leaves behind.
     let projected = subtract(col2, *n1, dot(*n1, col2));
-    let residual2 = crate::platform::GuestLocal::new( subtract(projected, n0, dot(n0, projected)));
+    let residual2 =
+        crate::platform::GuestLocal::at_frame(0x14, subtract(projected, n0, dot(n0, projected)));
     let length2 = squared(*residual2);
-    Nw4rMathVEC3::at(out).set_unk_8(if !(epsilon < length2) {
-            zero
-        } else {
-            length2 * rsqrt(length2)
-        });
+    if !(epsilon < length2) {
+        Nw4rMathVEC3::at(out).set_unk_8(zero);
+        return;
+    }
+    Nw4rMathVEC3::at(out).set_unk_8(length2 * rsqrt(length2));
 
     // observed: `addi r3,r1,32; addi r4,r1,20; addi r5,r1,8; bl 0x801c1530`,
     // then the dot of n0 with that cross and `bc 4,0` on cr0 LT.
-    let mut cross = crate::platform::GuestLocal::new( [0.0f32; 3]);
+    let mut cross = crate::platform::GuestLocal::at_frame_unwritten(8, [0.0f32; 3]);
     cross_fn(
         n1.as_ptr() as u32,
         residual2.as_ptr() as u32,
@@ -31301,7 +31853,11 @@ pub unsafe fn nw4r_ef_emitter_form_cube_emission(
 /// and from the sibling [`nw4r_ef_draw_directional_strategy_draw_directional_billboard`]; the field names come from the existing
 /// wave-98/119/120 transcriptions. All 54 `psq_l`/`psq_st` operands in the body
 /// carry `I = 0` (GQR0, i.e. plain float).
-pub unsafe fn nw4r_ef_draw_directional_strategy_draw_directional(scene: usize, context: usize, descriptor: usize) {
+pub unsafe fn nw4r_ef_draw_directional_strategy_draw_directional(
+    scene: usize,
+    context: usize,
+    descriptor: usize,
+) {
     // observed 0x8029F984..0x8029FA2C: this block is the inlined body of
     // 0x802A16D0 - `0x8029B340` with `*(descriptor+0x24)+0x9C`, then the fixed
     // GX state sequence ending in `0x801C9A60(0)`.
@@ -31310,7 +31866,7 @@ pub unsafe fn nw4r_ef_draw_directional_strategy_draw_directional(scene: usize, c
     let source = Nw4rEfParticleManager::at(descriptor).resource() as usize;
 
     // observed 0x8029FA30..0x8029FA98: 12 word copies from `context`.
-    let mut matrix = crate::platform::GuestLocal::new( [0f32; 12]);
+    let mut matrix = crate::platform::GuestLocal::at_frame(0x238, [0f32; 12]);
     let mut index = 0;
     while index < 12 {
         matrix[index] = Nw4rEfDrawInfo::at(context).unk_0_x4(index);
@@ -31322,23 +31878,20 @@ pub unsafe fn nw4r_ef_draw_directional_strategy_draw_directional(scene: usize, c
     let epsilon = read_f32(F32_1_1921ENEG_7_AT_8042EF7C);
     let bias = Nw4rEfDrawInfo::at(context).unk_88();
     if bias != 0.0 {
-        let mut projection = crate::platform::GuestLocal::new( [0u32; 7]);
+        let mut projection = crate::platform::GuestLocal::new([0u32; 7]);
         call1(FN_801C9900, projection.as_mut_ptr() as u32);
         let mode = f32::from_bits(projection[0]) as i32;
         if mode == 1 {
             matrix[11] += bias;
         } else if mode == 0 {
-            let mut direction = crate::platform::GuestLocal::new( [0f32; 3]);
+            let mut direction = crate::platform::GuestLocal::new([0f32; 3]);
             call3(
                 FN_801C1160,
                 context as u32,
                 (context + Nw4rEfDrawInfo::OFFSET_UNK_8C) as u32,
                 direction.as_mut_ptr() as u32,
             );
-            if nw4r_ef_normalize(
-                direction.as_mut_ptr() as usize,
-                direction.as_ptr() as usize,
-            ) != 0
+            if nw4r_ef_normalize(direction.as_mut_ptr() as usize, direction.as_ptr() as usize) != 0
             {
                 // observed 0x8029FB04..0x8029FB88: `fcmpu` + `cror 2,1,2` +
                 // `bc 4,2` selects the subtract arm for `direction[2] < 0.0`
@@ -31355,14 +31908,22 @@ pub unsafe fn nw4r_ef_draw_directional_strategy_draw_directional(scene: usize, c
     }
 
     // observed 0x8029FBB4..0x8029FBC0: expand the effect record (0xB8 bytes).
-    let mut record = crate::platform::GuestLocal::new( [0u32; 0x2e]);
+    let mut record = crate::platform::GuestLocal::at_frame_unwritten(0x268, [0u32; 0x2e]);
     let record_base = record.as_mut_ptr() as usize;
-    platform::in_frame(0x8029_CFC0, || nw4r_ef_draw_strategy_impl_ahead_context_ctor(record_base, matrix.as_ptr() as u32, descriptor));
+    call3(
+        0x8029_CFC0,
+        record_base as u32,
+        matrix.as_ptr() as u32,
+        descriptor as u32,
+    );
 
     // observed 0x8029FBC4..0x8029FBE0: slot +0x18 is called as a factory and
     // its result is the per-node draw callback.
     let vtable = Nw4rEfDrawDirectionalStrategy::at(scene).unk_0() as usize;
-    let drawer_factory = crate::platform::guest_fn!(Nw4rEfDrawDirectionalStrategyUnk0::at(vtable).unk_18() as usize, fn(u32, u32) -> usize);
+    let drawer_factory = crate::platform::guest_fn!(
+        Nw4rEfDrawDirectionalStrategyUnk0::at(vtable).unk_18() as usize,
+        fn(u32, u32) -> usize
+    );
     let drawer_pointer = drawer_factory(scene as u32, descriptor as u32);
     let drawer = crate::platform::guest_fn!(drawer_pointer, fn(u32, u32, u32) -> u32);
     let quad_flags = (Nw4rEfDrawDirectionalStrategy::at(scene).unk_d0() != 0) as u32;
@@ -31373,7 +31934,7 @@ pub unsafe fn nw4r_ef_draw_directional_strategy_draw_directional(scene: usize, c
     let basis_y: [f32; 3];
     let mut basis_z: [f32; 3];
     if Nw4rEfParticleManagerUnk24::at(source).unk_14a() == 7 {
-        let mut concatenated = crate::platform::GuestLocal::new( [0f32; 12]);
+        let mut concatenated = crate::platform::GuestLocal::new([0f32; 12]);
         call3(
             FN_801C0540,
             matrix.as_ptr() as u32,
@@ -31394,7 +31955,7 @@ pub unsafe fn nw4r_ef_draw_directional_strategy_draw_directional(scene: usize, c
             Nw4rEfDrawStrategyImplAheadContext::at(record_base).unk_90(),
         ];
     } else {
-        let mut concatenated = crate::platform::GuestLocal::new( [0f32; 12]);
+        let mut concatenated = crate::platform::GuestLocal::new([0f32; 12]);
         call3(
             FN_801C0540,
             matrix.as_ptr() as u32,
@@ -31405,11 +31966,12 @@ pub unsafe fn nw4r_ef_draw_directional_strategy_draw_directional(scene: usize, c
         // observed 0x8029FCCC..0x8029FCE4: the parent matrix from
         // `0x80289070(*(descriptor+0x20))`, then concatenated with the record
         // inverse in place (`record+0x68`), and the columns read from it.
-        let mut parent = crate::platform::GuestLocal::new( [0f32; 12]);
-        platform::in_frame(0x8028_9070, || nw4r_ef_emitter_calc_global_mtx(
-            Nw4rEfParticleManager::at(descriptor).emitter() as usize,
-            parent.as_mut_ptr() as usize,
-        ));
+        let mut parent = crate::platform::GuestLocal::at_frame_unwritten(0x1a8, [0f32; 12]);
+        call2(
+            FN_80289070,
+            Nw4rEfParticleManager::at(descriptor).emitter(),
+            parent.as_mut_ptr() as u32,
+        );
         call3(
             FN_801C0540,
             (record_base + Nw4rEfDrawStrategyImplAheadContext::OFFSET_UNK_68) as u32,
@@ -31456,8 +32018,14 @@ pub unsafe fn nw4r_ef_draw_directional_strategy_draw_directional(scene: usize, c
     // at the factory boundary is unknown (`// inferred:` the sibling
     // `nw4r_ef_draw_directional_strategy_draw_directional_billboard` treats the slots as factories), so only the two integer
     // arguments are reproduced here.
-    let first_factory = crate::platform::guest_fn!(Nw4rEfDrawDirectionalStrategyUnk0::at(vtable).unk_10() as usize, fn(u32, u32) -> usize);
-    let next_factory = crate::platform::guest_fn!(Nw4rEfDrawDirectionalStrategyUnk0::at(vtable).unk_14() as usize, fn(u32, u32) -> usize);
+    let first_factory = crate::platform::guest_fn!(
+        Nw4rEfDrawDirectionalStrategyUnk0::at(vtable).unk_10() as usize,
+        fn(u32, u32) -> usize
+    );
+    let next_factory = crate::platform::guest_fn!(
+        Nw4rEfDrawDirectionalStrategyUnk0::at(vtable).unk_14() as usize,
+        fn(u32, u32) -> usize
+    );
     let mask = Nw4rEfParticleManagerUnk24::at(source).unk_9c() as u32 & 0x800;
     let first_pointer = first_factory(scene as u32, mask);
     let next_pointer = next_factory(scene as u32, mask);
@@ -31481,7 +32049,9 @@ pub unsafe fn nw4r_ef_draw_directional_strategy_draw_directional(scene: usize, c
         // observed 0x8029FEA0..0x8029FEF4: the second factor is selected from
         // the `0x6000` mask of `*(object+0x24)+0x9C`.
         let attribute = Nw4rEfParticleManager::at(object).resource() as usize;
-        let selector = RecNw4rEfDrawDirectionalStrategyDrawDirectionalAttribute::at(attribute).unk_9c() & 0x6000;
+        let selector = RecNw4rEfDrawDirectionalStrategyDrawDirectionalAttribute::at(attribute)
+            .unk_9c()
+            & 0x6000;
         let product = if selector == 0x4000 {
             Nw4rEfParticle::at(node).size_y() * Nw4rEfParticle::at(node).scale_x()
         } else if selector < 0x4000 {
@@ -31522,27 +32092,29 @@ pub unsafe fn nw4r_ef_draw_directional_strategy_draw_directional(scene: usize, c
 
         // observed 0x8029FF94..0x8029FFAC: `(scene, node, source+0x9C, context,
         // first, 0)`; `first` is cleared after the call.
-        platform::in_frame(0x8029_BAB0, || nw4r_ef_draw_strategy_impl_setup_gp(
-            scene,
-            node,
-            source + Nw4rEfParticleManagerUnk24::OFFSET_UNK_9C,
-            context as u32,
-            first_flag,
-            0,
-        ));
+        platform::in_frame(0x8029_BAB0, || {
+            nw4r_ef_draw_strategy_impl_setup_gp(
+                scene,
+                node,
+                source + Nw4rEfParticleManagerUnk24::OFFSET_UNK_9C,
+                context as u32,
+                first_flag,
+                0,
+            )
+        });
         first_flag = 0;
 
         // observed 0x8029FFB0..0x802A02A0: the phase advance and the four-arm
         // Euler matrix, which is the inlined body of 0x802A0A90.
         let axis = Nw4rEfParticleManagerUnk24::at(source).unk_14b() as i32;
-        let mut rotation = crate::platform::GuestLocal::new( [0f32; 12]);
+        let mut rotation = crate::platform::GuestLocal::new([0f32; 12]);
         nw4r_ef_calc_rotate(rotation.as_mut_ptr() as usize, node, axis);
 
         // observed 0x802A02A0..0x802A0438: the side matrix, two arms selected
         // by `source+0x14D`. The `0` arm composes `phase + matrix * (scale,
         // phase)` with the `f21` scale on the y slot; the `1` arm scales the
         // y slot by `scale * phase` and folds `phase_y` into `[11]`.
-        let mut side = crate::platform::GuestLocal::new( [0f32; 12]);
+        let mut side = crate::platform::GuestLocal::new([0f32; 12]);
         if Nw4rEfParticleManagerUnk24::at(source).unk_14d() == 0 {
             let px = scale_x * phase_x;
             let py = scale_y * ((phase_y + scale) - 1.0);
@@ -31580,14 +32152,14 @@ pub unsafe fn nw4r_ef_draw_directional_strategy_draw_directional(scene: usize, c
         // three-float reference; the first cross uses the node basis, the
         // second uses the reference. A degenerate first cross falls back to
         // the normalised `z` column (`0xB0`), not to the raw `y` column.
-        let mut reference = crate::platform::GuestLocal::new( [0f32; 3]);
+        let mut reference = crate::platform::GuestLocal::new([0f32; 3]);
         drawer(
             reference.as_mut_ptr() as u32,
             record_base as u32,
             node as u32,
         );
 
-        let mut axis0 = crate::platform::GuestLocal::new( [0f32; 3]);
+        let mut axis0 = crate::platform::GuestLocal::new([0f32; 3]);
         call3(
             FN_801C1530,
             (node + Nw4rEfParticle::OFFSET_PREV_AXIS_X) as u32,
@@ -31597,16 +32169,12 @@ pub unsafe fn nw4r_ef_draw_directional_strategy_draw_directional(scene: usize, c
         let squared_axis = square_length(&axis0);
         if epsilon <= squared_axis {
             let inverse = rsqrt(squared_axis);
-            *axis0 = [
-                axis0[0] * inverse,
-                axis0[1] * inverse,
-                axis0[2] * inverse,
-            ];
+            *axis0 = [axis0[0] * inverse, axis0[1] * inverse, axis0[2] * inverse];
         } else {
             *axis0 = basis_z;
         }
 
-        let mut axis2 = crate::platform::GuestLocal::new( [0f32; 3]);
+        let mut axis2 = crate::platform::GuestLocal::new([0f32; 3]);
         call3(
             FN_801C1530,
             reference.as_ptr() as u32,
@@ -31619,7 +32187,7 @@ pub unsafe fn nw4r_ef_draw_directional_strategy_draw_directional(scene: usize, c
 
         // observed 0x802A04FC..0x802A0570: the local matrix rows are
         // `(axis2, reference, axis0, node+0xAC..+0xB4)`.
-        let mut local = crate::platform::GuestLocal::new( [0f32; 12]);
+        let mut local = crate::platform::GuestLocal::new([0f32; 12]);
         local[0] = axis2[0];
         local[1] = reference[0];
         local[2] = axis0[0];
@@ -31633,17 +32201,21 @@ pub unsafe fn nw4r_ef_draw_directional_strategy_draw_directional(scene: usize, c
         local[10] = axis0[2];
         local[11] = Nw4rEfParticle::at(node).position_z();
 
-        let mut drawn = crate::platform::GuestLocal::new( [0f32; 12]);
+        let mut drawn = crate::platform::GuestLocal::new([0f32; 12]);
         call3(
             FN_801C0540,
             local.as_ptr() as u32,
             side.as_ptr() as u32,
             drawn.as_mut_ptr() as u32,
         );
-        platform::in_frame(0x8029_F4A0, || nw4r_ef_draw_quad(drawn.as_ptr() as usize, 0x802F_CC30, quad_flags));
+        platform::in_frame(0x8029_F4A0, || {
+            nw4r_ef_draw_quad(drawn.as_ptr() as usize, 0x802F_CC30, quad_flags)
+        });
         if Nw4rEfParticleManagerUnk24::at(source).unk_ad() == 1 {
             // observed 0x802A0588..0x802A05A0: the second, mirrored quad.
-            platform::in_frame(0x8029_F4A0, || nw4r_ef_draw_quad(drawn.as_ptr() as usize, 0x802F_CC60, quad_flags));
+            platform::in_frame(0x8029_F4A0, || {
+                nw4r_ef_draw_quad(drawn.as_ptr() as usize, 0x802F_CC60, quad_flags)
+            });
         }
 
         node = next(descriptor as u32, node as u32) as usize;
@@ -31696,14 +32268,25 @@ pub unsafe fn nw4r_ef_draw_directional_strategy_draw_directional(scene: usize, c
 /// medium - the ring, the two seam arms and the direction switch are literal
 /// in `work/dol/main.elf`; the extra 0x28-byte stack records at `r1+0x48` and
 /// `r1+0x20` are write-only spills and are not reproduced.
-pub unsafe fn nw4r_ef_draw_smooth_stripe_strategy_draw_smooth_stripe_tube_b_spline_connect_emitter(scene: usize, ctx: usize, param: u32, mode: u32) {
+pub unsafe fn nw4r_ef_draw_smooth_stripe_strategy_draw_smooth_stripe_tube_b_spline_connect_emitter(
+    scene: usize,
+    ctx: usize,
+    param: u32,
+    mode: u32,
+) {
+    let calc_vertex = crate::platform::guest_fn!(
+        0x802A_6850usize,
+        fn(f32, f32, f32, usize, usize, usize, u32, usize, usize)
+    );
     let descriptor = Nw4rEfDrawSmoothStripeStrategyAheadContextStripe::at(ctx).unk_0() as usize;
-    let source = Nw4rEfDrawSmoothStripeStrategyAheadContextStripeUnk0::at(descriptor).unk_24() as usize;
+    let source =
+        Nw4rEfDrawSmoothStripeStrategyAheadContextStripeUnk0::at(descriptor).unk_24() as usize;
 
     // observed 0x802A90F4..0x802A9168: the draw callback, then the two
     // iterator getters, each called with `(scene, word[0x9C] & 0x800)`.
     let callback = vtable_get1(scene, 0x18, descriptor as u32);
-    let word = Nw4rEfDrawSmoothStripeStrategyAheadContextStripeUnk0Unk24::at(source).unk_9c() as u32;
+    let word =
+        Nw4rEfDrawSmoothStripeStrategyAheadContextStripeUnk0Unk24::at(source).unk_9c() as u32;
     let flag = word & 0x800;
     let first_fn = vtable_get1(scene, 0x10, flag);
     let next_fn = vtable_get1(scene, 0x14, flag);
@@ -31712,30 +32295,45 @@ pub unsafe fn nw4r_ef_draw_smooth_stripe_strategy_draw_smooth_stripe_tube_b_spli
 
     // observed 0x802A916C..0x802A91B4: the two phase bytes are signed and
     // scaled by 0.01 (`0x8042F048`).
-    let phase_x = read_i8_f32(source + Nw4rEfDrawSmoothStripeStrategyAheadContextStripeUnk0Unk24::OFFSET_UNK_145);
-    let phase_y = read_i8_f32(source + Nw4rEfDrawSmoothStripeStrategyAheadContextStripeUnk0Unk24::OFFSET_UNK_146);
+    let phase_x = read_i8_f32(
+        source + Nw4rEfDrawSmoothStripeStrategyAheadContextStripeUnk0Unk24::OFFSET_UNK_145,
+    );
+    let phase_y = read_i8_f32(
+        source + Nw4rEfDrawSmoothStripeStrategyAheadContextStripeUnk0Unk24::OFFSET_UNK_146,
+    );
     let f1 = 0.01 * phase_x;
     let f2 = 0.01 * phase_y;
 
     // observed 0x802A91C0..0x802A91F8: skip list entries whose `+0x0C` is 1.
-    let stride = Nw4rEfDrawSmoothStripeStrategyAheadContextStripeUnk0::at(descriptor).unk_42() as usize;
-    let mut list_node = Nw4rEfDrawSmoothStripeStrategyAheadContextStripeUnk0::at(descriptor).unk_3c() as usize;
-    while list_node != 0 && Nw4rEfDrawSmoothStripeStrategyAheadContextStripeUnk0Unk3c::at(list_node).unk_c() != 1 {
-        list_node = Nw4rEfDrawSmoothStripeStrategyAheadContextStripeUnk0Unk3c::at(list_node).unk_0(stride) as usize;
+    let stride =
+        Nw4rEfDrawSmoothStripeStrategyAheadContextStripeUnk0::at(descriptor).unk_42() as usize;
+    let mut list_node =
+        Nw4rEfDrawSmoothStripeStrategyAheadContextStripeUnk0::at(descriptor).unk_3c() as usize;
+    while list_node != 0
+        && Nw4rEfDrawSmoothStripeStrategyAheadContextStripeUnk0Unk3c::at(list_node).unk_c() != 1
+    {
+        list_node = Nw4rEfDrawSmoothStripeStrategyAheadContextStripeUnk0Unk3c::at(list_node)
+            .unk_0(stride) as usize;
     }
 
     // observed 0x802A91FC..0x802A922C: offset = ctx[0xA4..0xAC] - node[0xAC..0xB4].
     let offset = [
-        Nw4rEfDrawSmoothStripeStrategyAheadContextStripe::at(ctx).unk_a4() - Nw4rEfDrawSmoothStripeStrategyAheadContextStripeUnk0Unk3c::at(list_node).unk_ac(),
-        Nw4rEfDrawSmoothStripeStrategyAheadContextStripe::at(ctx).unk_a8() - Nw4rEfDrawSmoothStripeStrategyAheadContextStripeUnk0Unk3c::at(list_node).unk_b0(),
-        Nw4rEfDrawSmoothStripeStrategyAheadContextStripe::at(ctx).unk_ac() - Nw4rEfDrawSmoothStripeStrategyAheadContextStripeUnk0Unk3c::at(list_node).unk_b4(),
+        Nw4rEfDrawSmoothStripeStrategyAheadContextStripe::at(ctx).unk_a4()
+            - Nw4rEfDrawSmoothStripeStrategyAheadContextStripeUnk0Unk3c::at(list_node).unk_ac(),
+        Nw4rEfDrawSmoothStripeStrategyAheadContextStripe::at(ctx).unk_a8()
+            - Nw4rEfDrawSmoothStripeStrategyAheadContextStripeUnk0Unk3c::at(list_node).unk_b0(),
+        Nw4rEfDrawSmoothStripeStrategyAheadContextStripe::at(ctx).unk_ac()
+            - Nw4rEfDrawSmoothStripeStrategyAheadContextStripeUnk0Unk3c::at(list_node).unk_b4(),
     ];
 
-    let count = Nw4rEfDrawSmoothStripeStrategyAheadContextStripeUnk0::at(descriptor).unk_50() as u32;
+    let count =
+        Nw4rEfDrawSmoothStripeStrategyAheadContextStripeUnk0::at(descriptor).unk_50() as u32;
     let mut step = read_f32(F32_1_0_AT_8042F02C); // 1.0f
     let mut term_a = 0.01f32;
     let mut term_b = phase_x;
-    if Nw4rEfDrawSmoothStripeStrategyAheadContextStripeUnk0Unk24::at(source).unk_14e() & 0xc0 != 0x40 {
+    if Nw4rEfDrawSmoothStripeStrategyAheadContextStripeUnk0Unk24::at(source).unk_14e() & 0xc0
+        != 0x40
+    {
         // observed 0x802A9234..0x802A9258: `fres` plus one Newton step for
         // `1/count`; the unrefined `r*r` and `2*r` survive as the iterator
         // arguments. `fres` is the single-rounded quotient; the step is the
@@ -31757,22 +32355,22 @@ pub unsafe fn nw4r_ef_draw_smooth_stripe_strategy_draw_smooth_stripe_tube_b_spli
         direction = 1;
     }
 
-    let mut ring = crate::platform::GuestLocal::new( [[0u8; 0x28]; 3]);
+    let mut ring = crate::platform::GuestLocal::at_frame(0x70, [[0u8; 0x28]; 3]);
     let mut previous = 0usize;
     let mut current = 0usize;
 
     let mut node = first(term_a, term_b, descriptor as u32) as usize;
-    platform::in_frame(0x802A_6850, || nw4r_ef_draw_smooth_stripe_strategy_calc_vertex_tube(
+    calc_vertex(
         f1,
         f2,
         step * index as i32 as f32,
         scene,
         ring.elem_ptr(0) as usize,
         ctx,
-        param,
+        mode,
         node,
         callback,
-    ));
+    );
     index = index.wrapping_add(direction as u32);
 
     if flag == 0 {
@@ -31783,10 +32381,15 @@ pub unsafe fn nw4r_ef_draw_smooth_stripe_strategy_draw_smooth_stripe_tube_b_spli
         ring[1] = ring[0];
         write_f32(ring.elem_ptr(1) as usize + 0x24, step * index as i32 as f32);
         let record = ring.elem_ptr(0) as usize;
-        Nw4rEfStripeVertex::at(record).set_unk_0(Nw4rEfStripeVertex::at(record).unk_0() + offset[0]);
-        Nw4rEfStripeVertex::at(record).set_position_y(Nw4rEfStripeVertex::at(record).position_y() + offset[1]);
-        Nw4rEfStripeVertex::at(record).set_position_z(Nw4rEfStripeVertex::at(record).position_z() + offset[2]);
-        draw_ring_triple(scene, param, source, ctx, mode, &ring[0], &ring[0], &ring[1]);
+        Nw4rEfStripeVertex::at(record)
+            .set_unk_0(Nw4rEfStripeVertex::at(record).unk_0() + offset[0]);
+        Nw4rEfStripeVertex::at(record)
+            .set_position_y(Nw4rEfStripeVertex::at(record).position_y() + offset[1]);
+        Nw4rEfStripeVertex::at(record)
+            .set_position_z(Nw4rEfStripeVertex::at(record).position_z() + offset[2]);
+        draw_ring_triple(
+            scene, param, source, ctx, mode, &ring[0], &ring[0], &ring[1],
+        );
         index = index.wrapping_add(direction as u32);
         current = 1;
     }
@@ -31800,17 +32403,17 @@ pub unsafe fn nw4r_ef_draw_smooth_stripe_strategy_draw_smooth_stripe_tube_b_spli
         previous_previous = previous;
         previous = current;
         current = (current + 1) % 3;
-        platform::in_frame(0x802A_6850, || nw4r_ef_draw_smooth_stripe_strategy_calc_vertex_tube(
+        calc_vertex(
             f1,
             f2,
             step * index as i32 as f32,
             scene,
             ring.elem_ptr(current) as usize,
             ctx,
-            param,
+            mode,
             node,
             callback,
-        ));
+        );
         draw_ring_triple(
             scene,
             param,
@@ -31835,8 +32438,10 @@ pub unsafe fn nw4r_ef_draw_smooth_stripe_strategy_draw_smooth_stripe_tube_b_spli
         let from = ring.elem_ptr(current) as usize;
         let to = ring.elem_ptr(seam_current) as usize;
         Nw4rEfStripeVertex::at(to).set_unk_0(Nw4rEfStripeVertex::at(from).unk_0() + offset[0]);
-        Nw4rEfStripeVertex::at(to).set_position_y(Nw4rEfStripeVertex::at(from).position_y() + offset[1]);
-        Nw4rEfStripeVertex::at(to).set_position_z(Nw4rEfStripeVertex::at(from).position_z() + offset[2]);
+        Nw4rEfStripeVertex::at(to)
+            .set_position_y(Nw4rEfStripeVertex::at(from).position_y() + offset[1]);
+        Nw4rEfStripeVertex::at(to)
+            .set_position_z(Nw4rEfStripeVertex::at(from).position_z() + offset[2]);
         let mut word_index = 0x0cusize;
         while word_index <= 0x20 {
             write_f32(to + word_index, read_f32(from + word_index));
@@ -31977,7 +32582,13 @@ pub unsafe fn nw4r_ef_particle_manager_calc(this: usize) {
     let record = sp + 0x14c; // the kind-7 record, 0x1C bytes
     let payload = sp + 0x2b8; // the kind-2 record, 0x24 bytes
 
-    let get = |at: usize| -> [f32; 3] { [read_f32(at), RecNw4rEfParticleManagerCalcAt::at(at).unk_4(), RecNw4rEfParticleManagerCalcAt::at(at).unk_8()] };
+    let get = |at: usize| -> [f32; 3] {
+        [
+            read_f32(at),
+            RecNw4rEfParticleManagerCalcAt::at(at).unk_4(),
+            RecNw4rEfParticleManagerCalcAt::at(at).unk_8(),
+        ]
+    };
     let put = |at: usize, v: [f32; 3]| {
         write_f32(at, v[0]);
         RecNw4rEfParticleManagerCalcAt::at(at).set_unk_4(v[1]);
@@ -31991,7 +32602,8 @@ pub unsafe fn nw4r_ef_particle_manager_calc(this: usize) {
     let copy_words = |to: usize, from: usize, count: usize| {
         let mut i = 0;
         while i < count {
-            Nw4rMathMTX34::at(to).set_unk_0_x4(i, RecNw4rEfParticleManagerCalcFrom::at(from).unk_0(i));
+            Nw4rMathMTX34::at(to)
+                .set_unk_0_x4(i, RecNw4rEfParticleManagerCalcFrom::at(from).unk_0(i));
             i += 1;
         }
     };
@@ -32002,7 +32614,8 @@ pub unsafe fn nw4r_ef_particle_manager_calc(this: usize) {
         if Nw4rEfParticle::at(node).life_status() != 1 {
             return;
         }
-        Nw4rEfParticleManager::at(this).set_unk_50(Nw4rEfParticleManager::at(this).unk_50().wrapping_sub(1));
+        Nw4rEfParticleManager::at(this)
+            .set_unk_50(Nw4rEfParticleManager::at(this).unk_50().wrapping_sub(1));
         let release = crate::platform::guest_fn!(
             platform::read_u32(Nw4rEfParticle::at(node).vtable() as usize + 0x0c) as usize,
             fn(u32)
@@ -32024,34 +32637,41 @@ pub unsafe fn nw4r_ef_particle_manager_calc(this: usize) {
         (this + Nw4rEfParticleManager::OFFSET_UNK_38) as u32,
         Nw4rEfParticleManager::at(this).unk_54(),
     ) as usize;
-    crate::game::layouts::RecNw4rEfParticleManagerCalcSp::at(sp as usize).set_unk_4a8( first_node as u32);
+    crate::game::layouts::RecNw4rEfParticleManagerCalcSp::at(sp as usize)
+        .set_unk_4a8(first_node as u32);
     if first_node == 0 {
         return;
     }
 
     // observed 0x80292D2C..0x80292D54: the render object's `+0x48` callback.
-    let render = platform::read_u32(Nw4rEfParticleManager::at(this).emitter() as usize + 0xbc) as usize;
+    let render =
+        platform::read_u32(Nw4rEfParticleManager::at(this).emitter() as usize + 0xbc) as usize;
     let callback = Nw4rEfEffect::at(render).calc_begin_callback() as usize;
     if callback != 0 {
         let call = crate::platform::guest_fn!(callback, fn(u32, u32, u32));
-        call(this as u32, (this + Nw4rEfParticleManager::OFFSET_UNK_38) as u32, first_node as u32);
+        call(
+            this as u32,
+            (this + Nw4rEfParticleManager::OFFSET_UNK_38) as u32,
+            first_node as u32,
+        );
     }
 
     // observed 0x80292D58..0x80292D98: rebuild `this+0x8C` from the owner's
     // matrix (at 0x1C8) when `[0x8A]` is set.
     if Nw4rEfParticleManager::at(this).mtx_dirty() != 0 {
         let owner = Nw4rEfParticleManager::at(this).emitter() as usize;
-        platform::in_frame(0x8028_9070, || nw4r_ef_emitter_calc_global_mtx(owner, sp + 0x1c8));
+        call2(FN_80289070, owner as u32, (sp + 0x1c8) as u32);
         let flags = Nw4rEfParticleManager::at(this).inherit_flags();
         let mode = Nw4rEfParticleManager::at(this).inherit_translate() as i8 as i32;
-        platform::in_frame(0x8028_8E30, || nw4r_ef_emitter_restruct_matrix(
-            this + Nw4rEfParticleManager::OFFSET_UNK_8C,
-            sp + 0x1c8,
-            (flags & 1) as i32,
-            ((flags >> 1) & 1) as i32,
-            mode,
-            ((flags >> 2) & 1) as i32,
-        ));
+        call6(
+            FN_80288E30,
+            (this + Nw4rEfParticleManager::OFFSET_UNK_8C) as u32,
+            (sp + 0x1c8) as u32,
+            (flags & 1) as u32,
+            ((flags >> 1) & 1) as u32,
+            mode as u32,
+            ((flags >> 2) & 1) as u32,
+        );
         Nw4rEfParticleManager::at(this).set_mtx_dirty(0);
     }
 
@@ -32060,20 +32680,29 @@ pub unsafe fn nw4r_ef_particle_manager_calc(this: usize) {
     copy_words(sp + 0x460, this + Nw4rEfParticleManager::OFFSET_UNK_8C, 12);
     call2(FN_801C07A0, (sp + 0x460) as u32, (sp + 0x430) as u32);
     let owner = Nw4rEfParticleManager::at(this).emitter() as usize;
-    platform::in_frame(0x8028_9070, || nw4r_ef_emitter_calc_global_mtx(owner, sp + 0x400));
+    call2(FN_80289070, owner as u32, (sp + 0x400) as u32);
 
     // observed 0x80292E14..0x80292E74: the rows' sums at 0x140 and
     // f21 = 0.57735026 * their length.
-    let m = |i: usize| crate::game::layouts::RecNw4rEfParticleManagerCalcSp::at(sp as usize).unk_400(i);
-    crate::game::layouts::RecNw4rEfParticleManagerCalcSp::at(sp as usize).set_unk_148( m(10) + (m(8) + m(9)));
-    crate::game::layouts::RecNw4rEfParticleManagerCalcSp::at(sp as usize).set_unk_144( m(6) + (m(4) + m(5)));
-    crate::game::layouts::RecNw4rEfParticleManagerCalcSp::at(sp as usize).set_unk_140( m(2) + (m(0) + m(1)));
+    let m =
+        |i: usize| crate::game::layouts::RecNw4rEfParticleManagerCalcSp::at(sp as usize).unk_400(i);
+    crate::game::layouts::RecNw4rEfParticleManagerCalcSp::at(sp as usize)
+        .set_unk_148(m(10) + (m(8) + m(9)));
+    crate::game::layouts::RecNw4rEfParticleManagerCalcSp::at(sp as usize)
+        .set_unk_144(m(6) + (m(4) + m(5)));
+    crate::game::layouts::RecNw4rEfParticleManagerCalcSp::at(sp as usize)
+        .set_unk_140(m(2) + (m(0) + m(1)));
     let rows = read_f32(F32_0_57735_AT_8042ECB0) * magnitude((sp + 0x140) as u32);
 
     // observed 0x80292E78..0x80293020: 0x3D0 = 0x430 * 0x400, 0x3A0 its
     // inverse; 0x370 = 0x430 and 0x310/0x2E0 = 0x3A0/0x3D0 with their
     // translations zeroed; 0x340 = the inverse of 0x370.
-    call3(FN_801C0540, (sp + 0x430) as u32, (sp + 0x400) as u32, (sp + 0x3d0) as u32);
+    call3(
+        FN_801C0540,
+        (sp + 0x430) as u32,
+        (sp + 0x400) as u32,
+        (sp + 0x3d0) as u32,
+    );
     call2(FN_801C07A0, (sp + 0x3d0) as u32, (sp + 0x3a0) as u32);
     let rotation_copy = |to: usize, from: usize| {
         copy_words(to, from, 12);
@@ -32092,15 +32721,20 @@ pub unsafe fn nw4r_ef_particle_manager_calc(this: usize) {
     let mut node = first_node;
     while node != 0 {
         // observed 0x80293028..0x80293074.
-        let next = platform::read_u32(node + Nw4rEfParticleManager::at(this).unk_42() as usize + 4) as usize;
-        crate::game::layouts::RecNw4rEfParticleManagerCalcSp::at(sp as usize).set_unk_4a4( next as u32);
-        if Nw4rEfParticle::at(node).life_status() != 1 || Nw4rEfParticle::at(node).calc_done() != 0 {
+        let next = platform::read_u32(node + Nw4rEfParticleManager::at(this).unk_42() as usize + 4)
+            as usize;
+        crate::game::layouts::RecNw4rEfParticleManagerCalcSp::at(sp as usize)
+            .set_unk_4a4(next as u32);
+        if Nw4rEfParticle::at(node).life_status() != 1 || Nw4rEfParticle::at(node).calc_done() != 0
+        {
             node = next;
             continue;
         }
         Nw4rEfParticle::at(node).set_calc_done(1);
         if Nw4rEfParticle::at(node).unk_e2() != 0 {
-            let render = platform::read_u32(Nw4rEfParticleManager::at(this).emitter() as usize + 0xbc) as usize;
+            let render =
+                platform::read_u32(Nw4rEfParticleManager::at(this).emitter() as usize + 0xbc)
+                    as usize;
             Nw4rEfEffect::at(render).set_unk_50(Nw4rEfEffect::at(render).unk_50() | 0x1_0000);
         }
 
@@ -32129,7 +32763,7 @@ pub unsafe fn nw4r_ef_particle_manager_calc(this: usize) {
         // first step, else the u16 at the key table + 6.
         put(sp + 0x110, [zero; 3]);
         put(sp + 0x104, [zero; 3]);
-        crate::game::layouts::RecNw4rEfParticleManagerCalcSp::at(sp as usize).set_unk_4a0( 0);
+        crate::game::layouts::RecNw4rEfParticleManagerCalcSp::at(sp as usize).set_unk_4a0(0);
         let mut trace = false;
         let mut key_index = if done == 0 {
             0u32
@@ -32158,7 +32792,9 @@ pub unsafe fn nw4r_ef_particle_manager_calc(this: usize) {
                 continue;
             }
             let (sample_index, sample_salt, sample_frames) = if key_flags & 0x10 != 0 {
-                let inner = platform::read_u32(Nw4rEfParticle::at(node).particle_manager() as usize + 0x20) as usize;
+                let inner =
+                    platform::read_u32(Nw4rEfParticle::at(node).particle_manager() as usize + 0x20)
+                        as usize;
                 let frames = if Nw4rEfEmitter::at(inner).flags() & 4 != 0 {
                     0xffff_ffff
                 } else {
@@ -32183,41 +32819,51 @@ pub unsafe fn nw4r_ef_particle_manager_calc(this: usize) {
             }
             let builder = Nw4rEfAnimCurveHeader::at(key).target_offset();
             match Nw4rEfAnimCurveHeader::at(key).unk_2() {
-                4 => platform::in_frame(0x8028_C7A0, || nw4r_ef_anim_curve_execute_texture(
-                    key,
-                    node,
-                    sample_index,
-                    sample_salt as i32,
-                    sample_frames,
-                )),
-                5 => platform::in_frame(0x8028_CEE0, || nw4r_ef_anim_curve_execute_child(
-                    key,
-                    node,
-                    sample_index,
-                    sample_salt,
-                    sample_frames,
-                )),
-                6 => platform::in_frame(0x8028_B6C0, || nw4r_ef_anim_curve_execute_rotate(
-                    key,
-                    node + Nw4rEfParticle::OFFSET_ROTATE_X,
-                    sample_index,
-                    sample_salt,
-                    sample_frames,
-                )),
-                0 => platform::in_frame(0x8028_9410, || nw4r_ef_anim_curve_execute_u8(
-                    key,
-                    node + builder as usize + 0x20,
-                    sample_index,
-                    sample_salt,
-                    sample_frames,
-                )),
-                3 => platform::in_frame(0x8028_A6F0, || nw4r_ef_anim_curve_execute_f32(
-                    key,
-                    node + builder as usize + 0x20,
-                    sample_index,
-                    sample_salt,
-                    sample_frames,
-                )),
+                4 => platform::in_frame(0x8028_C7A0, || {
+                    nw4r_ef_anim_curve_execute_texture(
+                        key,
+                        node,
+                        sample_index,
+                        sample_salt as i32,
+                        sample_frames,
+                    )
+                }),
+                5 => platform::in_frame(0x8028_CEE0, || {
+                    nw4r_ef_anim_curve_execute_child(
+                        key,
+                        node,
+                        sample_index,
+                        sample_salt,
+                        sample_frames,
+                    )
+                }),
+                6 => platform::in_frame(0x8028_B6C0, || {
+                    nw4r_ef_anim_curve_execute_rotate(
+                        key,
+                        node + Nw4rEfParticle::OFFSET_ROTATE_X,
+                        sample_index,
+                        sample_salt,
+                        sample_frames,
+                    )
+                }),
+                0 => platform::in_frame(0x8028_9410, || {
+                    nw4r_ef_anim_curve_execute_u8(
+                        key,
+                        node + builder as usize + 0x20,
+                        sample_index,
+                        sample_salt,
+                        sample_frames,
+                    )
+                }),
+                3 => platform::in_frame(0x8028_A6F0, || {
+                    nw4r_ef_anim_curve_execute_f32(
+                        key,
+                        node + builder as usize + 0x20,
+                        sample_index,
+                        sample_salt,
+                        sample_frames,
+                    )
+                }),
                 2 => {
                     // observed 0x80293C80..0x80293D08: the trace record. With
                     // `key[0x1C]`, r22 = key + 0x20 + the first three
@@ -32229,24 +32875,29 @@ pub unsafe fn nw4r_ef_particle_manager_calc(this: usize) {
                             .wrapping_add((Nw4rEfAnimCurveHeader::at(key).key_table_size() as u32))
                             .wrapping_add(0x20)
                             .wrapping_add((Nw4rEfAnimCurveHeader::at(key).unk_10() as u32))
-                            .wrapping_add((Nw4rEfAnimCurveHeader::at(key).unk_14() as u32)) as usize;
-                        state = (tail as u32).wrapping_add(Nw4rEfAnimCurveHeader::at(key).unk_18()) as usize;
+                            .wrapping_add((Nw4rEfAnimCurveHeader::at(key).unk_14() as u32))
+                            as usize;
+                        state = (tail as u32).wrapping_add(Nw4rEfAnimCurveHeader::at(key).unk_18())
+                            as usize;
                         call3(FN_80004364, payload as u32, state as u32, 0x24);
                         if Nw4rEfAnimCurveHeader::at(key).unk_18() > 4 {
                             let gate = platform::read_u32(
                                 tail + Nw4rEfPostFieldInfo::at(state).unk_46() as usize * 4 + 4,
                             );
-                            crate::game::layouts::RecNw4rEfParticleManagerCalcSp::at(sp as usize).set_unk_4a0( gate);
+                            crate::game::layouts::RecNw4rEfParticleManagerCalcSp::at(sp as usize)
+                                .set_unk_4a0(gate);
                         }
                     }
                     if (Nw4rEfAnimCurveHeader::at(key).key_table_size() as u32) != 0 {
-                        platform::in_frame(0x8028_A6F0, || nw4r_ef_anim_curve_execute_f32(
-                            key,
-                            payload + builder as usize,
-                            sample_index,
-                            sample_salt,
-                            sample_frames,
-                        ));
+                        platform::in_frame(0x8028_A6F0, || {
+                            nw4r_ef_anim_curve_execute_f32(
+                                key,
+                                payload + builder as usize,
+                                sample_index,
+                                sample_salt,
+                                sample_frames,
+                            )
+                        });
                     }
                     trace = true;
                 }
@@ -32262,13 +32913,15 @@ pub unsafe fn nw4r_ef_particle_manager_calc(this: usize) {
                         .wrapping_add(0x20);
                     call3(FN_80004364, record as u32, source, 0x1c);
                     if (Nw4rEfAnimCurveHeader::at(key).key_table_size() as u32) != 0 {
-                        platform::in_frame(0x8028_A6F0, || nw4r_ef_anim_curve_execute_f32(
-                            key,
-                            record + Nw4rEfFieldParam::OFFSET_UNK_4,
-                            sample_index,
-                            sample_salt,
-                            sample_frames,
-                        ));
+                        platform::in_frame(0x8028_A6F0, || {
+                            nw4r_ef_anim_curve_execute_f32(
+                                key,
+                                record + Nw4rEfFieldParam::OFFSET_UNK_4,
+                                sample_index,
+                                sample_salt,
+                                sample_frames,
+                            )
+                        });
                     }
 
                     // observed 0x8029335C..0x802933F8: builders 2, 3, 4 and 6
@@ -32277,11 +32930,26 @@ pub unsafe fn nw4r_ef_particle_manager_calc(this: usize) {
                     // 0x400's translation (0x400 applied to zero, at 0x8C).
                     if builder == 6 || builder.wrapping_sub(2) <= 2 {
                         if Nw4rEfFieldParam::at(record).unk_0() == 1 {
-                            call3(FN_801C1160, (sp + 0x3a0) as u32, (sp + 0x134) as u32, (sp + 0xb0) as u32);
+                            call3(
+                                FN_801C1160,
+                                (sp + 0x3a0) as u32,
+                                (sp + 0x134) as u32,
+                                (sp + 0xb0) as u32,
+                            );
                         } else {
-                            call3(FN_801C1160, (sp + 0x460) as u32, (sp + 0x134) as u32, (sp + 0xb0) as u32);
+                            call3(
+                                FN_801C1160,
+                                (sp + 0x460) as u32,
+                                (sp + 0x134) as u32,
+                                (sp + 0xb0) as u32,
+                            );
                             put(sp + 0x8c, [zero; 3]);
-                            call3(FN_801C1160, (sp + 0x400) as u32, (sp + 0x8c) as u32, (sp + 0x8c) as u32);
+                            call3(
+                                FN_801C1160,
+                                (sp + 0x400) as u32,
+                                (sp + 0x8c) as u32,
+                                (sp + 0x8c) as u32,
+                            );
                             let p = get(sp + 0xb0);
                             let t = get(sp + 0x8c);
                             put(sp + 0xb0, [p[0] - t[0], p[1] - t[1], p[2] - t[2]]);
@@ -32297,7 +32965,9 @@ pub unsafe fn nw4r_ef_particle_manager_calc(this: usize) {
                             // observed 0x80293450..0x8029348C: the record's
                             // three angles (0x80) as a direction, times float 1.
                             put(sp + 0x80, get(record + Nw4rEfFieldParam::OFFSET_UNK_8));
-                            platform::in_frame(0x8029_6260, || nw4r_ef_rotation2_vec_y(sp + 0x80, dir));
+                            platform::in_frame(0x8029_6260, || {
+                                nw4r_ef_rotation2_vec_y(sp + 0x80, dir)
+                            });
                             scale_dir(Nw4rEfFieldParam::at(record).unk_4());
                         }
                         1 => {
@@ -32345,7 +33015,9 @@ pub unsafe fn nw4r_ef_particle_manager_calc(this: usize) {
                             // float3², else by (1-t)*float1 + t*float2 with
                             // t = |p|² / float3².
                             put(sp + 0x38, get(record + Nw4rEfFieldParam::OFFSET_UNK_10));
-                            platform::in_frame(0x8029_6260, || nw4r_ef_rotation2_vec_y(sp + 0x38, sp + 0x20));
+                            platform::in_frame(0x8029_6260, || {
+                                nw4r_ef_rotation2_vec_y(sp + 0x38, sp + 0x20)
+                            });
                             let b = get(sp + 0x20);
                             let a = get(axis);
                             let reach = Nw4rEfFieldParam::at(record).unk_c();
@@ -32365,10 +33037,18 @@ pub unsafe fn nw4r_ef_particle_manager_calc(this: usize) {
                                     Nw4rEfFieldParam::at(record).unk_8()
                                 } else {
                                     let t = length2 / reach2;
-                                    (one - t) * Nw4rEfFieldParam::at(record).unk_4() + t * Nw4rEfFieldParam::at(record).unk_8()
+                                    (one - t) * Nw4rEfFieldParam::at(record).unk_4()
+                                        + t * Nw4rEfFieldParam::at(record).unk_8()
                                 };
-                                platform::in_frame(0x8029_60F0, || nw4r_ef_normalize(sp + 0x2c, sp + 0x2c));
-                                call3(FN_801C1530, (sp + 0x2c) as u32, (sp + 0x20) as u32, dir as u32);
+                                platform::in_frame(0x8029_60F0, || {
+                                    nw4r_ef_normalize(sp + 0x2c, sp + 0x2c)
+                                });
+                                call3(
+                                    FN_801C1530,
+                                    (sp + 0x2c) as u32,
+                                    (sp + 0x20) as u32,
+                                    dir as u32,
+                                );
                                 scale_dir(scale);
                             }
                         }
@@ -32378,9 +33058,16 @@ pub unsafe fn nw4r_ef_particle_manager_calc(this: usize) {
                             // the record's angles (0x50 -> 0x44, matrix at
                             // 0x168), less the axis.
                             put(sp + 0x50, get(record + Nw4rEfFieldParam::OFFSET_UNK_8));
-                            platform::in_frame(0x8029_6260, || nw4r_ef_rotation2_vec_y(sp + 0x50, sp + 0x44));
-                            let rotate = crate::platform::guest_fn!(FN_80238270, fn(f32, u32, u32) -> u32);
-                            rotate(turn_scale * Nw4rEfFieldParam::at(record).unk_4(), (sp + 0x168) as u32, (sp + 0x44) as u32);
+                            platform::in_frame(0x8029_6260, || {
+                                nw4r_ef_rotation2_vec_y(sp + 0x50, sp + 0x44)
+                            });
+                            let rotate =
+                                crate::platform::guest_fn!(FN_80238270, fn(f32, u32, u32) -> u32);
+                            rotate(
+                                turn_scale * Nw4rEfFieldParam::at(record).unk_4(),
+                                (sp + 0x168) as u32,
+                                (sp + 0x44) as u32,
+                            );
                             call3(FN_801C1160, (sp + 0x168) as u32, axis as u32, dir as u32);
                             let v = get(dir);
                             let a = get(axis);
@@ -32394,7 +33081,8 @@ pub unsafe fn nw4r_ef_particle_manager_calc(this: usize) {
                                 .wrapping_add(0x5_0000)
                                 .wrapping_add(
                                     sample_salt.wrapping_mul(0x3f81_f635).wrapping_add(
-                                        (Nw4rEfAnimCurveHeader::at(key).random_seed() as u32).wrapping_mul(0x30a7_4193),
+                                        (Nw4rEfAnimCurveHeader::at(key).random_seed() as u32)
+                                            .wrapping_mul(0x30a7_4193),
                                     ),
                                 )
                                 .wrapping_sub(0x40ad);
@@ -32403,7 +33091,8 @@ pub unsafe fn nw4r_ef_particle_manager_calc(this: usize) {
                             bytes[1] ^= bytes[2];
                             bytes[0] ^= bytes[1];
                             let seed = u32::from_be_bytes(bytes);
-                            crate::game::layouts::RecNw4rEfParticleManagerCalcSp::at(sp as usize).set_unk_1c( seed);
+                            crate::game::layouts::RecNw4rEfParticleManagerCalcSp::at(sp as usize)
+                                .set_unk_1c(seed);
 
                             // observed 0x80293504..0x8029354C: only every
                             // (u16 at 0x158 + 1)-th sample; with key bit 4 also
@@ -32429,14 +33118,23 @@ pub unsafe fn nw4r_ef_particle_manager_calc(this: usize) {
                                             } else {
                                                 let scale = one / Nw4rEfParticle::at(node).unk_c4();
                                                 let d = get(sp + 0x11c);
-                                                put(sp + 0x74, [d[0] * scale, d[1] * scale, d[2] * scale]);
+                                                put(
+                                                    sp + 0x74,
+                                                    [d[0] * scale, d[1] * scale, d[2] * scale],
+                                                );
                                                 put(sp + 0x5c, get(sp + 0x74));
                                             }
                                         }
                                         _ => {}
                                     }
-                                    call3(FN_801C1160, (sp + 0x310) as u32, (sp + 0x5c) as u32, (sp + 0x5c) as u32);
-                                    Nw4rEfFieldParam::at(record).set_unk_4(magnitude((sp + 0x5c) as u32));
+                                    call3(
+                                        FN_801C1160,
+                                        (sp + 0x310) as u32,
+                                        (sp + 0x5c) as u32,
+                                        (sp + 0x5c) as u32,
+                                    );
+                                    Nw4rEfFieldParam::at(record)
+                                        .set_unk_4(magnitude((sp + 0x5c) as u32));
                                 }
 
                                 if Nw4rEfFieldParam::at(record).unk_3() & 2 != 0 {
@@ -32446,10 +33144,13 @@ pub unsafe fn nw4r_ef_particle_manager_calc(this: usize) {
                                     // when it can't be), times float 1.
                                     let second = next_seed(seed);
                                     let third = next_seed(second);
-                                    let signed = |s: u32| ((s >> 16) as u16 as i16) as f32 / signed_scale;
+                                    let signed =
+                                        |s: u32| ((s >> 16) as u16 as i16) as f32 / signed_scale;
                                     put(dir, [signed(seed), signed(second), signed(third)]);
                                     if Nw4rEfFieldParam::at(record).unk_3() & 1 != 0
-                                        && platform::in_frame(0x8029_60F0, || nw4r_ef_normalize(dir, dir)) == 0
+                                        && platform::in_frame(0x8029_60F0, || {
+                                            nw4r_ef_normalize(dir, dir)
+                                        }) == 0
                                     {
                                         RecNw4rEfParticleManagerCalcDir::at(dir).set_unk_4(one);
                                     }
@@ -32470,36 +33171,66 @@ pub unsafe fn nw4r_ef_particle_manager_calc(this: usize) {
                                         sp + 0x11c
                                     };
                                     put(sp + 0x68, get(source));
-                                    call3(FN_801C1160, (sp + 0x310) as u32, (sp + 0x68) as u32, (sp + 0x68) as u32);
-                                    if platform::in_frame(0x8029_60F0, || nw4r_ef_normalize(sp + 0x68, sp + 0x68)) == 0 {
-                                        crate::game::layouts::RecNw4rEfParticleManagerCalcSp::at(sp as usize).set_unk_6c( one);
+                                    call3(
+                                        FN_801C1160,
+                                        (sp + 0x310) as u32,
+                                        (sp + 0x68) as u32,
+                                        (sp + 0x68) as u32,
+                                    );
+                                    if platform::in_frame(0x8029_60F0, || {
+                                        nw4r_ef_normalize(sp + 0x68, sp + 0x68)
+                                    }) == 0
+                                    {
+                                        crate::game::layouts::RecNw4rEfParticleManagerCalcSp::at(
+                                            sp as usize,
+                                        )
+                                        .set_unk_6c(one);
                                     }
-                                    platform::in_frame(0x8029_5860, || nw4r_ef_get_dir_mtx_y(sp + 0x198, sp + 0x68));
+                                    platform::in_frame(0x8029_5860, || {
+                                        nw4r_ef_get_dir_mtx_y(sp + 0x198, sp + 0x68)
+                                    });
                                     let spread = Nw4rEfFieldParam::at(record).unk_8();
                                     if zero != spread {
                                         let seed = crate::game::layouts::RecNw4rEfParticleManagerCalcSp::at(sp as usize).unk_1c();
                                         let second = next_seed(seed);
                                         let third = next_seed(second);
                                         let tilt = ((seed >> 16) as f32 / unsigned_scale) * spread;
-                                        let turn = two * (pi * ((second >> 16) as f32 / unsigned_scale));
-                                        platform::in_frame(0x8029_6160, || nw4r_ef_ps_sin_cos_rad(tilt, dir));
-                                        RecNw4rEfParticleManagerCalcDir::at(dir).set_unk_8(read_f32(dir));
-                                        platform::in_frame(0x8029_61E0, || nw4r_ef_ps_sin_cos_rad_802961e0(turn, sp + 0x14, sp + 0x18));
+                                        let turn =
+                                            two * (pi * ((second >> 16) as f32 / unsigned_scale));
+                                        platform::in_frame(0x8029_6160, || {
+                                            nw4r_ef_ps_sin_cos_rad(tilt, dir)
+                                        });
+                                        RecNw4rEfParticleManagerCalcDir::at(dir)
+                                            .set_unk_8(read_f32(dir));
+                                        platform::in_frame(0x8029_61E0, || {
+                                            nw4r_ef_ps_sin_cos_rad_802961e0(
+                                                turn,
+                                                sp + 0x14,
+                                                sp + 0x18,
+                                            )
+                                        });
                                         write_f32(dir, read_f32(dir) * crate::game::layouts::RecNw4rEfParticleManagerCalcSp::at(sp as usize).unk_14());
                                         RecNw4rEfParticleManagerCalcDir::at(dir).set_unk_8(RecNw4rEfParticleManagerCalcDir::at(dir).unk_8() * crate::game::layouts::RecNw4rEfParticleManagerCalcSp::at(sp as usize).unk_18());
                                         if Nw4rEfFieldParam::at(record).unk_3() & 1 != 0 {
                                             scale_dir(Nw4rEfFieldParam::at(record).unk_4());
                                         } else {
-                                            scale_dir(((third >> 16) as f32 / unsigned_scale) * Nw4rEfFieldParam::at(record).unk_4());
+                                            scale_dir(
+                                                ((third >> 16) as f32 / unsigned_scale)
+                                                    * Nw4rEfFieldParam::at(record).unk_4(),
+                                            );
                                         }
                                     } else {
                                         write_f32(dir, zero);
                                         if Nw4rEfFieldParam::at(record).unk_3() & 1 != 0 {
-                                            RecNw4rEfParticleManagerCalcDir::at(dir).set_unk_4(Nw4rEfFieldParam::at(record).unk_4());
+                                            RecNw4rEfParticleManagerCalcDir::at(dir)
+                                                .set_unk_4(Nw4rEfFieldParam::at(record).unk_4());
                                         } else {
                                             let seed = crate::game::layouts::RecNw4rEfParticleManagerCalcSp::at(sp as usize).unk_1c();
-                                            let draw = ((seed >> 16) as u16 as i16) as f32 / signed_scale;
-                                            RecNw4rEfParticleManagerCalcDir::at(dir).set_unk_4(draw * Nw4rEfFieldParam::at(record).unk_4());
+                                            let draw =
+                                                ((seed >> 16) as u16 as i16) as f32 / signed_scale;
+                                            RecNw4rEfParticleManagerCalcDir::at(dir).set_unk_4(
+                                                draw * Nw4rEfFieldParam::at(record).unk_4(),
+                                            );
                                         }
                                         RecNw4rEfParticleManagerCalcDir::at(dir).set_unk_8(zero);
                                     }
@@ -32526,20 +33257,44 @@ pub unsafe fn nw4r_ef_particle_manager_calc(this: usize) {
                             // translation (0xE0) less +0x114..+0x11C, times
                             // float 1.
                             let owner = Nw4rEfParticleManager::at(this).emitter() as usize;
-                            let classify = crate::platform::guest_fn!(FN_802DF3B4, fn(u32, f64) -> i32);
-                            if classify(owner as u32, Nw4rEfParticleManagerUnk20::at(owner).unk_114() as f64) != 1 {
+                            let classify =
+                                crate::platform::guest_fn!(FN_802DF3B4, fn(u32, f64) -> i32);
+                            if classify(
+                                owner as u32,
+                                Nw4rEfParticleManagerUnk20::at(owner).unk_114() as f64,
+                            ) != 1
+                            {
                                 let owner = Nw4rEfParticleManager::at(this).emitter() as usize;
-                                platform::in_frame(0x8028_9070, || nw4r_ef_emitter_calc_global_mtx(owner, sp + 0x288));
-                                put(sp + 0xe0, [crate::game::layouts::RecNw4rEfParticleManagerCalcSp::at(sp as usize).unk_294(), crate::game::layouts::RecNw4rEfParticleManagerCalcSp::at(sp as usize).unk_2a4(), crate::game::layouts::RecNw4rEfParticleManagerCalcSp::at(sp as usize).unk_2b4()]);
+                                call2(FN_80289070, owner as u32, (sp + 0x288) as u32);
+                                put(
+                                    sp + 0xe0,
+                                    [
+                                        crate::game::layouts::RecNw4rEfParticleManagerCalcSp::at(
+                                            sp as usize,
+                                        )
+                                        .unk_294(),
+                                        crate::game::layouts::RecNw4rEfParticleManagerCalcSp::at(
+                                            sp as usize,
+                                        )
+                                        .unk_2a4(),
+                                        crate::game::layouts::RecNw4rEfParticleManagerCalcSp::at(
+                                            sp as usize,
+                                        )
+                                        .unk_2b4(),
+                                    ],
+                                );
                                 let owner = Nw4rEfParticleManager::at(this).emitter() as usize;
                                 let t = get(sp + 0xe0);
                                 let o = get(owner + Nw4rEfParticleManagerUnk20::OFFSET_UNK_114);
                                 let scale = Nw4rEfFieldParam::at(record).unk_4();
-                                put(dir, [
-                                    (t[0] - o[0]) * scale,
-                                    (t[1] - o[1]) * scale,
-                                    (t[2] - o[2]) * scale,
-                                ]);
+                                put(
+                                    dir,
+                                    [
+                                        (t[0] - o[0]) * scale,
+                                        (t[1] - o[1]) * scale,
+                                        (t[2] - o[2]) * scale,
+                                    ],
+                                );
                             }
                         }
                         _ => {}
@@ -32588,22 +33343,27 @@ pub unsafe fn nw4r_ef_particle_manager_calc(this: usize) {
             let s = get(sp + 0x110);
             put(sp + 0xd4, [a[0] + s[0], a[1] + s[1], a[2] + s[2]]);
             copy_words(sp + 0xa4, sp + 0x104, 3);
-            crate::game::layouts::RecNw4rEfParticleManagerCalcSp::at(sp as usize).set_unk_10( 0);
-            crate::game::layouts::RecNw4rEfParticleManagerCalcSp::at(sp as usize).set_unk_8( (sp + 0xd4) as u32);
-            crate::game::layouts::RecNw4rEfParticleManagerCalcSp::at(sp as usize).set_unk_c( (sp + 0x10) as u32);
-            let gate = crate::game::layouts::RecNw4rEfParticleManagerCalcSp::at(sp as usize).unk_4a0() as usize;
-            let traced = platform::in_frame(0x8029_1100, || nw4r_ef_calc_post_field(
-                node,
-                payload,
-                state,
-                gate,
-                sp + 0x400,
-                sp + 0x430,
-                sp + 0x134,
-                sp + 0xa4,
-                sp + 0xd4,
-                sp + 0x10,
-            ));
+            crate::game::layouts::RecNw4rEfParticleManagerCalcSp::at(sp as usize).set_unk_10(0);
+            crate::game::layouts::RecNw4rEfParticleManagerCalcSp::at(sp as usize)
+                .set_unk_8((sp + 0xd4) as u32);
+            crate::game::layouts::RecNw4rEfParticleManagerCalcSp::at(sp as usize)
+                .set_unk_c((sp + 0x10) as u32);
+            let gate = crate::game::layouts::RecNw4rEfParticleManagerCalcSp::at(sp as usize)
+                .unk_4a0() as usize;
+            let traced = platform::in_frame(0x8029_1100, || {
+                nw4r_ef_calc_post_field(
+                    node,
+                    payload,
+                    state,
+                    gate,
+                    sp + 0x400,
+                    sp + 0x430,
+                    sp + 0x134,
+                    sp + 0xa4,
+                    sp + 0xd4,
+                    sp + 0x10,
+                )
+            });
 
             // observed 0x80293DD4..0x80293E34: a set hit byte retires the node.
             if crate::game::layouts::RecNw4rEfParticleManagerCalcSp::at(sp as usize).unk_10() != 0 {
@@ -32619,13 +33379,19 @@ pub unsafe fn nw4r_ef_particle_manager_calc(this: usize) {
                 put(node + Nw4rEfParticle::OFFSET_UNK_A0, d);
                 let v = get(sp + 0x104);
                 let base = [
-                    Nw4rEfParticle::at(node).position_x() + v[0] * Nw4rEfParticle::at(node).unk_c4(),
-                    Nw4rEfParticle::at(node).position_y() + v[1] * Nw4rEfParticle::at(node).unk_c4(),
-                    Nw4rEfParticle::at(node).position_z() + v[2] * Nw4rEfParticle::at(node).unk_c4(),
+                    Nw4rEfParticle::at(node).position_x()
+                        + v[0] * Nw4rEfParticle::at(node).unk_c4(),
+                    Nw4rEfParticle::at(node).position_y()
+                        + v[1] * Nw4rEfParticle::at(node).unk_c4(),
+                    Nw4rEfParticle::at(node).position_z()
+                        + v[2] * Nw4rEfParticle::at(node).unk_c4(),
                 ];
-                Nw4rEfParticle::at(node).set_position_x(base[0] + d[0] * Nw4rEfParticle::at(node).unk_c4());
-                Nw4rEfParticle::at(node).set_position_y(base[1] + d[1] * Nw4rEfParticle::at(node).unk_c4());
-                Nw4rEfParticle::at(node).set_position_z(base[2] + d[2] * Nw4rEfParticle::at(node).unk_c4());
+                Nw4rEfParticle::at(node)
+                    .set_position_x(base[0] + d[0] * Nw4rEfParticle::at(node).unk_c4());
+                Nw4rEfParticle::at(node)
+                    .set_position_y(base[1] + d[1] * Nw4rEfParticle::at(node).unk_c4());
+                Nw4rEfParticle::at(node)
+                    .set_position_z(base[2] + d[2] * Nw4rEfParticle::at(node).unk_c4());
             }
 
             // observed 0x80293EC0..0x80294088: record bit 0 rebuilds its
@@ -32633,10 +33399,22 @@ pub unsafe fn nw4r_ef_particle_manager_calc(this: usize) {
             // inverse (0xBC), back into [-1, 1].
             if Nw4rEfPostFieldInfo::at(state).transform_flags() & 1 != 0 {
                 call1(FN_801C04D0, (sp + 0x258) as u32);
-                call3(FN_802965B0, (sp + 0x258) as u32, (state + Nw4rEfPostFieldInfo::OFFSET_UNK_4C) as u32, (sp + 0x258) as u32);
+                call3(
+                    FN_802965B0,
+                    (sp + 0x258) as u32,
+                    (state + Nw4rEfPostFieldInfo::OFFSET_UNK_4C) as u32,
+                    (sp + 0x258) as u32,
+                );
                 let angles = get(state + Nw4rEfPostFieldInfo::OFFSET_UNK_58);
-                platform::in_frame(0x8029_63B0, || nw4r_ef_psmtx34_rot_xyz_rad(angles[0], angles[1], angles[2], sp + 0x228));
-                call3(FN_801C0540, (sp + 0x228) as u32, (sp + 0x258) as u32, (sp + 0x258) as u32);
+                platform::in_frame(0x8029_63B0, || {
+                    nw4r_ef_psmtx34_rot_xyz_rad(angles[0], angles[1], angles[2], sp + 0x228)
+                });
+                call3(
+                    FN_801C0540,
+                    (sp + 0x228) as u32,
+                    (sp + 0x258) as u32,
+                    (sp + 0x258) as u32,
+                );
                 let offset = get(state + Nw4rEfPostFieldInfo::OFFSET_UNK_64);
                 call_f32x3_2(
                     FN_801C0C10,
@@ -32647,13 +33425,37 @@ pub unsafe fn nw4r_ef_particle_manager_calc(this: usize) {
                     (sp + 0x258) as u32,
                 );
                 if Nw4rEfPostFieldInfo::at(state).transform_flags() & 2 != 0 {
-                    let t = [crate::game::layouts::RecNw4rEfParticleManagerCalcSp::at(sp as usize).unk_40c(), crate::game::layouts::RecNw4rEfParticleManagerCalcSp::at(sp as usize).unk_41c(), crate::game::layouts::RecNw4rEfParticleManagerCalcSp::at(sp as usize).unk_42c()];
+                    let t = [
+                        crate::game::layouts::RecNw4rEfParticleManagerCalcSp::at(sp as usize)
+                            .unk_40c(),
+                        crate::game::layouts::RecNw4rEfParticleManagerCalcSp::at(sp as usize)
+                            .unk_41c(),
+                        crate::game::layouts::RecNw4rEfParticleManagerCalcSp::at(sp as usize)
+                            .unk_42c(),
+                    ];
                     put(sp + 0xc8, t);
-                    call_f32x3_2(FN_801C0C10, t[0], t[1], t[2], (sp + 0x258) as u32, (sp + 0x258) as u32);
+                    call_f32x3_2(
+                        FN_801C0C10,
+                        t[0],
+                        t[1],
+                        t[2],
+                        (sp + 0x258) as u32,
+                        (sp + 0x258) as u32,
+                    );
                 }
-                call3(FN_801C0540, (sp + 0x430) as u32, (sp + 0x258) as u32, (sp + 0x258) as u32);
+                call3(
+                    FN_801C0540,
+                    (sp + 0x430) as u32,
+                    (sp + 0x258) as u32,
+                    (sp + 0x258) as u32,
+                );
                 call2(FN_801C07A0, (sp + 0x258) as u32, (sp + 0x1f8) as u32);
-                call3(FN_801C1160, (sp + 0x1f8) as u32, (node + Nw4rEfParticle::OFFSET_POSITION_X) as u32, (sp + 0xbc) as u32);
+                call3(
+                    FN_801C1160,
+                    (sp + 0x1f8) as u32,
+                    (node + Nw4rEfParticle::OFFSET_POSITION_X) as u32,
+                    (sp + 0xbc) as u32,
+                );
 
                 let fmod = crate::platform::guest_fn!(FN_802E8614, fn(f64, f64) -> f64);
                 let mut changed = false;
@@ -32673,7 +33475,12 @@ pub unsafe fn nw4r_ef_particle_manager_calc(this: usize) {
                     index += 1;
                 }
                 if changed {
-                    call3(FN_801C1160, (sp + 0x258) as u32, (sp + 0xbc) as u32, (node + Nw4rEfParticle::OFFSET_POSITION_X) as u32);
+                    call3(
+                        FN_801C1160,
+                        (sp + 0x258) as u32,
+                        (sp + 0xbc) as u32,
+                        (node + Nw4rEfParticle::OFFSET_POSITION_X) as u32,
+                    );
                 }
             }
         } else {
@@ -32681,7 +33488,10 @@ pub unsafe fn nw4r_ef_particle_manager_calc(this: usize) {
             // +0xAC..+0xB4 += (0x104 + the new +0xA0..+0xA8) * +0xC4.
             let a = get(node + Nw4rEfParticle::OFFSET_UNK_A0);
             let s = get(sp + 0x110);
-            put(node + Nw4rEfParticle::OFFSET_UNK_A0, [a[0] + s[0], a[1] + s[1], a[2] + s[2]]);
+            put(
+                node + Nw4rEfParticle::OFFSET_UNK_A0,
+                [a[0] + s[0], a[1] + s[1], a[2] + s[2]],
+            );
             let v = get(sp + 0x104);
             let base = [
                 Nw4rEfParticle::at(node).position_x() + v[0] * Nw4rEfParticle::at(node).unk_c4(),
@@ -32689,9 +33499,12 @@ pub unsafe fn nw4r_ef_particle_manager_calc(this: usize) {
                 Nw4rEfParticle::at(node).position_z() + v[2] * Nw4rEfParticle::at(node).unk_c4(),
             ];
             let a = get(node + Nw4rEfParticle::OFFSET_UNK_A0);
-            Nw4rEfParticle::at(node).set_position_x(base[0] + a[0] * Nw4rEfParticle::at(node).unk_c4());
-            Nw4rEfParticle::at(node).set_position_y(base[1] + a[1] * Nw4rEfParticle::at(node).unk_c4());
-            Nw4rEfParticle::at(node).set_position_z(base[2] + a[2] * Nw4rEfParticle::at(node).unk_c4());
+            Nw4rEfParticle::at(node)
+                .set_position_x(base[0] + a[0] * Nw4rEfParticle::at(node).unk_c4());
+            Nw4rEfParticle::at(node)
+                .set_position_y(base[1] + a[1] * Nw4rEfParticle::at(node).unk_c4());
+            Nw4rEfParticle::at(node)
+                .set_position_z(base[2] + a[2] * Nw4rEfParticle::at(node).unk_c4());
         }
 
         // observed 0x80294120..0x8029412C: one more step, then the next node.
@@ -32701,13 +33514,22 @@ pub unsafe fn nw4r_ef_particle_manager_calc(this: usize) {
 
     // observed 0x80294138..0x8029416C: refresh the cached position and call
     // the render object's `+0x4C` callback with the first node.
-    let cached = call2(FN_80229010, (this + Nw4rEfParticleManager::OFFSET_UNK_38) as u32, 0);
+    let cached = call2(
+        FN_80229010,
+        (this + Nw4rEfParticleManager::OFFSET_UNK_38) as u32,
+        0,
+    );
     Nw4rEfParticleManager::at(this).set_unk_54(cached);
-    let render = platform::read_u32(Nw4rEfParticleManager::at(this).emitter() as usize + 0xbc) as usize;
+    let render =
+        platform::read_u32(Nw4rEfParticleManager::at(this).emitter() as usize + 0xbc) as usize;
     let finish = Nw4rEfEffect::at(render).calc_end_callback() as usize;
     if finish != 0 {
         let call = crate::platform::guest_fn!(finish, fn(u32, u32, u32));
-        call(this as u32, (this + Nw4rEfParticleManager::OFFSET_UNK_38) as u32, crate::game::layouts::RecNw4rEfParticleManagerCalcSp::at(sp as usize).unk_4a8());
+        call(
+            this as u32,
+            (this + Nw4rEfParticleManager::OFFSET_UNK_38) as u32,
+            crate::game::layouts::RecNw4rEfParticleManagerCalcSp::at(sp as usize).unk_4a8(),
+        );
     }
 }
 
@@ -32955,8 +33777,7 @@ const W270_FN_802B6860: usize = 0x802B_6860;
 /// stride vector.
 const W270_FN_802DCA98: usize = 0x802D_CA98;
 
-/// `0x802AC340(base, rect) -> u64`: folds the 4-float rect into the pane's
-/// two-word draw point (high word in `r3`, low word in `r4`).
+/// `0x802AC340(base) -> u64` returns the pane's draw point in r3 and r4.
 const W270_FN_802AC340: usize = 0x802A_C340;
 
 /// `0x8034F9B8`: the ten-byte RLYT corner templates (six of them) shared with
@@ -33102,11 +33923,7 @@ pub unsafe fn destroy_window_record_802af980(window: usize, delete_flag: i32) ->
                         child as u32,
                         0xffff_ffff,
                     );
-                    call2(
-                        FN_801D5550,
-                        platform::read_u32(SDA_8042ADC8),
-                        child as u32,
-                    );
+                    call2(FN_801D5550, platform::read_u32(SDA_8042ADC8), child as u32);
                 }
                 index += 1;
             }
@@ -33126,26 +33943,23 @@ pub unsafe fn destroy_window_record_802af980(window: usize, delete_flag: i32) ->
                     child as u32,
                     0xffff_ffff,
                 );
-                call2(
-                    FN_801D5550,
-                    platform::read_u32(SDA_8042ADC8),
-                    child as u32,
-                );
+                call2(FN_801D5550, platform::read_u32(SDA_8042ADC8), child as u32);
+                Nw4rLytWindow::at(window).set_content_material(0);
             }
-            Nw4rLytWindow::at(window).set_content_material(0);
         }
 
-        call1(W270_FN_802B6860, (window + Nw4rLytWindow::OFFSET_UNK_F8) as u32);
+        call1(
+            W270_FN_802B6860,
+            (window + Nw4rLytWindow::OFFSET_UNK_F8) as u32,
+        );
         // observed 0x802AFA78..0x802AFA88: element destructor 0x800075D0 over
         // the four-word vector at +0xE8.
-        call4(
-            W270_FN_802DCA98,
-            (window + Nw4rLytWindow::OFFSET_CONTENT_VERTEX_COLORS) as u32,
-            0x8000_75D0,
-            4,
-            4,
-        );
-        platform::in_frame(0x802A_B680, || nw4r_lyt_pane_dtor(window, 0));
+        let colors =
+            (window as u32).wrapping_add(Nw4rLytWindow::OFFSET_CONTENT_VERTEX_COLORS as u32);
+        if colors != 0 {
+            call4(W270_FN_802DCA98, colors, 0x8000_75D0, 4, 4);
+        }
+        call2(0x802A_B680, window as u32, 0);
 
         if delete_flag > 0 {
             call1(FN_802B9280, window as u32);
@@ -33587,9 +34401,17 @@ pub unsafe fn call_pane_and_children_slot_802abf70(window: usize, param_2: u32, 
 /// medium - the slots, loop bounds and forwarding are raw-verified; the byte
 /// store's operand `r0` is not defined in this body (it holds the LR saved by
 /// the `0x802DCD70` prologue stub), so the stored value is not recoverable.
-pub unsafe fn propagate_anim_flag_802ac0e0(window: usize, param_2: u32, param_3: u32, param_4: u32) {
+pub unsafe fn propagate_anim_flag_802ac0e0(
+    window: usize,
+    param_2: u32,
+    param_3: u32,
+    param_4: u32,
+) {
     let table = Nw4rLytPane::at(window).unk_0() as usize;
-    let selected = call1(Nw4rLytPaneVtable::at(table).unk_54() as usize, window as u32);
+    let selected = call1(
+        Nw4rLytPaneVtable::at(table).unk_54() as usize,
+        window as u32,
+    );
     if selected != 0 {
         // observed 0x802AC11C..0x802AC124: `cntlzw(param_3)`, rotated left 27
         // and masked to the low 27 bits, keeps only the `clz == 32` bit, i.e.
@@ -33599,7 +34421,10 @@ pub unsafe fn propagate_anim_flag_802ac0e0(window: usize, param_2: u32, param_3:
 
     let count = {
         let table = Nw4rLytPane::at(window).unk_0() as usize;
-        call1(Nw4rLytPaneVtable::at(table).unk_64() as usize, window as u32) as u8
+        call1(
+            Nw4rLytPaneVtable::at(table).unk_64() as usize,
+            window as u32,
+        ) as u8
     };
 
     let mut index = 0u8;
@@ -33610,15 +34435,13 @@ pub unsafe fn propagate_anim_flag_802ac0e0(window: usize, param_2: u32, param_3:
             window as u32,
             index as u32,
         ) as usize;
-        if child != 0 {
-            let child_table = platform::read_u32(child) as usize;
-            call3(
-                Nw4rLytPaneVtable::at(child_table).unk_28() as usize,
-                child as u32,
-                param_2,
-                param_3,
-            );
-        }
+        let child_table = platform::read_u32(child) as usize;
+        call3(
+            Nw4rLytPaneVtable::at(child_table).unk_28() as usize,
+            child as u32,
+            param_2,
+            param_3,
+        );
         index = index.wrapping_add(1);
     }
 
@@ -33626,10 +34449,10 @@ pub unsafe fn propagate_anim_flag_802ac0e0(window: usize, param_2: u32, param_3:
         return;
     }
 
-    let sentinel = window + Nw4rLytPane::OFFSET_CHILD_LIST;
+    let sentinel = (window as u32).wrapping_add(Nw4rLytPane::OFFSET_CHILD_LIST as u32) as usize;
     let mut node = Nw4rLytPane::at(window).child_list() as usize;
     while node != sentinel {
-        let child = node.wrapping_sub(4);
+        let child = (node as u32).wrapping_sub(4) as usize;
         let child_table = platform::read_u32(child) as usize;
         call4(
             Nw4rLytPaneVtable::at(child_table).unk_5c() as usize,
@@ -33724,8 +34547,8 @@ pub unsafe fn find_material_by_name_802afad0(window: usize, name: u32, param_3: 
 ///
 /// The body first runs virtual `+0x70`, then builds a 4-float rectangle from
 /// the child array: one facet reads its scale pair directly; four and eight
-/// facets read the first and the `+0x1C` record. The rectangle is folded into
-/// the two-word draw point by `0x802AC340`, virtual `+0x7C` is called, and the
+/// facets read the first and the `+0x1C` record. Virtual `+0x7C` receives
+/// the draw point from `0x802AC340` and the separate rectangle, and the
 /// final draw uses `+0x80`, `+0x84` or `+0x88` for 1, 4 or 8 facets.
 ///
 /// # Original (untabled)
@@ -33752,15 +34575,19 @@ pub unsafe fn find_material_by_name_802afad0(window: usize, name: u32, param_3: 
 /// raw-verified.
 pub unsafe fn draw_window_pane_802afc60(window: usize, param_2: u32) {
     let table = Nw4rLytWindow::at(window).unk_0() as usize;
-    call2(Nw4rLytPaneVtable::at(table).load_mtx() as usize, window as u32, param_2);
+    call2(
+        Nw4rLytPaneVtable::at(table).load_mtx() as usize,
+        window as u32,
+        param_2,
+    );
 
     let count = Nw4rLytWindow::at(window).frame_count();
     let children = Nw4rLytWindow::at(window).frames() as usize;
-    let mut rect = crate::platform::GuestLocal::new( [0f32; 4]);
+    let mut rect = crate::platform::GuestLocal::at_frame(0x30, [0f32; 4]);
 
     match count {
         1 => {
-            let mut pair = crate::platform::GuestLocal::new( [0f32; 2]);
+            let mut pair = crate::platform::GuestLocal::at_frame_unwritten(8, [0f32; 2]);
             call3(
                 W270_FN_802B4AE0,
                 pair.as_mut_ptr() as u32,
@@ -33770,8 +34597,8 @@ pub unsafe fn draw_window_pane_802afc60(window: usize, param_2: u32) {
             *rect = [pair[0], pair[0], pair[1], pair[1]];
         }
         4 | 8 => {
-            let mut first = crate::platform::GuestLocal::new( [0f32; 2]);
-            let mut second = crate::platform::GuestLocal::new( [0f32; 2]);
+            let mut first = crate::platform::GuestLocal::at_frame_unwritten(0x10, [0f32; 2]);
+            let mut second = crate::platform::GuestLocal::at_frame_unwritten(0x18, [0f32; 2]);
             call3(
                 W270_FN_802B4AE0,
                 first.as_mut_ptr() as u32,
@@ -33789,22 +34616,37 @@ pub unsafe fn draw_window_pane_802afc60(window: usize, param_2: u32) {
         _ => {}
     }
 
-    let mut rect_copy = crate::platform::GuestLocal::new( *rect);
-    let packed = w270_call_u64(W270_FN_802AC340, window as u32, rect.as_ptr() as u32);
+    let mut rect_copy = crate::platform::GuestLocal::at_frame(0x40, *rect);
+    let packed = w270_call_u64(W270_FN_802AC340, window as u32, rect[2].to_bits());
     let high = (packed >> 32) as u32;
     let low = packed as u32;
-    let mut point = crate::platform::GuestLocal::new( [high, low]);
+    let mut point = crate::platform::GuestLocal::at_frame(0x28, [high, low]);
 
     let table = Nw4rLytWindow::at(window).unk_0() as usize;
-    call4(
-        Nw4rLytPaneVtable::at(table).unk_7c() as usize,
-        window as u32,
-        point.as_mut_ptr() as u32,
-        rect_copy.as_mut_ptr() as u32,
-        Nw4rLytWindow::at(window).unk_b9() as u32,
-    );
+    let draw = Nw4rLytPaneVtable::at(table).unk_7c() as usize;
+    let point_ptr = point.as_mut_ptr() as u32;
+    let rect_ptr = rect_copy.as_mut_ptr() as u32;
+    let alpha = Nw4rLytWindow::at(window).unk_b9() as u32;
+    // The pair-returning 0x802AC340 leaves the unscaled coordinate in f1
+    // when it multiplies by 0.5. Otherwise the last frame width survives.
+    let origin = Nw4rLytPane::at(window).base_position();
+    let f1 = if origin / 3 == 1 {
+        Some(Nw4rLytPane::at(window).height())
+    } else if origin % 3 == 1 {
+        Some(-Nw4rLytPane::at(window).width())
+    } else if matches!(count, 1 | 4 | 8) {
+        Some(rect[1])
+    } else {
+        None
+    };
+    if let Some(width) = f1 {
+        let draw = crate::platform::guest_fn!(draw, fn(f32, u32, u32, u32, u32));
+        draw(width, window as u32, point_ptr, rect_ptr, alpha);
+    } else {
+        call4(draw, window as u32, point_ptr, rect_ptr, alpha);
+    }
 
-    let slot = match count {
+    let slot = match Nw4rLytWindow::at(window).frame_count() {
         1 => 0x80,
         4 => 0x84,
         8 => 0x88,
@@ -33815,7 +34657,7 @@ pub unsafe fn draw_window_pane_802afc60(window: usize, param_2: u32) {
         platform::read_u32(table + slot) as usize,
         window as u32,
         point.as_mut_ptr() as u32,
-        children as u32,
+        Nw4rLytWindow::at(window).frames(),
         rect_copy.as_mut_ptr() as u32,
         Nw4rLytWindow::at(window).unk_b9() as u32,
     );
@@ -33854,24 +34696,20 @@ pub unsafe fn draw_window_pane_802afc60(window: usize, param_2: u32) {
 /// # Confidence
 /// high - the guard, array stride and slot are raw-verified.
 pub unsafe fn animate_window_and_frame_materials_802afe40(window: usize, param_2: u32) {
-    platform::in_frame(0x802A_BE90, || nw4r_lyt_pane_animate_self(window, param_2));
+    call2(0x802A_BE90, window as u32, param_2);
 
     let flags = Nw4rLytPane::at(window).flags();
     if (flags & 0x01) == 0 && (param_2 & 0x01) != 0 {
         return;
     }
 
-    let children = Nw4rLytPane::at(window).unk_100() as usize;
-    let count = Nw4rLytPane::at(window).unk_104() as u32;
     let mut index = 0u32;
-    while index < count {
-        let child = RecAnimateWindowAndFrameMaterials802afe40Children::at(children).unk_4(index as usize) as usize;
+    while index < Nw4rLytPane::at(window).unk_104() as u32 {
+        let children = Nw4rLytPane::at(window).unk_100() as usize;
+        let child = RecAnimateWindowAndFrameMaterials802afe40Children::at(children)
+            .unk_4(index as usize) as usize;
         let table = platform::read_u32(child) as usize;
-        call2(
-            Nw4rLytPaneVtable::at(table).unk_1c() as usize,
-            child as u32,
-            param_2,
-        );
+        call1(Nw4rLytPaneVtable::at(table).unk_1c() as usize, child as u32);
         index += 1;
     }
 }
@@ -34016,12 +34854,10 @@ pub unsafe fn write_vertex_colour_802afbf0(base: usize, index: u32, src: usize) 
 // 0x802AB870 - colour element getter, slot 9
 // ---------------------------------------------------------------------------
 
-/// Returns the receiver's `+0xB8` byte, or virtual `+0x34` when `index == 16`.
+/// Returns the receiver's `+0xB8` byte for index 16, otherwise virtual `+0x34`.
 ///
-/// `cmpli cr0,0,r4,16` sets `EQ` for index 16; `bc 4,2` takes that arm and
-/// tail-dispatches the receiver's vtable `+0x34` with the index unchanged.
-/// Every other index falls through to `lbz r3,0xB8(r3)` and returns it
-/// zero-extended.
+/// `bne` tail-dispatches the vtable with the index unchanged. Equality
+/// falls through to `lbz r3,0xB8(r3)`.
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row for `0x802AB870`.
@@ -34034,13 +34870,13 @@ pub unsafe fn write_vertex_colour_802afbf0(base: usize, index: u32, src: usize) 
 ///
 /// # Arguments
 /// - `window`: the window/pane record (`r3`).
-/// - `index`: colour element index (`r4`); `16` selects the virtual arm.
+/// - `index`: colour element index (`r4`); `16` selects the alpha byte.
 ///
 /// # Returns
 /// The `+0xB8` byte zero-extended, or the dispatched method's `r3`.
 ///
 /// # Side effects
-/// One virtual call when `index == 16`.
+/// One virtual call when `index != 16`.
 ///
 /// # Safety
 /// `window` and its vtable must be valid for the dispatch arm.
@@ -34048,7 +34884,7 @@ pub unsafe fn write_vertex_colour_802afbf0(base: usize, index: u32, src: usize) 
 /// # Confidence
 /// high - the compare, both arms and the slot offset are raw-verified.
 pub unsafe fn read_colour_byte_802ab870(window: usize, index: u32) -> u32 {
-    if index == 16 {
+    if index != 16 {
         let table = Nw4rLytPane::at(window).unk_0() as usize;
         return call2(
             Nw4rLytPaneVtable::at(table).unk_34() as usize,
@@ -34663,7 +35499,7 @@ const D278_FN_802AC550: usize = 0x802A_C550;
 /// deleting-destructor arm.
 pub unsafe fn destroy_layout_80006d90(this: usize, free_flag: i32) -> usize {
     if this != 0 {
-        platform::in_frame(0x802A_CB80, || nw4r_lyt_layout_dtor(this, 0));
+        call2(0x802A_CB80, this as u32, 0);
         if free_flag > 0 {
             call1(FN_802B9280, this as u32);
         }
@@ -35198,7 +36034,11 @@ pub unsafe fn forward_to_vslot20_802ad1d0(this: usize, param_2: u32, param_3: u3
 /// medium - every offset, count, stride and call is literal; the record roles
 /// (window/collector/group entry) are `// inferred:` from the helper contracts
 /// translated in `resource::archive`, not from a name.
-pub unsafe fn create_anim_transform_bind_groups_802ad1f0(this: usize, param_2: usize, param_3: u32) -> u32 {
+pub unsafe fn create_anim_transform_bind_groups_802ad1f0(
+    this: usize,
+    param_2: usize,
+    param_3: u32,
+) -> u32 {
     if Nw4rLytLayout::at(this).root_pane() == 0 {
         return 0;
     }
@@ -35207,11 +36047,14 @@ pub unsafe fn create_anim_transform_bind_groups_802ad1f0(this: usize, param_2: u
     }
 
     let vtable = Nw4rLytLayout::at(this).unk_0() as usize;
-    let node = call1(Nw4rLytLayoutVtable::at(vtable).create_anim_transform() as usize, this as u32) as usize;
+    let node = call1(
+        Nw4rLytLayoutVtable::at(vtable).create_anim_transform() as usize,
+        this as u32,
+    ) as usize;
 
     let first_count = call1(D278_FN_802B5C20, param_2 as u32) as u32;
     let child = Nw4rLytAnimResource::at(param_2).unk_4() as usize;
-    if first_count == 0 {
+    if first_count & 0xffff == 0 {
         let node_vtable = platform::read_u32(node) as usize;
         call4(
             Nw4rLytAnimTransformVtable::at(node_vtable).unk_10() as usize,
@@ -35237,7 +36080,7 @@ pub unsafe fn create_anim_transform_bind_groups_802ad1f0(this: usize, param_2: u
         let mut i = 0u32;
         while i < (first_count & 0xffff) {
             let groups = Nw4rLytLayout::at(this).group_container() as usize;
-            let entry = platform::in_frame(0x802A_C830, || nw4r_lyt_group_container_find_group_by_name(groups, cursor));
+            let entry = call2(0x802A_C830, groups as u32, cursor as u32) as usize;
             let flag = call1(D278_FN_802B5C60, param_2 as u32) as u32;
             total = total.wrapping_add(call3(D278_FN_802B5DA0, param_2 as u32, entry as u32, flag));
             cursor = cursor.wrapping_add(0x14);
@@ -35257,22 +36100,16 @@ pub unsafe fn create_anim_transform_bind_groups_802ad1f0(this: usize, param_2: u
         let mut i = 0u32;
         while i < (first_count & 0xffff) {
             let groups = Nw4rLytLayout::at(this).group_container() as usize;
-            let entry = platform::in_frame(0x802A_C830, || nw4r_lyt_group_container_find_group_by_name(groups, cursor));
+            let entry = call2(0x802A_C830, groups as u32, cursor as u32) as usize;
             let flag = call1(D278_FN_802B5C60, param_2 as u32) as u32;
-            call4(
-                D278_FN_802B7310,
-                entry as u32,
-                node as u32,
-                flag,
-                1,
-            );
+            call4(D278_FN_802B7310, entry as u32, node as u32, flag, 1);
             cursor = cursor.wrapping_add(0x14);
             i = i.wrapping_add(1);
         }
     }
 
     let second_count = call1(D278_FN_802B5C80, param_2 as u32) as u32;
-    if second_count != 0 {
+    if second_count & 0xffff != 0 {
         let mut cursor = call1(D278_FN_802B5CA0, param_2 as u32) as usize;
         let mut i = 0u32;
         while i < (second_count & 0xffff) {
@@ -35285,15 +36122,21 @@ pub unsafe fn create_anim_transform_bind_groups_802ad1f0(this: usize, param_2: u
                 1,
             ) as usize;
 
-            let mut record = crate::platform::GuestLocal::new( [0u32; 10]);
+            let mut record = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 6]);
             let local = record.as_mut_ptr() as usize;
             call1(D278_FN_802B5AF0, local as u32);
             call1(D278_FN_802B5E10, local as u32);
-            call3(D278_FN_802B5E50, local as u32, collector as u32, param_2 as u32);
+            call3(
+                D278_FN_802B5E50,
+                local as u32,
+                collector as u32,
+                param_2 as u32,
+            );
 
             if Nw4rLytAnimShareInfo::at(local).count() != 0 {
                 let groups = Nw4rLytLayout::at(this).group_container() as usize;
-                let entry = platform::in_frame(0x802A_C830, || nw4r_lyt_group_container_find_group_by_name(groups, cursor.wrapping_add(0x11)));
+                let entry =
+                    call2(0x802A_C830, groups as u32, cursor.wrapping_add(0x11) as u32) as usize;
                 let sentinel = entry + Nw4rLytGroup::OFFSET_PANE_LIST;
                 let mut link = Nw4rLytGroup::at(entry).pane_list() as usize;
                 while link != sentinel {
@@ -35304,13 +36147,14 @@ pub unsafe fn create_anim_transform_bind_groups_802ad1f0(this: usize, param_2: u
                             let flag = call1(D278_FN_802B5C60, param_2 as u32) as u32;
                             let records = call1(D278_FN_802B5C40, param_2 as u32) as usize;
                             let groups = Nw4rLytLayout::at(this).group_container() as usize;
-                            if platform::in_frame(0x802A_CA70, || nw4r_lyt_unnamed_lyt_layout_cpp_is_include_animation_group_ref(
-                                groups,
-                                records,
+                            if call5(
+                                0x802A_CA70,
+                                groups as u32,
+                                records as u32,
                                 first_count & 0xffff,
                                 flag,
-                                value,
-                            )) == 0
+                                value as u32,
+                            ) == 0
                             {
                                 skip = true;
                             }
@@ -35725,11 +36569,7 @@ pub unsafe fn destroy_text_record_802ae190(this: usize, delete_flag: i32) -> usi
             let font = Nw4rLytTextBox::at(this).font() as usize;
             if font != 0 {
                 call_vtable1_ret(font, 0x08, 0xffff_ffff);
-                call2(
-                    FN_801D5550,
-                    platform::read_u32(SDA_8042ADC8),
-                    font as u32,
-                );
+                call2(FN_801D5550, platform::read_u32(SDA_8042ADC8), font as u32);
             }
             let flags = Nw4rLytTextBox::at(this).text_box_flags() & 0x7f;
             Nw4rLytTextBox::at(this).set_text_box_flags(flags);
@@ -35744,13 +36584,9 @@ pub unsafe fn destroy_text_record_802ae190(this: usize, delete_flag: i32) -> usi
         if child != 0 {
             if Nw4rLytMaterial::at(child).unk_59() == 0 {
                 call_vtable1_ret(child, 0x08, 0xffff_ffff);
-                call2(
-                    FN_801D5550,
-                    platform::read_u32(SDA_8042ADC8),
-                    child as u32,
-                );
+                call2(FN_801D5550, platform::read_u32(SDA_8042ADC8), child as u32);
+                Nw4rLytTextBox::at(this).set_material(0);
             }
-            Nw4rLytTextBox::at(this).set_material(0);
         }
 
         // observed 0x802AE2C8..0x802AE2D8: this table's slot 28.
@@ -35762,7 +36598,7 @@ pub unsafe fn destroy_text_record_802ae190(this: usize, delete_flag: i32) -> usi
             4,
             2,
         );
-        platform::in_frame(0x802A_B680, || nw4r_lyt_pane_dtor(this, 0));
+        call2(0x802A_B680, this as u32, 0);
 
         if delete_flag > 0 {
             call1(FN_802B9280, this as u32);

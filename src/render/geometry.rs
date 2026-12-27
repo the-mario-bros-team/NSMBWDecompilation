@@ -2579,13 +2579,11 @@ pub unsafe fn d_proc_share_proc_c_draw_opa(this: usize) {
 /// read (Ghidra types the argument `short` because it sees the `sth`).
 pub unsafe fn d3d_rtex_kinoko_kuki_c_set_b_point(scale: f32, this: usize, angle: u16) {
     // observed 0x8000D75C..0x8000D76C: `addi r31,r4,0x4000`, `sth r31,0xA(r1)`,
-    // then `psq_l f1,0(r4),0,0`; the GQR converts the stored u16 to f32.
-    let phase = ((angle.wrapping_add(0x4000)) as f32) * read_f32(F32_PHASE_SCALE);
-
-    let first = call_f32(FN_80237C40, phase);
-    let second = call_f32(FN_80237BD0, phase);
-
+    // then `psq_l f1,0(r4),1,3`; the GQR converts the stored u16 to f32.
+    let angle = angle.wrapping_add(0x4000) as f32;
+    let first = call_f32(FN_80237C40, read_f32(F32_PHASE_SCALE) * angle);
     D3dRtexKinokoKuki::at(this).set_unk_d0c(scale * first);
+    let second = call_f32(FN_80237BD0, read_f32(F32_PHASE_SCALE) * angle);
     D3dRtexKinokoKuki::at(this).set_unk_d1c(read_f32(F32_ZERO_B0E4));
     D3dRtexKinokoKuki::at(this).set_unk_d10(scale * second);
     // observed 0x8000D7A8: `fneg f2,f31`, f31 being `scale`.
@@ -2623,15 +2621,18 @@ pub unsafe fn d3d_rtex_kinoko_kuki_c_set_b_point(scale: f32, this: usize, angle:
 /// Ghidra drops `f1`/`r4` from its prototype because the callee has no
 /// recovered signature, not because they are unused.
 pub unsafe fn d3d_rtex_kinoko_kuki_c_acm_line(this: usize, angle: u16, scale: f32) {
-    platform::in_frame(0x8000_D740, || d3d_rtex_kinoko_kuki_c_set_b_point(scale, this, angle));
-    platform::in_frame(0x8000_FBA0, || hash_76_fe292_e_e239_a199(
-        this,
-        this + D3dRtexKinokoKuki::OFFSET_UNK_D0C,
-        this + D3dRtexKinokoKuki::OFFSET_UNK_D24,
-        this + D3dRtexKinokoKuki::OFFSET_UNK_D24,
-        this + D3dRtexKinokoKuki::OFFSET_UNK_CA0,
+    let set_point = platform::guest_fn!(0x8000_D740usize, fn(f32, usize, u16));
+    set_point(scale, this, angle);
+    let scale_ptr = (this + D3dRtexKinokoKuki::OFFSET_UNK_D24) as u32;
+    call_f32_5u32(
+        0x8000_FBA0,
         read_f32(F32_ZERO_B0E4),
-    ));
+        this as u32,
+        (this + D3dRtexKinokoKuki::OFFSET_UNK_D0C) as u32,
+        scale_ptr,
+        scale_ptr,
+        (this + D3dRtexKinokoKuki::OFFSET_UNK_CA0) as u32,
+    );
 }
 
 /// Builds and submits one quad's transform matrix from the global render
@@ -3069,8 +3070,16 @@ pub unsafe fn hash_76_fe292_e_e239_a199(
     e: usize,
     scale: f32,
 ) {
-    let end = platform::in_frame(0x8000_F950, || hash_44_f47_ace_25_cfe4_f9(scale, a, b, c, d, e));
-    platform::in_frame(0x8000_DF60, || crate::game::path::hash_98_e6_b2_b6_36644_dac(a, e, end));
+    let end = call_f32_5u32(
+        0x8000_F950,
+        scale,
+        a as u32,
+        b as u32,
+        c as u32,
+        d as u32,
+        e as u32,
+    );
+    platform::call3(0x8000_DF60, a as u32, e as u32, end);
 }
 
 // ===========================================================================
@@ -4663,6 +4672,26 @@ pub unsafe fn scale_rows_in_place_80254fa0(dst: usize, src: usize) {
     crate::game::layouts::RecScaleRowsInPlace80254fa0Dst::at(dst as usize).set_unk_1c( one + m7 * s1 - s1);
 }
 
+// Preserve the first NaN (including its sign) in the DOL's operand order.
+// Host arithmetic can commute the operands or fold fneg + fadds into fsubs.
+fn rotation_add(a: f32, b: f32) -> f32 {
+    if a.is_nan() {
+        f32::from_bits(a.to_bits() | 0x0040_0000)
+    } else if b.is_nan() {
+        f32::from_bits(b.to_bits() | 0x0040_0000)
+    } else {
+        a + b
+    }
+}
+
+fn rotation_mul(a: f32, b: f32) -> f32 {
+    if a.is_nan() || b.is_nan() {
+        rotation_add(a, b)
+    } else {
+        a * b
+    }
+}
+
 /// Rotates the block in place about the `(0.5, 0.5)` pivot.
 ///
 /// Both columns are rotated by the sine/cosine pair and the two translation
@@ -4713,14 +4742,28 @@ pub unsafe fn rotate_block_in_place_80255020(dst: usize, src: usize) {
     let t7 = half * cos;
     let t9 = half - t7;
     let t10 = half * sin;
-    write_f32(dst, cos * m0 + sin * m4);
-    crate::game::layouts::RecRotateBlockInPlace80255020Dst::at(dst as usize).set_unk_10( -sin * m0 + cos * m4);
-    crate::game::layouts::RecRotateBlockInPlace80255020Dst::at(dst as usize).set_unk_4( cos * m1 + sin * m5);
-    crate::game::layouts::RecRotateBlockInPlace80255020Dst::at(dst as usize).set_unk_14( -sin * m1 + cos * m5);
-    crate::game::layouts::RecRotateBlockInPlace80255020Dst::at(dst as usize).set_unk_8( cos * m2 + sin * m6);
-    crate::game::layouts::RecRotateBlockInPlace80255020Dst::at(dst as usize).set_unk_18( -sin * m2 + cos * m6);
-    crate::game::layouts::RecRotateBlockInPlace80255020Dst::at(dst as usize).set_unk_c( t9 + (cos * m3 + sin * m7) - t10);
-    crate::game::layouts::RecRotateBlockInPlace80255020Dst::at(dst as usize).set_unk_1c( t10 + (t9 + (-sin * m3 + cos * m7)));
+    write_f32(
+        dst,
+        rotation_add(rotation_mul(cos, m0), rotation_mul(sin, m4)),
+    );
+    crate::game::layouts::RecRotateBlockInPlace80255020Dst::at(dst as usize)
+        .set_unk_10(rotation_add(rotation_mul(-sin, m0), rotation_mul(cos, m4)));
+    crate::game::layouts::RecRotateBlockInPlace80255020Dst::at(dst as usize)
+        .set_unk_4(rotation_add(rotation_mul(cos, m1), rotation_mul(sin, m5)));
+    crate::game::layouts::RecRotateBlockInPlace80255020Dst::at(dst as usize)
+        .set_unk_14(rotation_add(rotation_mul(-sin, m1), rotation_mul(cos, m5)));
+    crate::game::layouts::RecRotateBlockInPlace80255020Dst::at(dst as usize)
+        .set_unk_8(rotation_add(rotation_mul(cos, m2), rotation_mul(sin, m6)));
+    crate::game::layouts::RecRotateBlockInPlace80255020Dst::at(dst as usize)
+        .set_unk_18(rotation_add(rotation_mul(-sin, m2), rotation_mul(cos, m6)));
+    crate::game::layouts::RecRotateBlockInPlace80255020Dst::at(dst as usize)
+        .set_unk_c(t9 + rotation_add(rotation_mul(cos, m3), rotation_mul(sin, m7)) - t10);
+    crate::game::layouts::RecRotateBlockInPlace80255020Dst::at(dst as usize).set_unk_1c(
+        rotation_add(
+            t10,
+            t9 + rotation_add(rotation_mul(-sin, m3), rotation_mul(cos, m7)),
+        ),
+    );
 }
 
 /// Adds the two source offsets to the translation components in place.
@@ -4814,21 +4857,31 @@ pub unsafe fn rotate_block_in_place_80255180(dst: usize, src: usize) {
     let s2 = crate::game::layouts::RecRotateBlockInPlace80255180Src::at(src as usize).unk_8();
     let angle = angle_step * s2;
     let (sin, cos) = host_sincos(angle as f64);
-    let t1 = s1 * sin;
-    let t2 = s1 * cos;
+    let t1 = rotation_mul(s1, sin);
+    let t2 = rotation_mul(s1, cos);
     let t4 = -t1;
     let t5 = m7 - half;
     let t6 = m3 - half;
-    let t7 = s0 * cos;
-    let t8 = s0 * sin;
-    crate::game::layouts::RecRotateBlockInPlace80255180Dst::at(dst as usize).set_unk_1c( one + (t4 * t6 + t2 * t5 - half * s1));
-    crate::game::layouts::RecRotateBlockInPlace80255180Dst::at(dst as usize).set_unk_10( t4 * m0 + t2 * m4);
-    write_f32(dst, t7 * m0 + t8 * m4);
-    crate::game::layouts::RecRotateBlockInPlace80255180Dst::at(dst as usize).set_unk_4( t7 * m1 + t8 * m5);
-    crate::game::layouts::RecRotateBlockInPlace80255180Dst::at(dst as usize).set_unk_14( t4 * m1 + t2 * m5);
-    crate::game::layouts::RecRotateBlockInPlace80255180Dst::at(dst as usize).set_unk_8( t7 * m2 + t8 * m6);
-    crate::game::layouts::RecRotateBlockInPlace80255180Dst::at(dst as usize).set_unk_18( t4 * m2 + t2 * m6);
-    crate::game::layouts::RecRotateBlockInPlace80255180Dst::at(dst as usize).set_unk_c( half * s0 + (t7 * t6 + t8 * t5));
+    let t7 = rotation_mul(s0, cos);
+    let t8 = rotation_mul(s0, sin);
+    crate::game::layouts::RecRotateBlockInPlace80255180Dst::at(dst as usize)
+        .set_unk_1c(one + (rotation_add(rotation_mul(t4, t6), rotation_mul(t2, t5)) - half * s1));
+    crate::game::layouts::RecRotateBlockInPlace80255180Dst::at(dst as usize)
+        .set_unk_10(rotation_add(rotation_mul(t4, m0), rotation_mul(t2, m4)));
+    write_f32(
+        dst,
+        rotation_add(rotation_mul(t7, m0), rotation_mul(t8, m4)),
+    );
+    crate::game::layouts::RecRotateBlockInPlace80255180Dst::at(dst as usize)
+        .set_unk_4(rotation_add(rotation_mul(t7, m1), rotation_mul(t8, m5)));
+    crate::game::layouts::RecRotateBlockInPlace80255180Dst::at(dst as usize)
+        .set_unk_14(rotation_add(rotation_mul(t4, m1), rotation_mul(t2, m5)));
+    crate::game::layouts::RecRotateBlockInPlace80255180Dst::at(dst as usize)
+        .set_unk_8(rotation_add(rotation_mul(t7, m2), rotation_mul(t8, m6)));
+    crate::game::layouts::RecRotateBlockInPlace80255180Dst::at(dst as usize)
+        .set_unk_18(rotation_add(rotation_mul(t4, m2), rotation_mul(t2, m6)));
+    crate::game::layouts::RecRotateBlockInPlace80255180Dst::at(dst as usize)
+        .set_unk_c(half * s0 + rotation_add(rotation_mul(t7, t6), rotation_mul(t8, t5)));
 }
 
 /// Rotates the block in place and applies the two source offsets.
@@ -5199,16 +5252,20 @@ pub unsafe fn write_rotated_scaled_block_80255a00(dst: usize, src: usize) {
     let s2 = crate::game::layouts::RecWriteRotatedScaledBlock80255a00Src::at(src as usize).unk_8();
     let angle = angle_step * s2;
     let (sin, cos) = host_sincos(angle as f64);
-    let t1 = s1 * cos;
-    let t3 = s0 * sin;
+    let t1 = rotation_mul(s1, cos);
+    let t3 = rotation_mul(s0, sin);
     write_f32(dst, s0 * cos);
-    crate::game::layouts::RecWriteRotatedScaledBlock80255a00Dst::at(dst as usize).set_unk_8( zero);
-    crate::game::layouts::RecWriteRotatedScaledBlock80255a00Dst::at(dst as usize).set_unk_4( -t3);
-    crate::game::layouts::RecWriteRotatedScaledBlock80255a00Dst::at(dst as usize).set_unk_c( s0 * sin);
-    crate::game::layouts::RecWriteRotatedScaledBlock80255a00Dst::at(dst as usize).set_unk_10( s1 * sin);
-    crate::game::layouts::RecWriteRotatedScaledBlock80255a00Dst::at(dst as usize).set_unk_14( s1 * cos);
-    crate::game::layouts::RecWriteRotatedScaledBlock80255a00Dst::at(dst as usize).set_unk_18( zero);
-    crate::game::layouts::RecWriteRotatedScaledBlock80255a00Dst::at(dst as usize).set_unk_1c( one + -t1);
+    crate::game::layouts::RecWriteRotatedScaledBlock80255a00Dst::at(dst as usize).set_unk_8(zero);
+    crate::game::layouts::RecWriteRotatedScaledBlock80255a00Dst::at(dst as usize).set_unk_4(-t3);
+    crate::game::layouts::RecWriteRotatedScaledBlock80255a00Dst::at(dst as usize)
+        .set_unk_c(s0 * sin);
+    crate::game::layouts::RecWriteRotatedScaledBlock80255a00Dst::at(dst as usize)
+        .set_unk_10(s1 * sin);
+    crate::game::layouts::RecWriteRotatedScaledBlock80255a00Dst::at(dst as usize)
+        .set_unk_14(s1 * cos);
+    crate::game::layouts::RecWriteRotatedScaledBlock80255a00Dst::at(dst as usize).set_unk_18(zero);
+    crate::game::layouts::RecWriteRotatedScaledBlock80255a00Dst::at(dst as usize)
+        .set_unk_1c(rotation_add(one, -t1));
 }
 
 /// Writes the `0x802F8F28` pivot scale block.
@@ -5525,13 +5582,21 @@ pub unsafe fn rotate_block_in_place_80255f90(dst: usize, src: usize) {
     let t7 = m3 - s3;
     let t13 = m7 + s4;
     write_f32(dst, cos * m0 - sin * m4);
-    crate::game::layouts::RecRotateBlockInPlace80255f90Dst::at(dst as usize).set_unk_10( sin * m0 + cos * m4);
-    crate::game::layouts::RecRotateBlockInPlace80255f90Dst::at(dst as usize).set_unk_4( cos * m1 - sin * m5);
-    crate::game::layouts::RecRotateBlockInPlace80255f90Dst::at(dst as usize).set_unk_14( sin * m1 + cos * m5);
-    crate::game::layouts::RecRotateBlockInPlace80255f90Dst::at(dst as usize).set_unk_8( cos * m2 - sin * m6);
-    crate::game::layouts::RecRotateBlockInPlace80255f90Dst::at(dst as usize).set_unk_18( sin * m2 + cos * m6);
-    crate::game::layouts::RecRotateBlockInPlace80255f90Dst::at(dst as usize).set_unk_c( sin + (cos * t7 - sin * t13));
-    crate::game::layouts::RecRotateBlockInPlace80255f90Dst::at(dst as usize).set_unk_1c( one + (sin * t7 + cos * t13 - cos));
+    crate::game::layouts::RecRotateBlockInPlace80255f90Dst::at(dst as usize)
+        .set_unk_10(rotation_add(rotation_mul(sin, m0), rotation_mul(cos, m4)));
+    crate::game::layouts::RecRotateBlockInPlace80255f90Dst::at(dst as usize)
+        .set_unk_4(cos * m1 - sin * m5);
+    crate::game::layouts::RecRotateBlockInPlace80255f90Dst::at(dst as usize)
+        .set_unk_14(rotation_add(rotation_mul(sin, m1), rotation_mul(cos, m5)));
+    crate::game::layouts::RecRotateBlockInPlace80255f90Dst::at(dst as usize)
+        .set_unk_8(cos * m2 - sin * m6);
+    crate::game::layouts::RecRotateBlockInPlace80255f90Dst::at(dst as usize)
+        .set_unk_18(rotation_add(rotation_mul(sin, m2), rotation_mul(cos, m6)));
+    crate::game::layouts::RecRotateBlockInPlace80255f90Dst::at(dst as usize).set_unk_c(
+        rotation_add(sin, rotation_mul(cos, t7) - rotation_mul(sin, t13)),
+    );
+    crate::game::layouts::RecRotateBlockInPlace80255f90Dst::at(dst as usize)
+        .set_unk_1c(one + (rotation_add(rotation_mul(sin, t7), rotation_mul(cos, t13)) - cos));
 }
 
 /// Scales both columns of the block in place and applies the two source offsets (`B` constants).
@@ -5897,13 +5962,15 @@ pub unsafe fn write_pivot_rotation_block_80256710(dst: usize, src: usize) {
     let t1 = half + s3;
     let t3 = s4 - half;
     write_f32(dst, cos);
-    crate::game::layouts::RecWritePivotRotationBlock80256710Dst::at(dst as usize).set_unk_4( sin);
-    crate::game::layouts::RecWritePivotRotationBlock80256710Dst::at(dst as usize).set_unk_8( zero);
-    crate::game::layouts::RecWritePivotRotationBlock80256710Dst::at(dst as usize).set_unk_c( half + (-cos * t1 + sin * t3));
-    crate::game::layouts::RecWritePivotRotationBlock80256710Dst::at(dst as usize).set_unk_10( -sin);
-    crate::game::layouts::RecWritePivotRotationBlock80256710Dst::at(dst as usize).set_unk_14( cos);
-    crate::game::layouts::RecWritePivotRotationBlock80256710Dst::at(dst as usize).set_unk_18( zero);
-    crate::game::layouts::RecWritePivotRotationBlock80256710Dst::at(dst as usize).set_unk_1c( half + (sin * t1 + cos * t3));
+    crate::game::layouts::RecWritePivotRotationBlock80256710Dst::at(dst as usize).set_unk_4(sin);
+    crate::game::layouts::RecWritePivotRotationBlock80256710Dst::at(dst as usize).set_unk_8(zero);
+    crate::game::layouts::RecWritePivotRotationBlock80256710Dst::at(dst as usize)
+        .set_unk_c(half + rotation_add(rotation_mul(-cos, t1), rotation_mul(sin, t3)));
+    crate::game::layouts::RecWritePivotRotationBlock80256710Dst::at(dst as usize).set_unk_10(-sin);
+    crate::game::layouts::RecWritePivotRotationBlock80256710Dst::at(dst as usize).set_unk_14(cos);
+    crate::game::layouts::RecWritePivotRotationBlock80256710Dst::at(dst as usize).set_unk_18(zero);
+    crate::game::layouts::RecWritePivotRotationBlock80256710Dst::at(dst as usize)
+        .set_unk_1c(half + rotation_add(rotation_mul(sin, t1), rotation_mul(cos, t3)));
 }
 
 /// Writes the `C` pivot scale block.
@@ -6155,21 +6222,31 @@ pub unsafe fn rotate_block_in_place_80256af0(dst: usize, src: usize) {
     let s2 = crate::game::layouts::RecRotateBlockInPlace80256af0Src::at(src as usize).unk_8();
     let angle = angle_step * s2;
     let (sin, cos) = host_sincos(angle as f64);
-    let t1 = s1 * sin;
-    let t2 = s0 * sin;
-    let t3 = s0 * cos;
+    let t1 = rotation_mul(s1, sin);
+    let t2 = rotation_mul(s0, sin);
+    let t3 = rotation_mul(s0, cos);
     let t4 = -t1;
     let t5 = m3 - half;
     let t6 = m7 - half;
-    let t7 = s1 * cos;
-    crate::game::layouts::RecRotateBlockInPlace80256af0Dst::at(dst as usize).set_unk_c( half + (t3 * t5 + t2 * t6));
-    crate::game::layouts::RecRotateBlockInPlace80256af0Dst::at(dst as usize).set_unk_1c( half + (t4 * t5 + t7 * t6));
-    write_f32(dst, t3 * m0 + t2 * m4);
-    crate::game::layouts::RecRotateBlockInPlace80256af0Dst::at(dst as usize).set_unk_10( t4 * m0 + t7 * m4);
-    crate::game::layouts::RecRotateBlockInPlace80256af0Dst::at(dst as usize).set_unk_4( t3 * m1 + t2 * m5);
-    crate::game::layouts::RecRotateBlockInPlace80256af0Dst::at(dst as usize).set_unk_14( t4 * m1 + t7 * m5);
-    crate::game::layouts::RecRotateBlockInPlace80256af0Dst::at(dst as usize).set_unk_8( t3 * m2 + t2 * m6);
-    crate::game::layouts::RecRotateBlockInPlace80256af0Dst::at(dst as usize).set_unk_18( t4 * m2 + t7 * m6);
+    let t7 = rotation_mul(s1, cos);
+    crate::game::layouts::RecRotateBlockInPlace80256af0Dst::at(dst as usize)
+        .set_unk_c(half + rotation_add(rotation_mul(t3, t5), rotation_mul(t2, t6)));
+    crate::game::layouts::RecRotateBlockInPlace80256af0Dst::at(dst as usize)
+        .set_unk_1c(half + rotation_add(rotation_mul(t4, t5), rotation_mul(t7, t6)));
+    write_f32(
+        dst,
+        rotation_add(rotation_mul(t3, m0), rotation_mul(t2, m4)),
+    );
+    crate::game::layouts::RecRotateBlockInPlace80256af0Dst::at(dst as usize)
+        .set_unk_10(rotation_add(rotation_mul(t4, m0), rotation_mul(t7, m4)));
+    crate::game::layouts::RecRotateBlockInPlace80256af0Dst::at(dst as usize)
+        .set_unk_4(rotation_add(rotation_mul(t3, m1), rotation_mul(t2, m5)));
+    crate::game::layouts::RecRotateBlockInPlace80256af0Dst::at(dst as usize)
+        .set_unk_14(rotation_add(rotation_mul(t4, m1), rotation_mul(t7, m5)));
+    crate::game::layouts::RecRotateBlockInPlace80256af0Dst::at(dst as usize)
+        .set_unk_8(rotation_add(rotation_mul(t3, m2), rotation_mul(t2, m6)));
+    crate::game::layouts::RecRotateBlockInPlace80256af0Dst::at(dst as usize)
+        .set_unk_18(rotation_add(rotation_mul(t4, m2), rotation_mul(t7, m6)));
 }
 
 /// Rotates the block in place and applies the two source offsets (`C` constants).
@@ -6209,15 +6286,20 @@ pub unsafe fn rotate_block_offset_in_place_80256c40(dst: usize, src: usize) {
     let angle_step = read_f32(F32_ANGLE_STEP_C_228);
     let half = read_f32(F32_HALF_C_228);
     let m0 = read_f32(dst);
-    let m4 = crate::game::layouts::RecRotateBlockOffsetInPlace80256c40Dst::at(dst as usize).unk_10();
+    let m4 =
+        crate::game::layouts::RecRotateBlockOffsetInPlace80256c40Dst::at(dst as usize).unk_10();
     let m1 = crate::game::layouts::RecRotateBlockOffsetInPlace80256c40Dst::at(dst as usize).unk_4();
-    let m5 = crate::game::layouts::RecRotateBlockOffsetInPlace80256c40Dst::at(dst as usize).unk_14();
+    let m5 =
+        crate::game::layouts::RecRotateBlockOffsetInPlace80256c40Dst::at(dst as usize).unk_14();
     let m2 = crate::game::layouts::RecRotateBlockOffsetInPlace80256c40Dst::at(dst as usize).unk_8();
-    let m6 = crate::game::layouts::RecRotateBlockOffsetInPlace80256c40Dst::at(dst as usize).unk_18();
+    let m6 =
+        crate::game::layouts::RecRotateBlockOffsetInPlace80256c40Dst::at(dst as usize).unk_18();
     let m3 = crate::game::layouts::RecRotateBlockOffsetInPlace80256c40Dst::at(dst as usize).unk_c();
     let s3 = crate::game::layouts::RecRotateBlockOffsetInPlace80256c40Src::at(src as usize).unk_c();
-    let m7 = crate::game::layouts::RecRotateBlockOffsetInPlace80256c40Dst::at(dst as usize).unk_1c();
-    let s4 = crate::game::layouts::RecRotateBlockOffsetInPlace80256c40Src::at(src as usize).unk_10();
+    let m7 =
+        crate::game::layouts::RecRotateBlockOffsetInPlace80256c40Dst::at(dst as usize).unk_1c();
+    let s4 =
+        crate::game::layouts::RecRotateBlockOffsetInPlace80256c40Src::at(src as usize).unk_10();
     let s2 = crate::game::layouts::RecRotateBlockOffsetInPlace80256c40Src::at(src as usize).unk_8();
     let angle = angle_step * s2;
     let (sin, cos) = host_sincos(angle as f64);
@@ -6225,14 +6307,24 @@ pub unsafe fn rotate_block_offset_in_place_80256c40(dst: usize, src: usize) {
     let t15 = m7 + s4;
     let t17 = t8 - half;
     let t18 = t15 - half;
-    write_f32(dst, cos * m0 + sin * m4);
-    crate::game::layouts::RecRotateBlockOffsetInPlace80256c40Dst::at(dst as usize).set_unk_10( -sin * m0 + cos * m4);
-    crate::game::layouts::RecRotateBlockOffsetInPlace80256c40Dst::at(dst as usize).set_unk_4( cos * m1 + sin * m5);
-    crate::game::layouts::RecRotateBlockOffsetInPlace80256c40Dst::at(dst as usize).set_unk_14( -sin * m1 + cos * m5);
-    crate::game::layouts::RecRotateBlockOffsetInPlace80256c40Dst::at(dst as usize).set_unk_8( cos * m2 + sin * m6);
-    crate::game::layouts::RecRotateBlockOffsetInPlace80256c40Dst::at(dst as usize).set_unk_18( -sin * m2 + cos * m6);
-    crate::game::layouts::RecRotateBlockOffsetInPlace80256c40Dst::at(dst as usize).set_unk_c( half + (cos * t17 + sin * t18));
-    crate::game::layouts::RecRotateBlockOffsetInPlace80256c40Dst::at(dst as usize).set_unk_1c( half + (-sin * t17 + cos * t18));
+    write_f32(
+        dst,
+        rotation_add(rotation_mul(cos, m0), rotation_mul(sin, m4)),
+    );
+    crate::game::layouts::RecRotateBlockOffsetInPlace80256c40Dst::at(dst as usize)
+        .set_unk_10(rotation_add(rotation_mul(-sin, m0), rotation_mul(cos, m4)));
+    crate::game::layouts::RecRotateBlockOffsetInPlace80256c40Dst::at(dst as usize)
+        .set_unk_4(rotation_add(rotation_mul(cos, m1), rotation_mul(sin, m5)));
+    crate::game::layouts::RecRotateBlockOffsetInPlace80256c40Dst::at(dst as usize)
+        .set_unk_14(rotation_add(rotation_mul(-sin, m1), rotation_mul(cos, m5)));
+    crate::game::layouts::RecRotateBlockOffsetInPlace80256c40Dst::at(dst as usize)
+        .set_unk_8(rotation_add(rotation_mul(cos, m2), rotation_mul(sin, m6)));
+    crate::game::layouts::RecRotateBlockOffsetInPlace80256c40Dst::at(dst as usize)
+        .set_unk_18(rotation_add(rotation_mul(-sin, m2), rotation_mul(cos, m6)));
+    crate::game::layouts::RecRotateBlockOffsetInPlace80256c40Dst::at(dst as usize)
+        .set_unk_c(half + rotation_add(rotation_mul(cos, t17), rotation_mul(sin, t18)));
+    crate::game::layouts::RecRotateBlockOffsetInPlace80256c40Dst::at(dst as usize)
+        .set_unk_1c(half + rotation_add(rotation_mul(-sin, t17), rotation_mul(cos, t18)));
 }
 
 /// Scales both columns of the block in place and applies the two source offsets (`C` constants).
@@ -6342,21 +6434,31 @@ pub unsafe fn update_block_full_80256e20(dst: usize, src: usize) {
     let s2 = crate::game::layouts::RecUpdateBlockFull80256e20Src::at(src as usize).unk_8();
     let angle = angle_step * s2;
     let (sin, cos) = host_sincos(angle as f64);
-    let t1 = s1 * sin;
+    let t1 = rotation_mul(s1, sin);
     let t2 = m3 - s3;
-    let t3 = s0 * sin;
-    let t4 = s0 * cos;
+    let t3 = rotation_mul(s0, sin);
+    let t4 = rotation_mul(s0, cos);
     let t5 = -t1;
     let t6 = t2 - half;
     let t7 = m7 + s4;
-    let t8 = s1 * cos;
+    let t8 = rotation_mul(s1, cos);
     let t10 = t7 - half;
-    write_f32(dst, t4 * m0 + t3 * m4);
-    crate::game::layouts::RecUpdateBlockFull80256e20Dst::at(dst as usize).set_unk_c( half + (t4 * t6 + t3 * t10));
-    crate::game::layouts::RecUpdateBlockFull80256e20Dst::at(dst as usize).set_unk_1c( half + (t5 * t6 + t8 * t10));
-    crate::game::layouts::RecUpdateBlockFull80256e20Dst::at(dst as usize).set_unk_10( t5 * m0 + t8 * m4);
-    crate::game::layouts::RecUpdateBlockFull80256e20Dst::at(dst as usize).set_unk_4( t4 * m1 + t3 * m5);
-    crate::game::layouts::RecUpdateBlockFull80256e20Dst::at(dst as usize).set_unk_14( t5 * m1 + t8 * m5);
-    crate::game::layouts::RecUpdateBlockFull80256e20Dst::at(dst as usize).set_unk_8( t4 * m2 + t3 * m6);
-    crate::game::layouts::RecUpdateBlockFull80256e20Dst::at(dst as usize).set_unk_18( t5 * m2 + t8 * m6);
+    write_f32(
+        dst,
+        rotation_add(rotation_mul(t4, m0), rotation_mul(t3, m4)),
+    );
+    crate::game::layouts::RecUpdateBlockFull80256e20Dst::at(dst as usize)
+        .set_unk_c(half + rotation_add(rotation_mul(t4, t6), rotation_mul(t3, t10)));
+    crate::game::layouts::RecUpdateBlockFull80256e20Dst::at(dst as usize)
+        .set_unk_1c(half + rotation_add(rotation_mul(t5, t6), rotation_mul(t8, t10)));
+    crate::game::layouts::RecUpdateBlockFull80256e20Dst::at(dst as usize)
+        .set_unk_10(rotation_add(rotation_mul(t5, m0), rotation_mul(t8, m4)));
+    crate::game::layouts::RecUpdateBlockFull80256e20Dst::at(dst as usize)
+        .set_unk_4(rotation_add(rotation_mul(t4, m1), rotation_mul(t3, m5)));
+    crate::game::layouts::RecUpdateBlockFull80256e20Dst::at(dst as usize)
+        .set_unk_14(rotation_add(rotation_mul(t5, m1), rotation_mul(t8, m5)));
+    crate::game::layouts::RecUpdateBlockFull80256e20Dst::at(dst as usize)
+        .set_unk_8(rotation_add(rotation_mul(t4, m2), rotation_mul(t3, m6)));
+    crate::game::layouts::RecUpdateBlockFull80256e20Dst::at(dst as usize)
+        .set_unk_18(rotation_add(rotation_mul(t5, m2), rotation_mul(t8, m6)));
 }
