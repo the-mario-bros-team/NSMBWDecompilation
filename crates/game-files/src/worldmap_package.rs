@@ -32,7 +32,7 @@ pub enum Language {
 }
 
 impl Language {
-    fn folder(self) -> &'static str {
+    pub(crate) fn folder(self) -> &'static str {
         match self {
             Self::English => "EngUS",
             Self::French => "FraUS",

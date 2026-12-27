@@ -103,6 +103,11 @@ impl<'a> Resolver<'a> {
         Ok(resolver)
     }
 
+    /// Sound IDs in INFO are contiguous, starting at zero.
+    pub fn sound_count(&self) -> usize {
+        self.index.archive.sounds.len()
+    }
+
     pub fn bank(&self, id: u32) -> Option<&Bank<'a>> {
         let entry = self.index.archive.banks.get(id as usize)?;
         match self.files.get(entry.file_id as usize)? {
