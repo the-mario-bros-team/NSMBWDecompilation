@@ -166,3 +166,111 @@ fn consumed_pickup_stays_removed_after_restore() {
         .any(|sprite| sprite.resource == Marker::Item as u32));
     assert_eq!(restored.hud.coins, 1);
 }
+
+fn seeded_step(state: &mut u32) -> u32 {
+    *state ^= *state << 13;
+    *state ^= *state >> 17;
+    *state ^= *state << 5;
+    *state
+}
+
+fn sweep_actor(name: &str) {
+    use native_runtime::{stage_dynamics::StageDynamics, TileCell, TileKind};
+    let behavior = ActorBehavior::from_name(name).unwrap();
+    for (seats, seed) in [(1, 3), (2, 0x5fac_8891), (4, 0x311a)] {
+        let mut run = game(seats, Some(behavior));
+        let mut state = seed;
+        let mut grid = CollisionGrid::new(32, 16);
+        for x in 0..32 {
+            grid.set(x, 0, TileCell::for_kind(TileKind::Solid));
+        }
+        run.set_collision_grid(grid);
+        run.configure_stage_dynamics(StageDynamics {
+            advanced_movement: true,
+            scroll: None,
+        })
+        .unwrap();
+        let mut replay = GameSession::from_snapshot(&run.snapshot()).unwrap();
+        for tick in 0..90 {
+            let input: [Input; 4] = std::array::from_fn(|_| {
+                let bits = seeded_step(&mut state);
+                Input {
+                    left: bits & 3 == 1,
+                    right: bits & 3 == 2,
+                    jump: bits & 7 == 3,
+                    jump_held: bits & 8 != 0,
+                    crouch: bits & 16 != 0,
+                    spin: bits & 32 != 0,
+                    interact: bits & 64 != 0,
+                    ground_pound: bits & 511 == 128,
+                    ..Input::default()
+                }
+            });
+            let a = run.tick(&input).unwrap();
+            let b = replay.tick(&input).unwrap();
+            assert_eq!(a, b, "{name} {seed} tick {tick}");
+            for pos in a
+                .frame
+                .sprites
+                .iter()
+                .map(|actor| actor.position)
+                .chain(
+                    run.players
+                        .iter()
+                        .flat_map(|player| [player.position, player.velocity]),
+                )
+                .chain([a.frame.camera])
+            {
+                assert!(
+                    [pos.x, pos.y, pos.z]
+                        .into_iter()
+                        .all(|v| v.is_finite() && v.abs() < 16384.0),
+                    "{name} {seed} tick {tick}"
+                );
+            }
+            if tick % 3 == 0 {
+                let image = run.snapshot();
+                assert!(image == replay.snapshot(), "{name} {seed} tick {tick}");
+                replay = GameSession::from_snapshot(&image).unwrap();
+            }
+            if a.phase != SessionPhase::Stage {
+                break;
+            }
+        }
+    }
+}
+
+macro_rules! actor_sweeps {
+    ($($test:ident => $rule:literal),+ $(,)?) => {
+        $(#[test] fn $test() { sweep_actor($rule); })+
+    };
+}
+
+actor_sweeps!(
+    sweep_pickup => "pickup",
+    sweep_patrol => "patrol",
+    sweep_launch_pad => "launch-pad",
+    sweep_reward_block => "reward-block",
+    sweep_breakable_block => "breakable-block",
+    sweep_rolling_hazard => "rolling-hazard",
+    sweep_rising_hazard => "rising-hazard",
+    sweep_transit_gate => "transit-gate",
+    sweep_moving_platform => "moving-platform",
+    sweep_checkpoint => "checkpoint",
+    sweep_exit => "exit",
+    sweep_flare_pickup => "flare-pickup",
+    sweep_frost_pickup => "frost-pickup",
+    sweep_rotor_pickup => "rotor-pickup",
+    sweep_current_pickup => "current-pickup",
+    sweep_compact_pickup => "compact-pickup",
+    sweep_shield_pickup => "shield-pickup",
+    sweep_kickable_prop => "kickable-prop",
+    sweep_falling_mass => "falling-mass",
+    sweep_orbit_platform => "orbit-platform",
+    sweep_swing_platform => "swing-platform",
+    sweep_balance_platform => "balance-platform",
+    sweep_medal_1 => "medal-1",
+    sweep_medal_2 => "medal-2",
+    sweep_medal_3 => "medal-3",
+    sweep_scoring_exit => "scoring-exit",
+);

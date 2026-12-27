@@ -230,7 +230,9 @@ impl Smoke {
         if self.reload {
             let slot = engine.screen().save_slot;
             let players = engine.screen().player_count;
-            *engine = Self::load(&engine.save_bytes(), slot, players, &self.route)?;
+            let mut next = Self::load(&engine.save_bytes(), slot, players, &self.route)?;
+            next.continue_run_after_reload(engine);
+            *engine = next;
             self.reload = false;
             self.reloads += 1;
         }

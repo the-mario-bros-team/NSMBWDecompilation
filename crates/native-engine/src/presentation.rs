@@ -257,6 +257,27 @@ pub(crate) fn render(state: &EngineState, session: &GameSession) -> UiFrame {
         }
     }
 
+    if matches!(
+        screen,
+        Screen::Stage | Screen::PauseMenu | Screen::CourseClear
+    ) {
+        if let Some(split) = state.speedrun.as_ref().and_then(|clock| clock.current()) {
+            let reference = state
+                .ghost
+                .as_ref()
+                .and_then(|ghost| ghost.finish_for(split.course));
+            frame.texts.push(native_ui::accessibility::speedrun_hud(
+                split.course_ticks,
+                split.world_ticks,
+                reference,
+                screen == Screen::CourseClear,
+            ));
+        }
+    }
+    if let Some(captions) = &state.captions {
+        captions.render(&mut frame);
+    }
+
     let choices = if screen == Screen::CourseSelect {
         state
             .course_order(session)

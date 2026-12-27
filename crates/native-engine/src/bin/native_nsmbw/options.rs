@@ -1,5 +1,6 @@
 use native_engine::{rasterizer::Resolution, replay::InputScript};
 use native_runtime::{Aabb, Vec3};
+use native_ui::accessibility::HudPalette;
 use std::{ffi::OsString, path::PathBuf};
 
 pub(super) const HELP: &str = "\
@@ -7,6 +8,7 @@ native-nsmbw --headless-demo --ticks N [--out-png PATH] [--out-wav PATH]
 native-nsmbw --course-arc PATH --ticks N [--goal X,Y,W,H] [--actor-profiles PATH] [--actor-rules PATH]
             [--tileset SLOT PATH] [--course-file N] [--entrance N] [--save-in PATH] [--area-links PATH]
 native-nsmbw --audit-course-actors PATH [--actor-profiles PATH] [--actor-rules PATH] [--summary-json PATH]
+native-nsmbw --validate-pack PATH [--tileset SLOT PATH] [--actor-profiles PATH] [--actor-rules PATH]
 native-nsmbw --campaign-soak --ticks N
 native-nsmbw --full-suite-smoke [--ticks N] [--out-png PATH] [--out-wav PATH]
 native-nsmbw --boss-demo --ticks N
@@ -14,8 +16,9 @@ native-nsmbw --benchmark-ticks N [--width W --height H]
 native-nsmbw --benchmark-campaign [--ticks N] [--width W --height H]
 
 Headless modes also accept --script PATH, --inputs SCRIPT, --width W --height H,
---out-png PATH, --out-wav PATH, --out-save PATH, --save-slot 1..3,
-and --multiplayer 1..4.\nRecord or play a party input file with --record-replay PATH, --play-replay PATH or --verify-replay PATH.\nSet an optional unsigned --seed N for rendering and the replay trace.\nUse --verify-determinism to compare a second run and --summary-json PATH to save the report.
+--out-png PATH, --out-ppm PATH, --out-wav PATH, --out-save PATH, --save-slot 1..3,
+--screenshot-tick N (1-based), --speedrun, --ghost-replay PATH,
+--hud-palette standard|high-contrast|colorblind, --sound-captions, and --multiplayer 1..4.\nRecord or play a party input file with --record-replay PATH, --play-replay PATH or --verify-replay PATH.\nSet an optional unsigned --seed N for rendering and the replay trace.\nUse --verify-determinism to compare a second run and --summary-json PATH to save the report.
 
 Resolutions: 640x360 (default), 854x480, 1280x720, 1920x1080.
 Script: one action per tick: . idle, l left, r right, j jump,
@@ -29,6 +32,7 @@ pub(super) enum Mode {
     Boss,
     Archive,
     ActorAudit,
+    ValidatePack,
     Campaign,
     FullSuite,
     Benchmark,
@@ -40,6 +44,12 @@ pub(super) struct Options {
     pub ticks: Option<usize>,
     pub resolution: Resolution,
     pub png: Option<PathBuf>,
+    pub ppm: Option<PathBuf>,
+    pub screenshot_tick: Option<usize>,
+    pub speedrun: bool,
+    pub ghost_replay: Option<PathBuf>,
+    pub hud_palette: HudPalette,
+    pub sound_captions: bool,
     pub wav: Option<PathBuf>,
     pub save_out: Option<PathBuf>,
     pub inputs: Option<InputScript>,
@@ -58,6 +68,7 @@ pub(super) struct Options {
     pub summary_json: Option<PathBuf>,
 }
 
+#[derive(Clone)]
 pub(super) struct ArchiveOptions {
     pub path: PathBuf,
     pub goal: Option<Aabb>,
@@ -76,6 +87,8 @@ pub(super) fn parse(mut args: impl Iterator<Item = OsString>) -> Result<Option<O
     let (mut script_path, mut save_out) = (None, None);
     let (mut save_slot, mut players) = (None, None);
     let (mut actor_audit, mut actor_rules, mut actor_profiles) = (None, None, None);
+    let (mut ppm, mut screenshot_tick, mut ghost_replay, mut palette) = (None, None, None, None);
+    let (mut speedrun, mut sound_captions) = (false, false);
     let (mut record_replay, mut play_replay, mut summary_json) = (None, None, None);
     let (mut verify_determinism, mut archive_requires_goal, mut strict_replay) =
         (false, false, false);
@@ -109,6 +122,10 @@ pub(super) fn parse(mut args: impl Iterator<Item = OsString>) -> Result<Option<O
             "--actor-rules" => once(&mut actor_rules, PathBuf::from(value()?), flag)?,
             "--actor-profiles" => once(&mut actor_profiles, PathBuf::from(value()?), flag)?,
             "--benchmark-campaign" => once(&mut mode, Mode::CampaignBenchmark, flag)?,
+            "--validate-pack" => {
+                once(&mut mode, Mode::ValidatePack, flag)?;
+                archive = Some(PathBuf::from(value()?));
+            }
             "--campaign-soak" => once(&mut mode, Mode::Campaign, flag)?,
             "--full-suite-smoke" => once(&mut mode, Mode::FullSuite, flag)?,
             "--course-archive" | "--course-arc" => {
@@ -168,6 +185,20 @@ pub(super) fn parse(mut args: impl Iterator<Item = OsString>) -> Result<Option<O
             "--width" => once(&mut width, number(value()?, flag)?, flag)?,
             "--height" => once(&mut height, number(value()?, flag)?, flag)?,
             "--out-png" => once(&mut png, PathBuf::from(value()?), flag)?,
+            "--out-ppm" => once(&mut ppm, PathBuf::from(value()?), flag)?,
+            "--screenshot-tick" => once(&mut screenshot_tick, number(value()?, flag)?, flag)?,
+            "--speedrun" => speedrun = true,
+            "--ghost-replay" => once(&mut ghost_replay, PathBuf::from(value()?), flag)?,
+            "--sound-captions" => sound_captions = true,
+            "--hud-palette" => {
+                let style = match value()?.to_str() {
+                    Some("standard") => HudPalette::Standard,
+                    Some("high-contrast") => HudPalette::HighContrast,
+                    Some("colorblind") => HudPalette::Colorblind,
+                    _ => return Err("unknown HUD palette".into()),
+                };
+                once(&mut palette, style, flag)?;
+            }
             "--out-wav" => once(&mut wav, PathBuf::from(value()?), flag)?,
             "--out-save" => once(&mut save_out, PathBuf::from(value()?), flag)?,
             "--script" => once(&mut script_path, PathBuf::from(value()?), flag)?,
@@ -191,10 +222,14 @@ pub(super) fn parse(mut args: impl Iterator<Item = OsString>) -> Result<Option<O
     let mode = mode
         .or_else(|| play_replay.as_ref().map(|_| Mode::Demo))
         .ok_or("choose --headless-demo, --course-archive, --campaign-soak, --full-suite-smoke or --benchmark-ticks or --benchmark-campaign")?;
-    if actor_rules.is_some() && !matches!(mode, Mode::Archive | Mode::ActorAudit) {
+    if actor_rules.is_some()
+        && !matches!(mode, Mode::Archive | Mode::ActorAudit | Mode::ValidatePack)
+    {
         return Err("actor rules require an authored archive or actor audit".into());
     }
-    if actor_profiles.is_some() && !matches!(mode, Mode::Archive | Mode::ActorAudit) {
+    if actor_profiles.is_some()
+        && !matches!(mode, Mode::Archive | Mode::ActorAudit | Mode::ValidatePack)
+    {
         return Err("actor profiles require an authored archive or actor audit".into());
     }
     if mode == Mode::FullSuite {
@@ -210,6 +245,35 @@ pub(super) fn parse(mut args: impl Iterator<Item = OsString>) -> Result<Option<O
     }
     if inputs.is_some() && script_path.is_some() {
         return Err("choose --inputs or --script".into());
+    }
+    if ghost_replay.is_some() && !matches!(mode, Mode::Demo | Mode::Boss | Mode::Archive) {
+        return Err("ghost replay requires a single playable course".into());
+    }
+    if screenshot_tick.is_some() && png.is_none() && ppm.is_none() {
+        return Err("screenshot tick requires PNG or PPM output".into());
+    }
+    if matches!(
+        mode,
+        Mode::ActorAudit | Mode::ValidatePack | Mode::Benchmark | Mode::CampaignBenchmark
+    ) && (ppm.is_some()
+        || speedrun
+        || ghost_replay.is_some()
+        || palette.is_some()
+        || sound_captions)
+    {
+        return Err("presentation options require a playable run".into());
+    }
+    if mode == Mode::ValidatePack
+        && (file.is_some()
+            || entrance.is_some()
+            || goal.is_some()
+            || save_in.is_some()
+            || area_links.is_some())
+    {
+        return Err(
+            "pack validation uses every file's authored entry and does not accept course overrides"
+                .into(),
+        );
     }
     let links_input = area_links.clone();
     let archive = if let Some(path) = archive {
@@ -248,7 +312,7 @@ pub(super) fn parse(mut args: impl Iterator<Item = OsString>) -> Result<Option<O
             demo_ticks.or(Some(super::full_suite::DEFAULT_TICKS))
         }
         Mode::Demo | Mode::Boss | Mode::Archive | Mode::Campaign | Mode::FullSuite => demo_ticks,
-        Mode::ActorAudit => {
+        Mode::ActorAudit | Mode::ValidatePack => {
             if demo_ticks.is_some()
                 || players.is_some()
                 || save_slot.is_some()
@@ -264,9 +328,11 @@ pub(super) fn parse(mut args: impl Iterator<Item = OsString>) -> Result<Option<O
                 || width.is_some()
                 || height.is_some()
             {
-                return Err(
-                    "actor audit only accepts an optional rules file, profile aliases, and JSON output".into(),
-                );
+                return Err(if mode == Mode::ActorAudit {
+                    "actor audit only accepts an optional rules file, profile aliases, and JSON output"
+                } else {
+                    "pack validation only accepts authored assets, optional rules, profile aliases, and JSON output"
+                }.into());
             }
             None
         }
@@ -307,7 +373,7 @@ pub(super) fn parse(mut args: impl Iterator<Item = OsString>) -> Result<Option<O
     if save_out.is_some() && (save_out == png || save_out == wav) {
         return Err("save and media must use different paths".into());
     }
-    let outputs: Vec<_> = [&png, &wav, &save_out, &record_replay, &summary_json]
+    let outputs: Vec<_> = [&png, &ppm, &wav, &save_out, &record_replay, &summary_json]
         .into_iter()
         .flatten()
         .collect();
@@ -318,6 +384,10 @@ pub(super) fn parse(mut args: impl Iterator<Item = OsString>) -> Result<Option<O
             || actor_rules.as_ref() == Some(*path)
             || actor_profiles.as_ref() == Some(*path)
             || actor_audit.as_ref() == Some(*path)
+            || ghost_replay.as_ref() == Some(*path)
+            || archive
+                .as_ref()
+                .is_some_and(|archive| &archive.path == *path)
             || links_input.as_ref() == Some(*path)
         {
             return Err("input and output files need distinct paths".into());
@@ -328,6 +398,12 @@ pub(super) fn parse(mut args: impl Iterator<Item = OsString>) -> Result<Option<O
         ticks,
         resolution,
         png,
+        ppm,
+        screenshot_tick,
+        speedrun,
+        ghost_replay,
+        hud_palette: palette.unwrap_or_default(),
+        sound_captions,
         wav,
         inputs,
         save_out,

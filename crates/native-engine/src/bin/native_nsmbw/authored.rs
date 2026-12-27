@@ -1,7 +1,7 @@
 use super::{
     actor_audit::ActorBindings,
     demo,
-    options::{goal_region, ArchiveOptions},
+    options::{goal_region, ArchiveOptions, Options},
 };
 use game_files::course::StageFile;
 use native_engine::{
@@ -12,7 +12,7 @@ use native_runtime::{
     stage::AreaLink, tile_collision::CELL_SIZE, CourseId, CourseUnlockGraph, Environment,
     TransitionKind,
 };
-use std::{error::Error, fs};
+use std::{collections::BTreeSet, error::Error, fs};
 
 pub(super) fn boot(
     options: &ArchiveOptions,
@@ -21,6 +21,16 @@ pub(super) fn boot(
     bindings: ActorBindings,
 ) -> Result<NativeEngine, Box<dyn Error>> {
     let archive = CourseArchive::parse(fs::read(&options.path)?)?;
+    boot_archive(&archive, options, slot, players, bindings)
+}
+
+fn boot_archive(
+    archive: &CourseArchive,
+    options: &ArchiveOptions,
+    slot: Option<u8>,
+    players: u8,
+    bindings: ActorBindings,
+) -> Result<NativeEngine, Box<dyn Error>> {
     let file = match options.file {
         Some(number) => archive.files().iter().find(|file| file.number == number),
         None => archive.files().iter().min_by_key(|file| file.number),
@@ -92,6 +102,92 @@ pub(super) fn boot(
     demo::add_effects(&mut engine);
     demo::enter_first_course(&mut engine)?;
     Ok(engine)
+}
+
+pub(super) fn validate_pack(args: &Options) -> Result<String, Box<dyn Error>> {
+    let options = args.archive.as_ref().ok_or("pack path is missing")?;
+    let bindings =
+        ActorBindings::load(args.actor_profiles.as_deref(), args.actor_rules.as_deref())?;
+    let paths = super::actor_audit::archives(&options.path)?;
+    if paths.is_empty() {
+        return Err("pack contains no course archives".into());
+    }
+    let mut courses = 0usize;
+    let mut zones = 0usize;
+    for path in &paths {
+        let archive = CourseArchive::parse(fs::read(path)?)
+            .map_err(|err| format!("{}: {err}", path.display()))?;
+        for file in archive.files() {
+            validate_file(file, archive.files())
+                .map_err(|err| format!("{} course{}: {err}", path.display(), file.number))?;
+            let mut entry = options.clone();
+            entry.file = Some(file.number);
+            boot_archive(&archive, &entry, None, 1, bindings.clone())
+                .map_err(|err| format!("{} course{}: {err}", path.display(), file.number))?;
+            courses += 1;
+            zones += file.course.areas.len();
+        }
+    }
+    Ok(format!(
+        "{{\"mode\":\"validate-pack\",\"archives\":{},\"courses\":{courses},\"zones\":{zones}}}",
+        paths.len()
+    ))
+}
+
+fn validate_file(file: &StageFile, files: &[StageFile]) -> Result<(), &'static str> {
+    let areas: BTreeSet<_> = file.course.areas.iter().map(|area| area.id).collect();
+    if areas.len() != file.course.areas.len()
+        || file
+            .course
+            .areas
+            .iter()
+            .any(|area| area.width == 0 || area.height == 0)
+    {
+        return Err("duplicate or empty course zone");
+    }
+    let mut ids = BTreeSet::new();
+    for entry in &file.course.entrances {
+        if !ids.insert(entry.id) || !areas.contains(&entry.area) {
+            return Err("duplicate entrance or entrance with unknown zone");
+        }
+        if entry.dest_file != 0 {
+            let target = files
+                .iter()
+                .find(|target| target.number == entry.dest_file)
+                .ok_or("entrance points outside the course archive")?;
+            let destination = if entry.dest_entrance == u8::MAX {
+                target.course.settings.start_entrance
+            } else {
+                entry.dest_entrance
+            };
+            if !target
+                .course
+                .entrances
+                .iter()
+                .any(|entry| entry.id == destination)
+            {
+                return Err("entrance destination is missing");
+            }
+        }
+    }
+    if file
+        .course
+        .objects
+        .iter()
+        .any(|object| !areas.contains(&object.area))
+    {
+        return Err("actor placement uses an unknown zone");
+    }
+    if file
+        .layers
+        .iter()
+        .flatten()
+        .flatten()
+        .any(|tile| tile.width == 0 || tile.height == 0)
+    {
+        return Err("tile placement has no extent");
+    }
+    Ok(())
 }
 
 fn parse_links(manifest: &str) -> Result<Vec<AreaLink>, String> {

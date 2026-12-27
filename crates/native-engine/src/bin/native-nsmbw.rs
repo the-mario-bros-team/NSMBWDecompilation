@@ -183,7 +183,14 @@ fn headless_worker(args: &Options) -> Result<String, Box<dyn Error>> {
         let worker = std::thread::Builder::new()
             .name("native-smoke".into())
             .stack_size(8 * 1024 * 1024)
-            .spawn_scoped(scope, || headless(args).map_err(|error| error.to_string()))?;
+            .spawn_scoped(scope, || {
+                if args.mode == Mode::ValidatePack {
+                    authored::validate_pack(args)
+                } else {
+                    headless(args)
+                }
+                .map_err(|err| err.to_string())
+            })?;
         worker
             .join()
             .map_err(|_| "native headless worker terminated")?
@@ -243,6 +250,16 @@ fn headless(args: &Options) -> Result<String, Box<dyn Error>> {
     if expected.is_some_and(|digest| digest.initial_state != initial_state) {
         return Err("replay initial state differs from the selected course or save".into());
     }
+    let ghost = args
+        .ghost_replay
+        .as_ref()
+        .map(|path| PartyReplay::from_bytes(&fs::read(path)?).map_err(io::Error::other))
+        .transpose()?;
+    configure_presentation(&mut engine, args, ghost.as_ref())?;
+    let screenshot_tick = args.screenshot_tick.unwrap_or(ticks);
+    if screenshot_tick > ticks {
+        return Err("screenshot tick exceeds the requested run".into());
+    }
     let mut capture = args
         .record_replay
         .is_some()
@@ -253,8 +270,12 @@ fn headless(args: &Options) -> Result<String, Box<dyn Error>> {
         .verify_determinism
         .then(|| boot_run(args, players))
         .transpose()?;
+    if let Some((peer, _)) = &mut verification {
+        configure_presentation(peer, args, ghost.as_ref())?;
+    }
     let tick_start = engine.session().tick_count();
     let mut png = args.png.as_deref().map(open_new).transpose()?;
+    let mut ppm = args.ppm.as_deref().map(open_new).transpose()?;
     let mut audio = args.wav.as_deref().map(open_new).transpose()?;
     let mut save = args.save_out.as_deref().map(open_new).transpose()?;
     if let (Some(output), Some(header)) = (&mut audio, header) {
@@ -263,6 +284,7 @@ fn headless(args: &Options) -> Result<String, Box<dyn Error>> {
     let mut pcm_hash = 0xcbf29ce484222325_u64;
     let mut replay_hash = pcm_hash;
     let mut final_frame = None;
+    let mut screenshot = None;
     for tick in 0..ticks {
         let inputs = match &playback {
             Some(tape) => tape.input_at(tick as u32).ok_or("replay ended early")?,
@@ -330,6 +352,11 @@ fn headless(args: &Options) -> Result<String, Box<dyn Error>> {
         if let Some(output) = &mut audio {
             output.write_all(&block)?;
         }
+        if tick + 1 == screenshot_tick && screenshot_tick != ticks {
+            let mut captured = frame.clone();
+            original_hud(&mut captured, engine.session().hud.lives);
+            screenshot = Some(captured);
+        }
         final_frame = Some(frame);
     }
     let smoke_summary = match &driver {
@@ -360,12 +387,16 @@ fn headless(args: &Options) -> Result<String, Box<dyn Error>> {
     original_hud(&mut frame, engine.session().hud.lives);
     let mut pixels = Framebuffer::new(args.resolution);
     pixels.set_seed(seed);
-    pixels.render(&frame);
+    pixels.render(screenshot.as_ref().unwrap_or(&frame));
     if let Some(output) = &mut png {
         pixels.write_png(&mut *output)?;
         output.flush()?;
     }
     let (width, height) = pixels.dimensions();
+    if let Some(output) = &mut ppm {
+        pixels.write_ppm(&mut *output)?;
+        output.flush()?;
+    }
     let (gameplay_ticks, clears, reloads) = driver.stats(&engine, &frame, tick_start);
     let mode = match args.mode {
         Mode::Archive => "course-archive",
@@ -382,13 +413,38 @@ fn headless(args: &Options) -> Result<String, Box<dyn Error>> {
     let save_slot = engine.screen().save_slot + 1;
     let players = engine.screen().player_count;
     let verified = args.verify_determinism;
+    let race_summary = engine
+        .speedrun()
+        .and_then(|clock| clock.current().or_else(|| clock.last_split()))
+        .map_or_else(String::new, |split| {
+            format!(
+                ",\"course_ticks\":{},\"world_ticks\":{}",
+                split.course_ticks, split.world_ticks
+            )
+        });
     Ok(format!(
-        "{{\"mode\":\"{mode}\",\"ticks\":{},\"gameplay_ticks\":{gameplay_ticks},\"screen\":\"{screen:?}\",\"determinism_verified\":{verified},\"seed\":{seed},\"area\":{area},\"cleared_courses\":{clears},\"reloads\":{reloads},\"save_slot\":{save_slot},\"players\":{players},\"width\":{width},\"height\":{height},\"sample_rate\":{SAMPLE_RATE},\"pcm_frames\":{},\"pixel_digest\":\"{:016x}\",\"pcm_digest\":\"{pcm_hash:016x}\",\"replay_digest\":\"{replay_hash:016x}\",\"state_digest\":\"{:016x}\"{smoke_summary}}}",
+        "{{\"mode\":\"{mode}\",\"ticks\":{},\"gameplay_ticks\":{gameplay_ticks},\"screen\":\"{screen:?}\",\"determinism_verified\":{verified},\"seed\":{seed},\"area\":{area},\"cleared_courses\":{clears},\"reloads\":{reloads},\"save_slot\":{save_slot},\"players\":{players},\"width\":{width},\"height\":{height},\"sample_rate\":{SAMPLE_RATE},\"pcm_frames\":{},\"pixel_digest\":\"{:016x}\",\"pcm_digest\":\"{pcm_hash:016x}\",\"replay_digest\":\"{replay_hash:016x}\",\"state_digest\":\"{:016x}\"{smoke_summary}{race_summary}}}",
         ticks,
         ticks as u128 * SAMPLES_PER_TICK as u128,
         pixels.pixel_digest(),
         run_digests.final_state
     ))
+}
+
+fn configure_presentation(
+    engine: &mut NativeEngine,
+    args: &Options,
+    ghost: Option<&PartyReplay>,
+) -> Result<(), Box<dyn Error>> {
+    engine.set_hud_palette(args.hud_palette);
+    engine.set_sound_captions(args.sound_captions);
+    if args.speedrun {
+        engine.enable_speedrun();
+    }
+    if let Some(ghost) = ghost {
+        engine.set_ghost_replay(ghost)?;
+    }
+    Ok(())
 }
 
 fn trace_outcome(

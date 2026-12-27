@@ -3,6 +3,7 @@
 //! Renderer-neutral native layout, animation, screen-flow, and HUD support.
 //! All coordinates and state live on the host; this crate never accesses Wii RAM.
 
+pub mod accessibility;
 pub mod animator;
 pub mod hud;
 pub mod layout_tree;

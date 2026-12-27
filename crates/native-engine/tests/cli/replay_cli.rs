@@ -1633,3 +1633,61 @@ fn boss_arena_replay_with_four_players_verifies() {
         field(&recorded, "replay_digest")
     );
 }
+
+fn closed_pack(scratch: &Scratch) -> (PathBuf, PathBuf) {
+    let (arc, tiles) = authored(scratch);
+    let mut bytes = stage_bytes();
+    let entrances = be32(&bytes, 6 * 8) as usize;
+    bytes[entrances + 49] = 0;
+    let members = [
+        ("course1.bin", bytes),
+        ("course1_bgdatL1.bin", placements(&[[0, 0, 0, 25, 1]])),
+    ];
+    fs::write(&arc, pack(&[("course", &members)])).unwrap();
+    (arc, tiles)
+}
+
+#[test]
+fn validate_pack_checks_real_authored_tile_import_and_reports_counts() {
+    let scratch = Scratch::new();
+    let (arc, tiles) = closed_pack(&scratch);
+    let report = stdout(run(&[
+        "--validate-pack",
+        path(&arc),
+        "--tileset",
+        "0",
+        path(&tiles),
+    ]));
+    assert_eq!(field(&report, "archives"), "1");
+    assert_eq!(field(&report, "courses"), "1");
+    assert_eq!(field(&report, "zones"), "2");
+}
+
+#[test]
+fn validate_pack_rejects_dangling_file_entrance() {
+    let scratch = Scratch::new();
+    let (arc, tiles) = authored(&scratch);
+    rejection(
+        &[
+            "--validate-pack",
+            path(&arc),
+            "--tileset",
+            "0",
+            path(&tiles),
+        ],
+        "entrance points outside",
+    );
+}
+
+#[test]
+fn validate_pack_requires_referenced_tilesets() {
+    let scratch = Scratch::new();
+    let (arc, _) = closed_pack(&scratch);
+    rejection(&["--validate-pack", path(&arc)], "unavailable tile object");
+}
+
+#[test]
+fn validate_pack_rejects_an_empty_directory() {
+    let scratch = Scratch::new();
+    rejection(&["--validate-pack", path(&scratch.0)], "no course archives");
+}

@@ -3,6 +3,7 @@
 
 mod arena;
 mod frame;
+mod ghost;
 mod presentation;
 pub use arena::{ArenaSpec, BridgeSpan};
 pub mod rasterizer;
@@ -135,6 +136,10 @@ struct EngineState {
     map_routes: Vec<native_runtime::world::UnlockEdge>,
     room_audio: BTreeMap<(CourseId, u8), RoomReverb>,
     demo: Option<(Arc<native_runtime::party_replay::PartyReplay>, u32)>,
+    speedrun: Option<native_runtime::speedrun::RaceClock>,
+    ghost: Option<Arc<ghost::Ghost>>,
+    hud_palette: native_ui::accessibility::HudPalette,
+    captions: Option<native_ui::accessibility::CaptionQueue>,
 }
 
 impl EngineState {
@@ -221,6 +226,10 @@ impl NativeEngine {
                 map_routes: Vec::new(),
                 room_audio: BTreeMap::new(),
                 demo: None,
+                speedrun: None,
+                ghost: None,
+                hud_palette: Default::default(),
+                captions: None,
             },
         })
     }
@@ -611,6 +620,52 @@ impl NativeEngine {
         Ok(())
     }
 
+    pub fn enable_speedrun(&mut self) {
+        let clock = self.state.speedrun.get_or_insert_with(Default::default);
+        if clock.current().is_none() && self.state.screen.screen == Screen::Stage {
+            if let Some(course) = self.state.selected {
+                clock.start(course);
+            }
+        }
+    }
+
+    pub fn speedrun(&self) -> Option<&native_runtime::speedrun::RaceClock> {
+        self.state.speedrun.as_ref()
+    }
+
+    /// Carry run timing and display preferences across a deliberate save reload.
+    /// An attempt and its ghost belong to the old stage.
+    pub fn continue_run_after_reload(&mut self, previous: &Self) {
+        self.state.speedrun = previous.state.speedrun.clone();
+        if let Some(clock) = &mut self.state.speedrun {
+            clock.leave();
+        }
+        self.state.hud_palette = previous.state.hud_palette;
+        self.set_sound_captions(previous.state.captions.is_some());
+    }
+
+    pub fn set_hud_palette(&mut self, palette: native_ui::accessibility::HudPalette) {
+        self.state.hud_palette = palette;
+    }
+
+    pub fn set_sound_captions(&mut self, enabled: bool) {
+        if enabled {
+            self.state.captions.get_or_insert_with(Default::default);
+        } else {
+            self.state.captions = None;
+        }
+    }
+
+    pub fn set_ghost_replay(
+        &mut self,
+        tape: &native_runtime::party_replay::PartyReplay,
+    ) -> Result<(), EngineError> {
+        let reference = ghost::Ghost::replay(self, tape)?;
+        self.enable_speedrun();
+        self.state.ghost = Some(Arc::new(reference));
+        Ok(())
+    }
+
     pub fn demo_tick(&self) -> Option<u32> {
         self.state.demo.as_ref().map(|(_, tick)| *tick)
     }
@@ -685,6 +740,12 @@ impl NativeEngine {
                 .and_then(|(tape, tick)| tape.input_at(*tick));
             committed_save =
                 self.gameplay(demo.as_ref().map_or(inputs, |frame| frame.as_slice()))?;
+            if let Some(clock) = &mut self.state.speedrun {
+                clock.advance();
+                if self.state.screen.screen == Screen::CourseClear {
+                    clock.clear();
+                }
+            }
             if let Some((tape, tick)) = &mut self.state.demo {
                 *tick += 1;
                 if *tick == tape.ticks() || self.state.screen.screen != Screen::Stage {
@@ -693,6 +754,9 @@ impl NativeEngine {
             }
         }
         self.state.tick = self.state.tick.wrapping_add(1);
+        if let Some(captions) = &mut self.state.captions {
+            captions.tick();
+        }
         let mut cues = Vec::new();
         if let Some(world) = &self.state.world {
             self.state
@@ -707,6 +771,9 @@ impl NativeEngine {
             .map(|player| player.position.x.round() as i32);
         for (sequence, cue, origin) in self.session.audio.drain_with_origins() {
             cues.push((sequence, cue));
+            if let Some(captions) = &mut self.state.captions {
+                captions.push(ghost::caption(cue));
+            }
             if let Some(entry) = self.state.cues.iter().find(|entry| entry.cue == cue) {
                 let mut voice = entry.voice.clone();
                 voice.set_pitch_q16(1 << 16, self.state.mixer.rate());
@@ -741,10 +808,24 @@ impl NativeEngine {
         self.state.mixer.set_paused(paused);
         let mut pcm = [[0, 0]; SAMPLES_PER_TICK];
         self.state.mixer.mix(&mut pcm);
+        let mut world = self.state.world.clone();
+        if let (Some(world), Some(reference), Some(split), Some(stage)) = (
+            &mut world,
+            &self.state.ghost,
+            self.state
+                .speedrun
+                .as_ref()
+                .and_then(|clock| clock.current()),
+            self.session.active_stage(),
+        ) {
+            reference.overlay(world, split, stage.current_area());
+        }
+        let mut ui = presentation::render(&self.state, &self.session);
+        self.state.hud_palette.apply(&mut ui);
         Ok(EngineFrame {
             tick: self.state.tick,
             screen: self.state.screen.screen,
-            world: self.state.world.clone(),
+            world,
             spotlights: self.state.lights.clone(),
             scenery: self
                 .state
@@ -752,7 +833,7 @@ impl NativeEngine {
                 .as_ref()
                 .and_then(|_| self.session.active_stage())
                 .and_then(StageRuntime::zone_scenery),
-            ui: presentation::render(&self.state, &self.session),
+            ui,
             pcm,
             cues,
             committed_save,
@@ -891,6 +972,9 @@ impl NativeEngine {
         }
         self.state.screen.enter(to);
         self.state.active = None;
+        if let Some(clock) = &mut self.state.speedrun {
+            clock.leave();
+        }
         self.state.demo = None;
         self.state.world = None;
         self.state.lights.clear();
@@ -1032,6 +1116,9 @@ impl NativeEngine {
             None
         };
         self.state.active = Some(course);
+        if let Some(clock) = &mut self.state.speedrun {
+            clock.start(id);
+        }
         self.state.screen.enter(Screen::Stage);
         Ok(())
     }

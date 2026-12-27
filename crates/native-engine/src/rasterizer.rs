@@ -411,6 +411,7 @@ impl Framebuffer {
                     colors[avatar(n).unwrap_or(((u64::MAX - sprite.actor.0) % 4) as usize)],
                 )
             }
+            crate::ghost::GHOST_RESOURCE => (20.0, 30.0, [149, 224, 255, 140]),
             n if n == Marker::Enemy as u32 => (20.0, 13.0, [202, 125, 95, 255]),
             n if n == Marker::Object as u32 => (14.0, 14.0, [124, 159, 193, 255]),
             n if n == Marker::Item as u32 => (11.0, 11.0, [248, 199, 66, 255]),

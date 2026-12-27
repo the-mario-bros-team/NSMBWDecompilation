@@ -90,11 +90,13 @@ impl Soak {
     ) -> Result<EngineFrame, Box<dyn Error>> {
         if self.cleared == RELOAD_AFTER && self.reloads == 0 {
             let bytes = engine.save_bytes();
-            *engine = Self::boot(
+            let mut next = Self::boot(
                 &bytes,
                 Some(engine.screen().save_slot),
                 engine.screen().player_count,
             )?;
+            next.continue_run_after_reload(engine);
+            *engine = next;
             self.reloads = 1;
         }
         let before = engine.screen().screen;

@@ -27,6 +27,7 @@ pub mod replay;
 pub mod save_session;
 pub mod session;
 pub mod snapshot;
+pub mod speedrun;
 pub mod stage;
 pub mod stage_dynamics;
 pub mod tile_collision;

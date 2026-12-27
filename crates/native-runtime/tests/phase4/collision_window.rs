@@ -293,3 +293,86 @@ fn clipping_preserves_repeating_tile_and_row_phase() {
     assert_eq!(grid.cell(4000, 3001).kind, TileKind::Question);
     assert_eq!(grid.cell(4001, 3001).kind, TileKind::Solid);
 }
+
+#[test]
+fn seeded_edge_motion_is_finite_for_all_authored_collision_materials() {
+    use native_runtime::tile_collision::Slope;
+    let kinds = [
+        TileKind::Empty,
+        TileKind::Solid,
+        TileKind::Breakable,
+        TileKind::Question,
+        TileKind::Coin,
+        TileKind::Damage,
+        TileKind::Semisolid,
+        TileKind::Pipe,
+        TileKind::Ice,
+        TileKind::Water,
+    ];
+    let slopes = [
+        Slope::Flat,
+        Slope::RisingRight,
+        Slope::RisingLeft,
+        Slope::CeilingRisingRight,
+        Slope::CeilingRisingLeft,
+    ];
+    let mut grid = window();
+    for (i, kind) in kinds.into_iter().enumerate() {
+        for (j, slope) in slopes.into_iter().enumerate() {
+            grid.set(
+                ORIGIN.0 + i + 4,
+                ORIGIN.1 + j + 1,
+                TileCell::for_kind(kind).on_slope(slope),
+            );
+        }
+    }
+    for i in 0..128_u32 {
+        let packed = i.wrapping_mul(0x9e37_79b9);
+        let start = cell_point(
+            ORIGIN.0 + 3 + (packed as usize % 11),
+            ORIGIN.1 + ((packed >> 8) as usize % 7),
+        );
+        let mut first = (
+            start,
+            point(
+                (packed as u8 as i8) as f32 / 4.0,
+                ((packed >> 24) as i8) as f32 / 4.0,
+            ),
+        );
+        let mut second = first;
+        let a = grid.resolve(&mut first.0, &mut first.1, point(7.0, 12.0));
+        let b = grid.resolve(&mut second.0, &mut second.1, point(7.0, 12.0));
+        assert_eq!(first, second);
+        assert_eq!(a.grounded, b.grounded);
+        assert!([first.0.x, first.0.y, first.1.x, first.1.y]
+            .into_iter()
+            .all(f32::is_finite));
+    }
+}
+
+#[test]
+fn repeated_restore_keeps_far_hazards_pipes_and_slope_tiles_exact() {
+    use native_runtime::tile_collision::Slope;
+    let mut grid = window();
+    let (x, y) = ORIGIN;
+    for (offset, tile) in [
+        TileCell::for_kind(TileKind::Solid).on_slope(Slope::RisingRight),
+        TileCell::for_kind(TileKind::Pipe),
+        TileCell::for_kind(TileKind::Damage),
+        TileCell::for_kind(TileKind::Ice),
+        TileCell::for_kind(TileKind::Water),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        grid.set(x + offset, y, tile);
+    }
+    let mut game = session(CourseUnlockGraph::default());
+    enter(&mut game, course(0, 0), 4);
+    game.set_collision_grid(grid);
+    let baseline = game.snapshot();
+    for _ in 0..48 {
+        game = GameSession::from_snapshot(&game.snapshot()).unwrap();
+        assert!(baseline == game.snapshot());
+    }
+}

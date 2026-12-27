@@ -33,6 +33,14 @@ Start a `PartyReplay` with `NativeEngine::start_demo` during an active stage. Ea
 
 Register a `RoomReverb` preset by course and area with `register_room_audio`. Echo follows panned effects and freezes during pause. Mixer music and effects mutes leave playback cursors running, and an active voice handle can be muted or gain-ramped independently.
 
+Use `--out-ppm` for an uncompressed screenshot, alongside the existing PNG and 48 kHz stereo WAV exports. PNG and PPM capture the final frame unless `--screenshot-tick N` specifies a 1-based frame. WAV still covers the whole run.
+
+Use `--speedrun` for course-attempt and cumulative world timers. Only gameplay ticks count. Supply `--ghost-replay PATH` with a single-course input replay from the same start and party. The reference is simulated independently, and the lead seat is drawn when it is in the live player’s zone. A finished reference enables a personal-best time and a signed finish delta. Ghosts and timers survive in-process engine snapshots.
+
+`--hud-palette high-contrast` adds dark text backdrops. `--hud-palette colorblind` remaps warm and green signals to amber and blue. `--sound-captions` labels recent gameplay cues regardless of audio gain.
+
+`--validate-pack PATH` checks one authored U8 archive or every top-level `.arc` in a directory. Supply referenced collision sets with `--tileset SLOT PATH` and profile names or rules with the same arguments as gameplay. The check validates zone and entrance references and runs the native import for each course file's default entrance. It emits JSON counts after all imports succeed.
+
 ## Authored archive and campaign replay
 
 `--course-archive PATH --goal X,Y,W,H --ticks N` plays one caller-authored U8 course. The goal specifies the lower-left corner and size in native world units. Set `--course-file N` or `--entrance N` to override the defaults. Pass each authored collision tileset with `--tileset SLOT PATH` (slots 0–3). The bridge reads the collision table and tile-object commands from the supplied archive. Use `--save-in PATH` to select a slot from an existing save image and `--out-save PATH` to export the resulting save.

@@ -12,6 +12,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
+#[derive(Clone)]
 pub(super) struct ActorBindings {
     aliases: Option<BTreeMap<u16, ProfileId>>,
     names: BTreeMap<ProfileId, String>,
@@ -206,7 +207,7 @@ pub(super) fn run(path: &Path, bindings: &ActorBindings) -> Result<String, Box<d
     Ok(out)
 }
 
-fn archives(path: &Path) -> io::Result<Vec<PathBuf>> {
+pub(super) fn archives(path: &Path) -> io::Result<Vec<PathBuf>> {
     if path.is_file() {
         return Ok(vec![path.to_owned()]);
     }

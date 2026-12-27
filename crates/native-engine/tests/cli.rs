@@ -530,3 +530,99 @@ fn command_line_exports_a_full_hd_png() {
     assert_eq!((be32(&data, 16), be32(&data, 20)), (1920, 1080));
     assert_eq!(field(&report, "height"), "1080");
 }
+
+#[test]
+fn ppm_screenshot_can_select_an_earlier_frame_without_shortening_wav() {
+    let tmp = Scratch::new();
+    let screenshot = tmp.path("middle.ppm");
+    let baseline = tmp.path("baseline.ppm");
+    let wav = tmp.path("capture.wav");
+    demo(
+        "12",
+        &[
+            "--out-ppm",
+            path(&screenshot),
+            "--screenshot-tick",
+            "3",
+            "--out-wav",
+            path(&wav),
+        ],
+    );
+    demo("3", &["--out-ppm", path(&baseline)]);
+    let ppm = fs::read(&screenshot).unwrap();
+    assert!(ppm.starts_with(b"P6\n640 360\n255\n"));
+    assert!(ppm == fs::read(&baseline).unwrap());
+    let wav = fs::read(wav).unwrap();
+    assert_eq!(&wav[..4], b"RIFF");
+    assert_eq!(wav.len(), 44 + 12 * 800 * 4);
+}
+
+#[test]
+fn screenshot_beyond_the_run_fails_before_creating_artifacts() {
+    let tmp = Scratch::new();
+    let screenshot = tmp.path("too-late.png");
+    rejection(
+        &[
+            "--headless-demo",
+            "--ticks",
+            "2",
+            "--screenshot-tick",
+            "3",
+            "--out-png",
+            path(&screenshot),
+        ],
+        "screenshot tick exceeds",
+    );
+    assert!(!screenshot.exists());
+}
+
+#[test]
+fn ppm_cannot_share_a_path_with_other_outputs() {
+    rejection(
+        &[
+            "--headless-demo",
+            "--ticks",
+            "2",
+            "--out-png",
+            "same",
+            "--out-ppm",
+            "same",
+        ],
+        "distinct paths",
+    );
+}
+
+#[test]
+fn ghost_run_exports_split_ticks_and_deterministic_overlays() {
+    let tmp = Scratch::new();
+    let race = tmp.path("reference.replay");
+    demo("30", &["--record-replay", path(&race)]);
+    let options = [
+        "--ghost-replay",
+        path(&race),
+        "--sound-captions",
+        "--hud-palette",
+        "colorblind",
+        "--verify-determinism",
+    ];
+    let result = demo("12", &options);
+    assert_eq!(field(&result, "course_ticks"), "12");
+    assert_eq!(field(&result, "world_ticks"), "12");
+    assert_eq!(field(&result, "determinism_verified"), "true");
+    assert_eq!(demo("12", &options), result);
+}
+
+#[test]
+fn campaign_speedrun_splits_continue_after_loading_the_save() {
+    let report = stdout(run(&[
+        "--campaign-soak",
+        "--ticks",
+        "400",
+        "--speedrun",
+        "--verify-determinism",
+    ]));
+    assert_eq!(field(&report, "reloads"), "1");
+    assert!(field(&report, "course_ticks").parse::<u64>().unwrap() > 0);
+    assert!(field(&report, "world_ticks").parse::<u64>().unwrap() > 0);
+    assert_eq!(field(&report, "determinism_verified"), "true");
+}

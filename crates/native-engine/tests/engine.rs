@@ -683,3 +683,116 @@ fn spotlight_centers_are_forwarded_from_the_runtime() {
     );
     assert_eq!(output.spotlights[1].radius, 25.0);
 }
+
+fn ghost_tape(seats: u8, frames: u32) -> native_runtime::party_replay::PartyReplay {
+    let mut tape = native_runtime::party_replay::PartyReplay::new(seats).unwrap();
+    for _ in 0..frames {
+        tape.push(
+            &[Input {
+                right: true,
+                ..Input::default()
+            }; 4][..usize::from(seats)],
+        )
+        .unwrap();
+    }
+    tape
+}
+
+#[test]
+fn ghost_is_tick_aligned_and_cannot_change_live_collision_or_save_state() {
+    let mut live = configured();
+    map(&mut live, 1);
+    menu(&mut live, MenuAction::Confirm);
+    let initial = live.snapshot();
+    let mut plain = NativeEngine::from_snapshot(&initial).unwrap();
+    let mut reference = NativeEngine::from_snapshot(&initial).unwrap();
+    live.set_ghost_replay(&ghost_tape(1, 12)).unwrap();
+    for _ in 0..8 {
+        let race = frame(&mut live);
+        let baseline = frame(&mut plain);
+        right(&mut reference);
+        let ghost = race.world.as_ref().unwrap().sprites.last().unwrap();
+        assert_eq!(ghost.position, reference.session().players[0].position);
+        assert_ne!(race.digests().world, baseline.digests().world);
+        assert_eq!(
+            live.session().snapshot_digest(),
+            plain.session().snapshot_digest()
+        );
+        assert_eq!(race.digests().pcm, baseline.digests().pcm);
+    }
+}
+
+#[test]
+fn race_clock_and_ghost_freeze_in_pause_and_resume_after_restore() {
+    let mut game = configured();
+    map(&mut game, 1);
+    menu(&mut game, MenuAction::Confirm);
+    game.set_ghost_replay(&ghost_tape(1, 20)).unwrap();
+    frame(&mut game);
+    let pause = menu(&mut game, MenuAction::Pause);
+    let next = frame(&mut game);
+    assert_eq!(pause.digests().world, next.digests().world);
+    assert_eq!(game.speedrun().unwrap().current().unwrap().course_ticks, 1);
+    let mut restored = NativeEngine::from_snapshot(&game.snapshot()).unwrap();
+    assert_eq!(
+        menu(&mut game, MenuAction::Pause).digests(),
+        menu(&mut restored, MenuAction::Pause).digests()
+    );
+    assert_eq!(game.speedrun().unwrap().current().unwrap().course_ticks, 2);
+}
+
+#[test]
+fn ghost_rejects_recordings_from_a_different_party_or_start_state() {
+    use native_runtime::party_replay::ReplayDigests;
+    let mut game = configured();
+    map(&mut game, 2);
+    menu(&mut game, MenuAction::Confirm);
+    assert!(game.set_ghost_replay(&ghost_tape(1, 5)).is_err());
+    let mut wrong = ghost_tape(2, 5);
+    wrong.set_digests(ReplayDigests {
+        initial_state: 0,
+        final_state: 0,
+        frames: 0,
+    });
+    assert!(game.set_ghost_replay(&wrong).is_err());
+    assert!(game.speedrun().is_none());
+}
+
+#[test]
+fn clearing_freezes_and_preserves_the_split_when_returning_to_map() {
+    let mut game = configured();
+    game.enable_speedrun();
+    map(&mut game, 1);
+    menu(&mut game, MenuAction::Confirm);
+    for _ in 0..80 {
+        if right(&mut game).screen == Screen::CourseClear {
+            break;
+        }
+    }
+    let split = game.speedrun().unwrap().last_split().unwrap();
+    assert_eq!(split.world_ticks, split.course_ticks);
+    menu(&mut game, MenuAction::Confirm);
+    assert_eq!(game.speedrun().unwrap().last_split(), Some(split));
+    assert_eq!(game.speedrun().unwrap().current(), None);
+}
+
+#[test]
+fn sound_captions_and_palette_round_trip_with_engine_state() {
+    let mut game = configured();
+    game.set_hud_palette(native_ui::accessibility::HudPalette::HighContrast);
+    game.set_sound_captions(true);
+    map(&mut game, 1);
+    menu(&mut game, MenuAction::Confirm);
+    let jump = Input {
+        jump: true,
+        ..Input::default()
+    };
+    let cue = game.tick(None, &[jump]).unwrap();
+    assert!(cue
+        .ui
+        .texts
+        .iter()
+        .any(|text| text.pane.starts_with("sound-caption-")));
+    let mut restored = NativeEngine::from_snapshot(&game.snapshot()).unwrap();
+    assert_eq!(frame(&mut game).digests(), frame(&mut restored).digests());
+}
