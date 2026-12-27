@@ -392,6 +392,29 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+- **2026-12-27, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 38:**
+  - **`0x80123D70`** (`da_ice_ball_waterline_check`): the four splash calls (`0x80123E60` x2, `0x80123F30`,
+    `0x80123FF0`) now run inside `platform::in_frame`, so their `at_frame` locals sit one frame lower, as after the
+    original's `bl`. `diff-test --only` passes for all four with the default seed and seeds 1..5. No other `src/`
+    caller of the splash bodies exists.
+  - `0x8028FEA0` (`nw4r_ef_cross_check_cylinder`): every cap-arm divide now reloads `delta.y`, as the listing does
+    (`lfs f0,4(r28)` at `0x802900C0/0x802901A4/0x802902B8/0x8029039C`). The `alias` status remains on the default
+    seed (seeds 1..5 pass): the overlapping run is `r3 == r4` (matrix == state) and differs at `sample.y`
+    (`0xBF800001` vs `0xBF7FFFFE`, which looks like the `state+0x2C & 2` mirror arm). Neither pointer is written
+    before `0x801C1160`, so it is value-driven. Still open.
+- **2026-12-27, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 37:**
+  - **`0x800D5790` fixed:** the original leaves the caller's `r5` (joint index 4/7, 0x11, 0x0B, ...) untouched for the
+    `+0x50` virtual; the Rust body went through `call2` and dropped it. `d_py_mdl_base_get_joint_pos(object, out, joint)`
+    now forwards `gprs[5]`, the buffer is the original's `r1+0x18` (`at_frame_unwritten`), and the three values are
+    also stored back to `r1+0x08`. This is the likely root cause of the `0x80096D60` x 1245.5 vs 1236.74 replay
+    mismatch. `diff-test --only 0x800d5790,0x800582f0,0x80096d60` passes with seeds 1..3.
+  - `0x8029D340` audit: `0x8029BAB0` matches the listing and emits only zero bytes, so it cannot write `0xCDF0CF0D`.
+    The rotated arm was re-checked op by op. Every hooked callee passes diff-test (seeds 1..3), including the
+    `0x8029B340` subtree. The callee adapters forward every argument register their listings read. Still open:
+    waiting on the C3 `fifo_writer` diagnostics.
+  - `0x80135220` (lead): its `+0x5C` model call sets f1/f2 but not f3, so f3 is whatever `0x8012E5A0`'s chain left
+    behind; that matches only while `0x8012E5A0` runs as guest code. A fix needs FPR leftovers in `GuestCallResult`
+    (hle-os lane). No change made.
 - **2026-12-27, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 35:** five live Power-Up / boss SG mismatches,
   all passing in a local debug `diff-test --only` (plus `0x80187710`, `0x8019E4C0` re-checked):
   - **`GuestCallResult` now has `r5_r10: [u32; 6]`** (`crates/guest-cpu`): filled from the CPU in `hle-os` (shadow and

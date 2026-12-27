@@ -8134,6 +8134,7 @@ pub unsafe fn d_py_mdl_base_calc_800d56f0(actor: usize, position: usize, rotatio
 /// # Arguments
 /// * `object` - actor whose vtable provides slot `+0x50`.
 /// * `out` - three-word destination.
+/// * `joint` - the caller's `r5`, passed on to slot `+0x50`.
 ///
 /// # Returns
 /// Nothing.
@@ -8147,16 +8148,24 @@ pub unsafe fn d_py_mdl_base_calc_800d56f0(actor: usize, position: usize, rotatio
 ///
 /// # Confidence
 /// medium - the three copies and their buffer offsets are literal; the
-/// three-word stride of the buffer suggests a concatenated vector layout, and
-/// callers pass a third selector that this body does not read
-/// (`// unknown:` whether the callee consumes it).
-pub unsafe fn d_py_mdl_base_get_joint_pos(object: usize, out: usize) {
-    let mut buffer = crate::platform::GuestLocal::new( [0u8; 48]);
+/// three-word stride of the buffer suggests a concatenated vector layout. The
+/// caller's `r5` (the joint index) is never touched, so it reaches slot
+/// `+0x50` unchanged; `joint` forwards it. The buffer is the original's
+/// `r1 + 0x18`, and the three values are also stored back to `r1 + 0x08`.
+pub unsafe fn d_py_mdl_base_get_joint_pos(object: usize, out: usize, joint: u32) {
+    let mut buffer = crate::platform::GuestLocal::at_frame_unwritten(0x18, [0u8; 48]);
     let base = buffer.as_mut_ptr() as usize;
-    let _ = vcall1(object, 0x50, base as u32);
-    write_word(out, 8, read_word(base, 0x2C));
-    write_word(out, 0, read_word(base, 0xC));
-    write_word(out, 4, read_word(base, 0x1C));
+    let vtable = read_word(object, 0) as usize;
+    let _ = platform::call3(read_word(vtable, 0x50) as usize, object as u32, base as u32, joint);
+    let (x, y, z) = (read_word(base, 0xC), read_word(base, 0x1C), read_word(base, 0x2C));
+    write_word(out, 8, z);
+    write_word(out, 0, x);
+    write_word(out, 4, y);
+    let mut spill = crate::platform::GuestLocal::at_frame(0x8, [0u32; 3]);
+    let spill_base = spill.as_mut_ptr() as usize;
+    write_word(spill_base, 0, x);
+    write_word(spill_base, 4, y);
+    write_word(spill_base, 8, z);
 }
 
 // ---------------------------------------------------------------------------
