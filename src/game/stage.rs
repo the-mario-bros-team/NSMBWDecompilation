@@ -34370,8 +34370,8 @@ pub(crate) unsafe fn b278_call_u32x2_f32(addr: usize, a: u32, b: u32, value: f32
 ///
 /// # Safety
 /// All five arguments must satisfy `0x80075820`.
-pub(crate) unsafe fn b278_scroll_layer(a1: u32, a2: u32, a3: u32, a4: u32, mode: u8) -> u32 {
-    let f = crate::platform::guest_fn!(0x8007_57B0usize, fn(u32, u32, u32, u32, u8) -> u32);
+pub(crate) unsafe fn b278_scroll_layer(a1: u32, a2: u32, a3: u32, a4: u32, mode: u32) -> u32 {
+    let f = crate::platform::guest_fn!(0x8007_57B0usize, fn(u32, u32, u32, u32, u32) -> u32);
     f(a1, a2, a3, a4, mode)
 }
 

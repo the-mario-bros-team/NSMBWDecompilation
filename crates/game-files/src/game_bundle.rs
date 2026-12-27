@@ -15,10 +15,14 @@ use std::collections::BTreeMap;
 use std::path::Path;
 use std::sync::{Arc, OnceLock};
 
+mod catalog;
 mod integrity;
 #[cfg(test)]
 mod tests;
+mod timeline;
+pub use catalog::{FontAtlas, FontCatalog, Glyph, HomeMenu, SaveBanner, Verified};
 pub use integrity::Integrity;
+pub use timeline::{InputEvent, Timeline};
 
 const LANGUAGES: [Language; 3] = [Language::English, Language::French, Language::Spanish];
 type Cache<T> = OnceLock<Result<T, Error>>;
@@ -45,21 +49,26 @@ impl LayoutArchive {
             let data = members
                 .get(path)
                 .ok_or_else(|| Error(format!("missing {path}")))?;
-            let error = |e: Error| Error(format!("{path}: {e}"));
-            if path.ends_with(".brlyt") {
-                out.layouts
-                    .insert(path.into(), brlyt::parse(data).map_err(error)?);
-            } else if path.ends_with(".brlan") {
-                out.animations
-                    .insert(path.into(), brlan::parse(data).map_err(error)?);
-            } else if path.ends_with(".tpl") {
-                out.textures
-                    .insert(path.into(), tpl::parse(data).map_err(error)?);
-            } else {
-                return Err(Error(format!("unknown layout member {path}")));
-            }
+            out.insert(path, data)?;
         }
         Ok(out)
+    }
+
+    fn insert(&mut self, path: &str, data: &[u8]) -> Result<(), Error> {
+        let error = |e: Error| Error(format!("{path}: {e}"));
+        if path.ends_with(".brlyt") {
+            self.layouts
+                .insert(path.into(), brlyt::parse(data).map_err(error)?);
+        } else if path.ends_with(".brlan") {
+            self.animations
+                .insert(path.into(), brlan::parse(data).map_err(error)?);
+        } else if path.ends_with(".tpl") {
+            self.textures
+                .insert(path.into(), tpl::parse(data).map_err(error)?);
+        } else {
+            return Err(Error(format!("unknown layout member {path}")));
+        }
+        Ok(())
     }
 }
 
@@ -107,6 +116,10 @@ pub struct GameBundle {
     effects: Cache<effect_catalog::Catalog>,
     messages: [Cache<bmg::Catalog>; 3],
     recordings: Cache<RecordingCatalog>,
+    fonts: Cache<FontCatalog>,
+    home: Cache<HomeMenu>,
+    opening: Cache<crate::banner::Banner>,
+    save_banner: Cache<SaveBanner>,
     save: Option<Save>,
 }
 
@@ -157,6 +170,10 @@ impl GameBundle {
             effects: Cache::new(),
             messages: Default::default(),
             recordings: Cache::new(),
+            fonts: Cache::new(),
+            home: Cache::new(),
+            opening: Cache::new(),
+            save_banner: Cache::new(),
             save: None,
         })
     }
