@@ -109,14 +109,37 @@ def hooked_by_system(ledger: list[dict[str, str]]) -> dict[str, int]:
     return dict(sorted(counts.items()))
 
 
-def diff_report(path: Path | None) -> dict[str, object] | None:
-    if path is None:
+def read_diff_rows(path: Path) -> dict[int, dict[str, str]]:
+    merged: dict[int, dict[str, str]] = {}
+    for row in read_tsv(path):
+        raw = row.get("address", "").strip().lower().removeprefix("0x").replace("_", "")
+        try:
+            address = int(raw, 16)
+        except ValueError:
+            continue
+        merged[address] = row
+    return merged
+
+
+def diff_report(path: Path | None, base: Path | None = None, overlay: Path | None = None) -> dict[str, object] | None:
+    if path is None and base is None and overlay is None:
         return None
-    rows = read_tsv(path)
-    counts = Counter(row.get("status", "") for row in rows)
-    total = len(rows)
+    if path is not None and (base is not None or overlay is not None):
+        raise ValueError("use --difftest alone or --difftest-base with --difftest-overlay")
+    merged: dict[int, dict[str, str]] = {}
+    if path is not None:
+        merged = read_diff_rows(path)
+    else:
+        if base is None or overlay is None:
+            raise ValueError("--difftest-base and --difftest-overlay must be used together")
+        merged.update(read_diff_rows(base))
+        merged.update(read_diff_rows(overlay))
+    counts = Counter(row.get("status", "") for row in merged.values())
+    total = len(merged)
     return {
         "rows": total,
+        "source": "merged" if base is not None else "single",
+        "overlay_rows": len(read_diff_rows(overlay)) if overlay is not None else None,
         "status_counts": dict(sorted(counts.items())),
         "pass_rate": counts.get("pass", 0) / total if total else None,
     }
@@ -138,7 +161,38 @@ def sweep_report(paths: Iterable[Path]) -> dict[str, object]:
     return {"log_files": files, "unique_validated_addresses": len(validated), "denominator": PHASE2_TOTAL, "coverage": len(validated) / PHASE2_TOTAL, "addresses": [f"0x{addr:08x}" for addr in sorted(validated)]}
 
 
-def build_report(difftest: Path | None, sweep_dirs: list[Path]) -> dict[str, object]:
+def optional_name_table(path: Path) -> dict[str, object] | None:
+    if not path.is_file():
+        return None
+    rows = read_tsv(path)
+    named = sum(bool(row.get("chosenName", "").strip()) for row in rows)
+    return {"rows": len(rows), "named_rows": named, "name_rate": named / len(rows) if rows else None}
+
+
+def partial_closure(path: Path) -> dict[str, object] | None:
+    if not path.is_file():
+        return None
+    text = path.read_text(encoding="utf-8")
+    counts = {key: int(value.replace(",", "")) for key, value in re.findall(r"(?im)^\s*[-*]?\s*(?:\*\*)?([\w -]+?)(?:\*\*)?\s*:\s*([\d,]+)\s*$", text)}
+    return {"present": True, "reported_counts": counts, "lines": len(text.splitlines())}
+
+
+def native_runtime_inventory(root: Path) -> dict[str, int] | None:
+    if not root.is_dir():
+        return None
+    files = sorted(root.rglob("*.rs"))
+    if not files:
+        return {"rust_files": 0, "modules": 0, "test_functions": 0, "test_modules": 0}
+    texts = [path.read_text(encoding="utf-8", errors="replace") for path in files]
+    return {
+        "rust_files": len(files),
+        "modules": sum(len(re.findall(r"(?m)^\s*pub(?:\([^)]*\))?\s+mod\s+\w+", text)) for text in texts),
+        "test_functions": sum(len(re.findall(r"(?m)^\s*#\[test\]\s*$", text)) for text in texts),
+        "test_modules": sum(len(re.findall(r"(?m)^\s*#\[cfg\(test\)\]\s*$", text)) for text in texts),
+    }
+
+
+def build_report(difftest: Path | None, sweep_dirs: list[Path], difftest_base: Path | None = None, difftest_overlay: Path | None = None) -> dict[str, object]:
     ledger = read_csv(ROOT / "ledger/functions.csv")
     ledger_status = Counter(row.get("status", "") for row in ledger)
 
@@ -156,6 +210,8 @@ def build_report(difftest: Path | None, sweep_dirs: list[Path]) -> dict[str, obj
     game_files_count = len(exports & modules)
     hooked = hooked_by_system(ledger)
 
+    dol_names_path = ROOT / "docs/rust-plan/phase1-dol-names.tsv"
+    closure_path = ROOT / "docs/rust-plan/phase1-partial-closure.md"
     return {
         "phase1": {
             "ledger_functions": len(ledger),
@@ -165,11 +221,13 @@ def build_report(difftest: Path | None, sweep_dirs: list[Path]) -> dict[str, obj
             "name_table_name_rate": named_rows / len(name_rows) if name_rows else None,
             "name_table_addresses_in_ledger": len(name_addresses & ledger_addresses),
             "rel_ownership_audit_total": rel_audit_rows,
+            "dol_name_table": optional_name_table(dol_names_path),
+            "partial_closure": partial_closure(closure_path),
         },
         "phase2": sweep_report(sweep_dirs) if sweep_dirs else None,
         "phase3": {"default_hooked_count": sum(hooked.values()), "default_hooked_by_system": hooked},
-        "diff_test": diff_report(difftest),
-        "phase4": {"game_files_modules_present": game_files_count, "game_files_modules_exported": len(exports), "module_coverage": game_files_count / len(exports) if exports else None},
+        "diff_test": diff_report(difftest, difftest_base, difftest_overlay),
+        "phase4": {"game_files_modules_present": game_files_count, "game_files_modules_exported": len(exports), "module_coverage": game_files_count / len(exports) if exports else None, "native_runtime": native_runtime_inventory(ROOT / "crates/native-runtime")},
     }
 
 
@@ -183,10 +241,13 @@ def markdown(report: dict[str, object]) -> str:
         "|---|---:|",
         f"| Phase 1 ledger translated | {phase1['ledger_status_counts'].get('translated', 0)} / {phase1['ledger_functions']} |",
         f"| Phase 1 chosen names | {phase1['name_table_named_rows']} / {phase1['name_table_rows']} ({phase1['name_table_name_rate']:.2%}) |",
+        f"| Phase 1 DOL names | {phase1['dol_name_table']['named_rows']} / {phase1['dol_name_table']['rows']} ({phase1['dol_name_table']['name_rate']:.2%}) |" if phase1["dol_name_table"] else "| Phase 1 DOL names | source table unavailable |",
         f"| Phase 1 REL ownership audit | {phase1['rel_ownership_audit_total'] if phase1['rel_ownership_audit_total'] is not None else 'unparsed'} rows |",
+        f"| Phase 1 partial-closure source | {phase1['partial_closure']['lines']} lines |" if phase1["partial_closure"] else "| Phase 1 partial-closure source | source file unavailable |",
         f"| Phase 2 unique validated bodies | {phase2['unique_validated_addresses']} / {phase2['denominator']} |" if phase2 else "| Phase 2 unique validated bodies | pass `--sweep-dirs` to include |",
         f"| Phase 3 default hooked addresses | {report['phase3']['default_hooked_count']} |",
         f"| Phase 4 game-files modules | {phase4['game_files_modules_present']} / {phase4['game_files_modules_exported']} |",
+        f"| Phase 4 native-runtime | {phase4['native_runtime']['rust_files']} Rust files; {phase4['native_runtime']['modules']} modules; {phase4['native_runtime']['test_functions']} tests |" if phase4["native_runtime"] else "| Phase 4 native-runtime | source directory unavailable |",
     ]
     if diff:
         rate = diff["pass_rate"]
@@ -199,15 +260,20 @@ def markdown(report: dict[str, object]) -> str:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--difftest", type=Path, help="optional diff-test TSV report")
+    parser.add_argument("--difftest-base", type=Path, help="base diff-test TSV for cumulative merge")
+    parser.add_argument("--difftest-overlay", type=Path, help="retest TSV; rows replace matching base addresses")
     parser.add_argument("--sweep-dirs", default="", help="comma-separated Phase 2 sweep output directories")
     parser.add_argument("--format", choices=("both", "markdown", "json"), default="both")
     args = parser.parse_args()
     difftest = args.difftest.resolve() if args.difftest else None
-    if difftest is not None and not difftest.is_file():
-        parser.error(f"diff-test TSV does not exist: {difftest}")
+    difftest_base = args.difftest_base.resolve() if args.difftest_base else None
+    difftest_overlay = args.difftest_overlay.resolve() if args.difftest_overlay else None
+    for path in (difftest, difftest_base, difftest_overlay):
+        if path is not None and not path.is_file():
+            parser.error(f"diff-test TSV does not exist: {path}")
     sweep_dirs = [Path(value.strip()).resolve() for value in args.sweep_dirs.split(",") if value.strip()]
     try:
-        report = build_report(difftest, sweep_dirs)
+        report = build_report(difftest, sweep_dirs, difftest_base, difftest_overlay)
     except (OSError, ValueError, KeyError) as error:
         parser.error(str(error))
     if args.format in ("both", "markdown"):
