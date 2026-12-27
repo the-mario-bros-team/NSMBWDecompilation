@@ -27692,17 +27692,20 @@ pub unsafe fn gx_set_gp_fifo(token: usize) {
 /// export's `^ 0x80000000` idiom shows.
 pub unsafe fn gx_shutdown(shutdown: u32) -> u32 {
     if shutdown == 0 {
-        let block = platform::read_u32(SDA_RETRACE_BLOCK) as usize;
-        if platform::read_u32(SDA_RETRACE_STARTED) == 0 {
-            let mut sample = platform::read_u16(block + 0x4E);
+        let sample = || {
+            let block = platform::read_u32(SDA_RETRACE_BLOCK) as usize;
+            let mut high = platform::read_u16(block + 0x4E);
             loop {
+                let low = platform::read_u16(block + 0x50);
                 let next = platform::read_u16(block + 0x4E);
-                if next == sample {
-                    break;
+                if next == high {
+                    break ((high as u32) << 16) | low as u32;
                 }
-                sample = next;
+                high = next;
             }
-            platform::write_u32(SDA_RETRACE_SAMPLE, platform::read_u32(block + 0x4E));
+        };
+        if platform::read_u32(SDA_RETRACE_STARTED) == 0 {
+            platform::write_u32(SDA_RETRACE_SAMPLE, sample());
             let now = platform::call_u64(OS_TICK_64);
             platform::write_u32(SDA_RETRACE_TICK_HI, (now >> 32) as u32);
             platform::write_u32(SDA_RETRACE_TICK_LO, now as u32);
@@ -27710,17 +27713,7 @@ pub unsafe fn gx_shutdown(shutdown: u32) -> u32 {
             return 0;
         }
         let now = platform::call_u64(OS_TICK_64);
-        let mut sample = platform::read_u16(block + 0x4E);
-        let mut current;
-        loop {
-            current = platform::read_u32(block + 0x4E);
-            // observed: the loop compares the `+0x4E` halfword (`lhz`), the high half.
-            let next = (current >> 16) as u16;
-            if next == sample {
-                break;
-            }
-            sample = next;
-        }
+        let current = sample();
         let then_hi = platform::read_u32(SDA_RETRACE_TICK_HI);
         let then_lo = platform::read_u32(SDA_RETRACE_TICK_LO);
         let now_hi = (now >> 32) as u32;
@@ -27741,8 +27734,8 @@ pub unsafe fn gx_shutdown(shutdown: u32) -> u32 {
         return 1;
     }
     crate::platform::call1(0x801C_34F0, 0);
-    platform::in_frame(0x801C_50D0, || gx_set_draw_sync_callback(0));
-    platform::in_frame(0x801C_51B0, || gx_set_draw_done_callback(0));
+    crate::platform::call1(0x801C_50D0usize, 0);
+    crate::platform::call1(0x801C_51B0usize, 0);
     // Listing: eight zero words (32 bytes) before the drain.
     for _ in 0..8 {
         gx_fifo_write(0);
@@ -27751,9 +27744,9 @@ pub unsafe fn gx_shutdown(shutdown: u32) -> u32 {
     let state = gx_state_base();
     let block = platform::read_u32(SDA_GX_STATUS_BLOCK) as usize;
     platform::write_u16(block + 2, 0);
-    platform::write_u16(block + 4, 3);
+    platform::write_u16(platform::read_u32(SDA_GX_STATUS_BLOCK) as usize + 4, 3);
     GXRenderState801c1b10::at(state as usize).set_unk_5fa(1);
-    platform::in_frame(0x801C_4B70, || gx_abort());
+    crate::platform::call0(0x801C_4B70usize);
     1
 }
 
