@@ -486,7 +486,7 @@ pub unsafe fn d_actor_pre_draw_80064540(this: usize) -> u32 {
         return 0;
     }
 
-    let mask = w211b_shift_one(actor.kind()) & 0xFF;
+    let mask = w211b_shift_one(actor.kind() & 63) & 0xFF;
     if mask & platform::read_u8(U8_80429CFB_B) as u32 != 0 {
         return 0;
     }

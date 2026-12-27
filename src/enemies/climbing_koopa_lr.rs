@@ -149,8 +149,7 @@ pub unsafe fn da_en_net_noko_lr_execute_state_move(this: usize) {
 
     let side = crate::game::layouts::DActor::at(this as usize).facing();
     // observed: `li r0,0x15` / `slw r0,r0,side` / `and.` - bits 0, 2 and 4.
-    // `slw` masks the shift count to five bits, which is `wrapping_shl` here.
-    let mask = 0x15u32.wrapping_shl(side as u32);
+    let mask = 0x15u32.checked_shl(u32::from(side) & 63).unwrap_or(0);
     if crate::game::layouts::DActor::at(this as usize).bc().unk_88() & mask != 0 {
         let flipped = side ^ 1;
         crate::game::layouts::DActor::at(this as usize).set_facing(flipped);

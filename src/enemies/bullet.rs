@@ -228,7 +228,7 @@ pub unsafe fn da_bullet_hit_proc_shell(this: usize, hit: usize) -> u32 {
     let other = hit_obj.unk_4() as usize;
     let other_obj = BulletOther::at(other as usize);
     // observed 0x8001E30C: the branch is taken when height < 0.0.
-    let flag = if other_obj.unk_e8() < 0.0 { 1 } else { 0 };
+    let flag = if other_obj.unk_e8() >= 0.0 { 0 } else { 1 };
     actor_hit_state_step(
         this,
         other,
@@ -265,7 +265,7 @@ pub unsafe fn da_bullet_hit_proc_yoshi_bullet(this: usize, hit: usize) -> u32 {
     let hit_obj = BulletHit::at(hit);
     let other = hit_obj.unk_4() as usize;
     let other_obj = BulletOther::at(other as usize);
-    let flag = if other_obj.unk_e8() < 0.0 { 1 } else { 0 };
+    let flag = if other_obj.unk_e8() >= 0.0 { 0 } else { 1 };
     actor_hit_state_step(
         this,
         other,

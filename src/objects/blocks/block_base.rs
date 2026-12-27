@@ -446,7 +446,7 @@ pub unsafe fn side_block_moveset(this: usize, other: usize, move_dir: u8) {
     block.set_hit_type(HIT_WALL);
     let player_no = player_no_of(other);
     if player_no != 0xFF {
-        platform::write_u8(block.wall_players_addr() as usize + player_no as usize, player_no);
+        platform::write_u8(block.wall_players_addr().wrapping_add_signed(player_no as i8 as i32) as usize, player_no);
         block.set_last_wall_player(player_no);
     }
     block.set_move_dir(move_dir);

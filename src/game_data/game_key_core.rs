@@ -512,9 +512,9 @@ pub unsafe fn game_key_core_set_shake_y(this: usize) {
     if read_f32(F_SHAKE_THRESHOLD) <= dy {
         let count = core.shake_count().wrapping_add(1);
         core.set_shake_count(count);
-        if count < SHAKE_SAMPLES {
+        if (count as i8) < SHAKE_SAMPLES as i8 {
             core.set_shake(0);
-        } else if dz <= dy || dz <= (core.accel().x() - core.prev_accel().x()).abs() {
+        } else if !(dz > dy && dz > (core.accel().x() - core.prev_accel().x()).abs()) {
             core.set_shake_cooldown(SHAKE_COOLDOWN_FRAMES);
             core.set_shake_count(0);
             core.set_shake(1);
@@ -525,7 +525,7 @@ pub unsafe fn game_key_core_set_shake_y(this: usize) {
         if core.shake_count() != 0 {
             let still = core.still_count().wrapping_add(1);
             core.set_still_count(still);
-            if still > SHAKE_STILL_LIMIT {
+            if (still as i8) > SHAKE_STILL_LIMIT as i8 {
                 core.set_still_count(0);
                 core.set_shake_count(0);
             }

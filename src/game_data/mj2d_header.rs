@@ -44,6 +44,7 @@ pub unsafe fn mj2d_header_initialize(this: usize) {
 /// # Safety
 /// `this` must point to a header.
 pub unsafe fn mj2d_header_on_multi_world_open_flag(this: usize, world: u32) {
+    let world = world & 63;
     let mask = if world < WORLD_FLAG_BITS { 1u16 << world } else { 0 };
     let header = DMj2dHeader::at(this);
     header.set_multi_world_open_flag(header.multi_world_open_flag() | mask);

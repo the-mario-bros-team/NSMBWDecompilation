@@ -706,17 +706,18 @@ unsafe fn a292_place_part(
     sine: f32,
     offset: f32,
     angle: u16,
+    z: f32,
+    rotation_slot: u32,
 ) -> u32 {
     let x = a292_read_f32(owner + 0xAC);
     let y = a292_read_f32(owner + 0xB0);
-    let z = a292_read_f32(owner + 0xB4);
 
-    let mut position = crate::platform::GuestLocal::new( [0.0f32; 3]);
-    position[0] = x + offset * cosine;
-    position[1] = y + offset * sine;
+    let mut position = crate::platform::GuestLocal::at_frame(0x20, [0.0f32; 3]);
+    position[0] = x + cosine * offset;
+    position[1] = y + sine * offset;
     position[2] = z;
 
-    let mut angles = crate::platform::GuestLocal::new( [0u16; 3]);
+    let mut angles = crate::platform::GuestLocal::at_frame(0x18, [0u16; 3]);
     angles[0] = ActUnkA292PlacePartOwner::at(owner).unk_100();
     angles[1] = ActUnkA292PlacePartOwner::at(owner).unk_102();
     angles[2] = angle;
@@ -727,14 +728,14 @@ unsafe fn a292_place_part(
         angles.as_mut_ptr() as u32,
         1,
     );
-    crate::runtime::dvd::psmtx_trans(position[0], position[1], position[2], owner + 0x7C);
-    crate::resource::registry::m_mtx_zrot_m(
-        (owner + 0x7C) as u32,
-        angles.as_mut_ptr().add(2) as usize,
-    );
-    crate::resource::registry::m3d_scn_leaf_set_local_mtx(model, (owner + 0x7C) as u32);
-    crate::resource::registry::m3d_scn_leaf_set_scale_8016a150(model, owner + 0xDC);
-    crate::resource::registry::m3d_scn_leaf_calc(model, 0);
+    let matrix = (owner + 0x7C) as u32;
+    let translate = platform::guest_fn!(0x801C_0BD0, fn(u32, f32, f32, f32));
+    translate(matrix, position[0], position[1], position[2]);
+    let rotation = platform::GuestLocal::at_frame(rotation_slot, [angles[2]]);
+    platform::call2(0x8016_EEF0, matrix, rotation.as_ptr() as u32);
+    platform::call2(0x8016_A170, model as u32, matrix);
+    platform::call2(0x8016_A150, model as u32, (owner + 0xDC) as u32);
+    platform::call2(0x8016_A1A0, model as u32, 0);
 
     let vtable = platform::read_u32(model) as usize;
     let finish = platform::read_u32(vtable + 0x14) as usize;
@@ -846,6 +847,7 @@ pub unsafe fn place_pipe_parts_80041f00(actor: usize) -> u32 {
     let half_scaled = 0.5f32 * scaled;
     let radius = a292_read_f32(actor + 0x554);
     let mut radial = scaled - radius;
+    let z = a292_read_f32(actor + 0xB4);
 
     a292_place_part(
         actor,
@@ -854,27 +856,31 @@ pub unsafe fn place_pipe_parts_80041f00(actor: usize) -> u32 {
         sine,
         radial - half_scaled,
         ActUnk80041ec0::at(actor).unk_54c(),
+        z,
+        0x14,
     );
 
-    let run_chain = kind > 1 || ActUnk80041ec0::at(actor).unk_558() == 1;
-    if run_chain {
-        radial -= 8.0;
-        let count = kind as i32 - 2;
-        let mut index = 0i32;
-        let mut part = actor + 0x3C0;
-        while index < count {
-            a292_place_part(
-                actor,
-                part,
-                cosine,
-                sine,
-                radial - half_scaled,
-                ActUnk80041ec0::at(actor).unk_104(),
-            );
-            radial -= 16.0;
-            part += 0x0C;
-            index += 1;
-        }
+    if kind <= 1 && ActUnk80041ec0::at(actor).unk_558() != 1 {
+        return 1;
+    }
+    radial -= 8.0;
+    let count = kind as i32 - 2;
+    let mut index = 0i32;
+    let mut part = actor + 0x3C0;
+    while index < count {
+        a292_place_part(
+            actor,
+            part,
+            cosine,
+            sine,
+            radial - half_scaled,
+            ActUnk80041ec0::at(actor).unk_104(),
+            z,
+            0x10,
+        );
+        radial -= 16.0;
+        part += 0x0C;
+        index += 1;
     }
 
     a292_place_part(
@@ -882,8 +888,10 @@ pub unsafe fn place_pipe_parts_80041f00(actor: usize) -> u32 {
         actor + 0x540,
         cosine,
         sine,
-        radius - half_scaled,
+        a292_read_f32(actor + 0x554) - half_scaled,
         ActUnk80041ec0::at(actor).unk_54e(),
+        z,
+        0xC,
     );
 
     1

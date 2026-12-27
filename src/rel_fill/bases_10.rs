@@ -5273,9 +5273,17 @@ pub unsafe fn step_through_801015e0_8075af60(this: usize) -> u32 {
     call3(method, this as u32, result, field_164);
     let object_77c = read_u32(this + 0x77C) as usize;
     let method_2 = read_u32(object_77c + 0x14) as usize;
+    #[cfg(feature = "guest-memory")]
+    let r4 = platform::call_registers(method_2, &[(this + 0x77C) as u32], &[])
+        .expect("member update failed")
+        .r4;
+    #[cfg(not(feature = "guest-memory"))]
     call1(method_2, (this + 0x77C) as u32);
     let object_704 = read_u32(this + 0x704) as usize;
     let method_3 = read_u32(object_704 + 0x1C) as usize;
+    #[cfg(feature = "guest-memory")]
+    platform::call2(method_3, (this + 0x704) as u32, r4);
+    #[cfg(not(feature = "guest-memory"))]
     call1(method_3, (this + 0x704) as u32);
     let object_60_2 = read_u32(this + 0x60) as usize;
     let method_4 = read_u32(object_60_2 + 0xC8) as usize;
@@ -5933,10 +5941,18 @@ pub unsafe fn run_member_8075d0e0(this: usize) -> u32 {
     let pointer = read_u32(0x8042_A1AC) as usize;
     let result = call1(platform::rel(0x807A_7F80usize), pointer as u32);
     if result != 0 {
+        #[cfg(feature = "guest-memory")]
+        let result_2 = platform::call_registers(0x8010_15E0, &[pointer as u32], &[])
+            .expect("state query failed");
+        #[cfg(not(feature = "guest-memory"))]
         let result_2 = call1(0x8010_15E0, pointer as u32);
         let object_60 = read_u32(this + 0x60) as usize;
         let field_164 = u32::from(read_u8(pointer + 0x164));
         let method = read_u32(object_60 + 0x60) as usize;
+        #[cfg(feature = "guest-memory")]
+        platform::call_registers(method, &[this as u32, result_2.r3, field_164], &[result_2.f1])
+            .expect("state callback failed");
+        #[cfg(not(feature = "guest-memory"))]
         call3(method, this as u32, result_2, field_164);
     }
     let result_4 = call1(platform::rel(0x807A_7F80usize), pointer as u32);

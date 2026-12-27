@@ -182,7 +182,7 @@ pub unsafe fn da_en_jelly_fish_execute_state_move_up(actor: usize) {
         && jelly.eye_mode() == 1
         && crate::platform::call1(crate::platform::rel(0x80A8_DD80usize), actor as u32) != 0
     {
-        platform::in_frame(rel(0x80A8_DE20u32), || jellybeam_reset_eyes_80a8de20(actor));
+        call1(rel(0x80A8_DE20), actor as u32);
     }
 
     let draw = jelly.unk_8c4() + ro_f32(F0_2);
@@ -200,9 +200,7 @@ pub unsafe fn da_en_jelly_fish_execute_state_move_up(actor: usize) {
         let total = jelly.light().blend_value() + step;
         jelly.light().set_blend_value(total);
         if total < ro_f32(ZERO) {
-            platform::in_frame(rel(0x80A8_C1C0u32), || {
-                jellybeam_reset_light_anim_frames_to_zero_80a8c1c0(jelly.light().addr as usize)
-            });
+            call1(rel(0x80A8_C1C0), jelly.light().addr);
             DActor::at(actor).set_action_state(2);
         }
     } else if state == 2 {
@@ -334,9 +332,7 @@ pub unsafe fn da_en_jelly_fish_execute_state_move_down(actor: usize) {
     let jelly = DaEnJellyFish::at(actor);
     if !jelly.chasing() {
         if DActor::at(actor).action_state() == 1 {
-            let target = platform::in_frame(rel(0x80A8_DB70u32), || {
-                jellybeam_search_player_below_80a8db70(actor)
-            });
+            let target = call1(rel(0x80A8_DB70), actor as u32);
             jelly.set_has_target(target != 0);
             if target != 0 {
                 jelly.set_chasing(true);
@@ -353,7 +349,7 @@ pub unsafe fn da_en_jelly_fish_execute_state_move_down(actor: usize) {
 
     let state = DActor::at(actor).action_state();
     if state == 1 {
-        jellybeam_step_light_blend_toward_target_80a8c310(jelly.light().addr as usize);
+        call1(rel(0x80A8_C310), jelly.light().addr);
         if pos.y() <= jelly.home_pos().y() - ro_f32(HALF) * jelly.dive_depth() {
             play_body_clip(
                 jelly.res_file_addr(),
@@ -411,7 +407,7 @@ pub unsafe fn da_en_jelly_fish_execute_state_move_down(actor: usize) {
             if draw <= ro_f32(ZERO) {
                 jelly.set_unk_8c4(ro_f32(ZERO));
             }
-            jellybeam_step_light_blend_toward_target_80a8c310(jelly.light().addr as usize);
+            call1(rel(0x80A8_C310), jelly.light().addr);
         } else {
             speed.set_y(ro_f32(ZERO));
             pos.set_y(jelly.home_pos().y() - jelly.dive_depth());

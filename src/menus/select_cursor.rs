@@ -264,21 +264,21 @@ pub unsafe fn select_cursor_pos_set(this: usize, index: usize) {
     let out_x = cursor_row.unk_374();
     let out_y = cursor_row.unk_378();
     for corner in 0..4usize {
-        let sign_x = if corner & 1 == 0 { -1.0f32 } else { 1.0f32 };
-        let sign_y = if corner < 2 { 1.0f32 } else { -1.0f32 };
+        let dx = scaled_x * span_x;
+        let dy = scaled_y * span_y;
         let quad = SelectCursorRow4::at(record + corner * 4).unk_2f4() as usize;
         let quad_view = SelectCursorQuad::at(quad);
-        quad_view.set_unk_2c(sign_x * (scaled_x * span_x) + sign_x * out_x);
-        quad_view.set_unk_30(sign_y * (scaled_y * span_y) + sign_y * out_y);
+        quad_view.set_unk_2c(if corner & 1 == 0 { -dx - out_x } else { dx + out_x });
+        quad_view.set_unk_30(if corner < 2 { dy + out_y } else { -dy - out_y });
         quad_view.set_unk_34(zero);
     }
     if cursor_row.unk_3a4() != 0 {
-        let mut timer = (cursor_row.unk_3a0() as i32) - 0x1A;
+        let timer = cursor_row.unk_3a0().wrapping_sub(0x1A);
         cursor_row.set_unk_3a0(timer as u32);
         let first_child = cursor_row.unk_2f0() as usize;
         let first_child_fields = UirSelectCursorFirstChild::at(first_child);
         first_child_fields.set_unk_b8(timer as u8);
-        if timer < 0 {
+        if (cursor_row.unk_3a0() as i32) < 0 {
             cursor_row.set_unk_3a0(0);
             cursor_row.set_unk_3a4(0);
             // observed: `r3`/`r4` are still `this`/`index` at the call site.

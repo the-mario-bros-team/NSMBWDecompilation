@@ -775,7 +775,12 @@ pub unsafe fn model_play_manager_execute_state_key_wait(board: usize) {
         return;
     }
 
-    let row = adjust_board_row_index_80628940(board, board_view.unk_a90(), bits as i32);
+    let row = platform::call3(
+            crate::platform::rel(0x8062_8940usize),
+            board as u32,
+            board_view.unk_a90() as u32,
+            bits as u32,
+        ) as i32;
 
     if row != board_view.unk_a90() {
         board_view.set_unk_a90(row);
@@ -801,7 +806,7 @@ pub unsafe fn model_play_manager_execute_state_key_wait(board: usize) {
         return;
     }
 
-    let cell = board + calc_index_a90_plus_a88_times_5_80628770(board) as u32 as usize * 0x20;
+    let cell = board + platform::call1(crate::platform::rel(0x8062_8770usize), board as u32) as usize * 0x20;
     let cell_view = ModelPlayCell::at(cell);
     let kind = cell_view.unk_1d4() as i32;
     if kind == 1 {

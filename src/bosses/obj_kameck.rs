@@ -372,7 +372,7 @@ pub unsafe fn da_obj_kameck_execute_state_brake(actor: usize) {
     let step = platform::read_f32(crate::platform::rel(0x807C_CA78)) / platform::read_i32(crate::platform::rel(0x8080_63BC)) as f32;
     let mut timer = DaObjKameck::at(actor as usize).unk_1610() - step;
     // observed: `fVar2 = 0.0; if (0.0 < fVar1) fVar2 = fVar1;` clamps at zero.
-    if timer < zero {
+    if !(zero < timer) {
         timer = zero;
     }
     DaObjKameck::at(actor as usize).set_unk_1610(timer);

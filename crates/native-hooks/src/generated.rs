@@ -144228,7 +144228,10 @@ unsafe fn n_80b179d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::enemies::urchin::da_en_unizoo_execute_state_ice_break_fall(gprs[3] as usize);
+        nsmbw::enemies::urchin::da_en_unizoo_execute_state_ice_break_fall_with_f31(
+            gprs[3] as usize,
+            fprs[31][0],
+        );
         0
     })
 }

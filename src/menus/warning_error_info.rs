@@ -1106,7 +1106,28 @@ pub unsafe fn warning_error_info_execute_state_exit_anime_end_wait(this: usize) 
 /// branches are literal. The table contents are observed data.
 pub unsafe fn warning_error_info_initialize_state_button_on_stage_anime_end_wait(this: usize) {
     let warning = DWarningErrorInfo::at(this);
+    #[cfg(feature = "guest-memory")]
+    let (time, mut f1) = {
+        let ret = platform::call_registers(FN_800CDC60, &[], &[]).expect("timer query failed");
+        (ret.r3, ret.f1)
+    };
+    #[cfg(not(feature = "guest-memory"))]
     let time = call0_r(FN_800CDC60);
+    // None of the animation calls reload f1 between branches.
+    let mut animate = |pane, duration, animation| {
+        #[cfg(feature = "guest-memory")]
+        {
+            f1 = platform::call_registers(
+                FN_800C9A60,
+                &[pane, time, duration, animation, 0],
+                &[f1],
+            )
+            .expect("animation call failed")
+            .f1;
+        }
+        #[cfg(not(feature = "guest-memory"))]
+        call5(FN_800C9A60, pane, time, duration, animation, 0);
+    };
     let mode = (warning.unk_220() as i32) as usize;
 
     for index in 0..5usize {
@@ -1119,73 +1140,24 @@ pub unsafe fn warning_error_info_initialize_state_button_on_stage_anime_end_wait
     if first == 0 {
         let anim_first = platform::read_u32(TABLE_ERROR_ANSWER_ANIMS + mode * 12);
         if anim_first != 0 {
-            call5(
-                FN_800C9A60,
-                warning.unk_1ec(),
-                time,
-                90000,
-                anim_first,
-                0,
-            );
-            call5(
-                FN_800C9A60,
-                warning.unk_1f0(),
-                time,
-                90000,
-                anim_first,
-                0,
-            );
+            animate(warning.unk_1ec(), 90000, anim_first);
+            animate(warning.unk_1f0(), 90000, anim_first);
 
             let anim_second = platform::read_u32(TABLE_ERROR_ANSWER_ANIMS + mode * 12 + 4);
-            call5(
-                FN_800C9A60,
-                warning.unk_1f4(),
-                time,
-                90000,
-                anim_second,
-                0,
-            );
-            call5(
-                FN_800C9A60,
-                warning.unk_1f8(),
-                time,
-                90000,
-                anim_second,
-                0,
-            );
+            animate(warning.unk_1f4(), 90000, anim_second);
+            animate(warning.unk_1f8(), 90000, anim_second);
         }
 
         let anim_third = platform::read_u32(TABLE_ERROR_ANSWER_ANIMS + mode * 12 + 8);
         if anim_third == 0 {
             warning.set_unk_22f(0);
         } else {
-            call5(
-                FN_800C9A60,
-                warning.unk_1fc(),
-                time,
-                90000,
-                anim_third,
-                0,
-            );
-            call5(
-                FN_800C9A60,
-                warning.unk_200(),
-                time,
-                90000,
-                anim_third,
-                0,
-            );
+            animate(warning.unk_1fc(), 90000, anim_third);
+            animate(warning.unk_200(), 90000, anim_third);
             warning.set_unk_22f(1);
         }
     } else {
-        call5(
-            FN_800C9A60,
-            warning.unk_1e8(),
-            time,
-            0xC9,
-            (warning.unk_218() as i32) as u32 + 1,
-            0,
-        );
+        animate(warning.unk_1e8(), 0xC9, (warning.unk_218() as i32) as u32 + 1);
         warning.set_unk_22f(0);
     }
 

@@ -1197,14 +1197,7 @@ pub unsafe fn emit_line_train_burst_806ec930(this: usize) {
 /// high - both string pointers and the two five-argument call lists are literal.
 pub unsafe fn load_line_train_torokko_b_806eceb0(this: usize, kind: u32) {
     let model = abi_call2!(0x8023_9E30, this + 4, platform::read_u32(crate::platform::rel(0x807C_BEE4)));
-    let mut names = crate::platform::GuestLocal::new( [0u32; 2]);
-    let base = abi_call2!(0x8023_A0B0, this + 4, platform::read_u32(crate::platform::rel(0x807C_BEF0)));
-    // observed: the export addresses the two-word block from its high word.
-    names[0] = base;
-    names[1] = model;
-
-    let mut holder = crate::platform::GuestLocal::new( [0u32; 1]);
-    holder[0] = model;
+    let holder = crate::platform::GuestLocal::at_frame(0x10, [model]);
     abi_call6!(
         0x8016_9D90,
         this + 8,
@@ -1215,6 +1208,8 @@ pub unsafe fn load_line_train_torokko_b_806eceb0(this: usize, kind: u32) {
         0
     );
     abi_call1!(0x8006_4BF0, this + 8);
+    let base = abi_call2!(0x8023_A0B0, this + 4, platform::read_u32(crate::platform::rel(0x807C_BEF0)));
+    let names = crate::platform::GuestLocal::at_frame(8, [base, model]);
     abi_call5!(
         0x8016_50D0,
         this + 0x48,

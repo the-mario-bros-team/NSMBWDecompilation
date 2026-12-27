@@ -8629,11 +8629,17 @@ pub unsafe fn d_ac_py_set_swim_action(object: usize) -> u32 {
 /// # Confidence
 /// high - both receivers and slots are literal.
 pub unsafe fn d_ac_py_reset_paddle_swim_effect(object: usize, r4: u32) {
-    vcall1(
-        object + crate::game::layouts::DAcPy::OFFSET_UNK_2074,
-        0x10,
-        r4,
-    );
+    let first = object + crate::game::layouts::DAcPy::OFFSET_UNK_2074;
+    #[cfg(feature = "guest-memory")]
+    let r4 = {
+        let table = platform::read_u32(first) as usize;
+        let method = platform::read_u32(table + 0x10) as usize;
+        platform::call_registers(method, &[first as u32, r4], &[])
+            .expect("first swim effect reset failed")
+            .r4
+    };
+    #[cfg(not(feature = "guest-memory"))]
+    vcall1(first, 0x10, r4);
     vcall1(
         object + crate::game::layouts::DAcPy::OFFSET_UNK_219C,
         0x10,
@@ -18831,7 +18837,7 @@ pub unsafe fn d_ac_py_set_water_surface_jump(object: usize) -> u32 {
             if (crate::game::layouts::DaPlBase::at(object as usize).unk_14a4() as i32) == 3
                 && crate::game::layouts::DAcPy::at(object as usize).unk_2061() == 0
             {
-                d_ac_py_create_fire_ball(object, 0);
+                crate::platform::call2(0x8013_BB90, object as u32, 0);
             }
             vcall60_2(object, 0x294, W102_DAT_80375CAC as u32, 0);
             return 1;
@@ -18841,7 +18847,7 @@ pub unsafe fn d_ac_py_set_water_surface_jump(object: usize) -> u32 {
         if (crate::game::layouts::DaPlBase::at(object as usize).unk_14a4() as i32) == 3
             && crate::game::layouts::DAcPy::at(object as usize).unk_2061() == 0
         {
-            d_ac_py_create_fire_ball(object, 0);
+            crate::platform::call2(0x8013_BB90, object as u32, 0);
         }
         let mut speed = read_f32(W102_R2_58C8) as f64;
         if platform::call1(W102_FUN_80056BD0, object as u32) != 0 {
@@ -19039,7 +19045,7 @@ pub unsafe fn d_ac_py_set_water_move_speed(object: usize) {
             ));
         } else if !(turn * speed < zero) {
             crate::game::layouts::DBaseActor::at(object as usize).set_accel(f32::from_bits(
-                if magnitude <= speed.abs() {
+                if !(magnitude > speed.abs()) {
                     platform::read_u32(W104_R2_57E0)
                 } else {
                     platform::read_u32(R2_57E4_0_0625)
@@ -19050,7 +19056,7 @@ pub unsafe fn d_ac_py_set_water_move_speed(object: usize) {
                 .set_accel(f32::from_bits(platform::read_u32(R2_57E4_0_0625)));
         }
     } else if speed == zero {
-        if magnitude <= speed.abs() {
+        if !(magnitude > speed.abs()) {
             crate::game::layouts::DBaseActor::at(object as usize).set_accel(f32::from_bits(
                 if w104_record_test(object) == 0 {
                     platform::read_u32(W104_R2_57C8)
@@ -19066,7 +19072,7 @@ pub unsafe fn d_ac_py_set_water_move_speed(object: usize) {
                 .set_accel(f32::from_bits(platform::read_u32(R2_57D4_0_05)));
         }
     } else if !(turn * speed < zero) {
-        if magnitude <= speed.abs() {
+        if !(magnitude > speed.abs()) {
             crate::game::layouts::DBaseActor::at(object as usize)
                 .set_accel(f32::from_bits(platform::read_u32(W104_R2_57D0)));
         } else if flags & 1 == 0 {
@@ -22774,7 +22780,8 @@ pub unsafe fn d_ac_py_set_pen_water_move_speed(ride: usize, variant: u32) {
             turn = yaw_target + read_f32(W113_R2_5804_0_0001) * tilt;
         } else if riding {
             vertical = tilt_speed + read_f32(W113_R2_5800_0_13) * tilt;
-            if DBaseActor::at(ride).forward_speed().abs() >= read_f32(R2_58FC_ONE) {
+            // 0x80131348 bge tests !LT, including unordered speed.
+            if !(DBaseActor::at(ride).forward_speed().abs() < read_f32(R2_58FC_ONE)) {
                 turn = yaw_target + read_f32(W113_R2_57FC_0_003) * tilt;
             }
         }

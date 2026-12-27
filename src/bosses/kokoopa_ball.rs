@@ -767,6 +767,11 @@ pub unsafe fn return_2_806b4f40() -> u32 {
 /// high - every virtual slot, constant and the `+0x28`-stride loop is literal;
 /// the `unaff_GQR0` noise is the `f31` spill pair.
 pub unsafe fn init_kokoopa_ball_806b5180(this: usize) -> u32 {
+    #[cfg(feature = "guest-memory")]
+    let r4 = platform::call_registers(actor_method(this, 0x300), &[this as u32], &[])
+        .expect("ball setup failed")
+        .r4;
+    #[cfg(not(feature = "guest-memory"))]
     abi_call1!(actor_method(this, 0x300), this);
 
     DaKokoopaBall::at(this).set_unk_6c8(platform::read_f32(crate::platform::rel(0x807C_AA68))); // 1.0
@@ -774,6 +779,9 @@ pub unsafe fn init_kokoopa_ball_806b5180(this: usize) -> u32 {
     DaKokoopaBall::at(this).set_unk_6cc(0);
     DaKokoopaBall::at(this).set_unk_6d0(0);
 
+    #[cfg(feature = "guest-memory")]
+    let shape = platform::call2(actor_method(this, 0x2A4), this as u32, r4);
+    #[cfg(not(feature = "guest-memory"))]
     let shape = abi_call1!(actor_method(this, 0x2A4), this);
     DaKokoopaBall::at(this).set_spin_speed(shape as i16);
 
@@ -791,7 +799,7 @@ pub unsafe fn init_kokoopa_ball_806b5180(this: usize) -> u32 {
     DActor::at(this).visible_size().set_x(second);
     DActor::at(this).visible_size().set_y(first);
 
-    crate::platform::in_frame(crate::platform::rel(0x806B_53F0u32), || set_bc_sensor_records_806b53f0(this));
+    platform::call1(crate::platform::rel(0x806B_53F0usize), this as u32);
 
     abi_call1!(actor_method(this, 0x304), this);
 
@@ -857,7 +865,7 @@ pub unsafe fn init_kokoopa_ball_806b5180(this: usize) -> u32 {
         platform::read_f32(crate::platform::rel(0x807C_AAC0)), // 14.0
         (this + DaKokoopaBall::OFFSET_UNK_6DC) as u32,
     );
-    crate::platform::in_frame(crate::platform::rel(0x806B_5A80u32), || set_starting_angles_806b5a80(this));
+    platform::call1(crate::platform::rel(0x806B_5A80usize), this as u32);
     DaKokoopaBall::at(this).set_unk_6d6(1);
 
     let rate = actor_method0_f32(this, 0x28C);
