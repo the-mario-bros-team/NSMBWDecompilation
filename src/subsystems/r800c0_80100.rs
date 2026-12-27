@@ -5800,7 +5800,7 @@ pub unsafe fn set_anim_frames_by_name_800f0440(this: u32, name: u32, flag: u32) 
 ///   `0x800F17AC`; the preceding word is zero.
 /// - Table: none - `unreferenced` in `work/phase15/v2/v07.tsv`; no data word
 ///   names it.
-/// - Observed: `0x800F0F70(this, *(r13-0x6EEC))` ends the body when non-zero;
+/// - Observed: `0x800F0F70(this, *(r13-0x6EEC))` ends the body when zero;
 ///   otherwise `0x800F0F30` yields the key, `0x80168400(this+8)` is stored at
 ///   `r1+8`, `0x8023B2A0(&slot, key)` yields an object, and bit `0x100` of
 ///   `object+0x14` is set when the flag is non-zero, else cleared by
@@ -5822,10 +5822,10 @@ pub unsafe fn set_anim_frames_by_name_800f0440(this: u32, name: u32, flag: u32) 
 /// the flag are unnamed.
 pub unsafe fn set_object_flag_800f1710(this: u32, flag: u32) {
     let word = platform::read_u32(0x8042_8794);
-    if platform::call2(0x800F_0F70, this, word) != 0 {
+    if platform::call2(0x800F_0F70, this, word) == 0 {
         return;
     }
-    let key = platform::call2(0x800F_0F30, this, word);
+    let key = platform::call2(0x800F_0F30, this, platform::read_u32(0x8042_8794));
     let lookup = platform::call1(0x8016_8400, this.wrapping_add(8));
     let mut slot = platform::GuestLocal::at_frame(0x08, lookup);
     let object = platform::call2(0x8023_B2A0, slot.as_ptr() as u32, key);
@@ -9775,7 +9775,7 @@ pub unsafe fn noop_800fa620() {}
 ///   `0x800C1700`.
 /// - Table: none - no data word points at it; called from code such as the
 ///   enemies that use it.
-/// - Observed: `stwu r1,-0x40`; `+0x6A = 0`; `fmod(*(+0x40), 2.75)` must be
+/// - Observed: `stwu r1,-0x40`; clear `+0x6A` after `fmod(*(+0x40), 16.0)`. The result must be
 ///   inside `(-0.1f, 0.1f)` or the default state is taken; both `+0x40` and
 ///   `+0x44` are truncated to `16.0f` steps, the first minus `16.0f`; the pair
 ///   is passed to `0x800C17A0`; kind `6`/`4` writes `+0x50`/`+0x54` and calls
@@ -9793,10 +9793,10 @@ pub unsafe fn noop_800fa620() {}
 /// literal; the state roles are inferred from their names.
 pub unsafe fn change_line_state_by_left_unit_800c1580(this: u32) {
     let obj800c1580 = Obj800c1580::at(this as usize);
-    obj800c1580.set_unk_6a(0);
     let fmod = platform::guest_fn!(0x802E_8614, fn(f64, f64) -> f64);
-    let reduced = fmod(obj800c1580.angle() as f64, 2.75);
-    if reduced <= -0.1 || reduced >= 0.1 {
+    let reduced = fmod(obj800c1580.angle() as f64, 16.0);
+    obj800c1580.set_unk_6a(0);
+    if !(reduced > -0.1f32 as f64) || reduced >= 0.1f32 as f64 {
         let vtable = obj800c1580.unk_6c() as usize;
         platform::call2(
             platform::read_u32(vtable + crate::game::vslot::S_STATE_STATE_MGR_CHANGE_STATE) as usize,
@@ -10301,7 +10301,7 @@ pub unsafe fn lay_out_nodes_800e98f0(this: u32) {
 ///   `0x800C1510(this, f1)` stores `+/-|f2|` at `+0x60`, and while
 ///   `f29 <= f27` it calls child vtable slot `+0x28` on the embedded object
 ///   at `+0x6C`, slot `+0x10` of the returned object with
-///   `0x80361C50`, `0x800C1230(this)`, decrements a `0x4000` guard, and
+///   `0x80358E50`, `0x800C1230(this)`, decrements a `0x4000` guard, and
 ///   re-reads the pair; finally `0x800C1510(this, f31)` restores the angle
 ///   and the last `y` is returned.
 ///
@@ -10326,11 +10326,11 @@ pub unsafe fn advance_line_until_x_800c12f0(this: u32, target: f32, step: f32) -
     let restore = obj800c12f0.restore_value();
     let magnitude = step.abs();
 
-    let mut first = platform::GuestLocal::new([0.0f32; 2]);
+    let first = platform::GuestLocal::at_frame_unwritten(0x30, [0.0f32; 2]);
     platform::call2(0x800C_12B0, first.as_mut_ptr() as u32, this);
     let x = first[0];
 
-    let mut second = platform::GuestLocal::new([0.0f32; 2]);
+    let second = platform::GuestLocal::at_frame_unwritten(0x28, [0.0f32; 2]);
     platform::call2(0x800C_12B0, second.as_mut_ptr() as u32, this);
     let mut y = second[1];
 
@@ -10343,14 +10343,17 @@ pub unsafe fn advance_line_until_x_800c12f0(this: u32, target: f32, step: f32) -
     let signed_step = if target > x { magnitude } else { -magnitude };
     let _ = set_angle(this, signed_step);
 
+    let pair = if target > x { 0x20 } else { 0x10 };
+    let first = platform::GuestLocal::at_frame_unwritten(pair, [0.0f32; 2]);
+    let second = platform::GuestLocal::at_frame_unwritten(pair - 8, [0.0f32; 2]);
     let mut current_x = x;
     let mut guard = 0x4000u32;
     loop {
-        if current_x > target {
+        if !(current_x <= target) {
             break;
         }
         let child = p119_vcall0(this.wrapping_add(0x6C), 0x28);
-        if p119_vcall1(child, 0x10, 0x8036_1C50) != 0 {
+        if p119_vcall1(child, 0x10, 0x8035_8E50) != 0 {
             break;
         }
         let _ = advance(this);

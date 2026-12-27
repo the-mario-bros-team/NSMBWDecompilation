@@ -12604,7 +12604,7 @@ pub unsafe fn dispatch_collision_mode_simple_80024440(this: usize, arg2: u32, co
 /// (with `object + 0xAC`) and `+0x158`; `0x8009F5F0(object)` returns the digit
 /// key and `0x8009F710(+0x510, key)` resolves it. Virtual `+0x6C` of the
 /// object supplies the `+0x431` class byte. The record receives
-/// `+0x414 = speed[side]`, `+0x418..+0x420 = 3.9, -4.0, -0.1875`,
+/// `+0x414 = speed[side]`, `+0x418..+0x420 = 3.9, -4.0, -0.24375`,
 /// `+0x424 = 0x80357BB4`, `+0x428 = key`, `+0x42C = -1`, `+0x430 = side`,
 /// `+0x431 = class byte`, `+0x432 = 1`.
 ///
@@ -17079,7 +17079,7 @@ pub unsafe fn dispatch_shell_contact_event_800389e0(this: usize, other: usize, c
 
             let index = act.owner_player() as i32;
             platform::write_u16((this as isize + 0x504 + index as isize * 2) as usize, 24);
-            body.set_accel(read_f32(SDA2_BASE - 0x7AB0));
+            body.set_accel(read_f32(F32_SDA2_8550_A262));
 
             let side = act.facing();
             let offset = Dat8042c1a0A262Data::at(DAT_8042C1A0_A262).unk_0(side as usize) as i8 as i32;
@@ -19579,7 +19579,7 @@ pub unsafe fn step_angle_limit_side_reset_800345e0(this: usize) {
 
     // observed: `li r3,21` / `slw r0,r3,r0` / `and. r0,r4,r0`; the mask is
     // `0x15 << side` and the branch fires when the intersection is non-zero.
-    let mask = 0x15u32.wrapping_shl(side as u32);
+    let mask = 0x15u32.checked_shl(act.facing() as u32 & 63).unwrap_or(0);
     if act.bc().unk_88() & mask != 0 {
         base_actor.pos().set_x(base_actor.prev_pos().x());
         platform::call2(
@@ -22743,55 +22743,19 @@ pub unsafe fn reset_shell_frame_or_handoff_8003a8c0(this: usize) {
     }
 }
 
-/// Probes `+0x7CC`, then either forwards to the class-table probe or bumps the
-/// receiver by the observed sign term.
-///
-/// With `+0x7CC` non-zero the body tail-branches to
-/// [`crate::game::enemies::compare_value_to_table_entry_800968e0`] with the untouched `r4`. With it zero
-/// the literal `srawi r4,r3,31` / `subfc r0,r0,r4` / `adde r3,r3,r0` sequence
-/// adds the borrow bit of `sign - 8` to the receiver address.
-///
-/// # Original (untabled)
-/// - Ghidra: none - no row/export for `0x800392C0`.
-/// - Extent: `0x800392C0..0x800392E8` (40 bytes); the word at `0x800392E8` is
-///   an unreferenced `bclr 20,0`, then one zero word, and the next tabled body
-///   starts at `0x800392F0`.
-/// - Table: slot 144 of the `0x80306400` method array (word `0x80306640`,
-///   offset `+0x240`).
-/// - observed: `lwz r0,r3+0x7CC`, `cmpi cr0,0,r0,0`, `beq 0x800392E4`,
-///   `srawi r4,r3,31`, `li r0,8`, `subfc r0,r0,r4`, `li r0,0`,
-///   `adde r3,r3,r0`, `blr`; the taken path is `b 0x800968E0`.
-///
-/// # Arguments
-/// - `this`: actor with the `+0x7CC` latch.
-/// - `value`: second argument, passed to `0x800968E0` on the tail path.
-///
-/// # Returns
-/// The probe answer on the tail path, else the bumped receiver address.
-///
-/// # Side effects
-/// None on the zero path; the probe's read on the other.
+/// Tests the signed value against 8 when `+0x7CC` is set. Otherwise the
+/// tail branch at `0x800392E4` uses the class threshold at `0x800968E0`.
 ///
 /// # Safety
-/// `this + 0x7CC` must be readable and `this + 0x510` (the probe index) must
-/// index the mapped class table on the tail path.
-///
-/// # Confidence
-/// high - the gate, the unlinked branch and all six arithmetic words are
-/// literal; the purpose of the receiver bump is not established.
+/// `this` must expose the selector at `+0x7CC` and a valid class index.
 pub unsafe fn probe_class_table_or_offset_address_800392c0(this: usize, value: u32) -> u32 {
     let shell_actor = HudShellActor::at(this);
-    if shell_actor.unk_7cc() != 0 {
+    if shell_actor.unk_7cc() == 0 {
         return crate::game::enemies::compare_value_to_table_entry_800968e0(this, value);
     }
 
-    // observed: `srawi r4,r3,31` - 0 for a non-negative word, all ones otherwise.
-    let sign = ((this as i32) >> 31) as u32;
-    // observed: `li r0,8` / `subfc r0,r0,r4` - CA is set exactly when the
-    // unsigned mask is not below 8, i.e. for the all-ones (negative) form.
-    let borrow = (sign >= 8) as u32;
-    // observed: `li r0,0` / `adde r3,r3,r0` - CA is added to the receiver.
-    (this as u32).wrapping_add(borrow)
+    // srawi supplies the sign mask, then adde adds the carry from value - 8.
+    u32::from((value as i32) >= 8)
 }
 
 /// Forwards `(this, other)` to the existing contact body at `0x80039590`.
