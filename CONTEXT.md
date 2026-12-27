@@ -392,6 +392,22 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+- **2026-12-27, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 20:** the 62 bodies that went `FAIL`/`suspect`
+  in v28 after `d77e255d` (32-bit layout views). **Case B:** `ea()`/`ea_index()` are right; fuzz states that used to
+  panic ("leaves 32 bits", counted `invalid`) now run and show real bugs in the bodies. Fixed (all pass in a local
+  debug `diff-test --only`):
+  - `0x800D1F80`: `fcmpo`/`cror 2,0,2` returns 0 for anything but `<= lower` (NaN included); the Rust had `> lower`.
+  - `0x80021EA0` + 4 siblings in `block_base.rs`: `rlwinm rX,mode,4,0,27` masks `0xFFFFFFF0`, not `0x0FFFFFFF`.
+  - `0x800D0100`: `+0x9` and `found+0xD` are reloaded after the `+0x14` store and the calls.
+  - 8 destructors (`0x80034D40 0x80157960 0x806708E0 0x80672390 0x806A6230 0x80A574C0 0x80AC7C70 0x80B0B020`):
+    the `addic.`/`beq` member-address null test (`this + off` wrapping to 0) was dropped or done in `usize`; new
+    `platform::member_addr_nonzero(base, off)`. ~170 more `x + 0x.. != 0` usize tests remain in `src/` (same class).
+  - `0x80029C20`: the s16 table is indexed by the class's low byte (`rlwinm r0,r3,1,23,30`); `ui::lyt::vtable_method`
+    now wraps both loads. Still crashes in a debug build (an overflow check elsewhere).
+  - Left: 30 FAIL / 9 suspect / 10 crash / 2 timeout in the debug build (crash/timeout may be debug-only overflow
+    checks and speed). Several are again `usize` address math outside the views (the ~57 local `vtable_method`/`vcall`
+    helpers, `x + off != 0` tests).
+
 - **2026-12-27, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 19:**
   - **Layout views wrap at 32 bits:** `tools/gen-layout-views.mjs` now emits `ea(self.addr, OFF)` /
     `ea_index(self.addr, OFF, index, stride)` (`u32` `wrapping_add`/`wrapping_mul`, then `as usize`) and
