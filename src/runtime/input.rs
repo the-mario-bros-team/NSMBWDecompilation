@@ -19132,7 +19132,7 @@ pub unsafe fn wud_vendor_specific_event_stack_callback(_context: u32, event: usi
     let kind = platform::read_u8(event);
     if kind == 8 {
         // observed: "__wudProcSyncEvent()".
-        crate::platform::call0(0x801F_6A70);
+        platform::call1(0x801F_6A70, WUD_DEVICE_PARAMS as u32 + 0xDE8);
         let token = disable_interrupts();
         let idle = platform::read_u8(BTA_HH_PENDING_MODE) == 0
             && platform::read_u8(BT_OPEN_STATE_312D) == 0
@@ -19151,7 +19151,7 @@ pub unsafe fn wud_vendor_specific_event_stack_callback(_context: u32, event: usi
         }
     } else if kind == 9 {
         // observed: "__wudProcDeleteEvent()".
-        crate::platform::call0(0x801F_6A70);
+        platform::call1(0x801F_6A70, WUD_DEVICE_PARAMS as u32 + 0xE00);
         let outer = disable_interrupts();
         let callback = platform::read_u32(WUD_CLEAR_CALLBACK);
         let inner = disable_interrupts();
@@ -19164,7 +19164,7 @@ pub unsafe fn wud_vendor_specific_event_stack_callback(_context: u32, event: usi
 
         if callback == 0 {
             // observed: "WUDStartClearDevice".
-            crate::platform::call0(0x801F_6A70);
+            platform::call1(0x801F_6A70, WUD_DEVICE_PARAMS as u32 + 0x800);
             let token = disable_interrupts();
             let link_state = platform::read_u8(BT_LINK_STATE);
             crate::platform::call1(0x801B_1180, token);
@@ -24521,6 +24521,25 @@ const BTM_WRITE_STORED_KEY: usize = 0x8020_3B7C;
 /// lists are dropped because the printer is a no-op, and the roles of the two
 /// `r13-0x4B19`/`-0x4B1A` bytes are inferred from their guard usage.
 pub unsafe fn wud_sync_handler() {
+    let messages = WUD_DEVICE_PARAMS as u32;
+    // Each byte is a separate variadic word, including those spilled past r10.
+    let trace_bytes = |format: u32, bytes: usize, count: usize| {
+        #[cfg(feature = "guest-memory")]
+        {
+            use crate::platform::GuestSlot::Word;
+            let mut args = [Word(0); 17];
+            args[0] = Word(format);
+            for i in 0..count {
+                args[i + 1] = Word(platform::read_u8(bytes + i) as u32);
+            }
+            platform::guest_call::<()>(0x801F_6A70, &args[..=count]);
+        }
+        #[cfg(not(feature = "guest-memory"))]
+        {
+            let _ = (format, bytes, count);
+            wud_debug_print();
+        }
+    };
     let disable_interrupts = crate::platform::guest_fn!(0x801B_1140usize, fn() -> u32);
     let wu_di_remove_device = crate::platform::guest_fn!(0x801F_4620usize, fn(u32));
     let bta_dm_search = crate::platform::guest_fn!(0x801F_D024usize, fn(usize, u32, u32));
@@ -24548,7 +24567,7 @@ pub unsafe fn wud_sync_handler() {
             let mut index = 0usize;
             while index < 10 {
                 if crate::game::layouts::WudDeviceFreeFlagRecord::at(WUD_DEVICE_FREE_FLAG).entry_u8(index) == 0 {
-                    crate::platform::call0(0x801F_6A70);
+                    platform::call2(0x801F_6A70, messages + 0x2CC, index as u32);
                     record = BTA_HH_DEVICE_TABLE + index * 0x60;
                     break;
                 }
@@ -24638,8 +24657,9 @@ pub unsafe fn wud_sync_handler() {
                                 ) != 0
                             {
                                 let device = crate::platform::call1(0x801F_47A0, WUD_DEFAULT_ADDR as u32) as usize;
-                                crate::platform::call0(0x801F_6A70);
-                                crate::platform::call0(0x801F_6A70);
+                                platform::call1(0x801F_6A70, messages + 0x360);
+                                trace_bytes(messages + 0x378, device + 0x40, 6);
+                                trace_bytes(messages + 0x3A0, device + 0x46, 16);
                                 platform::write_u8(BTA_HH_SEARCH_STATE_312E, 2);
                                 platform::call4(
                                     BTM_WRITE_STORED_KEY,
@@ -24713,7 +24733,7 @@ pub unsafe fn wud_sync_handler() {
                         let handles = platform::read_u8(BTA_HH_ACTIVE_HANDLES);
                         crate::platform::call1(0x801B_1180, token);
                         if handles == 4 {
-                            crate::platform::call0(0x801F_6A70);
+                            platform::call1(0x801F_6A70, messages + 0x3F8);
                             crate::platform::call0(0x801F_D0A8);
                             next = 0x1A;
                         } else {
@@ -24904,9 +24924,9 @@ pub unsafe fn wud_sync_handler() {
                 WUD_SAVE_CLOSE_DONE as u32,
                 WUD_SAVE_CONTEXT as u32,
             );
-            next = state;
         }
-    } else if state < 0x67 {
+        return;
+    } else if (0x64..0x67).contains(&state) {
         if state == 0x65 {
             if platform::read_u8(SDA_WUD_4B2C) == 0 {
                 platform::write_u8(SDA_WUD_4B2C, 1);
@@ -24918,14 +24938,15 @@ pub unsafe fn wud_sync_handler() {
                     WUD_SAVE_CREATE_DONE as u32,
                     WUD_SAVE_CONTEXT as u32,
                 );
-                next = state;
             }
-        } else if state > 0x64 {
+        } else if state == 0x66 {
             if platform::read_u8(SDA_WUD_4B2C) == 0 {
-                crate::platform::call0(0x801F_6A70);
-                crate::platform::call0(0x801F_6A70);
-                crate::platform::call0(0x801F_6A70);
-                crate::platform::call0(0x801F_6A70);
+                platform::call1(0x801F_6A70, messages + 0x468);
+                trace_bytes(messages + 0x478, WUD_SEARCH_CLASS, 6);
+                trace_bytes(messages + 0x498, WUD_SEARCH_CLASS + 6, 8);
+                trace_bytes(messages + 0x498, WUD_SEARCH_CLASS + 0xE, 8);
+                platform::call2(0x801F_6A70, (SDA_BASE - 0x5DD0) as u32, (WUD_SEARCH_CLASS + 0x16) as u32);
+                trace_bytes(messages + 0x4C4, WUD_SEARCH_CLASS + 0x80, 4);
                 platform::write_u8(SDA_WUD_4B2C, 1);
                 platform::call5(
                     BT_SAVE_WBC,
@@ -24935,11 +24956,10 @@ pub unsafe fn wud_sync_handler() {
                     WUD_SAVE_WBC_DONE as u32,
                     WUD_SAVE_CONTEXT as u32,
                 );
-                next = state;
             }
-        } else if state > 0x63 {
+        } else {
             if platform::read_u8(SDA_WUD_4B2C) == 0 {
-                crate::platform::call0(0x801F_6A70);
+                platform::call2(0x801F_6A70, messages + 0x454, WUD_SAVE_PATH as u32);
                 platform::write_u8(SDA_WUD_4B2C, 1);
                 platform::call5(
                     BT_SAVE_WRITE,
@@ -24949,9 +24969,9 @@ pub unsafe fn wud_sync_handler() {
                     WUD_SAVE_WRITE_DONE as u32,
                     WUD_SAVE_CONTEXT as u32,
                 );
-                next = state;
             }
         }
+        return;
     } else if state == 0xFF {
         platform::call3(MEMSET, BTA_HH_DEFAULT_DEVICE as u32, 0, 0x60);
         next = if platform::read_u8(WUD_KEY_REUSE_TAIL) == 0 {
@@ -24959,6 +24979,9 @@ pub unsafe fn wud_sync_handler() {
         } else {
             1
         };
+    } else {
+        platform::call1(0x801F_6A70, messages + 0x4D8);
+        return;
     }
 
     platform::write_u8(WUD_STATE_312C, next);
