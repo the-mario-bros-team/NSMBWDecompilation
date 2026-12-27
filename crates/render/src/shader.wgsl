@@ -34,7 +34,8 @@ const CLEAR_COLOR: u32 = 147u;
 const ZPLANE: u32 = 148u;
 const SCALE: u32 = 151u;
 const SCALE_Y: u32 = 152u;
-const INDIRECT_SAMPLER: u32 = 153u;
+const SAMPLER_KEYS_LO: u32 = 69u;
+const SAMPLER_KEYS_HI: u32 = 153u;
 const FLAG_CLEAR: u32 = 1u;
 const FLAG_ZFREEZE: u32 = 2u;
 const NONE: u32 = 0xFFFFFFFFu;
@@ -431,11 +432,27 @@ fn sample(m: u32, uv: vec2<f32>, dx: vec2<f32>, dy: vec2<f32>) -> vec4<f32> {
     return textureSampleGrad(textures[slot], samplers[word(SAMPLER + m)], uv, dx, dy);
 }
 
-fn load_indirect_texel(slot: u32, coord: vec2<i32>, level: i32) -> vec4<u32> {
+fn sampler_key(map: u32) -> u32 {
+    return word(select(SAMPLER_KEYS_LO, SAMPLER_KEYS_HI - 3u, map >= 3u) + map);
+}
+
+fn texture_levels(slot: u32) -> u32 {
+    return textureNumLevels(textures[slot]);
+}
+
+fn native_mip_levels(slot: u32, mode: u32) -> u32 {
+    let mip_filter = (mode >> 5u) & 3u;
+    if (slot == NONE || (mode & (1u << 24u)) != 0u || (mip_filter != 1u && mip_filter != 2u)) {
+        return 0u;
+    }
+    return min(texture_levels(slot), ((mode >> 20u) & 15u) + 1u);
+}
+
+fn load_gx_texel(slot: u32, coord: vec2<i32>, level: i32) -> vec4<u32> {
     return vec4<u32>(round(textureLoad(textures[slot], coord, level) * 255.0));
 }
 
-fn wrap_indirect_texel(coord: i32, extent: i32, mode: u32) -> i32 {
+fn wrap_gx_texel(coord: i32, extent: i32, mode: u32) -> i32 {
     switch mode {
         case 1u: { return ((coord % extent) + extent) % extent; }
         case 2u: {
@@ -447,48 +464,48 @@ fn wrap_indirect_texel(coord: i32, extent: i32, mode: u32) -> i32 {
     }
 }
 
-fn indirect_texel(slot: u32, coord: vec2<i32>, extent: vec2<i32>, level: i32, mode: u32) -> vec4<u32> {
-    let x = wrap_indirect_texel(coord.x, extent.x, mode & 3u);
-    let y = wrap_indirect_texel(coord.y, extent.y, (mode >> 2u) & 3u);
-    return load_indirect_texel(slot, vec2<i32>(x, y), level);
+fn gx_texel(slot: u32, coord: vec2<i32>, extent: vec2<i32>, level: i32, mode: u32) -> vec4<u32> {
+    let x = wrap_gx_texel(coord.x, extent.x, mode & 3u);
+    let y = wrap_gx_texel(coord.y, extent.y, (mode >> 2u) & 3u);
+    return load_gx_texel(slot, vec2<i32>(x, y), level);
 }
 
-fn sample_indirect_level(slot: u32, fix: vec2<i32>, size: vec2<i32>, level: i32, mode: u32, linear: bool) -> vec4<u32> {
+fn sample_gx_level(slot: u32, fix: vec2<i32>, size: vec2<i32>, level: i32, mode: u32, linear: bool) -> vec4<u32> {
     let extent = max(size >> vec2<u32>(u32(level)), vec2<i32>(1));
     let st = fix >> vec2<u32>(u32(level));
     if (!linear) {
-        return indirect_texel(slot, st >> vec2<u32>(7u), extent, level, mode);
+        return gx_texel(slot, st >> vec2<u32>(7u), extent, level, mode);
     }
     let centered = st - vec2<i32>(64);
     let coord = centered >> vec2<u32>(7u);
     let frac = vec2<u32>(centered & vec2<i32>(127));
     let left = 128u - frac.x;
     let top = 128u - frac.y;
-    let upper = indirect_texel(slot, coord, extent, level, mode) * left
-        + indirect_texel(slot, coord + vec2<i32>(1, 0), extent, level, mode) * frac.x;
-    let lower = indirect_texel(slot, coord + vec2<i32>(0, 1), extent, level, mode) * left
-        + indirect_texel(slot, coord + vec2<i32>(1, 1), extent, level, mode) * frac.x;
+    let upper = gx_texel(slot, coord, extent, level, mode) * left
+        + gx_texel(slot, coord + vec2<i32>(1, 0), extent, level, mode) * frac.x;
+    let lower = gx_texel(slot, coord + vec2<i32>(0, 1), extent, level, mode) * left
+        + gx_texel(slot, coord + vec2<i32>(1, 1), extent, level, mode) * frac.x;
     return (upper * top + lower * frac.y) >> vec4<u32>(14u);
 }
 
-fn sample_indirect_mips(slot: u32, fix: vec2<i32>, size: vec2<i32>, mode: u32, dx: vec2<f32>, dy: vec2<f32>) -> vec4<u32> {
+fn sample_gx_mips(slot: u32, fix: vec2<i32>, size: vec2<i32>, mode: u32, levels: u32, dx: vec2<f32>, dy: vec2<f32>) -> vec4<u32> {
     let delta = select(max(abs(dx), abs(dy)), abs(dx) + abs(dy), (mode & 256u) != 0u);
     // The float exponent plus the leading four mantissa bits approximates
     // log2 in sixteenths. Convert the signed S2.5 bias to the same units.
     let bias = bitcast<i32>(mode << 15u) >> 25u;
     let lod = i32(bitcast<u32>(max(delta.x, delta.y)) >> 19u) - 2032 + bias;
     let linear = select((mode & 16u) != 0u, (mode & 128u) != 0u, lod > 0);
-    let clamped = clamp(lod, 0, i32((mode >> 20u) & 15u) * 16);
+    let clamped = clamp(lod, 0, i32(levels - 1u) * 16);
     if (((mode >> 5u) & 3u) == 1u) {
-        return sample_indirect_level(slot, fix, size, (clamped + 8) >> 4, mode, linear);
+        return sample_gx_level(slot, fix, size, (clamped + 8) >> 4, mode, linear);
     }
     let level = clamped >> 4;
     let frac = u32(clamped & 15);
-    let low = sample_indirect_level(slot, fix, size, level, mode, linear);
+    let low = sample_gx_level(slot, fix, size, level, mode, linear);
     if (frac == 0u) {
         return low;
     }
-    let high = sample_indirect_level(slot, fix, size, level + 1, mode, linear);
+    let high = sample_gx_level(slot, fix, size, level + 1, mode, linear);
     return (low * (16u - frac) + high * frac) >> vec4<u32>(4u);
 }
 
@@ -587,8 +604,10 @@ fn shade(i: VOut) -> FOut {
     // control flow, where they are undefined, and Adreno GPUs lost the
     // device on it (in the title demo's snow course, docs/PORT_PLAN.md 16).
     let uv = Coords(i.t0.xy / i.t0.z, i.t1.xy / i.t1.z, i.t2.xy / i.t2.z, i.t3.xy / i.t3.z, i.t4.xy / i.t4.z, i.t5.xy / i.t5.z, i.t6.xy / i.t6.z, i.t7.xy / i.t7.z);
-    let dx = Coords(dpdx(uv.c0), dpdx(uv.c1), dpdx(uv.c2), dpdx(uv.c3), dpdx(uv.c4), dpdx(uv.c5), dpdx(uv.c6), dpdx(uv.c7));
-    let dy = Coords(dpdy(uv.c0), dpdy(uv.c1), dpdy(uv.c2), dpdy(uv.c3), dpdy(uv.c4), dpdy(uv.c5), dpdy(uv.c6), dpdy(uv.c7));
+    // Use one texture footprint per 2x2 quad. The default derivatives can
+    // differ by API and pick different mip levels for projected coordinates.
+    let dx = Coords(dpdxCoarse(uv.c0), dpdxCoarse(uv.c1), dpdxCoarse(uv.c2), dpdxCoarse(uv.c3), dpdxCoarse(uv.c4), dpdxCoarse(uv.c5), dpdxCoarse(uv.c6), dpdxCoarse(uv.c7));
+    let dy = Coords(dpdyCoarse(uv.c0), dpdyCoarse(uv.c1), dpdyCoarse(uv.c2), dpdyCoarse(uv.c3), dpdyCoarse(uv.c4), dpdyCoarse(uv.c5), dpdyCoarse(uv.c6), dpdyCoarse(uv.c7));
     let flags = word(FLAGS);
     if ((flags & FLAG_CLEAR) != 0u) {
         let c = unpack4x8unorm(word(CLEAR_COLOR));
@@ -614,12 +633,12 @@ fn shade(i: VOut) -> FOut {
         let texels = su_size(c);
         let extent = tex_size(m);
         let fix = vec2<i32>(coord_of(uv, c) * texels * 128.0) >> shift;
-        let mode = word(INDIRECT_SAMPLER + n);
-        let mip_filter = (mode >> 5u) & 3u;
+        let mode = sampler_key(m);
         let slot = word(TEX + m);
+        let levels = native_mip_levels(slot, mode);
         var ti: vec4<i32>;
-        if (slot != NONE && (mode & (1u << 24u)) == 0u && (mip_filter == 1u || mip_filter == 2u)) {
-            ti = vec4<i32>(sample_indirect_mips(slot, fix, vec2<i32>(extent), mode, coord_of(dx, c) * texels, coord_of(dy, c) * texels));
+        if (levels != 0u) {
+            ti = vec4<i32>(sample_gx_mips(slot, fix, vec2<i32>(extent), mode, levels, coord_of(dx, c) * texels, coord_of(dy, c) * texels));
         } else {
             let k = texels / extent / vec2<f32>(f32(1u << shift.x), f32(1u << shift.y));
             let t = sample(m, vec2<f32>(fix) / (128.0 * extent), coord_of(dx, c) * k, coord_of(dy, c) * k);
@@ -706,13 +725,23 @@ fn shade(i: VOut) -> FOut {
 
         var tex = vec4<i32>(255);
         if (((tref >> 6u) & 1u) == 1u) {
-            let ks = su_size(coord) / tex_size(map);
-            var st = tuv * ks;
-            if (fancy) {
-                st = vec2<f32>(tevcoord) / (128.0 * tex_size(map));
+            let texels = su_size(coord);
+            let extent = tex_size(map);
+            let slot = word(TEX + map);
+            let mode = sampler_key(map);
+            let levels = native_mip_levels(slot, mode);
+            if (levels > 1u) {
+                tex = vec4<i32>(sample_gx_mips(slot, tevcoord, vec2<i32>(extent), mode, levels, coord_of(dx, coord) * texels, coord_of(dy, coord) * texels));
+            } else {
+                let ks = texels / extent;
+                var st = tuv * ks;
+                if (fancy) {
+                    st = vec2<f32>(tevcoord) / (128.0 * extent);
+                }
+                let t = sample(map, st, coord_of(dx, coord) * ks, coord_of(dy, coord) * ks);
+                tex = vec4<i32>(round(t * 255.0));
             }
-            let t = sample(map, st, coord_of(dx, coord) * ks, coord_of(dy, coord) * ks);
-            tex = swap(vec4<i32>(round(t * 255.0)), (aenv >> 2u) & 3u);
+            tex = swap(tex, (aenv >> 2u) & 3u);
             last_tex = tex;
         }
         var ras = vec4<i32>(0);

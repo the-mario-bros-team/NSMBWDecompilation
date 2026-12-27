@@ -123,7 +123,18 @@ const D3D11_SAMPLE: &str = "fn sample(m: u32, uv: vec2<f32>, dx: vec2<f32>, dy: 
 }
 ";
 
-const D3D11_INDIRECT_LOAD: &str = r#"    var texel: vec4<f32>;
+const D3D11_TEXTURE_LEVELS: &str = r#"    switch slot {
+        case 0u: { return textureNumLevels(tex0); }
+        case 1u: { return textureNumLevels(tex1); }
+        case 2u: { return textureNumLevels(tex2); }
+        case 3u: { return textureNumLevels(tex3); }
+        case 4u: { return textureNumLevels(tex4); }
+        case 5u: { return textureNumLevels(tex5); }
+        case 6u: { return textureNumLevels(tex6); }
+        default: { return textureNumLevels(tex7); }
+    }"#;
+
+const D3D11_TEXEL_LOAD: &str = r#"    var texel: vec4<f32>;
     switch slot {
         case 0u: { texel = textureLoad(tex0, coord, level); }
         case 1u: { texel = textureLoad(tex1, coord, level); }
@@ -164,8 +175,13 @@ pub fn ubershader_wgsl(api: Api) -> Res<String> {
         s.replace_range(start..end, D3D11_SAMPLE);
         s = replace_once(
             &s,
+            "    return textureNumLevels(textures[slot]);",
+            D3D11_TEXTURE_LEVELS,
+        )?;
+        s = replace_once(
+            &s,
             "    return vec4<u32>(round(textureLoad(textures[slot], coord, level) * 255.0));",
-            D3D11_INDIRECT_LOAD,
+            D3D11_TEXEL_LOAD,
         )?;
     }
     s.push_str(FS_LOGIC);

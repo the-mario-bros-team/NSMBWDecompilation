@@ -428,19 +428,18 @@ pub fn sampler_desc(key: u32) -> SamplerDesc {
     }
 }
 
-/// Preserve the GX sampler modes for the indirect stages before replacing
+/// Preserve the per-map GX sampler modes before replacing
 /// per-map sampler keys with backend descriptor indices.
 pub fn shading_words(shading: &gx::Shading, scale_x: u32, scale_y: u32) -> [u32; gx::SHADING_WORDS] {
-    const INDIRECT_SAMPLER: usize = 153;
+    // Use the two spare ranges in the shader's 160-word block.
+    const SAMPLER_KEYS_LO: usize = 69;
+    const SAMPLER_KEYS_HI: usize = 153;
     let mut words = shading.0;
     words[sh::SCALE] = scale_x;
     words[sh::SCALE_Y] = scale_y;
-    let order = words[sh::IREF];
-    let stages = ((words[sh::GENMODE] >> 16) & 7).min(4) as usize;
-    for stage in 0..stages {
-        let map = ((order >> (6 * stage)) & 7) as usize;
-        words[INDIRECT_SAMPLER + stage] = words[sh::SAMPLER + map];
-    }
+    let keys = &shading.0[sh::SAMPLER..sh::SAMPLER + 8];
+    words[SAMPLER_KEYS_LO..SAMPLER_KEYS_LO + 3].copy_from_slice(&keys[..3]);
+    words[SAMPLER_KEYS_HI..SAMPLER_KEYS_HI + 5].copy_from_slice(&keys[3..]);
     words
 }
 

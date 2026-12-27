@@ -159,6 +159,53 @@ fn near(a: [u8; 4], b: [u8; 4]) -> bool {
 }
 
 #[test]
+fn gx_direct_mip_lod_matches_cpu() {
+    let Ok(renderer) = headless(Options {
+        scale: 1.0,
+        ..Default::default()
+    }) else {
+        return;
+    };
+    let mut g = Rig {
+        mem: Mem::new(Box::new(NullMmio)),
+        gpu: Gpu::default(),
+        r: renderer,
+    };
+    // Two uniform I8 mips, including the tile padding of the 4x4 level.
+    for i in 0..96 {
+        g.mem
+            .write_u8(0x8000_0000 + TEX0 + i, if i < 64 { 15 } else { 48 })
+            .unwrap();
+    }
+    let mut s = setup();
+    texture(&mut s, 0, TEX0, 1);
+    texgen(&mut s);
+    s.xf(120, &[(3.0f32 / 16.0).to_bits()]);
+    s.bp(0x80, (1 << 7) | (2 << 5) | (1 << 4)).bp(0x84, 16 << 8);
+    s.bp(0x00, (1 << 4) | 1).bp(0x28, 1 << 6);
+    s.bp(0xC0, (15 << 12) | (15 << 8) | (15 << 4) | 8 | (1 << 19));
+    s.quad(0.0, 0.0, 64.0, 64.0, 0.5, [255; 4]);
+
+    // Projected S = (31*x/128) / (1 - y/32). Within the first 2x2
+    // pixel quad in Y, the two rows have S footprints of 124/63 and
+    // 124/61 texels per pixel. Both rows use the quad's top-row LOD.
+    s.xf(0x1040, &[1 << 1]);
+    s.xf(120, &[(31.0f32 / 128.0).to_bits(), 0, 0, 0, 0, 0, 0, 0]);
+    s.xf(128, &[0, (-1.0f32 / 32.0).to_bits(), 0, 1.0f32.to_bits()]);
+    s.quad(0.0, 0.0, 32.0, 8.0, 0.5, [255; 4]);
+    let snapshot = g.run(&s);
+
+    // A 1.5 texel/pixel footprint gives GX LOD 8/16. GX blends the
+    // adjacent mip bytes and truncates: (15 * 8 + 48 * 8) >> 4 = 31.
+    assert_eq!(px(&snapshot, 12, 12), [31, 31, 31, 255]);
+    // The first quad uses LOD 15/16: (15 + 48 * 15) >> 4 = 45.
+    assert_eq!(px(&snapshot, 8, 0), [45, 45, 45, 255]);
+    assert_eq!(px(&snapshot, 8, 1), [45, 45, 45, 255]);
+    assert_eq!(px(&snapshot, 8, 2), [48, 48, 48, 255]);
+    assert_eq!(px(&snapshot, 8, 3), [48, 48, 48, 255]);
+}
+
+#[test]
 fn gx_indirect_mip_lod_matches_cpu() {
     let Ok(renderer) = headless(Options { scale: 1.0, ..Default::default() }) else { return };
     let mut g = Rig { mem: Mem::new(Box::new(NullMmio)), gpu: Gpu::default(), r: renderer };
