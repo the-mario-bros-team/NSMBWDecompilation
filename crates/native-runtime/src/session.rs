@@ -2,6 +2,7 @@
 use crate::{
     actor::{Aabb, Vec3},
     audio_cues::{AudioCue, AudioCueQueue},
+    authored_actors::{ActorRules, AuthoredActors, Contacts},
     bosses::Boss,
     campaign::Campaign,
     course_play::{within, AssistStatus, CourseFeatures, CoursePlay},
@@ -55,6 +56,7 @@ pub struct GameSession {
     environment: Environment,
     environment_start: u64,
     pub(crate) course_play: CoursePlay,
+    pub(crate) authored_actors: AuthoredActors,
 }
 crate::snapshot::state_fields!(GameSession {
     save,
@@ -76,12 +78,15 @@ crate::snapshot::state_fields!(GameSession {
     campaign,
     environment,
     environment_start;
-    default course_play
+    default course_play, authored_actors
 });
 
 impl GameSession {
     pub(crate) fn validate_snapshot(&self) -> Result<(), crate::snapshot::SnapshotError> {
         use crate::snapshot::SnapshotError::InvalidState;
+        if !self.authored_actors.valid() {
+            return Err(InvalidState("invalid authored actor state"));
+        }
         if self.slot >= 3 {
             return Err(InvalidState("invalid session save slot"));
         }
@@ -129,6 +134,7 @@ impl GameSession {
             environment: Environment::default(),
             environment_start: 0,
             course_play: CoursePlay::default(),
+            authored_actors: AuthoredActors::default(),
             zone_min: Vec3 {
                 x: -1000.,
                 y: -500.,
@@ -198,6 +204,7 @@ impl GameSession {
         self.yoshi = None;
         self.boss = None;
         self.course_play = CoursePlay::default();
+        self.authored_actors = AuthoredActors::default();
         self.phase = phase;
     }
     pub fn set_collision_grid(&mut self, grid: CollisionGrid) {
@@ -414,6 +421,7 @@ impl GameSession {
         self.stage = Some(stage);
         self.phase = SessionPhase::Stage;
         self.course_play = CoursePlay::default();
+        self.authored_actors = AuthoredActors::default();
         self.set_environment(Environment::default());
         Ok(())
     }
@@ -423,6 +431,20 @@ impl GameSession {
     pub fn attach_boss(&mut self, boss: Boss) {
         self.boss = Some(boss)
     }
+    /// Bind explicitly authored behavior to the active story stage profiles.
+    pub fn configure_actor_rules(&mut self, rules: ActorRules) -> Result<(), &'static str> {
+        if self.phase != SessionPhase::Stage
+            || self
+                .multiplayer
+                .as_ref()
+                .is_some_and(Multiplayer::is_competitive)
+        {
+            return Err("actor rules require active story play");
+        }
+        self.authored_actors = AuthoredActors::new(rules);
+        Ok(())
+    }
+
     /// Install stage-local mechanics before the first gameplay tick.
     pub fn configure_course_features(
         &mut self,
@@ -660,6 +682,7 @@ impl GameSession {
         }
         let before: [Vec3; 4] =
             std::array::from_fn(|i| self.players.get(i).map_or(Vec3::ZERO, |p| p.position));
+        let before_feet = std::array::from_fn(|i| self.players.get(i).map_or(0.0, |p| p.feet().y));
         let mut hazard_hits = Vec::new();
         for (i, p) in self.players.iter_mut().enumerate() {
             let mut multiplayer_player =
@@ -754,6 +777,27 @@ impl GameSession {
         }
         self.tick = self.tick.wrapping_add(1);
         let stage = self.stage.as_mut().ok_or("stage runtime missing")?;
+        if self.phase == SessionPhase::Stage && self.authored_actors.enabled() {
+            let active = std::array::from_fn(|i| {
+                self.multiplayer
+                    .as_ref()
+                    .and_then(|multi| multi.players.get(i))
+                    .is_none_or(Multiplayer::walking)
+            });
+            if self.authored_actors.tick(
+                &mut stage.actors,
+                &self.grid,
+                Contacts {
+                    players: &mut self.players,
+                    before_feet,
+                    active,
+                    hud: &mut self.hud,
+                    audio: &mut self.audio,
+                },
+            ) {
+                stage.flush_actor_deletes();
+            }
+        }
         if self.multiplayer.is_none() {
             if let Some(player) = self.players.first() {
                 stage.set_camera_target(player.position);
@@ -781,7 +825,7 @@ impl GameSession {
                 actor: actor.id,
                 position: actor.position,
                 resource: match actor.kind {
-                    crate::actor::ActorKind::Profile(id) => u32::from(id.0),
+                    crate::actor::ActorKind::Profile(id) => self.authored_actors.marker(id),
                     crate::actor::ActorKind::Player => crate::render_list::Marker::Player as u32,
                     crate::actor::ActorKind::Enemy => crate::render_list::Marker::Enemy as u32,
                     crate::actor::ActorKind::Object => crate::render_list::Marker::Object as u32,

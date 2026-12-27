@@ -598,3 +598,60 @@ fn focused_collision_and_render_replay_after_engine_snapshot() {
     }
     assert_eq!(original.session().snapshot(), restored.session().snapshot());
 }
+
+#[test]
+fn authored_profile_rule_runs_through_normal_stage_entry() {
+    use native_runtime::authored_actors::ActorBehavior;
+    let mut game = engine();
+    let id = course(0, 0);
+    let mut course = spec(region(200.0, 220.0));
+    course.stage.course.objects[0].y = 2;
+    game.register_course(id, course).unwrap();
+    game.register_actor_rules(id, BTreeMap::from([(ProfileId(19), ActorBehavior::Pickup)]))
+        .unwrap();
+    map(&mut game, 1);
+    let entry = menu(&mut game, MenuAction::Confirm);
+    assert_eq!(entry.screen, Screen::Stage);
+    assert_eq!(game.session().hud.coins, 1);
+    assert!(entry
+        .cues
+        .iter()
+        .any(|&(_, cue)| cue == native_runtime::AudioCue::Coin));
+    frame(&mut game);
+    assert_eq!(game.session().hud.coins, 1);
+}
+
+#[test]
+fn authored_profiles_remain_marker_only_in_competitive_modes() {
+    use native_runtime::authored_actors::ActorBehavior;
+    let mut game = engine();
+    let id = course(0, 0);
+    let mut course = spec(region(200.0, 220.0));
+    course.stage.course.objects[0].y = 2;
+    game.register_course(id, course).unwrap();
+    game.register_actor_rules(id, BTreeMap::from([(ProfileId(19), ActorBehavior::Pickup)]))
+        .unwrap();
+    menu(&mut game, MenuAction::Confirm);
+    menu(&mut game, MenuAction::Confirm);
+    menu(&mut game, MenuAction::Next);
+    menu(&mut game, MenuAction::Confirm);
+    menu(&mut game, MenuAction::Next);
+    menu(&mut game, MenuAction::Confirm);
+    let stage = menu(&mut game, MenuAction::Confirm);
+    assert_eq!(game.session().hud.coins, 0);
+    assert!(stage
+        .world
+        .unwrap()
+        .sprites
+        .iter()
+        .any(|sprite| sprite.resource == 19));
+}
+
+#[test]
+fn authored_profile_rules_require_a_registered_course() {
+    let mut game = engine();
+    assert!(matches!(
+        game.register_actor_rules(course(0, 0), Default::default()),
+        Err(native_engine::EngineError::UnknownCourse(_))
+    ));
+}

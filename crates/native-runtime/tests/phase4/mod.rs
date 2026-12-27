@@ -1,4 +1,5 @@
 mod atlas;
+mod authored_actors;
 mod campaign;
 mod collision_window;
 mod course_play;

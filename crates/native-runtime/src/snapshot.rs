@@ -25,7 +25,7 @@ use std::{
 };
 
 const MAGIC: &[u8; 4] = b"NRTS";
-const VERSION: u16 = 2;
+const VERSION: u16 = 3;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SnapshotError {
@@ -55,9 +55,13 @@ impl std::error::Error for SnapshotError {}
 impl GameSession {
     pub fn snapshot(&self) -> Vec<u8> {
         let mut output = MAGIC.to_vec();
-        VERSION.write(&mut output);
+        let actors = self.authored_actors.enabled();
+        (if actors { VERSION } else { 2 }).write(&mut output);
         self.write(&mut output);
         self.course_play.write(&mut output);
+        if actors {
+            self.authored_actors.write(&mut output);
+        }
         output
     }
 
@@ -73,6 +77,9 @@ impl GameSession {
         let mut session = Self::read(&mut input)?;
         if version >= 2 {
             session.course_play = State::read(&mut input)?;
+        }
+        if version >= 3 {
+            session.authored_actors = State::read(&mut input)?;
         }
         if !input.0.is_empty() {
             return Err(SnapshotError::TrailingBytes);
@@ -260,7 +267,7 @@ impl<T: State + Ord> State for BTreeSet<T> {
 }
 
 macro_rules! state_fields {
-    ($name:ty { $($field:tt),+ $(,)? $(; default $extra:ident)? }) => {
+    ($name:ty { $($field:tt),+ $(,)? $(; default $($extra:ident),+)? }) => {
         impl $crate::snapshot::State for $name {
             fn write(&self, output: &mut Vec<u8>) {
                 $($crate::snapshot::State::write(&self.$field, output);)+
@@ -268,7 +275,7 @@ macro_rules! state_fields {
             fn read(input: &mut $crate::snapshot::Reader<'_>) -> Result<Self, $crate::snapshot::SnapshotError> {
                 Ok(Self {
                     $($field: $crate::snapshot::State::read(input)?,)+
-                    $($extra: Default::default(),)?
+                    $($($extra: Default::default(),)+)?
                 })
             }
         }
@@ -402,6 +409,7 @@ state_fields!(Yoshi {
     velocity
 });
 state_enum!(CourseRole { 0 => Regular, 1 => Tower, 2 => Castle, 3 => Airship, 4 => StarRoad, 5 => Cannon, 6 => Ambush });
+state_enum!(crate::authored_actors::ActorBehavior { 0 => Pickup, 1 => Patrol, 2 => LaunchPad });
 state_fields!(CampaignCourse {
     id,
     role,

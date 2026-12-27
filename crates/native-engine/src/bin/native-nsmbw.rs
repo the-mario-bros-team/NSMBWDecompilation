@@ -1,5 +1,7 @@
 #![forbid(unsafe_code)]
 
+#[path = "native_nsmbw/actor_audit.rs"]
+mod actor_audit;
 #[path = "native_nsmbw/authored.rs"]
 mod authored;
 #[path = "native_nsmbw/campaign_soak.rs"]
@@ -49,6 +51,7 @@ fn main() -> ExitCode {
     };
     let outcome = match args.mode {
         Mode::Benchmark => benchmark(&args),
+        Mode::ActorAudit => audit(&args),
         _ => headless_worker(&args),
     };
     match outcome.and_then(|summary| {
@@ -68,6 +71,15 @@ fn main() -> ExitCode {
             ExitCode::FAILURE
         }
     }
+}
+
+fn audit(args: &Options) -> Result<String, Box<dyn Error>> {
+    let input = args
+        .actor_audit
+        .as_deref()
+        .ok_or("missing actor audit input")?;
+    let rules = actor_audit::load_rules(args.actor_rules.as_deref())?;
+    actor_audit::run(input, &rules)
 }
 
 enum Driver {
@@ -107,7 +119,12 @@ fn boot_run(args: &Options, players: u8) -> Result<(NativeEngine, Driver), Box<d
         )),
         _ => {
             let engine = match &args.archive {
-                Some(options) => authored::boot(options, args.save_slot, players)?,
+                Some(options) => authored::boot(
+                    options,
+                    args.save_slot,
+                    players,
+                    args.actor_rules.as_deref(),
+                )?,
                 None => demo::boot(args.save_slot, players, args.mode == Mode::Boss)?,
             };
             Ok((engine, Driver::Free))

@@ -84,3 +84,9 @@ native-nsmbw --full-suite-smoke --out-png smoke.png --out-wav smoke.wav --summar
 ```
 
 The run plays all nine worlds, takes the six secret cannon routes, clears the eight ambushes and final arena, and earns all five profile badges. It verifies a save reload, teammate bubble rescue, and audible stereo panning. A second simulation compares the frame and native state against the recorded input on every tick. Use `--record-replay` and `--play-replay` with the same mode to save or verify the input recording. The smoke defaults to file 3 and a two-player party.
+
+## Authored actor profiles and inventory
+
+`--audit-course-actors PATH` reads one archive or the `.arc` files in a directory and reports aggregate sprite instances, type frequencies, and unreadable archives. With `--actor-rules PATH`, the report also counts instances and archives with declared rules. These counts measure declared profile rules. Course geometry, tileset behavior, and retail gameplay compatibility have separate coverage requirements.
+
+For caller-authored courses, `--course-arc PATH --actor-rules RULES --ticks N` uses a text file with a decimal profile number and one behavior per line. Available behaviors are `pickup` (one coin), `patrol` (short horizontal motion, stomp and contact knockback), and `launch-pad` (a bounce from above). Blank lines and comments beginning with `#` are accepted. The archive CLI uses sprite type as profile number. Rules run in story mode, and profiles with no rule remain markers.

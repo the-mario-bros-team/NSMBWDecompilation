@@ -187,6 +187,12 @@ impl StageRuntime {
         Ok(())
     }
 
+    pub(crate) fn flush_actor_deletes(&mut self) {
+        self.actors.flush_deletes();
+        self.object_actors
+            .retain(|_, id| self.actors.get(*id).is_some());
+    }
+
     pub fn tick(&mut self) -> TickReport {
         let phases = self.actors.tick(FIXED_DT);
         self.clamp_camera();

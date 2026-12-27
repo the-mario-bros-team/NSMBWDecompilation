@@ -1,4 +1,4 @@
-use super::{demo, options::ArchiveOptions};
+use super::{actor_audit, demo, options::ArchiveOptions};
 use game_files::course::StageFile;
 use native_engine::{
     retail_bridge::{boot_from_save, load_collision_tileset, CourseArchive, CourseImport},
@@ -7,12 +7,13 @@ use native_engine::{
 use native_runtime::{
     tile_collision::CELL_SIZE, CourseId, CourseUnlockGraph, Environment, ProfileId,
 };
-use std::{error::Error, fs};
+use std::{error::Error, fs, path::Path};
 
 pub(super) fn boot(
     options: &ArchiveOptions,
     slot: Option<u8>,
     players: u8,
+    rule_path: Option<&Path>,
 ) -> Result<NativeEngine, Box<dyn Error>> {
     let archive = CourseArchive::parse(fs::read(&options.path)?)?;
     let file = match options.file {
@@ -51,12 +52,14 @@ pub(super) fn boot(
             CELL_SIZE,
         )
     });
+    let id = CourseId {
+        world: 0,
+        course: 0,
+    };
+    let rules = actor_audit::load_rules(rule_path)?;
     archive.register(
         &mut engine,
-        CourseId {
-            world: 0,
-            course: 0,
-        },
+        id,
         CourseImport {
             file_number: file.number,
             entrance: options.entrance,
@@ -71,6 +74,9 @@ pub(super) fn boot(
             star_coins: [None; 3],
         },
     )?;
+    if !rules.is_empty() {
+        engine.register_actor_rules(id, rules)?;
+    }
     demo::add_effects(&mut engine);
     demo::enter_first_course(&mut engine)?;
     Ok(engine)

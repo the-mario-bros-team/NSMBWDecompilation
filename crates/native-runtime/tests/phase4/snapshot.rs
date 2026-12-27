@@ -231,8 +231,8 @@ fn snapshot_rejects_bad_magic() {
 #[test]
 fn snapshot_rejects_unknown_version() {
     let mut bytes = replay_fixture().snapshot();
-    bytes[4..6].copy_from_slice(&3_u16.to_le_bytes());
-    assert_invalid(&bytes, SnapshotError::UnsupportedVersion(3));
+    bytes[4..6].copy_from_slice(&4_u16.to_le_bytes());
+    assert_invalid(&bytes, SnapshotError::UnsupportedVersion(4));
 }
 
 #[test]

@@ -15,6 +15,7 @@ use native_audio::{
     BrstmStreamPlayer, MixRate, MusicState, NativeAudioMixer, PcmVoice, SpatialSource,
 };
 use native_runtime::{
+    authored_actors::ActorRules,
     course_play::CourseFeatures,
     encounter::{ArenaEncounter, ArenaPhase},
     inventory::{StockItem, StockUse},
@@ -114,6 +115,7 @@ struct EngineState {
     match_result: Option<native_runtime::multiplayer::MatchResult>,
     arenas: BTreeMap<CourseId, ArenaSpec>,
     course_features: BTreeMap<CourseId, CourseFeatures>,
+    actor_rules: BTreeMap<CourseId, ActorRules>,
     arena: Option<arena::ActiveArena>,
     gift_houses: BTreeMap<CourseId, StockItem>,
     last_gift: Option<StockItem>,
@@ -180,6 +182,7 @@ impl NativeEngine {
                 match_result: None,
                 arenas: BTreeMap::new(),
                 course_features: BTreeMap::new(),
+                actor_rules: BTreeMap::new(),
                 arena: None,
                 gift_houses: BTreeMap::new(),
                 last_gift: None,
@@ -253,6 +256,19 @@ impl NativeEngine {
         }
         features.validate().map_err(EngineError::Stage)?;
         self.state.course_features.insert(id, features);
+        Ok(())
+    }
+
+    /// Bind caller-authored behavior to the profiles of a registered course.
+    pub fn register_actor_rules(
+        &mut self,
+        id: CourseId,
+        rules: ActorRules,
+    ) -> Result<(), EngineError> {
+        if !self.state.courses.contains_key(&id) {
+            return Err(EngineError::UnknownCourse(id));
+        }
+        self.state.actor_rules.insert(id, rules);
         Ok(())
     }
 
@@ -735,6 +751,11 @@ impl NativeEngine {
         self.session.set_collision_grid(spec.grid.clone());
         self.session.set_environment(spec.environment);
         if mode == MultiplayerMode::StoryCoop {
+            if let Some(rules) = self.state.actor_rules.get(&id) {
+                self.session
+                    .configure_actor_rules(rules.clone())
+                    .map_err(EngineError::Stage)?;
+            }
             if let Some(features) = self.state.course_features.get(&id) {
                 self.session
                     .configure_course_features(features.clone())

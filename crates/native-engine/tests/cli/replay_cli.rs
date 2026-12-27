@@ -970,3 +970,136 @@ fn full_suite_rejects_conflicting_execution_modes() {
 fn help_lists_the_complete_smoke_command() {
     assert!(stdout(run(&["--help"])).contains("--full-suite-smoke"));
 }
+
+#[test]
+fn actor_census_distinguishes_markers_from_declared_rules() {
+    let tmp = Scratch::new();
+    let (arc, _) = authored(&tmp);
+    let before = stdout(run(&["--audit-course-actors", path(&arc)]));
+    assert_eq!(field(&before, "parsed_archives"), "1");
+    assert_eq!(field(&before, "actor_instances"), "2");
+    assert_eq!(field(&before, "actor_types"), "2");
+    assert_eq!(field(&before, "marker_only_instances"), "2");
+    assert_eq!(field(&before, "archives_with_all_actor_rules"), "0");
+    let rules = tmp.path("profiles.txt");
+    fs::write(&rules, "# caller-authored table\n7 pickup\n").unwrap();
+    let partial = stdout(run(&[
+        "--audit-course-actors",
+        path(&arc),
+        "--actor-rules",
+        path(&rules),
+    ]));
+    assert_eq!(field(&partial, "behavior_rule_instances"), "1");
+    assert_eq!(field(&partial, "archives_with_all_actor_rules"), "0");
+    fs::write(&rules, "7 pickup\n8 launch-pad\n").unwrap();
+    let complete = stdout(run(&[
+        "--audit-course-actors",
+        path(&arc),
+        "--actor-rules",
+        path(&rules),
+    ]));
+    assert_eq!(field(&complete, "behavior_rule_instances"), "2");
+    assert_eq!(field(&complete, "behavior_rule_types"), "2");
+    assert_eq!(field(&complete, "archives_with_all_actor_rules"), "1");
+}
+
+#[test]
+fn actor_census_keeps_unreadable_archives_in_the_denominator() {
+    let tmp = Scratch::new();
+    let dir = tmp.path("archives");
+    fs::create_dir(&dir).unwrap();
+    fs::write(
+        dir.join("valid.arc"),
+        pack(&[("course", &[("course1.bin", stage_bytes())])]),
+    )
+    .unwrap();
+    fs::write(dir.join("broken.ARC"), b"not an archive").unwrap();
+    fs::write(dir.join("unrelated.txt"), b"unrelated file").unwrap();
+    let report = tmp.path("inventory.json");
+    let output = stdout(run(&[
+        "--audit-course-actors",
+        path(&dir),
+        "--summary-json",
+        path(&report),
+    ]));
+    assert_eq!(field(&output, "archives"), "2");
+    assert_eq!(field(&output, "unreadable_archives"), "1");
+    assert_eq!(field(&output, "archives_with_actors"), "1");
+    assert_eq!(fs::read_to_string(report).unwrap(), output);
+}
+
+#[test]
+fn actor_audit_does_not_accept_simulation_controls() {
+    rejection(
+        &["--audit-course-actors", "input", "--ticks", "12"],
+        "optional rules file",
+    );
+}
+
+#[test]
+fn actor_rule_manifest_rejects_duplicates_and_unknown_behaviors() {
+    let tmp = Scratch::new();
+    let (arc, _) = authored(&tmp);
+    let rules = tmp.path("profiles.txt");
+    fs::write(&rules, "7 pickup\n7 patrol\n").unwrap();
+    rejection(
+        &[
+            "--audit-course-actors",
+            path(&arc),
+            "--actor-rules",
+            path(&rules),
+        ],
+        "line 2",
+    );
+    fs::write(&rules, "7 unrecognized\n").unwrap();
+    rejection(
+        &[
+            "--audit-course-actors",
+            path(&arc),
+            "--actor-rules",
+            path(&rules),
+        ],
+        "line 1",
+    );
+}
+
+#[test]
+fn authored_arc_executes_requested_actor_behavior_and_replays_it() {
+    let tmp = Scratch::new();
+    let (arc, tiles) = authored(&tmp);
+    let rules = tmp.path("profiles.txt");
+    fs::write(&rules, "7 patrol\n").unwrap();
+    let baseline = stdout(run_owned(&archive(&arc, &tiles, &["--inputs", ""])));
+    let first = stdout(run_owned(&archive(
+        &arc,
+        &tiles,
+        &[
+            "--inputs",
+            "",
+            "--actor-rules",
+            path(&rules),
+            "--verify-determinism",
+        ],
+    )));
+    let second = stdout(run_owned(&archive(
+        &arc,
+        &tiles,
+        &[
+            "--inputs",
+            "",
+            "--actor-rules",
+            path(&rules),
+            "--verify-determinism",
+        ],
+    )));
+    assert_eq!(first, second);
+    assert_eq!(field(&first, "determinism_verified"), "true");
+    assert_ne!(
+        field(&first, "state_digest"),
+        field(&baseline, "state_digest")
+    );
+    assert_ne!(
+        field(&first, "replay_digest"),
+        field(&baseline, "replay_digest")
+    );
+}
