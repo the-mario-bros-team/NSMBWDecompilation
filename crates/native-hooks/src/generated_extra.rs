@@ -18705,6 +18705,14 @@ unsafe fn nx_80154f60(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
+        // The `0x1C0` frame's prologue: `stfd`/`psq_st` of `f17..f31` from
+        // `+0xD0`, then `_savegpr_20` (`r11 = r1+0xD0`). The `+0x70` table
+        // lookup indexes past its 16 bytes into these slots.
+        crate::spill_saved_gprs(gprs, 0x1C0, 0xA0, 20);
+        for reg in 17..32u32 {
+            let double = 0xD0 + (reg - 17) * 0x10;
+            crate::spill_saved_fpr(gprs, fprs, 0x1C0, double, double + 8, reg as usize);
+        }
         nsmbw::game::worldmap::d_bg_gm_execute(gprs[3] as usize) as u32
     })
 }

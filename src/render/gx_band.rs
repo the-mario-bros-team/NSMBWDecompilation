@@ -21151,8 +21151,12 @@ pub unsafe fn nw4r_ef_normalize(out: usize, src: usize) -> u32 {
     } else {
         platform::fmuls(step, half) as f64
     };
+    // `ps_muls0` returns frA's NaN (the component, quieted) before frC's
+    // (the scale): a NaN input component keeps its own sign and payload.
     let component = |v: f32| {
-        if scale.is_nan() {
+        if v.is_nan() {
+            f32::from_bits(v.to_bits() | 0x0040_0000)
+        } else if scale.is_nan() {
             scale as f32
         } else {
             platform::fmuls(v as f64, scale)
