@@ -284,12 +284,13 @@ pub unsafe fn message_window_initialize_state_start_anime_end_wait(screen: usize
     let message = DMessageWindow::at(screen);
     let token = call0_ret(0x800C_DC60);
     let mode = message.unk_25c() as i32;
-    let row = platform::read_u32(
-        crate::platform::rel(0x807C_6CA8u32).wrapping_add(mode.wrapping_sub(1).wrapping_mul(4) as u32) as usize,
-    );
+    let row = || {
+        let offset = message.unk_25c().wrapping_sub(1).wrapping_mul(4);
+        platform::read_u32(crate::platform::rel(0x807C_6CA8u32).wrapping_add(offset as u32) as usize)
+    };
 
     if (5..=12).contains(&mode) {
-        let mut buffer = crate::platform::GuestLocal::new( [0u8; 16]);
+        let mut buffer = crate::platform::GuestLocal::at_frame_unwritten(8, [0u8; 16]);
         abi_call5!(
             0x800C_DDB0,
             (mode - 4) as u32,
@@ -303,7 +304,7 @@ pub unsafe fn message_window_initialize_state_start_anime_end_wait(screen: usize
             message.unk_248(),
             token,
             0,
-            row,
+            row(),
             1,
             buffer.as_ptr() as u32
         );
@@ -312,7 +313,7 @@ pub unsafe fn message_window_initialize_state_start_anime_end_wait(screen: usize
             message.unk_24c(),
             token,
             0,
-            row,
+            row(),
             1,
             buffer.as_ptr() as u32
         );
@@ -329,7 +330,7 @@ pub unsafe fn message_window_initialize_state_start_anime_end_wait(screen: usize
             message.unk_248(),
             token,
             marker,
-            row,
+            row(),
             0
         );
         abi_call5!(
@@ -337,7 +338,7 @@ pub unsafe fn message_window_initialize_state_start_anime_end_wait(screen: usize
             message.unk_24c(),
             token,
             marker,
-            row,
+            row(),
             0
         );
     }
@@ -346,7 +347,7 @@ pub unsafe fn message_window_initialize_state_start_anime_end_wait(screen: usize
     let pane = message.unk_244() as usize;
     LytPane::at(pane as usize).set_flags_bb(LytPane::at(pane as usize).flags_bb() & 0xFE | 1);
     message.set_unk_258(1);
-    if mode == 4 {
+    if message.unk_25c() == 4 {
         if platform::read_u8(0x8042_A21E) == 0 {
             abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x7E, 1);
         }

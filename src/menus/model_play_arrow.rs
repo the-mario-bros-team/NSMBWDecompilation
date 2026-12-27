@@ -169,8 +169,8 @@ pub unsafe fn model_play_arrow_execute_state_on_stage_anime_end_wait(this: usize
     }
 }
 
-/// A-type destructor: releases `this` through `0x802B9280` when both
-/// `this` and `count` are non-zero, then returns `this`.
+/// A-type destructor: releases `this` through `0x802B9280` when
+/// `this` is non-null and the signed count is positive, then returns `this`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80624190` at `0x80624190` (64 bytes)
@@ -179,13 +179,13 @@ pub unsafe fn model_play_arrow_execute_state_on_stage_anime_end_wait(this: usize
 ///
 /// # Arguments
 /// * `this` - candidate object pointer.
-/// * `count` - release count; the call is skipped when it is `0`.
+/// * `count` - signed release count carried in r4.
 ///
 /// # Returns
 /// `this`, unchanged.
 ///
 /// # Side effects
-/// Calls `0x802B9280(this, count)` when `this != 0 && count > 0`.
+/// Calls `0x802B9280(this, count)` when `this != 0 && (count as i32) > 0`.
 ///
 /// # Safety
 /// `this` must be null or a live allocation owned by the `0x802B9280`
@@ -196,7 +196,7 @@ pub unsafe fn model_play_arrow_execute_state_on_stage_anime_end_wait(this: usize
 /// family: the two `cmpi` guards, the frame save/restore, the single
 /// `bl 0x802B9280` and the `mr r3,r31` return.
 pub unsafe fn free_object_when_flagged_80624190(this: usize, count: u32) -> usize {
-    if this != 0 && count > 0 {
+    if this != 0 && (count as i32) > 0 {
         abi_call2!(0x802B_9280, this, count);
     }
     this

@@ -43,7 +43,7 @@ pub unsafe fn peach_castle_block_run_frame_resets(this: usize) -> u32 {
     1
 }
 
-/// Tail-calls vtable slot `+0x14` on the `+0x6B8` sub-object.
+/// Calls vtable slot `+0x14` on the `+0x6B8` sub-object.
 ///
 /// # Original
 /// - Ghidra: `FUN_8071fb10` at `0x8071FB10` (48 bytes)
@@ -54,8 +54,7 @@ pub unsafe fn peach_castle_block_run_frame_resets(this: usize) -> u32 {
 /// * `this` - object with the interface at `+0x6B8`.
 ///
 /// # Returns
-/// The callee's return value; the export's `return 1` is the truncated tail
-/// branch, not a literal store.
+/// Always `1`.
 ///
 /// # Side effects
 /// Whatever slot `+0x14` does.
@@ -64,9 +63,10 @@ pub unsafe fn peach_castle_block_run_frame_resets(this: usize) -> u32 {
 /// `+0x6B8` must be a live interface object.
 ///
 /// # Confidence
-/// high - `lwzu r12,0x6B8(r3)` then slot `+0x14` then `bctr`.
+/// high - `lwzu r12,0x6B8(r3)` then slot `+0x14` then `bctrl` and `li r3,1`.
 pub unsafe fn call_member_6b8_slot_14_8071fb10(this: usize) -> u32 {
-    vmethod0(this + DaPeachCastleBlock::OFFSET_UNK_6B8, 0x14)
+    vmethod0(this + DaPeachCastleBlock::OFFSET_UNK_6B8, 0x14);
+    1
 }
 
 /// Runs the `+0x534` reset and reports success.

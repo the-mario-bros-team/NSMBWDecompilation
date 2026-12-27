@@ -236,7 +236,7 @@ pub unsafe fn tick_model_play_date_counter_80626db0(this: usize) {
     }
     model_play_date.set_unk_27a(0);
 
-    let mut bound = crate::platform::GuestLocal::new( model_play_date.unk_288() + 1);
+    let mut bound = crate::platform::GuestLocal::at_frame(8, model_play_date.unk_288().wrapping_add(1));
     abi_call3!(
         0x800B_3BE0,
         (bound.as_mut_ptr() as *mut u32) as usize,
@@ -245,21 +245,21 @@ pub unsafe fn tick_model_play_date_counter_80626db0(this: usize) {
     );
 
     let counter = model_play_date.unk_28c();
-    if counter <= 19 {
+    if (counter as i32) <= 19 {
         // Counter arm: show the text pane, hide the icon pane.
         pane_selected(model_play_date.unk_254() as usize, true);
         pane_selected(model_play_date.unk_258() as usize, false);
 
         let mut digits = 1u32;
-        let mut v = counter + 1;
+        let mut v = counter.wrapping_add(1) as i32;
         while v >= 10 {
             v /= 10;
             digits += 1;
         }
-        let mut buf = crate::platform::GuestLocal::new( [0u8; 16]);
+        let mut buf = crate::platform::GuestLocal::at_frame_unwritten(0x18, [0u8; 16]);
         abi_call5!(
             0x800C_DDB0,
-            counter + 1,
+            counter.wrapping_add(1),
             (buf.as_mut_ptr() as *mut [u8; 16]) as usize,
             16,
             digits,
@@ -360,8 +360,8 @@ pub unsafe fn tick_model_play_date_counter_80626db0(this: usize) {
     );
 }
 
-/// A-type destructor: releases `this` through `0x802B9280` when both
-/// `this` and `count` are non-zero, then returns `this`.
+/// A-type destructor: releases `this` through `0x802B9280` when
+/// `this` is non-null and the signed count is positive, then returns `this`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80626900` at `0x80626900` (64 bytes)
@@ -370,13 +370,13 @@ pub unsafe fn tick_model_play_date_counter_80626db0(this: usize) {
 ///
 /// # Arguments
 /// * `this` - candidate object pointer.
-/// * `count` - release count; the call is skipped when it is `0`.
+/// * `count` - signed release count carried in r4.
 ///
 /// # Returns
 /// `this`, unchanged.
 ///
 /// # Side effects
-/// Calls `0x802B9280(this, count)` when `this != 0 && count > 0`.
+/// Calls `0x802B9280(this, count)` when `this != 0 && (count as i32) > 0`.
 ///
 /// # Safety
 /// `this` must be null or a live allocation owned by the `0x802B9280`
@@ -386,7 +386,7 @@ pub unsafe fn tick_model_play_date_counter_80626db0(this: usize) {
 /// high - byte-identical to the twenty-one Wave 165 destructors after
 /// normalising the single `bl` displacement.
 pub unsafe fn free_object_when_flagged_80626900(this: usize, count: u32) -> usize {
-    if this != 0 && count > 0 {
+    if this != 0 && (count as i32) > 0 {
         abi_call2!(0x802B_9280, this, count);
     }
     this

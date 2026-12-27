@@ -200,15 +200,13 @@ pub unsafe fn mini_game_cannon_set_player_pane_positions(this: usize) {
 /// literal.
 pub unsafe fn mini_game_cannon_initialize_state_title_open_anime_end_wait(this: usize) {
     let mini_game_cannon = DMiniGameCannon::at(this);
-    let set = [0x244usize, 0x2B8];
-    for offset in set {
-        let pane = platform::read_u32(this + offset) as usize;
-        LytPane::at(pane as usize).set_flags_bb(LytPane::at(pane as usize).flags_bb() & 0xFE | 1);
-    }
-    let clear = [0x2B4usize, 0x270, 0x274, 0x27C, 0x2BC, 0x280, 0x284, 0x288, 0x28C];
-    for offset in clear {
-        let pane = platform::read_u32(this + offset) as usize;
-        LytPane::at(pane as usize).set_flags_bb(LytPane::at(pane as usize).flags_bb() & 0xFE);
+    // Preserve the store order when more than one slot names the same pane.
+    for offset in [
+        0x244, 0x2B4, 0x270, 0x274, 0x27C, 0x2BC, 0x2B8, 0x280, 0x284, 0x288, 0x28C,
+    ] {
+        let pane = LytPane::at(platform::read_u32(this + offset) as usize);
+        let visible = matches!(offset, 0x244 | 0x2B8);
+        pane.set_flags_bb((pane.flags_bb() & 0xFE) | visible as u8);
     }
     platform::write_u8(
         mini_game_cannon.unk_278() as usize + 0xB8,
@@ -598,15 +596,15 @@ pub unsafe fn mini_game_cannon_execute_state_exit_anime_end_wait(this: usize) {
 /// high - one `lwz`, two shifts and one `lwzx` in the shipped words.
 pub unsafe fn mini_game_cannon_get_pos_pane_idx(this: usize, index: i32) -> u32 {
     let mini_game_cannon = DMiniGameCannon::at(this);
-    let row = (mini_game_cannon.unk_2d4() as i32) - 1;
-    // observed: `rlwinm r0,r0,4,0,27` and `rlwinm r3,r4,2,0,29` mask both terms.
-    let row_bytes = (row as u32).wrapping_mul(0x10) & 0x0FFF_FFF0;
-    let column_bytes = (index as u32).wrapping_mul(4) & 0x3FFF_FFFC;
-    platform::read_u32(crate::platform::rel(0x807C_6D50) + row_bytes as usize + column_bytes as usize)
+    let row = (mini_game_cannon.unk_2d4() as u32).wrapping_sub(1);
+    let addr = crate::platform::rel(0x807C_6D50u32)
+        .wrapping_add(row << 4)
+        .wrapping_add((index as u32) << 2);
+    platform::read_u32(addr as usize)
 }
 
-/// A-type destructor: releases `this` through `0x802B9280` when both
-/// `this` and `count` are non-zero, then returns `this`.
+/// A-type destructor: releases `this` through `0x802B9280` when
+/// `this` is non-null and the signed count is positive, then returns `this`.
 ///
 /// # Original
 /// - Ghidra: `FUN_8061e710` at `0x8061E710` (64 bytes)
@@ -615,13 +613,13 @@ pub unsafe fn mini_game_cannon_get_pos_pane_idx(this: usize, index: i32) -> u32 
 ///
 /// # Arguments
 /// * `this` - candidate object pointer.
-/// * `count` - release count; the call is skipped when it is `0`.
+/// * `count` - signed release count carried in r4.
 ///
 /// # Returns
 /// `this`, unchanged.
 ///
 /// # Side effects
-/// Calls `0x802B9280(this, count)` when `this != 0 && count > 0`.
+/// Calls `0x802B9280(this, count)` when `this != 0 && (count as i32) > 0`.
 ///
 /// # Safety
 /// `this` must be null or a live allocation owned by the `0x802B9280`
@@ -632,7 +630,7 @@ pub unsafe fn mini_game_cannon_get_pos_pane_idx(this: usize, index: i32) -> u32 
 /// family: the two `cmpi` guards, the frame save/restore, the single
 /// `bl 0x802B9280` and the `mr r3,r31` return.
 pub unsafe fn free_object_when_flagged_8061e710(this: usize, count: u32) -> usize {
-    if this != 0 && count > 0 {
+    if this != 0 && (count as i32) > 0 {
         abi_call2!(0x802B_9280, this, count);
     }
     this

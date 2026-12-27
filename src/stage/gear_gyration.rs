@@ -340,8 +340,8 @@ pub unsafe fn gear_gyration_unpack_spawn_word(this: usize) -> u32 {
     gear_gyration.set_unk_c68(table_word);
     gear_gyration.set_unk_c4c(table_float);
     // observed: `fctiwz` then `sth` of the low word.
-    let angle = scale * thirty_two * (one + half_word as f32);
-    gear_gyration.set_unk_c48(angle as i32 as u16);
+    let angle = scale * (thirty_two * (one + half_word as f32));
+    gear_gyration.set_unk_c48(crate::rel_fill::fctiwz(angle) as u16);
 
     if actor.layer() == 1 {
         base_actor.pos().set_z(platform::read_f32(crate::platform::rel(0x807C_9C28)));
@@ -366,7 +366,7 @@ pub unsafe fn gear_gyration_unpack_spawn_word(this: usize) -> u32 {
     }
 
     crate::game::layouts::RecGearGyrationUnpackSpawnWordThis::at(this as usize).set_angle( gear_gyration.unk_c7e());
-    let mut vector = crate::platform::GuestLocal::new( [0u32; 4]);
+    let mut vector = crate::platform::GuestLocal::at_frame(0x40, [0u32; 4]);
     vector[0] = crate::game::layouts::RecGearGyrationUnpackSpawnWordThis::at(this as usize).pos();
     vector[1] = crate::game::layouts::RecGearGyrationUnpackSpawnWordThis::at(this as usize).unk_b0();
     vector[2] = spread.to_bits();
@@ -399,21 +399,21 @@ pub unsafe fn gear_gyration_unpack_spawn_word(this: usize) -> u32 {
     base_actor.center_offset().set_y(zero);
     base_actor.center_offset().set_z(zero);
 
-    let mut scale_triple = crate::platform::GuestLocal::new( [one, one, one]);
-    let count = gear_gyration.unk_c68();
+    let mut scale_triple = crate::platform::GuestLocal::at_frame(0x30, [one, one, one]);
+    let count = gear_gyration.unk_c68() as i32;
     if count > 1 {
         let mut step = 1usize;
-        while (step as u32) < count {
+        while (step as i32) < gear_gyration.unk_c68() as i32 {
             // observed 0x8068E2F0: `lfs f1,0x38(r31)` reads `0x807C9C20`
             // (`32.0`) and `fadds f2,f1,f28` makes the pair {-24.0, 32.0 +
             // spread}; `local_c0`/`local_bc` = {24.0, spread - 8.0}; the first
             // pair sits at the lower address, so the vector order is the reverse
             // of the literal assignment order.
-            let lower = crate::platform::GuestLocal::new( [
+            let lower = crate::platform::GuestLocal::at_frame(0x18, [
                 platform::read_f32(crate::platform::rel(0x807C_9C34)),
                 thirty_two + spread,
             ]);
-            let upper = crate::platform::GuestLocal::new( [
+            let upper = crate::platform::GuestLocal::at_frame(0x10, [
                 platform::read_f32(crate::platform::rel(0x807C_9C38)),
                 spread - platform::read_f32(crate::platform::rel(0x807C_9C3C)),
             ]);
@@ -494,7 +494,7 @@ pub unsafe fn gear_gyration_reset_panes_regroup(this: usize) -> u32 {
     let mut i = 0u32;
     let mut layer = this + DaGearGyration::OFFSET_UNK_3D0;
     // observed: the bound is re-read from `+0xC68` inside the loop test.
-    while i < gear_gyration.unk_c68() {
+    while (i as i32) < gear_gyration.unk_c68() as i32 {
         // unknown: 0x8007FDA0 resets one 0xE4-byte pane record.
         abi_call1!(0x8007_FDA0, layer);
         layer += 0xE4;

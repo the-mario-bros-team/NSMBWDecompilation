@@ -1356,16 +1356,16 @@ pub unsafe fn number_of_people_change_execute_state_button_select(screen: usize)
     let number_of_people_change = DNumberOfPeopleChange::at(screen);
     let current = number_of_people_change.unk_6c8() as i32;
     let mut next = current;
-    let pad = platform::read_u32(
-        platform::read_u32(0x8042_9F50) as usize + platform::read_i32(0x8042_A464) as usize * 4 + 4,
-    ) as usize;
-    let pad_fields = UirNumberOfPeopleChangePad::at(pad);
-    if current == 0 {
-        if pad_fields.unk_1c() & 8 != 0 {
+    let pads = platform::read_u32(0x8042_9F50);
+    if current == 0 || current == 1 {
+        let offset = platform::read_u32(0x8042_A464) << 2;
+        let pad = platform::read_u32(pads.wrapping_add(offset).wrapping_add(4) as usize);
+        let buttons = UirNumberOfPeopleChangePad::at(pad as usize).unk_1c();
+        if current == 0 && buttons & 8 != 0 {
             next = 1;
+        } else if current == 1 && buttons & 4 != 0 {
+            next = 0;
         }
-    } else if current == 1 && pad_fields.unk_1c() & 4 != 0 {
-        next = 0;
     }
     if current == next {
         if vmethod1(platform::read_u32(0x8042_A468) as usize, 0x20, 0x900) != 0 {
@@ -1760,14 +1760,11 @@ pub unsafe fn number_of_people_change_set_player_select_pos(this: usize) {
     }
 }
 
-/// Finds the highest probe value among slots 1..3 and copies it into six panes.
+/// Copies the first qualifying animation frame from slots 1..3 into six panes.
 ///
-/// Each slot object at `this+0xA4+4*i` is probed twice with the same byte test
-/// `0x800C9610(obj+0x70, 0)`. When the probe is non-zero the value is
-/// `*(f32*)(*(u32*)(*(u32*)(obj+0x1F4)) + 8)`, otherwise `107.0`. Slots whose
-/// value is not `>=` the running maximum are skipped; the first slot that
-/// qualifies is re-probed and its value becomes the result. The value is then
-/// stored into the three `+0x2EC` panes and the three `+0x2B4` panes.
+/// Each slot is probed with `0x800C9610(obj+0x70, 0)`. An inactive slot yields
+/// `-1.0`. The first value greater than or equal to the initial `0.0` selects
+/// the slot, which is probed again to get the frame for all six panes.
 ///
 /// # Original
 /// - Ghidra: `FUN_806329e0` at `0x806329E0` (264 bytes)
@@ -1794,7 +1791,7 @@ pub unsafe fn number_of_people_change_set_player_select_pos(this: usize) {
 /// slot pointer.
 pub unsafe fn number_of_people_change_set_cc_anim_frame(this: usize) {
     let number_of_people_change = DNumberOfPeopleChange::at(this);
-    let mut maximum = -1.0f32; // observed: 0x807C7C9C
+    let mut maximum = platform::read_f32(crate::platform::rel(0x807C_7C9C));
     let mut index = 1usize;
     while index < 4 {
         let object = NumberOfPeopleChangeRow4::at(this + index * 4).unk_a4() as usize;
@@ -1803,7 +1800,7 @@ pub unsafe fn number_of_people_change_set_cc_anim_frame(this: usize) {
             let record = object_fields.unk_1f4() as usize;
             platform::read_f32(platform::read_u32(record) as usize + 8)
         } else {
-            107.0f32 // observed: 0x807C7CA0
+            platform::read_f32(crate::platform::rel(0x807C_7CA0))
         };
         // observed: `cror 2,1,2` + `bne` skips when `value < maximum` (and on NaN)
         if !(value >= maximum) {
@@ -1815,7 +1812,7 @@ pub unsafe fn number_of_people_change_set_cc_anim_frame(this: usize) {
             let record = NumberOfPeopleSelected::at(selected).unk_1f4() as usize;
             platform::read_f32(platform::read_u32(record) as usize + 8)
         } else {
-            107.0f32
+            platform::read_f32(crate::platform::rel(0x807C_7CA0))
         };
         break;
     }

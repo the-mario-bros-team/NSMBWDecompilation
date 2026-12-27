@@ -40,7 +40,7 @@ use crate::game::bases::*;
 /// literal; `0x80757280` and `0x802DE514` stay address-only calls.
 pub unsafe fn da_wire_remocon_execute_state_move(this: usize) {
     let wire_remocon = DaWireRemocon::at(this);
-    let mut chosen = crate::platform::GuestLocal::new( [0u8; 8]);
+    let mut chosen = crate::platform::GuestLocal::at_frame_unwritten(8, [0u8; 8]);
     let mask = abi_call2!(crate::platform::rel(0x8075_6FD0), this, chosen.as_mut_ptr()) as u8;
 
     if mask == 0 {
@@ -106,16 +106,12 @@ pub unsafe fn da_wire_remocon_execute_state_move(this: usize) {
         // observed: normal scroll - target from the input helper, then a ramp.
         let target = abi_call1!(crate::platform::rel(0x8075_71E0), this) as u16 as i16;
         wire_remocon.set_unk_628(target as u16);
-        let mut step = target >> 10;
-        if target < 0 && (target as u16 & 0x3FF) != 0 {
-            step += 1;
-        }
+        let step = target / 0x400;
         let previous = velocity;
         velocity = velocity.wrapping_add(step);
         wire_remocon.set_unk_624(velocity as u16);
-        // observed 0x80757438..0x8075743C: `extsh r0,r0` (step) sets CR0 and `bc 12,0`
-        // takes the -0x180 clamp on `step < 0`, not on `target < 0`.
-        if step < 0 {
+        // extsh. on the input sets CR0. The later shift and extsh preserve it.
+        if target < 0 {
             if velocity < -0x17F {
                 velocity = -0x180;
             }
@@ -161,7 +157,7 @@ pub unsafe fn da_wire_remocon_execute_state_move(this: usize) {
         if quake {
             // observed: impact sound at the +0xAC sound position.
             abi_call2!(0x8004_39B0, this, mask as u32);
-            let mut position = crate::platform::GuestLocal::new( [0.0f32; 3]);
+            let mut position = crate::platform::GuestLocal::at_frame_unwritten(0x18, [0.0f32; 2]);
             abi_call2!(0x8006_A4B0, position.as_mut_ptr(), this + DBaseActor::OFFSET_POS);
             abi_call4!(
                 0x8019_8C30,
@@ -174,7 +170,7 @@ pub unsafe fn da_wire_remocon_execute_state_move(this: usize) {
 
         crate::game::layouts::RecDaWireRemoconExecuteStateMoveThis::at(this as usize).set_angle( base.wrapping_sub(offset as i16) as u16);
         let amplitude = abi_call1!(0x802D_E514, velocity as i32 as u32) as u16 as i16;
-        let mut position = crate::platform::GuestLocal::new( [0.0f32; 3]);
+        let mut position = crate::platform::GuestLocal::at_frame_unwritten(0x10, [0.0f32; 2]);
         abi_call2!(0x8006_A4B0, position.as_mut_ptr(), this + DBaseActor::OFFSET_POS);
         abi_call6!(
             0x8019_95A0,

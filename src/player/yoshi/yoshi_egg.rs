@@ -772,8 +772,8 @@ pub unsafe fn da_yoshi_egg_initialize_state_multi_jump_up(actor: usize) {
             x = -x;
         }
         // 0x807A44B8: all three speeds are stored after the second draw.
-        let y = platform::read_f32(crate::platform::rel(0x807D_04A0))
-            + call_f32_f32(0x800B_2F10, platform::read_f32(crate::platform::rel(0x807D_04A4)));
+        let random_y = call_f32_f32(0x800B_2F10, platform::read_f32(crate::platform::rel(0x807D_04A4)));
+        let y = platform::read_f32(crate::platform::rel(0x807D_04A0)) + random_y;
         crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(x);
         crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(y);
         crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(0x807D_0418))));
