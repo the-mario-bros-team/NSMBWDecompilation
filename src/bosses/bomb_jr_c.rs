@@ -501,10 +501,12 @@ pub unsafe fn restart_bomb_fuse_effect_80657b30(actor: usize) {
 /// direction byte are literal. The export prints the first `0x80657FE0` call
 /// without arguments; `r3` still holds `actor` there.
 pub unsafe fn bounce_bomb_off_walls_80657ea0(actor: usize) {
-    let radius = global_807c89b0_times_scale_x_80657fe0(actor);
+    let radius =
+        platform::guest_fn!(crate::platform::rel(0x8065_7FE0usize), fn(usize) -> f32)(actor);
     // observed: 0.0f is `0x807C8988`.
-    if DaBombJrC::at(actor).unk_680() + radius <= DBaseActor::at(actor as usize).pos().x() {
-        let radius = global_807c89b0_times_scale_x_80657fe0(actor);
+    if !(DBaseActor::at(actor).pos().x() < DaBombJrC::at(actor).unk_680() + radius) {
+        let radius =
+            platform::guest_fn!(crate::platform::rel(0x8065_7FE0usize), fn(usize) -> f32)(actor);
         if DaBombJrC::at(actor).unk_67c() - radius < DBaseActor::at(actor as usize).pos().x() {
             let sound = platform::read_u32(0x8042_9D60);
             let position = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 2]);
@@ -513,10 +515,16 @@ pub unsafe fn bounce_bomb_off_walls_80657ea0(actor: usize) {
                 position.as_mut_ptr() as u32,
                 actor + DBaseActor::OFFSET_POS
             );
-            let radius = global_807c89b0_times_scale_x_80657fe0(actor);
+            platform::call4(0x8019_8C30, sound, 0x5BE, position.as_ptr() as u32, 0);
+            let radius = platform::guest_fn!(
+                crate::platform::rel(0x8065_7FE0usize),
+                fn(usize) -> f32
+            )(actor);
             let velocity = DBaseActor::at(actor as usize).speed().x();
-            let flip = velocity <= platform::read_f32(crate::platform::rel(0x807C_8988));
-            DBaseActor::at(actor as usize).pos().set_x(DaBombJrC::at(actor).unk_67c() - radius);
+            let flip = !(velocity > platform::read_f32(crate::platform::rel(0x807C_8988)));
+            DBaseActor::at(actor as usize)
+                .pos()
+                .set_x(DaBombJrC::at(actor).unk_67c() - radius);
             let velocity = if flip { -velocity } else { velocity };
             DActor::at(actor as usize).set_facing(1);
             DBaseActor::at(actor as usize).speed().set_x(-velocity);
@@ -529,10 +537,14 @@ pub unsafe fn bounce_bomb_off_walls_80657ea0(actor: usize) {
             position.as_mut_ptr() as u32,
             actor + DBaseActor::OFFSET_POS
         );
-        let radius = global_807c89b0_times_scale_x_80657fe0(actor);
+        platform::call4(0x8019_8C30, sound, 0x5BE, position.as_ptr() as u32, 0);
+        let radius =
+            platform::guest_fn!(crate::platform::rel(0x8065_7FE0usize), fn(usize) -> f32)(actor);
         let velocity = DBaseActor::at(actor as usize).speed().x();
-        let flip = velocity <= platform::read_f32(crate::platform::rel(0x807C_8988));
-        DBaseActor::at(actor as usize).pos().set_x(DaBombJrC::at(actor).unk_680() + radius);
+        let flip = !(velocity > platform::read_f32(crate::platform::rel(0x807C_8988)));
+        DBaseActor::at(actor as usize)
+            .pos()
+            .set_x(DaBombJrC::at(actor).unk_680() + radius);
         let velocity = if flip { -velocity } else { velocity };
         DBaseActor::at(actor as usize).speed().set_x(velocity);
         DActor::at(actor as usize).set_facing(0);
@@ -681,7 +693,9 @@ pub unsafe fn da_bomb_jr_c_execute_state_roll_over(actor: usize) {
         0x30
     );
 
-    let direction = if platform::read_f32(crate::platform::rel(0x807C_8988)) < DBaseActor::at(actor as usize).speed().x() {
+    let direction = if platform::read_f32(crate::platform::rel(0x807C_8988))
+        < DBaseActor::at(actor as usize).speed().x()
+    {
         platform::read_f32(crate::platform::rel(0x807C_8998))
     } else {
         platform::read_f32(crate::platform::rel(0x807C_899C))
@@ -689,7 +703,9 @@ pub unsafe fn da_bomb_jr_c_execute_state_roll_over(actor: usize) {
     let step = direction as i32 as i16;
     let fuse = ((DBaseActor::at(actor as usize).angle().z() as u16) as i16)
         .wrapping_sub((DaBombJrC::at(actor as usize).unk_5f4() as i16).wrapping_mul(step));
-    DBaseActor::at(actor as usize).angle().set_z((fuse as u16) as i16);
+    DBaseActor::at(actor as usize)
+        .angle()
+        .set_z((fuse as u16) as i16);
 
     abi_call1!(0x8006_CDE0, actor);
     abi_call1!(0x8009_55F0, actor);
@@ -697,7 +713,11 @@ pub unsafe fn da_bomb_jr_c_execute_state_roll_over(actor: usize) {
     let emitter = platform::read_u32(actor);
     let sound = platform::read_u32(0x8042_9D60);
     let position = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 2]);
-    abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
+    abi_call2!(
+        0x8006_A4B0,
+        position.as_mut_ptr() as u32,
+        actor + DBaseActor::OFFSET_POS
+    );
     // observed: the emitter is `*actor`; sound id 0x5BF.
     abi_call5!(
         0x8019_9390,
@@ -707,16 +727,18 @@ pub unsafe fn da_bomb_jr_c_execute_state_roll_over(actor: usize) {
         position.as_ptr() as u32,
         0
     );
-    platform::in_frame(crate::platform::rel(0x8065_7B30u32), || restart_bomb_fuse_effect_80657b30(actor));
+    crate::platform::call1(crate::platform::rel(0x8065_7B30usize), actor as u32);
 
     let contact = abi_call1!(0x8007_2BC0, actor + DActor::OFFSET_BC);
     if contact != 0
         && (DBaseActor::at(actor).speed().y() as f64) < read_f64(crate::platform::rel(0x807C_89C0))
     {
-        DBaseActor::at(actor as usize).speed().set_y(platform::read_f32(crate::platform::rel(0x807C_8988)));
+        DBaseActor::at(actor as usize)
+            .speed()
+            .set_y(platform::read_f32(crate::platform::rel(0x807C_8988)));
     }
     abi_call2!(0x8006_EF40, actor + DActor::OFFSET_BC, 0);
-    platform::in_frame(crate::platform::rel(0x8065_7EA0u32), || bounce_bomb_off_walls_80657ea0(actor));
+    crate::platform::call1(crate::platform::rel(0x8065_7EA0usize), actor as u32);
 
     if DEn::at(actor as usize).timer_0() == 0 {
         abi_call2!(
@@ -1136,19 +1158,24 @@ pub unsafe fn da_bomb_jr_c_execute_state_rise(this: usize) {
         0x30
     );
 
-    let rate = if DBaseActor::at(this as usize).speed().x() > platform::read_f32(crate::platform::rel(0x807C_8988)) {
+    let rate = if DBaseActor::at(this as usize).speed().x()
+        > platform::read_f32(crate::platform::rel(0x807C_8988))
+    {
         platform::read_f32(crate::platform::rel(0x807C_8998)) // 1.0
     } else {
         platform::read_f32(crate::platform::rel(0x807C_899C)) // -1.0
     };
-    let amount = (rate as i32 as i16 as i32) * (DaBombJrC::at(this as usize).unk_5f4() as i16 as i32);
+    let amount =
+        (rate as i32 as i16 as i32) * (DaBombJrC::at(this as usize).unk_5f4() as i16 as i32);
     let current = (DBaseActor::at(this as usize).angle().z() as u16) as i16 as i32;
-    DBaseActor::at(this as usize).angle().set_z(((current - (amount as i16 as i32)) as i16 as u16) as i16);
+    DBaseActor::at(this as usize)
+        .angle()
+        .set_z(((current - (amount as i16 as i32)) as i16 as u16) as i16);
 
     abi_call1!(0x8006_CDE0, this);
     abi_call1!(0x8009_55F0, this);
-    platform::in_frame(crate::platform::rel(0x8065_7B30u32), || restart_bomb_fuse_effect_80657b30(this));
-    platform::in_frame(crate::platform::rel(0x8065_7EA0u32), || bounce_bomb_off_walls_80657ea0(this));
+    crate::platform::call1(crate::platform::rel(0x8065_7B30usize), this as u32);
+    crate::platform::call1(crate::platform::rel(0x8065_7EA0usize), this as u32);
 
     if (DBaseActor::at(this as usize).speed().y() as f64)
         < read_f64(crate::platform::rel(0x807C_89C0))

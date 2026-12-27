@@ -1093,9 +1093,7 @@ pub unsafe fn da_en_king_killer_create(this: usize) -> u32 {
     king.set_unk_704(king.unk_8e4());
     king.set_unk_708(king.unk_8e8());
 
-    platform::in_frame(crate::platform::rel(0x80AA_EB30u32), || {
-        king_killer_rebuild_pose_and_attachments_80aaeb30(this)
-    });
+    crate::platform::call1(crate::platform::rel(0x80AA_EB30usize), this as u32);
 
     let radius = read_f32(crate::platform::rel(F32_80B2F998_F998));
     let step = read_f32(crate::platform::rel(F32_80B2F9A0));

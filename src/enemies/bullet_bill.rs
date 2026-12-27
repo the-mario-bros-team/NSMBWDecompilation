@@ -282,17 +282,13 @@ pub unsafe fn da_en_killer_execute_state_search_move(this: usize) {
     if crate::game::layouts::DaEnKiller::at(this as usize).spin_request() != 0 {
         armed = 1;
         if crate::game::layouts::DaEnKiller::at(this as usize).spin_previous() == 0 {
-            platform::in_frame(crate::platform::rel(0x80AA_8C30u32), || {
-                bullet_bill_arm_spin_mode_80aa8c30(this, 1)
-            });
+            crate::platform::call2(crate::platform::rel(0x80AA_8C30usize), this as u32, 1);
         }
     }
 
     if (crate::game::layouts::DaEnKiller::at(this as usize).lane_countdown() as i16) == 0 {
         if call2(crate::platform::rel(W107_FN_80AA93F0), this as u32, armed) != 0 {
-            platform::in_frame(crate::platform::rel(0x80AA_8C30u32), || {
-                bullet_bill_arm_spin_mode_80aa8c30(this, 2)
-            });
+            crate::platform::call2(crate::platform::rel(0x80AA_8C30usize), this as u32, 2);
         }
         crate::platform::call1(crate::platform::rel(0x80AA_92E0usize), this as u32);
     } else {
@@ -318,13 +314,9 @@ pub unsafe fn da_en_killer_execute_state_search_move(this: usize) {
         call1(D_BASE_ACTOR_POS_MOVE, this as u32);
     }
 
-    platform::in_frame(crate::platform::rel(0x80AA_8B00u32), || {
-        bullet_bill_step_spin_mode_80aa8b00(this)
-    });
-    platform::in_frame(crate::platform::rel(0x80AA_95E0u32), || {
-        bullet_bill_probe_sides_and_spawn_smoke_80aa95e0(this)
-    });
-    platform::in_frame(crate::platform::rel(0x80AA_9720u32), || noop_80aa9720(this));
+    crate::platform::call1(crate::platform::rel(0x80AA_8B00usize), this as u32);
+    crate::platform::call1(crate::platform::rel(0x80AA_95E0usize), this as u32);
+    crate::platform::call1(crate::platform::rel(0x80AA_9720usize), this as u32);
     invoke_slot(killer.killer_anim_addr() as usize, 0x14);
     invoke_slot(killer.model_record_addr() as usize, 0x1C);
 }

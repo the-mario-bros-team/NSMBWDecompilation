@@ -284,42 +284,45 @@ pub unsafe fn init_item_ivy_variant_80a8aa90(actor: usize) -> u32 {
     DaEnItemIvy::at(actor).set_unk_6e8(variant);
     DaEnItemIvy::at(actor).set_unk_6ec((setup >> 4) & 0xF);
     if variant == 1 {
-        ActUnk80a8aa90::at(actor).set_unk_b0(DBaseActor::at(actor).pos().y() + read_f32(crate::platform::rel(DAT_80B2E744)));
+        ActUnk80a8aa90::at(actor).set_unk_b0(
+            DBaseActor::at(actor).pos().y() + read_f32(crate::platform::rel(DAT_80B2E744)),
+        );
     }
-    DaEnItemIvy::at(actor).set_unk_6e4(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E748))));
+    DaEnItemIvy::at(actor).set_unk_6e4(f32::from_bits(platform::read_u32(crate::platform::rel(
+        DAT_80B2E748,
+    ))));
     DBaseActor::at(actor).angle().set_x((0) as i16);
     DBaseActor::at(actor).angle().set_y((0) as i16);
     DBaseActor::at(actor).angle().set_z((0) as i16);
-    crate::platform::in_frame(crate::platform::rel(0x80A8_AE30u32), || {
-        bind_tsuta_model_80a8ae30(actor)
-    });
+    crate::platform::call1(crate::platform::rel(0x80A8_AE30usize), actor as u32);
 
     // The collision descriptor also includes the three zero words at r1+0x24..0x2C.
     let mut probe = crate::platform::GuestLocal::at_frame(0x14, [0u32; 7]);
     if DaEnItemIvy::at(actor).unk_6e8() == 0 {
         DaEnItemIvy::at(actor).set_unk_6f0(0);
-        DaEnItemIvy::at(actor).set_unk_6e4(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E74C))));
+        DaEnItemIvy::at(actor).set_unk_6e4(f32::from_bits(platform::read_u32(
+            crate::platform::rel(DAT_80B2E74C),
+        )));
         if DaEnItemIvy::at(actor).unk_6ec() == 3 {
             DBaseActor::at(actor).angle().set_z((0x8000 as u16) as i16);
         }
         probe[1] = platform::read_u32(crate::platform::rel(DAT_80B2E74C));
-        crate::platform::in_frame(crate::platform::rel(0x80A8_ACF0u32), || {
-            rebuild_ivy_matrix_80a8acf0(actor)
-        });
+        crate::platform::call1(crate::platform::rel(0x80A8_ACF0usize), actor as u32);
         switch_state(actor, crate::platform::rel(DESC_80B73BF8));
     } else {
         DActor::at(actor).set_exec_stop_mask(DActor::at(actor).exec_stop_mask() & 0xF7);
         switch_state(actor, crate::platform::rel(DESC_80B73C78));
-        crate::platform::in_frame(crate::platform::rel(0x80A8_ACF0u32), || {
-            rebuild_ivy_matrix_80a8acf0(actor)
-        });
+        crate::platform::call1(crate::platform::rel(0x80A8_ACF0usize), actor as u32);
         probe[1] = (DaEnItemIvy::at(actor).unk_6dc() - DBaseActor::at(actor).pos().y()).to_bits();
     }
     probe[0] = platform::read_u32(crate::platform::rel(DAT_80B2E750));
     probe[2] = platform::read_u32(crate::platform::rel(DAT_80B2E754));
     probe[3] = platform::read_u32(crate::platform::rel(DAT_80B2E74C));
 
-    let mut extent = crate::platform::GuestLocal::at_frame(8, [platform::read_u32(crate::platform::rel(DAT_80B2E748)); 3]);
+    let mut extent = crate::platform::GuestLocal::at_frame(
+        8,
+        [platform::read_u32(crate::platform::rel(DAT_80B2E748)); 3],
+    );
     call6(
         FN_8007FB10,
         (actor + 0x5F4) as u32,

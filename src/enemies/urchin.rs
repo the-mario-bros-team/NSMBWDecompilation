@@ -356,11 +356,11 @@ pub unsafe fn da_en_unizoo_execute_state_ice_break_fall(this: usize) {
         unz.set_band_defer(unz.band_defer().wrapping_sub(1));
     }
     if (unz.band_defer() as i32) != 0 {
-        urchin_ramp_scale_80b174f0(this);
+        platform::call1(crate::platform::rel(0x80B1_74F0usize), this as u32);
         return;
     }
 
-    if urchin_ramp_scale_80b174f0(this) == 0 {
+    if platform::call1(crate::platform::rel(0x80B1_74F0usize), this as u32) == 0 {
         let floor = ro_f32(F_1);
         if body.scale().x() != floor {
             let raw = body.scale().x() - ro_f32(F_0_125);
@@ -443,7 +443,8 @@ pub unsafe fn da_en_unizoo_execute_state_ice_break_fall(this: usize) {
     if (unz.yaw_step_on() as i32) == 0 {
         if (unz.band_latch() as i32) == 0 {
             let yaw = body.angle().x() as u16;
-            body.angle().set_x((yaw.wrapping_add((unz.idle_x() as u16))) as i16);
+            body.angle()
+                .set_x((yaw.wrapping_add((unz.idle_x() as u16))) as i16);
             let pitch = body.angle().y() as u16;
             let drift = (unz.idle_y() as u16);
             if unz.idle_dir() == 0 {
@@ -452,7 +453,7 @@ pub unsafe fn da_en_unizoo_execute_state_ice_break_fall(this: usize) {
                 body.angle().set_y((pitch.wrapping_add(drift)) as i16);
             }
         } else {
-            platform::in_frame(rel(0x80B1_7670u32), || urchin_idle_sway_80b17670(this));
+            crate::platform::call1(crate::platform::rel(0x80B1_7670usize), this as u32);
         }
     }
 }

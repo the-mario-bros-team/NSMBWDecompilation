@@ -1208,27 +1208,42 @@ pub unsafe fn arm_jump_player_80b25a20(actor: usize, player: usize, mode: u32) {
 
     // observed: the export reloads the index pointer before every mask write;
     // the getter has no side effects, so one read of each byte is equivalent.
-    let index = platform::read_u8(w110_player_index(player));
-    let bit = 1u8.wrapping_shl(index as u32);
+    let secondary = DActor::at(player).kind() == 2;
+    let index = || platform::read_u8(w110_player_index(player)) as i8 as i32 as u32;
+    let bit = || 1u8.checked_shl(index() & 63).unwrap_or(0);
     let handle: u32;
 
-    if DActor::at(player).kind() == 2 {
-        DaEnWhiteBlock::at(actor).set_arm_secondary_mask(DaEnWhiteBlock::at(actor).arm_secondary_mask() | bit);
-        DaEnWhiteBlock::at(actor).set_contact_secondary_mask(DaEnWhiteBlock::at(actor).contact_secondary_mask() | bit);
-        DaEnWhiteBlock::at(actor).set_done_mask(DaEnWhiteBlock::at(actor).done_mask() | bit);
-        handle = call1(FN_8005FA60, index as u32);
+    if secondary {
+        let mask = bit();
+        DaEnWhiteBlock::at(actor)
+            .set_arm_secondary_mask(DaEnWhiteBlock::at(actor).arm_secondary_mask() | mask);
+        let mask = bit();
+        DaEnWhiteBlock::at(actor)
+            .set_contact_secondary_mask(DaEnWhiteBlock::at(actor).contact_secondary_mask() | mask);
+        let mask = bit();
+        DaEnWhiteBlock::at(actor).set_done_mask(DaEnWhiteBlock::at(actor).done_mask() | mask);
+        handle = call1(FN_8005FA60, index());
     } else {
-        DaEnWhiteBlock::at(actor).set_arm_primary_mask(DaEnWhiteBlock::at(actor).arm_primary_mask() | bit);
-        DaEnWhiteBlock::at(actor).set_contact_primary_mask(DaEnWhiteBlock::at(actor).contact_primary_mask() | bit);
-        DaEnWhiteBlock::at(actor).set_done_mask(DaEnWhiteBlock::at(actor).done_mask() | bit);
-        handle = call1(FN_8005F900, index as u32);
+        let mask = bit();
+        DaEnWhiteBlock::at(actor)
+            .set_arm_primary_mask(DaEnWhiteBlock::at(actor).arm_primary_mask() | mask);
+        let mask = bit();
+        DaEnWhiteBlock::at(actor)
+            .set_contact_primary_mask(DaEnWhiteBlock::at(actor).contact_primary_mask() | mask);
+        let mask = bit();
+        DaEnWhiteBlock::at(actor).set_done_mask(DaEnWhiteBlock::at(actor).done_mask() | mask);
+        handle = call1(FN_8005F900, index());
     }
 
     if call2(FN_80056CF0, handle, 0x1C) != 0 {
-        DaEnWhiteBlock::at(actor).set_ability_1c_mask(DaEnWhiteBlock::at(actor).ability_1c_mask() | bit);
+        let mask = bit();
+        DaEnWhiteBlock::at(actor)
+            .set_ability_1c_mask(DaEnWhiteBlock::at(actor).ability_1c_mask() | mask);
     }
     if call2(FN_80056CF0, handle, 0x2B) != 0 {
-        DaEnWhiteBlock::at(actor).set_bounce_ability_mask(DaEnWhiteBlock::at(actor).bounce_ability_mask() | bit);
+        let mask = bit();
+        DaEnWhiteBlock::at(actor)
+            .set_bounce_ability_mask(DaEnWhiteBlock::at(actor).bounce_ability_mask() | mask);
     }
     call1(W110_FN_800568F0, handle);
 }

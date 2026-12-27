@@ -660,9 +660,9 @@ pub unsafe fn da_kokoopa_ring_execute_state_move(this: usize) {
 
     if DaKokoopaRing::at(this).unk_1040() == 0 && probe == 1 {
         DaKokoopaRing::at(this).set_unk_1040(1);
-        platform::in_frame(crate::platform::rel(0x806B_7B70u32), || {
-            probe_down_emit_impact_806b7b70(this, *height)
-        });
+        crate::platform::guest_fn!(crate::platform::rel(0x806B_7B70usize), fn(usize, f32))(
+            this, *height,
+        );
     } else if DaKokoopaRing::at(this).unk_1040() != 0 && probe == 0 {
         DaKokoopaRing::at(this).set_unk_1040(0);
         let ceiling_object = platform::read_u32(0x8042_9E00) as usize;
@@ -674,9 +674,9 @@ pub unsafe fn da_kokoopa_ring_execute_state_move(this: usize) {
             (height.as_mut_ptr() as *mut f32) as u32,
         );
         if surface == 1 {
-            platform::in_frame(crate::platform::rel(0x806B_7B70u32), || {
-                probe_down_emit_impact_806b7b70(this, *height)
-            });
+            crate::platform::guest_fn!(crate::platform::rel(0x806B_7B70usize), fn(usize, f32))(
+                this, *height,
+            );
         }
     }
 
@@ -703,9 +703,7 @@ pub unsafe fn da_kokoopa_ring_execute_state_move(this: usize) {
         || (extract_fourth_nibble_806b7860(this) == 0
             && (DaKokoopaRing::at(this).unk_1044() as i32) > 999)
     {
-        platform::in_frame(crate::platform::rel(0x806B_7690u32), || {
-            emit_ringburst_effects_806b7690(this)
-        });
+        crate::platform::call1(crate::platform::rel(0x806B_7690usize), this as u32);
     }
 }
 

@@ -1486,23 +1486,25 @@ pub unsafe fn gabon_rock_rebuild_transform_8068b860(actor: usize) {
     if attached != 0 {
         let matrix = GuestLocal::at_frame_unwritten(0x28, [0u32; 12]);
         let out = matrix.as_mut_ptr() as usize;
-        platform::in_frame(rel(0x8068_B9F0u32), || {
-            gabon_rock_fill_matrix_from_target_8068b9f0(out, actor)
-        });
+        crate::platform::call2(
+            crate::platform::rel(0x8068_B9F0usize),
+            out as u32,
+            actor as u32,
+        );
         for (index, word) in matrix.iter().enumerate() {
             platform::write_u32(actor + DBaseActor::OFFSET_MATRIX + index * 4, *word);
         }
     } else {
-        let mut position = GuestLocal::at_frame(0x1C, [
-            body.pos().x(),
-            body.pos().y(),
-            body.pos().z(),
-        ]);
-        let mut angles = GuestLocal::at_frame(0x14, [
-            (body.angle().x() as u16),
-            (body.angle().y() as u16),
-            (body.angle().z() as u16),
-        ]);
+        let mut position =
+            GuestLocal::at_frame(0x1C, [body.pos().x(), body.pos().y(), body.pos().z()]);
+        let mut angles = GuestLocal::at_frame(
+            0x14,
+            [
+                (body.angle().x() as u16),
+                (body.angle().y() as u16),
+                (body.angle().z() as u16),
+            ],
+        );
 
         abi_call3!(
             0x8006_4AF0,
@@ -1519,19 +1521,37 @@ pub unsafe fn gabon_rock_rebuild_transform_8068b860(actor: usize) {
         );
 
         let mut angle_b = GuestLocal::at_frame(0x10, [angles[1]]);
-        abi_call2!(0x8016_EDD0, body.matrix_addr() as usize, angle_b.as_mut_ptr() as u32);
+        abi_call2!(
+            0x8016_EDD0,
+            body.matrix_addr() as usize,
+            angle_b.as_mut_ptr() as u32
+        );
         let mut angle_a = GuestLocal::at_frame(0xC, [angles[0]]);
-        abi_call2!(0x8016_ECB0, body.matrix_addr() as usize, angle_a.as_mut_ptr() as u32);
+        abi_call2!(
+            0x8016_ECB0,
+            body.matrix_addr() as usize,
+            angle_a.as_mut_ptr() as u32
+        );
         let mut angle_c = GuestLocal::at_frame(8, [angles[2]]);
-        abi_call2!(0x8016_EEF0, body.matrix_addr() as usize, angle_c.as_mut_ptr() as u32);
+        abi_call2!(
+            0x8016_EEF0,
+            body.matrix_addr() as usize,
+            angle_c.as_mut_ptr() as u32
+        );
     }
 
-    abi_call2!(0x8016_A170, rock.unk_3f0_addr() as usize, body.matrix_addr() as usize);
-    abi_call2!(0x8016_A150, rock.unk_3f0_addr() as usize, body.scale().addr as usize);
+    abi_call2!(
+        0x8016_A170,
+        rock.unk_3f0_addr() as usize,
+        body.matrix_addr() as usize
+    );
+    abi_call2!(
+        0x8016_A150,
+        rock.unk_3f0_addr() as usize,
+        body.scale().addr as usize
+    );
     abi_call2!(0x8016_A1A0, rock.unk_3f0_addr() as usize, 0);
-    platform::in_frame(rel(0x8068_BB00u32), || {
-        gabon_rock_copy_node0_world_pos_8068bb00(actor)
-    });
+    crate::platform::call1(crate::platform::rel(0x8068_BB00usize), actor as u32);
 }
 
 /// Fills the output block with the default matrix and, when the owner exists, overwrites it with
