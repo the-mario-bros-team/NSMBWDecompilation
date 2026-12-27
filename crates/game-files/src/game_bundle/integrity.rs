@@ -82,7 +82,7 @@ impl GameBundle {
                     if matches!(asset.id, Id::WorldMap(_) | Id::Object(_)) {
                         for (name, data) in &members {
                             if name.ends_with(".brres") {
-                                brres::parse(data)?;
+                                brres::read(data)?;
                             }
                         }
                     }

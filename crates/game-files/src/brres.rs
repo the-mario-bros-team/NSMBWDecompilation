@@ -1,9 +1,12 @@
 //! Borrowed resource directory for BRRES and the HOME menu's BRTEX.
 //! Each dictionary's offsets are relative to its own start. Strings live
 //! outside the root block and are length-prefixed as well as NUL-terminated.
-//! Resource bodies remain available to the model and animation readers.
+//! Use [`parse`] for directory-only access or [`read`] for typed retail bodies.
 
 use crate::{array, be16, be32, Error};
+
+mod body;
+pub use body::*;
 
 #[derive(Debug)]
 pub struct Resource<'a> {

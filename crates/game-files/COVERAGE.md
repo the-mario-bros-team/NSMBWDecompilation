@@ -1,0 +1,66 @@
+# Retail parser census
+
+US extraction, 348,240,845 bytes. The baseline is `63bb2991`. Counts describe
+the readers in this crate. The rendering and audio crates can interpret more
+of the data. A file can contain many resources of several kinds.
+
+## Before and after
+
+| Unit | Total | Before | After |
+| --- | ---: | ---: | ---: |
+| Files with payloads routed to a reader | 1,177 | 1,177 | 1,177 |
+| Empty filenames parsed as build metadata | 7 | 0 | 7 |
+| Direct U8 members routed to a reader | 2,933 | 2,933 | 2,933 |
+| BRRES or BRTEX files with typed body readers | 519 | 0 | 519 |
+| Sections with a format-specific body reader | 6,296 | 0 | 6,296 |
+
+The existing disc check accepted the seven empty markers by prefix. It also
+checked resource directories and extents. The new readers extract the numeric
+revision, copy dates and times, and the section data below. No payload file
+extension lacked a reader at baseline.
+
+## Resource bodies
+
+The 518 BRRES members are in Object (431), WorldMap (53), MovieDemo (31)
+and Env (3). HOME adds one standalone BRTEX. File counts overlap by row.
+
+| Section | Files | Sections | What `brres::read` exposes |
+| --- | ---: | ---: | --- |
+| MDL0 v11 | 500 | 918 | 11,575 attribute arrays, 4,582 shapes, display list slices, material and shader records, bones and texture links |
+| TEX0 v3 | 496 | 3,427 | 3,527 tiled mip levels, dimensions, format, LOD range and RGBA decoding |
+| CHR0 v5 | 219 | 1,274 | 22,784 bone tracks, 116,317 channel descriptors including 33,371 animated channels |
+| SRT0 v5 | 153 | 234 | 531 texture transform tracks, matrix slots and channel descriptors |
+| PAT0 v4 | 104 | 301 | 326 pattern tracks, names, fixed texture and palette pairs or timed key records |
+| CLR0 v4 | 78 | 121 | 267 color tracks, register masks and RGBA samples |
+| VIS0 v4 | 8 | 13 | 96 visibility tracks, constant states or packed frame bits |
+| PLT0 v3 | 4 | 5 | Palette format and bounded two-byte entries |
+| SCN0 v5 | 3 | 3 | 115 named scene records grouped by kind |
+
+Model and scene reading is structural. Definition bytecode, bone and material
+internals, shader commands and scene object internals remain raw. Indexed and
+baked animation channels retain their encoded records for sampling. Texture
+palettes are supplied by the caller because names can differ.
+
+## File inventory and remaining limits
+
+* The 820 U8 archives comprise Object (432), Stage (214), Layout (63),
+  WorldMap (56), MovieDemo (33), US (17), Env (3) and HomeButton2 (2).
+* Outside those archives are 215 BIN files (212 recordings and three
+  staff rolls), 88 BRSTMs, 15 BREFFs, 15 BREFTs, 12 BRFNTs, seven build
+  markers, four compressed RELs, two CSVs, and one each of BNR, BRSAR,
+  BRTEX, STR, TPL and TXT.
+* The direct members include 926 BIN files (437 tile layers, 261 course
+  files, 222 tileset members and six movie tables), 713 TPLs, 518 BRRESs,
+  448 BRLANs, 94 BRLYTs, 67 compressed tile textures, 36 BLIGHTs, 36 BLMAPs,
+  26 BFOGs, 22 MIDIs, 21 CSVs, ten BTIs, five BWAVs, three each of BDOF,
+  BRFNT and BMG, one WT and one PCM. The opening banner's 51 nested
+  members are checked separately.
+* The 212 replay headers and 261 course files retain unknown fields. The
+  six movie tables expose 500 nine-word records each with unknown semantics.
+  The 88 stream readers expose track and block layout. Sample decoding is
+  separate. The sound archive reader omits symbol lookup trees. The opening
+  banner reader checks envelope lengths without authenticating IMD5 digests.
+
+Set `NSMBW_EXTRACT` to the extraction root or files directory and run
+`cargo test -p game-files --lib` to include the complete member walk and
+`retail_body_census`. Without the extraction those checks return early.
