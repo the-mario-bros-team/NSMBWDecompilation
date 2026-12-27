@@ -12,6 +12,8 @@
 //! back to P1 through the inverse of the E1 block, then forward to the
 //! version. An address no range covers has no counterpart there.
 
+#![forbid(unsafe_code)]
+
 use std::sync::atomic::{AtomicU8, Ordering};
 use std::sync::OnceLock;
 
@@ -67,8 +69,15 @@ impl Version {
         })
     }
 
-    /// The version of an extracted disc's `sys/boot.bin`.
+    /// Accept the compact eight-byte disc identity or a Wii boot header.
+    /// Every supported release is a single-disc game.
     pub fn from_boot_bin(boot: &[u8]) -> Option<Self> {
+        if boot.get(6) != Some(&0) {
+            return None;
+        }
+        if boot.len() != 8 && (boot.len() < 32 || boot[24..28] != 0x5d1c_9ea3u32.to_be_bytes()) {
+            return None;
+        }
         Self::from_disc(boot.get(..6)?, *boot.get(7)?)
     }
 

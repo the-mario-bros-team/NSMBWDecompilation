@@ -5,6 +5,11 @@
 //! `+0 command, +4 result, +8 fd, +0xC.. arguments`. Replying writes the
 //! result, moves the command to `+8` and sets `+0` to 8 (reply), as IOS does.
 
+#![forbid(unsafe_code)]
+
+#[cfg(test)]
+mod ipc_tests;
+
 pub mod bt;
 pub mod bt_passthrough;
 mod di;
@@ -145,7 +150,7 @@ fn tmd_contents(tmd: &[u8]) -> Option<&[u8]> {
 
 fn tmd_view(tmd: &[u8]) -> Option<Vec<u8>> {
     const CONTENT_VIEW_SIZE: usize = 0x10;
-    let contents = tmd_contents(tmd)?.chunks_exact(TMD_CONTENT_SIZE);
+    let contents = tmd_contents(tmd)?.as_chunks::<TMD_CONTENT_SIZE>().0;
     let count = contents.len();
     let mut view = Vec::with_capacity(0x5c + count * CONTENT_VIEW_SIZE);
     // A TMD view omits the signature, access rights, and each content hash.
@@ -428,6 +433,7 @@ fn di_write(mem: &mut Mem, req: u32, out: Buf, data: &[u8], short: i32) -> i32 {
     DI_OK
 }
 
+#[cfg(test)]
 fn cstr(mem: &mut Mem, mut a: u32, max: usize) -> String {
     if let Some(bytes) = mem.strnlen_ram(a, max).and_then(|len| mem.ram(a, len)) {
         return String::from_utf8_lossy(bytes).into_owned();
@@ -582,8 +588,12 @@ impl Ios {
 
     /// Runs the request at physical address `req`. Returns true if it was
     /// answered (the reply is already written to guest memory), false if the
-    /// device holds it.
+    /// device holds it or the request is outside RAM.
     pub fn execute(&mut self, mem: &mut Mem, req: u32) -> bool {
+        // Validate all five argument words before any device can change state.
+        if mem.ram(req, 0x20).is_none() {
+            return false;
+        }
         self.recover_stm_hook(mem);
         let cmd = rd32(mem, req);
         let fd = rd32(mem, req + 8) as i32;
@@ -841,8 +851,10 @@ impl Ios {
             else {
                 return ("open invalid path".into(), Some(FS_EINVAL));
             };
-            let path = String::from_utf8_lossy(bytes);
-            let r = self.open(&path, arg[1]);
+            let Ok(path) = std::str::from_utf8(bytes) else {
+                return ("open invalid path encoding".into(), Some(FS_EINVAL));
+            };
+            let r = self.open(path, arg[1]);
             return (format!("open {path:?} mode {}", arg[1]), Some(r));
         }
         let Some(Some(h)) = self.fds.get_mut(fd as usize) else {
@@ -1028,9 +1040,12 @@ impl Ios {
     }
 
     fn nand_path(&mut self, mem: &mut Mem, at: u32) -> Option<PathBuf> {
-        let path = cstr(mem, at, 64);
+        let len = mem
+            .strnlen_ram(at, FS_PATH_MAX)
+            .filter(|&n| n < FS_PATH_MAX)?;
+        let path = std::str::from_utf8(mem.ram(at, len)?).ok()?;
         self.note.push_str(&format!(" ({path})"));
-        nand::host_path(&self.nand, &path)
+        nand::host_path(&self.nand, path)
     }
 
     fn nand_mutation_path(&mut self, mem: &mut Mem, address: u32) -> Option<PathBuf> {
@@ -1175,9 +1190,11 @@ impl Ios {
             return FS_EINVAL;
         };
         let path = &path[..nul];
-        let name = String::from_utf8_lossy(path);
+        let Ok(name) = std::str::from_utf8(path) else {
+            return FS_EINVAL;
+        };
         self.note = format!(" ({name})");
-        let Some(host) = nand::host_path(&self.nand, &name) else {
+        let Some(host) = nand::host_path(&self.nand, name) else {
             return FS_EINVAL;
         };
         if !set {
@@ -2515,6 +2532,10 @@ impl Ios {
 }
 
 fn write_reply(mem: &mut Mem, req: u32, result: i32) {
+    // Deferred requests can also come from a restored device snapshot.
+    if mem.ram(req, 12).is_none() {
+        return;
+    }
     let cmd = rd32(mem, req);
     wr32(mem, req + 4, result as u32);
     wr32(mem, req + 8, cmd);

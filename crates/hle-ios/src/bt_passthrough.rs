@@ -252,7 +252,8 @@ impl Passthrough {
             }
             OP_WRITE_STORED_LINK_KEY => {
                 let n = p.first().map_or(0, |&n| usize::from(n).min((p.len() - 1) / 22));
-                for entry in p.get(1..).unwrap_or(&[]).chunks_exact(22).take(n) {
+                let entries = p.get(1..).unwrap_or_default().as_chunks::<22>().0;
+                for entry in entries.iter().take(n) {
                     self.link_keys.insert(entry[..6].try_into().unwrap(), entry[6..].try_into().unwrap());
                 }
                 self.keys_changed |= n != 0;
@@ -549,7 +550,7 @@ impl Adapter for FakeAdapter {
         e.extend(ret);
         // Two events in one transfer at times, as adapters do.
         match self.events.back_mut() {
-            Some(last) if self.commands.len() % 3 == 0 => last.extend(e),
+            Some(last) if self.commands.len().is_multiple_of(3) => last.extend(e),
             _ => self.events.push_back(e),
         }
     }
@@ -576,9 +577,11 @@ mod tests {
     use super::*;
     use std::sync::{Arc, Mutex};
 
+    type WireQueues = (Vec<Vec<u8>>, VecDeque<Vec<u8>>, VecDeque<Vec<u8>>);
+
     /// A stand-in adapter the test feeds and reads.
     #[derive(Clone, Default)]
-    struct Wire(Arc<Mutex<(Vec<Vec<u8>>, VecDeque<Vec<u8>>, VecDeque<Vec<u8>>)>>);
+    struct Wire(Arc<Mutex<WireQueues>>);
 
     impl Adapter for Wire {
         fn send_command(&mut self, p: &[u8]) {

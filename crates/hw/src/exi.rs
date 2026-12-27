@@ -35,8 +35,7 @@ pub struct Exi {
     /// A transfer was started and runs at the next `advance`.
     pending: [bool; 3],
     sram: [u8; 64],
-    /// The RTC at power-on (host clock, seconds since 2000); it then runs on
-    /// emulated time, so it is the same on every machine in a net session.
+    /// RTC at power-on, in seconds since 2000. Peers must agree on this value.
     rtc_at_boot: i64,
     rtc_bias: i64,
     /// Emulated time, in CPU cycles (set by `Hw::advance`).
@@ -133,13 +132,17 @@ impl Exi {
         self.ch.iter().any(|c| (c.csr & CSR_EXIINT != 0 && c.csr & 1 != 0) || (c.csr & CSR_TCINT != 0 && c.csr & 4 != 0) || (c.csr & CSR_EXTINT != 0 && c.csr & 0x400 != 0))
     }
 
+    pub(super) fn set_boot_rtc(&mut self, seconds: u32) {
+        self.rtc_at_boot = i64::from(seconds);
+    }
+
     /// Seconds since 2000 by the clock before the game's bias.
     fn clock(&self) -> i64 {
-        self.rtc_at_boot + (self.now / CPU_HZ) as i64
+        self.rtc_at_boot.wrapping_add((self.now / CPU_HZ) as i64)
     }
 
     fn rtc(&self) -> [u8; 4] {
-        ((self.clock() + self.rtc_bias) as u32).to_be_bytes()
+        (self.clock().wrapping_add(self.rtc_bias) as u32).to_be_bytes()
     }
 
     /// Bytes read from the IPL chip at the current cursor.
@@ -150,7 +153,7 @@ impl Exi {
                 Region::Sram => self.sram[self.cursor & 63],
                 _ => 0,
             };
-            self.cursor += 1;
+            self.cursor = self.cursor.wrapping_add(1);
         }
     }
 
@@ -161,11 +164,11 @@ impl Exi {
                 Region::Rtc => {
                     let mut r = self.rtc();
                     r[self.cursor & 3] = b;
-                    self.rtc_bias = i64::from(u32::from_be_bytes(r)) - self.clock();
+                    self.rtc_bias = i64::from(u32::from_be_bytes(r)).wrapping_sub(self.clock());
                 }
                 _ => {}
             }
-            self.cursor += 1;
+            self.cursor = self.cursor.wrapping_add(1);
         }
     }
 
@@ -211,13 +214,12 @@ impl Exi {
             } else if ipl {
                 let len = c.len as usize;
                 if rw == 0 {
-                    let mut buf = vec![0u8; len];
-                    self.ipl_read(&mut buf);
-                    if let Some(d) = mem.ram_mut(c.mar, len) {
-                        d.copy_from_slice(&buf);
+                    // Reject invalid DMA before consuming the device cursor.
+                    if let Some(dst) = mem.ram_mut(c.mar, len) {
+                        self.ipl_read(dst);
                     }
-                } else if let Some(src) = mem.ram(c.mar, len).map(<[u8]>::to_vec) {
-                    self.ipl_write(&src);
+                } else if let Some(src) = mem.ram(c.mar, len) {
+                    self.ipl_write(src);
                 }
             }
             self.ch[n].cr &= !1;

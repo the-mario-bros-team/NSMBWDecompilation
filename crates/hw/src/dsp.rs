@@ -726,6 +726,234 @@ impl Dsp {
     }
 }
 
+/// The statistics (`from_cpu`, `command_lists`, `ai_blocks`, the mixer's
+/// counters) and completed host audio output are left out.
+impl guest_mem::snap::Snapshot for Dsp {
+    fn snap(&mut self, s: &mut guest_mem::snap::Snap) {
+        // DSPA stores sampled bytes from a live AI descriptor. DSP9 records
+        // the pending SDK bootstrap. DSP8 stores a latched ARAM DMA. DSP7
+        // records consumed mail. DSP6 records active 32 kHz AISCNT. DSP5
+        // preserves AI DMA before its first hardware slice.
+        let stream_clock = AI_STREAM_PLAY | AI_STREAM_48K;
+        let mut tag = if self.ai_burst_at != 0 {
+            *b"DSPA"
+        } else if self.init_code_until.is_some() {
+            *b"DSP9"
+        } else if self.aram_dma.is_some() {
+            *b"DSP8"
+        } else if self.consumed_mail != 0 {
+            *b"DSP7"
+        } else if self.aicr & stream_clock == AI_STREAM_PLAY {
+            *b"DSP6"
+        } else if self.ai_next == 0 && self.ai_dma_enabled() {
+            *b"DSP5"
+        } else {
+            *b"DSP4"
+        };
+        // Prefixes record a halted task (DSPB), a fresh upload in flight
+        // (DSPC), an accepted continuation (DSPD), a stopped DMA count
+        // (DSPE), or nonzero AX mix planes (DSPF).
+        let save_working_mix = !s.loading() && self.ax.has_working_mix();
+        if !s.loading() {
+            if self.csr & CSR_HALT != 0 && !self.rom_start_pending {
+                s.tag(b"DSPB");
+            }
+            if self.fresh_task_upload {
+                s.tag(b"DSPC");
+            }
+            if self.task_continued {
+                s.tag(b"DSPD");
+            }
+            if self.ai_stopped_blocks_left != 0 {
+                s.tag(b"DSPE");
+                guest_mem::snap!(s; self.ai_stopped_blocks_left);
+            }
+            if save_working_mix {
+                s.tag(b"DSPF");
+            }
+        }
+        s.bytes(&mut tag);
+        let paused = &tag == b"DSPB";
+        if paused {
+            s.bytes(&mut tag);
+        }
+        let fresh_task_upload = &tag == b"DSPC";
+        if fresh_task_upload {
+            s.bytes(&mut tag);
+        }
+        let task_continued = &tag == b"DSPD";
+        if task_continued {
+            s.bytes(&mut tag);
+        }
+        let stopped_dma = &tag == b"DSPE";
+        if stopped_dma {
+            guest_mem::snap!(s; self.ai_stopped_blocks_left);
+            s.bytes(&mut tag);
+        } else if s.loading() {
+            self.ai_stopped_blocks_left = 0;
+        }
+        let has_working_mix = save_working_mix || &tag == b"DSPF";
+        if s.loading() && has_working_mix {
+            s.bytes(&mut tag);
+        }
+        if !matches!(
+            &tag,
+            b"DSP "
+                | b"DSP2"
+                | b"DSP3"
+                | b"DSP4"
+                | b"DSP5"
+                | b"DSP6"
+                | b"DSP7"
+                | b"DSP8"
+                | b"DSP9"
+                | b"DSPA"
+        ) {
+            s.fail();
+            return;
+        }
+        let mut dma_pending = self.aram_dma.is_some();
+        guest_mem::snap!(s; self.regs, self.csr, self.to_cpu, self.now, self.upload_left, self.cmdlist_next, self.frame_pending, dma_pending, self.ai_next, self.ai_block, self.ax.last_main_volume, self.ax.last_aux_volume, self.aicr, self.ai_regs, self.scnt_base, self.scnt_since);
+        if s.loading() {
+            self.fresh_task_upload = fresh_task_upload;
+            self.task_continued = task_continued;
+            if stopped_dma
+                && (self.ai_dma_enabled()
+                    || self.ai_next != 0
+                    || self.ai_stopped_blocks_left >= AI_DMA_MAX_COUNT)
+            {
+                s.fail();
+            }
+            if fresh_task_upload && !(1..=TASK_UPLOAD_WORDS).contains(&self.upload_left) {
+                s.fail();
+            }
+            if task_continued && (self.upload_left != 0 || self.cmdlist_next) {
+                s.fail();
+            }
+            let halted = self.csr & CSR_HALT != 0;
+            if paused && !halted {
+                s.fail();
+            }
+            // Older states inferred a pending boot whenever the DSP was halted.
+            self.rom_start_pending = halted && !paused;
+        }
+        if &tag != b"DSP " {
+            guest_mem::snap!(s; self.ai_block_rate);
+            if !matches!(self.ai_block_rate, 32_000 | 48_000) {
+                s.fail();
+                self.ai_block_rate = self.configured_dma_rate();
+            }
+        } else {
+            // A legacy state only knows the rate in the control register.
+            self.ai_block_rate = self.configured_dma_rate();
+        }
+        if matches!(
+            &tag,
+            b"DSP3" | b"DSP4" | b"DSP5" | b"DSP6" | b"DSP7" | b"DSP8" | b"DSP9" | b"DSPA"
+        ) {
+            guest_mem::snap!(s; self.ax.compressor_release);
+            if self.ax.compressor_release > MAX_COMPRESSOR_RELEASE {
+                s.fail();
+                self.ax.compressor_release = 0;
+            }
+        } else {
+            self.ax.compressor_release = 0;
+        }
+        if matches!(
+            &tag,
+            b"DSP4" | b"DSP5" | b"DSP6" | b"DSP7" | b"DSP8" | b"DSP9" | b"DSPA"
+        ) {
+            guest_mem::snap!(s; self.cmdlist_words, self.frame_words);
+        } else {
+            // Older checkpoints have addresses and handshake state but no counts.
+            self.cmdlist_words = None;
+            self.frame_words = None;
+        }
+        if matches!(&tag, b"DSP7" | b"DSP8" | b"DSP9" | b"DSPA") {
+            guest_mem::snap!(s; self.consumed_mail);
+            if self.consumed_mail >> 31 != 0 {
+                s.fail();
+                self.consumed_mail = 0;
+            }
+        } else {
+            self.consumed_mail = 0;
+        }
+        if matches!(&tag, b"DSP8" | b"DSP9" | b"DSPA") {
+            guest_mem::snap!(s; self.aram_dma);
+        } else if s.loading() {
+            // Legacy DMA used the live descriptor at the next hardware poll.
+            self.aram_dma = dma_pending.then(|| AramDma {
+                deadline: self.now,
+                ..self.aram_dma_descriptor()
+            });
+        }
+        if &tag == b"DSP9" {
+            let mut end = self.init_code_until.unwrap_or(0);
+            guest_mem::snap!(s; end);
+            self.init_code_until = Some(end);
+        } else if &tag == b"DSPA" {
+            guest_mem::snap!(s; self.init_code_until);
+        } else if s.loading() {
+            self.init_code_until = None;
+        }
+        if &tag == b"DSPA" {
+            let len = s.len(self.ai_captured.len(), AI_DMA_MAX_BYTES);
+            if s.loading() {
+                self.ai_captured.resize(len, 0);
+            }
+            s.bytes(&mut self.ai_captured);
+        } else if s.loading() {
+            self.ai_captured.clear();
+        }
+        self.ax.snap_working_mix(s, has_working_mix);
+        if s.loading() {
+            if !matches!(
+                &tag,
+                b"DSP5" | b"DSP6" | b"DSP7" | b"DSP8" | b"DSP9" | b"DSPA"
+            ) && self.ai_next == 0
+                && self.ai_dma_enabled()
+            {
+                self.latch_ai_dma();
+            }
+            if !matches!(&tag, b"DSP6" | b"DSP7" | b"DSP8" | b"DSP9" | b"DSPA")
+                && self.aicr & stream_clock == AI_STREAM_PLAY
+            {
+                // Older checkpoints accumulated running counts at 48 kHz.
+                let completed = self.streaming_samples_since(self.now, 48_000);
+                self.scnt_base = self.scnt_base.wrapping_add(completed as u32);
+                self.scnt_since = self.now;
+            }
+            self.ai_burst_at = 0;
+            // A legacy active descriptor finishes with its original whole-block read.
+            if &tag == b"DSPA" {
+                let bytes = self.ai_block.1 as usize;
+                if !self.ai_dma_enabled()
+                    || self.ai_next == 0
+                    || bytes > AI_DMA_MAX_BYTES
+                    || !bytes.is_multiple_of(AI_DMA_BURST)
+                    || !self.ai_captured.len().is_multiple_of(AI_DMA_BURST)
+                    || self.ai_captured.len() > self.ai_bytes_due()
+                    || self.ai_captured.len() >= bytes
+                {
+                    s.fail();
+                } else {
+                    let remaining = (bytes - self.ai_captured.len()) / AI_DMA_BURST;
+                    self.ai_burst_at = self
+                        .ai_next
+                        .saturating_sub((remaining - 1) as u64 * self.ai_burst_cycles());
+                }
+            }
+            self.audio.clear();
+            self.audio_ticks = 0;
+            self.audio_rate = if self.ai_next == 0 {
+                self.configured_dma_rate()
+            } else {
+                self.ai_block_rate
+            };
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1430,233 +1658,5 @@ mod tests {
             restored.read16(0x0A) & (CSR_ARAM_BUSY | CSR_ARINT),
             CSR_ARINT
         );
-    }
-}
-
-/// The statistics (`from_cpu`, `command_lists`, `ai_blocks`, the mixer's
-/// counters) and completed host audio output are left out.
-impl guest_mem::snap::Snapshot for Dsp {
-    fn snap(&mut self, s: &mut guest_mem::snap::Snap) {
-        // DSPA stores sampled bytes from a live AI descriptor. DSP9 records
-        // the pending SDK bootstrap. DSP8 stores a latched ARAM DMA. DSP7
-        // records consumed mail. DSP6 records active 32 kHz AISCNT. DSP5
-        // preserves AI DMA before its first hardware slice.
-        let stream_clock = AI_STREAM_PLAY | AI_STREAM_48K;
-        let mut tag = if self.ai_burst_at != 0 {
-            *b"DSPA"
-        } else if self.init_code_until.is_some() {
-            *b"DSP9"
-        } else if self.aram_dma.is_some() {
-            *b"DSP8"
-        } else if self.consumed_mail != 0 {
-            *b"DSP7"
-        } else if self.aicr & stream_clock == AI_STREAM_PLAY {
-            *b"DSP6"
-        } else if self.ai_next == 0 && self.ai_dma_enabled() {
-            *b"DSP5"
-        } else {
-            *b"DSP4"
-        };
-        // Prefixes record a halted task (DSPB), a fresh upload in flight
-        // (DSPC), an accepted continuation (DSPD), a stopped DMA count
-        // (DSPE), or nonzero AX mix planes (DSPF).
-        let save_working_mix = !s.loading() && self.ax.has_working_mix();
-        if !s.loading() {
-            if self.csr & CSR_HALT != 0 && !self.rom_start_pending {
-                s.tag(b"DSPB");
-            }
-            if self.fresh_task_upload {
-                s.tag(b"DSPC");
-            }
-            if self.task_continued {
-                s.tag(b"DSPD");
-            }
-            if self.ai_stopped_blocks_left != 0 {
-                s.tag(b"DSPE");
-                guest_mem::snap!(s; self.ai_stopped_blocks_left);
-            }
-            if save_working_mix {
-                s.tag(b"DSPF");
-            }
-        }
-        s.bytes(&mut tag);
-        let paused = &tag == b"DSPB";
-        if paused {
-            s.bytes(&mut tag);
-        }
-        let fresh_task_upload = &tag == b"DSPC";
-        if fresh_task_upload {
-            s.bytes(&mut tag);
-        }
-        let task_continued = &tag == b"DSPD";
-        if task_continued {
-            s.bytes(&mut tag);
-        }
-        let stopped_dma = &tag == b"DSPE";
-        if stopped_dma {
-            guest_mem::snap!(s; self.ai_stopped_blocks_left);
-            s.bytes(&mut tag);
-        } else if s.loading() {
-            self.ai_stopped_blocks_left = 0;
-        }
-        let has_working_mix = save_working_mix || &tag == b"DSPF";
-        if s.loading() && has_working_mix {
-            s.bytes(&mut tag);
-        }
-        if !matches!(
-            &tag,
-            b"DSP "
-                | b"DSP2"
-                | b"DSP3"
-                | b"DSP4"
-                | b"DSP5"
-                | b"DSP6"
-                | b"DSP7"
-                | b"DSP8"
-                | b"DSP9"
-                | b"DSPA"
-        ) {
-            s.fail();
-            return;
-        }
-        let mut dma_pending = self.aram_dma.is_some();
-        guest_mem::snap!(s; self.regs, self.csr, self.to_cpu, self.now, self.upload_left, self.cmdlist_next, self.frame_pending, dma_pending, self.ai_next, self.ai_block, self.ax.last_main_volume, self.ax.last_aux_volume, self.aicr, self.ai_regs, self.scnt_base, self.scnt_since);
-        if s.loading() {
-            self.fresh_task_upload = fresh_task_upload;
-            self.task_continued = task_continued;
-            if stopped_dma
-                && (self.ai_dma_enabled()
-                    || self.ai_next != 0
-                    || self.ai_stopped_blocks_left >= AI_DMA_MAX_COUNT)
-            {
-                s.fail();
-            }
-            if fresh_task_upload && !(1..=TASK_UPLOAD_WORDS).contains(&self.upload_left) {
-                s.fail();
-            }
-            if task_continued && (self.upload_left != 0 || self.cmdlist_next) {
-                s.fail();
-            }
-            let halted = self.csr & CSR_HALT != 0;
-            if paused && !halted {
-                s.fail();
-            }
-            // Older states inferred a pending boot whenever the DSP was halted.
-            self.rom_start_pending = halted && !paused;
-        }
-        if &tag != b"DSP " {
-            guest_mem::snap!(s; self.ai_block_rate);
-            if !matches!(self.ai_block_rate, 32_000 | 48_000) {
-                s.fail();
-                self.ai_block_rate = self.configured_dma_rate();
-            }
-        } else {
-            // A legacy state only knows the rate in the control register.
-            self.ai_block_rate = self.configured_dma_rate();
-        }
-        if matches!(
-            &tag,
-            b"DSP3" | b"DSP4" | b"DSP5" | b"DSP6" | b"DSP7" | b"DSP8" | b"DSP9" | b"DSPA"
-        ) {
-            guest_mem::snap!(s; self.ax.compressor_release);
-            if self.ax.compressor_release > MAX_COMPRESSOR_RELEASE {
-                s.fail();
-                self.ax.compressor_release = 0;
-            }
-        } else {
-            self.ax.compressor_release = 0;
-        }
-        if matches!(
-            &tag,
-            b"DSP4" | b"DSP5" | b"DSP6" | b"DSP7" | b"DSP8" | b"DSP9" | b"DSPA"
-        ) {
-            guest_mem::snap!(s; self.cmdlist_words, self.frame_words);
-        } else {
-            // Older checkpoints have addresses and handshake state but no counts.
-            self.cmdlist_words = None;
-            self.frame_words = None;
-        }
-        if matches!(&tag, b"DSP7" | b"DSP8" | b"DSP9" | b"DSPA") {
-            guest_mem::snap!(s; self.consumed_mail);
-            if self.consumed_mail >> 31 != 0 {
-                s.fail();
-                self.consumed_mail = 0;
-            }
-        } else {
-            self.consumed_mail = 0;
-        }
-        if matches!(&tag, b"DSP8" | b"DSP9" | b"DSPA") {
-            guest_mem::snap!(s; self.aram_dma);
-        } else if s.loading() {
-            // Legacy DMA used the live descriptor at the next hardware poll.
-            self.aram_dma = dma_pending.then(|| AramDma {
-                deadline: self.now,
-                ..self.aram_dma_descriptor()
-            });
-        }
-        if &tag == b"DSP9" {
-            let mut end = self.init_code_until.unwrap_or(0);
-            guest_mem::snap!(s; end);
-            self.init_code_until = Some(end);
-        } else if &tag == b"DSPA" {
-            guest_mem::snap!(s; self.init_code_until);
-        } else if s.loading() {
-            self.init_code_until = None;
-        }
-        if &tag == b"DSPA" {
-            let len = s.len(self.ai_captured.len(), AI_DMA_MAX_BYTES);
-            if s.loading() {
-                self.ai_captured.resize(len, 0);
-            }
-            s.bytes(&mut self.ai_captured);
-        } else if s.loading() {
-            self.ai_captured.clear();
-        }
-        self.ax.snap_working_mix(s, has_working_mix);
-        if s.loading() {
-            if !matches!(
-                &tag,
-                b"DSP5" | b"DSP6" | b"DSP7" | b"DSP8" | b"DSP9" | b"DSPA"
-            ) && self.ai_next == 0
-                && self.ai_dma_enabled()
-            {
-                self.latch_ai_dma();
-            }
-            if !matches!(&tag, b"DSP6" | b"DSP7" | b"DSP8" | b"DSP9" | b"DSPA")
-                && self.aicr & stream_clock == AI_STREAM_PLAY
-            {
-                // Older checkpoints accumulated running counts at 48 kHz.
-                let completed = self.streaming_samples_since(self.now, 48_000);
-                self.scnt_base = self.scnt_base.wrapping_add(completed as u32);
-                self.scnt_since = self.now;
-            }
-            self.ai_burst_at = 0;
-            // A legacy active descriptor finishes with its original whole-block read.
-            if &tag == b"DSPA" {
-                let bytes = self.ai_block.1 as usize;
-                if !self.ai_dma_enabled()
-                    || self.ai_next == 0
-                    || bytes > AI_DMA_MAX_BYTES
-                    || !bytes.is_multiple_of(AI_DMA_BURST)
-                    || !self.ai_captured.len().is_multiple_of(AI_DMA_BURST)
-                    || self.ai_captured.len() > self.ai_bytes_due()
-                    || self.ai_captured.len() >= bytes
-                {
-                    s.fail();
-                } else {
-                    let remaining = (bytes - self.ai_captured.len()) / AI_DMA_BURST;
-                    self.ai_burst_at = self
-                        .ai_next
-                        .saturating_sub((remaining - 1) as u64 * self.ai_burst_cycles());
-                }
-            }
-            self.audio.clear();
-            self.audio_ticks = 0;
-            self.audio_rate = if self.ai_next == 0 {
-                self.configured_dma_rate()
-            } else {
-                self.ai_block_rate
-            };
-        }
     }
 }

@@ -756,6 +756,50 @@ impl Bt {
     }
 }
 
+use guest_mem::snap::{Snap, Snapshot};
+
+impl Snapshot for Channel {
+    fn snap(&mut self, s: &mut Snap) {
+        guest_mem::snap!(s; self.remote, self.requested, self.open, self.ours_done, self.theirs_done);
+    }
+}
+
+impl Snapshot for Link {
+    fn snap(&mut self, s: &mut Snap) {
+        let (mut tag, mut since, mut wii_opens) = match *self {
+            Link::Off => (0u8, 0u64, false),
+            Link::Paging => (1, 0, false),
+            Link::Up { since, wii_opens } => (2, since, wii_opens),
+        };
+        guest_mem::snap!(s; tag, since, wii_opens);
+        *self = match tag {
+            1 => Link::Paging,
+            2 => Link::Up { since, wii_opens },
+            _ => Link::Off,
+        };
+    }
+}
+
+impl Default for Remote {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl Snapshot for Remote {
+    fn snap(&mut self, s: &mut Snap) {
+        guest_mem::snap!(s; self.hid, self.link, self.asleep, self.force_page, self.control, self.interrupt, self.next_report, self.rx);
+    }
+}
+
+/// The HCI command log (`commands`) is left out.
+impl Snapshot for Bt {
+    fn snap(&mut self, s: &mut Snap) {
+        s.tag(b"BT  ");
+        guest_mem::snap!(s; self.events, self.acl, self.intr_waiting, self.bulk_waiting, self.scan_enable, self.now, self.ident, self.remotes);
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -944,49 +988,5 @@ mod tests {
         assert!(!bt.has_real(0));
         bt.update(t + 2 * CPU_HZ / REPORTS_PER_SECOND);
         assert_eq!(&acls(&mut bt)[0][8..10], &[0xA1, 0x31], "its own data report");
-    }
-}
-
-use guest_mem::snap::{Snap, Snapshot};
-
-impl Snapshot for Channel {
-    fn snap(&mut self, s: &mut Snap) {
-        guest_mem::snap!(s; self.remote, self.requested, self.open, self.ours_done, self.theirs_done);
-    }
-}
-
-impl Snapshot for Link {
-    fn snap(&mut self, s: &mut Snap) {
-        let (mut tag, mut since, mut wii_opens) = match *self {
-            Link::Off => (0u8, 0u64, false),
-            Link::Paging => (1, 0, false),
-            Link::Up { since, wii_opens } => (2, since, wii_opens),
-        };
-        guest_mem::snap!(s; tag, since, wii_opens);
-        *self = match tag {
-            1 => Link::Paging,
-            2 => Link::Up { since, wii_opens },
-            _ => Link::Off,
-        };
-    }
-}
-
-impl Default for Remote {
-    fn default() -> Self {
-        Self::new()
-    }
-}
-
-impl Snapshot for Remote {
-    fn snap(&mut self, s: &mut Snap) {
-        guest_mem::snap!(s; self.hid, self.link, self.asleep, self.force_page, self.control, self.interrupt, self.next_report, self.rx);
-    }
-}
-
-/// The HCI command log (`commands`) is left out.
-impl Snapshot for Bt {
-    fn snap(&mut self, s: &mut Snap) {
-        s.tag(b"BT  ");
-        guest_mem::snap!(s; self.events, self.acl, self.intr_waiting, self.bulk_waiting, self.scan_enable, self.now, self.ident, self.remotes);
     }
 }
