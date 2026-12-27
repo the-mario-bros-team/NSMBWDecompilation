@@ -79,8 +79,9 @@ pub unsafe fn da_waki_parabom_execute_state_waki(this: usize) {
     }
 
     let old = waki.unk_3d4();
-    waki.set_unk_3d4(old - 1);
-    if old - 1 < 1 {
+    let remaining = old.wrapping_sub(1);
+    waki.set_unk_3d4(remaining);
+    if remaining <= 0 {
         let interface = waki.unk_394() as usize;
         abi_call2!(
             platform::read_u32(interface + 0x18) as usize,
@@ -90,8 +91,8 @@ pub unsafe fn da_waki_parabom_execute_state_waki(this: usize) {
     } else {
         let row = waki.unk_3e0();
         waki.set_unk_3d8(platform::read_i32((delays.as_ptr() as u32).wrapping_add(row << 2) as usize));
-        let back = (3 - old).wrapping_mul(4) as usize;
-        platform::write_f32(this + back + 0x3E4, x);
+        let back = 3u32.wrapping_sub(old as u32) << 2;
+        platform::write_f32((this as u32).wrapping_add(back).wrapping_add(0x3E4) as usize, x);
     }
 }
 

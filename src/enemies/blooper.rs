@@ -2075,17 +2075,14 @@ pub unsafe fn gesso_damp_y_speed_toward_target_80a61e60(actor: usize) {
     let body = DBaseActor::at(actor);
     let target = body.speed_target().y();
     let mut current = body.speed().y();
-    let step = body.gravity();
-    if target <= current {
-        if target < current {
-            current -= step;
-            if current < target {
-                current = target;
-            }
+    if current < target {
+        current += body.gravity();
+        if current > target {
+            current = target;
         }
-    } else {
-        current += step;
-        if target < current {
+    } else if current > target {
+        current -= body.gravity();
+        if current < target {
             current = target;
         }
     }

@@ -162,7 +162,8 @@ pub unsafe fn spawn_or_refresh_slot_child_806a8980(owner: usize, source: usize, 
         if existing == 0 {
             // observed: `r1 + 8`, filled by 0x806A8AA0 (three floats);
             // 0x80064610 keeps its address in `0x80429D98`.
-            let mut record = crate::platform::GuestLocal::at_frame_unwritten(8, [0u8; 40]);
+            let params = FBase::at(owner).params() & 1;
+            let mut record = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 3]);
             abi_call3!(
                 crate::platform::rel(0x806A_8AA0),
                 record.as_mut_ptr() as u32,
@@ -172,7 +173,7 @@ pub unsafe fn spawn_or_refresh_slot_child_806a8980(owner: usize, source: usize, 
             let spawned = abi_call5!(
                 0x8006_4610,
                 0x135,
-                FBase::at(owner).params() & 1,
+                params,
                 record.as_mut_ptr() as u32,
                 0,
                 0

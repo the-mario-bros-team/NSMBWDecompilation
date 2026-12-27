@@ -83,12 +83,15 @@ pub unsafe fn execute_state_no_disp_806da220(this: usize) {
 /// literal; `0x806D9FC0` is called by address for the reason given in
 /// [`execute_state_no_disp_806da220`].
 pub unsafe fn execute_state_hold_stop(this: usize) {
-    let quiet = (platform::read_u32(platform::read_u32(0x8042_A078) as usize + 4) & DaLiftScales::at(this).unk_35c()) == 0
-        && (platform::read_u32(platform::read_u32(0x8042_A078) as usize) & platform::read_u32(this + DActor::OFFSET_UNK_358)) == 0;
-    if crate::game::layouts::DaLiftScales::at(this as usize).unk_5b4() != 0 && quiet {
-        crate::platform::in_frame(crate::platform::rel(0x806D_9F70u32), || call_80162510_on_lift_scales_children_806d9f70(this));
-        vmethod1(this + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_D9E8));
-        return;
+    if DaLiftScales::at(this).unk_5b4() != 0 {
+        let flags = platform::read_u32(0x8042_A078) as usize;
+        let low = platform::read_u32(flags) & platform::read_u32(this + DActor::OFFSET_UNK_358);
+        let high = platform::read_u32(flags + 4) & DaLiftScales::at(this).unk_35c();
+        if low | high == 0 {
+            crate::platform::in_frame(crate::platform::rel(0x806D_9F70u32), || call_80162510_on_lift_scales_children_806d9f70(this));
+            vmethod1(this + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_D9E8));
+            return;
+        }
     }
 
     // unknown: 0x806D9FC0, see [`execute_state_no_disp_806da220`].

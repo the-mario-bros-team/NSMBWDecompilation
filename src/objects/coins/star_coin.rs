@@ -194,15 +194,16 @@ pub unsafe fn execute_state_wait_down_80b080b0(this: usize) {
     if call1(EN82_FN_80096F60, this as u32) != 0 {
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(EN82_DAT_80B31B7C))));
         let index = crate::game::layouts::DaEnStarCoin::at(this as usize).unk_694();
-        if (0..3).contains(&index) {
+        if index < 3 {
             let next = index + 1;
-            let table = [
+            let table = crate::platform::GuestLocal::at_frame(8, [
                 platform::read_u32(crate::platform::rel(EN82_DAT_80B31BC8)),
                 platform::read_u32(crate::platform::rel(EN82_DAT_80B31BCC)),
                 platform::read_u32(crate::platform::rel(EN82_DAT_80B31BD0)),
                 platform::read_u32(crate::platform::rel(EN82_DAT_80B31BD4)),
-            ];
-            let chosen = table[next as usize];
+            ]);
+            let address = (table.as_ptr() as u32).wrapping_add((next as u32) << 2);
+            let chosen = platform::read_u32(address as usize);
             crate::game::layouts::DaEnStarCoin::at(this as usize).set_unk_694(next);
             crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(f32::from_bits(chosen));
         }
