@@ -286,6 +286,15 @@ pub const EARLY_DEPTH: u32 = 1 << 17;
 /// Pipeline key bit: test and write raster depth before fragment shading.
 pub const FORCE_EARLY_DEPTH: u32 = 1 << 26;
 
+/// Pipeline key bit: blending replaces the EFB alpha with a constant.
+pub const REPLACE_ALPHA: u32 = 1 << 27;
+
+pub fn destination_alpha_key(r: &Raster, s: &[u32]) -> u32 {
+    let blending = r.blend & ((1 << 11) | 1) != 0;
+    let writes_alpha = r.blend & 0x10 != 0 && s[sh::PE_CONTROL] & 7 == 1;
+    if blending && writes_alpha && s[sh::CONST_ALPHA] & 0x100 != 0 { REPLACE_ALPHA } else { 0 }
+}
+
 /// Pipeline key bits selecting the fragment shader's depth behavior.
 pub fn depth_key(zmode: u32, s: &[u32]) -> u32 {
     if !rasterised_depth(s) {
@@ -381,20 +390,6 @@ pub fn blend_of(key: u32) -> (Blend, u32) {
         Blend::Off
     };
     (blend, mask)
-}
-
-/// A logic op done with blending, for a GPU without logic ops (Direct3D
-/// has them on integer formats only, and not on every GPU). Exact for clear
-/// and no-op (as src * a + dst * b); `None` for the rest, which are drawn as
-/// copy. New Super Mario Bros. Wii draws with none (none of its pipeline
-/// keys has a logic op).
-pub fn logic_as_blend(op: u32) -> Option<(BlendFactor, BlendFactor)> {
-    use BlendFactor as B;
-    match op {
-        0 => Some((B::Zero, B::Zero)), // clear
-        5 => Some((B::Zero, B::One)),  // no-op
-        _ => None,
-    }
 }
 
 /// A GX sampler key decoded (`gx::sh::SAMPLER` words).

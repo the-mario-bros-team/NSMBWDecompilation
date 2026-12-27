@@ -506,6 +506,17 @@ fn fs_one_early_blend(i: VOut) -> FOneEarly {
     return o;
 }
 
+fn gx_logic_color(color: vec4<f32>, dst: vec4<f32>, op: u32) -> vec4<f32> {
+    let s = vec4<u32>(round(clamp(color, vec4<f32>(0.0), vec4<f32>(1.0)) * 255.0));
+    let d = vec4<u32>(round(dst * 255.0));
+    let zero = vec4<u32>(0u);
+    let bits = select(zero, s & d, (op & 1u) != 0u)
+        | select(zero, s & ~d, (op & 2u) != 0u)
+        | select(zero, ~s & d, (op & 4u) != 0u)
+        | select(zero, ~s & ~d, (op & 8u) != 0u);
+    return vec4<f32>(bits & vec4<u32>(255u)) / 255.0;
+}
+
 fn shade(i: VOut) -> FOut {
     sidx = i.draw;
     var o: FOut;

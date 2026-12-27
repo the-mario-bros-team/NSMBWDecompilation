@@ -9,8 +9,8 @@
 //! - Logic ops need Direct3D 11.1 and, as in Direct3D 12, an integer
 //!   format: logic-op draws write integers through a UINT view of the EFB
 //!   where the device has logic ops on RGBA8 UINT
-//!   (`D3D11_FORMAT_SUPPORT2_OUTPUT_MERGER_LOGIC_OP`); otherwise
-//!   `render::logic_as_blend` (exact for clear and no-op, copy for the rest).
+//!   (`D3D11_FORMAT_SUPPORT2_OUTPUT_MERGER_LOGIC_OP`). The shader fallback
+//!   snapshots the destination color before each logic-op triangle.
 //! - One immediate context: renderers sharing a device (players' windows)
 //!   take turns, each holding it for a whole frame.
 //!
@@ -34,7 +34,7 @@ use windows::Win32::Graphics::Dxgi::Common::*;
 use windows::Win32::Graphics::Dxgi::*;
 
 use crate::common::{self, BlitParams, Shaders, UI_VERTEX_SIZE};
-use crate::shaders::PULL_REGISTER;
+use crate::shaders::{LOGIC_REGISTER, PULL_REGISTER};
 
 const FRAMES: usize = 2;
 const COLOR: DXGI_FORMAT = DXGI_FORMAT_R8G8B8A8_UNORM;
@@ -228,11 +228,12 @@ fn blend_desc(key: u32, logic_ops: bool) -> D3D11_BLEND_DESC1 {
             d.LogicOpEnable = true.into();
             d.LogicOp = D3D[op as usize & 15];
         }
-        Blend::Logic(op) => {
-            if let Some((src, dst)) = render::logic_as_blend(op) {
-                add(d3d_blend(src), d3d_blend(dst), D3D11_BLEND_OP_ADD);
-            }
-        }
+        Blend::Logic(_) => {}
+    }
+    if key & render::REPLACE_ALPHA != 0 {
+        d.SrcBlendAlpha = D3D11_BLEND_ONE;
+        d.DestBlendAlpha = D3D11_BLEND_ZERO;
+        d.BlendOpAlpha = D3D11_BLEND_OP_ADD;
     }
     let mut desc = D3D11_BLEND_DESC1::default();
     desc.RenderTarget[0] = d;
@@ -248,7 +249,7 @@ fn rect(x: u32, y: u32, w: u32, h: u32) -> RECT {
 }
 
 impl Gpu {
-    fn create(pipeline_cache: Option<&std::path::Path>) -> Res<Arc<Gpu>> {
+    fn create(pipeline_cache: Option<&std::path::Path>, shader_logic: bool) -> Res<Arc<Gpu>> {
         unsafe {
             let factory: IDXGIFactory2 = CreateDXGIFactory1()?;
             let levels = [D3D_FEATURE_LEVEL_11_1, D3D_FEATURE_LEVEL_11_0];
@@ -299,9 +300,9 @@ impl Gpu {
             let mut fs = D3D11_FEATURE_DATA_FORMAT_SUPPORT2 { InFormat: DXGI_FORMAT_R8G8B8A8_UINT, OutFormatSupport2: 0 };
             let format_logic = device.CheckFeatureSupport(D3D11_FEATURE_FORMAT_SUPPORT2, (&mut fs as *mut D3D11_FEATURE_DATA_FORMAT_SUPPORT2).cast(), std::mem::size_of_val(&fs) as u32).is_ok() && fs.OutFormatSupport2 & D3D11_FORMAT_SUPPORT2_OUTPUT_MERGER_LOGIC_OP.0 as u32 != 0;
             let device1: Option<ID3D11Device1> = device.cast().ok();
-            let logic_ops = has_options && options.OutputMergerLogicOp.as_bool() && format_logic && device1.is_some();
+            let logic_ops = !shader_logic && has_options && options.OutputMergerLogicOp.as_bool() && format_logic && device1.is_some();
 
-            let s: Shaders = common::compile_all(Api::D3d11, common::shader_dir(pipeline_cache).as_deref())?;
+            let s: Shaders = common::compile_all(Api::D3d11, common::shader_dir(pipeline_cache).as_deref(), logic_ops)?;
             let vs = |code: &[u8]| -> Res<ID3D11VertexShader> {
                 let mut v = None;
                 device.CreateVertexShader(code, None, Some(&mut v))?;
@@ -429,6 +430,7 @@ pub struct Renderer {
     rasters: HashMap<u32, ID3D11RasterizerState>,
     samplers: HashMap<u32, ID3D11SamplerState>,
     efb_color: Image,
+    logic_snapshot: Option<Image>,
     efb_depth: (ID3D11Texture2D, ID3D11DepthStencilView, ID3D11ShaderResourceView),
     efb_size: (u32, u32),
     native: Image,
@@ -625,12 +627,17 @@ fn set_constants<T: Copy>(ctx: &ID3D11DeviceContext, buf: &ID3D11Buffer, v: &T) 
 impl Renderer {
     pub fn new(display: RawDisplayHandle, window: RawWindowHandle, opts: Options) -> Res<Self> {
         let _ = display;
-        let gpu = Gpu::create(opts.pipeline_cache.as_deref())?;
+        let gpu = Gpu::create(opts.pipeline_cache.as_deref(), false)?;
         Self::create(gpu, Some(window), opts)
     }
 
     pub fn headless(opts: Options) -> Res<Self> {
-        let gpu = Gpu::create(opts.pipeline_cache.as_deref())?;
+        let gpu = Gpu::create(opts.pipeline_cache.as_deref(), false)?;
+        Self::create(gpu, None, opts)
+    }
+
+    pub fn headless_with_shader_logic(opts: Options) -> Res<Self> {
+        let gpu = Gpu::create(opts.pipeline_cache.as_deref(), true)?;
         Self::create(gpu, None, opts)
     }
 
@@ -670,6 +677,7 @@ impl Renderer {
             rasters: HashMap::new(),
             samplers: HashMap::new(),
             efb_color,
+            logic_snapshot: None,
             efb_depth,
             efb_size: (ew, eh),
             native,
@@ -747,6 +755,7 @@ impl Renderer {
     fn remake_efb(&mut self) -> Res<()> {
         let (ew, eh) = (at_scale(EFB_W, self.sx()), at_scale(EFB_H, self.sy()));
         (self.efb_color, self.efb_depth) = Self::create_efb(&self.device, ew, eh)?;
+        self.logic_snapshot = None;
         self.efb_size = (ew, eh);
         self.efb_ready = false;
         self.efb_stale = false;
@@ -784,7 +793,7 @@ impl Renderer {
     }
 
     fn blend_state(&mut self, key: u32) -> Res<ID3D11BlendState> {
-        let key = key & 0x1_FFFF;
+        let key = key & (0x1_FFFF | render::REPLACE_ALPHA);
         if let Some(b) = self.blends.get(&key) {
             return Ok(b.clone());
         }
@@ -1334,6 +1343,28 @@ impl Renderer {
         Ok(())
     }
 
+    fn draw_shader_logic(&mut self, ctx: &ID3D11DeviceContext, draw: gx::Draw, rect: RECT) -> Res<()> {
+        if self.logic_snapshot.is_none() {
+            let (w, h) = self.efb_size;
+            self.logic_snapshot = Some(create_texture(&self.device, w, h, 1, COLOR, false, None)?);
+        }
+        let snapshot = self.logic_snapshot.as_ref().unwrap();
+        let region = D3D11_BOX { left: rect.left as u32, top: rect.top as u32, front: 0, right: rect.right as u32, bottom: rect.bottom as u32, back: 1 };
+        let rtv = std::slice::from_ref(&self.efb_color.rtv);
+        let srv = std::slice::from_ref(&snapshot.srv);
+        unsafe {
+            for first in (0..draw.count).step_by(3) {
+                ctx.OMSetRenderTargets(None, None);
+                ctx.CopySubresourceRegion(&snapshot.tex, 0, region.left, region.top, 0, &self.efb_color.tex, 0, Some(&region));
+                ctx.OMSetRenderTargets(Some(rtv), &self.efb_depth.1);
+                ctx.PSSetShaderResources(LOGIC_REGISTER, Some(srv));
+                ctx.DrawIndexedInstanced(3.min(draw.count - first), 1, draw.first + first, 0, draw.shading);
+                ctx.PSSetShaderResources(LOGIC_REGISTER, Some(&[None]));
+            }
+        }
+        Ok(())
+    }
+
     fn record_efb(&mut self, ctx: &ID3D11DeviceContext, f: usize, vb: &ID3D11Buffer, moves: Option<&[ID3D11ShaderResourceView; 3]>, out: &Output, fresh: bool) -> Res<()> {
         let has_pulled = !out.pull_draws.is_empty();
         if has_pulled {
@@ -1384,7 +1415,8 @@ impl Renderer {
                         bound_smp = [u32::MAX - 1; 8];
                     }
                     let Some(s) = out.shadings.get(d.shading as usize) else { continue };
-                    let key = blend_key(&d.raster) | depth_key(d.raster.zmode, &s.0);
+                    let key = blend_key(&d.raster) | depth_key(d.raster.zmode, &s.0) | render::destination_alpha_key(&d.raster, &s.0);
+                    let logic = matches!(render::blend_of(key).0, Blend::Logic(_));
                     let scissor = self.scaled(d.scissor);
                     let state = (key, d.raster.cull, d.raster.zmode, scissor);
                     let prev = last.unwrap_or((u32::MAX, u32::MAX, u32::MAX, RECT::default()));
@@ -1399,8 +1431,8 @@ impl Renderer {
                         if prev.0 != key || last.is_none() {
                             let b = self.blend_state(key)?;
                             ctx.OMSetBlendState(&b, None, u32::MAX);
-                            let uint = self.gpu.logic_ops && matches!(render::blend_of(key).0, Blend::Logic(_));
-                            let ps = match (uint, key & FORCE_EARLY_DEPTH != 0) {
+                            let uint = self.gpu.logic_ops && logic;
+                            let ps = match (logic, key & FORCE_EARLY_DEPTH != 0) {
                                 (true, true) => &self.gpu.uber_fs_logic_forced,
                                 (true, false) => &self.gpu.uber_fs_logic,
                                 (false, true) => &self.gpu.uber_fs_forced,
@@ -1442,7 +1474,11 @@ impl Renderer {
                             bound_smp[m] = key;
                         }
                     }
-                    unsafe { ctx.DrawIndexedInstanced(d.count, 1, d.first, 0, d.shading) };
+                    if logic && !self.gpu.logic_ops {
+                        self.draw_shader_logic(ctx, d, scissor)?;
+                    } else {
+                        unsafe { ctx.DrawIndexedInstanced(d.count, 1, d.first, 0, d.shading) };
+                    }
                     draws += 1;
                 }
                 Cmd::Clear(c) => {

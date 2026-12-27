@@ -163,7 +163,7 @@ pub fn shader_dir(pipeline_cache: Option<&Path>) -> Option<PathBuf> {
     pipeline_cache.map(|p| p.parent().unwrap_or(Path::new(".")).join("d3d-shaders"))
 }
 
-pub fn compile_all(api: Api, dir: Option<&Path>) -> Res<Shaders> {
+pub fn compile_all(api: Api, dir: Option<&Path>, logic_ops: bool) -> Res<Shaders> {
     let (vs, ps) = if api == Api::D3d12 { ("vs_5_1", "ps_5_1") } else { ("vs_5_0", "ps_5_0") };
     let started = std::time::Instant::now();
     let uber = shaders::hlsl(&shaders::ubershader_wgsl(api)?, api, shaders::Kind::Uber)?;
@@ -174,6 +174,11 @@ pub fn compile_all(api: Api, dir: Option<&Path>) -> Res<Shaders> {
     let attr_loop = uber[steps..].find("while(true) {").ok_or("HLSL: no pulled vertex attribute loop")?;
     let mut pulled = uber.clone();
     pulled.insert_str(steps + attr_loop, "[loop] ");
+    let (logic, logic_raster, raster_output) = if logic_ops {
+        ("fs_logic", "fs_logic_raster", "FOutLogicRaster")
+    } else {
+        ("fs_shader_logic", "fs_shader_logic_raster", "FOneEarly")
+    };
     let s = Shaders {
         uber: shaders::Ubershader {
             vs: compile(&uber, "vs", vs, dir)?,
@@ -181,8 +186,8 @@ pub fn compile_all(api: Api, dir: Option<&Path>) -> Res<Shaders> {
             fs: compile(&uber, "fs", ps, dir)?,
             fs_early: compile(&uber, "fs_early", ps, dir)?,
             fs_forced: compile(&shaders::force_early_depth(&uber, "FOutEarly", "fs_early")?, "fs_early", ps, dir)?,
-            fs_logic: compile(&uber, "fs_logic", ps, dir)?,
-            fs_logic_forced: compile(&shaders::force_early_depth(&uber, "FOutLogicRaster", "fs_logic_raster")?, "fs_logic_raster", ps, dir)?,
+            fs_logic: compile(&uber, logic, ps, dir)?,
+            fs_logic_forced: compile(&shaders::force_early_depth(&uber, raster_output, logic_raster)?, logic_raster, ps, dir)?,
         },
         copy_vs: compile(&copy, "vs", vs, dir)?,
         copy_fs: compile(&copy, "fs", ps, dir)?,
@@ -245,8 +250,10 @@ mod tests {
     #[test]
     fn shaders_compile() {
         for api in [render::Api::D3d12, render::Api::D3d11] {
-            if let Err(e) = super::compile_all(api, None) {
-                panic!("{api:?}: {e}");
+            for logic_ops in [true, false] {
+                if let Err(e) = super::compile_all(api, None, logic_ops) {
+                    panic!("{api:?} native logic={logic_ops}: {e}");
+                }
             }
         }
     }

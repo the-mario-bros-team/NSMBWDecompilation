@@ -65,6 +65,26 @@ fn fs_logic_raster(i: VOut) -> FOutLogicRaster {
 }
 ";
 
+const FS_SHADER_LOGIC: &str = r#"
+@group(3) @binding(0) var logic_snapshot: texture_2d<f32>;
+
+fn shader_logic_color(i: VOut, color: vec4<f32>) -> vec4<f32> {
+    let dst = textureLoad(logic_snapshot, vec2<i32>(i.pos.xy), 0);
+    return gx_logic_color(color, dst, word(LOGIC_BLEND) >> 12u);
+}
+
+@fragment
+fn fs_shader_logic(i: VOut) -> FOne {
+    let s = shade(i);
+    return FOne(shader_logic_color(i, s.color), s.depth);
+}
+
+@fragment
+fn fs_shader_logic_raster(i: VOut) -> FOneEarly {
+    return FOneEarly(shader_logic_color(i, shade(i).color));
+}
+"#;
+
 /// The texture and sampler declarations of `shader.wgsl` and its
 /// `sample`, replaced for Direct3D 11.
 const D3D11_TEXTURES: &str = "
@@ -131,6 +151,7 @@ pub fn ubershader_wgsl(api: Api) -> Res<String> {
         s.replace_range(start..end, D3D11_SAMPLE);
     }
     s.push_str(FS_LOGIC);
+    s.push_str(&format!("\nconst LOGIC_BLEND: u32 = {}u;\n{FS_SHADER_LOGIC}", gx::sh::BLEND));
     // D3D11's texture bindings already occupy group 0 slots 6..10.
     s.push_str(&adapt_vertex(&render::PULLED.replace("@group(0)", "@group(2)"))?);
     Ok(s)
@@ -146,6 +167,7 @@ fn binding(group: u32, binding: u32) -> naga::ResourceBinding {
 
 /// First of the five vertex-pulling shader resource registers.
 pub(crate) const PULL_REGISTER: u32 = 13;
+pub(crate) const LOGIC_REGISTER: u32 = PULL_REGISTER + 5;
 
 /// Where each WGSL binding goes. Direct3D 12 (root signature in `d3d12`):
 /// - t0: draw states; t1..t3: frame interpolation's buffers (root SRVs);
@@ -176,6 +198,7 @@ fn options(api: Api, kind: Kind) -> hlsl::Options {
     for i in 0..5 {
         map.insert(binding(2, 6 + i), target(0, PULL_REGISTER + i));
     }
+    map.insert(binding(3, 0), target(0, LOGIC_REGISTER));
     let mut samplers = BTreeMap::new();
     match api {
         Api::D3d12 => {

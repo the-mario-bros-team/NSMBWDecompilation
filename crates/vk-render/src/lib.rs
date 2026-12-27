@@ -46,16 +46,15 @@ use render::{as_bytes, at_scale, blend_key, depth_key, CopyParams, EARLY_DEPTH, 
 
 const FRAMES_IN_FLIGHT: usize = 2;
 const MAX_TEXTURES: u32 = 4096;
-const LOGIC_TEXTURE_SLOT: u32 = MAX_TEXTURES - 1;
+const COMPOSITE_TEXTURE_SLOT: u32 = MAX_TEXTURES - 1;
 const MAX_SAMPLERS: u32 = 256;
 const COLOR_FORMAT: vk::Format = vk::Format::R8G8B8A8_UNORM;
 const DEPTH_FORMAT: vk::Format = vk::Format::D32_SFLOAT;
 const VERTEX_SIZE: u32 = std::mem::size_of::<Vertex>() as u32;
 const VALIDATION_LAYER: &CStr = c"VK_LAYER_KHRONOS_validation";
 /// Fallbacks for GPUs without dual-source blending or logic ops (the
-/// Android app's Graphics Compatibility): single-source blending and logic
-/// ops evaluated against the destination color in the fragment shader.
-/// Single-source draws that blend with source alpha write the blending alpha.
+/// Android app's Graphics Compatibility): logic ops and blends that need
+/// distinct source and destination alphas can read the prior EFB color.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Compat {
     /// The fallbacks for what the GPU lacks only.
@@ -97,8 +96,8 @@ struct DrawModules {
     /// Fragment stages and their entry points, in `shaders::DUAL_SOURCE`
     /// depth order.
     fs: [(vk::ShaderModule, &'static CStr); 3],
-    /// Logic ops implemented in the shader, in the same depth order.
-    fs_logic: Option<[(vk::ShaderModule, &'static CStr); 3]>,
+    /// Fragment stages that composite against the previous EFB color.
+    fs_composite: Option<[(vk::ShaderModule, &'static CStr); 3]>,
     /// Without dual-source blending: the same writing the blending alpha,
     /// for pipelines that blend with the source alpha.
     fs_blend: Option<[(vk::ShaderModule, &'static CStr); 3]>,
@@ -110,13 +109,17 @@ struct DrawModules {
 }
 
 impl DrawModules {
-    fn shader_logic(&self, key: u32) -> bool {
-        self.fs_logic.is_some() && key & ((1 << 11) | 3) == 2
+    fn shader_composite(&self, key: u32) -> Option<[(vk::ShaderModule, &'static CStr); 3]> {
+        let logic = !self.logic_ops && key & ((1 << 11) | 3) == 2;
+        let alpha = self.fs_blend.is_some() && key & render::REPLACE_ALPHA != 0 && blends_source_alpha(key);
+        self.fs_composite.filter(|_| logic || alpha)
     }
 
-    fn uses_logic_color(&self, out: &Output) -> bool {
-        self.fs_logic.is_some() && out.cmds.iter().any(|cmd| {
-            matches!(cmd, Cmd::Draw(d) if self.shader_logic(blend_key(&d.raster)))
+    fn uses_color_snapshot(&self, out: &Output) -> bool {
+        self.fs_composite.is_some() && out.cmds.iter().any(|cmd| {
+            let Cmd::Draw(d) = cmd else { return false };
+            let alpha = out.shadings.get(d.shading as usize).map_or(0, |s| render::destination_alpha_key(&d.raster, &s.0));
+            self.shader_composite(blend_key(&d.raster) | alpha).is_some()
         })
     }
 
@@ -124,7 +127,7 @@ impl DrawModules {
         unsafe {
             device.destroy_shader_module(self.vs, None);
             device.destroy_shader_module(self.vs_pulled, None);
-            for (m, _) in self.fs.iter().chain(self.fs_logic.iter().flatten()).chain(self.fs_blend.iter().flatten()) {
+            for (m, _) in self.fs.iter().chain(self.fs_composite.iter().flatten()).chain(self.fs_blend.iter().flatten()) {
                 device.destroy_shader_module(*m, None);
             }
         }
@@ -143,9 +146,9 @@ fn entry_name(name: &str) -> &'static CStr {
         "fs_one_blend" => c"fs_one_blend",
         "fs_one_early_blend" => c"fs_one_early_blend",
         "fs_one_blend_forced" => c"fs_one_blend_forced",
-        "fs_logic" => c"fs_logic",
-        "fs_logic_early" => c"fs_logic_early",
-        "fs_logic_forced" => c"fs_logic_forced",
+        "fs_composite" => c"fs_composite",
+        "fs_composite_early" => c"fs_composite_early",
+        "fs_composite_forced" => c"fs_composite_forced",
         _ => unreachable!("unknown fragment entry {name}"),
     }
 }
@@ -323,8 +326,8 @@ pub struct Renderer {
     prewarm: Option<Prewarm>,
     efb_color: Image,
     efb_depth: Image,
-    /// Color attachment contents before a shader logic-op triangle.
-    logic_color: Option<Image>,
+    /// Color attachment contents before a triangle composited in the shader.
+    color_snapshot: Option<Image>,
     /// Native-size scratch target for writebacks and peeks.
     native: Image,
     palette: Image,
@@ -381,14 +384,13 @@ fn range(aspect: vk::ImageAspectFlags, levels: u32) -> vk::ImageSubresourceRange
 /// ubershader's) and entry point. Without dual-source blending, a pipeline
 /// that blends with the source alpha takes the stage that writes the
 /// blending alpha.
-fn fragment_stage(modules: &DrawModules, key: u32) -> (vk::ShaderModule, &'static CStr) {
+fn blends_source_alpha(key: u32) -> bool {
     let (blend_on, subtract) = (key & 1 != 0, key & (1 << 11) != 0);
-    let uses_src_alpha = blend_on && !subtract && [(key >> 8) & 7, (key >> 5) & 7].iter().any(|&f| f == 4 || f == 5);
-    let fs = match (modules.fs_logic, modules.fs_blend) {
-        (Some(logic), _) if modules.shader_logic(key) => logic,
-        (_, Some(b)) if uses_src_alpha => b,
-        _ => modules.fs,
-    };
+    blend_on && !subtract && [(key >> 8) & 7, (key >> 5) & 7].iter().any(|&f| f == 4 || f == 5)
+}
+
+fn fragment_stage(modules: &DrawModules, key: u32) -> (vk::ShaderModule, &'static CStr) {
+    let fs = modules.shader_composite(key).or_else(|| modules.fs_blend.filter(|_| blends_source_alpha(key))).unwrap_or(modules.fs);
     if key & FORCE_EARLY_DEPTH != 0 { fs[2] } else { fs[usize::from(key & EARLY_DEPTH != 0)] }
 }
 
@@ -863,9 +865,9 @@ impl Renderer {
             };
 
             let mut names: Vec<&str> = if gpu.dual_source { shaders::DUAL_SOURCE.to_vec() } else { shaders::ONE.iter().chain(&shaders::ONE_BLEND).copied().collect() };
-            let logic_index = names.len();
-            if !gpu.logic_ops {
-                names.extend(shaders::LOGIC);
+            let composite_index = names.len();
+            if !gpu.logic_ops || !gpu.dual_source {
+                names.extend(shaders::COMPOSITE);
             }
             let spirv = if gpu.legacy { (1, 3) } else { shaders::MODERN_SPIRV };
             let passes = if gpu.legacy {
@@ -883,9 +885,9 @@ impl Renderer {
             for (name, code) in names.iter().zip(&fs_codes) {
                 fs.push((device.create_shader_module(&vk::ShaderModuleCreateInfo::default().code(code), None)?, entry_name(name)));
             }
-            let fs_logic = fs.get(logic_index..logic_index + 3).map(|b| [b[0], b[1], b[2]]);
+            let fs_composite = fs.get(composite_index..composite_index + 3).map(|b| [b[0], b[1], b[2]]);
             let fs_blend = (!gpu.dual_source).then(|| [fs[3], fs[4], fs[5]]);
-            let draw_modules = DrawModules { vs, vs_pulled, fs: [fs[0], fs[1], fs[2]], fs_logic, fs_blend, logic_ops: gpu.logic_ops, render_pass: efb_pass };
+            let draw_modules = DrawModules { vs, vs_pulled, fs: [fs[0], fs[1], fs[2]], fs_composite, fs_blend, logic_ops: gpu.logic_ops, render_pass: efb_pass };
             let (cvs_code, cfs_code) = shaders::copy(spirv)?;
             let copy_modules = [
                 device.create_shader_module(&vk::ShaderModuleCreateInfo::default().code(&cvs_code), None)?,
@@ -983,7 +985,7 @@ impl Renderer {
                 prewarm: None,
                 efb_color,
                 efb_depth,
-                logic_color: None,
+                color_snapshot: None,
                 native,
                 palette,
                 efb_ready: false,
@@ -1078,7 +1080,7 @@ impl Renderer {
         for img in old {
             self.destroy_image(img);
         }
-        if let Some(img) = self.logic_color.take() {
+        if let Some(img) = self.color_snapshot.take() {
             self.destroy_image(img);
         }
         self.efb_ready = false;
@@ -1303,7 +1305,7 @@ impl Renderer {
                 .src_alpha_blend_factor(vk::BlendFactor::ONE)
                 .dst_alpha_blend_factor(vk::BlendFactor::ONE)
                 .alpha_blend_op(vk::BlendOp::REVERSE_SUBTRACT);
-        } else if blend_on {
+        } else if blend_on && modules.shader_composite(key).is_none() {
             let src = blend_factor((key >> 8) & 7, true, efb_alpha);
             let dst = blend_factor((key >> 5) & 7, false, efb_alpha);
             let (src, dst) = if modules.fs_blend.is_some() { (single_source(src), single_source(dst)) } else { (src, dst) };
@@ -1315,9 +1317,12 @@ impl Renderer {
                 .src_alpha_blend_factor(src)
                 .dst_alpha_blend_factor(dst)
                 .alpha_blend_op(vk::BlendOp::ADD);
-        } else if logic_on && modules.logic_ops {
+        } else if !blend_on && logic_on && modules.logic_ops {
             // GX and Vulkan list the sixteen logic ops in the same order.
             logic = Some(vk::LogicOp::from_raw(((key >> 12) & 0xF) as i32));
+        }
+        if key & render::REPLACE_ALPHA != 0 {
+            att = att.src_alpha_blend_factor(vk::BlendFactor::ONE).dst_alpha_blend_factor(vk::BlendFactor::ZERO).alpha_blend_op(vk::BlendOp::ADD);
         }
         let (fs_module, fs_name) = fragment_stage(&modules, key);
         let fs_module = fragment.unwrap_or(fs_module);
@@ -2195,7 +2200,7 @@ impl Renderer {
         let mut samplers = Vec::new();
         let mut words: Vec<u32> = Vec::with_capacity(out.shadings.len().max(1) * SHADING_WORDS);
         let (scale_x, scale_y) = (self.sx().to_bits(), self.sy().to_bits());
-        let texture_limit = MAX_TEXTURES - u32::from(self.draw_modules.uses_logic_color(out));
+        let texture_limit = MAX_TEXTURES - u32::from(self.draw_modules.uses_color_snapshot(out));
         for s in &out.shadings {
             let mut w = s.0;
             w[sh::SCALE] = scale_x;
@@ -2381,22 +2386,22 @@ impl Renderer {
         Ok(())
     }
 
-    fn bind_logic_color(&mut self, set: vk::DescriptorSet) -> Res<()> {
-        if self.logic_color.is_none() {
+    fn bind_color_snapshot(&mut self, set: vk::DescriptorSet) -> Res<()> {
+        if self.color_snapshot.is_none() {
             let usage = vk::ImageUsageFlags::TRANSFER_DST | vk::ImageUsageFlags::SAMPLED;
-            self.logic_color = Some(Self::create_image(&self.device, &mut self.alloc, self.efb_color.w, self.efb_color.h, 1, COLOR_FORMAT, usage, vk::ImageAspectFlags::COLOR)?);
+            self.color_snapshot = Some(Self::create_image(&self.device, &mut self.alloc, self.efb_color.w, self.efb_color.h, 1, COLOR_FORMAT, usage, vk::ImageAspectFlags::COLOR)?);
         }
-        let image = self.logic_color.as_ref().unwrap();
+        let image = self.color_snapshot.as_ref().unwrap();
         let views = [vk::DescriptorImageInfo::default().image_view(image.view).image_layout(vk::ImageLayout::SHADER_READ_ONLY_OPTIMAL)];
-        let writes = [vk::WriteDescriptorSet::default().dst_set(set).dst_binding(1).dst_array_element(LOGIC_TEXTURE_SLOT).descriptor_type(vk::DescriptorType::SAMPLED_IMAGE).image_info(&views)];
+        let writes = [vk::WriteDescriptorSet::default().dst_set(set).dst_binding(1).dst_array_element(COMPOSITE_TEXTURE_SLOT).descriptor_type(vk::DescriptorType::SAMPLED_IMAGE).image_info(&views)];
         unsafe { self.device.update_descriptor_sets(&writes, &[]) };
         Ok(())
     }
 
-    /// Preserve the destination bytes and depth ordering across logic triangles.
-    unsafe fn snapshot_logic_color(&mut self, cmd: vk::CommandBuffer, scissor: vk::Rect2D) {
+    /// Preserve destination bytes and depth ordering across composite triangles.
+    unsafe fn snapshot_color(&mut self, cmd: vk::CommandBuffer, scissor: vk::Rect2D) {
         let dev = &self.device;
-        let snapshot = self.logic_color.as_mut().unwrap();
+        let snapshot = self.color_snapshot.as_mut().unwrap();
         let depth_stages = vk::PipelineStageFlags::EARLY_FRAGMENT_TESTS | vk::PipelineStageFlags::LATE_FRAGMENT_TESTS;
         let depth_write = vk::AccessFlags::DEPTH_STENCIL_ATTACHMENT_WRITE;
         let depth = [vk::MemoryBarrier::default().src_access_mask(depth_write).dst_access_mask(depth_write | vk::AccessFlags::DEPTH_STENCIL_ATTACHMENT_READ)];
@@ -2414,8 +2419,8 @@ impl Renderer {
     fn record_efb(&mut self, f: usize, cmd: vk::CommandBuffer, vb: vk::Buffer, out: &Output, fresh: bool) -> Res<()> {
         let dev = self.device.clone();
         let set = self.frames[f].set;
-        if self.draw_modules.uses_logic_color(out) {
-            self.bind_logic_color(set)?;
+        if self.draw_modules.uses_color_snapshot(out) {
+            self.bind_color_snapshot(set)?;
         }
         if !self.efb_ready {
             unsafe {
@@ -2449,13 +2454,13 @@ impl Renderer {
                         continue;
                     }
                     let z = d.raster.zmode;
-                    let depth = out.shadings.get(d.shading as usize).map_or(0, |s| depth_key(z, &s.0));
-                    let mut key = blend_key(&d.raster) | depth | if d.pulled { PULLED } else { 0 };
+                    let fragment = out.shadings.get(d.shading as usize).map_or(0, |s| depth_key(z, &s.0) | render::destination_alpha_key(&d.raster, &s.0));
+                    let mut key = blend_key(&d.raster) | fragment | if d.pulled { PULLED } else { 0 };
                     if legacy {
                         key |= d.raster.cull << CULL_SHIFT | (z & 0x1F) << ZMODE_SHIFT;
                     }
-                    let logic = self.draw_modules.shader_logic(key);
-                    let p = match if logic { None } else { self.specialized(key, d.shading as usize, out) } {
+                    let composite = self.draw_modules.shader_composite(key).is_some();
+                    let p = match if composite { None } else { self.specialized(key, d.shading as usize, out) } {
                         Some(p) => {
                             specialized += 1;
                             p
@@ -2463,15 +2468,15 @@ impl Renderer {
                         None => self.pipeline(key)?,
                     };
                     let scissor = self.scaled(d.scissor);
-                    let batch = if logic { 3 } else { d.count.max(1) };
+                    let batch = if composite { 3 } else { d.count.max(1) };
                     for first in (0..d.count).step_by(batch as usize) {
-                        if logic {
+                        if composite {
                             unsafe {
                                 if rendering {
                                     end_pass(&dev, cmd, legacy);
                                     rendering = false;
                                 }
-                                self.snapshot_logic_color(cmd, scissor);
+                                self.snapshot_color(cmd, scissor);
                             }
                         }
                         if !rendering {
@@ -2865,7 +2870,7 @@ impl Drop for Renderer {
         }
         let mut images: Vec<Image> = self.textures.drain().map(|(_, i)| i).collect();
         images.extend(self.xfbs.drain().map(|(_, (i, _))| i));
-        images.extend(self.logic_color.take());
+        images.extend(self.color_snapshot.take());
         images.append(&mut self.trash_images);
         let mut buffers = std::mem::take(&mut self.trash_buffers);
         buffers.append(&mut self.trash_spare);

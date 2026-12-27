@@ -5,7 +5,7 @@
 //!
 //! Set `NSMBW_TEST_RENDERER` to `vulkan`, `d3d11`, or `d3d12` (Direct3D
 //! requires Windows) to require that backend to initialize successfully.
-//! `vulkan-compat` forces the Vulkan compatibility paths.
+//! `vulkan-compat`, `d3d11-compat`, and `d3d12-compat` force the compatibility paths.
 
 use guest_mem::{Mem, NullMmio};
 use gx::Gpu;
@@ -34,6 +34,10 @@ fn headless(opts: Options) -> render::Res<Renderer> {
         "d3d12" => d3d_render::d3d12::Renderer::headless(opts).map(|r| Box::new(r) as Renderer),
         #[cfg(windows)]
         "d3d11" => d3d_render::d3d11::Renderer::headless(opts).map(|r| Box::new(r) as Renderer),
+        #[cfg(windows)]
+        "d3d11-compat" => d3d_render::d3d11::Renderer::headless_with_shader_logic(opts).map(|r| Box::new(r) as Renderer),
+        #[cfg(windows)]
+        "d3d12-compat" => d3d_render::d3d12::Renderer::headless_with_shader_logic(opts).map(|r| Box::new(r) as Renderer),
         _ => panic!("unsupported NSMBW_TEST_RENDERER={api}"),
     };
     Ok(result.unwrap_or_else(|error| panic!("cannot initialize {api}: {error}")))
@@ -152,6 +156,22 @@ fn px(s: &render::EfbSnapshot, x: usize, y: usize) -> [u8; 4] {
 
 fn near(a: [u8; 4], b: [u8; 4]) -> bool {
     a.iter().zip(b).all(|(x, y)| x.abs_diff(y) <= 2)
+}
+
+#[test]
+fn gx_destination_alpha_replaces_blended_alpha() {
+    let Some(mut g) = rig() else { return };
+    let mut s = setup();
+    s.quad(0.0, 0.0, 128.0, 64.0, 0.5, [0, 0, 0, 255]);
+    s.bp(0x41, 0x18 | 1 | (4 << 8) | (5 << 5));
+    s.bp(0x42, 0x100 | 0x40);
+    s.quad(0.0, 0.0, 64.0, 64.0, 0.5, [255, 0, 0, 128]);
+    s.bp(0x42, 0);
+    s.quad(64.0, 0.0, 128.0, 64.0, 0.5, [255, 0, 0, 128]);
+
+    let snap = g.run(&s);
+    assert_eq!(px(&snap, 16, 16), [128, 0, 0, 0x40], "destination alpha replaces the blended alpha");
+    assert_eq!(px(&snap, 80, 16), [128, 0, 0, 191], "ordinary alpha still blends");
 }
 
 #[test]
@@ -7183,18 +7203,19 @@ fn authored_mdl0_pixel_state_matches_masked_fifo_and_xfb() {
             panic!("expected model immediately before the XFB copy");
         };
         let (expected, expected_xfb) = capture(&mut fifo, &reference);
-        // The blend factors use TEV alpha 219. The alpha channel blends from
-        // the authored destination override (64) over the existing 224.
+        // The RGB blend factors use TEV alpha 219. Destination alpha is
+        // replaced by the authored constant (64).
         let accepted = if writes == 0x18 {
-            [219, 0, 36, 87]
+            [219, 0, 36, 64]
         } else {
-            [0, 0, 255, 87]
+            [0, 0, 255, 64]
         };
         let visible = px(&expected, 68, 68);
         assert!(
             near(visible, accepted),
             "accepted pixel {visible:?}, expected {accepted:?}"
         );
+        assert_eq!(visible[3], accepted[3]);
         assert_eq!(px(&expected, 84, 66), [0, 0, 255, 224]);
         assert_eq!(px(&expected, 68, 84), [0, 255, 0, 128]);
         assert!(expected.depth[68 * 640 + 68] < expected.depth[66 * 640 + 84]);
