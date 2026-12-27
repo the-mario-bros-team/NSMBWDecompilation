@@ -682,11 +682,14 @@ pub unsafe fn run_track_records_80062920(this: u32) {
     let t = this as usize;
     let t_view = Obj80062920::at(t);
     if t_view.unk_3d8() != 0 {
-        let mut record = t_view.track_begin() as usize;
-        let end = t_view.track_end() as usize;
-        while record < end {
+        let mut record = t_view.track_begin() as u32;
+        let end = t_view.track_end() as u32;
+        loop {
             platform::call1(0x8007_FDA0, record as u32);
-            record += 0xE4;
+            record = record.wrapping_add(0xE4);
+            if record >= end {
+                break;
+            }
         }
     }
 }
@@ -2135,7 +2138,7 @@ pub unsafe fn normalize_xy_to_dims_8006a570(out: u32, src: u32) {
     let out_view = Obj8006a570Out::at(out as usize);
     let src_view = Obj8006a570Src::at(src as usize);
     let dims = read_u32(crate::boot::entry::SDA1_BASE - 0x5200) as usize;
-    let dims_view = Obj8006A570::at(dims);
+    let dims_view = Obj8006A570::at(platform::read_u32(dims) as usize);
     let width = dims_view.unk_4() as f32;
     let height = dims_view.unk_6() as f32;
     let x = src_view.unk_0();
@@ -2143,8 +2146,8 @@ pub unsafe fn normalize_xy_to_dims_8006a570(out: u32, src: u32) {
     // `fmuls` (single) by the `2.0f` loaded from `r2-0x7480`, then `fdivs`.
     let two_x = platform::fmuls(2.0, x as f64) as f32;
     let two_y = platform::fmuls(2.0, y as f64) as f32;
-    out_view.set_unk_0(two_x / width);
     out_view.set_unk_4(two_y / height);
+    out_view.set_unk_0(two_x / width);
 }
 
 /// Empty leaf surrounded by zero words.
@@ -3199,8 +3202,8 @@ pub unsafe fn call_interface_slot_c_80062060(interface: u32, object: u32) -> u32
 /// Nothing.
 ///
 /// # Safety
-/// The `+0x3DC` run must contain `(+0x3E0 - +0x3DC) / 0xE4` writable track
-/// records and the `+0x3E4` source at least as many 16-byte records.
+/// When `+0x3D8` is set, at least one writable track and one 16-byte source
+/// record are required. The loop tests the end only after processing a track.
 ///
 /// # Confidence
 /// medium - the gate, strides, four-float copy and both calls are literal;
@@ -3215,16 +3218,25 @@ pub unsafe fn init_track_entries_80062850(this: usize) {
     let end = obj80062920.track_end() as usize;
     let initialize = crate::platform::guest_fn!(
         0x8007_FAD0,
-        fn(f32, f32, f32, f32, u32, u32, u32, u32, u32, u32, u32, u32, u32, u32)
+        fn(f32, u32, u32, u32, u32, u32, u32, u32, u32, u32, u32)
     );
-    while track < end {
-        let pair1 = GuestLocal::new([Obj80062850::at(source).unk_0(), Obj80062850::at(source).unk_4()]);
-        let pair2 = GuestLocal::new([Obj80062850::at(source).unk_8(), Obj80062850::at(source).unk_c()]);
+    loop {
+        let pair1 = GuestLocal::at_frame(
+            0x18,
+            [
+                Obj80062850::at(source).unk_0(),
+                Obj80062850::at(source).unk_4(),
+            ],
+        );
+        let pair2 = GuestLocal::at_frame(
+            0x10,
+            [
+                Obj80062850::at(source).unk_8(),
+                Obj80062850::at(source).unk_c(),
+            ],
+        );
         initialize(
-            pair1[0],
-            pair1[1],
             pair2[0],
-            pair2[1],
             track as u32,
             this as u32,
             pair1.as_ptr() as u32,
@@ -3238,8 +3250,11 @@ pub unsafe fn init_track_entries_80062850(this: usize) {
         );
         DBgCtr::at(track).set_flags(1);
         platform::call1(0x8007_F900, track as u32);
-        track += 0xE4;
-        source += 0x10;
+        track = (track as u32).wrapping_add(0xE4) as usize;
+        source = (source as u32).wrapping_add(0x10) as usize;
+        if track >= end {
+            break;
+        }
     }
 }
 

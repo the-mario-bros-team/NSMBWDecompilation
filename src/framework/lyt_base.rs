@@ -104,9 +104,8 @@ pub unsafe fn lyt_base_destroy(this: usize, free_count: i32) -> usize {
 ///
 /// The four-byte body is a single unconditional branch to `0x80007320`, the
 /// `r13-0x48A8` collection lookup that lives in the render-geometry lane.
-/// Calling that translated function preserves the original behaviour: the
-/// branch forwards the caller's `r3`/`r4` straight into the target and the
-/// target returns to this thunk's caller, with no stack frame on either side.
+/// The thunk forwards `r3` and `r4` through guest dispatch without creating
+/// a stack frame of its own.
 ///
 /// # Original
 /// - Ghidra: `thunk_FUN_80007320` at `0x800C8A90` (4 bytes)
@@ -137,7 +136,7 @@ pub unsafe fn lyt_base_destroy(this: usize, free_count: i32) -> usize {
 /// high - the 4-byte `b 0x80007320` is verified in the ELF (displacement
 /// `-0xC1770`) and the export is the target body verbatim.
 pub unsafe fn lyt_base_find_text_box(this: usize, arg: u32) -> usize {
-    crate::render::geometry::d2d_multi_c_find_text_box_by_name(this, arg)
+    crate::platform::call2(0x8000_7320, this as u32, arg) as usize
 }
 
 // ---------------------------------------------------------------------------

@@ -282,7 +282,7 @@ pub unsafe fn set_vi_dimming_timeout_801be350(value: u32) -> u32 {
 /// - Table: word at `0x8032B328` (single pointer site in slice s14), role
 ///   unknown.
 /// - Observed: `lwz r0,0x0C(this)` / `cmpi` skips the body when zero;
-///   `lbz r0,0x50(r4)` and `rlwinm. r0,r0,29,31,31` require bit `0x08`;
+///   `lbz r0,0x50(r4)` and `rlwinm. r0,r0,29,31,31` require bit `0x04`;
 ///   `lwz r12,0(r3)` / `lwz r12,0x60(r12)` / `bcctr` with `r3` unchanged;
 ///   `0x00FF00FF` is stored at `r1+8`; `bl 0x801845A0` stores `r3` at
 ///   `r1+0x10` and `r4` at `r1+0x14`; `bl 0x8017F0B0` with
@@ -291,7 +291,7 @@ pub unsafe fn set_vi_dimming_timeout_801be350(value: u32) -> u32 {
 /// # Arguments
 /// * `this` - object whose `+0x0C` gates the body and whose slot `+0x60` runs
 ///   (r3).
-/// * `arg4` - object whose `+0x50` byte carries the `0x08` gate (r4).
+/// * `arg4` - object whose `+0x50` byte carries the `0x04` gate (r4).
 ///
 /// # Returns
 /// Nothing.
@@ -668,21 +668,22 @@ pub unsafe fn lane_p48_scaled_store_thunk_8018e5c0(this: u32, arg4: u32, value: 
 /// Shared body of `0x8018BC00`/`0x8018E5C0`.
 unsafe fn lane_p48_scaled_store(this: u32, arg4: u32, value: f32) {
     let obj8018_bc00 = Obj8018BC00::at(this as usize);
-    let found = platform::call1(0x8018_8DE0, this);
+    // Preserve r4 from the getter through the virtual call.
+    let result = platform::guest_fn!(0x8018_8DE0usize, fn(u32, u32) -> u64)(this, arg4);
+    let found = (result >> 32) as u32;
     let count = if found != 0 {
         let vtable = read_u32(found as usize);
         let method = read_u32(vtable as usize + 0x34);
-        platform::call2(method as usize, found, arg4)
+        platform::call2(method as usize, found, result as u32)
     } else {
         0
     };
     let scale = platform::guest_fn!(0x8018_9A70, fn(u32) -> f32)(this);
-    let converted = f64::from_bits(
-        (0x4330_0000u64 << 32) | (count ^ 0x8000_0000) as u64,
-    ) - f64::from_bits(
-        ((platform::read_u32(0x802F_5F30) as u64) << 32)
-            | platform::read_u32(0x802F_5F34) as u64,
-    );
+    let converted = f64::from_bits((0x4330_0000u64 << 32) | (count ^ 0x8000_0000) as u64)
+        - f64::from_bits(
+            ((platform::read_u32(0x802F_5F30) as u64) << 32)
+                | platform::read_u32(0x802F_5F34) as u64,
+        );
     let product = (converted as f32) * scale;
     obj8018_bc00.set_unk_50(value - product);
 }
@@ -967,13 +968,14 @@ pub unsafe fn set_clamped_level_80196eb0(value: i32) {
         1.0,
         0.3,
     );
-    let clamped = if ratio > 1.0 {
-        1.0
-    } else if ratio < 0.6 {
-        0.6
-    } else {
-        ratio
-    };
+    let mut clamped = 1.0f32;
+    if ratio <= 1.0 {
+        if ratio >= 0.6 {
+            clamped = ratio;
+        } else {
+            clamped = 0.6;
+        }
+    }
     let manager = read_u32(0x8042_A4B0);
     platform::guest_fn!(0x8019_E9A0, fn(u32, u32, f32))(manager, 10, clamped);
 }
@@ -1995,7 +1997,7 @@ pub unsafe fn noop_801b50e4() {}
 ///   `((clock-hi)>>1)+hi >> 9` at `0x8042A620`, zeroes `0x8042A61C`; clears
 ///   `count*80`, `count*16` and `count*90` **words** at `0x8042A608`,
 ///   `0x8042A60C`, `0x8042A610` with `count = [0x8042A614]`; for each entry
-///   stores `+0x18=0`, `+0x24=pool B+0x40*i`, `+0x1C=0x18A80024`,
+///   stores `+0x18=0`, `+0x24=pool B+0x40*i`, `+0x1C=0x18A824`,
 ///   `+0x0C=1`, zero halfwords `+0x38`,`+0x6C`,`+0xE2`,`+0xEA`,`+0xFE`,
 ///   `+0x132..+0x13C`, the record's `+0x28/+0x2A` next-pointer halves (zero
 ///   on the last entry), `+0x2C/+0x2E` pool-A halves, `+0x6E/+0x70` pool-B
@@ -2021,22 +2023,22 @@ pub unsafe fn init_record_pools_801a2ea0() {
     write_u32(0x8042_A620, seed);
 
     let pool_a = read_u32(0x8042_A608);
+    let pool_b = read_u32(0x8042_A60C);
+    let pool_c = read_u32(0x8042_A610);
     let words_a = count.wrapping_mul(80);
+    let words_b = count.wrapping_mul(16);
+    let words_c = count.wrapping_mul(90);
     let mut i = 0u32;
     while i < words_a {
         write_u32(pool_a.wrapping_add(i.wrapping_mul(4)) as usize, 0);
         i += 1;
     }
     i = 0;
-    let words_b = read_u32(0x8042_A614).wrapping_mul(16);
-    let pool_b = read_u32(0x8042_A60C);
     while i < words_b {
         write_u32(pool_b.wrapping_add(i.wrapping_mul(4)) as usize, 0);
         i += 1;
     }
     i = 0;
-    let words_c = read_u32(0x8042_A614).wrapping_mul(90);
-    let pool_c = read_u32(0x8042_A610);
     while i < words_c {
         write_u32(pool_c.wrapping_add(i.wrapping_mul(4)) as usize, 0);
         i += 1;
@@ -2044,26 +2046,26 @@ pub unsafe fn init_record_pools_801a2ea0() {
 
     let mut index = 0u32;
     while index < read_u32(0x8042_A614) {
-        let pool_c = read_u32(0x8042_A610);
         let pool_a = read_u32(0x8042_A608);
         let pool_b = read_u32(0x8042_A60C);
+        let pool_c = read_u32(0x8042_A610);
         let record = pool_c.wrapping_add(index.wrapping_mul(0x168));
         let elems = pool_a.wrapping_add(index.wrapping_mul(0x140));
         let elems_view = Obj801A2EA0::at(elems as usize);
         let pairs = pool_b.wrapping_add(index.wrapping_mul(0x40));
 
-        write_u32(record.wrapping_add(0x18) as usize, 0);
+        write_u32(record.wrapping_add(0x18) as usize, index);
         write_u32(record.wrapping_add(0x24) as usize, pairs);
         write_u16(record.wrapping_add(0x38) as usize, 0);
         write_u16(record.wrapping_add(0x6C) as usize, 0);
-        write_u32(record.wrapping_add(0x1C) as usize, 0x18A8_0024);
+        write_u32(record.wrapping_add(0x1C) as usize, 0x18a8_0024);
         for offset in [
             0xE2u32, 0xEA, 0xFE, 0x13C, 0x132, 0x134, 0x136, 0x138, 0x13A,
         ] {
             write_u16(record.wrapping_add(offset) as usize, 0);
         }
 
-        if index + 1 == read_u32(0x8042_A614) {
+        if index == read_u32(0x8042_A614).wrapping_sub(1) {
             elems_view.set_unk_0(0);
             write_u16(elems.wrapping_add(2) as usize, 0);
             write_u16(record.wrapping_add(0x28) as usize, 0);
@@ -2722,9 +2724,19 @@ unsafe fn lane_p107_format_measure(
     format: u32,
     args: u32,
 ) -> f32 {
-    let mut scratch = GuestLocal::new([0u8; 0x100]);
-    let rect = GuestLocal::at_frame(0x78, [read_f32(0x802F_5F28); 4]);
+    // The hook supplies the first variadic GPR. Leave the remaining save slots untouched.
+    let regs = crate::platform::GuestLocal::at_frame(8, [writer, format, args]);
+    let saved = regs.as_ptr() as u32;
+    let list = crate::platform::GuestLocal::at_frame(
+        0x68,
+        [0x0200_0000, saved.wrapping_add(0x130), saved],
+    );
+    let rect = GuestLocal::at_frame(0x78, [0.0f32; 4]);
     let rect_ptr = rect.as_mut_ptr() as u32;
+    let scratch = GuestLocal::at_frame_unwritten(
+        8u32.wrapping_sub(read_u32(size_slot).wrapping_add(7) & !7),
+        [0u8; 0x100],
+    );
     let stored = read_u32(buffer_slot);
     let buffer = if stored != 0 {
         stored
@@ -2732,7 +2744,7 @@ unsafe fn lane_p107_format_measure(
         scratch.as_mut_ptr() as u32
     };
     let size = read_u32(size_slot);
-    let length = platform::call4(formatter, buffer, size, format, args) as i32;
+    let length = platform::call4(formatter, buffer, size, format, list.as_ptr() as u32) as i32;
 
     let state = GuestLocal::at_frame_unwritten(0x88, [0u8; 0x60]);
     let state_ptr = state.as_mut_ptr() as usize;
@@ -2760,7 +2772,17 @@ unsafe fn lane_p107_format_into_rect(
     format: u32,
     args: u32,
 ) {
-    let mut scratch = GuestLocal::new([0u8; 0x100]);
+    // The hook supplies the first variadic GPR. Leave the remaining save slots untouched.
+    let regs = crate::platform::GuestLocal::at_frame(8, [writer, rect, format, args]);
+    let saved = regs.as_ptr() as u32;
+    let list = crate::platform::GuestLocal::at_frame(
+        0x68,
+        [0x0300_0000, saved.wrapping_add(0x120), saved],
+    );
+    let scratch = GuestLocal::at_frame_unwritten(
+        8u32.wrapping_sub(read_u32(size_slot).wrapping_add(7) & !7),
+        [0u8; 0x100],
+    );
     let stored = read_u32(buffer_slot);
     let buffer = if stored != 0 {
         stored
@@ -2768,67 +2790,13 @@ unsafe fn lane_p107_format_into_rect(
         scratch.as_mut_ptr() as u32
     };
     let size = read_u32(size_slot);
-    let length = platform::call4(formatter, buffer, size, format, args) as i32;
+    let length = platform::call4(formatter, buffer, size, format, list.as_ptr() as u32) as i32;
 
     let state = GuestLocal::at_frame_unwritten(0x78, [0u8; 0x60]);
     let state_ptr = state.as_mut_ptr() as usize;
     lane_p107_copy_text_state(state_ptr, writer as usize);
-    platform::guest_fn!(measure, fn(u32, u32, u32, i32))(
-        state_ptr as u32,
-        rect,
-        buffer,
-        length,
-    );
+    platform::guest_fn!(measure, fn(u32, u32, u32, i32))(state_ptr as u32, rect, buffer, length);
     platform::call2(0x8018_8D90, state_ptr as u32, 0);
-}
-
-/// Rebuilds, from a hook's entry registers, the `va_list` that the six
-/// variadic formatted-text prologues (`0x8018BDE0`, `0x8018BFE0`,
-/// `0x8018C1E0`, `0x8018E7A0`, `0x8018E9A0`, `0x8018EBA0`) build, and runs
-/// `body` with its address (the `args` of those bodies).
-///
-/// # Original (untabled)
-/// - Observed (`main.dol`, all six): `r3`..`r10` stored at `r1+0x08..0x24`;
-///   `f1`..`f8` at `r1+0x28..0x60` (behind `bc 4,6`, only when the caller
-///   set `cr1` bit 6); then `stw` of `{fixed << 24, entry sp + 8, r1+8}` at
-///   `r1+0x68`/`0x6C`/`0x70` (`lis r12,0x200` for the width/height pair,
-///   `lis r11,0x300` for the two rect forms, which also take `rect` in `r4`).
-///
-/// # Arguments
-/// - `gprs`, `fprs`: the hook's entry registers (`gprs[1]` is the entry `sp`).
-/// - `fixed`: named GPR arguments before the `...` (2 or 3).
-/// - `body`: receives the `va_list` address.
-///
-/// # Safety
-/// Must run inside the hooked call, so the frame slots are the original's.
-///
-/// # Confidence
-/// high - the save-area and `va_list` stores are literal. The FPR half is
-/// always written; the original leaves it stale when `cr1` bit 6 is clear,
-/// and then no conversion reads it.
-pub unsafe fn lane_p107_with_va_list<R>(
-    gprs: &[u32; 32],
-    fprs: &[[f64; 2]; 32],
-    fixed: u32,
-    body: impl FnOnce(u32) -> R,
-) -> R {
-    let mut save = [0u32; 24];
-    save[..8].copy_from_slice(&gprs[3..11]);
-    for (index, fpr) in fprs[1..9].iter().enumerate() {
-        let bits = fpr[0].to_bits();
-        save[8 + index * 2] = (bits >> 32) as u32;
-        save[9 + index * 2] = bits as u32;
-    }
-    let save_area = GuestLocal::at_frame(0x08, save);
-    let va_list = GuestLocal::at_frame(
-        0x68,
-        [
-            fixed << 24,
-            gprs[1].wrapping_add(8),
-            save_area.as_ptr() as u32,
-        ],
-    );
-    body(va_list.as_ptr() as u32)
 }
 
 // ---------------------------------------------------------------------------
@@ -3254,12 +3222,13 @@ pub unsafe fn compute_text_bounds_8018b790(_this: u32, out: u32, kind: u32, sour
         let record = source_view.unk_0();
         out_view.set_right(get_cursor_x(record));
         out_view.set_top(get_cursor_y(record));
+        let writer = source_view.unk_0();
         let target = source_view.unk_8();
-        let line = get_line_height(record);
-        let y = get_cursor_y(record);
-        set_cursor(record, target, y + line);
+        let line = get_line_height(writer);
+        let y = get_cursor_y(writer);
+        set_cursor(writer, target, y + line);
         out_view.set_left(get_cursor_x(record));
-        let height = get_font_height(record);
+        let height = get_font_height(source_view.unk_0());
         let y1 = get_cursor_y(record) + height;
         let y0 = out_view.top();
         let x0 = out_view.left();
@@ -3274,23 +3243,29 @@ pub unsafe fn compute_text_bounds_8018b790(_this: u32, out: u32, kind: u32, sour
     } else if kind == 9 {
         let record = source_view.unk_0();
         out_view.set_left(get_cursor_x(record));
+        let writer = source_view.unk_0();
         let get_tab_width = crate::platform::guest_fn!(0x8018_E740, fn(u32) -> u32);
-        let tab = get_tab_width(record) as i32;
+        let tab = get_tab_width(writer) as i32;
         if tab > 0 {
             let is_width_fixed = crate::platform::guest_fn!(0x8018_9CA0, fn(u32) -> u32);
-            let width = if is_width_fixed(record) != 0 {
+            let width = if is_width_fixed(writer) != 0 {
                 let get_fixed_width = crate::platform::guest_fn!(0x8018_9CB0, fn(u32) -> f32);
-                get_fixed_width(record)
+                get_fixed_width(writer)
             } else {
                 let get_font_width = crate::platform::guest_fn!(0x8018_9B50, fn(u32) -> f32);
-                get_font_width(record)
+                get_font_width(writer)
             };
+            let cursor_x = get_cursor_x(writer);
             let base = source_view.unk_8();
-            let cursor_x = get_cursor_x(record);
             let step = tab as f32 * width;
-            let n = ((cursor_x - base) / step) as i32;
+            let quotient = (cursor_x - base) / step;
+            let n = if quotient.is_nan() {
+                i32::MIN
+            } else {
+                quotient as i32
+            };
             let set_cursor_x = crate::platform::guest_fn!(0x8018_9E10, fn(u32, f32));
-            set_cursor_x(record, base + step * (n.wrapping_add(1) as f32));
+            set_cursor_x(writer, base + step * (n.wrapping_add(1) as f32));
         }
         out_view.set_right(get_cursor_x(record));
         out_view.set_top(get_cursor_y(record));
@@ -3669,7 +3644,7 @@ pub unsafe fn run_due_alarm_801ab760(_exception: u32, context: u32) {
         }
     };
 
-    let now = get_time();
+    let now = platform::guest_fn!(0x801B_5FB0, fn(u32, u32) -> u64)(_exception, context) as i64;
     let alarm = read_u32(0x8042_A680);
     if alarm == 0 {
         platform::call1(0x801A_CE30, context);
@@ -3708,7 +3683,7 @@ pub unsafe fn run_due_alarm_801ab760(_exception: u32, context: u32) {
     }
 
     platform::call0(0x801B_4B70);
-    let alarm_ctx = GuestLocal::at_frame(0x08, [0u32; 178]);
+    let alarm_ctx = GuestLocal::at_frame_unwritten(0x08, [0u32; 178]);
     let alarm_ctx_ptr = alarm_ctx.as_ptr() as u32;
     platform::call1(0x801A_CF80, alarm_ctx_ptr);
     platform::call1(0x801A_CD40, alarm_ctx_ptr);
@@ -3756,9 +3731,10 @@ pub unsafe fn run_due_alarm_801ab760(_exception: u32, context: u32) {
 ///
 /// # Confidence
 /// high - every bitmask, exception-table address, format-string pointer, MMIO
-/// load and `r13`-relative global is literal; `OSLoadContext` paths return
-/// because `0x801ACE30` never returns on hardware.
+/// load and `r13`-relative global is literal. `OSLoadContext` transfers control
+/// on hardware. A returning guest stub continues at the next instruction.
 pub unsafe fn dispatch_exception_801ad8a0(exception: u32, context: u32, dsisr: u32, dar: u32) {
+    let mut exception = exception;
     let context_view = OSContext::at(context as usize);
     let time = platform::guest_fn!(0x801B_5F80, fn() -> u64)();
     let time_hi = (time >> 32) as u32;
@@ -3769,6 +3745,7 @@ pub unsafe fn dispatch_exception_801ad8a0(exception: u32, context: u32, dsisr: u
         platform::call2(0x8015_F730, 0x8033_2C64, exception);
     } else {
         if exception == 6 && (srr1 & 0x0010_0000) != 0 && read_u32(0x8038_E5D0) != 0 {
+            exception = 16;
             let msr = platform::guest_fn!(0x801A_9B20, fn() -> u32)();
             platform::call1(0x801A_9B30, msr | 0x2000);
             let fp_ctx = read_u32(0x8000_00D8);
@@ -3796,9 +3773,10 @@ pub unsafe fn dispatch_exception_801ad8a0(exception: u32, context: u32, dsisr: u
                 write_u32(0x8000_00D8, 0);
             }
             platform::call1(0x801A_CE30, context);
-            return;
         }
 
+        // OSLoadContext normally transfers control. If the guest call returns,
+        // the next instruction resumes dispatch with the current exception.
         let handler_addr = 0x8038_E590usize + (((exception & 0xFF) << 2) as usize);
         if read_u32(handler_addr) != 0 {
             platform::call0(0x801B_4B70);
@@ -3807,12 +3785,10 @@ pub unsafe fn dispatch_exception_801ad8a0(exception: u32, context: u32, dsisr: u
             platform::call0(0x801B_4BB0);
             platform::call0(0x801B_50D0);
             platform::call1(0x801A_CE30, context);
-            return;
         }
 
         if exception == 8 {
             platform::call1(0x801A_CE30, context);
-            return;
         }
 
         platform::call2(0x8015_F730, 0x8033_2C84, exception);
@@ -3825,35 +3801,16 @@ pub unsafe fn dispatch_exception_801ad8a0(exception: u32, context: u32, dsisr: u
 
     match exception {
         2 => {
-            platform::call3(
-                0x8015_F730,
-                0x8033_2CE0,
-                context_view.unk_198(),
-                dar,
-            );
+            platform::call3(0x8015_F730, 0x8033_2CE0, context_view.unk_198(), dar);
         }
         3 => {
-            platform::call2(
-                0x8015_F730,
-                0x8033_2D40,
-                context_view.unk_198(),
-            );
+            platform::call2(0x8015_F730, 0x8033_2D40, context_view.unk_198());
         }
         5 => {
-            platform::call3(
-                0x8015_F730,
-                0x8033_2D8C,
-                context_view.unk_198(),
-                dar,
-            );
+            platform::call3(0x8015_F730, 0x8033_2D8C, context_view.unk_198(), dar);
         }
         6 => {
-            platform::call3(
-                0x8015_F730,
-                0x8033_2DF0,
-                context_view.unk_198(),
-                dar,
-            );
+            platform::call3(0x8015_F730, 0x8033_2DF0, context_view.unk_198(), dar);
         }
         15 => {
             platform::call1(0x8015_F730, 0x8042_950C);

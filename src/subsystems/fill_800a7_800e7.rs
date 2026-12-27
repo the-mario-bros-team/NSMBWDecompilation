@@ -1698,9 +1698,9 @@ unsafe fn copy_words(destination: usize, source: usize, len: usize) {
 /// Builds the save image on the stack (the stored image, with the live header
 /// and the current file's `slot`) and hands it to the save thread.
 unsafe fn start_quick_nand(this: usize, get_slot: usize) -> u32 {
+    let stored = call1(0x800C_FBB0, this as u32);
     let buffer = GuestLocal::at_frame_unwritten(0x20, [0u8; 0x3FA0]);
     let image = buffer.as_mut_ptr() as usize;
-    let stored = call1(0x800C_FBB0, this as u32);
     call3(0x8000_4364, image as u32, stored, 0x3FA0);
     copy_words(image, this + 0x20, 0x6A0);
     let file = i32::from(read_u8(image + 6) as i8) as u32;

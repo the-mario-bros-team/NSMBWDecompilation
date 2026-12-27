@@ -590,9 +590,9 @@ pub unsafe fn advance_indexed_timer_80102ca0(this: u32) -> u32 {
     if finished != 0 {
         return 1;
     }
-    if platform::call1(0x8006_A1C0, 0) & 0xFF != 0 {
+    if platform::call1(0x8006_A1C0, this) & 0xFF != 0 {
         let delay = obj80102ca0.delay();
-        if delay > 0 {
+        if delay as i32 > 0 {
             obj80102ca0.set_delay(delay - 1);
         }
         if obj80102ca0.delay() == 0 {
@@ -771,7 +771,11 @@ pub unsafe fn execute_reset_fade_process_80108b30(this: u32) {
 pub unsafe fn d_goal_manager_dt(this: u32, deleting: i32) -> u32 {
     if this != 0 {
         platform::write_u32(0x8042_A2C4, 0);
-        platform::call2(0x8015_F9F0, this.wrapping_add(0x8C), 0);
+        let member = this.wrapping_add(0x74);
+        let child = member.wrapping_add(0x18);
+        if member != 0 && child != 0 {
+            platform::call2(0x8015_F9F0, child, 0);
+        }
         platform::call2(0x8006_C490, this, 0);
         if deleting > 0 {
             platform::call1(0x8016_2920, this);
@@ -3872,7 +3876,7 @@ pub unsafe fn update_reset_manage_requests_80108870(this: u32) {
     let base_view = DResetManage::at(base);
     let mut changed = 0u32;
 
-    if base_view.unk_24() as i32 != 0 {
+    if base_view.unk_24() != 0 || base_view.unk_20() != 0 {
         if base_view.unk_24() as i32 == 2 {
             base_view.set_unk_24(0);
             platform::call2(0x8010_8670, this, 4);
@@ -3882,7 +3886,7 @@ pub unsafe fn update_reset_manage_requests_80108870(this: u32) {
             platform::call1(0x8010_8470, this);
             changed = 1;
         }
-    } else if base_view.unk_20() == 0 {
+    } else {
         if base_view.ev_hbm_return_menu() != 0 {
             platform::call2(0x8010_8670, this, 2);
         } else if base_view.ev_hbm_reset() != 0 {
@@ -5152,7 +5156,13 @@ pub unsafe fn build_path_samples_801062b0(this: u32) {
             let max_steps_f = (max_steps as f64) as f32;
             let row_base1 = obj801062b0.unk_0().wrapping_add(row_off);
             platform::write_u32(row_base1 as usize, 0);
-            let steps = platform::fmuls(max_steps_f as f64, ratio as f64) as i32;
+            let scaled = platform::fmuls(max_steps_f as f64, ratio as f64);
+            // fctiwz gives NaN the integer-indefinite value, skipping the sample loop.
+            let steps = if scaled.is_nan() {
+                i32::MIN
+            } else {
+                scaled as i32
+            };
             if steps >= 0 {
                 let mut k: i32 = 0;
                 while k <= steps {
@@ -5164,9 +5174,7 @@ pub unsafe fn build_path_samples_801062b0(this: u32) {
                         out_addr, this, row_ptr, t,
                     );
                     let pts_arr = platform::read_u32(
-                        obj801062b0.unk_0()
-                            .wrapping_add(row_off)
-                            .wrapping_add(0x10) as usize,
+                        obj801062b0.unk_0().wrapping_add(row_off).wrapping_add(0x10) as usize,
                     );
                     let dst = pts_arr.wrapping_add((k as u32).wrapping_mul(12));
                     platform::write_f32(dst as usize, platform::read_f32(out_addr as usize));
@@ -5181,26 +5189,18 @@ pub unsafe fn build_path_samples_801062b0(this: u32) {
 
                     if k > 0 {
                         let pts_arr2 = platform::read_u32(
-                            obj801062b0.unk_0()
-                                .wrapping_add(row_off)
-                                .wrapping_add(0x10) as usize,
+                            obj801062b0.unk_0().wrapping_add(row_off).wrapping_add(0x10) as usize,
                         );
                         let prev = pts_arr2.wrapping_add(((k - 1) as u32).wrapping_mul(12));
                         let prev_view = Obj801062b0Prev::at(prev as usize);
                         let cur = pts_arr2.wrapping_add((k as u32).wrapping_mul(12));
                         let cur_view = Obj801062b0Cur::at(cur as usize);
-                        let sdx = platform::fsubs(
-                            cur_view.unk_0() as f64,
-                            prev_view.unk_0() as f64,
-                        );
-                        let sdy = platform::fsubs(
-                            cur_view.unk_4() as f64,
-                            prev_view.unk_4() as f64,
-                        );
-                        let sdz = platform::fsubs(
-                            cur_view.unk_8() as f64,
-                            prev_view.unk_8() as f64,
-                        );
+                        let sdx =
+                            platform::fsubs(cur_view.unk_0() as f64, prev_view.unk_0() as f64);
+                        let sdy =
+                            platform::fsubs(cur_view.unk_4() as f64, prev_view.unk_4() as f64);
+                        let sdz =
+                            platform::fsubs(cur_view.unk_8() as f64, prev_view.unk_8() as f64);
                         let seg_diff = platform::GuestLocal::at_frame(0x08, [sdx, sdy, sdz]);
                         let seg_len = platform::guest_fn!(0x801C_14C0usize, fn(u32) -> f32)(
                             seg_diff.as_mut_ptr() as u32,
@@ -5224,15 +5224,13 @@ pub unsafe fn build_path_samples_801062b0(this: u32) {
                     let row_base3 = obj801062b0.unk_0().wrapping_add(row_off);
                     let cnt = platform::read_u32(row_base3 as usize);
                     platform::write_u32(row_base3 as usize, cnt.wrapping_add(1));
-                    k += 1;
+                    k = k.wrapping_add(1);
                 }
             }
 
             let total = obj801062b0.unk_14();
             let row_len = platform::read_f32(
-                obj801062b0.unk_0()
-                    .wrapping_add(row_off)
-                    .wrapping_add(0x0C) as usize,
+                obj801062b0.unk_0().wrapping_add(row_off).wrapping_add(0x0C) as usize,
             );
             obj801062b0.set_unk_14(platform::fadds(total as f64, row_len as f64));
             seg += 1;

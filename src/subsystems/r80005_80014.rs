@@ -3739,6 +3739,15 @@ pub unsafe fn draw_trig_fan_8000a3d0(this: u32) {
     let mut r16: u32 = 0;
     let mut r19: u32 = 0;
 
+    // Both inputs can be NaNs with opposite signs. Keep the first
+    // operand's quieted payload in the words sent to the GX FIFO.
+    let add_vertex = |a: f32, b: f32| {
+        if a.is_nan() && b.is_nan() {
+            f32::from_bits(a.to_bits() | 0x0040_0000)
+        } else {
+            platform::fadds(a as f64, b as f64)
+        }
+    };
     while r16 < 100 {
         let mode = obj8000a3d0_this.unk_a8();
         let f29 = Obj8000a3d0R20::at(r20 as usize).unk_ac();
@@ -3771,9 +3780,7 @@ pub unsafe fn draw_trig_fan_8000a3d0(this: u32) {
 
         if r3 != 0 {
             let tex_idx = Obj8000a3d0R3::at(r3 as usize).unk_8();
-            if tex_idx != 0xFF
-                && platform::read_u8(this.wrapping_add(r16) as usize + 0x1114) != 0
-            {
+            if tex_idx != 0xFF && platform::read_u8(this.wrapping_add(r16) as usize + 0x1114) != 0 {
                 match tex_idx {
                     0 => {
                         platform::call2(0x801C_74C0, this.wrapping_add(8), 0);
@@ -3800,10 +3807,10 @@ pub unsafe fn draw_trig_fan_8000a3d0(this: u32) {
                     let f2 = platform::fmuls(f30 as f64, f1 as f64).abs();
                     let y = Obj8000a3d0R21::at(r21 as usize).unk_4();
                     let f23 = platform::fsubs(x as f64, f29 as f64);
-                    let f22 = platform::fadds(x as f64, f29 as f64);
-                    let top_y = platform::fadds(y as f64, f28 as f64);
-                    let f24 = platform::fadds(f23 as f64, f1 as f64);
-                    let f25 = platform::fadds(f22 as f64, f1 as f64);
+                    let f22 = add_vertex(x, f29);
+                    let top_y = add_vertex(y, f28);
+                    let f24 = add_vertex(f23, f1);
+                    let f25 = add_vertex(f22, f1);
                     let f26 = platform::fsubs(top_y as f64, f2 as f64);
 
                     platform::call3(0x801C_5570, 128, 0, 4);
@@ -3865,14 +3872,14 @@ pub unsafe fn draw_trig_fan_8000a3d0(this: u32) {
                     let dy2 = platform::fmuls(f28 as f64, c2 as f64);
                     let dy3 = platform::fmuls(f28 as f64, c3 as f64);
 
-                    let vx0 = platform::fadds(cx as f64, dx0 as f64);
-                    let vx1 = platform::fadds(cx as f64, dx1 as f64);
-                    let vx3 = platform::fadds(cx as f64, dx3 as f64);
-                    let vx2 = platform::fadds(cx as f64, dx2 as f64);
-                    let vy0 = platform::fadds(cy as f64, dy0 as f64);
-                    let vy2 = platform::fadds(cy as f64, dy2 as f64);
-                    let vy1 = platform::fadds(cy as f64, dy1 as f64);
-                    let vy3 = platform::fadds(cy as f64, dy3 as f64);
+                    let vx0 = add_vertex(cx, dx0);
+                    let vx1 = add_vertex(cx, dx1);
+                    let vx3 = add_vertex(cx, dx3);
+                    let vx2 = add_vertex(cx, dx2);
+                    let vy0 = add_vertex(cy, dy0);
+                    let vy2 = add_vertex(cy, dy2);
+                    let vy1 = add_vertex(cy, dy1);
+                    let vy3 = add_vertex(cy, dy3);
 
                     platform::call3(0x801C_5570, 128, 0, 4);
                     platform::write_f32(0xCC00_8000, vx0);

@@ -89,7 +89,7 @@
 
 use crate::game::layouts::{TextRect};
 use crate::game::layouts::{Obj8022e880Base, Obj8022e880Stream, Obj8022e9d0Base, Obj8022e9d0Stream, Obj8022f1f0Stream, Obj80231220Base, Obj80231220Stream, Obj80231370Base, Obj80231370Stream, Obj80242fc0Table, Obj8024d900Dest, Obj80259560Base, Obj8025a150Array, Obj8025a1e0Array, RecG3dBillboardColLenBase, RecP84CopyStreamCopy, RecP84CopyStreamThis, RecScnMdlSimpleCallbackVtbl, RecWriteTableRowDestination, RecWriteTableRowRow};
-use crate::game::layouts::{Obj8021328c, Obj8021328cRcb, Obj8021328cRcbCur, Obj80213520, Obj80213690, Obj802137f8, Obj802137f8Record, Obj80213a3c, Obj80213a3cRecord, Obj80213c14, Obj80213fdc, Obj80213fdcCtx, Obj80214238, Obj8021441c, Obj8021ab38, Obj8021ad4c, Obj8021bde4, Obj80229240, Obj80229300, Obj8022dea0Table, Obj8022ed10Base, Obj8022f1f0, Obj80230840Table, Obj80230950, Obj80230b60, Obj80231490Base, Obj802316b0Base, Obj80231b90, Obj80231b90Edges, Obj80238540, Obj8024d750PointPtr, Obj8024d750Vector, Obj8024ebd0, Obj8024f1a0, Obj8024f1a0Entry, Obj8024f1a0Table, Obj8024f4b0Base, Obj8024f4b0Dest, Obj8024f4b0TableEntry, Obj8024f8c0, Obj8024fbc0, RecG3dBillboardStoreBasis, RecLaneP116AxisMatrix, RecLaneP116AxisMatrixDest};
+use crate::game::layouts::{Obj8021328c, Obj8021328cRcb, Obj8021328cRcbCur, Obj80213520, Obj80213690, Obj802137f8, Obj802137f8Record, Obj80213a3c, Obj80213a3cRecord, Obj80213c14, Obj80213fdc, Obj80213fdcCtx, Obj80214238, Obj8021441c, Obj8021ab38, Obj8021ad4c, Obj8021bde4, Obj80229240, Obj80229300, Obj8022dea0Table, Obj8022ed10Base, Obj8022f1f0, Obj80230840Table, Obj80231490Base, Obj802316b0Base, Obj80231b90, Obj80231b90Edges, Obj80238540, Obj8024d750PointPtr, Obj8024d750Vector, Obj8024ebd0, Obj8024f1a0, Obj8024f1a0Entry, Obj8024f1a0Table, Obj8024f4b0Base, Obj8024f4b0Dest, Obj8024f4b0TableEntry, Obj8024f8c0, Obj8024fbc0, RecG3dBillboardStoreBasis, RecLaneP116AxisMatrix, RecLaneP116AxisMatrixDest};
 use crate::game::layouts::{L2capCcb, L2capLcb, Nw4rG3dAnmObj, Nw4rG3dG3dObj, Nw4rG3dResNode, Nw4rG3dScnGroup, Nw4rG3dScnMdlSimple, Nw4rUtCharWriter, Obj802294e0, Obj80229740, Obj80229bf0, Obj8022a280, Obj8022a3c0, Obj8022af70, Obj8022b020, Obj8022b0a0, Obj8022b1a0, Obj8022b1b0, Obj8022b1e0, Obj8022b1f0, Obj8022b200, Obj8022dea0, Obj8022ed10, Obj80230840, Obj80231490, Obj802316b0, Obj80235f50, Obj80236ce0, Obj8023f250, Obj8023f250Record, Obj802426d0, Obj802426d0Node, Obj80242df0, Obj80242e00, Obj80242e10, Obj80242e20, Obj80242eb0, Obj80242eb0Header, Obj80242fc0, Obj8024d750, Obj8024d8b0, Obj8024d900, Obj8024f4b0, Obj80257870, Obj802578b0, Obj80259560, Obj8025a150, Obj8025a1e0, Obj8025a280, Obj8025b3e0, RfcChan, RfcPort};
 use crate::platform::{self, read_f32, read_u8, read_u16, read_u32, write_f32, write_u8, write_u16, write_u32, GuestLocal, call0, call1, call2, call3, call4, call5, call6, call7};
 
@@ -4945,15 +4945,24 @@ unsafe fn p84_format(
     format: u32,
     args: u32,
 ) -> (usize, u32) {
-    let mut fallback = crate::platform::GuestLocal::new([0u8; 0x800]);
+    let capacity_addr = capacity;
+    let capacity = read_u32(capacity_addr);
+    let fallback = crate::platform::GuestLocal::at_frame_unwritten(
+        8u32.wrapping_sub(capacity.wrapping_add(7) & !7),
+        [0u8; 0x800],
+    );
     let mut buffer = read_u32(stage) as usize;
     if buffer == 0 {
         buffer = fallback.as_mut_ptr() as usize;
     }
-    let capacity = read_u32(capacity);
+
     let written = platform::call4(formatter, buffer as u32, capacity, format, args);
-    let limit = capacity.wrapping_sub(1);
-    let length = if written > limit { limit } else { written };
+    let limit = read_u32(capacity_addr).wrapping_sub(1);
+    let length = if (written as i32) > limit as i32 {
+        limit
+    } else {
+        written
+    };
     (buffer, length)
 }
 
@@ -4991,15 +5000,22 @@ unsafe fn p84_format(
 /// are literal; the scratch fallback size is a fixed stand-in for the runtime
 /// capacity word.
 pub unsafe fn measure_formatted_text_rect_8022e3d0(this: usize, rect: u32, format: u32, args: u32) {
+    // The hook supplies the first variadic GPR. Leave the remaining save slots untouched.
+    let regs = crate::platform::GuestLocal::at_frame(8, [this as u32, rect, format, args]);
+    let saved = regs.as_ptr() as u32;
+    let list = crate::platform::GuestLocal::at_frame(
+        0x68,
+        [0x0300_0000, saved.wrapping_add(0x120), saved],
+    );
+    let copy = crate::platform::GuestLocal::at_frame_unwritten(0x74, [0u32; 0x19]);
+    let base = copy.as_mut_ptr() as usize;
     let (buffer, length) = p84_format(
         P84_TEXT_SCRATCH,
         P84_TEXT_SIZE,
         P84_SNPRINTF,
         format,
-        args,
+        list.as_ptr() as u32,
     );
-    let mut copy = crate::platform::GuestLocal::new([0u32; 0x19]);
-    let base = copy.as_mut_ptr() as usize;
     p84_copy_stream(this, base);
     platform::call4(P84_RENDER_TEXT, base as u32, rect, buffer as u32, length);
     platform::call2(P84_DISPOSE, base as u32, 0);
@@ -5081,24 +5097,35 @@ pub unsafe fn append_formatted_text_8022ed10(this: usize, format: u32, args: u32
 /// medium - the descriptor type word, format/measure calls, seed, clamp and
 /// subtraction are literal.
 pub unsafe fn measure_formatted_text_80230950(this: usize, format: u32, args: u32) -> f32 {
+    // The hook supplies the first variadic GPR. Leave the remaining save slots untouched.
+    let regs = crate::platform::GuestLocal::at_frame(8, [this as u32, format, args]);
+    let saved = regs.as_ptr() as u32;
+    let list = crate::platform::GuestLocal::at_frame(
+        0x68,
+        [0x0200_0000, saved.wrapping_add(0x140), saved],
+    );
+    let copy = crate::platform::GuestLocal::at_frame_unwritten(0x88, [0u32; 0x19]);
+    let base = copy.as_mut_ptr() as usize;
+    let seed = platform::read_f32(P84_RECT_SEED);
+    let rect = crate::platform::GuestLocal::at_frame(0x78, [seed; 4]);
+    let edges = rect.as_mut_ptr() as usize;
     let (buffer, length) = p84_format(
         P84_CONSOLE_STAGE,
         P84_CONSOLE_CAPACITY,
         P84_FORMAT,
         format,
-        args,
+        list.as_ptr() as u32,
     );
-    let mut copy = crate::platform::GuestLocal::new([0u32; 0x19]);
-    let base = copy.as_mut_ptr() as usize;
     p84_copy_stream(this, base);
-    let seed = platform::read_f32(P84_RECT_SEED);
-    let mut rect = crate::platform::GuestLocal::new([seed; 4]);
-    let edges = rect.as_mut_ptr() as usize;
-    let edges_view = Obj80230950::at(edges);
-    platform::call4(P84_MEASURE_TEXT, base as u32, edges as u32, buffer as u32, length);
-    let width = edges_view.unk_8() - edges_view.unk_0();
+    platform::call4(
+        P84_MEASURE_TEXT,
+        base as u32,
+        edges as u32,
+        buffer as u32,
+        length,
+    );
     platform::call2(P84_DISPOSE, base as u32, 0);
-    width
+    rect[2] - rect[0]
 }
 
 /// Twin of [`measure_formatted_text_80230950`] with the same format/measure pair; returns the text
@@ -5129,24 +5156,35 @@ pub unsafe fn measure_formatted_text_80230950(this: usize, format: u32, args: u3
 /// medium - every call, the copy range and the subtraction are literal; the
 /// two functions differ only in their prologue/epilogue save area.
 pub unsafe fn measure_formatted_text_80230b60(this: usize, format: u32, args: u32) -> f32 {
+    // The hook supplies the first variadic GPR. Leave the remaining save slots untouched.
+    let regs = crate::platform::GuestLocal::at_frame(8, [this as u32, format, args]);
+    let saved = regs.as_ptr() as u32;
+    let list = crate::platform::GuestLocal::at_frame(
+        0x68,
+        [0x0200_0000, saved.wrapping_add(0x140), saved],
+    );
+    let copy = crate::platform::GuestLocal::at_frame_unwritten(0x88, [0u32; 0x19]);
+    let base = copy.as_mut_ptr() as usize;
+    let seed = platform::read_f32(P84_RECT_SEED);
+    let rect = crate::platform::GuestLocal::at_frame(0x78, [seed; 4]);
+    let edges = rect.as_mut_ptr() as usize;
     let (buffer, length) = p84_format(
         P84_CONSOLE_STAGE,
         P84_CONSOLE_CAPACITY,
         P84_FORMAT,
         format,
-        args,
+        list.as_ptr() as u32,
     );
-    let mut copy = crate::platform::GuestLocal::new([0u32; 0x19]);
-    let base = copy.as_mut_ptr() as usize;
     p84_copy_stream(this, base);
-    let seed = platform::read_f32(P84_RECT_SEED);
-    let mut rect = crate::platform::GuestLocal::new([seed; 4]);
-    let edges = rect.as_mut_ptr() as usize;
-    let edges_view = Obj80230b60::at(edges);
-    platform::call4(P84_MEASURE_TEXT, base as u32, edges as u32, buffer as u32, length);
-    let width = edges_view.unk_8() - edges_view.unk_0();
+    platform::call4(
+        P84_MEASURE_TEXT,
+        base as u32,
+        edges as u32,
+        buffer as u32,
+        length,
+    );
     platform::call2(P84_DISPOSE, base as u32, 0);
-    width
+    rect[3] - rect[1]
 }
 
 /// Formats one variadic line and measures it into the caller's rectangle
@@ -5176,15 +5214,22 @@ pub unsafe fn measure_formatted_text_80230b60(this: usize, format: u32, args: u3
 /// # Confidence
 /// medium - the copy, measure call and dispose are literal.
 pub unsafe fn measure_formatted_text_rect_80230d70(this: usize, rect: u32, format: u32, args: u32) {
+    // The hook supplies the first variadic GPR. Leave the remaining save slots untouched.
+    let regs = crate::platform::GuestLocal::at_frame(8, [this as u32, rect, format, args]);
+    let saved = regs.as_ptr() as u32;
+    let list = crate::platform::GuestLocal::at_frame(
+        0x68,
+        [0x0300_0000, saved.wrapping_add(0x120), saved],
+    );
+    let copy = crate::platform::GuestLocal::at_frame_unwritten(0x74, [0u32; 0x19]);
+    let base = copy.as_mut_ptr() as usize;
     let (buffer, length) = p84_format(
         P84_CONSOLE_STAGE,
         P84_CONSOLE_CAPACITY,
         P84_FORMAT,
         format,
-        args,
+        list.as_ptr() as u32,
     );
-    let mut copy = crate::platform::GuestLocal::new([0u32; 0x19]);
-    let base = copy.as_mut_ptr() as usize;
     p84_copy_stream(this, base);
     platform::call4(P84_MEASURE_TEXT, base as u32, rect, buffer as u32, length);
     platform::call2(P84_DISPOSE, base as u32, 0);

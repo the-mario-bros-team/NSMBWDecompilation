@@ -339,7 +339,7 @@ pub unsafe fn reserve_buffer_range_801d50b0(this: u32, offset: u32, count: u32) 
     let mut result = size;
     if size > room {
         let capacity = obj801d50b0.unk_40();
-        if new_end <= capacity {
+        if new_end.wrapping_sub(capacity) as i32 <= 0 {
             if obj801d50b0.unk_38() & 1 != 0 {
                 let length = size.wrapping_sub(room);
                 platform::call3(0x8000_46B4, end, 0, length);
@@ -374,10 +374,10 @@ pub unsafe fn reserve_buffer_range_801d50b0(this: u32, offset: u32, count: u32) 
 ///   returning 0 yields `-128`; phase `+0x8A` must be 3 with `arg == 0` or 5
 ///   with `arg != 0`, else `-8`; kind `+0x88 == 1` waits on
 ///   `0x80227A40([this])`, sets phase `+0x89 = 7` and `+0x8A = 4/6`, then
-///   returns `0x801DA570`; other kinds 0/2/3 run `0x80227A40([this])`,
+///   converts the close status through `0x801DA570`. Kinds 2 and 3 run `0x80227A40([this])`,
 ///   `0x80227A40([this+4])`, `0x80227040(this+0x48, this+8)`, set phases
 ///   6/7/8, and for `arg == 0` call `0x801DA7B0(r1+8, this+0x48)` and
-///   `0x80226E90(r1+8)` before phase 9/4 or 6; the default kind prints
+///   `0x80226E90(r1+8)`. Only success advances to 9/4. The default kind prints
 ///   `0x803435B0` through `0x8015F730` and returns `-8`.
 ///
 /// # Arguments
@@ -393,6 +393,7 @@ pub unsafe fn reserve_buffer_range_801d50b0(this: u32, offset: u32, count: u32) 
 pub unsafe fn close_nand_safe_file_801d9d20(this: u32, arg: u32) -> u32 {
     let obj801d9d20 = Obj801d9d20::at(this as usize);
     let scratch = GuestLocal::at_frame(8, [0u32; 16]);
+    let path = scratch.as_ptr() as u32;
     if platform::guest_fn!(0x801D_A550, fn() -> u32)() == 0 {
         return 0xFFFF_FF80;
     }
@@ -409,44 +410,45 @@ pub unsafe fn close_nand_safe_file_801d9d20(this: u32, arg: u32) -> u32 {
     }
     let kind = obj801d9d20.unk_88();
     if kind == 1 {
-        if platform::call1(0x8022_7A40, obj801d9d20.unk_0()) == 0 {
+        let result = platform::call1(0x8022_7A40, obj801d9d20.unk_0());
+        if result == 0 {
             obj801d9d20.set_unk_89(7);
             obj801d9d20.set_unk_8a(if arg == 0 { 4 } else { 6 });
         }
-        return platform::guest_fn!(0x801D_A570, fn() -> u32)();
+        return platform::call1(0x801D_A570, result);
     }
     if ((kind as u32).wrapping_add(254) & 0xFF) > 1 {
         platform::call1(0x8015_F730, 0x8034_35B0);
         return 0xFFFF_FFF8;
     }
-    if platform::call1(0x8022_7A40, obj801d9d20.unk_0()) != 0 {
-        return platform::guest_fn!(0x801D_A570, fn() -> u32)();
+    let result = platform::call1(0x8022_7A40, obj801d9d20.unk_0());
+    if result != 0 {
+        return platform::call1(0x801D_A570, result);
     }
     obj801d9d20.set_unk_89(6);
-    if platform::call1(0x8022_7A40, obj801d9d20.unk_4()) != 0 {
-        return platform::guest_fn!(0x801D_A570, fn() -> u32)();
+    let result = platform::call1(0x8022_7A40, obj801d9d20.unk_4());
+    if result != 0 {
+        return platform::call1(0x801D_A570, result);
     }
     obj801d9d20.set_unk_89(7);
-    if platform::call2(0x8022_7040, this.wrapping_add(0x48), this.wrapping_add(8)) != 0 {
-        return platform::guest_fn!(0x801D_A570, fn() -> u32)();
+    let result = platform::call2(0x8022_7040, this.wrapping_add(0x48), this.wrapping_add(8));
+    if result != 0 {
+        return platform::call1(0x801D_A570, result);
     }
     obj801d9d20.set_unk_89(8);
-    if arg == 0 {
-        platform::call2(
-            0x801D_A7B0,
-            scratch.as_ptr() as u32,
-            this.wrapping_add(0x48),
-        );
-        if platform::call1(0x8022_6E90, scratch.as_ptr() as u32) == 0 {
+    let result = if arg == 0 {
+        platform::call2(0x801D_A7B0, path, this.wrapping_add(0x48));
+        let status = platform::call1(0x8022_6E90, path);
+        if status == 0 {
             obj801d9d20.set_unk_89(9);
             obj801d9d20.set_unk_8a(4);
-        } else {
-            obj801d9d20.set_unk_8a(6);
         }
+        status
     } else {
         obj801d9d20.set_unk_8a(6);
-    }
-    platform::guest_fn!(0x801D_A570, fn() -> u32)()
+        result
+    };
+    platform::call1(0x801D_A570, result)
 }
 
 // ---------------------------------------------------------------------------
@@ -1233,7 +1235,7 @@ pub unsafe fn return_11_801fc2f4() -> u32 {
 /// role is inferred from the `0x803D1814` block being the boot settings area.
 pub unsafe fn stage_block_fields_801fc444(this: usize) {
     let obj801fc444 = Obj801fc444::at(this);
-    if obj801fc444.unk_c() != 0 {
+    if obj801fc444.unk_c() == 0 {
         platform::call1(0x801F_A88C, 0x803D_1868u32);
         return;
     }

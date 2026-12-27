@@ -106,16 +106,18 @@ pub unsafe fn stage_capture_render(this: usize, split: i32, create_target: i32) 
     let mut y_limit = height;
     let mut rect_y = 0u32;
     let mut mode_flag = 0u32;
-    if call0_ret(0x801D_D1D0) == 0 {
+    if call0_ret(0x800B_54B0) as u8 == 0 {
         let scale = (width as f32) / read_f32(W31_F_SCREEN_832);
         let base = read_u16(W31_SCREEN_HEIGHT_4EE) as u32;
         y_limit = (scale * base as f32) as u32;
-        rect_y = (read_f32(W31_F_HALF) * ((height as f32) - scale * base as f32)) as u32;
+        rect_y = (read_f32(W31_F_HALF) * ((height as f32) - scale * base as f32)) as i32 as u32;
     }
-    let mut left =
-        width.wrapping_add(DatW31GridRounding::at(W31_GRID_ROUNDING).unk_0_by_4((width & 3) as usize) & 0xFFFF);
-    let mut right =
-        y_limit.wrapping_add(DatW31GridRounding::at(W31_GRID_ROUNDING).unk_0_by_4((y_limit & 3) as usize) & 0xFFFF);
+    let mut left = width.wrapping_add(
+        DatW31GridRounding::at(W31_GRID_ROUNDING).unk_0_by_4((width & 3) as usize) & 0xFFFF,
+    );
+    let mut right = y_limit.wrapping_add(
+        DatW31GridRounding::at(W31_GRID_ROUNDING).unk_0_by_4((y_limit & 3) as usize) & 0xFFFF,
+    );
     let mut tex_w = right;
     let mut tex_h = left;
     if split == 2 {
@@ -153,11 +155,10 @@ pub unsafe fn stage_capture_render(this: usize, split: i32, create_target: i32) 
         mode_flag,
     );
     platform::call4(0x801C_5F40, 0, 0, 0, 0);
-    let colour = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 2]);
-    let ptr = colour.as_mut_ptr() as usize;
-    platform::call1(0x800E_48A0, ptr as u32);
-    platform::write_u32(ptr + 4, platform::read_u32(ptr));
-    platform::call2(0x801C_5EC0, (ptr + 4) as u32, 0x00FF_FFFF);
+    let source = crate::platform::GuestLocal::at_frame_unwritten(8, 0u32);
+    platform::call1(0x800E_48A0, source.as_mut_ptr() as u32);
+    let colour = crate::platform::GuestLocal::at_frame(0xc, *source);
+    platform::call2(0x801C_5EC0, colour.as_ptr() as u32, 0x00FF_FFFF);
     platform::call2(
         0x801C_6290,
         M3dCaptureTarget::at(capture.target() as usize).image(),

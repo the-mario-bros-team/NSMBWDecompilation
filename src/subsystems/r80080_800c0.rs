@@ -8811,14 +8811,28 @@ pub unsafe fn update_jr_clown_control_800a4e90(this: u32) {
     if platform::call1(0x800A_4C10, this) != 0 {
         d_en_jr_clown_base.set_unk_d29(d_en_jr_clown_base.unk_d30());
     }
-    // `fcmpo` + `bge`/`ble` skip: an unordered (NaN) speed still makes the call.
+    // `fcmpo` + `bge`/`ble` skip: unordered speeds skip the call.
     if d_en_jr_clown_base.unk_d33() != 0
-        && !(d_en_jr_clown_base.as_d_en().as_d_actor_multi_state().as_d_actor().as_d_base_actor().speed().y() >= 1.5)
+        && d_en_jr_clown_base
+            .as_d_en()
+            .as_d_actor_multi_state()
+            .as_d_actor()
+            .as_d_base_actor()
+            .speed()
+            .y()
+            < 1.5
     {
         let _ = p119_actor_call_f1(this, 0x2E0, 0.04);
     }
     if d_en_jr_clown_base.unk_d34() != 0
-        && !(d_en_jr_clown_base.as_d_en().as_d_actor_multi_state().as_d_actor().as_d_base_actor().speed().y() <= -1.5)
+        && d_en_jr_clown_base
+            .as_d_en()
+            .as_d_actor_multi_state()
+            .as_d_actor()
+            .as_d_base_actor()
+            .speed()
+            .y()
+            > -1.5
     {
         let _ = p119_actor_call_f1(this, 0x2E0, -0.04);
     }
@@ -8842,16 +8856,45 @@ pub unsafe fn update_jr_clown_control_800a4e90(this: u32) {
         platform::call1(0x8017_0980, direction.as_mut_ptr() as u32);
         d_en_jr_clown_base.set_propeller_speed(30.0);
         let speed = 5.0f32;
-        d_en_jr_clown_base.as_d_en().as_d_actor_multi_state().as_d_actor().as_d_base_actor().speed().set_y(direction[1] * speed);
-        d_en_jr_clown_base.as_d_en().as_d_actor_multi_state().as_d_actor().as_d_base_actor().speed().set_x(direction[0] * speed);
+        d_en_jr_clown_base
+            .as_d_en()
+            .as_d_actor_multi_state()
+            .as_d_actor()
+            .as_d_base_actor()
+            .speed()
+            .set_y(direction[1] * speed);
+        d_en_jr_clown_base
+            .as_d_en()
+            .as_d_actor_multi_state()
+            .as_d_actor()
+            .as_d_base_actor()
+            .speed()
+            .set_x(direction[0] * speed);
     } else if d_en_jr_clown_base.unk_d31() != 0 {
         let turn = d_en_jr_clown_base.unk_744() as i16 as i32;
         let angle = (turn + 512) as f32;
         let angle = if angle < -8192.0 { -8192.0 } else { angle };
         d_en_jr_clown_base.set_unk_744(angle as i32 as u32 as u16);
-        d_en_jr_clown_base.as_d_en().as_d_actor_multi_state().as_d_actor().set_facing(1);
-        let base = d_en_jr_clown_base.as_d_en().as_d_actor_multi_state().as_d_actor().as_d_base_actor().accel();
-        let f1 = if d_en_jr_clown_base.as_d_en().as_d_actor_multi_state().as_d_actor().as_d_base_actor().speed_target().x() >= 0.0 {
+        d_en_jr_clown_base
+            .as_d_en()
+            .as_d_actor_multi_state()
+            .as_d_actor()
+            .set_facing(1);
+        let base = d_en_jr_clown_base
+            .as_d_en()
+            .as_d_actor_multi_state()
+            .as_d_actor()
+            .as_d_base_actor()
+            .accel();
+        let f1 = if !(d_en_jr_clown_base
+            .as_d_en()
+            .as_d_actor_multi_state()
+            .as_d_actor()
+            .as_d_base_actor()
+            .speed_target()
+            .x()
+            < 0.0)
+        {
             base - 0.1
         } else {
             base + 0.1
@@ -8862,9 +8905,26 @@ pub unsafe fn update_jr_clown_control_800a4e90(this: u32) {
         let angle = (turn - 512) as f32;
         let angle = if angle > 8192.0 { 8192.0 } else { angle };
         d_en_jr_clown_base.set_unk_744(angle as i32 as u32 as u16);
-        d_en_jr_clown_base.as_d_en().as_d_actor_multi_state().as_d_actor().set_facing(0);
-        let base = d_en_jr_clown_base.as_d_en().as_d_actor_multi_state().as_d_actor().as_d_base_actor().accel();
-        let f1 = if d_en_jr_clown_base.as_d_en().as_d_actor_multi_state().as_d_actor().as_d_base_actor().speed_target().x() <= 0.0 {
+        d_en_jr_clown_base
+            .as_d_en()
+            .as_d_actor_multi_state()
+            .as_d_actor()
+            .set_facing(0);
+        let base = d_en_jr_clown_base
+            .as_d_en()
+            .as_d_actor_multi_state()
+            .as_d_actor()
+            .as_d_base_actor()
+            .accel();
+        let f1 = if !(d_en_jr_clown_base
+            .as_d_en()
+            .as_d_actor_multi_state()
+            .as_d_actor()
+            .as_d_base_actor()
+            .speed_target()
+            .x()
+            > 0.0)
+        {
             base - 0.1
         } else {
             base + 0.1

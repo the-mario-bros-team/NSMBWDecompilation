@@ -665,11 +665,10 @@ pub unsafe fn nw4r_snd_remote_speaker_continue_alarm_handler(alarm: u32) {
     platform::call1(IRQ_RESTORE, token);
 }
 
-/// Alarm B handler: cancels alarm A and clears both alarm flags.
+/// Handles the remote speaker interval alarm.
 ///
-/// Resolves the slot from the alarm's user data, then, if the slot still thinks
-/// alarm A is armed, cancels it and clears `+0x06`. It always clears `+0x07`
-/// (alarm B) and restores the interrupt state.
+/// If flag B at `+0x07` is set, cancels alarm A and clears `+0x06`.
+/// Always clears `+0x07` and restores the interrupt state.
 ///
 /// # Original
 /// - Ghidra: `FUN_80270a60` at `0x80270A60` (112 bytes)
@@ -683,7 +682,7 @@ pub unsafe fn nw4r_snd_remote_speaker_continue_alarm_handler(alarm: u32) {
 ///
 /// # Side effects
 /// - possibly `OSCancelAlarm(slot + 0x40)`,
-/// - writes `slot + 0x06 = 0`, `slot + 0x07 = 0`.
+/// - clears flag A on cancellation and always clears flag B.
 ///
 /// # Safety
 /// `alarm` must be a live `OSAlarm` with its `+0x28` user data pointing at a
@@ -696,7 +695,7 @@ pub unsafe fn nw4r_snd_remote_speaker_interval_alarm_handler(alarm: u32) {
     let token = call0_u32(IRQ_DISABLE);
     let slot = platform::call1(ALARM_GET_USER, alarm) as usize;
 
-    if RecNw4rSndRemoteSpeakerIntervalAlarmHandlerSlot::at(slot).unk_0_by_1(SLOT_ALARM_A) != 0 {
+    if RecNw4rSndRemoteSpeakerIntervalAlarmHandlerSlot::at(slot).unk_0_by_1(SLOT_ALARM_B) != 0 {
         platform::call1(ALARM_CANCEL, (slot + SLOT_ALARM_A_OBJ) as u32);
         RecNw4rSndRemoteSpeakerIntervalAlarmHandlerSlot::at(slot).set_unk_0_by_1(SLOT_ALARM_A, 0);
     }

@@ -1639,7 +1639,12 @@ pub unsafe fn d_game_com_window_pane_color_set(this: usize, index: u32) {
     if read_u8(W75_COLOR_A_READY) == 0 {
         let mut offset = 0;
         while offset < 16 {
-            DatW75ColorTableA::at(W75_COLOR_TABLE_A).set_unk_0_by_1(offset, W75_COLOR_ENTRIES_A[offset]);
+            DatW75ColorTableA::at(W75_COLOR_TABLE_A).set_unk_0_by_1(
+                offset,
+                [
+                    0x32, 0, 0, 0, 0, 0x46, 0x14, 0, 0, 0, 0x5a, 0, 0x28, 0x28, 0, 0,
+                ][offset],
+            );
             offset += 1;
         }
         write_u8(W75_COLOR_A_READY, 1);
@@ -1647,7 +1652,8 @@ pub unsafe fn d_game_com_window_pane_color_set(this: usize, index: u32) {
     if read_u8(W75_COLOR_B_READY) == 0 {
         let mut offset = 0;
         while offset < 16 {
-            DatW75ColorTableB::at(W75_COLOR_TABLE_B).set_unk_0_by_1(offset, W75_COLOR_ENTRIES_B[offset]);
+            DatW75ColorTableB::at(W75_COLOR_TABLE_B)
+                .set_unk_0_by_1(offset, W75_COLOR_ENTRIES_B[offset]);
             offset += 1;
         }
         write_u8(W75_COLOR_B_READY, 1);
@@ -1655,7 +1661,7 @@ pub unsafe fn d_game_com_window_pane_color_set(this: usize, index: u32) {
     let vtable = read_u32(this) as usize;
     let getter = read_u32(vtable + crate::game::vslot::NW4R_LYT_WINDOW_GET_FRAME_MATERIAL) as usize;
     let record = platform::call2(getter, this as u32, 0) as usize;
-    let base = index as usize * 4;
+    let base = index.wrapping_mul(4) as usize;
     let material = LytMaterial::at(record);
     let color_0 = material.tev_color_0_addr() as usize;
     let color_0_view = GxColorS10::at(color_0);
