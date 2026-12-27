@@ -20989,8 +20989,11 @@ pub unsafe fn snd_bgm_mgr_start_game_state_bgm(param_1: u32) {
                 FN_8027A200,
                 manager + (GlobalSdaSoundSystem::OFFSET_UNK_908) as u32,
             );
-            platform::in_frame(0x8019_E2E0, || snd_bgm_mgr_start_prepared_bgm(param_1));
-            platform::in_frame(0x8019_E6F0, || snd_bgm_mgr_change_bgm_track(param_1));
+            // `mr r3,r31` / `bl 0x8019E2E0`, then `bl 0x8019E6F0`: called through
+            // their addresses, as the listing does (both are bodies of their own;
+            // the first's return value is dropped).
+            platform::call1(0x8019_E2E0, param_1);
+            platform::call1(0x8019_E6F0, param_1);
         }
         2 => {
             platform::in_frame(0x8019_5F10, || snd_audio_mgr_stop_all_bgm(manager, 0));
@@ -21075,11 +21078,13 @@ pub unsafe fn snd_bgm_mgr_change_bgm_track(param_1: u32) {
         gate = 0;
     }
 
-    let mut high = crate::platform::GuestLocal::new( [0u32; 5]);
-    let mut low = crate::platform::GuestLocal::new( [0u32; 5]);
+    // observed: the one-word handles are the original's `r1+0xC` and `r1+8`
+    // (`addi r3,r1,12` / `addi r3,r1,8`); `0x8027FC50` stores to `+0` first.
+    let mut high = crate::platform::GuestLocal::at_frame(0xC, 0u32);
+    let mut low = crate::platform::GuestLocal::at_frame(8, 0u32);
     platform::call2(FN_8027FC50, high.as_mut_ptr() as u32, manager + 0x910);
     platform::call2(FN_8027FC50, low.as_mut_ptr() as u32, manager + 0x908);
-    let handle = if low[0] != 0 { low[0] } else { high[0] };
+    let handle = if *low != 0 { *low } else { *high };
     if handle != 0 {
         let byte = GlobalSdaSoundObject::at(sound).unk_20() as u32;
         call_f32_3(
@@ -21141,11 +21146,13 @@ pub unsafe fn snd_bgm_mgr_change_bgm_wait(param_1: u32) {
     }
 
     let manager = read_u32(SDA_SOUND_SYSTEM);
-    let mut high = crate::platform::GuestLocal::new( [0u32; 5]);
-    let mut low = crate::platform::GuestLocal::new( [0u32; 5]);
+    // observed: the one-word handles are the original's `r1+0xC` and `r1+8`
+    // (`addi r3,r1,12` / `addi r3,r1,8`); `0x8027FC50` stores to `+0` first.
+    let mut high = crate::platform::GuestLocal::at_frame(0xC, 0u32);
+    let mut low = crate::platform::GuestLocal::at_frame(8, 0u32);
     platform::call2(FN_8027FC50, high.as_mut_ptr() as u32, manager + 0x910);
     platform::call2(FN_8027FC50, low.as_mut_ptr() as u32, manager + 0x908);
-    let handle = if low[0] != 0 { low[0] } else { high[0] };
+    let handle = if *low != 0 { *low } else { *high };
     if handle != 0 {
         let byte = SndBgmMgr::at(p).unk_64() as u32;
         let gate = SndBgmMgr::at(p).unk_68();
