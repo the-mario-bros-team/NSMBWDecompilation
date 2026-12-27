@@ -392,6 +392,16 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+- **2026-12-27, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 31:**
+  - **`0x80021C80` passes** (siblings `0x80021BD0`/`0x80021EA0`/`0x80021F50` still pass): two causes. (1) r26 (the slot)
+    is set only by the first loop, so when it runs no pass the second loop starts from the caller's r26: new
+    `multi_yossy_set_with_gprs` (hand-wired adapter in `generated.rs`, like the `0x80187710` one). (2) My round-23
+    "r21 = last parameter word" was wrong: `mr r21,r25` at `0x80021D84` leaves the loop index, so the second loop's
+    table index is `last index + 1` again.
+  - `0x80187710`: prologue `-1` words at `r1+0x108..+0x117` and the `0x802F5EC0` pair at `r1+0x100` added; the eight-cell
+    colour block is no longer re-filled per cell. Still FAIL (`r1+0x114`-ish word 253.0 vs -inf before call 23).
+  - `0x801769B0` not changed.
+
 - **2026-12-27, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 30:**
   - **`0x80079E80` passes** (local debug `diff-test --only`): the `+0xAC`/`+0xB0` window clamps are
     `if v < lo {lo} else if v > hi {hi}` (`bc 4,0`/`bc 4,1`), so a NaN stays; the Rust's `lo <= v` form sent NaN to `lo`.
