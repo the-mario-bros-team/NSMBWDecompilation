@@ -2612,6 +2612,8 @@ fn accounted_gx_texture_matrices_follow_the_executed_size_and_address_branches()
     }
 }
 
+#[path = "synthetic_gx_e1.rs"]
+mod synthetic_gx_e1;
 #[path = "synthetic_gx_viewport.rs"]
 mod synthetic_gx_viewport;
 #[path = "synthetic_gx_scissor.rs"]

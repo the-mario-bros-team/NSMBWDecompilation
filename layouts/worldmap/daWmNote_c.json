@@ -21,7 +21,8 @@
       "offset": 432,
       "size": 4,
       "type": "i32",
-      "name": "unk_1b0"
+      "name": "unk_1b0",
+      "note": "approach_action_phase. The approach and idle driver writes phase one on entry and dispatches its actions from the stored phase. See src/world_map/note.rs#run_approach_and_idle_actions_80776440."
     },
     {
       "offset": 436,
@@ -33,25 +34,29 @@
       "offset": 440,
       "size": 4,
       "type": "f32",
-      "name": "unk_1b8"
+      "name": "unk_1b8",
+      "note": "approach_target_x. The approach routine stores the first point component and later reads it as its horizontal target. See src/world_map/note.rs#run_approach_and_idle_actions_80776440."
     },
     {
       "offset": 444,
       "size": 4,
       "type": "f32",
-      "name": "unk_1bc"
+      "name": "unk_1bc",
+      "note": "approach_target_y. The approach routine adds ten to the input y before storing it and later reads the result as the height target. See src/world_map/note.rs#run_approach_and_idle_actions_80776440."
     },
     {
       "offset": 448,
       "size": 4,
       "type": "f32",
-      "name": "unk_1c0"
+      "name": "unk_1c0",
+      "note": "approach_target_z. The approach routine stores the third point component and later uses it as the z target. See src/world_map/note.rs#run_approach_and_idle_actions_80776440."
     },
     {
       "offset": 452,
       "size": 4,
       "type": "i32",
-      "name": "unk_1c4"
+      "name": "unk_1c4",
+      "note": "approach_wait_frames. The approach driver initializes the wait to sixty frames and tests the remaining count while waiting. See src/world_map/note.rs#run_approach_and_idle_actions_80776440."
     }
   ]
 }

@@ -5,7 +5,7 @@
 //!
 //! Set `NSMBW_TEST_RENDERER` to `vulkan`, `d3d11`, or `d3d12` (Direct3D
 //! requires Windows) to require that backend to initialize successfully.
-//! `vulkan-compat` forces the Vulkan compatibility paths.
+//! `vulkan-compat`, `d3d11-compat`, and `d3d12-compat` force the compatibility paths.
 
 use guest_mem::{Mem, NullMmio};
 use gx::Gpu;
@@ -34,6 +34,10 @@ fn headless(opts: Options) -> render::Res<Renderer> {
         "d3d12" => d3d_render::d3d12::Renderer::headless(opts).map(|r| Box::new(r) as Renderer),
         #[cfg(windows)]
         "d3d11" => d3d_render::d3d11::Renderer::headless(opts).map(|r| Box::new(r) as Renderer),
+        #[cfg(windows)]
+        "d3d11-compat" => d3d_render::d3d11::Renderer::headless_with_shader_logic(opts).map(|r| Box::new(r) as Renderer),
+        #[cfg(windows)]
+        "d3d12-compat" => d3d_render::d3d12::Renderer::headless_with_shader_logic(opts).map(|r| Box::new(r) as Renderer),
         _ => panic!("unsupported NSMBW_TEST_RENDERER={api}"),
     };
     Ok(result.unwrap_or_else(|error| panic!("cannot initialize {api}: {error}")))
@@ -152,6 +156,62 @@ fn px(s: &render::EfbSnapshot, x: usize, y: usize) -> [u8; 4] {
 
 fn near(a: [u8; 4], b: [u8; 4]) -> bool {
     a.iter().zip(b).all(|(x, y)| x.abs_diff(y) <= 2)
+}
+
+#[test]
+fn gx_indirect_mip_lod_matches_cpu() {
+    let Ok(renderer) = headless(Options { scale: 1.0, ..Default::default() }) else { return };
+    let mut g = Rig { mem: Mem::new(Box::new(NullMmio)), gpu: Gpu::default(), r: renderer };
+    // Map 0 is an I8 ramp in S. Map 1 is IA8 with a distinct, uniform
+    // alpha in each mip. The indirect matrix turns one alpha unit into one ramp texel.
+    for i in 0..512u32 {
+        let x = (i / 32 % 8) * 8 + i % 8;
+        g.mem.write_u8(0x8000_0000 + TEX0 + i, x as u8).unwrap();
+    }
+    for i in 0..80u32 {
+        let pixel = if i < 64 { 15u16 } else { 48 };
+        g.mem.write_u16(0x8000_0000 + TEX1 + i * 2, pixel << 8).unwrap();
+    }
+    for (mip_filter, bias, expected) in [
+        (2, 0i8, (15 + 48) / 2),
+        (2, -8, (15 * 3 + 48) / 4),
+        (1, 0, 48),
+    ] {
+        let mut s = setup();
+        texture(&mut s, 0, TEX0, 1);
+        texture(&mut s, 1, TEX1, 3);
+        texgen(&mut s);
+        s.xf(120, &[(3.0f32 / 128.0).to_bits()]);
+        s.bp(0x88, 63 | (7 << 10) | (1 << 20));
+        s.bp(0x30, 63).bp(0x31, 7);
+        s.bp(0x81, (1 << 7) | (mip_filter << 5) | (u32::from(bias as u8) << 9));
+        s.bp(0x85, 16 << 8);
+        // A 1.5 texel/pixel footprint gives GX LOD 8/16. The indirect
+        // S shift applies to the lookup coordinate, leaving the LOD intact.
+        s.bp(0x00, (1 << 4) | 1 | (1 << 16));
+        s.bp(0x28, 1 << 6).bp(0x27, 1).bp(0x25, 1);
+        s.bp(0x06, 512 | (2 << 22)).bp(0x07, 0).bp(0x08, 1 << 22);
+        s.bp(0x10, (1 << 9) | (6 << 13) | (6 << 16));
+        s.bp(0xC0, (15 << 12) | (15 << 8) | (15 << 4) | 8 | (1 << 19));
+        s.quad(0.0, 0.0, 64.0, 64.0, 0.5, [255; 4]);
+        assert_eq!(px(&g.run(&s), 12, 12), [expected, expected, expected, 255]);
+    }
+}
+
+#[test]
+fn gx_destination_alpha_replaces_blended_alpha() {
+    let Some(mut g) = rig() else { return };
+    let mut s = setup();
+    s.quad(0.0, 0.0, 128.0, 64.0, 0.5, [0, 0, 0, 255]);
+    s.bp(0x41, 0x18 | 1 | (4 << 8) | (5 << 5));
+    s.bp(0x42, 0x100 | 0x40);
+    s.quad(0.0, 0.0, 64.0, 64.0, 0.5, [255, 0, 0, 128]);
+    s.bp(0x42, 0);
+    s.quad(64.0, 0.0, 128.0, 64.0, 0.5, [255, 0, 0, 128]);
+
+    let snap = g.run(&s);
+    assert_eq!(px(&snap, 16, 16), [128, 0, 0, 0x40], "destination alpha replaces the blended alpha");
+    assert_eq!(px(&snap, 80, 16), [128, 0, 0, 191], "ordinary alpha still blends");
 }
 
 #[test]
@@ -7183,18 +7243,19 @@ fn authored_mdl0_pixel_state_matches_masked_fifo_and_xfb() {
             panic!("expected model immediately before the XFB copy");
         };
         let (expected, expected_xfb) = capture(&mut fifo, &reference);
-        // The blend factors use TEV alpha 219. The alpha channel blends from
-        // the authored destination override (64) over the existing 224.
+        // The RGB blend factors use TEV alpha 219. Destination alpha is
+        // replaced by the authored constant (64).
         let accepted = if writes == 0x18 {
-            [219, 0, 36, 87]
+            [219, 0, 36, 64]
         } else {
-            [0, 0, 255, 87]
+            [0, 0, 255, 64]
         };
         let visible = px(&expected, 68, 68);
         assert!(
             near(visible, accepted),
             "accepted pixel {visible:?}, expected {accepted:?}"
         );
+        assert_eq!(visible[3], accepted[3]);
         assert_eq!(px(&expected, 84, 66), [0, 0, 255, 224]);
         assert_eq!(px(&expected, 68, 84), [0, 255, 0, 128]);
         assert!(expected.depth[68 * 640 + 68] < expected.depth[66 * 640 + 84]);

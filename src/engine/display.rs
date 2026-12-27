@@ -4243,9 +4243,10 @@ pub unsafe fn cursor_acquire_target(cursor: usize, arg: u32) -> u32 {
                 cursor_view.set_unk_14(x);
                 cursor_view.set_unk_18(y);
 
-                // Horizontal clamp: low bound first, then the high bound.
+                // Horizontal clamp: low bound first, then the high bound. Both
+                // tests are `bge`/`ble`, so a NaN coordinate is kept.
                 let low = platform::read_f32(F32_R2_6690);
-                if low <= x {
+                if !(x < low) {
                     let high = platform::read_f32(F32_R2_668C);
                     if high < x {
                         cursor_view.set_unk_14(high);
@@ -4256,7 +4257,7 @@ pub unsafe fn cursor_acquire_target(cursor: usize, arg: u32) -> u32 {
 
                 // Vertical clamp: the C re-reads the stored word for the test.
                 let low = platform::read_f32(F32_R2_6698);
-                if low <= cursor_view.unk_18() {
+                if !(cursor_view.unk_18() < low) {
                     let high = platform::read_f32(F32_R2_6688);
                     if high < cursor_view.unk_18() {
                         cursor_view.set_unk_18(high);
@@ -9847,8 +9848,9 @@ pub unsafe fn d_pos_shake_move(state: usize) -> f32 {
     let delta = read_float(state, 4) - position * read_float(state, 8);
     let step = read_float(state, 0xC);
 
-    // observed: move `delta` toward zero by at most `step`.
-    let deadzoned = if zero <= delta {
+    // observed: move `delta` toward zero by at most `step`. The first test is
+    // `bge`, which a NaN also takes.
+    let deadzoned = if !(delta < zero) {
         let moved = delta - step;
         if moved <= zero {
             zero
@@ -9865,20 +9867,24 @@ pub unsafe fn d_pos_shake_move(state: usize) -> f32 {
     };
 
     // observed: clamp `deadzoned` to [-deadzone, +deadzone].
+    // observed 0x800D8128..0x800D8148: `>=` then `<=`, so a NaN passes through.
     let deadzone = read_float(state, 0x14);
-    let mut velocity = deadzone;
-    if deadzoned < deadzone {
-        velocity = deadzoned;
-        if deadzoned <= -deadzone {
-            velocity = -deadzone;
-        }
-    }
+    let mut velocity = if deadzoned >= deadzone {
+        deadzone
+    } else if deadzoned <= -deadzone {
+        -deadzone
+    } else {
+        deadzoned
+    };
 
+    // observed 0x800D8158..0x800D816C: only `-clamp <= v <= clamp` takes the
+    // settle arm; anything else (NaN too) adds the velocity.
     let clamp = read_float(state, 0x10);
     let mut next_position;
-    if velocity < -clamp || clamp < velocity {
+    if !(velocity >= -clamp) || !(velocity <= clamp) {
         next_position = position + velocity;
-    } else if zero <= position {
+    } else if !(position < zero) {
+        // observed 0x800D8178: `bge`, taken by a NaN too.
         next_position = position - clamp;
         if next_position <= zero {
             velocity = zero;
@@ -13693,8 +13699,8 @@ pub unsafe fn d_sc_boot_execute_state_nand_command_end_wait(boot: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// One flag update, one layout update, one manager call, one byte store and the
-/// `r13 - 0x7710` byte clear.
+/// One flag update, one layout update, one manager call and one byte store
+/// (the listing has no `r13 - 0x7710` store).
 ///
 /// # Safety
 /// The display-manager and layout getters must return live objects.
@@ -13709,7 +13715,6 @@ pub unsafe fn d_sc_boot_initialize_state_exist_file_check(boot: usize) {
     let _ = platform::call2(W78_FN_80108160, layout, 1);
 
     let _ = platform::call1(W90_FN_800CEE20, read_global_word(G_SAVE_MANAGER));
-    write_global_byte(W90_G_BOOT_BYTE_7710, 0);
     write_byte(boot, 0x100, 0);
 }
 
@@ -15546,7 +15551,8 @@ pub unsafe fn d_pos_go_and_come_exe_frm_set_move_data(
     }
 
     let edge = read_const_f32(W93_TABLE_MARKER_SPEED + row as usize * 4);
-    let period = (read_const_f32(W93_F32_SDA2_65A0) / edge) as i32;
+    // observed 0x800D7408: `fctiwz`, so NaN gives `i32::MIN`.
+    let period = crate::rel_fill::fctiwz(read_const_f32(W93_F32_SDA2_65A0) / edge) as i32;
     let curvature = edge * edge * read_const_f32(W93_F32_SDA2_6598);
     if mirrored {
         write_float(object, 0x54, edge);
@@ -15560,7 +15566,8 @@ pub unsafe fn d_pos_go_and_come_exe_frm_set_move_data(
         write_float(object, 0x50, -curvature);
     }
     write_word(object, 0x6C, period as u32);
-    write_word(object, 0x68, ((count - 1) * period) as u32);
+    let total = count.wrapping_sub(1).wrapping_mul(period);
+    write_word(object, 0x68, total as u32);
 }
 
 /// Advances the marker sweep by one frame and reports whether it wrapped.

@@ -464,7 +464,7 @@ pub unsafe fn da_yogan_intermittent_execute_state_splush_ready(actor: usize) {
         } else if old_step < platform::read_f32(crate::platform::rel(0x807D_0388)) {
             let counter = yogan_intermittent.unk_4bc() - 1;
             yogan_intermittent.set_unk_4bc(counter);
-            let mut position = crate::platform::GuestLocal::new( [0u32; 4]);
+            let mut position = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 2]);
             abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
             abi_call4!(
                 0x8019_8C30,
@@ -478,11 +478,9 @@ pub unsafe fn da_yogan_intermittent_execute_state_splush_ready(actor: usize) {
     }
 
     let threshold = platform::read_f32(crate::platform::rel(0x807D_0324));
-    if threshold <= old_height || height < threshold {
-        if threshold < old_height && height <= threshold {
-            yogan_intermittent.set_unk_4a8(platform::read_f32(crate::platform::rel(0x807D_0388)));
-        }
-    } else {
+    if (old_height < threshold && height >= threshold)
+        || (old_height > threshold && height <= threshold)
+    {
         yogan_intermittent.set_unk_4a8(platform::read_f32(crate::platform::rel(0x807D_0388)));
     }
 
@@ -558,7 +556,7 @@ pub unsafe fn da_yogan_intermittent_execute_state_splush(actor: usize) {
         0
     );
 
-    let mut position = crate::platform::GuestLocal::new( [0u32; 4]);
+    let mut position = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 2]);
     abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
     abi_call5!(
         0x8019_9390,
@@ -581,9 +579,9 @@ pub unsafe fn da_yogan_intermittent_execute_state_splush(actor: usize) {
     let step_unit = platform::read_f32(crate::platform::rel(0x807D_0318)) * platform::read_f32(crate::platform::rel(0x807D_0308));
     if zero == yogan_intermittent.unk_4a0() {
         if previous_step > zero {
-            yogan_intermittent.set_unk_4a8(-step_unit);
             let count = yogan_intermittent.unk_4bc();
-            yogan_intermittent.set_unk_4bc(count - 1);
+            yogan_intermittent.set_unk_4bc(count.wrapping_sub(1));
+            yogan_intermittent.set_unk_4a8(-step_unit);
         } else if previous_step < zero {
             yogan_intermittent.set_unk_4a8(step_unit);
         }
@@ -999,21 +997,16 @@ pub unsafe fn yogan_intermittent_step_toward_target(actor: usize) {
     if value < target {
         value += step;
         yogan_intermittent.set_unk_4a0(value);
-        if value <= target {
-            return;
+        if value > target {
+            yogan_intermittent.set_unk_4a0(target);
         }
-        yogan_intermittent.set_unk_4a0(target);
-        return;
+    } else if value > target {
+        value -= step;
+        yogan_intermittent.set_unk_4a0(value);
+        if value < target {
+            yogan_intermittent.set_unk_4a0(target);
+        }
     }
-    if value <= target {
-        return;
-    }
-    value -= step;
-    yogan_intermittent.set_unk_4a0(value);
-    if target <= value {
-        return;
-    }
-    yogan_intermittent.set_unk_4a0(target);
 }
 
 /// Dispatches virtual slot `0x14` on the `0x3F0` interface and returns

@@ -94,6 +94,8 @@ impl RendererChoice {
 pub struct Settings {
     /// The graphics API (next start).
     pub renderer: RendererChoice,
+    /// Probe for GPU GX vertex processing when starting a Direct3D window.
+    pub gpu_vertex_pull: bool,
     /// One of [`FPS_CHOICES`].
     pub fps: u32,
     pub vsync: bool,
@@ -204,7 +206,7 @@ pub struct Settings {
 
 impl Default for Settings {
     fn default() -> Self {
-        Self { renderer: RendererChoice::Auto, fps: 60, vsync: false, fullscreen: false, scale: 2.0, widescreen: true, wide_mode: WideMode::Fill, spinning_coins: true, depth_blur: true, perf_monitor: false, battery_saver: false, efb_copies_to_ram: false, perf_size: 50, volume: [100; 4], language: "en".into(), no_time_limit: false, infinite_lives: false, power_up: 1, cheated: [false; 3], autosave: true, exit_course: true, p1_character: true, file_characters: [0; 3], power_up_freeze: true, player_collision: true, keymap: Keymap::default(), padmap: Padmap::default(), rumble: true, smart_spin: true, mouse_gyro: false, reverse_tilt: true, wii_remotes: false, motion_sensors: true, bt_passthrough: false, hd_textures: false, texture_pack: String::new(), texture_dumps: false, mods: Vec::new(), game_speed: 100, fast_forward_speed: 300, level_timer: false, death_counter: false, input_display: 0 }
+        Self { renderer: RendererChoice::Auto, gpu_vertex_pull: false, fps: 60, vsync: false, fullscreen: false, scale: 2.0, widescreen: true, wide_mode: WideMode::Fill, spinning_coins: true, depth_blur: true, perf_monitor: false, battery_saver: false, efb_copies_to_ram: false, perf_size: 50, volume: [100; 4], language: "en".into(), no_time_limit: false, infinite_lives: false, power_up: 1, cheated: [false; 3], autosave: true, exit_course: true, p1_character: true, file_characters: [0; 3], power_up_freeze: true, player_collision: true, keymap: Keymap::default(), padmap: Padmap::default(), rumble: true, smart_spin: true, mouse_gyro: false, reverse_tilt: true, wii_remotes: false, motion_sensors: true, bt_passthrough: false, hd_textures: false, texture_pack: String::new(), texture_dumps: false, mods: Vec::new(), game_speed: 100, fast_forward_speed: 300, level_timer: false, death_counter: false, input_display: 0 }
     }
 }
 
@@ -267,6 +269,7 @@ impl Settings {
         if let Some(r) = t.get("renderer").and_then(toml::Value::as_str).and_then(RendererChoice::parse) {
             s.renderer = r;
         }
+        s.gpu_vertex_pull = flag("gpu_vertex_pull", s.gpu_vertex_pull);
         s.vsync = flag("vsync", s.vsync);
         s.fullscreen = flag("fullscreen", s.fullscreen);
         if let Some(a) = t.get("aspect").and_then(toml::Value::as_str) {
@@ -375,6 +378,7 @@ impl Settings {
              # fps: 60 (the game's own) or 30, which shows every other field.\n\
              # Renderer: \"auto\" (Vulkan, else Direct3D 12, else Direct3D 11), \"vulkan\", \"d3d12\" or \"d3d11\" (next start).\n\
              renderer = \"{}\"\n\
+             gpu_vertex_pull = {}\n\
              fps = {fps}\nvsync = {}\nfullscreen = {}\n\
              # EFB resolution: 0.5..8 times 480 lines (0.5, 0.75, 1, 1.5, 2, 3, 4, 6 or 8), or \"native\" for the window's height (next start).\n\
              scale = {scale}\n\
@@ -403,6 +407,7 @@ impl Settings {
              # players bump into and stand on each other. false: the level keeps going; players pass through each other.\n\
              power_up_freeze = {}\nplayer_collision = {}\n",
             self.renderer.key(),
+            self.gpu_vertex_pull,
             self.vsync,
             self.fullscreen,
             self.aspect_name(),
@@ -511,7 +516,7 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("nsmbw-settings-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join(FILE);
-        let s = Settings { renderer: RendererChoice::D3d11, fps: 30, vsync: true, fullscreen: true, scale: 0.0, widescreen: false, wide_mode: WideMode::Fill, spinning_coins: false, depth_blur: false, perf_monitor: true, battery_saver: true, efb_copies_to_ram: true, perf_size: 120, volume: [80, 70, 60, 50], language: "fr".into(), no_time_limit: true, infinite_lives: true, power_up: 7, cheated: [true, false, true], autosave: false, exit_course: false, p1_character: false, file_characters: [1, 3, 2], power_up_freeze: false, player_collision: false, keymap: {
+        let s = Settings { renderer: RendererChoice::D3d11, gpu_vertex_pull: true, fps: 30, vsync: true, fullscreen: true, scale: 0.0, widescreen: false, wide_mode: WideMode::Fill, spinning_coins: false, depth_blur: false, perf_monitor: true, battery_saver: true, efb_copies_to_ram: true, perf_size: 120, volume: [80, 70, 60, 50], language: "fr".into(), no_time_limit: true, infinite_lives: true, power_up: 7, cheated: [true, false, true], autosave: false, exit_course: false, p1_character: false, file_characters: [1, 3, 2], power_up_freeze: false, player_collision: false, keymap: {
             let mut k = Keymap::default();
             k.bind(input::keymap::JUMP, winit::keyboard::KeyCode::Backslash);
             k.bind(input::keymap::RUN, input::keymap::Key::Mouse(5));
@@ -536,6 +541,7 @@ jump = \"X\"
 jump = \"A\"
 ").unwrap();
         let old = Settings::load(&path);
+        assert!(!old.gpu_vertex_pull);
         assert_eq!((old.keymap.keys[input::keymap::RESTART].clone(), old.padmap.combos[input::keymap::RESTART].len()), (Settings::default().keymap.keys[input::keymap::RESTART].clone(), 1));
         for fps in [0, 144] {
             let legacy = Settings {

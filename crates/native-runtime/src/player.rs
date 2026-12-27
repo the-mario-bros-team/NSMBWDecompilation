@@ -5,6 +5,7 @@ use crate::{
     audio_cues::{AudioCue, AudioCueQueue},
     hud_state::HudState,
     tile_collision::{CollisionGrid, TileKind},
+    water_ice::Environment,
 };
 use std::collections::BTreeSet;
 
@@ -82,18 +83,57 @@ impl Player {
         hud: &mut HudState,
         audio: &mut AudioCueQueue,
     ) {
+        self.tick_in_environment(input, grid, hud, audio, Environment::default(), 0);
+    }
+
+    pub fn feet(&self) -> Vec3 {
+        let half_height = if self.motion == Motion::Crouching {
+            8.0
+        } else {
+            12.0
+        };
+        Vec3 {
+            y: self.position.y - half_height,
+            ..self.position
+        }
+    }
+
+    pub fn tick_in_environment(
+        &mut self,
+        input: Input,
+        grid: &CollisionGrid,
+        hud: &mut HudState,
+        audio: &mut AudioCueQueue,
+        environment: Environment,
+        elapsed: u64,
+    ) {
         if self.motion == Motion::Goal {
             return;
         }
         if self.invincibility > 0 {
             self.invincibility -= 1;
         }
+        let submerged = environment.submerged(self.position);
+        let grounded = self.motion == Motion::Grounded || self.motion == Motion::Crouching;
+        let on_ice = grounded && environment.slippery(self.feet());
         let direction = i8::from(input.right) - i8::from(input.left);
         if direction != 0 {
             self.facing = direction;
-            self.velocity.x = (self.velocity.x + f32::from(direction) * 0.45).clamp(-4.5, 4.5);
+            let (traction, speed) = if submerged {
+                (0.30, 3.0)
+            } else if on_ice {
+                (0.18, 4.5)
+            } else {
+                (0.45, 4.5)
+            };
+            self.velocity.x =
+                (self.velocity.x + f32::from(direction) * traction).clamp(-speed, speed);
         } else {
-            self.velocity.x *= if self.motion == Motion::Grounded {
+            self.velocity.x *= if submerged {
+                0.82
+            } else if on_ice {
+                0.96
+            } else if self.motion == Motion::Grounded {
                 0.72
             } else {
                 0.97
@@ -102,33 +142,48 @@ impl Player {
                 self.velocity.x = 0.0;
             }
         }
-        let grounded = self.motion == Motion::Grounded || self.motion == Motion::Crouching;
-        if grounded && input.jump {
-            self.velocity.y = 7.5;
+        if let Some(wind) = environment.wind {
+            self.velocity.x = (self.velocity.x + wind.at(elapsed)).clamp(-6.0, 6.0);
+        }
+        if submerged {
             self.motion = Motion::Airborne;
             self.jump_hold = 0;
-            audio.emit(AudioCue::Jump);
-        }
-        if input.ground_pound && !grounded {
-            self.motion = Motion::GroundPound;
-            self.velocity.y = -10.0;
-            self.jump_hold = 20;
-        }
-        if input.spin && !grounded {
-            self.velocity.y = self.velocity.y.max(4.0);
-        }
-        if self.velocity.y > 0.0 && input.jump_held && self.jump_hold < 12 {
-            self.velocity.y += 0.28;
-            self.jump_hold += 1;
+            self.wall_jump_ready = false;
+            self.velocity.y = self.velocity.y * 0.84 + 0.48 - 0.38 * environment.gravity_scale;
+            if input.jump {
+                self.velocity.y = self.velocity.y.max(2.8);
+            } else if input.crouch {
+                self.velocity.y -= 0.55;
+            }
+            self.velocity.y = self.velocity.y.clamp(-2.8, 3.2);
         } else {
-            self.velocity.y -= 0.38;
+            if grounded && input.jump {
+                self.velocity.y = 7.5;
+                self.motion = Motion::Airborne;
+                self.jump_hold = 0;
+                audio.emit(AudioCue::Jump);
+            }
+            if input.ground_pound && !grounded {
+                self.motion = Motion::GroundPound;
+                self.velocity.y = -10.0;
+                self.jump_hold = 20;
+            }
+            if input.spin && !grounded {
+                self.velocity.y = self.velocity.y.max(4.0);
+            }
+            if self.velocity.y > 0.0 && input.jump_held && self.jump_hold < 12 {
+                self.velocity.y += 0.28;
+                self.jump_hold += 1;
+            } else {
+                self.velocity.y -= 0.38 * environment.gravity_scale;
+            }
         }
         let mut half = Vec3 {
             x: 7.0,
             y: 12.0,
             z: 4.0,
         };
-        if input.crouch && grounded {
+        if input.crouch && grounded && !submerged {
             half.y = 8.0;
             self.motion = Motion::Crouching;
         } else if self.motion == Motion::Crouching {
@@ -139,7 +194,7 @@ impl Player {
             self.motion = Motion::Grounded;
             self.jump_hold = 0;
             self.wall_jump_ready = false;
-        } else if contact.wall_left || contact.wall_right {
+        } else if !submerged && (contact.wall_left || contact.wall_right) {
             self.motion = Motion::WallSlide;
             self.velocity.y = self.velocity.y.max(-2.0);
             self.wall_jump_ready = true;

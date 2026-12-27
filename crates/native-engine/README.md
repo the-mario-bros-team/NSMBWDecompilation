@@ -1,0 +1,44 @@
+# Native engine
+
+`NativeEngine::boot` takes save bytes, a course unlock graph, and optional campaign rules. Register courses with `register_course`. Each course supplies its parsed stage, collision grid, spawn, goal regions, and optional Star Coin regions. The caller can also supply screen layouts, cue effects, and a decoded BRSTM stream.
+
+Drive the controller by calling `tick` 60 times per second with menu commands or player inputs. Each successful call returns UI draw commands, the latest world frame when present, and 800 signed 16-bit stereo PCM frames at 48 kHz. While paused, the world frame stays visible and the audio and gameplay cursors stop. Persist the returned `committed_save` bytes on clear, game over, or quick save and pass them to `boot` to resume campaign progress.
+
+`snapshot` captures an in-process checkpoint of the runtime, mixer, menu, and course catalog. Pass it to `from_snapshot` or `load_snapshot` to resume at the exact frame and audio cursor. Use the save bytes for persistence across process restarts.
+
+## Software rendering and import
+
+Create a reusable `rasterizer::Framebuffer` with `Resolution::R640x360`, `R854x480`, or `R1280x720`. Call `render(&frame)` after a tick. `rgba()` returns tightly packed pixels in row order, `pixel_digest()` hashes those bytes, and `write_png` and `write_ppm` accept any `std::io::Write`. The renderer uses procedural markers, a bitmap font, and no texture assets.
+
+For an authored course, call `retail_bridge::CourseArchive::parse` with the archive bytes and `register` with the desired file, entrance, tilesets, grid dimensions, and gameplay rules. Registration expands the chosen collision layer and retains the visible placement layers. The selected entrance determines the starting zone and spawn. `retail_bridge::boot_from_save` validates the save image and highlights the header-selected slot.
+
+## Native demo and benchmark
+
+Run the standalone `native-nsmbw` binary from this crate. The demo uses an original training course and procedural sound effects. It advances one simulation tick at a time, without wall-clock pacing.
+
+```text
+cargo run --manifest-path crates/native-engine/Cargo.toml --bin native-nsmbw -- --headless-demo --ticks 180 --out-png demo.png --out-wav demo.wav --width 854 --height 480
+cargo run --release --manifest-path crates/native-engine/Cargo.toml --bin native-nsmbw -- --benchmark-ticks 120
+```
+
+The demo prints a JSON object with the final framebuffer FNV-1a digest, the digest of all interleaved PCM bytes, and the final runtime snapshot digest. To control playback, pass `--inputs` with one character per tick: `.` idles, `l` or `r` moves, `j` jumps, and `L` or `R` moves and jumps. Export paths must be new files.
+
+The benchmark times engine ticks, rasterization, and an independent stereo mixer workload. It reports whether the warmed raster scratch capacities stayed stable. The framebuffer reuses its pixel, sprite-order and spotlight buffers as long as the scene fits those capacities.
+
+## Authored archive and campaign replay
+
+`--course-archive PATH --goal X,Y,W,H --ticks N` plays one caller-authored U8 course. The goal specifies the lower-left corner and size in native world units. Set `--course-file N` or `--entrance N` to override the defaults. Pass each authored collision tileset with `--tileset SLOT PATH` (slots 0–3). The bridge reads the collision table and tile-object commands from the supplied archive. Use `--save-in PATH` to select a slot from an existing save image and `--out-save PATH` to export the resulting save.
+
+Use `--script PATH` for a text input recording. It accepts the compact controls above, whitespace, line comments beginning with `#`, and repeats such as `R r*90 . j*2`. One action runs per tick, and input becomes neutral once the script ends. The `replay_digest` in the JSON summary covers the ordered world, UI, and PCM output digests for every tick.
+
+`--campaign-soak --ticks 400` runs five original courses. It reopens the engine from committed save bytes after the fourth clear, then follows the saved next-world unlock. The summary reports how many courses cleared and how many save reloads occurred. PNG, WAV, and save output flags also work in this mode.
+
+## Match presentation and audio
+
+Choose Coin Battle or Free-for-All after selecting 2–4 players in the engine screen flow. Coin Battle ranks collected coins. Free-for-All ranks score, including descending player contacts. Competitive rounds display standings and tied winners at the finish independently of campaign save progress.
+
+The engine accepts caller-supplied PCM16 WAV or BRSTM streams through `BrstmStreamPlayer::decode`. Install compatible base and percussion tracks together to start their cursors in sync. Mounted companions enable percussion, the stage timer controls hurry speed, and the local listener's water state controls filtering. Call `set_invincibility_music` to control an optional priority track. Checkpoints preserve the mix and playback cursors.
+
+Pass a `native_ui::localized::LocalizedBmg` catalog and a course message key to show a localized map banner. The catalog uses English as a fallback and decodes only the escape actions bound by its caller. UI commands carry the original Unicode text, with width-aware wrapping and clipping.
+
+Run the standalone tests with `cargo test --manifest-path crates/native-engine/Cargo.toml`.

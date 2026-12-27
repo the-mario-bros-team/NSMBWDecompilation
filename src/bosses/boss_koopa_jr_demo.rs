@@ -1097,14 +1097,17 @@ pub unsafe fn run_player_demo_sequence_806639a0(this: usize) {
             let interface = abi_call1!(ptr_at(interface_vtable + 0x28), node + RecBossKoopaJrDemoSlot3f0::OFFSET_UNK_394) as usize;
             let name_vtable = platform::read_u32(interface) as usize;
             if abi_call2!(ptr_at(name_vtable + 0x14), interface, crate::platform::rel(0x8082_B5ACu32)) != 0 {
-                abi_call2!(0x8005_CA50, player_state, 1u32);
+                abi_call2!(0x8005_CA50, platform::read_u32(0x8042_9C94), 1u32);
                 DActor::at(this as usize).set_action_state(((DActor::at(this as usize).action_state() as i32) + 1) as u32);
             }
 
-            if call0_ret(crate::platform::rel(0x8066_3290)) == 0 {
-                let interface_vtable = RecBossKoopaJrDemoSlot3f0::at(node).unk_394() as usize;
-                let interface = abi_call1!(ptr_at(interface_vtable + 0x28), node + RecBossKoopaJrDemoSlot3f0::OFFSET_UNK_394) as usize;
-                let name_vtable = platform::read_u32(interface) as usize;
+            // The second lookup uses the original object saved in r25.
+            let region = call0_ret(crate::platform::rel(0x8066_3290));
+            let manager = object + DActorState::OFFSET_STATE_MGR;
+            let vtable = platform::read_u32(manager) as usize;
+            let interface = abi_call1!(ptr_at(vtable + 0x28), manager) as usize;
+            let name_vtable = platform::read_u32(interface) as usize;
+            if region == 0 {
                 if abi_call2!(ptr_at(name_vtable + 0x14), interface, crate::platform::rel(0x80C6_F6B0u32)) != 0
                     && RecResultOf80162d00BossKoopaJrDemo::at(object).unk_360() > 4
                 {
@@ -1112,9 +1115,6 @@ pub unsafe fn run_player_demo_sequence_806639a0(this: usize) {
                     call_f32_u32(crate::platform::rel(0x8066_3DF0), platform::read_f32(crate::platform::rel(0x807C_8BA4)), this as u32);
                 }
             } else {
-                let interface_vtable = RecBossKoopaJrDemoSlot3f0::at(node).unk_394() as usize;
-                let interface = abi_call1!(ptr_at(interface_vtable + 0x28), node + RecBossKoopaJrDemoSlot3f0::OFFSET_UNK_394) as usize;
-                let name_vtable = platform::read_u32(interface) as usize;
                 if abi_call2!(ptr_at(name_vtable + 0x14), interface, crate::platform::rel(0x80C6_F6ECu32)) != 0 {
                     // observed: 0.022 from 0x807C8B98.
                     call_f32_u32(crate::platform::rel(0x8066_3DF0), platform::read_f32(crate::platform::rel(0x807C_8B98)), this as u32);

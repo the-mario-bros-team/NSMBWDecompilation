@@ -442,7 +442,7 @@
 //! `0x80378008` (`lwz r3,0x80378008`), not the address that Ghidra printed.
 
 use crate::game::layouts::{Dat80377e00DataU8};
-use crate::game::layouts::{Dat80377e00Data, Dat80377fe8Data, MenuBaseArray, MenuBaseArrayI32, MenuBaseArrayU16, MenuBaseArrayU8, MenuColourArray, MenuColoursArray, MenuListArray, MenuManagerArray, MenuNameTableArray, MenuPaneTableArray, MenuSourceArray, MenuTableArray, MenuTextArray, MenuTextArrayU16, MenuThisArray, SBOptnBtn00Data, SBtryPwrData, STMsg00Data, TableBBtnl00Data, TableHomeButtonMidiData, TableP1DefBrlytData, TablePlayerWidgetData};
+use crate::game::layouts::{Dat80377fe8Data, MenuBaseArray, MenuBaseArrayI32, MenuBaseArrayU16, MenuBaseArrayU8, MenuColourArray, MenuColoursArray, MenuListArray, MenuManagerArray, MenuNameTableArray, MenuPaneTableArray, MenuSourceArray, MenuTableArray, MenuTextArray, MenuTextArrayU16, MenuThisArray, SBOptnBtn00Data, SBtryPwrData, STMsg00Data, TableBBtnl00Data, TableHomeButtonMidiData, TableP1DefBrlytData, TablePlayerWidgetData};
 use crate::boot::entry::SDA2_BASE;
 use crate::platform;
 use crate::ui::lyt::{
@@ -1886,14 +1886,13 @@ pub unsafe fn menu_confirm_pending(this: usize) {
 #[inline]
 unsafe fn dialog_dismiss_step(dialog: usize, kind: i32) {
     let home_button = HomeButton::at(dialog);
-    if (kind == 3 && (home_button.unk_18() as i32) == 5)
-        || (kind == 5 && home_button.unk_91() == 0)
+    if (kind == 3 && (home_button.unk_18() as i32) == 5) || (kind == 5 && home_button.unk_91() == 0)
     {
         let _ = platform::call1(FN_801AB640, (dialog + 0x5E8) as u32);
-        let _ = platform::call1(FN_801F3630, home_button.unk_20c());
+        let _ = platform::call1(0x801d_faf0, home_button.unk_20c());
     } else if home_button.unk_92() == 0 && kind > 3 {
         home_button.set_unk_98(1);
-        if call0_r(FN_801F38F0) == 0 {
+        if call0_r(FN_801DFAD0) == 0 {
             let _ = platform::call1(FN_801AB640, (dialog + 0x5E8) as u32);
             let _ = platform::call2(FN_801ABA70, (dialog + 0x5E8) as u32, 1);
             let ticks = (platform::read_u32(G_OS_BUS_CLOCK) / 4000) * 100;
@@ -1907,7 +1906,7 @@ unsafe fn dialog_dismiss_step(dialog: usize, kind: i32) {
             );
         }
     } else {
-        let _ = platform::call1(FN_801F3630, home_button.unk_20c());
+        let _ = platform::call1(0x801d_faf0, home_button.unk_20c());
     }
     home_button.set_unk_99(1);
 }
@@ -1983,7 +1982,7 @@ pub unsafe fn dialog_begin_dismiss(dialog: usize) {
     let data_info = HbmDataInfo::at(interface);
     let callback = data_info.unk_14() as usize;
     if callback != 0 {
-        let _ = platform::call2(callback, 3, numeric as u32);
+        let _ = platform::call2(callback, 3, numeric as f32 as i32 as u32);
     }
 }
 
@@ -4164,11 +4163,15 @@ pub unsafe fn controller_ct(this: usize, player: u32, owner: u32) -> usize {
     hbm_controller.set_unk_41(0);
     hbm_controller.set_unk_44(1);
 
-    if player < 4 {
-        Dat80377e00Data::at(DAT_80377E00).set_unk_0(player as usize, 0);
-        platform::call1(FN_801AB2E0, p32(TABLE_HOOK_TIMER + player as usize * 0x30));
-        platform::call1(FN_801AB2E0, p32(TABLE_EVENT_TIMER + player as usize * 0x30));
-        TablePlayerWidgetData::at(TABLE_PLAYER_WIDGET).set_unk_0(player as usize, p32(this));
+    if (player as i32) < 4 {
+        let offset = player.wrapping_mul(0x30);
+        platform::write_u8((DAT_80377E00 as u32).wrapping_add(player) as usize, 0);
+        platform::call1(FN_801AB2E0, (TABLE_HOOK_TIMER as u32).wrapping_add(offset));
+        platform::call1(FN_801AB2E0, (TABLE_EVENT_TIMER as u32).wrapping_add(offset));
+        platform::write_u32(
+            (TABLE_PLAYER_WIDGET as u32).wrapping_add(player << 2) as usize,
+            p32(this),
+        );
     }
     this
 }
@@ -4327,14 +4330,15 @@ pub unsafe fn controller_set_kpad(this: usize, source: usize, copy_position: u32
 pub unsafe fn controller_play_sound(this: usize, value: u32) {
     let hbm_controller = HbmController::at(this);
     if hbm_controller.unk_41() == 0 {
-        let scaled = (platform::read_f32(DAT_802F5A74) * (hbm_controller.unk_4() as i32) as f32)
-            as i32;
-        platform::in_frame(0x8017_4240, || remote_spk_play(
-            hbm_controller.unk_20() as usize,
-            HbmController::at(this).unk_0(),
+        let scaled =
+            (platform::read_f32(DAT_802F5A74) * f32::from_bits(hbm_controller.unk_4())) as i32;
+        platform::call4(
+            0x8017_4240,
+            hbm_controller.unk_20(),
+            hbm_controller.unk_0(),
             value,
-            scaled as i8 as u8,
-        ));
+            scaled as i8 as u32,
+        );
 
         let channel = HbmController::at(this).unk_0();
         if platform::call1(FN_801E1DD0, channel) != 0 {
@@ -6212,7 +6216,7 @@ pub unsafe fn remote_spk_update_speaker() {
                 if platform::call1(FN_801E35F0, player) == 0 {
                     let frames = HbmRemoteSpk::at(record).unk_5e().wrapping_add(1);
                     HbmRemoteSpk::at(record).set_unk_5e(frames);
-                    if frames > 0x3C {
+                    if (frames as i8) > 0x3C {
                         HbmRemoteSpk::at(record).set_unk_50(0);
                     }
                 } else {
@@ -6244,17 +6248,12 @@ pub unsafe fn remote_spk_update_speaker() {
                         0x28,
                         p32(output.as_mut_ptr() as usize),
                     );
-                    platform::call3(
-                        FN_801E3680,
-                        player,
-                        p32(output.as_mut_ptr() as usize),
-                        0x14,
-                    );
+                    platform::call3(FN_801E3680, player, p32(output.as_mut_ptr() as usize), 0x14);
                     HbmRemoteSpk::at(record).set_unk_5c(0);
                     HbmRemoteSpk::at(record).set_unk_5e(0);
                     let pointer = HbmRemoteSpk::at(record).unk_50().wrapping_add(0x50);
                     HbmRemoteSpk::at(record).set_unk_50(pointer);
-                    let remaining = (HbmRemoteSpk::at(record).unk_54() as i32) - 0x50;
+                    let remaining = (HbmRemoteSpk::at(record).unk_54() as i32).wrapping_sub(0x50);
                     HbmRemoteSpk::at(record).set_unk_54((remaining) as u32);
                     if remaining < 1 {
                         HbmRemoteSpk::at(record).set_unk_58(0xFFFF_FFFF);
@@ -7311,7 +7310,8 @@ pub unsafe fn pane_component_contain(x: f64, y: f64, this: usize) -> u32 {
         p32(matrix.as_mut_ptr() as usize),
     );
 
-    let point = crate::platform::GuestLocal::at_frame(8, [x as f32, y as f32, read_f32(G_802F5A58)]);
+    let point =
+        crate::platform::GuestLocal::at_frame(8, [x as f32, y as f32, read_f32(G_802F5A58)]);
     let mut projected = crate::platform::GuestLocal::at_frame_unwritten(0x28, [0f32; 4]);
     platform::call3(
         FN_801C1160,
@@ -7328,15 +7328,10 @@ pub unsafe fn pane_component_contain(x: f64, y: f64, this: usize) -> u32 {
         frame,
     );
 
-    let outside = projected[0] < bounds[0]
-        || bounds[2] < projected[0]
-        || projected[1] < bounds[3]
-        || bounds[1] < projected[1];
-    if outside {
-        0
-    } else {
-        1
-    }
+    (bounds[0] <= projected[0]
+        && projected[0] <= bounds[2]
+        && bounds[3] <= projected[1]
+        && projected[1] <= bounds[1]) as u32
 }
 
 /// Empty tail of a per-player widget hook.
@@ -7610,12 +7605,18 @@ unsafe fn push_vertex(
     platform::write_f32(GX_FIFO, x);
     platform::write_f32(GX_FIFO, y);
     if colour != 0 {
-        platform::write_u32(GX_FIFO, MenuColourArray::at(colour).unk_0(colour_offset as usize));
+        platform::write_u32(
+            GX_FIFO,
+            MenuColourArray::at(colour).unk_0(colour_offset as usize),
+        );
     }
     let mut index = 0usize;
     while (index as i32) < count {
-        platform::write_f32(GX_FIFO, read_f32(rows + index * 0x20 + colour_offset));
-        platform::write_f32(GX_FIFO, read_f32(rows + index * 0x20 + colour_offset + 4));
+        platform::write_f32(GX_FIFO, read_f32(rows + index * 0x20 + colour_offset * 2));
+        platform::write_f32(
+            GX_FIFO,
+            read_f32(rows + index * 0x20 + colour_offset * 2 + 4),
+        );
         index += 1;
     }
 }
@@ -7661,9 +7662,9 @@ pub unsafe fn detail_draw_quad_8017ef70(
     if colours != 0 {
         let mut index = 0usize;
         while index < 2 {
-            words[index * 2] = scale_alpha(MenuColoursArray::at(colours).unk_0(index as usize), scale);
-            words[index * 2 + 1] =
-                scale_alpha(MenuRow8::at(colours + index * 8).unk_4(), scale);
+            words[index * 2] =
+                scale_alpha(MenuColoursArray::at(colours).unk_0(index as usize), scale);
+            words[index * 2 + 1] = scale_alpha(MenuRow8::at(colours + index * 8).unk_4(), scale);
             index += 1;
         }
     }
@@ -7673,7 +7674,14 @@ pub unsafe fn detail_draw_quad_8017ef70(
     } else {
         0
     };
-    platform::in_frame(0x8017_EA10, || detail_draw_quad(a, b, count as i32, rows as usize, colour_pointer));
+    platform::call5(
+        0x8017_ea10,
+        a as u32,
+        b as u32,
+        count as u32,
+        rows,
+        colour_pointer as u32,
+    );
 }
 
 /// Multiplies the alpha byte of one `0xRRGGBBAA` colour word.
@@ -7700,7 +7708,7 @@ fn scale_alpha(word: u32, scale: u32) -> u32 {
     if scale == 0xFF {
         word
     } else {
-        let alpha = (word & 0xFF).wrapping_mul(scale) / 0xFF;
+        let alpha = ((word & 0xFF).wrapping_mul(scale) as i32 / 0xff) as u8 as u32;
         (word & 0xFFFF_FF00) | alpha
     }
 }
@@ -7985,16 +7993,8 @@ pub unsafe fn home_button_init(this: usize) {
 
     if home_button.unk_97() != 0 {
         platform::call1(FN_801A3420, p32(this + 0x634));
-        platform::call2(
-            FN_801A0CA0,
-            home_button.unk_794(),
-            home_button.unk_798(),
-        );
-        platform::call2(
-            FN_801A9AF0,
-            home_button.unk_62c(),
-            home_button.unk_630(),
-        );
+        platform::call2(FN_801A0CA0, home_button.unk_794(), home_button.unk_798());
+        platform::call2(FN_801A9AF0, home_button.unk_62c(), home_button.unk_630());
         platform::call1(FN_801A1910, home_button.unk_624() as u32);
         platform::call1(FN_801A1920, home_button.unk_626() as u32);
         platform::call1(FN_801A1930, home_button.unk_628() as u32);
@@ -8010,20 +8010,16 @@ pub unsafe fn home_button_init(this: usize) {
 
     let layout = home_button.unk_250() as usize;
     platform::call1(vtable_method(layout, 0, 0xC), p32(layout));
+    let layout = home_button.unk_250() as usize;
     platform::call2(vtable_method(layout, 0, 0x38), p32(layout), 0);
 
-    let buttons = home_button.unk_c() as usize;
-    for index in 0..buttons {
+    let mut index = 0i32;
+    while index < home_button.unk_c() as i32 {
         let name = TableBBtnl00Data::at(TABLE_B_BTNL_00).unk_0(index as usize);
         let group = home_button.unk_238() as usize;
         let gui = HbmGuiManager::at(group);
         let layout = gui.unk_10() as usize;
-        let pane = platform::call3(
-            vtable_method(layout, 0, 0x3C),
-            p32(layout),
-            name,
-            1,
-        );
+        let pane = platform::call3(vtable_method(layout, 0, 0x3C), p32(layout), name, 1);
         let control_object = home_button.unk_250() as usize;
         let control = platform::call2(
             vtable_method(control_object, 0, 0x4C),
@@ -8031,9 +8027,10 @@ pub unsafe fn home_button_init(this: usize) {
             pane,
         );
         platform::call2(vtable_method(control as usize, 0, 0x50), control, 1);
+        index += 1;
     }
 
-    menu_refresh_buttons(this);
+    platform::call1(0x8017_9e60, p32(this));
 
     let mut rectangle = crate::platform::GuestLocal::at_frame_unwritten(0x20, [0u32; 4]);
     platform::call2(
@@ -8046,29 +8043,27 @@ pub unsafe fn home_button_init(this: usize) {
     }
 
     let group = home_button.unk_238() as usize;
-    platform::call2(
-        vtable_method(group, 0, 0x24),
-        p32(group),
-        p32(this + 0x258),
-    );
+    platform::call2(vtable_method(group, 0, 0x24), p32(group), p32(this + 0x258));
 
     for player in 0..4usize {
         let owner = MenuRow4::at(this + player * 4).unk_23c() as usize;
         let owner_view = HbmPlayerOwner::at(owner);
-        platform::call2(
-            vtable_method(owner, 0, 0x24),
-            p32(owner),
-            p32(this + 0x258),
-        );
+        platform::call2(vtable_method(owner, 0, 0x24), p32(owner), p32(this + 0x258));
         let pane = platform::call3(
             vtable_method(owner_view.unk_10() as usize, 0, 0x3C),
             owner_view.unk_10(),
             platform::read_u32(S_N_TRANS),
             1,
         ) as usize;
-        LytPane::at(pane as usize).translate().set_x(read_f32(DAT_802F5DA8));
-        LytPane::at(pane as usize).translate().set_y(read_f32(DAT_802F5DA8));
-        LytPane::at(pane as usize).translate().set_z(read_f32(DAT_802F5D90));
+        LytPane::at(pane as usize)
+            .translate()
+            .set_x(read_f32(DAT_802F5DA8));
+        LytPane::at(pane as usize)
+            .translate()
+            .set_y(read_f32(DAT_802F5DA8));
+        LytPane::at(pane as usize)
+            .translate()
+            .set_z(read_f32(DAT_802F5D90));
     }
 
     let control = home_button.unk_250() as usize;
@@ -8089,13 +8084,16 @@ pub unsafe fn home_button_init(this: usize) {
 
     for player in 0..4usize {
         MenuRow4::at(this + player * 4).set_unk_58(0);
-        let widget = MenuRow4::at(this + player * 4).unk_2ac() as usize;
-        controller_set_in_valid_pos(widget);
-        controller_clr_kpad_button(widget);
-        controller_disconnect();
-        controller_clr_battery_flag(widget);
-        platform::in_frame(0x8017_31F0, || controller_init_callback(widget));
-        controller_init_sound(widget);
+        for address in [
+            0x8017_34c0,
+            0x8017_34a0,
+            0x8017_34f0,
+            0x8017_3a10,
+            0x8017_31f0,
+            0x8017_3610,
+        ] {
+            platform::call1(address, MenuRow4::at(this + player * 4).unk_2ac());
+        }
         MenuRow4::at(this + player * 4).set_unk_210(read_f32(DAT_802F5D90));
         MenuRow4::at(this + player * 4).set_unk_220(read_f32(DAT_802F5D90));
     }
@@ -8148,7 +8146,9 @@ pub unsafe fn home_button_init(this: usize) {
         pane_fields_2.set_unk_cf(pane_fields_2.unk_cf() & 0xFE);
     }
 
-    platform::in_frame(0x8017_3E40, || remote_spk_start(home_button.unk_2bc() as usize));
+    platform::in_frame(0x8017_3E40, || {
+        remote_spk_start(home_button.unk_2bc() as usize)
+    });
     platform::call2(FN_801769B0, p32(this), 0);
 
     let owner = platform::read_u32(DAT_80377FB8) as usize;
@@ -8920,7 +8920,7 @@ unsafe fn menu_sound_event(menu: usize, id: u32) {
         handled = platform::call2(callback, 5, id);
     }
     if handled == 0 {
-        platform::in_frame(0x8017_47A0, || homebutton_play_seq(id));
+        platform::call1(0x8017_47a0, id);
     }
 }
 
@@ -9084,18 +9084,19 @@ const FN_801BDCB0: usize = 0x801B_DCB0;
 /// preceding `+0x2F0` indexing because the export loses its assignment.
 pub unsafe fn home_button_calc(menu: usize, records: usize) {
     let home_button = HomeButton::at(menu);
-    // observed: the three arrays are released before the state machine runs.
-    let pair_count = home_button.unk_10() as i32;
-    for index in 0..pair_count as usize {
-        platform::in_frame(0x8017_15D0, || group_anm_controller_do_calc(indexed_word(menu, 0xB0 + index as i32) as usize));
+    let control = home_button.unk_250() as usize;
+    platform::call1(vtable_method(control, 0, 0x10), p32(control));
+    let mut index = 0i32;
+    while index < home_button.unk_10() as i32 {
+        platform::call1(0x8017_15d0, indexed_word(menu, 0xb0 + index));
+        index += 1;
     }
-    for index in 0..0x0Fusize {
-        platform::in_frame(0x8017_15D0, || group_anm_controller_do_calc(indexed_word(menu, 0x106 + index as i32) as usize));
+    for index in 0..0x0f {
+        platform::call1(0x8017_15d0, indexed_word(menu, 0x106 + index));
     }
-    for index in 0..0x4Ausize {
-        platform::in_frame(0x8017_15D0, || group_anm_controller_do_calc(indexed_word(menu, 0xBC + index as i32) as usize));
+    for index in 0..0x4a {
+        platform::call1(0x8017_15d0, indexed_word(menu, 0xbc + index));
     }
-
     let resource = home_button.unk_4() as usize;
     let data_info = HbmDataInfo::at(resource);
     let slide = read_f32(DAT_802F5DAC) as f64;
@@ -9122,13 +9123,15 @@ pub unsafe fn home_button_calc(menu: usize, records: usize) {
             slice_view.set_unk_210(read_f32(DAT_802F5D90));
             slice_view.set_unk_220(read_f32(DAT_802F5D90));
             if widget_view.unk_1c() != 0 {
-                controller_stop_motor(widget);
+                platform::call1(FN_801738F0, widget as u32);
             }
         } else {
             let mut value = current - data_info.unk_30();
             slice_view.set_unk_210(value);
-            if value as f64 <= read_f32(DAT_802F5D90) as f64 || (home_button.unk_14() as i32) == 0x11 {
-                controller_stop_motor(widget);
+            if value as f64 <= read_f32(DAT_802F5D90) as f64
+                || (home_button.unk_14() as i32) == 0x11
+            {
+                platform::call1(FN_801738F0, widget as u32);
                 slice_view.set_unk_210(read_f32(DAT_802F5D90));
                 slice_view.set_unk_220(settle);
             }
@@ -9180,12 +9183,11 @@ pub unsafe fn home_button_calc(menu: usize, records: usize) {
         }
         3 => {
             let index = home_button.unk_18() as i32;
-            if read_word(indexed_word(menu, 0xBC + index) as usize, 0x14) != 1
-                && index != 5
-            {
+            if read_word(indexed_word(menu, 0xBC + index) as usize, 0x14) != 1 && index != 5 {
                 for player in 0..4usize {
                     for sub in 0..4usize {
-                        let name = SBtryPwrData::at(S_BTRY_PWR).unk_0((player * 4 + sub) as usize) as usize;
+                        let name = SBtryPwrData::at(S_BTRY_PWR).unk_0((player * 4 + sub) as usize)
+                            as usize;
                         set_pane_visible(layout_pane(menu, 0x238, name), false);
                     }
                 }
@@ -9202,7 +9204,8 @@ pub unsafe fn home_button_calc(menu: usize, records: usize) {
                 home_button.set_unk_14(4);
                 let owner = read_word(platform::read_u32(DAT_80377FB8) as usize, 4) as usize;
                 let owner_fields = UirMenuOwner7::at(owner);
-                home_button.set_unk_234((read_f32(DAT_802F5DD4) / owner_fields.unk_30()) as i32 as u32);
+                home_button
+                    .set_unk_234((read_f32(DAT_802F5DD4) / owner_fields.unk_30()) as i32 as u32);
             }
         }
         4 => {
@@ -9274,7 +9277,7 @@ pub unsafe fn home_button_calc(menu: usize, records: usize) {
                     home_button.set_unk_1c((elapsed + 1) as u32);
                     if (home_button.unk_61c() as i32) < elapsed + 1 {
                         home_button.set_unk_14(7);
-                        if call0_r(FN_801F38F0) == 0 {
+                        if call0_r(FN_801DFAD0) == 0 {
                             arm_scroll_timer(menu, 1);
                         }
                         home_button.set_unk_92(1);
@@ -9284,7 +9287,7 @@ pub unsafe fn home_button_calc(menu: usize, records: usize) {
                     home_button.set_unk_1c((elapsed + 1) as u32);
                     if (home_button.unk_61c() as i32) < elapsed + 1 {
                         home_button.set_unk_14(7);
-                        if call0_r(FN_801F38F0) == 0 {
+                        if call0_r(FN_801DFAD0) == 0 {
                             arm_scroll_timer(menu, 1);
                         }
                         home_button.set_unk_92(1);
@@ -9293,7 +9296,7 @@ pub unsafe fn home_button_calc(menu: usize, records: usize) {
                     let selected = home_button.unk_88() as i32;
                     let widget = indexed_word(menu, 0xAB + selected) as usize;
                     let enabled = platform::call1(FN_80173860, p32(widget));
-                    if enabled == 0 || platform::in_frame(0x8017_35B0, || controller_is_playing_sound_id(widget, 5)) != 0 {
+                    if enabled == 0 || platform::call2(0x8017_35b0, widget as u32, 5) != 0 {
                         home_button.set_unk_14(6);
                         home_button.set_unk_1c(home_button.unk_620());
                     }
@@ -9308,7 +9311,7 @@ pub unsafe fn home_button_calc(menu: usize, records: usize) {
         }
         7 => {
             if home_button.unk_92() != 0 {
-                platform::call1(FN_801F3630, home_button.unk_20c());
+                platform::call1(0x801d_faf0, home_button.unk_20c());
                 remote_spk_clear_pcm(home_button.unk_2bc() as usize);
                 let control = home_button.unk_250() as usize;
                 for index in 0..8u32 {
@@ -9339,10 +9342,19 @@ pub unsafe fn home_button_calc(menu: usize, records: usize) {
                 if index == 0x0D {
                     activate_pair(menu, 0x11, 0x0C);
                     activate_pair(menu, 0x12, 0x0C);
-                    set_pane_visible(layout_pane(menu, 0x238, platform::read_u32(S_T_DIALOG) as usize), false);
+                    set_pane_visible(
+                        layout_pane(menu, 0x238, platform::read_u32(S_T_DIALOG) as usize),
+                        false,
+                    );
                 } else if index == 6 {
-                    set_pane_visible(layout_pane(menu, 0x238, platform::read_u32(S_T_MSG_00) as usize), false);
-                    set_pane_visible(layout_pane(menu, 0x238, platform::read_u32(S_T_MSG_01) as usize), false);
+                    set_pane_visible(
+                        layout_pane(menu, 0x238, platform::read_u32(S_T_MSG_00) as usize),
+                        false,
+                    );
+                    set_pane_visible(
+                        layout_pane(menu, 0x238, platform::read_u32(S_T_MSG_01) as usize),
+                        false,
+                    );
                 }
                 home_button.set_unk_14(2);
             }
@@ -9352,7 +9364,7 @@ pub unsafe fn home_button_calc(menu: usize, records: usize) {
             if read_word(indexed_word(menu, 0xBC + index) as usize, 0x14) != 1 {
                 if home_button.unk_8c() != 0 {
                     for player in 0..4usize {
-                        controller_stop_motor(indexed_word(menu, 0xAB + player as i32) as usize);
+                        platform::call1(FN_801738F0, indexed_word(menu, 0xab + player as i32));
                     }
                 }
                 home_button.set_unk_14(2);
@@ -9439,7 +9451,10 @@ pub unsafe fn home_button_calc(menu: usize, records: usize) {
         0x0E => {
             let index = home_button.unk_18() as i32;
             if read_word(indexed_word(menu, 0x106 + index) as usize, 0x14) != 1 {
-                set_pane_visible(layout_pane(menu, 0x238, platform::read_u32(S_T_DIALOG) as usize), false);
+                set_pane_visible(
+                    layout_pane(menu, 0x238, platform::read_u32(S_T_DIALOG) as usize),
+                    false,
+                );
                 let index = if data_info.unk_18() == 0 {
                     find_menu_pair(1, 1)
                 } else {
@@ -9481,14 +9496,17 @@ pub unsafe fn home_button_calc(menu: usize, records: usize) {
             let pane = indexed_word(menu, 0xBC + index) as usize;
             let pane_view_3 = HbmLytPane::at(pane);
             if pane_view_3.unk_14() == 1 {
-                let span = f32::from_bits(pane_view_3.unk_4()) - f32::from_bits(pane_view_3.unk_c());
+                let span =
+                    f32::from_bits(pane_view_3.unk_4()) - f32::from_bits(pane_view_3.unk_c());
                 let progress = span / home_button.unk_79c();
                 if (home_button.unk_b8() as i32) != 3 {
                     if home_button.unk_97() != 0 {
                         let value = (read_f32(DAT_802F5DD8) * progress) as i32;
                         platform::call1(FN_801A1910, value as u32 & 0xFFFF);
                     }
-                    platform::in_frame(0x8017_4CC0, || homebutton_set_volume_all_seq(progress as f64));
+                    platform::in_frame(0x8017_4CC0, || {
+                        homebutton_set_volume_all_seq(progress as f64)
+                    });
                 }
             } else {
                 home_button.set_unk_14(0x11);
@@ -9496,7 +9514,9 @@ pub unsafe fn home_button_calc(menu: usize, records: usize) {
                     if home_button.unk_97() != 0 {
                         platform::call1(FN_801A1910, 0);
                     }
-                    platform::in_frame(0x8017_4CC0, || homebutton_set_volume_all_seq(read_f32(DAT_802F5D90) as f64));
+                    platform::in_frame(0x8017_4CC0, || {
+                        homebutton_set_volume_all_seq(read_f32(DAT_802F5D90) as f64)
+                    });
                 }
             }
         }
@@ -9506,28 +9526,11 @@ pub unsafe fn home_button_calc(menu: usize, records: usize) {
                 platform::in_frame(0x8017_4AF0, || homebutton_stop_all_seq());
                 if home_button.unk_97() != 0 {
                     platform::call1(FN_801A3420, p32(menu + 0x634));
-                    platform::call2(
-                        FN_801A0CA0,
-                        home_button.unk_794(),
-                        home_button.unk_798(),
-                    );
-                    platform::call2(
-                        FN_801A9AF0,
-                        home_button.unk_62c(),
-                        home_button.unk_630(),
-                    );
-                    platform::call1(
-                        FN_801A1910,
-                        home_button.unk_624() as u32,
-                    );
-                    platform::call1(
-                        FN_801A1920,
-                        home_button.unk_626() as u32,
-                    );
-                    platform::call1(
-                        FN_801A1930,
-                        home_button.unk_628() as u32,
-                    );
+                    platform::call2(FN_801A0CA0, home_button.unk_794(), home_button.unk_798());
+                    platform::call2(FN_801A9AF0, home_button.unk_62c(), home_button.unk_630());
+                    platform::call1(FN_801A1910, home_button.unk_624() as u32);
+                    platform::call1(FN_801A1920, home_button.unk_626() as u32);
+                    platform::call1(FN_801A1930, home_button.unk_628() as u32);
                 }
                 home_button.set_unk_97(0);
             }
@@ -9537,11 +9540,13 @@ pub unsafe fn home_button_calc(menu: usize, records: usize) {
             platform::call1(FN_801E3460, level as i32 as u32 & 0xFF);
             platform::call1(FN_801E1820, 0);
             remote_spk_clear_pcm(home_button.unk_2bc() as usize);
-            platform::in_frame(0x8017_3F20, || remote_spk_stop(home_button.unk_2bc() as usize));
+            platform::in_frame(0x8017_3F20, || {
+                remote_spk_stop(home_button.unk_2bc() as usize)
+            });
 
             for player in 0..4usize {
                 let widget = indexed_word(menu, 0xAB + player as i32) as usize;
-                controller_stop_motor(widget);
+                platform::call1(FN_801738F0, widget as u32);
                 platform::in_frame(0x8017_3290, || controller_clear_callback(widget));
             }
 
@@ -9589,7 +9594,7 @@ pub unsafe fn home_button_calc(menu: usize, records: usize) {
                     if home_button.unk_92() == 0 {
                         skip = true;
                     } else {
-                        platform::call1(FN_801F3630, home_button.unk_20c());
+                        platform::call1(0x801d_faf0, home_button.unk_20c());
                         home_button.set_unk_98(0);
                     }
                 }
@@ -9599,8 +9604,14 @@ pub unsafe fn home_button_calc(menu: usize, records: usize) {
                         let pane_fields = UirMenuPane13::at(pane);
                         let _ = platform::call1(FN_80171400, pane as u32);
                         pane_fields.set_unk_14(0);
-                        set_pane_visible(layout_pane(menu, 0x238, platform::read_u32(S_T_MSG_00) as usize), false);
-                        set_pane_visible(layout_pane(menu, 0x238, platform::read_u32(S_T_MSG_01) as usize), false);
+                        set_pane_visible(
+                            layout_pane(menu, 0x238, platform::read_u32(S_T_MSG_00) as usize),
+                            false,
+                        );
+                        set_pane_visible(
+                            layout_pane(menu, 0x238, platform::read_u32(S_T_MSG_01) as usize),
+                            false,
+                        );
                         let dialog = indexed_word(menu, 0x114) as usize;
                         if read_word(dialog, 0x14) == 1 {
                             let _ = platform::call1(FN_80171400, p32(dialog));
@@ -9618,18 +9629,23 @@ pub unsafe fn home_button_calc(menu: usize, records: usize) {
                         if home_button.unk_97() != 0 {
                             platform::call1(FN_801A1910, 0);
                         }
-                        platform::in_frame(0x8017_4CC0, || homebutton_set_volume_all_seq(read_f32(DAT_802F5D90) as f64));
+                        platform::in_frame(0x8017_4CC0, || {
+                            homebutton_set_volume_all_seq(read_f32(DAT_802F5D90) as f64)
+                        });
                     }
                 }
             } else {
-                let difference = (home_button.unk_458() as i32).wrapping_sub(home_button.unk_454() as i32);
+                let difference =
+                    (home_button.unk_458() as i32).wrapping_sub(home_button.unk_454() as i32);
                 let progress = difference as f32 / home_button.unk_79c();
                 if (home_button.unk_b8() as i32) != 3 {
                     if home_button.unk_97() != 0 {
                         let value = (read_f32(DAT_802F5DD8) * progress) as i32;
                         platform::call1(FN_801A1910, value as u32 & 0xFFFF);
                     }
-                    platform::in_frame(0x8017_4CC0, || homebutton_set_volume_all_seq(progress as f64));
+                    platform::in_frame(0x8017_4CC0, || {
+                        homebutton_set_volume_all_seq(progress as f64)
+                    });
                 }
             }
         }
@@ -10578,7 +10594,7 @@ pub unsafe fn home_button_start_left_event(menu: usize, button_table: usize) {
 /// terminators found in the export, and the `+0x8C` byte role is inferred.
 pub unsafe fn home_button_start_trig_event(menu: usize, button_table: usize) {
     let home_button = HomeButton::at(menu);
-    let selected = menu_button_index(menu, button_table);
+    let selected = platform::call2(0x8017_cf10, menu as u32, button_table as u32) as i32;
     let resource = home_button.unk_4() as usize;
     let data_info = HbmDataInfo::at(resource);
 
@@ -10611,9 +10627,8 @@ pub unsafe fn home_button_start_trig_event(menu: usize, button_table: usize) {
 
                 let pane = layout_pane(menu, 0x238, platform::read_u32(S_T_DIALOG) as usize);
                 let pane = if list_contains_marker(pane) { pane } else { 0 };
-                let text_offset = 0xBC
-                    + (selected as usize + 2) * 4
-                    + data_info.unk_1c() as usize * 0x18;
+                let text_offset =
+                    0xBC + (selected as usize + 2) * 4 + data_info.unk_1c() as usize * 0x18;
                 let text = read_word(menu, text_offset) as usize;
                 let length = if data_info.unk_24() & (selected as u32 + 1) == 0 {
                     text_length_after_open_quote(text)
@@ -10629,7 +10644,10 @@ pub unsafe fn home_button_start_trig_event(menu: usize, button_table: usize) {
                         length,
                     );
                 }
-                set_pane_visible(layout_pane(menu, 0x238, platform::read_u32(S_T_DIALOG) as usize), true);
+                set_pane_visible(
+                    layout_pane(menu, 0x238, platform::read_u32(S_T_DIALOG) as usize),
+                    true,
+                );
             }
         } else {
             match selected - count {
@@ -10725,9 +10743,11 @@ pub unsafe fn home_button_start_trig_event(menu: usize, button_table: usize) {
                     }
                     for player in 0..4usize {
                         let widget = indexed_word(menu, 0xAB + player as i32) as usize;
-                        platform::in_frame(0x8017_3880, || controller_start_motor(widget));
-                        UirMenuRow4::at(menu + player * 4).set_unk_210(platform::read_u32(DAT_802F5D90));
-                        UirMenuRow4::at(menu + player * 4).set_unk_220(platform::read_u32(DAT_802F5D90));
+                        platform::call1(0x8017_3880, widget as u32);
+                        UirMenuRow4::at(menu + player * 4)
+                            .set_unk_210(platform::read_u32(DAT_802F5D90));
+                        UirMenuRow4::at(menu + player * 4)
+                            .set_unk_220(platform::read_u32(DAT_802F5D90));
                     }
                     home_button.set_unk_14(9);
                 }
@@ -10755,17 +10775,28 @@ pub unsafe fn home_button_start_trig_event(menu: usize, button_table: usize) {
                     for player in 0..4usize {
                         let widget = indexed_word(menu, 0xAB + player as i32) as usize;
                         let widget_view = HbmController::at(widget);
-                        UirMenuRow4::at(menu + player * 4).set_unk_210(platform::read_u32(DAT_802F5D90));
-                        UirMenuRow4::at(menu + player * 4).set_unk_220(platform::read_u32(DAT_802F5D90));
-                        controller_stop_motor(widget);
+                        UirMenuRow4::at(menu + player * 4)
+                            .set_unk_210(platform::read_u32(DAT_802F5D90));
+                        UirMenuRow4::at(menu + player * 4)
+                            .set_unk_220(platform::read_u32(DAT_802F5D90));
+                        platform::call1(FN_801738F0, widget as u32);
                         widget_view.set_unk_44(0);
                     }
 
-                    let frame_owner = read_word(platform::read_u32(DAT_80377FB8) as usize, 4) as usize;
+                    let frame_owner =
+                        read_word(platform::read_u32(DAT_80377FB8) as usize, 4) as usize;
                     let frame_owner_fields = UirMenuFrameOwner::at(frame_owner);
-                    home_button.set_unk_230((read_f32(DAT_802F5DB0) / frame_owner_fields.unk_30()) as i32 as u32);
-                    set_pane_visible(layout_pane(menu, 0x238, platform::read_u32(S_T_MSG_00) as usize), true);
-                    set_pane_visible(layout_pane(menu, 0x238, platform::read_u32(S_T_MSG_01) as usize), true);
+                    home_button.set_unk_230(
+                        (read_f32(DAT_802F5DB0) / frame_owner_fields.unk_30()) as i32 as u32,
+                    );
+                    set_pane_visible(
+                        layout_pane(menu, 0x238, platform::read_u32(S_T_MSG_00) as usize),
+                        true,
+                    );
+                    set_pane_visible(
+                        layout_pane(menu, 0x238, platform::read_u32(S_T_MSG_01) as usize),
+                        true,
+                    );
                     menu_sound_event(menu, 5);
                     menu_sound_event(menu, 0x10);
                 }
@@ -10956,6 +10987,7 @@ pub unsafe fn my_print_base_flush(page: usize) {
         return;
     }
 
+    platform::write_u32(ctx + 0x48, platform::read_u32(page + 4));
     platform::call3(FN_8022D5C0, ctx as u32, 0, 0);
 
     let draw_scale = read_f32(SDA2_DRAW_SCALE);
@@ -10981,24 +11013,14 @@ pub unsafe fn my_print_base_flush(page: usize) {
             context_view.set_unk_30(y as f32 + shift);
             context_view.set_unk_2c(x as f32 + shift);
             let run_len = ((HbmPrintGlyphPage::at(record).unk_6() as i16 as i32) as u32) >> 1;
-            platform::call3(
-                FN_80231870,
-                ctx as u32,
-                p32(record + 0x1E),
-                run_len,
-            );
+            platform::call3(FN_80231870, ctx as u32, p32(record + 0x1E), run_len);
 
             write_stream_colour(ctx, HbmPrintGlyphPage::at(record).unk_8());
             platform::call1(FN_8022D9A0, ctx as u32);
             platform::call1(FN_8022C9C0, ctx as u32);
             context_view.set_unk_30(y as f32);
             context_view.set_unk_2c(x as f32);
-            platform::call3(
-                FN_80231870,
-                ctx as u32,
-                p32(record + 0x1E),
-                run_len,
-            );
+            platform::call3(FN_80231870, ctx as u32, p32(record + 0x1E), run_len);
         }
 
         let remaining = (HbmPrintGlyphPage::at(record).unk_4() as i16).wrapping_sub(1);

@@ -170,9 +170,6 @@ pub unsafe fn da_flag_obj_execute_state_chnge_swich_move(this: usize) {
 /// their argument shape.
 pub unsafe fn da_flag_obj_execute_state_renzoku_on_move(this: usize) {
     let flag_obj = DaFlagObj::at(this);
-    let masks = platform::read_u32(0x8042_A078) as usize;
-    let mask0 = SSelectionRecordS::at(masks).unk_0();
-    let mask1 = SSelectionRecordS::at(masks as usize).hi();
 
     if flag_obj.unk_3e4() != 0 {
         flag_obj.set_unk_3e4(flag_obj.unk_3e4().wrapping_sub(1));
@@ -182,6 +179,9 @@ pub unsafe fn da_flag_obj_execute_state_renzoku_on_move(this: usize) {
     if phase == 0 {
         let query = crate::platform::guest_fn!(0x802D_D1ECusize, fn(u32, u32, u32) -> u64);
         let mask = query(0, 1, flag_obj.unk_3f1() as u32);
+        let masks = platform::read_u32(0x8042_A078) as usize;
+        let mask0 = SSelectionRecordS::at(masks).unk_0();
+        let mask1 = SSelectionRecordS::at(masks).hi();
         if mask1 & mask as u32 != 0 || mask0 & (mask >> 32) as u32 != 0 {
             flag_obj.set_unk_3ea(1);
             flag_obj.set_unk_3e4(flag_obj.unk_3e6());
@@ -192,7 +192,7 @@ pub unsafe fn da_flag_obj_execute_state_renzoku_on_move(this: usize) {
             flag_obj.set_unk_3e4(flag_obj.unk_3e6());
             platform::call7(
                 0x800E_41C0,
-                masks as u32,
+                platform::read_u32(0x8042_A078),
                 flag_obj.unk_3eb() as u32,
                 0,
                 1,
@@ -213,6 +213,9 @@ pub unsafe fn da_flag_obj_execute_state_renzoku_on_move(this: usize) {
     } else if phase == 2 {
         let query = crate::platform::guest_fn!(0x802D_D1ECusize, fn(u32, u32, u32) -> u64);
         let mask = query(0, 1, flag_obj.unk_3f1() as u32);
+        let masks = platform::read_u32(0x8042_A078) as usize;
+        let mask0 = SSelectionRecordS::at(masks).unk_0();
+        let mask1 = SSelectionRecordS::at(masks).hi();
         if mask1 & mask as u32 == 0 && mask0 & (mask >> 32) as u32 == 0 {
             flag_obj.set_unk_3ea(3);
             flag_obj.set_unk_3e4(flag_obj.unk_3e6());
@@ -222,7 +225,7 @@ pub unsafe fn da_flag_obj_execute_state_renzoku_on_move(this: usize) {
         flag_obj.set_unk_3e4(flag_obj.unk_3e6());
         platform::call7(
             0x800E_41C0,
-            masks as u32,
+            platform::read_u32(0x8042_A078),
             flag_obj.unk_3eb() as u32,
             0,
             0,

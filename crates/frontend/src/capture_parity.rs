@@ -6,6 +6,10 @@ use std::fs::{self, File};
 use std::io::{self, BufReader, Read};
 use std::path::Path;
 
+mod suite;
+
+pub use suite::check_suite;
+
 const STREAMS: [(&str, &str); 3] = [
     ("RAM", "hash at field "),
     ("EFB", "efb hash after field "),
@@ -119,6 +123,10 @@ impl Capture {
         if self.used_native_ax || !candidate.used_native_ax {
             return Err("AX parity needs a reference with zero native blocks and a candidate that exercised native AX".into());
         }
+        self.compare_checkpoints(candidate)
+    }
+
+    fn compare_checkpoints(&self, candidate: &Self) -> Result<usize, String> {
         if self.fields != candidate.fields {
             return Err(format!(
                 "headless frame count mismatch: reference {}, candidate {}",
@@ -222,21 +230,23 @@ pub fn check(
     candidate_log: &Path,
     candidate_wav: &Path,
 ) -> Result<(usize, u32), String> {
-    let capture = |path: &Path| {
-        fs::read_to_string(path)
-            .map_err(|e| e.to_string())
-            .and_then(|text| Capture::parse(&text))
-            .map_err(|e| format!("{}: {e}", path.display()))
-    };
-    let open_wav = |path: &Path| {
-        File::open(path)
-            .map(BufReader::new)
-            .map_err(|e| format!("{}: {e}", path.display()))
-    };
-    let checkpoints = capture(reference_log)?.compare(&capture(candidate_log)?)?;
+    let checkpoints = read_capture(reference_log)?.compare(&read_capture(candidate_log)?)?;
     let pcm = compare_pcm(open_wav(reference_wav)?, open_wav(candidate_wav)?)
         .map_err(|e| format!("WAV comparison: {e}"))?;
     Ok((checkpoints, pcm))
+}
+
+fn read_capture(path: &Path) -> Result<Capture, String> {
+    fs::read_to_string(path)
+        .map_err(|e| e.to_string())
+        .and_then(|text| Capture::parse(&text))
+        .map_err(|e| format!("{}: {e}", path.display()))
+}
+
+fn open_wav(path: &Path) -> Result<BufReader<File>, String> {
+    File::open(path)
+        .map(BufReader::new)
+        .map_err(|e| format!("{}: {e}", path.display()))
 }
 
 #[cfg(test)]

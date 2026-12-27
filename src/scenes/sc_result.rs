@@ -198,8 +198,7 @@ pub unsafe fn forward_to_release_table_entry_807aee90(_this: usize, value: u32) 
     abi_call1!(0x8016_48B0, value)
 }
 
-/// A-type destructor: releases `this` through `0x802B9280` when both
-/// `this` and `count` are non-zero, then returns `this`.
+/// Releases a non-null `this` through `0x802B9280` for a positive signed count.
 ///
 /// # Original
 /// - Ghidra: `FUN_807ae8a0` at `0x807AE8A0` (64 bytes)
@@ -208,13 +207,13 @@ pub unsafe fn forward_to_release_table_entry_807aee90(_this: usize, value: u32) 
 ///
 /// # Arguments
 /// * `this` - candidate object pointer.
-/// * `count` - release count; the call is skipped when it is `0`.
+/// * `count` - signed release count passed in `r4`.
 ///
 /// # Returns
 /// `this`, unchanged.
 ///
 /// # Side effects
-/// Calls `0x802B9280(this, count)` when `this != 0 && count > 0`.
+/// Calls `0x802B9280(this, count)` when `this != 0 && (count as i32) > 0`.
 ///
 /// # Safety
 /// `this` must be null or a live allocation owned by the `0x802B9280`
@@ -225,7 +224,7 @@ pub unsafe fn forward_to_release_table_entry_807aee90(_this: usize, value: u32) 
 /// family: the two `cmpi` guards, the frame save/restore, the single
 /// `bl 0x802B9280` and the `mr r3,r31` return.
 pub unsafe fn free_object_when_flagged_807ae8a0(this: usize, count: u32) -> usize {
-    if this != 0 && count > 0 {
+    if this != 0 && (count as i32) > 0 {
         abi_call2!(0x802B_9280, this, count);
     }
     this
@@ -234,7 +233,8 @@ pub unsafe fn free_object_when_flagged_807ae8a0(this: usize, count: u32) -> usiz
 /// Initialises one pane's two rectangles and the `+0x198` scale block.
 ///
 /// The `Wm_mr_`-family twin of [`init_multi_screen_view_807adc00`]: reads the screen width/height
-/// from `[0x8042A480]` (`+6`/`+4`), builds the rect at `+0xD4` and the second
+/// from `[0x8042A480]` (`+4`/`+6`), scales only the first rectangle's width
+/// in widescreen mode and reloads the raw dimensions for the second
 /// rect at `+0x1BC` through `0x802BF420` / `0x802BFFF0`, publishes the
 /// `10000.0`/`1.0` block at `+0x198..+0x1B8` and binds the record returned by
 /// `0x80164B20(1)`.
@@ -257,7 +257,7 @@ pub unsafe fn free_object_when_flagged_807ae8a0(this: usize, count: u32) -> usiz
 ///
 /// # Safety
 /// `this` and `[0x8042A480]` must be live; `0x802DCC4C` is the compiler's
-/// float-to-int helper used by the height branch.
+/// float-to-int helper used by the widescreen branch.
 ///
 /// # Confidence
 /// high - same word stream as [`init_world9_screen_view_807b08b0`] (identical offsets, both rect
@@ -266,26 +266,35 @@ pub unsafe fn free_object_when_flagged_807ae8a0(this: usize, count: u32) -> usiz
 /// `0x807D079C`.
 pub unsafe fn init_result_screen_view_807aeea0(this: usize) {
     let result = DScResult::at(this);
-    let mut record = crate::platform::GuestLocal::new( [0u32; 2]); // observed: `undefined4 local_48[2]` at `r1+8`
-    record[0] = abi_call1!(0x8016_4B20, 1);
+    let record = platform::GuestLocal::at_frame_unwritten(8, [0u32; 2]);
+    let ptr = record.as_mut_ptr() as usize;
+    platform::write_u32(ptr, abi_call1!(0x8016_4B20, 1));
 
     let screen = platform::read_u32(platform::read_u32(0x8042_A480) as usize) as usize;
     let efb_height = GXRenderModeObj::at(screen).efb_height() as f32;
+    let wide = call0_ret(0x800B_54B0) as u8 != 0;
+    let screen = platform::read_u32(platform::read_u32(0x8042_A480) as usize) as usize;
     let mut view_width = GXRenderModeObj::at(screen).fb_width() as f32;
-    if call0_ret(0x800B_54B0) as u8 != 0 {
-        view_width = call_f32_i32(
-            0x802D_CC4C,
-            view_width * platform::read_f32(0x8042_8750),
-        ) as u32 as f32;
+    if wide {
+        view_width =
+            call_f32_i32(0x802D_CC4C, view_width * platform::read_f32(0x8042_8750)) as u32 as f32;
     }
 
-    call_f32x4_u32(0x802B_F420, efb_height, 0.0, 0.0, view_width, (this + 0xD4) as u32);
+    call_f32x4_u32(
+        0x802B_F420,
+        efb_height,
+        0.0,
+        0.0,
+        view_width,
+        (this + 0xD4) as u32,
+    );
+    let screen = platform::read_u32(platform::read_u32(0x8042_A480) as usize) as usize;
     call_f32x4_u32(
         0x802B_FFF0,
         0.0,
         0.0,
-        view_width,
-        efb_height,
+        GXRenderModeObj::at(screen).fb_width() as f32,
+        GXRenderModeObj::at(screen).efb_height() as f32,
         (this + 0x1BC) as u32,
     );
 
@@ -300,12 +309,12 @@ pub unsafe fn init_result_screen_view_807aeea0(this: usize) {
     result.set_unk_1b4(platform::read_f32(crate::platform::rel(0x807D_079C)));
     result.set_unk_1b8(zero);
 
-    abi_call2!(0x802C_0150, this + 0x1BC, record.as_mut_ptr());
+    abi_call2!(0x802C_0150, this + 0x1BC, ptr);
     let vtable = result.unk_d4() as usize;
-    abi_call2!(ptr_at(vtable + 0x28), this + 0xD4, record.as_mut_ptr());
+    abi_call2!(ptr_at(vtable + 0x28), this + 0xD4, ptr);
     let vtable = result.unk_134() as usize;
     abi_call1!(ptr_at(vtable + 0x14), this + 0x134);
-    abi_call2!(0x802B_E880, this + 0x134, record.as_mut_ptr());
+    abi_call2!(0x802B_E880, this + 0x134, ptr);
 }
 
 /// Destroys the `+0x18` sub-object and optionally releases the state storage.

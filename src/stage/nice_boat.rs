@@ -162,7 +162,7 @@ pub unsafe fn nice_boat_update_player_sound_records(owner: usize) {
     let mut mask = nice_boat.unk_e11() as u32;
     let current = crate::game::layouts::RecNiceBoatUpdatePlayerSoundRecordsOwner::at(owner as usize).unk_e04() as i16 as i32;
     let previous = nice_boat.unk_e06() as i16 as i32;
-    let delta = current - previous;
+    let delta = (current - previous) as i16;
 
     let mut trigger = false;
     if delta < -0xFF {
@@ -780,7 +780,7 @@ pub unsafe fn da_nice_boat_calc_lamp_angle(this: usize) {
         if (player as u32) < 4 {
             nice_boat.set_unk_e0f(0x10);
         }
-        let mut selected = crate::platform::GuestLocal::<i32>::new( 0i32);
+        let mut selected = crate::platform::GuestLocal::<i32>::at_frame_unwritten(8, 0);
         crate::platform::in_frame(crate::platform::rel(0x8070_3940u32), || nice_boat_build_player_mask(this, (selected.as_mut_ptr() as *mut i32) as usize, player as u32));
         if nice_boat.unk_e08() != 0 {
             nice_boat.set_unk_430(*selected as u8);
@@ -798,7 +798,7 @@ pub unsafe fn da_nice_boat_calc_lamp_angle(this: usize) {
         let table = platform::read_u32(0x8042_9F50) as usize;
         let pad = platform::read_u32(table + mode as usize * 4 + 4);
         // unknown: 0x800B5C50 is a halfword query on the pad record.
-        let value = abi_call1!(0x800B_5C50, pad) as i32 as i16;
+        let value = (abi_call1!(0x800B_5C50, pad) >> 16) as i16;
         abi_call3!(0x8015_F4F0, this + DaNiceBoat::OFFSET_UNK_E04, value as i32 as u32, 0x800);
     } else {
         abi_call5!(0x8015_F200, this + DaNiceBoat::OFFSET_UNK_E04, 0, 8, 0x800, 8);

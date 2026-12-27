@@ -94,6 +94,50 @@ impl Slots {
     }
 }
 
+#[cfg(test)]
+mod profile_tests {
+    use super::*;
+    use std::sync::mpsc;
+
+    #[test]
+    fn four_remote_profiles_keep_their_slots_and_extension_report_bytes() {
+        // The HID relay leaves both the core report and the six extension
+        // bytes to the paired guest profile (Nunchuk or Classic Controller).
+        let reports: [&[u8]; REMOTES] = [
+            &[0x30, 0x00, 0x02],
+            &[
+                0x32, 0x00, 0x08, 0x80, 0x81, 0x85, 0x86, 0x99, 0xfd, 0xff, 0xff,
+            ],
+            &[
+                0x32, 0x10, 0x00, 0x61, 0x63, 0x97, 0x42, 0xeb, 0xbd, 0xff, 0xff,
+            ],
+            &[0x30, 0x01, 0x01],
+        ];
+        let mut slots = Slots::default();
+        let mut remotes = Vec::new();
+        for (player, &bytes) in reports.iter().enumerate() {
+            let path = [player as u8];
+            let alive = Arc::new(AtomicBool::new(true));
+            let (to, _device) = mpsc::channel();
+            let (device, from) = mpsc::channel();
+            device.send(bytes.to_vec()).unwrap();
+            assert_eq!(slots.place(&path), Some(player));
+            slots.taken[player] = Some((path.to_vec(), alive.clone()));
+            remotes.push(Remote { to, from, alive });
+        }
+        assert_eq!(slots.place(b"fifth"), None);
+        for (remote, bytes) in remotes.iter_mut().zip(reports) {
+            assert_eq!(remote.recv().as_deref(), Some(bytes));
+        }
+        remotes[1].alive.store(false, Ordering::Relaxed);
+        assert_eq!(slots.place(&[2]), None);
+        assert_eq!(slots.place(&[1]), Some(1));
+        slots.taken[1] = Some((vec![1], Arc::new(AtomicBool::new(true))));
+        assert_eq!(slots.place(b"fifth"), None);
+        assert!(remotes[0].alive() && remotes[2].alive() && remotes[3].alive());
+    }
+}
+
 /// Looks for paired remotes on a thread of its own; each one found is
 /// opened and handed over with the player (0-3) it plays.
 pub struct Scanner {

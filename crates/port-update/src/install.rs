@@ -1,6 +1,6 @@
 //! Installing a release in place: its Windows download saved next to the
-//! programs, checked (its size, and its SHA-256 when the release gives
-//! one), unpacked, and its files put where the old ones were. A program
+//! programs, checked against its size and SHA-256, unpacked, and its
+//! files put where the old ones were. A program
 //! that is running can be renamed but not replaced, so each file it
 //! replaces is first moved aside (`<name>.old`); those are deleted at once
 //! where Windows lets them go, the rest at the next start ([`cleanup`]).
@@ -8,6 +8,8 @@
 //!
 //! The player's own files are never touched: settings, saves, caches and
 //! logs (see [`kept`]).
+
+#![forbid(unsafe_code)]
 
 use std::path::{Component, Path, PathBuf};
 use std::sync::atomic::AtomicBool;
@@ -32,7 +34,7 @@ pub enum Progress {
 /// `compat\nsmbw-port.exe` for the compat build). Blocks; `cancel` stops the
 /// download. On success the caller starts `program` again ([`restart`]).
 pub fn update(release: &Release, folder: &Path, program: &str, progress: &dyn Fn(Progress), cancel: &AtomicBool) -> Result<(), String> {
-    let download = release.download.as_ref().ok_or("this release has no download for Windows")?;
+    let download = crate::manifest::for_install(release)?;
     cleanup(folder);
     let work = folder.join(WORK);
     // What an earlier try left; not the list of old files still to delete.
@@ -43,14 +45,7 @@ pub fn update(release: &Release, folder: &Path, program: &str, progress: &dyn Fn
         crate::http::download(&download.url, &zip, download.size, &|done, total| progress(Progress::Downloading { done, total }), cancel)?;
         progress(Progress::Installing);
         let data = std::fs::read(&zip).map_err(|e| format!("{}: {e}", zip.display()))?;
-        if download.size > 0 && data.len() as u64 != download.size {
-            return Err("the download is incomplete".to_string());
-        }
-        if let Some(want) = &download.sha256 {
-            if hex(&sha256(&data)) != *want {
-                return Err("the download is damaged (its SHA-256 does not match the release's)".into());
-            }
-        }
+        verify(download, &data)?;
         let files = strip_top_folder(read_zip(&data)?);
         let mut keep = Vec::new();
         for (name, contents) in files {
@@ -161,13 +156,18 @@ fn install(staged: &Path, folder: &Path, rels: &[PathBuf]) -> Result<(), String>
 /// A free name to move `path` aside to: `<name>.old`, `<name>.old1`, ...
 fn aside(path: &Path) -> PathBuf {
     let base = path.as_os_str().to_owned();
-    (0..).map(|n| {
-        let mut p = base.clone();
-        p.push(if n == 0 { ".old".to_string() } else { format!(".old{n}") });
-        PathBuf::from(p)
-    })
-    .find(|p| !p.exists() || std::fs::remove_file(p).is_ok())
-    .expect("a free name")
+    (0..)
+        .map(|n| {
+            let mut p = base.clone();
+            p.push(if n == 0 {
+                ".old".to_string()
+            } else {
+                format!(".old{n}")
+            });
+            PathBuf::from(p)
+        })
+        .find(|p| !p.exists())
+        .expect("a free name")
 }
 
 /// The player's own files, which an update never replaces: settings,
@@ -216,6 +216,17 @@ fn strip_top_folder(files: Vec<(String, Vec<u8>)>) -> Vec<(String, Vec<u8>)> {
     files.into_iter().zip(tops).map(|((_, c), t)| (t.map(|t| t.1).unwrap_or_default(), c)).collect()
 }
 
+fn verify(download: &crate::Download, data: &[u8]) -> Result<(), String> {
+    if data.len() as u64 != download.size {
+        return Err("the download is incomplete".into());
+    }
+    let want = download.sha256.as_ref().ok_or("missing release SHA-256")?;
+    if !hex(&sha256(data)).eq_ignore_ascii_case(want) {
+        return Err("the download is damaged (SHA-256 mismatch)".into());
+    }
+    Ok(())
+}
+
 /// The files of a zip archive, stored or deflated, each checked against
 /// its CRC-32: (name as written, contents). Folders are left out.
 pub fn read_zip(data: &[u8]) -> Result<Vec<(String, Vec<u8>)>, String> {
@@ -229,27 +240,69 @@ pub fn read_zip(data: &[u8]) -> Result<Vec<(String, Vec<u8>)>, String> {
     if count == 0xFFFF || at == 0xFFFF_FFFF {
         return Err("the download is a zip64 archive, which is not supported".into());
     }
+    let central = at;
+    let length = u32_at(end + 12)?;
+    if u32_at(end + 4)? != 0
+        || u16_at(end + 8)? != count
+        || end + 22 + u16_at(end + 20)? != data.len()
+        || central.checked_add(length) != Some(end)
+        || count * 46 > length
+    {
+        return Err(bad());
+    }
+    let mut names = std::collections::HashSet::new();
+    let mut total = 0u64;
     let mut out = Vec::with_capacity(count);
     for _ in 0..count {
-        if u32_at(at)? != 0x0201_4B50 {
+        if end - at < 46 || u32_at(at)? != 0x0201_4B50 || u16_at(at + 34)? != 0 {
             return Err(bad());
         }
         let (flags, method, crc) = (u16_at(at + 8)?, u16_at(at + 10)?, u32_at(at + 16)? as u32);
         let (packed, size) = (u32_at(at + 20)?, u32_at(at + 24)?);
         let (name_len, extra_len, comment_len, local) = (u16_at(at + 28)?, u16_at(at + 30)?, u16_at(at + 32)?, u32_at(at + 42)?);
-        let name = String::from_utf8_lossy(data.get(at + 46..at + 46 + name_len).ok_or_else(bad)?).into_owned();
-        at += 46 + name_len + extra_len + comment_len;
-        if name.ends_with('/') || name.ends_with('\\') {
-            continue;
-        }
-        if flags & 1 != 0 {
-            return Err("the download's zip archive is encrypted".into());
-        }
-        if u32_at(local)? != 0x0403_4B50 {
+        let next = at + 46 + name_len + extra_len + comment_len;
+        if next > end || flags & !0x080e != 0 || local > central.saturating_sub(30) {
             return Err(bad());
         }
-        let start = local + 30 + u16_at(local + 26)? + u16_at(local + 28)?;
-        let raw = data.get(start..start + packed).ok_or_else(bad)?;
+        let bytes = &data[at + 46..at + 46 + name_len];
+        let name = std::str::from_utf8(bytes).map_err(|_| bad())?.to_owned();
+        let path = safe_path(&name).ok_or_else(bad)?;
+        if name.starts_with(['/', '\\'])
+            || name.contains('\0')
+            || !names.insert(path.to_string_lossy().to_lowercase())
+        {
+            return Err(bad());
+        }
+        at = next;
+        if u32_at(local)? != 0x0403_4B50
+            || u16_at(local + 6)? != flags
+            || u16_at(local + 8)? != method
+            || u16_at(local + 26)? != name_len
+            || data.get(local + 30..local + 30 + name_len) != Some(bytes)
+        {
+            return Err(bad());
+        }
+        // Bit 3 moves the CRC and sizes into a trailing data descriptor.
+        if flags & 8 == 0
+            && (u32_at(local + 14)? != crc as usize
+                || u32_at(local + 18)? != packed
+                || u32_at(local + 22)? != size)
+        {
+            return Err(bad());
+        }
+        let start = local + 30 + name_len + u16_at(local + 28)?;
+        let stop = start.checked_add(packed).ok_or_else(bad)?;
+        total += size as u64;
+        if stop > central || total > crate::manifest::MAX_BYTES || (method == 0 && packed != size) {
+            return Err(bad());
+        }
+        if name.ends_with(['/', '\\']) {
+            if size != 0 {
+                return Err(bad());
+            }
+            continue;
+        }
+        let raw = &data[start..stop];
         let contents = match method {
             0 => raw.to_vec(),
             8 => miniz_oxide::inflate::decompress_to_vec_with_limit(raw, size).map_err(|_| format!("{name}: damaged in the download"))?,
@@ -259,6 +312,9 @@ pub fn read_zip(data: &[u8]) -> Result<Vec<(String, Vec<u8>)>, String> {
             return Err(format!("{name}: damaged in the download"));
         }
         out.push((name, contents));
+    }
+    if at != end {
+        return Err(bad());
     }
     Ok(out)
 }
@@ -377,6 +433,86 @@ mod tests {
         out.extend_from_slice(&cd_at.to_le_bytes());
         out.extend_from_slice(&0u16.to_le_bytes());
         out
+    }
+
+    #[test]
+    fn rejects_truncated_inconsistent_or_ambiguous_archives() {
+        let z = zip(&[("a", b"x", false)]);
+        for len in 0..z.len() {
+            assert!(read_zip(&z[..len]).is_err());
+        }
+        let end = z.len() - 22;
+        for i in [
+            6,
+            8,
+            14,
+            18,
+            22,
+            30,
+            end - 1,
+            end + 4,
+            end + 8,
+            end + 12,
+            end + 16,
+            end + 20,
+        ] {
+            let mut bad = z.clone();
+            bad[i] ^= 1;
+            assert!(read_zip(&bad).is_err(), "offset {i}");
+        }
+        for name in ["../a", "/a", "c:/a", "a\0b"] {
+            assert!(read_zip(&zip(&[(name, b"", false)])).is_err());
+        }
+        assert!(read_zip(&zip(&[("A/b", b"", false), ("a\\B", b"x", false)])).is_err());
+    }
+
+    #[test]
+    fn refuses_rollback_before_creating_work_and_checks_download_bytes() {
+        let folder = std::env::temp_dir().join(format!("port-rollback-{}", std::process::id()));
+        assert!(!folder.exists());
+        let d = crate::Download {
+            name: "test-windows-x64.zip".into(),
+            url: "https://example.org/test".into(),
+            size: 3,
+            sha256: Some(hex(&sha256(b"abc"))),
+        };
+        verify(&d, b"abc").unwrap();
+        assert!(verify(&d, b"ab").is_err());
+        assert!(verify(&d, b"abd").is_err());
+        for version in [crate::VERSION, "0", "999-beta"] {
+            let r = Release {
+                version: version.into(),
+                name: String::new(),
+                page: String::new(),
+                notes: String::new(),
+                download: Some(d.clone()),
+            };
+            let error = update(
+                &r,
+                &folder,
+                "app.exe",
+                &|_| panic!(),
+                &AtomicBool::new(true),
+            )
+            .unwrap_err();
+            assert!(error.contains("newer stable"));
+            assert!(!folder.exists());
+        }
+    }
+
+    #[test]
+    fn failed_install_restores_replaced_files_and_preserves_existing_backup() {
+        let dir = std::env::temp_dir().join(format!("port-undo-{}", std::process::id()));
+        std::fs::create_dir(&dir).unwrap();
+        let stage = dir.join("stage");
+        std::fs::create_dir(&stage).unwrap();
+        std::fs::write(dir.join("app"), b"old").unwrap();
+        std::fs::write(dir.join("app.old"), b"backup").unwrap();
+        std::fs::write(stage.join("app"), b"new").unwrap();
+        assert!(install(&stage, &dir, &["app".into(), "missing".into()]).is_err());
+        assert_eq!(std::fs::read(dir.join("app")).unwrap(), b"old");
+        assert_eq!(std::fs::read(dir.join("app.old")).unwrap(), b"backup");
+        std::fs::remove_dir_all(dir).unwrap();
     }
 
     #[test]

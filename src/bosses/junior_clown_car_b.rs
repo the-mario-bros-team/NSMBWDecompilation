@@ -747,6 +747,7 @@ pub unsafe fn da_jr_clown_b_execute_state_align_move(this: usize) {
     let probe = RecJuniorClownCarBSlot2dc::at(owner).unk_5f8() as usize;
     let mut visible = vmethod0(probe, 0x0C) != 0;
     if !visible {
+        let probe = RecJuniorClownCarBSlot2dc::at(owner).unk_5f8() as usize;
         visible = vmethod0(probe, 0x10) != 0;
     }
     if visible {
@@ -760,14 +761,15 @@ pub unsafe fn da_jr_clown_b_execute_state_align_move(this: usize) {
         if carried == 0 {
             actor_method1(this, 0xD4, crate::platform::rel(0x8082_B5AC));
         } else {
-            DActor::at(this as usize).set_action_state(state + 1);
+            DActor::at(this).set_action_state(DActor::at(this).action_state().wrapping_add(1));
             // observed: +0x738 object, its +0x60 vtable, slot +0x6C returns the
             // character byte pointer.
-            let reader = (RecDaJrClownBExecuteStateAlignMoveCarried::at(carried as usize).unk_738() as usize);
+            let reader =
+                RecDaJrClownBExecuteStateAlignMoveCarried::at(carried as usize).unk_738() as usize;
             let byte_ptr = actor_method0(reader, 0x6C) as usize;
             let character = platform::read_u8(byte_ptr);
             let target = actor_method0(this, 0x2DC) as usize;
-            RecJuniorClownCarBSlot2dc::at(target).set_unk_7a4((character as u32) as i32);
+            RecJuniorClownCarBSlot2dc::at(target).set_unk_7a4(character as i8 as i32);
         }
     } else if state == 2 {
         let mut probe = true;
@@ -791,12 +793,12 @@ pub unsafe fn da_jr_clown_b_execute_state_align_move(this: usize) {
                 DaJrClownB::at(this).set_unk_dac(retry);
                 let ok = retry != 0 && abi_call1!(crate::platform::rel(0x806A_3D60), retry) != 0;
                 if ok {
-                    // observed: r3 still holds `retry`.
-                    let reader = ptr_at(retry as usize + 0x738);
+                    let carried = DaJrClownB::at(this).unk_dac() as usize;
+                    let reader = ptr_at(carried + 0x738);
                     let byte_ptr = actor_method0(reader, 0x6C) as usize;
                     let character = platform::read_u8(byte_ptr);
                     let target = actor_method0(this, 0x2DC) as usize;
-                    RecJuniorClownCarBSlot2dc::at(target).set_unk_7a4((character as u32) as i32);
+                    RecJuniorClownCarBSlot2dc::at(target).set_unk_7a4(character as i8 as i32);
                 } else {
                     actor_method1(this, 0xD4, crate::platform::rel(0x8082_B5AC));
                     probe = false;

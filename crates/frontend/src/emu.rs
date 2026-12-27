@@ -22,16 +22,13 @@ use render::{EfbSnapshot, Writeback};
 
 /// One NTSC field.
 pub const FIELD: Duration = Duration::from_nanos(1_000_000_000 * 1001 / 60_000);
-/// How late (paced) a field may finish and still have the time made up by
-/// the next fields skipping their sleep; later than this, the schedule
-/// restarts from now (PORT_PLAN 11.6).
-const CATCH_UP: Duration = Duration::from_nanos(2 * 1_000_000_000 * 1001 / 60_000);
 /// Guest cycles per field; a field that runs 4x longer without a retrace
 /// (video interrupts off) is cut short so the window stays responsive.
 const FIELD_CYCLES: u64 = 729_000_000 * 1001 / 60_000;
 
 /// One field's picture.
 pub struct GameFrame {
+    pub(crate) started: Instant,
     pub out: gx::Output,
     /// The XFB the video interface scans out.
     pub xfb: u32,
@@ -213,17 +210,23 @@ fn field_period(speed: u32) -> Duration {
     }
 }
 
-fn wait_for_field(due: &mut Instant, speed: u32) -> Instant {
-    let now = Instant::now();
-    if *due > now {
-        std::thread::sleep(*due - now);
-    } else if now - *due > CATCH_UP * 100 / speed {
+pub(crate) fn take_field_slot(due: &mut Instant, now: Instant, period: Duration) -> Instant {
+    if now.saturating_duration_since(*due) > period * 2 {
         // Rebase after a stall instead of publishing an overdue burst.
         *due = now;
     }
     let delivered = *due;
-    *due += field_period(speed);
+    *due += period;
     delivered
+}
+
+fn wait_for_field(due: &mut Instant, speed: u32) -> Instant {
+    let now = Instant::now();
+    if *due > now {
+        std::thread::sleep(*due - now);
+    }
+    // Include oversleep in the same late-field check as an emulation stall.
+    take_field_slot(due, Instant::now(), field_period(speed))
 }
 
 /// The save cards' "Cheated", in the language the Settings buttons read.
@@ -262,9 +265,19 @@ impl Default for DisplayOptions {
     }
 }
 
+#[derive(Default)]
+pub(crate) struct BenchmarkGame {
+    pub fields: crate::perf::BenchmarkSamples,
+    pub audio_output_active: bool,
+    pub audio_dropouts: u64,
+    pub native_bodies_run: u64,
+    pub fpu_off_skips: u64,
+}
+
 /// Totals for the exit report.
 #[derive(Default)]
 pub struct Totals {
+    pub(crate) bench: Option<BenchmarkGame>,
     pub steps: u64,
     pub cpu_time: Duration,
     /// Light-texture redraws: calls, and those skipped (`hle_os::light_texture`).
@@ -470,6 +483,7 @@ pub struct GxTraceOptions {
 /// How the game thread runs.
 #[derive(Clone, Default)]
 pub struct EmuOptions {
+    pub benchmark: bool,
     /// As fast as possible instead of 59.94 fields per second.
     pub unpaced: bool,
     /// Print every IOS request and the Bluetooth conversation.
@@ -643,7 +657,7 @@ fn run(
     wake_window: Option<&EventLoopProxy<()>>,
 ) -> Totals {
     let (settings_button, multiplayer_button, save_select) = menus;
-    let EmuOptions { unpaced, trace_ios, profile, script, gx_inline, watch_player, save_states, stop_on_save_state, mut load_state, hash_every, hash_gx, mut no_feedback, net, dump_ram, mut view_player, view_zoom, mut game_camera, wav, audio, code_profile, gx_trace, interpreter, sdk_hooks, native_ax_pcm16, native_ax_adpcm, native_ax_pcm8, native_ax_cubic_src, native_ax_direct_src2, native_ax_fixed_src1, ax_main_dsp_coefficients, ax_remote_dsp_coefficients, e1_stream_binding, stop_after, settings_label, force_settings_buttons, auto_close_settings, cheats, clicks, gameplay: mut gameplay_options, force_gameplay_options, characters, wide, texture_pack, mods, mut course, bt_passthrough } = opts;
+    let EmuOptions { benchmark, unpaced, trace_ios, profile, script, gx_inline, watch_player, save_states, stop_on_save_state, mut load_state, hash_every, hash_gx, mut no_feedback, net, dump_ram, mut view_player, view_zoom, mut game_camera, wav, audio, code_profile, gx_trace, interpreter, sdk_hooks, native_ax_pcm16, native_ax_adpcm, native_ax_pcm8, native_ax_cubic_src, native_ax_direct_src2, native_ax_fixed_src1, ax_main_dsp_coefficients, ax_remote_dsp_coefficients, e1_stream_binding, stop_after, settings_label, force_settings_buttons, auto_close_settings, cheats, clicks, gameplay: mut gameplay_options, force_gameplay_options, characters, wide, texture_pack, mods, mut course, bt_passthrough } = opts;
     // Sound: to the device in real time, and to a WAV file if asked.
     let audio = if audio && !unpaced {
         let a = crate::audio::Audio::open().map_err(|e| eprintln!("audio: {e}; continuing without sound")).ok();
@@ -655,7 +669,13 @@ fn run(
         None
     };
     let mut wav = wav.and_then(|p| crate::audio::Wav::create(&p, 32_000).map_err(|e| eprintln!("{}: {e}", p.display())).ok());
-    let mut totals = Totals::default();
+    let mut totals = Totals {
+        bench: benchmark.then(|| BenchmarkGame {
+            audio_output_active: audio.is_some(),
+            ..BenchmarkGame::default()
+        }),
+        ..Totals::default()
+    };
     crate::win::raise_this_thread();
     let cpu_at_start = crate::win::thread_cpu_time();
     let light_textures = hle_os::light_texture::LightTextures::default().on();
@@ -1265,6 +1285,7 @@ fn run(
             (out, output_wait, field_models, field_layouts)
         };
         let frame = GameFrame {
+            started,
             calls: sys.call_counts(),
             out,
             xfb,
@@ -1286,6 +1307,9 @@ fn run(
         };
         if frames.send(Ok(Some(frame))).is_err() {
             break;
+        }
+        if let Some(bench) = &mut totals.bench {
+            bench.fields.record(started, Instant::now());
         }
         if let Some(window) = wake_window {
             let _ = window.send_event(());
@@ -1315,6 +1339,10 @@ fn run(
     if let Some(a) = &audio {
         totals.audio_dropouts = a.dropouts();
     }
+    if let Some(bench) = &mut totals.bench {
+        bench.audio_dropouts = totals.audio_dropouts;
+        bench.native_bodies_run = sys.call_counts().0 + sys.native_game_report().0;
+    }
     if let Some((stats, counts)) = sys.hw.borrow_mut().ios.stop_passthrough() {
         let counts: Vec<String> = counts.iter().map(|(op, n)| format!("{op:#06x} x{n}")).collect();
         say!("[bluetooth] totals: {}; the game's commands: {}", stats.summary(), counts.join(", "));
@@ -1342,6 +1370,9 @@ fn run(
         }
     }
     if let Some(([calls, guest_calls, other_thread, fpu_off], off)) = sys.native_direct_report() {
+        if let Some(bench) = &mut totals.bench {
+            bench.fpu_off_skips = fpu_off;
+        }
         say!("native direct: {calls} bodies run, {guest_calls} guest calls from them; left to the original: {other_thread} on another thread, {fpu_off} with the FPU off, {} bodies for good", off.len());
         for (addr, why) in off {
             say!("native direct {addr:#010x}: {why:?}");
@@ -1448,6 +1479,7 @@ pub fn run_headless(
     opts: EmuOptions,
     mut perf: Option<crate::perf::Perf>,
     mut efb: Option<crate::efb_hash::EfbHash>,
+    mut bench: Option<(&mut crate::perf::BenchmarkSamples, &mut BenchmarkGame)>,
 ) -> Result<(Totals, u64), String> {
     let mut emu = Emu::spawn(game, opts, None);
     // As a window at 60 fps (no frame interpolation) asks for.
@@ -1481,6 +1513,9 @@ pub fn run_headless(
                 if let Some(p) = &mut perf {
                     p.field(&f, Duration::ZERO, None);
                 }
+                if let Some((samples, _)) = &mut bench {
+                    samples.record(f.started, Instant::now());
+                }
                 let _ = emu.to_emu.send(ToEmu::Recycle(Box::new(f.out)));
             }
             Ok(None) => break,
@@ -1490,7 +1525,10 @@ pub fn run_headless(
             }
         }
     }
-    let totals = emu.stop();
+    let mut totals = emu.stop();
+    if let Some((_, game)) = bench {
+        *game = totals.bench.take().unwrap_or_default();
+    }
     if error.is_none() {
         if let Some(efb) = &mut efb {
             error = efb.finish().err();
@@ -1556,6 +1594,39 @@ impl Emu {
 #[cfg(test)]
 mod press_tests {
     use super::*;
+
+    #[test]
+    fn four_players_record_and_play_back_in_field_order() {
+        use guest_mem::snap::{Snap, Snapshot};
+
+        let script = parse_script("0:2:4 p2:1:1+right:3 p3:2:a:2 p4:3:shake+down:1").unwrap();
+        let mut live = [Input::default(); REMOTES];
+        live[0].tilt = -0.25;
+        live[3].tilt = 0.75;
+        let recorded =
+            std::array::from_fn::<_, 8, _>(|field| controls(&live, &script, field as u64));
+        assert_eq!(
+            recorded[0].map(|input| input.connected),
+            [true, false, false, false]
+        );
+        assert_eq!(recorded[3].map(|input| input.connected), [true; REMOTES]);
+        assert!(recorded[3][3].shake);
+        assert!(!recorded[4][3].shake);
+
+        // The input snapshot encoding is also the netplay wire encoding.
+        let mut writer = Snap::saver();
+        let mut frames = recorded;
+        frames.snap(&mut writer);
+        let bytes = writer.into_bytes();
+        let mut reader = Snap::loader(bytes.clone());
+        let mut replayed = [[Input::default(); REMOTES]; 8];
+        replayed.snap(&mut reader);
+        reader.finish().unwrap();
+        assert_eq!(replayed, recorded);
+        let mut retake = Snap::saver();
+        replayed.snap(&mut retake);
+        assert_eq!(retake.into_bytes(), bytes);
+    }
 
     #[test]
     fn stalled_native_field_uses_the_rebased_timestamp() {

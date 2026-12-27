@@ -471,7 +471,9 @@ pub unsafe fn da_en_ibaramushi_execute_state_die_fumi_fall(this: usize) {
 pub unsafe fn da_en_ibaramushi_execute_state_walk(this: usize) {
     let body = DBaseActor::at(this);
     let ibara = DaEnIbaramushi::at(this);
-    platform::in_frame(crate::platform::rel(0x80A7_9DF0u32), || ibaramushi_advance_damage_clips_80a79df0(this));
+    platform::in_frame(crate::platform::rel(0x80A7_9DF0u32), || {
+        ibaramushi_advance_damage_clips_80a79df0(this)
+    });
 
     // observed: `lbz r24,0xEA6` - the loop count of the clip machine.
     let frames = crate::game::layouts::DaEnIbaramushi::at(this as usize).clip_steps();
@@ -523,7 +525,12 @@ pub unsafe fn da_en_ibaramushi_execute_state_walk(this: usize) {
             // `+0x614` starts on the *end* name of the record (record + 4).
             crate::game::layouts::DaEnIbaramushi::at(this as usize).set_clip_name_cursor((crate::platform::rel(CLIP_RECORDS) + index * 8 + 4) as u32);
             crate::game::layouts::DaEnIbaramushi::at(this as usize).set_timing_cursor(crate::platform::rel(F32_80B2DE44) as u32);
-            platform::in_frame(crate::platform::rel(0x80A7_A2C0u32), || ibaramushi_set_speed_from_clip_rate_80a7a2c0(read_f32(crate::platform::rel(F32_80B2DE44)) as f64, this));
+            platform::in_frame(crate::platform::rel(0x80A7_A2C0u32), || {
+                ibaramushi_set_speed_from_clip_rate_80a7a2c0(
+                    read_f32(crate::platform::rel(F32_80B2DE44)) as f64,
+                    this,
+                )
+            });
             crate::game::layouts::DaEnIbaramushi::at(this as usize).set_unk_e9c(1);
             // observed: the `(side, pair)` collision-box bit and its `0xA4` box.
             let bit = platform::read_u8(crate::platform::rel(BOX_INDEX_TABLE) + side * 2 + pair as usize);
@@ -534,8 +541,12 @@ pub unsafe fn da_en_ibaramushi_execute_state_walk(this: usize) {
             crate::game::layouts::DaEnIbaramushi::at(this as usize).set_clip_steps(2);
         }
 
-        platform::in_frame(crate::platform::rel(0x80A7_9CC0u32), || ibaramushi_set_damage_clip_by_index_80a79cc0(this, 0, 1));
-        platform::in_frame(crate::platform::rel(0x80A7_AE80u32), || ibaramushi_play_footstep_sound_80a7ae80(this));
+        platform::in_frame(crate::platform::rel(0x80A7_9CC0u32), || {
+            ibaramushi_set_damage_clip_by_index_80a79cc0(this, 0, 1)
+        });
+        platform::in_frame(crate::platform::rel(0x80A7_AE80u32), || {
+            ibaramushi_play_footstep_sound_80a7ae80(this)
+        });
     }
 
     if crate::game::layouts::DaEnIbaramushi::at(this as usize).turn_countdown() == 0 {
@@ -548,7 +559,9 @@ pub unsafe fn da_en_ibaramushi_execute_state_walk(this: usize) {
             // observed: the landing block is gated by `+0xE9B`, the `+0xE7C`
             // countdown and the clip pointer being exactly at the end marker.
             if crate::game::layouts::DaEnIbaramushi::at(this as usize).frame_restart_pending() == 0
-                && !platform::in_frame(crate::platform::rel(0x80A7_A3C0u32), || ibaramushi_step_landing_countdown_80a7a3c0(this))
+                && !platform::in_frame(crate::platform::rel(0x80A7_A3C0u32), || {
+                    ibaramushi_step_landing_countdown_80a7a3c0(this)
+                })
                 && crate::game::layouts::DaEnIbaramushi::at(this as usize).timing_cursor() as usize == crate::platform::rel(CLIP_END_80B2DE48)
             {
                 // observed: `lfs f1,+0xE80` / `bl 0x80168080` / `stfs +0xE80`.
@@ -619,13 +632,20 @@ pub unsafe fn da_en_ibaramushi_execute_state_walk(this: usize) {
                     AgHolder::at(holder as usize).unk_1c() as usize,
                     ibara.node_holder_addr(),
                 );
-                platform::in_frame(crate::platform::rel(0x80A7_A030u32), || ibaramushi_rebuild_model_matrix_80a7a030(this));
-                platform::in_frame(crate::platform::rel(0x80A7_A170u32), || ibaramushi_rebuild_placement_rows_and_node21_80a7a170(this));
+                platform::in_frame(crate::platform::rel(0x80A7_A030u32), || {
+                    ibaramushi_rebuild_model_matrix_80a7a030(this)
+                });
+                platform::in_frame(crate::platform::rel(0x80A7_A170u32), || {
+                    ibaramushi_rebuild_placement_rows_and_node21_80a7a170(this)
+                });
             } else {
                 let cursor = crate::game::layouts::DaEnIbaramushi::at(this as usize).timing_cursor() as usize;
                 if cursor >= crate::platform::rel(CLIP_END_80B2DE48) {
                     // observed: `bl 0x80A7AB90` and the `+0xD4` refusal path.
-                    if platform::in_frame(crate::platform::rel(0x80A7_AB90u32), || ibaramushi_step_height_or_flip_facing_80a7ab90(this)) == 0 {
+                    if platform::in_frame(crate::platform::rel(0x80A7_AB90u32), || {
+                        ibaramushi_step_height_or_flip_facing_80a7ab90(this)
+                    }) == 0
+                    {
                         w157_set_state(this, crate::platform::rel(DESC_80B73028));
                     } else {
                         // observed: the start name of the current record, the
@@ -638,15 +658,19 @@ pub unsafe fn da_en_ibaramushi_execute_state_walk(this: usize) {
                         let record = crate::platform::rel(CLIP_RECORDS) + index * 8;
                         let name = platform::read_u32(record);
                         crate::game::layouts::DaEnIbaramushi::at(this as usize).set_clip_name_cursor((record + 4) as u32);
-                        let mut clip = crate::platform::GuestLocal::new( call2(RES_FILE_GET_RES_ANM_CHR,
-                            (this + crate::game::layouts::DaEnIbaramushi::OFFSET_MODEL) as u32,
-                            name,
-                        ));
+                        let mut clip = crate::platform::GuestLocal::at_frame(
+                            8,
+                            call2(
+                                RES_FILE_GET_RES_ANM_CHR,
+                                (this + crate::game::layouts::DaEnIbaramushi::OFFSET_MODEL) as u32,
+                                name,
+                            ),
+                        );
                         call4(
                             ANM_CHR_SET_ANM,
                             ibara.walk_clip_addr(),
                             ibara.node_holder_addr(),
-                            ((clip.as_mut_ptr() as *mut u32)) as u32,
+                            (clip.as_mut_ptr() as *mut u32) as u32,
                             1,
                         );
                         call3_f64(
@@ -670,25 +694,48 @@ pub unsafe fn da_en_ibaramushi_execute_state_walk(this: usize) {
                         crate::game::layouts::DaEnIbaramushi::at(this as usize).set_unk_e9c(0);
                         crate::game::layouts::DaEnIbaramushi::at(this as usize).set_clip_steps(crate::game::layouts::DaEnIbaramushi::at(this as usize).unk_ea5());
                         crate::game::layouts::DaEnIbaramushi::at(this as usize).set_timing_cursor(crate::platform::rel(F32_80B2DE44) as u32);
-                        platform::in_frame(crate::platform::rel(0x80A7_A2C0u32), || ibaramushi_set_speed_from_clip_rate_80a7a2c0(read_f32(crate::platform::rel(F32_80B2DE40)) as f64, this));
-                        platform::in_frame(crate::platform::rel(0x80A7_A360u32), || ibaramushi_arm_landing_countdown_80a7a360(read_f32(crate::platform::rel(F32_80B2DE40)) as f64, this));
+                        platform::in_frame(crate::platform::rel(0x80A7_A2C0u32), || {
+                            ibaramushi_set_speed_from_clip_rate_80a7a2c0(
+                                read_f32(crate::platform::rel(F32_80B2DE40)) as f64,
+                                this,
+                            )
+                        });
+                        platform::in_frame(crate::platform::rel(0x80A7_A360u32), || {
+                            ibaramushi_arm_landing_countdown_80a7a360(
+                                read_f32(crate::platform::rel(F32_80B2DE40)) as f64,
+                                this,
+                            )
+                        });
                         let bit = platform::read_u8(crate::platform::rel(BOX_INDEX_TABLE) + side * 2 + pair);
                         crate::game::layouts::DaEnIbaramushi::at(this as usize).set_unk_ea8(crate::game::layouts::DaEnIbaramushi::at(this as usize).unk_ea8() & !1u8.checked_shl(bit as u32 & 63).unwrap_or(0));
                         call1(D_CC_RELEASE, (this + crate::game::layouts::DaEnIbaramushi::OFFSET_BOX_LIST + bit as usize * 0xA4) as u32);
-                        platform::in_frame(crate::platform::rel(0x80A7_A030u32), || ibaramushi_rebuild_model_matrix_80a7a030(this));
-                        platform::in_frame(crate::platform::rel(0x80A7_A170u32), || ibaramushi_rebuild_placement_rows_and_node21_80a7a170(this));
+                        platform::in_frame(crate::platform::rel(0x80A7_A030u32), || {
+                            ibaramushi_rebuild_model_matrix_80a7a030(this)
+                        });
+                        platform::in_frame(crate::platform::rel(0x80A7_A170u32), || {
+                            ibaramushi_rebuild_placement_rows_and_node21_80a7a170(this)
+                        });
                     }
+                    // Both paths branch to the epilogue, skipping the r24 decrement.
+                    return;
                 } else {
                     // observed: play the next name of the current list.
                     let name_cursor = crate::game::layouts::DaEnIbaramushi::at(this as usize).clip_name_cursor() as usize;
                     crate::game::layouts::DaEnIbaramushi::at(this as usize).set_clip_name_cursor((name_cursor + 4) as u32);
                     let name = platform::read_u32(name_cursor);
-                    let mut clip = crate::platform::GuestLocal::new( call2(RES_FILE_GET_RES_ANM_CHR, (this + crate::game::layouts::DaEnIbaramushi::OFFSET_MODEL) as u32, name));
+                    let mut clip = crate::platform::GuestLocal::at_frame(
+                        0xC,
+                        call2(
+                            RES_FILE_GET_RES_ANM_CHR,
+                            (this + crate::game::layouts::DaEnIbaramushi::OFFSET_MODEL) as u32,
+                            name,
+                        ),
+                    );
                     call4(
                         ANM_CHR_SET_ANM,
                         ibara.walk_clip_addr(),
                         ibara.node_holder_addr(),
-                        ((clip.as_mut_ptr() as *mut u32)) as u32,
+                        (clip.as_mut_ptr() as *mut u32) as u32,
                         1,
                     );
                     call3_f64(
@@ -713,14 +760,24 @@ pub unsafe fn da_en_ibaramushi_execute_state_walk(this: usize) {
                     // observed: `lfs f28,0(r19)` / `addi r0,r19,4` / `stw +0x618`.
                     let frame = read_f32(cursor);
                     crate::game::layouts::DaEnIbaramushi::at(this as usize).set_timing_cursor((cursor + 4) as u32);
-                    platform::in_frame(crate::platform::rel(0x80A7_A2C0u32), || ibaramushi_set_speed_from_clip_rate_80a7a2c0(frame as f64, this));
-                    platform::in_frame(crate::platform::rel(0x80A7_A360u32), || ibaramushi_arm_landing_countdown_80a7a360(frame as f64, this));
+                    platform::in_frame(crate::platform::rel(0x80A7_A2C0u32), || {
+                        ibaramushi_set_speed_from_clip_rate_80a7a2c0(frame as f64, this)
+                    });
+                    platform::in_frame(crate::platform::rel(0x80A7_A360u32), || {
+                        ibaramushi_arm_landing_countdown_80a7a360(frame as f64, this)
+                    });
                     if crate::game::layouts::DaEnIbaramushi::at(this as usize).unk_e9c() != 0 {
-                        let _ = platform::in_frame(crate::platform::rel(0x80A7_A3C0u32), || ibaramushi_step_landing_countdown_80a7a3c0(this));
+                        let _ = platform::in_frame(crate::platform::rel(0x80A7_A3C0u32), || {
+                            ibaramushi_step_landing_countdown_80a7a3c0(this)
+                        });
                     }
                     crate::game::layouts::DaEnIbaramushi::at(this as usize).set_unk_e9c(0);
-                    platform::in_frame(crate::platform::rel(0x80A7_A030u32), || ibaramushi_rebuild_model_matrix_80a7a030(this));
-                    platform::in_frame(crate::platform::rel(0x80A7_A170u32), || ibaramushi_rebuild_placement_rows_and_node21_80a7a170(this));
+                    platform::in_frame(crate::platform::rel(0x80A7_A030u32), || {
+                        ibaramushi_rebuild_model_matrix_80a7a030(this)
+                    });
+                    platform::in_frame(crate::platform::rel(0x80A7_A170u32), || {
+                        ibaramushi_rebuild_placement_rows_and_node21_80a7a170(this)
+                    });
                 }
             }
 
@@ -734,8 +791,12 @@ pub unsafe fn da_en_ibaramushi_execute_state_walk(this: usize) {
         // observed: `addi r0,r3,-1` / `stb` then only the matrix pair.
         let next = crate::game::layouts::DaEnIbaramushi::at(this as usize).turn_countdown().wrapping_sub(1);
         crate::game::layouts::DaEnIbaramushi::at(this as usize).set_turn_countdown(next);
-        platform::in_frame(crate::platform::rel(0x80A7_A030u32), || ibaramushi_rebuild_model_matrix_80a7a030(this));
-        platform::in_frame(crate::platform::rel(0x80A7_A170u32), || ibaramushi_rebuild_placement_rows_and_node21_80a7a170(this));
+        platform::in_frame(crate::platform::rel(0x80A7_A030u32), || {
+            ibaramushi_rebuild_model_matrix_80a7a030(this)
+        });
+        platform::in_frame(crate::platform::rel(0x80A7_A170u32), || {
+            ibaramushi_rebuild_placement_rows_and_node21_80a7a170(this)
+        });
     }
 }
 

@@ -1335,6 +1335,14 @@ pub unsafe fn b_gpolygon_shift_scan_mask(this: usize) {
 /// branches to the call with `r29` never assigned, so the register is
 /// caller-live-in garbage; the body models that unreachable arm as `0`.
 pub unsafe fn b_gpolygon_project_marker_to_screen(this: usize) {
+    b_gpolygon_project_marker_to_screen_with_r29(this, 0);
+}
+
+/// States above six keep the caller's alpha in r29.
+///
+/// # Safety
+/// The actor, screen and rendering nodes must be live as in the single-argument entry.
+pub unsafe fn b_gpolygon_project_marker_to_screen_with_r29(this: usize, r29: u32) {
     let b_gpolygon = DaBGpolygon::at(this);
     let base_actor = DBaseActor::at(this);
     let screen = platform::read_u32(0x8042_9DD0) as usize;
@@ -1354,29 +1362,41 @@ pub unsafe fn b_gpolygon_project_marker_to_screen(this: usize) {
     b_gpolygon.set_unk_1a4a0(depth);
     base_actor.pos().set_z(depth);
 
-    b_gpolygon_publish_height_both_slots(b_gpolygon.unk_1a49c() as f64, this);
+    call_f32_u32(
+        platform::rel(0x8064_8440),
+        b_gpolygon.unk_1a49c(),
+        this as u32,
+    );
 
     // observed: one stack vector shared by both projection calls.
-    let mut local = crate::platform::GuestLocal::new( [
-        base_actor.pos().x(),
-        base_actor.pos().y(),
-        base_actor.pos().z(),
-    ]);
+    let mut local = crate::platform::GuestLocal::at_frame(
+        8,
+        [
+            base_actor.pos().x(),
+            base_actor.pos().y(),
+            base_actor.pos().z(),
+        ],
+    );
 
-    let drop = DBg::at(screen as usize).area_bottom() - platform::read_f32(crate::platform::rel(0x807C_84D8)); // 16.0
+    let screen = platform::read_u32(0x8042_9DD0) as usize;
+    let drop =
+        DBg::at(screen).area_bottom() - platform::read_f32(crate::platform::rel(0x807C_84D8)); // 16.0
     let shifted = base_actor.pos().y() - drop;
     b_gpolygon.set_unk_1a4c4(shifted);
-    b_gpolygon.set_unk_1a4c0(DBg::at(screen as usize).area_right() - DBg::at(screen as usize).area_left());
+    b_gpolygon.set_unk_1a4c0(
+        DBg::at(screen as usize).area_right() - DBg::at(screen as usize).area_left(),
+    );
 
     if b_gpolygon.unk_1a4d8() == 0 {
         let gap = platform::read_f32(crate::platform::rel(0x807C_847C)); // 8.0
         b_gpolygon.set_unk_1a4c4(shifted - gap);
         local[1] -= gap;
-    } else if state == 1 {
+    } else if b_gpolygon.unk_1a4fa() == 1 {
         b_gpolygon.set_unk_1a4fa(0);
     }
 
     // observed: `bVar1 < 2` -> 15, states 2/3/4 -> 255, 5 -> 50, 6 -> 45.
+    let state = b_gpolygon.unk_1a4fa();
     let alpha: u32 = if state < 2 {
         0xF
     } else if state < 5 {
@@ -1386,8 +1406,7 @@ pub unsafe fn b_gpolygon_project_marker_to_screen(this: usize) {
     } else if state == 6 {
         0x2D
     } else {
-        // unknown: `r29` is live-in when `+0x1A4FA >= 7`.
-        0
+        r29
     };
 
     call_f32x2_u32x4(
@@ -1406,7 +1425,8 @@ pub unsafe fn b_gpolygon_project_marker_to_screen(this: usize) {
             platform::read_f32(crate::platform::rel(0x807C_84E8)), // 8800.0
             (this + DaBGpolygon::OFFSET_UNK_514) as u32,
             local.as_ptr() as u32,
-            crate::game::layouts::RecBGpolygonProjectMarkerToScreenThis::at(this as usize).unk_1a4d0(),
+            crate::game::layouts::RecBGpolygonProjectMarkerToScreenThis::at(this as usize)
+                .unk_1a4d0(),
             b_gpolygon.unk_1a4f9() as u32,
         );
     }

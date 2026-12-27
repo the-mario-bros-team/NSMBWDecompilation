@@ -1,0 +1,82 @@
+use super::{demo, options::ArchiveOptions};
+use game_files::course::StageFile;
+use native_engine::{
+    retail_bridge::{boot_from_save, load_collision_tileset, CourseArchive, CourseImport},
+    NativeEngine,
+};
+use native_runtime::{
+    tile_collision::CELL_SIZE, CourseId, CourseUnlockGraph, Environment, ProfileId,
+};
+use std::{error::Error, fs};
+
+pub(super) fn boot(options: &ArchiveOptions) -> Result<NativeEngine, Box<dyn Error>> {
+    let archive = CourseArchive::parse(fs::read(&options.path)?)?;
+    let file = archive
+        .files()
+        .iter()
+        .find(|file| file.number == options.file)
+        .ok_or("course file is missing")?;
+    let mut tilesets = [None, None, None, None];
+    for (slot, path) in options.tilesets.iter().enumerate() {
+        if let Some(path) = path {
+            let name = std::str::from_utf8(file.course.tileset(slot))
+                .map_err(|_| "tileset name must be UTF-8")?;
+            tilesets[slot] = Some(load_collision_tileset(name, fs::read(path)?)?);
+        }
+    }
+    let save = options
+        .save_in
+        .as_ref()
+        .map(fs::read)
+        .transpose()?
+        .unwrap_or_else(demo::blank_save);
+    let mut engine = boot_from_save(&save, CourseUnlockGraph::default(), None)?;
+    let profiles = file
+        .course
+        .objects
+        .iter()
+        .map(|object| (object.kind, ProfileId(object.kind)))
+        .collect();
+    archive.register(
+        &mut engine,
+        CourseId {
+            world: 0,
+            course: 0,
+        },
+        CourseImport {
+            file_number: options.file,
+            entrance: options.entrance,
+            profiles,
+            tilesets: &tilesets,
+            collision_layer: 1,
+            grid_size: grid_size(file),
+            time_limit: 180,
+            environment: Environment::default(),
+            normal_goal: options.goal,
+            secret_goal: None,
+            star_coins: [None; 3],
+        },
+    )?;
+    demo::add_effects(&mut engine);
+    demo::enter_first_course(&mut engine)?;
+    Ok(engine)
+}
+
+fn grid_size(file: &StageFile) -> (usize, usize) {
+    let (mut columns, mut rows) = (32usize, 32usize);
+    for tile in file.layers[1].iter().flatten() {
+        columns = columns.max(usize::from(tile.x) + usize::from(tile.width) + 1);
+        rows = rows.max(usize::from(tile.y) + usize::from(tile.height) + 1);
+    }
+    for area in &file.course.areas {
+        let extent =
+            |start, size| ((f32::from(start) + f32::from(size)) / CELL_SIZE).ceil() as usize + 1;
+        columns = columns.max(extent(area.x, area.width));
+        rows = rows.max(extent(area.y, area.height));
+    }
+    for entry in &file.course.entrances {
+        columns = columns.max(usize::from(entry.x) + 2);
+        rows = rows.max(usize::from(entry.y) + 2);
+    }
+    (columns, rows)
+}

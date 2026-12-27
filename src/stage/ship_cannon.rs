@@ -445,9 +445,13 @@ pub unsafe fn ship_cannon_start_sloped_pedestal(actor: usize) -> u32 {
         crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(y);
     }
 
+    // observed: 0x807CD7E0 is `s16[4] = {0x2000, 0xE000, 0xE000, 0x2000}`.
+    let tilt = platform::read_u16(crate::platform::rel(0x807C_D7E0) + (mode * 2 + variant) as usize * 2) as i16;
+    crate::game::layouts::DaShipCannon::at(actor as usize).set_unk_644(tilt as u16);
+
     // First range: three instances of `(-8, 6, 8, -10)`; the four quad floats
     // are followed by the three trailing words `0x8007FB10` forwards verbatim.
-    let mut quad_first = crate::platform::GuestLocal::new( [
+    let mut quad_first = crate::platform::GuestLocal::at_frame(0x30, [
         platform::read_f32(crate::platform::rel(0x807C_D7F4)),
         platform::read_f32(crate::platform::rel(0x807C_D7F8)),
         platform::read_f32(crate::platform::rel(0x807C_D7FC)),
@@ -456,7 +460,7 @@ pub unsafe fn ship_cannon_start_sloped_pedestal(actor: usize) -> u32 {
         0.0f32,
         0.0f32,
     ]);
-    let mut scale = crate::platform::GuestLocal::new( [one, one, one]);
+    let mut scale = crate::platform::GuestLocal::at_frame(8, [one, one, one]);
     abi_call6!(
         0x8007_FB10,
         actor + DaShipCannon::OFFSET_UNK_438,
@@ -469,7 +473,7 @@ pub unsafe fn ship_cannon_start_sloped_pedestal(actor: usize) -> u32 {
     abi_call1!(0x8007_F900, actor + DaShipCannon::OFFSET_UNK_438);
 
     // Second range: one instance of `(-8, 14, 8, -1)`.
-    let mut quad_second = crate::platform::GuestLocal::new( [
+    let mut quad_second = crate::platform::GuestLocal::at_frame(0x14, [
         platform::read_f32(crate::platform::rel(0x807C_D7F4)),
         platform::read_f32(crate::platform::rel(0x807C_D804)),
         platform::read_f32(crate::platform::rel(0x807C_D7FC)),
@@ -488,10 +492,7 @@ pub unsafe fn ship_cannon_start_sloped_pedestal(actor: usize) -> u32 {
         scale.as_mut_ptr() as u32
     );
 
-    // observed: 0x807CD7E0 is `s16[4] = {0x2000, 0xE000, 0xE000, 0x2000}`.
-    let tilt = platform::read_u16(crate::platform::rel(0x807C_D7E0) + (mode * 2 + variant) as usize * 2) as i16;
-    crate::game::layouts::DaShipCannon::at(actor as usize).set_unk_644(tilt as u16);
-
+    let tilt = crate::game::layouts::DaShipCannon::at(actor).unk_644() as i16;
     let zero = platform::read_f32(crate::platform::rel(0x807C_D80C));
     if mode == 1 {
         crate::game::layouts::DBaseActor::at(actor as usize).center_offset().set_x(zero);
@@ -687,8 +688,8 @@ pub unsafe fn ship_cannon_spawn_burst_entry(this: usize) {
 /// is armed. State `2` either snaps both scalars to `1.15`/`1.075` and sets the
 /// phase byte, or (phase byte already set) steps them back to `1.0`/`1.0`,
 /// toggles the byte and advances the counter `+0x650`; above `6` it clears
-/// state `+0x64C` and both output floats `+0x600`/`+0x604` and returns.
-/// Every other path publishes the fade into the three-slot ring at `+0x620`.
+/// state `+0x64C` and restores both output floats `+0x600`/`+0x604` to `1.0`.
+/// Every other path publishes the fade into the four-slot ring at `+0x620`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80733f70` at `0x8073_3F70` (428 bytes)
@@ -768,7 +769,7 @@ pub unsafe fn ship_cannon_run_highlight_fade(this: usize) {
             crate::game::layouts::DaShipCannon::at(this as usize).set_unk_618(platform::read_f32(crate::platform::rel(0x807C_D87C)));
             crate::game::layouts::DaShipCannon::at(this as usize).set_unk_65c(1);
         } else {
-            let step = (crate::game::layouts::DaShipCannon::at(this as usize).unk_650() as i32) + 1;
+            let step = (crate::game::layouts::DaShipCannon::at(this as usize).unk_650() as i32).wrapping_add(1);
             let full = platform::read_f32(crate::platform::rel(0x807C_D7EC));
             crate::game::layouts::DaShipCannon::at(this as usize).set_unk_61c(full);
             crate::game::layouts::DaShipCannon::at(this as usize).set_unk_618(full);
@@ -776,8 +777,8 @@ pub unsafe fn ship_cannon_run_highlight_fade(this: usize) {
             crate::game::layouts::DaShipCannon::at(this as usize).set_unk_650((step) as u32);
             if step > 6 {
                 crate::game::layouts::DaShipCannon::at(this as usize).set_unk_64c(0);
-                crate::game::layouts::DaShipCannon::at(this as usize).set_unk_600(0.0);
-                crate::game::layouts::DaShipCannon::at(this as usize).set_unk_604(0.0);
+                crate::game::layouts::DaShipCannon::at(this as usize).set_unk_600(full);
+                crate::game::layouts::DaShipCannon::at(this as usize).set_unk_604(full);
                 return;
             }
         }

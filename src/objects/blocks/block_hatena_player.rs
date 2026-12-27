@@ -533,8 +533,18 @@ pub unsafe fn play_proximity_sound_80a20900(this: usize) {
                     BlockSoundQuery::at(base).set_unk_c(py);
                     BlockSoundQuery::at(base).set_unk_10(DBaseActor::at(player).pos().z().to_bits());
 
-                    let angle = crate::platform::in_frame(crate::platform::rel(0x80A2_07E0u32), || compute_delta_angle_80a207e0(this, base)) as i16;
-                    if crate::platform::in_frame(crate::platform::rel(0x80A2_0810u32), || check_radius_exceeds_vector_80a20810(this, limit, rec.as_ptr() as *const f32, angle)) {
+                    let angle =
+                        crate::platform::in_frame(crate::platform::rel(0x80A2_07E0u32), || {
+                            compute_delta_angle_80a207e0(this, base)
+                        }) as i16;
+                    if crate::platform::in_frame(crate::platform::rel(0x80A2_0810u32), || {
+                        check_radius_exceeds_vector_80a20810(
+                            this,
+                            limit,
+                            rec.as_ptr() as *const f32,
+                            angle,
+                        )
+                    }) {
                         let squared =
                             read_f32(base) * read_f32(base) + BlockSoundQuery::at(base).unk_4() * BlockSoundQuery::at(base).unk_4();
                         let distance = (call1_f64_ret_f64(0x802B_E470, squared as f64) as f32).abs();
@@ -556,8 +566,8 @@ pub unsafe fn play_proximity_sound_80a20900(this: usize) {
                             handle,
                         );
 
-                        let param = if w148_state_has(this, 0x8035_2AF4)
-                            || w148_state_has(this, 0x8035_2B34)
+                        let param = if w111_has_state(this, 0x8035_2AF4)
+                            || w111_has_state(this, 0x8035_2B34)
                         {
                             limit
                         } else {

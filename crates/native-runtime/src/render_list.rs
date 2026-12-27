@@ -27,6 +27,19 @@ pub struct HudOverlay {
     pub lives: u8,
     pub coins: u16,
 }
+/// Resource IDs for untextured markers. Authored actor profile IDs are u16.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[repr(u32)]
+pub enum Marker {
+    Player = 0x1_0000,
+    Enemy,
+    Object,
+    Item,
+    Companion,
+    Boss,
+    Particle,
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum EffectCue {
     Dust,

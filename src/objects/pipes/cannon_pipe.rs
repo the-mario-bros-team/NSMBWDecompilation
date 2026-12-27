@@ -805,13 +805,13 @@ pub unsafe fn set_cannon_pipe_ride_ctrs_80669560(this: usize) {
         );
 
         let a = -half - origin[0];
-        let b = zero - origin[1];
+        let b = platform::read_f32(crate::platform::rel(0x8082_9600)) - origin[1];
         let at = call_f32x2(0x8016_11C0, b, a) as i32;
         let sum = a * a + b * b;
-        let distance = if sum > zero {
-            sum * crate::platform::guest_fn!(0x8023_7BA0usize, fn(f32) -> f32)(sum)
-        } else {
+        let distance = if sum <= zero {
             zero
+        } else {
+            sum * crate::platform::guest_fn!(0x8023_7BA0usize, fn(f32) -> f32)(sum)
         };
         let mut point = crate::platform::GuestLocal::at_frame(0x28, origin);
         call_f32x3_u32x6(
@@ -854,15 +854,13 @@ pub unsafe fn set_cannon_pipe_ride_ctrs_80669560(this: usize) {
         );
 
         let a = half - origin[0];
-        // observed: the image subtracts the BSS word 0x80829600, which is zero
-        // in the shipped image; the pool 0.0 at 0x807C8E28 is a different word.
-        let b = zero - origin[1];
+        let b = platform::read_f32(crate::platform::rel(0x8082_9600)) - origin[1];
         let at = call_f32x2(0x8016_11C0, b, a) as i32;
         let sum = a * a + b * b;
-        let distance = if sum > zero {
-            sum * crate::platform::guest_fn!(0x8023_7BA0usize, fn(f32) -> f32)(sum)
-        } else {
+        let distance = if sum <= zero {
             zero
+        } else {
+            sum * crate::platform::guest_fn!(0x8023_7BA0usize, fn(f32) -> f32)(sum)
         };
         let mut point = crate::platform::GuestLocal::at_frame(0x10, origin);
         call_f32x3_u32x6(

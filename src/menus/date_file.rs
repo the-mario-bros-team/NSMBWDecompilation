@@ -1071,8 +1071,8 @@ pub unsafe fn refresh_date_file_save_flags_80610510(screen: usize) {
     let token = call0_ret(0x800C_DC60);
 
     date_file.set_unk_e4f(0);
-    let flag_a = record_view.unk_2() & 1 != 0;
     let flag_b = record_b_fields.unk_2() & 1 == 0;
+    let flag_a = !flag_b && record_view.unk_2() & 1 != 0;
     date_file.set_unk_e4a(flag_a as u8);
     date_file.set_unk_e4b(flag_b as u8);
 

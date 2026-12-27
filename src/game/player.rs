@@ -6427,13 +6427,15 @@ pub(crate) unsafe fn w103_sin_cos_f1(addr: usize, angle_256: f32) -> f64 {
 /// medium - the search, the weight store and the three calls are literal; the
 /// `+0x54`/`+0x74`/`+0x78` roles are inferred from the two inserters that share
 /// them.
-pub unsafe fn nm_snd_object_4_start_sound(key: u32, owner: usize, cue: u32, argument: u32) -> u32 {
-    let count = (NMSndObject::at(owner).unk_54()) as i32;
+pub unsafe fn nm_snd_object_4_start_sound(owner: u32, key: usize, cue: u32, argument: u32) -> u32 {
+    let owner = owner as usize;
+    let key = key as u32;
+    let count = NMSndObject::at(owner).unk_54() as u32;
     let mut slot = 0usize;
-    let mut index = 0i32;
+    let mut index = 0usize;
     let mut remaining = count;
     while remaining != 0 {
-        let base = owner + index as usize * 8;
+        let base = owner + index * 8;
         if NMSndObject::at(base).unk_74() == 0 {
             NMSndObject::at(base).set_unk_78(W87_ONE_8042B874.to_bits());
             slot = base + crate::game::layouts::NMSndObject::OFFSET_UNK_74;
@@ -6444,13 +6446,7 @@ pub unsafe fn nm_snd_object_4_start_sound(key: u32, owner: usize, cue: u32, argu
     }
 
     if slot != 0 {
-        platform::call4(
-            W103_SLOT_ATTACH_8027B160,
-            owner as u32,
-            slot as u32,
-            key,
-            0,
-        );
+        platform::call4(W103_SLOT_ATTACH_8027B160, owner as u32, slot as u32, key, 0);
         if NMSndObject4Slot::at(slot as usize).unk_0() != 0 {
             platform::call3(
                 W103_EFFECT_POST_80196190,
@@ -6504,17 +6500,19 @@ pub unsafe fn nm_snd_object_4_start_sound(key: u32, owner: usize, cue: u32, argu
 /// # Confidence
 /// medium - both loops and the swapped attach call are literal; the `+0x9C`
 /// identity word is inferred from the comparison alone.
-pub unsafe fn nm_snd_object_4_hold_sound(key: u32, owner: usize, cue: u32, argument: u32) -> u32 {
-    let count = (NMSndObject::at(owner).unk_54()) as i32;
+pub unsafe fn nm_snd_object_4_hold_sound(owner: u32, key: usize, cue: u32, argument: u32) -> u32 {
+    let owner = owner as usize;
+    let key = key as u32;
+    let count = NMSndObject::at(owner).unk_54() as u32;
     let mut slot = 0usize;
 
-    let mut index = 0i32;
+    let mut index = 0usize;
     let mut entry = owner;
     let mut remaining = count;
     while remaining != 0 {
         let object = NMSndObject::at(entry as usize).unk_74();
         if object != 0 && key == PlUnkSnd9c::at(object as usize).unk_9c() {
-            slot = owner + index as usize * 8 + 0x74;
+            slot = owner + index * 8 + 0x74;
             break;
         }
         entry += 8;
@@ -6523,12 +6521,12 @@ pub unsafe fn nm_snd_object_4_hold_sound(key: u32, owner: usize, cue: u32, argum
     }
 
     if slot == 0 {
-        let mut index = 0i32;
+        let mut index = 0usize;
         let mut entry = owner;
         let mut remaining = count;
         while remaining != 0 {
             if NMSndObject::at(entry as usize).unk_74() == 0 {
-                let base = owner + index as usize * 8;
+                let base = owner + index * 8;
                 NMSndObject::at(base).set_unk_78(W87_ONE_8042B874.to_bits());
                 slot = base + crate::game::layouts::NMSndObject::OFFSET_UNK_74;
                 break;
@@ -6540,13 +6538,7 @@ pub unsafe fn nm_snd_object_4_hold_sound(key: u32, owner: usize, cue: u32, argum
     }
 
     if slot != 0 {
-        platform::call4(
-            W103_SLOT_ATTACH_8027B1C0,
-            owner as u32,
-            slot as u32,
-            key,
-            0,
-        );
+        platform::call4(W103_SLOT_ATTACH_8027B1C0, owner as u32, slot as u32, key, 0);
         if NMSndObject4Slot::at(slot as usize).unk_0() != 0 {
             platform::call3(
                 W103_EFFECT_POST_80196190,
@@ -13722,10 +13714,11 @@ pub unsafe fn set_pos_from_yoshi_mouth_80065970(this: usize, source: usize) {
 /// arguments are literal; the effect/transform roles are inferred from the
 /// `0x8016C890` signature.
 pub unsafe fn create_burst_effect_above_center_80065660(this: usize) {
-    let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
-    d_base_actor_get_center_pos_8006ced0(position.as_mut_ptr() as usize, this);
+    let mut position = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 3]);
+    platform::call2(0x8006_CED0, position.as_mut_ptr() as u32, this as u32);
     position[1] = (f32::from_bits(position[1]) + E_LIFT_8042BB54_B233).to_bits();
-    crate::resource::registry::m_ef_create_effect(
+    platform::call5(
+        0x8016_C890,
         E_EFFECT_WM_EN_BURST_S_80309F5C as u32,
         0,
         position.as_mut_ptr() as u32,
@@ -13833,12 +13826,12 @@ pub unsafe fn post_contact_effect_at_point_80065cc0(this: usize, point: usize, s
 // ---------------------------------------------------------------------------
 
 /// Posts the `0x284` effect with the fixed variant `4` and plays sound tag
-/// `0x10` when the incoming `f32` is at least `1.0`, `0x0E` otherwise.
+/// `0x10` when the incoming `f32` is below `1.0`, `0x0E` otherwise.
 ///
 /// Same five-step shape as [`post_contact_effect_at_point_80065cc0`]; the differences are that the point
 /// is taken from the argument block unchanged, the variant word is
 /// `this[+0x38F] << 16 | 4`, there is no ground query, and the sound tag is
-/// chosen by `fcmpo f1, 1.0` (`blt` selects `0x0E`).
+/// chosen by `fcmpo f1, 1.0` (`blt` selects `0x10`).
 ///
 /// `// inferred:` the `f32` argument is the effect scale (the `frsp` conversion
 /// feeds the three-word scale block); the `1.0` compare is the "strong hit"
@@ -13878,8 +13871,8 @@ pub unsafe fn post_contact_effect_at_point_80065cc0(this: usize, point: usize, s
 pub unsafe fn post_effect_and_sound_at_point_80065dc0(this: usize, point: usize, scale: f32) {
     let x = MVec2::at(point).x();
     let y = MVec2::at(point).y();
-    let mut position = crate::platform::GuestLocal::new( [x, y, E_EFFECT_Z_8042BB80_B233]);
-    let mut scale_words = crate::platform::GuestLocal::new( [scale; 3]);
+    let mut position = crate::platform::GuestLocal::new([x, y, E_EFFECT_Z_8042BB80_B233]);
+    let mut scale_words = crate::platform::GuestLocal::new([scale; 3]);
     let mask = DActor::at(this as usize).layer() as u32;
     platform::call5(
         W97_EFFECT_POST_800929F0,
@@ -13889,23 +13882,23 @@ pub unsafe fn post_effect_and_sound_at_point_80065dc0(this: usize, point: usize,
         0xFFFF_FFFF,
         scale_words.as_mut_ptr() as u32,
     );
-    let mut record = crate::platform::GuestLocal::new( [0u32; 2]);
-    d_audio_cvt_snd_objct_pos_8006a4b0(record.as_mut_ptr() as usize, position.as_mut_ptr() as usize);
-    crate::audio::ax::snd_objct_cmn_map_start_sound(
-        platform::read_u32(W97_EFFECT_OWNER_80429D60),
-        0x284,
+    let owner = platform::read_u32(W97_EFFECT_OWNER_80429D60);
+    let mut record = crate::platform::GuestLocal::new([0u32; 2]);
+    platform::call2(
+        0x8006_A4B0,
         record.as_mut_ptr() as u32,
-        0,
+        position.as_mut_ptr() as u32,
     );
-    let sound = if scale >= E_THRESHOLD_8042BB28_B233 {
+    platform::call4(0x8019_8C30, owner, 0x284, record.as_mut_ptr() as u32, 0);
+    let sound = if scale < E_THRESHOLD_8042BB28_B233 {
         0x10
     } else {
         0x0E
     };
     w97_call_f64_f64_u32_u32(
         W97_EFFECT_SOUND_80078410,
-        x as f64,
-        y as f64,
+        MVec2::at(point).x() as f64,
+        MVec2::at(point).y() as f64,
         platform::read_u32(W97_EFFECT_POS_80429DD0),
         sound,
     );
@@ -17028,12 +17021,12 @@ pub unsafe fn da_pl_base_set_slip_action(player: usize) {
 // 0x80047C10 - table slot 230 (vtable +0x3A0): ground-gated animation
 // ---------------------------------------------------------------------------
 
-/// Plays the `0x8035431C` animation when the ground bit of `+0x10D4` is set.
+/// Plays the `0x8035431C` animation when the ground bit of `+0x10D4` is clear.
 ///
 /// The predicate is `rlwinm. r0,r0,0,31,31` on `+0x10D4`, i.e. bit 0, the
 /// ground-state bit that [`da_pl_base_execute_state_slip`] also tests before deriving an angle
-/// from the animation height. With the bit clear the body is a bare `bclr`;
-/// with it set the `+0x294` slot receives the `0x8035431C` name and `0`.
+/// from the animation height. With the bit set the body is a bare `bclr`;
+/// with it clear the `+0x294` slot receives the `0x8035431C` name and `0`.
 /// Slot `+0x3A0` is one of the two virtuals [`da_pl_base_set_hide_not_goal_player`] calls after
 /// clearing the motion rates.
 ///
@@ -17057,7 +17050,7 @@ pub unsafe fn da_pl_base_set_slip_action(player: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// On the raised-bit path, calls actor slot `+0x294`.
+/// On the clear-bit path, calls actor slot `+0x294`.
 ///
 /// # Safety
 /// `player + 0x60` must hold a live vtable whose `+0x294` entry accepts three
@@ -17071,7 +17064,7 @@ pub unsafe fn da_pl_base_set_slip_action(player: usize) {
 pub unsafe fn da_pl_base_set_fall_action(player: usize) {
     // observed 0x80047C10..0x80047C18: `lwz r0,0x10d4(r3)`;
     // `rlwinm. r0,r0,0,31,31`; `bclr 4,2`.
-    if (crate::game::layouts::DaPlBase::at(player as usize).flags_10d4() & 1) == 0 {
+    if (crate::game::layouts::DaPlBase::at(player as usize).flags_10d4() & 1) != 0 {
         return;
     }
     // observed 0x80047C1C..0x80047C34: r4 = 0x8035431C, r5 = 0,
@@ -21828,7 +21821,7 @@ pub unsafe fn noop_80042c70() {}
 // slot 55 - 0x80042C90: change to Go when the current state caught up
 // ---------------------------------------------------------------------------
 
-/// Changes to `StateID_Go` unless the current state byte already exceeds the
+/// Changes to `StateID_Go` when the current state byte exceeds the
 /// pending one.
 ///
 /// # Original (untabled)
@@ -21838,7 +21831,7 @@ pub unsafe fn noop_80042c70() {}
 ///   a separate stub that the table does not reference.
 /// - Table: slot 55 of the `0x80307910` vtable (array word 54, `0x803079F4`).
 /// - Shape: `lbz +0x3DA`, `lbz +0x3D9`, `cmpl`, `bclr 4,1` (return when
-///   `current > next`), then `lwzu r12,+0x394`, `lwz r12,0x18(r12)`,
+///   `current <= next`), then `lwzu r12,+0x394`, `lwz r12,0x18(r12)`,
 ///   `mtctr`, `bcctr` with `r4 = 0x8035404C`.
 ///
 /// # Arguments
@@ -21857,7 +21850,7 @@ pub unsafe fn noop_80042c70() {}
 /// high - the compare, the guard direction, the two offsets and the state
 /// descriptor are literal.
 pub unsafe fn change_state_go_unless_3da_above_3d9_80042c90(this: usize) {
-    if PlUnk80307930::at(this).unk_3da() > PlUnk80307930::at(this).unk_3d9() {
+    if PlUnk80307930::at(this).unk_3da() <= PlUnk80307930::at(this).unk_3d9() {
         return;
     }
     d282_change_state(this, D282_STATE_GO);
@@ -21986,9 +21979,8 @@ pub unsafe fn noop_80042d40() {}
 /// Nothing.
 ///
 /// # Side effects
-/// Two float stores inside the mover, then one state-machine `+0x18` call:
-/// `Wait` (`0x8035400C`) when `current > next` and both movers reported
-/// arrival, otherwise `Go` (`0x8035404C`).
+/// Two float stores inside the mover, then at most one state change.
+/// Selects Go when current exceeds next, otherwise Wait if both axes arrived.
 ///
 /// # Safety
 /// `this` must be live through `+0x3DC` and hold a valid state machine at
@@ -22000,7 +21992,7 @@ pub unsafe fn noop_80042d40() {}
 pub unsafe fn move_toward_target_select_wait_go_80042d60(this: usize) {
     let first = d282_move_toward(this + 0xAC, PlUnk80307930::at(this).unk_3d0());
     let second = d282_move_toward(this + 0xB0, PlUnk80307930::at(this).unk_3d4());
-    if PlUnk80307930::at(this).unk_3da() > PlUnk80307930::at(this).unk_3d9() {
+    if PlUnk80307930::at(this).unk_3da() <= PlUnk80307930::at(this).unk_3d9() {
         if first != 0 && second != 0 {
             d282_change_state(this, D282_STATE_WAIT);
         }
@@ -22043,7 +22035,7 @@ pub unsafe fn noop_80042e10() {}
 // slot 64 - 0x80042E30: change to MoveForever when the state caught up
 // ---------------------------------------------------------------------------
 
-/// Changes to `StateID_MoveForever` unless the current state byte already
+/// Changes to `StateID_MoveForever` when the current state byte
 /// exceeds the pending one.
 ///
 /// # Original (untabled)
@@ -22068,7 +22060,7 @@ pub unsafe fn noop_80042e10() {}
 /// # Confidence
 /// high - the body is word-for-word [`change_state_go_unless_3da_above_3d9_80042c90`] apart from the descriptor.
 pub unsafe fn change_state_move_forever_unless_3da_above_3d9_80042e30(this: usize) {
-    if PlUnk80307930::at(this).unk_3da() > PlUnk80307930::at(this).unk_3d9() {
+    if PlUnk80307930::at(this).unk_3da() <= PlUnk80307930::at(this).unk_3d9() {
         return;
     }
     d282_change_state(this, D282_STATE_MOVE_FOREVER);
@@ -22587,7 +22579,8 @@ pub(crate) unsafe fn a292_call_entry(object: usize, offset: usize) -> u32 {
 /// The spawn nibble `params & 0xF` indexes the thirteen-entry record table at
 /// `0x802EE878`; values `0xD` and above clamp to entry 0. The record supplies
 /// the height/width pair, the animation name and the flag byte. The body sets
-/// `+0xB4/+0x324` to `0.5 * 80 = 40`, `+0x320` to `0`, advances `+0xAC` by 40,
+/// `+0xB4` to 80, `+0x324` to half the width, `+0x320` to zero,
+/// advances `+0xAC` by half the height,
 /// stores the record dimensions at `+0x318/+0x31C`, and calls
 /// [`create_mdl_80042650`] with the record animation. It then bootstraps the `+0x3FC`
 /// scroll layer with the callbacks `0x80042480`, `0x80042500` and `0x80042550`,
@@ -22639,26 +22632,35 @@ pub unsafe fn ice_lift_init_80042700(this: usize) -> u32 {
     let height = ActUnk8001d1d0Record::at(record as usize).unk_0();
     let width = ActUnk8001d1d0Record::at(record as usize).unk_4();
     let animation = ActUnk8001d1d0Record::at(record as usize).unk_8() as usize;
-    let flag = ActUnk8001d1d0Record::at(record as usize).unk_c();
 
     let half = read_f32(A292_F32_HALF_8042B784);
-    let offset = half * read_f32(A292_F32_EIGHTY_8042B788);
+    let zero = read_f32(0x8042_B780);
 
-    DBaseActor::at(this as usize).pos().set_z(offset);
-    DActor::at(this as usize).visible_offset().set_x(0.0);
-    DBaseActor::at(this as usize).pos().set_x(DBaseActor::at(this as usize).pos().x() + offset);
-    DActor::at(this as usize).visible_offset().set_y(offset);
+    DBaseActor::at(this as usize)
+        .pos()
+        .set_z(read_f32(A292_F32_EIGHTY_8042B788));
+    DActor::at(this as usize).visible_offset().set_x(zero);
+    DBaseActor::at(this as usize)
+        .pos()
+        .set_x(DBaseActor::at(this as usize).pos().x() + half * height);
+    DActor::at(this as usize)
+        .visible_offset()
+        .set_y(half * width);
     DActor::at(this as usize).visible_size().set_x(height);
     DActor::at(this as usize).visible_size().set_y(width);
 
-    create_mdl_80042650(this, animation);
+    platform::call2(0x8004_2650, this as u32, animation as u32);
 
-    let quarter = half * half;
-    crate::game::stage::d_bg_ctr_set_rect(
-        quarter as f64,
-        width as f64,
-        quarter as f64,
-        0.0,
+    let half = read_f32(A292_F32_HALF_8042B784);
+    let set_rect = platform::guest_fn!(
+        0x8007_FA40usize,
+        fn(f32, f32, f32, f32, u32, u32, u32, u32, u32, u32, u32, u32)
+    );
+    set_rect(
+        half * -height,
+        width,
+        half * height,
+        read_f32(0x8042_B780),
         (this + 0x3FC) as u32,
         this as u32,
         0x8004_2480,
@@ -22672,9 +22674,11 @@ pub unsafe fn ice_lift_init_80042700(this: usize) -> u32 {
     crate::game::layouts::PlUnk80042700::at(this as usize).set_unk_44c(0x8004_25F0u32 as i32);
     crate::game::layouts::PlUnk80042700::at(this as usize).set_unk_450(f32::from_bits(0x8004_2610));
     PlUnk80042700::at(this).set_unk_4cc(PlUnk80042700::at(this).unk_4cc() | 0x0040_0004);
-    crate::game::stage::d_bg_ctr_entry(this + 0x3FC);
-    PlUnk80042700::at(this).set_unk_4e0(flag);
-    call_actor_slot1(this, 0xE0);
+    platform::call1(0x8007_F900, (this + 0x3FC) as u32);
+    PlUnk80042700::at(this).set_unk_4e0(ActUnk8001d1d0Record::at(record).unk_c());
+    let vtable = platform::read_u32(this + crate::game::layouts::DAcPy::OFFSET_VPTR) as usize;
+    let hook = platform::guest_fn!(platform::read_u32(vtable + 0xE0), fn(u32, f32, f32));
+    hook(this as u32, height, width);
     1
 }
 
@@ -22723,7 +22727,7 @@ pub unsafe fn call_vslot_e4_and_calc_bg_ctr_80042870(this: usize) -> u32 {
 /// then runs the animation-node virtual.
 ///
 /// The body writes the `+0x7C` translation matrix from `+0xAC..+0xB4`, stores
-/// the `+0x4E0` flag byte as a halfword id and feeds it to
+/// the signed Y angle shifted by `+0x4E0` as a halfword and feeds it to
 /// [`crate::resource::registry::m_mtx_yrot_m`], feeds `+0x100` to
 /// [`crate::ui::lyt::m_mtx_xrot_m`] and `+0x104` to
 /// [`crate::resource::registry::m_mtx_zrot_m`], copies the matrix and the
@@ -22738,8 +22742,8 @@ pub unsafe fn call_vslot_e4_and_calc_bg_ctr_80042870(this: usize) -> u32 {
 ///   `+0x2C`).
 /// - Observed: `stwu r1,-32(r1)`; `mflr r0`; `stw r0,36(r1)`;
 ///   `stw r31,28(r1)`; `mr r31,r3`; `lfs f1/f2/f3` from `+0xAC/+0xB0/+0xB4`;
-///   `addi r3,r3,0x7C` + `bl 0x801C0BD0`; `lha r5,0x102` (result discarded);
-///   `lbz r0,0x4E0` + `sraw r5,r0,r0` (discarded) + `sth r0,16(r1)` +
+///   `addi r3,r3,0x7C` + `bl 0x801C0BD0`; `lha r5,0x102`;
+///   `lbz r0,0x4E0` + `sraw r0,r5,r0` + `sth r0,16(r1)` +
 ///   `bl 0x8016EDD0`; `lhz r0,0x100` + `sth r0,12(r1)` + `bl 0x8016ECB0`;
 ///   `lhz r0,0x104` + `sth r0,8(r1)` + `bl 0x8016EEF0`;
 ///   `addi r3,r31,0x3F0` + `addi r4,r31,0x7C` + `bl 0x8016A170`;
@@ -22763,33 +22767,30 @@ pub unsafe fn call_vslot_e4_and_calc_bg_ctr_80042870(this: usize) -> u32 {
 /// must hold a valid vtable.
 ///
 /// # Confidence
-/// high - every offset and call target is literal; the two discarded loads
-/// (`+0x102` and the `sraw`) are compiler artifacts of the same sequence.
+/// high - every offset and call target is literal.
 pub unsafe fn update_model_matrix_800428c0(this: usize) -> u32 {
-    crate::runtime::dvd::psmtx_trans(
+    let translate = platform::guest_fn!(0x801C_0BD0usize, fn(f32, f32, f32, u32));
+    translate(
         DBaseActor::at(this as usize).pos().x(),
         DBaseActor::at(this as usize).pos().y(),
         DBaseActor::at(this as usize).pos().z(),
-        this + 0x7C,
-    );
-
-    let mut flag = crate::platform::GuestLocal::new( PlUnk80042700::at(this).unk_4e0() as u16);
-    crate::resource::registry::m_mtx_yrot_m(
         (this + 0x7C) as u32,
-        (flag.as_mut_ptr() as *mut u16) as usize,
     );
 
-    let mut angle = crate::platform::GuestLocal::new( (DBaseActor::at(this as usize).angle().x() as u16));
-    crate::ui::lyt::m_mtx_xrot_m(this + 0x7C, (angle.as_mut_ptr() as *mut u16) as usize);
+    // sraw uses six count bits and fills with the sign for counts >= 32.
+    let shift = (PlUnk80042700::at(this).unk_4e0() & 63).min(31);
+    let y = DBaseActor::at(this).angle().y() as i16 as i32;
+    let matrix = (this + 0x7C) as u32;
+    let flag = platform::GuestLocal::at_frame(0x10, (y >> shift) as u16);
+    platform::call2(0x8016_EDD0, matrix, flag.as_ptr() as u32);
 
-    let mut last = crate::platform::GuestLocal::new( (DBaseActor::at(this as usize).angle().z() as u16));
-    crate::resource::registry::m_mtx_zrot_m(
-        (this + 0x7C) as u32,
-        (last.as_mut_ptr() as *mut u16) as usize,
-    );
+    let angle = platform::GuestLocal::at_frame(0xC, DBaseActor::at(this).angle().x() as u16);
+    platform::call2(0x8016_ECB0, matrix, angle.as_ptr() as u32);
+    let last = platform::GuestLocal::at_frame(8, DBaseActor::at(this).angle().z() as u16);
+    platform::call2(0x8016_EEF0, matrix, last.as_ptr() as u32);
 
-    crate::resource::registry::m3d_scn_leaf_set_local_mtx(this + 0x3F0, (this + 0x7C) as u32);
-    crate::resource::registry::m3d_scn_leaf_set_scale_8016a150(this + 0x3F0, this + 0xDC);
+    platform::call2(0x8016_A170, (this + 0x3F0) as u32, matrix);
+    platform::call2(0x8016_A150, (this + 0x3F0) as u32, (this + 0xDC) as u32);
     a292_call_entry(this + 0x3F0, 0x14);
     1
 }
@@ -23062,7 +23063,10 @@ pub unsafe fn execute_hooks_and_delete_on_rot_move_fail_800626a0(this: usize) ->
         }
     }
 
-    let _ = call_interface_slot(this + 0x394, 0x10, 0);
+    let _ = platform::call1(
+        platform::read_u32(platform::read_u32(this + 0x394) as usize + 0x10) as usize,
+        (this + 0x394) as u32,
+    );
     let _ = call_actor_slot1(this, 0xE8);
     1
 }
@@ -23094,7 +23098,7 @@ pub unsafe fn execute_hooks_and_delete_on_rot_move_fail_800626a0(this: usize) ->
 /// # Confidence
 /// high - the predicate call and the non-zero idiom are literal.
 pub unsafe fn check_pre_draw_and_model_3d8_80062750(this: usize) -> u32 {
-    if d_actor_pre_draw_80064540(this) == 0 {
+    if platform::call1(0x8006_4540, this as u32) == 0 {
         return 0;
     }
     u32::from(PlUnk80062600::at(this).unk_3d8() != 0)

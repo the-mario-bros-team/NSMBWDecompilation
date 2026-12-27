@@ -95,19 +95,22 @@
       "offset": 648,
       "size": 4,
       "type": "u32",
-      "name": "unk_288"
+      "name": "unk_288",
+      "note": "first_column_score. On-stage initialization clears the first score word and the high-score scan compares it with the running winning score. See src/hud/staff_credit_score.rs#staff_credit_score_initialize_state_on_stage_wait and src/hud/staff_credit_score.rs#staff_credit_score_initialize_state_high_score_check."
     },
     {
       "offset": 652,
       "size": 4,
       "type": "u32",
-      "name": "unk_28c"
+      "name": "unk_28c",
+      "note": "second_column_score. On-stage initialization clears the second score word and the high-score scan uses it for the second column. See src/hud/staff_credit_score.rs#staff_credit_score_initialize_state_on_stage_wait and src/hud/staff_credit_score.rs#staff_credit_score_initialize_state_high_score_check."
     },
     {
       "offset": 656,
       "size": 4,
       "type": "u32",
-      "name": "unk_290"
+      "name": "unk_290",
+      "note": "third_column_score. On-stage initialization clears the third score word and the high-score scan uses it for the third column. See src/hud/staff_credit_score.rs#staff_credit_score_initialize_state_on_stage_wait and src/hud/staff_credit_score.rs#staff_credit_score_initialize_state_high_score_check."
     },
     {
       "offset": 660,
@@ -149,13 +152,15 @@
       "offset": 688,
       "size": 4,
       "type": "u32",
-      "name": "unk_2b0"
+      "name": "unk_2b0",
+      "note": "winning_column_score. The high-score scan writes the best column score and the result label tests the stored value before formatting it. See src/hud/staff_credit_score.rs#staff_credit_score_initialize_state_high_score_check and src/hud/staff_credit_score.rs#staff_credit_score_initialize_state_high_score_anime_end_wait."
     },
     {
       "offset": 692,
       "size": 4,
       "type": "u32",
-      "name": "unk_2b4"
+      "name": "unk_2b4",
+      "note": "winning_column_index. The scan stores the winning column, and the no-winner state tests its signed value for the negative sentinel. See src/hud/staff_credit_score.rs#staff_credit_score_initialize_state_high_score_check and src/hud/staff_credit_score.rs#staff_credit_score_execute_state_high_score_check."
     }
   ]
 }

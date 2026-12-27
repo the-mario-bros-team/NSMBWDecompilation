@@ -581,7 +581,7 @@ pub unsafe fn refresh_controller_hint(param_1: usize) {
             // is unaligned, so this reconstruction reads one byte.
             write_u32(read_u32(0x8042_9F7C) as usize + 0x3b4, read_u8(0x8042_A24D) as u32 + 1);
         }
-        if index == 0x14
+        if window.unk_28c() == 0x14
             && read_u8(HINT_VARIANT_A) == 7
             && read_u8(HINT_VARIANT_B) == 0x17
         {
@@ -609,11 +609,12 @@ pub unsafe fn refresh_controller_hint(param_1: usize) {
     }
 
     // Three button panes, one visibility byte each in the 29 x 3 table.
-    let flags = crate::platform::rel(PROFILE_PANE_FLAGS) + index as usize * 3;
-    let flags_fields = UirYesNoWindowFlags::at(flags);
-    set_pane_bit0(param_1, 0x248, flags_fields.unk_0() != 0);
-    set_pane_bit0(param_1, 0x24c, flags_fields.unk_1() != 0);
-    set_pane_bit0(param_1, 0x250, flags_fields.unk_2() != 0);
+    for column in 0..3 {
+        let pane = crate::game::layouts::LytPane::at(read_u32(param_1 + 0x248 + column * 4) as usize);
+        let row = window.unk_28c().wrapping_mul(3);
+        let flags = crate::platform::rel(PROFILE_PANE_FLAGS).wrapping_add(row as usize);
+        pane.set_flags_bb((pane.flags_bb() & 0xFE) | read_u8(flags + column));
+    }
 
     // The focused-button table is read through a fresh load of +0x28C, exactly
     // as the original does after the animation branch.
@@ -670,7 +671,7 @@ pub unsafe fn refresh_controller_hint(param_1: usize) {
         0,
     );
 
-    set_pane_bit0(param_1, 0x280, index == 0x10);
+    set_pane_bit0(param_1, 0x280, window.unk_28c() == 0x10);
 }
 
 // ---------------------------------------------------------------------------
@@ -721,14 +722,16 @@ pub unsafe fn state_enter_open_wait(param_1: usize) {
             call3(0x800C_92F0, window.layout().addr, 0x14, 0);
         }
     }
-    if index == 0x10 {
+    if window.unk_28c() == 0x10 {
         call3(0x800C_92F0, window.layout().addr, 1, 0);
     }
     call3(0x800C_92F0, window.layout().addr, 0, 0);
 
     // unknown: 0x80195380(manager, id, flag) is an event/sound cue helper.
     call3(0x8019_5380, read_u32(EVENT_MANAGER), 0x7f, 1);
-    refresh_controller_hint(param_1);
+    crate::platform::in_frame(crate::platform::rel(0x8050_0C70u32), || {
+        refresh_controller_hint(param_1)
+    });
 }
 
 /// `OpenAnimeEndWait` poll callback: wait for the open animation to finish and

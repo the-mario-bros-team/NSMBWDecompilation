@@ -1484,8 +1484,11 @@ pub unsafe fn gabon_rock_rebuild_transform_8068b860(actor: usize) {
     let attached = vmethod1(source, 0x14, rel(0x8082_AC30));
 
     if attached != 0 {
-        let mut matrix = GuestLocal::at_frame_unwritten(0x28, [0u32; 12]);
-        platform::in_frame(rel(0x8068_B9F0u32), || gabon_rock_fill_matrix_from_target_8068b9f0(matrix.as_mut_ptr() as usize, actor));
+        let matrix = GuestLocal::at_frame_unwritten(0x28, [0u32; 12]);
+        let out = matrix.as_mut_ptr() as usize;
+        platform::in_frame(rel(0x8068_B9F0u32), || {
+            gabon_rock_fill_matrix_from_target_8068b9f0(out, actor)
+        });
         for (index, word) in matrix.iter().enumerate() {
             platform::write_u32(actor + DBaseActor::OFFSET_MATRIX + index * 4, *word);
         }
@@ -1526,7 +1529,9 @@ pub unsafe fn gabon_rock_rebuild_transform_8068b860(actor: usize) {
     abi_call2!(0x8016_A170, rock.unk_3f0_addr() as usize, body.matrix_addr() as usize);
     abi_call2!(0x8016_A150, rock.unk_3f0_addr() as usize, body.scale().addr as usize);
     abi_call2!(0x8016_A1A0, rock.unk_3f0_addr() as usize, 0);
-    platform::in_frame(rel(0x8068_BB00u32), || gabon_rock_copy_node0_world_pos_8068bb00(actor));
+    platform::in_frame(rel(0x8068_BB00u32), || {
+        gabon_rock_copy_node0_world_pos_8068bb00(actor)
+    });
 }
 
 /// Fills the output block with the default matrix and, when the owner exists, overwrites it with
@@ -1562,8 +1567,13 @@ pub unsafe fn gabon_rock_fill_matrix_from_target_8068b9f0(out: usize, actor: usi
 
     let target = abi_call1!(0x8016_2D00, gabon_rock.unk_468()) as usize;
     if target != 0 {
-        for index in 0..12 {
-            platform::write_u32(out + index * 4, crate::game::layouts::SpikeBallTarget::at(target).unk_7c_at(index));
+        // Snapshot all twelve words before writing the output matrix.
+        let source = SpikeBallTarget::at(target);
+        let words =
+            GuestLocal::at_frame(8, core::array::from_fn::<_, 12, _>(|i| source.unk_7c_at(i)));
+        let _ = words.as_ptr();
+        for (index, word) in words.iter().enumerate() {
+            platform::write_u32(out + index * 4, *word);
         }
     }
 }

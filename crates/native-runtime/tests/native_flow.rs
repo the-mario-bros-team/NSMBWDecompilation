@@ -9,6 +9,8 @@ use native_runtime::{
 };
 use std::collections::BTreeMap;
 
+mod phase4;
+
 const HEADER: usize = 0x6a0;
 const SLOT: usize = 0x980;
 
@@ -33,7 +35,7 @@ fn valid_save() -> Vec<u8> {
     let mut bytes = vec![0; save::SIZE];
     bytes[..5].copy_from_slice(b"SMNE\x0e");
     seal(&mut bytes[4..HEADER]);
-    for slot in bytes[HEADER..].chunks_exact_mut(SLOT) {
+    for slot in bytes[HEADER..].as_chunks_mut::<SLOT>().0 {
         slot[0] = 14;
         seal(slot);
     }

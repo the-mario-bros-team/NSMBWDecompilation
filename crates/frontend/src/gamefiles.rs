@@ -16,18 +16,19 @@ const MEM1: std::ops::Range<u32> = 0x8000_0000..0x8180_0000;
 #[derive(Default)]
 struct Report {
     failures: u32,
+    lines: Vec<String>,
 }
 
 impl Report {
     fn ok(&mut self, what: &str, detail: impl Display) {
-        println!("  OK    {what}: {detail}");
+        self.lines.push(format!("  OK    {what}: {detail}"));
     }
     fn fail(&mut self, what: &str, detail: impl Display) {
-        println!("  FAIL  {what}: {detail}");
+        self.lines.push(format!("  FAIL  {what}: {detail}"));
         self.failures += 1;
     }
     fn skip(&mut self, what: &str, detail: impl Display) {
-        println!("  SKIP  {what}: {detail}");
+        self.lines.push(format!("  SKIP  {what}: {detail}"));
     }
 }
 
@@ -47,8 +48,16 @@ fn read(path: &Path, what: &str, r: &mut Report) -> Option<Vec<u8>> {
 
 /// Returns `true` when every check passed.
 pub fn check(game: &Path, work: Option<&Path>) -> bool {
-    println!("game folder: {}", game.display());
+    let (passed, lines) = inspect(game, work);
+    for line in lines {
+        println!("{line}");
+    }
+    passed
+}
+
+pub(crate) fn inspect(game: &Path, work: Option<&Path>) -> (bool, Vec<String>) {
     let mut r = Report::default();
+    r.lines.push(format!("game folder: {}", game.display()));
     // The analysed image is USA revision 1's: other versions' code is not
     // compared with it.
     let usa = check_boot(game, &mut r) == Some(Version::E1);
@@ -57,11 +66,11 @@ pub fn check(game: &Path, work: Option<&Path>) -> bool {
     check_fst(game, &mut r);
     check_rels(game, reference, &mut r);
     if r.failures == 0 {
-        println!("result: OK");
+        r.lines.push("result: OK".into());
     } else {
-        println!("result: {} check(s) failed", r.failures);
+        r.lines.push(format!("result: {} check(s) failed", r.failures));
     }
-    r.failures == 0
+    (r.failures == 0, r.lines)
 }
 
 /// The disc's version, if the port runs it.
@@ -238,7 +247,7 @@ fn check_fst(game: &Path, r: &mut Report) {
         r.ok("files/ vs fst.bin", format!("{files} files in {dirs} folders, {bytes} bytes, all present"));
     } else {
         for p in problems.iter().take(5) {
-            println!("        {p}");
+            r.lines.push(format!("        {p}"));
         }
         r.fail("files/ vs fst.bin", format!("{} of {files} files missing or the wrong size", problems.len()));
     }

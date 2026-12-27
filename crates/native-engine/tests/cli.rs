@@ -1,0 +1,421 @@
+#[path = "cli/replay_cli.rs"]
+mod replay_cli;
+
+use std::{
+    fs,
+    path::{Path, PathBuf},
+    process::{Command, Output},
+    sync::atomic::{AtomicUsize, Ordering},
+};
+
+fn run(args: &[&str]) -> Output {
+    Command::new(env!("CARGO_BIN_EXE_native-nsmbw"))
+        .args(args)
+        .output()
+        .unwrap()
+}
+
+fn stdout(output: Output) -> String {
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert!(output.stderr.is_empty());
+    String::from_utf8(output.stdout).unwrap()
+}
+
+fn rejection(args: &[&str], expected: &str) {
+    let output = run(args);
+    assert!(!output.status.success());
+    assert!(output.stdout.is_empty());
+    assert!(String::from_utf8_lossy(&output.stderr).contains(expected));
+}
+
+fn field<'a>(json: &'a str, name: &str) -> &'a str {
+    let (_, rest) = json.split_once(&format!("\"{name}\":")).unwrap();
+    if let Some(rest) = rest.strip_prefix('"') {
+        rest.split_once('"').unwrap().0
+    } else {
+        rest.split([',', '}']).next().unwrap()
+    }
+}
+
+fn demo(ticks: &str, options: &[&str]) -> String {
+    let mut args = vec!["--headless-demo", "--ticks", ticks];
+    args.extend_from_slice(options);
+    stdout(run(&args))
+}
+
+struct Scratch(PathBuf);
+
+impl Scratch {
+    fn new() -> Self {
+        static COUNT: AtomicUsize = AtomicUsize::new(0);
+        loop {
+            let id = COUNT.fetch_add(1, Ordering::Relaxed);
+            let root =
+                std::env::temp_dir().join(format!("native-nsmbw-test-{}-{id}", std::process::id()));
+            match fs::create_dir(&root) {
+                Ok(()) => return Self(root),
+                Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => continue,
+                Err(error) => panic!("create test directory: {error}"),
+            }
+        }
+    }
+
+    fn path(&self, name: &str) -> PathBuf {
+        self.0.join(name)
+    }
+}
+
+impl Drop for Scratch {
+    fn drop(&mut self) {
+        if let Ok(files) = fs::read_dir(&self.0) {
+            for path in files.flatten() {
+                let _ = fs::remove_file(path.path());
+            }
+        }
+        let _ = fs::remove_dir(&self.0);
+    }
+}
+
+fn path(p: &Path) -> &str {
+    p.to_str().unwrap()
+}
+fn le16(data: &[u8], at: usize) -> u16 {
+    u16::from_le_bytes(data[at..at + 2].try_into().unwrap())
+}
+fn le32(data: &[u8], at: usize) -> u32 {
+    u32::from_le_bytes(data[at..at + 4].try_into().unwrap())
+}
+fn be32(data: &[u8], at: usize) -> u32 {
+    u32::from_be_bytes(data[at..at + 4].try_into().unwrap())
+}
+
+#[test]
+fn help_lists_both_modes_and_controls() {
+    let output = stdout(run(&["--help"]));
+    for word in [
+        "--headless-demo",
+        "--benchmark-ticks",
+        "--out-wav",
+        "--inputs",
+    ] {
+        assert!(output.contains(word));
+    }
+}
+
+#[test]
+fn requires_an_explicit_mode() {
+    rejection(&[], "choose");
+}
+
+#[test]
+fn rejects_unknown_flag() {
+    rejection(&["--screenshot"], "unknown option");
+}
+
+#[test]
+fn rejects_duplicate_demo_mode() {
+    rejection(
+        &["--headless-demo", "--headless-demo", "--ticks", "1"],
+        "specified twice",
+    );
+}
+
+#[test]
+fn rejects_conflicting_modes() {
+    rejection(
+        &["--headless-demo", "--benchmark-ticks", "2"],
+        "specified twice",
+    );
+}
+
+#[test]
+fn requires_demo_tick_count() {
+    rejection(&["--headless-demo"], "requires --ticks");
+}
+
+#[test]
+fn rejects_zero_ticks() {
+    rejection(&["--benchmark-ticks", "0"], "positive integer");
+}
+
+#[test]
+fn rejects_negative_ticks() {
+    rejection(&["--headless-demo", "--ticks", "-2"], "positive integer");
+}
+
+#[test]
+fn rejects_nonnumeric_ticks() {
+    rejection(&["--benchmark-ticks", "many"], "positive integer");
+}
+
+#[test]
+fn rejects_duplicate_tick_option() {
+    rejection(
+        &["--headless-demo", "--ticks", "1", "--ticks", "2"],
+        "specified twice",
+    );
+}
+
+#[test]
+fn rejects_benchmark_export_options() {
+    rejection(
+        &["--benchmark-ticks", "1", "--out-wav", "unused.wav"],
+        "benchmark accepts only",
+    );
+}
+
+#[test]
+fn rejects_unpaired_resolution() {
+    rejection(
+        &["--headless-demo", "--ticks", "1", "--width", "640"],
+        "provide --width and --height together",
+    );
+}
+
+#[test]
+fn rejects_unsupported_resolution() {
+    rejection(
+        &[
+            "--headless-demo",
+            "--ticks",
+            "1",
+            "--width",
+            "800",
+            "--height",
+            "600",
+        ],
+        "unsupported resolution",
+    );
+}
+
+#[test]
+fn rejects_bad_input_script() {
+    rejection(
+        &["--headless-demo", "--ticks", "1", "--inputs", "?j"],
+        "inputs must use",
+    );
+}
+
+#[test]
+fn rejects_missing_export_path() {
+    rejection(
+        &["--headless-demo", "--ticks", "1", "--out-png"],
+        "needs a value",
+    );
+}
+
+#[test]
+fn rejects_same_file_for_both_formats() {
+    rejection(
+        &[
+            "--headless-demo",
+            "--ticks",
+            "1",
+            "--out-png",
+            "same",
+            "--out-wav",
+            "same",
+        ],
+        "different paths",
+    );
+}
+
+#[test]
+fn refuses_to_overwrite_existing_output() {
+    let tmp = Scratch::new();
+    let output = tmp.path("existing.png");
+    fs::write(&output, b"keep").unwrap();
+    let result = run(&[
+        "--headless-demo",
+        "--ticks",
+        "1",
+        "--out-png",
+        path(&output),
+    ]);
+    assert!(!result.status.success());
+    assert_eq!(fs::read(output).unwrap(), b"keep");
+}
+
+#[test]
+fn rejects_riff_size_overflow_before_creating_output() {
+    let tmp = Scratch::new();
+    let output = tmp.path("huge.wav");
+    rejection(
+        &[
+            "--headless-demo",
+            "--ticks",
+            "1342178",
+            "--out-wav",
+            path(&output),
+        ],
+        "RIFF/WAVE size limit",
+    );
+    assert!(!output.exists());
+}
+
+#[test]
+fn reports_expected_fixed_tick_rate_and_digests() {
+    let summary = demo("3", &[]);
+    for (name, value) in [
+        ("mode", "headless-demo"),
+        ("ticks", "3"),
+        ("gameplay_ticks", "3"),
+        ("width", "640"),
+        ("height", "360"),
+        ("sample_rate", "48000"),
+        ("pcm_frames", "2400"),
+    ] {
+        assert_eq!(field(&summary, name), value);
+    }
+    for name in ["pixel_digest", "pcm_digest", "state_digest"] {
+        assert_eq!(field(&summary, name).len(), 16);
+        assert!(u64::from_str_radix(field(&summary, name), 16).is_ok());
+    }
+}
+
+#[test]
+fn repeated_invocations_have_identical_summary() {
+    assert_eq!(demo("52", &[]), demo("52", &[]));
+}
+
+#[test]
+fn default_controls_can_clear_original_course() {
+    let finished = demo("140", &[]);
+    assert_eq!(field(&finished, "screen"), "CourseClear");
+    assert_eq!(field(&finished, "pcm_frames"), "112000");
+    assert!(field(&finished, "gameplay_ticks").parse::<u32>().unwrap() < 140);
+}
+
+#[test]
+fn author_controls_change_simulation_and_audio() {
+    let moving = demo("20", &["--inputs", "Rrrrrrrrrrrrrrrrrrrr"]);
+    let still = demo("20", &["--inputs", ""]);
+    assert_ne!(
+        field(&moving, "state_digest"),
+        field(&still, "state_digest")
+    );
+    assert_ne!(field(&moving, "pcm_digest"), field(&still, "pcm_digest"));
+    assert_ne!(
+        field(&moving, "pixel_digest"),
+        field(&still, "pixel_digest")
+    );
+}
+
+#[test]
+fn warm_benchmark_reports_separate_rates_without_scratch_growth() {
+    let report = stdout(run(&[
+        "--benchmark-ticks",
+        "5",
+        "--width",
+        "854",
+        "--height",
+        "480",
+    ]));
+    assert_eq!(field(&report, "mode"), "benchmark");
+    assert_eq!(field(&report, "ticks"), "5");
+    assert_eq!(field(&report, "width"), "854");
+    assert_eq!(field(&report, "raster_scratch_stable"), "true");
+    for key in ["ticks_per_sec", "raster_fps", "audio_frames_per_sec"] {
+        let value = field(&report, key).parse::<f64>().unwrap();
+        assert!(value.is_finite() && value > 0.0);
+    }
+}
+
+#[test]
+fn wav_is_non_silent_16_bit_stereo_and_matches_streamed_digest() {
+    let tmp = Scratch::new();
+    let wave = tmp.path("original demo.wav");
+    let report = demo("9", &["--out-wav", path(&wave)]);
+    let data = fs::read(wave).unwrap();
+    assert_eq!(&data[..4], b"RIFF");
+    assert_eq!(&data[8..16], b"WAVEfmt ");
+    assert_eq!(&data[36..40], b"data");
+    assert_eq!(le32(&data, 4) as usize, data.len() - 8);
+    assert_eq!(le32(&data, 16), 16);
+    assert_eq!((le16(&data, 20), le16(&data, 22)), (1, 2));
+    assert_eq!((le32(&data, 24), le32(&data, 28)), (48_000, 192_000));
+    assert_eq!((le16(&data, 32), le16(&data, 34)), (4, 16));
+    assert_eq!(le32(&data, 40), 9 * 800 * 4);
+    let samples = &data[44..];
+    assert_eq!(samples.len(), 9 * 800 * 4);
+    assert!(samples
+        .as_chunks::<4>()
+        .0
+        .iter()
+        .any(|frame| frame != &[0; 4]));
+    let digest = samples.iter().fold(0xcbf29ce484222325_u64, |value, byte| {
+        (value ^ u64::from(*byte)).wrapping_mul(0x100000001b3)
+    });
+    assert_eq!(field(&report, "pcm_digest"), format!("{digest:016x}"));
+}
+
+#[test]
+fn png_contains_valid_chunk_structure_and_nonblank_pixels() {
+    let tmp = Scratch::new();
+    let image = tmp.path("original demo.png");
+    let report = demo(
+        "8",
+        &[
+            "--out-png",
+            path(&image),
+            "--width",
+            "1280",
+            "--height",
+            "720",
+        ],
+    );
+    let bytes = fs::read(image).unwrap();
+    assert_eq!(&bytes[..8], b"\x89PNG\r\n\x1a\n");
+    assert_eq!(be32(&bytes, 8), 13);
+    assert_eq!(&bytes[12..16], b"IHDR");
+    assert_eq!((be32(&bytes, 16), be32(&bytes, 20)), (1280, 720));
+    assert_eq!(&bytes[24..29], &[8, 6, 0, 0, 0]);
+    assert_eq!(&bytes[37..41], b"IDAT");
+    let idat_len = be32(&bytes, 33) as usize;
+    let mut stored = &bytes[43..41 + idat_len - 4];
+    assert_eq!(&bytes[41..43], &[0x78, 0x01]);
+    let mut scanlines = Vec::new();
+    loop {
+        let last = stored[0];
+        let length = le16(stored, 1);
+        assert_eq!(le16(stored, 3), !length);
+        scanlines.extend_from_slice(&stored[5..5 + usize::from(length)]);
+        stored = &stored[5 + usize::from(length)..];
+        if last == 1 {
+            break;
+        }
+        assert_eq!(last, 0);
+    }
+    assert!(stored.is_empty());
+    assert_eq!(&bytes[bytes.len() - 8..], b"IEND\xaeB\x60\x82");
+    let (rows, remainder) = scanlines.as_chunks::<{ 1280 * 4 + 1 }>();
+    assert!(remainder.is_empty());
+    assert_eq!(rows.len(), 720);
+    assert_eq!(rows[0][0], 0);
+    assert_ne!(&rows[0][1..5], &rows[400][1..5]);
+    let digest = rows
+        .iter()
+        .flat_map(|row| &row[1..])
+        .fold(0xcbf29ce484222325_u64, |value, byte| {
+            (value ^ u64::from(*byte)).wrapping_mul(0x100000001b3)
+        });
+    assert_eq!(field(&report, "pixel_digest"), format!("{digest:016x}"));
+}
+
+#[test]
+fn can_export_png_and_wav_together_without_altering_replay() {
+    let tmp = Scratch::new();
+    let image = tmp.path("frame.png");
+    let audio = tmp.path("sound.wav");
+    let baseline = demo("16", &[]);
+    let export = demo(
+        "16",
+        &["--out-png", path(&image), "--out-wav", path(&audio)],
+    );
+    assert_eq!(baseline, export);
+    assert!(image.is_file() && audio.is_file());
+}

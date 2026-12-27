@@ -1,0 +1,183 @@
+use crate::EngineState;
+use native_runtime::{
+    multiplayer::{Multiplayer, MultiplayerMode},
+    GameSession,
+};
+use native_ui::{
+    hud::{HudRenderer, HudState, MatchMode, MatchPlayer, PlayerHud},
+    layout_tree::{evaluate, Rect, UiFrame, UiText},
+    screens::{GameMode, Screen},
+};
+
+pub(crate) fn render(state: &EngineState, session: &GameSession) -> UiFrame {
+    let screen = state.screen.screen;
+    let mut frame = state
+        .layouts
+        .iter()
+        .find(|(key, _)| *key == screen)
+        .map_or_else(UiFrame::default, |(_, layout)| evaluate(layout, None));
+    let hud = hud_state(state, session);
+    let mut overlay = match screen {
+        Screen::WorldMap if state.selected.is_some() => HudRenderer::world_map(&hud),
+        Screen::Stage | Screen::PauseMenu | Screen::CourseClear | Screen::GameOver => {
+            HudRenderer::stage(&hud)
+        }
+        _ => UiFrame::default(),
+    };
+    frame.quads.append(&mut overlay.quads);
+    frame.texts.append(&mut overlay.texts);
+
+    if screen == Screen::WorldMap {
+        if let Some(course) = state.selected {
+            let slot = session.save_slot();
+            let mask =
+                slot.courses[usize::from(course.world)][usize::from(course.course)].star_coins();
+            frame.texts.extend(HudRenderer::course_progress(mask).texts);
+            if let Some((catalog, key)) = state
+                .catalog
+                .as_ref()
+                .zip(state.course_banners.get(&course))
+            {
+                let bounds = Rect {
+                    x: 16.0,
+                    y: 94.0,
+                    width: 600.0,
+                    height: 35.0,
+                };
+                if let Some(banner) = catalog.layout(state.language, *key, bounds, 15.0, [255; 4]) {
+                    frame.quads.extend(banner.quads);
+                    frame.texts.extend(banner.texts);
+                }
+            }
+        }
+    }
+    if matches!(
+        screen,
+        Screen::Stage | Screen::PauseMenu | Screen::CourseClear | Screen::GameOver
+    ) {
+        if let Some(m) = session.multiplayer.as_ref().filter(|m| m.is_competitive()) {
+            let mode = if m.mode == MultiplayerMode::CoinBattle {
+                MatchMode::CoinBattle
+            } else {
+                MatchMode::FreeForAll
+            };
+            let players: Vec<_> = m
+                .players
+                .iter()
+                .map(|p| MatchPlayer {
+                    id: p.id,
+                    coins: p.coins,
+                    score: p.score,
+                    bubbled: p.bubble,
+                    alive: p.alive,
+                })
+                .collect();
+            let winners = state
+                .match_result
+                .as_ref()
+                .map_or(&[][..], |result| result.winners.as_slice());
+            frame
+                .texts
+                .extend(HudRenderer::competitive(mode, &players, winners).texts);
+        } else if let Some(team) = &session.multiplayer {
+            frame.texts.extend(
+                HudRenderer::team_bubbles(
+                    team.players
+                        .iter()
+                        .filter(|p| p.alive && p.bubble)
+                        .map(|p| p.id),
+                )
+                .texts,
+            );
+        }
+    }
+
+    let label = match screen {
+        Screen::Title => "Press Confirm".into(),
+        Screen::SaveSelect => format!("Save slot {}", state.screen.save_slot + 1),
+        Screen::PlayerCount => format!("Players {}", state.screen.player_count),
+        Screen::ModeSelect => match state.screen.mode {
+            GameMode::Story => "Story",
+            GameMode::CoinBattle => "Coin Battle",
+            GameMode::FreeForAll => "Free for All",
+        }
+        .into(),
+        Screen::WorldMap => match state.selected {
+            None => "No courses registered".into(),
+            Some(id) if !session.can_enter(id).unwrap_or(false) => "Course locked".into(),
+            Some(_) => return frame,
+        },
+        Screen::Stage => return frame,
+        Screen::PauseMenu => {
+            ["Resume", "World map", "Options", "Title"][usize::from(state.screen.selected)].into()
+        }
+        Screen::CourseClear if state.match_result.is_some() => "Match complete".into(),
+        Screen::CourseClear => "Course clear".into(),
+        Screen::GameOver => "Game over".into(),
+        Screen::Options => "Options".into(),
+    };
+    frame.texts.push(UiText {
+        pane: "engine-status".into(),
+        text: label,
+        bounds: Rect {
+            x: 16.0,
+            y: 72.0,
+            width: 320.0,
+            height: 24.0,
+        },
+        colors: [[255; 4]; 2],
+        font: 0,
+        font_size: [18.0; 2],
+        alignment: 0,
+        alpha: 255,
+        clip: None,
+    });
+    frame
+}
+
+fn hud_state(state: &EngineState, session: &GameSession) -> HudState {
+    let slot = session.save_slot();
+    let world_map = state.screen.screen == Screen::WorldMap;
+    let mut hud = HudState {
+        lives: if world_map {
+            slot.lives[0]
+        } else {
+            session.hud.lives
+        },
+        coins: if world_map {
+            u16::from(slot.coins[0])
+        } else {
+            session.hud.coins
+        },
+        score: if world_map {
+            slot.score
+        } else {
+            session.hud.score
+        },
+        timer_seconds: session.hud.timer_seconds.min(u32::from(u16::MAX)) as u16,
+        star_coins: state.star_mask,
+        ..HudState::default()
+    };
+    if let Some(id) = state.selected {
+        hud.world = id.world + 1;
+        hud.course = id.course + 1;
+    }
+    if let Some(multiplayer) = session
+        .multiplayer
+        .as_ref()
+        .filter(|m| !Multiplayer::is_competitive(m))
+    {
+        hud.players = multiplayer
+            .players
+            .iter()
+            .zip(&session.players)
+            .map(|(mp, p)| PlayerHud {
+                player: mp.id,
+                score: mp.score.saturating_add(u32::from(p.coins) * 100),
+                coins: mp.coins.saturating_add(p.coins),
+                lives: slot.lives.get(usize::from(mp.id)).copied().unwrap_or(0),
+            })
+            .collect();
+    }
+    hud
+}

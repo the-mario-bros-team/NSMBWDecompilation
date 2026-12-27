@@ -25112,7 +25112,9 @@ pub unsafe fn egg_ortho_data_set_default_for_lyt_lib(this: usize) {
     let manager = platform::read_u32(SDA_802B_WRAPPER_MANAGER) as usize;
     let slot = platform::read_u32(platform::read_u32(manager) as usize + 0x08) as usize;
     if platform::call1(slot, manager as u32) != 0 {
-        let holder = call_ptr_from_double(slot, manager as u32, vertical);
+        // observed 0x802BF548: `f1` still holds the `-0x3ECC` margin float at
+        // this call.
+        let holder = call_ptr_from_double(slot, manager as u32, f32::from_bits(margin) as f64);
         let record = EGGOrthoDataHolder::at(holder as usize).unk_0() as usize;
         // The export subtracts the `2^52` bias at `r2 - 0x3EC0` from the
         // `CONCAT44` word; that is the unsigned-int-to-double idiom and is
@@ -25454,14 +25456,14 @@ const SDA2_102_F32_47F8: usize = SDA2_BASE - 0x47F8;
 
 /// Clamps `value` into `[min, max]` exactly as the export's `<=`/`<` ladder.
 unsafe fn clamp_102(value: f64, min: f64, max: f64) -> f64 {
-    if value <= max {
-        if value < min {
-            min
-        } else {
-            value
-        }
-    } else {
+    // observed: `fcmpo` + `ble` then `fcmpo` + `bge`; a NaN takes both
+    // branches, so it is returned unchanged.
+    if value > max {
         max
+    } else if value < min {
+        min
+    } else {
+        value
     }
 }
 
@@ -31183,7 +31185,7 @@ pub unsafe fn egg_cpu_texture_get_tex_obj(desc: usize, handle: u32) {
 /// - Evidence: `work/ghidra/main-gb/export/802c0c70_802c0c70.c`
 /// - observed: the texture object is the incoming `r3` (`lhz r30,4(r3)` /
 ///   `mr r28,r3` right after the prologue); the two halves of
-///   its `+4`/`+6` size halfwords (rounded up, `(n + (n & 1)) >> 1`) are the
+///   its `+4`/`+6` size halfwords (halved, rounding down) are the
 ///   centre and the radius is `half_width^2`. For every `(x, y)` the offsets are
 ///   `dx = x - half_w` (`0x802C0D18`), `dy = half_h - y`, `d2 = dx*dx + dy*dy`; when
 ///   `d2 <= r2` the value is `0`, or `sqrt(r2 - d2)` (emitted as
@@ -31214,8 +31216,10 @@ pub unsafe fn egg_cpu_texture_get_tex_obj(desc: usize, handle: u32) {
 pub unsafe fn egg_cpu_texture_fill_normal_map_sphere(texture: usize) {
     let width = EGGCpuTextureTexture::at(texture).unk_4() as u32;
     let height = EGGCpuTextureTexture::at(texture).unk_6() as u32;
-    let half_w_i = ((width + (width & 1)) >> 1) as i32;
-    let half_h_i = ((height + (height & 1)) >> 1) as i32;
+    // observed 0x802C0CBC..0x802C0CE8: `srwi 31` / `add` / `srawi 1` on the
+    // `lhz` sizes is a signed halve, so odd sizes round down.
+    let half_w_i = (width >> 1) as i32;
+    let half_h_i = (height >> 1) as i32;
     let half_w = half_w_i as f32;
     let radius2 = half_w * half_w;
 
@@ -39949,18 +39953,20 @@ pub unsafe fn egg_light_object_calc_final_dir_color(this: usize, param_2: usize,
     EGGLightObjectPosition::at(position).set_unk_4(EGGLightObject::at(this).unk_98());
 
     let index = EGGLightObject::at(this).unk_4() as usize;
-    let table = EGGLightObjectParam2::at(param_2).unk_44() as usize;
-    let scale = platform::read_f32(table + index * 4);
-
     let source = [
         ArcUnk802c9e30ThisArr::at(this).unk_78(),
         ArcUnk802c9e30ThisArr::at(this).unk_79(),
         ArcUnk802c9e30ThisArr::at(this).unk_7a(),
         ArcUnk802c9e30ThisArr::at(this).unk_7b(),
     ];
-    for (offset, byte) in source.iter().enumerate() {
+    // observed 0x802C9E68..0x802C9E80: the table pointer is read after the
+    // first tint byte is stored and the scale after all four.
+    platform::write_u8(tint, source[0]);
+    let table = EGGLightObjectParam2::at(param_2).unk_44() as usize;
+    for (offset, byte) in source.iter().enumerate().skip(1) {
         platform::write_u8(tint + offset, *byte);
     }
+    let scale = platform::read_f32(table + index * 4);
 
     if scale >= platform::read_f32(SDA2_F32_3C48_A) {
         return;
@@ -48226,7 +48232,7 @@ const FN_802C4700_E238: usize = 0x802C_4700;
 ///   `0x802C3CB0`, the `+0x44` slot of the third base sub-vtable and the
 ///   forward target of the guarded [`guarded_forward_slot44_mode_802c3490`].
 /// - observed: `mode == 0` tests bit 1 of `r13 - 0x5B00`; while that bit is
-///   clear it forwards the bit-1 mask of the `u16` at `+0x1C` as `r3` and
+///   clear it forwards bit 2 of the `u16` at `+0x1C` (`rlwinm r3,r0,30,31,31`) as `r3` and
 ///   `this` as `r4` to `0x802D2270`, then always runs the `0x802D2F10` tail
 ///   helper.
 /// - observed: `*(this+0x20) == 2` selects the render-object builder
@@ -48242,7 +48248,7 @@ const FN_802C4700_E238: usize = 0x802C_4700;
 ///   the pane release.
 ///
 /// # Side effects
-/// Clears bit 1 of the `+0x1C` flag word indirectly through `0x802D2270`,
+/// Passes bit 2 of the `+0x1C` flag word to `0x802D2270`,
 /// destroys or rebuilds the pane set, and releases `+0x88` in mode 2.
 ///
 /// # Safety
@@ -48257,7 +48263,7 @@ pub unsafe fn draw_dof_pass_by_mode_802c3cb0(this: usize, mode: u32) {
     if mode == 0 {
         let gate = platform::read_u32(G_PANE_GATE_5B00_E238);
         if gate & 0x02 == 0 {
-            let flag_bit = ((ArcUnk802c3980::at(this).unk_1c() as u32) >> 1) & 1;
+            let flag_bit = ((ArcUnk802c3980::at(this).unk_1c() as u32) >> 2) & 1;
             platform::call2(FN_802D2270_E238, flag_bit, this as u32);
         }
         platform::call0(FN_802D2F10_220A);
@@ -50101,7 +50107,7 @@ pub unsafe fn row_table_lerp_mode2_blocks_802c9420(this: usize, from: usize, to:
 /// - extent: 200 bytes (`0xC8`); `0x802C86E8..0x802C86EF` is padding before
 ///   the next body `0x802C86F0`.
 /// - vtable evidence: the word at `0x80350390` (file offset `0x34C8F0`).
-/// - observed: the guard is bit 1 of the `u16` at `+0x1E`
+/// - observed: the guard is bit 2 (`0x0004`) of the `u16` at `+0x1E`
 ///   (`rlwinm r0,r0,0,29,29`); when it is already set the whole update pass is
 ///   skipped and only the companion call runs.
 /// - observed: per record `i < *(byte *)(this + 0x04)` the body reads
@@ -50127,7 +50133,7 @@ pub unsafe fn row_table_lerp_mode2_blocks_802c9420(this: usize, from: usize, to:
 /// high - the flag masks, the indirect record selection, both callees and the
 /// two-argument guard are literal.
 pub unsafe fn row_table_update_pass_802c8620(this: usize, owner: usize) {
-    if ArcUnk802c8620::at(this).unk_1e() & 0x0002 == 0 {
+    if ArcUnk802c8620::at(this).unk_1e() & 0x0004 == 0 {
         let count = ArcUnk802c8620::at(this).unk_4() as u32;
         let mut index = 0u32;
         let mut offset = 0usize;
@@ -58482,17 +58488,18 @@ pub unsafe fn pool_free_block_coalesce_802d98b0(pool: usize, payload: usize) {
         }
     } else if next_free {
         let next_block = next_block as usize;
-        // Unlink the next block from the free list, then let the released block
-        // take its place in that list.
+        // The released block takes the next block's place in the free list:
+        // observed 0x802D99D8..0x802D99FC, both neighbours are pointed at
+        // `block` (`stw r4,4(r7)` or `+0x30`, then `stw r4,0(r3)`).
         let next_previous = ArcUnk802d01b0NextBlock::at(next_block as usize).unk_0();
-        let next_next = ArcUnk802d01b0NextBlock::at(next_block as usize).unk_4();
         if next_previous == 0 {
-            ArcUnk802d01b0Pool::at(pool).set_unk_30(next_next);
+            ArcUnk802d01b0Pool::at(pool).set_unk_30(block as u32);
         } else {
-            ArcUnk802d01b0NextPrevious::at(next_previous as usize).set_unk_4(next_next);
+            ArcUnk802d01b0NextPrevious::at(next_previous as usize).set_unk_4(block as u32);
         }
+        let next_next = ArcUnk802d01b0NextBlock::at(next_block as usize).unk_4();
         if next_next != 0 {
-            ArcUnk802d01b0NextNext::at(next_next as usize).set_unk_0(next_previous);
+            ArcUnk802d01b0NextNext::at(next_next as usize).set_unk_0(block as u32);
         }
         ArcUnk802d01b0Block::at(block as usize).set_unk_0(ArcUnk802d01b0NextBlock::at(next_block as usize).unk_0());
         let size = ArcUnk802d01b0NextBlock::at(next_block as usize).unk_10()
@@ -59643,7 +59650,7 @@ pub unsafe fn create_emitter_if_child_active_802daaa0(
 ///   | `0x00000100` | `0x802DBF50` | f32 `+0x7C` (+ `u32[+0xB8] + 0x54`) |
 ///   | `0x00000200` | `0x802DAD20` | (this) |
 ///   | `0x00000400` | `0x802DADD0` | (this) |
-///   | `0x10000000` | `0x802DC3E0` then `0x802DAF10` | flag `(>>2) & 1` |
+///   | `0x10000000` | `0x802DC3E0` then `0x802DAF10` | flag `(>>29) & 1` |
 ///   | `0x40000000` | `0x802DC480` | f32 `+0x9C..+0xA4` then `0x802891C0` |
 ///
 /// Every guard re-reads the descriptor flag word, so a callee that rewrites it
@@ -59667,7 +59674,7 @@ pub unsafe fn create_emitter_if_child_active_802daaa0(
 ///   this entire update is the override.
 /// - constants: the bit-to-store map above is exhaustive; `rlwinm` masks
 ///   `MB = 30..21` and `1`/`3` give the values listed.
-/// - observed: the `0x10000000` arm passes `(flag >> 2) & 1` as the third
+/// - observed: the `0x10000000` arm passes `(flag >> 29) & 1` as the third
 ///   argument of `0x802DAF10`.
 ///
 /// # Arguments
@@ -59734,7 +59741,8 @@ pub unsafe fn copy_descriptor_fields_to_emitter_802daae0(this: usize) {
     }
     if ArcUnk802d01b0Record::at(record as usize).unk_4() & 0x1000_0000 != 0 {
         let source = crate::runtime::cpp::egg_ex_effect_param_get_emitter_size(child);
-        let clear = ((ArcUnk802d01b0Record::at(record as usize).unk_4() >> 2) & 1) as i32;
+        // observed 0x802DAC90: `rlwinm r5,r0,3,31,31` passes bit 29.
+        let clear = ((ArcUnk802d01b0Record::at(record as usize).unk_4() >> 29) & 1) as i32;
         crate::runtime::cpp::egg_ex_emitter_set_emitter_size(this, source, clear);
     }
     if ArcUnk802d01b0Record::at(record as usize).unk_4() & 0x4000_0000 != 0 {

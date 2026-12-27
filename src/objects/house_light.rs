@@ -291,7 +291,6 @@ pub unsafe fn load_house_light_model_8072d7a0(actor: usize) {
     abi_call1!(0x8006_4BF0, actor + 0x3F0);
 
     let clip = abi_call2!(0x8023_A270, actor + DaHouseLight::OFFSET_UNK_3EC, crate::platform::rel(0x8080_CA10u32));
-    DaHouseLight::at(actor).set_unk_430(clip);
     let mut clip_model = crate::platform::GuestLocal::at_frame(0xC, [model]);
     let mut clip_value = crate::platform::GuestLocal::at_frame(8, [clip]);
     abi_call6!(

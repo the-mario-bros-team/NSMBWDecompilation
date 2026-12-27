@@ -1188,19 +1188,20 @@ pub unsafe fn da_boss_koopa_demo_execute_state_end(this: usize) {
                 platform::write_u32(platform::read_u32(0x8042_9F10) as usize + 0x15C, 2);
             }
 
-            platform::in_frame(crate::platform::rel(0x8065_C100u32), || submit_position_record_8065c100(this));
+            platform::in_frame(crate::platform::rel(0x8065_C100u32), || {
+                submit_position_record_8065c100(this)
+            });
 
             let actor = abi_call2!(0x8016_2D50, 0x101, 0) as usize;
             let half_a = f32_of_obj(0x800E_7E20, moving) * 0.5;
             let along = f32_of_obj(0x800E_80B0, moving) - half_a;
             let half_b = f32_of_obj(0x800E_7E30, moving) * 0.5;
             let across = f32_of_obj(0x800E_7E40, moving) + half_b;
-            let mut pair = crate::platform::GuestLocal::at_frame(0x28, [across, along]);
-            let mut record = crate::platform::GuestLocal::at_frame_unwritten(0x20, [0u8; 8]);
-            abi_call2!(0x8006_A3F0, record.as_mut_ptr(), pair.as_ptr());
-
             let flagged = iface_query(actor, crate::platform::rel(0x80C6_EF0C)) != 0
                 && (DBaseActor::at(actor).unk_778().to_bits() as i32) < 4;
+            let pair = crate::platform::GuestLocal::at_frame(0x28, [across, along]);
+            let mut record = crate::platform::GuestLocal::at_frame_unwritten(0x20, [0u8; 8]);
+            abi_call2!(0x8006_A3F0, record.as_mut_ptr(), pair.as_ptr());
             abi_call6!(
                 0x8019_95A0,
                 platform::read_u32(0x8042_9D60),
@@ -1247,16 +1248,15 @@ pub unsafe fn da_boss_koopa_demo_execute_state_end(this: usize) {
         }
         2 => {
             let count = active_players();
-            // observed: `DAT_807e73b8 = 0`
-            if DaBossKoopaDemo::at(this).unk_3d0() >= 0 {
+            let mut holding = true;
+            if DaBossKoopaDemo::at(this).unk_3d0()
+                >= platform::read_i32(crate::platform::rel(0x807E_73B8))
+            {
                 // observed: parity trick at 0x80661540 (`xor`/`subf.` is the
                 // signed `count % 2`, `bne` = odd): the `-0.5` bias
                 // (`0x807C8B38`) is taken on an even count, `0.0` on an odd one.
                 let bias = if count & 1 == 0 { -0.5f32 } else { 0.0f32 };
                 let target = abi_call2!(0x8016_2D50, 0x103, 0) as usize;
-                let target_height = DBaseActor::at(target).pos().x();
-
-                let mut holding = true;
                 let mut active = 0u32;
                 let mut slot = 0u32;
                 while slot < 4 {
@@ -1271,7 +1271,9 @@ pub unsafe fn da_boss_koopa_demo_execute_state_end(this: usize) {
                         };
                         let offset =
                             24.0 * (0.5 * step + bias); // observed: 0x807E73C4, 0x807C8AEC
-                        let mut near = crate::platform::GuestLocal::at_frame(0x10, [offset + target_height]);
+                        let target_height = DBaseActor::at(target).pos().x();
+                        let mut near =
+                            crate::platform::GuestLocal::at_frame(0x10, [offset + target_height]);
                         let mut door = crate::platform::GuestLocal::at_frame(0x1c, [1.0f32]); // observed: 0x807E7400
                         if DBaseActor::at(actor).pos().x() == near[0] {
                             if abi_call2!(0x8005_6CF0, actor, 0x24) == 0 {
@@ -1292,51 +1294,71 @@ pub unsafe fn da_boss_koopa_demo_execute_state_end(this: usize) {
                     slot += 1;
                 }
 
-                let mut position = crate::platform::GuestLocal::at_frame(0xc, [DaBossKoopaDemo::at(this).unk_3d0()]);
-                let mut high = crate::platform::GuestLocal::at_frame(0x18, [425i32]); // observed: 0x807E73E4
-                let t = window_ratio_806601b0(
-                    position.as_mut_ptr() as usize,
-                    crate::platform::rel(0x807E_6E70), // observed: 0
-                    high.as_mut_ptr() as usize,
-                );
-                let x = clamp_and_lerp_floats_8065c210(t, this + DaBossKoopaDemo::OFFSET_UNK_9C2C, this + DaBossKoopaDemo::OFFSET_DISP_9C30);
-                call_f32_u32(0x800E_7DE0, x, moving as u32);
-                let y = clamp_and_lerp_floats_8065c210(t, this + DaBossKoopaDemo::OFFSET_UNK_9C34, this + DaBossKoopaDemo::OFFSET_DISP_9C38);
-                call_f32_u32(0x800E_7ED0, y, moving as u32);
-                let z = clamp_and_lerp_floats_8065c210(t, this + DaBossKoopaDemo::OFFSET_UNK_9C44, this + DaBossKoopaDemo::OFFSET_DISP_9C48);
-                call_f32_u32(0x800E_80C0, z, moving as u32);
+            }
+            // The branch at 0x8066153C skips player movement only.
+            let mut position =
+                crate::platform::GuestLocal::at_frame(0xc, [DaBossKoopaDemo::at(this).unk_3d0()]);
+            let mut high = crate::platform::GuestLocal::at_frame(
+                0x18,
+                [platform::read_i32(crate::platform::rel(0x807E_73E4))],
+            );
+            let t = window_ratio_806601b0(
+                position.as_mut_ptr() as usize,
+                crate::platform::rel(0x807E_6E70), // observed: 0
+                high.as_mut_ptr() as usize,
+            );
+            let x = clamp_and_lerp_floats_8065c210(
+                t,
+                this + DaBossKoopaDemo::OFFSET_UNK_9C2C,
+                this + DaBossKoopaDemo::OFFSET_DISP_9C30,
+            );
+            call_f32_u32(0x800E_7DE0, x, moving as u32);
+            let y = clamp_and_lerp_floats_8065c210(
+                t,
+                this + DaBossKoopaDemo::OFFSET_UNK_9C34,
+                this + DaBossKoopaDemo::OFFSET_DISP_9C38,
+            );
+            call_f32_u32(0x800E_7ED0, y, moving as u32);
+            let z = clamp_and_lerp_floats_8065c210(
+                t,
+                this + DaBossKoopaDemo::OFFSET_UNK_9C44,
+                this + DaBossKoopaDemo::OFFSET_DISP_9C48,
+            );
+            call_f32_u32(0x800E_80C0, z, moving as u32);
 
-                let threshold = if count > 1 {
-                    platform::read_i32(crate::platform::rel(0x807E_73C0)) // observed: 475
-                } else {
-                    platform::read_i32(crate::platform::rel(0x807E_73BC)) // observed: 475
-                };
-                if DaBossKoopaDemo::at(this).unk_3d0() == threshold {
-                    abi_call2!(0x8005_CE50, platform::read_u32(0x8042_9C94), 5);
-                }
-                // observed: `DAT_807e73c8 = 660`
-                if DaBossKoopaDemo::at(this).unk_3d0() >= 660 && holding {
-                    call_f32_u32(
-                        0x800E_7DE0,
-                        DaBossKoopaDemo::at(this).disp_9c30(),
-                        moving as u32,
-                    );
-                    call_f32_u32(
-                        0x800E_7ED0,
-                        DaBossKoopaDemo::at(this).disp_9c38(),
-                        moving as u32,
-                    );
-                    call_f32_u32(
-                        0x800E_80C0,
-                        DaBossKoopaDemo::at(this).disp_9c48(),
-                        moving as u32,
-                    );
-                    platform::write_u8(platform::read_u32(0x8042_9D48) as usize + 0xBCA, 1);
-                    platform::write_u8(platform::read_u32(0x8042_A328) as usize + 0x44C, 1);
-                    abi_call1!(0x8001_CDB0, this);
-                    DaBossKoopaDemo::at(this).set_unk_3d0(0xFFFF_FFFFu32 as i32);
-                    DaBossKoopaDemo::at(this).set_unk_3e0(3);
-                }
+            let threshold = if count > 1 {
+                platform::read_i32(crate::platform::rel(0x807E_73C0)) // observed: 475
+            } else {
+                platform::read_i32(crate::platform::rel(0x807E_73BC)) // observed: 475
+            };
+            if DaBossKoopaDemo::at(this).unk_3d0() == threshold {
+                abi_call2!(0x8005_CE50, platform::read_u32(0x8042_9C94), 5);
+            }
+            // observed: `DAT_807e73c8 = 660`
+            if DaBossKoopaDemo::at(this).unk_3d0()
+                >= platform::read_i32(crate::platform::rel(0x807E_73C8))
+                && holding
+            {
+                call_f32_u32(
+                    0x800E_7DE0,
+                    DaBossKoopaDemo::at(this).disp_9c30(),
+                    moving as u32,
+                );
+                call_f32_u32(
+                    0x800E_7ED0,
+                    DaBossKoopaDemo::at(this).disp_9c38(),
+                    moving as u32,
+                );
+                call_f32_u32(
+                    0x800E_80C0,
+                    DaBossKoopaDemo::at(this).disp_9c48(),
+                    moving as u32,
+                );
+                platform::write_u8(platform::read_u32(0x8042_9D48) as usize + 0xBCA, 1);
+                platform::write_u8(platform::read_u32(0x8042_A328) as usize + 0x44C, 1);
+                abi_call1!(0x8001_CDB0, this);
+                DaBossKoopaDemo::at(this).set_unk_3d0(0xFFFF_FFFFu32 as i32);
+                DaBossKoopaDemo::at(this).set_unk_3e0(3);
             }
         }
         3 => {
@@ -2551,6 +2573,7 @@ pub unsafe fn sample_tile_grid_8065cb20(
             }
 
             platform::write_u8(flag + DaBossKoopaDemo::OFFSET_UNK_4EEC, 0);
+            platform::write_u8(flag + DaBossKoopaDemo::OFFSET_UNK_4EED, 0);
             for e in 0..43usize {
                 let record = crate::platform::rel(0x807E_703C) + e * 12;
                 if platform::read_u16(record) == platform::read_u16(cell + DaBossKoopaDemo::OFFSET_UNK_1CE4) {

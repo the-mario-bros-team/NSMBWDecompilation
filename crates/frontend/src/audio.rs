@@ -418,7 +418,7 @@ mod host_audio;
 mod tests {
     use super::host_audio::timeline::TimedPcmMixer;
     use super::host_audio::{PcmMixer, PcmVoice, VoiceId};
-    use super::{fill_i16, Queue, Wav};
+    use super::{fill_i16, pcm_frame_ticks, Queue, Wav, PCM_TICKS_PER_SECOND};
     use std::alloc::{GlobalAlloc, Layout, System};
     use std::cell::Cell;
     use std::fs;
@@ -494,6 +494,107 @@ mod tests {
             assert_eq!(queue.dropouts, 0);
             assert_eq!(queue.queued_ms(), 100.0);
         }
+    }
+
+    #[test]
+    fn native_field_and_dma_clocks_stay_in_phase_through_a_short_host_stall() {
+        use crate::emu::take_field_slot;
+        use std::time::{Duration, Instant};
+
+        const DEVICE_RATE: u64 = 44_100;
+        const STALL_FIELD: u64 = 300;
+        const STALL: Duration = Duration::from_millis(60);
+        let input = [[4096i16, -4096]; 4800];
+        assert!(crate::play::uses_native_presentation(60, false, 100));
+        for (frequency, denominator) in [(60_000, 1001), (60, 1), (50, 1)] {
+            let period = Duration::from_nanos(1_000_000_000 * denominator / frequency);
+            for rate in [32_000u32, 48_000] {
+                let mut queue = Queue::new(DEVICE_RATE as u32);
+                let preload = u64::from(rate / 10);
+                queue.push(input[..preload as usize].as_flattened(), rate, DEVICE_GAIN);
+                let mut callback = [[0.0; 2]; 128];
+                let start = Instant::now();
+                let mut due = start;
+                let mut played = 0;
+                for field in 0..600u64 {
+                    let delay = if field >= STALL_FIELD {
+                        STALL
+                    } else {
+                        Duration::ZERO
+                    };
+                    let now = start + period * field as u32 + delay;
+                    let slot = take_field_slot(&mut due, now, period);
+                    assert_eq!(slot, now);
+                    assert_eq!(due, slot + period);
+                    // The integer-nanosecond deadline may round by less than
+                    // a nanosecond per field against the rational video clock.
+                    let elapsed = (slot - start).as_nanos() as u64;
+                    let video = elapsed - delay.as_nanos() as u64;
+                    let ideal = field * 1_000_000_000 * denominator / frequency;
+                    assert!(video.abs_diff(ideal) <= field);
+
+                    // The host callback keeps running while the video producer stalls.
+                    let device_frames = elapsed * DEVICE_RATE / 1_000_000_000;
+                    while played < device_frames {
+                        let count = (device_frames - played).min(callback.len() as u64);
+                        queue.fill(callback[..count as usize].as_flattened_mut(), 2);
+                        assert!(callback[..count as usize]
+                            .iter()
+                            .all(|&frame| frame == [0.125, -0.125]));
+                        played += count;
+                    }
+                    let source_frames = |field| u64::from(rate) * field * denominator / frequency;
+                    let produced = source_frames(field + 1) - source_frames(field);
+                    queue.push(input[..produced as usize].as_flattened(), rate, DEVICE_GAIN);
+                    let lead =
+                        (preload + source_frames(field + 1)) * pcm_frame_ticks(rate) * DEVICE_RATE
+                            - played * PCM_TICKS_PER_SECOND;
+                    assert_eq!(queue.remaining(), lead);
+                    assert!((39.0..=121.0).contains(&queue.queued_ms()));
+                }
+                assert_eq!(
+                    queue.dropouts, 0,
+                    "{frequency}/{denominator} fields, {rate} Hz DMA"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn native_pacing_and_dma_recover_after_the_buffer_runs_dry() {
+        use crate::emu::take_field_slot;
+        use std::time::{Duration, Instant};
+
+        let mut queue = Queue::new(48_000);
+        let mut callback = [[0.0; 2]; 480];
+        let input = [[4096i16, -4096]; 4800];
+        queue.push(input.as_flattened(), 48_000, DEVICE_GAIN);
+        let period = Duration::from_millis(20);
+        let start = Instant::now();
+        let mut due = start;
+        let first = take_field_slot(&mut due, start, period);
+        // An active device drains 300 ms during a stall. Only the transition
+        // into silence counts as a dropout, even across repeated callbacks.
+        for _ in 0..30 {
+            queue.fill(callback.as_flattened_mut(), 2);
+        }
+        assert!(!queue.playing);
+        assert_eq!(queue.dropouts, 1);
+
+        let resumed = first + Duration::from_millis(300);
+        for field in 0..10 {
+            let now = resumed + period * field;
+            assert_eq!(take_field_slot(&mut due, now, period), now);
+            assert_eq!(due, now + period);
+            queue.push(input[..960].as_flattened(), 48_000, DEVICE_GAIN);
+            for _ in 0..2 {
+                queue.fill(callback.as_flattened_mut(), 2);
+                let expected = if field < 4 { [0.0; 2] } else { [0.125, -0.125] };
+                assert!(callback.iter().all(|&frame| frame == expected));
+            }
+        }
+        assert!(queue.playing);
+        assert_eq!(queue.dropouts, 1);
     }
 
     #[test]

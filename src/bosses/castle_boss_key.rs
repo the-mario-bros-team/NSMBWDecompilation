@@ -234,12 +234,13 @@ pub unsafe fn copy_key_position_8066c6a0(actor: usize) {
 /// # Confidence
 /// high - the three stores and the constant load are literal.
 pub unsafe fn copy_position_with_y_offset_8066c720(dst: usize, actor: usize) {
-    platform::write_u32(dst, DBaseActor::at(actor).pos().x().to_bits());
-    platform::write_f32(
-        dst + 4,
-        DBaseActor::at(actor).pos().y() + platform::read_f32(crate::platform::rel(0x807C_8EE8)),
-    );
-    platform::write_u32(dst + 8, DBaseActor::at(actor).pos().z().to_bits());
+    // The destination can overlap the source position.
+    let pos = DBaseActor::at(actor).pos();
+    let y = pos.y() + platform::read_f32(crate::platform::rel(0x807C_8EE8));
+    let z = pos.z();
+    platform::write_f32(dst, pos.x());
+    platform::write_f32(dst + 8, z);
+    platform::write_f32(dst + 4, y);
 }
 
 /// Plays the key actor's one-shot `0x300` sound at its position, once.

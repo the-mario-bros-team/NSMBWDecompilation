@@ -455,9 +455,9 @@ pub unsafe fn da_far_bg_get_model_base_pos_x(speed: f64, object: usize, cell: i3
     let mode = far_bg.unk_5f0();
     let base = far_bg.unk_5ec();
     let mut result = read_f32(W89_R2_5C1C_ZERO) as f64;
-    // observed 0x80116C28..0x80116C38: `rlwinm r6,r5,1,31,31` / `add` /
-    // `srawi 1` is `(count + (count & 1)) >> 1`, i.e. ceil(count/2).
-    let half = (count + (count & 1)) >> 1;
+    // observed 0x80116C28..0x80116C38: `rlwinm r6,r5,1,31,31` (the sign bit) /
+    // `add` / `srawi 1` is `count / 2`, rounded toward zero.
+    let half = count / 2;
     if mode == 0 {
         let step = signed_to_double(cell - half, W89_R2_5C08_BIAS) as f32;
         result = (base + (speed * step as f64) as f32) as f64;

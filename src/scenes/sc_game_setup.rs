@@ -913,8 +913,8 @@ pub unsafe fn sc_game_setup_initialize_state_connection_check(this: usize) {
 ///
 /// The setup scene owns the fade-in/out, file select, member start, connection
 /// check, easy-pairing, low-battery, NAND-access, voice-end and next-scene
-/// steps. All eleven states use the shared state vtable `0x8081DFCC`, the same
-/// nine-word parameter block at `0x8081DE08`, and the destructor
+/// steps. The states use vtable `0x8081DFCC`, successive nine-word parameter
+/// blocks starting at `0x8081DCA0`, and the destructor
 /// [`destroy_sc_game_setup_state_807acb80`]. The first registry node sits at `descriptor - 0x0C`; the
 /// other ten sit at `descriptor - 0x10`.
 ///
@@ -940,96 +940,38 @@ pub unsafe fn sc_game_setup_initialize_state_connection_check(this: usize) {
 /// high - every state string, parameter block, vtable and callback are
 /// explicit.
 pub unsafe fn register_sc_game_setup_states_807ac320() {
-    // observed: 0x802DCD74/0x802DCDC0 are compiler save/restore thunks; they
-    // have no Rust-visible effect and are omitted.
-    register_state_desc(
-        crate::platform::rel(0x8083_35E0),
-        crate::platform::rel(0x8081_DE2C), // dScGameSetup_c::StateID_FadeInEndWait
-        crate::platform::rel(0x8081_DFCC),
-        crate::platform::rel(0x8081_DE08),
-        crate::platform::rel(0x807A_CB80),
-        crate::platform::rel(0x8083_35D4),
-    );
-    register_state_desc(
-        crate::platform::rel(0x8083_3620),
-        crate::platform::rel(0x8081_DE54), // dScGameSetup_c::StateID_FileSelect
-        crate::platform::rel(0x8081_DFCC),
-        crate::platform::rel(0x8081_DE08),
-        crate::platform::rel(0x807A_CB80),
-        crate::platform::rel(0x8083_3610),
-    );
-    register_state_desc(
-        crate::platform::rel(0x8083_3660),
-        crate::platform::rel(0x8081_DE78), // dScGameSetup_c::StateID_FadeOut
-        crate::platform::rel(0x8081_DFCC),
-        crate::platform::rel(0x8081_DE08),
-        crate::platform::rel(0x807A_CB80),
-        crate::platform::rel(0x8083_3650),
-    );
-    register_state_desc(
-        crate::platform::rel(0x8083_36A0),
-        crate::platform::rel(0x8081_DE98), // dScGameSetup_c::StateID_FadeIn
-        crate::platform::rel(0x8081_DFCC),
-        crate::platform::rel(0x8081_DE08),
-        crate::platform::rel(0x807A_CB80),
-        crate::platform::rel(0x8083_3690),
-    );
-    register_state_desc(
-        crate::platform::rel(0x8083_36E0),
-        crate::platform::rel(0x8081_DEB8), // dScGameSetup_c::StateID_StartMember
-        crate::platform::rel(0x8081_DFCC),
-        crate::platform::rel(0x8081_DE08),
-        crate::platform::rel(0x807A_CB80),
-        crate::platform::rel(0x8083_36D0),
-    );
-    register_state_desc(
-        crate::platform::rel(0x8083_3720),
-        crate::platform::rel(0x8081_DEE0), // dScGameSetup_c::StateID_ConnectionCheck
-        crate::platform::rel(0x8081_DFCC),
-        crate::platform::rel(0x8081_DE08),
-        crate::platform::rel(0x807A_CB80),
-        crate::platform::rel(0x8083_3710),
-    );
-    register_state_desc(
-        crate::platform::rel(0x8083_3760),
-        crate::platform::rel(0x8081_DF08), // dScGameSetup_c::StateID_EasyPairingWait
-        crate::platform::rel(0x8081_DFCC),
-        crate::platform::rel(0x8081_DE08),
-        crate::platform::rel(0x807A_CB80),
-        crate::platform::rel(0x8083_3750),
-    );
-    register_state_desc(
-        crate::platform::rel(0x8083_37A0),
-        crate::platform::rel(0x8081_DF30), // dScGameSetup_c::StateID_LowBatteryCheck
-        crate::platform::rel(0x8081_DFCC),
-        crate::platform::rel(0x8081_DE08),
-        crate::platform::rel(0x807A_CB80),
-        crate::platform::rel(0x8083_3790),
-    );
-    register_state_desc(
-        crate::platform::rel(0x8083_37E0),
-        crate::platform::rel(0x8081_DF58), // dScGameSetup_c::StateID_NandAccess
-        crate::platform::rel(0x8081_DFCC),
-        crate::platform::rel(0x8081_DE08),
-        crate::platform::rel(0x807A_CB80),
-        crate::platform::rel(0x8083_37D0),
-    );
-    register_state_desc(
-        crate::platform::rel(0x8083_3820),
-        crate::platform::rel(0x8081_DF7C), // dScGameSetup_c::StateID_VoiceEndWait
-        crate::platform::rel(0x8081_DFCC),
-        crate::platform::rel(0x8081_DE08),
-        crate::platform::rel(0x807A_CB80),
-        crate::platform::rel(0x8083_3810),
-    );
-    register_state_desc(
-        crate::platform::rel(0x8083_3860),
-        crate::platform::rel(0x8081_DFA4), // dScGameSetup_c::StateID_NextSceneWait
-        crate::platform::rel(0x8081_DFCC),
-        crate::platform::rel(0x8081_DE08),
-        crate::platform::rel(0x807A_CB80),
-        crate::platform::rel(0x8083_3850),
-    );
+    let names = [
+        0x8081_DE2Cusize, // FadeInEndWait
+        0x8081_DE54usize, // FileSelect
+        0x8081_DE78usize, // FadeOut
+        0x8081_DE98usize, // FadeIn
+        0x8081_DEB8usize, // StartMember
+        0x8081_DEE0usize, // ConnectionCheck
+        0x8081_DF08usize, // EasyPairingWait
+        0x8081_DF30usize, // LowBatteryCheck
+        0x8081_DF58usize, // NandAccess
+        0x8081_DF7Cusize, // VoiceEndWait
+        0x8081_DFA4usize, // NextSceneWait
+    ];
+    for (i, name) in names.iter().copied().enumerate() {
+        let desc = platform::rel(0x8083_35E0usize) + i * 0x40;
+        let params = platform::rel(0x8081_DCA0usize) + i * 0x24;
+        // The constructor runs between the loads and the three reversed triples.
+        let words: [u32; 9] = core::array::from_fn(|j| platform::read_u32(params + j * 4));
+        abi_call2!(0x8015_F7C0, desc, platform::rel(name));
+        platform::write_u32(desc, platform::rel(0x8081_DFCC));
+        for (j, word) in words.iter().enumerate() {
+            let slot = (2 - j / 3) * 3 + j % 3;
+            platform::write_u32(desc + 0xC + slot * 4, *word);
+        }
+        let node = desc - if i == 0 { 0xC } else { 0x10 };
+        abi_call3!(
+            platform::rel(0x8060_0160),
+            desc,
+            platform::rel(0x807A_CB80u32),
+            node
+        );
+    }
 }
 
 /// Destroys one registered `dScGameSetup_c` state object.

@@ -804,88 +804,106 @@ pub unsafe fn hide_remo_xline_fukidashi_806d3900(actor: usize, slot: i8) -> u32 
 /// the `0x807CB608` bit-mask table are literal; the second `0x806D3900` call
 /// receives the leftover `extsb` slot byte as its `r4`.
 pub unsafe fn execute_state_move_806d3c20(this: usize) {
-    let mut slot_out = crate::platform::GuestLocal::<u8>::new( 0u8);
-    let mask = abi_call2!(
-        0x8004_41E0,
-        this,
-        ((slot_out.as_mut_ptr() as *mut u8)) as u32
-    ) as u8;
+    let mut slot_out = crate::platform::GuestLocal::at_frame_unwritten(8, 0u8);
+    let mask = abi_call2!(0x8004_41E0, this, slot_out.as_mut_ptr() as u32) as u8;
     abi_call1!(crate::platform::rel(0x806D_3680), this);
 
     if mask == 0 {
         if abi_call2!(
             crate::platform::rel(0x806D_3900),
             this,
-            (crate::game::layouts::DaLiftRemoconXline::at(this as usize).unk_430() as i8 as i32) as u32
+            (DaLiftRemoconXline::at(this).unk_430() as i8 as i32) as u32
         ) != 0
         {
-            crate::game::layouts::DaLiftRemoconXline::at(this as usize).set_unk_430(0xFF);
+            DaLiftRemoconXline::at(this).set_unk_430(0xFF);
         }
     } else {
-        let slot = crate::game::layouts::DaLiftRemoconXline::at(this as usize).unk_430() as i8;
+        let slot = DaLiftRemoconXline::at(this).unk_430() as i8;
         let bit = platform::read_u8((crate::platform::rel(0x807C_B608u32) as isize + slot as isize) as usize);
         if (mask & bit) == 0
             && slot != -1
             && abi_call2!(crate::platform::rel(0x806D_3900), this, slot as i32 as u32) != 0
         {
-            crate::game::layouts::DaLiftRemoconXline::at(this as usize).set_unk_430(0xFF);
+            DaLiftRemoconXline::at(this).set_unk_430(0xFF);
         }
-        if (crate::game::layouts::DaLiftRemoconXline::at(this as usize).unk_430() as i8) < 0 {
-            crate::game::layouts::DaLiftRemoconXline::at(this as usize).set_unk_430(*slot_out);
+        if (DaLiftRemoconXline::at(this).unk_430() as i8) < 0 {
+            DaLiftRemoconXline::at(this).set_unk_430(*slot_out);
             abi_call1!(crate::platform::rel(0x806D_39E0), this);
         }
-        if crate::game::layouts::DaLiftRemoconXline::at(this as usize).unk_430() as i8 == *slot_out as i8 {
-            crate::game::layouts::DaLiftRemoconXline::at(this as usize).set_unk_750(1);
+        if DaLiftRemoconXline::at(this).unk_430() as i8 == *slot_out as i8 {
+            DaLiftRemoconXline::at(this).set_unk_750(1);
         }
     }
 
-    if (crate::game::layouts::DaLiftRemoconXline::at(this as usize).unk_430() as i8) < 0 || crate::game::layouts::DaLiftRemoconXline::at(this as usize).unk_772() == 0 {
-        crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(platform::read_f32(crate::platform::rel(0x807C_B5C8)));
+    if (DaLiftRemoconXline::at(this).unk_430() as i8) < 0
+        || DaLiftRemoconXline::at(this).unk_772() == 0
+    {
+        DBaseActor::at(this)
+            .speed()
+            .set_x(platform::read_f32(crate::platform::rel(0x807C_B5C8)));
         abi_call2!(crate::platform::rel(0x806D_3840), this, 0);
-        return;
+    } else {
+        let angle = abi_call1!(crate::platform::rel(0x806D_37D0), this) as u16 as i16;
+        let previous = (DBaseActor::at(this).angle().z() as u16) as i16;
+        let step = abi_call2!(
+            crate::platform::rel(0x806D_3840),
+            this,
+            angle.wrapping_neg() as i32 as u32
+        ) as u16 as i16;
+        if (step > 0xB9F && previous < 0xBA1) || (step < -0xB9F && previous > -0xBA1) {
+            abi_call2!(0x8004_39B0, this, mask as u32);
+            abi_call1!(crate::platform::rel(0x806D_3A60), this);
+        }
+
+        let magnitude = step.wrapping_neg() as f32;
+        let three_thousand = 3000.0f32;
+        let rate =
+            (magnitude * platform::read_f32(crate::platform::rel(0x807C_B59C))) / three_thousand;
+        let requested =
+            (magnitude * platform::read_f32(crate::platform::rel(0x807C_B5A4))) / three_thousand;
+        let zero = platform::read_f32(crate::platform::rel(0x807C_B5C8));
+        let floor = platform::read_f32(crate::platform::rel(0x807C_B5A0));
+        let mut fraction = rate.abs();
+        if fraction < platform::read_f32(crate::platform::rel(0x807C_B610)) {
+            fraction = zero;
+        }
+        if ((rate < zero && zero < requested) || (zero < rate && requested < zero))
+            && fraction < floor
+        {
+            fraction = floor;
+        }
+        if call_f32x2_u32(
+            0x8015_F470,
+            requested,
+            fraction.abs(),
+            (this + DBaseActor::OFFSET_SPEED) as u32,
+        ) == 0
+            && fraction == zero
+        {
+            call_f32x2_u32(
+                0x8015_F470,
+                requested,
+                floor,
+                (this + DBaseActor::OFFSET_SPEED) as u32,
+            );
+        }
+
+        let limit = platform::read_f32(crate::platform::rel(0x807C_B614))
+            + platform::read_f32(crate::platform::rel(0x807C_B5A4));
+        DBaseActor::at(this).speed_target().set_x(limit);
+        if DBaseActor::at(this).speed().x() > limit {
+            DBaseActor::at(this).speed().set_x(limit);
+        } else if DBaseActor::at(this).speed().x() < -limit {
+            DBaseActor::at(this).speed().set_x(-limit);
+        }
     }
 
-    let angle = abi_call1!(crate::platform::rel(0x806D_37D0), this) as u16 as i16;
-    let previous = (crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16) as i16;
-    let step = abi_call2!(crate::platform::rel(0x806D_3840), this, (-(angle as i32)) as u32) as u16 as i16;
-    if (step > 0xB9F && previous < 0xBA1) || (step < -0xB9F && previous > -0xBA1) {
-        abi_call2!(0x8004_39B0, this, mask as u32);
-        abi_call1!(crate::platform::rel(0x806D_3A60), this);
-    }
-
-    let magnitude = (-(step as i32)) as i32 as f32;
-    let three_thousand = 3000.0f32;
-    let rate = (magnitude * platform::read_f32(crate::platform::rel(0x807C_B59C))) / three_thousand;
-    let requested = (magnitude * platform::read_f32(crate::platform::rel(0x807C_B5A4))) / three_thousand;
-    let zero = platform::read_f32(crate::platform::rel(0x807C_B5C8));
-    let floor = platform::read_f32(crate::platform::rel(0x807C_B5A0));
-    let mut fraction = rate.abs();
-    if fraction < platform::read_f32(crate::platform::rel(0x807C_B610)) {
-        fraction = zero;
-    }
-    if ((rate < zero && zero < requested) || (zero < rate && requested < zero))
-        && fraction < floor
-    {
-        fraction = floor;
-    }
-    if call_f32x2_u32(0x8015_F470, requested, fraction.abs(), (this + DBaseActor::OFFSET_SPEED) as u32) == 0
-        && fraction == zero
-    {
-        call_f32x2_u32(0x8015_F470, requested, floor, (this + DBaseActor::OFFSET_SPEED) as u32);
-    }
-
-    let limit =
-        platform::read_f32(crate::platform::rel(0x807C_B614)) + platform::read_f32(crate::platform::rel(0x807C_B5A4));
-    crate::game::layouts::DBaseActor::at(this as usize).speed_target().set_x(limit);
-    if crate::game::layouts::DBaseActor::at(this as usize).speed().x() > limit {
-        crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(limit);
-    } else if crate::game::layouts::DBaseActor::at(this as usize).speed().x() < -limit {
-        crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(-limit);
-    }
-
-    let scaled = (crate::game::layouts::DBaseActor::at(this as usize).speed().x() * platform::read_f32(crate::platform::rel(0x807C_B618))) as i32;
-    crate::game::layouts::DaLiftRemoconXline::at(this as usize).set_unk_764(scaled as u16);
-    crate::game::layouts::DaLiftRemoconXline::at(this as usize).set_unk_762((crate::game::layouts::DaLiftRemoconXline::at(this as usize).unk_762() as i16).wrapping_add(scaled as i16) as u16);
+    let scaled = (DBaseActor::at(this).speed().x()
+        * platform::read_f32(crate::platform::rel(0x807C_B618))) as i32;
+    DaLiftRemoconXline::at(this).set_unk_764(scaled as u16);
+    DaLiftRemoconXline::at(this).set_unk_762(
+        (DaLiftRemoconXline::at(this).unk_762() as i16).wrapping_add(scaled as i16) as u16,
+    );
     abi_call1!(crate::platform::rel(0x806D_3AC0), this);
 }
 
@@ -928,10 +946,10 @@ pub unsafe fn create_remo_line_lift_806d29c0(this: usize) -> u32 {
 
     let packed = FBase::at(this).params();
 
-    crate::game::layouts::DBaseActor::at(this as usize).scale().set_x(1.0);
-    crate::game::layouts::DBaseActor::at(this as usize).scale().set_y(1.0);
-    crate::game::layouts::DBaseActor::at(this as usize).scale().set_z(1.0);
-    crate::game::layouts::DaLiftRemoconXline::at(this as usize).set_unk_748(0);
+    DBaseActor::at(this).scale().set_x(1.0);
+    DBaseActor::at(this).scale().set_y(1.0);
+    DBaseActor::at(this).scale().set_z(1.0);
+    DaLiftRemoconXline::at(this).set_unk_748(0);
 
     // observed: bits 0..3 through the standard biased u32 ladder; the value is
     // at most 15 so the round trip is exact.
@@ -942,9 +960,9 @@ pub unsafe fn create_remo_line_lift_806d29c0(this: usize) -> u32 {
     // `fneg`/`fmul`/`fsub` in double, then `frsp`.
     let scale = read_f64(crate::platform::rel(0x807C_B5B0)) * -(span as f64)
         - read_f64(crate::platform::rel(0x807C_B5B8));
-    crate::game::layouts::DaLiftRemoconXline::at(this as usize).set_unk_774(scale as f32);
+    DaLiftRemoconXline::at(this).set_unk_774(scale as f32);
 
-    crate::game::layouts::DaLiftRemoconXline::at(this as usize).set_unk_41a(platform::read_u8(0x8042_9D28));
+    DaLiftRemoconXline::at(this).set_unk_41a(platform::read_u8(0x8042_9D28));
 
     // observed: f5 = `frsp f5,f0` (the stored +0x774) and f4 = `fneg f4,f5`
     // (0x806D2A7C..0x806D2A84); both reach 0x800DB180.
@@ -965,8 +983,8 @@ pub unsafe fn create_remo_line_lift_806d29c0(this: usize) -> u32 {
         0u32,
     );
 
-    crate::game::layouts::DaLiftRemoconXline::at(this as usize).set_unk_438(crate::game::layouts::DaLiftRemoconXline::at(this as usize).unk_774());
-    crate::game::layouts::DaLiftRemoconXline::at(this as usize).set_unk_434(1);
+    DaLiftRemoconXline::at(this).set_unk_438(DaLiftRemoconXline::at(this).unk_774());
+    DaLiftRemoconXline::at(this).set_unk_434(1);
 
     if (packed & 0x10_0000) != 0 {
         let global = platform::read_u32(0x8042_9F7C) as usize;
@@ -975,32 +993,32 @@ pub unsafe fn create_remo_line_lift_806d29c0(this: usize) -> u32 {
         }
     }
 
-    crate::game::layouts::DaLiftRemoconXline::at(this as usize).set_unk_430(0xFF);
-    crate::game::layouts::DaLiftRemoconXline::at(this as usize).set_unk_43c(0);
+    DaLiftRemoconXline::at(this).set_unk_430(0xFF);
+    DaLiftRemoconXline::at(this).set_unk_43c(0);
     crate::game::layouts::DActor::at(this as usize).visible_offset().set_x(platform::read_f32(crate::platform::rel(0x807C_B5C8)));
     crate::game::layouts::DActor::at(this as usize).visible_offset().set_y(platform::read_f32(crate::platform::rel(0x807C_B5C8)));
     crate::game::layouts::DActor::at(this as usize).visible_size().set_x(platform::read_f32(crate::platform::rel(0x807C_B5CC)));
     crate::game::layouts::DActor::at(this as usize).visible_size().set_y(platform::read_f32(crate::platform::rel(0x807C_B5AC)));
-    crate::game::layouts::DBaseActor::at(this as usize).angle().set_z((0) as i16);
+    DBaseActor::at(this).angle().set_z((0) as i16);
     abi_call1!(0x800D_AE80, this + 0x3D0);
 
-    crate::game::layouts::DaLiftRemoconXline::at(this as usize).set_unk_770(crate::game::layouts::DaLiftRemoconXline::at(this as usize).unk_770() & 0x7F);
+    DaLiftRemoconXline::at(this).set_unk_770(DaLiftRemoconXline::at(this).unk_770() & 0x7F);
 
     let variant_a = (packed >> 4) & 3;
     if variant_a == 0 {
-        crate::game::layouts::DaLiftRemoconXline::at(this as usize).set_unk_76a(1);
+        DaLiftRemoconXline::at(this).set_unk_76a(1);
     } else if variant_a == 1 {
-        crate::game::layouts::DaLiftRemoconXline::at(this as usize).set_unk_76a(platform::read_u32(0x8042_9CA0) as u8);
+        DaLiftRemoconXline::at(this).set_unk_76a(platform::read_u32(0x8042_9CA0) as u8);
     }
-    crate::game::layouts::DaLiftRemoconXline::at(this as usize).set_unk_748((packed >> 8) & 1);
-    crate::game::layouts::DaLiftRemoconXline::at(this as usize).set_unk_76e(0);
+    DaLiftRemoconXline::at(this).set_unk_748((packed >> 8) & 1);
+    DaLiftRemoconXline::at(this).set_unk_76e(0);
 
     let variant_b = (packed >> 12) & 3;
-    crate::game::layouts::DaLiftRemoconXline::at(this as usize).set_unk_76b(variant_b as u8);
+    DaLiftRemoconXline::at(this).set_unk_76b(variant_b as u8);
     if variant_b == 2 {
-        crate::game::layouts::DaLiftRemoconXline::at(this as usize).set_unk_76c(1);
+        DaLiftRemoconXline::at(this).set_unk_76c(1);
     } else if variant_b == 3 {
-        crate::game::layouts::DaLiftRemoconXline::at(this as usize).set_unk_76c(platform::read_u32(0x8042_9CA0) as u8);
+        DaLiftRemoconXline::at(this).set_unk_76c(platform::read_u32(0x8042_9CA0) as u8);
     }
 
     let mut nibble = (packed >> 16) & 0xF;
@@ -1008,15 +1026,18 @@ pub unsafe fn create_remo_line_lift_806d29c0(this: usize) -> u32 {
         nibble = 5;
     }
     let half = (nibble << 6) as u16;
-    crate::game::layouts::DaLiftRemoconXline::at(this as usize).set_unk_766(half);
-    crate::game::layouts::DaLiftRemoconXline::at(this as usize).set_unk_768(half);
-    crate::game::layouts::DaLiftRemoconXline::at(this as usize).set_unk_76d(0);
-    crate::game::layouts::DaLiftRemoconXline::at(this as usize).set_unk_76f(0);
+    DaLiftRemoconXline::at(this).set_unk_766(half);
+    DaLiftRemoconXline::at(this).set_unk_768(half);
+    DaLiftRemoconXline::at(this).set_unk_76d(0);
+    DaLiftRemoconXline::at(this).set_unk_76f(0);
 
-    let mut position = crate::platform::GuestLocal::new( [
-        crate::game::layouts::DBaseActor::at(this as usize).pos().x(),
-        crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
-    ]);
+    let mut position = crate::platform::GuestLocal::at_frame(
+        0x10,
+        [
+            DBaseActor::at(this).pos().x(),
+            DBaseActor::at(this).pos().y(),
+        ],
+    );
     call_f32_u32x4(
         0x800C_10F0,
         platform::read_f32(crate::platform::rel(0x807C_B5C8)),
@@ -1026,10 +1047,18 @@ pub unsafe fn create_remo_line_lift_806d29c0(this: usize) -> u32 {
         0u32,
     );
 
-    let mut arc = crate::platform::GuestLocal::new( [platform::read_f32(crate::platform::rel(0x807C_B5C8)), 0.0f32]);
-    arc[1] = span * platform::read_f32(crate::platform::rel(0x807C_B5D0)) - platform::read_f32(crate::platform::rel(0x807C_B5D4));
+    let mut arc = crate::platform::GuestLocal::at_frame(
+        8,
+        [
+            0.0f32,
+            platform::read_f32(crate::platform::rel(0x807C_B5C8)),
+        ],
+    );
+    arc[0] = span * platform::read_f32(crate::platform::rel(0x807C_B5D0))
+        - platform::read_f32(crate::platform::rel(0x807C_B5D4));
     abi_call3!(0x800C_1560, this + 0x65C, arc.as_mut_ptr(), 1u32);
-    arc[1] = platform::read_f32(crate::platform::rel(0x807C_B5D4)) - span * platform::read_f32(crate::platform::rel(0x807C_B5D0));
+    arc[0] = platform::read_f32(crate::platform::rel(0x807C_B5D4))
+        + -span * platform::read_f32(crate::platform::rel(0x807C_B5D0));
     abi_call3!(0x800C_1560, this + 0x65C, arc.as_mut_ptr(), 2u32);
     abi_call1!(0x800C_1580, this + 0x65C);
 

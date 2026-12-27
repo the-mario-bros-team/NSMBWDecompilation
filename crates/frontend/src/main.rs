@@ -6,6 +6,7 @@
 //! - `--boot` boots `main.dol` without a window and reports progress.
 
 mod audio;
+mod bench;
 mod boot;
 mod capture_parity;
 mod click;
@@ -28,6 +29,8 @@ mod practice;
 mod replay;
 mod save_backup;
 mod say;
+#[cfg(test)]
+mod sdk_lockstep;
 mod settings;
 mod stretch;
 mod ui;
@@ -47,11 +50,15 @@ const USAGE: &str = "usage: nsmbw-port [--check | --boot [--steps <n>]] [--game 
                    [--press <frame>:<buttons>[:<frames>]]... [--shot <frame>:<file.png>]... [--trace-ios] [--profile-guest]
        nsmbw-port --replay <log.dff> [--frame <n>] [--scale <n>] [--renderer <r>] [--screenshot <png>] [--compare <png>] [--min-psnr <dB>]
 nsmbw-port --check-parity <reference.log> <reference.wav> <candidate.log> <candidate.wav>
-nsmbw-port --phase4-native-check <disc-dir|layout.arc|file.brlyt|file.brlan> [...] [--save <path>]
+nsmbw-port --check-parity-dir <suite-dir>
+nsmbw-port --phase4-native-check [--json] <disc-dir|layout.arc|file.brlyt|file.brlan> [...] [--save <path>]
   (no mode)          run the game in a window (display settings from settings.toml; F1 lists the hotkeys)
   --replay <log.dff> play a Dolphin FIFO log headless, capture a frame (default the last), compare by PSNR (default 30 dB)
   --check-parity     compare completed headless --hash-efb / --wav captures; the candidate must report native AX blocks
+  --check-parity-dir compare each scene subfolder's reference.log, reference.wav, candidate.log and candidate.wav
+                     and write a TOML report to stdout
   --phase4-native-check  audit native assets in an extracted disc or individual layout files
+                       --json adds per-asset SHA-256 fingerprints and integrity results
   --check            validate the extracted game folder and exit
   --boot             boot main.dol without a window and report progress (default limit 500M guest cycles)
   --steps <n>        guest-cycle limit for --boot (instructions plus idle time skipped)
@@ -76,6 +83,7 @@ nsmbw-port --phase4-native-check <disc-dir|layout.arc|file.brlyt|file.brlan> [..
   --trace-ios        print every IOS request and the Bluetooth conversation
   --profile-guest    sample the guest PC and print the hottest functions at exit
   --log-fps          print frames shown and game speed once a second
+  --bench-json <path>  write native field timing and game counters as JSON at exit
   --perf <file.csv>  time every game frame (game thread, GX threads, render) into a CSV file, with
                      p50/p99/worst in the log every --perf-window frames (default 300) and at the end
   --perf-skip <list> leave out one draw category per window, in turn, to measure what it costs: none, all,
@@ -151,6 +159,7 @@ struct Args {
     profile: bool,
     log_fps: bool,
     perf: Option<perf::Options>,
+    bench_json: Option<PathBuf>,
     gx_inline: bool,
     watch_player: bool,
     save_states: Vec<(u64, PathBuf)>,
@@ -266,7 +275,7 @@ fn parse_args_from(
     mut it: impl Iterator<Item = String>,
     settings: settings::Settings,
 ) -> Result<Args, String> {
-    let mut args = Args { settings_buttons: false, gameplay_options: false, check: false, boot: false, steps: 500_000_000, frames: None, screenshot: None, unpaced: false, gpu_vertex_pull: false, game: None, settings, replay: None, frame: None, compare: None, min_psnr: 30.0, script: Vec::new(), clicks: Vec::new(), shots: Vec::new(), trace_ios: false, profile: false, log_fps: false, perf: None, gx_inline: false, watch_player: false, save_states: Vec::new(), stop_on_save_state: false, load_state: None, hash_every: 0, hash_gx: false, efb_hash_interval: None, no_feedback: false, net: net::Mode::Off, dump_ram: Vec::new(), view_player: None, view_zoom: 1.0, game_camera: false, wav: None, no_audio: false, code_profile: None, gx_trace: None, interpreter: false, sdk_hooks: None, native_ax_pcm16: false, native_ax_adpcm: false, native_ax_pcm8: false, native_ax_cubic_src: false, native_ax_direct_src2: false, native_ax_fixed_src1: false, ax_main_dsp_coefficients: None, ax_remote_dsp_coefficients: None, e1_stream_binding: None, headless: false, wide: None, course: None };
+    let mut args = Args { settings_buttons: false, gameplay_options: false, check: false, boot: false, steps: 500_000_000, frames: None, screenshot: None, unpaced: false, gpu_vertex_pull: false, game: None, settings, replay: None, frame: None, compare: None, min_psnr: 30.0, script: Vec::new(), clicks: Vec::new(), shots: Vec::new(), trace_ios: false, profile: false, log_fps: false, perf: None, bench_json: None, gx_inline: false, watch_player: false, save_states: Vec::new(), stop_on_save_state: false, load_state: None, hash_every: 0, hash_gx: false, efb_hash_interval: None, no_feedback: false, net: net::Mode::Off, dump_ram: Vec::new(), view_player: None, view_zoom: 1.0, game_camera: false, wav: None, no_audio: false, code_profile: None, gx_trace: None, interpreter: false, sdk_hooks: None, native_ax_pcm16: false, native_ax_adpcm: false, native_ax_pcm8: false, native_ax_cubic_src: false, native_ax_direct_src2: false, native_ax_fixed_src1: false, ax_main_dsp_coefficients: None, ax_remote_dsp_coefficients: None, e1_stream_binding: None, headless: false, wide: None, course: None };
     let mut hash_efb = false;
     let mut gx_ram_watches = Vec::new();
     while let Some(a) = it.next() {
@@ -300,6 +309,12 @@ fn parse_args_from(
             "--trace-ios" => args.trace_ios = true,
             "--profile-guest" => args.profile = true,
             "--log-fps" => args.log_fps = true,
+            "--bench-json" => {
+                let path = it.next().filter(|path| !path.starts_with("--")).ok_or("--bench-json needs a path")?;
+                if args.bench_json.replace(path.into()).is_some() {
+                    return Err("--bench-json can only be specified once".into());
+                }
+            }
             "--perf" => args.perf.get_or_insert_with(Default::default).csv = Some(it.next().ok_or("--perf needs a CSV file")?.into()),
             "--perf-skip" => args.perf.get_or_insert_with(Default::default).skip = perf::Skip::parse_list(&it.next().ok_or("--perf-skip needs categories")?)?,
             "--perf-window" => args.perf.get_or_insert_with(Default::default).window = number(&mut it, "--perf-window")?,
@@ -421,6 +436,9 @@ fn parse_args_from(
             "--course" => args.course = Some(parse_course(&it.next().ok_or("--course needs <world>-<level>")?)?),
             other => return Err(format!("unknown argument: {other}")),
         }
+    }
+    if args.bench_json.is_some() && (args.check || args.boot || args.replay.is_some()) {
+        return Err("--bench-json requires a headless or windowed game run".into());
     }
     if args.screenshot.is_some() && args.frames.is_none() && args.replay.is_none() {
         return Err("--screenshot needs --frames".into());
@@ -961,11 +979,63 @@ mod cli_tests {
             .unwrap()
             .contains("--native-ax-pcm8"));
     }
+
+    #[test]
+    fn benchmark_path_is_accepted_for_a_bounded_headless_run() {
+        let args = ["--headless", "--frames", "2", "--bench-json", "run.json"];
+        let parsed = parse(&args).unwrap();
+        assert_eq!(parsed.bench_json.as_deref(), Some(Path::new("run.json")));
+    }
+
+    #[test]
+    fn benchmark_path_is_required_and_non_runtime_modes_are_rejected() {
+        for (args, message) in [
+            (&["--bench-json", "--unpaced"][..], "needs a path"),
+            (&["--bench-json", "a", "--bench-json", "b"], "only be specified once"),
+            (&["--check", "--bench-json", "a"], "requires a headless or windowed game run"),
+        ] {
+            let result = parse(args);
+            assert!(result.err().is_some_and(|error| error.contains(message)), "{args:?}");
+        }
+    }
+}
+
+fn write_benchmark(path: Option<&Path>, run: Option<bench::Run>, error: Option<&str>) -> bool {
+    if let (Some(path), Some(mut run)) = (path, run) {
+        if let Err(e) = run.write(path, error) {
+            eprintln!("{e}");
+            return false;
+        }
+    }
+    true
 }
 
 fn main() -> ExitCode {
     let mut raw_args = std::env::args_os().skip(1);
     let command = raw_args.next();
+    if command
+        .as_deref()
+        .is_some_and(|arg| arg == "--check-parity-dir")
+    {
+        if let (Some(dir), None) = (raw_args.next(), raw_args.next()) {
+            return match capture_parity::check_suite(Path::new(&dir)) {
+                Ok((report, passed)) => {
+                    print!("{report}");
+                    if passed {
+                        ExitCode::SUCCESS
+                    } else {
+                        ExitCode::FAILURE
+                    }
+                }
+                Err(error) => {
+                    eprintln!("parity suite: {error}");
+                    ExitCode::FAILURE
+                }
+            };
+        }
+        eprintln!("usage: nsmbw-port --check-parity-dir <suite-dir>");
+        return ExitCode::from(2);
+    }
     if command
         .as_ref()
         .is_some_and(|arg| arg == "--phase4-native-check")
@@ -1080,7 +1150,8 @@ fn main() -> ExitCode {
     // A window always applies settings.toml's Gameplay options (play.rs).
     let gameplay = if args.gameplay_options { play::gameplay_options(&args.settings) } else { Default::default() };
     let (texture_pack, mods) = (mods::PackSpec::from_settings(&args.settings), args.settings.mods.clone());
-    let opts = play::Options { game, max_frames: args.frames, screenshot: args.screenshot, unpaced: args.unpaced, gpu_vertex_pull: args.gpu_vertex_pull, settings: args.settings, shots: args.shots, log_fps: args.log_fps, perf: args.perf, emu: emu::EmuOptions { unpaced: args.unpaced, trace_ios: args.trace_ios, profile: args.profile, script: args.script, gx_inline: args.gx_inline, watch_player: args.watch_player, save_states: args.save_states, stop_on_save_state: args.stop_on_save_state, load_state: args.load_state, hash_every: args.hash_every, hash_gx: args.hash_gx, no_feedback: args.no_feedback, net: args.net, dump_ram: args.dump_ram, view_player: args.view_player, view_zoom: args.view_zoom, game_camera: args.game_camera, wav: args.wav, audio: !args.no_audio, code_profile: args.code_profile, gx_trace: args.gx_trace, interpreter: args.interpreter, sdk_hooks, native_ax_pcm16: args.native_ax_pcm16, native_ax_adpcm: args.native_ax_adpcm, native_ax_pcm8: args.native_ax_pcm8, native_ax_cubic_src: args.native_ax_cubic_src, native_ax_direct_src2: args.native_ax_direct_src2, native_ax_fixed_src1: args.native_ax_fixed_src1, ax_main_dsp_coefficients, ax_remote_dsp_coefficients, e1_stream_binding, stop_after: None, settings_label: args.settings_buttons.then(|| "Settings".into()), force_settings_buttons: args.settings_buttons, auto_close_settings: false, cheats: Default::default(), gameplay, force_gameplay_options: args.gameplay_options, characters: Default::default(), clicks: args.clicks, wide: args.wide, texture_pack, mods, course: args.course, bt_passthrough: false } };
+    let mut benchmark = args.bench_json.as_ref().map(|_| bench::Run::new(args.headless, args.unpaced));
+    let opts = play::Options { game, max_frames: args.frames, screenshot: args.screenshot, unpaced: args.unpaced, gpu_vertex_pull: args.gpu_vertex_pull, settings: args.settings, shots: args.shots, log_fps: args.log_fps, perf: args.perf, emu: emu::EmuOptions { benchmark: benchmark.is_some(), unpaced: args.unpaced, trace_ios: args.trace_ios, profile: args.profile, script: args.script, gx_inline: args.gx_inline, watch_player: args.watch_player, save_states: args.save_states, stop_on_save_state: args.stop_on_save_state, load_state: args.load_state, hash_every: args.hash_every, hash_gx: args.hash_gx, no_feedback: args.no_feedback, net: args.net, dump_ram: args.dump_ram, view_player: args.view_player, view_zoom: args.view_zoom, game_camera: args.game_camera, wav: args.wav, audio: !args.no_audio, code_profile: args.code_profile, gx_trace: args.gx_trace, interpreter: args.interpreter, sdk_hooks, native_ax_pcm16: args.native_ax_pcm16, native_ax_adpcm: args.native_ax_adpcm, native_ax_pcm8: args.native_ax_pcm8, native_ax_cubic_src: args.native_ax_cubic_src, native_ax_direct_src2: args.native_ax_direct_src2, native_ax_fixed_src1: args.native_ax_fixed_src1, ax_main_dsp_coefficients, ax_remote_dsp_coefficients, e1_stream_binding, stop_after: None, settings_label: args.settings_buttons.then(|| "Settings".into()), force_settings_buttons: args.settings_buttons, auto_close_settings: false, cheats: Default::default(), gameplay, force_gameplay_options: args.gameplay_options, characters: Default::default(), clicks: args.clicks, wide: args.wide, texture_pack, mods, course: args.course, bt_passthrough: false } };
     if args.headless {
         let efb = match args
             .efb_hash_interval
@@ -1112,11 +1183,14 @@ fn main() -> ExitCode {
                 return ExitCode::from(2);
             }
         };
-        return match emu::run_headless(opts.game, emu, perf, efb) {
+        let samples = benchmark.as_mut().map(|b| (&mut b.output, &mut b.game));
+        let result = emu::run_headless(opts.game, emu, perf, efb, samples);
+        let saved = write_benchmark(args.bench_json.as_deref(), benchmark, result.as_ref().err().map(String::as_str));
+        return match result {
             Ok((totals, fields)) => {
                 play::report(&totals);
                 println!("{fields} game frames, headless");
-                ExitCode::SUCCESS
+                if saved { ExitCode::SUCCESS } else { ExitCode::FAILURE }
             }
             Err(e) => {
                 eprintln!("error: {e}");
@@ -1124,11 +1198,15 @@ fn main() -> ExitCode {
             }
         };
     }
-    match play::run(opts) {
+    let result = play::run(opts, benchmark.as_mut());
+    let errors = render::validation_errors();
+    let validation = (errors != 0).then(|| format!("renderer reported {errors} validation errors"));
+    let error = result.as_ref().err().map(String::as_str).or(validation.as_deref());
+    let saved = write_benchmark(args.bench_json.as_deref(), benchmark, error);
+    match result {
         Ok((games, presented)) => {
-            let errors = render::validation_errors();
             println!("{games} game frames, {presented} presented; validation errors: {errors}, warnings: {}", render::validation_warnings());
-            if errors == 0 {
+            if errors == 0 && saved {
                 ExitCode::SUCCESS
             } else {
                 ExitCode::FAILURE

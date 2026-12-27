@@ -34,6 +34,7 @@ const CLEAR_COLOR: u32 = 147u;
 const ZPLANE: u32 = 148u;
 const SCALE: u32 = 151u;
 const SCALE_Y: u32 = 152u;
+const INDIRECT_SAMPLER: u32 = 153u;
 const FLAG_CLEAR: u32 = 1u;
 const FLAG_ZFREEZE: u32 = 2u;
 const NONE: u32 = 0xFFFFFFFFu;
@@ -430,6 +431,67 @@ fn sample(m: u32, uv: vec2<f32>, dx: vec2<f32>, dy: vec2<f32>) -> vec4<f32> {
     return textureSampleGrad(textures[slot], samplers[word(SAMPLER + m)], uv, dx, dy);
 }
 
+fn load_indirect_texel(slot: u32, coord: vec2<i32>, level: i32) -> vec4<u32> {
+    return vec4<u32>(round(textureLoad(textures[slot], coord, level) * 255.0));
+}
+
+fn wrap_indirect_texel(coord: i32, extent: i32, mode: u32) -> i32 {
+    switch mode {
+        case 1u: { return ((coord % extent) + extent) % extent; }
+        case 2u: {
+            let period = 2 * extent;
+            let index = ((coord % period) + period) % period;
+            return min(index, period - 1 - index);
+        }
+        default: { return clamp(coord, 0, extent - 1); }
+    }
+}
+
+fn indirect_texel(slot: u32, coord: vec2<i32>, extent: vec2<i32>, level: i32, mode: u32) -> vec4<u32> {
+    let x = wrap_indirect_texel(coord.x, extent.x, mode & 3u);
+    let y = wrap_indirect_texel(coord.y, extent.y, (mode >> 2u) & 3u);
+    return load_indirect_texel(slot, vec2<i32>(x, y), level);
+}
+
+fn sample_indirect_level(slot: u32, fix: vec2<i32>, size: vec2<i32>, level: i32, mode: u32, linear: bool) -> vec4<u32> {
+    let extent = max(size >> vec2<u32>(u32(level)), vec2<i32>(1));
+    let st = fix >> vec2<u32>(u32(level));
+    if (!linear) {
+        return indirect_texel(slot, st >> vec2<u32>(7u), extent, level, mode);
+    }
+    let centered = st - vec2<i32>(64);
+    let coord = centered >> vec2<u32>(7u);
+    let frac = vec2<u32>(centered & vec2<i32>(127));
+    let left = 128u - frac.x;
+    let top = 128u - frac.y;
+    let upper = indirect_texel(slot, coord, extent, level, mode) * left
+        + indirect_texel(slot, coord + vec2<i32>(1, 0), extent, level, mode) * frac.x;
+    let lower = indirect_texel(slot, coord + vec2<i32>(0, 1), extent, level, mode) * left
+        + indirect_texel(slot, coord + vec2<i32>(1, 1), extent, level, mode) * frac.x;
+    return (upper * top + lower * frac.y) >> vec4<u32>(14u);
+}
+
+fn sample_indirect_mips(slot: u32, fix: vec2<i32>, size: vec2<i32>, mode: u32, dx: vec2<f32>, dy: vec2<f32>) -> vec4<u32> {
+    let delta = select(max(abs(dx), abs(dy)), abs(dx) + abs(dy), (mode & 256u) != 0u);
+    // The float exponent plus the leading four mantissa bits approximates
+    // log2 in sixteenths. Convert the signed S2.5 bias to the same units.
+    let bias = bitcast<i32>(mode << 15u) >> 25u;
+    let lod = i32(bitcast<u32>(max(delta.x, delta.y)) >> 19u) - 2032 + bias;
+    let linear = select((mode & 16u) != 0u, (mode & 128u) != 0u, lod > 0);
+    let clamped = clamp(lod, 0, i32((mode >> 20u) & 15u) * 16);
+    if (((mode >> 5u) & 3u) == 1u) {
+        return sample_indirect_level(slot, fix, size, (clamped + 8) >> 4, mode, linear);
+    }
+    let level = clamped >> 4;
+    let frac = u32(clamped & 15);
+    let low = sample_indirect_level(slot, fix, size, level, mode, linear);
+    if (frac == 0u) {
+        return low;
+    }
+    let high = sample_indirect_level(slot, fix, size, level + 1, mode, linear);
+    return (low * (16u - frac) + high * frac) >> vec4<u32>(4u);
+}
+
 // 1.11.8 fog float (sign, exponent, 11-bit mantissa) to f32.
 fn fog_float(v: u32) -> f32 {
     return bitcast<f32>(((v >> 19u) & 1u) << 31u | ((v >> 11u) & 0xFFu) << 23u | (v & 0x7FFu) << 12u);
@@ -506,6 +568,17 @@ fn fs_one_early_blend(i: VOut) -> FOneEarly {
     return o;
 }
 
+fn gx_logic_color(color: vec4<f32>, dst: vec4<f32>, op: u32) -> vec4<f32> {
+    let s = vec4<u32>(round(clamp(color, vec4<f32>(0.0), vec4<f32>(1.0)) * 255.0));
+    let d = vec4<u32>(round(dst * 255.0));
+    let zero = vec4<u32>(0u);
+    let bits = select(zero, s & d, (op & 1u) != 0u)
+        | select(zero, s & ~d, (op & 2u) != 0u)
+        | select(zero, ~s & d, (op & 4u) != 0u)
+        | select(zero, ~s & ~d, (op & 8u) != 0u);
+    return vec4<f32>(bits & vec4<u32>(255u)) / 255.0;
+}
+
 fn shade(i: VOut) -> FOut {
     sidx = i.draw;
     var o: FOut;
@@ -530,7 +603,7 @@ fn shade(i: VOut) -> FOut {
 
     // Indirect lookups: each indirect stage samples its map at its scaled
     // texcoord; the result is (s, t, u) = texel (alpha, blue, green).
-    let ind_stages = extractBits(genmode, 16u, 3u);
+    let ind_stages = min(extractBits(genmode, 16u, 3u), 4u);
     var iind = array<vec3<i32>, 4>(vec3<i32>(0), vec3<i32>(0), vec3<i32>(0), vec3<i32>(0));
     for (var n = 0u; n < ind_stages; n = n + 1u) {
         let iref = word(IREF) >> (6u * n);
@@ -538,10 +611,20 @@ fn shade(i: VOut) -> FOut {
         let c = (iref >> 3u) & 7u;
         let sc = word(IND_SCALE + n / 2u) >> (8u * (n & 1u));
         let shift = vec2<u32>(sc & 0xFu, (sc >> 4u) & 0xFu);
-        let fix = vec2<i32>(coord_of(uv, c) * su_size(c) * 128.0) >> shift;
-        let k = su_size(c) / tex_size(m) / vec2<f32>(f32(1u << shift.x), f32(1u << shift.y));
-        let t = sample(m, vec2<f32>(fix) / (128.0 * tex_size(m)), coord_of(dx, c) * k, coord_of(dy, c) * k);
-        let ti = vec4<i32>(round(t * 255.0));
+        let texels = su_size(c);
+        let extent = tex_size(m);
+        let fix = vec2<i32>(coord_of(uv, c) * texels * 128.0) >> shift;
+        let mode = word(INDIRECT_SAMPLER + n);
+        let mip_filter = (mode >> 5u) & 3u;
+        let slot = word(TEX + m);
+        var ti: vec4<i32>;
+        if (slot != NONE && (mode & (1u << 24u)) == 0u && (mip_filter == 1u || mip_filter == 2u)) {
+            ti = vec4<i32>(sample_indirect_mips(slot, fix, vec2<i32>(extent), mode, coord_of(dx, c) * texels, coord_of(dy, c) * texels));
+        } else {
+            let k = texels / extent / vec2<f32>(f32(1u << shift.x), f32(1u << shift.y));
+            let t = sample(m, vec2<f32>(fix) / (128.0 * extent), coord_of(dx, c) * k, coord_of(dy, c) * k);
+            ti = vec4<i32>(round(t * 255.0));
+        }
         iind[n] = vec3<i32>(ti.a, ti.b, ti.g);
     }
 

@@ -1,6 +1,7 @@
 //! BRSTM track decoding and allocation-free playback after construction.
 
 use crate::adpcm::DspAdpcmDecoder;
+use std::sync::Arc;
 
 #[derive(Clone, Copy, Debug)]
 pub struct ChannelConfig {
@@ -19,22 +20,78 @@ pub struct BrstmStreamPlayer {
     sample_rate: u32,
     samples: usize,
     loop_start: Option<usize>,
-    channel_pcm: Vec<Vec<i16>>,
+    loop_blend: usize,
+    channel_pcm: Arc<[Vec<i16>]>,
     cursor_q16: u64,
     step_q16: u32,
     volume_q15: u16,
     pan: u8,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum StreamError {
     BadTrack,
     MissingChannelConfig,
     InvalidBlock,
     MalformedChannelConfig,
+    InvalidWav,
+    InvalidLoop,
 }
 
+impl std::fmt::Display for StreamError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "audio stream: {self:?}")
+    }
+}
+
+impl std::error::Error for StreamError {}
+
 impl BrstmStreamPlayer {
+    /// Dispatch caller-supplied WAV (track 0) or BRSTM through the same player.
+    pub fn decode(file: &[u8], track_index: usize) -> Result<Self, StreamError> {
+        if file.starts_with(b"RIFF") {
+            if track_index != 0 {
+                return Err(StreamError::BadTrack);
+            }
+            Self::from_wav(file)
+        } else {
+            Self::from_bytes(file, track_index)
+        }
+    }
+
+    pub fn from_wav(file: &[u8]) -> Result<Self, StreamError> {
+        let (sample_rate, channels) = crate::wav::decode(file)?;
+        Ok(Self {
+            sample_rate,
+            samples: channels[0].len(),
+            loop_start: None,
+            loop_blend: 0,
+            channel_pcm: channels.into(),
+            cursor_q16: 0,
+            step_q16: 1 << 16,
+            volume_q15: 32768,
+            pan: 64,
+        })
+    }
+
+    /// Blend the final frames into the start of a loop. On wrapping, skip
+    /// the head frames already played in the blend.
+    pub fn set_loop(&mut self, start: Option<usize>, blend: usize) -> Result<(), StreamError> {
+        if let Some(start) = start {
+            if start >= self.samples || blend > (self.samples - start) / 2 {
+                return Err(StreamError::InvalidLoop);
+            }
+        } else if blend != 0 {
+            return Err(StreamError::InvalidLoop);
+        }
+        self.loop_start = start;
+        self.loop_blend = blend;
+        Ok(())
+    }
+
+    pub fn rewind(&mut self) {
+        self.cursor_q16 = 0;
+    }
     /// Parse native ADPCM coefficient/history records from the BRSTM HEAD
     /// block, then decode a selected track using `game-files` layout checks.
     pub fn from_bytes(file: &[u8], track_index: usize) -> Result<Self, StreamError> {
@@ -125,7 +182,8 @@ impl BrstmStreamPlayer {
             sample_rate: u32::from(stream.sample_rate),
             samples,
             loop_start: stream.loop_start.map(|n| n as usize),
-            channel_pcm,
+            loop_blend: 0,
+            channel_pcm: channel_pcm.into(),
             cursor_q16: 0,
             step_q16: 1 << 16,
             volume_q15: (u32::from(track.volume.min(127)) * 32768 / 127) as u16,
@@ -159,22 +217,38 @@ impl BrstmStreamPlayer {
         let loop_start = self.loop_start.unwrap_or(0);
         let end_q16 = (self.samples as u64) << 16;
         if self.cursor_q16 >= end_q16 {
-            let loop_q16 = (self.loop_start? as u64) << 16;
-            let span = end_q16 - loop_q16;
-            self.cursor_q16 = loop_q16 + (self.cursor_q16 - loop_q16) % span;
+            let after_preview = ((self.loop_start? + self.loop_blend) as u64) << 16;
+            let span = end_q16 - after_preview;
+            self.cursor_q16 = after_preview + (self.cursor_q16 - end_q16) % span;
         }
         let at = (self.cursor_q16 >> 16) as usize;
         let frac = (self.cursor_q16 & 0xffff) as i64;
         let next = if at + 1 == self.samples {
-            self.loop_start.map_or(at, |_| loop_start)
+            if self.loop_blend == 0 {
+                self.loop_start.map_or(at, |_| loop_start)
+            } else {
+                at
+            }
         } else {
             at + 1
         };
-        let left = interpolate(self.channel_pcm[0][at], self.channel_pcm[0][next], frac);
+        let read = |channel: &[i16]| {
+            let tail = interpolate(channel[at], channel[next], frac);
+            if self.loop_blend == 0 || at < self.samples - self.loop_blend {
+                return tail;
+            }
+            let offset = at - (self.samples - self.loop_blend);
+            let head_at = loop_start + offset;
+            let head = interpolate(channel[head_at], channel[head_at + 1], frac);
+            let weight = ((offset as i64) << 16) + frac;
+            let span = (self.loop_blend as i64) << 16;
+            ((i64::from(tail) * (span - weight) + i64::from(head) * weight) / span) as i16
+        };
+        let left = read(&self.channel_pcm[0]);
         let right = self
             .channel_pcm
             .get(1)
-            .map_or(left, |c| interpolate(c[at], c[next], frac));
+            .map_or(left, |channel| read(channel));
         let (left_gain, right_gain) = pan_gains(self.pan);
         let left = scale(left, u32::from(self.volume_q15) * left_gain / 32768);
         let right = scale(right, u32::from(self.volume_q15) * right_gain / 32768);
@@ -353,6 +427,20 @@ pub(crate) mod tests {
         let mut p = BrstmStreamPlayer::from_bytes(&b, 0).unwrap();
         assert_ne!(p.next_stereo(), Some([0, 0]));
     }
+    #[test]
+    fn generic_decode_uses_the_same_brstm_coefficients_and_frames() {
+        let (mut bytes, _) = parsed();
+        bytes[401] = 0x77;
+        bytes[417] = 0x23;
+        let mut direct = BrstmStreamPlayer::from_bytes(&bytes, 0).unwrap();
+        let mut generic = BrstmStreamPlayer::decode(&bytes, 0).unwrap();
+        assert_eq!(direct.sample_rate(), generic.sample_rate());
+        assert_eq!(
+            std::iter::from_fn(|| direct.next_stereo()).collect::<Vec<_>>(),
+            std::iter::from_fn(|| generic.next_stereo()).collect::<Vec<_>>()
+        );
+    }
+
     #[test]
     fn rejects_malformed_adpcm_channel_reference() {
         let (mut b, _) = parsed();

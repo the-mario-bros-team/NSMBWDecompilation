@@ -3654,7 +3654,10 @@ pub unsafe fn call_slot_0_8060cb50(arg3: u32, arg4: u32) -> u32 {
 /// # Original (untabled)
 /// - Address: `0x8060D040` (`d_basesNP`), 136 bytes.
 pub unsafe fn step_through_802e1c40_8060d040(this: usize, arg4: u32) -> u32 {
-    let result = call2(0x802E_1C40, arg4, 0x3A);
+    // The virtual call below inherits r4 from the string search.
+    let search = platform::guest_fn!(0x802E_1C40, fn(u32, u32) -> u64);
+    let pair = search(arg4, 0x3A);
+    let result = (pair >> 32) as u32;
     let chosen: u32;
     if result != 0 {
         chosen = result.wrapping_add(1);
@@ -3663,7 +3666,7 @@ pub unsafe fn step_through_802e1c40_8060d040(this: usize, arg4: u32) -> u32 {
     }
     let vtable = read_u32(this) as usize;
     let method = read_u32(vtable + 0x20) as usize;
-    let result_2 = call1(method, this as u32);
+    let result_2 = call2(method, this as u32, pair as u32);
     let result_3 = call2(0x802E_1C40, result_2, 0x3A);
     let result_4 = call2(0x802E_1AB4, result_3.wrapping_add(1), chosen);
     let chosen_2: u32;

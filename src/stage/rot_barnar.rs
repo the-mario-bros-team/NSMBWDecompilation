@@ -53,7 +53,7 @@ pub unsafe fn da_rot_barnar_execute_state_move(this: usize) {
 
     let limit_key = abi_call1!(0x802D_E514, limit as i32 as u32);
     let next_key = abi_call1!(0x802D_E514, next as i32 as u32);
-    if limit_key <= next_key {
+    if (limit_key as i32) <= (next_key as i32) {
         rot_barnar.set_unk_4a0(limit as u16);
         vmethod1(this + DaRotBarnar::OFFSET_UNK_394, 0x18, crate::platform::rel(0x8083_0958));
     }
@@ -818,8 +818,8 @@ pub unsafe fn rot_barnar_rebuild_radial_offsets(this: usize) {
 
     let position_x = rot_barnar.unk_4a8();
     let position_y = rot_barnar.unk_4ac();
-    for record in 0..rot_barnar.unk_4cc() as usize {
-        let base = this + record * 0xA4;
+    for record in 0..rot_barnar.unk_4cc() as i32 {
+        let base = this + record as usize * 0xA4;
         SRotBarnarRecordS::at(base as usize).set_field_4f0((position_x + (zero * cosine - radius * sine)) - base_actor.pos().x());
         SRotBarnarRecordS::at(base as usize).set_field_4f4((position_y + (zero * sine + radius * cosine)) - base_actor.pos().y());
         radius += step;

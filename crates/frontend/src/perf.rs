@@ -23,6 +23,35 @@ use std::time::{Duration, Instant};
 
 use crate::emu::GameFrame;
 
+#[derive(Default)]
+pub(crate) struct BenchmarkSamples {
+    last: Option<Instant>,
+    pub(crate) elapsed: Duration,
+    pub(crate) times: Vec<Duration>,
+}
+
+impl BenchmarkSamples {
+    pub(crate) fn record(&mut self, started: Instant, completed: Instant) {
+        let interval = completed.saturating_duration_since(self.last.replace(completed).unwrap_or(started));
+        self.elapsed += interval;
+        self.times.push(interval);
+    }
+
+    pub(crate) fn fps(&self) -> Option<f64> {
+        (!self.elapsed.is_zero()).then(|| self.times.len() as f64 / self.elapsed.as_secs_f64())
+    }
+
+    pub(crate) fn stats(&mut self) -> [Option<f64>; 4] {
+        self.times.sort_unstable();
+        [50, 95, 99, 100].map(|percent| {
+            let rank = (self.times.len() as u128 * percent).div_ceil(100);
+            rank.checked_sub(1)
+                .and_then(|i| self.times.get(i as usize))
+                .map(|duration| duration.as_secs_f64() * 1000.0)
+        })
+    }
+}
+
 /// A category of draws `--perf-skip` leaves out.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Skip {

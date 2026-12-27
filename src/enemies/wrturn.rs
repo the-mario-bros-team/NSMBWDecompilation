@@ -325,32 +325,42 @@ pub unsafe fn wrturn_set_masked_players_ami_roll_pos_80b281c0(this: usize) {
     while i < 4 {
         if crate::game::layouts::DaEnWrturn::at(this).player_mask_at_u8(i) != 0 {
             if variant == 1 {
-                let mut source = GuestLocal::new([
-                    WrturnSlot::at(slot as usize).unk_744().to_bits(),
-                    WrturnSlot::at(slot as usize).unk_754(),
-                    WrturnSlot::at(slot as usize).unk_764(),
-                ]);
-                let mut projected = GuestLocal::new([0u32; 3]);
+                let mut source = GuestLocal::at_frame(
+                    0x14,
+                    [
+                        WrturnSlot::at(slot as usize).unk_744().to_bits(),
+                        WrturnSlot::at(slot as usize).unk_754(),
+                        WrturnSlot::at(slot as usize).unk_764(),
+                    ],
+                );
+                let projected = GuestLocal::at_frame_unwritten(8, [0u32; 3]);
                 let _ = call3(
                     W137_FN_800BC070,
                     wrturn.rotator_addr(),
                     source.as_mut_ptr() as u32,
                     projected.as_mut_ptr() as u32,
                 );
-                let mut out = GuestLocal::new([
-                    (f32::from_bits(projected[0]) + wrturn.base_x()).to_bits(),
-                    (f32::from_bits(projected[1]) + wrturn.base_y()).to_bits(),
-                    (f32::from_bits(projected[2]) + wrturn.base_z()).to_bits(),
-                ]);
+                let mut out = GuestLocal::at_frame(
+                    8,
+                    [
+                        (f32::from_bits(projected[0]) + wrturn.base_x()).to_bits(),
+                        (f32::from_bits(projected[1]) + wrturn.base_y()).to_bits(),
+                        (f32::from_bits(projected[2]) + wrturn.base_z()).to_bits(),
+                    ],
+                );
                 let player = call1(DA_PY_MNG_GET_PLAYER, i as u32);
                 let angle = (body.angle().y() as u16) as i16 as i32 as u32;
                 // observed: 0x80B27DC0's f1 result is still in f1 for the next call.
-                let spin = crate::platform::guest_fn!(rel(W137_FN_80B27DC0), fn(f32, u32, u32) -> f32)(
-                    WrturnSlot::at(slot as usize).unk_744(),
-                    this as u32,
-                    angle,
+                let spin = crate::platform::guest_fn!(
+                    rel(W137_FN_80B27DC0),
+                    fn(f32, u32, u32) -> f32
+                )(
+                    WrturnSlot::at(slot as usize).unk_744(), this as u32, angle
                 );
-                let _ = crate::platform::guest_fn!(D_AC_PY_SET_AMI_ROLL_POS, fn(u32, u32, u32, f32) -> u32)(
+                let _ = crate::platform::guest_fn!(
+                    D_AC_PY_SET_AMI_ROLL_POS,
+                    fn(u32, u32, u32, f32) -> u32
+                )(
                     player,
                     (wrturn.raw_angle() as u16) as i16 as i32 as u32,
                     out.as_mut_ptr() as u32,
@@ -360,12 +370,16 @@ pub unsafe fn wrturn_set_masked_players_ami_roll_pos_80b281c0(this: usize) {
                 let player = call1(DA_PY_MNG_GET_PLAYER, i as u32);
                 let angle = (body.angle().y() as u16) as i16 as i32 as u32;
                 // observed: 0x80B27DC0's f1 result is still in f1 for the next call.
-                let spin = crate::platform::guest_fn!(rel(W137_FN_80B27DC0), fn(f32, u32, u32) -> f32)(
-                    WrturnSlot::at(slot as usize).unk_744(),
-                    this as u32,
-                    angle,
+                let spin = crate::platform::guest_fn!(
+                    rel(W137_FN_80B27DC0),
+                    fn(f32, u32, u32) -> f32
+                )(
+                    WrturnSlot::at(slot as usize).unk_744(), this as u32, angle
                 );
-                let _ = crate::platform::guest_fn!(D_AC_PY_SET_AMI_ROLL_POS_80133860, fn(u32, u32, f32) -> u32)(
+                let _ = crate::platform::guest_fn!(
+                    D_AC_PY_SET_AMI_ROLL_POS_80133860,
+                    fn(u32, u32, f32) -> u32
+                )(
                     player,
                     (wrturn.raw_angle() as u16) as i16 as i32 as u32,
                     spin,
@@ -488,7 +502,7 @@ pub unsafe fn da_en_wrturn_execute_state_move(this: usize) {
     }
 
     let mut level: u32 = 0;
-    if variant == 1 {
+    if wrturn.variant() == 1 {
         let total = (call1(
             ABS,
             (wrturn.raw_angle() as u16) as i16 as i32 as u32,
@@ -529,10 +543,17 @@ pub unsafe fn da_en_wrturn_execute_state_move(this: usize) {
         }
     }
 
-    platform::in_frame(rel(0x80B2_81C0u32), || wrturn_set_masked_players_ami_roll_pos_80b281c0(this));
-    platform::in_frame(rel(0x80B2_8080u32), || wrturn_reposition_child_slots_until_empty_80b28080(this, (wrturn.raw_angle() as u16) as i16 as i32));
+    platform::in_frame(rel(0x80B2_81C0u32), || {
+        wrturn_set_masked_players_ami_roll_pos_80b281c0(this)
+    });
+    platform::in_frame(rel(0x80B2_8080u32), || {
+        wrturn_reposition_child_slots_until_empty_80b28080(
+            this,
+            (wrturn.raw_angle() as u16) as i16 as i32,
+        )
+    });
 
-    let finished = if variant == 1 {
+    let finished = if wrturn.variant() == 1 {
         (call1(
             ABS,
             (wrturn.raw_angle() as u16) as i16 as i32 as u32,
@@ -560,7 +581,7 @@ pub unsafe fn da_en_wrturn_execute_state_move(this: usize) {
             ABS,
             (body.angle().y() as u16) as i16 as i32 as u32,
         );
-        if heading_abs < 0x4000 {
+        if (heading_abs as i32) < 0x4000 {
             body.angle().set_y(0);
         } else {
             body.angle().set_y((0x8000 as u16) as i16);

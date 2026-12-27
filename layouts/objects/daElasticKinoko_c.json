@@ -13,7 +13,8 @@
       "offset": 1188,
       "size": 4,
       "type": "u32",
-      "name": "unk_4a4"
+      "name": "unk_4a4",
+      "note": "partner_actor_handle. Partner adoption stores the handle and the upper movement initializer uses it for the actor lookup. See src/objects/lifts/elastic_kinoko.rs#adopt_kinoko_partner_80677f10 and src/objects/lifts/elastic_kinoko.rs#initialize_state_parent_move_upper."
     },
     {
       "offset": 1196,
@@ -43,7 +44,8 @@
       "offset": 1212,
       "size": 4,
       "type": "f32",
-      "name": "unk_4bc"
+      "name": "unk_4bc",
+      "note": "span_travel_per_frame. Movement setup divides the span by the frame count and the upper movement state reads the resulting step. See src/objects/lifts/elastic_kinoko.rs#initialize_state_move_under and src/objects/lifts/elastic_kinoko.rs#execute_state_move_upper."
     },
     {
       "offset": 1216,
@@ -61,7 +63,8 @@
       "offset": 1224,
       "size": 4,
       "type": "f32",
-      "name": "unk_4c8"
+      "name": "unk_4c8",
+      "note": "previous_node_scale. The rescaling routine reads the stored value as the previous scale and replaces it with the newly computed scale. See src/objects/lifts/elastic_kinoko.rs#rescale_kinoko_nodes_80678300."
     },
     {
       "offset": 1244,
@@ -91,7 +94,8 @@
       "offset": 1328,
       "size": 1,
       "type": "u8",
-      "name": "unk_530"
+      "name": "unk_530",
+      "note": "layout_part_count. The model loader stores the number of parts and pane layout stops when its index reaches that count. See src/objects/lifts/elastic_kinoko.rs#load_kinoko_slide_models_80677dd0 and src/objects/lifts/elastic_kinoko.rs#layout_kinoko_panes_806787c0."
     }
   ]
 }

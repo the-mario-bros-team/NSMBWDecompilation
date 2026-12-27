@@ -255,8 +255,7 @@ pub unsafe fn sc_world9_de_mo_init_light(this: usize) {
     abi_call2!(crate::platform::rel(0x807B_0780), this, 1);
 }
 
-/// A-type destructor: releases `this` through `0x802B9280` when both
-/// `this` and `count` are non-zero, then returns `this`.
+/// Releases a non-null `this` through `0x802B9280` for a positive signed count.
 ///
 /// # Original
 /// - Ghidra: `FUN_807afb30` at `0x807AFB30` (64 bytes)
@@ -265,13 +264,13 @@ pub unsafe fn sc_world9_de_mo_init_light(this: usize) {
 ///
 /// # Arguments
 /// * `this` - candidate object pointer.
-/// * `count` - release count; the call is skipped when it is `0`.
+/// * `count` - signed release count passed in `r4`.
 ///
 /// # Returns
 /// `this`, unchanged.
 ///
 /// # Side effects
-/// Calls `0x802B9280(this, count)` when `this != 0 && count > 0`.
+/// Calls `0x802B9280(this, count)` when `this != 0 && (count as i32) > 0`.
 ///
 /// # Safety
 /// `this` must be null or a live allocation owned by the `0x802B9280`
@@ -282,7 +281,7 @@ pub unsafe fn sc_world9_de_mo_init_light(this: usize) {
 /// family: the two `cmpi` guards, the frame save/restore, the single
 /// `bl 0x802B9280` and the `mr r3,r31` return.
 pub unsafe fn free_object_when_flagged_807afb30(this: usize, count: u32) -> usize {
-    if this != 0 && count > 0 {
+    if this != 0 && (count as i32) > 0 {
         abi_call2!(0x802B_9280, this, count);
     }
     this

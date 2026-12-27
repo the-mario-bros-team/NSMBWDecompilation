@@ -224,96 +224,98 @@ pub unsafe fn read_mover_position_806f7ab0(actor: usize) {
 /// and every branch is literal; the mode-3 `0x4330` ladder is a signed
 /// short-to-float conversion.
 pub unsafe fn execute_state_move_806f7bb0(this: usize) {
-    let mode = crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).unk_56c();
+    let stick = DaMiniGameBalloonStick::at(this);
+    let mode = stick.unk_56c();
     if mode == 1 {
         let step = platform::read_f32(crate::platform::rel(0x807C_C300)); // 0.04
-        if crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).unk_579() == 0 {
-            crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).set_unk_580(step);
-            crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).set_unk_57c(crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).unk_57c() - step);
+        if stick.unk_579() == 0 {
+            stick.set_unk_580(step);
+            stick.set_unk_57c(stick.unk_57c() - step);
         } else {
-            let velocity = crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).unk_580() + platform::read_f32(crate::platform::rel(0x807C_C2FC));
-            crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).set_unk_580(velocity);
-            crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).set_unk_57c(crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).unk_57c() + velocity);
+            let velocity = stick.unk_580() + platform::read_f32(crate::platform::rel(0x807C_C2FC));
+            stick.set_unk_580(velocity);
+            stick.set_unk_57c(stick.unk_57c() + velocity);
         }
-        if crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).unk_57c() < platform::read_f32(crate::platform::rel(0x807C_C304))
-            || crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).unk_579() == 0
-        {
-            if crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).unk_57c() <= platform::read_f32(crate::platform::rel(0x807C_C2E0))
-                && crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).unk_579() == 0
-            {
-                crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).set_unk_57c(platform::read_f32(crate::platform::rel(0x807C_C2E0)));
-                crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).set_unk_580(platform::read_f32(crate::platform::rel(0x807C_C2E4)));
-                crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).set_unk_579(1);
-            }
-        } else {
-            crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).set_unk_57c(platform::read_f32(crate::platform::rel(0x807C_C304)));
-            crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).set_unk_580(platform::read_f32(crate::platform::rel(0x807C_C2E4)));
-            crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).set_unk_579(0);
+        let upper = platform::read_f32(crate::platform::rel(0x807C_C304));
+        let lower = platform::read_f32(crate::platform::rel(0x807C_C2E0));
+        if stick.unk_57c() >= upper && stick.unk_579() != 0 {
+            stick.set_unk_57c(upper);
+            stick.set_unk_580(platform::read_f32(crate::platform::rel(0x807C_C2E4)));
+            stick.set_unk_579(0);
+        } else if stick.unk_57c() <= lower && stick.unk_579() == 0 {
+            stick.set_unk_57c(lower);
+            stick.set_unk_580(platform::read_f32(crate::platform::rel(0x807C_C2E4)));
+            stick.set_unk_579(1);
         }
     } else if mode == 2 {
         let limit = platform::read_f32(crate::platform::rel(0x807C_C310)); // 25.6
         let fast = platform::read_f32(crate::platform::rel(0x807C_C308)); // 1.07
         let slow = platform::read_f32(crate::platform::rel(0x807C_C30C)); // 0.94
-        if crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).unk_578() == 0 {
-            let angle = (crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16) as i16;
-            let rate = crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).unk_584() * if angle < 0 { slow } else { fast };
-            crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).set_unk_584(rate);
-            crate::game::layouts::DBaseActor::at(this as usize).angle().set_z((angle.wrapping_sub(rate as i32 as i16) as u16) as i16);
+        if stick.unk_578() == 0 {
+            let angle = (DBaseActor::at(this).angle().z() as u16) as i16;
+            let rate = stick.unk_584() * if angle < 0 { slow } else { fast };
+            stick.set_unk_584(rate);
+            DBaseActor::at(this)
+                .angle()
+                .set_z((angle.wrapping_sub(rate as i32 as i16) as u16) as i16);
         } else {
-            let angle = (crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16) as i16;
-            let rate = crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).unk_584() * if angle < 1 { fast } else { slow };
-            crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).set_unk_584(rate);
-            crate::game::layouts::DBaseActor::at(this as usize).angle().set_z((angle.wrapping_add(rate as i32 as i16) as u16) as i16);
+            let angle = (DBaseActor::at(this).angle().z() as u16) as i16;
+            let rate = stick.unk_584() * if angle < 1 { fast } else { slow };
+            stick.set_unk_584(rate);
+            DBaseActor::at(this)
+                .angle()
+                .set_z((angle.wrapping_add(rate as i32 as i16) as u16) as i16);
         }
-        if (crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16) as i16 >= 0x4000
-            && crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).unk_578() != 0
+        if (DBaseActor::at(this).angle().z() as u16) as i16 >= 0x4000 && stick.unk_578() != 0 {
+            DBaseActor::at(this).angle().set_z((0x4000) as i16);
+            stick.set_unk_584(limit);
+            stick.set_unk_578(0);
+        } else if ((DBaseActor::at(this).angle().z() as u16) as i16) < -0x3FFF
+            && stick.unk_578() == 0
         {
-            crate::game::layouts::DBaseActor::at(this as usize).angle().set_z((0x4000) as i16);
-            crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).set_unk_584(limit);
-            crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).set_unk_578(0);
-        } else if ((crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16) as i16) < -0x3FFF
-            && crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).unk_578() == 0
-        {
-            crate::game::layouts::DBaseActor::at(this as usize).angle().set_z((0xC000 as u16) as i16);
-            crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).set_unk_584(limit);
-            crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).set_unk_578(1);
+            DBaseActor::at(this).angle().set_z((0xC000 as u16) as i16);
+            stick.set_unk_584(limit);
+            stick.set_unk_578(1);
         }
     } else if mode == 3 {
         let damp = platform::read_f32(crate::platform::rel(0x807C_C318)); // 0.95
         let gain = platform::read_f32(crate::platform::rel(0x807C_C314)); // 1.06
         let cap = platform::read_f32(crate::platform::rel(0x807C_C2F8)); // 2000.0
-        if crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).unk_57a() == 0 {
-            let raw = crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).unk_588() * damp;
+        if stick.unk_57a() == 0 {
+            let raw = stick.unk_588() * damp;
             let step = raw as i32 as i16;
-            crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).set_unk_588(step as f32);
-            crate::game::layouts::DBaseActor::at(this as usize).angle().set_z((((crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16) as i16).wrapping_add(step) as u16) as i16);
+            stick.set_unk_588(step as f32);
+            DBaseActor::at(this).angle().set_z(
+                (((DBaseActor::at(this).angle().z() as u16) as i16).wrapping_add(step) as u16)
+                    as i16,
+            );
         } else {
-            let mut raw = crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).unk_588() * gain;
+            let mut raw = stick.unk_588() * gain;
             if cap <= raw {
                 raw = cap;
             }
-            crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).set_unk_588(raw);
+            stick.set_unk_588(raw);
             let step = raw as i32 as i16;
-            crate::game::layouts::DBaseActor::at(this as usize).angle().set_z((((crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16) as i16).wrapping_add(step) as u16) as i16);
+            DBaseActor::at(this).angle().set_z(
+                (((DBaseActor::at(this).angle().z() as u16) as i16).wrapping_add(step) as u16)
+                    as i16,
+            );
         }
         // observed: `(2^52+2^31 ladder) * 0x8042DCD8` is a signed short scaled
         // by the imported constant.
-        let angle = (crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16) as i16 as f32
+        let angle = (DBaseActor::at(this).angle().z() as u16) as i16 as f32
             * platform::read_f32(0x8042_DCD8);
-        let forward = crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).unk_57a() != 0;
-        if angle < platform::read_f32(crate::platform::rel(0x807C_C2E4))
-            || platform::read_f32(crate::platform::rel(0x807C_C31C)) <= angle
-            || !forward
+        let forward = stick.unk_57a() != 0;
+        let zero = platform::read_f32(crate::platform::rel(0x807C_C2E4));
+        if angle >= zero && angle < platform::read_f32(crate::platform::rel(0x807C_C31C)) && forward
         {
-            if angle < platform::read_f32(crate::platform::rel(0x807C_C2E4))
-                && platform::read_f32(crate::platform::rel(0x807C_C320)) <= angle
-                && !forward
-            {
-                crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).set_unk_588(platform::read_f32(crate::platform::rel(0x807C_C324)));
-                crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).set_unk_57a(1);
-            }
-        } else {
-            crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).set_unk_57a(0);
+            stick.set_unk_57a(0);
+        } else if angle < zero
+            && angle >= platform::read_f32(crate::platform::rel(0x807C_C320))
+            && !forward
+        {
+            stick.set_unk_588(platform::read_f32(crate::platform::rel(0x807C_C324)));
+            stick.set_unk_57a(1);
         }
     }
 

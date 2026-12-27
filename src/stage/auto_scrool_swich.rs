@@ -358,8 +358,8 @@ pub unsafe fn auto_scrool_swich_reset_member(this: usize) -> u32 {
     1
 }
 
-/// A-type destructor: releases `this` through `0x802B9280` when both
-/// `this` and `count` are non-zero, then returns `this`.
+/// A-type destructor: releases `this` through `0x802B9280` when
+/// `this` is non-null and the signed count is positive, then returns `this`.
 ///
 /// # Original
 /// - Ghidra: `FUN_8064a210` at `0x8064A210` (64 bytes)
@@ -368,13 +368,13 @@ pub unsafe fn auto_scrool_swich_reset_member(this: usize) -> u32 {
 ///
 /// # Arguments
 /// * `this` - candidate object pointer.
-/// * `count` - release count; the call is skipped when it is `0`.
+/// * `count` - signed release count carried in r4.
 ///
 /// # Returns
 /// `this`, unchanged.
 ///
 /// # Side effects
-/// Calls `0x802B9280(this, count)` when `this != 0 && count > 0`.
+/// Calls `0x802B9280(this, count)` when `this != 0 && (count as i32) > 0`.
 ///
 /// # Safety
 /// `this` must be null or a live allocation owned by the `0x802B9280`
@@ -385,14 +385,14 @@ pub unsafe fn auto_scrool_swich_reset_member(this: usize) -> u32 {
 /// family: the two `cmpi` guards, the frame save/restore, the single
 /// `bl 0x802B9280` and the `mr r3,r31` return.
 pub unsafe fn auto_scrool_swich_destructor_a(this: usize, count: u32) -> usize {
-    if this != 0 && count > 0 {
+    if this != 0 && (count as i32) > 0 {
         abi_call2!(0x802B_9280, this, count);
     }
     this
 }
 
-/// A-type destructor: releases `this` through `0x802B9280` when both
-/// `this` and `count` are non-zero, then returns `this`.
+/// A-type destructor: releases `this` through `0x802B9280` when
+/// `this` is non-null and the signed count is positive, then returns `this`.
 ///
 /// # Original
 /// - Ghidra: `FUN_8064a250` at `0x8064A250` (64 bytes)
@@ -401,13 +401,13 @@ pub unsafe fn auto_scrool_swich_destructor_a(this: usize, count: u32) -> usize {
 ///
 /// # Arguments
 /// * `this` - candidate object pointer.
-/// * `count` - release count; the call is skipped when it is `0`.
+/// * `count` - signed release count carried in r4.
 ///
 /// # Returns
 /// `this`, unchanged.
 ///
 /// # Side effects
-/// Calls `0x802B9280(this, count)` when `this != 0 && count > 0`.
+/// Calls `0x802B9280(this, count)` when `this != 0 && (count as i32) > 0`.
 ///
 /// # Safety
 /// `this` must be null or a live allocation owned by the `0x802B9280`
@@ -418,7 +418,7 @@ pub unsafe fn auto_scrool_swich_destructor_a(this: usize, count: u32) -> usize {
 /// family: the two `cmpi` guards, the frame save/restore, the single
 /// `bl 0x802B9280` and the `mr r3,r31` return.
 pub unsafe fn auto_scrool_swich_destructor_a_2(this: usize, count: u32) -> usize {
-    if this != 0 && count > 0 {
+    if this != 0 && (count as i32) > 0 {
         abi_call2!(0x802B_9280, this, count);
     }
     this
@@ -680,7 +680,7 @@ pub unsafe fn auto_scrool_swich_reset_motion_state(this: usize) {
         };
         actor.set_facing(mapped);
         auto_scrool_swich.set_unk_76c(0);
-        auto_scrool_swich.set_unk_75a(crate::game::layouts::RecAutoScroolSwichResetMotionStateBlock::at(crate::platform::rel(0x807C_8568)).unk_0_u16(index));
+        auto_scrool_swich.set_unk_75a(crate::game::layouts::RecAutoScroolSwichResetMotionStateBlock::at(crate::platform::rel(0x807C_8568)).unk_0_u16(mapped as usize));
         auto_scrool_swich.set_unk_75c(0);
     }
 

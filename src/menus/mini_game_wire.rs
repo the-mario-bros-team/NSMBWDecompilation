@@ -1218,7 +1218,7 @@ pub unsafe fn mini_game_wire_finalize_state_exit_anime_end_wait(this: usize) {
 /// For each of the seven slots whose count word at `+0x358` is non-zero, the
 /// static row word at index `kernel(this, counter)` selects a live object from
 /// the `+0x248` pointer array. Two `f32` pairs of that object are copied into
-/// the pane at `+0x2CC + index * 4`, the pane's own Y term is zeroed, and the
+/// the pane at `+0x2CC + index * 4`, the pane's Z translation is zeroed, and the
 /// object's selector byte is published through the two holders at `+0x30C` and
 /// `+0x2E8`.
 ///
@@ -1272,6 +1272,8 @@ pub unsafe fn update_mini_game_player_panes_80620a00(this: usize) {
         let source = MiniGameWireRow4::at(this + slot as usize * 4).unk_248() as usize;
         let icon = MiniGameIcon::at(source);
         let pane = column_view.unk_2cc() as usize;
+        let scale_x = platform::read_f32(source + 0x84);
+        let scale_y = icon.unk_98();
 
         LytPane::at(pane as usize).translate().set_x(icon.unk_90());
         LytPane::at(pane as usize).translate().set_y(icon.unk_a0());
@@ -1281,8 +1283,8 @@ pub unsafe fn update_mini_game_player_panes_80620a00(this: usize) {
             icon.unk_b9(),
         );
 
-        LytPane::at(pane as usize).scale().set_x(icon.unk_90());
-        LytPane::at(pane as usize).scale().set_y(icon.unk_98());
+        LytPane::at(pane as usize).scale().set_x(scale_x);
+        LytPane::at(pane as usize).scale().set_y(scale_y);
         platform::write_u8(
             column_view.unk_2e8() as usize + 0xB8,
             icon.unk_b9(),

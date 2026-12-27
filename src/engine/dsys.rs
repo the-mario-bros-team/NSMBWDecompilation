@@ -6797,12 +6797,15 @@ pub unsafe fn d_screen_get_screen_size_800e2580() -> u64 {
     let display_view = ScreenInfo::at(display);
     let fb_width = display_view.width() as f32;
     let fraction = fb_width / read_f32(G_5628);
-    let phase = (read_f32(G_5624) * fraction) as i32 as f32;
+    // observed: every float-to-int step is `fctiwz`, which gives `i32::MIN`
+    // for NaN where `as i32` would give 0.
+    let phase = crate::rel_fill::fctiwz(read_f32(G_5624) * fraction) as i32 as f32;
 
-    let first_base = read_f32(G_5620) as i32;
+    let first_base = crate::rel_fill::fctiwz(read_f32(G_5620)) as i32;
     let first = (first_base as f32)
         + (platform::read_u32(TBL_802F2FB8 + ((first_base & 3) as usize) * 4) as i32 as f32);
-    let corrected = (phase - ((phase as i32 & 1) as f32)) as i32;
+    let parity = crate::rel_fill::fctiwz(phase) as i32 & 1;
+    let corrected = crate::rel_fill::fctiwz(phase - parity as f32) as i32;
     let second = (corrected as f32)
         + (platform::read_u32(TBL_802F2FB8 + ((corrected & 3) as usize) * 4) as i32 as f32);
 
@@ -6888,7 +6891,8 @@ pub unsafe fn d_screen_get_screen_pos_y() -> f32 {
         let fraction =
             ((metric - read_f64(F_BIAS_63E8)) as f32) / read_f32(G_5628);
         let base = read_f32(G_561C);
-        let value = (read_f32(F_CONST_63D0) * (base - base * fraction)) as i32;
+        let value =
+            crate::rel_fill::fctiwz(read_f32(F_CONST_63D0) * (base - base * fraction)) as i32;
         return value as f32 + ((value & 1) as f32);
     }
     read_f32(F_CONST_63D4)
@@ -18975,18 +18979,18 @@ pub unsafe fn d_csv_data_read_open_point_name(param_1: u32, param_2: u32, param_
         loop {
             let cell = obj + row; // r10
             let mut col: usize = 0; // r12
-            // observed: `mtspr CTR,2` / `bdnz` - exactly two passes.
+            // observed: `mtspr CTR,2` / `bdnz` - exactly two passes, two bytes each.
             for _ in 0..2 {
-                let record = obj + obj_view.unk_c() as usize * CSV_RECORD_SIZE_D as usize;
-                for half in 0..2usize {
+                let record_off = obj_view.unk_c() as usize * CSV_RECORD_SIZE_D as usize;
+                for _ in 0..2 {
                     pos = platform::read_u32(cursor) as usize;
                     let ch = RecDCsvDataReadOpenPointNameText::at(text).unk_0_by_1(pos);
                     if ch != b',' {
-                        platform::write_u8(record + cell + col + half + byte_offset, ch);
+                        platform::write_u8(record_off + cell + col + byte_offset, ch);
                         platform::write_u32(cursor, (pos + 1) as u32);
                     }
+                    col += 1;
                 }
-                col += 1;
             }
             // `0x800F49AC`: skip one separator byte, then require `"`.
             pos = platform::read_u32(cursor) as usize;
@@ -19004,16 +19008,16 @@ pub unsafe fn d_csv_data_read_open_point_name(param_1: u32, param_2: u32, param_
             let cell = obj + row; // r4
             let mut col: usize = 0; // r6
             for _ in 0..2 {
-                let record = obj + obj_view.unk_c() as usize * CSV_RECORD_SIZE_D as usize;
-                for half in 0..2usize {
+                let record_off = obj_view.unk_c() as usize * CSV_RECORD_SIZE_D as usize;
+                for _ in 0..2 {
                     pos = platform::read_u32(cursor) as usize;
                     let ch = RecDCsvDataReadOpenPointNameText::at(text).unk_0_by_1(pos);
                     if ch != b',' {
-                        platform::write_u8(record + cell + col + half + byte_offset, ch);
+                        platform::write_u8(record_off + cell + col + byte_offset, ch);
                         platform::write_u32(cursor, (pos + 1) as u32);
                     }
+                    col += 1;
                 }
-                col += 1;
             }
             row += 5;
             count += 1;
@@ -32474,7 +32478,7 @@ const W272_G_COURSE_8042A040: usize = SDA_BASE - 0x5640;
 ///
 /// `0x800E0380(*(r13-0x5640), -1)` returns the record for the current slot
 /// (the already-translated [`crate::engine::display::save_image_record_a`]),
-/// and the body returns `(record[+2] & 0x10) != 0`. Both existing call sites in
+/// and the body returns `(record[+2] & 0x20) != 0`. Both existing call sites in
 /// `src/game/bases.rs` use it as a zero-argument gate, which matches this body:
 /// neither argument comes from the caller.
 ///
@@ -32492,7 +32496,8 @@ const W272_G_COURSE_8042A040: usize = SDA_BASE - 0x5640;
 /// None.
 ///
 /// # Returns
-/// `1` when bit `0x10` of the record's `+2` byte is set, else `0`.
+/// `1` when bit `0x20` of the record's `+2` byte is set, else `0`
+/// (`rlwinm r3,r0,27,31,31` keeps bit 5).
 ///
 /// # Side effects
 /// Reads the SDA image word and one record byte.
@@ -32507,7 +32512,7 @@ pub unsafe fn check_save_image_flag_800fd2e0() -> u32 {
     let image = platform::read_u32(W272_G_COURSE_8042A040);
     let record = crate::engine::display::save_image_record_a(image as usize, -1);
     let record_view = SaveImageRecord::at(record);
-    ((record_view.unk_2() & 0x10) != 0) as u32
+    ((record_view.unk_2() & 0x20) != 0) as u32
 }
 
 /// Queries the display context and then runs the pause-menu update on `this`.
@@ -35718,7 +35723,7 @@ pub unsafe fn noop_800f78b0() {}
 // slot 59 - 0x800F9140
 // ---------------------------------------------------------------------------
 
-/// Reports whether the object's `+0x6C4` state word is below `4`, slot 59.
+/// Reports whether the object's `+0x6C4` state word is not `4`, slot 59.
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row and no export for 0x800F9140.
@@ -35727,19 +35732,18 @@ pub unsafe fn noop_800f78b0() {}
 /// - Table: slot 59 of the `0x8031BF68` vtable (last entry), word
 ///   `0x8031C05C`, offset `+0x0EC` from the array.
 /// - Observed: `808306C4 lwz r4,0x6C4(r3)`; `20640004 subfic r3,r4,4`;
-///   `3804FFFC addi r0,r4,-4`; `7C600378 or r3,r0,r0`;
+///   `3804FFFC addi r0,r4,-4`; `7C600378 or r0,r3,r0`;
 ///   `54030FFE rlwinm r3,r0,1,31,31`; `4E800020 bclr 20,0`.
-/// - Meaning: only the last pair matters. `r0 = state - 4`, and
-///   `rlwinm r3,r0,1,31,31` copies the sign bit of that difference into `r3`,
-///   i.e. `1` when the unsigned state is below `4`, else `0`. The `subfic` and
-///   the `or` are dead stores to `r3` that the rotate overwrites.
+/// - Meaning: `r0 = (4 - state) | (state - 4)`, and `rlwinm r3,r0,1,31,31`
+///   copies its sign bit into `r3`. One of the two terms is negative for every
+///   state but `4`, so this is `state != 4`.
 /// - Evidence: `work/wave275/a_dis_2.txt`.
 ///
 /// # Arguments
 /// - `this`: object whose `+0x6C4` state word is read.
 ///
 /// # Returns
-/// `1` when `state < 4` (unsigned), else `0`.
+/// `1` when `state != 4`, else `0`.
 ///
 /// # Side effects
 /// None.
@@ -35748,12 +35752,11 @@ pub unsafe fn noop_800f78b0() {}
 /// `this + 0x6C4` must be readable.
 ///
 /// # Confidence
-/// high - one load and one subtract/sign fold; the two dead instructions are
-/// recorded in place.
+/// high - one load and the literal `subfic`/`addi`/`or` sign fold.
 pub unsafe fn check_state_below_4_800f9140(this: usize) -> u32 {
     let d_wm_enemy = DWmEnemy::at(this);
     let state = d_wm_enemy.unk_6c4();
-    u32::from(state.wrapping_sub(4) & 0x8000_0000 != 0)
+    u32::from(state != 4)
 }
 
 // ===========================================================================

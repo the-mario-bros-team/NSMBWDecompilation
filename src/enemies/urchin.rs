@@ -372,7 +372,7 @@ pub unsafe fn da_en_unizoo_execute_state_ice_break_fall(this: usize) {
     }
 
     let frame = w146_call2_ret_f32(W146_FN_80166EE0, unz.tex_anm_addr(), 0);
-    if frame < ro_f32(F_66) || frame > ro_f32(F_70) {
+    if frame < ro_f32(F_66) || !(frame <= ro_f32(F_70)) {
         w141_vcall0(unz.tex_anm_addr(), 0x14);
     }
 
@@ -398,11 +398,9 @@ pub unsafe fn da_en_unizoo_execute_state_ice_break_fall(this: usize) {
             body.speed_target().set_x(ro_f32(F_0));
         } else {
             body.set_accel(ro_f32(F_0_1));
-            // unknown: `0x80070760` is documented as returning 0..4; a value
-            // outside that range leaves these two words undefined in the
-            // original frame, so the port starts them at zero.
+            // Outside 1..=4, r29 still holds the table base and f31 is live-in.
             let mut speed = 0.0f32;
-            let mut step = 0u16;
+            let mut step = rel(TABLE_80B32230) as u16;
             if band == 1 {
                 speed = ro_f32(F_0_39);
                 step = 0x120;

@@ -13,6 +13,7 @@ mod native_memcpy;
 #[cfg(test)]
 mod synthetic_actor_gate;
 pub mod display;
+mod gx_e1;
 pub mod gx_light_init;
 pub mod gx_matrix;
 mod gx_preloaded_tail;
@@ -3092,9 +3093,7 @@ impl System {
                 // thread never comes back (suspended, or idle in a
                 // --no-audio run) otherwise wedges every later check
                 // behind this one pending call.
-                let pending = self.native_pending.take().unwrap();
-                self.native_inconclusive += 1;
-                self.body_stats(pending.addr)[3] += 1;
+                self.discard_lockstep();
             }
             let Some(body) = self.native_body(pc) else { return false };
             if self.message_thread_operation(body).is_some()
@@ -4760,7 +4759,25 @@ impl System {
     /// Advances the hardware to the CPU clock and delivers a pending
     /// external or decrementer interrupt.
     fn end_slice(&mut self) {
+        if let Some(pending) = self.native_pending.as_mut() {
+            // A hardware poll can write RAM without taking an interrupt, for
+            // example when it publishes a queued GX FIFO burst. Check an
+            // already-returned call before those writes reach live RAM.
+            pending.switched |= self.mem.read_u32(CURRENT_THREAD).unwrap_or(0) != pending.thread;
+            if self.cpu.pc == pending.return_to && self.cpu.gpr[1] == pending.sp {
+                self.finish_lockstep();
+            } else {
+                self.discard_lockstep();
+            }
+        }
         self.slices.borrow_mut().end_slice(&mut self.cpu, &mut self.mem);
+    }
+
+    fn discard_lockstep(&mut self) {
+        if let Some(pending) = self.native_pending.take() {
+            self.native_inconclusive += 1;
+            self.body_stats(pending.addr)[3] += 1;
+        }
     }
 
     pub fn interrupts(&self) -> u64 {
@@ -5129,8 +5146,8 @@ impl System {
         if let Some(validator) = &mut self.memcpy_validator {
             validator.cancel_at_slice_boundary();
         }
-        let mut s = self.slices.borrow_mut();
-        s.end_slice(&mut self.cpu, &mut self.mem);
+        self.end_slice();
+        let s = self.slices.borrow();
         *end = s.end;
         s.stop
     }

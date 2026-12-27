@@ -6,6 +6,20 @@ pub enum MultiplayerMode {
     CoinBattle,
     FreeForAll,
 }
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Standing {
+    pub player: u8,
+    pub coins: u16,
+    pub score: u32,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct MatchResult {
+    pub mode: MultiplayerMode,
+    pub standings: Vec<Standing>,
+    pub winners: Vec<u8>,
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub struct MultiPlayer {
     pub id: u8,
@@ -31,6 +45,41 @@ pub struct Multiplayer {
     pub camera: CameraFrame,
 }
 impl Multiplayer {
+    pub fn is_competitive(&self) -> bool {
+        self.mode != MultiplayerMode::StoryCoop
+    }
+
+    pub fn result(&self) -> Option<MatchResult> {
+        if !self.is_competitive() {
+            return None;
+        }
+        let rank = |p: &Standing| match self.mode {
+            MultiplayerMode::CoinBattle => u32::from(p.coins),
+            _ => p.score,
+        };
+        let mut standings: Vec<_> = self
+            .players
+            .iter()
+            .map(|p| Standing {
+                player: p.id,
+                coins: p.coins,
+                score: p.score,
+            })
+            .collect();
+        standings.sort_unstable_by_key(|p| (std::cmp::Reverse(rank(p)), p.player));
+        let best = standings.first().map(rank);
+        let winners = standings
+            .iter()
+            .take_while(|p| Some(rank(p)) == best)
+            .map(|p| p.player)
+            .collect();
+        Some(MatchResult {
+            mode: self.mode,
+            standings,
+            winners,
+        })
+    }
+
     pub fn new(
         mode: MultiplayerMode,
         count: u8,
