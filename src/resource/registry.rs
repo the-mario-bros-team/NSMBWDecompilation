@@ -4670,7 +4670,9 @@ pub unsafe fn mount_stream_switch(outgoing: u32, incoming: u32) {
 ///
 /// # Arguments
 /// - `this`: stream object.
-/// - `ring_count`: number of messages the queue can hold.
+/// - `ring_count`: number of messages the queue can hold (`r4`).
+/// - `heap`: heap for the ring (`r5`, `EGG::Heap*`); the body leaves `r5`
+///   untouched for `bl 0x802B8CC0`.
 ///
 /// # Side effects
 /// Allocates `ring_count * 4` bytes, initialises `OSMessageQueue` at `+0x0C`
@@ -4678,14 +4680,12 @@ pub unsafe fn mount_stream_switch(outgoing: u32, incoming: u32) {
 ///
 /// # Safety
 /// `this` must be writable and not yet in the list; `ring_count` must be
-/// non-zero.
+/// non-zero; `heap` is a heap or `0`.
 ///
 /// # Confidence
 /// high - allocation size, queue init and list append are explicit.
-pub unsafe fn mount_stream_init_queue(this: usize, ring_count: u32) {
-    // The original allocates from its incoming `r5`, which this two-argument
-    // entry point does not receive; `0` selects the current heap.
-    stream_init_queue(this, ring_count, 0);
+pub unsafe fn mount_stream_init_queue(this: usize, ring_count: u32, heap: u32) {
+    stream_init_queue(this, ring_count, heap);
 }
 
 /// [`mount_stream_init_queue`] with the heap the original takes in `r5`.

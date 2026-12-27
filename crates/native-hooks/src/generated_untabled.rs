@@ -13977,8 +13977,7 @@ unsafe fn n_80067ba0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80040_80080::call_child_method_0c_80067ba0(gprs[3] as u32);
-        0
+        nsmbw::subsystems::r80040_80080::call_child_method_0c_80067ba0(gprs[3] as u32)
     })
 }
 
@@ -30518,7 +30517,7 @@ unsafe fn n_8015d0f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::sc_boot_execute_state_controller_information_sound_wait(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::subsystems::r80140_80180::sc_boot_execute_state_controller_information_sound_wait(gprs[3] as usize, gprs[5] as u32);
         0
     })
 }
@@ -30581,7 +30580,7 @@ unsafe fn n_8015d750(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::sc_boot_execute_state_new_save_file_disp(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::subsystems::r80140_80180::sc_boot_execute_state_new_save_file_disp(gprs[3] as usize, gprs[5] as u32);
         0
     })
 }
@@ -196713,7 +196712,7 @@ pub const BODIES: &[(u32, NativeBody, Kind)] = &[
     (0x8006_56C0, n_800656c0, Kind::Void),
     (0x8006_C1C0, n_8006c1c0, Kind::Void),
     (0x8007_E520, n_8007e520, Kind::Void),
-    (0x8006_7BA0, n_80067ba0, Kind::Void),
+    (0x8006_7BA0, n_80067ba0, Kind::Word),
     (0x8007_7E30, n_80077e30, Kind::Word),
     (0x8008_25E0, n_800825e0, Kind::Void),
     (0x8008_2660, n_80082660, Kind::Void),

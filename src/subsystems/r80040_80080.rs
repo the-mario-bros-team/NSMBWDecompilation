@@ -4193,36 +4193,56 @@ pub unsafe fn sync_bg_obj_actors_8007e520(this: u32) {
 // its own `bclr 20,0`/tail terminator. No data word points at these starts.
 // ---------------------------------------------------------------------------
 
-/// Tail-dispatches virtual slot `+0x0C` on the `+0x30` sub-object.
+/// Walks the `+0x30` chain to the first node whose child answers its slot
+/// `+0x0C` probe, and returns the word at `+0x08` of that node (the twin of
+/// [`get_base_state_number_80041920`], with `0x80067C80` as the tail walker).
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row for `0x80067BA0`.
-/// - Address: `0x80067BA0`, extent `0x28` bytes (end `0x80067BC8`), ending at
-///   the `bcctr 20,0` at `0x80067BC4` (a tail call). The word before the entry
-///   is `bclr 20,0` at `0x80067B98` and `0x80067B9C` is zero.
+/// - Address: `0x80067BA0`, extent `0xDC` bytes (end `0x80067C7C`), ending at
+///   the `bclr 20,0` at `0x80067C78`. The word before the entry is
+///   `bclr 20,0` at `0x80067B98` and `0x80067B9C` is zero.
 /// - Table: none - the `pointers` column is `0` in
 ///   `work/phase15/deferred/d01.tsv`.
-/// - Observed: `stwu r1,-0x10`; `mflr r0`; `stw r0,0x14(r1)`;
-///   `stw r31,0xC(r1)`; `r31 = this`; `r3 = [this+0x30]`; `r12 = [r3]`;
-///   `r12 = [r12+0xC]`; `mtspr ctr`; `bcctr` with the child in `r3`.
+/// - Observed (`main.dol`): five repetitions of `lwz r3,0x30(r31)` /
+///   `lwz r12,0(r3)` / `lwz r12,0xC(r12)` / `bctrl` (`4E800421`, a call, not
+///   a tail dispatch); each non-zero result branches to `0x80067C60` with the
+///   parent in `r31`, each zero result advances `r31`; after the fifth zero
+///   `lwz r3,0x30(r31)` / `bl 0x80067C80` / `mr r31,r3`; at `0x80067C60`
+///   `mr r3,r31` / `bl 0x8015F930`, and the epilogue leaves its `r3`.
 ///
 /// # Arguments
-/// * `this` - owner of the `+0x30` sub-object.
+/// * `this` - head of the chain (`r3`); each node links its next node at
+///   `+0x30` and has a vtable at `+0`.
 ///
 /// # Returns
-/// Nothing; the virtual method's result is returned straight to this function's
-/// caller by the tail dispatch.
+/// `0x8015F930`'s result (`lwz r3,0x8(r3)`) for the node found.
+///
+/// # Side effects
+/// Up to five virtual calls through slot `+0x0C`, one `0x80067C80` call and
+/// one `0x8015F930` call.
+///
+/// # Safety
+/// Every node reached must be live and every `+0x30` child must expose a
+/// readable vtable with a callable `+0x0C` slot.
 ///
 /// # Confidence
-/// medium - the two loads, the slot and the child object are literal; the
-/// callee signature is taken as `(this)` because the same slot is called that
-/// way by `0x8009A9C0`.
-pub unsafe fn call_child_method_0c_80067ba0(this: u32) {
-    let obj80041920 = Obj80041920::at(this as usize);
-    let object = obj80041920.child();
-    let vtable = platform::read_u32(object as usize);
-    let method = platform::read_u32(vtable as usize + crate::game::vslot::S_STATE_ID_IS_NULL);
-    platform::call1(method as usize, object);
+/// high - the depth of five, the `+0x30` link, the slot and both callees are
+/// literal in the listing.
+pub unsafe fn call_child_method_0c_80067ba0(this: u32) -> u32 {
+    let mut node = this as usize;
+    let mut probe = 0;
+    while probe < 5 {
+        let child = Obj80041920::at(node).child() as usize;
+        if crate::game::bases::vmethod0(child, vslot::S_STATE_ID_IS_NULL) != 0 {
+            return platform::call1(0x8015_F930, node as u32);
+        }
+        node = child;
+        probe += 1;
+    }
+    let child = Obj80041920::at(node).child() as usize;
+    let tail = platform::call1(0x8006_7C80, child as u32) as usize;
+    platform::call1(0x8015_F930, tail as u32)
 }
 
 /// Deleting destructor that releases the embedded child at `this + 8` first.

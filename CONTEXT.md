@@ -386,6 +386,20 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+- **2026-12-26, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 3:** checked the 14 handed-off
+  addresses from thread `#b432bdf9` against `main.dol`. Fixed seven. `0x80183A80` now forwards the full `r5`
+  (`u32`) to slot `+0x38` and truncates only for `stb +0xCD`. The adapters of `0x8015D0F0` and `0x8015D750` now
+  pass `gprs[5]`, not `gprs[4]`. `0x802B8600` is now the five-register parser `(counter r3, remaining r4, src r5,
+  len r6, limit r7)`, and `lz_stream_decode` and the adapter were updated to match. `0x80067BA0` was a one-probe
+  tail-call stub, but `4E800421` is `bctrl`: it is now the five-probe `+0x30` walk, then `0x80067C80`, then
+  `0x8015F930`, returning `Kind::Word` (twin of `0x80041920`). `0x802BA800` now passes the heap in `r5` to
+  `0x802B8CC0`. `0x8022B150` now forwards `r4`/`r5` to `0x80229E20`; it used to pass `(0, 0)`. Already correct
+  in `1601335e`: `0x8001CE60`, `0x80196EB0`, `0x8019BA00`, and the four `lane_p67_refresh_pair` callers
+  (`0x8026AC20`, `0x8026B750`, `0x8026C440`, `0x8026D200`), whose offsets and callees match. **Not built or
+  gated** (no `cargo` on TRI-BEAST): checked only with `rustfmt --check` on the changed functions and
+  `git diff --check`. DenPC needs to run `cargo check` and the rev-1 gate. The name
+  `call_child_method_0c_80067ba0` is now misleading but was kept, to avoid churn in the rename ledger.
+
 - **2026-12-26, Claude (TRI-BEAST, WitherBlitz), `claude-adapters`:** fixed the 24 handed-off signatures and
   adapters, each read in `main.dol` or the `rel-call0` ELFs (`fc7fdb13`, `27c8925a`). Floats: the
   `0x801680E0` setRate forwarders (`0x8078CDB0`, `0x80791070`, `0x80792A00`, `0x807939C0`, `0x807A1000`,

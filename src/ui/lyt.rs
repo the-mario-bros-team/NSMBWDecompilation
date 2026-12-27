@@ -16944,24 +16944,21 @@ pub unsafe fn read_pane_alpha_key_80183a50(pane: usize, key: u32) -> u32 {
 /// # Arguments
 /// * `pane` - receiver.
 /// * `key` - vtable key; `0x10` selects the local alpha byte.
-/// * `value` - byte stored for key `0x10`, forwarded otherwise.
+/// * `value` - full `r5`: its low byte is stored for key `0x10`; any other
+///   key forwards all 32 bits to slot `+0x38` (the tail `bcctr` leaves `r5`
+///   untouched).
 ///
 /// # Safety
 /// `pane` must carry a valid vtable for any other key.
 ///
 /// # Confidence
 /// high - branch and tail dispatch are both explicit.
-pub unsafe fn write_pane_alpha_key_80183a80(pane: usize, key: u32, value: u8) {
+pub unsafe fn write_pane_alpha_key_80183a80(pane: usize, key: u32, value: u32) {
     let pane_view = HbmLytPane::at(pane);
     if key == 0x10 {
-        pane_view.set_unk_cd(value);
+        pane_view.set_unk_cd(value as u8);
     } else {
-        platform::call3(
-            vtable_method(pane, 0, 0x38),
-            p32(pane),
-            key,
-            value as u32,
-        );
+        platform::call3(vtable_method(pane, 0, 0x38), p32(pane), key, value);
     }
 }
 

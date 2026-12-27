@@ -197262,7 +197262,7 @@ unsafe fn n_802b8600(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::resource::archive::lz_stream_parse_header(gprs[3] as usize, gprs[4] as usize, gprs[5] as u32) as u32
+        nsmbw::resource::archive::lz_stream_parse_header(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize, gprs[6] as u32, gprs[7] as i32) as u32
     })
 }
 
@@ -210343,7 +210343,7 @@ unsafe fn n_802ba800(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::resource::registry::mount_stream_init_queue(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::resource::registry::mount_stream_init_queue(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32);
         0
     })
 }
@@ -218053,7 +218053,7 @@ unsafe fn n_8022b150(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::runtime::bt::nw4r_ut_nand_file_stream_seek(gprs[3] as usize);
+        nsmbw::runtime::bt::nw4r_ut_nand_file_stream_seek(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32);
         0
     })
 }

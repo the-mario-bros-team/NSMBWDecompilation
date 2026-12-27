@@ -35816,7 +35816,7 @@ unsafe fn nx_80183a80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::lyt::write_pane_alpha_key_80183a80(gprs[3] as usize, gprs[4] as u32, gprs[5] as u8);
+        nsmbw::ui::lyt::write_pane_alpha_key_80183a80(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32);
         0
     })
 }
