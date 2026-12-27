@@ -1925,11 +1925,12 @@ pub unsafe fn ax_out_new_frame() -> i32 {
     write_u64(JAS_TIMING_B, platform::call_u64(FN_801B5F80));
     platform::call0(FN_801A08F0);
     write_u64(JAS_TIMING_C, platform::call_u64(FN_801B5F80));
-    write_u64(JAS_TIMING_D, platform::call_u64(FN_801B5F80));
-
+    let stamp = platform::call_u64(FN_801B5F80);
     let frame_cb = read_u32(SDA_JAS_FRAME_CB);
+    write_u64(JAS_TIMING_D, stamp);
     if frame_cb != 0 {
-        call0_u32(frame_cb as usize);
+        // The callback sees the time base still in r3:r4.
+        platform::call2(frame_cb as usize, (stamp >> 32) as u32, stamp as u32);
     }
     // observed: the C copies the same 64-bit word back to JAS_TIMING_D here;
     // that is a no-op and is not emitted.
@@ -2040,7 +2041,7 @@ pub unsafe fn ax_out_ai_callback() {
                 (JAS_MIX_BUFFER as u32).wrapping_add(index.wrapping_mul(0x180)),
                 0x180,
             ));
-            let next = index.wrapping_add(1) % 3;
+            let next = read_u32(SDA_JAS_DMA_INDEX_B).wrapping_add(1) % 3;
             if next != read_u32(SDA_JAS_DMA_INDEX) {
                 write_u32(SDA_JAS_DMA_INDEX_B, next);
             }
@@ -2076,10 +2077,10 @@ pub unsafe fn ax_out_ai_callback() {
 pub unsafe fn axdsp_resume_callback() {
     if read_u32(SDA_JAS_DMA_STATE) == 2 {
         write_u32(SDA_JAS_DMA_STATE, 0);
-        platform::in_frame(0x801A_1940, || ax_out_new_frame());
+        let elapsed = platform::in_frame(0x801A_1940, || ax_out_new_frame());
         let callback = read_u32(SDA_JAS_FRAME_END_CB);
         if callback != 0 {
-            call0_u32(callback as usize);
+            platform::call1(callback as usize, elapsed as u32);
         }
     } else {
         write_u32(SDA_JAS_DMA_STATE, 1);
@@ -16663,7 +16664,7 @@ unsafe fn call_f32_1(addr: usize, value: f32, first: u32) {
 /// Resets the shared cue object and applies a silent level with `argument`.
 ///
 /// The body is the left half of [`snd_audio_mgr_recover_reset`]: it resets the shared cue
-/// ([`snd_scene_mgr_exit_hbm_with_reset`] on the [`SDA_SOUND_SYSTEM`] object), resets that object's
+/// ([`snd_scene_mgr_exit_hbm_with_reset`] on the [`SDA_SOUND_OBJECT`] object), resets that object's
 /// `+0xF8` sub-object to `argument` (`0x802D4250`), then applies
 /// [`SDA2_SILENCE_52E4`] (`0.0f`) to a fresh timestamp (`0x80260860` ->
 /// `0x802610C0`) with the same `argument`.
@@ -16676,7 +16677,7 @@ unsafe fn call_f32_1(addr: usize, value: f32, first: u32) {
 /// - Reach: no `b`/`bl` in the main image and no data word names it. The only
 ///   reference is the `0x800695D0` hook, whose `4812B768 b 0x80194D40` at
 ///   `0x800695D8` moves the caller's `r3` into `r4` and loads `r3` from
-///   `r13 - 0x51F8` (the same [`SDA_SOUND_SYSTEM`] word). It is installed at
+///   `r13 - 0x51F8` (the [`SDA_SOUND_SYSTEM`] word). It is installed at
 ///   `+0x34` of the hook table documented in `game::player`.
 /// - Observed: `9421FFF0 stwu r1,-0x10(r1)`; `mflr r0`; `stw r0,0x14(r1)`;
 ///   `stw r31,0xC(r1)`; `mr r31,r4`; `stw r30,0x8(r1)`; `mr r30,r3`;
@@ -16705,7 +16706,7 @@ unsafe fn call_f32_1(addr: usize, value: f32, first: u32) {
 /// literal; the level-apply role of the tail is the one [`snd_audio_mgr_recover_reset`] and
 /// [`snd_scene_mgr_exit_hbm_with_reset`] already document.
 pub unsafe fn reset_sound_system_and_silence_80194d40(this: usize, argument: u32) {
-    platform::in_frame(0x8019_CE00, || snd_scene_mgr_exit_hbm_with_reset(read_u32(SDA_SOUND_SYSTEM)));
+    platform::in_frame(0x8019_CE00, || snd_scene_mgr_exit_hbm_with_reset(read_u32(SDA_SOUND_OBJECT)));
     platform::call2(FN_802D4250, (this + 0xF8) as u32, argument);
     let stamp = call0_u32(FN_80260860);
     call_f32_2(FN_802610C0, read_f32(SDA2_SILENCE_52E4), stamp, argument);

@@ -13225,27 +13225,23 @@ pub unsafe fn init_record_cursor_for_current_index_800d0010(this: u32, a: u32, b
 /// unknown.
 pub unsafe fn marshal_object_to_save_800e0c20(source: usize) -> u32 {
     let source_view = Obj800e0c20Source::at(source);
-    // observed: 0x3FE0-byte dynamic frame; the marshal fills its first 0x6A0
-    // bytes (the trailing 0x3940 bytes stay uninitialised in the original).
-    let buffer = crate::platform::GuestLocal::new([0u8; 0x3FE0]);
-    platform::call3(
-        0x8000_4364, // memcpy
-        buffer.as_mut_ptr() as u32,
-        (source + 0x20) as u32,
-        0x6A0,
-    );
-    // observed: `bl 0x800CFBB0` with `r3` still the incoming object; the callee
-    // ignores it and returns the save-image base `0x8035DCC0`.
     let image = platform::call1(0x800C_FBB0, source as u32) as usize;
+    let buffer = crate::platform::GuestLocal::at_frame_unwritten(0x20, [0u8; 0x3FA0]);
+    let dest = buffer.as_mut_ptr() as usize;
+    platform::call3(0x8000_4364, dest as u32, image as u32, 0x3FA0);
+    // Overlay the header, retaining the existing save slots and file index.
+    for offset in (0..0x6A0usize).step_by(4) {
+        platform::write_u32(dest + offset, platform::read_u32(source + 0x20 + offset));
+    }
     let image_view = Obj800e0c20Image::at(image);
     platform::write_u8(
-        buffer.as_mut_ptr() as usize + 6,
+        dest + 6,
         image_view.unk_6(),
     );
     let result = platform::call2(
         0x800C_F080,
         platform::read_u32(0x8042_9FB8),
-        buffer.as_mut_ptr() as u32,
+        dest as u32,
     );
     let byte = (result & 0xFF) as u8;
     source_view.set_unk_0(byte);
