@@ -23161,16 +23161,24 @@ pub unsafe fn d_pole_rope_calc(context: usize) {
     while index < count as u32 {
         // `sth` then `psq_l ..,1,3`: the halfword is widened unsigned.
         let angle = read_half(angle_base, index as usize * 2) as f32 * angle_scale;
-        let sine = w108_call_f64(W108_FN_80237BD0, angle as f64) as f32;
-        let cosine = w108_call_f64(W108_FN_80237C40, angle as f64) as f32;
+        let sine = w108_call_f64(W108_FN_80237BD0, angle as f64);
+        let cosine = w108_call_f64(W108_FN_80237C40, angle as f64);
         let radius = read_float(radius_base, index as usize * 4);
         let offset = index as usize * 8;
         let position_base = read_word(context, 0x28) as usize;
         let x = read_float(position_base, offset);
-        write_float(position_base, offset + 8, x + radius * sine);
+        write_float(
+            position_base,
+            offset + 8,
+            x + crate::platform::fmuls(radius as f64, sine),
+        );
         let position_base = read_word(context, 0x28) as usize;
         let y = read_float(position_base, offset + 4);
-        write_float(position_base, offset + 0x0C, y - radius * cosine);
+        write_float(
+            position_base,
+            offset + 0x0C,
+            y - crate::platform::fmuls(radius as f64, cosine),
+        );
         index += 1;
     }
 
