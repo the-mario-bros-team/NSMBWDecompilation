@@ -228,7 +228,7 @@ impl Layout {
                 Dst::Tex(t) => (5, t),
             };
             let scale = if matches!(s.dst, Dst::Pos | Dst::Nbt | Dst::Tex(_)) { s.scale } else { 1.0 };
-            *w = crate::pull::step_word(dst, u32::from(idx), u32::from(s.at), u32::from(s.desc), u32::from(s.array), u32::from(s.fmt), u32::from(s.count), scale);
+            *w = crate::pull::step_word((dst, u32::from(idx)), u32::from(s.at), u32::from(s.desc), u32::from(s.array), u32::from(s.fmt), u32::from(s.count), scale);
         }
         f
     }
@@ -277,8 +277,8 @@ impl Layout {
         if self.pnmtx {
             push(&mut p, Step { dst: Dst::Pnmtx, desc: 1, size: 1, ..Step::default() }, 1);
         }
-        for i in 0..8 {
-            if self.texmtx[i] {
+        for (i, &enabled) in self.texmtx.iter().enumerate() {
+            if enabled {
                 push(&mut p, Step { dst: Dst::Texmtx(i as u8), desc: 1, size: 1, ..Step::default() }, 1);
             }
         }
@@ -291,15 +291,13 @@ impl Layout {
         if nd != 0 {
             push(&mut p, num(Dst::Nbt, nd, 1, nn), index_size(nd, nn.size()));
         }
-        for c in 0..2 {
-            let (d, f) = self.color[c];
+        for (c, &(d, f)) in self.color.iter().enumerate() {
             if d != 0 {
                 let step = Step { dst: Dst::Color(c as u8), desc: d as u8, array: 2 + c as u8, size: color_size(f) as u8, fmt: f as u8, ..Step::default() };
                 push(&mut p, step, index_size(d, color_size(f)));
             }
         }
-        for t in 0..8 {
-            let (d, n) = self.tex[t];
+        for (t, &(d, n)) in self.tex.iter().enumerate() {
             if d != 0 {
                 push(&mut p, num(Dst::Tex(t as u8), d, 4 + t, n), index_size(d, n.size()));
             }
@@ -393,13 +391,13 @@ impl Layout {
         }
         // Bytes of attribute `array` under descriptor `d`: inline, or indexed
         // (borrowed, not copied: this runs for every attribute of every vertex).
-        let fetch = |d: u32, array: usize, size: usize, cur: &mut Cursor<'a>| -> &'a [u8] {
+        let fetch = |d: u32, array: usize, offset: usize, size: usize, cur: &mut Cursor<'a>| -> &'a [u8] {
             match d {
                 1 => cur.take(size),
                 2 | 3 => {
                     let ib = cur.take(if d == 2 { 1 } else { 2 });
                     let idx = ib.iter().fold(0u32, |a, &b| (a << 8) | u32::from(b));
-                    let off = (idx * cp.array_stride[array]) as usize;
+                    let off = (idx * cp.array_stride[array]) as usize + offset;
                     match arrays.bank[array] {
                         Some(bank) => bank.get(off..off + size),
                         None => mem.ram(cp.array_base[array].wrapping_add(off as u32), size),
@@ -411,38 +409,38 @@ impl Layout {
         };
         let (pd, pn) = self.pos;
         if pd != 0 {
-            let b = fetch(pd, 0, pn.size(), &mut cur);
+            let b = fetch(pd, 0, 0, pn.size(), &mut cur);
             comps(b, pn.fmt, pn.scale, &mut v.pos[..pn.count]);
         }
         let (nd, nn) = self.nrm;
         if nd != 0 {
             let mut three = [0u8; 36];
             let b: &[u8] = if self.nrm_index3 && nd >= 2 {
-                // Three indices, each selecting one vector from the same array.
+                // Each index selects an NBT record. Vector k starts k vectors into it.
                 let one = 3 * comp_size(nn.fmt);
                 for k in 0..3 {
-                    let part = fetch(nd, 1, one, &mut cur);
-                    let at = (k * one).min(three.len());
+                    let at = k * one;
+                    let part = fetch(nd, 1, at, one, &mut cur);
                     let n = part.len().min(three.len() - at);
                     three[at..at + n].copy_from_slice(&part[..n]);
                 }
                 &three[..(3 * one).min(three.len())]
             } else {
-                fetch(nd, 1, nn.size(), &mut cur)
+                fetch(nd, 1, 0, nn.size(), &mut cur)
             };
             comps(b, nn.fmt, nn.scale, &mut v.nbt.as_flattened_mut()[..nn.count]);
         }
         for c in 0..2 {
             let (d, f) = self.color[c];
             if d != 0 {
-                let b = fetch(d, 2 + c, color_size(f), &mut cur);
+                let b = fetch(d, 2 + c, 0, color_size(f), &mut cur);
                 v.color[c] = color(b, f);
             }
         }
         for t in 0..8 {
             let (d, n) = self.tex[t];
             if d != 0 {
-                let b = fetch(d, 4 + t, n.size(), &mut cur);
+                let b = fetch(d, 4 + t, 0, n.size(), &mut cur);
                 comps(b, n.fmt, n.scale, &mut v.tex[t][..n.count]);
             }
         }
@@ -574,6 +572,12 @@ fn color_u8(b: &[u8], fmt: u32) -> [u32; 4] {
     [r, gg, bb, a]
 }
 
+impl guest_mem::snap::Snapshot for Cp {
+    fn snap(&mut self, s: &mut guest_mem::snap::Snap) {
+        guest_mem::snap!(s; self.matidx_a, self.matidx_b, self.vcd_lo, self.vcd_hi, self.vat_a, self.vat_b, self.vat_c, self.array_base, self.array_stride);
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -668,12 +672,30 @@ mod tests {
     }
 
     #[test]
+    fn three_normal_indices_select_vector_within_each_record() {
+        let mut mem = Mem::new(Box::new(guest_mem::NullMmio));
+        // Three nine-byte NBT records with padding. Read N2, B0 and T1.
+        mem.write_u8(0x1020, 64).unwrap();
+        mem.write_u8(0x1004, 192).unwrap();
+        mem.write_u8(0x1018, 32).unwrap();
+        for (desc, data) in [(2, &[2, 0, 1][..]), (3, &[0, 2, 0, 0, 0, 1][..])] {
+            let mut cp = Cp { vcd_lo: desc << 11, ..Cp::default() };
+            cp.vat_a[0] = (1 << 31) | (1 << 10) | (1 << 9);
+            cp.array_base[1] = 0x1000;
+            cp.array_stride[1] = 16;
+            let layout = Layout::new(&cp, 0);
+            assert_eq!(layout.size, data.len());
+            let arrays = Arrays::new(&cp, &layout, &mem);
+            let v = layout.read(&cp, data, &arrays, &mem, 0, [0; 8]);
+            assert_eq!(v.nbt, [[1., 0., 0.], [0., -1., 0.], [0., 0., 0.5]]);
+        }
+    }
+
+    #[test]
     fn direct_and_indexed_attributes() {
         let mut mem = Mem::new(Box::new(guest_mem::NullMmio));
-        let mut cp = Cp::default();
         // Position direct s16 XYZ frac 4; colour0 index8 RGBA8888; tex0 direct f32 ST.
-        cp.vcd_lo = (1 << 9) | (2 << 13);
-        cp.vcd_hi = 1;
+        let mut cp = Cp { vcd_lo: (1 << 9) | (2 << 13), vcd_hi: 1, ..Cp::default() };
         cp.vat_a[2] = 1 | (3 << 1) | (4 << 4) | (5 << 14) | (1 << 21) | (4 << 22);
         cp.array_base[2] = 0x1000;
         cp.array_stride[2] = 4;
@@ -693,11 +715,5 @@ mod tests {
         assert_eq!(v.color[0], [0x11 as f32 / 255.0, 0x22 as f32 / 255.0, 0x33 as f32 / 255.0, 0x44 as f32 / 255.0]);
         assert_eq!(v.color[1], [1.0; 4]);
         assert_eq!(v.tex[0], [0.5, 2.0]);
-    }
-}
-
-impl guest_mem::snap::Snapshot for Cp {
-    fn snap(&mut self, s: &mut guest_mem::snap::Snap) {
-        guest_mem::snap!(s; self.matidx_a, self.matidx_b, self.vcd_lo, self.vcd_hi, self.vat_a, self.vat_b, self.vat_c, self.array_base, self.array_stride);
     }
 }
