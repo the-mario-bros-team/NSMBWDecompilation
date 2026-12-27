@@ -33902,17 +33902,28 @@ pub(crate) unsafe fn call_2f64_3u_C248(addr: usize, a: f64, b: f64, c: u32, d: u
 pub unsafe fn retire_actor_800a9720(this: usize, other: usize) {
     let motion = DEn::at(this).unk_6a4() as usize;
     if DEnTorideKokoopaCUnk6a4::at(motion).unk_3c() != 0 {
-        // observed: the value lives in `f1`; `m3d_anm_mat_clr_set_frame` only reads `r3`/`r4`.
-        crate::resource::registry::m3d_anm_mat_clr_set_frame(this + DEn::OFFSET_UNK_67C, 1, read_f32(F32_8042_C414_C246));
+        let set_frame = platform::guest_fn!(0x8016_62F0usize, fn(u32, u32, f32));
+        set_frame(
+            (this + DEn::OFFSET_UNK_67C) as u32,
+            1,
+            read_f32(F32_8042_C414_C246),
+        );
     }
 
     let vtable = platform::read_u32(this + DEnTorideKokoopa::OFFSET_VPTR) as usize;
-    let _ = call1(DEnTorideKokoopaCVtable::at(vtable).unk_98() as usize, this as u32);
+    let _ = call1(
+        DEnTorideKokoopaCVtable::at(vtable).unk_98() as usize,
+        this as u32,
+    );
 
     call1(FN_8008C380, (this + DEn::OFFSET_UNK_79C) as u32);
 
-    let other_vtable = platform::read_u32(other + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-    let kind_ptr = call1(platform::read_u32(other_vtable + crate::game::vslot::D_ACTOR_GET_PLR_NO) as usize, other as u32) as usize;
+    let other_vtable =
+        platform::read_u32(other + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
+    let kind_ptr = call1(
+        platform::read_u32(other_vtable + crate::game::vslot::D_ACTOR_GET_PLR_NO) as usize,
+        other as u32,
+    ) as usize;
     // observed: `extsb` then `cmpli cr0,0,r6,3`, i.e. the sign-extended byte is
     // compared unsigned, so only 0..3 take the notice branch.
     let kind = platform::read_u8(kind_ptr) as i8 as i32 as u32;
@@ -33933,10 +33944,10 @@ pub unsafe fn retire_actor_800a9720(this: usize, other: usize) {
     let resolved = if holder == 0 {
         0
     } else {
-        platform::in_frame(0x8016_2D00u32, || crate::resource::registry::f_manager_search_base_by_id(holder))
+        crate::platform::call1(0x8016_2D00, holder as u32)
     };
     if resolved != 0 {
-        platform::in_frame(0x8016_2510u32, || crate::resource::registry::f_base_delete_request(resolved as usize));
+        crate::platform::call1(0x8016_2510, resolved as u32);
     }
 
     let vtable = platform::read_u32(this + DEnTorideKokoopa::OFFSET_VPTR) as usize;
@@ -34146,11 +34157,22 @@ pub unsafe fn retire_actor_arm_record_800a9810(this: usize, other: usize) {
 /// high - all 85 instructions and the `0x802F0940` record were re-read;
 /// `+0x431` is the literal second byte of `0x00FF0000`.
 pub unsafe fn retire_actor_score_arm_record_800a9a90(this: usize) {
-    let flag = u8::from(platform::in_frame(0x8009_6240u32, || crate::game::stage::d_en_get_pl_l_rflag(this as u32, this + DBaseActor::OFFSET_POS)));
+    let flag = u8::from(
+        (crate::platform::call2(
+            0x8009_6240,
+            this as u32,
+            (this + DBaseActor::OFFSET_POS) as u32,
+        ) != 0),
+    );
 
     let motion = DEn::at(this).unk_6a4() as usize;
     if DEnCUnk6a4::at(motion).unk_3c() != 0 {
-        crate::resource::registry::m3d_anm_mat_clr_set_frame(this + DEn::OFFSET_UNK_67C, 1, read_f32(F32_8042_C414_C246));
+        let set_frame = platform::guest_fn!(0x8016_62F0usize, fn(u32, u32, f32));
+        set_frame(
+            (this + DEn::OFFSET_UNK_67C) as u32,
+            1,
+            read_f32(F32_8042_C414_C246),
+        );
     }
 
     let vtable = platform::read_u32(this + DEn::OFFSET_VPTR) as usize;
@@ -34174,20 +34196,34 @@ pub unsafe fn retire_actor_score_arm_record_800a9a90(this: usize) {
     let resolved = if holder == 0 {
         0
     } else {
-        platform::in_frame(0x8016_2D00u32, || crate::resource::registry::f_manager_search_base_by_id(holder))
+        crate::platform::call1(0x8016_2D00, holder as u32)
     };
     if resolved != 0 {
-        platform::in_frame(0x8016_2510u32, || crate::resource::registry::f_base_delete_request(resolved as usize));
+        crate::platform::call1(0x8016_2510, resolved as u32);
     }
 
     let w00 = platform::read_u32(REACTION_PARAMS_802F_0940_C248);
-    let w04 = crate::game::layouts::AgTblReactionParams802f0940c248::at(REACTION_PARAMS_802F_0940_C248).word_4();
-    let w08 = crate::game::layouts::AgTblReactionParams802f0940c248::at(REACTION_PARAMS_802F_0940_C248).word_8();
-    let w0C = crate::game::layouts::AgTblReactionParams802f0940c248::at(REACTION_PARAMS_802F_0940_C248).word_c();
-    let w10 = crate::game::layouts::AgTblReactionParams802f0940c248::at(REACTION_PARAMS_802F_0940_C248).word_10();
-    let w14 = crate::game::layouts::AgTblReactionParams802f0940c248::at(REACTION_PARAMS_802F_0940_C248).word_14();
-    let w18 = crate::game::layouts::AgTblReactionParams802f0940c248::at(REACTION_PARAMS_802F_0940_C248).word_18();
-    let w1C = crate::game::layouts::AgTblReactionParams802f0940c248::at(REACTION_PARAMS_802F_0940_C248).word_1c();
+    let w04 =
+        crate::game::layouts::AgTblReactionParams802f0940c248::at(REACTION_PARAMS_802F_0940_C248)
+            .word_4();
+    let w08 =
+        crate::game::layouts::AgTblReactionParams802f0940c248::at(REACTION_PARAMS_802F_0940_C248)
+            .word_8();
+    let w0C =
+        crate::game::layouts::AgTblReactionParams802f0940c248::at(REACTION_PARAMS_802F_0940_C248)
+            .word_c();
+    let w10 =
+        crate::game::layouts::AgTblReactionParams802f0940c248::at(REACTION_PARAMS_802F_0940_C248)
+            .word_10();
+    let w14 =
+        crate::game::layouts::AgTblReactionParams802f0940c248::at(REACTION_PARAMS_802F_0940_C248)
+            .word_14();
+    let w18 =
+        crate::game::layouts::AgTblReactionParams802f0940c248::at(REACTION_PARAMS_802F_0940_C248)
+            .word_18();
+    let w1C =
+        crate::game::layouts::AgTblReactionParams802f0940c248::at(REACTION_PARAMS_802F_0940_C248)
+            .word_1c();
 
     DBaseActor::at(this).set_flags_120(DBaseActor::at(this).flags_120() & !0x8);
     DEn::at(this).set_death_pending(1);
@@ -34260,22 +34296,38 @@ pub unsafe fn retire_actor_score_arm_record_800a9a90(this: usize) {
 pub unsafe fn retire_actor_gated_800a9bf0(this: usize, other: usize) {
     let gate = DEn::at(this).unk_5f8() as usize;
     let gate_vtable = DEnTorideKokoopaCUnk5f8::at(gate).unk_0() as usize;
-    if call1(DEnTorideKokoopaCUnk5f8Unk0::at(gate_vtable).unk_18() as usize, gate as u32) == 0 {
+    if call1(
+        DEnTorideKokoopaCUnk5f8Unk0::at(gate_vtable).unk_18() as usize,
+        gate as u32,
+    ) == 0
+    {
         return;
     }
 
     let motion = DEn::at(this).unk_6a4() as usize;
     if DEnTorideKokoopaCUnk6a4::at(motion).unk_3c() != 0 {
-        crate::resource::registry::m3d_anm_mat_clr_set_frame(this + DEn::OFFSET_UNK_67C, 1, read_f32(F32_8042_C414_C246));
+        let set_frame = platform::guest_fn!(0x8016_62F0usize, fn(u32, u32, f32));
+        set_frame(
+            (this + DEn::OFFSET_UNK_67C) as u32,
+            1,
+            read_f32(F32_8042_C414_C246),
+        );
     }
 
     let vtable = platform::read_u32(this + DEnTorideKokoopa::OFFSET_VPTR) as usize;
-    let _ = call1(DEnTorideKokoopaCVtable::at(vtable).unk_98() as usize, this as u32);
+    let _ = call1(
+        DEnTorideKokoopaCVtable::at(vtable).unk_98() as usize,
+        this as u32,
+    );
 
     call1(FN_8008C380, (this + DEn::OFFSET_UNK_79C) as u32);
 
-    let other_vtable = platform::read_u32(other + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-    let kind_ptr = call1(platform::read_u32(other_vtable + crate::game::vslot::D_ACTOR_GET_PLR_NO) as usize, other as u32) as usize;
+    let other_vtable =
+        platform::read_u32(other + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
+    let kind_ptr = call1(
+        platform::read_u32(other_vtable + crate::game::vslot::D_ACTOR_GET_PLR_NO) as usize,
+        other as u32,
+    ) as usize;
     let kind = platform::read_u8(kind_ptr);
     if (kind as i8 as i32 as u32) <= 3 {
         // observed 0x800A9C9C: r6 is still the sign-extended byte.
@@ -34294,10 +34346,10 @@ pub unsafe fn retire_actor_gated_800a9bf0(this: usize, other: usize) {
     let resolved = if holder == 0 {
         0
     } else {
-        platform::in_frame(0x8016_2D00u32, || crate::resource::registry::f_manager_search_base_by_id(holder))
+        crate::platform::call1(0x8016_2D00, holder as u32)
     };
     if resolved != 0 {
-        platform::in_frame(0x8016_2510u32, || crate::resource::registry::f_base_delete_request(resolved as usize));
+        crate::platform::call1(0x8016_2510, resolved as u32);
     }
 
     let vtable = platform::read_u32(this + DEnTorideKokoopa::OFFSET_VPTR) as usize;

@@ -11363,14 +11363,14 @@ pub unsafe fn add_pane_child_80171c60(this: usize, child: usize) {
 /// high - the comparison, unlink and release paths are literal.
 pub unsafe fn remove_pane_child_80171d40(this: usize, target: usize) {
     let pane_manager = HbmGuiPaneManager::at(this);
-    let mut node = ut_list_get_next(this + 8, 0);
+    let mut node = platform::call2(0x8018_A6C0, p32(this + 8), 0) as usize;
     while node != 0 {
         if UirMenuNode2::at(node).unk_4() as usize == target {
             break;
         }
-        node = ut_list_get_next(this + 8, node);
+        node = platform::call2(0x8018_A6C0, p32(this + 8), p32(node)) as usize;
     }
-    ut_list_remove((this + 8) as *mut u8, node as *mut u8);
+    platform::call2(0x8018_A650, p32(this + 8), p32(node));
 
     let heap = pane_manager.unk_14() as usize;
     if heap != 0 {

@@ -2697,11 +2697,11 @@ pub unsafe fn egg_screen_get_global_pos(param_1: usize, param_2: *mut f32, param
         platform::write_f32(param_3 as usize, egg_screen.unk_44());
     } else {
         // observed: the parent's pair goes to r1+0xC / r1+8.
-        let mut local14 = crate::platform::GuestLocal::new(0.0f32);
-        let mut local18 = crate::platform::GuestLocal::new(0.0f32);
+        let mut local14 = crate::platform::GuestLocal::at_frame_unwritten(0xC, 0.0f32);
+        let mut local18 = crate::platform::GuestLocal::at_frame_unwritten(8, 0.0f32);
         let out14 = local14.as_mut_ptr();
         let out18 = local18.as_mut_ptr();
-        platform::in_frame(0x802D_19F0, || egg_screen_get_global_pos(i_var1, out14, out18));
+        crate::platform::call3(0x802D_19F0, i_var1 as u32, out14 as u32, out18 as u32);
         // observed: f1/f2 = this +0x40/+0x44, r3 = parent, r4/r5 = the outs.
         call_f32x2_u32x3(
             0x802C_6CE0,
@@ -2711,8 +2711,14 @@ pub unsafe fn egg_screen_get_global_pos(param_1: usize, param_2: *mut f32, param
             param_2 as u32,
             param_3 as u32,
         );
-        platform::write_f32(param_2 as usize, platform::read_f32(param_2 as usize) + *local14);
-        platform::write_f32(param_3 as usize, platform::read_f32(param_3 as usize) + *local18);
+        platform::write_f32(
+            param_2 as usize,
+            platform::read_f32(param_2 as usize) + *local14,
+        );
+        platform::write_f32(
+            param_3 as usize,
+            platform::read_f32(param_3 as usize) + *local18,
+        );
     }
 }
 
@@ -8987,7 +8993,7 @@ pub unsafe fn egg_effect_creator_stop_all_effect(manager: usize) {
     let platform_manager = call0_u32(0x8028_6630);
     let global = platform::read_u32(0x8042_AFD0) as usize;
     if global != 0 {
-        let count = egg_effect_manager_get_group_num(global);
+        let count = platform::call1(0x802D_9770, global as u32) as i32;
         let base = EGGEffectCreator::at(manager).unk_14();
         let mut index: i32 = 0;
         while index < count {
@@ -15039,7 +15045,10 @@ pub unsafe fn egg_texture_buffer_alloc_3700(width: u16, height: u16, format: u8)
     EGGTextureBuffer::at(node).set_unk_6(height);
     EGGTextureBuffer::at(node).set_unk_9(format);
     let vtable = platform::read_u32(node) as usize;
-    platform::call1(platform::read_u32(vtable + crate::game::vslot::EGG_TEXTURE_BUFFER_CONFIGURE) as usize, node as u32);
+    platform::call1(
+        platform::read_u32(vtable + crate::game::vslot::EGG_TEXTURE_BUFFER_CONFIGURE) as usize,
+        node as u32,
+    );
     let texture = platform::call5(
         0x801C_6BA0,
         width as u32,
@@ -15048,7 +15057,7 @@ pub unsafe fn egg_texture_buffer_alloc_3700(width: u16, height: u16, format: u8)
         0,
         1,
     );
-    platform::in_frame(0x802D_35C0, || egg_texture_buffer_alloc(node, texture));
+    crate::platform::call2(0x802D_35C0, node as u32, texture as u32);
     node
 }
 
@@ -15792,7 +15801,7 @@ pub unsafe fn egg_screen_construct_0d90(
 pub unsafe fn egg_screen_set_projection_gx(this: usize) {
     let flags = EGGScreen::at(this).unk_34();
     if flags & 0x40 == 0 {
-        let mut saved = crate::platform::GuestLocal::new( [0.0f32; 4]);
+        let mut saved = crate::platform::GuestLocal::new([0.0f32; 4]);
         let base = saved.as_mut_ptr() as usize;
         // observed: the four output pointers arrive in the order 0x14, 0x10,
         // 0x0C, 0x08 of the frame, which is this array order.
@@ -15806,9 +15815,12 @@ pub unsafe fn egg_screen_set_projection_gx(this: usize) {
         call_f32x4(
             0x802C_6DD0,
             platform::read_f32(SDA_FLOAT_QUAD),
-            crate::game::layouts::GlbSdaFloatQuadAt8042af18::at(SDA_FLOAT_QUAD as usize).unk_4_f32(),
-            crate::game::layouts::GlbSdaFloatQuadAt8042af18::at(SDA_FLOAT_QUAD as usize).unk_8_f32(),
-            crate::game::layouts::GlbSdaFloatQuadAt8042af18::at(SDA_FLOAT_QUAD as usize).unk_c_f32(),
+            crate::game::layouts::GlbSdaFloatQuadAt8042af18::at(SDA_FLOAT_QUAD as usize)
+                .unk_4_f32(),
+            crate::game::layouts::GlbSdaFloatQuadAt8042af18::at(SDA_FLOAT_QUAD as usize)
+                .unk_8_f32(),
+            crate::game::layouts::GlbSdaFloatQuadAt8042af18::at(SDA_FLOAT_QUAD as usize)
+                .unk_c_f32(),
         );
         platform::call1(0x802C_6D60, this as u32);
         call_f32x4(0x802C_6DD0, saved[0], saved[1], saved[2], saved[3]);
@@ -15816,7 +15828,7 @@ pub unsafe fn egg_screen_set_projection_gx(this: usize) {
         platform::call1(0x802C_6D60, this as u32);
     }
 
-    let vector = platform::in_frame(0x802D_17C0, || egg_screen_get_data_efb(this));
+    let vector = (crate::platform::call1(0x802D_17C0, this as u32) as usize);
     let six = crate::platform::guest_fn!(0x802D_3200usize, fn(f32, f32, f32, f32, f32, f32));
     six(
         EGGScreenData::at(vector).unk_0(),
@@ -15878,9 +15890,9 @@ pub unsafe fn egg_screen_set_projection_gx(this: usize) {
 /// in whether the global vector is swapped.
 pub unsafe fn egg_screen_copy_to_g3_d(this: usize, out: usize) {
     let flags = EGGScreen::at(this).unk_34();
-    let mut word = crate::platform::GuestLocal::new( platform::read_u32(out));
+    let mut word = crate::platform::GuestLocal::new(platform::read_u32(out));
     if flags & 0x40 == 0 {
-        let mut saved = crate::platform::GuestLocal::new( [0.0f32; 4]);
+        let mut saved = crate::platform::GuestLocal::new([0.0f32; 4]);
         let base = saved.as_mut_ptr() as usize;
         platform::call4(
             0x802C_6DF0,
@@ -15892,25 +15904,28 @@ pub unsafe fn egg_screen_copy_to_g3_d(this: usize, out: usize) {
         call_f32x4(
             0x802C_6DD0,
             platform::read_f32(SDA_FLOAT_QUAD),
-            crate::game::layouts::GlbSdaFloatQuadAt8042af18::at(SDA_FLOAT_QUAD as usize).unk_4_f32(),
-            crate::game::layouts::GlbSdaFloatQuadAt8042af18::at(SDA_FLOAT_QUAD as usize).unk_8_f32(),
-            crate::game::layouts::GlbSdaFloatQuadAt8042af18::at(SDA_FLOAT_QUAD as usize).unk_c_f32(),
+            crate::game::layouts::GlbSdaFloatQuadAt8042af18::at(SDA_FLOAT_QUAD as usize)
+                .unk_4_f32(),
+            crate::game::layouts::GlbSdaFloatQuadAt8042af18::at(SDA_FLOAT_QUAD as usize)
+                .unk_8_f32(),
+            crate::game::layouts::GlbSdaFloatQuadAt8042af18::at(SDA_FLOAT_QUAD as usize)
+                .unk_c_f32(),
         );
         platform::call2(
             0x802C_6D80,
             this as u32,
-            ((word.as_mut_ptr() as *mut u32)) as u32,
+            (word.as_mut_ptr() as *mut u32) as u32,
         );
         call_f32x4(0x802C_6DD0, saved[0], saved[1], saved[2], saved[3]);
     } else {
         platform::call2(
             0x802C_6D80,
             this as u32,
-            ((word.as_mut_ptr() as *mut u32)) as u32,
+            (word.as_mut_ptr() as *mut u32) as u32,
         );
     }
 
-    let vector = platform::in_frame(0x802D_17C0, || egg_screen_get_data_efb(this));
+    let vector = (crate::platform::call1(0x802D_17C0, this as u32) as usize);
     let write_quad = crate::platform::guest_fn!(0x8025_3D60usize, fn(f32, f32, f32, f32, usize));
     write_quad(
         EGGScreenData::at(vector).unk_0(),

@@ -20268,11 +20268,14 @@ pub unsafe fn d_ac_py_set_carry_player_mode_move(value: f64, object: usize) {
 pub unsafe fn d_ac_py_create_fire_ball(object: usize, variant: u32) {
     let ride = crate::game::layouts::DAcPy::at(object as usize).model() as usize;
     let vtable = platform::read_u32(ride) as usize;
-    let bind = crate::platform::guest_fn!(ActUnk8013bb90VtableView::at(vtable).unk_50() as usize, fn(usize, usize, u32));
-    let mut matrix = crate::platform::GuestLocal::new( [0u8; 0x30]);
-    let mut tilt = crate::platform::GuestLocal::new( [0u8; 0x30]);
-    let mut first = crate::platform::GuestLocal::new( [0f32; 3]);
-    let mut second = crate::platform::GuestLocal::new( [0f32; 3]);
+    let bind = crate::platform::guest_fn!(
+        ActUnk8013bb90VtableView::at(vtable).unk_50() as usize,
+        fn(usize, usize, u32)
+    );
+    let mut matrix = crate::platform::GuestLocal::at_frame_unwritten(0x68, [0u8; 0x30]);
+    let mut tilt = crate::platform::GuestLocal::at_frame_unwritten(0x38, [0u8; 0x30]);
+    let mut first = crate::platform::GuestLocal::at_frame_unwritten(0x2C, [0f32; 3]);
+    let mut second = crate::platform::GuestLocal::at_frame_unwritten(0x14, [0f32; 3]);
     bind(ride, matrix.as_mut_ptr() as usize, 0xB);
     w103_call_f64x3_u32(
         W103_FUN_801C0BD0,
@@ -20302,18 +20305,17 @@ pub unsafe fn d_ac_py_create_fire_ball(object: usize, variant: u32) {
     let dz = first[2] - second[2];
     let distance = w104_call_f64_ret(W100_FUN_802BE470, (dx * dx + dz * dz) as f64);
     let slot = crate::game::layouts::DAcPy::at(object as usize).unk_27cc() as usize;
-    let wrapped = sc_stage_get_loop_pos_x(
-        second[0] as f64
-            + (read_f32(WM_FACING_SCALE_TABLE + slot * 4) * distance as f32) as f64,
-    ) as f32;
-    // inferred: the effect record is (wrapped x, first.y, object z).
-    // observed 0x8013BCD8/0x8013BD58 `addi r5,r1,44`: the record is the
-    // original's `r1+0x2C`; 0x8006CA70 keeps its address in 0x80429D98.
-    let mut point = crate::platform::GuestLocal::at_frame(0x2C, [0f32; 3]);
+    let loop_x = platform::guest_fn!(0x8010_1AA0usize, fn(f32) -> f32);
+    let y = first[1];
+    let z = crate::game::layouts::DBaseActor::at(object).pos().z();
+    let dx = platform::fmuls(read_f32(WM_FACING_SCALE_TABLE + slot * 4) as f64, distance);
+    let wrapped = loop_x(second[0] + dx);
+    let mut point = first;
     point[0] = wrapped;
-    point[1] = first[1];
-    point[2] = crate::game::layouts::DBaseActor::at(object as usize).pos().z();
-    let packed = (crate::game::layouts::DActor::at(object as usize).owner_player() as u8) as i8 as u32
+    point[1] = y;
+    point[2] = z;
+    let packed = (crate::game::layouts::DActor::at(object as usize).owner_player() as u8) as i8
+        as u32
         | (crate::game::layouts::DAcPy::at(object as usize).unk_27cc() as u32) << 4
         | (crate::game::layouts::DActor::at(object as usize).layer() as u32) << 8
         | variant << 16
@@ -20321,24 +20323,10 @@ pub unsafe fn d_ac_py_create_fire_ball(object: usize, variant: u32) {
     let mode = crate::game::layouts::DaPlBase::at(object as usize).powerup() as i32;
     if mode == 2 {
         platform::call3(W98_FUN_80057E70, object as u32, 0x117, 0);
-        platform::call5(
-            FUN_80064610,
-            0x69,
-            packed,
-            point.as_ptr() as u32,
-            0,
-            0,
-        );
+        platform::call5(FUN_80064610, 0x69, packed, point.as_ptr() as u32, 0, 0);
     } else if (mode as u32).wrapping_sub(5) < 2 {
         platform::call3(W98_FUN_80057E70, object as u32, 0x11F, 0);
-        platform::call5(
-            FUN_80064610,
-            0x68,
-            packed,
-            point.as_ptr() as u32,
-            0,
-            0,
-        );
+        platform::call5(FUN_80064610, 0x68, packed, point.as_ptr() as u32, 0, 0);
     }
 }
 

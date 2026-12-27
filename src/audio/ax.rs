@@ -5037,7 +5037,7 @@ pub unsafe fn on_reset(enabled: u32) -> u32 {
 
         while current != 0 {
             if platform::call1(FN_801CFA30, current) == 0 {
-                crate::runtime::os::cancel_alarm(current as usize);
+                platform::call1(0x801A_B640, current);
             }
             current = next;
             next = if next != 0 {

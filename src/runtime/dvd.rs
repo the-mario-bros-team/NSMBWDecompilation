@@ -11087,13 +11087,13 @@ pub unsafe fn dsp_check_init() -> u32 {
 /// medium - the stores and the active check are literal; the boot/queue
 /// role is inferred.
 pub unsafe fn dsp_add_task(task: usize) -> usize {
-    let token = disable_interrupts();
-    dsp_insert_task(task);
+    let token = call0_ret(0x801B_1140);
+    platform::call1(0x801D_6100, task as u32);
     platform::write_u32(task, 0);
     DSPTask801d5810::at(task).set_unk_8(1);
-    restore_interrupts(token);
+    platform::call1(0x801B_1180, token);
     if task == platform::read_u32(SDA_DSP_ACTIVE) as usize {
-        platform::in_frame(0x801D_5F70, || dsp_boot_task(task));
+        crate::platform::call1(0x801D_5F70, task as u32);
     }
     task
 }

@@ -1610,7 +1610,7 @@ unsafe fn arc_append_component(out: usize, len: u32, cap: u32, name: usize) -> u
 /// # Confidence
 /// high - the directory test and single store are explicit.
 pub unsafe fn arc_set_current_dir(handle: usize, path: usize) -> u32 {
-    let index = arc_find_index(handle, path);
+    let index = platform::call2(0x8019_FA00, handle as u32, path as u32);
     if (index as i32) < 0 {
         return 0;
     }
@@ -1648,7 +1648,7 @@ pub unsafe fn arc_set_current_dir(handle: usize, path: usize) -> u32 {
 /// # Confidence
 /// high - the four writes and the directory check are explicit.
 pub unsafe fn arc_open_dir(handle: usize, path: usize, iterator: usize) -> u32 {
-    let index = arc_find_index(handle, path);
+    let index = platform::call2(0x8019_FA00, handle as u32, path as u32);
     if (index as i32) < 0 {
         return 0;
     }
@@ -2203,7 +2203,11 @@ pub unsafe fn egg_archive_get_file(object: usize, path: usize, size_out: usize) 
 /// high - one call and one return; the argument/return reconstruction is
 /// inferred from the caller.
 pub unsafe fn egg_archive_convert_path_to_entry_id(object: usize, path: usize) -> i32 {
-    arc_find_index(object + RES_ARCHIVE_HANDLE, path) as i32
+    platform::call2(
+        0x8019_FA00,
+        (object + RES_ARCHIVE_HANDLE) as u32,
+        path as u32,
+    ) as i32
 }
 
 /// Returns a member's data pointer by node index.
@@ -2383,18 +2387,19 @@ pub unsafe fn egg_search_inside_with_path(
 /// # Confidence
 /// high - the root copy, length computation and call are explicit.
 pub unsafe fn egg_archive_search_inside(object: usize, callback: usize, user: u32) {
-    let mut path = crate::platform::GuestLocal::new( [0u8; 256]);
+    let mut path = crate::platform::GuestLocal::at_frame_unwritten(8, [0u8; 256]);
     let base = path.as_mut_ptr() as usize;
     platform::call2(STRCPY, base as u32, ROOT_PATH as u32);
     let len = platform::call1(STRLEN, base as u32) as i32;
-    platform::in_frame(0x802B_78F0, || egg_search_inside_with_path(
-        object,
-        object + RES_ARCHIVE_HANDLE,
-        callback,
-        user,
-        base,
-        0x100 - (len + 1),
-    ));
+    crate::platform::call6(
+        0x802B_78F0,
+        object as u32,
+        (object + RES_ARCHIVE_HANDLE) as u32,
+        callback as u32,
+        user as u32,
+        base as u32,
+        0xFFu32.wrapping_sub(len as u32),
+    );
 }
 
 // ===========================================================================
@@ -13083,8 +13088,13 @@ unsafe fn psq_store_pair(dst: usize, x: f32, y: f32, gqr: u32) {
 /// literal; the two recovered arguments are `// inferred:` as described above.
 /// This function has no direct caller in the image (it is reached through a
 /// pointer), so the register reading rests on the stub convention alone.
-pub unsafe fn nw4r_ut_text_writer_base_calc_vstring_rect(stream: usize, rect: usize, fmt: u32, args: u32) {
-    let mut fallback = crate::platform::GuestLocal::new( [0_u8; 0x800]);
+pub unsafe fn nw4r_ut_text_writer_base_calc_vstring_rect(
+    stream: usize,
+    rect: usize,
+    fmt: u32,
+    args: u32,
+) {
+    let mut fallback = crate::platform::GuestLocal::new([0_u8; 0x800]);
     let capacity = platform::read_u32(CONSOLE_LINE_CAPACITY);
     let global = platform::read_u32(CONSOLE_STAGE_PTR);
     let buffer = if global != 0 {
@@ -13103,12 +13113,18 @@ pub unsafe fn nw4r_ut_text_writer_base_calc_vstring_rect(stream: usize, rect: us
         written as i32
     };
 
-    let mut snapshot = crate::platform::GuestLocal::new( [0_u32; 0x19]);
+    let mut snapshot = crate::platform::GuestLocal::new([0_u32; 0x19]);
     let base = snapshot.as_mut_ptr() as usize;
     for offset in 0..0x64 {
         platform::write_u8(base + offset, platform::read_u8(stream + offset));
     }
-    platform::in_frame(0x8023_22C0, || nw4r_ut_text_writer_base_calc_string_rect_impl(base, rect, buffer, length));
+    crate::platform::call4(
+        0x8023_22C0,
+        base as u32,
+        rect as u32,
+        buffer as u32,
+        length as u32,
+    );
     platform::call2(RES_OBJECT_DISPOSE, base as u32, 0);
 }
 
@@ -13147,15 +13163,25 @@ pub unsafe fn nw4r_ut_text_writer_base_calc_vstring_rect(stream: usize, rect: us
 /// # Confidence
 /// medium - the seed, the copy, the measure and the subtraction are literal;
 /// the argument roles are `// inferred:` from the three call sites.
-pub unsafe fn nw4r_ut_text_writer_base_calc_string_width(stream: usize, start: u32, count: u32) -> f64 {
+pub unsafe fn nw4r_ut_text_writer_base_calc_string_width(
+    stream: usize,
+    start: u32,
+    count: u32,
+) -> f64 {
     let seed = platform::read_f32(SDA2_STREAM_WORD_B);
-    let mut rect = crate::platform::GuestLocal::new( [seed; 4]);
-    let mut snapshot = crate::platform::GuestLocal::new( [0_u32; 0x19]);
+    let mut rect = crate::platform::GuestLocal::new([seed; 4]);
+    let mut snapshot = crate::platform::GuestLocal::new([0_u32; 0x19]);
     let base = snapshot.as_mut_ptr() as usize;
     for offset in 0..0x64 {
         platform::write_u8(base + offset, platform::read_u8(stream + offset));
     }
-    platform::in_frame(0x8023_22C0, || nw4r_ut_text_writer_base_calc_string_rect_impl(base, rect.as_mut_ptr() as usize, start, count as i32));
+    crate::platform::call4(
+        0x8023_22C0,
+        base as u32,
+        rect.as_mut_ptr() as u32,
+        start as u32,
+        count as i32 as u32,
+    );
     platform::call2(RES_OBJECT_DISPOSE, base as u32, 0);
     (rect[2] - rect[0]) as f64
 }
@@ -16014,7 +16040,13 @@ pub unsafe fn nw4r_ut_text_writer_base_adjust_cursor(stream: usize, x: usize, y:
 /// # Confidence
 /// medium - the twin relation is exact (only the callee addresses differ) and
 /// every store is literal; the callee roles are shared with [`nw4r_ut_text_writer_base_adjust_cursor`].
-pub unsafe fn nw4r_ut_text_writer_base_adjust_cursor_80232c10(stream: usize, x: usize, y: usize, start: u32, count: u32) -> f32 {
+pub unsafe fn nw4r_ut_text_writer_base_adjust_cursor_80232c10(
+    stream: usize,
+    x: usize,
+    y: usize,
+    start: u32,
+    count: u32,
+) -> f32 {
     let zero = platform::read_f32(SDA2_TEXT_ZERO) as f64;
     let centre = platform::read_f32(SDA2_TEXT_CENTRE) as f64;
     let mode = platform::read_u32(stream + TEXT_STREAM_MODE);
@@ -16023,12 +16055,18 @@ pub unsafe fn nw4r_ut_text_writer_base_adjust_cursor_80232c10(stream: usize, x: 
     let mut width = zero;
     let mut height = zero;
     if masked != 0x300 && masked != 0 {
-        let mut snapshot = crate::platform::GuestLocal::new( [0_u32; 0x19]);
+        let mut snapshot = crate::platform::GuestLocal::new([0_u32; 0x19]);
         let base = snapshot.as_mut_ptr() as usize;
         copy_text_stream_without_pen(base, stream);
-        let mut rect = crate::platform::GuestLocal::new( [zero as f32; 4]);
+        let mut rect = crate::platform::GuestLocal::new([zero as f32; 4]);
         let rect_ptr = rect.as_mut_ptr() as usize;
-        platform::in_frame(0x8023_22C0, || nw4r_ut_text_writer_base_calc_string_rect_impl(base, rect_ptr, start, count as i32));
+        crate::platform::call4(
+            0x8023_22C0,
+            base as u32,
+            rect_ptr as u32,
+            start as u32,
+            count as i32 as u32,
+        );
         platform::call2(RES_OBJECT_DISPOSE, base as u32, 0);
         width = (rect[0] + rect[2]) as f64;
         height = (rect[1] + rect[3]) as f64;
@@ -16049,25 +16087,37 @@ pub unsafe fn nw4r_ut_text_writer_base_adjust_cursor_80232c10(stream: usize, x: 
 
     let mode = platform::read_u32(stream + TEXT_STREAM_MODE);
     if mode & 3 == 1 {
-        let mut snapshot = crate::platform::GuestLocal::new( [0_u32; 0x19]);
+        let mut snapshot = crate::platform::GuestLocal::new([0_u32; 0x19]);
         let base = snapshot.as_mut_ptr() as usize;
         copy_text_stream_without_pen(base, stream);
-        let mut rect = crate::platform::GuestLocal::new( [zero as f32; 4]);
+        let mut rect = crate::platform::GuestLocal::new([zero as f32; 4]);
         let rect_ptr = rect.as_mut_ptr() as usize;
-        let mut cursor = crate::platform::GuestLocal::new( start);
-        platform::in_frame(0x8023_1CF0, || nw4r_ut_text_writer_base_calc_line_rect_impl(base, rect_ptr, (cursor.as_mut_ptr() as *mut u32) as usize, count as i32));
+        let mut cursor = crate::platform::GuestLocal::new(start);
+        crate::platform::call4(
+            0x8023_1CF0,
+            base as u32,
+            rect_ptr as u32,
+            (cursor.as_mut_ptr() as *mut u32) as u32,
+            count as i32 as u32,
+        );
         let measured = (rect[2] - rect[0]) as f64;
         platform::call2(RES_OBJECT_DISPOSE, base as u32, 0);
         let delta = ((width - measured) as f32) * centre as f32;
         platform::write_f32(stream + TEXT_STREAM_PEN_X, platform::read_f32(x) + delta);
     } else if mode & 3 == 2 {
-        let mut snapshot = crate::platform::GuestLocal::new( [0_u32; 0x19]);
+        let mut snapshot = crate::platform::GuestLocal::new([0_u32; 0x19]);
         let base = snapshot.as_mut_ptr() as usize;
         copy_text_stream_without_pen(base, stream);
-        let mut rect = crate::platform::GuestLocal::new( [zero as f32; 4]);
+        let mut rect = crate::platform::GuestLocal::new([zero as f32; 4]);
         let rect_ptr = rect.as_mut_ptr() as usize;
-        let mut cursor = crate::platform::GuestLocal::new( start);
-        platform::in_frame(0x8023_1CF0, || nw4r_ut_text_writer_base_calc_line_rect_impl(base, rect_ptr, (cursor.as_mut_ptr() as *mut u32) as usize, count as i32));
+        let mut cursor = crate::platform::GuestLocal::new(start);
+        crate::platform::call4(
+            0x8023_1CF0,
+            base as u32,
+            rect_ptr as u32,
+            (cursor.as_mut_ptr() as *mut u32) as u32,
+            count as i32 as u32,
+        );
         let measured = (rect[2] - rect[0]) as f64;
         platform::call2(RES_OBJECT_DISPOSE, base as u32, 0);
         platform::write_f32(
@@ -16544,7 +16594,12 @@ pub unsafe fn nw4r_ut_text_writer_base_calc_line_rect_impl(
 /// shapes and return registers are transcribed. The two-word cursor block is
 /// filled as `{stream, cursor}`, the order the export builds in its `u64`
 /// scratch, and is `// unknown:` beyond that.
-pub unsafe fn nw4r_ut_text_writer_base_print_impl(stream: usize, text: usize, length: i32, mode: i32) -> f32 {
+pub unsafe fn nw4r_ut_text_writer_base_print_impl(
+    stream: usize,
+    text: usize,
+    length: i32,
+    mode: i32,
+) -> f32 {
     let stream_view = Nw4rUtTextWriterBaseWcharT::at(stream);
     let zero = platform::read_f32(SDA2_TEXT_ZERO) as f64;
     let centre = platform::read_f32(SDA2_TEXT_CENTRE) as f64;
@@ -16557,21 +16612,20 @@ pub unsafe fn nw4r_ut_text_writer_base_print_impl(stream: usize, text: usize, le
     let mut pen_y_before = *anchor_y as f64;
     let x_ptr = anchor_x.as_mut_ptr() as usize;
     let y_ptr = anchor_y.as_mut_ptr() as usize;
-    let mut extent = platform::in_frame(0x8023_2C10, || nw4r_ut_text_writer_base_adjust_cursor_80232c10(
-        stream,
-        x_ptr,
-        y_ptr,
-        text as u32,
-        length as u32,
-    )) as f64;
-    let mut y_shift =
-        (pen_y_before - stream_view.unk_30() as f64) as f32 as f64;
+    let adjust = platform::guest_fn!(0x8023_2C10usize, fn(usize, usize, usize, u32, u32) -> f32);
+    let mut extent = adjust(stream, x_ptr, y_ptr, text as u32, length as u32) as f64;
+    let mut y_shift = (pen_y_before - stream_view.unk_30() as f64) as f32 as f64;
 
     let mut iterator = crate::platform::GuestLocal::at_frame_unwritten(0x48, [0_u32; 4]);
     let iterator_ptr = iterator.as_mut_ptr() as usize;
-    platform::call2(TEXT_SOURCE_ITERATOR_INIT, iterator_ptr as u32, source as u32);
+    platform::call2(
+        TEXT_SOURCE_ITERATOR_INIT,
+        iterator_ptr as u32,
+        source as u32,
+    );
     platform::write_u32(iterator_ptr, text as u32);
-    let mut ch = interface_call_desc(Descriptor::new(iterator_ptr + 4), iterator_ptr as u32) as u16 as u32;
+    let mut ch =
+        interface_call_desc(Descriptor::new(iterator_ptr + 4), iterator_ptr as u32) as u16 as u32;
 
     let mut line_start = text as u32;
     let mut last_finish = text as u32;
@@ -16579,20 +16633,22 @@ pub unsafe fn nw4r_ut_text_writer_base_print_impl(stream: usize, text: usize, le
     // observed: the layout cursor block is five words - stream, cursor,
     // anchor X (0x74), anchor Y (0x78) and the "previous was printable" flag
     // (0x7C). See 0x802324C0..0x802324CC, 0x80232520 and 0x80232524.
-    let mut block = crate::platform::GuestLocal::at_frame(0x6C, [
-        stream as u32,
-        text as u32,
-        (*anchor_x).to_bits(),
-        (*anchor_y).to_bits(),
-        0_u32,
-    ]);
+    let mut block = crate::platform::GuestLocal::at_frame(
+        0x6C,
+        [
+            stream as u32,
+            text as u32,
+            (*anchor_x).to_bits(),
+            (*anchor_y).to_bits(),
+            0_u32,
+        ],
+    );
 
     loop {
         let index = (platform::read_u32(iterator_ptr).wrapping_sub(text as u32) as i32) / 2;
         if length < index {
             // observed: 0x80232B30 `lfs r0,0x74(r1)` - the block's anchor X.
-            let advance = (stream_view.unk_2c()
-                - f32::from_bits(block[2])) as f64;
+            let advance = (stream_view.unk_2c() - f32::from_bits(block[2])) as f64;
             if extent < advance {
                 extent = advance;
             }
@@ -16616,7 +16672,8 @@ pub unsafe fn nw4r_ut_text_writer_base_print_impl(stream: usize, text: usize, le
             block[1] = platform::read_u32(iterator_ptr);
             block[4] = has_previous;
             if tall && ch != 10 && line_start != last_finish {
-                let mut snapshot = crate::platform::GuestLocal::at_frame_unwritten(0x148, [0_u32; 0x19]);
+                let mut snapshot =
+                    crate::platform::GuestLocal::at_frame_unwritten(0x148, [0_u32; 0x19]);
                 let base = snapshot.as_mut_ptr() as usize;
                 for offset in 0..0x64 {
                     platform::write_u8(base + offset, platform::read_u8(stream + offset));
@@ -16625,13 +16682,10 @@ pub unsafe fn nw4r_ut_text_writer_base_print_impl(stream: usize, text: usize, le
                 let probe_ptr = probe.as_mut_ptr() as usize;
                 // observed: five-word copy of the layout block with the snapshot
                 // in word 0 (0x80232550..0x80232560, 0x8023264C).
-                let mut probe_block = crate::platform::GuestLocal::at_frame(0x58, [
-                    base as u32,
-                    block[1],
-                    block[2],
-                    block[3],
-                    block[4],
-                ]);
+                let mut probe_block = crate::platform::GuestLocal::at_frame(
+                    0x58,
+                    [base as u32, block[1], block[2], block[3], block[4]],
+                );
                 let probe_block_ptr = probe_block.as_mut_ptr() as usize;
                 let layout = stream_view.unk_60() as usize;
                 let slot = platform::read_u32(layout) as usize;
@@ -16656,7 +16710,7 @@ pub unsafe fn nw4r_ut_text_writer_base_print_impl(stream: usize, text: usize, le
                 }
             }
 
-            let mut glyph = crate::platform::GuestLocal::new( [zero as f32; 4]);
+            let mut glyph = crate::platform::GuestLocal::new([zero as f32; 4]);
             let glyph_ptr = glyph.as_mut_ptr() as usize;
             let block_ptr = block.as_mut_ptr() as usize;
             let layout = stream_view.unk_60() as usize;
@@ -16667,49 +16721,50 @@ pub unsafe fn nw4r_ut_text_writer_base_print_impl(stream: usize, text: usize, le
             if kind == 3 {
                 let mode_word = stream_view.unk_5c();
                 if mode_word & 3 == 1 {
-                    let mut snapshot = crate::platform::GuestLocal::at_frame_unwritten(0xE4, [0_u32; 0x19]);
+                    let mut snapshot =
+                        crate::platform::GuestLocal::at_frame_unwritten(0xE4, [0_u32; 0x19]);
                     let base = snapshot.as_mut_ptr() as usize;
                     copy_text_stream_without_pen(base, stream);
                     let mut cursor = crate::platform::GuestLocal::at_frame(0x0C, block[1]);
                     let mut rect = crate::platform::GuestLocal::at_frame(0x28, [zero as f32; 4]);
                     let rect_ptr = rect.as_mut_ptr() as usize;
-                    let remaining = length
-                        - (block[1].wrapping_sub(text as u32) as i32) / 2;
+                    let remaining = length - (block[1].wrapping_sub(text as u32) as i32) / 2;
                     let cursor_ptr = cursor.as_mut_ptr() as usize;
-                    platform::in_frame(0x8023_1CF0, || nw4r_ut_text_writer_base_calc_line_rect_impl(
-                        base,
-                        rect_ptr,
-                        cursor_ptr,
-                        remaining,
-                    ));
+                    crate::platform::call4(
+                        0x8023_1CF0,
+                        base as u32,
+                        rect_ptr as u32,
+                        cursor_ptr as u32,
+                        remaining as u32,
+                    );
                     let measured = (rect[2] - rect[0]) as f64;
                     platform::call2(RES_OBJECT_DISPOSE, base as u32, 0);
                     let delta = (((extent - measured) as f32) as f64 * centre) as f32;
                     // observed: 0x80232818 `lfs r0,0x74(r1)` - block anchor X.
                     stream_view.set_unk_2c(f32::from_bits(block[2]) + delta);
                 } else if mode_word & 3 == 2 {
-                    let mut snapshot = crate::platform::GuestLocal::at_frame_unwritten(0x80, [0_u32; 0x19]);
+                    let mut snapshot =
+                        crate::platform::GuestLocal::at_frame_unwritten(0x80, [0_u32; 0x19]);
                     let base = snapshot.as_mut_ptr() as usize;
                     copy_text_stream_without_pen(base, stream);
                     let mut cursor = crate::platform::GuestLocal::at_frame(8, block[1]);
                     let mut rect = crate::platform::GuestLocal::at_frame(0x18, [zero as f32; 4]);
                     let rect_ptr = rect.as_mut_ptr() as usize;
-                    let remaining = length
-                        - (block[1].wrapping_sub(text as u32) as i32) / 2;
+                    let remaining = length - (block[1].wrapping_sub(text as u32) as i32) / 2;
                     let cursor_ptr = cursor.as_mut_ptr() as usize;
-                    platform::in_frame(0x8023_1CF0, || nw4r_ut_text_writer_base_calc_line_rect_impl(
-                        base,
-                        rect_ptr,
-                        cursor_ptr,
-                        remaining,
-                    ));
+                    crate::platform::call4(
+                        0x8023_1CF0,
+                        base as u32,
+                        rect_ptr as u32,
+                        cursor_ptr as u32,
+                        remaining as u32,
+                    );
                     let measured = (rect[2] - rect[0]) as f64;
                     platform::call2(RES_OBJECT_DISPOSE, base as u32, 0);
                     stream_view.set_unk_2c(f32::from_bits(block[2]) + (extent - measured) as f32);
                 } else {
                     // observed: 0x8023297C `lfs r0,0x74(r1)` - block anchor X.
-                    let advance = (stream_view.unk_2c()
-                        - f32::from_bits(block[2])) as f64;
+                    let advance = (stream_view.unk_2c() - f32::from_bits(block[2])) as f64;
                     if extent < advance {
                         extent = advance;
                     }
@@ -16725,8 +16780,7 @@ pub unsafe fn nw4r_ut_text_writer_base_print_impl(stream: usize, text: usize, le
                 printable = 1;
             } else if kind == 4 {
                 // observed: 0x80232B30 `lfs r0,0x74(r1)` - block anchor X.
-                let advance = (stream_view.unk_2c()
-                    - f32::from_bits(block[2])) as f64;
+                let advance = (stream_view.unk_2c() - f32::from_bits(block[2])) as f64;
                 if extent < advance {
                     extent = advance;
                 }
@@ -16749,7 +16803,8 @@ pub unsafe fn nw4r_ut_text_writer_base_print_impl(stream: usize, text: usize, le
             if tall {
                 line_start = platform::read_u32(iterator_ptr);
             }
-            ch = interface_call_desc(Descriptor::new(iterator_ptr + 4), iterator_ptr as u32) as u16 as u32;
+            ch = interface_call_desc(Descriptor::new(iterator_ptr + 4), iterator_ptr as u32) as u16
+                as u32;
             continue;
         }
 
@@ -16804,7 +16859,8 @@ pub unsafe fn nw4r_ut_text_writer_base_print_impl(stream: usize, text: usize, le
         if tall {
             line_start = platform::read_u32(iterator_ptr);
         }
-        ch = interface_call_desc(Descriptor::new(iterator_ptr + 4), iterator_ptr as u32) as u16 as u32;
+        ch = interface_call_desc(Descriptor::new(iterator_ptr + 4), iterator_ptr as u32) as u16
+            as u32;
     }
 }
 

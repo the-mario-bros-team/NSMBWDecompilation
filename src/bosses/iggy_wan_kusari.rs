@@ -60,7 +60,7 @@ pub unsafe fn d_iggy_wan_kusari_allocate(this: usize) {
     // inferred: `FUN_800b9300(param_1)` prints no argument, but it is the
     // owner every other member of this cluster receives.
     platform::call1(0x800B_9300, this as u32);
-    platform::in_frame(0x800B_94C0u32, || d_iggy_wan_kusari_create_mdl(this));
+    crate::platform::call1(0x800B_94C0, this as u32);
     platform::call1(W71_ALLOC_FINISH, this as u32);
 }
 

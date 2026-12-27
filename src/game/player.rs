@@ -9196,7 +9196,14 @@ pub unsafe fn hash_35_adaaa0_b52_b635_e(_context: u32, id: usize) -> u32 {
 pub unsafe fn hash_e8_f9_a8_b8_172_e2_cfb(_context: u32, block: usize, arg3: u32, arg4: u32) {
     let id = ActUnkHashE8F9A8B8172E2CfbBlock::at(block).unk_8() >> 24;
     let owner = platform::read_u32(OWNER_80429D30_D);
-    d_actor_group_id_mng_process(owner, block, id, arg3, arg4);
+    crate::platform::call5(
+        0x8006_61C0,
+        owner as u32,
+        block as u32,
+        id as u32,
+        arg3 as u32,
+        arg4 as u32,
+    );
 }
 
 // ===========================================================================
@@ -22715,7 +22722,7 @@ pub unsafe fn ice_lift_init_80042700(this: usize) -> u32 {
 /// high - the virtual displacement and both call targets are literal.
 pub unsafe fn call_vslot_e4_and_calc_bg_ctr_80042870(this: usize) -> u32 {
     call_actor_slot1(this, 0xE4);
-    crate::game::stage::d_bg_ctr_calc(this + 0x3FC);
+    crate::platform::call1(0x8007_FDA0, (this + 0x3FC) as u32);
     1
 }
 

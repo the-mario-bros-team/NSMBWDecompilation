@@ -1565,7 +1565,7 @@ pub(crate) unsafe fn call1_f64(addr: usize, a: f64) -> f64 {
 /// `bc 4,1` on `cr0.gt`) are all literal.
 pub unsafe fn spatial_owner_release(this: usize, delete_flag: i32) -> usize {
     if this != 0 {
-        spatial_list_release();
+        crate::platform::call1(0x8008_DCF0, this as u32);
         platform::write_u32(E283_SPATIAL_OWNER_5810, 0);
         if delete_flag > 0 {
             platform::call1(DELETE_ONE, this as u32);
@@ -8859,7 +8859,7 @@ pub unsafe fn dbase_is_finished(this: usize) -> u32 {
 /// # Confidence
 /// high - single `b`, both hops resolved from their words.
 pub unsafe fn dbase_set_mode(this: usize, mode: u32) {
-    crate::game::player::d_base_post_delete(this, mode);
+    crate::platform::call2(0x8006_C8E0, this as u32, mode as u32);
 }
 
 // ---------------------------------------------------------------------------
@@ -11216,12 +11216,21 @@ pub unsafe fn scroll_layer_construct(
     group: u8,
 ) {
     let bg_ctr = DBgCtr::at(layer);
-    d_bg_ctr_set_common(layer, owner, a3, a4, a5, mask, group);
+    crate::platform::call7(
+        0x8007_F9B0,
+        layer as u32,
+        owner as u32,
+        a3 as u32,
+        a4 as u32,
+        a5 as u32,
+        mask as u32,
+        group as u32,
+    );
     bg_ctr.set_ofs_x1(x);
     bg_ctr.set_ofs_y1(y);
     bg_ctr.set_radius(z);
-    crate::game::layouts::RecScrollLayerConstructLayer::at(layer as usize).set_shape( 1);
-    crate::platform::in_frame(0x8007_FDA0, || d_bg_ctr_calc(layer));
+    crate::game::layouts::RecScrollLayerConstructLayer::at(layer as usize).set_shape(1);
+    crate::platform::call1(0x8007_FDA0, layer as u32);
 }
 
 // ---------------------------------------------------------------------------
@@ -16193,16 +16202,21 @@ pub unsafe fn lift_fill_cells_grid_same_model(
     archive: usize,
     name: usize,
     columns_raw: u32,
-    rows_raw: u32,) {
-    let columns = grid_cell_count_round_up_third(columns_raw);
-    let rows = row_length_halve_reject_ten_plus(rows_raw);
+    rows_raw: u32,
+) {
+    let draw_cell = platform::guest_fn!(
+        0x800B_E690usize,
+        fn(f64, usize, usize, usize, usize, u32, u32) -> u32
+    );
+    let columns = platform::call1(0x800B_E910, columns_raw);
+    let rows = platform::call1(0x800B_E930, rows_raw);
     let height = read_f32(W100_F_68F0) as f64;
     let mut cell = this + 0x4a4;
     let mut row = 0u32;
     while row < rows {
         let mut column = 0u32;
         while column < columns {
-            crate::platform::in_frame(0x800B_E690, || lift_draw_node_from_model_word(height, cell, owner, archive, name, 0x20, 0));
+            draw_cell(height, cell, owner, archive, name, 0x20, 0);
             cell += 0x84;
             column += 1;
         }
@@ -16257,13 +16271,18 @@ pub unsafe fn lift_build_3x3_sprite_block(
     columns: u32,
     rows: u32,
     variant: i32,
-    height: f64,) {
+    height: f64,
+) {
+    let draw_cell = platform::guest_fn!(
+        0x800B_E690usize,
+        fn(f64, usize, usize, usize, usize, u32, u32) -> u32
+    );
     let s_lift_actor_s = SLiftActorS::at(this);
     let archive = read_u32(G_ARC_MANAGER) as usize;
     // observed 0x800BEA18: `mulli r0,r7,88` -- the variant offset is a 32-bit
     // multiply, so a signed `variant as usize` would sign-extend.
     let index = variant as u32 as usize;
-    let mut handle = crate::platform::GuestLocal::new( [0u32; 18]);
+    let mut handle = crate::platform::GuestLocal::at_frame(8, [0u32; 1]);
     handle[0] = platform::call3(
         0x800D_F180,
         (archive + 4) as u32,
@@ -16279,20 +16298,23 @@ pub unsafe fn lift_build_3x3_sprite_block(
     while row < 3 {
         let mut enabled = 1u32;
         if row == 1 {
-            enabled = (rows << row_shift).wrapping_shr(31);
+            enabled = rows.checked_shl(row_shift).unwrap_or(0) >> 31;
         }
         let mut column = 0u32;
         while column < 3 {
-            if enabled != 0 && (column != 1 || ((columns << column_shift) as i32) < 0) {
-                crate::platform::in_frame(0x800B_E690, || lift_draw_node_from_model_word(
+            if enabled != 0
+                && (column != 1 || (columns.checked_shl(column_shift).unwrap_or(0) as i32) < 0)
+            {
+                draw_cell(
                     height,
                     cell,
                     owner,
                     handle.as_mut_ptr() as usize,
                     read_u32(names) as usize,
                     read_u32(words),
-                    crate::game::layouts::RecLiftBuild3x3SpriteBlockNames::at(names as usize).unk_4(),
-                ));
+                    crate::game::layouts::RecLiftBuild3x3SpriteBlockNames::at(names as usize)
+                        .unk_4(),
+                );
             }
             column += 1;
             words += 4;
@@ -16301,18 +16323,25 @@ pub unsafe fn lift_build_3x3_sprite_block(
         }
         row += 1;
     }
-    if crate::game::layouts::GlbW104LiftVariantFlagsAt802f0e48::at(W104_LIFT_VARIANT_FLAGS as usize).unk_0(index) == 0 {
+    if crate::game::layouts::GlbW104LiftVariantFlagsAt802f0e48::at(W104_LIFT_VARIANT_FLAGS as usize)
+        .unk_0(index)
+        == 0
+    {
         s_lift_actor_s.set_extra_cells_enabled(0);
     } else {
         s_lift_actor_s.set_extra_cells_enabled(1);
-        crate::platform::in_frame(0x800B_E950, || lift_fill_cells_grid_same_model(
-            this,
-            owner,
-            handle.as_mut_ptr() as usize,
-            crate::game::layouts::GlbW104LiftVariantFlagsAt802f0e48::at(W104_LIFT_VARIANT_FLAGS as usize).unk_0(index) as usize,
-            columns,
-            rows,
-        ));
+        crate::platform::call6(
+            0x800B_E950,
+            this as u32,
+            owner as u32,
+            handle.as_mut_ptr() as u32,
+            crate::game::layouts::GlbW104LiftVariantFlagsAt802f0e48::at(
+                W104_LIFT_VARIANT_FLAGS as usize,
+            )
+            .unk_0(index) as u32,
+            columns as u32,
+            rows as u32,
+        );
     }
 }
 
@@ -34158,7 +34187,7 @@ pub unsafe fn update_iggy_wan_kusari_model_800b9120(this: usize) {
     let vtable = SListOwnerS::at(this).sub_object_28() as usize;
     let method = read_u32(vtable + 0x10) as usize;
     platform::call1(method, (this + SListOwnerS::OFFSET_SUB_OBJECT_28) as u32);
-    crate::platform::in_frame(0x800B_9170, || d_iggy_wan_kusari_calc_mdl(this));
+    crate::platform::call1(0x800B_9170, this as u32);
 }
 
 // ===========================================================================
