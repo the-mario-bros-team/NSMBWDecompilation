@@ -41,6 +41,20 @@ internals, shader commands and scene object internals remain raw. Indexed and
 baked animation channels retain their encoded records for sampling. Texture
 palettes are supplied by the caller because names can differ.
 
+## Course execution
+
+* `GameBundle::sprite_profiles` borrows the same 483-entry map used for
+  course loading. `GameBundle::courses` shares tilesets and environments.
+  Each area's `AreaAssets::behavior` resolves ten-bit tile IDs through its
+  Pa0–Pa3 slots. The 67 tileset archives contain 17,152 behavior records.
+* `course::Object::parameters` exposes the settings word, layer and two
+  event numbers. Of 14,592 placements, 654 have an initial event mask and
+  20 specify both numbers. The spawner writes byte +7's mask first, then
+  +6's when set. `course_package::Actor::spawn_position` applies the signed
+  descriptor offsets and converts course Y to world Y.
+* `scene::Area::locations_by_id` preserves all 294 block 10 rectangles.
+  There are 287 distinct (course file, location ID) pairs.
+
 ## File inventory and remaining limits
 
 * The 820 U8 archives comprise Object (432), Stage (214), Layout (63),
@@ -58,7 +72,11 @@ palettes are supplied by the caller because names can differ.
 * The 212 replay headers and 261 course files retain unknown fields. The
   six movie tables expose 500 nine-word records each with unknown semantics.
   The 88 stream readers expose track and block layout. Sample decoding is
-  separate. The sound archive reader omits symbol lookup trees. The opening
+  separate. `sound_index::Index` reads all four symbol trees. Its
+  `group_file` checks group placements against the INFO file directory.
+  Of 197 placements, 76 are banks, 109 sequences, one a wave sound file
+  and 11 empty group tails. The 77 wave archives contain 44,519 wave
+  records counting shared placements. The opening
   banner reader checks envelope lengths without authenticating IMD5 digests.
 
 Set `NSMBW_EXTRACT` to the extraction root or files directory and run
