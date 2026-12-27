@@ -12,12 +12,61 @@ use std::{
     path::{Path, PathBuf},
 };
 
-pub(super) fn load_rules(path: Option<&Path>) -> io::Result<ActorRules> {
-    let Some(path) = path else {
-        return Ok(ActorRules::new());
-    };
+pub(super) struct ActorBindings {
+    aliases: Option<BTreeMap<u16, ProfileId>>,
+    pub rules: ActorRules,
+}
+
+impl ActorBindings {
+    pub fn load(aliases: Option<&Path>, rules: Option<&Path>) -> io::Result<Self> {
+        let aliases = aliases
+            .map(|path| read_table(path, "alias", |value| value.parse().ok().map(ProfileId)))
+            .transpose()?;
+        let rules = rules
+            .map(|path| {
+                read_table(path, "rule", |value| match value {
+                    "pickup" => Some(ActorBehavior::Pickup),
+                    "patrol" => Some(ActorBehavior::Patrol),
+                    "launch-pad" => Some(ActorBehavior::LaunchPad),
+                    _ => None,
+                })
+            })
+            .transpose()?
+            .unwrap_or_default()
+            .into_iter()
+            .map(|(id, behavior)| (ProfileId(id), behavior))
+            .collect();
+        Ok(Self { aliases, rules })
+    }
+
+    pub fn uses_explicit_aliases(&self) -> bool {
+        self.aliases.is_some()
+    }
+
+    pub fn profile(&self, sprite: u16) -> Option<ProfileId> {
+        match &self.aliases {
+            Some(aliases) => aliases.get(&sprite).copied(),
+            None => Some(ProfileId(sprite)),
+        }
+    }
+
+    fn explicit_profile(&self, sprite: u16) -> Option<ProfileId> {
+        self.aliases.as_ref()?.get(&sprite).copied()
+    }
+
+    fn has_rule(&self, sprite: u16) -> bool {
+        self.profile(sprite)
+            .is_some_and(|id| self.rules.contains_key(&id))
+    }
+}
+
+fn read_table<T>(
+    path: &Path,
+    label: &str,
+    parse_value: impl Fn(&str) -> Option<T>,
+) -> io::Result<BTreeMap<u16, T>> {
     let script = fs::read_to_string(path)?;
-    let mut rules = ActorRules::new();
+    let mut entries = BTreeMap::new();
     for (index, line) in script.lines().enumerate() {
         let text = line.split('#').next().unwrap_or_default();
         let mut fields = text.split_ascii_whitespace();
@@ -25,31 +74,28 @@ pub(super) fn load_rules(path: Option<&Path>) -> io::Result<ActorRules> {
         let fail = || {
             io::Error::new(
                 io::ErrorKind::InvalidData,
-                format!("invalid actor rule at line {}", index + 1),
+                format!("invalid actor {label} at line {}", index + 1),
             )
         };
         let id = id.parse::<u16>().map_err(|_| fail())?;
-        let behavior = match fields.next() {
-            Some("pickup") => ActorBehavior::Pickup,
-            Some("patrol") => ActorBehavior::Patrol,
-            Some("launch-pad") => ActorBehavior::LaunchPad,
-            _ => return Err(fail()),
-        };
-        if fields.next().is_some() || rules.insert(ProfileId(id), behavior).is_some() {
+        let value = fields.next().and_then(&parse_value).ok_or_else(fail)?;
+        if fields.next().is_some() || entries.insert(id, value).is_some() {
             return Err(fail());
         }
     }
-    Ok(rules)
+    Ok(entries)
 }
 
-pub(super) fn run(path: &Path, rules: &ActorRules) -> Result<String, Box<dyn Error>> {
+pub(super) fn run(path: &Path, bindings: &ActorBindings) -> Result<String, Box<dyn Error>> {
     let paths = archives(path)?;
     let mut parsed = 0;
     let mut files = 0;
     let mut instances = 0;
     let mut covered = 0;
+    let mut aliased = 0;
     let mut populated = 0;
     let mut all_ruled = 0;
+    let mut all_aliased = 0;
     let mut frequency = BTreeMap::<u16, usize>::new();
     for path in &paths {
         let Ok(bytes) = fs::read(path) else { continue };
@@ -60,34 +106,45 @@ pub(super) fn run(path: &Path, rules: &ActorRules) -> Result<String, Box<dyn Err
         files += course.files().len();
         let mut stage_instances = 0;
         let mut stage_covered = 0;
+        let mut stage_aliased = 0;
         for object in course.files().iter().flat_map(|file| &file.course.objects) {
             *frequency.entry(object.kind).or_default() += 1;
             stage_instances += 1;
-            stage_covered += usize::from(rules.contains_key(&ProfileId(object.kind)));
+            stage_covered += usize::from(bindings.has_rule(object.kind));
+            stage_aliased += usize::from(bindings.explicit_profile(object.kind).is_some());
         }
         instances += stage_instances;
         covered += stage_covered;
+        aliased += stage_aliased;
         if stage_instances > 0 {
             populated += 1;
             all_ruled += usize::from(stage_instances == stage_covered);
+            all_aliased += usize::from(stage_instances == stage_aliased);
         }
     }
     let mut ranked: Vec<_> = frequency.into_iter().collect();
     ranked.sort_unstable_by_key(|&(kind, count)| (std::cmp::Reverse(count), kind));
     let declared_kinds = ranked
         .iter()
-        .filter(|&&(id, _)| rules.contains_key(&ProfileId(id)))
+        .filter(|&&(id, _)| bindings.has_rule(id))
+        .count();
+    let aliased_kinds = ranked
+        .iter()
+        .filter(|&&(id, _)| bindings.explicit_profile(id).is_some())
         .count();
     let mut out = format!(
-        "{{\"mode\":\"actor-audit\",\"archives\":{},\"parsed_archives\":{parsed},\"unreadable_archives\":{},\"area_files\":{files},\"archives_with_actors\":{populated},\"actor_instances\":{instances},\"actor_types\":{},\"behavior_rule_instances\":{covered},\"behavior_rule_types\":{declared_kinds},\"marker_only_instances\":{},\"archives_with_all_actor_rules\":{all_ruled},\"types\":[",
+        "{{\"mode\":\"actor-audit\",\"archives\":{},\"parsed_archives\":{parsed},\"unreadable_archives\":{},\"area_files\":{files},\"archives_with_actors\":{populated},\"actor_instances\":{instances},\"actor_types\":{},\"profile_alias_instances\":{aliased},\"profile_alias_types\":{aliased_kinds},\"archives_with_all_profile_aliases\":{all_aliased},\"behavior_rule_instances\":{covered},\"behavior_rule_types\":{declared_kinds},\"marker_only_instances\":{},\"archives_with_all_actor_rules\":{all_ruled},\"types\":[",
         paths.len(), paths.len() - parsed, ranked.len(), instances - covered
     );
     for (index, (id, count)) in ranked.into_iter().enumerate() {
         let comma = if index == 0 { "" } else { "," };
-        let rule = rules.contains_key(&ProfileId(id));
+        let rule = bindings.has_rule(id);
+        let profile = bindings
+            .explicit_profile(id)
+            .map_or_else(|| "null".into(), |id| id.0.to_string());
         write!(
             out,
-            "{comma}{{\"id\":{id},\"instances\":{count},\"has_rule\":{rule}}}"
+            "{comma}{{\"id\":{id},\"instances\":{count},\"profile_alias\":{profile},\"has_rule\":{rule}}}"
         )?;
     }
     out.push_str("]}");

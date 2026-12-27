@@ -655,3 +655,62 @@ fn authored_profile_rules_require_a_registered_course() {
         Err(native_engine::EngineError::UnknownCourse(_))
     ));
 }
+
+#[test]
+fn unmapped_sprite_remains_a_marker_when_its_number_matches_a_bound_profile() {
+    use native_runtime::authored_actors::ActorBehavior;
+
+    let mut bytes = stage_bytes();
+    let offset = u32::from_be_bytes(bytes[56..60].try_into().unwrap()) as usize;
+    for object in bytes[offset..offset + 32].chunks_exact_mut(16) {
+        object[2..4].copy_from_slice(&4_u16.to_be_bytes());
+        object[4..6].copy_from_slice(&2_u16.to_be_bytes());
+        object[12] = 1;
+    }
+    let archive = CourseArchive::parse(u8_archive(&[("course1.bin", bytes)])).unwrap();
+    let sets = tilesets();
+    let mut import = rules(&sets);
+    import.profiles = BTreeMap::from([(7, ProfileId(8))]);
+    let mut game = engine();
+    let id = course(0, 0);
+    archive
+        .register_with_unmapped_markers(&mut game, id, import)
+        .unwrap();
+    game.register_actor_rules(id, BTreeMap::from([(ProfileId(8), ActorBehavior::Pickup)]))
+        .unwrap();
+    map(&mut game, 1);
+    let stage = menu(&mut game, MenuAction::Confirm);
+    assert_eq!(game.session().hud.coins, 1);
+    assert!(game.session().active_stage().unwrap().actors.is_empty());
+    let world = stage.world.unwrap();
+    assert_eq!(
+        world
+            .sprites
+            .iter()
+            .filter(|sprite| sprite.resource == 8)
+            .count(),
+        1
+    );
+
+    let mut restored = NativeEngine::from_snapshot(&game.snapshot()).unwrap();
+    assert_eq!(frame(&mut game).digests(), frame(&mut restored).digests());
+    assert_eq!(restored.session().hud.coins, 1);
+}
+
+#[test]
+fn unmapped_markers_use_the_selected_entrance_area() {
+    let archive = authored_archive();
+    let sets = tilesets();
+    let mut import = rules(&sets);
+    import.entrance = Some(2);
+    import.profiles.clear();
+    let mut game = engine();
+    archive
+        .register_with_unmapped_markers(&mut game, course(0, 0), import)
+        .unwrap();
+    map(&mut game, 1);
+    let world = menu(&mut game, MenuAction::Confirm).world.unwrap();
+    assert!(world.sprites.iter().any(|sprite| sprite.resource == 8));
+    assert!(!world.sprites.iter().any(|sprite| sprite.resource == 7));
+    assert!(game.session().active_stage().unwrap().actors.is_empty());
+}

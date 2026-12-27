@@ -1,19 +1,17 @@
-use super::{actor_audit, demo, options::ArchiveOptions};
+use super::{actor_audit::ActorBindings, demo, options::ArchiveOptions};
 use game_files::course::StageFile;
 use native_engine::{
     retail_bridge::{boot_from_save, load_collision_tileset, CourseArchive, CourseImport},
     NativeEngine,
 };
-use native_runtime::{
-    tile_collision::CELL_SIZE, CourseId, CourseUnlockGraph, Environment, ProfileId,
-};
-use std::{error::Error, fs, path::Path};
+use native_runtime::{tile_collision::CELL_SIZE, CourseId, CourseUnlockGraph, Environment};
+use std::{error::Error, fs};
 
 pub(super) fn boot(
     options: &ArchiveOptions,
     slot: Option<u8>,
     players: u8,
-    rule_path: Option<&Path>,
+    bindings: ActorBindings,
 ) -> Result<NativeEngine, Box<dyn Error>> {
     let archive = CourseArchive::parse(fs::read(&options.path)?)?;
     let file = match options.file {
@@ -41,7 +39,11 @@ pub(super) fn boot(
         .course
         .objects
         .iter()
-        .map(|object| (object.kind, ProfileId(object.kind)))
+        .filter_map(|object| {
+            bindings
+                .profile(object.kind)
+                .map(|profile| (object.kind, profile))
+        })
         .collect();
     let dimensions = grid_size(file);
     let goal = options.goal.unwrap_or_else(|| {
@@ -56,26 +58,26 @@ pub(super) fn boot(
         world: 0,
         course: 0,
     };
-    let rules = actor_audit::load_rules(rule_path)?;
-    archive.register(
-        &mut engine,
-        id,
-        CourseImport {
-            file_number: file.number,
-            entrance: options.entrance,
-            profiles,
-            tilesets: &tilesets,
-            collision_layer: 1,
-            grid_size: dimensions,
-            time_limit: 180,
-            environment: Environment::default(),
-            normal_goal: goal,
-            secret_goal: None,
-            star_coins: [None; 3],
-        },
-    )?;
-    if !rules.is_empty() {
-        engine.register_actor_rules(id, rules)?;
+    let import = CourseImport {
+        file_number: file.number,
+        entrance: options.entrance,
+        profiles,
+        tilesets: &tilesets,
+        collision_layer: 1,
+        grid_size: dimensions,
+        time_limit: 180,
+        environment: Environment::default(),
+        normal_goal: goal,
+        secret_goal: None,
+        star_coins: [None; 3],
+    };
+    if bindings.uses_explicit_aliases() {
+        archive.register_with_unmapped_markers(&mut engine, id, import)?;
+    } else {
+        archive.register(&mut engine, id, import)?;
+    }
+    if !bindings.rules.is_empty() {
+        engine.register_actor_rules(id, bindings.rules)?;
     }
     demo::add_effects(&mut engine);
     demo::enter_first_course(&mut engine)?;

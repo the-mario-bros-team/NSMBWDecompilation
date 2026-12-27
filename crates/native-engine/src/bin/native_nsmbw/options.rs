@@ -4,9 +4,9 @@ use std::{ffi::OsString, path::PathBuf};
 
 pub(super) const HELP: &str = "\
 native-nsmbw --headless-demo --ticks N [--out-png PATH] [--out-wav PATH]
-native-nsmbw --course-arc PATH --ticks N [--goal X,Y,W,H] [--actor-rules PATH]
+native-nsmbw --course-arc PATH --ticks N [--goal X,Y,W,H] [--actor-profiles PATH] [--actor-rules PATH]
             [--tileset SLOT PATH] [--course-file N] [--entrance N] [--save-in PATH]
-native-nsmbw --audit-course-actors PATH [--actor-rules PATH] [--summary-json PATH]
+native-nsmbw --audit-course-actors PATH [--actor-profiles PATH] [--actor-rules PATH] [--summary-json PATH]
 native-nsmbw --campaign-soak --ticks N
 native-nsmbw --full-suite-smoke [--ticks N] [--out-png PATH] [--out-wav PATH]
 native-nsmbw --boss-demo --ticks N
@@ -45,6 +45,7 @@ pub(super) struct Options {
     pub archive: Option<ArchiveOptions>,
     pub actor_audit: Option<PathBuf>,
     pub actor_rules: Option<PathBuf>,
+    pub actor_profiles: Option<PathBuf>,
     pub save_slot: Option<u8>,
     pub players: Option<u8>,
     pub record_replay: Option<PathBuf>,
@@ -69,7 +70,7 @@ pub(super) fn parse(mut args: impl Iterator<Item = OsString>) -> Result<Option<O
         (None, None, None, None, None);
     let (mut script_path, mut save_out) = (None, None);
     let (mut save_slot, mut players) = (None, None);
-    let (mut actor_audit, mut actor_rules) = (None, None);
+    let (mut actor_audit, mut actor_rules, mut actor_profiles) = (None, None, None);
     let (mut record_replay, mut play_replay, mut summary_json) = (None, None, None);
     let (mut verify_determinism, mut archive_requires_goal) = (false, false);
     let mut tilesets = [None, None, None, None];
@@ -99,6 +100,7 @@ pub(super) fn parse(mut args: impl Iterator<Item = OsString>) -> Result<Option<O
                 actor_audit = Some(PathBuf::from(value()?));
             }
             "--actor-rules" => once(&mut actor_rules, PathBuf::from(value()?), flag)?,
+            "--actor-profiles" => once(&mut actor_profiles, PathBuf::from(value()?), flag)?,
             "--campaign-soak" => once(&mut mode, Mode::Campaign, flag)?,
             "--full-suite-smoke" => once(&mut mode, Mode::FullSuite, flag)?,
             "--course-archive" | "--course-arc" => {
@@ -170,6 +172,9 @@ pub(super) fn parse(mut args: impl Iterator<Item = OsString>) -> Result<Option<O
     if actor_rules.is_some() && !matches!(mode, Mode::Archive | Mode::ActorAudit) {
         return Err("actor rules require an authored archive or actor audit".into());
     }
+    if actor_profiles.is_some() && !matches!(mode, Mode::Archive | Mode::ActorAudit) {
+        return Err("actor profiles require an authored archive or actor audit".into());
+    }
     if mode == Mode::FullSuite {
         if inputs.is_some() || script_path.is_some() {
             return Err("full suite uses its built-in controls or a recorded replay".into());
@@ -234,7 +239,7 @@ pub(super) fn parse(mut args: impl Iterator<Item = OsString>) -> Result<Option<O
                 || height.is_some()
             {
                 return Err(
-                    "actor audit only accepts an optional rules file and JSON output".into(),
+                    "actor audit only accepts an optional rules file, profile aliases, and JSON output".into(),
                 );
             }
             None
@@ -279,6 +284,7 @@ pub(super) fn parse(mut args: impl Iterator<Item = OsString>) -> Result<Option<O
             || play_replay.as_ref() == Some(*path)
             || script_path.as_ref() == Some(*path)
             || actor_rules.as_ref() == Some(*path)
+            || actor_profiles.as_ref() == Some(*path)
             || actor_audit.as_ref() == Some(*path)
         {
             return Err("input and output files need distinct paths".into());
@@ -296,6 +302,7 @@ pub(super) fn parse(mut args: impl Iterator<Item = OsString>) -> Result<Option<O
         archive,
         actor_audit,
         actor_rules,
+        actor_profiles,
         save_slot,
         players,
         record_replay,

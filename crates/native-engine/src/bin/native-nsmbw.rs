@@ -78,8 +78,11 @@ fn audit(args: &Options) -> Result<String, Box<dyn Error>> {
         .actor_audit
         .as_deref()
         .ok_or("missing actor audit input")?;
-    let rules = actor_audit::load_rules(args.actor_rules.as_deref())?;
-    actor_audit::run(input, &rules)
+    let bindings = actor_audit::ActorBindings::load(
+        args.actor_profiles.as_deref(),
+        args.actor_rules.as_deref(),
+    )?;
+    actor_audit::run(input, &bindings)
 }
 
 enum Driver {
@@ -123,7 +126,10 @@ fn boot_run(args: &Options, players: u8) -> Result<(NativeEngine, Driver), Box<d
                     options,
                     args.save_slot,
                     players,
-                    args.actor_rules.as_deref(),
+                    actor_audit::ActorBindings::load(
+                        args.actor_profiles.as_deref(),
+                        args.actor_rules.as_deref(),
+                    )?,
                 )?,
                 None => demo::boot(args.save_slot, players, args.mode == Mode::Boss)?,
             };

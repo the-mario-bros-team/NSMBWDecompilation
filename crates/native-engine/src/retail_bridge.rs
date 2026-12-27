@@ -11,8 +11,8 @@ use native_runtime::course_play::CourseFeatures;
 use native_runtime::{
     stage::COURSE_CELL,
     tile_collision::{GridWindow, Slope, CELL_SIZE, MAX_COURSE_CELLS},
-    Aabb, Campaign, CollisionGrid, CourseId, CourseUnlockGraph, Environment, ProfileId, Quad,
-    TileKind, Vec3,
+    Aabb, ActorId, Campaign, CollisionGrid, CourseId, CourseUnlockGraph, Environment, ProfileId,
+    Quad, Sprite, TileKind, Vec3,
 };
 use std::{collections::BTreeMap, fmt};
 
@@ -84,6 +84,27 @@ impl CourseArchive {
         id: CourseId,
         import: CourseImport<'_>,
         features: CourseFeatures,
+    ) -> Result<(), ImportError> {
+        self.register_inner(engine, id, import, features, false)
+    }
+
+    /// Register explicit profiles and draw other sprite records as static markers.
+    pub fn register_with_unmapped_markers(
+        &self,
+        engine: &mut NativeEngine,
+        id: CourseId,
+        import: CourseImport<'_>,
+    ) -> Result<(), ImportError> {
+        self.register_inner(engine, id, import, CourseFeatures::default(), true)
+    }
+
+    fn register_inner(
+        &self,
+        engine: &mut NativeEngine,
+        id: CourseId,
+        import: CourseImport<'_>,
+        features: CourseFeatures,
+        show_unmapped_markers: bool,
     ) -> Result<(), ImportError> {
         features.validate().map_err(ImportError::Stage)?;
         let mut file = self
@@ -206,6 +227,7 @@ impl CourseArchive {
                     star_coins: import.star_coins,
                 },
                 import.collision_layer,
+                show_unmapped_markers,
             )
             .map_err(ImportError::Engine)?;
         engine
@@ -257,6 +279,27 @@ pub fn boot_from_save(
         .filter(|&slot| slot < 3)
         .unwrap_or(0);
     Ok(engine)
+}
+
+pub(crate) fn unmapped_markers(course: &CourseSpec) -> BTreeMap<u8, Vec<Sprite>> {
+    let mut markers = BTreeMap::<u8, Vec<Sprite>>::new();
+    for (index, object) in course.stage.course.objects.iter().enumerate() {
+        if !course.profiles.contains_key(&object.kind) {
+            let marker = Sprite {
+                // Use a distinct range from the stage registry and player markers.
+                actor: ActorId((1 << 63) | index as u64),
+                position: Vec3 {
+                    x: f32::from(object.x) * COURSE_CELL,
+                    y: f32::from(object.y) * COURSE_CELL,
+                    z: 0.0,
+                },
+                resource: u32::from(object.kind),
+                layer: 0,
+            };
+            markers.entry(object.area).or_default().push(marker);
+        }
+    }
+    markers
 }
 
 pub(crate) fn geometry(course: &CourseSpec, collision_layer: usize) -> Vec<Quad> {

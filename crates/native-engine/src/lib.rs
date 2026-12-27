@@ -86,6 +86,7 @@ impl std::error::Error for EngineError {}
 struct RegisteredCourse {
     spec: CourseSpec,
     tiles: Vec<native_runtime::Quad>,
+    unmapped_markers: BTreeMap<u8, Vec<native_runtime::Sprite>>,
 }
 
 #[derive(Clone)]
@@ -300,7 +301,7 @@ impl NativeEngine {
     }
 
     pub fn register_course(&mut self, id: CourseId, course: CourseSpec) -> Result<(), EngineError> {
-        self.register_course_with_layer(id, course, 1)
+        self.register_course_with_layer(id, course, 1, false)
     }
 
     fn register_course_with_layer(
@@ -308,6 +309,7 @@ impl NativeEngine {
         id: CourseId,
         course: CourseSpec,
         collision_layer: usize,
+        show_unmapped_markers: bool,
     ) -> Result<(), EngineError> {
         if CourseId::new(id.world, id.course).is_none() {
             return Err(EngineError::UnknownCourse(id));
@@ -341,11 +343,17 @@ impl NativeEngine {
             }
         }
         let tiles = retail_bridge::geometry(&course, collision_layer);
+        let unmapped_markers = if show_unmapped_markers {
+            retail_bridge::unmapped_markers(&course)
+        } else {
+            BTreeMap::new()
+        };
         self.state.courses.insert(
             id,
             Arc::new(RegisteredCourse {
                 spec: course,
                 tiles,
+                unmapped_markers,
             }),
         );
         if self.state.selected.is_none() {
@@ -840,6 +848,13 @@ impl NativeEngine {
             .active
             .as_ref()
             .ok_or(EngineError::Stage("active course data missing"))?;
+        if let Some(markers) = self
+            .session
+            .active_stage()
+            .and_then(|stage| course.unmapped_markers.get(&stage.current_area()))
+        {
+            step.frame.sprites.extend_from_slice(markers);
+        }
         let viewport = &step.frame.viewport;
         let camera = step.frame.camera;
         let left = camera.x - viewport.width * 0.5 - viewport.x;

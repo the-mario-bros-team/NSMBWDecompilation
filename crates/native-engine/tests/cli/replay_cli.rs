@@ -1103,3 +1103,143 @@ fn authored_arc_executes_requested_actor_behavior_and_replays_it() {
         field(&baseline, "replay_digest")
     );
 }
+
+#[test]
+fn actor_census_separates_explicit_profile_aliases_from_behavior_rules() {
+    let tmp = Scratch::new();
+    let (arc, _) = authored(&tmp);
+    let aliases = tmp.path("aliases.tsv");
+    let rules = tmp.path("rules.txt");
+    fs::write(&aliases, "# only one sprite is mapped\n7 900\n99 500\n").unwrap();
+    fs::write(&rules, "8 pickup\n").unwrap();
+    let report = stdout(run(&[
+        "--audit-course-actors",
+        path(&arc),
+        "--actor-profiles",
+        path(&aliases),
+        "--actor-rules",
+        path(&rules),
+    ]));
+    assert_eq!(field(&report, "actor_instances"), "2");
+    assert_eq!(field(&report, "profile_alias_instances"), "1");
+    assert_eq!(field(&report, "profile_alias_types"), "1");
+    assert_eq!(field(&report, "archives_with_all_profile_aliases"), "0");
+    assert_eq!(field(&report, "behavior_rule_instances"), "0");
+    assert_eq!(field(&report, "marker_only_instances"), "2");
+    assert!(report.contains("\"profile_alias\":900,\"has_rule\":false"));
+    assert!(report.contains("\"profile_alias\":null,\"has_rule\":false"));
+}
+
+#[test]
+fn two_authored_sprite_types_can_share_a_profile() {
+    let tmp = Scratch::new();
+    let (arc, _) = authored(&tmp);
+    let aliases = tmp.path("aliases.tsv");
+    let rules = tmp.path("rules.txt");
+    fs::write(&aliases, "7 900\n8 900\n").unwrap();
+    fs::write(&rules, "900 launch-pad\n").unwrap();
+    let report = stdout(run(&[
+        "--audit-course-actors",
+        path(&arc),
+        "--actor-profiles",
+        path(&aliases),
+        "--actor-rules",
+        path(&rules),
+    ]));
+    assert_eq!(field(&report, "profile_alias_instances"), "2");
+    assert_eq!(field(&report, "profile_alias_types"), "2");
+    assert_eq!(field(&report, "archives_with_all_profile_aliases"), "1");
+    assert_eq!(field(&report, "behavior_rule_instances"), "2");
+    assert_eq!(field(&report, "behavior_rule_types"), "2");
+    assert_eq!(field(&report, "archives_with_all_actor_rules"), "1");
+    assert_eq!(report.matches("\"profile_alias\":900").count(), 2);
+}
+
+#[test]
+fn a_present_but_empty_profile_manifest_uses_strict_aliases() {
+    let tmp = Scratch::new();
+    let (arc, _) = authored(&tmp);
+    let aliases = tmp.path("aliases.tsv");
+    let rules = tmp.path("rules.txt");
+    fs::write(&aliases, "# no aliases\n").unwrap();
+    fs::write(&rules, "7 pickup\n8 patrol\n").unwrap();
+    let report = stdout(run(&[
+        "--audit-course-actors",
+        path(&arc),
+        "--actor-profiles",
+        path(&aliases),
+        "--actor-rules",
+        path(&rules),
+    ]));
+    assert_eq!(field(&report, "profile_alias_instances"), "0");
+    assert_eq!(field(&report, "behavior_rule_instances"), "0");
+    assert_eq!(field(&report, "marker_only_instances"), "2");
+}
+
+#[test]
+fn actor_profile_manifest_rejects_duplicate_and_out_of_range_rows() {
+    let tmp = Scratch::new();
+    let (arc, _) = authored(&tmp);
+    let aliases = tmp.path("aliases.tsv");
+    let options = [
+        "--audit-course-actors",
+        path(&arc),
+        "--actor-profiles",
+        path(&aliases),
+    ];
+    fs::write(&aliases, "7 900\n7 901\n").unwrap();
+    rejection(&options, "invalid actor alias at line 2");
+    fs::write(&aliases, "7 65536\n").unwrap();
+    rejection(&options, "invalid actor alias at line 1");
+    fs::write(&aliases, "7 1 extra\n").unwrap();
+    rejection(&options, "invalid actor alias at line 1");
+}
+
+#[test]
+fn actor_profile_manifest_requires_archive_or_audit_mode() {
+    rejection(
+        &[
+            "--headless-demo",
+            "--ticks",
+            "12",
+            "--actor-profiles",
+            "unused.txt",
+        ],
+        "actor profiles require an authored archive or actor audit",
+    );
+}
+
+#[test]
+fn archived_profile_aliases_apply_rules_and_preserve_deterministic_playback() {
+    let tmp = Scratch::new();
+    let (arc, tiles) = authored(&tmp);
+    let aliases = tmp.path("aliases.tsv");
+    let rules = tmp.path("rules.txt");
+    fs::write(&aliases, "7 908\n").unwrap();
+    fs::write(&rules, "908 patrol\n").unwrap();
+    let before = stdout(run_owned(&archive(
+        &arc,
+        &tiles,
+        &["--inputs", "", "--actor-rules", path(&rules)],
+    )));
+    let args = archive(
+        &arc,
+        &tiles,
+        &[
+            "--inputs",
+            "",
+            "--actor-profiles",
+            path(&aliases),
+            "--actor-rules",
+            path(&rules),
+            "--verify-determinism",
+        ],
+    );
+    let out = stdout(run_owned(&args));
+    assert_eq!(out, stdout(run_owned(&args)));
+    assert_eq!(field(&out, "determinism_verified"), "true");
+    assert_ne!(
+        field(&out, "replay_digest"),
+        field(&before, "replay_digest")
+    );
+}
