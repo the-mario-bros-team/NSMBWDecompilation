@@ -179,14 +179,16 @@ def rel_sections(ram):
 @cache
 def accessors():
     views = set()
-    angles = set()
+    fields = {}
     source = (ROOT.parent / "src/game/layouts.rs").read_text(encoding="utf-8")
     for name, block in re.findall(r"(?ms)^impl (\w+) \{(.*?)^}", source):
         for method, line in re.findall(r"fn (\w+)([^\n]+)", block):
-            if method == "angle" and line.strip() == (
-                "(&self) -> Ang3 { Ang3 { addr: self.addr + Self::OFFSET_ANGLE as u32 } }"
-            ):
-                angles.add(name)
+            field = re.fullmatch(
+                r"\(&self\) -> (\w+) \{ \1 \{ addr: self\.addr \+ Self::OFFSET_[A-Z0-9_]+ as u32 \} \}",
+                line.strip(),
+            )
+            if field:
+                fields[name, method] = field[1]
             if method.endswith("_addr") and re.fullmatch(
                 r"\(&self\) -> u32 \{ self\.addr \+ Self::OFFSET_[A-Z0-9_]+ as u32 \}",
                 line.strip(),
@@ -196,7 +198,7 @@ def accessors():
                 r"platform::(?:read|write)_[iu](?:8|16|32|64)\(", line
             ) and not re.search(r"f32|f64|call|guest_fn", line):
                 views.add((name, method))
-    return views, {name for name, _ in views}, angles
+    return views, {name for name, _ in views | fields.keys()}, fields
 
 
 @cache
@@ -230,45 +232,107 @@ def functions(module):
     return result
 
 
-def integer_tail_args(module, source, target):
-    """Expose all arguments to the normal Rust scan after proving one literal call."""
+@cache
+def address_constants(module):
+    """Only unambiguous module-level literal addresses."""
+    result = {}
+    for name, addr in re.findall(
+        r"(?m)^const (\w+): usize = (0x[0-9a-fA-F_]+);$", module_text(module)
+    ):
+        result[name] = addr if name not in result else None
+    return result
+
+
+@cache
+def rel_text():
+    """Use the same section-1 placeholder addresses as platform::rel."""
+    text = (ROOT.parent / "src/platform.rs").read_text(encoding="utf-8")
+    table = text.split("pub const REL_SECTIONS:", 1)[1].split("];", 1)[0]
+    return {
+        int(mid): (int(start, 16), int(size, 16))
+        for start, size, mid in re.findall(r"\((0x\w+), (0x\w+), (\d+), 1\)", table)
+    }
+
+
+def integer_call_args(module, source, targets, rel=None):
+    """Resolve platform calls and leave all arguments in the Rust scan."""
+    text = module_text(module)
     calls = list(
         re.finditer(
             r"(?<![\w.:])((?:crate::)?platform::)?(call[0-8])\s*"
-            r"\(\s*(0x[0-9a-fA-F_]+)\s*([,)])",
+            r"\(\s*(0x[0-9a-fA-F_]+|[A-Z][A-Z0-9_]*|"
+            r"platform::rel\(0x[0-9a-fA-F_]+usize\))\s*([,)])",
             source,
         )
     )
-    if len(calls) != 1:
-        return ""
-    call = calls[0]
-    if int(call[3], 16) != target or (call[2] == "call0") != (call[4] == ")"):
-        return ""
-    # Resolve bare callN and platform::callN imports explicitly. Never infer
-    # an integer ABI from a local function or a method with the same name.
-    if call[1] != "crate::platform::":
-        text = module_text(module)
-        binding = "self" if call[1] else call[2]
-        direct = "platform" if call[1] else "platform::" + binding
-        if not re.search(
-            rf"(?m)^use crate::(?:{direct}\s*;|platform::\s*\{{[^{{}};]*\b{binding}\s*[,}}])",
-            text,
-        ):
+    found = []
+    for call in reversed(calls):
+        addr = call[3]
+        if addr.startswith("platform::rel("):
+            placeholder = int(addr[len("platform::rel(") : -6], 16)
+            if not rel or placeholder not in rel:
+                return ""
+            found.append(rel[placeholder])
+        else:
+            if not addr.startswith("0x"):
+                if re.search(rf"\b{addr}\b\s*(?::|=)", source):
+                    return ""
+                addr = address_constants(module).get(addr)
+                if not addr:
+                    return ""
+            if rel and int(addr, 16) in rel.values():
+                return ""
+            found.append(int(addr, 16))
+        if (call[2] == "call0") != (call[4] == ")"):
             return ""
-        if not call[1] and re.search(rf"\b{binding}\b", source[: call.start()]):
-            return ""
-    # Remove only the resolved function name, not its arguments. Dynamic
-    # calls, float helpers and additional invocations still fail the scan.
-    return source[: call.start()] + source[call.end(2) :]
+        if call[1] != "crate::platform::":
+            binding = "self" if call[1] else call[2]
+            direct = "platform" if call[1] else "platform::" + binding
+            if not re.search(
+                rf"(?m)^use crate::(?:{direct}\s*;|platform::\s*\{{[^{{}};]*\b{binding}\s*[,}}])",
+                text,
+            ):
+                return ""
+            if not call[1] and re.search(
+                rf"\b{binding}\b(?!\s*\()", source[: call.start()]
+            ):
+                return ""
+        source = source[: call.start()] + source[call.end(2) :]
+    # Match multiplicities too. A tail may have exactly one call, while
+    # the framed wrappers can contain several BLs to the same leaf.
+    return source if found and sorted(found) == sorted(targets) else ""
 
 
-def rust_integer(path, depth=0, source=None, *, tail=None):
+@cache
+def save_offsets():
+    """Pin the save slot byte, four-enemy row and 42-course row arithmetic."""
+    module = "game_data::mj2d_game"
+    text = module_text(module)
+    block = re.search(r"(?ms)^impl DMj2dGame \{.*?^}", text)
+    return (
+        block is not None
+        and "const MAP_ENEMIES: u32 = 4;" in text
+        and "const COURSES_PER_WORLD: u32 = 42;" in text
+        and " ".join(functions(module).get("save", "").split())
+        == "fn save(record: usize) -> DMj2dGame { DMj2dGame::at(record) }"
+        and reviewed(
+            block[0],
+            "f00bfcb0279b37ed13ca696bb11178c226fa2ab391e6da97f4c07af3a2013e59",
+        )
+    )
+
+
+def rust_integer(path, depth=0, source=None, *, targets=None, rel=None):
     """Restrict Rust to integer helpers, guest memory and checked layout accessors."""
     module, _, name = path.rpartition("::")
     if source is None:
         source = functions(module).get(name, "")
-    if tail is not None:
-        source = integer_tail_args(module, source, tail)
+    if targets is not None:
+        source = integer_call_args(module, source, targets, rel)
+    # Generated call_<callee>_<entry> is a declaration, not an indirect
+    # call. Keep the entire signature and every reference in the body.
+    if re.fullmatch(r"call_[0-9a-f]{8}_[0-9a-f]{8}", name):
+        source = source.replace(f"fn {name}(", "fn wrapper(", 1)
     if (
         not source
         or depth > 2
@@ -299,16 +363,23 @@ def rust_integer(path, depth=0, source=None, *, tail=None):
                 continue
             return False
         if prefix.endswith("."):
+            if (
+                module == "game_data::mj2d_game"
+                and fn in {"byte_at", "world_byte_at", "course_flags_at"}
+                and re.search(r"(?<![\w.:])save\(record\)\.$", prefix)
+                and save_offsets()
+            ):
+                continue
             if path == "runtime::cpp::copy_longs_unaligned" and fn == "checked_shr":
                 continue
             if re.fullmatch(
-                r"wrapping_(?:add|sub|mul|neg|shl|shr)|leading_zeros|trailing_zeros|rotate_(?:left|right)|clamp|min|max|checked_rem|checked_div|unwrap_or|count_ones",
+                r"wrapping_(?:add|add_signed|sub|mul|neg|abs|shl|shr)|leading_zeros|trailing_zeros|rotate_(?:left|right)|clamp|min|max|checked_rem|checked_div|checked_shl|unwrap_or|count_ones",
                 fn,
             ):
                 continue
-            # Resolve one generated Ang3 view, never a method by name alone.
-            methods, _, angles = accessors()
-            chain = re.search(r"\.angle\(\)\s*\.$", prefix)
+            # Resolve one embedded layout view, never a method by name alone.
+            methods, _, fields = accessors()
+            chain = re.search(r"\.(\w+)\(\)\s*\.$", prefix)
             receiver = re.search(
                 r"(\w+)::at\([^();]*\)\s*\.$|(\w+)\s*\.$",
                 prefix[: chain.start() + 1] if chain else prefix,
@@ -316,10 +387,8 @@ def rust_integer(path, depth=0, source=None, *, tail=None):
             if receiver:
                 owner = receiver[1] or views.get(receiver[2])
                 if chain:
-                    if owner not in angles:
-                        return False
-                    owner = "Ang3"
-                if (owner, fn) in methods or (fn == "angle" and owner in angles):
+                    owner = fields.get((owner, chain[1]))
+                if (owner, fn) in methods or (owner, fn) in fields:
                     continue
             return False
         if re.fullmatch(r"(?:read|write)_[ui](?:8|16|32|64)|rel", fn) and (
@@ -611,6 +680,52 @@ def irq_helpers(segments, ram):
     return True
 
 
+def linked_calls(pc, code):
+    """Straight E1 LR frame with only direct calls to be proved separately."""
+    words = list(struct.unpack(f">{len(code) // 4}I", code))
+    while words and not words[-1]:
+        words.pop()
+    if len(words) < 8 or words[0] >> 16 != 0x9421 or words[1] != 0x7C0802A6:
+        return []
+    frame = 0x10000 - (words[0] & 0xFFFF)
+    if (
+        not 16 <= frame <= 0x400
+        or frame % 8
+        or words[-3:] != [0x7C0803A6, 0x38210000 + frame, 0x4E800020]
+        or 0x90010004 + frame not in words[2:7]
+        or 0x80010004 + frame not in words[-8:-3]
+    ):
+        return []
+    saved = words.index(0x90010004 + frame)
+    restored = words.index(0x80010004 + frame, len(words) - 8)
+    targets = []
+    # Keep instruction indices stable for the existing local-branch check.
+    # Only the two LR moves and the direct BLs are accounted for here.
+    words[1] = words[-3] = 0x60000000
+    for i, word in enumerate(words[:-1]):
+        if word & 0xFC000003 == 0x48000001:
+            if not saved < i < restored:
+                return []
+            delta = ((word & 0x3FFFFFC) ^ 0x2000000) - 0x2000000
+            targets.append(pc + 4 * i + delta)
+            words[i] = 0x60000000
+        elif word >> 26 in (16, 18):
+            sign = 1 << (15 if word >> 26 == 16 else 25)
+            delta = ((word & (2 * sign - 4)) ^ sign) - sign
+            if not saved < i < restored or not saved < i + delta // 4 <= restored:
+                return []
+        elif word & 0xFC00FFFF == 0x4C000020:
+            return []
+    if not targets:
+        return []
+    try:
+        if check_code(pc, struct.pack(f">{len(words)}I", *words)):
+            return []
+    except ValueError:
+        return []
+    return targets
+
+
 def analyze(args):
     segments = list(executable(args.elf.read_bytes()))
     ram = args.ram.read_bytes()
@@ -627,6 +742,7 @@ def analyze(args):
     ends[0x800046B4] = 0x800046E4
     leaves = {}
     calls = {}
+    linked = {}
     pairs = {}
     aligned_tail = False
     irq_ok = irq_helpers(segments, ram)
@@ -657,6 +773,10 @@ def analyze(args):
         except ValueError as error:
             if not mid and irq_ok and paired_code(pc, code) and paired_rust(path):
                 pairs[pc] = entry
+                continue
+            targets = linked_calls(pc, code)
+            if targets:
+                linked[pc] = targets
                 continue
             reasons[pc] = str(error)
             continue
@@ -691,23 +811,15 @@ def analyze(args):
             else:
                 reasons[pc] = "unverified memmove wrapper"
         elif not rust_integer(path):
-            # Resolve only non-linking PPC tail branches to a single DOL
-            # address. The shallow pass below also requires a verified leaf
-            # at that exact address, never a wrapper, REL offset or IRQ pair.
-            target = next(iter(targets)) if len(targets) == 1 else None
-            if (
-                entries.get(target)
-                and entries[target][0] == 0
-                and rust_integer(path, tail=target)
-            ):
-                calls[pc] = targets
+            if len(targets) == 1:
+                linked[pc] = list(targets)
             else:
                 reasons[pc] = "unverified Rust"
         elif targets:
             calls[pc] = targets
         else:
             leaves[pc] = entry
-    # One level only. Cycles and unhooked or excluded callees fail closed.
+    # Existing inline implementations still require direct leaves.
     shallow = {
         pc: entries[pc]
         for pc, targets in calls.items()
@@ -718,6 +830,31 @@ def analyze(args):
         for target, name in COPY_LONGS.items()
     ):
         del shallow[MEMMOVE]
+    # Build bottom-up from true leaves. Do not use IRQ pairs, inline
+    # replacements or special memory wrappers as intermediate callees.
+    # Each pass sees only the previous depths so cycles cannot bootstrap.
+    proven = set(leaves)
+    for _ in range(3):
+        layer = set()
+        for pc, targets in linked.items():
+            if pc in proven or pc in reasons or not proven.issuperset(targets):
+                continue
+            mid, _, path = entries[pc]
+            rel = {}
+            for target in targets:
+                module, offset, _ = entries[target]
+                if module:
+                    start, size = rel_text().get(module, (0, 0))
+                    if module != mid or not 0 <= offset < size:
+                        break
+                    rel[start + offset] = target
+            else:
+                if rust_integer(path, targets=targets, rel=rel):
+                    layer.add(pc)
+                else:
+                    reasons[pc] = "unverified Rust"
+        shallow.update((pc, entries[pc]) for pc in layer)
+        proven.update(layer)
     if aligned_tail and pairs.get(0x80225EB0) == (
         0,
         0x80225EB0,
