@@ -1,0 +1,68 @@
+# Phase 2 non-stage sweep: for p2_parallel_sweep.py (only `map` kind is supported by that driver;
+# 'fresh'/'boot' lines are skipped as UNSUPPORTED_KIND). Replace <repo> with the checkout path
+# (sed -i 's#<repo>#C:/path#g'). All presses are field-based from the 6090 map checkpoint. UNTESTED.
+# --- A. World maps 2-9 after a fast death: map menu, items window, path walking ---
+ns-wm-2 map --course 2-4 --frames 3400 --press-file <repo>\scripts\scenes\map-walk.press
+ns-wm-3 map --course 3-1 --frames 3400 --press-file <repo>\scripts\scenes\map-walk.press
+ns-wm-4 map --course 4-22 --frames 3400 --press-file <repo>\scripts\scenes\map-walk.press
+ns-wm-5 map --course 5-1 --frames 3400 --press-file <repo>\scripts\scenes\map-walk.press
+ns-wm-6 map --course 6-5 --frames 3400 --press-file <repo>\scripts\scenes\map-walk.press
+ns-wm-7 map --course 7-3 --frames 3400 --press-file <repo>\scripts\scenes\map-walk.press
+ns-wm-8 map --course 8-5 --frames 3400 --press-file <repo>\scripts\scenes\map-walk.press
+ns-wm-9 map --course 9-2 --frames 3400 --press-file <repo>\scripts\scenes\map-walk.press
+# --- B. Map menus (save, world select, back-to-title, players, HOME, items) in five worlds ---
+ns-save-2-4 map --course 2-4 --frames 4000 --press-file <repo>\scripts\scenes\mapx-save.press
+ns-world-2-4 map --course 2-4 --frames 4000 --press-file <repo>\scripts\scenes\mapx-world.press
+ns-title-2-4 map --course 2-4 --frames 4000 --press-file <repo>\scripts\scenes\mapx-title.press
+ns-players-2-4 map --course 2-4 --frames 4000 --press-file <repo>\scripts\scenes\mapx-players.press
+ns-home-2-4 map --course 2-4 --frames 4000 --press-file <repo>\scripts\scenes\mapx-home.press
+ns-items-2-4 map --course 2-4 --frames 4000 --press-file <repo>\scripts\scenes\mapx-items.press
+ns-save-3-1 map --course 3-1 --frames 4000 --press-file <repo>\scripts\scenes\mapx-save.press
+ns-world-3-1 map --course 3-1 --frames 4000 --press-file <repo>\scripts\scenes\mapx-world.press
+ns-title-3-1 map --course 3-1 --frames 4000 --press-file <repo>\scripts\scenes\mapx-title.press
+ns-players-3-1 map --course 3-1 --frames 4000 --press-file <repo>\scripts\scenes\mapx-players.press
+ns-home-3-1 map --course 3-1 --frames 4000 --press-file <repo>\scripts\scenes\mapx-home.press
+ns-items-3-1 map --course 3-1 --frames 4000 --press-file <repo>\scripts\scenes\mapx-items.press
+ns-save-6-5 map --course 6-5 --frames 4000 --press-file <repo>\scripts\scenes\mapx-save.press
+ns-world-6-5 map --course 6-5 --frames 4000 --press-file <repo>\scripts\scenes\mapx-world.press
+ns-title-6-5 map --course 6-5 --frames 4000 --press-file <repo>\scripts\scenes\mapx-title.press
+ns-players-6-5 map --course 6-5 --frames 4000 --press-file <repo>\scripts\scenes\mapx-players.press
+ns-home-6-5 map --course 6-5 --frames 4000 --press-file <repo>\scripts\scenes\mapx-home.press
+ns-items-6-5 map --course 6-5 --frames 4000 --press-file <repo>\scripts\scenes\mapx-items.press
+# --- C. Time up, game-over-ish deaths ---
+ns-timeup-2-1 map --course 2-1 --frames 5200 --press-file <repo>\scripts\scenes\time-up.press
+ns-timeup-5-1 map --course 5-1 --frames 5200 --press-file <repo>\scripts\scenes\time-up.press
+# --- D. Staff roll / ending ---
+ns-staffroll map --course 1-42 --frames 16000 --press-file <repo>\scripts\scenes\staffroll.press
+ns-ending map --course 1-41 --frames 4000 --press-file <repo>\scripts\scenes\staffroll.press
+# --- E. Super Guide / hint triggers ---
+ns-guide-1-1 map --course 1-1:guide --frames 2400
+ns-guide-2-4 map --course 2-4:guide --frames 2400
+ns-guide-4-22 map --course 4-22:guide --frames 2400
+# --- F. Toad houses, ambush/cannon/ship/special levels (levels 33-40, 5-6 per world) ---
+ns-lv-1-33 map --course 1-33:0:0 --frames 1500
+ns-lv-2-33 map --course 2-33:0:0 --frames 1500
+ns-lv-3-33 map --course 3-33:0:0 --frames 1500
+ns-lv-4-33 map --course 4-33:0:0 --frames 1500
+ns-lv-5-33 map --course 5-33:0:0 --frames 1500
+ns-lv-6-33 map --course 6-33:0:0 --frames 1500
+ns-lv-1-35 map --course 1-35:0:0 --frames 1500
+ns-lv-5-35 map --course 5-35:0:0 --frames 1500
+ns-lv-1-36 map --course 1-36:0:0 --frames 1500
+ns-lv-5-36 map --course 5-36:0:0 --frames 1500
+ns-lv-1-40 map --course 1-40:0:0 --frames 1500
+ns-lv-4-36 map --course 4-36:0:0 --frames 1500
+ns-lv-4-38 map --course 4-38:0:0 --frames 1500
+ns-lv-8-38 map --course 8-38:0:0 --frames 1500
+ns-lv-6-38 map --course 6-38:0:0 --frames 1500
+ns-lv-1-6 map --course 1-6:0:0 --frames 1500
+ns-lv-2-6 map --course 2-6:0:0 --frames 1500
+ns-lv-9-6 map --course 9-6:0:0 --frames 1500
+ns-lv-1-5 map --course 1-5:0:0 --frames 1500
+ns-lv-8-7 map --course 8-7:0:0 --frames 1500
+# --- G. Boss arenas / cutscenes ---
+ns-boss-larry-1-22 map --course 1-22:1:1 --frames 3000
+ns-boss-bowser-8-24 map --course 8-24:3:6 --frames 3000
+ns-boss-morton-6-22 map --course 6-22:1:1 --frames 3000
+ns-boss-morton-6-24 map --course 6-24:1:1 --frames 3000
+ns-boss-9-24 map --course 9-24 --frames 3000
