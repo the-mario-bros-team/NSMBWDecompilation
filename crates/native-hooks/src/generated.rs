@@ -9287,7 +9287,7 @@ unsafe fn n_800d5790(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::engine::display::d_py_mdl_base_get_joint_pos(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::engine::display::d_py_mdl_base_get_joint_pos(gprs[3] as usize, gprs[4] as usize, gprs[5]);
         0
     })
 }

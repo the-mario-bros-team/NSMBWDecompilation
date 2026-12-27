@@ -392,6 +392,19 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+- **2026-12-27, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 37:**
+  - **`0x800D5790` fixed:** the original leaves the caller's `r5` (joint index 4/7, 0x11, 0x0B, ...) untouched for the
+    `+0x50` virtual; the Rust body went through `call2` and dropped it. `d_py_mdl_base_get_joint_pos(object, out, joint)`
+    now forwards `gprs[5]`, the buffer is the original's `r1+0x18` (`at_frame_unwritten`), and the three values are
+    also stored back to `r1+0x08`. This is the likely root cause of the `0x80096D60` x 1245.5 vs 1236.74 replay
+    mismatch. `diff-test --only 0x800d5790,0x800582f0,0x80096d60` passes with seeds 1..3.
+  - `0x8029D340` audit: `0x8029BAB0` matches the listing and emits only zero bytes, so it cannot write `0xCDF0CF0D`.
+    The rotated arm was re-checked op by op. Every hooked callee passes diff-test (seeds 1..3), including the
+    `0x8029B340` subtree. The callee adapters forward every argument register their listings read. Still open:
+    waiting on the C3 `fifo_writer` diagnostics.
+  - `0x80135220` (lead): its `+0x5C` model call sets f1/f2 but not f3, so f3 is whatever `0x8012E5A0`'s chain left
+    behind; that matches only while `0x8012E5A0` runs as guest code. A fix needs FPR leftovers in `GuestCallResult`
+    (hle-os lane). No change made.
 - **2026-12-27, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 35:** five live Power-Up / boss SG mismatches,
   all passing in a local debug `diff-test --only` (plus `0x80187710`, `0x8019E4C0` re-checked):
   - **`GuestCallResult` now has `r5_r10: [u32; 6]`** (`crates/guest-cpu`): filled from the CPU in `hle-os` (shadow and
