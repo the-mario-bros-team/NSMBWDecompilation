@@ -6840,7 +6840,7 @@ pub unsafe fn d_screen_get_screen_size_800e2580() -> u64 {
 /// constant store are literal; the preceding `ldexpf` block is the dead
 /// register save of `f31`/`ps31`.
 pub unsafe fn d_screen_get_screen_scale(p1: f32, p2: f32, p3: f32, p4: f32, out: usize) {
-    let pair = platform::in_frame(0x800E_2580, || d_screen_get_screen_size_800e2580());
+    let pair = crate::platform::guest_fn!(0x800E_2580usize, fn() -> u64)();
     let high = f32::from_bits((pair >> 32) as u32);
     let low = f32::from_bits(pair as u32);
 
@@ -6877,7 +6877,7 @@ pub unsafe fn d_screen_get_screen_scale(p1: f32, p2: f32, p3: f32, p4: f32, out:
 /// medium - the subtraction, division and `(int) & 1` correction are literal;
 /// the `2^52` idiom is transcribed as a Rust integer-to-float cast.
 pub unsafe fn d_screen_get_screen_pos_y() -> f32 {
-    if call0_ret(THUNK_801DD1D0) as u8 != 1 {
+    if call0_ret(0x800B_54B0) as u8 != 1 {
         // observed 0x800E27F0 `lwz r4,-0x5200(r13)` then `0x800E2800 lwz r4,0x0(r4)`
         // then `0x800E2808 lhz r3,0x4(r4)` - the cell holds a pointer.
         let display =
@@ -11110,36 +11110,20 @@ unsafe fn lane_matrix(matrix: u32, temp: u32, ext: u32, a: f64, b: f64, c: f64) 
 /// literal in the instruction stream; only the record field names are unknown.
 pub unsafe fn d_save_mng_start_nand_save(source: usize) -> u32 {
     let source_view = DSaveMng::at(source);
-    // observed: the copies fill 0x3FA0 of the 0x3FE0-byte frame; the remaining
-    // 0x40 bytes are uninitialised stack in the original and zeroed here.
-    let mut buffer = crate::platform::GuestLocal::new( [0u8; 0x3FE0]);
-
-    // observed: header = source + 0x20 .. + 0x6C0, copied to buffer + 0.
-    platform::call3(
-        0x8000_4364, // memcpy
-        buffer.as_mut_ptr() as u32,
-        (source + 0x20) as u32,
-        0x6A0,
-    );
-
-    // observed: three A records at 0x6A0 and three B records at 0x2320, each
-    // slot 0x980 bytes; the A/B bases differ by three slots.
+    // The DOL copies the header and both record sets inline, with no memcpy calls.
+    let mut buffer = crate::platform::GuestLocal::at_frame_unwritten(0x20, [0u8; 0x3FA0]);
+    let base = buffer.as_mut_ptr() as usize;
+    let copy_words = |dst: usize, src: usize, len: usize| {
+        for offset in (0..len).step_by(4) {
+            platform::write_u32(dst + offset, platform::read_u32(src + offset));
+        }
+    };
+    copy_words(base, source + 0x20, 0x6A0);
     for i in 0..3usize {
         let first = platform::call2(FN_800E0380, source as u32, i as u32) as usize;
-        platform::call3(
-            0x8000_4364, // memcpy
-            (buffer.as_mut_ptr().add(0x6A0 + i * 0x980)) as u32,
-            first as u32,
-            0x980,
-        );
-
+        copy_words(base + 0x6A0 + i * 0x980, first, 0x980);
         let second = platform::call2(FN_800E03B0, source as u32, i as u32) as usize;
-        platform::call3(
-            0x8000_4364, // memcpy
-            (buffer.as_mut_ptr().add(0x2320 + i * 0x980)) as u32,
-            second as u32,
-            0x980,
-        );
+        copy_words(base + 0x2320 + i * 0x980, second, 0x980);
     }
 
     let result = platform::call2(

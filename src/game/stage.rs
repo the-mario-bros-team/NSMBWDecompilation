@@ -6588,7 +6588,7 @@ pub unsafe fn stage_effect_screen_matrix(_this: u32, out: usize) {
         let mut back = read_f32(W31_F_MINUS_HALF) as f64;
         let mut front = read_f32(W31_F_HALF_B) as f64;
         let (d6, d7, d8, d9);
-        if call0_ret(0x801D_D1D0) == 0 {
+        if call0_ret(0x800B_54B0) as u8 == 0 {
             let inset = read_f32(W31_F_INSET) as f64;
             back = -(read_f32(W31_F_HALF_B) as f64) + inset;
             front = read_f32(W31_F_HALF_B) as f64 - inset;

@@ -4854,12 +4854,12 @@ pub unsafe fn save_image_refresh(image: usize) {
 /// # Confidence
 /// high - the whole body is one select and one multiply-add.
 pub unsafe fn save_image_record_a(image: usize, slot: i32) -> usize {
-    let index = if slot == -1 {
+    let index = if slot as i8 == -1 {
         read_byte(image, 0x26) as i8 as i32
     } else {
-        slot
+        slot as i8 as i32
     };
-    image + index as usize * 0x980 + 0x6C0
+    (image as u32).wrapping_add((index * 0x980 + 0x6C0) as u32) as usize
 }
 
 /// Returns the address of save record B for a slot.
@@ -4886,12 +4886,12 @@ pub unsafe fn save_image_record_a(image: usize, slot: i32) -> usize {
 /// # Confidence
 /// high - the whole body is one select and one multiply-add.
 pub unsafe fn save_image_record_b(image: usize, slot: i32) -> usize {
-    let index = if slot == -1 {
+    let index = if slot as i8 == -1 {
         read_byte(image, 0x26) as i8 as i32
     } else {
-        slot
+        slot as i8 as i32
     };
-    image + index as usize * 0x980 + 0x2340
+    (image as u32).wrapping_add((index * 0x980 + 0x2340) as u32) as usize
 }
 
 /// Reads the save-image "dirty" byte.

@@ -3051,7 +3051,7 @@ pub unsafe fn d_bg_create_bg_tex_80077eb0(
 /// skips moving it.
 pub unsafe fn d_bg_c_update_player_scroll_extents(this: usize, table: usize, selector: u32, count: u32) {
     let s_player_scroll_table_s = SPlayerScrollTableS::at(table);
-    let mut slots = [0u32; 4];
+    let mut slots = crate::platform::GuestLocal::at_frame(8, [0u32; 4]);
     let mut kind_three = 0i32;
     let mut collected = 0i32;
     let mut index = 0usize;
@@ -3086,14 +3086,16 @@ pub unsafe fn d_bg_c_update_player_scroll_extents(this: usize, table: usize, sel
             while inner < 4 {
                 if slots[inner] != 0 {
                     if slots[outer] == 0 {
-                        slots.swap(outer, inner);
+                        let base = slots.as_mut_ptr();
+                        platform::call2(0x8007_CA70, base.add(outer) as u32, base.add(inner) as u32);
                     } else {
                         let compare = crate::game::layouts::GlbW101SelectTableAt802ef8b0::at(W101_SELECT_TABLE as usize).unk_0((selector & 0xff) as usize)
                             as usize;
                         // observed 0x8007cb9c..0x8007cbcc: comparator receives the
                         // pointer values `(slots[inner], slots[outer])` in r3, r4.
                         if platform::call2(compare, slots[inner], slots[outer]) != 0 {
-                            slots.swap(outer, inner);
+                            let base = slots.as_mut_ptr();
+                            platform::call2(0x8007_CA70, base.add(outer) as u32, base.add(inner) as u32);
                         }
                     }
                 }
