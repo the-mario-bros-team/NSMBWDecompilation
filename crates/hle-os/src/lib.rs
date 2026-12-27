@@ -1257,7 +1257,10 @@ impl ShadowRuntime {
                 f1,
             });
         }
-        let saved = self.cpu.clone();
+        // The time-base replay cursor must outlive this call's register restore.
+        let replay = self.cpu.tb_replay.take();
+        let mut saved = self.cpu.clone();
+        self.cpu.tb_replay = replay;
         self.cpu.gpr[1] = stack_top;
         self.cpu.gpr[3..3 + gprs.len()].copy_from_slice(gprs);
         for (register, &value) in self.cpu.fpr[1..].iter_mut().zip(fprs) {
@@ -1287,6 +1290,7 @@ impl ShadowRuntime {
             r4: self.cpu.gpr[4],
             f1: self.cpu.fpr[1][0],
         };
+        saved.tb_replay = self.cpu.tb_replay.take();
         self.cpu = saved;
         Ok(result)
     }
@@ -3643,6 +3647,8 @@ impl System {
             crossed_slice: false,
             parent,
         });
+        // The original's time-base reads, replayed to the body on the shadow.
+        self.cpu.tb_record = Some(Box::default());
         self.body_stats(pc)[0] += 1;
     }
 
@@ -3703,6 +3709,7 @@ impl System {
     /// Runs the body on the shadow's pre-call state and compares its RAM and
     /// r3 with what the original left in the live machine.
     fn finish_lockstep(&mut self) {
+        let record = self.cpu.tb_record.take();
         let Some(mut pending) = self.native_pending.take() else {
             return;
         };
@@ -3713,9 +3720,22 @@ impl System {
         // 0x801A9B90 (PPCSync, lane EF-A1) is `sc; blr`: the original's
         // single exception has no RAM effect and the body returns at once,
         // so the exceptions clause alone must not skip its check.
+        // A call that read the time base is checkable when the shadow can be
+        // fed the very values the original read, in order: every read was
+        // logged, the call stayed inside one slice, and the body is Rust that
+        // reads time through guest calls. Anything else stays inconclusive.
+        let tb_reads = self.cpu.tb_reads.wrapping_sub(pending.tb_reads);
+        let tb_log = record.filter(|log| {
+            tb_reads != 0
+                && !log.bad
+                && log.reads.len() as u64 == tb_reads
+                && !pending.crossed_slice
+                && matches!(self.native_body(pending.addr), Some(RegisteredBody::Function(_)))
+        });
         if (self.cpu.exceptions != pending.exceptions && pending.addr != 0x801A_9B90)
             || self.hw.borrow().ios_writes != pending.ios_writes
             || (self.cpu.tb_reads != pending.tb_reads
+                && tb_log.is_none()
                 && !TB_TIMING_EXEMPT.contains(&pending.addr))
             || pending.switched
         {
@@ -3738,6 +3758,8 @@ impl System {
         if MMIO_READ_DELEGATE.contains(&pending.addr) {
             *shadow.mmio_hw.borrow_mut() = Some(self.hw.clone());
         }
+        let replayed = tb_log.is_some() && !TB_TIMING_EXEMPT.contains(&pending.addr);
+        shadow.cpu.tb_replay = tb_log.filter(|_| replayed);
         // A panicking body fails the call (builds that unwind; release aborts).
         let run = if body.supports_entry(&pending.cpu) {
             std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| unsafe {
@@ -3746,6 +3768,12 @@ impl System {
         } else {
             Ok(None)
         };
+        // Replayed exactly: every logged read was served, none unmatched.
+        let tb_exact = shadow
+            .cpu
+            .tb_replay
+            .take()
+            .is_some_and(|log| !log.bad && log.next == log.reads.len());
         let r3 = match run {
             Ok(Some(r3)) => r3,
             Ok(None) => {
@@ -3796,7 +3824,10 @@ impl System {
             || r4 == Some(self.cpu.gpr[4]);
         let r3_ok =
             (self.native_void.contains(&pending.addr) || r3 == self.cpu.gpr[3]) && f1_ok && r4_ok;
-        if diff.is_none() && r3_ok && pending.crossed_slice && shadow.mmio_accessed.get() {
+        if diff.is_none()
+            && r3_ok
+            && ((pending.crossed_slice && shadow.mmio_accessed.get()) || (replayed && !tb_exact))
+        {
             self.native_inconclusive += 1;
             self.body_stats(pending.addr)[3] += 1;
         } else if diff.is_none() && r3_ok {
@@ -4993,6 +5024,7 @@ impl System {
     }
 
     fn discard_lockstep(&mut self) {
+        self.cpu.tb_record = None;
         if let Some(pending) = self.native_pending.take() {
             self.decline_pending(pending);
         }
