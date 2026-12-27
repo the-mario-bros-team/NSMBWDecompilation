@@ -1357,13 +1357,14 @@ pub unsafe fn b_gpolygon_project_marker_to_screen(this: usize) {
     b_gpolygon_publish_height_both_slots(b_gpolygon.unk_1a49c() as f64, this);
 
     // observed: one stack vector shared by both projection calls.
-    let mut local = crate::platform::GuestLocal::new( [
+    let mut local = crate::platform::GuestLocal::at_frame(8, [
         base_actor.pos().x(),
         base_actor.pos().y(),
         base_actor.pos().z(),
     ]);
 
-    let drop = DBg::at(screen as usize).area_bottom() - platform::read_f32(crate::platform::rel(0x807C_84D8)); // 16.0
+    let screen = platform::read_u32(0x8042_9DD0) as usize;
+    let drop = DBg::at(screen).area_bottom() - platform::read_f32(crate::platform::rel(0x807C_84D8)); // 16.0
     let shifted = base_actor.pos().y() - drop;
     b_gpolygon.set_unk_1a4c4(shifted);
     b_gpolygon.set_unk_1a4c0(DBg::at(screen as usize).area_right() - DBg::at(screen as usize).area_left());

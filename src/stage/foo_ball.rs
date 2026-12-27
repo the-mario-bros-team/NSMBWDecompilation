@@ -88,8 +88,8 @@ pub unsafe fn da_foo_ball_execute_state_rise(actor: usize) {
     crate::game::layouts::RecDaFooBallExecuteStateRiseActor::at(actor as usize).set_angle( (base_actor.angle().y() as u16).wrapping_add(0x400));
     crate::game::layouts::RecDaFooBallExecuteStateRiseActor::at(actor as usize).set_unk_104( (base_actor.angle().z() as u16).wrapping_add(0x400));
 
-    if level < platform::read_f32(crate::platform::rel(0x807C_99D4)) + base {
-        if level < platform::read_f32(crate::platform::rel(0x807C_99D8)) + base {
+    if !(level >= platform::read_f32(crate::platform::rel(0x807C_99D4)) + base) {
+        if !(level >= platform::read_f32(crate::platform::rel(0x807C_99D8)) + base) {
             if platform::read_f32(crate::platform::rel(0x807C_99E0)) + base <= level {
                 crate::game::layouts::RecDaFooBallExecuteStateRiseActor::at(actor as usize).set_speed_target( platform::read_u32(crate::platform::rel(0x807C_99E4)));
             }
@@ -649,12 +649,12 @@ pub unsafe fn foo_ball_load_pakkun_water_model(actor: usize) {
 /// Ghidra's rendering of single-precision arguments.
 pub unsafe fn foo_ball_rebuild_model_transform(actor: usize) {
     let base_actor = DBaseActor::at(actor);
-    let mut position = crate::platform::GuestLocal::new( [
+    let mut position = crate::platform::GuestLocal::at_frame(0x1C, [
         base_actor.pos().x(),
         base_actor.pos().y(),
         base_actor.pos().z(),
     ]);
-    let mut angles = crate::platform::GuestLocal::new( [
+    let mut angles = crate::platform::GuestLocal::at_frame(0x14, [
         (base_actor.angle().x() as u16),
         (base_actor.angle().y() as u16),
         (base_actor.angle().z() as u16),
@@ -675,11 +675,11 @@ pub unsafe fn foo_ball_rebuild_model_transform(actor: usize) {
     );
 
     // observed: each setter receives a pointer to one halfword copy.
-    let mut angle_b = crate::platform::GuestLocal::new( [angles[1]]);
+    let mut angle_b = crate::platform::GuestLocal::at_frame(0x10, [angles[1]]);
     abi_call2!(0x8016_EDD0, actor + DBaseActor::OFFSET_MATRIX, angle_b.as_mut_ptr() as u32);
-    let mut angle_a = crate::platform::GuestLocal::new( [angles[0]]);
+    let mut angle_a = crate::platform::GuestLocal::at_frame(0xC, [angles[0]]);
     abi_call2!(0x8016_ECB0, actor + DBaseActor::OFFSET_MATRIX, angle_a.as_mut_ptr() as u32);
-    let mut angle_c = crate::platform::GuestLocal::new( [angles[2]]);
+    let mut angle_c = crate::platform::GuestLocal::at_frame(8, [angles[2]]);
     abi_call2!(0x8016_EEF0, actor + DBaseActor::OFFSET_MATRIX, angle_c.as_mut_ptr() as u32);
 
     abi_call2!(0x8016_A170, actor + DaFooBall::OFFSET_UNK_544, actor + DBaseActor::OFFSET_MATRIX);
@@ -776,24 +776,19 @@ pub unsafe fn foo_ball_step_field_to_target(actor: usize) {
     let target = base_actor.speed_target().y();
     let step = DaFooBall::at(actor).unk_560();
 
-    if target < current {
+    if current > target {
         current -= step;
         base_actor.speed().set_y(current);
-        if target < current {
-            return;
+        if current <= target {
+            base_actor.speed().set_y(target);
         }
-        base_actor.speed().set_y(target);
-        return;
+    } else if current < target {
+        current += step;
+        base_actor.speed().set_y(current);
+        if current >= target {
+            base_actor.speed().set_y(target);
+        }
     }
-    if target <= current {
-        return;
-    }
-    current += step;
-    base_actor.speed().set_y(current);
-    if current < target {
-        return;
-    }
-    base_actor.speed().set_y(target);
 }
 
 /// Copies the first position component of the object behind `+0x570`.

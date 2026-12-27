@@ -263,8 +263,10 @@ pub unsafe fn big_hana_mgr_advance_state_on_clock(actor: usize) -> bool {
     let scene = platform::read_u32(0x8042_9E00) as usize;
     let camera = platform::read_u32(0x8042_9DD0) as usize;
 
-    let expired = platform::read_f32(crate::platform::rel(0x807C_8758))
-        <= DBg::at(scene as usize).unk_38() - crate::game::layouts::RecBigHanaMgrAdvanceStateOnClockCamera::at(camera as usize).unk_8fea8();
+    let delta = DBg::at(scene).unk_38()
+        - crate::game::layouts::RecBigHanaMgrAdvanceStateOnClockCamera::at(camera).unk_8fea8();
+    // bge tests the cleared LT bit, including an unordered comparison.
+    let expired = !(delta < platform::read_f32(crate::platform::rel(0x807C_8758)));
 
     if expired {
         crate::game::layouts::DaBigHanaMgr::at(actor as usize).set_unk_3d0(FBase::at(actor).params() & 0xF);

@@ -244,12 +244,12 @@ pub unsafe fn belt_needle_recompute_grid_extents(this: usize, record: usize) {
         (s_belt_needle_record_s.point_b_x() - s_belt_needle_record_s.point_a_x()).abs() / step;
     let vertical =
         (s_belt_needle_record_s.point_b_y() - s_belt_needle_record_s.point_a_y()).abs() / step;
-    let columns = horizontal as i32 - 1;
-    let rows = vertical as i32 - 1;
+    let columns = (crate::rel_fill::fctiwz(horizontal) as i32).wrapping_sub(1);
+    let rows = (crate::rel_fill::fctiwz(vertical) as i32).wrapping_sub(1);
 
     belt_needle.set_unk_404(columns);
     belt_needle.set_unk_408(rows);
-    belt_needle.set_unk_40c((columns + rows) * 2);
+    belt_needle.set_unk_40c(columns.wrapping_add(rows).wrapping_mul(2));
 }
 
 /// Destroys a resource owner, then releases it when the count is positive.
@@ -423,34 +423,34 @@ pub unsafe fn belt_needle_find_surface_span_endpoints(this: usize, out_a: usize,
     let step = platform::read_f32(crate::platform::rel(0x807C_86D0)); // 16.0
     let scale = platform::read_f32(crate::platform::rel(0x807C_86D4)); // 0.0625
     let offset = platform::read_f32(crate::platform::rel(0x807C_86D8)); // 14.0
-    let mask = DActor::at(this).layer() as u32;
     let y = MVec2::at(source).y();
 
     let mut x = m_vec2.x();
     loop {
         x -= step;
-        let kind = (call_f32x2_u32(0x8007_0BF0, x, y, mask) >> 16) & 0xFF;
+        let kind = (call_f32x2_u32(0x8007_0BF0, x, y, DActor::at(this).layer() as u32) >> 16) & 0xFF;
         if kind != 4 && kind != 5 {
             break;
         }
     }
-    let snap = |value: f32| step * ((value * scale) as i32 as f32);
+    let snap = |value: f32| step * (crate::rel_fill::fctiwz(value * scale) as i32 as f32);
     let near_x = snap(step + x);
     let near_y = snap(y);
 
     let mut x2 = m_vec2.x();
+    let y = m_vec2.y();
+    MVec2::at(out_a).set_y(near_y);
+    MVec2::at(out_a).set_x(near_x);
     loop {
         x2 += step;
-        let kind = (call_f32x2_u32(0x8007_0BF0, x2, y, mask) >> 16) & 0xFF;
+        let kind = (call_f32x2_u32(0x8007_0BF0, x2, y, DActor::at(this).layer() as u32) >> 16) & 0xFF;
         if kind != 4 && kind != 5 {
             break;
         }
     }
 
-    MVec2::at(out_a).set_x(near_x);
-    MVec2::at(out_a).set_y(near_y);
     MVec2::at(out_b).set_x(snap(x2));
-    MVec2::at(out_b).set_y(near_y - offset);
+    MVec2::at(out_b).set_y(MVec2::at(out_a).y() - offset);
 }
 
 /// Probes the four cardinal offsets around `+0xAC` and, on a `kind` 4/5 hit,
@@ -688,28 +688,27 @@ pub unsafe fn belt_needle_surface_to_path_index(this: usize, record: usize, kind
         crate::platform::rel(0x807C_8678u32).wrapping_add(s_belt_needle_record_s.index().wrapping_mul(4)) as usize,
     );
 
-    if kind == 0 {
-        belt_needle.set_unk_3fc(((base_actor.pos().x() - s_belt_needle_record_s.point_a_x()).abs() / step)
-                as i32,
-        );
-    } else if kind == 2 {
-        belt_needle.set_unk_3fc(belt_needle.unk_404()
-                + ((base_actor.pos().y() - s_belt_needle_record_s.point_a_y()).abs()
-                    / step) as i32,
-        );
-    } else if kind == 1 {
-        belt_needle.set_unk_3fc(belt_needle.unk_404()
-                + belt_needle.unk_408()
-                + ((base_actor.pos().x() - s_belt_needle_record_s.point_b_x()).abs()
-                    / step) as i32,
-        );
-    } else if kind == 3 {
-        belt_needle.set_unk_3fc(belt_needle.unk_404() * 2
-                + belt_needle.unk_408()
-                + ((base_actor.pos().y() - s_belt_needle_record_s.point_b_y()).abs()
-                    / step) as i32,
-        );
-    }
+    let (base, distance) = match kind {
+        0 => (0, base_actor.pos().x() - s_belt_needle_record_s.point_a_x()),
+        2 => (
+            belt_needle.unk_404(),
+            base_actor.pos().y() - s_belt_needle_record_s.point_a_y(),
+        ),
+        1 => (
+            belt_needle.unk_404().wrapping_add(belt_needle.unk_408()),
+            base_actor.pos().x() - s_belt_needle_record_s.point_b_x(),
+        ),
+        3 => (
+            belt_needle
+                .unk_404()
+                .wrapping_mul(2)
+                .wrapping_add(belt_needle.unk_408()),
+            base_actor.pos().y() - s_belt_needle_record_s.point_b_y(),
+        ),
+        _ => return,
+    };
+    let steps = crate::rel_fill::fctiwz(distance.abs() / step) as i32;
+    belt_needle.set_unk_3fc(base.wrapping_add(steps));
 }
 
 /// Forwards both register arguments to the interface embedded at

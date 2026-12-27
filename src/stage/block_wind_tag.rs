@@ -437,8 +437,8 @@ pub unsafe fn block_wind_tag_height_error(this: usize) -> f32 {
     sample *= 0.0625; // observed: 0x807C8900
 
     // observed: `fctiwz` - round toward zero into the 32-bit GPR.
-    let sample = sample as i32;
-    let count = crate::platform::in_frame(crate::platform::rel(0x8065_61B0u32), || block_wind_tag_accumulate_timer_sample(this, sample as u32));
+    let sample = crate::rel_fill::fctiwz(sample);
+    let count = crate::platform::in_frame(crate::platform::rel(0x8065_61B0u32), || block_wind_tag_accumulate_timer_sample(this, sample));
 
     // observed: 0x43300000 ladder over the returned integer.
     let converted = f64::from_bits(0x4330_0000_0000_0000 | (count as u32 as u64 ^ 0x8000_0000))
@@ -581,11 +581,13 @@ pub unsafe fn block_wind_tag_submit_probe_payload(this: usize, flag: u32) {
     // global, so the payload is the frame's own slot.
     let mut payload = crate::platform::GuestLocal::at_frame(8, [0.0f32; 3]);
     payload[0] = block_wind_tag_scene_edge(this, flag);
+    // Publish the first component before the nested height probe.
+    let addr = payload.as_mut_ptr() as u32;
     payload[1] = crate::platform::in_frame(crate::platform::rel(0x8065_6260u32), || block_wind_tag_height_error(this));
     payload[2] = platform::read_f32(crate::platform::rel(0x807C_8914));
 
     let variant = abi_call1!(0x800B_2EE0, 2);
-    abi_call2!(crate::platform::rel(0x80A4_6F60), payload.as_mut_ptr() as u32, variant);
+    abi_call2!(crate::platform::rel(0x80A4_6F60), addr, variant);
 }
 
 /// Captures the leading word of the profile `0x79` actor into `+0x3D0`.

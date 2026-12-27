@@ -1018,12 +1018,12 @@ pub unsafe fn chukan_point_advance_model_iface(this: usize) -> u32 {
 /// medium - the sequence is literal; the float prototype of `0x801C0BD0` is
 /// taken from its other call sites in this file.
 pub unsafe fn chukan_point_rebuild_transform(this: usize) {
-    let mut position = crate::platform::GuestLocal::new( [
+    let mut position = crate::platform::GuestLocal::at_frame(0x1C, [
         crate::game::layouts::DBaseActor::at(this as usize).pos().x(),
         crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
         crate::game::layouts::DBaseActor::at(this as usize).pos().z(),
     ]);
-    let rotation = crate::platform::GuestLocal::new( [
+    let rotation = crate::platform::GuestLocal::at_frame(0x14, [
         (crate::game::layouts::DBaseActor::at(this as usize).angle().x() as u16),
         (crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16),
         (crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16),
@@ -1041,11 +1041,11 @@ pub unsafe fn chukan_point_rebuild_transform(this: usize) {
         position[2],
         (this + DBaseActor::OFFSET_MATRIX) as u32,
     );
-    let yaw = crate::platform::GuestLocal::new( [rotation[1]]);
+    let yaw = crate::platform::GuestLocal::at_frame(0x10, [rotation[1]]);
     abi_call2!(0x8016_EDD0, this + DBaseActor::OFFSET_MATRIX, yaw.as_ptr() as usize);
-    let pitch = crate::platform::GuestLocal::new( [rotation[0]]);
+    let pitch = crate::platform::GuestLocal::at_frame(0xC, [rotation[0]]);
     abi_call2!(0x8016_ECB0, this + DBaseActor::OFFSET_MATRIX, pitch.as_ptr() as usize);
-    let roll = crate::platform::GuestLocal::new( [rotation[2]]);
+    let roll = crate::platform::GuestLocal::at_frame(8, [rotation[2]]);
     abi_call2!(0x8016_EEF0, this + DBaseActor::OFFSET_MATRIX, roll.as_ptr() as usize);
     abi_call2!(0x8016_A170, this + DaChukanPoint::OFFSET_UNK_3F0, this + DBaseActor::OFFSET_MATRIX);
     abi_call2!(0x8016_A150, this + DaChukanPoint::OFFSET_UNK_3F0, this + DBaseActor::OFFSET_SCALE);
@@ -1075,7 +1075,7 @@ pub unsafe fn chukan_point_rebuild_transform(this: usize) {
 /// # Confidence
 /// high - both call arguments and the frame index are literal.
 pub unsafe fn chukan_point_sample_frame4(this: usize) {
-    let mut sample = crate::platform::GuestLocal::new( [0u32; 13]); // 52-byte animation sample
+    let mut sample = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 13]); // 52-byte animation sample
     abi_call3!(
         0x8016_8180,
         this + DaChukanPoint::OFFSET_UNK_3F0,

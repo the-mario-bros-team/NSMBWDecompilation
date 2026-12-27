@@ -548,9 +548,11 @@ pub unsafe fn point_result_date_file_execute_state_coin_add(this: usize) {
         if pending != 0 {
             row_2.set_unk_7c0(row_2.unk_7c0() + 1);
             pending -= 1;
-        } else if row_2.unk_7e6() == 0 {
-            row_2.set_unk_7e6(1);
-            abi_call3!(0x800C_92F0, this + DPointResultDateFile::OFFSET_LAYOUT, channel + 25, 0);
+        } else {
+            if row_2.unk_7e6() == 0 {
+                row_2.set_unk_7e6(1);
+                abi_call3!(0x800C_92F0, this + DPointResultDateFile::OFFSET_LAYOUT, channel + 25, 0);
+            }
             idle += 1;
         }
         row_2.set_unk_7c8((pending) as u32);
@@ -811,7 +813,8 @@ pub unsafe fn point_result_date_file_execute_state_rank_change(this: usize) {
     // observed: each guard is `fctiwz` + `cmpi`, i.e. the truncation of the
     // float to a signed integer, not a bit comparison.
     for slot in 0..4usize {
-        if PointResultDateFileRow60::at(this + slot * 0x3C).unk_7ec() as i32 != 0 {
+        let offset = PointResultDateFileRow60::at(this + slot * 0x3C).unk_7ec();
+        if crate::rel_fill::fctiwz(offset) != 0 {
             return;
         }
     }
@@ -2134,7 +2137,7 @@ pub unsafe fn point_result_date_file_execute_state_star_coin_add(this: usize) {
     }
 
     let count = point_result_date_file.unk_8c4();
-    let mask = 1u32.wrapping_shl(count) & 0xFF;
+    let mask = 1u32.checked_shl(count & 63).unwrap_or(0) & 0xFF;
     for slot in 0..4usize {
         let record = this + slot * 0x3C;
         let row = PointResultFileRow::at(record);
@@ -2151,9 +2154,9 @@ pub unsafe fn point_result_date_file_execute_state_star_coin_add(this: usize) {
         return;
     }
 
-    let advanced = count + 1;
+    let advanced = count.wrapping_add(1);
     point_result_date_file.set_unk_8c4(advanced);
-    if advanced > 3 {
+    if (advanced as i32) > 3 {
         vmethod1(this + DPointResultDateFile::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_6CA0));
     }
 }
