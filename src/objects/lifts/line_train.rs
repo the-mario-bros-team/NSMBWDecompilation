@@ -1285,12 +1285,11 @@ pub unsafe fn attach_line_train_actor_806ed080(this: usize, kind: u32) -> usize 
     found
 }
 
-/// Flags the cart whose accumulated `+0x16C` span reaches the requested
-/// distance.
+/// Flags a cart by comparing the requested distance with adjacent spans.
 ///
 /// Walks the `+0x1024` pointer array, adding each cart's `+0x16C` value to its
 /// predecessor and scaling the sum by `0x807CBF7C`; the first cart whose scaled
-/// span is **greater** than `distance` is flagged at `+0x17E`.
+/// span is at most `distance` is flagged at `+0x17E`, or the last cart if none match.
 ///
 /// # Original
 /// - Ghidra: `FUN_806ed0f0` at `0x806ed0f0` (112 bytes)
@@ -1316,20 +1315,21 @@ pub unsafe fn attach_line_train_actor_806ed080(this: usize, kind: u32) -> usize 
 /// `// inferred:` from the `+0x16C` field shared with the state handlers.
 pub unsafe fn flag_line_train_cart_806ed0f0(distance: f64, manager: usize) {
     let mut cursor = manager + DaLineTrain::OFFSET_UNK_1024;
+    let end = DaLineTrain::at(manager).unk_1388().wrapping_sub(4) as usize;
+    let factor = platform::read_f32(crate::platform::rel(0x807C_BF7C));
     let mut previous = platform::read_f32(platform::read_u32(cursor) as usize + 0x16C);
     loop {
         let next = cursor + 4;
         let next_entry = ActUnk806ebdc0Next::at(next as usize).unk_0() as usize;
-        let span = platform::read_f32(crate::platform::rel(0x807C_BF7C))
-            * (DaLineTrainNextEntry::at(next_entry).unk_16c() + previous);
-        // Only the ordered GT or EQ outcomes advance to the next cart.
+        let current = DaLineTrainNextEntry::at(next_entry).unk_16c();
+        let span = factor * (current + previous);
+        // cror combines GT and EQ. A clear bit advances the cursor.
         if distance >= span as f64 {
-            cursor = next;
-        } else {
             break;
         }
-        previous = DaLineTrainNextEntry::at(next_entry).unk_16c();
-        if cursor >= DaLineTrain::at(manager).unk_1388().wrapping_sub(4) as usize {
+        cursor = next;
+        previous = current;
+        if cursor >= end {
             break;
         }
     }
@@ -1360,8 +1360,8 @@ pub unsafe fn flag_line_train_cart_806ed0f0(distance: f64, manager: usize) {
 /// `(f32, +0x80)`.
 ///
 /// # Confidence
-/// high - the two `fcmpo`/`bc` pairs test `-16384.0 <= x <= 16384.0` and the
-/// same window on `y` (`0x807CBF30 = -16384.0`, `0x807CBF34 = 16384.0`); the
+/// high - the `fcmpo` branches reject ordered values outside the window on
+/// either axis (`0x807CBF30 = -16384.0`, `0x807CBF34 = 16384.0`). The
 /// two calls and the `f1`/`r3` registers are literal. NaN inputs take the
 /// unordered path in the original and are treated as out of range here.
 pub unsafe fn apply_line_train_speed_806ec380(this: usize, value: f32) {
@@ -1369,7 +1369,8 @@ pub unsafe fn apply_line_train_speed_806ec380(this: usize, value: f32) {
     abi_call2!(0x800C_12B0, sample.as_mut_ptr() as u32, this + 0x80);
     let x = f32::from_bits(sample[0]);
     let y = f32::from_bits(sample[1]);
-    if (-16384.0..=16384.0).contains(&x) && (-16384.0..=16384.0).contains(&y) {
+    // The blt/bgt exits allow unordered coordinates through.
+    if !(x < -16384.0 || x > 16384.0 || y < -16384.0 || y > 16384.0) {
         call_f32_u32(0x800C_1510, value, (this + 0x80) as u32);
         abi_call1!(0x800C_1230, this + 0x80);
     }

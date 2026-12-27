@@ -78,7 +78,7 @@ pub unsafe fn execute_state_rail_move_80aedd40(this: usize) {
     // observed: `lhax` + the `2^52 + 2^31` bias -> the signed halfword as `f32`;
     // the second halfword is negated before the conversion.
     let way_x = read_i16(rec + FBase::OFFSET_ID) as f32;
-    let way_y = -(DaEnRailPolyParentRec::at(rec).unk_2() as f32);
+    let way_y = (-i32::from(DaEnRailPolyParentRec::at(rec).unk_2())) as f32;
 
     let dx = way_x - crate::game::layouts::DBaseActor::at(this as usize).pos().x();
     let dy = way_y - crate::game::layouts::DBaseActor::at(this as usize).pos().y();
@@ -86,7 +86,7 @@ pub unsafe fn execute_state_rail_move_80aedd40(this: usize) {
     let mut v = crate::platform::GuestLocal::at_frame(0x20, [dx, dy, 0.0f32]);
     // observed: the four `fcmpo` guards - write the cache unless |dx| and |dy|
     // are both below 0.01 (`0x80B3121C` / `0x80B31220`).
-    if dx <= -0.01 || dx >= 0.01 || dy <= -0.01 || dy >= 0.01 {
+    if !(dx > -0.01 && dx < 0.01 && dy > -0.01 && dy < 0.01) {
         DaEnRailPolyParent::at(this).cached_dir().set_x(dx);
         DaEnRailPolyParent::at(this).cached_dir().set_y(dy);
         DaEnRailPolyParent::at(this).cached_dir().set_z(0.0);
@@ -101,7 +101,7 @@ pub unsafe fn execute_state_rail_move_80aedd40(this: usize) {
     let pitch = w141_angle16(v[1] as f64, horizontal as f64);
     let yaw = w141_angle16(v[0] as f64, v[2] as f64);
 
-    if (flags >> 19) & 1 == 1 {
+    if (FBase::at(this).params() >> 19) & 1 == 1 {
         DaEnRailPolyParent::at(this).set_smoothed_pitch((pitch as u16) as i16);
         DaEnRailPolyParent::at(this).set_smoothed_yaw((yaw as u16) as i16);
         DaEnRailPolyParent::at(this).set_unk_3e8(0);
@@ -115,6 +115,9 @@ pub unsafe fn execute_state_rail_move_80aedd40(this: usize) {
     let cos_pitch = w141_cos16(DaEnRailPolyParent::at(this).smoothed_pitch() as u16 as f32 * (1.0 / 256.0));
     let sin_yaw = w141_sin16(DaEnRailPolyParent::at(this).smoothed_yaw() as u16 as f32 * (1.0 / 256.0));
     let sin_pitch = w141_sin16(DaEnRailPolyParent::at(this).smoothed_pitch() as u16 as f32 * (1.0 / 256.0));
+    // The PPC also computes the unused Z component before stepping speed.
+    let _ = w141_cos16(DaEnRailPolyParent::at(this).smoothed_pitch() as u16 as f32 * (1.0 / 256.0));
+    let _ = w141_cos16(DaEnRailPolyParent::at(this).smoothed_yaw() as u16 as f32 * (1.0 / 256.0));
 
     // observed: `0x8015F140(this+0xE8, rec+4, 1.0, rec+8, 1.0e-4)`.
     let speed_target = DaEnRailPolyParentRec::at(rec).unk_4();
@@ -162,6 +165,7 @@ pub unsafe fn execute_state_rail_move_80aedd40(this: usize) {
             .wrapping_add(DaEnRailPolyParent::at(this).waypoint_advance());
         if (DaEnRailPolyParentObj::at(obj as usize).unk_4() as i32) <= next as i32 {
             // observed: `rlwinm r0,0x04,16,30,31` keeps `(flags >> 16) & 3`.
+            let flags = FBase::at(this).params();
             match (flags >> 16) & 3 {
                 0 => w141_vcall((this + DActorMultiState::OFFSET_STATE_MGR) as u32, 0x18, crate::platform::rel(W141_MSG_80B776D0)),
                 1 => next = (flags >> 8) & 0xF,

@@ -2628,9 +2628,9 @@ pub unsafe fn bomhei_pair_contact_set_death_info_80a277a0(owner: usize, token: u
             partner_obj.unk_134(),
             (owner_obj.unk_510() == 2) as u32,
         );
-        let next = partner_obj.unk_134() + 1;
+        let next = partner_obj.unk_134().wrapping_add(1);
         partner_obj.set_unk_134(next);
-        if next > 7 {
+        if next as i32 >= 8 {
             partner_obj.set_unk_134(8);
         }
         slot = call2(
@@ -2640,6 +2640,7 @@ pub unsafe fn bomhei_pair_contact_set_death_info_80a277a0(owner: usize, token: u
         );
     } else {
         let mut position = crate::platform::GuestLocal::at_frame_unwritten(8, [0f32; 3]);
+        let sound = platform::read_u32(DATA_80429D5C_9D5C);
         call2(
             D_AUDIO_CVT_SND_OBJCT_POS,
             position.as_mut_ptr() as u32,
@@ -2647,7 +2648,7 @@ pub unsafe fn bomhei_pair_contact_set_death_info_80a277a0(owner: usize, token: u
         );
         call4(
             SND_OBJCT_CMN_EMY_START_SOUND,
-            platform::read_u32(DATA_80429D5C_9D5C),
+            sound,
             0x17B,
             position.as_mut_ptr() as u32,
             0,

@@ -63,14 +63,14 @@ pub unsafe fn execute_state_rail_move_80aef130(this: usize) {
         .wrapping_add(16u32.wrapping_mul(count.wrapping_add(index))) as usize;
 
     let way_x = read_i16(rec + FBase::OFFSET_ID) as f32;
-    let way_y = -(DaEnRailPolyRec::at(rec).unk_2() as f32);
+    let way_y = (-i32::from(DaEnRailPolyRec::at(rec).unk_2())) as f32;
 
     let dx = way_x - crate::game::layouts::DBaseActor::at(this as usize).pos().x();
     let dy = way_y - crate::game::layouts::DBaseActor::at(this as usize).pos().y();
 
     // observed: `0x80B31258` is a `0.0` slot used as the third component.
     let mut v = crate::platform::GuestLocal::at_frame(0x20, [dx, dy, 0.0f32]);
-    if dx <= -0.01 || dx >= 0.01 || dy <= -0.01 || dy >= 0.01 {
+    if !(dx > -0.01 && dx < 0.01 && dy > -0.01 && dy < 0.01) {
         DaEnRailPoly::at(this).cached_dir().set_x(dx);
         DaEnRailPoly::at(this).cached_dir().set_y(dy);
         DaEnRailPoly::at(this).cached_dir().set_z(0.0);
@@ -85,7 +85,7 @@ pub unsafe fn execute_state_rail_move_80aef130(this: usize) {
     let pitch = w141_angle16(v[1] as f64, horizontal as f64);
     let yaw = w141_angle16(v[0] as f64, v[2] as f64);
 
-    if (flags >> 19) & 1 == 1 {
+    if (FBase::at(this).params() >> 19) & 1 == 1 {
         DaEnRailPoly::at(this).set_smoothed_pitch((pitch as u16) as i16);
         DaEnRailPoly::at(this).set_smoothed_yaw((yaw as u16) as i16);
         DaEnRailPoly::at(this).set_unk_678(0);
@@ -97,6 +97,9 @@ pub unsafe fn execute_state_rail_move_80aef130(this: usize) {
     let cos_pitch = w141_cos16(DaEnRailPoly::at(this).smoothed_pitch() as u16 as f32 * (1.0 / 256.0));
     let sin_yaw = w141_sin16(DaEnRailPoly::at(this).smoothed_yaw() as u16 as f32 * (1.0 / 256.0));
     let sin_pitch = w141_sin16(DaEnRailPoly::at(this).smoothed_pitch() as u16 as f32 * (1.0 / 256.0));
+    // The PPC also computes the unused Z component before stepping speed.
+    let _ = w141_cos16(DaEnRailPoly::at(this).smoothed_pitch() as u16 as f32 * (1.0 / 256.0));
+    let _ = w141_cos16(DaEnRailPoly::at(this).smoothed_yaw() as u16 as f32 * (1.0 / 256.0));
 
     let speed_target = f32::from_bits(DaEnRailPolyRec::at(rec).unk_4());
     let speed_deadband = DaEnRailPolyRec::at(rec).unk_8();
@@ -134,6 +137,7 @@ pub unsafe fn execute_state_rail_move_80aef130(this: usize) {
         if (DaEnRailPolyObj::at(obj as usize).unk_4() as i32) <= next as i32 {
             // observed: unlike rank 2 there is no `+0x3E0` latch and no
             // `rec + 0xC` test; the `0x80B77790` payload belongs to variant 0.
+            let flags = FBase::at(this).params();
             match (flags >> 16) & 3 {
                 0 => crate::game::enemies::switch_state(this, crate::platform::rel(W141_MSG_80B77790) as usize),
                 1 => next = (flags >> 8) & 0xF,
