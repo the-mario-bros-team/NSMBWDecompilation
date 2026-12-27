@@ -10011,8 +10011,9 @@ pub(crate) const W102_R2_7834: usize = SDA2_BASE - 0x7834;
 /// `target`.
 #[inline]
 pub(crate) unsafe fn w102_ease(target: f64, rate: f64, limit: f64, deadband: f64, value: usize) -> f64 {
-    let f = crate::platform::guest_fn!(W102_FUN_8015F140, fn(f64, f64, f64, f64, *mut f32) -> f64);
-    f(target, rate, limit, deadband, value as *mut f32)
+    // The caller computes r3 from a guest object address and a field offset.
+    let f = crate::platform::guest_fn!(W102_FUN_8015F140, fn(f64, f64, f64, f64, usize) -> f64);
+    f(target, rate, limit, deadband, value)
 }
 
 /// Calls `0x801611C0`: `(f64, f64) -> int`, returned as the signed halfword the
