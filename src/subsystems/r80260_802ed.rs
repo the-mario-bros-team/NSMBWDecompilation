@@ -740,7 +740,7 @@ unsafe fn call0_u32(addr: usize) -> u32 {
 /// `object` must be a live object whose first word is a vtable pointer.
 unsafe fn vcall0(object: u32, slot: u32) -> u32 {
     let vtable = platform::read_u32(object as usize);
-    let method = platform::read_u32(vtable as usize + slot as usize);
+    let method = platform::read_u32((vtable as u32).wrapping_add(slot as u32) as usize);
     platform::call1(method as usize, object)
 }
 
@@ -751,7 +751,7 @@ unsafe fn vcall0(object: u32, slot: u32) -> u32 {
 /// Same as [`vcall0`].
 unsafe fn vcall1(object: u32, slot: u32, arg: u32) -> u32 {
     let vtable = platform::read_u32(object as usize);
-    let method = platform::read_u32(vtable as usize + slot as usize);
+    let method = platform::read_u32((vtable as u32).wrapping_add(slot as u32) as usize);
     platform::call2(method as usize, object, arg)
 }
 
@@ -762,7 +762,7 @@ unsafe fn vcall1(object: u32, slot: u32, arg: u32) -> u32 {
 /// Same as [`vcall0`].
 unsafe fn vcall2(object: u32, slot: u32, a: u32, b: u32) -> u32 {
     let vtable = platform::read_u32(object as usize);
-    let method = platform::read_u32(vtable as usize + slot as usize);
+    let method = platform::read_u32((vtable as u32).wrapping_add(slot as u32) as usize);
     platform::call3(method as usize, object, a, b)
 }
 
@@ -773,7 +773,7 @@ unsafe fn vcall2(object: u32, slot: u32, a: u32, b: u32) -> u32 {
 /// `object + table_word_offset` must hold a live vtable pointer.
 unsafe fn vcall_at(object: u32, table_word_offset: u32, slot: u32) -> u32 {
     let vtable = RecVcallAtObject::at(object as usize).unk_0_by_1(table_word_offset as usize);
-    let method = platform::read_u32(vtable as usize + slot as usize);
+    let method = platform::read_u32((vtable as u32).wrapping_add(slot as u32) as usize);
     platform::call1(method as usize, object)
 }
 

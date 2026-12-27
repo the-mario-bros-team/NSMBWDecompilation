@@ -26391,8 +26391,8 @@ pub unsafe fn side_height_record_fill_default(this: usize, target: usize, event:
         base_actor.pos().x() + base_actor.center_offset().x(),
         DBaseActor::at(other as usize).pos().x() + DBaseActor::at(other as usize).center_offset().x(),
     ) & 0xFF) as usize;
-    let vtable = read_u32(other + DBaseActor::OFFSET_VPTR) as usize;
-    let name = platform::call1(read_u32(vtable + 0x6C) as usize, other as u32) as usize;
+    let vtable = read_u32((other as u32).wrapping_add(DBaseActor::OFFSET_VPTR as u32) as usize);
+    let name = platform::call1(read_u32(vtable.wrapping_add(0x6C) as usize) as usize, other as u32) as usize;
     let name_byte = read_u8(name);
     let mut point = crate::platform::GuestLocal::new( [0u32; 3]);
     point[0] = s_effect_source_s.effect_point_x();
@@ -26463,8 +26463,8 @@ pub unsafe fn side_height_record_fill_pair_callback_160(this: usize, target: usi
         base_actor.pos().x() + base_actor.center_offset().x(),
         DBaseActor::at(other as usize).pos().x() + DBaseActor::at(other as usize).center_offset().x(),
     ) & 0xFF) as usize;
-    let vtable = read_u32(other + DBaseActor::OFFSET_VPTR) as usize;
-    let name = platform::call1(read_u32(vtable + 0x6C) as usize, other as u32) as usize;
+    let vtable = read_u32((other as u32).wrapping_add(DBaseActor::OFFSET_VPTR as u32) as usize);
+    let name = platform::call1(read_u32(vtable.wrapping_add(0x6C) as usize) as usize, other as u32) as usize;
     let name_byte = read_u8(name);
     let mut point = crate::platform::GuestLocal::new( [0u32; 3]);
     point[0] = s_effect_source_s.effect_point_x();
@@ -26535,8 +26535,8 @@ pub unsafe fn contact_record_fill_from_contacted_position(this: usize, _target: 
         base_actor.pos().x() + base_actor.center_offset().x(),
         DBaseActor::at(other as usize).pos().x() + DBaseActor::at(other as usize).center_offset().x(),
     ) & 0xFF) as usize;
-    let vtable = read_u32(other + DBaseActor::OFFSET_VPTR) as usize;
-    let name = platform::call1(read_u32(vtable + 0x6C) as usize, other as u32) as usize;
+    let vtable = read_u32((other as u32).wrapping_add(DBaseActor::OFFSET_VPTR as u32) as usize);
+    let name = platform::call1(read_u32(vtable.wrapping_add(0x6C) as usize) as usize, other as u32) as usize;
     let name_byte = read_u8(name);
     let vtable = read_u32(this + DEn::OFFSET_VPTR) as usize;
     platform::call1(read_u32(vtable + vslot::D_EN_PLAY_SE_BY_BIT) as usize, this as u32);
@@ -26721,8 +26721,8 @@ pub unsafe fn contact_record_fill_pair_callback_158(this: usize, _target: usize,
         base_actor.pos().x() + base_actor.center_offset().x(),
         DBaseActor::at(other as usize).pos().x() + DBaseActor::at(other as usize).center_offset().x(),
     ) & 0xFF) as usize;
-    let vtable = read_u32(other + DBaseActor::OFFSET_VPTR) as usize;
-    let name = platform::call1(read_u32(vtable + 0x6C) as usize, other as u32) as usize;
+    let vtable = read_u32((other as u32).wrapping_add(DBaseActor::OFFSET_VPTR as u32) as usize);
+    let name = platform::call1(read_u32(vtable.wrapping_add(0x6C) as usize) as usize, other as u32) as usize;
     let name_byte = read_u8(name);
     let vtable = read_u32(this + DEn::OFFSET_VPTR) as usize;
     platform::call1(read_u32(vtable + vslot::D_EN_PLAY_SE_BY_BIT_158) as usize, this as u32);
@@ -26936,8 +26936,8 @@ pub unsafe fn contact_state_record_fill_and_notice(this: usize, _target: usize, 
     let en = DEn::at(this);
     let other = SContactEventS::at(event).contacted_actor() as usize;
     let not_less = u8::from(!(DBaseActor::at(other as usize).speed().x() >= read_f32(W253B_F_ZERO)));
-    let vtable = read_u32(other + DBaseActor::OFFSET_VPTR) as usize;
-    let name = platform::call1(read_u32(vtable + 0x6C) as usize, other as u32) as usize;
+    let vtable = read_u32((other as u32).wrapping_add(DBaseActor::OFFSET_VPTR as u32) as usize);
+    let name = platform::call1(read_u32(vtable.wrapping_add(0x6C) as usize) as usize, other as u32) as usize;
     let name_byte = read_u8(name);
     let vtable = read_u32(this + DEn::OFFSET_VPTR) as usize;
     platform::call1(read_u32(vtable + vslot::D_EN_PLAY_SE_379) as usize, this as u32);

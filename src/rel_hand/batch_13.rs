@@ -14,8 +14,8 @@ use crate::rel_fill::fctiwz;
 
 /// The address of the virtual method in `slot` of the table at `object + table`.
 unsafe fn method(object: usize, table: usize, slot: usize) -> usize {
-    let vtable = read_u32(object + table) as usize;
-    read_u32(vtable + slot) as usize
+    let vtable = read_u32((object as u32).wrapping_add(table as u32) as usize) as usize;
+    read_u32((vtable as u32).wrapping_add(slot as u32) as usize) as usize
 }
 
 /// Asks the state manager at `+0x394` whether its current state is `state`.

@@ -11,7 +11,7 @@ use crate::platform::{
 /// The method address in slot `offset` of the vtable whose pointer is at `field`.
 unsafe fn virtual_slot(field: usize, offset: usize) -> usize {
     let vtable = read_u32(field) as usize;
-    read_u32(vtable + offset) as usize
+    read_u32((vtable as u32).wrapping_add(offset as u32) as usize) as usize
 }
 
 /// `lfd`: a double read as two words.

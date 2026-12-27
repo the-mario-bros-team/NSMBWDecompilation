@@ -27706,11 +27706,11 @@ pub unsafe fn destroy_display_80157960(this: usize, destroy: i32) -> usize {
     if this != 0 {
         write_global_word(W90_G_SCENE_5358, 0);
 
-        if this + 0x390 != 0 && this + 0x3A8 != 0 {
+        if platform::member_addr_nonzero(this, 0x390) && platform::member_addr_nonzero(this, 0x3A8) {
             let _ = platform::call2(C293_FN_8015F9F0, (this + 0x3A8) as u32, 0);
         }
 
-        if this + 0x208 != 0 {
+        if platform::member_addr_nonzero(this, 0x208) {
             write_word(this, 0x208, VTABLE_80329958);
             let _ = platform::call1(C293_FN_8016D4B0, (this + 0x208) as u32);
             let _ = platform::in_frame(0x802D_7B20, || crate::runtime::cpp::egg_effect_destruct(this + 0x208, 0));

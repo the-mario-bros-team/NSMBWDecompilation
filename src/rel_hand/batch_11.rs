@@ -16,7 +16,7 @@ unsafe fn read_f64(addr: usize) -> f64 {
 /// The method in slot `slot` of the vtable whose pointer is stored at `vtable_at`.
 unsafe fn method(vtable_at: usize, slot: usize) -> usize {
     let vtable = read_u32(vtable_at) as usize;
-    read_u32(vtable + slot) as usize
+    read_u32((vtable as u32).wrapping_add(slot as u32) as usize) as usize
 }
 
 /// Walks the float at `this + acc` by a growing step (`this + 0x11C` per pass) until the step

@@ -1196,7 +1196,7 @@ use crate::runtime::cpp::{ptmf_scall, Descriptor};
 /// `object` must be a live C++ object whose first word is a vtable pointer.
 unsafe fn vcall0(object: u32, slot: u32) -> u32 {
     let vtable = platform::read_u32(object as usize);
-    let method = platform::read_u32(vtable as usize + slot as usize);
+    let method = platform::read_u32((vtable as u32).wrapping_add(slot as u32) as usize);
     platform::call1(method as usize, object)
 }
 
@@ -1207,7 +1207,7 @@ unsafe fn vcall0(object: u32, slot: u32) -> u32 {
 /// Same as [`vcall0`].
 unsafe fn vcall1(object: u32, slot: u32, arg: u32) -> u32 {
     let vtable = platform::read_u32(object as usize);
-    let method = platform::read_u32(vtable as usize + slot as usize);
+    let method = platform::read_u32((vtable as u32).wrapping_add(slot as u32) as usize);
     platform::call2(method as usize, object, arg)
 }
 

@@ -2017,11 +2017,13 @@ pub unsafe fn fire_snake_destroy_segment_80a574c0(element: usize, mode: i32) -> 
         call1(D_CC_RELEASE, segment.unk_1ac_addr());
         call2(D_CC_DT, segment.unk_1ac_addr(), 0xFFFF_FFFF);
 
-        // observed: the export re-tests the address of `+0x74` twice; the
-        // value is a fixed sub-object, so both guards always pass.
-        segment.set_unk_74(EFFECT_VTABLE as u32);
-        call1(LEVEL_EFFECT_CLEANUP, (element + FireSnakeSegment::OFFSET_UNK_74) as u32);
-        call2(EFFECT_DT, (element + FireSnakeSegment::OFFSET_UNK_74) as u32, 0);
+        // observed: `addic. r31,r29,0x74` / `beq`: the member teardown is
+        // skipped when the address wraps to 0 (the second test is the same).
+        if crate::platform::member_addr_nonzero(element, FireSnakeSegment::OFFSET_UNK_74) {
+            segment.set_unk_74(EFFECT_VTABLE as u32);
+            call1(LEVEL_EFFECT_CLEANUP, (element + FireSnakeSegment::OFFSET_UNK_74) as u32);
+            call2(EFFECT_DT, (element + FireSnakeSegment::OFFSET_UNK_74) as u32, 0);
+        }
 
         call2(ANM_TEX_SRT_DT, (element + FireSnakeSegment::OFFSET_UNK_48) as u32, 0xFFFF_FFFF);
         call2(MDL_DT, (element + 4) as u32, 0xFFFF_FFFF);

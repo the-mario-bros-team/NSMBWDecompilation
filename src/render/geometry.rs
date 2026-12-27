@@ -504,7 +504,7 @@ unsafe fn call0_u32(addr: usize) -> u32 {
 /// least `slot + 4` readable bytes.
 #[inline]
 unsafe fn vtable_entry(object: usize, slot: usize) -> usize {
-    platform::read_u32(VtableObject::at(object).vtable() as usize + slot) as usize
+    platform::read_u32(VtableObject::at(object).vtable().wrapping_add(slot as u32) as usize) as usize
 }
 
 /// Builds the two-word temporary that the original copies one point into.

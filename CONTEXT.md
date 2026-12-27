@@ -392,6 +392,36 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+- **2026-12-27, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 21:** the 51 v28 regressions left after round 20.
+  - Systemic: the 40 local vtable-slot helper loads (`read_u32(vtable + slot)` and similar, in `game/`, `rel_hand/`,
+    `resource/archive.rs`, `subsystems/`, `render/geometry.rs`) and the 5 `other + OFFSET_VPTR` / `vtable + 0x6C` reads in
+    `game/stage.rs` wrap at 32 bits. ~2,600 inline `read_u32(vtable + 0x..)` sites are NOT converted (each would let more
+    fuzz states run and expose more, as `d77e255d` did).
+  - `crates/diff-test/src/test.rs`: the variadic-callee probe used `x.target + i * 4` (overflow panic in debug builds
+    on a garbage virtual pointer); now `wrapping_add`.
+  - Fixed and passing in a local debug `diff-test`: `0x80029C20`, `0x8018A5E0` (`ut_list_append`: the tail, link offset
+    and count are reloaded where the listing reloads them), `0x80AE6D70` (NaN: `!(v >= 0)`), `0x80685DB0` (the
+    `+0x4D4`/`+0x4E0`/`+0x458` member null tests; `owned - 0x10` wrapped).
+  - Still FAIL/suspect (47): see the round 21 report; many are bodies that inline a callee in Rust and then differ in
+    it ("original makes N calls, Rust 0"), or more NaN / aliasing / `addic.` cases. Several former debug crashes now
+    run further and show their next difference.
+
+- **2026-12-27, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 20:** the 62 bodies that went `FAIL`/`suspect`
+  in v28 after `d77e255d` (32-bit layout views). **Case B:** `ea()`/`ea_index()` are right; fuzz states that used to
+  panic ("leaves 32 bits", counted `invalid`) now run and show real bugs in the bodies. Fixed (all pass in a local
+  debug `diff-test --only`):
+  - `0x800D1F80`: `fcmpo`/`cror 2,0,2` returns 0 for anything but `<= lower` (NaN included); the Rust had `> lower`.
+  - `0x80021EA0` + 4 siblings in `block_base.rs`: `rlwinm rX,mode,4,0,27` masks `0xFFFFFFF0`, not `0x0FFFFFFF`.
+  - `0x800D0100`: `+0x9` and `found+0xD` are reloaded after the `+0x14` store and the calls.
+  - 8 destructors (`0x80034D40 0x80157960 0x806708E0 0x80672390 0x806A6230 0x80A574C0 0x80AC7C70 0x80B0B020`):
+    the `addic.`/`beq` member-address null test (`this + off` wrapping to 0) was dropped or done in `usize`; new
+    `platform::member_addr_nonzero(base, off)`. ~170 more `x + 0x.. != 0` usize tests remain in `src/` (same class).
+  - `0x80029C20`: the s16 table is indexed by the class's low byte (`rlwinm r0,r3,1,23,30`); `ui::lyt::vtable_method`
+    now wraps both loads. Still crashes in a debug build (an overflow check elsewhere).
+  - Left: 30 FAIL / 9 suspect / 10 crash / 2 timeout in the debug build (crash/timeout may be debug-only overflow
+    checks and speed). Several are again `usize` address math outside the views (the ~57 local `vtable_method`/`vcall`
+    helpers, `x + off != 0` tests).
+
 - **2026-12-27, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 19:**
   - **Layout views wrap at 32 bits:** `tools/gen-layout-views.mjs` now emits `ea(self.addr, OFF)` /
     `ea_index(self.addr, OFF, index, stride)` (`u32` `wrapping_add`/`wrapping_mul`, then `as usize`) and

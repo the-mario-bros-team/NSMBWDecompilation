@@ -546,6 +546,21 @@ pub fn call_rel_registers(
     })
 }
 
+/// The compiler's null test of a member's address (`addic. rD,rA,offset` /
+/// `beq`, the guard around an embedded object's destructor): `base + offset`
+/// computed in 32 bits, so it is zero when the sum wraps to 0, as in the
+/// original.
+///
+/// # Original
+/// Host-side adapter: the `addic.` and the `beq` after it.
+///
+/// # Confidence
+/// high - one 32-bit add and a compare.
+#[inline]
+pub fn member_addr_nonzero(base: usize, offset: usize) -> bool {
+    (base as u32).wrapping_add(offset as u32) != 0
+}
+
 /// Runs `body`, the Rust for the original function at `addr`, called from
 /// another Rust body: its guest calls then run one original frame lower, as
 /// the original's callees did. Only the lockstep checker's shadow uses this

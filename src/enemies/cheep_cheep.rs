@@ -2602,7 +2602,7 @@ pub unsafe fn effect_timer_tick(actor: usize) {
 /// `daEnPuku_c` damage step: sound, hit record and the per-side speed.
 ///
 /// The side comes from the sign of the contact's x speed `+0xE8`
-/// (`clz(0.0 <= v) >> 5` in the C is exactly `v < 0`). The body then requests
+/// (`clz(0.0 <= v) >> 5` in the C: 1 unless `v >= 0`, so NaN gives 1). The body then requests
 /// the `0x17B` sound at the actor position, builds the `+0x414` hit record
 /// through [`seed_hit_record`] with the per-side speed from `0x80B30F18`, and
 /// returns `1`.
@@ -2639,8 +2639,9 @@ pub unsafe fn damage_step(actor: usize, _unused: u32, contact: usize) -> u32 {
 
     let other = contact_fbase.params() as usize;
     let other_body = DBaseActor::at(other as usize);
-    // observed: clz(0.0 <= v) >> 5 selects 1 exactly when v < 0.
-    let side = (other_body.speed().x() < read_f32(crate::platform::rel(ZERO))) as u32;
+    // observed: `fcmpo`/`cror 2,1,2` then clz(v >= 0.0) >> 5: 1 unless
+    // `v >= 0.0` (a NaN speed gives 1 too).
+    let side = !(other_body.speed().x() >= read_f32(crate::platform::rel(ZERO))) as u32;
 
     call5(
         D_ACTOR_MNG_CREATE_UP_COIN,

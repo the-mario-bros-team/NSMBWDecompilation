@@ -10,7 +10,7 @@ use crate::platform::{
 
 /// Reads slot `slot` of the vtable whose pointer is stored at `vptr`.
 unsafe fn method(vptr: usize, slot: usize) -> usize {
-    read_u32(read_u32(vptr) as usize + slot) as usize
+    read_u32(read_u32(vptr).wrapping_add(slot as u32) as usize) as usize
 }
 
 /// Calls virtual slot `slot` of the actor's `+0x60` vtable.

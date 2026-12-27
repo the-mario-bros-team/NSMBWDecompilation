@@ -252,13 +252,17 @@ pub unsafe fn da_jr_fire_c_class_init() -> usize {
 /// is `// unknown:`.
 pub unsafe fn destroy_fire_object_806a6230(actor: usize, free: i32) -> usize {
     if actor != 0 {
-        DaJrFire::at(actor).set_effect_5b0(0x8032_9958);
-        abi_call1!(0x8016_D4B0, actor + DaJrFire::OFFSET_EFFECT_5B0);
-        abi_call2!(0x802D_7B20, actor + DaJrFire::OFFSET_EFFECT_5B0, 0);
+        if crate::platform::member_addr_nonzero(actor, DaJrFire::OFFSET_EFFECT_5B0) {
+            DaJrFire::at(actor).set_effect_5b0(0x8032_9958);
+            abi_call1!(0x8016_D4B0, actor + DaJrFire::OFFSET_EFFECT_5B0);
+            abi_call2!(0x802D_7B20, actor + DaJrFire::OFFSET_EFFECT_5B0, 0);
+        }
 
-        DaJrFire::at(actor).set_effect_488(0x8032_9958);
-        abi_call1!(0x8016_D4B0, actor + DaJrFire::OFFSET_EFFECT_488);
-        abi_call2!(0x802D_7B20, actor + DaJrFire::OFFSET_EFFECT_488, 0);
+        if crate::platform::member_addr_nonzero(actor, DaJrFire::OFFSET_EFFECT_488) {
+            DaJrFire::at(actor).set_effect_488(0x8032_9958);
+            abi_call1!(0x8016_D4B0, actor + DaJrFire::OFFSET_EFFECT_488);
+            abi_call2!(0x802D_7B20, actor + DaJrFire::OFFSET_EFFECT_488, 0);
+        }
 
         abi_call2!(0x8016_76A0, actor + DaJrFire::OFFSET_TEX_SRT_ANIM, 0xFFFF_FFFF);
         abi_call2!(0x8016_9D20, actor + DaJrFire::OFFSET_MODEL, 0xFFFF_FFFF);

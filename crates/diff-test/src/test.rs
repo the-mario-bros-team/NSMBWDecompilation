@@ -323,7 +323,7 @@ impl Tester {
             // A variadic callee (`bc 4,6` around its `stfd f1..f8` homing)
             // reads no FP argument when the original cleared `cr1` bit 6.
             let variadic = (0..8)
-                .filter_map(|i| a.image.word(x.target + i * 4))
+                .filter_map(|i| a.image.word(x.target.wrapping_add(i * 4)))
                 .any(|w| w >> 16 == 0x4086);
             if variadic && !x.cr1_fp {
                 live &= !(0xFF << 17);
