@@ -7773,12 +7773,14 @@ pub unsafe fn dvd_completion_801ce2e0(status: u32) {
                     DVD_DEFAULT_ERROR_CALLBACK,
                 );
             } else {
-                let state = platform::read_u32(SDA_DVD_STATE) as usize;
-                let done = DVDCommandBlock::at(state).unk_20();
                 // observed: this arm tests only the five hard-coded kinds; the
                 // `r13-0x6054` extra kind is not accepted here.
                 let main_kind = matches!(kind, 1 | 4 | 5 | 0x21 | 0x0E);
-                if main_kind && done == DVDCommandBlock::at(state).unk_14() {
+                let finished = main_kind && {
+                    let state = DVDCommandBlock::at(platform::read_u32(SDA_DVD_STATE) as usize);
+                    state.unk_20() == state.unk_14()
+                };
+                if finished {
                     let mut completed = false;
                     if platform::read_u32(SDA_DVD_4D50) != 0 {
                         completed = dvd_complete_waiting_descriptor(0);
@@ -7798,7 +7800,7 @@ pub unsafe fn dvd_completion_801ce2e0(status: u32) {
                         platform::call0(0x801C_DA10);
                     }
                 } else {
-                    stamp_command(0x27, 0, 0);
+                    platform::call3(0x801C_AC60, 0x27, 0, 0);
                     platform::call1(DVD_RETRY_TRANSFER, DVD_RETRY_CONTINUATION);
                 }
             }
@@ -7847,7 +7849,7 @@ pub unsafe fn dvd_completion_801ce2e0(status: u32) {
                                 as u64;
                         let period =
                             (platform::read_u32(LOW_MEM_BUS_CLOCK) / 4000).wrapping_mul(100) as u64;
-                        let verdict = if now.wrapping_sub(saved) < period {
+                        let verdict = if (now.wrapping_sub(saved) as i64) < period as i64 {
                             0
                         } else if cover & 1 == 0 {
                             2
@@ -18444,12 +18446,13 @@ pub unsafe fn gx_set_misc(kind: u32, value: u32) {
 /// Metrowerks register-save stub, which is omitted because it has no effect.
 pub unsafe fn gx_abort() {
     let state = gx_state_base();
-    if GXRenderState801c1b10::at(state as usize).unk_5fa() != 0 && gx_is_gp_fifo_ready() != 0 {
+    if GXRenderState801c1b10::at(state as usize).unk_5fa() != 0 && call0_ret(0x801C_33E0) as u8 != 0
+    {
         let vi = platform::read_u32(SDA_VI_REGS) as usize;
         let mut snapshot = gx_wait_vi_stable(vi);
         loop {
             gx_wait_ticks(8);
-            let next = gx_wait_vi_stable(vi);
+            let next = gx_wait_vi_stable(platform::read_u32(SDA_VI_REGS) as usize);
             let changed = next != snapshot;
             snapshot = next;
             if !changed {
@@ -26976,9 +26979,11 @@ pub unsafe fn psmtx_rot_axis_rad_internal(s: f32, c: f32, out: usize, axis: usiz
     let len2 = gx_add_single(platform::fmadds(az as f64, az as f64, axx), ayy as f32) as f64;
     let estimate = platform::frsqrte(len2);
     let square = platform::fmuls(estimate, estimate) as f64;
-    let scaled = platform::fmuls(estimate, half as f64) as f64;
-    let step = platform::fnmsubs(square, len2, three as f64) as f64;
-    let inv = platform::fmuls(step, scaled);
+    let scaled = platform::fmuls(estimate, half as f64);
+    let step = platform::fnmsubs(square, len2, three as f64);
+    // fnmsubs flips the sign of a NaN. Keep the first operand's
+    // payload and sign when the scaled estimate is also NaN.
+    let inv = gx_mul_single(step, scaled);
     let x = gx_mul_single(ax, inv);
     let y = gx_mul_single(ay, inv);
     let z = gx_mul_single(az, inv);
