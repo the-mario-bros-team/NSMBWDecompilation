@@ -56,6 +56,8 @@ const FRAMES_IN_FLIGHT: usize = 2;
 const MAX_TEXTURES: u32 = 4096;
 const COMPOSITE_TEXTURE_SLOT: u32 = MAX_TEXTURES - 1;
 const MAX_SAMPLERS: u32 = 256;
+const MAX_COPY_SPARES: usize = 64;
+const MAX_COPY_SPARE_BYTES: u64 = 64 * 1024 * 1024;
 const COLOR_FORMAT: vk::Format = vk::Format::R8G8B8A8_UNORM;
 const DEPTH_FORMAT: vk::Format = vk::Format::D32_SFLOAT;
 const VERTEX_SIZE: u32 = std::mem::size_of::<Vertex>() as u32;
@@ -202,6 +204,7 @@ struct Image {
     levels: u32,
     aspect: vk::ImageAspectFlags,
     layout: vk::ImageLayout,
+    copy_target: bool,
 }
 
 struct Buffer {
@@ -380,6 +383,7 @@ pub struct Renderer {
     spare: Vec<Buffer>,
     trash_spare: Vec<Buffer>,
     textures: HashMap<u32, Image>,
+    copy_spares: Vec<Image>,
     /// Changes whenever `textures` does (descriptors written for one epoch
     /// are stale in the next).
     textures_epoch: u64,
@@ -1542,6 +1546,7 @@ impl Renderer {
                 spare: Vec::new(),
                 trash_spare: Vec::new(),
                 textures: HashMap::new(),
+                copy_spares: Vec::new(),
                 textures_epoch: 0,
                 samplers: HashMap::new(),
                 xfbs: HashMap::new(),
@@ -1826,7 +1831,59 @@ impl Renderer {
                 levels,
                 aspect,
                 layout: vk::ImageLayout::UNDEFINED,
+                copy_target: false,
             })
+        }
+    }
+
+    fn copy_target(&mut self, w: u32, h: u32) -> Res<Image> {
+        if let Some(index) = self
+            .copy_spares
+            .iter()
+            .position(|img| (img.w, img.h) == (w, h))
+        {
+            let mut img = self.copy_spares.remove(index);
+            // The copy gets a new GX texture ID and overwrites the whole image.
+            img.layout = vk::ImageLayout::UNDEFINED;
+            return Ok(img);
+        }
+        let usage = vk::ImageUsageFlags::SAMPLED
+            | vk::ImageUsageFlags::COLOR_ATTACHMENT
+            | vk::ImageUsageFlags::TRANSFER_SRC;
+        let mut img = Self::create_image(
+            &self.device,
+            &mut self.alloc,
+            w,
+            h,
+            1,
+            COLOR_FORMAT,
+            usage,
+            vk::ImageAspectFlags::COLOR,
+        )?;
+        img.copy_target = true;
+        Ok(img)
+    }
+
+    /// Fenced EFB-copy images can back a later copy of the same size. GX
+    /// assigns a new texture ID to each copy even when its shape is unchanged.
+    fn reclaim_images(&mut self, f: usize) {
+        let size = |img: &Image| img.alloc.as_ref().map_or(0, Allocation::size);
+        let mut spare_bytes: u64 = self.copy_spares.iter().map(size).sum();
+        for img in std::mem::take(&mut self.frames[f].retired_images) {
+            let bytes = size(&img);
+            if !img.copy_target || bytes > MAX_COPY_SPARE_BYTES {
+                self.destroy_image(img);
+                continue;
+            }
+            while self.copy_spares.len() >= MAX_COPY_SPARES
+                || spare_bytes + bytes > MAX_COPY_SPARE_BYTES
+            {
+                let old = self.copy_spares.remove(0);
+                spare_bytes -= size(&old);
+                self.destroy_image(old);
+            }
+            spare_bytes += bytes;
+            self.copy_spares.push(img);
         }
     }
 
@@ -2914,9 +2971,7 @@ impl Renderer {
         self.collect_writebacks(f);
         // What was retired before this frame's previous submission is no
         // longer in use by any frame.
-        for img in std::mem::take(&mut self.frames[f].retired_images) {
-            self.destroy_image(img);
-        }
+        self.reclaim_images(f);
         for b in std::mem::take(&mut self.frames[f].retired_buffers) {
             self.destroy_buffer(b);
         }
@@ -2947,19 +3002,7 @@ impl Renderer {
                     {
                         continue;
                     }
-                    let usage = vk::ImageUsageFlags::SAMPLED
-                        | vk::ImageUsageFlags::COLOR_ATTACHMENT
-                        | vk::ImageUsageFlags::TRANSFER_SRC;
-                    let img = Self::create_image(
-                        &dev,
-                        &mut self.alloc,
-                        w,
-                        h,
-                        1,
-                        COLOR_FORMAT,
-                        usage,
-                        vk::ImageAspectFlags::COLOR,
-                    )?;
+                    let img = self.copy_target(w, h)?;
                     self.textures_epoch += 1;
                     if let Some(old) = self.textures.insert(c.id, img) {
                         self.trash_images.push(old);
@@ -3123,9 +3166,7 @@ impl Renderer {
             self.remake_efb()?;
         }
         self.collect_writebacks(f);
-        for img in std::mem::take(&mut self.frames[f].retired_images) {
-            self.destroy_image(img);
-        }
+        self.reclaim_images(f);
         for b in std::mem::take(&mut self.frames[f].retired_buffers) {
             self.destroy_buffer(b);
         }
@@ -4310,6 +4351,7 @@ impl Renderer {
                 levels: 1,
                 aspect: vk::ImageAspectFlags::COLOR,
                 layout: vk::ImageLayout::UNDEFINED,
+                copy_target: false,
             };
             unsafe {
                 transition(
@@ -4579,6 +4621,7 @@ impl Drop for Renderer {
         images.extend(self.xfbs.drain().map(|(_, (i, _))| i));
         images.extend(self.color_snapshot.take());
         images.append(&mut self.trash_images);
+        images.append(&mut self.copy_spares);
         let mut buffers = std::mem::take(&mut self.trash_buffers);
         buffers.append(&mut self.trash_spare);
         buffers.append(&mut self.spare);
@@ -4610,6 +4653,7 @@ impl Drop for Renderer {
             levels: 1,
             aspect,
             layout: vk::ImageLayout::UNDEFINED,
+            copy_target: false,
         };
         for img in [
             std::mem::replace(&mut self.efb_color, empty(vk::ImageAspectFlags::COLOR)),
