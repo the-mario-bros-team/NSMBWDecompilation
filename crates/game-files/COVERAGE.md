@@ -45,8 +45,15 @@ and Env (3). HOME adds one standalone BRTEX. File counts overlap by row.
   `Sampler::rgba` accepts the entries returned by `brres::read` and a mip
   index. It resolves TEX0 and PLT0 names separately for the 13 indexed
   bindings. One texture uses a palette named with an additional `_pl`.
+* For playback, parse the archive once with `brres::Archive::parse` and
+  call `brres::Clip::load` by resource name. The clip owns the decoded GX
+  tracks and applies each resource's loop flag independently. Sample joint
+  poses, visibility, texture matrices, masked RGBA registers or PAT0 sampler
+  overrides. `brres::read` still borrows the original encoded keys.
+  The retail playback test samples all 24,004 tracks at the beginning,
+  midpoint and end. It checks lookup and data consistency, not rendered pixels.
 * NodeMix skinning, GX display lists, TEV commands and scene object internals
-  remain encoded. Indexed and baked animations retain their encoded keys.
+  remain encoded in the borrowed reader.
 
 ## World map
 
@@ -78,6 +85,16 @@ choice. Retail movement timing and easing remain unverified.
 * `Entrance::world_position` converts the 825 authored anchors to Y-up
   coordinates before action-specific offsets. `exit_only` exposes bit 7.
   Bit 1 is preserved in the raw flags and occurs on 11 placements.
+* `scene::Area::paths_by_id` preserves run order. `Path::sample` uses the
+  same optional presentation curve as the map in Y-up coordinates. All 55
+  runs and 424 nodes are covered. Timing and loop policy belong to the caller.
+* `Tileset::animation` finds a sequence by member stem. `Animation::frame`
+  borrows a tiled RGB5A3 cell and `frame_rgba` decodes it. Frame durations
+  are not in the archives.
+* `brfnt::Font::lookup` resolves a character code to sheet coordinates,
+  bearing, width and advance, using the alternate glyph for unmapped codes.
+  The message test checks text from all 1,485 localized BMG entries against
+  each locale's message font. It leaves control tags to the layout engine.
 
 ## File inventory and remaining limits
 
@@ -103,6 +120,8 @@ choice. Retail movement timing and easing remain unverified.
   records counting shared placements. The opening
   banner reader checks envelope lengths without authenticating IMD5 digests.
 
-Set `NSMBW_EXTRACT` to the extraction root or files directory and run
-`cargo test -p game-files --lib` to include the complete member walk and
-`retail_body_census`. Without the extraction those checks return early.
+For the full disc suite, point `NSMBW_EXTRACT` at the directory containing
+`DATA/files` and `DATA/sys`, and `NSMBW_SAVE` at a compatible save for the
+two read-only save checks. Run `cargo test -p game-files -- --include-ignored`.
+Some tests return early without their inputs. The member walk and
+`retail_body_census` also accept the files directory directly.

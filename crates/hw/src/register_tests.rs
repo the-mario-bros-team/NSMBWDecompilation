@@ -268,6 +268,130 @@ fn disc_cover_legacy_alias_and_word_only_ack() {
 }
 
 #[test]
+fn serial_buffer_preserves_first_and_last_words() {
+    let (_f, mut p, _m) = machine();
+    p.write(SI + 0x80, 4, 0x0123_4567);
+    p.write(SI + 0xfc, 4, 0x89ab_cdef);
+    p.write(SI + 0x34, 4, 7);
+    assert_eq!(p.read(SI + 0x80, 4), 0x0123_4567);
+    assert_eq!(p.read(SI + 0xfc, 4), 0x89ab_cdef);
+}
+
+#[test]
+fn si_error_ack_only_clears_selected_channels() {
+    let (_f, mut p, _m) = machine();
+    for channel in 0..4 {
+        p.write(SI + 0x34, 4, 1 | channel << 1);
+    }
+    p.write(SI + 0x38, 4, 0x0800_0800);
+    assert_eq!(p.read(SI + 0x38, 4), 0x0008_0008);
+    assert_ne!(p.read(SI + 0x34, 4) & 0x8000_0000, 0);
+}
+
+#[test]
+fn si_completion_can_be_unmasked_after_transfer() {
+    let (_f, mut p, _m) = machine();
+    p.write(SI + 0x34, 4, 1);
+    assert_eq!(p.read(PI, 4) & INT_SI, 0);
+    p.write(SI + 0x34, 4, 0x4000_0000);
+    assert_eq!(p.read(PI, 4) & INT_SI, INT_SI);
+    p.write(SI + 0x34, 4, 0xc000_0000);
+    assert_eq!(p.read(SI + 0x38, 4), 1 << 27);
+}
+
+#[test]
+fn exi_pending_completions_are_channel_local() {
+    let (_f, mut p, mut m) = machine();
+    for off in [0, 20, 40] {
+        p.write(EXI + off, 4, 4);
+        p.write(EXI + off + 12, 4, 1);
+    }
+    p.0.borrow_mut().advance(1, &mut m);
+    for off in [20, 0, 40] {
+        assert_eq!(p.read(PI, 4) & INT_EXI, INT_EXI);
+        assert_eq!(p.read(EXI + off, 4) & 8, 8);
+        p.write(EXI + off, 4, 12);
+    }
+    assert_eq!(p.read(PI, 4) & INT_EXI, 0);
+}
+
+#[test]
+fn exi_nonexistent_channel_does_not_wrap_to_ipl() {
+    let (_f, mut p, _m) = machine();
+    p.write(EXI + 16, 4, 0x1234_5678);
+    p.write(EXI + 60 + 16, 4, u32::MAX);
+    assert_eq!(p.read(EXI + 60 + 16, 4), 0);
+    assert_eq!(p.read(EXI + 16, 4), 0x1234_5678);
+}
+
+#[test]
+fn disc_immediate_data_is_shared_with_ios_and_legacy_mmio() {
+    let (_f, mut p, _m) = machine();
+    p.write(DI + 0x20, 4, 0x1234_5678);
+    assert_eq!(p.0.borrow().ios.disc_immediate_register(), 0x1234_5678);
+    p.0.borrow_mut()
+        .ios
+        .write_disc_immediate_register(0xfeed_beef);
+    assert_eq!(p.read(0xcc00_6020, 4), 0xfeed_beef);
+}
+
+#[test]
+fn disc_status_only_retains_interrupt_mask_bits() {
+    let (_f, mut p, _m) = machine();
+    p.write(DI, 4, u32::MAX);
+    assert_eq!(p.read(DI, 4), 0x2a);
+    p.write(DI, 4, 0);
+    assert_eq!(p.read(DI, 4), 0);
+}
+
+#[test]
+fn stream_rate_change_preserves_completed_samples() {
+    let (_f, mut p, mut m) = machine();
+    p.write(AI, 4, 0x21);
+    p.0.borrow_mut().advance(CPU_HZ / 2, &mut m);
+    p.write(AI, 4, 3);
+    assert_eq!(p.read(AI + 8, 4), 16000);
+    p.0.borrow_mut().advance(CPU_HZ, &mut m);
+    assert_eq!(p.read(AI + 8, 4), 40000);
+}
+
+#[test]
+fn stream_irq_latches_while_masked_and_clears_without_reset() {
+    let (_f, mut p, mut m) = machine();
+    p.write(AI + 12, 4, 31);
+    p.write(AI, 4, 0x21);
+    p.0.borrow_mut().advance(CPU_HZ / 1000, &mut m);
+    assert_eq!(p.read(AI, 4), 9);
+    assert_eq!(p.read(PI, 4) & INT_AI, 0);
+    p.write(AI, 4, 5);
+    assert_eq!(p.read(PI, 4) & INT_AI, INT_AI);
+    p.write(AI, 4, 13);
+    assert_eq!(p.read(PI, 4) & INT_AI, 0);
+    assert_eq!(p.read(AI + 8, 4), 32);
+}
+
+#[test]
+fn stream_irq_hold_does_not_stop_the_counter() {
+    let (_f, mut p, mut m) = machine();
+    p.write(AI + 12, 4, 1);
+    p.write(AI, 4, 0x35);
+    p.0.borrow_mut().advance(CPU_HZ / 1000, &mut m);
+    assert_eq!(p.read(AI + 8, 4), 32);
+    assert_eq!(p.read(AI, 4) & 8, 0);
+}
+
+#[test]
+fn dsp_dma_stop_holds_remainder_until_reset() {
+    let (_f, mut p, _m) = machine();
+    p.write(DSP + 0x36, 2, 0x8004);
+    assert_eq!(p.read(DSP + 0x3a, 2), 3);
+    p.write(DSP + 0x36, 2, 0);
+    assert_eq!(p.read(DSP + 0x3a, 2), 3);
+    p.write(DSP + 10, 2, 1);
+    assert_eq!(p.read(DSP + 0x3a, 2), 0);
+}
+
+#[test]
 fn checkpoint_restores_pending_gather_and_registers() {
     let (_f, mut p, mut m) = machine();
     ring(&mut p, 0x2000);

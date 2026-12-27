@@ -190,6 +190,25 @@ impl<'a> Font<'a> {
         Some((index / per_sheet, x, y))
     }
 
+    /// Resolve one character code, including the alternate for a missing
+    /// mapping, without constructing a complete layout font.
+    pub fn lookup(&self, code: u16) -> Option<Glyph> {
+        self.place(self.glyph(code))
+    }
+
+    fn place(&self, index: u16) -> Option<Glyph> {
+        let (sheet, left, top) = self.cell(index)?;
+        let widths = self.widths(index);
+        Some(Glyph {
+            sheet: sheet.try_into().ok()?,
+            left: left.try_into().ok()?,
+            top: top.try_into().ok()?,
+            bearing: widths.left,
+            width: widths.glyph,
+            advance: widths.advance,
+        })
+    }
+
     /// This font for drawing layout text. None unless it is UTF-16, the only
     /// encoding that names characters as layouts do. Characters whose glyph is
     /// off the sheets are left out.
@@ -198,18 +217,6 @@ impl<'a> Font<'a> {
         if self.encoding != UTF_16 {
             return None;
         }
-        let place = |index: u16| {
-            let (sheet, left, top) = self.cell(index)?;
-            let widths = self.widths(index);
-            Some(Glyph {
-                sheet: sheet.try_into().ok()?,
-                left: left.try_into().ok()?,
-                top: top.try_into().ok()?,
-                bearing: widths.left,
-                width: widths.glyph,
-                advance: widths.advance,
-            })
-        };
         Some(FontData {
             metrics: FontMetrics {
                 width: self.width,
@@ -222,8 +229,12 @@ impl<'a> Font<'a> {
             sheet_format: self.sheet_format.into(),
             sheet_size: [self.sheet_width, self.sheet_height],
             sheets: self.sheets.clone(),
-            glyphs: self.map.iter().filter_map(|(&code, &index)| Some((code, place(index)?))).collect(),
-            alternate: place(self.alternate_glyph),
+            glyphs: self
+                .map
+                .iter()
+                .filter_map(|(&code, &index)| Some((code, self.place(index)?)))
+                .collect(),
+            alternate: self.place(self.alternate_glyph),
         })
     }
 }
@@ -262,6 +273,59 @@ mod tests {
             d.extend(v.to_be_bytes());
         }
         d
+    }
+
+    #[test]
+    fn direct_lookup_uses_alternate_metrics_for_a_gap() {
+        let data = font();
+        let f = Font::parse(&data).unwrap();
+        assert_eq!(f.lookup(66), f.lookup(67));
+        assert_eq!(f.lookup(66).unwrap().bearing, -1);
+        assert_eq!(f.lookup(90).unwrap().advance, 8);
+    }
+
+    #[test]
+    fn direct_lookup_rejects_unaddressable_glyphs() {
+        let data = font();
+        let mut f = Font::parse(&data).unwrap();
+        f.alternate_glyph = u16::MAX;
+        f.map.insert(65, 4);
+        assert_eq!(f.lookup(65), None);
+        assert_eq!(f.lookup(66), None);
+    }
+
+    #[test]
+    fn retail_message_text_resolves_to_font_cells() {
+        use crate::bmg::{Catalog, Piece};
+        let Some(root) = crate::retail_files() else {
+            return;
+        };
+        let mut count = 0;
+        for locale in ["EngUS", "FraUS", "SpaUS"] {
+            let dir = root.join("US").join(locale);
+            let bytes = std::fs::read(dir.join("Font/mj2d00_MessageFont_32_I4.brfnt")).unwrap();
+            let font = Font::parse(&bytes).unwrap();
+            let layout = font.layout_font().unwrap();
+            let table =
+                Catalog::from_archive(std::fs::read(dir.join("Message/Message.arc")).unwrap())
+                    .unwrap();
+            for msg in table.messages() {
+                count += 1;
+                for piece in &msg.text {
+                    let Piece::Text(text) = piece else { continue };
+                    for code in text.encode_utf16() {
+                        let glyph = font.lookup(code).unwrap();
+                        assert_eq!(
+                            Some(&glyph),
+                            layout.glyphs.get(&code).or(layout.alternate.as_ref())
+                        );
+                        assert!(usize::from(glyph.sheet) < font.sheets.len());
+                        assert!(glyph.left < font.sheet_width && glyph.top < font.sheet_height);
+                    }
+                }
+            }
+        }
+        assert_eq!(count, 1485);
     }
 
     #[test]

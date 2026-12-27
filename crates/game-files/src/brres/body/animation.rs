@@ -1,5 +1,8 @@
 use super::{bad, be16, slice, target, word, Error, Named, Section};
 
+mod playback;
+pub use playback::*;
+
 #[derive(Debug)]
 pub struct Animation<'a> {
     pub frames: u16,

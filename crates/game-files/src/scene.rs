@@ -115,6 +115,51 @@ pub struct Path {
     pub nodes: Vec<PathNode>,
 }
 
+impl PathNode {
+    pub fn world_position(self) -> [f32; 2] {
+        [f32::from(self.x), -f32::from(self.y)]
+    }
+}
+
+impl Path {
+    /// Uniform Catmull-Rom through the authored nodes in Y-up coordinates.
+    /// This is a presentation curve. The caller controls timing and looping.
+    pub fn sample(&self, segment: usize, t: f32) -> Option<[f32; 2]> {
+        if !(0.0..=1.0).contains(&t) {
+            return None;
+        }
+        let nodes = self.nodes.get(segment..)?;
+        let p = nodes.first()?.world_position();
+        let q = nodes.get(1)?.world_position();
+        let before = segment
+            .checked_sub(1)
+            .map(|i| self.nodes[i].world_position());
+        let after = nodes.get(2).map(|n| n.world_position());
+        Some(spline(before, p, q, after, t))
+    }
+}
+
+pub(crate) fn spline<const N: usize>(
+    before: Option<[f32; N]>,
+    p: [f32; N],
+    q: [f32; N],
+    after: Option<[f32; N]>,
+    t: f32,
+) -> [f32; N] {
+    if t == 0.0 {
+        return p;
+    }
+    if t == 1.0 {
+        return q;
+    }
+    std::array::from_fn(|k| {
+        let delta = q[k] - p[k];
+        let m = before.map_or(delta, |v| 0.5 * (q[k] - v[k]));
+        let n = after.map_or(delta, |v| 0.5 * (v[k] - p[k]));
+        p[k] + t * (m + t * (3.0 * delta - 2.0 * m - n + t * (m + n - 2.0 * delta)))
+    })
+}
+
 fn path(run: &course::Run, nodes: &[course::Node]) -> Result<Path, Error> {
     let id = (run.unk_0 >> 8) as u8;
     let start = usize::from(run.first);
@@ -158,6 +203,11 @@ pub struct Area {
 }
 
 impl Area {
+    /// Preserve course order when multiple runs have the same ID.
+    pub fn paths_by_id(&self, id: u8) -> impl Iterator<Item = &Path> {
+        self.paths.iter().filter(move |path| path.id == id)
+    }
+
     pub fn zone(&self, id: u8) -> Option<&Zone> {
         self.zones.iter().find(|z| z.bounds.id == id)
     }
@@ -487,6 +537,87 @@ mod tests {
 
     fn no_read(path: &str) -> Result<Vec<u8>, Error> {
         panic!("unexpected read of {path}")
+    }
+
+    #[test]
+    fn paths_keep_duplicate_ids_in_course_order() {
+        let mut area = loader().area(fixture(), &mut no_read).unwrap();
+        let id = area.paths[0].id;
+        area.paths.push(Path {
+            id,
+            flags: 7,
+            nodes: vec![],
+        });
+        let mut paths = area.paths_by_id(id);
+        assert!(std::ptr::eq(paths.next().unwrap(), &area.paths[0]));
+        assert_eq!(paths.next().unwrap().flags, 7);
+        assert!(paths.next().is_none());
+    }
+
+    #[test]
+    fn course_curve_uses_world_y_and_neighboring_tangents() {
+        let mut area = loader().area(fixture(), &mut no_read).unwrap();
+        let path = &mut area.paths[0];
+        let node = path.nodes[0];
+        path.nodes = [0, 4, 12]
+            .map(|x| PathNode {
+                x,
+                y: x + 1,
+                ..node
+            })
+            .into();
+        assert_eq!(path.sample(0, 0.5), Some([1.75, -2.75]));
+        assert_eq!(path.sample(1, 0.5), Some([7.75, -8.75]));
+    }
+
+    #[test]
+    fn incomplete_paths_and_invalid_parameters_have_no_segment() {
+        let mut area = loader().area(fixture(), &mut no_read).unwrap();
+        let path = &mut area.paths[0];
+        path.nodes.truncate(1);
+        assert_eq!(path.sample(0, 0.), None);
+        path.nodes.push(path.nodes[0]);
+        for t in [-1., 1.01, f32::NAN, f32::INFINITY] {
+            assert_eq!(path.sample(0, t), None);
+        }
+        assert_eq!(path.sample(usize::MAX, 0.), None);
+        path.nodes.clear();
+        assert_eq!(path.sample(0, 0.), None);
+    }
+
+    #[test]
+    fn retail_course_segments_hit_both_anchors() {
+        let Some(root) = crate::retail_files() else {
+            return;
+        };
+        let bundle = crate::GameBundle::open(&root).unwrap();
+        let mut loader = Loader::default();
+        let mut counts = [0; 4];
+        for asset in bundle.assets().iter() {
+            let crate::assets::Id::Course(id) = asset.id else {
+                continue;
+            };
+            let scene = loader
+                .load(id.world() + 1, id.stage() + 1, |path| {
+                    std::fs::read(root.join(path)).map_err(|e| Error(e.to_string()))
+                })
+                .unwrap();
+            counts[0] += 1;
+            for area in &scene.areas {
+                counts[1] += 1;
+                for path in &area.paths {
+                    counts[2] += 1;
+                    counts[3] += path.nodes.len();
+                    assert!(area.paths_by_id(path.id).any(|p| std::ptr::eq(p, path)));
+                    for (i, pair) in path.nodes.windows(2).enumerate() {
+                        assert_eq!(path.sample(i, 0.), Some(pair[0].world_position()));
+                        assert_eq!(path.sample(i, 1.), Some(pair[1].world_position()));
+                        assert!(path.sample(i, 0.5).unwrap().into_iter().all(f32::is_finite));
+                    }
+                }
+            }
+        }
+        assert_eq!(counts, [147, 261, 55, 424]);
     }
 
     #[test]

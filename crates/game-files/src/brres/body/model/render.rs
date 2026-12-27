@@ -55,7 +55,7 @@ impl Joint {
     }
 }
 
-#[derive(Debug)]
+#[derive(Clone, Copy, Debug)]
 pub struct Sampler<'a> {
     pub texture: &'a [u8],
     pub palette: Option<&'a [u8]>,

@@ -1886,6 +1886,51 @@ mod tests {
     }
 
     #[test]
+    fn main_output_clamps_before_packing_right_then_left() {
+        let mut mem = Mem::new(Box::new(guest_mem::NullMmio));
+        let mut ax = Ax::default();
+        ax.buses[0][0].fill(i32::MIN);
+        ax.buses[0][1].fill(i32::MAX);
+        assert!(ax.output(&mut mem, 0x8000, 0x2000, 0x3000, false));
+        for i in 0..FRAME as u32 {
+            assert_eq!(mem.read_u32(0x3000 + 4 * i), Ok(0x7fff_8000));
+        }
+    }
+
+    #[test]
+    fn main_output_rejects_a_one_byte_short_buffer_atomically() {
+        let mut mem = Mem::new(Box::new(guest_mem::NullMmio));
+        let mut ax = Ax::default();
+        let end = MEM1_SIZE as u32;
+        let start = end - (FRAME * 4) as u32;
+        w32(&mut mem, end - 4, 0xaabb_ccdd);
+        assert!(!ax.output(&mut mem, 0x8000, 0x2000, start + 1, false));
+        assert_eq!(mem.read_u32(end - 4), Ok(0xaabb_ccdd));
+        assert!(ax.output(&mut mem, 0x8000, 0x2000, start, false));
+        assert_eq!(mem.read_u32(end - 4), Ok(0));
+    }
+
+    #[test]
+    fn descending_main_gain_reaches_silence_on_last_sample() {
+        let gains = ramp(96, 0);
+        assert_eq!(gains[0], 95);
+        assert_eq!(gains[FRAME - 1], 0);
+        assert!(gains.windows(2).all(|w| w[0] - w[1] == 1));
+    }
+
+    #[test]
+    fn stopped_voice_does_not_consume_pcm_or_contribute_to_mix() {
+        let (mut mem, list, pbs, out) = filter_voice(12345);
+        w16(&mut mem, pbs + pb::RUNNING, 0);
+        let address = mem.read_u32(pbs + pb::CUR_ADDR).unwrap();
+        let mut ax = Ax::default();
+        assert!(mem.fill_ram(out, 0xff, FRAME * 4));
+        ax.frame(list, &mut mem);
+        assert_eq!(mem.read_u32(pbs + pb::CUR_ADDR), Ok(address));
+        assert_eq!(mem.ram(out, FRAME * 4).unwrap(), &[0; FRAME * 4]);
+    }
+
+    #[test]
     fn volume_ramp_accumulates_single_precision_before_truncating() {
         // At 32768, each positive 1/96 step rounds to 3/256. Step 86
         // crosses the integer boundary, since 85*3 < 256 <= 86*3.

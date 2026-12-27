@@ -158,6 +158,119 @@ fn traversal_aliases_and_device_names_are_refused() {
 }
 
 #[test]
+fn save_crosses_two_nand_blocks_and_reopens_without_padding() {
+    let (_f, mut ios, mut m) = machine();
+    let path = ios.nand.join("tmp/save");
+    std::fs::write(&path, []).unwrap();
+    let fd = ios.open("/tmp/save", 3);
+    let data: Vec<_> = (0..0x8011u32).map(|i| (i ^ (i >> 13)) as u8).collect();
+    m.ram_mut(0x3000, data.len())
+        .unwrap()
+        .copy_from_slice(&data);
+    for (address, len) in [(0x3000, 0x3fff), (0x6fff, 0x4012)] {
+        assert_eq!(
+            call(&mut ios, &mut m, CMD_WRITE, fd, &[address, len]),
+            len as i32
+        );
+    }
+    assert_eq!(call(&mut ios, &mut m, CMD_CLOSE, fd, &[]), 0);
+    assert_eq!(std::fs::read(path).unwrap(), data);
+    let reader = ios.open("/tmp/save", 1);
+    assert!(m.fill_ram(0x3000, 0xcc, data.len() + 1));
+    assert_eq!(
+        call(&mut ios, &mut m, CMD_READ, reader, &[0x3000, 0x8012]),
+        0x8011
+    );
+    assert_eq!(m.ram(0x3000, data.len()).unwrap(), data);
+    assert_eq!(m.read_u8(0xb011), Ok(0xcc));
+    assert_eq!(call(&mut ios, &mut m, CMD_READ, reader, &[0x3000, 1]), 0);
+}
+
+#[test]
+fn shared_nand_bytes_do_not_share_file_positions() {
+    let (_f, mut ios, mut m) = machine();
+    std::fs::write(ios.nand.join("tmp/save"), b"abcdef").unwrap();
+    let reader = ios.open("/tmp/save", 1);
+    let writer = ios.open("/tmp/save", 2);
+    assert_eq!(
+        call(&mut ios, &mut m, CMD_SEEK, writer, &[(-2i32) as u32, 2]),
+        4
+    );
+    m.write_u16(0x3000, 0x7879).unwrap();
+    assert_eq!(call(&mut ios, &mut m, CMD_WRITE, writer, &[0x3000, 2]), 2);
+    assert_eq!(call(&mut ios, &mut m, CMD_READ, reader, &[0x4000, 6]), 6);
+    assert_eq!(m.ram(0x4000, 6).unwrap(), b"abcdxy");
+}
+
+#[test]
+fn failed_seeks_preserve_position_and_allow_eof() {
+    let (_f, mut ios, mut m) = machine();
+    std::fs::write(ios.nand.join("tmp/save"), b"abcdef").unwrap();
+    let fd = ios.open("/tmp/save", 3);
+    assert_eq!(call(&mut ios, &mut m, CMD_SEEK, fd, &[2, 0]), 2);
+    for args in [[7, 0], [u32::MAX, 0], [i32::MIN as u32, 1], [1, 2], [0, 3]] {
+        assert_eq!(call(&mut ios, &mut m, CMD_SEEK, fd, &args), FS_EINVAL);
+        assert_eq!(call(&mut ios, &mut m, CMD_SEEK, fd, &[0, 1]), 2);
+    }
+    assert_eq!(call(&mut ios, &mut m, CMD_SEEK, fd, &[0, 2]), 6);
+}
+
+#[test]
+fn zero_length_nand_io_does_not_dereference_the_buffer() {
+    let (_f, mut ios, mut m) = machine();
+    std::fs::write(ios.nand.join("tmp/save"), b"keep").unwrap();
+    let fd = ios.open("/tmp/save", 3);
+    for cmd in [CMD_READ, CMD_WRITE] {
+        assert_eq!(call(&mut ios, &mut m, cmd, fd, &[u32::MAX, 0]), 0);
+    }
+    assert_eq!(call(&mut ios, &mut m, CMD_SEEK, fd, &[0, 1]), 0);
+}
+
+#[test]
+fn file_stats_report_size_and_cursor_without_touching_tail() {
+    let (_f, mut ios, mut m) = machine();
+    std::fs::write(ios.nand.join("tmp/save"), b"abcdef").unwrap();
+    let fd = ios.open("/tmp/save", 1);
+    assert_eq!(call(&mut ios, &mut m, CMD_SEEK, fd, &[3, 0]), 3);
+    assert!(m.fill_ram(0x3000, 0xaa, 12));
+    let stats = |size| [11, 0, 0, 0x3000, size];
+    assert_eq!(call(&mut ios, &mut m, CMD_IOCTL, fd, &stats(7)), FS_EINVAL);
+    assert_eq!(m.ram(0x3000, 12).unwrap(), &[0xaa; 12]);
+    assert_eq!(call(&mut ios, &mut m, CMD_IOCTL, fd, &stats(12)), 0);
+    assert_eq!(m.read_u64(0x3000), Ok((6 << 32) | 3));
+    assert_eq!(m.read_u32(0x3008), Ok(0xaaaa_aaaa));
+}
+
+#[test]
+fn file_commands_on_device_handles_leave_them_open() {
+    let (_f, mut ios, mut m) = machine();
+    for device in ["/dev/fs", "/dev/es", "/dev/di"] {
+        let fd = ios.open(device, 0);
+        for cmd in [CMD_READ, CMD_WRITE, CMD_SEEK] {
+            assert_eq!(call(&mut ios, &mut m, cmd, fd, &[0, 0]), IPC_EINVAL);
+        }
+        assert_eq!(call(&mut ios, &mut m, CMD_CLOSE, fd, &[]), 0);
+        assert_eq!(call(&mut ios, &mut m, CMD_CLOSE, fd, &[]), IPC_EINVAL);
+    }
+}
+
+#[test]
+fn es_device_id_rejects_short_or_aliased_outputs() {
+    let (_f, mut ios, mut m) = machine();
+    let fd = ios.open("/dev/es", 0);
+    m.write_u32(0x3000, 0xdead_beef).unwrap();
+    for (ptr, size) in [(0x3000, 3), (0x8000_1004, 4), (0x017f_fffe, 4)] {
+        m.write_u32(0x2000, ptr).unwrap();
+        m.write_u32(0x2004, size).unwrap();
+        assert_eq!(
+            call(&mut ios, &mut m, CMD_IOCTLV, fd, &[7, 0, 1, 0x2000]),
+            ES_EINVAL
+        );
+        assert_eq!(m.read_u32(0x3000), Ok(0xdead_beef));
+    }
+}
+
+#[test]
 fn read_only_save_rejects_writes_and_preserves_disk_data() {
     let (_f, mut ios, mut m) = machine();
     let file = ios.nand.join("tmp/save");
