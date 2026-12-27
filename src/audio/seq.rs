@@ -10929,8 +10929,15 @@ pub unsafe fn nw4r_snd_sound_thread_get_instance() -> u32 {
 /// high - both list calls, the argument offsets and the free guard are literal.
 pub unsafe fn nw4r_snd_sound_thread_dtor(this: usize, flag: i32) -> u32 {
     if this != 0 {
-        platform::call2(FUN_80229030, (this + Nw4rSndDetailSoundThread::OFFSET_UNK_384) as u32, 0);
-        platform::call2(FUN_80229030, (this + Nw4rSndDetailSoundThread::OFFSET_UNK_378) as u32, 0);
+        for offset in [
+            Nw4rSndDetailSoundThread::OFFSET_UNK_384,
+            Nw4rSndDetailSoundThread::OFFSET_UNK_378,
+        ] {
+            let member = (this as u32).wrapping_add(offset as u32);
+            if member != 0 {
+                platform::call2(FUN_80229030, member, 0);
+            }
+        }
         if flag > 0 {
             platform::call1(FUN_802B9280, this as u32);
         }

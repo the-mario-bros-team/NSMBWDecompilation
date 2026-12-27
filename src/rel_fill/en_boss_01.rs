@@ -754,9 +754,18 @@ pub unsafe fn forward_to_800ac560_80c19800(arg3: u32) -> u32 {
 /// # Original (untabled)
 /// - Address: `0x80C19810` (`d_en_bossNP`), 132 bytes.
 pub unsafe fn call_80096240_80c19810(this: usize) -> u32 {
+    call_80096240_80c19810_with_r31(this, 0)
+}
+
+/// The indexed load at r1+8 can select the saved r31 at r1+0x1c.
+///
+/// # Safety
+/// The actor and guest frame must be valid as for [`call_80096240_80c19810`].
+pub unsafe fn call_80096240_80c19810_with_r31(this: usize, r31: u32) -> u32 {
     // The original's frame of 0x20 bytes; `stack` is its `r1 + 8`.
     let locals = platform::GuestLocal::at_frame_unwritten(8, [0u32; 6]);
     let stack = locals.as_mut_ptr() as usize;
+    write_u32(stack + 0x14, r31);
     let field_120 = read_u32(this + 0x120);
     write_u16(this + 0x500, 0x168);
     write_u32(this + 0x120, field_120 & 0xFFFF_FDFF);

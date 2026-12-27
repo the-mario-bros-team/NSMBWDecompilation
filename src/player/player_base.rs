@@ -14808,11 +14808,24 @@ pub unsafe fn da_pl_base_check_bg_cross(player: usize) {
 /// short-circuit are literal; which anchor word is x and which is y is
 /// inferred from the way each is used.
 pub unsafe fn da_pl_base_check_inside_cross_bg(target: usize, _unused: usize, reach: f32) -> u32 {
-    let first = call_actor_slot1(target, 0xF0) as usize;
+    #[cfg(feature = "guest-memory")]
+    let method = |slot: usize| {
+        crate::platform::read_u32(crate::platform::read_u32(target + 0x60) as usize + slot) as usize
+    };
+    #[cfg(feature = "guest-memory")]
+    let ret = crate::platform::call_registers(method(0xf0), &[target as u32], &[])
+        .expect("first probe failed");
+    #[cfg(feature = "guest-memory")]
+    let first = ret.r3 as usize;
+    #[cfg(not(feature = "guest-memory"))]
+    let first = call_actor_slot1(target, 0xf0) as usize;
     if first == 0 {
         return 0;
     }
-    let second = call_actor_slot1(target, 0xF4) as usize;
+    #[cfg(feature = "guest-memory")]
+    let second = crate::platform::call2(method(0xf4), target as u32, ret.r4) as usize;
+    #[cfg(not(feature = "guest-memory"))]
+    let second = call_actor_slot1(target, 0xf4) as usize;
     if second == 0 {
         return 0;
     }

@@ -3873,9 +3873,16 @@ unsafe fn call_f64x3_u32x6(
 /// symbols.
 pub unsafe fn detail_init_gx_tex_obj_from_tpl(texture_obj: usize, pattern: usize, frame: u32) {
     let pattern_fields = LytTexturePattern::at(pattern);
-    if pattern_fields.unk_8() < 0x8000_0000 {
+    let offset = pattern_fields.unk_8();
+    if offset < 0x8000_0000 {
         // observed: first use converts the resource's relative offsets.
-        platform::call1(FN_802281D0_PATTERN_FIXUP, p32(pattern));
+        crate::platform::call4(
+            FN_802281D0_PATTERN_FIXUP,
+            p32(pattern),
+            p32(pattern),
+            frame,
+            offset,
+        );
     }
     let entry = platform::call2(FN_802282F0_PATTERN_ENTRY, p32(pattern), frame) as usize;
     let tpl_entry = HbmTplEntry::at(entry);
@@ -7483,9 +7490,9 @@ pub unsafe fn tag_processor_base_process_8018b630(_unused: u32, mode: i32, recor
     if mode == 10 {
         let object = record_view.unk_0() as usize;
         let current = context.unk_8();
-        let line_height = platform::in_frame(0x8018_E660, || text_writer_base_get_line_height_8018e660(object));
-        let extra = char_writer_get_cursor_y(object);
-        char_writer_set_cursor(
+        let line_height = crate::platform::guest_fn!(0x8018_E660usize, fn(usize) -> f64)(object);
+        let extra = crate::platform::guest_fn!(0x8018_9E60usize, fn(usize) -> f64)(object);
+        crate::platform::guest_fn!(0x8018_9E00usize, fn(f64, f64, usize))(
             current as f64,
             ((extra + line_height) as f32) as f64,
             object,
@@ -7496,20 +7503,25 @@ pub unsafe fn tag_processor_base_process_8018b630(_unused: u32, mode: i32, recor
         let object = record_view.unk_0() as usize;
         let steps = platform::call1(FN_8018E740, p32(object));
         if (steps as i32) > 0 {
-            let advance = if char_writer_is_width_fixed(object) == 0 {
-                platform::in_frame(0x8018_9B50, || char_writer_get_font_width(object))
-            } else {
-                char_writer_get_fixed_width(object)
-            };
-            let position = char_writer_get_cursor_x(object);
+            let advance =
+                if crate::platform::guest_fn!(0x8018_9CA0usize, fn(usize) -> u32)(object) == 0 {
+                    crate::platform::guest_fn!(0x8018_9B50usize, fn(usize) -> f64)(object)
+                } else {
+                    crate::platform::guest_fn!(0x8018_9CB0usize, fn(usize) -> f64)(object)
+                };
+            let position = crate::platform::guest_fn!(0x8018_9E50usize, fn(usize) -> f64)(object);
             let current = context.unk_8();
             let step = ((steps as f32) as f64 * advance) as f32;
             let ratio = (position - current as f64) as f32 / step;
             // fctiwz yields INT_MIN on NaN. The xoris conversion is signed.
-            let quotient = if ratio.is_nan() { i32::MIN } else { ratio as i32 };
+            let quotient = if ratio.is_nan() {
+                i32::MIN
+            } else {
+                ratio as i32
+            };
             let whole_steps = quotient.wrapping_add(1);
             let value = (current as f64 + ((step * (whole_steps as f32)) as f64)) as f32;
-            char_writer_set_cursor_x(value as f64, object);
+            crate::platform::guest_fn!(0x8018_9E10usize, fn(f64, usize))(value as f64, object);
         }
         return 1;
     }
@@ -7572,9 +7584,13 @@ pub unsafe fn set_text_cursor_from_record_8018b470(_unused: u32, record: usize) 
     let context = UtPrintContext::at(record);
     let object = UtPrintContext::at(record).unk_0() as usize;
     let current = context.unk_8();
-    let height = platform::in_frame(0x8018_BCA0, || text_writer_base_get_line_height(object));
-    let extra = char_writer_get_cursor_y(object);
-    char_writer_set_cursor(current as f64, ((extra + height) as f32) as f64, object);
+    let height = crate::platform::guest_fn!(0x8018_BCA0usize, fn(usize) -> f64)(object);
+    let extra = crate::platform::guest_fn!(0x8018_9E60usize, fn(usize) -> f64)(object);
+    crate::platform::guest_fn!(0x8018_9E00usize, fn(f64, f64, usize))(
+        current as f64,
+        ((extra + height) as f32) as f64,
+        object,
+    );
 }
 
 /// Sets the text-layout cursor from the record value and the second metric.
@@ -9648,14 +9664,16 @@ pub unsafe fn text_writer_base_calc_string_rect_8018f400(
 /// medium - the clone/print/restore order is exact; the export shows the
 /// print implementation without its first three parameters.
 pub unsafe fn text_writer_base_print(writer: usize, text: usize, length: i32) -> f32 {
-    let mut copy = crate::platform::GuestLocal::new( [0u8; 0x60]);
+    let copy = crate::platform::GuestLocal::at_frame_unwritten(8, [0u8; 0x60]);
     let copy_ptr = copy.as_mut_ptr() as usize;
     copy_text_state(copy_ptr, writer);
-    let width = platform::in_frame(0x8019_0420, || text_writer_base_print_impl_80190420(copy_ptr, text, length));
-    let x = char_writer_get_cursor_x(copy_ptr);
-    let y = char_writer_get_cursor_y(copy_ptr);
-    char_writer_set_cursor(x, y, writer);
-    let _ = platform::in_frame(0x8018_8D90, || char_writer_dt(copy_ptr, 0));
+    let width = crate::platform::guest_fn!(0x8019_0420usize, fn(usize, usize, i32) -> f32)(
+        copy_ptr, text, length,
+    );
+    let y = crate::platform::guest_fn!(0x8018_9E60usize, fn(usize) -> f64)(copy_ptr);
+    let x = crate::platform::guest_fn!(0x8018_9E50usize, fn(usize) -> f64)(copy_ptr);
+    crate::platform::guest_fn!(0x8018_9E00usize, fn(f64, f64, usize))(x, y, writer);
+    let _ = crate::platform::guest_fn!(0x8018_8D90usize, fn(usize, i32) -> usize)(copy_ptr, 0);
     width
 }
 
@@ -10638,32 +10656,42 @@ pub unsafe fn text_writer_base_adjust_cursor(
 /// state the export passes to the tag virtual.
 pub unsafe fn text_writer_base_print_impl(writer: usize, text: usize, length: i32) -> f32 {
     let char_writer = UtCharWriter::at(writer);
-    let original_x = char_writer_get_cursor_x(writer) as f32;
-    let original_y = char_writer_get_cursor_y(writer) as f32;
-    let mut start_x = crate::platform::GuestLocal::new( original_x);
-    let mut start_y = crate::platform::GuestLocal::new( original_y);
-    let mut width = platform::in_frame(0x8018_DFF0, || text_writer_base_adjust_cursor(
-        writer,
-        (start_x.as_mut_ptr() as *mut f32) as usize,
-        (start_y.as_mut_ptr() as *mut f32) as usize,
-        text,
-        length,
-    ));
-    let end_y = char_writer_get_cursor_y(writer);
+    let original_x = crate::platform::guest_fn!(0x8018_9E50usize, fn(usize) -> f64)(writer) as f32;
+    let original_y = crate::platform::guest_fn!(0x8018_9E60usize, fn(usize) -> f64)(writer) as f32;
+    let start_x = crate::platform::GuestLocal::at_frame(0xc, original_x);
+    let start_y = crate::platform::GuestLocal::at_frame(8, original_y);
+    let mut width =
+        crate::platform::guest_fn!(0x8018_DFF0usize, fn(usize, usize, usize, usize, i32) -> f32)(
+            writer,
+            (start_x.as_mut_ptr() as *mut f32) as usize,
+            (start_y.as_mut_ptr() as *mut f32) as usize,
+            text,
+            length,
+        );
+    let _ = crate::platform::guest_fn!(0x8018_9E50usize, fn(usize) -> f64)(writer);
+    let end_y = crate::platform::guest_fn!(0x8018_9E60usize, fn(usize) -> f64)(writer);
     let y_delta = (original_y as f64 - end_y) as f32;
-
-    let base_x = start_x;
 
     // observed 0x8018DAE8-0x8018DB14: the tag context is five words
     // `{writer, text, start_x, start_y, wrap_clear}`.
-    let mut tag_state = crate::platform::GuestLocal::new( [0u32; 5]);
+    let mut tag_state = crate::platform::GuestLocal::at_frame(0x50, [0u32; 5]);
     tag_state[0] = p32(writer);
     tag_state[1] = p32(text);
-    tag_state[2] = (*base_x).to_bits();
+    tag_state[2] = (*start_x).to_bits();
     tag_state[3] = (*start_y).to_bits();
-    let font = char_writer_get_font(writer) as usize;
-    let mut cursor = text;
-    let mut character = next_text_char(font, &mut cursor);
+    let font = crate::platform::guest_fn!(0x8018_8DE0usize, fn(usize) -> u32)(writer) as usize;
+    // The stream reader, including its member descriptor, lives across tags.
+    let stream = UtCharStrmReader::at(font);
+    let reader = crate::platform::GuestLocal::at_frame(
+        0x40,
+        [p32(text), stream.unk_4(), stream.unk_8(), stream.unk_c()],
+    );
+    let base = reader.as_mut_ptr() as usize;
+    let next = || {
+        crate::runtime::cpp::ptmf_scall(base, crate::runtime::cpp::Descriptor::new(base + 4)) as u16
+    };
+    let mut character = next();
+    let mut cursor = reader[0] as usize;
     let mut wrap = 0i32;
 
     loop {
@@ -10685,49 +10713,70 @@ pub unsafe fn text_writer_base_print_impl(writer: usize, text: usize, length: i3
             if tag == 3 {
                 let flags = char_writer.unk_58();
                 if (flags & 3) == 1 {
-                    let mut rect = crate::platform::GuestLocal::new( [0.0f32; 4]);
-                    let mut copy = crate::platform::GuestLocal::new( [0u8; 0x60]);
+                    let rect = crate::platform::GuestLocal::at_frame(0x20, [0.0f32; 4]);
+                    let copy = crate::platform::GuestLocal::at_frame_unwritten(0xc8, [0u8; 0x60]);
                     let copy_ptr = copy.as_mut_ptr() as usize;
                     copy_text_state(copy_ptr, writer);
-                    char_writer_set_cursor(0.0, 0.0, copy_ptr);
-                    let consumed = platform::in_frame(0x8018_D540, || text_writer_base_calc_line_rect_impl(
+                    crate::platform::guest_fn!(0x8018_9E00usize, fn(f64, f64, usize))(
+                        0.0, 0.0, copy_ptr,
+                    );
+                    let consumed = crate::platform::guest_fn!(
+                        0x8018_D540usize,
+                        fn(usize, usize, usize, i32) -> i32
+                    )(
                         copy_ptr,
                         rect.as_mut_ptr() as usize,
                         cursor,
                         length.wrapping_sub(cursor.wrapping_sub(text) as i32),
-                    ));
+                    );
                     let _ = consumed;
                     let line_width = rect[2] - rect[0];
-                    let _ = platform::in_frame(0x8018_8D90, || char_writer_dt(copy_ptr, 0));
-                    char_writer_set_cursor_x(
-                        (*base_x + (width - line_width) * F32_802F5F38) as f64,
+                    let _ = crate::platform::guest_fn!(0x8018_8D90usize, fn(usize, i32) -> usize)(
+                        copy_ptr, 0,
+                    );
+                    crate::platform::guest_fn!(0x8018_9E10usize, fn(f64, usize))(
+                        (f32::from_bits(tag_state[2]) + (width - line_width) * F32_802F5F38) as f64,
                         writer,
                     );
                 } else if (flags & 3) == 2 {
-                    let mut rect = crate::platform::GuestLocal::new( [0.0f32; 4]);
-                    let mut copy = crate::platform::GuestLocal::new( [0u8; 0x60]);
+                    let rect = crate::platform::GuestLocal::at_frame(0x10, [0.0f32; 4]);
+                    let copy = crate::platform::GuestLocal::at_frame_unwritten(0x68, [0u8; 0x60]);
                     let copy_ptr = copy.as_mut_ptr() as usize;
                     copy_text_state(copy_ptr, writer);
-                    char_writer_set_cursor(0.0, 0.0, copy_ptr);
-                    let consumed = platform::in_frame(0x8018_D540, || text_writer_base_calc_line_rect_impl(
+                    crate::platform::guest_fn!(0x8018_9E00usize, fn(f64, f64, usize))(
+                        0.0, 0.0, copy_ptr,
+                    );
+                    let consumed = crate::platform::guest_fn!(
+                        0x8018_D540usize,
+                        fn(usize, usize, usize, i32) -> i32
+                    )(
                         copy_ptr,
                         rect.as_mut_ptr() as usize,
                         cursor,
                         length.wrapping_sub(cursor.wrapping_sub(text) as i32),
-                    ));
+                    );
                     let _ = consumed;
                     let line_width = rect[2] - rect[0];
-                    let _ = platform::in_frame(0x8018_8D90, || char_writer_dt(copy_ptr, 0));
-                    char_writer_set_cursor_x((*base_x + (width - line_width)) as f64, writer);
+                    let _ = crate::platform::guest_fn!(0x8018_8D90usize, fn(usize, i32) -> usize)(
+                        copy_ptr, 0,
+                    );
+                    crate::platform::guest_fn!(0x8018_9E10usize, fn(f64, usize))(
+                        (f32::from_bits(tag_state[2]) + (width - line_width)) as f64,
+                        writer,
+                    );
                 } else {
                     // observed 0x8018DE48-0x8018DE60: `fsubs` and `fcmpo` are
                     // single-precision, and the winning value is copied as-is.
-                    let x = char_writer_get_cursor_x(writer) as f32;
-                    let diff = x - *base_x;
-                    if width < diff {
+                    let x = crate::platform::guest_fn!(0x8018_9E50usize, fn(usize) -> f64)(writer)
+                        as f32;
+                    let diff = x - f32::from_bits(tag_state[2]);
+                    if !(width >= diff) {
                         width = diff;
                     }
-                    char_writer_set_cursor_x(*base_x as f64, writer);
+                    crate::platform::guest_fn!(0x8018_9E10usize, fn(f64, usize))(
+                        f32::from_bits(tag_state[2]) as f64,
+                        writer,
+                    );
                 }
                 wrap = 0;
             } else if tag == 1 {
@@ -10737,32 +10786,41 @@ pub unsafe fn text_writer_base_print_impl(writer: usize, text: usize, length: i3
             } else if tag == 4 {
                 break;
             }
+            crate::platform::write_u32(base, tag_state[1]);
         } else {
-            let line_y = char_writer_get_cursor_y(writer);
+            let line_y = crate::platform::guest_fn!(0x8018_9E60usize, fn(usize) -> f64)(writer);
             if wrap != 0 {
-                char_writer_move_cursor_x(char_writer.unk_4c() as f64, writer);
+                crate::platform::guest_fn!(0x8018_9E30usize, fn(f64, usize))(
+                    char_writer.unk_4c() as f64,
+                    writer,
+                );
             }
             wrap = 1;
-            let font_ptr = char_writer_get_font(writer) as usize;
-            let scale = char_writer_get_scale_v(writer);
-            let advance =
-                platform::call1(vtable_method(font_ptr, 0, 0x1C), p32(font_ptr)) as i32;
+            let font_ptr =
+                crate::platform::guest_fn!(0x8018_8DE0usize, fn(usize) -> u32)(writer) as usize;
+            let scale = crate::platform::guest_fn!(0x8018_9A70usize, fn(usize) -> f64)(writer);
+            let advance = platform::call1(vtable_method(font_ptr, 0, 0x1C), p32(font_ptr)) as i32;
             // observed 0x8018DF10-0x8018DF18: signed int -> single, then
             // `fmuls` rounds the product before `0x80189E40`.
-            char_writer_move_cursor_y((((-advance) as f32) * (scale as f32)) as f64, writer);
-            platform::in_frame(0x8018_9CC0, || char_writer_print(writer, character as u32));
-            char_writer_set_cursor_y(line_y, writer);
+            crate::platform::guest_fn!(0x8018_9E40usize, fn(f64, usize))(
+                ((advance.wrapping_neg() as f32) * (scale as f32)) as f64,
+                writer,
+            );
+            crate::platform::guest_fn!(0x8018_9CC0usize, fn(usize, u32) -> f64)(
+                writer,
+                character as u32,
+            );
+            crate::platform::guest_fn!(0x8018_9E20usize, fn(f64, usize))(line_y, writer);
         }
 
-        character = next_text_char(font, &mut cursor);
+        character = next();
+        cursor = reader[0] as usize;
     }
 
-    if (char_writer.unk_58() & 0x300) == 0x100
-        || (char_writer.unk_58() & 0x300) == 0x200
-    {
-        char_writer_set_cursor_y(original_y as f64, writer);
+    if (char_writer.unk_58() & 0x300) == 0x100 || (char_writer.unk_58() & 0x300) == 0x200 {
+        crate::platform::guest_fn!(0x8018_9E20usize, fn(f64, usize))(original_y as f64, writer);
     } else {
-        char_writer_move_cursor_y(y_delta as f64, writer);
+        crate::platform::guest_fn!(0x8018_9E40usize, fn(f64, usize))(y_delta as f64, writer);
     }
 
     width
@@ -10798,32 +10856,42 @@ pub unsafe fn text_writer_base_print_impl(writer: usize, text: usize, length: i3
 /// visible in the export.
 pub unsafe fn text_writer_base_print_impl_80190420(writer: usize, text: usize, length: i32) -> f32 {
     let char_writer = UtCharWriter::at(writer);
-    let original_x = char_writer_get_cursor_x(writer) as f32;
-    let original_y = char_writer_get_cursor_y(writer) as f32;
-    let mut start_x = crate::platform::GuestLocal::new( original_x);
-    let mut start_y = crate::platform::GuestLocal::new( original_y);
-    let mut width = platform::in_frame(0x8019_09F0, || text_writer_base_adjust_cursor_801909f0(
-        writer,
-        (start_x.as_mut_ptr() as *mut f32) as usize,
-        (start_y.as_mut_ptr() as *mut f32) as usize,
-        text,
-        length,
-    ));
-    let end_y = char_writer_get_cursor_y(writer);
+    let original_x = crate::platform::guest_fn!(0x8018_9E50usize, fn(usize) -> f64)(writer) as f32;
+    let original_y = crate::platform::guest_fn!(0x8018_9E60usize, fn(usize) -> f64)(writer) as f32;
+    let start_x = crate::platform::GuestLocal::at_frame(0xc, original_x);
+    let start_y = crate::platform::GuestLocal::at_frame(8, original_y);
+    let mut width =
+        crate::platform::guest_fn!(0x8019_09F0usize, fn(usize, usize, usize, usize, i32) -> f32)(
+            writer,
+            (start_x.as_mut_ptr() as *mut f32) as usize,
+            (start_y.as_mut_ptr() as *mut f32) as usize,
+            text,
+            length,
+        );
+    let _ = crate::platform::guest_fn!(0x8018_9E50usize, fn(usize) -> f64)(writer);
+    let end_y = crate::platform::guest_fn!(0x8018_9E60usize, fn(usize) -> f64)(writer);
     let y_delta = (original_y as f64 - end_y) as f32;
-
-    let base_x = start_x;
 
     // observed 0x801904C8-0x801904F4: five-word tag context, including the
     // aligned start position and the inverted wrap flag.
-    let mut tag_state = crate::platform::GuestLocal::new( [0u32; 5]);
+    let mut tag_state = crate::platform::GuestLocal::at_frame(0x50, [0u32; 5]);
     tag_state[0] = p32(writer);
     tag_state[1] = p32(text);
-    tag_state[2] = (*base_x).to_bits();
+    tag_state[2] = (*start_x).to_bits();
     tag_state[3] = (*start_y).to_bits();
-    let font = char_writer_get_font(writer) as usize;
-    let mut cursor = text;
-    let mut character = next_text_char(font, &mut cursor);
+    let font = crate::platform::guest_fn!(0x8018_8DE0usize, fn(usize) -> u32)(writer) as usize;
+    // The stream reader, including its member descriptor, lives across tags.
+    let stream = UtCharStrmReader::at(font);
+    let reader = crate::platform::GuestLocal::at_frame(
+        0x40,
+        [p32(text), stream.unk_4(), stream.unk_8(), stream.unk_c()],
+    );
+    let base = reader.as_mut_ptr() as usize;
+    let next = || {
+        crate::runtime::cpp::ptmf_scall(base, crate::runtime::cpp::Descriptor::new(base + 4)) as u16
+    };
+    let mut character = next();
+    let mut cursor = reader[0] as usize;
     let mut wrap = 0i32;
 
     loop {
@@ -10845,49 +10913,70 @@ pub unsafe fn text_writer_base_print_impl_80190420(writer: usize, text: usize, l
             if tag == 3 {
                 let flags = char_writer.unk_58();
                 if (flags & 3) == 1 {
-                    let mut rect = crate::platform::GuestLocal::new( [0.0f32; 4]);
-                    let mut copy = crate::platform::GuestLocal::new( [0u8; 0x60]);
+                    let rect = crate::platform::GuestLocal::at_frame(0x20, [0.0f32; 4]);
+                    let copy = crate::platform::GuestLocal::at_frame_unwritten(0xc8, [0u8; 0x60]);
                     let copy_ptr = copy.as_mut_ptr() as usize;
                     copy_text_state(copy_ptr, writer);
-                    char_writer_set_cursor(0.0, 0.0, copy_ptr);
-                    let consumed = platform::in_frame(0x8018_FF00, || text_writer_base_calc_line_rect_impl_8018ff00(
+                    crate::platform::guest_fn!(0x8018_9E00usize, fn(f64, f64, usize))(
+                        0.0, 0.0, copy_ptr,
+                    );
+                    let consumed = crate::platform::guest_fn!(
+                        0x8018_FF00usize,
+                        fn(usize, usize, usize, i32) -> i32
+                    )(
                         copy_ptr,
                         rect.as_mut_ptr() as usize,
                         cursor,
                         length.wrapping_sub(cursor.wrapping_sub(text) as i32 / 2),
-                    ));
+                    );
                     let _ = consumed;
                     let line_width = rect[2] - rect[0];
-                    let _ = platform::in_frame(0x8018_8D90, || char_writer_dt(copy_ptr, 0));
-                    char_writer_set_cursor_x(
-                        (*base_x + (width - line_width) * F32_802F5F38) as f64,
+                    let _ = crate::platform::guest_fn!(0x8018_8D90usize, fn(usize, i32) -> usize)(
+                        copy_ptr, 0,
+                    );
+                    crate::platform::guest_fn!(0x8018_9E10usize, fn(f64, usize))(
+                        (f32::from_bits(tag_state[2]) + (width - line_width) * F32_802F5F38) as f64,
                         writer,
                     );
                 } else if (flags & 3) == 2 {
-                    let mut rect = crate::platform::GuestLocal::new( [0.0f32; 4]);
-                    let mut copy = crate::platform::GuestLocal::new( [0u8; 0x60]);
+                    let rect = crate::platform::GuestLocal::at_frame(0x10, [0.0f32; 4]);
+                    let copy = crate::platform::GuestLocal::at_frame_unwritten(0x68, [0u8; 0x60]);
                     let copy_ptr = copy.as_mut_ptr() as usize;
                     copy_text_state(copy_ptr, writer);
-                    char_writer_set_cursor(0.0, 0.0, copy_ptr);
-                    let consumed = platform::in_frame(0x8018_FF00, || text_writer_base_calc_line_rect_impl_8018ff00(
+                    crate::platform::guest_fn!(0x8018_9E00usize, fn(f64, f64, usize))(
+                        0.0, 0.0, copy_ptr,
+                    );
+                    let consumed = crate::platform::guest_fn!(
+                        0x8018_FF00usize,
+                        fn(usize, usize, usize, i32) -> i32
+                    )(
                         copy_ptr,
                         rect.as_mut_ptr() as usize,
                         cursor,
                         length.wrapping_sub(cursor.wrapping_sub(text) as i32 / 2),
-                    ));
+                    );
                     let _ = consumed;
                     let line_width = rect[2] - rect[0];
-                    let _ = platform::in_frame(0x8018_8D90, || char_writer_dt(copy_ptr, 0));
-                    char_writer_set_cursor_x((*base_x + (width - line_width)) as f64, writer);
+                    let _ = crate::platform::guest_fn!(0x8018_8D90usize, fn(usize, i32) -> usize)(
+                        copy_ptr, 0,
+                    );
+                    crate::platform::guest_fn!(0x8018_9E10usize, fn(f64, usize))(
+                        (f32::from_bits(tag_state[2]) + (width - line_width)) as f64,
+                        writer,
+                    );
                 } else {
                     // observed 0x80190840-0x80190858: `fsubs` and `fcmpo` are
                     // single-precision, and the winning value is copied as-is.
-                    let x = char_writer_get_cursor_x(writer) as f32;
-                    let diff = x - *base_x;
-                    if width < diff {
+                    let x = crate::platform::guest_fn!(0x8018_9E50usize, fn(usize) -> f64)(writer)
+                        as f32;
+                    let diff = x - f32::from_bits(tag_state[2]);
+                    if !(width >= diff) {
                         width = diff;
                     }
-                    char_writer_set_cursor_x(*base_x as f64, writer);
+                    crate::platform::guest_fn!(0x8018_9E10usize, fn(f64, usize))(
+                        f32::from_bits(tag_state[2]) as f64,
+                        writer,
+                    );
                 }
                 wrap = 0;
             } else if tag == 1 {
@@ -10897,32 +10986,41 @@ pub unsafe fn text_writer_base_print_impl_80190420(writer: usize, text: usize, l
             } else if tag == 4 {
                 break;
             }
+            crate::platform::write_u32(base, tag_state[1]);
         } else {
-            let line_y = char_writer_get_cursor_y(writer);
+            let line_y = crate::platform::guest_fn!(0x8018_9E60usize, fn(usize) -> f64)(writer);
             if wrap != 0 {
-                char_writer_move_cursor_x(char_writer.unk_4c() as f64, writer);
+                crate::platform::guest_fn!(0x8018_9E30usize, fn(f64, usize))(
+                    char_writer.unk_4c() as f64,
+                    writer,
+                );
             }
             wrap = 1;
-            let font_ptr = char_writer_get_font(writer) as usize;
-            let scale = char_writer_get_scale_v(writer);
-            let advance =
-                platform::call1(vtable_method(font_ptr, 0, 0x1C), p32(font_ptr)) as i32;
+            let font_ptr =
+                crate::platform::guest_fn!(0x8018_8DE0usize, fn(usize) -> u32)(writer) as usize;
+            let scale = crate::platform::guest_fn!(0x8018_9A70usize, fn(usize) -> f64)(writer);
+            let advance = platform::call1(vtable_method(font_ptr, 0, 0x1C), p32(font_ptr)) as i32;
             // observed 0x80190908-0x80190910: signed int -> single, then
             // `fmuls` rounds the product before `0x80189E40`.
-            char_writer_move_cursor_y((((-advance) as f32) * (scale as f32)) as f64, writer);
-            platform::in_frame(0x8018_9CC0, || char_writer_print(writer, character as u32));
-            char_writer_set_cursor_y(line_y, writer);
+            crate::platform::guest_fn!(0x8018_9E40usize, fn(f64, usize))(
+                ((advance.wrapping_neg() as f32) * (scale as f32)) as f64,
+                writer,
+            );
+            crate::platform::guest_fn!(0x8018_9CC0usize, fn(usize, u32) -> f64)(
+                writer,
+                character as u32,
+            );
+            crate::platform::guest_fn!(0x8018_9E20usize, fn(f64, usize))(line_y, writer);
         }
 
-        character = next_text_char(font, &mut cursor);
+        character = next();
+        cursor = reader[0] as usize;
     }
 
-    if (char_writer.unk_58() & 0x300) == 0x100
-        || (char_writer.unk_58() & 0x300) == 0x200
-    {
-        char_writer_set_cursor_y(original_y as f64, writer);
+    if (char_writer.unk_58() & 0x300) == 0x100 || (char_writer.unk_58() & 0x300) == 0x200 {
+        crate::platform::guest_fn!(0x8018_9E20usize, fn(f64, usize))(original_y as f64, writer);
     } else {
-        char_writer_move_cursor_y(y_delta as f64, writer);
+        crate::platform::guest_fn!(0x8018_9E40usize, fn(f64, usize))(y_delta as f64, writer);
     }
 
     width

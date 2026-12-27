@@ -1639,9 +1639,12 @@ pub unsafe fn d_system_fix_heaps() {
     let slot2 = Dat80377c48::at(G_HEAP_ARRAY).unk_8();
     let block_18m = platform::read_u32(G_BLOCK_18M);
 
-    platform::in_frame(0x800E_5200, || d_system_fix_heaps_sub(Dat80377c48::at(G_HEAP_ARRAY).unk_4(), 0x68_0000));
-    platform::in_frame(0x800E_5200, || d_system_fix_heaps_sub(slot2, 0x50_0000));
-    platform::in_frame(0x800E_5200, || d_system_fix_heaps_sub(block_18m, 0xA0_0000));
+    crate::platform::guest_fn!(0x800E_5200usize, fn(u32, u32))(
+        Dat80377c48::at(G_HEAP_ARRAY).unk_4(),
+        0x68_0000,
+    );
+    crate::platform::guest_fn!(0x800E_5200usize, fn(u32, u32))(slot2, 0x50_0000);
+    crate::platform::guest_fn!(0x800E_5200usize, fn(u32, u32))(block_18m, 0xA0_0000);
 }
 
 // ---------------------------------------------------------------------------
@@ -5948,14 +5951,14 @@ pub unsafe fn set_water_draw_params_800eaa00(
 /// targets are literal; the water-rail identity comes from the REL caller.
 pub unsafe fn update_water_draw_800eaa70(this: usize) {
     let d_water_draw = DWaterDraw::at(this);
-    d_water_draw_repeat_calc(
+    crate::platform::guest_fn!(0x800E_AF90usize, fn(f64, f64, usize, usize))(
         d_water_draw.unk_138() as f64,
         d_water_draw.unk_134() as f64,
         this,
-        this + 0xF8,
+        (this as u32).wrapping_add(0xF8) as usize,
     );
-    platform::in_frame(0x800E_B290, || d_water_draw_model_repeatset(this));
-    platform::in_frame(0x800E_B410, || d_water_draw_model_anmplay(this));
+    crate::platform::guest_fn!(0x800E_B290usize, fn(usize))(this);
+    crate::platform::guest_fn!(0x800E_B410usize, fn(usize))(this);
 }
 
 // ---------------------------------------------------------------------------
@@ -9151,54 +9154,53 @@ pub unsafe fn hash_dcf0_a2_a4_c4293603(
     count: i32,
     step: f64,
 ) -> u32 {
-    let start = start as usize;
-    let end = end as usize;
-
     let mut out = dst;
     // observed 0x800E2E1C/0x800E2E20: the three control points are
     // start+12k, +12, +24 and all three advance together.
     let mut next_start = start;
-    let mut previous = start + 12;
-    let mut cursor = start + 24;
+    let mut previous = start.wrapping_add(12);
+    let mut cursor = start.wrapping_add(24);
     while cursor < end {
-        out = platform::in_frame(0x800E_3040, || hash_f77475_c4_140327_f2(
-            next_start as u32,
-            previous as u32,
-            cursor,
-            out,
-            count,
-            step,
-        )) as usize;
-        next_start += 12;
-        previous += 12;
-        cursor += 12;
+        out = crate::platform::guest_fn!(
+            0x800E_3040usize,
+            fn(u32, u32, usize, usize, i32, f64) -> u32
+        )(next_start, previous, cursor as usize, out, count, step) as usize;
+        next_start = next_start.wrapping_add(12);
+        previous = previous.wrapping_add(12);
+        cursor = cursor.wrapping_add(12);
     }
 
     if mode == 1 {
         let factor = read_f32(F_QUAD_SCALE);
-        platform::write_f32(out, factor * (RecHashDcf0A2A4C4293603::at(next_start).unk_0() + RecHashDcf0A2A4C4293603Previous::at(previous).unk_0()));
+        platform::write_f32(
+            out,
+            factor
+                * (RecHashDcf0A2A4C4293603::at(next_start as usize).unk_0()
+                    + RecHashDcf0A2A4C4293603Previous::at(previous as usize).unk_0()),
+        );
         platform::write_f32(
             out + 4,
-            factor * (RecHashDcf0A2A4C4293603::at(next_start).unk_4() + RecHashDcf0A2A4C4293603Previous::at(previous).unk_4()),
+            factor
+                * (RecHashDcf0A2A4C4293603::at(next_start as usize).unk_4()
+                    + RecHashDcf0A2A4C4293603Previous::at(previous as usize).unk_4()),
         );
-        out += 12;
+        out = out.wrapping_add(12);
     } else if mode == 0 {
-        let first = platform::in_frame(0x800E_3040, || hash_f77475_c4_140327_f2(
-            next_start as u32,
-            previous as u32,
+        let first = crate::platform::guest_fn!(
+            0x800E_3040usize,
+            fn(u32, u32, usize, usize, i32, f64) -> u32
+        )(next_start, previous, start as usize, out, count, step) as usize;
+        out = crate::platform::guest_fn!(
+            0x800E_3040usize,
+            fn(u32, u32, usize, usize, i32, f64) -> u32
+        )(
+            previous,
             start,
-            out,
-            count,
-            step,
-        )) as usize;
-        out = platform::in_frame(0x800E_3040, || hash_f77475_c4_140327_f2(
-            previous as u32,
-            start as u32,
-            start + 12,
+            start.wrapping_add(12) as usize,
             first,
             count,
             step,
-        )) as usize;
+        ) as usize;
         platform::write_f32(out, read_f32(dst));
         platform::write_f32(out + 4, read_f32(dst + 4));
         platform::write_f32(out + 8, read_f32(dst + 8));
@@ -9242,53 +9244,52 @@ pub unsafe fn hash_21012_ac5_66958982(
     count: i32,
     step: f64,
 ) -> u32 {
-    let start = start as usize;
-    let end = end as usize;
-
     let mut out = dst;
     // observed 0x800E2F4C/0x800E2F50: same three-point walk in strides of 8.
     let mut next_start = start;
-    let mut previous = start + 8;
-    let mut cursor = start + 16;
+    let mut previous = start.wrapping_add(8);
+    let mut cursor = start.wrapping_add(16);
     while cursor < end {
-        out = platform::in_frame(0x800E_3160, || hash_18_e0_b1_a4_3_f87_a4_f2(
-            next_start as u32,
-            previous as u32,
-            cursor,
-            out,
-            count,
-            step,
-        )) as usize;
-        next_start += 8;
-        previous += 8;
-        cursor += 8;
+        out = crate::platform::guest_fn!(
+            0x800E_3160usize,
+            fn(u32, u32, usize, usize, i32, f64) -> u32
+        )(next_start, previous, cursor as usize, out, count, step) as usize;
+        next_start = next_start.wrapping_add(8);
+        previous = previous.wrapping_add(8);
+        cursor = cursor.wrapping_add(8);
     }
 
     if mode == 1 {
         let factor = read_f32(F_QUAD_SCALE);
-        platform::write_f32(out, factor * (RecHash21012Ac566958982::at(next_start).unk_0() + RecHash21012Ac566958982Previous::at(previous).unk_0()));
+        platform::write_f32(
+            out,
+            factor
+                * (RecHash21012Ac566958982::at(next_start as usize).unk_0()
+                    + RecHash21012Ac566958982Previous::at(previous as usize).unk_0()),
+        );
         platform::write_f32(
             out + 4,
-            factor * (RecHash21012Ac566958982::at(next_start).unk_4() + RecHash21012Ac566958982Previous::at(previous).unk_4()),
+            factor
+                * (RecHash21012Ac566958982::at(next_start as usize).unk_4()
+                    + RecHash21012Ac566958982Previous::at(previous as usize).unk_4()),
         );
-        out += 8;
+        out = out.wrapping_add(8);
     } else if mode == 0 {
-        let first = platform::in_frame(0x800E_3160, || hash_18_e0_b1_a4_3_f87_a4_f2(
-            next_start as u32,
-            previous as u32,
+        let first = crate::platform::guest_fn!(
+            0x800E_3160usize,
+            fn(u32, u32, usize, usize, i32, f64) -> u32
+        )(next_start, previous, start as usize, out, count, step) as usize;
+        out = crate::platform::guest_fn!(
+            0x800E_3160usize,
+            fn(u32, u32, usize, usize, i32, f64) -> u32
+        )(
+            previous,
             start,
-            out,
-            count,
-            step,
-        )) as usize;
-        out = platform::in_frame(0x800E_3160, || hash_18_e0_b1_a4_3_f87_a4_f2(
-            previous as u32,
-            start as u32,
-            start + 8,
+            start.wrapping_add(8) as usize,
             first,
             count,
             step,
-        )) as usize;
+        ) as usize;
         platform::write_f32(out, read_f32(dst));
         platform::write_f32(out + 4, read_f32(dst + 4));
     }
@@ -10324,10 +10325,10 @@ pub unsafe fn release_audio_handles_800ef700(this: usize) {
 /// of `0x801656C0` is the `f1` constant, as the export's `(double)` shows.
 pub unsafe fn d_wm_map_model_create_blend_anim(param_1: usize, param_2: u32) {
     let d_wm_map_model = DWmMapModel::at(param_1);
-    // observed: the export passes a one-word key local with a 0x10 byte count,
-    // so the local is sized to the count and only its first word is set.
-    let mut key = crate::platform::GuestLocal::new( [0u32; 4]);
-    key[0] = platform::call1(FN_80168400, (param_1 + 8) as u32);
+    let key = crate::platform::GuestLocal::at_frame(
+        8,
+        platform::call1(FN_80168400, (param_1 + 8) as u32),
+    );
     platform::call5(
         FN_80165520,
         (param_1 + 0x48) as u32,
@@ -10339,8 +10340,7 @@ pub unsafe fn d_wm_map_model_create_blend_anim(param_1: usize, param_2: u32) {
 
     let mut index = 0i32;
     let mut record = param_1 + 0xD8;
-    let count = d_wm_map_model.unk_7cc();
-    while index < count {
+    while index < d_wm_map_model.unk_7cc() {
         call_f64_u32x3(
             FN_801656C0,
             read_f32(F_CONST_61B0) as f64,
@@ -10354,11 +10354,13 @@ pub unsafe fn d_wm_map_model_create_blend_anim(param_1: usize, param_2: u32) {
 
     let mut slot = 0usize;
     let mut pending = 0i32;
-    let extra = d_wm_map_model.unk_b68();
-    while pending < extra {
+    index = d_wm_map_model.unk_7cc();
+    while pending < d_wm_map_model.unk_b68() {
         let list = d_wm_map_model.unk_b64() as usize;
         let word = RecDWmMapModelCreateBlendAnimList::at(list).unk_0_by_1(slot);
         if word != 0 && platform::call1(FN_800F1BE0, word) != 0 {
+            let list = d_wm_map_model.unk_b64() as usize;
+            let word = RecDWmMapModelCreateBlendAnimList::at(list).unk_0_by_1(slot);
             let handle = platform::call1(FN_800F1BD0, word);
             call_f64_u32x3(
                 FN_801656C0,
@@ -10367,7 +10369,7 @@ pub unsafe fn d_wm_map_model_create_blend_anim(param_1: usize, param_2: u32) {
                 index as u32,
                 handle,
             );
-            index += 1;
+            index = index.wrapping_add(1);
         }
         slot += 4;
         pending += 1;
@@ -10375,7 +10377,8 @@ pub unsafe fn d_wm_map_model_create_blend_anim(param_1: usize, param_2: u32) {
 
     let vtable = d_wm_map_model.unk_8() as usize;
     platform::call2(
-        platform::read_u32(vtable + crate::game::vslot::M3D_MDL_SET_ANIM_WITH_DEFAULT_RATE) as usize,
+        platform::read_u32(vtable + crate::game::vslot::M3D_MDL_SET_ANIM_WITH_DEFAULT_RATE)
+            as usize,
         (param_1 + 8) as u32,
         (param_1 + 0x48) as u32,
     );
@@ -11935,8 +11938,9 @@ pub unsafe fn d_wm_map_model_set_route_mask_anim(param_1: f64, param_2: u32, par
 /// high - both calls, the signed stride arithmetic and the returned probe are
 /// literal.
 pub unsafe fn play_anim_se_check_stop_800f0800(this: usize, key: usize) -> u32 {
-    let index = platform::in_frame(0x800F_0510, || d_wm_map_model_get_chr_anm_index(this as u32, key as u32));
-    platform::in_frame(0x800F_0860, || d_wm_map_model_play_chara_anim_se(this as u32, key as u32));
+    let index =
+        crate::platform::guest_fn!(0x800F_0510usize, fn(u32, u32) -> i32)(this as u32, key as u32);
+    crate::platform::guest_fn!(0x800F_0860usize, fn(u32, u32))(this as u32, key as u32);
     let track = (this as isize + index as isize * 0x48 + 0xD8) as usize;
     platform::call1(FN_80169020_E, track as u32)
 }
@@ -16373,20 +16377,18 @@ pub unsafe fn hash_c0028_a3_f_ac6_fb940(
         platform::write_i32(G_RECURSION_DEPTH_A, 0);
     }
     let depth = platform::read_i32(G_RECURSION_DEPTH_A);
-    platform::write_i32(G_RECURSION_DEPTH_A, depth + 1);
+    platform::write_i32(G_RECURSION_DEPTH_A, depth.wrapping_add(1));
 
     let mut found = 0u32;
-    if depth + 1 < limit {
-        // observed: the buffers are a 0x30-byte name and an 8-byte name.
-        let mut first = crate::platform::GuestLocal::new( [0u8; 0x30]);
-        let mut second = crate::platform::GuestLocal::new( [0u8; 8]);
+    if depth.wrapping_add(1) < limit {
+        let first = crate::platform::GuestLocal::at_frame_unwritten(0x10, [0u8; 0x10]);
+        let second = crate::platform::GuestLocal::at_frame_unwritten(8, [0u8; 8]);
         let first_ptr = first.as_mut_ptr() as u32;
         let second_ptr = second.as_mut_ptr() as u32;
 
         let mut record = ctx.wrapping_add(0x1_5018);
-        let count = platform::read_i32((ctx as usize) + 0x10);
         let mut index: i32 = 0;
-        while index < count {
+        while index < platform::read_i32((ctx as usize) + 0x10) {
             platform::call2(FN_800F9270_A, record, first_ptr);
             if platform::call3(FN_802E1BD0, first_ptr, key, 4) == 0 {
                 platform::call2(FN_800F92C0_A, record, second_ptr);
@@ -16400,7 +16402,10 @@ pub unsafe fn hash_c0028_a3_f_ac6_fb940(
                 }
                 // observed: the recursion passes reset = 0 and drops the
                 // first-name buffer.
-                platform::in_frame(0x800F_5C10, || hash_c0028_a3_f_ac6_fb940(ctx, second_ptr, key2, result, limit, 0));
+                crate::platform::guest_fn!(
+                    0x800F_5C10usize,
+                    fn(u32, u32, u32, u32, i32, u32) -> u32
+                )(ctx, second_ptr, key2, result, limit, 0);
             }
             record = record.wrapping_add(0x18);
             index += 1;
@@ -16409,7 +16414,7 @@ pub unsafe fn hash_c0028_a3_f_ac6_fb940(
         // observed: the decrement sits on the shared tail, so it runs for both
         // the `break` path and the exhausted-loop path.
         let now = platform::read_i32(G_RECURSION_DEPTH_A);
-        platform::write_i32(G_RECURSION_DEPTH_A, now - 1);
+        platform::write_i32(G_RECURSION_DEPTH_A, now.wrapping_sub(1));
     } else {
         // observed: the pre-bump value is restored verbatim.
         platform::write_i32(G_RECURSION_DEPTH_A, depth);
@@ -18168,11 +18173,8 @@ pub unsafe fn d_csv_data_append_child_from_sub_route(
     let mut entry = manager.wrapping_add(WALK_TABLE_OFF_C);
     let mut index = 0i32;
 
-    // observed: `0x800F9270` writes four bytes plus a terminator, so the first
-    // name buffer is 0x30 bytes (the original's frame slot) and the second is
-    // the eight-byte `auStack_38`.
-    let mut name = crate::platform::GuestLocal::new( [0u8; 0x30]);
-    let mut sub = crate::platform::GuestLocal::new( [0u8; 8]);
+    let name = crate::platform::GuestLocal::at_frame_unwritten(0x10, [0u8; 0x10]);
+    let sub = crate::platform::GuestLocal::at_frame_unwritten(8, [0u8; 8]);
 
     loop {
         // observed: `lwz r0,0x10(r24)` sits in the loop condition.
@@ -18184,30 +18186,27 @@ pub unsafe fn d_csv_data_append_child_from_sub_route(
         if platform::call3(FN_802E1BD0, name.as_mut_ptr() as u32, key, 4) == 0 {
             platform::call2(FN_800F92C0_C, entry, sub.as_mut_ptr() as u32);
             if platform::call3(FN_802E1BD0, sub.as_mut_ptr() as u32, sub_key, 4) == 0 {
-                if (record_view.depth() as i32)
-                    == platform::read_i32(G_WALK_DEPTH_5544_C)
-                {
+                if (record_view.depth() as i32) == platform::read_i32(G_WALK_DEPTH_5544_C) {
                     result = 1;
                 }
                 break;
             }
 
-            let found = platform::in_frame(0x800F_5A90, || d_csv_data_append_child_from_sub_route(
-                manager,
-                sub.as_mut_ptr() as u32,
-                sub_key,
-                record,
-                limit,
-                0,
-            ));
+            let found = crate::platform::guest_fn!(
+                0x800F_5A90usize,
+                fn(u32, u32, u32, u32, i32, u32) -> u32
+            )(manager, sub.as_mut_ptr() as u32, sub_key, record, limit, 0);
             if found != 0 {
                 let count = record_view.key_count();
                 let base = record_view.key_base();
                 let dst = base.wrapping_add(count.wrapping_mul(KEY_ENTRY_SIZE_C));
                 platform::call3(FN_802E19F8_C, dst, sub.as_mut_ptr() as u32, 4);
                 result = 1;
-                platform::write_u8(dst as usize + 5, b'0');
-                record_view.set_key_count(count.wrapping_add(1));
+                let dst = record_view
+                    .key_base()
+                    .wrapping_add(record_view.key_count().wrapping_mul(KEY_ENTRY_SIZE_C));
+                platform::write_u8(dst.wrapping_add(5) as usize, b'0');
+                record_view.set_key_count(record_view.key_count().wrapping_add(1));
                 break;
             }
         }
@@ -30709,8 +30708,8 @@ pub unsafe fn create_player_model_800fe360(param_1: u32) {
     object_view.set_unk_24c(selector);
     object_view.set_unk_150(0xFF);
 
-    platform::in_frame(0x800F_E400, || d_yoshi_mdl_get_player_object_res(param_1));
-    platform::in_frame(0x800F_E560, || d_yoshi_mdl_create_player_model(param_1));
+    crate::platform::guest_fn!(0x800F_E400usize, fn(u32))(param_1);
+    crate::platform::guest_fn!(0x800F_E560usize, fn(u32))(param_1);
 }
 
 // ---------------------------------------------------------------------------
@@ -32582,8 +32581,11 @@ pub unsafe fn update_pause_menu_800d0e50(this: usize) {
 /// # Confidence
 /// high - both calls and the argument shuffle are literal.
 pub unsafe fn push_to_scene_group_800f2470(this: u32) {
-    let context = crate::resource::registry::m3d_get_scn_root();
-    platform::in_frame(0x802C_80C0, || crate::resource::archive::egg_i_scn_proc_push_back_to_scn_group(this as usize + 8, context as usize));
+    let context = crate::platform::guest_fn!(0x8016_4B10usize, fn() -> u32)();
+    crate::platform::guest_fn!(0x802C_80C0usize, fn(usize, usize))(
+        this.wrapping_add(8) as usize,
+        context as usize,
+    );
 }
 
 /// Builds the 14-byte lookup key for `record` and reads one sprite component.
@@ -32668,8 +32670,8 @@ pub unsafe fn init_csv_data_800f35a0(base: u32, param_2: u32, param_3: u32) {
     let base_view = DCsvData::at(base as usize);
     base_view.set_unk_4(param_2);
     base_view.set_unk_8(param_3);
-    d_csv_data_route_info_init(base);
-    platform::in_frame(0x800F_39D0, || d_csv_data_read_csv_data(base as usize));
+    crate::platform::guest_fn!(0x800F_35E0usize, fn(u32))(base);
+    crate::platform::guest_fn!(0x800F_39D0usize, fn(usize))(base as usize);
 }
 
 /// Returns whether the course/level state maps to `0` or `1`.
@@ -33295,7 +33297,7 @@ pub unsafe fn calc_chain_model_800e8c00(this: usize) {
     let vtable = list_widget.unk_2c() as usize;
     let entry = platform::read_u32(vtable + 0x10) as usize;
     let _ = platform::call1(entry, (this + 0x2C) as u32);
-    platform::in_frame(0x800E_8CC0, || d_wan_kusari_calc_mdl(this));
+    crate::platform::guest_fn!(0x800E_8CC0usize, fn(usize))(this);
 }
 
 /// Runs the virtual "update" slot of every node in the list widget.
@@ -35981,9 +35983,9 @@ pub unsafe fn set_corner_and_repeat_800eaac0(this: usize, corner: usize, f1: f64
     d_water_draw.set_unk_f8(corner_view.unk_0());
     d_water_draw.set_unk_fc(corner_view.unk_4());
     d_water_draw.set_unk_100(corner_view.unk_8());
-    d_water_draw_repeat_calc(f1, f2, this, corner);
-    platform::in_frame(0x800E_B290, || d_water_draw_model_repeatset(this));
-    platform::in_frame(0x800E_B410, || d_water_draw_model_anmplay(this));
+    crate::platform::guest_fn!(0x800E_AF90usize, fn(f64, f64, usize, usize))(f1, f2, this, corner);
+    crate::platform::guest_fn!(0x800E_B290usize, fn(usize))(this);
+    crate::platform::guest_fn!(0x800E_B410usize, fn(usize))(this);
 }
 
 /// Tests the per-index row flag of the resolved course row.

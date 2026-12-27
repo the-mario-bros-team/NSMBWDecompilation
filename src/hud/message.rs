@@ -433,6 +433,8 @@ pub unsafe fn message_itoa_custom(
     digits: i32,
     padding: i32,
 ) {
-    message_itoa(value, text, max_digits, digits, padding);
-    crate::platform::in_frame(0x800C_DDF0, || message_changeto_full_size(text));
+    crate::platform::guest_fn!(0x800C_DC70usize, fn(i32, usize, u32, i32, i32))(
+        value, text, max_digits, digits, padding,
+    );
+    crate::platform::guest_fn!(0x800C_DDF0usize, fn(usize))(text);
 }

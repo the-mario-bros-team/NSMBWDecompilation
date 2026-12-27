@@ -122,10 +122,10 @@ pub unsafe fn d_ac_py_hio_speed_dtor(value: u32, release: i32) -> u32 {
 /// comes from the outlined-prologue pair, where the pointer is the high half
 /// and the index the low half.
 pub unsafe fn d_ac_py_hio_speed_init(dst: usize, index: u32) {
-    if index >= 2 {
+    if index as i32 >= 2 {
         return;
     }
-    let src = W98_FRAME_RECORDS_80354C30 + index as usize * 0xF0;
+    let src = (W98_FRAME_RECORDS_80354C30 as u32).wrapping_add(index.wrapping_mul(0xF0)) as usize;
     let mut word = 0usize;
     while word < 0x3C {
         platform::write_u32(dst + word * 4, platform::read_u32(src + word * 4));

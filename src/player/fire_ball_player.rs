@@ -465,22 +465,22 @@ pub unsafe fn da_fire_ball_player_check_init_vanish(object: usize) -> u32 {
 /// # Confidence
 /// high - the probe offsets, the two limits and the band test are literal.
 pub unsafe fn da_fire_ball_player_check_init_line(object: usize, out: usize) -> u32 {
-    let mut probe = crate::platform::GuestLocal::new( [0f32; 3]);
+    let mut probe = crate::platform::GuestLocal::at_frame(0xc, [0f32; 3]);
     probe[0] = DBaseActor::at(object).pos().x();
     probe[1] = read_f32(W94_R2_5B7C_TEN) + DBaseActor::at(object).pos().y();
     probe[2] = DBaseActor::at(object).pos().z();
-    let mut ground = crate::platform::GuestLocal::new( read_f32(R2_5BA0_ZERO));
+    let ground = crate::platform::GuestLocal::at_frame(8, read_f32(R2_5BA0_ZERO));
     let hit = platform::call5(
         FUN_800757B0,
         probe.as_ptr() as u32,
-        ((ground.as_mut_ptr() as *mut f32)) as u32,
+        (ground.as_mut_ptr() as *mut f32) as u32,
         DActor::at(object).layer() as u32,
         1,
         0xFFFF_FFFF,
     );
     if hit == 0
-        || probe[1] <= *ground
-        || *ground < DBaseActor::at(object).pos().y() - read_f32(W94_R2_5B78_THREE)
+        || !(*ground < probe[1])
+        || !(*ground >= DBaseActor::at(object).pos().y() - read_f32(W94_R2_5B78_THREE))
     {
         return 0;
     }

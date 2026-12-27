@@ -2172,22 +2172,22 @@ pub unsafe fn da_py_demo_mng_gen_course_in_list(manager: usize) {
     let mut slot = (DaPyDemoMng::at(manager).unk_70()) as i32;
     if slot != -1 {
         DaPyDemoMng::at(manager).set_unk_60(slot as u32);
-        mask = 1u32 << (slot as u32);
+        mask = 1u32.checked_shl(slot as u32 & 63).unwrap_or(0);
         count = 1;
         slot = (DaPyDemoMng::at(manager).unk_74()) as i32;
         if slot != -1 {
             DaPyDemoMng::at(manager).set_unk_64(slot as u32);
-            mask |= 1u32 << (slot as u32);
+            mask |= 1u32.checked_shl(slot as u32 & 63).unwrap_or(0);
             count = 2;
             slot = (DaPyDemoMng::at(manager).unk_78()) as i32;
             if slot != -1 {
                 DaPyDemoMng::at(manager).set_unk_68(slot as u32);
-                mask |= 1u32 << (slot as u32);
+                mask |= 1u32.checked_shl(slot as u32 & 63).unwrap_or(0);
                 count = 3;
                 slot = (DaPyDemoMng::at(manager).unk_7c()) as i32;
                 if slot != -1 {
                     DaPyDemoMng::at(manager).set_unk_6c(slot as u32);
-                    mask |= 1u32 << (slot as u32);
+                    mask |= 1u32.checked_shl(slot as u32 & 63).unwrap_or(0);
                     count = 4;
                 }
             }
@@ -2196,9 +2196,18 @@ pub unsafe fn da_py_demo_mng_gen_course_in_list(manager: usize) {
 
     // observed: the four-word stack array is initialised from the `-1` words at
     // `0x802EEDF0..0x802EEDFC`, so unfilled entries stay `-1`.
-    let mut order = [-1i32; 4];
+    let mut order = crate::platform::GuestLocal::at_frame(
+        8,
+        [
+            platform::read_i32(0x802E_EDF0),
+            platform::read_i32(0x802E_EDF4),
+            platform::read_i32(0x802E_EDF8),
+            platform::read_i32(0x802E_EDFC),
+        ],
+    );
+    let _ = order.as_ptr();
     let mut filled = 0u32;
-    let mut random_limit = platform::read_i32(0x802E_EDF4);
+    let mut random_limit = order[1];
     for index in 0..4i32 {
         if mask & (1u32 << (index as u32)) != 0 {
             continue;
@@ -2206,24 +2215,26 @@ pub unsafe fn da_py_demo_mng_gen_course_in_list(manager: usize) {
         if platform::read_u32(W88_SLOT_HANDLES_80354E50 + index as usize * 4) == 0 {
             continue;
         }
-        let id = platform::read_u32(W88_SLOT_CHAR_ID_80354E60 + index as usize * 4) as usize;
-        if platform::read_u32(W88_CHAR_FLAGS_80354E80 + id * 4) & 4 != 0 {
+        let id = platform::read_u32(W88_SLOT_CHAR_ID_80354E60 + index as usize * 4);
+        if platform::read_u32(
+            (W88_CHAR_FLAGS_80354E80 as u32).wrapping_add(id.wrapping_mul(4)) as usize,
+        ) & 4
+            != 0
+        {
             continue;
         }
 
         filled += 1;
-        let mut position = platform::call2(0x800B_2EE0, filled, random_limit as u32) as i32;
-        random_limit = 3;
-        if position > 3 {
-            // observed: the generator only returns indices below `filled`.
-            position = 3;
+        let position = platform::call2(0x800B_2EE0, filled, random_limit as u32) as i32;
+        random_limit = position.min(3);
+        // The insertion index comes from the random draw. A draw above the
+        // four entries leaves the visible order unchanged.
+        if (0..4).contains(&position) {
+            for cursor in ((position as usize + 1)..4).rev() {
+                order[cursor] = order[cursor - 1];
+            }
+            order[position as usize] = index;
         }
-        let mut cursor = 3i32;
-        while cursor > position {
-            order[cursor as usize] = order[(cursor - 1) as usize];
-            cursor -= 1;
-        }
-        order[position as usize] = index;
     }
 
     if count < 4 {
@@ -2233,13 +2244,13 @@ pub unsafe fn da_py_demo_mng_gen_course_in_list(manager: usize) {
         }
     }
 
-    platform::write_u32(
-        W103_SLOT_ORDER_80354E30,
-        DaPyDemoMng::at(manager).unk_60(),
-    );
-    RecW103SlotOrder80354e30::at(W103_SLOT_ORDER_80354E30).set_unk_4(DaPyDemoMng::at(manager).unk_64());
-    RecW103SlotOrder80354e30::at(W103_SLOT_ORDER_80354E30).set_unk_8(DaPyDemoMng::at(manager).unk_68());
-    RecW103SlotOrder80354e30::at(W103_SLOT_ORDER_80354E30).set_unk_c(DaPyDemoMng::at(manager).unk_6c());
+    platform::write_u32(W103_SLOT_ORDER_80354E30, DaPyDemoMng::at(manager).unk_60());
+    RecW103SlotOrder80354e30::at(W103_SLOT_ORDER_80354E30)
+        .set_unk_4(DaPyDemoMng::at(manager).unk_64());
+    RecW103SlotOrder80354e30::at(W103_SLOT_ORDER_80354E30)
+        .set_unk_8(DaPyDemoMng::at(manager).unk_68());
+    RecW103SlotOrder80354e30::at(W103_SLOT_ORDER_80354E30)
+        .set_unk_c(DaPyDemoMng::at(manager).unk_6c());
     DaPyDemoMng::at(manager).set_unk_70(0xFFFFFFFF);
     DaPyDemoMng::at(manager).set_unk_74(0xFFFFFFFF);
     DaPyDemoMng::at(manager).set_unk_78(0xFFFFFFFF);

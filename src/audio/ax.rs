@@ -1967,7 +1967,7 @@ pub unsafe fn ax_out_new_frame() -> i32 {
         (JAS_MIX_BUFFER as u32).wrapping_add(dma_index.wrapping_mul(0x180)),
         routes.as_ptr() as u32,
     );
-    let advanced = dma_index.wrapping_add(1);
+    let advanced = platform::read_u32(SDA_JAS_DMA_INDEX).wrapping_add(1);
     write_u32(SDA_JAS_DMA_INDEX, advanced);
 
     if read_u32(SDA_AX_OUT_MODE) == 1 {
@@ -1987,14 +1987,12 @@ pub unsafe fn ax_out_new_frame() -> i32 {
 
     let trace = call0_u32(FN_801A3370) as usize;
     if trace != 0 {
-        for i in 0..0x40 {
+        // Seven iterations of eight byte loads and stores.
+        for i in 0..0x38 {
             RecAxOutNewFrameTrace::at(trace)
                 .set_unk_0(i, GlobJasTimingA::at(JAS_TIMING_A).unk_0(i));
         }
     }
-
-    // observed: the trailing C re-stores JAS_TIMING_A and JAS_TIMING_B with
-    // their current values; no state changes, so the copies are omitted here.
 
     (0x60u32.wrapping_sub(bytes_left >> 2).wrapping_mul(0xED5)) as i32
 }
@@ -22426,15 +22424,24 @@ pub unsafe fn os_get_stack_pointer() -> usize {
     sp
 }
 
-/// Host entry for the PowerPC-only routine.
+/// Reads the guest stack pointer without loading or modifying its back chain.
 ///
 /// # Original
-/// See the PowerPC definition above.
+/// 0x801ACF10 copies r1 to r3 without allocating a frame.
 ///
 /// # Safety
-/// This entry always panics on non-PowerPC targets.
+/// Requires a guest runtime that provides the current frame base.
 #[cfg(not(target_arch = "powerpc"))]
 pub unsafe fn os_get_stack_pointer() -> usize {
+    #[cfg(feature = "guest-memory")]
+    {
+        let frame = platform::GuestLocal::at_frame_unwritten(0, 0u32);
+        let sp = frame.as_ptr() as u32;
+        let (start, end) = platform::GUEST_LOCALS;
+        assert!(!(start..end).contains(&sp), "guest stack unavailable");
+        sp as usize
+    }
+    #[cfg(not(feature = "guest-memory"))]
     panic!("os_get_stack_pointer requires native PowerPC support");
 }
 

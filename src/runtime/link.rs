@@ -192,7 +192,6 @@
 //!   shape, call position, and the public API it serves.
 
 use crate::game::layouts::{SdkOSImportInfo, SdkOSModuleHeader, SdkOSRelEntry, SdkOSSectionInfo};
-use crate::boot::mem::memset_wrapper;
 use crate::platform::{call2, read_u8, read_u16, read_u32, write_u16, write_u32, write_u8};
 use crate::runtime::os::dc_flush_range;
 
@@ -1033,12 +1032,12 @@ pub unsafe fn link(module: usize, bss: usize, fixed: bool) -> bool {
     }
 
     // Relocate against main.dol first, then against every loaded module.
-    relocate(0, module);
+    crate::platform::call2(0x801B_1960, 0, module as u32);
     let mut iter = read_u32(MODULE_LIST_HEAD) as usize;
     while iter != 0 {
-        relocate(module, iter);
+        crate::platform::call2(0x801B_1960, module as u32, iter as u32);
         if iter != module {
-            relocate(iter, module);
+            crate::platform::call2(0x801B_1960, iter as u32, module as u32);
         }
         iter = SdkOSModuleHeader::at(iter).module_next() as usize;
     }
@@ -1062,9 +1061,9 @@ pub unsafe fn link(module: usize, bss: usize, fixed: bool) -> bool {
     }
 
     let bss_size = sdk_os_module_header.module_bss_size();
-    let _ = memset_wrapper(bss, 0, bss_size);
+    crate::platform::call3(0x8000_46B4, bss as u32, 0, bss_size as u32);
 
-    os_notify_link();
+    crate::platform::call1(0x801B_1910, module as u32);
     true
 }
 
