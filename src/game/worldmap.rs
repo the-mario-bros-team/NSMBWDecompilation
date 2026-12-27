@@ -28160,9 +28160,13 @@ pub unsafe fn da_yoshi_set_virus_star(this: usize, arg: u32) {
 /// # Confidence
 /// high - the resolver, the slot offset and the null test are literal.
 pub unsafe fn da_yoshi_clear_star_count(this: usize) {
-    let target = platform::call1(FUN_8014E9B0, this as u32) as usize;
+    let found = platform::call_registers(FUN_8014E9B0, &[this as u32], &[]).expect("0x8014E9B0 call");
+    let target = found.r3 as usize;
     if target != 0 {
-        vcall60_0(target, 0x3E4);
+        // observed: only r3 is set before the `bctrl`; r4 is what `0x8014E9B0` left.
+        let vtable = RecVcall600Object::at(target).unk_60();
+        let entry = platform::read_u32(vtable.wrapping_add(0x3E4) as usize) as usize;
+        platform::call_registers(entry, &[target as u32, found.r4], &[]).expect("+0x3E4 call");
     }
 }
 
@@ -29326,17 +29330,32 @@ pub unsafe fn d_ac_py_execute_state_land(this: usize) {
     let py = DAcPy::at(this);
     let sub = DaPlBase::at(this);
     let body = DBaseActor::at(this);
-    platform::call1(0x8004_C480, this as u32);
-    let _ = vcall60_0(this, 0x44C);
-    platform::call1(0x8004_B730, this as u32);
-    platform::call1(0x8004_C310, this as u32);
-    if vcall60_0(this, 0x374) != 0 {
+    // observed: these calls set only r3 (r4 only for `0x8005E460`), so each
+    // one sees the r4 the previous call left.
+    let call = |addr: usize, r3: u32, r4: Option<u32>| {
+        match r4 {
+            Some(r4) => platform::call_registers(addr, &[r3, r4], &[]),
+            None => platform::call_registers(addr, &[r3], &[]),
+        }
+        .expect("land state call")
+    };
+    let slot = |offset: usize| {
+        let vtable = platform::read_u32((this as u32).wrapping_add(0x60) as usize);
+        platform::read_u32(vtable.wrapping_add(offset as u32) as usize) as usize
+    };
+    let r = call(0x8004_C480, this as u32, None);
+    let r = call(slot(0x44C), this as u32, Some(r.r4));
+    let r = call(0x8004_B730, this as u32, Some(r.r4));
+    let r = call(0x8004_C310, this as u32, Some(r.r4));
+    let r = call(slot(0x374), this as u32, Some(r.r4));
+    if r.r3 != 0 {
         return;
     }
+    let mut r4 = r.r4;
     if (sub.flags_10d4() & 0x60) != 0 {
-        platform::call2(0x8005_E460, (this + 0xEA4) as u32, 1);
+        r4 = call(0x8005_E460, (this + 0xEA4) as u32, Some(1)).r4;
     }
-    if platform::call1(0x8012_C5E0, this as u32) != 0 {
+    if call(0x8012_C5E0, this as u32, Some(r4)).r3 != 0 {
         let _ = vcall60_2(this, 0x294, G_80375C2C as u32, 1);
         return;
     }

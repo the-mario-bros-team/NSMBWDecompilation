@@ -982,15 +982,30 @@ pub unsafe fn wm_player_idle_sound(player: usize) {
 /// high for the control flow and constants; the per-frame role is inferred
 /// from the call names.
 pub unsafe fn wm_player_update(player: usize) {
-    platform::call1(FUN_8004C480, player as u32);
+    // observed: these calls set only r3, so each one sees the r4 the previous
+    // call left (the first sees the caller's).
+    let call = |addr: usize, r3: u32, r4: Option<u32>| {
+        match r4 {
+            Some(r4) => platform::call_registers(addr, &[r3, r4], &[]),
+            None => platform::call_registers(addr, &[r3], &[]),
+        }
+        .expect("wm_player_update call")
+    };
+    let slot = |offset: usize| {
+        let vtable = platform::read_u32((player as u32).wrapping_add(0x60) as usize);
+        platform::read_u32(vtable.wrapping_add(offset as u32) as usize) as usize
+    };
+    let r = call(FUN_8004C480, player as u32, None);
     crate::game::layouts::DBaseActor::at(player as usize).set_fall_speed_limit(f32::from_bits(platform::read_u32(R2_781C_NEG4)));
     crate::game::layouts::DBaseActor::at(player as usize).set_forward_speed_target(f32::from_bits(platform::read_u32(R2_5668_ZERO)));
-    platform::call1(FUN_8004BA50, player as u32);
-    let _ = vcall60_0(player, 0x448);
-    if vcall60_0(player, 0x390) == 0 {
-        if platform::call1(FUN_8005E6F0, (player + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) == 0 {
+    let r = call(FUN_8004BA50, player as u32, Some(r.r4));
+    let r = call(slot(0x448), player as u32, Some(r.r4));
+    let r = call(slot(0x390), player as u32, Some(r.r4));
+    if r.r3 == 0 {
+        let r = call(FUN_8005E6F0, (player + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32, Some(r.r4));
+        if r.r3 == 0 {
             let target = crate::game::layouts::DaYoshi::at(player as usize).unk_14d8() as usize;
-            if platform::call1(FUN_80169020, (target + 0x28) as u32) != 0 {
+            if call(FUN_80169020, (target + 0x28) as u32, Some(r.r4)).r3 != 0 {
                 vcall60_2(player, 0x294, WM_EVENT_DATA_B as u32, 1);
             }
         } else {

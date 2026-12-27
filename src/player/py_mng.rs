@@ -2800,21 +2800,27 @@ pub unsafe fn da_py_mng_check_bonus_no_cap() {
 /// are literal; the "draw order" role of `+0x1036` is inferred from
 /// `0x80060FE0`, which increments the peers below the freed index.
 pub unsafe fn da_py_mng_init_yoshi_priority(this: usize) {
-    let mut taken = [0u8; 0x28];
+    // observed: the "taken" bytes are the original's `r1+8` word (`stw r0,8(r1)`
+    // zeroes four bytes), set with `stbx r30,r31,r0` at whatever index the
+    // player's `+0x1036` byte holds, so they are written in guest memory.
+    let mut taken = crate::platform::GuestLocal::at_frame(8, 0u32);
+    let base = taken.as_mut_ptr() as u32;
     let mut slot = 0usize;
     while slot < 4 {
         let id = RecW210SlotIds80354e20B::at(W210_SLOT_IDS_80354E20_B).arr_0_x4(slot);
         if id != FBase::at(this).id() {
-            let actor = crate::resource::registry::f_manager_search_base_by_id(id) as usize;
+            // `bl 0x80162D00` by address, as the listing does.
+            let actor = platform::call1(0x8016_2D00, id) as usize;
             if actor != 0 {
-                taken[DaPlBase::at(actor).unk_1036() as usize] = 1;
+                let index = DaPlBase::at(actor).unk_1036() as u32;
+                platform::write_u8(base.wrapping_add(index) as usize, 1);
             }
         }
         slot += 1;
     }
-    let mut index = 0usize;
+    let mut index = 0u32;
     while index < 4 {
-        if taken[index] == 0 {
+        if platform::read_u8(base.wrapping_add(index) as usize) == 0 {
             DaPlBase::at(this).set_unk_1036(index as u8);
             let _ = platform::call1(FN_80060FE0_B, this as u32);
             break;

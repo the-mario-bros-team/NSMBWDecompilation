@@ -3139,36 +3139,33 @@ pub unsafe fn da_pl_base_normal_power_set(player: usize) {
         * platform::read_f32(
             ANIM_DIR_SCALE + (crate::game::layouts::DActor::at(player as usize).facing() as usize) * 4,
         );
-    if 0.0 <= direction {
+    // observed: every test is `fcmpo` / `bc 4,0` (branch unless `<`), so a NaN
+    // takes the `>=` arm each time.
+    if !(direction < 0.0) {
         let abs_speed = crate::game::layouts::DBaseActor::at(player as usize).forward_speed().abs();
         let abs_target = crate::game::layouts::DBaseActor::at(player as usize).forward_speed_target().abs();
-
-        let rate = if SPEED_HALF <= abs_speed {
+        let limit4 = || {
             let speed_data = platform::call1(0x8005_7650, player as u32) as usize;
-            if platform::read_f32(speed_data) <= abs_speed {
-                let speed_data = platform::call1(0x8005_7650, player as u32) as usize;
-                if ActUnk8004bc80SpeedDataView::at(speed_data).unk_4() <= abs_speed {
-                    let speed_data = platform::call1(0x8005_7650, player as u32) as usize;
-                    if ActUnk8004bc80SpeedDataView::at(speed_data).unk_4() <= abs_target {
-                        pose[8]
-                    } else {
-                        pose[0]
-                    }
-                } else {
-                    let speed_data = platform::call1(0x8005_7650, player as u32) as usize;
-                    if ActUnk8004bc80SpeedDataView::at(speed_data).unk_4() <= abs_target {
-                        pose[7]
-                    } else {
-                        pose[0]
-                    }
-                }
-            } else if platform::call1(0x8005_E610, (player + ACTOR_MOVE_STATE) as u32) == 0 {
-                pose[5]
-            } else {
-                pose[6]
-            }
-        } else {
+            ActUnk8004bc80SpeedDataView::at(speed_data).unk_4()
+        };
+
+        let rate = if abs_speed < SPEED_HALF {
             pose[4]
+        } else {
+            let speed_data = platform::call1(0x8005_7650, player as u32) as usize;
+            if abs_speed < platform::read_f32(speed_data) {
+                if platform::call1(0x8005_E610, (player + ACTOR_MOVE_STATE) as u32) == 0 {
+                    pose[5]
+                } else {
+                    pose[6]
+                }
+            } else if abs_speed < limit4() {
+                if abs_target < limit4() { pose[0] } else { pose[7] }
+            } else if abs_target < limit4() {
+                pose[0]
+            } else {
+                pose[8]
+            }
         };
         crate::game::layouts::DBaseActor::at(player as usize).set_accel(rate);
     } else {
@@ -5832,35 +5829,40 @@ pub unsafe fn da_pl_base_set_demo_out_dokan_action(player: usize, id: u32, selec
     }
 
     let mode = crate::game::layouts::DaPlBase::at(player as usize).unk_414();
-    let players = platform::read_u32(PLAYER_ARRAY_8042A1C8) as usize;
-    let slot = DScStage::at(players).unk_120e() as u32;
-    let interface = RecW18IfaceTable80308450::at(W18_IFACE_TABLE_80308450).arr_0_x4(selector as usize) as usize;
+    // observed: the stage slot and the selector's interface are loaded only in
+    // the arms that use them, so a bad selector is never read otherwise.
+    let slot_of = || {
+        let players = platform::read_u32(PLAYER_ARRAY_8042A1C8) as usize;
+        DScStage::at(players).unk_120e() as u32
+    };
+    let interface_of =
+        || RecW18IfaceTable80308450::at(W18_IFACE_TABLE_80308450).arr_0_x4(selector as usize) as usize;
 
     if mode == 1 {
         let resource = platform::read_u32(W18_RESOURCE_80429FC0);
-        if platform::call3(0x800C_FDE0, resource, slot, id & 0xFF) != 0 {
+        if platform::call3(0x800C_FDE0, resource, slot_of(), id & 0xFF) != 0 {
             return 0;
         }
         let manager = platform::read_u32(MANAGER_80429C94) as usize;
         if DaPyDemoMng::at(manager).unk_5c() != 0 {
             return 0;
         }
-        platform::call4(0x800C_FCA0, resource, slot, id & 0xFF, 5);
+        platform::call4(0x800C_FCA0, resource, slot_of(), id & 0xFF, 5);
         if (PlUnk8008e3d0::at(entry).unk_b()) as i8 == 0x16 {
-            da_pl_base_change_demo_state(player, W18_IFACE_80354AAC, 0);
+            platform::call3(0x8004_E290, player as u32, W18_IFACE_80354AAC as u32, 0); // `bl 0x8004E290` by address
         } else {
-            da_pl_base_change_demo_state(player, interface, 0);
+            platform::call3(0x8004_E290, player as u32, interface_of() as u32, 0); // `bl 0x8004E290` by address
         }
         1
     } else if mode == 2 {
         platform::call1(0x800D_90C0, PlUnk8008e3d0::at(entry).unk_f() as u32);
-        da_pl_base_change_demo_state(player, interface, 0);
+        platform::call3(0x8004_E290, player as u32, interface_of() as u32, 0); // `bl 0x8004E290` by address
         1
     } else if mode == 3 {
         if (PlUnk8008e3d0::at(entry).unk_b()) as i8 == 0x16 {
-            da_pl_base_change_demo_state(player, W18_IFACE_80354AAC, selector);
+            platform::call3(0x8004_E290, player as u32, W18_IFACE_80354AAC as u32, selector as u32); // `bl 0x8004E290` by address
         } else {
-            da_pl_base_change_demo_state(player, interface, 0);
+            platform::call3(0x8004_E290, player as u32, interface_of() as u32, 0); // `bl 0x8004E290` by address
         }
         1
     } else {

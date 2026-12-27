@@ -6634,22 +6634,41 @@ pub unsafe fn d_ac_py_set_water_ground_jump(actor: usize) {
 /// medium - the branch tree is literal, but `0x80131990` is printed without
 /// its argument and the callees are identified only by address.
 pub unsafe fn d_ac_py_swim_action_walk(actor: usize) {
+    // observed: the calls below set only r3 (r4 only where shown), so each one
+    // sees the r4 the previous call left; the helpers are called by address.
+    let call = |addr: usize, r3: u32, r4: Option<u32>| {
+        match r4 {
+            Some(r4) => platform::call_registers(addr, &[r3, r4], &[]),
+            None => platform::call_registers(addr, &[r3], &[]),
+        }
+        .expect("swim walk call")
+    };
+    let slot = |offset: usize| {
+        let vtable = platform::read_u32((actor as u32).wrapping_add(0x60) as usize);
+        platform::read_u32(vtable.wrapping_add(offset as u32) as usize) as usize
+    };
     if DaPlBase::at(actor as usize).powerup() == 5 {
-        d_ac_py_set_swim_action_penguin(actor, 1);
+        // `li r4,1` / `bl 0x80130DA0`.
+        call(0x8013_0DA0, actor as u32, Some(1));
         return;
     }
-    platform::call1(FUN_80131990, actor as u32);
-    let _ = vcall60_0(actor, 0x448);
-    if platform::call1(FUN_8005E6F0, (actor + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) == 0 {
+    let r = call(FUN_80131990, actor as u32, None);
+    let r = call(slot(0x448), actor as u32, Some(r.r4));
+    let r = call(FUN_8005E6F0, (actor + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32, Some(r.r4));
+    if r.r3 == 0 {
         if DaPlBase::at(actor as usize).flags_10d4() & 1 == 0 {
-            platform::call2(FUN_80130500, actor as u32, 1);
-        } else if vcall60_0(actor, 0x390) == 0 {
-            platform::call1(FUN_80130A70, actor as u32);
+            call(FUN_80130500, actor as u32, Some(1));
+        } else {
+            let r = call(slot(0x390), actor as u32, Some(r.r4));
+            if r.r3 == 0 {
+                call(FUN_80130A70, actor as u32, Some(r.r4));
+            }
         }
         return;
     }
-    if platform::call1(FUN_80130340, actor as u32) == 0 {
-        d_ac_py_set_water_ground_jump(actor);
+    let r = call(FUN_80130340, actor as u32, Some(r.r4));
+    if r.r3 == 0 {
+        call(0x8013_0BC0, actor as u32, Some(r.r4));
     }
 }
 

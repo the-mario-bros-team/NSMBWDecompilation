@@ -12306,27 +12306,34 @@ pub unsafe fn init_en_bros_actor_80023cc0(this: usize) -> u32 {
 
     en.set_unk_510(2);
 
-    platform::call1(vtable_method(this, 0x60, 0x318), p32(this));
-    platform::call1(vtable_method(this, 0x60, 0x314), p32(this));
-    platform::call1(vtable_method(this, 0x60, 0x310), p32(this));
+    // observed: from `+0x318` on only r3 is set before each `bctrl` (r4 only
+    // for `+0xD4`), so each call sees the r4 the previous one left.
+    let vcall = |slot: usize, r4: Option<u32>| {
+        let target = vtable_method(this, 0x60, slot);
+        match r4 {
+            Some(r4) => platform::call_registers(target, &[p32(this), r4], &[]),
+            None => platform::call_registers(target, &[p32(this)], &[]),
+        }
+        .expect("bros virtual call")
+        .r4
+    };
+    let mut r4 = vcall(0x318, None);
+    r4 = vcall(0x314, Some(r4));
+    r4 = vcall(0x310, Some(r4));
 
     bros_actor.set_unk_6fc(sixteen);
     bros_actor.set_unk_700(sixteen);
-    platform::call1(vtable_method(this, 0x60, 0x2D0), p32(this));
+    r4 = vcall(0x2D0, Some(r4));
 
     bros_actor.set_unk_708(body.pos().x());
     bros_actor.set_unk_70c(body.pos().y());
     bros_actor.set_unk_710(body.pos().z());
 
-    platform::call1(vtable_method(this, 0x60, 0x2F4), p32(this));
+    let _ = vcall(0x2F4, Some(r4));
     bros_actor.set_unk_6e0(((bros_actor.unk_6e0() as i32) >> 1) as u32);
 
-    platform::call2(
-        vtable_method(this, 0x60, 0xD4),
-        p32(this),
-        p32(C261_DESC_80352BF4),
-    );
-    platform::call1(vtable_method(this, 0x60, 0x31C), p32(this));
+    r4 = vcall(0xD4, Some(p32(C261_DESC_80352BF4)));
+    let _ = vcall(0x31C, Some(r4));
     1
 }
 
@@ -17402,8 +17409,9 @@ pub unsafe fn build_carry_hit_block_800393a0(this: usize, other: usize, contact:
         body_2.pos().x() + body_2.center_offset().x(),
     ) as u8;
 
-    let status = crate::platform::in_frame(0x8002_6C00, || da_en_carry_acm_shell_player_no(this, sub));
-    crate::platform::in_frame(0x8002_6CA0, || da_en_carry_shell_damage_effect(this, other, sub));
+    // `bl 0x80026C00` / `bl 0x80026CA0`, called by address as the listing does.
+    let status = platform::call2(0x8002_6C00, p32(this), p32(sub)) as i32;
+    platform::call3(0x8002_6CA0, p32(this), p32(other), p32(sub));
 
     let mut handle: i32 = -1;
     if status < 0 {
@@ -17415,12 +17423,14 @@ pub unsafe fn build_carry_hit_block_800393a0(this: usize, other: usize, contact:
     } else {
         let count = contact_actor.unk_134();
         platform::call3(B261_FN_80065B80, p32(sub), count, 0);
-        let mut next = contact_actor.unk_134().wrapping_add(1);
-        if (next as i32) >= 8 {
-            next = 8;
-        }
+        // observed: `+1` is stored, then `8` over it when not below 8, and the
+        // word is loaded again for the call (`lwz r4,0x134(r27)`).
+        let next = contact_actor.unk_134().wrapping_add(1);
         contact_actor.set_unk_134(next);
-        handle = platform::call2(FN_8009F710, p32(this + 0x510), next) as i32;
+        if !((next as i32) < 8) {
+            contact_actor.set_unk_134(8);
+        }
+        handle = platform::call2(FN_8009F710, p32(this + 0x510), contact_actor.unk_134()) as i32;
     }
 
     let mut weight = read_f32(F32_SDA2_8544_A262);
@@ -35159,11 +35169,18 @@ pub unsafe fn create_big_pile_actor_8001f900(this: usize) -> u32 {
     scene_view.set_unk_6c4(p32(this + 0x148));
     scene_view.set_unk_6c8(p32(this + 0x608));
 
-    platform::call1(0x8001_FF90, p32(this));
-    platform::call1(0x8002_0020, p32(this));
-    platform::call1(vtable_method(this, 0x60, 0x284), p32(this));
-    platform::call1(vtable_method(this, 0x60, 0x294), p32(this));
-    platform::call1(vtable_method(this, 0x60, 0x28C), p32(this));
+    // observed: only `mr r3,r31` precedes each of these five calls, so every
+    // call after the first sees the r4 the previous one left.
+    let mut r4 = platform::call_registers(0x8001_FF90, &[p32(this)], &[])
+        .expect("0x8001FF90 call")
+        .r4;
+    r4 = platform::call_registers(0x8002_0020, &[p32(this), r4], &[]).expect("0x80020020 call").r4;
+    for slot in [0x284usize, 0x294, 0x28C] {
+        r4 = platform::call_registers(vtable_method(this, 0x60, slot), &[p32(this), r4], &[])
+            .expect("scene virtual call")
+            .r4;
+    }
+    let _ = r4;
 
     scene_view.set_unk_1e7(3);
     scene_view.set_unk_6a7(3);

@@ -28338,14 +28338,21 @@ unsafe fn virtual1arg_105(object: usize, offset: usize, a: u32) -> u32 {
 /// # Safety
 /// The array must be readable for `count * 0x10` bytes.
 unsafe fn scan_slot_105(owner: usize, cursor: usize) -> usize {
-    let base = ArcUnkScanSlot105Owner::at(owner).unk_18() as usize;
-    let end = base + ArcUnkScanSlot105Owner::at(owner).unk_1c() as usize * 0x10;
-    let mut at = if cursor == 0 { base } else { cursor };
-    while at < end {
+    // observed (0x802B6114..0x802B6158): 32-bit bounds, `cmpl start,end`, then
+    // a counted loop of `(end + 15 - start) >> 4` steps (`mtctr`/`bdnz`).
+    let base = ArcUnkScanSlot105Owner::at(owner).unk_18();
+    let end = base.wrapping_add((ArcUnkScanSlot105Owner::at(owner).unk_1c() as u32) << 4);
+    let mut at = if cursor == 0 { base } else { cursor as u32 };
+    if at >= end {
+        return 0;
+    }
+    let mut steps = end.wrapping_add(15).wrapping_sub(at) >> 4;
+    while steps != 0 {
         if ArcUnkScanSlot105At::at(at as usize).unk_8() == 0 {
-            return at;
+            return at as usize;
         }
-        at += 0x10;
+        at = at.wrapping_add(0x10);
+        steps -= 1;
     }
     0
 }

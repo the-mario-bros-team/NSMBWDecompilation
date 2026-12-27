@@ -26387,17 +26387,27 @@ pub unsafe fn side_height_record_fill_default(this: usize, target: usize, event:
     let en = DEn::at(this);
     let s_effect_source_s = SEffectSourceS::at(target);
     let other = SContactEventS::at(event).contacted_actor() as usize;
-    let sector = (crate::game::player::d_actor_get_trg_to_src_dir_main(
-        base_actor.pos().x() + base_actor.center_offset().x(),
-        DBaseActor::at(other as usize).pos().x() + DBaseActor::at(other as usize).center_offset().x(),
-    ) & 0xFF) as usize;
+    // `bl 0x80064A30` (f1, f2), called by address as the listing does.
+    let sector = (platform::call_registers(
+        0x8006_4A30,
+        &[],
+        &[
+            (base_actor.pos().x() + base_actor.center_offset().x()) as f64,
+            (DBaseActor::at(other as usize).pos().x() + DBaseActor::at(other as usize).center_offset().x()) as f64,
+        ],
+    )
+    .expect("0x80064A30 call")
+    .r3
+        & 0xFF) as usize;
     let vtable = read_u32((other as u32).wrapping_add(DBaseActor::OFFSET_VPTR as u32) as usize);
     let name = platform::call1(read_u32(vtable.wrapping_add(0x6C) as usize) as usize, other as u32) as usize;
     let name_byte = read_u8(name);
-    let mut point = crate::platform::GuestLocal::new( [0u32; 3]);
-    point[0] = s_effect_source_s.effect_point_x();
-    point[1] = s_effect_source_s.effect_point_y();
-    point[2] = read_u32(E252_POINT_Z_8042_C2E0);
+    // observed: the effect point is copied to `r1+8` and then to `r1+0x10`
+    // with the z word; `r1+0x10` is what `0x800954D0` gets.
+    let (x, y) = (s_effect_source_s.effect_point_x(), s_effect_source_s.effect_point_y());
+    let copy = crate::platform::GuestLocal::at_frame(8, [x, y]);
+    let _ = copy.as_ptr();
+    let point = crate::platform::GuestLocal::at_frame(0x10, [x, y, read_u32(E252_POINT_Z_8042_C2E0)]);
     crate::platform::in_frame(0x8009_54D0, || d_en_hitdamage_effect(this as u32, point.as_ptr() as usize));
     let flag = if en.unk_510() == 2 { 1 } else { 0 };
     let cue_vtable = read_u32(other + DBaseActor::OFFSET_VPTR) as usize;

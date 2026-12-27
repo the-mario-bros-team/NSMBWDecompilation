@@ -10025,7 +10025,8 @@ pub unsafe fn nw4r_db_remove_console_from_list(record: usize) {
 /// high - the call and the returned word are literal; the pass-through of
 /// `record` is the only inference and matches `0x80233C60`'s signature.
 pub unsafe fn nw4r_db_console_destroy(record: usize) -> u32 {
-    platform::in_frame(0x8023_3C60, || nw4r_db_remove_console_from_list(record));
+    // `bl 0x80233C60`, called by address as the listing does.
+    platform::call1(0x8023_3C60, record as u32);
     record as u32
 }
 

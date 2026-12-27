@@ -126,12 +126,21 @@ pub unsafe fn big_pile_mng_remove(this: usize, value: u32) {
 /// the global at `SDA_BASE - 0x5480` is inferred.
 pub unsafe fn big_pile_mng_wait(this: usize) {
     let mut index = 0usize;
+    // observed: only r3 is set before each `bctrl`, so from the second probe on
+    // r4 is what the previous probe left there (the first sees the caller's).
+    let mut leftover_r4: Option<u32> = None;
     while index < 0xC {
         let slot = crate::game::layouts::RecBigPileMngWaitThis::at(this as usize).unk_c(index) as usize;
         if slot != 0 {
             let probe = vtable_method(slot, 0x60, 0x280);
             // observed: r3 = the slot's object at the `bctrl`.
-            if platform::call1(probe, p32(slot)) != 0 {
+            let result = match leftover_r4 {
+                Some(r4) => platform::call_registers(probe, &[p32(slot), r4], &[]),
+                None => platform::call_registers(probe, &[p32(slot)], &[]),
+            }
+            .expect("+0x280 probe");
+            leftover_r4 = Some(result.r4);
+            if result.r3 != 0 {
                 BigPileMng::at(this).set_unk_8(platform::read_u32(SDA_BASE - 0x5480));
                 BigPileMng::at(this).set_unk_0(1);
             }

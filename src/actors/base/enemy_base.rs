@@ -3014,7 +3014,8 @@ pub unsafe fn d_en_hit_callback_yoshi_fire(this: usize, other: usize, event: usi
 pub unsafe fn d_en_hit_callback_ice(this: usize, _arg: u32, event: usize) -> u32 {
     if DEn::at(this).unk_490() == 0 {
         let actor = DCc::at(event).owner() as usize;
-        let high = DBaseActor::at(actor).speed().x() < read_f32(F_HEIGHT_6D88_D);
+        // observed: `cror 2,1,2` / `bc 4,2`: 1 unless `speed.x >= limit` (NaN gives 1).
+        let high = !(DBaseActor::at(actor).speed().x() >= read_f32(F_HEIGHT_6D88_D));
         DEn::at(this).set_unk_480(high as u8);
         for slot in 0..4u32 {
             let player = platform::call1(0x8005_F900, slot) as usize;

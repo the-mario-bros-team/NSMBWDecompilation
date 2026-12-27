@@ -4096,7 +4096,8 @@ pub unsafe fn wpa_di_hid_parser(channel: u32, report: usize) -> i32 {
         return -1;
     }
 
-    let control = kpad_control(channel);
+    // observed: `rlwinm r30,r3,2,22,29` indexes the table by the low byte.
+    let control = kpad_control(channel & 0xFF);
     let token = disable_interrupts();
     let selector = WPADControlBlock::at(control).unk_8c8() as usize;
     let block = control + selector * 0x60;
@@ -4898,7 +4899,8 @@ pub unsafe fn a1_35_data_type(channel: u32, report: usize, out: usize) {
 /// # Confidence
 /// high - the decode and identity check are explicit.
 pub unsafe fn a1_36_data_type(channel: u32, report: usize, out: usize) {
-    let control = kpad_control(channel);
+    // observed: `rlwinm r8,r3,2,22,29` indexes the table by the low byte.
+    let control = kpad_control(channel & 0xFF);
 
     let buttons = ((platform::read_u8(report + 2) as u16) << 8)
         | platform::read_u8(report + 1) as u16;
@@ -30904,7 +30906,8 @@ pub unsafe fn decode_accel_dpd_report_801e8700(channel: u32, report: usize, out:
 /// # Confidence
 /// high - the field copies and all four thresholds are literal.
 pub unsafe fn decode_balance_board_report_801e8850(channel: u32, report: usize, out: usize) {
-    let control = kpad_control(channel);
+    // observed: `rlwinm r8,r3,2,22,29` indexes the table by the low byte.
+    let control = kpad_control(channel & 0xFF);
     let b1 = platform::read_u8(report + 1);
     let b2 = platform::read_u8(report + 2);
 
@@ -30916,7 +30919,8 @@ pub unsafe fn decode_balance_board_report_801e8850(channel: u32, report: usize, 
             0xFC
         });
     KpadStatus801e6d10::at(out).set_unk_28((WPADControlBlock::at(control).unk_8c1()) as i8);
-    WPADControlBlock::at(control).set_unk_848(((b1 >> 7) & 1) as u32);
+    // observed: `lbz r0,1(r4)` is loaded again after the `out` stores.
+    WPADControlBlock::at(control).set_unk_848(((platform::read_u8(report + 1) >> 7) & 1) as u32);
 
     platform::call3(
         MEMCPY,

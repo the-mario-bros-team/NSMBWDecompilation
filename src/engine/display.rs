@@ -8284,7 +8284,9 @@ pub unsafe fn d_py_mdl_mng_calc_800d6f40(node: usize, position: usize, rotation:
     let player = read_byte(owner, 0x152) as usize;
     let factor = read_const_f32(W63_TABLE_80370DA8 + player * 4);
 
-    let mut scaled = crate::platform::GuestLocal::new( [
+    // observed: the scaled copy, position copy and rotation copy are the
+    // original's `r1+0x10`, `r1+0x1C` and `r1+8`.
+    let mut scaled = crate::platform::GuestLocal::at_frame(0x10, [
         read_float(scale, 0) * factor,
         read_float(scale, 4) * factor,
         read_float(scale, 8) * factor,
@@ -8293,26 +8295,24 @@ pub unsafe fn d_py_mdl_mng_calc_800d6f40(node: usize, position: usize, rotation:
     write_float(scale, 4, scaled[1]);
     write_float(scale, 8, scaled[2]);
 
-    let mut position_copy = crate::platform::GuestLocal::new( [
+    let mut position_copy = crate::platform::GuestLocal::at_frame(0x1C, [
         read_word(position, 0),
         read_word(position, 4),
         read_word(position, 8),
     ]);
-    let mut rotation_copy = crate::platform::GuestLocal::new( [
+    let mut rotation_copy = crate::platform::GuestLocal::at_frame(8, [
         read_half(rotation, 0),
         read_half(rotation, 2),
         read_half(rotation, 4),
     ]);
-    // The callee's guest calls store stack addresses (`calcWorld`), so they
-    // run one original frame lower, as in the original's `bl`.
-    platform::in_frame(0x800D_56F0, || {
-        d_py_mdl_base_calc_800d56f0(
-            owner,
-            position_copy.as_mut_ptr() as usize,
-            rotation_copy.as_mut_ptr() as usize,
-            scaled.as_mut_ptr() as usize,
-        )
-    });
+    // `lwz r3,4(r3)` / `bl 0x800D56F0`, called by address as the listing does.
+    platform::call4(
+        0x800D_56F0,
+        read_word(node, 4),
+        position_copy.as_mut_ptr() as u32,
+        rotation_copy.as_mut_ptr() as u32,
+        scaled.as_mut_ptr() as u32,
+    );
 }
 
 /// Constructs the small `0x80318A90` holder.
