@@ -4097,8 +4097,8 @@ unsafe fn n_801a9c90(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::audio::ax::ppc_mfwpar();
-        0
+        // `sync` / `mfspr r3,WPAR`: the WPAR at hook entry.
+        hle_os::hook_entry_wpar()
     })
 }
 
@@ -4713,7 +4713,7 @@ unsafe fn n_801acc00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::audio::ax::os_save_fpu_context_from(gprs[5] as usize, fprs, hle_os::hook_entry_fpscr());
+        nsmbw::audio::ax::os_save_fpu_context_from(gprs[5] as usize, fprs, hle_os::hook_entry_fpscr(), hle_os::hook_entry_hid2());
         0
     })
 }
@@ -4751,7 +4751,17 @@ unsafe fn n_801acdb0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::audio::ax::os_save_context(gprs[3] as usize) as u32
+        let entry = hle_os::hook_entry();
+        nsmbw::audio::ax::os_save_context_from(
+            gprs[3] as usize,
+            gprs,
+            entry.cr,
+            entry.lr,
+            entry.msr,
+            entry.ctr,
+            entry.xer,
+            entry.gqr,
+        )
     })
 }
 
@@ -4814,7 +4824,7 @@ unsafe fn n_801ad3b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::audio::ax::os_fill_fpu_context_from(gprs[3] as usize, fprs, hle_os::hook_entry_fpscr(), hle_os::hook_entry_msr());
+        nsmbw::audio::ax::os_fill_fpu_context_from(gprs[3] as usize, fprs, hle_os::hook_entry_fpscr(), hle_os::hook_entry_msr(), hle_os::hook_entry_hid2());
         0
     })
 }
@@ -258065,7 +258075,7 @@ pub const BODIES: &[(u32, NativeBody, Kind)] = &[
     (0x801A_9C10, n_801a9c10, Kind::Void),
     (0x801A_9C20, n_801a9c20, Kind::Word),
     (0x801A_9C40, n_801a9c40, Kind::Void),
-    (0x801A_9C90, n_801a9c90, Kind::Void),
+    (0x801A_9C90, n_801a9c90, Kind::Word),
     (0x801A_9CA0, n_801a9ca0, Kind::Void),
     (0x801A_9CE0, n_801a9ce0, Kind::Void),
     (0x801A_9E70, n_801a9e70, Kind::Void),

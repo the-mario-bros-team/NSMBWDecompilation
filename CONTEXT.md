@@ -392,6 +392,16 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+- **2026-12-27, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 12:** merged `codex-e1-perf` (`da47b577`: HID2,
+  WPAR and GQR0..7 in the hook-entry registers). Then:
+  - `0x801A9C90` (`PPCMfwpar`) returns `hook_entry_wpar()` and is now `Kind::Word`; it was registered `Void`.
+  - `0x801ACDB0` (`OSSaveContext`) gets a portable `os_save_context_from`, checked against `main.dol`:
+    `r13..r31` at `+0x34`, GQR1..7 at `+0x1A8`, CR/LR/CTR/XER at `+0x80..+0x8C`, LR and MSR at
+    `+0x198`/`+0x19C`, `r1`/`r2` at `+0x4`/`+0x8`, `1` at `+0xC`; it returns 0. It stores no FPR and no
+    HID2.
+  - `0x801ACC00` and `0x801AD3B0` now test the entry HID2.PSE (`0x2000_0000`) instead of assuming it.
+  - `cargo check -p native-hooks -p diff-test` passed on TRI-BEAST.
+
 - **2026-12-27, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 11:** the last DOL `FAIL`s of v24, each read in
   `main.dol`.
   - **Fixed:**
