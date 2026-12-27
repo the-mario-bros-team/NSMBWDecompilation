@@ -1,5 +1,8 @@
 use super::{bad, be16, be32, slice, word, Error, Section};
 
+mod render;
+pub use render::*;
+
 #[derive(Debug)]
 pub struct Named<'a, T> {
     pub name: &'a [u8],
@@ -39,6 +42,9 @@ impl<'a> Attribute<'a> {
 /// Raw GX commands are kept separate from the geometry counts.
 #[derive(Debug)]
 pub struct Shape<'a> {
+    /// Negative for geometry using multiple matrix indices.
+    pub matrix: i32,
+    pub arrays: VertexArrays,
     pub vertices: u32,
     pub triangles: u32,
     pub setup: &'a [u8],
@@ -47,7 +53,7 @@ pub struct Shape<'a> {
 
 impl<'a> Shape<'a> {
     fn parse(r: &'a [u8]) -> Result<Self, Error> {
-        slice(r, 0, 72)?;
+        slice(r, 0, 96)?;
         let list = |at: usize| {
             let size = word(r, at + 4)?;
             if size > word(r, at)? {
@@ -57,6 +63,8 @@ impl<'a> Shape<'a> {
             slice(r, offset, size)
         };
         Ok(Self {
+            matrix: be32(r, 8) as i32,
+            arrays: VertexArrays::read(r),
             vertices: be32(r, 64),
             triangles: be32(r, 68),
             setup: list(24)?,
@@ -67,6 +75,9 @@ impl<'a> Shape<'a> {
 
 #[derive(Debug)]
 pub struct Model<'a> {
+    pub draws: Vec<Draw>,
+    pub joints: Vec<Joint>,
+    pub surfaces: Vec<Material<'a>>,
     pub vertices: u32,
     pub triangles: u32,
     pub bones: Vec<Named<'a, &'a [u8]>>,
@@ -89,6 +100,9 @@ impl<'a> Model<'a> {
         let b = s.data;
         slice(b, 0, 140)?;
         let mut model = Self {
+            draws: vec![],
+            joints: vec![],
+            surfaces: vec![],
             vertices: be32(b, 92),
             triangles: be32(b, 96),
             bones: vec![],
@@ -112,14 +126,21 @@ impl<'a> Model<'a> {
                 match i {
                     0 => model.definitions.push(Named { name, value: at }),
                     1 | 8 | 9 => {
+                        let record = s.record(at)?;
                         let records = match i {
-                            1 => &mut model.bones,
-                            8 => &mut model.materials,
+                            1 => {
+                                model.joints.push(Joint::read(b, at, record)?);
+                                &mut model.bones
+                            }
+                            8 => {
+                                model.surfaces.push(Material::read(s, at, record)?);
+                                &mut model.materials
+                            }
                             _ => &mut model.shaders,
                         };
                         records.push(Named {
                             name,
-                            value: s.record(at)?,
+                            value: record,
                         });
                     }
                     2..=5 => {
@@ -164,6 +185,7 @@ impl<'a> Model<'a> {
         if totals != (u64::from(model.vertices), u64::from(model.triangles)) {
             return Err(Error("MDL0 shape totals disagree".into()));
         }
+        model.read_draws(b)?;
         Ok(model)
     }
 }

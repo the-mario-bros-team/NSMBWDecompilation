@@ -20,7 +20,7 @@ pub struct Entry<'a> {
 pub enum Body<'a> {
     Texture(Texture<'a>),
     Palette(Palette<'a>),
-    Model(Model<'a>),
+    Model(Box<Model<'a>>),
     Animation(Animation<'a>),
     Scene(Scene<'a>),
 }
@@ -107,7 +107,7 @@ pub fn read(data: &[u8]) -> Result<Vec<Entry<'_>>, Error> {
             let body = match (&resource.magic, resource.version) {
                 (b"TEX0", 3) => Body::Texture(Texture::parse(b)?),
                 (b"PLT0", 3) => Body::Palette(Palette::parse(b)?),
-                (b"MDL0", 11) => Body::Model(Model::parse(&mut section)?),
+                (b"MDL0", 11) => Body::Model(Box::new(Model::parse(&mut section)?)),
                 (b"SCN0", 5) => Body::Scene(Scene::parse(&mut section)?),
                 (b"CHR0" | b"SRT0", 5) | (b"PAT0" | b"VIS0" | b"CLR0", 4) => {
                     Body::Animation(Animation::parse(&mut section, resource.magic)?)

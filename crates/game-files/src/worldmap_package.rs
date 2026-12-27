@@ -12,6 +12,9 @@ use crate::{brlan, brlyt, brres, tpl, Error};
 use std::collections::BTreeMap;
 use std::path::Path;
 
+mod geometry;
+pub use geometry::MapLayout;
+
 const SCREENS: [&str; 9] = [
     "corseSelectMenu",
     "corseSelectUIGuide",
@@ -316,6 +319,35 @@ impl WorldMapPackage {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn retail_route_geometry() {
+        let Some(files) = crate::retail_files() else {
+            return;
+        };
+        let map =
+            WorldMapPackage::load(&files, Language::English, save(), Profile::Regular(0)).unwrap();
+        let layout = map.map_layout().unwrap();
+        let mut nodes = std::collections::BTreeSet::new();
+        let mut count = 0;
+        for edge in map.graph.edges().iter().filter(|edge| edge.route.is_some()) {
+            let path = [edge.from, edge.to];
+            nodes.extend(path);
+            assert_eq!(layout.sample(&path, 0, 0.), layout.position(edge.from));
+            assert_eq!(layout.sample(&path, 0, 1.), layout.position(edge.to));
+            assert!(layout
+                .sample(&path, 0, 0.5)
+                .unwrap()
+                .iter()
+                .all(|f| f.is_finite()));
+            count += 1;
+        }
+        assert_eq!((count, nodes.len()), (646, 628));
+        let start = map.graph.vertex("W1", *b"W1S0").unwrap();
+        let first = map.graph.vertex("W1", *b"W101").unwrap();
+        assert_eq!(layout.position(start), Some([0., 1.5, 0.]));
+        assert_eq!(layout.position(first), Some([180., 1.5, 0.]));
+    }
 
     fn save() -> Save {
         let mut data = vec![0; crate::save::SIZE];
