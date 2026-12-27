@@ -23111,32 +23111,35 @@ pub unsafe fn psmtx_quat(out: usize, quat: usize) {
     // `one + one` and zero `one - one`; 1/norm is `fres` plus one Newton step.
     let (xd, yd, zd, wd) = (x as f64, y as f64, z as f64, w as f64);
     let mul = |a: f64, c: f64| platform::fmuls(a, c) as f64;
+    // ps_nmsub negates the rounded lane, including its NaN sign.
+    let nmsub = |a: f64, c: f64, b: f64| -platform::fmsubs(a, c, b);
     let one = sda_f32(-0x4F50) as f64;
     let two = platform::fadds(one, one) as f64;
     let zero = platform::fsubs(one, one);
+    let matrix = crate::game::layouts::RecPsmtxQuatOut::at(out);
+    matrix.set_unk_c(zero);
+    matrix.set_unk_2c(zero);
     let (xx, yy) = (mul(xd, xd), mul(yd, yd));
     let zx = platform::fmadds(zd, zd, xx) as f64;
     let wy = platform::fmadds(wd, wd, yy) as f64;
     let norm = platform::fadds(zx, wy) as f64;
     let estimate = (1.0 / norm) as f32 as f64;
-    let inv = mul(estimate, platform::fnmsubs(norm, estimate, two) as f64);
+    let inv = mul(estimate, nmsub(norm, estimate, two) as f64);
     let scale = mul(inv, two);
     let (xw, yw, zw) = (mul(xd, wd), mul(yd, wd), mul(zd, wd));
     let xz_yw = platform::fmadds(xd, zd, yw) as f64;
     let yz_xw = platform::fmadds(yd, zd, xw) as f64;
-    crate::game::layouts::RecPsmtxQuatOut::at(out as usize).set_unk_0( platform::fnmsubs(platform::fadds(mul(zd, zd), yy) as f64, scale, one));
-    crate::game::layouts::RecPsmtxQuatOut::at(out as usize).set_unk_4( platform::fmuls(platform::fmsubs(xd, yd, zw) as f64, scale));
-    crate::game::layouts::RecPsmtxQuatOut::at(out as usize).set_unk_8( platform::fmuls(xz_yw, scale));
-    crate::game::layouts::RecPsmtxQuatOut::at(out as usize).set_unk_c( zero);
-    crate::game::layouts::RecPsmtxQuatOut::at(out as usize).set_unk_10( platform::fmuls(platform::fmadds(xd, yd, zw) as f64, scale));
-    crate::game::layouts::RecPsmtxQuatOut::at(out as usize).set_unk_14( platform::fnmsubs(zx, scale, one));
-    // observed: `ps_nmsub` (y*z + x*w) - 2*x*w, and likewise for `+0x20`.
-    crate::game::layouts::RecPsmtxQuatOut::at(out as usize).set_unk_18( platform::fmuls(platform::fnmsubs(xw, two, yz_xw) as f64, scale));
-    crate::game::layouts::RecPsmtxQuatOut::at(out as usize).set_unk_1c( zero);
-    crate::game::layouts::RecPsmtxQuatOut::at(out as usize).set_unk_20( platform::fmuls(platform::fnmsubs(yw, two, xz_yw) as f64, scale));
-    crate::game::layouts::RecPsmtxQuatOut::at(out as usize).set_unk_24( platform::fmuls(yz_xw, scale));
-    crate::game::layouts::RecPsmtxQuatOut::at(out as usize).set_unk_28( platform::fnmsubs(platform::fadds(xx, yy) as f64, scale, one));
-    crate::game::layouts::RecPsmtxQuatOut::at(out as usize).set_unk_2c( zero);
+    // The paired stores use merge10 for (m00, m01) and merge01 for (m20, m21).
+    matrix.set_unk_8(platform::fmuls(xz_yw, scale));
+    matrix.set_unk_18(platform::fmuls(nmsub(xw, two, yz_xw) as f64, scale));
+    matrix.set_unk_1c(zero);
+    matrix.set_unk_10(platform::fmuls(platform::fmadds(xd, yd, zw) as f64, scale));
+    matrix.set_unk_14(nmsub(zx, scale, one));
+    matrix.set_unk_28(nmsub(platform::fadds(xx, yy) as f64, scale, one));
+    matrix.set_unk_0(nmsub(platform::fadds(mul(zd, zd), yy) as f64, scale, one));
+    matrix.set_unk_4(platform::fmuls(platform::fmsubs(xd, yd, zw) as f64, scale));
+    matrix.set_unk_20(platform::fmuls(nmsub(yw, two, xz_yw) as f64, scale));
+    matrix.set_unk_24(platform::fmuls(yz_xw, scale));
 }
 
 /// Builds a skewed 4x4 projection matrix from six scalar terms.
