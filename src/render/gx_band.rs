@@ -26291,14 +26291,21 @@ pub unsafe fn nw4r_ef_cross_check_cube(
 /// `from`, `to`, `out` readable/writable for three `f32` each.
 #[inline]
 unsafe fn segment_lerp(from: usize, to: usize, t: f32, out: usize) {
+    // observed: all six components are loaded (`psq_l`) before the x/y pair is
+    // stored, so an `out` overlapping `to` still reads the old z.
     let x = Nw4rMathVEC3::at(from).unk_0();
     let y = Nw4rMathVEC3::at(from).unk_4();
     let z = Nw4rMathVEC3::at(from).unk_8();
+    let (tx, ty, tz) = (
+        Nw4rMathVEC3::at(to).unk_0(),
+        Nw4rMathVEC3::at(to).unk_4(),
+        Nw4rMathVEC3::at(to).unk_8(),
+    );
     // observed: `ps_sub` (rounded) then the fused `ps_madds0` (one rounding).
     let lerp = |to: f32, from: f32| platform::fmadds((to - from) as f64, t as f64, from as f64);
-    Nw4rMathVEC3::at(out).set_unk_0(lerp(Nw4rMathVEC3::at(to).unk_0(), x));
-    Nw4rMathVEC3::at(out).set_unk_4(lerp(Nw4rMathVEC3::at(to).unk_4(), y));
-    Nw4rMathVEC3::at(out).set_unk_8(lerp(Nw4rMathVEC3::at(to).unk_8(), z));
+    Nw4rMathVEC3::at(out).set_unk_0(lerp(tx, x));
+    Nw4rMathVEC3::at(out).set_unk_4(lerp(ty, y));
+    Nw4rMathVEC3::at(out).set_unk_8(lerp(tz, z));
 }
 
 /// Applies the `state+0x2A` half-space rule to a hit point's `y`.
@@ -26712,8 +26719,10 @@ pub unsafe fn nw4r_ef_cross_check_cylinder(
         }
     }
 
+    // observed: each candidate is the original's own stack slot (`addi r3,r1,..`:
+    // 0x44 for t1, then 0x38/0x2C for the +1 cap, 0x20/0x14 for the -1 cap).
     if zero < t1 && t1 < one_eps && t1 < best {
-        let mut candidate = crate::platform::GuestLocal::new( [zero; 3]);
+        let mut candidate = crate::platform::GuestLocal::at_frame_unwritten(0x44, [zero; 3]);
         segment_lerp(
             point_from,
             point_to,
@@ -26741,7 +26750,7 @@ pub unsafe fn nw4r_ef_cross_check_cylinder(
     if run_plus {
         if from_y > one && to_y < one_eps {
             let t = (one - from_y) / dy;
-            let mut candidate = crate::platform::GuestLocal::new( [zero; 3]);
+            let mut candidate = crate::platform::GuestLocal::at_frame_unwritten(0x38, [zero; 3]);
             segment_lerp(
                 point_from,
                 point_to,
@@ -26762,7 +26771,7 @@ pub unsafe fn nw4r_ef_cross_check_cylinder(
             }
         } else if from_y < one && to_y > one_eps {
             let t = (one - from_y) / dy;
-            let mut candidate = crate::platform::GuestLocal::new( [zero; 3]);
+            let mut candidate = crate::platform::GuestLocal::at_frame_unwritten(0x2C, [zero; 3]);
             segment_lerp(
                 point_from,
                 point_to,
@@ -26794,7 +26803,7 @@ pub unsafe fn nw4r_ef_cross_check_cylinder(
         if run_minus {
             if from_y > minus_one && to_y < eps - one {
                 let t = (minus_one - from_y) / dy;
-                let mut candidate = crate::platform::GuestLocal::new( [zero; 3]);
+                let mut candidate = crate::platform::GuestLocal::at_frame_unwritten(0x20, [zero; 3]);
                 segment_lerp(
                     point_from,
                     point_to,
@@ -26808,14 +26817,15 @@ pub unsafe fn nw4r_ef_cross_check_cylinder(
                     Nw4rMathVEC3::at(sample).set_unk_4(candidate[1]);
                     Nw4rMathVEC3::at(sample).set_unk_8(candidate[2]);
                     if Nw4rEfPostFieldInfo::at(state).unk_2c() & 0x02 != 0 {
-                        mirror_hit_y(direction, delta, sample, -eps);
+                        // observed: `lfs f3,-0x4450(r2)` (+FLT_EPSILON) in the -1 arms too.
+                        mirror_hit_y(direction, delta, sample, eps);
                     }
                     cap_t = t;
                     cap_hit = true;
                 }
             } else if from_y < minus_one && to_y > eps - one {
                 let t = (minus_one - from_y) / dy;
-                let mut candidate = crate::platform::GuestLocal::new( [zero; 3]);
+                let mut candidate = crate::platform::GuestLocal::at_frame_unwritten(0x14, [zero; 3]);
                 segment_lerp(
                     point_from,
                     point_to,
@@ -26829,7 +26839,8 @@ pub unsafe fn nw4r_ef_cross_check_cylinder(
                     Nw4rMathVEC3::at(sample).set_unk_4(candidate[1]);
                     Nw4rMathVEC3::at(sample).set_unk_8(candidate[2]);
                     if Nw4rEfPostFieldInfo::at(state).unk_2c() & 0x02 != 0 {
-                        mirror_hit_y(direction, delta, sample, -eps);
+                        // observed: `lfs f3,-0x4450(r2)` (+FLT_EPSILON) in the -1 arms too.
+                        mirror_hit_y(direction, delta, sample, eps);
                     }
                     cap_t = t;
                     cap_hit = true;
@@ -26858,7 +26869,7 @@ pub unsafe fn nw4r_ef_cross_check_cylinder(
             if !(sum <= zero) {
                 let _ = call_f32_ret(FN_80237BA0, sum);
             }
-            let mut basis = crate::platform::GuestLocal::new( [sx, zero, sz]);
+            let mut basis = crate::platform::GuestLocal::at_frame(8, [sx, zero, sz]);
             call2(
                 FN_801C1470,
                 basis.as_mut_ptr() as u32,
@@ -26878,7 +26889,7 @@ pub unsafe fn nw4r_ef_cross_check_cylinder(
             if !(sum <= zero) {
                 let _ = call_f32_ret(FN_80237BA0, sum);
             }
-            let mut basis = crate::platform::GuestLocal::new( [sx, zero, sz]);
+            let mut basis = crate::platform::GuestLocal::at_frame(8, [sx, zero, sz]);
             call2(
                 FN_801C1470,
                 basis.as_mut_ptr() as u32,

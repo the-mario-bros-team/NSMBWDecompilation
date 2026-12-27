@@ -580,7 +580,11 @@ fn registers(w: u32) -> (u64, u64) {
             // psq_lx / psq_stx and their update forms
             6 | 38 => (ra0 | r(b), f(d)),
             7 | 39 => (ra0 | r(b) | f(d), 0),
-            10..=15 | 23..=31 => (f(a) | f(b) | f(c), f(d)),
+            // ps_sum0 d,a,c,b: d.ps0 = a.ps0 + b.ps1 and d.ps1 = c.ps1, so c's
+            // first slot (the value a call passes and the checker compares)
+            // is not read.
+            10 => (f(a) | f(b), f(d)),
+            11..=15 | 23..=31 => (f(a) | f(b) | f(c), f(d)),
             18..=21 => (f(a) | f(b), f(d)),
             _ => match (w >> 1) & 0x3FF {
                 1014 => (ra0 | r(b), 0),

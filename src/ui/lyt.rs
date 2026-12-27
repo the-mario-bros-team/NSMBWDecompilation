@@ -16335,7 +16335,14 @@ unsafe fn window_emit_cell(
     if notify {
         platform::call2(0x8017_E920, found as u32, 1);
     }
-    let colours = crate::platform::GuestLocal::at_frame(color_offset, [0xFFFF_FFFFu32; 4]);
+    // observed: in the eight-cell frame (`0x80187710`, colours at `r1+0x108`)
+    // the -1 words are stored once by the prologue (`0x80187754..0x80187764`),
+    // not per cell, so keep what is there.
+    let colours = if color_offset == 0x108 {
+        crate::platform::GuestLocal::at_frame_unwritten(color_offset, [0xFFFF_FFFFu32; 4])
+    } else {
+        crate::platform::GuestLocal::at_frame(color_offset, [0xFFFF_FFFFu32; 4])
+    };
     let colours_pointer = if found != 0 {
         colours.as_ptr() as usize
     } else {
@@ -17933,6 +17940,12 @@ pub unsafe fn draw_window_frame_eight_cell_80187710(
     let high_138 = platform::GuestLocal::at_frame(0x138, 0x4330_0000u32);
     let high_140 = platform::GuestLocal::at_frame(0x140, 0x4330_0000u32);
     let _ = (high_138.as_ptr(), high_140.as_ptr());
+    // observed 0x80187754..0x8018776C: the prologue also fills `r1+0x108..+0x117`
+    // with -1 and stores the `0x802F5EC0` float at `r1+0x100`/`+0x104`.
+    let fill = platform::GuestLocal::at_frame(0x108, [0xFFFF_FFFFu32; 4]);
+    let base_f = platform::read_u32(0x802F_5EC0);
+    let pair = platform::GuestLocal::at_frame(0x100, [base_f, base_f]);
+    let _ = (fill.as_ptr(), pair.as_ptr());
     let entry = platform::call2(FN_8017E870, 0, id);
     let px = || UtVec2::at(point).unk_0();
     let py = || point_view.unk_4();

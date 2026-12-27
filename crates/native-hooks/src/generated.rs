@@ -244099,7 +244099,7 @@ unsafe fn n_80021c80(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::objects::blocks::block_base::multi_yossy_set(gprs[3] as usize, gprs[4] as u32);
+        nsmbw::objects::blocks::block_base::multi_yossy_set_with_gprs(gprs);
         0
     })
 }

@@ -968,6 +968,22 @@ unsafe fn egg_table_bits(index: usize) -> u32 {
 /// # Confidence
 /// high - the loop bounds and parameter words are literal.
 pub unsafe fn multi_yossy_set(this: usize, mode: u32) {
+    multi_yossy_set_from(this, mode, 0);
+}
+
+/// [`multi_yossy_set`] entered with the caller's registers: the second loop's
+/// slot counter starts from the incoming r26 when the first loop never runs.
+///
+/// # Original
+/// Host-side adapter for `0x80021C80`'s callee-saved r26.
+///
+/// # Safety
+/// As [`multi_yossy_set`].
+pub unsafe fn multi_yossy_set_with_gprs(gprs: &[u32; 32]) {
+    multi_yossy_set_from(gprs[3] as usize, gprs[4], gprs[26]);
+}
+
+unsafe fn multi_yossy_set_from(this: usize, mode: u32, entry_r26: u32) {
     let players = (platform::call1(FN_80022390, this as u32) as i32).wrapping_add(1);
     let yoshis_first = platform::call1(GET_YOSHI_NUM, 0) as i32;
     if players.wrapping_sub(yoshis_first) <= 0 {
@@ -979,12 +995,15 @@ pub unsafe fn multi_yossy_set(this: usize, mode: u32) {
     let missing = players.wrapping_sub(yoshis);
     let lift = platform::read_f32(F32_SDA2_MODE_LIFT);
     let mut index = 0usize;
-    // observed: r21 is both the first loop's parameter word and, `+1`, the
-    // second loop's table index (`addi r21,r21,1` / `rlwinm r0,r21,2`).
-    let mut last_params = 0u32;
-    let mut slot = 0u32;
+    // observed: r21 holds each egg's parameter word only until the constructor
+    // call; `mr r21,r25` then leaves the loop index there, and `+1` of it is the
+    // second loop's first table index.
+    let mut last = 0usize;
+    // observed: r26 holds the slot; it is set only by the first loop, so when
+    // that loop runs no pass the second one starts from the caller's r26.
+    let mut slot = entry_r26;
     while (index as i32) < missing {
-        slot = crate::platform::in_frame(0x8002_1B30, || yossy_color_search(this));
+        slot = platform::call1(0x8002_1B30, this as u32); // `bl 0x80021B30` by address.
         if slot & 0xFFFF == 0xFFFF {
             return;
         }
@@ -999,7 +1018,7 @@ pub unsafe fn multi_yossy_set(this: usize, mode: u32) {
             | 0x0100_0000;
         play_yoshi_egg_sound(position_ptr, 0x10);
         platform::call5(CONSTRUCT, PROFILE_YOSHI_EGG, params, position_ptr as u32, 0, 0);
-        last_params = params;
+        last = index;
         index += 1;
     }
 
@@ -1009,7 +1028,7 @@ pub unsafe fn multi_yossy_set(this: usize, mode: u32) {
     if yoshis <= 0 {
         return;
     }
-    let base = last_params.wrapping_add(1) as usize;
+    let base = last + 1;
     let mut index = 0usize;
     while (index as i32) < yoshis {
         slot = slot.wrapping_add(1) & 3;

@@ -392,6 +392,56 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+- **2026-12-27, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 32:**
+  - **`0x8029D340` (World 1-1 replay `fifo_diff=@0x1DA`)**: the rotated-quad arm never stored the corner's y
+    (`stfs f28,0x34(r1)` at `0x8029D9AC`), so every vertex y read stale stack. Now stored; the `stfd` doubles at
+    `+0x160`/`+0x168` are written too. (`diff-test` covers only 13/52 branches here; confirm in the next replay.)
+  - **`0x801769B0` (`HomeButton::calc`) passes**: the per-player `+0x210` test is `bc 4,1` (only `> 0` counts down), so
+    a NaN takes the `+0x220` arm; the Rust's `<= 0` form sent NaN into the countdown and the motor stop.
+  - **`0x800ACC20` passes** (live Phase 2 bonus): the clip is looked up with the `+4` word just tested
+    (`lwz r4,0x4(r4)`), not `+0`; result word at `r1+8`, transform at `r1+0xC`.
+  - Still failing: `0x80187710` only.
+
+- **2026-12-27, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 31:**
+  - **`0x80021C80` passes** (siblings `0x80021BD0`/`0x80021EA0`/`0x80021F50` still pass): two causes. (1) r26 (the slot)
+    is set only by the first loop, so when it runs no pass the second loop starts from the caller's r26: new
+    `multi_yossy_set_with_gprs` (hand-wired adapter in `generated.rs`, like the `0x80187710` one). (2) My round-23
+    "r21 = last parameter word" was wrong: `mr r21,r25` at `0x80021D84` leaves the loop index, so the second loop's
+    table index is `last index + 1` again.
+  - `0x80187710`: prologue `-1` words at `r1+0x108..+0x117` and the `0x802F5EC0` pair at `r1+0x100` added; the eight-cell
+    colour block is no longer re-filled per cell. Still FAIL (`r1+0x114`-ish word 253.0 vs -inf before call 23).
+  - `0x801769B0` not changed.
+
+- **2026-12-27, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 30:**
+  - **`0x80079E80` passes** (local debug `diff-test --only`): the `+0xAC`/`+0xB0` window clamps are
+    `if v < lo {lo} else if v > hi {hi}` (`bc 4,0`/`bc 4,1`), so a NaN stays; the Rust's `lo <= v` form sent NaN to `lo`.
+  - **`0x8028FEA0` FAIL -> `alias`** (fails only when pointer arguments overlap): the "3 ulp" was the `-1` cap arms'
+    mirror offset: all four cap arms load `+FLT_EPSILON` (`lfs f3,-0x4450(r2)`) and add it to the hit y; the Rust
+    subtracted it in the `-1` arms. Candidates now sit at the original's `r1+0x44/0x38/0x2C/0x20/0x14`, basis at `r1+8`.
+  - `0x80021C80`: first loop calls `0x80021B30` by address; still FAIL (second-loop slot). `0x80187710` (stack word
+    `0x81700114` 253.0 vs -inf before call 23, outside the 0x190 frame) and `0x801769B0` not changed.
+
+- **2026-12-27, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 29:** final four, none closed yet.
+  - `GuestCallResult` was not extended: neither "leftover register" lead holds. `0x8017E920` never reads r5
+    (`0x801C4070` writes it first), and `0x801C1160`'s only f6 read is `ps_sum0 f6,f5,f6,f5`, whose `c` operand
+    only feeds `d.ps1`. The checker's liveness (`crates/diff-test/src/image.rs` `registers`) now treats `ps_sum0`'s
+    `c` as unread in slot 0 (exact, not a relaxation: the compared value is slot 0); `diff-test` tests pass.
+  - `0x8028FEA0`: `segment_lerp` now loads all six components before storing (listing order). Still FAIL: the
+    first sample's z differs by 2-3 ulp (`0xBF7FFFFE` vs `0xBF800001`) before the first `0x801C1160` call; the
+    formulas, constants and `fmadds` operand order all match the listing, so the open question is the rounding.
+  - `0x80187710`: the difference is a stack word above the frame (`0x81700114`, 253.0 vs -inf) before call 23, not
+    a register. `0x80079E80`, `0x801769B0`: not changed this round.
+
+- **2026-12-27, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 28:**
+  - `diff-test` final five: **`0x802D9670` passes** (output word at `r1+8`; the target reloaded before each store,
+    both descriptor halfwords loaded before the `+4` store). Still failing: `0x80079E80` (signed point compare and a
+    wrapping add fixed; the `+0xC4` axis switch / `+0x8FE88`/`+0x8FE8C` stores and the NaN-sense compares after
+    `0x8007A558` still differ), `0x80187710` and `0x8028FEA0` (the next call reads a leftover r5 / f6 that
+    `GuestCallResult` cannot forward; needs r5/f-register results from `call_registers`), `0x801769B0`.
+  - Live replay targets (all pass locally): `0x80096D60` (ankle vectors via `bl 0x800582F0` by address),
+    `0x80048C70` (`0x8004CB30` by address), `0x8008FC40` and `0x8008FC80` (`0x8008F9F0` by address; it builds its
+    path buffer on its own frame). `0x808D5930` (REL, runtime address) not located.
+
 - **2026-12-27, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 27:** 8 of the final 13 pass in a local debug
   `diff-test --only`: `0x8014C410`, `0x80130C10`, `0x80128370` (leftover-r4 chains through every r3-only call; helpers
   by address), `0x800A0A30` (NaN: 1 unless `speed.x >= limit`), `0x8004BC80` (all rate arms follow `bc 4,0`, NaN

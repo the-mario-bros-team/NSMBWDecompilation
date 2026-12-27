@@ -13295,8 +13295,14 @@ pub unsafe fn draw_material_quads_8029d340(this: u32, arg4: u32, arg5: u32) {
                 let diff_a = platform::fsubs(side_a as f64, side_b as f64);
                 let sum_b = platform::fadds(side_a as f64, side_b as f64);
                 let diff_b = platform::fsubs(arm_b as f64, corner_b as f64);
-                // 0x8029D974/D998: the two scalars only round-trip through the
-                // `+0x160`/`+0x168` double slots.
+                // 0x8029D908/D918 store the two scalars as doubles (`stfd`) at
+                // `+0x160`/`+0x168`; 0x8029D974/D998 load them back.
+                let double_x = (position_x as f64).to_bits();
+                let double_y = (position_y as f64).to_bits();
+                write_u32(fw(0x160), (double_x >> 32) as u32);
+                write_u32(fw(0x164), double_x as u32);
+                write_u32(fw(0x168), (double_y >> 32) as u32);
+                write_u32(fw(0x16C), double_y as u32);
                 let term_e = platform::fmuls(half_b as f64, term_a as f64);
                 let term_f = platform::fmuls(half_b as f64, term_d as f64);
                 let corner_x = platform::fadds(position_x as f64, sum_a as f64);
@@ -13307,6 +13313,9 @@ pub unsafe fn draw_material_quads_8029d340(this: u32, arg4: u32, arg5: u32) {
                 let plus_e = platform::fadds(term_e as f64, term_f as f64);
                 let half_g = platform::fmuls(half_c as f64, term_c as f64);
                 let corner_y = platform::fadds(position_y as f64, diff_b as f64);
+                // observed 0x8029D9AC: `stfs f28,0x34(r1)`, the corner's y; the
+                // vertex block below reads it back.
+                write_f32(fw(0x34), corner_y);
                 let half_h = platform::fmuls(half_d as f64, term_c as f64);
                 let first_x = platform::fsubs(diff_a as f64, half_e as f64);
                 let second_x = platform::fsubs(sum_b as f64, half_e as f64);

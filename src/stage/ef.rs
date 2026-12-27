@@ -296,7 +296,8 @@ pub unsafe fn ddyl_loader_vtable_call_b(
 /// high - two stores and one call.
 pub unsafe fn ddyl_loader_path_call(path_id: u32, a2: u32, a3: u32, a4: u32, a5: u32, a6: u32) {
     write_u32(G_DDYL_CURRENT_PATH, path_id);
-    ddyl_path_invoke(a2, a3, a4, a5, a6);
+    // `bl 0x8008F9F0`, called by address as the listing does.
+    platform::call5(0x8008_F9F0, a2, a3, a4, a5, a6);
     write_u32(G_DDYL_CURRENT_PATH, 0xffff_ffff);
 }
 

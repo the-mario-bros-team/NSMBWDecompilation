@@ -4205,7 +4205,8 @@ pub unsafe fn d_bg_calc_auto_scroll(scene: usize) {
             let angle_x = call2_f64_i32(W109_CALL_801611C0, dz, length) as i16;
             // observed: `lfs f1,0x50(r1)` / `lfs f2,0x58(r1)`.
             let angle_z = call2_f64_i32(W109_CALL_801611C0, dx, direction[2] as f64) as i16;
-            if (bg.auto_scroll_section() == 0 && bg.auto_scroll_point() < 2)
+            // observed: `cmpwi r0,1` / `ble` is a signed compare of the point.
+            if (bg.auto_scroll_section() == 0 && (bg.auto_scroll_point() as i32) < 2)
                 || bg.auto_scroll_snap_angle() != 0
             {
                 bg.set_auto_scroll_angle_x(angle_x as u16);
@@ -4284,7 +4285,7 @@ pub unsafe fn d_bg_calc_auto_scroll(scene: usize) {
             let z_in = z_in || (segment[1] <= 0.0 && bg.auto_scroll_y() <= probe[1]);
             let mut finished = false;
             if x_in && z_in {
-                let next = bg.auto_scroll_point() + 1;
+                let next = bg.auto_scroll_point().wrapping_add(1);
                 bg.set_auto_scroll_point(next);
                 if (SScrollAreaRecordS::at(record as usize).count() as i32) <= next as i32 {
                     match bg.auto_scroll_end_action() {
@@ -4316,19 +4317,17 @@ pub unsafe fn d_bg_calc_auto_scroll(scene: usize) {
                     crate::game::layouts::RecDBgCalcAutoScrollManager::at(manager as usize)
                         .unk_3c(),
                 );
-                if left <= window_x as f64 {
-                    if right < window_x as f64 {
-                        window_x = right as f32;
-                    }
-                } else {
+                // observed 0x8007A520..0x8007A570: `if v < lo { lo } else if v > hi
+                // { hi }` (`bc 4,0` / `bc 4,1`), so a NaN is left as it is.
+                if (window_x as f64) < left {
                     window_x = left as f32;
+                } else if (window_x as f64) > right {
+                    window_x = right as f32;
                 }
-                if floor <= window_z as f64 {
-                    if ceiling < window_z as f64 {
-                        window_z = ceiling as f32;
-                    }
-                } else {
+                if (window_z as f64) < floor {
                     window_z = floor as f32;
+                } else if (window_z as f64) > ceiling {
+                    window_z = ceiling as f32;
                 }
                 let face = bg.auto_scroll_axis_mask();
                 if face == 0 {
