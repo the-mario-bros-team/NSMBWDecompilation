@@ -104,13 +104,14 @@ fn clip(corners: &mut Vec<Corner>, scissor: Rect) {
                 if (da > 0.0 && db < 0.0) || (da < 0.0 && db > 0.0) {
                     let t = da / (da - db);
                     let mix = |a: f32, b: f32| a + (b - a) * t;
-                    let mut cut = Corner::default();
-                    cut.pos = std::array::from_fn(|n| mix(a.pos[n], b.pos[n]));
+                    let mut cut = Corner {
+                        pos: std::array::from_fn(|n| mix(a.pos[n], b.pos[n])),
+                        color: std::array::from_fn(|n| mix(a.color[n], b.color[n])),
+                        tex: std::array::from_fn(|m| {
+                            std::array::from_fn(|n| mix(a.tex[m][n], b.tex[m][n]))
+                        }),
+                    };
                     cut.pos[axis] = edge;
-                    cut.color = std::array::from_fn(|n| mix(a.color[n], b.color[n]));
-                    cut.tex = std::array::from_fn(|m| {
-                        std::array::from_fn(|n| mix(a.tex[m][n], b.tex[m][n]))
-                    });
                     kept.push(cut);
                 }
             }
@@ -164,7 +165,9 @@ fn render(out: &Output) -> EfbSnapshot {
 
 fn save(path: &str, rgba: &[u8]) {
     let opaque: Vec<u8> = rgba
-        .chunks_exact(4)
+        .as_chunks::<4>()
+        .0
+        .iter()
         .flat_map(|p| [p[0], p[1], p[2], 255])
         .collect();
     render::save_png(Path::new(path), 640, 528, &opaque).unwrap();
@@ -245,7 +248,7 @@ fn borrow(host: &mut Output, game: &Output, pairs: &[(Draw, Draw)]) {
     let mut borrowed = 0;
     for (theirs, ours) in pairs {
         let from = &game.shadings[theirs.shading as usize].0;
-        let mut shading = host.shadings[ours.shading as usize].clone();
+        let mut shading = host.shadings[ours.shading as usize];
         if from[sh::TEX_SIZE] == shading.0[sh::TEX_SIZE] {
             continue;
         }
@@ -454,7 +457,12 @@ fn main() {
     let ours = render(&host).color;
     let (mut sum, mut off, mut most, mut drawn) = (0u64, [0usize; 3], 0u8, 0usize);
     let mut difference = Vec::with_capacity(picture.len());
-    for (p, q) in picture.chunks_exact(4).zip(ours.chunks_exact(4)) {
+    for (p, q) in picture
+        .as_chunks::<4>()
+        .0
+        .iter()
+        .zip(ours.as_chunks::<4>().0)
+    {
         let d = [0, 1, 2].map(|c| p[c].abs_diff(q[c]));
         let max = *d.iter().max().unwrap();
         sum += d.iter().map(|&d| u64::from(d).pow(2)).sum::<u64>();
