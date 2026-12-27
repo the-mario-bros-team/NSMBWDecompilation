@@ -1,6 +1,7 @@
 //! E1 immediate GX register state and ordered FIFO writes.
 
 use super::{
+    gx_e1,
     gx_matrix::forward_branch,
     gx_projection::{overlaps, read_word, state_address, state_slot},
     AccountedLeaf,
@@ -160,7 +161,7 @@ impl RegisterState {
             Self::GeneralMode(GeneralMode::CullMode) => 0x24,
             Self::GeneralMode(GeneralMode::NumIndStages) => 0x1c,
             Self::GeneralMode(_) => 0x20,
-            Self::ChannelColor(_) => 0xd0,
+            Self::ChannelColor(_) => 0xd4,
             Self::ChannelControl => 0xa0,
             Self::Pixel(PixelState::BlendMode) => 0x4c,
             Self::Pixel(PixelState::ColorUpdate | PixelState::AlphaUpdate | PixelState::Dither) => {
@@ -222,11 +223,35 @@ impl RegisterState {
     }
 
     fn verify_and_publish(self, pc: u32, cpu: &Cpu, mem: &mut Mem) -> Option<Cpu> {
-        let terminal = pc.checked_add(self.return_offset())?;
-        let code = mem.ram(pc, self.return_offset() as usize + 4)?;
+        // The shorter channel layout returns at +d0. SMNE01 still has
+        // its color store there, followed by the final BLR at +d4.
+        let offset = if matches!(self, Self::ChannelColor(_))
+            && read_word(mem, pc.checked_add(0xd0)?)? == BLR
+        {
+            0xd0
+        } else {
+            self.return_offset()
+        };
+        let terminal = pc.checked_add(offset)?;
+        let code = mem.ram(pc, offset as usize + 4)?;
         if read_word(mem, terminal)? != BLR {
             return None;
         }
+        // Only the exact E1 bodies get the extra instructions and store
+        // sequences below. The independent value and address checks still apply.
+        let e1 = match self {
+            Self::ChannelColor(ChannelColor::Ambient) => gx_e1::matches(code, gx_e1::AMBIENT),
+            Self::ChannelColor(ChannelColor::Material) => gx_e1::matches(code, gx_e1::MATERIAL),
+            Self::Pixel(PixelState::ColorUpdate) => gx_e1::matches(code, gx_e1::COLOR),
+            Self::Pixel(PixelState::AlphaUpdate) => gx_e1::matches(code, gx_e1::ALPHA),
+            Self::Pixel(PixelState::ZMode) => gx_e1::matches(code, gx_e1::Z_MODE),
+            Self::Pixel(PixelState::Dither) => gx_e1::matches(code, gx_e1::DITHER),
+            Self::Pixel(PixelState::DestinationAlpha) => gx_e1::matches(code, gx_e1::DST_ALPHA),
+            Self::SetTevSwapTable => gx_e1::matches(code, gx_e1::SWAP),
+            Self::SetTevOrder => gx_e1::matches(code, gx_e1::ORDER),
+            Self::SetTevIndirect => gx_e1::matches(code, gx_e1::INDIRECT),
+            _ => false,
+        };
         let slot = state_slot(cpu.gpr[2])?;
         let slot_bytes = mem.ram(slot, 4)?;
         let state = state_address(mem, cpu.gpr[2])?;
@@ -254,7 +279,7 @@ impl RegisterState {
         let channel_stores;
         let mut tev_color_stores;
         let swap_table_stores;
-        let tev_order_stores;
+        let mut tev_order_stores;
         let indirect_order_stores;
         let mut indirect_args: Option<(u32, [u8; 8])> = None;
         let mut fog_coefficients: Option<(u32, [u8; 20])> = None;
@@ -457,7 +482,9 @@ impl RegisterState {
                 let word = (current & !mask) | value;
                 let cache_write = (address, 4, word);
                 let fifo_write = (FIFO, 4, word);
-                cached_bp_stores = if self == Self::Pixel(PixelState::BlendMode) {
+                cached_bp_stores = if self == Self::Pixel(PixelState::BlendMode)
+                    || (e1 && matches!(self, Self::Pixel(_)))
+                {
                     [command, fifo_write, cache_write, acknowledge]
                 } else {
                     [cache_write, command, fifo_write, acknowledge]
@@ -492,12 +519,13 @@ impl RegisterState {
                 &swap_table_stores[..]
             }
             Self::SetTevOrder => {
-                if x >= 4 || (h >= 4 && h != 0xff) {
+                let (stages, channels) = if e1 { (16, 9) } else { (4, 4) };
+                if x >= stages || (h >= channels && h != 0xff) {
                     return None;
                 }
                 let map_addr = state.checked_add(0x5a4 + x * 4)?;
                 let enable_addr = state.checked_add(0x5e8)?;
-                let pair_addr = state.checked_add(0x150 + (x & 2) * 2)?;
+                let pair_addr = state.checked_add(0x150 + (x / 2) * 4)?;
                 let dirty_addr = state.checked_add(0x5fc)?;
                 let (channel, table_word) = if h == 0xff {
                     (7, None)
@@ -539,16 +567,27 @@ impl RegisterState {
                 let entry = map | coordinate << 3 | texture_enabled << 6 | channel << 7;
                 let shift = (x & 1) * 12;
                 let word = (pair & !(0x3ff << shift)) | entry << shift;
+                // SMNE01 commits map/coord, then channel, then enable.
+                let mapped = (pair & !(0x3f << shift)) | (word & (0x3f << shift));
+                let colored = (mapped & !(7 << (shift + 7))) | (word & (7 << (shift + 7)));
                 tev_order_stores = [
                     (map_addr, 4, w),
                     (enable_addr, 4, enable),
+                    (pair_addr, 4, mapped),
+                    (pair_addr, 4, colored),
                     (pair_addr, 4, word),
                     command,
                     (FIFO, 4, word),
                     acknowledge,
                     (dirty_addr, 4, dirty | 1),
                 ];
-                &tev_order_stores[..]
+                if e1 {
+                    &tev_order_stores[..]
+                } else {
+                    // The compact body writes the merged cache word once.
+                    tev_order_stores.copy_within(..2, 2);
+                    &tev_order_stores[2..]
+                }
             }
             Self::SetIndirectOrder => {
                 let address = state.checked_add(0x170)?;
@@ -905,11 +944,17 @@ impl RegisterState {
         // Nested wrappers may save guest registers only in their EABI stack
         // frame and the caller's linkage area. Keep these writes in the same
         // journal as BP writes so validation has no live side effects.
-        let frame = if self.texture_flush_range().is_some() {
-            let callee = mem.ram(TEXTURE_FLUSH, 36)?;
+        let nested = self.texture_flush_range().is_some();
+        let tev_frame = e1 && matches!(self, Self::SetTevIndirect | Self::SetTevSwapTable);
+        let frame = if nested || tev_frame {
+            let callee = if nested {
+                mem.ram(TEXTURE_FLUSH, 36)?
+            } else {
+                code
+            };
             let frame = stack_bounds(code, cpu.gpr[1])?;
             let stack = mem.ram(frame.0, (frame.1 - frame.0) as usize)?;
-            if read_word(mem, TEXTURE_FLUSH_RETURN)? != BLR
+            if (nested && read_word(mem, TEXTURE_FLUSH_RETURN)? != BLR)
                 || overlaps(code, stack)
                 || overlaps(callee, stack)
                 || loads.iter().any(|&(address, _)| {
@@ -1010,6 +1055,12 @@ impl RegisterState {
                             && (start..=end - 4).contains(&address)
                     });
                     match opcode {
+                        34 if e1 && matches!(self, Self::ChannelColor(_)) => {
+                            if address != y.checked_add(3)? {
+                                return None;
+                            }
+                            returned.gpr[reg] = loads[1].1 & 0xff;
+                        }
                         34 => {
                             let (start, bytes) = indirect_args.as_ref()?;
                             let index = address.checked_sub(*start)? as usize;
@@ -1077,10 +1128,10 @@ impl RegisterState {
                     continue;
                 }
                 7 | 14 | 15 | 20 | 21 | 24 | 25 | 28 => {}
-                8 if self == Self::ChannelControl => {} // subfic
+                8 if self == Self::ChannelControl || (e1 && self == Self::SetTevOrder) => {} // subfic
                 10 | 11 if branched => {}
                 16 | 18 if branched && forward_branch(word, returned.pc, terminal) => {}
-                18 if frame.is_some() && in_flush.is_none() && word & 3 == 1 => {
+                18 if nested && in_flush.is_none() && word & 3 == 1 => {
                     let displacement = ((word << 6) as i32 >> 6) & !3;
                     if returned.pc.checked_add_signed(displacement)? != TEXTURE_FLUSH {
                         return None;
@@ -1099,6 +1150,8 @@ impl RegisterState {
                 31 if self == Self::SetPixelFormat && matches!((word >> 1) & 1023, 0 | 32) => {}
                 31 if self == Self::ChannelControl && matches!((word >> 1) & 1023, 24 | 104) => {} // slw, neg
                 31 if self == Self::SetTevOrder && matches!((word >> 1) & 1023, 24 | 60) => {} // slw, andc
+                31 if e1 && self == Self::SetTevOrder && matches!((word >> 1) & 1023, 8 | 202) => {} // subfc, addze
+                31 if e1 && matches!(self, Self::ChannelColor(_)) && (word >> 1) & 1023 == 24 => {} // slw
                 31 if frame.is_some()
                     && in_flush.is_none()
                     && (word >> 16) & 1023 == guest_cpu::SPR_LR as u32
@@ -1109,8 +1162,8 @@ impl RegisterState {
             returned.step(mem).ok()?;
         }
         if written != stores.len()
-            || frame.is_some()
-                && (flushes != 2 || returned.gpr[1] != cpu.gpr[1] || returned.lr != cpu.lr)
+            || (nested && flushes != 2)
+            || frame.is_some() && (returned.gpr[1] != cpu.gpr[1] || returned.lr != cpu.lr)
         {
             return None;
         }

@@ -197,6 +197,7 @@ impl MatrixUpload {
             Self::Position | Self::Texture => payload.copy_from_slice(matrix),
         }
         let expected = &packet[..packet_len];
+        let e1_normal = self == Self::Normal && super::gx_e1::matches(code, super::gx_e1::NORMAL);
         let mut returned = cpu.clone();
         let mut loaded = 0;
         let mut emitted = 0;
@@ -269,6 +270,8 @@ impl MatrixUpload {
                 16 | 18 if self == Self::Texture && forward_branch(word, at, terminal) => {}
                 31 if word & 0x7fe == (266 << 1) || word & 0x7fe == (444 << 1) => {} // add, or
                 31 if self == Self::Light && word & 0x7fe == (26 << 1) => {}         // cntlzw
+                // SMNE01 computes 3 * index as (index << 2) - index.
+                31 if e1_normal && word == 0x7c84_0050 => {}
                 59 if self == Self::Viewport && matches!((word >> 1) & 31, 20 | 21 | 25) => {}
                 63 if self == Self::Viewport && matches!((word >> 1) & 1023, 40 | 72) => {}
                 _ => return None,

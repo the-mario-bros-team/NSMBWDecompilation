@@ -81,6 +81,8 @@ impl LightInit {
             (None, None)
         };
         let expected = &words[..count];
+        let e1_distance =
+            self == Self::DistanceFalloff && super::gx_e1::matches(code, super::gx_e1::DISTANCE);
         let mut returned = cpu.clone();
         let mut written = 0;
         let mut loaded = false;
@@ -99,6 +101,14 @@ impl LightInit {
                 36 if color && loaded => returned.gpr[reg],
                 52 if !color => fp::double_to_single(returned.fpr[reg][0].to_bits()),
                 63 if self == Self::Direction && (word >> 1) & 1023 == 40 => {
+                    returned.step(mem).ok()?;
+                    continue;
+                }
+                // The E1 validity tests combine CR0 bits with cror and
+                // select the disabled case with li r4,0 on invalid inputs.
+                14 | 19
+                    if e1_distance && matches!(word, 0x3880_0000 | 0x4c40_1382 | 0x4c41_1382) =>
+                {
                     returned.step(mem).ok()?;
                     continue;
                 }

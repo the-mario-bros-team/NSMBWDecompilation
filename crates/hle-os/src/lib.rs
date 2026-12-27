@@ -13,6 +13,7 @@ mod native_memcpy;
 #[cfg(test)]
 mod synthetic_actor_gate;
 pub mod display;
+mod gx_e1;
 pub mod gx_light_init;
 pub mod gx_matrix;
 mod gx_preloaded_tail;
