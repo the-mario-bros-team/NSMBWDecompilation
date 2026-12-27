@@ -3,7 +3,84 @@
 //! tables on mkwiiki.org. The disc's version 2 LTEX has a longer header
 //! than the version 0 layout, with eight-byte stages starting at 0x48.
 
-use crate::{array, be16, be32, egg, Error};
+use crate::{array, be16, be32, Error};
+
+const LGHT_TAIL_SIZE: usize = 8;
+
+struct RawRecord {
+    body: Vec<u8>,
+}
+
+struct RawEnvFile {
+    magic: [u8; 4],
+    header: Vec<u8>,
+    records: Vec<RawRecord>,
+    tail: Vec<[u8; LGHT_TAIL_SIZE]>,
+}
+
+fn frame_env(data: &[u8]) -> Result<RawEnvFile, Error> {
+    let bad = |what: &str| Error(format!("environment file: {what}"));
+    let length = data.get(4..8).map(|n| be32(n, 0) as usize);
+    let Some(length) = length.filter(|&n| n >= 8 && n <= data.len()) else {
+        return Err(bad("length does not fit"));
+    };
+    let data = &data[..length];
+    let magic: [u8; 4] = array(data, 0);
+    let (header_end, record_magic) = match &magic {
+        b"LMAP" => (0x20, b"LTEX"),
+        b"LGHT" => (0x28, b"LOBJ"),
+        b"FOGM" => (0x14, b"FOGD"),
+        b"PDOF" => {
+            return Ok(RawEnvFile {
+                magic,
+                header: data[8..].to_vec(),
+                records: Vec::new(),
+                tail: Vec::new(),
+            });
+        }
+        _ => return Err(bad("unknown magic")),
+    };
+    let header = data
+        .get(8..header_end)
+        .ok_or_else(|| bad("no header"))?
+        .to_vec();
+    let mut at = header_end;
+    let mut records = Vec::new();
+    for _ in 0..be16(data, 0x10) {
+        let head = data
+            .get(at..at + 8)
+            .ok_or_else(|| bad("record past the end"))?;
+        let size = be32(head, 4) as usize;
+        if head[..4] != record_magic[..] || size < 8 {
+            return Err(bad("not a record"));
+        }
+        let body = data
+            .get(at + 8..at + size)
+            .ok_or_else(|| bad("record past the end"))?;
+        records.push(RawRecord {
+            body: body.to_vec(),
+        });
+        at += size;
+    }
+    let tail_count = if &magic == b"LGHT" {
+        usize::from(be16(data, 0x12))
+    } else {
+        0
+    };
+    if data.len() - at != tail_count * LGHT_TAIL_SIZE {
+        return Err(bad("bytes left over"));
+    }
+    let tail = data[at..]
+        .chunks_exact(LGHT_TAIL_SIZE)
+        .map(|e| array(e, 0))
+        .collect();
+    Ok(RawEnvFile {
+        magic,
+        header,
+        records,
+        tail,
+    })
+}
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum Environment {
@@ -86,7 +163,7 @@ fn vector<const N: usize>(b: &[u8], at: usize) -> [f32; N] {
 }
 
 // egg removes the first eight bytes (magic and size) of each record.
-fn light(record: &egg::Record) -> Result<Light, Error> {
+fn light(record: &RawRecord) -> Result<Light, Error> {
     let b = &record.body;
     if b.len() != 0x48 || b[0] != 2 {
         return Err(Error("expected version 2 LOBJ of size 0x50".into()));
@@ -110,7 +187,7 @@ fn light(record: &egg::Record) -> Result<Light, Error> {
     })
 }
 
-fn texture(record: &egg::Record) -> Result<Texture, Error> {
+fn texture(record: &RawRecord) -> Result<Texture, Error> {
     let b = &record.body;
     if b.len() < 0x40 || b[0] != 2 || b.len() != 0x40 + usize::from(be16(b, 8)) * 8 {
         return Err(Error("invalid version 2 LTEX stage table".into()));
@@ -131,7 +208,7 @@ fn texture(record: &egg::Record) -> Result<Texture, Error> {
     })
 }
 
-fn fog(record: &egg::Record) -> Result<Fog, Error> {
+fn fog(record: &RawRecord) -> Result<Fog, Error> {
     let b = &record.body;
     if b.len() != 0x28 || b[0] != 0 {
         return Err(Error("expected version 0 FOGD of size 0x30".into()));
@@ -145,7 +222,7 @@ fn fog(record: &egg::Record) -> Result<Fog, Error> {
     })
 }
 
-fn block(file: egg::EnvFile) -> Result<Environment, Error> {
+fn block(file: RawEnvFile) -> Result<Environment, Error> {
     let b = &file.header;
     match &file.magic {
         b"LGHT" if b[0] == 2 => Ok(Environment::Lighting {
@@ -189,7 +266,7 @@ pub fn parse(mut data: &[u8]) -> Result<Vec<Environment>, Error> {
         let (head, rest) = data
             .split_at_checked(be32(data, 4) as usize)
             .ok_or_else(|| Error("truncated environment block".into()))?;
-        blocks.push(block(egg::parse(head)?)?);
+        blocks.push(block(frame_env(head)?)?);
         if rest.is_empty() {
             return Ok(blocks);
         }
