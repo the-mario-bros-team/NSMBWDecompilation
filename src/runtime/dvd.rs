@@ -5915,8 +5915,8 @@ const DVD_GET_RTC_DATE: usize = 0x801A_9E70;
 /// `0x801B00F0`: selects a video/Retrace mode and returns the previous one.
 const DVD_SET_VIDEO_MODE: usize = 0x801B_00F0;
 
-/// `0x801AF5D0`: four-byte report stub (`blr`); called with two stack slots
-/// and a message pointer exactly as the original does.
+/// `0x801AF5D0`: `OSFatal(foreground, background, message)`; the two colours are
+/// passed as pointers to stack slots.
 const DVD_OS_REPORT: usize = 0x801A_F5D0;
 
 /// `0x801DD320`: returns the current error kind byte (0..10 observed).
@@ -6586,8 +6586,8 @@ pub unsafe fn dvd_compare_disc_header_801d0710(a: *const u8, b: *const u8) -> u3
 /// `()`.
 ///
 /// # Side effects
-/// Selects a video mode through `0x801B00F0`, then calls the four-byte report
-/// stub `0x801AF5D0` with two stack slots and one message pointer.
+/// Selects a video mode through `0x801B00F0`, then calls `OSFatal`
+/// (`0x801AF5D0`) with two stack slots and one message pointer.
 ///
 /// # Safety
 /// The `r2` slot, message tables and report stub must be valid.
