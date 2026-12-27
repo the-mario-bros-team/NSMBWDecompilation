@@ -1111,6 +1111,7 @@ dependencies = [
  "d3d-render",
  "egui",
  "egui-winit",
+ "game-files",
  "game-recomp",
  "game-version",
  "guest-cpu",

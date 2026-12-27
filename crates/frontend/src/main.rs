@@ -47,11 +47,11 @@ const USAGE: &str = "usage: nsmbw-port [--check | --boot [--steps <n>]] [--game 
                    [--press <frame>:<buttons>[:<frames>]]... [--shot <frame>:<file.png>]... [--trace-ios] [--profile-guest]
        nsmbw-port --replay <log.dff> [--frame <n>] [--scale <n>] [--renderer <r>] [--screenshot <png>] [--compare <png>] [--min-psnr <dB>]
 nsmbw-port --check-parity <reference.log> <reference.wav> <candidate.log> <candidate.wav>
-nsmbw-port --phase4-native-check <layout.arc|file.brlyt|file.brlan> [...]
+nsmbw-port --phase4-native-check <disc-dir|layout.arc|file.brlyt|file.brlan> [...] [--save <path>]
   (no mode)          run the game in a window (display settings from settings.toml; F1 lists the hotkeys)
   --replay <log.dff> play a Dolphin FIFO log headless, capture a frame (default the last), compare by PSNR (default 30 dB)
   --check-parity     compare completed headless --hash-efb / --wav captures; the candidate must report native AX blocks
-  --phase4-native-check  validate native layout and animation parsing without booting the game
+  --phase4-native-check  audit native assets in an extracted disc or individual layout files
   --check            validate the extracted game folder and exit
   --boot             boot main.dol without a window and report progress (default limit 500M guest cycles)
   --steps <n>        guest-cycle limit for --boot (instructions plus idle time skipped)
@@ -64,6 +64,7 @@ nsmbw-port --phase4-native-check <layout.arc|file.brlyt|file.brlan> [...]
   --fullscreen       borderless fullscreen (F11 toggles)
   --scale <n|native> EFB resolution: 0.5..8 times 480 lines, or the window's height
   --renderer <r>     auto (Vulkan, else Direct3D 12, else Direct3D 11), vulkan, d3d12 or d3d11 (Direct3D: Windows)
+  --gpu-vertex-pull  use GPU GX vertices for native Direct3D windowed rendering if the startup probe passes
   --unpaced          run the game as fast as possible instead of 59.94 frames per second
   --press [p<k>:]<f>:<b>[:<n>]  hold Wii Remote k's (default 1) buttons b (a b 1 2 up down left right plus
                      minus home shake, joined with +; the remote's own D-pad) for n game frames (default 6)
@@ -136,6 +137,7 @@ struct Args {
     frames: Option<u64>,
     screenshot: Option<PathBuf>,
     unpaced: bool,
+    gpu_vertex_pull: bool,
     game: Option<PathBuf>,
     settings: settings::Settings,
     replay: Option<PathBuf>,
@@ -264,7 +266,7 @@ fn parse_args_from(
     mut it: impl Iterator<Item = String>,
     settings: settings::Settings,
 ) -> Result<Args, String> {
-    let mut args = Args { settings_buttons: false, gameplay_options: false, check: false, boot: false, steps: 500_000_000, frames: None, screenshot: None, unpaced: false, game: None, settings, replay: None, frame: None, compare: None, min_psnr: 30.0, script: Vec::new(), clicks: Vec::new(), shots: Vec::new(), trace_ios: false, profile: false, log_fps: false, perf: None, gx_inline: false, watch_player: false, save_states: Vec::new(), stop_on_save_state: false, load_state: None, hash_every: 0, hash_gx: false, efb_hash_interval: None, no_feedback: false, net: net::Mode::Off, dump_ram: Vec::new(), view_player: None, view_zoom: 1.0, game_camera: false, wav: None, no_audio: false, code_profile: None, gx_trace: None, interpreter: false, sdk_hooks: None, native_ax_pcm16: false, native_ax_adpcm: false, native_ax_pcm8: false, native_ax_cubic_src: false, native_ax_direct_src2: false, native_ax_fixed_src1: false, ax_main_dsp_coefficients: None, ax_remote_dsp_coefficients: None, e1_stream_binding: None, headless: false, wide: None, course: None };
+    let mut args = Args { settings_buttons: false, gameplay_options: false, check: false, boot: false, steps: 500_000_000, frames: None, screenshot: None, unpaced: false, gpu_vertex_pull: false, game: None, settings, replay: None, frame: None, compare: None, min_psnr: 30.0, script: Vec::new(), clicks: Vec::new(), shots: Vec::new(), trace_ios: false, profile: false, log_fps: false, perf: None, gx_inline: false, watch_player: false, save_states: Vec::new(), stop_on_save_state: false, load_state: None, hash_every: 0, hash_gx: false, efb_hash_interval: None, no_feedback: false, net: net::Mode::Off, dump_ram: Vec::new(), view_player: None, view_zoom: 1.0, game_camera: false, wav: None, no_audio: false, code_profile: None, gx_trace: None, interpreter: false, sdk_hooks: None, native_ax_pcm16: false, native_ax_adpcm: false, native_ax_pcm8: false, native_ax_cubic_src: false, native_ax_direct_src2: false, native_ax_fixed_src1: false, ax_main_dsp_coefficients: None, ax_remote_dsp_coefficients: None, e1_stream_binding: None, headless: false, wide: None, course: None };
     let mut hash_efb = false;
     let mut gx_ram_watches = Vec::new();
     while let Some(a) = it.next() {
@@ -294,6 +296,7 @@ fn parse_args_from(
             "--min-psnr" => args.min_psnr = number(&mut it, "--min-psnr")?,
             "--screenshot" => args.screenshot = Some(it.next().ok_or("--screenshot needs a file")?.into()),
             "--unpaced" => args.unpaced = true,
+            "--gpu-vertex-pull" => args.gpu_vertex_pull = true,
             "--trace-ios" => args.trace_ios = true,
             "--profile-guest" => args.profile = true,
             "--log-fps" => args.log_fps = true,
@@ -601,6 +604,16 @@ mod cli_tests {
             args.iter().map(|value| (*value).to_owned()),
             settings::Settings::default(),
         )
+    }
+
+    #[test]
+    fn direct3d_vertex_pulling_is_opt_in() {
+        assert!(!parse(&["--renderer", "d3d11"]).unwrap().gpu_vertex_pull);
+        assert!(
+            parse(&["--renderer", "d3d12", "--gpu-vertex-pull"])
+                .unwrap()
+                .gpu_vertex_pull
+        );
     }
 
     #[test]
@@ -957,33 +970,7 @@ fn main() -> ExitCode {
         .as_ref()
         .is_some_and(|arg| arg == "--phase4-native-check")
     {
-        let paths: Vec<_> = raw_args.map(PathBuf::from).collect();
-        if paths.is_empty() {
-            eprintln!(
-                "usage: nsmbw-port --phase4-native-check <layout.arc|file.brlyt|file.brlan> [...]"
-            );
-            return ExitCode::from(2);
-        }
-        let mut success = true;
-        for path in paths {
-            match native_assets::check(&path) {
-                Ok(counts) => println!(
-                    "{}: {} layouts, {} animations",
-                    path.display(),
-                    counts.layouts,
-                    counts.animations
-                ),
-                Err(error) => {
-                    eprintln!("{}: {error}", path.display());
-                    success = false;
-                }
-            }
-        }
-        return if success {
-            ExitCode::SUCCESS
-        } else {
-            ExitCode::FAILURE
-        };
+        return native_assets::run(raw_args);
     }
     if command.as_ref().is_some_and(|arg| arg == "--check-parity") {
         let paths: Vec<_> = raw_args.map(PathBuf::from).collect();
@@ -1065,7 +1052,7 @@ fn main() -> ExitCode {
     };
 
     if args.check || args.boot {
-        let ok = if args.check { gamefiles::check(&game, Path::new("work")) } else { boot::run(&game, args.steps) };
+        let ok = if args.check { gamefiles::check(&game, Some(Path::new("work"))) } else { boot::run(&game, args.steps) };
         return if ok { ExitCode::SUCCESS } else { ExitCode::FAILURE };
     }
 
@@ -1093,7 +1080,7 @@ fn main() -> ExitCode {
     // A window always applies settings.toml's Gameplay options (play.rs).
     let gameplay = if args.gameplay_options { play::gameplay_options(&args.settings) } else { Default::default() };
     let (texture_pack, mods) = (mods::PackSpec::from_settings(&args.settings), args.settings.mods.clone());
-    let opts = play::Options { game, max_frames: args.frames, screenshot: args.screenshot, unpaced: args.unpaced, settings: args.settings, shots: args.shots, log_fps: args.log_fps, perf: args.perf, emu: emu::EmuOptions { unpaced: args.unpaced, trace_ios: args.trace_ios, profile: args.profile, script: args.script, gx_inline: args.gx_inline, watch_player: args.watch_player, save_states: args.save_states, stop_on_save_state: args.stop_on_save_state, load_state: args.load_state, hash_every: args.hash_every, hash_gx: args.hash_gx, no_feedback: args.no_feedback, net: args.net, dump_ram: args.dump_ram, view_player: args.view_player, view_zoom: args.view_zoom, game_camera: args.game_camera, wav: args.wav, audio: !args.no_audio, code_profile: args.code_profile, gx_trace: args.gx_trace, interpreter: args.interpreter, sdk_hooks, native_ax_pcm16: args.native_ax_pcm16, native_ax_adpcm: args.native_ax_adpcm, native_ax_pcm8: args.native_ax_pcm8, native_ax_cubic_src: args.native_ax_cubic_src, native_ax_direct_src2: args.native_ax_direct_src2, native_ax_fixed_src1: args.native_ax_fixed_src1, ax_main_dsp_coefficients, ax_remote_dsp_coefficients, e1_stream_binding, stop_after: None, settings_label: args.settings_buttons.then(|| "Settings".into()), force_settings_buttons: args.settings_buttons, auto_close_settings: false, cheats: Default::default(), gameplay, force_gameplay_options: args.gameplay_options, characters: Default::default(), clicks: args.clicks, wide: args.wide, texture_pack, mods, course: args.course, bt_passthrough: false } };
+    let opts = play::Options { game, max_frames: args.frames, screenshot: args.screenshot, unpaced: args.unpaced, gpu_vertex_pull: args.gpu_vertex_pull, settings: args.settings, shots: args.shots, log_fps: args.log_fps, perf: args.perf, emu: emu::EmuOptions { unpaced: args.unpaced, trace_ios: args.trace_ios, profile: args.profile, script: args.script, gx_inline: args.gx_inline, watch_player: args.watch_player, save_states: args.save_states, stop_on_save_state: args.stop_on_save_state, load_state: args.load_state, hash_every: args.hash_every, hash_gx: args.hash_gx, no_feedback: args.no_feedback, net: args.net, dump_ram: args.dump_ram, view_player: args.view_player, view_zoom: args.view_zoom, game_camera: args.game_camera, wav: args.wav, audio: !args.no_audio, code_profile: args.code_profile, gx_trace: args.gx_trace, interpreter: args.interpreter, sdk_hooks, native_ax_pcm16: args.native_ax_pcm16, native_ax_adpcm: args.native_ax_adpcm, native_ax_pcm8: args.native_ax_pcm8, native_ax_cubic_src: args.native_ax_cubic_src, native_ax_direct_src2: args.native_ax_direct_src2, native_ax_fixed_src1: args.native_ax_fixed_src1, ax_main_dsp_coefficients, ax_remote_dsp_coefficients, e1_stream_binding, stop_after: None, settings_label: args.settings_buttons.then(|| "Settings".into()), force_settings_buttons: args.settings_buttons, auto_close_settings: false, cheats: Default::default(), gameplay, force_gameplay_options: args.gameplay_options, characters: Default::default(), clicks: args.clicks, wide: args.wide, texture_pack, mods, course: args.course, bt_passthrough: false } };
     if args.headless {
         let efb = match args
             .efb_hash_interval

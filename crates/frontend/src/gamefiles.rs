@@ -46,15 +46,16 @@ fn read(path: &Path, what: &str, r: &mut Report) -> Option<Vec<u8>> {
 }
 
 /// Returns `true` when every check passed.
-pub fn check(game: &Path, work: &Path) -> bool {
+pub fn check(game: &Path, work: Option<&Path>) -> bool {
     println!("game folder: {}", game.display());
     let mut r = Report::default();
     // The analysed image is USA revision 1's: other versions' code is not
     // compared with it.
     let usa = check_boot(game, &mut r) == Some(Version::E1);
-    check_dol(game, usa.then_some(work), &mut r);
+    let reference = work.filter(|_| usa);
+    check_dol(game, reference, &mut r);
     check_fst(game, &mut r);
-    check_rels(game, usa.then_some(work), &mut r);
+    check_rels(game, reference, &mut r);
     if r.failures == 0 {
         println!("result: OK");
     } else {

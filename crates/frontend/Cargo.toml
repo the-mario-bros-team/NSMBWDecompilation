@@ -16,11 +16,13 @@ guest-cpu = { path = "../guest-cpu" }
 hle-os = { path = "../hle-os" }
 native-hooks = { path = "../native-hooks" }
 game-version = { path = "../game-version" }
+game-files = { path = "../game-files" }
 game-recomp = { path = "../game-recomp" }
 vk-render = { path = "../vk-render" }
 render = { path = "../render" }
 gx = { path = "../gx" }
 hle-ios = { path = "../hle-ios" }
+hw = { path = "../hw" }
 input = { path = "../input" }
 port-update = { path = "../port-update" }
 netplay = { path = "../netplay" }
@@ -29,9 +31,6 @@ egui = "0.36"
 egui-winit = { version = "0.36", default-features = false }
 # The Mods tab's HD texture pack download is a 7z archive (LZMA2 only).
 sevenz-rust2 = { version = "0.25", default-features = false }
-
-[dev-dependencies]
-hw = { path = "../hw" }
 
 [target.'cfg(windows)'.dependencies]
 d3d-render = { path = "../d3d-render" }

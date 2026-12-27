@@ -5,6 +5,8 @@ use render::{Api, Backend, Options, Res};
 
 use crate::settings::RendererChoice;
 
+mod vertex_pull;
+
 /// A renderer of any backend.
 pub type Renderer = Box<dyn Backend>;
 
@@ -71,4 +73,13 @@ pub fn create(choice: RendererChoice, display: RawDisplayHandle, window: RawWind
 /// A renderer without a window (FIFO-log replay).
 pub fn headless(choice: RendererChoice, opts: Options) -> Result<Renderer, String> {
     first(choice, None, opts)
+}
+
+pub fn check_vertex_pull(renderer: &dyn Backend) -> Res<()> {
+    // Probe a separate EFB before sending pulled draws to the live window.
+    let mut probe = make(renderer.api(), None, vertex_pull::options())?;
+    if probe.device_name() != renderer.device_name() {
+        return Err("the probe selected a different adapter".into());
+    }
+    vertex_pull::check(probe.as_mut())
 }

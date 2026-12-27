@@ -1,4 +1,4 @@
-//! CPU-only checks of native layout and animation parsers on extracted assets.
+//! CPU-only checks of native parsers on extracted assets.
 
 use std::fs::File;
 use std::io::Read;
@@ -7,7 +7,11 @@ use std::path::Path;
 use gx::host_rlyt::{PictureAnimation, PictureLayout};
 use gx::u8_archive::{self, Archive};
 
-const MAX_ARCHIVE_BYTES: usize = 64 * 1024 * 1024;
+mod disc;
+
+pub use disc::run;
+
+pub(super) const MAX_ARCHIVE_BYTES: usize = 64 * 1024 * 1024;
 
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct Counts {
@@ -56,7 +60,7 @@ fn check_bytes(name: &[u8], bytes: Vec<u8>) -> Result<Counts, String> {
     Ok(counts)
 }
 
-pub fn check(path: &Path) -> Result<Counts, String> {
+fn read_asset(path: &Path) -> Result<Vec<u8>, String> {
     let mut bytes = Vec::new();
     File::open(path)
         .and_then(|f| {
@@ -67,15 +71,19 @@ pub fn check(path: &Path) -> Result<Counts, String> {
     if bytes.len() > MAX_ARCHIVE_BYTES {
         return Err("asset exceeds the 64 MiB read limit".into());
     }
+    Ok(bytes)
+}
+
+fn check(path: &Path) -> Result<Counts, String> {
     let name = path.file_name().unwrap_or_default().as_encoded_bytes();
-    check_bytes(name, bytes)
+    check_bytes(name, read_asset(path)?)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    fn layout() -> Vec<u8> {
+    pub(super) fn layout() -> Vec<u8> {
         let mut bytes = b"RLYT\xfe\xff\0\x08\0\0\0\x70\0\x10\0\x02lyt1\0\0\0\x14\0\0\0\0".to_vec();
         bytes.extend(640f32.to_be_bytes());
         bytes.extend(480f32.to_be_bytes());
@@ -84,7 +92,7 @@ mod tests {
         bytes
     }
 
-    fn animation() -> Vec<u8> {
+    pub(super) fn animation() -> Vec<u8> {
         let mut bytes = b"RLAN\xfe\xff\0\x08\0\0\0\x68\0\x10\0\x01pai1\0\0\0\x58".to_vec();
         // One pane track with one key at frame zero.
         bytes.extend([0, 1, 0, 0, 0, 0, 0, 1]);
@@ -100,7 +108,7 @@ mod tests {
         bytes
     }
 
-    fn archive(members: &[(&[u8], Vec<u8>)]) -> Vec<u8> {
+    pub(super) fn archive(members: &[(&[u8], Vec<u8>)]) -> Vec<u8> {
         let count = (members.len() + 1) as u32;
         let mut names = vec![0];
         let mut nodes = vec![[0; 12]];

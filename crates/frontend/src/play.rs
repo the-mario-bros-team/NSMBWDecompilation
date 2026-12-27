@@ -45,6 +45,7 @@ pub struct Options {
     pub screenshot: Option<PathBuf>,
     /// Run the game as fast as possible (frames shown as they come).
     pub unpaced: bool,
+    pub gpu_vertex_pull: bool,
     pub settings: Settings,
     /// Tracing, profiling and scripted input for the game thread.
     pub emu: EmuOptions,
@@ -299,6 +300,7 @@ struct App {
     sent_interpolate: Option<bool>,
     /// What `ToEmu::GpuVertices` last said.
     sent_gpu_vertices: Option<bool>,
+    direct3d_vertex_pull: bool,
     /// A `--shot` to take from the next in-between frame.
     pending_shot: Option<PathBuf>,
     remotes: [RemoteStatus; REMOTES],
@@ -561,6 +563,12 @@ fn on(b: bool) -> &'static str {
     }
 }
 
+fn gpu_vertices_allowed() -> bool {
+    // Cross-renderer field probes always need CPU vertices.
+    std::env::var_os("NSMBW_CPU_VERTICES").is_none()
+        && std::env::var_os("NSMBW_PROBE_FIELD").is_none()
+}
+
 impl App {
     /// 60 or 30 fps, or unpaced runs: no interpolation. Nor above 100%
     /// game speed, whose fields come at 90 a second or more.
@@ -624,6 +632,22 @@ impl App {
         let _ = std::fs::create_dir_all("cache");
         let ropts = render::Options { scale, vsync: self.settings.vsync, pipeline_cache: Some(PathBuf::from("cache/pipelines.bin")), efb_copies_to_ram: self.settings.efb_copies_to_ram };
         let renderer = crate::gfx::create(self.settings.renderer, display, handle, ropts)?;
+        self.direct3d_vertex_pull = false;
+        if self.opts.gpu_vertex_pull
+            && renderer.api() != render::Api::Vulkan
+            && gpu_vertices_allowed()
+        {
+            match crate::gfx::check_vertex_pull(renderer.as_ref()) {
+                Ok(()) => {
+                    self.direct3d_vertex_pull = true;
+                    println!("{}: GPU vertex pulling verified", renderer.api().name());
+                }
+                Err(e) => eprintln!(
+                    "{}: GPU vertex pulling unavailable: {e}",
+                    renderer.api().name()
+                ),
+            }
+        }
         self.booted_widescreen = self.settings.widescreen;
         println!(
             "{} device: {} (debug layer: {}); EFB {}x; {} fps; V-Sync {}",
@@ -756,10 +780,10 @@ impl App {
             let _ = emu.to_emu.send(ToEmu::Interpolate(interpolate));
             self.sent_interpolate = Some(interpolate);
         }
-        // The Vulkan renderer transforms vertices on the GPU (set
-        // NSMBW_CPU_VERTICES to compare with the CPU's). The renderer probe
-        // draws fields on other renderers too, which cannot.
-        let gpu_vertices = self.renderer.as_ref().is_some_and(|r| r.api() == render::Api::Vulkan) && std::env::var_os("NSMBW_CPU_VERTICES").is_none() && std::env::var_os("NSMBW_PROBE_FIELD").is_none();
+        let gpu_vertices = gpu_vertices_allowed()
+            && self.renderer.as_ref().is_some_and(|r| {
+                r.api() == render::Api::Vulkan || (self.direct3d_vertex_pull && !interpolate)
+            });
         if self.sent_gpu_vertices != Some(gpu_vertices) {
             let _ = emu.to_emu.send(ToEmu::GpuVertices(gpu_vertices));
             self.sent_gpu_vertices = Some(gpu_vertices);
@@ -1988,6 +2012,7 @@ pub fn run(opts: Options) -> Result<(u64, u64), String> {
         sent_input: None,
         sent_interpolate: None,
         sent_gpu_vertices: None,
+        direct3d_vertex_pull: false,
         pending_shot: None,
         remotes: [RemoteStatus::default(); REMOTES],
         menus: None,
