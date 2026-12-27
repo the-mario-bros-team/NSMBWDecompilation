@@ -2043,8 +2043,8 @@
 //! wave-147 prose claims are corrected from the raw words: `0x80705C60` stores
 //! `1` (not `0xFFFF4001`) at `+0x428` and computes `0` for both `+0x420` and
 //! `+0x434` (the `fsubs` operands are identical in both arms); `0x807B84C0`'s
-//! `base + 300` test is bit 30 of the `subf` result (`rlwinm r0,r0,1,31,31`),
-//! not its sign bit, so it is reachable; and `0x807A7220` clears `r25` only,
+//! `base + 300` test uses the sign bit of the `subf` result
+//! (`rlwinm. r0,r0,1,31,31`). Finally, `0x807A7220` clears `r25` only,
 //! overwriting `r26` (the flag) with the world byte inside the spawn test.
 //! See `docs/COVERAGE_WAVE148_BASES.md`.
 //!

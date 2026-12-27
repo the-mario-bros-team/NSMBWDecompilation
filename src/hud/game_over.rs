@@ -328,8 +328,7 @@ pub unsafe fn game_over_finalize_state_exit_anime_end_wait() {
     abi_call1!(0x800F_BD30, 1);
 }
 
-/// A-type destructor: releases `this` through `0x802B9280` when both
-/// `this` and `count` are non-zero, then returns `this`.
+/// Releases a non-null `this` through `0x802B9280` for a positive signed count.
 ///
 /// # Original
 /// - Ghidra: `FUN_8061aff0` at `0x8061AFF0` (64 bytes)
@@ -338,13 +337,13 @@ pub unsafe fn game_over_finalize_state_exit_anime_end_wait() {
 ///
 /// # Arguments
 /// * `this` - candidate object pointer.
-/// * `count` - release count; the call is skipped when it is `0`.
+/// * `count` - signed release count passed in `r4`.
 ///
 /// # Returns
 /// `this`, unchanged.
 ///
 /// # Side effects
-/// Calls `0x802B9280(this, count)` when `this != 0 && count > 0`.
+/// Calls `0x802B9280(this, count)` when `this != 0 && (count as i32) > 0`.
 ///
 /// # Safety
 /// `this` must be null or a live allocation owned by the `0x802B9280`
@@ -355,7 +354,7 @@ pub unsafe fn game_over_finalize_state_exit_anime_end_wait() {
 /// family: the two `cmpi` guards, the frame save/restore, the single
 /// `bl 0x802B9280` and the `mr r3,r31` return.
 pub unsafe fn free_object_when_flagged_8061aff0(this: usize, count: u32) -> usize {
-    if this != 0 && count > 0 {
+    if this != 0 && (count as i32) > 0 {
         abi_call2!(0x802B_9280, this, count);
     }
     this

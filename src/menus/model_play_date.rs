@@ -222,7 +222,7 @@ pub unsafe fn spawn_model_play_movie_open_effect_80627080(this: usize) {
 /// # Confidence
 /// medium - every offset, both counters, the style ladder, the `{4,1,3,2}`
 /// id table and all six callees are literal. The `style` value the binary
-/// forwards for counters `25..=36` is `r6`, which neither call site sets; this
+/// forwards for counters `25..=36` and above `37` is the volatile `r6`. This
 /// translation uses `0` there (`// unknown:`, unreachable in the shipped
 /// script) exactly as `docs/SPEC_WAVE150_BASES.md:499-505` prescribes.
 pub unsafe fn tick_model_play_date_counter_80626db0(this: usize) {
@@ -236,10 +236,10 @@ pub unsafe fn tick_model_play_date_counter_80626db0(this: usize) {
     }
     model_play_date.set_unk_27a(0);
 
-    let mut bound = crate::platform::GuestLocal::at_frame(8, model_play_date.unk_288().wrapping_add(1));
+    let bound = crate::platform::GuestLocal::at_frame(8, model_play_date.unk_288().wrapping_add(1));
     abi_call3!(
         0x800B_3BE0,
-        (bound.as_mut_ptr() as *mut u32) as usize,
+        bound.as_mut_ptr(),
         model_play_date.unk_250(),
         1
     );
@@ -250,17 +250,18 @@ pub unsafe fn tick_model_play_date_counter_80626db0(this: usize) {
         pane_selected(model_play_date.unk_254() as usize, true);
         pane_selected(model_play_date.unk_258() as usize, false);
 
+        let counter = model_play_date.unk_28c();
         let mut digits = 1u32;
         let mut v = counter.wrapping_add(1) as i32;
         while v >= 10 {
             v /= 10;
             digits += 1;
         }
-        let mut buf = crate::platform::GuestLocal::at_frame_unwritten(0x18, [0u8; 16]);
+        let buf = crate::platform::GuestLocal::at_frame_unwritten(0x18, [0u8; 16]);
         abi_call5!(
             0x800C_DDB0,
             counter.wrapping_add(1),
-            (buf.as_mut_ptr() as *mut [u8; 16]) as usize,
+            buf.as_mut_ptr(),
             16,
             digits,
             0
@@ -272,16 +273,16 @@ pub unsafe fn tick_model_play_date_counter_80626db0(this: usize) {
             MSG_BANK,
             22,
             1,
-            (buf.as_ptr() as *const [u8; 16]) as usize
+            buf.as_ptr()
         );
     } else {
         // Icon arm: hide the text pane, show the icon pane.
         pane_selected(model_play_date.unk_254() as usize, false);
         pane_selected(model_play_date.unk_258() as usize, true);
 
-        // unknown: `r6` (the style) is forwarded unchanged for counters
-        // 25..=36; the call sites never set it, so the script cannot rest
-        // there and `0` is used.
+        let counter = model_play_date.unk_28c();
+        // For 25..=36 and above 37 the REL keeps r6 from the previous call.
+        // The guest call interface exposes only r3, r4 and f1.
         let mut style: u32 = 0;
         if counter.wrapping_sub(21) <= 1 {
             style = 23;
@@ -298,13 +299,12 @@ pub unsafe fn tick_model_play_date_counter_80626db0(this: usize) {
         if counter == 37 {
             style = 26;
         }
-        abi_call6!(
+        abi_call5!(
             0x800C_9A60,
             model_play_date.unk_258(),
             manager,
             MSG_BANK,
             style,
-            0,
             0
         );
     }
@@ -319,43 +319,41 @@ pub unsafe fn tick_model_play_date_counter_80626db0(this: usize) {
     );
 
     // Panel phasing. Phase 0 and 1 return before the coin message.
-    let phase = model_play_date.unk_294();
-    if phase == 0 {
+    if model_play_date.unk_294() == 0 {
         pane_selected(model_play_date.unk_244() as usize, false);
         return;
     }
     pane_selected(model_play_date.unk_244() as usize, true);
-    if phase == 1 {
+    if model_play_date.unk_294() == 1 {
         pane_selected(model_play_date.unk_260() as usize, true);
         return;
     }
     pane_selected(model_play_date.unk_260() as usize, false);
-    if phase == 3 {
+    if model_play_date.unk_294() == 3 {
         pane_selected(model_play_date.unk_264() as usize, false);
         pane_selected(model_play_date.unk_270() as usize, false);
     } else {
-        let a = model_play_date.unk_264() as usize;
-        let a_fields = UirModelPlayDateA::at(a);
-        pane_selected(a, true);
-        a_fields.set_unk_b8(0xFF);
-        let b = model_play_date.unk_270() as usize;
-        let child_view = ModelPlayDateChild::at(b);
-        pane_selected(b, true);
-        let one = platform::read_f32(crate::platform::rel(0x807C_6FC8)); // 1.0
-        child_view.set_unk_44(one);
-        child_view.set_unk_48(one);
-        child_view.set_unk_b8(0xFF);
+        let one = platform::read_f32(platform::rel(0x807C_6FC8));
+        let scale = platform::GuestLocal::at_frame(0x10, [one; 2]);
+        let _ = scale.as_ptr();
+        pane_selected(model_play_date.unk_264() as usize, true);
+        UirModelPlayDateA::at(model_play_date.unk_264() as usize).set_unk_b8(0xFF);
+        pane_selected(model_play_date.unk_270() as usize, true);
+        let child = ModelPlayDateChild::at(model_play_date.unk_270() as usize);
+        child.set_unk_44(one);
+        child.set_unk_48(one);
+        ModelPlayDateChild::at(model_play_date.unk_270() as usize).set_unk_b8(0xFF);
     }
 
     // Coin message: ids {4, 1, 3, 2} at 0x807C6FB8.
-    let id = platform::read_u32(crate::platform::rel(0x807C_6FB8) + model_play_date.unk_298() as usize * 4);
-    abi_call6!(
+    let offset = model_play_date.unk_298().wrapping_mul(4);
+    let id = platform::read_u32(platform::rel(0x807C_6FB8u32).wrapping_add(offset) as usize);
+    abi_call5!(
         0x800C_9A60,
         model_play_date.unk_248(),
         manager,
         MSG_BANK,
         id,
-        0,
         0
     );
 }

@@ -74,10 +74,12 @@ pub unsafe fn da_kokoopa_search_fire_initialize_state_move(actor: usize) {
     let player = abi_call1!(0x8016_2590, actor) as usize;
 
     abi_call1!(0x8008_C330, actor + DActor::OFFSET_CC);
-    DBaseActor::at(actor as usize).set_forward_speed(call_f32_1(crate::platform::rel(0x80C3_DFA0), player as u32));
+    DBaseActor::at(actor as usize)
+        .set_forward_speed(call_f32_1(crate::platform::rel(0x80C3_DFA0), player as u32));
     DaKokoopaSearchFire::at(actor as usize).set_unk_470(0x10);
 
-    DaKokoopaSearchFire::at(actor as usize).set_player_no(platform::in_frame(crate::platform::rel(0x806B_9740u32), || pick_random_player_slot_806b9740(actor)));
+    DaKokoopaSearchFire::at(actor as usize)
+        .set_player_no(abi_call1!(platform::rel(0x806B_9740), actor));
 
     // unknown: 0x806B9800 is GQR-rejected; it returns a `s16` angle in r3.
     let angle = abi_call1!(crate::platform::rel(0x806B_9800), actor) as u16 as i16;
@@ -93,18 +95,17 @@ pub unsafe fn da_kokoopa_search_fire_initialize_state_move(actor: usize) {
         DaKokoopaSearchFire::at(actor as usize).set_unk_47e(0x5000);
     }
 
-    DaKokoopaSearchFire::at(actor as usize).set_unk_480(abi_call1!(crate::platform::rel(0x80C3_DFD0), player as u32));
+    DaKokoopaSearchFire::at(actor as usize)
+        .set_unk_480(abi_call1!(crate::platform::rel(0x80C3_DFD0), player as u32));
 
-    let mut sample = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 2]);
+    let sample = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 2]);
     let sound = platform::read_u32(0x8042_9D60);
-    abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
-    abi_call4!(
-        0x8019_8C30,
-        sound,
-        0x51D,
+    abi_call2!(
+        0x8006_A4B0,
         sample.as_mut_ptr() as u32,
-        0
+        actor + DBaseActor::OFFSET_POS
     );
+    abi_call4!(0x8019_8C30, sound, 0x51D, sample.as_mut_ptr() as u32, 0);
 }
 
 /// Queues sound `0x57F` at the actor position.

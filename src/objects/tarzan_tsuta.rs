@@ -110,12 +110,13 @@ pub unsafe fn rebuild_tsuta_records_807401c0(actor: usize) {
     abi_call1!(crate::platform::rel(0x8073_FCC0), actor);
     abi_call1!(crate::platform::rel(0x8073_FCE0), actor);
     abi_call1!(crate::platform::rel(0x8073_FDD0), actor);
-    let count = collect_active_tsuta_records_80740250(actor, actor + 0x680);
+    let records = actor + 0x680;
+    let count = abi_call2!(platform::rel(0x8074_0250), actor, records);
     DaTarzanTsuta::at(actor).set_unk_7ed(count as u8);
-    sort_tsuta_records_80740290(actor + 0x680, count);
-    smooth_tsuta_halfwords_807402f0(actor + 0x680, count);
-    crate::platform::in_frame(crate::platform::rel(0x8073_FF60u32), || step_tsuta_swing_records_8073ff60(actor));
-    fill_tsuta_slots_80740160(actor);
+    abi_call2!(platform::rel(0x8074_0290), records, count);
+    abi_call2!(platform::rel(0x8074_02F0), records, count);
+    abi_call1!(platform::rel(0x8073_FF60), actor);
+    abi_call1!(platform::rel(0x8074_0160), actor);
 }
 
 /// Collects the active `+0x480` records into a pointer array.

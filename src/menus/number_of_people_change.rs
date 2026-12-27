@@ -662,50 +662,29 @@ pub unsafe fn number_of_people_change_calc_bases_for_player_count(screen: usize)
 /// seat (clamped to `3`).
 ///
 /// # Safety
-/// The seat words must stay in `0..3` (the C indexes a four-byte stack array);
-/// this translation guards that index instead of corrupting the stack.
+/// Seat indices must be in `0..4`. The original indexes the guest frame directly.
 ///
 /// # Confidence
-/// medium - the selection tree is literal; the `taken` array and the global
-/// seat array roles are `// inferred:` from the stores.
+/// medium - the four ordered tests pick the first unused seat. The bitmap
+/// and seat array roles are inferred from the stores.
 pub unsafe fn number_of_people_change_setup_player_types(screen: usize) {
-    let mut taken = [0u8; 4];
+    let taken = platform::GuestLocal::at_frame(8, [0u8; 4]);
+    let base = taken.as_mut_ptr() as u32;
     for slot in 0..4 {
         if NumberOfPeopleChangeRow4::at(screen + slot * 4).unk_690() == 3 {
             let seat = NumberOfPeopleChangeRow4::at(screen + slot * 4).unk_6e0();
             platform::write_u32(0x8035_4E60 + slot * 4, seat);
-            if (seat as usize) < 4 {
-                taken[seat as usize] = 1;
-            }
+            platform::write_u8(base.wrapping_add(seat) as usize, 1);
         }
     }
     for slot in 0..4 {
         if NumberOfPeopleChangeRow4::at(screen + slot * 4).unk_690() != 3 {
-            let mut free = 0u32;
-            if taken[0] == 0 {
-                taken[0] = 1;
-            } else {
-                free = 1;
-                if taken[1] == 0 {
-                    taken[1] = 1;
-                } else {
-                    free = 2;
-                    if taken[2] == 0 {
-                        taken[2] = 1;
-                    } else {
-                        free = 3;
-                        if taken[3] == 0 {
-                            taken[3] = 1;
-                        } else {
-                            free = 4;
-                        }
-                    }
-                }
+            let free =
+                (0..4).find(|&seat| platform::read_u8(base.wrapping_add(seat) as usize) == 0);
+            if let Some(seat) = free {
+                platform::write_u8(base.wrapping_add(seat) as usize, 1);
             }
-            if free > 3 {
-                free = 3;
-            }
-            platform::write_u32(0x8035_4E60 + slot * 4, free);
+            platform::write_u32(0x8035_4E60 + slot * 4, free.unwrap_or(3));
         }
     }
 }

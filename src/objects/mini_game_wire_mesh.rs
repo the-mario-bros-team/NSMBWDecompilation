@@ -961,12 +961,20 @@ pub unsafe fn position_wire_slot_806fb610(this: usize, angle: i16, index: i32) {
 /// zero-handle early exit are all read from the raw words; the callee is
 /// already translated.
 pub unsafe fn reaim_child_slots_806fb740(this: usize, angle: i16) {
+    reaim_child_slots_806fb740_with_r4(this, angle as u32);
+}
+
+/// The REL forwards all of r4 before the child extracts the angle.
+///
+/// # Safety
+/// The same handle table and live children are required as in the signed-angle entry.
+pub unsafe fn reaim_child_slots_806fb740_with_r4(this: usize, angle: u32) {
     let mut index = 0u32;
     while index < 0x11 {
         if crate::game::layouts::DaMiniGameWireMesh::at(this).arr_6e8(index as usize) == 0 {
             return;
         }
-        crate::platform::in_frame(crate::platform::rel(0x806F_B610u32), || position_wire_slot_806fb610(this, angle, index as i32));
+        abi_call3!(platform::rel(0x806F_B610), this, angle, index);
         index += 1;
     }
 }
