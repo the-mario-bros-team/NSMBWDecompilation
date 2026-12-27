@@ -25,7 +25,7 @@ use std::{
 };
 
 const MAGIC: &[u8; 4] = b"NRTS";
-const VERSION: u16 = 6;
+const VERSION: u16 = 7;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SnapshotError {
@@ -55,8 +55,17 @@ impl std::error::Error for SnapshotError {}
 impl GameSession {
     pub fn snapshot(&self) -> Vec<u8> {
         let mut output = MAGIC.to_vec();
-        let version = if self.authored_actors.has_advanced_rules() {
+        let version = if !self.area_links.is_empty()
+            || !self.area_checkpoints.is_empty()
+            || !self.audio.origins.is_empty()
+            || self
+                .stage
+                .as_ref()
+                .is_some_and(|stage| !stage.parked.is_empty())
+        {
             VERSION
+        } else if self.authored_actors.has_advanced_rules() {
+            6
         } else if self.course_events.enabled() || self.collision_grid().extended_tiles() {
             5
         } else if self.authored_actors.extended() {
@@ -80,6 +89,14 @@ impl GameSession {
         }
         if version >= 6 {
             self.authored_actors.advanced.write(&mut output);
+        }
+        if version >= 7 {
+            self.area_links.write(&mut output);
+            self.area_checkpoints.write(&mut output);
+            self.audio.origins.write(&mut output);
+            if let Some(stage) = &self.stage {
+                stage.parked.write(&mut output);
+            }
         }
         output
     }
@@ -116,6 +133,14 @@ impl GameSession {
             return Err(SnapshotError::InvalidState(
                 "advanced actor rules require version 6",
             ));
+        }
+        if version >= 7 {
+            session.area_links = State::read(&mut input)?;
+            session.area_checkpoints = State::read(&mut input)?;
+            session.audio.origins = State::read(&mut input)?;
+            if let Some(stage) = &mut session.stage {
+                stage.parked = State::read(&mut input)?;
+            }
         }
         if !input.0.is_empty() {
             return Err(SnapshotError::TrailingBytes);
@@ -454,6 +479,7 @@ state_enum!(crate::authored_actors::ActorBehavior {
     13 => KickableProp, 14 => FallingMass, 15 => OrbitPlatform, 16 => SwingPlatform,
     17 => BalancePlatform, 18 => Medal(slot), 19 => ScoringExit
 });
+state_enum!(crate::pipes::TransitionKind { 0 => Pipe, 1 => Door });
 state_enum!(crate::items::ProjectileKind { 0 => Fireball, 1 => Iceball });
 state_fields!(CampaignCourse {
     id,

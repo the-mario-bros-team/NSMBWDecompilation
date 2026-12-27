@@ -193,8 +193,8 @@ fn pause_draws_all_options_with_one_focus() {
     for label in ["Resume", "World map", "Options", "Title"] {
         assert!(has(&frame, label));
     }
-    assert_eq!(frame.quads.len(), 1);
-    assert_eq!(frame.quads[0].pane, "pause-choice-1-focus");
+    let panes: Vec<_> = frame.quads.iter().map(|quad| quad.pane.as_str()).collect();
+    assert_eq!(panes, ["pause-panel", "pause-choice-1-focus"]);
 }
 
 #[test]

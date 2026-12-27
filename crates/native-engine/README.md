@@ -67,6 +67,14 @@ Use `CourseArchive::register_with_tile_behaviors` to override the collision laye
 
 A conduit route starts in a location with a pipe tile and ends at the center of one destination rectangle. A fresh interact press uses the route if its optional channel is set. Switches are evaluated before routes. Save-state snapshots keep the live channel mask and entry-switch occupancy, and starting a course initializes them again from the authored configuration.
 
+### Authored area links and four-player play
+
+Use `NativeEngine::register_area_links` for a course whose parsed stage file contains several areas. Each `AreaLink` supplies its source area, a rectangle in world coordinates, pipe or door kind, and an existing destination entrance in the same course file. A fresh interact press in that rectangle moves the party together. Area visits preserve actor and checkpoint state. The timer, power-ups, stock, medals, and teammate bubble state travel with the party.
+
+Walking teammates can bounce off each other in story co-op. The course commits one save when the party clears. Stage and pause HUD cards show each seat's status, coins, lives, and score. The world map shows medal slots and clear status for the selected course.
+
+`ramp_audio_bus_q15` can ramp music and effects levels independently. Player movement and actor cues retain their emitting world X coordinate, so a shared stereo mix can pan each teammate's effects independently. The adaptive music keeps its tempo change on the low timer and uses the underwater filter when at least half the active listeners are submerged.
+
 ## Party replay and nine-world progression
 
 `--course-arc PATH --ticks N` runs a caller-authored U8 course through the same archive adapter as `--course-archive`. Supply collision tilesets with `--tileset SLOT PATH` when the selected layer references them. Use `--goal X,Y,W,H` to test a finish region. Omitting it runs the simulation without a reachable exit.

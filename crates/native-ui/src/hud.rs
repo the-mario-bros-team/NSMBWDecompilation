@@ -1,4 +1,4 @@
-use crate::layout_tree::{Color, Point, Rect, UiFrame, UiText};
+use crate::layout_tree::{Color, Point, Rect, UiFrame, UiQuad, UiText};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum StockItem {
@@ -41,6 +41,28 @@ pub struct PlayerHud {
     pub score: u32,
     pub coins: u16,
     pub lives: u8,
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum PartyStatus {
+    #[default]
+    Active,
+    Rescue,
+    Carried,
+    Finished,
+    Out,
+}
+
+impl PartyStatus {
+    fn label(self) -> &'static str {
+        match self {
+            Self::Active => "ACTIVE",
+            Self::Rescue => "BUBBLE",
+            Self::Carried => "CARRIED",
+            Self::Finished => "FINISHED",
+            Self::Out => "OUT",
+        }
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -156,6 +178,85 @@ impl HudRenderer {
                 Point { x: 450.0, y },
                 white,
             );
+        }
+        frame
+    }
+
+    pub fn party_badges(players: &[PlayerHud], statuses: [PartyStatus; 4]) -> UiFrame {
+        let mut frame = UiFrame::default();
+        let accents = [
+            [132, 219, 255, 255],
+            [255, 185, 128, 255],
+            [184, 240, 158, 255],
+            [225, 186, 255, 255],
+        ];
+        for (seat, (status, accent)) in statuses.into_iter().zip(accents).enumerate() {
+            let Some(player) = players
+                .iter()
+                .find(|player| usize::from(player.player) == seat)
+            else {
+                continue;
+            };
+            let x = 10.0 + seat as f32 * 157.0;
+            let y = 420.0;
+            let pane = format!("party-{seat}");
+            frame.quads.push(UiQuad {
+                pane: format!("{pane}-card"),
+                points: [
+                    Point { x, y },
+                    Point { x: x + 149.0, y },
+                    Point { x, y: y + 50.0 },
+                    Point {
+                        x: x + 149.0,
+                        y: y + 50.0,
+                    },
+                ],
+                colors: [[18, 29, 41, 232]; 4],
+                material: None,
+                alpha: 255,
+                clip: None,
+            });
+            for (index, (suffix, value, color)) in [
+                (
+                    "status",
+                    format!("P{} {}", seat + 1, status.label()),
+                    accent,
+                ),
+                (
+                    "coins-lives",
+                    format!("COIN {:02}   LIFE {:02}", player.coins, player.lives),
+                    [240, 243, 248, 255],
+                ),
+                (
+                    "points",
+                    format!("SCORE {:08}", player.score),
+                    [240, 243, 248, 255],
+                ),
+            ]
+            .into_iter()
+            .enumerate()
+            {
+                let name = if suffix == "points" {
+                    format!("player-{seat}-score")
+                } else {
+                    format!("{pane}-{suffix}")
+                };
+                add_text(
+                    &mut frame,
+                    &name,
+                    value,
+                    Point {
+                        x: x + 6.0,
+                        y: y + 4.0 + index as f32 * 14.0,
+                    },
+                    color,
+                );
+                let text = frame.texts.last_mut().unwrap();
+                text.bounds.width = 137.0;
+                text.bounds.height = 13.0;
+                text.font_size = [12.0; 2];
+                text.alignment = 0;
+            }
         }
         frame
     }
@@ -364,6 +465,20 @@ impl HudRenderer {
         frame
     }
 
+    pub fn map_course_status(star_mask: u8, cleared: bool) -> UiFrame {
+        let mut frame = Self::course_progress(star_mask);
+        if cleared {
+            add_text(
+                &mut frame,
+                "map-clear-status",
+                "CLEARED".into(),
+                Point { x: 104.0, y: 129.0 },
+                [184, 240, 158, 255],
+            );
+        }
+        frame
+    }
+
     pub fn world_map(state: &HudState) -> UiFrame {
         let mut frame = UiFrame::default();
         add_text(
@@ -531,5 +646,176 @@ mod tests {
             ..HudState::default()
         });
         assert_ne!(a.stable_hash(), b.stable_hash());
+    }
+}
+
+#[cfg(test)]
+mod party_overlay_tests {
+    use super::*;
+
+    fn player(seat: u8) -> PlayerHud {
+        PlayerHud {
+            player: seat,
+            score: 1000 + u32::from(seat),
+            coins: u16::from(seat) * 10 + 1,
+            lives: seat + 2,
+        }
+    }
+
+    fn four() -> [PlayerHud; 4] {
+        std::array::from_fn(|seat| player(seat as u8))
+    }
+
+    fn badges(players: &[PlayerHud]) -> UiFrame {
+        HudRenderer::party_badges(players, [PartyStatus::Active; 4])
+    }
+
+    fn status(frame: &UiFrame, seat: u8) -> &str {
+        frame
+            .texts
+            .iter()
+            .find(|text| text.pane == format!("party-{seat}-status"))
+            .unwrap()
+            .text
+            .as_str()
+    }
+
+    #[test]
+    fn empty_party_needs_no_hud_cards() {
+        assert_eq!(badges(&[]), UiFrame::default());
+    }
+
+    #[test]
+    fn all_four_seats_receive_distinct_cards_and_scores() {
+        let frame = badges(&four());
+        assert_eq!(frame.quads.len(), 4);
+        assert_eq!(frame.texts.len(), 12);
+        for seat in 0..4 {
+            assert!(frame
+                .texts
+                .iter()
+                .any(|t| t.pane == format!("player-{seat}-score")));
+        }
+    }
+
+    #[test]
+    fn caller_order_does_not_change_the_party_frame_digest() {
+        let mut players = four();
+        let digest = badges(&players).stable_hash();
+        players.rotate_left(1);
+        assert_eq!(badges(&players).stable_hash(), digest);
+    }
+
+    #[test]
+    fn sparse_seats_preserve_their_card_positions() {
+        assert_eq!(badges(&[player(3)]).quads[0], badges(&four()).quads[3]);
+    }
+
+    #[test]
+    fn unsupported_seat_does_not_expand_the_overlay() {
+        assert_eq!(badges(&[player(4)]), UiFrame::default());
+    }
+
+    #[test]
+    fn parties_have_one_card_per_seat_when_the_source_repeats_a_seat() {
+        assert_eq!(badges(&[player(1), player(1)]), badges(&[player(1)]));
+    }
+
+    #[test]
+    fn party_cards_remain_inside_the_native_layout() {
+        for quad in badges(&four()).quads {
+            assert!(quad
+                .points
+                .iter()
+                .all(|p| (0.0..=640.0).contains(&p.x) && (0.0..=480.0).contains(&p.y)));
+        }
+    }
+
+    #[test]
+    fn adjacent_cards_have_a_gap() {
+        assert!(badges(&four())
+            .quads
+            .windows(2)
+            .all(|pair| pair[0].points[1].x < pair[1].points[0].x));
+    }
+
+    #[test]
+    fn badge_coins_lives_and_score_are_per_player() {
+        let frame = badges(&four());
+        let find = |pane| {
+            frame
+                .texts
+                .iter()
+                .find(|t| t.pane == pane)
+                .unwrap()
+                .text
+                .as_str()
+        };
+        assert_eq!(find("party-2-coins-lives"), "COIN 21   LIFE 04");
+        assert_eq!(find("player-2-score"), "SCORE 00001002");
+    }
+
+    #[test]
+    fn card_stats_affect_the_digest() {
+        let mut players = four();
+        let before = badges(&players).stable_hash();
+        players[1].coins += 1;
+        assert_ne!(badges(&players).stable_hash(), before);
+    }
+
+    #[test]
+    fn bubble_carried_out_and_finished_are_visible_per_seat() {
+        let frame = HudRenderer::party_badges(
+            &four(),
+            [
+                PartyStatus::Rescue,
+                PartyStatus::Carried,
+                PartyStatus::Out,
+                PartyStatus::Finished,
+            ],
+        );
+        assert_eq!(status(&frame, 0), "P1 BUBBLE");
+        assert_eq!(status(&frame, 1), "P2 CARRIED");
+        assert_eq!(status(&frame, 2), "P3 OUT");
+        assert_eq!(status(&frame, 3), "P4 FINISHED");
+    }
+
+    #[test]
+    fn changing_only_one_party_status_changes_its_own_label_and_frame_digest() {
+        let original = badges(&four());
+        let changed = HudRenderer::party_badges(
+            &four(),
+            [
+                PartyStatus::Active,
+                PartyStatus::Active,
+                PartyStatus::Rescue,
+                PartyStatus::Active,
+            ],
+        );
+        assert_eq!(status(&changed, 1), status(&original, 1));
+        assert_eq!(status(&changed, 2), "P3 BUBBLE");
+        assert_ne!(original.stable_hash(), changed.stable_hash());
+    }
+
+    #[test]
+    fn world_map_course_status_preserves_each_medal_slot() {
+        let frame = HudRenderer::map_course_status(0b101, false);
+        assert_eq!(
+            frame
+                .texts
+                .iter()
+                .map(|entry| entry.text.as_str())
+                .collect::<Vec<_>>(),
+            ["★", "☆", "★"]
+        );
+    }
+
+    #[test]
+    fn world_map_clear_indicator_is_saved_independently_of_medals() {
+        let clear = HudRenderer::map_course_status(0, true);
+        let pending = HudRenderer::map_course_status(0, false);
+        assert_eq!(clear.texts.last().unwrap().text, "CLEARED");
+        assert_eq!(&clear.texts[..3], &pending.texts);
+        assert_ne!(clear.stable_hash(), pending.stable_hash());
     }
 }

@@ -80,6 +80,13 @@ impl AdvancedActors {
             })
     }
 
+    pub(super) fn leave_area(&mut self) {
+        self.shots.fill(None);
+        for prop in self.props.values_mut() {
+            prop.carrier = None;
+        }
+    }
+
     pub(super) fn advance(
         &mut self,
         registry: &mut ActorRegistry,
@@ -87,12 +94,18 @@ impl AdvancedActors {
         grid: &CollisionGrid,
         contacts: &mut Contacts<'_>,
     ) -> bool {
-        self.origins.retain(|id, _| registry.get(*id).is_some());
+        let parked = |id| contacts.parked.values().any(|area| area.contains(id));
+        let present = |id| registry.get(id).is_some() || parked(id);
+        self.origins.retain(|id, _| present(*id));
         self.frozen.retain(|id, timer| {
-            *timer = timer.saturating_sub(1);
-            *timer != 0 && registry.get(*id).is_some()
+            if registry.get(*id).is_some() {
+                *timer = timer.saturating_sub(1);
+                *timer != 0
+            } else {
+                parked(*id)
+            }
         });
-        self.props.retain(|id, _| registry.get(*id).is_some());
+        self.props.retain(|id, _| present(*id));
         let mut deleted = false;
         for (seat, player) in contacts.players.iter().enumerate() {
             self.shield[seat] = self.shield[seat].saturating_sub(1);

@@ -1,4 +1,5 @@
 //! Deterministic gameplay sound and music event queue.
+use std::collections::BTreeMap;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum AudioCue {
@@ -16,11 +17,13 @@ pub enum AudioCue {
 pub struct AudioCueQueue {
     next_sequence: u64,
     events: Vec<(u64, AudioCue)>,
+    pub(crate) origins: BTreeMap<u64, i32>,
 }
 
 crate::snapshot::state_fields!(AudioCueQueue {
     next_sequence,
-    events
+    events;
+    default origins
 });
 
 impl AudioCueQueue {
@@ -33,8 +36,28 @@ impl AudioCueQueue {
     pub fn events(&self) -> &[(u64, AudioCue)] {
         &self.events
     }
+    pub(crate) fn tag_since(&mut self, start: usize, world_x: f32) {
+        if let Some(events) = self.events.get(start..) {
+            for &(sequence, _) in events {
+                self.origins
+                    .entry(sequence)
+                    .or_insert(world_x.round() as i32);
+            }
+        }
+    }
+
     pub fn drain(&mut self) -> impl Iterator<Item = (u64, AudioCue)> + '_ {
+        self.origins.clear();
         self.events.drain(..)
+    }
+
+    pub fn drain_with_origins(
+        &mut self,
+    ) -> impl Iterator<Item = (u64, AudioCue, Option<i32>)> + '_ {
+        let origins = std::mem::take(&mut self.origins);
+        self.events
+            .drain(..)
+            .map(move |(sequence, cue)| (sequence, cue, origins.get(&sequence).copied()))
     }
 }
 

@@ -12,7 +12,7 @@ pub use frame::{EngineFrame, FrameDigests};
 
 use game_files::{brlyt::Layout, course::StageFile};
 use native_audio::{
-    BrstmStreamPlayer, MixRate, MusicState, NativeAudioMixer, PcmVoice, SpatialSource,
+    AudioBus, BrstmStreamPlayer, MixRate, MusicState, NativeAudioMixer, PcmVoice, SpatialSource,
 };
 use native_runtime::{
     authored_actors::ActorRules,
@@ -20,6 +20,7 @@ use native_runtime::{
     course_play::CourseFeatures,
     encounter::{ArenaEncounter, ArenaPhase},
     inventory::{StockItem, StockUse},
+    stage::{validate_area_links, AreaLink},
     Aabb, AudioCue, Campaign, CollisionGrid, CourseId, CourseRole, CourseUnlockGraph, Environment,
     GameSession, HudState, Input, Multiplayer, MultiplayerMode, ProfileId, RenderFrame,
     SessionPhase, SnapshotError, Spotlight, StageRuntime, Vec3,
@@ -118,6 +119,7 @@ struct EngineState {
     arenas: BTreeMap<CourseId, ArenaSpec>,
     course_features: BTreeMap<CourseId, CourseFeatures>,
     course_events: BTreeMap<CourseId, CourseEvents>,
+    area_links: BTreeMap<CourseId, Vec<AreaLink>>,
     actor_rules: BTreeMap<CourseId, ActorRules>,
     arena: Option<arena::ActiveArena>,
     gift_houses: BTreeMap<CourseId, StockItem>,
@@ -186,6 +188,7 @@ impl NativeEngine {
                 arenas: BTreeMap::new(),
                 course_features: BTreeMap::new(),
                 course_events: BTreeMap::new(),
+                area_links: BTreeMap::new(),
                 actor_rules: BTreeMap::new(),
                 arena: None,
                 gift_houses: BTreeMap::new(),
@@ -274,6 +277,22 @@ impl NativeEngine {
         }
         events.validate().map_err(EngineError::Stage)?;
         self.state.course_events.insert(id, events);
+        Ok(())
+    }
+
+    /// Connect entrances in one caller-authored stage file.
+    pub fn register_area_links(
+        &mut self,
+        id: CourseId,
+        links: Vec<AreaLink>,
+    ) -> Result<(), EngineError> {
+        let course = self
+            .state
+            .courses
+            .get(&id)
+            .ok_or(EngineError::UnknownCourse(id))?;
+        validate_area_links(&course.spec.stage, &links).map_err(EngineError::Stage)?;
+        self.state.area_links.insert(id, links);
         Ok(())
     }
 
@@ -426,6 +445,10 @@ impl NativeEngine {
         self.state.priority_music = enabled;
     }
 
+    pub fn ramp_audio_bus_q15(&mut self, bus: AudioBus, target: u16, frames: u32) {
+        self.state.mixer.ramp_bus_q15(bus, target, frames);
+    }
+
     pub fn music_state(&self) -> MusicState {
         self.state.mixer.music_state()
     }
@@ -542,7 +565,7 @@ impl NativeEngine {
             committed_save = self.gameplay(inputs)?;
         }
         self.state.tick = self.state.tick.wrapping_add(1);
-        let cues: Vec<_> = self.session.audio.drain().collect();
+        let mut cues = Vec::new();
         if let Some(world) = &self.state.world {
             self.state
                 .mixer
@@ -554,11 +577,12 @@ impl NativeEngine {
             .as_ref()
             .and_then(|_| self.session.players.first())
             .map(|player| player.position.x.round() as i32);
-        for (_, cue) in &cues {
-            if let Some(entry) = self.state.cues.iter().find(|entry| entry.cue == *cue) {
+        for (sequence, cue, origin) in self.session.audio.drain_with_origins() {
+            cues.push((sequence, cue));
+            if let Some(entry) = self.state.cues.iter().find(|entry| entry.cue == cue) {
                 let mut voice = entry.voice.clone();
                 voice.set_pitch_q16(1 << 16, self.state.mixer.rate());
-                if let Some((x, range)) = source_x.zip(entry.range) {
+                if let Some((x, range)) = origin.or(source_x).zip(entry.range) {
                     self.state
                         .mixer
                         .play_spatial(voice, SpatialSource { x, range });
@@ -784,6 +808,11 @@ impl NativeEngine {
                     .configure_actor_rules(rules.clone())
                     .map_err(EngineError::Stage)?;
             }
+            if let Some(links) = self.state.area_links.get(&id) {
+                self.session
+                    .configure_area_links(links.clone())
+                    .map_err(EngineError::Stage)?;
+            }
             if let Some(events) = self.state.course_events.get(&id) {
                 self.session
                     .configure_course_events(events.clone())
@@ -964,6 +993,7 @@ impl NativeEngine {
                     finish_match = true;
                 } else {
                     let before = self.session.star_road_mask();
+                    self.session.capture_party_goal();
                     self.session
                         .clear_course(secret, self.state.star_mask, self.session.hud.score)
                         .map_err(EngineError::Stage)?;

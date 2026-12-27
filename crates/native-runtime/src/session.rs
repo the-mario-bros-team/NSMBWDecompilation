@@ -6,19 +6,20 @@ use crate::{
     bosses::Boss,
     campaign::Campaign,
     course_events::{CourseEvents, EventState},
-    course_play::{within, AssistStatus, CourseFeatures, CoursePlay},
+    course_play::{within, AssistStatus, CheckpointSpec, CourseFeatures, CoursePlay},
     hud_state::HudState,
     inventory::{StockItem, StockUse},
     multiplayer::{Multiplayer, MultiplayerMode},
     player::{Input, Motion, Player, PowerUp},
     render_list::{HudOverlay, RenderFrame, Viewport},
     save_session::{SaveSession, SlotKind},
-    stage::StageRuntime,
+    stage::{AreaLink, StageRuntime},
     tile_collision::{CollisionGrid, TileKind},
     water_ice::{Environment, Hazard, Spotlight},
     world::{CourseId, CourseUnlockGraph, ProgressEvent, ToadHouseVisit},
     yoshi::Yoshi,
 };
+use std::collections::BTreeMap;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SessionPhase {
     Title,
@@ -41,7 +42,7 @@ pub struct GameSession {
     graph: CourseUnlockGraph,
     slot: usize,
     phase: SessionPhase,
-    stage: Option<StageRuntime>,
+    pub(crate) stage: Option<StageRuntime>,
     course: Option<CourseId>,
     pub players: Vec<Player>,
     pub multiplayer: Option<Multiplayer>,
@@ -59,6 +60,8 @@ pub struct GameSession {
     pub(crate) course_play: CoursePlay,
     pub(crate) authored_actors: AuthoredActors,
     pub(crate) course_events: EventState,
+    pub(crate) area_links: Vec<AreaLink>,
+    pub(crate) area_checkpoints: BTreeMap<u8, (Option<CheckpointSpec>, bool)>,
 }
 crate::snapshot::state_fields!(GameSession {
     save,
@@ -80,12 +83,20 @@ crate::snapshot::state_fields!(GameSession {
     campaign,
     environment,
     environment_start;
-    default course_play, authored_actors, course_events
+    default course_play, authored_actors, course_events, area_links, area_checkpoints
 });
 
 impl GameSession {
     pub(crate) fn validate_snapshot(&self) -> Result<(), crate::snapshot::SnapshotError> {
         use crate::snapshot::SnapshotError::InvalidState;
+        if !self.area_links.is_empty()
+            && self
+                .stage
+                .as_ref()
+                .is_none_or(|stage| stage.validate_links(&self.area_links).is_err())
+        {
+            return Err(InvalidState("invalid stage area links"));
+        }
         if !self.course_events.valid() {
             return Err(InvalidState("invalid course event state"));
         }
@@ -141,6 +152,8 @@ impl GameSession {
             course_play: CoursePlay::default(),
             authored_actors: AuthoredActors::default(),
             course_events: EventState::default(),
+            area_links: Vec::new(),
+            area_checkpoints: BTreeMap::new(),
             zone_min: Vec3 {
                 x: -1000.,
                 y: -500.,
@@ -212,6 +225,8 @@ impl GameSession {
         self.course_play = CoursePlay::default();
         self.authored_actors = AuthoredActors::default();
         self.course_events = EventState::default();
+        self.area_links.clear();
+        self.area_checkpoints.clear();
         self.phase = phase;
     }
     pub fn set_collision_grid(&mut self, grid: CollisionGrid) {
@@ -430,6 +445,8 @@ impl GameSession {
         self.course_play = CoursePlay::default();
         self.authored_actors = AuthoredActors::default();
         self.course_events = EventState::default();
+        self.area_links.clear();
+        self.area_checkpoints.clear();
         self.set_environment(Environment::default());
         Ok(())
     }
@@ -467,6 +484,119 @@ impl GameSession {
         events.validate()?;
         self.course_events = EventState::new(events);
         Ok(())
+    }
+
+    pub fn configure_area_links(&mut self, links: Vec<AreaLink>) -> Result<(), &'static str> {
+        if self.phase != SessionPhase::Stage
+            || self
+                .multiplayer
+                .as_ref()
+                .is_some_and(Multiplayer::is_competitive)
+        {
+            return Err("area links require active story play");
+        }
+        self.stage
+            .as_ref()
+            .ok_or("stage runtime missing")?
+            .validate_links(&links)?;
+        self.area_links = links;
+        Ok(())
+    }
+
+    fn follow_party_link(
+        &mut self,
+        active: [bool; 4],
+        interact: [bool; 4],
+    ) -> Result<bool, &'static str> {
+        if self.area_links.is_empty() || self.players.iter().any(|player| player.goal_capture) {
+            return Ok(false);
+        }
+        let stage = self.stage.as_mut().ok_or("stage runtime missing")?;
+        let current = stage.current_area();
+        let link = self.area_links.iter().find(|link| {
+            link.source_area == current
+                && self.players.iter().enumerate().any(|(seat, player)| {
+                    active[seat]
+                        && interact[seat]
+                        && link
+                            .trigger
+                            .intersects(Aabb::around(player.position, Vec3::ZERO))
+                })
+        });
+        let Some(&link) = link else { return Ok(false) };
+        let spawn = stage.follow_link(link)?;
+        if current != stage.current_area() {
+            self.area_checkpoints.insert(
+                current,
+                (
+                    self.course_play.spec.checkpoint.take(),
+                    self.course_play.checkpoint,
+                ),
+            );
+            let (spec, checked) = self
+                .area_checkpoints
+                .remove(&stage.current_area())
+                .unwrap_or_default();
+            self.course_play.spec.checkpoint = spec;
+            self.course_play.checkpoint = checked;
+        }
+        self.authored_actors.leave_area();
+        let area = stage.area().ok_or("linked area missing")?;
+        let min = Vec3 {
+            x: f32::from(area.x),
+            y: f32::from(area.y),
+            z: 0.0,
+        };
+        let max = min.translated(Vec3 {
+            x: f32::from(area.width),
+            y: f32::from(area.height),
+            z: 0.0,
+        });
+        if let Some(team) = &mut self.multiplayer {
+            team.camera.min = min;
+            team.camera.max = max;
+            team.camera.center = spawn;
+        }
+        for (index, player) in self.players.iter_mut().enumerate() {
+            if let Some(glider) = &mut self.course_play.glider {
+                glider.release(index as u8);
+            }
+            player.position = spawn;
+            player.velocity = Vec3::ZERO;
+            player.motion = Motion::Airborne;
+            player.jump_hold = 0;
+            player.wall_jump_ready = false;
+            if let Some(mate) = self
+                .multiplayer
+                .as_mut()
+                .and_then(|team| team.players.get_mut(index))
+            {
+                mate.carried_by = None;
+                if mate.bubble {
+                    player.position.y += 20.0;
+                    self.course_play.bubble_wait[index] = 12;
+                }
+            }
+        }
+        self.audio.emit(AudioCue::AreaChange);
+        Ok(true)
+    }
+
+    /// A story party shares one clear while each active teammate enters the goal pose.
+    pub fn capture_party_goal(&mut self) {
+        if let Some(team) = self
+            .multiplayer
+            .as_ref()
+            .filter(|team| !team.is_competitive())
+        {
+            for (player, mate) in self.players.iter_mut().zip(&team.players) {
+                if Multiplayer::walking(mate) {
+                    player.goal_capture = true;
+                    player.motion = Motion::Goal;
+                    player.velocity = Vec3::ZERO;
+                }
+            }
+        }
     }
 
     pub fn event_channels(&self) -> u64 {
@@ -722,7 +852,9 @@ impl GameSession {
                         if held.get(index).is_some_and(|input| input.bubble) {
                             self.course_play.bubble_held |= 1 << index;
                         }
+                        let audio_start = self.audio.events().len();
                         self.audio.emit(AudioCue::PowerUp);
+                        self.audio.tag_since(audio_start, position.x);
                     }
                 }
             }
@@ -775,6 +907,7 @@ impl GameSession {
             std::array::from_fn(|i| self.players.get(i).map_or(0.0, |p| p.feet().y));
         let mut hazard_hits = Vec::new();
         let mut interact_pressed = [false; 4];
+        let spatial_party = self.players.len() > 1;
         for ((i, p), pressed) in self
             .players
             .iter_mut()
@@ -791,6 +924,7 @@ impl GameSession {
                 continue;
             }
             let input = inputs.get(i).copied().unwrap_or_default();
+            let audio_start = self.audio.events().len();
             let bit = 1 << i;
             let interact = input.interact && self.course_play.interact_held & bit == 0;
             *pressed = interact;
@@ -833,6 +967,9 @@ impl GameSession {
                     cell.kind = crate::tile_collision::TileKind::Empty;
                     self.grid.set(x as usize, y as usize, cell);
                 }
+            }
+            if spatial_party {
+                self.audio.tag_since(audio_start, p.position.x);
             }
             let feet = p.feet();
             let hazard = self.environment.hazard_at(feet, elapsed).or_else(|| {
@@ -886,10 +1023,10 @@ impl GameSession {
                 .and_then(|multi| multi.players.get(i))
                 .is_none_or(Multiplayer::walking)
         });
+        for &(seat, _) in &hazard_hits {
+            interact_pressed[seat] = false;
+        }
         if self.phase == SessionPhase::Stage && self.course_events.enabled() {
-            for &(seat, _) in &hazard_hits {
-                interact_pressed[seat] = false;
-            }
             let moved = self.course_events.tick(
                 &mut self.players,
                 walking,
@@ -904,8 +1041,16 @@ impl GameSession {
                 }
             }
         }
-        if free_for_all {
-            self.competitive_bounces(before);
+        let linked = self.phase == SessionPhase::Stage
+            && self.follow_party_link(walking, interact_pressed)?;
+        if linked {
+            interact_pressed.fill(false);
+            for (seat, player) in self.players.iter().enumerate() {
+                before[seat] = player.position;
+                before_feet[seat] = player.feet().y;
+            }
+        } else if self.phase == SessionPhase::Stage && (free_for_all || !competitive) {
+            self.party_bounces(before, !competitive);
         }
         if let Some(yoshi) = &mut self.yoshi {
             if inputs.first().is_some_and(|input| input.jump_held) {
@@ -930,6 +1075,7 @@ impl GameSession {
                     interact: interact_pressed,
                     checkpoint_available: !self.course_play.checkpoint,
                     active: walking,
+                    parked: &stage.parked,
                     hud: &mut self.hud,
                     audio: &mut self.audio,
                 },
@@ -1135,12 +1281,25 @@ impl GameSession {
     }
 
     pub fn listener_submerged(&self) -> bool {
-        self.players
-            .first()
-            .is_some_and(|player| self.environment.submerged(player.position))
+        let (wet, listeners) = self
+            .players
+            .iter()
+            .enumerate()
+            .filter(|(seat, _)| {
+                self.multiplayer
+                    .as_ref()
+                    .and_then(|party| party.players.get(*seat))
+                    .is_none_or(Multiplayer::walking)
+            })
+            .fold((0, 0), |(wet, count), (_, player)| {
+                let submerged = self.environment.submerged(player.position)
+                    || self.grid.kind_at(player.position) == TileKind::Water;
+                (wet + usize::from(submerged), count + 1)
+            });
+        listeners != 0 && wet * 2 >= listeners
     }
 
-    fn competitive_bounces(&mut self, before: [Vec3; 4]) {
+    fn party_bounces(&mut self, before: [Vec3; 4], story: bool) {
         let Some(multi) = &mut self.multiplayer else {
             return;
         };
@@ -1164,14 +1323,21 @@ impl GameSession {
                     *other != index
                         && multi.players.get(*other).is_some_and(eligible)
                         && (p.position.x - target.position.x).abs() < 14.0
+                        && (!story || (p.position.z - target.position.z).abs() < 8.0)
                         && previous.y >= top
                         && p.position.y < top
                         && p.position.y > target.position.y
                 })
                 .map(|(index, _)| index);
             if let Some(target) = target {
-                if multi.head_bounce(index as u8, target as u8) {
+                if story || multi.head_bounce(index as u8, target as u8) {
+                    if story {
+                        self.players[index].position.y = self.players[target].position.y + 24.0;
+                    }
+                    let audio_start = self.audio.events().len();
                     self.players[index].stomp_bounce(false, &mut self.audio);
+                    self.audio
+                        .tag_since(audio_start, self.players[index].position.x);
                 }
             }
         }

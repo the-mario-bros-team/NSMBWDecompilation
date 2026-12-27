@@ -51,6 +51,19 @@ pub fn render_navigation(flow: &ScreenFlow, courses: &[CourseChoice]) -> UiFrame
             "Courses  Browse     Characters  Choose     Confirm  Enter     Quick Save",
         ),
         Screen::PauseMenu => {
+            frame.quads.push(UiQuad {
+                pane: "pause-panel".into(),
+                points: [
+                    Point { x: 10.0, y: 138.0 },
+                    Point { x: 456.0, y: 138.0 },
+                    Point { x: 10.0, y: 274.0 },
+                    Point { x: 456.0, y: 274.0 },
+                ],
+                colors: [[17, 27, 40, 224]; 4],
+                material: None,
+                alpha: 255,
+                clip: None,
+            });
             for (i, label) in PAUSE_OPTIONS.into_iter().enumerate() {
                 row(
                     &mut frame,
@@ -219,5 +232,23 @@ fn text(pane: String, text: String, y: f32, focused: bool) -> UiText {
         alignment: 0,
         alpha: 255,
         clip: None,
+    }
+}
+
+#[cfg(test)]
+mod pause_overlay_tests {
+    use super::*;
+
+    #[test]
+    fn pause_places_the_panel_under_selection_and_focus_changes_the_digest() {
+        let mut flow = ScreenFlow::default();
+        flow.enter(Screen::PauseMenu);
+        let first = render_navigation(&flow, &[]);
+        assert_eq!(first.quads[0].pane, "pause-panel");
+        assert_eq!(first.quads[1].pane, "pause-choice-0-focus");
+        flow.selected = 1;
+        let second = render_navigation(&flow, &[]);
+        assert_eq!(second.quads[1].pane, "pause-choice-1-focus");
+        assert_ne!(first.stable_hash(), second.stable_hash());
     }
 }

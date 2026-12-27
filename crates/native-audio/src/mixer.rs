@@ -69,8 +69,8 @@ impl Ramp {
     fn step(&mut self) -> i32 {
         if self.left != 0 {
             let d = self.target - self.current;
-            let n = self.left as i32;
-            self.current += d / n;
+            let n = i64::from(self.left);
+            self.current += (i64::from(d) / n) as i32;
             self.left -= 1;
             if self.left == 0 {
                 self.current = self.target;
@@ -162,6 +162,12 @@ pub struct MusicState {
     pub priority: bool,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum AudioBus {
+    Music,
+    Effects,
+}
+
 #[derive(Clone)]
 pub struct NativeAudioMixer {
     rate: MixRate,
@@ -186,6 +192,8 @@ pub struct NativeAudioMixer {
     pause_gain_q15: Option<u16>,
     pause_preview: Option<BrstmStreamPlayer>,
     master: Ramp,
+    music_bus: Ramp,
+    effects_bus: Ramp,
 }
 
 /// Opaque in-process snapshot. Sample data is shared and playback state is owned.
@@ -241,6 +249,16 @@ impl NativeAudioMixer {
                 target: 32768,
                 left: 0,
             },
+            music_bus: Ramp {
+                current: 32768,
+                target: 32768,
+                left: 0,
+            },
+            effects_bus: Ramp {
+                current: 32768,
+                target: 32768,
+                left: 0,
+            },
         }
     }
     pub fn rate(&self) -> MixRate {
@@ -288,6 +306,15 @@ impl NativeAudioMixer {
     pub fn ramp_master_q15(&mut self, target: u16, frames: u32) {
         self.master.set(i32::from(target.min(32768)), frames);
     }
+    /// Set a bus level or ramp it over the given number of output frames.
+    pub fn ramp_bus_q15(&mut self, bus: AudioBus, target: u16, frames: u32) {
+        let ramp = match bus {
+            AudioBus::Music => &mut self.music_bus,
+            AudioBus::Effects => &mut self.effects_bus,
+        };
+        ramp.set(i32::from(target.min(32768)), frames);
+    }
+
     pub fn set_duck_q15(&mut self, target: u16) {
         self.duck_target_q15 = target.min(32768);
     }
@@ -429,7 +456,9 @@ impl NativeAudioMixer {
     pub fn mix(&mut self, output: &mut [[i16; 2]]) {
         if self.paused {
             if let (Some(preview), Some(gain)) = (&mut self.pause_preview, self.pause_gain_q15) {
-                let gain = i64::from(gain) * i64::from(self.master.current) / 32768;
+                let gain = i64::from(gain) * i64::from(self.master.current) / 32768
+                    * i64::from(self.music_bus.current)
+                    / 32768;
                 for frame in output {
                     let sample = preview.next_stereo().unwrap_or([0, 0]);
                     *frame = if self.muted {
@@ -444,7 +473,13 @@ impl NativeAudioMixer {
             return;
         }
         for frame in output {
-            let sfx_active = self.voices.iter().any(|voice| voice.gains != (0, 0));
+            let effects_gain = i64::from(self.effects_bus.step());
+            let music_gain = i64::from(self.music_bus.step());
+            let sfx_active = effects_gain != 0
+                && self
+                    .voices
+                    .iter()
+                    .any(|voice| voice.gains != (0, 0) && voice.has_audio());
             let duck_target = if sfx_active {
                 i32::from(self.duck_target_q15)
             } else {
@@ -509,16 +544,20 @@ impl NativeAudioMixer {
                     *filtered = *sum * 256;
                 }
             }
+            let mut effects = [0_i64; 2];
             let mut i = 0;
             while i < self.voices.len() {
                 let (l, r) = self.voices[i].gains;
                 if let Some(sample) = self.voices[i].next() {
-                    sum[0] += i64::from(sample) * i64::from(l) / 32768;
-                    sum[1] += i64::from(sample) * i64::from(r) / 32768;
+                    effects[0] += i64::from(sample) * i64::from(l) / 32768;
+                    effects[1] += i64::from(sample) * i64::from(r) / 32768;
                     i += 1;
                 } else {
                     self.voices.swap_remove(i);
                 }
+            }
+            for (sum, effects) in sum.iter_mut().zip(effects) {
+                *sum = *sum * music_gain / 32768 + effects * effects_gain / 32768;
             }
             if self.crossfade_left > 0 {
                 self.crossfade_left -= 1;

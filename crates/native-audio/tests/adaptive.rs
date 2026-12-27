@@ -1,5 +1,6 @@
 use native_audio::{
-    BrstmStreamPlayer, MixRate, MusicState, NativeAudioMixer, PcmVoice, StreamError,
+    AudioBus, BrstmStreamPlayer, MixRate, MusicState, NativeAudioMixer, PcmVoice, SpatialSource,
+    StreamError,
 };
 
 fn chunk(wav: &mut Vec<u8>, name: &[u8; 4], bytes: &[u8]) {
@@ -257,4 +258,208 @@ fn paused_mixer_retains_layer_cursors_and_ramps() {
     assert_eq!(m.stem_positions(), saved.stem_positions());
     m.set_paused(false);
     assert_eq!(mix(&mut m, 128), mix(&mut saved, 128));
+}
+
+fn bus_voice(samples: Vec<i16>, looping: bool, priority: u8) -> PcmVoice {
+    PcmVoice::new(samples, 48_000, looping, priority, 0)
+}
+
+fn bus_mix() -> NativeAudioMixer {
+    let mut mixer = NativeAudioMixer::new(MixRate::Hz48000, 4);
+    mixer.set_duck_q15(32768);
+    mixer
+}
+
+fn stereo_wav(samples: &[i16]) -> BrstmStreamPlayer {
+    let mut track = BrstmStreamPlayer::from_wav(&wave(48_000, 2, samples, false)).unwrap();
+    track.set_loop(Some(0), 0).unwrap();
+    track
+}
+
+#[test]
+fn bus_music_gain_leaves_effects_at_full_level() {
+    let mut mixer = bus_mix();
+    mixer.set_bgm(Some(stereo_wav(&[1000, 800])), 0);
+    mixer.play(bus_voice(vec![800], true, 1));
+    mixer.ramp_bus_q15(AudioBus::Music, 8192, 0);
+    assert_eq!(mix(&mut mixer, 1), [[924, 100]]);
+}
+
+#[test]
+fn bus_effects_gain_leaves_stereo_music_intact() {
+    let mut mixer = bus_mix();
+    mixer.set_bgm(Some(stereo_wav(&[1000, 800])), 0);
+    mixer.play(bus_voice(vec![800], true, 1));
+    mixer.ramp_bus_q15(AudioBus::Effects, 16384, 0);
+    assert_eq!(mix(&mut mixer, 1), [[896, 403]]);
+}
+
+#[test]
+fn bus_wav_and_pcm_mix_matches_golden_stereo_frames() {
+    let mut mixer = bus_mix();
+    mixer.set_bgm(Some(stereo_wav(&[2000, -1000, -2000, 1000])), 0);
+    mixer.play(bus_voice(vec![400], true, 1));
+    mixer.ramp_bus_q15(AudioBus::Music, 16384, 0);
+    mixer.ramp_bus_q15(AudioBus::Effects, 8192, 0);
+    let output = mix(&mut mixer, 4);
+    assert_eq!(output, [[596, -251], [-396, 251], [596, -251], [-396, 251]]);
+    assert_eq!(native_audio::mixer::pcm_digest(&output), 0x3998b8ad70c591a9);
+}
+
+#[test]
+fn muted_effects_release_music_duck() {
+    let mut mixer = NativeAudioMixer::new(MixRate::Hz48000, 4);
+    mixer.set_bgm(Some(stereo_wav(&[2000, 2000])), 0);
+    mixer.play(bus_voice(vec![800], true, 1));
+    assert_eq!(mix(&mut mixer, 64)[63], [1296, 503]);
+    mixer.ramp_bus_q15(AudioBus::Effects, 0, 0);
+    assert_eq!(mix(&mut mixer, 64)[63], [992, 1007]);
+}
+
+#[test]
+fn unmuting_live_effects_restores_music_duck() {
+    let mut mixer = NativeAudioMixer::new(MixRate::Hz48000, 4);
+    mixer.set_bgm(Some(stereo_wav(&[2000, 2000])), 0);
+    mixer.ramp_bus_q15(AudioBus::Effects, 0, 0);
+    mixer.play(bus_voice(vec![800], true, 1));
+    assert_eq!(mix(&mut mixer, 128)[127], [992, 1007]);
+    mixer.ramp_bus_q15(AudioBus::Effects, 32768, 0);
+    assert_eq!(mix(&mut mixer, 64)[63], [1296, 503]);
+}
+
+#[test]
+fn bus_ramps_are_independent_of_output_block_boundaries() {
+    let mut mixer = bus_mix();
+    mixer.set_bgm(Some(stereo_wav(&[2200, -1800])), 0);
+    mixer.play(bus_voice(vec![320, 160, -240], true, 1));
+    mixer.ramp_bus_q15(AudioBus::Music, 4096, 37);
+    mixer.ramp_bus_q15(AudioBus::Effects, 0, 56);
+    let mut split = mixer.clone();
+    let whole = mix(&mut mixer, 80);
+    assert_eq!(
+        whole,
+        [
+            mix(&mut split, 11),
+            mix(&mut split, 49),
+            mix(&mut split, 20)
+        ]
+        .concat()
+    );
+}
+
+#[test]
+fn bus_snapshot_captures_partially_completed_independent_ramps() {
+    let mut mixer = bus_mix();
+    mixer.set_bgm(Some(stereo_wav(&[900, -400, 100, 200])), 0);
+    mixer.play(bus_voice(vec![1600], true, 1));
+    mixer.ramp_bus_q15(AudioBus::Music, 0, 22);
+    mixer.ramp_bus_q15(AudioBus::Effects, 4000, 31);
+    mix(&mut mixer, 7);
+    let mut restored = NativeAudioMixer::from_snapshot(&mixer.snapshot());
+    assert_eq!(mix(&mut mixer, 80), mix(&mut restored, 80));
+}
+
+#[test]
+fn hard_pause_freezes_both_bus_ramps_and_effect_cursor() {
+    let mut mixer = bus_mix();
+    mixer.set_bgm(Some(stereo_wav(&[1000, 800])), 0);
+    mixer.play(bus_voice(vec![200, 400, 500, 800], true, 1));
+    mixer.ramp_bus_q15(AudioBus::Effects, 0, 21);
+    mixer.ramp_bus_q15(AudioBus::Music, 6000, 13);
+    let mut uninterrupted = mixer.clone();
+    mixer.set_paused(true);
+    assert_eq!(mix(&mut mixer, 32), [[0, 0]; 32]);
+    mixer.set_paused(false);
+    assert_eq!(mix(&mut mixer, 32), mix(&mut uninterrupted, 32));
+}
+
+#[test]
+fn pause_preview_uses_current_music_bus_level() {
+    let mut mixer = bus_mix();
+    mixer.set_bgm(Some(stereo_wav(&[4000, 2000])), 0);
+    mixer.set_pause_duck_q15(Some(16384));
+    mixer.ramp_bus_q15(AudioBus::Music, 16384, 0);
+    mixer.set_paused(true);
+    assert_eq!(mix(&mut mixer, 1), [[496, 251]]);
+    mixer.ramp_bus_q15(AudioBus::Music, 0, 0);
+    assert_eq!(mix(&mut mixer, 1), [[0, 0]]);
+}
+
+#[test]
+fn zero_gain_effects_still_reach_the_end_of_the_sample() {
+    let mut mixer = bus_mix();
+    mixer.ramp_bus_q15(AudioBus::Effects, 0, 0);
+    mixer.play(bus_voice(vec![1200, 1000], false, 1));
+    assert_eq!(mix(&mut mixer, 3), [[0, 0]; 3]);
+    assert_eq!(mixer.active_voices(), 0);
+    mixer.ramp_bus_q15(AudioBus::Effects, 32768, 0);
+    assert_eq!(mix(&mut mixer, 1), [[0, 0]]);
+}
+
+#[test]
+fn zero_gain_music_advances_at_the_hurry_rate() {
+    let mut mixer = bus_mix();
+    let signal = [1200_i16; 128];
+    mixer.set_bgm(Some(looped(&signal)), 0);
+    mixer.set_music_stems(Some(looped(&signal)), None);
+    mixer.set_music_state(MusicState {
+        hurry: true,
+        ..MusicState::default()
+    });
+    mixer.ramp_bus_q15(AudioBus::Music, 0, 0);
+    assert_eq!(mix(&mut mixer, 16), [[0, 0]; 16]);
+    assert_eq!(mixer.bgm_position(), Some(20));
+    assert_eq!(mixer.stem_positions().0, Some(20));
+}
+
+#[test]
+fn underwater_music_filter_keeps_effects_dry_under_their_own_gain() {
+    let mut mixer = bus_mix();
+    mixer.set_bgm(Some(stereo_wav(&[8000, 4000])), 0);
+    mixer.set_music_state(MusicState {
+        underwater: true,
+        ..MusicState::default()
+    });
+    mixer.ramp_bus_q15(AudioBus::Effects, 16384, 0);
+    mixer.play(bus_voice(vec![1200], true, 1));
+    assert_eq!(mix(&mut mixer, 1), [[1096, 251]]);
+}
+
+#[test]
+fn four_spatial_effects_attenuate_independently_with_bus_gain() {
+    let mut mixer = bus_mix();
+    mixer.ramp_bus_q15(AudioBus::Effects, 16384, 0);
+    for (x, sample) in [(-80, 800), (-20, 2000), (20, 3000), (80, 500)] {
+        mixer.play_spatial(
+            bus_voice(vec![sample], true, 1),
+            SpatialSource { x, range: 100 },
+        );
+    }
+    let mut moved = NativeAudioMixer::from_snapshot(&mixer.snapshot());
+    let center = mix(&mut mixer, 1)[0];
+    moved.set_listener_x(105);
+    let right = mix(&mut moved, 1)[0];
+    assert!(center[0] > right[0] && center[1] > right[1]);
+    assert_ne!(center[0], center[1]);
+}
+
+#[test]
+fn highest_priority_effect_can_steal_a_voice_while_bus_is_muted() {
+    let mut mixer = NativeAudioMixer::new(MixRate::Hz48000, 2);
+    mixer.ramp_bus_q15(AudioBus::Effects, 0, 0);
+    let low = mixer.play(bus_voice(vec![100], true, 2)).unwrap();
+    let high = mixer.play(bus_voice(vec![200], true, 4)).unwrap();
+    assert!(mixer.play(bus_voice(vec![300], true, 9)).is_some());
+    assert!(!mixer.stop(low));
+    assert!(mixer.stop(high));
+    mixer.ramp_bus_q15(AudioBus::Effects, 32768, 0);
+    assert_eq!(mix(&mut mixer, 1), [[300, 0]]);
+}
+
+#[test]
+fn long_bus_ramps_accept_unsigned_frame_counts() {
+    let mut mixer = bus_mix();
+    mixer.play(bus_voice(vec![600], true, 1));
+    mixer.ramp_bus_q15(AudioBus::Effects, 0, u32::MAX);
+    assert_eq!(mix(&mut mixer, 1), [[600, 0]]);
 }

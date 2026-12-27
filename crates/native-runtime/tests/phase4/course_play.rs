@@ -543,3 +543,45 @@ fn tile_hazard_costs_one_life_and_uses_the_existing_checkpoint_flow() {
     assert_eq!(game.save_slot().lives[0], 4);
     assert_eq!(game.players[0].position, checkpoint().respawn);
 }
+
+#[test]
+fn story_bounce_uses_swept_contact_without_awarding_competitive_points() {
+    let mut game = co_op(4);
+    game.players[1].position = point(32.0, 53.0);
+    game.players[1].velocity.y = -4.0;
+    let report = game.tick(&[]).unwrap();
+    assert_eq!(report.phase, SessionPhase::Stage);
+    assert!(game.players[1].velocity.y > 0.0);
+    assert_eq!(
+        game.players[1].position.y,
+        game.players[0].position.y + 24.0
+    );
+    assert_eq!(team(&game).players[1].score, 0);
+    assert!(team(&game).players.iter().all(|player| player.alive));
+}
+
+#[test]
+fn four_player_spatial_cue_origins_survive_runtime_snapshot() {
+    let mut game = co_op(4);
+    let jump = Input {
+        jump: true,
+        ..Input::default()
+    };
+    game.tick(&[jump; 4]).unwrap();
+    let snapshot = game.snapshot();
+    assert_eq!(&snapshot[4..6], &7_u16.to_le_bytes());
+    let mut restored = GameSession::from_snapshot(&snapshot).unwrap();
+    let origins = game.audio.drain_with_origins().collect::<Vec<_>>();
+    assert_eq!(
+        origins,
+        restored.audio.drain_with_origins().collect::<Vec<_>>()
+    );
+    assert_eq!(
+        origins
+            .into_iter()
+            .filter(|&(_, cue, _)| cue == AudioCue::Jump)
+            .map(|(_, _, x)| x)
+            .collect::<Vec<_>>(),
+        [Some(32), Some(96), Some(160), Some(224)]
+    );
+}

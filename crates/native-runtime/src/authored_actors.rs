@@ -92,6 +92,7 @@ pub(crate) struct Contacts<'a> {
     pub interact: [bool; 4],
     pub checkpoint_available: bool,
     pub active: [bool; 4],
+    pub parked: &'a BTreeMap<u8, crate::stage::ParkedArea>,
     pub hud: &'a mut HudState,
     pub audio: &'a mut AudioCueQueue,
 }
@@ -188,6 +189,10 @@ impl AuthoredActors {
         }
     }
 
+    pub(crate) fn leave_area(&mut self) {
+        self.advanced.leave_area();
+    }
+
     pub(crate) fn combat_sprites(&self) -> impl Iterator<Item = Sprite> + '_ {
         self.advanced.sprites()
     }
@@ -216,6 +221,7 @@ impl AuthoredActors {
         mut contacts: Contacts<'_>,
     ) -> ActorEvents {
         use ActorBehavior::*;
+        let spatial_party = contacts.players.len() > 1;
         let mut events = ActorEvents::default();
         if self.has_advanced_rules() {
             events.deleted = self
@@ -282,6 +288,7 @@ impl AuthoredActors {
                 if !contacts.active[index] {
                     continue;
                 }
+                let audio_start = contacts.audio.events().len();
                 let bounds = actor.bounds();
                 let top = bounds.max.y;
                 let mut previous_bounds = bounds;
@@ -462,6 +469,9 @@ impl AuthoredActors {
                     }
                     _ => {}
                 }
+                if spatial_party {
+                    contacts.audio.tag_since(audio_start, player.position.x);
+                }
                 if consumed {
                     break;
                 }
@@ -472,8 +482,11 @@ impl AuthoredActors {
                 self.activated.remove(&id);
             }
         }
-        self.patrols.retain(|id, _| registry.get(*id).is_some());
-        self.activated.retain(|id| registry.get(*id).is_some());
+        let present = |id| {
+            registry.get(id).is_some() || contacts.parked.values().any(|area| area.contains(id))
+        };
+        self.patrols.retain(|id, _| present(*id));
+        self.activated.retain(|id| present(*id));
         events
     }
 }
@@ -603,6 +616,7 @@ mod tests {
                     interact: [interact; 4],
                     checkpoint_available: true,
                     active: [true, false, false, false],
+                    parked: &BTreeMap::new(),
                     hud: &mut self.hud,
                     audio: &mut self.audio,
                 },

@@ -1103,3 +1103,212 @@ fn every_advanced_manifest_rule_replays_from_a_live_engine_snapshot() {
         }
     }
 }
+
+#[test]
+fn four_player_party_crosses_three_linked_areas_and_returns_with_progress() {
+    use native_runtime::{
+        authored_actors::ActorBehavior, stage::AreaLink, Input, PowerUp, TransitionKind,
+    };
+    let mut game = engine();
+    let id = course(0, 0);
+    let mut authored = spec(region(450.0, 465.0));
+    let area = authored.stage.course.areas[0];
+    authored.stage.course.areas = (0..3_u8)
+        .map(|id| game_files::course::Area {
+            id,
+            x: u16::from(id) * 128,
+            width: 128,
+            ..area
+        })
+        .collect();
+    let original = authored.stage.course.entrances[0];
+    authored.stage.course.entrances = [(1, 0, 2), (2, 1, 10), (3, 2, 18), (4, 1, 12)]
+        .into_iter()
+        .map(|(id, area, x)| game_files::course::Entrance {
+            id,
+            area,
+            x,
+            ..original
+        })
+        .collect();
+    let object = authored.stage.course.objects[0];
+    authored.stage.course.objects = vec![
+        game_files::course::Object {
+            area: 0,
+            y: 2,
+            ..object
+        },
+        game_files::course::Object {
+            kind: 8,
+            area: 1,
+            x: 10,
+            y: 2,
+            ..object
+        },
+        game_files::course::Object {
+            kind: 9,
+            area: 2,
+            x: 18,
+            y: 2,
+            ..object
+        },
+    ];
+    authored
+        .profiles
+        .extend([(8, ProfileId(20)), (9, ProfileId(21))]);
+    game.register_course(id, authored).unwrap();
+    game.register_actor_rules(
+        id,
+        BTreeMap::from([
+            (ProfileId(19), ActorBehavior::PowerPickup(PowerUp::Fire)),
+            (ProfileId(20), ActorBehavior::Medal(0)),
+            (ProfileId(21), ActorBehavior::Pickup),
+        ]),
+    )
+    .unwrap();
+    let link = |source_area, x, entrance, kind| AreaLink {
+        source_area,
+        trigger: region(x - 12.0, x + 12.0),
+        kind,
+        entrance,
+    };
+    game.register_area_links(
+        id,
+        vec![
+            link(0, 34.0_f32, 2, TransitionKind::Pipe),
+            link(1, 160.0, 3, TransitionKind::Door),
+            link(2, 288.0, 4, TransitionKind::Pipe),
+            link(1, 192.0, 1, TransitionKind::Door),
+        ],
+    )
+    .unwrap();
+    map(&mut game, 4);
+    assert_eq!(menu(&mut game, MenuAction::Confirm).screen, Screen::Stage);
+    assert_eq!(game.session().players[0].power, PowerUp::Fire);
+    let stock = game.session().save_slot().stock;
+    let initial_time = game.session().hud.timer_frames;
+    assert!(game.bubble_player(3));
+    let interact = [Input {
+        interact: true,
+        ..Input::default()
+    }];
+    let first = game.tick(None, &interact).unwrap();
+    assert!(first
+        .cues
+        .iter()
+        .any(|&(_, cue)| cue == native_runtime::AudioCue::AreaChange));
+    assert_eq!(game.session().active_stage().unwrap().current_area(), 1);
+    assert!(game.session().multiplayer.as_ref().unwrap().players[3].bubble);
+    assert_eq!(game.session().authored_medals(), 1);
+    let snapshot = game.snapshot();
+    assert_eq!(&game.session().snapshot()[4..6], &7_u16.to_le_bytes());
+    let mut restored = NativeEngine::from_snapshot(&snapshot).unwrap();
+    for area in [2, 1, 0] {
+        assert_eq!(frame(&mut game).digests(), frame(&mut restored).digests());
+        let a = game.tick(None, &interact).unwrap();
+        let b = restored.tick(None, &interact).unwrap();
+        assert_eq!(a.digests(), b.digests());
+        assert_eq!(game.session().active_stage().unwrap().current_area(), area);
+        assert_eq!(game.session().snapshot(), restored.session().snapshot());
+    }
+    assert!(game.session().active_stage().unwrap().actors.is_empty());
+    assert_eq!(game.session().players[0].power, PowerUp::Fire);
+    assert_eq!(game.session().authored_medals(), 1);
+    assert_eq!(game.session().save_slot().stock, stock);
+    assert_eq!(game.session().hud.coins, 1);
+    assert_eq!(game.session().hud.timer_frames, initial_time + 7);
+    for _ in 0..12 {
+        assert_eq!(frame(&mut game).digests(), frame(&mut restored).digests());
+    }
+    let rescue = [
+        Input::default(),
+        Input {
+            jump: true,
+            ..Input::default()
+        },
+    ];
+    let popped = game.tick(None, &rescue).unwrap();
+    assert_eq!(
+        popped.digests(),
+        restored.tick(None, &rescue).unwrap().digests()
+    );
+    assert!(!game.session().multiplayer.as_ref().unwrap().players[3].bubble);
+    assert!(popped
+        .cues
+        .iter()
+        .any(|&(_, cue)| cue == native_runtime::AudioCue::PowerUp));
+}
+
+#[test]
+fn four_player_jump_effects_pan_from_the_emitting_seat() {
+    use native_runtime::{AudioCue, Input};
+    let mut game = engine();
+    let mut authored = spec(region(480.0, 500.0));
+    authored.spawn = point(240.0, 28.0);
+    game.register_course(course(0, 0), authored).unwrap();
+    game.set_spatial_sound(AudioCue::Jump, effect(2400, 64), 200);
+    map(&mut game, 4);
+    menu(&mut game, MenuAction::Confirm);
+    let mut spread = [Input::default(); 4];
+    spread[0].left = true;
+    spread[3].right = true;
+    for _ in 0..20 {
+        game.tick(None, &spread).unwrap();
+    }
+    let mut copy = NativeEngine::from_snapshot(&game.snapshot()).unwrap();
+    let jump = Input {
+        jump: true,
+        ..Input::default()
+    };
+    let left = game.tick(None, &[jump]).unwrap();
+    let right = copy
+        .tick(
+            None,
+            &[Input::default(), Input::default(), Input::default(), jump],
+        )
+        .unwrap();
+    let channel = |frame: &native_engine::EngineFrame, index| {
+        frame
+            .pcm
+            .iter()
+            .map(|sample| i64::from(sample[index]).abs())
+            .sum::<i64>()
+    };
+    assert!(channel(&left, 0) > channel(&left, 1));
+    assert!(channel(&right, 1) > channel(&right, 0));
+}
+
+#[test]
+fn simultaneous_four_player_finish_commits_one_save_and_shows_four_badges() {
+    let mut game = engine();
+    game.register_course(course(0, 0), spec(region(42.0, 50.0)))
+        .unwrap();
+    map(&mut game, 4);
+    assert_eq!(menu(&mut game, MenuAction::Confirm).screen, Screen::Stage);
+    let input = native_runtime::Input {
+        right: true,
+        ..Default::default()
+    };
+    let cleared = (0..24)
+        .find_map(|_| {
+            let frame = game.tick(None, &[input; 4]).unwrap();
+            (frame.screen == Screen::CourseClear).then_some(frame)
+        })
+        .unwrap();
+    assert!(cleared.committed_save.is_some());
+    assert!(game
+        .session()
+        .players
+        .iter()
+        .all(|player| player.goal_capture));
+    assert_eq!(
+        cleared
+            .ui
+            .texts
+            .iter()
+            .filter(|text| text.text.ends_with(" FINISHED"))
+            .count(),
+        4
+    );
+    assert!(frame(&mut game).committed_save.is_none());
+}

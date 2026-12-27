@@ -9,6 +9,7 @@ pub mod stream;
 mod wav;
 
 pub use mixer::{
-    MixRate, MixerSnapshot, MusicState, NativeAudioMixer, PcmVoice, SpatialSource, VoiceHandle,
+    AudioBus, MixRate, MixerSnapshot, MusicState, NativeAudioMixer, PcmVoice, SpatialSource,
+    VoiceHandle,
 };
 pub use stream::{BrstmStreamPlayer, ChannelConfig, StreamError};

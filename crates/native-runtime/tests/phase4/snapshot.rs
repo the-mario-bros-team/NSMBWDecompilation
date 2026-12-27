@@ -243,6 +243,8 @@ fn legacy_actor_rules_keep_the_version_three_snapshot() {
         .configure_actor_rules(BTreeMap::from([(ProfileId(0x123), ActorBehavior::Patrol)]))
         .unwrap();
     session.tick(&[]).unwrap();
+    // Match a replay frame boundary, where the engine has drained cue origins.
+    session.audio.drain().for_each(drop);
     let bytes = session.snapshot();
     assert_eq!(&bytes[4..6], &3_u16.to_le_bytes());
     assert_eq!(

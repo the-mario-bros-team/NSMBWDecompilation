@@ -113,6 +113,14 @@ pub struct ActorRegistry {
 crate::snapshot::state_fields!(ActorRegistry { next_id, actors });
 
 impl ActorRegistry {
+    pub(crate) fn last_serial(&self) -> u64 {
+        self.next_id
+    }
+
+    pub(crate) fn reserve_after(&mut self, serial: u64) {
+        self.next_id = self.next_id.max(serial);
+    }
+
     pub fn spawn(
         &mut self,
         kind: ActorKind,

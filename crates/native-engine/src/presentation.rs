@@ -4,7 +4,7 @@ use native_runtime::{
     GameSession,
 };
 use native_ui::{
-    hud::{HudRenderer, HudState, MatchMode, MatchPlayer, PlayerHud},
+    hud::{HudRenderer, HudState, MatchMode, MatchPlayer, PartyStatus, PlayerHud},
     layout_tree::{evaluate, Rect, UiFrame, UiText},
     navigation::{render_navigation, CourseChoice, CourseKind},
     screens::{GameMode, Screen},
@@ -17,7 +17,8 @@ pub(crate) fn render(state: &EngineState, session: &GameSession) -> UiFrame {
         .iter()
         .find(|(key, _)| *key == screen)
         .map_or_else(UiFrame::default, |(_, layout)| evaluate(layout, None));
-    let hud = hud_state(state, session);
+    let mut hud = hud_state(state, session);
+    let party = std::mem::take(&mut hud.players);
     let mut overlay = match screen {
         Screen::WorldMap if state.selected.is_some() => HudRenderer::world_map(&hud),
         Screen::Stage | Screen::PauseMenu | Screen::CourseClear | Screen::GameOver => {
@@ -25,6 +26,9 @@ pub(crate) fn render(state: &EngineState, session: &GameSession) -> UiFrame {
         }
         _ => UiFrame::default(),
     };
+    if !party.is_empty() {
+        overlay.texts.retain(|text| text.pane != "lives");
+    }
     frame.quads.append(&mut overlay.quads);
     frame.texts.append(&mut overlay.texts);
     if screen == Screen::SaveSelect {
@@ -81,9 +85,12 @@ pub(crate) fn render(state: &EngineState, session: &GameSession) -> UiFrame {
         );
         if let Some(course) = state.selected {
             let slot = session.save_slot();
-            let mask =
-                slot.courses[usize::from(course.world)][usize::from(course.course)].star_coins();
-            frame.texts.extend(HudRenderer::course_progress(mask).texts);
+            use game_files::save::CourseFlags;
+            let flags = slot.courses[usize::from(course.world)][usize::from(course.course)];
+            let cleared = flags.0 & (CourseFlags::NORMAL_EXIT | CourseFlags::SECRET_EXIT) != 0;
+            frame
+                .texts
+                .extend(HudRenderer::map_course_status(flags.star_coins(), cleared).texts);
             if let Some((catalog, key)) = state
                 .catalog
                 .as_ref()
@@ -131,15 +138,29 @@ pub(crate) fn render(state: &EngineState, session: &GameSession) -> UiFrame {
                 .texts
                 .extend(HudRenderer::competitive(mode, &players, winners).texts);
         } else if let Some(team) = &session.multiplayer {
-            frame.texts.extend(
-                HudRenderer::team_bubbles(
-                    team.players
-                        .iter()
-                        .filter(|p| p.alive && p.bubble)
-                        .map(|p| p.id),
-                )
-                .texts,
-            );
+            let statuses = std::array::from_fn(|seat| {
+                let Some(mate) = team.players.get(seat) else {
+                    return PartyStatus::Out;
+                };
+                if !mate.alive {
+                    PartyStatus::Out
+                } else if mate.bubble {
+                    PartyStatus::Rescue
+                } else if mate.carried_by.is_some() {
+                    PartyStatus::Carried
+                } else if session
+                    .players
+                    .get(seat)
+                    .is_some_and(|player| player.goal_capture)
+                {
+                    PartyStatus::Finished
+                } else {
+                    PartyStatus::Active
+                }
+            });
+            let badges = HudRenderer::party_badges(&party, statuses);
+            frame.quads.extend(badges.quads);
+            frame.texts.extend(badges.texts);
         }
     }
 

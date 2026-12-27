@@ -1,4 +1,7 @@
-use crate::actor::{ActorId, ActorKind, ActorPhase, ActorRegistry, ProfileId, Vec3};
+use crate::{
+    actor::{Aabb, ActorId, ActorKind, ActorPhase, ActorRegistry, ProfileId, Vec3},
+    pipes::TransitionKind,
+};
 use game_files::course::{Area, StageFile};
 use std::collections::BTreeMap;
 
@@ -18,6 +21,64 @@ pub enum EntranceResult {
     },
 }
 
+/// A party exit in one authored area, leading to a local entrance.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct AreaLink {
+    pub source_area: u8,
+    pub trigger: Aabb,
+    pub kind: TransitionKind,
+    pub entrance: u8,
+}
+
+pub fn validate_area_links(file: &StageFile, links: &[AreaLink]) -> Result<(), &'static str> {
+    let has_area = |id| file.course.areas.iter().any(|area| area.id == id);
+    for link in links {
+        let Aabb { min, max } = link.trigger;
+        if ![min.x, min.y, min.z, max.x, max.y, max.z]
+            .into_iter()
+            .all(f32::is_finite)
+            || min.x >= max.x
+            || min.y >= max.y
+            || min.z > max.z
+            || !has_area(link.source_area)
+        {
+            return Err("invalid area link trigger");
+        }
+        let target = file
+            .course
+            .entrances
+            .iter()
+            .find(|entry| entry.id == link.entrance);
+        if !target.is_some_and(|entry| entry.dest_file == 0 && has_area(entry.area)) {
+            return Err("area link requires a local destination entrance");
+        }
+    }
+    Ok(())
+}
+
+#[derive(Default)]
+pub(crate) struct ParkedArea {
+    actors: ActorRegistry,
+    object_actors: BTreeMap<usize, ActorId>,
+}
+
+impl ParkedArea {
+    pub(crate) fn contains(&self, id: ActorId) -> bool {
+        self.actors.get(id).is_some()
+    }
+}
+
+crate::snapshot::state_fields!(AreaLink {
+    source_area,
+    trigger,
+    kind,
+    entrance
+});
+crate::snapshot::state_fields!(ParkedArea {
+    actors,
+    object_actors
+});
+
 #[derive(Clone, Debug, PartialEq)]
 pub struct TickReport {
     pub phases: Vec<ActorPhase>,
@@ -35,6 +96,7 @@ pub struct StageRuntime {
     current_area: u8,
     camera_target: Vec3,
     camera: Vec3,
+    pub(crate) parked: BTreeMap<u8, ParkedArea>,
 }
 
 crate::snapshot::state_fields!(StageRuntime {
@@ -45,7 +107,8 @@ crate::snapshot::state_fields!(StageRuntime {
     object_actors,
     current_area,
     camera_target,
-    camera
+    camera;
+    default parked
 });
 
 impl StageRuntime {
@@ -63,6 +126,7 @@ impl StageRuntime {
             current_area: 0,
             camera_target: Vec3::ZERO,
             camera: Vec3::ZERO,
+            parked: BTreeMap::new(),
         };
         match runtime.enter(start)? {
             EntranceResult::SpawnHere { .. } => Ok(runtime),
@@ -136,6 +200,7 @@ impl StageRuntime {
             current_area: 0,
             camera_target: Vec3::ZERO,
             camera: Vec3::ZERO,
+            parked: BTreeMap::new(),
         };
         let result = replacement.enter(target)?;
         if !matches!(result, EntranceResult::SpawnHere { .. }) {
@@ -143,6 +208,51 @@ impl StageRuntime {
         }
         *self = replacement;
         Ok(result)
+    }
+
+    pub(crate) fn validate_links(&self, links: &[AreaLink]) -> Result<(), &'static str> {
+        validate_area_links(&self.course, links)
+    }
+
+    /// A linked visit parks the source actors and resumes any prior destination visit.
+    pub(crate) fn follow_link(&mut self, link: AreaLink) -> Result<Vec3, &'static str> {
+        self.validate_links(&[link])?;
+        if self.current_area != link.source_area {
+            return Err("area link is in another area");
+        }
+        let entry = self
+            .course
+            .course
+            .entrances
+            .iter()
+            .find(|entry| entry.id == link.entrance)
+            .copied()
+            .ok_or("entrance not found")?;
+        if self.current_area != entry.area {
+            let serial = self.actors.last_serial();
+            let parked = ParkedArea {
+                actors: std::mem::take(&mut self.actors),
+                object_actors: std::mem::take(&mut self.object_actors),
+            };
+            self.parked.insert(self.current_area, parked);
+            self.actors.reserve_after(serial);
+            if let Some(parked) = self.parked.remove(&entry.area) {
+                self.actors = parked.actors;
+                self.actors.reserve_after(serial);
+                self.object_actors = parked.object_actors;
+                self.current_area = entry.area;
+            } else {
+                self.activate_area(entry.area)?;
+            }
+        }
+        let spawn = Vec3 {
+            x: f32::from(entry.x) * COURSE_CELL,
+            y: f32::from(entry.y) * COURSE_CELL,
+            z: 0.0,
+        };
+        self.camera_target = spawn;
+        self.clamp_camera();
+        Ok(spawn)
     }
 
     pub fn activate_area(&mut self, area_id: u8) -> Result<(), &'static str> {
