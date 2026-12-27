@@ -6727,6 +6727,8 @@ pub unsafe fn res_font_base_get_glyph_from_index(font: usize, out: usize, code: 
     let glyph_info = HbmResFontGlyph::at(tglp);
     let cell_width = glyph_info.unk_c() as u32;
     let columns = HbmResFontGlyph::at(tglp).unk_0() as u32;
+    // observed 0x8018AF98: the row multiplier byte is read before any store.
+    let rows = glyph_info.unk_1() as i32;
     let total = cell_width.wrapping_mul(glyph_info.unk_e() as u32);
     // `divwu` by zero gives 0 (no trap).
     let sheet = code.checked_div(total).unwrap_or(0);
@@ -6763,7 +6765,7 @@ pub unsafe fn res_font_base_get_glyph_from_index(font: usize, out: usize, code: 
     let remainder_short = remainder as u16 as i16 as i32;
     let horizontal = remainder_short - row as i32 * cell_width as i32;
     glyph_view.set_unk_10((horizontal * (columns as i32 + 1) + 1) as u16);
-    glyph_view.set_unk_12((row as i32 * (glyph_info.unk_1() as i32 + 1) + 1) as u16);
+    glyph_view.set_unk_12((row as i32 * (rows + 1) + 1) as u16);
 }
 
 /// Installs the vtable at `0x8032C8F8` on a font-texture object.
