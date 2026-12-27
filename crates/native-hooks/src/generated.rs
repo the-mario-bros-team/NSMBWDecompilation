@@ -4699,7 +4699,7 @@ unsafe fn n_801acad0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::audio::ax::os_load_fpu_context(gprs[3] as usize);
+        nsmbw::audio::ax::os_load_fpu_context(gprs[4] as usize);
         0
     })
 }
@@ -4712,7 +4712,7 @@ unsafe fn n_801acc00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::audio::ax::os_save_fpu_context(gprs[3] as usize);
+        nsmbw::audio::ax::os_save_fpu_context(gprs[5] as usize);
         0
     })
 }
@@ -4787,7 +4787,7 @@ unsafe fn n_801acf50(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::audio::ax::os_switch_fiber_ex(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::audio::ax::os_switch_fiber_ex(gprs[7] as usize, gprs[8] as usize);
         0
     })
 }
@@ -33772,7 +33772,7 @@ unsafe fn n_80640ea0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::hud::staff_credit_score::staff_credit_score_initialize_state_high_score_check(gprs[3] as usize);
+        nsmbw::hud::staff_credit_score::staff_credit_score_initialize_state_high_score_check_with_r27(gprs[3] as usize, gprs[27]);
         0
     })
 }
@@ -82613,6 +82613,8 @@ unsafe fn n_80781380(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
+        // `stw r31,0x1C(r1)` in the `0x20` frame.
+        crate::spill_saved_gprs(gprs, 0x20, 0x1C, 31);
         nsmbw::world_map::sub_player::da_wm_sub_player_get_player_order_table_index(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
@@ -86743,7 +86745,7 @@ unsafe fn n_8079bc10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::world_map::player::face_players_and_play_voice_8079bc10(gprs[3] as u32);
+        nsmbw::world_map::player::face_players_and_play_voice_with_r30(gprs[3], gprs[30]);
         0
     })
 }
@@ -87187,6 +87189,8 @@ unsafe fn n_8079fa10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
+        // `_savegpr_27` with `r11 = r1+0x30`: `r27..r31` at `+0x1C`.
+        crate::spill_saved_gprs(gprs, 0x30, 0x1C, 27);
         nsmbw::world_map::player::pick_enemy_course_number_8079fa10(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
@@ -119249,6 +119253,8 @@ unsafe fn n_80a715e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
+        // `_savegpr_26` with `r11 = r1+0x50` in the `0x60` frame.
+        crate::spill_saved_gprs(gprs, 0x60, 0x38, 26);
         nsmbw::enemies::wiggler::wiggler_start_walk_normal_clips_80a715e0(gprs[3] as usize);
         0
     })
@@ -119262,6 +119268,8 @@ unsafe fn n_80a71700(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
+        // `_savegpr_26` with `r11 = r1+0x50` in the `0x60` frame.
+        crate::spill_saved_gprs(gprs, 0x60, 0x38, 26);
         nsmbw::enemies::wiggler::wiggler_start_walk_angly_clips_80a71700(gprs[3] as usize);
         0
     })
@@ -145468,6 +145476,8 @@ unsafe fn n_80b1e6c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
+        // `stw r31,0x3C` / `r30,0x38` / `r29,0x34` in the `0x40` frame.
+        crate::spill_saved_gprs(gprs, 0x40, 0x34, 29);
         nsmbw::enemies::chain_chomp::da_en_wan_wan_initialize_state_attack_end(gprs[3] as usize);
         0
     })
@@ -170494,7 +170504,7 @@ unsafe fn n_800bbdd0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::point_project_onto_z0_plane(gprs[3] as usize, gprs[4] as usize);
+        hle_os::set_native_f1(nsmbw::game::stage::point_project_onto_z0_plane(gprs[3] as usize, gprs[4] as usize) as f64);
         0
     })
 }
@@ -188668,7 +188678,7 @@ unsafe fn n_802821e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::render::gx_band::nw4r_snd_voice_calc_mix_param(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as usize, gprs[7] as usize);
+        nsmbw::render::gx_band::nw4r_snd_voice_calc_mix_param_with_fprs(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, gprs[6] as usize, gprs[7] as usize, fprs);
         0
     })
 }
@@ -235003,7 +235013,7 @@ unsafe fn n_801ac840(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::runtime::os::machine_check_handler(gprs[3] as usize);
+        nsmbw::runtime::os::machine_check_handler(gprs[4] as usize);
         0
     })
 }
@@ -237156,7 +237166,7 @@ unsafe fn n_801bbbd0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::runtime::os::vi_retrace_handler(gprs[4] as u32);
+        nsmbw::runtime::os::vi_retrace_handler_with_r29(gprs[4], gprs[29]);
         0
     })
 }
@@ -261324,7 +261334,7 @@ pub const BODIES: &[(u32, NativeBody, Kind)] = &[
     (0x800B_BC70, n_800bbc70, Kind::Word),
     (0x800B_BC90, n_800bbc90, Kind::Void),
     (0x800B_BD30, n_800bbd30, Kind::Void),
-    (0x800B_BDD0, n_800bbdd0, Kind::Void),
+    (0x800B_BDD0, n_800bbdd0, Kind::Float),
     (0x800B_BE10, n_800bbe10, Kind::Void),
     (0x800B_BF00, n_800bbf00, Kind::Void),
     (0x800B_C140, n_800bc140, Kind::Void),

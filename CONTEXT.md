@@ -392,6 +392,39 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+- **2026-12-27, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 8:** 21 adapter handoffs from W3, W4, W6,
+  W10, W11, W12 and W13, each read in `main.dol` or the REL ELFs. Fixed:
+  - **Returns:** `0x800BBDD0` returns its `f1` (`Kind::Float`). The hand adapters of `0x801EF8B0` and
+    `0x801EFE60` are `HandKind::Word` and return the body's `r3`.
+  - **Live registers:**
+    - `0x80640EA0`: `_with_r27`
+    - `0x801BBBD0`: `_with_r29`, with the context in `r4`
+    - `0x802DFCB4`: radix from `r29:r28`, via `longlong2str_with_radix`
+    - `0x80082BE0`: `_with_r25`
+    - `0x8079BC10`: `_with_r30`
+  - **Argument registers:**
+    - `0x801AC840`: context in `r4`
+    - `0x801ACAD0`: context in `r4`
+    - `0x801ACC00`: context in `r5`
+    - `0x801ACF50`: `r7`/`r8`
+    - `0x802AD1A0`: `r3`, `r4`, `r6`
+    - `0x802AD1D0`: `r3`, `r5`, `r6`
+  - **Register-file entries:** `0x80187710` (`_with_gprs`, the `_savegpr_16` area at `+0x150`) and `0x802821E0`
+    (`_with_fprs`).
+  - **Callee-saved spills** (`spill_saved_gprs`):
+    - `0x80A715E0` and `0x80A71700`: `r26..r31` at `+0x38` of the `0x60` frame
+    - `0x80B1E6C0`: `r29..r31` at `+0x34`
+    - `0x8079FA10`: `_savegpr_27`, so `r27..r31` at `+0x1C` (the handoff named only `r27..r29`)
+    - `0x80781380`: `r31` at `+0x1C`
+  - **Unchanged:** `0x800BC140`. Its `f1` at exit is whatever `0x801C0500` or the previous loop pass left,
+    and it is a void node callback.
+  - **Blocked for W2** (a native adapter receives only `gprs`/`fprs`; LR and CR are not exposed):
+    `0x80C0F5C0`/`0x80C19810` (caller LR at entry `sp+4`), `0x802B0680` (`_with_lr`), `0x8014A660`
+    (`_with_lr`), and `0x8018F640` (`cr & 0x0200_0000`).
+  - **Open:** `0x80A715E0`/`0x80A71700` also save `f31` (`stfd` at `+0x50`, `psq_st` at `+0x58`), which is
+    not yet spilled.
+  - **Not built:** checked only with `rustfmt` on the changed hand adapters and `git diff --check`.
+
 - **2026-12-27, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 7:** fast-forwarded to `rust-nested-bodies`
   (`c26d4112`). Then, each read in `main.dol`:
   - `0x8026A420` now takes `(this: usize, count: i32)` from `r3`/`r4`.

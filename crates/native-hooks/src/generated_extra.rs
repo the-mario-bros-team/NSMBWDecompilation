@@ -20087,7 +20087,7 @@ unsafe fn nx_802ad1a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::render::gx_band::forward_to_root_vslot48_802ad1a0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32) as u32
+        nsmbw::render::gx_band::forward_to_root_vslot48_802ad1a0(gprs[3] as usize, gprs[4] as u32, gprs[6] as u32) as u32
     })
 }
 
@@ -20099,7 +20099,7 @@ unsafe fn nx_802ad1d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::render::gx_band::forward_to_vslot20_802ad1d0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32) as u32
+        nsmbw::render::gx_band::forward_to_vslot20_802ad1d0(gprs[3] as usize, gprs[5] as u32, gprs[6] as u32) as u32
     })
 }
 
@@ -35915,7 +35915,7 @@ unsafe fn nx_80187710(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::lyt::draw_window_frame_eight_cell_80187710(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize, gprs[6] as usize, gprs[7] as u32);
+        nsmbw::ui::lyt::draw_window_frame_eight_cell_80187710_with_gprs(gprs);
         0
     })
 }

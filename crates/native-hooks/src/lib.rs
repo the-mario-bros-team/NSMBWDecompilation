@@ -17166,7 +17166,7 @@ unsafe fn bg_scene_layer_draw_tile_window_adapter(
     nsmbw::platform::with_guest_runtime(runtime, || {
         let sp = gprs[1] as usize;
         let offset_y = nsmbw::platform::read_u32(sp + 0x08);
-        nsmbw::game::stage::bg_scene_layer_draw_tile_window(
+        nsmbw::game::stage::bg_scene_layer_draw_tile_window_with_r25(
             fprs[1][0],
             fprs[2][0],
             gprs[3] as usize,
@@ -17178,6 +17178,7 @@ unsafe fn bg_scene_layer_draw_tile_window_adapter(
             gprs[9],
             gprs[10],
             offset_y,
+            gprs[25],
         );
         0
     })
@@ -17546,8 +17547,7 @@ unsafe fn ctrl_msg_int_adapter(
         nsmbw::runtime::input::ctrl_msg_int(
             gprs[3], gprs[4], gprs[5], gprs[6], gprs[7], gprs[8], gprs[9], gprs[10], cb_arg,
             async_flag,
-        );
-        0
+        )
     })
 }
 
@@ -17561,8 +17561,7 @@ unsafe fn iusb_write_ctrl_msg_async_adapter(
         let cb_arg = nsmbw::platform::read_u32(sp + 0x08);
         nsmbw::runtime::input::iusb_write_ctrl_msg_async(
             gprs[3], gprs[4], gprs[5], gprs[6], gprs[7], gprs[8], gprs[9], gprs[10], cb_arg,
-        );
-        0
+        )
     })
 }
 
@@ -17877,7 +17876,14 @@ unsafe fn longlong2str_802dfcb4_adapter(
 ) -> u32 {
     nsmbw::platform::with_guest_runtime(runtime, || {
         let value = ((gprs[3] as u64) << 32) | (gprs[4] as u64);
-        nsmbw::runtime::cpp::longlong2str_802dfcb4(value, gprs[5] as usize, gprs[6] as usize) as u32
+        // An unknown conversion divides by the caller's `r29:r28` (0x802DFDC0).
+        let radix = ((gprs[29] as u64) << 32) | (gprs[28] as u64);
+        nsmbw::runtime::cpp::longlong2str_with_radix(
+            value,
+            gprs[5] as usize,
+            gprs[6] as usize,
+            Some(radix),
+        ) as u32
     })
 }
 
@@ -17976,8 +17982,8 @@ const HAND_GATED: &[(u32, hle_os::NativeBody, HandKind)] = &[
     (0x801D_1D20, dvd_low_get_no_disc_open_partition_params_801d1d20_adapter, HandKind::Word),
     (0x801E_E9A0, usb_log_adapter, HandKind::Void),
     (0x801E_EA50, usb_err_adapter, HandKind::Void),
-    (0x801E_F8B0, ctrl_msg_int_adapter, HandKind::Void),
-    (0x801E_FE60, iusb_write_ctrl_msg_async_adapter, HandKind::Void),
+    (0x801E_F8B0, ctrl_msg_int_adapter, HandKind::Word),
+    (0x801E_FE60, iusb_write_ctrl_msg_async_adapter, HandKind::Word),
     (0x801F_9C50, log_msg_adapter, HandKind::Void),
     (0x8020_4C2C, btm_inq_db_first_adapter, HandKind::Pair),
     (0x8020_4CE4, btm_inq_db_next_adapter, HandKind::Pair),
