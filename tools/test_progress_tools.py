@@ -25,6 +25,7 @@ def load_tool(name: str):
 audit = load_tool("progress_audit")
 coverage = load_tool("phase_coverage_report")
 sync = load_tool("check_readme_sync")
+cluster_tool = load_tool("difftest_cluster")
 
 
 class ProgressToolTests(unittest.TestCase):
@@ -87,6 +88,49 @@ class ProgressToolTests(unittest.TestCase):
         errors = sync.validate_readme(text, Path.cwd())
         self.assertTrue(any("undefined reference" in error for error in errors))
         self.assertTrue(any("is 50.00%" in error for error in errors))
+
+    def test_difftest_cluster_groups_source_system_signature_and_hooks(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "ledger").mkdir()
+            (root / "docs/rust-plan").mkdir(parents=True)
+            (root / "crates/native-hooks/src").mkdir(parents=True)
+            (root / "ledger/functions.csv").write_text(
+                "module,address,name,status,confidence,evidence,rust_file\n"
+                "runtime::cpp,80000000,fn_a,translated,high,test,src/runtime/cpp.rs\n"
+                "audio::ax,80000004,fn_b,translated,high,test,src/audio/ax.rs\n",
+                encoding="utf-8",
+            )
+            (root / "crates/native-hooks/src/generated.rs").write_text("unsafe fn n_80000000() {}\n", encoding="utf-8")
+            rows = {
+                0x80000000: {"address": "0x80000000", "status": "FAIL", "message": "r3 mismatch: expected 1 actual 2"},
+                0x80000004: {"address": "0x80000004", "status": "timeout", "message": "the Rust body timed out"},
+                0x80000008: {"address": "0x80000008", "status": "pass", "message": ""},
+            }
+            result = cluster_tool.cluster(rows, root)
+        self.assertEqual(result["clustered_rows"], 2)
+        self.assertEqual(result["by_system"], {"audio": 1, "runtime": 1})
+        self.assertEqual(result["by_signature"], {"does not return / timeout": 1, "r3 mismatch": 1})
+        self.assertEqual(result["hooked_failure_rows"], 1)
+        self.assertEqual(result["worklists"]["src/runtime/cpp.rs"]["items"][0]["address"], "0x80000000")
+
+    def test_difftest_cluster_signature_categories(self) -> None:
+        classify = cluster_tool.signature_for
+        self.assertEqual(classify("FAIL", "f1 mismatch"), "f1 mismatch")
+        self.assertEqual(classify("FAIL", "call trace mismatch at 0x80000000"), "call trace mismatch")
+        self.assertEqual(classify("FAIL", "RAM write differed"), "RAM write mismatch")
+        self.assertEqual(classify("suspect", "NaN sign differs"), "NaN sign")
+        self.assertEqual(classify("FAIL", "argument mismatch"), "arg mismatch")
+
+    def test_difftest_cluster_merge_uses_retest_status(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            base, overlay = root / "base.tsv", root / "overlay.tsv"
+            base.write_text("address\tstatus\tmessage\n0x80000000\tFAIL\tr3 mismatch\n", encoding="utf-8")
+            overlay.write_text("address\tstatus\tmessage\n0x80000000\tpass\tok\n0x80000004\tsuspect\tf1 mismatch\n", encoding="utf-8")
+            rows = cluster_tool.merge_rows(base=base, overlay=overlay)
+        self.assertEqual(rows[0x80000000]["status"], "pass")
+        self.assertEqual(rows[0x80000004]["status"], "suspect")
 
 
 if __name__ == "__main__":

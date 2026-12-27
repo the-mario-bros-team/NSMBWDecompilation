@@ -1,0 +1,306 @@
+use crate::layout_tree::{Color, Point, Rect, UiFrame, UiText};
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum StockItem {
+    Mushroom,
+    FireFlower,
+    MiniMushroom,
+    PropellerSuit,
+    PenguinSuit,
+    IceFlower,
+    Star,
+}
+
+impl StockItem {
+    fn label(self) -> &'static str {
+        match self {
+            Self::Mushroom => "MUSHROOM",
+            Self::FireFlower => "FIRE",
+            Self::MiniMushroom => "MINI",
+            Self::PropellerSuit => "PROPELLER",
+            Self::PenguinSuit => "PENGUIN",
+            Self::IceFlower => "ICE",
+            Self::Star => "STAR",
+        }
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct PlayerHud {
+    pub player: u8,
+    pub score: u32,
+    pub coins: u16,
+    pub lives: u8,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct HudState {
+    pub lives: u8,
+    pub coins: u16,
+    pub score: u32,
+    pub timer_seconds: u16,
+    pub star_coins: u8,
+    pub stock: Vec<StockItem>,
+    pub players: Vec<PlayerHud>,
+    pub world: u8,
+    pub course: u8,
+}
+
+impl Default for HudState {
+    fn default() -> Self {
+        Self {
+            lives: 5,
+            coins: 0,
+            score: 0,
+            timer_seconds: 300,
+            star_coins: 0,
+            stock: Vec::new(),
+            players: Vec::new(),
+            world: 1,
+            course: 1,
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, Default)]
+pub struct HudRenderer;
+
+impl HudRenderer {
+    pub fn stage(state: &HudState) -> UiFrame {
+        let mut frame = UiFrame::default();
+        let white = [255, 255, 255, 255];
+        add_text(
+            &mut frame,
+            "lives",
+            format!("MARIO x{:02}", state.lives),
+            Point { x: 16.0, y: 12.0 },
+            white,
+        );
+        add_text(
+            &mut frame,
+            "coins",
+            format!("COIN {:02}", state.coins),
+            Point { x: 16.0, y: 36.0 },
+            white,
+        );
+        add_text(
+            &mut frame,
+            "score",
+            format!("SCORE {:08}", state.score),
+            Point { x: 420.0, y: 12.0 },
+            white,
+        );
+        add_text(
+            &mut frame,
+            "timer",
+            format!("TIME {:03}", state.timer_seconds),
+            Point { x: 520.0, y: 36.0 },
+            white,
+        );
+        for index in 0..3 {
+            let filled = state.star_coins & (1 << index) != 0;
+            add_text(
+                &mut frame,
+                &format!("star-coin-{index}"),
+                if filled { "★" } else { "☆" }.into(),
+                Point {
+                    x: 260.0 + index as f32 * 28.0,
+                    y: 12.0,
+                },
+                [255, 220, 32, 255],
+            );
+        }
+        for (index, item) in state.stock.iter().take(7).enumerate() {
+            add_text(
+                &mut frame,
+                &format!("stock-{index}"),
+                item.label().into(),
+                Point {
+                    x: 16.0 + index as f32 * 86.0,
+                    y: 430.0,
+                },
+                [160, 232, 255, 255],
+            );
+        }
+        for (index, player) in state.players.iter().take(4).enumerate() {
+            let y = 390.0 - index as f32 * 24.0;
+            add_text(
+                &mut frame,
+                &format!("player-{}-score", player.player),
+                format!("P{} {:08}", player.player + 1, player.score),
+                Point { x: 450.0, y },
+                white,
+            );
+        }
+        frame
+    }
+
+    pub fn world_map(state: &HudState) -> UiFrame {
+        let mut frame = UiFrame::default();
+        add_text(
+            &mut frame,
+            "world",
+            format!("WORLD {:02}", state.world),
+            Point { x: 18.0, y: 16.0 },
+            [255, 255, 255, 255],
+        );
+        add_text(
+            &mut frame,
+            "course",
+            format!("COURSE {:02}", state.course),
+            Point { x: 18.0, y: 42.0 },
+            [255, 255, 255, 255],
+        );
+        add_text(
+            &mut frame,
+            "lives",
+            format!("LIVES {:02}", state.lives),
+            Point { x: 500.0, y: 16.0 },
+            [255, 255, 255, 255],
+        );
+        frame
+    }
+}
+
+fn add_text(frame: &mut UiFrame, pane: &str, text: String, at: Point, color: Color) {
+    frame.texts.push(UiText {
+        pane: pane.into(),
+        text,
+        bounds: Rect {
+            x: at.x,
+            y: at.y,
+            width: 160.0,
+            height: 24.0,
+        },
+        colors: [color; 2],
+        font: 0,
+        font_size: [18.0, 18.0],
+        alignment: 1,
+        alpha: 255,
+        clip: None,
+    });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn stage_hud_shows_lives_coins_score_and_timer() {
+        let state = HudState {
+            lives: 9,
+            coins: 42,
+            score: 12345,
+            timer_seconds: 88,
+            ..HudState::default()
+        };
+        let frame = HudRenderer::stage(&state);
+        let labels: Vec<_> = frame.texts.iter().map(|text| text.text.as_str()).collect();
+        assert!(labels.contains(&"MARIO x09"));
+        assert!(labels.contains(&"COIN 42"));
+        assert!(labels.contains(&"SCORE 00012345"));
+        assert!(labels.contains(&"TIME 088"));
+    }
+
+    #[test]
+    fn three_star_coin_slots_reflect_mask() {
+        let state = HudState {
+            star_coins: 0b101,
+            ..HudState::default()
+        };
+        let frame = HudRenderer::stage(&state);
+        let coins: Vec<_> = frame
+            .texts
+            .iter()
+            .filter(|text| text.pane.starts_with("star-coin"))
+            .map(|text| text.text.as_str())
+            .collect();
+        assert_eq!(coins, vec!["★", "☆", "★"]);
+    }
+
+    #[test]
+    fn stock_inventory_is_limited_to_seven_slots() {
+        let state = HudState {
+            stock: vec![StockItem::Star; 9],
+            ..HudState::default()
+        };
+        let frame = HudRenderer::stage(&state);
+        assert_eq!(
+            frame
+                .texts
+                .iter()
+                .filter(|text| text.pane.starts_with("stock-"))
+                .count(),
+            7
+        );
+    }
+
+    #[test]
+    fn multiplayer_scoreboards_show_each_player_in_order() {
+        let state = HudState {
+            players: vec![
+                PlayerHud {
+                    player: 0,
+                    score: 12,
+                    coins: 2,
+                    lives: 4,
+                },
+                PlayerHud {
+                    player: 1,
+                    score: 99,
+                    coins: 5,
+                    lives: 3,
+                },
+            ],
+            ..HudState::default()
+        };
+        let frame = HudRenderer::stage(&state);
+        assert_eq!(
+            frame
+                .texts
+                .iter()
+                .filter(|text| text.pane.contains("-score"))
+                .count(),
+            2
+        );
+        assert_eq!(frame.texts.last().unwrap().text, "P2 00000099");
+    }
+
+    #[test]
+    fn world_map_hud_binds_world_course_and_lives() {
+        let state = HudState {
+            world: 8,
+            course: 3,
+            lives: 6,
+            ..HudState::default()
+        };
+        let frame = HudRenderer::world_map(&state);
+        assert_eq!(
+            frame
+                .texts
+                .iter()
+                .map(|text| text.text.as_str())
+                .collect::<Vec<_>>(),
+            vec!["WORLD 08", "COURSE 03", "LIVES 06"]
+        );
+    }
+
+    #[test]
+    fn hud_frame_hash_is_deterministic() {
+        let state = HudState::default();
+        assert_eq!(
+            HudRenderer::stage(&state).stable_hash(),
+            HudRenderer::stage(&state).stable_hash()
+        );
+    }
+
+    #[test]
+    fn score_changes_frame_hash() {
+        let a = HudRenderer::stage(&HudState::default());
+        let b = HudRenderer::stage(&HudState {
+            score: 1,
+            ..HudState::default()
+        });
+        assert_ne!(a.stable_hash(), b.stable_hash());
+    }
+}
