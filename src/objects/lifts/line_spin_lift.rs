@@ -696,14 +696,38 @@ pub unsafe fn release_line_spin_latches_806eb0e0(actor: usize) {
 /// and are constant-true on a live object.
 pub unsafe fn destroy_line_spin_bolt_806eb880(this: usize, free_flag: i32) -> usize {
     if this != 0 {
-        abi_call2!(0x8015_F9F0, this + 0x6C8, 0);
-        abi_call2!(0x8015_F9F0, this + 0x68C, 0);
-        abi_call4!(0x802D_CA98, this + 0x604, crate::platform::rel(0x8060_1D10u32), 8, 7);
-        abi_call4!(0x802D_CA98, this + 0x534, crate::platform::rel(0x8066_91D0u32), 0x60, 2);
+        if (this as u32).wrapping_add(0x604) != 0 {
+            if (this as u32).wrapping_add(0x670) != 0 {
+                if (this as u32).wrapping_add(0x6B0) != 0 && (this as u32).wrapping_add(0x6C8) != 0
+                {
+                    abi_call2!(0x8015_F9F0, this + 0x6C8, 0);
+                }
+                if (this as u32).wrapping_add(0x674) != 0 && (this as u32).wrapping_add(0x68C) != 0
+                {
+                    abi_call2!(0x8015_F9F0, this + 0x68C, 0);
+                }
+            }
+            abi_call4!(
+                0x802D_CA98,
+                this + 0x604,
+                crate::platform::rel(0x8060_1D10u32),
+                8,
+                7
+            );
+        }
+        abi_call4!(
+            0x802D_CA98,
+            this + 0x534,
+            crate::platform::rel(0x8066_91D0u32),
+            0x60,
+            2
+        );
         abi_call2!(0x8016_A340, this + 0x528, 0xFFFF_FFFF);
         abi_call2!(0x8016_A780, this + 0x508, 0xFFFF_FFFF);
-        abi_call4!(0x802D_CA98, this + 0x3F4, 0x8016_9D20, 0x40, 3);
-        abi_call2!(0x8006_9060, this + 0x3D4, 0xFFFF_FFFF);
+        if (this as u32).wrapping_add(0x3D4) != 0 {
+            abi_call4!(0x802D_CA98, this + 0x3F4, 0x8016_9D20, 0x40, 3);
+            abi_call2!(0x8006_9060, this + 0x3D4, 0xFFFF_FFFF);
+        }
         abi_call2!(0x8006_71B0, this, 0);
         if free_flag > 0 {
             abi_call1!(0x8016_2920, this);

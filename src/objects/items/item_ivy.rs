@@ -810,11 +810,19 @@ pub unsafe fn step_ivy_anim_rate_80a8b300(actor: usize) {
 pub unsafe fn delete_ivy_item_80a8b5b0(actor: usize, mode: i32) -> usize {
     if actor != 0 {
         call2(FN_8007F810, (actor + 0x5F4) as u32, 0xFFFF_FFFF);
-        call2(FN_801676A0, (actor + DaEnItemIvy::OFFSET_UNK_5C8) as u32, 0xFFFF_FFFF);
-        if actor + 0x58C != 0 {
+        call2(
+            FN_801676A0,
+            (actor + DaEnItemIvy::OFFSET_UNK_5C8) as u32,
+            0xFFFF_FFFF,
+        );
+        if (actor as u32).wrapping_add(0x58C) != 0 {
             call2(FN_80168D80, (actor + 0x58C) as u32, 0);
         }
-        call2(FN_80169D20, (actor + DaEnItemIvy::OFFSET_UNK_54C) as u32, 0xFFFF_FFFF);
+        call2(
+            FN_80169D20,
+            (actor + DaEnItemIvy::OFFSET_UNK_54C) as u32,
+            0xFFFF_FFFF,
+        );
         call2(FN_80069060, (actor + 0x52C) as u32, 0xFFFF_FFFF);
         call2(FN_80095130, actor as u32, 0);
         if mode > 0 {

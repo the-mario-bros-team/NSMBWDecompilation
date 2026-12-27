@@ -277,8 +277,16 @@ pub unsafe fn d_en_boss_construct(this: usize) -> usize {
 pub unsafe fn d_en_boss_destruct(this: usize, size: i32) -> usize {
     if this != 0 {
         let boss = DEnBoss::at(this);
-        platform::call4(0x802D_CA98, boss.handles_addr(), HANDLE_DTOR, HANDLE_SIZE as u32, HANDLE_COUNT);
-        platform::call2(0x8019_7380, boss.sound_addr(), 0);
+        if (this as u32).wrapping_add(0x544) != 0 {
+            platform::call4(
+                0x802D_CA98,
+                boss.handles_addr(),
+                HANDLE_DTOR,
+                HANDLE_SIZE as u32,
+                HANDLE_COUNT,
+            );
+            platform::call2(0x8019_7380, boss.sound_addr(), 0);
+        }
         platform::call2(0x8006_9060, boss.allocator_addr(), 0xFFFF_FFFF);
         platform::call2(0x8009_5130, this as u32, 0);
         if size > 0 {

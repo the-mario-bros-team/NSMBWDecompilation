@@ -42,10 +42,14 @@ use crate::game::layouts::{DaMovePipeCursor};
 /// high - the four guards and calls are literal.
 pub unsafe fn destroy_800448a0(this: usize, destroy: i32) -> usize {
     if this != 0 {
-        if this + 0x3C8 != 0 {
+        if (this as u32).wrapping_add(0x3C8) != 0 {
             platform::call2(W72_MEMBER_STOP_8016A030, (this + 0x3C8) as u32, 0);
         }
-        platform::call2(W72_MEMBER_RESET_80069060, (this + 0x3A8) as u32, 0xFFFF_FFFF);
+        platform::call2(
+            W72_MEMBER_RESET_80069060,
+            (this + 0x3A8) as u32,
+            0xFFFF_FFFF,
+        );
         platform::call2(W72_MEMBER_RESET_800642B0, this as u32, 0);
         if destroy > 0 {
             platform::call1(W72_HEAP_FREE_80162920, this as u32);

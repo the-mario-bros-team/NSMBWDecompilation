@@ -293,11 +293,12 @@ pub unsafe fn rebuild_hand_light_transform_80690c50(actor: usize) -> u32 {
 /// high - the release order, all nine offsets and the final free are literal.
 pub unsafe fn destroy_hand_light_80690e90(owner: usize, free: i32) -> usize {
     if owner != 0 {
-        // observed: the C guards on `owner + 0x4DC != 0`, which is always true.
-        abi_call2!(0x8016_76A0, owner + 0x590, 0xFFFF_FFFF);
-        abi_call2!(0x8016_9D20, owner + 0x550, 0xFFFF_FFFF);
-        abi_call2!(0x8016_A780, owner + 0x530, 0xFFFF_FFFF);
-        abi_call2!(0x8016_A780, owner + 0x4DC, 0xFFFF_FFFF);
+        if (owner as u32).wrapping_add(0x4DC) != 0 {
+            abi_call2!(0x8016_76A0, owner + 0x590, 0xFFFF_FFFF);
+            abi_call2!(0x8016_9D20, owner + 0x550, 0xFFFF_FFFF);
+            abi_call2!(0x8016_A780, owner + 0x530, 0xFFFF_FFFF);
+            abi_call2!(0x8016_A780, owner + 0x4DC, 0xFFFF_FFFF);
+        }
         abi_call2!(0x8016_A780, owner + 0x4A4, 0xFFFF_FFFF);
         abi_call2!(0x8016_5E70, owner + 0x478, 0xFFFF_FFFF);
         abi_call2!(0x8016_76A0, owner + 0x44C, 0xFFFF_FFFF);

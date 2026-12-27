@@ -6459,15 +6459,10 @@ pub unsafe fn stage_block_model_destroy(object: usize, size: i32) -> usize {
         let key = SStageBlockModelS::at(object).unk_0();
         if key != 0 {
             let entry = if key == 0xFFFF_FF9C { 0 } else { key };
-            platform::call3(
-                0x8016_1800,
-                (key as usize + 100) as u32,
-                object as u32,
-                entry,
-            );
+            platform::call3(0x8016_1800, key.wrapping_add(100), object as u32, entry);
         }
         if size > 0 {
-            platform::call1(DELETE, object as u32);
+            platform::call1(0x802B_9280, object as u32);
         }
     }
     object

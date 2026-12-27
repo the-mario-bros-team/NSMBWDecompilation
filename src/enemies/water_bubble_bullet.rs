@@ -363,11 +363,23 @@ pub unsafe fn water_bubble_bullet_destruct_80b21eb0(actor: usize, mode: i32) -> 
     if actor != 0 {
         // observed: the export tests `actor + 0x584 != 0`, which is only false
         // when the actor is null; the check is kept for shape.
-        if actor + DaEnWaterBubbleBullet::OFFSET_UNK_584 != 0 {
-            call2(FANM_DT, (actor + DaEnWaterBubbleBullet::OFFSET_UNK_584) as u32, 0);
+        if (actor as u32).wrapping_add(0x584) != 0 {
+            call2(
+                FANM_DT,
+                (actor + DaEnWaterBubbleBullet::OFFSET_UNK_584) as u32,
+                0,
+            );
         }
-        call2(MDL_DT, (actor + DaEnWaterBubbleBullet::OFFSET_UNK_544) as u32, 0xFFFF_FFFF);
-        call2(D_HEAP_ALLOCATOR_DT, water_bubble_bullet.unk_524_addr(), 0xFFFF_FFFF);
+        call2(
+            MDL_DT,
+            (actor + DaEnWaterBubbleBullet::OFFSET_UNK_544) as u32,
+            0xFFFF_FFFF,
+        );
+        call2(
+            D_HEAP_ALLOCATOR_DT,
+            water_bubble_bullet.unk_524_addr(),
+            0xFFFF_FFFF,
+        );
         call2(D_EN_DT, actor as u32, 0);
         if mode > 0 {
             call1(F_BASE_DL, actor as u32);

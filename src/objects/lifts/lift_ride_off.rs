@@ -1426,10 +1426,26 @@ pub unsafe fn sum_ride_off_rider_load_806d6b70(actor: usize) -> u32 {
 /// folded into it.
 pub unsafe fn destroy_ride_off_806d7050(actor: usize, free: i32) -> usize {
     if actor != 0 {
-        abi_call4!(0x802D_CA98, actor + 0xBB4, crate::platform::rel(0x8069_48F0u32), 0x5C, 9);
-        abi_call2!(0x8016_5E70, actor + DaLiftRideOff::OFFSET_WARNING_CLIP, 0xFFFF_FFFF);
-        abi_call2!(0x8016_6A70, actor + DaLiftRideOff::OFFSET_NUMBER_ANIMATION, 0xFFFF_FFFF);
-        abi_call2!(0x8016_8D80, actor + DaLiftRideOff::OFFSET_CLIP_BLOCK, 0);
+        abi_call4!(
+            0x802D_CA98,
+            actor + 0xBB4,
+            crate::platform::rel(0x8069_48F0u32),
+            0x5C,
+            9
+        );
+        abi_call2!(
+            0x8016_5E70,
+            actor + DaLiftRideOff::OFFSET_WARNING_CLIP,
+            0xFFFF_FFFF
+        );
+        abi_call2!(
+            0x8016_6A70,
+            actor + DaLiftRideOff::OFFSET_NUMBER_ANIMATION,
+            0xFFFF_FFFF
+        );
+        if (actor as u32).wrapping_add(0x434) != 0 {
+            abi_call2!(0x8016_8D80, actor + DaLiftRideOff::OFFSET_CLIP_BLOCK, 0);
+        }
         abi_call2!(0x8016_9D20, actor + 0x3F4, 0xFFFF_FFFF);
         abi_call2!(0x8006_9060, actor + 0x3D4, 0xFFFF_FFFF);
         abi_call2!(0x8006_71B0, actor, 0);

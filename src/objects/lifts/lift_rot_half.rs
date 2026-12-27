@@ -719,11 +719,21 @@ pub unsafe fn cache_followed_actor_position_80abac40(actor: usize, record: usize
 /// re-tests cannot fail for a non-null base.
 pub unsafe fn destroy_lift_rot_half_actor_80abad60(object: usize, free: i32) -> usize {
     if object != 0 {
-        // observed: the export re-tests `object + 0x65C`, `object + 0x620` and
-        // the two holder offsets against null; none can wrap here.
-        call2(W101_FN_8015F9F0, (object + 0x65C) as u32, 0);
-        call2(W101_FN_8015F9F0, (object + 0x620) as u32, 0);
-        call2(FN_800DAE00, (object + 0x584) as u32, 0);
+        if (object as u32).wrapping_add(0x604) != 0 {
+            if (object as u32).wrapping_add(0x644) != 0 && (object as u32).wrapping_add(0x65C) != 0
+            {
+                // observed: the export re-tests `object + 0x65C`, `object + 0x620` and
+                // the two holder offsets against null; none can wrap here.
+                call2(W101_FN_8015F9F0, (object + 0x65C) as u32, 0);
+            }
+            if (object as u32).wrapping_add(0x608) != 0 && (object as u32).wrapping_add(0x620) != 0
+            {
+                call2(W101_FN_8015F9F0, (object + 0x620) as u32, 0);
+            }
+        }
+        if (object as u32).wrapping_add(0x584) != 0 {
+            call2(FN_800DAE00, (object + 0x584) as u32, 0);
+        }
         call2(FN_80169D20, (object + 0x544) as u32, 0xFFFF_FFFF);
         call2(FN_80069060, (object + 0x524) as u32, 0xFFFF_FFFF);
         call2(FN_80095130, object as u32, 0);

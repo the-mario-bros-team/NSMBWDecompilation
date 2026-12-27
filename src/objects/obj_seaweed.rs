@@ -81,7 +81,9 @@ pub unsafe fn class_init_80719d00() -> usize {
 /// non-zero after the outer null test, so it is folded into the outer guard.
 pub unsafe fn destroy_seaweed_actor_8071a230(this: usize, free_flag: i32) -> usize {
     if this != 0 {
-        abi_call2!(0x8016_8D80, this + 0x584, 0);
+        if (this as u32).wrapping_add(0x584) != 0 {
+            abi_call2!(0x8016_8D80, this + 0x584, 0);
+        }
         abi_call2!(0x8016_9D20, this + 0x544, 0xFFFF_FFFF);
         abi_call2!(0x8006_9060, this + 0x524, 0xFFFF_FFFF);
         abi_call2!(0x8009_5130, this, 0);

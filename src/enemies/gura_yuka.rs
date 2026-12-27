@@ -859,12 +859,28 @@ pub unsafe fn da_en_gura_yuka_draw(actor: usize) -> u32 {
 /// high - every release call and the free guard are explicit.
 pub unsafe fn da_en_gura_yuka_destruct(actor: usize, free_flag: i32) -> usize {
     if actor != 0 {
-        if actor + DActorMultiState::OFFSET_STATE_MGR + 120 != 0 {
-            call2(D_RIDE_CTR_DT, (actor + DActorMultiState::OFFSET_STATE_MGR + 120) as u32, 0);
+        if (actor as u32).wrapping_add(0x40C) != 0 {
+            call2(
+                D_RIDE_CTR_DT,
+                (actor + DActorMultiState::OFFSET_STATE_MGR + 120) as u32,
+                0,
+            );
         }
-        call2(SMDL_DT, (actor + DActorMultiState::OFFSET_STATE_MGR + 108) as u32, 0xFFFF_FFFF);
-        call2(SMDL_DT, (actor + DActorMultiState::OFFSET_STATE_MGR + 96) as u32, 0xFFFF_FFFF);
-        call2(D_HEAP_ALLOCATOR_DT, (actor + DActorMultiState::OFFSET_STATE_MGR + 64) as u32, 0xFFFF_FFFF);
+        call2(
+            SMDL_DT,
+            (actor + DActorMultiState::OFFSET_STATE_MGR + 108) as u32,
+            0xFFFF_FFFF,
+        );
+        call2(
+            SMDL_DT,
+            (actor + DActorMultiState::OFFSET_STATE_MGR + 96) as u32,
+            0xFFFF_FFFF,
+        );
+        call2(
+            D_HEAP_ALLOCATOR_DT,
+            (actor + DActorMultiState::OFFSET_STATE_MGR + 64) as u32,
+            0xFFFF_FFFF,
+        );
         call2(D_ACTOR_STATE_DT, actor as u32, 0);
         if free_flag > 0 {
             call1(F_BASE_DL, actor as u32);

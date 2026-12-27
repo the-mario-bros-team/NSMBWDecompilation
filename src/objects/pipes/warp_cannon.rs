@@ -596,7 +596,7 @@ pub unsafe fn destroy_warp_cannon_80750220(actor: usize, free_count: i32) -> usi
         abi_call2!(0x8007_F810, actor + 0x580, 0xFFFF_FFFF);
         abi_call2!(0x8007_F810, actor + 0x49C, 0xFFFF_FFFF);
         abi_call2!(0x8016_6A70, actor + 0x468, 0xFFFF_FFFF);
-        if actor + 0x430 != 0 {
+        if (actor as u32).wrapping_add(0x430) != 0 {
             abi_call2!(0x8016_8D80, actor + 0x430, 0);
         }
         abi_call2!(0x8016_9D20, actor + 0x3F0, 0xFFFF_FFFF);

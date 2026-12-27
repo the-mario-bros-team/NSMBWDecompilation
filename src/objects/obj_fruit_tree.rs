@@ -148,8 +148,9 @@ pub unsafe fn update_fruit_tree_transform_80708860(owner: usize) -> u32 {
 /// true after the outer guard and is preserved as the compiler left it.
 pub unsafe fn destroy_fruit_tree_807089d0(owner: usize, free: i32) -> usize {
     if owner != 0 {
-        // observed: the C keeps the always-true `param_1 + 0x584 != 0` test.
-        abi_call2!(0x8016_8D80, owner + 0x584, 0);
+        if (owner as u32).wrapping_add(0x584) != 0 {
+            abi_call2!(0x8016_8D80, owner + 0x584, 0);
+        }
         abi_call2!(0x8016_9D20, owner + 0x544, 0xFFFF_FFFF);
         abi_call2!(0x8006_9060, owner + 0x524, 0xFFFF_FFFF);
         abi_call2!(0x8009_5130, owner, 0);

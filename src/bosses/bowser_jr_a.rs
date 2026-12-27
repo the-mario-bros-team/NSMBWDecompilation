@@ -756,9 +756,12 @@ pub unsafe fn da_en_boss_koopa_jr_a_execute(actor: usize) -> u32 {
 /// high - the guard, the three calls and the release condition are literal.
 pub unsafe fn da_en_boss_koopa_jr_a_destruct(this: usize, free_it: i32) -> usize {
     if this != 0 {
-        // observed: `param_1 + 0xc60 != 0` is always true; kept as printed.
-        if this + DaEnBossKoopaJrA::OFFSET_EFFECT != 0 {
-            platform::call2(0x802D_7B20, (this + DaEnBossKoopaJrA::OFFSET_EFFECT) as u32, 0);
+        if (this as u32).wrapping_add(0xC60) != 0 {
+            platform::call2(
+                0x802D_7B20,
+                (this + DaEnBossKoopaJrA::OFFSET_EFFECT) as u32,
+                0,
+            );
         }
         platform::call2(0x8009_AF40, this as u32, 0);
         if free_it > 0 {

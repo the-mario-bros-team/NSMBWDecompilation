@@ -205,11 +205,11 @@ pub unsafe fn destroy_rail_poly_ice_actor_80aedac0(this: usize, flag: i32) -> us
     // observed: two `beq` test the same `cr0` from one `cmpi r3,0`.
     if this != 0 {
         // observed: `addic. r31,r3,0x694` / `beq` - the inlined `if (&member)`.
-        if this + 0x694 != 0 {
-            if this + 0x6D4 != 0 && this + 0x6EC != 0 {
+        if (this as u32).wrapping_add(0x694) != 0 {
+            if (this as u32).wrapping_add(0x6D4) != 0 && (this as u32).wrapping_add(0x6EC) != 0 {
                 let _ = call2(W134_FN_8015F9F0, (this + 0x6EC) as u32, 0);
             }
-            if this + 0x698 != 0 && this + 0x6B0 != 0 {
+            if (this as u32).wrapping_add(0x698) != 0 && (this as u32).wrapping_add(0x6B0) != 0 {
                 let _ = call2(W134_FN_8015F9F0, (this + 0x6B0) as u32, 0);
             }
         }

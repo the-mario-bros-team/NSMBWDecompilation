@@ -371,10 +371,14 @@ pub unsafe fn gesso_child_bind_dead_clip_80a65d40(actor: usize) {
 pub unsafe fn da_en_gesso_child_destruct(actor: usize, mode: i32) -> usize {
     let gesso_child = DaEnGessoChild::at(actor);
     if actor != 0 {
-        if actor + DaEnGessoChild::OFFSET_UNK_584 != 0 {
+        if (actor as u32).wrapping_add(0x584) != 0 {
             call2(FANM_DT, (actor + DaEnGessoChild::OFFSET_UNK_584) as u32, 0);
         }
-        call2(MDL_DT, (actor + DaEnGessoChild::OFFSET_UNK_544) as u32, 0xFFFF_FFFF);
+        call2(
+            MDL_DT,
+            (actor + DaEnGessoChild::OFFSET_UNK_544) as u32,
+            0xFFFF_FFFF,
+        );
         call2(D_HEAP_ALLOCATOR_DT, gesso_child.unk_524_addr(), 0xFFFF_FFFF);
         call2(D_EN_DT, actor as u32, 0);
         if mode > 0 {

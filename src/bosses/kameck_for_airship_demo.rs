@@ -110,28 +110,70 @@ pub unsafe fn da_kameck_for_airship_demo_da_kameck_for_airship_demo_c(actor: usi
 /// constructor is [`da_kameck_for_airship_demo_da_kameck_for_airship_demo_c`].
 pub unsafe fn da_kameck_for_airship_demo_destruct(this: usize, free: i32) -> usize {
     if this != 0 {
-        if this + DaKameckForAirshipDemo::OFFSET_EFFECT != 0 {
+        if (this as u32).wrapping_add(0x744) != 0 {
             abi_call2!(0x802D_7B20, this + DaKameckForAirshipDemo::OFFSET_EFFECT, 0);
         }
-        abi_call4!(0x802D_CA98, this + DaKameckForAirshipDemo::OFFSET_ENTRIES, crate::platform::rel(0x8068_5BA0u32), 0x18, 3);
-        if this + DaKameckForAirshipDemo::OFFSET_UNK_6E0 != 0 {
-            abi_call2!(0x802B_E7C0, this + DaKameckForAirshipDemo::OFFSET_UNK_6EC, 0xFFFF_FFFF);
-            abi_call2!(0x802B_E7C0, this + DaKameckForAirshipDemo::OFFSET_UNK_6E0, 0);
+        abi_call4!(
+            0x802D_CA98,
+            this + DaKameckForAirshipDemo::OFFSET_ENTRIES,
+            crate::platform::rel(0x8068_5BA0u32),
+            0x18,
+            3
+        );
+        if (this as u32).wrapping_add(0x6E0) != 0 {
+            abi_call2!(
+                0x802B_E7C0,
+                this + DaKameckForAirshipDemo::OFFSET_UNK_6EC,
+                0xFFFF_FFFF
+            );
+            abi_call2!(
+                0x802B_E7C0,
+                this + DaKameckForAirshipDemo::OFFSET_UNK_6E0,
+                0
+            );
         }
-        abi_call2!(0x800E_8160, this + DaKameckForAirshipDemo::OFFSET_UNK_6C8, 0xFFFF_FFFF);
-        if this + DaKameckForAirshipDemo::OFFSET_ANIM != 0 {
+        abi_call2!(
+            0x800E_8160,
+            this + DaKameckForAirshipDemo::OFFSET_UNK_6C8,
+            0xFFFF_FFFF
+        );
+        if (this as u32).wrapping_add(0x678) != 0 {
             abi_call2!(0x8016_8D80, this + DaKameckForAirshipDemo::OFFSET_ANIM, 0);
         }
-        abi_call2!(0x8016_9D20, this + DaKameckForAirshipDemo::OFFSET_MODEL_638, 0xFFFF_FFFF);
-        if this + DaKameckForAirshipDemo::OFFSET_CHR_ANIM_5FC != 0 {
-            abi_call2!(0x8016_8D80, this + DaKameckForAirshipDemo::OFFSET_CHR_ANIM_5FC, 0);
+        abi_call2!(
+            0x8016_9D20,
+            this + DaKameckForAirshipDemo::OFFSET_MODEL_638,
+            0xFFFF_FFFF
+        );
+        if (this as u32).wrapping_add(0x5FC) != 0 {
+            abi_call2!(
+                0x8016_8D80,
+                this + DaKameckForAirshipDemo::OFFSET_CHR_ANIM_5FC,
+                0
+            );
         }
-        abi_call2!(0x8016_9D20, this + DaKameckForAirshipDemo::OFFSET_MODEL_5BC, 0xFFFF_FFFF);
-        if this + DaKameckForAirshipDemo::OFFSET_CHR_ANIM_584 != 0 {
-            abi_call2!(0x8016_8D80, this + DaKameckForAirshipDemo::OFFSET_CHR_ANIM_584, 0);
+        abi_call2!(
+            0x8016_9D20,
+            this + DaKameckForAirshipDemo::OFFSET_MODEL_5BC,
+            0xFFFF_FFFF
+        );
+        if (this as u32).wrapping_add(0x584) != 0 {
+            abi_call2!(
+                0x8016_8D80,
+                this + DaKameckForAirshipDemo::OFFSET_CHR_ANIM_584,
+                0
+            );
         }
-        abi_call2!(0x8016_9D20, this + DaKameckForAirshipDemo::OFFSET_MODEL_544, 0xFFFF_FFFF);
-        abi_call2!(0x8006_9060, this + DaKameckForAirshipDemo::OFFSET_ALLOCATOR, 0xFFFF_FFFF);
+        abi_call2!(
+            0x8016_9D20,
+            this + DaKameckForAirshipDemo::OFFSET_MODEL_544,
+            0xFFFF_FFFF
+        );
+        abi_call2!(
+            0x8006_9060,
+            this + DaKameckForAirshipDemo::OFFSET_ALLOCATOR,
+            0xFFFF_FFFF
+        );
         abi_call2!(0x8009_5130, this, 0);
         if free > 0 {
             abi_call1!(0x8016_2920, this);

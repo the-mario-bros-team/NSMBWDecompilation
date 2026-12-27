@@ -204,7 +204,9 @@ pub unsafe fn da_en_koopa_door_destruct(actor: usize, free_flag: i32) -> usize {
     if actor != 0 {
         call2(ANM_MAT_CLR_DT, door.owner_b_addr(), 0xFFFF_FFFF);
         call2(ANM_TEX_SRT_DT, door.owner_a_addr(), 0xFFFF_FFFF);
-        call2(FANM_DT, door.anim_holder_addr(), 0);
+        if (actor as u32).wrapping_add(0x584) != 0 {
+            call2(FANM_DT, door.anim_holder_addr(), 0);
+        }
         call2(MDL_DT, door.model_addr(), 0xFFFF_FFFF);
         call2(D_HEAP_ALLOCATOR_DT, door.heap_alloc_addr(), 0xFFFF_FFFF);
         call2(D_EN_DT, actor as u32, 0);

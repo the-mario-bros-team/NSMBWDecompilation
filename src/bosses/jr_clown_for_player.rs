@@ -77,10 +77,14 @@ pub unsafe fn da_jr_clown_for_player_construct(actor: usize) -> usize {
 /// high - the three releases, the free guard and the return are explicit.
 pub unsafe fn da_jr_clown_for_player_destruct(this: usize, free: i32) -> usize {
     if this != 0 {
-        if this + DaJrClownForPlayer::OFFSET_EFFECT != 0 {
+        if (this as u32).wrapping_add(0xEAC) != 0 {
             abi_call2!(0x802D_7B20, this + DaJrClownForPlayer::OFFSET_EFFECT, 0);
         }
-        abi_call2!(0x8007_F810, this + DaJrClownForPlayer::OFFSET_BG_COLLISION, 0xFFFF_FFFF);
+        abi_call2!(
+            0x8007_F810,
+            this + DaJrClownForPlayer::OFFSET_BG_COLLISION,
+            0xFFFF_FFFF
+        );
         abi_call2!(0x800A_2F40, this, 0);
         if free > 0 {
             abi_call1!(0x8016_2920, this);

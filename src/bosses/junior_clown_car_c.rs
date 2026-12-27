@@ -247,9 +247,9 @@ pub unsafe fn load_koopa_clown_model_8069dce0(actor: usize) {
 /// `object + 0xD98 != 0` test is always true and is noted in the body.
 pub unsafe fn da_jr_clown_c_destruct(object: usize, free: i32) -> usize {
     if object != 0 {
-        // observed: the C tests `object + 0xD98 != 0`, which holds for every
-        // non-null object; the compiler emitted it as the sub-object guard.
-        abi_call2!(0x802D_7B20, object + 0xD98, 0);
+        if (object as u32).wrapping_add(0xD98) != 0 {
+            abi_call2!(0x802D_7B20, object + 0xD98, 0);
+        }
         abi_call2!(0x800A_2F40, object, 0);
         if free > 0 {
             abi_call1!(0x8016_2920, object);

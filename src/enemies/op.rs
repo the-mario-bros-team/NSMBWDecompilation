@@ -661,8 +661,7 @@ pub unsafe fn op_build_bg_corners_and_commit_80ad5690(this: usize) {
 pub unsafe fn da_en_op_destruct(this: usize, flags: i32) -> usize {
     let op = DaEnOP::at(this);
     if this != 0 {
-        // observed: the export tests `this + 0x6DC`, which is always non-null.
-        if op.cell_heap_addr() as usize != 0 {
+        if (this as u32).wrapping_add(0x6DC) != 0 {
             call4(
                 DESTROY_ARR,
                 op.blocks_addr(),
@@ -674,7 +673,7 @@ pub unsafe fn da_en_op_destruct(this: usize, flags: i32) -> usize {
         }
         call2(D_BG_CTR_DT, op.bg_ctr_addr(), 0xFFFF_FFFF);
         // observed: two guards, a null `this` check (`-0x564`) and `+0x57C`.
-        if this != 0usize.wrapping_sub(0x564) && op.state_method_addr() as usize != 0 {
+        if (this as u32).wrapping_add(0x564) != 0 && (this as u32).wrapping_add(0x57C) != 0 {
             call2(S_STATE_METHOD_DT, op.state_method_addr(), 0);
         }
         call2(SMDL_DT, op.model_addr(), 0xFFFF_FFFF);

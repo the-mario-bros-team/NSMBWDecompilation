@@ -661,8 +661,14 @@ pub unsafe fn refresh_lift_slide_presence_806ddd40(actor: usize) {
 /// the export prints it.
 pub unsafe fn destroy_lift_slide_kinoko_806de400(object: usize, free: i32) -> usize {
     if object != 0 {
-        abi_call4!(0x802D_CA98, object + 0x5BC, crate::platform::rel(0x8066_91D0u32), 0x60, 3);
-        if object + 0x474 != 0 {
+        abi_call4!(
+            0x802D_CA98,
+            object + 0x5BC,
+            crate::platform::rel(0x8066_91D0u32),
+            0x60,
+            3
+        );
+        if (object as u32).wrapping_add(0x474) != 0 {
             abi_call4!(0x802D_CA98, object + 0x494, 0x8016_9D20, 0x40, 3);
             abi_call2!(0x8006_9060, object + 0x474, 0xFFFF_FFFF);
         }

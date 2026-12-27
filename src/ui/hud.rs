@@ -10041,10 +10041,16 @@ pub unsafe fn forward_model_record_update_8002d050(this: usize) -> u32 {
 pub unsafe fn destroy_dfpakkun_actor_800283d0(this: usize, flag: i32) -> usize {
     if this != 0 {
         // observed: `addic. r3,r3,0x718` tests the address.
-        platform::call2(FN_80167EC0, p32(this + 0x718), 0);
-        platform::call2(FN_80168D80, p32(this + 0x6E0), 0);
+        if (this as u32).wrapping_add(0x718) != 0 {
+            platform::call2(FN_80167EC0, p32(this + 0x718), 0);
+        }
+        if (this as u32).wrapping_add(0x6E0) != 0 {
+            platform::call2(FN_80168D80, p32(this + 0x6E0), 0);
+        }
         platform::call2(FN_8008C260, p32(this + 0x600), 0xFFFF_FFFF);
-        platform::call2(FN_80168D80, p32(this + 0x584), 0);
+        if (this as u32).wrapping_add(0x584) != 0 {
+            platform::call2(FN_80168D80, p32(this + 0x584), 0);
+        }
         platform::call2(FN_80169D20, p32(this + 0x544), 0xFFFF_FFFF);
         platform::call2(FN_80069060, p32(this + 0x524), 0xFFFF_FFFF);
         platform::call2(FN_80095130, p32(this), 0);
@@ -28904,7 +28910,7 @@ pub unsafe fn destroy_jimen_pakkun_parts_80030a00(this: usize, release: i32) -> 
         platform::call2(FN_8008C260, p32(this + 0x68C), 0xFFFF_FFFF);
         platform::call2(FN_8008C260, p32(this + 0x5E8), 0xFFFF_FFFF);
         platform::call2(FN_80165E70_B267, p32(this + 0x5BC), 0xFFFF_FFFF);
-        if this + 0x584 != 0 {
+        if (this as u32).wrapping_add(0x584) != 0 {
             platform::call2(FN_80168D80, p32(this + 0x584), 0);
         }
         platform::call2(FN_80169D20, p32(this + 0x544), 0xFFFF_FFFF);
@@ -30847,7 +30853,7 @@ pub unsafe fn call_member_548_slot_14_80035960(this: usize) -> u32 {
 pub unsafe fn destroy_nokonoko_actor_80036290(this: usize, destroy: i32) -> usize {
     if this != 0 {
         platform::call2(FN_80166A70_F269, p32(this + 0x5C4), 0xFFFF_FFFF);
-        if this + 0x588 != 0 {
+        if (this as u32).wrapping_add(0x588) != 0 {
             platform::call2(FN_80168D80_F269, p32(this + 0x588), 0);
         }
         platform::call2(FN_80169D20_F269, p32(this + 0x548), 0xFFFF_FFFF);
@@ -36811,7 +36817,7 @@ pub unsafe fn destroy_door_actor_8002b830(this: usize, flag: i32) -> usize {
     if this != 0 {
         // observed: the original tests the computed member address, so the
         // inner call is skipped only for the degenerate `this == -0x584`.
-        if this + 0x584 != 0 {
+        if (this as u32).wrapping_add(0x584) != 0 {
             platform::call2(FN_80168D80, p32(this + 0x584), 0);
         }
         platform::call2(FN_80169D20, p32(this + 0x544), 0xFFFF_FFFF);

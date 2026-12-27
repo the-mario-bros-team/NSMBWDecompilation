@@ -768,15 +768,27 @@ pub unsafe fn da_obj_iggy_sled_da_obj_iggy_sled_c(this: usize) -> usize {
 /// tests are address tests the C keeps and are preserved.
 pub unsafe fn da_obj_iggy_sled_destruct(owner: usize, free: i32) -> usize {
     if owner != 0 {
-        if owner + DaObjIggySled::OFFSET_EFFECT != 0 {
+        if (owner as u32).wrapping_add(0x70C) != 0 {
             abi_call2!(0x802D_7B20, owner + DaObjIggySled::OFFSET_EFFECT, 0);
         }
-        abi_call2!(0x8007_F810, owner + DaObjIggySled::OFFSET_BG_COLLISION, 0xFFFF_FFFF);
-        if owner + DaObjIggySled::OFFSET_CHR_ANIM != 0 {
+        abi_call2!(
+            0x8007_F810,
+            owner + DaObjIggySled::OFFSET_BG_COLLISION,
+            0xFFFF_FFFF
+        );
+        if (owner as u32).wrapping_add(0x584) != 0 {
             abi_call2!(0x8016_8D80, owner + DaObjIggySled::OFFSET_CHR_ANIM, 0);
         }
-        abi_call2!(0x8016_9D20, owner + DaObjIggySled::OFFSET_MODEL, 0xFFFF_FFFF);
-        abi_call2!(0x8006_9060, owner + DaObjIggySled::OFFSET_ALLOCATOR, 0xFFFF_FFFF);
+        abi_call2!(
+            0x8016_9D20,
+            owner + DaObjIggySled::OFFSET_MODEL,
+            0xFFFF_FFFF
+        );
+        abi_call2!(
+            0x8006_9060,
+            owner + DaObjIggySled::OFFSET_ALLOCATOR,
+            0xFFFF_FFFF
+        );
         abi_call2!(0x8009_5130, owner, 0);
         if 0 < free {
             abi_call1!(0x8016_2920, owner);

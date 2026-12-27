@@ -1275,9 +1275,21 @@ pub unsafe fn get_player_param_nibble_806fc2a0(actor: usize) -> u32 {
 pub unsafe fn destroy_panel_object_806fc360(object: usize, free: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8016_6A70, object + 0x8D0, 0xFFFF_FFFF);
-        if object != 0xFFFF_F57C {
-            abi_call5!(0x802D_CA98, object + 0x658, crate::platform::rel(0x8060_1CD0u32), 0xC, 6, 0);
-            abi_call5!(0x802D_CA98, object + 0x5F8, crate::platform::rel(0x8060_1CD0u32), 0xC, 8, 0);
+        if (object as u32).wrapping_add(0x584) != 0 {
+            abi_call4!(
+                0x802D_CA98,
+                object + 0x658,
+                crate::platform::rel(0x8060_1CD0u32),
+                0xC,
+                6
+            );
+            abi_call4!(
+                0x802D_CA98,
+                object + 0x5F8,
+                crate::platform::rel(0x8060_1CD0u32),
+                0xC,
+                8
+            );
             abi_call2!(0x8016_9D20, object + 0x5AC, 0xFFFF_FFFF);
             abi_call2!(0x8006_9060, object + 0x58C, 0xFFFF_FFFF);
         }

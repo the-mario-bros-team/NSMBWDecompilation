@@ -416,9 +416,9 @@ pub unsafe fn da_en_black_pakkun_destruct(actor: usize, free: i32) -> usize {
     let pakkun = DaEnBlackPakkun::at(actor);
     if actor != 0 {
         call2(ANM_TEX_PAT_DT, pakkun.tex_pat_addr(), 0xFFFF_FFFF);
-        // observed: the original re-tests `actor + 0x584`; it cannot be null
-        // here, so the guard is dropped.
-        call2(FANM_DT, pakkun.anim_addr(), 0);
+        if (actor as u32).wrapping_add(0x584) != 0 {
+            call2(FANM_DT, pakkun.anim_addr(), 0);
+        }
         call2(MDL_DT, pakkun.model_addr(), 0xFFFF_FFFF);
         call2(D_HEAP_ALLOCATOR_DT, pakkun.heap_addr(), 0xFFFF_FFFF);
         call2(D_EN_DT, actor as u32, 0);

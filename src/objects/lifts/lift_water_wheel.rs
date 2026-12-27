@@ -711,7 +711,7 @@ pub unsafe fn construct_lift_water_wheel_plank_806e20b0(plank: usize) -> usize {
 /// high - the guards, all three releases and the conditional free are literal.
 pub unsafe fn destroy_lift_water_wheel_plank_806e2100(plank: usize, mode: i32) -> usize {
     if plank != 0 {
-        if plank + 0x6C != 0 {
+        if (plank as u32).wrapping_add(0x6C) != 0 {
             abi_call2!(0x800D_AE00, plank + 0x6C, 0);
         }
         // observed: the C repeats the `param_1 != 0` test before these two

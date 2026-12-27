@@ -312,8 +312,12 @@ pub unsafe fn da_en_boss_castle_wendy_c_class_init() -> usize {
 /// high - the nested null test and the call order are literal.
 pub unsafe fn destroy_actor_80c15cf0(this: usize, free_it: i32) -> usize {
     if this != 0 {
-        if this + DaEnBossCastleWendy::OFFSET_EFFECT != 0 {
-            platform::call2(0x802D_7B20, (this + DaEnBossCastleWendy::OFFSET_EFFECT) as u32, 0);
+        if (this as u32).wrapping_add(0xE7C) != 0 {
+            platform::call2(
+                0x802D_7B20,
+                (this + DaEnBossCastleWendy::OFFSET_EFFECT) as u32,
+                0,
+            );
         }
         platform::call2(0x800A_8B10, this as u32, 0);
         if free_it > 0 {

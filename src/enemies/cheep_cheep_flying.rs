@@ -346,11 +346,11 @@ pub unsafe fn cheep_cheep_flying_commit_transform_matrix_80b0f4a0(this: usize) {
 pub unsafe fn cheep_cheep_flying_destroy_80b0fa30(this: usize, mode: i32) -> usize {
     let tobi_puku = DaEnTobiPuku::at(this);
     if this != 0 {
-        if this + DaEnTobiPuku::OFFSET_UNK_604 != 0 {
+        if (this as u32).wrapping_add(0x604) != 0 {
             call2(EFFECT_DT, (this + DaEnTobiPuku::OFFSET_UNK_604) as u32, 0);
         }
         call2(ANM_TEX_PAT_DT, tobi_puku.unk_5c0_addr(), 0xFFFF_FFFF);
-        if tobi_puku.unk_584_addr() as usize != 0 {
+        if (this as u32).wrapping_add(0x584) != 0 {
             call2(FANM_DT, tobi_puku.unk_584_addr(), 0);
         }
         call2(MDL_DT, tobi_puku.unk_544_addr(), 0xFFFF_FFFF);

@@ -428,9 +428,13 @@ pub unsafe fn class_init_806d82c0() -> usize {
 /// `param_1 + offset != 0` tests are redundant with the outer null guard.
 pub unsafe fn destroy_ride_move_806d8db0(actor: usize, free: i32) -> usize {
     if actor != 0 {
-        abi_call2!(0x800D_AE00, actor + 0x508, 0);
-        abi_call4!(0x802D_CA98, actor + 0x3F4, 0x8016_9D20, 0x40, 3);
-        abi_call2!(0x8006_9060, actor + 0x3D4, 0xFFFF_FFFF);
+        if (actor as u32).wrapping_add(0x508) != 0 {
+            abi_call2!(0x800D_AE00, actor + 0x508, 0);
+        }
+        if (actor as u32).wrapping_add(0x3D4) != 0 {
+            abi_call4!(0x802D_CA98, actor + 0x3F4, 0x8016_9D20, 0x40, 3);
+            abi_call2!(0x8006_9060, actor + 0x3D4, 0xFFFF_FFFF);
+        }
         abi_call2!(0x8006_71B0, actor, 0);
         if free > 0 {
             abi_call1!(0x8016_2920, actor);

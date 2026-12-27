@@ -98,13 +98,28 @@ pub unsafe fn da_peach_for_airship_demo_da_peach_for_airship_demo_c(actor: usize
 /// reproduced verbatim even though a nonzero offset always satisfies it.
 pub unsafe fn da_peach_for_airship_demo_destruct(this: usize, free: i32) -> usize {
     if this != 0 {
-        abi_call2!(0x8016_6A70, this + DaPeachForAirshipDemo::OFFSET_TEX_PAT_ANIM, 0xFFFF_FFFF);
-        // observed: `param_1 + 0x584 != 0` is always true; kept for fidelity.
-        if this + DaPeachForAirshipDemo::OFFSET_CHR_ANIM != 0 {
-            abi_call2!(0x8016_8D80, this + DaPeachForAirshipDemo::OFFSET_CHR_ANIM, 0);
+        abi_call2!(
+            0x8016_6A70,
+            this + DaPeachForAirshipDemo::OFFSET_TEX_PAT_ANIM,
+            0xFFFF_FFFF
+        );
+        if (this as u32).wrapping_add(0x584) != 0 {
+            abi_call2!(
+                0x8016_8D80,
+                this + DaPeachForAirshipDemo::OFFSET_CHR_ANIM,
+                0
+            );
         }
-        abi_call2!(0x8016_9D20, this + DaPeachForAirshipDemo::OFFSET_MODEL, 0xFFFF_FFFF);
-        abi_call2!(0x8006_9060, this + DaPeachForAirshipDemo::OFFSET_ALLOCATOR_524, 0xFFFF_FFFF);
+        abi_call2!(
+            0x8016_9D20,
+            this + DaPeachForAirshipDemo::OFFSET_MODEL,
+            0xFFFF_FFFF
+        );
+        abi_call2!(
+            0x8006_9060,
+            this + DaPeachForAirshipDemo::OFFSET_ALLOCATOR_524,
+            0xFFFF_FFFF
+        );
         abi_call2!(0x8009_5130, this, 0);
         if free > 0 {
             abi_call1!(0x8016_2920, this);
