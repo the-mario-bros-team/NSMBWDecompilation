@@ -1,9 +1,12 @@
+#![forbid(unsafe_code)]
+
 //! Native readers for the game's own data files, working on bytes from the
 //! player's extracted disc (no guest memory):
 //!
 //! * [`assets`]: typed asset IDs, disc paths and archive member lookup.
 //! * [`audio`]: native sound, instrument bank, wave and stream lookup.
 //! * [`scene`]: native course areas, zone spawns, paths and shared assets.
+//! * [`profiles`]: sprite IDs, named actor profiles and spawn geometry from main.dol.
 //! * [`banner`]: the opening banner, icon and sound metadata.
 //! * [`brres`]: resource dictionaries in BRRES archives and HOME's BRTEX.
 //! * [`sound_index`] and [`brstm`]: sound archive lookups and stream track maps.
@@ -44,6 +47,7 @@ pub mod demo;
 pub mod egg;
 pub mod environment;
 pub mod home;
+pub mod profiles;
 pub mod recordings;
 pub mod rel;
 pub mod rel_names;
