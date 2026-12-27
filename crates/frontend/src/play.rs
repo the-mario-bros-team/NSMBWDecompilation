@@ -268,6 +268,8 @@ struct App {
     mover: Option<Mover>,
     games: u64,
     presented: u64,
+    bench_samples: Option<crate::perf::BenchmarkSamples>,
+    bench_game: Option<crate::emu::BenchmarkGame>,
     startup: Startup,
     last_present: Instant,
     next_display: Instant,
@@ -1089,6 +1091,11 @@ impl App {
             }
             .map_err(|e| e.to_string())?
         };
+        if native && presented {
+            if let Some(samples) = &mut self.bench_samples {
+                samples.record(f.started, Instant::now());
+            }
+        }
         self.render_ms = started.elapsed().as_secs_f32() * 1000.0;
         self.spent[0] += started.elapsed();
         if let Some(p) = &mut self.perf {
@@ -1298,11 +1305,12 @@ impl App {
     /// The menus' next frame to the renderer, and what they changed applied.
     fn update_menus(&mut self, buttons: u16) -> Result<(), String> {
         let (Some(menus), Some(window)) = (&mut self.menus, &self.window) else { return Ok(()) };
-        let Some((frame, textures, changes)) = menus.frame(window, &mut self.settings, buttons) else { return Ok(()) };
+        let Some((frame, mut textures, changes)) = menus.frame(window, &mut self.settings, buttons) else { return Ok(()) };
         let closed = frame.is_none();
-        if let Some(r) = &mut self.renderer {
-            r.set_ui(frame, &textures).map_err(|e| e.to_string())?;
-        }
+        let applied = self.renderer.as_mut().map_or(Ok(()), |r| r.set_ui(frame, &textures));
+        // Renderer methods borrow the deltas. Mark them handled before egui drops them.
+        textures.clear();
+        applied.map_err(|e| e.to_string())?;
         self.apply_changes(changes);
         if closed && self.unsaved {
             self.settings.save(Path::new(settings::FILE));
@@ -1904,7 +1912,9 @@ impl ApplicationHandler for App {
     fn exiting(&mut self, _: &ActiveEventLoop) {
         crate::say::flush();
         if let Some(emu) = &mut self.emu {
-            report(&emu.stop());
+            let mut totals = emu.stop();
+            self.bench_game = totals.bench.take();
+            report(&totals);
         }
         self.players.clear();
         self.renderer = None;
@@ -1967,7 +1977,7 @@ pub fn report(t: &crate::emu::Totals) {
 
 /// Runs until the window closes (or `max_frames` game frames); returns
 /// (game frames, frames presented).
-pub fn run(opts: Options) -> Result<(u64, u64), String> {
+pub fn run(opts: Options, bench: Option<&mut crate::bench::Run>) -> Result<(u64, u64), String> {
     crate::win::tune_process();
     let event_loop = EventLoop::<()>::with_user_event().build().map_err(|e| e.to_string())?;
     let now = Instant::now();
@@ -1993,6 +2003,8 @@ pub fn run(opts: Options) -> Result<(u64, u64), String> {
         mover: None,
         games: 0,
         presented: 0,
+        bench_samples: bench.is_some().then(crate::perf::BenchmarkSamples::default),
+        bench_game: None,
         startup: Startup { on: true, began: now, notice: false, lift_at: None },
         last_present: now,
         next_display: now,
@@ -2061,7 +2073,12 @@ pub fn run(opts: Options) -> Result<(u64, u64), String> {
         practice: crate::practice::Stats::default(),
         shown_inputs: [Input::default(); REMOTES],
     };
-    event_loop.run_app(&mut app).map_err(|e| e.to_string())?;
+    let result = event_loop.run_app(&mut app).map_err(|e| e.to_string());
+    if let Some(bench) = bench {
+        bench.output = app.bench_samples.take().unwrap_or_default();
+        bench.game = app.bench_game.take().unwrap_or_default();
+    }
+    result?;
     if let Some(p) = &mut app.perf {
         p.finish();
     }

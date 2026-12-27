@@ -28,6 +28,7 @@ mod screen_switch;
 mod store;
 mod versions;
 
+use std::ffi::OsString;
 use std::path::PathBuf;
 use std::process::ExitCode;
 use std::time::{Duration, Instant};
@@ -35,7 +36,7 @@ use std::time::{Duration, Instant};
 const USAGE: &str = "usage: nsmbw-launcher [--launcher] [--root <folder>] [<game folder or disc image>]
                       [--script <frame>:<move>,...] [--shot <frame>:<file.png>]... [--frames <n>] [--size <w>x<h>]
   --launcher         show the launcher even when Skip Launcher is on (as holding Shift does)
-  --disc-health <path>  check retail disc identity, file table, and asset presence without opening a window
+  --disc-health [--json|--toml] <path>  report retail disc identity, file table, and asset health
   --root <folder>    where the launcher keeps everything and looks for nsmbw-port.exe
                      (default: the folder nsmbw-launcher.exe is in)
   <path>             a game folder or a disc image (ISO, WBFS, RVZ, WIA, ...) to use, as if dropped
@@ -129,14 +130,45 @@ fn fail(text: &str) -> ExitCode {
     ExitCode::FAILURE
 }
 
-fn main() -> ExitCode {
-    let mut command = std::env::args_os().skip(1);
-    if command.next().is_some_and(|arg| arg == "--disc-health") {
-        let (Some(path), None) = (command.next(), command.next()) else {
-            eprintln!("usage: nsmbw-launcher --disc-health <extracted-folder|disc-image>");
-            return ExitCode::from(2);
+fn disc_health_args(args: impl Iterator<Item = OsString>) -> Option<(PathBuf, Option<disc::Export>)> {
+    let mut path = None;
+    let mut format = None;
+    for arg in args {
+        let selected = match arg.to_str() {
+            Some("--json") => Some(disc::Export::Json),
+            Some("--toml") => Some(disc::Export::Toml),
+            Some(arg) if arg.starts_with("--") => return None,
+            _ => {
+                if path.replace(PathBuf::from(arg)).is_some() {
+                    return None;
+                }
+                None
+            }
         };
-        let report = disc::check_health(std::path::Path::new(&path));
+        if let Some(selected) = selected {
+            if format.replace(selected).is_some() {
+                return None;
+            }
+        }
+    }
+    Some((path?, format))
+}
+
+fn disc_health(args: impl Iterator<Item = OsString>) -> ExitCode {
+    let Some((path, format)) = disc_health_args(args) else {
+        eprintln!("usage: nsmbw-launcher --disc-health [--json|--toml] <extracted-folder|disc-image>");
+        return ExitCode::from(2);
+    };
+    let report = disc::check_health(&path);
+    if let Some(format) = format {
+        match report.export(format) {
+            Ok(output) => println!("{output}"),
+            Err(error) => {
+                eprintln!("disc health: {error}");
+                return ExitCode::FAILURE;
+            }
+        }
+    } else {
         for (level, line) in report.lines {
             let label = match level {
                 disc::Level::Ok => "OK",
@@ -147,11 +179,14 @@ fn main() -> ExitCode {
         if let Some(error) = report.error {
             eprintln!("disc health: {error}");
         }
-        return if report.passed {
-            ExitCode::SUCCESS
-        } else {
-            ExitCode::FAILURE
-        };
+    }
+    if report.passed { ExitCode::SUCCESS } else { ExitCode::FAILURE }
+}
+
+fn main() -> ExitCode {
+    let mut command = std::env::args_os().skip(1);
+    if command.next().is_some_and(|arg| arg == "--disc-health") {
+        return disc_health(command);
     }
     if std::env::args().any(|a| a == "-h" || a == "--help") {
         println!("{USAGE}");
@@ -193,5 +228,28 @@ fn main() -> ExitCode {
         Err(e) => fail(&format!("The launcher's window could not be opened: {e}
 
 The game can still be started without it: nsmbw-port.exe --game <your game folder>.")),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn disc_health_cli_accepts_text_json_and_toml() {
+        let parse = |args: &[&str]| disc_health_args(args.iter().copied().map(OsString::from));
+        let path = PathBuf::from("my disc.rvz");
+        assert_eq!(parse(&["my disc.rvz"]), Some((path.clone(), None)));
+        assert_eq!(parse(&["--json", "my disc.rvz"]), Some((path.clone(), Some(disc::Export::Json))));
+        assert_eq!(parse(&["my disc.rvz", "--json"]), Some((path.clone(), Some(disc::Export::Json))));
+        assert_eq!(parse(&["--toml", "my disc.rvz"]), Some((path, Some(disc::Export::Toml))));
+    }
+
+    #[test]
+    fn disc_health_cli_rejects_ambiguous_and_missing_paths() {
+        let parse = |args: &[&str]| disc_health_args(args.iter().copied().map(OsString::from));
+        for args in [&[][..], &["--json"], &["--unknown", "game"], &["one", "two"], &["--json", "game", "--json"], &["--json", "game", "--toml"]] {
+            assert!(parse(args).is_none(), "{args:?}");
+        }
     }
 }

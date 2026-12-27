@@ -10,7 +10,7 @@ use crate::versions::Version;
 
 mod health;
 
-pub use health::check_health;
+pub use health::{check_health, is_retail};
 
 /// What `sys\boot.bin` says.
 #[derive(Clone, Debug, PartialEq)]
@@ -111,13 +111,14 @@ pub fn judge(found: &Found, version: &Version, all: &[Version]) -> Result<(), St
     Err(format!("This is {}, not {}. It needs {accepted}.", found.describe(), version.title))
 }
 
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Copy, Debug, PartialEq, serde::Serialize)]
+#[serde(rename_all = "snake_case")]
 pub enum Level {
     Ok,
     Fail,
 }
 
-/// What `nsmbw-port --check` said.
+/// Results from retail disc health checks or the game executable.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Report {
     /// One line per check that passed or failed.
@@ -125,6 +126,104 @@ pub struct Report {
     pub passed: bool,
     /// Why the check could not be run at all.
     pub error: Option<String>,
+    identity: Option<Identity>,
+    asset_counts: std::collections::BTreeMap<&'static str, usize>,
+}
+
+#[derive(Clone, Debug, PartialEq, serde::Serialize)]
+struct Identity {
+    id: String,
+    region: &'static str,
+    revision: u8,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Export {
+    Json,
+    Toml,
+}
+
+impl Report {
+    pub fn export(&self, format: Export) -> Result<String, String> {
+        #[derive(serde::Serialize)]
+        struct Check<'a> {
+            status: Level,
+            detail: &'a str,
+        }
+
+        #[derive(serde::Serialize)]
+        struct Health<'a> {
+            schema_version: u32,
+            passed: bool,
+            error: Option<&'a str>,
+            disc: Option<&'a Identity>,
+            asset_counts: &'a std::collections::BTreeMap<&'static str, usize>,
+            checks: Vec<Check<'a>>,
+        }
+
+        let report = Health {
+            schema_version: 1,
+            passed: self.passed,
+            error: self.error.as_deref(),
+            disc: self.identity.as_ref(),
+            asset_counts: &self.asset_counts,
+            checks: self.lines.iter().map(|(status, detail)| Check { status: *status, detail }).collect(),
+        };
+        match format {
+            Export::Json => serde_json::to_string_pretty(&report).map_err(|e| e.to_string()),
+            Export::Toml => toml::to_string_pretty(&report).map_err(|e| e.to_string()),
+        }
+    }
+
+    pub fn health_verdict(&self) -> Result<(), String> {
+        if self.passed {
+            Ok(())
+        } else {
+            Err("Disc health found problems with the retail game files.".into())
+        }
+    }
+}
+
+pub struct SelectionCheck {
+    pub verdict: Result<(), String>,
+    pub report: Option<Report>,
+}
+
+pub fn check_selection(found: &Found, game_check: impl FnOnce() -> Option<Report>) -> SelectionCheck {
+    let health = is_retail(found).then(|| check_health(&found.root));
+    finish_selection(health, game_check)
+}
+
+fn finish_selection(
+    mut health: Option<Report>,
+    game_check: impl FnOnce() -> Option<Report>,
+) -> SelectionCheck {
+    if let Some(report) = &health {
+        if let Err(error) = report.health_verdict() {
+            return SelectionCheck { verdict: Err(error), report: health };
+        }
+    }
+    let Some(mut game) = game_check() else {
+        if let Some(report) = &mut health {
+            report.lines = vec![health_summary()];
+        }
+        return SelectionCheck { verdict: Ok(()), report: health };
+    };
+    // Preserve the launcher behavior when the game executable is unavailable.
+    let accepted = game.passed || (game.error.is_some() && game.lines.is_empty());
+    if health.is_some() {
+        game.lines.insert(0, health_summary());
+    }
+    let verdict = if accepted {
+        Ok(())
+    } else {
+        Err("The game's own check found problems with this folder, so it was not set.".into())
+    };
+    SelectionCheck { verdict, report: Some(game) }
+}
+
+fn health_summary() -> (Level, String) {
+    (Level::Ok, "Disc health passed: stage, sound, layout and message assets.".into())
 }
 
 fn parse_report(output: &str, success: bool) -> Report {
@@ -141,7 +240,7 @@ fn parse_report(output: &str, success: bool) -> Report {
         }
     }
     let failed = lines.iter().any(|l| l.0 == Level::Fail);
-    Report { passed: success && !failed, error: (!success && !failed).then(|| "The game's check stopped without saying why.".to_string()), lines }
+    Report { passed: success && !failed, error: (!success && !failed).then(|| "The game's check stopped without saying why.".to_string()), lines, ..Report::default() }
 }
 
 /// Runs the game's own validation of `game` (`exe --check --game <game>`) in
@@ -246,5 +345,83 @@ mod tests {
         assert!(parse_report("", false).error.is_some());
         let missing = full_check(Path::new("no such program.exe"), Path::new("."), Path::new("."));
         assert!(!missing.passed && missing.error.unwrap().contains("is missing"));
+    }
+}
+
+#[cfg(test)]
+mod selection_tests {
+    use super::*;
+
+    #[test]
+    fn fatal_health_error_cannot_save_a_folder() {
+        let health = Report { error: Some("cannot read file table".into()), ..Report::default() };
+        let result = finish_selection(Some(health.clone()), || panic!("health failure must stop selection"));
+        assert!(result.verdict.is_err());
+        assert_eq!(result.report, Some(health));
+    }
+
+    #[test]
+    fn healthy_retail_folder_is_accepted_if_the_port_is_unavailable() {
+        let health = Report { passed: true, ..Report::default() };
+        let game = Report { error: Some("executable missing".into()), ..Report::default() };
+        let result = finish_selection(Some(health), || Some(game));
+        let report = result.report.unwrap();
+        assert!(result.verdict.is_ok());
+        assert_eq!(report.lines, vec![health_summary()]);
+        assert_eq!(report.error.as_deref(), Some("executable missing"));
+    }
+
+    #[test]
+    fn game_validation_failure_still_refuses_a_healthy_retail_folder() {
+        let health = Report { passed: true, ..Report::default() };
+        let result = finish_selection(Some(health), || Some(parse_report("FAIL main.dol differs", false)));
+        assert!(result.verdict.is_err());
+        assert_eq!(result.report.unwrap().lines[1], (Level::Fail, "main.dol differs".into()));
+    }
+
+    #[test]
+    fn custom_catalog_disc_uses_its_existing_game_check() {
+        let found = Found { root: PathBuf::from("custom"), id: "ABCE01".into(), revision: 3 };
+        let result = check_selection(&found, || Some(parse_report("OK custom game", true)));
+        assert!(result.verdict.is_ok());
+        assert_eq!(result.report.unwrap().lines, vec![(Level::Ok, "custom game".into())]);
+    }
+
+    #[test]
+    fn health_exports_identity_counts_and_failure_details() {
+        let report = Report {
+            lines: vec![(Level::Ok, "stage archives: 147".into()), (Level::Fail, "missing file".into())],
+            error: Some("file table unreadable".into()),
+            identity: Some(Identity { id: "SMNP01".into(), revision: 2, region: "Europe" }),
+            asset_counts: [("stage archives", 147)].into(),
+            ..Report::default()
+        };
+        let json: serde_json::Value = serde_json::from_str(&report.export(Export::Json).unwrap()).unwrap();
+        assert_eq!(json["schema_version"], 1);
+        assert_eq!(json["passed"], false);
+        assert_eq!(json["disc"]["id"], "SMNP01");
+        assert_eq!(json["disc"]["revision"], 2);
+        assert_eq!(json["disc"]["region"], "Europe");
+        assert_eq!(json["asset_counts"]["stage archives"], 147);
+        assert_eq!(json["checks"][0]["status"], "ok");
+        assert_eq!(json["checks"][1]["status"], "fail");
+        assert_eq!(json["checks"][1]["detail"], "missing file");
+        assert_eq!(json["error"], "file table unreadable");
+        let toml: toml::Value = toml::from_str(&report.export(Export::Toml).unwrap()).unwrap();
+        assert_eq!(toml["disc"]["revision"].as_integer(), Some(2));
+        assert_eq!(toml["asset_counts"]["stage archives"].as_integer(), Some(147));
+        assert_eq!(toml["checks"][1]["status"].as_str(), Some("fail"));
+    }
+
+    #[test]
+    fn health_export_represents_unidentified_inputs() {
+        let report = Report { error: Some("header missing".into()), ..Report::default() };
+        let json: serde_json::Value = serde_json::from_str(&report.export(Export::Json).unwrap()).unwrap();
+        assert!(json["disc"].is_null());
+        assert_eq!(json["checks"], serde_json::json!([]));
+        assert_eq!(json["error"], "header missing");
+        let toml: toml::Value = toml::from_str(&report.export(Export::Toml).unwrap()).unwrap();
+        assert!(toml.get("disc").is_none());
+        assert_eq!(toml["error"].as_str(), Some("header missing"));
     }
 }

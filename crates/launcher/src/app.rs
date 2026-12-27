@@ -13,7 +13,7 @@ use std::time::Instant;
 use egui::{pos2, vec2, Align2, Color32, ColorImage, Pos2, Rect, TextureHandle, TextureOptions};
 
 use crate::dialogs::{self, Dialog};
-use crate::disc::{self, Found, Report};
+use crate::disc::{self, Found, Report, SelectionCheck};
 use crate::draw::*;
 use crate::gameart::{self, Pictures};
 use crate::nav::Input;
@@ -112,14 +112,31 @@ pub struct Update {
     pub status: UpdateStatus,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct DiscJob {
+    version: usize,
+    serial: u64,
+}
+
+impl DiscJob {
+    fn matches(self, reply: Self, selected: usize) -> bool {
+        self == reply && self.version == selected
+    }
+}
+
+enum ExtractionError {
+    Health(Report),
+    Read(String),
+}
+
 /// Where a picked game folder is in its validation.
 pub enum Check {
     None,
     /// A disc image is being extracted to a game folder: bytes written and
     /// the total, and the flag that stops it.
-    Extracting { found: Found, format: String, done: Arc<AtomicU64>, total: Arc<AtomicU64>, cancel: Arc<AtomicBool> },
-    /// Identified and accepted; the game's own check is running.
-    Running { found: Found },
+    Extracting { job: DiscJob, found: Found, format: String, done: Arc<AtomicU64>, total: Arc<AtomicU64>, cancel: Arc<AtomicBool> },
+    /// Identified and accepted by the version catalog; checks are running.
+    Running { job: DiscJob, found: Found },
     Done {
         found: Option<Found>,
         /// `Err`: why the folder was refused.
@@ -227,11 +244,13 @@ pub struct App {
     launch: Option<Launch>,
     art_tx: Sender<(usize, PathBuf, Pictures)>,
     art_rx: Receiver<(usize, PathBuf, Pictures)>,
-    check_tx: Sender<(usize, Report)>,
-    check_rx: Receiver<(usize, Report)>,
+    check_tx: Sender<(DiscJob, SelectionCheck)>,
+    check_rx: Receiver<(DiscJob, SelectionCheck)>,
+    next_disc_job: u64,
     /// Extracted disc images: the version, and its game folder or why not.
-    extract_tx: Sender<(usize, Result<PathBuf, String>)>,
-    extract_rx: Receiver<(usize, Result<PathBuf, String>)>,
+    extract_tx: Sender<(DiscJob, Result<PathBuf, ExtractionError>)>,
+    extract_rx: Receiver<(DiscJob, Result<PathBuf, ExtractionError>)>,
+    extracting: bool,
     /// `Options::open`, until the first frame.
     open: Option<PathBuf>,
     update_rx: Option<Receiver<Result<port_update::Status, String>>>,
@@ -291,8 +310,10 @@ impl App {
             art_rx,
             check_tx,
             check_rx,
+            next_disc_job: 0,
             extract_tx,
             extract_rx,
+            extracting: false,
             open: options.open.clone(),
             update_rx: None,
             update_pending,
@@ -379,26 +400,22 @@ impl App {
                 self.pick_folder(path);
             }
         }
-        while let Ok((i, extracted)) = self.extract_rx.try_recv() {
-            self.extracted(i, extracted);
+        while let Ok((job, extracted)) = self.extract_rx.try_recv() {
+            self.extracting = false;
+            self.extracted(job, extracted);
         }
-        while let Ok((i, report)) = self.check_rx.try_recv() {
-            let Check::Running { found } = &self.shared.check else { continue };
-            let found = found.clone();
-            // A check that could not run at all (the game program is
-            // missing) does not refuse the folder: Play says what is wrong.
-            let accept = report.passed || (report.error.is_some() && report.lines.is_empty());
-            let mut verdict = Ok(());
-            let mut saved = false;
-            if accept {
-                match self.shared.store.set_game_dir(&self.shared.versions[i], Some(&found.root)) {
-                    Ok(()) => saved = true,
-                    Err(e) => verdict = Err(e),
-                }
-            } else {
-                verdict = Err("The game's own check found problems with this folder, so it was not set.".into());
+        while let Ok((reply, SelectionCheck { mut verdict, report })) = self.check_rx.try_recv() {
+            let Check::Running { job, found } = &self.shared.check else { continue };
+            if !job.matches(reply, self.shared.selected) {
+                continue;
             }
-            self.shared.check = Check::Done { found: Some(found), verdict, report: Some(report), saved };
+            let found = found.clone();
+            let i = job.version;
+            if verdict.is_ok() {
+                verdict = self.shared.store.set_game_dir(&self.shared.versions[i], Some(&found.root));
+            }
+            let saved = verdict.is_ok();
+            self.shared.check = Check::Done { found: Some(found), verdict, report, saved };
             self.refresh(i);
             // The folder is set: Done is what is left to press.
             if saved {
@@ -465,11 +482,11 @@ impl App {
     /// it is whole), which is then picked like any game folder. A folder the
     /// same disc was extracted to before is used as it is.
     fn pick_image(&mut self, image: PathBuf) {
-        self.show_setup();
-        let sh = &mut self.shared;
-        if matches!(sh.check, Check::Extracting { .. }) {
+        if self.extracting {
             return;
         }
+        self.show_setup();
+        let sh = &mut self.shared;
         let v = &sh.versions[sh.selected];
         let opened = match disc_image::Image::open(&image) {
             Ok(o) => o,
@@ -488,11 +505,26 @@ impl App {
             self.pick_folder(target);
             return;
         }
-        let (done, total, cancel) = (Arc::new(AtomicU64::new(0)), Arc::new(AtomicU64::new(1)), Arc::new(AtomicBool::new(false)));
-        let (d, t, c, tx, i) = (done.clone(), total.clone(), cancel.clone(), self.extract_tx.clone(), sh.selected);
-        sh.check = Check::Extracting { found, format: opened.format().to_string(), done, total, cancel };
+        self.next_disc_job += 1;
+        let job = DiscJob { version: sh.selected, serial: self.next_disc_job };
+        let retail = disc::is_retail(&found);
+        let (done, total, cancel) = (Arc::new(AtomicU64::new(0)), Arc::new(AtomicU64::new(0)), Arc::new(AtomicBool::new(false)));
+        let (d, t, c, tx) = (done.clone(), total.clone(), cancel.clone(), self.extract_tx.clone());
+        sh.check = Check::Extracting { job, found, format: opened.format().to_string(), done, total, cancel };
+        self.extracting = true;
         drop(opened);
         std::thread::spawn(move || {
+            if retail {
+                let report = disc::check_health(&image);
+                if !report.passed {
+                    let _ = tx.send((job, Err(ExtractionError::Health(report))));
+                    return;
+                }
+            }
+            if c.load(Ordering::Relaxed) {
+                let _ = tx.send((job, Err(ExtractionError::Read("cancelled".into()))));
+                return;
+            }
             let partial = target.with_extension("importing");
             let _ = std::fs::remove_dir_all(&partial);
             let r = std::fs::create_dir_all(&partial).map_err(|e| format!("{}: {e}", partial.display())).and_then(|()| {
@@ -503,6 +535,9 @@ impl App {
                 }, &c)
             });
             let r = r.and_then(|_| {
+                if c.load(Ordering::Relaxed) {
+                    return Err("cancelled".into());
+                }
                 // The disc extracted here before (another revision, say) goes.
                 let _ = std::fs::remove_dir_all(&target);
                 std::fs::rename(&partial, &target).map(|()| target.clone()).map_err(|e| format!("{}: {e}", target.display()))
@@ -510,33 +545,46 @@ impl App {
             if r.is_err() {
                 let _ = std::fs::remove_dir_all(&partial);
             }
-            let _ = tx.send((i, r));
+            let _ = tx.send((job, r.map_err(ExtractionError::Read)));
         });
     }
 
     /// A disc image's extraction ended: its folder is picked (for the
     /// version it was for), or the sheet says why it stopped.
-    fn extracted(&mut self, i: usize, r: Result<PathBuf, String>) {
-        match r {
-            Ok(game) if i == self.shared.selected => self.pick_folder(game),
-            Ok(game) => {
-                let sh = &mut self.shared;
-                let verdict = sh.store.set_game_dir(&sh.versions[i], Some(&game));
-                sh.check = Check::None;
-                if let Err(e) = verdict {
-                    self.message("The game folder could not be saved", &e);
-                }
-                self.refresh(i);
-            }
-            Err(e) if e == "cancelled" => self.shared.check = Check::None,
-            Err(e) => self.shared.check = Check::Done { found: None, verdict: Err(format!("The disc image could not be extracted: {e}")), report: None, saved: false },
+    fn extracted(&mut self, reply: DiscJob, result: Result<PathBuf, ExtractionError>) {
+        let Check::Extracting { job, found, .. } = &self.shared.check else { return };
+        if !job.matches(reply, self.shared.selected) {
+            return;
         }
+        let found = Some(found.clone());
+        self.shared.check = Check::None;
+        match result {
+            Ok(game) => self.pick_folder(game),
+            Err(ExtractionError::Health(report)) => {
+                self.shared.check = Check::Done { found, verdict: report.health_verdict(), report: Some(report), saved: false };
+            }
+            Err(ExtractionError::Read(e)) if e == "cancelled" => {}
+            Err(ExtractionError::Read(e)) => {
+                let verdict = Err(format!("The disc image could not be extracted: {e}"));
+                self.shared.check = Check::Done { found, verdict, report: None, saved: false };
+            }
+        }
+    }
+
+    fn clear_check(&mut self) {
+        if let Check::Extracting { cancel, .. } = &self.shared.check {
+            cancel.store(true, Ordering::Relaxed);
+        }
+        self.shared.check = Check::None;
     }
 
     /// A folder was picked for the selected version: identify it, judge it,
     /// and run the game's own check when the version can be played. A disc
     /// image is extracted first ([`App::pick_image`]).
     fn pick_folder(&mut self, picked: PathBuf) {
+        if self.extracting {
+            return;
+        }
         if picked.is_file() {
             self.pick_image(picked);
             return;
@@ -556,8 +604,8 @@ impl App {
             sh.check = Check::Done { found: Some(found), verdict: Err(e), report: None, saved: false };
             return;
         }
-        if !v.playable {
-            // Nothing can check it yet: it is kept for when the port can.
+        if !v.playable && !disc::is_retail(&found) {
+            // The catalog accepts it, but no retail or game check is available.
             let verdict = sh.store.set_game_dir(v, Some(&found.root));
             let saved = verdict.is_ok();
             sh.check = Check::Done { found: Some(found), verdict, report: None, saved };
@@ -565,10 +613,13 @@ impl App {
             self.refresh(i);
             return;
         }
-        let (exe, dir, game, tx, i) = (sh.store.game_exe(), sh.store.version_dir(v), found.root.clone(), self.check_tx.clone(), sh.selected);
-        sh.check = Check::Running { found };
+        self.next_disc_job += 1;
+        let job = DiscJob { version: sh.selected, serial: self.next_disc_job };
+        let (exe, dir, playable, tx) = (sh.store.game_exe(), sh.store.version_dir(v), v.playable, self.check_tx.clone());
+        sh.check = Check::Running { job, found: found.clone() };
         std::thread::spawn(move || {
-            let _ = tx.send((i, disc::full_check(&exe, &dir, &game)));
+            let result = disc::check_selection(&found, || playable.then(|| disc::full_check(&exe, &dir, &found.root)));
+            let _ = tx.send((job, result));
         });
     }
 
@@ -577,7 +628,7 @@ impl App {
             Action::Close => self.close_top(),
             Action::OpenSwitcher => self.open(Kind::Switcher(screen_switch::State::new(self.shared.selected))),
             Action::OpenSetup => {
-                self.shared.check = Check::None;
+                self.clear_check();
                 self.open(Kind::Setup(Focus::default()));
             }
             Action::OpenBrowser => {
@@ -602,7 +653,7 @@ impl App {
                     self.switched = 0.0;
                     self.shared.store.state.selected = self.shared.versions[i].id.clone();
                     self.shared.store.save();
-                    self.shared.check = Check::None;
+                    self.clear_check();
                 }
             }
             Action::Play => self.play(),
@@ -642,7 +693,7 @@ impl App {
                 if let Err(e) = self.shared.store.set_game_dir(&self.shared.versions[i], None) {
                     self.message("The game folder could not be removed", &e);
                 }
-                self.shared.check = Check::None;
+                self.clear_check();
                 self.refresh(i);
             }
             Action::Setting(setting, choice) => {
@@ -682,7 +733,7 @@ impl App {
             let body = if v.status.is_empty() { format!("The port cannot run {} yet.", v.title) } else { v.status.clone() };
             self.message("Not playable yet", &body);
         } else if self.shared.slots[i].game.is_none() {
-            self.shared.check = Check::None;
+            self.clear_check();
             self.open(Kind::Setup(Focus::default()));
         } else {
             match launch::start(&self.shared.store, v) {
@@ -925,4 +976,19 @@ fn save_png(path: &std::path::Path, image: &ColorImage) -> Result<(), String> {
     let mut writer = encoder.write_header().map_err(|e| e.to_string())?;
     let bytes: Vec<u8> = image.pixels.iter().flat_map(|c| [c.r(), c.g(), c.b(), 255]).collect();
     writer.write_image_data(&bytes).map_err(|e| e.to_string())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::DiscJob;
+
+    #[test]
+    fn late_disc_checks_do_not_match_a_replacement_folder_or_version() {
+        let first = DiscJob { version: 0, serial: 1 };
+        let replacement = DiscJob { version: 0, serial: 2 };
+        assert!(replacement.matches(replacement, 0));
+        assert!(!replacement.matches(first, 0));
+        assert!(!replacement.matches(replacement, 1));
+        assert!(!replacement.matches(DiscJob { version: 1, serial: 2 }, 0));
+    }
 }

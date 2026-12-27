@@ -28,6 +28,7 @@ const FIELD_CYCLES: u64 = 729_000_000 * 1001 / 60_000;
 
 /// One field's picture.
 pub struct GameFrame {
+    pub(crate) started: Instant,
     pub out: gx::Output,
     /// The XFB the video interface scans out.
     pub xfb: u32,
@@ -264,9 +265,19 @@ impl Default for DisplayOptions {
     }
 }
 
+#[derive(Default)]
+pub(crate) struct BenchmarkGame {
+    pub fields: crate::perf::BenchmarkSamples,
+    pub audio_output_active: bool,
+    pub audio_dropouts: u64,
+    pub native_bodies_run: u64,
+    pub fpu_off_skips: u64,
+}
+
 /// Totals for the exit report.
 #[derive(Default)]
 pub struct Totals {
+    pub(crate) bench: Option<BenchmarkGame>,
     pub steps: u64,
     pub cpu_time: Duration,
     /// Light-texture redraws: calls, and those skipped (`hle_os::light_texture`).
@@ -472,6 +483,7 @@ pub struct GxTraceOptions {
 /// How the game thread runs.
 #[derive(Clone, Default)]
 pub struct EmuOptions {
+    pub benchmark: bool,
     /// As fast as possible instead of 59.94 fields per second.
     pub unpaced: bool,
     /// Print every IOS request and the Bluetooth conversation.
@@ -645,7 +657,7 @@ fn run(
     wake_window: Option<&EventLoopProxy<()>>,
 ) -> Totals {
     let (settings_button, multiplayer_button, save_select) = menus;
-    let EmuOptions { unpaced, trace_ios, profile, script, gx_inline, watch_player, save_states, stop_on_save_state, mut load_state, hash_every, hash_gx, mut no_feedback, net, dump_ram, mut view_player, view_zoom, mut game_camera, wav, audio, code_profile, gx_trace, interpreter, sdk_hooks, native_ax_pcm16, native_ax_adpcm, native_ax_pcm8, native_ax_cubic_src, native_ax_direct_src2, native_ax_fixed_src1, ax_main_dsp_coefficients, ax_remote_dsp_coefficients, e1_stream_binding, stop_after, settings_label, force_settings_buttons, auto_close_settings, cheats, clicks, gameplay: mut gameplay_options, force_gameplay_options, characters, wide, texture_pack, mods, mut course, bt_passthrough } = opts;
+    let EmuOptions { benchmark, unpaced, trace_ios, profile, script, gx_inline, watch_player, save_states, stop_on_save_state, mut load_state, hash_every, hash_gx, mut no_feedback, net, dump_ram, mut view_player, view_zoom, mut game_camera, wav, audio, code_profile, gx_trace, interpreter, sdk_hooks, native_ax_pcm16, native_ax_adpcm, native_ax_pcm8, native_ax_cubic_src, native_ax_direct_src2, native_ax_fixed_src1, ax_main_dsp_coefficients, ax_remote_dsp_coefficients, e1_stream_binding, stop_after, settings_label, force_settings_buttons, auto_close_settings, cheats, clicks, gameplay: mut gameplay_options, force_gameplay_options, characters, wide, texture_pack, mods, mut course, bt_passthrough } = opts;
     // Sound: to the device in real time, and to a WAV file if asked.
     let audio = if audio && !unpaced {
         let a = crate::audio::Audio::open().map_err(|e| eprintln!("audio: {e}; continuing without sound")).ok();
@@ -657,7 +669,13 @@ fn run(
         None
     };
     let mut wav = wav.and_then(|p| crate::audio::Wav::create(&p, 32_000).map_err(|e| eprintln!("{}: {e}", p.display())).ok());
-    let mut totals = Totals::default();
+    let mut totals = Totals {
+        bench: benchmark.then(|| BenchmarkGame {
+            audio_output_active: audio.is_some(),
+            ..BenchmarkGame::default()
+        }),
+        ..Totals::default()
+    };
     crate::win::raise_this_thread();
     let cpu_at_start = crate::win::thread_cpu_time();
     let light_textures = hle_os::light_texture::LightTextures::default().on();
@@ -1267,6 +1285,7 @@ fn run(
             (out, output_wait, field_models, field_layouts)
         };
         let frame = GameFrame {
+            started,
             calls: sys.call_counts(),
             out,
             xfb,
@@ -1288,6 +1307,9 @@ fn run(
         };
         if frames.send(Ok(Some(frame))).is_err() {
             break;
+        }
+        if let Some(bench) = &mut totals.bench {
+            bench.fields.record(started, Instant::now());
         }
         if let Some(window) = wake_window {
             let _ = window.send_event(());
@@ -1317,6 +1339,10 @@ fn run(
     if let Some(a) = &audio {
         totals.audio_dropouts = a.dropouts();
     }
+    if let Some(bench) = &mut totals.bench {
+        bench.audio_dropouts = totals.audio_dropouts;
+        bench.native_bodies_run = sys.call_counts().0 + sys.native_game_report().0;
+    }
     if let Some((stats, counts)) = sys.hw.borrow_mut().ios.stop_passthrough() {
         let counts: Vec<String> = counts.iter().map(|(op, n)| format!("{op:#06x} x{n}")).collect();
         say!("[bluetooth] totals: {}; the game's commands: {}", stats.summary(), counts.join(", "));
@@ -1344,6 +1370,9 @@ fn run(
         }
     }
     if let Some(([calls, guest_calls, other_thread, fpu_off], off)) = sys.native_direct_report() {
+        if let Some(bench) = &mut totals.bench {
+            bench.fpu_off_skips = fpu_off;
+        }
         say!("native direct: {calls} bodies run, {guest_calls} guest calls from them; left to the original: {other_thread} on another thread, {fpu_off} with the FPU off, {} bodies for good", off.len());
         for (addr, why) in off {
             say!("native direct {addr:#010x}: {why:?}");
@@ -1450,6 +1479,7 @@ pub fn run_headless(
     opts: EmuOptions,
     mut perf: Option<crate::perf::Perf>,
     mut efb: Option<crate::efb_hash::EfbHash>,
+    mut bench: Option<(&mut crate::perf::BenchmarkSamples, &mut BenchmarkGame)>,
 ) -> Result<(Totals, u64), String> {
     let mut emu = Emu::spawn(game, opts, None);
     // As a window at 60 fps (no frame interpolation) asks for.
@@ -1483,6 +1513,9 @@ pub fn run_headless(
                 if let Some(p) = &mut perf {
                     p.field(&f, Duration::ZERO, None);
                 }
+                if let Some((samples, _)) = &mut bench {
+                    samples.record(f.started, Instant::now());
+                }
                 let _ = emu.to_emu.send(ToEmu::Recycle(Box::new(f.out)));
             }
             Ok(None) => break,
@@ -1492,7 +1525,10 @@ pub fn run_headless(
             }
         }
     }
-    let totals = emu.stop();
+    let mut totals = emu.stop();
+    if let Some((_, game)) = bench {
+        *game = totals.bench.take().unwrap_or_default();
+    }
     if error.is_none() {
         if let Some(efb) = &mut efb {
             error = efb.finish().err();

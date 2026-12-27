@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 
 use nod::{Disc, Fst, Node, PartitionKind};
 
-use super::{identify, Found, Level, Report};
+use super::{identify, Found, Identity, Level, Report};
 
 pub fn check_health(path: &Path) -> Report {
     let mut report = Report::default();
@@ -21,14 +21,22 @@ pub fn check_health(path: &Path) -> Report {
     report
 }
 
-fn check_retail(found: &Found, report: &mut Report) -> Result<(), String> {
-    let supported = match found.id.as_str() {
+pub fn is_retail(found: &Found) -> bool {
+    match found.id.as_str() {
         "SMNE01" | "SMNP01" | "SMNJ01" => matches!(found.revision, 1 | 2),
         "SMNK01" | "SMNW01" => true,
         _ => false,
-    };
+    }
+}
+
+fn check_retail(found: &Found, report: &mut Report) -> Result<(), String> {
+    report.identity = Some(Identity {
+        id: found.id.clone(),
+        region: found.region(),
+        revision: found.revision,
+    });
     let title = found.describe();
-    if !supported {
+    if !is_retail(found) {
         return Err(format!(
             "{title} is an unsupported retail game or revision."
         ));
@@ -206,6 +214,7 @@ fn inspect_fst(
         format!("File table: {checked} files checked, {bad} incomplete"),
     ));
     for (name, count) in GROUPS.into_iter().zip(groups) {
+        report.asset_counts.insert(name, count);
         report.lines.push((
             if count == 0 { Level::Fail } else { Level::Ok },
             format!("{name}: {count}"),
@@ -274,9 +283,19 @@ mod tests {
             fs::write(path, [0; 8]).unwrap();
         }
         let clean = check_health(&root);
+        let selected = super::super::check_selection(&identify(&root).unwrap(), || None);
+        assert!(selected.verdict.is_ok());
+        assert!(selected.report.unwrap().lines[0]
+            .1
+            .starts_with("Disc health passed"));
         let message = root.join("files").join(FILES[4]);
         fs::remove_file(&message).unwrap();
         let missing = check_health(&root);
+        let selected = super::super::check_selection(&identify(&root).unwrap(), || {
+            panic!("unhealthy disc must stop selection")
+        });
+        assert!(selected.verdict.is_err());
+        assert_eq!(selected.report.unwrap(), missing);
         let stream = root.join("files").join(FILES[2]);
         fs::write(&message, [0; 8]).unwrap();
         fs::write(&stream, [0; 4]).unwrap();

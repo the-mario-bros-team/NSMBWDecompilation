@@ -79,22 +79,26 @@ pub fn draw(sh: &Shared, cx: &mut Cx, focus: &mut Focus, t: f32) -> Vec<Action> 
             text(&cx.p, pos2(x, y + 10.0), Align2::LEFT_CENTER, "You can also drop the folder or the disc image onto this window.", 14.5, SEMI, white(0.5));
         }
         Check::Extracting { found, format, done, total, .. } => {
-            let (done, total) = (done.load(Ordering::Relaxed), total.load(Ordering::Relaxed).max(1));
-            let part = (done as f32 / total as f32).clamp(0.0, 1.0);
+            let (done, total) = (done.load(Ordering::Relaxed), total.load(Ordering::Relaxed));
+            let part = (done as f32 / total.max(1) as f32).clamp(0.0, 1.0);
             icon(&cx.p, Icon::Disc, pos2(x + 11.0, y + 11.0), 20.0, cx.pal.accent[0]);
-            let head = format!("Extracting {} ({}) from the {format} image: {:.0}%", found.describe(), gib(total), part * 100.0);
+            let head = if total == 0 {
+                format!("Checking disc health for {} ({format})...", found.describe())
+            } else {
+                format!("Extracting {} ({}) from the {format} image: {:.0}%", found.describe(), gib(total), part * 100.0)
+            };
             text(&cx.p, pos2(x + 34.0, y + 11.0), Align2::LEFT_CENTER, &head, 16.0, SEMI, Color32::WHITE);
             let bar = Rect::from_min_size(pos2(x + 34.0, y + 34.0), vec2(width - 34.0, 10.0));
             cx.p.rect_filled(bar, 5.0, white(0.14));
             cx.p.rect_filled(Rect::from_min_size(bar.min, vec2(bar.width() * part, bar.height())), 5.0, cx.pal.accent[0]);
             text(&cx.p, pos2(x + 34.0, y + 62.0), Align2::LEFT_CENTER, "This happens once. The game folder is kept next to this version's saves.", 13.5, REGULAR, white(0.6));
         }
-        Check::Running { found } => {
+        Check::Running { found, .. } => {
             for k in 0..3 {
                 let beat = (cx.time * 5.0 - k as f32 * 0.6).sin().max(0.0);
                 cx.p.circle_filled(pos2(x + 6.0 + k as f32 * 10.0, y + 11.0 - 4.0 * beat), 3.5, with_alpha(cx.pal.accent[0], 0.5 + 0.5 * beat));
             }
-            text(&cx.p, pos2(x + 44.0, y + 10.0), Align2::LEFT_CENTER, &format!("Found {}. Checking every file...", found.describe()), 16.0, SEMI, Color32::WHITE);
+            text(&cx.p, pos2(x + 44.0, y + 10.0), Align2::LEFT_CENTER, &format!("Found {}. Checking disc and game files...", found.describe()), 16.0, SEMI, Color32::WHITE);
         }
         Check::Done { found, verdict, report, saved } => {
             let (mark, color, head) = match (verdict, saved, v.playable) {
