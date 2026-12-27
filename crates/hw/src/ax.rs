@@ -1662,7 +1662,7 @@ impl Ax {
 
         // The buses, with per-sample volume ramps.
         for (bus, &bit) in BUS_BITS.iter().enumerate() {
-            for ch in 0..3 {
+            for (ch, output) in self.buses[bus].iter_mut().enumerate() {
                 let (enable, ramp_bit) = match ch {
                     0 => (bit, bit + 2),
                     1 => (bit + 1, bit + 2),
@@ -1680,7 +1680,7 @@ impl Ax {
                 let vaddr = pb::MIXER + 2 * vi as u32;
                 let mut vol = p.get(vaddr);
                 let delta = if ramping { p.get(vaddr + 2) } else { 0 };
-                let last = mixer::mix_mono_q15(&mut self.buses[bus][ch], &s, &mut vol, delta);
+                let last = mixer::mix_mono_q15(output, &s, &mut vol, delta);
                 p.set(vaddr, vol);
                 p.set(dpop, last as u16);
             }

@@ -26,7 +26,7 @@ and Env (3). HOME adds one standalone BRTEX. File counts overlap by row.
 
 | Section | Files | Sections | What `brres::read` exposes |
 | --- | ---: | ---: | --- |
-| MDL0 v11 | 500 | 918 | 11,575 attribute arrays, 4,582 shapes, display list slices, material and shader records, bones and texture links |
+| MDL0 v11 | 500 | 918 | 11,575 attribute arrays, 4,582 shapes and draw commands, 5,636 joints, 2,473 materials and 6,627 samplers |
 | TEX0 v3 | 496 | 3,427 | 3,527 tiled mip levels, dimensions, format, LOD range and RGBA decoding |
 | CHR0 v5 | 219 | 1,274 | 22,784 bone tracks, 116,317 channel descriptors including 33,371 animated channels |
 | SRT0 v5 | 153 | 234 | 531 texture transform tracks, matrix slots and channel descriptors |
@@ -36,10 +36,26 @@ and Env (3). HOME adds one standalone BRTEX. File counts overlap by row.
 | PLT0 v3 | 4 | 5 | Palette format and bounded two-byte entries |
 | SCN0 v5 | 3 | 3 | 115 named scene records grouped by kind |
 
-Model and scene reading is structural. Definition bytecode, bone and material
-internals, shader commands and scene object internals remain raw. Indexed and
-baked animation channels retain their encoded records for sampling. Texture
-palettes are supplied by the caller because names can differ.
+* `Model::draws` retains DrawOpa and DrawXlu order, priority and indices into
+  the shape, material and bone dictionaries. `Model::joints` exposes parent
+  IDs, local transforms and both bind matrices. `Shape::arrays` selects
+  vertex streams. Use `Attribute::vector` for positions, normals and UVs,
+  and `Attribute::color` for RGB565, RGBA6 and RGBA8.
+* `Model::surfaces` exposes culling, stage counts and sampler bindings.
+  `Sampler::rgba` accepts the entries returned by `brres::read` and a mip
+  index. It resolves TEX0 and PLT0 names separately for the 13 indexed
+  bindings. One texture uses a palette named with an additional `_pl`.
+* NodeMix skinning, GX display lists, TEV commands and scene object internals
+  remain encoded. Indexed and baked animations retain their encoded keys.
+
+## World map
+
+`WorldMapPackage::map_layout` joins the ten RouteInfo sections to CS model
+bind positions by name. All 628 vertices of the 646 routes have coordinates,
+including intermediate nodes. The two W3 models retain separate spaces.
+`MapLayout::sample` interpolates graph paths with a uniform Catmull-Rom
+curve and stops at transfer links. The curve is a native presentation
+choice. Retail movement timing and easing remain unverified.
 
 ## Course execution
 
@@ -54,6 +70,14 @@ palettes are supplied by the caller because names can differ.
   descriptor offsets and converts course Y to world Y.
 * `scene::Area::locations_by_id` preserves all 294 block 10 rectangles.
   There are 287 distinct (course file, location ID) pairs.
+* `scene::Zone::scenery` resolves both background layers for 375 zones.
+  The 627 records reference 105 Object archives. `Scenery::assets` keeps
+  the order of the three model slots. `scroll_rates` covers every retail
+  rate index. `Zone::camera_limits` exposes the authored vertical pairs
+  from 267 records. Camera mode selection remains in the engine.
+* `Entrance::world_position` converts the 825 authored anchors to Y-up
+  coordinates before action-specific offsets. `exit_only` exposes bit 7.
+  Bit 1 is preserved in the raw flags and occurs on 11 placements.
 
 ## File inventory and remaining limits
 

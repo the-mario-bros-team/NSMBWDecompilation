@@ -3,6 +3,9 @@
 use super::{Block10, Object};
 use crate::{course_package::Actor, scene};
 
+mod view;
+pub use view::*;
+
 /// Arguments read from block 7 by the stage spawner at 0x80068ED0..0x80068F54.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct SpawnParameters {
