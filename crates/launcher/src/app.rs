@@ -339,9 +339,14 @@ impl App {
     fn refresh(&mut self, i: usize) {
         let sh = &mut self.shared;
         let v = &sh.versions[i];
-        let game = sh.store.game_dir(v);
+        let game_dir = sh.store.try_game_dir(v);
+        let problem = match (&game_dir, v.playable) {
+            (Err(error), true) => Some(error.clone()),
+            (Ok(Some(_)), true) => launch::problem(&sh.store, v, &sh.versions),
+            _ => None,
+        };
+        let game = game_dir.ok().flatten();
         let found = game.as_deref().and_then(|g| disc::identify(g).ok());
-        let problem = game.as_ref().and_then(|_| launch::problem(&sh.store, v)).filter(|_| v.playable);
         let slot = &mut sh.slots[i];
         if slot.game != game {
             slot.logo = None;
@@ -735,11 +740,18 @@ impl App {
         if !v.playable {
             let body = if v.status.is_empty() { format!("The port cannot run {} yet.", v.title) } else { v.status.clone() };
             self.message("Not playable yet", &body);
+        } else if let Some(problem) = self.shared.slots[i].problem.clone() {
+            self.message("The game could not start", &problem);
         } else if self.shared.slots[i].game.is_none() {
             self.clear_check();
             self.open(Kind::Setup(Focus::default()));
         } else {
-            match launch::start(&self.shared.store, v, &self.input_args) {
+            match launch::start(
+                &self.shared.store,
+                v,
+                &self.shared.versions,
+                &self.input_args,
+            ) {
                 Ok(child) => self.launch = Some(Launch { child, since: Instant::now(), from: self.play_at }),
                 Err(e) => self.message("The game could not start", &e),
             }

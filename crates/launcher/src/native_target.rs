@@ -303,11 +303,21 @@ fn probe_output(stdout: &[u8], success: bool) -> Result<(), String> {
 }
 
 fn engine_help(exe: &Path) -> Result<String, String> {
-    if !exe.is_file() {
-        return Err(format!(
-            "native engine executable is missing: {}",
-            exe.display()
-        ));
+    match std::fs::metadata(exe) {
+        Ok(metadata) if !metadata.is_file() => {
+            return Err(format!(
+                "native engine executable path is not a file: {}",
+                exe.display()
+            ));
+        }
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+            return Err(format!(
+                "native engine executable is missing: {}",
+                exe.display()
+            ));
+        }
+        Err(error) => return Err(format!("could not read {}: {error}", exe.display())),
+        Ok(_) => {}
     }
     let output = command(exe)
         .arg("--help")
@@ -851,5 +861,16 @@ mod tests {
             .as_str()
             .unwrap()
             .contains("executable is missing"));
+    }
+
+    #[test]
+    fn a_directory_in_place_of_the_engine_is_a_configuration_error() {
+        let report = readiness(&std::env::temp_dir());
+        assert_eq!(report["installed"], true);
+        assert_eq!(report["passed"], false);
+        assert!(report["error"]
+            .as_str()
+            .unwrap()
+            .contains("path is not a file"));
     }
 }

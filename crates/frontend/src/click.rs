@@ -123,10 +123,10 @@ impl MapPage {
 
     fn open_button(self, menu_open: bool, cursor: Option<u32>) -> u16 {
         let Some(target) = self.menu_slot() else {
-            return if menu_open || self == Self::Items {
-                button::ONE
-            } else {
-                button::MINUS
+            return match (menu_open, self) {
+                (true, _) => button::PLUS,
+                (false, Self::Items) => button::ONE,
+                (false, _) => button::MINUS,
             };
         };
         if !menu_open {
@@ -134,6 +134,9 @@ impl MapPage {
         } else if let Some(cursor) = cursor {
             if cursor == target {
                 button::TWO
+            } else if self == Self::Settings && matches!(cursor, 0 | 3) {
+                // Settings sits before the last row, so wrap upwards from the top.
+                SCREEN_UP
             } else {
                 SCREEN_DOWN
             }
@@ -149,9 +152,10 @@ pub(super) struct WorldMapExercise {
     start: Option<u64>,
     next_input: u64,
     held: u16,
-    submitted: bool,
+    submitted: Option<u64>,
     entered: Option<u64>,
     settings_opened: bool,
+    menu_seen: bool,
     screens: usize,
     pause_requested: Option<u64>,
     pause_opened: Option<u64>,
@@ -212,15 +216,27 @@ impl WorldMapExercise {
         };
         let menu_closed = state.ends_with("::StateID_InitWait");
         let menu_ready = state.ends_with("::StateID_PauseDisp");
+        if menu_ready && !self.menu_seen {
+            self.menu_seen = true;
+            self.screens += 1;
+            say!("snap-worldmap: field {field} reached MapMenu");
+        }
         let press = if let Some(entered) = self.entered {
             if field.saturating_sub(entered) < 56 {
                 return;
             }
-            if (page == MapPage::Settings && !menu_closed
-                || page != MapPage::Settings && child_ready)
-                && field.saturating_sub(entered) < 180
+            if field.saturating_sub(entered) < 180 && page == MapPage::Settings && !menu_closed {
+                // The host window reopens the map menu when it closes.
+                if menu_ready {
+                    button::PLUS
+                } else {
+                    0
+                }
+            } else if field.saturating_sub(entered) < 180
+                && child_ready
+                && page != MapPage::Settings
             {
-                // Leaving Save always uses cancel; the exerciser never confirms it.
+                // Cancel the child screen, including the save prompt.
                 button::ONE
             } else {
                 self.advance(field);
@@ -235,20 +251,26 @@ impl WorldMapExercise {
             } else {
                 0
             }
-        } else if field.saturating_sub(start) >= 320 {
-            say!("snap-worldmap: field {field} timed out waiting for {page:?}");
+        } else if field.saturating_sub(start) >= 420 {
+            let cursor = r32(sys, menu + MAP_MENU_CURSOR);
+            say!("snap-worldmap: field {field} timed out waiting for {page:?} (menu {state}, cursor {cursor})");
             // An open menu is safe to close even if that page was unavailable.
             self.advance(field);
             if menu_ready {
-                button::ONE
+                button::PLUS
             } else {
                 0
             }
-        } else if !self.submitted && (menu_ready || menu_closed) {
+        } else if (menu_ready || menu_closed)
+            && self
+                .submitted
+                .is_none_or(|at| page != MapPage::Save && field.saturating_sub(at) >= 100)
+        {
             let cursor = menu_ready.then(|| r32(sys, menu + MAP_MENU_CURSOR));
             let press = page.open_button(menu_ready, cursor);
-            self.submitted = press == button::TWO
-                || menu_closed && matches!(page, MapPage::Items | MapPage::WorldSelect);
+            if press == button::TWO || menu_closed && page.menu_slot().is_none() {
+                self.submitted = Some(field);
+            }
             press
         } else {
             0
@@ -320,7 +342,7 @@ impl WorldMapExercise {
         self.start = None;
         self.entered = None;
         self.next_input = field.saturating_add(42);
-        self.submitted = false;
+        self.submitted = None;
     }
 }
 
@@ -343,7 +365,13 @@ mod map_exercise_tests {
             }
         }
         assert_eq!(MapPage::WorldSelect.open_button(false, None), button::MINUS);
+        assert_eq!(
+            MapPage::WorldSelect.open_button(true, Some(0)),
+            button::PLUS
+        );
         assert_eq!(MapPage::Items.open_button(false, None), button::ONE);
+        assert_eq!(MapPage::Settings.open_button(true, Some(0)), SCREEN_UP);
+        assert_eq!(MapPage::Settings.open_button(true, Some(3)), SCREEN_UP);
     }
 }
 

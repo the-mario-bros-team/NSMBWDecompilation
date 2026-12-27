@@ -23,11 +23,15 @@ pub fn no_console(command: &mut Command) {
 }
 
 /// Why `version` cannot be started right now, in words for the player.
-pub fn problem(store: &Store, version: &Version) -> Option<String> {
-    game_paths(store, version).err()
+pub fn problem(store: &Store, version: &Version, versions: &[Version]) -> Option<String> {
+    game_paths(store, version, versions).err()
 }
 
-fn game_paths(store: &Store, version: &Version) -> Result<(PathBuf, PathBuf), String> {
+fn game_paths(
+    store: &Store,
+    version: &Version,
+    versions: &[Version],
+) -> Result<(PathBuf, PathBuf), String> {
     if !version.playable {
         return Err(if version.status.is_empty() {
             format!("The port cannot run {} yet.", version.title)
@@ -38,12 +42,14 @@ fn game_paths(store: &Store, version: &Version) -> Result<(PathBuf, PathBuf), St
     let Some(game) = store.try_game_dir(version)? else {
         return Err(format!("No game folder is set for {}.", version.title));
     };
-    if !game.join("sys").join("boot.bin").is_file() {
+    if !game.exists() {
         return Err(format!(
             "The game folder is not there any more: {}",
             game.display()
         ));
     }
+    let disc = crate::disc::identify(&game)?;
+    crate::disc::judge(&disc, version, versions)?;
     if !crate::cpu::has_v2() {
         return Err("This processor is too old for the port: it needs SSE4.2 and POPCNT (Intel Nehalem, AMD Bulldozer or newer).".into());
     }
@@ -51,14 +57,19 @@ fn game_paths(store: &Store, version: &Version) -> Result<(PathBuf, PathBuf), St
     if !exe.is_file() {
         return Err(format!("The game program is missing: {}", exe.display()));
     }
-    Ok((exe, game))
+    Ok((exe, disc.root))
 }
 
 /// Starts the game for `version`: `nsmbw-port --game <folder>` with the
 /// version's folder as its working folder, so its settings and saves are its
 /// own. The game's output goes to [`LOG`] there.
-pub fn start(store: &Store, version: &Version, input_args: &[String]) -> Result<Child, String> {
-    let (exe, game) = game_paths(store, version)?;
+pub fn start(
+    store: &Store,
+    version: &Version,
+    versions: &[Version],
+    input_args: &[String],
+) -> Result<Child, String> {
+    let (exe, game) = game_paths(store, version, versions)?;
     let dir = store.version_dir(version);
     std::fs::create_dir_all(&dir).map_err(|e| format!("{}: {e}", dir.display()))?;
     let mut command = frontend_command(&exe, &game, &dir, store.options(version), input_args);

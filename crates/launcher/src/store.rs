@@ -133,10 +133,6 @@ impl Store {
     }
 
     /// The version's game folder, from its `port.toml`.
-    pub fn game_dir(&self, v: &Version) -> Option<PathBuf> {
-        self.try_game_dir(v).ok().flatten()
-    }
-
     pub fn try_game_dir(&self, v: &Version) -> Result<Option<PathBuf>, String> {
         let dir = self.version_dir(v);
         let file = dir.join("port.toml");
@@ -357,13 +353,13 @@ mod tests {
         let v = versions();
         assert_eq!(store.version_dir(&v[0]), root);
         assert_eq!(store.version_dir(&v[1]), root.join("versions").join("newer"));
-        assert_eq!(store.game_dir(&v[1]), None);
+        assert_eq!(store.try_game_dir(&v[1]).unwrap(), None);
         let game = root.join("it's here").join("newer");
         store.set_game_dir(&v[1], Some(&game)).unwrap();
-        assert_eq!(store.game_dir(&v[1]), Some(game));
-        assert_eq!(store.game_dir(&v[0]), None);
+        assert_eq!(store.try_game_dir(&v[1]).unwrap(), Some(game));
+        assert_eq!(store.try_game_dir(&v[0]).unwrap(), None);
         store.set_game_dir(&v[1], None).unwrap();
-        assert_eq!(store.game_dir(&v[1]), None);
+        assert_eq!(store.try_game_dir(&v[1]).unwrap(), None);
         std::fs::remove_dir_all(&root).unwrap();
     }
 
@@ -488,14 +484,14 @@ mod tests {
         std::fs::write(&path, "# mine\ngame_dir = 'old'\nfuture = true\n").unwrap();
         let game = root.join("disc");
         store.set_game_dir(&v[0], Some(&game)).unwrap();
-        assert_eq!(store.game_dir(&v[0]), Some(game));
+        assert_eq!(store.try_game_dir(&v[0]).unwrap(), Some(game));
         assert!(std::fs::read_to_string(&path)
             .unwrap()
             .contains("future = true"));
         store.set_game_dir(&v[0], None).unwrap();
         let kept = std::fs::read_to_string(path).unwrap();
         assert!(kept.contains("# mine") && kept.contains("future = true"));
-        assert_eq!(store.game_dir(&v[0]), None);
+        assert_eq!(store.try_game_dir(&v[0]).unwrap(), None);
         std::fs::remove_dir_all(root).unwrap();
     }
 
@@ -524,7 +520,10 @@ mod tests {
         std::fs::create_dir_all(&save).unwrap();
         std::fs::write(save.join("marker"), b"save").unwrap();
         write_setting(&version_dir, 0, 0).unwrap();
-        assert_eq!(store.game_dir(&v[1]), Some(version_dir.join("disc")));
+        assert_eq!(
+            store.try_game_dir(&v[1]).unwrap(),
+            Some(version_dir.join("disc"))
+        );
         assert_eq!(read_settings(&version_dir)[0], 0);
         assert_eq!(std::fs::read(save.join("marker")).unwrap(), b"save");
         assert_eq!(read_settings(&root)[0], 1);
@@ -538,10 +537,10 @@ mod tests {
         let versions = versions();
         let version = &versions[0];
         std::fs::write(root.join("port.toml"), "game_dir = false\n").unwrap();
-        let error = crate::launch::problem(&store, version).unwrap();
+        let error = crate::launch::problem(&store, version, &versions).unwrap();
         assert!(error.contains("game_dir must be a string"));
         assert_eq!(
-            crate::launch::start(&store, version, &[]).unwrap_err(),
+            crate::launch::start(&store, version, &versions, &[]).unwrap_err(),
             error
         );
         assert!(!root.join(crate::launch::LOG).exists());
@@ -558,9 +557,30 @@ mod tests {
             .set_game_dir(&version, Some(Path::new("disc")))
             .unwrap();
         let wanted = store.version_dir(&version).join("disc");
-        let error = crate::launch::problem(&store, &version).unwrap();
+        let error = crate::launch::problem(&store, &version, &[]).unwrap();
         assert!(error.starts_with("The game folder is not there any more"));
         assert!(error.contains(wanted.to_str().unwrap()));
+        std::fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn launch_rejects_a_corrupt_disc_header_before_checking_the_executable() {
+        let root = temp("launch-invalid-disc");
+        let store = Store::load(root.clone());
+        let versions = versions();
+        let version = &versions[0];
+        let game = root.join("disc");
+        store.set_game_dir(version, Some(&game)).unwrap();
+        std::fs::create_dir_all(game.join("files")).unwrap();
+        std::fs::create_dir(game.join("sys")).unwrap();
+        std::fs::write(game.join("sys/boot.bin"), b"bad dump").unwrap();
+        let error = crate::launch::problem(&store, version, &versions).unwrap();
+        assert_eq!(error, "sys\\boot.bin is not a Wii disc header.");
+        assert_eq!(
+            crate::launch::start(&store, version, &versions, &[]).unwrap_err(),
+            error
+        );
+        assert!(!root.join(crate::launch::LOG).exists());
         std::fs::remove_dir_all(root).unwrap();
     }
 }

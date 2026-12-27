@@ -485,9 +485,12 @@ fn set_texture_pack(sys: &mut System, spec: &crate::mods::PackSpec) -> Option<Ar
     stats
 }
 
-/// Live controls plus the presses scripted for field `index`.
-fn controls(live: &Controls, script: &[Press], index: u64) -> Controls {
+/// Live controls, headless exercise remotes, and presses scripted for this field.
+fn controls(live: &Controls, script: &[Press], index: u64, exercise_players: usize) -> Controls {
     let (mut out, mut ir) = *live;
+    for remote in out.iter_mut().take(exercise_players) {
+        remote.connected = true;
+    }
     for p in script.iter().filter(|p| index >= p.start && !p.restart) {
         out[p.player].connected = true;
         if index - p.start < p.count {
@@ -1040,7 +1043,7 @@ fn run(
                 say!("gx hash at field {index}: {gx_digest:016x}");
             }
         }
-        let (mut inputs, ir) = controls(&live, &script, index);
+        let (mut inputs, ir) = controls(&live, &script, index, snap_players.unwrap_or(0));
         inputs[0].buttons |= click_buttons;
         if course.is_none() {
             if let Some(exercise) = &mut map_exercise {
@@ -1692,7 +1695,7 @@ mod press_tests {
             (11, [left, corner, None, None]), (12, [None, corner, None, None]),
             (13, [left, None, None, None]), (14, [None; REMOTES])]
         {
-            let (pads, ir) = controls(&live, &script, field);
+            let (pads, ir) = controls(&live, &script, field, 0);
             assert_eq!(ir, expected, "field {field}");
             assert_eq!(pads[0].buttons, if (10..14).contains(&field) { button::A } else { 0 });
         }
@@ -1711,11 +1714,11 @@ mod press_tests {
         let center = IrPointer::new(0.5, 0.5);
         let live = ([Input::default(); REMOTES], [center, None, center, None]);
 
-        let (pads, ir) = controls(&live, &script, 10);
+        let (pads, ir) = controls(&live, &script, 10, 0);
         assert_eq!(pads.map(|pad| pad.connected), [false, true, true, false]);
         assert_eq!(ir, [center, IrPointer::new(0.0, 1.0), None, None]);
 
-        let (pads, ir) = controls(&live, &script, 11);
+        let (pads, ir) = controls(&live, &script, 11, 0);
         assert_eq!(pads.map(|pad| pad.buttons), [0, 0, 0, button::TWO]);
         assert_eq!(
             ir,
@@ -1727,9 +1730,23 @@ mod press_tests {
             ]
         );
 
-        let (pads, ir) = controls(&live, &script, 12);
+        let (pads, ir) = controls(&live, &script, 12, 0);
         assert_eq!(pads.map(|pad| pad.connected), [false, true, true, true]);
         assert_eq!(ir, live.1);
+    }
+
+    #[test]
+    fn multiplayer_exercise_connects_remotes_without_scripted_presses() {
+        let mut live = ([Input::default(); REMOTES], [None; REMOTES]);
+        live.0[0].connected = true;
+        for players in 2..=REMOTES {
+            let (pads, _) = controls(&live, &[], 6525, players);
+            assert_eq!(
+                pads.map(|pad| pad.connected),
+                std::array::from_fn(|slot| slot < players)
+            );
+        }
+        assert_eq!(live.0.map(|pad| pad.connected), [true, false, false, false]);
     }
 
     #[test]
@@ -1741,7 +1758,7 @@ mod press_tests {
         live.0[0].tilt = -0.25;
         live.0[3].tilt = 0.75;
         let recorded =
-            std::array::from_fn::<_, 8, _>(|field| controls(&live, &script, field as u64).0);
+            std::array::from_fn::<_, 8, _>(|field| controls(&live, &script, field as u64, 0).0);
         assert_eq!(
             recorded[0].map(|input| input.connected),
             [true, false, false, false]

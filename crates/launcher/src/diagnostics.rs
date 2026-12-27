@@ -103,7 +103,7 @@ fn report(store: &Store, probe: impl FnOnce(&Store, &Version) -> Result<Value, S
         .iter()
         .find(|v| v.id == store.state.selected)
         .unwrap_or(&all[0]);
-    let launch_problem = launch::problem(store, version);
+    let launch_problem = launch::problem(store, version, &all);
     let disc = disc_report(store, version, &all)
         .unwrap_or_else(|error| json!({ "passed": false, "error": error }));
     let runtime = probe(store, version).unwrap_or_else(|error| {

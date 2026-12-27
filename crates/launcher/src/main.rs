@@ -130,7 +130,8 @@ fn skip_to_game(root: &std::path::Path, input_args: &[String]) -> Result<(), (St
     let (versions, _) = versions::load(root);
     let version = versions.iter().find(|v| v.id == store.state.selected).unwrap_or(&versions[0]);
     let title = format!("{} could not start", version.title);
-    let mut child = launch::start(&store, version, input_args).map_err(|e| (title.clone(), e))?;
+    let mut child =
+        launch::start(&store, version, &versions, input_args).map_err(|e| (title.clone(), e))?;
     let started = Instant::now();
 
     // The launcher's screen is not shown, so the update check is made here:

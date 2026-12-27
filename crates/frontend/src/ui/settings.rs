@@ -619,6 +619,9 @@ impl SettingsWindow {
     pub fn capture_key(&mut self, s: &mut Settings, code: winit::keyboard::KeyCode, down: bool) -> Vec<Change> {
         use winit::keyboard::KeyCode;
         if let Some(text) = &mut self.typing {
+            if !down {
+                return Vec::new();
+            }
             return match code {
                 KeyCode::Escape => {
                     self.typing = None;
@@ -705,6 +708,8 @@ impl SettingsWindow {
             return;
         }
         if !self.closing {
+            self.typing = None;
+            self.end_capture();
             self.closing = true;
             self.closing_at = now;
             if self.assets.as_ref().is_none_or(|a| a.out_window.is_none()) {
@@ -2312,5 +2317,31 @@ impl SettingsWindow {
             self.draw_update(ctx, &a, &c, screen, &state);
         }
         std::mem::take(&mut self.list).into_shapes()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use winit::keyboard::KeyCode;
+
+    #[test]
+    fn lan_address_changes_once_per_keystroke() {
+        let mut window = SettingsWindow {
+            typing: Some(String::new()),
+            ..Default::default()
+        };
+        let mut settings = Settings::default();
+        for key in [KeyCode::Digit1, KeyCode::Period, KeyCode::Numpad2] {
+            window.capture_key(&mut settings, key, true);
+            window.capture_key(&mut settings, key, false);
+        }
+        assert_eq!(window.typing.as_deref(), Some("1.2"));
+        window.capture_key(&mut settings, KeyCode::Backspace, true);
+        window.capture_key(&mut settings, KeyCode::Backspace, false);
+        assert_eq!(window.typing.as_deref(), Some("1."));
+
+        window.close(1.0);
+        assert!(!window.capturing());
     }
 }

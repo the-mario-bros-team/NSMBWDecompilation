@@ -16,14 +16,10 @@ pub fn status(v: &Version, slot: &Slot) -> (Color32, String) {
     if !v.playable {
         return (IDLE, if slot.game.is_some() { "Not playable yet  ·  game folder set".into() } else { "Not playable yet".into() });
     }
-    if slot.game.is_none() {
-        return (WARN, "Add your copy of the game to play".into());
-    }
     match (&slot.problem, &slot.found) {
-        // The short of it; Play says the rest.
-        (Some(p), _) => (BAD, p.split(':').next().unwrap_or(p).to_string()),
+        (Some(p), _) => (BAD, p.lines().next().unwrap_or(p).to_string()),
         (None, Some(found)) => (GOOD, format!("Ready to play  ·  {}", found.describe())),
-        (None, None) => (GOOD, "Ready to play".into()),
+        (None, None) => (WARN, "Add your copy of the game to play".into()),
     }
 }
 
@@ -90,7 +86,7 @@ pub fn draw(sh: &Shared, cx: &mut Cx, focus: &mut Focus, appear: f32) -> (Vec<Ac
     let switch = Rect::from_min_size(pos2(skip.right() + 16.0, row), vec2(214.0, 88.0));
     let play_button = if !v.playable {
         Button::new("play", play, "NOT YET").icon(Icon::Lock).primary().dim(true)
-    } else if slot.game.is_none() {
+    } else if slot.game.is_none() && slot.problem.is_none() {
         Button::new("play", play, "SET UP").icon(Icon::Folder).primary()
     } else {
         Button::new("play", play, "PLAY").icon(Icon::Play).primary().dim(slot.problem.is_some())
