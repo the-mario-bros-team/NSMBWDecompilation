@@ -4193,36 +4193,27 @@ pub unsafe fn sync_bg_obj_actors_8007e520(this: u32) {
 // its own `bclr 20,0`/tail terminator. No data word points at these starts.
 // ---------------------------------------------------------------------------
 
-/// Tail-dispatches virtual slot `+0x0C` on the `+0x30` sub-object.
+/// Follows up to five child links, then delegates deeper traversal to `0x80067C80`.
+/// A null state ID stops the walk at the current owner.
 ///
-/// # Original (untabled)
-/// - Ghidra: none - no `functions.tsv` row for `0x80067BA0`.
-/// - Address: `0x80067BA0`, extent `0x28` bytes (end `0x80067BC8`), ending at
-///   the `bcctr 20,0` at `0x80067BC4` (a tail call). The word before the entry
-///   is `bclr 20,0` at `0x80067B98` and `0x80067B9C` is zero.
-/// - Table: none - the `pointers` column is `0` in
-///   `work/phase15/deferred/d01.tsv`.
-/// - Observed: `stwu r1,-0x10`; `mflr r0`; `stw r0,0x14(r1)`;
-///   `stw r31,0xC(r1)`; `r31 = this`; `r3 = [this+0x30]`; `r12 = [r3]`;
-///   `r12 = [r12+0xC]`; `mtspr ctr`; `bcctr` with the child in `r3`.
-///
-/// # Arguments
-/// * `this` - owner of the `+0x30` sub-object.
-///
-/// # Returns
-/// Nothing; the virtual method's result is returned straight to this function's
-/// caller by the tail dispatch.
-///
-/// # Confidence
-/// medium - the two loads, the slot and the child object are literal; the
-/// callee signature is taken as `(this)` because the same slot is called that
-/// way by `0x8009A9C0`.
+/// # Safety
+/// The chain at `+0x30` must provide callable `+0x0C` slots. The selected
+/// owner must be valid for `0x8015F930`.
 pub unsafe fn call_child_method_0c_80067ba0(this: u32) {
-    let obj80041920 = Obj80041920::at(this as usize);
-    let object = obj80041920.child();
-    let vtable = platform::read_u32(object as usize);
-    let method = platform::read_u32(vtable as usize + crate::game::vslot::S_STATE_ID_IS_NULL);
-    platform::call1(method as usize, object);
+    let mut current = this;
+    for depth in 0..5 {
+        let child = Obj80041920::at(current as usize).child();
+        let vtable = platform::read_u32(child as usize);
+        let method = platform::read_u32(vtable as usize + crate::game::vslot::S_STATE_ID_IS_NULL);
+        if platform::call1(method as usize, child) != 0 {
+            break;
+        }
+        current = Obj80041920::at(current as usize).child();
+        if depth == 4 {
+            current = platform::call1(0x8006_7C80, current);
+        }
+    }
+    platform::call1(0x8015_F930, current);
 }
 
 /// Deleting destructor that releases the embedded child at `this + 8` first.

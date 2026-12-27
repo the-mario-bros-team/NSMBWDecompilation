@@ -5436,7 +5436,7 @@ pub unsafe fn all_table_ids_set_800fe060() -> u32 {
 /// - Table: none - `unreferenced` in `work/phase15/v2/v08.tsv`; the preceding
 ///   word is a zero after a `blr`.
 /// - Observed: the `0x800FE060` shape with the id array walked from
-///   `count-1` down to `1` (`r27 = count-1`, pointer `-2` each step) and
+///   `count-1` down to `0` (`r27 = count-1`, pointer `-2` each step) and
 ///   `0x8008F610(id)` required to be non-zero; returns `0` on failure and `1`
 ///   after the last record.
 ///
@@ -5456,9 +5456,8 @@ pub unsafe fn all_table_ids_set_800fe060() -> u32 {
 pub unsafe fn all_table_ids_ready_800fe110() -> u32 {
     let header = crate::runtime::os::call0_ret(0x800F_E050);
     let header_view = Obj800fe110::at(header as usize);
-    let records = header_view.unk_0() as u32;
     let mut entry = 0u32;
-    while entry < records {
+    while entry < header_view.unk_0() as u32 {
         let base = header_view.unk_4();
         let record = base.wrapping_add(entry.wrapping_mul(8));
         let record_view = Obj800e3710::at(record as usize);
@@ -5467,7 +5466,7 @@ pub unsafe fn all_table_ids_ready_800fe110() -> u32 {
             let ids = record_view.unk_4();
             let mut index = count.wrapping_sub(1);
             let mut address = ids.wrapping_add(index.wrapping_mul(2));
-            while index != 0 {
+            while (index as i32) >= 0 {
                 let id = platform::read_u16(address as usize) as u32;
                 if platform::call1(0x8008_F610, id) == 0 {
                     return 0;
@@ -7132,8 +7131,8 @@ pub unsafe fn calc_shadow_volume_model_800f2530(this: u32) {
 // 0x800F7B40 - step the node state between idle, active and countdown
 // ---------------------------------------------------------------------------
 
-/// Steps the `+0x6C8` mode value: a negative value probes the `+0x80` slot, a
-/// value of one runs the `0xDC`/`0xD8`/`0x7C` slots, anything else counts down.
+/// Steps the `+0x6C8` mode value: a non-positive value probes the `+0x80` slot, a
+/// value of one runs the `0xDC`/`0xD8`/`0x7C` slots before counting down.
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row for `0x800F7B40`.
@@ -7141,13 +7140,13 @@ pub unsafe fn calc_shadow_volume_model_800f2530(this: u32) {
 ///   `0x800F7C68`; the preceding and following words are zero.
 /// - Table: none - `deferred` in `work/phase15/deferred/d04.tsv`; no data word
 ///   names it.
-/// - Observed: a nonzero byte at `+0x6E4` returns immediately. A negative
+/// - Observed: a nonzero byte at `+0x6E4` returns immediately. A non-positive
 ///   `+0x6C8` runs slot `+0x80` (vtable at `+0x60`) and, with `+0x6C4 == 4`,
 ///   runs slot `+0xEC`, copies `+0x690` to `+0x68C`, sets byte `+0x694=1`, then
 ///   calls `0x80100900()` and `0x800F78E0(this)` when it returns zero. A value
 ///   of one runs slot `+0xDC` (stored as a byte at `+0x694`), then slot `+0xD8`:
 ///   a nonzero result copies `+0x68C` to `+0x690` and replaces `+0x68C` with
-///   `([+0x68C] == 0)`, before slot `+0x7C`. Any other value decrements
+///   `([+0x68C] == 0)`, before slot `+0x7C`. Every positive mode decrements
 ///   `+0x6C8`.
 ///
 /// # Arguments
@@ -7171,7 +7170,7 @@ pub unsafe fn step_map_enemy_wait_countdown_800f7b40(this: u32) {
     }
 
     let mode = base_view.unk_6c8() as i32;
-    if mode < 0 {
+    if mode <= 0 {
         let vtable = base_view.unk_60() as usize;
         if platform::call1(platform::read_u32(vtable + 0x80) as usize, this) == 0 {
             return;
@@ -7208,7 +7207,6 @@ pub unsafe fn step_map_enemy_wait_countdown_800f7b40(this: u32) {
 
         let vtable = base_view.unk_60() as usize;
         platform::call1(platform::read_u32(vtable + 0x7C) as usize, this);
-        return;
     }
 
     let count = base_view.unk_6c8();

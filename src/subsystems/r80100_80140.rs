@@ -4517,7 +4517,7 @@ pub unsafe fn project_world_map_screen_pos_80100da0(this: u32, arg: u32, arg5: u
 /// - Observed: `this[0]=this[1]=0`, `this[2]=count`, `this[3]=extra`,
 ///   `[this+0x10]=f1`; when `count != 0`, `(count+1)*20+16` is allocated and
 ///   passed with `(0, 0x80106190, 20, count+1)` to `0x802DC7E0`;
-///   `(count+2)*12+16` is allocated and passed with `(0x80015E30, 0x8001FBF0,
+///   `(count+2)*12+16` is allocated and passed with `(0x80015E30, 0x8000FBF0,
 ///   12, count+2)`; that many 12-byte slots are filled from the `0x80377DC8`
 ///   triple; then `count+1` rows of 20 bytes get `+4=i+1`, `+8=new(extra*4)`,
 ///   `+0xC=0.0`, `+0x10=new(extra*12+16)` registered through `0x802DC7E0`,
@@ -4545,29 +4545,31 @@ pub unsafe fn init_row_and_slot_tables_80105fd0(this: u32, count: i32, extra: i3
     base_view.set_extra_count(extra as u32);
     base_view.set_unk_10(value);
     if count != 0 {
-        let rows = (count + 1) as usize;
-        let raw_rows = platform::call1(0x802B_9250, (rows * 20 + 16) as u32);
-        base_view.set_unk_0(platform::call5(0x802D_C7E0, raw_rows, 0, 0x8010_6190, 20, rows as u32));
-        let slots = (count + 2) as usize;
-        let raw_slots = platform::call1(0x802B_9250, (slots * 12 + 16) as u32);
-        base_view.set_unk_4(platform::call5(0x802D_C7E0, raw_slots, 0x8001_5E30, 0x8000_FBF0, 12, slots as u32));
-        let slot_table = base_view.unk_4() as usize;
-        for index in 0..slots {
-            let slot = slot_table + index * 12;
+        let rows = count.wrapping_add(1) as u32;
+        let raw_rows = platform::call1(0x802B_9250, rows.wrapping_mul(20).wrapping_add(16));
+        base_view.set_unk_0(platform::call5(0x802D_C7E0, raw_rows, 0, 0x8010_6190, 20, rows));
+        let slots = base_view.count().wrapping_add(2);
+        let raw_slots = platform::call1(0x802B_9250, slots.wrapping_mul(12).wrapping_add(16));
+        base_view.set_unk_4(platform::call5(0x802D_C7E0, raw_slots, 0x8001_5E30, 0x8000_FBF0, 12, slots));
+        let mut index = 0i32;
+        while index < base_view.count().wrapping_add(2) as i32 {
+            let slot = base_view.unk_4().wrapping_add((index as u32).wrapping_mul(12)) as usize;
+            index += 1;
             let slot_view = Obj80105fd0Slot::at(slot);
             slot_view.set_unk_0(platform::read_f32(0x8037_7DC8));
             slot_view.set_unk_4(platform::read_f32(0x8037_7DCC));
             slot_view.set_unk_8(platform::read_f32(0x8037_7DD0));
         }
-        let row_count = base_view.count() as usize;
-        for index in 0..=row_count {
-            let row = base_view.unk_0() as usize + index * 20;
-            let row_view = Obj80105fd0Row::at(row);
-            row_view.set_unk_4((index + 1) as u32);
-            row_view.set_unk_8(platform::call1(0x802B_9250, (extra as usize * 4) as u32));
-            row_view.set_unk_c(0.0);
-            let inner = platform::call1(0x802B_9250, (extra as usize * 12 + 16) as u32);
-            platform::call5(
+        let mut index = 0i32;
+        while index < base_view.count().wrapping_add(1) as i32 {
+            let offset = (index as u32).wrapping_mul(20);
+            let row = || Obj80105fd0Row::at(base_view.unk_0().wrapping_add(offset) as usize);
+            row().set_unk_4((index + 1) as u32);
+            let values = platform::call1(0x802B_9250, (extra as u32).wrapping_mul(4));
+            row().set_unk_8(values);
+            row().set_unk_c(0.0);
+            let inner = platform::call1(0x802B_9250, (extra as u32).wrapping_mul(12).wrapping_add(16));
+            let inner = platform::call5(
                 0x802D_C7E0,
                 inner,
                 0x8001_5E30,
@@ -4575,8 +4577,9 @@ pub unsafe fn init_row_and_slot_tables_80105fd0(this: u32, count: i32, extra: i3
                 12,
                 extra as u32,
             );
-            row_view.set_unk_10(inner);
-            row_view.set_unk_0(0);
+            row().set_unk_10(inner);
+            row().set_unk_0(0);
+            index += 1;
         }
     }
     this

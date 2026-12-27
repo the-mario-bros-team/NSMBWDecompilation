@@ -1602,7 +1602,7 @@ pub unsafe fn dialog_copy_vertex_rows(this: usize, src: usize, count: u32) {
     }
     hbm_lyt_tex_coord_ary.set_unk_1(total);
 
-    if count < 1 {
+    if (count as i32) < 1 {
         return;
     }
 
@@ -11984,10 +11984,9 @@ const FN_80171680_A274: usize = 0x8017_1680;
 /// # Confidence
 /// high - the register/float setup is literal at `0x80172AE0..0x80172B0C`.
 #[inline]
-unsafe fn draw_quad_a274(colour: u32, f1: f32, f2: f32, f3: f32, f4: f32, f5: f32) {
+unsafe fn draw_quad_a274(colour: *const u32, f1: f32, f2: f32, f3: f32, f4: f32, f5: f32) {
     let emit = crate::platform::guest_fn!(FN_80171680_A274, fn(u32, *const u32, f32, f32, f32, f32, f32));
-    let packed = colour;
-    emit(8, &packed, f1, f2, f3, f4, f5);
+    emit(8, colour, f1, f2, f3, f4, f5);
 }
 
 /// Slot 2 of `0x80329CD0`: empty virtual member.
@@ -12055,20 +12054,21 @@ pub unsafe fn draw_component_frame_quads_80172a50(this: usize) {
     let centre_x = frame_pane.unk_90();
     let centre_y = frame_pane.unk_a0();
 
-    let mut colour = 0xFF00_00FFu32;
+    let mut colour = platform::read_u32(0x802F_5A5C);
     if component.unk_4() != 0 {
-        colour = 0x0000_FFFF;
+        colour = (colour & 0x00FF_00FF) | 0x0000_FF00;
     }
 
+    let packed = crate::platform::GuestLocal::at_frame(8, [colour]);
     let left = centre_x - half_width;
     let right = centre_x + half_width;
     let top = centre_y - half_height;
     let bottom = centre_y + half_height;
 
-    draw_quad_a274(colour, left, top, right, top, 0.0);
-    draw_quad_a274(colour, right, top, right, bottom, 0.0);
-    draw_quad_a274(colour, right, bottom, left, bottom, 0.0);
-    draw_quad_a274(colour, left, bottom, left, top, 0.0);
+    draw_quad_a274(packed.as_ptr(), left, top, right, top, 0.0);
+    draw_quad_a274(packed.as_ptr(), right, top, right, bottom, 0.0);
+    draw_quad_a274(packed.as_ptr(), right, bottom, left, bottom, 0.0);
+    draw_quad_a274(packed.as_ptr(), left, bottom, left, top, 0.0);
 }
 
 /// Slot 5 of `0x80329CD0`: scalar deleting destructor of a render component.

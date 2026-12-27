@@ -15134,7 +15134,7 @@ pub unsafe fn egg_async_display_calc_s(this: usize) {
     let limit = platform::read_f32(SDA2_802BB600_LIMIT);
     let total = EGGAsyncDisplay::at(this).unk_9c() + EGGAsyncDisplay::at(this).unk_a0();
     EGGAsyncDisplay::at(this).set_unk_9c(total);
-    if total <= limit {
+    if !(total > limit) {
         return;
     }
     if (EGGAsyncDisplay::at(this).unk_9() & 0x10) != 0 {
