@@ -727,6 +727,15 @@ pub unsafe fn da_obj_kameck_execute_state_change(this: usize) {
                             this + slot * 4 + 0x15DC,
                             FBase::at(object).id(),
                         );
+                        let emitter = this + slot * 0x114 + 0xA00;
+                        let point = crate::platform::GuestLocal::at_frame(
+                            0x84,
+                            [
+                                DBaseActor::at(object).pos().x(),
+                                DBaseActor::at(object).pos().y(),
+                                platform::read_f32(crate::platform::rel(0x807C_CAA0)),
+                            ],
+                        );
                         let emit = ptr_at(ptr_at(emitter) + 0xA0);
                         abi_call6!(
                             emit,

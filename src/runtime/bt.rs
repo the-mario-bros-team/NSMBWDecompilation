@@ -52838,7 +52838,7 @@ pub unsafe fn nw4r_ut_text_writer_base_char_print_impl(
                 crate::game::layouts::RecNw4rUtTextWriterBaseCharPrintImplAsMutPtr::at(
                     context.as_mut_ptr() as usize,
                 )
-                .set_unk_c(*y);
+                .set_unk_c(*pen_y);
                 context[4] = first_pass;
 
                 let font = sdk_text_writer_base.unk_60() as usize;
