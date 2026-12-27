@@ -18835,9 +18835,10 @@ pub(crate) unsafe fn e236_call_f32_u32_u32(addr: usize, object: usize, a: u32, b
 /// Writes `1` to `+0x394` and a `0.6f` ratio to `+0x39C`.
 ///
 /// The body compares its two integer arguments with a signed `cmp`, keeps the
-/// larger one in `r4`, converts both `max(a, b)` and `b` from signed 32-bit
-/// integers with the `0x4330000080000000` bias pair, and stores
-/// `0.6f * max(a, b) / b` as a single-precision float. The factor comes from
+/// smaller one in `r4` (`ble` skips `mr r4,r5` when `a <= b`), converts both
+/// `min(a, b)` and `b` from signed 32-bit integers with the
+/// `0x4330000080000000` bias pair, and stores `0.6f * min(a, b) / b` as a
+/// single-precision float. The factor comes from
 /// `r2 - 0x7754` (`0x8042B92C`) and the bias from `r2 - 0x77C8`
 /// (`0x8042B8B8`).
 ///
@@ -18868,8 +18869,8 @@ pub(crate) unsafe fn e236_call_f32_u32_u32(addr: usize, object: usize, a: u32, b
 /// the final divide are all literal.
 pub unsafe fn da_pl_base_calc_jump_dai_reduction_scale(this: usize, a: u32, b: u32) {
     let pl = DaPlBase::at(this);
-    let larger = core::cmp::max(a as i32, b as i32);
-    let numerator = signed_to_double(larger, E236_R2_77C8_BIAS) as f32;
+    let smaller = core::cmp::min(a as i32, b as i32);
+    let numerator = signed_to_double(smaller, E236_R2_77C8_BIAS) as f32;
     let denominator = signed_to_double(b as i32, E236_R2_77C8_BIAS) as f32;
     pl.set_unk_394(1);
     pl.set_unk_39c(read_f32(E236_R2_7754_0_6) * numerator / denominator);
@@ -41636,7 +41637,9 @@ pub unsafe fn d_bg_gm_dtor(this: usize, free: i32) -> usize {
 pub unsafe fn allocate_fukidashi_info_object_80156ea0() -> usize {
     let object = platform::call1(W287_FUN_801628C0, 0xA38) as usize;
     if object != 0 {
-        platform::call1(W287_FUN_80156ED0, object as u32);
+        // observed 0x80156EBC: `bl 0x80156ED0` leaves its result in `r3`, which
+        // is returned.
+        return platform::call1(W287_FUN_80156ED0, object as u32) as usize;
     }
     object
 }

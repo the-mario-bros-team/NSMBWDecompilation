@@ -25078,7 +25078,9 @@ pub unsafe fn egg_ortho_data_set_default_for_lyt_lib(this: usize) {
     let manager = platform::read_u32(SDA_802B_WRAPPER_MANAGER) as usize;
     let slot = platform::read_u32(platform::read_u32(manager) as usize + 0x08) as usize;
     if platform::call1(slot, manager as u32) != 0 {
-        let holder = call_ptr_from_double(slot, manager as u32, vertical);
+        // observed 0x802BF548: `f1` still holds the `-0x3ECC` margin float at
+        // this call.
+        let holder = call_ptr_from_double(slot, manager as u32, f32::from_bits(margin) as f64);
         let record = EGGOrthoDataHolder::at(holder as usize).unk_0() as usize;
         // The export subtracts the `2^52` bias at `r2 - 0x3EC0` from the
         // `CONCAT44` word; that is the unsigned-int-to-double idiom and is
@@ -25420,14 +25422,14 @@ const SDA2_102_F32_47F8: usize = SDA2_BASE - 0x47F8;
 
 /// Clamps `value` into `[min, max]` exactly as the export's `<=`/`<` ladder.
 unsafe fn clamp_102(value: f64, min: f64, max: f64) -> f64 {
-    if value <= max {
-        if value < min {
-            min
-        } else {
-            value
-        }
-    } else {
+    // observed: `fcmpo` + `ble` then `fcmpo` + `bge`; a NaN takes both
+    // branches, so it is returned unchanged.
+    if value > max {
         max
+    } else if value < min {
+        min
+    } else {
+        value
     }
 }
 
@@ -39912,18 +39914,20 @@ pub unsafe fn egg_light_object_calc_final_dir_color(this: usize, param_2: usize,
     EGGLightObjectPosition::at(position).set_unk_4(EGGLightObject::at(this).unk_98());
 
     let index = EGGLightObject::at(this).unk_4() as usize;
-    let table = EGGLightObjectParam2::at(param_2).unk_44() as usize;
-    let scale = platform::read_f32(table + index * 4);
-
     let source = [
         ArcUnk802c9e30ThisArr::at(this).unk_78(),
         ArcUnk802c9e30ThisArr::at(this).unk_79(),
         ArcUnk802c9e30ThisArr::at(this).unk_7a(),
         ArcUnk802c9e30ThisArr::at(this).unk_7b(),
     ];
-    for (offset, byte) in source.iter().enumerate() {
+    // observed 0x802C9E68..0x802C9E80: the table pointer is read after the
+    // first tint byte is stored and the scale after all four.
+    platform::write_u8(tint, source[0]);
+    let table = EGGLightObjectParam2::at(param_2).unk_44() as usize;
+    for (offset, byte) in source.iter().enumerate().skip(1) {
         platform::write_u8(tint + offset, *byte);
     }
+    let scale = platform::read_f32(table + index * 4);
 
     if scale >= platform::read_f32(SDA2_F32_3C48_A) {
         return;
@@ -58442,17 +58446,18 @@ pub unsafe fn pool_free_block_coalesce_802d98b0(pool: usize, payload: usize) {
         }
     } else if next_free {
         let next_block = next_block as usize;
-        // Unlink the next block from the free list, then let the released block
-        // take its place in that list.
+        // The released block takes the next block's place in the free list:
+        // observed 0x802D99D8..0x802D99FC, both neighbours are pointed at
+        // `block` (`stw r4,4(r7)` or `+0x30`, then `stw r4,0(r3)`).
         let next_previous = ArcUnk802d01b0NextBlock::at(next_block as usize).unk_0();
-        let next_next = ArcUnk802d01b0NextBlock::at(next_block as usize).unk_4();
         if next_previous == 0 {
-            ArcUnk802d01b0Pool::at(pool).set_unk_30(next_next);
+            ArcUnk802d01b0Pool::at(pool).set_unk_30(block as u32);
         } else {
-            ArcUnk802d01b0NextPrevious::at(next_previous as usize).set_unk_4(next_next);
+            ArcUnk802d01b0NextPrevious::at(next_previous as usize).set_unk_4(block as u32);
         }
+        let next_next = ArcUnk802d01b0NextBlock::at(next_block as usize).unk_4();
         if next_next != 0 {
-            ArcUnk802d01b0NextNext::at(next_next as usize).set_unk_0(next_previous);
+            ArcUnk802d01b0NextNext::at(next_next as usize).set_unk_0(block as u32);
         }
         ArcUnk802d01b0Block::at(block as usize).set_unk_0(ArcUnk802d01b0NextBlock::at(next_block as usize).unk_0());
         let size = ArcUnk802d01b0NextBlock::at(next_block as usize).unk_10()
