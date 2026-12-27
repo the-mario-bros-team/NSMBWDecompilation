@@ -142,10 +142,20 @@ pub enum CurveData {
     Bytes(Sampled<u8>),
     /// `f32` bit patterns: kinds 2, 3, 6 and 11.
     Floats(Sampled<u32>),
-    Texture { keys: Vec<TextureKey>, ranges: Vec<TextureRange>, randoms: Vec<TextureValue> },
-    Child { keys: Vec<ChildKey>, randoms: Vec<Child> },
+    Texture {
+        keys: Vec<TextureKey>,
+        ranges: Vec<TextureRange>,
+        randoms: Vec<TextureValue>,
+    },
+    Child {
+        keys: Vec<ChildKey>,
+        randoms: Vec<Child>,
+    },
     /// Kind 7; the sampled part is empty if the field is not animated.
-    Field { field: Field, curve: Sampled<u32> },
+    Field {
+        field: Field,
+        curve: Sampled<u32>,
+    },
     /// One row of channel values per frame.
     BakedBytes(Vec<Vec<u8>>),
     BakedFloats(Vec<Vec<u32>>),
@@ -160,7 +170,10 @@ fn records(table: &[u8], size: usize) -> Result<Vec<&[u8]>, Error> {
     let count = usize::from(be16(bytes(table, 0, 4)?, 0));
     let all = bytes(table, 4, count * size)?;
     if table.len() - 4 - all.len() > 3 {
-        return Err(Error(format!("{count} records of {size} bytes in a table of {}", table.len())));
+        return Err(Error(format!(
+            "{count} records of {size} bytes in a table of {}",
+            table.len()
+        )));
     }
     Ok(all.chunks_exact(size.max(1)).collect())
 }
@@ -196,12 +209,21 @@ fn sampled<T: Channel>(
     randoms: &[u8],
 ) -> Result<Sampled<T>, Error> {
     // A byte key is rounded to even; its value is at least the two-byte index.
-    let key_size = if T::SIZE == 1 { (channels + 0x0D) & !1 } else { 0x0C + channels * 4 };
+    let key_size = if T::SIZE == 1 {
+        (channels + 0x0D) & !1
+    } else {
+        0x0C + channels * 4
+    };
     let tail = if rotate { 4 } else { 0 };
     let range_size = channels * 2 * T::SIZE + tail;
     let range = |r: &[u8]| Range {
         pairs: (0..channels)
-            .map(|i| (T::read(&r[i * 2 * T::SIZE..]), T::read(&r[(i * 2 + 1) * T::SIZE..])))
+            .map(|i| {
+                (
+                    T::read(&r[i * 2 * T::SIZE..]),
+                    T::read(&r[(i * 2 + 1) * T::SIZE..]),
+                )
+            })
             .collect(),
         unk_tail: rotate.then(|| array(r, channels * 2 * T::SIZE)),
     };
@@ -216,13 +238,23 @@ fn sampled<T: Channel>(
                 value: source(k[2], be16(k, 0x0C), || values(&k[0x0C..], channels)),
             })
             .collect(),
-        ranges: records(ranges, range_size)?.into_iter().map(range).collect(),
-        randoms: records(randoms, range_size)?.into_iter().map(range).collect(),
+        ranges: records(ranges, range_size)?
+            .into_iter()
+            .map(range)
+            .collect(),
+        randoms: records(randoms, range_size)?
+            .into_iter()
+            .map(range)
+            .collect(),
     })
 }
 
 fn texture_value(b: &[u8]) -> TextureValue {
-    TextureValue { wrap: b[0], reverse: b[1], name: be16(b, 2) }
+    TextureValue {
+        wrap: b[0],
+        reverse: b[1],
+        name: be16(b, 2),
+    }
 }
 
 fn child(b: &[u8]) -> Child {
@@ -280,9 +312,13 @@ impl Curve {
             at += part.len();
             Ok(part)
         };
-        let (keys, ranges, randoms, name_table, mut infos) = (table(0)?, table(1)?, table(2)?, table(3)?, table(4)?);
+        let (keys, ranges, randoms, name_table, mut infos) =
+            (table(0)?, table(1)?, table(2)?, table(3)?, table(4)?);
         if at != b.len() {
-            return Err(Error(format!("curve of {} bytes has tables for {at}", b.len())));
+            return Err(Error(format!(
+                "curve of {} bytes has tables for {at}",
+                b.len()
+            )));
         }
         let channels = enabled.count_ones() as usize;
         let floats = || sampled::<u32>(channels, kind == 6, keys, ranges, randoms);
@@ -290,7 +326,10 @@ impl Curve {
             // Bytes past the last frame are left over.
             match kind {
                 0 => CurveData::BakedBytes(
-                    bytes(keys, 0, usize::from(frames) * channels)?.chunks(channels.max(1)).map(<[u8]>::to_vec).collect(),
+                    bytes(keys, 0, usize::from(frames) * channels)?
+                        .chunks(channels.max(1))
+                        .map(<[u8]>::to_vec)
+                        .collect(),
                 ),
                 3 | 6 => CurveData::BakedFloats(
                     bytes(keys, 0, usize::from(frames) * channels * 4)?
@@ -317,9 +356,16 @@ impl Curve {
                         .collect(),
                     ranges: records(ranges, 8)?
                         .into_iter()
-                        .map(|r| TextureRange { value: texture_value(r), random_reverse: r[4], unk_5: array(r, 5) })
+                        .map(|r| TextureRange {
+                            value: texture_value(r),
+                            random_reverse: r[4],
+                            unk_5: array(r, 5),
+                        })
                         .collect(),
-                    randoms: records(randoms, 4)?.into_iter().map(texture_value).collect(),
+                    randoms: records(randoms, 4)?
+                        .into_iter()
+                        .map(texture_value)
+                        .collect(),
                 },
                 5 => CurveData::Child {
                     keys: records(keys, 0x18)?
@@ -349,7 +395,10 @@ impl Curve {
                             .collect(),
                     };
                     infos = &[];
-                    CurveData::Field { field, curve: floats()? }
+                    CurveData::Field {
+                        field,
+                        curve: floats()?,
+                    }
                 }
                 k => return Err(Error(format!("curve of kind {k}"))),
             }
@@ -410,23 +459,55 @@ mod tests {
     #[test]
     fn byte_keys_ranges_and_randoms() {
         // Two channels: key size 14, range record 4 bytes.
-        let keys = table(&[&key(0, 0, &[10, 20]), &key(5, 1, &[0, 0]), &key(9, 2, &[0, 7])]);
+        let keys = table(&[
+            &key(0, 0, &[10, 20]),
+            &key(5, 1, &[0, 0]),
+            &key(9, 2, &[0, 7]),
+        ]);
         let ranges = table(&[&[100, 1, 200, 2]]);
-        let c = Curve::parse(&curve(0xAC, 0, 0b1001, 10, [&keys, &ranges, &ranges, &[], &[]])).unwrap();
-        let CurveData::Bytes(s) = c.data else { panic!() };
+        let c = Curve::parse(&curve(
+            0xAC,
+            0,
+            0b1001,
+            10,
+            [&keys, &ranges, &ranges, &[], &[]],
+        ))
+        .unwrap();
+        let CurveData::Bytes(s) = c.data else {
+            panic!()
+        };
         assert_eq!(s.keys[0].value, Source::Fixed(vec![10, 20]));
-        assert_eq!((s.keys[1].frame, s.keys[1].blend[0], &s.keys[1].value), (5, 1, &Source::Range(0)));
+        assert_eq!(
+            (s.keys[1].frame, s.keys[1].blend[0], &s.keys[1].value),
+            (5, 1, &Source::Range(0))
+        );
         assert_eq!(s.keys[2].value, Source::Random(7));
-        assert_eq!((s.ranges[0].pairs.clone(), s.randoms.len()), (vec![(100, 1), (200, 2)], 1));
+        assert_eq!(
+            (s.ranges[0].pairs.clone(), s.randoms.len()),
+            (vec![(100, 1), (200, 2)], 1)
+        );
     }
 
     #[test]
     fn rotation_ranges_have_a_tail() {
         let keys = table(&[&key(0, 1, &[0, 0, 0, 0])]);
-        let mut record = [2.0f32.to_bits().to_be_bytes(), 0.5f32.to_bits().to_be_bytes()].concat();
+        let mut record = [
+            2.0f32.to_bits().to_be_bytes(),
+            0.5f32.to_bits().to_be_bytes(),
+        ]
+        .concat();
         record.extend([1, 0, 0, 0]);
-        let c = Curve::parse(&curve(0xAC, 6, 4, 1, [&keys, &table(&[&record]), &[], &[], &[]])).unwrap();
-        let CurveData::Floats(s) = c.data else { panic!() };
+        let c = Curve::parse(&curve(
+            0xAC,
+            6,
+            4,
+            1,
+            [&keys, &table(&[&record]), &[], &[], &[]],
+        ))
+        .unwrap();
+        let CurveData::Floats(s) = c.data else {
+            panic!()
+        };
         assert_eq!(s.ranges[0].pairs, [(2.0f32.to_bits(), 0.5f32.to_bits())]);
         assert_eq!(s.ranges[0].unk_tail, Some([1, 0, 0, 0]));
     }
@@ -436,28 +517,70 @@ mod tests {
         let mut texture = vec![0u8; 16];
         texture[12..].copy_from_slice(&[5, 1, 0, 3]);
         let range = [5, 1, 0, 3, 2, 0, 0, 0];
-        let c = curve(0xAC, 4, 1, 1, [&table(&[&texture]), &table(&[&range]), &table(&[&range[..4]]), &[], &[]]);
-        let CurveData::Texture { keys, ranges, randoms } = Curve::parse(&c).unwrap().data else { panic!() };
-        let value = TextureValue { wrap: 5, reverse: 1, name: 3 };
+        let c = curve(
+            0xAC,
+            4,
+            1,
+            1,
+            [
+                &table(&[&texture]),
+                &table(&[&range]),
+                &table(&[&range[..4]]),
+                &[],
+                &[],
+            ],
+        );
+        let CurveData::Texture {
+            keys,
+            ranges,
+            randoms,
+        } = Curve::parse(&c).unwrap().data
+        else {
+            panic!()
+        };
+        let value = TextureValue {
+            wrap: 5,
+            reverse: 1,
+            name: 3,
+        };
         assert_eq!(keys[0].value, Source::Fixed(value));
-        assert_eq!((ranges[0].value, ranges[0].random_reverse, randoms[0]), (value, 2, value));
+        assert_eq!(
+            (ranges[0].value, ranges[0].random_reverse, randoms[0]),
+            (value, 2, value)
+        );
 
         let mut spawn = vec![0u8; 0x18];
         spawn[18] = 1;
         spawn[23] = 4;
         let c = curve(0xAC, 5, 1, 1, [&table(&[&spawn]), &[], &[], &[], &[]]);
-        let CurveData::Child { keys, .. } = Curve::parse(&c).unwrap().data else { panic!() };
-        let Source::Fixed(got) = keys[0].value else { panic!() };
+        let CurveData::Child { keys, .. } = Curve::parse(&c).unwrap().data else {
+            panic!()
+        };
+        let Source::Fixed(got) = keys[0].value else {
+            panic!()
+        };
         assert_eq!((got.kind, got.name), (1, 4));
 
         let info = [1, 0, 0, 2, 0x3F, 0x80, 0, 0];
         let c = Curve::parse(&curve(0xAC, 7, 0, 1, [&[], &[], &[], &[], &info])).unwrap();
-        let CurveData::Field { field, curve: animated } = c.data else { panic!() };
-        assert_eq!((field.unk_3, field.words, animated.keys.len()), (2, vec![0x3F80_0000], 0));
+        let CurveData::Field {
+            field,
+            curve: animated,
+        } = c.data
+        else {
+            panic!()
+        };
+        assert_eq!(
+            (field.unk_3, field.words, animated.keys.len()),
+            (2, vec![0x3F80_0000], 0)
+        );
         assert!(c.infos.is_empty());
 
         let c = curve(0xAB, 0, 0b11, 2, [&[1, 2, 3, 4], &[], &[], &[], &[]]);
-        assert_eq!(Curve::parse(&c).unwrap().data, CurveData::BakedBytes(vec![vec![1, 2], vec![3, 4]]));
+        assert_eq!(
+            Curve::parse(&c).unwrap().data,
+            CurveData::BakedBytes(vec![vec![1, 2], vec![3, 4]])
+        );
     }
 
     #[test]

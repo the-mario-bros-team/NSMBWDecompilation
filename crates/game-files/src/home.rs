@@ -171,10 +171,14 @@ impl Sample {
         let (offset, length) = (self.offset as usize, self.length as usize);
         let (start, size) = match self.format {
             // Frames of 8 bytes: a header byte and 14 samples.
-            Format::Adpcm(_) => (offset / 2, length / 14 * 8 + match length % 14 {
-                0 => 0,
-                rest => 1 + rest.div_ceil(2),
-            }),
+            Format::Adpcm(_) => (
+                offset / 2,
+                length / 14 * 8
+                    + match length % 14 {
+                        0 => 0,
+                        rest => 1 + rest.div_ceil(2),
+                    },
+            ),
             Format::Pcm16 => (offset * 2, length * 2),
             Format::Pcm8 => (offset, length),
         };
@@ -210,7 +214,9 @@ impl Bank {
             return Err(bad("tables out of order"));
         }
         let table = |i: usize, size: usize| {
-            let bytes = data.get(at[i]..at[i + 1]).ok_or_else(|| bad("table past the end"))?;
+            let bytes = data
+                .get(at[i]..at[i + 1])
+                .ok_or_else(|| bad("table past the end"))?;
             if bytes.len() % size != 0 {
                 return Err(bad("table size"));
             }
@@ -232,12 +238,21 @@ impl Bank {
         let samples: Vec<Sample> = table(4, SAMPLE_SIZE)?
             .map(|s| {
                 let format = match be16(s, 0) {
-                    0 => Format::Adpcm(*adpcm.get(usize::from(be16(s, 0xc))).ok_or_else(|| bad("ADPCM index"))?),
+                    0 => Format::Adpcm(
+                        *adpcm
+                            .get(usize::from(be16(s, 0xc)))
+                            .ok_or_else(|| bad("ADPCM index"))?,
+                    ),
                     1 => Format::Pcm16,
                     2 => Format::Pcm8,
                     _ => return Err(bad("sample format")),
                 };
-                Ok(Sample { format, rate: be16(s, 2), offset: be32(s, 4), length: be32(s, 8) })
+                Ok(Sample {
+                    format,
+                    rate: be16(s, 2),
+                    offset: be32(s, 4),
+                    length: be32(s, 8),
+                })
             })
             .collect::<Result<_, _>>()?;
         let articulations: Vec<Articulation> = table(3, ARTICULATION_SIZE)?
@@ -276,12 +291,21 @@ impl Bank {
         if keys.any(|&r| usize::from(r) >= regions.len()) {
             return Err(bad("key's region"));
         }
-        Ok(Self { unk_programs, programs, regions, articulations, samples })
+        Ok(Self {
+            unk_programs,
+            programs,
+            regions,
+            articulations,
+            samples,
+        })
     }
 
     /// The region a program plays for a key.
     pub fn region(&self, program: u8, key: u8) -> Option<&Region> {
-        let index = (*self.programs.get(usize::from(program))?.get(usize::from(key))?)?;
+        let index = (*self
+            .programs
+            .get(usize::from(program))?
+            .get(usize::from(key))?)?;
         self.regions.get(usize::from(index))
     }
 }
@@ -293,11 +317,17 @@ impl Bank {
 pub enum Kind {
     /// A channel message: its status byte and its one or two data bytes (the
     /// second is zero for program change and channel pressure).
-    Channel { status: u8, data: [u8; 2] },
+    Channel {
+        status: u8,
+        data: [u8; 2],
+    },
     /// Microseconds per quarter note.
     Tempo(u32),
     EndOfTrack,
-    Meta { tag: u8, data: Vec<u8> },
+    Meta {
+        tag: u8,
+        data: Vec<u8>,
+    },
     Sysex(Vec<u8>),
 }
 
@@ -333,7 +363,11 @@ impl Sequence {
                 tracks.push(events(Cursor(body))?);
             }
         }
-        Ok(Self { format, division: be16(header, 4), tracks })
+        Ok(Self {
+            format,
+            division: be16(header, 4),
+            tracks,
+        })
     }
 }
 
@@ -359,14 +393,20 @@ fn events(mut track: Cursor<'_>) -> Result<Vec<Event>, Error> {
                 match (tag, data) {
                     (0x2f, _) => Kind::EndOfTrack,
                     (0x51, &[a, b, c]) => Kind::Tempo(u32::from_be_bytes([0, a, b, c])),
-                    _ => Kind::Meta { tag, data: data.to_vec() },
+                    _ => Kind::Meta {
+                        tag,
+                        data: data.to_vec(),
+                    },
                 }
             }
             0x80..=0xef => {
                 let one = matches!(status & 0xf0, 0xc0 | 0xd0);
                 let first = track.byte()?;
                 let second = if one { 0 } else { track.byte()? };
-                Kind::Channel { status, data: [first, second] }
+                Kind::Channel {
+                    status,
+                    data: [first, second],
+                }
             }
             _ => return Err(Error(format!("MIDI status {status:#04x}"))),
         };
@@ -383,7 +423,10 @@ struct Cursor<'a>(&'a [u8]);
 
 impl<'a> Cursor<'a> {
     fn take(&mut self, n: usize) -> Result<&'a [u8], Error> {
-        let (head, rest) = self.0.split_at_checked(n).ok_or_else(|| Error("MIDI file cut short".into()))?;
+        let (head, rest) = self
+            .0
+            .split_at_checked(n)
+            .ok_or_else(|| Error("MIDI file cut short".into()))?;
         self.0 = rest;
         Ok(head)
     }
@@ -422,7 +465,10 @@ mod tests {
     #[test]
     fn message_strings_and_rows() {
         let table = utf16("\u{feff}\"a\r\nb\"\t\"\u{63a5}\" \t\"\"\r\n\"c\"\r\n");
-        assert_eq!(messages(&table).unwrap(), [vec!["a\r\nb", "\u{63a5}", ""], vec!["c"]]);
+        assert_eq!(
+            messages(&table).unwrap(),
+            [vec!["a\r\nb", "\u{63a5}", ""], vec!["c"]]
+        );
         assert!(messages(&utf16("\"open")).is_err());
         assert!(messages(b"\0").is_err());
     }
@@ -430,7 +476,10 @@ mod tests {
     #[test]
     fn config_and_speaker() {
         let config = Config::parse(b"a.brlyt,a,1,0").unwrap();
-        assert_eq!((config.unk_name_0.as_str(), config.unk_name_1.as_str()), ("a.brlyt", "a"));
+        assert_eq!(
+            (config.unk_name_0.as_str(), config.unk_name_1.as_str()),
+            ("a.brlyt", "a")
+        );
         assert_eq!(config.flags, [true, false]);
         assert!(Config::parse(b"one").is_err());
         assert_eq!(speaker(&[0xff, 0x8f, 0, 0x23]).unwrap(), [-113, 35]);
@@ -444,16 +493,25 @@ mod tests {
             0x81, 0x3f, 0x90, 60, 127, // note on after 191 ticks
             1, 60, 0, // running status
             0, 0xf0, 1, 9, // sysex
-            0, 0xff, 0x2f, 0, // end
+            0, 0xff, 0x2f, 0,    // end
             0xee, // not read
         ];
         let mut file = b"MThd\0\0\0\x06\0\0\0\x01\0\x30JUNK\0\0\0\x01xMTrk".to_vec();
         file.extend((track.len() as u32).to_be_bytes());
         file.extend(track);
         let sequence = Sequence::parse(&file).unwrap();
-        assert_eq!((sequence.format, sequence.division, sequence.tracks.len()), (0, 0x30, 1));
-        let kinds: Vec<_> = sequence.tracks[0].iter().map(|e| (e.delta, e.kind.clone())).collect();
-        let channel = |status, a, b| Kind::Channel { status, data: [a, b] };
+        assert_eq!(
+            (sequence.format, sequence.division, sequence.tracks.len()),
+            (0, 0x30, 1)
+        );
+        let kinds: Vec<_> = sequence.tracks[0]
+            .iter()
+            .map(|e| (e.delta, e.kind.clone()))
+            .collect();
+        let channel = |status, a, b| Kind::Channel {
+            status,
+            data: [a, b],
+        };
         assert_eq!(
             kinds,
             [
@@ -470,11 +528,24 @@ mod tests {
 
     /// One ADPCM and one PCM16 sample, one region and one program.
     fn bank() -> Vec<u8> {
-        let at: [usize; 6] = [24, 24, 24 + 256, 24 + 256 + 24, 24 + 256 + 24 + 80, 24 + 256 + 24 + 80 + 32];
+        let at: [usize; 6] = [
+            24,
+            24,
+            24 + 256,
+            24 + 256 + 24,
+            24 + 256 + 24 + 80,
+            24 + 256 + 24 + 80 + 32,
+        ];
         let mut data: Vec<u8> = at.iter().flat_map(|&o| (o as u32).to_be_bytes()).collect();
-        data.extend((0..128u16).flat_map(|key| if key == 60 { 0u16 } else { NO_REGION }.to_be_bytes()));
+        data.extend(
+            (0..128u16).flat_map(|key| if key == 60 { 0u16 } else { NO_REGION }.to_be_bytes()),
+        );
         data.extend([60, 0, 0xff, 0xfe]);
-        data.extend([-5i32 as u32, 0, 0, 0, 1].iter().flat_map(|v| v.to_be_bytes()));
+        data.extend(
+            [-5i32 as u32, 0, 0, 0, 1]
+                .iter()
+                .flat_map(|v| v.to_be_bytes()),
+        );
         let mut articulation = [0; ARTICULATION_SIZE];
         articulation[0x18..0x1c].copy_from_slice(&UNSET.to_be_bytes());
         data.extend(articulation);
@@ -494,7 +565,10 @@ mod tests {
         let bank = Bank::parse(&data).unwrap();
         assert!(bank.unk_programs.is_empty());
         let region = bank.region(0, 60).unwrap();
-        assert_eq!((region.tune, region.attenuation, region.sample), (-2, -5, 1));
+        assert_eq!(
+            (region.tune, region.attenuation, region.sample),
+            (-2, -5, 1)
+        );
         assert_eq!(bank.region(0, 61), None);
         assert_eq!(bank.articulations[0].attack, UNSET);
         let pcm = [0; 64];
@@ -516,15 +590,31 @@ mod tests {
         let read = |name: &str| std::fs::read(folder.join(name)).unwrap();
         for name in ["home.csv", "home_nosave.csv"] {
             let rows = messages(&read(name)).unwrap();
-            assert_eq!(rows.iter().map(Vec::len).collect::<Vec<_>>(), [10; 4], "{name}");
+            assert_eq!(
+                rows.iter().map(Vec::len).collect::<Vec<_>>(),
+                [10; 4],
+                "{name}"
+            );
         }
-        assert_eq!(Config::parse(&read("config.txt")).unwrap().flags, [true, true]);
+        assert_eq!(
+            Config::parse(&read("config.txt")).unwrap().flags,
+            [true, true]
+        );
         let voices = crate::archive_files(read("SpeakerSe.arc")).unwrap();
         for (name, data) in &voices {
-            assert!(name.ends_with(".bwav") && !speaker(data).unwrap().is_empty(), "{name}");
+            assert!(
+                name.ends_with(".bwav") && !speaker(data).unwrap().is_empty(),
+                "{name}"
+            );
         }
         let sounds = crate::archive_files(read("HomeButtonSe.arc")).unwrap();
-        let member = |end: &str| &sounds.iter().find(|(name, _)| name.ends_with(end)).unwrap().1;
+        let member = |end: &str| {
+            &sounds
+                .iter()
+                .find(|(name, _)| name.ends_with(end))
+                .unwrap()
+                .1
+        };
         let bank = Bank::parse(member(".wt")).unwrap();
         let pcm = member(".pcm");
         let mut used = 0;
@@ -544,18 +634,27 @@ mod tests {
             sequences += 1;
             let mut programs = [0; 16];
             for event in sequence.tracks.iter().flatten() {
-                let Kind::Channel { status, data } = event.kind else { continue };
+                let Kind::Channel { status, data } = event.kind else {
+                    continue;
+                };
                 let channel = usize::from(status & 15);
                 match status & 0xf0 {
                     0xc0 => programs[channel] = data[0],
                     0x90 if data[1] != 0 => {
                         notes += 1;
-                        assert!(bank.region(programs[channel], data[0]).is_some(), "{name}: no region");
+                        assert!(
+                            bank.region(programs[channel], data[0]).is_some(),
+                            "{name}: no region"
+                        );
                     }
                     _ => {}
                 }
             }
-            assert_eq!(sequence.tracks[0].last().unwrap().kind, Kind::EndOfTrack, "{name}");
+            assert_eq!(
+                sequence.tracks[0].last().unwrap().kind,
+                Kind::EndOfTrack,
+                "{name}"
+            );
         }
         println!(
             "{} speaker sounds, {} samples, {sequences} sequences, {notes} notes",

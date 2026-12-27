@@ -46,7 +46,10 @@ pub fn parse(data: &[u8]) -> Result<Vec<Option<Line>>, Error> {
         if glyphs > words.len() {
             return Err(cut());
         }
-        lines.push(Some(Line { unk_0: first, glyphs: words.by_ref().take(glyphs).collect() }));
+        lines.push(Some(Line {
+            unk_0: first,
+            glyphs: words.by_ref().take(glyphs).collect(),
+        }));
     }
     if words.next().is_some() {
         return Err(Error("staff roll has words after its last line".into()));

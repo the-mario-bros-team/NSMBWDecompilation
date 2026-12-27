@@ -65,7 +65,12 @@ fn step(keys: &[(f32, u16)], frame: f32) -> u16 {
         return last.1;
     }
     let (low, high) = around(keys.len(), frame, true, |i| keys[i].0);
-    keys[if (frame - keys[high].0).abs() < KEY_TOLERANCE { high } else { low }].1
+    keys[if (frame - keys[high].0).abs() < KEY_TOLERANCE {
+        high
+    } else {
+        low
+    }]
+    .1
 }
 
 fn hermite(keys: &[HermiteKey], frame: f32) -> f32 {
@@ -169,7 +174,9 @@ fn tag(b: Bytes) -> Result<Tag, Error> {
 /// The part of `b` that starts at the offset stored at `at`.
 fn part(b: Bytes, at: usize) -> Result<Bytes, Error> {
     let start = b.at(at)?;
-    Ok(Bytes(b.0.get(start..).ok_or_else(|| Error(format!("offset {start:#x} passes the end")))?))
+    Ok(Bytes(b.0.get(start..).ok_or_else(|| {
+        Error(format!("offset {start:#x} passes the end"))
+    })?))
 }
 
 fn track(kind: [u8; 4], b: Bytes) -> Result<(Target, Curve), Error> {
@@ -182,7 +189,12 @@ fn track(kind: [u8; 4], b: Bytes) -> Result<(Target, Curve), Error> {
         b"RLTS" => (Target::TextureSrt { index, element }, 5, false),
         b"RLTP" => (Target::TexturePattern { map: index }, 1, true),
         b"RLIM" => (Target::IndirectSrt { index, element }, 5, false),
-        _ => return Err(Error(format!("unknown animation {}", String::from_utf8_lossy(&kind)))),
+        _ => {
+            return Err(Error(format!(
+                "unknown animation {}",
+                String::from_utf8_lossy(&kind)
+            )))
+        }
     };
     let bad = |what: &str| Error(format!("{}: {what}", String::from_utf8_lossy(&kind)));
     if element >= elements {
@@ -195,12 +207,20 @@ fn track(kind: [u8; 4], b: Bytes) -> Result<(Target, Curve), Error> {
     let (count, keys) = (usize::from(b.u16(4)?), part(b, 8)?);
     let frames: Vec<f32>;
     let curve = if stepped {
-        let keys = (0..count).map(|i| Ok((keys.f32(8 * i)?, keys.u16(8 * i + 4)?))).collect::<Result<Vec<_>, Error>>()?;
+        let keys = (0..count)
+            .map(|i| Ok((keys.f32(8 * i)?, keys.u16(8 * i + 4)?)))
+            .collect::<Result<Vec<_>, Error>>()?;
         frames = keys.iter().map(|k| k.0).collect();
         Curve::Step(keys)
     } else {
         let keys = (0..count)
-            .map(|i| floats(keys, 12 * i).map(|[frame, value, slope]| HermiteKey { frame, value, slope }))
+            .map(|i| {
+                floats(keys, 12 * i).map(|[frame, value, slope]| HermiteKey {
+                    frame,
+                    value,
+                    slope,
+                })
+            })
             .collect::<Result<Vec<_>, _>>()?;
         frames = keys.iter().map(|k| k.frame).collect();
         Curve::Hermite(keys)
@@ -220,7 +240,11 @@ fn content(b: Bytes) -> Result<Content, Error> {
             tracks.push(track(kind, part(info, 8 + 4 * j)?)?);
         }
     }
-    Ok(Content { name: fixed_name(b, 0, 0x14)?, is_material: b.u8(0x15)? != 0, tracks })
+    Ok(Content {
+        name: fixed_name(b, 0, 0x14)?,
+        is_material: b.u8(0x15)? != 0,
+        tracks,
+    })
 }
 
 pub fn parse(data: &[u8]) -> Result<Animation, Error> {
@@ -243,14 +267,22 @@ pub fn parse(data: &[u8]) -> Result<Animation, Error> {
                         .collect::<Result<_, _>>()?,
                 });
             }
-            _ => return Err(Error(format!("unknown block {}", String::from_utf8_lossy(&kind)))),
+            _ => {
+                return Err(Error(format!(
+                    "unknown block {}",
+                    String::from_utf8_lossy(&kind)
+                )))
+            }
         }
     }
     let mut animation = animation.ok_or_else(|| Error("no pai1 block".into()))?;
     animation.tag = found_tag;
     for (target, curve) in animation.contents.iter().flat_map(|c| &c.tracks) {
         if let (Target::TexturePattern { .. }, Curve::Step(keys)) = (target, curve) {
-            if keys.iter().any(|k| usize::from(k.1) >= animation.textures.len()) {
+            if keys
+                .iter()
+                .any(|k| usize::from(k.1) >= animation.textures.len())
+            {
                 return Err(Error("texture pattern past the texture list".into()));
             }
         }
@@ -266,13 +298,26 @@ mod tests {
 
     fn info(kind: &[u8; 4], target: [u8; 3], keys: &[u8], count: u8) -> Vec<u8> {
         let [index, element, curve] = target;
-        [&kind[..], &[1, 0, 0, 0, 0, 0, 0, 12, index, element, curve, 0, 0, count, 0, 0, 0, 0, 0, 12], keys].concat()
+        [
+            &kind[..],
+            &[
+                1, 0, 0, 0, 0, 0, 0, 12, index, element, curve, 0, 0, count, 0, 0, 0, 0, 0, 12,
+            ],
+            keys,
+        ]
+        .concat()
     }
 
     fn sample() -> Vec<u8> {
         let be = |v: &[f32]| v.iter().flat_map(|v| v.to_be_bytes()).collect::<Vec<u8>>();
-        let content = |name: &str, kind: u8, info: Vec<u8>| [padded(name, 20), vec![1, kind, 0, 0, 0, 0, 0, 28], info].concat();
-        let pane = content("pane", 0, info(b"RLPA", [0, 6, 2], &be(&[0.0, 1.0, 0.0, 10.0, 3.0, 0.0]), 2));
+        let content = |name: &str, kind: u8, info: Vec<u8>| {
+            [padded(name, 20), vec![1, kind, 0, 0, 0, 0, 0, 28], info].concat()
+        };
+        let pane = content(
+            "pane",
+            0,
+            info(b"RLPA", [0, 6, 2], &be(&[0.0, 1.0, 0.0, 10.0, 3.0, 0.0]), 2),
+        );
         let pattern = [&be(&[0.0])[..], &[0, 0, 0, 0], &be(&[5.0]), &[0, 1, 0, 0]].concat();
         let material = content("material", 1, info(b"RLTP", [2, 0, 1], &pattern, 2));
         let first = 0x14 + 8 + 12 + 8;
@@ -280,12 +325,22 @@ mod tests {
             vec![0, 20, 1, 0, 0, 2, 0, 2, 0, 0, 0, 0x14 + 8 + 12],
             vec![0, 0, 0, 8, 0, 0, 0, 14],
             b"a.tpl\0b.tpl\0".to_vec(),
-            [first as u32, (first + pane.len()) as u32].iter().flat_map(|v| v.to_be_bytes()).collect(),
+            [first as u32, (first + pane.len()) as u32]
+                .iter()
+                .flat_map(|v| v.to_be_bytes())
+                .collect(),
             pane,
             material,
         ]
         .concat();
-        let pat1 = [&[0, 3, 0, 1, 0, 0, 0, 28, 0, 0, 0, 32, 0, 30, 0, 50, 1, 0, 0, 0][..], b"in\0\0", &padded("group", 20)].concat();
+        let pat1 = [
+            &[
+                0, 3, 0, 1, 0, 0, 0, 28, 0, 0, 0, 32, 0, 30, 0, 50, 1, 0, 0, 0,
+            ][..],
+            b"in\0\0",
+            &padded("group", 20),
+        ]
+        .concat();
         file(b"RLAN", 10, &[(b"pat1", pat1), (b"pai1", pai1)])
     }
 
@@ -293,28 +348,61 @@ mod tests {
     fn tag_tracks_and_textures() {
         let a = parse(&sample()).unwrap();
         let tag = a.tag.as_ref().unwrap();
-        assert_eq!((&tag.name[..], tag.order, tag.start_frame, tag.end_frame, tag.descending), ("in", 3, 30, 50, true));
+        assert_eq!(
+            (
+                &tag.name[..],
+                tag.order,
+                tag.start_frame,
+                tag.end_frame,
+                tag.descending
+            ),
+            ("in", 3, 30, 50, true)
+        );
         assert_eq!(tag.groups, ["group"]);
         assert_eq!((a.frame_count, a.looped), (20, true));
         assert_eq!(a.textures, ["a.tpl", "b.tpl"]);
-        assert_eq!((&a.contents[0].name[..], a.contents[0].is_material), ("pane", false));
+        assert_eq!(
+            (&a.contents[0].name[..], a.contents[0].is_material),
+            ("pane", false)
+        );
         let (target, curve) = &a.contents[0].tracks[0];
         assert_eq!((*target, curve.sample(5.0)), (Target::Pane(6), 2.0));
-        assert_eq!((&a.contents[1].name[..], a.contents[1].is_material), ("material", true));
+        assert_eq!(
+            (&a.contents[1].name[..], a.contents[1].is_material),
+            ("material", true)
+        );
         let (target, curve) = &a.contents[1].tracks[0];
-        assert_eq!((*target, curve.sample(4.0), curve.sample(5.0)), (Target::TexturePattern { map: 2 }, 0.0, 1.0));
+        assert_eq!(
+            (*target, curve.sample(4.0), curve.sample(5.0)),
+            (Target::TexturePattern { map: 2 }, 0.0, 1.0)
+        );
     }
 
     #[test]
     fn curves() {
-        let key = |frame, value, slope| HermiteKey { frame, value, slope };
-        let line = Curve::Hermite(vec![key(0.0, 0.0, 2.0), key(10.0, 20.0, 2.0), key(10.0, 5.0, 0.0), key(20.0, 5.0, 0.0)]);
-        assert_eq!([-1.0, 0.0, 2.5, 20.0, 99.0].map(|f| line.sample(f)), [0.0, 0.0, 5.0, 5.0, 5.0]);
+        let key = |frame, value, slope| HermiteKey {
+            frame,
+            value,
+            slope,
+        };
+        let line = Curve::Hermite(vec![
+            key(0.0, 0.0, 2.0),
+            key(10.0, 20.0, 2.0),
+            key(10.0, 5.0, 0.0),
+            key(20.0, 5.0, 0.0),
+        ]);
+        assert_eq!(
+            [-1.0, 0.0, 2.5, 20.0, 99.0].map(|f| line.sample(f)),
+            [0.0, 0.0, 5.0, 5.0, 5.0]
+        );
         // On a doubled key the later value holds, also just before it.
         assert_eq!([10.0, 9.9995].map(|f| line.sample(f)), [5.0, 5.0]);
         assert!((line.sample(9.9) - 19.8).abs() < 1e-4);
         let steps = Curve::Step(vec![(0.0, 7), (4.0, 8), (9.0, 9)]);
-        assert_eq!([-1.0, 3.9, 3.9995, 4.0, 8.0, 9.0].map(|f| steps.sample(f)), [7.0, 7.0, 8.0, 8.0, 8.0, 9.0]);
+        assert_eq!(
+            [-1.0, 3.9, 3.9995, 4.0, 8.0, 9.0].map(|f| steps.sample(f)),
+            [7.0, 7.0, 8.0, 8.0, 8.0, 9.0]
+        );
     }
 
     #[test]
@@ -359,7 +447,8 @@ mod tests {
     fn read(archive: &str, data: Vec<u8>, seen: &mut Seen) {
         use crate::brlyt::Kind;
         let mut screen = Screen::default();
-        for (path, data) in crate::archive_files(data).unwrap_or_else(|e| panic!("{archive}: {e}")) {
+        for (path, data) in crate::archive_files(data).unwrap_or_else(|e| panic!("{archive}: {e}"))
+        {
             let file = path.rsplit('/').next().unwrap().to_string();
             let name = format!("{archive}:{path}");
             if path.ends_with(".brlyt") {
@@ -368,10 +457,24 @@ mod tests {
                 // Where the older text reader takes the file, both must agree.
                 if let Ok(texts) = gx::host_rlyt::parse_text_panes(&data) {
                     let ours = layout.panes.iter().filter_map(|p| match &p.kind {
-                        Kind::Text(text) => Some((&text.text[..], text.colors, text.font_size, text.char_space, text.line_space)),
+                        Kind::Text(text) => Some((
+                            &text.text[..],
+                            text.colors,
+                            text.font_size,
+                            text.char_space,
+                            text.line_space,
+                        )),
                         _ => None,
                     });
-                    let theirs = texts.iter().map(|t| (&t.text[..], t.colors, t.font_size, t.character_spacing, t.line_spacing));
+                    let theirs = texts.iter().map(|t| {
+                        (
+                            &t.text[..],
+                            t.colors,
+                            t.font_size,
+                            t.character_spacing,
+                            t.line_spacing,
+                        )
+                    });
                     assert!(ours.eq(theirs), "{name}: text panes");
                     seen.texts += texts.len();
                 }
@@ -388,10 +491,19 @@ mod tests {
             seen.layouts += 1;
             seen.panes += layout.panes.len();
             let mut odd = |what: String| seen.odd.push(format!("{archive}:{name}: {what}"));
-            for image in layout.textures.iter().filter(|t| !screen.images.contains(t)) {
+            for image in layout
+                .textures
+                .iter()
+                .filter(|t| !screen.images.contains(t))
+            {
                 odd(format!("no image {image}"));
             }
-            for pane in layout.groups.iter().flat_map(|g| &g.panes).filter(|p| layout.pane(p).is_none()) {
+            for pane in layout
+                .groups
+                .iter()
+                .flat_map(|g| &g.panes)
+                .filter(|p| layout.pane(p).is_none())
+            {
                 odd(format!("no pane {pane}"));
             }
         }
@@ -400,12 +512,20 @@ mod tests {
             let mut odd = |what: String| seen.odd.push(format!("{archive}:{name}: {what}"));
             // `<layout>.brlan` or `<layout>_<tag>.brlan`.
             let stem = |file: &str| file.rsplit_once('.').unwrap().0.to_string();
-            let owner = screen.layouts.iter().filter(|(l, _)| name.starts_with(&stem(l))).max_by_key(|(l, _)| l.len());
+            let owner = screen
+                .layouts
+                .iter()
+                .filter(|(l, _)| name.starts_with(&stem(l)))
+                .max_by_key(|(l, _)| l.len());
             let Some((_, layout)) = owner else {
                 odd("no layout".into());
                 continue;
             };
-            for image in animation.textures.iter().filter(|t| !screen.images.contains(t)) {
+            for image in animation
+                .textures
+                .iter()
+                .filter(|t| !screen.images.contains(t))
+            {
                 odd(format!("no image {image}"));
             }
             if let Some(tag) = &animation.tag {
@@ -418,20 +538,33 @@ mod tests {
             }
             for content in &animation.contents {
                 let material = layout.materials.iter().find(|m| m.name == content.name);
-                if !if content.is_material { material.is_some() } else { layout.pane(&content.name).is_some() } {
+                if !if content.is_material {
+                    material.is_some()
+                } else {
+                    layout.pane(&content.name).is_some()
+                } {
                     odd(format!("no target {}", content.name));
                 }
                 for (target, curve) in &content.tracks {
                     seen.tracks += 1;
                     let fits = match (*target, material) {
-                        (Target::TextureSrt { index, .. }, Some(m)) => usize::from(index) < m.texture_srts.len(),
-                        (Target::IndirectSrt { index, .. }, Some(m)) => usize::from(index) < m.indirect_srts.len(),
-                        (Target::TexturePattern { map }, Some(m)) => usize::from(map) < m.texture_maps.len(),
+                        (Target::TextureSrt { index, .. }, Some(m)) => {
+                            usize::from(index) < m.texture_srts.len()
+                        }
+                        (Target::IndirectSrt { index, .. }, Some(m)) => {
+                            usize::from(index) < m.indirect_srts.len()
+                        }
+                        (Target::TexturePattern { map }, Some(m)) => {
+                            usize::from(map) < m.texture_maps.len()
+                        }
                         _ => true,
                     };
                     seen.skipped += usize::from(!fits);
                     for frame in 0..=2 * animation.frame_count {
-                        assert!(curve.sample(f32::from(frame) / 2.0).is_finite(), "{archive}:{name}");
+                        assert!(
+                            curve.sample(f32::from(frame) / 2.0).is_finite(),
+                            "{archive}:{name}"
+                        );
                     }
                 }
             }
@@ -455,9 +588,18 @@ mod tests {
         let root = std::env::var_os("NSMBW_EXTRACT").expect("NSMBW_EXTRACT");
         let mut seen = Seen::default();
         walk(&std::path::Path::new(&root).join("DATA/files"), &mut seen);
-        println!("{} layouts with {} panes, {} animations with {} tracks", seen.layouts, seen.panes, seen.animations, seen.tracks);
-        println!("{} tracks name a texture their material lacks", seen.skipped);
-        println!("of these gx::host_rlyt reads {} and {}", seen.host[0], seen.host[1]);
+        println!(
+            "{} layouts with {} panes, {} animations with {} tracks",
+            seen.layouts, seen.panes, seen.animations, seen.tracks
+        );
+        println!(
+            "{} tracks name a texture their material lacks",
+            seen.skipped
+        );
+        println!(
+            "of these gx::host_rlyt reads {} and {}",
+            seen.host[0], seen.host[1]
+        );
         println!("{} text panes compared, {} odd", seen.texts, seen.odd.len());
         seen.odd.iter().take(40).for_each(|odd| println!("  {odd}"));
         assert!(seen.layouts > 0 && seen.animations > 0 && seen.odd.is_empty());

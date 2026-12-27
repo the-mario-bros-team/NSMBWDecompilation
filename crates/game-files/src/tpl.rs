@@ -42,16 +42,28 @@ pub struct Image {
 
 impl Image {
     pub fn level_dimensions(&self, level: usize) -> (usize, usize) {
-        ((usize::from(self.width) >> level).max(1), (usize::from(self.height) >> level).max(1))
+        (
+            (usize::from(self.width) >> level).max(1),
+            (usize::from(self.height) >> level).max(1),
+        )
     }
 
     /// One mip level as RGBA8, rows top down; `None` past the last level.
     pub fn rgba(&self, level: usize) -> Option<Vec<u8>> {
         let data = self.levels.get(level)?;
         let (width, height) = self.level_dimensions(level);
-        let (palette, palette_format) =
-            self.palette.as_ref().map_or((&[][..], 0), |p| (&p.data[..], p.format));
-        Some(gx::texture::decode(self.format, width, height, data, palette, palette_format))
+        let (palette, palette_format) = self
+            .palette
+            .as_ref()
+            .map_or((&[][..], 0), |p| (&p.data[..], p.format));
+        Some(gx::texture::decode(
+            self.format,
+            width,
+            height,
+            data,
+            palette,
+            palette_format,
+        ))
     }
 }
 
@@ -95,7 +107,9 @@ fn image(file: &[u8], at: usize, palette_at: usize) -> Result<Image, Error> {
     }
     let max_lod = header[0x22];
     if u32::from(max_lod) > width.max(height).ilog2() {
-        return Err(bad(format_args!("{max_lod} mip levels for {width}x{height}")));
+        return Err(bad(format_args!(
+            "{max_lod} mip levels for {width}x{height}"
+        )));
     }
     let mut data_at = be32(header, 8) as usize;
     let mut levels = Vec::new();
@@ -115,8 +129,15 @@ fn image(file: &[u8], at: usize, palette_at: usize) -> Result<Image, Error> {
         if format > 2 {
             return Err(bad(format_args!("unknown palette format {format}")));
         }
-        let data = slice(file, be32(header, 8) as usize, usize::from(be16(header, 0)) * 2)?;
-        Some(Palette { format, data: data.to_vec() })
+        let data = slice(
+            file,
+            be32(header, 8) as usize,
+            usize::from(be16(header, 0)) * 2,
+        )?;
+        Some(Palette {
+            format,
+            data: data.to_vec(),
+        })
     } else {
         None
     };
@@ -167,8 +188,18 @@ mod tests {
     #[test]
     fn mips_and_palette() {
         let file = file();
-        let [image] = &parse(&file).unwrap()[..] else { panic!() };
-        assert_eq!((image.wrap_s, image.wrap_t, image.min_filter, image.mag_filter), (1, 2, 5, 1));
+        let [image] = &parse(&file).unwrap()[..] else {
+            panic!()
+        };
+        assert_eq!(
+            (
+                image.wrap_s,
+                image.wrap_t,
+                image.min_filter,
+                image.mag_filter
+            ),
+            (1, 2, 5, 1)
+        );
         assert_eq!((image.max_lod, image.levels.len()), (1, 2));
         assert_eq!(image.rgba(0).unwrap(), [255; 8 * 8 * 4]);
         assert_eq!(image.rgba(1).unwrap(), [0, 0, 0, 255].repeat(16));
@@ -195,10 +226,15 @@ mod tests {
                         assert_eq!(image.rgba(level).unwrap().len(), w * h * 4, "{name}");
                     }
                     assert!(image.wrap_s <= 2 && image.wrap_t <= 2, "{name}: wrap");
-                    assert!(image.min_filter <= 5 && image.mag_filter <= 1, "{name}: filter");
+                    assert!(
+                        image.min_filter <= 5 && image.mag_filter <= 1,
+                        "{name}: filter"
+                    );
                 }
             } else if lower.ends_with(".arc") {
-                for (member, data) in crate::archive_files(data).unwrap_or_else(|e| panic!("{name}: {e}")) {
+                for (member, data) in
+                    crate::archive_files(data).unwrap_or_else(|e| panic!("{name}: {e}"))
+                {
                     visit(format!("{name}:{member}"), data, seen);
                 }
             }
@@ -220,7 +256,10 @@ mod tests {
         let root = std::env::var_os("NSMBW_EXTRACT").expect("NSMBW_EXTRACT");
         let mut seen = [0; 3];
         walk(&std::path::Path::new(&root).join("DATA/files"), &mut seen);
-        println!("{} tpl files, {} images, {} extra mip levels", seen[0], seen[1], seen[2]);
+        println!(
+            "{} tpl files, {} images, {} extra mip levels",
+            seen[0], seen[1], seen[2]
+        );
         assert!(seen[0] >= 700, "only {} tpl files found", seen[0]);
     }
 }

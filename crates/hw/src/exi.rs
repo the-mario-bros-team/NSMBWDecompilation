@@ -73,7 +73,10 @@ impl Default for Exi {
             ch: [Channel::default(); 3],
             pending: [false; 3],
             sram: default_sram(),
-            rtc_at_boot: SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_secs()).saturating_sub(RTC_EPOCH) as i64,
+            rtc_at_boot: SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .map_or(0, |d| d.as_secs())
+                .saturating_sub(RTC_EPOCH) as i64,
             rtc_bias: 0,
             now: 0,
             selected: false,
@@ -129,7 +132,11 @@ impl Exi {
     }
 
     pub fn interrupt(&self) -> bool {
-        self.ch.iter().any(|c| (c.csr & CSR_EXIINT != 0 && c.csr & 1 != 0) || (c.csr & CSR_TCINT != 0 && c.csr & 4 != 0) || (c.csr & CSR_EXTINT != 0 && c.csr & 0x400 != 0))
+        self.ch.iter().any(|c| {
+            (c.csr & CSR_EXIINT != 0 && c.csr & 1 != 0)
+                || (c.csr & CSR_TCINT != 0 && c.csr & 4 != 0)
+                || (c.csr & CSR_EXTINT != 0 && c.csr & 0x400 != 0)
+        })
     }
 
     pub(super) fn set_boot_rtc(&mut self, seconds: u32) {
@@ -238,7 +245,12 @@ pub struct Si {
 
 impl Default for Si {
     fn default() -> Self {
-        Self { regs: [0; 0x40], buf: [0; 128], comcsr: 0, sr: 0 }
+        Self {
+            regs: [0; 0x40],
+            buf: [0; 128],
+            comcsr: 0,
+            sr: 0,
+        }
     }
 }
 
@@ -279,7 +291,8 @@ impl Si {
 
     pub fn interrupt(&self) -> bool {
         let c = self.comcsr;
-        (c & 0x8000_0000 != 0 && c & 0x4000_0000 != 0) || (c & 0x1000_0000 != 0 && c & 0x0800_0000 != 0)
+        (c & 0x8000_0000 != 0 && c & 0x4000_0000 != 0)
+            || (c & 0x1000_0000 != 0 && c & 0x0800_0000 != 0)
     }
 }
 

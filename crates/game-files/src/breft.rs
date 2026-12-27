@@ -41,7 +41,10 @@ impl Texture {
         let palette_size = be32(head, 0x10) as usize;
         // The table's size is the image and the palette, without the header.
         if image_size.checked_add(palette_size) != Some(entry.size) {
-            return Err(Error(format!("{image_size} + {palette_size} bytes in an entry of {}", entry.size)));
+            return Err(Error(format!(
+                "{image_size} + {palette_size} bytes in an entry of {}",
+                entry.size
+            )));
         }
         let data = bytes(entry.file, entry.at + HEADER, entry.size)?;
         let (image, palette) = data.split_at(image_size);
@@ -96,8 +99,14 @@ mod tests {
         t.extend([1, 2, 3, 4]);
         let breft = Breft::parse(&file(b"REFT", &[("dot", 36, t.clone())])).unwrap();
         let got = &breft.textures[0];
-        assert_eq!((got.name.as_str(), got.width, got.height, got.format), ("dot", 8, 4, 9));
-        assert_eq!((got.image.len(), got.palette.as_slice()), (32, &[1u8, 2, 3, 4][..]));
+        assert_eq!(
+            (got.name.as_str(), got.width, got.height, got.format),
+            ("dot", 8, 4, 9)
+        );
+        assert_eq!(
+            (got.image.len(), got.palette.as_slice()),
+            (32, &[1u8, 2, 3, 4][..])
+        );
         assert!(Breft::parse(&file(b"REFT", &[("dot", 35, t)])).is_err());
     }
 }

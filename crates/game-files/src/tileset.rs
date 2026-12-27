@@ -184,7 +184,11 @@ pub fn parse_objects(header: &[u8], data: &[u8]) -> Result<Vec<Object>, Error> {
         .map(|(i, record)| {
             let rows = parse_rows(data, usize::from(be16(record, 0)))
                 .ok_or_else(|| Error(format!("object {i}: bad data")))?;
-            Ok(Object { width: record[2], height: record[3], rows })
+            Ok(Object {
+                width: record[2],
+                height: record[3],
+                rows,
+            })
         })
         .collect()
 }
@@ -192,14 +196,23 @@ pub fn parse_objects(header: &[u8], data: &[u8]) -> Result<Vec<Object>, Error> {
 /// Rows of tiles, each ended by [`ROW_END`], up to [`OBJECT_END`].
 fn parse_rows(data: &[u8], mut at: usize) -> Option<Vec<Row>> {
     let mut rows = Vec::new();
-    let mut row = Row { marker: None, tiles: Vec::new() };
+    let mut row = Row {
+        marker: None,
+        tiles: Vec::new(),
+    };
     loop {
         match *data.get(at)? {
             OBJECT_END => {
                 return (row.marker.is_none() && row.tiles.is_empty()).then_some(rows);
             }
             ROW_END => {
-                rows.push(std::mem::replace(&mut row, Row { marker: None, tiles: Vec::new() }));
+                rows.push(std::mem::replace(
+                    &mut row,
+                    Row {
+                        marker: None,
+                        tiles: Vec::new(),
+                    },
+                ));
                 at += 1;
             }
             byte if byte >= 0x80 => {
@@ -210,8 +223,14 @@ fn parse_rows(data: &[u8], mut at: usize) -> Option<Vec<Row>> {
                 at += 1;
             }
             control => {
-                let &[_, tile, unk_2] = data.get(at..at + 3)? else { return None };
-                row.tiles.push(ObjectTile { control, tile, unk_2 });
+                let &[_, tile, unk_2] = data.get(at..at + 3)? else {
+                    return None;
+                };
+                row.tiles.push(ObjectTile {
+                    control,
+                    tile,
+                    unk_2,
+                });
                 at += 3;
             }
         }
@@ -268,7 +287,9 @@ impl Tileset {
 
     pub fn from_members(name: &str, mut members: Vec<(String, Vec<u8>)>) -> Result<Self, Error> {
         let mut take = |path: String| {
-            let at = members.iter().position(|(p, _)| p.trim_start_matches("./") == path);
+            let at = members
+                .iter()
+                .position(|(p, _)| p.trim_start_matches("./") == path);
             at.map(|at| members.remove(at).1)
                 .ok_or_else(|| Error(format!("no member {path}")))
         };
@@ -294,11 +315,23 @@ impl Tileset {
                 continue;
             };
             if frames.is_empty() || frames.len() % FRAME_SIZE != 0 {
-                return Err(Error(format!("{path}: {} bytes is not whole frames", frames.len())));
+                return Err(Error(format!(
+                    "{path}: {} bytes is not whole frames",
+                    frames.len()
+                )));
             }
-            animations.push(Animation { name: stem.to_string(), frames });
+            animations.push(Animation {
+                name: stem.to_string(),
+                frames,
+            });
         }
-        Ok(Self { collision, objects, texture, animations, other })
+        Ok(Self {
+            collision,
+            objects,
+            texture,
+            animations,
+            other,
+        })
     }
 }
 
@@ -384,13 +417,30 @@ mod tests {
     #[test]
     fn members_are_read() {
         let set = Tileset::from_members("t", members()).unwrap();
-        assert_eq!(set.collision[1], Collision { flags: 0x401, unk_4: [0, 0, 0, 0x35] });
+        assert_eq!(
+            set.collision[1],
+            Collision {
+                flags: 0x401,
+                unk_4: [0, 0, 0, 0x35]
+            }
+        );
         assert_eq!(set.texture.len(), TEXTURE_SIZE);
-        assert_eq!((set.animations[0].name.as_str(), set.other.len()), ("q_anime", 0));
-        let [plain, slope] = &set.objects[..] else { panic!() };
+        assert_eq!(
+            (set.animations[0].name.as_str(), set.other.len()),
+            ("q_anime", 0)
+        );
+        let [plain, slope] = &set.objects[..] else {
+            panic!()
+        };
         assert!(!plain.is_slope() && slope.is_slope());
-        assert_eq!((plain.width, plain.height, plain.rows[0].tiles[0].id()), (1, 1, 0x107));
-        assert_eq!(slope.rows.iter().map(|r| r.marker).collect::<Vec<_>>(), [Some(0x90), Some(0x84)]);
+        assert_eq!(
+            (plain.width, plain.height, plain.rows[0].tiles[0].id()),
+            (1, 1, 0x107)
+        );
+        assert_eq!(
+            slope.rows.iter().map(|r| r.marker).collect::<Vec<_>>(),
+            [Some(0x90), Some(0x84)]
+        );
         let tile = slope.rows[0].tiles[0];
         assert!(tile.repeats_x() && !tile.repeats_y());
         assert_eq!((tile.slot(), tile.unk_2), (2, 0x0e));
@@ -414,10 +464,16 @@ mod tests {
 
         let mut frames = vec![0; FRAME_SIZE * 2];
         frames[FRAME_SIZE..FRAME_SIZE + 2].copy_from_slice(&0x801fu16.to_be_bytes());
-        let animation = Animation { name: String::new(), frames };
+        let animation = Animation {
+            name: String::new(),
+            frames,
+        };
         assert_eq!(animation.frame_count(), 2);
         assert_eq!(animation.frame_rgba(1).unwrap()[..4], [0, 0, 255, 255]);
-        assert_eq!(animation.frame_rgba(0).unwrap().len(), CELL_PIXELS * CELL_PIXELS * 4);
+        assert_eq!(
+            animation.frame_rgba(0).unwrap().len(),
+            CELL_PIXELS * CELL_PIXELS * 4
+        );
         assert!(animation.frame_rgba(2).is_none());
     }
 
@@ -426,10 +482,16 @@ mod tests {
         for missing in 0..4 {
             let mut members = members();
             members.remove(missing);
-            assert!(Tileset::from_members("t", members).is_err(), "without {missing}");
+            assert!(
+                Tileset::from_members("t", members).is_err(),
+                "without {missing}"
+            );
         }
         for end in 0..5 {
-            assert!(parse_objects(&HEADER[..4], &DATA[..end]).is_err(), "cut at {end}");
+            assert!(
+                parse_objects(&HEADER[..4], &DATA[..end]).is_err(),
+                "cut at {end}"
+            );
         }
         assert!(parse_objects(&HEADER[..3], &DATA).is_err());
         // A row with no end mark before the object's.

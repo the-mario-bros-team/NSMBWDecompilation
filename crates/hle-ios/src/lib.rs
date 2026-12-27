@@ -464,8 +464,8 @@ impl Ios {
         std::fs::create_dir_all(&nand).map_err(|e| format!("{}: {e}", nand.display()))?;
         // Recover before boot creates files that might have been moved or
         // deleted by the previous run. Hold the lock through those writes.
-        let metadata = nand_metadata::Metadata::open(&nand)
-            .map_err(|e| format!("{}: {e}", nand.display()))?;
+        let metadata =
+            nand_metadata::Metadata::open(&nand).map_err(|e| format!("{}: {e}", nand.display()))?;
         // IOS supplies the parent for SDK scratch directories such as /tmp/sys.
         let scratch = nand.join("tmp");
         std::fs::create_dir_all(&scratch).map_err(|e| format!("{}: {e}", scratch.display()))?;
@@ -473,7 +473,11 @@ impl Ios {
         nand::set_region(&nand, title_id).map_err(|e| format!("{}: {e}", nand.display()))?;
         // The title's data directory exists once a title has run, as the
         // system menu creates it.
-        let data = nand.join(format!("title/{:08x}/{:08x}/data", title_id >> 32, title_id as u32));
+        let data = nand.join(format!(
+            "title/{:08x}/{:08x}/data",
+            title_id >> 32,
+            title_id as u32
+        ));
         std::fs::create_dir_all(&data).map_err(|e| format!("{}: {e}", data.display()))?;
         // A version played for the first time starts from another's save.
         match nand::adopt_save(&nand, title_id) {
@@ -485,16 +489,15 @@ impl Ios {
         nand::register_wiimotes(&nand, &remotes).map_err(|e| format!("{}: {e}", nand.display()))?;
         let tmd = std::fs::read(game.join("tmd.bin")).map_err(|e| format!("tmd.bin: {e}"))?;
         let disc = Disc::open(game)?;
-        let nand_identity = if tmd_contents(&tmd).is_some()
-            && tmd[0x18c..0x194] == title_id.to_be_bytes()
-        {
-            let gid = u16::from_be_bytes(tmd[0x198..0x19a].try_into().unwrap());
-            metadata
-                .title_identity(title_id, gid)
-                .map_err(|e| format!("sys/uid.sys: {e}"))?
-        } else {
-            None
-        };
+        let nand_identity =
+            if tmd_contents(&tmd).is_some() && tmd[0x18c..0x194] == title_id.to_be_bytes() {
+                let gid = u16::from_be_bytes(tmd[0x198..0x19a].try_into().unwrap());
+                metadata
+                    .title_identity(title_id, gid)
+                    .map_err(|e| format!("sys/uid.sys: {e}"))?
+            } else {
+                None
+            };
         drop(metadata);
         let (disc_ticket, disc_ticket_view) = match std::fs::File::open(game.join("ticket.bin")) {
             Ok(file) => {
@@ -547,10 +550,20 @@ impl Ios {
     /// live in `folder`: the link keys (`link_keys.txt`), and the game's
     /// list of paired remotes (`BT.DINF`), put in `SYSCONF` in place of the
     /// emulated remotes' and copied back whenever the game writes it.
-    pub fn start_passthrough(&mut self, adapter: Box<dyn bt_passthrough::Adapter>, wii_module: bool, folder: PathBuf) -> Result<(), String> {
+    pub fn start_passthrough(
+        &mut self,
+        adapter: Box<dyn bt_passthrough::Adapter>,
+        wii_module: bool,
+        folder: PathBuf,
+    ) -> Result<(), String> {
         std::fs::create_dir_all(&folder).map_err(|e| format!("{}: {e}", folder.display()))?;
-        let keys = std::fs::read_to_string(folder.join(LINK_KEYS)).map(|t| bt_passthrough::parse_link_keys(&t)).unwrap_or_default();
-        let dinf = std::fs::read(folder.join(DINF)).ok().filter(|d| d.len() == 0x461).unwrap_or_else(|| nand::bt_dinf(&[]));
+        let keys = std::fs::read_to_string(folder.join(LINK_KEYS))
+            .map(|t| bt_passthrough::parse_link_keys(&t))
+            .unwrap_or_default();
+        let dinf = std::fs::read(folder.join(DINF))
+            .ok()
+            .filter(|d| d.len() == 0x461)
+            .unwrap_or_else(|| nand::bt_dinf(&[]));
         let path = nand::host_path(&self.nand, SYSCONF).ok_or("SYSCONF")?;
         let mut conf = std::fs::read(&path).map_err(|e| format!("{}: {e}", path.display()))?;
         if !nand::set_sysconf_big(&mut conf, "BT.DINF", &dinf) {
@@ -564,9 +577,14 @@ impl Ios {
 
     /// Passthrough's pairings to its folder (when the game wrote them).
     fn save_link_keys(&mut self) {
-        let (Some(p), Some(folder)) = (&mut self.bt.passthrough, &self.passthrough) else { return };
+        let (Some(p), Some(folder)) = (&mut self.bt.passthrough, &self.passthrough) else {
+            return;
+        };
         if p.take_keys_changed() {
-            let _ = std::fs::write(folder.join(LINK_KEYS), bt_passthrough::format_link_keys(&p.link_keys));
+            let _ = std::fs::write(
+                folder.join(LINK_KEYS),
+                bt_passthrough::format_link_keys(&p.link_keys),
+            );
         }
     }
 
@@ -579,7 +597,9 @@ impl Ios {
 
     /// The game is done: passthrough's adapter is reset and let go, and
     /// its counts returned (with the game's commands by opcode).
-    pub fn stop_passthrough(&mut self) -> Option<(bt_passthrough::Stats, std::collections::BTreeMap<u16, u64>)> {
+    pub fn stop_passthrough(
+        &mut self,
+    ) -> Option<(bt_passthrough::Stats, std::collections::BTreeMap<u16, u64>)> {
         self.save_link_keys();
         let mut p = self.bt.passthrough.take()?;
         p.shutdown();
@@ -842,7 +862,14 @@ impl Ios {
         self.stm_shutdown == StmShutdown::Stopped
     }
 
-    fn dispatch(&mut self, mem: &mut Mem, req: u32, cmd: u32, fd: i32, arg: [u32; 5]) -> (String, Option<i32>) {
+    fn dispatch(
+        &mut self,
+        mem: &mut Mem,
+        req: u32,
+        cmd: u32,
+        fd: i32,
+        arg: [u32; 5],
+    ) -> (String, Option<i32>) {
         if cmd == CMD_OPEN {
             let Some(bytes) = mem
                 .strnlen_ram(arg[0], FS_PATH_MAX)
@@ -869,7 +896,10 @@ impl Ios {
             Handle::Bluetooth => "bt",
             Handle::File(_) => "file",
         };
-        let what = format!("{dev}#{fd} cmd {cmd} args {:08x} {:08x} {:08x} {:08x} {:08x}", arg[0], arg[1], arg[2], arg[3], arg[4]);
+        let what = format!(
+            "{dev}#{fd} cmd {cmd} args {:08x} {:08x} {:08x} {:08x} {:08x}",
+            arg[0], arg[1], arg[2], arg[3], arg[4]
+        );
         let r = match cmd {
             CMD_CLOSE => {
                 if let Handle::File(f) = h {
@@ -878,12 +908,18 @@ impl Ios {
                         if let Err(err) = commit_nand_file(&f.host, &contents.data) {
                             // Keep the buffered data and descriptor available for a retry.
                             self.note = format!(" (host write: {err})");
-                            let status = if err.kind() == std::io::ErrorKind::NotFound { FS_ENOENT } else { FS_EINVAL };
+                            let status = if err.kind() == std::io::ErrorKind::NotFound {
+                                FS_ENOENT
+                            } else {
+                                FS_EINVAL
+                            };
                             return (what, Some(status));
                         }
                         contents.dirty = false;
                         // Passthrough's paired remotes, as the game left them.
-                        if let Some(folder) = self.passthrough.as_ref().filter(|_| nand::host_path(&self.nand, SYSCONF).as_ref() == Some(&f.host)) {
+                        if let Some(folder) = self.passthrough.as_ref().filter(|_| {
+                            nand::host_path(&self.nand, SYSCONF).as_ref() == Some(&f.host)
+                        }) {
                             if let Some(dinf) = nand::sysconf_big(&contents.data, "BT.DINF") {
                                 let _ = std::fs::write(folder.join(DINF), dinf);
                             }
@@ -947,7 +983,9 @@ impl Ios {
                     return (what, Some(result));
                 }
                 if matches!(h, Handle::Es) && matches!(arg[0], 0x12 | 0x13) {
-                    let result = self.es_installed_ticket_query(mem, req, arg).map_or(ES_EINVAL, |_| 0);
+                    let result = self
+                        .es_installed_ticket_query(mem, req, arg)
+                        .map_or(ES_EINVAL, |_| 0);
                     return (what, Some(result));
                 }
                 if matches!(h, Handle::Es) && matches!(arg[0], 0x19..=0x1b | 0x39 | 0x3a) {
@@ -981,8 +1019,7 @@ impl Ios {
             return IPC_EMAX;
         }
         // The FS service counts its control handles and open files together.
-        if (path == "/dev/fs" || !path.starts_with("/dev/"))
-            && self.fs_handle_count() >= FS_MAX_FDS
+        if (path == "/dev/fs" || !path.starts_with("/dev/")) && self.fs_handle_count() >= FS_MAX_FDS
         {
             return FS_ENFILE;
         }
@@ -1005,7 +1042,9 @@ impl Ios {
             "/dev/usb/oh1/57e/305" => Handle::Bluetooth,
             p if p.starts_with("/dev/") => return IPC_ENOENT,
             p => {
-                let Some(host) = nand::host_path(&self.nand, p) else { return FS_EINVAL };
+                let Some(host) = nand::host_path(&self.nand, p) else {
+                    return FS_EINVAL;
+                };
                 let host = nand::resolve_file_spelling(&self.nand, host);
                 let existing = self.fds.iter().flatten().find_map(|handle| match handle {
                     Handle::File(file) if file.host == host => Some(&file.contents),
@@ -1449,11 +1488,16 @@ impl Ios {
             [0x07, 0, 1, table, _] => ioctl_vectors(mem, table)
                 .and_then(|[out]| write_es_view(mem, req, out, &0x0403_ac68u32.to_be_bytes())),
             [0x09..=0x0b | 0x23, ..] => {
-                return self.es_content_request(mem, req, arg).unwrap_or_else(|error| error);
+                return self
+                    .es_content_request(mem, req, arg)
+                    .unwrap_or_else(|error| error);
             }
             [0x0c..=0x0f, ..] => self.es_title_inventory(mem, req, arg),
             [0x10 | 0x11, ..] => {
-                return self.es_installed_contents_query(mem, req, arg).err().unwrap_or(0);
+                return self
+                    .es_installed_contents_query(mem, req, arg)
+                    .err()
+                    .unwrap_or(0);
             }
             // GetConsumption: no limits, zero entries.
             [0x16, 1, 2, table, _] => {
@@ -1469,7 +1513,10 @@ impl Ios {
                 })
             }
             [0x14 | 0x15 | 0x34 | 0x35, ..] => {
-                return self.es_installed_tmd_query(mem, req, arg).err().unwrap_or(0);
+                return self
+                    .es_installed_tmd_query(mem, req, arg)
+                    .err()
+                    .unwrap_or(0);
             }
             [0x36, 0, 1, table, _] => {
                 let Some([out]) = ioctl_vectors(mem, table) else {
@@ -2474,7 +2521,8 @@ impl Ios {
             return DI_BAD_ARGUMENT;
         };
         let offset_words = u32::from_be_bytes(command[4..8].try_into().unwrap());
-        if self.drive.state == DriveState::CoverOpened || !self.disc.matches_partition(offset_words) {
+        if self.drive.state == DriveState::CoverOpened || !self.disc.matches_partition(offset_words)
+        {
             return DI_SECURITY_ERROR;
         }
         let Ok(es_out) = di_output(mem, req, es, 4, DI_BAD_ARGUMENT) else {
@@ -2748,7 +2796,10 @@ impl Snapshot for Ios {
         } else if s.loading() {
             self.drive.status_irq_masks = DI_IOS_STATUS_MASKS;
         }
-        if matches!(&tag, b"IOS4" | b"IOS5" | b"IOS6" | b"IOS7" | b"IOS8" | b"IOS9") {
+        if matches!(
+            &tag,
+            b"IOS4" | b"IOS5" | b"IOS6" | b"IOS7" | b"IOS8" | b"IOS9"
+        ) {
             self.stm_hook.snap(s);
         } else if s.loading() {
             self.stm_hook = None;
@@ -2823,12 +2874,13 @@ impl Snapshot for Ios {
         }
         guest_mem::snap!(s; self.held, self.bt);
         if s.loading() {
-            self.restore_legacy_stm_hook =
-                !matches!(&tag, b"IOS4" | b"IOS5" | b"IOS6" | b"IOS7" | b"IOS8" | b"IOS9")
-                    && self
-                        .held
-                        .iter()
-                        .any(|(description, _)| description.starts_with("stm/eventhook#"));
+            self.restore_legacy_stm_hook = !matches!(
+                &tag,
+                b"IOS4" | b"IOS5" | b"IOS6" | b"IOS7" | b"IOS8" | b"IOS9"
+            ) && self
+                .held
+                .iter()
+                .any(|(description, _)| description.starts_with("stm/eventhook#"));
             self.es_contents.fill_with(|| None);
         }
         if matches!(&tag, b"IOS6" | b"IOS7" | b"IOS8" | b"IOS9") {
@@ -2874,7 +2926,11 @@ impl Ios {
 
 /// "SMNE" for title 00010000/534d4e45.
 fn game_name(title_id: u64) -> String {
-    (title_id as u32).to_be_bytes().iter().map(|&b| if b.is_ascii_graphic() { b as char } else { '?' }).collect()
+    (title_id as u32)
+        .to_be_bytes()
+        .iter()
+        .map(|&b| if b.is_ascii_graphic() { b as char } else { '?' })
+        .collect()
 }
 
 #[cfg(test)]
@@ -2887,9 +2943,16 @@ mod tests {
 
     impl Fixture {
         pub(super) fn new() -> Self {
+            use std::sync::atomic::{AtomicUsize, Ordering};
             use std::time::{SystemTime, UNIX_EPOCH};
-            let id = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos();
-            let root = std::env::temp_dir().join(format!("hle-ios-{}-{id}", std::process::id()));
+            static NEXT: AtomicUsize = AtomicUsize::new(0);
+            let serial = NEXT.fetch_add(1, Ordering::Relaxed);
+            let id = SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .unwrap()
+                .as_nanos();
+            let root =
+                std::env::temp_dir().join(format!("hle-ios-{}-{id}-{serial}", std::process::id()));
             fs::create_dir(&root).unwrap();
             Self(root)
         }
@@ -2925,7 +2988,8 @@ mod tests {
         mem.write_u32(req, cmd).unwrap();
         mem.write_u32(req + 8, fd as u32).unwrap();
         for i in 0..5 {
-            mem.write_u32(req + 12 + 4 * i as u32, args.get(i).copied().unwrap_or(0)).unwrap();
+            mem.write_u32(req + 12 + 4 * i as u32, args.get(i).copied().unwrap_or(0))
+                .unwrap();
         }
         assert!(ios.execute(mem, req));
         assert_eq!(mem.read_u32(req).unwrap(), CMD_REPLY);
@@ -4729,7 +4793,11 @@ mod tests {
         fs::write(disc.join("sys/main.dol"), b"last").unwrap();
         let nand = fixture.0.join("nand");
         let mut legacy = Ios::new(&disc, nand.clone(), 0).unwrap();
-        fs::write(disc.join("partition-size.bin"), u64::from(END).to_be_bytes()).unwrap();
+        fs::write(
+            disc.join("partition-size.bin"),
+            u64::from(END).to_be_bytes(),
+        )
+        .unwrap();
         let mut ios = Ios::new(&disc, nand.clone(), 0).unwrap();
         let mut mem = Mem::new(Box::new(NullMmio));
         put(&mut mem, Buf(0x2000, 8), b"/dev/di\0");
@@ -4746,7 +4814,10 @@ mod tests {
         assert_eq!(mem.ram(OUTPUT, 4).unwrap(), b"last");
 
         mem.write_u32(INPUT + 4, 8).unwrap();
-        assert_eq!(request(&mut legacy, &mut mem, CMD_IOCTL, legacy_fd, &read), DI_OK);
+        assert_eq!(
+            request(&mut legacy, &mut mem, CMD_IOCTL, legacy_fd, &read),
+            DI_OK
+        );
         assert_eq!(mem.ram(OUTPUT, 8).unwrap(), b"last\0\0\0\0");
         mem.ram_mut(OUTPUT, 8).unwrap().fill(0x5a);
         assert_eq!(request(&mut ios, &mut mem, CMD_IOCTL, fd, &read), DI_ERROR);
@@ -4759,13 +4830,22 @@ mod tests {
         resumed.snap(&mut state);
         assert_eq!(state.finish(), Ok(()));
         let error = [0xe0, INPUT, 0x20, OUTPUT, 4];
-        assert_eq!(request(&mut resumed, &mut mem, CMD_IOCTL, fd, &error), DI_OK);
+        assert_eq!(
+            request(&mut resumed, &mut mem, CMD_IOCTL, fd, &error),
+            DI_OK
+        );
         assert_eq!(mem.read_u32(OUTPUT), Ok(DI_BLOCK_OUT_OF_BOUNDS));
-        assert_eq!(request(&mut resumed, &mut mem, CMD_IOCTL, fd, &error), DI_OK);
+        assert_eq!(
+            request(&mut resumed, &mut mem, CMD_IOCTL, fd, &error),
+            DI_OK
+        );
         assert_eq!(mem.read_u32(OUTPUT), Ok(0));
 
         mem.write_u32(INPUT + 8, END >> 2).unwrap();
-        assert_eq!(request(&mut resumed, &mut mem, CMD_IOCTL, fd, &read), DI_ERROR);
+        assert_eq!(
+            request(&mut resumed, &mut mem, CMD_IOCTL, fd, &read),
+            DI_ERROR
+        );
         mem.write_u32(INPUT + 4, 0).unwrap();
         assert_eq!(request(&mut resumed, &mut mem, CMD_IOCTL, fd, &read), DI_OK);
     }
@@ -5719,9 +5799,15 @@ mod tests {
         let mut reopened = Ios::new(&disc, nand, 0).unwrap();
         let fd = request(&mut reopened, &mut mem, CMD_OPEN, 0, &[0x2000, 1]);
         assert!(fd >= 0);
-        assert_eq!(request(&mut reopened, &mut mem, CMD_READ, fd, &[0x4000, 4]), 3);
+        assert_eq!(
+            request(&mut reopened, &mut mem, CMD_READ, fd, &[0x4000, 4]),
+            3
+        );
         assert_eq!(mem.ram(0x4000, 3).unwrap(), b"new");
-        assert_eq!(request(&mut reopened, &mut mem, CMD_READ, fd, &[0x4000, 4]), 0);
+        assert_eq!(
+            request(&mut reopened, &mut mem, CMD_READ, fd, &[0x4000, 4]),
+            0
+        );
         assert_eq!(request(&mut reopened, &mut mem, CMD_CLOSE, fd, &[]), 0);
     }
 

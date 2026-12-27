@@ -54,7 +54,11 @@ pub struct Font<'a> {
 }
 
 fn widths(b: Bytes, at: usize) -> Result<Widths, Error> {
-    Ok(Widths { left: b.u8(at)? as i8, glyph: b.u8(at + 1)?, advance: b.u8(at + 2)? as i8 })
+    Ok(Widths {
+        left: b.u8(at)? as i8,
+        glyph: b.u8(at + 1)?,
+        advance: b.u8(at + 2)? as i8,
+    })
 }
 
 /// Follows a chain of blocks from the offset of a block body; `next` is where
@@ -95,7 +99,12 @@ impl<'a> Font<'a> {
             .map(|w| {
                 let (first, last) = (b.u16(w)?, b.u16(w + 2)?);
                 let n = (usize::from(last) + 1).saturating_sub(usize::from(first));
-                Ok((first, (0..n).map(|i| widths(b, w + 8 + 3 * i)).collect::<Result<_, _>>()?))
+                Ok((
+                    first,
+                    (0..n)
+                        .map(|i| widths(b, w + 8 + 3 * i))
+                        .collect::<Result<_, _>>()?,
+                ))
             })
             .collect::<Result<Vec<_>, Error>>()?;
 
@@ -165,7 +174,10 @@ impl<'a> Font<'a> {
     }
 
     pub fn widths(&self, glyph: u16) -> Widths {
-        let found = self.widths.iter().find_map(|(first, list)| list.get(usize::from(glyph.checked_sub(*first)?)));
+        let found = self
+            .widths
+            .iter()
+            .find_map(|(first, list)| list.get(usize::from(glyph.checked_sub(*first)?)));
         found.copied().unwrap_or(self.default_widths)
     }
 
@@ -332,13 +344,23 @@ mod tests {
     fn metrics_map_widths_and_cells() {
         let data = font();
         let f = Font::parse(&data).unwrap();
-        assert_eq!((f.line_feed, f.height, f.width, f.ascent, f.baseline), (20, 10, 9, 8, 5));
+        assert_eq!(
+            (f.line_feed, f.height, f.width, f.ascent, f.baseline),
+            (20, 10, 9, 8, 5)
+        );
         assert_eq!(f.sheets, [&[0xaa; 8][..]]);
         // 66 is a gap in the first block that covers it, so the later block
         // does not supply it; 90 is only in the later one.
         assert_eq!(f.map, BTreeMap::from([(65, 0), (67, 1), (90, 2)]));
         assert_eq!(f.glyph(66), 1);
-        assert_eq!(f.widths(1), Widths { left: -1, glyph: 3, advance: 6 });
+        assert_eq!(
+            f.widths(1),
+            Widths {
+                left: -1,
+                glyph: 3,
+                advance: 6
+            }
+        );
         assert_eq!(f.widths(3), f.default_widths);
         assert_eq!(f.cell(3), Some((0, 6, 8)));
         assert_eq!(f.cell(4), None);
@@ -348,12 +370,29 @@ mod tests {
     fn layout_fonts_place_every_mapped_glyph() {
         let mut data = font();
         let layout = Font::parse(&data).unwrap().layout_font().unwrap();
-        let glyph = |left, top, bearing, width, advance| Glyph { sheet: 0, left, top, bearing, width, advance };
+        let glyph = |left, top, bearing, width, advance| Glyph {
+            sheet: 0,
+            left,
+            top,
+            bearing,
+            width,
+            advance,
+        };
         // Glyph 2 has no width record: the default applies.
         let c = glyph(6, 1, -1, 3, 6);
-        assert_eq!(layout.glyphs, BTreeMap::from([(65, glyph(1, 1, 1, 4, 5)), (67, c), (90, glyph(1, 8, 0, 8, 8))]));
+        assert_eq!(
+            layout.glyphs,
+            BTreeMap::from([
+                (65, glyph(1, 1, 1, 4, 5)),
+                (67, c),
+                (90, glyph(1, 8, 0, 8, 8))
+            ])
+        );
         assert_eq!(layout.alternate, Some(c));
-        assert_eq!((layout.metrics.line_feed, layout.metrics.cell_height), (20, 6));
+        assert_eq!(
+            (layout.metrics.line_feed, layout.metrics.cell_height),
+            (20, 6)
+        );
         // Shift-JIS.
         data[0x18 + 7] = 2;
         assert!(Font::parse(&data).unwrap().layout_font().is_none());
@@ -379,15 +418,26 @@ mod tests {
         let root = std::env::var_os("NSMBW_EXTRACT").expect("NSMBW_EXTRACT");
         let mut paths = Vec::new();
         walk(&std::path::Path::new(&root).join("DATA/files"), &mut paths);
-        let (loose, paths): (Vec<_>, Vec<_>) =
-            paths.into_iter().partition(|p| p.extension().is_some_and(|e| e == "brfnt"));
+        let (loose, paths): (Vec<_>, Vec<_>) = paths
+            .into_iter()
+            .partition(|p| p.extension().is_some_and(|e| e == "brfnt"));
         let loose: Vec<_> = loose
             .iter()
-            .map(|p| (p.file_name().unwrap().as_encoded_bytes().to_vec(), std::fs::read(p).unwrap()))
+            .map(|p| {
+                (
+                    p.file_name().unwrap().as_encoded_bytes().to_vec(),
+                    std::fs::read(p).unwrap(),
+                )
+            })
             .collect();
-        let archives: Vec<_> =
-            paths.iter().map(|p| u8_archive::unpack(std::fs::read(p).unwrap(), 64 << 20).unwrap()).collect();
-        let mut fonts: BTreeMap<_, _> = loose.iter().map(|(name, data)| (name.clone(), &data[..])).collect();
+        let archives: Vec<_> = paths
+            .iter()
+            .map(|p| u8_archive::unpack(std::fs::read(p).unwrap(), 64 << 20).unwrap())
+            .collect();
+        let mut fonts: BTreeMap<_, _> = loose
+            .iter()
+            .map(|(name, data)| (name.clone(), &data[..]))
+            .collect();
         let mut layouts = Vec::new();
         for data in &archives {
             for (path, start, size) in u8_archive::Archive::parse(data).unwrap().files() {
@@ -403,10 +453,19 @@ mod tests {
         println!("{} fonts, {} layouts", fonts.len(), layouts.len());
         let (mut drawn, mut quads) = (0, 0);
         let mut refused = BTreeMap::<String, usize>::new();
-        let area = Rect { x: 0, y: 0, w: 640, h: 456 };
+        let area = Rect {
+            x: 0,
+            y: 0,
+            w: 640,
+            h: 456,
+        };
         for (name, bytes) in layouts {
-            let Ok(layout) = PictureLayout::parse(bytes) else { continue };
-            let Ok(texts) = parse_text_panes(bytes) else { continue };
+            let Ok(layout) = PictureLayout::parse(bytes) else {
+                continue;
+            };
+            let Ok(texts) = parse_text_panes(bytes) else {
+                continue;
+            };
             if texts.is_empty() {
                 continue;
             }
@@ -414,21 +473,42 @@ mod tests {
             let mut uploaded = BTreeMap::new();
             for text in &texts {
                 let Some(data) = fonts.get(text.font_name) else {
-                    *refused.entry(format!("no font {}", String::from_utf8_lossy(text.font_name))).or_default() += 1;
+                    *refused
+                        .entry(format!(
+                            "no font {}",
+                            String::from_utf8_lossy(text.font_name)
+                        ))
+                        .or_default() += 1;
                     continue;
                 };
                 uploaded.entry(text.font_index).or_insert_with(|| {
-                    Font::parse(data).unwrap().layout_font().unwrap().upload(&mut gpu).expect("font uploads")
+                    Font::parse(data)
+                        .unwrap()
+                        .layout_font()
+                        .unwrap()
+                        .upload(&mut gpu)
+                        .expect("font uploads")
                 });
             }
-            let raster = Raster { blend: 0x18, zmode: 0, cull: 0, efb_alpha: true };
-            let binding = gx::texture::TextureBinding { id: 1, width: 8, height: 8 };
-            let result = layout.resolve_materials(raster, |_, _| Some(binding)).and_then(|materials| {
-                let mut out = Output::default();
-                layout
-                    .append_with_text(&mut out, area, area, &materials, 0.0, None, &uploaded)
-                    .map(|()| out.vertices.len() / 4)
-            });
+            let raster = Raster {
+                blend: 0x18,
+                zmode: 0,
+                cull: 0,
+                efb_alpha: true,
+            };
+            let binding = gx::texture::TextureBinding {
+                id: 1,
+                width: 8,
+                height: 8,
+            };
+            let result = layout
+                .resolve_materials(raster, |_, _| Some(binding))
+                .and_then(|materials| {
+                    let mut out = Output::default();
+                    layout
+                        .append_with_text(&mut out, area, area, &materials, 0.0, None, &uploaded)
+                        .map(|()| out.vertices.len() / 4)
+                });
             match result {
                 Ok(count) => (drawn, quads) = (drawn + 1, quads + count),
                 Err(error) => {

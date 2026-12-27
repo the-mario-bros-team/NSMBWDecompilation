@@ -78,7 +78,18 @@ impl Default for Wiimote {
 
 /// The 10-byte accelerometer calibration block (zero, one g, volume, checksum).
 fn accel_calibration() -> [u8; 10] {
-    let mut c = [ACCEL_ZERO, ACCEL_ZERO, ACCEL_ZERO, 0, ACCEL_ONE_G, ACCEL_ONE_G, ACCEL_ONE_G, 0, 0, 0];
+    let mut c = [
+        ACCEL_ZERO,
+        ACCEL_ZERO,
+        ACCEL_ZERO,
+        0,
+        ACCEL_ONE_G,
+        ACCEL_ONE_G,
+        ACCEL_ONE_G,
+        0,
+        0,
+        0,
+    ];
     c[9] = c[..9].iter().fold(0x55u8, |s, &b| s.wrapping_add(b));
     c
 }
@@ -88,7 +99,9 @@ impl Wiimote {
         let mut eeprom = vec![0u8; EEPROM_SIZE];
         // IR camera calibration (twice) as Dolphin ships it, then the
         // accelerometer calibration (twice).
-        let ir = [0xA1, 0xAA, 0x8B, 0x99, 0xAE, 0x9E, 0x78, 0x30, 0xA7, 0x00, 0x00];
+        let ir = [
+            0xA1, 0xAA, 0x8B, 0x99, 0xAE, 0x9E, 0x78, 0x30, 0xA7, 0x00, 0x00,
+        ];
         eeprom[0x00..0x0B].copy_from_slice(&ir);
         eeprom[0x0B..0x16].copy_from_slice(&ir);
         let acc = accel_calibration();
@@ -133,7 +146,11 @@ impl Wiimote {
     /// high bytes.
     fn core_accel(&self, secs: f64) -> ([u8; 2], [u8; 3]) {
         let span = f64::from(ACCEL_ONE_G - ACCEL_ZERO) * 4.0;
-        let raw = self.accel(secs).map(|g| (f64::from(ACCEL_ZERO) * 4.0 + g * span).round().clamp(0.0, 1023.0) as u16);
+        let raw = self.accel(secs).map(|g| {
+            (f64::from(ACCEL_ZERO) * 4.0 + g * span)
+                .round()
+                .clamp(0.0, 1023.0) as u16
+        });
         let mut b = self.buttons();
         b[0] |= ((raw[0] & 3) << 5) as u8;
         b[1] |= (((raw[1] >> 1) & 1) << 5) as u8 | (((raw[2] >> 1) & 1) << 6) as u8;
@@ -173,14 +190,25 @@ impl Wiimote {
     }
 
     fn write_ir(&self, data: &mut [u8]) {
-        let Some([[x1, y1], [x2, y2]]) = self.ir_lights.filter(|_| self.ir) else { return };
+        let Some([[x1, y1], [x2, y2]]) = self.ir_lights.filter(|_| self.ir) else {
+            return;
+        };
         let high = |x: u16, y: u16| ((y >> 8) << 6 | (x >> 8) << 4) as u8;
         match data.len() {
             10 => data[..5].copy_from_slice(&[
-                x1 as u8, y1 as u8, high(x1, y1) | high(x2, y2) >> 4, x2 as u8, y2 as u8,
+                x1 as u8,
+                y1 as u8,
+                high(x1, y1) | high(x2, y2) >> 4,
+                x2 as u8,
+                y2 as u8,
             ]),
             12 => data[..6].copy_from_slice(&[
-                x1 as u8, y1 as u8, high(x1, y1) | 4, x2 as u8, y2 as u8, high(x2, y2) | 4,
+                x1 as u8,
+                y1 as u8,
+                high(x1, y1) | 4,
+                x2 as u8,
+                y2 as u8,
+                high(x2, y2) | 4,
             ]),
             _ => {}
         }
@@ -210,7 +238,9 @@ impl Wiimote {
 
     /// Handles one output report; pushes the input reports it causes.
     pub fn output(&mut self, report: &[u8], secs: f64, out: &mut Vec<Vec<u8>>) {
-        let Some((&id, data)) = report.split_first() else { return };
+        let Some((&id, data)) = report.split_first() else {
+            return;
+        };
         let first = data.first().copied().unwrap_or(0);
         self.rumble = first & 1 != 0;
         let wants_ack = first & 2 != 0;
@@ -269,7 +299,9 @@ impl Wiimote {
     }
 
     fn write(&mut self, data: &[u8]) -> u8 {
-        let Some((regs, addr)) = Self::address(data) else { return ERR_BAD_ADDRESS };
+        let Some((regs, addr)) = Self::address(data) else {
+            return ERR_BAD_ADDRESS;
+        };
         let size = (data.get(4).copied().unwrap_or(0) as usize).min(16);
         let bytes = data.get(5..5 + size).unwrap_or(&[]);
         let (buf, at) = if regs {
@@ -291,11 +323,20 @@ impl Wiimote {
 
     /// A read answers in 16-byte replies (0x21).
     fn read(&mut self, data: &[u8], out: &mut Vec<Vec<u8>>) {
-        let Some((regs, addr)) = Self::address(data) else { return };
-        let size = data.get(4..6).map_or(0, |s| u16::from_be_bytes([s[0], s[1]]) as usize);
+        let Some((regs, addr)) = Self::address(data) else {
+            return;
+        };
+        let size = data
+            .get(4..6)
+            .map_or(0, |s| u16::from_be_bytes([s[0], s[1]]) as usize);
         let b = self.buttons();
         let reply = |error: u8, at: u32, chunk: &[u8]| {
-            let mut r = vec![0x21, b[0], b[1], ((chunk.len().max(1) as u8 - 1) << 4) | error];
+            let mut r = vec![
+                0x21,
+                b[0],
+                b[1],
+                ((chunk.len().max(1) as u8 - 1) << 4) | error,
+            ];
             r.extend((at as u16).to_be_bytes());
             let mut d = [0u8; 16];
             d[..chunk.len()].copy_from_slice(chunk);
@@ -319,7 +360,11 @@ impl Wiimote {
         }
         for off in (0..size).step_by(16) {
             let n = (size - off).min(16);
-            out.push(reply(OK, addr + off as u32, &buf[base + off..base + off + n]));
+            out.push(reply(
+                OK,
+                addr + off as u32,
+                &buf[base + off..base + off + n],
+            ));
         }
     }
 }
@@ -404,7 +449,10 @@ mod tests {
         assert_eq!((r[1] & 0x1F, r[2] & 0x9F), (0x02, 0x01));
         // At rest: X and Y at zero g, Z at one g.
         assert_eq!(&r[3..6], &[ACCEL_ZERO, ACCEL_ZERO, ACCEL_ONE_G]);
-        assert!(w.poll(0.005).is_some(), "continuous mode reports every period");
+        assert!(
+            w.poll(0.005).is_some(),
+            "continuous mode reports every period"
+        );
     }
 
     #[test]

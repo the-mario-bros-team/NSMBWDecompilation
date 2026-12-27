@@ -199,6 +199,100 @@ fn invalid_save_never_replaces_the_attached_profile() {
 }
 
 #[test]
+fn retail_placements_link_tiles_cells_profiles_and_music() {
+    let Some(files) = crate::retail_files() else {
+        return;
+    };
+    let bundle = GameBundle::open(files).unwrap();
+    let sounds = bundle.sounds().unwrap();
+    let profiles = bundle.sprite_profiles().unwrap();
+    let mut courses = bundle.courses(&sounds).unwrap();
+    let mut counts = [0; 5];
+    for asset in bundle.assets().iter() {
+        let Id::Course(id) = asset.id else { continue };
+        let package = courses.load(*id).unwrap();
+        counts[0] += 1;
+        for area in &package.scene().areas {
+            let resolved = package.area(area.number).unwrap();
+            for set in area.tilesets.iter().flatten() {
+                assert!(bundle
+                    .assets()
+                    .get(&Id::Tileset(set.name.clone()))
+                    .is_some());
+            }
+            for tile in area.layers.iter().flatten().flatten() {
+                let object = area.tile_object(tile).unwrap();
+                counts[1] += 1;
+                for cell in object.rows.iter().flat_map(|r| &r.tiles) {
+                    let expected = area.cell_behavior(*cell).unwrap();
+                    assert_eq!(resolved.behavior(cell.id()), Some(expected));
+                    counts[2] += 1;
+                }
+            }
+            for zone in &area.zones {
+                let z = package.zone(area.number, zone.bounds.id).unwrap();
+                assert_eq!(zone.spawns.len(), z.actors.len());
+                for (spawn, actor) in zone.spawns.iter().zip(&z.actors) {
+                    assert_eq!(profiles.get(spawn.kind), Some(actor.sprite.profile));
+                    counts[3] += 1;
+                }
+                assert_eq!(zone.music_label, z.music.as_ref().map(|m| m.label));
+                if let Some(music) = &z.music {
+                    let cue = sounds.by_id(music.id).unwrap();
+                    assert_eq!(cue.label, Some(music.label));
+                    assert_eq!(
+                        bundle.assets().stream(&cue).unwrap().path,
+                        format!("Sound/{}", music.path)
+                    );
+                }
+                counts[4] += 1;
+            }
+        }
+    }
+    assert_eq!(counts, [147, 76743, 261018, 14592, 375]);
+}
+
+#[test]
+fn retail_world_routes_and_coin_entries_link_stage_archives() {
+    use crate::worldmap_graph::{Kind, Vertex};
+    let Some(files) = crate::retail_files() else {
+        return;
+    };
+    let mut bundle = GameBundle::open(files).unwrap();
+    bundle.attach_save(&save_bytes()).unwrap();
+    let map = bundle
+        .world_map(Language::English, Profile::Regular(0))
+        .unwrap();
+    let mut worlds = std::collections::BTreeSet::new();
+    let mut courses = std::collections::BTreeSet::new();
+    for (section, data) in map.graph.sections().iter().enumerate() {
+        for point in &data.points {
+            let vertex = Vertex {
+                section,
+                node: point.name,
+            };
+            if let Some(Kind::Course(id)) = map.graph.kind(vertex) {
+                assert!(bundle.assets().get(&Id::Course(id)).is_some());
+                courses.insert(id);
+                worlds.insert(id.world());
+            }
+        }
+    }
+    assert_eq!(courses.len(), 77);
+    assert_eq!(worlds, (0..9).collect());
+    let mut displayed = 0;
+    for i in 0..map.graph.coins().len() {
+        let Some(id) = map.graph.coin_course(i) else {
+            continue;
+        };
+        assert!(courses.contains(&id));
+        assert!(id.world() < 8);
+        displayed += 1;
+    }
+    assert_eq!(displayed, 65);
+}
+
+#[test]
 fn retail_bundle_cross_references() {
     let Some(files) = crate::retail_files() else {
         return;

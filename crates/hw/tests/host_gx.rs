@@ -23,10 +23,7 @@ struct Fixture(PathBuf);
 fn new_fixture(name: &str) -> Fixture {
     static NEXT: AtomicU64 = AtomicU64::new(0);
     let id = NEXT.fetch_add(1, Ordering::Relaxed);
-    let root = std::env::temp_dir().join(format!(
-        "hw-{name}-{}-{id}",
-        std::process::id()
-    ));
+    let root = std::env::temp_dir().join(format!("hw-{name}-{}-{id}", std::process::id()));
     fs::create_dir(&root).unwrap();
     Fixture(root)
 }

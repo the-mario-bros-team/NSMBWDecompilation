@@ -64,7 +64,10 @@ fn is_fst_component(name: &str) -> bool {
         && !(cfg!(windows) && name.ends_with([' ', '.']))
 }
 
-fn read_optional_metadata<const N: usize>(game: &Path, name: &str) -> Result<Option<[u8; N]>, String> {
+fn read_optional_metadata<const N: usize>(
+    game: &Path,
+    name: &str,
+) -> Result<Option<[u8; N]>, String> {
     let path = game.join(name);
     let file = match File::open(&path) {
         Ok(file) => file,
@@ -148,7 +151,9 @@ impl Disc {
         let names = &fst[count * 12..];
         let mut ranges = Vec::new();
         let mut add = |start: u64, path: PathBuf| -> Result<(), String> {
-            let len = std::fs::metadata(&path).map_err(|e| format!("{}: {e}", path.display()))?.len();
+            let len = std::fs::metadata(&path)
+                .map_err(|e| format!("{}: {e}", path.display()))?
+                .len();
             ranges.push(Range {
                 start,
                 len,
@@ -184,9 +189,12 @@ impl Disc {
                 return Err(format!("FST entry {i} has an invalid type"));
             }
             let name_offset = (be32(e, 0) & 0x00FF_FFFF) as usize;
-            let raw_name = names.get(name_offset..)
-                .ok_or_else(|| format!("FST name offset for entry {i} lies outside the string table"))?;
-            let name_end = raw_name.iter().position(|&byte| byte == 0)
+            let raw_name = names.get(name_offset..).ok_or_else(|| {
+                format!("FST name offset for entry {i} lies outside the string table")
+            })?;
+            let name_end = raw_name
+                .iter()
+                .position(|&byte| byte == 0)
                 .ok_or_else(|| format!("FST name for entry {i} has no terminator"))?;
             let raw_name = &raw_name[..name_end];
             // Use the same decoding as the disc-image extractor.
@@ -291,22 +299,30 @@ impl Disc {
 
     /// FST entry of the file at disc path `path` (any case).
     fn entry(&self, path: &str) -> Option<usize> {
-        self.files.iter().find(|(p, _)| p.eq_ignore_ascii_case(path)).map(|f| f.1)
+        self.files
+            .iter()
+            .find(|(p, _)| p.eq_ignore_ascii_case(path))
+            .map(|f| f.1)
     }
 
     /// The bytes of the file at disc path `path`, as the game would read them.
     pub fn file(&self, path: &str) -> Option<Vec<u8>> {
         let e = self.entry(path)? * 12;
         let mut out = vec![0; be32(&self.fst, e + 8) as usize];
-        self.read(u64::from(be32(&self.fst, e + 4)) << 2, &mut out).then_some(out)
+        self.read(u64::from(be32(&self.fst, e + 4)) << 2, &mut out)
+            .then_some(out)
     }
 
     /// Serves `data` as the file at disc path `path` from now on. False if
     /// the disc has no such file.
     pub fn replace(&mut self, path: &str, data: Vec<u8>) -> bool {
-        let Some(e) = self.entry(path).map(|e| e * 12) else { return false };
+        let Some(e) = self.entry(path).map(|e| e * 12) else {
+            return false;
+        };
         let start = (self.allocation_end + 0x7FFF) & !0x7FFF;
-        let Ok(units) = u32::try_from(start >> 2) else { return false };
+        let Ok(units) = u32::try_from(start >> 2) else {
+            return false;
+        };
         let len = data.len() as u64;
         self.fst[e + 4..e + 8].copy_from_slice(&units.to_be_bytes());
         self.fst[e + 8..e + 12].copy_from_slice(&(len as u32).to_be_bytes());
@@ -329,7 +345,10 @@ impl Disc {
     /// The first host file mapped at partition byte `offset`.
     pub fn file_at(&self, offset: u64) -> Option<&Path> {
         let i = self.ranges.partition_point(|r| r.covered_end <= offset);
-        self.ranges.get(i).filter(|r| r.start <= offset).map(|r| r.path.as_path())
+        self.ranges
+            .get(i)
+            .filter(|r| r.start <= offset)
+            .map(|r| r.path.as_path())
     }
 
     pub(super) fn contains_read(&self, offset: u64, len: usize) -> bool {
@@ -390,15 +409,18 @@ mod tests {
 
     impl Fixture {
         fn new(case: &str) -> Self {
-            Self::with_entries(case, &[
-                ("data.bin", 0x4000, b"abcdefghijklmnop"),
-                ("empty-start.bin", 0x4000, b""),
-                ("empty-middle.bin", 0x4008, b""),
-                ("next.bin", 0x4018, b"tail"),
-                ("empty-gap-a.bin", 0x4040, b""),
-                ("empty-gap-b.bin", 0x4044, b""),
-                ("empty-end.bin", 0x10004, b""),
-            ])
+            Self::with_entries(
+                case,
+                &[
+                    ("data.bin", 0x4000, b"abcdefghijklmnop"),
+                    ("empty-start.bin", 0x4000, b""),
+                    ("empty-middle.bin", 0x4008, b""),
+                    ("next.bin", 0x4018, b"tail"),
+                    ("empty-gap-a.bin", 0x4040, b""),
+                    ("empty-gap-b.bin", 0x4044, b""),
+                    ("empty-end.bin", 0x10004, b""),
+                ],
+            )
         }
 
         fn with_entries(case: &str, entries: &[(&str, u32, &[u8])]) -> Self {
@@ -490,7 +512,10 @@ mod tests {
         let fixture = Fixture::new("bounded-replacement");
         let extent = fixture.0.join("partition-size.bin");
         fs::write(&extent, [0; 7]).unwrap();
-        assert!(Disc::open(&fixture.0).err().unwrap().contains("partition-size.bin"));
+        assert!(Disc::open(&fixture.0)
+            .err()
+            .unwrap()
+            .contains("partition-size.bin"));
         fs::write(&extent, 0x7c00u64.to_be_bytes()).unwrap();
         let mut disc = Disc::open(&fixture.0).unwrap();
         let mut bytes = [0x5a; 4];
@@ -510,17 +535,27 @@ mod tests {
         assert_eq!(&bytes, b"tail");
 
         let fixture = Fixture::with_entries("outside-extent", &[("outside.bin", 0x7c00, b"file")]);
-        fs::write(fixture.0.join("partition-size.bin"), 0x7c00u64.to_be_bytes()).unwrap();
-        assert!(Disc::open(&fixture.0).err().unwrap().contains("outside.bin"));
+        fs::write(
+            fixture.0.join("partition-size.bin"),
+            0x7c00u64.to_be_bytes(),
+        )
+        .unwrap();
+        assert!(Disc::open(&fixture.0)
+            .err()
+            .unwrap()
+            .contains("outside.bin"));
     }
 
     #[test]
     fn shorter_alias_does_not_hide_the_tail_of_its_backing_file() {
-        let fixture = Fixture::with_entries("alias", &[
-            ("data.bin", 0x4000, b"abcdefghijklmnop"),
-            ("alias.bin", 0x4004, b"efgh"),
-            ("next.bin", 0x4018, b"tail"),
-        ]);
+        let fixture = Fixture::with_entries(
+            "alias",
+            &[
+                ("data.bin", 0x4000, b"abcdefghijklmnop"),
+                ("alias.bin", 0x4004, b"efgh"),
+                ("next.bin", 0x4018, b"tail"),
+            ],
+        );
         let mut disc = Disc::open(&fixture.0).unwrap();
         assert_eq!(disc.file("/alias.bin").unwrap(), b"efgh");
         let data_path = fixture.0.join("files/data.bin");
@@ -551,7 +586,10 @@ mod tests {
         fs::write(&fst, &file_table[..11]).unwrap();
         assert!(Disc::open(&fixture.0).err().unwrap().contains("FST root"));
         fs::write(&fst, &file_table[..12]).unwrap();
-        assert!(Disc::open(&fixture.0).err().unwrap().contains("FST entry count"));
+        assert!(Disc::open(&fixture.0)
+            .err()
+            .unwrap()
+            .contains("FST entry count"));
     }
 
     #[test]

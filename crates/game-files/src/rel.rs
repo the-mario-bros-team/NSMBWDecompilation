@@ -91,7 +91,13 @@ impl Rel {
         }
         let header_size = [0x40, 0x48, HEADER_SIZE][version as usize - 1];
         let header = slice(file, 0, header_size)?;
-        let extra = |at: usize| if at + 4 <= header_size { be32(header, at) } else { 0 };
+        let extra = |at: usize| {
+            if at + 4 <= header_size {
+                be32(header, at)
+            } else {
+                0
+            }
+        };
 
         let count = word(0x0c) as usize;
         if count > 256 {
@@ -104,8 +110,16 @@ impl Rel {
             .map(|entry| {
                 let (raw, size) = (be32(entry, 0), be32(entry, 4));
                 let at = (raw & !1) as usize;
-                let data = if at == 0 { Vec::new() } else { slice(file, at, size as usize)?.to_vec() };
-                Ok(Section { executable: raw & 1 != 0, size, data })
+                let data = if at == 0 {
+                    Vec::new()
+                } else {
+                    slice(file, at, size as usize)?.to_vec()
+                };
+                Ok(Section {
+                    executable: raw & 1 != 0,
+                    size,
+                    data,
+                })
             })
             .collect::<Result<Vec<_>, Error>>()?;
 
@@ -128,11 +142,18 @@ impl Rel {
         // A section number of 0 means there is no such function.
         let entry = |section_at: usize, offset_at: usize| {
             let section = header[section_at];
-            (section != 0).then(|| Entry { section, offset: word(offset_at) })
+            (section != 0).then(|| Entry {
+                section,
+                offset: word(offset_at),
+            })
         };
-        let (prolog, epilog, unresolved) = (entry(0x30, 0x34), entry(0x31, 0x38), entry(0x32, 0x3c));
+        let (prolog, epilog, unresolved) =
+            (entry(0x30, 0x34), entry(0x31, 0x38), entry(0x32, 0x3c));
         for e in [prolog, epilog, unresolved].into_iter().flatten() {
-            if sections.get(usize::from(e.section)).is_none_or(|s| e.offset >= s.size) {
+            if sections
+                .get(usize::from(e.section))
+                .is_none_or(|s| e.offset >= s.size)
+            {
                 return Err(bad("entry point outside its section"));
             }
         }
@@ -172,8 +193,13 @@ fn stream(file: &[u8], mut at: usize, sections: &[Section]) -> Result<Vec<Reloca
         match kind {
             NOP => {}
             SECTION => {
-                if sections.get(usize::from(section)).is_none_or(|s| s.data.is_empty()) {
-                    return Err(bad(format_args!("relocations for section {section}, which has no bytes")));
+                if sections
+                    .get(usize::from(section))
+                    .is_none_or(|s| s.data.is_empty())
+                {
+                    return Err(bad(format_args!(
+                        "relocations for section {section}, which has no bytes"
+                    )));
                 }
                 (target, offset) = (Some(section), 0);
             }
@@ -185,7 +211,9 @@ fn stream(file: &[u8], mut at: usize, sections: &[Section]) -> Result<Vec<Reloca
                 let width = if (3..=6).contains(&kind) { 2 } else { 4 };
                 let size = sections[usize::from(target)].data.len() as u64;
                 if u64::from(offset) + width > size {
-                    return Err(bad(format_args!("relocation at {offset:#x} of section {target}")));
+                    return Err(bad(format_args!(
+                        "relocation at {offset:#x} of section {target}"
+                    )));
                 }
                 out.push(Relocation {
                     section: target,
@@ -213,8 +241,19 @@ mod tests {
     /// Version 3: section 1 is 16 bytes of code, section 2 the zeroed one.
     fn file() -> Vec<u8> {
         let mut file = vec![0; HEADER_SIZE];
-        let mut word = |at: usize, value: u32| file[at..at + 4].copy_from_slice(&value.to_be_bytes());
-        for (at, value) in [(0, 7), (0x0c, 3), (0x10, 0x4c), (0x1c, 3), (0x20, 8), (0x28, 0x74), (0x2c, 8), (0x34, 4), (0x40, 16)] {
+        let mut word =
+            |at: usize, value: u32| file[at..at + 4].copy_from_slice(&value.to_be_bytes());
+        for (at, value) in [
+            (0, 7),
+            (0x0c, 3),
+            (0x10, 0x4c),
+            (0x1c, 3),
+            (0x20, 8),
+            (0x28, 0x74),
+            (0x2c, 8),
+            (0x34, 4),
+            (0x40, 16),
+        ] {
             word(at, value);
         }
         file[0x30] = 1;
@@ -222,7 +261,12 @@ mod tests {
             file.extend(value.to_be_bytes());
         }
         // 0x4c: three sections; 0x64: section 1; 0x74: the import; 0x7c: its stream.
-        for r in [record(0, SECTION, 1, 0), record(4, 1, 1, 12), record(0xffff, NOP, 0, 0), record(0, END, 0, 0)] {
+        for r in [
+            record(0, SECTION, 1, 0),
+            record(4, 1, 1, 12),
+            record(0xffff, NOP, 0, 0),
+            record(0, END, 0, 0),
+        ] {
             file.extend(r);
         }
         file
@@ -235,12 +279,34 @@ mod tests {
         assert_eq!((rel.id, rel.bss_size, rel.align), (7, 8, 16));
         assert_eq!(rel.sections.len(), 3);
         assert!(rel.sections[1].executable);
-        assert_eq!((rel.sections[1].data.len(), rel.sections[2].size, rel.sections[2].data.len()), (16, 8, 0));
-        assert_eq!(rel.prolog, Some(Entry { section: 1, offset: 4 }));
+        assert_eq!(
+            (
+                rel.sections[1].data.len(),
+                rel.sections[2].size,
+                rel.sections[2].data.len()
+            ),
+            (16, 8, 0)
+        );
+        assert_eq!(
+            rel.prolog,
+            Some(Entry {
+                section: 1,
+                offset: 4
+            })
+        );
         assert_eq!((rel.epilog, rel.unresolved), (None, None));
         assert_eq!(
             rel.imports,
-            [Import { module: 7, relocations: vec![Relocation { section: 1, offset: 4, kind: 1, symbol_section: 1, addend: 12 }] }]
+            [Import {
+                module: 7,
+                relocations: vec![Relocation {
+                    section: 1,
+                    offset: 4,
+                    kind: 1,
+                    symbol_section: 1,
+                    addend: 12
+                }]
+            }]
         );
         for end in 0..file.len() {
             assert!(Rel::parse(&file[..end]).is_err(), "cut at {end}");
@@ -263,10 +329,16 @@ mod tests {
             .collect();
         let mut kinds = std::collections::BTreeMap::new();
         for module in &modules {
-            assert!(module.prolog.is_some() && module.epilog.is_some() && module.unresolved.is_some());
+            assert!(
+                module.prolog.is_some() && module.epilog.is_some() && module.unresolved.is_some()
+            );
             for import in &module.imports {
                 let provider = modules.iter().find(|m| m.id == import.module);
-                assert!(provider.is_some() || import.module == 0, "module {} is not there", import.module);
+                assert!(
+                    provider.is_some() || import.module == 0,
+                    "module {} is not there",
+                    import.module
+                );
                 for r in &import.relocations {
                     *kinds.entry(r.kind).or_insert(0usize) += 1;
                     match provider {

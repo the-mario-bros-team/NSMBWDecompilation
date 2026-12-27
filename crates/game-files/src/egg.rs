@@ -296,7 +296,13 @@ fn fog(data: &[u8]) -> Result<(Fog, &[u8]), Error> {
 }
 
 pub fn parse(data: &[u8]) -> Result<EnvFile, Error> {
-    let done = |left: &[u8]| if left.is_empty() { Ok(()) } else { Err(bad("bytes left over")) };
+    let done = |left: &[u8]| {
+        if left.is_empty() {
+            Ok(())
+        } else {
+            Err(bad("bytes left over"))
+        }
+    };
     let (content, rest) = match data.get(..4) {
         Some(b"LMAP") => {
             let (b, rest) = block(data, b"LMAP", 0, 0x20)?;
@@ -316,7 +322,14 @@ pub fn parse(data: &[u8]) -> Result<EnvFile, Error> {
                 .iter()
                 .map(|c| array(c, 0))
                 .collect();
-            (Content::LightSet(LightSet { lights, ambient, unk_14: array(b, 0x14) }), rest)
+            (
+                Content::LightSet(LightSet {
+                    lights,
+                    ambient,
+                    unk_14: array(b, 0x14),
+                }),
+                rest,
+            )
         }
         Some(b"FOGM") => {
             let (b, rest) = block(data, b"FOGM", 0, 0x14)?;
@@ -346,7 +359,10 @@ pub fn parse(data: &[u8]) -> Result<EnvFile, Error> {
         }
         _ => return Err(bad("unknown magic")),
     };
-    Ok(EnvFile { content, rest: rest.to_vec() })
+    Ok(EnvFile {
+        content,
+        rest: rest.to_vec(),
+    })
 }
 
 #[cfg(test)]
@@ -389,7 +405,12 @@ mod tests {
                 (0x4c, &[0, 5]),
             ],
         );
-        let mut b = make(b"LGHT", 2, 0x28, &[(0x11, &[1, 0, 2]), (0x14, &[0, 0, 0, 255])]);
+        let mut b = make(
+            b"LGHT",
+            2,
+            0x28,
+            &[(0x11, &[1, 0, 2]), (0x14, &[0, 0, 0, 255])],
+        );
         b.extend(one);
         b.extend([1, 2, 3, 4, 9, 9, 9, 9, 5, 6, 7, 8, 9, 9, 9, 9]);
         sized(b)
@@ -400,7 +421,12 @@ mod tests {
             b"LTEX",
             2,
             LIGHT_TEXTURE_SIZE,
-            &[(0x11, &[2, 1, 3]), (0x14, b"lm_0"), (0x34, &[2]), (0x3c, &f(0.8))],
+            &[
+                (0x11, &[2, 1, 3]),
+                (0x14, b"lm_0"),
+                (0x34, &[2]),
+                (0x3c, &f(0.8)),
+            ],
         );
         texture.extend([&f(1.0)[..], &[6, 1, 0, 0], &f(0.25), &[0, 0xfe, 6, 0x21]].concat());
         let mut b = make(b"LMAP", 0, 0x20, &[(0x11, &[1])]);
@@ -413,7 +439,11 @@ mod tests {
             b"FOGD",
             0,
             FOG_SIZE,
-            &[(0x10, &f(100.0)), (0x14, &f(20000.0)), (0x20, &[1, 2, 3, 255, 10, 1])],
+            &[
+                (0x10, &f(100.0)),
+                (0x14, &f(20000.0)),
+                (0x20, &[1, 2, 3, 255, 10, 1]),
+            ],
         );
         let mut b = make(b"FOGM", 0, 0x14, &[(0x11, &[1])]);
         b.extend(one);
@@ -425,27 +455,49 @@ mod tests {
             b"PDOF",
             0,
             DOF_SIZE,
-            &[(0x10, &[0, 7, 0, 180, 2, 0, 2]), (0x18, &f(15250.0)), (0x2c, &f(-0.25)), (0x38, &f(1.5))],
+            &[
+                (0x10, &[0, 7, 0, 180, 2, 0, 2]),
+                (0x18, &f(15250.0)),
+                (0x2c, &f(-0.25)),
+                (0x38, &f(1.5)),
+            ],
         )
     }
 
     #[test]
     fn light_set() {
-        let Content::LightSet(set) = parse(&lights()).unwrap().content else { panic!() };
+        let Content::LightSet(set) = parse(&lights()).unwrap().content else {
+            panic!()
+        };
         assert_eq!(set.ambient, [[1, 2, 3, 4], [5, 6, 7, 8]]);
         assert_eq!(set.unk_14, [0, 0, 0, 255]);
         let [light] = set.lights[..] else { panic!() };
-        assert_eq!((light.space, light.kind, light.index), (4, LightKind::Spot, 7));
-        assert_eq!(light.flags, 0x0600 | Light::FLAG_ENABLED | Light::FLAG_LIGHT_TEXTURE);
-        assert_eq!((light.position, light.target), ([1.5, 0.0, 0.0], [0.0, 0.0, -2.0]));
+        assert_eq!(
+            (light.space, light.kind, light.index),
+            (4, LightKind::Spot, 7)
+        );
+        assert_eq!(
+            light.flags,
+            0x0600 | Light::FLAG_ENABLED | Light::FLAG_LIGHT_TEXTURE
+        );
+        assert_eq!(
+            (light.position, light.target),
+            ([1.5, 0.0, 0.0], [0.0, 0.0, -2.0])
+        );
         assert_eq!(light.final_color(), [100, 50, 25, 255]);
         assert_eq!((light.spot_angle, light.unk_4c), (90.0, 5));
     }
 
     #[test]
     fn light_textures() {
-        let Content::LightMap(textures) = parse(&light_map()).unwrap().content else { panic!() };
-        let weight = |scale, gradient, enabled| LightWeight { scale, gradient, enabled };
+        let Content::LightMap(textures) = parse(&light_map()).unwrap().content else {
+            panic!()
+        };
+        let weight = |scale, gradient, enabled| LightWeight {
+            scale,
+            gradient,
+            enabled,
+        };
         assert_eq!(
             textures,
             [LightTexture {
@@ -461,13 +513,23 @@ mod tests {
 
     #[test]
     fn fog_and_depth_of_field() {
-        let Content::Fog(fogs) = parse(&fogs()).unwrap().content else { panic!() };
-        assert_eq!((fogs.len(), fogs[0].start, fogs[0].end), (1, 100.0, 20000.0));
+        let Content::Fog(fogs) = parse(&fogs()).unwrap().content else {
+            panic!()
+        };
+        assert_eq!(
+            (fogs.len(), fogs[0].start, fogs[0].end),
+            (1, 100.0, 20000.0)
+        );
         assert_eq!((fogs[0].color, fogs[0].kind), ([1, 2, 3, 255], 10));
         assert!(fogs[0].enabled && !fogs[0].range_adjust);
-        let Content::DepthOfField(dof) = parse(&dof()).unwrap().content else { panic!() };
+        let Content::DepthOfField(dof) = parse(&dof()).unwrap().content else {
+            panic!()
+        };
         assert_eq!((dof.flags, dof.alpha, dof.mode, dof.unk_16), (7, 180, 2, 2));
-        assert_eq!((dof.focus_center, dof.shimmer_speed), (15250.0, [0.0, -0.25]));
+        assert_eq!(
+            (dof.focus_center, dof.shimmer_speed),
+            (15250.0, [0.0, -0.25])
+        );
         assert_eq!(dof.shimmer_repeat, [1.5, 0.0]);
     }
 
@@ -507,7 +569,9 @@ mod tests {
         for entry in std::fs::read_dir(folder).unwrap() {
             let path = entry.unwrap().path();
             for (name, data) in crate::archive_files(std::fs::read(&path).unwrap()).unwrap() {
-                let kind = ["blmap", "blight", "bfog", "bdof"].iter().position(|e| name.ends_with(e));
+                let kind = ["blmap", "blight", "bfog", "bdof"]
+                    .iter()
+                    .position(|e| name.ends_with(e));
                 let Some(kind) = kind else { continue };
                 files[kind] += 1;
                 let mut data = data;
@@ -527,12 +591,17 @@ mod tests {
                             for (i, light) in set.lights.iter().enumerate() {
                                 assert_eq!(usize::from(light.index), i, "{name}");
                                 let mut values = light.position.iter().chain(&light.target);
-                                assert!(values.all(|v| v.is_finite()) && light.space <= 4, "{name}");
+                                assert!(
+                                    values.all(|v| v.is_finite()) && light.space <= 4,
+                                    "{name}"
+                                );
                             }
                         }
                         Content::Fog(fogs) => {
                             counts[3] += fogs.len();
-                            assert!(fogs.iter().all(|f| f.start.is_finite() && f.end.is_finite()));
+                            assert!(fogs
+                                .iter()
+                                .all(|f| f.start.is_finite() && f.end.is_finite()));
                         }
                         Content::DepthOfField(dof) => assert!(dof.focus_range > 0.0, "{name}"),
                     }

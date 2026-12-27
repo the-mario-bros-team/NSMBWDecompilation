@@ -76,7 +76,8 @@ const LOGGED_PER_KIND: u32 = 4;
 pub const RESET: [u8; 3] = [OP_RESET as u8, (OP_RESET >> 8) as u8, 0];
 
 fn le16(b: &[u8], at: usize) -> u16 {
-    b.get(at..at + 2).map_or(0, |s| u16::from_le_bytes([s[0], s[1]]))
+    b.get(at..at + 2)
+        .map_or(0, |s| u16::from_le_bytes([s[0], s[1]]))
 }
 
 /// Splits a byte stream into packets: events (2-byte header, length at 1)
@@ -92,12 +93,21 @@ impl Assembler {
     /// dropped as no longer on a packet boundary.
     fn feed(&mut self, data: &[u8]) -> (Vec<Vec<u8>>, usize) {
         self.buf.extend_from_slice(data);
-        let (header, limit) = if self.acl { (4, 4 + 4096) } else { (2, 2 + 255) };
+        let (header, limit) = if self.acl {
+            (4, 4 + 4096)
+        } else {
+            (2, 2 + 255)
+        };
         let mut out = Vec::new();
         let mut at = 0;
         let mut dropped = 0;
         while self.buf.len() - at >= header {
-            let total = header + if self.acl { usize::from(le16(&self.buf, at + 2)) } else { usize::from(self.buf[at + 1]) };
+            let total = header
+                + if self.acl {
+                    usize::from(le16(&self.buf, at + 2))
+                } else {
+                    usize::from(self.buf[at + 1])
+                };
             if total > limit {
                 dropped = self.buf.len() - at;
                 at = self.buf.len();
@@ -165,7 +175,11 @@ pub struct Passthrough {
 }
 
 impl Passthrough {
-    pub fn new(adapter: Box<dyn Adapter>, wii_module: bool, link_keys: BTreeMap<Address, LinkKey>) -> Self {
+    pub fn new(
+        adapter: Box<dyn Adapter>,
+        wii_module: bool,
+        link_keys: BTreeMap<Address, LinkKey>,
+    ) -> Self {
         Self {
             adapter,
             wii_module,
@@ -178,7 +192,10 @@ impl Passthrough {
             events: VecDeque::new(),
             acl_in: VecDeque::new(),
             event_bytes: Assembler::default(),
-            acl_bytes: Assembler { acl: true, ..Assembler::default() },
+            acl_bytes: Assembler {
+                acl: true,
+                ..Assembler::default()
+            },
             logged: HashMap::new(),
             command_counts: BTreeMap::new(),
             log: Vec::new(),
@@ -223,7 +240,11 @@ impl Passthrough {
         let p = &packet[3..3 + usize::from(packet[2]).min(packet.len() - 3)];
         let answered = !self.wii_module && self.answer(opcode, p);
         if self.should_log(u32::from(opcode)) {
-            self.log.push(format!("game: HCI command {opcode:#06x} ({} bytes){}", p.len(), if answered { ", answered here" } else { "" }));
+            self.log.push(format!(
+                "game: HCI command {opcode:#06x} ({} bytes){}",
+                p.len(),
+                if answered { ", answered here" } else { "" }
+            ));
         }
         if !answered {
             self.commands.push_back((packet.to_vec(), false));
@@ -236,9 +257,18 @@ impl Passthrough {
             OP_BROADCOM_WRITE_RAM | OP_BROADCOM_LAUNCH_RAM => self.complete(opcode, &[0]),
             OP_READ_STORED_LINK_KEY => {
                 let all = p.get(6).is_some_and(|&b| b != 0);
-                let keys: Vec<(Address, LinkKey)> = self.link_keys.iter().filter(|(a, _)| all || p.get(..6) == Some(&a[..])).map(|(a, k)| (*a, *k)).collect();
+                let keys: Vec<(Address, LinkKey)> = self
+                    .link_keys
+                    .iter()
+                    .filter(|(a, _)| all || p.get(..6) == Some(&a[..]))
+                    .map(|(a, k)| (*a, *k))
+                    .collect();
                 for chunk in keys.chunks(11) {
-                    let mut e = vec![EV_RETURN_LINK_KEYS, 1 + 22 * chunk.len() as u8, chunk.len() as u8];
+                    let mut e = vec![
+                        EV_RETURN_LINK_KEYS,
+                        1 + 22 * chunk.len() as u8,
+                        chunk.len() as u8,
+                    ];
                     for (a, k) in chunk {
                         e.extend_from_slice(a);
                         e.extend_from_slice(k);
@@ -251,10 +281,15 @@ impl Passthrough {
                 self.complete(opcode, &ret);
             }
             OP_WRITE_STORED_LINK_KEY => {
-                let n = p.first().map_or(0, |&n| usize::from(n).min((p.len() - 1) / 22));
+                let n = p
+                    .first()
+                    .map_or(0, |&n| usize::from(n).min((p.len() - 1) / 22));
                 let entries = p.get(1..).unwrap_or_default().as_chunks::<22>().0;
                 for entry in entries.iter().take(n) {
-                    self.link_keys.insert(entry[..6].try_into().unwrap(), entry[6..].try_into().unwrap());
+                    self.link_keys.insert(
+                        entry[..6].try_into().unwrap(),
+                        entry[6..].try_into().unwrap(),
+                    );
                 }
                 self.keys_changed |= n != 0;
                 self.complete(opcode, &[0, n as u8]);
@@ -263,7 +298,8 @@ impl Passthrough {
                 let n = if p.get(6).is_some_and(|&b| b != 0) {
                     std::mem::take(&mut self.link_keys).len()
                 } else {
-                    p.get(..6).map_or(0, |a| usize::from(self.link_keys.remove(a).is_some()))
+                    p.get(..6)
+                        .map_or(0, |a| usize::from(self.link_keys.remove(a).is_some()))
                 };
                 self.keys_changed |= n != 0;
                 let mut ret = vec![0];
@@ -286,7 +322,10 @@ impl Passthrough {
     /// theirs), or held for 10 s (forget every pairing). Goes before
     /// anything else waiting for the game.
     pub fn sync_button(&mut self, held: bool) {
-        self.push_event(vec![EV_VENDOR, 1, if held { SYNC_HELD } else { SYNC_PRESSED }], true);
+        self.push_event(
+            vec![EV_VENDOR, 1, if held { SYNC_HELD } else { SYNC_PRESSED }],
+            true,
+        );
     }
 
     /// Moves what the adapter sent to the game's queues, and waiting
@@ -361,23 +400,42 @@ impl Passthrough {
             _ => 0,
         };
         // Not Number Of Completed Packets (one per ACL packet).
-        let mut log = code != 0x13 && self.should_log(0x10000 | u32::from(code) << 16 | u32::from(opcode));
+        let mut log =
+            code != 0x13 && self.should_log(0x10000 | u32::from(code) << 16 | u32::from(opcode));
         let mut note = String::new();
         match code {
             EV_COMMAND_COMPLETE | EV_COMMAND_STATUS if e.len() >= 6 => {
-                self.credits = if code == EV_COMMAND_COMPLETE { e[2] } else { e[3] };
-                let status = if code == EV_COMMAND_COMPLETE { e[5] } else { e[2] };
+                self.credits = if code == EV_COMMAND_COMPLETE {
+                    e[2]
+                } else {
+                    e[3]
+                };
+                let status = if code == EV_COMMAND_COMPLETE {
+                    e[5]
+                } else {
+                    e[2]
+                };
                 note = format!(" for {opcode:#06x}, status {status}");
                 if self.ours(opcode) {
                     if log {
-                        self.log.push(format!("adapter: HCI event {code:#04x}{note} (ours, not passed on)"));
+                        self.log.push(format!(
+                            "adapter: HCI event {code:#04x}{note} (ours, not passed on)"
+                        ));
                     }
                     return;
                 }
-                if code == EV_COMMAND_COMPLETE && opcode == OP_READ_BUFFER_SIZE && !self.wii_module && e.len() >= 13 {
+                if code == EV_COMMAND_COMPLETE
+                    && opcode == OP_READ_BUFFER_SIZE
+                    && !self.wii_module
+                    && e.len() >= 13
+                {
                     // The game's stack is built around the Wii module's buffers.
                     let (size, packets) = (le16(&e, 6), le16(&e, 9));
-                    let used = if e[5] != 0 || packets == 0 { WII_ACL_COUNT } else { packets.min(WII_ACL_COUNT) };
+                    let used = if e[5] != 0 || packets == 0 {
+                        WII_ACL_COUNT
+                    } else {
+                        packets.min(WII_ACL_COUNT)
+                    };
                     e[5] = 0;
                     e[6..8].copy_from_slice(&WII_ACL_SIZE.to_le_bytes());
                     e[8] = WII_SCO_SIZE;
@@ -389,7 +447,11 @@ impl Passthrough {
             EV_CONNECTION_COMPLETE if e.len() >= 13 => {
                 log = true;
                 let handle = le16(&e, 3) & 0x0FFF;
-                note = format!(": status {}, {}, handle {handle}", e[2], format_address(e[5..11].try_into().unwrap()));
+                note = format!(
+                    ": status {}, {}, handle {handle}",
+                    e[2],
+                    format_address(e[5..11].try_into().unwrap())
+                );
                 if e[2] == 0 && e[11] == 1 && !self.wii_module {
                     // A remote connected: guaranteed service for its reports.
                     let mut qos = OP_QOS_SETUP.to_le_bytes().to_vec();
@@ -419,7 +481,8 @@ impl Passthrough {
             _ => {}
         }
         if log {
-            self.log.push(format!("adapter: HCI event {code:#04x}{note}"));
+            self.log
+                .push(format!("adapter: HCI event {code:#04x}{note}"));
         }
         self.push_event(e, false);
     }
@@ -459,7 +522,10 @@ impl Passthrough {
 
 /// `11:22:33:44:55:66` for an HCI-order (least significant first) address.
 pub fn format_address(a: Address) -> String {
-    format!("{:02x}:{:02x}:{:02x}:{:02x}:{:02x}:{:02x}", a[5], a[4], a[3], a[2], a[1], a[0])
+    format!(
+        "{:02x}:{:02x}:{:02x}:{:02x}:{:02x}:{:02x}",
+        a[5], a[4], a[3], a[2], a[1], a[0]
+    )
 }
 
 /// The pairings file: a comment, then one line a remote: its address and
@@ -481,12 +547,31 @@ pub fn format_link_keys(keys: &BTreeMap<Address, LinkKey>) -> String {
 }
 
 pub fn parse_link_keys(text: &str) -> BTreeMap<Address, LinkKey> {
-    let hex = |s: &str| (0..s.len() / 2).map(|i| u8::from_str_radix(s.get(2 * i..2 * i + 2)?, 16).ok()).collect::<Option<Vec<u8>>>();
+    let hex = |s: &str| {
+        (0..s.len() / 2)
+            .map(|i| u8::from_str_radix(s.get(2 * i..2 * i + 2)?, 16).ok())
+            .collect::<Option<Vec<u8>>>()
+    };
     let mut keys = BTreeMap::new();
-    for line in text.lines().map(str::trim).filter(|l| !l.is_empty() && !l.starts_with('#')) {
+    for line in text
+        .lines()
+        .map(str::trim)
+        .filter(|l| !l.is_empty() && !l.starts_with('#'))
+    {
         let mut fields = line.split_whitespace();
-        let (Some(address), Some(key)) = (fields.next(), fields.next()) else { continue };
-        let address: Option<Vec<u8>> = address.split(':').map(|b| if b.len() == 2 { u8::from_str_radix(b, 16).ok() } else { None }).collect();
+        let (Some(address), Some(key)) = (fields.next(), fields.next()) else {
+            continue;
+        };
+        let address: Option<Vec<u8>> = address
+            .split(':')
+            .map(|b| {
+                if b.len() == 2 {
+                    u8::from_str_radix(b, 16).ok()
+                } else {
+                    None
+                }
+            })
+            .collect();
         match (address, hex(key)) {
             (Some(mut a), Some(k)) if a.len() == 6 && k.len() == 16 && key.len() == 32 => {
                 a.reverse();
@@ -517,7 +602,8 @@ impl Adapter for FakeAdapter {
         // Inquiry and Create Connection: a status, then nobody is found.
         if opcode == 0x0401 || opcode == 0x0405 {
             let [lo, hi] = opcode.to_le_bytes();
-            self.events.push_back(vec![EV_COMMAND_STATUS, 4, 0, 1, lo, hi]);
+            self.events
+                .push_back(vec![EV_COMMAND_STATUS, 4, 0, 1, lo, hi]);
             let done = if opcode == 0x0401 {
                 vec![0x01, 1, 0]
             } else {
@@ -529,7 +615,10 @@ impl Adapter for FakeAdapter {
             self.events.push_back(done);
             return;
         }
-        let two = [p.first().copied().unwrap_or(0), p.get(1).copied().unwrap_or(0)];
+        let two = [
+            p.first().copied().unwrap_or(0),
+            p.get(1).copied().unwrap_or(0),
+        ];
         let mut ret = vec![0];
         match opcode {
             // Version (Broadcom), features, address, buffers (1021 x 8).
@@ -624,7 +713,11 @@ mod tests {
         assert_eq!(wire.0.lock().unwrap().0.len(), 1, "one credit to start");
         // Its reply, split across two transfers, gives a credit back.
         let reply = complete(OP_RESET, 1, &[0]);
-        wire.0.lock().unwrap().1.extend([reply[..2].to_vec(), reply[2..].to_vec()]);
+        wire.0
+            .lock()
+            .unwrap()
+            .1
+            .extend([reply[..2].to_vec(), reply[2..].to_vec()]);
         p.pump_at(t);
         assert_eq!(wire.0.lock().unwrap().0.len(), 2);
         assert_eq!(p.next_event(), Some(reply));
@@ -657,13 +750,22 @@ mod tests {
         let keys = p.next_event().unwrap();
         assert_eq!(&keys[..3], &[EV_RETURN_LINK_KEYS, 23, 1]);
         assert_eq!(&keys[3..9], &remote);
-        assert_eq!(p.next_event(), Some(complete(OP_READ_STORED_LINK_KEY, 1, &[0, 255, 0, 1, 0])));
+        assert_eq!(
+            p.next_event(),
+            Some(complete(OP_READ_STORED_LINK_KEY, 1, &[0, 255, 0, 1, 0]))
+        );
         // The firmware patch never reaches the adapter.
         p.command(&cmd(OP_BROADCOM_WRITE_RAM, &[1, 2, 3]));
-        assert_eq!(p.next_event(), Some(complete(OP_BROADCOM_WRITE_RAM, 1, &[0])));
+        assert_eq!(
+            p.next_event(),
+            Some(complete(OP_BROADCOM_WRITE_RAM, 1, &[0]))
+        );
         // Delete all.
         p.command(&cmd(OP_DELETE_STORED_LINK_KEY, &[0, 0, 0, 0, 0, 0, 1]));
-        assert_eq!(p.next_event(), Some(complete(OP_DELETE_STORED_LINK_KEY, 1, &[0, 1, 0])));
+        assert_eq!(
+            p.next_event(),
+            Some(complete(OP_DELETE_STORED_LINK_KEY, 1, &[0, 1, 0]))
+        );
         assert!(p.link_keys.is_empty());
         p.pump();
         assert!(wire.0.lock().unwrap().0.is_empty(), "all answered here");
@@ -679,9 +781,20 @@ mod tests {
         let mut p = Passthrough::new(Box::new(wire.clone()), false, BTreeMap::new());
         p.command(&cmd(OP_READ_BUFFER_SIZE, &[]));
         p.pump();
-        wire.0.lock().unwrap().1.push_back(complete(OP_READ_BUFFER_SIZE, 1, &[0, 0xFD, 0x03, 0x40, 8, 0, 0, 0]));
+        wire.0.lock().unwrap().1.push_back(complete(
+            OP_READ_BUFFER_SIZE,
+            1,
+            &[0, 0xFD, 0x03, 0x40, 8, 0, 0, 0],
+        ));
         p.pump();
-        assert_eq!(p.next_event(), Some(complete(OP_READ_BUFFER_SIZE, 1, &[0, 0x53, 0x01, 64, 8, 0, 0, 0])));
+        assert_eq!(
+            p.next_event(),
+            Some(complete(
+                OP_READ_BUFFER_SIZE,
+                1,
+                &[0, 0x53, 0x01, 64, 8, 0, 0, 0]
+            ))
+        );
         // A remote connects: a QoS Setup follows, and its reply stays here.
         let mut c = vec![EV_CONNECTION_COMPLETE, 11, 0, 0x40, 0];
         c.extend([6, 5, 4, 3, 2, 1, 1, 0]);
@@ -689,8 +802,15 @@ mod tests {
         p.pump();
         assert_eq!(p.next_event(), Some(c));
         let sent = wire.0.lock().unwrap().0.last().unwrap().clone();
-        assert_eq!((le16(&sent, 0), sent[2], le16(&sent, 3), sent[6]), (OP_QOS_SETUP, 20, 0x40, 2));
-        wire.0.lock().unwrap().1.push_back(vec![EV_COMMAND_STATUS, 4, 0, 1, 0x07, 0x08]);
+        assert_eq!(
+            (le16(&sent, 0), sent[2], le16(&sent, 3), sent[6]),
+            (OP_QOS_SETUP, 20, 0x40, 2)
+        );
+        wire.0
+            .lock()
+            .unwrap()
+            .1
+            .push_back(vec![EV_COMMAND_STATUS, 4, 0, 1, 0x07, 0x08]);
         p.pump();
         assert!(!p.has_event(), "our QoS Setup's status is not passed on");
     }
@@ -703,12 +823,18 @@ mod tests {
         p.sync_button(true);
         assert_eq!(p.next_event(), Some(vec![EV_VENDOR, 1, SYNC_HELD]));
         assert_eq!(p.next_event(), Some(vec![EV_VENDOR, 1, SYNC_PRESSED]));
-        assert_eq!(p.next_event(), Some(complete(OP_BROADCOM_LAUNCH_RAM, 1, &[0])));
+        assert_eq!(
+            p.next_event(),
+            Some(complete(OP_BROADCOM_LAUNCH_RAM, 1, &[0]))
+        );
     }
 
     #[test]
     fn acl_is_split_into_packets() {
-        let mut a = Assembler { acl: true, ..Assembler::default() };
+        let mut a = Assembler {
+            acl: true,
+            ..Assembler::default()
+        };
         let two = [0x40, 0x20, 2, 0, 0xA1, 0x30, 0x40, 0x20, 1, 0, 0xA1];
         let (packets, dropped) = a.feed(&two[..7]);
         assert_eq!((packets, dropped), (vec![two[..6].to_vec()], 0));
@@ -723,7 +849,10 @@ mod tests {
         keys.insert([0x66, 0x55, 0x44, 0x33, 0x22, 0x11], [0x0F; 16]);
         keys.insert([1, 2, 3, 4, 5, 6], std::array::from_fn(|i| i as u8));
         let text = format_link_keys(&keys);
-        assert!(text.contains("11:22:33:44:55:66 0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f\n"), "{text}");
+        assert!(
+            text.contains("11:22:33:44:55:66 0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f\n"),
+            "{text}"
+        );
         assert_eq!(parse_link_keys(&text), keys);
         assert!(parse_link_keys("zz:22:33:44:55:66 00\nnot a line\n").is_empty());
     }

@@ -46,7 +46,10 @@ impl Totals {
             "bti" => Bti::parse(data).map(|t| {
                 let spare = t.data.len() - t.image_size();
                 self.add("odd: bytes after a bti image", usize::from(spare != 0));
-                self.add("odd: bti decode size", usize::from(t.rgba().len() != usize::from(t.width) * usize::from(t.height) * 4));
+                self.add(
+                    "odd: bti decode size",
+                    usize::from(t.rgba().len() != usize::from(t.width) * usize::from(t.height) * 4),
+                );
             }),
             "csv" => {
                 self.add("csv rows", csv::parse(data).len());
@@ -60,7 +63,10 @@ impl Totals {
                     egg::Content::DepthOfField(_) => 1,
                 };
                 self.add("environment records", records);
-                self.add("environment files with bytes past their length", usize::from(!f.rest.is_empty()));
+                self.add(
+                    "environment files with bytes past their length",
+                    usize::from(!f.rest.is_empty()),
+                );
                 if !f.rest.is_empty() {
                     let next = egg::parse(&f.rest).is_ok_and(|n| n.rest.is_empty());
                     self.add("odd: those bytes are not a second file", usize::from(!next));
@@ -75,17 +81,27 @@ impl Totals {
 }
 
 fn main() {
-    let root = PathBuf::from(std::env::args().nth(1).expect("usage: check_other <DATA/files>"));
+    let root = PathBuf::from(
+        std::env::args()
+            .nth(1)
+            .expect("usage: check_other <DATA/files>"),
+    );
     let mut paths = Vec::new();
     walk(&root, &mut paths);
     paths.sort();
     let mut t = Totals::default();
     for path in paths {
-        let name = path.strip_prefix(&root).unwrap().to_string_lossy().replace('\\', "/");
+        let name = path
+            .strip_prefix(&root)
+            .unwrap()
+            .to_string_lossy()
+            .replace('\\', "/");
         let data = std::fs::read(&path).expect("read");
         if name.ends_with(".arc") {
             match game_files::archive_files(data) {
-                Ok(members) => members.iter().for_each(|(m, d)| t.file(&format!("{name}:{m}"), d)),
+                Ok(members) => members
+                    .iter()
+                    .for_each(|(m, d)| t.file(&format!("{name}:{m}"), d)),
                 Err(e) => t.failures.push(format!("{name}: {e}")),
             }
         } else {

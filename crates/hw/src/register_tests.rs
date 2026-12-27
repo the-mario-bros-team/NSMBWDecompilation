@@ -7,6 +7,7 @@ const CP: u32 = 0xcc00_0000;
 const PE: u32 = CP + 0x1000;
 const VI: u32 = CP + 0x2000;
 const PI: u32 = CP + 0x3000;
+const MI: u32 = CP + 0x4000;
 const DSP: u32 = CP + 0x5000;
 const FIFO: u32 = CP + 0x8000;
 const DI: u32 = 0xcd00_6000;
@@ -22,11 +23,14 @@ impl Drop for Fixture {
 }
 
 fn machine() -> (Fixture, HwPort, Mem) {
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    static NEXT: AtomicUsize = AtomicUsize::new(0);
+    let serial = NEXT.fetch_add(1, Ordering::Relaxed);
     let id = SystemTime::now()
         .duration_since(SystemTime::UNIX_EPOCH)
         .unwrap()
         .as_nanos();
-    let root = std::env::temp_dir().join(format!("hw-reg-{}-{id}", std::process::id()));
+    let root = std::env::temp_dir().join(format!("hw-reg-{}-{id}-{serial}", std::process::id()));
     fs::create_dir(&root).unwrap();
     let f = Fixture(root);
     let disc = f.0.join("disc");
@@ -50,6 +54,140 @@ fn machine() -> (Fixture, HwPort, Mem) {
         HwPort(Rc::new(RefCell::new(Hw::new(ios)))),
         Mem::new(Box::new(NullMmio)),
     )
+}
+
+#[test]
+fn mi_word_writes_split_into_big_endian_halfwords() {
+    let (_f, mut p, _m) = machine();
+    p.write(MI + 8, 4, 0x1234_abcd);
+    assert_eq!(p.read(MI + 8, 2), 0x1234);
+    assert_eq!(p.read(MI + 10, 2), 0xabcd);
+    assert_eq!(p.read(MI + 8, 4), 0x1234_abcd);
+}
+
+#[test]
+fn mi_byte_stores_preserve_neighboring_lanes() {
+    let (_f, mut p, _m) = machine();
+    p.write(MI, 4, u32::MAX);
+    p.write(MI + 1, 1, 0x11);
+    p.write(MI + 2, 1, 0x22);
+    assert_eq!(p.read(MI, 4), 0xff11_22ff);
+}
+
+#[test]
+fn cp_idle_status_and_distance_override_shadow_writes() {
+    let (_f, mut p, _m) = machine();
+    p.write(CP, 4, u32::MAX);
+    p.write(CP + 0x30, 4, u32::MAX);
+    assert_eq!(p.read(CP, 4), 0x000e_ffff);
+    assert_eq!(p.read(CP + 0x30, 4), 0);
+}
+
+#[test]
+fn cp_read_pointer_follows_gather_wrap() {
+    let (_f, mut p, _m) = machine();
+    ring(&mut p, 0x2020);
+    assert_eq!(p.read(CP + 0x38, 2), 0x2020);
+    for _ in 0..8 {
+        p.write(FIFO, 4, 0);
+    }
+    assert_eq!(p.read(CP + 0x38, 2), 0x2000);
+    assert_eq!(p.read(CP + 0x38, 4), p.read(CP + 0x34, 4));
+}
+
+#[test]
+fn pe_token_value_is_not_a_writable_shadow_register() {
+    let (_f, mut p, _m) = machine();
+    p.0.borrow_mut().pe_token = 0x1234;
+    p.write(PE + 0xe, 2, 0x5678);
+    assert_eq!(p.read(PE + 0xe, 2), 0x1234);
+    assert_eq!(p.read(PE + 0xf, 1), 0x34);
+}
+
+#[test]
+fn pi_mask_gates_pending_pe_without_acknowledging_it() {
+    let (_f, mut p, _m) = machine();
+    p.0.borrow_mut().pe[5] = 5;
+    p.write(PI + 4, 4, INT_PE_TOKEN);
+    assert!(p.0.borrow().interrupt_pending());
+    p.write(PI, 4, u32::MAX);
+    assert!(p.0.borrow().interrupt_pending());
+    p.write(PI + 4, 4, 0);
+    assert!(!p.0.borrow().interrupt_pending());
+    assert_ne!(p.read(PI, 4) & INT_PE_TOKEN, 0);
+}
+
+#[test]
+fn pi_mask_halfword_stores_preserve_opposite_half() {
+    let (_f, mut p, _m) = machine();
+    p.write(PI + 6, 2, 0x89ab);
+    p.write(PI + 4, 2, 0xcdef);
+    assert_eq!(p.read(PI + 4, 4), 0xcdef_89ab);
+    assert_eq!(p.read(PI + 5, 1), 0xef);
+}
+
+#[test]
+fn vi_beam_counters_wrap_together() {
+    let (_f, mut p, mut m) = machine();
+    let frame = LINES_PER_FRAME * CYCLES_PER_LINE;
+    p.0.borrow_mut().advance(frame - 1, &mut m);
+    assert_eq!(p.read(VI + 0x2c, 2), LINES_PER_FRAME as u32);
+    assert_eq!(p.read(VI + 0x2e, 2), 858);
+    p.0.borrow_mut().advance(frame, &mut m);
+    assert_eq!(p.read(VI + 0x2c, 4), 0x0001_0001);
+}
+
+#[test]
+fn vi_invalid_compare_does_not_generate_retraces() {
+    let (_f, mut p, mut m) = machine();
+    p.write(VI + 0x30, 2, 0x1000);
+    p.write(VI + 0x34, 2, 0x1000 | (LINES_PER_FRAME as u32 + 1));
+    p.0.borrow_mut()
+        .advance(LINES_PER_FRAME * CYCLES_PER_LINE, &mut m);
+    assert_eq!(p.read(PI, 4) & INT_VI, 0);
+    assert_eq!(p.0.borrow().retraces, 0);
+}
+
+#[test]
+fn exi_dma_register_masks_apply_to_each_channel() {
+    let (_f, mut p, _m) = machine();
+    for channel in 0..3 {
+        let base = EXI + 20 * channel;
+        p.write(base + 4, 4, u32::MAX);
+        p.write(base + 8, 4, u32::MAX);
+        assert_eq!(p.read(base + 4, 4), 0x13ff_ffe0);
+        assert_eq!(p.read(base + 8, 4), 0x03ff_ffe0);
+    }
+}
+
+#[test]
+fn si_last_packet_bytes_follow_big_endian_lanes() {
+    let (_f, mut p, _m) = machine();
+    p.write(SI + 0xfc, 4, 0x1234_5678);
+    p.write(SI + 0xff, 1, 0xaa);
+    p.write(SI + 0xfc, 2, 0xabcd);
+    assert_eq!(p.read(SI + 0xfc, 4), 0xabcd_56aa);
+}
+
+#[test]
+fn dsp_dma_ignores_source_low_bits_after_halfword_write() {
+    let (_f, mut p, _m) = machine();
+    p.write(DSP + 0x30, 2, 0x9234);
+    p.write(DSP + 0x32, 2, 0x401f);
+    assert_eq!(p.read(DSP + 0x30, 4), 0x1234_4000);
+}
+
+#[test]
+fn audio_timer_reset_keeps_the_stream_rate_and_threshold() {
+    let (_f, mut p, mut m) = machine();
+    p.write(AI + 12, 4, 100);
+    p.write(AI, 4, 3);
+    p.0.borrow_mut().advance(CPU_HZ / 1000, &mut m);
+    assert_eq!(p.read(AI + 8, 4), 48);
+    p.write(AI, 4, 0x23);
+    assert_eq!(p.read(AI + 8, 4), 0);
+    assert_eq!(p.read(AI + 12, 4), 100);
+    assert_eq!(p.read(AI, 4), 3);
 }
 
 #[test]

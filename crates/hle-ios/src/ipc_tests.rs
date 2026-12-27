@@ -24,6 +24,215 @@ fn call(ios: &mut Ios, m: &mut Mem, cmd: u32, fd: i32, args: &[u32]) -> i32 {
 }
 
 #[test]
+fn simultaneous_nand_fixtures_have_distinct_roots() {
+    let threads: Vec<_> = (0..16).map(|_| std::thread::spawn(Fixture::new)).collect();
+    let fixtures: Vec<_> = threads.into_iter().map(|t| t.join().unwrap()).collect();
+    let roots: std::collections::BTreeSet<_> = fixtures.iter().map(|f| &f.0).collect();
+    assert_eq!(roots.len(), fixtures.len());
+    assert!(roots.iter().all(|path| path.is_dir()));
+}
+
+#[test]
+fn fs_stats_require_all_seven_words_and_preserve_padding() {
+    let (_f, mut ios, mut m) = machine();
+    let fd = ios.open("/dev/fs", 0);
+    assert!(m.fill_ram(0x3000, 0xab, 32));
+    let stats = |len| [2, 0, 0, 0x3000, len];
+    assert_eq!(call(&mut ios, &mut m, CMD_IOCTL, fd, &stats(27)), FS_EINVAL);
+    assert_eq!(m.ram(0x3000, 32).unwrap(), &[0xab; 32]);
+    assert_eq!(call(&mut ios, &mut m, CMD_IOCTL, fd, &stats(32)), 0);
+    assert_eq!(m.read_u32(0x3000), Ok(nand::CLUSTER_SIZE));
+    assert_eq!(m.read_u32(0x301c), Ok(0xabab_abab));
+}
+
+#[test]
+fn fs_short_attribute_records_cannot_create_files_or_directories() {
+    let (_f, mut ios, mut m) = machine();
+    let fd = ios.open("/dev/fs", 0);
+    m.ram_mut(0x3006, 10)
+        .unwrap()
+        .copy_from_slice(b"/tmp/test\0");
+    for op in [3, 9] {
+        assert_eq!(
+            call(
+                &mut ios,
+                &mut m,
+                CMD_IOCTL,
+                fd,
+                &[op, 0x3000, FS_ATTR_SIZE as u32 - 1, 0, 0]
+            ),
+            FS_EINVAL
+        );
+        assert!(!ios.nand.join("tmp/test").exists());
+    }
+}
+
+#[test]
+fn fs_rejects_short_mutation_records_before_changing_nand() {
+    let (_f, mut ios, mut m) = machine();
+    let fd = ios.open("/dev/fs", 0);
+    let file = ios.nand.join("tmp/save");
+    std::fs::write(&file, b"keep").unwrap();
+    m.ram_mut(0x3000, 10)
+        .unwrap()
+        .copy_from_slice(b"/tmp/save\0");
+    for (op, len) in [(7, 63), (8, 127)] {
+        assert_eq!(
+            call(&mut ios, &mut m, CMD_IOCTL, fd, &[op, 0x3000, len, 0, 0]),
+            FS_EINVAL
+        );
+        assert_eq!(std::fs::read(&file).unwrap(), b"keep");
+    }
+}
+
+#[test]
+fn fs_open_file_blocks_delete_until_close() {
+    let (_f, mut ios, mut m) = machine();
+    let fd = ios.open("/dev/fs", 0);
+    let file = ios.nand.join("tmp/save");
+    std::fs::write(&file, b"keep").unwrap();
+    let reader = ios.open("/tmp/save", 1);
+    m.ram_mut(0x3000, 10)
+        .unwrap()
+        .copy_from_slice(b"/tmp/save\0");
+    let delete = [7, 0x3000, 64, 0, 0];
+    assert_eq!(call(&mut ios, &mut m, CMD_IOCTL, fd, &delete), FS_EFDOPEN);
+    assert_eq!(call(&mut ios, &mut m, CMD_CLOSE, reader, &[]), 0);
+    assert_eq!(call(&mut ios, &mut m, CMD_IOCTL, fd, &delete), 0);
+    assert!(!file.exists());
+}
+
+#[test]
+fn fs_directory_and_usage_reject_wrong_vector_counts() {
+    let (_f, mut ios, mut m) = machine();
+    let fd = ios.open("/dev/fs", 0);
+    for args in [
+        [4, 1, 2, 0x3000],
+        [4, 2, 1, 0x3000],
+        [12, 1, 1, 0x3000],
+        [12, u32::MAX, 2, 0x3000],
+    ] {
+        assert_eq!(call(&mut ios, &mut m, CMD_IOCTLV, fd, &args), FS_EINVAL);
+    }
+}
+
+#[test]
+fn es_title_id_requires_eight_output_bytes() {
+    let (_f, mut ios, mut m) = machine();
+    let fd = ios.open("/dev/es", 0);
+    m.write_u32(0x2000, 0x3000).unwrap();
+    assert!(m.fill_ram(0x3000, 0xaa, 9));
+    for (size, status) in [(7, ES_EINVAL), (8, 0)] {
+        m.write_u32(0x2004, size).unwrap();
+        assert_eq!(
+            call(&mut ios, &mut m, CMD_IOCTLV, fd, &[0x20, 0, 1, 0x2000]),
+            status
+        );
+        assert_eq!(
+            m.read_u64(0x3000),
+            Ok(if size == 8 {
+                ios.title_id
+            } else {
+                0xaaaa_aaaa_aaaa_aaaa
+            })
+        );
+        assert_eq!(m.read_u8(0x3008), Ok(0xaa));
+    }
+}
+
+#[test]
+fn es_title_directory_includes_terminator_and_both_hex_words() {
+    let (_f, mut ios, mut m) = machine();
+    let fd = ios.open("/dev/es", 0);
+    let expected = b"/title/00010000/00abcdef/data\0";
+    m.write_u64(0x3000, 0x0001_0000_00ab_cdef).unwrap();
+    m.write_u64(0x2000, 0x0000_3000_0000_0008).unwrap();
+    m.write_u32(0x2008, 0x4000).unwrap();
+    let args = [0x1d, 1, 1, 0x2000];
+    m.write_u32(0x200c, expected.len() as u32 - 1).unwrap();
+    assert_eq!(call(&mut ios, &mut m, CMD_IOCTLV, fd, &args), ES_EINVAL);
+    m.write_u32(0x200c, expected.len() as u32).unwrap();
+    assert_eq!(call(&mut ios, &mut m, CMD_IOCTLV, fd, &args), 0);
+    assert_eq!(m.ram(0x4000, expected.len()).unwrap(), expected);
+}
+
+#[test]
+fn di_inquiry_rejects_wrong_command_size_before_writing() {
+    let (_f, mut ios, mut m) = machine();
+    let fd = ios.open("/dev/di", 0);
+    assert!(m.fill_ram(0x3000, 0xaa, 32));
+    for n in [0, 31, 33, u32::MAX] {
+        assert_eq!(
+            call(
+                &mut ios,
+                &mut m,
+                CMD_IOCTL,
+                fd,
+                &[0x12, 0x2000, n, 0x3000, 32]
+            ),
+            DI_SECURITY_ERROR
+        );
+    }
+    assert_eq!(m.ram(0x3000, 32).unwrap(), &[0xaa; 32]);
+}
+
+#[test]
+fn di_inquiry_distinguishes_capacity_and_reply_overlap() {
+    let (_f, mut ios, mut m) = machine();
+    let fd = ios.open("/dev/di", 0);
+    for (ptr, len, expected) in [
+        (0x3000, 31, DI_READ_TIMED_OUT),
+        (0x8000_1000, 32, DI_BAD_ARGUMENT),
+        (0x3000, 32, DI_OK),
+    ] {
+        assert_eq!(
+            call(
+                &mut ios,
+                &mut m,
+                CMD_IOCTL,
+                fd,
+                &[0x12, 0x2000, 32, ptr, len]
+            ),
+            expected
+        );
+    }
+    assert_eq!(m.read_u32(0x3000), Ok(2));
+}
+
+#[test]
+fn usb_inbound_transfer_cannot_overwrite_its_own_reply() {
+    let (_f, mut ios, mut m) = machine();
+    let fd = ios.open("/dev/usb/oh1/57e/305", 0);
+    m.write_u64(0x2000, 0x0000_3000_0000_0001).unwrap();
+    m.write_u64(0x2008, 0x0000_3002_0000_0002).unwrap();
+    m.write_u64(0x2010, 0x8000_1004_0000_0004).unwrap();
+    m.write_u8(0x3000, 0x81).unwrap();
+    m.write_u16(0x3002, 4).unwrap();
+    for kind in [1, 2] {
+        assert_eq!(
+            call(&mut ios, &mut m, CMD_IOCTLV, fd, &[kind, 2, 1, 0x2000]),
+            IPC_EINVAL
+        );
+    }
+    assert!(ios.held.is_empty());
+}
+
+#[test]
+fn kd_open_via_guest_request_leaves_first_device_slot_available() {
+    let (_f, mut ios, mut m) = machine();
+    for path in ["/dev/net/kd", "/dev/net/kd/time", "/dev/net/kd/request"] {
+        let buf = m.ram_mut(0x2000, path.len() + 1).unwrap();
+        buf[..path.len()].copy_from_slice(path.as_bytes());
+        buf[path.len()] = 0;
+        assert_eq!(
+            call(&mut ios, &mut m, CMD_OPEN, 0, &[0x2000, 3]),
+            IPC_ENOENT
+        );
+    }
+    assert_eq!(ios.open("/dev/di", 0), 0);
+}
+
+#[test]
 fn address_ceiling_does_not_wrap_ipc_arguments() {
     let (_f, mut ios, mut m) = machine();
     assert!(m.fill_ram(0, 0xa5, 32));

@@ -58,7 +58,9 @@ pub struct Replay {
 
 /// Takes `n` bytes off the front.
 fn take<'a>(data: &mut &'a [u8], n: usize) -> Result<&'a [u8], Error> {
-    let (head, tail) = data.split_at_checked(n).ok_or_else(|| Error("replay is cut short".into()))?;
+    let (head, tail) = data
+        .split_at_checked(n)
+        .ok_or_else(|| Error("replay is cut short".into()))?;
     *data = tail;
     Ok(head)
 }
@@ -88,7 +90,12 @@ impl Replay {
             if flags == END {
                 break;
             }
-            let mut r = Record { flags, to_a0: word(&mut data)?, to_6c: word(&mut data)?, ..Default::default() };
+            let mut r = Record {
+                flags,
+                to_a0: word(&mut data)?,
+                to_6c: word(&mut data)?,
+                ..Default::default()
+            };
             if flags & 0x1000_0000 != 0 {
                 r.to_70 = Some(word(&mut data)?);
             }
@@ -112,7 +119,11 @@ impl Replay {
             }
             records.push(r);
         }
-        Ok(Self { header, records, rest: data.to_vec() })
+        Ok(Self {
+            header,
+            records,
+            rest: data.to_vec(),
+        })
     }
 }
 
@@ -124,11 +135,29 @@ mod tests {
         let mut data: Vec<u8> = (0..HEADER_SIZE as u8).collect();
         let words = [
             // Every optional value, then none.
-            0x1fc0_0001, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 0x0014_0000, 15,
-            0x20, 1, 2,
+            0x1fc0_0001,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            0x0014_0000,
+            15,
+            0x20,
+            1,
+            2,
             END,
         ];
-        words.iter().for_each(|w: &u32| data.extend(w.to_be_bytes()));
+        words
+            .iter()
+            .for_each(|w: &u32| data.extend(w.to_be_bytes()));
         data
     }
 
@@ -139,11 +168,27 @@ mod tests {
         assert_eq!(replay.header.unk_4[6], 0x1c1d_1e1f);
         assert_eq!(replay.header.unk_24[2], 0x3435_3637_3839_3a3b);
         assert_eq!(replay.header.unk_3c, 0x3c3d_3e3f);
-        let [all, none] = replay.records[..] else { panic!() };
+        let [all, none] = replay.records[..] else {
+            panic!()
+        };
         assert_eq!((all.to_a0, all.to_6c, all.to_70), (2, 3, Some(4)));
-        assert_eq!((all.to_78, all.to_84, all.to_8c), (Some([5, 6, 7]), Some([8, 9]), Some([10, 11])));
-        assert_eq!((all.to_94, all.to_9c, all.to_a4), (Some([12, 13]), Some(0x14), Some(15)));
-        assert_eq!(none, Record { flags: 0x20, to_a0: 1, to_6c: 2, ..Default::default() });
+        assert_eq!(
+            (all.to_78, all.to_84, all.to_8c),
+            (Some([5, 6, 7]), Some([8, 9]), Some([10, 11]))
+        );
+        assert_eq!(
+            (all.to_94, all.to_9c, all.to_a4),
+            (Some([12, 13]), Some(0x14), Some(15))
+        );
+        assert_eq!(
+            none,
+            Record {
+                flags: 0x20,
+                to_a0: 1,
+                to_6c: 2,
+                ..Default::default()
+            }
+        );
         assert!(replay.rest.is_empty());
     }
 

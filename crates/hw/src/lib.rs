@@ -72,7 +72,12 @@ struct Ipc {
 
 impl Ipc {
     fn ctrl(&self) -> u32 {
-        (self.iy2 as u32) << 5 | (self.iy1 as u32) << 4 | (self.x2 as u32) << 3 | (self.y1 as u32) << 2 | (self.y2 as u32) << 1 | self.x1 as u32
+        (self.iy2 as u32) << 5
+            | (self.iy1 as u32) << 4
+            | (self.x2 as u32) << 3
+            | (self.y1 as u32) << 2
+            | (self.y2 as u32) << 1
+            | self.x1 as u32
     }
 }
 
@@ -163,7 +168,11 @@ pub struct Hw {
 enum Burst {
     /// 32 bytes written to the CPU FIFO at a RAM address; `linked`: the GP
     /// reads them too.
-    Fifo { addr: u32, data: [u8; 32], linked: bool },
+    Fifo {
+        addr: u32,
+        data: [u8; 32],
+        linked: bool,
+    },
     /// A CPU write to one EFB pixel (colour, or depth when `z`).
     Poke { x: u32, y: u32, value: u32, z: bool },
 }
@@ -257,7 +266,14 @@ impl Hw {
                 e.1.count += 1;
                 e.1.last = value;
             }
-            None => self.unknown.push((key, Unknown { first: self.now, count: 1, last: value })),
+            None => self.unknown.push((
+                key,
+                Unknown {
+                    first: self.now,
+                    count: 1,
+                    last: value,
+                },
+            )),
         }
     }
 
@@ -572,7 +588,10 @@ impl Hw {
     /// Gather-pipe bursts reach it only when `advance` runs, so a check made
     /// right after a call must not compare it.
     pub fn cpu_fifo(&self) -> (u32, u32) {
-        let (base, end) = (self.pi_regs[0x0C / 4] & 0x1FFF_FFE0, self.pi_regs[0x10 / 4] & 0x1FFF_FFE0);
+        let (base, end) = (
+            self.pi_regs[0x0C / 4] & 0x1FFF_FFE0,
+            self.pi_regs[0x10 / 4] & 0x1FFF_FFE0,
+        );
         (base | 0x8000_0000, end.max(base) | 0x8000_0000)
     }
 
@@ -585,14 +604,25 @@ impl Hw {
         while self.gather.len() >= 32 {
             let burst: [u8; 32] = self.gather[..32].try_into().unwrap();
             self.gather.drain(..32);
-            let (base, end) = (self.pi_regs[0x0C / 4] & 0x1FFF_FFE0, self.pi_regs[0x10 / 4] & 0x1FFF_FFE0);
+            let (base, end) = (
+                self.pi_regs[0x0C / 4] & 0x1FFF_FFE0,
+                self.pi_regs[0x10 / 4] & 0x1FFF_FFE0,
+            );
             let wp = self.pi_regs[0x14 / 4] & 0x1FFF_FFE0;
             // CP control bit 4: the GP reads what the CPU writes (not when
             // the CPU is recording a display list).
             let linked = self.cp[1] & 0x10 != 0;
-            self.bursts.push(Burst::Fifo { addr: wp, data: burst, linked });
+            self.bursts.push(Burst::Fifo {
+                addr: wp,
+                data: burst,
+                linked,
+            });
             let next = wp + 32;
-            self.pi_regs[0x14 / 4] = if next >= end && base < end { base } else { next };
+            self.pi_regs[0x14 / 4] = if next >= end && base < end {
+                base
+            } else {
+                next
+            };
         }
     }
 
@@ -606,7 +636,11 @@ impl Hw {
         let mut events = Vec::new();
         for b in &bursts {
             match *b {
-                Burst::Fifo { addr, ref data, linked } => {
+                Burst::Fifo {
+                    addr,
+                    ref data,
+                    linked,
+                } => {
                     let start = self.publish_fifo_burst(mem, addr, linked, data);
                     // Fed in pieces at the draw-drop switches inside it.
                     let mut from = 0;
@@ -614,7 +648,10 @@ impl Hw {
                         let cut = at.saturating_sub(start) as usize;
                         if linked && cut > from {
                             self.feed_gx_fifo(
-                                &data[from..cut], mem, &mut events, start + from as u64,
+                                &data[from..cut],
+                                mem,
+                                &mut events,
+                                start + from as u64,
                             );
                         }
                         from = from.max(cut);
@@ -1062,7 +1099,9 @@ impl Hw {
     fn efb_peek(&mut self, a: u32) -> u32 {
         self.efb_peeks += 1;
         let (x, y) = (((a >> 2) & 0x3FF) as usize, ((a >> 12) & 0x3FF) as usize);
-        let Some((color, depth)) = &self.efb else { return 0 };
+        let Some((color, depth)) = &self.efb else {
+            return 0;
+        };
         let i = y.min(527) * 640 + x.min(639);
         if a & (1 << 22) != 0 {
             depth[i]
@@ -1109,9 +1148,13 @@ impl guest_mem::Mmio for HwPort {
             None
         } else if is16 {
             match size {
-                4 => hw.read16(a).map(|h| (u32::from(h) << 16) | u32::from(hw.read16(a + 2).unwrap_or(0))),
+                4 => hw
+                    .read16(a)
+                    .map(|h| (u32::from(h) << 16) | u32::from(hw.read16(a + 2).unwrap_or(0))),
                 2 => hw.read16(a).map(u32::from),
-                _ => hw.read16(a & !1).map(|h| u32::from(if a & 1 == 0 { h >> 8 } else { h & 0xFF })),
+                _ => hw
+                    .read16(a & !1)
+                    .map(|h| u32::from(if a & 1 == 0 { h >> 8 } else { h & 0xFF })),
             }
         } else {
             hw.read32(a & !3).map(|w| match size {
@@ -1142,7 +1185,12 @@ impl guest_mem::Mmio for HwPort {
         }
         if a >> 24 == 0x08 {
             let (x, y) = ((a >> 2) & 0x3FF, (a >> 12) & 0x3FF);
-            hw.bursts.push(Burst::Poke { x, y, value, z: a & (1 << 22) != 0 });
+            hw.bursts.push(Burst::Poke {
+                x,
+                y,
+                value,
+                z: a & (1 << 22) != 0,
+            });
             return;
         }
         let is16 = matches!(a >> 12, 0x0C000 | 0x0C001 | 0x0C002 | 0x0C004 | 0x0C005);
@@ -1155,7 +1203,11 @@ impl guest_mem::Mmio for HwPort {
                 2 => hw.write16(a, value as u16),
                 _ => {
                     let old = hw.read16(a & !1).unwrap_or(0);
-                    let v = if a & 1 == 0 { (old & 0xFF) | (value as u16) << 8 } else { (old & 0xFF00) | (value as u16 & 0xFF) };
+                    let v = if a & 1 == 0 {
+                        (old & 0xFF) | (value as u16) << 8
+                    } else {
+                        (old & 0xFF00) | (value as u16 & 0xFF)
+                    };
                     hw.write16(a & !1, v)
                 }
             }
@@ -1163,7 +1215,11 @@ impl guest_mem::Mmio for HwPort {
             hw.write32(a, value)
         } else {
             let old = hw.read32(a & !3).unwrap_or(0);
-            let shift = if size == 2 { 16 - 8 * (a & 2) } else { 24 - 8 * (a & 3) };
+            let shift = if size == 2 {
+                16 - 8 * (a & 2)
+            } else {
+                24 - 8 * (a & 3)
+            };
             let mask = if size == 2 { 0xFFFF } else { 0xFF } << shift;
             hw.write32(a & !3, (old & !mask) | ((value << shift) & mask))
         };
@@ -1183,7 +1239,12 @@ impl Snapshot for Ipc {
 
 impl Default for Burst {
     fn default() -> Self {
-        Burst::Poke { x: 0, y: 0, value: 0, z: false }
+        Burst::Poke {
+            x: 0,
+            y: 0,
+            value: 0,
+            z: false,
+        }
     }
 }
 
@@ -1192,7 +1253,15 @@ impl Snapshot for Burst {
         let mut fifo = matches!(self, Burst::Fifo { .. });
         fifo.snap(s);
         if s.loading() {
-            *self = if fifo { Burst::Fifo { addr: 0, data: [0; 32], linked: false } } else { Burst::default() };
+            *self = if fifo {
+                Burst::Fifo {
+                    addr: 0,
+                    data: [0; 32],
+                    linked: false,
+                }
+            } else {
+                Burst::default()
+            };
         }
         match self {
             Burst::Fifo { addr, data, linked } => guest_mem::snap!(s; *addr, *data, *linked),
@@ -1211,7 +1280,11 @@ impl Snapshot for Hw {
         if s.loading() {
             // Stream positions start again from the loaded bursts, with
             // nothing dropped.
-            let queued = self.bursts.iter().filter(|b| matches!(b, Burst::Fifo { .. })).count() as u64;
+            let queued = self
+                .bursts
+                .iter()
+                .filter(|b| matches!(b, Burst::Fifo { .. }))
+                .count() as u64;
             (self.gather_out, self.gather_in) = (0, 32 * queued + self.gather.len() as u64);
             if let Some(trace) = self.gx_trace.as_mut() {
                 trace.reset(self.gather_in);

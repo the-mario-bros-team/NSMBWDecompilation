@@ -403,7 +403,8 @@ impl Dsp {
     }
 
     fn reg32(&self, off: u32) -> u32 {
-        (u32::from(self.regs[(off / 2) as usize]) << 16) | u32::from(self.regs[(off / 2 + 1) as usize])
+        (u32::from(self.regs[(off / 2) as usize]) << 16)
+            | u32::from(self.regs[(off / 2 + 1) as usize])
     }
 
     fn aram_dma_descriptor(&self) -> AramDma {
@@ -960,7 +961,8 @@ mod tests {
 
     fn mail(d: &mut Dsp) -> Option<u32> {
         let hi = d.read16(0x04);
-        (hi & 0x8000 != 0).then(|| (u32::from(hi & 0x7FFF) << 16 | u32::from(d.read16(0x06))) | 0x8000_0000)
+        (hi & 0x8000 != 0)
+            .then(|| (u32::from(hi & 0x7FFF) << 16 | u32::from(d.read16(0x06))) | 0x8000_0000)
     }
 
     fn send(d: &mut Dsp, m: u32) {
@@ -1067,7 +1069,13 @@ mod tests {
         d.write16(0x0A, 0);
         assert_eq!(mail(&mut d), Some(MAIL_ROM_READY));
         // Five command/value pairs boot a task, which then reports in with DSPINT.
-        for (c, v) in [(0x80F3_A001, 0x10), (0x80F3_C002, 0), (0x80F3_A002, 0x2000), (0x80F3_B002, 0), (0x80F3_D001, 0x10)] {
+        for (c, v) in [
+            (0x80F3_A001, 0x10),
+            (0x80F3_C002, 0),
+            (0x80F3_A002, 0x2000),
+            (0x80F3_B002, 0),
+            (0x80F3_D001, 0x10),
+        ] {
             send(&mut d, c);
             send(&mut d, v);
         }
@@ -1643,7 +1651,9 @@ mod tests {
         let source = 0x9000_0040;
         let destination = 0x9000_0060;
         let bytes: Vec<u8> = (0..64).map(|n| n as u8).collect();
-        mem.ram_mut(source, bytes.len()).unwrap().copy_from_slice(&bytes);
+        mem.ram_mut(source, bytes.len())
+            .unwrap()
+            .copy_from_slice(&bytes);
 
         // The ARAM address resolves into the same MEM2 backing as MRAM here;
         // the ranges overlap by 32 bytes.
