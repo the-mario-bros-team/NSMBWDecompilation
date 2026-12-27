@@ -9696,14 +9696,17 @@ pub unsafe fn tag_processor_set_scissor_cursor_x(param_1: u32, param_2: usize) {
     while mode != 0xF {
         let holder = platform::read_u32(record.as_ptr() as usize + 0x48) as usize;
         let vtable = platform::read_u32(holder) as usize;
-        // observed: r3 = holder (`lwz r3,0x50(r1)`) at the `bctrl`.
-        let raw = platform::call1(platform::read_u32(vtable + crate::game::vslot::NW4R_UT_FONT_GET_CELL_ENTRY_HIGH_BYTE) as usize, holder as u32);
+        // observed: r3 = holder (`lwz r3,0x50(r1)`) and r4 = the current
+        // character (the `lhz`/`lhzx` the loop tests) at the `bctrl`.
+        let raw = platform::call2(platform::read_u32(vtable + crate::game::vslot::NW4R_UT_FONT_GET_CELL_ENTRY_HIGH_BYTE) as usize, holder as u32, mode);
         let bits = raw ^ 0x8000_0000;
         offset += 2;
         // observed: the product is narrowed to `f32` before the addition.
         // observed: `0x43300000` above `bits` (`lfd`) minus the 2^52 + 2^31 double.
         let increment = (speed * (((f64::from_bits(0x4330_0000_0000_0000 | bits as u64) - bias) as f32) as f64)) as f32;
         value = (value as f64 + increment as f64) as f32;
+        // observed: `lwz r3,0x4(r31)` re-reads the cursor each pass.
+        let table = param_2_view.cursor() as usize;
         mode = RecTagProcessorSetScissorCursorX::at(table).unk_0_by_1(offset) as u32;
     }
 
@@ -34025,7 +34028,8 @@ pub unsafe fn destroy_path_actor_800f74a0(this: usize, deleting: i32) -> usize {
     wm_path_actor.set_vtable(0x8031_BF68);
     if child != 0 {
         let vtable = platform::read_u32(child as usize) as usize;
-        platform::call1(platform::read_u32(vtable + 0x08) as usize, child);
+        // Deleting destructor: `li r4,1` before the `bcctr`.
+        platform::call2(platform::read_u32(vtable + 0x08) as usize, child, 1);
     }
 
     platform::in_frame(0x800F_7020, || d_wm_en_path_destroy((this + 0x184) as u32, 0xFFFF_FFFF));

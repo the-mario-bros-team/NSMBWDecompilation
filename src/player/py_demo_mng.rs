@@ -1239,7 +1239,8 @@ pub unsafe fn da_py_demo_mng_stop_bgm_goal_demo(this: usize) {
         return;
     }
     DaPyDemoMng::at(this).set_unk_43(1);
-    crate::audio::ax::clear_scene_state_bit_8019bd20(platform::read_u32(W74_SOUND_8042A4A8), 1);
+    let sound = platform::read_u32(W74_SOUND_8042A4A8);
+    platform::in_frame(0x8019_BD20, || crate::audio::ax::clear_scene_state_bit_8019bd20(sound, 1));
 }
 
 // ---------------------------------------------------------------------------

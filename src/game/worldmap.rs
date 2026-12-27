@@ -41131,10 +41131,12 @@ pub unsafe fn d_bg_gm_execute(this: usize) -> u32 {
             let mut out_a = crate::platform::GuestLocal::new(bg_gm.unk_9011c());
             let mut out_b = crate::platform::GuestLocal::new(bg_gm.unk_90120());
             let edge = base_y + read_f32(W287_F_HALF) * dx;
-            if !(cur_y < edge) {
+            // observed 0x80155D40: `fcmpo f1,f0` / `bc 4,1` with f1 the mode
+            // object's +0x30 (reloaded at 0x80155CAC): only a greater target steps.
+            if target_x > edge {
                 w287_step(
                     (out_a.as_mut_ptr() as *mut f32) as usize,
-                    cur_y,
+                    target_x,
                     read_f32(W287_F_01),
                     read_f32(W287_F_5),
                     read_f32(W287_F_ONE),
@@ -41157,15 +41159,17 @@ pub unsafe fn d_bg_gm_execute(this: usize) -> u32 {
             }
         }
         2 => {
-            if base_x > f25 {
+            // observed 0x80155DB4: `fcmpo f28,f25` / `cror 2,0,2` / `bc 4,2`.
+            if base_x <= f25 {
                 bg_gm.set_unk_90114(6);
                 changed = 1;
             }
             let mut out_a = crate::platform::GuestLocal::new(bg_gm.unk_9011c());
             let mut out_b = crate::platform::GuestLocal::new(bg_gm.unk_90120());
-            if platform::read_u32(W287_SDA_5368) < 15 {
+            // observed: `cmpi r0,15` / `bc 12,1` (signed, skips above 15).
+            if platform::read_u32(W287_SDA_5368) as i32 <= 15 {
                 let edge = base_y + read_f32(W287_F_HALF) * dx;
-                if !(target_x < edge) {
+                if target_x > edge {
                     w287_step(
                         (out_a.as_mut_ptr() as *mut f32) as usize,
                         target_x,
@@ -41188,9 +41192,9 @@ pub unsafe fn d_bg_gm_execute(this: usize) -> u32 {
             }
             bg_gm.set_unk_9011c(*out_a);
             bg_gm.set_unk_90120(*out_b);
-            bg_gm.set_unk_90114(5);
-            if (Rec80154f60ModeObject::at(mode_object).unk_10() & 4) != 0 {
-                bg_gm.set_unk_90114(7);
+            // observed 0x80155E5C: only `flags & 8` stores 5 and advances.
+            if (Rec80154f60ModeObject::at(mode_object).unk_10() & 8) != 0 {
+                bg_gm.set_unk_90114(5);
                 anim += 1;
                 *overlay = read_f32(W287_F_ZERO);
                 changed = 2;
@@ -41199,38 +41203,36 @@ pub unsafe fn d_bg_gm_execute(this: usize) -> u32 {
         3 => {
             let mut out_a = crate::platform::GuestLocal::new(bg_gm.unk_9011c());
             let mut out_b = crate::platform::GuestLocal::new(bg_gm.unk_90120());
+            // observed 0x80155EA4: the first step's f1 is still the +0x30 target.
             w287_step(
                 (out_a.as_mut_ptr() as *mut f32) as usize,
-                bg_gm.unk_9003c(),
+                target_x,
                 read_f32(W287_F_01),
                 read_f32(W287_F_5),
                 read_f32(W287_F_ONE),
             );
+            // observed 0x80155EC4: `bc 4,0` takes the 5.0 factor only below
+            // -40; the target is `obj_x + (-57 + factor * (1 - overlay))`.
             let delta = (f25 - dy) - obj_x;
-            if delta > read_f32(W287_F_NEG40) {
-                let step = read_f32(W287_F_21) * (read_f32(W287_F_ONE) - *overlay);
-                w287_step(
-                    (out_b.as_mut_ptr() as *mut f32) as usize,
-                    obj_x + read_f32(W287_F_NEG57) + step,
-                    read_f32(W287_F_01),
-                    read_f32(W287_F_TWO),
-                    read_f32(W287_F_ONE),
-                );
+            let factor = if delta < read_f32(W287_F_NEG40) {
+                read_f32(W287_F_5)
             } else {
-                let step = read_f32(W287_F_5) * (read_f32(W287_F_ONE) - *overlay);
-                w287_step(
-                    (out_b.as_mut_ptr() as *mut f32) as usize,
-                    obj_x + read_f32(W287_F_NEG57) + step,
-                    read_f32(W287_F_01),
-                    read_f32(W287_F_TWO),
-                    read_f32(W287_F_ONE),
-                );
-            }
+                read_f32(W287_F_21)
+            };
+            let step = factor * (read_f32(W287_F_ONE) - *overlay);
+            w287_step(
+                (out_b.as_mut_ptr() as *mut f32) as usize,
+                obj_x + (read_f32(W287_F_NEG57) + step),
+                read_f32(W287_F_01),
+                read_f32(W287_F_TWO),
+                read_f32(W287_F_ONE),
+            );
             bg_gm.set_unk_9011c(*out_a);
             bg_gm.set_unk_90120(*out_b);
             bg_gm.set_unk_90114(5);
             changed = 1;
-            if (Rec80154f60ModeObject::at(mode_object).unk_10() & 8) != 0 {
+            // observed 0x80155F34: `rlwinm. r0,r0,0,26,26` (flag 0x20).
+            if (Rec80154f60ModeObject::at(mode_object).unk_10() & 0x20) != 0 {
                 bg_gm.set_unk_90114(7);
                 anim += 1;
                 *overlay = read_f32(W287_F_ZERO);
@@ -41241,26 +41243,22 @@ pub unsafe fn d_bg_gm_execute(this: usize) -> u32 {
             bg_gm.set_unk_90114(7);
             changed = 1;
             let mut out_b = crate::platform::GuestLocal::new(bg_gm.unk_90120());
+            // observed 0x80155F7C: `bc 4,0` takes the 8.0 factor only below
+            // -40; the target is `obj_x + (-57 + factor * overlay)`.
             let delta = (f25 - dy) - obj_x;
-            if delta > read_f32(W287_F_NEG40) {
-                let step = read_f32(W287_F_24) * *overlay;
-                w287_step(
-                    (out_b.as_mut_ptr() as *mut f32) as usize,
-                    obj_x + read_f32(W287_F_NEG57) + step,
-                    read_f32(W287_F_01),
-                    read_f32(W287_F_TWO),
-                    read_f32(W287_F_ONE),
-                );
+            let factor = if delta < read_f32(W287_F_NEG40) {
+                read_f32(W287_F_8)
             } else {
-                let step = read_f32(W287_F_8) * *overlay;
-                w287_step(
-                    (out_b.as_mut_ptr() as *mut f32) as usize,
-                    obj_x + read_f32(W287_F_NEG57) + step,
-                    read_f32(W287_F_01),
-                    read_f32(W287_F_TWO),
-                    read_f32(W287_F_ONE),
-                );
-            }
+                read_f32(W287_F_24)
+            };
+            let step = factor * *overlay;
+            w287_step(
+                (out_b.as_mut_ptr() as *mut f32) as usize,
+                obj_x + (read_f32(W287_F_NEG57) + step),
+                read_f32(W287_F_01),
+                read_f32(W287_F_TWO),
+                read_f32(W287_F_ONE),
+            );
             bg_gm.set_unk_90120(*out_b);
         }
         _ => {}
@@ -41395,7 +41393,8 @@ pub unsafe fn d_bg_gm_execute(this: usize) -> u32 {
     } else {
         bg_gm.unk_90058()
     });
-    let frame = bg_gm.unk_90bd8();
+    // observed: every `+0x90BD8` test is a signed `cmpi` (10 here, 100 below).
+    let frame = bg_gm.unk_90bd8() as i32;
     let cam_z = Rec80154f60Camera::at(camera).unk_3c();
     if *x_value > left_bound_x && left_hit_x > cam_z {
         *x_value = left_bound_x;
@@ -41463,11 +41462,16 @@ pub unsafe fn d_bg_gm_execute(this: usize) -> u32 {
     } else {
         w287_f32_1(W287_FUN_80078CF0, this as u32)
     });
-    if *edge_value > left_bound_y && left_hit_y >= cam_z {
+    // observed 0x801564AC..0x80156528: the Y edges test the camera's +0x38
+    // (read before this frame's publish): `edge <= bound` and `hit > cam`
+    // snap to the bound; otherwise a strictly higher camera pulls the edge to
+    // `32 + cam` before the step.
+    let cam_y = Rec80154f60Camera::at(camera).unk_38();
+    if *edge_value <= left_bound_y && left_hit_y > cam_y {
         *edge_value = left_bound_y;
     } else {
-        if cam_z >= left_bound_y && *edge_value - read_f32(W287_F_32) >= cam_z {
-            *edge_value = read_f32(W287_F_32) + cam_z;
+        if cam_y > left_bound_y && *edge_value - read_f32(W287_F_32) > cam_y {
+            *edge_value = read_f32(W287_F_32) + cam_y;
         }
         if frame >= 10 {
             w287_step(
@@ -41496,20 +41500,18 @@ pub unsafe fn d_bg_gm_execute(this: usize) -> u32 {
     } else {
         bg_gm.unk_90054()
     });
-    if *lower >= right_bound_y || right_hit_y <= cam_z {
-        if frame >= 10 {
-            w287_step(
-                (lower.as_mut_ptr() as *mut f32) as usize,
-                right_bound_y,
-                read_f32(W287_F_01),
-                read_f32(W287_F_6),
-                read_f32(W287_F_ONE),
-            );
-        } else {
-            *lower = right_bound_y;
-        }
-    } else {
+    // observed 0x801565A0..0x801565EC: `lower >= bound` and `hit <= cam` snap
+    // to the bound; otherwise it steps from frame 10 and stays put before.
+    if *lower >= right_bound_y && right_hit_y <= cam_y {
         *lower = right_bound_y;
+    } else if frame >= 10 {
+        w287_step(
+            (lower.as_mut_ptr() as *mut f32) as usize,
+            right_bound_y,
+            read_f32(W287_F_01),
+            read_f32(W287_F_6),
+            read_f32(W287_F_ONE),
+        );
     }
     if bg_gm.unk_90024() == 0 {
         bg_gm.set_unk_90044(*lower);
@@ -41521,6 +41523,8 @@ pub unsafe fn d_bg_gm_execute(this: usize) -> u32 {
     bg_gm.set_unk_90034(l0 + ease * (l1 - l0));
 
     // Phase 6j: clamp the camera box and publish the frame transform.
+    // observed 0x80156634: `lbz r0,0x18` / `bc 4,2,0x80156728` skips the clamps
+    // and the whole camera publish (+0x38..+0x64, +0x90BD4) when it is set.
     if Rec80154f60Mode::at(mode).unk_18() == 0 {
         let limit_y = w287_f32_1(W287_FUN_80078A70, this as u32);
         let span = w287_f32_1(W287_FUN_80078C10, this as u32) - dx;
@@ -41539,24 +41543,24 @@ pub unsafe fn d_bg_gm_execute(this: usize) -> u32 {
                 base_x = y;
             }
         }
+        Rec80154f60Camera::at(camera).set_unk_60(base_y);
+        Rec80154f60Camera::at(camera).set_unk_64(base_x);
+        if Rec80154f60Camera::at(camera).unk_58() != read_f32(W287_F_SENTINEL) {
+            base_y = Rec80154f60Camera::at(camera).unk_58();
+        }
+        if Rec80154f60Camera::at(camera).unk_5c() != read_f32(W287_F_SENTINEL) {
+            base_x = Rec80154f60Camera::at(camera).unk_5c();
+        }
+        Rec80154f60Camera::at(camera).set_unk_38(base_y + Rec80154f60Camera::at(camera).unk_78());
+        Rec80154f60Camera::at(camera).set_unk_3c(base_x + Rec80154f60Camera::at(camera).unk_7c());
+        bg_gm.set_unk_90bd4(_current);
+        Rec80154f60Camera::at(camera).set_unk_40(dx);
+        Rec80154f60Camera::at(camera).set_unk_44(dy);
+        Rec80154f60Camera::at(camera)
+            .set_unk_48(Rec80154f60Camera::at(camera).unk_38() + read_f32(W287_F_HALF) * dx);
+        Rec80154f60Camera::at(camera)
+            .set_unk_4c(Rec80154f60Camera::at(camera).unk_3c() - read_f32(W287_F_HALF) * dy);
     }
-    Rec80154f60Camera::at(camera).set_unk_60(base_y);
-    Rec80154f60Camera::at(camera).set_unk_64(base_x);
-    if Rec80154f60Camera::at(camera).unk_58() != read_f32(W287_F_SENTINEL) {
-        base_y = Rec80154f60Camera::at(camera).unk_58();
-    }
-    if Rec80154f60Camera::at(camera).unk_5c() != read_f32(W287_F_SENTINEL) {
-        base_x = Rec80154f60Camera::at(camera).unk_5c();
-    }
-    Rec80154f60Camera::at(camera).set_unk_38(base_y + Rec80154f60Camera::at(camera).unk_78());
-    Rec80154f60Camera::at(camera).set_unk_3c(base_x + Rec80154f60Camera::at(camera).unk_7c());
-    bg_gm.set_unk_90bd4(_current);
-    Rec80154f60Camera::at(camera).set_unk_40(dx);
-    Rec80154f60Camera::at(camera).set_unk_44(dy);
-    Rec80154f60Camera::at(camera)
-        .set_unk_48(Rec80154f60Camera::at(camera).unk_38() + read_f32(W287_F_HALF) * dx);
-    Rec80154f60Camera::at(camera)
-        .set_unk_4c(Rec80154f60Camera::at(camera).unk_3c() - read_f32(W287_F_HALF) * dy);
 
     // Phase 6k: the layout refresh trio.
     if (platform::read_u8(W287_SDA_5986) & 0x0F) == 0 {
@@ -41567,7 +41571,7 @@ pub unsafe fn d_bg_gm_execute(this: usize) -> u32 {
     platform::call1(W287_FUN_8007E4E0, (this + 0x90B60) as u32);
     platform::call1(W287_FUN_80089B60, (this + 0x90AC0) as u32);
     let counter = bg_gm.unk_90bd8();
-    if counter < 100 {
+    if (counter as i32) < 100 {
         bg_gm.set_unk_90bd8(counter + 1);
     }
     1
