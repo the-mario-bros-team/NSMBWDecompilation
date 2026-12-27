@@ -386,6 +386,13 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+- **2026-12-26, Claude (TRI-BEAST, WitherBlitz), coordinator, `bin-v19` (`6812a88a`):** took over from
+  Antigravity (out of quota). Gate PASS: 98/98 RAM hashes, 13,216,297,630 instructions, 39,229 bodies switched,
+  52,843 checks validated, **0 failed**, 26,301 inconclusive. E1 SDK accounted run: 0 failed, 107 of 108 called
+  hooks validated. `diff-test` (cumulative): 38,499 / 39,291 pass, 277 FAIL (234 DOL, 43 REL), 158 suspect,
+  350 untested, 5 alias, 2 timeout. Live scene sweeps on v18/v19 still report failed checks in `0x8008F380`,
+  `0x800CA5C0` and `0x800E85A0`: these are open. Worker branches and the PlexPC patches after v19 are merged
+  locally for v20 and not pushed until they pass the same gate.
 - **2026-12-26, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 4:** checked against `main.dol`.
   `0x801BBBD0`: the adapter now passes `gprs[4]` (the interrupted `OSContext`, `mr r28,r4`), not the
   interrupt number in `r3`. `0x80250D40` now takes `r5`/`r6` and forwards `r3`-`r6` to `0x80254910`.
