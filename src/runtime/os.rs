@@ -3201,13 +3201,13 @@ pub unsafe fn thread_exit(retval: u32) {
 /// # Confidence
 /// high.
 pub unsafe fn cancel_thread(thread: usize) {
-    let was_enabled = disable_interrupts();
-// unknown: `0x801aba90` cancels alarms bound to this thread.
+    let was_enabled = crate::platform::guest_fn!(0x801B_1140usize, fn() -> u32)();
+    // unknown: `0x801aba90` cancels alarms bound to this thread.
     call1(0x801a_ba90, thread as u32);
     let state = OSThread::at(thread).state();
     if state == STATE_READY {
         if OSThread::at(thread).suspend() < 1 {
-            run_queue_remove(thread);
+            call1(0x801B_4BF0, thread as u32);
         }
     } else if state == STATE_RUNNING {
         write_u32(sda(RESCHEDULE_FLAG), 1);
@@ -3223,7 +3223,7 @@ pub unsafe fn cancel_thread(thread: usize) {
                     if OSThread::at(owner).priority() == priority {
                         break;
                     }
-                    owner = change_thread_priority(owner, priority);
+                    owner = call2(0x801B_4CA0, owner as u32, priority as u32) as usize;
                     if owner == 0 {
                         break;
                     }
@@ -3231,10 +3231,10 @@ pub unsafe fn cancel_thread(thread: usize) {
             }
         }
     } else {
-        restore_interrupts(was_enabled);
+        call1(0x801B_1180, was_enabled);
         return;
     }
-// unknown: `0x801acf80` snapshots the canceling thread's registers.
+    // unknown: `0x801acf80` snapshots the canceling thread's registers.
     call1(0x801a_cf80, thread as u32);
     if OSThread::at(thread).attr() & 1 == 0 {
         OSThread::at(thread).set_state(STATE_MORIBUND);
@@ -3242,13 +3242,13 @@ pub unsafe fn cancel_thread(thread: usize) {
         active_list_remove(thread);
         OSThread::at(thread).set_state(STATE_DEAD);
     }
-// unknown: `0x801b3010` releases every mutex the thread still owns.
+    // unknown: `0x801b3010` releases every mutex the thread still owns.
     call1(0x801b_3010, thread as u32);
-    wake_all(thread + OSThread::OFFSET_JOIN_HEAD);
+    call1(0x801B_5D80, (thread + OSThread::OFFSET_JOIN_HEAD) as u32);
     if read_u32(sda(RESCHEDULE_FLAG)) != 0 {
-        dispatch_threads(0);
+        call1(0x801B_4EA0, 0);
     }
-    restore_interrupts(was_enabled);
+    call1(0x801B_1180, was_enabled);
 }
 
 /// Waits for a joinable thread to exit and collects its return value.
@@ -4305,14 +4305,14 @@ pub unsafe fn boot_info_flag(bit: u32) -> u32 {
 /// high - string addresses and cause bits are explicit; the HID2 write-back
 /// is observed at the tail.
 pub unsafe fn machine_check_handler(context: usize) {
-    let hid2 = get_hid2();
+    let hid2 = crate::platform::guest_fn!(0x801A_9C70usize, fn() -> u32)();
     call1(0x8015_f730, 0x8033_2820);
     let srr1 = OSContext::at(context).unk_19c();
     call3(0x8015_f730, 0x8033_2838, hid2, srr1);
-    if (hid2 & 0x00f0_0000) == 0 || (srr1 & 0x0020_0000) == 0 {
+    if (hid2 & 0x00f0_0000) == 0 || (OSContext::at(context).unk_19c() & 0x0020_0000) == 0 {
         call1(0x8015_f730, 0x8033_2858);
         call1(0x801a_d070, context as u32);
-        halt();
+        call0(0x801A_9BA0);
     }
     call1(0x8015_f730, 0x8033_2888);
     call1(0x8015_f730, 0x8033_28c4);
@@ -4328,7 +4328,7 @@ pub unsafe fn machine_check_handler(context: usize) {
     if (hid2 & 0x0010_0000) != 0 {
         call1(0x8015_f730, 0x8033_2988);
     }
-    set_hid2(hid2);
+    call1(0x801A_9C80, hid2);
 }
 
 /// Installs the FPU-unavailable exception handler.
@@ -9247,25 +9247,30 @@ pub unsafe fn os_state_event_handler(error: i32) -> u32 {
             let hook = read_u32(sda(STM_HOOK_A));
             write_u32(sda(STM_SHUTDOWN), 1);
             write_u32(sda(STM_HOOK_A), STM_DEFAULT_HOOK_A);
-            call0(hook as usize);
+            call1(hook as usize, was_enabled);
             crate::platform::call1(0x801B_1180, was_enabled);
             call0(0x801b_e450);
         }
         let was_enabled = disable_interrupts();
-        let result = call8(0x8022_5500, read_u32(sda(STM_EVENT_FD)), 0x1000, STM_EVENT_HOOK_BUFFER as u32,
-            0x20, STM_EVENT_BUFFER as u32, 0x20, STM_EVENT_CALLBACK, 0, ) as i32;
-        write_u32(sda(STM_EVENT_READY), if result == 0 {
-            1
-        } else {
-            0
-        });
+        let result = call8(
+            0x8022_5500,
+            read_u32(sda(STM_EVENT_FD)),
+            0x1000,
+            STM_EVENT_HOOK_BUFFER as u32,
+            0x20,
+            STM_EVENT_BUFFER as u32,
+            0x20,
+            STM_EVENT_CALLBACK,
+            0,
+        ) as i32;
+        write_u32(sda(STM_EVENT_READY), if result == 0 { 1 } else { 0 });
         crate::platform::call1(0x801B_1180, was_enabled);
     }
     if read_u32(STM_EVENT_BUFFER) == 0x800 {
         let was_enabled = disable_interrupts();
         let hook = read_u32(sda(STM_HOOK_B));
         write_u32(sda(STM_HOOK_B), STM_DEFAULT_HOOK_B);
-        call0(hook as usize);
+        call1(hook as usize, was_enabled);
         crate::platform::call1(0x801B_1180, was_enabled);
     }
     0
@@ -22707,15 +22712,20 @@ pub unsafe fn exi_probe(channel: u32) -> u32 {
             write_u32(counter, 0);
             result = 0;
         } else {
-            let ticks = get_time();
-            let first = wave98_call4_u64(0x802d_cec4, (ticks >> 32) as u32, ticks as u32, 0, read_u32(W98_BUS_CLOCK) / 4000,
-                );
+            let ticks = call_u64(0x801B_5F80);
+            let first = wave98_call4_u64(
+                0x802d_cec4,
+                (ticks >> 32) as u32,
+                ticks as u32,
+                0,
+                read_u32(W98_BUS_CLOCK) / 4000,
+            );
             let second = wave98_call4_u64(0x802d_cec4, (first >> 32) as u32, first as u32, 0, 100);
             let elapsed = (second as u32).wrapping_add(1);
             if read_u32(counter) == 0 {
                 write_u32(counter, elapsed);
             }
-            if elapsed.wrapping_sub(read_u32(counter)) < 3 {
+            if (elapsed.wrapping_sub(read_u32(counter)) as i32) < 3 {
                 result = 0;
             }
         }
