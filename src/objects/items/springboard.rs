@@ -1035,10 +1035,10 @@ pub unsafe fn da_en_remocon_cannon_c_calc_tilt_pos(this: usize) {
 /// per-slot arrays must be live.
 ///
 /// # Confidence
-/// high - every constant, branch and call argument is literal. A negative height
-/// difference would index below the original's stack copy of the table; the port
-/// clamps such an index to entry 0.
+/// A negative height difference indexes below the guest frame's table copy.
+/// Without guest memory the first entry is used for negative indices.
 pub unsafe fn launch_jumpdai_slot_80a96dc0(this: usize, mode: u32, slot: i32) {
+    let slot = slot as i8 as i32;
     let player = if mode == 1 {
         call1(FN_8005F900, slot as u32) as usize
     } else {
@@ -1055,32 +1055,44 @@ pub unsafe fn launch_jumpdai_slot_80a96dc0(this: usize, mode: u32, slot: i32) {
 
     DBaseActor::at(player).set_forward_speed(read_f32(crate::platform::rel(W146_F32_80B2ECD4)));
 
-    let index = slot as usize;
+    // The slot is signed in both the halfword and word address calculations.
+    let halves = DaEnJumpdai::at((this as u32).wrapping_add((slot as u32) << 1) as usize);
+    let words = DaEnJumpdai::at((this as u32).wrapping_add((slot as u32) << 2) as usize);
     let mut armed = false;
 
     if call1(W146_FN_8005E6F0, (player + DaPlBase::OFFSET_UNK_EA4) as u32) != 0 {
-        if crate::game::layouts::DaEnJumpdai::at(this).arr_624(index) != 3 {
+        if halves.arr_624(0) != 3 {
             let speed = if DaEnJumpdai::at(this).collapse_timer() < 7 {
-                let difference =
-                    (DBaseActor::at(player).pos().y() - DaEnJumpdai::at(this).base_height()) as i32;
+                let difference = crate::rel_fill::fctiwz(
+                    DBaseActor::at(player).pos().y() - DaEnJumpdai::at(this).base_height(),
+                ) as i32;
                 if difference < 32 {
-                    // unknown: a negative difference indexes below the table copy
-                    // in the original frame; the port keeps the lowest entry.
-                    read_f32(crate::platform::rel(W146_F32_80B2ED50) + difference.max(0) as usize * 4)
+                    let table = crate::platform::rel(W146_F32_80B2ED50);
+                    #[cfg(feature = "guest-memory")]
+                    {
+                        let speeds: [f32; 32] = core::array::from_fn(|i| read_f32(table + i * 4));
+                        let copy = crate::platform::GuestLocal::at_frame(0x18, speeds);
+                        let offset = (difference as u32) << 2;
+                        read_f32((copy.as_ptr() as u32).wrapping_add(offset) as usize)
+                    }
+                    #[cfg(not(feature = "guest-memory"))]
+                    {
+                        read_f32(table + difference.max(0) as usize * 4)
+                    }
                 } else {
                     read_f32(crate::platform::rel(W146_F32_80B2EDD0))
                 }
             } else {
                 read_f32(crate::platform::rel(W146_F32_80B2EDD4))
             };
-            crate::game::layouts::DaEnJumpdai::at(this).set_arr_5b0(index, speed);
-            crate::game::layouts::DaEnJumpdai::at(this).set_arr_624_u16(index, 1);
+            words.set_arr_5b0(0, speed);
+            halves.set_arr_624_u16(0, 1);
             armed = true;
         }
     } else if DaEnJumpdai::at(this).collapse_timer() == 6 {
-        if crate::game::layouts::DaEnJumpdai::at(this).arr_624(index) == 0 {
-            crate::game::layouts::DaEnJumpdai::at(this).set_arr_5b0(index, read_f32(crate::platform::rel(W146_F32_80B2EDD0)));
-            crate::game::layouts::DaEnJumpdai::at(this).set_arr_624_u16(index, 2);
+        if halves.arr_624(0) == 0 {
+            words.set_arr_5b0(0, read_f32(crate::platform::rel(W146_F32_80B2EDD0)));
+            halves.set_arr_624_u16(0, 2);
         }
         // observed: the export sets the breadcrumb outside the phase test.
         armed = true;
@@ -1088,7 +1100,7 @@ pub unsafe fn launch_jumpdai_slot_80a96dc0(this: usize, mode: u32, slot: i32) {
 
     if DaEnJumpdai::at(this).collapse_timer() < 7 && armed {
         DBaseActor::at(player).set_forward_speed(read_f32(crate::platform::rel(W146_F32_80B2ECD4)));
-        let phase = crate::game::layouts::DaEnJumpdai::at(this).arr_624(index);
+        let phase = halves.arr_624(0);
         if phase == 2 {
             let mut point = crate::platform::GuestLocal::at_frame_unwritten(0x10, [0u32; 2]);
             call2(FN_8006A4B0, point.as_mut_ptr() as u32, (this + DBaseActor::OFFSET_POS) as u32);
@@ -1102,7 +1114,7 @@ pub unsafe fn launch_jumpdai_slot_80a96dc0(this: usize, mode: u32, slot: i32) {
             let vtable = platform::read_u32(player + DBase::OFFSET_VPTR) as usize;
             call6_f64x2(
                 platform::read_u32(vtable + 0x3FC) as usize,
-                crate::game::layouts::DaEnJumpdai::at(this).arr_5b0(index) as f64,
+                words.arr_5b0(0) as f64,
                 DaEnJumpdai::at(this).blend_rate() as f64,
                 player as u32,
                 1,
@@ -1122,20 +1134,20 @@ pub unsafe fn launch_jumpdai_slot_80a96dc0(this: usize, mode: u32, slot: i32) {
             let vtable = platform::read_u32(player + DBase::OFFSET_VPTR) as usize;
             call6_f64x2(
                 platform::read_u32(vtable + 0x3FC) as usize,
-                crate::game::layouts::DaEnJumpdai::at(this).arr_5b0(index) as f64,
+                words.arr_5b0(0) as f64,
                 DaEnJumpdai::at(this).blend_rate() as f64,
                 player as u32,
                 1,
                 1,
                 0,
             );
-            crate::game::layouts::DaEnJumpdai::at(this).set_arr_624_u16(index, 3);
+            halves.set_arr_624_u16(0, 3);
         }
     }
 
-    if crate::game::layouts::DaEnJumpdai::at(this).arr_624(index) == 0 {
-        DBaseActor::at(player).pos().set_x(crate::game::layouts::DaEnJumpdai::at(this).arr_5c0(index)
-                + (crate::game::layouts::DBaseActor::at(this as usize).pos().x() - crate::game::layouts::DaEnJumpdai::at(this).arr_5dc(index)));
+    if halves.arr_624(0) == 0 {
+        DBaseActor::at(player).pos().set_x(words.arr_5c0(0)
+                + (crate::game::layouts::DBaseActor::at(this as usize).pos().x() - words.arr_5dc(0)));
     }
     if DBaseActor::at(player).pos().y() < DaEnJumpdai::at(this).landing_y() {
         DBaseActor::at(player).pos().set_y(DaEnJumpdai::at(this).landing_y());
@@ -1144,10 +1156,10 @@ pub unsafe fn launch_jumpdai_slot_80a96dc0(this: usize, mode: u32, slot: i32) {
     call2(W146_FN_80056C70, player as u32, 0x86);
 
     if DaEnJumpdai::at(this).collapse_timer() == 1 {
-        crate::game::layouts::DaEnJumpdai::at(this).set_arr_624_u16(index, 0);
-        crate::game::layouts::DaEnJumpdai::at(this).set_arr_61c(index, 0);
-        crate::game::layouts::DaEnJumpdai::at(this).set_arr_608(index, 0);
-        crate::game::layouts::DaEnJumpdai::at(this).set_arr_5b0(index, read_f32(crate::platform::rel(W146_F32_80B2ECD4)));
+        halves.set_arr_624_u16(0, 0);
+        halves.set_arr_61c(0, 0);
+        halves.set_arr_608(0, 0);
+        words.set_arr_5b0(0, read_f32(crate::platform::rel(W146_F32_80B2ECD4)));
     }
 }
 

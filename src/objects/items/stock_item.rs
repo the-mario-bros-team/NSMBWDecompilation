@@ -1145,27 +1145,31 @@ pub unsafe fn execute_state_item_select_wait(this: usize) {
 /// medium - the pad masks, counter and dispatches are literal; `0x80643260`
 /// stays an address call because its export is truncated (`// partial:`).
 pub unsafe fn execute_state_succession_item_select_wait(this: usize) {
-    let pad_base = platform::read_u32(0x8042_9F50) as usize;
-    let index = platform::read_u32(0x8042_A464) as usize;
-    let flags = platform::read_u32(platform::read_u32(pad_base + index * 4 + 4) as usize + 0x14);
-    let mut cursor = crate::platform::GuestLocal::at_frame(8, [DStockItem::at(this).selected_column()]);
+    let pad_base = platform::read_u32(0x8042_9F50);
+    let flags = || {
+        let index = platform::read_u32(0x8042_A464);
+        let entry = pad_base.wrapping_add(index << 2).wrapping_add(4);
+        let pad = platform::read_u32(entry as usize);
+        platform::read_u32(pad.wrapping_add(0x14) as usize)
+    };
     if DStockItem::at(this).scroll_direction() == 1 {
-        if flags & 8 == 0 {
+        if flags() & 8 == 0 {
             vmethod1(this + DStockItem::OFFSET_INTERFACE, 0x18, crate::platform::rel(0x8082_79A8));
             DStockItem::at(this).set_succession_flag(0);
             return;
         }
-    } else if DStockItem::at(this).scroll_direction() == 2 && flags & 4 == 0 {
+    } else if DStockItem::at(this).scroll_direction() == 2 && flags() & 4 == 0 {
         vmethod1(this + DStockItem::OFFSET_INTERFACE, 0x18, crate::platform::rel(0x8082_79A8));
         DStockItem::at(this).set_succession_flag(0);
         return;
     }
     if DStockItem::at(this).repeat_counter() == 0 {
-        if flags & 8 != 0 {
+        let mut cursor = crate::platform::GuestLocal::at_frame(8, [DStockItem::at(this).selected_column()]);
+        if flags() & 8 != 0 {
             DStockItem::at(this).set_scroll_direction((1) as i32);
             abi_call2!(crate::platform::rel(0x8064_3260), this, cursor.as_mut_ptr());
         }
-        if flags & 4 != 0 {
+        if flags() & 4 != 0 {
             DStockItem::at(this).set_scroll_direction((2) as i32);
             abi_call2!(crate::platform::rel(0x8064_3260), this, cursor.as_mut_ptr());
         }
@@ -1176,7 +1180,7 @@ pub unsafe fn execute_state_succession_item_select_wait(this: usize) {
             vmethod1(this + DStockItem::OFFSET_INTERFACE, 0x18, crate::platform::rel(0x8082_7968));
         }
     } else {
-        DStockItem::at(this).set_repeat_counter(DStockItem::at(this).repeat_counter() - 1);
+        DStockItem::at(this).set_repeat_counter(DStockItem::at(this).repeat_counter().wrapping_sub(1));
     }
 }
 
