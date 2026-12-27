@@ -24704,7 +24704,7 @@ pub unsafe fn da_yoshi_execute_demo_goal_run(this: usize) {
                 0x5C,
                 read_f32(B240_CTL_80370DCC) as f64,
                 read_f32(R2_562C_TEN) as f64,
-                0.0,
+                read_f32(R2_5668_ZERO) as f64,
                 0,
             );
             sub.set_unk_3f4(1);
@@ -24712,7 +24712,7 @@ pub unsafe fn da_yoshi_execute_demo_goal_run(this: usize) {
             sub.set_unk_145c(70);
         }
         1 => {
-            if sub.unk_145c() < 20 {
+            if (sub.unk_145c() as i32) < 20 {
                 let facing = act.facing() as u32;
                 let angle = vcall60_1(this, 0x444, facing) as u16 as i16 as i32 as u32;
                 platform::call3(FUN_8015F340, (this + 0x102) as u32, angle, 1024);
@@ -24724,9 +24724,9 @@ pub unsafe fn da_yoshi_execute_demo_goal_run(this: usize) {
             let _ = vcall_f64_f64_f64_u32(
                 controller,
                 0x5C,
-                read_f32(B240_CTL_80370F7C) as f64,
-                read_f32(B240_CTL_80370F80) as f64,
-                0.0,
+                read_f32(0x8037_157C) as f64,
+                read_f32(0x8037_1580) as f64,
+                read_f32(R2_5668_ZERO) as f64,
                 164,
             );
             sub.set_unk_3f4(2);
@@ -40877,6 +40877,7 @@ pub unsafe fn d_bg_gm_execute(this: usize) -> u32 {
             } else {
                 // observed: one 32-bit unsigned -> double conversion through
                 // the 2^52 magic, then `16.0f * n`.
+                let code = platform::call1(W287_FUN_80078780, rider_kind);
                 let scaled = code as f32 * read_f32(W287_F_16);
                 bg_gm.set_unk_9001c(scaled);
             }
@@ -40884,30 +40885,29 @@ pub unsafe fn d_bg_gm_execute(this: usize) -> u32 {
             if bg_gm.unk_900fe() == 5 {
                 bg_gm.set_unk_90021(1);
                 let mut index = 0u32;
-                let count = platform::call1(W287_FUN_80078800, rider_kind);
-                while index < count {
-                    let record = platform::call2(W287_FUN_80078830, rider_kind, index) as usize;
-                    if record != 0 {
-                        let slot =
-                            (RecDBgGmExecuteRecord::at(record).unk_12() as u32).wrapping_sub(1);
-                        let query =
-                            crate::platform::guest_fn!(W287_FUN_802DD1EC, fn(u32, u32, u32) -> u64);
-                        let mask = query(0, 1, slot);
-                        // observed: `0x8042A078` (`r13 - 0x5608`) holds a pointer
-                        // to the two mask words tested against the u64 in r3:r4.
-                        let masks = platform::read_u32(W287_SDA_5608) as usize;
-                        if (((mask >> 32) as u32 & platform::read_u32(masks))
-                            | (mask as u32 & Rec80154f60Masks::at(masks).unk_4()))
-                            != 0
-                        {
-                            bg_gm.set_unk_90020(index as u8);
-                            bg_gm.set_unk_90101(RecDBgGmExecuteRecord::at(record).unk_c());
-                            bg_gm.set_unk_900fe(RecDBgGmExecuteRecord::at(record).unk_d());
-                            bg_gm.set_unk_900ff(RecDBgGmExecuteRecord::at(record).unk_e());
-                            bg_gm.set_unk_90100(RecDBgGmExecuteRecord::at(record).unk_f());
-                            break;
-                        }
+                while index < platform::call1(W287_FUN_80078800, rider_kind) {
+                    let record =
+                        platform::call2(W287_FUN_80078830, rider_kind, index & 0xff) as usize;
+
+                    let slot = (RecDBgGmExecuteRecord::at(record).unk_12() as u32).wrapping_sub(1);
+                    let query =
+                        crate::platform::guest_fn!(W287_FUN_802DD1EC, fn(u32, u32, u32) -> u64);
+                    let mask = query(0, 1, slot);
+                    // observed: `0x8042A078` (`r13 - 0x5608`) holds a pointer
+                    // to the two mask words tested against the u64 in r3:r4.
+                    let masks = platform::read_u32(W287_SDA_5608) as usize;
+                    if (((mask >> 32) as u32 & platform::read_u32(masks))
+                        | (mask as u32 & Rec80154f60Masks::at(masks).unk_4()))
+                        != 0
+                    {
+                        bg_gm.set_unk_90020(index as u8);
+                        bg_gm.set_unk_90101(RecDBgGmExecuteRecord::at(record).unk_c());
+                        bg_gm.set_unk_900fe(RecDBgGmExecuteRecord::at(record).unk_d());
+                        bg_gm.set_unk_900ff(RecDBgGmExecuteRecord::at(record).unk_e());
+                        bg_gm.set_unk_90100(RecDBgGmExecuteRecord::at(record).unk_f());
+                        break;
                     }
+
                     index += 1;
                 }
             }
@@ -40918,16 +40918,17 @@ pub unsafe fn d_bg_gm_execute(this: usize) -> u32 {
             platform::call2(W287_FUN_8008E500, record_base as u32, current as u32) as u8,
         );
 
+        platform::call1(W287_FUN_80078800, rider_kind);
         if bg_gm.unk_90021() != 0 {
             let wanted = bg_gm.unk_90020() as u32;
             let active = platform::call2(W287_FUN_80078830, rider_kind, wanted) as usize;
             if active != 0 {
                 let mut index = 0u32;
-                let count = platform::call1(W287_FUN_80078800, rider_kind);
                 let mut switch_to = u32::MAX;
-                while index < count {
+                while index < platform::call1(W287_FUN_80078800, rider_kind) {
                     if index != bg_gm.unk_90020() as u32 {
-                        let record = platform::call2(W287_FUN_80078830, rider_kind, index) as usize;
+                        let record =
+                            platform::call2(W287_FUN_80078830, rider_kind, index & 0xff) as usize;
                         if record != 0 {
                             let slot =
                                 (RecDBgGmExecuteRecord::at(record).unk_12() as u32).wrapping_sub(1);
