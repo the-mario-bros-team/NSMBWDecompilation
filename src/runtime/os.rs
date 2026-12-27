@@ -2763,7 +2763,8 @@ pub unsafe fn run_queue_remove(thread: usize) {
     if read_u32(queue) == 0 {
         let priority = OSThread::at(thread).priority() as u32;
         let mask = read_u32(sda(READY_MASK));
-        write_u32(sda(READY_MASK), mask & !(1u32 << (31 - priority)));
+        let shift = 31u32.wrapping_sub(priority) & 63;
+        write_u32(sda(READY_MASK), mask & !1u32.checked_shl(shift).unwrap_or(0));
     }
     OSThread::at(thread).set_queue(0);
 }

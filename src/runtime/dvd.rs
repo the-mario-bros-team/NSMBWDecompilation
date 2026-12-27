@@ -10878,9 +10878,10 @@ pub unsafe fn mem_remove_list_object(this: usize, record: usize) {
     }
     let next = StrideLink801d55e0::at(node as usize).unk_4() as usize;
     if next == 0 {
-        StrideList801d55c0::at(this).set_unk_4(prev as u32);
+        StrideList801d55c0::at(this).set_unk_4(platform::read_u32(node));
     } else {
-        platform::write_u32(next + stride, prev as u32);
+        let stride = StrideList801d55c0::at(this).unk_a() as usize;
+        platform::write_u32(next + stride, platform::read_u32(node));
     }
     platform::write_u32(node, 0);
     StrideLink801d55e0::at(node as usize).set_unk_4(0);
@@ -15616,7 +15617,11 @@ pub unsafe fn gx_set_copy_clear(color: u32, offset: u32) {
 /// literal.
 pub unsafe fn gx_set_chan_amb_color(selector: i32, source: usize) {
     let state = gx_state_base();
-    let incoming = platform::read_u32(source);
+    let incoming = match selector {
+        0 | 1 | 4 | 5 => platform::read_u32(source),
+        2 | 3 => platform::read_u8(source + 3) as u32,
+        _ => return,
+    };
     let (index, word) = match selector {
         0 => (
             0,
@@ -15873,13 +15878,14 @@ pub unsafe fn gx_invalidate_tex_all() {
 /// literal.
 pub unsafe fn gx_set_tex_coord_scale_manually(stage: u32, enabled: u32, width: u32, height: u32) {
     let state = gx_state_base();
-    let mask = 1u32 << stage;
+    let shift = stage & 63;
+    let mask = 1u32.checked_shl(shift).unwrap_or(0);
     let old = GXRenderState801c1b10::at(state as usize).unk_5e4();
-    GXRenderState801c1b10::at(state as usize).set_unk_5e4((old & !mask) | (enabled << stage));
+    GXRenderState801c1b10::at(state as usize).set_unk_5e4((old & !mask) | enabled.checked_shl(shift).unwrap_or(0));
     if enabled == 0 {
         return;
     }
-    let slot = state + stage as usize * 4;
+    let slot = (state as u32).wrapping_add(stage << 2) as usize;
     let width_word = (width.wrapping_sub(1) & 0xFFFF)
         | (GXRenderState801c1b10::at(slot as usize).unk_108() & 0xFFFF_0000);
     GXRenderState801c1b10::at(slot as usize).set_unk_108(width_word);
@@ -15917,12 +15923,12 @@ pub unsafe fn gx_set_tex_coord_scale_manually(stage: u32, enabled: u32, width: u
 /// high - the two masked stores and the guarded emit are literal.
 pub unsafe fn gx_set_tex_coord_bias(stage: u32, wrap_s: u32, wrap_t: u32) {
     let state = gx_state_base();
-    let slot = state + stage as usize * 4;
+    let slot = (state as u32).wrapping_add(stage << 2) as usize;
     let s_word = ((wrap_s & 1) << 16) | (GXRenderState801c1b10::at(slot as usize).unk_108() & 0xFFFE_FFFF);
     GXRenderState801c1b10::at(slot as usize).set_unk_108(s_word);
     let t_word = ((wrap_t & 1) << 16) | (GXRenderState801c1b10::at(slot as usize).unk_128() & 0xFFFE_FFFF);
     GXRenderState801c1b10::at(slot as usize).set_unk_128(t_word);
-    if GXRenderState801c1b10::at(state as usize).unk_5e4() & (1u32 << stage) == 0 {
+    if GXRenderState801c1b10::at(state as usize).unk_5e4() & 1u32.checked_shl(stage & 63).unwrap_or(0) == 0 {
         return;
     }
     // observed: both words go out, `+0x108` first, each after `0x61`.
@@ -23527,7 +23533,11 @@ pub unsafe fn gx_load_light_obj_imm(src: usize, count: u32) {
 /// high - the six arms, the masks and the dirty-bit set are literal.
 pub unsafe fn gx_set_chan_mat_color(select: u32, src: usize) {
     let state = gx_state_base();
-    let value = platform::read_u32(src);
+    let value = match select {
+        0 | 1 | 4 | 5 => platform::read_u32(src),
+        2 | 3 => platform::read_u8(src + 3) as u32,
+        _ => return,
+    };
     let (index, word) = match select {
         0 => (
             0usize,
@@ -24315,16 +24325,19 @@ pub unsafe fn gx_set_tev_order(index: u32, mode: u32, format: u32, source: u32) 
     let masked = format & 0xFFFF_FEFF;
     let filtered = if masked > 7 { 0 } else { masked };
     let mut current_mode = mode;
+    let bit = 1u32.checked_shl(index & 63).unwrap_or(0);
     if (mode as i32) < 8 {
         let enable = GXRenderState801c1b10::at(state as usize).unk_5e8();
-        GXRenderState801c1b10::at(state as usize).set_unk_5e8(enable | (1 << index));
+        GXRenderState801c1b10::at(state as usize).set_unk_5e8(enable | bit);
     } else {
         current_mode = 0;
         let enable = GXRenderState801c1b10::at(state as usize).unk_5e8();
-        GXRenderState801c1b10::at(state as usize).set_unk_5e8(enable & !(1 << index));
+        GXRenderState801c1b10::at(state as usize).set_unk_5e8(enable & !bit);
     }
-    // observed: the export folds the index to 4*(index & ~1) = 2*(index & 2).
-    let word_addr = state + GXRenderState801c1b10::OFFSET_UNK_150 + ((index & 2) * 2) as usize;
+    // Two stages share one word. The DOL rounds signed division toward zero.
+    let pair_offset = ((index as i32 / 2) as u32) << 2;
+    let word_addr = (state as u32).wrapping_add(pair_offset)
+        .wrapping_add(GXRenderState801c1b10::OFFSET_UNK_150 as u32) as usize;
     let old = platform::read_u32(word_addr);
     let gen = if source == 0xFF {
         7
@@ -24624,7 +24637,7 @@ pub unsafe fn rc_add_count(model: usize, symbol: u32) {
     let freq = platform::read_u32(model) as usize;
     let cum = RcModel801d7760::at(model).unk_4() as usize;
     let bits = RcModel801d7760::at(model).unk_c();
-    let count = 1u32.wrapping_shl(bits as u32);
+    let count = 1u32.checked_shl(bits as u32 & 63).unwrap_or(0);
     let index = symbol & 0xFFFF;
     bump_u32(freq + index as usize * 4);
     let mut total = RcModel801d7760::at(model).unk_8().wrapping_add(1);
@@ -31711,7 +31724,7 @@ pub unsafe fn gx_set_fog(
                 value *= two;
                 fsel -= 1;
             }
-            let divisor = 1u32.wrapping_shl((fsel + 1) as u32) as f32;
+            let divisor = 1u32.checked_shl((fsel + 1) as u32 & 63).unwrap_or(0) as f32;
             word_ee = a / divisor;
             // observed: `const * value` behind the double-to-int helper.
             let parameter = fp_to_u32((scale * value) as f64) & 0x00FF_FFFF;

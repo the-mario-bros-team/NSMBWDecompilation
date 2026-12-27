@@ -6087,7 +6087,7 @@ pub unsafe fn d_bc_set_bg_damage_flag(node: usize, index: u32, x: f64, y: f64) -
 
     if accepted {
         let previous = crate::game::layouts::RecDBcSetBgDamageFlagNode::at(node as usize).unk_e1() as i32 as u32;
-        let bits = (1u32.wrapping_shl(index) & 0xff) as u8;
+        let bits = (1u32.checked_shl(index & 63).unwrap_or(0) & 0xff) as u8;
         bc_view.set_unk_e0(bc_view.unk_e0() | bits);
         if previous < kind {
             bc_view.set_unk_e1(kind as u8);

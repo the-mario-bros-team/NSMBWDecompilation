@@ -5027,7 +5027,8 @@ pub unsafe fn da_pl_base_on_demo(player: usize) {
 
     let target = platform::call1(0x8005_F900, index as i32 as u32) as usize;
     if target != 0 && call_actor_slot1(target, 0xE0) == 0 {
-        let bit = 1u32 << ((index as u32) & 31);
+        let owner = crate::game::layouts::DActor::at(player).owner_player();
+        let bit = 1u32.checked_shl(owner as u32 & 63).unwrap_or(0);
         let mask_a = platform::read_u32(MASK_A_80429CD0);
         let mask_b = platform::read_u32(MASK_B_80429CD8);
         platform::write_u32(MASK_A_80429CD0, mask_a & !bit);
@@ -5071,7 +5072,8 @@ pub unsafe fn da_pl_base_off_demo(player: usize) {
 
     let target = platform::call1(0x8005_F900, index as i32 as u32) as usize;
     if target != 0 && call_actor_slot1(target, 0xE0) == 0 {
-        let bit = 1u32 << ((index as u32) & 31);
+        let owner = crate::game::layouts::DActor::at(player).owner_player();
+        let bit = 1u32.checked_shl(owner as u32 & 63).unwrap_or(0);
         let mask_a = platform::read_u32(MASK_A_80429CD0);
         let mask_b = platform::read_u32(MASK_B_80429CD8);
         platform::write_u32(MASK_A_80429CD0, mask_a | bit);
@@ -11482,7 +11484,8 @@ pub unsafe fn da_pl_base_is_mame_action(player: usize) -> u32 {
 /// overwrite the word is unusual enough that it is called out here.
 pub unsafe fn da_pl_base_set_status(player: usize, flag: u32) {
     let word = event_flag_word(player, flag);
-    FBase::at(word as usize).set_id(1u32 << (flag & 0x1F));
+    let shift = (flag as i32 % 32) as u32 & 63;
+    FBase::at(word as usize).set_id(1u32.checked_shl(shift).unwrap_or(0));
 }
 
 // ---------------------------------------------------------------------------

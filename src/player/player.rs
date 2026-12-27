@@ -12030,7 +12030,8 @@ pub unsafe fn d_ac_py_finalize_state_balloon(this: usize) {
     platform::call2(FUN_80147250, this as u32, 0);
     crate::game::layouts::DaPlBase::at(this as usize).set_unk_1074(0x7F);
     let _ = vcall60_0(this, 0x430);
-    let bit = 1u32 << (crate::game::layouts::DActor::at(this as usize).owner_player() as u8) as u32;
+    let owner = crate::game::layouts::DActor::at(this).owner_player();
+    let bit = 1u32.checked_shl(owner as u32 & 63).unwrap_or(0);
     platform::write_u32(
         W93_SDA_59B0_WORD,
         platform::read_u32(W93_SDA_59B0_WORD) | bit,

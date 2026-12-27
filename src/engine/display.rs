@@ -8620,7 +8620,7 @@ pub unsafe fn d_p_sw_manager_get_timer(object: usize, slot: u32) -> u32 {
 /// high - the mask arithmetic is literal.
 pub unsafe fn d_p_sw_manager_off_switch(object: usize, slot: u32) {
     let mask = read_word(object, 4);
-    write_word(object, 4, mask & !1u32.wrapping_shl(slot));
+    write_word(object, 4, mask & !1u32.checked_shl(slot & 63).unwrap_or(0));
 }
 
 /// Writes one slot counter.
