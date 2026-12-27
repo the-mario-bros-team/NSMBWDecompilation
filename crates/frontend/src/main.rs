@@ -28,6 +28,8 @@ mod practice;
 mod replay;
 mod save_backup;
 mod say;
+#[cfg(test)]
+mod sdk_lockstep;
 mod settings;
 mod stretch;
 mod ui;
