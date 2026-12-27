@@ -392,6 +392,22 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+- **2026-12-27, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 18:** `diff-test` suspect/untested sweep.
+  - **`0x8019E4C0` suspect:** not a wrong call target. The Rust runs `0x8019E2E0`/`0x8019E6F0` as Rust, so its
+    guest-call list shows their callees; `diff-test` then runs them for real, reaches `0x8027FC50` ("takes a local"),
+    and on every state-1 seed the original faults on the seed's garbage stream pointer (`manager+0x910`), so the
+    discrepancy is never cleared. Fixed on the way: the two stream handles in `0x8019E6F0` and `0x8019E800` were
+    arena locals; they are the original's `r1+0xC`/`r1+8` now (`at_frame`), confirmed in a local `--only` run
+    (`0x816FFFDC`/`0x816FFFD8` on both sides). Still `suspect`.
+  - **The 8 "address arithmetic leaves 32 bits" bodies** (`0x800D3380 0x80164460 0x80174E10 0x80745550 0x8075C6F0
+    0x80761510 0x807955D0 0x80A580B0`): all from the layout views in `src/game/layouts.rs`, not the bodies:
+    `self.addr as usize + Self::OFFSET_X` does not wrap where the original's D-form load does, and a stubbed callee
+    returning e.g. `0xFFFFFFFC` sends `+0x4`/`+0x8` past `u32`. Dozens of sites per body (backtraces from a debug
+    `diff-test`). The real fix is one generator change (`tools/gen-layout-views.mjs`: emit
+    `self.addr.wrapping_add(OFF as u32) as usize`, and the same for `index * stride`) plus a regeneration of
+    ~80,800 accessor lines; not done, it touches every lane's `layouts.rs` and needs scheduling.
+  - `cargo check -j 4 -p native-hooks -p diff-test` passed.
+
 - **2026-12-27, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 17:** three `bin-v26` Phase 2 mismatches
   (`areas98` + `boot-menus`), each read in the listing:
   - **`0x80A176D0` (runtime `0x809BA390`, big pile right init):** the texture-SRT frame is `lfs f1,0x50(r31)`
