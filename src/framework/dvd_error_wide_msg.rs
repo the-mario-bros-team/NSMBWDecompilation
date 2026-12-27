@@ -108,14 +108,14 @@ pub unsafe fn d_dvd_error_wide_msg_initialize(param_1: u32, param_2: u32) {
         msg.set_title(i, value);
         let mut column = 0u32;
         while column < 3 {
-            crate::platform::in_frame(0x8010_79E0, || hash_39103005_6_b6_bb680(owner, i as u32, column));
+            crate::platform::call3(0x8010_79E0, param_1, i as u32, column);
             column += 1;
         }
         i += 1;
     }
-    let language = msg.language().addr() as usize;
+    let language = msg.language().addr();
     let names = msg.language_names().addr();
-    crate::platform::in_frame(0x8010_7C90, || lang_loc_initialize(language, 1, names));
+    crate::platform::call3(0x8010_7C90, language, 1, names);
 }
 
 /// Returns one string-slot word for a message column.

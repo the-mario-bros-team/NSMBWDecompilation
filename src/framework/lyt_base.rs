@@ -137,7 +137,7 @@ pub unsafe fn lyt_base_destroy(this: usize, free_count: i32) -> usize {
 /// high - the 4-byte `b 0x80007320` is verified in the ELF (displacement
 /// `-0xC1770`) and the export is the target body verbatim.
 pub unsafe fn lyt_base_find_text_box(this: usize, arg: u32) -> usize {
-    crate::render::geometry::d2d_multi_c_find_text_box_by_name(this, arg)
+    crate::platform::call2(0x8000_7320, this as u32, arg) as usize
 }
 
 // ---------------------------------------------------------------------------

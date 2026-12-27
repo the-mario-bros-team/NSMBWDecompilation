@@ -61,7 +61,7 @@ pub unsafe fn stage_resource_table_entry(id: u32) -> u32 {
 /// `0x8008F620` ignores its argument, so the id is passed only to keep the
 /// original `r3`.
 pub unsafe fn stage_resources_ready() -> u32 {
-    let table = stage_resource_table_entry(read_u8(G_STAGE_RESOURCE_SELECT) as u32) as usize;
+    let table = platform::call1(0x800E_3640, read_u8(G_STAGE_RESOURCE_SELECT) as u32) as usize;
     let table_view = RecStageResourcesReady::at(table);
     let mut ready = 1u32;
     let mut index = 0u32;
@@ -75,13 +75,14 @@ pub unsafe fn stage_resources_ready() -> u32 {
         let entry_view = StageResList::at(entry);
         if entry_view.kind() == 3 {
             let ids = entry_view.ids() as usize;
-            let id_count = entry_view.id_count() as u32;
-            for i in 0..id_count {
-                let id = RecStageResourcesReadyIds::at(ids).unk_0_by_2(i as usize) as u32;
+            let mut i = 0usize;
+            while i < entry_view.id_count() as usize {
+                let id = RecStageResourcesReadyIds::at(ids).unk_0_by_2(i) as u32;
                 if platform::call1(DDYL_READY, id) != 1 {
                     ready = 0;
                     break;
                 }
+                i += 1;
             }
         }
         offset += 8;

@@ -696,7 +696,7 @@ pub unsafe fn nw4r_snd_remote_speaker_interval_alarm_handler(alarm: u32) {
     let token = call0_u32(IRQ_DISABLE);
     let slot = platform::call1(ALARM_GET_USER, alarm) as usize;
 
-    if RecNw4rSndRemoteSpeakerIntervalAlarmHandlerSlot::at(slot).unk_0_by_1(SLOT_ALARM_A) != 0 {
+    if RecNw4rSndRemoteSpeakerIntervalAlarmHandlerSlot::at(slot).unk_0_by_1(SLOT_ALARM_B) != 0 {
         platform::call1(ALARM_CANCEL, (slot + SLOT_ALARM_A_OBJ) as u32);
         RecNw4rSndRemoteSpeakerIntervalAlarmHandlerSlot::at(slot).set_unk_0_by_1(SLOT_ALARM_A, 0);
     }
