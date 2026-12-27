@@ -10550,23 +10550,26 @@ pub unsafe fn call_80064680_80c38840(this: usize) -> u32 {
 /// - Address: `0x80C388B0` (`d_en_bossNP`), 76 bytes.
 pub unsafe fn step_through_80162d00_80c388b0(this: usize) -> u32 {
     let field_770 = read_u32(this + 0x770);
-    let chosen: u32;
     if field_770 == 0 {
-        chosen = 0;
-    } else {
-        let result = call1(0x8016_2D00, field_770);
-        chosen = result;
+        return 0;
     }
-    let chosen_2: u32;
-    if chosen != 0 {
-        let object_60 = read_u32(chosen.wrapping_add(0x60) as usize) as usize;
-        let method = read_u32(object_60 + 0x280) as usize;
-        let result_2 = call1(method, chosen);
-        chosen_2 = result_2;
-    } else {
-        chosen_2 = chosen;
+    // No instruction between bl and bctrl overwrites the lookup's r3 or r4.
+    #[cfg(feature = "guest-memory")]
+    let regs = platform::call_registers(0x8016_2D00, &[field_770], &[]).expect("guest call failed");
+    #[cfg(feature = "guest-memory")]
+    let chosen = regs.r3;
+    #[cfg(not(feature = "guest-memory"))]
+    let chosen = call1(0x8016_2D00, field_770);
+    if chosen == 0 {
+        return 0;
     }
-    chosen_2
+    let object_60 = read_u32(chosen.wrapping_add(0x60) as usize) as usize;
+    let method = read_u32(object_60 + 0x280) as usize;
+    #[cfg(feature = "guest-memory")]
+    let result = call2(method, chosen, regs.r4);
+    #[cfg(not(feature = "guest-memory"))]
+    let result = call1(method, chosen);
+    result
 }
 
 /// Reads the field at `+0x0`.

@@ -2422,8 +2422,15 @@ pub unsafe fn call_slot_400_80aa7500(_arg3: u32, arg4: usize) -> u32 {
     let object_60 = read_u32(arg4 + 0x60) as usize;
     let global_3 = read_f32(platform::rel(0x80B2_F6F8usize));
     let method = read_u32(object_60 + 0x400) as usize;
+    // lfs preserves the signaling bit and payload when widening a NaN.
+    #[cfg(feature = "guest-memory")]
+    let field_10c = f64::from_bits(guest_cpu::fp::single_to_double(read_u32(arg4 + 0x10C)));
+    #[cfg(not(feature = "guest-memory"))]
     let field_10c = read_f32(arg4 + 0x10C);
+    #[cfg(not(feature = "guest-memory"))]
     let method_call = platform::guest_fn!(method, fn(u32, u32, u32, u32, f32, f32) -> u32);
+    #[cfg(feature = "guest-memory")]
+    let method_call = platform::guest_fn!(method, fn(u32, u32, u32, u32, f32, f64) -> u32);
     method_call(arg4 as u32, 1, 0, 2, (f64::from(fadds(f64::from(global), f64::from(global_2))) * f64::from(global_3)) as f32, field_10c);
     let pointer = read_u32(0x8042_9F10) as usize;
     write_u32(pointer + 0x138, 1);

@@ -69,8 +69,11 @@ pub unsafe fn count_named_parts_80771410() -> u32 {
 /// # Original (untabled)
 /// - Address: `0x80771A10` (`d_basesNP`), 776 bytes.
 pub unsafe fn create_world_map_80771a10(this: usize) -> u32 {
-    let locals = platform::GuestLocal::at_frame_unwritten(8, [0u32; 6166]);
-    let stack = locals.as_mut_ptr() as usize;
+    // stwu r1,-0x6060(r1) saves the incoming stack pointer at the frame base.
+    let locals = platform::GuestLocal::at_frame_unwritten(0, [0u32; 6168]);
+    let frame = locals.as_mut_ptr() as usize;
+    write_u32(frame, (frame as u32).wrapping_add(0x6060));
+    let stack = frame + 8;
     let constants = platform::rel(0x807C_F388usize);
     let high = this + 0x70000;
     let zero = read_f32(constants + 4);
