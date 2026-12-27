@@ -2859,7 +2859,6 @@ pub unsafe fn m_video_create() {
 /// object pointer as the result of the `0x802DCD74` register-save helper.
 pub unsafe fn d_wan_kusari_make_kusari(this: usize) {
     let d_wan_kusari = DWanKusari::at(this);
-    let count = d_wan_kusari.unk_1c() + d_wan_kusari.unk_20();
 
     let head = platform::call1(FN_802B9210, 0x58) as usize;
     let head_view = WanKusariNode::at(head);
@@ -2871,6 +2870,7 @@ pub unsafe fn d_wan_kusari_make_kusari(this: usize) {
         head_view.set_prev(0);
         head_view.set_next(0);
     }
+    let count = d_wan_kusari.unk_1c().wrapping_add(d_wan_kusari.unk_20());
     d_wan_kusari.set_unk_24(head as u32);
 
     let mut previous = head;
@@ -2887,8 +2887,8 @@ pub unsafe fn d_wan_kusari_make_kusari(this: usize) {
             node_view.set_next(0);
         }
         // observed: the export writes the back-link even for a failed node.
-        node_view.set_prev(previous as u32);
         WanKusariNode::at(previous).set_next(node as u32);
+        node_view.set_prev(previous as u32);
         previous = node;
         index += 1;
     }
@@ -7229,7 +7229,7 @@ pub unsafe fn d_wan_kusari_piece_calc_pos_angle(param_1: usize) {
 
     let mut length = read_f32(F_CONST_62C0) as f64;
     let squared = (dz * dz + dx * dx) as f64;
-    if length < squared {
+    if !(squared <= length) {
         length = call_f64_arg_ret(FN_80237BA0, squared);
         length = (squared * length) as f32 as f64;
     }
@@ -7239,9 +7239,12 @@ pub unsafe fn d_wan_kusari_piece_calc_pos_angle(param_1: usize) {
     d_wan_kusari_piece.set_unk_2c(0);
 
     let scale = read_f32(F_CONST_62BC);
-    d_wan_kusari_piece.set_unk_10(scale * (d_wan_kusari_piece.unk_34() + d_wan_kusari_piece.unk_40()));
-    d_wan_kusari_piece.set_unk_14(scale * (d_wan_kusari_piece.unk_38() + d_wan_kusari_piece.unk_44()));
-    d_wan_kusari_piece.set_unk_18(scale * (d_wan_kusari_piece.unk_3c() + d_wan_kusari_piece.unk_48()));
+    d_wan_kusari_piece
+        .set_unk_10(scale * (d_wan_kusari_piece.unk_34() + d_wan_kusari_piece.unk_40()));
+    d_wan_kusari_piece
+        .set_unk_14(scale * (d_wan_kusari_piece.unk_38() + d_wan_kusari_piece.unk_44()));
+    d_wan_kusari_piece
+        .set_unk_18(scale * (d_wan_kusari_piece.unk_3c() + d_wan_kusari_piece.unk_48()));
 }
 
 // ---------------------------------------------------------------------------
@@ -7642,7 +7645,7 @@ pub unsafe fn d_water_entry_mng_circle_check(
     let position = param_2 as usize;
     let position_view = RecDWaterEntryMngCircleCheck::at(position);
 
-    let record = base + (param_3 as usize) * 0x1C;
+    let record = param_1.wrapping_add((param_3 as u32).wrapping_mul(0x1C)) as usize;
     let record_view = WaterEntry::at(record);
     let mut dx = crate::platform::GuestLocal::new(position_view.x() - record_view.left());
     let dy = position_view.y() - record_view.top();
@@ -7668,7 +7671,7 @@ pub unsafe fn d_water_entry_mng_circle_check(
     let dx64 = *dx as f64;
     let normalised_y = (dy as f64 / scale_y) as f32;
     let normalised_x = (dx64 / scale_x) as f32;
-    if read_f32(F_CONST_626C) <= normalised_x * normalised_x + normalised_y * normalised_y {
+    if !(normalised_x * normalised_x + normalised_y * normalised_y < read_f32(F_CONST_626C)) {
         return -1;
     }
 
@@ -7680,14 +7683,8 @@ pub unsafe fn d_water_entry_mng_circle_check(
         } else {
             scale_y
         };
-        platform::write_f32(
-            param_4 + 4,
-            (record_view.top() as f64 + vertical) as f32,
-        );
-        platform::write_f32(
-            param_5,
-            (scale_y + record_view.top() as f64) as f32,
-        );
+        platform::write_f32(param_4 + 4, (record_view.top() as f64 + vertical) as f32);
+        platform::write_f32(param_5, (scale_y + record_view.top() as f64) as f32);
     } else {
         let slope = (dy as f64 / dx64) as f32 as f64;
         let product = (scale_x * scale_y) as f32;
@@ -7706,10 +7703,7 @@ pub unsafe fn d_water_entry_mng_circle_check(
         }
 
         platform::write_f32(param_4, (shift + record_view.left() as f64) as f32);
-        platform::write_f32(
-            param_4 + 4,
-            record_view.top() + (slope * shift) as f32,
-        );
+        platform::write_f32(param_4 + 4, record_view.top() + (slope * shift) as f32);
 
         let ratio = (dx64 / scale_x) as f32;
         let squared_ratio = (ratio * ratio) as f64;
@@ -7719,15 +7713,12 @@ pub unsafe fn d_water_entry_mng_circle_check(
             let inner = (limit - squared_ratio) as f32;
             vertical = (inner * call_f32_arg_ret(FN_80237BA0, inner)) as f64;
         }
-        platform::write_f32(
-            param_5,
-            record_view.top() + (scale_y * vertical) as f32,
-        );
+        platform::write_f32(param_5, record_view.top() + (scale_y * vertical) as f32);
     }
 
     // observed 0x800EB8D0: the angle helper reads a two-float point, and the
     // original passes `r1 + 8`, where the `dx`/`dy` pair is contiguous.
-    let point = crate::platform::GuestLocal::new( [*dx, dy]);
+    let point = crate::platform::GuestLocal::at_frame(8, [*dx, dy]);
     let angle = d_water_entry_mng_get_pos_distanceto_angle(base as u32, point.as_ptr() as usize);
     platform::write_u16(param_6, angle as u16);
     // observed 0x800EB8E0 `extsb r3,r0`: the returned type byte is sign-extended.
@@ -8002,9 +7993,9 @@ pub unsafe fn tag_processor_pre_process(
         }
 
         if ch == 0x1A {
-            let mut len = crate::platform::GuestLocal::new( [0u8; 4]);
-            let mut flags = crate::platform::GuestLocal::new( [0u32; 16]);
-            let mut arg = crate::platform::GuestLocal::new(0u32);
+            let mut len = crate::platform::GuestLocal::at_frame(8, [0u8; 1]);
+            let mut flags = crate::platform::GuestLocal::at_frame(0x10, [0u32; 1]);
+            let mut arg = crate::platform::GuestLocal::at_frame(0xc, 0u32);
             platform::call5(
                 FN_802D7820,
                 0x1A,
@@ -8087,8 +8078,13 @@ pub unsafe fn tag_processor_pre_process(
         }
     }
 
-    if !terminated && capacity > 0 {
-        platform::write_u16(dst + (capacity as usize - 1) * 2, 0);
+    if !terminated {
+        platform::write_u16(
+            (dst as u32)
+                .wrapping_add(capacity.wrapping_mul(2))
+                .wrapping_sub(2) as usize,
+            0,
+        );
     }
     if out_len != 0 {
         platform::write_u32(out_len, out_index as u32);
@@ -8448,8 +8444,8 @@ pub unsafe fn d_wm_map_model_bind_chr_anim_node(base: usize, index: u32, key: u3
 /// prologue pair.
 pub unsafe fn d_wm_map_model_create_anim_ex(base: usize, context: u32, list: usize, count: u32) {
     platform::call1(FN_80168400, (base + 8) as u32);
-    let mut handle = crate::platform::GuestLocal::new( [0u32; 10]);
-    for i in 0..count {
+    let mut handle = crate::platform::GuestLocal::at_frame(8, [0u32; 1]);
+    for i in 0..count as i32 {
         let name = RecDWmMapModelCreateAnimExList::at(list).unk_0_by_4(i as usize);
         let mut index = platform::call2(FN_800F0E20, base as u32, name) as i32;
         if index != 0 {
@@ -9573,10 +9569,10 @@ pub unsafe fn d_switch_flag_mng_init2(param_1: u32, param_2: u32) {
         crate::platform::call1(0x800E_3F20, param_1);
         let fill = platform::read_u32(F_CONST_63B0);
         for slot in 0..8usize {
-            let words = base + slot * 8; // puVar2: advances 8 words per slot
-            let pairs = base + slot * 16; // puVar4: advances 16 words per slot
+            let words = base + slot * 0x20; // puVar2: advances 8 words per slot
+            let pairs = base + slot * 0x40; // puVar4: advances 16 words per slot
             let bytes = slot * 8; // iVar5
-            // observed 0x800E3BC8 `li r0,8` + `mtspr ctr` + `bdnz` (8 entries).
+                                  // observed 0x800E3BC8 `li r0,8` + `mtspr ctr` + `bdnz` (8 entries).
             for entry in 0..8usize {
                 RecDSwitchFlagMngInit2Words::at(words).set_unk_0_by_4((2 + entry), fill);
                 RecDSwitchFlagMngInit2Base::at(base + entry * 0x1).set_unk_208_by_1(bytes, 0);
@@ -11190,7 +11186,6 @@ pub unsafe fn d_save_mng_start_nand_save(source: usize) -> u32 {
 /// scaling and the sin/cos identity are inferred and marked above.
 pub unsafe fn d_wan_kusari_ready(manager: u32) {
     let d_wan_kusari = DWanKusari::at(manager as usize);
-    let manager = manager as usize;
     let object = d_wan_kusari.unk_28() as usize;
     let object_view = WanKusariState::at(object);
 
@@ -11202,9 +11197,12 @@ pub unsafe fn d_wan_kusari_ready(manager: u32) {
     let start_y = object_view.start_y();
     let layer = object_view.layer();
 
-    // observed: cntlzw(left <= right) >> 5 is 1 exactly when left > right.
-    let flip = (left > start_x) as usize;
-    let seed = crate::platform::GuestLocal::new( DatU16LaneSeed62ec::at(U16_LANE_SEED_62EC).unk_0_by_2(flip));
+    // The comparison combines GT and EQ before inversion, so unordered also flips.
+    let flip = (!(start_x >= left)) as usize;
+    let seed = crate::platform::GuestLocal::at_frame(
+        0x14,
+        DatU16LaneSeed62ec::at(U16_LANE_SEED_62EC).unk_0_by_2(flip),
+    );
 
     // observed: the 0x3A00 word is loaded by psq_l I=3 and then scaled by the
     // 1/256 constant; the product is formed in double and narrowed to float,
@@ -11217,12 +11215,9 @@ pub unsafe fn d_wan_kusari_ready(manager: u32) {
     let radius = read_f32(F_LANE_RADIUS_62C8) as f64;
     let zero = read_f32(F_LANE_ZERO_62E4) as f64;
 
-    // observed: 0x8016ED10 writes only the first three words of the 0x30-byte
-    // matrix; the remaining words are stack-resident in the original and are
-    // zeroed here so the reconstruction never reads uninitialised memory.
-    let mut matrix = crate::platform::GuestLocal::new( [0u32; 12]);
-    let mut temp = crate::platform::GuestLocal::new( [0u32; 12]);
-    let mut ext = crate::platform::GuestLocal::new( [0.0f32; 3]);
+    let matrix = platform::GuestLocal::at_frame_unwritten(0x108, [0u32; 12]);
+    let temp = platform::GuestLocal::at_frame_unwritten(0xd8, [0u32; 12]);
+    let ext = platform::GuestLocal::at_frame_unwritten(0x54, [0.0f32; 3]);
 
     platform::call2(
         FN_8016ED10,
@@ -11238,7 +11233,7 @@ pub unsafe fn d_wan_kusari_ready(manager: u32) {
         (-(radius * cosine) as f32) as f64,
     );
 
-    let count = d_wan_kusari.unk_1c() as u32 + d_wan_kusari.unk_20() as u32;
+    let count = d_wan_kusari.unk_1c().wrapping_add(d_wan_kusari.unk_20());
     let mut node = d_wan_kusari.unk_24() as usize;
 
     let step = read_f32(F_LANE_STEP_62E0) as f64;
@@ -11282,10 +11277,12 @@ pub unsafe fn d_wan_kusari_ready(manager: u32) {
                     normal = platform::fmuls(q, root) as f64;
                 }
 
+                let temp = platform::GuestLocal::at_frame_unwritten(0xa8, [0u32; 12]);
+                let angle = platform::GuestLocal::at_frame(0x10, *seed);
                 platform::call2(
                     FN_8016ED10,
                     matrix.as_mut_ptr() as u32,
-                    (seed.as_ptr() as *const u16) as u32,
+                    angle.as_ptr() as u32,
                 );
                 lane_matrix(
                     matrix.as_mut_ptr() as u32,
@@ -11301,10 +11298,12 @@ pub unsafe fn d_wan_kusari_ready(manager: u32) {
                 x2 = x1 + ext[0];
                 y2 = y1 + ext[1];
 
+                let temp = platform::GuestLocal::at_frame_unwritten(0x78, [0u32; 12]);
+                let angle = platform::GuestLocal::at_frame(0xc, *seed);
                 platform::call2(
                     FN_8016ED10,
                     matrix.as_mut_ptr() as u32,
-                    (seed.as_ptr() as *const u16) as u32,
+                    angle.as_ptr() as u32,
                 );
                 lane_matrix(
                     matrix.as_mut_ptr() as u32,
@@ -11333,7 +11332,7 @@ pub unsafe fn d_wan_kusari_ready(manager: u32) {
         WanKusariNode::at(node).set_rail_end_y(y2);
         WanKusariNode::at(node).set_rail_end_z(layer);
 
-        crate::platform::guest_fn!(0x800E_A7D0usize, fn(usize))(node);
+        platform::call2(0x800E_A7D0, node as u32, d_wan_kusari.unk_28());
         x1 = x2;
         y1 = y2;
         node = WanKusariNode::at(node).next() as usize;
@@ -14564,12 +14563,16 @@ pub unsafe fn d_wm_map_ex_anim_info_create(manager: u32, record: usize, param_3:
         let base = platform::read_u32(record);
         let base_view = Nw4rG3dResNode::at(base as usize);
         let offset = (base_view.relative_offset() as u32);
-        let name = if offset == 0 { 0 } else { base.wrapping_add(offset) };
+        let name = if offset == 0 {
+            0
+        } else {
+            base.wrapping_add(offset)
+        };
         result = d_wm_map_ex_anim_info_construct(object as usize, name);
     }
 
     d_wm_map_ex_anim_info_create_anim(result as usize, manager as usize, record, param_3);
-    d_wm_map_ex_anim_info_create_bind_node_list(result as usize, manager as usize);
+    d_wm_map_ex_anim_info_create_bind_node_list(result as usize, record);
     d_wm_map_ex_anim_info_bind_node(result as usize, manager as usize);
 
     result
@@ -16647,30 +16650,19 @@ pub unsafe fn d_wm_demo_actor_proc_demo_jump_base(object: u32) -> u32 {
     platform::write_f32((object as usize) + 0x174, value);
 
     let target = read_f32((object as usize) + 0x17C);
-    if step <= read_f32(F_ZERO_CFB4_A) {
-        // observed: descending step - `fcmpo` + `blt` stores the target.
-        if value < target {
-            platform::write_f32((object as usize) + 0x174, target);
-            platform::write_f32((object as usize) + 0xDC, target);
-            platform::write_f32((object as usize) + 0xE0, target);
-            platform::write_f32((object as usize) + 0xE4, target);
-        } else {
-            platform::write_f32((object as usize) + 0xDC, value);
-            platform::write_f32((object as usize) + 0xE0, value);
-            platform::write_f32((object as usize) + 0xE4, value);
-        }
+    let clamp = if step > platform::read_f32(F_ZERO_CFB4_A) {
+        !(value < target)
     } else {
-        // observed: ascending step - `fcmpo` + `bgt` stores the target.
-        if value > target {
-            platform::write_f32((object as usize) + 0x174, target);
-            platform::write_f32((object as usize) + 0xDC, target);
-            platform::write_f32((object as usize) + 0xE0, target);
-            platform::write_f32((object as usize) + 0xE4, target);
-        } else {
-            platform::write_f32((object as usize) + 0xDC, value);
-            platform::write_f32((object as usize) + 0xE0, value);
-            platform::write_f32((object as usize) + 0xE4, value);
-        }
+        !(value > target)
+    };
+    let scale = if clamp {
+        platform::write_f32(object as usize + 0x174, target);
+        target
+    } else {
+        value
+    };
+    for offset in [0xDC, 0xE0, 0xE4] {
+        platform::write_f32(object as usize + offset, scale);
     }
 
     // observed: `b 0x800F6390` with `r3` unchanged - a tail call.
@@ -18370,11 +18362,11 @@ pub unsafe fn d_wm_demo_actor_proc_jump_base(this: u32) -> u32 {
 
     let segment_end = d_wm_demo_actor.unk_bc();
     let current = d_wm_demo_actor.unk_16c();
-    if segment_end < current {
+    if !(segment_end >= current) {
         return 0;
     }
     let segment_start = d_wm_demo_actor.unk_b0();
-    if current < segment_start {
+    if !(segment_start <= current) {
         return 0;
     }
 
@@ -23688,19 +23680,13 @@ pub unsafe fn hash_ebe11615_96_e70_de8(param_1: u32, param_2: u32) {
     let quarter = read_f32(F_QUARTER_D);
     let three_quarters = read_f32(F_THREE_QUARTER_D);
 
-    let info = platform::read_u32(platform::read_u32(G_DISPLAY_INFO) as usize) as usize;
-    let info_view = ScreenInfo::at(info);
-    let width = info_view.width() as u32;
-    let height = info_view.height() as u32;
-
-    // observed: `0x43300000` above the u16 (`lfd`) minus the 2^52 double.
-    let width_f = (f64::from_bits(0x4330_0000_0000_0000 | width as u64) - bias) as f32;
-    let height_f = (f64::from_bits(0x4330_0000_0000_0000 | height as u64) - bias) as f32;
-
-    rec_hash_ebe1161596_e70_de8.set_unk_0(quarter * width_f);
-    param_2_view.set_unk_0(three_quarters * width_f);
-    rec_hash_ebe1161596_e70_de8.set_unk_4(quarter * height_f);
-    param_2_view.set_unk_4(three_quarters * height_f);
+    let screen =
+        || ScreenInfo::at(platform::read_u32(platform::read_u32(G_DISPLAY_INFO) as usize) as usize);
+    let convert = |v: u16| (f64::from_bits(0x4330_0000_0000_0000 | v as u64) - bias) as f32;
+    rec_hash_ebe1161596_e70_de8.set_unk_0(quarter * convert(screen().width()));
+    param_2_view.set_unk_0(three_quarters * convert(screen().width()));
+    rec_hash_ebe1161596_e70_de8.set_unk_4(quarter * convert(screen().height()));
+    param_2_view.set_unk_4(three_quarters * convert(screen().height()));
 }
 
 // ---------------------------------------------------------------------------
@@ -23797,25 +23783,21 @@ pub unsafe fn check_screen_x_in_band_800fa070(param_1: u32) -> u32 {
 /// ordered-compare form was taken from the `fcmpo` encoding rather than from
 /// Ghidra's `<` rendering.
 pub unsafe fn d_wm_lib_check_half_area_y(param_1: u32) -> u32 {
-    let mut quarter = crate::platform::GuestLocal::new( [0u32; 4]);
-    let mut three_quarters = crate::platform::GuestLocal::new( [0u32; 4]);
+    let mut quarter = crate::platform::GuestLocal::at_frame_unwritten(0x20, [0u32; 3]);
+    let mut three_quarters = crate::platform::GuestLocal::at_frame_unwritten(0x14, [0u32; 3]);
     crate::platform::guest_fn!(0x800F_9F10usize, fn(u32, u32))(
         quarter.as_mut_ptr() as u32,
         three_quarters.as_mut_ptr() as u32,
     );
 
-    let mut projected = crate::platform::GuestLocal::new( [0u32; 4]);
+    let mut projected = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 3]);
     crate::platform::call2(0x800F_9CD0, projected.as_mut_ptr() as u32, param_1);
 
     let y = read_f32(projected.as_ptr() as usize + 4);
     let lower = read_f32(quarter.as_ptr() as usize + 4);
     let upper = read_f32(three_quarters.as_ptr() as usize + 4);
 
-    if lower > y || y > upper {
-        0
-    } else {
-        1
-    }
+    (lower <= y && y <= upper) as u32
 }
 
 // ---------------------------------------------------------------------------
@@ -25803,20 +25785,24 @@ pub unsafe fn d_wm_lib_find_route_by_material(param_1: u32, param_2: u32, param_
     let d_wm_lib_make_route_name_by_material_name =
         crate::platform::guest_fn!(0x800F_B670usize, fn(u32, u32));
     // The reference half: `param_1 + 5..+9`, copied once before the walk.
-    let mut reference = crate::platform::GuestLocal::new( [0u8; 5]);
+    let mut reference = crate::platform::GuestLocal::at_frame_unwritten(0x10, [0u8; 5]);
     d_wm_lib_get_end_point_name_from_route_name(param_1, reference.as_mut_ptr() as u32);
 
     // The candidate name, rebuilt for every entry of the sheet record.
-    let mut name = crate::platform::GuestLocal::new( [0u8; 10]);
+    let mut name = crate::platform::GuestLocal::at_frame_unwritten(0x18, [0u8; 10]);
     let mut index = 0u32;
     loop {
         // Re-formed at the head of every pass, exactly as the original does.
         let scene = platform::read_u32(G_SHEET_54F4_B) as usize;
         let scene_view = WmSceneState::at(scene);
         let sheet = scene
-            .wrapping_add((scene_view.sheet_index() as i32) as usize * SHEET_STRIDE_A)
+            .wrapping_add(
+                (scene_view.sheet_index() as u32).wrapping_mul(SHEET_STRIDE_A as u32) as usize,
+            )
             .wrapping_add(SHEET_TABLE_A) as u32;
-        if index >= crate::platform::guest_fn!(0x800F_11D0usize, fn(u32) -> u32)(sheet) {
+        if index as i32
+            >= crate::platform::guest_fn!(0x800F_11D0usize, fn(u32) -> u32)(sheet) as i32
+        {
             break;
         }
 
@@ -25825,14 +25811,22 @@ pub unsafe fn d_wm_lib_find_route_by_material(param_1: u32, param_2: u32, param_
 
         // Last character of the entry, sign-extended, as the digit it may be.
         let length = platform::call1(FN_802DC69C, entry) as i32;
-        let last = platform::read_u8(entry.wrapping_add((length - 1) as u32) as usize) as i8 as i32;
+        let last = platform::read_u8(entry.wrapping_add(length.wrapping_sub(1) as u32) as usize)
+            as i8 as i32;
         if ((last - 0x30) as u32 & 0xFF) < 10 && last - 0x30 == param_2 as i32 {
             // `0x800F92C0(name, tmp)` puts the candidate's own `+5..+9` at tmp.
-            let mut tail = crate::platform::GuestLocal::new( [0u8; 5]);
-            d_wm_lib_get_end_point_name_from_route_name(name.as_ptr() as u32, tail.as_mut_ptr() as u32);
+            let mut tail = crate::platform::GuestLocal::at_frame_unwritten(8, [0u8; 5]);
+            d_wm_lib_get_end_point_name_from_route_name(
+                name.as_ptr() as u32,
+                tail.as_mut_ptr() as u32,
+            );
             if platform::call3(FN_802E1BD0, param_1, name.as_ptr() as u32, 10) != 0
-                && platform::call3(FN_802E1BD0, reference.as_ptr() as u32, tail.as_ptr() as u32, 5)
-                    == 0
+                && platform::call3(
+                    FN_802E1BD0,
+                    reference.as_ptr() as u32,
+                    tail.as_ptr() as u32,
+                    5,
+                ) == 0
             {
                 platform::call3(FN_802E19F8_C, param_3, name.as_ptr() as u32, 10);
                 break;
@@ -25891,18 +25885,22 @@ pub unsafe fn d_wm_lib_find_short_material(param_1: u32, param_2: u32, param_3: 
         crate::platform::guest_fn!(0x800F_B670usize, fn(u32, u32));
     let wanted = param_2.wrapping_add(1);
 
-    let mut field = crate::platform::GuestLocal::new( [0u8; 5]);
+    let mut field = crate::platform::GuestLocal::at_frame_unwritten(0x10, [0u8; 5]);
     d_wm_lib_get_start_point_name_from_route_name(param_1, field.as_mut_ptr() as u32);
 
-    let mut name = crate::platform::GuestLocal::new( [0u8; 10]);
+    let mut name = crate::platform::GuestLocal::at_frame_unwritten(0x18, [0u8; 10]);
     let mut index = 0u32;
     loop {
         let scene = platform::read_u32(G_SHEET_54F4_B) as usize;
         let scene_view = WmSceneState::at(scene);
         let sheet = scene
-            .wrapping_add((scene_view.sheet_index() as i32) as usize * SHEET_STRIDE_A)
+            .wrapping_add(
+                (scene_view.sheet_index() as u32).wrapping_mul(SHEET_STRIDE_A as u32) as usize,
+            )
             .wrapping_add(SHEET_TABLE_A) as u32;
-        if index >= crate::platform::guest_fn!(0x800F_11D0usize, fn(u32) -> u32)(sheet) {
+        if index as i32
+            >= crate::platform::guest_fn!(0x800F_11D0usize, fn(u32) -> u32)(sheet) as i32
+        {
             break;
         }
 
@@ -25910,17 +25908,15 @@ pub unsafe fn d_wm_lib_find_short_material(param_1: u32, param_2: u32, param_3: 
         d_wm_lib_make_route_name_by_material_name(entry, name.as_mut_ptr() as u32);
 
         let length = platform::call1(FN_802DC69C, entry) as i32;
-        let last = platform::read_u8(entry.wrapping_add((length - 1) as u32) as usize) as i8 as i32;
+        let last = platform::read_u8(entry.wrapping_add(length.wrapping_sub(1) as u32) as usize)
+            as i8 as i32;
         if ((last - 0x30) as u32 & 0xFF) < 10 && last - 0x30 == wanted as i32 {
-            let mut wide = crate::platform::GuestLocal::new( [0u8; 5]);
-            d_wm_lib_get_start_point_name_from_route_name(name.as_ptr() as u32, wide.as_mut_ptr() as u32);
-            if platform::call3(
-                FN_802E1BD0,
-                wide.as_ptr() as u32,
-                field.as_ptr() as u32,
-                5,
-            ) == 0
-            {
+            let mut wide = crate::platform::GuestLocal::at_frame_unwritten(8, [0u8; 5]);
+            d_wm_lib_get_start_point_name_from_route_name(
+                name.as_ptr() as u32,
+                wide.as_mut_ptr() as u32,
+            );
+            if platform::call3(FN_802E1BD0, wide.as_ptr() as u32, field.as_ptr() as u32, 5) == 0 {
                 platform::call3(FN_802E19F8_C, param_3, entry, 0xE);
                 break;
             }
@@ -26255,20 +26251,16 @@ pub unsafe fn restore_kinoko_house_800fbd30(this: usize) {
     if platform::read_u8(W289_SDA_5427_BYTE) != 0 {
         platform::write_u8(W289_SDA_5428_BYTE, 1);
     }
-    platform::in_frame(0x800F_BDA0, || d_wm_lib_proc_restore_all_kinoko_house());
+    platform::call1(0x800F_BDA0, this as u32);
     let context = platform::read_u32(G_TEXT_CONTEXT) as usize;
-    DInfo::at(context).set_unk_60(((0u32 as i32)) as u32);
+    DInfo::at(context).set_unk_60((0u32 as i32) as u32);
     let context = platform::read_u32(G_TEXT_CONTEXT) as usize;
     DInfo::at(context).set_unk_54(0xFF);
     if this != 0 {
-        platform::write_u8(
-            W289_SDA_542A_BYTE,
-            platform::read_u8(W289_SDA_542B_BYTE),
-        );
-        platform::write_u8(
-            W289_SDA_542C_BYTE,
-            platform::read_u8(W289_SDA_542D_BYTE),
-        );
+        let first = platform::read_u8(SDA_BASE - 0x5425);
+        let second = platform::read_u8(SDA_BASE - 0x5423);
+        platform::write_u8(SDA_BASE - 0x5426, first);
+        platform::write_u8(SDA_BASE - 0x5424, second);
     }
 }
 
@@ -35930,12 +35922,12 @@ const E281_FN_800B2ED0: usize = 0x800B_2ED0;
 pub unsafe fn random_in_range_800e77c0(this: usize, other: usize) -> u32 {
     let lower = platform::read_u32(this);
     let mut upper = platform::read_u32(other);
-    if upper < lower {
+    if (upper as i32) < lower as i32 {
         upper = lower;
     }
     let span = upper.wrapping_sub(lower).wrapping_add(1);
     let offset = platform::call1(E281_FN_800B2ED0, span);
-    lower.wrapping_add(offset)
+    platform::read_u32(this).wrapping_add(offset)
 }
 
 /// Rebuilds a water-rail effect sprite from a caller-supplied corner block.
@@ -36935,22 +36927,23 @@ pub unsafe fn check_water_circle_800ebab0(
     index: u32,
     tag: u32,
 ) -> i32 {
-    let entry = base as usize + index as usize * 0x1C;
+    let entry = base.wrapping_add(index.wrapping_mul(0x1C)) as usize;
     let entry_view = Obj800ebab0::at(entry);
     if entry_view.unk_19() as u32 != tag {
         return -1;
     }
-    let mut point = crate::platform::GuestLocal::new( [0u32; 2]);
-    let mut altitude = crate::platform::GuestLocal::new(0u32);
-    let mut angle = crate::platform::GuestLocal::new( [0u16; 2]);
-    let result = platform::in_frame(0x800E_B6E0, || d_water_entry_mng_circle_check(
+    let point = platform::GuestLocal::at_frame_unwritten(0x10, [0u32; 2]);
+    let altitude = platform::GuestLocal::at_frame_unwritten(0xc, 0u32);
+    let angle = platform::GuestLocal::at_frame_unwritten(8, 0u16);
+    let result = platform::call6(
+        0x800E_B6E0,
         base,
         context,
-        index as i32,
-        point.as_mut_ptr() as usize,
-        altitude.as_mut_ptr() as usize,
-        angle.as_mut_ptr() as usize,
-    ));
+        index,
+        point.as_mut_ptr() as u32,
+        altitude.as_mut_ptr() as u32,
+        angle.as_mut_ptr() as u32,
+    ) as i32;
     if (result as u8) == 0xFF {
         return -1;
     }
