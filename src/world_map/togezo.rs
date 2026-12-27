@@ -108,8 +108,8 @@ pub unsafe fn da_wm_togezo_create_model(actor: usize) {
     let resource = abi_call3!(
         D_RES_GET_RES,
         platform::read_u32(G_RES_MNG) + 4,
-        crate::platform::rel(STR_G3D_TOGEZO_BRRES),
-        crate::platform::rel(STR_TOGEZO)
+        crate::platform::rel(STR_TOGEZO),
+        crate::platform::rel(STR_G3D_TOGEZO_BRRES)
     );
     togezo.set_unk_1a4(resource);
     // observed: the archive lookup takes the address of the resource slot.

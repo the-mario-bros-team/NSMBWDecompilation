@@ -253,12 +253,8 @@ non-held auditor):
   (the code already does `(flags == 0) as u32`); only the `# Returns` line is inverted.
 
 `src/world_map/` (holder: DeepSeek V4.1)
-- `world_map/player.rs` `fn_8079a7d0`: `0x8079A7EC mr r30,r4` saves the key and
-  `0x8079A7FC bl 0x80775150` still has r4 = key; the body calls `abi_call1(scene)`. Patch to
-  `abi_call2(rel(0x8077_5150), scene, id)`. Latent today (r4 happens to still hold `id`).
-- Candidate: `world_map/sub_player.rs` `fn_8077ce20` reloads the `+0x60` vtable and its
-  `+0x64`/`+0x6C` slots after `fn_8077cf60` (`0x8077CE54/5C/7C/84`); the body reuses the
-  prologue copy. Identical unless a callee re-points `+0x60` (not resolved).
+- Both items are fixed: `0x8079A7D0` passes the key, and `0x8077CE20` reads the vtable and the
+  slot again before each call (2026-12-26).
 
 `src/framework/` (holder: DeepSeek V4.1)
 - `framework/effect_manager.rs` `stage_effect_pool_init` (0x800931F0):

@@ -2089,7 +2089,7 @@ pub unsafe fn fit_arc_through_three_points_807813f0(this: usize, a: usize, b: us
     }
 
     let len_u = call_f32_1(0x801C_14C0, u.as_ptr() as u32);
-    let dot = u[2] * v[2] + u[0] * v[0] + u[1] * v[1];
+    let dot = u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
     let len_v = call_f32_1(0x801C_14C0, v.as_ptr() as u32);
 
     let mut cosine = (dot / len_u) / len_v;
@@ -2679,7 +2679,7 @@ pub unsafe fn sample_rotated_spread_807816b0(
 /// * `this` - actor: countdown `+0x2D4`, gate word `+0x220`, position `+0xAC`.
 ///
 /// # Returns
-/// `1` when the actor is beyond twice its radius or below the manager, else `0`.
+/// `1` when the actor is within twice its radius or below the manager, else `0`.
 ///
 /// # Side effects
 /// May write the countdown word at `+0x2D4`.
@@ -2689,8 +2689,8 @@ pub unsafe fn sample_rotated_spread_807816b0(
 ///
 /// # Confidence
 /// high - every operand is a literal offset and two of the five callees are
-/// already translated; the distance comparison follows the shipped `CR0.GT`
-/// extraction, which is the opposite of the polarity Ghidra prints.
+/// already translated; the distance comparison is the `CR0.LT` bit
+/// (`mfcr`/`rlwinm 1,31,31` at `0x80781ACC`).
 pub unsafe fn update_proximity_countdown_807819b0(this: usize) -> u32 {
     let sub_player = DaWmSubPlayer::at(this);
     let body = DBaseActor::at(this);
@@ -2729,7 +2729,7 @@ pub unsafe fn update_proximity_countdown_807819b0(this: usize) -> u32 {
         0
     };
 
-    let mut distant = 0u32;
+    let mut near = 0u32;
     if armed != 0 {
         let mut delta = crate::platform::GuestLocal::new( [
             body.pos().x() - demo.unk_ac(),
@@ -2739,7 +2739,7 @@ pub unsafe fn update_proximity_countdown_807819b0(this: usize) -> u32 {
         let length = call_f32_1(0x801C_14C0, delta.as_mut_ptr() as u32);
         let radius = crate::platform::in_frame(crate::platform::rel(0x8078_12E0u32), || da_wm_sub_player_get_player_order_distance(this));
         // observed: `fcmpo` + `mfcr` + `rlwinm ...,1,31,31` extracts `CR0.GT`.
-        distant = (length > platform::read_f32(crate::platform::rel(0x807C_F7FC)) * radius) as u32;
+        near = (length < platform::read_f32(crate::platform::rel(0x807C_F7FC)) * radius) as u32;
     }
 
     let mut below = 0u32;
@@ -2749,7 +2749,7 @@ pub unsafe fn update_proximity_countdown_807819b0(this: usize) -> u32 {
         below = 1;
     }
 
-    ((distant | below) != 0) as u32
+    ((near | below) != 0) as u32
 }
 
 /// Adds a rotated offset to a caller vector, or passes the vector through.
@@ -2903,7 +2903,7 @@ pub unsafe fn load_next_trail_node_80780e20(this: usize) {
         sample.as_mut_ptr() as u32,
     );
     let reduced = f32_of_f32(0x802B_E470, length);
-    if reduced != platform::read_f32(crate::platform::rel(0x807C_F698)) {
+    if reduced > platform::read_f32(crate::platform::rel(0x807C_F698)) {
         sub_player.set_unk_1e6(demo.unk_102());
     }
 
@@ -3493,13 +3493,16 @@ pub unsafe fn start_sub_player_repeat_jump_8077cd80(actor: usize, count: i32, ta
 /// holds the actor, so it is passed here.
 pub unsafe fn repeat_sub_player_jump_8077ce20(actor: usize) {
     let sub_player = DaWmSubPlayer::at(actor);
-    let vtable = platform::read_u32(actor + DaWmSubPlayer::OFFSET_VPTR) as usize;
-    let predicate = platform::read_u32(vtable + 0x64) as usize;
-    if abi_call1!(predicate, actor) == 0 {
+    // The original reads the vtable and the slot again before each call
+    // (0x8077CE34, 0x8077CE54, 0x8077CE7C).
+    let slot = |offset: usize| {
+        let vtable = platform::read_u32(actor + DaWmSubPlayer::OFFSET_VPTR) as usize;
+        platform::read_u32(vtable + offset) as usize
+    };
+    if abi_call1!(slot(0x64), actor) == 0 {
         crate::platform::in_frame(crate::platform::rel(0x8077_CF60u32), || finish_sub_player_jump_8077cf60(actor));
-        let step = platform::read_u32(vtable + 0x6C) as usize;
-        if abi_call1!(predicate, actor) != 0 && sub_player.unk_2c0() > 0 {
-            abi_call1!(step, actor);
+        if abi_call1!(slot(0x64), actor) != 0 && sub_player.unk_2c0() > 0 {
+            abi_call1!(slot(0x6C), actor);
             abi_call4!(
                 crate::platform::rel(0x8077_CED0),
                 actor,

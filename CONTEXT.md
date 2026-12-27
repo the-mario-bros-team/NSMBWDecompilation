@@ -380,6 +380,13 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   `0x10`, `0x20`, `0x80`, `0x40`, and `>> 6` for the saved bit); the children's alpha is passed on when the pane's
   flag `0x02` is set, not clear, and is scaled by 1/255, not 0.5. Checked by listing and `check --lib` only, not
   run; the body has no `native-hooks` entry.
+- **2026-12-26, Claude (mothy), world map bugs:** 14 bodies in `src/world_map/` fixed after the P1 listing (branch
+  `team/worldmap`, `src/` only). Wrong behaviour: `0x807BC310` (pad bit `0x1000`, was `0x2000`), `0x8079E310` (jump
+  target is 60 units towards the node, was the player's own position), `0x807819B0` (near test was inverted),
+  `0x8079C330` (state `0xA4` passes `!= 0`, was `< 0`), `0x80630BF0` (looks in row `next + 1`), `0x80784360`,
+  `0x80785A50`, `0x80785EA0` (the two `getRes` names were swapped). Small: `0x80770680`, `0x807702A0`, `0x807706B0`
+  (`lha`), `0x807813F0` (sum order), `0x80780E20`, `0x8077CE20`. Checked by listing and `check --lib` only, not run.
+  The older `rlwinm` mask sweep never covered `d_basesNP`; masks there are only checked for the world map.
 - **2026-12-26, Claude (mothy), text drawing in `src/render/gx_band.rs`:** the errors the `gx::host_rlyt` text entry
   below names are fixed after the P1 listing (branch `team/textpane`). `0x802AE430` now sets the cursor start and each
   line's alignment (flags `+0x101` bits 5..6, else text position `% 3`) and loops while the signed count is above

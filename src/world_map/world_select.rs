@@ -842,7 +842,7 @@ pub unsafe fn d_world_select_execute_state_world9_on_stage_anime_end_wait(screen
 /// and the object at `0x8042A468` must be initialised.
 ///
 /// # Confidence
-/// high - both cue ids, all three BSS state-name offsets, the `0x2000`/`1`/`2`/
+/// high - both cue ids, all three BSS state-name offsets, the `0x1000`/`1`/`2`/
 /// `8`/`4` pad bits and the hold-bit sign extraction are literal. `observed:`
 /// the hold byte is `((x ^ 1) >> 1) - ((x ^ 1) & x) < 0`, i.e. `0` only for
 /// `x` in `{0, 1}`.
@@ -876,7 +876,7 @@ pub unsafe fn d_world_select_execute_state_select(this: usize) {
     let pad_index = platform::read_u32(0x8042_A464) as usize;
     let record = WmWordCell::at(pads + Obj80429F50::OFFSET_UNK_4 + pad_index * 4).value() as usize;
     let pad_word = RecDWorldSelectExecuteStateSelectRecord::at(record).unk_1c();
-    if pad_word & 0x2000 != 0 {
+    if pad_word & 0x1000 != 0 {
         abi_call3!(SND_AUDIO_MGR_START_SYSTEM_SE, platform::read_u32(0x8042_A488), 122, 1);
         vmethod1(this + 0x20C, 0x18, (crate::platform::rel(STATE_NAMES) + 0x1D0) as u32);
         return;

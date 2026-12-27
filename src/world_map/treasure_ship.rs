@@ -123,8 +123,8 @@ pub unsafe fn da_wm_treasure_ship_create_model(actor: usize) {
     let mut resource = crate::platform::GuestLocal::new( abi_call3!(
         D_RES_GET_RES,
         platform::read_u32(G_RES_MNG) + 4,
-        crate::platform::rel(STR_G3D_MODEL_BRRES),
-        crate::platform::rel(STR_COBTREASURESHIP)
+        crate::platform::rel(STR_COBTREASURESHIP),
+        crate::platform::rel(STR_G3D_MODEL_BRRES)
     ));
     let pane = abi_call2!(
         RES_FILE_GET_RES_MDL,
