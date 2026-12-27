@@ -50843,22 +50843,18 @@ pub unsafe fn forward_to_802cbd90_802cce00(this: usize, deleting: i32) -> usize 
 ///   `record + 0x3C` arm, and returns for every mode above `2`.
 /// - observed: both arms copy `record + 0x34` into `+0x37`, clamp the copy
 ///   count to `min(*(u16 *)(record + 0x10), *(u8 *)(this + 0x34))`, and only
-///   run the entry loop when the record count is strictly greater than the pane
-///   count.
+///   run the entry loop when that minimum is nonzero.
 /// - observed: each entry is eight bytes: the `f32` at `+0` goes to
 ///   `*(f32 *)(*(this + 0x44) + i * 4)`, the byte at `+4` goes to
-///   `*(u8 *)(*(this + 0x4C) + i)`, and bit 0 of the entry selects bit 0 of
-///   `*(u8 *)(*(this + 0x48) + i)` (see the per-arm notes).
+///   `*(u8 *)(*(this + 0x4C) + i)`. The flag updates bit 0 of
+///   `*(u8 *)(*(this + 0x48) + i)`.
 /// - observed: the mode-0 arm ends by clearing bit 0 of `+0x36`, zeroing
 ///   `+0x35` and storing the `r2 - 0x3C1C` `1.0f` at `+0x50`.
 /// - observed: the modes-1/2 arm ends by taking bit 0 of `record + 0x12` into
 ///   `+0x36`, copying `record + 0x13` to `+0x35` and `record + 0x3C` to
 ///   `+0x50`.
-/// - observed: the mode-0 flag source is the shipped `count == 0` guard, which
-///   the `count > 0` loop bound makes impossible, so the set arm always runs;
-///   that arm also computes `count << i` and reloads `record + 0x38` without
-///   reading either. The modes-1/2 arm instead tests the entry itself: mode `1`
-///   sets bit 0 unconditionally and mode `2` copies bit 0 of `entry + 5`.
+/// - Modes `0` and `1` test the mask at `record + 0x38` with `slw` and `and.`.
+///   Mode `2` copies bit 0 of `entry + 5`.
 ///
 /// # Arguments
 /// - `this`: pane record owning the arrays at `+0x44`, `+0x48`, `+0x4C` and the
@@ -50872,8 +50868,7 @@ pub unsafe fn forward_to_802cbd90_802cce00(this: usize, deleting: i32) -> usize 
 ///
 /// # Confidence
 /// high - the mode ladder, the clamps, both eight-byte layouts, every store and
-/// all three tails are literal; only the dead mode-0 `count == 0` test is
-/// reported rather than reproduced as source intent.
+/// all three tails are literal.
 pub unsafe fn light_texture_apply_binary_block_802ccab0(this: usize, record: usize) {
     let mode = ArcUnk802ccab0Record::at(record).unk_8();
 
@@ -50888,12 +50883,14 @@ pub unsafe fn light_texture_apply_binary_block_802ccab0(this: usize, record: usi
             pane_count
         };
 
-        if source_count > pane_count {
+        if count != 0 {
             let mut index = 0u32;
             while index < count {
+                let bit = 1u32.checked_shl(index & 63).unwrap_or(0);
+                let flag = platform::read_u32(record + 0x38) & bit != 0;
                 let flags = ArcUnk802ccab0::at(this).unk_48() as usize;
                 let current = ArcUnk802ccab0FlagsArr::at(flags).arr_0_x1(index as usize);
-                ArcUnk802ccab0FlagsArr::at(flags).set_arr_0_x1(index as usize, if count == 0 { current & !1 } else { current | 1 });
+                ArcUnk802ccab0FlagsArr::at(flags).set_arr_0_x1(index as usize, if flag { current | 1 } else { current & !1 });
 
                 let entry = record + 0x3C + index as usize * 8;
                 let values = ArcUnk802ccab0::at(this).unk_44() as usize;
@@ -50920,12 +50917,13 @@ pub unsafe fn light_texture_apply_binary_block_802ccab0(this: usize, record: usi
             pane_count
         };
 
-        if source_count > pane_count {
+        if count != 0 {
             let mut index = 0u32;
             let mut entry = record + 0x48;
             while index < count {
-                let flag = if mode == 1 {
-                    true
+                let flag = if ArcUnk802ccab0Record::at(record).unk_8() == 1 {
+                    let bit = 1u32.checked_shl(index & 63).unwrap_or(0);
+                    platform::read_u32(record + 0x38) & bit != 0
                 } else {
                     ArcUnk802ccab0Entry::at(entry as usize).unk_5() & 1 != 0
                 };
@@ -50950,8 +50948,10 @@ pub unsafe fn light_texture_apply_binary_block_802ccab0(this: usize, record: usi
             } else {
                 flags & !1
             });
-        ArcUnk802ccab0::at(this).set_unk_35(ArcUnk802ccab0Record::at(record).unk_13());
-        ArcUnk802ccab0::at(this).set_unk_50(ArcUnk802ccab0Record::at(record).unk_3c());
+        let byte = ArcUnk802ccab0Record::at(record).unk_13();
+        let value = ArcUnk802ccab0Record::at(record).unk_3c();
+        ArcUnk802ccab0::at(this).set_unk_35(byte);
+        ArcUnk802ccab0::at(this).set_unk_50(value);
     }
 }
 

@@ -25891,7 +25891,7 @@ pub unsafe fn update_airborne_walk_80032170(this: usize) {
         en.unk_44c().set_x(moved);
     }
 
-    let mask = 21u32 << (actor.facing() & 31);
+    let mask = 21u32.checked_shl(actor.facing() as u32 & 63).unwrap_or(0);
     if actor.bc().unk_88() & mask != 0 {
         platform::call2(
             vtable_method(this, 0x60, 0xD4),

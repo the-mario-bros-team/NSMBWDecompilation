@@ -7282,8 +7282,8 @@ pub unsafe fn combine_descendant_directions_802a5f30(out: usize, owner: usize, p
 ///   `0x38` and calls the same slot when a record's first byte is set and its
 ///   `+0x04` word is zero. `+0x109` with `+0x174 == 0` reads `+0x808`, calls the
 ///   vtable `+8` slot, walks the returned list looking for the `0x8042AC20`
-///   marker, and on a hit passes the object to the `0x801CEF60` state-bit gate
-///   (`xori`/`cntlzw`/`slw`/`rlwinm 1,31,31`); an accepted state clears
+///   marker, and on a hit checks the `0x801CEF60` state-bit gate.
+///   A missing source, missing marker or clear state bit clears
 ///   `+0x109` and calls `0x8027ED20`. `+0x106` is then cleared, and the
 ///   `+0x80C` count drives `0x8027E080(this, +0xB58 + i*0x38)`.
 ///
@@ -7345,8 +7345,7 @@ pub unsafe fn update_entry_states_8027dec0(this: usize) {
                 source = 0;
             }
         }
-        let accepted = source != 0 && dvd_state_bit_gate();
-        if accepted {
+        if source == 0 || !dvd_state_bit_gate() {
             obj8027dec0.set_unk_109(0);
             platform::call1(0x8027_ED20, this as u32);
         }
@@ -9672,7 +9671,7 @@ pub unsafe fn draw_light_textures_802cd4b0(this: u32, f1: f32, f2: f32, f3: f32,
     let flags = base_view.flags();
     let record = base_view.unk_c();
     let record_view = Obj802cd4b0Record::at(record as usize);
-    let mask = 1u32 << (record_view.bit_index() & 0x1F);
+    let mask = 1u32.checked_shl(record_view.bit_index() as u32 & 63).unwrap_or(0);
     let flag_bit = (flags as u32).rotate_left(27) & 1;
 
     if (flags & 0x10) == 0 {

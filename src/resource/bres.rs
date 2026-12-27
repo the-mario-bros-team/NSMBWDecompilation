@@ -4962,18 +4962,16 @@ pub unsafe fn mdl_material_reset_binding(this: usize, tex_bits: usize, plt_bits:
     record_view.set_texture_ref(0);
     record_view.set_palette_ref(0);
 
-    let slot = record_view.cache_slot();
-    if tex_bits != 0 && slot < 8 {
-        let mask = platform::read_u32(tex_bits) as usize;
-        if mask != 0 {
+    for handle in [tex_bits, plt_bits] {
+        if handle == 0 {
+            continue;
+        }
+        let mask = platform::read_u32(handle) as usize;
+        let slot = record_view.cache_slot();
+        if mask != 0 && slot < 8 {
             platform::write_u32(mask, platform::read_u32(mask) & !(1u32 << slot));
         }
     }
-    if plt_bits == 0 || slot > 7 {
-        return;
-    }
-    let mask = platform::read_u32(plt_bits) as usize;
-    platform::write_u32(mask, platform::read_u32(mask) & !(1u32 << slot));
 }
 
 /// Emits the texture state byte of a material record as display-list 9.
@@ -16336,7 +16334,7 @@ pub unsafe fn nw4r_ut_text_writer_base_calc_line_rect_impl(stream: usize, rect: 
                 // (`lfs f1,0xD4(r1)` / `fsubs` at 0x80232050/0x80232058).
                 let pen_after = (platform::read_f32(base + TEXT_STREAM_PEN_X)
                     - f32::from_bits(block[2])) as f64;
-                if !(advance <= zero) && !(pen_after <= stream_view.unk_4c() as f64) {
+                if advance > zero && pen_after > stream_view.unk_4c() as f64 {
                     result = 1;
                     ch = 10;
                     platform::write_u32(iterator_ptr, line_start);
@@ -16611,7 +16609,7 @@ pub unsafe fn nw4r_ut_text_writer_base_print_impl(stream: usize, text: usize, le
                     - f32::from_bits(block[2])) as f64;
                 let overflow = (stream_view.unk_4c() as f64) < advance;
                 platform::call2(RES_OBJECT_DISPOSE, base as u32, 0);
-                if !(width <= zero) && overflow {
+                if width > zero && overflow {
                     ch = 10;
                     platform::write_u32(iterator_ptr, line_start);
                     continue;
@@ -16738,7 +16736,7 @@ pub unsafe fn nw4r_ut_text_writer_base_print_impl(stream: usize, text: usize, le
             // observed: 0x80232A5C `lfs r1,0x14(r1)` (the anchor scratch), then
             // `fsubs` and two `fadds` at 0x80232A64..0x80232A6C.
             let projected = advance + (step + (pen_x - *anchor_x));
-            if !(projected <= stream_view.unk_4c()) {
+            if projected > stream_view.unk_4c() {
                 ch = 10;
                 platform::write_u32(iterator_ptr, line_start);
                 continue;

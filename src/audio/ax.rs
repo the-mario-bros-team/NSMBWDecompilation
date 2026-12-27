@@ -23714,8 +23714,8 @@ pub unsafe fn snd_objct_ply_start_foot_sound(param_1: f64, param_2: u32, param_3
 pub unsafe fn snd_speaker_mgr_set_remote_send(param_1: u32, param_2: u32, param_3: u32, param_4: u32) {
     let _ = param_1; // observed: `r3` is never read.
     let record = param_2;
-    // observed 0x8019B244 `rlwinm rc r0,r6,0,0,23` - mask 0xFF000000, not 0xFFFFFF00.
-    if param_4 & 0xFF00_0000 == 0 || record == 0 {
+    // rlwinm. r0,r6,0,0,23 keeps the upper three bytes.
+    if param_4 & 0xFFFF_FF00 == 0 || record == 0 {
         return;
     }
 

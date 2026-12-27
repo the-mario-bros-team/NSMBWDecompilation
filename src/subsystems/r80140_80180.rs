@@ -1457,23 +1457,23 @@ pub unsafe fn name_suffix_matches_8015f0a0(this: usize, object: u32) -> u32 {
 pub unsafe fn build_record_arrays_8017d7d0(this: u32, source: u32, sink: u32) {
     let obj8017d7d0 = Obj8017d7d0::at(this as usize);
     let source_view = Obj8017d7d0Source::at(source as usize);
+    let values = source_view.value_count() as u32;
     obj8017d7d0.set_unk_c(source);
     obj8017d7d0.set_unk_14(0);
-    let values = source_view.value_count() as u32;
     if values != 0 {
         let allocator = read_u32(0x8037_8008);
         let array = platform::call2(0x801D_5540, allocator, (values << 2) & 0x0003_FFFC);
         obj8017d7d0.set_unk_14(array);
         if array != 0 {
+            let base = obj8017d7d0.unk_c().wrapping_add(0x14);
             let mut index = 0u32;
             while index < read_u16(obj8017d7d0.unk_c() as usize + 0x0C) as u32 {
-                let list = obj8017d7d0.unk_c();
-                let base = list.wrapping_add(0x14);
                 let entry = base.wrapping_add(Obj8017d7d0Base::at((base as usize)).unk_0_by_4(index as usize));
                 let vtable = read_u32(sink as usize);
                 let method = read_u32(vtable as usize + 0x0C);
                 let value = platform::call4(method as usize, sink, 0x7469_6D67, entry, 0);
-                Obj8017d7d0Array::at((array as usize)).set_unk_0_by_4(index as usize, value);
+                let dest = read_u32(this as usize + 0x14);
+                Obj8017d7d0Array::at(dest as usize).set_unk_0_by_4(index as usize, value);
                 index += 1;
             }
         }
@@ -1483,11 +1483,12 @@ pub unsafe fn build_record_arrays_8017d7d0(this: u32, source: u32, sink: u32) {
     let array = platform::call2(0x801D_5540, allocator, records << 4);
     obj8017d7d0.set_unk_18(array);
     if array != 0 {
+        let records = source_view.record_count() as u32;
         obj8017d7d0.set_unk_1c(records as u16);
         platform::call3(0x8000_46B4, array, 0, records << 4);
         let mut index = 0u32;
-        while index < records {
-            let record = array.wrapping_add(index << 4);
+        while index < source_view.record_count() as u32 {
+            let record = read_u32(this as usize + 0x18).wrapping_add(index << 4);
             let record_view = Obj8017d7d0Record::at(record as usize);
             if record != 0 {
                 record_view.set_unk_0(0);
