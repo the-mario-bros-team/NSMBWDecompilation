@@ -22591,12 +22591,12 @@ pub unsafe fn d_game_display_set_play_num(wm: usize, values: usize) {
         let next = read_word(cursor, 0);
         if current != next {
             if current < next {
-                wm_spawn_1up_effects(this, slot as u32);
+                crate::platform::guest_fn!(0x8015_90B0usize, fn(usize, u32))(this, slot as u32);
             }
             if next == 0 {
-                gamescene_hud_hide_panes(this, slot as u32);
+                crate::platform::guest_fn!(0x8015_9250usize, fn(usize, u32))(this, slot as u32);
             } else if current == 0 {
-                gamescene_hud_show_panes(this, slot as u32);
+                crate::platform::guest_fn!(0x8015_94E0usize, fn(usize, u32))(this, slot as u32);
             }
 
             let id = read_global_word(W106_TABLE_802F59D0 + slot as usize * 4) as usize;
@@ -23153,7 +23153,7 @@ pub unsafe fn d_pole_rope_calc(context: usize) {
 
     // observed: the export calls `FUN_800d27b0(iVar8)`; the callee re-fetches
     // the same context, so the argument is forwarded explicitly here.
-    platform::in_frame(0x800D_27B0, || d_pole_rope_revise_pos(context));
+    crate::platform::guest_fn!(0x800D_27B0usize, fn(usize))(context);
 }
 
 /// Clamps every linked grid record onto the visible screen box.
@@ -24103,6 +24103,11 @@ pub unsafe fn da_yoshi_set_hit_tongue_reserve(this: usize) {
 /// `+0x3FC` slot's two float parameters are typed as doubles because the export
 /// prints them that way.
 pub unsafe fn da_yoshi_cc_check_attack(controller: usize, link: usize) -> u32 {
+    let da_py_mng_get_player = crate::platform::guest_fn!(0x8005_F900usize, fn(usize) -> u32);
+    let d_quake_shock_motor =
+        crate::platform::guest_fn!(0x800D_8BB0usize, fn(usize, u8, i32, u32, u32));
+    let wm_attach_complete =
+        crate::platform::guest_fn!(0x8014_EA30usize, fn(usize, usize, u32) -> u32);
     // observed: the export starts with `0x802DCD74`; its printed pair is r3:r4.
     let source = read_word(controller, 4) as usize;
     let target = read_word(link, 4) as usize;
@@ -24110,7 +24115,7 @@ pub unsafe fn da_yoshi_cc_check_attack(controller: usize, link: usize) -> u32 {
         return 0;
     }
 
-    let player = crate::game::player::da_py_mng_get_player(w109_player_index(source) as usize) as usize;
+    let player = da_py_mng_get_player(w109_player_index(source) as usize) as usize;
     if player == 0 {
         return 0;
     }
@@ -24118,7 +24123,7 @@ pub unsafe fn da_yoshi_cc_check_attack(controller: usize, link: usize) -> u32 {
     let action = read_byte(link, 0x2D);
     if action.wrapping_sub(0x13) < 3 {
         if w109_player_index(player) != w109_player_index(target) {
-            platform::in_frame(0x8014_1640, || crate::game::worldmap::d_ac_py_set_fire_ball_damage(player, action as i32));
+            crate::platform::guest_fn!(0x8014_1640usize, fn(usize, i32))(player, action as i32);
         }
         return 1;
     }
@@ -24129,8 +24134,8 @@ pub unsafe fn da_yoshi_cc_check_attack(controller: usize, link: usize) -> u32 {
             if read_byte(link, 0x2C) == 0 {
                 let effects = read_global_word(W109_G_5678);
                 let index = w109_player_index(target);
-                platform::in_frame(0x800D_8BB0, || d_quake_shock_motor(effects as usize, index, 4, 0, 0));
-                if crate::game::worldmap::wm_attach_complete(source, target, 0) != 0 {
+                d_quake_shock_motor(effects as usize, index, 4, 0, 0);
+                if wm_attach_complete(source, target, 0) != 0 {
                     // observed: `param_2[0xd2]` is a byte store at +0x348.
                     write_byte(target, 0x348, read_byte(source, 0x348));
                     w109_iface_call_f64x2_u32x4(
@@ -24145,7 +24150,7 @@ pub unsafe fn da_yoshi_cc_check_attack(controller: usize, link: usize) -> u32 {
                     );
                 }
             } else if read_byte(link, 0x2D) == 7 {
-                crate::game::player::da_pl_base_set_vs_pl_hip_attack_effect(target);
+                crate::platform::guest_fn!(0x8004_8C40usize, fn(usize))(target);
             }
         }
         return 1;

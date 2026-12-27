@@ -4355,6 +4355,12 @@ pub unsafe fn d_bc_check_obj_foot(bias: f32, actor: usize, flags: u32) -> u32 {
 /// `& 0xFFFF`/`& 0xFFF0` folds are the low-word truncations the export prints
 /// as `CONCAT44(0x43300000, word) & mask ^ 0x80000000`.
 pub unsafe fn d_bc_check_roof_player(owner: usize, position: usize, out_floor: usize) -> u32 {
+    let scroll_layer_hit_snap_point_to_grid =
+        crate::platform::guest_fn!(0x8007_2790usize, fn(usize, usize) -> u32);
+    let d_bc_get_unit_type = crate::platform::guest_fn!(0x8007_0BA0usize, fn(f64, f64, u32) -> u32);
+    let d_bc_get_unit_kind = crate::platform::guest_fn!(0x8007_0BF0usize, fn(f64, f64, u32) -> u32);
+    let d_bc_check_hit_mame_block =
+        crate::platform::guest_fn!(0x8007_0A40usize, fn(f64, f64, u32) -> u32);
     let m_vec2 = MVec2::at(position);
     let area = DBc::at(owner).unk_ec() as u32;
     let pos_x = m_vec2.x();
@@ -4364,7 +4370,7 @@ pub unsafe fn d_bc_check_roof_player(owner: usize, position: usize, out_floor: u
     let mut floor = pos_y + pad;
     // 0x80072990: a successful 0x80072790 probe already counts as "found".
     let mut result = 0u32;
-    if crate::platform::in_frame(0x8007_2790, || scroll_layer_hit_snap_point_to_grid(owner, probe.as_mut_ptr() as usize)) != 0 {
+    if scroll_layer_hit_snap_point_to_grid(owner, probe.as_mut_ptr() as usize) != 0 {
         floor = probe[4];
         result = 1;
     }
@@ -4375,8 +4381,8 @@ pub unsafe fn d_bc_check_roof_player(owner: usize, position: usize, out_floor: u
         if floor < y {
             break;
         }
-        let type_word = crate::platform::in_frame(0x8007_0BA0, || d_bc_get_unit_type(pos_x as f64, y as f64, area));
-        let info = crate::platform::in_frame(0x8007_0BF0, || d_bc_get_unit_kind(pos_x as f64, y as f64, area));
+        let type_word = d_bc_get_unit_type(pos_x as f64, y as f64, area);
+        let info = d_bc_get_unit_kind(pos_x as f64, y as f64, area);
         let row = (-(y as i32)) as u32;
         if type_word & 0x40 != 0 {
             let index = (info & 0xff) as usize * 8;
@@ -4392,7 +4398,7 @@ pub unsafe fn d_bc_check_roof_player(owner: usize, position: usize, out_floor: u
             break;
         }
         if type_word & 0x4899 != 0 {
-            let kind = crate::platform::in_frame(0x8007_0A40, || d_bc_check_hit_mame_block(pos_x as f64, y as f64, area));
+            let kind = d_bc_check_hit_mame_block(pos_x as f64, y as f64, area);
             if kind == 0 {
                 // observed 0x80072AFC / 0x80075F08 `neg r0,r0` before the
                 // conversion: the arm starts from the negative of the masked word.

@@ -7064,7 +7064,7 @@ pub unsafe fn hash_3079926_b_82942_b90(value: u32) -> i32 {
 /// high - the 4-byte `b 0x800C3BAC` is verified in the ELF and the export is
 /// the target body verbatim.
 pub unsafe fn line_angle_normalise_plus_c000_thunk(value: u16) -> i32 {
-    line_angle_normalise_plus_c000(value)
+    crate::platform::guest_fn!(0x800C_3BACusize, fn(u16) -> i32)(value)
 }
 
 // ---------------------------------------------------------------------------
@@ -12018,8 +12018,8 @@ pub unsafe fn trigger_height_snap_to_camera_z_window(this: usize, point: usize) 
     } else {
         delta = read_f32(W91_F_6) + centre;
     }
-    let front = crate::platform::in_frame(0x8007_8A70, || d_bg_get_left_limit(this));
-    let back = crate::platform::in_frame(0x8007_8C10, || d_bg_get_right_limit(this));
+    let front = crate::platform::guest_fn!(0x8007_8A70usize, fn(usize) -> f32)(this);
+    let back = crate::platform::guest_fn!(0x8007_8C10usize, fn(usize) -> f32)(this);
     let mut result = delta;
     if read_u32(G_GAME_MODE) != 2 {
         result = front;
@@ -12130,8 +12130,8 @@ pub unsafe fn calculate_scroll_bounds_fit_scales(depth: f32, scale: f32, out: us
     m_vec2.set_y(read_f32(W91_F_ONE_ALT));
     let colour_a = read_f32(G_BG_COL_A);
     let colour_b = read_f32(G_BG_COL_B);
-    let front = crate::platform::in_frame(0x8007_8A70, || d_bg_get_left_limit(this));
-    let back = crate::platform::in_frame(0x8007_8C10, || d_bg_get_right_limit(this));
+    let front = crate::platform::guest_fn!(0x8007_8A70usize, fn(usize) -> f32)(this);
+    let back = crate::platform::guest_fn!(0x8007_8C10usize, fn(usize) -> f32)(this);
     let reference = read_f32(W96_F_REF_HEIGHT);
     let mut left = reference;
     if bg_rect.unk_0() - reference < front {
@@ -16359,6 +16359,8 @@ pub unsafe fn lift_draw_toge_sprites_masked(this: usize, owner: usize, mask: u32
 /// medium - every offset and factor is literal; the two `^ 0x80000000`
 /// conversions are the signed-int-to-double idiom and are read as `i32` casts.
 pub unsafe fn lift_write_up_to_four_travel_cells(this: usize, first: i32, second: i32, flags: u32) {
+    let effect_node_submit_translated =
+        crate::platform::guest_fn!(0x800B_E7B0usize, fn(usize, usize));
     let s_lift_actor_s = SLiftActorS::at(this);
     let word_a = read_u32(W100_CELL_WORD_A);
     let word_b = read_u32(W100_CELL_WORD_B);
@@ -16371,7 +16373,7 @@ pub unsafe fn lift_write_up_to_four_travel_cells(this: usize, first: i32, second
         s_lift_actor_s.set_unk_20ec(second_f);
         s_lift_actor_s.set_unk_20f0(word_c);
         let vector = crate::platform::GuestLocal::new( [second_f, word_b as f32, word_c as f32]);
-        crate::platform::in_frame(0x800B_E7B0, || effect_node_submit_translated(this + SLiftActorS::OFFSET_SLOT_A, vector.as_ptr() as usize));
+        effect_node_submit_translated(this + SLiftActorS::OFFSET_SLOT_A, vector.as_ptr() as usize);
         s_lift_actor_s.set_unk_20f4(read_f32(W104_F_68C0) * first_f);
         s_lift_actor_s.set_unk_20f8(read_f32(W104_F_68D4) * second_f);
         s_lift_actor_s.set_unk_20fc(zero);
@@ -16381,7 +16383,7 @@ pub unsafe fn lift_write_up_to_four_travel_cells(this: usize, first: i32, second
         s_lift_actor_s.set_unk_2170(second_f);
         s_lift_actor_s.set_unk_2174(word_c);
         let vector = crate::platform::GuestLocal::new( [second_f, word_b as f32, word_c as f32]);
-        crate::platform::in_frame(0x800B_E7B0, || effect_node_submit_translated(this + SLiftActorS::OFFSET_SLOT_B, vector.as_ptr() as usize));
+        effect_node_submit_translated(this + SLiftActorS::OFFSET_SLOT_B, vector.as_ptr() as usize);
         s_lift_actor_s.set_unk_2178(zero);
         s_lift_actor_s.set_unk_217c(read_f32(W104_F_68D4) * second_f);
         s_lift_actor_s.set_unk_2180(zero);
@@ -16391,7 +16393,7 @@ pub unsafe fn lift_write_up_to_four_travel_cells(this: usize, first: i32, second
         s_lift_actor_s.set_unk_21f4(word_b);
         s_lift_actor_s.set_unk_21f8(word_c);
         let vector = crate::platform::GuestLocal::new( [first_f, word_b as f32, word_c as f32]);
-        crate::platform::in_frame(0x800B_E7B0, || effect_node_submit_translated(this + SLiftActorS::OFFSET_SLOT_C, vector.as_ptr() as usize));
+        effect_node_submit_translated(this + SLiftActorS::OFFSET_SLOT_C, vector.as_ptr() as usize);
         s_lift_actor_s.set_unk_21fc(read_f32(W104_F_68D8) * first_f);
         s_lift_actor_s.set_unk_2200(read_f32(W104_F_68BC) * second_f);
         s_lift_actor_s.set_unk_2204(zero);
@@ -16401,7 +16403,7 @@ pub unsafe fn lift_write_up_to_four_travel_cells(this: usize, first: i32, second
         s_lift_actor_s.set_unk_2278(word_b);
         s_lift_actor_s.set_unk_227c(word_c);
         let vector = crate::platform::GuestLocal::new( [first_f, word_b as f32, word_c as f32]);
-        crate::platform::in_frame(0x800B_E7B0, || effect_node_submit_translated(this + SLiftActorS::OFFSET_SLOT_D, vector.as_ptr() as usize));
+        effect_node_submit_translated(this + SLiftActorS::OFFSET_SLOT_D, vector.as_ptr() as usize);
         s_lift_actor_s.set_unk_2280(read_f32(W104_F_68D8) * first_f);
         s_lift_actor_s.set_unk_2284(zero);
         s_lift_actor_s.set_unk_2288(zero);

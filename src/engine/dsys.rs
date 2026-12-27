@@ -2067,7 +2067,7 @@ pub unsafe fn tag_processor_get_world_num(this: usize, text: usize) -> u32 {
 /// high - the handle, the digit count and the width are literal.
 pub unsafe fn tag_processor_get_course_num(this: usize) -> u32 {
     let value = platform::read_u32(text_context() + 0x3B8);
-    let digits = tag_processor_place_check(this as u32, value);
+    let digits = crate::platform::call2(0x800E_6930, this as u32, value);
     platform::call5(FN_800CDC70, value, (this + 4) as u32, 0x10, digits, 1);
     platform::call1(FN_802E441C, (this + 4) as u32)
 }
@@ -3499,7 +3499,7 @@ pub unsafe fn tag_processor_get_total_collection_coin(this: usize) -> u32 {
 /// high - the counter offset and the digit helper's arguments are literal.
 pub unsafe fn tag_processor_get_save_file_number(this: usize) -> u32 {
     let handle = platform::read_u32(text_context() + 0x3C0);
-    let digits = tag_processor_place_check(this as u32, handle);
+    let digits = crate::platform::call2(0x800E_6930, this as u32, handle);
     platform::call5(FN_800CDC70, handle, (this + 4) as u32, 0x10, digits, 1);
     platform::call1(FN_802E441C, (this + 4) as u32)
 }
@@ -9564,7 +9564,7 @@ pub unsafe fn d_switch_flag_mng_init2(param_1: u32, param_2: u32) {
     let base_view = DSwitchFlagMng::at(base);
     let flag = param_2;
     if flag != 0 {
-        platform::in_frame(0x800E_3F20, || d_switch_flag_mng_clear_time(param_1));
+        crate::platform::call1(0x800E_3F20, param_1);
         let fill = platform::read_u32(F_CONST_63B0);
         for slot in 0..8usize {
             let words = base + slot * 8; // puVar2: advances 8 words per slot
@@ -14559,6 +14559,14 @@ pub unsafe fn d_wm_map_ex_anim_info_construct(this: usize, name: u32) -> u32 {
 /// # Confidence
 /// high - the allocation, the name resolution and the three calls are literal.
 pub unsafe fn d_wm_map_ex_anim_info_create(manager: u32, record: usize, param_3: u32) -> u32 {
+    let d_wm_map_ex_anim_info_construct =
+        crate::platform::guest_fn!(0x800F_1BF0usize, fn(usize, u32) -> u32);
+    let d_wm_map_ex_anim_info_create_anim =
+        crate::platform::guest_fn!(0x800F_1F80usize, fn(usize, usize, usize, u32));
+    let d_wm_map_ex_anim_info_create_bind_node_list =
+        crate::platform::guest_fn!(0x800F_20B0usize, fn(usize, usize));
+    let d_wm_map_ex_anim_info_bind_node =
+        crate::platform::guest_fn!(0x800F_1E30usize, fn(usize, usize));
     let object = platform::call1(FN_802B9210, 0x94);
 
     let mut result = 0u32;
@@ -14567,12 +14575,12 @@ pub unsafe fn d_wm_map_ex_anim_info_create(manager: u32, record: usize, param_3:
         let base_view = Nw4rG3dResNode::at(base as usize);
         let offset = (base_view.relative_offset() as u32);
         let name = if offset == 0 { 0 } else { base.wrapping_add(offset) };
-        result = platform::in_frame(0x800F_1BF0, || d_wm_map_ex_anim_info_construct(object as usize, name));
+        result = d_wm_map_ex_anim_info_construct(object as usize, name);
     }
 
-    platform::in_frame(0x800F_1F80, || d_wm_map_ex_anim_info_create_anim(result as usize, manager as usize, record, param_3));
-    platform::in_frame(0x800F_20B0, || d_wm_map_ex_anim_info_create_bind_node_list(result as usize, manager as usize));
-    platform::in_frame(0x800F_1E30, || d_wm_map_ex_anim_info_bind_node(result as usize, manager as usize));
+    d_wm_map_ex_anim_info_create_anim(result as usize, manager as usize, record, param_3);
+    d_wm_map_ex_anim_info_create_bind_node_list(result as usize, manager as usize);
+    d_wm_map_ex_anim_info_bind_node(result as usize, manager as usize);
 
     result
 }
@@ -23644,13 +23652,13 @@ pub unsafe fn d_wm_lib_get_normalized_screen_pos(param_1: u32, param_2: u32, par
 /// high - the register shuffling and both calls are literal.
 pub unsafe fn d_wm_lib_get_normalized_project_screen_pos(param_1: u32, param_2: u32, param_3: u32, param_4: u32) {
     let mut projected = crate::platform::GuestLocal::new( [0u32; 4]);
-    platform::in_frame(0x800F_9CD0, || d_wm_lib_project_screen_pos(projected.as_mut_ptr() as u32, param_2));
+    crate::platform::call2(0x800F_9CD0, projected.as_mut_ptr() as u32, param_2);
 
     let mut pair = crate::platform::GuestLocal::new( [0f32; 2]);
     pair[0] = read_f32(projected.as_ptr() as usize);
     pair[1] = read_f32(projected.as_ptr() as usize + 4);
 
-    d_wm_lib_get_normalized_screen_pos(param_1, pair.as_mut_ptr() as u32, param_3, param_4);
+    crate::platform::call4(0x800F_9DB0, param_1, pair.as_mut_ptr() as u32, param_3, param_4);
 }
 
 // ---------------------------------------------------------------------------
@@ -23801,13 +23809,13 @@ pub unsafe fn check_screen_x_in_band_800fa070(param_1: u32) -> u32 {
 pub unsafe fn d_wm_lib_check_half_area_y(param_1: u32) -> u32 {
     let mut quarter = crate::platform::GuestLocal::new( [0u32; 4]);
     let mut three_quarters = crate::platform::GuestLocal::new( [0u32; 4]);
-    hash_ebe11615_96_e70_de8(
+    crate::platform::guest_fn!(0x800F_9F10usize, fn(u32, u32))(
         quarter.as_mut_ptr() as u32,
         three_quarters.as_mut_ptr() as u32,
     );
 
     let mut projected = crate::platform::GuestLocal::new( [0u32; 4]);
-    platform::in_frame(0x800F_9CD0, || d_wm_lib_project_screen_pos(projected.as_mut_ptr() as u32, param_1));
+    crate::platform::call2(0x800F_9CD0, projected.as_mut_ptr() as u32, param_1);
 
     let y = read_f32(projected.as_ptr() as usize + 4);
     let lower = read_f32(quarter.as_ptr() as usize + 4);
@@ -24295,10 +24303,12 @@ pub unsafe fn d_wm_lib_open_stat_over_write(param_1: i32, param_2: i32) -> i32 {
 /// # Confidence
 /// high - the loop and both calls are literal.
 pub unsafe fn d_wm_lib_get_root_point_num(param_1: u32, param_2: u32, param_3: u32) -> i32 {
+    let d_wm_lib_get_root_point_of =
+        crate::platform::guest_fn!(0x800F_A6C0usize, fn(u32, u32, i32, u32) -> i32);
     let mut count = 0i32;
     let mut index = 0i32;
     loop {
-        index = platform::in_frame(0x800F_A6C0, || d_wm_lib_get_root_point_of(param_1, param_2, index, param_3));
+        index = d_wm_lib_get_root_point_of(param_1, param_2, index, param_3);
         if index < 0 {
             break;
         }

@@ -367,6 +367,8 @@ pub unsafe fn d_line_mng_line_cross_chk3(radius: f64, a: usize, b: usize) -> u32
 /// medium - the arithmetic and stores are literal; the bearing and state
 /// roles are inferred from the call shape.
 pub unsafe fn d_line_mng_line_f_cross_chk(obj: usize, center: usize, a: usize, b: usize) -> u32 {
+    let d_line_mng_line_cross_chk3 =
+        crate::platform::guest_fn!(0x800C_1E10usize, fn(f64, usize, usize) -> u32);
     let m_vec2 = MVec2::at(center);
     let m_vec2_view = MVec2::at(b);
     let m_vec2_view_a = MVec2::at(a);
@@ -429,6 +431,8 @@ pub unsafe fn d_line_mng_line_f_cross_chk(obj: usize, center: usize, a: usize, b
 /// medium - the arithmetic, clamp and stores are literal; the angle bias
 /// roles are inferred.
 pub unsafe fn d_line_mng_circle_ul2_cross_chk(obj: usize, center: usize, a: usize, b: usize) -> u32 {
+    let d_line_mng_line_cross_chk3 =
+        crate::platform::guest_fn!(0x800C_1E10usize, fn(f64, usize, usize) -> u32);
     let m_vec2 = MVec2::at(center);
     let m_vec2_view = MVec2::at(b);
     let m_vec2_view_a = MVec2::at(a);
@@ -455,7 +459,7 @@ pub unsafe fn d_line_mng_circle_ul2_cross_chk(obj: usize, center: usize, a: usiz
             line_mng.set_unk_64(value.wrapping_add(0x3f00));
             line_mng.set_unk_50(cx);
             line_mng.set_unk_54(cy);
-            d_line_mng_change_dir(obj);
+            crate::platform::guest_fn!(0x800C_1780usize, fn(usize))(obj);
             w38_transition(obj, 0x8035_9250);
         } else {
             result = 0;
@@ -499,6 +503,8 @@ pub unsafe fn d_line_mng_circle_ul2_cross_chk(obj: usize, center: usize, a: usiz
 /// # Confidence
 /// medium - same reasoning as [`d_line_mng_circle_ul2_cross_chk`].
 pub unsafe fn d_line_mng_circle_ur2_cross_chk(obj: usize, center: usize, a: usize, b: usize) -> u32 {
+    let d_line_mng_line_cross_chk3 =
+        crate::platform::guest_fn!(0x800C_1E10usize, fn(f64, usize, usize) -> u32);
     let m_vec2 = MVec2::at(center);
     let m_vec2_view = MVec2::at(b);
     let m_vec2_view_a = MVec2::at(a);
@@ -522,7 +528,7 @@ pub unsafe fn d_line_mng_circle_ur2_cross_chk(obj: usize, center: usize, a: usiz
             line_mng.set_unk_64(value.wrapping_sub(0x100));
             line_mng.set_unk_50(cx);
             line_mng.set_unk_54(m_vec2.y());
-            d_line_mng_change_dir(obj);
+            crate::platform::guest_fn!(0x800C_1780usize, fn(usize))(obj);
             w38_transition(obj, 0x8035_9290);
         } else {
             result = 0;
@@ -565,6 +571,8 @@ pub unsafe fn d_line_mng_circle_ur2_cross_chk(obj: usize, center: usize, a: usiz
 /// # Confidence
 /// medium - same reasoning as [`d_line_mng_circle_ul2_cross_chk`].
 pub unsafe fn d_line_mng_circle_dl2_cross_chk(obj: usize, center: usize, a: usize, b: usize) -> u32 {
+    let d_line_mng_line_cross_chk3 =
+        crate::platform::guest_fn!(0x800C_1E10usize, fn(f64, usize, usize) -> u32);
     let m_vec2_view_center = MVec2::at(center);
     let m_vec2 = MVec2::at(b);
     let m_vec2_view = MVec2::at(a);
@@ -630,6 +638,8 @@ pub unsafe fn d_line_mng_circle_dl2_cross_chk(obj: usize, center: usize, a: usiz
 /// # Confidence
 /// medium - same reasoning as [`d_line_mng_circle_ul2_cross_chk`].
 pub unsafe fn d_line_mng_circle_dr2_cross_chk(obj: usize, center: usize, a: usize, b: usize) -> u32 {
+    let d_line_mng_line_cross_chk3 =
+        crate::platform::guest_fn!(0x800C_1E10usize, fn(f64, usize, usize) -> u32);
     let m_vec2 = MVec2::at(b);
     let m_vec2_view = MVec2::at(a);
     let line_mng = DLineMng::at(obj);
@@ -695,6 +705,8 @@ pub unsafe fn d_line_mng_circle_dr2_cross_chk(obj: usize, center: usize, a: usiz
 /// # Confidence
 /// medium - same reasoning as [`d_line_mng_circle_ul2_cross_chk`].
 pub unsafe fn d_line_mng_line_rhur_cross_chk(obj: usize, center: usize, a: usize, b: usize) -> u32 {
+    let d_line_mng_line_cross_chk3 =
+        crate::platform::guest_fn!(0x800C_1E10usize, fn(f64, usize, usize) -> u32);
     let m_vec2 = MVec2::at(center);
     let m_vec2_view = MVec2::at(b);
     let m_vec2_view_a = MVec2::at(a);
@@ -718,7 +730,7 @@ pub unsafe fn d_line_mng_line_rhur_cross_chk(obj: usize, center: usize, a: usize
             line_mng.set_unk_64(value.wrapping_sub(0x100));
             line_mng.set_unk_50(cx);
             line_mng.set_unk_54(m_vec2.y());
-            d_line_mng_change_dir(obj);
+            crate::platform::guest_fn!(0x800C_1780usize, fn(usize))(obj);
             w38_transition(obj, 0x8035_9350);
         } else {
             result = 0;
@@ -762,6 +774,8 @@ pub unsafe fn d_line_mng_line_rhur_cross_chk(obj: usize, center: usize, a: usize
 /// # Confidence
 /// medium - same reasoning as [`d_line_mng_circle_ul2_cross_chk`].
 pub unsafe fn d_line_mng_line_rhul_cross_chk(obj: usize, center: usize, a: usize, b: usize) -> u32 {
+    let d_line_mng_line_cross_chk3 =
+        crate::platform::guest_fn!(0x800C_1E10usize, fn(f64, usize, usize) -> u32);
     let m_vec2 = MVec2::at(center);
     let m_vec2_view = MVec2::at(b);
     let m_vec2_view_a = MVec2::at(a);
@@ -786,7 +800,7 @@ pub unsafe fn d_line_mng_line_rhul_cross_chk(obj: usize, center: usize, a: usize
             line_mng.set_unk_64(value.wrapping_add(0x3f00));
             line_mng.set_unk_50(m_vec2.x());
             line_mng.set_unk_54(m_vec2.y());
-            d_line_mng_change_dir(obj);
+            crate::platform::guest_fn!(0x800C_1780usize, fn(usize))(obj);
             w38_transition(obj, 0x8035_9390);
         } else {
             result = 0;
@@ -829,6 +843,8 @@ pub unsafe fn d_line_mng_line_rhul_cross_chk(obj: usize, center: usize, a: usize
 /// # Confidence
 /// medium - same reasoning as [`d_line_mng_circle_ul2_cross_chk`].
 pub unsafe fn d_line_mng_line_rhll_cross_chk(obj: usize, center: usize, a: usize, b: usize) -> u32 {
+    let d_line_mng_line_cross_chk3 =
+        crate::platform::guest_fn!(0x800C_1E10usize, fn(f64, usize, usize) -> u32);
     let m_vec2_view_center = MVec2::at(center);
     let m_vec2 = MVec2::at(b);
     let m_vec2_view = MVec2::at(a);
@@ -894,6 +910,8 @@ pub unsafe fn d_line_mng_line_rhll_cross_chk(obj: usize, center: usize, a: usize
 /// # Confidence
 /// medium - same reasoning as [`d_line_mng_circle_ul2_cross_chk`].
 pub unsafe fn d_line_mng_line_rhlr_cross_chk(obj: usize, center: usize, a: usize, b: usize) -> u32 {
+    let d_line_mng_line_cross_chk3 =
+        crate::platform::guest_fn!(0x800C_1E10usize, fn(f64, usize, usize) -> u32);
     let m_vec2 = MVec2::at(b);
     let m_vec2_view = MVec2::at(a);
     let line_mng = DLineMng::at(obj);
@@ -962,11 +980,11 @@ pub unsafe fn d_line_mng_calc_rotate_to_circle_rev(obj: usize, base: i16, flag: 
     let line_mng = DLineMng::at(obj);
     let stored = line_mng.unk_64();
     if flag == 0 {
-        let delta = hash_3079926_b_82942_b90(stored as u32);
-        line_mng.set_unk_64(((base as i32) - delta) as u16);
+        let delta = crate::platform::call1(0x800C_3B50, stored as u32) as u16;
+        line_mng.set_unk_64(((base as i32) - delta as i32) as u16);
     } else {
-        let delta = line_angle_normalise_plus_c000(stored);
-        line_mng.set_unk_64(((base as i32) + delta) as u16);
+        let delta = crate::platform::call1(0x800C_3BA0, stored as u32) as u16;
+        line_mng.set_unk_64(((base as i32) + delta as i32) as u16);
     }
 }
 
@@ -1007,11 +1025,11 @@ pub unsafe fn d_line_mng_calc_rotate_to_circle_prev(obj: usize, base: i16, flag:
     let line_mng = DLineMng::at(obj);
     let stored = line_mng.unk_64();
     if flag == 0 {
-        let delta = hash_3079926_b_82942_b90(stored as u32);
-        line_mng.set_unk_64(((base as i32) + delta) as u16);
+        let delta = crate::platform::call1(0x800C_3B50, stored as u32) as u16;
+        line_mng.set_unk_64(((base as i32) + delta as i32) as u16);
     } else {
-        let delta = line_angle_normalise_plus_c000(stored);
-        line_mng.set_unk_64(((base as i32) - delta) as u16);
+        let delta = crate::platform::call1(0x800C_3BA0, stored as u32) as u16;
+        line_mng.set_unk_64(((base as i32) - delta as i32) as u16);
     }
 }
 
@@ -1878,7 +1896,7 @@ pub unsafe fn d_line_mng_mov_frm_leftupper(obj: usize, point: usize, flag: u32) 
 /// high - the call, the constant and the two-term formula are literal.
 pub unsafe fn d_line_mng_initialize_state_left45(obj: usize) {
     let line_mng = DLineMng::at(obj);
-    line_clamp_x_to_target_span(obj);
+    crate::platform::guest_fn!(0x800C_3AD0usize, fn(usize))(obj);
     let half = read_f32(W38_F_6818);
     line_mng.set_unk_64(0xe000);
     let y = (line_mng.unk_54() - half) + (line_mng.unk_40() - line_mng.unk_50());
@@ -4100,7 +4118,7 @@ pub unsafe fn d_line_mng_init_term_ck_pos(this: usize) {
 pub unsafe fn d_line_mng_init(speed: f64, this: usize, point: usize, mode: u8, variant: u8) {
     let line_mng = DLineMng::at(this);
     line_mng.set_unk_69(mode);
-    d_line_mng_init_term_ck_pos(this);
+    crate::platform::guest_fn!(0x800C_1810usize, fn(usize))(this);
     let start_x = MVec2::at(point).x();
     let start_y = MVec2::at(point).y();
     let step = read_f32(W93_F_6848);

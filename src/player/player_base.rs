@@ -1208,7 +1208,12 @@ pub unsafe fn da_pl_base_set_sound_ply_mode(player: usize) {
 /// medium - the control flow and constants were verified against `main.elf`;
 /// the individual state meanings are inferred from their use.
 pub unsafe fn da_pl_base_slip_power_set(player: usize, param_2: u32) {
-    if da_pl_base_is_saka(player) == 0 {
+    let da_pl_base_ice_power_change = crate::platform::guest_fn!(0x8004_C1E0usize, fn(usize, u32));
+    let da_pl_base_get_saka_move_accele =
+        crate::platform::guest_fn!(0x8004_B580usize, fn(usize, u32) -> f32);
+    let da_pl_base_get_saka_stop_accele =
+        crate::platform::guest_fn!(0x8004_B520usize, fn(usize, u32) -> f32);
+    if crate::platform::guest_fn!(0x8004_B1A0usize, fn(usize) -> u32)(player) == 0 {
         if param_2 == 1 {
             // observed 0x8004BB24: event flag 0x31 picks 0.09, clear picks 0.05.
             let rate = if platform::call2(0x8005_6CF0, player as u32, 0x31) == 0 {
@@ -1221,7 +1226,7 @@ pub unsafe fn da_pl_base_slip_power_set(player: usize, param_2: u32) {
         } else {
             // observed: 0x8004BC80 is the full animation-rate selection path;
             // it reads the same pose state and is called only here.
-            da_pl_base_normal_power_set(player);
+            crate::platform::guest_fn!(0x8004_BC80usize, fn(usize))(player);
         }
         return;
     }
@@ -1317,7 +1322,8 @@ pub unsafe fn da_pl_base_slip_power_set(player: usize, param_2: u32) {
 /// high - every constant and branch was checked against the instruction
 /// stream at `0x8004C1E0..0x8004C304`.
 pub unsafe fn da_pl_base_ice_power_change(player: usize, param_2: u32) {
-    let pose = da_pl_base_get_power_change_type(player, 0);
+    let da_pl_base_is_saka = crate::platform::guest_fn!(0x8004_B1A0usize, fn(usize) -> u32);
+    let pose = crate::platform::guest_fn!(0x8004_BF00usize, fn(usize, u32) -> u32)(player, 0);
     if pose != 1 && !(pose == 2 && param_2 == 1) {
         return;
     }
@@ -2924,6 +2930,14 @@ pub unsafe fn da_pl_base_demo_anm_boss_attention(player: usize) {
 /// high - the Ghidra C was checked against the full instruction stream,
 /// including the `bgt`/`blt` condition bits at `0x8004B7F8..0x8004B834`.
 pub unsafe fn da_pl_base_move_speed_set(player: usize) {
+    let da_pl_base_set_sand_move_speed =
+        crate::platform::guest_fn!(0x8004_B640usize, fn(usize) -> u32);
+    let da_pl_base_get_power_change_type =
+        crate::platform::guest_fn!(0x8004_BF00usize, fn(usize, u32) -> u32);
+    let da_pl_base_get_ice_saka_slip_off_speed =
+        crate::platform::guest_fn!(0x8004_B5E0usize, fn(usize) -> f32);
+    let da_pl_base_get_saka_max_speed_ratio =
+        crate::platform::guest_fn!(0x8004_B4C0usize, fn(usize, u32) -> f32);
     if da_pl_base_set_sand_move_speed(player) != 0 || platform::call2(0x8005_6CF0, player as u32, 0x96) != 0 {
         return;
     }
@@ -2937,7 +2951,7 @@ pub unsafe fn da_pl_base_move_speed_set(player: usize) {
 
     if !has_entry {
         crate::game::layouts::DBaseActor::at(player as usize).set_forward_speed_target(0.0);
-        if da_pl_base_check_saka_reverse(player) != 0 {
+        if crate::platform::guest_fn!(0x8004_B160usize, fn(usize) -> u32)(player) != 0 {
             crate::game::layouts::DBaseActor::at(player as usize).set_forward_speed(0.0);
         } else if da_pl_base_get_power_change_type(player, 0) == 1 {
             crate::game::layouts::DBaseActor::at(player as usize).set_forward_speed_target(da_pl_base_get_ice_saka_slip_off_speed(player));
@@ -3250,6 +3264,7 @@ pub unsafe fn da_pl_base_air_power_set(player: usize) {
 /// high - the constants `0.45/0.55/0.5/3.0` and all four branches were
 /// checked in `main.elf`.
 pub unsafe fn da_pl_base_calc_wind_speed(player: usize) {
+    let hash_7_cc1596_c_3_a264_c7_d = crate::platform::guest_fn!(0x8004_C700usize, fn(f32) -> f32);
     let object = platform::call2(0x8016_2D50, 0x79, 0) as usize;
     if object == 0 {
         crate::game::layouts::DaPlBase::at(player as usize).set_unk_14c0(0.0);
