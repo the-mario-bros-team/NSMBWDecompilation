@@ -392,6 +392,25 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+- **2026-12-27, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 9:** merged `rust-nested-bodies` (`db2928c0`), then
+  worked the v24 diff-test targets, replaying each with `bin-v24/diff-test.exe --only`:
+  - **`0x80A715E0` and `0x80A71700` (Wiggler):** the frame walk reads `r1+8+4*index` past its five-entry table. At
+    index 18 it reaches the `stfd f31` slot at `+0x50`. A new `spill_saved_fpr` writes `f31` at `+0x50` and the
+    `psq_st` pair at `+0x58`, next to the GPR spill.
+  - **`0x80154F60` (`d_bg_gm_execute`):** the `+0x70` table lookup indexes past its 16 bytes into the
+    prologue's save area. The adapter now spills `r20..r31` (`_savegpr_20` at `+0xA0`) and `f17..f31` (each
+    `stfd`/`psq_st` pair from `+0xD0`).
+  - **`0x802960F0` (`nw4r_ef_normalize`):** `ps_muls0` returns frA's NaN (the input component, quieted) before
+    the scale's NaN. The Rust now checks the component first.
+  - **`0x801FC574` (live lockstep mismatch):** the state byte is `r7` (`mr r30,r7` / `stb r30,0xA`), not
+    `r4`. Fixed in the adapter.
+  - **Unchanged:** `0x8019E4C0` (`suspect`). The original faults reading seeded memory once callees are run,
+    so the seed cannot validate; not a Rust bug.
+  - **Open:** `0x80187710`. Cell 4's stores match the listing, but a non-stack write before call 14 still
+    differs, and finding it needs an instrumented diff-test.
+  - **Type-checked:** `cargo check -p native-hooks -p diff-test` passed on TRI-BEAST (`32gbultra7` and `denpc`
+    were busy).
+
 - **2026-12-27, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 8:** 21 adapter handoffs from W3, W4, W6,
   W10, W11, W12 and W13, each read in `main.dol` or the REL ELFs. Fixed:
   - **Returns:** `0x800BBDD0` returns its `f1` (`Kind::Float`). The hand adapters of `0x801EF8B0` and

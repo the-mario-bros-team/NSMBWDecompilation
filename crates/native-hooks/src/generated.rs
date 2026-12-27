@@ -119255,6 +119255,9 @@ unsafe fn n_80a715e0(
     nsmbw::platform::with_guest_runtime(runtime, || {
         // `_savegpr_26` with `r11 = r1+0x50` in the `0x60` frame.
         crate::spill_saved_gprs(gprs, 0x60, 0x38, 26);
+        // `stfd f31,0x50(r1)` / `psq_st f31,0x58(r1),0,0`: the body's frame walk
+        // reads these slots when the segment count passes the five-frame table.
+        crate::spill_saved_fpr(gprs, fprs, 0x60, 0x50, 0x58, 31);
         nsmbw::enemies::wiggler::wiggler_start_walk_normal_clips_80a715e0(gprs[3] as usize);
         0
     })
@@ -119270,6 +119273,9 @@ unsafe fn n_80a71700(
     nsmbw::platform::with_guest_runtime(runtime, || {
         // `_savegpr_26` with `r11 = r1+0x50` in the `0x60` frame.
         crate::spill_saved_gprs(gprs, 0x60, 0x38, 26);
+        // `stfd f31,0x50(r1)` / `psq_st f31,0x58(r1),0,0`: the body's frame walk
+        // reads these slots when the segment count passes the five-frame table.
+        crate::spill_saved_fpr(gprs, fprs, 0x60, 0x50, 0x58, 31);
         nsmbw::enemies::wiggler::wiggler_start_walk_angly_clips_80a71700(gprs[3] as usize);
         0
     })
@@ -233883,7 +233889,7 @@ unsafe fn n_801fc574(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::runtime::input::bta_dm_acl_change_cback(gprs[3] as usize, gprs[4] as u8);
+        nsmbw::runtime::input::bta_dm_acl_change_cback(gprs[3] as usize, gprs[7] as u8);
         0
     })
 }

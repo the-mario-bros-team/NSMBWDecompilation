@@ -16487,6 +16487,29 @@ pub(crate) unsafe fn spill_saved_gprs(
     }
 }
 
+/// Stores the caller's `f{reg}` where a prologue saves it with
+/// `stfd f{reg},double(r1)` / `psq_st f{reg},pair(r1),0,0`: the double at
+/// `frame + double`, then `ps0` and `ps1` as singles at `frame + pair` (GQR0
+/// is the unscaled float type). `frame` is as in [`spill_saved_gprs`].
+///
+/// # Safety
+/// Must run inside the hooked call, with the guest runtime installed.
+pub(crate) unsafe fn spill_saved_fpr(
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+    frame_size: u32,
+    double: u32,
+    pair: u32,
+    reg: usize,
+) {
+    let frame = gprs[1].wrapping_sub(frame_size);
+    let bits = fprs[reg][0].to_bits();
+    nsmbw::platform::write_u32(frame.wrapping_add(double) as usize, (bits >> 32) as u32);
+    nsmbw::platform::write_u32(frame.wrapping_add(double + 4) as usize, bits as u32);
+    nsmbw::platform::write_u32(frame.wrapping_add(pair) as usize, (fprs[reg][0] as f32).to_bits());
+    nsmbw::platform::write_u32(frame.wrapping_add(pair + 4) as usize, (fprs[reg][1] as f32).to_bits());
+}
+
 /// Stores the back-chain word of an aligned `stwux` frame: `rlwinm
 /// r11,r1,0,27,31` / `subfic r11,r11,-size` / `stwux r1,r1,r11` writes the
 /// entry `sp` at `(sp & !31) - size`, the new 32-byte-aligned `r1`.
