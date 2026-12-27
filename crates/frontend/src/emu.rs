@@ -392,6 +392,10 @@ pub struct Course {
     pub entrance: Option<u8>,
     /// Play the course's Super Guide recording (`Replay/otehon`).
     pub guide: bool,
+    /// Play the course's Hint Movie recording (`Replay/otakara`): the letter's
+    /// index in the game's table `SUCG` (`0x8042D13C`), the `+4` byte of the
+    /// course record that `createReplayPath` takes as its variant.
+    pub hint: Option<u8>,
 }
 
 /// `dScene_c`'s requested scene (r13 - 0x6F50, a u16): the id waits there
@@ -425,6 +429,14 @@ fn switch_course(sys: &mut System, c: Course) -> Result<(), String> {
         // +7) and its kind at +8 (1 is the Super Guide's).
         record[7] |= 1;
         record[8..12].copy_from_slice(&1u32.to_be_bytes());
+    }
+    if let Some(variant) = c.hint {
+        // Kind 4 is `otakara` (`createReplayPath`'s folder table); +4 picks
+        // the S/U/C/G letter, and each player's file `_1`..`_4` that exists
+        // is played (`dScCrsin_c` probes all four).
+        record[4] = variant;
+        record[7] |= 1;
+        record[8..12].copy_from_slice(&4u32.to_be_bytes());
     }
     let info = sys.mem.read_u32(INFO.va()).map_err(|_| "dInfo_c")?;
     // As the world map does just before (d_basesNP 0x8079F790).

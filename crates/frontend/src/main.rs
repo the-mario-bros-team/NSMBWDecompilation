@@ -142,8 +142,9 @@ nsmbw-port --phase4-native-check [--json] <disc-dir|layout.arc|file.brlyt|file.b
   --settings-buttons the game menus' Settings buttons in a scripted (--press) or headless run too
   --gameplay-options with --headless: settings.toml's Gameplay options, as a window has them (else all off);
                      with --press or --headless: player 1's character pick too (otherwise a player's game only)
-  --course <w>-<l>[:<area>[:<entrance>]][:guide]  when the game next starts a course, start this one instead
-                                          (:guide: the Super Guide plays it from its recording)
+  --course <w>-<l>[:<area>[:<entrance>]][:guide|:hint=S|U|C|G]  when the game next starts a course, start this one instead
+                                          (:guide: the Super Guide plays it from its recording;
+                                          :hint=<S|U|C|G>: a Hint Movie, Replay/otakara/<w>-<l>_<letter>_<players>.bin)
                      (numbered as Stage/WW-LL.arc; scripts/to-map.press enters World 1-1 from boot)
   flags override settings.toml for this run only";
 
@@ -218,12 +219,20 @@ struct Args {
 
 /// `<world>-<level>[:<area>[:<entrance>]][:guide]`, numbered as the files in
 /// `Stage/` (`3-24` is `Stage/03-24.arc`); entrance 255 is the default.
-/// `guide` plays the course's Super Guide recording.
+/// `guide` plays the course's Super Guide recording; `hint=<S|U|C|G>` its Hint Movie.
 fn parse_course(v: &str) -> Result<emu::Course, String> {
     let bad = || format!("--course {v}: expected <world>-<level>[:<area>[:<entrance>]], e.g. 3-24");
     let (spec, guide) = match v.strip_suffix(":guide") {
         Some(rest) => (rest, true),
         None => (v, false),
+    };
+    let (spec, hint) = match spec.rsplit_once(":hint=") {
+        Some((rest, letter)) if !guide => {
+            let index = ["S", "U", "C", "G"].iter().position(|l| *l == letter).ok_or_else(bad)?;
+            (rest, Some(index as u8))
+        }
+        Some(_) => return Err(bad()),
+        None => (spec, None),
     };
     let mut parts = spec.split(':');
     let (w, l) = parts.next().and_then(|c| c.split_once('-')).ok_or_else(bad)?;
@@ -233,7 +242,7 @@ fn parse_course(v: &str) -> Result<emu::Course, String> {
     }
     let mut next = || parts.next().map(|n| n.parse::<u8>().map_err(|_| bad())).transpose();
     let (area, entrance) = (next()?, next()?);
-    Ok(emu::Course { world: world - 1, level: level - 1, area, entrance, guide })
+    Ok(emu::Course { world: world - 1, level: level - 1, area, entrance, guide, hint })
 }
 
 /// `[p<n>:]<frame>:<buttons>[:<frames>]`
@@ -537,7 +546,7 @@ fn parse_args_from(
     }
     if args.snap_to_sprites
         && (!args.headless || args.check || args.boot || args.replay.is_some()
-            || !matches!(args.net, net::Mode::Off) || args.course.is_some_and(|course| course.guide))
+            || !matches!(args.net, net::Mode::Off) || args.course.is_some_and(|course| course.guide || course.hint.is_some()))
     {
         return Err("--snap-to-sprites requires a local --headless course run with --frames and no Super Guide".into());
     }
@@ -792,6 +801,23 @@ mod cli_tests {
     #[test]
     fn an_empty_benchmark_output_argument_is_rejected_early() {
         assert_eq!(parse(&["--bench-json", ""]).err().unwrap(), "--bench-json needs a path");
+    }
+
+    #[test]
+    fn course_hint_movies_parse_and_old_forms_are_unchanged() {
+        let c = parse_course("9-1:hint=S").unwrap();
+        assert_eq!((c.world, c.level, c.hint, c.guide, c.area), (8, 0, Some(0), false, None));
+        let c = parse_course("2-5:1:2:hint=G").unwrap();
+        assert_eq!((c.world, c.level, c.area, c.entrance, c.hint), (1, 4, Some(1), Some(2), Some(3)));
+        assert_eq!(parse_course("1-3:hint=U").unwrap().hint, Some(1));
+        assert_eq!(parse_course("1-3:hint=C").unwrap().hint, Some(2));
+        let c = parse_course("1-1:guide").unwrap();
+        assert!(c.guide && c.hint.is_none());
+        let c = parse_course("1-1:0:0").unwrap();
+        assert!(!c.guide && c.hint.is_none() && c.area == Some(0));
+        for bad in ["1-1:hint=X", "1-1:hint=", "1-1:hint=S:guide", "1-1:hint=s", "1-1:hint=S:4"] {
+            assert!(parse_course(bad).is_err(), "{bad}");
+        }
     }
 
     fn parse(args: &[&str]) -> Result<Args, String> {

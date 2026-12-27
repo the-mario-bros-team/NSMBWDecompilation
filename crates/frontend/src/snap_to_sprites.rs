@@ -214,6 +214,7 @@ impl Exercise {
                 area: Some(r[6]),
                 entrance: Some(r[5]),
                 guide: false,
+                hint: None,
             });
         }
         Ok(())
@@ -995,6 +996,7 @@ mod tests {
             area: None,
             entrance: None,
             guide: false,
+            hint: None,
         });
         exercise.check_deaths(1);
         assert!(exercise.retrying);
