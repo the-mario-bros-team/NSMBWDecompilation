@@ -6125,7 +6125,13 @@ pub unsafe fn bta_hh_close_act(control: usize, event: usize) {
         && reason != 0x0E
         && BTAHHDeviceCB::at(control).unk_1a() != 0
     {
-        platform::call2(0x801F_6A50, handle as u32, BTAHHDeviceCB::at(control).unk_15() as u32);
+        platform::call4(
+            0x801F_6A50,
+            handle as u32,
+            BTAHHDeviceCB::at(control).unk_15() as u32,
+            handle as u32,
+            reason,
+        );
         platform::call3(
             BTA_HH_NOTIFY_DISCONNECT,
             0x17,
@@ -6136,7 +6142,7 @@ pub unsafe fn bta_hh_close_act(control: usize, event: usize) {
         platform::write_u8(BTA_HH_OPEN_COUNT, open_count);
         BTAHHDeviceCB::at(control).set_unk_1a(0);
 
-        let mut status = crate::platform::GuestLocal::new( [0u8; 1]);
+        let mut status = crate::platform::GuestLocal::new([0u8, handle as u8]);
         status[0] = if reason as u8 != 0 { 6 } else { 0 };
         let callback = platform::read_u32(BTA_HH_APP_CALLBACK);
         if callback != 0 {
@@ -6147,7 +6153,7 @@ pub unsafe fn bta_hh_close_act(control: usize, event: usize) {
             );
         }
         if BTAHHDeviceCB::at(control).unk_17() != 0 {
-            platform::call1(0x8021_0100, handle as u32);
+            platform::call1(0x8021_0100, BTAHHDeviceCB::at(control).unk_16() as u32);
             platform::call1(0x8020_0000, control as u32);
         }
         platform::call0(0x8020_0190);
@@ -11212,15 +11218,15 @@ pub unsafe fn bta_dm_send_hci_reset_801fd2a4() {
 /// medium - the `3 * id + i` indexing, terminator and indirect calls are
 /// literal; the table meanings are inferred from their use.
 pub unsafe fn bta_dm_sm_execute(msg: usize) -> u32 {
-    let id = (platform::read_u16(msg) & 0xFF) as usize;
     let mut i = 0;
     while i < 2 {
+        let id = (platform::read_u16(msg) & 0xFF) as usize;
         let action = platform::read_u8(BTA_DM_HANDLER_TABLE + id * 3 + i);
         if action == 0x0D {
             return 1;
         }
         let handler = crate::game::layouts::BtaDmActionTableRecord::at(BTA_DM_ACTION_TABLE).entry(action as usize);
-        platform::call1(handler as usize, msg as u32);
+        platform::call2(handler as usize, msg as u32, id as u32);
         i += 1;
     }
     1
@@ -11262,12 +11268,13 @@ pub unsafe fn bta_dm_search_sm_execute(msg: usize) -> u32 {
 
     let mut i = 0;
     while i < 2 {
+        let id = (platform::read_u16(msg) & 0xFF) as usize;
         let action = platform::read_u8(record + id * 3 + i) as usize;
         if action == 0x12 {
             return 1;
         }
         let handler = crate::game::layouts::BtaDmStateActionsRecord::at(BTA_DM_STATE_ACTIONS).entry(action);
-        platform::call1(handler as usize, msg as u32);
+        platform::call2(handler as usize, msg as u32, id as u32);
         i += 1;
     }
     1
@@ -11873,10 +11880,10 @@ pub unsafe fn bte_hcisu_send(event: usize, value: u16) {
     let methods = platform::read_u32(SDA_HID_METHOD_TABLE);
     if methods != 0 {
         let slot = HidMethodTable801f9b50::at(methods as usize).unk_c();
-        platform::call2(slot as usize, event as u32, value as u32);
+        platform::call2(slot as usize, event as u32, methods);
         return;
     }
-    gki_freebuf(event);
+    platform::call1(0x801F_7240, event as u32);
 }
 
 /// Opens the HID-host transport through method-table slots `+0` and `+4`.
@@ -11947,7 +11954,7 @@ pub unsafe fn bte_hcisu_close() {
     }
     let close = HidMethodTable801f9b50::at(methods as usize).unk_8();
     if close != 0 {
-        platform::call0(close as usize);
+        platform::call1(close as usize, methods);
     }
 }
 
@@ -18391,10 +18398,10 @@ pub unsafe fn wud_sync_stored_dev_info_to_nand() -> u32 {
     let mut result;
     // observed: `countLeadingZeros(count - 1) >> 5 == 0`, i.e. `count != 1`.
     if extensions.wrapping_sub(1) != 0 {
-        platform::call3(MEMSET, WUD_LINK_OBJECT_A as u32, 0, 700);
-        let token = disable_interrupts();
+        platform::call3(MEMSET, BTA_HH_LINK_KEY_TABLE as u32, 0, 700);
+        let token = crate::platform::guest_fn!(0x801B_1140usize, fn() -> u32)();
         let count = platform::read_u8(WUD_ADD_COUNT);
-        restore_interrupts(token);
+        platform::call1(0x801B_1180, token);
         platform::write_u8(WUD_LINK_OBJECT_A, count);
 
         let mut index = 0usize;
@@ -18403,21 +18410,21 @@ pub unsafe fn wud_sync_stored_dev_info_to_nand() -> u32 {
             let device = platform::read_u32(node) as usize;
             platform::call3(
                 MEMCPY,
-                (BTA_HH_LINK_KEY_TABLE + index * 0x46) as u32,
+                (BTA_HH_LINK_KEY_TABLE + (index & 0xFF) * 0x46) as u32,
                 (device + 0x40) as u32,
                 6,
             );
             platform::call3(
                 MEMCPY,
-                (BTA_HH_LINK_KEY_TABLE + 6 + index * 0x46) as u32,
-                device as u32,
+                (BTA_HH_LINK_KEY_TABLE + 6 + (index & 0xFF) * 0x46) as u32,
+                platform::read_u32(node),
                 0x40,
             );
             index += 1;
             node = WudSlotLink801f0180::at(node).unk_8() as usize;
         }
         // observed: "%d devices is stored into SC", index.
-        wud_debug_print();
+        platform::call2(0x801F_6A70, 0x8034_629C, index as u8 as u32);
 
         if platform::call1(BT_CONFIG_FLUSH, WUD_LINK_OBJECT_A as u32) == 0 {
             result = 0x16;
@@ -19890,14 +19897,13 @@ pub unsafe fn bta_hh_co_data(_r3: u32, _r4: u32, _r5: u32, _r6: u32, _r7: u32, a
     // (the sixth argument register), not r3.
     if app_id != 3 {
         // observed: "Invalid app_id = %d".
-        wud_debug_print();
+        platform::call2(0x801F_6A70, 0x8034_73B8, app_id);
         return;
     }
     let callback = platform::read_u32(WUD_HID_RECV_CALLBACK);
     if callback != 0 {
-        // observed: `bcctr` with r3..r8 intact - forward them
-        // (r3 = channel, r4 = payload for __wpadReceiveCallback).
-        platform::call6(callback as usize, _r3, _r4, _r5, _r6, _r7, app_id);
+        // The callback lookup overwrites r6 with the WUD base.
+        platform::call6(callback as usize, _r3, _r4, _r5, WUD_PAIR_CALLBACK_3120 as u32, _r7, app_id);
     }
 }
 

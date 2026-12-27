@@ -17152,16 +17152,19 @@ pub unsafe fn exi_intrrupt_handler(raw_0x0: u32, raw_0x4: u32) {
 /// copy is `// unknown:` (the export only reads `0xCD006810`, it never stores
 /// the word).
 pub unsafe fn ext_intrrupt_handler(raw_0x0: u32, raw_0x4: u32) {
-    let channel = ((raw_0x0 as i32 - 0x0b) / 3) as u32;
-    call1(0x801b_1510, 0x0050_0000u32 >> (channel * 3));
-    let flags = exi_control(channel, EXI_FLAGS);
-    let callback = read_u32(exi_control(channel, EXI_IMM_CB));
+    let channel = (raw_0x0.wrapping_sub(0x0b) as i32 / 3) as u32;
+    // srw takes six shift bits and yields zero for counts 32 through 63.
+    let shift = channel.wrapping_mul(3) & 63;
+    call1(0x801b_1510, 0x0050_0000u32.checked_shr(shift).unwrap_or(0));
+    let control = (EXI_CONTROL as u32).wrapping_add(channel.wrapping_mul(EXI_CONTROL_STRIDE as u32)) as usize;
+    let flags = control + EXI_FLAGS;
+    let callback = read_u32(control + EXI_IMM_CB);
     write_u32(flags, read_u32(flags) & 0xffff_fff7);
     if callback != 0 {
         let mut context = crate::platform::GuestLocal::new( [0u8; 0x2d8]);
         call1(0x801a_cf80, context.as_mut_ptr() as u32);
         call1(0x801a_cd40, context.as_mut_ptr() as u32);
-        write_u32(exi_control(channel, EXI_IMM_CB), 0);
+        write_u32(control + EXI_IMM_CB, 0);
         let target = crate::platform::guest_fn!(callback as usize, fn(u32, u32));
         target(channel, raw_0x4);
         call1(0x801a_cf80, context.as_mut_ptr() as u32);
