@@ -8,6 +8,18 @@ use crate::platform::{call1, call2, call3, call4, call5, call6, fadds, fsubs, re
 use crate::runtime::cpp::{ptmf_scall_target, Descriptor};
 use super::fctiwz;
 
+/// `lfs` widening of a single to a double register: bit-exact, so a
+/// signalling NaN keeps its payload (the host `as f64` would quiet it).
+#[inline]
+fn lfs_f64(value: f32) -> f64 {
+    if value.is_nan() {
+        let bits = value.to_bits() as u64;
+        f64::from_bits(((bits & 0x8000_0000) << 32) | 0x7FF0_0000_0000_0000 | ((bits & 0x007F_FFFF) << 29))
+    } else {
+        value as f64
+    }
+}
+
 /// Writes fixed values, starting at `+0x30`.
 ///
 /// # Original (untabled)
@@ -1352,9 +1364,10 @@ pub unsafe fn call_slot_284_806b4dc0(this: usize) -> f32 {
     let object_60 = read_u32(this + 0x60) as usize;
     let method = read_u32(object_60 + 0x284) as usize;
     // The method's result is `f1`, not `r3`.
-    let result = platform::guest_fn!(method, fn(u32) -> f32)(this as u32);
+    // 0x806B4DE8: `fmuls f1, f0, f1` takes the method's raw double `f1`.
+    let result = platform::guest_fn!(method, fn(u32) -> f64)(this as u32);
     let global = read_f32(platform::rel(0x807C_AAA8usize));
-    (f64::from(global) * f64::from(result)) as f32
+    platform::fmuls(f64::from(global), result)
 }
 
 /// Computes a result from memory.
@@ -3863,8 +3876,8 @@ pub unsafe fn step_through_8009b400_806bc6e0(this: usize) -> u32 {
     write_u16(this + 0x100, 0);
     write_u16(this + 0x102, field_7fbd3e5c as u16);
     write_u16(this + 0x104, 0);
-    let method_call = platform::guest_fn!(0x801C_0BD0, fn(u32, u32, u32, f32, f32, f32) -> u32);
-    method_call((this + 0x7C) as u32, 2, 0, field_ac, field_b0, field_b4);
+    let method_call = platform::guest_fn!(0x801C_0BD0, fn(u32, u32, u32, f64, f64, f64) -> u32);
+    method_call((this + 0x7C) as u32, 2, 0, lfs_f64(field_ac), lfs_f64(field_b0), lfs_f64(field_b4));
     let global_2 = read_f32(platform::rel(0x807C_AD74usize));
     write_f32(this + 0x794, global_2);
     write_f32(this + 0x798, global_2);
@@ -7739,8 +7752,8 @@ pub unsafe fn step_through_801c0bd0_806c66e0(this: usize) -> u32 {
     let field_ac = read_f32(this + 0xAC);
     let field_b0 = read_f32(this + 0xB0);
     let field_b4 = read_f32(this + 0xB4);
-    let method_call = platform::guest_fn!(0x801C_0BD0, fn(u32, f32, f32, f32) -> u32);
-    method_call((this + 0x7C) as u32, field_ac, field_b0, field_b4);
+    let method_call = platform::guest_fn!(0x801C_0BD0, fn(u32, f64, f64, f64) -> u32);
+    method_call((this + 0x7C) as u32, lfs_f64(field_ac), lfs_f64(field_b0), lfs_f64(field_b4));
     call2(0x8016_A170, (this + 0x544) as u32, (this + 0x7C) as u32);
     let result_3 = call2(0x8016_A150, (this + 0x544) as u32, (this + 0xDC) as u32);
     result_3

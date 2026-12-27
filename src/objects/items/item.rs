@@ -253,9 +253,11 @@ pub unsafe fn destroy_item_on_probe_80a85ad0(actor: usize) {
 pub unsafe fn shift_item_by_parent_y_80a85c70(actor: usize) {
     let parent = call1(SEARCH_BASE_BY_ID, DaEnItem::at(actor).unk_bd0()) as usize;
     if parent != 0 {
-        let lift = DaEnItemParent::at(parent).unk_83c();
-        DBaseActor::at(actor).pos().set_y(DBaseActor::at(actor).pos().y() - lift);
-        DaEnItem::at(actor).set_spawn_y(DaEnItem::at(actor).spawn_y() - lift);
+        // 0x80A85C9C: `fneg` then `fadds`; the negation is kept opaque so a
+        // NaN lift keeps its flipped sign as on Broadway.
+        let neg_lift = core::hint::black_box(-DaEnItemParent::at(parent).unk_83c());
+        DBaseActor::at(actor).pos().set_y(DBaseActor::at(actor).pos().y() + neg_lift);
+        DaEnItem::at(actor).set_spawn_y(DaEnItem::at(actor).spawn_y() + neg_lift);
     }
 }
 
@@ -909,24 +911,22 @@ pub unsafe fn step_item_toward_target_80a86610(actor: usize) -> u32 {
     let goal = DBaseActor::at(actor).speed_target().y();
     let mut reached = 0u32;
 
-    if goal <= current {
-        if current <= goal {
-            if current == goal {
-                reached = 1;
-            }
-        } else {
-            current -= step;
-            if current < goal {
-                reached = 1;
-                current = goal;
-            }
-        }
-    } else {
+    // 0x80A8661C/0x80A86640: `fcmpo` + `bge`/`ble`, so an unordered compare
+    // (NaN) falls to the equality test and leaves `current` unchanged.
+    if current < goal {
         current += step;
         if goal < current {
             reached = 1;
             current = goal;
         }
+    } else if current > goal {
+        current -= step;
+        if !(current >= goal) {
+            reached = 1;
+            current = goal;
+        }
+    } else if current == goal {
+        reached = 1;
     }
 
     DBaseActor::at(actor).speed().set_y(current);
