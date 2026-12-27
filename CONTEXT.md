@@ -386,6 +386,12 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+- **2026-12-27, Claude (TRI-BEAST, WitherBlitz), coordinator, `bin-v20` (`4acda45c`):** merged the worker rounds
+  and PlexPC patches made after v19. Gate on 32gbultra7 PASS: 98/98 RAM hashes, 13,216,297,630 instructions,
+  39,229 switched, 52,843 validated, **0 failed**, 26,301 inconclusive. E1 SDK accounted run: 23,174 validated,
+  0 failed; `0x801B24C0` still only inconclusive (fix is in the next build). The v19 `diff-test` figure of
+  38,499 recorded below carried old passes over: a full run of v19 gives 38,226 / 39,291 (437 FAIL).
+  The ledger's `rust_file` column is stale: map addresses to files through the native-hooks adapters.
 - **2026-12-27, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 6:** merged `570ff1f0` (`9c9bc881`).
   Its conflicts in `src/player/player.rs` and `src/runtime/bt.rs` keep round 5's live `r4`/`va_list` forwarding.
   Then, each read in `main.dol` or the REL ELFs:
@@ -421,6 +427,13 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   Checked and unchanged: `0x802344E0`/`0x80234720` (no FP use; every callee and offset matches). **Not built
   or gated:** checked only with `rustfmt --check` on the changed functions and `git diff --check`.
 
+- **2026-12-26, Claude (TRI-BEAST, WitherBlitz), coordinator, `bin-v19` (`6812a88a`):** took over from
+  Antigravity (out of quota). Gate PASS: 98/98 RAM hashes, 13,216,297,630 instructions, 39,229 bodies switched,
+  52,843 checks validated, **0 failed**, 26,301 inconclusive. E1 SDK accounted run: 0 failed, 107 of 108 called
+  hooks validated. `diff-test` (cumulative): 38,499 / 39,291 pass, 277 FAIL (234 DOL, 43 REL), 158 suspect,
+  350 untested, 5 alias, 2 timeout. Live scene sweeps on v18/v19 still report failed checks in `0x8008F380`,
+  `0x800CA5C0` and `0x800E85A0`: these are open. Worker branches and the PlexPC patches after v19 are merged
+  locally for v20 and not pushed until they pass the same gate.
 - **2026-12-26, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 4:** checked against `main.dol`.
   `0x801BBBD0`: the adapter now passes `gprs[4]` (the interrupted `OSContext`, `mr r28,r4`), not the
   interrupt number in `r3`. `0x80250D40` now takes `r5`/`r6` and forwards `r3`-`r6` to `0x80254910`.
