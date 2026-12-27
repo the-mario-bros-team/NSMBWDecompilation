@@ -792,6 +792,8 @@ struct PendingNative {
     /// it returned (the RAM it left then includes that thread's work).
     thread: u32,
     switched: bool,
+    /// A poll separated entry and return. Require an independent guest replay.
+    crossed_slice: bool,
 }
 
 /// The shadow's stack for the body's guest calls (inside the ignored
@@ -1082,6 +1084,7 @@ const MMIO_SNAPSHOT: &[u32] = &[0x801D_5700, 0x801D_5990, 0x8022_43C0, 0x8022_46
 /// A CPU and RAM that run the body for validation without touching the live
 /// machine. Guest calls the body makes run here too.
 struct ShadowRuntime {
+    replay_slices: bool,
     cpu: Cpu,
     mem: Mem,
     blocks: Blocks,
@@ -1106,6 +1109,7 @@ impl ShadowRuntime {
         let mmio_hw = Rc::new(RefCell::new(None));
         let mmio_snapshot = Rc::new(RefCell::new(None));
         Self {
+            replay_slices: std::env::var("NSMBW_RUST_LOCKSTEP_REPLAY").as_deref() == Ok("1"),
             cpu: Cpu::new(),
             mem: Mem::new(Box::new(ShadowMmio {
                 accessed: mmio_accessed.clone(),
@@ -1242,6 +1246,45 @@ impl ShadowRuntime {
         };
         self.cpu = saved;
         Ok(result)
+    }
+
+    /// Prove the live return is reproducible from entry RAM without hardware
+    /// advances. This check has no stack, FIFO or ABI exemptions. Preserve
+    /// entry bytes for the Rust run. A replay writing any additional page
+    /// cannot be rewound here, so decline it. On rejection the next load
+    /// resynchronizes every page dirtied by either machine.
+    fn replay_return(&mut self, pending: &PendingNative, live: &Mem, cpu: &mut Cpu) -> bool {
+        let elapsed = cpu.cycles.saturating_sub(pending.cpu.cycles);
+        if elapsed > 8 * SLICE {
+            return false;
+        }
+        let mut saved = Vec::new();
+        for page in live.dirty_pages() {
+            if saved.len() == 64 {
+                return false;
+            }
+            let Some(bytes) = self.mem.ram(page, PAGE) else {
+                return false;
+            };
+            saved.push((page, bytes.to_vec()));
+        }
+        if self.run_function(pending.addr, pending.return_to, elapsed, &[]) != Some(elapsed)
+            || self.mmio_accessed.get()
+            || self.cpu.calls != cpu.calls
+            || !same_cpu_state(&mut self.cpu, cpu)
+            || self.mem.dirty_pages().any(|page| !live.is_dirty(page))
+            || first_ram_difference(&self.mem, live, &[], None).is_some()
+        {
+            return false;
+        }
+        for (page, bytes) in saved {
+            self.mem
+                .ram_mut(page, PAGE)
+                .unwrap()
+                .copy_from_slice(&bytes);
+        }
+        self.cpu = pending.cpu.clone();
+        true
     }
 
     /// Runs the guest function at `entry` on the shadow until it returns to
@@ -3072,28 +3115,34 @@ impl System {
             // The original always runs; the body is checked on a shadow.
             let thread = self.mem.read_u32(CURRENT_THREAD).unwrap_or(0);
             if self.native_pending.is_some() {
-                let (switched, at_return) = {
+                let (switched, at_return, crossed) = {
                     let pending = self.native_pending.as_mut().unwrap();
                     pending.switched |= thread != pending.thread;
                     (
                         pending.switched,
                         pending.return_to == pc && self.cpu.gpr[1] == pending.sp,
+                        pending.crossed_slice,
                     )
                 };
                 if at_return {
                     self.finish_lockstep();
-                    return true;
-                }
-                if !switched {
+                    // The ordinary dispatcher would have discarded this call
+                    // at the poll. Do not swallow a hook at its return site.
+                    if !crossed {
+                        return true;
+                    }
+                } else if switched {
+                    // A suspended thread may never return to this frame.
+                    self.discard_lockstep();
+                } else if crossed
+                    && self.native_body(pc).is_some()
+                    && self.body_stats(pc)[0] < u64::from(self.native_budget)
+                {
+                    // Preserve every validation opportunity of the single-slice run.
+                    self.discard_lockstep();
+                } else {
                     return false;
                 }
-                // The call switched threads, so `finish_lockstep` would
-                // count it inconclusive whenever it eventually returned
-                // here. Count it now and free the checker: a call whose
-                // thread never comes back (suspended, or idle in a
-                // --no-audio run) otherwise wedges every later check
-                // behind this one pending call.
-                self.discard_lockstep();
             }
             let Some(body) = self.native_body(pc) else { return false };
             if self.message_thread_operation(body).is_some()
@@ -3526,6 +3575,7 @@ impl System {
             tb_reads: self.cpu.tb_reads,
             thread: self.mem.read_u32(CURRENT_THREAD).unwrap_or(0),
             switched: false,
+            crossed_slice: false,
         });
         self.body_stats(pc)[0] += 1;
     }
@@ -3550,6 +3600,11 @@ impl System {
         let Some(body) = self.native_body(pending.addr) else { return };
         let fifo = self.hw.borrow().cpu_fifo();
         let Some(shadow) = self.native_shadow.as_mut() else { return };
+        if pending.crossed_slice && !shadow.replay_return(&pending, &self.mem, &mut self.cpu) {
+            self.native_inconclusive += 1;
+            self.body_stats(pending.addr)[3] += 1;
+            return;
+        }
         // The body's guest calls run where the original's callees did: below
         // its frame on the same (copied) stack.
         shadow.stack_top = original_frame(&shadow.mem, pending.addr)
@@ -3615,7 +3670,10 @@ impl System {
             || r4 == Some(self.cpu.gpr[4]);
         let r3_ok =
             (self.native_void.contains(&pending.addr) || r3 == self.cpu.gpr[3]) && f1_ok && r4_ok;
-        if diff.is_none() && r3_ok {
+        if diff.is_none() && r3_ok && pending.crossed_slice && shadow.mmio_accessed.get() {
+            self.native_inconclusive += 1;
+            self.body_stats(pending.addr)[3] += 1;
+        } else if diff.is_none() && r3_ok {
             self.native_validated += 1;
             self.body_stats(pending.addr)[1] += 1;
         } else {
@@ -5181,7 +5239,33 @@ impl System {
         if let Some(validator) = &mut self.memcpy_validator {
             validator.cancel_at_slice_boundary();
         }
-        self.end_slice();
+        // Opt-in lockstep only. Never delay a poll, retain a check across
+        // fields, or use a device snapshot/delegated read across a poll.
+        let extend = self.native_pending.as_ref().is_some_and(|p| {
+            self.native_shadow.as_ref().is_some_and(|s| s.replay_slices)
+                && (self.cpu.pc != p.return_to || self.cpu.gpr[1] != p.sp)
+                && self.cpu.cycles.saturating_sub(p.cpu.cycles) < 8 * SLICE
+                && self.cpu.exceptions == p.exceptions
+                && self.cpu.tb_reads == p.tb_reads
+                && self.mem.ram(CURRENT_THREAD, 4) == Some(p.thread.to_be_bytes().as_slice())
+                && matches!(self.native_body(p.addr), Some(RegisteredBody::Function(_)))
+                && !MMIO_SNAPSHOT.contains(&p.addr)
+                && !MMIO_READ_DELEGATE.contains(&p.addr)
+        });
+        if extend {
+            let running = self
+                .slices
+                .borrow_mut()
+                .end_slice(&mut self.cpu, &mut self.mem);
+            let pending = self.native_pending.as_mut().unwrap();
+            if running && self.hw.borrow().ios_writes == pending.ios_writes {
+                pending.crossed_slice = true;
+            } else {
+                self.discard_lockstep();
+            }
+        } else {
+            self.end_slice();
+        }
         let s = self.slices.borrow();
         *end = s.end;
         s.stop
