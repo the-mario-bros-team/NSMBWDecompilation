@@ -1393,7 +1393,7 @@ pub unsafe fn arc_open(handle: usize, path: usize, info: usize) -> u32 {
     }
 
     // observed: 128-byte buffer (`local_98[127]` plus the terminator byte).
-    let mut buffer = crate::platform::GuestLocal::new( [0u8; 128]);
+    let mut buffer = crate::platform::GuestLocal::at_frame_unwritten(8, [0u8; 128]);
     let base = buffer.as_mut_ptr() as usize;
     arc_warning_dir(handle, base);
 
@@ -2160,7 +2160,7 @@ unsafe fn res_archive_destroy(object: usize) {
 /// high - the mode check, file-info writes and pointer arithmetic are explicit.
 pub unsafe fn egg_archive_get_file(object: usize, path: usize, size_out: usize) -> u32 {
     let object_view = EGGArchive::at(object);
-    let mut info = crate::platform::GuestLocal::new( [0u32; 7]);
+    let mut info = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 7]);
     let opened = arc_open(
         object + RES_ARCHIVE_HANDLE,
         path,
@@ -14350,9 +14350,9 @@ pub unsafe fn nw4r_math_plane_set(out: usize, a: usize, b: usize, c: usize, _gqr
     let bz = psq_load(b + 8, gqr);
     let cz = psq_load(c + 8, gqr);
 
-    let edge_c = crate::platform::GuestLocal::new( [cx - ax, cy - ay, cz - az]);
-    let edge_b = crate::platform::GuestLocal::new( [bx - ax, by - ay, bz - az]);
-    let mut cross = crate::platform::GuestLocal::new( [0.0_f32; 3]);
+    let edge_c = crate::platform::GuestLocal::at_frame(0x20, [cx - ax, cy - ay, cz - az]);
+    let edge_b = crate::platform::GuestLocal::at_frame(0x14, [bx - ax, by - ay, bz - az]);
+    let mut cross = crate::platform::GuestLocal::at_frame_unwritten(8, [0.0_f32; 3]);
     // observed: the call order is `(edge c-a, edge b-a, out)`.
     platform::call3(
         G3D_CROSS3,
@@ -14510,18 +14510,18 @@ pub unsafe fn nw4r_g3d_detail_get_res_key_frame_anm_result(time: f64, track: usi
     let gqr = 0x0005_0005u32;
     let count = track_view.key_count() as u32;
     let start = track_view.start_time() as f64;
-    let last_key = track + count.wrapping_sub(1) as usize * 12 + 8;
+    let last_key = (track as u32).wrapping_add(count.wrapping_sub(1).wrapping_mul(12)).wrapping_add(8) as usize;
     let last_key_view = G3dKeyFrameKey::at(last_key);
     let last = last_key_view.unk_0() as f64;
-    if start < time {
-        if time < last {
+    if !(time <= start) {
+        if !(last <= time) {
             let (_, count_value) = psq_round(count as f32, gqr);
             let rate = track_view.rate();
-            let scaled = rate * (((time - start) * count_value as f64) as f32);
+            let scaled = rate * ((time - start) as f32 * count_value);
             let (stored, _) = psq_round(scaled, gqr);
             let guess = psq_lane(stored, gqr) as usize;
             let mut key = track + 8 + guess * 12;
-            if G3dKeyFrameKey::at(key).unk_0() as f64 <= time {
+            if !(time < G3dKeyFrameKey::at(key).unk_0() as f64) {
                 loop {
                     let next = key + 12;
                     let next_view = G3dKeyFrameKey::at(next);
@@ -14602,17 +14602,17 @@ pub unsafe fn nw4r_g3d_g3d_resanmtexpat_cpp_search_frame(time: f64, track: usize
     let gqr = 0x0005_0005u32;
     let count = track_view.key_count() as u32;
     let start = track_view.start_time() as f64;
-    let last_key = track + count.wrapping_sub(1) as usize * 8 + 8;
+    let last_key = (track as u32).wrapping_add(count.wrapping_sub(1).wrapping_mul(8)).wrapping_add(8) as usize;
     let last_key_view = G3dTexPatKey::at(last_key);
     let last = last_key_view.unk_0() as f64;
-    if start < time && time < last {
+    if !(time <= start) && !(last <= time) {
         let (_, count_value) = psq_round(count as f32, gqr);
         let rate = track_view.rate();
-        let scaled = rate * (((time - start) * count_value as f64) as f32);
+        let scaled = rate * ((time - start) as f32 * count_value);
         let (stored, _) = psq_round(scaled, gqr);
         let guess = psq_lane(stored, gqr) as usize;
         let mut key = track + 8 + guess * 8;
-        if G3dTexPatKey::at(key).unk_0() as f64 <= time {
+        if !(time < G3dTexPatKey::at(key).unk_0() as f64) {
             loop {
                 let next = key + 8;
                 let next_view = G3dTexPatKey::at(next);
@@ -14631,7 +14631,7 @@ pub unsafe fn nw4r_g3d_g3d_resanmtexpat_cpp_search_frame(time: f64, track: usize
         }
         return key;
     }
-    if start < time {
+    if !(time <= start) {
         last_key
     } else {
         track + 8
@@ -15126,7 +15126,7 @@ pub unsafe fn nw4r_math_intersection_segment3_sphere(
     if zero < length_sq {
         length = (length_sq as f64 * nw4r_math_fr_sqrt(length_sq as f64)) as f32 as f64;
     }
-    let mut direction = crate::platform::GuestLocal::new( [dx, dy, dz]);
+    let mut direction = crate::platform::GuestLocal::at_frame(0x2C, [dx, dy, dz]);
     platform::call2(
         G3D_NORMALIZE3,
         direction.as_ptr() as u32,
@@ -15134,7 +15134,7 @@ pub unsafe fn nw4r_math_intersection_segment3_sphere(
     );
     // observed: the original copies `origin.xyz` and the normalized direction
     // into one six-float block before calling `0x80239380`.
-    let point = crate::platform::GuestLocal::new( [
+    let point = crate::platform::GuestLocal::at_frame(0x20, [
         ox,
         oy,
         oz,
@@ -15142,8 +15142,8 @@ pub unsafe fn nw4r_math_intersection_segment3_sphere(
         direction[1],
         direction[2],
     ]);
-    let mut near = crate::platform::GuestLocal::<f32>::new( 0.0_f32);
-    let mut far = crate::platform::GuestLocal::<f32>::new( 0.0_f32);
+    let mut near = crate::platform::GuestLocal::<f32>::at_frame_unwritten(0x0C, 0.0_f32);
+    let mut far = crate::platform::GuestLocal::<f32>::at_frame_unwritten(8, 0.0_f32);
     let mut result = platform::in_frame(0x8023_9380, || nw4r_math_intersection_line3_sphere(
         point.as_ptr() as usize,
         shape,

@@ -1542,7 +1542,7 @@ pub unsafe fn aid_handler(_param_1: u32, interrupted_context: u32) {
         (read_u16(DSP_CONTROL_STATUS) & 0xFF5F) | 0x0008,
     );
 
-    let mut context = AlignedContext(crate::platform::GuestLocal::new([0u8; 0x2D4]));
+    let mut context = AlignedContext(crate::platform::GuestLocal::at_frame_unwritten(8, [0u8; 0x2D4]));
     let context_ptr = context.0.as_mut_ptr() as u32;
     platform::call1(FN_801ACF80, context_ptr);
     platform::call1(FN_801ACD40, context_ptr);
@@ -1938,7 +1938,7 @@ pub unsafe fn ax_out_new_frame() -> i32 {
 
     let write_index = read_u32(SDA_JAS_RING_WRITE);
     let mut next = write_index.wrapping_add(0x12);
-    let routes = crate::platform::GuestLocal::new( [
+    let routes = crate::platform::GuestLocal::at_frame(8, [
         (JAS_RING_A as u32).wrapping_add(write_index.wrapping_mul(2)),
         (JAS_RING_B as u32).wrapping_add(write_index.wrapping_mul(2)),
         (JAS_RING_C as u32).wrapping_add(write_index.wrapping_mul(2)),
@@ -2479,6 +2479,7 @@ pub unsafe fn ax_service_callback_stack() {
 /// # Confidence
 /// high - two unrolled 16-word clears are observed.
 pub unsafe fn ax_alloc_init() {
+    write_u32(SDA_JAS_PENDING_HEAD, 0);
     for block in 0..2 {
         for word in 0..0x10 {
             let offset = block * 0x40 + word * 4;
@@ -4004,7 +4005,7 @@ pub unsafe fn axfx_reverb_hi_exp_init(voice: u32) -> u32 {
 ///   `0x802DCD68` register-save thunk; it is the incoming `r3`.
 ///
 /// # Returns
-/// 1 after all three slots are cleared.
+/// The last extra buffer clear result, or zero for a null last buffer.
 ///
 /// # Side effects
 /// Zeroes every non-null sample buffer; does not clear the pointers.
@@ -4018,6 +4019,7 @@ pub unsafe fn axfx_reverb_hi_exp_init(voice: u32) -> u32 {
 pub unsafe fn bzero_delay_lines(ctx: u32) -> u32 {
     let p = ctx as usize;
 
+    let mut result = 0;
     for slot in 0..3usize {
         let main = AXFXReverbHiExp::at(p).unk_0(slot);
         if main != 0 {
@@ -4054,12 +4056,14 @@ pub unsafe fn bzero_delay_lines(ctx: u32) -> u32 {
         }
 
         let extra = AXFXReverbHiExp::at(p).unk_c8_x4(slot);
-        if extra != 0 {
-            platform::call3(FN_800046B4, extra, 0, AXFXReverbHiExp::at(p).unk_ec_x4(slot) << 2);
-        }
+        result = if extra != 0 {
+            platform::call3(FN_800046B4, extra, 0, AXFXReverbHiExp::at(p).unk_ec_x4(slot) << 2)
+        } else {
+            0
+        };
     }
 
-    1
+    result
 }
 
 /// Frees every sample buffer referenced by a voice buffer table.
@@ -8040,7 +8044,7 @@ pub unsafe fn os_init_alloc(base: u32, limit: u32, count: u32) -> u32 {
     write_u32(SDA_JAI_BLOCK_TABLE, base);
     write_u32(SDA_JAI_BLOCK_COUNT, count);
 
-    for index in 0..count {
+    for index in 0..(count as i32).max(0) as u32 {
         let node = base.wrapping_add(index.wrapping_mul(0x0C)) as usize;
         write_u32(node, 0xFFFF_FFFF);
         RecOsInitAllocNode::at(node).set_unk_8(0);
@@ -18908,7 +18912,7 @@ pub unsafe fn os_dump_context(context: usize) {
     if OSContext::at(context).unk_1a2() & 1 != 0 {
         let saved_interrupts = call0_u32(FN_801B1140);
         let previous_context = read_u32(OS_ACTIVE_CONTEXT);
-        let mut scratch = crate::platform::GuestLocal::new( [0u8; 0x2E8]);
+        let mut scratch = crate::platform::GuestLocal::at_frame_unwritten(8, [0u8; 0x2E8]);
         let scratch_ptr = scratch.as_mut_ptr() as u32;
         // inferred: the export zeroes `local_148`/`local_146`, the halfwords
         // that follow the scratch block, before installing it.
@@ -19032,7 +19036,7 @@ pub unsafe fn pack_args(base: u32, count: u32, argv: u32) -> u32 {
         let mut index = count;
         loop {
             index = index.wrapping_sub(1);
-            if index == u32::MAX {
+            if (index as i32) < 0 {
                 break;
             }
             let slot = argv.wrapping_add(index.wrapping_mul(4));
@@ -19053,7 +19057,7 @@ pub unsafe fn pack_args(base: u32, count: u32, argv: u32) -> u32 {
             RecPackArgsBlock::at(block as usize).set_unk_0(k as usize, source);
             k += 1;
         }
-        write_u32(block as usize - 4, count);
+        write_u32(block.wrapping_sub(4) as usize, count);
         RecPackArgsBase::at(base as usize).set_unk_8(block.wrapping_sub(4).wrapping_sub(base));
     }
     1
@@ -19101,7 +19105,7 @@ pub unsafe fn pack_installer_args(base: u32, count: u32, argv: u32) -> u32 {
         let mut index = count;
         loop {
             index = index.wrapping_sub(1);
-            if index == u32::MAX {
+            if (index as i32) < 0 {
                 break;
             }
             let slot = argv.wrapping_add(index.wrapping_mul(4));
@@ -19128,7 +19132,7 @@ pub unsafe fn pack_installer_args(base: u32, count: u32, argv: u32) -> u32 {
             RecPackInstallerArgsBlock::at(block as usize).set_unk_0(k as usize, source);
             k += 1;
         }
-        write_u32(block as usize - 4, count);
+        write_u32(block.wrapping_sub(4) as usize, count);
         RecPackInstallerArgsBase::at(base as usize).set_unk_8(block.wrapping_sub(4).wrapping_sub(base));
     }
     1
@@ -19347,7 +19351,7 @@ pub unsafe fn decode_801afef0(state: u32, output: u32) {
     let mut flags = 0u32;
     let mut bits = 0u32;
     let mut produced = 0u32;
-    while produced < total {
+    loop {
         if bits == 0 {
             flags = read_u32(flag_word as usize);
             flag_word = flag_word.wrapping_add(4);
@@ -19371,7 +19375,7 @@ pub unsafe fn decode_801afef0(state: u32, output: u32) {
             let mut k = 0u32;
             while k < count {
                 let byte = read_u8(output.wrapping_add(source).wrapping_sub(1) as usize);
-                write_u8(output as usize + produced as usize, byte);
+                write_u8(output.wrapping_add(produced) as usize, byte);
                 produced = produced.wrapping_add(1);
                 source = source.wrapping_add(1);
                 k += 1;
@@ -19379,11 +19383,14 @@ pub unsafe fn decode_801afef0(state: u32, output: u32) {
         } else {
             let byte = read_u8(literal as usize);
             literal = literal.wrapping_add(1);
-            write_u8(output as usize + produced as usize, byte);
+            write_u8(output.wrapping_add(produced) as usize, byte);
             produced = produced.wrapping_add(1);
         }
         flags <<= 1;
         bits -= 1;
+        if (produced as i32) >= total as i32 {
+            break;
+        }
     }
 }
 
@@ -23947,7 +23954,7 @@ pub unsafe fn snd_scene_mgr_move_miss_fin(param_1: u32) {
     let frame = SndSceneMgr::at(p).unk_40().wrapping_add(1);
     SndSceneMgr::at(p).set_unk_40(frame);
     if (frame as i32) < 0x78 {
-        if frame > 0x22 {
+        if (frame as i32) > 0x22 {
             let first = snd_calc_solve_liner_function(
                 frame as f64,
                 read_f32(SDA2_CURVE_X_525C) as f64,
@@ -26817,9 +26824,9 @@ pub unsafe fn count_cues_by_id_80197570(this: usize, id: u32, filter: i32) -> u8
 /// the status record's third word and `+0x1C` veto role are inferred from the
 /// five sibling publishers that share them.
 pub unsafe fn publish_cue_first_free_80197650(this: usize, id: u32, param_3: u32) -> u32 {
-    if NMSndObjectBase::at(this).unk_18() > 0 {
+    if (platform::call2(0x8027_5560, this as u32, 1) as i32) > 0 {
         let owner = read_u32(read_u32(SDA_SOUND_SYSTEM) as usize + 0x100);
-        let mut status = crate::platform::GuestLocal::new( [0u32; 8]);
+        let mut status = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 8]);
         platform::call3(FN_80275780, owner, id, status.as_mut_ptr() as u32);
         if status[2] == 1 && (d274_call_slot_1c(this, id) & 0xFF) != 0 {
             return 0;
@@ -26917,9 +26924,9 @@ pub unsafe fn publish_cue_reuse_or_first_free_801977a0(this: usize, id: u32, par
 /// medium - every guard and call is literal; the kind word and the wrapper's
 /// `(object, 0, value)` shape are inferred from the two sibling bodies.
 pub unsafe fn publish_cue_first_free_kind1_801978f0(this: usize, id: u32, param_3: u32, param_4: u32) -> u32 {
-    if NMSndObjectBase::at(this).unk_18() > 0 {
+    if (platform::call2(0x8027_5560, this as u32, 1) as i32) > 0 {
         let owner = read_u32(read_u32(SDA_SOUND_SYSTEM) as usize + 0x100);
-        let mut status = crate::platform::GuestLocal::new( [0u32; 8]);
+        let mut status = crate::platform::GuestLocal::at_frame_unwritten(0x10, [0u32; 8]);
         platform::call3(FN_80275780, owner, id, status.as_mut_ptr() as u32);
         if status[2] == 1 && (d274_call_slot_1c(this, id) & 0xFF) != 0 {
             return 0;
@@ -26938,7 +26945,7 @@ pub unsafe fn publish_cue_first_free_kind1_801978f0(this: usize, id: u32, param_
 
     let owner = read_u32(read_u32(SDA_SOUND_SYSTEM) as usize + 0x100);
     if platform::call2(FN_80275770, owner, id) == 1 {
-        let mut object = crate::platform::GuestLocal::<u32>::new( 0u32);
+        let mut object = crate::platform::GuestLocal::<u32>::at_frame_unwritten(8, 0u32);
         platform::call2(FN_80272C40, (object.as_mut_ptr() as *mut u32) as u32, slot as u32);
         if *object != 0 {
             platform::call3(FN_80272A10, *object, 0, param_3);

@@ -1195,7 +1195,7 @@ pub unsafe fn pausewindow_dt(this: usize, flag: i32) -> u32 {
         platform::call2(0x800C_89A0, (this + 0x70) as u32, 0xFFFF_FFFF);
         platform::call2(0x8006_C490, this as u32, 0);
         if flag > 0 {
-            platform::call1(0x802B_9280, this as u32);
+            platform::call1(0x8016_2920, this as u32);
         }
     }
     this as u32
@@ -1635,7 +1635,7 @@ pub unsafe fn clear_then_release_8017e3c0(this: u32, deleting: i32) -> u32 {
 /// the two-word `0x801845A0` result is read through `guest_fn!` as `r3:r4`.
 pub unsafe fn draw_layout_pane_outline_8017e420(this: u32, arg4: u32) {
     let arg4_view = Obj8017e420Arg4::at(arg4 as usize);
-    if arg4_view.unk_50() & 0x04 != 0 {
+    if arg4_view.unk_50() & 0x08 != 0 {
         let vtable = read_u32(this as usize);
         let method = read_u32(vtable as usize + 0x60);
         platform::call1(method as usize, this);
@@ -4445,7 +4445,7 @@ pub unsafe fn noop_8016f6d0() {}
 /// - Table: none - no data word points at `0x8016F870` (unreferenced `.text`
 ///   start; the preceding word is zero).
 /// - Observed: `0x802DCD5C` saves `r21..r31` (elided); the body returns early
-///   when `[this+0x15] == 0`; `r9 == 1` selects step `4`, else `-4`;
+///   when `[this+0x15] == 0`; `r9 == 1` selects step `-4`, else `4`;
 ///   `0x801D4860([this], 4)` is halved after `-36`; `0x801D49A0([this], 0)`
 ///   and `0x801D4460([this], size, step)` give the buffer; `0x800046B4`
 ///   clears it; `0x802E15DC(buffer, size, r10, stack-arg)` returns the count;
@@ -4487,7 +4487,7 @@ pub unsafe fn format_and_submit_buffer_8016f870(
     if base_view.unk_15() == 0 {
         return;
     }
-    let step = if a6 == 1 { 4 } else { 0xFFFF_FFFC };
+    let step = if a6 == 1 { 0xFFFF_FFFC } else { 4 };
     let raw = platform::call2(0x801D_4860, base_view.unk_0(), 4);
     let size = raw.wrapping_sub(36) >> 1;
     platform::call2(0x801D_49A0, base_view.unk_0(), 0);
@@ -4654,7 +4654,7 @@ pub unsafe fn format_and_submit_buffer_80170000(
     if base_view.unk_15() == 0 {
         return;
     }
-    let step = if a6 == 1 { 4 } else { 0xFFFF_FFFC };
+    let step = if a6 == 1 { 0xFFFF_FFFC } else { 4 };
     let raw = platform::call2(0x801D_4860, base_view.unk_0(), 4);
     let size = raw.wrapping_sub(36) >> 1;
     platform::call2(0x801D_49A0, base_view.unk_0(), 0);
@@ -5336,7 +5336,7 @@ pub unsafe fn run_indexed_helper_loop_801661d0(this: u32) {
     let chosen_view = Obj80165780Target::at(chosen as usize);
     let count = chosen_view.unk_18();
     let mut index = 0u32;
-    while index < count {
+    while (index as i32) < count as i32 {
         platform::call2(0x8016_6280, this, index);
         index += 1;
     }
@@ -5389,7 +5389,7 @@ pub unsafe fn run_indexed_helper_loop_80166dd0(this: u32) {
     let chosen_view = Obj80165780Target::at(chosen as usize);
     let count = chosen_view.unk_18();
     let mut index = 0u32;
-    while index < count {
+    while (index as i32) < count as i32 {
         platform::call2(0x8016_6E80, this, index);
         index += 1;
     }
@@ -5816,7 +5816,7 @@ pub unsafe fn run_indexed_helper_loop_80167a00(this: u32) {
     let target = obj80165780.unk_4();
     let mut supported = 0u32;
     if target != 0 {
-        let descriptor = crate::platform::GuestLocal::new([0x802F_8658u32]);
+        let descriptor = crate::platform::GuestLocal::at_frame(8, [0x802F_8658u32]);
         let vtable = platform::read_u32(target as usize);
         if platform::call2(
             platform::read_u32((vtable + 0x08) as usize) as usize,
@@ -5831,7 +5831,7 @@ pub unsafe fn run_indexed_helper_loop_80167a00(this: u32) {
     let chosen_view = Obj80165780Target::at(chosen as usize);
     let count = chosen_view.unk_18();
     let mut index = 0u32;
-    while index < count {
+    while (index as i32) < count as i32 {
         platform::call2(0x8016_7AB0, this, index);
         index += 1;
     }

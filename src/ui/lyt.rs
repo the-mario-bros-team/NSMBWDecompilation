@@ -9600,7 +9600,7 @@ pub unsafe fn text_writer_base_calc_string_rect_8018ca40(writer: usize, rect: us
 /// # Confidence
 /// medium - same flow as [`text_writer_base_calc_string_rect_8018ca40`] with the wide accumulator.
 pub unsafe fn text_writer_base_calc_string_rect_8018f400(writer: usize, rect: usize, text: usize, length: i32) {
-    let mut copy = crate::platform::GuestLocal::new( [0u8; 0x60]);
+    let mut copy = crate::platform::GuestLocal::at_frame_unwritten(8, [0u8; 0x60]);
     let copy_ptr = copy.as_mut_ptr() as usize;
     copy_text_state(copy_ptr, writer);
     platform::in_frame(0x8019_0300, || text_writer_base_calc_string_rect_impl_80190300(copy_ptr, rect, text, length));
@@ -9840,7 +9840,7 @@ pub unsafe fn text_writer_base_calc_string_rect_impl_80190300(writer: usize, rec
     let mut remaining = length;
     let mut cursor = text;
     loop {
-        let mut local = crate::platform::GuestLocal::new( [0.0f32; 4]);
+        let mut local = crate::platform::GuestLocal::at_frame(8, [0.0f32; 4]);
         let consumed = platform::in_frame(0x8018_FF00, || text_writer_base_calc_line_rect_impl_8018ff00(writer, local.as_mut_ptr() as usize, cursor, remaining));
         cursor = (cursor as u32).wrapping_add((consumed as u32).wrapping_mul(2)) as usize;
         remaining = remaining.wrapping_sub(consumed);
@@ -10126,7 +10126,7 @@ pub unsafe fn text_writer_base_calc_line_rect_impl(writer: usize, rect: usize, t
     let hbm_text_writer_char = HbmTextWriterChar::at(writer);
     let font = char_writer_get_font(writer) as usize;
 
-    let mut tag_state = crate::platform::GuestLocal::new( [0u32; 5]);
+    let mut tag_state = crate::platform::GuestLocal::at_frame(0x38, [0u32; 5]);
     tag_state[0] = p32(writer);
     tag_state[1] = p32(text);
 
@@ -10170,7 +10170,7 @@ pub unsafe fn text_writer_base_calc_line_rect_impl(writer: usize, rect: usize, t
             break;
         }
         if character < 0x20 {
-            let mut local = crate::platform::GuestLocal::new( [0.0f32; 4]);
+            let mut local = crate::platform::GuestLocal::at_frame(0x18, [0.0f32; 4]);
             local[0] = x as f32;
             local[1] = 0.0;
             local[2] = 0.0;
@@ -10303,7 +10303,7 @@ pub unsafe fn text_writer_base_calc_line_rect_impl_8018ff00(writer: usize, rect:
     let hbm_text_writer_wchar = HbmTextWriterWchar::at(writer);
     let font = char_writer_get_font(writer) as usize;
 
-    let mut tag_state = crate::platform::GuestLocal::new( [0u32; 5]);
+    let mut tag_state = crate::platform::GuestLocal::at_frame(0x38, [0u32; 5]);
     tag_state[0] = p32(writer);
     tag_state[1] = p32(text);
 
@@ -10347,7 +10347,7 @@ pub unsafe fn text_writer_base_calc_line_rect_impl_8018ff00(writer: usize, rect:
             break;
         }
         if character < 0x20 {
-            let mut local = crate::platform::GuestLocal::new( [0.0f32; 4]);
+            let mut local = crate::platform::GuestLocal::at_frame(0x18, [0.0f32; 4]);
             local[0] = x as f32;
             local[1] = 0.0;
             local[2] = 0.0;
@@ -10938,8 +10938,8 @@ pub unsafe fn text_writer_base_adjust_cursor_801909f0(
 
     let alignment = flags & 0x333;
     if alignment != 0x300 && alignment != 0 {
-        let mut rect = crate::platform::GuestLocal::new( [0.0f32; 4]);
-        let mut copy = crate::platform::GuestLocal::new( [0u8; 0x60]);
+        let mut rect = crate::platform::GuestLocal::at_frame(0x28, [0.0f32; 4]);
+        let mut copy = crate::platform::GuestLocal::at_frame_unwritten(0xF8, [0u8; 0x60]);
         let copy_ptr = copy.as_mut_ptr() as usize;
         copy_text_state(copy_ptr, writer);
         platform::in_frame(0x8019_0300, || text_writer_base_calc_string_rect_impl_80190300(copy_ptr, rect.as_mut_ptr() as usize, text, length));
@@ -10962,8 +10962,8 @@ pub unsafe fn text_writer_base_adjust_cursor_801909f0(
 
     match flags & 3 {
         1 => {
-            let mut rect = crate::platform::GuestLocal::new( [0.0f32; 4]);
-            let mut copy = crate::platform::GuestLocal::new( [0u8; 0x60]);
+            let mut rect = crate::platform::GuestLocal::at_frame(0x18, [0.0f32; 4]);
+            let mut copy = crate::platform::GuestLocal::at_frame_unwritten(0x98, [0u8; 0x60]);
             let copy_ptr = copy.as_mut_ptr() as usize;
             copy_text_state(copy_ptr, writer);
             char_writer_set_cursor(0.0, 0.0, copy_ptr);
@@ -10976,8 +10976,8 @@ pub unsafe fn text_writer_base_adjust_cursor_801909f0(
             );
         }
         2 => {
-            let mut rect = crate::platform::GuestLocal::new( [0.0f32; 4]);
-            let mut copy = crate::platform::GuestLocal::new( [0u8; 0x60]);
+            let mut rect = crate::platform::GuestLocal::at_frame(8, [0.0f32; 4]);
+            let mut copy = crate::platform::GuestLocal::at_frame_unwritten(0x38, [0u8; 0x60]);
             let copy_ptr = copy.as_mut_ptr() as usize;
             copy_text_state(copy_ptr, writer);
             char_writer_set_cursor(0.0, 0.0, copy_ptr);
@@ -13363,14 +13363,12 @@ pub unsafe fn hbmseq_run_event(message: usize, command: usize) {
 /// [`hbmsyn_get_relative_pitch`] must be readable.
 ///
 /// # Confidence
-/// medium - the arithmetic and every store are exact; `0x802DCC4C` is modelled
-/// with Rust's saturating `as i32`, and the conversion sequence is documented
-/// in [`hbmsyn_get_relative_pitch`].
+/// high - the two single-precision multiplies feed the unsigned conversion at `0x802DCC4C`.
 pub unsafe fn hbmsyn_setup_src(record: usize) {
     let window_record_view = LytWindowRecord::at(record);
     let scale = hbmsyn_get_relative_pitch(record);
     let product = (window_record_view.unk_24() as f64 * scale) as f32;
-    let value = (read_f32(WND_F32_5F70) * product) as i32;
+    let value = call_f64_i32(FN_802DCC4C, (read_f32(WND_F32_5F70) * product) as f64);
 
     let window = window_record_view.unk_4() as usize;
     let voice_view = HbmAxVoice::at(window);
@@ -13405,13 +13403,12 @@ pub unsafe fn hbmsyn_setup_src(record: usize) {
 /// `record + 0x04` must point to a live window object.
 ///
 /// # Confidence
-/// medium - same conversion caveat as [`hbmsyn_setup_src`]; the single store and
-/// the flag OR are exact.
+/// high - the two single-precision multiplies feed the unsigned conversion at `0x802DCC4C`.
 pub unsafe fn hbmsyn_update_src(record: usize) {
     let window_record = LytWindowRecord::at(record);
     let scale = hbmsyn_get_relative_pitch(record);
     let product = (window_record.unk_24() as f64 * scale) as f32;
-    let value = (read_f32(WND_F32_5F70) * product) as i32;
+    let value = call_f64_i32(FN_802DCC4C, (read_f32(WND_F32_5F70) * product) as f64);
 
     let window = window_record.unk_4() as usize;
     let window_fields = UirLytWindow2::at(window);
@@ -13559,7 +13556,7 @@ pub unsafe fn hbmsyn_setup_pcm16(record: usize) {
 
     if glyph_ref.unk_8().wrapping_add(glyph_ref.unk_c()) == 0 {
         window_record.set_unk_20(0);
-        let length = glyph_ref.unk_8();
+        let length = read_u32(window_record.unk_18() as usize + 0x08);
         let base = read_u32(window_record.unk_8() as usize + 0x1C)
             .wrapping_add(read_u32(window_record.unk_18() as usize + 0x04));
 
@@ -13635,7 +13632,7 @@ pub unsafe fn hbmsyn_setup_pcm8(record: usize) {
 
     if glyph_ref.unk_8().wrapping_add(glyph_ref.unk_c()) == 0 {
         window_record.set_unk_20(0);
-        let length = glyph_ref.unk_8();
+        let length = read_u32(window_record.unk_18() as usize + 0x08);
         let base = read_u32(window_record.unk_8() as usize + 0x20)
             .wrapping_add(read_u32(window_record.unk_18() as usize + 0x04));
 
@@ -15469,7 +15466,7 @@ pub unsafe fn int_unnamed_lyt_text_box_cpp_calc_line_rect_impl(
     let bounds = UtRect::at(rect);
     let font = char_writer_get_font(writer) as usize;
 
-    let mut tag_state = crate::platform::GuestLocal::new( [0u32; 5]);
+    let mut tag_state = crate::platform::GuestLocal::at_frame(0x48, [0u32; 5]);
     tag_state[0] = p32(writer);
 
     rect_view.set_unk_0(0.0);
@@ -15511,7 +15508,7 @@ pub unsafe fn int_unnamed_lyt_text_box_cpp_calc_line_rect_impl(
         }
 
         if character < 0x20 {
-            let mut local = crate::platform::GuestLocal::new( [0.0f32; 4]);
+            let mut local = crate::platform::GuestLocal::at_frame(0x18, [0.0f32; 4]);
             local[0] = x as f32;
             local[1] = 0.0;
             local[2] = 0.0;
@@ -16515,7 +16512,7 @@ pub unsafe fn draw_window_glyph_frame_801866f0(window: usize, context: u32) {
 pub unsafe fn select_window_glyph_matrix_80184490(window: usize, record: usize) {
     let record_fields = UirLytRecord::at(record);
     let matrix_record = LytGlyphMatrixRecord::at(record);
-    let mut matrix = crate::platform::GuestLocal::new( [0f32; 12]);
+    let mut matrix = crate::platform::GuestLocal::at_frame_unwritten(8, [0f32; 12]);
     let negative = matrix_record.unk_40() - matrix_record.unk_38() < 0.0;
     let pointer = if (record_fields.unk_50() & 0x80) == 0 {
         crate::runtime::dvd::psmtx_concat(
@@ -17666,7 +17663,7 @@ pub unsafe fn write_value_801850d0(text_box: usize, index: u32, source: usize) {
 /// # Arguments
 /// * `text_box` - pane owning the table.
 /// * `index` - packed entry index; the original adds
-///   `(index & 0x7FFF_FFFC) >> 1` and `index & 3`.
+///   `(index >> 1) & 0x7FFF_FFFC` and `index & 3`.
 ///
 /// # Returns
 /// The byte at `+0xD8 + offset`.
@@ -17677,7 +17674,7 @@ pub unsafe fn write_value_801850d0(text_box: usize, index: u32, source: usize) {
 /// # Confidence
 /// high - two `rlwinm` masks, one add and one byte load.
 pub unsafe fn get_byte_d8_80185110(text_box: usize, index: u32) -> u8 {
-    let offset = (((index & 0x7FFF_FFFC) >> 1) + (index & 3)) as usize;
+    let offset = (((index >> 1) & 0x7FFF_FFFC) + (index & 3)) as usize;
     read_u8(text_box + 0xD8 + offset)
 }
 
@@ -17702,7 +17699,7 @@ pub unsafe fn get_byte_d8_80185110(text_box: usize, index: u32) -> u8 {
 /// # Confidence
 /// high - same index decode as the reader, one byte store.
 pub unsafe fn write_value_80185130(text_box: usize, index: u32, value: u32) {
-    let offset = (((index & 0x7FFF_FFFC) >> 1) + (index & 3)) as usize;
+    let offset = (((index >> 1) & 0x7FFF_FFFC) + (index & 3)) as usize;
     write_u8(text_box + 0xD8 + offset, value as u8);
 }
 

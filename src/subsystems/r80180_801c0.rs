@@ -202,8 +202,8 @@ pub unsafe fn get_vi_current_field_801bdee0() -> u32 {
     let frame_view = Obj801BDEE0::at(frame as usize);
     let base = frame_view.unk_18() as u32;
     let divisor = frame_view.unk_1a() as u32;
-    let quotient = (high.wrapping_sub(1) as u32) / divisor;
-    let mixed = base ^ (low.wrapping_sub(1) as u32).wrapping_shl(1).wrapping_add(quotient);
+    let quotient = (high as u32).wrapping_sub(1).checked_div(divisor).unwrap_or(0);
+    let mixed = base ^ (low as u32).wrapping_sub(1).wrapping_shl(1).wrapping_add(quotient);
     let shifted = ((base as u64) << mixed.leading_zeros()) as u32;
     let bit = shifted >> 31;
     platform::call1(0x801B_1180, token);
@@ -302,7 +302,7 @@ pub unsafe fn set_vi_dimming_timeout_801be350(value: u32) -> u32 {
 pub unsafe fn call_method60_if_flagged_80183fd0(this: u32, arg4: u32) {
     let nw4hbmlyt_picture = Nw4hbmlytPicture::at(this as usize);
     let arg4_view = Obj80183FD0Arg4::at(arg4 as usize);
-    if nw4hbmlyt_picture.unk_c() != 0 && arg4_view.unk_50() & 0x04 != 0 {
+    if nw4hbmlyt_picture.unk_c() != 0 && arg4_view.unk_50() & 0x08 != 0 {
         let vtable = read_u32(this as usize);
         let method = read_u32(vtable as usize + 0x60);
         platform::call1(method as usize, this);
@@ -1301,7 +1301,7 @@ pub unsafe fn reset_list_state_8019c920(this: u32) {
 ///   `index < [[mgr+0x5BC]+0x3C]` loop calls `0x80278780(list,index)` and
 ///   `0x8027A850(entry,0,10)`; `0x8019E9A0([0x8042A4B0],r31,1.0)`;
 ///   `0x80196150([0x8042A488],r31,1.0)`; `[this+0x34]=0`; `[this+0x30] =
-///   old & 0x7F`.
+///   old & 0xFE`.
 ///
 /// # Arguments
 /// * `this` - object whose `+0x30`/`+0x34` words are reset (r3).
@@ -1333,7 +1333,7 @@ pub unsafe fn fade_list_and_set_level_8019cc70(this: u32) {
     platform::guest_fn!(0x8019_6150, fn(u32, u32, f32))(manager, level, 1.0);
     obj8019_c920.set_unk_34(0);
     let flags = obj8019_c920.unk_30();
-    obj8019_c920.set_unk_30(flags & 0x7F);
+    obj8019_c920.set_unk_30(flags & 0xFE);
 }
 
 // ---------------------------------------------------------------------------

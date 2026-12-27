@@ -151,9 +151,9 @@ pub unsafe fn match_name_suffix_800d8020(this: u32, text: u32) -> u32 {
 pub unsafe fn destroy_object_800d8540(this: u32, deleting: i32) -> u32 {
     if this != 0 {
         let member = this.wrapping_add(0x14);
-        write_u32(member as usize, 0x8032_9958);
-        platform::call1(0x8016_D4B0, member);
         if member != 0 {
+            write_u32(member as usize, 0x8032_9958);
+            platform::call1(0x8016_D4B0, member);
             platform::call2(0x802D_7B20, member, 0);
         }
         if deleting > 0 {
@@ -976,7 +976,7 @@ pub unsafe fn destroy_object_800ee2b0(this: u32, deleting: i32) -> u32 {
         let items = base_view.item_array();
         if items != 0 {
             let mut i = 0u32;
-            while i < base_view.item_count() {
+            while (i as i32) < base_view.item_count() as i32 {
                 let entry = Obj800ee2b0ItemArray::at(base_view.item_array() as usize).unk_0_by_4(i as usize);
                 platform::call1(0x800F_1AA0, entry);
                 i += 1;
@@ -1130,7 +1130,7 @@ pub unsafe fn destroy_object_800f6e30(this: u32, deleting: i32) -> u32 {
         platform::call2(0x8016_A780, this.wrapping_add(0x13C), 0xFFFF_FFFF);
         platform::call2(0x800F_2770, this, 0);
         if deleting > 0 {
-            platform::call1(0x802B_9280, this);
+            platform::call1(0x8016_2920, this);
         }
     }
     this
@@ -3389,7 +3389,7 @@ pub unsafe fn match_name_suffix_800de8b0(this: u32, text: u32) -> u32 {
 /// literal; the pair is treated as two `f32`s because the stores are `stfs`.
 pub unsafe fn store_source_point_800e3550(this: u32, source: u32, scale: f32) {
     let obj800e3550 = Obj800e3550::at(this as usize);
-    let mut out = platform::GuestLocal::new([0f32; 2]);
+    let mut out = platform::GuestLocal::at_frame_unwritten(8, [0f32; 2]);
     let vtable = read_u32(source as usize);
     let method = read_u32((vtable + 0x14) as usize);
     platform::call2(method as usize, out.as_mut_ptr() as u32, source);
@@ -6034,16 +6034,15 @@ pub unsafe fn find_point_by_name_and_get_link_800f3270(this: u32, name: u32, arg
 /// is inferred from the four-byte compares.
 pub unsafe fn find_matching_pair_800f5850(this: u32, first: u32, second: u32) -> u32 {
     let obj800f5850 = Obj800f5850::at(this as usize);
-    let count = obj800f5850.count();
     let mut index = 0u32;
-    while index < count {
+    while (index as i32) < obj800f5850.count() as i32 {
         let pair_a = platform::call2(0x800F_5830, this, index);
         let pair_b = platform::call2(0x800F_5830, this, index);
         let word_a = pair_a.wrapping_add(1);
         let word_b = pair_b.wrapping_add(5);
         let direct = platform::call3(0x802E_1BD0, word_a, first, 4) == 0
             && platform::call3(0x802E_1BD0, word_b, second, 4) == 0;
-        let swapped = platform::call3(0x802E_1BD0, word_b, first, 4) == 0
+        let swapped = !direct && platform::call3(0x802E_1BD0, word_b, first, 4) == 0
             && platform::call3(0x802E_1BD0, word_a, second, 4) == 0;
         if direct || swapped {
             return index;
@@ -7704,7 +7703,7 @@ pub unsafe fn advance_linear_segment_800d75a0(
     if target >= end {
         let value = platform::fadds(
             platform::read_f32(out as usize) as f64,
-            platform::fmuls(scale as f64, limit as f64) as f64,
+            platform::fmuls(scale as f64, limit as f32 as f64) as f64,
         );
         platform::write_f32(out as usize, value);
         platform::write_u32(cursor as usize, end);
@@ -7715,7 +7714,7 @@ pub unsafe fn advance_linear_segment_800d75a0(
         base_view.set_remaining(limit.wrapping_sub(delta));
         let value = platform::fadds(
             platform::read_f32(out as usize) as f64,
-            platform::fmuls(scale as f64, delta as f64) as f64,
+            platform::fmuls(scale as f64, delta as f32 as f64) as f64,
         );
         base_view.set_value(value);
         1
@@ -7778,13 +7777,13 @@ pub unsafe fn advance_quadratic_segment_800d7650(
     let half = platform::read_f32(0x8042_CAF8);
     let linear = platform::fsubs(
         b as f64,
-        platform::fmuls(a as f64, delta as f64) as f64,
+        platform::fmuls(a as f64, delta as f32 as f64) as f64,
     );
     base_view.set_unk_60(linear);
     base_view.set_unk_64(limit.wrapping_sub(delta));
 
-    let slope = platform::fmuls(b as f64, delta as f64);
-    let curve = platform::fmuls(delta as f64, platform::fmuls(a as f64, delta as f64) as f64);
+    let slope = platform::fmuls(b as f64, delta as f32 as f64);
+    let curve = platform::fmuls(delta as f32 as f64, platform::fmuls(a as f64, delta as f32 as f64) as f64);
     let drop = platform::fmuls(half as f64, curve as f64);
     let offset = platform::fsubs(slope as f64, drop as f64);
     let value = platform::fadds(
@@ -8788,7 +8787,7 @@ pub unsafe fn play_map_model_anims_800efc70(this: u32) {
         crate::game::bases::vmethod0((this + 0x9C) as usize, 0x14);
     }
     let mut index = 0u32;
-    while index < obj800ee2b0.item_count() {
+    while (index as i32) < obj800ee2b0.item_count() as i32 {
         let list = obj800ee2b0.item_array();
         let child = platform::read_u32((list + index * 4) as usize);
         platform::call1(0x800F_1B70, child);
@@ -8858,7 +8857,7 @@ pub unsafe fn play_route_anims_and_check_done_800f01b0(this: u32, arg4: u32, f1:
     }
     platform::call2(0x800F_0860, this, arg4);
     let mut index = 0u32;
-    while index < obj800ee2b0.item_count() {
+    while (index as i32) < obj800ee2b0.item_count() as i32 {
         let list = obj800ee2b0.item_array();
         let node = platform::read_u32((list + index * 4) as usize);
         if platform::call2(0x800F_1B90, node, arg4) != 0 {
@@ -10582,7 +10581,7 @@ pub unsafe fn calc_map_point_route_open_status_800fa350(table: u32, arg4: u32, a
         }
         let mut step = 0u32;
         let mut next = 0u32;
-        while step < count {
+        while (step as i32) < count as i32 {
             next = platform::call4(0x800F_A6C0, local_ptr, row, next, arg5);
             let mut eligible = false;
             if next == 0 {
@@ -14508,7 +14507,7 @@ pub unsafe fn step_timed_value_800d7720(this: usize, out: usize, clock: usize, n
 /// high - the rate arithmetic, the two reset words and the slot call are literal.
 pub unsafe fn pos_go_and_come_exe_frm_execute_state_accel(this: usize) -> u32 {
     let obj800d75a0 = Obj800d75a0::at(this);
-    let entry = this + (obj800d75a0.unk_74() as usize & 0x0F) * 16;
+    let entry = this + obj800d75a0.unk_74() as usize * 16;
     let entry_view = Obj800d75a0Record::at(entry);
     let count = obj800d75a0.remaining().wrapping_sub(1);
     let rate = crate::platform::fadds(
@@ -14584,7 +14583,7 @@ pub unsafe fn pos_go_and_come_exe_frm_execute_state_move(this: usize) -> u32 {
 /// high - the subtraction, the count and the slot call are literal.
 pub unsafe fn pos_go_and_come_exe_frm_execute_state_decel(this: usize) -> u32 {
     let obj800d75a0 = Obj800d75a0::at(this);
-    let entry = this + (obj800d75a0.unk_74() as usize & 0x0F) * 16;
+    let entry = this + obj800d75a0.unk_74() as usize * 16;
     let entry_view = Obj800d75a0Record::at(entry);
     let count = obj800d75a0.remaining().wrapping_sub(1);
     let rate = crate::platform::fsubs(
@@ -14620,7 +14619,7 @@ pub unsafe fn pos_go_and_come_exe_frm_execute_state_decel(this: usize) -> u32 {
 /// high - the two stores and the entry addressing are literal.
 pub unsafe fn pos_go_and_come_exe_frm_initialize_state_wait(this: usize) {
     let obj800d75a0 = Obj800d75a0::at(this);
-    let entry = this + (obj800d75a0.unk_74() as usize & 0x0F) * 16;
+    let entry = this + obj800d75a0.unk_74() as usize * 16;
     let entry_view = Obj800d75a0Record::at(entry);
     obj800d75a0.set_rate(0.0);
     obj800d75a0.set_value(entry_view.unk_3c());

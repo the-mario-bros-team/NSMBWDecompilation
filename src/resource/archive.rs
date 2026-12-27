@@ -2132,20 +2132,21 @@ pub unsafe fn nw4r_snd_nand_sound_archive_load_file_header(reader: usize) -> u32
         return 0;
     }
 
-    // observed: the C stack buffer is 84 bytes; the lazily installed size is 0x40.
-    let mut header = crate::platform::GuestLocal::new( [0u8; 0x54]);
+    // The file read targets (r1 + 0x27) & !31, aligned up from r1 + 8.
+    let buffer = crate::platform::GuestLocal::at_frame_unwritten(8, [0u8; 0x60]);
+    let header = (buffer.as_mut_ptr() as u32).wrapping_add(31) & !31;
     let size = platform::read_u32(ARCHIVE_HEADER_SIZE);
     let read = platform::call3(
         FILE_READ,
         (reader + ARCHIVE_FILE) as u32,
-        header.as_mut_ptr() as u32,
+        header,
         size,
     );
     if read != size {
         return 0;
     }
 
-    platform::call2(SOUND_BLOCK_SET, (reader + ARCHIVE_BLOCK) as u32, header.as_mut_ptr() as u32);
+    platform::call2(SOUND_BLOCK_SET, (reader + ARCHIVE_BLOCK) as u32, header);
     platform::call2(SOUND_BLOCK_INSTALL, reader as u32, (reader + ARCHIVE_BLOCK) as u32);
     1
 }
@@ -2950,7 +2951,7 @@ pub unsafe fn arc_object_open_entry(
 ) -> u32 {
     // observed: the original temporary object is a word-aligned 0xF8-byte
     // stack block; `u32` storage keeps the same alignment for its u32 fields.
-    let mut object = crate::platform::GuestLocal::new( [0u32; 0xF8 / 4]);
+    let mut object = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 0xF8 / 4]);
     let object_addr = object.as_mut_ptr() as usize;
     arc_object_construct(object_addr);
 
@@ -3189,9 +3190,9 @@ pub unsafe fn arc_object_load_member(
     let alignment_a = if direction == 1 { 0x20 } else { 0xFFFF_FFE0 };
     let alignment_b = if direction == 1 { 0xFFFF_FFE0 } else { 0x20 };
 
-    let archive_vtable = EGGDvdRipperArchive::at(archive).unk_0() as usize;
+    let archive_vtable = || EGGDvdRipperArchiveVtable::at(EGGDvdRipperArchive::at(archive).unk_0() as usize);
     let file_size = platform::call1(
-        EGGDvdRipperArchiveVtable::at(archive_vtable).unk_1c() as usize,
+        archive_vtable().unk_1c() as usize,
         archive as u32,
     );
     if size_out != 0 {
@@ -3199,7 +3200,7 @@ pub unsafe fn arc_object_load_member(
     }
 
     let sized = platform::call1(
-        EGGDvdRipperArchiveVtable::at(archive_vtable).unk_1c() as usize,
+        archive_vtable().unk_1c() as usize,
         archive as u32,
     );
     let mut total = sized.wrapping_add(0x1F) & 0xFFFF_FFE0;
@@ -3208,15 +3209,15 @@ pub unsafe fn arc_object_load_member(
         total = length_override;
     }
 
-    let decoder_vtable = EGGDvdRipperDecoder::at(decoder).unk_0() as usize;
+    let decoder_vtable = || EGGDvdRipperDecoderVtable::at(EGGDvdRipperDecoder::at(decoder).unk_0() as usize);
     let compressed_size = platform::call1(
-        EGGDvdRipperDecoderVtable::at(decoder_vtable).unk_10() as usize,
+        decoder_vtable().unk_10() as usize,
         decoder as u32,
     );
 
-    let allocator_vtable = EGGDvdRipperAllocator::at(allocator).unk_0() as usize;
+    let allocator_vtable = || EGGDvdRipperAllocatorVtable::at(EGGDvdRipperAllocator::at(allocator).unk_0() as usize);
     let temporary = platform::call3(
-        EGGDvdRipperAllocatorVtable::at(allocator_vtable).unk_14() as usize,
+        allocator_vtable().unk_14() as usize,
         allocator as u32,
         compressed_size,
         alignment_b,
@@ -3226,7 +3227,7 @@ pub unsafe fn arc_object_load_member(
     }
 
     let read_size = platform::call1(
-        EGGDvdRipperDecoderVtable::at(decoder_vtable).unk_10() as usize,
+        decoder_vtable().unk_10() as usize,
         decoder as u32,
     );
     let read = platform::call5(
@@ -3238,7 +3239,7 @@ pub unsafe fn arc_object_load_member(
         2,
     ) as i32;
     let expected = platform::call1(
-        EGGDvdRipperDecoderVtable::at(decoder_vtable).unk_10() as usize,
+        decoder_vtable().unk_10() as usize,
         decoder as u32,
     );
     if read as u32 != expected {
@@ -3246,28 +3247,25 @@ pub unsafe fn arc_object_load_member(
     }
 
     let expanded = platform::call2(
-        EGGDvdRipperDecoderVtable::at(decoder_vtable).unk_14() as usize,
+        decoder_vtable().unk_14() as usize,
         decoder as u32,
         temporary as u32,
     );
     platform::call2(
-        EGGDvdRipperAllocatorVtable::at(allocator_vtable).unk_18() as usize,
+        allocator_vtable().unk_18() as usize,
         allocator as u32,
         temporary as u32,
     );
 
-    let produced = platform::call1(
-        EGGDvdRipperDecoderVtable::at(decoder_vtable).unk_10() as usize,
-        decoder as u32,
-    );
     if produced_out != 0 {
+        let produced = platform::call1(decoder_vtable().unk_10() as usize, decoder as u32);
         EGGDvdRipperProducedOut::at(produced_out).set_unk_0(produced);
     }
 
     let mut destination = out;
     if destination == 0 {
         destination = platform::call3(
-            EGGDvdRipperAllocatorVtable::at(allocator_vtable).unk_14() as usize,
+            allocator_vtable().unk_14() as usize,
             allocator as u32,
             expanded,
             alignment_a,
@@ -3278,7 +3276,7 @@ pub unsafe fn arc_object_load_member(
     }
 
     let chunk_buffer = platform::call3(
-        EGGDvdRipperAllocatorVtable::at(allocator_vtable).unk_14() as usize,
+        allocator_vtable().unk_14() as usize,
         allocator as u32,
         chunk,
         alignment_b,
@@ -3289,7 +3287,7 @@ pub unsafe fn arc_object_load_member(
     }
 
     platform::call3(
-        EGGDvdRipperDecoderVtable::at(decoder_vtable).unk_8() as usize,
+        decoder_vtable().unk_8() as usize,
         decoder as u32,
         destination as u32,
         total,
@@ -3313,7 +3311,7 @@ pub unsafe fn arc_object_load_member(
             break;
         }
         let status = platform::call3(
-            EGGDvdRipperDecoderVtable::at(decoder_vtable).unk_c() as usize,
+            decoder_vtable().unk_c() as usize,
             decoder as u32,
             chunk_buffer as u32,
             read as u32,
@@ -3325,13 +3323,13 @@ pub unsafe fn arc_object_load_member(
     }
 
     platform::call2(
-        EGGDvdRipperAllocatorVtable::at(allocator_vtable).unk_18() as usize,
+        allocator_vtable().unk_18() as usize,
         allocator as u32,
         chunk_buffer as u32,
     );
     if produced_out != 0 {
         let tail = platform::call1(
-            EGGDvdRipperDecoderVtable::at(decoder_vtable).unk_10() as usize,
+            decoder_vtable().unk_10() as usize,
             decoder as u32,
         );
         EGGDvdRipperProducedOut::at(produced_out).set_unk_0(consumed.wrapping_add(tail));
@@ -10782,7 +10780,7 @@ pub unsafe fn nw4r_lyt_anim_resource_get_animation_share_info_array(this: usize)
 /// - `count`: number of rows.
 ///
 /// # Returns
-/// `((length + 0xF) & 0xFFFF_FFF0) * count * 2`; `// inferred:` the final
+/// `((length + 0xF) & 0xFFF0) * count * 2`; `// inferred:` the final
 /// factor of two means 16-bit elements.
 ///
 /// # Side effects
@@ -10794,7 +10792,7 @@ pub unsafe fn nw4r_lyt_anim_resource_get_animation_share_info_array(this: usize)
 /// # Confidence
 /// high - the round-up mask and both multiplies are literal.
 pub unsafe fn egg_xfb_calc_buffer_size(length: u32, count: u32) -> u32 {
-    (length.wrapping_add(0xF) & 0xFFFF_FFF0)
+    (length.wrapping_add(0xF) & 0xFFF0)
         .wrapping_mul(count)
         .wrapping_mul(2)
 }
@@ -11670,7 +11668,7 @@ pub unsafe fn nw4r_snd_detail_basic_sound_set_ambient_info(this: usize, record: 
                 block,
                 Nw4rSndDetailBasicSound::at(this).unk_9c(),
             );
-            if count > 4 {
+            if (count as i32) > 4 {
                 count = 4;
             }
             Nw4rSndDetailBasicSound::at(this).set_unk_99(count as u8);
@@ -13089,6 +13087,7 @@ pub unsafe fn egg_controller_rumble_mgr_get_unit_from_list(this: usize, recycle:
             if active != 0 {
                 platform::call2(FN_80228F80, (this + 0x04) as u32, active);
                 platform::call2(FN_80228DF0, (this + 0x04) as u32, active);
+                return active;
             }
         }
         return 0;
@@ -18249,7 +18248,8 @@ pub unsafe fn egg_matrix34f_make_identity(this: usize) {
 /// high - the comparison order and both bounds are copied from the exports.
 unsafe fn clamp_param_f32(value: f32, lower_slot: usize, upper_slot: usize) -> f32 {
     let upper = ArcUnkClampParamF32UpperSlot::at(upper_slot).unk_0();
-    if value <= upper {
+    // PPC ble tests the absence of GT, including unordered comparisons.
+    if !(value > upper) {
         let lower = ArcUnkClampParamF32LowerSlot::at(lower_slot).unk_0();
         if value < lower {
             lower
@@ -19267,7 +19267,7 @@ pub unsafe fn nw4r_snd_detail_bank_file_reader_get_reference_to_sub_region(this:
         let count = Nw4rSndDetailBankFileReaderTable::at(table).unk_0() as u32;
         let mut index = 0u32;
         loop {
-            if selector <= ArcUnk80265a30TableArr::at(table).arr_1_x1(index as usize) as u32 {
+            if (selector as i32) <= ArcUnk80265a30TableArr::at(table).arr_1_x1(index as usize) as i32 {
                 let base = ((count as usize).wrapping_add(4)) & !3;
                 return table + base + (index as usize) * 8;
             }
@@ -19289,7 +19289,7 @@ pub unsafe fn nw4r_snd_detail_bank_file_reader_get_reference_to_sub_region(this:
         }
         let first = Nw4rSndDetailBankFileReaderTable::at(table).unk_0() as u32;
         let last = Nw4rSndDetailBankFileReaderTable::at(table).unk_1() as u32;
-        if selector < first || last < selector {
+        if (selector as i32) < first as i32 || (last as i32) < selector as i32 {
             return 0;
         }
         return table + (selector - first) as usize * 8 + 4;
@@ -20042,7 +20042,7 @@ pub unsafe fn nw4r_snd_fx_delay_set_param(this: usize, params: usize) -> u32 {
     Nw4rSndFxDelay::at(this).set_unk_64(high);
     // The export's third argument is the raw `p[3]`, not the floored value.
     let upper_raw = values[3];
-    let first = if values[0] <= upper_raw {
+    let first = if !(values[0] > upper_raw) {
         let lower = platform::read_f32(SDA2_BASE - 0x4774);
         if values[0] < lower { lower } else { values[0] }
     } else {
@@ -20071,8 +20071,8 @@ pub unsafe fn nw4r_snd_fx_delay_set_param(this: usize, params: usize) -> u32 {
     let dirty = if high == previous {
         platform::call1(FN_801A5A50, (this + 0x2C) as u32)
     } else {
-        let mut range = crate::platform::GuestLocal::new( [0u32; 1]);
-        let mut block = crate::platform::GuestLocal::new( [0u32; 1]);
+        let mut range = crate::platform::GuestLocal::at_frame_unwritten(0x0C, [0u32; 1]);
+        let mut block = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 1]);
         platform::call3(
             FN_80265330,
             (this + 0x10) as u32,
@@ -20131,7 +20131,7 @@ pub unsafe fn nw4r_snd_fx_delay_dpl2_set_param(this: usize, params: usize) -> u3
     Nw4rSndFxDelayDpl2::at(this).set_unk_c8(high);
     Nw4rSndFxDelayDpl2::at(this).set_unk_68(high);
     let upper_raw = values[3];
-    let first = if values[0] <= upper_raw {
+    let first = if !(values[0] > upper_raw) {
         let lower = platform::read_f32(SDA2_BASE - 0x475C);
         if values[0] < lower { lower } else { values[0] }
     } else {
@@ -20179,8 +20179,8 @@ pub unsafe fn nw4r_snd_fx_delay_dpl2_set_param(this: usize, params: usize) -> u3
             platform::call1(FN_801A5A50, (this + 0x30) as u32)
         }
     } else {
-        let mut range = crate::platform::GuestLocal::new( [0u32; 1]);
-        let mut block = crate::platform::GuestLocal::new( [0u32; 1]);
+        let mut range = crate::platform::GuestLocal::at_frame_unwritten(0x0C, [0u32; 1]);
+        let mut block = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 1]);
         platform::call3(
             FN_80265330,
             (this + 0x14) as u32,
@@ -20597,14 +20597,12 @@ pub unsafe fn nw4r_lyt_unnamed_lyt_animation_cpp_get_step_curve_value(value: f64
         }
         let mid = (low + high) / 2;
         high = mid;
-        if platform::read_f32(entries + mid as usize * 8) as f64 <= value {
+        if !(value < platform::read_f32(entries + mid as usize * 8) as f64) {
             low = mid;
             high = probe;
         }
     }
-    // observed 0x802B4E98: `fsubs f1,f1,f2`, i.e. both operands are rounded to
-    // `f32` before the subtraction (the probe compares stay `f64`/`fcmpo`).
-    let delta = value as f32 - platform::read_f32(entries + probe as usize * 8);
+    let delta = (value - platform::read_f32(entries + probe as usize * 8) as f64) as f32;
     let low_bound = platform::read_f32(SDA2_802B4DF0_LOW);
     let high_bound = platform::read_f32(SDA2_802B4DF0_HIGH);
     if low_bound < delta && delta < high_bound {
@@ -20960,14 +20958,14 @@ pub unsafe fn egg_core_controller_calc_posture_matrix(this: usize, out: usize, e
         let zero = platform::read_f32(SDA2_FLOAT_ZERO);
         let one = platform::read_f32(SDA2_FLOAT_ONE);
         let inert = platform::read_f32(SDA2_QUEUE_INERT);
-        let mut first = crate::platform::GuestLocal::new( [
+        let mut first = crate::platform::GuestLocal::at_frame(0x98, [
             -EGGCoreController::at(this).unk_24(),
             -EGGCoreController::at(this).unk_28(),
             -EGGCoreController::at(this).unk_2c(),
         ]);
         platform::in_frame(0x802B_E6B0, || egg_vector3f_normalise(first.as_mut_ptr() as usize));
-        let mut third = crate::platform::GuestLocal::new( [one, zero, zero]);
-        let mut second = crate::platform::GuestLocal::new( [zero, zero, one]);
+        let mut third = crate::platform::GuestLocal::at_frame(0x8C, [one, zero, zero]);
+        let mut second = crate::platform::GuestLocal::at_frame(0x80, [zero, zero, one]);
         let base = zero * ArcUnk802bc9e0ThisView::at(this).unk_b84()
             + zero * ArcUnk802bc9e0ThisView::at(this).unk_b94();
         if one * ArcUnk802bc9e0ThisView::at(this).unk_ba4() + base
@@ -21876,14 +21874,13 @@ unsafe fn clamp_score_80260000(value: u32) -> u32 {
 
 /// Clamps `value` into `low..=high` with the export's branch ordering.
 ///
-/// Host-side helper for the four voice commits. `// observed:` the export
-/// writes `if (v <= hi) { hi = v; if (v < lo) hi = lo; }`, which is exactly
-/// this ladder.
+/// The upper bound applies only on an ordered greater-than comparison.
+/// An unordered comparison continues to the lower-bound check.
 ///
 /// # Safety
 /// None; pure arithmetic.
 unsafe fn clamp_voice_80260000(value: f32, low: f32, high: f32) -> f32 {
-    if value <= high {
+    if !(value > high) {
         if value < low {
             low
         } else {
@@ -22121,7 +22118,7 @@ pub unsafe fn nw4r_snd_detail_ax_manager_get_output_volume(this: usize) -> f64 {
     let value = if (cursor as i32) < (duration as i32) {
         let low = Nw4rSndDetailAxManager::at(this).unk_1c();
         let high = Nw4rSndDetailAxManager::at(this).unk_20();
-        low + ((cursor as f32) * (high - low)) / (duration as f32)
+        low + ((cursor as i32 as f32) * (high - low)) / (duration as i32 as f32)
     } else {
         Nw4rSndDetailAxManager::at(this).unk_20()
     };
@@ -22733,7 +22730,10 @@ pub unsafe fn nw4r_snd_detail_basic_sound_fade_in(this: usize, duration: u32) {
     );
     Nw4rSndDetailBasicSound::at(this).set_unk_64(final_value);
     Nw4rSndDetailBasicSound::at(this).set_unk_68(f32::from_bits(platform::read_u32(SDA2_SOUND_FLOAT_4838)));
-    Nw4rSndDetailBasicSound::at(this).set_unk_6c((((duration as i32) as f32) * (ceiling - first)) as i32 as u32);
+    let ticks = (duration as i32 as f32) * (ceiling - first);
+    // fctiwz returns the integer indefinite value for NaN.
+    let frames = if ticks.is_nan() { i32::MIN } else { ticks as i32 };
+    Nw4rSndDetailBasicSound::at(this).set_unk_6c(frames as u32);
     Nw4rSndDetailBasicSound::at(this).set_unk_70(0);
 }
 
@@ -23376,8 +23376,8 @@ pub unsafe fn nw4r_snd_fx_reverb_hi_set_param(this: usize, source: usize) -> u32
     let result = if peak == previous {
         platform::call1(FN_801A3760, (this + 0x44) as u32)
     } else {
-        let mut saved = crate::platform::GuestLocal::new( [0u32; 1]);
-        let mut word = crate::platform::GuestLocal::new( [0u32; 1]);
+        let mut saved = crate::platform::GuestLocal::at_frame_unwritten(0x0C, [0u32; 1]);
+        let mut word = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 1]);
         platform::call3(
             FN_80265330,
             (this + 0x10) as u32,
@@ -23492,8 +23492,8 @@ pub unsafe fn nw4r_snd_fx_reverb_hi_dpl2_set_param(this: usize, source: usize) -
             platform::call1(FN_801A3760, (this + 0x48) as u32)
         }
     } else {
-        let mut saved = crate::platform::GuestLocal::new( [0u32; 1]);
-        let mut word = crate::platform::GuestLocal::new( [0u32; 1]);
+        let mut saved = crate::platform::GuestLocal::at_frame_unwritten(0x0C, [0u32; 1]);
+        let mut word = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 1]);
         platform::call3(
             FN_80265330,
             (this + 0x14) as u32,
@@ -23580,8 +23580,8 @@ pub unsafe fn nw4r_snd_fx_reverb_std_set_param(this: usize, source: usize) -> u3
     let result = if peak == previous {
         platform::call1(FN_801A6C10, (this + 0x40) as u32)
     } else {
-        let mut saved = crate::platform::GuestLocal::new( [0u32; 1]);
-        let mut word = crate::platform::GuestLocal::new( [0u32; 1]);
+        let mut saved = crate::platform::GuestLocal::at_frame_unwritten(0x0C, [0u32; 1]);
+        let mut word = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 1]);
         platform::call3(
             FN_80265330,
             (this + 0x10) as u32,
@@ -23695,8 +23695,8 @@ pub unsafe fn nw4r_snd_fx_reverb_std_dpl2_set_param(this: usize, source: usize) 
             platform::call1(FN_801A6C10, (this + 0x44) as u32)
         }
     } else {
-        let mut saved = crate::platform::GuestLocal::new( [0u32; 1]);
-        let mut word = crate::platform::GuestLocal::new( [0u32; 1]);
+        let mut saved = crate::platform::GuestLocal::at_frame_unwritten(0x0C, [0u32; 1]);
+        let mut word = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 1]);
         platform::call3(
             FN_80265330,
             (this + 0x14) as u32,
@@ -24244,12 +24244,12 @@ pub unsafe fn nw4r_lyt_unnamed_lyt_animation_cpp_get_hermite_curve_value(x: f64,
         return ArcUnk802b4df0Points::at(points).unk_4() as f64;
     }
     let last = ((count * 3 - 3) * 4) as usize;
-    if x < platform::read_f32(points + last) as f64 {
+    if !(x >= platform::read_f32(points + last) as f64) {
         let mut low: u32 = 0;
         let mut upper: u32 = (count - 1) as u32;
         while low != upper.wrapping_sub(1) && low != upper {
             let mid = low.wrapping_add(upper) / 2;
-            if (platform::read_f32(points + (mid as usize) * 12) as f64) < x {
+            if !(x <= platform::read_f32(points + (mid as usize) * 12) as f64) {
                 low = mid;
             } else {
                 upper = mid;
@@ -25773,7 +25773,7 @@ pub unsafe fn nw4r_snd_detail_ax_manager_append_effect(this: usize, index: u32, 
         }
         ArcUnk802612f0ThisArr::at(this).set_arr_f0_x1(index as usize, 2);
     }
-    let link = crate::platform::GuestLocal::new( [(slot + 0xB8) as u32]);
+    let link = crate::platform::GuestLocal::at_frame(8, [(slot + 0xB8) as u32]);
     platform::call3(
         FN_80229160,
         head as u32,
@@ -26392,7 +26392,7 @@ pub unsafe fn nw4r_snd_detail_ax_voice_set_src(value: f64, this: usize, mode: i3
             FN_802DCC4C,
             (platform::read_f32(SDA2_102_F32_4870) as f32 * clamped as f32) as f64,
         );
-        let mut window = crate::platform::GuestLocal::new( [0u16; 7]);
+        let mut window = crate::platform::GuestLocal::at_frame(8, [0u16; 7]);
         window[0] = (converted >> 16) as u16;
         window[1] = converted as u16;
         let inner = call0_u32(IRQ_DISABLE);
@@ -27546,7 +27546,7 @@ pub unsafe fn nw4r_snd_detail_channel_alloc_channel(a: u32, b: u32, c: u32, d: u
     }
     // observed: both arms converge on the link at 0x80268B34; the
     // record == 0 return is only taken after it (0x80268B50).
-    let link = crate::platform::GuestLocal::new( [STREAM_LIST_TAIL_80260000 as u32]);
+    let link = crate::platform::GuestLocal::at_frame(8, [STREAM_LIST_TAIL_80260000 as u32]);
     platform::call3(
         FN_80229160,
         STREAM_LIST_LINK_80260000 as u32,
@@ -29358,7 +29358,7 @@ pub unsafe fn nw4r_snd_detail_ax_voice_calc_offset_adpcm_param(
     stream: usize,
     source: usize,
 ) {
-    let mut state = crate::platform::GuestLocal::new( [0u8; 0x28]);
+    let mut state = crate::platform::GuestLocal::at_frame_unwritten(8, [0u8; 0x28]);
     let state_ptr = state.as_mut_ptr() as usize;
     platform::call3(FN_80004364, state_ptr as u32, source as u32, 0x20);
     // observed: the four halfwords at +0x20..+0x26 sit after the copy.
@@ -36902,21 +36902,21 @@ pub unsafe fn egg_frustum_set_projection_orthographic_gx(this: usize) {
 pub unsafe fn egg_frustum_get_orthographic_param(this: usize, out: usize) {
     // observed: the four out-parameters are the stack slots r1+0x14, r1+0x10,
     // r1+0xC and r1+0x8, i.e. local_c, local_10, local_14, local_18.
-    let mut bounds = crate::platform::GuestLocal::new( [0.0f32; 4]);
+    let mut bounds = crate::platform::GuestLocal::at_frame_unwritten(8, [0.0f32; 4]);
     let base = bounds.as_mut_ptr();
     platform::call5(
         FN_802C7190_C,
         this as u32,
+        base.wrapping_add(3) as u32,
+        base.wrapping_add(2) as u32,
+        base.wrapping_add(1) as u32,
         base as u32,
-        base.add(1) as u32,
-        base.add(2) as u32,
-        base.add(3) as u32,
     );
 
-    let local_c = bounds[0];
-    let local_10 = bounds[1];
-    let local_14 = bounds[2];
-    let local_18 = bounds[3];
+    let local_c = bounds[3];
+    let local_10 = bounds[2];
+    let local_14 = bounds[1];
+    let local_18 = bounds[0];
 
     let one = platform::read_f32(SDA2_C_ONE_3CC8);
     let height = EGGFrustum::at(this).unk_1c();
@@ -39466,11 +39466,12 @@ pub unsafe fn egg_i_scn_proc_dtor(this: usize, deleting: i32) -> usize {
     if this != 0 {
         EGGIScnProc::at(this).set_unk_8(VTABLE_80350360_F as u32);
         if EGGIScnProc::at(this).unk_0() != 0 {
-            let count = EGGIScnProc::at(this).unk_4() as u32;
             let mut index = 0u32;
-            while index < count {
-                let entry = this + index as usize * 0x0C;
+            while index < EGGIScnProc::at(this).unk_4() as u32 {
+                let offset = index * 0x0C;
+                let entry = EGGIScnProc::at(this).unk_0().wrapping_add(offset) as usize;
                 platform::call1(FN_80249AC0_F, EGGIScnProcEntry::at(entry).unk_4());
+                let entry = EGGIScnProc::at(this).unk_0().wrapping_add(offset) as usize;
                 EGGIScnProcEntry::at(entry).set_unk_4(0);
                 index += 1;
             }
@@ -40880,8 +40881,8 @@ pub unsafe fn egg_light_texture_add_light(this: usize, entry: usize) {
         return;
     }
 
-    let mut position = crate::platform::GuestLocal::new( [0f32; 3]);
-    let mut cell_word = crate::platform::GuestLocal::<u32>::new( 0u32);
+    let mut position = crate::platform::GuestLocal::at_frame_unwritten(0x18, [0f32; 3]);
+    let mut cell_word = crate::platform::GuestLocal::<u32>::at_frame_unwritten(0x14, 0u32);
     platform::call4(
         FN_802C9E30_B,
         entry as u32,
@@ -40917,13 +40918,13 @@ pub unsafe fn egg_light_texture_add_light(this: usize, entry: usize) {
         | ((blue as u8 as u32) << 8)
         | alpha;
 
-    let mut color_arg = crate::platform::GuestLocal::new( *cell_word);
+    let mut color_arg = crate::platform::GuestLocal::at_frame(8, *cell_word);
     platform::call2(
         FN_801C8430_E,
         column.wrapping_add(1),
         (color_arg.as_mut_ptr() as *mut u32) as u32,
     );
-    let mut packed_arg = crate::platform::GuestLocal::new( color);
+    let mut packed_arg = crate::platform::GuestLocal::at_frame(0x0C, color);
     platform::call2(
         FN_801C8500_B,
         column,
@@ -40934,7 +40935,7 @@ pub unsafe fn egg_light_texture_add_light(this: usize, entry: usize) {
     if mode == 0 || mode == 2 {
         let blend = platform::read_f32(SDA2_3BE0_B);
         let pad = platform::read_f32(SDA2_3C20_B);
-        let mut quad = crate::platform::GuestLocal::new( [0f32; 6]);
+        let mut quad = crate::platform::GuestLocal::at_frame(0x28, [0f32; 6]);
         quad[0] = blend * -position[0];
         quad[1] = blend * -position[1];
         quad[2] = blend * -position[2];
@@ -42716,27 +42717,22 @@ unsafe fn type_probe_d(object: usize, descriptor: usize) -> bool {
 /// `fmr f1,f31`) is what selects the payload at `0x80241DE0`, even though this
 /// body itself never reads it.
 pub unsafe fn egg_light_manager_anm_scn_res_get_amb_light_color(owner: usize, slot: usize, holder: *mut u32, time: f32) {
-    let mut flags = crate::platform::GuestLocal::<u32>::new( 0u32);
-    let mut argb = 0xFFFF_FFFFu32;
-
-    if EGGLightManagerHolder::at(holder as usize).unk_0() != 0 {
-        call_f32_u32x3_c(
-            FN_80241DE0_D,
-            time,
-            holder as u32,
-            (flags.as_mut_ptr() as *mut u32) as u32,
-            0,
-        );
+    let (flags, mut argb) = if EGGLightManagerHolder::at(holder as usize).unk_0() != 0 {
+        let result = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 2]);
+        call_f32_ww_F(FN_80241DE0_D, time, holder as u32, result.as_mut_ptr() as u32);
         let record = EGGLightManagerHolder::at(holder as usize).unk_0() as usize;
         let offset = EGGLightManagerRecord::at(record).unk_8() as usize;
         let pointer = if offset == 0 { 0 } else { record + offset };
         EGGLightManagerSlot::at(slot).set_unk_4(pointer as u32);
-    }
+        (result[0], result[1])
+    } else {
+        (0, 0xFFFF_FFFFu32)
+    };
 
-    if *flags & 1 == 0 {
+    if flags & 1 == 0 {
         argb |= 0xFFFF_FF00;
     }
-    if *flags & 2 == 0 {
+    if flags & 2 == 0 {
         argb |= 0x0000_00FF;
     }
 
@@ -46311,7 +46307,7 @@ pub unsafe fn egg_post_effect_base_set_projection(source: u32) {
 
     // The original frame is 8-byte aligned and the context occupies
     // `r1+8..r1+0x90`; a `u64` array keeps that alignment here.
-    let mut context = crate::platform::GuestLocal::new( [0u64; 0x11]);
+    let mut context = crate::platform::GuestLocal::at_frame_unwritten(8, [0u64; 0x11]);
     let base = context.as_mut_ptr() as usize;
 
     platform::call2(FN_802D0E50_B, base as u32, source);
@@ -48927,7 +48923,7 @@ pub unsafe fn render_object_mode_update_802c5760(this: usize, mode: u32) {
                         0x27,
                     );
                 } else if flags & 0x0004 != 0 {
-                    let mut tint = crate::platform::GuestLocal::new( platform::read_u32(SDA_SPRITE_DEFAULTS_220A));
+                    let mut tint = crate::platform::GuestLocal::at_frame(0x14, platform::read_u32(SDA_SPRITE_DEFAULTS_220A));
                     platform::call4(
                         FN_802D1900_F240,
                         owner as u32,
@@ -48996,7 +48992,7 @@ pub unsafe fn render_object_mode_update_802c5760(this: usize, mode: u32) {
             platform::call1(FN_802D2F20_A, 1);
             platform::call1(FN_802D2F80_A, 0);
 
-            let mut rect = crate::platform::GuestLocal::new( [0u8; 0x40]);
+            let mut rect = crate::platform::GuestLocal::at_frame_unwritten(0x58, [0u8; 0x40]);
             let rect_ptr = rect.as_mut_ptr() as usize;
             call_f32x3_ptr_a(
                 FN_801C0C60_A,
@@ -49007,7 +49003,7 @@ pub unsafe fn render_object_mode_update_802c5760(this: usize, mode: u32) {
             );
             platform::in_frame(0x802C_EE70, || egg_post_effect_base_set_projection(owner as u32));
 
-            let mut window = crate::platform::GuestLocal::new( [0u8; 0x40]);
+            let mut window = crate::platform::GuestLocal::at_frame_unwritten(0x18, [0u8; 0x40]);
             let window_ptr = window.as_mut_ptr() as usize;
             platform::call1(FN_802D0830_A, window_ptr as u32);
             let child = ArcUnk802c5760::at(this).unk_1c();
@@ -49038,7 +49034,7 @@ pub unsafe fn render_object_mode_update_802c5760(this: usize, mode: u32) {
                         1,
                         ArcUnk802c5760::at(this).unk_1a() as u32,
                     );
-                    let colour = crate::platform::GuestLocal::new( ArcUnk802c5760::at(this).unk_24());
+                    let colour = crate::platform::GuestLocal::at_frame(8, ArcUnk802c5760::at(this).unk_24());
                     platform::in_frame(0x802C_2F70, || egg_draw_gx_draw_dl_802c2f70(17, rect_ptr, (colour.as_ptr() as *const u32) as usize));
                     platform::call2(FN_801C8FC0, 0, 0);
                     platform::call1(FN_802D2F80_A, saved & 0xFF);
@@ -49110,7 +49106,7 @@ pub unsafe fn render_object_mode_update_802c5760(this: usize, mode: u32) {
                     let handle = egg_draw_gx_get_tex_map_default();
                     platform::in_frame(0x802C_0B60, || egg_cpu_texture_load(pane, handle));
 
-                    let mut word = crate::platform::GuestLocal::new( ArcUnk802c5760::at(this).unk_24());
+                    let mut word = crate::platform::GuestLocal::at_frame(0x0C, ArcUnk802c5760::at(this).unk_24());
                     let table_index =
                         (ArcUnk802c5760::at(this).unk_28() as usize).wrapping_mul(4);
                     let table_word = platform::read_u32(TABLE_802FD1B0_F240 + table_index);
@@ -51044,7 +51040,7 @@ pub unsafe fn light_texture_write_binary_block_802cccb0(this: usize, record: usi
 /// high - the four arithmetic instructions are literal.
 pub unsafe fn calc_size_from_count_at_34_802ccda0(this: usize) -> i32 {
     let count = ArcUnk802ccab0::at(this).unk_34() as u32;
-    (((count.wrapping_sub(1) << 3) & 0x1FFF_FFF8) + 0x50) as i32
+    (count as i32 - 1) * 8 + 0x50
 }
 
 // ---------------------------------------------------------------------------
@@ -51901,7 +51897,7 @@ pub unsafe fn release_if_deleting_802c3530(this: usize, deleting: i32) -> usize 
 pub unsafe fn post_effect_draw_mode_record_802cf760(this: usize) {
     call_draw_slot_u32_f245(this, 0x14, ArcUnk802cf760::at(this).unk_c());
 
-    let mut colour = crate::platform::GuestLocal::new( [0u8; 4]);
+    let mut colour = crate::platform::GuestLocal::at_frame_unwritten(0x0C, [0u8; 4]);
     egg_post_effect_base_scale_rgba(
         ArcUnk802cf760::at(this).unk_34(),
         colour.as_mut_ptr() as usize,
@@ -51939,7 +51935,7 @@ pub unsafe fn post_effect_draw_mode_record_802cf760(this: usize) {
     );
     platform::call2(FN_801C8560_D222, 0, 0x0C);
     platform::call2(FN_801C85B0_F, 0, 0x1C);
-    let colour_word = crate::platform::GuestLocal::new( platform::read_u32(colour.as_ptr() as usize));
+    let colour_word = crate::platform::GuestLocal::at_frame(8, platform::read_u32(colour.as_ptr() as usize));
     platform::call2(FN_801C8500_A, 0, (colour_word.as_ptr() as *const u32) as u32);
     platform::call5(FN_801C82F0_D222, 0, 0x0E, 0x0F, 0x0F, 8);
     platform::call6(FN_801C8370_D222, 0, 1, 0, scale, 1, 0);
@@ -52265,14 +52261,16 @@ pub unsafe fn release_if_deleting_802c38a0(this: usize, deleting: i32) -> usize 
 /// the helper receives `0`; the original forwards whatever the caller left in
 /// `r4`, which [`post_effect_bind_texture_pairs_802ce8f0`] discards.
 pub unsafe fn draw_post_effect_by_mode_802d01b0(this: usize) {
-    call_draw_slot_u32_f245(this, 0x14, 0);
+    let table = ArcUnkCallDrawSlotU32F245::at(this).unk_28() as usize;
+    let target = ArcUnkCallDrawSlotU32F245TableArr::at(table).arr_0_x1(0x14);
+    platform::call1(target as usize, this as u32);
 
     platform::in_frame(0x802C_E940, || egg_post_effect_base_set_mat_color_channel());
     platform::call1(FN_801C4A20_D222, 2);
     platform::call6(FN_801C47D0_D222, 0, 1, 4, 30, 0, 0x7D);
     platform::call6(FN_801C47D0_D222, 1, 1, 5, 60, 0, 0x7D);
 
-    let mut matrix = crate::platform::GuestLocal::new( [0u32; 12]);
+    let mut matrix = crate::platform::GuestLocal::at_frame_unwritten(0x58, [0u32; 12]);
     platform::in_frame(0x802C_ED80, || egg_post_effect_base_get_base_tex_mtx(this, matrix.as_mut_ptr() as usize));
     platform::call3(FN_801C9A80_C, matrix.as_ptr() as u32, 30, 1);
     platform::call1(FN_801C8110, 1);
@@ -52316,7 +52314,7 @@ pub unsafe fn draw_post_effect_by_mode_802d01b0(this: usize) {
                 factor *= half;
             }
 
-            let mut block = crate::platform::GuestLocal::new( [0u32; 6]);
+            let mut block = crate::platform::GuestLocal::at_frame(0x40, [0u32; 6]);
             block[0] =
                 (platform::read_f32(SDA2_3B28_1_256_F246) * scale).to_bits();
             block[1] = scale.to_bits();
@@ -52357,7 +52355,7 @@ pub unsafe fn draw_post_effect_by_mode_802d01b0(this: usize) {
 
             let half = platform::read_f32(SDA2_3B50_HALF_F246);
             let limit = platform::read_f32(SDA2_3B2C_1023_1024_F246);
-            let mut block = crate::platform::GuestLocal::new( [0u32; 6]);
+            let mut block = crate::platform::GuestLocal::at_frame(0x28, [0u32; 6]);
             block[0] =
                 (platform::read_f32(SDA2_3B28_1_256_F246) * limit).to_bits();
             block[1] = limit.to_bits();
@@ -52381,7 +52379,7 @@ pub unsafe fn draw_post_effect_by_mode_802d01b0(this: usize) {
             platform::call6(FN_801C83D0_105, 0, 0, 0, 0, 1, 0);
             call8(FN_801C7D90_B, 0, 0, 0, 0, 1, 6, 6, 0);
 
-            let mut block = crate::platform::GuestLocal::new( [0u32; 6]);
+            let mut block = crate::platform::GuestLocal::at_frame(0x10, [0u32; 6]);
             for (index, word) in block.iter_mut().enumerate() {
                 *word = platform::read_u32(TABLE_802FD240_F246 + index * 4);
             }
@@ -52461,25 +52459,22 @@ pub unsafe fn draw_post_effect_by_mode_802d01b0(this: usize) {
 /// disassembly; only the field names are `// inferred:` from the constants and
 /// from the sibling draw bodies.
 pub unsafe fn colour_record_draw_tev_stage_802d0890(this: usize) {
-    call_draw_slot_u32_f245(this, 0x14, 0);
+    let table = ArcUnkCallDrawSlotU32F245::at(this).unk_28() as usize;
+    let target = ArcUnkCallDrawSlotU32F245TableArr::at(table).arr_0_x1(0x14);
+    platform::call1(target as usize, this as u32);
 
     let scale = ArcUnk802d01b0::at(this).unk_30();
-    let mut colour = crate::platform::GuestLocal::new( ArcUnk802d01b0::at(this).unk_2c().to_bits());
-    if !(scale < platform::read_f32(SDA2_3B18_ONE_F246)) {
-        let source = crate::platform::GuestLocal::new( *colour);
-        egg_post_effect_base_scale_rgba(
-            scale,
-            (colour.as_mut_ptr() as *mut u32) as usize,
-            (source.as_ptr() as *const u32) as usize,
-            1,
-        );
+    let colour = crate::platform::GuestLocal::at_frame(0x0C, ArcUnk802d01b0::at(this).unk_2c().to_bits());
+    if scale < platform::read_f32(SDA2_3B18_ONE_F246) {
+        let ptr = colour.as_mut_ptr() as usize;
+        egg_post_effect_base_scale_rgba(scale, ptr, ptr, 1);
     }
 
     platform::in_frame(0x802C_E940, || egg_post_effect_base_set_mat_color_channel());
     platform::call1(FN_801C4A20_D222, 1);
     platform::call6(FN_801C47D0_D222, 0, 1, 4, 30, 0, 0x7D);
 
-    let mut matrix = crate::platform::GuestLocal::new( [0u32; 12]);
+    let mut matrix = crate::platform::GuestLocal::at_frame_unwritten(0x10, [0u32; 12]);
     platform::in_frame(0x802C_ED80, || egg_post_effect_base_get_base_tex_mtx(this, matrix.as_mut_ptr() as usize));
     platform::call3(FN_801C9A80_C, matrix.as_ptr() as u32, 30, 1);
 
@@ -52490,7 +52485,8 @@ pub unsafe fn colour_record_draw_tev_stage_802d0890(this: usize) {
     platform::call5(FN_801C8640_A, 0, 0, 1, 2, 3);
     platform::call2(FN_801C8560_B, 0, 12);
     platform::call2(FN_801C85B0_F, 0, 28);
-    platform::call2(FN_801C8500_A, 0, (colour.as_ptr() as *const u32) as u32);
+    let packed = crate::platform::GuestLocal::at_frame(8, *colour);
+    platform::call2(FN_801C8500_A, 0, packed.as_ptr() as u32);
     platform::call4(FN_801C8790, 0, 0, ArcUnk802d01b0::at(this).unk_8(), 0xFF);
     platform::call5(FN_801C82F0_105, 0, 0x0F, 8, 0x0E, 0x0F);
     platform::call6(
@@ -60834,8 +60830,8 @@ pub unsafe fn particle_manager_derived_create_particle_802db210(
     c: u32,
     credit: i16,
 ) -> u32 {
-    let mut first = crate::platform::GuestLocal::new( [0u32; 3]);
-    let mut second = crate::platform::GuestLocal::new( [0u32; 3]);
+    let mut first = crate::platform::GuestLocal::at_frame(8, [0u32; 3]);
+    let mut second = crate::platform::GuestLocal::at_frame(0x14, [0u32; 3]);
     let mut i = 0usize;
     while i < 3 {
         first[i] = crate::game::layouts::RecParticleManagerDerivedCreateParticle802db210Dst::at(dst as usize).unk_0(i);
@@ -65636,8 +65632,10 @@ pub unsafe fn expanded_heap_trim_and_resize_parent_802b9680(this: usize) -> u32 
             ArcUnk802b9680::at(this).unk_14(),
             size,
         );
+        size
+    } else {
+        0
     }
-    size
 }
 
 // ---------------------------------------------------------------------------
