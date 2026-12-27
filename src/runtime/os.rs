@@ -33170,17 +33170,13 @@ unsafe fn w107_sort_words(begin: usize, end: usize, cmp_slot: usize, counter: us
             }
             lo = i;
         } else {
-            let left = (i - lo) / 4;
-            let right = (hi - i) / 4;
+            let left = i.wrapping_sub(lo) as i32 / 4 as i32;
+            let right = hi.wrapping_sub(i) as i32 / 4 as i32;
             if left < right {
-                crate::platform::in_frame(0x8025_9AE0, || {
-                    void_std_sort_nw4r_g3d_scn_obj_bool_80259ae0(lo, i, cmp_slot)
-                });
+                call3(0x8025_9AE0, lo as u32, i as u32, cmp_slot as u32);
                 lo = i;
             } else {
-                crate::platform::in_frame(0x8025_9AE0, || {
-                    void_std_sort_nw4r_g3d_scn_obj_bool_80259ae0(i, hi, cmp_slot)
-                });
+                call3(0x8025_9AE0, i as u32, hi as u32, cmp_slot as u32);
                 hi = i;
             }
         }
@@ -33402,17 +33398,13 @@ unsafe fn w107_sort12(begin: usize, end: usize, cmp_slot: usize, counter: usize)
             }
             lo = i;
         } else {
-            let left = (i - lo) / W107_RECORD_STRIDE;
-            let right = (hi - i) / W107_RECORD_STRIDE;
+            let left = i.wrapping_sub(lo) as i32 / W107_RECORD_STRIDE as i32;
+            let right = hi.wrapping_sub(i) as i32 / W107_RECORD_STRIDE as i32;
             if left < right {
-                crate::platform::in_frame(0x8025_2FB0, || {
-                    void_std_sort_nw4r_g3d_detail_workmem_mdl_z_bool_80252fb0(lo, i, cmp_slot)
-                });
+                call3(0x8025_2FB0, lo as u32, i as u32, cmp_slot as u32);
                 lo = i;
             } else {
-                crate::platform::in_frame(0x8025_2FB0, || {
-                    void_std_sort_nw4r_g3d_detail_workmem_mdl_z_bool_80252fb0(i, hi, cmp_slot)
-                });
+                call3(0x8025_2FB0, i as u32, hi as u32, cmp_slot as u32);
                 hi = i;
             }
         }
@@ -33710,7 +33702,12 @@ pub unsafe fn nw4r_g3d_calc_world(matrices: u32, state_words: u32, commands: usi
 /// literal; the `psq_l`/`psq_st` element-type arms are collapsed to `f32`
 /// accesses (the same choice as the Wave 97/101 bodies in this file), and the
 /// mode-word range semantics are `// inferred:`.
-pub unsafe fn nw4r_g3d_calc_skinning(matrices: u32, state_words: u32, root: usize, commands: usize) {
+pub unsafe fn nw4r_g3d_calc_skinning(
+    matrices: u32,
+    state_words: u32,
+    root: usize,
+    commands: usize,
+) {
     let current = matrices as usize;
     let words = state_words as usize;
     let mut commands = commands;
@@ -33737,8 +33734,14 @@ pub unsafe fn nw4r_g3d_calc_skinning(matrices: u32, state_words: u32, root: usiz
                     let first_weight = read_f32(commands + 2);
                     let second = read_u16(commands + 6) as usize;
                     let second_weight = read_f32(commands + 8);
-                    write_u32(destination, read_u32(destination) & read_u32(words + first * 4));
-                    write_u32(destination, read_u32(destination) & read_u32(words + second * 4));
+                    write_u32(
+                        destination,
+                        read_u32(destination) & read_u32(words + first * 4),
+                    );
+                    write_u32(
+                        destination,
+                        read_u32(destination) & read_u32(words + second * 4),
+                    );
                     let left = sources + first * W107_MATRIX_STRIDE;
                     let right = sources + second * W107_MATRIX_STRIDE;
                     let mut element = 0usize;
@@ -33764,6 +33767,10 @@ pub unsafe fn nw4r_g3d_calc_skinning(matrices: u32, state_words: u32, root: usiz
                     let single = read_u16(commands) as usize;
                     let weight = read_f32(commands + 2);
                     commands += 6;
+                    write_u32(
+                        destination,
+                        read_u32(destination) & read_u32(words + single * 4),
+                    );
                     let source = sources + single * W107_MATRIX_STRIDE;
                     let mut element = 0usize;
                     while element < 12 {
@@ -33780,15 +33787,20 @@ pub unsafe fn nw4r_g3d_calc_skinning(matrices: u32, state_words: u32, root: usiz
             let out = current + target * W107_MATRIX_STRIDE;
             let mut element = 0usize;
             while element < 12 {
-                crate::game::layouts::RecNw4rG3dCalcSkinningOut::at(out as usize).set_unk_0(element, acc[element]);
+                crate::game::layouts::RecNw4rG3dCalcSkinningOut::at(out as usize)
+                    .set_unk_0(element, acc[element]);
                 element += 1;
             }
         } else {
             let target = read_u16(commands + 1) as usize;
             let key = read_u16(commands + 3);
             let node = call2(0x8023_b300, root as u32, key as u32) as usize;
-            call3(0x801c_0540, (current + target * W107_MATRIX_STRIDE) as u32,
-                (node + 0xa0) as u32, (sources + target * W107_MATRIX_STRIDE) as u32, );
+            call3(
+                0x801c_0540,
+                (current + target * W107_MATRIX_STRIDE) as u32,
+                (node + 0xa0) as u32,
+                (sources + target * W107_MATRIX_STRIDE) as u32,
+            );
             commands += 5;
         }
     }
@@ -33796,8 +33808,12 @@ pub unsafe fn nw4r_g3d_calc_skinning(matrices: u32, state_words: u32, root: usiz
     // time; the effect is one OR (mode 1) or one AND (mode 2) per word.
     let root_object = read_u32(root) as usize;
     let mode = NW4RNodeTreeRoot::at(root_object).unk_6f();
-    if mode != 0 {
-        let stride_source = read_u32(root_object + NW4RNodeTreeRoot::OFFSET_UNK_4C + NW4RNodeTreeRoot::at(root_object).unk_70() as usize) as u32;
+    if mode == 1 || mode == 2 {
+        let stride_source = read_u32(
+            root_object
+                + NW4RNodeTreeRoot::OFFSET_UNK_4C
+                + NW4RNodeTreeRoot::at(root_object).unk_70() as usize,
+        ) as u32;
         let base = call1(0x8023_b360, root as u32);
         let total = NW4RNodeTreeRoot::at(root_object).unk_68();
         let start = total.wrapping_sub(stride_source.wrapping_sub(base));
@@ -33807,7 +33823,7 @@ pub unsafe fn nw4r_g3d_calc_skinning(matrices: u32, state_words: u32, root: usiz
                 let slot = words + index * 4;
                 if mode == 1 {
                     write_u32(slot, read_u32(slot) | 0x3000_0000);
-                } else if mode == 2 {
+                } else {
                     write_u32(slot, read_u32(slot) & 0xdfff_ffff);
                 }
                 index += 1;
@@ -34059,24 +34075,43 @@ fn wave107_align32(value: usize) -> usize {
 /// `flags`/`copies` are the fourth and fifth register arguments the export drops
 /// (`Type propagation algorithm not settling`), and the size argument of
 /// `0x801D5540` is likewise absent from the export.
-pub unsafe fn nw4r_g3d_scn_mdl_construct(heap: u32, size_out: u32, context: usize, flags: u32, copies: u32) -> u32 {
+pub unsafe fn nw4r_g3d_scn_mdl_construct(
+    heap: u32,
+    size_out: u32,
+    context: usize,
+    flags: u32,
+    copies: u32,
+) -> u32 {
     let root = read_u32(context) as usize;
     if root == 0 {
         return 0;
     }
-    let copies = if copies == 0 { 1u32 } else if copies > 0x10 { 0x10 } else { copies };
+    let copies = if copies == 0 {
+        1u32
+    } else if (copies as i32) > 0x10 {
+        0x10
+    } else {
+        copies
+    };
     let count = NW4RScnMdl::at(root).unk_68() as usize;
-    let first_count = read_u32(root + NW4RScnMdl::OFFSET_UNK_4C + NW4RScnMdl::at(root).unk_70() as usize) as usize;
+    let first_count =
+        read_u32(root + NW4RScnMdl::OFFSET_UNK_4C + NW4RScnMdl::at(root).unk_70() as usize)
+            as usize;
     let nodes = call1(0x8023_b8c0, context as u32) as usize;
     let named = call1(0x8023_b360, context as u32) as usize;
-    let matrices = copies as usize * wave107_align32(count * W107_MATRIX_STRIDE);
+    let root = read_u32(context) as usize;
+    let matrices = copies.wrapping_mul(wave107_align32(count * W107_MATRIX_STRIDE) as u32) as usize;
     let matrix_bytes = first_count * W107_MATRIX_STRIDE;
     let copy_aux = if NW4RScnMdl::at(root).unk_6c() != 0 {
-        copies as usize * wave107_align32(count * 0x24)
+        copies.wrapping_mul(wave107_align32(count * 0x24) as u32) as usize
     } else {
         0
     };
-    let matrix_extra = if NW4RScnMdl::at(root).unk_6d() != 0 { matrices } else { 0 };
+    let matrix_extra = if NW4RScnMdl::at(root).unk_6d() != 0 {
+        matrices
+    } else {
+        0
+    };
     let node_words = nodes * 4;
     let size_1 = if flags & 1 != 0 { nodes * 0x104 } else { 0 };
     let size_2 = if flags & 2 != 0 { nodes * 100 } else { 0 };
@@ -34102,7 +34137,10 @@ pub unsafe fn nw4r_g3d_scn_mdl_construct(heap: u32, size_out: u32, context: usiz
             let mut j = 0u32;
             let mut matched = false;
             while j < variants {
-                let key = crate::platform::GuestLocal::new( call2(0x8023_b9b0, context as u32, j));
+                let key = crate::platform::GuestLocal::at_frame(
+                    0x38,
+                    call2(0x8023_b9b0, context as u32, j),
+                );
                 let resolved = call1(0x8023_c100, (key.as_ptr() as *const u32) as u32) as usize;
                 if entry == resolved {
                     matched = true;
@@ -34128,7 +34166,10 @@ pub unsafe fn nw4r_g3d_scn_mdl_construct(heap: u32, size_out: u32, context: usiz
             let mut j = 0u32;
             let mut matched = false;
             while j < variants {
-                let key = crate::platform::GuestLocal::new( call2(0x8023_b9b0, context as u32, j));
+                let key = crate::platform::GuestLocal::at_frame(
+                    0x34,
+                    call2(0x8023_b9b0, context as u32, j),
+                );
                 let resolved = call1(0x8023_c150, (key.as_ptr() as *const u32) as u32) as usize;
                 if entry == resolved {
                     matched = true;
@@ -34154,7 +34195,10 @@ pub unsafe fn nw4r_g3d_scn_mdl_construct(heap: u32, size_out: u32, context: usiz
             let mut j = 0u32;
             let mut matched = false;
             while j < variants {
-                let key = crate::platform::GuestLocal::new( call2(0x8023_b9b0, context as u32, j));
+                let key = crate::platform::GuestLocal::at_frame(
+                    0x30,
+                    call2(0x8023_b9b0, context as u32, j),
+                );
                 let first = call2(0x8023_c1b0, (key.as_ptr() as *const u32) as u32, 0) as usize;
                 let matched_entry = entry == first
                     || entry == call2(0x8023_c1b0, (key.as_ptr() as *const u32) as u32, 1) as usize;
@@ -34222,19 +34266,37 @@ pub unsafe fn nw4r_g3d_scn_mdl_construct(heap: u32, size_out: u32, context: usiz
     let pointer_200 = if size_200 != 0 { base + off_100 } else { 0 };
     let pointer_400 = if size_400 != 0 { base + off_200 } else { 0 };
     let pointer_800 = if size_800 != 0 { base + off_400 } else { 0 };
-    let pointer_counted_1 = if counted_1 != 0 { base + off_index_1 } else { 0 };
-    let pointer_counted_2 = if counted_2 != 0 { base + off_index_2 } else { 0 };
-    let pointer_counted_3 = if counted_3 != 0 { base + off_index_3 } else { 0 };
+    let pointer_counted_1 = if counted_1 != 0 {
+        base + off_index_1
+    } else {
+        0
+    };
+    let pointer_counted_2 = if counted_2 != 0 {
+        base + off_index_2
+    } else {
+        0
+    };
+    let pointer_counted_3 = if counted_3 != 0 {
+        base + off_index_3
+    } else {
+        0
+    };
     if pointer_counted_1 != 0 {
         let entries = call1(0x8023_b460, context as u32);
         let variants = call1(0x8023_ba10, context as u32);
         let mut i = 0u32;
         while i < entries {
-            let mut entry = crate::platform::GuestLocal::new( call2(0x8023_b400, context as u32, i) as usize);
+            let mut entry = crate::platform::GuestLocal::at_frame(
+                0x2c,
+                call2(0x8023_b400, context as u32, i) as usize,
+            );
             let mut j = 0u32;
             let mut matched = false;
             while j < variants {
-                let key = crate::platform::GuestLocal::new( call2(0x8023_b9b0, context as u32, j));
+                let key = crate::platform::GuestLocal::at_frame(
+                    0x28,
+                    call2(0x8023_b9b0, context as u32, j),
+                );
                 let resolved = call1(0x8023_c100, (key.as_ptr() as *const u32) as u32) as usize;
                 if *entry == resolved {
                     matched = true;
@@ -34249,7 +34311,12 @@ pub unsafe fn nw4r_g3d_scn_mdl_construct(heap: u32, size_out: u32, context: usiz
                 write_u32(pointer_counted_1 + i as usize * 4, placed);
                 cursor_1 += wave107_align32(read_u32(*entry) as usize);
                 // r4 keeps `add r4,r16,r15`, the word just stored (0x8025D274).
-                call3(0x8023_e740, (entry.as_mut_ptr() as *mut usize) as u32, placed, read_u32(*entry as usize));
+                call3(
+                    0x8023_e740,
+                    (entry.as_mut_ptr() as *mut usize) as u32,
+                    placed,
+                    read_u32(*entry as usize),
+                );
             }
             i += 1;
         }
@@ -34259,11 +34326,17 @@ pub unsafe fn nw4r_g3d_scn_mdl_construct(heap: u32, size_out: u32, context: usiz
         let variants = call1(0x8023_ba10, context as u32);
         let mut i = 0u32;
         while i < entries {
-            let mut entry = crate::platform::GuestLocal::new( call2(0x8023_b500, context as u32, i) as usize);
+            let mut entry = crate::platform::GuestLocal::at_frame(
+                0x24,
+                call2(0x8023_b500, context as u32, i) as usize,
+            );
             let mut j = 0u32;
             let mut matched = false;
             while j < variants {
-                let key = crate::platform::GuestLocal::new( call2(0x8023_b9b0, context as u32, j));
+                let key = crate::platform::GuestLocal::at_frame(
+                    0x20,
+                    call2(0x8023_b9b0, context as u32, j),
+                );
                 let resolved = call1(0x8023_c150, (key.as_ptr() as *const u32) as u32) as usize;
                 if *entry == resolved {
                     matched = true;
@@ -34278,7 +34351,12 @@ pub unsafe fn nw4r_g3d_scn_mdl_construct(heap: u32, size_out: u32, context: usiz
                 write_u32(pointer_counted_2 + i as usize * 4, placed);
                 cursor_2 += wave107_align32(read_u32(*entry) as usize);
                 // r4 keeps `add r4,r16,r22`, the word just stored (0x8025D330).
-                call3(0x8023_e820, (entry.as_mut_ptr() as *mut usize) as u32, placed, read_u32(*entry as usize));
+                call3(
+                    0x8023_e820,
+                    (entry.as_mut_ptr() as *mut usize) as u32,
+                    placed,
+                    read_u32(*entry as usize),
+                );
             }
             i += 1;
         }
@@ -34288,14 +34366,21 @@ pub unsafe fn nw4r_g3d_scn_mdl_construct(heap: u32, size_out: u32, context: usiz
         let variants = call1(0x8023_ba10, context as u32);
         let mut i = 0u32;
         while i < entries {
-            let mut entry = crate::platform::GuestLocal::new( call2(0x8023_b600, context as u32, i) as usize);
+            let mut entry = crate::platform::GuestLocal::at_frame(
+                0x1c,
+                call2(0x8023_b600, context as u32, i) as usize,
+            );
             let mut j = 0u32;
             let mut matched = false;
             while j < variants {
-                let key = crate::platform::GuestLocal::new( call2(0x8023_b9b0, context as u32, j));
+                let key = crate::platform::GuestLocal::at_frame(
+                    0x18,
+                    call2(0x8023_b9b0, context as u32, j),
+                );
                 let first = call2(0x8023_c1b0, (key.as_ptr() as *const u32) as u32, 0) as usize;
                 let matched_entry = *entry == first
-                    || *entry == call2(0x8023_c1b0, (key.as_ptr() as *const u32) as u32, 1) as usize;
+                    || *entry
+                        == call2(0x8023_c1b0, (key.as_ptr() as *const u32) as u32, 1) as usize;
                 if matched_entry {
                     matched = true;
                     break;
@@ -34309,18 +34394,36 @@ pub unsafe fn nw4r_g3d_scn_mdl_construct(heap: u32, size_out: u32, context: usiz
                 write_u32(pointer_counted_3 + i as usize * 4, placed);
                 cursor_3 += wave107_align32(read_u32(*entry) as usize);
                 // r4 keeps `add r4,r16,r21`, the word just stored (0x8025D418).
-                call3(0x8023_e900, (entry.as_mut_ptr() as *mut usize) as u32, placed, read_u32(*entry as usize));
+                call3(
+                    0x8023_e900,
+                    (entry.as_mut_ptr() as *mut usize) as u32,
+                    placed,
+                    read_u32(*entry as usize),
+                );
             }
             i += 1;
         }
     }
-    let mut builder_arg = crate::platform::GuestLocal::new( read_u32(context as usize) as usize);
+    let mut builder_arg =
+        crate::platform::GuestLocal::at_frame(0x14, read_u32(context as usize) as usize);
     let aux_pointer = if copy_aux != 0 { base + off_copies } else { 0 };
     let extra_pointer = if matrix_extra != 0 { base + off_aux } else { 0 };
-    let build = crate::platform::guest_fn!(0x8025_c030usize, fn(u32, u32, u32, u32, u32, u32, u32, u32, u32, u32));
-    build(base as u32, heap, (builder_arg.as_mut_ptr() as *mut u32) as u32, (base + 0x1a0) as u32,
-        (base + off_matrices) as u32, (base + off_second) as u32, aux_pointer as u32,
-        extra_pointer as u32, copies, count as u32, );
+    let build = crate::platform::guest_fn!(
+        0x8025_c030usize,
+        fn(u32, u32, u32, u32, u32, u32, u32, u32, u32, u32)
+    );
+    build(
+        base as u32,
+        heap,
+        (builder_arg.as_mut_ptr() as *mut u32) as u32,
+        (base + 0x1a0) as u32,
+        (base + off_matrices) as u32,
+        (base + off_second) as u32,
+        aux_pointer as u32,
+        extra_pointer as u32,
+        copies,
+        count as u32,
+    );
     write_u32(base, W107_LAYOUT_VTABLE as u32);
     NW4RScnMdl::at(base).set_unk_138(0);
     NW4RScnMdl::at(base).set_unk_13c(0);
