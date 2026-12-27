@@ -1478,10 +1478,11 @@ pub unsafe fn ai_init(callback_arg: u32) {
     write_u32(SDA_AI_SCALE_3, tick.wrapping_mul(63000) / 8000);
     write_u32(SDA_AI_SCALE_4, tick.wrapping_mul(3000) / 8000);
 
+    write_u32(AI_CONTROL, read_u32(AI_CONTROL) & 0xffff_ffea);
     write_u32(AI_VOLUME, 0);
     write_u32(AI_INTR_TIMING, 0);
 
-    write_u32(AI_CONTROL, (read_u32(AI_CONTROL) & 0xFFFF_FFCA) | 0x20);
+    write_u32(AI_CONTROL, (read_u32(AI_CONTROL) & !0x20) | 0x20);
     // 0x8019F2EC `rlwinm r0,r0,26,31,31` extracts bit 6 (0x40); the branch at
     // 0x8019F2F8 skips the block when it is set.
     if (read_u32(AI_CONTROL) >> 6) & 1 != 1 {
@@ -1489,7 +1490,7 @@ pub unsafe fn ai_init(callback_arg: u32) {
         // only; bit 5 was set two stores earlier at 0x8019F2E0.
         write_u32(AI_CONTROL, read_u32(AI_CONTROL) & 0xFFFF_FFBF);
         let state = call0_u32(FN_801B1140);
-        platform::in_frame(0x8019_F490, || ai_src_init());
+        platform::call0(0x8019_f490);
         write_u32(AI_CONTROL, read_u32(AI_CONTROL) | 0x40);
         platform::call1(FN_801B1180, state);
     }
@@ -1904,7 +1905,7 @@ pub unsafe fn ax_set_master_volume(level: u32) {
 /// ring units are inferred.
 pub unsafe fn ax_out_new_frame() -> i32 {
     write_u64(JAS_TIMING_A, platform::call_u64(FN_801B5F80));
-    let bytes_left = ai_get_dma_bytes_left();
+    let bytes_left = call0_u32(0x8019_f1a0);
 
     if read_u32(SDA_AX_OUT_MODE) == 1 {
         platform::call1(FN_801A2B10, 0);
@@ -1915,7 +1916,7 @@ pub unsafe fn ax_out_new_frame() -> i32 {
     }
     platform::call0(FN_801A2270);
 
-    let scratch = ax_get_command_list_address();
+    let scratch = call0_u32(0x801a_0e60);
     platform::call1(FN_801D5720, 0xBABE_0080);
     while call0_u32(FN_801D56E0) != 0 {}
     platform::call1(FN_801D5720, scratch);
@@ -1938,17 +1939,22 @@ pub unsafe fn ax_out_new_frame() -> i32 {
 
     let write_index = read_u32(SDA_JAS_RING_WRITE);
     let mut next = write_index.wrapping_add(0x12);
-    let routes = crate::platform::GuestLocal::at_frame(8, [
-        (JAS_RING_A as u32).wrapping_add(write_index.wrapping_mul(2)),
-        (JAS_RING_B as u32).wrapping_add(write_index.wrapping_mul(2)),
-        (JAS_RING_C as u32).wrapping_add(write_index.wrapping_mul(2)),
-        (JAS_RING_D as u32).wrapping_add(write_index.wrapping_mul(2)),
-    ]);
-    if read_u32(SDA_JAS_RING_SIZE) <= next {
+    let routes = crate::platform::GuestLocal::at_frame(
+        8,
+        [
+            (JAS_RING_A as u32).wrapping_add(write_index.wrapping_mul(2)),
+            (JAS_RING_B as u32).wrapping_add(write_index.wrapping_mul(2)),
+            (JAS_RING_C as u32).wrapping_add(write_index.wrapping_mul(2)),
+            (JAS_RING_D as u32).wrapping_add(write_index.wrapping_mul(2)),
+        ],
+    );
+    if read_u32(SDA_JAS_RING_SIZE) as i32 <= next as i32 {
         next = 0;
     }
     let read_index = read_u32(SDA_JAS_RING_READ);
-    if write_index <= read_index && read_u32(SDA_JAS_RING_READ) < write_index.wrapping_add(0x12) {
+    if write_index as i32 <= read_index as i32
+        && (read_index as i32) < write_index.wrapping_add(0x12) as i32
+    {
         write_u32(SDA_JAS_RING_READ, next);
     }
     write_u32(SDA_JAS_RING_WRITE, next);
@@ -1968,10 +1974,11 @@ pub unsafe fn ax_out_new_frame() -> i32 {
     } else {
         let index = advanced & 1;
         write_u32(SDA_JAS_DMA_INDEX, index);
-        platform::in_frame(0x8019_F100, || ai_init_dma(
+        platform::call2(
+            0x8019_f100,
             (JAS_MIX_BUFFER as u32).wrapping_add(index.wrapping_mul(0x180)),
             0x180,
-        ));
+        );
     }
 
     write_u64(JAS_TIMING_F, platform::call_u64(FN_801B5F80));
@@ -1980,7 +1987,8 @@ pub unsafe fn ax_out_new_frame() -> i32 {
     let trace = call0_u32(FN_801A3370) as usize;
     if trace != 0 {
         for i in 0..0x40 {
-            RecAxOutNewFrameTrace::at(trace).set_unk_0(i, GlobJasTimingA::at(JAS_TIMING_A).unk_0(i));
+            RecAxOutNewFrameTrace::at(trace)
+                .set_unk_0(i, GlobJasTimingA::at(JAS_TIMING_A).unk_0(i));
         }
     }
 
@@ -21826,10 +21834,10 @@ const DSP_DMA_WORD_5028: usize = 0xCC00_5028;
 /// high - every instruction in the 464-byte extent is represented literally.
 pub unsafe fn os_init_audio_system() {
     if read_u32(SDA92_MACHINE_FLAG) == 0 {
-        platform::in_frame(0x801A_BF60, || ai_clock_init(1));
+        platform::call1(0x801a_bf60, 1);
     }
 
-    let arena_low = os_get_arena_hi();
+    let arena_low = call0_u32(0x801a_be80);
     platform::call3(
         FN_80004364,
         arena_low.wrapping_sub(0x80),
@@ -21855,13 +21863,17 @@ pub unsafe fn os_init_audio_system() {
 
     // 0x801AC204..0x801AC220: clear the mailbox and wait for its busy bit.
     write_u16(DSP_MAILBOX, 0);
-    while read_u16(DSP_MAILBOX_STATUS) & 0x8000 != 0 {
+    while {
+        let high = read_u16(DSP_MAILBOX_STATUS);
+        let _ = read_u16(DSP_MAILBOX_STATUS + 2);
+        high & 0x8000 != 0
+    } {
         core::hint::spin_loop();
     }
 
     // 0x801AC224..0x801AC254: publish the three DMA words and wait for the
     // control bit 0x20 to come back, then write the sampled value back.
-    write_u32(DSP_DMA_WORD_5020, 0x100);
+    write_u32(DSP_DMA_WORD_5020, 0x0100_0000);
     write_u32(DSP_DMA_WORD_5024, 0);
     write_u32(DSP_DMA_WORD_5028, 0x20);
     let mut control = read_u16(DSP_CONTROL_STATUS);
@@ -21878,7 +21890,7 @@ pub unsafe fn os_init_audio_system() {
     }
 
     // 0x801AC274..0x801AC2A8: the same three DMA words and the same 0x20 wait.
-    write_u32(DSP_DMA_WORD_5020, 0x100);
+    write_u32(DSP_DMA_WORD_5020, 0x0100_0000);
     write_u32(DSP_DMA_WORD_5024, 0);
     write_u32(DSP_DMA_WORD_5028, 0x20);
     let mut control = read_u16(DSP_CONTROL_STATUS);
@@ -21901,6 +21913,7 @@ pub unsafe fn os_init_audio_system() {
 
     // 0x801AC2EC..0x801AC320: raise bit 0x4, rewrite the halt word, raise the
     // start bit and wait for it to clear.
+    let _ = read_u16(DSP_MAILBOX_STATUS + 2);
     write_u16(DSP_CONTROL_STATUS, read_u16(DSP_CONTROL_STATUS) | 0x4);
     write_u16(DSP_CONTROL_STATUS, 0x08AC);
     write_u16(DSP_CONTROL_STATUS, read_u16(DSP_CONTROL_STATUS) | 1);
@@ -21909,7 +21922,7 @@ pub unsafe fn os_init_audio_system() {
     }
 
     // 0x801AC324..0x801AC348: copy the patched segment back into place.
-    let arena_low = os_get_arena_hi();
+    let arena_low = call0_u32(0x801a_be80);
     platform::call3(
         FN_80004364,
         BOOT_SEGMENT_DST as u32,
@@ -24345,25 +24358,31 @@ pub unsafe fn snd2_d_calc_calc_volume_and_priority(
     let pan = RecSnd2DCalcCalcVolumeAndPriorityParam4::at(param_4 as usize).unk_0(1) as f64;
     let level = (platform::read_f32(param_4 as usize)).abs() as f64;
     let mut attenuated = pan.abs();
-    let state = read_u32(read_u32(SDA_SOUND_OBJECT) as usize + 0x14);
+    let state = read_u32(read_u32(SDA_SOUND_OBJECT) as usize + 0x14) as i32;
 
     if state > 7 && state < 0x11 {
         if state < 0xE {
-            if pan <= (read_f32(SDA2_CLAMP_FALLBACK_5198) as f64) {
+            if pan > (read_f32(SDA2_CLAMP_FALLBACK_5198) as f64) {
                 attenuated = (((read_f32(SDA2_PAN_ATTEN_519C) as f64) * attenuated) as f32) as f64;
             }
-        } else if pan <= (read_f32(SDA2_CLAMP_FALLBACK_5198) as f64) {
+        } else if pan > (read_f32(SDA2_CLAMP_FALLBACK_5198) as f64) {
             attenuated = (((read_f32(SDA2_PAN_ATTEN_5194) as f64) * attenuated) as f32) as f64;
         }
     }
 
     let floor = read_f32(SDA2_PAN_FLOOR_5190) as f64;
     let high = read_f32(SDA2_CLAMP_HIGH_518C) as f64;
-    if floor <= level || high <= attenuated {
-        let mut value = if level < attenuated { attenuated } else { level };
-        if value < high {
+    if !(level < floor && attenuated < high) {
+        let mut value = if level < attenuated {
+            attenuated
+        } else {
+            level
+        };
+        let solve =
+            crate::platform::guest_fn!(0x8019_f010usize, fn(f64, f64, f64, f64, f64) -> f64);
+        if !(value < high) {
             value = if state < 0x11 {
-                snd2_d_calc_solve_liner_function(
+                solve(
                     value,
                     high,
                     read_f32(SDA2_PAN_MID_5188) as f64,
@@ -24371,7 +24390,7 @@ pub unsafe fn snd2_d_calc_calc_volume_and_priority(
                     read_f32(SDA2_CLAMP_FALLBACK_5198) as f64,
                 )
             } else {
-                snd2_d_calc_solve_liner_function(
+                solve(
                     value,
                     high,
                     read_f32(SDA2_PAN_MID_5188) as f64,
@@ -24380,27 +24399,24 @@ pub unsafe fn snd2_d_calc_calc_volume_and_priority(
                 )
             };
         } else {
-            value = snd2_d_calc_solve_liner_function(
-                value,
-                floor,
-                high,
-                high,
-                floor,
-            );
+            value = solve(value, floor, high, high, floor);
         }
 
         let clamp_high = read_f32(SDA2_CLAMP_HIGH_518C) as f64;
         let out = if value > clamp_high {
-            let low = read_f32(SDA2_CLAMP_FALLBACK_5198) as f64;
-            if value < low { value } else { low }
-        } else {
             clamp_high
+        } else {
+            let low = read_f32(SDA2_CLAMP_FALLBACK_5198) as f64;
+            if value < low {
+                low
+            } else {
+                value
+            }
         };
         platform::write_f32(param_2 as usize, out as f32);
 
-        if clamp_high <= level || clamp_high <= attenuated {
-            let mut offset =
-                (read_f32(SDA2_PAN_STEP_5180) * ((clamp_high - out) as f32)) as i32;
+        if !(level < clamp_high && attenuated < clamp_high) {
+            let mut offset = (read_f32(SDA2_PAN_STEP_5180) * ((clamp_high - out) as f32)) as i32;
             if offset < 0 {
                 offset = 0;
             } else if offset > 0x20 {
