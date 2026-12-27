@@ -3222,6 +3222,14 @@ impl System {
                     | integer_sync::AX_SERVICE
                     | integer_sync::AX_CALLBACK
                     | integer_sync::AX_VOICE
+                    | integer_sync::AX_AUX_A
+                    | integer_sync::AX_AUX_B
+                    | integer_sync::AX_AUX_C
+                    | integer_sync::DVD_FIRST
+                    | integer_sync::DVD_POP
+                    | integer_sync::DVD_UNLINK
+                    | integer_sync::WUD_BUSY
+                    | integer_sync::WUD_UPDATE_SC
                     | integer_sync::DVD_WORK
                     | integer_sync::GX_THREAD
                     | integer_sync::FRAME_ALLOC

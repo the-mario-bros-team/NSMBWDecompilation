@@ -1,5 +1,6 @@
 //! Compare the checked live paths with single-stepped E1 instructions.
 use super::*;
+use crate::integer_sync::{AX_AUX_A, AX_AUX_B, AX_AUX_C, DVD_FIRST, DVD_POP, DVD_UNLINK, WUD_BUSY};
 use crate::integer_sync::{AX_CALLBACK, SC_STATUS, SPEAKER_EXEC, SPEAKER_UPDATE};
 use crate::integer_sync::{
     AX_SERVICE, AX_SHORT, CANCEL, CODE, DEQUEUE, END_PAD, ENQUEUE, FREEBUF, GETBUF, GETPOOLBUF,
@@ -931,6 +932,258 @@ fn mutex_declines_contention_inheritance_bad_lists_and_scheduler_work() {
     s.mem.write_u32(HINT, 0).unwrap();
     s.mem.write_u32(0x801b_5e4c, 0).unwrap();
     decline(&mut s, UNLOCK);
+}
+
+#[test]
+fn ax_aux_registers_distinct_callback_and_context_slots() {
+    let fixture = DiscFixture::new();
+    let mut s = nested(&fixture, "aux");
+    s.cpu.gpr[13] = HINT + 0x5140;
+    for (i, pc) in [AX_AUX_A, AX_AUX_B, AX_AUX_C].into_iter().enumerate() {
+        s.register_native_void(pc, unexpected_mask_adapter);
+        let index = i as u32;
+        s.cpu.gpr[4] = BLOCK + index;
+        compare_arg(&mut s, pc, PARK + index * 4, 33);
+    }
+    for i in 0..3 {
+        assert_eq!(s.mem.read_u32(HINT - i * 4).unwrap(), PARK + i * 4);
+        assert_eq!(s.mem.read_u32(HINT - i * 4 - 12).unwrap(), BLOCK + i);
+    }
+}
+
+#[test]
+fn ax_aux_removal_leaves_buffer_clear_to_guest() {
+    let fixture = DiscFixture::new();
+    let mut s = nested(&fixture, "aux-null");
+    s.cpu.gpr[13] = HINT + 0x5140;
+    s.cpu.gpr[3] = 0;
+    s.mem.ram_mut(HINT - 20, 40).unwrap().fill(0xaa);
+    for pc in [AX_AUX_A, AX_AUX_B, AX_AUX_C] {
+        s.register_native_void(pc, unexpected_mask_adapter);
+        decline(&mut s, pc);
+    }
+}
+
+#[test]
+fn ax_aux_rejects_bad_sda_and_physical_frame_alias() {
+    let fixture = DiscFixture::new();
+    let mut s = nested(&fixture, "aux-alias");
+    s.register_native_void(AX_AUX_A, unexpected_mask_adapter);
+    for base in [1, 0xcc00_6000, (SP ^ 0x4000_0000) + 0x5140, HINT + 1] {
+        s.cpu.gpr[13] = base;
+        decline(&mut s, AX_AUX_A);
+    }
+}
+
+const DVD_HEADS: u32 = 0x8039_58b0;
+
+fn dvd_lists(s: &mut System, first: u32) {
+    for i in 0..4 {
+        let head = DVD_HEADS + i * 8;
+        s.mem
+            .write_u32(head, if i < first { head } else { BLOCK + 8 * i })
+            .unwrap();
+    }
+}
+
+#[test]
+fn dvd_first_returns_highest_priority_link_without_removing_it() {
+    let fixture = DiscFixture::new();
+    let mut s = nested(&fixture, "dvd-peek");
+    s.register_native(DVD_FIRST, unexpected_mask_adapter);
+    for first in 0..4 {
+        dvd_lists(&mut s, first);
+        let before = s.mem.ram(DVD_HEADS, 32).unwrap().to_vec();
+        compare(&mut s, DVD_FIRST, 33 + 5 * u64::from(first));
+        assert_eq!(s.cpu.gpr[3], BLOCK + 8 * first);
+        assert_eq!(s.mem.ram(DVD_HEADS, 32).unwrap(), before);
+    }
+}
+
+#[test]
+fn dvd_first_and_pop_exhaust_all_sentinels() {
+    let fixture = DiscFixture::new();
+    let mut s = nested(&fixture, "dvd-empty");
+    dvd_lists(&mut s, 4);
+    for (pc, cycles) in [(DVD_FIRST, 49), (DVD_POP, 53)] {
+        s.register_native(pc, unexpected_mask_adapter);
+        compare(&mut s, pc, cycles);
+        assert_eq!((s.cpu.gpr[3], s.cpu.ctr), (0, 0));
+    }
+}
+
+#[test]
+fn dvd_pop_defers_nonempty_lists_before_interrupt_restore() {
+    let fixture = DiscFixture::new();
+    let mut s = nested(&fixture, "dvd-pop");
+    s.register_native(DVD_POP, unexpected_mask_adapter);
+    for first in 0..4 {
+        dvd_lists(&mut s, first);
+        let before = s.mem.ram(DVD_HEADS, 32).unwrap().to_vec();
+        decline(&mut s, DVD_POP);
+        assert_eq!(s.mem.ram(DVD_HEADS, 32).unwrap(), before);
+    }
+}
+
+#[test]
+fn dvd_unlink_short_circuits_missing_neighbors() {
+    let fixture = DiscFixture::new();
+    let mut s = nested(&fixture, "dvd-null");
+    s.register_native(DVD_UNLINK, unexpected_mask_adapter);
+    for (prev, next, cycles) in [(0, 0, 30), (0, HINT, 30), (HINT, 0, 32)] {
+        s.mem.write_u32(BLOCK, next).unwrap();
+        s.mem.write_u32(BLOCK + 4, prev).unwrap();
+        compare_arg(&mut s, DVD_UNLINK, BLOCK, cycles);
+        assert_eq!(s.cpu.gpr[3], 0);
+    }
+}
+
+fn dvd_node(s: &mut System, prev: u32, next: u32) {
+    s.mem.write_u32(BLOCK, next).unwrap();
+    s.mem.write_u32(BLOCK + 4, prev).unwrap();
+    s.mem.write_u32(prev, BLOCK).unwrap();
+    s.mem.write_u32(next + 4, BLOCK).unwrap();
+}
+
+#[test]
+fn dvd_unlink_singleton_restores_both_sentinel_links() {
+    let fixture = DiscFixture::new();
+    let mut s = nested(&fixture, "dvd-one");
+    s.register_native(DVD_UNLINK, unexpected_mask_adapter);
+    dvd_node(&mut s, HINT, HINT);
+    compare_arg(&mut s, DVD_UNLINK, BLOCK, 33);
+    assert_eq!(s.mem.read_u32(HINT).unwrap(), HINT);
+    assert_eq!(s.mem.read_u32(HINT + 4).unwrap(), HINT);
+}
+
+#[test]
+fn dvd_unlink_preserves_removed_node_links() {
+    let fixture = DiscFixture::new();
+    let mut s = nested(&fixture, "dvd-linked");
+    s.register_native(DVD_UNLINK, unexpected_mask_adapter);
+    dvd_node(&mut s, MUTEX, HINT);
+    compare_arg(&mut s, DVD_UNLINK, BLOCK, 33);
+    assert_eq!(s.mem.read_u32(BLOCK).unwrap(), HINT);
+    assert_eq!(s.mem.read_u32(BLOCK + 4).unwrap(), MUTEX);
+}
+
+#[test]
+fn dvd_unlink_rejects_broken_backlinks_and_overlaps() {
+    let fixture = DiscFixture::new();
+    let mut s = nested(&fixture, "dvd-broken");
+    s.register_native(DVD_UNLINK, unexpected_mask_adapter);
+    s.cpu.gpr[3] = BLOCK;
+    for at in [MUTEX, HINT + 4, BLOCK, BLOCK + 4] {
+        dvd_node(&mut s, MUTEX, HINT);
+        s.mem.write_u32(at, BLOCK + 4).unwrap();
+        decline(&mut s, DVD_UNLINK);
+    }
+    for node in [0, SP - 8, BLOCK + 1, 0xcc00_5000] {
+        s.cpu.gpr[3] = node;
+        decline(&mut s, DVD_UNLINK);
+    }
+}
+
+#[test]
+fn wud_clean_settings_skip_sc_and_preserve_volatile_arguments() {
+    use crate::integer_sync::WUD_UPDATE_SC;
+    let fixture = DiscFixture::new();
+    let mut s = nested(&fixture, "wud-clean");
+    s.register_native_void(WUD_UPDATE_SC, unexpected_mask_adapter);
+    s.cpu.gpr[13] = HINT + 0x4b1c;
+    s.mem.write_u32(HINT, 0x00ff_ffff).unwrap();
+    for so in [0, guest_cpu::XER_SO] {
+        s.cpu.xer = so;
+        compare(&mut s, WUD_UPDATE_SC, 10);
+    }
+}
+
+#[test]
+fn wud_dirty_settings_and_aliased_flags_decline_before_frame_stores() {
+    use crate::integer_sync::WUD_UPDATE_SC;
+    let fixture = DiscFixture::new();
+    let mut s = nested(&fixture, "wud-dirty");
+    s.register_native_void(WUD_UPDATE_SC, unexpected_mask_adapter);
+    s.cpu.gpr[13] = HINT + 0x4b1c;
+    for dirty in [1, 255] {
+        s.mem.write_u8(HINT, dirty).unwrap();
+        decline(&mut s, WUD_UPDATE_SC);
+    }
+    s.cpu.gpr[13] = ((SP + 4) ^ 0x4000_0000) + 0x4b1c;
+    decline(&mut s, WUD_UPDATE_SC);
+    s.cpu.gpr[13] = HINT + 0x4b1c;
+    s.mem.write_u8(HINT, 0).unwrap();
+    s.mem.write_u32(WUD_UPDATE_SC + 0x14, 0).unwrap();
+    decline(&mut s, WUD_UPDATE_SC);
+}
+
+#[test]
+fn wud_idle_ignores_the_unused_state_byte() {
+    let fixture = DiscFixture::new();
+    let mut s = nested(&fixture, "wud-idle");
+    s.register_native(WUD_BUSY, unexpected_mask_adapter);
+    s.mem
+        .ram_mut(0x803a_312c, 5)
+        .unwrap()
+        .copy_from_slice(&[0, 0, 255, 4, 6]);
+    compare(&mut s, WUD_BUSY, 39);
+    assert_eq!(s.cpu.gpr[3], 0);
+}
+
+#[test]
+fn wud_busy_matches_all_four_short_circuit_costs() {
+    let fixture = DiscFixture::new();
+    let mut s = nested(&fixture, "wud-busy");
+    s.register_native(WUD_BUSY, unexpected_mask_adapter);
+    for (index, cycles) in [(0, 29), (1, 32), (3, 35), (4, 38)] {
+        let mut state = [0, 0, 0, 4, 6];
+        state[index] = 255;
+        s.mem
+            .ram_mut(0x803a_312c, 5)
+            .unwrap()
+            .copy_from_slice(&state);
+        compare(&mut s, WUD_BUSY, cycles);
+        assert_eq!(s.cpu.gpr[3], 1);
+    }
+}
+
+#[test]
+fn masked_sdk_rejects_modified_prologues_and_restore_helper() {
+    let fixture = DiscFixture::new();
+    let mut s = nested(&fixture, "sdk-patched");
+    dvd_lists(&mut s, 4);
+    s.cpu.gpr[13] = HINT + 0x5140;
+    for pc in [
+        AX_AUX_A, AX_AUX_B, AX_AUX_C, DVD_FIRST, DVD_POP, DVD_UNLINK, WUD_BUSY,
+    ] {
+        if matches!(pc, AX_AUX_A | AX_AUX_B | AX_AUX_C) {
+            s.register_native_void(pc, unexpected_mask_adapter);
+        } else {
+            s.register_native(pc, unexpected_mask_adapter);
+        }
+        for at in [pc + 8, 0x801b_1180] {
+            let old = s.mem.read_u32(at).unwrap();
+            s.mem.write_u32(at, 0).unwrap();
+            decline(&mut s, pc);
+            s.mem.write_u32(at, old).unwrap();
+        }
+    }
+}
+
+#[test]
+fn masked_sdk_cannot_write_frames_over_global_state() {
+    let fixture = DiscFixture::new();
+    let mut s = nested(&fixture, "sdk-frame");
+    dvd_lists(&mut s, 4);
+    for (pc, base) in [
+        (DVD_FIRST, DVD_HEADS),
+        (DVD_POP, DVD_HEADS),
+        (WUD_BUSY, 0x803a_312c),
+    ] {
+        s.register_native(pc, unexpected_mask_adapter);
+        s.cpu.gpr[1] = (base + 16) ^ 0x4000_0000;
+        decline(&mut s, pc);
+    }
 }
 
 #[test]
