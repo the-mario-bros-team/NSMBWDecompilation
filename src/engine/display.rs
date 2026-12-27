@@ -5686,15 +5686,19 @@ pub unsafe fn water_actor_release(actor: usize, free: i32) -> usize {
             4,
         );
 
-        let sub_a = actor + 0x340;
-        write_word(sub_a, 0, VTABLE_80329958);
-        let _ = platform::call1(FN_8016D4B0, sub_a as u32);
-        let _ = platform::call2(FN_802D7B20, sub_a as u32, 0);
+        let sub_a = (actor as u32).wrapping_add(0x340) as usize;
+        if sub_a != 0 {
+            write_word(sub_a, 0, VTABLE_80329958);
+            let _ = platform::call1(FN_8016D4B0, sub_a as u32);
+            let _ = platform::call2(FN_802D7B20, sub_a as u32, 0);
+        }
 
-        let sub_b = actor + 0x218;
-        write_word(sub_b, 0, VTABLE_80329958);
-        let _ = platform::call1(FN_8016D4B0, sub_b as u32);
-        let _ = platform::call2(FN_802D7B20, sub_b as u32, 0);
+        let sub_b = (actor as u32).wrapping_add(0x218) as usize;
+        if sub_b != 0 {
+            write_word(sub_b, 0, VTABLE_80329958);
+            let _ = platform::call1(FN_8016D4B0, sub_b as u32);
+            let _ = platform::call2(FN_802D7B20, sub_b as u32, 0);
+        }
 
         let _ = platform::call2(FN_800D54E0, actor as u32, 0);
         if free > 0 {
@@ -7975,9 +7979,9 @@ pub unsafe fn d_py_mdl_base_destroy(object: usize, free_flag: i32) -> usize {
             0xC,
             6,
         );
-        // observed: FUN_80167ec0(param_1 + 0x98, 0); the guard is vacuous.
-        if object + 0x98 != 0 {
-            let _ = platform::call2(W63_FN_80167EC0, (object + 0x98) as u32, 0);
+        let model = (object as u32).wrapping_add(0x98);
+        if model != 0 {
+            let _ = crate::platform::call2(W63_FN_80167EC0, model, 0);
         }
         // observed: array destructor (base + 0x28, 2 elements of 0x38 bytes).
         let _ = platform::call4(
@@ -16605,12 +16609,12 @@ pub unsafe fn bind_anims_to_nodes_800dfb00(
     let mut cursor = names;
     let mut index = 0i32;
     while index < count {
-        platform::in_frame(0x800D_F990, || ds_chr_lib_bind_anim_to_node(
+        crate::platform::guest_fn!(0x800D_F990usize, fn(usize, usize, usize, u32))(
             context_hi as usize,
             context_lo as usize,
             read_word(cursor, 0) as usize,
             extra,
-        ));
+        );
         cursor += 4;
         index += 1;
     }
@@ -24359,21 +24363,29 @@ pub unsafe fn d_bg_gm_initial_scroll_type_set(this: usize) {
 /// `0x80078860` divides by it.
 pub unsafe fn d_bg_gm_initial_scroll_set(this: usize, _slot: u32, _flag: u32) {
     let info = read_global_word(W100_SDA_54B8) as usize;
-    let record = read_global_word(W109_G_57E8) as usize
-        + read_byte(info, 0x120E) as usize * 0x3B0;
-    let stage = if read_word(record, 0x2C) == 0 { 0 } else { record };
+    let record = read_global_word(W109_G_57E8) as usize + read_byte(info, 0x120E) as usize * 0x3B0;
+    let stage = if read_word(record, 0x2C) == 0 {
+        0
+    } else {
+        record
+    };
     let id = read_byte(info, 0x120F) as u32;
 
-    let mut bounds = crate::platform::GuestLocal::new( [0f32; 4]);
-    if crate::resource::course::section4b_entry_by_id(stage, id, bounds.as_mut_ptr() as usize) != 0 {
+    let bounds = crate::platform::GuestLocal::at_frame_unwritten(8, [0f32; 4]);
+    if crate::platform::guest_fn!(0x8008_E410usize, fn(usize, u32, usize) -> usize)(
+        stage,
+        id,
+        bounds.as_mut_ptr() as usize,
+    ) != 0
+    {
         write_float(this, 0x8FE64, bounds[0]);
         write_float(this, 0x8FE68, bounds[0] + bounds[2]);
         write_float(this, 0x8FE6C, bounds[1]);
         write_float(this, 0x8FE70, bounds[1] - bounds[3]);
     }
 
-    let first = platform::in_frame(0x8007_89A0, || crate::game::stage::d_bg_get_max_left_pos(this)) as f64;
-    let second = platform::in_frame(0x8007_8B40, || crate::game::stage::d_bg_get_max_right_pos(this)) as f64;
+    let first = crate::platform::guest_fn!(0x8007_89A0usize, fn(usize) -> f32)(this) as f64;
+    let second = crate::platform::guest_fn!(0x8007_8B40usize, fn(usize) -> f32)(this) as f64;
     let low = read_float(this, 0x8FE70);
     let high = read_float(this, 0x8FE6C);
     let low_bits = read_word(this, 0x8FE64);
@@ -24389,10 +24401,15 @@ pub unsafe fn d_bg_gm_initial_scroll_set(this: usize, _slot: u32, _flag: u32) {
     }
 
     let scale_x = read_const_f32(W109_F32_5594) as f64;
+    // The scale calculation calls both accessors again after storing the bounds.
+    let first = crate::platform::guest_fn!(0x8007_89A0usize, fn(usize) -> f32)(this) as f64;
+    let second = crate::platform::guest_fn!(0x8007_8B40usize, fn(usize) -> f32)(this) as f64;
+    let low = read_float(this, 0x8FE70);
+    let high = read_float(this, 0x8FE6C);
     let scale_y = read_const_f32(W109_F32_5590);
     let ratio_a = (((second - first) as f32) as f64 / scale_x) as f32;
     let mut ratio = ((high - low) / scale_y) as f64;
-    if (ratio_a as f64) < ratio {
+    if !((ratio_a as f64) >= ratio) {
         ratio = ratio_a as f64;
     }
     let limit = read_const_f32(W109_F32_5578) as f64;
@@ -24441,12 +24458,12 @@ pub unsafe fn d_bg_gm_initial_scroll_set(this: usize, _slot: u32, _flag: u32) {
     }
 
     write_byte(this, 0x9002C, 0);
-    crate::game::stage::d_bg_disp_scale_calc(this);
+    crate::platform::guest_fn!(0x8007_7B00usize, fn(usize))(this);
     let word = read_global_word(W109_W_5568);
     write_word(this, 0x8FEC4, word);
     write_word(this, 0x8FEC8, word);
-    platform::in_frame(0x8007_BEF0, || crate::game::stage::d_bg_init_scroll(this));
-    crate::game::stage::d_bg_init_auto_scroll(this);
+    crate::platform::guest_fn!(0x8007_BEF0usize, fn(usize))(this);
+    crate::platform::guest_fn!(0x8007_9B60usize, fn(usize))(this);
 }
 
 /// Builds the player-slot mask of everyone standing inside a y band.
@@ -24718,7 +24735,7 @@ pub unsafe fn hash_a570_eda5_f7_ef8_dbd(
 /// high - `functions.tsv` gives the body four bytes and the folded target is
 /// already translated in `runtime::os`.
 pub unsafe fn s_crc_calc_crc32(data: usize, len: u32) -> u32 {
-    crate::runtime::os::os_calc_crc32(data, len)
+    crate::platform::guest_fn!(0x801B_8620usize, fn(usize, u32) -> u32)(data, len)
 }
 
 // ---------------------------------------------------------------------------

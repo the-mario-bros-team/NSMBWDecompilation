@@ -156,8 +156,10 @@ pub unsafe fn dfukidashi_info_dt(this: usize, release: i32) -> usize {
     let info = DfukidashiInfo::at(this);
     if this != 0 {
         write_u32(W45_G_FUKIDASHI_RELEASE, 0);
-        if (this as isize) != -0x19c && this + DfukidashiInfo::OFFSET_STATE_MGR + 0x18 != 0 {
-            platform::call2(0x8015_F9F0, (this + DfukidashiInfo::OFFSET_STATE_MGR + 0x18) as u32, 0);
+        let state = (this as u32).wrapping_add(DfukidashiInfo::OFFSET_STATE_MGR as u32);
+        let sub = state.wrapping_add(0x18);
+        if state != 0 && sub != 0 {
+            platform::call2(0x8015_F9F0, sub, 0);
         }
         platform::call2(0x800C_89A0, info.layout().addr, 0xffff_ffff);
         if release > 0 {

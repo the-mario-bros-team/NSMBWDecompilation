@@ -336,10 +336,9 @@ pub unsafe fn mount_stage_archives_807b1c20() -> u32 {
 
     call0_ret(0x8010_1F50);
     let players = call0_ret(0x8005_FFB0);
-    // observed: the export folds the count test into arithmetic; it is false for
-    // 0 and 1 and true from 2 upward, so keep the folded form.
+    // srawi sign-extends the player count after xori.
     let flipped = players ^ 1;
-    let folded = ((flipped >> 1) as i32).wrapping_sub((flipped & players) as i32);
+    let folded = ((flipped as i32) >> 1).wrapping_sub((flipped & players) as i32);
     if folded < 0 {
         abi_call1!(0x8009_34D0, 0);
         if abi_call1!(0x8009_3170, 0) == 0 {
