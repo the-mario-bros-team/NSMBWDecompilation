@@ -3359,7 +3359,7 @@ pub unsafe fn mount_execute(
 /// # Confidence
 /// high - one tail call with a null tag pointer.
 pub unsafe fn mount_entry_lookup(path: usize) -> i32 {
-    mount_probe_path(path, 0)
+    crate::platform::call2(0x8016_BC30, path as u32, 0) as i32
 }
 
 // ---------------------------------------------------------------------------
@@ -3402,7 +3402,7 @@ pub unsafe fn mount_entry_lookup(path: usize) -> i32 {
 /// `+ 1` fold is the same predicate already used by `sc_crsin_execute_state_create_replay_heap_proc` and
 /// `open_named_object_archive_807b6d60` in `game::bases`.
 pub unsafe fn check_mount_entry_exists_8016b410(path: usize) -> u32 {
-    let entry = mount_entry_lookup(path);
+    let entry = crate::platform::call1(0x8016_B400, path as u32) as i32;
     let plus_one = entry.wrapping_add(1);
     ((plus_one.wrapping_neg() | plus_one) as u32) >> 31
 }
@@ -3589,10 +3589,10 @@ pub unsafe fn mount_path_fallback() -> u32 {
 /// high - both branches and the tag clear are explicit; the direct lookup is
 /// the translated `crate::runtime::dvd` function.
 pub unsafe fn mount_probe_path(path: usize, tag_out: usize) -> i32 {
-    let mut entry = dvd::dvd_convert_path_to_entrynum_801ca680(path as *const u8);
+    let mut entry = crate::platform::call1(0x801C_A680, path as u32) as i32;
     if entry == -1 {
-        if mount_path_fallback() != 0 {
-            entry = mount_probe_path_variants(path, tag_out);
+        if crate::platform::guest_fn!(0x8016_BC20usize, fn() -> u32)() != 0 {
+            entry = crate::platform::call2(0x8016_BAA0, path as u32, tag_out as u32) as i32;
         }
     } else if tag_out != 0 {
         platform::write_u8(tag_out, 0);
@@ -19939,7 +19939,7 @@ pub unsafe fn m_dvd_callback_create_or_die(callback: u32, argument: u32) -> u32 
 /// # Confidence
 /// high - one branch instruction to a translated function.
 pub unsafe fn m_dvd_convert_path_to_entrynum_with_warning(path: usize, tag_out: usize) -> i32 {
-    mount_probe_path(path, tag_out)
+    crate::platform::call2(0x8016_BC30, path as u32, tag_out as u32) as i32
 }
 
 /// Tests one box against six planes.

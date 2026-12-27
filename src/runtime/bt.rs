@@ -33148,7 +33148,7 @@ pub unsafe fn isfs_open_async(
                 SdkIosIpcCompletion::at(block).set_unk_100(callback);
                 SdkIosIpcCompletion::at(block).set_unk_104(callback_context);
                 SdkIosIpcCompletion::at(block).set_unk_108(0);
-                platform::call3(MEMCPY, block as u32, name as u32, (len + 1) as u32);
+                platform::call3(MEMCPY, block as u32, name as u32, len.wrapping_add(1));
                 status = (crate::platform::call4(
                     0x8022_4B50,
                     block as u32,

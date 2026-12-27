@@ -7170,14 +7170,17 @@ pub unsafe fn da_pl_base_set_hip_attack_stand_normal(player: usize) {
         0x12,
     );
 
-    da_pl_base_on_status(player, 0x1E);
-    da_pl_base_off_status(player, 0x1C);
-    da_pl_base_on_status(player, 0x9F);
+    crate::platform::call2(0x8005_6C70, player as u32, 0x1E);
+    crate::platform::call2(0x8005_6CB0, player as u32, 0x1C);
+    crate::platform::call2(0x8005_6C70, player as u32, 0x9F);
 
     let speed_data = call_actor_slot1(player, 0x3C4) as usize;
-    crate::game::layouts::DBaseActor::at(player as usize).set_gravity(f32::from_bits(platform::read_u32(speed_data)));
+    crate::game::layouts::DBaseActor::at(player as usize)
+        .set_gravity(f32::from_bits(platform::read_u32(speed_data)));
     crate::game::layouts::DBaseActor::at(player as usize).set_fall_speed_limit(W22_NEG_SIX);
-    crate::game::layouts::DBaseActor::at(player as usize).speed().set_y(W22_ZERO);
+    crate::game::layouts::DBaseActor::at(player as usize)
+        .speed()
+        .set_y(W22_ZERO);
 }
 
 // ---------------------------------------------------------------------------

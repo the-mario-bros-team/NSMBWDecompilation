@@ -15699,17 +15699,20 @@ pub unsafe fn da_pl_base_finalize_state_jump_dai(player: usize) {
 ///
 /// Symbol: `daPlBase_c::initializeState_PlayerJumpDai()`
 pub unsafe fn da_pl_base_initialize_state_player_jump_dai(player: usize) {
-    da_pl_base_on_status(player, 0x16);
-    da_pl_base_on_status(player, 0x14);
+    crate::platform::call2(0x8005_6C70, player as u32, 0x16);
+    crate::platform::call2(0x8005_6C70, player as u32, 0x14);
 
-    let target =
-        crate::resource::registry::f_manager_search_base_by_id(crate::game::layouts::DaPlBase::at(player as usize).unk_1008()) as usize;
+    let target = crate::platform::call1(
+        0x8016_2D00,
+        crate::game::layouts::DaPlBase::at(player as usize).unk_1008(),
+    ) as usize;
     if target != 0 {
         let _ = e242_call_object_slot1(target, 0x10C);
-        da_pl_base_set_no_hit_player(player, target as u32, 5);
+        crate::platform::call3(0x8005_41E0, player as u32, target as u32, 5);
 
         // observed 0x80049e70..0x80049ea8: player - target, one component each.
-        let x = DBaseActor::at(player as usize).pos().x() - DBaseActor::at(target as usize).pos().x();
+        let x =
+            DBaseActor::at(player as usize).pos().x() - DBaseActor::at(target as usize).pos().x();
         let y = DBaseActor::at(player).pos().y() - DBaseActor::at(target as usize).pos().y();
         let z = DBaseActor::at(player).pos().z() - DBaseActor::at(target as usize).pos().z();
         crate::game::layouts::DaPlBase::at(player as usize).set_unk_6dc(x);
@@ -15717,7 +15720,8 @@ pub unsafe fn da_pl_base_initialize_state_player_jump_dai(player: usize) {
         crate::game::layouts::DaPlBase::at(player as usize).set_unk_6e4(z);
     }
 
-    crate::game::layouts::DaPlBase::at(player as usize).set_unk_6e8(DBaseActor::at(player as usize).forward_speed());
+    crate::game::layouts::DaPlBase::at(player as usize)
+        .set_unk_6e8(DBaseActor::at(player as usize).forward_speed());
     DBaseActor::at(player as usize).set_forward_speed(W22_ZERO);
     DBaseActor::at(player as usize).speed().set_y(W22_ZERO);
 
@@ -15733,7 +15737,7 @@ pub unsafe fn da_pl_base_initialize_state_player_jump_dai(player: usize) {
         );
     }
 
-    if d_ac_py_key_trigger_jump_buf(player + ACTOR_MOVE_STATE, 5) != 0 {
+    if crate::platform::call2(0x8005_E8B0, (player + ACTOR_MOVE_STATE) as u32, 5) != 0 {
         crate::game::layouts::DaPlBase::at(player as usize).set_unk_14a4(1);
     } else {
         crate::game::layouts::DaPlBase::at(player as usize).set_unk_14a4(0);
@@ -21331,12 +21335,10 @@ pub unsafe fn place_relative_to_resolved_actor_800618f0(this: usize) -> usize {
 pub unsafe fn find_obj_1e9_by_tag_nibble_800613c0(selector: u32) -> usize {
     let mut previous = 0u32;
     loop {
-        if previous != 0
-            && ((FBase::at(previous as usize).params() >> 4) & 0xF) == selector
-        {
+        if previous != 0 && ((FBase::at(previous as usize).params() >> 4) & 0xF) == selector {
             return previous as usize;
         }
-        previous = crate::resource::registry::f_manager_search_base_by_prof_name(0x1E9, previous);
+        previous = crate::platform::call2(0x8016_2D50, 0x1E9, previous);
         if previous == 0 {
             return 0;
         }
@@ -21382,12 +21384,10 @@ pub unsafe fn find_obj_1e9_by_tag_nibble_800613c0(selector: u32) -> usize {
 pub unsafe fn find_obj_1c0_by_tag_byte_80061420(selector: u32) -> usize {
     let mut previous = 0u32;
     loop {
-        if previous != 0
-            && ((FBase::at(previous as usize).params() >> 0x18) & 0xFF) == selector
-        {
+        if previous != 0 && ((FBase::at(previous as usize).params() >> 0x18) & 0xFF) == selector {
             return previous as usize;
         }
-        previous = crate::resource::registry::f_manager_search_base_by_prof_name(0x1C0, previous);
+        previous = crate::platform::call2(0x8016_2D50, 0x1C0, previous);
         if previous == 0 {
             return 0;
         }
@@ -21437,7 +21437,7 @@ pub unsafe fn find_obj_1c0_by_tag_byte_80061420(selector: u32) -> usize {
 pub unsafe fn find_obj_1a3_by_tag_byte_80061480(selector: u32) -> usize {
     let mut previous = 0u32;
     loop {
-        let object = crate::resource::registry::f_manager_search_base_by_prof_name(0x1A3, previous);
+        let object = crate::platform::call2(0x8016_2D50, 0x1A3, previous);
         if object == 0 {
             return 0;
         }
@@ -21485,7 +21485,7 @@ pub unsafe fn find_obj_1a3_by_tag_byte_80061480(selector: u32) -> usize {
 pub unsafe fn find_obj_1a4_by_tag_byte_800614e0(selector: u32) -> usize {
     let mut previous = 0u32;
     loop {
-        let object = crate::resource::registry::f_manager_search_base_by_prof_name(0x1A4, previous);
+        let object = crate::platform::call2(0x8016_2D50, 0x1A4, previous);
         if object == 0 {
             return 0;
         }
@@ -21541,12 +21541,13 @@ pub unsafe fn find_obj_1a4_by_tag_byte_800614e0(selector: u32) -> usize {
 pub unsafe fn d_base_actor_draw2_d_actor_on_lyt2() {
     let mut cursor = 0u32;
     loop {
-        let object = crate::resource::registry::f_manager_search_base_by_group_type(2, cursor);
+        let object = crate::platform::call2(0x8016_2DB0, 2, cursor);
         cursor = object;
         if object == 0 {
             break;
         }
-        let vtable = platform::read_u32(object as usize + crate::game::layouts::DAcPy::OFFSET_VPTR) as usize;
+        let vtable =
+            platform::read_u32(object as usize + crate::game::layouts::DAcPy::OFFSET_VPTR) as usize;
         let method = ActUnkDBaseActorDraw2DActorOnLyt2VtableView::at(vtable).unk_54() as usize;
         platform::call1(method, object);
     }

@@ -15139,9 +15139,8 @@ pub unsafe fn egg_arc_player_construct(this: usize, child_a: u32, child_b: u32) 
 /// high - the three-instruction body is `slwi`/`add`/`b`: `r5` is never
 /// written, so the wrapper's own third argument is the callee's `argument`.
 pub unsafe fn egg_audio_fx_mgr_set_fx_reverb_hi(this: usize, index: u32, argument: u32) -> u32 {
-    // observed: `rlwinm r0,r4,4,0,27`, i.e. `(index << 4) & 0x0FFFFFFF`.
-    let slot = this.wrapping_add((index.wrapping_shl(4) & 0x0FFF_FFFF) as usize);
-    egg_audio_fx_create(slot, 1, argument)
+    let slot = (this as u32).wrapping_add(index << 4);
+    crate::platform::call3(0x802D_4CD0, slot, 1, argument)
 }
 
 /// Rebuilds effect slot `this + index * 0x10` in mode 7.
@@ -15165,9 +15164,8 @@ pub unsafe fn egg_audio_fx_mgr_set_fx_reverb_hi(this: usize, index: u32, argumen
 /// # Confidence
 /// high - identical body to [`egg_audio_fx_mgr_set_fx_reverb_hi`] with the mode literal `7`.
 pub unsafe fn egg_audio_fx_mgr_set_fx_delay(this: usize, index: u32, argument: u32) -> u32 {
-    // observed: same `rlwinm r0,r4,4,0,27` slot arithmetic as [`egg_audio_fx_mgr_set_fx_reverb_hi`].
-    let slot = this.wrapping_add((index.wrapping_shl(4) & 0x0FFF_FFFF) as usize);
-    egg_audio_fx_create(slot, 7, argument)
+    let slot = (this as u32).wrapping_add(index << 4);
+    crate::platform::call3(0x802D_4CD0, slot, 7, argument)
 }
 
 // ---------------------------------------------------------------------------

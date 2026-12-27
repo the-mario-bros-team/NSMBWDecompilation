@@ -11546,10 +11546,9 @@ pub unsafe fn dispatch_pane_children_50_80172100(this: usize, value: u32) {
 /// high - comparison, result load and miss value are literal.
 pub unsafe fn find_pane_entry_by_key_801727c0(this: usize, key: u32) -> u32 {
     let pane_manager = HbmGuiPaneManager::at(this);
-    let count = pane_manager.unk_10();
     let mut index: u32 = 0;
-    while index < count as u32 {
-        let entry = ut_list_get_nth(this + 0x18, (index & 0xFFFF) as i32);
+    while index < pane_manager.unk_10() as u32 {
+        let entry = platform::call2(0x8018_A6E0, (this + 0x18) as u32, index & 0xffff) as usize;
         let entry_view = HbmPaneEntry::at(entry);
         if entry_view.unk_0() == key {
             return entry_view.unk_4();
@@ -12692,16 +12691,16 @@ pub unsafe fn destroy_pane_manager_base_80171b00(this: usize, flags: u32) -> usi
 
     component.set_unk_0(VT_80329E10_B273);
 
-    let mut node = ut_list_get_next(this + 8, 0);
+    let mut node = platform::call2(0x8018_A6C0, (this + 8) as u32, 0) as usize;
     while node != 0 {
-        ut_list_remove((this + 8) as *mut u8, node as *mut u8);
+        platform::call2(0x8018_A650, (this + 8) as u32, node as u32);
         let heap = component.unk_14() as usize;
         if heap != 0 {
             platform::call2(FN_801D5550, p32(heap), p32(node));
         } else {
             platform::call1(FN_802B9280, p32(node));
         }
-        node = ut_list_get_next(this + 8, 0);
+        node = platform::call2(0x8018_A6C0, (this + 8) as u32, 0) as usize;
     }
 
     if (flags as i32) > 0 {

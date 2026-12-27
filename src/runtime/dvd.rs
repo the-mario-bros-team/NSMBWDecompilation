@@ -19277,7 +19277,7 @@ pub unsafe fn nand_private_open(path: u32, file: u32, context: u32) -> u32 {
 /// medium - the state guard, the descriptor load, the success store and the
 /// mapper are literal; the close role is inferred from the state machine.
 pub unsafe fn nand_close(file: usize) -> u32 {
-    if !isfs_ready() {
+    if platform::guest_fn!(0x801D_A550usize, fn() -> u32)() == 0 {
         return 0xFFFF_FF80;
     }
     if NANDFile801d9320::at(file).unk_8a() != 1 {
@@ -19287,7 +19287,7 @@ pub unsafe fn nand_close(file: usize) -> u32 {
     if result == 0 {
         NANDFile801d9320::at(file).set_unk_8a(2);
     }
-    map_isfs_error(result)
+    platform::call1(0x801D_A570, result)
 }
 
 /// Submits the stored directory continuation for an open file object.
@@ -19316,7 +19316,7 @@ pub unsafe fn nand_close(file: usize) -> u32 {
 /// are literal; the "directory continuation" reading follows the fixed
 /// callback `0x801D9F00` and the callers that pass it as a sync step.
 pub unsafe fn nand_close_async(file: usize, completion: u32, context: usize) -> u32 {
-    if !isfs_ready() {
+    if platform::guest_fn!(0x801D_A550usize, fn() -> u32)() == 0 {
         return 0xFFFF_FF80;
     }
     if NANDFile801d9320::at(file).unk_8a() != 1 {
@@ -19324,12 +19324,15 @@ pub unsafe fn nand_close_async(file: usize, completion: u32, context: usize) -> 
     }
     NANDRequestBlock801d86e0::at(context).set_unk_4(completion);
     NANDRequestBlock801d86e0::at(context).set_unk_8(file as u32);
-    map_isfs_error(platform::call3(
-        ISFS_READ_DIR_ASYNC,
-        platform::read_u32(file),
-        ISFS_READ_DIR_CALLBACK,
-        context as u32,
-    ))
+    platform::call1(
+        0x801D_A570,
+        platform::call3(
+            ISFS_READ_DIR_ASYNC,
+            platform::read_u32(file),
+            ISFS_READ_DIR_CALLBACK,
+            context as u32,
+        ),
+    )
 }
 
 /// Returns `1` when the path starts with `"/shared2"`.

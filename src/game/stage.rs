@@ -19538,15 +19538,17 @@ pub unsafe fn lift_build_three_animated_draw_nodes(
         let model = platform::call2(
             J3D_LOAD_ANM,
             archive as u32,
-            crate::game::layouts::RecLiftBuildThreeAnimatedDrawNodesNames::at(names as usize).unk_0(slot),
+            crate::game::layouts::RecLiftBuildThreeAnimatedDrawNodesNames::at(names as usize)
+                .unk_0(slot),
         );
-        let mut model_word = crate::platform::GuestLocal::new( [model]);
+        let mut model_word = crate::platform::GuestLocal::new([model]);
         platform::call6(
             W104_NODE_BUILD,
             node as u32,
             model_word.as_mut_ptr() as u32,
             owner as u32,
-            crate::game::layouts::GlbW110NodeFlagsAAt802f0d50::at(W110_NODE_FLAGS_A as usize).unk_0(slot),
+            crate::game::layouts::GlbW110NodeFlagsAAt802f0d50::at(W110_NODE_FLAGS_A as usize)
+                .unk_0(slot),
             1,
             0,
         );
@@ -19555,7 +19557,8 @@ pub unsafe fn lift_build_three_animated_draw_nodes(
         let clip = platform::call2(
             W104_ANM_LOAD,
             archive as u32,
-            crate::game::layouts::RecLiftBuildThreeAnimatedDrawNodesNames::at(names as usize).unk_0(clip_index),
+            crate::game::layouts::RecLiftBuildThreeAnimatedDrawNodesNames::at(names as usize)
+                .unk_0(clip_index),
         );
         let mut pair = crate::platform::GuestLocal::new([model, clip]);
         platform::call6(
@@ -19582,7 +19585,11 @@ pub unsafe fn lift_build_three_animated_draw_nodes(
     // observed 0x800BC41C/0x800BC420: `fmr f1,f29` (scale) for the split call,
     // then `stfs f31,0xC0` stores the third float argument (f3), not `scale`.
     LiftGridObj::at(this).set_half_extent_f32(extent as f32);
-    d_kinoko_kasa_draw_calc_mid_half_width(scale, SLiftModelNamesS::at(names).half_extent_f32() as f64, this);
+    crate::platform::guest_fn!(0x800B_C5A0usize, fn(f64, f64, usize))(
+        scale,
+        SLiftModelNamesS::at(names).half_extent_f32() as f64,
+        this,
+    );
 }
 
 // ---------------------------------------------------------------------------
@@ -19628,21 +19635,30 @@ pub unsafe fn lift_build_three_animated_draw_nodes(
 /// dequantisation blocks at the top only write dead stack words and are not
 /// reproduced, and the `+0xC` word is read as an `f32` because
 /// [`d_kinoko_kasa_draw_calc_mid_half_width`] uses it as a length.
-pub unsafe fn lift_build_three_plain_draw_nodes(scale: f64, extent: f64, this: usize, owner: usize, archive: usize, names: usize) {
+pub unsafe fn lift_build_three_plain_draw_nodes(
+    scale: f64,
+    extent: f64,
+    this: usize,
+    owner: usize,
+    archive: usize,
+    names: usize,
+) {
     for slot in 0..3usize {
         let node = this + slot * 0x40;
         let model = platform::call2(
             J3D_LOAD_ANM,
             archive as u32,
-            crate::game::layouts::RecLiftBuildThreePlainDrawNodesNames::at(names as usize).unk_0(slot),
+            crate::game::layouts::RecLiftBuildThreePlainDrawNodesNames::at(names as usize)
+                .unk_0(slot),
         );
-        let mut model_word = crate::platform::GuestLocal::new( [model]);
+        let mut model_word = crate::platform::GuestLocal::new([model]);
         platform::call6(
             W104_NODE_BUILD,
             node as u32,
             model_word.as_mut_ptr() as u32,
             owner as u32,
-            crate::game::layouts::GlbW110NodeFlagsBAt802f0d60::at(W110_NODE_FLAGS_B as usize).unk_0(slot),
+            crate::game::layouts::GlbW110NodeFlagsBAt802f0d60::at(W110_NODE_FLAGS_B as usize)
+                .unk_0(slot),
             1,
             0,
         );
@@ -19653,7 +19669,11 @@ pub unsafe fn lift_build_three_plain_draw_nodes(scale: f64, extent: f64, this: u
     LiftGridObj::at(this).set_half_extent_f32(extent as f32);
     // inferred: as in [`lift_build_three_animated_draw_nodes`], the export types the word as
     // `undefined4`, but [`d_kinoko_kasa_draw_calc_mid_half_width`] divides by it as a length.
-    d_kinoko_kasa_draw_calc_mid_half_width(scale, SLiftModelNamesS::at(names).half_extent_f32() as f64, this);
+    crate::platform::guest_fn!(0x800B_C5A0usize, fn(f64, f64, usize))(
+        scale,
+        SLiftModelNamesS::at(names).half_extent_f32() as f64,
+        this,
+    );
 }
 
 // ---------------------------------------------------------------------------

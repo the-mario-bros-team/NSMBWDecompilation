@@ -1094,7 +1094,7 @@ pub unsafe fn link(module: usize, bss: usize, fixed: bool) -> bool {
 /// # Confidence
 /// high - the wrapper is unambiguous; the SDK API name is `OSLink`.
 pub unsafe fn os_link(module: usize, bss: usize) -> bool {
-    link(module, bss, false)
+    crate::platform::call3(0x801B_1C30, module as u32, bss as u32, 0) != 0
 }
 
 /// Public `OSLinkFixed`: links a version-3 module and frees its import tail.
