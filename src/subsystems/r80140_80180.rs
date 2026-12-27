@@ -1618,14 +1618,14 @@ pub unsafe fn clear_then_release_8017e3c0(this: u32, deleting: i32) -> u32 {
 /// - Table: word at `0x8032B110` (single pointer site in slice s14), role
 ///   unknown.
 /// - Observed: `lbz r0,0x50(r4)` and `rlwinm. r0,r0,29,31,31` gate the body on
-///   bit `0x04`; `lwz r12,0(r3)` / `lwz r12,0x60(r12)` / `bcctr` with `r3`
+///   bit `0x08`; `lwz r12,0(r3)` / `lwz r12,0x60(r12)` / `bcctr` with `r3`
 ///   unchanged; `lis r4,0xFF` / `addi r0,r4,0xFF` stores `0x00FF00FF` at
 ///   `r1+8`; `bl 0x801845A0` stores `r3` at `r1+0x10` and `r4` at `r1+0x14`;
 ///   `bl 0x8017F0B0` with `(r3,r4,r5) = (r1+0x10, this+0x4C, r1+8)`.
 ///
 /// # Arguments
 /// * `this` - object whose virtual slot `+0x60` is called (r3).
-/// * `arg4` - object whose `+0x50` byte carries the `0x04` gate (r4).
+/// * `arg4` - object whose `+0x50` byte carries the `0x08` gate (r4).
 ///
 /// # Returns
 /// Nothing.
@@ -1635,7 +1635,7 @@ pub unsafe fn clear_then_release_8017e3c0(this: u32, deleting: i32) -> u32 {
 /// the two-word `0x801845A0` result is read through `guest_fn!` as `r3:r4`.
 pub unsafe fn draw_layout_pane_outline_8017e420(this: u32, arg4: u32) {
     let arg4_view = Obj8017e420Arg4::at(arg4 as usize);
-    if arg4_view.unk_50() & 0x04 != 0 {
+    if arg4_view.unk_50() & 0x08 != 0 {
         let vtable = read_u32(this as usize);
         let method = read_u32(vtable as usize + 0x60);
         platform::call1(method as usize, this);

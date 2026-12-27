@@ -2992,7 +2992,7 @@ pub unsafe fn record_block_hit_from_actor_80020d60(this: u32, actor: u32) {
 ///   `work/phase15/scan-text.mjs` as an unreferenced `.text` start. A
 ///   `b 0x80021010` thunk at `0x800210F0` also targets it.
 /// - Observed: `flags = [this+0x60C]`; if `flags & 0x28` is set, a set bit
-///   `0x10` stores `1` at `this+0x64C`, then `0x80020ED0(this, actor, arg)`
+///   `0x08` stores `1` at `this+0x64C`, then `0x80020ED0(this, actor, arg)`
 ///   runs. Otherwise states `1`/`2` of `[actor+0x38C]` read `vtable[+0x6C]`,
 ///   and a signed byte other than `-1` stores `arg+1` at `this+index+0x681`
 ///   and the byte at `+0x670`; other states call `0x80020F40` and, on a zero
@@ -3014,7 +3014,7 @@ pub unsafe fn route_block_hit_callback_80021010(this: u32, actor: u32, arg: u32)
     let actor_view = DActor::at(actor as usize);
     let flags = da_en_block_main.hit_mask();
     if flags & 0x28 != 0 {
-        if flags & 0x10 != 0 {
+        if flags & 0x08 != 0 {
             da_en_block_main.set_unk_64c(1);
         }
         platform::call3(0x8002_0ED0, this, actor, arg);

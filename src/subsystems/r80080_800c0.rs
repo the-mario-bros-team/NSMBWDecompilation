@@ -465,7 +465,7 @@ pub unsafe fn call_vslot10_on_four_if_heap_changed_80091230(this: u32) {
 ///   `0x80091FAC`.
 /// - Table: word at `0x803115F4`, slot 1 of the `0x803115F0` run.
 /// - Observed: `lwz r0,0x44(this)`; `rlwinm r4,r0,0,28,31` stores the low
-///   four bits at `+0x60`; `rlwinm r0,r0,16,31,31` extracts source bit 15
+///   four bits at `+0x60`; `rlwinm r0,r0,16,31,31` extracts source bit 16
 ///   and stores it at `+0x64`; `bl 0x80092030`; a non-zero result stores `1`
 ///   at `+0x50`.
 ///
@@ -481,7 +481,7 @@ pub unsafe fn unpack_splash_flags_80091f60(this: u32) {
     let d_eff_water_splash = DEffWaterSplash::at(this as usize);
     let flags = d_eff_water_splash.unk_44();
     d_eff_water_splash.set_unk_60(((flags & 0x0F) as i32));
-    d_eff_water_splash.set_unk_64((flags >> 15) & 1);
+    d_eff_water_splash.set_unk_64((flags >> 16) & 1);
     if platform::call1(0x8009_2030, this) != 0 {
         d_eff_water_splash.set_unk_50(1);
     }
@@ -6989,8 +6989,8 @@ pub unsafe fn match_name_suffix_800bab20(this: u32, text: u32) -> u32 {
 /// - Table: slot `163` of `0x803130F8` (word at `0x80313380`), a 167-slot run.
 /// - Observed: `node = 0x8023B300(r6)`, `key = node + u32[node+8]` (zero when
 ///   that word is zero). A string compare with `0x80427A50` (`"face_1"`) adds
-///   `(i16[this->4+0x75C]*90)` and `(i16[this->4+0x75A]*90)`, each rounded by
-///   the `srawi 14`/`addze` pair, to `+0x30`/`+0x34` of the `0x80241710`
+///   `(i16[this->4+0x75C]*90)` and `(i16[this->4+0x75A]*90)`, each divided by
+///   `0x4000` toward zero by the `srawi 14`/`addze` pair, to `+0x30`/`+0x34` of the `0x80241710`
 ///   position and writes it back through `0x80241AA0`. Otherwise the flag bytes
 ///   at `this->4+0x7B5`/`+0x7B4`/`+0x7B6` gate the `"arm_l1"/"arm_r1"`,
 ///   `"leg_l1"/"leg_r1"` and `"koopaJr_all_root"` compares, each writing the
@@ -7009,8 +7009,8 @@ pub unsafe fn match_name_suffix_800bab20(this: u32, text: u32) -> u32 {
 /// # Confidence
 /// medium - the four key strings, all call targets and every offset are
 /// literal; the `0x001000`-scale stores are `0.001`/`0.01` read from SDA2, and
-/// the signed `srawi 14`/`addze` divide is reproduced as a rounded `i32`
-/// quotient.
+/// the signed `srawi 14`/`addze` divide is reproduced as an `i32` quotient
+/// truncated toward zero.
 pub unsafe fn adjust_model_node_by_part_name_8009da80(this: u32, _arg4: u32, target: u32, source: u32) {
     let base = this as usize;
     let base_view = Obj8009da80::at(base);
@@ -7028,8 +7028,8 @@ pub unsafe fn adjust_model_node_by_part_name_8009da80(this: u32, _arg4: u32, tar
         let holder = base_view.unk_4() as usize;
         let a = (Obj8009da80Holder::at(holder).unk_75c() as i16 as i32) * 90;
         let b = (Obj8009da80Holder::at(holder).unk_75a() as i16 as i32) * 90;
-        let ax = ((a >> 14) + ((a >> 13) & 1)) as f32;
-        let ay = ((b >> 14) + ((b >> 13) & 1)) as f32;
+        let ax = (a / 0x4000) as f32;
+        let ay = (b / 0x4000) as f32;
         let mut position = platform::GuestLocal::at_frame_unwritten(0x2C, [0f32; 3]);
         platform::call2(0x8024_1710, target, position.as_mut_ptr() as u32);
         position[1] = platform::fadds(position[1] as f64, ay as f64);
