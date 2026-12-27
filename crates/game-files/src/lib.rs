@@ -6,6 +6,7 @@
 //! * [`assets`]: typed asset IDs, disc paths and archive member lookup.
 //! * [`audio`]: native sound, instrument bank, wave and stream lookup.
 //! * [`scene`]: native course areas, zone spawns, paths and shared assets.
+//! * [`course_package`]: scenes with resolved actors, tile tables, lighting and music.
 //! * [`profiles`]: sprite IDs, named actor profiles and spawn geometry from main.dol.
 //! * [`tileset_behavior`]: per-tile collision, slope geometry and interaction flags.
 //! * [`banner`]: the opening banner, icon and sound metadata.
@@ -43,6 +44,7 @@ pub mod brsar;
 pub mod brstm;
 pub mod bti;
 pub mod course;
+pub mod course_package;
 pub mod csv;
 pub mod demo;
 pub mod egg;
