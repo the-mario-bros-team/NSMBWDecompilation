@@ -21021,12 +21021,14 @@ pub unsafe fn deleting_dtor_release_if_positive_8016ff20(this: usize, release: i
 /// high - the null test and the call-through-`r12` loop are explicit.
 pub unsafe fn run_init_table_80160a20(table: usize) {
     let mut cursor = table;
+    // bctrl leaves r3 live for the next initializer.
+    let mut r3 = table as u32;
     loop {
         let init = platform::read_u32(cursor) as usize;
         if init == 0 {
             return;
         }
-        platform::call0(init);
+        r3 = platform::call1(init, r3);
         cursor += 4;
     }
 }
@@ -21069,12 +21071,14 @@ pub unsafe fn run_init_table_80160a20(table: usize) {
 /// exist.
 pub unsafe fn run_init_table_80160a70(table: usize) {
     let mut cursor = table;
+    // bctrl leaves r3 live for the next initializer.
+    let mut r3 = table as u32;
     loop {
         let init = platform::read_u32(cursor) as usize;
         if init == 0 {
             return;
         }
-        platform::call0(init);
+        r3 = platform::call1(init, r3);
         cursor += 4;
     }
 }
@@ -21751,8 +21755,9 @@ pub unsafe fn register_module_file_801605b0(this: usize) -> u32 {
         return register_module_file_fail(this);
     }
     let size = (ModuleReader::at(reader).unk_48().wrapping_add(0x1F)) & !0x1F;
-    let end = reader + size as usize;
-    let available = archive::egg_exp_heap_get_size_for_m_block(reader);
+    let end = (reader as u32).wrapping_add(size);
+    let available = platform::call1(0x802B_9700, reader as u32);
+    reader = dynamic_module_control.unk_14() as usize;
     let owner = dynamic_module_control.unk_30() as usize;
 
     if available == 0 {
@@ -21766,7 +21771,7 @@ pub unsafe fn register_module_file_801605b0(this: usize) -> u32 {
             return register_module_file_fail(this);
         }
         dynamic_module_control.set_unk_18(block);
-        if platform::call2(W286_FN_801B1F20, reader as u32, block) == 0 {
+        if platform::call2(W286_FN_801B1F20, dynamic_module_control.unk_14(), block) == 0 {
             return register_module_file_fail(this);
         }
     } else {
@@ -21779,6 +21784,8 @@ pub unsafe fn register_module_file_801605b0(this: usize) -> u32 {
                 needed,
             );
             if (head as i32) <= 0 {
+                let owner = dynamic_module_control.unk_30() as usize;
+                reader = dynamic_module_control.unk_14() as usize;
                 let block = platform::call3(
                     platform::read_u32(platform::read_u32(owner) as usize + 0x14) as usize,
                     owner as u32,
@@ -21789,22 +21796,27 @@ pub unsafe fn register_module_file_801605b0(this: usize) -> u32 {
                     return register_module_file_fail(this);
                 }
                 dynamic_module_control.set_unk_18(block);
-                if platform::call2(W286_FN_801B1F30, reader as u32, block) == 0 {
+                if platform::call2(W286_FN_801B1F30, dynamic_module_control.unk_14(), block) == 0 {
                     return register_module_file_fail(this);
                 }
+                let owner = dynamic_module_control.unk_30() as usize;
+                reader = dynamic_module_control.unk_14() as usize;
                 platform::call3(
                     platform::read_u32(platform::read_u32(owner) as usize + 0x20) as usize,
                     owner as u32,
                     reader as u32,
                     size,
                 );
-            } else if platform::call2(W286_FN_801B1F30, reader as u32, end as u32) == 0 {
+            } else if platform::call2(W286_FN_801B1F30, dynamic_module_control.unk_14(), end) == 0 {
                 return register_module_file_fail(this);
             }
         } else {
-            if platform::call2(W286_FN_801B1F30, reader as u32, end as u32) == 0 {
+            if platform::call2(W286_FN_801B1F30, dynamic_module_control.unk_14(), end) == 0 {
                 return register_module_file_fail(this);
             }
+            let owner = dynamic_module_control.unk_30() as usize;
+            reader = dynamic_module_control.unk_14() as usize;
+            let needed = size.wrapping_add(ModuleReader::at(reader).unk_20());
             platform::call3(
                 platform::read_u32(platform::read_u32(owner) as usize + 0x20) as usize,
                 owner as u32,
@@ -21815,38 +21827,47 @@ pub unsafe fn register_module_file_801605b0(this: usize) -> u32 {
     }
 
     let vtable = dynamic_module_control.unk_c() as usize;
-    let count = platform::call1(platform::read_u32(vtable + crate::game::vslot::DYNAMIC_MODULE_CONTROL_MODULE_SIZE) as usize, this as u32);
+    let count = platform::call1(
+        platform::read_u32(vtable + crate::game::vslot::DYNAMIC_MODULE_CONTROL_MODULE_SIZE)
+            as usize,
+        this as u32,
+    );
     platform::write_u32(
         G_HANDLE_REMAIN,
         platform::read_u32(G_HANDLE_REMAIN).wrapping_add(count),
     );
 
-    let mut path = crate::platform::GuestLocal::new( [0u8; 64]);
-    platform::in_frame(0x802E_16E8, || crate::engine::main_loop::snprintf(
-        path.as_mut_ptr() as usize,
-        64,
-        W286_FMT_MAP_80328ACC as u32,
-        [
-            W286_SDA_MAP_NAME as u32,
-            dynamic_module_control.unk_20(),
-            0,
-            0,
-            0,
-        ],
-        [0.0; 8],
-        [0u32; 8],
-    ));
+    let mut path = crate::platform::GuestLocal::at_frame(8, [0u8; 64]);
+    platform::in_frame(0x802E_16E8, || {
+        crate::engine::main_loop::snprintf(
+            path.as_mut_ptr() as usize,
+            64,
+            W286_FMT_MAP_80328ACC as u32,
+            [
+                W286_SDA_MAP_NAME as u32,
+                dynamic_module_control.unk_20(),
+                0,
+                0,
+                0,
+            ],
+            [0.0; 8],
+            [0u32; 8],
+        )
+    });
     // observed: `addi r4,r1,8` (the path) and `lwz r5,0x14(r29)`.
     platform::in_frame(0x8016_0990, || {
-        db_map_file_register_on_dvd(this + 0x34, path.as_ptr() as u32, dynamic_module_control.unk_14())
+        db_map_file_register_on_dvd(
+            this + 0x34,
+            path.as_ptr() as u32,
+            dynamic_module_control.unk_14(),
+        )
     });
-    let parser = platform::call2(
-        ModuleReader::at(reader).unk_34() as usize,
-        reader as u32,
-        path.as_ptr() as u32,
-    );
+    reader = dynamic_module_control.unk_14() as usize;
+    let parser = platform::call1(ModuleReader::at(reader).unk_34() as usize, reader as u32);
     dynamic_module_control.set_unk_1c(parser);
-    platform::in_frame(0x8016_0240, || dynamic_module_control_check_heap_status(this));
+    platform::in_frame(0x8016_0240, || {
+        dynamic_module_control_check_heap_status(this)
+    });
     1
 }
 
