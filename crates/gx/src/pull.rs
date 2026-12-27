@@ -49,7 +49,7 @@ fn attr_size(dst: u32, fmt: u32, count: u32) -> u32 {
 }
 
 /// One attribute of a [`Format`].
-pub(crate) fn step_word(dst: u32, idx: u32, at: u32, desc: u32, array: u32, fmt: u32, count: u32, scale: f32) -> u32 {
+pub(crate) fn step_word((dst, idx): (u32, u32), at: u32, desc: u32, array: u32, fmt: u32, count: u32, scale: f32) -> u32 {
     // Scales are 1 or 2^-n: the exponent says which.
     let shift = 127 - ((scale.to_bits() >> 23) & 0xFF);
     dst | idx << 3 | at << 6 | desc << 14 | array << 16 | fmt << 20 | count << 23 | shift << 27

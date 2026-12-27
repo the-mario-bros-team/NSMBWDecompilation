@@ -421,6 +421,90 @@ fn paired_singles() {
 }
 
 #[test]
+fn linked_conditional_return_uses_old_lr_and_wraps_ctr() {
+    // bdnzlrl branches via the old LR, but writes the link even on fallthrough.
+    for (ctr, target) in [(0, BASE + 16), (1, BASE + 4)] {
+        let (c, _) = exec(&[x(19, 16, 0, 0, 16, 1)], |c, _| {
+            c.lr = BASE + 19;
+            c.ctr = ctr;
+        });
+        assert_eq!((c.pc, c.lr, c.ctr), (target, BASE + 4, ctr.wrapping_sub(1)));
+    }
+}
+
+#[test]
+fn mcrfs_copies_before_clearing_only_exception_bits() {
+    let mcrfs = |dst: u32, src: u32| x(63, dst << 2, src << 2, 0, 64, 0);
+    let (mut c, mut m) = setup(&[mcrfs(3, 0), mcrfs(4, 3), mcrfs(5, 5), mcrfs(6, 7)]);
+    // FX, FEX, VX, OX, VXVC, FR/FI, FPRF, VXCVI, VE and RN.
+    c.fpscr = 0xf00f_f183;
+    c.step(&mut m).unwrap();
+    assert_eq!((c.cr_field(3), c.fpscr), (0xf, 0x600f_f183));
+    c.step(&mut m).unwrap();
+    assert_eq!((c.cr_field(4), c.fpscr), (0xf, 0x6007_f183));
+    c.step(&mut m).unwrap();
+    assert_eq!((c.cr_field(5), c.fpscr), (1, 0x0007_f083));
+    c.step(&mut m).unwrap();
+    assert_eq!((c.cr_field(6), c.fpscr), (3, 0x0007_f083));
+}
+
+#[test]
+fn gqr6_and_gqr7_signed_pairs_and_single_updates() {
+    let data = BASE + 0x100;
+    let (c, mut m) = exec(
+        &[
+            mtspr(918, 6),
+            mtspr(919, 7),
+            d(57, 1, 4, 0x6ffc),                         // psq_lu f1,-4(r4),0,6
+            x(4, 2, 4, 5, 38, 0) | (7 << 7) | (1 << 10), // psq_lux W=1
+            d(60, 1, 4, 0x6004),
+            x(4, 2, 4, 8, 39, 0) | (7 << 7) | (1 << 10), // psq_stux W=1
+        ],
+        |c, m| {
+            c.gpr[4] = data + 4;
+            c.gpr[5] = 4;
+            c.gpr[6] = 0x0507_0507;
+            c.gpr[7] = 0x0807_0807;
+            c.gpr[8] = 8;
+            m.write_u32(data, 0x8000_7fff).unwrap();
+            m.write_u32(data + 4, 0xfe80_ffff).unwrap();
+            m.write_u32(data + 12, 0xaaaa_5555).unwrap();
+        },
+    );
+    assert_eq!(c.fpr[1], [-1024.0, 32767.0 / 32.0]);
+    assert_eq!(c.fpr[2], [-1.5, 1.0]);
+    assert_eq!(c.gpr[4], data + 12);
+    assert_eq!(m.read_u32(data + 8).unwrap(), 0x8000_7fff);
+    assert_eq!(m.read_u32(data + 12).unwrap(), 0xfe80_5555);
+}
+
+#[test]
+fn quantization_uses_independent_signed_six_bit_scales() {
+    let (c, mut m) = exec(&[d(56, 1, 4, 0x7000), d(60, 2, 4, 0x7004)], |c, m| {
+        c.spr[919] = 0x2006_1f07; // load s8 * 2^32, store s16 * 2^31
+        c.gpr[4] = BASE + 0x100;
+        m.write_u16(c.gpr[4], 0xff02).unwrap();
+        c.fpr[2] = [1.0, -1.0];
+    });
+    assert_eq!(c.fpr[1], [-4294967296.0, 8589934592.0]);
+    assert_eq!(m.read_u32(c.gpr[4] + 4).unwrap(), 0x7fff_8000);
+}
+
+#[test]
+fn disabled_paired_store_traps_before_memory_or_base_update() {
+    let (mut c, mut m) = setup(&[d(61, 2, 4, 0x7004)]);
+    c.msr = guest_cpu::MSR_EE;
+    c.spr[919] = 0x0807_0807;
+    c.gpr[4] = BASE + 0x100;
+    c.fpr[2] = [1.0, -1.0];
+    m.write_u32(BASE + 0x104, 0xdead_beef).unwrap();
+    c.step(&mut m).unwrap();
+    assert_eq!((c.pc, c.spr[SPR_SRR0], c.exceptions), (0x800, BASE, 1));
+    assert_eq!(c.gpr[4], BASE + 0x100);
+    assert_eq!(m.read_u32(BASE + 0x104).unwrap(), 0xdead_beef);
+}
+
+#[test]
 fn quantized_load_store() {
     let psq = |op: u32, fr: u32, ra: u32, w: u32, i: u32, dd: i32| (op << 26) | (fr << 21) | (ra << 16) | (w << 15) | (i << 12) | (dd as u32 & 0xFFF);
     let (c, mut m) = exec(

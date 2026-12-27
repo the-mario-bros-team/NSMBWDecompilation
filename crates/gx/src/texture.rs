@@ -390,11 +390,11 @@ pub fn copy_texture_format(fmt: u32) -> u32 {
 /// stale texture).
 pub fn hash(data: &[u8]) -> u64 {
     let mut h: u64 = 0xCBF2_9CE4_8422_2325 ^ data.len() as u64;
-    let mut chunks = data.chunks_exact(8);
-    for c in &mut chunks {
-        h = (h.rotate_left(5) ^ u64::from_le_bytes(c.try_into().unwrap())).wrapping_mul(0x517C_C1B7_2722_0A95);
+    let (chunks, tail) = data.as_chunks::<8>();
+    for &c in chunks {
+        h = (h.rotate_left(5) ^ u64::from_le_bytes(c)).wrapping_mul(0x517C_C1B7_2722_0A95);
     }
-    for &b in chunks.remainder() {
+    for &b in tail {
         h = (h.rotate_left(5) ^ u64::from(b)).wrapping_mul(0x517C_C1B7_2722_0A95);
     }
     h
@@ -867,7 +867,7 @@ impl Cache {
                         crate::replace::Found::Loading(at) => {
                             self.waiting.insert(id, (at, key.width, key.height));
                         }
-                        crate::replace::Found::None => pack_key = Some(k).filter(|_| pack.dumping()),
+                        crate::replace::Found::None => pack_key = pack.dumping().then_some(k),
                     }
                 }
                 if replacement.is_some() {
@@ -916,7 +916,7 @@ impl Cache {
             let (kw, kh) = (usize::from(key.width), usize::from(key.height));
             let per_row = kw.div_ceil(bw);
             let at = (addr - key.addr) as usize;
-            if per_row * bytes != stride as usize || at >= level_size(fmt, kw, kh) || at % bytes != 0 {
+            if per_row * bytes != stride as usize || at >= level_size(fmt, kw, kh) || !at.is_multiple_of(bytes) {
                 continue;
             }
             let block = at / bytes;
@@ -1048,7 +1048,7 @@ mod tests {
         // I8 8x4 blocks: a 16x4 texture is two blocks side by side.
         let data: Vec<u8> = (0..64).collect();
         let px = decode(I8, 16, 4, &data, &[], 0);
-        assert_eq!(px[(0 * 16 + 9) * 4], 33); // second block, row 0, column 1
+        assert_eq!(px[9 * 4], 33); // second block, row 0, column 1
         assert_eq!(px[(3 * 16 + 7) * 4], 31); // first block, last texel
 
         // RGB5A3: opaque white, then a translucent 3-bit-alpha texel.
@@ -1120,7 +1120,7 @@ mod tests {
         let key = TexKey { addr: 0x0010_0000, width: 1024, height: 512, format: RGB5A3, levels: 1, tlut: 0, tlut_format: 0 };
         let size = level_size(RGB5A3, 1024, 512);
         let mut c = Cache::default();
-        let mut look = |c: &mut Cache| {
+        let look = |c: &mut Cache| {
             let data = view.ram(0x8010_0000, size).unwrap();
             c.lookup(key, data, &[], Some(&view))
         };
@@ -1155,7 +1155,7 @@ mod tests {
         let view = mem.view();
         let size = 64 << 10;
         let mut c = Cache::default();
-        let mut take = |c: &mut Cache| {
+        let take = |c: &mut Cache| {
             let bytes = view.ram(0x8020_0000, size).unwrap();
             c.range_hash(0x0020_0000, size, 0, Some(&view), || (hash(bytes), bytes.len()))
         };

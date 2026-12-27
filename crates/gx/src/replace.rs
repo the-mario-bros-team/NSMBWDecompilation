@@ -51,27 +51,24 @@ fn le64(b: &[u8]) -> u64 {
 
 /// XXH64 of `data` (what Dolphin names textures by).
 pub fn xxh64(data: &[u8], seed: u64) -> u64 {
-    let mut rest = data;
+    let (stripes, rest) = data.as_chunks::<32>();
     let mut h = if data.len() >= 32 {
         let mut v = [seed.wrapping_add(P1).wrapping_add(P2), seed.wrapping_add(P2), seed, seed.wrapping_sub(P1)];
-        let mut stripes = data.chunks_exact(32);
-        for s in &mut stripes {
+        for s in stripes {
             for (i, v) in v.iter_mut().enumerate() {
                 *v = round(*v, le64(&s[8 * i..]));
             }
         }
-        rest = stripes.remainder();
         let h = v[0].rotate_left(1).wrapping_add(v[1].rotate_left(7)).wrapping_add(v[2].rotate_left(12)).wrapping_add(v[3].rotate_left(18));
         v.iter().fold(h, |h, &v| merge(h, v))
     } else {
         seed.wrapping_add(P5)
     };
     h = h.wrapping_add(data.len() as u64);
-    let mut words = rest.chunks_exact(8);
-    for w in &mut words {
+    let (words, mut rest) = rest.as_chunks::<8>();
+    for w in words {
         h = (h ^ round(0, le64(w))).rotate_left(27).wrapping_mul(P1).wrapping_add(P4);
     }
-    let mut rest = words.remainder();
     if rest.len() >= 4 {
         let w = u64::from(u32::from_le_bytes(rest[..4].try_into().unwrap()));
         h = (h ^ w.wrapping_mul(P1)).rotate_left(23).wrapping_mul(P2).wrapping_add(P3);
@@ -127,7 +124,7 @@ fn palette_hash(format: u32, data: &[u8], tlut: &[u8]) -> u64 {
             see(usize::from(b & 0xF));
         }),
         C8 => data.iter().for_each(|&b| see(usize::from(b))),
-        _ => data.chunks_exact(2).for_each(|c| see(usize::from(u16::from_be_bytes([c[0], c[1]]) & 0x3FFF))),
+        _ => data.as_chunks::<2>().0.iter().for_each(|&c| see(usize::from(u16::from_be_bytes(c) & 0x3FFF))),
     }
     let range = if lo <= hi { tlut.get(2 * lo..2 * (hi + 1)).unwrap_or(&[]) } else { &[] };
     xxh64(range, 0)
@@ -222,7 +219,7 @@ fn half(src: &[u8], w: usize, h: usize) -> (Vec<u8>, usize, usize) {
             }
             let o = &mut out[(y * nw + x) * 4..][..4];
             for c in 0..3 {
-                o[c] = if sum[3] > 0 { ((sum[c] + sum[3] / 2) / sum[3]) as u8 } else { ((plain[c] + 2) / 4) as u8 };
+                o[c] = (sum[c] + sum[3] / 2).checked_div(sum[3]).unwrap_or_else(|| (plain[c] + 2) / 4) as u8;
             }
             o[3] = ((sum[3] + 2) / 4) as u8;
         }
@@ -243,8 +240,8 @@ fn read_png(bytes: Vec<u8>) -> Result<(u32, u32, Vec<u8>), String> {
             buf.truncate(px * 4);
             buf
         }
-        png::ColorType::Rgb => buf.chunks_exact(3).take(px).flat_map(|c| [c[0], c[1], c[2], 255]).collect(),
-        png::ColorType::GrayscaleAlpha => buf.chunks_exact(2).take(px).flat_map(|c| [c[0], c[0], c[0], c[1]]).collect(),
+        png::ColorType::Rgb => buf.as_chunks::<3>().0.iter().take(px).flat_map(|c| [c[0], c[1], c[2], 255]).collect(),
+        png::ColorType::GrayscaleAlpha => buf.as_chunks::<2>().0.iter().take(px).flat_map(|c| [c[0], c[0], c[0], c[1]]).collect(),
         png::ColorType::Grayscale => buf.iter().take(px).flat_map(|&g| [g, g, g, 255]).collect(),
         png::ColorType::Indexed => return Err("palette not expanded".into()),
     };
@@ -289,7 +286,7 @@ fn bc1_block(b: &[u8], out: &mut [[u8; 4]; 16], alpha_mode: bool) {
 fn dds_level(format: Dds, w: usize, h: usize, data: &[u8]) -> Vec<u8> {
     let mut out = vec![0u8; w * h * 4];
     if matches!(format, Dds::Rgba | Dds::Bgra | Dds::Bgrx) {
-        for (o, p) in out.chunks_exact_mut(4).zip(data.chunks_exact(4)) {
+        for (o, p) in out.as_chunks_mut::<4>().0.iter_mut().zip(data.as_chunks::<4>().0) {
             o.copy_from_slice(&match format {
                 Dds::Rgba => [p[0], p[1], p[2], p[3]],
                 Dds::Bgra => [p[2], p[1], p[0], p[3]],

@@ -1683,7 +1683,7 @@ mod tests {
     fn applying_into_matches_copying_then_applying() {
         let src: Vec<Vertex> = (0..12).map(|i| Vertex { pos: [i as f32, -(i as f32), 0.5, 1.0 + i as f32 / 8.0], ..Default::default() }).collect();
         let layer = Layer { first: 6, count: 2, z: -3000, scale: 1.0, t: [0.0; 2] };
-        let world = World { ranges: vec![(1, 3), (5, 4), (11, 5)], layers: vec![layer], camera: WorldCamera { size: [800.0, 440.0], ..Default::default() }, map: [0.9, -0.1, 0.8, 0.2], ..Default::default() };
+        let world = World { ranges: vec![(1, 3), (5, 4), (11, 5)], layers: vec![layer], camera: WorldCamera { size: [800.0, 440.0], ..Default::default() }, map: [0.9, -0.1, 0.8, 0.2] };
         let view = xf::View { offset: [120.0, -40.0], size: [416.0, 228.0] };
         let mut want = src.clone();
         world.apply(&mut want, &view, None);
@@ -1696,6 +1696,38 @@ mod tests {
     fn bp(v: u32) -> [u8; 5] {
         let b = v.to_be_bytes();
         [0x61, b[0], b[1], b[2], b[3]]
+    }
+
+    #[test]
+    fn fragmented_fifo_keeps_list_state_and_one_shot_tev_mask() {
+        let mut mem = Mem::new(Box::new(guest_mem::NullMmio));
+        let mut list = vec![0x08, 0xac, 0, 0, 0x20, 0, 0x08, 0xbc, 0, 0, 1, 8];
+        list.extend([0x20, 0, 2, 0x10, 3]); // XF words 3..5 from array 12, index 2
+        list.extend(bp(0xe012_3456));
+        list.extend(bp(0xe080_abcd));
+        list.extend(bp(0xfe00_00ff));
+        mem.ram_mut(0x1000, list.len()).unwrap().copy_from_slice(&list);
+        mem.write_u32(0x2010, 0x1234_5678).unwrap();
+        mem.write_u32(0x2014, 0x89ab_cdef).unwrap();
+
+        let mut fifo = vec![0x40, 0, 0, 0x10, 0];
+        fifo.extend((list.len() as u32).to_be_bytes());
+        fifo.extend(bp(0xe000_0011)); // mask leaves the konst selector intact
+        fifo.extend(bp(0xe100_2222));
+        fifo.extend(bp(0x4700_1234));
+        let mut g = Gpu::default();
+        let mut events = Vec::new();
+        for (i, byte) in fifo.iter().enumerate() {
+            assert!(events.is_empty());
+            assert_eq!(g.stats.display_lists, if i < 9 { 0 } else { 1 });
+            g.feed(std::slice::from_ref(byte), &mem, &mut events);
+        }
+        assert_eq!(events, [Event::TokenInt(0x1234)]);
+        assert_eq!(g.stats.bad_opcodes, 0);
+        assert_eq!(&g.xf.mem[3..5], &[0x1234_5678, 0x89ab_cdef]);
+        assert_eq!(g.tev_color[0], [0x12_3456, 0x2222]);
+        assert_eq!(g.tev_konst[0], [0x80_ab11, 0]);
+        assert!(g.pending.is_empty());
     }
 
     #[test]
