@@ -1608,7 +1608,7 @@ pub unsafe fn spatial_owner_release(this: usize, delete_flag: i32) -> usize {
 /// high - direct call and halfword load; the callee is the same one used by
 /// the neighbouring `+8`/`+0x14` accessors.
 pub unsafe fn section4b_entry_u16_0a_get(stage: usize, id: u32) -> u16 {
-    let entry = crate::resource::course::section4b_entry_by_id(stage, id, 0);
+    let entry = platform::call3(0x8008_E410, stage as u32, id, 0);
     SSection4bEntryS::at(entry as usize).halfword_0a()
 }
 // ===========================================================================
@@ -3118,7 +3118,7 @@ pub(crate) const DDYL_BASE_CONSTRUCT: usize = 0x8016_0080;
 ///
 /// In plain English: when both the heap/loader word at `+0x0C` and the result
 /// word at `+0x10` are non-zero, call virtual slot `+0x18` of the `+0x0C`
-/// object with that object as receiver, then clear the result and mark the slot
+/// object with the result pointer in `r4`, then clear the result and mark the slot
 /// unloaded by writing `-1` at `+0x04`. This is the release slot (`+0x0C`) of
 /// [`DDYL_SLOT_VTABLE`] (`0x80310E40`), the twin of
 /// [`ddyl_slot_delete`] at `+0x08`.
@@ -3164,11 +3164,12 @@ pub unsafe fn ddyl_slot_release(this: usize) {
     if holder == 0 {
         return;
     }
-    if dvd_loader.data() == 0 {
+    let data = dvd_loader.data();
+    if data == 0 {
         return;
     }
     let vtable = SVtableObjectS::at(holder as usize).vtable() as usize;
-    platform::call1(read_u32(vtable + 0x18) as usize, holder as u32);
+    platform::call2(read_u32(vtable + 0x18) as usize, holder as u32, data as u32);
     dvd_loader.set_data(0);
     dvd_loader.set_file_size(0xFFFF_FFFF);
 }
@@ -10462,9 +10463,19 @@ pub unsafe fn point_project_onto_z0_plane(source: usize, target: usize) {
     let x = m_vec3.x();
     let y = m_vec3.y();
     m_vec3_view.set_z(z);
-    let scale = denom_base / platform::fadds(denom_base as f64, -z as f64);
-    m_vec3_view.set_x(platform::fmuls(scale as f64, x as f64));
-    m_vec3_view.set_y(platform::fmuls(scale as f64, y as f64));
+    let denominator = platform::fadds(denom_base as f64, -(z as f64));
+    let scale = (denom_base as f64 / denominator as f64) as f32;
+    // Both fmuls instructions use f1 first. Preserve its NaN sign and payload
+    // even when the coordinate is also NaN and the host swaps operands.
+    let project = |coordinate: f32| {
+        if scale.is_nan() {
+            scale
+        } else {
+            platform::fmuls(scale as f64, coordinate as f64)
+        }
+    };
+    m_vec3_view.set_x(project(x));
+    m_vec3_view.set_y(project(y));
 }
 
 // ---------------------------------------------------------------------------
@@ -15566,7 +15577,10 @@ pub unsafe fn scroll_layer_entry_probe_contact_normal(
     let edge_x = SEdgeVertexS::at(first as usize).x();
     let edge_y = SEdgeVertexS::at(first as usize).y();
     let group = (kind >> 14) & 3;
-    let previous = m_vec3.x() <= edge_x;
+    // fcmpo f3,f0 followed by bge also takes the previous edge for unordered inputs.
+    let previous = !(edge_x < m_vec3.x());
+    let anchor = crate::platform::GuestLocal::at_frame(0x28, [edge_x, edge_y]);
+    let _ = anchor.as_ptr();
     let edge = if previous {
         entry
             + read_u32(W103_EDGE_TABLE + (group.wrapping_sub(1).wrapping_mul(4) & 0xc) as usize)
@@ -15577,6 +15591,8 @@ pub unsafe fn scroll_layer_entry_probe_contact_normal(
     };
     let dy = SEdgeVertexS::at(edge).y() - edge_y;
     let dx = SEdgeVertexS::at(edge).x() - edge_x;
+    let delta = crate::platform::GuestLocal::at_frame(if previous { 0x10 } else { 0x18 }, [dx, dy]);
+    let _ = delta.as_ptr();
     let scratch = crate::platform::GuestLocal::at_frame(0x20, [dx, dy]);
     let scratch_ptr = scratch.as_mut_ptr() as u32;
     let raw = call2_f64_i32(W103_ATAN2, dx as f64, -(dy as f64)) as i16;
@@ -15588,7 +15604,7 @@ pub unsafe fn scroll_layer_entry_probe_contact_normal(
     };
     let [dx, dy] = *scratch;
     if w101_bias(angle as u32).abs() < read_f64(W103_D_73A0) && dx != zero {
-        let y = (dy * (m_vec3.x() - edge_x).abs()) / dx.abs() + edge_y;
+        let y = (dy * (m_vec3.x() - anchor[0]).abs()) / dx.abs() + anchor[1];
         platform::call1(W103_VEC_NORMALISE, scratch_ptr);
         // `sth r27` then `psq_l ..,1,3`: the angle is widened unsigned.
         let angle_slot = crate::platform::GuestLocal::at_frame(8, angle as u16);
@@ -19764,8 +19780,10 @@ pub unsafe fn lift_fill_3x3_cells_around_corner(
     variant: i32,
 ) {
     let lift_grid_obj = LiftGridObj::at(this);
-    let rows_f = (rows - 2) as f32;
-    let columns_f = (columns - 2) as f32;
+    let inner_rows = rows.wrapping_sub(2);
+    let inner_columns = columns.wrapping_sub(2);
+    let rows_f = inner_rows as f32;
+    let columns_f = inner_columns as f32;
     let pitch = read_f32(W104_F_68D8);
     let height = read_f32(W104_F_68D4);
     let second_x = read_f32(W111_F_68D0);
@@ -19776,7 +19794,8 @@ pub unsafe fn lift_fill_3x3_cells_around_corner(
     // observed 0x800BEF58: `mulli r0,r6,88` / `add r6,r9,r0` -- the mirror
     // offset is a 32-bit multiply, so a signed `variant as usize` would
     // sign-extend.
-    let mirror = W104_LIFT_MIRROR + (variant as u32).wrapping_mul(0x58) as usize;
+    let mirror =
+        (W104_LIFT_MIRROR as u32).wrapping_add((variant as u32).wrapping_mul(0x58)) as usize;
     let mirror_first = SLiftMirrorRecordS::at(mirror).unk_0() != 0;
     let mirror_second = SLiftMirrorRecordS::at(mirror as usize).mirror_second_flag() != 0;
 
@@ -19793,7 +19812,7 @@ pub unsafe fn lift_fill_3x3_cells_around_corner(
     lift_grid_obj.set_cell0_w4(height);
     lift_grid_obj.set_cell0_w5(tail);
 
-    if rows - 2 > 0 {
+    if inner_rows > 0 {
         // Cell 1.
         lift_grid_obj.set_cell1_w0(rows_f);
         lift_grid_obj.set_cell1_w1(word_b);
@@ -19801,11 +19820,14 @@ pub unsafe fn lift_fill_3x3_cells_around_corner(
         lift_grid_obj.set_cell1_w3(size_x);
         lift_grid_obj.set_cell1_w4(size_y);
         lift_grid_obj.set_cell1_w5(tail);
-        let vector = crate::platform::GuestLocal::new(if mirror_first {
-            [word_b_float, rows_f, word_c_float]
-        } else {
-            [rows_f, word_b_float, word_c_float]
-        });
+        let vector = crate::platform::GuestLocal::at_frame(
+            if mirror_first { 0x2c } else { 0x44 },
+            if mirror_first {
+                [word_b_float, rows_f, word_c_float]
+            } else {
+                [rows_f, word_b_float, word_c_float]
+            },
+        );
         crate::platform::call2(
             0x800B_E7B0,
             (this + LiftGridObj::OFFSET_CELL0_XFORM) as u32,
@@ -19828,7 +19850,7 @@ pub unsafe fn lift_fill_3x3_cells_around_corner(
     size_y = lower_y;
     size_x = pitch;
 
-    if columns - 2 > 0 {
+    if inner_columns > 0 {
         // Cell 3.
         lift_grid_obj.set_cell3_w0(second_x);
         lift_grid_obj.set_cell3_w1(columns_f);
@@ -19836,11 +19858,14 @@ pub unsafe fn lift_fill_3x3_cells_around_corner(
         lift_grid_obj.set_cell3_w3(pitch);
         lift_grid_obj.set_cell3_w4(size_y);
         lift_grid_obj.set_cell3_w5(tail);
-        let vector = crate::platform::GuestLocal::new(if mirror_second {
-            [columns_f, second_x, word_c_float]
-        } else {
-            [second_x, columns_f, word_c_float]
-        });
+        let vector = crate::platform::GuestLocal::at_frame(
+            if mirror_second { 0x20 } else { 0x44 },
+            if mirror_second {
+                [columns_f, second_x, word_c_float]
+            } else {
+                [second_x, columns_f, word_c_float]
+            },
+        );
         crate::platform::call2(
             0x800B_E7B0,
             (this + LiftGridObj::OFFSET_CELL2_XFORM) as u32,
@@ -19850,7 +19875,7 @@ pub unsafe fn lift_fill_3x3_cells_around_corner(
 
     size_x = size_x + (pitch + pitch * rows_f);
 
-    if columns - 2 > 0 && rows - 2 > 0 {
+    if inner_columns > 0 && inner_rows > 0 {
         // Cell 4.
         lift_grid_obj.set_cell4_w0(rows_f);
         lift_grid_obj.set_cell4_w1(columns_f);
@@ -19858,7 +19883,7 @@ pub unsafe fn lift_fill_3x3_cells_around_corner(
         lift_grid_obj.set_cell4_w3(size_x);
         lift_grid_obj.set_cell4_w4(size_y);
         lift_grid_obj.set_cell4_w5(tail);
-        let vector = crate::platform::GuestLocal::new([rows_f, columns_f, word_c_float]);
+        let vector = crate::platform::GuestLocal::at_frame(0x44, [rows_f, columns_f, word_c_float]);
         crate::platform::call2(
             0x800B_E7B0,
             (this + LiftGridObj::OFFSET_CELL3_XFORM) as u32,
@@ -19868,7 +19893,7 @@ pub unsafe fn lift_fill_3x3_cells_around_corner(
 
     size_x = size_x + (pitch + pitch * rows_f);
 
-    if columns - 2 > 0 {
+    if inner_columns > 0 {
         // Cell 5.
         lift_grid_obj.set_cell5_w0(second_x);
         lift_grid_obj.set_cell5_w1(columns_f);
@@ -19876,11 +19901,14 @@ pub unsafe fn lift_fill_3x3_cells_around_corner(
         lift_grid_obj.set_cell5_w3(size_x);
         lift_grid_obj.set_cell5_w4(size_y);
         lift_grid_obj.set_cell5_w5(tail);
-        let vector = crate::platform::GuestLocal::new(if mirror_second {
-            [columns_f, second_x, word_c_float]
-        } else {
-            [second_x, columns_f, word_c_float]
-        });
+        let vector = crate::platform::GuestLocal::at_frame(
+            if mirror_second { 0x14 } else { 0x44 },
+            if mirror_second {
+                [columns_f, second_x, word_c_float]
+            } else {
+                [second_x, columns_f, word_c_float]
+            },
+        );
         crate::platform::call2(
             0x800B_E7B0,
             (this + LiftGridObj::OFFSET_CELL4_XFORM) as u32,
@@ -19899,7 +19927,7 @@ pub unsafe fn lift_fill_3x3_cells_around_corner(
     lift_grid_obj.set_cell6_w4(size_y);
     lift_grid_obj.set_cell6_w5(tail);
 
-    if rows - 2 > 0 {
+    if inner_rows > 0 {
         // Cell 7.
         lift_grid_obj.set_cell7_w0(rows_f);
         lift_grid_obj.set_cell7_w1(second_x);
@@ -19907,11 +19935,14 @@ pub unsafe fn lift_fill_3x3_cells_around_corner(
         lift_grid_obj.set_cell7_w3(size_x);
         lift_grid_obj.set_cell7_w4(size_y);
         lift_grid_obj.set_cell7_w5(tail);
-        let vector = crate::platform::GuestLocal::new(if mirror_first {
-            [second_x, rows_f, word_c_float]
-        } else {
-            [rows_f, second_x, word_c_float]
-        });
+        let vector = crate::platform::GuestLocal::at_frame(
+            if mirror_first { 8 } else { 0x44 },
+            if mirror_first {
+                [second_x, rows_f, word_c_float]
+            } else {
+                [rows_f, second_x, word_c_float]
+            },
+        );
         crate::platform::call2(
             0x800B_E7B0,
             (this + LiftGridObj::OFFSET_CELL6_XFORM) as u32,
@@ -19930,9 +19961,7 @@ pub unsafe fn lift_fill_3x3_cells_around_corner(
     lift_grid_obj.set_cell8_w5(tail);
 
     if lift_grid_obj.grid_rebuild_flag() != 0 {
-        crate::platform::in_frame(0x800B_EC00, || {
-            lift_fill_cell_matrix_blocks_by_pitch(this, rows, columns as u32)
-        });
+        platform::call3(0x800B_EC00, this as u32, rows as u32, columns as u32);
     }
 }
 
@@ -32272,13 +32301,11 @@ pub unsafe fn character_active_record_refresh_register(this: usize) {
 
 /// Applies a character-part variant to the three animation records (slot 11).
 ///
-/// In plain English: store `variant` at `+0x153` unless it already matches or
-/// the mode at `+0x770` is neither `0` nor `1`. The variant selects a pitch
-/// (`0.0`, `1.0` or `2.0`) that is compared against the animation values but
-/// not consumed. Then, for each of three pairs, resolve the `PH_switch`,
-/// `PB_switch` and `PC_switch` textures through `0x8023A200`, seed the record
-/// through `0x80166BD0`, store the two animation values `0.0` / `0.0` through
-/// `0x801680E0` + `0x80168FE0`, and run the record's `+0x18` slot.
+/// Store `variant` at `+0x153` unless it already matches or the mode at
+/// `+0x770` is neither `0` nor `1`. Resolve `PH_switch`, `PB_switch` and
+/// `PC_switch` in order. For each part, bind the texture animation through
+/// `0x80166BD0`, pass zero to `0x80166F10` and the variant pitch to
+/// `0x80166EF0` for slot zero, then invoke the group's `+0x18` slot.
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no row/export for `0x800CA5C0`.
@@ -32296,18 +32323,16 @@ pub unsafe fn character_active_record_refresh_register(this: usize) {
 /// - `variant`: new variant id, stored as a byte.
 ///
 /// # Side effects
-/// One byte store, three texture lookups, six animation value stores and three
-/// virtual calls.
+/// One byte store, three texture lookups, three animation bindings, six
+/// setter calls, two body group lookups and three virtual attachments.
 ///
 /// # Safety
 /// `this` must be live; the `+0x20C` texture table, the `+0x668`/`+0x6C0`/
 /// `+0x840` records and the mode-scoped `+0x4A8` group must be initialised.
 ///
 /// # Confidence
-/// medium - every guard, name, call and offset is literal; the `f0`/`f31`
-/// comparison after each `0x801680E0` has no consumer (the next instruction is
-/// a call, and no branch reads CR0), so the pitch's only modelled use is the
-/// comparison itself. The variant's role is `// inferred:` from the store.
+/// High. Each setter call explicitly loads zero into `r4` and its value
+/// into `f1`. The variant pitch stays in `f31` across all three parts.
 pub unsafe fn character_apply_part_variant_anims(this: usize, variant: u32) {
     let mario_mdl = DMarioMdl::at(this);
     if mario_mdl.variant() as u32 == variant {
@@ -32319,70 +32344,49 @@ pub unsafe fn character_apply_part_variant_anims(this: usize, variant: u32) {
     }
     mario_mdl.set_variant(variant as u8);
 
-    // observed: `lfs` of `r2-0x6748`/`-0x6744`/`-0x6740` = 0.0/1.0/2.0.
-    let pitch = match variant {
-        1 => 1.0f32,
-        2 => 2.0f32,
-        _ => 0.0f32,
+    let pitch = read_f32(
+        SDA2_BASE
+            - match variant {
+                1 => 0x6744,
+                2 => 0x6740,
+                _ => 0x6748,
+            },
+    );
+    let archive = (this + DMarioMdl::OFFSET_ANIM_ARCHIVE) as u32;
+    let bind = |part: usize, group: u32, handle: u32| {
+        platform::call5(0x8016_6BD0, part as u32, group, handle, 0, 4);
+        // Both setters take the slot in r4 and the value in f1.
+        call_f32_u32x2_w229(0x8016_6F10, read_f32(SDA2_BASE - 0x6748), part as u32, 0);
+        call_f32_u32x2_w229(0x8016_6EF0, pitch, part as u32, 0);
     };
 
-    // head: PH_switch on the +0x4A8 group
-    let mut handle = crate::platform::GuestLocal::new( crate::resource::bres::brres_get_anm_tex_pat(
-        this + DMarioMdl::OFFSET_ANIM_ARCHIVE,
-        D267_STR_PH_SWITCH,
-    ));
+    let handle = crate::platform::GuestLocal::at_frame(
+        0x10,
+        platform::call2(0x8023_A200, archive, D267_STR_PH_SWITCH),
+    );
     let head = this + DMarioMdl::OFFSET_HEAD_PART;
-    crate::platform::in_frame(0x8016_6BD0, || crate::resource::registry::m3d_anm_tex_pat_set_anm(
-        head,
-        (this + DMarioMdl::OFFSET_MODE_NODE_BLOCK) as u32,
-        (handle.as_mut_ptr() as *mut u32) as usize,
-        0,
-        4,
-    ));
-    // observed: `x80166F10(node, 0) with f1 = [r2-0x6748], then
-    // `x80166EF0(node, 0) with f1 = the variant pitch.
-    let _ = w224c_call_f32_u32(0x8016_6F10, head as u32, read_f32(SDA2_BASE - 0x6748));
-    let _ = w224c_call_f32_u32(0x8016_6EF0, head as u32, pitch);
-    // observed: `fcmpu`-class compare of the returned f0 with the variant pitch;
-    // no branch consumes CR0.
-    let _ = pitch;
-    let _ = d267_vcall1(this + DMarioMdl::OFFSET_MODE_NODE_BLOCK, 0x18, head as u32);
+    let group = this + DMarioMdl::OFFSET_MODE_NODE_BLOCK;
+    bind(head, group as u32, handle.as_ptr() as u32);
+    let _ = d267_vcall1(group, 0x18, head as u32);
 
-    // body: PB_switch on the +0x28 group
-    let mut handle = crate::platform::GuestLocal::new( crate::resource::bres::brres_get_anm_tex_pat(
-        this + DMarioMdl::OFFSET_ANIM_ARCHIVE,
-        D267_STR_PB_SWITCH,
-    ));
+    let handle = crate::platform::GuestLocal::at_frame(
+        0x0c,
+        platform::call2(0x8023_A200, archive, D267_STR_PB_SWITCH),
+    );
+    let handle_ptr = handle.as_ptr() as u32;
     let body = this + DMarioMdl::OFFSET_BODY_PART;
     let group = d267_vcall0(this, 0x28);
-    crate::platform::in_frame(0x8016_6BD0, || crate::resource::registry::m3d_anm_tex_pat_set_anm(
-        body,
-        group,
-        (handle.as_mut_ptr() as *mut u32) as usize,
-        0,
-        4,
-    ));
-    let _ = w224c_call_f32_u32(0x8016_6F10, body as u32, read_f32(SDA2_BASE - 0x6748));
-    let _ = w224c_call_f32_u32(0x8016_6EF0, body as u32, pitch);
+    bind(body, group, handle_ptr);
     let group = d267_vcall0(this, 0x28);
     let _ = d267_vcall1(group as usize, 0x18, body as u32);
 
-    // cap: PC_switch on the active +0x828 record
-    let mut handle = crate::platform::GuestLocal::new( crate::resource::bres::brres_get_anm_tex_pat(
-        this + DMarioMdl::OFFSET_ANIM_ARCHIVE,
-        D267_STR_PC_SWITCH,
-    ));
+    let handle = crate::platform::GuestLocal::at_frame(
+        8,
+        platform::call2(0x8023_A200, archive, D267_STR_PC_SWITCH),
+    );
     let cap = this + DMarioMdl::OFFSET_UNK_840;
     let record = this + DMarioMdl::OFFSET_RECORD_ARRAY_828;
-    crate::platform::in_frame(0x8016_6BD0, || crate::resource::registry::m3d_anm_tex_pat_set_anm(
-        cap,
-        record as u32,
-        (handle.as_mut_ptr() as *mut u32) as usize,
-        0,
-        4,
-    ));
-    let _ = w224c_call_f32_u32(0x8016_6F10, cap as u32, read_f32(SDA2_BASE - 0x6748));
-    let _ = w224c_call_f32_u32(0x8016_6EF0, cap as u32, pitch);
+    bind(cap, record as u32, handle.as_ptr() as u32);
     let _ = d267_vcall1(record, 0x18, cap as u32);
 }
 
@@ -36904,10 +36908,12 @@ pub unsafe fn stage_objects_build_four_publish(heap: u32) {
 /// # Confidence
 /// high - the loop bound, the `0x3B0` stride and the call are literal.
 pub unsafe fn stage_objects_parse_four_course_files(stages: usize) {
-    let mut course = 0i32;
-    while course < 4 {
-        parse_course_file(stages + course as usize * 0x3B0, course);
-        course += 1;
+    for course in 0..4u32 {
+        platform::call2(
+            0x8008_DFF0,
+            (stages as u32).wrapping_add(course * 0x3B0),
+            course,
+        );
     }
 }
 
