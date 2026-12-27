@@ -31303,22 +31303,25 @@ pub unsafe fn spawn_hit_effect_80096d60(_this: usize, other: usize) {
     // `bl 0x800582F0`, called by address as the listing does.
     platform::call2(0x8005_82F0, first.as_mut_ptr() as u32, other as u32);
 
-    let mut second = crate::platform::GuestLocal::at_frame_unwritten(8, [0f32; 3]);
-    platform::call2(0x8005_82F0, second.as_mut_ptr() as u32, other as u32);
-
     let mut point = crate::platform::GuestLocal::at_frame_unwritten(0x20, [0f32; 3]);
     point[0] = first[0];
+
+    let mut second = crate::platform::GuestLocal::at_frame_unwritten(8, [0f32; 3]);
+    let left = platform::call_registers(0x8005_82F0, &[second.as_mut_ptr() as u32, other as u32], &[])
+        .expect("0x800582F0 call");
+
     point[1] = second[1];
     point[2] = read_f32(F32_8042_C1D8_C243);
 
-    let _ = call5(
+    // observed: only r3..r7 are set for `bl 0x8016C890`, which passes r9/r10
+    // on to `0x8016CAB0`; r8..r10 are what the second `0x800582F0` left.
+    let [_, _, _, r8, r9, r10] = left.r5_r10;
+    platform::call_registers(
         FN_8016C890,
-        STR_8031_1BB0_C243,
-        0,
-        point.as_ptr() as u32,
-        0,
-        0,
-    );
+        &[STR_8031_1BB0_C243, 0, point.as_ptr() as u32, 0, 0, r8, r9, r10],
+        &[],
+    )
+    .expect("0x8016C890 call");
 }
 
 // ---------------------------------------------------------------------------

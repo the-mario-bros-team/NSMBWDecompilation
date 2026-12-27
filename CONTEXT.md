@@ -392,6 +392,17 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+- **2026-12-27, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 39:**
+  - `0x80096D60`: `0x8016C890` sets only r3..r7 and passes r9/r10 on to `0x8016CAB0`; in the original r8..r10 are what
+    the second `0x800582F0` left. The body now forwards `call_registers(..).r5_r10[3..6]`, the same pattern as
+    `0x80159630` in R35. It also stores `point.x` before the second call, as the listing does. `diff-test` passes
+    (default seed and seeds 1..4), but its call log shows only r3..r5, so whether this cures the World 1-1 x
+    1245.5 vs 1236.74 needs a replay. Note: about 77 other `src/` call sites reach `0x8016C890` with plain `callN`.
+  - `0x8029D340`: compared op by op against `main.dol` with nothing found: prologue (matrix copy, bias words,
+    projection dispatch, z>=0 arm), roll (`fres` + Newton), extent and axis select, spin angles, rotated arm
+    (every fmuls/fadds and store), flat arm (every ps op traced lane by lane), GX emits, begin/next walk. Frames
+    (`frame_base`) and `GuestLocal` read-back are correct. Next step: dump the bad quad (node address, arm,
+    `node+0x30..0xB4`, `r1+0x24..0x50` / `r1+0xB0..0xDC`) on both sides.
 - **2026-12-27, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 38:**
   - **`0x80123D70`** (`da_ice_ball_waterline_check`): the four splash calls (`0x80123E60` x2, `0x80123F30`,
     `0x80123FF0`) now run inside `platform::in_frame`, so their `at_frame` locals sit one frame lower, as after the
