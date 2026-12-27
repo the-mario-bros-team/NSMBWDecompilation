@@ -10,6 +10,7 @@ pub mod audio_cues;
 pub mod authored_actors;
 pub mod bosses;
 pub mod campaign;
+pub mod course_events;
 pub mod course_play;
 pub mod encounter;
 pub mod enemies;

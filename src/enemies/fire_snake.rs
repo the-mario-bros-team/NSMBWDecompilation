@@ -2632,9 +2632,7 @@ pub unsafe fn fire_snake_dispatch_unk79c_vslot8_80a57d30(actor: usize, arg: usiz
 /// first one, which is restored from `r3`.
 pub unsafe fn da_en_fire_snake_final_update(actor: usize) {
     crate::platform::call1(crate::platform::rel(0x80A5_7FA0usize), actor as u32);
-    platform::in_frame(crate::platform::rel(0x80A5_80B0u32), || {
-        fire_snake_emit_spark01_and_element_sparks_80a580b0(actor)
-    });
+    platform::call1(crate::platform::rel(0x80A5_80B0usize), actor as u32);
 }
 
 /// Builds the actor matrix and rebuilds the four element matrices.

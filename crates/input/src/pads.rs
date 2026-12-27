@@ -243,13 +243,15 @@ impl Drop for Pads {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::ir::IrPointer;
     use crate::tests::allocations;
     use crate::Inputs;
     use hle_ios::wiimote::button;
     use sdl3_sys::joystick::{
-        SDL_AttachVirtualJoystick, SDL_DetachVirtualJoystick, SDL_SetJoystickVirtualButton,
-        SDL_VirtualJoystickDesc, SDL_JOYSTICK_TYPE_GAMEPAD,
+        SDL_AttachVirtualJoystick, SDL_DetachVirtualJoystick, SDL_SetJoystickVirtualAxis,
+        SDL_SetJoystickVirtualButton, SDL_VirtualJoystickDesc, SDL_JOYSTICK_TYPE_GAMEPAD,
     };
+    use std::time::Duration;
 
     struct VirtualPad(SDL_JoystickID);
 
@@ -258,9 +260,9 @@ mod tests {
             let desc = SDL_VirtualJoystickDesc {
                 version: std::mem::size_of::<SDL_VirtualJoystickDesc>() as u32,
                 r#type: SDL_JOYSTICK_TYPE_GAMEPAD.0 as u16,
-                naxes: 2,
+                naxes: 4,
                 nbuttons: 4,
-                axis_mask: 3,
+                axis_mask: 0b1111,
                 button_mask: 15,
                 name: c"Input test gamepad".as_ptr(),
                 ..Default::default()
@@ -331,6 +333,29 @@ mod tests {
         for i in [0, 2, 3] {
             assert_eq!(updated[i], original[i]);
         }
+        for (slot, axis, value) in [
+            (1, SDL_GAMEPAD_AXIS_RIGHTX, i16::MIN),
+            (2, SDL_GAMEPAD_AXIS_RIGHTY, i16::MAX),
+            (3, SDL_GAMEPAD_AXIS_RIGHTX, i16::MAX),
+        ] {
+            let pad = inputs.pads.as_ref().unwrap().pad(slot).unwrap();
+            assert!(unsafe {
+                SDL_SetJoystickVirtualAxis(SDL_GetGamepadJoystick(pad), axis.0, value)
+            });
+        }
+        inputs.poll();
+        assert_eq!(inputs.ir_pointers(), [None; PLAYERS]);
+        inputs.enable_ir_pointer();
+        inputs.poll_at(inputs.last_ir_poll + Duration::from_millis(50));
+        assert_eq!(
+            inputs.ir_pointers(),
+            [
+                None,
+                IrPointer::new(0.45, 0.5),
+                IrPointer::new(0.5, 0.55),
+                IrPointer::new(0.55, 0.5),
+            ]
+        );
         let queued = VirtualPad::new();
         inputs.poll();
         assert_eq!(pad_ids(&inputs), updated, "a fifth controller cannot evict a player");
@@ -339,6 +364,7 @@ mod tests {
         assert_eq!(frame[2].buttons, 0);
         let after = pad_ids(&inputs);
         assert_eq!(after[2], Some(queued.0.0));
+        assert_eq!(inputs.ir_pointers()[2], None);
         for i in [0, 1, 3] {
             assert_eq!(after[i], updated[i]);
         }

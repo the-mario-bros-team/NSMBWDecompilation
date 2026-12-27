@@ -1064,7 +1064,7 @@ pub unsafe fn d_iggy_wan_kusari_ready(this: usize) {
             point_y = anchor_y;
             next_y = anchor_y;
         } else {
-            if bent || anchor_y <= point_y + offset[1] {
+            if bent || !(point_y + offset[1] < anchor_y) {
                 // observed: `local_1a0 = local_17c + local_170;` (the second
                 // point's z) is written but never read; only x and y matter.
                 next_x = point_x + offset[0];
@@ -1072,7 +1072,7 @@ pub unsafe fn d_iggy_wan_kusari_ready(this: usize) {
             } else {
                 let slope = (point_y - anchor_y) / one;
                 let remaining = sag - slope * slope;
-                let curvature = if remaining > zero {
+                let curvature = if !(remaining <= zero) {
                     // observed: `dVar12 = (double)FUN_80237ba0();` followed by
                     // `(float)(dVar17 - dVar14*dVar14) * dVar12`.
                     remaining * (call1_f64(W114_RSQRT, remaining as f64) as f32)
@@ -1149,7 +1149,7 @@ pub unsafe fn d_iggy_wan_kusari_ready(this: usize) {
         DIggyWanKusariPiece::at(node).set_end_x(next_x);
         DIggyWanKusariPiece::at(node).set_end_y(next_y);
         DIggyWanKusariPiece::at(node).set_end_z(plane_z);
-        crate::platform::call1(0x800B_AE60usize, node as u32);
+        crate::platform::call2(0x800B_AE60usize, node as u32, crate::platform::read_u32(this + 0x24));
         point_x = next_x;
         point_y = next_y;
         node = DIggyWanKusariPiece::at(node).next_piece() as usize;

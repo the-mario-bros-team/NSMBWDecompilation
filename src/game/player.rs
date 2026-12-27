@@ -15830,7 +15830,7 @@ pub unsafe fn da_pl_base_execute_state_player_jump_dai(player: usize) {
         let _ = call_actor_slot(player, 0x378, 1);
     }
 
-    let counter = crate::game::layouts::DaPlBase::at(player as usize).unk_14ac();
+    let counter = crate::game::layouts::DaPlBase::at(player as usize).unk_14ac() as i32;
     match crate::game::layouts::DaPlBase::at(player as usize).unk_14a4() {
         // observed 0x8004a0a8..0x8004a170
         0 => {

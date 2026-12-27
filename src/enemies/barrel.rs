@@ -322,17 +322,17 @@ pub unsafe fn da_en_barrel_execute_state_fall(actor: usize) {
     if read_f32(crate::platform::rel(IMPACT_OFFSET_LIMIT)) <= body.speed().y() {
         body.speed().set_y(body.speed().y() - barrel.decel_step());
     }
-    let within_band =
-        body.pos().y() <= barrel.ride_height() - read_f32(crate::platform::rel(IMPACT_BAND));
-    if !within_band && barrel.impact_armed() == 0 {
+    let above_band =
+        body.pos().y() > barrel.ride_height() - read_f32(crate::platform::rel(IMPACT_BAND));
+    if above_band && barrel.impact_armed() == 0 {
         barrel.set_impact_armed(1);
         body.speed()
             .set_y(body.speed().y() * read_f32(crate::platform::rel(DAMP_FACTOR)));
         return;
     }
     if body.speed().y() < read_f32(crate::platform::rel(LANDING_LIMIT)) {
-        if body.pos().y()
-            >= barrel.ride_height() - read_f32(crate::platform::rel(IMPACT_CONTACT_BAND))
+        if !(body.pos().y()
+            < barrel.ride_height() - read_f32(crate::platform::rel(IMPACT_CONTACT_BAND)))
         {
             let flags = barrel.impact_flags() & !0x40;
             barrel.set_impact_flags(flags);

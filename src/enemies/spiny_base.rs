@@ -1170,7 +1170,7 @@ pub unsafe fn da_en_togezo_base_execute_state_walk(this: usize) {
         tog.set_sound_latch(1);
     }
 
-    if act.bc().unk_88() & (0x15u32 << act.facing()) != 0 {
+    if act.bc().unk_88() & 0x15u32.checked_shl(u32::from(act.facing()) & 63).unwrap_or(0) != 0 {
         platform::call2(
             vtable_method(this, 0x60, 0xD4),
             p32(this),

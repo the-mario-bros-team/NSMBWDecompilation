@@ -155,7 +155,7 @@ pub unsafe fn d_en_boss_koopa_jr_base_get_dir_for_atk_target(this: usize) -> u32
     if player == 0 {
         return 0;
     }
-    if DBaseActor::at(player).pos().x() <= DBaseActor::at(this as usize).pos().x() {
+    if !(DBaseActor::at(this).pos().x() < DBaseActor::at(player).pos().x()) {
         return 1;
     }
     0

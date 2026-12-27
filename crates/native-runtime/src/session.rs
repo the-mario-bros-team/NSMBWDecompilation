@@ -5,6 +5,7 @@ use crate::{
     authored_actors::{ActorRules, AuthoredActors, Contacts},
     bosses::Boss,
     campaign::Campaign,
+    course_events::{CourseEvents, EventState},
     course_play::{within, AssistStatus, CourseFeatures, CoursePlay},
     hud_state::HudState,
     inventory::{StockItem, StockUse},
@@ -13,7 +14,7 @@ use crate::{
     render_list::{HudOverlay, RenderFrame, Viewport},
     save_session::{SaveSession, SlotKind},
     stage::StageRuntime,
-    tile_collision::CollisionGrid,
+    tile_collision::{CollisionGrid, TileKind},
     water_ice::{Environment, Hazard, Spotlight},
     world::{CourseId, CourseUnlockGraph, ProgressEvent, ToadHouseVisit},
     yoshi::Yoshi,
@@ -57,6 +58,7 @@ pub struct GameSession {
     environment_start: u64,
     pub(crate) course_play: CoursePlay,
     pub(crate) authored_actors: AuthoredActors,
+    pub(crate) course_events: EventState,
 }
 crate::snapshot::state_fields!(GameSession {
     save,
@@ -78,12 +80,15 @@ crate::snapshot::state_fields!(GameSession {
     campaign,
     environment,
     environment_start;
-    default course_play, authored_actors
+    default course_play, authored_actors, course_events
 });
 
 impl GameSession {
     pub(crate) fn validate_snapshot(&self) -> Result<(), crate::snapshot::SnapshotError> {
         use crate::snapshot::SnapshotError::InvalidState;
+        if !self.course_events.valid() {
+            return Err(InvalidState("invalid course event state"));
+        }
         if !self.authored_actors.valid() {
             return Err(InvalidState("invalid authored actor state"));
         }
@@ -135,6 +140,7 @@ impl GameSession {
             environment_start: 0,
             course_play: CoursePlay::default(),
             authored_actors: AuthoredActors::default(),
+            course_events: EventState::default(),
             zone_min: Vec3 {
                 x: -1000.,
                 y: -500.,
@@ -205,6 +211,7 @@ impl GameSession {
         self.boss = None;
         self.course_play = CoursePlay::default();
         self.authored_actors = AuthoredActors::default();
+        self.course_events = EventState::default();
         self.phase = phase;
     }
     pub fn set_collision_grid(&mut self, grid: CollisionGrid) {
@@ -422,6 +429,7 @@ impl GameSession {
         self.phase = SessionPhase::Stage;
         self.course_play = CoursePlay::default();
         self.authored_actors = AuthoredActors::default();
+        self.course_events = EventState::default();
         self.set_environment(Environment::default());
         Ok(())
     }
@@ -443,6 +451,25 @@ impl GameSession {
         }
         self.authored_actors = AuthoredActors::new(rules);
         Ok(())
+    }
+
+    /// Install event channels and location rules for an active story course.
+    pub fn configure_course_events(&mut self, events: CourseEvents) -> Result<(), &'static str> {
+        if self.phase != SessionPhase::Stage
+            || self
+                .multiplayer
+                .as_ref()
+                .is_some_and(Multiplayer::is_competitive)
+        {
+            return Err("course events require active story play");
+        }
+        events.validate()?;
+        self.course_events = EventState::new(events);
+        Ok(())
+    }
+
+    pub fn event_channels(&self) -> u64 {
+        self.course_events.channels
     }
 
     /// Install stage-local mechanics before the first gameplay tick.
@@ -695,9 +722,10 @@ impl GameSession {
         if !competitive {
             self.apply_bubble_inputs(inputs);
         }
-        let before: [Vec3; 4] =
+        let mut before: [Vec3; 4] =
             std::array::from_fn(|i| self.players.get(i).map_or(Vec3::ZERO, |p| p.position));
-        let before_feet = std::array::from_fn(|i| self.players.get(i).map_or(0.0, |p| p.feet().y));
+        let mut before_feet =
+            std::array::from_fn(|i| self.players.get(i).map_or(0.0, |p| p.feet().y));
         let mut hazard_hits = Vec::new();
         let mut interact_pressed = [false; 4];
         for ((i, p), pressed) in self
@@ -758,7 +786,25 @@ impl GameSession {
                     self.grid.set(x as usize, y as usize, cell);
                 }
             }
-            if let Some(hazard) = self.environment.hazard_at(p.feet(), elapsed) {
+            let feet = p.feet();
+            let hazard = self.environment.hazard_at(feet, elapsed).or_else(|| {
+                let bounds = Aabb::around(
+                    p.position,
+                    Vec3 {
+                        x: 7.0,
+                        y: p.position.y - feet.y,
+                        z: 4.0,
+                    },
+                );
+                let below = feet.translated(Vec3 {
+                    y: -0.1,
+                    ..Vec3::ZERO
+                });
+                (self.grid.touches_kind(bounds, TileKind::Damage)
+                    || self.grid.kind_at(below) == TileKind::Damage)
+                    .then_some(Hazard::Tile)
+            });
+            if let Some(hazard) = hazard {
                 hazard_hits.push((i, hazard));
                 if competitive {
                     if let Some(mp) = multiplayer_player {
@@ -786,6 +832,30 @@ impl GameSession {
         if let Some(glider) = &mut self.course_play.glider {
             glider.tick_seed(&self.grid);
         }
+        let walking = std::array::from_fn(|i| {
+            self.multiplayer
+                .as_ref()
+                .and_then(|multi| multi.players.get(i))
+                .is_none_or(Multiplayer::walking)
+        });
+        if self.phase == SessionPhase::Stage && self.course_events.enabled() {
+            for &(seat, _) in &hazard_hits {
+                interact_pressed[seat] = false;
+            }
+            let moved = self.course_events.tick(
+                &mut self.players,
+                walking,
+                &mut interact_pressed,
+                &self.grid,
+                &mut self.audio,
+            );
+            for (seat, moved) in moved.into_iter().enumerate() {
+                if moved {
+                    before[seat] = self.players[seat].position;
+                    before_feet[seat] = self.players[seat].feet().y;
+                }
+            }
+        }
         if free_for_all {
             self.competitive_bounces(before);
         }
@@ -801,12 +871,6 @@ impl GameSession {
         let stage = self.stage.as_mut().ok_or("stage runtime missing")?;
         let mut effects = Vec::new();
         if self.phase == SessionPhase::Stage && self.authored_actors.enabled() {
-            let active = std::array::from_fn(|i| {
-                self.multiplayer
-                    .as_ref()
-                    .and_then(|multi| multi.players.get(i))
-                    .is_none_or(Multiplayer::walking)
-            });
             let events = self.authored_actors.tick(
                 &mut stage.actors,
                 &self.grid,
@@ -816,7 +880,7 @@ impl GameSession {
                     before_feet,
                     interact: interact_pressed,
                     checkpoint_available: !self.course_play.checkpoint,
-                    active,
+                    active: walking,
                     hud: &mut self.hud,
                     audio: &mut self.audio,
                 },

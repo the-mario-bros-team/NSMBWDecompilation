@@ -34157,13 +34157,11 @@ pub unsafe fn retire_actor_arm_record_800a9810(this: usize, other: usize) {
 /// high - all 85 instructions and the `0x802F0940` record were re-read;
 /// `+0x431` is the literal second byte of `0x00FF0000`.
 pub unsafe fn retire_actor_score_arm_record_800a9a90(this: usize) {
-    let flag = u8::from(
-        (crate::platform::call2(
-            0x8009_6240,
-            this as u32,
-            (this + DBaseActor::OFFSET_POS) as u32,
-        ) != 0),
-    );
+    let flag = crate::platform::call2(
+        0x8009_6240,
+        this as u32,
+        (this + DBaseActor::OFFSET_POS) as u32,
+    ) as u8;
 
     let motion = DEn::at(this).unk_6a4() as usize;
     if DEnCUnk6a4::at(motion).unk_3c() != 0 {
@@ -38787,38 +38785,36 @@ pub unsafe fn store_row_floats_802dc250(object: usize, source: usize, mode: u32)
 pub unsafe fn set_child_anim_curves_running_802d83d0(this: usize, start: i32, flag: u32) {
     let enable = u32::from(flag == 0);
 
-    if d252_child_live(this) {
-        let node = d252_child_node(this);
-        if crate::render::gx_band::nw4r_ef_effect_get_num_emitter(node) != 0 {
-            let node = d252_child_node(this);
-            let owner = crate::render::gx_band::nw4r_ef_effect_get_root_emitter(node) as usize;
+    let child = (this + 0x74) as u32;
+    let first = platform::call1(0x8029_67E0, child) as usize;
+    if first != 0 && matches!(platform::read_u32(first + 0xC), 1 | 2) {
+        let node = platform::call1(0x8029_67E0, child);
+        if platform::call1(0x8028_62B0, node) as u16 != 0 {
+            let node = platform::call1(0x8029_67E0, child);
+            let owner = platform::call1(0x8028_62A0, node) as usize;
             let rec_owner = AgChildAnimOwner::at(owner as usize);
             if owner != 0 {
                 let table = rec_owner.unk_b8() as usize;
                 if table != 0 {
                     let holder = owner + AgChildAnimOwner::OFFSET_UNK_B8;
                     if start >= 0 {
-                        let mut entry = crate::platform::GuestLocal::<u32>::new( 0u32);
+                        let entry = platform::GuestLocal::at_frame_unwritten(0x14, 0u32);
                         crate::render::gx_band::nw4r_ef_res_emitter_get_ptcl_track(
                             (entry.as_mut_ptr() as *mut u32) as usize,
                             holder,
                             start as u32,
                         );
-                        crate::render::gx_band::nw4r_ef_res_anim_curve_set_stop((entry.as_ptr() as *const u32) as usize, enable);
+                        platform::call2(0x802A_B4C0, entry.as_ptr() as u32, enable);
                     } else {
-                        let count = e254_table_count(holder);
                         let mut index = 0u32;
-                        while index < count as u32 {
-                            let mut entry = crate::platform::GuestLocal::<u32>::new( 0u32);
+                        while index < e254_table_count(holder) as u32 {
+                            let entry = platform::GuestLocal::at_frame_unwritten(0x18, 0u32);
                             crate::render::gx_band::nw4r_ef_res_emitter_get_ptcl_track(
                                 (entry.as_mut_ptr() as *mut u32) as usize,
                                 holder,
                                 index,
                             );
-                            crate::render::gx_band::nw4r_ef_res_anim_curve_set_stop(
-                                (entry.as_ptr() as *const u32) as usize,
-                                enable,
-                            );
+                            platform::call2(0x802A_B4C0, entry.as_ptr() as u32, enable);
                             index += 1;
                         }
                     }
@@ -38828,33 +38824,20 @@ pub unsafe fn set_child_anim_curves_running_802d83d0(this: usize, start: i32, fl
         }
     }
 
-    let mut list = crate::platform::GuestLocal::<u32>::new( 0u32);
-    platform::in_frame(0x8029_4FD0u32, || crate::render::gx_band::nw4r_ef_resource_find_emitter(
-        (list.as_mut_ptr() as *mut u32) as usize,
-        crate::render::gx_band::nw4r_ef_resource_get_instance(),
-        this + 4,
-        0,
-    ));
-    let holder = (list.as_ptr() as *const u32) as usize;
+    let list = platform::GuestLocal::at_frame_unwritten(0x10, 0u32);
+    let get_instance = platform::guest_fn!(0x8029_4B20, fn() -> u32);
+    let holder = list.as_mut_ptr() as usize;
+    platform::call4(0x8029_4FD0, holder as u32, get_instance(), (this + 4) as u32, 0);
     if start >= 0 {
-        let mut entry = crate::platform::GuestLocal::<u32>::new( 0u32);
-        crate::render::gx_band::nw4r_ef_res_emitter_get_ptcl_track(
-            (entry.as_mut_ptr() as *mut u32) as usize,
-            holder,
-            start as u32,
-        );
-        crate::render::gx_band::nw4r_ef_res_anim_curve_set_stop((entry.as_ptr() as *const u32) as usize, enable);
+        let entry = platform::GuestLocal::at_frame_unwritten(8, 0u32);
+        platform::call3(0x802A_B490, entry.as_mut_ptr() as u32, holder as u32, start as u16 as u32);
+        platform::call2(0x802A_B4C0, entry.as_ptr() as u32, enable);
     } else {
-        let count = e254_table_count(holder);
         let mut index = 0u32;
-        while index < count as u32 {
-            let mut entry = crate::platform::GuestLocal::<u32>::new( 0u32);
-            crate::render::gx_band::nw4r_ef_res_emitter_get_ptcl_track(
-                (entry.as_mut_ptr() as *mut u32) as usize,
-                holder,
-                index,
-            );
-            crate::render::gx_band::nw4r_ef_res_anim_curve_set_stop((entry.as_ptr() as *const u32) as usize, enable);
+        while index < e254_table_count(holder) as u32 {
+            let entry = platform::GuestLocal::at_frame_unwritten(0xC, 0u32);
+            platform::call3(0x802A_B490, entry.as_mut_ptr() as u32, holder as u32, index);
+            platform::call2(0x802A_B4C0, entry.as_ptr() as u32, enable);
             index += 1;
         }
     }

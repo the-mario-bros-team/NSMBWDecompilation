@@ -5003,9 +5003,6 @@ pub unsafe fn mdl_material_reset_binding(this: usize, tex_bits: usize, plt_bits:
     record_view.set_palette_ref(0);
 
     for bits in [tex_bits, plt_bits] {
-        if bits == 0 {
-            continue;
-        }
         let mask = platform::read_u32(bits) as usize;
         let slot = record_view.cache_slot();
         if mask != 0 && slot < 8 {
@@ -16375,9 +16372,11 @@ pub unsafe fn nw4r_ut_text_writer_base_calc_line_rect_impl(
         source as u32,
     );
 
-    rect_view.set_unk_0(zero as f32);
-    rect_view.set_unk_8(zero as f32);
+    let edge = platform::read_f32(SDA2_TEXT_ZERO);
+    rect_view.set_unk_0(edge);
+    rect_view.set_unk_8(edge);
 
+    let source = stream_view.unk_48() as usize;
     let first = if source == 0 {
         0
     } else {
@@ -16393,6 +16392,7 @@ pub unsafe fn nw4r_ut_text_writer_base_calc_line_rect_impl(
     rect_view.set_unk_4(if extent < 0.0 { extent } else { 0.0 });
 
     // observed: the export calls the same slot a second time for the far edge.
+    let source = stream_view.unk_48() as usize;
     let second = if source == 0 {
         0
     } else {
@@ -16562,6 +16562,7 @@ pub unsafe fn nw4r_ut_text_writer_base_calc_line_rect_impl(
             zero as f32
         };
         if stream_view.unk_43() == 0 {
+            let source = stream_view.unk_48() as usize;
             let scale = stream_view.unk_24();
             let slot = platform::read_u32(source) as usize;
             let method = RecNw4rUtTextWriterBaseCalcLineRectImpl::at(slot).unk_48() as usize;

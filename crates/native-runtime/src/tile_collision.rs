@@ -8,6 +8,7 @@ use game_files::{
     course::Tile,
     tileset::{self, Tileset},
 };
+use std::collections::BTreeMap;
 
 pub const CELL_SIZE: f32 = 16.0;
 
@@ -21,6 +22,9 @@ pub enum TileKind {
     Coin,
     Damage,
     Semisolid,
+    Pipe,
+    Ice,
+    Water,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -38,6 +42,44 @@ pub struct TileCell {
     pub flags: u32,
     pub kind: TileKind,
     pub slope: Slope,
+}
+
+/// Explicit caller-authored overrides keyed by the full 10-bit source tile ID.
+pub type TileBehaviors = BTreeMap<u16, TileCell>;
+
+impl TileCell {
+    pub fn for_kind(kind: TileKind) -> Self {
+        use tileset::flag;
+        let solid = flag::SOLID_MASK & !flag::BREAKABLE_BLOCK;
+        let flags = match kind {
+            TileKind::Solid | TileKind::Ice => solid,
+            TileKind::Question => solid | flag::QUESTION_BLOCK,
+            TileKind::Breakable => flag::SOLID_MASK,
+            TileKind::Damage => flag::DAMAGE,
+            TileKind::Semisolid => flag::SOLID_MASK & !flag::WALL_MASK,
+            TileKind::Pipe => flag::PIPE,
+            TileKind::Empty | TileKind::Coin | TileKind::Water => 0,
+        };
+        Self {
+            flags,
+            kind,
+            slope: Slope::Flat,
+        }
+    }
+
+    pub fn on_slope(mut self, slope: Slope) -> Self {
+        self.flags &= !(tileset::flag::FLOOR_SLOPE | tileset::flag::CEILING_SLOPE);
+        self.flags |= match slope {
+            Slope::RisingLeft | Slope::RisingRight => tileset::flag::FLOOR_SLOPE,
+            Slope::CeilingRisingLeft | Slope::CeilingRisingRight => tileset::flag::CEILING_SLOPE,
+            Slope::Flat => 0,
+        };
+        if slope != Slope::Flat {
+            self.flags &= !(tileset::flag::SOLID_MASK | tileset::flag::WALL_MASK);
+        }
+        self.slope = slope;
+        self
+    }
 }
 
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -250,17 +292,31 @@ impl CollisionGrid {
         height: usize,
     ) -> Self {
         let mut grid = Self::new(width, height);
-        grid.expand(layer, sets);
+        grid.apply_layer(layer, sets, &TileBehaviors::new());
         grid
     }
 
     pub fn from_layer_in(layer: &[Tile], sets: &[Option<Tileset>; 4], window: GridWindow) -> Self {
         let mut grid = Self::with_window(window);
-        grid.expand(layer, sets);
+        grid.apply_layer(layer, sets, &TileBehaviors::new());
         grid
     }
 
-    fn expand(&mut self, layer: &[Tile], sets: &[Option<Tileset>; 4]) {
+    pub fn kind_at(&self, point: Vec3) -> TileKind {
+        self.cell(
+            (point.x / CELL_SIZE).floor() as i32,
+            (point.y / CELL_SIZE).floor() as i32,
+        )
+        .kind
+    }
+
+    /// Fill this grid's window from the selected collision layer.
+    pub fn apply_layer(
+        &mut self,
+        layer: &[Tile],
+        sets: &[Option<Tileset>; 4],
+        behaviors: &TileBehaviors,
+    ) {
         let (left, bottom) = self.origin();
         for placed in layer {
             let Some(set) = sets.get(placed.tileset()).and_then(Option::as_ref) else {
@@ -282,6 +338,10 @@ impl CollisionGrid {
                         continue;
                     }
                     let source = &row.tiles[(x - x0) % row.tiles.len()];
+                    if let Some(cell) = behaviors.get(&source.id()) {
+                        self.set(x, y, *cell);
+                        continue;
+                    }
                     let Some(source_set) = sets
                         .get(usize::from(source.slot()))
                         .and_then(Option::as_ref)
@@ -388,6 +448,18 @@ impl CollisionGrid {
         }
         out
     }
+    pub(crate) fn extended_tiles(&self) -> bool {
+        self.cells
+            .iter()
+            .any(|cell| matches!(cell.kind, TileKind::Pipe | TileKind::Ice | TileKind::Water))
+    }
+
+    pub(crate) fn touches_kind(&self, bounds: Aabb, kind: TileKind) -> bool {
+        let (x0, x1) = cell_span(bounds.min.x + 0.01, bounds.max.x - 0.01);
+        let (y0, y1) = cell_span(bounds.min.y + 0.01, bounds.max.y - 0.01);
+        (y0..=y1).any(|y| (x0..=x1).any(|x| self.cell(x, y).kind == kind))
+    }
+
     pub fn overlaps_kind(&self, bounds: Aabb, kind: TileKind) -> Vec<(i32, i32)> {
         let (x0, x1) = cell_span(bounds.min.x, bounds.max.x);
         let (y0, y1) = cell_span(bounds.min.y, bounds.max.y);
@@ -647,5 +719,46 @@ mod tests {
         );
         assert!(!c.ceiling);
         assert_eq!(v.y, 5.);
+    }
+    #[test]
+    fn authored_materials_preserve_floor_slope_and_block_contacts() {
+        let mut grid = CollisionGrid::new(6, 6);
+        let slope = TileCell::for_kind(TileKind::Solid).on_slope(Slope::RisingRight);
+        grid.set(1, 1, slope);
+        grid.set(2, 3, TileCell::for_kind(TileKind::Question));
+        grid.set(3, 3, TileCell::for_kind(TileKind::Breakable));
+
+        let half = Vec3 {
+            x: 3.0,
+            y: 5.0,
+            z: 0.0,
+        };
+        let mut position = Vec3 {
+            x: 24.0,
+            y: 31.0,
+            ..Vec3::ZERO
+        };
+        let mut fall = Vec3 {
+            y: -6.0,
+            ..Vec3::ZERO
+        };
+        assert!(grid.resolve(&mut position, &mut fall, half).grounded);
+        assert_eq!(position.y, 29.0);
+        assert_eq!(slope.flags & tileset::flag::WALL_MASK, 0);
+
+        for (x, center) in [(2, 40.0), (3, 56.0)] {
+            let mut under_block = Vec3 {
+                x: center,
+                y: 40.0,
+                ..Vec3::ZERO
+            };
+            let mut rise = Vec3 {
+                y: 6.0,
+                ..Vec3::ZERO
+            };
+            let bump = grid.resolve(&mut under_block, &mut rise, half);
+            assert!(bump.ceiling);
+            assert_eq!(bump.bumped, [(x, 3)]);
+        }
     }
 }

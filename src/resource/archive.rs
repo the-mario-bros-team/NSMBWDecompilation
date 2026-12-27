@@ -1927,7 +1927,7 @@ pub unsafe fn nw4r_snd_detail_mml_seq_track_ctor(this: usize) -> usize {
 /// slot-0 identity comes from the vtable word [`nw4r_snd_detail_mml_seq_track_ctor`] writes.
 pub unsafe fn sound_track_delete_8026f4e0(this: usize, delete_flag: i32) -> usize {
     if this != 0 {
-        platform::in_frame(0x8027_2E30, || crate::audio::seq::nw4r_snd_seq_track_dtor(this, 0));
+        platform::call2(0x8027_2E30, this as u32, 0);
         if delete_flag > 0 {
             platform::call1(HEAP_DELETE, this as u32);
         }
@@ -27402,14 +27402,25 @@ pub unsafe fn nw4r_snd_detail_basic_sound_update_param(this: usize) {
     let ramp0 = ramp_102(this + 0xA0, this + 0xA4, this + 0xA8, this + 0xAC);
     let ramp1 = ramp_102(this + 0x64, this + 0x68, this + 0x6C, this + 0x70);
     let ramp2 = ramp_102(this + 0x74, this + 0x78, this + 0x7C, this + 0x80);
-    let volume = high
-        * Nw4rSndDetailBasicSound::at(this).unk_b0()
-        * Nw4rSndDetailBasicSoundChannel::at(channel).unk_2c()
-        * ramp0 as f32
-        * ramp1 as f32
-        * ramp2 as f32
-        * Nw4rSndDetailBasicSound::at(this).unk_30()
-        * Nw4rSndDetailBasicSound::at(this).unk_58();
+    // f31 is the first operand throughout the chain, including when a
+    // zero-duration ramp produced a NaN before the final gain.
+    let volume = [
+        Nw4rSndDetailBasicSound::at(this).unk_b0(),
+        Nw4rSndDetailBasicSoundChannel::at(channel).unk_2c(),
+        ramp0 as f32,
+        ramp1 as f32,
+        ramp2 as f32,
+        Nw4rSndDetailBasicSound::at(this).unk_30(),
+        Nw4rSndDetailBasicSound::at(this).unk_58(),
+    ]
+    .into_iter()
+    .fold(high, |level, gain| {
+        if level.is_nan() {
+            level
+        } else {
+            platform::fmuls(level as f64, gain as f64)
+        }
+    });
     let mut tag = Nw4rSndDetailBasicSound::at(this).unk_9a() as u32;
     let height = low + Nw4rSndDetailBasicSound::at(this).unk_b4() + Nw4rSndDetailBasicSound::at(this).unk_38()
         + Nw4rSndDetailBasicSound::at(this).unk_60();
@@ -27624,7 +27635,13 @@ pub unsafe fn nw4r_snd_detail_channel_update(this: usize, active: u32) {
     if Nw4rSndDetailChannel::at(this).unk_34() == 0 {
         length += envelope as f32;
     }
-    let ticks = (platform::read_f32(SDA2_102_F32_4808) * length) as i32;
+    let scaled = platform::read_f32(SDA2_102_F32_4808) * length;
+    // fctiwz returns the integer indefinite for NaN.
+    let ticks = if scaled.is_nan() {
+        i32::MIN
+    } else {
+        scaled as i32
+    };
     let mixed = (one as f64 * Nw4rSndDetailChannel::at(this).unk_9c() as f64) as f32;
     let mut pitch = (mixed as f64 * Nw4rSndDetailChannel::at(this).unk_44() as f64) as f32;
     let ratio = call_double3(
@@ -37425,14 +37442,23 @@ pub unsafe fn egg_frustum_get_orthographic_param(this: usize, out: usize) {
     let f6 = reciprocal(local_18, local_14);
     let f7 = reciprocal(local_c, local_10);
     let f1 = reciprocal(height, width);
+    // fneg flips the NaN sign in the second operand. Keep the reciprocal's
+    // payload when both inputs to fmuls are NaNs.
+    let product = |a: f32, b: f32| {
+        if a.is_nan() {
+            a
+        } else {
+            platform::fmuls(a as f64, b as f64)
+        }
+    };
     platform::write_f32(out, one);
     platform::write_f32(out + 4, platform::fmuls(two as f64, f6 as f64));
     let x = platform::read_f32(base as usize) + platform::read_f32(base as usize + 4);
     platform::write_f32(out + 0xc, platform::fmuls(two as f64, f7 as f64));
-    platform::write_f32(out + 8, platform::fmuls(f6 as f64, -x as f64));
+    platform::write_f32(out + 8, product(f6, -x));
     let y = platform::read_f32(base as usize + 12) + platform::read_f32(base as usize + 8);
     platform::write_f32(out + 0x14, platform::fmuls(minus_one as f64, f1 as f64));
-    platform::write_f32(out + 0x10, platform::fmuls(f7 as f64, -y as f64));
+    platform::write_f32(out + 0x10, product(f7, -y));
     platform::write_f32(
         out + 0x18,
         platform::fmuls(-EGGFrustum::at(this).unk_1c() as f64, f1 as f64),
@@ -52434,7 +52460,8 @@ pub unsafe fn release_if_deleting_802c3530(this: usize, deleting: i32) -> usize 
 /// from the disassembly; the GX setter names follow the wave-222 lane's
 /// shape-based naming, not documented GX names.
 pub unsafe fn post_effect_draw_mode_record_802cf760(this: usize) {
-    call_draw_slot_u32_f245(this, 0x14, ArcUnk802cf760::at(this).unk_c());
+    let pane = ArcUnk802cf760::at(this).unk_c();
+    call_draw_slot_u32_f245(this, 0x14, pane);
 
     let mut colour = crate::platform::GuestLocal::at_frame_unwritten(0x0C, [0u8; 4]);
     platform::guest_fn!(0x802C_EAF0usize, fn(f32, usize, usize, i32))(
@@ -52463,7 +52490,7 @@ pub unsafe fn post_effect_draw_mode_record_802cf760(this: usize) {
     } else {
         0
     };
-    let second_pane = ArcUnk802cf760::at(this).unk_c() != 0;
+    let second_pane = pane != 0;
 
     platform::call4(
         FN_801C8790_D222,
@@ -52486,14 +52513,14 @@ pub unsafe fn post_effect_draw_mode_record_802cf760(this: usize) {
     platform::call5(FN_801C8330_D222, 0, 6, 7, 7, 4);
     platform::call6(FN_801C83D0_D222, 0, 1, 0, scale, 1, 0);
 
-    match mode {
+    match ArcUnk802cf760::at(this).unk_2c() {
         0 => {
             if second_pane {
                 platform::call1(FN_801C88F0_D222, 2);
                 platform::call4(
                     FN_801C8790_D222,
                     1,
-                    0,
+                    1,
                     ArcUnk802cf760::at(this).unk_10(),
                     0xFF,
                 );
@@ -60027,31 +60054,33 @@ pub unsafe fn retire_emitter_particles_and_dependents_80287270(this: usize) {
 
     let flagged = ArcUnk80275630::at(this).unk_20() & 1 != 0;
     if flagged {
-        platform::in_frame(0x8028_71D0, || crate::render::gx_band::nw4r_ef_emitter_retire_particle_all(this));
+        platform::call1(0x8028_71D0, this as u32);
     }
-    platform::in_frame(0x8028_7410, || crate::render::gx_band::nw4r_ef_emitter_retire_particle_manager_all(this));
+    platform::call1(0x8028_7410, this as u32);
 
-    if !flagged {
+    if ArcUnk80275630::at(this).unk_20() & 1 == 0 {
         return;
     }
 
     let manager = ArcUnk80275630::at(this).unk_bc() as usize;
-    let mut entries = crate::platform::GuestLocal::new( [0u32; 1030]);
-    let count = platform::in_frame(0x8029_57D0, || crate::render::gx_band::nw4r_ef_utlist_to_array(
-        manager + 0x24,
-        entries.as_mut_ptr() as usize,
-        ArcUnk80275630Manager::at(manager).unk_2c() as i32,
-    )) as u16;
+    let mut entries = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 1024]);
+    let count = platform::call3(
+        0x8029_57D0,
+        (manager + 0x24) as u32,
+        entries.as_mut_ptr() as u32,
+        ArcUnk80275630Manager::at(manager).unk_2c() as u32,
+    ) as u16;
 
     let mut i = 0u16;
     while i < count {
-        let node = entries[i as usize] as usize;
+        let node = platform::read_u32(entries.as_ptr() as usize + i as usize * 4) as usize;
         let mut cursor = ArcUnk80275630Node::at(node).unk_f4() as usize;
         while cursor != 0 {
             if cursor == this {
-                platform::in_frame(0x8028_71D0, || crate::render::gx_band::nw4r_ef_emitter_retire_particle_all(node));
+                platform::call1(0x8028_71D0, node as u32);
                 if ArcUnk80275630Node::at(node).unk_c() == 1 {
-                    platform::in_frame(0x8028_5C50, || crate::render::gx_band::nw4r_ef_effect_retire_emitter(manager, node));
+                    let manager = ArcUnk80275630::at(this).unk_bc();
+                    platform::call2(0x8028_5C50, manager, node as u32);
                 }
                 break;
             }
@@ -60767,18 +60796,18 @@ pub unsafe fn emitter_recompute_scale_and_rotation_80288c50(this: usize) {
     ArcUnk80275630::at(this).set_unk_a8(0.0);
     ArcUnk80275630::at(this).set_unk_120(1);
 
-    let mut node_matrix = crate::platform::GuestLocal::new( [0u32; 12]);
-    platform::in_frame(0x8028_9070, || crate::render::gx_band::nw4r_ef_emitter_calc_global_mtx(this, node_matrix.as_mut_ptr() as usize));
+    let mut node_matrix = crate::platform::GuestLocal::at_frame_unwritten(0x98, [0u32; 12]);
+    platform::call2(0x8028_9070, this as u32, node_matrix.as_mut_ptr() as u32);
 
     let context = ArcUnk80275630UnkBc::at(ArcUnk80275630::at(this).unk_bc() as usize).unk_20() as usize;
-    let mut local = crate::platform::GuestLocal::new( [0u32; 12]);
+    let mut local = crate::platform::GuestLocal::at_frame_unwritten(0x68, [0u32; 12]);
     crate::runtime::dvd::psmtx_concat(
         context + 0xC02C,
         node_matrix.as_mut_ptr() as usize,
         local.as_mut_ptr() as usize,
     );
 
-    let mut scale = crate::platform::GuestLocal::new( [0u32; 12]);
+    let mut scale = crate::platform::GuestLocal::at_frame_unwritten(0x38, [0u32; 12]);
     copy_matrix_d259(local.as_ptr() as usize, scale.as_mut_ptr() as usize);
 
     let mut column = 0u32;
@@ -60797,7 +60826,7 @@ pub unsafe fn emitter_recompute_scale_and_rotation_80288c50(this: usize) {
     }
 
     if mask & 0x0000_8000 != 0 {
-        let mut rotation = crate::platform::GuestLocal::new( [0u32; 12]);
+        let mut rotation = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 12]);
         crate::render::gx_band::nw4r_ef_psmtx34_rot_xyz_rad(
             platform::read_f32(SDA_8042EBE0_D259),
             0.0,
@@ -61557,7 +61586,7 @@ pub unsafe fn particle_manager_derived_create_particle_802db210(
     {
         derived = 0;
     }
-    let base = manager + if derived != 0 { 0x08 } else { 0 };
+    let base = manager + if derived != 0 { 4 } else { 0 };
     let flags = ArcUnk802d01b0Base::at(base as usize).unk_4();
 
     if flags & 0x0000_0001 != 0 {
@@ -61699,7 +61728,7 @@ pub unsafe fn particle_manager_derived_calc_802db4b0(this: usize) {
         let base = manager + if derived != 0 { 4 } else { 0 };
         if ArcUnk802d01b0Base::at(base as usize).unk_4() & 0x0000_1000 != 0 {
             ArcUnk802db4b0ThisArr::at(this).set_unk_6c(1);
-            let source = crate::runtime::cpp::egg_ex_effect_param_get_color(manager) as usize;
+            let source = platform::call1(0x802D_C080, manager as u32) as usize;
             let mut i = 0usize;
             while i < 4 {
                 ArcUnk802db4b0ThisArr::at(this).set_arr_6d_x1(i, ArcUnk802db4b0SourceArr::at(source).arr_0_x1(i));
@@ -61708,7 +61737,7 @@ pub unsafe fn particle_manager_derived_calc_802db4b0(this: usize) {
         }
     }
 
-    platform::in_frame(0x8029_2C90, || crate::render::gx_band::nw4r_ef_particle_manager_calc(this));
+    platform::call1(0x8029_2C90, this as u32);
 }
 
 // ---------------------------------------------------------------------------
@@ -67595,15 +67624,7 @@ pub unsafe fn layout_walk_children_call_slot20_802b4960(this: usize) {
 /// # Confidence
 /// high - the thunk and the inlined 0x802B62A0 walk are literal.
 pub unsafe fn layout_ring_find_by_key_802b4a20(this: usize, key: u32) -> u32 {
-    let sentinel = this + 0x08;
-    let mut node = ArcUnk802b4a20Sentinel::at(sentinel).unk_0() as usize;
-    while node != sentinel {
-        if ArcUnk802b4a20Node::at(node).unk_8() == key {
-            return node as u32;
-        }
-        node = ArcUnk802b4a20Node::at(node).unk_0() as usize;
-    }
-    0
+    platform::call2(0x802B_62A0, (this as u32).wrapping_add(4), key)
 }
 
 /// Finds the `+0x04` ring node whose child's `+0x0C` word equals
@@ -67630,17 +67651,11 @@ pub unsafe fn layout_ring_find_by_key_802b4a20(this: usize, key: u32) -> u32 {
 /// # Confidence
 /// high - the thunk and the inlined 0x802B62E0 walk are literal.
 pub unsafe fn layout_ring_find_by_descriptor_key_802b4a30(this: usize, descriptor: usize) -> u32 {
-    let target = ArcUnk802b4a20Descriptor::at(descriptor).unk_4();
-    let sentinel = this + 0x08;
-    let mut node = ArcUnk802b4a20Sentinel::at(sentinel).unk_0() as usize;
-    while node != sentinel {
-        let child = ArcUnk802b4a20Node::at(node).unk_8() as usize;
-        if ArcUnk802b4a20Child::at(child).unk_c() == target {
-            return node as u32;
-        }
-        node = ArcUnk802b4a20Node::at(node).unk_0() as usize;
-    }
-    0
+    platform::call2(
+        0x802B_62E0,
+        (this as u32).wrapping_add(4),
+        descriptor as u32,
+    )
 }
 
 /// Looks up a `+0x04` ring node by key, then writes the enable byte at `+0x0E`.

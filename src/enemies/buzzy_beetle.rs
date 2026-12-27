@@ -235,7 +235,7 @@ pub unsafe fn da_en_met_execute_state_walk(this: usize) {
     if (crate::game::layouts::DActor::at(this as usize)
         .bc()
         .unk_88()
-        & (0x15u32 << side))
+        & 0x15u32.checked_shl(side & 63).unwrap_or(0))
         != 0
         || crate::platform::call1(crate::platform::rel(0x80AC_5220usize), this as u32) != 0
     {

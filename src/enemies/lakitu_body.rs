@@ -78,14 +78,22 @@ pub unsafe fn da_en_jugem_body_execute_state_move(actor: usize) {
     call1(rel(0x80A9_50C0), actor as u32);
 
     if jugem.alt_form() == 1 {
-        let owner = call1(F_BASE_GET_CONNECT_PARENT, actor as u32) as usize;
-        let state = call1(
+        #[cfg(feature = "guest-memory")]
+        let (owner, r4) = {
+            let ret = crate::platform::call_registers(F_BASE_GET_CONNECT_PARENT, &[actor as u32], &[])
+                .expect("parent lookup failed");
+            (ret.r3 as usize, ret.r4)
+        };
+        #[cfg(not(feature = "guest-memory"))]
+        let (owner, r4) = (call1(F_BASE_GET_CONNECT_PARENT, actor as u32) as usize, 0);
+        let state = call2(
             vmethod(
                 DActorMultiState::at(owner).state_mgr_addr() as usize,
                 0,
                 0x28,
             ),
             DActorMultiState::at(owner).state_mgr_addr(),
+            r4,
         ) as usize;
         let matched = call2(
             vmethod(state, 0, 0x14),

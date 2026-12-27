@@ -11109,9 +11109,7 @@ pub unsafe fn sprintf(
 /// - Evidence: `work/ghidra/main-gb/export/802e14f4_FUN_802e14f4.c`
 pub const FN_802E14F4: usize = 0x802E_14F4;
 
-/// Clears the two "exception taken" flags the interrupt handlers test.
-///
-/// In plain English: "reset `0x804270C8` and `0x804270C9` to zero."
+/// Clears the exception flags and performs any transfer triggered by restoring DMAL.
 ///
 /// # Original
 /// - Ghidra: `FUN_802ea6bc` at `0x802ea6bc` (356 bytes)
@@ -11124,23 +11122,42 @@ pub const FN_802E14F4: usize = 0x802E_14F4;
 /// Nothing.
 ///
 /// # Side effects
-/// Writes [`G_804270C8`] and [`G_804270C9`].
+/// Clears both flags and copies the requested cache lines when DMAL.T is set.
 ///
 /// # Safety
-/// None.
+/// The saved DMA registers must describe valid guest RAM or locked cache ranges.
 ///
 /// # Confidence
-/// high - the listing is `0x802EA6BC..0x802EA81C`: the two `lbz`/`stb` pairs at
-/// `0x802EA6CC..0x802EA6DC` are the only memory writes, followed by a restore of
-/// privileged state (conditional `mtspr tb/tbu` at `0x802EA6F0/F4`, then `lmw`
-/// from the save area at `0x80427240` into HID0/1, IABR, DABR, 916-919, HID2,
-/// 922/923, 1013/953-955/SPRG4-6/MMCR2/1019/1017, `mtsr` 0-15, 1008/1009,
-/// SRR1, PVR, 528-543, SDR1/DAR/DSISR/SPRG0-3, 1010 and EAR). None of that is
-/// guest memory and the port models no SPRs, so the two stores are the whole
-/// expressible body.
+/// The lmw at 0x802EA6F8 loads DMAU and DMAL into r30 and r31. The mtspr
+/// at 0x802EA724 initiates the transfer. Other privileged register changes
+/// still require access to the guest CPU.
 pub unsafe fn trkrestore_extended1_block() {
     platform::write_u8(G_804270C8, 0);
     platform::write_u8(G_804270C9, 0);
+
+    let upper = platform::read_u32(TRK_GPR_CONTEXT + 0x324);
+    let lower = platform::read_u32(TRK_GPR_CONTEXT + 0x328);
+    if lower & 2 == 0 {
+        return;
+    }
+    let lines = ((upper & 31) << 2) | ((lower >> 2) & 3);
+    let words = if lines == 0 { 128 } else { lines as usize } * 8;
+    let main = (upper & !31) as usize;
+    let cache = (lower & !31) as usize;
+    let (src, dst) = if lower & 0x10 != 0 {
+        (main, cache)
+    } else {
+        (cache, main)
+    };
+
+    // Snapshot first, as in guest_cpu's locked_cache_dma, including mirrored RAM.
+    let mut transfer = [0u32; 128 * 8];
+    for (i, word) in transfer[..words].iter_mut().enumerate() {
+        *word = platform::read_u32(src + 4 * i);
+    }
+    for (i, &word) in transfer[..words].iter().enumerate() {
+        platform::write_u32(dst + 4 * i, word);
+    }
 }
 
 /// Reads or writes a GPR-style eight-byte group for each index in a range.
@@ -14525,13 +14542,6 @@ pub unsafe fn kernel_rem_pio2(
     prec: i32,
     ipio2: usize,
 ) -> i32 {
-    /// `(double)(int32_t)w` through the MSL magic-word sequence, i.e.
-    /// `f64::from_bits(0x43300000_00000000 | (w ^ 0x80000000)) - (2^52 + 2^31)`.
-    #[inline]
-    fn word_to_f64(w: u32, two52p31: f64) -> f64 {
-        f64::from_bits(0x4330_0000_0000_0000 | ((w ^ 0x8000_0000) as u64)) - two52p31
-    }
-
     // fctiwz produces the integer indefinite for NaN. Rust casts NaN to zero.
     #[inline]
     fn fctiwz(value: f64) -> u32 {
@@ -14575,6 +14585,16 @@ pub unsafe fn kernel_rem_pio2(
     let sp = locals.as_mut_ptr() as u32;
     platform::write_u32(sp as usize, sp.wrapping_add(0x370));
     platform::write_u32(sp as usize + 8, prec as u32);
+    // The extension loop can reach f[20..22], which alias the two
+    // integer conversion slots. The high words are initialized just once.
+    let slot_a = sp as usize + 0x240;
+    let slot_b = sp as usize + 0x248;
+    platform::write_u32(slot_a, 0x4330_0000);
+    platform::write_u32(slot_b, 0x4330_0000);
+    let word_to_f64 = |w: u32, slot: usize| {
+        platform::write_u32(slot + 4, w ^ 0x8000_0000);
+        read_f64(slot) - two52p31
+    };
     let frame = sp.wrapping_add(0x10);
     let iq_addr = |i: i32| frame.wrapping_add((i as u32) << 2) as usize;
     let q_addr = |i: i32| frame.wrapping_add(0x50).wrapping_add((i as u32) << 3) as usize;
@@ -14593,10 +14613,7 @@ pub unsafe fn kernel_rem_pio2(
             if j < 0 {
                 zero
             } else {
-                word_to_f64(
-                    RecWordToF64Ipio2::at(ipio2).unk_0_by_4(j as usize),
-                    two52p31,
-                )
+                word_to_f64(RecWordToF64Ipio2::at(ipio2).unk_0_by_4(j as usize), slot_a)
             },
         );
         i += 1;
@@ -14629,7 +14646,14 @@ pub unsafe fn kernel_rem_pio2(
         let mut i = 0;
         let mut j = jz;
         while j > 0 {
-            let fw = word_to_f64(fctiwz(twon24 * z), two52p31);
+            // The unrolled loop alternates slots. Its scalar tail uses slot B.
+            let unrolled = (jz - 1) & !7;
+            let slot = if i < unrolled && i & 1 != 0 {
+                slot_a
+            } else {
+                slot_b
+            };
+            let fw = word_to_f64(fctiwz(twon24 * z), slot);
             platform::write_u32(iq_addr(i), fctiwz(z - two24 * fw));
             z = read_f64(q_addr(j - 1)) + fw;
             i += 1;
@@ -14641,7 +14665,7 @@ pub unsafe fn kernel_rem_pio2(
         let mut fw = floor_value(eighth * z);
         z -= eight * fw;
         n = fctiwz(z);
-        z -= word_to_f64(n, two52p31);
+        z -= word_to_f64(n, slot_a);
         ih = 0;
 
         // observed: the three ways to recover the high bits that `(int)z` lost.
@@ -14711,7 +14735,7 @@ pub unsafe fn kernel_rem_pio2(
                         f_addr(jx + i),
                         word_to_f64(
                             RecWordToF64Ipio2::at(ipio2).unk_0_by_4((jv + i) as usize),
-                            two52p31,
+                            slot_b,
                         ),
                     );
                     let mut fw = zero;
@@ -14742,7 +14766,7 @@ pub unsafe fn kernel_rem_pio2(
         z = scale(z, -q0);
         if z >= two24 {
             let fw = fctiwz(twon24 * z);
-            platform::write_u32(iq_addr(jz), fctiwz(z - two24 * word_to_f64(fw, two52p31)));
+            platform::write_u32(iq_addr(jz), fctiwz(z - two24 * word_to_f64(fw, slot_a)));
             jz += 1;
             q0 += 24;
             platform::write_u32(iq_addr(jz), fw);
@@ -14755,9 +14779,14 @@ pub unsafe fn kernel_rem_pio2(
     let mut fw = scale(one, q0);
     let mut i = jz;
     while i >= 0 {
+        let slot = if i > (jz & 7) && (jz - i) & 1 != 0 {
+            slot_a
+        } else {
+            slot_b
+        };
         write_f64(
             q_addr(i),
-            fw * word_to_f64(platform::read_u32(iq_addr(i)), two52p31),
+            fw * word_to_f64(platform::read_u32(iq_addr(i)), slot),
         );
         fw *= twon24;
         i -= 1;
@@ -15154,13 +15183,7 @@ pub unsafe fn trkswap_and_go_with_context(
     dar: u32,
     dsisr: u32,
 ) -> u32 {
-    // lis/ori replace r3 with the context address before stmw r0,0(r3).
-    for (index, &word) in gprs.iter().enumerate() {
-        platform::write_u32(
-            G_80427198 + index * 4,
-            if index == 3 { G_80427198 as u32 } else { word },
-        );
-    }
+    trk_save_gprs(gprs);
     platform::write_u32(G_80427198 + 0x8c, msr);
     platform::write_u32(G_80427198 + 0x80, lr);
     platform::write_u32(G_80427198 + 0x84, ctr);
@@ -15168,6 +15191,26 @@ pub unsafe fn trkswap_and_go_with_context(
     platform::write_u32(G_80427198 + 0x94, dsisr);
     platform::write_u32(G_80427198 + 0x90, dar);
     trkswap_and_go_dispatch(msr)
+}
+
+/// Save the register bank available to a native hook. The other context
+/// fields require the special registers accepted by trkswap_and_go_with_context.
+///
+/// # Safety
+/// Same TRK handler and writable context requirements as trkswap_and_go.
+pub unsafe fn trkswap_and_go_with_gprs(gprs: &[u32; 32]) -> u32 {
+    trk_save_gprs(gprs);
+    trkswap_and_go()
+}
+
+unsafe fn trk_save_gprs(gprs: &[u32; 32]) {
+    // lis/ori replace r3 with the context address before stmw r0,0(r3).
+    for (index, &word) in gprs.iter().enumerate() {
+        platform::write_u32(
+            G_80427198 + index * 4,
+            if index == 3 { G_80427198 as u32 } else { word },
+        );
+    }
 }
 
 unsafe fn trkswap_and_go_dispatch(msr: u32) -> u32 {

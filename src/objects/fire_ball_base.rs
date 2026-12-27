@@ -401,9 +401,9 @@ pub unsafe fn light_proc(this: usize) {
 /// role and the two manager globals are inferred, and the two dead stack words
 /// (`0x8042B740` and the `value` conversion) are omitted with that noted.
 pub unsafe fn begin_yogan_splash(value: f64, this: usize) {
-
-    let mut position = crate::platform::GuestLocal::new( [0u32; 2]);
+    let position = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 2]);
     let position_addr = position.as_mut_ptr() as usize;
+    let owner = platform::read_u32(W97_EFFECT_OWNER_80429D60);
     platform::call2(
         W97_POSITION_COPY_8006A4B0,
         position_addr as u32,
@@ -411,7 +411,7 @@ pub unsafe fn begin_yogan_splash(value: f64, this: usize) {
     );
     platform::call4(
         W97_DESCRIPTOR_BIND_80198C30,
-        platform::read_u32(W97_EFFECT_OWNER_80429D60),
+        owner,
         0x284,
         position_addr as u32,
         0,
@@ -420,15 +420,20 @@ pub unsafe fn begin_yogan_splash(value: f64, this: usize) {
     // observed 0x80041144..0x80041184: two stacked structures - six words of
     // `0.6` at `r1 + 0x10` and `{x, (f32)value, 5500.0}` at `r1 + 0x28`.
     // `0x800929F0` takes the three-word one in `r4` and the six-word one in `r7`.
-    let mut record = crate::platform::GuestLocal::new( [0u32; 9]);
-    let record_addr = record.as_mut_ptr() as usize;
+    let mut record = crate::platform::GuestLocal::at_frame(0x10, [0u32; 9]);
     let shared = platform::read_u32(W97_EFFECT_SHARED_8042B748);
     for slot in 0..6 {
         record[slot] = shared;
     }
     record[6] = crate::game::layouts::DBaseActor::at(this as usize).pos().x().to_bits();
-    record[7] = (value as f32).to_bits();
+    // stfs f31 stores the incoming register without an arithmetic rounding step.
+    #[cfg(feature = "guest-memory")]
+    let bits = guest_cpu::fp::double_to_single(value.to_bits());
+    #[cfg(not(feature = "guest-memory"))]
+    let bits = (value as f32).to_bits();
+    record[7] = bits;
     record[8] = platform::read_u32(0x8042_B740);
+    let record_addr = record.as_mut_ptr() as usize;
     platform::call5(
         W97_EFFECT_POST_800929F0,
         platform::read_u32(W97_EFFECT_MANAGER_80429EE8),
@@ -438,10 +443,10 @@ pub unsafe fn begin_yogan_splash(value: f64, this: usize) {
         record_addr as u32,
     );
 
-    w97_call_f64_f64_u32_u32(
-        W97_EFFECT_SOUND_80078410,
-        crate::game::layouts::DBaseActor::at(this as usize).pos().x() as f64,
-        crate::game::layouts::DBaseActor::at(this as usize).pos().y() as f64,
+    let sound = platform::guest_fn!(W97_EFFECT_SOUND_80078410, fn(f32, f32, u32, u32));
+    sound(
+        crate::game::layouts::DBaseActor::at(this as usize).pos().x(),
+        crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
         platform::read_u32(W97_EFFECT_POS_80429DD0),
         0x12,
     );

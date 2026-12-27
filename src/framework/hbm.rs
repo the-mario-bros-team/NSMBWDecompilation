@@ -250,27 +250,27 @@ pub unsafe fn d_hbm_manage_load(object: usize) -> u32 {
 pub unsafe fn d_hbm_manage_calculate(object: usize) {
     let hbm = DHbmManage::at(object);
     if hbm.state() == 3 {
-        crate::platform::in_frame(0x8010_9C80, || d_hbm_manage_menu_init(object));
+        platform::call1(0x8010_9C80, object as u32);
     }
     if hbm.state() == 1 {
-        crate::platform::in_frame(0x8010_A0F0, || d_hbm_manage_forbid_calc(object));
-        if crate::platform::in_frame(0x8010_9C00, || d_hbm_manage_check_begin()) != 0 {
+        platform::call1(0x8010_A0F0, object as u32);
+        if platform::call1(0x8010_9C00, object as u32) != 0 {
             let flags = hbm.forbid_flags();
             if flags == 0 {
-                d_hbm_manage_icon_clear(object);
+                platform::call1(0x8010_A010, object as u32);
                 hbm.set_state(3);
             } else if flags & 0xD == 0 {
-                crate::platform::in_frame(0x8010_9E70, || d_hbm_manage_icon_init(object));
+                platform::call1(0x8010_9E70, object as u32);
             }
         }
     }
     if hbm.state() == 2
         && platform::call1(FUN_80107850, platform::read_u32(SDA_53E8_LOAD_STATE)) == 0
     {
-        crate::platform::in_frame(0x8010_9B20, || d_hbm_manage_set_cont_data(object as u32));
-        crate::platform::in_frame(0x8010_9D10, || d_hbm_manage_menu_calc(object));
+        platform::call1(0x8010_9B20, object as u32);
+        platform::call1(0x8010_9D10, object as u32);
     }
-    crate::platform::in_frame(0x8010_9EC0, || d_hbm_manage_icon_calc(object));
+    platform::call1(0x8010_9EC0, object as u32);
 }
 
 /// Submits one layout command block while the machine waits in state `2`.
@@ -618,7 +618,7 @@ pub unsafe fn d_hbm_manage_check_begin() -> u32 {
 pub unsafe fn d_hbm_manage_menu_init(object: usize) {
     let hbm = DHbmManage::at(object);
     platform::call0(FUN_80174F30);
-    crate::platform::in_frame(0x8010_A030, || d_hbm_manage_stop_motor());
+    platform::call0(0x8010_A030);
     let callback = hbm.open_callback();
     if callback != 0 {
         platform::call0(callback as usize);
@@ -626,7 +626,7 @@ pub unsafe fn d_hbm_manage_menu_init(object: usize) {
     for index in 0..4u32 {
         platform::call1(FUN_801EE170, index);
     }
-    d_hbm_manage_icon_clear(object);
+    platform::call1(0x8010_A010, object as u32);
     platform::call0(FUN_80109260);
     hbm.set_saved_audio_state(call0_u32(FUN_8016F660));
     platform::call1(FUN_8016F640, 0);
@@ -1029,10 +1029,10 @@ pub unsafe fn d_hbm_manage_draw_icon(this: usize) {
         // low byte, i.e. white with the truncated alpha.
         let colour = 0xFFFF_FF00 | alpha as u32;
 
-        let mut descriptor = crate::platform::GuestLocal::new( [0u32; 3]);
+        let mut descriptor = crate::platform::GuestLocal::at_frame(8, [0u32; 3]);
         descriptor[2] = colour;
 
-        let mut record = crate::platform::GuestLocal::new( [0u8; 0x38]);
+        let mut record = crate::platform::GuestLocal::at_frame_unwritten(0x50, [0u8; 0x38]);
         let rec = record.as_mut_ptr() as usize;
         let rec_view = RecDHbmManageDrawIcon::at(rec);
         platform::call1(W103_FUN_802D0CC0, rec as u32);
@@ -1064,7 +1064,7 @@ pub unsafe fn d_hbm_manage_draw_icon(this: usize) {
         );
 
         let base = read_f32(W111_R2_5DD0);
-        let mut rect = crate::platform::GuestLocal::new( [0u8; 0x30]);
+        let mut rect = crate::platform::GuestLocal::at_frame_unwritten(0x20, [0u8; 0x30]);
         w103_call_f64x4_u32_u32(
             W111_FUN_802D1850,
             f64::from(rect_x - base),

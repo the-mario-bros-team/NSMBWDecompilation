@@ -1693,9 +1693,7 @@ pub unsafe fn capture_face_pos_mode2_8009b6f0(this: usize, mode: u32) {
             f32::from_bits(matrix[2]),
         );
     }
-    platform::in_frame(0x8009_8900u32, || {
-        crate::game::stage::d_en_boss_post_execute(this, mode)
-    });
+    platform::call2(0x8009_8900, this as u32, mode);
 }
 
 /// `dEnBoss_c` slot 9 (`0x80312774`): runs the `+0x14` virtual on two members.

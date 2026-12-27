@@ -763,11 +763,11 @@ pub unsafe fn d_ice_mng_manage_proc(this: usize) -> u32 {
             write_u32(this + 4, read_i32(this + 4).wrapping_sub(1) as u32);
         }
         if read_i32(this + 4) < 1 {
-            platform::in_frame(0x800B_8C30u32, || d_ice_mng_begin_melt_normal(this));
+            platform::call1(0x800B_8C30, this as u32);
             write_u32(this + 0x14, 2);
             result = 1;
-        } else if d_ice_mng_check_melt_shake(this) != 0 {
-            platform::in_frame(0x800B_8AB0u32, || d_ice_mng_set_melt_shake(this));
+        } else if platform::call1(0x800B_89B0, this as u32) != 0 {
+            platform::call1(0x800B_8AB0, this as u32);
         }
     } else if read_i32(this + 0x14) == 2 {
         write_u32(this + 0x14, 3);

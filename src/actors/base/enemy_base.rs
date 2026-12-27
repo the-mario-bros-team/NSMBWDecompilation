@@ -2553,8 +2553,8 @@ pub unsafe fn d_en_hit_callback_shell(this: usize, target: usize, source: usize)
         let bump = if DEn::at(this).unk_510() == 2 { 1 } else { 0 };
         let counter = DActor::at(other).unk_134();
         platform::call3(W223C_UPDATE_SPIN_COUNTER, other as u32, counter, bump);
-        let mut next = counter.wrapping_add(1);
-        if next > 8 {
+        let mut next = DActor::at(other).unk_134().wrapping_add(1);
+        if next as i32 >= 8 {
             next = 8;
         }
         DActor::at(other).set_unk_134(next);
@@ -2954,8 +2954,8 @@ pub unsafe fn d_en_hit_callback_yoshi_fire(this: usize, other: usize, event: usi
         DActor::at(actor).unk_134(),
         mode,
     );
-    let mut counter = DActor::at(actor).unk_134() + 1;
-    if counter > 7 {
+    let mut counter = DActor::at(actor).unk_134().wrapping_add(1);
+    if counter as i32 >= 8 {
         counter = 8;
     }
     DActor::at(actor).set_unk_134(counter);

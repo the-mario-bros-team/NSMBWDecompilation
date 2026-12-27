@@ -24,6 +24,7 @@ impl Wind {
 pub enum Hazard {
     Lava,
     Poison,
+    Tile,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]

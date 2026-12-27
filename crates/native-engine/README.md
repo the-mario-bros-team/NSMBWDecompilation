@@ -59,6 +59,14 @@ Use `register_course_features` or `CourseArchive::register_with_features` to sup
 
 Set `Input::interact` to mount the glider and collect nearby fruit or seeds. Hold jump in midair for a short burst of lift. A second interaction throws a carried seed, and every three fruits grant a power reward. An authored solo assist is available after eight course losses. `Command::StartAssist` starts the route and `Command::StopAssist` returns control. The compact replay inputs `b` and `i` map to bubble and interact.
 
+## Authored events and tile behaviors
+
+Use `NativeEngine::register_course_events` after registering a story course. Define location rectangles in native world coordinates with Y up. Repeated location IDs form one trigger region. Switches apply set, clear, or toggle operations to channels 0 through 63 in declaration order. An entry switch fires when the region changes from empty to occupied by walking players. An interact switch fires on a fresh press by a walking player in the region. Each switch can fire once per tick, even with several players present.
+
+Use `CourseArchive::register_with_tile_behaviors` to override the collision layer by source tile ID (tileset slot times 256 plus tile index). `TileCell::for_kind` provides solid ground, coins, breakable and question block contact, hazard, conduit, ice, and water. `TileCell::on_slope` adds a slope. Water and ice use the same swimming and traction paths as authored rectangular environments. Hazard tiles use the existing life-loss and checkpoint flow.
+
+A conduit route starts in a location with a pipe tile and ends at the center of one destination rectangle. A fresh interact press uses the route if its optional channel is set. Switches are evaluated before routes. Save-state snapshots keep the live channel mask and entry-switch occupancy, and starting a course initializes them again from the authored configuration.
+
 ## Party replay and nine-world progression
 
 `--course-arc PATH --ticks N` runs a caller-authored U8 course through the same archive adapter as `--course-archive`. Supply collision tilesets with `--tileset SLOT PATH` when the selected layer references them. Use `--goal X,Y,W,H` to test a finish region. Omitting it runs the simulation without a reachable exit.
@@ -107,7 +115,7 @@ For caller-authored courses, `--course-arc PATH --actor-rules RULES --ticks N` u
 
 Provide `--actor-profiles ALIASES` with either `--course-arc` or `--audit-course-actors` to separate a course's sprite type from its native profile ID. Each row contains two decimal numbers, sprite type followed by profile ID, and an optional name such as `7 1001 ridge-cache`. Use `ridge-cache reward-block` or `1001 reward-block` in the rules file. Names start with an ASCII letter and can contain letters, digits, hyphens, and underscores. Several sprite types can point to one profile, with one unique name per named profile. An explicit manifest uses only listed aliases for behavior, while unlisted sprites remain visible as static markers in their area. Omitting the manifest retains the authored archive's identity convention.
 
-The audit reports `profile_alias_instances`, `profile_alias_types`, and `archives_with_all_profile_aliases` for the records described by the manifest. Behavior coverage uses the resolved profiles and the supplied rules. Each frequency row reports its explicit `profile_alias` and whether the resulting profile has a rule. Complete-archive counts apply to parsed archives containing sprite records.
+The audit reports `profile_alias_instances`, `profile_alias_types`, and `archives_with_all_profile_aliases` for records with explicit IDs. It reports `profile_name_instances`, `profile_name_types`, and `archives_with_all_profile_names` for the subset with an authored name. Types are distinct source sprite IDs, including when several share a profile. Each frequency row reports its explicit `profile_alias`, its `profile_name` when present, and whether the supplied rules declare a behavior for the profile. A declared behavior count is independent of identity coverage and does not measure gameplay compatibility. Complete-archive counts apply to parsed archives containing sprite records.
 
 ### Lookup source notes
 

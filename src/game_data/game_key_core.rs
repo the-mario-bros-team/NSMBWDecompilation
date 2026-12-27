@@ -497,9 +497,7 @@ pub unsafe fn game_key_core_update_angle(this: usize) {
 /// high - checked against the listing.
 pub unsafe fn game_key_core_set_shake_y(this: usize) {
     let core = DGameKeyCore::at(this);
-    let demo =
-        read_u32((DEMO_INPUT_RECORDS as u32).wrapping_add(core.channel().wrapping_mul(4)) as usize)
-            as usize;
+    let demo = read_u32(DEMO_INPUT_RECORDS + core.channel() as usize * 4) as usize;
     if demo != 0 {
         core.set_shake(((read_u32(demo + DEMO_FLAGS) >> 29) & 1) as u8);
         return;
@@ -511,7 +509,7 @@ pub unsafe fn game_key_core_set_shake_y(this: usize) {
     }
     let dy = (core.accel().y() - core.prev_accel().y()).abs();
     let dz = (core.accel().z() - core.prev_accel().z()).abs();
-    if !(dy < read_f32(F_SHAKE_THRESHOLD)) {
+    if read_f32(F_SHAKE_THRESHOLD) <= dy {
         let count = core.shake_count().wrapping_add(1);
         core.set_shake_count(count);
         if (count as i8) < SHAKE_SAMPLES as i8 {

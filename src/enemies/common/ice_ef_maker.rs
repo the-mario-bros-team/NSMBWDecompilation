@@ -205,16 +205,16 @@ pub unsafe fn d_ice_ef_maker_execute(param_1: u32) {
 /// medium - the index arithmetic, the call and the bit set are literal; the
 /// virtual-slot role is inferred from the paired release loop.
 pub unsafe fn d_ice_ef_maker_create_effect(this: usize, index: i32) {
-    let mut block = crate::platform::GuestLocal::new( [0u8;
- 0x18]);
+    let block = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 3]);
     let base = block.as_mut_ptr() as usize;
     platform::call2(0x8006_CED0, base as u32, read_u32(this + 0x212 * 4));
     write_u32(base + 8, read_u32(W62_MARKER_SCRATCH_F));
-    let object = read_u32(this + (index as usize + 0x20A) * 4);
+    let offset = (index as u32).wrapping_mul(4).wrapping_add(0x828);
+    let object = read_u32((this as u32).wrapping_add(offset) as usize);
     let vtable = read_u32(object as usize) as usize;
     let method = crate::platform::guest_fn!(read_u32(vtable + 8) as usize, fn(u32, u32) -> u32);
     method(object, base as u32);
-    write_u32(this, read_u32(this) | (1u32 << index));
+    write_u32(this, read_u32(this) | 1u32.checked_shl(index as u32 & 63).unwrap_or(0));
 }
 
 // ---------------------------------------------------------------------------

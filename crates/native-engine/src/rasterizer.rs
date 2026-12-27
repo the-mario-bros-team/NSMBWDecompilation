@@ -43,6 +43,9 @@ pub enum TileVisual {
     Hazard,
     Scenery,
     Foreground,
+    Conduit,
+    Ice,
+    Water,
 }
 
 #[derive(Clone, Debug)]
@@ -247,6 +250,9 @@ impl Framebuffer {
             n if n == TileVisual::Hazard as u32 => ([154, 48, 68, 255], [227, 96, 89, 255]),
             n if n == TileVisual::Scenery as u32 => ([76, 128, 132, 255], [99, 159, 155, 255]),
             n if n == TileVisual::Foreground as u32 => ([34, 83, 69, 202], [54, 114, 86, 202]),
+            n if n == TileVisual::Conduit as u32 => ([109, 92, 126, 255], [151, 131, 168, 255]),
+            n if n == TileVisual::Ice as u32 => ([122, 186, 211, 255], [186, 235, 245, 255]),
+            n if n == TileVisual::Water as u32 => ([56, 147, 193, 174], [115, 200, 221, 190]),
             _ => ([60, 109, 83, 255], [96, 158, 114, 255]),
         };
         let rect = if tile.material == TileVisual::Coin as u32 {

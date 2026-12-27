@@ -3756,7 +3756,7 @@ const W284_NOTIFY_OWNER_55B0: usize = SDA_BASE - 0x55B0;
 /// (`bc 4,1` on `cr0.gt`) are literal.
 pub unsafe fn clear_owner_and_delete_800e74d0(this: usize, delete_flag: i32) -> usize {
     if this != 0 {
-        platform::in_frame(0x800E_7590, || d_ten_coin_mng_all_do_delete());
+        platform::call1(0x800E_7590, this as u32);
         platform::write_u32(W284_NOTIFY_OWNER_55B0, 0);
         if delete_flag > 0 {
             platform::call1(FN_802B9280, this as u32);

@@ -236,58 +236,45 @@ pub unsafe fn layout_dt(this: usize, free_base: i32) -> usize {
 /// `0x8010C780` is called by raw address because the export drops its
 /// receiver and record index.
 pub unsafe fn select_cursor_pos_set(this: usize, index: usize) {
-    let record = (this as u32).wrapping_add((index as u32).wrapping_mul(0x264)) as usize;
+    let record = this + index * 0x264;
     let cursor_row = SelectCursorRow::at(record);
     let child = cursor_row.unk_2dc() as usize;
     LytPane::at(child as usize).set_flags_bb((LytPane::at(child as usize).flags_bb() & 0xFE) | 1);
     let half = platform::read_f32(W97_R2_5D74_HALF);
-    let scaled_x = platform::fmuls(cursor_row.unk_36c() as f64, half as f64);
-    let scaled_y = platform::fmuls(cursor_row.unk_370() as f64, half as f64);
+    let scaled_x = cursor_row.unk_36c() * half;
+    let scaled_y = cursor_row.unk_370() * half;
     let span_x = cursor_row.unk_37c();
     let span_y = cursor_row.unk_380();
-    let dx = platform::fmuls(scaled_x as f64, span_x as f64);
-    let dy = platform::fmuls(scaled_y as f64, span_y as f64);
-    let mut x = platform::fadds(cursor_row.unk_384() as f64, cursor_row.unk_390() as f64);
+    let mut x = cursor_row.unk_384() + cursor_row.unk_390();
     match cursor_row.unk_39c() {
-        0 => x = platform::fadds(x as f64, dx as f64),
-        2 => x = platform::fsubs(x as f64, dx as f64),
+        0 => x += scaled_x * span_x,
+        2 => x -= scaled_x * span_x,
         _ => {}
     }
-    let mut y = platform::fadds(cursor_row.unk_388() as f64, cursor_row.unk_394() as f64);
+    let mut y = cursor_row.unk_388() + cursor_row.unk_394();
     match cursor_row.unk_39d() {
-        0 => y = platform::fsubs(y as f64, dy as f64),
-        2 => y = platform::fadds(y as f64, dy as f64),
+        0 => y -= scaled_y * span_y,
+        2 => y += scaled_y * span_y,
         _ => {}
     }
     let zero = platform::read_u32(W97_R2_5D78_ZERO);
-    let child = cursor_row.unk_2dc() as usize;
     LytPane::at(child as usize).translate().set_x(x);
     LytPane::at(child as usize).translate().set_y(y);
-    LytPane::at(child as usize)
-        .translate()
-        .set_z(f32::from_bits(zero));
+    LytPane::at(child as usize).translate().set_z(f32::from_bits(zero));
     let out_x = cursor_row.unk_374();
     let out_y = cursor_row.unk_378();
     for corner in 0..4usize {
-        let qx = if corner & 1 == 0 {
-            platform::fsubs(-dx as f64, out_x as f64)
-        } else {
-            platform::fadds(dx as f64, out_x as f64)
-        };
-        let qy = if corner < 2 {
-            platform::fadds(dy as f64, out_y as f64)
-        } else {
-            platform::fsubs(-dy as f64, out_y as f64)
-        };
+        let dx = scaled_x * span_x;
+        let dy = scaled_y * span_y;
         let quad = SelectCursorRow4::at(record + corner * 4).unk_2f4() as usize;
         let quad_view = SelectCursorQuad::at(quad);
-        quad_view.set_unk_2c(qx);
-        quad_view.set_unk_30(qy);
+        quad_view.set_unk_2c(if corner & 1 == 0 { -dx - out_x } else { dx + out_x });
+        quad_view.set_unk_30(if corner < 2 { dy + out_y } else { -dy - out_y });
         quad_view.set_unk_34(zero);
     }
     if cursor_row.unk_3a4() != 0 {
         let timer = cursor_row.unk_3a0().wrapping_sub(0x1A);
-        cursor_row.set_unk_3a0(timer);
+        cursor_row.set_unk_3a0(timer as u32);
         let first_child = cursor_row.unk_2f0() as usize;
         let first_child_fields = UirSelectCursorFirstChild::at(first_child);
         first_child_fields.set_unk_b8(timer as u8);

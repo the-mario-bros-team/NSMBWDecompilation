@@ -7636,9 +7636,9 @@ pub unsafe fn set_text_cursor_from_record_line_height_8018b9d0(_unused: u32, rec
     let context = UtPrintContext::at(record);
     let object = UtPrintContext::at(record).unk_0() as usize;
     let current = context.unk_8();
-    let height = platform::in_frame(0x8018_E660, || text_writer_base_get_line_height_8018e660(object));
-    let extra = char_writer_get_cursor_y(object);
-    char_writer_set_cursor(current as f64, ((extra + height) as f32) as f64, object);
+    let height = platform::guest_fn!(0x8018_E660usize, fn(usize) -> f32)(object);
+    let extra = platform::guest_fn!(0x8018_9E60usize, fn(usize) -> f32)(object);
+    platform::guest_fn!(0x8018_9E00usize, fn(usize, f32, f32))(object, current, extra + height);
 }
 
 /// Advances a text-layout record by whole animation steps.
@@ -9826,25 +9826,73 @@ pub unsafe fn text_writer_base_printf_8018f640_with_registers(
     } else {
         stack_buffer.as_mut_ptr() as usize
     };
-    let length = platform::call4(
+    let stack_size = if global_buffer == 0 { size } else { 0 };
+    let length: u32 = text_buffer_call(
         FN_802E4390_VSNWPRINTF,
+        [p32(buffer), size, p32(format), args.as_ptr() as u32],
         p32(buffer),
-        size,
-        p32(format),
-        args.as_ptr() as u32,
+        stack_size,
     );
 
     let copy = platform::GuestLocal::at_frame_unwritten(0x78, [0u8; 0x60]);
     let copy_ptr = copy.as_mut_ptr() as usize;
     copy_text_state(copy_ptr, writer);
-    let width = platform::guest_fn!(0x8019_0420usize, fn(usize, usize, u32) -> f32)(
-        copy_ptr, buffer, length,
+    let width = text_buffer_call(
+        0x8019_0420,
+        [p32(copy_ptr), p32(buffer), length, 0],
+        p32(buffer),
+        stack_size,
     );
     let y = platform::guest_fn!(0x8018_9E60usize, fn(usize) -> f64)(copy_ptr);
     let x = platform::guest_fn!(0x8018_9E50usize, fn(usize) -> f64)(copy_ptr);
     platform::guest_fn!(0x8018_9E00usize, fn(usize, f64, f64))(writer, x, y);
     platform::call2(0x8018_8D90, p32(copy_ptr), 0);
     width
+}
+
+/// Call the formatter or its immediate consumer below the buffer allocated by
+/// stwux. The fixed frame still holds the register save area and the writer.
+///
+/// # Safety
+/// The arguments must match the target's ABI and the buffer must be live.
+pub(crate) unsafe fn text_buffer_call<R: platform::GuestRet>(
+    addr: usize,
+    args: [u32; 4],
+    buffer: u32,
+    stack_size: u32,
+) -> R {
+    #[cfg(feature = "guest-memory")]
+    {
+        use guest_cpu::GuestWord::{Immediate, ScratchOffset};
+
+        // The guest call API aligns to 16 bytes and accepts up to 1 KiB.
+        let size = stack_size.wrapping_add(7) & !7;
+        if size != 0 && size <= 0x400 && size & 15 == 0 {
+            let mut stack = [0u8; 0x400];
+            let stack = &mut stack[..size as usize];
+            for (i, byte) in stack.iter_mut().enumerate() {
+                *byte = platform::read_u8(buffer as usize + i);
+            }
+            let mut words = args.map(Immediate);
+            // The live runtime restores the outgoing stack after a call.
+            // Capture formatter output in its copy-back area before that restore.
+            let mut output = [0u8; 0x400];
+            let output = if args[0] == buffer {
+                words[0] = ScratchOffset(0);
+                output[..stack.len()].copy_from_slice(stack);
+                &mut output[..stack.len()]
+            } else {
+                &mut output[..0]
+            };
+            let result = platform::call_frame_with_scratch(addr, &words, &[], stack, output)
+                .expect("text buffer call failed");
+            for (i, &byte) in output.iter().enumerate() {
+                platform::write_u8(buffer as usize + i, byte);
+            }
+            return R::from_registers(result.r3, result.r4, result.f1);
+        }
+    }
+    platform::guest_fn!(addr, fn(u32, u32, u32, u32) -> R)(args[0], args[1], args[2], args[3])
 }
 
 /// Accumulates the union of the per-character rectangles of one wide line.
@@ -16482,7 +16530,7 @@ pub unsafe fn notify_pane_subtree_80184050(pane: usize, flags: u32) {
 /// high - the loop and condition are literal.
 pub unsafe fn nw4hbm_lyt_window_animate_self(window: usize, flags: u32) {
     let hbm_lyt_window = HbmLytWindow::at(window);
-    platform::in_frame(0x8018_40E0, || pane_animate_self(window, flags));
+    platform::call2(0x8018_40E0, window as u32, flags);
     if (hbm_lyt_window.unk_cf() & 1) != 0 || (flags & 1) == 0 {
         let array = hbm_lyt_window.unk_fc() as usize;
         let count = hbm_lyt_window.unk_100() as usize;
@@ -17261,6 +17309,16 @@ unsafe fn a271_window_cell(
     );
     let b = *size;
     let vector = [uv[0], uv[1], 0.0, 0.0];
+    // The DOL converts the signed UV span through r1+0x140. The
+    // template's indexed scale load can reach that same word.
+    if template == 0 {
+        let lane = platform::read_u8(record + 9) as usize;
+        let span = i32::from(platform::read_u8(record + lane + 4))
+            - i32::from(platform::read_u8(record + lane));
+        let conversion =
+            platform::GuestLocal::at_frame(0x140, [0x4330_0000u32, (span as u32) ^ 0x8000_0000]);
+        let _ = conversion.as_ptr();
+    }
     let rows = match template {
         0 => window_rows_a(0x118, 0x40 - cell * 8, record, vector, b),
         1 => window_rows_b(0x118, 0x40 - cell * 8, record, vector, b),
@@ -17884,7 +17942,7 @@ pub unsafe fn nw4hbm_lyt_text_box_dt(text_box: usize, delete_flag: i32) -> usize
         4,
         2,
     );
-    platform::in_frame(0x8018_37D0, || pane_dt(text_box, 0));
+    platform::call2(0x8018_37D0, text_box as u32, 0);
 
     if delete_flag > 0 {
         platform::call1(FN_802B9280, p32(text_box));
@@ -19027,7 +19085,7 @@ pub unsafe fn destroy_material_anim_object_80181910(object: usize, release: i32)
         4,
         4,
     );
-    platform::in_frame(0x8018_A4B0, || link_list_impl_dt(object + 0x18, 0));
+    platform::call2(0x8018_A4B0, (object + 0x18) as u32, 0);
     if release > 0 {
         platform::call1(FN_802B9280, p32(object));
     }
@@ -19456,9 +19514,9 @@ pub unsafe fn bind_material_gx_state_801825a0(object: usize, flag: usize, contex
             index += 1;
         }
         let _ = platform::call1(FN_801C88F0, final_stage);
-        return u32::from(bound != 0 && predicate != 0);
     }
 
+    // Both stage paths continue through indirect, alpha and blend setup.
     if indirect != 0 {
         let sin_scale = F32_802F5E64;
         let record = base

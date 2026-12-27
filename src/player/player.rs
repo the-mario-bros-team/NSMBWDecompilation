@@ -8629,11 +8629,17 @@ pub unsafe fn d_ac_py_set_swim_action(object: usize) -> u32 {
 /// # Confidence
 /// high - both receivers and slots are literal.
 pub unsafe fn d_ac_py_reset_paddle_swim_effect(object: usize, r4: u32) {
-    vcall1(
-        object + crate::game::layouts::DAcPy::OFFSET_UNK_2074,
-        0x10,
-        r4,
-    );
+    let first = object + crate::game::layouts::DAcPy::OFFSET_UNK_2074;
+    #[cfg(feature = "guest-memory")]
+    let r4 = {
+        let table = platform::read_u32(first) as usize;
+        let method = platform::read_u32(table + 0x10) as usize;
+        platform::call_registers(method, &[first as u32, r4], &[])
+            .expect("first swim effect reset failed")
+            .r4
+    };
+    #[cfg(not(feature = "guest-memory"))]
+    vcall1(first, 0x10, r4);
     vcall1(
         object + crate::game::layouts::DAcPy::OFFSET_UNK_219C,
         0x10,
@@ -18810,16 +18816,10 @@ pub unsafe fn d_ac_py_set_water_in_effect(object: usize) {
 /// the export prints them and the `0x803089B0` record is inferred from the
 /// four-word stack frame.
 pub unsafe fn d_ac_py_set_water_surface_jump(object: usize) -> u32 {
-    let mut handled = platform::call1(
-        W102_FUN_8005E6F0,
-        (object + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32,
-    ) as i32;
+    let mut handled = platform::call1(W102_FUN_8005E6F0, (object + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) as i32;
     if handled != 0 {
         if (crate::game::layouts::DaPlBase::at(object as usize).unk_14a4() as i32) == 2 {
-            handled = platform::call1(
-                W98_FUN_8005E4F0,
-                (object + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32,
-            ) as i32;
+            handled = platform::call1(W98_FUN_8005E4F0, (object + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) as i32;
             if handled != 0 {
                 crate::game::layouts::DAcPy::at(object as usize).set_unk_2060(0x14);
             }
@@ -18833,12 +18833,11 @@ pub unsafe fn d_ac_py_set_water_surface_jump(object: usize) -> u32 {
     }
     if flags & 0x8000 == 0 {
         let veto = vcall60_0(object, 0x3C8);
-        if veto == 0 || (crate::game::layouts::DaPlBase::at(object as usize).powerup() as i32) != 3
-        {
+        if veto == 0 || (crate::game::layouts::DaPlBase::at(object as usize).powerup() as i32) != 3 {
             if (crate::game::layouts::DaPlBase::at(object as usize).unk_14a4() as i32) == 3
                 && crate::game::layouts::DAcPy::at(object as usize).unk_2061() == 0
             {
-                platform::call2(0x8013_BB90, object as u32, 0);
+                crate::platform::call2(0x8013_BB90, object as u32, 0);
             }
             vcall60_2(object, 0x294, W102_DAT_80375CAC as u32, 0);
             return 1;
@@ -18848,30 +18847,20 @@ pub unsafe fn d_ac_py_set_water_surface_jump(object: usize) -> u32 {
         if (crate::game::layouts::DaPlBase::at(object as usize).unk_14a4() as i32) == 3
             && crate::game::layouts::DAcPy::at(object as usize).unk_2061() == 0
         {
-            platform::call2(0x8013_BB90, object as u32, 0);
+            crate::platform::call2(0x8013_BB90, object as u32, 0);
         }
         let mut speed = read_f32(W102_R2_58C8) as f64;
         if platform::call1(W102_FUN_80056BD0, object as u32) != 0 {
             speed = read_f32(W104_R2_5830) as f64;
         }
         // inferred: the four-word stack record is (name, speed, 1, state != 2).
-        let mut record = crate::platform::GuestLocal::at_frame(8, [0u32; 4]);
+        let mut record = crate::platform::GuestLocal::new( [0u32; 4]);
         record[0] = W102_DAT_803089B0 as u32;
         record[1] = (speed as f32).to_bits();
         record[2] = 1;
-        record[3] =
-            ((crate::game::layouts::DaPlBase::at(object as usize).unk_14a4() as i32) != 2) as u32;
-        vcall60_2(
-            object,
-            0x294,
-            W102_DAT_80375C6C as u32,
-            record.as_ptr() as u32,
-        );
-        platform::call2(
-            FUN_8005E3B0,
-            (object + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32,
-            3,
-        );
+        record[3] = ((crate::game::layouts::DaPlBase::at(object as usize).unk_14a4() as i32) != 2) as u32;
+        vcall60_2(object, 0x294, W102_DAT_80375C6C as u32, record.as_ptr() as u32);
+        platform::call2(FUN_8005E3B0, (object + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32, 3);
         platform::call2(W98_FUN_80056C70, object as u32, 0xA8);
         return 1;
     }
@@ -19036,17 +19025,14 @@ pub unsafe fn d_ac_py_set_water_move_speed(object: usize) {
             WM_FACING_SCALE_TABLE
                 + crate::game::layouts::DActor::at(object as usize).facing() as usize * 4,
         );
-        target = platform::fmuls(vertical, facing as f64) as f64;
+        target = (vertical * facing as f64) as f32 as f64;
     }
     let turn = crate::game::layouts::DBaseActor::at(object).forward_speed();
     let magnitude = turn.abs();
     let flags = crate::game::layouts::DaPlBase::at(object).flags_10d4();
     let tilt = crate::game::layouts::PlUnk8042a100::at(platform::read_u32(W104_SDA_5580) as usize)
         .unk_8c0();
-    let speed = platform::fadds(
-        target,
-        platform::fmuls(read_f32(W96_R2_5840_0_3) as f64, tilt as f64) as f64,
-    );
+    let speed = (target + (read_f32(W96_R2_5840_0_3) * tilt) as f64) as f32;
     crate::game::layouts::DBaseActor::at(object as usize).set_forward_speed_target(speed);
     if (crate::game::layouts::DaPlBase::at(object as usize).powerup() as i32) == 5 {
         if speed == zero {
@@ -22715,8 +22701,8 @@ pub unsafe fn d_ac_py_set_pen_water_move_speed(ride: usize, variant: u32) {
     }
 
     let phase = (read_f32(W107_R2_5820_INV256) as f64 * (steer as u16 as f64)) as f32 as f64;
-    let cosine = call_f64_f64(FUN_80237BD0, phase);
-    DAcPy::at(ride).set_unk_206c(platform::fmuls(yaw_scale as f64, cosine));
+    let cosine = call_f64_f64(FUN_80237BD0, phase) as f32;
+    DAcPy::at(ride).set_unk_206c(yaw_scale * cosine);
 
     let mut target = DAcPy::at(ride).unk_206c() as f64;
     let half_height = DaPlBase::at(ride).unk_1030() * read_f32(W98_R2_591C_HALF);
@@ -22726,7 +22712,7 @@ pub unsafe fn d_ac_py_set_pen_water_move_speed(ride: usize, variant: u32) {
         }
     } else {
         target = read_f32(W104_R2_5834) as f64;
-        limit = if !(DBaseActor::at(ride).speed().y() > read_f32(W98_R2_5928_ZERO)) {
+        limit = if DBaseActor::at(ride).speed().y() <= read_f32(W98_R2_5928_ZERO) {
             read_f64(W113_R2_5810_NEG).abs() as f32
         } else {
             read_f64(W113_R2_5818_NEG).abs() as f32
@@ -22775,9 +22761,9 @@ pub unsafe fn d_ac_py_set_pen_water_move_speed(ride: usize, variant: u32) {
 
     let facing_scale = read_f32(W113_FACING_SCALE_TABLE + DActor::at(ride).facing() as usize * 4);
     let yaw_target = limit2 * facing_scale;
-    let sine = call_f64_f64(W106_FUN_80237C40, phase);
+    let sine = call_f64_f64(W106_FUN_80237C40, phase) as f32;
     let facing_scale = read_f32(W113_FACING_SCALE_TABLE + DActor::at(ride).facing() as usize * 4);
-    let tilt_speed = facing_scale * platform::fmuls(rate as f64, sine);
+    let tilt_speed = facing_scale * (rate * sine);
     DAcPy::at(ride).set_unk_2068(tilt_speed);
 
     let mut tilt = read_f32(W98_R2_5928_ZERO);
@@ -22794,6 +22780,7 @@ pub unsafe fn d_ac_py_set_pen_water_move_speed(ride: usize, variant: u32) {
             turn = yaw_target + read_f32(W113_R2_5804_0_0001) * tilt;
         } else if riding {
             vertical = tilt_speed + read_f32(W113_R2_5800_0_13) * tilt;
+            // 0x80131348 bge tests !LT, including unordered speed.
             if !(DBaseActor::at(ride).forward_speed().abs() < read_f32(R2_58FC_ONE)) {
                 turn = yaw_target + read_f32(W113_R2_57FC_0_003) * tilt;
             }

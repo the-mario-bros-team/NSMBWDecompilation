@@ -743,14 +743,16 @@ pub unsafe fn huckit_crab_set_600_608_by_mode_and_facing_80a9c080(actor: usize, 
 /// # Confidence
 /// high - every position/rotation read and both matrix paths are explicit.
 pub unsafe fn huckit_crab_rebuild_body_matrix_and_commit_80a9c0d0(actor: usize) {
+    // Passing f32 through GuestArg preserves the raw lfs NaN payloads.
+    let translate = crate::platform::guest_fn!(PSMTX_TRANS, fn(u32, f32, f32, f32));
     let kanibo = DaEnKanibo::at(actor);
     let body = DBaseActor::at(actor);
-    let mut position = GuestLocal::new([
+    let position = GuestLocal::at_frame(0x28, [
         body.pos().x(),
         body.pos().y(),
         body.pos().z(),
     ]);
-    let mut rotation = GuestLocal::new([
+    let rotation = GuestLocal::at_frame(0x20, [
         (body.angle().x() as u16),
         (body.angle().y() as u16),
         (body.angle().z() as u16),
@@ -761,15 +763,9 @@ pub unsafe fn huckit_crab_rebuild_body_matrix_and_commit_80a9c0d0(actor: usize) 
         rotation.as_mut_ptr() as u32,
         1,
     );
-    call4_f64x3(
-        PSMTX_TRANS,
-        position[0] as f64,
-        position[1] as f64,
-        position[2] as f64,
-        body.matrix_addr(),
-    );
+    translate(body.matrix_addr(), position[0], position[1], position[2]);
 
-    let mut middle = GuestLocal::new([rotation[1]]);
+    let middle = GuestLocal::at_frame(0x1C, [rotation[1]]);
     call2(
         M_MTX_YROT_M,
         body.matrix_addr(),
@@ -777,8 +773,8 @@ pub unsafe fn huckit_crab_rebuild_body_matrix_and_commit_80a9c0d0(actor: usize) 
     );
 
     let tilt = kanibo.tilt();
-    let mut scratch = GuestLocal::new([0u32; 12]);
-    call4_f64x3(PSMTX_TRANS, 0.0, tilt as f64, 0.0, scratch.as_mut_ptr() as u32);
+    let scratch = GuestLocal::at_frame_unwritten(0x68, [0u32; 12]);
+    translate(scratch.as_mut_ptr() as u32, 0.0, tilt, 0.0);
     call3(
         PSMTX_CONCAT,
         body.matrix_addr(),
@@ -786,20 +782,15 @@ pub unsafe fn huckit_crab_rebuild_body_matrix_and_commit_80a9c0d0(actor: usize) 
         body.matrix_addr(),
     );
 
-    let mut first = GuestLocal::new([rotation[0]]);
+    let first = GuestLocal::at_frame(0x18, [rotation[0]]);
     call2(
         M_MTX_XROT_M,
         body.matrix_addr(),
         first.as_mut_ptr() as u32,
     );
 
-    call4_f64x3(
-        PSMTX_TRANS,
-        0.0,
-        -(tilt as f64),
-        0.0,
-        scratch.as_mut_ptr() as u32,
-    );
+    let scratch = GuestLocal::at_frame_unwritten(0x38, [0u32; 12]);
+    translate(scratch.as_mut_ptr() as u32, 0.0, -kanibo.tilt(), 0.0);
     call3(
         PSMTX_CONCAT,
         body.matrix_addr(),
@@ -807,7 +798,7 @@ pub unsafe fn huckit_crab_rebuild_body_matrix_and_commit_80a9c0d0(actor: usize) 
         body.matrix_addr(),
     );
 
-    let mut third = GuestLocal::new([rotation[2]]);
+    let third = GuestLocal::at_frame(0x14, [rotation[2]]);
     call2(
         M_MTX_ZROT_M,
         body.matrix_addr(),
@@ -819,7 +810,7 @@ pub unsafe fn huckit_crab_rebuild_body_matrix_and_commit_80a9c0d0(actor: usize) 
     call2(SCN_LEAF_CALC, kanibo.body_mdl_addr(), 0);
     call1(BMDL_GET_RES_MDL, kanibo.body_mdl_addr());
 
-    let mut snapshot = GuestLocal::new([0u32; 12]);
+    let snapshot = GuestLocal::at_frame_unwritten(0x98, [0u32; 12]);
     call3(
         BMDL_GET_NODE_WORLD_MTX,
         kanibo.body_mdl_addr(),
@@ -841,12 +832,12 @@ pub unsafe fn huckit_crab_rebuild_body_matrix_and_commit_80a9c0d0(actor: usize) 
     kanibo.node2_pos().set_z(f32::from_bits(snapshot[11]));
 
     if kanibo.anim_phase() == 1 {
-        let mut snapshot_position = GuestLocal::new([
+        let snapshot_position = GuestLocal::at_frame(0x28, [
             kanibo.node4_pos().x(),
             kanibo.node4_pos().y(),
             kanibo.node4_pos().z(),
         ]);
-        let mut snapshot_rotation = GuestLocal::new([
+        let snapshot_rotation = GuestLocal::at_frame(0x20, [
             (body.angle().x() as u16),
             (body.angle().y() as u16),
             (body.angle().z() as u16),
@@ -857,27 +848,21 @@ pub unsafe fn huckit_crab_rebuild_body_matrix_and_commit_80a9c0d0(actor: usize) 
             snapshot_rotation.as_mut_ptr() as u32,
             1,
         );
-        call4_f64x3(
-            PSMTX_TRANS,
-            snapshot_position[0] as f64,
-            snapshot_position[1] as f64,
-            snapshot_position[2] as f64,
-            body.matrix_addr(),
-        );
+        translate(body.matrix_addr(), snapshot_position[0], snapshot_position[1], snapshot_position[2]);
 
-        let mut second_middle = GuestLocal::new([snapshot_rotation[1]]);
+        let second_middle = GuestLocal::at_frame(0x10, [snapshot_rotation[1]]);
         call2(
             M_MTX_YROT_M,
             body.matrix_addr(),
             second_middle.as_mut_ptr() as u32,
         );
-        let mut second_first = GuestLocal::new([snapshot_rotation[0]]);
+        let second_first = GuestLocal::at_frame(0xC, [snapshot_rotation[0]]);
         call2(
             M_MTX_XROT_M,
             body.matrix_addr(),
             second_first.as_mut_ptr() as u32,
         );
-        let mut second_third = GuestLocal::new([snapshot_rotation[2]]);
+        let second_third = GuestLocal::at_frame(8, [snapshot_rotation[2]]);
         call2(
             M_MTX_ZROT_M,
             body.matrix_addr(),

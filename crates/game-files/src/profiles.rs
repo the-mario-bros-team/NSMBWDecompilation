@@ -51,11 +51,14 @@ impl ProfileId {
     }
 }
 
-fn sprite_rows(dol: &[u8]) -> Result<&[[u8; ROW_SIZE]], Error> {
-    let rows = section_tail(dol, SPRITES)?
-        .get(..SPRITE_COUNT * ROW_SIZE)
-        .ok_or_else(|| Error("short sprite table".into()))?;
-    Ok(rows.as_chunks::<ROW_SIZE>().0)
+type SpriteRows = [[u8; ROW_SIZE]; SPRITE_COUNT];
+
+fn sprite_rows(dol: &[u8]) -> Result<&SpriteRows, Error> {
+    section_tail(dol, SPRITES)?
+        .as_chunks::<ROW_SIZE>()
+        .0
+        .first_chunk()
+        .ok_or_else(|| Error("short sprite table".into()))
 }
 
 /// Compact, owned mapping for consumers that can discard the DOL after loading.
@@ -83,7 +86,12 @@ impl SpriteProfiles {
         {
             return Err(Error("unsupported stage actor lookup".into()));
         }
-        let rows = sprite_rows(dol)?;
+        Self::from_rows(sprite_rows(dol)?)
+    }
+
+    // Both entry points supply exactly SPRITE_COUNT rows. The full reader
+    // verifies the layout against name anchors instead of executable code.
+    fn from_rows(rows: &SpriteRows) -> Result<Self, Error> {
         let ids = std::array::from_fn(|kind| ProfileId(be16(&rows[kind], 0)));
         if let Some(kind) = ids.iter().position(|id| usize::from(id.0) >= PROFILE_COUNT) {
             return Err(Error(format!("invalid sprite record {kind}")));
@@ -143,6 +151,7 @@ pub struct Spawn<'a> {
 
 #[derive(Clone, Debug)]
 pub struct Profiles {
+    ids: SpriteProfiles,
     sprites: Vec<Sprite>,
     names: Vec<String>,
 }
@@ -167,12 +176,14 @@ impl Profiles {
             names.push(String::from_utf8_lossy(name).into_owned());
         }
 
+        let rows = sprite_rows(dol)?;
+        let ids = SpriteProfiles::from_rows(rows)?;
         let mut sprites = Vec::with_capacity(SPRITE_COUNT);
-        for (kind, row) in sprite_rows(dol)?.iter().enumerate() {
-            let profile = ProfileId(be16(row, 0));
+        for (kind, row) in rows.iter().enumerate() {
+            let profile = ids.0[kind];
             let signed = |at| be32(row, at) as i32;
             let half_size = [signed(20), signed(24)];
-            if usize::from(profile.0) >= names.len() || half_size.iter().any(|&n| n < 0) {
+            if half_size.iter().any(|&n| n < 0) {
                 return Err(Error(format!("invalid sprite record {kind}")));
             }
             sprites.push(Sprite {
@@ -189,7 +200,11 @@ impl Profiles {
                 flags: be16(row, 36),
             });
         }
-        let table = Self { sprites, names };
+        let table = Self {
+            ids,
+            sprites,
+            names,
+        };
         if table.names[0] != "BOOT"
             || table.names[749] != "LASTACTOR"
             || table.name(table.sprites[20].profile) != Some("EN_KURIBO")
@@ -198,6 +213,11 @@ impl Profiles {
             return Err(Error("unsupported actor table layout".into()));
         }
         Ok(table)
+    }
+
+    /// The same map used to assign profile IDs to course placements.
+    pub fn sprite_profiles(&self) -> &SpriteProfiles {
+        &self.ids
     }
 
     pub fn sprite(&self, kind: u16) -> Option<Sprite> {
@@ -309,6 +329,32 @@ mod tests {
         }
         assert_eq!(ids.get(483), None);
         assert_eq!(ids.get(u16::MAX), None);
+    }
+
+    #[test]
+    fn bundle_and_placements_share_a_single_dol_read() {
+        use std::sync::{
+            atomic::{AtomicUsize, Ordering},
+            Arc,
+        };
+        let reads = Arc::new(AtomicUsize::new(0));
+        let calls = Arc::clone(&reads);
+        let bundle =
+            crate::GameBundle::from_source((vec!["opening.bnr".into()], move |path: &str| {
+                assert_eq!(path, "sys/main.dol");
+                calls.fetch_add(1, Ordering::Relaxed);
+                Ok(fixture())
+            }))
+            .unwrap();
+        assert_eq!(reads.load(Ordering::Relaxed), 0);
+        let ids = bundle.sprite_profiles().unwrap();
+        let named = bundle.profiles().unwrap();
+        assert!(std::ptr::eq(ids, named.sprite_profiles()));
+        assert_eq!(
+            ids.get(482),
+            Some(named.resolve(placement(482)).unwrap().sprite.profile)
+        );
+        assert_eq!(reads.load(Ordering::Relaxed), 1);
     }
 
     #[test]

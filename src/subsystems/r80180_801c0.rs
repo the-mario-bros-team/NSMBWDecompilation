@@ -2737,17 +2737,27 @@ unsafe fn lane_p107_format_measure(
         scratch.as_mut_ptr() as u32
     };
     let size = read_u32(size_slot);
-    let length = platform::call4(formatter, buffer, size, format, args) as i32;
+    let stack_size = if stored == 0 && formatter == 0x802E_4390 {
+        size
+    } else {
+        0
+    };
+    let length: u32 = crate::ui::lyt::text_buffer_call(
+        formatter,
+        [buffer, size, format, args],
+        buffer,
+        stack_size,
+    );
 
     let state = GuestLocal::at_frame_unwritten(0x88, [0u8; 0x60]);
     let state_ptr = state.as_mut_ptr() as usize;
     lane_p107_copy_text_state(state_ptr, writer as usize);
 
-    platform::guest_fn!(measure, fn(u32, u32, u32, i32))(
-        state_ptr as u32,
-        rect_ptr,
+    crate::ui::lyt::text_buffer_call::<()>(
+        measure,
+        [state_ptr as u32, rect_ptr, buffer, length],
         buffer,
-        length,
+        stack_size,
     );
     platform::call2(0x8018_8D90, state_ptr as u32, 0);
 
@@ -2776,12 +2786,27 @@ unsafe fn lane_p107_format_into_rect(
         scratch.as_mut_ptr() as u32
     };
     let size = read_u32(size_slot);
-    let length = platform::call4(formatter, buffer, size, format, args) as i32;
+    let stack_size = if stored == 0 && formatter == 0x802E_4390 {
+        size
+    } else {
+        0
+    };
+    let length: u32 = crate::ui::lyt::text_buffer_call(
+        formatter,
+        [buffer, size, format, args],
+        buffer,
+        stack_size,
+    );
 
     let state = GuestLocal::at_frame_unwritten(0x78, [0u8; 0x60]);
     let state_ptr = state.as_mut_ptr() as usize;
     lane_p107_copy_text_state(state_ptr, writer as usize);
-    platform::guest_fn!(measure, fn(u32, u32, u32, i32))(state_ptr as u32, rect, buffer, length);
+    crate::ui::lyt::text_buffer_call::<()>(
+        measure,
+        [state_ptr as u32, rect, buffer, length],
+        buffer,
+        stack_size,
+    );
     platform::call2(0x8018_8D90, state_ptr as u32, 0);
 }
 
@@ -3685,8 +3710,9 @@ pub unsafe fn run_due_alarm_801ab760(_exception: u32, context: u32) {
         | (OSAlarm::at(alarm as usize).fire_lo() as u64 as i64);
     if now < fire {
         set_timer(alarm);
+        // OSLoadContext normally transfers control. If it returns, the DOL
+        // falls through from 0x801AB838 to the dequeue at 0x801AB83C.
         platform::call1(0x801A_CE30, context);
-        return;
     }
 
     let next = OSAlarm::at(alarm as usize).next();
