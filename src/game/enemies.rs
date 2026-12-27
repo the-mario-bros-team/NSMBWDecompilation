@@ -23701,7 +23701,7 @@ pub unsafe fn run_post_execute_step_800a8d90(this: usize, mode: u32) {
         }
         platform::call1(W230F_FN_8008_C2C0, (this + DEn::OFFSET_UNK_79C) as u32);
     }
-    platform::in_frame(0x8009_8900u32, || crate::game::stage::d_en_boss_post_execute(this, mode));
+    call2(0x8009_8900, this as u32, mode);
 }
 
 // ---------------------------------------------------------------------------
@@ -26528,21 +26528,30 @@ pub(crate) const W236F_POINT_Z_8042_C2E0: usize = 0x8042_C2E0;
 /// high - every gate, slot offset and drain step is literal; slots 65 and 68
 /// differ only in the amount slot.
 pub unsafe fn reduce_hit_counter_800998d0(this: usize, _other: u32, event: usize) -> u32 {
-    let vtable = platform::read_u32(this + DEnBoss::OFFSET_VPTR) as usize;
-    let veto = DEnBossCVtable::at(vtable).unk_334() as usize;
-    if call1(veto, this as u32) == 0 {
+    let veto = DEnBossCVtable::at(platform::read_u32(this + DEnBoss::OFFSET_VPTR) as usize)
+        .unk_334() as usize;
+    if call1(veto, this as u32) != 0 {
         return 0;
     }
     let actor = platform::read_u32(event + 4) as usize;
-    let vtable = platform::read_u32(this + DEnBoss::OFFSET_VPTR) as usize;
+
     call2(
-        DEnBossCVtable::at(vtable).unk_24c() as usize,
+        DEnBossCVtable::at(platform::read_u32(this + DEnBoss::OFFSET_VPTR) as usize).unk_24c()
+            as usize,
         this as u32,
         actor as u32,
     );
-    let count = call1(DEnBossCVtable::at(vtable).unk_2ec() as usize, this as u32);
+    let count = call1(
+        DEnBossCVtable::at(platform::read_u32(this + DEnBoss::OFFSET_VPTR) as usize).unk_2ec()
+            as usize,
+        this as u32,
+    );
     DEn::at(this).set_unk_540(count);
-    call1(DEnBossCVtable::at(vtable).unk_2d8() as usize, this as u32);
+    call1(
+        DEnBossCVtable::at(platform::read_u32(this + DEnBoss::OFFSET_VPTR) as usize).unk_2d8()
+            as usize,
+        this as u32,
+    );
 
     let source = DEn::at(this).unk_5f8() as usize;
     let source_vtable = DEnBossCUnk5f8::at(source).unk_0() as usize;
@@ -26553,46 +26562,85 @@ pub unsafe fn reduce_hit_counter_800998d0(this: usize, _other: u32, event: usize
     let after = (DEnBossCUnk5f8::at(source).unk_4() as i32).wrapping_sub(amount as i32);
     DEnBossCUnk5f8::at(source).set_unk_4(after as u32);
     if after > 0 {
+        let source_vtable = DEnBossCUnk5f8::at(source).unk_0() as usize;
         call2(
             DEnBossCUnk5f8Unk0::at(source_vtable).unk_3c() as usize,
             source as u32,
             amount,
         );
     }
+    let source = DEn::at(this).unk_5f8() as usize;
     if platform::read_u8(W235F_DRAIN_MODE_8042_FBE8) != 0 {
         DEnBossCUnk5f8::at(source).set_unk_4(0);
     }
     if (DEnBossCUnk5f8::at(source).unk_4() as i32) > 0 {
-        let vtable = platform::read_u32(this + DEnBoss::OFFSET_VPTR) as usize;
-        call1(DEnBossCVtable::at(vtable).unk_350() as usize, this as u32);
-        call1(DEnBossCVtable::at(vtable).unk_35c() as usize, this as u32);
+        call1(
+            DEnBossCVtable::at(platform::read_u32(this + DEnBoss::OFFSET_VPTR) as usize).unk_350()
+                as usize,
+            this as u32,
+        );
+        call1(
+            DEnBossCVtable::at(platform::read_u32(this + DEnBoss::OFFSET_VPTR) as usize).unk_35c()
+                as usize,
+            this as u32,
+        );
         call2(
-            DEnBossCVtable::at(vtable).unk_304() as usize,
+            DEnBossCVtable::at(platform::read_u32(this + DEnBoss::OFFSET_VPTR) as usize).unk_304()
+                as usize,
             this as u32,
             actor as u32,
         );
-        call1(DEnBossCVtable::at(vtable).unk_32c() as usize, this as u32);
+        call1(
+            DEnBossCVtable::at(platform::read_u32(this + DEnBoss::OFFSET_VPTR) as usize).unk_32c()
+                as usize,
+            this as u32,
+        );
     } else {
-        DEnBossCUnk5f8::at(source).set_unk_4(0);
-        let vtable = platform::read_u32(this + DEnBoss::OFFSET_VPTR) as usize;
-        call1(DEnBossCVtable::at(vtable).unk_34c() as usize, this as u32);
-        call1(DEnBossCVtable::at(vtable).unk_360() as usize, this as u32);
-        call1(DEnBossCVtable::at(vtable).unk_384() as usize, this as u32);
+        call1(
+            DEnBossCVtable::at(platform::read_u32(this + DEnBoss::OFFSET_VPTR) as usize).unk_34c()
+                as usize,
+            this as u32,
+        );
+        call1(
+            DEnBossCVtable::at(platform::read_u32(this + DEnBoss::OFFSET_VPTR) as usize).unk_360()
+                as usize,
+            this as u32,
+        );
+        call1(
+            DEnBossCVtable::at(platform::read_u32(this + DEnBoss::OFFSET_VPTR) as usize).unk_384()
+                as usize,
+            this as u32,
+        );
         let source = DEn::at(this).unk_5f8() as usize;
         DEnBossCUnk5f8::at(source).set_unk_4(0);
-        call1(DEnBossCVtable::at(vtable).unk_2f0() as usize, this as u32);
-        let actor_vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-        let name = call1(platform::read_u32(actor_vtable + crate::game::vslot::D_ACTOR_GET_PLR_NO) as usize, actor as u32) as usize;
-        crate::game::player::da_py_demo_mng_set_boss_down_player_no(
-            platform::read_u32(W235F_SOUND_HANDLE_8042_9C94) as usize,
+        call1(
+            DEnBossCVtable::at(platform::read_u32(this + DEnBoss::OFFSET_VPTR) as usize).unk_2f0()
+                as usize,
+            this as u32,
+        );
+        let actor_vtable =
+            platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
+        let manager = platform::read_u32(W235F_SOUND_HANDLE_8042_9C94);
+        let name = call1(
+            platform::read_u32(actor_vtable + crate::game::vslot::D_ACTOR_GET_PLR_NO) as usize,
+            actor as u32,
+        ) as usize;
+        call2(
+            0x8005_CB60,
+            manager,
             (platform::read_u8(name) as i8) as i32 as u32,
         );
         call2(
-            DEnBossCVtable::at(vtable).unk_308() as usize,
+            DEnBossCVtable::at(platform::read_u32(this + DEnBoss::OFFSET_VPTR) as usize).unk_308()
+                as usize,
             this as u32,
             actor as u32,
         );
-        call1(DEnBossCVtable::at(vtable).unk_330() as usize, this as u32);
+        call1(
+            DEnBossCVtable::at(platform::read_u32(this + DEnBoss::OFFSET_VPTR) as usize).unk_330()
+                as usize,
+            this as u32,
+        );
     }
     1
 }
@@ -26704,21 +26752,30 @@ pub unsafe fn return_0_8009a0c0() -> u32 {
 /// # Confidence
 /// high - the body is the literal twin of slot 65 with one slot changed.
 pub unsafe fn damage_boss_on_contact_80099690(this: usize, _other: u32, event: usize) -> u32 {
-    let vtable = platform::read_u32(this + DEnBoss::OFFSET_VPTR) as usize;
-    let veto = DEnBossCVtable::at(vtable).unk_334() as usize;
-    if call1(veto, this as u32) == 0 {
+    let veto = DEnBossCVtable::at(platform::read_u32(this + DEnBoss::OFFSET_VPTR) as usize)
+        .unk_334() as usize;
+    if call1(veto, this as u32) != 0 {
         return 0;
     }
     let actor = platform::read_u32(event + 4) as usize;
-    let vtable = platform::read_u32(this + DEnBoss::OFFSET_VPTR) as usize;
+
     call2(
-        DEnBossCVtable::at(vtable).unk_24c() as usize,
+        DEnBossCVtable::at(platform::read_u32(this + DEnBoss::OFFSET_VPTR) as usize).unk_24c()
+            as usize,
         this as u32,
         actor as u32,
     );
-    let count = call1(DEnBossCVtable::at(vtable).unk_2ec() as usize, this as u32);
+    let count = call1(
+        DEnBossCVtable::at(platform::read_u32(this + DEnBoss::OFFSET_VPTR) as usize).unk_2ec()
+            as usize,
+        this as u32,
+    );
     DEn::at(this).set_unk_540(count);
-    call1(DEnBossCVtable::at(vtable).unk_2d8() as usize, this as u32);
+    call1(
+        DEnBossCVtable::at(platform::read_u32(this + DEnBoss::OFFSET_VPTR) as usize).unk_2d8()
+            as usize,
+        this as u32,
+    );
 
     let source = DEn::at(this).unk_5f8() as usize;
     let source_vtable = DEnBossCUnk5f8::at(source).unk_0() as usize;
@@ -26729,46 +26786,85 @@ pub unsafe fn damage_boss_on_contact_80099690(this: usize, _other: u32, event: u
     let after = (DEnBossCUnk5f8::at(source).unk_4() as i32).wrapping_sub(amount as i32);
     DEnBossCUnk5f8::at(source).set_unk_4(after as u32);
     if after > 0 {
+        let source_vtable = DEnBossCUnk5f8::at(source).unk_0() as usize;
         call2(
             DEnBossCUnk5f8Unk0::at(source_vtable).unk_3c() as usize,
             source as u32,
             amount,
         );
     }
+    let source = DEn::at(this).unk_5f8() as usize;
     if platform::read_u8(W235F_DRAIN_MODE_8042_FBE8) != 0 {
         DEnBossCUnk5f8::at(source).set_unk_4(0);
     }
     if (DEnBossCUnk5f8::at(source).unk_4() as i32) > 0 {
-        let vtable = platform::read_u32(this + DEnBoss::OFFSET_VPTR) as usize;
-        call1(DEnBossCVtable::at(vtable).unk_350() as usize, this as u32);
-        call1(DEnBossCVtable::at(vtable).unk_35c() as usize, this as u32);
+        call1(
+            DEnBossCVtable::at(platform::read_u32(this + DEnBoss::OFFSET_VPTR) as usize).unk_350()
+                as usize,
+            this as u32,
+        );
+        call1(
+            DEnBossCVtable::at(platform::read_u32(this + DEnBoss::OFFSET_VPTR) as usize).unk_35c()
+                as usize,
+            this as u32,
+        );
         call2(
-            DEnBossCVtable::at(vtable).unk_304() as usize,
+            DEnBossCVtable::at(platform::read_u32(this + DEnBoss::OFFSET_VPTR) as usize).unk_304()
+                as usize,
             this as u32,
             actor as u32,
         );
-        call1(DEnBossCVtable::at(vtable).unk_32c() as usize, this as u32);
+        call1(
+            DEnBossCVtable::at(platform::read_u32(this + DEnBoss::OFFSET_VPTR) as usize).unk_32c()
+                as usize,
+            this as u32,
+        );
     } else {
-        DEnBossCUnk5f8::at(source).set_unk_4(0);
-        let vtable = platform::read_u32(this + DEnBoss::OFFSET_VPTR) as usize;
-        call1(DEnBossCVtable::at(vtable).unk_34c() as usize, this as u32);
-        call1(DEnBossCVtable::at(vtable).unk_360() as usize, this as u32);
-        call1(DEnBossCVtable::at(vtable).unk_384() as usize, this as u32);
+        call1(
+            DEnBossCVtable::at(platform::read_u32(this + DEnBoss::OFFSET_VPTR) as usize).unk_34c()
+                as usize,
+            this as u32,
+        );
+        call1(
+            DEnBossCVtable::at(platform::read_u32(this + DEnBoss::OFFSET_VPTR) as usize).unk_360()
+                as usize,
+            this as u32,
+        );
+        call1(
+            DEnBossCVtable::at(platform::read_u32(this + DEnBoss::OFFSET_VPTR) as usize).unk_384()
+                as usize,
+            this as u32,
+        );
         let source = DEn::at(this).unk_5f8() as usize;
         DEnBossCUnk5f8::at(source).set_unk_4(0);
-        call1(DEnBossCVtable::at(vtable).unk_2f0() as usize, this as u32);
-        let actor_vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-        let name = call1(platform::read_u32(actor_vtable + crate::game::vslot::D_ACTOR_GET_PLR_NO) as usize, actor as u32) as usize;
-        crate::game::player::da_py_demo_mng_set_boss_down_player_no(
-            platform::read_u32(W235F_SOUND_HANDLE_8042_9C94) as usize,
+        call1(
+            DEnBossCVtable::at(platform::read_u32(this + DEnBoss::OFFSET_VPTR) as usize).unk_2f0()
+                as usize,
+            this as u32,
+        );
+        let actor_vtable =
+            platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
+        let manager = platform::read_u32(W235F_SOUND_HANDLE_8042_9C94);
+        let name = call1(
+            platform::read_u32(actor_vtable + crate::game::vslot::D_ACTOR_GET_PLR_NO) as usize,
+            actor as u32,
+        ) as usize;
+        call2(
+            0x8005_CB60,
+            manager,
             (platform::read_u8(name) as i8) as i32 as u32,
         );
         call2(
-            DEnBossCVtable::at(vtable).unk_308() as usize,
+            DEnBossCVtable::at(platform::read_u32(this + DEnBoss::OFFSET_VPTR) as usize).unk_308()
+                as usize,
             this as u32,
             actor as u32,
         );
-        call1(DEnBossCVtable::at(vtable).unk_330() as usize, this as u32);
+        call1(
+            DEnBossCVtable::at(platform::read_u32(this + DEnBoss::OFFSET_VPTR) as usize).unk_330()
+                as usize,
+            this as u32,
+        );
     }
     1
 }
@@ -27046,9 +27142,9 @@ pub unsafe fn fill_hit_record_8009f9d0(this: usize, other: usize, event: usize) 
 /// high - the guard compare, the stale-`r4` ordering and both tails are
 /// literal.
 pub unsafe fn reduce_hit_counter_800993c0(this: usize, _other: u32, event: usize) -> u32 {
-    let vtable = platform::read_u32(this + DEnBoss::OFFSET_VPTR) as usize;
-    let veto = DEnBossCVtable::at(vtable).unk_344() as usize;
-    if call1(veto, this as u32) == 0 {
+    let veto = DEnBossCVtable::at(platform::read_u32(this + DEnBoss::OFFSET_VPTR) as usize)
+        .unk_344() as usize;
+    if call1(veto, this as u32) != 0 {
         return 0;
     }
     let actor = platform::read_u32(event + 4) as usize;
@@ -27059,55 +27155,109 @@ pub unsafe fn reduce_hit_counter_800993c0(this: usize, _other: u32, event: usize
         DEnBossCUnk5f8Unk0::at(source_vtable).unk_34() as usize,
         source as u32,
     );
-    let after = saved.wrapping_sub(amount as i32);
+    let after = (DEnBossCUnk5f8::at(source).unk_4() as i32).wrapping_sub(amount as i32);
     DEnBossCUnk5f8::at(source).set_unk_4(after as u32);
     if after > 0 {
+        let source_vtable = DEnBossCUnk5f8::at(source).unk_0() as usize;
         call2(
             DEnBossCUnk5f8Unk0::at(source_vtable).unk_3c() as usize,
             source as u32,
             amount,
         );
     }
+    let current = DEnBossCUnk5f8::at(source).unk_4() as i32;
+    let source = DEn::at(this).unk_5f8() as usize;
     if platform::read_u8(W235F_DRAIN_MODE_8042_FBE8) != 0 {
         DEnBossCUnk5f8::at(source).set_unk_4(0);
     }
-    if after >= saved {
+    if current >= saved {
         return 1;
     }
 
-    let vtable = platform::read_u32(this + DEnBoss::OFFSET_VPTR) as usize;
-    if (DEnBossCUnk5f8::at(source).unk_4() as i32) > 0 {
-        let count = call1(DEnBossCVtable::at(vtable).unk_2e8() as usize, this as u32);
+    if (DEnBossCUnk5f8::at(source).unk_4() as i32) <= 0 {
+        DEnBossCUnk5f8::at(source).set_unk_4(0);
+        let count = call1(
+            DEnBossCVtable::at(platform::read_u32(this + DEnBoss::OFFSET_VPTR) as usize).unk_2e8()
+                as usize,
+            this as u32,
+        );
         DEn::at(this).set_unk_540(count);
-        call1(DEnBossCVtable::at(vtable).unk_2d8() as usize, this as u32);
-        call1(DEnBossCVtable::at(vtable).unk_358() as usize, this as u32);
-        call1(DEnBossCVtable::at(vtable).unk_370() as usize, this as u32);
-        call1(DEnBossCVtable::at(vtable).unk_2f0() as usize, this as u32);
-        let actor_vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-        let name = call1(platform::read_u32(actor_vtable + crate::game::vslot::D_ACTOR_GET_PLR_NO) as usize, actor as u32) as usize;
-        crate::game::player::da_py_demo_mng_set_boss_down_player_no(
-            platform::read_u32(W235F_SOUND_HANDLE_8042_9C94) as usize,
+        call1(
+            DEnBossCVtable::at(platform::read_u32(this + DEnBoss::OFFSET_VPTR) as usize).unk_2d8()
+                as usize,
+            this as u32,
+        );
+        call1(
+            DEnBossCVtable::at(platform::read_u32(this + DEnBoss::OFFSET_VPTR) as usize).unk_358()
+                as usize,
+            this as u32,
+        );
+        call1(
+            DEnBossCVtable::at(platform::read_u32(this + DEnBoss::OFFSET_VPTR) as usize).unk_370()
+                as usize,
+            this as u32,
+        );
+        call1(
+            DEnBossCVtable::at(platform::read_u32(this + DEnBoss::OFFSET_VPTR) as usize).unk_2f0()
+                as usize,
+            this as u32,
+        );
+        let actor_vtable =
+            platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
+        let manager = platform::read_u32(W235F_SOUND_HANDLE_8042_9C94);
+        let name = call1(
+            platform::read_u32(actor_vtable + crate::game::vslot::D_ACTOR_GET_PLR_NO) as usize,
+            actor as u32,
+        ) as usize;
+        call2(
+            0x8005_CB60,
+            manager,
             (platform::read_u8(name) as i8) as i32 as u32,
         );
         call2(
-            DEnBossCVtable::at(vtable).unk_328() as usize,
+            DEnBossCVtable::at(platform::read_u32(this + DEnBoss::OFFSET_VPTR) as usize).unk_328()
+                as usize,
             this as u32,
             actor as u32,
         );
-        call1(DEnBossCVtable::at(vtable).unk_330() as usize, this as u32);
+        call1(
+            DEnBossCVtable::at(platform::read_u32(this + DEnBoss::OFFSET_VPTR) as usize).unk_330()
+                as usize,
+            this as u32,
+        );
     } else {
-        DEnBossCUnk5f8::at(source).set_unk_4(0);
-        let count = call1(DEnBossCVtable::at(vtable).unk_2e8() as usize, this as u32);
+        let count = call1(
+            DEnBossCVtable::at(platform::read_u32(this + DEnBoss::OFFSET_VPTR) as usize).unk_2e8()
+                as usize,
+            this as u32,
+        );
         DEn::at(this).set_unk_540(count);
-        call1(DEnBossCVtable::at(vtable).unk_2d8() as usize, this as u32);
-        call1(DEnBossCVtable::at(vtable).unk_358() as usize, this as u32);
-        call1(DEnBossCVtable::at(vtable).unk_36c() as usize, this as u32);
+        call1(
+            DEnBossCVtable::at(platform::read_u32(this + DEnBoss::OFFSET_VPTR) as usize).unk_2d8()
+                as usize,
+            this as u32,
+        );
+        call1(
+            DEnBossCVtable::at(platform::read_u32(this + DEnBoss::OFFSET_VPTR) as usize).unk_358()
+                as usize,
+            this as u32,
+        );
+        call1(
+            DEnBossCVtable::at(platform::read_u32(this + DEnBoss::OFFSET_VPTR) as usize).unk_36c()
+                as usize,
+            this as u32,
+        );
         call2(
-            DEnBossCVtable::at(vtable).unk_324() as usize,
+            DEnBossCVtable::at(platform::read_u32(this + DEnBoss::OFFSET_VPTR) as usize).unk_324()
+                as usize,
             this as u32,
             actor as u32,
         );
-        call1(DEnBossCVtable::at(vtable).unk_32c() as usize, this as u32);
+        call1(
+            DEnBossCVtable::at(platform::read_u32(this + DEnBoss::OFFSET_VPTR) as usize).unk_32c()
+                as usize,
+            this as u32,
+        );
     }
     1
 }
@@ -27712,7 +27862,10 @@ pub unsafe fn damage_boss_by_quake_80099d40(this: usize, _other: u32, _event: u3
 /// high - the three gates, the descriptor, the object base and the boolean
 /// collapse are literal.
 pub unsafe fn check_allow_gate_800a9090(this: usize) -> u32 {
-    if platform::in_frame(0x8009_8AD0u32, || crate::game::stage::d_en_boss_is_quake_damage(this)) == 0 {
+    if platform::in_frame(0x8009_8AD0u32, || {
+        crate::game::stage::d_en_boss_is_quake_damage(this)
+    }) == 0
+    {
         return 0;
     }
     if platform::read_u8(this + DActor::OFFSET_CC + 0xa2) == 0 {
@@ -27723,14 +27876,18 @@ pub unsafe fn check_allow_gate_800a9090(this: usize) -> u32 {
     }
     let sub = this + DActorMultiState::OFFSET_STATE_MGR;
     let sub_vtable = platform::read_u32(sub) as usize;
-    let object = call1(platform::read_u32(sub_vtable + crate::game::vslot::S_STATE_STATE_MGR_GET_STATE_ID) as usize, sub as u32) as usize;
+    let object = call1(
+        platform::read_u32(sub_vtable + crate::game::vslot::S_STATE_STATE_MGR_GET_STATE_ID)
+            as usize,
+        sub as u32,
+    ) as usize;
     let object_vtable = platform::read_u32(object) as usize;
     let answer = call2(
         platform::read_u32(object_vtable + crate::game::vslot::S_STATE_ID_OPERATOR_EQUAL) as usize,
         object as u32,
         DESC_803585C4_D237 as u32,
     );
-    (answer != 0) as u32
+    (answer == 0) as u32
 }
 
 // ---------------------------------------------------------------------------
@@ -29498,24 +29655,18 @@ pub unsafe fn noop_800a81a0() {}
 /// literal; only the role of the timer record is inherited from the callee's
 /// documentation.
 pub unsafe fn init_ice_mng_800a7e90(this: usize) {
-    platform::in_frame(0x800B_8550u32, || crate::game::stage::d_ice_mng_initialize(this + DEn::OFFSET_UNK_484));
+    call1(0x800B_8550, (this + DEn::OFFSET_UNK_484) as u32);
 
     let vtable = platform::read_u32(this + DEn::OFFSET_VPTR) as usize;
-    let _ = call1(
-        DEnCVtable::at(vtable).unk_22c() as usize,
-        this as u32,
-    );
+    let _ = call1(DEnCVtable::at(vtable).unk_22c() as usize, this as u32);
     platform::write_u32(this + DActor::OFFSET_BC + 0x88, 0);
     let vtable = platform::read_u32(this + DEn::OFFSET_VPTR) as usize;
-    let _ = call1(
-        DEnCVtable::at(vtable).unk_230() as usize,
-        this as u32,
-    );
+    let _ = call1(DEnCVtable::at(vtable).unk_230() as usize, this as u32);
     let vtable = platform::read_u32(this + DEn::OFFSET_VPTR) as usize;
     let _ = call1(DEnCVtable::at(vtable).unk_98() as usize, this as u32);
 
     let key = DEn::at(this).unk_4fc() & 0x1_0000;
-    if platform::in_frame(0x800B_8A20u32, || crate::game::stage::d_ice_mng_check_instant_break(this + DEn::OFFSET_UNK_484, key)) != 0 {
+    if call2(0x800B_8A20, (this + DEn::OFFSET_UNK_484) as u32, key) != 0 {
         DEn::at(this).set_unk_49c(1);
     }
     DEn::at(this).set_unk_490(1);
@@ -29892,12 +30043,12 @@ pub unsafe fn add_2_0_to_speed_y_800955d0(this: usize) {
 /// literal; the second projection duplicates the first because the image
 /// issues the call twice.
 pub unsafe fn test_scene_rect_80095890(this: usize) -> u32 {
-    let mut first = crate::platform::GuestLocal::new( [0f32; 4]);
-    crate::game::player::d_base_actor_get_center_pos_8006ced0(first.as_mut_ptr() as usize, this);
+    let mut first = crate::platform::GuestLocal::at_frame_unwritten(0x14, [0f32; 3]);
+    call2(0x8006_CED0, first.as_mut_ptr() as u32, this as u32);
     let x = first[0];
 
-    let mut second = crate::platform::GuestLocal::new( [0f32; 4]);
-    crate::game::player::d_base_actor_get_center_pos_8006ced0(second.as_mut_ptr() as usize, this);
+    let mut second = crate::platform::GuestLocal::at_frame_unwritten(8, [0f32; 3]);
+    call2(0x8006_CED0, second.as_mut_ptr() as u32, this as u32);
     let z = second[1];
 
     let scene = platform::read_u32(SCENE_8042_9E00_C241) as usize;
@@ -29915,7 +30066,7 @@ pub unsafe fn test_scene_rect_80095890(this: usize) -> u32 {
     if z > z_max {
         return 0;
     }
-    (z >= z_min) as u32
+    u32::from(!(z < z_min))
 }
 
 // ===========================================================================
@@ -37265,9 +37416,9 @@ pub unsafe fn step_and_choose_state_800ac0b0(this: usize) {
     DEnTorideKokoopa::at(this).set_unk_848((remaining as u32) as i32);
 
     let state = if remaining == 1 {
-        W252B_STATE_8035_8144
-    } else if remaining > 1 {
         W252B_STATE_8035_81C4
+    } else if remaining > 1 {
+        W252B_STATE_8035_8144
     } else {
         W252B_STATE_8035_8284
     };
@@ -37578,16 +37729,23 @@ pub unsafe fn step_aim_and_switch_800ac3a0(this: usize) {
         DBaseActor::at(this).speed().set_y(read_f32(W252B_F32_ZERO));
     }
 
-    DEnTorideKokoopa::at(this).set_look_player_no(platform::in_frame(0x800A_A2A0u32, || crate::game::stage::d_en_toride_kokoopa_calc_attack_target(this)));
+    DEnTorideKokoopa::at(this).set_look_player_no(platform::in_frame(0x800A_A2A0u32, || {
+        crate::game::stage::d_en_toride_kokoopa_calc_attack_target(this)
+    }));
 
     let vtable = platform::read_u32(this + DEnTorideKokoopa::OFFSET_VPTR) as usize;
-    let _ = call1(DEnTorideKokoopaCVtable::at(vtable).unk_480() as usize, this as u32);
-    platform::in_frame(0x800A_A400u32, || crate::game::stage::d_en_toride_kokoopa_calc_look_angle(this));
+    let _ = call1(
+        DEnTorideKokoopaCVtable::at(vtable).unk_480() as usize,
+        this as u32,
+    );
+    platform::in_frame(0x800A_A400u32, || {
+        crate::game::stage::d_en_toride_kokoopa_calc_look_angle(this)
+    });
 
     let finished = call1(W252B_FN_80169020, (this + DEnBoss::OFFSET_UNK_644) as u32) as i32;
-    if finished > 0 {
+    if finished == 0 {
         let record = DEnBoss::at(this).unk_758() as usize;
-        if (DEnTorideKokoopaCUnk758::at(record).unk_0() as i32) <= 0 {
+        if (DEnTorideKokoopaCUnk758::at(record).unk_0() as i32) != 0 {
             return;
         }
     }
@@ -37835,7 +37993,7 @@ pub unsafe fn step_action_state_800ac560(this: usize) {
 
     let record = DEnBoss::at(this).unk_758() as usize;
     if DEnTorideKokoopaCUnk758::at(record).unk_10() != 0 {
-        platform::in_frame(0x8016_6280u32, || crate::resource::registry::m3d_anm_mat_clr_play(this + DEn::OFFSET_UNK_67C, 1));
+        call2(0x8016_6280, (this + DEn::OFFSET_UNK_67C) as u32, 1);
     }
 
     call1(W252B_FN_8006CDE0, this as u32);
@@ -37845,24 +38003,40 @@ pub unsafe fn step_action_state_800ac560(this: usize) {
         DBaseActor::at(this).speed().set_y(read_f32(W252B_F32_ZERO));
     }
 
-    DEnTorideKokoopa::at(this).set_look_player_no(platform::in_frame(0x800A_A2A0u32, || crate::game::stage::d_en_toride_kokoopa_calc_attack_target(this)));
+    DEnTorideKokoopa::at(this).set_look_player_no(platform::in_frame(0x800A_A2A0u32, || {
+        crate::game::stage::d_en_toride_kokoopa_calc_attack_target(this)
+    }));
 
     let vtable = platform::read_u32(this + DEnTorideKokoopa::OFFSET_VPTR) as usize;
-    let support = call1(DEnTorideKokoopaCVtable::at(vtable).unk_480() as usize, this as u32);
-    platform::in_frame(0x800A_A400u32, || crate::game::stage::d_en_toride_kokoopa_calc_look_angle(this));
+    let support = call1(
+        DEnTorideKokoopaCVtable::at(vtable).unk_480() as usize,
+        this as u32,
+    );
+    platform::in_frame(0x800A_A400u32, || {
+        crate::game::stage::d_en_toride_kokoopa_calc_look_angle(this)
+    });
     let vtable = platform::read_u32(this + DEnTorideKokoopa::OFFSET_VPTR) as usize;
-    let _ = call1(DEnTorideKokoopaCVtable::at(vtable).unk_578() as usize, this as u32);
+    let _ = call1(
+        DEnTorideKokoopaCVtable::at(vtable).unk_578() as usize,
+        this as u32,
+    );
 
     // observed: `lwz r0,r30+0x360` / `cmpi 1` / `cmpi 2`, else straight to the
     // epilogue.
     match DActor::at(this).action_state() {
         1 => {
-            if platform::in_frame(0x800A_B650u32, || crate::game::stage::d_en_toride_kokoopa_is_create_blitz(this)) == 0 {
+            if platform::in_frame(0x800A_B650u32, || {
+                crate::game::stage::d_en_toride_kokoopa_is_create_blitz(this)
+            }) == 0
+            {
                 return;
             }
 
             let vtable = platform::read_u32(this + DEnTorideKokoopa::OFFSET_VPTR) as usize;
-            DEn::at(this).set_unk_770(call1(DEnTorideKokoopaCVtable::at(vtable).unk_4cc() as usize, this as u32));
+            DEn::at(this).set_unk_770(call1(
+                DEnTorideKokoopaCVtable::at(vtable).unk_4cc() as usize,
+                this as u32,
+            ));
 
             let state = DEn::at(this).unk_5f8() as usize;
             let state_vtable = DEnTorideKokoopaCUnk5f8::at(state).unk_0() as usize;
@@ -37873,18 +38047,30 @@ pub unsafe fn step_action_state_800ac560(this: usize) {
 
             if answered != 0 && DEnTorideKokoopa::at(this).unk_798() == 1 {
                 let vtable = platform::read_u32(this + DEnTorideKokoopa::OFFSET_VPTR) as usize;
-                let angle = call1(DEnTorideKokoopaCVtable::at(vtable).unk_4a8() as usize, this as u32) as i16;
+                let angle = call1(
+                    DEnTorideKokoopaCVtable::at(vtable).unk_4a8() as usize,
+                    this as u32,
+                ) as i16;
                 DEnTorideKokoopa::at(this).set_unk_768(angle as i32 as u32);
             } else {
                 let vtable = platform::read_u32(this + DEnTorideKokoopa::OFFSET_VPTR) as usize;
-                let angle = call1(DEnTorideKokoopaCVtable::at(vtable).unk_4a4() as usize, this as u32) as i16;
+                let angle = call1(
+                    DEnTorideKokoopaCVtable::at(vtable).unk_4a4() as usize,
+                    this as u32,
+                ) as i16;
                 // observed: `extsh` / `lis r0,0x4330` / `xoris r3,r3,0x8000`
                 // / `lfd f1` / `fsubs` / `fdivs` / `fctiwz`.
                 let biased =
                     0x4330_0000_0000_0000u64 | ((angle as i32 as u32 ^ 0x8000_0000) as u64);
                 let converted = f64::from_bits(biased) - read_f64(W252B_D_MAGIC);
                 let frames = (converted as f32) / DEnBoss::at(this).unk_acc();
-                DEnTorideKokoopa::at(this).set_unk_768(frames as i32 as u32);
+                DEnTorideKokoopa::at(this).set_unk_768(
+                    (if frames.is_nan() {
+                        i32::MIN
+                    } else {
+                        frames as i32
+                    }) as u32,
+                );
             }
 
             DActor::at(this).set_action_state(2);
@@ -37894,13 +38080,17 @@ pub unsafe fn step_action_state_800ac560(this: usize) {
             let resolved = if handle == 0 {
                 0
             } else {
-                platform::in_frame(0x8016_2D00u32, || crate::resource::registry::f_manager_search_base_by_id(handle))
+                platform::in_frame(0x8016_2D00u32, || {
+                    crate::resource::registry::f_manager_search_base_by_id(handle)
+                })
             };
-            platform::in_frame(0x800A_A6A0u32, || crate::game::stage::d_en_toride_kokoopa_blitz_move(this, resolved as usize));
+            platform::in_frame(0x800A_A6A0u32, || {
+                crate::game::stage::d_en_toride_kokoopa_blitz_move(this, resolved as usize)
+            });
 
             let next = (DEnTorideKokoopa::at(this).unk_768() as i32).wrapping_sub(1);
             DEnTorideKokoopa::at(this).set_unk_768(next as u32);
-            if next < 0 || support == 0 {
+            if next > 0 || support == 0 {
                 return;
             }
 
@@ -40987,10 +41177,13 @@ pub unsafe fn step_shell_spin_state_800ad720(this: usize) {
         (this + DEnBoss::OFFSET_UNK_6D8) as u32,
     );
 
-    if platform::in_frame(0x8016_9020u32, || crate::resource::registry::m3d_fanm_is_stop(this + DEnBoss::OFFSET_UNK_644))
-        && DEnBoss::at(this).unk_794() == 2
+    if platform::in_frame(0x8016_9020u32, || {
+        crate::resource::registry::m3d_fanm_is_stop(this + DEnBoss::OFFSET_UNK_644)
+    }) && DEnBoss::at(this).unk_794() != 2
     {
-        platform::in_frame(0x800A_A480u32, || crate::game::stage::d_en_toride_kokoopa_change_shell(this));
+        platform::in_frame(0x800A_A480u32, || {
+            crate::game::stage::d_en_toride_kokoopa_change_shell(this)
+        });
         DEnBoss::at(this).set_unk_794(2);
     }
 
@@ -41013,23 +41206,43 @@ pub unsafe fn step_shell_spin_state_800ad720(this: usize) {
         let clamped = if angle > 6144 { 6144i16 } else { angle };
         DEnTorideKokoopa::at(this).set_shell_spin((clamped as u16) as i16);
         let yaw = (DBaseActor::at(this).angle().y() as u16) as i16;
-        DBaseActor::at(this).angle().set_y((yaw.wrapping_add(clamped) as u16) as i16);
+        DBaseActor::at(this)
+            .angle()
+            .set_y((yaw.wrapping_add(clamped) as u16) as i16);
 
         let vtable = platform::read_u32(this + DEnTorideKokoopa::OFFSET_VPTR) as usize;
-        let _ = call1(DEnTorideKokoopaCVtable::at(vtable).unk_570() as usize, this as u32);
+        let _ = call1(
+            DEnTorideKokoopaCVtable::at(vtable).unk_570() as usize,
+            this as u32,
+        );
         let vtable = platform::read_u32(this + DEnTorideKokoopa::OFFSET_VPTR) as usize;
-        let _ = call1(DEnTorideKokoopaCVtable::at(vtable).unk_544() as usize, this as u32);
+        let _ = call1(
+            DEnTorideKokoopaCVtable::at(vtable).unk_544() as usize,
+            this as u32,
+        );
     } else if w255c_interface_test(this, 0x14, W255C_STATE_8035_8404) != 0 {
         let vtable = platform::read_u32(this + DEnTorideKokoopa::OFFSET_VPTR) as usize;
-        let _ = call1(DEnTorideKokoopaCVtable::at(vtable).unk_53c() as usize, this as u32);
+        let _ = call1(
+            DEnTorideKokoopaCVtable::at(vtable).unk_53c() as usize,
+            this as u32,
+        );
     }
 
     DBaseActor::at(this).angle().set_z(0);
-    if platform::in_frame(0x8007_2BC0u32, || crate::game::stage::d_bc_check_foot_enm(this + DActor::OFFSET_BC)) != 0 {
+    if platform::in_frame(0x8007_2BC0u32, || {
+        crate::game::stage::d_bc_check_foot_enm(this + DActor::OFFSET_BC)
+    }) != 0
+    {
         let vtable = platform::read_u32(this + DEnTorideKokoopa::OFFSET_VPTR) as usize;
-        let _ = call1(DEnTorideKokoopaCVtable::at(vtable).unk_564() as usize, this as u32);
+        let _ = call1(
+            DEnTorideKokoopaCVtable::at(vtable).unk_564() as usize,
+            this as u32,
+        );
         let vtable = platform::read_u32(this + DEnTorideKokoopa::OFFSET_VPTR) as usize;
-        let _ = call1(DEnTorideKokoopaCVtable::at(vtable).unk_534() as usize, this as u32);
+        let _ = call1(
+            DEnTorideKokoopaCVtable::at(vtable).unk_534() as usize,
+            this as u32,
+        );
 
         let count = DEnTorideKokoopa::at(this).unk_aa0();
         let next = count.wrapping_sub(1);
@@ -41402,49 +41615,80 @@ pub unsafe fn step_state_body_800ade50(this: usize) {
         (this + DEnBoss::OFFSET_UNK_6D8) as u32,
     );
 
-    crate::game::player::d_base_actor_calc_speed_y(this);
-    platform::in_frame(0x8009_55F0u32, || crate::game::stage::d_en_pos_move(this));
-    if platform::in_frame(0x8007_2BC0u32, || crate::game::stage::d_bc_check_foot_enm(this + DActor::OFFSET_BC)) != 0 {
+    call1(0x8006_CDE0, this as u32);
+    call1(0x8009_55F0, this as u32);
+    if call1(0x8007_2BC0, (this + DActor::OFFSET_BC) as u32) != 0 {
         DBaseActor::at(this).speed().set_y(read_f32(W253C_F32_ZERO));
     }
 
     let vtable = platform::read_u32(this + DEnTorideKokoopa::OFFSET_VPTR) as usize;
-    if call1(DEnTorideKokoopaCVtable::at(vtable).unk_50c() as usize, this as u32) != 0 {
+    if call1(
+        DEnTorideKokoopaCVtable::at(vtable).unk_50c() as usize,
+        this as u32,
+    ) != 0
+    {
         let vtable = platform::read_u32(this + DEnTorideKokoopa::OFFSET_VPTR) as usize;
-        let _ = call1(DEnTorideKokoopaCVtable::at(vtable).unk_574() as usize, this as u32);
+        let _ = call1(
+            DEnTorideKokoopaCVtable::at(vtable).unk_574() as usize,
+            this as u32,
+        );
     }
     let vtable = platform::read_u32(this + DEnTorideKokoopa::OFFSET_VPTR) as usize;
-    let _ = call1(DEnTorideKokoopaCVtable::at(vtable).unk_590() as usize, this as u32);
+    let _ = call1(
+        DEnTorideKokoopaCVtable::at(vtable).unk_590() as usize,
+        this as u32,
+    );
 
     match DActor::at(this).action_state() {
         1 => {
             if DEnBoss::at(this).unk_794() & 0x1 == 0 {
                 let vtable = platform::read_u32(this + DEnTorideKokoopa::OFFSET_VPTR) as usize;
-                let value =
-                    call1_ret_f32(DEnTorideKokoopaCVtable::at(vtable).unk_504() as usize, this as u32);
-                if platform::in_frame(0x8016_90E0u32, || crate::resource::registry::m3d_fanm_check_frame(value as f64, this + DEnBoss::OFFSET_UNK_644)) {
+                let value = call1_ret_f32(
+                    DEnTorideKokoopaCVtable::at(vtable).unk_504() as usize,
+                    this as u32,
+                );
+                if platform::in_frame(0x8016_90E0u32, || {
+                    crate::resource::registry::m3d_fanm_check_frame(
+                        value as f64,
+                        this + DEnBoss::OFFSET_UNK_644,
+                    )
+                }) {
                     let flags = DEnBoss::at(this).unk_794() | 0x1;
                     DEnBoss::at(this).set_unk_794(flags);
                 }
             }
             if DEnBoss::at(this).unk_794() & 0x2 != 0 {
                 let vtable = platform::read_u32(this + DEnTorideKokoopa::OFFSET_VPTR) as usize;
-                let value =
-                    call1_ret_f32(DEnTorideKokoopaCVtable::at(vtable).unk_508() as usize, this as u32);
-                if platform::in_frame(0x8016_90E0u32, || crate::resource::registry::m3d_fanm_check_frame(value as f64, this + DEnBoss::OFFSET_UNK_644)) {
+                let value = call1_ret_f32(
+                    DEnTorideKokoopaCVtable::at(vtable).unk_508() as usize,
+                    this as u32,
+                );
+                if platform::in_frame(0x8016_90E0u32, || {
+                    crate::resource::registry::m3d_fanm_check_frame(
+                        value as f64,
+                        this + DEnBoss::OFFSET_UNK_644,
+                    )
+                }) {
                     let flags = DEnBoss::at(this).unk_794() & !0x2;
                     DEnBoss::at(this).set_unk_794(flags);
                 }
             }
             if DEnBoss::at(this).unk_794() == 1 {
-                platform::in_frame(0x800A_A4F0u32, || crate::game::stage::d_en_toride_kokoopa_change_kokoopa(this));
+                platform::in_frame(0x800A_A4F0u32, || {
+                    crate::game::stage::d_en_toride_kokoopa_change_kokoopa(this)
+                });
                 DActor::at(this).set_action_state(2);
             }
         }
         2 => {
-            if platform::in_frame(0x8016_9020u32, || crate::resource::registry::m3d_fanm_is_stop(this + DEnBoss::OFFSET_UNK_644)) {
+            if platform::in_frame(0x8016_9020u32, || {
+                crate::resource::registry::m3d_fanm_is_stop(this + DEnBoss::OFFSET_UNK_644)
+            }) {
                 let vtable = platform::read_u32(this + DEnTorideKokoopa::OFFSET_VPTR) as usize;
-                let _ = call1(DEnTorideKokoopaCVtable::at(vtable).unk_494() as usize, this as u32);
+                let _ = call1(
+                    DEnTorideKokoopaCVtable::at(vtable).unk_494() as usize,
+                    this as u32,
+                );
             }
         }
         _ => {}
@@ -41847,18 +42091,23 @@ pub unsafe fn noop_800ae120() {}
 /// high - the null return, the facing comparison and the sign extension are
 /// printed; the return word is modelled as the callee's `r3`.
 pub unsafe fn check_facing_and_step_800aa370(this: usize) -> u32 {
-    let target = crate::game::player::da_py_mng_get_player(DEnTorideKokoopa::at(this).look_player_no() as usize)
-        as usize;
+    let target = call1(
+        0x8005_F900,
+        DEnTorideKokoopa::at(this).look_player_no() as u32,
+    ) as usize;
     let rec_target = DBaseActor::at(target as usize);
     if target == 0 {
         return 0;
     }
 
-    let facing = u32::from(rec_target.pos().x() >= DBaseActor::at(this).pos().x());
+    let facing = u32::from(!(rec_target.pos().x() >= DBaseActor::at(this).pos().x()));
     DActor::at(this).set_facing(facing as u8);
 
     let vtable = platform::read_u32(this + DEnTorideKokoopa::OFFSET_VPTR) as usize;
-    let raw = call1(DEnTorideKokoopaCVtable::at(vtable).unk_4c4() as usize, this as u32);
+    let raw = call1(
+        DEnTorideKokoopaCVtable::at(vtable).unk_4c4() as usize,
+        this as u32,
+    );
     let step = (raw as u16 as i16) as i32 as u32;
     call2(W256C_FN_800AA620, this as u32, step)
 }
@@ -42043,17 +42292,20 @@ pub unsafe fn noop_800a8e90() {}
 /// product.
 pub unsafe fn roll_count_and_switch_state_800ab7c0(this: usize) {
     let roll = call1(W256C_FN_800B2EE0, 3);
-    DEnTorideKokoopa::at(this).set_unk_848((roll + 1) as i32);
+    DEnTorideKokoopa::at(this).set_unk_848(roll.wrapping_add(1) as i32);
 
     let vtable = platform::read_u32(this + DEnTorideKokoopa::OFFSET_VPTR) as usize;
-    let value = call1_ret_f32(DEnTorideKokoopaCVtable::at(vtable).unk_4b4() as usize, this as u32);
+    let value = call1_ret_f32(
+        DEnTorideKokoopaCVtable::at(vtable).unk_4b4() as usize,
+        this as u32,
+    );
     DBaseActor::at(this).set_gravity(value);
 
     // observed: `cmpwi r0,1` / `ble` (signed).
     let state = if DEnTorideKokoopa::at(this).unk_848() > 1 {
-        W252B_STATE_8035_81C4
-    } else {
         W252B_STATE_8035_8144
+    } else {
+        W252B_STATE_8035_81C4
     };
     let vtable = platform::read_u32(this + DEnTorideKokoopa::OFFSET_VPTR) as usize;
     let _ = call2(
@@ -43917,7 +44169,7 @@ pub unsafe fn clear_offsets_seed_negative_speed_y_800231b0(this: usize) {
     let _ = call1(platform::read_u32(vtable + 0x284) as usize, this as u32);
 }
 
-/// Increments `+0xEC` by `+0x634`, clamps at `+2.0`, integrates the
+/// Increments `+0xEC` by `0.281`, clamps at `+2.0`, integrates the
 /// `+0xE8`/`+0xEC`/`+0xF0` offsets into `+0x618`/`+0x61C`/`+0x620`, and
 /// dispatches virtual slot 164 when the vertical velocity is non-negative.
 ///
@@ -43949,14 +44201,18 @@ pub unsafe fn clear_offsets_seed_negative_speed_y_800231b0(this: usize) {
 /// # Confidence
 /// high - the integration order, bounds and virtual offsets are literal.
 pub unsafe fn integrate_block_velocity_800231f0(this: usize) {
-    let mut rate = DBaseActor::at(this).speed().y() + DaEnBlockMain::at(this).unk_634();
+    let mut rate = DBaseActor::at(this).speed().y() + W283_F32_RATE;
     DBaseActor::at(this).speed().set_y(rate);
     if rate >= W283_F32_TWO {
         rate = W283_F32_TWO;
         DBaseActor::at(this).speed().set_y(rate);
     }
     let vtable = platform::read_u32(this + DaEnBlockMain::OFFSET_VPTR) as usize;
-    let _ = call2(platform::read_u32(vtable + DActor::OFFSET_BC + 0xb4) as usize, this as u32, 1);
+    let _ = call2(
+        platform::read_u32(vtable + DActor::OFFSET_BC + 0xb4) as usize,
+        this as u32,
+        1,
+    );
     let x = DaEnBlockMain::at(this).unk_618() + DBaseActor::at(this).speed().x();
     let y = DaEnBlockMain::at(this).unk_61c() + DBaseActor::at(this).speed().y();
     let z = DaEnBlockMain::at(this).unk_620() + DBaseActor::at(this).speed().z();
@@ -43967,7 +44223,10 @@ pub unsafe fn integrate_block_velocity_800231f0(this: usize) {
     if DaEnBlockMain::at(this).unk_61c() >= W283_F32_ZERO {
         DaEnBlockMain::at(this).set_unk_61c(W283_F32_ZERO);
         let vtable = platform::read_u32(this + DaEnBlockMain::OFFSET_VPTR) as usize;
-        let _ = call1(platform::read_u32(vtable + DActor::OFFSET_BC + 0xac) as usize, this as u32);
+        let _ = call1(
+            platform::read_u32(vtable + DActor::OFFSET_BC + 0xac) as usize,
+            this as u32,
+        );
     }
 }
 

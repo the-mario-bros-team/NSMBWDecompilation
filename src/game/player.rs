@@ -13714,10 +13714,11 @@ pub unsafe fn set_pos_from_yoshi_mouth_80065970(this: usize, source: usize) {
 /// arguments are literal; the effect/transform roles are inferred from the
 /// `0x8016C890` signature.
 pub unsafe fn create_burst_effect_above_center_80065660(this: usize) {
-    let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
-    d_base_actor_get_center_pos_8006ced0(position.as_mut_ptr() as usize, this);
+    let mut position = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 3]);
+    platform::call2(0x8006_CED0, position.as_mut_ptr() as u32, this as u32);
     position[1] = (f32::from_bits(position[1]) + E_LIFT_8042BB54_B233).to_bits();
-    crate::resource::registry::m_ef_create_effect(
+    platform::call5(
+        0x8016_C890,
         E_EFFECT_WM_EN_BURST_S_80309F5C as u32,
         0,
         position.as_mut_ptr() as u32,
