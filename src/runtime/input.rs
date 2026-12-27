@@ -24225,7 +24225,13 @@ pub unsafe fn wud_init_dev_info() -> u32 {
         let address = WUD_LINK_OBJECT_A + 1 + index * 0x46;
         let name = WUD_LINK_OBJECT_A + 7 + index * 0x46;
 
-        if platform::call3(BTA_MEMCMP, name as u32, BTA_NAME_NINTENDO_CNT as u32, 0x10) != 0 {
+        if platform::call3(
+            BTA_MEMCMP,
+            name as u32,
+            WUD_DEVICE_PARAMS as u32 + 0x268,
+            0x10,
+        ) != 0
+        {
             platform::call3(MEMSET, address as u32, 0, 0x46);
         }
 
@@ -24238,7 +24244,7 @@ pub unsafe fn wud_init_dev_info() -> u32 {
                     if platform::call3(
                         BTA_MEMCMP,
                         other_name as u32,
-                        BTA_NAME_NINTENDO_CNT as u32,
+                        WUD_DEVICE_PARAMS as u32 + 0x268,
                         0x10,
                     ) == 0
                     {
@@ -26123,7 +26129,7 @@ pub unsafe fn calc_dpd_variable(block: usize, enable: i32) {
 
     let zero = platform::read_f32(SDA2_F32_4D38);
     let one = platform::read_f32(SDA2_F32_4D2C);
-    let half = platform::read_f32(SDA2_F32_4D34);
+    let divide = |a: f32, b: f32| (a as f64 / b as f64) as f32;
 
     let stick_x = KPADChannel::at(block).unk_dc();
     let stick_y = KPADChannel::at(block).unk_e0();
@@ -26133,6 +26139,8 @@ pub unsafe fn calc_dpd_variable(block: usize, enable: i32) {
     let mut aim_x = stick_x * basis_x + stick_y * basis_y;
     let mut aim_y = stick_y * basis_x - stick_x * basis_y;
 
+    let aim = crate::platform::GuestLocal::at_frame(0x10, [aim_x, aim_y]);
+    let _ = aim.as_ptr();
     if KPADChannel::at(block).unk_5e() as u8 == 0 {
         KPADChannel::at(block).set_unk_34(aim_x);
         KPADChannel::at(block).set_unk_3c(f32::from_bits(platform::read_u32(SDA_KPAD_4B80)));
@@ -26142,12 +26150,15 @@ pub unsafe fn calc_dpd_variable(block: usize, enable: i32) {
     } else {
         aim_x -= KPADChannel::at(block).unk_34();
         aim_y -= KPADChannel::at(block).unk_38();
+        let mut work = crate::platform::GuestLocal::at_frame(8, [aim_x, aim_y]);
+        let _ = work.as_ptr();
         let distance = call_f64_1(KPAD_SQRT_F64, (aim_x * aim_x + aim_y * aim_y) as f64) as f32;
+        [aim_x, aim_y] = *work;
         let dead_zone = KPADChannel::at(block).unk_b8();
 
         if KPADChannel::at(block).unk_564() == 0 {
             let gain = if !(distance >= dead_zone) {
-                let ratio = distance / dead_zone;
+                let ratio = divide(distance, dead_zone);
                 let squared = ratio * ratio;
                 squared * squared
             } else {
@@ -26155,9 +26166,13 @@ pub unsafe fn calc_dpd_variable(block: usize, enable: i32) {
             } * KPADChannel::at(block).unk_bc();
             aim_x = KPADChannel::at(block).unk_34() + gain * aim_x;
             aim_y = KPADChannel::at(block).unk_38() + gain * aim_y;
+            *work = [aim_x, aim_y];
+            let _ = work.as_ptr();
             let length = call_f64_1(KPAD_SQRT_F64, (aim_x * aim_x + aim_y * aim_y) as f64) as f32;
-            aim_x /= length;
-            aim_y /= length;
+            aim_x = divide(work[0], length);
+            aim_y = divide(work[1], length);
+            *work = [aim_x, aim_y];
+            let _ = work.as_ptr();
             let delta_y = aim_y - KPADChannel::at(block).unk_38();
             let delta_x = aim_x - KPADChannel::at(block).unk_34();
             KPADChannel::at(block).set_unk_40(delta_y);
@@ -26167,6 +26182,7 @@ pub unsafe fn calc_dpd_variable(block: usize, enable: i32) {
                 (delta_x * delta_x + delta_y * delta_y) as f64,
             ) as f32;
             KPADChannel::at(block).set_unk_44(magnitude);
+            [aim_x, aim_y] = *work;
             KPADChannel::at(block).set_unk_34(aim_x);
             KPADChannel::at(block).set_unk_38(aim_y);
         } else if !(distance > dead_zone) {
@@ -26174,12 +26190,16 @@ pub unsafe fn calc_dpd_variable(block: usize, enable: i32) {
             KPADChannel::at(block).set_unk_40(f32::from_bits(platform::read_u32(SDA_KPAD_4B7C)));
             KPADChannel::at(block).set_unk_44(zero);
         } else {
-            let gain = KPADChannel::at(block).unk_bc() * ((distance - dead_zone) / distance);
+            let gain = KPADChannel::at(block).unk_bc() * divide(distance - dead_zone, distance);
             aim_x = KPADChannel::at(block).unk_34() + aim_x * gain;
             aim_y = KPADChannel::at(block).unk_38() + aim_y * gain;
+            *work = [aim_x, aim_y];
+            let _ = work.as_ptr();
             let length = call_f64_1(KPAD_SQRT_F64, (aim_x * aim_x + aim_y * aim_y) as f64) as f32;
-            aim_x /= length;
-            aim_y /= length;
+            aim_x = divide(work[0], length);
+            aim_y = divide(work[1], length);
+            *work = [aim_x, aim_y];
+            let _ = work.as_ptr();
             let delta_y = aim_y - KPADChannel::at(block).unk_38();
             let delta_x = aim_x - KPADChannel::at(block).unk_34();
             KPADChannel::at(block).set_unk_40(delta_y);
@@ -26189,12 +26209,16 @@ pub unsafe fn calc_dpd_variable(block: usize, enable: i32) {
                 (delta_x * delta_x + delta_y * delta_y) as f64,
             ) as f32;
             KPADChannel::at(block).set_unk_44(magnitude);
+            [aim_x, aim_y] = *work;
             KPADChannel::at(block).set_unk_34(aim_x);
             KPADChannel::at(block).set_unk_38(aim_y);
         }
     }
 
-    let mut scroll = KPADChannel::at(block).unk_544() / KPADChannel::at(block).unk_4c4();
+    let mut scroll = divide(
+        KPADChannel::at(block).unk_544(),
+        KPADChannel::at(block).unk_4c4(),
+    );
     if KPADChannel::at(block).unk_5e() as u8 == 0 {
         KPADChannel::at(block).set_unk_48(scroll);
         KPADChannel::at(block).set_unk_4c(zero);
@@ -26206,7 +26230,7 @@ pub unsafe fn calc_dpd_variable(block: usize, enable: i32) {
 
         if KPADChannel::at(block).unk_568() == 0 {
             let gain = if !(magnitude >= scroll_zone) {
-                let ratio = magnitude / scroll_zone;
+                let ratio = divide(magnitude, scroll_zone);
                 let squared = ratio * ratio;
                 squared * squared
             } else {
@@ -26223,8 +26247,9 @@ pub unsafe fn calc_dpd_variable(block: usize, enable: i32) {
             KPADChannel::at(block).set_unk_4c(zero);
             KPADChannel::at(block).set_unk_50(zero);
         } else {
-            let gain =
-                KPADChannel::at(block).unk_c4() * ((magnitude - scroll_zone) / magnitude) * scroll;
+            let gain = KPADChannel::at(block).unk_c4()
+                * divide(magnitude - scroll_zone, magnitude)
+                * scroll;
             KPADChannel::at(block).set_unk_4c(gain);
             KPADChannel::at(block).set_unk_50(if gain < zero { -gain } else { gain });
             platform::write_f32(
@@ -26234,6 +26259,11 @@ pub unsafe fn calc_dpd_variable(block: usize, enable: i32) {
         }
     }
 
+    let half = platform::read_f32(SDA2_F32_4D34);
+    let stick_x = KPADChannel::at(block).unk_dc();
+    let stick_y = KPADChannel::at(block).unk_e0();
+    let basis_x = KPADChannel::at(block).unk_4c8();
+    let basis_y = KPADChannel::at(block).unk_4cc();
     let dot = basis_x * stick_x + basis_y * stick_y;
     let offset_x = half * (KPADChannel::at(block).unk_120() + KPADChannel::at(block).unk_12c());
     let cross = -basis_y * stick_x + basis_x * stick_y;
@@ -26247,6 +26277,10 @@ pub unsafe fn calc_dpd_variable(block: usize, enable: i32) {
     let sin = KPADChannel::at(block).unk_d8();
     let mut point_y = -sin * projected_y + cos * projected_x;
     let mut point_x = -cos * projected_y - sin * projected_x;
+    let projected = crate::platform::GuestLocal::at_frame(8, [projected_y, projected_x]);
+    let _ = projected.as_ptr();
+    let point = crate::platform::GuestLocal::at_frame(0x10, [point_y, point_x]);
+    let _ = point.as_ptr();
 
     if KPADChannel::at(block).unk_5e() as u8 == 0 {
         KPADChannel::at(block).set_unk_20(point_y);
@@ -26257,15 +26291,18 @@ pub unsafe fn calc_dpd_variable(block: usize, enable: i32) {
     } else {
         point_y -= KPADChannel::at(block).unk_20();
         point_x -= KPADChannel::at(block).unk_24();
+        let diff = crate::platform::GuestLocal::at_frame(8, [point_y, point_x]);
+        let _ = diff.as_ptr();
         let distance = call_f64_1(
             KPAD_SQRT_F64,
             (point_y * point_y + point_x * point_x) as f64,
         ) as f32;
+        [point_y, point_x] = *diff;
         let point_zone = KPADChannel::at(block).unk_b0();
 
         if KPADChannel::at(block).unk_560() == 0 {
             let gain = if !(distance >= point_zone) {
-                let ratio = distance / point_zone;
+                let ratio = divide(distance, point_zone);
                 let squared = ratio * ratio;
                 squared * squared
             } else {
@@ -26293,7 +26330,7 @@ pub unsafe fn calc_dpd_variable(block: usize, enable: i32) {
             KPADChannel::at(block).set_unk_2c(f32::from_bits(platform::read_u32(SDA_KPAD_4B7C)));
             KPADChannel::at(block).set_unk_30(zero);
         } else {
-            let gain = KPADChannel::at(block).unk_b4() * ((distance - point_zone) / distance);
+            let gain = KPADChannel::at(block).unk_b4() * divide(distance - point_zone, distance);
             let delta_y = gain * point_y;
             let delta_x = gain * point_x;
             KPADChannel::at(block).set_unk_28(delta_y);
@@ -26364,7 +26401,7 @@ pub unsafe fn kpad_init_ex(status_bank: u32, size: u32) {
     let period = crate::platform::guest_fn!(0x801E_3890usize, fn() -> u8)();
     let zero = platform::read_f32(SDA2_F32_4D38);
     let one = platform::read_f32(SDA2_F32_4D2C);
-    let diagonal = platform::read_f32(SDA2_F32_4D24);
+
     let count = size >> 2;
     let zero64_lo = platform::read_u32(SDA2_F64_4D00);
     let zero64_hi = crate::game::layouts::Sda2F644d00Record::at(SDA2_F64_4D00).unk_4();
@@ -26403,7 +26440,7 @@ pub unsafe fn kpad_init_ex(status_bank: u32, size: u32) {
         }
 
         KPADChannel::at(block as usize).set_unk_556(1);
-        KPADChannel::at(block as usize).set_unk_559(wpad_get_dpd_format(channel) as u32);
+        platform::write_u8(block + 0x559, wpad_get_dpd_format(channel));
         KPADChannel::at(block as usize).set_unk_5c(0xFD);
         KPADChannel::at(block as usize).set_unk_5f(0);
         KPADChannel::at(block as usize)
@@ -26421,17 +26458,18 @@ pub unsafe fn kpad_init_ex(status_bank: u32, size: u32) {
         KPADChannel::at(block as usize)
             .set_unk_e8(f32::from_bits(platform::read_u32(SDA_KPAD_4B94)));
 
+        let diagonal = platform::read_f32(SDA2_F32_4D24);
         let length = call_f64_1(KPAD_SQRT_F64, ((one * one) + (diagonal * diagonal)) as f64) as f32;
         let offset_x = KPADChannel::at(block as usize).unk_e4();
         let offset_y = KPADChannel::at(block as usize).unk_e8();
         let mut horizontal = one;
         let mut vertical = diagonal;
-        if zero <= offset_x {
+        if !(offset_x < zero) {
             horizontal -= offset_x;
         } else {
             horizontal += offset_x;
         }
-        if zero <= offset_y {
+        if !(offset_y < zero) {
             vertical -= offset_y;
         } else {
             vertical += offset_y;
@@ -26483,10 +26521,14 @@ pub unsafe fn kpad_init_ex(status_bank: u32, size: u32) {
             status += 1;
         }
 
-        let base = KPADChannel::at(block as usize).unk_4bc() as usize;
         let mut slot = 0u32;
         while slot < KPADChannel::at(block as usize).unk_4c0() as u32 {
-            platform::write_u8(base + slot as usize * 0x38 + 0x29, 0xFF);
+            let base = KPADChannel::at(block).unk_4bc() as u32;
+            platform::write_u8(
+                base.wrapping_add(slot.wrapping_mul(0x38))
+                    .wrapping_add(0x29) as usize,
+                0xff,
+            );
             slot += 1;
         }
 
@@ -26507,7 +26549,7 @@ pub unsafe fn kpad_init_ex(status_bank: u32, size: u32) {
     let mut channel = 3i32;
     let mut block = 0x803A_2B30usize;
     loop {
-        if wud_get_status() == 3 {
+        if call0_ret(0x801D_FB30) == 3 {
             crate::platform::call2(0x801E_14E0, channel as u32, 0);
         }
         KPADChannel::at(block as usize).set_unk_554(1);
@@ -26524,17 +26566,17 @@ pub unsafe fn kpad_init_ex(status_bank: u32, size: u32) {
     crate::game::layouts::KpadBasis30a8Record::at(KPAD_BASIS_30A8).set_unk_c(zero);
     crate::game::layouts::KpadBasis30a8Record::at(KPAD_BASIS_30A8).set_unk_10(zero);
 
-    let angle = platform::read_f32(SDA2_F32_4CE4) * platform::read_f32(SDA_KPAD_5DE4);
-    let cosine = call_f64_1(KPAD_COS_802E7FBC, angle as f64) as f32;
-    let sine = call_f64_1(KPAD_SIN_802E84C4, angle as f64) as f32;
-    crate::game::layouts::KpadBasis30a8Record::at(KPAD_BASIS_30A8).set_unk_14(cosine);
-    crate::game::layouts::KpadBasis30a8Record::at(KPAD_BASIS_30A8).set_unk_18(-sine);
-    crate::game::layouts::KpadBasis30a8Record::at(KPAD_BASIS_30A8).set_unk_1c(zero);
-    crate::game::layouts::KpadBasis30a8Record::at(KPAD_BASIS_30A8).set_unk_20(zero);
-    crate::game::layouts::KpadBasis30a8Record::at(KPAD_BASIS_30A8).set_unk_24(sine);
-    crate::game::layouts::KpadBasis30a8Record::at(KPAD_BASIS_30A8).set_unk_28(cosine);
-    crate::game::layouts::KpadBasis30a8Record::at(KPAD_BASIS_30A8).set_unk_2c(zero);
-
+    let angle = || (platform::read_f32(SDA2_F32_4CE4) * platform::read_f32(SDA_KPAD_5DE4)) as f64;
+    let basis = crate::game::layouts::KpadBasis30a8Record::at(KPAD_BASIS_30A8);
+    basis.set_unk_14(call_f64_1(KPAD_COS_802E7FBC, angle()) as f32);
+    let sine = call_f64_1(KPAD_SIN_802E84C4, angle());
+    basis.set_unk_1c(zero);
+    basis.set_unk_18((-sine) as f32);
+    basis.set_unk_20(zero);
+    basis.set_unk_24(call_f64_1(KPAD_SIN_802E84C4, angle()) as f32);
+    let cosine = call_f64_1(KPAD_COS_802E7FBC, angle()) as f32;
+    basis.set_unk_2c(zero);
+    basis.set_unk_28(cosine);
     platform::write_u8(SDA_KPAD_4B84, 1);
     platform::call1(WPAD_ARG_HOOK, platform::read_u32(SDA_KPAD_5E60));
 }
