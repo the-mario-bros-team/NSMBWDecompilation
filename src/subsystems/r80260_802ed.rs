@@ -2014,7 +2014,7 @@ pub unsafe fn set_flag_and_mirror_child_80284a40(this: usize, value: u32) {
 /// - Table: slot `2` of the run at `0x8034F318` (word at `0x8034F320`), role
 ///   unknown.
 /// - Observed: enters the `0x354` context, then returns after leaving it when
-///   `+0xCC` is set or when `r4 > *(+0xE8)` or `*(+0xE8) > r5`; otherwise
+///   `+0xCC` is clear or when `r4 > *(+0xE8)` or `*(+0xE8) > r5`; otherwise
 ///   enters again, unlinks the `+0xC0` node from the `0x8027B5F0` manager
 ///   through `0x8027BA90` when `+0xCD` is set, unlinks the `+0xB4` node through
 ///   `0x80268C60`/`0x80268D80` when `+0xCC` is set, enters once more, calls

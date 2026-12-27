@@ -5020,8 +5020,8 @@ pub unsafe fn finish_demo_jump_with_effect_and_sound_800f8680(this: u32, mode: i
     1
 }
 
-/// Returns `1` only when every node found in the five-entry table
-/// `0x802F33C0` has bit 0 set in its virtual `+0xF4` result.
+/// Checks the first nonempty node list in the five-entry table at `0x802F33C0`.
+/// Returns `1` if all visited nodes pass or all five lists are empty.
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row for `0x800F9080`.
@@ -5032,8 +5032,7 @@ pub unsafe fn finish_demo_jump_with_effect_and_sound_800f8680(this: u32, mode: i
 /// - Observed: `stwu r1,-0x20`; loops `i = 0..5` over the halfword table at
 ///   `0x802F33C0`; `0x80162D50(table[i], node)` walks a node list, and for each
 ///   node `virtual +0xF4(node)` is ANDed into a running flag via
-///   `(v | -v) >> 31`; a node whose result bit is clear clears the flag, and an
-///   empty list leaves it unchanged; returns the flag (`1` initially).
+///   `(v | -v) >> 31`. Only an empty list advances the table index.
 ///
 /// # Arguments
 /// None.

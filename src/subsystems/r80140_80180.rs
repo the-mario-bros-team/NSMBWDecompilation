@@ -1167,8 +1167,7 @@ pub unsafe fn name_suffix_matches_8015a2b0(this: usize, object: u32) -> u32 {
 /// - Observed: a null `this` skips the body. `addic. r0,r3,0x208` (repeated
 ///   once) and `addic. r3,r0,24` guard `0x8015F9F0(this + 0x220, 0)`;
 ///   `0x800C89A0(this + 0x70, -1)` and `0x8006C490(this, 0)` follow; then a
-///   signed `bc 4,1` on `flag` guards `0x802B9280(this)`; `mr r3,r31` returns
-///   `this`.
+///   positive `flag` calls `0x80162920(this)`. The result is `this` from `r30`.
 ///
 /// # Arguments
 /// * `this` - object being destroyed (r3); may be null.

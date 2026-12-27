@@ -3202,8 +3202,8 @@ pub unsafe fn call_interface_slot_c_80062060(interface: u32, object: u32) -> u32
 /// Nothing.
 ///
 /// # Safety
-/// The `+0x3DC` run must contain `(+0x3E0 - +0x3DC) / 0xE4` writable track
-/// records and the `+0x3E4` source at least as many 16-byte records.
+/// When `+0x3D8` is set, at least one writable track and one 16-byte source
+/// record are required. The loop tests the end only after processing a track.
 ///
 /// # Confidence
 /// medium - the gate, strides, four-float copy and both calls are literal;

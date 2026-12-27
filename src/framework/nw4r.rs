@@ -665,11 +665,10 @@ pub unsafe fn nw4r_snd_remote_speaker_continue_alarm_handler(alarm: u32) {
     platform::call1(IRQ_RESTORE, token);
 }
 
-/// Alarm B handler: cancels alarm A and clears both alarm flags.
+/// Handles the remote speaker interval alarm.
 ///
-/// Resolves the slot from the alarm's user data, then, if the slot still thinks
-/// alarm A is armed, cancels it and clears `+0x06`. It always clears `+0x07`
-/// (alarm B) and restores the interrupt state.
+/// If flag B at `+0x07` is set, cancels alarm A and clears `+0x06`.
+/// Always clears `+0x07` and restores the interrupt state.
 ///
 /// # Original
 /// - Ghidra: `FUN_80270a60` at `0x80270A60` (112 bytes)
@@ -683,7 +682,7 @@ pub unsafe fn nw4r_snd_remote_speaker_continue_alarm_handler(alarm: u32) {
 ///
 /// # Side effects
 /// - possibly `OSCancelAlarm(slot + 0x40)`,
-/// - writes `slot + 0x06 = 0`, `slot + 0x07 = 0`.
+/// - clears flag A on cancellation and always clears flag B.
 ///
 /// # Safety
 /// `alarm` must be a live `OSAlarm` with its `+0x28` user data pointing at a

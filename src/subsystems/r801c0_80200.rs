@@ -374,10 +374,10 @@ pub unsafe fn reserve_buffer_range_801d50b0(this: u32, offset: u32, count: u32) 
 ///   returning 0 yields `-128`; phase `+0x8A` must be 3 with `arg == 0` or 5
 ///   with `arg != 0`, else `-8`; kind `+0x88 == 1` waits on
 ///   `0x80227A40([this])`, sets phase `+0x89 = 7` and `+0x8A = 4/6`, then
-///   returns `0x801DA570`; other kinds 0/2/3 run `0x80227A40([this])`,
+///   converts the close status through `0x801DA570`. Kinds 2 and 3 run `0x80227A40([this])`,
 ///   `0x80227A40([this+4])`, `0x80227040(this+0x48, this+8)`, set phases
 ///   6/7/8, and for `arg == 0` call `0x801DA7B0(r1+8, this+0x48)` and
-///   `0x80226E90(r1+8)` before phase 9/4 or 6; the default kind prints
+///   `0x80226E90(r1+8)`. Only success advances to 9/4. The default kind prints
 ///   `0x803435B0` through `0x8015F730` and returns `-8`.
 ///
 /// # Arguments

@@ -3731,8 +3731,8 @@ pub unsafe fn run_due_alarm_801ab760(_exception: u32, context: u32) {
 ///
 /// # Confidence
 /// high - every bitmask, exception-table address, format-string pointer, MMIO
-/// load and `r13`-relative global is literal; `OSLoadContext` paths return
-/// because `0x801ACE30` never returns on hardware.
+/// load and `r13`-relative global is literal. `OSLoadContext` transfers control
+/// on hardware. A returning guest stub continues at the next instruction.
 pub unsafe fn dispatch_exception_801ad8a0(exception: u32, context: u32, dsisr: u32, dar: u32) {
     let mut exception = exception;
     let context_view = OSContext::at(context as usize);
