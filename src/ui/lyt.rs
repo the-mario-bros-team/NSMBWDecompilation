@@ -968,8 +968,9 @@ pub(crate) unsafe fn call5(addr: usize, a: u32, b: u32, c: u32, d: u32, e: u32) 
 /// high - shape is identical at every call site.
 #[inline]
 pub(crate) unsafe fn vtable_method(obj: usize, vtable_off: usize, method_off: usize) -> usize {
-    let vtable = platform::read_u32(obj + vtable_off) as usize;
-    platform::read_u32(vtable + method_off) as usize
+    // Both `lwz` effective addresses wrap at 32 bits, as on the PowerPC.
+    let vtable = platform::read_u32((obj as u32).wrapping_add(vtable_off as u32) as usize);
+    platform::read_u32(vtable.wrapping_add(method_off as u32) as usize) as usize
 }
 
 /// Copies three consecutive big-endian words (a pane translation vector).

@@ -11012,8 +11012,9 @@ pub unsafe fn update_pakkun_fire_attack_state_80029c20(this: usize) {
         1 => {
             let class = platform::call1(vtable_method(this, 0x60, 0x2EC), p32(this));
             act.set_facing(class as u8);
+            // observed: `rlwinm r0,r3,1,23,30` indexes the table by the low byte (the `stb`).
             let target =
-                B262TableS167ce0Data::at(B262_TABLE_S16_7CE0).unk_0(class as usize) as i16 as i32;
+                B262TableS167ce0Data::at(B262_TABLE_S16_7CE0).unk_0((class & 0xFF) as usize) as i16 as i32;
             crate::game::task::step_short_clamped_wrap(
                 (this + 0x102) as *mut i16,
                 target,
@@ -11033,7 +11034,7 @@ pub unsafe fn update_pakkun_fire_attack_state_80029c20(this: usize) {
             let class = platform::call1(vtable_method(this, 0x60, 0x2EC), p32(this));
             act.set_facing(class as u8);
             let target =
-                B262TableS167ce0Data::at(B262_TABLE_S16_7CE0).unk_0(class as usize) as i16 as i32;
+                B262TableS167ce0Data::at(B262_TABLE_S16_7CE0).unk_0((class & 0xFF) as usize) as i16 as i32;
             crate::game::task::step_short_clamped_wrap(
                 (this + 0x102) as *mut i16,
                 target,
@@ -11059,7 +11060,7 @@ pub unsafe fn update_pakkun_fire_attack_state_80029c20(this: usize) {
             let class = platform::call1(vtable_method(this, 0x60, 0x2EC), p32(this));
             act.set_facing(class as u8);
             let target =
-                B262TableS167ce0Data::at(B262_TABLE_S16_7CE0).unk_0(class as usize) as i16 as i32;
+                B262TableS167ce0Data::at(B262_TABLE_S16_7CE0).unk_0((class & 0xFF) as usize) as i16 as i32;
             let stepped = crate::game::task::step_short_clamped_wrap(
                 (this + 0x102) as *mut i16,
                 target,
@@ -16157,16 +16158,16 @@ pub unsafe fn call_member_544_slot_14_800334c0(this: usize) -> u32 {
 pub unsafe fn destroy_kuribo_big_actor_80034d40(this: usize, flag: i32) -> usize {
     let kuribo_big = HudKuriboBigActor::at(this);
     if this != 0 {
-        if this + 0x5F0 != 0 {
+        if platform::member_addr_nonzero(this, 0x5F0) {
             kuribo_big.set_unk_5f0(p32(VT_80329958_E262));
             platform::call1(FN_8016D4B0_E262, p32(this + 0x5F0));
-            if this + 0x5F0 != 0 {
+            if platform::member_addr_nonzero(this, 0x5F0) {
                 platform::call2(FN_802D7B20_E262, p32(this + 0x5F0), 0);
             }
         }
 
         platform::call2(FN_80166A70_E262, p32(this + 0x5C0), 0xFFFF_FFFF);
-        if this + 0x584 != 0 {
+        if platform::member_addr_nonzero(this, 0x584) {
             platform::call2(FN_80168D80_E262, p32(this + 0x584), 0);
         }
         platform::call2(FN_80169D20_E262, p32(this + 0x544), 0xFFFF_FFFF);

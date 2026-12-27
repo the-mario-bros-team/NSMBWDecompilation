@@ -277,19 +277,27 @@ pub unsafe fn s_f_state_id_da_en_syncro_barnar_is_same_name(object: usize, name:
 pub unsafe fn syncro_barnar_destruct_80b0b020(this: usize, mode: i32) -> usize {
     let syncro = DaEnSyncroBarnar::at(this);
     if this != 0 {
-        syncro.set_unk_ae0(0x8032_9958);
-        call1(LEVEL_EFFECT_CLEANUP, (this + DaEnSyncroBarnar::OFFSET_UNK_AE0) as u32);
-        call2(EFFECT_DT, (this + DaEnSyncroBarnar::OFFSET_UNK_AE0) as u32, 0);
-        syncro.set_unk_9b8(0x8032_9958);
-        call1(LEVEL_EFFECT_CLEANUP, (this + DaEnSyncroBarnar::OFFSET_UNK_9B8) as u32);
-        call2(EFFECT_DT, (this + DaEnSyncroBarnar::OFFSET_UNK_9B8) as u32, 0);
+        if crate::platform::member_addr_nonzero(this, DaEnSyncroBarnar::OFFSET_UNK_AE0) {
+            syncro.set_unk_ae0(0x8032_9958);
+            call1(LEVEL_EFFECT_CLEANUP, (this + DaEnSyncroBarnar::OFFSET_UNK_AE0) as u32);
+            call2(EFFECT_DT, (this + DaEnSyncroBarnar::OFFSET_UNK_AE0) as u32, 0);
+        }
+        if crate::platform::member_addr_nonzero(this, DaEnSyncroBarnar::OFFSET_UNK_9B8) {
+            syncro.set_unk_9b8(0x8032_9958);
+            call1(LEVEL_EFFECT_CLEANUP, (this + DaEnSyncroBarnar::OFFSET_UNK_9B8) as u32);
+            call2(EFFECT_DT, (this + DaEnSyncroBarnar::OFFSET_UNK_9B8) as u32, 0);
+        }
         if this != 0 {
-            syncro.set_unk_86c(0x8032_9958);
-            call1(LEVEL_EFFECT_CLEANUP, (this + DaEnSyncroBarnar::OFFSET_UNK_86C) as u32);
-            call2(EFFECT_DT, (this + DaEnSyncroBarnar::OFFSET_UNK_86C) as u32, 0);
-            syncro.set_unk_744(0x8032_9958);
-            call1(LEVEL_EFFECT_CLEANUP, (this + DaEnSyncroBarnar::OFFSET_UNK_744) as u32);
-            call2(EFFECT_DT, (this + DaEnSyncroBarnar::OFFSET_UNK_744) as u32, 0);
+            if crate::platform::member_addr_nonzero(this, DaEnSyncroBarnar::OFFSET_UNK_86C) {
+                syncro.set_unk_86c(0x8032_9958);
+                call1(LEVEL_EFFECT_CLEANUP, (this + DaEnSyncroBarnar::OFFSET_UNK_86C) as u32);
+                call2(EFFECT_DT, (this + DaEnSyncroBarnar::OFFSET_UNK_86C) as u32, 0);
+            }
+            if crate::platform::member_addr_nonzero(this, DaEnSyncroBarnar::OFFSET_UNK_744) {
+                syncro.set_unk_744(0x8032_9958);
+                call1(LEVEL_EFFECT_CLEANUP, (this + DaEnSyncroBarnar::OFFSET_UNK_744) as u32);
+                call2(EFFECT_DT, (this + DaEnSyncroBarnar::OFFSET_UNK_744) as u32, 0);
+            }
             call2(D_BG_CTR_DT, syncro.unk_62c_addr(), 0xFFFF_FFFF);
             call2(ANM_TEX_SRT_DT, syncro.unk_5f8_addr(), 0xFFFF_FFFF);
             call2(MDL_DT, syncro.unk_5b4_addr(), 0xFFFF_FFFF);

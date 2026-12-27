@@ -1073,12 +1073,16 @@ pub unsafe fn da_castle_lemmy_ball_c_class_init() -> usize {
 pub unsafe fn destroy_lemmy_ball_806708e0(this: usize, free: i32) -> usize {
     if this != 0 {
         abi_call2!(0x8016_76A0, this + DaCastleLemmyBall::OFFSET_TEX_SRT_ANIM, 0xFFFF_FFFF);
-        DaCastleLemmyBall::at(this).set_effect_6fc(0x8032_9958);
-        abi_call1!(0x8016_D4B0, this + DaCastleLemmyBall::OFFSET_EFFECT_6FC);
-        abi_call2!(0x802D_7B20, this + DaCastleLemmyBall::OFFSET_EFFECT_6FC, 0);
+        if platform::member_addr_nonzero(this, DaCastleLemmyBall::OFFSET_EFFECT_6FC) {
+            DaCastleLemmyBall::at(this).set_effect_6fc(0x8032_9958);
+            abi_call1!(0x8016_D4B0, this + DaCastleLemmyBall::OFFSET_EFFECT_6FC);
+            abi_call2!(0x802D_7B20, this + DaCastleLemmyBall::OFFSET_EFFECT_6FC, 0);
+        }
         abi_call2!(0x800E_8160, this + DaCastleLemmyBall::OFFSET_UNK_6DC, 0xFFFF_FFFF);
         abi_call2!(0x8007_F810, this + DaCastleLemmyBall::OFFSET_BG_COLLISION, 0xFFFF_FFFF);
-        abi_call2!(0x8016_8D80, this + DaCastleLemmyBall::OFFSET_CHR_ANIM, 0);
+        if platform::member_addr_nonzero(this, DaCastleLemmyBall::OFFSET_CHR_ANIM) {
+            abi_call2!(0x8016_8D80, this + DaCastleLemmyBall::OFFSET_CHR_ANIM, 0);
+        }
         abi_call2!(0x8016_9D20, this + DaCastleLemmyBall::OFFSET_MODEL, 0xFFFF_FFFF);
         abi_call2!(0x8006_9060, this + DaCastleLemmyBall::OFFSET_ALLOCATOR_524, 0xFFFF_FFFF);
         abi_call2!(0x8009_5130, this, 0);
@@ -1154,20 +1158,32 @@ pub unsafe fn count_float_steps_80671280(this: usize) -> i32 {
 /// high - the destructor order, vtables and guards are literal.
 pub unsafe fn da_castle_lemmy_ball_destruct(this: usize, free: i32) -> usize {
     if this != 0 {
-        DaCastleLemmyBall::at(this).set_effect_af4(0x8032_9958);
-        abi_call1!(0x8016_D4B0, this + DaCastleLemmyBall::OFFSET_EFFECT_AF4);
-        abi_call2!(0x802D_7B20, this + DaCastleLemmyBall::OFFSET_EFFECT_AF4, 0);
-        abi_call2!(0x802D_7B20, this + DaCastleLemmyBall::OFFSET_EFFECT_9E0, 0);
-        DaCastleLemmyBall::at(this).set_effect_8b8(0x8032_9958);
-        abi_call1!(0x8016_D4B0, this + DaCastleLemmyBall::OFFSET_EFFECT_8B8);
-        abi_call2!(0x802D_7B20, this + DaCastleLemmyBall::OFFSET_EFFECT_8B8, 0);
+        // observed: each embedded member's teardown sits behind the
+        // compiler's `addic.`/`beq` null test of its address.
+        if platform::member_addr_nonzero(this, DaCastleLemmyBall::OFFSET_EFFECT_AF4) {
+            DaCastleLemmyBall::at(this).set_effect_af4(0x8032_9958);
+            abi_call1!(0x8016_D4B0, this + DaCastleLemmyBall::OFFSET_EFFECT_AF4);
+            abi_call2!(0x802D_7B20, this + DaCastleLemmyBall::OFFSET_EFFECT_AF4, 0);
+        }
+        if platform::member_addr_nonzero(this, DaCastleLemmyBall::OFFSET_EFFECT_9E0) {
+            abi_call2!(0x802D_7B20, this + DaCastleLemmyBall::OFFSET_EFFECT_9E0, 0);
+        }
+        if platform::member_addr_nonzero(this, DaCastleLemmyBall::OFFSET_EFFECT_8B8) {
+            DaCastleLemmyBall::at(this).set_effect_8b8(0x8032_9958);
+            abi_call1!(0x8016_D4B0, this + DaCastleLemmyBall::OFFSET_EFFECT_8B8);
+            abi_call2!(0x802D_7B20, this + DaCastleLemmyBall::OFFSET_EFFECT_8B8, 0);
+        }
         abi_call2!(0x8016_76A0, this + DaCastleLemmyBall::OFFSET_TEX_SRT_ANIM, 0xFFFF_FFFF);
-        DaCastleLemmyBall::at(this).set_effect_6fc(0x8032_9958);
-        abi_call1!(0x8016_D4B0, this + DaCastleLemmyBall::OFFSET_EFFECT_6FC);
-        abi_call2!(0x802D_7B20, this + DaCastleLemmyBall::OFFSET_EFFECT_6FC, 0);
+        if platform::member_addr_nonzero(this, DaCastleLemmyBall::OFFSET_EFFECT_6FC) {
+            DaCastleLemmyBall::at(this).set_effect_6fc(0x8032_9958);
+            abi_call1!(0x8016_D4B0, this + DaCastleLemmyBall::OFFSET_EFFECT_6FC);
+            abi_call2!(0x802D_7B20, this + DaCastleLemmyBall::OFFSET_EFFECT_6FC, 0);
+        }
         abi_call2!(0x800E_8160, this + DaCastleLemmyBall::OFFSET_UNK_6DC, 0xFFFF_FFFF);
         abi_call2!(0x8007_F810, this + DaCastleLemmyBall::OFFSET_BG_COLLISION, 0xFFFF_FFFF);
-        abi_call2!(0x8016_8D80, this + DaCastleLemmyBall::OFFSET_CHR_ANIM, 0);
+        if platform::member_addr_nonzero(this, DaCastleLemmyBall::OFFSET_CHR_ANIM) {
+            abi_call2!(0x8016_8D80, this + DaCastleLemmyBall::OFFSET_CHR_ANIM, 0);
+        }
         abi_call2!(0x8016_9D20, this + DaCastleLemmyBall::OFFSET_MODEL, 0xFFFF_FFFF);
         abi_call2!(0x8006_9060, this + DaCastleLemmyBall::OFFSET_ALLOCATOR_524, 0xFFFF_FFFF);
         abi_call2!(0x8009_5130, this, 0);

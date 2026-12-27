@@ -389,11 +389,15 @@ pub unsafe fn goomba_middle_play_sound_1ff_80ac7bc0(this: usize) {
 pub unsafe fn da_en_middle_kuribo_destruct(this: usize, mode: i32) -> usize {
     let middle_kuribo = DaEnMiddleKuribo::at(this);
     if this != 0 {
-        middle_kuribo.set_unk_5f0(WORD_80329958);
-        call1(LEVEL_EFFECT_CLEANUP, (this + DaEnMiddleKuribo::OFFSET_UNK_5F0) as u32);
-        call2(EFFECT_DT, (this + DaEnMiddleKuribo::OFFSET_UNK_5F0) as u32, 0);
+        if crate::platform::member_addr_nonzero(this, DaEnMiddleKuribo::OFFSET_UNK_5F0) {
+            middle_kuribo.set_unk_5f0(WORD_80329958);
+            call1(LEVEL_EFFECT_CLEANUP, (this + DaEnMiddleKuribo::OFFSET_UNK_5F0) as u32);
+            call2(EFFECT_DT, (this + DaEnMiddleKuribo::OFFSET_UNK_5F0) as u32, 0);
+        }
         call2(ANM_TEX_PAT_DT, (this + DaEnMiddleKuribo::OFFSET_UNK_5C0) as u32, 0xFFFF_FFFF);
-        call2(FANM_DT, (this + DaEnMiddleKuribo::OFFSET_UNK_584) as u32, 0);
+        if crate::platform::member_addr_nonzero(this, DaEnMiddleKuribo::OFFSET_UNK_584) {
+            call2(FANM_DT, (this + DaEnMiddleKuribo::OFFSET_UNK_584) as u32, 0);
+        }
         call2(MDL_DT, middle_kuribo.unk_544_addr(), 0xFFFF_FFFF);
         call2(D_HEAP_ALLOCATOR_DT, middle_kuribo.unk_524_addr(), 0xFFFF_FFFF);
         call2(D_EN_DT, this as u32, 0);
