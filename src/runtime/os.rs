@@ -28680,7 +28680,8 @@ pub unsafe fn os_signal_cond(queue: usize) {
 /// - `out_glyph`: receives the result of `0x801AFDB0(flag, code)`.
 ///
 /// # Returns
-/// Nothing.
+/// The text cursor after decoding. Callers without a guest register file
+/// use zero for the incoming r31 fallback.
 ///
 /// # Side effects
 /// Two stores through the out pointers; the decoder helpers only read.
@@ -28695,10 +28696,26 @@ pub unsafe fn os_signal_cond(queue: usize) {
 /// argument, because the export reuses the same register (`iVar7`) for both
 /// and only overwrites it with `1` inside the remap branch.
 pub unsafe fn parse_string_w(mode: u32, text: usize, out_font: usize, out_glyph: usize) -> u32 {
+    parse_string_w_with_r31(mode, text, out_font, out_glyph, 0)
+}
+
+/// Entry for adapters with the caller's register file. At 0x801B0824 the
+/// original stores r31 even when no font was selected, including a zero
+/// code point in modes 3 through 5.
+///
+/// # Safety
+/// The same pointer requirements as [`parse_string_w`] apply.
+pub unsafe fn parse_string_w_with_r31(
+    mode: u32,
+    text: usize,
+    out_font: usize,
+    out_glyph: usize,
+    incoming_r31: u32,
+) -> u32 {
     let mut code = crate::platform::GuestLocal::at_frame(8, [0u32; 1]);
     let _ = code.as_ptr();
     let mut cursor = text;
-    let mut font = 0u32;
+    let mut font = incoming_r31;
     // `code` starts as the raw byte of modes 0/1 so the allocator still gets
     // the decoded value when the character never reaches `0x8038FA68`-style
     // remapping.
