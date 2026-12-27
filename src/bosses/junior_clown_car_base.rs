@@ -1599,9 +1599,9 @@ pub unsafe fn s_f_state_id_d_en_jr_clown_base_is_same_name(this: usize, path: us
 /// rounded value of `1.0` (i.e. `2`), `remainder` is `int(|+0x73C|) % 180`
 /// (C truncating remainder, hence the magic `0xB60B60B7` / `srawi 7` quotient),
 /// `mixed = r7 ^ remainder`, `folded = (mixed >> 1) - (mixed & r7)`, and the
-/// body is skipped when bit 30 of `folded` is set. Over the reachable remainder
-/// range (`-179..=179`) `folded` is tiny, so this is the non-negative test the
-/// Ghidra export prints (`-1 < ...`); the literal bit probe is kept here.
+/// body is skipped when `folded` is negative (`srwi r0,r0,31` at `0x800A3DE8`
+/// keeps its sign bit, then `cmpwi`/`bne`), the `-1 < ...` test the Ghidra
+/// export prints.
 ///
 /// # Original
 /// - Ghidra: `FUN_800a3d30` at `0x800A3D30` (380 bytes)
@@ -1630,8 +1630,7 @@ pub unsafe fn s_f_state_id_d_en_jr_clown_base_is_same_name(this: usize, path: us
 ///
 /// # Confidence
 /// high - regime split, wrap period, decay constant, the `ceil` arithmetic and
-/// the approach call are all literal; the bit-30 guard is reproduced rather
-/// than folded into a sign test.
+/// the approach call are all literal, and so is the sign-bit guard.
 pub unsafe fn d_en_jr_clown_base_calc_propeller_rot(this: usize) {
     let rounded_one = read_f32(W223_F_ONE);
     let mut mask: u32;
@@ -1661,7 +1660,7 @@ pub unsafe fn d_en_jr_clown_base_calc_propeller_rot(this: usize) {
     let mixed = mask ^ (remainder as u32);
     let halved = (mixed as i32) >> 1;
     let folded = halved.wrapping_sub((mixed & mask) as i32);
-    if (((folded as u32) << 1) & 0x8000_0000) != 0 {
+    if folded < 0 {
         return;
     }
     let period = read_f32(W223_F_180);

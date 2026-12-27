@@ -374,7 +374,7 @@ pub unsafe fn return_data_80377a04_80a181c0() -> u32 {
 /// The parameter object at `+0x524` is constructed by `0x800690C0`, the model
 /// manager is opened by `0x800DF180` and the model/clip lookups are
 /// `0x80239E30`/`0x8023A200`/`0x8023A270`. The spawn flag word at `+0x04`
-/// (bit 24) selects one of the two blend rates (`0x80B2B494`/`0x80B2B498`)
+/// (bit 25) selects one of the two blend rates (`0x80B2B494`/`0x80B2B498`)
 /// for the `+0x5B8` holder.
 ///
 /// # Original
@@ -467,8 +467,9 @@ pub unsafe fn load_daikonbou_model_80a18280(this: usize) {
         1,
     );
 
-    // observed: spawn flag bit 24 selects the alternate blend rate.
-    let alternate = (platform::read_u32(this + 4) >> 0x18) & 1 == 1;
+    // observed 0x80A18380: `rlwinm r0,r0,7,31,31` keeps spawn flag bit 25, which
+    // selects the alternate blend rate.
+    let alternate = (platform::read_u32(this + 4) >> 25) & 1 == 1;
     let rate = if alternate {
         crate::platform::rel(EN85_FLOAT_80B2B494)
     } else {

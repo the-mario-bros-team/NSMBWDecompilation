@@ -283,9 +283,9 @@ pub unsafe fn build_cart_chain_806eeca0(this: usize) -> u32 {
     let span = Rec806eeca0This::at(this).unk_14() as i16 as i32;
     let count = Rec806eeca0This::at(this).unk_16() as i16 as i32;
     let step = span.checked_div(count).unwrap_or(0) as i16 as i32;
-    // observed: `rlwinm r0,r5,1,31,31` is always zero, so `add` + `srawi`
-    // folds to an arithmetic `>> 1`.
-    let half = span >> 1;
+    // observed 0x806EED54..0x806EED6C: `lha` sign-extends the span, then
+    // `rlwinm r0,r5,1,31,31` / `add` / `srawi 1` divide it by two toward zero.
+    let half = span / 2;
 
     let object = abi_call6!(0x8006_4680, 0x116, Rec806eeca0This::at(this).unk_28(), 0, 0, 0, 0) as usize;
     DBaseActor::at(object).set_unk_394((count as u32) as i32);
