@@ -126,6 +126,18 @@ fn rests(sys: &System) -> Option<[u32; 4]> {
 }
 
 impl Practice {
+    /// The local player can interact with a real course this field.
+    pub(super) fn can_exercise_actors(&self, sys: &System) -> bool {
+        self.stats.in_course
+            && self.checking.is_none()
+            && self.stats.frames > 0
+            && !self.stats.goal
+            && read32(sys, SCENE.va()) == Some((u32::from(NO_SCENE) << 16) | u32::from(SCENE_STAGE))
+            && sys.mem.ram(START_GAME_INFO.va() + 7, 1).is_some_and(|b| b[0] == 0)
+            && self.timer != 0
+            && sys.mem.ram(self.timer + 12, 1).is_some_and(|b| b[0] == 0)
+    }
+
     /// After a field, before the Gameplay options fix anything up (Infinite
     /// Lives gives back a life it sees lost; this must see it first).
     /// Returns lines for the log: an attempt starting, the goal, a life lost.

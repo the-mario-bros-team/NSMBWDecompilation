@@ -19,6 +19,9 @@ use input::ir::IrPointer;
 use winit::event_loop::EventLoopProxy;
 
 use crate::say::{say, say_err};
+
+#[path = "snap_to_sprites.rs"]
+mod snap_to_sprites;
 use render::{EfbSnapshot, Writeback};
 
 /// One NTSC field.
@@ -509,6 +512,8 @@ pub struct GxTraceOptions {
 /// How the game thread runs.
 #[derive(Clone, Default)]
 pub struct EmuOptions {
+    /// Exercise nearby live actors in a local E1 headless test.
+    pub snap_to_sprites: bool,
     pub benchmark: bool,
     /// As fast as possible instead of 59.94 fields per second.
     pub unpaced: bool,
@@ -683,7 +688,7 @@ fn run(
     wake_window: Option<&EventLoopProxy<()>>,
 ) -> Totals {
     let (settings_button, multiplayer_button, save_select) = menus;
-    let EmuOptions { benchmark, unpaced, trace_ios, profile, script, gx_inline, watch_player, save_states, stop_on_save_state, mut load_state, hash_every, hash_gx, mut no_feedback, net, dump_ram, mut view_player, view_zoom, mut game_camera, wav, audio, code_profile, gx_trace, interpreter, sdk_hooks, native_ax_pcm16, native_ax_adpcm, native_ax_pcm8, native_ax_cubic_src, native_ax_direct_src2, native_ax_fixed_src1, ax_main_dsp_coefficients, ax_remote_dsp_coefficients, e1_stream_binding, stop_after, settings_label, force_settings_buttons, auto_close_settings, cheats, clicks, gameplay: mut gameplay_options, force_gameplay_options, characters, wide, texture_pack, mods, mut course, bt_passthrough } = opts;
+    let EmuOptions { snap_to_sprites, benchmark, unpaced, trace_ios, profile, script, gx_inline, watch_player, save_states, stop_on_save_state, mut load_state, hash_every, hash_gx, mut no_feedback, net, dump_ram, mut view_player, view_zoom, mut game_camera, wav, audio, code_profile, gx_trace, interpreter, sdk_hooks, native_ax_pcm16, native_ax_adpcm, native_ax_pcm8, native_ax_cubic_src, native_ax_direct_src2, native_ax_fixed_src1, ax_main_dsp_coefficients, ax_remote_dsp_coefficients, e1_stream_binding, stop_after, settings_label, force_settings_buttons, auto_close_settings, cheats, clicks, gameplay: mut gameplay_options, force_gameplay_options, characters, wide, texture_pack, mods, mut course, bt_passthrough } = opts;
     // Sound: to the device in real time, and to a WAV file if asked.
     let audio = if audio && !unpaced {
         let a = crate::audio::Audio::open().map_err(|e| eprintln!("audio: {e}; continuing without sound")).ok();
@@ -749,6 +754,11 @@ fn run(
             return totals;
         }
     };
+    if snap_to_sprites && sys.version != game_version::Version::E1 {
+        let _ = frames.send(Err("--snap-to-sprites requires USA revision 1 (E1)".into()));
+        return totals;
+    }
+    let mut sprite_exercise = snap_to_sprites::Exercise::enabled(snap_to_sprites);
     // Opt-in switch table (NSMBW_RUST_BODIES=1): Rust bodies from the
     // reconstruction replace chosen guest functions in interpreted runs.
     native_hooks::install(&mut sys);
@@ -1037,6 +1047,10 @@ fn run(
             for (input, b) in inputs.iter_mut().zip(buttons) {
                 input.buttons = b;
             }
+        }
+        if let Some(exercise) = &mut sprite_exercise {
+            let running = practice.can_exercise_actors(&sys);
+            exercise.before_field(&mut sys.mem, index, running, &mut inputs[0]);
         }
         if let Some(session) = &mut session {
             // Online, this machine's player 1 controls (and `p1` presses)
@@ -1391,6 +1405,10 @@ fn run(
         let (validated, failed) = sys.native_game_report();
         let profile = port_update::install::hex(&profile);
         say!("native game bodies v1: mode=accounted profile={profile} budget={budget} validated={validated} failed={failed}");
+    }
+    if let Some(exercise) = sprite_exercise {
+        let visits = exercise.visits();
+        say!("snap-to-sprites: visited {visits} distinct actors across {visits} teleports");
     }
     if sys.native_count() > 0 {
         let (validated, failed) = sys.native_report();
