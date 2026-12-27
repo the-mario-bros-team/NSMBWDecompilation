@@ -5,6 +5,11 @@
 //! The addresses below were verified on SMNE01 (disc version byte 1).
 //! The DOL section directory also resolves short names in small data.
 //! Reject other layouts to avoid silently assigning the wrong actors.
+//!
+//! For IDs alone use [`SpriteProfiles::parse`] with the bytes of `sys/main.dol`.
+//! For names, settings and spawn bounds use [`Profiles::parse`] or
+//! [`crate::GameBundle::profiles`]. Run `check_profiles` with the extraction's
+//! `files` directory to rank sprite kinds by placement count.
 
 use crate::{be16, be32, course, scene, Error};
 
@@ -38,6 +43,60 @@ pub(crate) fn section_tail(dol: &[u8], address: u32) -> Result<&[u8], Error> {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct ProfileId(pub u16);
+
+impl ProfileId {
+    /// The stage spawner returns early for this descriptor (0x80068E24).
+    pub fn is_dummy(self) -> bool {
+        self.0 == 0x2eb
+    }
+}
+
+fn sprite_rows(dol: &[u8]) -> Result<&[[u8; ROW_SIZE]], Error> {
+    let rows = section_tail(dol, SPRITES)?
+        .get(..SPRITE_COUNT * ROW_SIZE)
+        .ok_or_else(|| Error("short sprite table".into()))?;
+    Ok(rows.as_chunks::<ROW_SIZE>().0)
+}
+
+/// Compact, owned mapping for consumers that can discard the DOL after loading.
+/// No name pointers, REL relocations or guest memory are needed.
+#[derive(Clone, Debug)]
+pub struct SpriteProfiles([ProfileId; SPRITE_COUNT]);
+
+impl SpriteProfiles {
+    /// SMNE01 revision 1 maps 0x8030A040 to file offset 0x306140.
+    /// Check the address and stride against the stage create routine since the
+    /// ID-only reader cannot use profile names to detect incompatible layouts.
+    pub fn parse(dol: &[u8]) -> Result<Self, Error> {
+        // 0x80068F30 loads the course kind. lis/addi form the descriptor base,
+        // mulli scales the kind, and lhzx at 0x80068F50 supplies r3 to 0x80064610.
+        let code = section_tail(dol, 0x8006_8f34)?
+            .get(..16)
+            .ok_or_else(|| Error("short stage actor lookup".into()))?;
+        let base =
+            (u32::from(be16(code, 2)) << 16).wrapping_add_signed(i32::from(be16(code, 6) as i16));
+        if be16(code, 0) != 0x3c60 // lis r3
+            || be16(code, 4) != 0x3863 // addi r3,r3
+            || be16(code, 12) != 0x1c00 // mulli r0,r0
+            || base != SPRITES
+            || usize::from(be16(code, 14)) != ROW_SIZE
+        {
+            return Err(Error("unsupported stage actor lookup".into()));
+        }
+        let rows = sprite_rows(dol)?;
+        let ids = std::array::from_fn(|kind| ProfileId(be16(&rows[kind], 0)));
+        if let Some(kind) = ids.iter().position(|id| usize::from(id.0) >= PROFILE_COUNT) {
+            return Err(Error(format!("invalid sprite record {kind}")));
+        }
+        Ok(Self(ids))
+    }
+
+    /// Raw first halfword of the descriptor, including dummy IDs.
+    /// An out-of-range course kind has no descriptor.
+    pub fn get(&self, kind: u16) -> Option<ProfileId> {
+        self.0.get(usize::from(kind)).copied()
+    }
+}
 
 /// Spawn bounds relative to the actor position in dActorData_c.
 /// Keep the four asymmetric margins in their native units.
@@ -108,11 +167,8 @@ impl Profiles {
             names.push(String::from_utf8_lossy(name).into_owned());
         }
 
-        let rows = section_tail(dol, SPRITES)?
-            .get(..SPRITE_COUNT * ROW_SIZE)
-            .ok_or_else(|| Error("short sprite table".into()))?;
         let mut sprites = Vec::with_capacity(SPRITE_COUNT);
-        for (kind, row) in rows.as_chunks::<ROW_SIZE>().0.iter().enumerate() {
+        for (kind, row) in sprite_rows(dol)?.iter().enumerate() {
             let profile = ProfileId(be16(row, 0));
             let signed = |at| be32(row, at) as i32;
             let half_size = [signed(20), signed(24)];
@@ -221,6 +277,69 @@ mod tests {
             unk_6: [7; 6],
             area: 2,
             unk_d: [3; 3],
+        }
+    }
+
+    fn id_fixture() -> Vec<u8> {
+        // Only code and descriptor sections. No profile-name section.
+        let mut dol = fixture();
+        dol.truncate(PTRS);
+        dol[8 * 4..10 * 4].fill(0);
+        dol[..4].copy_from_slice(&(PTRS as u32).to_be_bytes());
+        dol[0x48..0x4c].copy_from_slice(&0x8006_8f34u32.to_be_bytes());
+        dol[0x90..0x94].copy_from_slice(&16u32.to_be_bytes());
+        for word in [0x3c60_8031u32, 0x3863_a040, 0, 0x1c00_0028] {
+            dol.extend_from_slice(&word.to_be_bytes());
+        }
+        let (rows, _) = dol[ROWS..PTRS].as_chunks_mut::<ROW_SIZE>();
+        for (i, row) in rows.iter_mut().enumerate() {
+            row[..2].copy_from_slice(&(i as u16 + 100).to_be_bytes());
+            row[2..4].fill(0xff);
+        }
+        dol[ROWS..ROWS + 2].copy_from_slice(&0x2ebu16.to_be_bytes());
+        dol
+    }
+
+    #[test]
+    fn compact_lookup_needs_no_names_and_preserves_dummy_rows() {
+        let ids = SpriteProfiles::parse(&id_fixture()).unwrap();
+        assert!(ids.get(0).unwrap().is_dummy());
+        for kind in 1..483 {
+            assert_eq!(ids.get(kind), Some(ProfileId(kind + 100)));
+        }
+        assert_eq!(ids.get(483), None);
+        assert_eq!(ids.get(u16::MAX), None);
+    }
+
+    #[test]
+    fn compact_lookup_checks_code_and_table_extents() {
+        let dol = id_fixture();
+        for i in [0, 2, 4, 7, 12, 15] {
+            let mut bad = dol.clone();
+            bad[PTRS + i] ^= 1;
+            assert!(SpriteProfiles::parse(&bad).is_err());
+        }
+        assert!(SpriteProfiles::parse(&dol[..dol.len() - 1]).is_err());
+        let mut bad = dol.clone();
+        bad[PTRS - ROW_SIZE..][..2].copy_from_slice(&750u16.to_be_bytes());
+        assert!(SpriteProfiles::parse(&bad).is_err());
+        let mut short = dol;
+        let size = 0x90 + 7 * 4;
+        short[size..size + 4].copy_from_slice(&((PTRS - ROWS - 1) as u32).to_be_bytes());
+        assert!(SpriteProfiles::parse(&short).is_err());
+    }
+
+    #[test]
+    fn retail_compact_lookup_agrees_with_all_named_descriptors() {
+        let Some((root, profiles)) = retail_profiles() else {
+            return;
+        };
+        let dol = std::fs::read(root.join("../sys/main.dol")).unwrap();
+        let ids = SpriteProfiles::parse(&dol).unwrap();
+        for kind in 0..SPRITE_COUNT as u16 {
+            let id = ids.get(kind).unwrap();
+            assert_eq!(id, profiles.sprite(kind).unwrap().profile);
+            assert_eq!(id.is_dummy(), profiles.name(id) == Some("DUMMY_ACTOR"));
         }
     }
 
