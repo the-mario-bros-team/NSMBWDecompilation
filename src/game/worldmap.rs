@@ -8859,23 +8859,39 @@ pub unsafe fn hash_9_edd0219_8_b7_a5_f4_b(object: usize, columns: u32) {
     let far = read_f32(W100_R2_5BF8_NEG8000);
     let mid = (read_f32(W100_R2_5C00_256)
         - (read_f32(W100_R2_5C10_HALF) * column_scale32) as f32) as f64;
-    let base = far_bg.unk_3b8() as usize;
-    let variant_zero = far_bg.unk_4e4() == 0;
     let inset = read_f32(W100_SDA_637C_0_1);
     let mut row = 0;
     let mut row_offset = 0;
     while row < 2 {
         let mut column = 0;
         while column < columns as i32 {
-            let entry = base + row_offset as usize + (column * 0x10) as usize;
-            let x = da_far_bg_get_model_base_pos_x(row_scale as f64, object, column, columns as i32) as f32;
-            let lift = da_far_bg_get_scroll_base_y(object);
+            // observed: `lwz r6,0x3B8(r21)` reloads the array each cell, and each
+            // field is stored as soon as it is known (`+0`, then the lift call,
+            // `+4`, `+8`, the `+8` reload and inset, `+0xC`), as the listing does.
+            let entry = (far_bg.unk_3b8())
+                .wrapping_add(row_offset as u32)
+                .wrapping_add((column * 0x10) as u32) as usize;
+            // `bl 0x80116C00` (f1, r3..r5) and `bl 0x80116B10` (r3), called by
+            // address as the listing does; both return f1.
+            let x = platform::call_registers(
+                0x8011_6C00,
+                &[object as u32, column as u32, columns],
+                &[row_scale as f64],
+            )
+            .expect("0x80116C00 call")
+            .f1 as f32;
+            write_f32(entry, x);
+            let lift = platform::call_registers(0x8011_6B10, &[object as u32], &[])
+                .expect("0x80116B10 call")
+                .f1;
             let pitch = ((row as f64) as f32 as f64 * column_scale) as f32 as f64;
             let y = (mid + (lift - pitch) as f32 as f64) as f32;
-            let mut z = if variant_zero { near } else { far };
-            z -= inset * (column + row) as f32;
-            let flag = if row == 0 { 0 } else { 1 };
-            w100_write_cell(entry, x, y, z, flag);
+            RecW100WriteCellEntry::at(entry).set_unk_4(y);
+            let z = if far_bg.unk_4e4() == 0 { near } else { far };
+            RecW100WriteCellEntry::at(entry).set_unk_8(z);
+            let z = RecW100WriteCellEntry::at(entry).unk_8() - inset * (column + row) as f32;
+            RecW100WriteCellEntry::at(entry).set_unk_8(z);
+            RecW100WriteCellEntry::at(entry).set_unk_c(if row == 0 { 0 } else { 1 });
             column += 1;
         }
         row += 1;

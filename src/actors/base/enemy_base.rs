@@ -483,7 +483,8 @@ pub unsafe fn d_en_hitdamage_effect(_arg: u32, point: usize) {
 /// [`d_en_normal_vs_yoshi_hit_check`] has a byte-identical body.
 pub unsafe fn d_en_normal_vs_pl_hit_check(this: usize, _mode: u32, event: usize) {
     let id = DCc::at(event).owner();
-    if d_en_line_boundary_check(this, id as usize) == 0 {
+    // `mr r4,r31` / `bl 0x800971F0`, called by address as the listing does.
+    if platform::call2(0x8009_71F0, this as u32, id) == 0 {
         let vtable = read_u32(this + crate::game::layouts::FBase::OFFSET_VPTR) as usize;
         platform::call2(ActUnk80095c20VtableView::at(vtable).unk_220() as usize, this as u32, id);
     }

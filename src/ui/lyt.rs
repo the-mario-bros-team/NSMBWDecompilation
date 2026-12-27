@@ -13639,22 +13639,35 @@ pub unsafe fn hbmseq_run_event(message: usize, command: usize) {
 /// high - the two single-precision multiplies feed the unsigned conversion at `0x802DCC4C`.
 pub unsafe fn hbmsyn_setup_src(record: usize) {
     let window_record_view = LytWindowRecord::at(record);
-    let scale = hbmsyn_get_relative_pitch(record);
-    let product = (window_record_view.unk_24() as f64 * scale) as f32;
-    let value = call_f64_i32(FN_802DCC4C, (read_f32(WND_F32_5F70) * product) as f64);
+    // `bl 0x80193740`, called by address as the listing does; f1 is the pitch.
+    let scale = platform::call_registers(0x8019_3740, &[record as u32], &[])
+        .expect("0x80193740 call")
+        .f1;
+    // observed: two `fmuls`, each rounded to single.
+    let product = platform::fmuls(window_record_view.unk_24() as f64, scale);
+    let value = call_f64_i32(
+        FN_802DCC4C,
+        platform::fmuls(read_f32(WND_F32_5F70) as f64, product as f64) as f64,
+    );
 
+    // observed: the window pointer is reloaded before the halfword block and
+    // before each of the two `+0x1C` read-modify-writes (two separate `stw`s).
     let window = window_record_view.unk_4() as usize;
-    let voice_view = HbmAxVoice::at(window);
-    let text_view = HbmLytTextBox::at(window);
-    text_view.set_unk_30(1);
-    voice_view.set_unk_ce(((value as u32) >> 16) as u16);
-    text_view.set_unk_d0(value as u16);
-    text_view.set_unk_d2(0);
-    voice_view.set_unk_d4(0);
-    voice_view.set_unk_d6(0);
-    voice_view.set_unk_d8(0);
-    voice_view.set_unk_da(0);
-    text_view.set_unk_1c((text_view.unk_1c() & 0xFFFD_FFFF) | 0x0001_0001);
+    platform::write_u16((window as u32).wrapping_add(0x30) as usize, 1);
+    let window = window_record_view.unk_4();
+    let half = |off: u32, v: u16| platform::write_u16(window.wrapping_add(off) as usize, v);
+    half(0xCE, ((value as u32) >> 16) as u16);
+    half(0xD0, value as u16);
+    half(0xD2, 0);
+    half(0xD4, 0);
+    half(0xD6, 0);
+    half(0xD8, 0);
+    half(0xDA, 0);
+    let flags_at = |w: u32| w.wrapping_add(0x1C) as usize;
+    let window = window_record_view.unk_4();
+    platform::write_u32(flags_at(window), platform::read_u32(flags_at(window)) & 0xFFFD_FFFF);
+    let window = window_record_view.unk_4();
+    platform::write_u32(flags_at(window), platform::read_u32(flags_at(window)) | 0x0001_0001);
 }
 
 /// Stores the low 32 bits of the frame-count product at window `+0xCE`.

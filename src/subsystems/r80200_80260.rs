@@ -88,7 +88,7 @@
 //! addresses of the unrelocated `main.dol` (image base `0x80004000`).
 
 use crate::game::layouts::{TextRect};
-use crate::game::layouts::{Obj8022e880Base, Obj8022e880Stream, Obj8022e9d0Base, Obj8022e9d0Stream, Obj8022f1f0Stream, Obj80231220Base, Obj80231220Stream, Obj80231370Base, Obj80231370Stream, Obj80242fc0Table, Obj8024d900Dest, Obj80259560Base, Obj8025a150Array, Obj8025a1e0Array, RecG3dBillboardColLenBase, RecP84CopyStreamCopy, RecP84CopyStreamThis, RecScnMdlSimpleCallbackVtbl, RecWriteTableRowDestination, RecWriteTableRowRow};
+use crate::game::layouts::{Obj8022e880Base, Obj8022e880Stream, Obj8022e9d0Base, Obj8022e9d0Stream, Obj8022f1f0Stream, Obj80231220Base, Obj80231220Stream, Obj80231370Base, Obj80231370Stream, Obj80242fc0Table, Obj80259560Base, Obj8025a150Array, Obj8025a1e0Array, RecG3dBillboardColLenBase, RecP84CopyStreamCopy, RecP84CopyStreamThis, RecScnMdlSimpleCallbackVtbl, RecWriteTableRowDestination, RecWriteTableRowRow};
 use crate::game::layouts::{Obj8021328c, Obj8021328cRcb, Obj8021328cRcbCur, Obj80213520, Obj80213690, Obj802137f8, Obj802137f8Record, Obj80213a3c, Obj80213a3cRecord, Obj80213c14, Obj80213fdc, Obj80213fdcCtx, Obj80214238, Obj8021441c, Obj8021ab38, Obj8021ad4c, Obj8021bde4, Obj80229240, Obj80229300, Obj8022dea0Table, Obj8022ed10Base, Obj8022f1f0, Obj80230840Table, Obj80231490Base, Obj802316b0Base, Obj80231b90, Obj80231b90Edges, Obj80238540, Obj8024d750PointPtr, Obj8024d750Vector, Obj8024ebd0, Obj8024f1a0, Obj8024f1a0Entry, Obj8024f1a0Table, Obj8024f4b0Base, Obj8024f4b0Dest, Obj8024f4b0TableEntry, Obj8024f8c0, Obj8024fbc0, RecG3dBillboardStoreBasis, RecLaneP116AxisMatrix, RecLaneP116AxisMatrixDest};
 use crate::game::layouts::{L2capCcb, L2capLcb, Nw4rG3dAnmObj, Nw4rG3dG3dObj, Nw4rG3dResNode, Nw4rG3dScnGroup, Nw4rG3dScnMdlSimple, Nw4rUtCharWriter, Obj802294e0, Obj80229740, Obj80229bf0, Obj8022a280, Obj8022a3c0, Obj8022af70, Obj8022b020, Obj8022b0a0, Obj8022b1a0, Obj8022b1b0, Obj8022b1e0, Obj8022b1f0, Obj8022b200, Obj8022dea0, Obj8022ed10, Obj80230840, Obj80231490, Obj802316b0, Obj80235f50, Obj80236ce0, Obj8023f250, Obj8023f250Record, Obj802426d0, Obj802426d0Node, Obj80242df0, Obj80242e00, Obj80242e10, Obj80242e20, Obj80242eb0, Obj80242eb0Header, Obj80242fc0, Obj8024d750, Obj8024d8b0, Obj8024d900, Obj8024f4b0, Obj80257870, Obj802578b0, Obj80259560, Obj8025a150, Obj8025a1e0, Obj8025a280, Obj8025b3e0, RfcChan, RfcPort};
 use crate::platform::{self, read_f32, read_u8, read_u16, read_u32, write_f32, write_u8, write_u16, write_u32, GuestLocal, call0, call1, call2, call3, call4, call5, call6, call7};
@@ -8740,36 +8740,38 @@ pub unsafe fn return_data_802f86f0_80249bd0() -> u32 {
 /// high - the three flags, the `+4` destination shift and the twelve-word
 /// strides are literal; the record layout is not otherwise interpreted.
 pub unsafe fn copy_flagged_word_blocks_8024d900(source: usize, dest: usize) {
-    let source_view = Obj8024d900::at(source);
-    if source_view.unk_4() != 0 {
-        let mut block = 0;
-        while block < 12 {
-            Obj8024d900Dest::at(dest).set_unk_4_by_4(block, Obj8024d900::at(source).unk_8_by_4(block));
-            block += 1;
+    // observed: each 12-word block is copied in pairs (both words loaded, the
+    // second stored first), with the flags word at `dest+0` loaded after the
+    // first pair and stored after the last, so overlapping buffers see the
+    // original's order.
+    unsafe fn copy_block(source: usize, dest: usize, src_off: u32, dst_off: u32, bit: u32) {
+        let at = |base: usize, off: u32| (base as u32).wrapping_add(off) as usize;
+        let first = platform::read_u32(at(source, src_off));
+        let second = platform::read_u32(at(source, src_off + 4));
+        platform::write_u32(at(dest, dst_off + 4), second);
+        let flags = platform::read_u32(dest) | bit;
+        platform::write_u32(at(dest, dst_off), first);
+        let mut pair = 1;
+        while pair < 6 {
+            let a = platform::read_u32(at(source, src_off + 8 * pair));
+            let b = platform::read_u32(at(source, src_off + 8 * pair + 4));
+            platform::write_u32(at(dest, dst_off + 8 * pair + 4), b);
+            platform::write_u32(at(dest, dst_off + 8 * pair), a);
+            pair += 1;
         }
-        let flags = platform::read_u32(dest) | 1;
         platform::write_u32(dest, flags);
     }
-    if source_view.unk_5() != 0 {
-        let mut block = 0;
-        while block < 12 {
-            Obj8024d900Dest::at(dest).set_unk_34_by_4(block, Obj8024d900::at(source).unk_38_by_4(block));
-            block += 1;
-        }
-        let flags = platform::read_u32(dest) | 2;
-        platform::write_u32(dest, flags);
+    if Obj8024d900::at(source).unk_4() != 0 {
+        copy_block(source, dest, 0x08, 0x04, 1);
     }
-    if source_view.unk_6() == 0 {
+    if Obj8024d900::at(source).unk_5() != 0 {
+        copy_block(source, dest, 0x38, 0x34, 2);
+    }
+    if Obj8024d900::at(source).unk_6() == 0 {
         // observed 0x8024D9F8: `bclr 12,2` (beqlr).
         return;
     }
-    let mut block = 0;
-    while block < 12 {
-        Obj8024d900Dest::at(dest).set_unk_64_by_4(block, Obj8024d900::at(source).unk_68_by_4(block));
-        block += 1;
-    }
-    let flags = platform::read_u32(dest) | 4;
-    platform::write_u32(dest, flags);
+    copy_block(source, dest, 0x68, 0x64, 4);
 }
 
 /// Tail-dispatches unless bit `index - 1` is set in the object's `+0xCC` mask.

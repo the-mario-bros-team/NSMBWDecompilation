@@ -1272,21 +1272,23 @@ pub unsafe fn sand_pillar_step_sign_size(actor: usize) {
     let target = intermittent.unk_540();
     let step = intermittent.unk_53c();
 
+    // observed: `fcmpo` + `bclr 4,1` / `bclr 4,0`: each test returns unless
+    // the strict compare holds, so a NaN returns at the first test it meets.
     if current < target {
         let next = current + step;
         intermittent.set_unk_538(next);
-        if next <= target {
+        if !(next > target) {
             return;
         }
         intermittent.set_unk_538(target);
         return;
     }
-    if current <= target {
+    if !(current > target) {
         return;
     }
     let next = current - step;
     intermittent.set_unk_538(next);
-    if target <= next {
+    if !(next < target) {
         return;
     }
     intermittent.set_unk_538(target);

@@ -392,6 +392,18 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+- **2026-12-27, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 23:** burn-down of the exposed v28 regressions.
+  Passing in a local debug `diff-test --only` after this round (11): `0x800775A0`, `0x80095C20`, `0x8008A060`,
+  `0x801938C0` (bodies now call their `bl` targets by address; `0x801938C0` also reloads the window and does the two
+  `+0x1C` read-modify-writes separately), `0x800D8850` (no null test of the player slot before `lbz 0x55`),
+  `0x801170B0` (callees by address; array reloaded per cell; each field stored when known, `+8` reloaded for the inset),
+  `0x802B51C0` (slots cleared before `stw 0x18`, per-element `cmpwi` on the stepped pointer), `0x802CAD00` (all loads
+  before the stores), `0x8024D900` (pairwise copy order, flags loaded after the first pair), `0x80695760` (NaN:
+  each test returns unless the strict compare holds), `0x80AFA3F0` (`slw`: shifts 32..63 give 0; 133 other
+  `wrapping_shl` sites may share this). Still failing: `0x80021C80` (loop-count from the second `0x8005FB00` call, the
+  r21 table index and the sound slot fixed; the second-loop Yoshi slot is still off by one), `0x80A06080`,
+  `0x80060F20`, `0x80233EC0` (runaway loops), and the rest of the round-21 list.
+
 - **2026-12-27, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 22:** the two live World 1-1 lockstep
   mismatches from `bin-v28` `LOCKSTEP_REPLAY=1`, read in `main.dol`:
   - **`0x8029D340`** (`draw_material_quads_8029d340`, GX FIFO bytes differ): three bugs in the flat-quad arm
