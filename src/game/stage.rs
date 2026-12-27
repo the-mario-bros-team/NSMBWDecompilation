@@ -15513,9 +15513,9 @@ pub unsafe fn scroll_layer_entry_probe_contact_normal(
                 );
                 let y = platform::fadds(root, bg_ctr.center().y() as f64);
                 let z = source.z();
-                m_vec3_view.set_x(source.x());
+                m_vec3_view.set_x(f32::from_bits(source.x()));
                 m_vec3_view.set_y(y);
-                m_vec3_view.set_z(z);
+                m_vec3_view.set_z(f32::from_bits(z));
                 return 1;
             }
         }
@@ -15534,9 +15534,9 @@ pub unsafe fn scroll_layer_entry_probe_contact_normal(
             );
             let y = bg_ctr.corner_0().y();
             let z = source.z();
-            m_vec3_view.set_x(source.x());
+            m_vec3_view.set_x(f32::from_bits(source.x()));
             m_vec3_view.set_y(y);
-            m_vec3_view.set_z(z);
+            m_vec3_view.set_z(f32::from_bits(z));
             return 1;
         }
         return 0;
@@ -15601,9 +15601,9 @@ pub unsafe fn scroll_layer_entry_probe_contact_normal(
             bc.unk_14() as usize,
         );
         let z = source.z();
-        m_vec3_view.set_x(source.x());
+        m_vec3_view.set_x(f32::from_bits(source.x()));
         m_vec3_view.set_y(y);
-        m_vec3_view.set_z(z);
+        m_vec3_view.set_z(f32::from_bits(z));
         return 1;
     }
     0
