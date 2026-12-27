@@ -1939,8 +1939,9 @@ pub unsafe fn wpad_control_led(channel: u32, value: u32, callback: u32) -> i32 {
         if connected == 0 {
             result = -2;
         } else {
-            let mut block = [0u8; 0x30];
-            block[3] = 0x11;
+            let mut block = crate::platform::GuestLocal::at_frame_unwritten(8, [0u8; 0x30]);
+            let _ = block.as_ptr();
+            kpad_block_set_u32(&mut block, 0, 0x11);
             // observed: the low byte of `value << 4` is the only initialised
             // part of the `+4` word; the rest is stack data and is zeroed.
             block[4] = (value.wrapping_shl(4) & 0xFF) as u8;
@@ -1948,7 +1949,13 @@ pub unsafe fn wpad_control_led(channel: u32, value: u32, callback: u32) -> i32 {
             block[0x1B] = 1;
             block[0x2C..0x30].copy_from_slice(&callback.to_be_bytes());
 
-            result = if kpad_ring_push(control, &block) { 0 } else { -2 };
+            result =
+                if kpad_ring_insert_block(control + WPADControlBlock::OFFSET_UNK_160, 0x38, &block)
+                {
+                    0
+                } else {
+                    -2
+                };
         }
     }
 
@@ -2631,7 +2638,7 @@ pub unsafe fn wpad_init_connection_callback(channel: u32, result: i32) {
     block[0x1A] = 0;
     block[0x1B] = 1;
     kpad_block_set_u32(&mut block, 0x2C, FN_801DFD10);
-    let _ = kpad_ring_push(control, &block);
+    let _ = kpad_ring_insert_block(control + WPADControlBlock::OFFSET_UNK_160, 0x230, &block);
 
     // observed: kind 0x11 with the channel mask shifted into byte +4.
     // Template at r1+0x1A0 (801E001C..801E0040), as above.
@@ -2642,7 +2649,7 @@ pub unsafe fn wpad_init_connection_callback(channel: u32, result: i32) {
     block[0x1A] = 0;
     block[0x1B] = 1;
     kpad_block_set_u32(&mut block, 0x2C, FN_801DFD10);
-    let _ = kpad_ring_push(control, &block);
+    let _ = kpad_ring_insert_block(control + WPADControlBlock::OFFSET_UNK_160, 0x1d0, &block);
 
     // observed: kind 0x17 read of register 0x2A into control+0x934.
     // Template at r1+0x140 (801E0198..801E01BC), as above.
@@ -2657,7 +2664,7 @@ pub unsafe fn wpad_init_connection_callback(channel: u32, result: i32) {
     kpad_block_set_u16(&mut block, 0x20, 0x38);
     kpad_block_set_u32(&mut block, 0x24, 0x2A);
     kpad_block_set_u32(&mut block, 0x2C, FN_801DFD10);
-    let _ = kpad_ring_push(control, &block);
+    let _ = kpad_ring_insert_block(control + WPADControlBlock::OFFSET_UNK_160, 0x170, &block);
 
     // observed: the same read for register 0x62.
     // Template at r1+0xE0 (801E0314..801E0338), as above.
@@ -2672,7 +2679,7 @@ pub unsafe fn wpad_init_connection_callback(channel: u32, result: i32) {
     kpad_block_set_u16(&mut block, 0x20, 0x38);
     kpad_block_set_u32(&mut block, 0x24, 0x62);
     kpad_block_set_u32(&mut block, 0x2C, FN_801DFD10);
-    let _ = kpad_ring_push(control, &block);
+    let _ = kpad_ring_insert_block(control + WPADControlBlock::OFFSET_UNK_160, 0x110, &block);
 
     // observed: link/version handshake. `result == 0` selects register
     // 0x176C with a 0x14-byte read, otherwise register 0 with 0x2A bytes
@@ -2691,7 +2698,7 @@ pub unsafe fn wpad_init_connection_callback(channel: u32, result: i32) {
     kpad_block_set_u16(&mut block, 0x20, length as u16);
     kpad_block_set_u32(&mut block, 0x24, register);
     kpad_block_set_u32(&mut block, 0x2C, FN_801DFC40);
-    let _ = kpad_ring_push(control, &block);
+    let _ = kpad_ring_insert_block(control + WPADControlBlock::OFFSET_UNK_160, 0xb0, &block);
 
     // observed: kind 0x15 extension-report request with no completion.
     // Template at r1+0x20 (801E05BC..801E05DC); the +0x28/+0x2C words are
@@ -2704,7 +2711,7 @@ pub unsafe fn wpad_init_connection_callback(channel: u32, result: i32) {
     block[0x1B] = 1;
     kpad_block_set_u32(&mut block, 0x28, 0);
     kpad_block_set_u32(&mut block, 0x2C, 0);
-    let _ = kpad_ring_push(control, &block);
+    let _ = kpad_ring_insert_block(control + WPADControlBlock::OFFSET_UNK_160, 0x50, &block);
 }
 
 /// Handles the Bluetooth connect/disconnect notification for one device.
@@ -7937,14 +7944,14 @@ pub unsafe fn wpad_send_data_sub(channel: u32, block: usize) {
     let kind = (first_word & 0xFF) as u8; // observed: big-endian, so byte +3
     let payload = block + 4;
 
-    let mask = disable_interrupts();
+    let mask = crate::platform::guest_fn!(0x801B_1140usize, fn() -> u32)();
     let handle = WPADControlBlock::at(control).unk_8c3();
     let saved_state = WPADControlBlock::at(control).unk_8bc() as u32;
 
     if handle < 0 {
         // observed: a negative handle marks an inactive channel; nothing is
         // updated and no report is forwarded.
-        restore_interrupts(mask);
+        platform::call1(0x801B_1180, mask);
     } else {
         WPADControlBlock::at(control).set_unk_8bc((0xFFFF_FFFE as u32) as i32);
         let selector = WPADControlBlock::at(control).unk_8d4();
@@ -7961,12 +7968,24 @@ pub unsafe fn wpad_send_data_sub(channel: u32, block: usize) {
                 if kind == 0x17 {
                     // Extension register read result.
                     WPADControlBlock::at(control).set_unk_97c(0);
-                    platform::write_u32(control + WPADControlBlock::OFFSET_UNK_978, WpadCommandBlock801ddd20::at(block).unk_24());
-                    platform::write_u16(control + WPADControlBlock::OFFSET_UNK_980, WpadCommandBlock801ddd20::at(block).unk_20());
-                    platform::write_u32(control + WPADControlBlock::OFFSET_GAME_INFO, WpadCommandBlock801ddd20::at(block).unk_1c());
+                    platform::write_u32(
+                        control + WPADControlBlock::OFFSET_UNK_978,
+                        WpadCommandBlock801ddd20::at(block).unk_24(),
+                    );
+                    platform::write_u16(
+                        control + WPADControlBlock::OFFSET_UNK_980,
+                        WpadCommandBlock801ddd20::at(block).unk_20(),
+                    );
+                    platform::write_u32(
+                        control + WPADControlBlock::OFFSET_GAME_INFO,
+                        WpadCommandBlock801ddd20::at(block).unk_1c(),
+                    );
                 } else if kind == 0x15 {
                     WPADControlBlock::at(control).set_unk_8bc((saved_state) as i32);
-                    platform::write_u32(control + WPADControlBlock::OFFSET_UNK_850, WpadCommandBlock801ddd20::at(block).unk_28());
+                    platform::write_u32(
+                        control + WPADControlBlock::OFFSET_UNK_850,
+                        WpadCommandBlock801ddd20::at(block).unk_28(),
+                    );
                     WPADControlBlock::at(control).set_unk_8c0(1);
                 } else {
                     // observed: mark the first payload byte with bit 1.
@@ -7975,16 +7994,18 @@ pub unsafe fn wpad_send_data_sub(channel: u32, block: usize) {
                 }
             }
 
-            platform::write_u32(control + WPADControlBlock::OFFSET_UNK_89C, WpadCommandBlock801ddd20::at(block).unk_2c());
-            WPADControlBlock::at(control).set_unk_987(kind);
-            let deadline = get_time().wrapping_add(
-                (platform::read_u32(LOW_MEM_BUS_CLOCK) >> 1 & 0x7FFF_FFFE) as u64,
+            platform::write_u32(
+                control + WPADControlBlock::OFFSET_UNK_89C,
+                WpadCommandBlock801ddd20::at(block).unk_2c(),
             );
+            WPADControlBlock::at(control).set_unk_987(kind);
+            let deadline = platform::call_u64(0x801B_5FB0)
+                .wrapping_add((platform::read_u32(LOW_MEM_BUS_CLOCK) >> 1 & 0x7FFF_FFFE) as u64);
             WPADControlBlock::at(control).set_unk_908((deadline >> 32) as u32);
             WPADControlBlock::at(control).set_unk_90c(deadline as u32);
             WPADControlBlock::at(control).set_unk_910(0);
         }
-        restore_interrupts(mask);
+        platform::call1(0x801B_1180, mask);
 
         platform::call3(
             OS_REPORT,
@@ -7993,14 +8014,17 @@ pub unsafe fn wpad_send_data_sub(channel: u32, block: usize) {
             kind as u32,
         );
 
-        let buffer = platform::call1(
-            BTA_HH_GETBUF,
-            (length as u32).wrapping_add(0x12) & 0xFF,
-        ) as usize;
+        let buffer =
+            platform::call1(BTA_HH_GETBUF, (length as u32).wrapping_add(0x12) & 0xFF) as usize;
         GkiBuffer801ddd20::at(buffer).set_unk_2(length.wrapping_add(1) & 0xFF);
         GkiBuffer801ddd20::at(buffer).set_unk_4(10);
         GkiBuffer801ddd20::at(buffer).set_unk_12(kind);
-        platform::call3(MEMCPY, (buffer + GkiBuffer801ddd20::OFFSET_UNK_13) as u32, payload as u32, length as u32);
+        platform::call3(
+            MEMCPY,
+            (buffer + GkiBuffer801ddd20::OFFSET_UNK_13) as u32,
+            payload as u32,
+            length as u32,
+        );
 
         let copied = GkiBuffer801ddd20::at(buffer).unk_13();
         if selector & selector_mask == 0 {
@@ -8891,11 +8915,15 @@ pub unsafe fn gki_init() {
     platform::write_u8(GKI_INITIALISED, 1);
     platform::write_u32(GKI_CONFIG_WORD, 0);
     platform::write_u32(GKI_STATS_WORD, 0);
-    platform::write_u32(GKI_QUEUE_EVENTS_1, 0);
+    platform::write_u16(GKI_QUEUE_EVENTS_1, 0);
     platform::write_u8(GKI_CRITICAL_DEPTH, 0);
     let level = call0_ret(GKI_CRITICAL_LEVEL);
-    platform::write_u32(GKI_CRITICAL_STACK, level);
-    platform::write_u8(GKI_CRITICAL_DEPTH, 1);
+    let depth = platform::read_u8(GKI_CRITICAL_DEPTH);
+    platform::write_u32(GKI_CRITICAL_STACK + depth as usize * 4, level);
+    platform::write_u8(
+        GKI_CRITICAL_DEPTH,
+        platform::read_u8(GKI_CRITICAL_DEPTH).wrapping_add(1),
+    );
 }
 
 /// Shuts the GKI buffer subsystem down and releases every nested critical
@@ -14175,21 +14203,33 @@ pub unsafe fn wu_di_get_dev_info(bd_addr: u32) -> u32 {
 /// link words (`+4` and `+8`) is inferred from the three routine bodies that
 /// manipulate them, and stays `// unknown:` at the slot table.
 pub unsafe fn wu_di_move_top_smp_dev_info_ptr(device: usize) {
-    let token = disable_interrupts();
+    let token = crate::platform::guest_fn!(0x801B_1140usize, fn() -> u32)();
     let mut index = 0usize;
     while index < 6 {
         let slot = wud_slot(WUD_SLOT_TABLE_A, index);
         let node = platform::read_u32(slot);
         if platform::call3(BTA_MEMCMP, (node + 0x40) as u32, (device + 0x40) as u32, 6) == 0 {
             let head = platform::read_u32(WUD_HEAD_A) as usize;
-            if platform::call3(BTA_MEMCMP, (platform::read_u32(head) + 0x40) as u32, (node + 0x40) as u32, 6) != 0 {
+            if platform::call3(
+                BTA_MEMCMP,
+                (platform::read_u32(head) + 0x40) as u32,
+                (node + 0x40) as u32,
+                6,
+            ) != 0
+            {
                 // Join the two neighbours around the slot.
                 platform::write_u32(
                     WudSlotLink801f0180::at(slot as usize).unk_4() as usize + 8,
                     WudSlotLink801f0180::at(slot as usize).unk_8(),
                 );
                 let tail = platform::read_u32(WUD_TAIL_A);
-                if platform::call3(BTA_MEMCMP, (platform::read_u32(tail as usize) + 0x40) as u32, (node + 0x40) as u32, 6) == 0 {
+                if platform::call3(
+                    BTA_MEMCMP,
+                    (platform::read_u32(tail as usize) + 0x40) as u32,
+                    (node + 0x40) as u32,
+                    6,
+                ) == 0
+                {
                     platform::write_u32(WUD_TAIL_A, WudSlotLink801f0180::at(slot as usize).unk_4());
                 } else {
                     platform::write_u32(
@@ -14206,7 +14246,7 @@ pub unsafe fn wu_di_move_top_smp_dev_info_ptr(device: usize) {
         }
         index += 1;
     }
-    restore_interrupts(token);
+    platform::call1(0x801B_1180, token);
 }
 
 /// Moves the device that is already linked into the six-slot bank to the tail
@@ -14239,20 +14279,32 @@ pub unsafe fn wu_di_move_top_smp_dev_info_ptr(device: usize) {
 /// medium - literal transcription of the mirror body; the link roles are the
 /// same inference as in [wu_di_move_top_smp_dev_info_ptr].
 pub unsafe fn wu_di_move_bottom_smp_dev_info_ptr(device: usize) {
-    let token = disable_interrupts();
+    let token = crate::platform::guest_fn!(0x801B_1140usize, fn() -> u32)();
     let mut index = 0usize;
     while index < 6 {
         let slot = wud_slot(WUD_SLOT_TABLE_A, index);
         let node = platform::read_u32(slot);
         if platform::call3(BTA_MEMCMP, (node + 0x40) as u32, (device + 0x40) as u32, 6) == 0 {
             let tail = platform::read_u32(WUD_TAIL_A);
-            if platform::call3(BTA_MEMCMP, (platform::read_u32(tail as usize) + 0x40) as u32, (node + 0x40) as u32, 6) != 0 {
+            if platform::call3(
+                BTA_MEMCMP,
+                (platform::read_u32(tail as usize) + 0x40) as u32,
+                (node + 0x40) as u32,
+                6,
+            ) != 0
+            {
                 platform::write_u32(
                     WudSlotLink801f0180::at(slot as usize).unk_8() as usize + 4,
                     WudSlotLink801f0180::at(slot as usize).unk_4(),
                 );
                 let head = platform::read_u32(WUD_HEAD_A) as usize;
-                if platform::call3(BTA_MEMCMP, (platform::read_u32(head) + 0x40) as u32, (node + 0x40) as u32, 6) == 0 {
+                if platform::call3(
+                    BTA_MEMCMP,
+                    (platform::read_u32(head) + 0x40) as u32,
+                    (node + 0x40) as u32,
+                    6,
+                ) == 0
+                {
                     platform::write_u32(WUD_HEAD_A, WudSlotLink801f0180::at(slot as usize).unk_8());
                 } else {
                     platform::write_u32(
@@ -14269,7 +14321,7 @@ pub unsafe fn wu_di_move_bottom_smp_dev_info_ptr(device: usize) {
         }
         index += 1;
     }
-    restore_interrupts(token);
+    platform::call1(0x801B_1180, token);
 }
 
 /// Re-links one device node of the six-slot bank ahead of the first idle node.
@@ -14304,7 +14356,7 @@ pub unsafe fn wu_di_move_bottom_smp_dev_info_ptr(device: usize) {
 /// variable for the cursor and a second for the head makes the splice order
 /// easy to misread, so the code re-reads each global exactly where the C does.
 pub unsafe fn wu_di_move_top_of_disconnected_smp_device(device: usize) {
-    let token = disable_interrupts();
+    let token = crate::platform::guest_fn!(0x801B_1140usize, fn() -> u32)();
     let mut index = 0usize;
     loop {
         let slot = wud_slot(WUD_SLOT_TABLE_A, index);
@@ -14326,11 +14378,15 @@ pub unsafe fn wu_di_move_top_of_disconnected_smp_device(device: usize) {
                         (platform::read_u32(head) + 0x40) as u32,
                         (node + 0x40) as u32,
                         6,
-                    ) == 0 {
+                    ) == 0
+                    {
                         if cursor == WudSlotLink801f0180::at(head).unk_8() as usize {
                             break;
                         }
-                        platform::write_u32(WUD_HEAD_A, WudSlotLink801f0180::at(slot as usize).unk_8());
+                        platform::write_u32(
+                            WUD_HEAD_A,
+                            WudSlotLink801f0180::at(slot as usize).unk_8(),
+                        );
                     } else {
                         platform::write_u32(
                             WudSlotLink801f0180::at(slot as usize).unk_4() as usize + 8,
@@ -14345,14 +14401,16 @@ pub unsafe fn wu_di_move_top_of_disconnected_smp_device(device: usize) {
                     );
                     if cursor == platform::read_u32(WUD_HEAD_A) as usize {
                         WudSlotLink801f0180::at(slot as usize).set_unk_4(cursor as u32);
-                        WudSlotLink801f0180::at(slot as usize).set_unk_8(WudSlotLink801f0180::at(cursor).unk_8());
+                        WudSlotLink801f0180::at(slot as usize)
+                            .set_unk_8(WudSlotLink801f0180::at(cursor).unk_8());
                         platform::write_u32(
                             WudSlotLink801f0180::at(cursor).unk_8() as usize + 4,
                             slot as u32,
                         );
                         WudSlotLink801f0180::at(cursor).set_unk_8(slot as u32);
                     } else {
-                        WudSlotLink801f0180::at(slot as usize).set_unk_4(WudSlotLink801f0180::at(cursor).unk_4());
+                        WudSlotLink801f0180::at(slot as usize)
+                            .set_unk_4(WudSlotLink801f0180::at(cursor).unk_4());
                         WudSlotLink801f0180::at(slot as usize).set_unk_8(cursor as u32);
                         platform::write_u32(
                             WudSlotLink801f0180::at(cursor).unk_4() as usize + 8,
@@ -14367,7 +14425,7 @@ pub unsafe fn wu_di_move_top_of_disconnected_smp_device(device: usize) {
         }
         index += 1;
         if index > 5 {
-            restore_interrupts(token);
+            platform::call1(0x801B_1180, token);
             return;
         }
     }
@@ -18962,16 +19020,15 @@ pub unsafe fn wud_init_handler() {
 
     if state == 1 {
         next = 1;
-        let now_low = get_time() as u32;
+        let now_low = platform::call_u64(0x801B_5FB0) as u32;
         let elapsed = now_low
             .wrapping_sub(platform::read_u32(SDA_BOOT_TICKS_5004))
-            / (platform::read_u32(LOW_MEM_BUS_CLOCK) / 4000);
+            .checked_div(platform::read_u32(LOW_MEM_BUS_CLOCK) / 4000)
+            .unwrap_or(0);
         if (500u32.wrapping_sub(elapsed) as i32) < 0 && call0_ret(WPAD_NOT_READY) != 1 {
-            platform::in_frame(0x801F_2DF0, || wud_clear_control_block());
+            platform::call0(0x801F_2DF0);
             next = 3;
-            if platform::read_u32(SDA_WUD_4B38) != 0
-                && (call0_ret(WUD_BOARD_ACTIVE) as u8) == 0
-            {
+            if platform::read_u32(SDA_WUD_4B38) != 0 && (call0_ret(WUD_BOARD_ACTIVE) as u8) == 0 {
                 platform::write_u8(SDA_WUD_4B2C, 0);
                 platform::write_u32(SDA_WUD_4B30, 0);
                 next = 2;
@@ -19141,14 +19198,17 @@ pub unsafe fn wud_init() -> u32 {
     }
 
     // observed: "BTA_Init() is started".
-    wud_debug_print();
-    platform::in_frame(0x801F_9E10, || bta_init());
+    platform::call1(0x801F_6A70, 0x8034_6728);
+    platform::call0(0x801F_9E10);
     let instance = platform::read_u8(SDA_BTA_INSTANCE);
-    bta_sys_set_trace_level(instance);
-    platform::call1(HID_HOST_INIT, instance as u32);
-    platform::call1(BT_DEVICE_MGR_INIT, instance as u32);
+    platform::call1(0x801F_A908, instance as u32);
+    platform::call1(HID_HOST_INIT, platform::read_u8(SDA_BTA_INSTANCE) as u32);
+    platform::call1(
+        BT_DEVICE_MGR_INIT,
+        platform::read_u8(SDA_BTA_INSTANCE) as u32,
+    );
     // observed: "BTA_Init() is done".
-    wud_debug_print();
+    platform::call1(0x801F_6A70, 0x8034_6740);
 
     platform::write_u32(WUD_PAIR_CALLBACK_3120, 0);
     platform::write_u32(WUD_SYNC_CALLBACK, 0);
@@ -19166,7 +19226,7 @@ pub unsafe fn wud_init() -> u32 {
     }
 
     platform::call1(OS_ALARM_INIT, WUD_ALARM_OBJECT as u32);
-    let time = get_time();
+    let time = platform::call_u64(0x801B_5F80);
     let period = (platform::read_u32(LOW_MEM_BUS_CLOCK) / 4000) * 10;
     call7(
         OS_ALARM_SET_PERIODIC,
@@ -19275,7 +19335,7 @@ pub unsafe fn wud_vendor_specific_event_stack_callback(_context: u32, event: usi
                     let token = disable_interrupts();
                     platform::write_u8(BT_OPEN_STATE_312D, 1);
                     platform::call1(OS_ALARM_INIT, WUD_ALARM_OBJECT as u32);
-                    let time = get_time();
+                    let time = platform::call_u64(0x801B_5F80);
                     let period = (platform::read_u32(LOW_MEM_BUS_CLOCK) / 4000) * 0x14;
                     call7(
                         OS_ALARM_SET_PERIODIC,
@@ -22755,14 +22815,14 @@ pub unsafe fn uusb_open(_arg0: u32, arg: u32) {
         && platform::read_u8(HID_POOL_A) != 0xFF
         && platform::read_u8(HID_POOL_B) != 0xFF
     {
-        platform::in_frame(0x801F_8760, || gki_disable());
+        platform::call0(0x801F_8760);
         platform::write_u8(HID_STATE_STATUS, 2);
         platform::write_u32(HID_STATE_CALLBACK, arg);
-        gki_enable();
+        platform::call0(0x801F_8730);
 
         let mut reply;
         loop {
-            reply = platform::in_frame(0x801F_7150, || gki_getpoolbuf(platform::read_u8(HID_POOL_A) as u32));
+            reply = platform::call1(0x801F_7150, platform::read_u8(HID_POOL_A) as u32) as usize;
             if reply != 0 {
                 break;
             }
@@ -22770,8 +22830,9 @@ pub unsafe fn uusb_open(_arg0: u32, arg: u32) {
         platform::write_u16(reply, 0x1000);
         GkiBuffer801ddd20::at(reply as usize).set_unk_2(0);
         let aligned = (reply + 0x27) & !0x1F;
-        GkiBuffer801ddd20::at(reply as usize).set_unk_4((aligned as u16).wrapping_sub((reply as u16).wrapping_add(8)));
-        let capacity = gki_get_buf_size(reply) as u32;
+        GkiBuffer801ddd20::at(reply as usize)
+            .set_unk_4((aligned as u16).wrapping_sub((reply as u16).wrapping_add(8)));
+        let capacity = platform::call1(0x801F_73B0, reply as u32) as u32;
         let payload_length = ((capacity & 0xFFFF).wrapping_sub(0x28))
             .wrapping_sub(GkiBuffer801ddd20::at(reply as usize).unk_4() as u32);
         let status = platform::call6(
@@ -22784,12 +22845,12 @@ pub unsafe fn uusb_open(_arg0: u32, arg: u32) {
             reply as u32,
         );
         if status != 0 {
-            platform::in_frame(0x801F_7240, || gki_freebuf(reply));
+            platform::call1(0x801F_7240, reply as u32);
         }
         platform::write_u8(HID_RX_ARMED, 1);
 
         loop {
-            reply = platform::in_frame(0x801F_7150, || gki_getpoolbuf(platform::read_u8(HID_POOL_B) as u32));
+            reply = platform::call1(0x801F_7150, platform::read_u8(HID_POOL_B) as u32) as usize;
             if reply != 0 {
                 break;
             }
@@ -22797,8 +22858,9 @@ pub unsafe fn uusb_open(_arg0: u32, arg: u32) {
         platform::write_u16(reply, 0x1100);
         GkiBuffer801ddd20::at(reply as usize).set_unk_2(0);
         let aligned = (reply + 0x27) & !0x1F;
-        GkiBuffer801ddd20::at(reply as usize).set_unk_4((aligned as u16).wrapping_sub((reply as u16).wrapping_add(8)));
-        let capacity = gki_get_buf_size(reply) as u32;
+        GkiBuffer801ddd20::at(reply as usize)
+            .set_unk_4((aligned as u16).wrapping_sub((reply as u16).wrapping_add(8)));
+        let capacity = platform::call1(0x801F_73B0, reply as u32) as u32;
         let payload_length = ((capacity & 0xFFFF).wrapping_sub(0x28))
             .wrapping_sub(GkiBuffer801ddd20::at(reply as usize).unk_4() as u32);
         let status = platform::call6(
@@ -22811,7 +22873,7 @@ pub unsafe fn uusb_open(_arg0: u32, arg: u32) {
             reply as u32,
         );
         if status != 0 {
-            platform::in_frame(0x801F_7240, || gki_freebuf(reply));
+            platform::call1(0x801F_7240, reply as u32);
         }
 
         platform::write_u32(SDA_HID_START_FLAG, 0);
@@ -23104,19 +23166,19 @@ pub unsafe fn hcisu_h2_send_msg_now(_arg0: u32, packet: usize) {
 /// and the timer-list fields from the sibling timer functions.
 pub unsafe fn btu_task_msg_handler() {
     let mut drained = false;
-    read_time_base();
+    platform::call_u64(0x801B_5F80);
     let tick = platform::read_u32(SDA_HID_4AF0).wrapping_add(1);
     platform::write_u32(SDA_HID_4AF0, tick);
 
-    platform::in_frame(0x801F_8760, || gki_disable());
+    platform::call0(0x801F_8760);
     if platform::read_u32(SDA_HID_SHUTDOWN_WORD) == 0 {
         let count = platform::read_u8(SDA_HID_SHUTDOWN_BYTE).wrapping_add(1);
         platform::write_u8(SDA_HID_SHUTDOWN_BYTE, count);
-        gki_enable();
+        platform::call0(0x801F_8730);
     } else {
         platform::write_u32(SDA_HID_SHUTDOWN_WORD, 0);
         platform::write_u8(SDA_HID_SHUTDOWN_BYTE, 1);
-        gki_enable();
+        platform::call0(0x801F_8730);
 
         let mut timeout = platform::read_u32(SDA_HID_4AEC).wrapping_add(500) < tick;
         let mut arm_shutdown = timeout;
@@ -23131,7 +23193,7 @@ pub unsafe fn btu_task_msg_handler() {
             drained = true;
 
             loop {
-                let message = platform::in_frame(0x801F_75C0, || gki_read_mbox(0));
+                let message = platform::call1(0x801F_75C0, 0) as usize;
                 if message == 0 {
                     break;
                 }
@@ -23142,31 +23204,37 @@ pub unsafe fn btu_task_msg_handler() {
                 } else if kind == 0x1900 {
                     platform::call1(0x8021_5788, message as u32);
                 } else if kind == 0x1200 {
-                    platform::in_frame(0x801F_7240, || gki_freebuf(message));
+                    platform::call1(0x801F_7240, message as u32);
                 } else if kind == 0x1000 {
                     platform::call1(0x8020_A6C0, message as u32);
-                    platform::in_frame(0x801F_7240, || gki_freebuf(message));
+                    platform::call1(0x801F_7240, message as u32);
                 } else if kind == 0x1600 {
                     platform::call1(0x8020_AC78, message as u32);
                 } else {
                     let mut handled = false;
                     for index in 0..6usize {
-                        let handler = crate::game::layouts::HidEventHandlersRecord::at(HID_EVENT_HANDLERS).arr_4(index);
+                        let handler =
+                            crate::game::layouts::HidEventHandlersRecord::at(HID_EVENT_HANDLERS)
+                                .arr_4(index);
                         if handler != 0
-                            && kind == crate::game::layouts::HidEventHandlersRecord::at(HID_EVENT_HANDLERS).entry(index)
+                            && kind
+                                == crate::game::layouts::HidEventHandlersRecord::at(
+                                    HID_EVENT_HANDLERS,
+                                )
+                                .entry(index)
                         {
                             platform::call1(handler as usize, message as u32);
                             handled = true;
                         }
                     }
                     if !handled {
-                        platform::in_frame(0x801F_7240, || gki_freebuf(message));
+                        platform::call1(0x801F_7240, message as u32);
                     }
                 }
             }
 
             if timeout {
-                gki_update_timer_list(BTA_TIMER_LIST_BTU, 1);
+                platform::call2(0x801F_8240, BTA_TIMER_LIST_BTU as u32, 1);
                 timeout = false;
 
                 loop {
@@ -23175,7 +23243,7 @@ pub unsafe fn btu_task_msg_handler() {
                         break;
                     }
                     drained = false;
-                    gki_remove_from_timer_list(BTA_TIMER_LIST_BTU, node);
+                    platform::call2(0x801F_83C0, BTA_TIMER_LIST_BTU as u32, node as u32);
                     let event = TimerNode801f8240::at(node).unk_14();
                     if event == 10 {
                         platform::call0(0x8020_5B94);
@@ -23222,9 +23290,12 @@ pub unsafe fn btu_task_msg_handler() {
 
                     for index in 0..2usize {
                         let handler =
-                            crate::game::layouts::HidEventTableRecord::at(HID_EVENT_TABLE).arr_4(index);
+                            crate::game::layouts::HidEventTableRecord::at(HID_EVENT_TABLE)
+                                .arr_4(index);
                         if handler != 0
-                            && crate::game::layouts::HidEventTableRecord::at(HID_EVENT_TABLE).entry(index) == node as u32
+                            && crate::game::layouts::HidEventTableRecord::at(HID_EVENT_TABLE)
+                                .entry(index)
+                                == node as u32
                         {
                             platform::call1(handler as usize, node as u32);
                         }
@@ -23233,7 +23304,7 @@ pub unsafe fn btu_task_msg_handler() {
             }
 
             loop {
-                let message = platform::in_frame(0x801F_75C0, || gki_read_mbox(2));
+                let message = platform::call1(0x801F_75C0, 2) as usize;
                 if message == 0 {
                     break;
                 }
@@ -26226,8 +26297,16 @@ pub unsafe fn kpad_init_ex(status_bank: u32, size: u32) {
     while channel < 4 {
         let block = KPAD_BLOCK_BASE + channel as usize * KPAD_BLOCK_STRIDE;
 
-        KPADChannel::at(block as usize).set_unk_550(crate::platform::call2(0x801E_1060, channel, 0x801E_DF40));
-        KPADChannel::at(block as usize).set_unk_54c(crate::platform::call2(0x801E_0FD0, channel, 0x801E_EE30));
+        KPADChannel::at(block as usize).set_unk_550(crate::platform::call2(
+            0x801E_1060,
+            channel,
+            0x801E_DF40,
+        ));
+        KPADChannel::at(block as usize).set_unk_54c(crate::platform::call2(
+            0x801E_0FD0,
+            channel,
+            0x801E_E230,
+        ));
         KPADChannel::at(block as usize).set_unk_557(0);
         platform::write_u8(SDA_KPAD_4B6A, 0);
         platform::write_u8(SDA_KPAD_4B6B, 0);
@@ -26238,8 +26317,10 @@ pub unsafe fn kpad_init_ex(status_bank: u32, size: u32) {
 
         let mut filter = 0usize;
         while filter < 8 {
-            crate::game::layouts::KpadFilterCh3Record::at(KPAD_FILTER_CH3).set_entry(filter, zero64_lo);
-            crate::game::layouts::KpadFilterCh3Record::at(KPAD_FILTER_CH3).set_arr_4(filter, zero64_hi);
+            crate::game::layouts::KpadFilterCh3Record::at(KPAD_FILTER_CH3)
+                .set_entry(filter, zero64_lo);
+            crate::game::layouts::KpadFilterCh3Record::at(KPAD_FILTER_CH3)
+                .set_arr_4(filter, zero64_hi);
             filter += 1;
         }
 
@@ -26247,18 +26328,22 @@ pub unsafe fn kpad_init_ex(status_bank: u32, size: u32) {
         KPADChannel::at(block as usize).set_unk_559(wpad_get_dpd_format(channel) as u32);
         KPADChannel::at(block as usize).set_unk_5c(0xFD);
         KPADChannel::at(block as usize).set_unk_5f(0);
-        KPADChannel::at(block as usize).set_unk_d0(f32::from_bits(platform::read_u32(SDA_KPAD_5E5C)));
-        KPADChannel::at(block as usize).set_unk_d4(f32::from_bits(platform::read_u32(SDA_KPAD_5E58)));
-        KPADChannel::at(block as usize).set_unk_d8(f32::from_bits(platform::read_u32(SDA_KPAD_5E54)));
-        KPADChannel::at(block as usize).set_unk_dc(f32::from_bits(platform::read_u32(SDA_KPAD_5E50)));
-        KPADChannel::at(block as usize).set_unk_e0(f32::from_bits(platform::read_u32(SDA_KPAD_5E4C)));
-        KPADChannel::at(block as usize).set_unk_e4(f32::from_bits(platform::read_u32(SDA_KPAD_4B98)));
-        KPADChannel::at(block as usize).set_unk_e8(f32::from_bits(platform::read_u32(SDA_KPAD_4B94)));
+        KPADChannel::at(block as usize)
+            .set_unk_d0(f32::from_bits(platform::read_u32(SDA_KPAD_5E5C)));
+        KPADChannel::at(block as usize)
+            .set_unk_d4(f32::from_bits(platform::read_u32(SDA_KPAD_5E58)));
+        KPADChannel::at(block as usize)
+            .set_unk_d8(f32::from_bits(platform::read_u32(SDA_KPAD_5E54)));
+        KPADChannel::at(block as usize)
+            .set_unk_dc(f32::from_bits(platform::read_u32(SDA_KPAD_5E50)));
+        KPADChannel::at(block as usize)
+            .set_unk_e0(f32::from_bits(platform::read_u32(SDA_KPAD_5E4C)));
+        KPADChannel::at(block as usize)
+            .set_unk_e4(f32::from_bits(platform::read_u32(SDA_KPAD_4B98)));
+        KPADChannel::at(block as usize)
+            .set_unk_e8(f32::from_bits(platform::read_u32(SDA_KPAD_4B94)));
 
-        let length = call_f64_1(
-            KPAD_SQRT_F64,
-            ((one * one) + (diagonal * diagonal)) as f64,
-        ) as f32;
+        let length = call_f64_1(KPAD_SQRT_F64, ((one * one) + (diagonal * diagonal)) as f64) as f32;
         let offset_x = KPADChannel::at(block as usize).unk_e4();
         let offset_y = KPADChannel::at(block as usize).unk_e8();
         let mut horizontal = one;
@@ -26309,8 +26394,9 @@ pub unsafe fn kpad_init_ex(status_bank: u32, size: u32) {
             KPADChannel::at(block as usize).set_unk_4bc(0);
         } else {
             KPADChannel::at(block as usize).set_unk_4c0((count) as i32);
-            KPADChannel::at(block as usize).set_unk_4bc(status_bank
-                    .wrapping_add(count.wrapping_mul(channel).wrapping_mul(0x38)));
+            KPADChannel::at(block as usize).set_unk_4bc(
+                status_bank.wrapping_add(count.wrapping_mul(channel).wrapping_mul(0x38)),
+            );
         }
 
         let mut status = 0usize;
@@ -26360,8 +26446,7 @@ pub unsafe fn kpad_init_ex(status_bank: u32, size: u32) {
     crate::game::layouts::KpadBasis30a8Record::at(KPAD_BASIS_30A8).set_unk_c(zero);
     crate::game::layouts::KpadBasis30a8Record::at(KPAD_BASIS_30A8).set_unk_10(zero);
 
-    let angle =
-        platform::read_f32(SDA2_F32_4CE4) * platform::read_f32(SDA_KPAD_5DE4);
+    let angle = platform::read_f32(SDA2_F32_4CE4) * platform::read_f32(SDA_KPAD_5DE4);
     let cosine = call_f64_1(KPAD_COS_802E7FBC, angle as f64) as f32;
     let sine = call_f64_1(KPAD_SIN_802E84C4, angle as f64) as f32;
     crate::game::layouts::KpadBasis30a8Record::at(KPAD_BASIS_30A8).set_unk_14(cosine);
@@ -29142,17 +29227,28 @@ pub unsafe fn wpad_control_dpd(channel: u32, mode: u32, callback: u32) -> u32 {
                 result = 0;
             } else {
                 let token = disable_interrupts();
-                if kpad_ring_has_room(control, 3) {
+                let count_token = disable_interrupts();
+                let count =
+                    kpad_ring_count(control + WPADControlBlock::OFFSET_UNK_160) as i8 as i32 as u32;
+                platform::call1(0x801B_1180, count_token);
+                if count.wrapping_add(3) <= WPADControlBlock::at(control).unk_168().wrapping_sub(1)
+                {
                     // observed: the mode latch is cleared before the records go
                     // out, so the disable sequence cannot be replayed.
                     WPADControlBlock::at(control).set_unk_8cc(0);
-                    kpad_ring_push(control, &kpad_single_byte_block(0x3E8, 0x13, 0x00, 0));
-                    kpad_ring_push(
-                        control,
+                    kpad_ring_insert_block(
+                        control + WPADControlBlock::OFFSET_UNK_160,
+                        0x418,
+                        &kpad_single_byte_block(0x3E8, 0x13, 0x00, 0),
+                    );
+                    kpad_ring_insert_block(
+                        control + WPADControlBlock::OFFSET_UNK_160,
+                        0x3b8,
                         &kpad_single_byte_block(0x388, 0x1A, 0x00, KPAD_WBC_STEP_801E3980),
                     );
-                    kpad_ring_push(
-                        control,
+                    kpad_ring_insert_block(
+                        control + WPADControlBlock::OFFSET_UNK_160,
+                        0x358,
                         &kpad_single_byte_block(0x328, 0x15, 0x00, callback),
                     );
                     queued = true;
@@ -29164,7 +29260,11 @@ pub unsafe fn wpad_control_dpd(channel: u32, mode: u32, callback: u32) -> u32 {
             }
         } else if mode != current as u32 {
             let token = disable_interrupts();
-            if kpad_ring_has_room(control, 8) {
+            let count_token = disable_interrupts();
+            let count =
+                kpad_ring_count(control + WPADControlBlock::OFFSET_UNK_160) as i8 as i32 as u32;
+            platform::call1(0x801B_1180, count_token);
+            if count.wrapping_add(8) <= WPADControlBlock::at(control).unk_168().wrapping_sub(1) {
                 WPADControlBlock::at(control).set_unk_8cc(mode as u8);
                 WPADControlBlock::at(control).set_unk_994(1);
 
@@ -29173,9 +29273,21 @@ pub unsafe fn wpad_control_dpd(channel: u32, mode: u32, callback: u32) -> u32 {
                 let kind = platform::read_u8(SDA_WPAD_4BC3);
                 let row = kind.wrapping_sub(1) as usize;
 
-                kpad_ring_push(control, &kpad_single_byte_block(0x2C8, 0x13, 0x04, 0));
-                kpad_ring_push(control, &kpad_single_byte_block(0x268, 0x1A, 0x04, 0));
-                kpad_ring_push(control, &kpad_register_write(0x238, 0x04B0_0030, &[0x01], 0));
+                kpad_ring_insert_block(
+                    control + WPADControlBlock::OFFSET_UNK_160,
+                    0x2f8,
+                    &kpad_single_byte_block(0x2C8, 0x13, 0x04, 0),
+                );
+                kpad_ring_insert_block(
+                    control + WPADControlBlock::OFFSET_UNK_160,
+                    0x298,
+                    &kpad_single_byte_block(0x268, 0x1A, 0x04, 0),
+                );
+                kpad_ring_insert_block(
+                    control + WPADControlBlock::OFFSET_UNK_160,
+                    0x208,
+                    &kpad_register_write(0x238, 0x04B0_0030, &[0x01], 0),
+                );
 
                 let mut nine = [0u8; 9];
                 for (offset, byte) in nine.iter_mut().enumerate() {
@@ -29183,24 +29295,35 @@ pub unsafe fn wpad_control_dpd(channel: u32, mode: u32, callback: u32) -> u32 {
                 }
                 // unknown: the `0x04B000xx` register bank has no name in the
                 // export; only the addresses and the payload strides are literal.
-                kpad_ring_push(control, &kpad_register_write(0x1A8, 0x04B0_0000, &nine, 0));
+                kpad_ring_insert_block(
+                    control + WPADControlBlock::OFFSET_UNK_160,
+                    0x1d8,
+                    &kpad_register_write(0x1A8, 0x04B0_0000, &nine, 0),
+                );
 
                 let mut two = [0u8; 2];
                 for (offset, byte) in two.iter_mut().enumerate() {
                     *byte = platform::read_u8(KPAD_WBC_TABLE_802F6D08 + row * 2 + offset);
                 }
-                kpad_ring_push(control, &kpad_register_write(0x148, 0x04B0_001A, &two, 0));
+                kpad_ring_insert_block(
+                    control + WPADControlBlock::OFFSET_UNK_160,
+                    0x178,
+                    &kpad_register_write(0x148, 0x04B0_001A, &two, 0),
+                );
 
-                kpad_ring_push(
-                    control,
+                kpad_ring_insert_block(
+                    control + WPADControlBlock::OFFSET_UNK_160,
+                    0xe8,
                     &kpad_register_write(0x118, 0x04B0_0033, &[mode as u8], 0),
                 );
-                kpad_ring_push(
-                    control,
+                kpad_ring_insert_block(
+                    control + WPADControlBlock::OFFSET_UNK_160,
+                    0x88,
                     &kpad_register_write(0xB8, 0x04B0_0030, &[0x08], KPAD_WBC_STEP_801E3980),
                 );
-                kpad_ring_push(
-                    control,
+                kpad_ring_insert_block(
+                    control + WPADControlBlock::OFFSET_UNK_160,
+                    0x58,
                     &kpad_single_byte_block(0x28, 0x15, 0x00, callback),
                 );
 
@@ -30354,6 +30477,8 @@ pub unsafe fn decode_accel_report_801e82d0(channel: u32, report: usize, out: usi
 /// `out + 0x30`/`+0x31`.
 pub unsafe fn decode_accel_ext_report_801e83e0(channel: u32, report: usize, out: usize) {
     let control = kpad_control(channel & 0xff);
+    let status = crate::platform::GuestLocal::at_frame(8, out as u32);
+    let _ = status.as_ptr();
     let b1 = platform::read_u8(report + 1);
     let b2 = platform::read_u8(report + 2);
 
@@ -30367,7 +30492,7 @@ pub unsafe fn decode_accel_ext_report_801e83e0(channel: u32, report: usize, out:
         0xFC
     });
     KpadStatus801e6d10::at(out).set_unk_28((WPADControlBlock::at(control).unk_8c1()) as i8);
-    WPADControlBlock::at(control).set_unk_848(((b1 >> 7) & 1) as u32);
+    WPADControlBlock::at(control).set_unk_848(((platform::read_u8(report + 1) >> 7) & 1) as u32);
 
     platform::call3(
         MEMCPY,
@@ -30431,7 +30556,6 @@ pub unsafe fn decode_accel_ext_report_801e83e0(channel: u32, report: usize, out:
                 - (WPADControlBlock::at(control).unk_888() as u16 & 0xFF) as i32;
             KpadStatus801e6d10::at(out).set_unk_31((clamp_i32(dy, -0x80, 0x7F) as i8 as u8) as i8);
         } else if extension == 2 {
-            let status = crate::platform::GuestLocal::at_frame(8, out as u32);
             crate::platform::guest_fn!(0x801E_7BE0usize, fn(u32, usize, u32, usize, u32))(
                 channel,
                 status.as_ptr() as usize,
