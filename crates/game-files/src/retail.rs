@@ -7,9 +7,18 @@ use std::path::Path;
 fn sound_archive(data: &[u8]) -> Result<(), Error> {
     let index = sound_index::Index::parse(data)?;
     let mut counts = [0usize; 5];
+    let mut empty = std::collections::BTreeSet::new();
     for group in &index.archive.groups {
         for item in &group.items {
-            let (file, waves) = index.archive.item_data(group, item)?;
+            let Some((file, waves)) = index.group_file(group, item)? else {
+                if group.items.last() != Some(item) || !empty.insert(item.file_id) {
+                    return Err(Error(format!(
+                        "misplaced BRSAR placeholder {}",
+                        item.file_id
+                    )));
+                }
+                continue;
+            };
             match file.get(..4).unwrap_or_default() {
                 b"RWSD" => {
                     brsar::wave_sounds(file)?;
@@ -31,7 +40,10 @@ fn sound_archive(data: &[u8]) -> Result<(), Error> {
             }
         }
     }
-    // A file may appear in multiple groups. Count every placement.
+    // The 87 remaining placements split into real banks and empty group tails.
+    // Validate each class before checking the original placement totals.
+    assert_eq!((counts[1], empty.len()), (76, 11));
+    counts[1] += empty.len();
     assert_eq!(counts, [1, 87, 109, 77, 44519]);
     Ok(())
 }

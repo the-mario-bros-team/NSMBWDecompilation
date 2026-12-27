@@ -2,7 +2,7 @@
 //! Branches test one bit of the input name, most significant bit first.
 //! A search must also compare the final leaf's name for an exact match.
 
-use crate::brsar::{Bytes, SoundArchive};
+use crate::brsar::{Bytes, FileData, FileEntry, Group, GroupItem, SoundArchive};
 use crate::Error;
 
 #[derive(Clone, Copy, Debug)]
@@ -57,7 +57,64 @@ impl<'a> Tree<'a> {
     }
 }
 
+fn placeholder(entry: &FileEntry, item: &GroupItem) -> Result<bool, Error> {
+    if item.size != 0 {
+        if item.size != entry.size || entry.external_path.is_some() {
+            return Err(Error(format!("inconsistent BRSAR file {}", item.file_id)));
+        }
+        return Ok(false);
+    }
+    if item.offset != 0
+        || item.wave_offset != 0
+        || item.wave_size != 0
+        || entry.size != 0
+        || entry.wave_size != 0
+        || entry.external_path.is_some()
+        || !entry.positions.is_empty()
+    {
+        return Err(Error(format!("invalid empty BRSAR file {}", item.file_id)));
+    }
+    Ok(true)
+}
+
 impl<'a> Index<'a> {
+    /// Resolve a group placement, including copies with different wave banks.
+    /// Only an empty descriptor backed by an unused INFO entry returns None.
+    pub fn group_file(
+        &self,
+        group: &Group,
+        item: &GroupItem,
+    ) -> Result<Option<FileData<'a>>, Error> {
+        let a = &self.archive;
+        let entry = a
+            .files
+            .get(item.file_id as usize)
+            .ok_or_else(|| Error(format!("unknown BRSAR file {}", item.file_id)))?;
+        if placeholder(entry, item)? {
+            if a.sounds.iter().any(|s| s.file_id == item.file_id)
+                || a.banks.iter().any(|b| b.file_id == item.file_id)
+            {
+                return Err(Error(format!(
+                    "referenced empty BRSAR file {}",
+                    item.file_id
+                )));
+            }
+            return Ok(None);
+        }
+        if item
+            .offset
+            .checked_add(item.size)
+            .is_none_or(|n| n > group.size)
+            || item
+                .wave_offset
+                .checked_add(item.wave_size)
+                .is_none_or(|n| n > group.wave_size)
+        {
+            return Err(Error(format!("BRSAR file {} outside group", item.file_id)));
+        }
+        a.item_data(group, item).map(Some)
+    }
+
     pub fn parse(data: &'a [u8]) -> Result<Self, Error> {
         let archive = SoundArchive::parse(data)?;
         let file = Bytes(data);
@@ -93,6 +150,58 @@ impl<'a> Index<'a> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn empty_item_requires_matching_unused_directory_entry() {
+        let entry = FileEntry {
+            size: 0,
+            wave_size: 0,
+            external_path: None,
+            positions: vec![],
+        };
+        let item = GroupItem {
+            file_id: 5,
+            offset: 0,
+            size: 0,
+            wave_offset: 0,
+            wave_size: 0,
+        };
+        assert!(placeholder(&entry, &item).unwrap());
+        for bad in [
+            GroupItem { offset: 4, ..item },
+            GroupItem { size: 4, ..item },
+            GroupItem {
+                wave_size: 1,
+                ..item
+            },
+            GroupItem {
+                wave_offset: 1,
+                ..item
+            },
+        ] {
+            assert!(placeholder(&entry, &bad).is_err());
+        }
+        for bad in [
+            FileEntry {
+                size: 1,
+                ..entry.clone()
+            },
+            FileEntry {
+                wave_size: 1,
+                ..entry.clone()
+            },
+            FileEntry {
+                external_path: Some("stream".into()),
+                ..entry.clone()
+            },
+            FileEntry {
+                positions: vec![crate::brsar::FilePosition { group: 0, item: 0 }],
+                ..entry
+            },
+        ] {
+            assert!(placeholder(&bad, &item).is_err());
+        }
+    }
 
     #[test]
     fn nonzero_root_msb_order_and_zero_padding() {

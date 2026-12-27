@@ -9,6 +9,8 @@ use crate::{array, be16, be32, Error};
 
 mod grid;
 pub use grid::*;
+mod metadata;
+pub use metadata::{Location, SpawnParameters};
 
 pub const BLOCKS: usize = 14;
 const HEADER_SIZE: usize = BLOCKS * 8;

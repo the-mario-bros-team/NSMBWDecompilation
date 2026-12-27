@@ -5,7 +5,7 @@
 use crate::assets::{Id, Index, Members};
 use crate::audio::Resolver;
 use crate::course_package::{CoursePackage, Loader};
-use crate::profiles::Profiles;
+use crate::profiles::{Profiles, SpriteProfiles};
 use crate::recordings::{self, Recording};
 use crate::save::{CourseId, Save};
 use crate::tileset::Tileset;
@@ -203,6 +203,11 @@ impl GameBundle {
             let bytes = (self.read)("sys/main.dol").map_err(Error)?;
             Profiles::parse(&bytes)
         })
+    }
+
+    /// Shares the DOL read and descriptor validation with course loading.
+    pub fn sprite_profiles(&self) -> Result<&SpriteProfiles, Error> {
+        Ok(self.profiles()?.sprite_profiles())
     }
 
     /// The resolver borrows cached BRSAR bytes. Keep it for repeated lookups.
