@@ -543,15 +543,8 @@ pub unsafe fn da_en_wrturn_execute_state_move(this: usize) {
         }
     }
 
-    platform::in_frame(rel(0x80B2_81C0u32), || {
-        wrturn_set_masked_players_ami_roll_pos_80b281c0(this)
-    });
-    platform::in_frame(rel(0x80B2_8080u32), || {
-        wrturn_reposition_child_slots_until_empty_80b28080(
-            this,
-            (wrturn.raw_angle() as u16) as i16 as i32,
-        )
-    });
+    call1(rel(0x80B2_81C0), this as u32);
+    call2(rel(0x80B2_8080), this as u32, wrturn.raw_angle() as i16 as i32 as u32);
 
     let finished = if wrturn.variant() == 1 {
         (call1(
@@ -566,7 +559,7 @@ pub unsafe fn da_en_wrturn_execute_state_move(this: usize) {
     if finished {
         wrturn.set_raw_angle(0x8000u16 as i16);
         wrturn.set_angle_sum(0);
-        platform::in_frame(rel(0x80B2_7CE0u32), || da_en_wrturn_bg_update(this, 0));
+        call2(rel(0x80B2_7CE0), this as u32, 0);
         let _ = call1(rel(W137_FN_80B28310), this as u32);
         let _ = call2(
             rel(W137_FN_80B28100),

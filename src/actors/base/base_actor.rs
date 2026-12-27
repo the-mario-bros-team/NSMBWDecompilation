@@ -678,7 +678,7 @@ pub unsafe fn d_base_actor_construct_8006ca80(id: u32, arg_c: u32, position: u32
 pub unsafe fn d_base_actor_draw2_d_actor_on_lyt1() {
     let mut cursor = 0u32;
     loop {
-        let object = crate::resource::registry::f_manager_search_base_by_group_type(GROUP_ACTOR, cursor);
+        let object = platform::call2(0x8016_2DB0, GROUP_ACTOR, cursor);
         if object == 0 {
             break;
         }

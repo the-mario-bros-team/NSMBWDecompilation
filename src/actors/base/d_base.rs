@@ -54,13 +54,13 @@ const SLOT_GET_KIND_STRING: usize = 0x4C;
 /// high - every store, the vtable word and the two call sites are literal; the
 /// `+0x68` string identity comes from `0x8006C660`'s export.
 pub unsafe fn d_base_ctor(this: usize) -> usize {
-    crate::resource::registry::f_base_construct(this);
+    platform::call1(0x8016_1AD0, this as u32);
     ActUnk8006c420ThisArr::at(this).set_unk_64(0);
     platform::write_u32(this + DBase::OFFSET_VPTR, VTABLE_D_BASE as u32);
     let kind_string = call_actor_slot1(this, SLOT_GET_KIND_STRING);
     DBase::at(this).set_kind_string(kind_string);
     let profile = FBase::at(this).profile_name();
-    let profile_string = crate::engine::globals::d_prof_get_name(profile as u32);
+    let profile_string = platform::call1(0x8010_17B0, profile as u32);
     DBase::at(this).set_profile_name_string(profile_string);
     this
 }

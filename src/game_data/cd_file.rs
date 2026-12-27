@@ -53,7 +53,7 @@ const RANGE_MARGIN: i32 = 0x80;
 
 /// The area entry with id `area`, or 0.
 unsafe fn area(course: usize, area: u32) -> usize {
-    crate::resource::course::section4b_entry_by_id(course, area, 0)
+    platform::call3(0x8008_E410, course as u32, area, 0) as usize
 }
 
 /// Loads `course<course+1>.bin` and indexes it
@@ -246,13 +246,16 @@ pub unsafe fn section4b_u16_4(stage: usize, id: u32) -> u16 {
 pub unsafe fn rect_contains_point(_this: u32, point: usize, rect: usize) -> u32 {
     let rect_view = CdRangeRect::at(rect);
     let point_view = CdRangePoint::at(point);
-    let x = call1_f64(CAMERA_X_WRAP, point_view.unk_0() as f64) as i32;
+    let wrapped = call1_f64(CAMERA_X_WRAP, point_view.unk_0() as f64);
+    let x = if wrapped.is_nan() { i32::MIN } else { wrapped as i32 };
     let rect_x = rect_view.unk_0() as i32;
     let rect_y = rect_view.unk_2() as i32;
     if x < rect_x - RANGE_MARGIN {
         return 0;
     }
-    let y = (-point_view.unk_4()) as i32;
+    // fctiwz produces the indefinite integer for an unordered input.
+    let neg_y = -point_view.unk_4();
+    let y = if neg_y.is_nan() { i32::MIN } else { neg_y as i32 };
     if y < rect_y - RANGE_MARGIN {
         return 0;
     }

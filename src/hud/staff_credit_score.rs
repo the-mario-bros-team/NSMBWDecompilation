@@ -513,6 +513,13 @@ pub unsafe fn staff_credit_score_execute_state_now_disp(this: usize) {
 /// sound id in `unaff_r27` for table values outside `0..3`, so that case is
 /// modelled as sound `0`.
 pub unsafe fn staff_credit_score_initialize_state_high_score_check(this: usize) {
+    staff_credit_score_initialize_state_high_score_check_with_r27(this, 0);
+}
+
+pub unsafe fn staff_credit_score_initialize_state_high_score_check_with_r27(
+    this: usize,
+    mut sound: u32,
+) {
     let staff_credit_score = DStaffCreditScore::at(this);
     abi_call1!(0x8005_CB70, platform::read_u32(0x8042_9C94));
     staff_credit_score.set_unk_285(1);
@@ -544,8 +551,7 @@ pub unsafe fn staff_credit_score_initialize_state_high_score_check(this: usize) 
         for slot in 0..4usize {
             if (staff_credit_score.unk_2b0() as i32) == StaffCreditScoreRow4::at(this + slot * 4).unk_288() {
                 let character = platform::read_i32(0x8035_4E60 + slot * 4);
-                // unknown: the C reads `unaff_r27`, undefined outside 0..3.
-                let mut sound = 0u32;
+                // Out-of-range character IDs leave r27 unchanged across winners.
                 if character == 0 {
                     sound = 9;
                     StaffCreditScoreRow1::at(this + slot).set_unk_281(1);

@@ -640,7 +640,7 @@ pub unsafe fn da_obj_iggy_sled_execute_state_move(owner: usize) {
         DaObjIggySled::at(owner as usize).unk_6fc() == 0 && engaged != 0 && switched;
     DaObjIggySled::at(owner as usize).set_unk_6f8(just_engaged as u8);
     if just_engaged {
-        platform::in_frame(crate::platform::rel(0x8070_A570u32), || bind_sled_animation_8070a570(owner));
+        platform::call1(crate::platform::rel(0x8070_A570usize), owner as u32);
     }
 
     let signed_limit = platform::read_f32(crate::platform::rel(0x807C_C88C));

@@ -3006,7 +3006,7 @@ pub unsafe fn ibaramushi_probe_ground_rows_up_80a7a8c0(actor: usize, pair: usize
             if clamped {
                 break;
             }
-            if probe < read_f32(crate::platform::rel(F32_80B2E0B8)) {
+            if probe >= read_f32(crate::platform::rel(F32_80B2E0B8)) {
                 probe = read_f32(crate::platform::rel(F32_80B2E0B8));
                 clamped = true;
             }

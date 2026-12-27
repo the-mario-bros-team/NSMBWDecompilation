@@ -4287,9 +4287,10 @@ pub unsafe fn da_pl_base_is_hit_wall_kinopio_walk(player: usize, param_2: u32) -
 pub unsafe fn da_pl_base_check_kinopio_wait_bg(player: usize, param_2: u32) -> u32 {
     // observed 0x800526f0: `f1 = *(f32 *)(r2 - 0x77DC)` (10.0), `r3 = player`,
     // `r4 = param_2`, `r5 = 0`.
-    if da_pl_base_is_hit_wall_kinopio_walk(player, param_2) == 0 {
+    if platform::call2(0x8005_2650, player as u32, param_2) == 0 {
         // observed 0x80052704: `cntlzw`/`rlwinm` turns a zero return into 1.
-        if da_pl_base_is_hit_ground_kinopio_walk(W18_TEN, player, param_2, 0) == 0 {
+        let ground = platform::guest_fn!(0x8005_2500, fn(f32, usize, u32, u32) -> u32);
+        if ground(W18_TEN, player, param_2, 0) == 0 {
             1
         } else {
             0
@@ -14406,41 +14407,34 @@ pub unsafe fn da_pl_base_check_bg_cross(player: usize) {
         let fixed = FBase::at(box_ptr).params().wrapping_add(ActUnk800544f0BoxPtrArr::at(box_ptr).unk_8());
         let lift = (fixed as i32 as f64 / W103_FIXED_4096_8042B8B0 as f64 * 0.5) as f32;
         let step = W109_THREE_8042B8A0 * side;
-        let from = crate::platform::GuestLocal::new( [
+        let from = crate::platform::GuestLocal::at_frame(0x40, [
             crate::game::layouts::DBaseActor::at(player as usize).prev_pos().x() - step,
             crate::game::layouts::DBaseActor::at(player as usize).prev_pos().y() + lift,
             crate::game::layouts::DBaseActor::at(player as usize).prev_pos().z(),
         ]);
-        let to = crate::platform::GuestLocal::new( [
+        let to = crate::platform::GuestLocal::at_frame(0x34, [
             crate::game::layouts::DBaseActor::at(player as usize).pos().x() + step,
             crate::game::layouts::DBaseActor::at(player as usize).pos().y() + lift,
             crate::game::layouts::DBaseActor::at(player as usize).pos().z(),
         ]);
-        let mut blocked = crate::platform::GuestLocal::new( [0f32; 1]);
-        // observed: direct Rust callees with their own frame run in that frame
-        // (`stwu r1,-0xB0` here), so their guest calls sit at the original depth.
-        let hit = platform::in_frame(0x8007_2440, || {
-            crate::game::stage::d_bc_check_wall_player(
-                player + ACTOR_ANIM,
-                from.as_ptr() as usize,
-                to.as_ptr() as usize,
-                blocked.as_mut_ptr() as usize,
-            )
-        });
+        let blocked = platform::GuestLocal::at_frame_unwritten(0x18, [0f32; 1]);
+        let hit = platform::call4(
+            0x8007_2440,
+            (player + ACTOR_ANIM) as u32,
+            from.as_ptr() as u32,
+            to.as_ptr() as u32,
+            blocked.as_mut_ptr() as u32,
+        );
         if hit != 0 && blocked[0] != from[0] {
             crate::game::layouts::DBaseActor::at(player as usize).pos().set_x(blocked[0] - step);
         }
     }
 
-    da_pl_base_on_status(player, 0x80);
-    // observed: `0x80071210` opens a 0x40 frame; without it a spawn below it
-    // records a stack position 0x40 too high in `0x80429D98`.
-    let mask = platform::in_frame(0x8007_1210, || {
-        crate::game::stage::d_bc_check_bg_plr(player + ACTOR_ANIM, player)
-    });
-    da_pl_base_off_status(player, 0x80);
+    platform::call2(0x8005_6C70, player as u32, 0x80);
+    let mask = platform::call2(0x8007_1210, (player + ACTOR_ANIM) as u32, player as u32);
+    platform::call2(0x8005_6CB0, player as u32, 0x80);
 
-    if da_pl_base_is_status(player, 0x7F) != 0 {
+    if platform::call2(0x8005_6CF0, player as u32, 0x7F) != 0 {
         return;
     }
 
@@ -14463,7 +14457,7 @@ pub unsafe fn da_pl_base_check_bg_cross(player: usize) {
         if mask & 0x8000_0000 != 0 {
             w109_or32(player, ACTOR_FLAGS2, 0x0020_0000);
         }
-        let tag = crate::game::stage::d_bc_get_head_attr(player + ACTOR_ANIM);
+        let tag = platform::call1(0x8007_0730, (player + ACTOR_ANIM) as u32);
         if tag == 6 {
             w109_or32(player, ACTOR_FLAGS2, 4);
         }
@@ -14492,7 +14486,7 @@ pub unsafe fn da_pl_base_check_bg_cross(player: usize) {
     }
 
     if mask & 0x001F_E000 == 0 {
-        if da_pl_base_is_status(player, 0x58) != 0 {
+        if platform::call2(0x8005_6CF0, player as u32, 0x58) != 0 {
             crate::game::layouts::DBaseActor::at(player as usize).pos().set_y(f32::from_bits(crate::game::layouts::DaPlBase::at(player as usize).unk_1160().to_bits()));
             crate::game::layouts::DaPlBase::at(player as usize).set_unk_1128(0);
             w109_or32(player, ACTOR_FLAGS, 1);
@@ -14530,7 +14524,7 @@ pub unsafe fn da_pl_base_check_bg_cross(player: usize) {
             (player + ACTOR_ANIM) as u32,
         );
         crate::game::layouts::DaPlBase::at(player as usize).set_unk_1128(height as u16);
-        let inverted = crate::game::stage::d_bc_get_saka_angle(player + ACTOR_ANIM, 0);
+        let inverted = platform::call2(0x8007_08C0, (player + ACTOR_ANIM) as u32, 0);
         crate::game::layouts::DaPlBase::at(player as usize).set_unk_112c(inverted as u16);
         if mask & 0x4000 != 0 {
             w109_or32(player, ACTOR_FLAGS2, 0x80);
@@ -14550,7 +14544,7 @@ pub unsafe fn da_pl_base_check_bg_cross(player: usize) {
             w109_or32(player, ACTOR_FLAGS, 0x0200_0000);
             crate::game::layouts::DBaseActor::at(player as usize).set_forward_speed(ACTOR_ZERO);
         }
-        let tag = crate::game::stage::d_bc_get_foot_attr(player + ACTOR_ANIM);
+        let tag = platform::call1(0x8007_0720, (player + ACTOR_ANIM) as u32);
         if tag == 3 {
             w109_or32(player, ACTOR_FLAGS, 0x0800_0000);
         } else if tag == 7 {
@@ -14596,7 +14590,7 @@ pub unsafe fn da_pl_base_check_bg_cross(player: usize) {
                     DaPlBase::at(player).set_state(next);
                 }
                 8 => {
-                    if da_pl_base_is_status(player, 0x3C) == 0 {
+                    if platform::call2(0x8005_6CF0, player as u32, 0x3C) == 0 {
                         w109_or32(player, ACTOR_FLAGS2, 0x100);
                     } else {
                         let point = crate::platform::GuestLocal::new( [
@@ -14644,7 +14638,7 @@ pub unsafe fn da_pl_base_check_bg_cross(player: usize) {
     }
 
     if crate::game::layouts::DBaseActor::at(player as usize).speed().y() < ACTOR_ZERO
-        && (da_pl_base_is_status(player, 0x14) != 0 || da_pl_base_is_status(player, 0x4E) != 0)
+        && (platform::call2(0x8005_6CF0, player as u32, 0x14) != 0 || platform::call2(0x8005_6CF0, player as u32, 0x4E) != 0)
     {
         w109_or32(player, ACTOR_FLAGS2, 0x42);
         w109_or32(player, ACTOR_FLAGS, 1);
@@ -14669,10 +14663,10 @@ pub unsafe fn da_pl_base_check_bg_cross(player: usize) {
     if mask & 0x100 != 0 {
         w109_or32(player, ACTOR_FLAGS2, 0x2000_0000);
     }
-    if mask & 8 != 0 || da_pl_base_is_status(player, 0x1A) != 0 {
+    if mask & 8 != 0 || platform::call2(0x8005_6CF0, player as u32, 0x1A) != 0 {
         w109_or32(player, ACTOR_FLAGS, 0x20);
     }
-    if mask & 4 != 0 || da_pl_base_is_status(player, 0x1B) != 0 {
+    if mask & 4 != 0 || platform::call2(0x8005_6CF0, player as u32, 0x1B) != 0 {
         w109_or32(player, ACTOR_FLAGS, 0x40);
     }
 
@@ -14711,13 +14705,13 @@ pub unsafe fn da_pl_base_check_bg_cross(player: usize) {
         }
         if mask & 0x80 != 0 {
             w109_or32(player, ACTOR_FLAGS, 0x80);
-            if platform::in_frame(0x8005_4EF0, || da_pl_base_is_carry_obj_bg_carried(player, 1)) != 0 {
+            if platform::call2(0x8005_4EF0, player as u32, 1) != 0 {
                 w109_or32(player, ACTOR_FLAGS, 0x200);
             }
         }
         if mask & 0x40 != 0 {
             w109_or32(player, ACTOR_FLAGS, 0x100);
-            if platform::in_frame(0x8005_4EF0, || da_pl_base_is_carry_obj_bg_carried(player, 0)) != 0 {
+            if platform::call2(0x8005_4EF0, player as u32, 0) != 0 {
                 w109_or32(player, ACTOR_FLAGS, 0x400);
             }
         }
@@ -14736,7 +14730,7 @@ pub unsafe fn da_pl_base_check_bg_cross(player: usize) {
     }
 
     if crate::game::layouts::DaPlBase::at(player as usize).flags_10d4() & 0x0800_0000 != 0 {
-        platform::in_frame(0x8005_56F0, || da_pl_base_check_sink_sand(player));
+        platform::call1(0x8005_56F0, player as u32);
     }
 
     if crate::game::layouts::DaPlBase::at(player as usize).flags_10d4() & 1 == 0 {
@@ -14751,16 +14745,16 @@ pub unsafe fn da_pl_base_check_bg_cross(player: usize) {
     let flags = crate::game::layouts::DaPlBase::at(player as usize).flags_10d4();
     let flags2 = crate::game::layouts::DaPlBase::at(player as usize).flags_10d8();
     if flags & 2 != 0 && flags2 & 0x0080_0000 != 0 && flags2 & 0x8000_0000 == 0 {
-        da_pl_base_set_bg_press_req(player, 0, 10);
+        platform::call3(0x8005_6370, player as u32, 0, 10);
     }
     if flags & 1 != 0 && flags2 & 2 == 0 {
-        da_pl_base_set_bg_press_req(player, 0, 9);
+        platform::call3(0x8005_6370, player as u32, 0, 9);
     }
     if flags & 0x20 != 0 && flags & 0x80 == 0 {
-        da_pl_base_set_bg_press_req(player, 0, 0xC);
+        platform::call3(0x8005_6370, player as u32, 0, 0xC);
     }
     if flags & 0x40 != 0 && flags & 0x100 == 0 {
-        da_pl_base_set_bg_press_req(player, 0, 0xB);
+        platform::call3(0x8005_6370, player as u32, 0, 0xB);
     }
 }
 

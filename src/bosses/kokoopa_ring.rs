@@ -283,8 +283,8 @@ pub unsafe fn da_kokoopa_ring_initialize_state_move(this: usize) {
 
     // Block U - one 0xA4-byte record per `+0x53C` entry, with the weight table at
     // `0x807CAB84` (0.75, 0.70, 0.42, 0.28, 0.20) scaled by 10.0.
-    let records = (DaKokoopaRing::at(this as usize).record_count() as u32);
-    for record in 0..records as usize {
+    let mut record = 0usize;
+    while (record as i32) < DaKokoopaRing::at(this).record_count() {
         let base = this + DaKokoopaRing::OFFSET_RECORDS + record * 0xA4;
         abi_call3!(
             0x8008_C3E0,
@@ -292,13 +292,15 @@ pub unsafe fn da_kokoopa_ring_initialize_state_move(this: usize) {
             this,
             crate::platform::rel(0x807F_5D94u32)
         );
-        let table = platform::read_u32(this + DaKokoopaRing::OFFSET_CURSORS + record * 4) as usize;
+        let table = platform::read_u32(this + DaKokoopaRing::OFFSET_CURSORS + record * 4);
         let scale = platform::read_f32(crate::platform::rel(0x807C_AB84) + record * 4)
             * platform::read_f32(crate::platform::rel(0x807C_ABCC));
-        let value = platform::read_f32(this + DaKokoopaRing::OFFSET_WEIGHTS + table * 4) * scale;
+        let offset = (DaKokoopaRing::OFFSET_WEIGHTS as u32).wrapping_add(table.wrapping_mul(4));
+        let value = platform::read_f32((this as u32).wrapping_add(offset) as usize) * scale;
         platform::write_f32(this + DaKokoopaRing::OFFSET_OFFSET + record * 0xA4, value);
         platform::write_f32(this + DaKokoopaRing::OFFSET_UNK_CFC + record * 0xA4, value);
-        abi_call1!(0x8008_C330, base);
+        crate::platform::guest_fn!(0x8008_C330, fn(u32, f32))(base as u32, scale);
+        record += 1;
     }
 
     // Block V - twelve counters. Three are copied raw from the `0x807F5DB8..`
@@ -338,7 +340,7 @@ pub unsafe fn da_kokoopa_ring_initialize_state_move(this: usize) {
         // reads each raw word as a signed 32-bit integer; `/4096.0 * 4096.0` is
         // the stream's own round trip and `fctiwz` truncates toward zero.
         let raw = platform::read_u32(sources[index]) as i32 as f32;
-        let scaled = raw / ladder * ladder * weight;
+        let scaled = ladder * (raw / ladder * weight);
         platform::write_u32(this + targets[index], scaled as i32 as u32);
     }
 
@@ -366,7 +368,7 @@ pub unsafe fn da_kokoopa_ring_initialize_state_move(this: usize) {
     // NW4R handle (`+0x1274` and `+0x1388`) receiving `f1 = +0xE0`,
     // `f2 = +0xDC`, the effect name, two zeros, the record written by
     // `0x800E78E0` and (first call only) the `{+0xDC, +0xE0, +0xE4}` vector.
-    let mut record = crate::platform::GuestLocal::new([0u32; 4]);
+    let record = crate::platform::GuestLocal::at_frame_unwritten(0x18, [0u32; 3]);
     abi_call4!(
         0x800E_78E0,
         record.as_mut_ptr() as usize,
@@ -374,7 +376,7 @@ pub unsafe fn da_kokoopa_ring_initialize_state_move(this: usize) {
         crate::platform::rel(0x807F_5E00u32),
         0x8037_7DC8
     );
-    let mut position = crate::platform::GuestLocal::new([
+    let position = crate::platform::GuestLocal::at_frame(0xC, [
         DBaseActor::at(this as usize).scale().x(),
         DBaseActor::at(this as usize).scale().y(),
         DBaseActor::at(this as usize).scale().z(),
@@ -465,11 +467,12 @@ pub unsafe fn da_kokoopa_ring_execute_state_move(this: usize) {
         (height.as_mut_ptr() as *mut f32) as u32,
     );
 
-    let saved = [
+    let saved = crate::platform::GuestLocal::at_frame(0x70, [
         DBaseActor::at(this).speed().x().to_bits(),
         DBaseActor::at(this).speed().y().to_bits(),
         DBaseActor::at(this).speed().z().to_bits(),
-    ];
+    ]);
+    let _ = saved.as_ptr();
     let scale = if probe == 1 {
         platform::read_f32(crate::platform::rel(0x807C_ABD0))
     } else {
@@ -537,7 +540,6 @@ pub unsafe fn da_kokoopa_ring_execute_state_move(this: usize) {
     let mut i = 0;
     while i < DaKokoopaRing::at(this).record_count() {
         let index = RecDaKokoopaRingExecuteStateMoveCursor::at(cursor).unk_cc0() as i32 as isize;
-        cursor += 4;
         let history = (this + DaKokoopaRing::OFFSET_POINTS).wrapping_add_signed(index * 12);
         let dx = platform::read_f32(history) - DBaseActor::at(this).pos().x();
         let dy = platform::read_f32(history + 4) - DBaseActor::at(this).pos().y();
@@ -548,6 +550,8 @@ pub unsafe fn da_kokoopa_ring_execute_state_move(this: usize) {
         RecDaKokoopaRingExecuteStateMoveNode::at(node).set_unk_cf4(dy);
         let factor = platform::read_f32(crate::platform::rel(0x807C_ABCC))
             * platform::read_f32(crate::platform::rel(0x807C_AB84) + i as usize * 4);
+        let index = RecDaKokoopaRingExecuteStateMoveCursor::at(cursor).unk_cc0() as i32 as isize;
+        cursor += 4;
         let scaled = platform::read_f32(
             (this + DaKokoopaRing::OFFSET_WEIGHTS).wrapping_add_signed(index * 4),
         ) * factor;
@@ -700,7 +704,7 @@ pub unsafe fn da_kokoopa_ring_execute_state_move(this: usize) {
     );
 
     if DBaseActor::at(this).pos().x() < platform::read_f32(crate::platform::rel(0x807C_AB78))
-        || (extract_fourth_nibble_806b7860(this) == 0
+        || (platform::call1(platform::rel(0x806B_7860usize), this as u32) == 0
             && (DaKokoopaRing::at(this).unk_1044() as i32) > 999)
     {
         crate::platform::call1(crate::platform::rel(0x806B_7690usize), this as u32);

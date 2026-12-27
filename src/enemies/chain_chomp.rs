@@ -488,21 +488,10 @@ pub unsafe fn da_en_wan_wan_initialize_state_attack_end(actor: usize) {
     let table = crate::platform::GuestLocal::at_frame(8, steps);
     let base = table.as_ptr() as u32;
 
-    platform::in_frame(crate::platform::rel(0x80B1_DC00u32), || {
-        chain_chomp_blend_clip_into_holder_a_80b1dc00(
-            read_f32(crate::platform::rel(ZERO)) as f64,
-            actor,
-            crate::platform::rel(CLIP_DEFAULT),
-            0,
-        )
-    });
-    platform::in_frame(crate::platform::rel(0x80B1_DC70u32), || {
-        chain_chomp_rebind_tex_pat_clip_holder_b_80b1dc70(
-            actor,
-            crate::platform::rel(CLIP_DEFAULT),
-            0,
-        )
-    });
+    let clip = crate::platform::rel(CLIP_DEFAULT);
+    let blend = platform::guest_fn!(crate::platform::rel(0x80B1_DC00usize), fn(f64, usize, usize, u32));
+    blend(read_f32(crate::platform::rel(ZERO)) as f64, actor, clip, 0);
+    platform::call3(crate::platform::rel(0x80B1_DC70usize), actor as u32, clip as u32, 0);
 
     let side = act.facing() as usize;
     let signed = crate::game::layouts::AgTblData8042c1a0::at(DATA_8042C1A0).item_0_u8((side ^ 1) as usize) as i8 as i32;
@@ -1614,7 +1603,7 @@ pub unsafe fn chain_chomp_anchor_cc_to_home_and_check_screen_out_80b1cda0(actor:
 pub unsafe fn da_en_wan_wan_draw(actor: usize) -> u32 {
     let act = DActor::at(actor);
     let wanwan = DaEnWanWan::at(actor);
-    platform::in_frame(0x800E_8C50u32, || crate::engine::dsys::draw_chain_pieces_800e8c50((wanwan.contact_addr() as usize) as usize));
+    platform::call1(0x800E_8C50, wanwan.contact_addr());
     if act.unk_36c() != 2 {
         let vtable = platform::read_u32(wanwan.anim_object_addr() as usize) as usize;
         call1(

@@ -3279,23 +3279,27 @@ pub unsafe fn mount_execute(
     size_out: usize,
     mode: u32,
 ) -> u32 {
+    let outputs = platform::GuestLocal::at_frame_unwritten(0x10, [0u32; 2]);
+    let size_out = if size_out == 0 { outputs.as_ptr() as usize } else { size_out };
+    let length_out = if length_out == 0 { outputs.as_ptr() as usize + 4 } else { length_out };
     if mode == 0 {
-        return archive::arc_object_open_entry(
+        return platform::call7(
+            0x802B_7ED0,
             entry,
-            dst,
+            dst as u32,
             heap as u32,
             direction,
             offset,
-            length_out,
-            size_out,
+            length_out as u32,
+            size_out as u32,
         );
     }
 
-    let tag = (mode & 0xff) as u8;
-    let decoder = mount_archive_acquire(tag);
+    let tag = mode & 0xff;
+    let decoder = platform::call1(0x8016_B0F0, tag);
 
     if platform::read_u8(G_GLOBAL_ARCHIVE_READY) == 0 {
-        archive::arc_object_construct(G_GLOBAL_ARCHIVE);
+        platform::call1(0x802B_7B00, G_GLOBAL_ARCHIVE as u32);
         platform::call3(
             REGISTER_GLOBAL_OBJECT,
             G_GLOBAL_ARCHIVE as u32,
@@ -3305,8 +3309,12 @@ pub unsafe fn mount_execute(
         platform::write_u8(G_GLOBAL_ARCHIVE_READY, 1);
     }
 
-    archive::arc_object_open(G_GLOBAL_ARCHIVE, entry);
-    let result = archive::arc_object_load_member(
+    platform::call2(0x802B_7C30, G_GLOBAL_ARCHIVE as u32, entry);
+    let load = platform::guest_fn!(
+        0x802B_8150,
+        fn(usize, usize, usize, usize, u32, u32, u32, u32, u32, u32) -> u32
+    );
+    let result = load(
         G_GLOBAL_ARCHIVE,
         decoder as usize,
         dst,
@@ -3319,20 +3327,16 @@ pub unsafe fn mount_execute(
         0,
     );
 
-    mount_archive_release(tag);
+    platform::call1(0x8016_B130, tag);
     let size = platform::read_u32(G_GLOBAL_ARCHIVE_SIZE);
-    archive::arc_object_close(G_GLOBAL_ARCHIVE);
+    platform::call1(0x802B_7D10, G_GLOBAL_ARCHIVE as u32);
 
     let allocation_size = platform::call1(ALLOC_SIZE_PREFIX, result);
     platform::call2(DC_STORE_RANGE_NO_SYNC, result, allocation_size);
 
     // observed: the C writes `*param_7` first, then `*param_6`.
-    if size_out != 0 {
-        platform::write_u32(size_out, size);
-    }
-    if length_out != 0 {
-        platform::write_u32(length_out, size);
-    }
+    platform::write_u32(size_out, size);
+    platform::write_u32(length_out, size);
     result
 }
 
@@ -13910,7 +13914,7 @@ pub unsafe fn f_base_construct(this: usize) -> usize {
     object.set_params(platform::read_u32(G_TMP_PARAMS));
     object.set_profile_name(platform::read_u16(G_TMP_PROFILE_NAME));
     object.set_group_type(platform::read_u8(G_TMP_GROUP_TYPE));
-    platform::in_frame(0x8016_1530, || c_tree_nd_construct(manager.connect_node().addr() as usize));
+    platform::call1(0x8016_1530, manager.connect_node().addr());
     manager.set_connect_owner(this as u32);
     let execute = manager.execute_node();
     execute.set_prev(0);
@@ -13939,13 +13943,18 @@ pub unsafe fn f_base_construct(this: usize) -> usize {
         loop {}
     }
 
-    c_tree_mg_add_tree_node(
-        CONNECT_TREE,
-        manager.connect_node().addr() as usize,
-        platform::read_u32(G_TMP_PARENT_NODE) as usize,
+    platform::call3(
+        0x8016_1580,
+        CONNECT_TREE as u32,
+        manager.connect_node().addr(),
+        platform::read_u32(G_TMP_PARENT_NODE),
     );
     let bucket = platform::call1(MANAGER_GET_SEARCH_TABLE_NUM, manager.addr()) as usize;
-    c_line_mg_add_top_line_node(SEARCH_TABLE + bucket * CLineMg::SIZE, search.addr() as usize);
+    platform::call2(
+        0x8016_1020,
+        (SEARCH_TABLE as u32).wrapping_add((bucket as u32).wrapping_mul(CLineMg::SIZE as u32)),
+        search.addr(),
+    );
 
     let profiles = platform::read_u32(G_PROFILE_TABLE) as usize;
     let index = object.profile_name() as usize;

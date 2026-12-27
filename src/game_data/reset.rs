@@ -547,12 +547,13 @@ pub unsafe fn manage_set_interior_return_data_manager(this: usize) {
 /// with no arguments and `0x801AC6E0` is reached through a thunk.
 pub unsafe fn manage_exec_proc_pre(this: usize) {
     let manage = DResetManage::at(this);
-    platform::call0(FUN_80108C60);
+    let prepare = platform::guest_fn!(FUN_80108C60, fn() -> u32);
+    let result = prepare();
     let callback = manage.unk_38() as usize;
     if callback != 0 {
-        platform::call0(callback);
+        platform::call1(callback, result);
     }
-    platform::call1(THUNK_801AC6E0, this as u32);
+    platform::call1(0x8010_8CF0, this as u32);
 }
 
 /// Dispatches the mode word at `+0x14` to its five handlers.

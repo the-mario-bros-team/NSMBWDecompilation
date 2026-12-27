@@ -194,16 +194,17 @@ pub unsafe fn d_actor_create_mng_map_actor_scrool_create_check(player: usize) {
     let scene = platform::read_u32(W22_SCENE_80429E00) as usize;
     let world = platform::read_u32(W98_WORLD_80429DD0) as usize;
 
-    let x0 = DBgParameter::at(scene).x() as i32;
-    let y0 = -(DBgParameter::at(scene).y() as i32);
-    let x1 = DBgParameter::at(scene).width() as i32;
-    let y1 = DBgParameter::at(scene).height() as i32;
+    let truncate = |v: f32| if v.is_nan() { i32::MIN } else { v as i32 };
+    let x0 = truncate(DBgParameter::at(scene).x());
+    let y0 = truncate(DBgParameter::at(scene).y()).wrapping_neg();
+    let x1 = truncate(DBgParameter::at(scene).width());
+    let y1 = truncate(DBgParameter::at(scene).height());
 
     // observed: `addi ...,-32/-16` and the four `srawi ...,4` at 0x80068694..
-    let x_min = (x0 - 0x20) >> 4;
-    let x_max = (x0 + x1 + 0x30) >> 4;
-    let y_min = (y0 - 0x10) >> 4;
-    let y_max = (y0 + y1 + 0x20) >> 4;
+    let x_min = x0.wrapping_sub(0x20) >> 4;
+    let x_max = x0.wrapping_add(x1).wrapping_add(0x30) >> 4;
+    let y_min = y0.wrapping_sub(0x10) >> 4;
+    let y_max = y0.wrapping_add(y1).wrapping_add(0x20) >> 4;
 
     let last_x: i32;
     let last_y: i32;
@@ -230,7 +231,7 @@ pub unsafe fn d_actor_create_mng_map_actor_scrool_create_check(player: usize) {
         if DActorCreateMng::at(player).unk_bd4() != pin_x
             || DActorCreateMng::at(player).unk_bd8() != pin_y
         {
-            let block = crate::platform::GuestLocal::new( [pin_x, pin_y, x_min, x_max, y_min, y_max, dir_x, dir_y]);
+            let block = crate::platform::GuestLocal::at_frame(8, [pin_x, pin_y, x_min, x_max, y_min, y_max, dir_x, dir_y]);
             platform::call3(
                 FN_80068850_E,
                 player as u32,
@@ -240,7 +241,7 @@ pub unsafe fn d_actor_create_mng_map_actor_scrool_create_check(player: usize) {
         }
     } else {
         // observed: 0x800686E8..0x80068740, two full corner sweeps.
-        let mut block = crate::platform::GuestLocal::new( [x_min, y_max, x_min, x_max, y_min, y_max, 0, -1]);
+        let mut block = crate::platform::GuestLocal::at_frame(8, [x_min, y_max, x_min, x_max, y_min, y_max, 0, -1]);
         platform::call3(FN_80068850_E, player as u32, block.as_ptr() as u32, 0);
         *block = [x_max, y_max, x_min, x_max, y_min, y_max, -1, -1];
         platform::call3(FN_80068850_E, player as u32, block.as_ptr() as u32, 0);

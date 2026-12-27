@@ -379,10 +379,9 @@ pub unsafe fn stage_block_gx_state(_this: usize, viewport: usize, layer: u32) {
 /// the three BSS colour vectors are initialised elsewhere, so their values
 /// are read at runtime.
 pub unsafe fn stage_block_render_apply(this: usize) {
-    let mut camera = crate::platform::GuestLocal::new( [0u32;
- 18]);
+    let mut camera = crate::platform::GuestLocal::at_frame_unwritten(0x120, [0u32; 18]);
     // observed: 0x8008A230 fills the 72-byte camera snapshot.
-    stage_camera_submit(camera.as_mut_ptr() as usize);
+    crate::platform::call1(0x8008_A230, camera.as_mut_ptr() as u32);
     let screen = call0_ret(0x8024_D5D0) as usize;
     let signed_x = DCaptureCoin::at(this).unk_18() as i32 as f32;
     let height = DCaptureCoinScreen::at(screen).unk_6() as f32;
@@ -482,6 +481,6 @@ pub unsafe fn stage_block_render_apply(this: usize) {
     );
     stage_block_actor_setup(this, matrix.as_ptr() as u32);
     stage_block_fill_rect(this);
-    stage_camera_apply(camera.as_mut_ptr() as usize);
+    crate::platform::call1(0x8008_A280, camera.as_mut_ptr() as u32);
     platform::call1(0x802D_2F80, 0);
 }

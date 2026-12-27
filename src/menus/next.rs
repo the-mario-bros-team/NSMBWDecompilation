@@ -47,7 +47,7 @@ pub unsafe fn stage_section3_copy(out: usize, stage_index: u32, id: u32) {
     if stage_view.unk_2c() == 0 {
         stage = 0;
     }
-    let entry = crate::resource::course::section3_entry_by_id(stage, id);
+    let entry = crate::platform::call2(0x8008_E3D0, stage as u32, id) as usize;
     let entry_fields = StageSection3Entry::at(entry);
     let entry_view = NextCourseEntry::at(entry);
     out_fields.set_unk_0(entry_fields.unk_0());

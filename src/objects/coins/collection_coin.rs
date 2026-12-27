@@ -713,8 +713,8 @@ pub unsafe fn execute_state_initial(screen: usize) {
     // observed: the C unrolls the two inner layouts; both receive twelve words
     // from the twenty-four-word saved order starting at `+0x7C`.
     for layout_index in 0..2usize {
-        let layout = ptr_at(screen + layout_index * 4 + 0x74);
         for word in 0..12usize {
+            let layout = ptr_at(screen + layout_index * 4 + 0x74);
             let source = screen + (layout_index * 12 + word) * 4 + 0x7C;
             platform::write_u32(layout + word * 4 + 0x70, DCollectionCoinCSource::at(source as usize).unk_0());
         }
