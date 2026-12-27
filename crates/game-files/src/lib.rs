@@ -1,6 +1,7 @@
 //! Native readers for the game's own data files, working on bytes from the
 //! player's extracted disc (no guest memory):
 //!
+//! * [`audio`]: native sound, instrument bank, wave and stream lookup.
 //! * [`banner`]: the opening banner, icon and sound metadata.
 //! * [`brres`]: resource dictionaries in BRRES archives and HOME's BRTEX.
 //! * [`sound_index`] and [`brstm`]: sound archive lookups and stream track maps.
@@ -21,6 +22,7 @@
 //! `cargo run -p game-files --example check -- <extracted game>/DATA/files`
 //! reads every such file of a disc and reports what does not fit.
 
+pub mod audio;
 pub mod banner;
 pub mod bmg;
 pub mod breff;
