@@ -1,0 +1,2 @@
+# For p2_parallel_sweep.py `map` scenes (field 6090 = map checkpoint) with a fast-death --course and --frames 3400+. Life lost ~6550, map up ~7000, held run ends 7150. Remote sideways: physical down=screen right, left=screen down. UNTESTED (adapted from map-*.press, which start from boot).
+7300:plus 7420:right 7520:2 7700:up 7760:down 7820:1 8000:plus 8100:2 8300:down 8370:2 8900:2 9300:1

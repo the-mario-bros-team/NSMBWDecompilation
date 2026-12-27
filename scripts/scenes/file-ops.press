@@ -1,0 +1,16 @@
+# File select: copy file 1 into a free slot, then erase the copy, then start file 1 as usual
+# (rust-sweep.ps1 -Scenes `fresh` scene; needs the seed save: file 1 used, a free slot left).
+# dFileSelect_c's select-wait state (0x80616590): + starts Copy, - starts Erase (only with a free
+# slot). The remote is held sideways: physical down = screen right, physical left = screen down.
+# Strap screen and title, as scripts/to-map.press; the file select is up by 2600.
+600:a 1550:2
+# The Yes/No buttons (confirmation-button select): screen right (physical down) = Yes, the default
+# is No; 2 confirms.
+# Copy: +, the source (file 1: 2), the target (the first free slot, file 2: 2), Yes (down, 2).
+2700:plus 2900:2 3150:2 3400:down 3500:2
+# Erase: -, file 2 (right: down, 2), Yes (down, 2).
+4700:minus 4900:down 5000:2 5250:down 5350:2
+# Copy again but back out (1) of the target choice and then of the source choice.
+6200:plus 6400:2 6650:1 6900:1 7100:1
+# Back to file 1 and start it as to-map.press does.
+7500:up 7600:up 7700:2 8100:2 8500:2
