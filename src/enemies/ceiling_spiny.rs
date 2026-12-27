@@ -389,7 +389,8 @@ pub unsafe fn ceiling_spiny_enter_state_80353a64_from_target_80af8cd0(this: usiz
     saka.set_phase(0);
     body.pos().set_y(body.pos().y() - read_f32(crate::platform::rel(FLOAT_80B31584)));
     body.angle().set_x(0x8000u16 as i16);
-    let mirrored = target_body.pos().x() < body.pos().x();
+    // cror combines greater and equal. Unordered takes the mirrored branch.
+    let mirrored = !(target_body.pos().x() >= body.pos().x());
     act.set_facing(mirrored as u8);
     let zero = platform::read_u32(crate::platform::rel(FLOAT_80B3158C));
     body.set_gravity(f32::from_bits(platform::read_u32(crate::platform::rel(FLOAT_80B31588))));
