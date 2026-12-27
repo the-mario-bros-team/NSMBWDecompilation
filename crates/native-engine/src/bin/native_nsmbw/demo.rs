@@ -17,6 +17,12 @@ pub(super) fn boot() -> Result<NativeEngine, Box<dyn Error>> {
         },
         training_course(),
     )?;
+    add_effects(&mut engine);
+    enter_first_course(&mut engine)?;
+    Ok(engine)
+}
+
+pub(super) fn add_effects(engine: &mut NativeEngine) {
     for (cue, level, length, pan) in [
         (AudioCue::Jump, 3600, 2700, 50),
         (AudioCue::Coin, 4100, 1800, 80),
@@ -28,10 +34,15 @@ pub(super) fn boot() -> Result<NativeEngine, Box<dyn Error>> {
             PcmVoice::new(pulse(level, length), 48_000, false, 4, pan),
         );
     }
+}
+
+pub(super) fn enter_first_course(
+    engine: &mut NativeEngine,
+) -> Result<(), native_engine::EngineError> {
     for _ in 0..5 {
         engine.tick(Some(Command::Menu(MenuAction::Confirm)), &[])?;
     }
-    Ok(engine)
+    Ok(())
 }
 
 /// Short, decaying impacts. These are effects, with no melody or music bed.
@@ -50,15 +61,11 @@ pub(super) fn pulse(level: i32, length: usize) -> Vec<i16> {
         .collect()
 }
 
-pub(super) fn input_at(tick: usize, script: Option<&[u8]>) -> Input {
-    let key = script.map_or(if tick == 0 { b'R' } else { b'r' }, |keys| {
-        keys.get(tick).copied().unwrap_or(b'.')
-    });
+pub(super) fn default_input(tick: usize) -> Input {
     Input {
-        left: matches!(key, b'l' | b'L'),
-        right: matches!(key, b'r' | b'R'),
-        jump: matches!(key, b'j' | b'L' | b'R'),
-        jump_held: matches!(key, b'j' | b'L' | b'R'),
+        right: true,
+        jump: tick == 0,
+        jump_held: tick == 0,
         ..Input::default()
     }
 }
@@ -67,7 +74,7 @@ fn point(x: f32, y: f32) -> Vec3 {
     Vec3 { x, y, z: 0.0 }
 }
 
-fn zone(x: f32, y: f32, width: f32, height: f32) -> Aabb {
+pub(super) fn zone(x: f32, y: f32, width: f32, height: f32) -> Aabb {
     Aabb {
         min: Vec3 {
             z: -1.0,
@@ -80,7 +87,7 @@ fn zone(x: f32, y: f32, width: f32, height: f32) -> Aabb {
     }
 }
 
-fn training_course() -> CourseSpec {
+pub(super) fn training_course() -> CourseSpec {
     // A new straight training course with optional elevated pickups.
     let mut grid = CollisionGrid::new(48, 20);
     let floor = TileCell {
@@ -196,7 +203,7 @@ fn training_course() -> CourseSpec {
     }
 }
 
-fn blank_save() -> Vec<u8> {
+pub(super) fn blank_save() -> Vec<u8> {
     fn seal(bytes: &mut [u8]) {
         let checksum_at = bytes.len() - 4;
         let mut value = u32::MAX;

@@ -2,9 +2,10 @@
 
 use crate::{rasterizer::TileVisual, CourseSpec, EngineError, NativeEngine};
 use game_files::{
+    archive_files,
     course::{Stage, StageFile},
     save::Save,
-    tileset::Tileset,
+    tileset::{parse_collision, parse_objects, Tileset},
 };
 use native_runtime::{
     stage::COURSE_CELL,
@@ -156,6 +157,36 @@ impl CourseArchive {
             )
             .map_err(ImportError::Engine)
     }
+}
+
+/// Load just the authored collision table and object commands. Procedural
+/// frame rendering does not consume texture or animation members.
+pub fn load_collision_tileset(name: &str, bytes: Vec<u8>) -> Result<Tileset, ImportError> {
+    if name.is_empty() {
+        return Err(ImportError::Stage("course does not name this tileset slot"));
+    }
+    let mut members = archive_files(bytes).map_err(ImportError::File)?;
+    let mut take_member = |path: String| {
+        let index = members
+            .iter()
+            .position(|(member, _)| member.trim_start_matches("./") == path)
+            .ok_or_else(|| {
+                ImportError::File(game_files::Error(format!("missing tileset member {path}")))
+            })?;
+        Ok::<_, ImportError>(members.remove(index).1)
+    };
+    let collision = parse_collision(&take_member(format!("BG_chk/d_bgchk_{name}.bin"))?)
+        .map_err(ImportError::File)?;
+    let header = take_member(format!("BG_unt/{name}_hd.bin"))?;
+    let commands = take_member(format!("BG_unt/{name}.bin"))?;
+    let objects = parse_objects(&header, &commands).map_err(ImportError::File)?;
+    Ok(Tileset {
+        collision,
+        objects,
+        texture: Vec::new(),
+        animations: Vec::new(),
+        other: members.into_iter().map(|(path, _)| path).collect(),
+    })
 }
 
 /// Boot with the header-selected regular slot highlighted in the save menu.

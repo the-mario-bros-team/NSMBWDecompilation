@@ -4,6 +4,7 @@
 mod frame;
 mod presentation;
 pub mod rasterizer;
+pub mod replay;
 pub mod retail_bridge;
 pub use frame::{EngineFrame, FrameDigests};
 

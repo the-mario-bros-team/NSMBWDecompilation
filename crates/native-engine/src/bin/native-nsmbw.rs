@@ -1,17 +1,24 @@
 #![forbid(unsafe_code)]
 
+#[path = "native_nsmbw/authored.rs"]
+mod authored;
+#[path = "native_nsmbw/campaign_soak.rs"]
+mod campaign_soak;
 #[path = "native_nsmbw/demo.rs"]
 mod demo;
 #[path = "native_nsmbw/options.rs"]
 mod options;
 
 use native_audio::{MixRate, NativeAudioMixer, PcmVoice};
-use native_engine::{rasterizer::Framebuffer, EngineFrame, SAMPLES_PER_TICK, SAMPLE_RATE};
-use native_runtime::Input;
+use native_engine::{
+    rasterizer::Framebuffer, replay::InputScript, EngineFrame, NativeEngine, SAMPLES_PER_TICK,
+    SAMPLE_RATE,
+};
+use native_runtime::{Input, Vec3};
 use options::{Mode, Options};
 use std::{
     error::Error,
-    fs::{File, OpenOptions},
+    fs::{self, File, OpenOptions},
     io::{self, BufWriter, Write},
     path::Path,
     process::ExitCode,
@@ -36,8 +43,8 @@ fn main() -> ExitCode {
         }
     };
     let outcome = match args.mode {
-        Mode::Demo => headless(&args),
         Mode::Benchmark => benchmark(&args),
+        _ => headless(&args),
     };
     match outcome {
         Ok(summary) => {
@@ -57,17 +64,52 @@ fn headless(args: &Options) -> Result<String, Box<dyn Error>> {
         .as_ref()
         .map(|_| wav_header(args.ticks))
         .transpose()?;
-    let mut engine = demo::boot()?;
+    let file_script = args
+        .script_path
+        .as_ref()
+        .map(|path| {
+            fs::read_to_string(path)?
+                .parse::<InputScript>()
+                .map_err(io::Error::other)
+        })
+        .transpose()?;
+    let script = args.inputs.as_ref().or(file_script.as_ref());
+    let mut soak = (args.mode == Mode::Campaign).then(campaign_soak::Soak::default);
+    let mut engine = match &args.archive {
+        Some(options) => authored::boot(options)?,
+        None if soak.is_some() => campaign_soak::Soak::boot(&demo::blank_save())?,
+        None => demo::boot()?,
+    };
     let tick_start = engine.session().tick_count();
     let mut png = args.png.as_deref().map(open_new).transpose()?;
     let mut audio = args.wav.as_deref().map(open_new).transpose()?;
+    let mut save = args.save_out.as_deref().map(open_new).transpose()?;
     if let (Some(output), Some(header)) = (&mut audio, header) {
         output.write_all(&header)?;
     }
     let mut pcm_hash = 0xcbf29ce484222325_u64;
+    let mut replay_hash = pcm_hash;
     let mut final_frame = None;
     for tick in 0..args.ticks {
-        let frame = engine.tick(None, &[demo::input_at(tick, args.inputs.as_deref())])?;
+        let frame = if let Some(soak) = &mut soak {
+            soak.tick(&mut engine, tick, script)?
+        } else {
+            let input =
+                script.map_or_else(|| demo::default_input(tick), |script| script.input_at(tick));
+            engine.tick(None, &[input])?
+        };
+        if !finite_frame(&engine, &frame) {
+            return Err(format!("non-finite coordinates at scripted tick {tick}").into());
+        }
+        let digests = frame.digests();
+        for value in [
+            frame.tick,
+            digests.world.unwrap_or(0),
+            digests.ui,
+            digests.pcm,
+        ] {
+            hash_bytes(&mut replay_hash, &value.to_le_bytes());
+        }
         let mut block = [0; PCM_BYTES];
         for (word, &sample) in block
             .as_chunks_mut::<2>()
@@ -77,15 +119,17 @@ fn headless(args: &Options) -> Result<String, Box<dyn Error>> {
         {
             *word = sample.to_le_bytes();
         }
-        for &byte in &block {
-            pcm_hash = (pcm_hash ^ u64::from(byte)).wrapping_mul(0x100000001b3);
-        }
+        hash_bytes(&mut pcm_hash, &block);
         if let Some(output) = &mut audio {
             output.write_all(&block)?;
         }
         final_frame = Some(frame);
     }
     if let Some(output) = &mut audio {
+        output.flush()?;
+    }
+    if let Some(output) = &mut save {
+        output.write_all(&engine.save_bytes())?;
         output.flush()?;
     }
     let mut frame = final_frame.ok_or("no frames requested")?;
@@ -97,15 +141,55 @@ fn headless(args: &Options) -> Result<String, Box<dyn Error>> {
         output.flush()?;
     }
     let (width, height) = pixels.dimensions();
-    let gameplay_ticks = engine.session().tick_count().wrapping_sub(tick_start);
+    let gameplay_ticks = soak.as_ref().map_or_else(
+        || engine.session().tick_count().wrapping_sub(tick_start),
+        |soak| soak.gameplay_ticks,
+    );
+    let clears = soak.as_ref().map_or_else(
+        || usize::from(frame.screen == native_ui::screens::Screen::CourseClear),
+        |soak| soak.cleared,
+    );
+    let reloads = soak.as_ref().map_or(0, |soak| soak.reloads);
+    let mode = match args.mode {
+        Mode::Archive => "course-archive",
+        Mode::Campaign => "campaign-soak",
+        _ => "headless-demo",
+    };
     let screen = frame.screen;
     Ok(format!(
-        "{{\"mode\":\"headless-demo\",\"ticks\":{},\"gameplay_ticks\":{gameplay_ticks},\"screen\":\"{screen:?}\",\"width\":{width},\"height\":{height},\"sample_rate\":{SAMPLE_RATE},\"pcm_frames\":{},\"pixel_digest\":\"{:016x}\",\"pcm_digest\":\"{pcm_hash:016x}\",\"state_digest\":\"{:016x}\"}}",
+        "{{\"mode\":\"{mode}\",\"ticks\":{},\"gameplay_ticks\":{gameplay_ticks},\"screen\":\"{screen:?}\",\"cleared_courses\":{clears},\"reloads\":{reloads},\"width\":{width},\"height\":{height},\"sample_rate\":{SAMPLE_RATE},\"pcm_frames\":{},\"pixel_digest\":\"{:016x}\",\"pcm_digest\":\"{pcm_hash:016x}\",\"replay_digest\":\"{replay_hash:016x}\",\"state_digest\":\"{:016x}\"}}",
         args.ticks,
         args.ticks as u128 * SAMPLES_PER_TICK as u128,
         pixels.pixel_digest(),
         engine.session().snapshot_digest()
     ))
+}
+
+fn hash_bytes(hash: &mut u64, bytes: &[u8]) {
+    for &byte in bytes {
+        *hash = (*hash ^ u64::from(byte)).wrapping_mul(0x100000001b3);
+    }
+}
+
+fn finite_frame(engine: &NativeEngine, frame: &EngineFrame) -> bool {
+    let finite = |v: Vec3| [v.x, v.y, v.z].into_iter().all(f32::is_finite);
+    engine
+        .session()
+        .players
+        .iter()
+        .all(|p| finite(p.position) && finite(p.velocity))
+        && frame.world.as_ref().is_none_or(|world| {
+            finite(world.camera)
+                && world.sprites.iter().all(|sprite| finite(sprite.position))
+                && world
+                    .tiles
+                    .iter()
+                    .all(|tile| finite(tile.position) && finite(tile.size))
+        })
+        && frame
+            .spotlights
+            .iter()
+            .all(|light| finite(light.center) && light.radius.is_finite())
 }
 
 fn original_hud(frame: &mut EngineFrame, lives: u8) {

@@ -1,3 +1,6 @@
+#[path = "cli/replay_cli.rs"]
+mod replay_cli;
+
 use std::{
     fs,
     path::{Path, PathBuf},

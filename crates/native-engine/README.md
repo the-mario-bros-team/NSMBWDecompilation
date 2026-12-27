@@ -25,4 +25,12 @@ The demo prints a JSON object with the final framebuffer FNV-1a digest, the dige
 
 The benchmark times engine ticks, rasterization, and an independent stereo mixer workload. It reports whether the warmed raster scratch capacities stayed stable. The framebuffer reuses its pixel, sprite-order and spotlight buffers as long as the scene fits those capacities.
 
+## Authored archive and campaign replay
+
+`--course-archive PATH --goal X,Y,W,H --ticks N` plays one caller-authored U8 course. The goal specifies the lower-left corner and size in native world units. Set `--course-file N` or `--entrance N` to override the defaults. Pass each authored collision tileset with `--tileset SLOT PATH` (slots 0–3). The bridge reads the collision table and tile-object commands from the supplied archive. Use `--save-in PATH` to select a slot from an existing save image and `--out-save PATH` to export the resulting save.
+
+Use `--script PATH` for a text input recording. It accepts the compact controls above, whitespace, line comments beginning with `#`, and repeats such as `R r*90 . j*2`. One action runs per tick, and input becomes neutral once the script ends. The `replay_digest` in the JSON summary covers the ordered world, UI, and PCM output digests for every tick.
+
+`--campaign-soak --ticks 400` runs five original courses. It reopens the engine from committed save bytes after the fourth clear, then follows the saved next-world unlock. The summary reports how many courses cleared and how many save reloads occurred. PNG, WAV, and save output flags also work in this mode.
+
 Run the standalone tests with `cargo test --manifest-path crates/native-engine/Cargo.toml`.
