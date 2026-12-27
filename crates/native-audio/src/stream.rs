@@ -204,6 +204,11 @@ impl BrstmStreamPlayer {
     pub fn sample_rate(&self) -> u32 {
         self.sample_rate
     }
+    pub(crate) fn remaining_frames(&self) -> u64 {
+        ((self.samples as u64) << 16)
+            .saturating_sub(self.cursor_q16)
+            .div_ceil(u64::from(self.step_q16))
+    }
     pub fn position(&self) -> usize {
         (self.cursor_q16 >> 16) as usize
     }

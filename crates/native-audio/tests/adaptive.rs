@@ -834,3 +834,103 @@ fn zone_switches_keep_music_cursor_progression() {
     mix(&mut mixer, 8);
     assert_eq!(mixer.bgm_position(), Some(23));
 }
+
+fn captured(mixer: &mut NativeAudioMixer, frames: usize) -> [Vec<[i16; 2]>; 3] {
+    let [mut master, mut music, mut effects] = std::array::from_fn(|_| vec![[0, 0]; frames]);
+    mixer.mix_stems(&mut master, &mut music, &mut effects);
+    [master, music, effects]
+}
+
+fn two_buses() -> NativeAudioMixer {
+    let mut m = NativeAudioMixer::new(MixRate::Hz48000, 4);
+    m.set_bgm(Some(looped(&[1300, -2000, 750])), 0);
+    m.play(PcmVoice::new(vec![777, -500], 48000, true, 1, 35));
+    m
+}
+
+#[test]
+fn stem_capture_does_not_advance_twice() {
+    let mut a = two_buses();
+    let mut b = NativeAudioMixer::from_snapshot(&a.snapshot());
+    let [master, music, effects] = captured(&mut a, 51);
+    assert_eq!(master, mix(&mut b, 51));
+    assert_eq!(mix(&mut a, 19), mix(&mut b, 19));
+    assert!(magnitude(&music) > 0 && magnitude(&effects) > 0);
+}
+
+#[test]
+fn quiet_stems_sum_to_master() {
+    let [master, music, effects] = captured(&mut two_buses(), 70);
+    for ((master, music), effects) in master.into_iter().zip(music).zip(effects) {
+        assert_eq!(master, [music[0] + effects[0], music[1] + effects[1]]);
+    }
+}
+
+#[test]
+fn muted_music_stem_is_silent() {
+    let mut m = two_buses();
+    m.set_bus_muted(AudioBus::Music, true);
+    let [master, music, effects] = captured(&mut m, 81);
+    assert_eq!(magnitude(&music), 0);
+    assert_eq!(master, effects);
+}
+
+#[test]
+fn muted_effects_stem_is_silent() {
+    let mut m = two_buses();
+    m.set_bus_muted(AudioBus::Effects, true);
+    let [master, music, effects] = captured(&mut m, 81);
+    assert_eq!(magnitude(&effects), 0);
+    assert_eq!(master, music);
+}
+
+#[test]
+fn hard_pause_silences_every_stem() {
+    let mut m = two_buses();
+    m.set_paused(true);
+    for bus in captured(&mut m, 12) {
+        assert_eq!(magnitude(&bus), 0);
+    }
+}
+
+#[test]
+fn ducked_pause_only_renders_music_stem() {
+    let mut m = two_buses();
+    m.set_pause_duck_q15(Some(8192));
+    m.set_paused(true);
+    let [master, music, effects] = captured(&mut m, 90);
+    assert_eq!(master, music);
+    assert!(magnitude(&music) > 0);
+    assert_eq!(magnitude(&effects), 0);
+    assert_eq!(m.bgm_position(), Some(0));
+}
+
+#[test]
+fn fanfare_brackets_one_shot_with_base_music() {
+    let mut mixer = NativeAudioMixer::new(MixRate::Hz48000, 1);
+    mixer.set_bgm(Some(looped(&[1600])), 0);
+    mixer.play_fanfare(looped(&[10000; 12]), 3);
+    let [master, music, effects] = captured(&mut mixer, 14);
+    assert_eq!(master, music);
+    assert_eq!(magnitude(&effects), 0);
+    assert_eq!(music[0], music[11]);
+    assert_eq!(music[11], music[13]);
+    assert!(music[1][0] > music[0][0]);
+    assert!(music[3][0] > music[1][0]);
+    assert_eq!(music[3], music[8]);
+}
+
+#[test]
+fn fanfare_crossfade_is_snapshot_and_chunk_exact() {
+    let mut a = two_buses();
+    a.play_fanfare(looped(&[10000; 30]), 8);
+    mix(&mut a, 6);
+    let mut b = NativeAudioMixer::from_snapshot(&a.snapshot());
+    let expected = captured(&mut a, 51);
+    let first = captured(&mut b, 9);
+    let second = captured(&mut b, 42);
+    for ((expected, mut first), second) in expected.into_iter().zip(first).zip(second) {
+        first.extend(second);
+        assert_eq!(expected, first);
+    }
+}

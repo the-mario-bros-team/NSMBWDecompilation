@@ -23,12 +23,18 @@ impl ActorBindings {
     pub fn load(aliases: Option<&Path>, rules: Option<&Path>) -> io::Result<Self> {
         let mut names = BTreeMap::new();
         let mut profile_names = BTreeMap::new();
+        let mut categories = BTreeMap::new();
         let aliases = aliases
             .map(|path| {
                 read_table(path, "alias", |fields| {
-                    let (sprite, id, name) = match fields {
-                        [sprite, id] => (sprite, id, None),
-                        [sprite, id, name] if valid_name(name) => (sprite, id, Some(*name)),
+                    let (sprite, id, name, category) = match fields {
+                        [sprite, id] => (sprite, id, None, None),
+                        [sprite, id, name] if valid_name(name) => (sprite, id, Some(*name), None),
+                        [sprite, id, name, category]
+                            if valid_name(name) && valid_name(category) =>
+                        {
+                            (sprite, id, Some(*name), Some(*category))
+                        }
                         _ => return None,
                     };
                     let sprite = sprite.parse::<u16>().ok()?;
@@ -44,24 +50,48 @@ impl ActorBindings {
                         names.insert(name.to_owned(), id);
                         profile_names.insert(id, name.to_owned());
                     }
-                    Some((sprite, id))
+                    if let Some(category) = category {
+                        if categories
+                            .get(&id)
+                            .is_some_and(|existing| existing != category)
+                        {
+                            return None;
+                        }
+                        categories.insert(id, category.to_owned());
+                    }
+                    Some(Some((sprite, id)))
                 })
             })
             .transpose()?;
-        let rules = rules
+        let mut category_rules = BTreeMap::new();
+        let mut rules = rules
             .map(|path| {
                 read_table(path, "rule", |fields| {
                     let [key, behavior] = fields else { return None };
+                    let behavior = ActorBehavior::from_name(behavior)?;
+                    if let Some(category) = key.strip_prefix('@') {
+                        return (valid_name(category)
+                            && categories.values().any(|value| value == category)
+                            && category_rules
+                                .insert(category.to_owned(), behavior)
+                                .is_none())
+                        .then_some(None);
+                    }
                     let profile = key
                         .parse()
                         .ok()
                         .map(ProfileId)
                         .or_else(|| names.get(*key).copied())?;
-                    Some((profile, ActorBehavior::from_name(behavior)?))
+                    Some(Some((profile, behavior)))
                 })
             })
             .transpose()?
             .unwrap_or_default();
+        for (id, category) in categories {
+            if let Some(behavior) = category_rules.get(&category) {
+                rules.entry(id).or_insert(*behavior);
+            }
+        }
         Ok(Self {
             aliases,
             names: profile_names,
@@ -106,7 +136,7 @@ fn valid_name(name: &str) -> bool {
 fn read_table<K: Ord, T>(
     path: &Path,
     label: &str,
-    mut parse_row: impl FnMut(&[&str]) -> Option<(K, T)>,
+    mut parse_row: impl FnMut(&[&str]) -> Option<Option<(K, T)>>,
 ) -> io::Result<BTreeMap<K, T>> {
     let script = fs::read_to_string(path)?;
     let mut entries = BTreeMap::new();
@@ -122,7 +152,9 @@ fn read_table<K: Ord, T>(
                 format!("invalid actor {label} at line {}", index + 1),
             )
         };
-        let (id, value) = parse_row(&fields).ok_or_else(fail)?;
+        let Some((id, value)) = parse_row(&fields).ok_or_else(fail)? else {
+            continue;
+        };
         if entries.insert(id, value).is_some() {
             return Err(fail());
         }

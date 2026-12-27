@@ -40,6 +40,7 @@ fn scene() -> EngineFrame {
         spotlights: Vec::new(),
         scenery: None,
         pcm: [[0, 0]; SAMPLES_PER_TICK],
+        audio_stems: None,
         cues: Vec::new(),
         committed_save: None,
     }
