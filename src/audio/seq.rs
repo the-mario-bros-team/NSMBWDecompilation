@@ -17555,7 +17555,7 @@ pub unsafe fn nw4r_snd_sound3_d_calculator_calc_pan_stereo(
 ) {
     let mut angle = crate::platform::GuestLocal::<f32>::at_frame_unwritten(0x0C, 0f32);
     let mut ratio = crate::platform::GuestLocal::<f32>::at_frame_unwritten(8, 0f32);
-    let calculate = platform::guest_fn!(0x8027_4B90, fn(f64, f64, u32, u32, u32));
+    let calculate = platform::guest_fn!(0x8027_4B90usize, fn(f64, f64, u32, u32, u32));
     calculate(
         max_length,
         length,

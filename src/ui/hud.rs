@@ -12787,12 +12787,10 @@ pub unsafe fn spawn_hit_contact_effect_800248c0(this: usize, contact: usize, tar
     let body = DBaseActor::at(this);
     let object = target_fields.unk_4() as usize;
     let body_2 = DBaseActor::at(object);
-    let side = call_2f_2u(
-        FN_80064A30,
+    let direction = platform::guest_fn!(FN_80064A30, fn(f32, f32) -> u32);
+    let side = direction(
         body.pos().x() + body.center_offset().x(),
         body_2.pos().x() + body_2.center_offset().x(),
-        0,
-        0,
     ) as u8;
 
     // observed: `r1 + 8`, filled by 0x8006CED0; 0x80066740 hands it to
@@ -35128,7 +35126,7 @@ pub unsafe fn create_big_pile_actor_8001f900(this: usize) -> u32 {
     let start = read_f32(F32_SDA2_7E24);
     scene_view.set_unk_b4(start);
 
-    let get_count = platform::guest_fn!(0x8002_0000, fn() -> i32);
+    let get_count = platform::guest_fn!(0x8002_0000usize, fn() -> i32);
     let count = get_count();
     scene_view.set_unk_5e8(scene_view.unk_ac());
     scene_view.set_unk_5ec(scene_view.unk_b0());

@@ -1813,8 +1813,8 @@ pub unsafe fn collision_area_pair_ellipse_resolve(a: usize, b: usize) -> u32 {
     let cc_stage_fields_view = DCcStageFieldsS::at(b);
     let cc = DCc::at(a);
     let cc_view = DCc::at(b);
-    let center_y = platform::guest_fn!(0x8008_C510, fn(u32) -> f32);
-    let center_x = platform::guest_fn!(0x8008_C570, fn(u32) -> f32);
+    let center_y = platform::guest_fn!(0x8008_C510usize, fn(u32) -> f32);
+    let center_x = platform::guest_fn!(0x8008_C570usize, fn(u32) -> f32);
     let ax = center_y(a as u32);
     let ay = center_x(a as u32);
     let bx = center_y(b as u32);
@@ -26491,7 +26491,7 @@ pub unsafe fn contact_record_fill_event_17b(this: usize, _target: usize, event: 
     let base_actor = DBaseActor::at(this);
     let en = DEn::at(this);
     let other = SContactEventS::at(event).contacted_actor() as usize;
-    let direction = platform::guest_fn!(0x8006_4A30, fn(f32, f32) -> u32);
+    let direction = platform::guest_fn!(0x8006_4A30usize, fn(f32, f32) -> u32);
     let sector = (direction(
         base_actor.pos().x() + base_actor.center_offset().x(),
         DBaseActor::at(other as usize).pos().x()
@@ -26501,7 +26501,7 @@ pub unsafe fn contact_record_fill_event_17b(this: usize, _target: usize, event: 
     let name = platform::call1(read_u32(vtable + 0x6C) as usize, other as u32) as usize;
     let name_byte = read_u8(name);
     let manager = read_u32(W69_G_EVENT_MANAGER);
-    let mut text = crate::platform::GuestLocal::new([0u32; 2]);
+    let mut text = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 2]);
     platform::call2(
         E252_FN_8006A4B0,
         text.as_mut_ptr() as u32,
@@ -26514,19 +26514,23 @@ pub unsafe fn contact_record_fill_event_17b(this: usize, _target: usize, event: 
         text.as_mut_ptr() as u32,
         0,
     );
-    let descriptor = d_en_combo_get_damage_score(this + 0x510);
     let scaled =
         read_f32(E252_F_0_75_8042_C2E4) * read_f32(E252_FLOAT_TABLE_8042_C1B0 + sector * 4);
+    let record = SContactRecord05C0S::at(E252_RECORD_802F_05C0 as usize);
+    let speed_y = record.death_speed_y();
+    let fall_limit = record.death_fall_limit();
+    let accel = record.death_accel();
+    let state = record.death_state();
+    let unk_42c = record.death_unk_42c();
+    let descriptor = platform::call1(W253B_FN_8009F6D0, (this + 0x510) as u32);
+    en.set_death_unk_428(descriptor);
     en.set_death_pending(1);
     en.set_death_speed_x(scaled);
-    en.set_death_speed_y(SContactRecord05C0S::at(E252_RECORD_802F_05C0 as usize).death_speed_y());
-    en.set_death_fall_limit(
-        SContactRecord05C0S::at(E252_RECORD_802F_05C0 as usize).death_fall_limit(),
-    );
-    en.set_death_accel(SContactRecord05C0S::at(E252_RECORD_802F_05C0 as usize).death_accel());
-    en.set_death_state(SContactRecord05C0S::at(E252_RECORD_802F_05C0 as usize).death_state());
-    en.set_death_unk_428(descriptor);
-    en.set_death_unk_42c(SContactRecord05C0S::at(E252_RECORD_802F_05C0 as usize).death_unk_42c());
+    en.set_death_speed_y(speed_y);
+    en.set_death_fall_limit(fall_limit);
+    en.set_death_accel(accel);
+    en.set_death_state(state);
+    en.set_death_unk_42c(unk_42c);
     en.set_death_variant(sector as u8);
     en.set_death_killer_slot(name_byte);
 }
@@ -35041,13 +35045,13 @@ pub unsafe fn element_apply_placement_record_rederive_ground(this: usize, record
     let probe_x = hana_big_body.pos();
     let probe_y = read_f32(B278_F_PROBE_20) + hana_big_body.pos_y();
     let side = SOwnerActorBytesS::at(hana_big_body.owner() as usize).unk_38f() as u32;
-    let check = platform::guest_fn!(0x8007_5270, fn(f32, f32, u32, u32) -> u32);
+    let check = platform::guest_fn!(0x8007_5270usize, fn(f32, f32, u32, u32) -> u32);
     let hit = check(probe_x, probe_y, side, height.as_mut_ptr() as u32);
     if hit != 0 {
         hana_big_body.set_ground_flag(1);
     } else {
         hana_big_body.set_ground_flag(0);
-        let face = platform::guest_fn!(0x8007_5560, fn(f32, f32, u32, u32) -> u32);
+        let face = platform::guest_fn!(0x8007_5560usize, fn(f32, f32, u32, u32) -> u32);
         face(
             hana_big_body.pos(),
             read_f32(B278_F_PROBE_20) + hana_big_body.pos_y(),
@@ -35087,7 +35091,7 @@ pub unsafe fn element_apply_placement_record_rederive_ground(this: usize, record
             converted.as_mut_ptr() as u32,
             0,
         );
-        let wave = platform::guest_fn!(0x8007_8410, fn(f32, f32, u32, u32));
+        let wave = platform::guest_fn!(0x8007_8410usize, fn(f32, f32, u32, u32));
         wave(hana_big_body.pos(), *height, read_u32(G_CAMERA_OWNER), 6);
     }
     1
@@ -37893,14 +37897,14 @@ pub unsafe fn stage_effect_set_advance_frame(this: usize) {
         SIcePieceRecordS::at(record as usize).set_pos_y(s_ice_piece_set_s.block_pos_y());
         SIcePieceRecordS::at(record as usize).set_pos_z(s_ice_piece_set_s.block_z());
 
-        let set_pos = platform::guest_fn!(0x8001_46B0, fn(u32, f32, f32, f32));
+        let set_pos = platform::guest_fn!(0x8001_46B0usize, fn(u32, f32, f32, f32));
         set_pos(
             model as u32,
             s_ice_piece_set_s.block_pos_x(),
             -s_ice_piece_set_s.block_pos_y(),
             s_ice_piece_set_s.block_z(),
         );
-        let set_scale = platform::guest_fn!(0x8001_46F0, fn(u32, u32, f32));
+        let set_scale = platform::guest_fn!(0x8001_46F0usize, fn(u32, u32, f32));
         set_scale(
             model as u32,
             s_ice_piece_set_s.yaw() as i16 as i32 as u32,

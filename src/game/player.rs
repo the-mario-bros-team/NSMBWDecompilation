@@ -22765,7 +22765,7 @@ pub unsafe fn call_vslot_e4_and_calc_bg_ctr_80042870(this: usize) -> u32 {
 /// # Confidence
 /// high - every offset and call target is literal.
 pub unsafe fn update_model_matrix_800428c0(this: usize) -> u32 {
-    let translate = platform::guest_fn!(0x801C_0BD0, fn(f32, f32, f32, u32));
+    let translate = platform::guest_fn!(0x801C_0BD0usize, fn(f32, f32, f32, u32));
     translate(
         DBaseActor::at(this as usize).pos().x(),
         DBaseActor::at(this as usize).pos().y(),
