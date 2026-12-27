@@ -3231,12 +3231,15 @@ unsafe fn brres_named_value(this: usize, tag: u32, name: u32) -> u32 {
 ///
 /// # Confidence
 /// high - every repetition reads `section + 4`.
-unsafe fn brres_section_count(this: usize, tag: u32) -> u32 {
-    let section = brres_section_value(this, tag);
+unsafe fn brres_section_count(this: usize, tag: u32, frame: u32) -> u32 {
+    let root = platform::read_u32(this).wrapping_add(BRRES_ROOT_DICT as u32);
+    let dict = crate::platform::GuestLocal::at_frame(frame, root);
+    let key = crate::platform::GuestLocal::at_frame(frame + 4, tag);
+    let section = platform::call2(0x8023_9CC0, dict.as_ptr() as u32, key.as_ptr() as u32);
     if section == 0 {
         0
     } else {
-        platform::read_u32(section as usize + RES_DICT_COUNT)
+        platform::read_u32(section.wrapping_add(RES_DICT_COUNT as u32) as usize)
     }
 }
 
@@ -3252,13 +3255,18 @@ unsafe fn brres_section_count(this: usize, tag: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the node-table offset arithmetic is repeated literally in the C.
-unsafe fn brres_section_entry(this: usize, tag: u32, index: u32) -> u32 {
-    let section = brres_section_value(this, tag);
+unsafe fn brres_section_entry(this: usize, tag: u32, index: u32, frame: u32) -> u32 {
+    let root = platform::read_u32(this).wrapping_add(BRRES_ROOT_DICT as u32);
+    let dict = crate::platform::GuestLocal::at_frame(frame - 4, root);
+    let key = crate::platform::GuestLocal::at_frame(frame - 8, tag);
+    let section = platform::call2(0x8023_9CC0, dict.as_ptr() as u32, key.as_ptr() as u32);
     if section == 0 {
         return 0;
     }
     let offset = platform::read_u32(
-        section as usize + (index as usize + 1) * RES_DICT_NODE + RES_SECTION_ENTRY_BASE,
+        section
+            .wrapping_add(index.wrapping_add(1).wrapping_mul(RES_DICT_NODE as u32))
+            .wrapping_add(RES_SECTION_ENTRY_BASE as u32) as usize,
     );
     if offset == 0 {
         0
@@ -3315,16 +3323,16 @@ unsafe fn brres_section_entry(this: usize, tag: u32, index: u32) -> u32 {
 /// and the two validator roles are reconstructed from the prologue and call
 /// sites.
 pub unsafe fn brres_check_revision(this: usize) -> bool {
-    brres_check_version(this, BRRES_TYPE_MODELS, 11)
-        && brres_check_entries(this, BRRES_TYPE_TEXTURES, RES_TEXTURE_CHECK)
-        && brres_check_entries(this, BRRES_TYPE_PALETTES, RES_PALETTE_CHECK)
-        && brres_check_version(this, BRRES_TYPE_ANM_CHR, 5)
-        && brres_check_version(this, BRRES_TYPE_ANM_VIS, 4)
-        && brres_check_version(this, BRRES_TYPE_ANM_CLR, 4)
-        && brres_check_version(this, BRRES_TYPE_ANM_TEX_PAT, 4)
-        && brres_check_version(this, BRRES_TYPE_ANM_TEX_SRT, 5)
-        && brres_check_version(this, BRRES_TYPE_ANM_SHP, 4)
-        && brres_check_version(this, BRRES_TYPE_ANM_SCN, 5)
+    brres_check_version(this, BRRES_TYPE_MODELS, 11, 0xa0)
+        && brres_check_entries(this, BRRES_TYPE_TEXTURES, RES_TEXTURE_CHECK, 0x90, 0xac)
+        && brres_check_entries(this, BRRES_TYPE_PALETTES, RES_PALETTE_CHECK, 0x80, 0xa8)
+        && brres_check_version(this, BRRES_TYPE_ANM_CHR, 5, 0x70)
+        && brres_check_version(this, BRRES_TYPE_ANM_VIS, 4, 0x60)
+        && brres_check_version(this, BRRES_TYPE_ANM_CLR, 4, 0x50)
+        && brres_check_version(this, BRRES_TYPE_ANM_TEX_PAT, 4, 0x40)
+        && brres_check_version(this, BRRES_TYPE_ANM_TEX_SRT, 5, 0x30)
+        && brres_check_version(this, BRRES_TYPE_ANM_SHP, 4, 0x20)
+        && brres_check_version(this, BRRES_TYPE_ANM_SCN, 5, 0x10)
 }
 
 /// Checks the revision word of every entry in one section (internal helper).
@@ -3338,10 +3346,10 @@ pub unsafe fn brres_check_revision(this: usize) -> bool {
 ///
 /// # Confidence
 /// high - the repeated loop is identical for all eight sections.
-unsafe fn brres_check_version(this: usize, tag: u32, expected: u32) -> bool {
-    let count = brres_section_count(this, tag);
+unsafe fn brres_check_version(this: usize, tag: u32, expected: u32, frame: u32) -> bool {
+    let count = brres_section_count(this, tag, frame);
     for index in 0..count {
-        let entry = brres_section_entry(this, tag, index);
+        let entry = brres_section_entry(this, tag, index, frame);
         let entry_view = BrresSectionEntry::at(entry as usize);
         if entry_view.unk_8() != expected {
             return false;
@@ -3363,10 +3371,19 @@ unsafe fn brres_check_version(this: usize, tag: u32, expected: u32) -> bool {
 /// # Confidence
 /// medium - the call shape is explicit; the exact validator semantics are
 /// outside this lane.
-unsafe fn brres_check_entries(this: usize, tag: u32, check: usize) -> bool {
-    let count = brres_section_count(this, tag);
+unsafe fn brres_check_entries(
+    this: usize,
+    tag: u32,
+    check: usize,
+    frame: u32,
+    entry_slot: u32,
+) -> bool {
+    let count = brres_section_count(this, tag, frame);
     for index in 0..count {
-        let mut entry = crate::platform::GuestLocal::new( brres_section_entry(this, tag, index));
+        let mut entry = crate::platform::GuestLocal::at_frame(
+            entry_slot,
+            brres_section_entry(this, tag, index, frame),
+        );
         if platform::call1(check, (entry.as_mut_ptr() as *mut u32) as u32) == 0 {
             return false;
         }
@@ -3402,21 +3419,30 @@ unsafe fn brres_check_entries(this: usize, tag: u32, check: usize) -> bool {
 /// medium - the three section walks are explicit; the binding roles are
 /// inferred from the per-resource call names and order.
 pub unsafe fn brres_bind_all(this: usize) {
-    let models = brres_section_count(this, BRRES_TYPE_MODELS);
+    let models = brres_section_count(this, BRRES_TYPE_MODELS, 0x30);
     for index in 0..models {
-        let mut entry = crate::platform::GuestLocal::new( brres_section_entry(this, BRRES_TYPE_MODELS, index));
-        mdl_model_bind((entry.as_mut_ptr() as *mut u32) as usize);
+        let mut entry = crate::platform::GuestLocal::at_frame(
+            0x40,
+            brres_section_entry(this, BRRES_TYPE_MODELS, index, 0x30),
+        );
+        platform::call1(0x8023_BB60, entry.as_ptr() as u32);
     }
 
-    let textures = brres_section_count(this, BRRES_TYPE_TEXTURES);
+    let textures = brres_section_count(this, BRRES_TYPE_TEXTURES, 0x20);
     for index in 0..textures {
-        let mut entry = crate::platform::GuestLocal::new( brres_section_entry(this, BRRES_TYPE_TEXTURES, index));
+        let mut entry = crate::platform::GuestLocal::at_frame(
+            0x3c,
+            brres_section_entry(this, BRRES_TYPE_TEXTURES, index, 0x20),
+        );
         platform::call1(RES_TEXTURE_BIND, (entry.as_mut_ptr() as *mut u32) as u32);
     }
 
-    let palettes = brres_section_count(this, BRRES_TYPE_PALETTES);
+    let palettes = brres_section_count(this, BRRES_TYPE_PALETTES, 0x10);
     for index in 0..palettes {
-        let mut entry = crate::platform::GuestLocal::new( brres_section_entry(this, BRRES_TYPE_PALETTES, index));
+        let mut entry = crate::platform::GuestLocal::at_frame(
+            0x38,
+            brres_section_entry(this, BRRES_TYPE_PALETTES, index, 0x10),
+        );
         platform::call2(RES_PALETTE_BIND, (entry.as_mut_ptr() as *mut u32) as u32, 0);
     }
 }
@@ -4062,20 +4088,33 @@ unsafe fn mdl_section_count(model_ptr: usize, offset: usize) -> u32 {
 pub unsafe fn brres_bind_check(this: usize, brres_ptr: usize) -> bool {
     let mut ok = true;
 
-    let models = brres_section_count(this, BRRES_TYPE_MODELS);
+    let models = brres_section_count(this, BRRES_TYPE_MODELS, 0x20);
     let mut index = 0u32;
     while index < models {
-        let mut model = crate::platform::GuestLocal::new( brres_section_entry(this, BRRES_TYPE_MODELS, index));
-        ok = mdl_bind_check((model.as_mut_ptr() as *mut u32) as usize, brres_ptr) && ok;
+        let mut model = crate::platform::GuestLocal::at_frame(
+            0x34,
+            brres_section_entry(this, BRRES_TYPE_MODELS, index, 0x20),
+        );
+        let resource = crate::platform::GuestLocal::at_frame(0x30, platform::read_u32(brres_ptr));
+        ok = platform::call2(0x8023_BA50, model.as_ptr() as u32, resource.as_ptr() as u32) != 0
+            && ok;
         index += 1;
     }
 
-    let animations = brres_section_count(this, BRRES_TYPE_ANM_TEX_PAT);
+    let animations = brres_section_count(this, BRRES_TYPE_ANM_TEX_PAT, 0x10);
     index = 0;
     while index < animations {
-        let mut animation = crate::platform::GuestLocal::new( brres_section_entry(this, BRRES_TYPE_ANM_TEX_PAT, index));
+        let mut animation = crate::platform::GuestLocal::at_frame(
+            0x2c,
+            brres_section_entry(this, BRRES_TYPE_ANM_TEX_PAT, index, 0x10),
+        );
         // observed: the original overwrites the accumulator here.
-        ok = anm_tex_pat_bind((animation.as_mut_ptr() as *mut u32) as usize, brres_ptr);
+        let resource = crate::platform::GuestLocal::at_frame(0x28, platform::read_u32(brres_ptr));
+        ok = platform::call2(
+            0x8023_F720,
+            animation.as_ptr() as u32,
+            resource.as_ptr() as u32,
+        ) != 0;
         index += 1;
     }
 
@@ -4239,10 +4278,13 @@ pub unsafe fn anm_tex_pat_bind(this: usize, brres_ptr: usize) -> bool {
     while index < tex_count {
         let slot = tex_slots + index as usize * 4;
         if platform::read_u32(slot) == 0 {
-            let mut key = crate::platform::GuestLocal::new( tex_names
-                .wrapping_add(platform::read_u32(tex_names + index as usize * 4) as usize)
-                .wrapping_sub(4) as u32);
-            let record = brres_get_texture_record(brres_ptr, (key.as_mut_ptr() as *mut u32) as usize);
+            let key = crate::platform::GuestLocal::at_frame(
+                0xc,
+                tex_names
+                    .wrapping_add(platform::read_u32(tex_names + index as usize * 4) as usize)
+                    .wrapping_sub(4) as u32,
+            );
+            let record = platform::call2(0x8023_9F90, brres_ptr as u32, key.as_ptr() as u32);
             if record != 0 {
                 platform::write_u32(slot, record);
                 resolved += 1;
@@ -4257,10 +4299,13 @@ pub unsafe fn anm_tex_pat_bind(this: usize, brres_ptr: usize) -> bool {
     while index < plt_count {
         let slot = plt_slots + index as usize * 4;
         if platform::read_u32(slot) == 0 {
-            let mut key = crate::platform::GuestLocal::new( plt_names
-                .wrapping_add(platform::read_u32(plt_names + index as usize * 4) as usize)
-                .wrapping_sub(4) as u32);
-            let record = brres_get_palette_record(brres_ptr, (key.as_mut_ptr() as *mut u32) as usize);
+            let key = crate::platform::GuestLocal::at_frame(
+                0x8,
+                plt_names
+                    .wrapping_add(platform::read_u32(plt_names + index as usize * 4) as usize)
+                    .wrapping_sub(4) as u32,
+            );
+            let record = platform::call2(0x8023_9EA0, brres_ptr as u32, key.as_ptr() as u32);
             if record != 0 {
                 platform::write_u32(slot, record);
                 resolved += 1;
@@ -8981,24 +9026,25 @@ pub unsafe fn nw4r_g3d_res_tex_pltt_info_bind(
     let root_view = Nw4rG3dResTexPlttInfo::at(root);
     let mut result = 1u32;
 
-    let mut key = crate::platform::GuestLocal::new( if platform::read_u32(root) == 0 {
-        0u32
-    } else {
-        root.wrapping_add(platform::read_u32(root) as usize)
-            .wrapping_sub(4) as u32
-    });
+    let key = crate::platform::GuestLocal::at_frame(
+        0x34,
+        if platform::read_u32(root) == 0 {
+            0u32
+        } else {
+            root.wrapping_add(platform::read_u32(root) as usize)
+                .wrapping_sub(4) as u32
+        },
+    );
     let texture = if root_view.texture_ref() != 0 {
         0
     } else {
-        brres_get_texture_record(context, (key.as_mut_ptr() as *mut u32) as usize)
+        platform::call2(0x8023_9F90, context as u32, key.as_ptr() as u32)
     };
     let texture_view = Nw4rG3dResTex::at(texture as usize);
     if root_view.texture_ref() == 0 {
         if texture == 0 {
             result = 0;
-        } else if root_view.unk_4() == 0
-            || (texture_view.unk_18() & 1) != 0
-        {
+        } else if root_view.unk_4() == 0 || (texture_view.unk_18() & 1) != 0 {
             let cache = platform::read_u32(texture_bits) as usize;
             root_view.set_texture_ref(texture);
             let slot = root_view.cache_slot() as usize;
@@ -9008,14 +9054,14 @@ pub unsafe fn nw4r_g3d_res_tex_pltt_info_bind(
                 cache + slot * 0x20 + 4
             };
 
-            let mut data = crate::platform::GuestLocal::<u32>::new( 0u32);
-            let mut width = crate::platform::GuestLocal::<u16>::new( 0u16);
-            let mut height = crate::platform::GuestLocal::<u16>::new( 0u16);
-            let mut format = crate::platform::GuestLocal::<u32>::new( 0u32);
-            let mut scale_x = crate::platform::GuestLocal::<f32>::new( 0.0f32);
-            let mut scale_y = crate::platform::GuestLocal::<f32>::new( 0.0f32);
-            let mut flag = crate::platform::GuestLocal::<u8>::new( 0u8);
-            let mut record = crate::platform::GuestLocal::new( texture);
+            let mut data = crate::platform::GuestLocal::<u32>::new(0u32);
+            let mut width = crate::platform::GuestLocal::<u16>::new(0u16);
+            let mut height = crate::platform::GuestLocal::<u16>::new(0u16);
+            let mut format = crate::platform::GuestLocal::<u32>::new(0u32);
+            let mut scale_x = crate::platform::GuestLocal::<f32>::new(0.0f32);
+            let mut scale_y = crate::platform::GuestLocal::<f32>::new(0.0f32);
+            let mut flag = crate::platform::GuestLocal::<u8>::new(0u8);
+            let mut record = crate::platform::GuestLocal::new(texture);
             let read_ok = if root_view.unk_4() == 0 {
                 res_texture_descriptor(
                     (record.as_mut_ptr() as *mut u32) as usize,
@@ -9098,8 +9144,8 @@ pub unsafe fn nw4r_g3d_res_tex_pltt_info_bind(
                 .wrapping_sub(4)
         };
         if tail != 0 {
-            let mut key = crate::platform::GuestLocal::new( tail as u32);
-            let palette = brres_get_palette_record(this, (key.as_mut_ptr() as *mut u32) as usize);
+            let key = crate::platform::GuestLocal::at_frame(0x2c, tail as u32);
+            let palette = platform::call2(0x8023_9EA0, context as u32, key.as_ptr() as u32);
             if palette == 0 {
                 result = 0;
             } else {
