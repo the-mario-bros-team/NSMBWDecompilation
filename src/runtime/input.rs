@@ -20179,8 +20179,8 @@ const SDA_KPAD_4B6D: usize = SDA_BASE - 0x4B6D;
 const SDA_KPAD_4B6E: usize = SDA_BASE - 0x4B6E;
 const SDA_KPAD_4B70: usize = SDA_BASE - 0x4B70;
 
-/// `0x802E8620`: single-precision square root (`f64` in/out).
-const KPAD_SQRT_802E8620: usize = 0x802E_8620;
+/// KPAD calls the SDK square root through this branch to `0x802E8620`.
+const KPAD_SQRT_F64: usize = 0x802E_8868;
 /// `0x801AC440`: invalidates a data-cache range (`dcbi` loop).
 const DC_INVALIDATE_RANGE: usize = 0x801A_C440;
 /// `0x801AC470`: flushes and syncs a data-cache range (`dcbf` + `sync`).
@@ -20625,7 +20625,7 @@ pub unsafe fn calc_acc(sample: f64, block: usize, value: usize) {
 pub unsafe fn calc_acc_horizon(block: usize) {
     let x = KPADChannel::at(block).unk_4d8();
     let y = KPADChannel::at(block).unk_4dc();
-    let length = call_f64_1(KPAD_SQRT_802E8620, (x * x + y * y) as f64) as f32;
+    let length = call_f64_1(KPAD_SQRT_F64, (x * x + y * y) as f64) as f32;
     let zero = platform::read_f32(SDA2_F32_4D38);
     if length == zero || length >= platform::read_f32(SDA2_F32_4D20) {
         return;
@@ -20651,7 +20651,7 @@ pub unsafe fn calc_acc_horizon(block: usize) {
         + weight * (target_y - KPADChannel::at(block).unk_4f0());
 
     let length2 = call_f64_1(
-        KPAD_SQRT_802E8620,
+        KPAD_SQRT_F64,
         (blended_x * blended_x + blended_y * blended_y) as f64,
     ) as f32;
     if length2 == zero {
@@ -20713,8 +20713,8 @@ pub unsafe fn calc_acc_vertical(block: usize) {
     let limit = platform::read_f32(SDA2_F32_4D20);
 
     let horizontal = (x * x + y * y) as f64;
-    let flat = call_f64_1(KPAD_SQRT_802E8620, horizontal) as f32;
-    let length = call_f64_1(KPAD_SQRT_802E8620, (horizontal + (z * z) as f64) as f32 as f64) as f32;
+    let flat = call_f64_1(KPAD_SQRT_F64, horizontal) as f32;
+    let length = call_f64_1(KPAD_SQRT_F64, (horizontal + (z * z) as f64) as f32 as f64) as f32;
     if length == zero || length >= limit {
         return;
     }
@@ -20733,7 +20733,7 @@ pub unsafe fn calc_acc_vertical(block: usize) {
         KPADChannel::at(block).unk_58() + weight * (unit_y - KPADChannel::at(block).unk_58());
 
     let length2 = call_f64_1(
-        KPAD_SQRT_802E8620,
+        KPAD_SQRT_F64,
         (blended_x * blended_x + blended_y * blended_y) as f64,
     ) as f32;
     if length2 == zero {
@@ -20847,7 +20847,7 @@ pub unsafe fn read_kpad_acc(block: usize, report: usize) {
     calc_acc(axis_2 as f64, block, block + KPADChannel::OFFSET_UNK_14);
 
     let magnitude = call_f64_1(
-        KPAD_SQRT_802E8620,
+        KPAD_SQRT_F64,
         (KPADChannel::at(block).unk_14() * KPADChannel::at(block).unk_14()
             + KPADChannel::at(block).unk_c() * KPADChannel::at(block).unk_c()
             + KPADChannel::at(block).unk_10() * KPADChannel::at(block).unk_10()) as f64,
@@ -20857,7 +20857,7 @@ pub unsafe fn read_kpad_acc(block: usize, report: usize) {
     let delta_z = old_z - KPADChannel::at(block).unk_14();
     KPADChannel::at(block).set_unk_18(magnitude);
     let change = call_f64_1(
-        KPAD_SQRT_802E8620,
+        KPAD_SQRT_F64,
         (delta_z * delta_z + delta_x * delta_x + delta_y * delta_y) as f64,
     ) as f32;
     KPADChannel::at(block).set_unk_1c(change);
@@ -20937,7 +20937,7 @@ pub unsafe fn read_kpad_acc(block: usize, report: usize) {
     calc_acc(stick_2 as f64, block, block + KPADChannel::OFFSET_UNK_70);
 
     let stick_length = call_f64_1(
-        KPAD_SQRT_802E8620,
+        KPAD_SQRT_F64,
         (KPADChannel::at(block).unk_70() * KPADChannel::at(block).unk_70()
             + KPADChannel::at(block).unk_68() * KPADChannel::at(block).unk_68()
             + KPADChannel::at(block).unk_6c() * KPADChannel::at(block).unk_6c()) as f64,
@@ -20947,7 +20947,7 @@ pub unsafe fn read_kpad_acc(block: usize, report: usize) {
     let stick_dz = old_stick_z - KPADChannel::at(block).unk_70();
     KPADChannel::at(block).set_unk_74(stick_length);
     let stick_change = call_f64_1(
-        KPAD_SQRT_802E8620,
+        KPAD_SQRT_F64,
         (stick_dz * stick_dz + stick_dx * stick_dx + stick_dy * stick_dy) as f64,
     ) as f32;
     KPADChannel::at(block).set_unk_78(stick_change);
@@ -21001,7 +21001,7 @@ pub unsafe fn select_2obj_first(block: usize) -> u32 {
                 if platform::read_u8(second + 8) == 0 {
                     let dx = platform::read_f32(second) - platform::read_f32(first);
                     let dy = KpadSensorPoint801ea9c0::at(second as usize).unk_4() - KpadSensorPoint801ea9c0::at(first as usize).unk_4();
-                    let distance = call_f64_1(KPAD_SQRT_802E8620, (dx * dx + dy * dy) as f64) as f32;
+                    let distance = call_f64_1(KPAD_SQRT_F64, (dx * dx + dy * dy) as f64) as f32;
                     let inverse = one / distance;
                     let score = KPADChannel::at(block).unk_544() * inverse;
                     if KPADChannel::at(block).unk_548() < score && score < limit {
@@ -21092,7 +21092,7 @@ pub unsafe fn select_2obj_continue(block: usize) -> u32 {
                 if platform::read_u8(second + 8) == 0 {
                     let dx = platform::read_f32(second) - platform::read_f32(first);
                     let dy = KpadSensorPoint801ea9c0::at(second as usize).unk_4() - KpadSensorPoint801ea9c0::at(first as usize).unk_4();
-                    let distance = call_f64_1(KPAD_SQRT_802E8620, (dx * dx + dy * dy) as f64) as f32;
+                    let distance = call_f64_1(KPAD_SQRT_F64, (dx * dx + dy * dy) as f64) as f32;
                     let inverse = one / distance;
                     let score = KPADChannel::at(block).unk_544() * inverse;
                     if KPADChannel::at(block).unk_548() < score && score < window {
@@ -21391,7 +21391,7 @@ pub unsafe fn clamp_stick_cross(out: usize, x: i32, y: i32, deadzone: i32, limit
     let y_value = crate::game::layouts::RecClampStickCrossOut::at(out as usize).unk_4();
     let magnitude = x_value * x_value + y_value * y_value;
     if platform::read_f32(SDA2_F32_4D2C) < magnitude {
-        let length = call_f64_1(KPAD_SQRT_802E8620, magnitude as f64) as f32;
+        let length = call_f64_1(KPAD_SQRT_F64, magnitude as f64) as f32;
         platform::write_f32(out, x_value / length);
         crate::game::layouts::RecClampStickCrossOut::at(out as usize).set_unk_4( y_value / length);
     }
@@ -25864,7 +25864,7 @@ pub unsafe fn calc_dpd_variable(block: usize, enable: i32) {
         aim_x -= KPADChannel::at(block).unk_34();
         aim_y -= KPADChannel::at(block).unk_38();
         let distance =
-            call_f64_1(KPAD_SQRT_802E8620, (aim_x * aim_x + aim_y * aim_y) as f64) as f32;
+            call_f64_1(KPAD_SQRT_F64, (aim_x * aim_x + aim_y * aim_y) as f64) as f32;
         let dead_zone = KPADChannel::at(block).unk_b8();
 
         if KPADChannel::at(block).unk_564() == 0 {
@@ -25878,7 +25878,7 @@ pub unsafe fn calc_dpd_variable(block: usize, enable: i32) {
             aim_x = KPADChannel::at(block).unk_34() + gain * aim_x;
             aim_y = KPADChannel::at(block).unk_38() + gain * aim_y;
             let length =
-                call_f64_1(KPAD_SQRT_802E8620, (aim_x * aim_x + aim_y * aim_y) as f64) as f32;
+                call_f64_1(KPAD_SQRT_F64, (aim_x * aim_x + aim_y * aim_y) as f64) as f32;
             aim_x /= length;
             aim_y /= length;
             let delta_y = aim_y - KPADChannel::at(block).unk_38();
@@ -25886,7 +25886,7 @@ pub unsafe fn calc_dpd_variable(block: usize, enable: i32) {
             KPADChannel::at(block).set_unk_40(delta_y);
             KPADChannel::at(block).set_unk_3c(delta_x);
             let magnitude =
-                call_f64_1(KPAD_SQRT_802E8620, (delta_x * delta_x + delta_y * delta_y) as f64)
+                call_f64_1(KPAD_SQRT_F64, (delta_x * delta_x + delta_y * delta_y) as f64)
                     as f32;
             KPADChannel::at(block).set_unk_44(magnitude);
             KPADChannel::at(block).set_unk_34(aim_x);
@@ -25900,7 +25900,7 @@ pub unsafe fn calc_dpd_variable(block: usize, enable: i32) {
             aim_x = KPADChannel::at(block).unk_34() + aim_x * gain;
             aim_y = KPADChannel::at(block).unk_38() + aim_y * gain;
             let length =
-                call_f64_1(KPAD_SQRT_802E8620, (aim_x * aim_x + aim_y * aim_y) as f64) as f32;
+                call_f64_1(KPAD_SQRT_F64, (aim_x * aim_x + aim_y * aim_y) as f64) as f32;
             aim_x /= length;
             aim_y /= length;
             let delta_y = aim_y - KPADChannel::at(block).unk_38();
@@ -25908,7 +25908,7 @@ pub unsafe fn calc_dpd_variable(block: usize, enable: i32) {
             KPADChannel::at(block).set_unk_40(delta_y);
             KPADChannel::at(block).set_unk_3c(delta_x);
             let magnitude =
-                call_f64_1(KPAD_SQRT_802E8620, (delta_x * delta_x + delta_y * delta_y) as f64)
+                call_f64_1(KPAD_SQRT_F64, (delta_x * delta_x + delta_y * delta_y) as f64)
                     as f32;
             KPADChannel::at(block).set_unk_44(magnitude);
             KPADChannel::at(block).set_unk_34(aim_x);
@@ -25979,7 +25979,7 @@ pub unsafe fn calc_dpd_variable(block: usize, enable: i32) {
         point_y -= KPADChannel::at(block).unk_20();
         point_x -= KPADChannel::at(block).unk_24();
         let distance =
-            call_f64_1(KPAD_SQRT_802E8620, (point_y * point_y + point_x * point_x) as f64) as f32;
+            call_f64_1(KPAD_SQRT_F64, (point_y * point_y + point_x * point_x) as f64) as f32;
         let point_zone = KPADChannel::at(block).unk_b0();
 
         if KPADChannel::at(block).unk_560() == 0 {
@@ -25995,7 +25995,7 @@ pub unsafe fn calc_dpd_variable(block: usize, enable: i32) {
             KPADChannel::at(block).set_unk_28(delta_y);
             KPADChannel::at(block).set_unk_2c(delta_x);
             let magnitude =
-                call_f64_1(KPAD_SQRT_802E8620, (delta_y * delta_y + delta_x * delta_x) as f64)
+                call_f64_1(KPAD_SQRT_F64, (delta_y * delta_y + delta_x * delta_x) as f64)
                     as f32;
             KPADChannel::at(block).set_unk_30(magnitude);
             platform::write_f32(
@@ -26017,7 +26017,7 @@ pub unsafe fn calc_dpd_variable(block: usize, enable: i32) {
             KPADChannel::at(block).set_unk_28(delta_y);
             KPADChannel::at(block).set_unk_2c(delta_x);
             let magnitude =
-                call_f64_1(KPAD_SQRT_802E8620, (delta_y * delta_y + delta_x * delta_x) as f64)
+                call_f64_1(KPAD_SQRT_F64, (delta_y * delta_y + delta_x * delta_x) as f64)
                     as f32;
             KPADChannel::at(block).set_unk_30(magnitude);
             platform::write_f32(
@@ -26121,7 +26121,7 @@ pub unsafe fn kpad_init_ex(status_bank: u32, size: u32) {
         KPADChannel::at(block as usize).set_unk_e8(f32::from_bits(platform::read_u32(SDA_KPAD_4B94)));
 
         let length = call_f64_1(
-            KPAD_SQRT_802E8620,
+            KPAD_SQRT_F64,
             ((one * one) + (diagonal * diagonal)) as f64,
         ) as f32;
         let offset_x = KPADChannel::at(block as usize).unk_e4();
@@ -26432,7 +26432,7 @@ pub unsafe fn read_kpad_dpd(block: usize, sample: usize) {
     } else {
         let dx = KPADChannel::at(block).unk_12c() - KPADChannel::at(block).unk_120();
         let dy = KPADChannel::at(block).unk_130() - KPADChannel::at(block).unk_124();
-        let length = call_f64_1(KPAD_SQRT_802E8620, (dx * dx + dy * dy) as f64) as f32;
+        let length = call_f64_1(KPAD_SQRT_F64, (dx * dx + dy * dy) as f64) as f32;
         let inverse = (one / length) as f64;
         KPADChannel::at(block).set_unk_4c4(length);
         let unit_x = (dx as f64 * inverse) as f32;
@@ -27918,7 +27918,7 @@ pub unsafe fn kpa_di_sampling_callback(channel: u32) {
             platform::write_u32(cal, platform::read_u32(SDA2_F32_4D38));
             KpadAccelCal801ee230::at(cal as usize).set_unk_4(-offset);
             let hypot = call_f64_1(
-                KPAD_SQRT_802E8620,
+                KPAD_SQRT_F64,
                 (((one * one) as f32) + ((tilt * tilt) as f32)) as f64,
             );
             let stored_x = platform::read_f32(cal) as f64;

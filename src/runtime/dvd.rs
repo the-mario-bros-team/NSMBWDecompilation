@@ -19991,14 +19991,14 @@ unsafe fn sda_f32(offset: isize) -> f32 {
     platform::read_f32(sda2(offset))
 }
 
-/// `0x802E8620`: the SDK's `f64` square root (also used by `audio::ax`).
-const MTX_SQRT_F64: usize = 0x802E_8620;
+/// The matrix routines call the SDK square root through this branch to `0x802E8620`.
+const MTX_SQRT_F64: usize = 0x802E_8868;
 
 /// Takes a square root through that SDK helper; `f32::sqrt` is unavailable in
 /// this `no_std` crate.
 ///
 /// # Safety
-/// `0x802E8620` must be the entry point of an `f64(f64)` routine.
+/// `0x802E8868` must be the entry point of an `f64(f64)` routine.
 #[inline]
 unsafe fn mtx_sqrt(value: f64) -> f64 {
     let f = crate::platform::guest_fn!(MTX_SQRT_F64, fn(f64) -> f64);
