@@ -8,15 +8,43 @@ use native_runtime::{
 use native_ui::screens::MenuAction;
 use std::{collections::BTreeMap, error::Error};
 
-pub(super) fn boot() -> Result<NativeEngine, Box<dyn Error>> {
-    let mut engine = NativeEngine::boot(&blank_save(), CourseUnlockGraph::default(), None)?;
-    engine.register_course(
-        CourseId {
-            world: 0,
-            course: 0,
-        },
-        training_course(),
-    )?;
+pub(super) fn boot(
+    slot: Option<u8>,
+    players: u8,
+    boss: bool,
+) -> Result<NativeEngine, Box<dyn Error>> {
+    let mut save = game_files::save::Save::parse(&blank_save())?;
+    let mut spec = training_course();
+    if boss {
+        for profile in &mut save.regular {
+            profile
+                .player_modes
+                .fill(game_files::save::Powerup::Fire as u8);
+        }
+        spec.normal_goal = zone(186.0, 0.0, 25.0, 100.0);
+    }
+    let mut engine = NativeEngine::boot(&save.to_bytes(), CourseUnlockGraph::default(), None)?;
+    engine.configure_start(slot, players)?;
+    let id = CourseId {
+        world: 0,
+        course: 0,
+    };
+    engine.register_course(id, spec)?;
+    if boss {
+        engine.register_arena(
+            id,
+            native_engine::ArenaSpec {
+                kind: native_runtime::encounter::ArenaKind::BridgeKeeper,
+                body: zone(102.0, 12.0, 22.0, 38.0),
+                objective: zone(143.0, 0.0, 18.0, 80.0),
+                bridge: Some(native_engine::BridgeSpan {
+                    row: 0,
+                    first: 6,
+                    last: 7,
+                }),
+            },
+        )?;
+    }
     add_effects(&mut engine);
     enter_first_course(&mut engine)?;
     Ok(engine)
@@ -28,6 +56,10 @@ pub(super) fn add_effects(engine: &mut NativeEngine) {
         (AudioCue::Coin, 4100, 1800, 80),
         (AudioCue::Goal, 4800, 4500, 64),
         (AudioCue::HurryUp, 2100, 3600, 64),
+        (AudioCue::Stomp, 3100, 900, 64),
+        (AudioCue::Checkpoint, 3900, 1300, 64),
+        (AudioCue::AreaChange, 1900, 900, 50),
+        (AudioCue::PowerUp, 2600, 1200, 74),
     ] {
         engine.set_sound(
             cue,
@@ -204,26 +236,5 @@ pub(super) fn training_course() -> CourseSpec {
 }
 
 pub(super) fn blank_save() -> Vec<u8> {
-    fn seal(bytes: &mut [u8]) {
-        let checksum_at = bytes.len() - 4;
-        let mut value = u32::MAX;
-        for &byte in &bytes[..checksum_at] {
-            value ^= u32::from(byte);
-            for _ in 0..8 {
-                value = (value >> 1) ^ (0xedb8_8320 & 0u32.wrapping_sub(value & 1));
-            }
-        }
-        bytes[checksum_at..].copy_from_slice(&(!value).to_be_bytes());
-    }
-    const HEADER_SIZE: usize = 0x6a0;
-    const SLOT_SIZE: usize = 0x980;
-    let mut bytes = vec![0; game_files::save::SIZE];
-    bytes[..5].copy_from_slice(b"SMNE\x0e");
-    seal(&mut bytes[4..HEADER_SIZE]);
-    for slot in bytes[HEADER_SIZE..].as_chunks_mut::<SLOT_SIZE>().0 {
-        slot[0] = 14;
-        slot[0x22] = 5;
-        seal(slot);
-    }
-    bytes
+    native_runtime::SaveSession::empty_image()
 }

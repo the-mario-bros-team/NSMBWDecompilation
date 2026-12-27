@@ -1,5 +1,7 @@
 mod campaign;
+mod course_play;
 mod environment;
+mod round19;
 mod snapshot;
 
 use super::{stage_file, valid_save};

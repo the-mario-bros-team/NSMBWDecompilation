@@ -289,6 +289,11 @@ impl Framebuffer {
             n if n == Marker::Companion as u32 => (19.0, 23.0, [124, 219, 137, 255]),
             n if n == Marker::Boss as u32 => (35.0, 33.0, [186, 95, 169, 255]),
             n if n == Marker::Particle as u32 => (7.0, 7.0, [255, 220, 140, 224]),
+            n if n == Marker::Bubble as u32 => (22.0, 22.0, [114, 215, 252, 192]),
+            n if n == Marker::Checkpoint as u32 => (11.0, 26.0, [181, 186, 196, 255]),
+            n if n == Marker::CheckpointActive as u32 => (11.0, 26.0, [255, 182, 66, 255]),
+            n if n == Marker::Glider as u32 => (23.0, 15.0, [230, 159, 86, 255]),
+            n if n == Marker::Assist as u32 => (16.0, 16.0, [114, 222, 131, 255]),
             id => (16.0, 16.0, [110 + (id % 80) as u8, 128, 205, 255]),
         };
         let (w, h) = (width * scale.x, height * scale.y);

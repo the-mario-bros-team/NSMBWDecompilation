@@ -7,6 +7,7 @@ use game_files::{
     save::Save,
     tileset::{parse_collision, parse_objects, Tileset},
 };
+use native_runtime::course_play::CourseFeatures;
 use native_runtime::{
     stage::COURSE_CELL,
     tile_collision::{Slope, CELL_SIZE},
@@ -73,6 +74,18 @@ impl CourseArchive {
         id: CourseId,
         import: CourseImport<'_>,
     ) -> Result<(), ImportError> {
+        self.register_with_features(engine, id, import, CourseFeatures::default())
+    }
+
+    /// Register an authored archive and explicit gameplay rules together.
+    pub fn register_with_features(
+        &self,
+        engine: &mut NativeEngine,
+        id: CourseId,
+        import: CourseImport<'_>,
+        features: CourseFeatures,
+    ) -> Result<(), ImportError> {
+        features.validate().map_err(ImportError::Stage)?;
         let mut file = self
             .0
             .files
@@ -155,6 +168,9 @@ impl CourseArchive {
                 },
                 import.collision_layer,
             )
+            .map_err(ImportError::Engine)?;
+        engine
+            .register_course_features(id, features)
             .map_err(ImportError::Engine)
     }
 }

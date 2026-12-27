@@ -9,7 +9,11 @@ use native_runtime::{
 };
 use std::{error::Error, fs};
 
-pub(super) fn boot(options: &ArchiveOptions) -> Result<NativeEngine, Box<dyn Error>> {
+pub(super) fn boot(
+    options: &ArchiveOptions,
+    slot: Option<u8>,
+    players: u8,
+) -> Result<NativeEngine, Box<dyn Error>> {
     let archive = CourseArchive::parse(fs::read(&options.path)?)?;
     let file = archive
         .files()
@@ -31,6 +35,7 @@ pub(super) fn boot(options: &ArchiveOptions) -> Result<NativeEngine, Box<dyn Err
         .transpose()?
         .unwrap_or_else(demo::blank_save);
     let mut engine = boot_from_save(&save, CourseUnlockGraph::default(), None)?;
+    engine.configure_start(slot, players)?;
     let profiles = file
         .course
         .objects

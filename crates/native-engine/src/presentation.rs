@@ -26,8 +26,58 @@ pub(crate) fn render(state: &EngineState, session: &GameSession) -> UiFrame {
     };
     frame.quads.append(&mut overlay.quads);
     frame.texts.append(&mut overlay.texts);
+    if screen == Screen::SaveSelect {
+        let slots = std::array::from_fn(|i| {
+            session
+                .save_profile(i)
+                .map_or((false, false), |(profile, quick)| {
+                    (!profile.is_empty(), quick)
+                })
+        });
+        frame
+            .texts
+            .extend(HudRenderer::save_picker(state.screen.save_slot, slots).texts);
+    }
+    if matches!(
+        screen,
+        Screen::Stage | Screen::CourseClear | Screen::PauseMenu
+    ) {
+        if let Some(arena) = &state.arena {
+            use native_runtime::encounter::{ArenaObjective, ArenaPhase};
+            let round = arena.encounter;
+            let label = match round.phase() {
+                ArenaPhase::Intro => "ARENA READY",
+                ArenaPhase::Guarded => "GUARDED",
+                ArenaPhase::Exposed => "EXPOSED",
+                ArenaPhase::Recovery => "RECOVERING",
+                ArenaPhase::Objective if round.objective() == ArenaObjective::Key => {
+                    "COLLECT THE KEY"
+                }
+                ArenaPhase::Objective => "REACH THE BRIDGE SWITCH",
+                ArenaPhase::Cleared => "ARENA CLEAR",
+            };
+            let (health, max) = round.health();
+            let panel = HudRenderer::arena_status(health, max, label);
+            frame.quads.extend(panel.quads);
+            frame.texts.extend(panel.texts);
+        }
+    }
+    if matches!(screen, Screen::WorldMap | Screen::CourseClear) {
+        frame
+            .texts
+            .extend(HudRenderer::star_road_unlocked(state.opened_star_road).texts);
+    }
 
     if screen == Screen::WorldMap {
+        frame.texts.extend(
+            HudRenderer::map_inventory(
+                session.save_slot().stock,
+                state
+                    .last_gift
+                    .map(native_runtime::inventory::StockItem::index),
+            )
+            .texts,
+        );
         if let Some(course) = state.selected {
             let slot = session.save_slot();
             let mask =
@@ -89,6 +139,39 @@ pub(crate) fn render(state: &EngineState, session: &GameSession) -> UiFrame {
                 )
                 .texts,
             );
+        }
+    }
+
+    if screen == Screen::Stage {
+        use native_runtime::course_play::AssistStatus;
+        for (index, status) in [
+            session.assist_status().map(|status| match status {
+                AssistStatus::Ready => "COURSE ASSIST READY",
+                AssistStatus::Active => "COURSE ASSIST ACTIVE",
+            }),
+            session.checkpoint_active().then_some("CHECKPOINT REACHED"),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            if let Some(text) = status {
+                frame.texts.push(UiText {
+                    pane: format!("course-feature-{index}"),
+                    text: text.into(),
+                    bounds: Rect {
+                        x: 16.0,
+                        y: 60.0 + 17.0 * index as f32,
+                        width: 300.0,
+                        height: 17.0,
+                    },
+                    colors: [[244, 233, 183, 255]; 2],
+                    font: 0,
+                    font_size: [14.0; 2],
+                    alignment: 0,
+                    alpha: 255,
+                    clip: None,
+                });
+            }
         }
     }
 

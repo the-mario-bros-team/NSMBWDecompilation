@@ -76,9 +76,11 @@ fn headless(args: &Options) -> Result<String, Box<dyn Error>> {
     let script = args.inputs.as_ref().or(file_script.as_ref());
     let mut soak = (args.mode == Mode::Campaign).then(campaign_soak::Soak::default);
     let mut engine = match &args.archive {
-        Some(options) => authored::boot(options)?,
-        None if soak.is_some() => campaign_soak::Soak::boot(&demo::blank_save())?,
-        None => demo::boot()?,
+        Some(options) => authored::boot(options, args.save_slot, args.players)?,
+        None if soak.is_some() => {
+            campaign_soak::Soak::boot(&demo::blank_save(), args.save_slot, args.players)?
+        }
+        None => demo::boot(args.save_slot, args.players, args.mode == Mode::Boss)?,
     };
     let tick_start = engine.session().tick_count();
     let mut png = args.png.as_deref().map(open_new).transpose()?;
@@ -94,8 +96,23 @@ fn headless(args: &Options) -> Result<String, Box<dyn Error>> {
         let frame = if let Some(soak) = &mut soak {
             soak.tick(&mut engine, tick, script)?
         } else {
-            let input =
-                script.map_or_else(|| demo::default_input(tick), |script| script.input_at(tick));
+            let input = script.map_or_else(
+                || {
+                    if let Some(arena) = engine.encounter() {
+                        use native_runtime::encounter::ArenaPhase;
+                        let move_to_exit =
+                            matches!(arena.phase(), ArenaPhase::Objective | ArenaPhase::Cleared);
+                        Input {
+                            right: move_to_exit,
+                            spin: !move_to_exit && tick.is_multiple_of(7),
+                            ..Input::default()
+                        }
+                    } else {
+                        demo::default_input(tick)
+                    }
+                },
+                |script| script.input_at(tick),
+            );
             engine.tick(None, &[input])?
         };
         if !finite_frame(&engine, &frame) {
@@ -153,11 +170,14 @@ fn headless(args: &Options) -> Result<String, Box<dyn Error>> {
     let mode = match args.mode {
         Mode::Archive => "course-archive",
         Mode::Campaign => "campaign-soak",
+        Mode::Boss => "boss-demo",
         _ => "headless-demo",
     };
     let screen = frame.screen;
+    let save_slot = engine.screen().save_slot + 1;
+    let players = engine.screen().player_count;
     Ok(format!(
-        "{{\"mode\":\"{mode}\",\"ticks\":{},\"gameplay_ticks\":{gameplay_ticks},\"screen\":\"{screen:?}\",\"cleared_courses\":{clears},\"reloads\":{reloads},\"width\":{width},\"height\":{height},\"sample_rate\":{SAMPLE_RATE},\"pcm_frames\":{},\"pixel_digest\":\"{:016x}\",\"pcm_digest\":\"{pcm_hash:016x}\",\"replay_digest\":\"{replay_hash:016x}\",\"state_digest\":\"{:016x}\"}}",
+        "{{\"mode\":\"{mode}\",\"ticks\":{},\"gameplay_ticks\":{gameplay_ticks},\"screen\":\"{screen:?}\",\"cleared_courses\":{clears},\"reloads\":{reloads},\"save_slot\":{save_slot},\"players\":{players},\"width\":{width},\"height\":{height},\"sample_rate\":{SAMPLE_RATE},\"pcm_frames\":{},\"pixel_digest\":\"{:016x}\",\"pcm_digest\":\"{pcm_hash:016x}\",\"replay_digest\":\"{replay_hash:016x}\",\"state_digest\":\"{:016x}\"}}",
         args.ticks,
         args.ticks as u128 * SAMPLES_PER_TICK as u128,
         pixels.pixel_digest(),
@@ -201,7 +221,7 @@ fn original_hud(frame: &mut EngineFrame, lives: u8) {
 }
 
 fn benchmark(args: &Options) -> Result<String, Box<dyn Error>> {
-    let mut engine = demo::boot()?;
+    let mut engine = demo::boot(None, 1, false)?;
     let mut pixels = Framebuffer::new(args.resolution);
     let frame = engine.tick(None, &[])?;
     pixels.render(&frame);

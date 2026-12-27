@@ -1,6 +1,8 @@
 mod adaptive;
 mod bridge;
+mod course_play;
 mod rendering;
+mod round19;
 mod support;
 
 use game_files::save::{Completion, CourseFlags, Save};

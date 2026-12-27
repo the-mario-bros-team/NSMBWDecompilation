@@ -25,7 +25,7 @@ use std::{
 };
 
 const MAGIC: &[u8; 4] = b"NRTS";
-const VERSION: u16 = 1;
+const VERSION: u16 = 2;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SnapshotError {
@@ -57,6 +57,7 @@ impl GameSession {
         let mut output = MAGIC.to_vec();
         VERSION.write(&mut output);
         self.write(&mut output);
+        self.course_play.write(&mut output);
         output
     }
 
@@ -66,10 +67,13 @@ impl GameSession {
             return Err(SnapshotError::InvalidMagic);
         }
         let version = u16::read(&mut input)?;
-        if version != VERSION {
+        if !(1..=VERSION).contains(&version) {
             return Err(SnapshotError::UnsupportedVersion(version));
         }
-        let session = Self::read(&mut input)?;
+        let mut session = Self::read(&mut input)?;
+        if version >= 2 {
+            session.course_play = State::read(&mut input)?;
+        }
         if !input.0.is_empty() {
             return Err(SnapshotError::TrailingBytes);
         }
@@ -256,13 +260,16 @@ impl<T: State + Ord> State for BTreeSet<T> {
 }
 
 macro_rules! state_fields {
-    ($name:ty { $($field:tt),+ $(,)? }) => {
+    ($name:ty { $($field:tt),+ $(,)? $(; default $extra:ident)? }) => {
         impl $crate::snapshot::State for $name {
             fn write(&self, output: &mut Vec<u8>) {
                 $($crate::snapshot::State::write(&self.$field, output);)+
             }
             fn read(input: &mut $crate::snapshot::Reader<'_>) -> Result<Self, $crate::snapshot::SnapshotError> {
-                Ok(Self { $($field: $crate::snapshot::State::read(input)?,)+ })
+                Ok(Self {
+                    $($field: $crate::snapshot::State::read(input)?,)+
+                    $($extra: Default::default(),)?
+                })
             }
         }
     };
@@ -290,6 +297,7 @@ macro_rules! state_enum {
     };
 }
 
+state_enum!(crate::course_play::ForageKind { 0 => Fruit, 1 => Seed });
 state_fields!(Vec3 { x, y, z });
 state_fields!(Aabb { min, max });
 state_fields!(ActorId { 0 });
@@ -550,3 +558,24 @@ state_fields!(StageFile {
     course,
     layers
 });
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{CollisionGrid, CourseUnlockGraph, SaveSession};
+
+    #[test]
+    fn version_one_snapshot_still_loads_without_course_features() {
+        let game = GameSession::new(
+            &SaveSession::empty_image(),
+            CourseUnlockGraph::default(),
+            CollisionGrid::default(),
+        )
+        .unwrap();
+        let mut old = MAGIC.to_vec();
+        1u16.write(&mut old);
+        game.write(&mut old);
+        let restored = GameSession::from_snapshot(&old).unwrap();
+        assert_eq!(restored.snapshot(), game.snapshot());
+    }
+}

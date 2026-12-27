@@ -1,8 +1,10 @@
 //! Headless fixed-tick integration of the native game subsystems.
 #![forbid(unsafe_code)]
 
+mod arena;
 mod frame;
 mod presentation;
+pub use arena::{ArenaSpec, BridgeSpan};
 pub mod rasterizer;
 pub mod replay;
 pub mod retail_bridge;
@@ -11,6 +13,9 @@ pub use frame::{EngineFrame, FrameDigests};
 use game_files::{brlyt::Layout, course::StageFile};
 use native_audio::{BrstmStreamPlayer, MixRate, MusicState, NativeAudioMixer, PcmVoice};
 use native_runtime::{
+    course_play::CourseFeatures,
+    encounter::{ArenaEncounter, ArenaPhase},
+    inventory::{StockItem, StockUse},
     Aabb, AudioCue, Campaign, CollisionGrid, CourseId, CourseUnlockGraph, Environment, GameSession,
     HudState, Input, Multiplayer, MultiplayerMode, ProfileId, RenderFrame, SessionPhase,
     SnapshotError, Spotlight, StageRuntime, Vec3,
@@ -27,6 +32,10 @@ pub const SAMPLES_PER_TICK: usize = SAMPLE_RATE / TICK_RATE;
 pub enum Command {
     Menu(MenuAction),
     SelectCourse(CourseId),
+    CopySaveTo(u8),
+    UseStock { player: u8, item: StockItem },
+    StartAssist,
+    StopAssist,
 }
 
 /// Stage authored by the caller. Goal and collectible regions test the
@@ -93,6 +102,14 @@ struct EngineState {
     course_banners: BTreeMap<CourseId, (u32, u32)>,
     priority_music: bool,
     match_result: Option<native_runtime::multiplayer::MatchResult>,
+    arenas: BTreeMap<CourseId, ArenaSpec>,
+    course_features: BTreeMap<CourseId, CourseFeatures>,
+    arena: Option<arena::ActiveArena>,
+    gift_houses: BTreeMap<CourseId, StockItem>,
+    last_gift: Option<StockItem>,
+    armed_stars: [u8; 3],
+    star_music_frames: u16,
+    opened_star_road: u8,
 }
 
 /// Owned in-process checkpoint. The runtime payload uses its versioned binary
@@ -137,6 +154,14 @@ impl NativeEngine {
                 course_banners: BTreeMap::new(),
                 priority_music: false,
                 match_result: None,
+                arenas: BTreeMap::new(),
+                course_features: BTreeMap::new(),
+                arena: None,
+                gift_houses: BTreeMap::new(),
+                last_gift: None,
+                armed_stars: [0; 3],
+                star_music_frames: 0,
+                opened_star_road: 0,
             },
         })
     }
@@ -157,6 +182,74 @@ impl NativeEngine {
         self.session.save_bytes()
     }
 
+    /// Set boot selections before opening the title menu.
+    pub fn configure_start(&mut self, slot: Option<u8>, players: u8) -> Result<(), EngineError> {
+        if self.state.screen.screen != Screen::Title
+            || slot.is_some_and(|slot| slot >= 3)
+            || !(1..=4).contains(&players)
+        {
+            return Err(EngineError::Stage(
+                "boot selection needs the title screen, a valid slot and 1..=4 players",
+            ));
+        }
+        if let Some(slot) = slot {
+            self.state.screen.save_slot = slot;
+        }
+        self.state.screen.player_count = players;
+        Ok(())
+    }
+
+    pub fn register_gift_house(
+        &mut self,
+        id: CourseId,
+        item: StockItem,
+    ) -> Result<(), EngineError> {
+        if CourseId::new(id.world, id.course).is_none() || self.state.courses.contains_key(&id) {
+            return Err(EngineError::Stage(
+                "gift house needs its own authored map node",
+            ));
+        }
+        self.state.gift_houses.insert(id, item);
+        if self.state.selected.is_none() {
+            self.state.selected = Some(id);
+        }
+        Ok(())
+    }
+
+    pub fn register_course_features(
+        &mut self,
+        id: CourseId,
+        features: CourseFeatures,
+    ) -> Result<(), EngineError> {
+        if !self.state.courses.contains_key(&id) {
+            return Err(EngineError::UnknownCourse(id));
+        }
+        features.validate().map_err(EngineError::Stage)?;
+        self.state.course_features.insert(id, features);
+        Ok(())
+    }
+
+    pub fn register_arena(&mut self, id: CourseId, spec: ArenaSpec) -> Result<(), EngineError> {
+        let course = self
+            .state
+            .courses
+            .get(&id)
+            .ok_or(EngineError::UnknownCourse(id))?;
+        if id.world >= 8 || !arena_fits(&spec, course.spec.grid.dimensions()) {
+            return Err(EngineError::Stage("invalid authored arena"));
+        }
+        self.state.arenas.insert(id, spec);
+        Ok(())
+    }
+
+    pub fn encounter(&self) -> Option<ArenaEncounter> {
+        self.state.arena.as_ref().map(|arena| arena.encounter)
+    }
+
+    pub fn opened_star_road(&self) -> u8 {
+        self.state.opened_star_road
+    }
+
     pub fn register_course(&mut self, id: CourseId, course: CourseSpec) -> Result<(), EngineError> {
         self.register_course_with_layer(id, course, 1)
     }
@@ -169,6 +262,19 @@ impl NativeEngine {
     ) -> Result<(), EngineError> {
         if CourseId::new(id.world, id.course).is_none() {
             return Err(EngineError::UnknownCourse(id));
+        }
+        if self.state.gift_houses.contains_key(&id) {
+            return Err(EngineError::Stage("course overlaps an authored gift house"));
+        }
+        if self
+            .state
+            .arenas
+            .get(&id)
+            .is_some_and(|arena| !arena_fits(arena, course.grid.dimensions()))
+        {
+            return Err(EngineError::Stage(
+                "replacement course does not contain the arena",
+            ));
         }
         if let Some(metadata) = self.session.campaign_course(id) {
             let undeclared_coin = course
@@ -249,12 +355,7 @@ impl NativeEngine {
     }
 
     pub fn bubble_player(&mut self, player: u8) -> bool {
-        self.state.screen.screen == Screen::Stage
-            && self
-                .session
-                .multiplayer
-                .as_mut()
-                .is_some_and(|m| m.bubble(player))
+        self.state.screen.screen == Screen::Stage && self.session.bubble_player(player)
     }
 
     pub fn rescue_player(&mut self, player: u8, helper: u8) -> bool {
@@ -318,10 +419,26 @@ impl NativeEngine {
                 if self.state.screen.screen != Screen::WorldMap {
                     return Err(EngineError::SelectCourseOnMap);
                 }
-                if !self.state.courses.contains_key(&course) {
+                if !self.state.courses.contains_key(&course)
+                    && !self.state.gift_houses.contains_key(&course)
+                {
                     return Err(EngineError::UnknownCourse(course));
                 }
                 self.state.selected = Some(course);
+                self.state.last_gift = None;
+                None
+            }
+            Some(Command::CopySaveTo(slot)) => Some(self.copy_selected_save(slot)?),
+            Some(Command::UseStock { player, item }) => Some(self.use_stock(player, item)?),
+            Some(Command::StartAssist) => {
+                if self.state.screen.screen != Screen::Stage {
+                    return Err(EngineError::Stage("course assist requires active play"));
+                }
+                self.session.start_assist().map_err(EngineError::Stage)?;
+                None
+            }
+            Some(Command::StopAssist) => {
+                self.session.stop_assist();
                 None
             }
             None => None,
@@ -351,7 +468,7 @@ impl NativeEngine {
                     .yoshi
                     .as_ref()
                     .is_some_and(|yoshi| yoshi.mounted_player.is_some()),
-            priority: in_stage && self.state.priority_music,
+            priority: in_stage && (self.state.priority_music || self.state.star_music_frames != 0),
         });
         self.state.mixer.set_paused(matches!(
             self.state.screen.screen,
@@ -371,10 +488,52 @@ impl NativeEngine {
         })
     }
 
+    fn copy_selected_save(&mut self, to: u8) -> Result<Vec<u8>, EngineError> {
+        let from = self.state.screen.save_slot;
+        self.session
+            .copy_save_file(usize::from(from), usize::from(to))
+            .map_err(EngineError::Stage)?;
+        self.state.armed_stars[usize::from(to)] = 0;
+        self.state.screen.copied_slots.push((from, to));
+        Ok(self.save_bytes())
+    }
+
+    fn use_stock(&mut self, player: u8, item: StockItem) -> Result<Vec<u8>, EngineError> {
+        if player >= self.state.screen.player_count {
+            return Err(EngineError::Stage("stock recipient is not in the party"));
+        }
+        let slot = usize::from(self.state.screen.save_slot);
+        let mask = 1 << player;
+        if item == StockItem::Star && self.state.armed_stars[slot] & mask != 0 {
+            return Err(EngineError::Stage("player already has a star ready"));
+        }
+        if self
+            .session
+            .use_stock(usize::from(player), item)
+            .map_err(EngineError::Stage)?
+            == StockUse::StarReady
+        {
+            self.state.armed_stars[slot] |= mask;
+        }
+        self.session.audio.emit(AudioCue::PowerUp);
+        self.session.quick_save().map_err(EngineError::Stage)?;
+        Ok(self.save_bytes())
+    }
+
     fn menu(&mut self, action: MenuAction) -> Result<Option<Vec<u8>>, EngineError> {
         let from = self.state.screen.screen;
         match (from, action) {
             (Screen::WorldMap, MenuAction::Confirm) => {
+                if let Some(id) = self.state.selected {
+                    if let Some(&item) = self.state.gift_houses.get(&id) {
+                        self.session
+                            .claim_gift(id, item)
+                            .map_err(EngineError::Stage)?;
+                        self.state.last_gift = Some(item);
+                        self.session.audio.emit(AudioCue::PowerUp);
+                        return Ok(Some(self.save_bytes()));
+                    }
+                }
                 self.enter_course()?;
                 return Ok(None);
             }
@@ -384,8 +543,19 @@ impl NativeEngine {
             }
             (Screen::WorldMap, MenuAction::Pause) => return Ok(None),
             (Screen::Stage, action) if action != MenuAction::Pause => return Ok(None),
-            (Screen::SaveSelect, MenuAction::Copy | MenuAction::Erase) => {
-                return Err(EngineError::UnsupportedSaveAction)
+            (Screen::SaveSelect, MenuAction::Copy) => {
+                return Ok(Some(
+                    self.copy_selected_save((self.state.screen.save_slot + 1) % 3)?,
+                ));
+            }
+            (Screen::SaveSelect, MenuAction::Erase) => {
+                let slot = self.state.screen.save_slot;
+                self.session
+                    .erase_save_file(usize::from(slot))
+                    .map_err(EngineError::Stage)?;
+                self.state.armed_stars[usize::from(slot)] = 0;
+                self.state.screen.erased_slots.push(slot);
+                return Ok(Some(self.save_bytes()));
             }
             (Screen::GameOver, MenuAction::Confirm) => {
                 self.leave_stage(Screen::WorldMap);
@@ -431,10 +601,21 @@ impl NativeEngine {
         self.state.lights.clear();
         self.state.priority_music = false;
         self.state.match_result = None;
+        self.state.arena = None;
+        self.state.last_gift = None;
+        self.state.star_music_frames = 0;
     }
 
     fn cycle_course(&mut self, next: bool) {
-        let courses: Vec<_> = self.state.courses.keys().copied().collect();
+        let mut courses: Vec<_> = self
+            .state
+            .courses
+            .keys()
+            .chain(self.state.gift_houses.keys())
+            .copied()
+            .collect();
+        courses.sort_unstable();
+        self.state.last_gift = None;
         let Some(selected) = self.state.selected else {
             return;
         };
@@ -474,6 +655,13 @@ impl NativeEngine {
             .map_err(EngineError::Stage)?;
         self.session.set_collision_grid(spec.grid.clone());
         self.session.set_environment(spec.environment);
+        if mode == MultiplayerMode::StoryCoop {
+            if let Some(features) = self.state.course_features.get(&id) {
+                self.session
+                    .configure_course_features(features.clone())
+                    .map_err(EngineError::Stage)?;
+            }
+        }
         self.session.hud = HudState {
             timer_seconds: spec.time_limit,
             lives: self.session.save_slot().lives[0],
@@ -484,13 +672,53 @@ impl NativeEngine {
             player.position = spec.spawn;
         }
         self.state.star_mask = 0;
+        self.state.opened_star_road = 0;
+        self.state.last_gift = None;
+        self.state.star_music_frames = 0;
+        if mode == MultiplayerMode::StoryCoop {
+            let slot = usize::from(self.state.screen.save_slot);
+            let active = self.state.armed_stars[slot] & ((1 << self.session.players.len()) - 1);
+            self.state.armed_stars[slot] &= !active;
+            for (index, player) in self.session.players.iter_mut().enumerate() {
+                if active & (1 << index) != 0 {
+                    player.invincibility = 180;
+                    self.state.star_music_frames = 180;
+                }
+            }
+        }
+        self.state.arena = if mode == MultiplayerMode::StoryCoop {
+            self.state
+                .arenas
+                .get(&id)
+                .and_then(|spec| arena::ActiveArena::new(id.world, *spec))
+        } else {
+            None
+        };
         self.state.active = Some(course);
         self.state.screen.enter(Screen::Stage);
         Ok(())
     }
 
     fn gameplay(&mut self, inputs: &[Input]) -> Result<Option<Vec<u8>>, EngineError> {
+        let feet = std::array::from_fn(|i| self.session.players.get(i).map_or(0.0, |p| p.feet().y));
         let mut step = self.session.tick(inputs).map_err(EngineError::Stage)?;
+        self.state.star_music_frames = self.state.star_music_frames.saturating_sub(1);
+        let active_players: [bool; 4] = std::array::from_fn(|index| {
+            self.session
+                .multiplayer
+                .as_ref()
+                .and_then(|mp| mp.players.get(index))
+                .is_none_or(|p| p.alive && !p.bubble && p.carried_by.is_none())
+        });
+        if let Some(arena) = &mut self.state.arena {
+            arena.tick(&mut self.session, inputs, feet, active_players);
+            arena.draw(&mut step.frame);
+        }
+        let bridge = self
+            .state
+            .arena
+            .as_ref()
+            .and_then(arena::ActiveArena::bridge_open);
         self.state.lights = step.spotlights;
         let competitive = self
             .session
@@ -510,7 +738,16 @@ impl NativeEngine {
             .tiles
             .iter()
             .filter(|tile| {
-                tile.position.x < left + viewport.width
+                let cell_size = native_runtime::tile_collision::CELL_SIZE;
+                let covered = bridge.is_some_and(|span| {
+                    let x = (tile.position.x / cell_size) as usize;
+                    (tile.position.y / cell_size) as usize == span.row
+                        && (span.first..=span.last).contains(&x)
+                        && tile.material != rasterizer::TileVisual::Scenery as u32
+                        && tile.material != rasterizer::TileVisual::Foreground as u32
+                });
+                !covered
+                    && tile.position.x < left + viewport.width
                     && tile.position.x + tile.size.x > left
                     && tile.position.y < top
                     && tile.position.y + tile.size.y > top - viewport.height
@@ -535,13 +772,6 @@ impl NativeEngine {
             self.session.game_over();
             self.state.screen.enter(Screen::GameOver);
         } else if !finish_match {
-            let active_players: [bool; 4] = std::array::from_fn(|index| {
-                self.session
-                    .multiplayer
-                    .as_ref()
-                    .and_then(|mp| mp.players.get(index))
-                    .is_none_or(|p| p.alive && !p.bubble && p.carried_by.is_none())
-            });
             for (index, player) in self.session.players.iter_mut().enumerate() {
                 if !active_players.get(index).copied().unwrap_or(false) {
                     continue;
@@ -567,13 +797,21 @@ impl NativeEngine {
                 })
             };
             let secret = spec.secret_goal.is_some_and(reached);
-            if secret || reached(spec.normal_goal) {
+            let arena_cleared = self
+                .encounter()
+                .is_none_or(|arena| arena.phase() == ArenaPhase::Cleared);
+            if arena_cleared && (secret || reached(spec.normal_goal)) {
                 if competitive {
                     finish_match = true;
                 } else {
+                    let before = self.session.star_road_mask();
                     self.session
                         .clear_course(secret, self.state.star_mask, self.session.hud.score)
                         .map_err(EngineError::Stage)?;
+                    self.state.opened_star_road = self.session.star_road_mask() & !before;
+                    if self.state.opened_star_road != 0 {
+                        self.session.audio.emit(AudioCue::AreaChange);
+                    }
                     step.frame.effects.push(native_runtime::EffectCue::Goal);
                     self.state.screen.enter(Screen::CourseClear);
                 }
@@ -594,6 +832,32 @@ impl NativeEngine {
         )
         .then(|| self.save_bytes()))
     }
+}
+
+fn arena_fits(arena: &ArenaSpec, (width, height): (usize, usize)) -> bool {
+    let valid = |bounds: Aabb| {
+        [
+            bounds.min.x,
+            bounds.min.y,
+            bounds.min.z,
+            bounds.max.x,
+            bounds.max.y,
+            bounds.max.z,
+        ]
+        .into_iter()
+        .all(f32::is_finite)
+            && bounds.min.x < bounds.max.x
+            && bounds.min.y < bounds.max.y
+            && bounds.min.z <= bounds.max.z
+    };
+    let bridge_matches = (arena.kind == native_runtime::encounter::ArenaKind::BridgeKeeper)
+        == arena.bridge.is_some();
+    valid(arena.body)
+        && valid(arena.objective)
+        && bridge_matches
+        && arena
+            .bridge
+            .is_none_or(|s| s.row < height && s.first <= s.last && s.last < width)
 }
 
 fn contains(region: Aabb, point: Vec3) -> bool {

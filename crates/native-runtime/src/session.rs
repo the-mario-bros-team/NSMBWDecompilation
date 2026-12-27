@@ -1,18 +1,20 @@
 //! Top-level native game session joining saves, world progression and stage play.
 use crate::{
-    actor::Vec3,
+    actor::{Aabb, Vec3},
     audio_cues::{AudioCue, AudioCueQueue},
     bosses::Boss,
     campaign::Campaign,
+    course_play::{within, AssistStatus, CourseFeatures, CoursePlay},
     hud_state::HudState,
+    inventory::{StockItem, StockUse},
     multiplayer::{Multiplayer, MultiplayerMode},
-    player::{Input, Player},
+    player::{Input, Motion, Player, PowerUp},
     render_list::{HudOverlay, RenderFrame, Viewport},
     save_session::{SaveSession, SlotKind},
     stage::StageRuntime,
     tile_collision::CollisionGrid,
     water_ice::{Environment, Hazard, Spotlight},
-    world::{CourseId, CourseUnlockGraph, ProgressEvent},
+    world::{CourseId, CourseUnlockGraph, ProgressEvent, ToadHouseVisit},
     yoshi::Yoshi,
 };
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -52,6 +54,7 @@ pub struct GameSession {
     campaign: Option<Campaign>,
     environment: Environment,
     environment_start: u64,
+    pub(crate) course_play: CoursePlay,
 }
 crate::snapshot::state_fields!(GameSession {
     save,
@@ -72,7 +75,8 @@ crate::snapshot::state_fields!(GameSession {
     zone_max,
     campaign,
     environment,
-    environment_start
+    environment_start;
+    default course_play
 });
 
 impl GameSession {
@@ -85,6 +89,9 @@ impl GameSession {
             && (self.stage.is_none() || self.course.is_none())
         {
             return Err(InvalidState("active stage missing"));
+        }
+        if !self.course_play.validate_state() {
+            return Err(InvalidState("invalid course features state"));
         }
         if self.hud.timer_frames >= 60 {
             return Err(InvalidState("invalid HUD timer frame"));
@@ -121,6 +128,7 @@ impl GameSession {
             campaign: None,
             environment: Environment::default(),
             environment_start: 0,
+            course_play: CoursePlay::default(),
             zone_min: Vec3 {
                 x: -1000.,
                 y: -500.,
@@ -189,6 +197,7 @@ impl GameSession {
         self.multiplayer = None;
         self.yoshi = None;
         self.boss = None;
+        self.course_play = CoursePlay::default();
         self.phase = phase;
     }
     pub fn set_collision_grid(&mut self, grid: CollisionGrid) {
@@ -201,11 +210,110 @@ impl GameSession {
         self.campaign.as_ref()?.course(course)
     }
     pub fn select_slot(&mut self, slot: usize) -> Result<(), &'static str> {
-        self.save.select(SlotKind::Regular, slot)?;
+        self.save.select_file(slot)?;
         self.slot = slot;
         self.phase = SessionPhase::WorldMap;
         Ok(())
     }
+    pub fn save_profile(&self, slot: usize) -> Option<(&game_files::save::Slot, bool)> {
+        (slot < 3).then(|| {
+            (
+                self.save.slot(SlotKind::Regular, slot),
+                !self.save.slot(SlotKind::Quick, slot).is_empty(),
+            )
+        })
+    }
+
+    pub fn copy_save_file(
+        &mut self,
+        source: usize,
+        destination: usize,
+    ) -> Result<(), &'static str> {
+        if self.phase != SessionPhase::SaveSelect {
+            return Err("copy is only available in save select");
+        }
+        self.save.copy_file(source, destination)
+    }
+
+    pub fn erase_save_file(&mut self, slot: usize) -> Result<(), &'static str> {
+        if self.phase != SessionPhase::SaveSelect {
+            return Err("erase is only available in save select");
+        }
+        self.save.erase_file(slot)
+    }
+
+    pub fn star_road_mask(&self) -> u8 {
+        let Some(campaign) = &self.campaign else {
+            return 0;
+        };
+        (0..8).fold(0, |mask, world| {
+            mask | (u8::from(campaign.star_road_unlocked(self.save_slot(), world)) << world)
+        })
+    }
+
+    /// A house is an authored map node with its own progress record.
+    pub fn claim_gift(&mut self, course: CourseId, item: StockItem) -> Result<(), &'static str> {
+        if self.phase != SessionPhase::WorldMap || !self.can_enter(course)? {
+            return Err("gift house requires an accessible world map node");
+        }
+        use game_files::save::CourseFlags;
+        let mut progress = self
+            .save
+            .progress(SlotKind::Regular, self.slot, self.graph.clone())?;
+        if progress.slot.courses[usize::from(course.world)][usize::from(course.course)].0
+            & CourseFlags::NORMAL_EXIT
+            != 0
+        {
+            return Err("gift house reward already claimed");
+        }
+        if progress.slot.stock[item.index()] == u8::MAX {
+            return Err("stock item is full");
+        }
+        let mut visit = ToadHouseVisit::default();
+        visit.open()?;
+        visit.claim(&mut progress, item.index())?;
+        progress.complete(ProgressEvent {
+            course,
+            player: 0,
+            normal_exit: true,
+            secret_exit: false,
+            star_coins: 0,
+            award_lives: 0,
+            award_score: 0,
+        })?;
+        if let Some(campaign) = &self.campaign {
+            campaign.update_completion(&mut progress.slot);
+        }
+        self.save
+            .commit_progress(SlotKind::Regular, self.slot, progress)?;
+        self.save.quick_save(self.slot)
+    }
+
+    pub fn use_stock(&mut self, player: usize, item: StockItem) -> Result<StockUse, &'static str> {
+        if self.phase != SessionPhase::WorldMap {
+            return Err("stock can only be used on the world map");
+        }
+        let slot = self.save.slot_mut(SlotKind::Regular, self.slot)?;
+        let mode = slot
+            .player_modes
+            .get_mut(player)
+            .ok_or("invalid stock recipient")?;
+        let quantity = &mut slot.stock[item.index()];
+        if *quantity == 0 {
+            return Err("stock item is empty");
+        }
+        let used = match item.equipment() {
+            Some(power) if *mode == power as u8 => return Err("player already has this equipment"),
+            Some(power) => {
+                *mode = power as u8;
+                StockUse::Equipped
+            }
+            None => StockUse::StarReady,
+        };
+        *quantity -= 1;
+        Ok(used)
+    }
+
     pub fn enter_stage(
         &mut self,
         course: CourseId,
@@ -219,20 +327,46 @@ impl GameSession {
         if self.campaign.is_some() && !self.can_enter(course)? {
             return Err("campaign course is locked");
         }
-        self.players = vec![Player::default(); usize::from(players)];
+        let modes = self.save_slot().player_modes;
+        self.players = (0..usize::from(players))
+            .map(|index| {
+                use game_files::save::Powerup;
+                let power = match Powerup::try_from(modes[index]) {
+                    Ok(Powerup::Super) => PowerUp::Super,
+                    Ok(Powerup::Fire) => PowerUp::Fire,
+                    Ok(Powerup::Mini) => PowerUp::Mini,
+                    Ok(Powerup::Propeller) => PowerUp::Propeller,
+                    Ok(Powerup::Penguin) => PowerUp::Penguin,
+                    Ok(Powerup::Ice) => PowerUp::Ice,
+                    _ => PowerUp::Small,
+                };
+                Player {
+                    power,
+                    ..Player::default()
+                }
+            })
+            .collect();
         self.multiplayer = if players > 1 {
-            Some(Multiplayer::new(
-                mode,
-                players,
-                self.zone_min,
-                self.zone_max,
-            )?)
+            let (min, max) = stage.area().map_or((self.zone_min, self.zone_max), |area| {
+                let x = f32::from(area.x);
+                let y = f32::from(area.y);
+                (
+                    Vec3 { x, y, z: 0.0 },
+                    Vec3 {
+                        x: x + f32::from(area.width),
+                        y: y + f32::from(area.height),
+                        z: 0.0,
+                    },
+                )
+            });
+            Some(Multiplayer::new(mode, players, min, max)?)
         } else {
             None
         };
         self.course = Some(course);
         self.stage = Some(stage);
         self.phase = SessionPhase::Stage;
+        self.course_play = CoursePlay::default();
         self.set_environment(Environment::default());
         Ok(())
     }
@@ -241,6 +375,217 @@ impl GameSession {
     }
     pub fn attach_boss(&mut self, boss: Boss) {
         self.boss = Some(boss)
+    }
+    /// Install stage-local mechanics before the first gameplay tick.
+    pub fn configure_course_features(
+        &mut self,
+        features: CourseFeatures,
+    ) -> Result<(), &'static str> {
+        if self.phase != SessionPhase::Stage
+            || self
+                .multiplayer
+                .as_ref()
+                .is_some_and(Multiplayer::is_competitive)
+        {
+            return Err("course features require active story play");
+        }
+        features.validate()?;
+        self.course_play = CoursePlay::new(features);
+        Ok(())
+    }
+
+    pub fn checkpoint_active(&self) -> bool {
+        self.course_play.checkpoint
+    }
+
+    pub fn assist_status(&self) -> Option<AssistStatus> {
+        if self.phase != SessionPhase::Stage {
+            return None;
+        }
+        if self.course_play.assist.is_some() {
+            Some(AssistStatus::Active)
+        } else if self.players.len() == 1
+            && !self.course_play.spec.assist.is_empty()
+            && self
+                .course
+                .is_some_and(|course| self.super_guide_available(course))
+        {
+            Some(AssistStatus::Ready)
+        } else {
+            None
+        }
+    }
+
+    pub fn start_assist(&mut self) -> Result<(), &'static str> {
+        if self.assist_status() != Some(AssistStatus::Ready) {
+            return Err("course assist is unavailable");
+        }
+        self.course_play.assist = Some((0, self.course_play.spec.assist[0].frames));
+        self.audio.emit(AudioCue::AreaChange);
+        Ok(())
+    }
+
+    pub fn stop_assist(&mut self) -> bool {
+        self.course_play.assist.take().is_some()
+    }
+
+    pub fn bubble_player(&mut self, id: u8) -> bool {
+        if self.phase != SessionPhase::Stage {
+            return false;
+        }
+        let Some(team) = &mut self.multiplayer else {
+            return false;
+        };
+        let index = usize::from(id);
+        if index >= self.players.len() || !team.bubble(id) {
+            return false;
+        }
+        if !team.is_competitive() {
+            self.course_play.bubble_wait[index] = 12;
+            let player = &mut self.players[index];
+            player.position.y += 22.0;
+            player.velocity = Vec3::ZERO;
+            if let Some(glider) = &mut self.course_play.glider {
+                glider.release(id);
+            }
+        }
+        true
+    }
+
+    fn apply_bubble_inputs(&mut self, inputs: &[Input]) {
+        for index in 0..self.players.len() {
+            let delay = &mut self.course_play.bubble_wait[index];
+            *delay = delay.saturating_sub(1);
+            let bit = 1 << index;
+            if !inputs.get(index).is_some_and(|input| input.bubble) {
+                self.course_play.bubble_held &= !bit;
+                continue;
+            }
+            let pressed = self.course_play.bubble_held & bit == 0;
+            self.course_play.bubble_held |= bit;
+            if pressed {
+                self.bubble_player(index as u8);
+            }
+        }
+    }
+
+    fn handle_story_deaths(&mut self, hazard_hits: &[(usize, Hazard)]) -> Result<(), &'static str> {
+        let slot = self.save.slot_mut(SlotKind::Regular, self.slot)?;
+        for &(index, _) in hazard_hits {
+            slot.lives[index] = slot.lives[index].saturating_sub(1);
+            if let Some(glider) = &mut self.course_play.glider {
+                glider.release(index as u8);
+            }
+            if let Some(multi) = &mut self.multiplayer {
+                for other in &mut multi.players {
+                    if other.carried_by == Some(index as u8) {
+                        other.carried_by = None;
+                    }
+                }
+                let player = &mut multi.players[index];
+                player.alive = slot.lives[index] != 0;
+                player.bubble = player.alive;
+                if let Some(helper) = multi.players.iter().position(Multiplayer::walking) {
+                    let mut anchor = self.players[helper].position;
+                    anchor.x += 20.0 * f32::from(self.players[helper].facing);
+                    anchor.y += 10.0;
+                    self.players[index].position = anchor;
+                    self.players[index].velocity = Vec3::ZERO;
+                    self.course_play.bubble_wait[index] = 12;
+                }
+            }
+        }
+        if hazard_hits.iter().any(|&(index, _)| index == 0) {
+            self.hud.lives = slot.lives[0];
+        }
+        let wiped = self
+            .multiplayer
+            .as_ref()
+            .map_or(!hazard_hits.is_empty(), |multi| {
+                multi
+                    .players
+                    .iter()
+                    .all(|player| !Multiplayer::walking(player))
+            });
+        if wiped {
+            let lives = slot.lives;
+            if let Some(checkpoint) = self.course_play.spec.checkpoint.filter(|_| {
+                !hazard_hits.is_empty()
+                    && self.course_play.checkpoint
+                    && lives[..self.players.len()].iter().any(|&count| count > 0)
+            }) {
+                for (index, player) in self.players.iter_mut().enumerate() {
+                    player.position = checkpoint.respawn;
+                    player.velocity = Vec3::ZERO;
+                    player.motion = Motion::Airborne;
+                    player.jump_hold = 0;
+                    player.invincibility = 60;
+                    if let Some(multi) = &mut self.multiplayer {
+                        multi.players[index].alive = lives[index] != 0;
+                        multi.players[index].bubble = false;
+                        multi.players[index].carried_by = None;
+                    }
+                }
+                self.course_play.assist = None;
+                self.audio.emit(AudioCue::Checkpoint);
+            } else {
+                self.game_over();
+            }
+        }
+        Ok(())
+    }
+
+    fn rescue_bubbles(&mut self, held: &[Input]) {
+        if let Some(multi) = &mut self.multiplayer {
+            for index in 0..self.players.len() {
+                if !multi.players[index].bubble || self.course_play.bubble_wait[index] != 0 {
+                    continue;
+                }
+                let pos = self.players[index].position;
+                if let Some(helper) =
+                    multi
+                        .players
+                        .iter()
+                        .enumerate()
+                        .position(|(other, player)| {
+                            other != index
+                                && Multiplayer::walking(player)
+                                && within(pos, self.players[other].position, 13.0, 18.0)
+                        })
+                {
+                    if multi.pop_bubble(index as u8, helper as u8) {
+                        let position = self.players[helper].position;
+                        let player = &mut self.players[index];
+                        player.position = position;
+                        player.motion = Motion::Airborne;
+                        player.velocity = Vec3::ZERO;
+                        player.invincibility = player.invincibility.max(35);
+                        // The button must be released before this player can bubble again.
+                        if held.get(index).is_some_and(|input| input.bubble) {
+                            self.course_play.bubble_held |= 1 << index;
+                        }
+                        self.audio.emit(AudioCue::PowerUp);
+                    }
+                }
+            }
+        }
+    }
+
+    fn check_checkpoint(&mut self) {
+        if let Some(checkpoint) = self.course_play.spec.checkpoint {
+            if !self.course_play.checkpoint
+                && self.players.iter().enumerate().any(|(index, player)| {
+                    self.multiplayer.as_ref().is_none_or(|multi| {
+                        multi.players.get(index).is_some_and(Multiplayer::walking)
+                    }) && checkpoint
+                        .trigger
+                        .intersects(Aabb::around(player.position, Vec3::ZERO))
+                })
+            {
+                self.course_play.checkpoint = true;
+                self.audio.emit(AudioCue::Checkpoint);
+            }
+        }
     }
     pub fn tick(&mut self, inputs: &[Input]) -> Result<SessionTick, &'static str> {
         if self.phase != SessionPhase::Stage {
@@ -260,6 +605,12 @@ impl GameSession {
             .multiplayer
             .as_ref()
             .is_some_and(|m| m.mode == MultiplayerMode::FreeForAll);
+        let assisted = self.course_play.assist.is_some();
+        let guided = self.course_play.assist_frame().map(|input| [input]);
+        let inputs = guided.as_ref().map_or(inputs, |input| input.as_slice());
+        if !competitive {
+            self.apply_bubble_inputs(inputs);
+        }
         let before: [Vec3; 4] =
             std::array::from_fn(|i| self.players.get(i).map_or(Vec3::ZERO, |p| p.position));
         let mut hazard_hits = Vec::new();
@@ -272,15 +623,35 @@ impl GameSession {
             {
                 continue;
             }
+            let input = inputs.get(i).copied().unwrap_or_default();
+            let bit = 1 << i;
+            let interact = input.interact && self.course_play.interact_held & bit == 0;
+            if input.interact {
+                self.course_play.interact_held |= bit;
+            } else {
+                self.course_play.interact_held &= !bit;
+            }
+            if let Some(glider) = &mut self.course_play.glider {
+                glider.pre_move(p, i as u8, input, interact);
+            }
             let previous_coins = p.coins;
             p.tick_in_environment(
-                inputs.get(i).copied().unwrap_or_default(),
+                input,
                 &self.grid,
                 &mut self.hud,
                 &mut self.audio,
                 self.environment,
                 elapsed,
             );
+            if let Some(glider) = &mut self.course_play.glider {
+                glider.after_move(
+                    i as u8,
+                    p,
+                    interact,
+                    &mut self.course_play.forage,
+                    &mut self.audio,
+                );
+            }
             if competitive {
                 if let Some(mp) = &mut multiplayer_player {
                     let coins = p.coins.saturating_sub(previous_coins);
@@ -297,18 +668,31 @@ impl GameSession {
             }
             if let Some(hazard) = self.environment.hazard_at(p.feet(), elapsed) {
                 hazard_hits.push((i, hazard));
-                if let Some(mp) = multiplayer_player {
-                    mp.alive = false;
+                if competitive {
+                    if let Some(mp) = multiplayer_player {
+                        mp.alive = false;
+                    }
                 }
             }
         }
-        if !hazard_hits.is_empty()
-            && self
-                .multiplayer
-                .as_ref()
-                .is_none_or(|m| m.players.iter().all(|p| !p.alive))
-        {
-            self.game_over();
+        if competitive {
+            if !hazard_hits.is_empty()
+                && self
+                    .multiplayer
+                    .as_ref()
+                    .is_some_and(|m| m.players.iter().all(|p| !p.alive))
+            {
+                self.game_over();
+            }
+        } else {
+            self.handle_story_deaths(&hazard_hits)?;
+            if self.phase == SessionPhase::Stage {
+                self.rescue_bubbles(inputs);
+                self.check_checkpoint();
+            }
+        }
+        if let Some(glider) = &mut self.course_play.glider {
+            glider.tick_seed(&self.grid);
         }
         if free_for_all {
             self.competitive_bounces(before);
@@ -370,13 +754,14 @@ impl GameSession {
             layer,
         };
         for (i, player) in self.players.iter().enumerate() {
-            if self
-                .multiplayer
-                .as_ref()
-                .and_then(|mp| mp.players.get(i))
-                .is_none_or(|p| p.alive)
-            {
-                sprites.push(marker(i as u64, player.position, Marker::Player, 2));
+            let state = self.multiplayer.as_ref().and_then(|mp| mp.players.get(i));
+            if state.is_none_or(|p| p.alive) {
+                let kind = if state.is_some_and(|p| p.bubble) {
+                    Marker::Bubble
+                } else {
+                    Marker::Player
+                };
+                sprites.push(marker(i as u64, player.position, kind, 2));
             }
         }
         if let Some(yoshi) = &self.yoshi {
@@ -387,6 +772,15 @@ impl GameSession {
             if let Some(projectile) = boss.projectile {
                 sprites.push(marker(6, projectile, Marker::Particle, 3));
             }
+        }
+        if self.assist_status() == Some(AssistStatus::Ready) && !assisted {
+            let mut position = self.players[0].position;
+            position.x += 30.0;
+            position.y += 28.0;
+            sprites.push(marker(7, position, Marker::Assist, 3));
+        }
+        for (i, (position, kind)) in self.course_play.markers().enumerate() {
+            sprites.push(marker(16 + i as u64, position, kind, 1));
         }
         let frame = RenderFrame {
             tick: self.tick,
@@ -485,6 +879,16 @@ impl GameSession {
         self.phase = SessionPhase::CourseClear;
         self.audio.emit(AudioCue::Goal);
         Ok(result)
+    }
+
+    pub fn open_bridge(&mut self, row: usize, first: usize, last: usize) {
+        let (columns, rows) = self.grid.dimensions();
+        if row < rows && first <= last && last < columns {
+            for x in first..=last {
+                self.grid
+                    .set(x, row, crate::tile_collision::TileCell::default());
+            }
+        }
     }
 
     pub fn coin_at(&self, x: i32, y: i32) -> bool {

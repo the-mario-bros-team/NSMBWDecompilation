@@ -45,6 +45,10 @@ pub struct Multiplayer {
     pub camera: CameraFrame,
 }
 impl Multiplayer {
+    pub(crate) fn walking(player: &MultiPlayer) -> bool {
+        player.alive && !player.bubble && player.carried_by.is_none()
+    }
+
     pub fn is_competitive(&self) -> bool {
         self.mode != MultiplayerMode::StoryCoop
     }
@@ -118,7 +122,7 @@ impl Multiplayer {
     }
     pub fn bubble(&mut self, id: u8) -> bool {
         if let Some(p) = self.players.get_mut(usize::from(id)) {
-            if p.alive && p.carried_by.is_none() {
+            if p.alive && !p.bubble && p.carried_by.is_none() {
                 p.bubble = true;
                 return true;
             }
@@ -126,11 +130,15 @@ impl Multiplayer {
         false
     }
     pub fn pop_bubble(&mut self, id: u8, near: u8) -> bool {
-        let rescuer_alive = self.players.get(usize::from(near)).is_some_and(|p| p.alive);
+        let can_rescue = id != near
+            && self
+                .players
+                .get(usize::from(near))
+                .is_some_and(Self::walking);
         let Some(p) = self.players.get_mut(usize::from(id)) else {
             return false;
         };
-        if p.bubble && rescuer_alive {
+        if p.alive && p.bubble && can_rescue {
             p.bubble = false;
             return true;
         }

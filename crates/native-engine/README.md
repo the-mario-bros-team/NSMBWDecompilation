@@ -41,4 +41,20 @@ The engine accepts caller-supplied PCM16 WAV or BRSTM streams through `BrstmStre
 
 Pass a `native_ui::localized::LocalizedBmg` catalog and a course message key to show a localized map banner. The catalog uses English as a fallback and decodes only the escape actions bound by its caller. UI commands carry the original Unicode text, with width-aware wrapping and clipping.
 
+## Encounters, inventory, and saves
+
+`--boss-demo --ticks 320` runs an original bridge arena. The default driver launches projectiles during open attack windows and walks to the switch and exit after victory. Native course authors can register an `ArenaSpec` for a story course, with boss bounds, a key or switch region, and optional bridge cells to remove. Encounter health and phase appear in the HUD. Both the encounter and in-flight projectiles are retained in engine checkpoints.
+
+Pass `--save-slot 1|2|3` to select a file at boot and `--multiplayer 1..4` to set the party size. The native file picker shows regular and quick-save presence. Copy and erase return committed save bytes through `EngineFrame`; the caller controls persistence. `--out-save` writes a new file.
+
+Authors can register a gift house on a dedicated map node. Collecting its gift records the visit in that file, and the world-map HUD shows the updated stock. `Command::UseStock` equips a party member for the next stage. A Star primes a timed effect for the next stage in the current engine session. The Star Road banner announces newly opened courses using the existing per-world 24-coin gates.
+
 Run the standalone tests with `cargo test --manifest-path crates/native-engine/Cargo.toml`.
+
+## Authored course play
+
+Story co-op players can set `Input::bubble` to float in a rescue bubble. Contact from an active teammate releases them. A hazard costs a life. Players with a life left enter a bubble when the party can still rescue them. An all-bubbled party ends the attempt.
+
+Use `register_course_features` or `CourseArchive::register_with_features` to supply an authored midpoint checkpoint, an optional glider, and timed assist inputs. Midpoint checkpoints preserve the current attempt's progress and respawn eligible players after a hazard wipeout. Engine snapshots preserve the active checkpoint, bubble timers, glider pickups, thrown seed, and assist cursor.
+
+Set `Input::interact` to mount the glider and collect nearby fruit or seeds. Hold jump in midair for a short burst of lift. A second interaction throws a carried seed, and every three fruits grant a power reward. An authored solo assist is available after eight course losses. `Command::StartAssist` starts the route and `Command::StopAssist` returns control. The compact replay inputs `b` and `i` map to bubble and interact.

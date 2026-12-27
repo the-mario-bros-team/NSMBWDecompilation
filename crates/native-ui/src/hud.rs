@@ -12,7 +12,17 @@ pub enum StockItem {
 }
 
 impl StockItem {
-    fn label(self) -> &'static str {
+    pub const ALL: [Self; 7] = [
+        Self::Mushroom,
+        Self::FireFlower,
+        Self::MiniMushroom,
+        Self::PropellerSuit,
+        Self::PenguinSuit,
+        Self::IceFlower,
+        Self::Star,
+    ];
+
+    pub fn label(self) -> &'static str {
         match self {
             Self::Mushroom => "MUSHROOM",
             Self::FireFlower => "FIRE",
@@ -207,6 +217,125 @@ impl HudRenderer {
                 },
                 [171, 225, 255, 255],
             );
+        }
+        frame
+    }
+
+    pub fn arena_status(health: u8, maximum: u8, phase: &str) -> UiFrame {
+        let mut frame = UiFrame::default();
+        add_text(
+            &mut frame,
+            "arena-phase",
+            phase.into(),
+            Point { x: 235.0, y: 62.0 },
+            [255; 4],
+        );
+        if maximum != 0 {
+            let left = 184.0;
+            let top = 92.0;
+            for (index, width, color) in [
+                (0, 272.0, [45, 36, 55, 255]),
+                (
+                    1,
+                    272.0 * f32::from(health.min(maximum)) / f32::from(maximum),
+                    [235, 116, 109, 255],
+                ),
+            ] {
+                let right = left + width;
+                frame.quads.push(crate::UiQuad {
+                    pane: format!("arena-health-{index}"),
+                    points: [
+                        Point { x: left, y: top },
+                        Point { x: right, y: top },
+                        Point {
+                            x: left,
+                            y: top + 9.0,
+                        },
+                        Point {
+                            x: right,
+                            y: top + 9.0,
+                        },
+                    ],
+                    colors: [color; 4],
+                    material: None,
+                    alpha: 255,
+                    clip: None,
+                });
+            }
+        }
+        frame
+    }
+
+    pub fn map_inventory(stock: [u8; 7], last_gift: Option<usize>) -> UiFrame {
+        let mut frame = UiFrame::default();
+        for (index, (item, count)) in StockItem::ALL.into_iter().zip(stock).enumerate() {
+            add_text(
+                &mut frame,
+                &format!("map-stock-{index}"),
+                format!("{} {count}", item.label()),
+                Point {
+                    x: 12.0 + (index % 3) as f32 * 205.0,
+                    y: 168.0 + (index / 3) as f32 * 23.0,
+                },
+                [239, 233, 220, 255],
+            );
+        }
+        if let Some(item) = last_gift.and_then(|index| StockItem::ALL.get(index)) {
+            add_text(
+                &mut frame,
+                "gift-reward",
+                format!("GIFT {}", item.label()),
+                Point { x: 240.0, y: 245.0 },
+                [246, 217, 128, 255],
+            );
+        }
+        frame
+    }
+
+    pub fn save_picker(selected: u8, slots: [(bool, bool); 3]) -> UiFrame {
+        let mut frame = UiFrame::default();
+        for (index, (occupied, quick)) in slots.into_iter().enumerate() {
+            let label = match (occupied, quick) {
+                (true, true) => "SAVED + QUICK",
+                (true, false) => "SAVED",
+                (false, true) => "QUICK SAVE",
+                (false, false) => "EMPTY",
+            };
+            add_text(
+                &mut frame,
+                &format!("save-slot-{index}"),
+                format!("{} {label}", index + 1),
+                Point {
+                    x: 225.0,
+                    y: 117.0 + index as f32 * 34.0,
+                },
+                if usize::from(selected) == index {
+                    [255, 217, 110, 255]
+                } else {
+                    [240; 4]
+                },
+            );
+        }
+        frame
+    }
+
+    pub fn star_road_unlocked(mask: u8) -> UiFrame {
+        let mut frame = UiFrame::default();
+        let names: Vec<_> = (0..8)
+            .filter(|index| mask & (1 << index) != 0)
+            .map(|index| format!("9-{}", index + 1))
+            .collect();
+        if !names.is_empty() {
+            add_text(
+                &mut frame,
+                "star-road-unlocked",
+                format!("UNLOCKED {}", names.join(" ")),
+                Point { x: 16.0, y: 103.0 },
+                [255, 219, 120, 255],
+            );
+            let label = frame.texts.last_mut().unwrap();
+            label.bounds.width = 608.0;
+            label.alignment = 0;
         }
         frame
     }

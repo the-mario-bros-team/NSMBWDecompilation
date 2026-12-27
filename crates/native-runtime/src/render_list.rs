@@ -38,6 +38,11 @@ pub enum Marker {
     Companion,
     Boss,
     Particle,
+    Bubble,
+    Checkpoint,
+    CheckpointActive,
+    Glider,
+    Assist,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

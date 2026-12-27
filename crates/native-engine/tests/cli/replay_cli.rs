@@ -373,3 +373,56 @@ fn campaign_replays_bit_identically_across_fresh_invocations() {
         assert!(u64::from_str_radix(field(&a, key), 16).is_ok());
     }
 }
+
+#[test]
+fn authored_archive_180_tick_cli_exports_are_repeatable() {
+    let tmp = Scratch::new();
+    let (arc, tiles) = authored(&tmp);
+    let script = tmp.path("controls.txt");
+    fs::write(&script, ".*12 R r*120\n").unwrap();
+    let mut summaries = Vec::new();
+    let mut media = Vec::new();
+    for (png, wav) in [("a.png", "a.wav"), ("b.png", "b.wav")] {
+        let png = tmp.path(png);
+        let wav = tmp.path(wav);
+        let mut args = archive(&arc, &tiles, &[]);
+        let ticks = args.iter().position(|arg| arg == "--ticks").unwrap();
+        args[ticks + 1] = "180".into();
+        args.extend(
+            [
+                "--out-png",
+                path(&png),
+                "--out-wav",
+                path(&wav),
+                "--script",
+                path(&script),
+            ]
+            .into_iter()
+            .map(str::to_owned),
+        );
+        let output = run_owned(&args);
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        summaries.push(output.stdout);
+        media.push((fs::read(png).unwrap(), fs::read(wav).unwrap()));
+    }
+    assert_eq!(summaries[0], summaries[1]);
+    assert_eq!(media[0], media[1]);
+    assert!(media[0].0.starts_with(b"\x89PNG\r\n\x1a\n"));
+    assert_eq!(&media[0].1[8..12], b"WAVE");
+    assert!(media[0].1[44..].iter().any(|&byte| byte != 0));
+}
+
+#[test]
+fn compact_story_actions_match_script_file_controls() {
+    let tmp = Scratch::new();
+    let script = tmp.path("story-actions.txt");
+    fs::write(&script, "b i .\n").unwrap();
+    assert_eq!(
+        demo("20", &["--multiplayer", "2", "--inputs", "bi."]),
+        demo("20", &["--multiplayer", "2", "--script", path(&script)])
+    );
+}

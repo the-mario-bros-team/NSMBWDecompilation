@@ -29,6 +29,8 @@ pub struct Input {
     pub crouch: bool,
     pub ground_pound: bool,
     pub spin: bool,
+    pub bubble: bool,
+    pub interact: bool,
 }
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Motion {

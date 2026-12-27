@@ -42,6 +42,25 @@ impl crate::snapshot::State for SaveSession {
 }
 
 impl SaveSession {
+    /// Create a sealed save image with three empty regular and quick slots.
+    pub fn empty_image() -> Vec<u8> {
+        // The v14 save codec reads a header followed by six slot records.
+        const HEADER: usize = 0x6a0;
+        const SLOT: usize = 0x980;
+        let mut bytes = vec![0; game_files::save::SIZE];
+        bytes[..5].copy_from_slice(b"SMNE\x0e");
+        bytes[6] = u8::MAX;
+        seal(&mut bytes[4..HEADER]);
+        for slot in bytes[HEADER..].as_chunks_mut::<SLOT>().0 {
+            slot[0] = 14;
+            slot[2] = game_files::save::Completion::EMPTY;
+            slot[0x22..0x26].fill(5);
+            slot[0x2a..0x2e].copy_from_slice(&[0, 1, 2, 3]);
+            seal(slot);
+        }
+        bytes
+    }
+
     pub fn parse(bytes: &[u8]) -> Result<Self, game_files::Error> {
         let save = Save::parse(bytes)?;
         let selected = usize::try_from(save.header.selected_file)
@@ -64,6 +83,12 @@ impl SaveSession {
         }
         self.selected = index;
         self.selected_kind = kind;
+        Ok(())
+    }
+
+    pub(crate) fn select_file(&mut self, index: usize) -> Result<(), &'static str> {
+        self.select(SlotKind::Regular, index)?;
+        self.save.header.selected_file = index as i8;
         Ok(())
     }
 
@@ -122,12 +147,36 @@ impl SaveSession {
         self.commit_progress(kind, index, progress)
     }
 
+    pub fn copy_file(&mut self, source: usize, destination: usize) -> Result<(), &'static str> {
+        if source >= 3 || destination >= 3 || source == destination {
+            return Err("choose two different save slots");
+        }
+        if self.save.regular[source].is_empty() {
+            return Err("source save slot is empty");
+        }
+        self.save.regular[destination] = self.save.regular[source].clone();
+        self.save.quick[destination] = self.save.quick[source].clone();
+        Ok(())
+    }
+
+    pub fn erase_file(&mut self, index: usize) -> Result<(), &'static str> {
+        if index >= 3 {
+            return Err("save slot index must be 0..3");
+        }
+        let blank = Save::parse(&Self::empty_image()).map_err(|_| "invalid empty save template")?;
+        self.save.regular[index] = blank.regular[0].clone();
+        self.save.quick[index] = blank.quick[0].clone();
+        Ok(())
+    }
+
     pub fn quick_save(&mut self, regular_index: usize) -> Result<(), &'static str> {
         if regular_index >= 3 {
             return Err("save slot index must be 0..3");
         }
         self.save.quick[regular_index] = self.save.regular[regular_index].clone();
-        Ok(())
+        self.save
+            .set_quick_active(regular_index, true)
+            .map_err(|_| "invalid quick save slot")
     }
 
     pub fn to_bytes(&self) -> Vec<u8> {
@@ -137,6 +186,18 @@ impl SaveSession {
     pub fn write(&self, path: impl AsRef<Path>) -> Result<(), std::io::Error> {
         fs::write(path, self.to_bytes())
     }
+}
+
+fn seal(bytes: &mut [u8]) {
+    let end = bytes.len() - 4;
+    let mut crc = u32::MAX;
+    for &byte in &bytes[..end] {
+        crc ^= u32::from(byte);
+        for _ in 0..8 {
+            crc = (crc >> 1) ^ (0xedb8_8320 & 0u32.wrapping_sub(crc & 1));
+        }
+    }
+    bytes[end..].copy_from_slice(&(!crc).to_be_bytes());
 }
 
 #[cfg(test)]

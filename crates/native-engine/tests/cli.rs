@@ -419,3 +419,62 @@ fn can_export_png_and_wav_together_without_altering_replay() {
     assert_eq!(baseline, export);
     assert!(image.is_file() && audio.is_file());
 }
+
+#[test]
+fn round19_boss_demo_completes_its_original_bridge_encounter() {
+    let dir = Scratch::new();
+    let wav = dir.path("boss.wav");
+    let png = dir.path("boss.png");
+    let output = stdout(run(&[
+        "--boss-demo",
+        "--ticks",
+        "320",
+        "--out-wav",
+        path(&wav),
+        "--out-png",
+        path(&png),
+    ]));
+    assert_eq!(field(&output, "mode"), "boss-demo");
+    assert_eq!(field(&output, "screen"), "CourseClear");
+    assert!(fs::read(&wav).unwrap()[44..].iter().any(|byte| *byte != 0));
+    assert_eq!(&fs::read(&png).unwrap()[..8], b"\x89PNG\r\n\x1a\n");
+}
+
+#[test]
+fn round19_cli_configures_four_players_in_the_requested_slot() {
+    let dir = Scratch::new();
+    let save = dir.path("slot3.sav");
+    let output = demo(
+        "180",
+        &[
+            "--save-slot",
+            "3",
+            "--multiplayer",
+            "4",
+            "--out-save",
+            path(&save),
+        ],
+    );
+    assert_eq!(field(&output, "players"), "4");
+    assert_eq!(field(&output, "save_slot"), "3");
+    let slots = game_files::save::Save::parse(&fs::read(&save).unwrap()).unwrap();
+    assert_eq!(slots.header.selected_file, 2);
+    assert!(slots.regular[0].is_empty() && slots.regular[1].is_empty());
+    assert!(!slots.regular[2].is_empty());
+}
+
+#[test]
+fn round19_cli_rejects_an_invalid_slot_number() {
+    rejection(
+        &["--boss-demo", "--ticks", "3", "--save-slot", "4"],
+        "1 through 3",
+    );
+}
+
+#[test]
+fn round19_cli_rejects_more_than_four_players() {
+    rejection(
+        &["--headless-demo", "--ticks", "3", "--multiplayer", "5"],
+        "1 through 4",
+    );
+}

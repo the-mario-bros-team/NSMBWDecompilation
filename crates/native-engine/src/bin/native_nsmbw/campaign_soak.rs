@@ -41,7 +41,11 @@ pub(super) struct Soak {
 }
 
 impl Soak {
-    pub(super) fn boot(save: &[u8]) -> Result<NativeEngine, Box<dyn Error>> {
+    pub(super) fn boot(
+        save: &[u8],
+        slot: Option<u8>,
+        players: u8,
+    ) -> Result<NativeEngine, Box<dyn Error>> {
         let mut graph = CourseUnlockGraph::default();
         for pair in ROUTE.windows(2) {
             graph.add(UnlockEdge {
@@ -51,6 +55,7 @@ impl Soak {
             });
         }
         let mut engine = boot_from_save(save, graph, None)?;
+        engine.configure_start(slot, players)?;
         for (i, id) in ROUTE.into_iter().enumerate() {
             let mut spec = demo::training_course();
             let span = i as f32 * 32.0;
@@ -84,7 +89,11 @@ impl Soak {
     ) -> Result<EngineFrame, Box<dyn Error>> {
         if self.cleared == RELOAD_AFTER && self.reloads == 0 {
             let bytes = engine.save_bytes();
-            *engine = Self::boot(&bytes)?;
+            *engine = Self::boot(
+                &bytes,
+                Some(engine.screen().save_slot),
+                engine.screen().player_count,
+            )?;
             self.reloads = 1;
         }
         let before = engine.screen().screen;

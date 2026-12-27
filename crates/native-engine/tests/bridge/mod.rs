@@ -363,3 +363,86 @@ fn imported_geometry_and_pixel_digest_survive_snapshot_restore() {
     assert_eq!(a, b);
     assert_eq!(a.pixel_digest(), b.pixel_digest());
 }
+
+#[test]
+fn authored_archive_installs_an_entry_checkpoint_before_first_tick() {
+    use native_runtime::course_play::{CheckpointSpec, CourseFeatures};
+    let mut engine = engine();
+    authored_archive()
+        .register_with_features(
+            &mut engine,
+            course(0, 0),
+            rules(&tilesets()),
+            CourseFeatures {
+                checkpoint: Some(CheckpointSpec {
+                    trigger: region(55.0, 75.0),
+                    respawn: point(72.0, 54.0),
+                }),
+                ..CourseFeatures::default()
+            },
+        )
+        .unwrap();
+    map(&mut engine, 1);
+    let entry = menu(&mut engine, MenuAction::Confirm);
+    assert_eq!(entry.screen, Screen::Stage);
+    assert!(engine.session().checkpoint_active());
+    assert!(entry
+        .world
+        .unwrap()
+        .sprites
+        .iter()
+        .any(|sprite| sprite.resource == Marker::CheckpointActive as u32));
+}
+
+#[test]
+fn invalid_authored_features_do_not_register_the_archive() {
+    use native_runtime::course_play::{AssistStep, CourseFeatures};
+    let mut engine = engine();
+    let result = authored_archive().register_with_features(
+        &mut engine,
+        course(0, 0),
+        rules(&tilesets()),
+        CourseFeatures {
+            assist: vec![AssistStep {
+                frames: 0,
+                direction: 0,
+                jump: false,
+            }],
+            ..CourseFeatures::default()
+        },
+    );
+    assert!(matches!(
+        result,
+        Err(ImportError::Stage("invalid assist step"))
+    ));
+    assert_eq!(engine.selected_course(), None);
+}
+
+#[test]
+fn authored_entrance_bounds_also_clamp_multiplayer_camera() {
+    let mut engine = engine();
+    let archive = authored_archive();
+    let sets = tilesets();
+    let mut import = rules(&sets);
+    import.entrance = Some(2);
+    let zone = archive.files()[0]
+        .course
+        .areas
+        .iter()
+        .find(|zone| zone.id == 2)
+        .unwrap();
+    archive.register(&mut engine, course(0, 0), import).unwrap();
+    map(&mut engine, 2);
+    let output = menu(&mut engine, MenuAction::Confirm);
+    let camera = output.world.unwrap().camera;
+    let team = engine.session().multiplayer.as_ref().unwrap();
+    assert_eq!(
+        team.camera.max,
+        point(
+            f32::from(zone.x) + f32::from(zone.width),
+            f32::from(zone.y) + f32::from(zone.height)
+        )
+    );
+    assert!((f32::from(zone.x)..=f32::from(zone.x) + f32::from(zone.width)).contains(&camera.x));
+    assert!((f32::from(zone.y)..=f32::from(zone.y) + f32::from(zone.height)).contains(&camera.y));
+}

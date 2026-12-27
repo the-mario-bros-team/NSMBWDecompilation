@@ -1,0 +1,135 @@
+//! Fixed-tick state for original authored arena challenges.
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ArenaKind {
+    Sentinel,
+    Duelist,
+    BridgeKeeper,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ArenaStrike {
+    Stomp,
+    Projectile,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ArenaObjective {
+    Key,
+    BridgeSwitch,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ArenaPhase {
+    Intro,
+    Guarded,
+    Exposed,
+    Recovery,
+    Objective,
+    Cleared,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ArenaEncounter {
+    kind: ArenaKind,
+    phase: ArenaPhase,
+    health: u8,
+    max_health: u8,
+    world: u8,
+    remaining: u16,
+}
+
+impl ArenaEncounter {
+    pub fn for_world(world: u8, kind: ArenaKind) -> Option<Self> {
+        (world < 8).then(|| {
+            let max_health = (if kind == ArenaKind::BridgeKeeper {
+                4
+            } else {
+                3
+            }) + world / 3;
+            Self {
+                kind,
+                phase: ArenaPhase::Intro,
+                health: max_health,
+                max_health,
+                world,
+                remaining: 16,
+            }
+        })
+    }
+
+    pub fn phase(self) -> ArenaPhase {
+        self.phase
+    }
+
+    pub fn health(self) -> (u8, u8) {
+        (self.health, self.max_health)
+    }
+
+    pub fn objective(self) -> ArenaObjective {
+        if self.kind == ArenaKind::BridgeKeeper {
+            ArenaObjective::BridgeSwitch
+        } else {
+            ArenaObjective::Key
+        }
+    }
+
+    fn enraged(self) -> bool {
+        self.health * 2 <= self.max_health
+    }
+
+    fn guard_frames(self) -> u16 {
+        24 - u16::from(self.world) - if self.enraged() { 6 } else { 0 }
+    }
+
+    pub fn tick(&mut self) {
+        if self.remaining == 0 {
+            return;
+        }
+        self.remaining -= 1;
+        if self.remaining != 0 {
+            return;
+        }
+        match self.phase {
+            ArenaPhase::Intro | ArenaPhase::Recovery | ArenaPhase::Exposed => {
+                self.phase = ArenaPhase::Guarded;
+                self.remaining = self.guard_frames();
+            }
+            ArenaPhase::Guarded => {
+                self.phase = ArenaPhase::Exposed;
+                self.remaining = if self.enraged() { 22 } else { 32 };
+            }
+            ArenaPhase::Objective | ArenaPhase::Cleared => {}
+        }
+    }
+
+    /// A successful strike opens a recovery window. Further strikes in the
+    /// same or later recovery ticks have no effect.
+    pub fn strike(&mut self, strike: ArenaStrike) -> bool {
+        if self.phase != ArenaPhase::Exposed {
+            return false;
+        }
+        let damage = if self.kind == ArenaKind::Duelist && strike == ArenaStrike::Stomp {
+            2
+        } else {
+            1
+        };
+        self.health = self.health.saturating_sub(damage);
+        if self.health == 0 {
+            self.phase = ArenaPhase::Objective;
+            self.remaining = 0;
+        } else {
+            self.phase = ArenaPhase::Recovery;
+            self.remaining = 18 + u16::from(self.world) * 2;
+        }
+        true
+    }
+
+    pub fn activate(&mut self, objective: ArenaObjective) -> bool {
+        if self.phase != ArenaPhase::Objective || objective != self.objective() {
+            return false;
+        }
+        self.phase = ArenaPhase::Cleared;
+        true
+    }
+}

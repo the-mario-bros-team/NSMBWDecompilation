@@ -205,7 +205,8 @@ impl WorldProgress {
             flags.0 |= CourseFlags::SECRET_EXIT;
         }
         flags.set_star_coins(flags.star_coins() | event.star_coins);
-        self.slot.completion.0 |= Completion::COMPLETE;
+        self.slot.completion.0 =
+            (self.slot.completion.0 & !Completion::EMPTY) | Completion::COMPLETE;
         self.slot.score = self.slot.score.saturating_add(event.award_score);
         let lives = &mut self.slot.lives[usize::from(event.player)];
         *lives = lives.saturating_add(event.award_lives);

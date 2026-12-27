@@ -7,20 +7,23 @@ native-nsmbw --headless-demo --ticks N [--out-png PATH] [--out-wav PATH]
 native-nsmbw --course-archive PATH --goal X,Y,W,H --ticks N
             [--tileset SLOT PATH] [--course-file N] [--entrance N] [--save-in PATH]
 native-nsmbw --campaign-soak --ticks N
+native-nsmbw --boss-demo --ticks N
 native-nsmbw --benchmark-ticks N [--width W --height H]
 
 Headless modes also accept --script PATH, --inputs SCRIPT, --width W --height H,
---out-png PATH, --out-wav PATH and --out-save PATH.
+--out-png PATH, --out-wav PATH, --out-save PATH, --save-slot 1..3,
+and --multiplayer 1..4.
 
 Resolutions: 640x360 (default), 854x480, 1280x720.
 Script: one action per tick: . idle, l left, r right, j jump,
-L left+jump, R right+jump. Ticks after the script are idle.
+L left+jump, R right+jump, b bubble, i interact. Ticks after the script are idle.
 Script files also accept whitespace, # comments and repeats such as r*60.
 ";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Mode {
     Demo,
+    Boss,
     Archive,
     Campaign,
     Benchmark,
@@ -36,6 +39,8 @@ pub(super) struct Options {
     pub inputs: Option<InputScript>,
     pub script_path: Option<PathBuf>,
     pub archive: Option<ArchiveOptions>,
+    pub save_slot: Option<u8>,
+    pub players: u8,
 }
 
 pub(super) struct ArchiveOptions {
@@ -53,6 +58,7 @@ pub(super) fn parse(mut args: impl Iterator<Item = OsString>) -> Result<Option<O
     let (mut archive, mut goal, mut file, mut entrance, mut save_in) =
         (None, None, None, None, None);
     let (mut script_path, mut save_out) = (None, None);
+    let (mut save_slot, mut players) = (None, None);
     let mut tilesets = [None, None, None, None];
     while let Some(arg) = args.next() {
         let flag = arg.to_str().ok_or("option name must be valid UTF-8")?;
@@ -60,6 +66,21 @@ pub(super) fn parse(mut args: impl Iterator<Item = OsString>) -> Result<Option<O
         match flag {
             "--help" | "-h" => return Ok(None),
             "--headless-demo" => once(&mut mode, Mode::Demo, flag)?,
+            "--boss-demo" => once(&mut mode, Mode::Boss, flag)?,
+            "--save-slot" => {
+                let n = number(value()?, flag)?;
+                if n > 3 {
+                    return Err("save slot must be 1 through 3".into());
+                }
+                once(&mut save_slot, (n - 1) as u8, flag)?;
+            }
+            "--multiplayer" => {
+                let n = number(value()?, flag)?;
+                if n > 4 {
+                    return Err("multiplayer must be 1 through 4".into());
+                }
+                once(&mut players, n as u8, flag)?;
+            }
             "--campaign-soak" => once(&mut mode, Mode::Campaign, flag)?,
             "--course-archive" => {
                 once(&mut mode, Mode::Archive, flag)?;
@@ -107,8 +128,8 @@ pub(super) fn parse(mut args: impl Iterator<Item = OsString>) -> Result<Option<O
                     .into_string()
                     .map_err(|_| "input script must be ASCII")?
                     .into_bytes();
-                if !script.iter().all(|b| b".lrjLR".contains(b)) {
-                    return Err("inputs must use only . l r j L R".into());
+                if !script.iter().all(|b| b".lrjLRbi".contains(b)) {
+                    return Err("inputs must use only . l r j L R b i".into());
                 }
                 let script = std::str::from_utf8(&script)
                     .map_err(|_| "input script must be ASCII")?
@@ -146,7 +167,9 @@ pub(super) fn parse(mut args: impl Iterator<Item = OsString>) -> Result<Option<O
     };
     let ticks = match mode {
         Mode::Demo => demo_ticks.ok_or("--headless-demo requires --ticks")?,
-        Mode::Archive | Mode::Campaign => demo_ticks.ok_or("headless mode requires --ticks")?,
+        Mode::Boss | Mode::Archive | Mode::Campaign => {
+            demo_ticks.ok_or("headless mode requires --ticks")?
+        }
         Mode::Benchmark => {
             if demo_ticks.is_some()
                 || png.is_some()
@@ -154,6 +177,8 @@ pub(super) fn parse(mut args: impl Iterator<Item = OsString>) -> Result<Option<O
                 || inputs.is_some()
                 || script_path.is_some()
                 || save_out.is_some()
+                || save_slot.is_some()
+                || players.is_some()
             {
                 return Err("benchmark accepts only a tick count and optional resolution".into());
             }
@@ -183,6 +208,8 @@ pub(super) fn parse(mut args: impl Iterator<Item = OsString>) -> Result<Option<O
         save_out,
         script_path,
         archive,
+        save_slot,
+        players: players.unwrap_or(1),
     }))
 }
 
