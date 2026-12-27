@@ -897,10 +897,10 @@ pub unsafe fn read_time_base() -> u64 {
 /// high for the arithmetic; medium for identifying `0x800030d8` as the boot
 /// offset (it is only ever read here and in the OS clock helpers).
 pub unsafe fn get_time() -> u64 {
-    let was_enabled = disable_interrupts();
-    let ticks = read_time_base();
+    let was_enabled = crate::platform::guest_fn!(0x801B_1140usize, fn() -> u32)();
+    let ticks = crate::platform::call_u64(0x801B_5F80);
     let base = ((read_u32(OS_TIME_HIGH) as u64) << 32) | read_u32(OS_TIME_LOW) as u64;
-    restore_interrupts(was_enabled);
+    crate::platform::call1(0x801B_1180, was_enabled);
     ticks.wrapping_add(base)
 }
 
@@ -2063,7 +2063,7 @@ unsafe fn active_list_remove(thread: usize) {
 /// # Safety
 /// Executes a privileged `mtspr` on the target CPU.
 unsafe fn arm_decrementer(deadline: u64) {
-    let delta = deadline.wrapping_sub(get_time()) as i64;
+    let delta = deadline.wrapping_sub(crate::platform::call_u64(0x801B_5FB0)) as i64;
     let ticks = if delta <= 0 {
         0
     } else if delta < 0x8000_0000 {
@@ -2071,7 +2071,7 @@ unsafe fn arm_decrementer(deadline: u64) {
     } else {
         0x7fff_ffff
     };
-// unknown: `0x801a9b80` is the `mtspr 22` decrementer leaf; no symbol.
+    // unknown: `0x801a9b80` is the `mtspr 22` decrementer leaf; no symbol.
     call1(0x801a_9b80, ticks);
 }
 
@@ -2116,11 +2116,16 @@ unsafe fn arm_decrementer(deadline: u64) {
 pub unsafe fn insert_alarm(alarm: usize, deadline: u64, handler: usize) {
     let mut deadline = deadline;
     let period = read_u64(alarm + ALARM_PERIOD);
-    if period != 0 {
-        let now = get_time();
+    if (period as i64) > 0 {
+        let now = crate::platform::call_u64(0x801B_5FB0);
         let start = read_u64(alarm + ALARM_START);
-        if start < now {
-            let elapsed_periods = (now - start) / period;
+        deadline = start;
+        if (start as i64) < now as i64 {
+            let period = read_u64(alarm + ALARM_PERIOD);
+            let elapsed_periods = crate::platform::guest_fn!(0x802D_CEC4usize, fn(u64, u64) -> u64)(
+                now.wrapping_sub(start),
+                period,
+            );
             deadline = start.wrapping_add(period.wrapping_mul(elapsed_periods.wrapping_add(1)));
         }
     }
@@ -2142,7 +2147,7 @@ pub unsafe fn insert_alarm(alarm: usize, deadline: u64, handler: usize) {
             }
             return;
         }
-        if deadline < read_u64(cursor + ALARM_DEADLINE) {
+        if (deadline as i64) < read_u64(cursor + ALARM_DEADLINE) as i64 {
             let prev = OSAlarm::at(cursor).prev() as usize;
             OSAlarm::at(alarm).set_prev(prev as u32);
             OSAlarm::at(cursor).set_prev(alarm as u32);
@@ -2187,11 +2192,19 @@ pub unsafe fn insert_alarm(alarm: usize, deadline: u64, handler: usize) {
 /// # Confidence
 /// high for the arithmetic and the period clear; medium for the name.
 pub unsafe fn set_alarm(alarm: usize, duration: u64, handler: usize) {
-    let was_enabled = disable_interrupts();
+    let was_enabled = crate::platform::guest_fn!(0x801B_1140usize, fn() -> u32)();
     write_u64(alarm + ALARM_PERIOD, 0);
-    let deadline = get_time().wrapping_add(duration);
-    insert_alarm(alarm, deadline, handler);
-    restore_interrupts(was_enabled);
+    let now = crate::platform::call_u64(0x801B_5FB0);
+    let deadline = now.wrapping_add(duration);
+    crate::platform::call5(
+        0x801A_B2F0,
+        alarm as u32,
+        now as u32,
+        (deadline >> 32) as u32,
+        deadline as u32,
+        handler as u32,
+    );
+    crate::platform::call1(0x801B_1180, was_enabled);
 }
 
 /// Removes an alarm from the list and re-arms the next one.
@@ -4078,16 +4091,16 @@ pub unsafe fn init_thread_system() {
     OSContext::at(context as usize).set_unk_2f4(0);
     OSContext::at(context as usize).set_unk_2f8(0);
     write_u32(CURRENT_CONTEXT, context as u32);
-    clear_context(context);
-    install_context(context);
+    call1(0x801A_CF80, context as u32);
+    call1(0x801A_CD40, context as u32);
     OSContext::at(context as usize).set_unk_304(0x8043_fc40);
     OSContext::at(context as usize).set_unk_308(0x8042_fc3c);
     write_u32(OS_DATA_8042FC3C, 0xdead_babe);
     let handler = read_u32(sda(SWITCH_HANDLER_OFFSET)) as usize;
     call2(handler, read_u32(CURRENT_THREAD), context as u32);
     write_u32(CURRENT_THREAD, context as u32);
-// unknown: `0x801acf10` reads the current stack pointer; its exact SDK
-// name is not recovered. The returned value bounds the boot-stack clear.
+    // unknown: `0x801acf10` reads the current stack pointer; its exact SDK
+    // name is not recovered. The returned value bounds the boot-stack clear.
     let stack_pointer = call0_ret(0x801a_cf10) as usize;
     let mut p = OSThread::at(read_u32(CURRENT_THREAD) as usize).stack_start() as usize + 4;
     while p < stack_pointer {
@@ -4105,7 +4118,7 @@ pub unsafe fn init_thread_system() {
     write_u32(OS_DATA_8038EC34, 0);
     write_u32(OS_DATA_8038EC38, 0);
     write_u32(ACTIVE_THREAD_TAIL, context as u32);
-    clear_context(IDLE_CONTEXT);
+    call1(0x801A_CF80, IDLE_CONTEXT as u32);
     write_u32(sda(SCHEDULER_LOCK), 0);
 }
 
@@ -6895,7 +6908,7 @@ pub unsafe fn os_unmask_interrupts(bits: u32) -> u32 {
 pub unsafe fn os_dispatch_interrupt(arg: u32, ctx: usize) {
     let _ = arg;
     let pending = read_u32(WAVE38_IOS_PENDING);
-    if pending & 0xfffe_ffff != 0 && (pending & 0xfffe_ffff) & read_u32(WAVE38_MASK_HELPER) == 0 {
+    if pending & 0xfffe_ffff == 0 || (pending & 0xfffe_ffff) & read_u32(WAVE38_MASK_HELPER) == 0 {
         call1(0x801a_ce30, ctx as u32);
     }
     let mut mask: u32 = 0;
@@ -7002,15 +7015,18 @@ pub unsafe fn os_dispatch_interrupt(arg: u32, ctx: usize) {
                 if handler != 0 {
                     if 4 < index {
                         write_u16(sda(OS_INTERRUPT_LEADING_ZEROS_SDA), clz as u16);
-                        let ticks = read_time_base();
+                        let ticks = crate::platform::call_u64(0x801B_5F80);
                         write_u32(sda(OS_INTERRUPT_TICKS_HIGH_SDA), (ticks >> 32) as u32);
                         write_u32(sda(OS_INTERRUPT_TICKS_HIGH_SDA) + 4, ticks as u32);
-                        write_u32(sda(OS_INTERRUPT_CONTEXT_WORD_SDA), OSContext::at(ctx).unk_198());
+                        write_u32(
+                            sda(OS_INTERRUPT_CONTEXT_WORD_SDA),
+                            OSContext::at(ctx).unk_198(),
+                        );
                     }
-                    scheduler_lock();
+                    call0(0x801B_4B70);
                     call2(handler, index as u32, ctx as u32);
-                    scheduler_unlock();
-                    reschedule();
+                    call0(0x801B_4BB0);
+                    call0(0x801B_50D0);
                     call1(0x801a_ce30, ctx as u32);
                 }
                 break;
@@ -7165,21 +7181,25 @@ pub unsafe fn os_protect_range(a: u32, b: u32, size: u32, mode: u32) {
     let base = mapped as u32;
     if mapped < 0x4_0000_0000 {
         let end = base.wrapping_add(size).wrapping_add(0x3ff);
-        dc_flush_range((base & 0xffff_fc00) as usize, (end & 0xffff_fc00).wrapping_sub(base & 0xffff_fc00));
-        let was_enabled = disable_interrupts();
-        crate::platform::in_frame(0x801B_1510, || os_mask_interrupts(0x8000_0000 >> index));
+        call2(
+            0x801A_C470,
+            base & 0xffff_fc00,
+            (end & 0xffff_fc00).wrapping_sub(base & 0xffff_fc00),
+        );
+        let was_enabled = crate::platform::guest_fn!(0x801B_1140usize, fn() -> u32)();
+        call1(0x801B_1510, 0x8000_0000 >> index);
         // observed 0x801B26DC/0x801B26E8 `sth 0x4000(r4)` / `sth 0x4002(r4)`
         // with r4 = 0xCC000000 + 4*index.
         write_u16((index * 4 + 0xCC00_4000) as usize, (base >> 10) as u16);
         write_u16((index * 4 + 0xCC00_4002) as usize, (end >> 10) as u16);
-        let old = read_u8(WAVE38_IOS_MODE) as u32;
+        let old = read_u16(WAVE38_IOS_MODE) as u32;
         let shift = index << 1;
-        let field = ((old & !(3u32 << shift)) | ((mode & 3) << shift)) as u8;
-        write_u8(WAVE38_IOS_MODE, field);
+        let field = ((old & !(3u32 << shift)) | ((mode & 3) << shift)) as u16;
+        write_u16(WAVE38_IOS_MODE, field);
         if mode & 3 != 3 {
-            crate::platform::in_frame(0x801B_1590, || os_unmask_interrupts(0x8000_0000 >> index));
+            call1(0x801B_1590, 0x8000_0000 >> index);
         }
-        restore_interrupts(was_enabled);
+        crate::platform::call1(0x801B_1180, was_enabled);
     }
 }
 
@@ -16312,7 +16332,8 @@ pub unsafe fn os_shutdown_devices(reason: u32) {
         let mut failed = 0u32;
         let mut previous = 0u32;
         while entry != 0 && (failed == 0 || previous == OSDeviceCallback::at(entry).unk_4()) {
-            let callback = crate::platform::guest_fn!(read_u32(entry) as usize, fn(u32, u32) -> u32);
+            let callback =
+                crate::platform::guest_fn!(read_u32(entry) as usize, fn(u32, u32) -> u32);
             let result = callback(0, reason);
             previous = OSDeviceCallback::at(entry).unk_4();
             entry = OSDeviceCallback::at(entry).unk_8() as usize;
@@ -16323,8 +16344,7 @@ pub unsafe fn os_shutdown_devices(reason: u32) {
             break;
         }
     }
-    while call0_ret(0x801b_4300) == 0 {
-    }
+    while call0_ret(0x801b_4300) == 0 {}
     call0_ret(0x801b_1140);
     let mut entry = read_u32(sda(POWER_CALLBACK_HEAD)) as usize;
     let mut failed = 0u32;
@@ -16345,10 +16365,11 @@ pub unsafe fn os_shutdown_devices(reason: u32) {
     }
     while thread != 0 {
         let state = OSThread::at(thread).state();
-        thread = OSThread::at(thread).active_next() as usize;
+        let next = OSThread::at(thread).active_next() as usize;
         if state == STATE_READY || state == 4 {
             call1(0x801b_5490, thread as u32);
         }
+        thread = next;
     }
 }
 
@@ -23443,24 +23464,44 @@ pub unsafe fn get_type_callback(_arg0: u32, _arg1: u32) {
     let raw = pair as u32;
     let state = wave98_si_state(channel);
     write_u32(state, (read_u32(state) & !0x80) | raw);
-    let now = get_time();
+    let now = crate::platform::call_u64(0x801B_5FB0);
     let state_word = read_u32(state);
     let mask_word = read_u32(sda(SI_TYPE_CHANGE_MASK_SDA));
     write_u64(W98_SI_LAST + channel as usize * 8, now);
-    write_u32(sda(SI_TYPE_CHANGE_MASK_SDA), mask_word & !(0x8000_0000u32 >> channel));
-    if raw & 0xf == 0 && state_word & 0x1800_0000 == 0x0800_0000 && state_word & 0x8000_0000 != 0 && state_word & 0x0400_0000 == 0 {
+    write_u32(
+        sda(SI_TYPE_CHANGE_MASK_SDA),
+        mask_word & !(0x8000_0000u32 >> channel),
+    );
+    if raw & 0xf == 0
+        && state_word & 0x1800_0000 == 0x0800_0000
+        && state_word & 0x8000_0000 != 0
+        && state_word & 0x0400_0000 == 0
+    {
         let port = call1(0x801b_4440, channel) << 8;
         let command = W98_SI_CMD + channel as usize * 4;
         let finish = |value: u32| {
             write_u32(command, value);
             write_u32(state, 0x80);
-            wave98_call8(0x801b_b250, channel, command as u32, 3, state as u32, 3, 0x801b_b3c0, 0, 0,
-                );
+            wave98_call8(
+                0x801b_b250,
+                channel,
+                command as u32,
+                3,
+                state as u32,
+                3,
+                0x801b_b3c0,
+                0,
+                0,
+            );
         };
         if mask_word & (0x8000_0000u32 >> channel) == 0 || port & 0x0010_0000 == 0 {
             if state_word & 0x0010_0000 == 0 {
                 if state_word & 0x4000_0000 != 0 {
-                    call2(0x801b_44c0, channel, ((state_word & 0x00cf_ff00) | 0x0010_0000) >> 8, );
+                    call2(
+                        0x801b_44c0,
+                        channel,
+                        ((state_word & 0x00cf_ff00) | 0x0010_0000) >> 8,
+                    );
                     finish((state_word & 0x00cf_ff00) | 0x4e10_0000);
                     return;
                 }
@@ -23531,7 +23572,7 @@ pub unsafe fn si_get_type(_arg0: u32, _arg1: u32) -> u32 {
     let state_word = read_u32(state);
     let mut ret = state_word;
     let last = W98_SI_LAST + channel as usize * 8;
-    let now = get_time();
+    let now = crate::platform::call_u64(0x801B_5FB0);
     let low = SiLastStamp::at(last as usize).unk_4();
     let elapsed_low = (now as u32).wrapping_sub(low);
     let elapsed_high = (now >> 32) as u32 - (((now as u32) < low) as u32 + read_u32(last));
@@ -23551,16 +23592,25 @@ pub unsafe fn si_get_type(_arg0: u32, _arg1: u32) -> u32 {
             ret = 0x80;
         }
     } else if state_word != 8 {
-        write_u64(last, get_time());
+        write_u64(last, crate::platform::call_u64(0x801B_5FB0));
         call1(0x801b_1180, mask);
         return ret;
     } else {
         write_u32(state, 0x80);
         ret = 0x80;
     }
-    write_u64(last, get_time());
-    wave98_call8(0x801b_b250, channel, sda(SI_TYPE_BUFFER_SDA) as u32, 1, state as u32, 3, 0x801b_b3c0, 0,
-        wave98_si_timeout(), );
+    write_u64(last, crate::platform::call_u64(0x801B_5FB0));
+    wave98_call8(
+        0x801b_b250,
+        channel,
+        sda(SI_TYPE_BUFFER_SDA) as u32,
+        1,
+        state as u32,
+        3,
+        0x801b_b3c0,
+        0,
+        wave98_si_timeout(),
+    );
     call1(0x801b_1180, mask);
     ret
 }
@@ -29838,7 +29888,7 @@ pub unsafe fn wait_micro_time(threshold: u32) {
         let now = call_u64(0x801b_5fb0);
         let elapsed = now.wrapping_sub(start).wrapping_mul(8);
         let remainder = wave102_mod64(0x802d_cec4, (elapsed >> 32) as u32, elapsed as u32, 0x1e6);
-        if remainder as u32 >= threshold {
+        if remainder as i64 >= threshold as i32 as i64 {
             break;
         }
     }
@@ -35196,15 +35246,28 @@ pub unsafe fn vi_send_i2_c_data(first: u32, buffer: usize, count: u32) -> u32 {
         write_u32(sda(VI_ENCODER_POWER_LEVEL_SDA), 1);
         write_u32(sda(VI_I2C_INIT_FLAG_SDA), 1);
     }
-    let was_enabled = disable_interrupts();
-    write_u32(W102_GPIO_DIR, (read_u32(W102_GPIO_DIR) & 0xffff_7fff) | 0xc000);
-    if read_u32(sda(VI_ENCODER_POWER_LEVEL_SDA)) == 0 {
-        write_u32(W102_GPIO_OUT, (read_u32(W102_GPIO_OUT) & 0xffff_bfff) | 0x4000);
+    let was_enabled = crate::platform::guest_fn!(0x801B_1140usize, fn() -> u32)();
+    write_u32(
+        W102_GPIO_DIR,
+        (read_u32(W102_GPIO_DIR) & 0xffff_7fff) | 0xc000,
+    );
+    write_u32(
+        W102_GPIO_OUT,
+        (read_u32(W102_GPIO_OUT) & 0xffff_bfff) | 0x4000,
+    );
+    let level = if read_u32(sda(VI_ENCODER_POWER_LEVEL_SDA)) == 0 {
+        0
     } else {
-        write_u32(W102_GPIO_OUT, (read_u32(W102_GPIO_OUT) & 0xffff_bfff) | 0xc000);
-    }
+        0x8000
+    };
+    write_u32(
+        W102_GPIO_OUT,
+        (read_u32(W102_GPIO_OUT) & 0xffff_7fff) | level,
+    );
+    wait_micro_time(2);
+    wait_micro_time(2);
     if call1(0x801b_e510, first) == 0 {
-        restore_interrupts(was_enabled);
+        crate::platform::call1(0x801B_1180, was_enabled);
         return 0;
     } else {
         loop {
@@ -35213,22 +35276,28 @@ pub unsafe fn vi_send_i2_c_data(first: u32, buffer: usize, count: u32) -> u32 {
             if remaining == 0 {
                 write_u32(W102_GPIO_DIR, dir | 0xc000);
                 if read_u32(sda(VI_ENCODER_POWER_LEVEL_SDA)) == 0 {
-                    write_u32(W102_GPIO_OUT,
-                        (read_u32(W102_GPIO_OUT) & 0xffff_7fff) | 0x8000, );
+                    write_u32(
+                        W102_GPIO_OUT,
+                        (read_u32(W102_GPIO_OUT) & 0xffff_7fff) | 0x8000,
+                    );
                 } else {
                     write_u32(W102_GPIO_OUT, read_u32(W102_GPIO_OUT) & 0xffff_7fff);
                 }
                 wait_micro_time(2);
-                write_u32(W102_GPIO_OUT,
-                    (read_u32(W102_GPIO_OUT) & 0xffff_bfff) | 0x4000, );
+                write_u32(
+                    W102_GPIO_OUT,
+                    (read_u32(W102_GPIO_OUT) & 0xffff_bfff) | 0x4000,
+                );
                 wait_micro_time(2);
                 if read_u32(sda(VI_ENCODER_POWER_LEVEL_SDA)) == 0 {
                     write_u32(W102_GPIO_OUT, read_u32(W102_GPIO_OUT) & 0xffff_7fff);
                 } else {
-                    write_u32(W102_GPIO_OUT,
-                        (read_u32(W102_GPIO_OUT) & 0xffff_7fff) | 0x8000, );
+                    write_u32(
+                        W102_GPIO_OUT,
+                        (read_u32(W102_GPIO_OUT) & 0xffff_7fff) | 0x8000,
+                    );
                 }
-                restore_interrupts(was_enabled);
+                crate::platform::call1(0x801B_1180, was_enabled);
                 return 1;
             }
             let mut bits = read_u8(cursor) as u32;
@@ -35238,36 +35307,52 @@ pub unsafe fn vi_send_i2_c_data(first: u32, buffer: usize, count: u32) -> u32 {
                 let low = read_u32(sda(VI_ENCODER_POWER_LEVEL_SDA)) == 0;
                 if bits & 0x80 == 0 {
                     if low {
-                        write_u32(W102_GPIO_OUT,
-                            (read_u32(W102_GPIO_OUT) & 0xffff_7fff) | 0x8000, );
+                        write_u32(
+                            W102_GPIO_OUT,
+                            (read_u32(W102_GPIO_OUT) & 0xffff_7fff) | 0x8000,
+                        );
                     } else {
                         write_u32(W102_GPIO_OUT, read_u32(W102_GPIO_OUT) & 0xffff_7fff);
                     }
                 } else if low {
                     write_u32(W102_GPIO_OUT, read_u32(W102_GPIO_OUT) & 0xffff_7fff);
                 } else {
-                    write_u32(W102_GPIO_OUT,
-                        (read_u32(W102_GPIO_OUT) & 0xffff_7fff) | 0x8000, );
+                    write_u32(
+                        W102_GPIO_OUT,
+                        (read_u32(W102_GPIO_OUT) & 0xffff_7fff) | 0x8000,
+                    );
                 }
                 wait_micro_time(2);
-                write_u32(W102_GPIO_OUT,
-                    (read_u32(W102_GPIO_OUT) & 0xffff_bfff) | 0x4000, );
+                write_u32(
+                    W102_GPIO_OUT,
+                    (read_u32(W102_GPIO_OUT) & 0xffff_bfff) | 0x4000,
+                );
                 wait_micro_time(2);
                 index += 1;
                 bits = (bits & 0x7f) << 1;
                 write_u32(W102_GPIO_OUT, read_u32(W102_GPIO_OUT) & 0xffff_bfff);
             }
-            write_u32(W102_GPIO_DIR, (read_u32(W102_GPIO_DIR) & 0xffff_7fff) | 0x4000);
+            write_u32(
+                W102_GPIO_DIR,
+                (read_u32(W102_GPIO_DIR) & 0xffff_7fff) | 0x4000,
+            );
             wait_micro_time(2);
-            write_u32(W102_GPIO_OUT, (read_u32(W102_GPIO_OUT) & 0xffff_bfff) | 0x4000);
+            write_u32(
+                W102_GPIO_OUT,
+                (read_u32(W102_GPIO_OUT) & 0xffff_bfff) | 0x4000,
+            );
             wait_micro_time(2);
-            if read_u32(sda(VI_ENCODER_POWER_LEVEL_SDA)) == 1 && (read_u32(W102_GPIO_IN) >> 0x0f) & 1 != 0 {
-                restore_interrupts(was_enabled);
+            if read_u32(sda(VI_ENCODER_POWER_LEVEL_SDA)) == 1
+                && (read_u32(W102_GPIO_IN) >> 0x0f) & 1 != 0
+            {
+                crate::platform::call1(0x801B_1180, was_enabled);
                 return 0;
             }
             if read_u32(sda(VI_ENCODER_POWER_LEVEL_SDA)) == 0 {
-                write_u32(W102_GPIO_OUT,
-                    (read_u32(W102_GPIO_OUT) & 0xffff_7fff) | 0x8000, );
+                write_u32(
+                    W102_GPIO_OUT,
+                    (read_u32(W102_GPIO_OUT) & 0xffff_7fff) | 0x8000,
+                );
             } else {
                 write_u32(W102_GPIO_OUT, read_u32(W102_GPIO_OUT) & 0xffff_7fff);
             }
