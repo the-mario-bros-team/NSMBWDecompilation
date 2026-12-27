@@ -29076,18 +29076,18 @@ pub unsafe fn nw4r_ef_anim_curve_execute_rotate(desc: usize, out: usize, index: 
         return;
     }
 
-    if mode_first != 0 && mode_second == 0 {
+    if mode_second == 0 {
         // observed 0x8028BF34..0x8028C19C: only the first key owns a ramp record.
         let key = platform::read_u16(values_first) as u32;
         let mut seed = key_hash(salt, track_salt, cell_a, key);
-        let ramp = if mode_first & 2 == 0 {
-            desc + Nw4rEfAnimCurveHeader::OFFSET_KEY_COUNT + key as usize * ramp_stride + base_offset
+        let mut ramp;
+        if mode_first & 2 == 0 {
+            ramp = desc + Nw4rEfAnimCurveHeader::OFFSET_KEY_COUNT + key as usize * ramp_stride + base_offset;
         } else {
             let limit = platform::read_u16(wrap) as u32;
-            let r = wrap.wrapping_add(ramp_stride.wrapping_mul((seed >> 16).checked_rem(limit).unwrap_or(seed >> 16) as usize));
+            ramp = wrap.wrapping_add(ramp_stride.wrapping_mul((seed >> 16).checked_rem(limit).unwrap_or(seed >> 16) as usize));
             seed = seed.wrapping_mul(0x0003_43fd).wrapping_add(0x0026_9ec3);
-            r
-        };
+        }
         let mut pair = ramp + 4;
         let dither = RecNw4rEfAnimCurveExecuteRotatePair::at(pair).unk_0(stride) != 0;
         let mut state = seed;
