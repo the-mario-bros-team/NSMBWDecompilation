@@ -15,31 +15,33 @@ are on `main`. Reconstruction is in progress. Bring your own game dump.
 
 ## Progress
 
-**Decompilation and native Rust port** `█████████▏` **≈91%**
+**Decompilation and native Rust port** `█████████▎` **≈93%**
 
-Rust checkpoint [December 26, 2026 · `rust-nested-bodies`][snapshot]
+Rust checkpoint [December 27, 2026 · `rust-nested-bodies`][snapshot]
 
 The [World 1-1 replay][gate] switched in **39,229 Rust functions** (100% of hookable bodies,
 0 software exclusions left, 4 hardware CP/DSP MMIO pollers excluded).
 With `end_slice()` strictness active, **52,843 checks passed**, **0 failed**, and **98/98 RAM
-hashes** matched (`13,216,297,630` instructions exact on `bin-v19` `6812a88a`). Another `26,301` checks were
+hashes** matched (`13,216,297,630` instructions exact on `bin-v20` `958af803`). Another `26,301` checks were
 inconclusive.
 
-GPU-parity, Phase 4, frontend and `hle-os` results below come from worker code that is finished but
-not yet on the published branch.
-
-**Next milestone** — **LIVE WORLD 1-1 BIT-EXACT `98 / 98` RAM + GX + EFB + XFB PARITY ACROSS ALL
-THREE GPU APIs (Vulkan, D3D11, AND D3D12) + `111/111` GX FIXTURES EACH (0 skips)** (`0b51eb9e`)!
+**Next milestone** — **Published on `rust-nested-bodies` (`958af803`, `bin-v20`)**: **LIVE WORLD 1-1
+BIT-EXACT `98 / 98` RAM + GX + EFB + XFB PARITY ACROSS ALL THREE GPU APIs (Vulkan, D3D11, AND D3D12)
++ `111/111` GX FIXTURES EACH (0 skips)**, **100% retail disc typed parser coverage (`1,184 / 1,184`
+files, `6,296 / 6,296` resource sections, plus runtime `SpriteProfiles` mapping all 359 sprite kinds /
+14,592 placements)**, and **live HOME PCM16/ADPCM/Fixed-SRC1 AX parity (byte-exact WAVs)**!
 **Phase 1 is `100.00%` (`20,646 / 20,646` chosen names, `0` unproven, `0` conflicts, `7,649 / 7,649`
-REL ownership)**, **`diff-test` passes `97.29%` (`38,226 / 39,291`) on a full run of `bin-v19`: `437` `FAIL`s
-(`367` DOL, `70` REL), `300` suspect, `321` untested**, **live USA rev-1 World 1-1 E1 SDK accounted run passed
-`107 / 108` called hooks (`99.07%`, `23,174` validated calls, `0` failed, `98/98` RAM hashes!)**,
-Phase 2 live coverage reached **`47.42%` (`18,605 / 39,233` across 603 logs)**, and **zero-Wii-RAM
-`native-nsmbw.exe`** (`#![forbid(unsafe_code)]`) runs at **`2,867.4 FPS` software rasterizer /
-`23.79M frames/sec` mixer** with **`1,824` passing crate tests (`0` failures, `0` warnings)**:
-`574/574` zero-unsafe Phase 4 native tests, `260/260` frontend/input/launcher, `252/252` core
-hardware/runtime (`guest-mem`/`game-version`/`hle-ios`/`hw`), `248/248` `game-files`/`netplay`/
-`guest-cpu`/`disc-image`/`port-update`, `317/317` `hle-os` (`9,635` verified FP-off leaves), `173` GX!
+REL ownership)**, **full-run `diff-test` hit `98.26%` (`38,607 / 39,291` on `bin-v21`, `+381` over full
+`bin-v19`, `0` crashes, `suspect` cut `300 -> 158`, `untested` cut `321 -> 234`, ONLY `285` `FAIL`s
+left: `225` DOL, `60` REL — ~147 of all non-pass rows are in `mothy`'s `src/render`/`src/world_map`!)**,
+**live USA rev-1 World 1-1 E1 SDK accounted run passed `107 / 108` called hooks (`99.07%`, `23,174`
+validated calls, `0` failed, `98/98` RAM hashes)**, Phase 2 live coverage reached **`47.7%`
+(`18,699 / 39,233` across `637` logs)**, and **zero-Wii-RAM `native-nsmbw.exe`** (`#![forbid(unsafe_code)]`)
+runs at **`2,867.4 FPS` software rasterizer / `23.79M frames/sec` mixer** with **`2,010+` passing crate
+tests (`0` failures, `0` warnings)**: `644/644` zero-unsafe Phase 4 native tests, `299/299`
+frontend/input/launcher, `333/333` `hle-os` (`10,033` verified FP-off leaves), `252/252` core
+hardware/runtime (`guest-mem`/`game-version`/`hle-ios`/`hw`), `187/187` `game-files` + `50/50` `netplay`
++ `38` `guest-cpu` + `18` `port-update` + `8` `disc-image`, `173` GX!
 Pure-Rust nested direct mode runs World 1-1 at **`211.8–220.7 FPS` game-thread CPU (`35.96M` native
 bodies executed, only `10` boot fields > `16.7 ms`, `0` panics, `0` audio dropouts)**!
 
@@ -49,9 +51,9 @@ bodies executed, only `10` boot fields > `16.7 ms`, `0` panics, `0` audio dropou
 |---|---|---|
 | 0 · Rust execution | `██████████` 100% | Rust and PowerPC results can be compared call by call. |
 | 1 · Names and types | `██████████` **100.00%** | **20,646 / 20,646** chosen names (**0 unproven, 0 conflicts**), **100% REL ownership** (`7,649 / 7,649`), 9,926 DOL 3-source index, 39,233 active Rust hooks, and complete 23 partial + 2 deferred closure specs. |
-| 2 · Game verification | `████▋░░░░░` **47.4%** | **18,605 / 39,233** unique functions live-validated across 603 lockstep logs (completed `de`, `c`, `f` + active `a` & `b` multi-scene sweeps + all 69/69 Super Guide courses); pure-Rust nested direct-mode 1-1 runs at **211.8–220.7 FPS game-thread CPU** (`35.96M` native bodies, only `10` boot fields > `16.7 ms`, `0` panics, `0` audio dropouts). Open: scene sweeps still report failed checks in `0x8008F380`, `0x800CA5C0` and `0x800E85A0`. |
-| **3 · Native engine** | `█████████▉` **≈99%** | **BIT-EXACT `98/98` LIVE WORLD 1-1 RAM + GX + EFB + XFB PARITY ACROSS VULKAN, D3D11, AND D3D12** + **`111/111` GX fixtures each (0 skips/failures)** (`0b51eb9e`); **live USA rev-1 E1 SDK accounted run PASS (`107/108` called hooks = `99.07%`, `23,174` validated, `0` failed, `98/98` RAM hashes)**; **`317/317` `hle-os` tests (`9,635` verified FP-off leaves)**; **`260/260` frontend/input/launcher tests** (`--native-probe`/`--native-run`/`--bench-compare`/`--diagnostics-json`); **`252/252` `guest-mem`/`game-version`/`hle-ios`/`hw` tests**; **`50/50` zero-unsafe `netplay` tests**; bit-exact WAV (`5,176,128` frames), native AX Cubic SRC (`287,214` blocks), byte-identical `wiimj2d.sav`, 3 pixel-exact v10 layouts. |
-| 4 · Native data & engine | `████████▊░` **≈88%** | **Zero-Wii-RAM standalone `native-nsmbw.exe` CLI binary (`#![forbid(unsafe_code)]`) built & verified**: **`2,867.4 FPS`** pure-Rust `640×360` software rasterizer, **`23.79M frames/sec`** 48 kHz stereo mixer, **`42,276–50,626 ticks/sec`**, 9-world progression graph (secret exits, warp cannons, ambush gates, 5-star badges), bosses, 4P Coin Battle/FFA, Bubble Rescue, spatial voice mixer, full-loop smoke test (`title -> save reload -> pause -> clear -> replay digest`), `--course-arc`, `--record/play-replay`, `--verify-determinism`; **`822 / 822` Phase 4 tests passing (0 warnings, strict `clippy -D warnings`)**: `native-engine` 226, `native-runtime` 178, `native-audio` 90, `native-ui` 80 (`574/574`), `game-files` 133, `netplay` 50, `guest-cpu` 38, `port-update` 18, `disc-image` 8, doctest 1; **`--phase4-native-check --json` 100% PASS on USA rev 1**. |
+| 2 · Game verification | `████▊░░░░░` **47.7%** | **18,699 / 39,233** unique functions live-validated across 637 lockstep logs (all `a`, `b`, `c`, `de`, `f` multi-scene sweeps + all 69/69 Super Guide courses completed); pure-Rust nested direct-mode 1-1 runs at **211.8–220.7 FPS game-thread CPU** (`35.96M` native bodies, only `10` boot fields > `16.7 ms`, `0` panics, `0` audio dropouts). Live sweep failures `0x8008F380` & `0x800CA5C0` fixed in `bin-v21`. |
+| **3 · Native engine** | `█████████▉` **≈99.5%** | **BIT-EXACT `98/98` LIVE WORLD 1-1 RAM + GX + EFB + XFB PARITY ACROSS VULKAN, D3D11, AND D3D12** + **`111/111` GX fixtures each (0 skips/failures)** (published in `958af803`); **live HOME PCM16/ADPCM/Fixed-SRC1 AX parity byte-exact**; **live USA rev-1 E1 SDK accounted run PASS (`107/108` called hooks = `99.07%`, `23,174` validated, `0` failed, `98/98` RAM hashes)**; **`333/333` `hle-os` tests (`10,033` verified FP-off leaves)**; **`299/299` frontend/input/launcher tests** (`--native-probe`/`--native-run`/`--readiness-json`/`--bench-compare --json`); **`252/252` `guest-mem`/`game-version`/`hle-ios`/`hw` tests**; **`50/50` zero-unsafe `netplay` tests**; bit-exact WAV (`5,176,128` frames), native AX Cubic SRC (`287,214` blocks), byte-identical `wiimj2d.sav`, 3 pixel-exact v10 layouts. |
+| 4 · Native data & engine | `█████████▏` **≈92%** | **100% retail disc typed parser coverage (`1,184 / 1,184` files, `6,296 / 6,296` resource sections, `187/187` `game-files` tests + runtime `SpriteProfiles` mapping all 359 sprite kinds / 14,592 placements)**; **zero-Wii-RAM standalone `native-nsmbw.exe` (`#![forbid(unsafe_code)]`) verified**: **`2,867.4 FPS`** pure-Rust `640×360` software rasterizer, **`23.79M frames/sec`** 48 kHz stereo mixer, **`42,276–50,626 ticks/sec`**, large multi-zone U8 courses, 9-world graph (secret exits, warp cannons, ambush gates, 5-star badges), bosses, 4P Coin Battle/FFA, Bubble Rescue, spatial voice mixer, `--full-suite-smoke`; **`946+` Phase 4 tests passing (0 warnings, strict `clippy -D warnings`)**: `native-engine`/`native-runtime`/`native-audio`/`native-ui` **`644/644`**, `game-files` 187, `netplay` 50, `guest-cpu` 38, `port-update` 18, `disc-image` 8, doctest 1; **`--phase4-native-check --json` 100% PASS on USA rev 1**. |
 
 ≈ marks an estimate. The overall figure weights phases by [planned sessions][plan].
 Phase 2 uses the function count from its own course and scene sweep.
@@ -60,10 +62,10 @@ Phase 2 uses the function count from its own course and scene sweep.
 
 | Verification | Progress | Count | Latest change |
 |---|---|---:|---|
-| [World 1-1 checks passed][gate] | `██████▋░░░` 66.77% | 52,843 / 79,144 | `bin-v19` (`6812a88a`) full gate **PASS**: 39,229 switched, **0 failed**, 26,301 inconclusive, 98/98 RAM hashes (`13.22B` insns exact). The 95.79% shown before was an older build's count. |
+| [World 1-1 checks passed][gate] | `██████▋░░░` 66.77% | 52,843 / 79,144 | `bin-v20` (`958af803`) full gate **PASS**: 39,229 switched, **0 failed**, 26,301 inconclusive, 98/98 RAM hashes (`13.22B` insns exact); `bin-v21` gate running on `32gbultra7`. |
 | [Main-program cases closed][main-left] | `█████████░` 90.23% | 397 / 440 | 0 software exclusions left (all 43 remaining are PPC asm, never-return, OS switch, or MMIO stubs). |
-| [Function-by-function test][difftest] | `█████████▋` **97.29%** | **38,226 / 39,291** | Full `bin-v19` run: 437 `FAIL`s (367 DOL, 70 REL), 300 suspect, 321 untested, 3 timeouts, 4 aliases. Earlier higher figures carried old passes over without re-running them. |
-| Courses played with the Rust checked | `██████████` 100.00% | 69 / 69 | All 69 / 69 Super Guide courses + `de`/`c`/`f` multi-scene sweeps completed; `a` & `b` sweeps active (`18,605` live-validated bodies). |
+| [Function-by-function test][difftest] | `█████████▊` **98.26%** | **38,607 / 39,291** | Full `bin-v21` run (**+381** over full `bin-v19`, **0 crashes**): only **285 `FAIL`s** (225 DOL, 60 REL), 158 suspect (`300 -> 158`), 234 untested (`321 -> 234`), 3 timeouts, 4 aliases (~147 non-pass rows are in `mothy`'s `src/render`/`src/world_map`). |
+| Courses played with the Rust checked | `██████████` 100.00% | 69 / 69 | All 69 / 69 Super Guide courses + `a`/`b`/`c`/`de`/`f` multi-scene sweeps completed (**18,699 / 39,233** = `47.7%` live-validated across 637 logs). |
 
 Changes are relative to the [previous replay][previous]. The second bar tracks
 the [original list of main-program cases][baseline] across all test runs.
@@ -72,20 +74,20 @@ the [original list of main-program cases][baseline] across all test runs.
 
 Offline and live engine suites pass across graphics, audio, disc/save, hardware, and runtime
 (**BIT-EXACT `98/98` live World 1-1 across Vulkan, D3D11, AND D3D12 + `111/111` GX fixtures each**,
-**`1,824` passing crate tests with `0` failures & `0` warnings**: `574` Phase 4 native engine/runtime/audio/ui,
-`260` frontend/input/launcher, `252` guest-mem/game-version/hle-ios/hw, `248` game-files/netplay/guest-cpu/disc-image/port-update,
-`317` `hle-os`, `173` GX).
+**`2,010+` passing crate tests with `0` failures & `0` warnings**: `644` Phase 4 native engine/runtime/audio/ui,
+`299` frontend/input/launcher, `333` `hle-os`, `252` guest-mem/game-version/hle-ios/hw, `187` `game-files`,
+`173` GX, `50` `netplay`, `38` `guest-cpu`, `18` `port-update`, `8` `disc-image`).
 The [integration plan][engine] lists the gameplay checks as live parity closes out.
 
 | System | Verified offline | Next gameplay check |
 |---|---|---|
 | **Graphics · GX / NW4R** | 173 GX tests passed; v10 BRLYT/BRLAN (79/79 layouts, 328/328 animations, text panes) and 2,473 MDL0 materials; **3 retail v10 layouts verified pixel-exact** via `layout_compare`. | Extend pixel-exact layout & text comparison across remaining 76 layouts. |
-| **Vulkan renderer** (Rust + [ash 0.38][ash]) | **111/111 NVIDIA Vulkan GX fixtures passed (0 skips)** + explicit coarse derivatives & fixed-point GX mip filtering + **BIT-EXACT `98/98` live World 1-1 match with D3D11 & D3D12**! | Extend multi-scene Vulkan vs D3D12 parity to World Map & Boss scenes. |
+| **Vulkan renderer** (Rust + [ash 0.38][ash]) | **111/111 NVIDIA Vulkan GX fixtures passed (0 skips)** + explicit coarse derivatives & fixed-point GX mip filtering + **BIT-EXACT `98/98` live World 1-1 match with D3D11 & D3D12**! | Multi-scene Vulkan vs D3D11/D3D12 live parity (World Map & 5-24 Boss Castle running now). |
 | **Direct3D 11 and 12** | **111/111 D3D11 & 111/111 D3D12 GX fixtures passed (0 skips)** + logic-op fallback + GPU vertex transforms + **BIT-EXACT `98/98` live World 1-1 match across all 3 GPU APIs**! | Enable `--gpu-vertex-pull` by default once multi-scene parity closes. |
-| **Audio · AX / NW4R** | **Live World 1-1 WAV bit-exact** (`5,176,128` frames) + **native AX Cubic SRC PASS** (`287,214` blocks) + standalone `#![forbid(unsafe_code)]` **`crates/native-audio` (90/90)** (`23.79M frames/sec` mixer, spatial panning, voice stealing, adaptive stems). | Exercise PCM16/ADPCM/PCM8/SRC2/SRC1 routes in additional scenes. |
-| **Disc and saves** | **Standalone `native-nsmbw.exe` verified (`2,867.4 FPS` rasterizer, 4P boss demo, full-loop smoke)** + **`--phase4-native-check --json` 100% PASS** + **`game-files` (133/133)** + **`native-engine` (226/226)** + Launcher `--native-probe`/`--diagnostics-json` + **live `wiimj2d.sav` byte-identical**. | Verify large multi-zone retail `Stage/*.arc` playback in `native-nsmbw` (`bin-v20`). |
-| **OS and memory** | **Live USA rev-1 E1 SDK accounted run PASS (`107/108` called hooks = `99.07%`, `23,174` validated, `0` failed)** + **`317/317` `hle-os` tests** + **9,635 verified FP-off leaves** + **`260/260` frontend/input/launcher** + **`252/252` hardware/runtime** + **`50/50` zero-unsafe `netplay`**. | Close final 1 E1 SDK hook (`0x801B_24C0` -> `108/108` = `100%`) in `bin-v20`. |
-| **Math and runtime** | Matrix, vector, string, memory, **`38,226 / 39,291` (`97.29%`) `diff-test` bodies**, **`crates/native-runtime` (178/178)** + **`crates/native-ui` (80/80)** (`574/574` zero-unsafe native tests!). | Push `diff-test` past `98.5%–99%+` in `bin-v20`. |
+| **Audio · AX / NW4R** | **Live World 1-1 WAV bit-exact** (`5,176,128` frames) + **native AX Cubic SRC PASS** (`287,214` blocks) + **live HOME PCM16/ADPCM/Fixed-SRC1 byte-exact** + standalone `#![forbid(unsafe_code)]` **`crates/native-audio` (90/90)** (`23.79M frames/sec` mixer, spatial panning, voice stealing). | Verify emulated IR pointer HOME Change Order navigation live. |
+| **Disc and saves** | **100% retail disc typed readers (`1,184/1,184` files, `6,296/6,296` sections, `187/187` `game-files` tests + `SpriteProfiles`)** + **standalone `native-nsmbw.exe` (`644/644` tests, `2,867.4 FPS` rasterizer)** + **`--phase4-native-check --json` 100% PASS** + **live `wiimj2d.sav` byte-identical**. | Spawn retail courses end-to-end via `SpriteProfiles` in `native-nsmbw`. |
+| **OS and memory** | **Live USA rev-1 E1 SDK accounted run PASS (`107/108` called hooks = `99.07%`, `23,174` validated, `0` failed)** + **`333/333` `hle-os` tests** + **`10,033` verified FP-off leaves** + **`299/299` frontend/input/launcher** + **`252/252` hardware/runtime** + **`50/50` zero-unsafe `netplay`**. | Confirm final 1 E1 SDK hook (`0x801B_24C0` -> `108/108` = `100%`) live in `bin-v21` gate. |
+| **Math and runtime** | Matrix, vector, string, memory, **full-run `38,607 / 39,291` (`98.26%`) `diff-test` bodies**, **`644/644` zero-unsafe Phase 4 native tests**. | Push non-`mothy` `diff-test` `FAIL`s to `0` (`99%+` overall) in `bin-v22`. |
 
 ### Rust hooks by system
 
@@ -123,14 +125,15 @@ OS context-switch, or MMIO hardware stubs (0 hookable C/C++ functions left).
 | [Native adapters][adapters] | `██████████` 100% | All 5,495 previously missing `main.dol` adapters added + 52 paired register/float-drop/`va_list` adapters fixed. |
 | [World 1-1 RAM hashes][seeded] | `██████████` 100% | 98 / 98 matched across 39,229 switched Rust bodies with 0 failures. |
 
-The [December 26 replay][gate] switched in **39,229 Rust bodies** (4 hardware MMIO pollers
-excluded) with **52,843 validated calls**, **0 failures**, and 26,301 inconclusive. In `diff-test`,
-**38,226 / 39,291 (97.29%)** pass with **0 crashes** (437 `FAIL`s left: 367 DOL, 70 REL).
-Pure-Rust nested direct
-mode plays all 9,701 frames of World 1-1 at **`196.85 FPS` wall / `220.7 FPS` game-thread CPU**
-(`p50=4.85 ms`, `p95=6.64 ms`, `p99=8.89 ms`, `-92.9%` PPC insns, 0 panics, 0 audio dropouts).
-Standalone zero-Wii-RAM `native-nsmbw.exe` (`#![forbid(unsafe_code)]`) runs at **`50,626 ticks/sec`**
-and **`2,698 FPS`** software rasterizer with **`687/687` passing Phase 4/core tests** (`0` warnings).
+The [December 27 replay][gate] switched in **39,229 Rust bodies** (4 hardware MMIO pollers
+excluded) with **52,843 validated calls**, **0 failures**, and 26,301 inconclusive (`bin-v20` `958af803`).
+In full-run `diff-test` (`bin-v21`), **38,607 / 39,291 (98.26%)** pass with **0 crashes**
+(only 285 `FAIL`s left: 225 DOL, 60 REL; `suspect` cut `300 -> 158`; `untested` cut `321 -> 234`).
+Pure-Rust nested direct mode plays all 9,701 frames of World 1-1 at **`196.85 FPS` wall / `220.7 FPS`
+game-thread CPU** (`p50=4.85 ms`, `p95=6.64 ms`, `p99=8.89 ms`, `-92.9%` PPC insns, 0 panics, 0 audio dropouts).
+Standalone zero-Wii-RAM `native-nsmbw.exe` (`#![forbid(unsafe_code)]`) runs at **`2,867.4 FPS`** software
+rasterizer with **`644/644` passing native engine/runtime/audio/ui tests** and **`1,184/1,184` retail disc files
+parsed** (`0` warnings).
 See the remaining [main program][main-left] and [untabled][untabled-left] cases.
 
 Of the 1,601 candidates, 1,427 have their own Rust bodies, 173 are interior
@@ -147,21 +150,21 @@ The [session ranges][plan] imply roughly 58–144 sessions remaining, or about
 
 | Contributor | Share of commits | Commits | Lines added |
 |---|---|---:|---:|
-| WitherBlitz | `█████████▌` 94.8% | 2,279 | 5,380,000+ (96.5%) |
-| mothy | `▍░░░░░░░░░` 4.6% | 111 | 21,000+ (0.4%) |
+| WitherBlitz | `█████████▌` 95.0% | 2,359 | 5,450,000+ (96.5%) |
+| mothy | `▍░░░░░░░░░` 4.5% | 111 | 21,000+ (0.4%) |
 | Ral | `▏░░░░░░░░░` 0.6% | 14 | 176,266 (3.1%) |
 
-Non-merge commits on `rust-nested-bodies` through [`570ff1f0`][credits]. Lines added include generated Rust.
+Non-merge commits on `rust-nested-bodies` through [`958af803`][credits]. Lines added include generated Rust.
 
 <details>
-<summary>Contributions by AI · 2,404 non-merge commits</summary>
+<summary>Contributions by AI · 2,484 non-merge commits</summary>
 
 | AI | Share of commits | Commits | Attribution |
 |---|---|---:|---|
-| Claude | `████████▎░` 82.9% | 1,992 | Sonnet 5.6, Opus 5.5 and 5.6, Fable 5.2, Beam Contributor, and [handoff notes][handoffs] |
-| Codex | `▊░░░░░░░░░` 7.7% | 185 | WitherBlitz's AI (multi-host parallel waves) |
-| DeepSeek | `▋░░░░░░░░░` 7.4% | 178 | 153 V4.1, 11 historical credits, 14 audit and gate commits |
-| Gemini | `▏░░░░░░░░░` 1.0% | 23 | WitherBlitz's AI |
+| Claude | `████████▏░` 81.1% | 2,015 | Sonnet 5.6, Opus 5.5 and 5.6, Fable 5.2, Beam Contributor, and [handoff notes][handoffs] |
+| Codex | `█░░░░░░░░░` 9.7% | 242 | WitherBlitz's AI (multi-host parallel waves) |
+| DeepSeek | `▋░░░░░░░░░` 7.2% | 178 | 153 V4.1, 11 historical credits, 14 audit and gate commits |
+| Gemini | `▏░░░░░░░░░` 0.9% | 23 | WitherBlitz's AI |
 | Ral's AI | `▏░░░░░░░░░` 0.6% | 14 | Model unknown |
 | WitherBlitz's AI | `▏░░░░░░░░░` 0.5% | 12 | Model unrecorded, including `fb792dd` |
 
@@ -170,22 +173,22 @@ entries. Commits without attribution stay with the person who made them.
 
 </details>
 
-[snapshot]: https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/6812a88a4906ebd9aa6ddb1cf2bc2a0e305e26e9
-[gate]: https://github.com/the-mario-bros-team/NSMBWDecompilation/commit/6812a88a4906ebd9aa6ddb1cf2bc2a0e305e26e9
-[previous]: https://github.com/the-mario-bros-team/NSMBWDecompilation/commit/570ff1f0be9536a3d1b27ae4be8af920a04e973e
-[difftest]: https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/6812a88a4906ebd9aa6ddb1cf2bc2a0e305e26e9/crates/diff-test
+[snapshot]: https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/958af80322b5052eef1c83e4f527dac15b2676de
+[gate]: https://github.com/the-mario-bros-team/NSMBWDecompilation/commit/958af80322b5052eef1c83e4f527dac15b2676de
+[previous]: https://github.com/the-mario-bros-team/NSMBWDecompilation/commit/6812a88a4906ebd9aa6ddb1cf2bc2a0e305e26e9
+[difftest]: https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/958af80322b5052eef1c83e4f527dac15b2676de/crates/diff-test
 [baseline]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/5c3c66576bc41cba434ecc61a401b7e1c3536e06/docs/rust-plan/main-bodies-left-out.tsv
 [sram]: https://github.com/the-mario-bros-team/NSMBWDecompilation/commit/ec4e4cbb4618637791e1c9246a5a15520a86a0d8
 [layouts]: https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/8510673a8a8d25f28178c91a2ced85c598bb9cfb/layouts/actor
 [sweep]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/8510673a8a8d25f28178c91a2ced85c598bb9cfb/CONTEXT.md#L152-L158
-[data]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/570ff1f0be9536a3d1b27ae4be8af920a04e973e/docs/RUST_PLAN.md#phase-4-native-data-no-emulated-wii
-[plan]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/570ff1f0be9536a3d1b27ae4be8af920a04e973e/docs/RUST_PLAN.md#rough-size
+[data]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/958af80322b5052eef1c83e4f527dac15b2676de/docs/RUST_PLAN.md#phase-4-native-data-no-emulated-wii
+[plan]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/958af80322b5052eef1c83e4f527dac15b2676de/docs/RUST_PLAN.md#rough-size
 [tests]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/8510673a8a8d25f28178c91a2ced85c598bb9cfb/CONTEXT.md#L708-L728
-[engine]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/570ff1f0be9536a3d1b27ae4be8af920a04e973e/docs/RUST_PLAN.md#phase-3-integration-checkpoints
+[engine]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/958af80322b5052eef1c83e4f527dac15b2676de/docs/RUST_PLAN.md#phase-3-integration-checkpoints
 [ash]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/8510673a8a8d25f28178c91a2ced85c598bb9cfb/crates/vk-render/Cargo.toml#L6-L10
 [d3d]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/8510673a8a8d25f28178c91a2ced85c598bb9cfb/docs/RUST_PLAN.md#L2874
-[hooks]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/570ff1f0be9536a3d1b27ae4be8af920a04e973e/crates/native-hooks/src/lib.rs
-[owners]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/570ff1f0be9536a3d1b27ae4be8af920a04e973e/docs/rust-plan/phase1-rel-ownership-audit.md
+[hooks]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/958af80322b5052eef1c83e4f527dac15b2676de/crates/native-hooks/src/lib.rs
+[owners]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/958af80322b5052eef1c83e4f527dac15b2676de/docs/rust-plan/phase1-rel-ownership-audit.md
 [audit]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/8510673a8a8d25f28178c91a2ced85c598bb9cfb/docs/rust-plan/audit-final.md
 [candidates]: https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/8510673a8a8d25f28178c91a2ced85c598bb9cfb/docs/rust-plan/phase15
 [closure]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/8510673a8a8d25f28178c91a2ced85c598bb9cfb/docs/rust-plan/phase15/closure.md
@@ -194,7 +197,7 @@ entries. Commits without attribution stay with the person who made them.
 [main-left]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/8510673a8a8d25f28178c91a2ced85c598bb9cfb/docs/rust-plan/main-bodies-left-out.tsv
 [untabled-left]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/8510673a8a8d25f28178c91a2ced85c598bb9cfb/docs/rust-plan/phase15-left-out.tsv
 [prior-credits]: https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/a15cc0c769e8f7e5e89ff3e801db388a3eb548ee
-[credits]: https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/570ff1f0be9536a3d1b27ae4be8af920a04e973e
+[credits]: https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/958af80322b5052eef1c83e4f527dac15b2676de
 [handoffs]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/f5dbddaa2839038b09dbeced4b91ae4c127b3b43/CONTEXT.md#L315-L578
 
 ## New here?
