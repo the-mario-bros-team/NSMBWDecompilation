@@ -11203,9 +11203,9 @@ pub unsafe fn hash_7_dfba83_e_b0_f5976_c(object: usize, columns: i32, row: i32) 
     let near = read_f32(W94_R2_5BFC_NEG7000) as f64;
     let inset = read_f32(W100_SDA_637C_0_1);
     let mut remaining = row - 1;
-    // observed 0x8011786C/0x8011787C/0x80117884: `rlwinm 1,31,31` + `add` +
-    // `srawi 1` = ceil(remaining/2).
-    let middle = (remaining + (remaining & 1)) >> 1;
+    // observed 0x8011786C/0x8011787C/0x80117884: `rlwinm 1,31,31` (the sign
+    // bit) + `add` + `srawi 1` = `remaining / 2`, rounded toward zero.
+    let middle = remaining / 2;
     let mut row_offset = remaining * 0x420;
     let cells = far_bg.unk_3b8() as usize;
     let use_near = (far_bg.unk_4e4() as i32) == 0;

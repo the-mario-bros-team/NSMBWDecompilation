@@ -32455,7 +32455,7 @@ const W272_G_COURSE_8042A040: usize = SDA_BASE - 0x5640;
 ///
 /// `0x800E0380(*(r13-0x5640), -1)` returns the record for the current slot
 /// (the already-translated [`crate::engine::display::save_image_record_a`]),
-/// and the body returns `(record[+2] & 0x10) != 0`. Both existing call sites in
+/// and the body returns `(record[+2] & 0x20) != 0`. Both existing call sites in
 /// `src/game/bases.rs` use it as a zero-argument gate, which matches this body:
 /// neither argument comes from the caller.
 ///
@@ -32473,7 +32473,8 @@ const W272_G_COURSE_8042A040: usize = SDA_BASE - 0x5640;
 /// None.
 ///
 /// # Returns
-/// `1` when bit `0x10` of the record's `+2` byte is set, else `0`.
+/// `1` when bit `0x20` of the record's `+2` byte is set, else `0`
+/// (`rlwinm r3,r0,27,31,31` keeps bit 5).
 ///
 /// # Side effects
 /// Reads the SDA image word and one record byte.
@@ -32488,7 +32489,7 @@ pub unsafe fn check_save_image_flag_800fd2e0() -> u32 {
     let image = platform::read_u32(W272_G_COURSE_8042A040);
     let record = crate::engine::display::save_image_record_a(image as usize, -1);
     let record_view = SaveImageRecord::at(record);
-    ((record_view.unk_2() & 0x10) != 0) as u32
+    ((record_view.unk_2() & 0x20) != 0) as u32
 }
 
 /// Queries the display context and then runs the pause-menu update on `this`.

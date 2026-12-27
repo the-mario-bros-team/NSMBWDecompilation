@@ -8047,7 +8047,8 @@ pub(crate) const W62_MARKER_SCRATCH_F: usize = SDA2_BASE - 0x6A58;
 /// `mulhw` (`XO = 75`): the signed high word of a 32x32 product.
 ///
 /// `0x800B3C08` uses the `0x66666667` magic with `mulhw` + `srawi 2` + the
-/// `q + (q & 1)` correction, which is the compiler's signed divide-by-10.
+/// `q + (q >>> 31)` sign correction (`srwi r5,r0,31` / `add`), which is the
+/// compiler's signed divide-by-10.
 #[inline]
 pub(crate) fn w285_mulhw(a: i32, b: i32) -> i32 {
     (((a as i64) * (b as i64)) >> 32) as i32
@@ -8110,7 +8111,7 @@ pub unsafe fn count_decimal_digits_and_dispatch(value: usize, target: u32, alter
     let mut count = crate::platform::GuestLocal::<u32>::new( 1);
     while quotient >= 10 {
         quotient = w285_mulhw(0x6666_6667u32 as i32, quotient) >> 2;
-        quotient = quotient.wrapping_add(quotient & 1);
+        quotient = quotient.wrapping_add(((quotient as u32) >> 31) as i32);
         *count += 1;
     }
     crate::platform::in_frame(0x800B_3B60, || d_game_com_layout_disp_number(
