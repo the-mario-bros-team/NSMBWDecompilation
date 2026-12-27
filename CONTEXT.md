@@ -392,6 +392,14 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+- **2026-12-27, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 27:** 8 of the final 13 pass in a local debug
+  `diff-test --only`: `0x8014C410`, `0x80130C10`, `0x80128370` (leftover-r4 chains through every r3-only call; helpers
+  by address), `0x800A0A30` (NaN: 1 unless `speed.x >= limit`), `0x8004BC80` (all rate arms follow `bc 4,0`, NaN
+  takes `>=`), `0x8004F480` (`0x8004E290` by address; the selector's interface and the stage slot are loaded only
+  in the arms that use them), `0x802B60B0`/`0x802B5330` (`scan_slot_105`: 32-bit bounds and a counted
+  `(end+15-start)>>4` loop; `0x802B5500`/`0x802B51C0`/`0x802B5CC0` still pass). Left (5): `0x801769B0`,
+  `0x80079E80`, `0x80187710`, `0x8028FEA0`, `0x802D9670`.
+
 - **2026-12-27, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 26:** 8 more v29 DOL bodies pass in a local
   debug `diff-test --only`: `0x80060F20` (`0x80162D00` by address; the "taken" bytes are the original's `r1+8` word,
   written with `stbx` at any index), `0x80233EC0`, `0x800393A0` (callees by address; `+0x134` stored twice and
