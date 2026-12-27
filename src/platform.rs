@@ -1572,7 +1572,15 @@ impl GuestArg for u64 {
 impl GuestArg for f32 {
     #[inline]
     fn slot(self) -> GuestSlot {
-        GuestSlot::Float(f64::from(self))
+        let bits = self.to_bits();
+        let f64_val = if (bits & 0x7f80_0000) == 0x7f80_0000 && (bits & 0x007f_ffff) != 0 {
+            let sign = u64::from(bits >> 31) << 63;
+            let frac = u64::from(bits & 0x007f_ffff) << 29;
+            f64::from_bits(sign | 0x7ff0_0000_0000_0000 | frac)
+        } else {
+            f64::from(self)
+        };
+        GuestSlot::Float(f64_val)
     }
 }
 
