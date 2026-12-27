@@ -31,7 +31,7 @@ fn check_curve(c: &Curve, t: &mut BTreeMap<&str, usize>) {
             usize::from(s.keys.iter().any(|k| k.frame > frames));
     }
     let names = c.names.len();
-    let mut name = |i: u16, t: &mut BTreeMap<&str, usize>| {
+    let name = |i: u16, t: &mut BTreeMap<&str, usize>| {
         *t.entry("odd: name index past the names").or_default() += usize::from(usize::from(i) >= names);
     };
     match &c.data {
