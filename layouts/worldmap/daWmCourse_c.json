@@ -20,7 +20,8 @@
       "offset": 568,
       "size": 4,
       "type": "u32",
-      "name": "unk_238"
+      "name": "unk_238",
+      "note": "current_color_animation_slot. switch_door_animation_slot_80761260 stores the active slot. run_course_node_frame_80760a80 uses it to step the animation object."
     },
     {
       "offset": 572,
@@ -32,25 +33,29 @@
       "offset": 576,
       "size": 4,
       "type": "u32",
-      "name": "unk_240"
+      "name": "unk_240",
+      "note": "course_open_transition_stage. advance_course_open_counter_80760ff0 advances this phase from zero to three, waiting for the request before leaving zero."
     },
     {
       "offset": 580,
       "size": 4,
       "type": "u32",
-      "name": "unk_244"
+      "name": "unk_244",
+      "note": "course_open_sequence_state. The constructor clears the state. run_course_open_sequence_80761310 dispatches and advances its opening sequence with it."
     },
     {
       "offset": 584,
       "size": 4,
       "type": "u32",
-      "name": "unk_248"
+      "name": "unk_248",
+      "note": "course_node_cut_countdown. handle_course_node_cut_80761040 initializes and decrements this count. Its low-count path gates the cut transition."
     },
     {
       "offset": 592,
       "size": 1,
       "type": "u8",
-      "name": "unk_250"
+      "name": "unk_250",
+      "note": "deferred_color_animation_flag. handle_course_node_cut_80761040 arms the flag. clear_deferred_gate_on_match_80761880 uses it to defer and later resume the color animation."
     }
   ]
 }

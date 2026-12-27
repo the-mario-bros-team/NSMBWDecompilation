@@ -7,7 +7,8 @@
       "offset": 388,
       "size": 4,
       "type": "u32",
-      "name": "unk_184"
+      "name": "unk_184",
+      "note": "first_camera_component_vtable. The constructor installs the vtable. rebuild_world_map_camera_807bef60 reads the object vtable at this offset for component dispatch."
     },
     {
       "offset": 488,
@@ -109,7 +110,8 @@
       "offset": 660,
       "size": 4,
       "type": "u32",
-      "name": "unk_294"
+      "name": "unk_294",
+      "note": "second_camera_component_vtable. The constructor installs the vtable. rebuild_world_map_camera_807bef60 reads it for the second component dispatch."
     },
     {
       "offset": 760,
@@ -229,7 +231,8 @@
       "offset": 1028,
       "size": 4,
       "type": "u32",
-      "name": "unk_404"
+      "name": "unk_404",
+      "note": "third_camera_component_vtable. The constructor installs the vtable. rebuild_world_map_camera_807bef60 reads it for the third component dispatch."
     },
     {
       "offset": 1128,
@@ -289,7 +292,8 @@
       "offset": 1192,
       "size": 4,
       "type": "u32",
-      "name": "unk_4a8"
+      "name": "unk_4a8",
+      "note": "camera_index. create_world_map_camera_807be750 stores the low parameter nibble. setup_camera_view_matrices_807bea40 passes it to M3D_GET_CAMERA."
     },
     {
       "offset": 1196,
@@ -319,19 +323,22 @@
       "offset": 1212,
       "size": 4,
       "type": "f32",
-      "name": "unk_4bc"
+      "name": "unk_4bc",
+      "note": "player_target_x. update_camera_target_from_player_807bf6b0 copies pose[0]. The snapshot and smoothing routines read that X component."
     },
     {
       "offset": 1216,
       "size": 4,
       "type": "f32",
-      "name": "unk_4c0"
+      "name": "unk_4c0",
+      "note": "player_target_y. update_camera_target_from_player_807bf6b0 copies pose[1]. The snapshot and smoothing routines read that Y component."
     },
     {
       "offset": 1220,
       "size": 4,
       "type": "f32",
-      "name": "unk_4c4"
+      "name": "unk_4c4",
+      "note": "player_target_z. update_camera_target_from_player_807bf6b0 copies pose[2]. The snapshot and smoothing routines read that Z component."
     },
     {
       "offset": 1224,
@@ -355,55 +362,64 @@
       "offset": 1236,
       "size": 4,
       "type": "f32",
-      "name": "unk_4d4"
+      "name": "unk_4d4",
+      "note": "smoothed_camera_point_a_x. smooth_camera_points_with_sound_807bec10 blends this coordinate with target_a[0]."
     },
     {
       "offset": 1240,
       "size": 4,
       "type": "f32",
-      "name": "unk_4d8"
+      "name": "unk_4d8",
+      "note": "smoothed_camera_point_a_y. smooth_camera_points_with_sound_807bec10 blends this coordinate with target_a[1]."
     },
     {
       "offset": 1244,
       "size": 4,
       "type": "f32",
-      "name": "unk_4dc"
+      "name": "unk_4dc",
+      "note": "smoothed_camera_point_a_z. smooth_camera_points_with_sound_807bec10 blends this coordinate with target_a[2]."
     },
     {
       "offset": 1248,
       "size": 4,
       "type": "f32",
-      "name": "unk_4e0"
+      "name": "unk_4e0",
+      "note": "smoothed_camera_point_b_x. smooth_camera_points_with_sound_807bec10 blends this coordinate with target_b[0] and can restore the saved X."
     },
     {
       "offset": 1252,
       "size": 4,
       "type": "f32",
-      "name": "unk_4e4"
+      "name": "unk_4e4",
+      "note": "smoothed_camera_point_b_y. smooth_camera_points_with_sound_807bec10 blends this coordinate with target_b[1] and can restore the saved Y."
     },
     {
       "offset": 1256,
       "size": 4,
       "type": "f32",
-      "name": "unk_4e8"
+      "name": "unk_4e8",
+      "note": "smoothed_camera_point_b_z. smooth_camera_points_with_sound_807bec10 blends this coordinate with target_b[2] and can restore the saved Z."
     },
     {
       "offset": 1260,
       "size": 4,
       "type": "f32",
-      "name": "unk_4ec"
+      "name": "unk_4ec",
+      "note": "saved_camera_point_b_x. smooth_camera_points_with_sound_807bec10 saves and restores the previous X coordinate using this slot."
     },
     {
       "offset": 1264,
       "size": 4,
       "type": "f32",
-      "name": "unk_4f0"
+      "name": "unk_4f0",
+      "note": "saved_camera_point_b_y. smooth_camera_points_with_sound_807bec10 saves and restores the previous Y coordinate using this slot."
     },
     {
       "offset": 1268,
       "size": 4,
       "type": "f32",
-      "name": "unk_4f4"
+      "name": "unk_4f4",
+      "note": "saved_camera_point_b_z. smooth_camera_points_with_sound_807bec10 saves and restores the previous Z coordinate using this slot."
     },
     {
       "offset": 1272,
@@ -421,7 +437,8 @@
       "offset": 1520,
       "size": 4,
       "type": "i32",
-      "name": "unk_5f0"
+      "name": "unk_5f0",
+      "note": "tracked_camera_actor_id. follow_tracked_actor_807bf760 passes this word to the actor ID lookup. Both easing exit paths clear it."
     },
     {
       "offset": 1524,
@@ -433,55 +450,64 @@
       "offset": 1528,
       "size": 4,
       "type": "f32",
-      "name": "unk_5f8"
+      "name": "unk_5f8",
+      "note": "integrated_camera_delta_x. integrate_position_triples_807bfb20 applies it as dx and then reloads it from the X delta source."
     },
     {
       "offset": 1532,
       "size": 4,
       "type": "f32",
-      "name": "unk_5fc"
+      "name": "unk_5fc",
+      "note": "integrated_camera_delta_y. integrate_position_triples_807bfb20 applies it as dy and then reloads it from the Y delta source."
     },
     {
       "offset": 1536,
       "size": 4,
       "type": "f32",
-      "name": "unk_600"
+      "name": "unk_600",
+      "note": "integrated_camera_delta_z. integrate_position_triples_807bfb20 applies it as dz and then reloads it from the Z delta source."
     },
     {
       "offset": 1540,
       "size": 4,
       "type": "i32",
-      "name": "unk_604"
+      "name": "unk_604",
+      "note": "camera_dispatch_mode. dispatch_camera_mode_807beaf0 switches on this field. The map-view reset clears it."
     },
     {
       "offset": 1544,
       "size": 4,
       "type": "i32",
-      "name": "unk_608"
+      "name": "unk_608",
+      "note": "camera_snapshot_state. snapshot_start_position_807bf560 sets it to one. Player following and position integration test it to decide whether to capture a new start."
     },
     {
       "offset": 1548,
       "size": 4,
       "type": "f32",
-      "name": "unk_60c"
+      "name": "unk_60c",
+      "note": "camera_easing_blend. The snapshot initializes it. The easing paths use the stored blend to interpolate camera values."
     },
     {
       "offset": 1552,
       "size": 4,
       "type": "f32",
-      "name": "unk_610"
+      "name": "unk_610",
+      "note": "initial_camera_target_x. snapshot_start_position_807bf560 saves target X here. The anchor transition uses that saved X."
     },
     {
       "offset": 1556,
       "size": 4,
       "type": "f32",
-      "name": "unk_614"
+      "name": "unk_614",
+      "note": "initial_camera_target_y. snapshot_start_position_807bf560 saves target Y here. The anchor transition uses that saved Y."
     },
     {
       "offset": 1560,
       "size": 4,
       "type": "f32",
-      "name": "unk_618"
+      "name": "unk_618",
+      "note": "initial_camera_target_z. snapshot_start_position_807bf560 saves target Z here. The anchor transition uses that saved Z."
     },
     {
       "offset": 1564,
@@ -493,7 +519,8 @@
       "offset": 1568,
       "size": 4,
       "type": "f32",
-      "name": "unk_620"
+      "name": "unk_620",
+      "note": "camera_easing_progress. The snapshot clears the progress. The easing steps add a reciprocal frame count and store the new value."
     },
     {
       "offset": 1572,
@@ -523,55 +550,64 @@
       "offset": 1588,
       "size": 4,
       "type": "f32",
-      "name": "unk_634"
+      "name": "unk_634",
+      "note": "player_camera_sample_x. Player target update stores the additional sample's X here. The aim rebuild uses it to set the new X."
     },
     {
       "offset": 1592,
       "size": 4,
       "type": "f32",
-      "name": "unk_638"
+      "name": "unk_638",
+      "note": "player_camera_sample_y. Player target update stores the additional sample's Y here. The aim rebuild adds dy to it."
     },
     {
       "offset": 1596,
       "size": 4,
       "type": "f32",
-      "name": "unk_63c"
+      "name": "unk_63c",
+      "note": "player_camera_sample_z. Player target update stores the additional sample's Z here. The aim rebuild adds dz to it."
     },
     {
       "offset": 1624,
       "size": 4,
       "type": "f32",
-      "name": "unk_658"
+      "name": "unk_658",
+      "note": "aim_window_min_x. grow_aim_window_from_point_807c0330 lowers it for smaller X. clamp_aim_offset_to_window_807c08b0 uses it as the X minimum."
     },
     {
       "offset": 1628,
       "size": 4,
       "type": "f32",
-      "name": "unk_65c"
+      "name": "unk_65c",
+      "note": "aim_y_at_max_z. grow_aim_window_from_point_807c0330 records Y when a new maximum Z arrives. The clamp uses the stored endpoint for a Y bound."
     },
     {
       "offset": 1632,
       "size": 4,
       "type": "f32",
-      "name": "unk_660"
+      "name": "unk_660",
+      "note": "aim_window_max_z. grow_aim_window_from_point_807c0330 raises it for larger Z. The clamp uses it as the maximum."
     },
     {
       "offset": 1636,
       "size": 4,
       "type": "f32",
-      "name": "unk_664"
+      "name": "unk_664",
+      "note": "aim_window_max_x. grow_aim_window_from_point_807c0330 raises it for larger X. clamp_aim_offset_to_window_807c08b0 uses it as the X maximum."
     },
     {
       "offset": 1640,
       "size": 4,
       "type": "f32",
-      "name": "unk_668"
+      "name": "unk_668",
+      "note": "aim_y_at_min_z. grow_aim_window_from_point_807c0330 records Y when a new minimum Z arrives. The clamp uses the stored endpoint for a Y bound."
     },
     {
       "offset": 1644,
       "size": 4,
       "type": "f32",
-      "name": "unk_66c"
+      "name": "unk_66c",
+      "note": "aim_window_min_z. grow_aim_window_from_point_807c0330 lowers it for smaller Z. The clamp uses it as the minimum."
     },
     {
       "offset": 1648,
@@ -649,25 +685,29 @@
       "offset": 1696,
       "size": 4,
       "type": "u32",
-      "name": "unk_6a0"
+      "name": "unk_6a0",
+      "note": "map_view_aim_state. run_map_view_state_machine_807c0400 updates this state. Both the aim-state probe and the camera smoothing routine compare it to three."
     },
     {
       "offset": 1700,
       "size": 4,
       "type": "f32",
-      "name": "unk_6a4"
+      "name": "unk_6a4",
+      "note": "aim_offset_x. Camera smoothing adds this value to X. clamp_aim_offset_to_window_807c08b0 bounds it using the X interval."
     },
     {
       "offset": 1704,
       "size": 4,
       "type": "f32",
-      "name": "unk_6a8"
+      "name": "unk_6a8",
+      "note": "aim_offset_y. Camera smoothing adds this value to Y. The finish step can replace it with the interpolated aim value."
     },
     {
       "offset": 1708,
       "size": 4,
       "type": "f32",
-      "name": "unk_6ac"
+      "name": "unk_6ac",
+      "note": "aim_offset_z. Camera smoothing adds this value to Z. The finish step can replace it with the target at +0x6b8."
     },
     {
       "offset": 1712,
@@ -739,49 +779,57 @@
       "offset": 1820,
       "size": 4,
       "type": "u32",
-      "name": "unk_71c"
+      "name": "unk_71c",
+      "note": "pending_anchor_pointer. chase_pending_camera_target_807bf860 reads the pending anchor pointer. The anchor easing exit clears it."
     },
     {
       "offset": 1824,
       "size": 4,
       "type": "i32",
-      "name": "unk_720"
+      "name": "unk_720",
+      "note": "shake_step_count. The map-view state tests whether the count is positive. update_camera_shake_807c1220 subtracts ten in its decay path."
     },
     {
       "offset": 1828,
       "size": 4,
       "type": "f32",
-      "name": "unk_724"
+      "name": "unk_724",
+      "note": "shake_amplitude. update_camera_shake_807c1220 changes the amplitude. The three shake offsets are scaled by it."
     },
     {
       "offset": 1832,
       "size": 4,
       "type": "f32",
-      "name": "unk_728"
+      "name": "unk_728",
+      "note": "shake_decay_step. The shake decay setup stores amplitude divided by 60. update_camera_shake_807c1220 subtracts the step."
     },
     {
       "offset": 1836,
       "size": 4,
       "type": "i32",
-      "name": "unk_72c"
+      "name": "unk_72c",
+      "note": "shake_mode. The constructor path initializes a mode. update_camera_shake_807c1220 selects the shake update from it."
     },
     {
       "offset": 1840,
       "size": 4,
       "type": "f32",
-      "name": "unk_730"
+      "name": "unk_730",
+      "note": "shake_offset_x. update_camera_shake_807c1220 writes the scaled offset. Camera smoothing adds it to X."
     },
     {
       "offset": 1844,
       "size": 4,
       "type": "f32",
-      "name": "unk_734"
+      "name": "unk_734",
+      "note": "shake_offset_y. update_camera_shake_807c1220 writes the scaled offset. Camera smoothing adds it to Y."
     },
     {
       "offset": 1848,
       "size": 4,
       "type": "f32",
-      "name": "unk_738"
+      "name": "unk_738",
+      "note": "shake_offset_z. update_camera_shake_807c1220 writes the scaled offset. Camera smoothing adds it to Z."
     },
     {
       "offset": 1852,

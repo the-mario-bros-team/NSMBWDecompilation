@@ -74,19 +74,22 @@
       "offset": 272,
       "size": 4,
       "type": "f32",
-      "name": "unk_110"
+      "name": "unk_110",
+      "note": "water_texture_repeat_translation_x. d_water_draw_repeat_calc scales the first argument. d_water_draw_model_repeatset passes the result as X."
     },
     {
       "offset": 276,
       "size": 4,
       "type": "f32",
-      "name": "unk_114"
+      "name": "unk_114",
+      "note": "water_texture_repeat_translation_y. d_water_draw_repeat_calc scales the second argument. d_water_draw_model_repeatset negates the stored value for Y."
     },
     {
       "offset": 280,
       "size": 4,
       "type": "f32",
-      "name": "unk_118"
+      "name": "unk_118",
+      "note": "water_texture_repeat_translation_z. d_water_draw_repeat_calc stores its zero constant. d_water_draw_model_repeatset passes the stored value as Z."
     },
     {
       "offset": 284,
@@ -128,13 +131,15 @@
       "offset": 308,
       "size": 4,
       "type": "f32",
-      "name": "unk_134"
+      "name": "unk_134",
+      "note": "water_draw_offset_b. set_water_draw_params_800eaa00 stores offset_b. The update passes the offset back to the repeat calculation."
     },
     {
       "offset": 312,
       "size": 4,
       "type": "f32",
-      "name": "unk_138"
+      "name": "unk_138",
+      "note": "water_draw_offset_a. set_water_draw_params_800eaa00 stores offset_a. The update passes the offset back to the repeat calculation."
     },
     {
       "offset": 316,
@@ -152,7 +157,8 @@
       "offset": 321,
       "size": 1,
       "type": "u8",
-      "name": "unk_141"
+      "name": "unk_141",
+      "note": "water_model_repeat_mode. Parameter setup stores the second mode byte. d_water_draw_repeat_calc reads this mode."
     }
   ]
 }

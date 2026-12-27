@@ -69,14 +69,34 @@ pub fn start(store: &Store, version: &Version) -> Result<Child, String> {
 
 /// The last lines the game wrote before it stopped, for an error message.
 pub fn log_tail(dir: &Path) -> String {
-    let text = std::fs::read_to_string(dir.join(LOG)).unwrap_or_default();
-    let lines: Vec<&str> = text.lines().filter(|l| !l.trim().is_empty()).collect();
-    let tail = &lines[lines.len().saturating_sub(4)..];
-    let mut tail = tail.join("\n");
-    if tail.chars().count() > 600 {
-        tail = tail.chars().take(600).collect::<String>() + "...";
+    let log = std::fs::read(dir.join(LOG)).unwrap_or_default();
+    summarize_log(&log)
+}
+
+fn summarize_log(log: &[u8]) -> String {
+    let text = String::from_utf8_lossy(log);
+    let mut lines: Vec<_> = text.lines().rev().filter(|line| !line.trim().is_empty()).take(4).collect();
+    lines.reverse();
+    let tail = lines.join("\n");
+    match tail.char_indices().rev().nth(599) {
+        Some((start, _)) if start > 0 => format!("...{}", &tail[start..]),
+        _ => tail,
     }
-    tail
+}
+
+#[test]
+fn log_tail_keeps_the_fatal_error_after_a_long_line() {
+    let text = format!("boot\n{}\nfatal: device lost\n", "timing data ".repeat(100));
+    let tail = summarize_log(text.as_bytes());
+    assert!(tail.starts_with("..."));
+    assert!(tail.ends_with("fatal: device lost"));
+    assert_eq!(tail.chars().count(), 603);
+}
+
+#[test]
+fn log_tail_recovers_after_invalid_utf8() {
+    let log = b"old\nboot\n\ninvalid: \xff\nrender\nfatal: device lost\n";
+    assert_eq!(summarize_log(log), "boot\ninvalid: \u{fffd}\nrender\nfatal: device lost");
 }
 
 /// Is a Shift key down right now.

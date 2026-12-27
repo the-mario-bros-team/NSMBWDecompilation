@@ -128,13 +128,15 @@
       "offset": 112,
       "size": 4,
       "type": "f32",
-      "name": "unk_70"
+      "name": "unk_70",
+      "note": "frustum_near_depth_threshold. m_frustum_set stores its near argument. The sphere test compares the depth minus radius against it."
     },
     {
       "offset": 116,
       "size": 4,
       "type": "f32",
-      "name": "unk_74"
+      "name": "unk_74",
+      "note": "frustum_far_depth_threshold. m_frustum_set stores its far argument. The sphere test compares it against depth plus radius."
     }
   ]
 }

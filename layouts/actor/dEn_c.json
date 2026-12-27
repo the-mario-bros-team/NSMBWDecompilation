@@ -121,7 +121,8 @@
       "offset": 1113,
       "size": 1,
       "type": "u8",
-      "name": "unk_459"
+      "name": "unk_459",
+      "note": "saved_die_fall_variant. d_en_initialize_state_die_fall copies death_variant here. Die-fall execution indexes its table with it, and the ice-death paths reuse it."
     },
     {
       "offset": 1114,
@@ -139,7 +140,8 @@
       "offset": 1116,
       "size": 1,
       "type": "bool",
-      "name": "unk_45c"
+      "name": "unk_45c",
+      "note": "bg_foot_mode_three. d_en_en_bg_check_foot clears it and sets it for background foot mode 3; d_en_pos_move skips the slope-speed branch when it is set."
     },
     {
       "offset": 1117,
@@ -151,7 +153,8 @@
       "offset": 1118,
       "size": 1,
       "type": "bool",
-      "name": "unk_45e"
+      "name": "unk_45e",
+      "note": "bg_foot_mode_one. d_en_en_bg_check_foot clears it and sets it for background foot mode 1 alongside the platform move-offset writes."
     },
     {
       "offset": 1119,
@@ -282,7 +285,8 @@
       "offset": 1296,
       "size": 4,
       "type": "u32",
-      "name": "unk_510"
+      "name": "unk_510",
+      "note": "stomp_and_hit_mode. d_en_ctor initializes the mode. d_en_set_fumi_combo_score switches on it; shell and Yoshi fire collisions distinguish mode 2."
     },
     {
       "offset": 1300,

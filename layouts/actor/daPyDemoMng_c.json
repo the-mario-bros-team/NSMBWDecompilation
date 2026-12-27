@@ -5,13 +5,15 @@
       "offset": 4,
       "size": 4,
       "type": "u32",
-      "name": "unk_4"
+      "name": "unk_4",
+      "note": "main_demo_state. Initialization clears it. da_py_demo_mng_update uses it as the primary dispatch state."
     },
     {
       "offset": 8,
       "size": 4,
       "type": "u32",
-      "name": "unk_8"
+      "name": "unk_8",
+      "note": "demo_sequence_substate. The ride-start and goal-pole routines write phase values. The ride-start routine dispatches on it."
     },
     {
       "offset": 12,
@@ -23,7 +25,8 @@
       "offset": 16,
       "size": 4,
       "type": "u32",
-      "name": "unk_10"
+      "name": "unk_10",
+      "note": "goal_demo_progress_flags. Goal jump checking tests bit one. Goal-pole execution sets bit zero."
     },
     {
       "offset": 20,
@@ -35,13 +38,15 @@
       "offset": 24,
       "size": 4,
       "type": "u32",
-      "name": "unk_18"
+      "name": "unk_18",
+      "note": "next_goal_jump_cursor. Goal-pole initializes the cursor. da_py_demo_mng_execute_goal_demo_jump uses it to select a participant."
     },
     {
       "offset": 28,
       "size": 4,
       "type": "u32",
-      "name": "unk_1c"
+      "name": "unk_1c",
+      "note": "goal_participant_count. Goal-pole execution increments it. da_py_demo_mng_is_goal_all_entry_player compares it with the active player count."
     },
     {
       "offset": 32,
@@ -113,7 +118,8 @@
       "offset": 67,
       "size": 1,
       "type": "u8",
-      "name": "unk_43"
+      "name": "unk_43",
+      "note": "goal_demo_music_stop_requested. da_py_demo_mng_stop_bgm_goal_demo checks it before running the stop path and sets the byte after the request."
     },
     {
       "offset": 68,
@@ -131,19 +137,22 @@
       "offset": 72,
       "size": 4,
       "type": "f32",
-      "name": "unk_48"
+      "name": "unk_48",
+      "note": "goal_fireworks_origin_x. set_demo_goal saves probe X. The fireworks effect adds its X displacement to this origin."
     },
     {
       "offset": 76,
       "size": 4,
       "type": "f32",
-      "name": "unk_4c"
+      "name": "unk_4c",
+      "note": "goal_fireworks_origin_y. set_demo_goal saves probe Y. The fireworks effect adds its Y displacement to this origin."
     },
     {
       "offset": 80,
       "size": 4,
       "type": "u32",
-      "name": "unk_50"
+      "name": "unk_50",
+      "note": "goal_fireworks_origin_z_bits. set_demo_goal saves probe Z as bits. The fireworks effect copies the word to the output Z slot."
     },
     {
       "offset": 84,
@@ -167,25 +176,29 @@
       "offset": 96,
       "size": 4,
       "type": "u32",
-      "name": "unk_60"
+      "name": "unk_60",
+      "note": "current_demo_player_slot. The queue step replaces this slot with +0x64. da_py_demo_mng_check_demo_no reads it as the current selection."
     },
     {
       "offset": 100,
       "size": 4,
       "type": "u32",
-      "name": "unk_64"
+      "name": "unk_64",
+      "note": "queued_demo_player_slot_next. The queue step shifts this slot into +0x60. da_py_demo_mng_get_next_demo_no returns it."
     },
     {
       "offset": 104,
       "size": 4,
       "type": "u32",
-      "name": "unk_68"
+      "name": "unk_68",
+      "note": "queued_demo_player_slot_after_next. The queue step shifts this slot into +0x64 and refills it from +0x6c."
     },
     {
       "offset": 108,
       "size": 4,
       "type": "u32",
-      "name": "unk_6c"
+      "name": "unk_6c",
+      "note": "queued_demo_player_slot_tail. The queue step moves this slot into +0x68 and replaces it with the empty sentinel."
     },
     {
       "offset": 112,

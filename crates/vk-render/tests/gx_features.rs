@@ -1,9 +1,10 @@
 //! GX features end to end: hand-built command streams go through `gx::Gpu`
 //! and a headless `Renderer`, and the EFB is read back the way a CPU peek
-//! sees it. Skipped (with a message) when no Vulkan device is available.
+//! sees it. With no explicit renderer, Vulkan tests skip when no device is
+//! available.
 //!
-//! `NSMBW_TEST_RENDERER=d3d12` (or `d3d11`) runs it on a Direct3D renderer
-//! instead (Windows).
+//! Set `NSMBW_TEST_RENDERER` to `vulkan`, `d3d11`, or `d3d12` (Direct3D
+//! requires Windows) to require that backend to initialize successfully.
 
 use guest_mem::{Mem, NullMmio};
 use gx::Gpu;
@@ -16,13 +17,21 @@ use host_picture::{modulate_picture_sections, picture_archive, rlyt_sections};
 type Renderer = Box<dyn Backend>;
 
 fn headless(opts: Options) -> render::Res<Renderer> {
-    match std::env::var("NSMBW_TEST_RENDERER").as_deref() {
+    let api = match std::env::var("NSMBW_TEST_RENDERER") {
+        Err(std::env::VarError::NotPresent) => {
+            return vk_render::Renderer::headless(opts).map(|r| Box::new(r) as Renderer);
+        }
+        value => value.expect("NSMBW_TEST_RENDERER must be UTF-8"),
+    };
+    let result = match api.as_str() {
+        "vulkan" => vk_render::Renderer::headless(opts).map(|r| Box::new(r) as Renderer),
         #[cfg(windows)]
-        Ok("d3d12") => Ok(Box::new(d3d_render::d3d12::Renderer::headless(opts)?)),
+        "d3d12" => d3d_render::d3d12::Renderer::headless(opts).map(|r| Box::new(r) as Renderer),
         #[cfg(windows)]
-        Ok("d3d11") => Ok(Box::new(d3d_render::d3d11::Renderer::headless(opts)?)),
-        _ => Ok(Box::new(vk_render::Renderer::headless(opts)?)),
-    }
+        "d3d11" => d3d_render::d3d11::Renderer::headless(opts).map(|r| Box::new(r) as Renderer),
+        _ => panic!("unsupported NSMBW_TEST_RENDERER={api}"),
+    };
+    Ok(result.unwrap_or_else(|error| panic!("cannot initialize {api}: {error}")))
 }
 
 const TEX0: u32 = 0x1000;
@@ -138,6 +147,34 @@ fn px(s: &render::EfbSnapshot, x: usize, y: usize) -> [u8; 4] {
 
 fn near(a: [u8; 4], b: [u8; 4]) -> bool {
     a.iter().zip(b).all(|(x, y)| x.abs_diff(y) <= 2)
+}
+
+#[test]
+fn prepared_draw_interpolates_position() {
+    let Some(mut g) = rig() else { return };
+    let mut field = |x: f32| {
+        let mut s = setup();
+        s.xf(3, &[x.to_bits()]);
+        s.quad(8.0, 8.0, 32.0, 32.0, 0.5, [255, 0, 0, 255]);
+        g.gpu.feed(&s.0, &g.mem, &mut Vec::new());
+        g.gpu.take_output()
+    };
+    let prev = field(0.0);
+    let cur = field(96.0);
+    let pairs = gx::interp::pair(&prev, &cur);
+    let moves = gx::interp::moves(&prev, &cur, &pairs);
+    assert!(!moves.mats.is_empty(), "the fixture must pair the moving draw");
+
+    g.r.render(&cur, &cur.vertices, true, 0, 0, 0).unwrap();
+    let before = g.r.efb_snapshot().unwrap();
+    assert_eq!(px(&before, 64, 16), [0, 0, 0, 255]);
+    assert_eq!(px(&before, 112, 16), [255, 0, 0, 255]);
+
+    g.r.prepare((0, 1), &cur, Some(&moves)).unwrap();
+    g.r.render_prepared(&cur, 0.5, 0, 0, 0).unwrap();
+    let after = g.r.efb_snapshot().unwrap();
+    assert_eq!(px(&after, 64, 16), [255, 0, 0, 255]);
+    assert_eq!(px(&after, 16, 16), [0, 0, 0, 255]);
 }
 
 #[test]

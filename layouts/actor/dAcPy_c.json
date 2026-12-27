@@ -129,19 +129,22 @@
       "offset": 5436,
       "size": 1,
       "type": "u8",
-      "name": "unk_153c"
+      "name": "unk_153c",
+      "note": "held_item_update_mode. wm_set_mode_byte stores the requested mode or 1 on veto; wm_update_held_item branches on that value."
     },
     {
       "offset": 5437,
       "size": 1,
       "type": "u8",
-      "name": "unk_153d"
+      "name": "unk_153d",
+      "note": "change_action_mode. d_ac_py_set_change assigns the mode; d_ac_py_update_change reads it as a signed byte and uses it to select animation data."
     },
     {
       "offset": 5438,
       "size": 1,
       "type": "u8",
-      "name": "unk_153e"
+      "name": "unk_153e",
+      "note": "normal_change_countdown. init_change_normal writes 30. update_change decrements while nonzero."
     },
     {
       "offset": 5439,
@@ -165,19 +168,22 @@
       "offset": 5448,
       "size": 4,
       "type": "u32",
-      "name": "unk_1548"
+      "name": "unk_1548",
+      "note": "door_demo_variant. d_ac_py_set_door_demo selects 0 or 1; door-open execution indexes data with it, and door-move execution uses it as a condition."
     },
     {
       "offset": 5452,
       "size": 4,
       "type": "u32",
-      "name": "unk_154c"
+      "name": "unk_154c",
+      "note": "model_controller_value. wm_landing_recover stores 0xff; d_ac_py_calc_model passes the field to the controller setter."
     },
     {
       "offset": 5456,
       "size": 4,
       "type": "u32",
-      "name": "unk_1550"
+      "name": "unk_1550",
+      "note": "cannon_warp_demo_countdown. d_ac_py_initialize_state_demo_cannon_warp sets 60; d_ac_py_execute_state_demo_cannon_warp tests zero and otherwise decrements it."
     },
     {
       "offset": 5460,
@@ -189,7 +195,8 @@
       "offset": 5476,
       "size": 4,
       "type": "u32",
-      "name": "unk_1564"
+      "name": "unk_1564",
+      "note": "jump_count. jump_set clears it. calc_jump_count increments it."
     },
     {
       "offset": 5480,
@@ -201,7 +208,8 @@
       "offset": 5481,
       "size": 1,
       "type": "u8",
-      "name": "unk_1569"
+      "name": "unk_1569",
+      "note": "wall_slide_reentry_gate. d_ac_py_finalize_state_wall_slide and d_ac_py_execute_state_wall_jump set the byte; d_ac_py_check_wall_slide_enable requires zero."
     },
     {
       "offset": 5484,
@@ -213,13 +221,15 @@
       "offset": 6080,
       "size": 2,
       "type": "u16",
-      "name": "unk_17c0"
+      "name": "unk_17c0",
+      "note": "spin_hip_attack_saved_turn. finalize_state_spin_hip_attack clears it. execute_state_spin_hip_attack reads and saves the turn used by that state."
     },
     {
       "offset": 6084,
       "size": 4,
       "type": "u32",
-      "name": "unk_17c4"
+      "name": "unk_17c4",
+      "note": "propeller_fly_up_countdown. clear_propel_fly_up_time caps it at 10. propel_action_fly decrements it."
     },
     {
       "offset": 6088,
@@ -231,19 +241,22 @@
       "offset": 6092,
       "size": 2,
       "type": "u16",
-      "name": "unk_17cc"
+      "name": "unk_17cc",
+      "note": "propel_fly_time_reset_flag. d_ac_py_set_propel_action_fly_init clears it; d_ac_py_reset_propel_fly_time skips a repeated reset and sets it on the first reset."
     },
     {
       "offset": 6094,
       "size": 2,
       "type": "u16",
-      "name": "unk_17ce"
+      "name": "unk_17ce",
+      "note": "propeller_stop_sound_id. Propeller flight and fall start assign different IDs. wm_landing_sound_stop reads the halfword as the sound ID."
     },
     {
       "offset": 6096,
       "size": 2,
       "type": "u16",
-      "name": "unk_17d0"
+      "name": "unk_17d0",
+      "note": "propel_fall_state_flag. Propel flight initialization clears it. Entering propel fall sets it, and d_ac_py_execute_state_propel checks it to choose the flight path."
     },
     {
       "offset": 6396,
@@ -261,31 +274,36 @@
       "offset": 6676,
       "size": 4,
       "type": "u32",
-      "name": "unk_1a14"
+      "name": "unk_1a14",
+      "note": "spin_jump_effect_countdown. wm_spinjump_effect decrements it while nonzero. wm_spin_release clears it."
     },
     {
       "offset": 6680,
       "size": 4,
       "type": "u32",
-      "name": "unk_1a18"
+      "name": "unk_1a18",
+      "note": "penguin_slide_ground_countdown. Slide initialization writes 30. execute_state_penguin_slide decrements it when the ground bit is set."
     },
     {
       "offset": 6684,
       "size": 4,
       "type": "i32",
-      "name": "unk_1a1c"
+      "name": "unk_1a1c",
+      "note": "penguin_slide_duration. Slide initialization sets a frame count. execute_state_penguin_slide tests it and assigns a new count for another phase."
     },
     {
       "offset": 6688,
       "size": 4,
       "type": "u32",
-      "name": "unk_1a20"
+      "name": "unk_1a20",
+      "note": "penguin_slide_target_pending. Slide initialization sets it to one. execute_state_penguin_slide tests it before switching to the target-speed path and clears it there."
     },
     {
       "offset": 6692,
       "size": 4,
       "type": "f32",
-      "name": "unk_1a24"
+      "name": "unk_1a24",
+      "note": "penguin_slide_target_speed. d_ac_py_initialize_state_penguin_slide stores the target; execution compares magnitudes and applies it as the forward speed target."
     },
     {
       "offset": 6992,
@@ -297,55 +315,64 @@
       "offset": 7292,
       "size": 4,
       "type": "f32",
-      "name": "unk_1c7c"
+      "name": "unk_1c7c",
+      "note": "ami_roll_origin_x. d_ac_py_set_ami_roll_action copies the input X coordinate; d_ac_py_set_ami_roll_pos_80133860 uses it to position the actor."
     },
     {
       "offset": 7296,
       "size": 4,
       "type": "f32",
-      "name": "unk_1c80"
+      "name": "unk_1c80",
+      "note": "ami_roll_origin_y. d_ac_py_set_ami_roll_action stores input position word +4 alongside X from +0 and Z from +8; the later roll transform reads live actor Y."
     },
     {
       "offset": 7300,
       "size": 4,
       "type": "f32",
-      "name": "unk_1c84"
+      "name": "unk_1c84",
+      "note": "ami_roll_origin_z. d_ac_py_set_ami_roll_action stores the input position record's Z component; d_ac_py_set_ami_roll_pos_80133860 uses it to position the actor."
     },
     {
       "offset": 7304,
       "size": 4,
       "type": "f32",
-      "name": "unk_1c88"
+      "name": "unk_1c88",
+      "note": "ami_roll_x_radius. d_ac_py_set_ami_roll_action stores actor X minus the roll origin X; d_ac_py_set_ami_roll_pos_80133860 uses it as the X amplitude."
     },
     {
       "offset": 7308,
       "size": 4,
       "type": "f32",
-      "name": "unk_1c8c"
+      "name": "unk_1c8c",
+      "note": "ami_roll_z_radius. d_ac_py_set_ami_roll_action sets the Z amplitude; d_ac_py_set_ami_roll_pos_80133860 scales the Z oscillation by it."
     },
     {
       "offset": 7312,
       "size": 2,
       "type": "u16",
-      "name": "unk_1c90"
+      "name": "unk_1c90",
+      "note": "ami_roll_base_yaw. d_ac_py_set_ami_roll_action samples the current Y angle; d_ac_py_set_ami_roll_pos_80133950 adds the roll angle to it."
     },
     {
       "offset": 7316,
       "size": 4,
       "type": "u32",
-      "name": "unk_1c94"
+      "name": "unk_1c94",
+      "note": "vine_roll_substate. vine_action_roll dispatches on it. check_net_punch clears it and end_ami_roll_action sets it to two."
     },
     {
       "offset": 7320,
       "size": 2,
       "type": "u16",
-      "name": "unk_1c98"
+      "name": "unk_1c98",
+      "note": "vine_roll_yaw. Vine initialization copies it to actor yaw. end_ami_roll_action advances the same angle and writes it back."
     },
     {
       "offset": 7324,
       "size": 4,
       "type": "u32",
-      "name": "unk_1c9c"
+      "name": "unk_1c9c",
+      "note": "vine_net_action_countdown. vine_action_net writes five. execute_state_vine decrements it."
     },
     {
       "offset": 7624,
@@ -358,37 +385,43 @@
       "offset": 7628,
       "size": 4,
       "type": "f32",
-      "name": "unk_1dcc"
+      "name": "unk_1dcc",
+      "note": "pole_locked_x. d_ac_py_initialize_state_pole computes the target X; d_ac_py_execute_state_pole writes it back to actor X."
     },
     {
       "offset": 7632,
       "size": 4,
       "type": "u32",
-      "name": "unk_1dd0"
+      "name": "unk_1dd0",
+      "note": "pole_saved_y_bits. Pole setup and execution store actor Y bits; d_ac_py_pole_action_up restores the float from those bits."
     },
     {
       "offset": 7636,
       "size": 4,
       "type": "u32",
-      "name": "unk_1dd4"
+      "name": "unk_1dd4",
+      "note": "pole_action_reentry_gate. d_ac_py_set_pole_jump and d_ac_py_set_pole_shake_jump store 5; d_ac_py_set_pole_action returns while it is nonzero."
     },
     {
       "offset": 7640,
       "size": 2,
       "type": "u16",
-      "name": "unk_1dd8"
+      "name": "unk_1dd8",
+      "note": "latest_rope_angle_word. update_rope_angle takes the newest halfword from the rope record and moves the old sample to +0x1dda."
     },
     {
       "offset": 7642,
       "size": 2,
       "type": "u16",
-      "name": "unk_1dda"
+      "name": "unk_1dda",
+      "note": "previous_rope_angle_word. update_rope_angle copies the old +0x1dd8 sample here. check_start_swing_up uses the saved sample."
     },
     {
       "offset": 7644,
       "size": 2,
       "type": "u16",
-      "name": "unk_1ddc"
+      "name": "unk_1ddc",
+      "note": "rope_angle_sample. d_ac_py_update_rope_angle stores the new sample and copies the previous sample into +0x1dde."
     },
     {
       "offset": 7646,
@@ -406,31 +439,36 @@
       "offset": 7652,
       "size": 4,
       "type": "u32",
-      "name": "unk_1de4"
+      "name": "unk_1de4",
+      "note": "rope_swing_animation_substate. check_start_swing_up sets it, update_rope_swing_anm branches on it, and set_tarzan_rope_action_wait clears it."
     },
     {
       "offset": 7656,
       "size": 4,
       "type": "u32",
-      "name": "unk_1de8"
+      "name": "unk_1de8",
+      "note": "rope_action_inhibit_gate. d_ac_py_tarzan_rope_action_hasigo_hang_down stores 30; d_ac_py_set_tarzan_rope_action returns when the value is nonzero."
     },
     {
       "offset": 7660,
       "size": 4,
       "type": "u32",
-      "name": "unk_1dec"
+      "name": "unk_1dec",
+      "note": "rope_attach_variant. initialize_state_tarzan_rope selects 0, 1, or 2. set_catch_rope_se uses the selection."
     },
     {
       "offset": 7664,
       "size": 4,
       "type": "f32",
-      "name": "unk_1df0"
+      "name": "unk_1df0",
+      "note": "rope_height_adjustment. Rope initialization clears it. execute_state_tarzan_rope adds it to the height from the player base record."
     },
     {
       "offset": 7668,
       "size": 4,
       "type": "u32",
-      "name": "unk_1df4"
+      "name": "unk_1df4",
+      "note": "rope_climb_up_substate. d_ac_py_set_tarzan_rope_action_hasigo_hang_up clears it; d_ac_py_tarzan_rope_action_hasigo_hang_up branches on it and writes substates 1 and 2."
     },
     {
       "offset": 7672,
@@ -466,13 +504,15 @@
       "offset": 8284,
       "size": 4,
       "type": "u32",
-      "name": "unk_205c"
+      "name": "unk_205c",
+      "note": "swim_move_speed_gate. d_ac_py_set_swim_action_swim initializes the field to 4; d_ac_py_set_water_move_speed tests it before changing speed."
     },
     {
       "offset": 8288,
       "size": 1,
       "type": "u8",
-      "name": "unk_2060"
+      "name": "unk_2060",
+      "note": "water_surface_jump_window. set_water_ground_jump and set_uzu_speed_y write 20. set_water_surface_jump takes the alternate jump path when this field is nonzero."
     },
     {
       "offset": 8289,
@@ -491,13 +531,15 @@
       "offset": 8296,
       "size": 4,
       "type": "f32",
-      "name": "unk_2068"
+      "name": "unk_2068",
+      "note": "penguin_swim_tilt_speed. set_pen_water_move_speed stores the calculated tilt speed. set_uzu_speed_f and get_penguin_swin_angle_x use it."
     },
     {
       "offset": 8300,
       "size": 4,
       "type": "f32",
-      "name": "unk_206c"
+      "name": "unk_206c",
+      "note": "penguin_swim_axis_projection. set_pen_water_move_speed stores yaw_scale times cosine. get_penguin_swin_angle_x reads it for the angle calculation."
     },
     {
       "offset": 8304,
@@ -521,13 +563,15 @@
       "offset": 9492,
       "size": 4,
       "type": "u32",
-      "name": "unk_2514"
+      "name": "unk_2514",
+      "note": "fly_damage_variant_index. d_ac_py_initialize_state_fly_damage stores the selected index; d_ac_py_execute_state_fly_damage reads it as an index."
     },
     {
       "offset": 9496,
       "size": 4,
       "type": "u32",
-      "name": "unk_2518"
+      "name": "unk_2518",
+      "note": "quake_state_countdown. initialize_state_quake sets eight. execute_state_quake tests the remaining time and starts a later five-frame phase."
     },
     {
       "offset": 9500,
@@ -539,7 +583,8 @@
       "offset": 9504,
       "size": 2,
       "type": "u16",
-      "name": "unk_2520"
+      "name": "unk_2520",
+      "note": "spin_yaw_step. set_spin_speed assigns 0x2000. execute_state_spin_jump adds it to yaw and lift-up initialization also sets the step."
     },
     {
       "offset": 9512,
@@ -557,7 +602,8 @@
       "offset": 9520,
       "size": 4,
       "type": "u32",
-      "name": "unk_2530"
+      "name": "unk_2530",
+      "note": "yoshi_dismount_jump_countdown. d_ac_py_set_ride_off_yoshi_jump sets 10; d_ac_py_execute_state_jump decrements the nonzero value."
     },
     {
       "offset": 9524,
@@ -587,7 +633,8 @@
       "offset": 10084,
       "size": 4,
       "type": "u32",
-      "name": "unk_2764"
+      "name": "unk_2764",
+      "note": "half_spin_effect_active. wm_halfspin_effect sets the flag when enabling the effect and clears it when disabling it."
     },
     {
       "offset": 10096,
@@ -611,13 +658,15 @@
       "offset": 10112,
       "size": 4,
       "type": "f32",
-      "name": "unk_2780"
+      "name": "unk_2780",
+      "note": "cannon_jump_start_x. d_ac_py_initialize_state_cannon_jump snapshots actor X; d_ac_py_execute_state_cannon_jump subtracts the current X from it."
     },
     {
       "offset": 10116,
       "size": 4,
       "type": "f32",
-      "name": "unk_2784"
+      "name": "unk_2784",
+      "note": "cannon_jump_start_y. d_ac_py_initialize_state_cannon_jump snapshots actor Y; d_ac_py_execute_state_cannon_jump subtracts the current Y from it."
     },
     {
       "offset": 10120,
@@ -629,7 +678,8 @@
       "offset": 10124,
       "size": 4,
       "type": "u32",
-      "name": "unk_278c"
+      "name": "unk_278c",
+      "note": "cannon_jump_countdown. Cannon jump initialization copies the start value; d_ac_py_execute_state_cannon_jump branches on zero and decrements it."
     },
     {
       "offset": 10128,
@@ -641,7 +691,8 @@
       "offset": 10132,
       "size": 4,
       "type": "u32",
-      "name": "unk_2794"
+      "name": "unk_2794",
+      "note": "balloon_state_countdown. d_ac_py_initialize_state_balloon sets 0xd2; d_ac_py_execute_state_balloon tests and decrements the counter."
     },
     {
       "offset": 10136,
@@ -653,13 +704,15 @@
       "offset": 10184,
       "size": 4,
       "type": "u32",
-      "name": "unk_27c8"
+      "name": "unk_27c8",
+      "note": "spin_action_cooldown. set_spin_action writes 30. is_enable_propel_jump and set_spin_action_req test the field."
     },
     {
       "offset": 10188,
       "size": 1,
       "type": "u8",
-      "name": "unk_27cc"
+      "name": "unk_27cc",
+      "note": "stored_action_facing. Both the slide setup and swim-fire action copy actor facing here. Spin fireball setup propagates the stored value."
     },
     {
       "offset": 10192,
@@ -671,19 +724,22 @@
       "offset": 10196,
       "size": 4,
       "type": "u32",
-      "name": "unk_27d4"
+      "name": "unk_27d4",
+      "note": "spin_lift_candidate_id. d_ac_py_check_spin_lift_up_reserve stores FBase::id; d_ac_py_set_spin_lift_up_reserve resolves that ID into the actor."
     },
     {
       "offset": 10200,
       "size": 4,
       "type": "f32",
-      "name": "unk_27d8"
+      "name": "unk_27d8",
+      "note": "spin_lift_candidate_distance. d_ac_py_check_spin_lift_up_reserve keeps the lower candidate distance; d_ac_py_clear_spin_lift_up_reserve restores the search limit."
     },
     {
       "offset": 10204,
       "size": 4,
       "type": "f32",
-      "name": "unk_27dc"
+      "name": "unk_27dc",
+      "note": "lift_up_scale_factor. The lift-up state starts it at zero, adjusts it during execution, and finalizes it at one; wm_scale_by_id_table multiplies by it."
     },
     {
       "offset": 10208,
@@ -695,7 +751,8 @@
       "offset": 10212,
       "size": 4,
       "type": "u32",
-      "name": "unk_27e4"
+      "name": "unk_27e4",
+      "note": "lift_up_frame_count. d_ac_py_initialize_state_lift_up clears it; d_ac_py_execute_state_lift_up increments it and checks it against 0x13."
     },
     {
       "offset": 10216,
@@ -725,19 +782,22 @@
       "offset": 10232,
       "size": 4,
       "type": "u32",
-      "name": "unk_27f8"
+      "name": "unk_27f8",
+      "note": "follow_effect_kind. set_follow_effect stores the kind and branches on it. update_follow_effect clears it when the follow effect ends."
     },
     {
       "offset": 10236,
       "size": 4,
       "type": "u32",
-      "name": "unk_27fc"
+      "name": "unk_27fc",
+      "note": "power_up_effect_countdown. Both item pickup and midway power-up initialize it to 90. end_power_up_effect checks the remaining time."
     },
     {
       "offset": 10240,
       "size": 4,
       "type": "u32",
-      "name": "unk_2800"
+      "name": "unk_2800",
+      "note": "midway_power_up_effect_flag. d_ac_py_set_item_get_effect clears it; d_ac_py_set_chukan_power_up_effect sets it; both update and end use it to select the effect path."
     },
     {
       "offset": 10244,
@@ -785,19 +845,22 @@
       "offset": 10860,
       "size": 4,
       "type": "f32",
-      "name": "unk_2a6c"
+      "name": "unk_2a6c",
+      "note": "ice_draw_x_offset. get_ice_draw_pos uses this float as an X offset. Rope execution computes it and rope finalization clears it."
     },
     {
       "offset": 10864,
       "size": 4,
       "type": "f32",
-      "name": "unk_2a70"
+      "name": "unk_2a70",
+      "note": "rope_and_door_y_offset. Rope finalization clears this offset and door movement can set it. set_cc_data_direct adds it to collision Y."
     },
     {
       "offset": 10868,
       "size": 4,
       "type": "f32",
-      "name": "unk_2a74"
+      "name": "unk_2a74",
+      "note": "power_change_y_offset. change_reverse_scale_set computes this term from the scale blend. set_cc_data_direct adds it to collision Y."
     },
     {
       "offset": 10872,
@@ -816,7 +879,8 @@
       "offset": 10880,
       "size": 4,
       "type": "u32",
-      "name": "unk_2a80"
+      "name": "unk_2a80",
+      "note": "landing_condition_flag. wm_land_condition_set assigns zero or one from the landing condition. wm_landing_finish tests the flag."
     },
     {
       "offset": 10884,
@@ -828,7 +892,8 @@
       "offset": 10886,
       "size": 2,
       "type": "u16",
-      "name": "unk_2a86"
+      "name": "unk_2a86",
+      "note": "spin_speed_reentry_gate. d_ac_py_set_spin_speed requires zero before applying speed and writes 0x1e on success."
     },
     {
       "offset": 10888,
@@ -852,7 +917,8 @@
       "offset": 10898,
       "size": 2,
       "type": "u16",
-      "name": "unk_2a92"
+      "name": "unk_2a92",
+      "note": "balloon_help_voice_gate. d_ac_py_set_balloon_help_voice requires zero before triggering and writes 0x78 when it triggers."
     },
     {
       "offset": 11496,

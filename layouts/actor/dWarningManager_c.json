@@ -68,7 +68,8 @@
       "offset": 2237,
       "size": 1,
       "type": "u8",
-      "name": "unk_8bd"
+      "name": "unk_8bd",
+      "note": "battery_warning_active. The all-warning cleanup clears this flag. The battery state restores the prior event when it becomes zero."
     },
     {
       "offset": 2242,
@@ -92,7 +93,8 @@
       "offset": 2825,
       "size": 1,
       "type": "u8",
-      "name": "unk_b09"
+      "name": "unk_b09",
+      "note": "save_error_window_active. Save-error display setup checks the active byte. The all-warning cleanup clears it and initiates the window dismissal."
     },
     {
       "offset": 2826,
@@ -104,7 +106,8 @@
       "offset": 2828,
       "size": 4,
       "type": "u32",
-      "name": "unk_b0c"
+      "name": "unk_b0c",
+      "note": "warning_state_controller_vtable. The constructor installs the state controller vtable. d_warning_manager_execute reads it for virtual dispatch."
     },
     {
       "offset": 2832,
@@ -140,13 +143,15 @@
       "offset": 2888,
       "size": 4,
       "type": "u32",
-      "name": "unk_b48"
+      "name": "unk_b48",
+      "note": "saved_warning_return_event. Low-battery detection saves the controller query result. Battery execution passes that value back to the controller on return."
     },
     {
       "offset": 2892,
       "size": 4,
       "type": "u32",
-      "name": "unk_b4c"
+      "name": "unk_b4c",
+      "note": "previous_warning_return_event. Connect-cut checking copies the outgoing return event here. Warning-error execution restores it."
     },
     {
       "offset": 2896,
@@ -182,19 +187,22 @@
       "offset": 2916,
       "size": 4,
       "type": "u32",
-      "name": "unk_b64"
+      "name": "unk_b64",
+      "note": "warning_input_index. Warning checking records the input index. warning_manager_hit_any_key uses it to index the input table."
     },
     {
       "offset": 2920,
       "size": 4,
       "type": "u32",
-      "name": "unk_b68"
+      "name": "unk_b68",
+      "note": "current_warning_mode. Battery detection sets mode three. Battery execution restores the value saved at +0xb6c."
     },
     {
       "offset": 2924,
       "size": 4,
       "type": "u32",
-      "name": "unk_b6c"
+      "name": "unk_b6c",
+      "note": "prior_warning_mode. Battery detection preserves the outgoing mode here. Battery execution restores it."
     },
     {
       "offset": 2928,
@@ -206,13 +214,15 @@
       "offset": 2932,
       "size": 4,
       "type": "u32",
-      "name": "unk_b74"
+      "name": "unk_b74",
+      "note": "warning_slot_queue_write_index. queue_player_slot_in_ring_8010e600 reads and advances the index. The all-warning cleanup clears it."
     },
     {
       "offset": 2936,
       "size": 4,
       "type": "u32",
-      "name": "unk_b78"
+      "name": "unk_b78",
+      "note": "warning_slot_queue_read_index. Connect-cut checking reads this queue cursor. Creation and all-warning cleanup reset it."
     },
     {
       "offset": 2940,
@@ -248,19 +258,22 @@
       "offset": 2957,
       "size": 1,
       "type": "u8",
-      "name": "unk_b8d"
+      "name": "unk_b8d",
+      "note": "low_battery_check_pending. d_warning_manager_execute tests it to select the battery check. That check clears it."
     },
     {
       "offset": 2958,
       "size": 1,
       "type": "u8",
-      "name": "unk_b8e"
+      "name": "unk_b8e",
+      "note": "connection_error_pending. Queueing a player slot sets it and d_warning_manager_execute uses it. Warning-error execution clears it."
     },
     {
       "offset": 2959,
       "size": 1,
       "type": "u8",
-      "name": "unk_b8f"
+      "name": "unk_b8f",
+      "note": "save_error_pending. Boot's error-window setup sets it. d_warning_manager_execute checks it and save-error execution clears it."
     },
     {
       "offset": 2960,

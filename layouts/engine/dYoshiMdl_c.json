@@ -56,7 +56,8 @@
       "offset": 344,
       "size": 4,
       "type": "u32",
-      "name": "unk_158"
+      "name": "unk_158",
+      "note": "pending_body_animation. set_mode_anim_800fedd0 clears it with the all-ones sentinel. mdl_set_body_anm reads it as a pending animation selection."
     },
     {
       "offset": 352,
@@ -74,7 +75,8 @@
       "offset": 372,
       "size": 4,
       "type": "u32",
-      "name": "unk_174"
+      "name": "unk_174",
+      "note": "texture_pattern_frame_countdown. Model creation initializes the count. update_yoshi_model_tex_pat_timer_800fe8f0 advances the timer and writes the resulting frames."
     },
     {
       "offset": 380,
@@ -146,13 +148,15 @@
       "offset": 588,
       "size": 4,
       "type": "u32",
-      "name": "unk_24c"
+      "name": "unk_24c",
+      "note": "player_model_resource_selector. create_player_model_800fe360 saves the model selector. mdl_get_player_object_res indexes resources with it."
     },
     {
       "offset": 592,
       "size": 4,
       "type": "u32",
-      "name": "unk_250"
+      "name": "unk_250",
+      "note": "player_model_resource_handle. mdl_get_player_object_res saves the loaded handle and forwards it to the later resource setup."
     },
     {
       "offset": 660,
@@ -164,7 +168,8 @@
       "offset": 664,
       "size": 4,
       "type": "f32",
-      "name": "unk_298"
+      "name": "unk_298",
+      "note": "tongue_collision_distance. mdl_set_tongue_cc_check stores the selected distance. mdl_update_tongue_mtx reads it as its threshold."
     },
     {
       "offset": 668,

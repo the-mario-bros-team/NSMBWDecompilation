@@ -267,6 +267,7 @@ struct App {
     title_at: Instant,
     title_presents: u64,
     title_games: u64,
+    title_coalesced: u64,
     shown_fps: f32,
     game_fps: f32,
     emu_ms: f32,
@@ -429,6 +430,28 @@ fn wait_until(deadline: Instant) {
     while Instant::now() < deadline {
         std::thread::yield_now();
     }
+}
+
+/// Whether to omit draws and whether to present a field in the window.
+fn field_draw_plan(
+    skip_candidate: bool,
+    present: bool,
+    needs_readback: bool,
+    native_shot: bool,
+) -> (bool, bool) {
+    let skip = skip_candidate && !needs_readback;
+    (skip && !native_shot, present && !skip)
+}
+
+#[test]
+fn native_shots_keep_full_draws_without_changing_skip_policy() {
+    // A half-rate field keeps its window presentation decision.
+    assert_eq!(field_draw_plan(true, true, false, false), (true, false));
+    assert_eq!(field_draw_plan(true, true, false, true), (false, false));
+    // A coalesced field can also be captured without presenting it.
+    assert_eq!(field_draw_plan(true, false, false, true), (false, false));
+    assert_eq!(field_draw_plan(true, true, true, false), (false, true));
+    assert_eq!(field_draw_plan(false, true, false, true), (false, true));
 }
 
 /// The Music, Sound Effects and Menu Sounds volumes, for the mixer.
@@ -869,15 +892,30 @@ impl App {
         // 30 fps (or the battery saver): every other field is not shown,
         // and only partly drawn (below), unless its EFB is read back.
         let copies = f.out.cmds.iter().any(|c| matches!(c, gx::Cmd::CopyTex(_)));
-        // Above 100% game speed, a field not shown is only partly drawn too.
-        let skip = (self.half_rate() && f.index % 2 == 1 || !present && self.speed() != 100 && self.native()) && !last && !f.wants_efb;
+        let native = self.native();
+        let shot = self
+            .opts
+            .shots
+            .iter()
+            .find(|(n, _)| *n == f.index + 1)
+            .map(|(_, path)| path);
+        let coalesced = native && !present && !last;
+        if self.opts.log_fps && coalesced {
+            self.title_coalesced += 1;
+        }
+        // At a changed game speed, a native field not shown is only partly drawn too.
+        let alternate_field = self.half_rate() && f.index % 2 == 1;
+        let (skip, show) = field_draw_plan(
+            alternate_field || coalesced && self.speed() != 100,
+            present || last,
+            last || f.wants_efb,
+            native && shot.is_some(),
+        );
         // Interpolating, a new field is only shown by the in-between frames,
         // which draw it again: unless its EFB is read back (copies to RAM, CPU
         // peeks, a screenshot), it only needs its textures uploaded and its
         // copy targets made.
-        let native = self.native();
         let prepare_only = !present && !native && !last && !f.wants_efb && !(copies && self.settings.efb_copies_to_ram);
-        let show = (present || last) && !skip;
         let Some(size) = self.window.as_ref().map(|w| w.inner_size()) else { return Ok(()) };
         let rects = if show { self.overlay_rects(size.width, size.height) } else { Vec::new() };
         let (w, h) = if show { (size.width, size.height) } else { (0, 0) };
@@ -885,7 +923,7 @@ impl App {
         if last {
             renderer.set_screenshot(self.opts.screenshot.clone());
         }
-        if let Some((_, path)) = self.opts.shots.iter().find(|(n, _)| *n == f.index + 1) {
+        if let Some(path) = shot {
             // Interpolating, the shot is the next frame shown (in between
             // this field and the one before).
             if native {
@@ -1400,6 +1438,7 @@ impl App {
             w.set_title(&self.title());
         }
         if self.opts.log_fps {
+            let coalesced = std::mem::take(&mut self.title_coalesced);
             say!("title: \"{}\", set in {:.1} ms", self.title(), set.elapsed().as_secs_f32() * 1000.0);
             // Render-thread share of this second: taking fields in,
             // preparing them, showing frames.
@@ -1413,6 +1452,9 @@ impl App {
                 self.emu_ms,
                 self.render_ms
             );
+            if self.native() {
+                say!("native presentation: {coalesced} fields coalesced");
+            }
         }
     }
 
@@ -1821,6 +1863,7 @@ pub fn run(opts: Options) -> Result<(u64, u64), String> {
         title_at: now,
         title_presents: 0,
         title_games: 0,
+        title_coalesced: 0,
         shown_fps: 0.0,
         game_fps: 0.0,
         emu_ms: 0.0,

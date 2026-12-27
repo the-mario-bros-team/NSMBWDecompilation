@@ -511,7 +511,7 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("nsmbw-settings-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join(FILE);
-        let s = Settings { renderer: RendererChoice::D3d11, fps: 0, vsync: true, fullscreen: true, scale: 0.0, widescreen: false, wide_mode: WideMode::Fill, spinning_coins: false, depth_blur: false, perf_monitor: true, battery_saver: true, efb_copies_to_ram: true, perf_size: 120, volume: [80, 70, 60, 50], language: "fr".into(), no_time_limit: true, infinite_lives: true, power_up: 7, cheated: [true, false, true], autosave: false, exit_course: false, p1_character: false, file_characters: [1, 3, 2], power_up_freeze: false, player_collision: false, keymap: {
+        let s = Settings { renderer: RendererChoice::D3d11, fps: 30, vsync: true, fullscreen: true, scale: 0.0, widescreen: false, wide_mode: WideMode::Fill, spinning_coins: false, depth_blur: false, perf_monitor: true, battery_saver: true, efb_copies_to_ram: true, perf_size: 120, volume: [80, 70, 60, 50], language: "fr".into(), no_time_limit: true, infinite_lives: true, power_up: 7, cheated: [true, false, true], autosave: false, exit_course: false, p1_character: false, file_characters: [1, 3, 2], power_up_freeze: false, player_collision: false, keymap: {
             let mut k = Keymap::default();
             k.bind(input::keymap::JUMP, winit::keyboard::KeyCode::Backslash);
             k.bind(input::keymap::RUN, input::keymap::Key::Mouse(5));
@@ -537,9 +537,15 @@ jump = \"A\"
 ").unwrap();
         let old = Settings::load(&path);
         assert_eq!((old.keymap.keys[input::keymap::RESTART].clone(), old.padmap.combos[input::keymap::RESTART].len()), (Settings::default().keymap.keys[input::keymap::RESTART].clone(), 1));
-        let s = Settings { fps: 144, scale: 3.0, ..Settings::default() };
-        s.save(&path);
-        assert_eq!(Settings::load(&path), s);
+        for fps in [0, 144] {
+            let legacy = Settings {
+                fps,
+                scale: 3.0,
+                ..Settings::default()
+            };
+            legacy.save(&path);
+            assert_eq!(Settings::load(&path), Settings { fps: 60, ..legacy });
+        }
         let s = Settings { scale: 0.75, ..Settings::default() };
         s.save(&path);
         assert_eq!(Settings::load(&path), s);

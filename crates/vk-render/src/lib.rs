@@ -2252,6 +2252,11 @@ impl Renderer {
             }
             Some(ranges.map(|(offset, range)| [vk::DescriptorBufferInfo { buffer, offset, range }]))
         };
+        if let Some(infos) = &move_infos {
+            for (i, info) in infos.iter().enumerate() {
+                writes.push(vk::WriteDescriptorSet::default().dst_set(set).dst_binding(3 + i as u32).descriptor_type(vk::DescriptorType::STORAGE_BUFFER).buffer_info(info));
+            }
+        }
         if let Some(infos) = &pulled_infos {
             for (i, info) in infos.iter().enumerate() {
                 writes.push(vk::WriteDescriptorSet::default().dst_set(set).dst_binding(6 + i as u32).descriptor_type(vk::DescriptorType::STORAGE_BUFFER).buffer_info(info));

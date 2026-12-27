@@ -48,7 +48,8 @@
       "offset": 1072,
       "size": 4,
       "type": "u32",
-      "name": "unk_430"
+      "name": "unk_430",
+      "note": "model_binding_handle. da_ice_create_mdl stores the model binding and then reloads it for a binding operation."
     },
     {
       "offset": 1076,
@@ -113,7 +114,8 @@
       "offset": 1328,
       "size": 4,
       "type": "u32",
-      "name": "unk_530"
+      "name": "unk_530",
+      "note": "collision_flags. da_ice_init_collision merges collision flags into this word. Dive and throw initialization set extra bits."
     },
     {
       "offset": 1336,
@@ -243,49 +245,57 @@
       "offset": 1412,
       "size": 4,
       "type": "f32",
-      "name": "unk_584"
+      "name": "unk_584",
+      "note": "attached_actor_x_offset. da_ice_create computes the two actors' X difference. da_ice_enemy_attach adds it back to the attachment X."
     },
     {
       "offset": 1416,
       "size": 4,
       "type": "f32",
-      "name": "unk_588"
+      "name": "unk_588",
+      "note": "attached_actor_y_offset. da_ice_create computes the Y difference. da_ice_enemy_attach incorporates it into the vertical attachment position."
     },
     {
       "offset": 1420,
       "size": 4,
       "type": "f32",
-      "name": "unk_58c"
+      "name": "unk_58c",
+      "note": "attached_actor_z_offset. da_ice_create computes the Z difference. da_ice_enemy_attach incorporates it into the attachment Z."
     },
     {
       "offset": 1424,
       "size": 4,
       "type": "u32",
-      "name": "unk_590"
+      "name": "unk_590",
+      "note": "freeze_start_x_bits. da_ice_create saves actor X as a word. Freeze finalization restores the attachment coordinate from those bits."
     },
     {
       "offset": 1428,
       "size": 4,
       "type": "u32",
-      "name": "unk_594"
+      "name": "unk_594",
+      "note": "freeze_start_y_bits. da_ice_create saves actor Y as a word. Freeze finalization restores the attachment coordinate from those bits."
     },
     {
       "offset": 1432,
       "size": 4,
       "type": "u32",
-      "name": "unk_598"
+      "name": "unk_598",
+      "note": "freeze_start_z_bits. da_ice_create saves actor Z as a word. Freeze finalization restores the attachment coordinate from those bits."
     },
     {
       "offset": 1436,
       "size": 4,
       "type": "f32",
-      "name": "unk_59c"
+      "name": "unk_59c",
+      "note": "attachment_base_x. da_ice_enemy_attach adds the saved X offset to this base. da_ice_shake adds the shake displacement here."
     },
     {
       "offset": 1440,
       "size": 4,
       "type": "f32",
       "name": "unk_5a0",
+      "note": "attachment_base_y. da_ice_final_update stores the sampled Y. da_ice_enemy_attach reads it as the base height.",
       "evidence": "accessed as f32 in ice.rs"
     },
     {
@@ -293,13 +303,15 @@
       "size": 4,
       "type": "f32",
       "name": "unk_5a4",
+      "note": "attachment_base_z. da_ice_final_update stores the sampled Z. da_ice_enemy_attach reads it as the base depth.",
       "evidence": "accessed as f32 in ice.rs"
     },
     {
       "offset": 1448,
       "size": 4,
       "type": "u32",
-      "name": "unk_5a8"
+      "name": "unk_5a8",
+      "note": "saved_update_x_bits. Creation and the state update save actor X as bits. da_ice_final_update reads the stored float."
     },
     {
       "offset": 1452,
@@ -317,13 +329,15 @@
       "offset": 1460,
       "size": 4,
       "type": "f32",
-      "name": "unk_5b4"
+      "name": "unk_5b4",
+      "note": "scaled_ice_extent_x. da_ice_init_size multiplies the source X extent by the X scale. da_ice_set_bc uses the result in collision setup."
     },
     {
       "offset": 1464,
       "size": 4,
       "type": "f32",
-      "name": "unk_5b8"
+      "name": "unk_5b8",
+      "note": "scaled_ice_extent_y. da_ice_init_size multiplies the source Y extent by the Y scale. da_ice_set_bc uses the result to size the vertical sensor."
     },
     {
       "offset": 1468,
@@ -348,19 +362,22 @@
       "offset": 1480,
       "size": 4,
       "type": "f32",
-      "name": "unk_5c8"
+      "name": "unk_5c8",
+      "note": "float_speed_limit. Float state execution selects this limit. da_ice_calc_float_speed reads it to constrain the result."
     },
     {
       "offset": 1484,
       "size": 4,
       "type": "f32",
-      "name": "unk_5cc"
+      "name": "unk_5cc",
+      "note": "float_state_speed. da_ice_execute_state_float reads the prior speed, adds the increment, and stores the new speed. Small float resets it."
     },
     {
       "offset": 1488,
       "size": 2,
       "type": "s16",
-      "name": "unk_5d0"
+      "name": "unk_5d0",
+      "note": "float_rotation_phase. Toge-float initialization clears it. da_ice_calc_float_angle adds the step and saves the new halfword."
     },
     {
       "offset": 1496,
@@ -378,13 +395,15 @@
       "offset": 1504,
       "size": 2,
       "type": "s16",
-      "name": "unk_5e0"
+      "name": "unk_5e0",
+      "note": "shake_phase_increment. da_ice_shake advances this value by 0x180 and then adds it to the other shake phase."
     },
     {
       "offset": 1506,
       "size": 2,
       "type": "s16",
-      "name": "unk_5e2"
+      "name": "unk_5e2",
+      "note": "accumulated_shake_phase. da_ice_shake adds the increment from +0x5e0 and saves the result separately."
     },
     {
       "offset": 1508,
@@ -402,7 +421,8 @@
       "offset": 1520,
       "size": 2,
       "type": "u16",
-      "name": "unk_5f0"
+      "name": "unk_5f0",
+      "note": "float_wait_phase. Float-wait initialization clears it. Execution advances it by 0x280 and saves the updated angle."
     },
     {
       "offset": 1524,
@@ -420,19 +440,22 @@
       "offset": 1532,
       "size": 4,
       "type": "f32",
-      "name": "unk_5fc"
+      "name": "unk_5fc",
+      "note": "fall_start_y. da_ice_initialize_state_fall snapshots the actor Y. Fall execution computes the drop from the saved value."
     },
     {
       "offset": 1536,
       "size": 4,
       "type": "i32",
-      "name": "unk_600"
+      "name": "unk_600",
+      "note": "initial_collision_countdown. Creation starts it at two. Pre-execute decrements it and collision initialization checks whether it is still positive."
     },
     {
       "offset": 1540,
       "size": 4,
       "type": "u32",
-      "name": "unk_604"
+      "name": "unk_604",
+      "note": "airborne_state_countdown. Hop initialization sets three. Air and dive execution use the countdown."
     },
     {
       "offset": 1544,
@@ -445,6 +468,7 @@
       "size": 4,
       "type": "u32",
       "name": "unk_60c",
+      "note": "ice_break_requested. Both normal and float break requests set the flag. The head collision callback checks it before acting.",
       "evidence": "accessed as u32 in ice.rs"
     },
     {
@@ -457,19 +481,22 @@
       "offset": 1556,
       "size": 4,
       "type": "u32",
-      "name": "unk_614"
+      "name": "unk_614",
+      "note": "ice_creation_variant. Creation extracts bits 24 through 27 of the actor parameters and dispatches on the stored value."
     },
     {
       "offset": 1560,
       "size": 4,
       "type": "u32",
-      "name": "unk_618"
+      "name": "unk_618",
+      "note": "ice_carry_weight_class. da_ice_init_weight assigns the class. da_ice_can_carry rejects values at or above two."
     },
     {
       "offset": 1564,
       "size": 4,
       "type": "u32",
-      "name": "unk_61c"
+      "name": "unk_61c",
+      "note": "linked_enemy_ice_manager. Creation points at the enemy's member at +0x484. da_ice_get_manager returns the saved address."
     },
     {
       "offset": 1568,

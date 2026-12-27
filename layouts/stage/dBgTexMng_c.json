@@ -29,6 +29,7 @@
       "size": 4,
       "type": "u32",
       "name": "unk_24",
+      "note": "tile_texture_buffer_address. stage_tex_manager_init stores the texture buffer and computes per-unit upload destinations from it.",
       "evidence": "accessed as u32 in bg_tex_mng.rs"
     },
     {
@@ -78,6 +79,7 @@
       "size": 4,
       "type": "u32",
       "name": "unk_34",
+      "note": "texture_animation_list_head. stage_tex_anim_insert updates this head. stage_anim_step_all traverses it and stage_anim_list_release clears it.",
       "evidence": "accessed as u32 in bg_tex_mng.rs"
     },
     {

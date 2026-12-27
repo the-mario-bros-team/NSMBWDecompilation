@@ -15403,8 +15403,8 @@ pub unsafe fn nw4r_snd_sound_archive_player_load_group(this: usize, slot: u32, s
 ///
 /// # Confidence
 /// high - the resolve call, the `-1` guard and the forwarded call are literal.
-pub unsafe fn nw4r_snd_sound_archive_player_load_group_80279ce0(this: usize, source: u32, chunk: u32) -> u32 {
-    let slot = platform::call1(FUN_80275750, Nw4rSndSoundArchivePlayer::at(this).sound_archive());
+pub unsafe fn nw4r_snd_sound_archive_player_load_group_80279ce0(this: usize, name: u32, source: u32, chunk: u32) -> u32 {
+    let slot = platform::call2(FUN_80275750, Nw4rSndSoundArchivePlayer::at(this).sound_archive(), name);
     if slot == 0xffff_ffff {
         0
     } else {

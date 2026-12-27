@@ -32219,7 +32219,7 @@ unsafe fn n_8019ba00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80180_801c0::is_value_at_most_29_8019ba00(gprs[3] as u32) as u32
+        nsmbw::subsystems::r80180_801c0::is_value_at_most_29_8019ba00(gprs[4] as u32) as u32
     })
 }
 

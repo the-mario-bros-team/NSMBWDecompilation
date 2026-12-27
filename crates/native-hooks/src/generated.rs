@@ -7011,7 +7011,12 @@ unsafe fn n_80279ce0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::audio::seq::nw4r_snd_sound_archive_player_load_group_80279ce0(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32) as u32
+        nsmbw::audio::seq::nw4r_snd_sound_archive_player_load_group_80279ce0(
+            gprs[3] as usize,
+            gprs[4] as u32,
+            gprs[5] as u32,
+            gprs[6] as u32,
+        ) as u32
     })
 }
 
@@ -191357,7 +191362,7 @@ unsafe fn n_802a3130(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::render::gx_band::nw4r_ef_draw_stripe_strategy_get_stripe_texmap_type(gprs[3] as usize) as u32
+        nsmbw::render::gx_band::nw4r_ef_draw_stripe_strategy_get_stripe_texmap_type(gprs[4] as usize) as u32
     })
 }
 
@@ -191602,7 +191607,7 @@ unsafe fn n_802a7ff0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::render::gx_band::nw4r_ef_draw_smooth_stripe_strategy_get_draw_order(gprs[3] as usize) as u32
+        nsmbw::render::gx_band::nw4r_ef_draw_smooth_stripe_strategy_get_draw_order(gprs[4] as usize) as u32
     })
 }
 
@@ -191614,7 +191619,7 @@ unsafe fn n_802a8000(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::render::gx_band::nw4r_ef_draw_smooth_stripe_strategy_get_stripe_texmap_type(gprs[3] as usize) as u32
+        nsmbw::render::gx_band::nw4r_ef_draw_smooth_stripe_strategy_get_stripe_texmap_type(gprs[4] as usize) as u32
     })
 }
 

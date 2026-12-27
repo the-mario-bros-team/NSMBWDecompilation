@@ -43,6 +43,7 @@
       "size": 4,
       "type": "f32",
       "name": "unk_40",
+      "note": "line_motion_current_x. Line state updates store the current X. line_clamp_x_to_target_span limits it using the target.",
       "evidence": "accessed as f32 in line_mng.rs"
     },
     {
@@ -50,6 +51,7 @@
       "size": 4,
       "type": "f32",
       "name": "unk_44",
+      "note": "line_motion_current_y. The height state advances current Y. line_clamp_y_to_target_span limits it using the target.",
       "evidence": "accessed as f32 in line_mng.rs"
     },
     {
@@ -71,6 +73,7 @@
       "size": 4,
       "type": "f32",
       "name": "unk_50",
+      "note": "line_intersection_target_x. Line intersection and height checks store X here. line_clamp_x_to_target_span reads the target.",
       "evidence": "accessed as f32 in line_mng.rs"
     },
     {
@@ -78,6 +81,7 @@
       "size": 4,
       "type": "f32",
       "name": "unk_54",
+      "note": "line_intersection_target_y. Line intersection and height checks store Y here. line_clamp_y_to_target_span reads the target.",
       "evidence": "accessed as f32 in line_mng.rs"
     },
     {
@@ -85,6 +89,7 @@
       "size": 4,
       "type": "f32",
       "name": "unk_58",
+      "note": "circle_next_x. d_line_mng_circle_nextpos_set stores next X. d_line_mng_move_on_circle_speedset copies it into current X.",
       "evidence": "accessed as f32 in line_mng.rs"
     },
     {
@@ -92,6 +97,7 @@
       "size": 4,
       "type": "f32",
       "name": "unk_5c",
+      "note": "circle_next_y. d_line_mng_circle_nextpos_set stores next Y. d_line_mng_move_on_circle_speedset copies it into current Y.",
       "evidence": "accessed as f32 in line_mng.rs"
     },
     {
@@ -99,6 +105,7 @@
       "size": 4,
       "type": "f32",
       "name": "unk_60",
+      "note": "signed_line_motion_speed. d_line_mng_init stores the chosen speed. d_line_mng_change_dir negates it.",
       "evidence": "accessed as f32 in line_mng.rs"
     },
     {
@@ -106,6 +113,7 @@
       "size": 2,
       "type": "u16",
       "name": "unk_64",
+      "note": "line_rotation_angle. Line intersection saves the angle. d_line_mng_calc_rotate_to_circle_rev reads it for the rotation.",
       "evidence": "accessed as u16 in line_mng.rs"
     },
     {
@@ -127,6 +135,7 @@
       "size": 1,
       "type": "u8",
       "name": "unk_68",
+      "note": "line_motion_direction_bit. d_line_mng_init clears it. d_line_mng_change_dir toggles it with XOR 1.",
       "evidence": "accessed as u8 in line_mng.rs"
     },
     {
@@ -134,6 +143,7 @@
       "size": 1,
       "type": "u8",
       "name": "unk_69",
+      "note": "line_termination_mode. d_line_mng_init stores the requested mode. d_line_mng_check_term branches on the field.",
       "evidence": "accessed as u8 in line_mng.rs"
     },
     {
@@ -148,6 +158,7 @@
       "size": 4,
       "type": "u32",
       "name": "unk_6c",
+      "note": "line_move_dispatch_vtable. d_line_mng_construct installs alternative vtables. d_line_mng_move reads the pointer for the movement dispatch.",
       "evidence": "accessed as u32 in line_mng.rs"
     },
     {

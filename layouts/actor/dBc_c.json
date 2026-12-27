@@ -13,43 +13,50 @@
       "offset": 4,
       "size": 4,
       "type": "u32",
-      "name": "unk_4"
+      "name": "unk_4",
+      "note": "collision_actor_pointer. d_bc_set binds the owner. bg_scene_object_filter compares it with the candidate owner."
     },
     {
       "offset": 8,
       "size": 4,
       "type": "u32",
-      "name": "unk_8"
+      "name": "unk_8",
+      "note": "foot_sensor_record. d_bc_set stores the third argument here. d_bc_get_foot_ofs uses that record when calculating the foot offset."
     },
     {
       "offset": 12,
       "size": 4,
       "type": "u32",
-      "name": "unk_c"
+      "name": "unk_c",
+      "note": "contact_snap_sensor_pointer. d_bc_set stores the fourth argument. scroll_layer_hit_snap_point_to_grid reads the sensor's first word through it."
     },
     {
       "offset": 16,
       "size": 4,
       "type": "u32",
-      "name": "unk_10"
+      "name": "unk_10",
+      "note": "contact_sweep_sensor_pointer. d_bc_set stores the fifth argument. scroll_layer_sweep_snap_first_hit_to_grid reads the sensor's first word through it."
     },
     {
       "offset": 20,
       "size": 4,
       "type": "u32",
-      "name": "unk_14"
+      "name": "unk_14",
+      "note": "actor_position_pointer. d_bc_set stores owner plus DBaseActor::OFFSET_POS. The contact probe reads the source coordinates through it."
     },
     {
       "offset": 24,
       "size": 4,
       "type": "u32",
-      "name": "unk_18"
+      "name": "unk_18",
+      "note": "actor_previous_position_pointer. d_bc_set stores owner plus DBaseActor::OFFSET_PREV_POS. d_bc_check_bg_plr uses it to calculate the position delta."
     },
     {
       "offset": 28,
       "size": 4,
       "type": "u32",
-      "name": "unk_1c"
+      "name": "unk_1c",
+      "note": "actor_speed_pointer. d_bc_set stores owner plus DBaseActor::OFFSET_SPEED. d_bc_check_foot reads the X speed through it."
     },
     {
       "offset": 32,
@@ -73,13 +80,15 @@
       "offset": 44,
       "size": 4,
       "type": "f32",
-      "name": "unk_2c"
+      "name": "unk_2c",
+      "note": "actor_horizontal_delta. d_bc_check_bg_plr subtracts previous X from current X. d_bc_check_bg_plr_lr tests the result's sign."
     },
     {
       "offset": 48,
       "size": 4,
       "type": "f32",
-      "name": "unk_30"
+      "name": "unk_30",
+      "note": "actor_collision_vertical_delta. d_bc_check_bg_plr starts with current Y minus previous Y and applies its probe bounds to the value. d_bc_check_foot_dfc0 uses it."
     },
     {
       "offset": 52,
@@ -115,13 +124,15 @@
       "offset": 88,
       "size": 4,
       "type": "u32",
-      "name": "unk_58"
+      "name": "unk_58",
+      "note": "ride_background_owner_pointer. d_bc_set_ride_on_obj_bg stores the selected background owner. d_bc_check_ride_player clears the slot on its reset path."
     },
     {
       "offset": 92,
       "size": 4,
       "type": "u32",
-      "name": "unk_5c"
+      "name": "unk_5c",
+      "note": "head_contact_entry_pointer. The head-object collision check stores the matching entry. d_bc_check_link reads this pointer as its parent candidate."
     },
     {
       "offset": 96,
@@ -187,13 +198,15 @@
       "offset": 136,
       "size": 4,
       "type": "u32",
-      "name": "unk_88"
+      "name": "unk_88",
+      "note": "background_contact_flags. d_bc_check_ride_player sets bit 0x8000. The stage segment probe tests bit 0x10000 and d_bc_clear clears the word."
     },
     {
       "offset": 140,
       "size": 4,
       "type": "u32",
-      "name": "unk_8c"
+      "name": "unk_8c",
+      "note": "previous_background_contact_flags. d_bc_check_bg_plr copies the current contact flags before the next probe. Lateral collision checks test the saved bits."
     },
     {
       "offset": 144,
@@ -205,7 +218,8 @@
       "offset": 148,
       "size": 4,
       "type": "u32",
-      "name": "unk_94"
+      "name": "unk_94",
+      "note": "foot_surface_attribute_bits. d_bc_check_foot clears the field. The foot probe writes a surface class and the right-attribute query tests its low bit."
     },
     {
       "offset": 152,
@@ -247,25 +261,29 @@
       "offset": 160,
       "size": 4,
       "type": "u32",
-      "name": "unk_a0"
+      "name": "unk_a0",
+      "note": "packed_foot_surface_attribute. d_bc_set_foot_attr shifts the tag by 16. d_bc_get_foot_attr reads the byte from those high bits."
     },
     {
       "offset": 164,
       "size": 1,
       "type": "u8",
-      "name": "unk_a4"
+      "name": "unk_a4",
+      "note": "foot_surface_attribute_tag. d_bc_set_foot_attr stores the unshifted tag. d_bc_check_foot_attr uses it to look up the current priority."
     },
     {
       "offset": 168,
       "size": 4,
       "type": "u32",
-      "name": "unk_a8"
+      "name": "unk_a8",
+      "note": "packed_head_surface_attribute. d_bc_check_head_attr stores the candidate word. d_bc_get_head_attr extracts bits 16 through 23."
     },
     {
       "offset": 172,
       "size": 1,
       "type": "u8",
-      "name": "unk_ac"
+      "name": "unk_ac",
+      "note": "head_surface_attribute_tag. d_bc_check_head_attr extracts bits 16 through 23 and stores the tag separately for priority tests."
     },
     {
       "offset": 173,
@@ -307,7 +325,8 @@
       "offset": 190,
       "size": 2,
       "type": "u16",
-      "name": "unk_be"
+      "name": "unk_be",
+      "note": "background_slope_angle. The scroll contact probe writes the computed angle. d_bc_get_saka_angle reads the stored halfword as signed."
     },
     {
       "offset": 192,
@@ -361,7 +380,8 @@
       "offset": 224,
       "size": 1,
       "type": "u8",
-      "name": "unk_e0"
+      "name": "unk_e0",
+      "note": "background_damage_flags. d_bc_set_bg_damage_flag ORs in damage bits. The wall check masks bits and d_bc_clear_damage clears the byte."
     },
     {
       "offset": 225,
@@ -403,7 +423,8 @@
       "offset": 236,
       "size": 1,
       "type": "u8",
-      "name": "unk_ec"
+      "name": "unk_ec",
+      "note": "collision_layer. d_bc_check_bg_plr copies the owner's layer. d_bc_check_dokan_down uses the saved layer."
     },
     {
       "offset": 237,

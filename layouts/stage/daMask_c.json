@@ -8,6 +8,7 @@
       "size": 4,
       "type": "u32",
       "name": "unk_394",
+      "note": "source_player_position_x. da_mask_calculate copies the selected player X and can reuse it as the mask center.",
       "evidence": "accessed as u32 in da_mask.rs"
     },
     {
@@ -22,6 +23,7 @@
       "size": 4,
       "type": "u32",
       "name": "unk_39c",
+      "note": "source_player_position_z. da_mask_calculate copies the selected player Z and can reuse it as the mask center.",
       "evidence": "accessed as u32 in da_mask.rs"
     },
     {
@@ -29,6 +31,7 @@
       "size": 4,
       "type": "u32",
       "name": "unk_3a0",
+      "note": "mask_center_x. da_mask_calculate chooses the normal or linked actor X. The cave mask size test uses it as the first coordinate.",
       "evidence": "accessed as u32 in da_mask.rs"
     },
     {
@@ -43,6 +46,7 @@
       "size": 4,
       "type": "u32",
       "name": "unk_3a8",
+      "note": "mask_center_z. da_mask_calculate chooses the normal or linked actor Z. The cave mask size test uses it as the third coordinate.",
       "evidence": "accessed as u32 in da_mask.rs"
     },
     {
@@ -57,6 +61,7 @@
       "size": 4,
       "type": "f32",
       "name": "unk_3b0",
+      "note": "cave_mask_size_parameter. da_mask_calc_cave_size sets the float and supplies it to the later mask sizing operation.",
       "evidence": "accessed as f32 in da_mask.rs"
     },
     {
@@ -78,6 +83,7 @@
       "size": 4,
       "type": "f32",
       "name": "unk_3bc",
+      "note": "dark_mask_base_size. The dark size routine initializes it. The player dark mask routine scales the stored base.",
       "evidence": "accessed as f32 in da_mask.rs"
     },
     {
@@ -85,6 +91,7 @@
       "size": 4,
       "type": "f32",
       "name": "unk_3c0",
+      "note": "dark_mask_secondary_size_parameter. The dark size routine selects this float and passes it as its second sizing parameter.",
       "evidence": "accessed as f32 in da_mask.rs"
     },
     {

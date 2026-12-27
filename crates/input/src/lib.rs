@@ -223,10 +223,16 @@ impl Inputs {
         let Some(pads) = &mut self.pads else { return };
         for (player, name) in pads.update() {
             println!("gamepad {} ({name}) is player {}", player + 1, player + 1);
-            self.on[player] = true;
-            self.rumbling[player] = false;
-            self.pad_motion[player].reset();
+            self.connect_pad(player);
         }
+    }
+
+    fn connect_pad(&mut self, player: usize) {
+        self.on[player] = true;
+        self.rumbling[player] = false;
+        self.pad_motion[player].reset();
+        self.pad_was[player].clear();
+        self.pad_combos[player].reset();
     }
 
     /// The keys from now on.
@@ -484,6 +490,27 @@ impl Inputs {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_new_pad_does_not_inherit_the_previous_pads_held_buttons() {
+        let mut inputs = Inputs::without_pads();
+        let mut map = padmap::Padmap::default();
+        let first = PadInput::Button(Button::South);
+        let second = PadInput::Button(Button::East);
+        map.take(keymap::A, vec![first, second]);
+        inputs.set_padmap(map);
+
+        inputs.connect_pad(1);
+        inputs.pad_was[1].push(first);
+        inputs.pad_combos[1].step(&[first], Duration::ZERO);
+        assert!(inputs.pad_combos[1].silenced(first));
+
+        inputs.connect_pad(1);
+        inputs.pad_combos[1].step(&[], Duration::from_millis(1));
+        assert!(inputs.pad_combos[1].tapped().is_empty());
+        assert!(inputs.pad_was[1].is_empty());
+        assert!(inputs.on[1]);
+    }
 
     #[test]
     fn keyboard_plays_a_sideways_remote() {

@@ -14,19 +14,22 @@
       "offset": 916,
       "size": 4,
       "type": "u32",
-      "name": "unk_394"
+      "name": "unk_394",
+      "note": "reduction_scale_state. calc_reduction_scale reads a state and writes state 2 or resets it to 0."
     },
     {
       "offset": 920,
       "size": 4,
       "type": "i32",
-      "name": "unk_398"
+      "name": "unk_398",
+      "note": "reduction_scale_countdown. calc_reduction_scale reads the remaining count, decrements it, and checks for zero before ending the reduction."
     },
     {
       "offset": 924,
       "size": 4,
       "type": "f32",
-      "name": "unk_39c"
+      "name": "unk_39c",
+      "note": "player_model_reduction_scale. calc_jump_dai_reduction_scale computes this float. get_reduction_model_scale reads it."
     },
     {
       "offset": 932,
@@ -38,25 +41,29 @@
       "offset": 936,
       "size": 4,
       "type": "u32",
-      "name": "unk_3a8"
+      "name": "unk_3a8",
+      "note": "ignored_player_collision_pointer. set_no_hit_player stores the pointer. cc_call_back compares it to the contacting owner, and the expiry path clears it."
     },
     {
       "offset": 940,
       "size": 4,
       "type": "u32",
-      "name": "unk_3ac"
+      "name": "unk_3ac",
+      "note": "ignored_player_collision_countdown. set_no_hit_player starts it and update_no_hit_player decrements it before clearing the ignored pointer."
     },
     {
       "offset": 944,
       "size": 4,
       "type": "u32",
-      "name": "unk_3b0"
+      "name": "unk_3b0",
+      "note": "background_press_request_bits. set_bg_press_req ORs request bits into this word. update_change clears the requests."
     },
     {
       "offset": 948,
       "size": 4,
       "type": "u32",
-      "name": "unk_3b4"
+      "name": "unk_3b4",
+      "note": "background_press_result_bits. pre_execute resets it. check_press_bg accumulates result bits in it."
     },
     {
       "offset": 952,
@@ -81,13 +88,15 @@
       "offset": 1012,
       "size": 1,
       "type": "u8",
-      "name": "unk_3f4"
+      "name": "unk_3f4",
+      "note": "goal_demo_mode. set_demo_goal_mode updates the byte. is_demo_type checks the mode range and goal-pole execution assigns mode eight."
     },
     {
       "offset": 1016,
       "size": 4,
       "type": "u32",
-      "name": "unk_3f8"
+      "name": "unk_3f8",
+      "note": "pipe_exit_id. da_pl_base_set_demo_out_dokan_action stores the ID; da_pl_base_set_exit_rail_dokan forwards its low byte."
     },
     {
       "offset": 1020,
@@ -99,13 +108,15 @@
       "offset": 1024,
       "size": 4,
       "type": "f32",
-      "name": "unk_400"
+      "name": "unk_400",
+      "note": "demo_target_y. set_demo_goal and door demo setup both store target Y. demo_dokan_move_y combines it with a pipe offset."
     },
     {
       "offset": 1028,
       "size": 4,
       "type": "f32",
-      "name": "unk_404"
+      "name": "unk_404",
+      "note": "demo_target_z. set_demo_goal stores the landing base used by get_demo_goal_land_pos. Door demo setup writes the contact Z value here."
     },
     {
       "offset": 1040,
@@ -117,37 +128,43 @@
       "offset": 1044,
       "size": 4,
       "type": "u32",
-      "name": "unk_414"
+      "name": "unk_414",
+      "note": "exit_pipe_action_mode. set_demo_out_dokan_action assigns a mode and later dispatches using the stored mode."
     },
     {
       "offset": 1048,
       "size": 1,
       "type": "u8",
-      "name": "unk_418"
+      "name": "unk_418",
+      "note": "pipe_exit_direction. The vertical and horizontal pipe-exit initializers store their mode or direction here; vertical exit execution uses it as the side."
     },
     {
       "offset": 1052,
       "size": 4,
       "type": "u32",
-      "name": "unk_41c"
+      "name": "unk_41c",
+      "note": "associated_pipe_actor_pointer. set_obj_dokan_in stores the object address. The rolling pipe-exit initializer retrieves the same object."
     },
     {
       "offset": 1060,
       "size": 4,
       "type": "f32",
-      "name": "unk_424"
+      "name": "unk_424",
+      "note": "exit_pipe_vertical_target. Vertical pipe exit initialization selects this value from the mode. The corresponding execution passes it to move_y."
     },
     {
       "offset": 1064,
       "size": 4,
       "type": "f32",
-      "name": "unk_428"
+      "name": "unk_428",
+      "note": "exit_pipe_horizontal_target. Vertical pipe exit initialization clears it. The corresponding execution passes it to move_x."
     },
     {
       "offset": 1072,
       "size": 4,
       "type": "u32",
-      "name": "unk_430"
+      "name": "unk_430",
+      "note": "goal_demo_slot. set_demo_goal stores the selected slot. set_off_yoshi_in_goal copies that slot to the dismounting player."
     },
     {
       "offset": 1076,
@@ -171,25 +188,29 @@
       "offset": 1088,
       "size": 4,
       "type": "f32",
-      "name": "unk_440"
+      "name": "unk_440",
+      "note": "goal_jump_target_x. da_pl_base_init_goal_jump copies target X; da_pl_base_calc_goal_jump reads it for interpolation and final placement."
     },
     {
       "offset": 1092,
       "size": 4,
       "type": "f32",
-      "name": "unk_444"
+      "name": "unk_444",
+      "note": "goal_jump_target_y. da_pl_base_init_goal_jump copies target Y; da_pl_base_calc_goal_jump uses it to land at the target height."
     },
     {
       "offset": 1096,
       "size": 4,
       "type": "f32",
-      "name": "unk_448"
+      "name": "unk_448",
+      "note": "goal_jump_target_z. da_pl_base_init_goal_jump copies target Z; da_pl_base_calc_goal_jump restores that Z at final placement."
     },
     {
       "offset": 1100,
       "size": 4,
       "type": "i32",
-      "name": "unk_44c"
+      "name": "unk_44c",
+      "note": "goal_jump_frames_remaining. da_pl_base_init_goal_jump stores the calculated frame count; da_pl_base_calc_goal_jump decrements it while moving."
     },
     {
       "offset": 1104,
@@ -201,7 +222,8 @@
       "offset": 1116,
       "size": 4,
       "type": "f32",
-      "name": "unk_45c"
+      "name": "unk_45c",
+      "note": "scripted_walk_speed_magnitude. da_pl_base_set_control_demo_walk writes the magnitude and caps it with the walk speed data."
     },
     {
       "offset": 1128,
@@ -238,13 +260,15 @@
       "offset": 1152,
       "size": 4,
       "type": "u32",
-      "name": "unk_480"
+      "name": "unk_480",
+      "note": "ending_dance_frame_count. update_ending_dance increments the counter and clears it at the reset points."
     },
     {
       "offset": 1156,
       "size": 4,
       "type": "u32",
-      "name": "unk_484"
+      "name": "unk_484",
+      "note": "normal_walk_animation_state. set_normal_walk_anm reads the animation state and assigns different values for transitions."
     },
     {
       "offset": 1160,
@@ -274,31 +298,36 @@
       "offset": 1448,
       "size": 4,
       "type": "i32",
-      "name": "unk_5a8"
+      "name": "unk_5a8",
+      "note": "saved_turn_state. record_turn_state copies the actor state. set_turn_smoke_effect checks the saved state against the active one."
     },
     {
       "offset": 1452,
       "size": 1,
       "type": "u8",
-      "name": "unk_5ac"
+      "name": "unk_5ac",
+      "note": "turn_smoke_effect_active. da_pl_base_set_turn_smoke_effect checks the value; da_pl_base_fade_out_turn_effect uses it to decide whether to fade then clears it."
     },
     {
       "offset": 1484,
       "size": 4,
       "type": "u32",
-      "name": "unk_5cc"
+      "name": "unk_5cc",
+      "note": "door_demo_interior_substate. exe_demo_out_door_move_inter reads and advances the interior movement state."
     },
     {
       "offset": 1752,
       "size": 4,
       "type": "u32",
-      "name": "unk_6d8"
+      "name": "unk_6d8",
+      "note": "hip_stand_initialization_flag. hip_action_stand_normal performs the setup once and sets this flag. Attack finalization clears it."
     },
     {
       "offset": 1756,
       "size": 4,
       "type": "f32",
-      "name": "unk_6dc"
+      "name": "unk_6dc",
+      "note": "jump_platform_offset_x. Jump-platform initialization records the X offset. set_player_jumo_dai_pos adds it to the platform's current X."
     },
     {
       "offset": 1760,
@@ -310,13 +339,15 @@
       "offset": 1764,
       "size": 4,
       "type": "f32",
-      "name": "unk_6e4"
+      "name": "unk_6e4",
+      "note": "jump_platform_offset_z. Jump-platform initialization records the Z offset. set_player_jumo_dai_pos adds it to the platform's current Z."
     },
     {
       "offset": 1768,
       "size": 4,
       "type": "f32",
-      "name": "unk_6e8"
+      "name": "unk_6e8",
+      "note": "jump_platform_saved_forward_speed. Jump-platform initialization saves forward speed. The state execution passes the saved speed to its update."
     },
     {
       "offset": 1772,
@@ -334,7 +365,8 @@
       "offset": 1780,
       "size": 4,
       "type": "u32",
-      "name": "unk_6f4"
+      "name": "unk_6f4",
+      "note": "player_delete_flag. do_delete sets it. finalize_state_ride_yoshi checks whether that deletion path is active."
     },
     {
       "offset": 1784,
@@ -455,25 +487,29 @@
       "offset": 4104,
       "size": 4,
       "type": "u32",
-      "name": "unk_1008"
+      "name": "unk_1008",
+      "note": "linked_actor_id. set_player_jump_dai writes FBase::id. update_cloud_move resolves the ID and finalize_state_carry_player clears it."
     },
     {
       "offset": 4108,
       "size": 4,
       "type": "u32",
-      "name": "unk_100c"
+      "name": "unk_100c",
+      "note": "searched_door_actor_id. search_door_actor stores the selected actor ID. wm_landing_state_machine uses that ID and wm_landing_finish clears it."
     },
     {
       "offset": 4112,
       "size": 4,
       "type": "u32",
-      "name": "unk_1010"
+      "name": "unk_1010",
+      "note": "hip_attack_damage_source_id. da_pl_base_set_hip_attack_damage_player stores FBase::id; the getter resolves that ID and the clear method zeros it."
     },
     {
       "offset": 4144,
       "size": 4,
       "type": "f32",
-      "name": "unk_1030"
+      "name": "unk_1030",
+      "note": "center_y_offset. set_center_offset stores it. set_sand_jump_effect adds it to actor Y for the effects test."
     },
     {
       "offset": 4149,
@@ -498,7 +534,8 @@
       "offset": 4156,
       "size": 4,
       "type": "f32",
-      "name": "unk_103c"
+      "name": "unk_103c",
+      "note": "previous_minus_current_y. da_pl_base_post_execute stores prev_pos.y minus pos.y; da_pl_base_is_hit_ground_kinopio_walk tests the sign."
     },
     {
       "offset": 4160,
@@ -510,19 +547,22 @@
       "offset": 4164,
       "size": 4,
       "type": "f32",
-      "name": "unk_1044"
+      "name": "unk_1044",
+      "note": "post_execute_position_x. da_pl_base_post_execute saves actor X here; da_pl_base_pre_execute restores it into prev_pos.x."
     },
     {
       "offset": 4168,
       "size": 4,
       "type": "f32",
-      "name": "unk_1048"
+      "name": "unk_1048",
+      "note": "post_execute_position_y. da_pl_base_post_execute saves actor Y here; da_pl_base_pre_execute restores it into prev_pos.y."
     },
     {
       "offset": 4172,
       "size": 4,
       "type": "f32",
-      "name": "unk_104c"
+      "name": "unk_104c",
+      "note": "post_execute_position_z. da_pl_base_post_execute saves actor Z here; da_pl_base_pre_execute restores it into prev_pos.z."
     },
     {
       "offset": 4176,
@@ -534,31 +574,36 @@
       "offset": 4180,
       "size": 4,
       "type": "f32",
-      "name": "unk_1054"
+      "name": "unk_1054",
+      "note": "movement_vertical_speed_sample. da_pl_base_calc_player_speed_xy copies speed.y here; da_pl_base_set_sand_effect compares the sample against 0 and -4."
     },
     {
       "offset": 4184,
       "size": 4,
       "type": "f32",
-      "name": "unk_1058"
+      "name": "unk_1058",
+      "note": "highest_y_since_bg_sample. check_bg_cross updates the value when actor Y exceeds it and copies it to the preceding sample at a reset."
     },
     {
       "offset": 4188,
       "size": 4,
       "type": "f32",
-      "name": "unk_105c"
+      "name": "unk_105c",
+      "note": "preceding_bg_height_peak. check_bg_cross snapshots +0x1058 here. set_sand_effect compares actor Y against the saved threshold."
     },
     {
       "offset": 4192,
       "size": 4,
       "type": "u32",
-      "name": "unk_1060"
+      "name": "unk_1060",
+      "note": "speed_data_table_a_pointer. wm_set_anim_table_pointers stores the class-indexed table A address. get_speed_data returns it for its matching case."
     },
     {
       "offset": 4196,
       "size": 4,
       "type": "u32",
-      "name": "unk_1064"
+      "name": "unk_1064",
+      "note": "speed_data_table_b_pointer. wm_set_anim_table_pointers stores the class-indexed table B address. get_speed_data returns it for its matching case."
     },
     {
       "offset": 4200,
@@ -576,13 +621,15 @@
       "offset": 4208,
       "size": 4,
       "type": "u32",
-      "name": "unk_1070"
+      "name": "unk_1070",
+      "note": "active_animation_id. wm_start_anim stores the ID. wm_stop_anim uses the outstanding ID and wm_spin_setup clears it."
     },
     {
       "offset": 4212,
       "size": 4,
       "type": "u32",
-      "name": "unk_1074"
+      "name": "unk_1074",
+      "note": "pipe_entry_demo_countdown. da_pl_base_init_demo_in_dokan initializes the counter; da_pl_base_calc_timer_proc reads and decrements it."
     },
     {
       "offset": 4216,
@@ -613,25 +660,29 @@
       "offset": 4226,
       "size": 1,
       "type": "u8",
-      "name": "unk_1082"
+      "name": "unk_1082",
+      "note": "combo_count. clear_combo_count clears it. calc_combo_count reads a signed byte and increments it."
     },
     {
       "offset": 4228,
       "size": 4,
       "type": "u32",
-      "name": "unk_1084"
+      "name": "unk_1084",
+      "note": "follow_mame_kuribo_current. da_pl_base_clear_follow_mame_kuribo copies it to the previous slot and clears the current value."
     },
     {
       "offset": 4232,
       "size": 4,
       "type": "u32",
-      "name": "unk_1088"
+      "name": "unk_1088",
+      "note": "follow_mame_kuribo_previous. da_pl_base_clear_follow_mame_kuribo stores the outgoing current value here; da_pl_base_get_follow_mame_kuribo reads it."
     },
     {
       "offset": 4236,
       "size": 4,
       "type": "u32",
-      "name": "unk_108c"
+      "name": "unk_108c",
+      "note": "ice_damage_actor_id. initialize_state_ice_damage copies the input ID word. execute_state_ice_damage resolves it through the actor ID lookup."
     },
     {
       "offset": 4240,
@@ -698,19 +749,22 @@
       "offset": 4292,
       "size": 4,
       "type": "f32",
-      "name": "unk_10c4"
+      "name": "unk_10c4",
+      "note": "accumulated_lift_x_speed. clear_bg_check_info clears it. set_add_lift_speed_f adds a lift contribution to it."
     },
     {
       "offset": 4296,
       "size": 4,
       "type": "f32",
-      "name": "unk_10c8"
+      "name": "unk_10c8",
+      "note": "accumulated_bg_y_motion. clear_bg_check_info clears it. calc_player_speed_xy reads it as the Y adjustment."
     },
     {
       "offset": 4300,
       "size": 4,
       "type": "f32",
-      "name": "unk_10cc"
+      "name": "unk_10cc",
+      "note": "accumulated_bg_z_motion. clear_bg_check_info clears it. calc_player_speed_xy reads it as the Z adjustment."
     },
     {
       "offset": 4304,
@@ -736,25 +790,29 @@
       "offset": 4316,
       "size": 4,
       "type": "u32",
-      "name": "unk_10dc"
+      "name": "unk_10dc",
+      "note": "previous_bg_flags_10d4. set_old_bg_cross copies flags_10d4. set_sand_effect tests the saved flags."
     },
     {
       "offset": 4320,
       "size": 4,
       "type": "u32",
-      "name": "unk_10e0"
+      "name": "unk_10e0",
+      "note": "previous_bg_flags_10d8. set_old_bg_cross copies flags_10d8. initialize_state_fall reads a saved bit."
     },
     {
       "offset": 4324,
       "size": 4,
       "type": "u32",
-      "name": "unk_10e4"
+      "name": "unk_10e4",
+      "note": "bg_contact_history_current. da_pl_base_set_old_bg_cross stores flags_10d4 bit 0; da_pl_base_set_delay_help_jump checks that sample."
     },
     {
       "offset": 4328,
       "size": 4,
       "type": "u32",
-      "name": "unk_10e8"
+      "name": "unk_10e8",
+      "note": "bg_contact_history_previous. da_pl_base_set_old_bg_cross shifts the previous bit-0 sample here; da_pl_base_set_delay_help_jump checks it alongside the current sample."
     },
     {
       "offset": 4332,
@@ -839,61 +897,71 @@
       "offset": 4384,
       "size": 4,
       "type": "u32",
-      "name": "unk_1120"
+      "name": "unk_1120",
+      "note": "bg_check_actor_y_bits. bg_check records actor Y as a word. wm_swim_update converts it back to a float and compares against the current Y."
     },
     {
       "offset": 4388,
       "size": 4,
       "type": "i32",
-      "name": "unk_1124"
+      "name": "unk_1124",
+      "note": "object_bg_collision_disable_countdown. da_pl_base_set_no_hit_obj_bg programs it and da_pl_base_calc_no_hit_obj_bg_timer decrements it."
     },
     {
       "offset": 4392,
       "size": 2,
       "type": "u16",
-      "name": "unk_1128"
+      "name": "unk_1128",
+      "note": "current_bg_contact_angle. check_bg_cross sets the current halfword and first copies the outgoing angle to +0x112a."
     },
     {
       "offset": 4394,
       "size": 2,
       "type": "u16",
-      "name": "unk_112a"
+      "name": "unk_112a",
+      "note": "previous_bg_contact_angle. check_bg_cross preserves the old contact halfword here. slip_action_move reads it as an angle."
     },
     {
       "offset": 4396,
       "size": 2,
       "type": "u16",
-      "name": "unk_112c"
+      "name": "unk_112c",
+      "note": "current_bg_inverted_angle. check_bg_cross stores the inverted angle and saves its prior value to +0x112e."
     },
     {
       "offset": 4398,
       "size": 2,
       "type": "u16",
-      "name": "unk_112e"
+      "name": "unk_112e",
+      "note": "previous_bg_inverted_angle. check_bg_cross copies the previous inverted halfword here. slip_action_move uses it alongside the current value."
     },
     {
       "offset": 4400,
       "size": 2,
       "type": "u16",
-      "name": "unk_1130"
+      "name": "unk_1130",
+      "note": "background_move_angle_delta. check_bg_cross copies the collision sample from DBc +0xc8. pos_move_angle_player consumes it as an extra angle."
     },
     {
       "offset": 4408,
       "size": 4,
       "type": "f32",
-      "name": "unk_1138"
+      "name": "unk_1138",
+      "note": "water_surface_height. check_water stores the float height. set_turn_smoke_effect compares actor Y against a surface-relative threshold."
     },
     {
       "offset": 4412,
       "size": 4,
       "type": "u32",
-      "name": "unk_113c"
+      "name": "unk_113c",
+      "note": "prior_water_height_bits. check_water stores the previous sample. wm_land_effect interprets the word as a float height."
     },
     {
       "offset": 4416,
       "size": 4,
       "type": "u32",
-      "name": "unk_1140"
+      "name": "unk_1140",
+      "note": "water_probe_result. check_water stores the probe result. wm_land_effect has a special path for result three."
     },
     {
       "offset": 4420,
@@ -905,19 +973,22 @@
       "offset": 4424,
       "size": 1,
       "type": "u8",
-      "name": "unk_1148"
+      "name": "unk_1148",
+      "note": "background_damage_pending. check_damage_bg seeds the pending byte. set_bg_damage checks the byte and clears it after consuming the request."
     },
     {
       "offset": 4425,
       "size": 1,
       "type": "u8",
-      "name": "unk_1149"
+      "name": "unk_1149",
+      "note": "background_damage_request. check_damage_bg fills the request code. set_bg_damage consumes it when the pending byte is set."
     },
     {
       "offset": 4426,
       "size": 1,
       "type": "u8",
-      "name": "unk_114a"
+      "name": "unk_114a",
+      "note": "water_contact_kind. check_water clears or assigns the kind. check_damage_bg uses that mode."
     },
     {
       "offset": 4428,
@@ -941,13 +1012,15 @@
       "offset": 4440,
       "size": 2,
       "type": "u16",
-      "name": "unk_1158"
+      "name": "unk_1158",
+      "note": "water_land_effect_angle. check_water stores the first returned halfword. wm_land_effect negates it for the effect angle calculation."
     },
     {
       "offset": 4444,
       "size": 4,
       "type": "f32",
-      "name": "unk_115c"
+      "name": "unk_115c",
+      "note": "sampled_hang_surface_height. check_bg_cross stores the sampled surface. set_kani_action_init_hang_hand uses it to position the actor on Y."
     },
     {
       "offset": 4448,
@@ -1001,25 +1074,29 @@
       "offset": 4644,
       "size": 4,
       "type": "u32",
-      "name": "unk_1224"
+      "name": "unk_1224",
+      "note": "saved_body_collision_x_offset_bits. da_pl_base_set_cc_at_body snapshots the collision X offset bits; da_pl_base_set_cc_at_star copies them into its record."
     },
     {
       "offset": 4648,
       "size": 4,
       "type": "u32",
-      "name": "unk_1228"
+      "name": "unk_1228",
+      "note": "saved_body_collision_y_offset_bits. da_pl_base_set_cc_at_body snapshots the collision Y offset bits; da_pl_base_set_cc_at_star copies them into its record."
     },
     {
       "offset": 4652,
       "size": 4,
       "type": "u32",
-      "name": "unk_122c"
+      "name": "unk_122c",
+      "note": "saved_body_collision_extent_24_bits. da_pl_base_set_cc_at_body snapshots DCc +0x24; da_pl_base_set_cc_at_star copies that word to the star record."
     },
     {
       "offset": 4656,
       "size": 4,
       "type": "u32",
-      "name": "unk_1230"
+      "name": "unk_1230",
+      "note": "saved_body_collision_extent_28_bits. da_pl_base_set_cc_at_body snapshots DCc +0x28; da_pl_base_set_cc_at_star copies that word to the star record."
     },
     {
       "offset": 4661,
@@ -1079,13 +1156,15 @@
       "offset": 4825,
       "size": 1,
       "type": "u8",
-      "name": "unk_12d9"
+      "name": "unk_12d9",
+      "note": "body_collision_registration_mode. da_pl_base_set_cc_at_body stores its mode; da_pl_base_entry_collision uses a nonzero value to register the body record."
     },
     {
       "offset": 4828,
       "size": 4,
       "type": "u32",
-      "name": "unk_12dc"
+      "name": "unk_12dc",
+      "note": "body_collision_flags. da_pl_base_release_cc_data and da_pl_base_set_cc_at_body reset the mask to different defaults; da_pl_base_set_cc_at_star tests its low three bits."
     },
     {
       "offset": 4832,
@@ -1121,7 +1200,8 @@
       "offset": 4989,
       "size": 1,
       "type": "u8",
-      "name": "unk_137d"
+      "name": "unk_137d",
+      "note": "star_collision_registration_mode. da_pl_base_set_cc_at_star sets mode 3; da_pl_base_entry_collision registers the star record when the field is nonzero."
     },
     {
       "offset": 4992,
@@ -1151,25 +1231,29 @@
       "offset": 5108,
       "size": 4,
       "type": "f32",
-      "name": "unk_13f4"
+      "name": "unk_13f4",
+      "note": "collision_revision_source_speed. set_cc_player_rev records the other actor's forward speed. calc_cc_player_rev reads it and the clear routine zeros it."
     },
     {
       "offset": 5112,
       "size": 4,
       "type": "f32",
-      "name": "unk_13f8"
+      "name": "unk_13f8",
+      "note": "horizontal_collision_revision. set_cc_player_rev accumulates the horizontal correction. calc_cc_player_rev also has a path that clears it."
     },
     {
       "offset": 5116,
       "size": 4,
       "type": "f32",
-      "name": "unk_13fc"
+      "name": "unk_13fc",
+      "note": "vertical_collision_revision. set_cc_player_rev accumulates the vertical contribution. clear_cc_player_rev resets it."
     },
     {
       "offset": 5120,
       "size": 4,
       "type": "f32",
-      "name": "unk_1400"
+      "name": "unk_1400",
+      "note": "collision_revision_horizontal_weight. set_cc_player_rev saves the supplied amount and weights the saved horizontal correction with it. The clear routine resets it."
     },
     {
       "offset": 5124,
@@ -1182,7 +1266,8 @@
       "offset": 5125,
       "size": 1,
       "type": "u8",
-      "name": "unk_1405"
+      "name": "unk_1405",
+      "note": "has_vertical_collision_revision. set_cc_player_rev sets it when first assigning a vertical correction. clear_cc_player_rev clears the flag."
     },
     {
       "offset": 5128,
@@ -1194,31 +1279,36 @@
       "offset": 5132,
       "size": 1,
       "type": "u8",
-      "name": "unk_140c"
+      "name": "unk_140c",
+      "note": "right_display_limit_active. check_disp_side_lemit uses and updates this flag in its right-edge branch."
     },
     {
       "offset": 5133,
       "size": 1,
       "type": "u8",
-      "name": "unk_140d"
+      "name": "unk_140d",
+      "note": "left_display_limit_active. check_disp_side_lemit uses and updates this flag in its left-edge branch."
     },
     {
       "offset": 5136,
       "size": 4,
       "type": "f32",
-      "name": "unk_1410"
+      "name": "unk_1410",
+      "note": "right_display_limit_gap. check_disp_side_lemit records X minus the right limit and adjusts the saved gap in the right-edge branch."
     },
     {
       "offset": 5140,
       "size": 4,
       "type": "f32",
-      "name": "unk_1414"
+      "name": "unk_1414",
+      "note": "left_display_limit_gap. check_disp_side_lemit records X minus the left limit and adjusts the saved gap in the left-edge branch."
     },
     {
       "offset": 5144,
       "size": 4,
       "type": "u32",
-      "name": "unk_1418"
+      "name": "unk_1418",
+      "note": "control_demo_interface_vtable. da_pl_base_ctor writes a selected interface vtable address; da_pl_base_set_control_demo_kinopio_walk uses it for virtual dispatch."
     },
     {
       "offset": 5148,
@@ -1254,19 +1344,22 @@
       "offset": 5204,
       "size": 4,
       "type": "u32",
-      "name": "unk_1454"
+      "name": "unk_1454",
+      "note": "demo_state_argument. change_demo_state stores its third argument. initialize_state_demo_none checks that saved argument."
     },
     {
       "offset": 5208,
       "size": 4,
       "type": "u32",
-      "name": "unk_1458"
+      "name": "unk_1458",
+      "note": "demo_state_phase. set_demo_goal_mode updates it. Pipe entry polls it and the door demo advances it."
     },
     {
       "offset": 5212,
       "size": 4,
       "type": "u32",
-      "name": "unk_145c"
+      "name": "unk_145c",
+      "note": "demo_state_countdown. execute_demo_state decrements it. Door interior movement starts a 20-frame interval here."
     },
     {
       "offset": 5216,
@@ -1314,7 +1407,8 @@
       "offset": 5280,
       "size": 4,
       "type": "u32",
-      "name": "unk_14a0"
+      "name": "unk_14a0",
+      "note": "state_entry_argument. change_state stores its third argument. The hip attack and cannon jump paths read the shared argument."
     },
     {
       "offset": 5284,
@@ -1350,19 +1444,22 @@
       "offset": 5308,
       "size": 4,
       "type": "u32",
-      "name": "unk_14bc"
+      "name": "unk_14bc",
+      "note": "wind_speed_update_countdown. calc_wind_speed tests, decrements, and reloads the frame counter between wind samples."
     },
     {
       "offset": 5312,
       "size": 4,
       "type": "f32",
-      "name": "unk_14c0"
+      "name": "unk_14c0",
+      "note": "current_wind_speed. calc_wind_speed clears or updates the current float and reuses it for smoothing."
     },
     {
       "offset": 5316,
       "size": 4,
       "type": "f32",
-      "name": "unk_14c4"
+      "name": "unk_14c4",
+      "note": "pending_jump_speed_addition. da_pl_base_set_jump_add_speed_f stores the clamped impulse; da_pl_base_calc_player_speed_xy uses and clears it."
     },
     {
       "offset": 5320,
@@ -1380,13 +1477,15 @@
       "offset": 5328,
       "size": 4,
       "type": "f32",
-      "name": "unk_14d0"
+      "name": "unk_14d0",
+      "note": "fall_motion_step_ratio. initialize_state_fall stores the absolute hop-to-step ratio. calc_player_speed_xy uses it for the movement adjustment."
     },
     {
       "offset": 5332,
       "size": 4,
       "type": "u32",
-      "name": "unk_14d4"
+      "name": "unk_14d4",
+      "note": "water_pipe_offset_table_index. The player constructor initializes the table selector. get_water_dokan_center_offset multiplies it by four to index the offset table."
     }
   ]
 }

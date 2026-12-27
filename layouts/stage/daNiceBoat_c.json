@@ -134,6 +134,7 @@
       "size": 1,
       "type": "u8",
       "name": "unk_430",
+      "note": "lamp_control_player_slot. The lamp-angle routine stores the chosen player and uses the signed slot to look up input.",
       "evidence": "accessed as u8 in nice_boat.rs"
     },
     {
@@ -491,6 +492,7 @@
       "size": 4,
       "type": "u32",
       "name": "unk_df0",
+      "note": "saved_boat_position_x. nice_boat_create_boat_light saves position X and restores it around the light setup.",
       "evidence": "accessed as u32 in nice_boat.rs"
     },
     {
@@ -498,6 +500,7 @@
       "size": 4,
       "type": "u32",
       "name": "unk_df4",
+      "note": "saved_boat_position_y. nice_boat_create_boat_light saves position Y and restores it around the light setup. Rail motion uses the saved value.",
       "evidence": "accessed as u32 in nice_boat.rs"
     },
     {
@@ -505,6 +508,7 @@
       "size": 4,
       "type": "u32",
       "name": "unk_df8",
+      "note": "saved_boat_position_z. nice_boat_create_boat_light saves position Z and restores it around the light setup.",
       "evidence": "accessed as u32 in nice_boat.rs"
     },
     {
@@ -512,6 +516,7 @@
       "size": 4,
       "type": "f32",
       "name": "unk_dfc",
+      "note": "bobbing_base_y. Rail execution copies the saved Y here. nice_boat_oscillate_base_height adds its sine displacement to this base.",
       "evidence": "accessed as f32 in nice_boat.rs"
     },
     {
@@ -519,6 +524,7 @@
       "size": 2,
       "type": "u16",
       "name": "unk_e00",
+      "note": "bobbing_vertical_phase. Light creation seeds the phase. nice_boat_oscillate_base_height decrements it by 0x100 per step.",
       "evidence": "accessed as u16 in nice_boat.rs"
     },
     {
@@ -526,6 +532,7 @@
       "size": 2,
       "type": "u16",
       "name": "unk_e02",
+      "note": "secondary_sine_phase. Light creation seeds it separately. nice_boat_quantise_phase_to_sine advances it by 0x200 before the sine calculation.",
       "evidence": "accessed as u16 in nice_boat.rs"
     },
     {
@@ -547,6 +554,7 @@
       "size": 1,
       "type": "u8",
       "name": "unk_e08",
+      "note": "fog_pair_active. Fog creation sets the flag and fog release clears it. The lamp-angle routine checks it before writing the selected player.",
       "evidence": "accessed as u8 in nice_boat.rs"
     },
     {
@@ -554,6 +562,7 @@
       "size": 1,
       "type": "u8",
       "name": "unk_e09",
+      "note": "fog_pair_advance_state. Fog creation clears the state. Fog advancement tests zero and assigns one on the transition.",
       "evidence": "accessed as u8 in nice_boat.rs"
     },
     {
@@ -568,6 +577,7 @@
       "size": 1,
       "type": "u8",
       "name": "unk_e0e",
+      "note": "player_control_mode. nice_boat_apply_player_mode stores the mode. nice_boat_run_player_mode_machine dispatches on it.",
       "evidence": "accessed as u8 in nice_boat.rs"
     },
     {
@@ -575,6 +585,7 @@
       "size": 1,
       "type": "u8",
       "name": "unk_e0f",
+      "note": "lamp_player_selection_countdown. The lamp-angle update sets 16 when there is a valid controlling player and decrements a nonzero timer.",
       "evidence": "accessed as u8 in nice_boat.rs"
     },
     {
@@ -589,6 +600,7 @@
       "size": 1,
       "type": "u8",
       "name": "unk_e11",
+      "note": "rider_slot_mask. The ride check writes a bitmask from the riders. The player sound update uses the stored mask.",
       "evidence": "accessed as u8 in nice_boat.rs"
     }
   ]

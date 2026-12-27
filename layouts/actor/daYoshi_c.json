@@ -62,25 +62,29 @@
       "offset": 5408,
       "size": 4,
       "type": "u32",
-      "name": "unk_1520"
+      "name": "unk_1520",
+      "note": "selection_candidate_actor_id. wm_select_candidate stores the candidate's FBase ID. wm_player_release_secondary_target resolves that ID and attach follow clears it."
     },
     {
       "offset": 5412,
       "size": 4,
       "type": "u32",
-      "name": "unk_1524"
+      "name": "unk_1524",
+      "note": "attached_target_actor_id. wm_attach_complete stores the target ID. The facing reset checks whether it is present and attach cancel clears it."
     },
     {
       "offset": 5416,
       "size": 4,
       "type": "f32",
-      "name": "unk_1528"
+      "name": "unk_1528",
+      "note": "sampled_vertical_speed. The ready and movement routines store actor velocity Y. wm_player_state_move compares the sample against a negative threshold."
     },
     {
       "offset": 5420,
       "size": 1,
       "type": "u8",
-      "name": "unk_152c"
+      "name": "unk_152c",
+      "note": "yoshi_jump_substate. calc_yoshi_jump reads and updates the substate. Fall initialization clears it."
     },
     {
       "offset": 5421,
@@ -104,55 +108,64 @@
       "offset": 5432,
       "size": 4,
       "type": "u32",
-      "name": "unk_1538"
+      "name": "unk_1538",
+      "note": "eat_out_attachment_countdown. Eat-out initialization starts it at 30. Attachment confirmation tests zero and execute_main decrements it."
     },
     {
       "offset": 5436,
       "size": 4,
       "type": "u32",
-      "name": "unk_153c"
+      "name": "unk_153c",
+      "note": "eat_mouth_reacquire_countdown. Eat-mouth finalization starts it at 30. Candidate selection tests it and execute_main decrements it."
     },
     {
       "offset": 5440,
       "size": 1,
       "type": "u8",
-      "name": "unk_1540"
+      "name": "unk_1540",
+      "note": "saved_facing. The facing reset and eat-mouth execution write the stored direction. wm_player_update_facing_angle reads it."
     },
     {
       "offset": 5441,
       "size": 1,
       "type": "u8",
-      "name": "unk_1541"
+      "name": "unk_1541",
+      "note": "attachment_owner_player. wm_attach_choose_result copies the owner's player byte. The settle path writes the 0xff sentinel."
     },
     {
       "offset": 5444,
       "size": 4,
       "type": "u32",
-      "name": "unk_1544"
+      "name": "unk_1544",
+      "note": "target_attach_notification_active. wm_notify_attached sets the flag. The variant query checks it and wm_target_accept clears it."
     },
     {
       "offset": 5448,
       "size": 4,
       "type": "u32",
-      "name": "unk_1548"
+      "name": "unk_1548",
+      "note": "attachment_wait_countdown. wm_attach_begin sets five. wm_player_wait_counter decrements it."
     },
     {
       "offset": 5452,
       "size": 4,
       "type": "u32",
-      "name": "unk_154c"
+      "name": "unk_154c",
+      "note": "target_lift_countdown. wm_attach_target_lift decrements a nonzero value. The eat-success path clears it."
     },
     {
       "offset": 5456,
       "size": 4,
       "type": "u32",
-      "name": "unk_1550"
+      "name": "unk_1550",
+      "note": "target_lift_substate. wm_attach_target_lift checks and advances its substate. The eat-success path clears it."
     },
     {
       "offset": 5460,
       "size": 4,
       "type": "f32",
-      "name": "unk_1554"
+      "name": "unk_1554",
+      "note": "target_lift_height. wm_attach_target_lift saves the computed height and reloads it for the movement update."
     },
     {
       "offset": 5464,
@@ -164,7 +177,8 @@
       "offset": 5468,
       "size": 4,
       "type": "f32",
-      "name": "unk_155c"
+      "name": "unk_155c",
+      "note": "closest_candidate_distance. wm_consider_candidate rejects equal or greater distances before saving a closer match."
     },
     {
       "offset": 5472,

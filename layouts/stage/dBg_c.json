@@ -37,6 +37,7 @@
       "size": 4,
       "type": "f32",
       "name": "unk_40",
+      "note": "camera_horizontal_extent. disp_scale_calc divides the horizontal viewport constant by zoom. calc_auto_scroll reads the resulting X extent.",
       "evidence": "accessed as f32 in far_bg.rs"
     },
     {
@@ -44,6 +45,7 @@
       "size": 4,
       "type": "f32",
       "name": "unk_44",
+      "note": "camera_vertical_extent. disp_scale_calc divides the second viewport constant by zoom. calc_loop_auto_scroll uses the result as its height extent.",
       "evidence": "accessed as f32 in far_bg.rs"
     },
     {
@@ -334,43 +336,50 @@
       "offset": 589440,
       "size": 4,
       "type": "f32",
-      "name": "unk_8fe80"
+      "name": "unk_8fe80",
+      "note": "cached_camera_width. init_scroll copies the viewport width. Multi-scroll updates it from depth and the horizontal extent factor."
     },
     {
       "offset": 589444,
       "size": 4,
       "type": "f32",
-      "name": "unk_8fe84"
+      "name": "unk_8fe84",
+      "note": "cached_camera_height. init_scroll copies screen_height. Multi-scroll updates it from depth and uses it to find a lower bound."
     },
     {
       "offset": 589448,
       "size": 4,
       "type": "f32",
-      "name": "unk_8fe88"
+      "name": "unk_8fe88",
+      "note": "autoscroll_window_x. Loop autoscroll writes local X and ordinary autoscroll writes window X. init_scroll copies it to the clamped coordinate."
     },
     {
       "offset": 589452,
       "size": 4,
       "type": "f32",
-      "name": "unk_8fe8c"
+      "name": "unk_8fe8c",
+      "note": "autoscroll_window_z. Ordinary autoscroll writes window Z. init_scroll copies it to the trigger clamp reference and cached scroll target."
     },
     {
       "offset": 589456,
       "size": 4,
       "type": "f32",
-      "name": "unk_8fe90"
+      "name": "unk_8fe90",
+      "note": "camera_window_clamped_coordinate. trigger_height_snap_to_camera_z_window reads the prior coordinate, caps the change to six units, applies the camera limits, and stores the result."
     },
     {
       "offset": 589460,
       "size": 4,
       "type": "f32",
-      "name": "unk_8fe94"
+      "name": "unk_8fe94",
+      "note": "trigger_clamp_reference_height. trigger_height_clamp_to_scene_ceiling and trigger_height_clamp_to_scene_z_extent both compare the computed trigger height against this reference plus or minus six."
     },
     {
       "offset": 589464,
       "size": 4,
       "type": "f32",
-      "name": "unk_8fe98"
+      "name": "unk_8fe98",
+      "note": "multi_scroll_horizontal_target. c_update_multi_scroll_camera stores the computed target here, then reloads it before the target-dependent update."
     },
     {
       "offset": 589468,
@@ -489,7 +498,8 @@
       "offset": 589852,
       "size": 4,
       "type": "f32",
-      "name": "unk_9001c"
+      "name": "unk_9001c",
+      "note": "area_up_scroll_limit. The constructor supplies the no-limit sentinel. get_area_up_limit_scroll returns this stored limit."
     },
     {
       "offset": 589856,
@@ -519,7 +529,8 @@
       "offset": 589860,
       "size": 1,
       "type": "u8",
-      "name": "unk_90024"
+      "name": "unk_90024",
+      "note": "look_at_offset_limit_gate. init_scroll clears it. calc_lookat_offs_limit checks it along with the autoscroll flag."
     },
     {
       "offset": 589861,
@@ -538,7 +549,8 @@
       "offset": 589868,
       "size": 1,
       "type": "u8",
-      "name": "unk_9002c"
+      "name": "unk_9002c",
+      "note": "background_scroll_mode. The constructor clears the mode and the downward-pitch routine sets four. Polygon autoscroll tests mode three."
     },
     {
       "offset": 589872,
@@ -558,13 +570,15 @@
       "offset": 589880,
       "size": 4,
       "type": "f32",
-      "name": "unk_90038"
+      "name": "unk_90038",
+      "note": "camera_scroll_top_limit. calculate_scroll_bounds_fit_scales limits the top plus the rectangle extent with this value; trigger_height_clamp_to_scene_ceiling uses it as the upper cap."
     },
     {
       "offset": 589884,
       "size": 4,
       "type": "f32",
-      "name": "unk_9003c"
+      "name": "unk_9003c",
+      "note": "camera_scroll_bottom_inset. calculate_scroll_bounds_fit_scales uses it as an inset from the rectangle bottom edge; trigger_height_clamp_to_scene_z_extent adds it to scene height."
     },
     {
       "offset": 589888,
@@ -633,7 +647,8 @@
       "offset": 589924,
       "size": 4,
       "type": "u32",
-      "name": "unk_90064"
+      "name": "unk_90064",
+      "note": "scroll_bounds_smoothing_countdown. init_scroll clears the count. c_smooth_scroll_bounds decrements it while nonzero."
     },
     {
       "offset": 589928,
@@ -937,7 +952,8 @@
       "offset": 590100,
       "size": 1,
       "type": "u8",
-      "name": "unk_90114"
+      "name": "unk_90114",
+      "note": "scene_fit_ratio_mode. init_scroll clears it. scene_fit_ratio_interpolate selects its fit range from this mode."
     },
     {
       "offset": 590101,
@@ -955,7 +971,8 @@
       "offset": 590103,
       "size": 1,
       "type": "u8",
-      "name": "unk_90117"
+      "name": "unk_90117",
+      "note": "fixed_camera_center_active. calc_scroll selects the fixed center path when this byte is nonzero. init_scroll clears it."
     },
     {
       "offset": 590104,
@@ -967,13 +984,15 @@
       "offset": 590108,
       "size": 4,
       "type": "f32",
-      "name": "unk_9011c"
+      "name": "unk_9011c",
+      "note": "fixed_camera_center_x. calc_scroll subtracts half the screen width from this center X in the fixed center path."
     },
     {
       "offset": 590112,
       "size": 4,
       "type": "f32",
-      "name": "unk_90120"
+      "name": "unk_90120",
+      "note": "fixed_camera_vertical_reference. calc_scroll adds screen_height to this value in the fixed center path."
     },
     {
       "offset": 590116,
@@ -1067,7 +1086,8 @@
       "offset": 592330,
       "size": 1,
       "type": "u8",
-      "name": "unk_909ca"
+      "name": "unk_909ca",
+      "note": "multi_scroll_extents_ready. init_scroll clears it. c_update_player_scroll_extents sets it and calc_multi_scroll checks it before proceeding."
     },
     {
       "offset": 592331,
@@ -1079,19 +1099,22 @@
       "offset": 592332,
       "size": 1,
       "type": "u8",
-      "name": "unk_909cc"
+      "name": "unk_909cc",
+      "note": "multi_scroll_target_initialized. The constructor clears the flag. c_update_multi_scroll_camera uses its zero state to seed the target and sets the flag."
     },
     {
       "offset": 592336,
       "size": 4,
       "type": "f32",
-      "name": "unk_909d0"
+      "name": "unk_909d0",
+      "note": "initial_multi_scroll_target. init_scroll snapshots the window's saved coordinate. The update uses it as the initial target."
     },
     {
       "offset": 592340,
       "size": 4,
       "type": "f32",
-      "name": "unk_909d4"
+      "name": "unk_909d4",
+      "note": "multi_scroll_depth_blend. c_update_multi_scroll_camera multiplies the difference between smoothed and current depth by this factor."
     },
     {
       "offset": 592344,
