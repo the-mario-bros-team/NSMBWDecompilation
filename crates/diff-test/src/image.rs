@@ -150,6 +150,45 @@ fn elf_segments(elf: &[u8]) -> Vec<Segment> {
 }
 
 impl Image {
+    /// Fallback writes whole aligned ranges. Reject even a partial overlap
+    /// with a loaded section, including executable space without file bytes.
+    pub fn free_range(&self, start: u32, end: u32) -> bool {
+        start < end
+            && start % 4 == 0
+            && end % 4 == 0
+            && self.free(start)
+            && self.free(end - 4)
+            && !self
+                .loaded
+                .iter()
+                .chain(&self.text)
+                .any(|&(a, b)| start < b && end > a)
+    }
+
+    #[cfg(test)]
+    pub fn program(pc: u32, words: &[u32]) -> Self {
+        // Poison unseeded pointers and loop bounds outside the argument pages.
+        let mut mem1 = vec![0x41; guest_mem::MEM1_SIZE];
+        let offset = (pc - MEM1) as usize;
+        for (i, word) in words.iter().enumerate() {
+            let at = offset + i * 4;
+            mem1[at..at + 4].copy_from_slice(&word.to_be_bytes());
+        }
+        let code = (pc, pc + words.len() as u32 * 4);
+        Self {
+            mem1,
+            mem2: Vec::new(),
+            snapshot: false,
+            rel_sections: Vec::new(),
+            text: vec![code],
+            starts: vec![pc],
+            unset_small_data: Vec::new(),
+            loaded: vec![code],
+            objects: Vec::new(),
+            live: RefCell::default(),
+        }
+    }
+
     /// Random memory with the game's files loaded over it, or a RAM dump
     /// (`--dump-ram`: MEM1 then MEM2) with the modules where it linked them.
     pub fn load(dol: &Path, rels: &Path, snapshot: Option<&Path>, bodies: &[u32]) -> Result<Image, String> {
