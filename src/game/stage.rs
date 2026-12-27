@@ -18120,6 +18120,30 @@ pub unsafe fn bg_scene_layer_draw_tile_window(
     offset_x: u32,
     offset_y: u32,
 ) {
+    bg_scene_layer_draw_tile_window_with_r25(
+        x, z, desc, mode, _a5, block, columns, rows, tiles, offset_x, offset_y, 0,
+    );
+}
+
+/// The four selector branches only assign r25 for modes 0 through 3.
+/// Other selectors reuse the previous tile, including the caller's initial r25.
+///
+/// # Safety
+/// Same guest pointers and bounds as `bg_scene_layer_draw_tile_window`.
+pub unsafe fn bg_scene_layer_draw_tile_window_with_r25(
+    x: f64,
+    z: f64,
+    desc: usize,
+    mode: u32,
+    _a5: u32,
+    block: u32,
+    columns: u32,
+    rows: u32,
+    tiles: u32,
+    offset_x: u32,
+    offset_y: u32,
+    r25: u32,
+) {
     let s_bg_layer_desc_s = SBgLayerDescS::at(desc);
     let mut e8 = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 12]);
     let mut b8 = crate::platform::GuestLocal::at_frame_unwritten(0x38, [0u32; 12]);
@@ -18143,9 +18167,10 @@ pub unsafe fn bg_scene_layer_draw_tile_window(
     let left = call1_f32(W108_CALL_800789A0, camera as u32) as f64;
     let right = call1_f32(W108_CALL_80078B40, camera as u32) as f64;
     let stripe = SRenderContextS::at(render as usize).unk_54();
-    // observed: `(uint)(right - left)` then `/ 16` rounding toward zero.
-    let stripes = ((right - left) as f32) as i32 / 16;
-    let cell_width = s_bg_layer_desc_s.row_length() as u32;
+    // fctiwz maps NaN to INT_MIN, then srawi/addze divides toward zero.
+    let span = (right - left) as f32;
+    let stripes = if span.is_nan() { i32::MIN } else { span as i32 } / 16;
+    let mut raw = r25;
     let mut row = 0u32;
     let mut y = offset_y;
     loop {
@@ -18156,8 +18181,8 @@ pub unsafe fn bg_scene_layer_draw_tile_window(
         let mut column = 0u32;
         while column < columns {
             let layer_mode = DBg::at(camera as usize).limit_selector();
-            let raw;
             if layer_mode == 0 {
+                let cell_width = s_bg_layer_desc_s.row_length() as u32;
                 let sum = cell_width.wrapping_add(cursor);
                 // `divwu` by zero gives 0 (no trap); likewise `stripes` below.
                 let index = (sum.wrapping_sub(
@@ -18170,6 +18195,7 @@ pub unsafe fn bg_scene_layer_draw_tile_window(
                 .wrapping_add(cell_width.wrapping_mul(y).wrapping_mul(2));
                 raw = read_u16(index as usize) as u32;
             } else if layer_mode == 1 {
+                let cell_width = s_bg_layer_desc_s.row_length() as u32;
                 let divisor = stripes as u32;
                 let sum = divisor.wrapping_add(cursor);
                 let index = (sum
@@ -18180,6 +18206,7 @@ pub unsafe fn bg_scene_layer_draw_tile_window(
                 .wrapping_add(0x4e);
                 raw = read_u16(index as usize) as u32;
             } else if layer_mode == 2 {
+                let cell_width = s_bg_layer_desc_s.row_length() as u32;
                 let divisor = stripes as u32;
                 let sum = divisor.wrapping_add(cursor);
                 let index = (sum
@@ -18190,6 +18217,7 @@ pub unsafe fn bg_scene_layer_draw_tile_window(
                 .wrapping_add(0x10e);
                 raw = read_u16(index as usize) as u32;
             } else if layer_mode == 3 {
+                let cell_width = s_bg_layer_desc_s.row_length() as u32;
                 let divisor = stripes as u32;
                 let sum = divisor.wrapping_add(cursor);
                 let index = (sum
@@ -18199,8 +18227,6 @@ pub unsafe fn bg_scene_layer_draw_tile_window(
                 .wrapping_add(cell_width.wrapping_mul(y).wrapping_mul(2))
                 .wrapping_add(0x1ca);
                 raw = read_u16(index as usize) as u32;
-            } else {
-                raw = 0;
             }
             let tile = raw & 0x3ff;
             if tile != 0 {

@@ -3702,8 +3702,8 @@ pub unsafe fn run_due_alarm_801ab760(_exception: u32, context: u32) {
     let now = platform::guest_fn!(0x801B_5FB0, fn(u32, u32) -> u64)(_exception, context) as i64;
     let alarm = read_u32(0x8042_A680);
     if alarm == 0 {
+        // Like the later OSLoadContext, a returning call falls through (0x801AB7A0).
         platform::call1(0x801A_CE30, context);
-        return;
     }
 
     let fire = ((OSAlarm::at(alarm as usize).fire_hi() as i64) << 32)

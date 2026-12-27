@@ -118,7 +118,17 @@ use crate::runtime::cpp::{ptmf_scall, Descriptor};
 pub unsafe fn call_ptmf_scall_8014a660(object: usize, receiver: usize) -> u32 {
     let (target, adjusted) =
         crate::runtime::cpp::ptmf_scall_target(receiver, Descriptor::new(object + 0x0C));
-    crate::platform::call3(target, adjusted as u32, receiver as u32, object as u32)
+    crate::platform::call3(target & !3, adjusted as u32, receiver as u32, object as u32)
+}
+
+/// The saved link register can alias the vtable word read by __ptmf_scall.
+///
+/// # Safety
+/// As for `call_ptmf_scall_8014a660`, with a writable guest LR save slot.
+pub unsafe fn call_ptmf_scall_8014a660_with_lr(object: usize, receiver: usize, lr: u32) -> u32 {
+    let saved_lr = crate::platform::GuestLocal::at_frame(0x14, lr);
+    let _ = saved_lr.as_ptr();
+    call_ptmf_scall_8014a660(object, receiver)
 }
 
 // ---------------------------------------------------------------------------

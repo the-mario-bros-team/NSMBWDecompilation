@@ -14438,6 +14438,15 @@ pub unsafe fn read_fpscr(out: usize) {
     fpscr_image_to(out);
 }
 
+/// Store the guest mffs image when the caller can supply the live FPSCR.
+///
+/// # Safety
+/// `out` must point to eight writable guest bytes.
+pub unsafe fn read_fpscr_with_fpscr(out: usize, fpscr: u32) {
+    platform::write_u32(out, 0xFFF8_0000);
+    platform::write_u32(out + 4, fpscr);
+}
+
 /// Installs the eight-byte FPSCR image at `src`.
 ///
 /// In plain English: "save `f31`, load the image from `*src` into it, copy it
@@ -15228,14 +15237,14 @@ unsafe fn trkswap_and_go_dispatch(msr: u32) -> u32 {
         platform::write_u8(G_80427234, 1);
         trk_set_msr(msr);
         // partial: 0x802ECD78..0x802ECDC8 also restores LR, CTR, XER,
-        // DSISR, DAR, r3..r31, r0, r1 and r2 from 0x80427198 and branches to
-        // the shared tail.
-        crate::platform::guest_fn!(0x802E_CBFCusize, fn() -> u32)()
+        // DSISR, DAR, r4..r31, r0, r1 and r2 from 0x80427198. The lmw
+        // at 0x802ECDB8 reloads the saved context pointer into r3.
+        platform::call1(0x802E_CBFC, platform::read_u32(G_80427198 + 0x0C))
     } else {
         // observed 0x802ECD30..0x802ECD40: clear the in-exception byte and the
         // two exception flags.
         platform::write_u8(G_8035162C, 0);
-        platform::call0(0x802E_A6BC);
+        platform::call1(0x802E_A6BC, 0);
         // partial: 0x802ECD44..0x802ECD74 restores r27..r31 and SRR0 / LR /
         // CR / CTR / XER from 0x80427240, then r3..r31, r0, r1 and r2, and
         // leaves through `rfi`.

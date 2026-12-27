@@ -9867,7 +9867,14 @@ pub(crate) unsafe fn text_buffer_call<R: platform::GuestRet>(
 
         // The guest call API aligns to 16 bytes and accepts up to 1 KiB.
         let size = stack_size.wrapping_add(7) & !7;
-        if size != 0 && size <= 0x400 && size & 15 == 0 {
+        // The wide formatter reserves bytes with stwux, but 0x802E4324
+        // copies two bytes per character. The output may overlap caller locals.
+        let output_size = if addr == 0x802E_4390 {
+            stack_size.saturating_mul(2)
+        } else {
+            size
+        };
+        if size != 0 && output_size <= 0x400 && size & 15 == 0 {
             let mut stack = [0u8; 0x400];
             let stack = &mut stack[..size as usize];
             for (i, byte) in stack.iter_mut().enumerate() {
@@ -9879,8 +9886,12 @@ pub(crate) unsafe fn text_buffer_call<R: platform::GuestRet>(
             let mut output = [0u8; 0x400];
             let output = if args[0] == buffer {
                 words[0] = ScratchOffset(0);
-                output[..stack.len()].copy_from_slice(stack);
-                &mut output[..stack.len()]
+                let bytes = &mut output[..output_size as usize];
+                bytes[..stack.len()].copy_from_slice(stack);
+                for (i, byte) in bytes.iter_mut().enumerate().skip(stack.len()) {
+                    *byte = platform::read_u8(buffer as usize + i);
+                }
+                bytes
             } else {
                 &mut output[..0]
             };
@@ -17816,6 +17827,28 @@ pub unsafe fn draw_window_frame_eight_cell_80187710(
     );
 }
 
+/// Mirror the prologue before indexed UV loads can reach the saved registers.
+///
+/// # Safety
+/// As for `draw_window_frame_eight_cell_80187710`, with a writable guest frame.
+pub unsafe fn draw_window_frame_eight_cell_80187710_with_gprs(gprs: &[u32; 32]) {
+    let saved = platform::GuestLocal::at_frame(
+        0x150,
+        [
+            gprs[16], gprs[17], gprs[18], gprs[19], gprs[20], gprs[21], gprs[22], gprs[23],
+            gprs[24], gprs[25], gprs[26], gprs[27], gprs[28], gprs[29], gprs[30], gprs[31],
+        ],
+    );
+    let _ = saved.as_ptr();
+    draw_window_frame_eight_cell_80187710(
+        gprs[3] as usize,
+        gprs[4] as usize,
+        gprs[5] as usize,
+        gprs[6] as usize,
+        gprs[7],
+    );
+}
+
 // ===========================================================================
 // Wave 271: `nw4hbm::lyt::TextBox` vtable bodies
 // (header `0x8032B434`, method array `0x8032B43C..0x8032B4A4`, 27 slots)
@@ -19435,7 +19468,7 @@ pub unsafe fn bind_material_gx_state_801825a0(object: usize, flag: usize, contex
         // bound-stage block, skipping the default-colour check.
         let mut skip_default = false;
         if material_count == 0 {
-            let _ = call4(FN_801C8790, 0, 0, 0xFF, 0xFF);
+            let _ = call4(FN_801C8790, 0, 0xFF, 0xFF, 4);
             let _ = call5(FN_801C82F0, 0, 0xF, 4, 10, 0xF);
             let _ = call5(FN_801C8330, 0, 7, 2, 5, 7);
             bound = 1;
