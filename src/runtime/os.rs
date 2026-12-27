@@ -27321,9 +27321,15 @@ pub unsafe fn nw4r_g3d_camera_update_camera_mtx(holder: usize) {
         let yz = (m(y, row[1]), m(z, row[2]));
         -add(fmadds(x as f64, row[0] as f64, yz.0 as f64), yz.1)
     };
-    let store_rows = |rows: [[f32; 3]; 3]| {
+    let store_rows = |rows: [[f32; 3]; 3], first_slot: u32| {
         let mut at = object;
-        for row in rows {
+        for (i, row) in rows.into_iter().enumerate() {
+            // psq_l reads the row from its frame slot. The look-at path already
+            // has its third row in the normalized direction at r1+0x7c.
+            if i < 2 || first_slot == 0x40 {
+                let slot = crate::platform::GuestLocal::at_frame(first_slot - i as u32 * 12, row);
+                let _ = slot.as_ptr();
+            }
             write_f32(at, row[0]);
             NW4RCamera::at(at as usize).set_unk_4(row[1]);
             NW4RCamera::at(at as usize).set_unk_8(row[2]);
@@ -27333,25 +27339,71 @@ pub unsafe fn nw4r_g3d_camera_update_camera_mtx(holder: usize) {
     };
     let flags = NW4RCamera::at(object).unk_70();
     if flags & 1 != 0 {
-        call4(0x801c_0da0, object as u32, object as u32 + 0x74, object as u32 + 0x80, object as u32 + 0x8c,
-            );
+        call4(
+            0x801c_0da0,
+            object as u32,
+            object as u32 + 0x74,
+            object as u32 + 0x80,
+            object as u32 + 0x8c,
+        );
     } else if flags & 4 == 0 {
         // observed 0x80254774: the scale literal is reloaded for each angle.
-        let (s0, c0) = wave101_sin_cos(m(read_f32(sda2(W101_ANGLE_SCALE)), NW4RCamera::at(object).unk_98()), 0x1c, 0x10);
-        let (s1, c1) = wave101_sin_cos(m(read_f32(sda2(W101_ANGLE_SCALE)), NW4RCamera::at(object).unk_9c()), 0x18, 0x0c);
-        let (s2, c2) = wave101_sin_cos(m(read_f32(sda2(W101_ANGLE_SCALE)), NW4RCamera::at(object).unk_a0()), 0x14, 0x08);
+        let (s0, c0) = wave101_sin_cos(
+            m(
+                read_f32(sda2(W101_ANGLE_SCALE)),
+                NW4RCamera::at(object).unk_98(),
+            ),
+            0x1c,
+            0x10,
+        );
+        let (s1, c1) = wave101_sin_cos(
+            m(
+                read_f32(sda2(W101_ANGLE_SCALE)),
+                NW4RCamera::at(object).unk_9c(),
+            ),
+            0x18,
+            0x0c,
+        );
+        let (s2, c2) = wave101_sin_cos(
+            m(
+                read_f32(sda2(W101_ANGLE_SCALE)),
+                NW4RCamera::at(object).unk_a0(),
+            ),
+            0x14,
+            0x08,
+        );
         let s0s1 = m(s0, s1);
         let s0c1 = m(s0, c1);
-        store_rows([
-            [add(m(s2, s0s1), m(c1, c2)), m(c0, s2), sub(m(s2, s0c1), m(s1, c2))],
-            [sub(m(c2, s0s1), m(c1, s2)), m(c0, c2), add(m(c2, s0c1), m(s1, s2))],
-            [m(c0, s1), -s0, m(c0, c1)],
-        ]);
+        store_rows(
+            [
+                [
+                    add(m(s2, s0s1), m(c1, c2)),
+                    m(c0, s2),
+                    sub(m(s2, s0c1), m(s1, c2)),
+                ],
+                [
+                    sub(m(c2, s0s1), m(c1, s2)),
+                    m(c0, c2),
+                    add(m(c2, s0c1), m(s1, s2)),
+                ],
+                [m(c0, s1), -s0, m(c0, c1)],
+            ],
+            0x40,
+        );
     } else {
         let zero = read_f32(sda2(W101_EPSILON));
-        let dx = sub(NW4RCamera::at(object).unk_74(), NW4RCamera::at(object).unk_8c());
-        let dz = sub(NW4RCamera::at(object).unk_7c(), NW4RCamera::at(object).unk_94());
-        let dy = sub(NW4RCamera::at(object).unk_78(), NW4RCamera::at(object).unk_90());
+        let dx = sub(
+            NW4RCamera::at(object).unk_74(),
+            NW4RCamera::at(object).unk_8c(),
+        );
+        let dz = sub(
+            NW4RCamera::at(object).unk_7c(),
+            NW4RCamera::at(object).unk_94(),
+        );
+        let dy = sub(
+            NW4RCamera::at(object).unk_78(),
+            NW4RCamera::at(object).unk_90(),
+        );
         // observed 0x80254564..0x8025456C: the direction is stored at
         // `r1+0x7C` before the test, on both paths.
         let direction = crate::platform::GuestLocal::at_frame(0x7c, [dx, dy, dz]);
@@ -27361,7 +27413,10 @@ pub unsafe fn nw4r_g3d_camera_update_camera_mtx(holder: usize) {
             write_f32(object, one);
             NW4RCamera::at(object).set_unk_4(zero);
             NW4RCamera::at(object).set_unk_8(zero);
-            write_f32(object + NW4RCamera::OFFSET_UNK_C, -NW4RCamera::at(object).unk_74());
+            write_f32(
+                object + NW4RCamera::OFFSET_UNK_C,
+                -NW4RCamera::at(object).unk_74(),
+            );
             NW4RCamera::at(object).set_unk_10(zero);
             NW4RCamera::at(object).set_unk_14(zero);
             NW4RCamera::at(object).set_unk_20(zero);
@@ -27370,14 +27425,26 @@ pub unsafe fn nw4r_g3d_camera_update_camera_mtx(holder: usize) {
             // second arm.
             if dy <= zero {
                 NW4RCamera::at(object).set_unk_18(one);
-                write_f32(object + NW4RCamera::OFFSET_UNK_1C, -NW4RCamera::at(object).unk_7c());
+                write_f32(
+                    object + NW4RCamera::OFFSET_UNK_1C,
+                    -NW4RCamera::at(object).unk_7c(),
+                );
                 NW4RCamera::at(object).set_unk_24(read_f32(sda2(W101_NEG_ONE)));
-                write_f32(object + NW4RCamera::OFFSET_UNK_2C, NW4RCamera::at(object).unk_78());
+                write_f32(
+                    object + NW4RCamera::OFFSET_UNK_2C,
+                    NW4RCamera::at(object).unk_78(),
+                );
             } else {
                 NW4RCamera::at(object).set_unk_18(read_f32(sda2(W101_NEG_ONE)));
-                write_f32(object + NW4RCamera::OFFSET_UNK_1C, NW4RCamera::at(object).unk_7c());
+                write_f32(
+                    object + NW4RCamera::OFFSET_UNK_1C,
+                    NW4RCamera::at(object).unk_7c(),
+                );
                 NW4RCamera::at(object).set_unk_24(one);
-                write_f32(object + NW4RCamera::OFFSET_UNK_2C, -NW4RCamera::at(object).unk_78());
+                write_f32(
+                    object + NW4RCamera::OFFSET_UNK_2C,
+                    -NW4RCamera::at(object).unk_78(),
+                );
             }
         } else {
             // observed 0x80254600..0x80254640: side vector `(dz, 0, -dx)` at
@@ -27389,17 +27456,38 @@ pub unsafe fn nw4r_g3d_camera_update_camera_mtx(holder: usize) {
             call2(0x801c_1470, side_ptr, side_ptr);
             let up = crate::platform::GuestLocal::at_frame_unwritten(0x64, [0.0f32; 3]);
             call3(0x801c_1530, direction_ptr, side_ptr, up.as_ptr() as u32);
-            let (s, c) = wave101_sin_cos(m(read_f32(sda2(W101_ANGLE_SCALE)), NW4RCamera::at(object).unk_a4()), 0x24, 0x20);
+            let (s, c) = wave101_sin_cos(
+                m(
+                    read_f32(sda2(W101_ANGLE_SCALE)),
+                    NW4RCamera::at(object).unk_a4(),
+                ),
+                0x24,
+                0x20,
+            );
             let side = *side;
             let up = *up;
-            store_rows([
-                [add(m(s, up[0]), m(c, side[0])), m(s, up[1]), add(m(s, up[2]), m(c, side[2]))],
-                [sub(m(c, up[0]), m(s, side[0])), m(c, up[1]), sub(m(c, up[2]), m(s, side[2]))],
-                *direction,
-            ]);
+            store_rows(
+                [
+                    [
+                        add(m(s, up[0]), m(c, side[0])),
+                        m(s, up[1]),
+                        add(m(s, up[2]), m(c, side[2])),
+                    ],
+                    [
+                        sub(m(c, up[0]), m(s, side[0])),
+                        m(c, up[1]),
+                        sub(m(c, up[2]), m(s, side[2])),
+                    ],
+                    *direction,
+                ],
+                0x58,
+            );
         }
     }
-    write_u32(object + NW4RCamera::OFFSET_UNK_70, NW4RCamera::at(object).unk_70() | 8);
+    write_u32(
+        object + NW4RCamera::OFFSET_UNK_70,
+        NW4RCamera::at(object).unk_70() | 8,
+    );
 }
 
 /// Runs the per-slot palette pass.
@@ -27678,16 +27766,19 @@ pub unsafe fn nw4r_g3d_scn_mdl_scn_mdl_g3_dproc_calc_mat(_param_1: u32, _param_2
 /// conversion are literal; the `+0xAC`/`+0xB4` angle pairs are `// inferred:`
 /// from the arms each builder takes.
 pub unsafe fn nw4r_g3d_camera_project(holder: usize, out: usize, direction: usize) {
-    let nw4r_g3d_camera_get_viewport =
-        crate::platform::guest_fn!(0x8025_3E60usize, fn(usize, usize, usize, usize, usize, usize, usize));
+    let nw4r_g3d_camera_get_viewport = crate::platform::guest_fn!(
+        0x8025_3E60usize,
+        fn(usize, usize, usize, usize, usize, usize, usize)
+    );
     if out == 0 {
         return;
     }
     let mut object = read_u32(holder) as usize;
-    let mut matrix = crate::platform::GuestLocal::new( [0.0f32; 0x14]);
+    let mut matrix = crate::platform::GuestLocal::at_frame_unwritten(0x80, [0.0f32; 12]);
     // 0x80253FC0: `0x802384F0` writes the second buffer at `r1+0x40`, while
     // `0x801C0500`'s output stays at `r1+0x80` for the `0x801C9660` call.
-    let mut staging = crate::platform::GuestLocal::new( [0.0f32; 0x14]);
+    let mut staging = crate::platform::GuestLocal::at_frame_unwritten(0x40, [0.0f32; 16]);
+    let _ = staging.as_ptr();
     if object != 0 {
         if NW4RCamera::at(object).unk_70() & 8 == 0 {
             crate::platform::guest_fn!(0x8025_44F0usize, fn(usize))(holder);
@@ -27700,26 +27791,59 @@ pub unsafe fn nw4r_g3d_camera_project(holder: usize, out: usize, direction: usiz
         if flags & 0x80 == 0 {
             if flags & 0x40 == 0 {
                 if flags & 0x10 == 0 {
-                    wave101_call_f4p(0x801c_1260, NW4RCamera::at(object).unk_ac() as f64, NW4RCamera::at(object).unk_b0() as f64,
-                        NW4RCamera::at(object).unk_b4() as f64, NW4RCamera::at(object).unk_b8() as f64, object as u32 + 0x30, );
+                    wave101_call_f4p(
+                        0x801c_1260,
+                        NW4RCamera::at(object).unk_ac() as f64,
+                        NW4RCamera::at(object).unk_b0() as f64,
+                        NW4RCamera::at(object).unk_b4() as f64,
+                        NW4RCamera::at(object).unk_b8() as f64,
+                        object as u32 + 0x30,
+                    );
                 } else {
-                    wave101_call_f6p(0x801c_11c0, NW4RCamera::at(object).unk_bc() as f64, NW4RCamera::at(object).unk_c0() as f64,
-                    NW4RCamera::at(object).unk_c4() as f64, NW4RCamera::at(object).unk_c8() as f64, NW4RCamera::at(object).unk_b4() as f64,
-                        NW4RCamera::at(object).unk_b8() as f64, object as u32 + 0x30, );
+                    wave101_call_f6p(
+                        0x801c_11c0,
+                        NW4RCamera::at(object).unk_bc() as f64,
+                        NW4RCamera::at(object).unk_c0() as f64,
+                        NW4RCamera::at(object).unk_c4() as f64,
+                        NW4RCamera::at(object).unk_c8() as f64,
+                        NW4RCamera::at(object).unk_b4() as f64,
+                        NW4RCamera::at(object).unk_b8() as f64,
+                        object as u32 + 0x30,
+                    );
                 }
             } else {
-                wave101_call_f6p(0x801c_1350, NW4RCamera::at(object).unk_bc() as f64, NW4RCamera::at(object).unk_c0() as f64,
-                NW4RCamera::at(object).unk_c4() as f64, NW4RCamera::at(object).unk_c8() as f64, NW4RCamera::at(object).unk_b4() as f64,
-                    NW4RCamera::at(object).unk_b8() as f64, object as u32 + 0x30, );
+                wave101_call_f6p(
+                    0x801c_1350,
+                    NW4RCamera::at(object).unk_bc() as f64,
+                    NW4RCamera::at(object).unk_c0() as f64,
+                    NW4RCamera::at(object).unk_c4() as f64,
+                    NW4RCamera::at(object).unk_c8() as f64,
+                    NW4RCamera::at(object).unk_b4() as f64,
+                    NW4RCamera::at(object).unk_b8() as f64,
+                    object as u32 + 0x30,
+                );
             }
-            write_u32(object + NW4RCamera::OFFSET_UNK_70, NW4RCamera::at(object).unk_70() | 0x80);
+            write_u32(
+                object + NW4RCamera::OFFSET_UNK_70,
+                NW4RCamera::at(object).unk_70() | 0x80,
+            );
         }
-        call2(0x8023_84f0, staging.as_mut_ptr() as u32, object as u32 + 0x30);
+        call2(
+            0x8023_84f0,
+            staging.as_mut_ptr() as u32,
+            object as u32 + 0x30,
+        );
     }
-    let mut vector = crate::platform::GuestLocal::new( [0.0f32; 7]);
+    let mut vector = crate::platform::GuestLocal::at_frame(8, [0.0f32; 7]);
+    object = read_u32(holder) as usize;
     // observed 0x80253FD0..0x80253FF8: `lis 0x4330` + `xoris 0x8000` and the
     // 0x8042E718 bias `43300000_80000000` (2^52 + 2^31), i.e. a signed word.
-    vector[0] = (NW4RCamera::at(object).unk_a8()) as f32;
+    vector[0] = crate::platform::fsubs(
+        f64::from_bits(
+            0x4330_0000_0000_0000 | (NW4RCamera::at(object).unk_a8() as u32 ^ 0x8000_0000) as u64,
+        ),
+        read_f64(sda2(W101_TWO52)),
+    );
     vector[1] = staging[0];
     vector[3] = staging[5];
     vector[5] = staging[10];
@@ -27731,18 +27855,22 @@ pub unsafe fn nw4r_g3d_camera_project(holder: usize, out: usize, direction: usiz
         vector[2] = staging[2];
         vector[4] = staging[6];
     }
-    let mut a = crate::platform::GuestLocal::<f32>::new( 0.0f32);
-    let mut b = crate::platform::GuestLocal::<f32>::new( 0.0f32);
-    let mut c = crate::platform::GuestLocal::<f32>::new( 0.0f32);
-    let mut d = crate::platform::GuestLocal::<f32>::new( 0.0f32);
-    let mut e = crate::platform::GuestLocal::<f32>::new( 0.0f32);
-    let mut f = crate::platform::GuestLocal::<f32>::new( 0.0f32);
-    nw4r_g3d_camera_get_viewport(holder, (a.as_mut_ptr() as *mut f32) as usize, (b.as_mut_ptr() as *mut f32) as usize,
-    (c.as_mut_ptr() as *mut f32) as usize, (d.as_mut_ptr() as *mut f32) as usize, (e.as_mut_ptr() as *mut f32) as usize, (f.as_mut_ptr() as *mut f32) as usize,
-        );
-    wave101_call_f3p6(0x801c_9660, read_f32(direction) as f64, read_f32(direction + 4) as f64,
-    read_f32(direction + 8) as f64, matrix.as_ptr() as u32, vector.as_ptr() as u32, (a.as_mut_ptr() as *mut f32) as u32,
-        out as u32, out as u32 + 4, out as u32 + 8, );
+    let projection = vector.as_ptr() as u32;
+    let viewport = crate::platform::GuestLocal::at_frame_unwritten(0x28, [0.0f32; 6]);
+    let vp = viewport.as_ptr() as usize;
+    nw4r_g3d_camera_get_viewport(holder, vp, vp + 4, vp + 8, vp + 12, vp + 16, vp + 20);
+    wave101_call_f3p6(
+        0x801c_9660,
+        read_f32(direction) as f64,
+        read_f32(direction + 4) as f64,
+        read_f32(direction + 8) as f64,
+        matrix.as_ptr() as u32,
+        projection,
+        vp as u32,
+        out as u32,
+        out as u32 + 4,
+        out as u32 + 8,
+    );
 }
 
 /// Transforms every flagged record in the slot list.
