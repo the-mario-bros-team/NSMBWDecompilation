@@ -1159,6 +1159,7 @@ impl GpuPort {
                 &layout.materials,
                 depth,
                 animation,
+                None,
             )
             .map_err(HostPortError::Layout)?;
         if draws.cmds.is_empty()

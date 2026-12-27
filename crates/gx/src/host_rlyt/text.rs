@@ -44,19 +44,7 @@ pub fn parse_text_panes(bytes: &[u8]) -> Result<Vec<TextPaneMetadata<'_>>, Error
             }
             _ if !canvas => return Err(Error::InvalidHierarchy),
             b"fnl1" if fonts.is_none() => {
-                let offsets = read_name_offsets(section).ok_or(malformed)?;
-                fonts = Some(
-                    offsets
-                        .into_iter()
-                        .map(|start| {
-                            section[start..]
-                                .split(|&byte| byte == 0)
-                                .next()
-                                .filter(|name| !name.is_empty())
-                                .ok_or(malformed)
-                        })
-                        .collect::<Result<Vec<_>, _>>()?,
-                );
+                fonts = Some(read_font_names(section).ok_or(malformed)?);
             }
             b"mat1" if materials.is_none() => {
                 materials = Some(
@@ -82,7 +70,19 @@ pub fn parse_text_panes(bytes: &[u8]) -> Result<Vec<TextPaneMetadata<'_>>, Error
     Ok(panes)
 }
 
-fn read_text<'a>(
+pub(super) fn read_font_names(section: &[u8]) -> Option<Vec<&[u8]>> {
+    read_name_offsets(section)?
+        .into_iter()
+        .map(|start| {
+            section[start..]
+                .split(|&byte| byte == 0)
+                .next()
+                .filter(|name| !name.is_empty())
+        })
+        .collect()
+}
+
+pub(super) fn read_text<'a>(
     section: &[u8],
     offset: usize,
     fonts: &[&'a [u8]],

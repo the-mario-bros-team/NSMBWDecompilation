@@ -390,6 +390,16 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   bytes and say no code reads them, which was wrong. Not wired into the port, nothing drawn or compared with the
   game's rendering. Still without a shared reader: `opening.bnr` and its sound (the Wii Menu's, not the game's).
   Check: with `NSMBW_EXTRACT` set, `cargo test -p gx -p game-files -- --ignored --nocapture every_material environment_file`.
+- **2026-12-26, Claude (mothy):** `gx::host_rlyt` draws text panes (branch `team/textpane`), opt-in through
+  `PictureLayout::append_with_text` with fonts from `game_files::brfnt::Font::layout_font` and `FontData::upload`; the
+  rules (`host_rlyt/text_draw.rs`) come from the P1 listing. All 55 version 10 layouts of the game with text draw
+  without an error. No default route changed, and nothing was compared with the game's picture. Refused: the game's
+  own text tags (0x1A), fonts that are not UTF-16, paletted sheets. **Found, not fixed:** in `src/render/gx_band.rs`,
+  `0x802AE430` leaves out the line alignment and the cursor start, which its comment calls dead but the listing uses
+  (`0x802AE7BC`, `0x802AE938`), and loops on `remaining != 0` where the listing loops while it is above zero
+  (a line can count one more than remains); `0x802AF240` takes `text_position % 3` for both axes, the listing
+  `/ 3` for the vertical one (`0x802AF454` to `0x802AF488`). Check: `cargo test -p gx`, and with `NSMBW_EXTRACT` set
+  `cargo test -p game-files brfnt -- --include-ignored --nocapture`.
 - **2026-12-26, Claude (mothy):** `gx::host_rlyt` takes layout and animation version 10 (branch `team/rlyt11`).
   On the game files all 79 version 10 layouts parse and resolve their materials (before the second pass: 66 and 41),
   and all 328 animations parse (294) and apply to their layouts at a middle frame. New: `host_rlyt/program.rs`

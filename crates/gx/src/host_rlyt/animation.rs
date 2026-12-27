@@ -257,7 +257,7 @@ impl PictureAnimation {
                 if !bound.insert(pane.name) {
                     return Err(Error::AmbiguousAnimationPane(pane.name));
                 }
-                // Tracks for a text pane's surface have nothing to change.
+                // A text pane takes these too, where text is drawn at all.
                 let surface_tracks = pane.text.is_none()
                     && (tracks.size.iter().any(Option::is_some)
                         || !tracks.corner_colors.is_empty());
@@ -286,9 +286,10 @@ impl PictureAnimation {
         Ok(())
     }
 
-    /// Samples the material tracks. Version 10 tracks without effect here (on
-    /// the material of a text pane, or on a transform or map the material does
-    /// not have) are skipped, as the library skips the latter.
+    /// Samples the material tracks of pictures and windows. Version 10 tracks
+    /// without effect here (on the material of a text pane, or on a transform or
+    /// map the material does not have) are skipped, as the library skips the
+    /// latter.
     pub(super) fn sample_materials(
         &self,
         frame: f32,
@@ -305,6 +306,30 @@ impl PictureAnimation {
             }
         }
         Ok(samples)
+    }
+
+    /// Writes the clip's C0 and C1 tracks for a text pane's material, the only
+    /// material tracks that change text.
+    pub(super) fn sample_text_registers(
+        &self,
+        frame: f32,
+        layout: &PictureLayout,
+        material: u16,
+        registers: &mut [[i16; 4]; 2],
+    ) -> Result<(), Error> {
+        let Ok(recipe) = &layout.materials[usize::from(material)] else {
+            return Ok(());
+        };
+        for tracks in self.materials.iter().filter(|t| t.name == recipe.name) {
+            for (&element, keys) in tracks.colors.range(4..12) {
+                if layout.material_users(material) > 1 {
+                    return Err(Error::AmbiguousAnimationMaterial(tracks.name));
+                }
+                let value = color_value(keys, frame)?.clamp(-1024.0, 1023.0);
+                registers[usize::from(element / 4 - 1)][usize::from(element % 4)] = value as i16;
+            }
+        }
+        Ok(())
     }
 
     /// The materials whose images this clip replaces. Checks every pane and
