@@ -3760,7 +3760,7 @@ pub unsafe fn da_ice_execute_state_sink(this: usize) {
     let delta = crate::game::layouts::DaIce::at(this as usize).unk_5f4() - previous;
     let floor = crate::game::layouts::DaIce::at(this as usize).unk_5f4()
         - read_f32(W100_R2_5B5C_HALF) * crate::game::layouts::DaIce::at(this as usize).unk_5b8();
-    if !(delta < 0.0
+    if !(delta < read_f32(W100_R2_5B54_ZERO)
         && crate::game::layouts::DBaseActor::at(this as usize)
             .pos()
             .y()
@@ -3770,11 +3770,12 @@ pub unsafe fn da_ice_execute_state_sink(this: usize) {
         platform::call1(FUN_8006CD40, this as u32);
         platform::call1(FUN_80162590, this as u32);
         platform::call1(FUN_8011DCE0, this as u32);
-        if crate::game::layouts::DaIce::at(this as usize).unk_5cc()
-            <= crate::game::layouts::DBaseActor::at(this as usize)
-                .speed()
-                .y()
-                .abs()
+        // bge branches when LT is clear, including unordered comparisons.
+        if !(crate::game::layouts::DBaseActor::at(this as usize)
+            .speed()
+            .y()
+            .abs()
+            < crate::game::layouts::DaIce::at(this).unk_5cc())
         {
             if (FBase::at(this).params() >> 16) & 3 != 2 {
                 let saved = crate::game::layouts::DBaseActor::at(this as usize)

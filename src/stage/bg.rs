@@ -1606,16 +1606,12 @@ pub unsafe fn d_bg_create_bg_check_buffer(this: usize) {
     let block = platform::call3(W91_ALLOC, 0x2000, read_u32(W91_G_HEAP), 4);
     DBg::at(this as usize).set_cell_table(block);
     let stage = SStageInfoS::at(platform::read_u32(G_STAGE_INFO) as usize).stage_index() as u32;
-    let manager = read_u32(G_BG_MANAGER) as usize;
-    let archive = read_u32(G_ARC_MANAGER) as usize + 4;
     let mut base = 0u32;
     for unit in 0..4u32 {
-        let name = unit_name(manager, stage, unit);
+        let name = platform::call3(0x8008_13F0, read_u32(G_BG_MANAGER), stage, unit) as usize;
         if read_u8(name) != 0 {
-            let mut file = crate::platform::GuestLocal::new( [0u8;
- 104]);
-            let mut path = crate::platform::GuestLocal::new( [0u8;
- 64]);
+            let file = crate::platform::GuestLocal::at_frame_unwritten(0x48, [0u8; 64]);
+            let path = crate::platform::GuestLocal::at_frame_unwritten(8, [0u8; 64]);
             platform::call3(
                 W91_SPRINTF,
                 file.as_mut_ptr() as u32,
@@ -1630,15 +1626,17 @@ pub unsafe fn d_bg_create_bg_check_buffer(this: usize) {
             );
             let loaded = platform::call3(
                 W91_ARC_LOAD,
-                archive as u32,
+                read_u32(G_ARC_MANAGER).wrapping_add(4),
                 path.as_mut_ptr() as u32,
                 file.as_mut_ptr() as u32,
             ) as usize;
             for cell in 0..0x100u32 {
-                let dst = bg_unit_cell_address(this, (cell + base) & 0xffff);
+                let dst =
+                    platform::call2(0x8007_7490, this as u32, (cell + base) & 0xffff) as usize;
                 let src = loaded + cell as usize * 8;
                 let first = SBgCheckCellS::at(src).unk_0();
-                SBgCheckCellS::at(dst as usize).set_word_b(SBgCheckCellS::at(src as usize).word_b());
+                SBgCheckCellS::at(dst as usize)
+                    .set_word_b(SBgCheckCellS::at(src as usize).word_b());
                 SBgCheckCellS::at(dst).set_unk_0(first);
             }
         }
@@ -4794,7 +4792,7 @@ pub unsafe fn d_bg_coin_get_bit_set(_this: u32, token: u32, x: u32, layer: u32) 
 /// - `this`: BG scene object; the `0x900xx` fields are owned by this function.
 /// - `rect`: four floats `(x0, x1, y0, y1)` describing the trigger rectangle.
 /// - `keep`: non-zero forces the direct `+0x8FE94` store instead of the eased
-///   `0x8015F480` advance.
+///   `0x8015F470` advance.
 ///
 /// # Returns
 /// Nothing.
@@ -4804,7 +4802,7 @@ pub unsafe fn d_bg_coin_get_bit_set(_this: u32, token: u32, x: u32, layer: u32) 
 /// window, the `+0x900A4`/`+0x900A8` offsets, the `+0x90022`/`+0x9008C`/
 /// `+0x909CC` flags, `+0x8FE60`, `+0x8FE80`/`+0x8FE84`, `+0x8FE90`/`+0x8FE94`,
 /// `+0x8FE98`, `+0x900AC`/`+0x900B0`, and calls `0x8007BA70`, `0x8007BC40`,
-/// `0x80079780`, `0x8015F140` and `0x8015F480`.
+/// `0x80079780`, `0x8015F140` and `0x8015F470`.
 ///
 /// # Safety
 /// `this` must be a live BG scene, `rect` must point at four readable floats,
@@ -4832,7 +4830,7 @@ pub unsafe fn d_bg_c_update_multi_scroll_camera(this: usize, rect: usize, keep: 
     let half = read_f32(W115_F_HALF) as f64;
     let no_limit = read_f32(W91_F_NO_LIMIT) as f64;
 
-    let owner = read_u32(G_BG_SCENE) as usize;
+    let truncate = |v: f64| if v.is_nan() { i32::MIN } else { v as i32 };
 
     let inv_zoom_x = (one as f32 / bg.zoom_rate()) as f64;
     let inv_zoom_y = (one as f32 / bg.max_zoom_rate_inverse()) as f64;
@@ -4856,7 +4854,6 @@ pub unsafe fn d_bg_c_update_multi_scroll_camera(this: usize, rect: usize, keep: 
     let store_c = call1_f32(W115_CALL_800791D0, read_u32(G_CAMERA_OWNER)) as f64;
 
     let mode = bg.scroll_mode();
-    let sub = bg.scroll_table_index();
     let stage_info = read_u32(G_STAGE_INFO) as usize;
     let mut held = false;
     let mode_scale = if mode == 1 {
@@ -4876,6 +4873,8 @@ pub unsafe fn d_bg_c_update_multi_scroll_camera(this: usize, rect: usize, keep: 
         this,
         rect,
     );
+    let mode = bg.scroll_mode();
+    let sub = bg.scroll_table_index();
     if mode == 1 {
         // observed: `local_118 = local_114` copies the vertical fit over the
         // horizontal one, but neither stack word has a later reader; only the
@@ -4906,7 +4905,7 @@ pub unsafe fn d_bg_c_update_multi_scroll_camera(this: usize, rect: usize, keep: 
         }
     }
 
-    if mode == 0 && sub == 10 {
+    if bg.scroll_mode() == 0 && bg.scroll_table_index() == 10 {
         if crate::platform::guest_fn!(0x8007_8670usize, fn(usize) -> u32)(this) == 1 {
             span_x = (read_f32(W96_F_BG_CURVE_A) as f64 + fit_b) as f32 as f64;
         } else {
@@ -4917,23 +4916,23 @@ pub unsafe fn d_bg_c_update_multi_scroll_camera(this: usize, rect: usize, keep: 
         }
         span_y = (span_x - one) as f32 as f64;
     }
-    if span_y < span_x {
+    if span_x > span_y {
         span_y = span_x;
     }
 
     if SSoundManagerS::at(platform::read_u32(W84_G_SOUND_MANAGER) as usize).unk_10() & 1 == 0 {
         let state = bg.zoom_state();
         if state == 0 {
-            if span_y <= fit_a {
+            if !(span_y > fit_a) {
                 bg.set_zoom_target(store_a as f32);
             } else {
                 bg.set_zoom_target(store_b as f32);
                 bg.set_zoom_state(1);
             }
         } else if state == 1 {
-            if span_y <= fit_b {
-                if fit_c <= span_y {
-                    if fit_a <= span_y {
+            if !(span_y > fit_b) {
+                if !(span_y < fit_c) {
+                    if !(span_y < fit_a) {
                         bg.set_zoom_target(store_b as f32);
                     }
                 } else {
@@ -4948,8 +4947,8 @@ pub unsafe fn d_bg_c_update_multi_scroll_camera(this: usize, rect: usize, keep: 
                 bg.set_zoom_state(2);
             }
         } else if state == 2 {
-            if fit_d <= span_y {
-                if fit_b <= span_y {
+            if !(span_y < fit_d) {
+                if !(span_y < fit_b) {
                     bg.set_zoom_target(store_c as f32);
                 }
             } else {
@@ -4979,8 +4978,8 @@ pub unsafe fn d_bg_c_update_multi_scroll_camera(this: usize, rect: usize, keep: 
 
     let mut depth = bg.zoom_target() as f64;
     let reference = bg.zoom_current() as f64;
-    if depth <= reference {
-        if reference <= depth {
+    if !(reference < depth) {
+        if !(reference > depth) {
             bg.set_zoom_eased(f32::from_bits(bg.zoom_previous_target().to_bits()));
         } else {
             let mut step = read_f32(W115_F_HALF) as f64;
@@ -5035,12 +5034,12 @@ pub unsafe fn d_bg_c_update_multi_scroll_camera(this: usize, rect: usize, keep: 
     }
 
     if (bg.zoom_hold_timer() as i32) != 0 {
-        bg.set_zoom_hold_timer(((bg.zoom_hold_timer() as i32) - 1) as u32);
+        bg.set_zoom_hold_timer(bg.zoom_hold_timer().wrapping_sub(1));
     }
     if inv_zoom_y < bg.zoom_current() as f64 {
         bg.set_zoom_current(inv_zoom_y as f32);
     }
-    if store_a <= bg.zoom_current() as f64 {
+    if !((bg.zoom_current() as f64) < store_a) {
         if store_c < bg.zoom_current() as f64 {
             bg.set_zoom_current(store_c as f32);
         }
@@ -5049,16 +5048,18 @@ pub unsafe fn d_bg_c_update_multi_scroll_camera(this: usize, rect: usize, keep: 
     }
 
     depth = bg.zoom_current() as f64;
+    let limit_height = read_f32(G_BG_COL_B) as f64;
     let bound = -((bg.unk_9003c() - bg.unk_90038()) as f64);
-    if bound < (depth * colour_b) as f32 as f64 {
-        depth = (bound / colour_b) as f32 as f64;
+    if bound < (depth * limit_height) as f32 as f64 {
+        depth = (bound / limit_height) as f32 as f64;
         bg.set_zoom_current(depth as f32);
     }
 
     if no_limit < d_bg_get_area_up_limit_scroll(this) as f64 {
+        let height = read_f32(G_BG_COL_B) as f64;
         let cache = bg.area_bottom() as f64;
         let target = d_bg_get_area_up_limit_scroll(this) as f64;
-        let smoothed = (-(cache - target) as f32 as f64 / colour_b) as f32 as f64;
+        let smoothed = (-(cache - target) as f32 as f64 / height) as f32 as f64;
         if bg.unk_90022() == 0 {
             bg.set_unk_909d4(f32::from_bits(read_u32(W91_F_ONE_ALT)));
         } else {
@@ -5088,7 +5089,7 @@ pub unsafe fn d_bg_c_update_multi_scroll_camera(this: usize, rect: usize, keep: 
     if read_u32(G_GAME_MODE) != 2 {
         let low = (centre_x - half_a) as f32;
         let high = (centre_x + half_a) as f32;
-        if near <= low as f64 {
+        if !((low as f64) < near) {
             if far < high as f64 {
                 centre_x = (centre_x - ((high as f64 - far) as f32) as f64) as f32 as f64;
             }
@@ -5098,7 +5099,9 @@ pub unsafe fn d_bg_c_update_multi_scroll_camera(this: usize, rect: usize, keep: 
     }
 
     let mut z = (centre_x - half_a) as f32 as f64;
+    let mode = bg.scroll_mode();
     if mode == 1 || mode == 4 {
+        let stage_info = read_u32(G_STAGE_INFO) as usize;
         let raised = (near + (read_f32(W115_F_HALF) * bg.max_screen_width()) as f64) as f32;
         z = (raised - read_f32(W115_F_HALF) * bg.unk_8fe80()) as f64;
         if SStageInfoS::at(stage_info as usize).stage_id() == 0x0b
@@ -5119,7 +5122,7 @@ pub unsafe fn d_bg_c_update_multi_scroll_camera(this: usize, rect: usize, keep: 
         let front = crate::platform::guest_fn!(0x8007_8A70usize, fn(usize) -> f32)(this) as f64;
         let cache_x = bg.unk_8fe80() as f64;
         let back = crate::platform::guest_fn!(0x8007_8C10usize, fn(usize) -> f32)(this) as f64;
-        if front <= z {
+        if !(z < front) {
             final_z = z;
             if ((back - cache_x) as f32 as f64) < z {
                 final_z = (back - cache_x) as f32 as f64;
@@ -5147,7 +5150,7 @@ pub unsafe fn d_bg_c_update_multi_scroll_camera(this: usize, rect: usize, keep: 
             contact_flag = 1;
             contact = probe;
         } else if bg.unk_9007a() == 3 && contact_flag == 0 {
-            let steps = (probe - bg.unk_8fe94() as f64) as i32;
+            let steps = truncate(platform::fsubs(probe, bg.unk_8fe94() as f64) as f64);
             bg.set_lookat_edge_bias(w101_word(steps as u32 ^ 0x8000_0000, W101_D_7350) as f32);
         }
     }
@@ -5158,12 +5161,12 @@ pub unsafe fn d_bg_c_update_multi_scroll_camera(this: usize, rect: usize, keep: 
         contact = probe;
     }
     if contact_flag != 0 {
-        let moved = contact as i32;
+        let moved = truncate(contact);
         let base = bg.unk_8fe94() as f64;
-        let base_i = bg.unk_8fe94() as i32;
+        let base_i = truncate(base);
         if moved < base_i {
             let delta = (base - contact) as f32;
-            let step = if read_f32(W115_F_16) <= delta {
+            let step = if !(delta < read_f32(W115_F_16)) {
                 read_f32(W115_F_16)
             } else {
                 delta
@@ -5171,7 +5174,7 @@ pub unsafe fn d_bg_c_update_multi_scroll_camera(this: usize, rect: usize, keep: 
             bg.set_unk_900a4(bg.unk_900a4() - step);
         } else if base_i < moved {
             let delta = (contact - base) as f32;
-            let step = if read_f32(W115_F_16) <= delta {
+            let step = if !(delta < read_f32(W115_F_16)) {
                 read_f32(W115_F_16)
             } else {
                 delta
@@ -5214,7 +5217,7 @@ pub unsafe fn d_bg_c_update_multi_scroll_camera(this: usize, rect: usize, keep: 
     if far_limit < right {
         right = far_limit;
     }
-    if row <= left {
+    if !(row > left) {
         if row < right {
             bg.set_unk_900a8(bg.unk_900a8() - (right - row) as f32);
         }
@@ -5226,7 +5229,7 @@ pub unsafe fn d_bg_c_update_multi_scroll_camera(this: usize, rect: usize, keep: 
     let sum = (base_z + offset) as f32 as f64;
     bg.set_unk_8fe98(sum as f32);
     let shifted = (sum - (colour_b * depth) as f32 as f64) as f32 as f64;
-    if sum <= cache_front {
+    if !(sum > cache_front) {
         if shifted < cache_back {
             let delta = (cache_back - shifted) as f32;
             bg.set_unk_8fe98((sum + delta as f64) as f32);
@@ -5241,16 +5244,18 @@ pub unsafe fn d_bg_c_update_multi_scroll_camera(this: usize, rect: usize, keep: 
     bg.set_unk_90022(0);
     let mut target = bg.unk_8fe98() as f64;
     if no_limit < d_bg_get_area_up_limit_scroll(this) as f64 {
-        let ceiling = DBg::at(owner as usize).unk_3c() as f64;
+        let owner = read_u32(G_BG_SCENE) as usize;
+        let ceiling = DBg::at(owner).unk_3c() as f64;
         let value = d_bg_get_area_up_limit_scroll(this) as f64;
-        if value < ceiling {
+        if !(ceiling <= value) {
             bg.set_unk_90022(1);
         } else {
             let value2 = d_bg_get_area_up_limit_scroll(this) as f64;
             if value2 < target {
+                let height = read_f32(G_BG_COL_B) as f64;
                 let back = bg.area_bottom() as f64;
                 let value3 = d_bg_get_area_up_limit_scroll(this) as f64;
-                let slope = (-(back - value3) as f32 as f64 / colour_b) as f32 as f64;
+                let slope = (-(back - value3) as f32 as f64 / height) as f32 as f64;
                 if d_bg_d_bg_is_fly_player(this) == 0 && depth <= slope {
                     target = d_bg_get_area_up_limit_scroll(this) as f64;
                 }
@@ -5260,7 +5265,7 @@ pub unsafe fn d_bg_c_update_multi_scroll_camera(this: usize, rect: usize, keep: 
 
     let ceiling = bg.unk_90038() as f64;
     let floor = (bg.unk_9003c() + bg.unk_8fe84()) as f32 as f64;
-    if floor <= target {
+    if !(target < floor) {
         if ceiling < target {
             bg.set_unk_900a8(bg.unk_900a8() - (target - ceiling) as f32);
             target = ceiling;
@@ -5269,7 +5274,7 @@ pub unsafe fn d_bg_c_update_multi_scroll_camera(this: usize, rect: usize, keep: 
         bg.set_unk_900a8(bg.unk_900a8() + (floor - target) as f32);
         target = floor;
     }
-    if mode == 6 {
+    if bg.scroll_mode() == 6 {
         bg.set_unk_900a8(read_f32(W91_F_ZERO_ALT));
         target = floor;
     }
@@ -5288,7 +5293,7 @@ pub unsafe fn d_bg_c_update_multi_scroll_camera(this: usize, rect: usize, keep: 
         bg.set_unk_8fe94(target as f32);
     } else {
         call_f64x2_ptr(
-            W101_ADVANCE,
+            W107_CALL_8015F470,
             target,
             read_f32(W115_F_16) as f64,
             (this + DBg::OFFSET_UNK_8FE94) as u32,

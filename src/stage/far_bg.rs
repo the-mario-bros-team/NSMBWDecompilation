@@ -196,21 +196,42 @@ pub unsafe fn da_far_bg_get_res(
 ) -> u32 {
     let mode = DaFarBG::at(owner).unk_4e4();
     let loader = platform::read_u32(W89_SDA_5648) as usize;
-    if mode == 0 {
-        platform::call3(W89_FUN_802E17DC, layout, W89_STR_BGA as u32, format_arg);
-        platform::call3(W89_FUN_802E17DC, model, W89_STR_BGA_BRRES as u32, format_arg);
-        platform::call3(W89_FUN_802E17DC, archive, W89_STR_BGA as u32, format_arg);
-    } else if mode == 1 {
-        platform::call3(W89_FUN_802E17DC, layout, W89_STR_BGB as u32, format_arg);
-        platform::call3(W89_FUN_802E17DC, model, W89_STR_BGB_BRRES as u32, format_arg);
-        platform::call3(W89_FUN_802E17DC, archive, W89_STR_BGB as u32, format_arg);
+    let formats = match mode {
+        0 => [W89_STR_BGA, W89_STR_BGA_BRRES, W89_STR_BGA],
+        1 => [W89_STR_BGB, W89_STR_BGB_BRRES, W89_STR_BGB],
+        _ => return platform::call3(W89_FUN_800DF180, (loader + 4) as u32, layout, model),
+    };
+    // Each formatter only reloads r3..r5. Preserve the preceding result in f1.
+    #[cfg(feature = "guest-memory")]
+    let mut f1 = None;
+    for (dst, format) in [layout, model, archive].into_iter().zip(formats) {
+        #[cfg(feature = "guest-memory")]
+        {
+            let result = platform::call_registers(
+                W89_FUN_802E17DC,
+                &[dst, format as u32, format_arg],
+                f1.as_slice(),
+            )
+            .expect("far background format");
+            f1 = Some(result.f1);
+        }
+        #[cfg(not(feature = "guest-memory"))]
+        platform::call3(W89_FUN_802E17DC, dst, format as u32, format_arg);
     }
-    platform::call3(
-        W89_FUN_800DF180,
-        (loader + 4) as u32,
-        layout,
-        model,
-    )
+    #[cfg(feature = "guest-memory")]
+    {
+        platform::call_registers(
+            W89_FUN_800DF180,
+            &[(loader + 4) as u32, layout, model],
+            f1.as_slice(),
+        )
+        .expect("far background archive")
+        .r3
+    }
+    #[cfg(not(feature = "guest-memory"))]
+    {
+        platform::call3(W89_FUN_800DF180, (loader + 4) as u32, layout, model)
+    }
 }
 
 /// Classifies how three grid ids agree.
