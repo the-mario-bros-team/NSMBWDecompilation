@@ -5771,26 +5771,31 @@ pub unsafe fn call_other_vslot18_then_self_vslot28_802be830(this: u32, other: u3
 /// medium - the two calls, the stack offsets and every arithmetic step are
 /// literal; the meaning of the three-float records is inferred from
 /// [`crate::resource::archive::egg_projection_data_un_project`].
-pub unsafe fn interpolate_projected_vertex_802bf210(this: usize, frame: usize, basis: usize, mode: u32, t: f32) {
+pub unsafe fn interpolate_projected_vertex_802bf210(
+    this: usize,
+    frame: usize,
+    basis: usize,
+    mode: u32,
+    t: f32,
+) {
     let obj802bf210 = Obj802bf210::at(this);
-    let mut position = GuestLocal::at_frame(0x44, [0f32; 3]);
-    platform::in_frame(0x802B_F080, || {
-        crate::resource::archive::egg_projection_data_un_project(
-            position.as_mut_ptr() as usize,
-            frame,
-            basis,
-            mode,
-        )
-    });
-    let mut projected = GuestLocal::at_frame(0x38, [0f32; 3]);
+    let position = GuestLocal::at_frame_unwritten(0x44, [0f32; 3]);
+    platform::call4(
+        0x802B_F080,
+        position.as_mut_ptr() as u32,
+        frame as u32,
+        basis as u32,
+        mode,
+    );
+    let projected = GuestLocal::at_frame_unwritten(0x38, [0f32; 3]);
     let slot = platform::read_u32(platform::read_u32(basis) as usize + 0x20) as usize;
     platform::call2(slot, projected.as_mut_ptr() as u32, basis as u32);
     let x = position[0];
     let y = position[1];
     let z = position[2];
     let step = t - z / (z - projected[2]);
-    obj802bf210.set_unk_0(x + step * (x - projected[0]));
     obj802bf210.set_unk_4(y + step * (y - projected[1]));
+    obj802bf210.set_unk_0(x + step * (x - projected[0]));
     obj802bf210.set_unk_8(t);
 }
 
@@ -5829,20 +5834,24 @@ pub unsafe fn interpolate_projected_vertex_802bf210(this: usize, frame: usize, b
 /// # Confidence
 /// medium - every branch-free arithmetic step is literal; the record meaning
 /// is inferred from `0x802BF080`.
-pub unsafe fn interpolate_vertex_xz_802bf300(this: usize, frame: usize, basis: usize, mode: u32, t: f32) {
+pub unsafe fn interpolate_vertex_xz_802bf300(
+    this: usize,
+    frame: usize,
+    basis: usize,
+    mode: u32,
+    t: f32,
+) {
     let obj802bf300 = Obj802bf300::at(this);
-    platform::in_frame(0x802B_F080, || {
-        crate::resource::archive::egg_projection_data_un_project(this, frame, basis, mode)
-    });
-    let mut projected = GuestLocal::at_frame(0x38, [0f32; 3]);
+    platform::call4(0x802B_F080, this as u32, frame as u32, basis as u32, mode);
+    let projected = GuestLocal::at_frame_unwritten(0x38, [0f32; 3]);
     let slot = platform::read_u32(platform::read_u32(basis) as usize + 0x20) as usize;
     platform::call2(slot, projected.as_mut_ptr() as u32, basis as u32);
     let x = obj802bf300.unk_0();
     let y = obj802bf300.unk_4();
     let z = obj802bf300.unk_8();
     let step = t - y / (y - projected[1]);
-    obj802bf300.set_unk_0(x + step * (x - projected[0]));
     obj802bf300.set_unk_4(t);
+    obj802bf300.set_unk_0(x + step * (x - projected[0]));
     obj802bf300.set_unk_8(z + step * (z - projected[2]));
 }
 
@@ -5945,25 +5954,28 @@ const SDA_802BF440_MANAGER: usize = 0x8042_AE48;
 /// # Confidence
 /// medium - the two callees, stack offsets and arithmetic are literal; the
 /// basis-row interpretation comes from the sibling bodies.
-pub unsafe fn interpolate_vertex_xy_802bf7f0(this: usize, frame: usize, basis: usize, mode: u32, t: f32) {
+pub unsafe fn interpolate_vertex_xy_802bf7f0(
+    this: usize,
+    frame: usize,
+    basis: usize,
+    mode: u32,
+    t: f32,
+) {
     let obj802bf7f0 = Obj802bf7f0::at(this);
-    let mut position = GuestLocal::at_frame(0x14, [0f32; 3]);
-    platform::in_frame(0x802B_F080, || {
-        crate::resource::archive::egg_projection_data_un_project(
-            position.as_mut_ptr() as usize,
-            frame,
-            basis,
-            mode,
-        )
-    });
-    let mut row = GuestLocal::at_frame(0x08, [0f32; 3]);
-    platform::in_frame(0x802B_E8D0, || {
-        crate::resource::archive::egg_base_camera_get_look_vector(row.as_mut_ptr() as usize, basis)
-    });
+    let position = GuestLocal::at_frame_unwritten(0x14, [0f32; 3]);
+    platform::call4(
+        0x802B_F080,
+        position.as_mut_ptr() as u32,
+        frame as u32,
+        basis as u32,
+        mode,
+    );
+    let row = GuestLocal::at_frame_unwritten(0x08, [0f32; 3]);
+    platform::call2(0x802B_E8D0, row.as_mut_ptr() as u32, basis as u32);
     let step = t - position[2] / row[2];
+    obj802bf7f0.set_unk_8(t);
     obj802bf7f0.set_unk_0(position[0] + step * row[0]);
     obj802bf7f0.set_unk_4(position[1] + step * row[1]);
-    obj802bf7f0.set_unk_8(t);
 }
 
 // ---------------------------------------------------------------------------
@@ -6001,24 +6013,27 @@ pub unsafe fn interpolate_vertex_xy_802bf7f0(this: usize, frame: usize, basis: u
 /// # Confidence
 /// medium - the two callees, stack offsets and arithmetic are literal; the
 /// basis-row interpretation comes from the sibling bodies.
-pub unsafe fn interpolate_vertex_xz_802bf890(this: usize, frame: usize, basis: usize, mode: u32, t: f32) {
+pub unsafe fn interpolate_vertex_xz_802bf890(
+    this: usize,
+    frame: usize,
+    basis: usize,
+    mode: u32,
+    t: f32,
+) {
     let obj802bf890 = Obj802bf890::at(this);
-    let mut position = GuestLocal::at_frame(0x14, [0f32; 3]);
-    platform::in_frame(0x802B_F080, || {
-        crate::resource::archive::egg_projection_data_un_project(
-            position.as_mut_ptr() as usize,
-            frame,
-            basis,
-            mode,
-        )
-    });
-    let mut row = GuestLocal::at_frame(0x08, [0f32; 3]);
-    platform::in_frame(0x802B_E8D0, || {
-        crate::resource::archive::egg_base_camera_get_look_vector(row.as_mut_ptr() as usize, basis)
-    });
+    let position = GuestLocal::at_frame_unwritten(0x14, [0f32; 3]);
+    platform::call4(
+        0x802B_F080,
+        position.as_mut_ptr() as u32,
+        frame as u32,
+        basis as u32,
+        mode,
+    );
+    let row = GuestLocal::at_frame_unwritten(0x08, [0f32; 3]);
+    platform::call2(0x802B_E8D0, row.as_mut_ptr() as u32, basis as u32);
     let step = t - position[1] / row[1];
-    obj802bf890.set_unk_0(position[0] + step * row[0]);
     obj802bf890.set_unk_4(t);
+    obj802bf890.set_unk_0(position[0] + step * row[0]);
     obj802bf890.set_unk_8(position[2] + step * row[2]);
 }
 
