@@ -1,0 +1,476 @@
+//! Top-level native game session joining saves, world progression and stage play.
+use crate::{
+    actor::Vec3,
+    audio_cues::{AudioCue, AudioCueQueue},
+    bosses::Boss,
+    hud_state::HudState,
+    multiplayer::{Multiplayer, MultiplayerMode},
+    player::{Input, Player},
+    render_list::{HudOverlay, RenderFrame, Viewport},
+    save_session::{SaveSession, SlotKind},
+    stage::StageRuntime,
+    tile_collision::CollisionGrid,
+    world::{CourseId, CourseUnlockGraph, ProgressEvent},
+    yoshi::Yoshi,
+};
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SessionPhase {
+    Title,
+    SaveSelect,
+    WorldMap,
+    Stage,
+    CourseClear,
+    GameOver,
+}
+#[derive(Clone, Debug, PartialEq)]
+pub struct SessionTick {
+    pub tick: u64,
+    pub frame: RenderFrame,
+    pub phase: SessionPhase,
+}
+pub struct GameSession {
+    save: SaveSession,
+    graph: CourseUnlockGraph,
+    slot: usize,
+    phase: SessionPhase,
+    stage: Option<StageRuntime>,
+    course: Option<CourseId>,
+    pub players: Vec<Player>,
+    pub multiplayer: Option<Multiplayer>,
+    pub yoshi: Option<Yoshi>,
+    pub boss: Option<Boss>,
+    pub hud: HudState,
+    pub audio: AudioCueQueue,
+    grid: CollisionGrid,
+    tick: u64,
+    zone_min: Vec3,
+    zone_max: Vec3,
+}
+impl GameSession {
+    pub fn new(
+        save_bytes: &[u8],
+        graph: CourseUnlockGraph,
+        grid: CollisionGrid,
+    ) -> Result<Self, game_files::Error> {
+        Ok(Self {
+            save: SaveSession::parse(save_bytes)?,
+            graph,
+            slot: 0,
+            phase: SessionPhase::Title,
+            stage: None,
+            course: None,
+            players: vec![Player::default()],
+            multiplayer: None,
+            yoshi: None,
+            boss: None,
+            hud: HudState::default(),
+            audio: AudioCueQueue::default(),
+            grid,
+            tick: 0,
+            zone_min: Vec3 {
+                x: -1000.,
+                y: -500.,
+                z: 0.,
+            },
+            zone_max: Vec3 {
+                x: 1000.,
+                y: 500.,
+                z: 0.,
+            },
+        })
+    }
+    pub fn phase(&self) -> SessionPhase {
+        self.phase
+    }
+    pub fn tick_count(&self) -> u64 {
+        self.tick
+    }
+    pub fn save_bytes(&self) -> Vec<u8> {
+        self.save.to_bytes()
+    }
+    pub fn select_slot(&mut self, slot: usize) -> Result<(), &'static str> {
+        self.save.select(SlotKind::Regular, slot)?;
+        self.slot = slot;
+        self.phase = SessionPhase::WorldMap;
+        Ok(())
+    }
+    pub fn enter_stage(
+        &mut self,
+        course: CourseId,
+        stage: StageRuntime,
+        players: u8,
+        mode: MultiplayerMode,
+    ) -> Result<(), &'static str> {
+        if !(1..=4).contains(&players) {
+            return Err("stage session supports 1..=4 players");
+        }
+        self.players = vec![Player::default(); usize::from(players)];
+        self.multiplayer = if players > 1 {
+            Some(Multiplayer::new(
+                mode,
+                players,
+                self.zone_min,
+                self.zone_max,
+            )?)
+        } else {
+            None
+        };
+        self.course = Some(course);
+        self.stage = Some(stage);
+        self.phase = SessionPhase::Stage;
+        Ok(())
+    }
+    pub fn attach_yoshi(&mut self, yoshi: Yoshi) {
+        self.yoshi = Some(yoshi)
+    }
+    pub fn attach_boss(&mut self, boss: Boss) {
+        self.boss = Some(boss)
+    }
+    pub fn tick(&mut self, inputs: &[Input]) -> Result<SessionTick, &'static str> {
+        if self.phase != SessionPhase::Stage {
+            return Err("gameplay tick requires an active stage");
+        }
+        let previous_timer = self.hud.timer_seconds;
+        self.hud.tick();
+        if previous_timer > 100 && self.hud.timer_seconds == 100 {
+            self.audio.emit(AudioCue::HurryUp);
+        }
+        for (i, p) in self.players.iter_mut().enumerate() {
+            p.tick(
+                inputs.get(i).copied().unwrap_or_default(),
+                &self.grid,
+                &mut self.hud,
+                &mut self.audio,
+            );
+        }
+        if let Some(yoshi) = &mut self.yoshi {
+            if inputs.first().is_some_and(|input| input.jump_held) {
+                yoshi.flutter(true);
+            }
+        }
+        if let Some(boss) = &mut self.boss {
+            boss.tick();
+        }
+        self.tick = self.tick.wrapping_add(1);
+        let report = self.stage.as_mut().ok_or("stage runtime missing")?.tick();
+        let camera = if let Some(m) = &mut self.multiplayer {
+            for (i, p) in self.players.iter().enumerate() {
+                if let Some(mp) = m.players.get_mut(i) {
+                    mp.position = p.position;
+                }
+            }
+            m.update_camera();
+            m.camera.center
+        } else {
+            report.camera
+        };
+        let sprites = self
+            .stage
+            .as_ref()
+            .unwrap()
+            .actors
+            .iter()
+            .map(|actor| crate::render_list::Sprite {
+                actor: actor.id,
+                position: actor.position,
+                resource: match actor.kind {
+                    crate::actor::ActorKind::Profile(id) => u32::from(id.0),
+                    _ => 0,
+                },
+                layer: 0,
+            })
+            .collect();
+        let frame = RenderFrame {
+            tick: self.tick,
+            camera,
+            viewport: Viewport {
+                x: 0.,
+                y: 0.,
+                width: 640.,
+                height: 480.,
+            },
+            tiles: Vec::new(),
+            sprites,
+            hud: HudOverlay {
+                timer: self.hud.timer_seconds,
+                score: self.hud.score,
+                lives: self.hud.lives,
+                coins: self.hud.coins,
+            },
+            effects: Vec::new(),
+        };
+        Ok(SessionTick {
+            tick: self.tick,
+            frame,
+            phase: self.phase,
+        })
+    }
+    pub fn clear_course(
+        &mut self,
+        secret_exit: bool,
+        star_coins: u8,
+        score: u32,
+    ) -> Result<(), &'static str> {
+        if self.phase != SessionPhase::Stage {
+            return Err("course clear requires an active stage");
+        }
+        let course = self.course.ok_or("course id missing")?;
+        self.save.record_completion(
+            SlotKind::Regular,
+            self.slot,
+            self.graph.clone(),
+            ProgressEvent {
+                course,
+                player: 0,
+                normal_exit: !secret_exit,
+                secret_exit,
+                star_coins,
+                award_lives: 0,
+                award_score: score,
+            },
+        )?;
+        self.save.quick_save(self.slot)?;
+        self.phase = SessionPhase::CourseClear;
+        self.audio.emit(AudioCue::Goal);
+        Ok(())
+    }
+    pub fn return_to_map(&mut self) {
+        if self.phase == SessionPhase::CourseClear {
+            self.stage = None;
+            self.phase = SessionPhase::WorldMap;
+        }
+    }
+    pub fn game_over(&mut self) {
+        self.phase = SessionPhase::GameOver;
+    }
+    pub fn can_enter(&self, course: CourseId) -> Result<bool, &'static str> {
+        Ok(self
+            .save
+            .progress(SlotKind::Regular, self.slot, self.graph.clone())?
+            .can_enter(course))
+    }
+    pub fn save_slot(&self) -> &game_files::save::Slot {
+        self.save.slot(SlotKind::Regular, self.slot)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use game_files::{
+        course::{Area, Course, Entrance, Settings, StageFile},
+        save,
+    };
+    use std::collections::BTreeMap;
+    const HEADER: usize = 0x6a0;
+    const SLOT: usize = 0x980;
+    fn crc(d: &[u8]) -> u32 {
+        let mut c = u32::MAX;
+        for b in d {
+            c ^= u32::from(*b);
+            for _ in 0..8 {
+                c = (c >> 1) ^ if c & 1 != 0 { 0xedb88320 } else { 0 };
+            }
+        }
+        !c
+    }
+    fn seal(d: &mut [u8]) {
+        let n = d.len() - 4;
+        let value = crc(&d[..n]).to_be_bytes();
+        d[n..].copy_from_slice(&value);
+    }
+    fn save() -> Vec<u8> {
+        let mut b = vec![0; save::SIZE];
+        b[..5].copy_from_slice(b"SMNE\x0e");
+        seal(&mut b[4..HEADER]);
+        for s in b[HEADER..].chunks_exact_mut(SLOT) {
+            s[0] = 14;
+            seal(s);
+        }
+        b
+    }
+    fn stage() -> StageRuntime {
+        let f = StageFile {
+            number: 1,
+            course: Course {
+                tilesets: [[0; 0x20]; 4],
+                settings: Settings {
+                    unk_0: [0; 16],
+                    start_entrance: 1,
+                    unk_11: [0; 3],
+                },
+                scroll_limits: vec![],
+                block3: vec![],
+                backgrounds_a: vec![],
+                backgrounds_b: vec![],
+                entrances: vec![Entrance {
+                    x: 1,
+                    y: 1,
+                    unk_4: [0; 4],
+                    id: 1,
+                    dest_file: 0,
+                    dest_entrance: u8::MAX,
+                    kind: 0,
+                    unk_c: 0,
+                    area: 1,
+                    unk_e: 0,
+                    unk_f: 0,
+                    flags: 0,
+                    unk_12: [0; 2],
+                }],
+                objects: vec![],
+                object_kinds: vec![],
+                areas: vec![Area {
+                    x: 0,
+                    y: 0,
+                    width: 64,
+                    height: 64,
+                    color_obj: 0,
+                    unk_a: 0,
+                    id: 1,
+                    unk_d: 0,
+                    zoom_type: 0,
+                    zoom_id: 0,
+                    zoom_change: 0,
+                    mask_no: 0,
+                    background_a: 0,
+                    background_b: 0,
+                    direction: 0,
+                    unk_15: 0,
+                    bgm: 0,
+                    bgm_mode: 0,
+                }],
+                block10: vec![],
+                scroll_areas: vec![],
+                runs: vec![],
+                nodes: vec![],
+            },
+            layers: [None, None, None],
+        };
+        StageRuntime::boot(f, BTreeMap::new()).unwrap()
+    }
+    fn session() -> GameSession {
+        GameSession::new(
+            &save(),
+            CourseUnlockGraph::default(),
+            CollisionGrid::new(20, 20),
+        )
+        .unwrap()
+    }
+    fn course() -> CourseId {
+        CourseId {
+            world: 0,
+            course: 0,
+        }
+    }
+    #[test]
+    fn starts_title_and_selects_slot() {
+        let mut s = session();
+        assert_eq!(s.phase(), SessionPhase::Title);
+        s.select_slot(2).unwrap();
+        assert_eq!(s.phase(), SessionPhase::WorldMap);
+        assert!(s.select_slot(3).is_err());
+    }
+    #[test]
+    fn stage_entry_and_tick_emit_frame() {
+        let mut s = session();
+        s.select_slot(0).unwrap();
+        s.enter_stage(course(), stage(), 1, MultiplayerMode::StoryCoop)
+            .unwrap();
+        let t = s.tick(&[Input::default()]).unwrap();
+        assert_eq!(t.tick, 1);
+        assert_eq!(t.frame.tick, 1);
+    }
+    #[test]
+    fn supports_four_player_session() {
+        let mut s = session();
+        s.enter_stage(course(), stage(), 4, MultiplayerMode::StoryCoop)
+            .unwrap();
+        assert_eq!(s.players.len(), 4);
+        assert!(s.multiplayer.is_some());
+    }
+    #[test]
+    fn invalid_player_count_is_rejected() {
+        let mut s = session();
+        assert!(s
+            .enter_stage(course(), stage(), 5, MultiplayerMode::FreeForAll)
+            .is_err());
+    }
+    #[test]
+    fn course_clear_commits_quick_save_and_returns_map() {
+        let mut s = session();
+        s.select_slot(0).unwrap();
+        s.enter_stage(course(), stage(), 1, MultiplayerMode::StoryCoop)
+            .unwrap();
+        s.clear_course(false, 3, 9000).unwrap();
+        assert_eq!(s.phase(), SessionPhase::CourseClear);
+        assert_eq!(s.save_slot().score, 9000);
+        s.return_to_map();
+        assert_eq!(s.phase(), SessionPhase::WorldMap);
+    }
+    #[test]
+    fn game_over_changes_session_phase() {
+        let mut s = session();
+        s.game_over();
+        assert_eq!(s.phase(), SessionPhase::GameOver);
+    }
+    #[test]
+    fn clear_requires_stage() {
+        assert!(session().clear_course(false, 0, 0).is_err());
+    }
+    #[test]
+    fn deterministic_two_player_replay() {
+        let (mut a, mut b) = (session(), session());
+        for s in [&mut a, &mut b] {
+            s.enter_stage(course(), stage(), 2, MultiplayerMode::StoryCoop)
+                .unwrap();
+        }
+        let script = (0..20)
+            .map(|i| Input {
+                right: i < 10,
+                jump: i == 1,
+                jump_held: i < 6,
+                ..Default::default()
+            })
+            .collect::<Vec<_>>();
+        let mut ha = Vec::new();
+        let mut hb = Vec::new();
+        for input in script {
+            ha.push(a.tick(&[input, input]).unwrap().frame);
+            hb.push(b.tick(&[input, input]).unwrap().frame);
+        }
+        assert_eq!(ha, hb);
+        assert_eq!(a.save_bytes(), b.save_bytes());
+    }
+    #[test]
+    fn session_attaches_yoshi_and_boss() {
+        let mut s = session();
+        s.attach_yoshi(Yoshi::default());
+        s.attach_boss(Boss::new(crate::bosses::BossKind::Koopaling));
+        assert!(s.yoshi.is_some());
+        assert!(s.boss.is_some());
+    }
+    #[test]
+    fn stage_clear_unlocks_next_course() {
+        let mut graph = CourseUnlockGraph::default();
+        graph.add(crate::world::UnlockEdge {
+            from: course(),
+            to: CourseId {
+                world: 0,
+                course: 1,
+            },
+            requires_secret: false,
+        });
+        let mut s = GameSession::new(&save(), graph, CollisionGrid::new(20, 20)).unwrap();
+        s.select_slot(0).unwrap();
+        s.enter_stage(course(), stage(), 1, MultiplayerMode::StoryCoop)
+            .unwrap();
+        s.clear_course(false, 0, 0).unwrap();
+        assert!(s
+            .can_enter(CourseId {
+                world: 0,
+                course: 1
+            })
+            .unwrap());
+    }
+}

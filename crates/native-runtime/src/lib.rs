@@ -7,23 +7,41 @@
 
 pub mod actor;
 pub mod audio_cues;
+pub mod bosses;
+pub mod enemies;
 pub mod hud_state;
+pub mod items;
+pub mod multiplayer;
+pub mod pipes;
+pub mod platforms;
 pub mod player;
+pub mod render_list;
 pub mod replay;
 pub mod save_session;
+pub mod session;
 pub mod stage;
 pub mod tile_collision;
 pub mod world;
+pub mod yoshi;
 
 pub use actor::{Aabb, Actor, ActorId, ActorKind, ActorRegistry, Lifecycle, ProfileId, Vec3};
 pub use audio_cues::{AudioCue, AudioCueQueue};
+pub use bosses::{Boss, BossEvent, BossKind, BossState};
+pub use enemies::{Enemy, EnemyEvent, EnemyKind, EnemyState};
 pub use hud_state::HudState;
+pub use items::{Block, BlockEvent, BlockKind, ItemKind, Projectile, ProjectileKind};
+pub use multiplayer::{CameraFrame, MultiPlayer, Multiplayer, MultiplayerMode};
+pub use pipes::{Transition, TransitionKind};
+pub use platforms::{Platform, PlatformMotion};
 pub use player::{Input, Player, PowerUp};
+pub use render_list::{EffectCue, HudOverlay, Quad, RenderFrame, Sprite, Viewport};
 pub use replay::{InputFrame, Replay, ReplayCheckpoint};
 pub use save_session::{SaveSession, SlotKind};
+pub use session::{GameSession, SessionPhase, SessionTick};
 pub use stage::{EntranceResult, StageRuntime, TickReport};
 pub use tile_collision::{CollisionGrid, Contact, TileCell, TileKind};
 pub use world::{
     CourseId, CourseUnlockGraph, MapNetwork, ProgressEvent, ToadHousePhase, ToadHouseVisit,
     UnlockEdge, WorldProgress,
 };
+pub use yoshi::{TongueState, Yoshi, YoshiEvent, YoshiFood};

@@ -3,8 +3,9 @@ use game_files::{
     save,
 };
 use native_runtime::{
-    Aabb, CourseId, CourseUnlockGraph, ProfileId, ProgressEvent, SaveSession, SlotKind,
-    StageRuntime, ToadHouseVisit, UnlockEdge, Vec3,
+    Aabb, AudioCueQueue, Block, BlockKind, CourseId, CourseUnlockGraph, Enemy, EnemyEvent,
+    EnemyKind, HudState, ItemKind, Player, ProfileId, ProgressEvent, RenderFrame, SaveSession,
+    SlotKind, StageRuntime, ToadHouseVisit, UnlockEdge, Vec3,
 };
 use std::collections::BTreeMap;
 
@@ -215,4 +216,99 @@ fn native_save_progression_and_course_runtime_flow() {
         }
     ));
     assert_eq!(stage.file_number, 2);
+}
+
+#[test]
+fn synthetic_world_1_1_gameplay_to_save_commit() {
+    let mut player = Player::default();
+    let mut audio = AudioCueQueue::default();
+    let mut hud = HudState::default();
+    let mut question = Block {
+        kind: BlockKind::Question,
+        hits: 0,
+        contents: ItemKind::Mushroom,
+        used: false,
+    };
+    assert_eq!(
+        question.bump(false),
+        native_runtime::BlockEvent::Spawn(ItemKind::Mushroom)
+    );
+    player.take_power_up(ItemKind::Mushroom.power().unwrap(), &mut audio);
+    let mut goomba = Enemy::new(EnemyKind::Goomba, Vec3::ZERO);
+    assert_eq!(goomba.stomp(), EnemyEvent::Stomped);
+    let mut koopa = Enemy::new(EnemyKind::Koopa, Vec3::ZERO);
+    assert_eq!(koopa.stomp(), EnemyEvent::Stomped);
+    assert_eq!(koopa.kick_shell(1), EnemyEvent::ShellKicked);
+    let mut star = Enemy::new(EnemyKind::StarCoin, Vec3::ZERO);
+    assert_eq!(star.collect(), EnemyEvent::Coin);
+    player.collect_star_coin(&mut hud, &mut audio);
+    let mut checkpoint = Enemy::new(EnemyKind::Checkpoint, Vec3::ZERO);
+    assert_eq!(checkpoint.stomp(), EnemyEvent::Checkpoint);
+    player.capture_goal(&mut audio);
+    assert_eq!(player.motion, native_runtime::player::Motion::Goal);
+    let frame = RenderFrame {
+        tick: 60,
+        camera: Vec3::ZERO,
+        viewport: native_runtime::Viewport {
+            x: 0.,
+            y: 0.,
+            width: 640.,
+            height: 480.,
+        },
+        tiles: vec![],
+        sprites: vec![],
+        hud: native_runtime::HudOverlay {
+            timer: hud.timer_seconds,
+            score: hud.score,
+            lives: hud.lives,
+            coins: hud.coins,
+        },
+        effects: vec![native_runtime::EffectCue::Goal],
+    };
+    assert_eq!(frame.effects.len(), 1);
+    let mut session = SaveSession::parse(&valid_save()).unwrap();
+    session
+        .record_completion(
+            SlotKind::Regular,
+            0,
+            CourseUnlockGraph::default(),
+            ProgressEvent {
+                course: CourseId {
+                    world: 0,
+                    course: 0,
+                },
+                player: 0,
+                normal_exit: true,
+                secret_exit: false,
+                star_coins: 1,
+                award_lives: 0,
+                award_score: 1000,
+            },
+        )
+        .unwrap();
+    assert!(
+        session.slot(SlotKind::Regular, 0).courses[0][0].0
+            & game_files::save::CourseFlags::NORMAL_EXIT
+            != 0
+    );
+}
+
+#[test]
+#[ignore = "requires NSMBW_EXTRACT pointing to a local game extraction"]
+fn retail_1_1_stage_ticks_deterministically() -> Result<(), Box<dyn std::error::Error>> {
+    let root = std::path::PathBuf::from(std::env::var("NSMBW_EXTRACT")?);
+    let archive = std::fs::read(root.join("Stage/01-01.arc"))?;
+    let parsed = game_files::course::Stage::parse(archive.clone())?;
+    let course = parsed
+        .files
+        .iter()
+        .find(|file| file.number == 1)
+        .cloned()
+        .ok_or("course 1 missing")?;
+    let mut a = StageRuntime::boot(course.clone(), BTreeMap::new())?;
+    let mut b = StageRuntime::boot(course, BTreeMap::new())?;
+    for _ in 0..120 {
+        assert_eq!(a.tick(), b.tick());
+    }
+    Ok(())
 }
