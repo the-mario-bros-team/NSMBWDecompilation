@@ -174,7 +174,8 @@ def main():
     if Path(__file__).resolve().parents[1] in args.output.resolve().parents:
         parser.error("keep generated game data outside the checkout")
     try:
-        base = dict(files((args.stage / "01-01.arc").read_bytes()))
+        template = (args.stage / "01-01.arc").read_bytes()
+        base = dict(files(template))
         donors, items = catalog(args.stage)
         ids = (
             args.ids_file.read_text(encoding="utf-8-sig") if args.ids_file else args.ids
@@ -191,7 +192,12 @@ def main():
         for start in range(0, len(kinds), args.cluster):
             batch = kinds[start : start + args.cluster]
             path = args.output / f"showcase-{start // args.cluster + 1:03}.arc"
-            path.write_bytes(room(base, batch, donors, items))
+            # The extracted disc and existing map states use the original
+            # FST length for DVD reads. A shorter host file gives a short read.
+            data = room(base, batch, donors, items)
+            if len(data) > len(template):
+                parser.error("room exceeds the 01-01.arc slot, reduce --cluster")
+            path.write_bytes(data.ljust(len(template), b"\0"))
             print(path.name, *batch)
     except (OSError, ValueError, struct.error, KeyError, StopIteration) as exc:
         parser.error(

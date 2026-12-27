@@ -76,6 +76,12 @@ Nobody holds these. Add a Holding line for what you take and push it first.
 
 ## Current state (keep this true)
 
+- **Phase 2 coverage tools (2026-12-27)** — `NSMBW_RUST_BODIES_SKIP_FILE` reads live
+  hexadecimal PCs once at hook installation (UTF-8, comma or newline separated).
+  REL entries are checked after relocation, including on checkpoint load. Use a list
+  from the same layout. Inline `NSMBW_RUST_BODIES_SKIP` still uses REL placeholders.
+  Leave both unset for a full gate.
+
 - **Desktop unhooked signatures (2026-12-26):** in `wt-unhooked-fixes`, the ten raw-pointer function
   signatures from `src/ui/lyt.rs` and `src/runtime/cpp.rs` now use `usize` guest addresses, with local
   Rust callers updated; `0x80C4B870` now takes its unused receiver plus the list cursor, in `r3`/`r4`
@@ -386,6 +392,17 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+- **2026-12-27, W14** — The 18,699-PC list removed 18,697 active registrations
+  (39,229 to 20,532). `0x801acdb0` was already excluded and `0x801ace30` is an SDK hook.
+  Run `python tools/gen-showcase-courses.py GAME/files/Stage OUT --ids 20,57,147`
+  outside the game tree with a new output directory outside the checkout. Copy one
+  result over `files/Stage/01-01.arc` in a disposable extraction. The generator
+  preserves the FST length. With `--course 1-1 --snap-to-sprites --snap-combat`
+  a 566-field headless interpreter smoke visited four actors and granted two forms.
+  Other rooms can require scripts, paths or parents. Isolate with `--cluster 1`.
+  W2's `672129ce` enables cross-poll proofs with `NSMBW_RUST_LOCKSTEP_REPLAY=1`.
+  W2 reported 235 of 1,416 targets validated and five failing comparisons in 1-1.
+  Keep those failures open.
 - **2026-12-27, Claude (TRI-BEAST, WitherBlitz), coordinator, `bin-v20` (`4acda45c`):** merged the worker rounds
   and PlexPC patches made after v19. Gate on 32gbultra7 PASS: 98/98 RAM hashes, 13,216,297,630 instructions,
   39,229 switched, 52,843 validated, **0 failed**, 26,301 inconclusive. E1 SDK accounted run: 23,174 validated,

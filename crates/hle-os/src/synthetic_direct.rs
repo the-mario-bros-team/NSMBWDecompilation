@@ -47,7 +47,8 @@ fn rel_skip_uses_loaded_pc_and_keeps_other_calls_checked() {
     system.register_native_rel(ENTRY, broken, 0);
     assert_eq!(system.native_count(), 1);
     system.cpu.pc = ACTOR;
-    system.cpu.gpr[1] = STATE + 0x100;
+    // Keep the actor's data outside the validator's stack scratch window.
+    system.cpu.gpr[1] = 0x8170_0000;
     system.cpu.gpr[3] = STATE;
     system.cpu.lr = PARK;
     system.run_slice(5, |_, _, _| true).unwrap();
