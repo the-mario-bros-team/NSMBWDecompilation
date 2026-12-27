@@ -3130,10 +3130,21 @@ impl System {
             }
             return false;
         }
-        let Some(body) = self.native_body(pc).filter(|body| body.supports_entry(&self.cpu)) else {
-            return false;
-        };
-        if body.requires_accounting() {
+        let body = self.native_body(pc);
+        // DIRECT_ORIGINAL deliberately excludes the sleeping receive adapter.
+        // Only the checked transfer can intercept it during a nested call.
+        let message = self.in_native
+            && self.direct.integer_leaves
+            && match body {
+                None => pc == integer_sync::RECEIVE,
+                Some(RegisteredBody::Function(_)) => {
+                    matches!(pc, integer_sync::SEND | integer_sync::RECEIVE)
+                }
+                _ => false,
+            };
+        if !message
+            && !body.is_some_and(|b| b.supports_entry(&self.cpu) && !b.requires_accounting())
+        {
             return false;
         }
         // The run loop's hooks replace or watch these originals.
@@ -3162,6 +3173,10 @@ impl System {
             self.direct.other_thread += 1;
             return false;
         }
+        if message {
+            return self.try_direct_sync(pc).is_some();
+        }
+        let Some(body) = body else { return false };
         // The general lock adapter can sleep. Only the checked paths may
         // handle these mutex entries on the live host stack.
         if matches!(pc, integer_sync::LOCK | integer_sync::UNLOCK) {
@@ -3185,6 +3200,8 @@ impl System {
                 && match pc {
                     integer_sync::GKI_DISABLE
                     | integer_sync::GKI_ENABLE
+                    | integer_sync::READ_MBOX
+                    | integer_sync::FREEBUF
                     | integer_sync::AX_SERVICE
                     | threads::INSTALL_CONTEXT => self.try_direct_sync(pc).is_some(),
                     _ => self.try_direct_interrupt_mask(pc),
@@ -3383,7 +3400,12 @@ impl System {
                 }
                 return Ok(());
             }
-            if !self.link_calls.is_empty() || self.display.watching() || self.addrs.may_be_special(pc) || self.native_body(pc).is_some() {
+            if !self.link_calls.is_empty()
+                || self.display.watching()
+                || self.addrs.may_be_special(pc)
+                || self.native_body(pc).is_some()
+                || (pc == integer_sync::RECEIVE && self.direct.integer_leaves)
+            {
                 if self.before(pc) {
                     self.finish_slice(&mut end);
                     switched |= self.mem.read_u32(CURRENT_THREAD).unwrap_or(0) != thread;
