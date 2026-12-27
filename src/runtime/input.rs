@@ -2758,7 +2758,7 @@ pub unsafe fn wpad_connection_callback(device: usize, connected: u32) {
     platform::call2(OS_REPORT, MSG_CONNECTION_IS, label as u32);
 
     if connected == 0 {
-        let mut slot = platform::read_u8(WPAD_CHANNEL_FLAGS + device_id as usize) as i8;
+        let slot = platform::read_u8(WPAD_CHANNEL_FLAGS + device_id as usize) as i8;
         platform::write_u8(WPAD_CHANNEL_FLAGS + device_id as usize, 0xFF);
         if slot == -1 {
             platform::call1(OS_REPORT, MSG_DISCONNECT_WARNING);
@@ -2789,11 +2789,11 @@ pub unsafe fn wpad_connection_callback(device: usize, connected: u32) {
             let token = crate::platform::guest_fn!(0x801B_1140usize, fn() -> u32)();
             let base = WPADControlBlock::at(control).unk_164() as usize;
             let tail = WPADControlBlock::at(control).unk_160();
-            let mut block = crate::platform::GuestLocal::new([0u8; 0x30]);
+            let block = crate::platform::GuestLocal::at_frame_unwritten(0x70, [0u8; 0x30]);
             platform::call3(
                 MEMCPY,
                 block.as_mut_ptr() as u32,
-                (base + tail as usize * 0x30) as u32,
+                (base as u32).wrapping_add((tail as i8 as i32 * 0x30) as u32),
                 0x30,
             );
             crate::platform::call1(0x801B_1180, token);
@@ -2804,17 +2804,21 @@ pub unsafe fn wpad_connection_callback(device: usize, connected: u32) {
             }
 
             let token = crate::platform::guest_fn!(0x801B_1140usize, fn() -> u32)();
+            let inner = crate::platform::guest_fn!(0x801B_1140usize, fn() -> u32)();
             let count = kpad_ring_count(control + WPADControlBlock::OFFSET_UNK_160);
+            platform::call1(0x801B_1180, inner);
             if count != 0 {
-                let base = WPADControlBlock::at(control).unk_164() as usize;
-                let tail = WPADControlBlock::at(control).unk_160();
-                platform::call3(MEMSET, (base + tail as usize * 0x30) as u32, 0, 0x30);
-                let mut next = tail.wrapping_add(1);
-                let capacity = WPADControlBlock::at(control).unk_168();
-                if next as u32 == capacity.wrapping_sub(1) {
-                    next = 0;
-                }
-                WPADControlBlock::at(control).set_unk_160(next);
+                let queue = WPADControlBlock::at(control);
+                let tail = queue.unk_160() as i8 as i32;
+                let slot = queue.unk_164().wrapping_add((tail * 0x30) as u32);
+                platform::call3(MEMSET, slot, 0, 0x30);
+                let tail = queue.unk_160() as i8 as i32;
+                let next = if tail as u32 == queue.unk_168().wrapping_sub(1) {
+                    0
+                } else {
+                    (tail + 1) as u8
+                };
+                queue.set_unk_160(next);
             }
             crate::platform::call1(0x801B_1180, token);
         }
@@ -2872,17 +2876,26 @@ pub unsafe fn wpad_connection_callback(device: usize, connected: u32) {
     );
 
     // observed: kind 0x17, register 6000 / 1, 6-byte read into control+0x934.
-    let mut block = kpad_cmd_block(0x17);
-    kpad_block_set_u32(&mut block, 4, 6000);
-    kpad_block_set_u16(&mut block, 8, 1);
-    block[0x1A] = 0;
-    block[0x1B] = 6;
-    kpad_block_set_u32(&mut block, 0x1C, (control + 0x934) as u32);
-    kpad_block_set_u16(&mut block, 0x20, 1);
-    kpad_block_set_u32(&mut block, 0x24, 6000);
-    kpad_block_set_u32(&mut block, 0x2C, FN_801DFE00);
-    let _ = kpad_ring_push(control, &block);
-
+    let size = crate::platform::GuestLocal::at_frame(8, 1u16);
+    let register = crate::platform::GuestLocal::at_frame(0xc, 6000u32);
+    let mut block = crate::platform::GuestLocal::at_frame_unwritten(0x10, [0u8; 0x30]);
+    let _ = block.as_ptr();
+    kpad_block_set_u32(&mut block, 0, 0x17);
+    kpad_block_set_u16(&mut block, 0x1a, 6);
+    kpad_block_set_u32(&mut block, 0x2c, FN_801DFE00);
+    let _ = size.as_ptr();
+    platform::call3(
+        MEMCPY,
+        block.as_ptr() as u32 + 4,
+        register.as_ptr() as u32,
+        4,
+    );
+    platform::call3(MEMCPY, block.as_ptr() as u32 + 8, size.as_ptr() as u32, 2);
+    kpad_block_set_u16(&mut block, 0x20, *size);
+    kpad_block_set_u32(&mut block, 0x1c, (control + 0x934) as u32);
+    kpad_block_set_u32(&mut block, 0x24, *register);
+    let _ = block.as_ptr();
+    kpad_ring_insert_block(control + WPADControlBlock::OFFSET_UNK_160, 0x40, &block);
     platform::call0(BT_FLUSH_801BE470);
 }
 
@@ -24750,23 +24763,7 @@ pub unsafe fn wud_sync_handler() {
         }
 
         let token = disable_interrupts();
-        let mut record = 0usize;
-        if platform::read_u8(WUD_KEY_REUSE_TAIL) == 0 {
-            let mut index = 0usize;
-            while index < 10 {
-                if crate::game::layouts::WudDeviceFreeFlagRecord::at(WUD_DEVICE_FREE_FLAG)
-                    .entry_u8(index)
-                    == 0
-                {
-                    platform::call2(0x801F_6A70, messages + 0x2CC, index as u32);
-                    record = BTA_HH_DEVICE_TABLE + index * 0x60;
-                    break;
-                }
-                index += 1;
-            }
-        } else {
-            record = platform::read_u32(WUD_TAIL_A) as usize;
-        }
+        let record = wud_alloc_device_record();
         crate::platform::call1(0x801B_1180, token);
 
         if record == 0 {
@@ -29361,9 +29358,6 @@ pub unsafe fn wpad_control_dpd(channel: u32, mode: u32, callback: u32) -> u32 {
 
                 // observed: the extension kind `r13-0x4BC3` selects the payload
                 // rows of the two read-only tables.
-                let kind = platform::read_u8(SDA_WPAD_4BC3);
-                let row = kind.wrapping_sub(1) as usize;
-
                 kpad_ring_insert_block(
                     control + WPADControlBlock::OFFSET_UNK_160,
                     0x2f8,
@@ -29374,43 +29368,71 @@ pub unsafe fn wpad_control_dpd(channel: u32, mode: u32, callback: u32) -> u32 {
                     0x298,
                     &kpad_single_byte_block(0x268, 0x1A, 0x04, 0),
                 );
-                kpad_ring_insert_block(
-                    control + WPADControlBlock::OFFSET_UNK_160,
+                // Each register command is assembled in place with three memcpy calls.
+                let enqueue = |source: u32,
+                               dest: u32,
+                               reg_slot: u32,
+                               len_slot: u32,
+                               reg: u32,
+                               data: u32,
+                               len: u8,
+                               cb: u32| {
+                    let register = crate::platform::GuestLocal::at_frame(reg_slot, reg);
+                    let size = crate::platform::GuestLocal::at_frame(len_slot, len);
+                    let mut block =
+                        crate::platform::GuestLocal::at_frame_unwritten(source, [0u8; 0x30]);
+                    let _ = block.as_ptr();
+                    kpad_block_set_u32(&mut block, 0, 0x16);
+                    kpad_block_set_u16(&mut block, 0x1a, 0x15);
+                    kpad_block_set_u32(&mut block, 0x2c, cb);
+                    let dst = block.as_ptr() as u32;
+                    let _ = size.as_ptr();
+                    platform::call3(MEMCPY, dst + 4, register.as_ptr() as u32, 4);
+                    platform::call3(MEMCPY, dst + 8, size.as_ptr() as u32, 1);
+                    platform::call3(MEMCPY, dst + 9, data, len as u32);
+                    kpad_ring_insert_block(
+                        control + WPADControlBlock::OFFSET_UNK_160,
+                        dest,
+                        &block,
+                    );
+                };
+                let enable = crate::platform::GuestLocal::at_frame(0xf, 1u8);
+                enqueue(
+                    0x238,
                     0x208,
-                    &kpad_register_write(0x238, 0x04B0_0030, &[0x01], 0),
+                    0x20,
+                    0xe,
+                    0x04b0_0030,
+                    enable.as_ptr() as u32,
+                    1,
+                    0,
                 );
-
-                let mut nine = [0u8; 9];
-                for (offset, byte) in nine.iter_mut().enumerate() {
-                    *byte = platform::read_u8(KPAD_WBC_TABLE_802F6CD8 + row * 9 + offset);
-                }
-                // unknown: the `0x04B000xx` register bank has no name in the
-                // export; only the addresses and the payload strides are literal.
-                kpad_ring_insert_block(
-                    control + WPADControlBlock::OFFSET_UNK_160,
-                    0x1d8,
-                    &kpad_register_write(0x1A8, 0x04B0_0000, &nine, 0),
-                );
-
-                let mut two = [0u8; 2];
-                for (offset, byte) in two.iter_mut().enumerate() {
-                    *byte = platform::read_u8(KPAD_WBC_TABLE_802F6D08 + row * 2 + offset);
-                }
-                kpad_ring_insert_block(
-                    control + WPADControlBlock::OFFSET_UNK_160,
-                    0x178,
-                    &kpad_register_write(0x148, 0x04B0_001A, &two, 0),
-                );
-
-                kpad_ring_insert_block(
-                    control + WPADControlBlock::OFFSET_UNK_160,
+                let row = || platform::read_u8(SDA_WPAD_4BC3) as i32 - 1;
+                let nine = (KPAD_WBC_TABLE_802F6CD8 as u32).wrapping_add((row() * 9) as u32);
+                enqueue(0x1a8, 0x1d8, 0x1c, 0xd, 0x04b0_0000, nine, 9, 0);
+                let two = (KPAD_WBC_TABLE_802F6D08 as u32).wrapping_add((row() * 2) as u32);
+                enqueue(0x148, 0x178, 0x18, 0xc, 0x04b0_001a, two, 2, 0);
+                let setting = crate::platform::GuestLocal::at_frame(0xb, mode as u8);
+                enqueue(
+                    0x118,
                     0xe8,
-                    &kpad_register_write(0x118, 0x04B0_0033, &[mode as u8], 0),
+                    0x14,
+                    0xa,
+                    0x04b0_0033,
+                    setting.as_ptr() as u32,
+                    1,
+                    0,
                 );
-                kpad_ring_insert_block(
-                    control + WPADControlBlock::OFFSET_UNK_160,
+                let start = crate::platform::GuestLocal::at_frame(9, 8u8);
+                enqueue(
+                    0xb8,
                     0x88,
-                    &kpad_register_write(0xB8, 0x04B0_0030, &[0x08], KPAD_WBC_STEP_801E3980),
+                    0x10,
+                    8,
+                    0x04b0_0030,
+                    start.as_ptr() as u32,
+                    1,
+                    KPAD_WBC_STEP_801E3980,
                 );
                 kpad_ring_insert_block(
                     control + WPADControlBlock::OFFSET_UNK_160,
