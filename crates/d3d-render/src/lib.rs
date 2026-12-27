@@ -5,8 +5,8 @@
 #[cfg(windows)]
 mod common;
 #[cfg(windows)]
-pub mod shaders;
+pub mod d3d11;
 #[cfg(windows)]
 pub mod d3d12;
 #[cfg(windows)]
-pub mod d3d11;
+pub mod shaders;

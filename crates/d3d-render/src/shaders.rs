@@ -106,7 +106,8 @@ const D3D11_TEXTURES: &str = "
 @group(1) @binding(7) var smp7: sampler;
 ";
 
-const D3D11_SAMPLE: &str = "fn sample(m: u32, uv: vec2<f32>, dx: vec2<f32>, dy: vec2<f32>) -> vec4<f32> {
+const D3D11_SAMPLE: &str =
+    "fn sample(m: u32, uv: vec2<f32>, dx: vec2<f32>, dy: vec2<f32>) -> vec4<f32> {
     if (word(TEX + m) == NONE) {
         return vec4<f32>(1.0);
     }
@@ -149,15 +150,27 @@ const D3D11_TEXEL_LOAD: &str = r#"    var texel: vec4<f32>;
 
 fn replace_once(s: &str, from: &str, to: &str) -> Res<String> {
     if s.matches(from).count() != 1 {
-        return Err(format!("shader.wgsl: expected one `{}`", from.lines().next().unwrap_or(from)).into());
+        return Err(format!(
+            "shader.wgsl: expected one `{}`",
+            from.lines().next().unwrap_or(from)
+        )
+        .into());
     }
     Ok(s.replacen(from, to, 1))
 }
 
 fn adapt_vertex(s: &str) -> Res<String> {
     // Line ends as checked out (CRLF on Windows) made plain.
-    let s = replace_once(&s.replace('\r', ""), "@builtin(instance_index) inst: u32", "@location(11) inst: u32")?;
-    replace_once(&s, "    o.draw = inst;\n    return o;", "    o.draw = inst;\n    o.pos.y = -o.pos.y;\n    return o;")
+    let s = replace_once(
+        &s.replace('\r', ""),
+        "@builtin(instance_index) inst: u32",
+        "@location(11) inst: u32",
+    )?;
+    replace_once(
+        &s,
+        "    o.draw = inst;\n    return o;",
+        "    o.draw = inst;\n    o.pos.y = -o.pos.y;\n    return o;",
+    )
 }
 
 /// The GX shaders adapted for Direct3D (see the module's documentation).
@@ -171,7 +184,11 @@ pub fn ubershader_wgsl(api: Api) -> Res<String> {
             D3D11_TEXTURES,
         )?;
         let start = s.find("fn sample(").ok_or("shader.wgsl: no `fn sample`")?;
-        let end = start + s[start..].find("\n}\n").ok_or("shader.wgsl: `fn sample` has no end")? + 3;
+        let end = start
+            + s[start..]
+                .find("\n}\n")
+                .ok_or("shader.wgsl: `fn sample` has no end")?
+            + 3;
         s.replace_range(start..end, D3D11_SAMPLE);
         s = replace_once(
             &s,
@@ -185,14 +202,25 @@ pub fn ubershader_wgsl(api: Api) -> Res<String> {
         )?;
     }
     s.push_str(FS_LOGIC);
-    s.push_str(&format!("\nconst LOGIC_BLEND: u32 = {}u;\n{FS_SHADER_LOGIC}", gx::sh::BLEND));
+    s.push_str(&format!(
+        "\nconst LOGIC_BLEND: u32 = {}u;\n{FS_SHADER_LOGIC}",
+        gx::sh::BLEND
+    ));
     // D3D11's texture bindings already occupy group 0 slots 6..10.
-    s.push_str(&adapt_vertex(&render::PULLED.replace("@group(0)", "@group(2)"))?);
+    s.push_str(&adapt_vertex(
+        &render::PULLED.replace("@group(0)", "@group(2)"),
+    )?);
     Ok(s)
 }
 
 fn target(space: u8, register: u32) -> hlsl::BindTarget {
-    hlsl::BindTarget { space, register, binding_array_size: None, dynamic_storage_buffer_offsets_index: None, restrict_indexing: false }
+    hlsl::BindTarget {
+        space,
+        register,
+        binding_array_size: None,
+        dynamic_storage_buffer_offsets_index: None,
+        restrict_indexing: false,
+    }
 }
 
 fn binding(group: u32, binding: u32) -> naga::ResourceBinding {
@@ -219,7 +247,11 @@ fn options(api: Api, kind: Kind) -> hlsl::Options {
         map.insert(binding(0, 0), target(0, 0));
         map.insert(binding(0, 1), target(0, 1));
         return hlsl::Options {
-            shader_model: if api == Api::D3d12 { hlsl::ShaderModel::V5_1 } else { hlsl::ShaderModel::V5_0 },
+            shader_model: if api == Api::D3d12 {
+                hlsl::ShaderModel::V5_1
+            } else {
+                hlsl::ShaderModel::V5_0
+            },
             binding_map: map,
             immediates_target: Some(target(0, 0)),
             ..Default::default()
@@ -236,9 +268,21 @@ fn options(api: Api, kind: Kind) -> hlsl::Options {
     let mut samplers = BTreeMap::new();
     match api {
         Api::D3d12 => {
-            map.insert(binding(0, 1), hlsl::BindTarget { binding_array_size: Some(4096), ..target(1, 0) });
+            map.insert(
+                binding(0, 1),
+                hlsl::BindTarget {
+                    binding_array_size: Some(4096),
+                    ..target(1, 0)
+                },
+            );
             // Samplers: the register is the index into the index buffer.
-            map.insert(binding(0, 2), hlsl::BindTarget { binding_array_size: Some(256), ..target(0, 0) });
+            map.insert(
+                binding(0, 2),
+                hlsl::BindTarget {
+                    binding_array_size: Some(256),
+                    ..target(0, 0)
+                },
+            );
             samplers.insert(hlsl::SamplerIndexBufferKey { group: 0 }, target(0, 4));
         }
         _ => {
@@ -250,7 +294,11 @@ fn options(api: Api, kind: Kind) -> hlsl::Options {
         }
     }
     hlsl::Options {
-        shader_model: if api == Api::D3d12 { hlsl::ShaderModel::V5_1 } else { hlsl::ShaderModel::V5_0 },
+        shader_model: if api == Api::D3d12 {
+            hlsl::ShaderModel::V5_1
+        } else {
+            hlsl::ShaderModel::V5_0
+        },
         binding_map: map,
         fake_missing_bindings: false,
         immediates_target: Some(target(0, 0)),
@@ -269,11 +317,15 @@ pub enum Kind {
 /// HLSL for every entry point of `source`.
 pub fn hlsl(source: &str, api: Api, kind: Kind) -> Res<String> {
     let module = naga::front::wgsl::parse_str(source).map_err(|e| e.emit_to_string(source))?;
-    let info = Validator::new(ValidationFlags::all(), Capabilities::all()).validate(&module).map_err(|e| e.emit_to_string(source))?;
+    let info = Validator::new(ValidationFlags::all(), Capabilities::all())
+        .validate(&module)
+        .map_err(|e| e.emit_to_string(source))?;
     let mut out = String::new();
     let opts = options(api, kind);
     let pipeline = hlsl::PipelineOptions { entry_point: None };
-    hlsl::Writer::new(&mut out, &opts, &pipeline).write(&module, &info, None).map_err(|e| format!("HLSL: {e}"))?;
+    hlsl::Writer::new(&mut out, &opts, &pipeline)
+        .write(&module, &info, None)
+        .map_err(|e| format!("HLSL: {e}"))?;
     if api == Api::D3d11 {
         out = shader_model_5_0(&out);
     }
@@ -287,7 +339,11 @@ pub fn force_early_depth(source: &str, output: &str, entry: &str) -> Res<String>
     if source.matches(&declaration).count() != 1 {
         return Err(format!("HLSL: expected one fragment declaration for {entry}").into());
     }
-    Ok(source.replacen(&declaration, &format!("\n[earlydepthstencil]{declaration}"), 1))
+    Ok(source.replacen(
+        &declaration,
+        &format!("\n[earlydepthstencil]{declaration}"),
+        1,
+    ))
 }
 
 /// naga writes for Direct3D 12: shader model 5.1's `ConstantBuffer<T>`, and
@@ -297,12 +353,19 @@ fn shader_model_5_0(hlsl: &str) -> String {
     let mut out = String::with_capacity(hlsl.len());
     for line in hlsl.lines() {
         let t = line.trim_start();
-        if t.starts_with("SamplerState nagaSamplerHeap") || t.starts_with("SamplerComparisonState nagaComparisonSamplerHeap") || (t.starts_with("StructuredBuffer<uint> nagaGroup") && t.contains("SamplerIndexArray")) {
+        if t.starts_with("SamplerState nagaSamplerHeap")
+            || t.starts_with("SamplerComparisonState nagaComparisonSamplerHeap")
+            || (t.starts_with("StructuredBuffer<uint> nagaGroup")
+                && t.contains("SamplerIndexArray"))
+        {
             continue;
         }
         // static const SamplerState smp0_ = nagaSamplerHeap[nagaGroup1SamplerIndexArray[0]];
         if let Some(rest) = t.strip_prefix("static const SamplerState ") {
-            if let (Some((name, _)), Some(i)) = (rest.split_once(" = "), rest.rsplit_once('[').and_then(|(_, i)| i.split(']').next())) {
+            if let (Some((name, _)), Some(i)) = (
+                rest.split_once(" = "),
+                rest.rsplit_once('[').and_then(|(_, i)| i.split(']').next()),
+            ) {
                 out.push_str(&format!("SamplerState {name} : register(s{i});\n"));
                 continue;
             }
@@ -311,7 +374,11 @@ fn shader_model_5_0(hlsl: &str) -> String {
         if let Some(rest) = t.strip_prefix("ConstantBuffer<") {
             if let Some((ty, rest)) = rest.split_once('>') {
                 if let Some((name, reg)) = rest.split_once(':') {
-                    out.push_str(&format!("cbuffer {ty}_block : {} {{ {ty} {}; }}\n", reg.trim().trim_end_matches(';'), name.trim()));
+                    out.push_str(&format!(
+                        "cbuffer {ty}_block : {} {{ {ty} {}; }}\n",
+                        reg.trim().trim_end_matches(';'),
+                        name.trim()
+                    ));
                     continue;
                 }
             }
@@ -331,13 +398,24 @@ mod tests {
         for api in [Api::D3d12, Api::D3d11] {
             let wgsl = ubershader_wgsl(api).unwrap();
             let text = hlsl(&wgsl, api, Kind::Uber).unwrap_or_else(|e| panic!("{e}"));
-            for (output, entry) in [("FOutEarly", "fs_early"), ("FOutLogicRaster", "fs_logic_raster")] {
+            for (output, entry) in [
+                ("FOutEarly", "fs_early"),
+                ("FOutLogicRaster", "fs_logic_raster"),
+            ] {
                 let forced = force_early_depth(&text, output, entry).unwrap();
                 assert_eq!(forced.matches("[earlydepthstencil]").count(), 1);
             }
             if let Some(dir) = std::env::var_os("NSMBW_HLSL_DUMP") {
-                std::fs::write(std::path::Path::new(&dir).join(format!("{api:?}.hlsl")), &text).unwrap();
-                std::fs::write(std::path::Path::new(&dir).join(format!("copy-{api:?}.hlsl")), hlsl(render::COPY, api, Kind::Copy).unwrap()).unwrap();
+                std::fs::write(
+                    std::path::Path::new(&dir).join(format!("{api:?}.hlsl")),
+                    &text,
+                )
+                .unwrap();
+                std::fs::write(
+                    std::path::Path::new(&dir).join(format!("copy-{api:?}.hlsl")),
+                    hlsl(render::COPY, api, Kind::Copy).unwrap(),
+                )
+                .unwrap();
             }
         }
     }

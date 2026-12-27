@@ -10,33 +10,61 @@ use render::{COPY, PULLED, UBERSHADER};
 pub const MODERN_SPIRV: (u8, u8) = (1, 4);
 
 /// Compiles one entry point for the requested SPIR-V version.
-fn entry(module: &naga::Module, info: &naga::valid::ModuleInfo, stage: naga::ShaderStage, name: &str, spirv: (u8, u8)) -> Result<Vec<u32>, String> {
-    let mut opts = spv::Options { lang_version: spirv, ..Default::default() };
+fn entry(
+    module: &naga::Module,
+    info: &naga::valid::ModuleInfo,
+    stage: naga::ShaderStage,
+    name: &str,
+    spirv: (u8, u8),
+) -> Result<Vec<u32>, String> {
+    let mut opts = spv::Options {
+        lang_version: spirv,
+        ..Default::default()
+    };
     // The CPU already outputs Vulkan clip space; don't flip y.
     opts.flags.remove(spv::WriterFlags::ADJUST_COORDINATE_SPACE);
-    let pipeline = spv::PipelineOptions { shader_stage: stage, entry_point: name.to_string() };
+    let pipeline = spv::PipelineOptions {
+        shader_stage: stage,
+        entry_point: name.to_string(),
+    };
     spv::write_vec(module, info, &opts, Some(&pipeline)).map_err(|e| format!("{name}: {e}"))
 }
 
-fn parse(source: &str, draw_fragments: bool) -> Result<(naga::Module, naga::valid::ModuleInfo), String> {
+fn parse(
+    source: &str,
+    draw_fragments: bool,
+) -> Result<(naga::Module, naga::valid::ModuleInfo), String> {
     let mut module = naga::front::wgsl::parse_str(source).map_err(|e| e.emit_to_string(source))?;
     if draw_fragments {
-        let composite = source.contains("fn fs_composite_early(").then_some(COMPOSITE);
-        for [_, raster_depth, forced] in [DUAL_SOURCE, ONE, ONE_BLEND].into_iter().chain(composite) {
-            let mut ep = module.entry_points.iter().find(|ep| ep.name == raster_depth).ok_or_else(|| format!("missing fragment entry point {raster_depth}"))?.clone();
+        let composite = source
+            .contains("fn fs_composite_early(")
+            .then_some(COMPOSITE);
+        for [_, raster_depth, forced] in [DUAL_SOURCE, ONE, ONE_BLEND].into_iter().chain(composite)
+        {
+            let mut ep = module
+                .entry_points
+                .iter()
+                .find(|ep| ep.name == raster_depth)
+                .ok_or_else(|| format!("missing fragment entry point {raster_depth}"))?
+                .clone();
             ep.name = forced.into();
             ep.early_depth_test = Some(naga::EarlyDepthTest::Force);
             module.entry_points.push(ep);
         }
     }
-    let info = Validator::new(ValidationFlags::all(), Capabilities::all()).validate(&module).map_err(|e| e.emit_to_string(source))?;
+    let info = Validator::new(ValidationFlags::all(), Capabilities::all())
+        .validate(&module)
+        .map_err(|e| e.emit_to_string(source))?;
     Ok((module, info))
 }
 
 /// (vertex, fragment) SPIR-V for one WGSL source with entry points `vs` and `fs`.
 fn compile(source: &str, spirv: (u8, u8)) -> Result<(Vec<u32>, Vec<u32>), String> {
     let (module, info) = parse(source, false)?;
-    Ok((entry(&module, &info, naga::ShaderStage::Vertex, "vs", spirv)?, entry(&module, &info, naga::ShaderStage::Fragment, "fs", spirv)?))
+    Ok((
+        entry(&module, &info, naga::ShaderStage::Vertex, "vs", spirv)?,
+        entry(&module, &info, naga::ShaderStage::Fragment, "fs", spirv)?,
+    ))
 }
 
 /// Dual-source entry points, in order: depth export, raster depth, and
@@ -96,7 +124,10 @@ pub fn ubershader(names: &[&str], spirv: (u8, u8)) -> Result<(Vec<u32>, Vec<Vec<
     };
     let (module, info) = parse(&source, true)?;
     let vs = entry(&module, &info, naga::ShaderStage::Vertex, "vs", spirv)?;
-    let fs = names.iter().map(|n| entry(&module, &info, naga::ShaderStage::Fragment, n, spirv)).collect::<Result<_, _>>()?;
+    let fs = names
+        .iter()
+        .map(|n| entry(&module, &info, naga::ShaderStage::Fragment, n, spirv))
+        .collect::<Result<_, _>>()?;
     Ok((vs, fs))
 }
 
@@ -104,7 +135,13 @@ pub fn ubershader(names: &[&str], spirv: (u8, u8)) -> Result<(Vec<u32>, Vec<Vec<
 /// `vs_pulled` (`render::PULLED`, appended to the ubershader).
 pub fn pulled_vertex(spirv: (u8, u8)) -> Result<Vec<u32>, String> {
     let (module, info) = parse(&format!("{UBERSHADER}\n{PULLED}"), false)?;
-    entry(&module, &info, naga::ShaderStage::Vertex, "vs_pulled", spirv)
+    entry(
+        &module,
+        &info,
+        naga::ShaderStage::Vertex,
+        "vs_pulled",
+        spirv,
+    )
 }
 
 /// The ubershader's fragment entry point `name` with shading words baked in
@@ -112,7 +149,11 @@ pub fn pulled_vertex(spirv: (u8, u8)) -> Result<Vec<u32>, String> {
 /// those bits as constants (and reads only the rest), so the driver can
 /// unroll the TEV loop and leave out what the draw doesn't use. The
 /// arithmetic is the ubershader's, so the pixels are the same.
-pub fn specialized(name: &str, fixed: &[(u32, u32, u32)], spirv: (u8, u8)) -> Result<Vec<u32>, String> {
+pub fn specialized(
+    name: &str,
+    fixed: &[(u32, u32, u32)],
+    spirv: (u8, u8),
+) -> Result<Vec<u32>, String> {
     const BODY: &str = "    return shadings[sidx].w[i >> 2u][i & 3u];";
     let mut cases = String::new();
     for &(i, mask, v) in fixed {
@@ -120,7 +161,12 @@ pub fn specialized(name: &str, fixed: &[(u32, u32, u32)], spirv: (u8, u8)) -> Re
         if mask == u32::MAX {
             cases += &format!("        case {i}u: {{ return {v}u; }}\n");
         } else {
-            cases += &format!("        case {i}u: {{ return (shadings[sidx].w[{}u][{}u] & {}u) | {v}u; }}\n", i >> 2, i & 3, !mask);
+            cases += &format!(
+                "        case {i}u: {{ return (shadings[sidx].w[{}u][{}u] & {}u) | {v}u; }}\n",
+                i >> 2,
+                i & 3,
+                !mask
+            );
         }
     }
     let src = UBERSHADER.replacen(BODY, &format!("    switch i {{\n{cases}        default: {{ return shadings[sidx].w[i >> 2u][i & 3u]; }}\n    }}"), 1);
@@ -147,7 +193,9 @@ mod tests {
         let mut i = 5;
         while i < code.len() {
             let (count, op) = ((code[i] >> 16) as usize, code[i] & 0xFFFF);
-            if (op == OP_DECORATE && code.get(i + 2) == Some(&INDEX)) || (op == OP_MEMBER_DECORATE && code.get(i + 3) == Some(&INDEX)) {
+            if (op == OP_DECORATE && code.get(i + 2) == Some(&INDEX))
+                || (op == OP_MEMBER_DECORATE && code.get(i + 3) == Some(&INDEX))
+            {
                 return true;
             }
             i += count.max(1);
@@ -171,7 +219,13 @@ mod tests {
 
     #[test]
     fn shaders_compile() {
-        let all: Vec<&str> = super::DUAL_SOURCE.iter().chain(&super::ONE).chain(&super::ONE_BLEND).chain(&super::COMPOSITE).copied().collect();
+        let all: Vec<&str> = super::DUAL_SOURCE
+            .iter()
+            .chain(&super::ONE)
+            .chain(&super::ONE_BLEND)
+            .chain(&super::COMPOSITE)
+            .copied()
+            .collect();
         for spirv in [super::MODERN_SPIRV, (1, 3)] {
             let version = u32::from(spirv.0) << 16 | u32::from(spirv.1) << 8;
             let (vs, fs) = super::ubershader(&all, spirv).unwrap_or_else(|e| panic!("{e}"));
@@ -179,8 +233,16 @@ mod tests {
             for (name, code) in all.iter().zip(&fs) {
                 assert_eq!(code[..2], [0x0723_0203, version]);
                 // The single-output stages must run on GPUs without dual-source blending.
-                assert_eq!(has_index_decoration(code), super::DUAL_SOURCE.contains(name), "{name}");
-                assert_eq!(has_early_fragment_tests(code), name.ends_with("_forced"), "{name}");
+                assert_eq!(
+                    has_index_decoration(code),
+                    super::DUAL_SOURCE.contains(name),
+                    "{name}"
+                );
+                assert_eq!(
+                    has_early_fragment_tests(code),
+                    name.ends_with("_forced"),
+                    "{name}"
+                );
             }
             let pulled = super::pulled_vertex(spirv).unwrap_or_else(|e| panic!("{e}"));
             assert_eq!(pulled[..2], [0x0723_0203, version]);
@@ -193,13 +255,27 @@ mod tests {
     #[test]
     fn specialized_compiles() {
         // Two stages, partly masked words, every fragment entry point.
-        let fixed = [(0, u32::MAX, 1 << 10), (1, u32::MAX, 0x0004_8040), (65, 0xFFFF_0000, 0x00E0_0000), (135, 0xFFF0_0000, 0)];
+        let fixed = [
+            (0, u32::MAX, 1 << 10),
+            (1, u32::MAX, 0x0004_8040),
+            (65, 0xFFFF_0000, 0x00E0_0000),
+            (135, 0xFFF0_0000, 0),
+        ];
         for spirv in [super::MODERN_SPIRV, (1, 3)] {
             let version = u32::from(spirv.0) << 16 | u32::from(spirv.1) << 8;
-            for name in super::DUAL_SOURCE.iter().chain(&super::ONE).chain(&super::ONE_BLEND) {
-                let code = super::specialized(name, &fixed, spirv).unwrap_or_else(|e| panic!("{name}: {e}"));
+            for name in super::DUAL_SOURCE
+                .iter()
+                .chain(&super::ONE)
+                .chain(&super::ONE_BLEND)
+            {
+                let code = super::specialized(name, &fixed, spirv)
+                    .unwrap_or_else(|e| panic!("{name}: {e}"));
                 assert_eq!(code[..2], [0x0723_0203, version]);
-                assert_eq!(has_early_fragment_tests(&code), name.ends_with("_forced"), "{name}");
+                assert_eq!(
+                    has_early_fragment_tests(&code),
+                    name.ends_with("_forced"),
+                    "{name}"
+                );
             }
         }
     }

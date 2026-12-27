@@ -25,7 +25,16 @@ pub const COPY: &str = include_str!("copy.wgsl");
 pub const PULLED: &str = include_str!("pulled.wgsl");
 
 /// Overlay colours: white, black, green, yellow, red, dark grey, grey, blue.
-pub const PALETTE: [[u8; 4]; 8] = [[255, 255, 255, 255], [0, 0, 0, 255], [80, 220, 100, 255], [250, 210, 60, 255], [240, 70, 60, 255], [24, 24, 28, 255], [120, 120, 130, 255], [90, 150, 250, 255]];
+pub const PALETTE: [[u8; 4]; 8] = [
+    [255, 255, 255, 255],
+    [0, 0, 0, 255],
+    [80, 220, 100, 255],
+    [250, 210, 60, 255],
+    [240, 70, 60, 255],
+    [24, 24, 28, 255],
+    [120, 120, 130, 255],
+    [90, 150, 250, 255],
+];
 
 pub const EFB_W: u32 = gx::EFB_WIDTH as u32;
 pub const EFB_H: u32 = gx::EFB_HEIGHT as u32;
@@ -80,8 +89,15 @@ pub fn note_validation(api: &str, error: bool, id: i64, msg: &str) {
         *n
     };
     if n <= 20 || n.is_power_of_two() {
-        let times = if n > 20 { format!(" ({n} times so far)") } else { String::new() };
-        eprintln!("[{api} {}] {msg}{times}", if error { "error" } else { "warning" });
+        let times = if n > 20 {
+            format!(" ({n} times so far)")
+        } else {
+            String::new()
+        };
+        eprintln!(
+            "[{api} {}] {msg}{times}",
+            if error { "error" } else { "warning" }
+        );
     }
 }
 
@@ -104,7 +120,12 @@ pub struct Options {
 
 impl Default for Options {
     fn default() -> Self {
-        Self { scale: 2.0, vsync: true, pipeline_cache: None, efb_copies_to_ram: true }
+        Self {
+            scale: 2.0,
+            vsync: true,
+            pipeline_cache: None,
+            efb_copies_to_ram: true,
+        }
     }
 }
 
@@ -240,19 +261,54 @@ pub trait Backend: Send {
     /// the latest) to a `width` x `height` window (zero: nothing). `fresh`:
     /// the first render of `out` (uploads its textures, reads its EFB
     /// copies back). Returns whether a frame was presented.
-    fn render(&mut self, out: &Output, vertices: &[Vertex], fresh: bool, xfb_addr: u32, width: u32, height: u32) -> Res<bool>;
+    fn render(
+        &mut self,
+        out: &Output,
+        vertices: &[Vertex],
+        fresh: bool,
+        xfb_addr: u32,
+        width: u32,
+        height: u32,
+    ) -> Res<bool>;
     /// [`Backend::render`] with `fill` writing the `count` vertices into the
     /// GPU's buffer.
     #[allow(clippy::too_many_arguments)]
-    fn render_with(&mut self, out: &Output, count: usize, fill: &mut dyn FnMut(&mut [Vertex]), fresh: bool, xfb_addr: u32, width: u32, height: u32) -> Res<bool>;
+    fn render_with(
+        &mut self,
+        out: &Output,
+        count: usize,
+        fill: &mut dyn FnMut(&mut [Vertex]),
+        fresh: bool,
+        xfb_addr: u32,
+        width: u32,
+        height: u32,
+    ) -> Res<bool>;
     /// The key of the field on the GPU for in-between frames, if any.
     fn prepared(&self) -> Option<(u64, u64)>;
     /// Keeps `out` on the GPU for [`Backend::render_prepared`].
-    fn prepare(&mut self, key: (u64, u64), out: &Output, moves: Option<&gx::interp::Moves>) -> Res<()>;
+    fn prepare(
+        &mut self,
+        key: (u64, u64),
+        out: &Output,
+        moves: Option<&gx::interp::Moves>,
+    ) -> Res<()>;
     /// [`Backend::prepare`] with `vertices` in place of the field's own.
-    fn prepare_with(&mut self, key: (u64, u64), out: &Output, vertices: &[Vertex], moves: Option<&gx::interp::Moves>) -> Res<()>;
+    fn prepare_with(
+        &mut self,
+        key: (u64, u64),
+        out: &Output,
+        vertices: &[Vertex],
+        moves: Option<&gx::interp::Moves>,
+    ) -> Res<()>;
     /// Renders the prepared field at `t` between the field before and it.
-    fn render_prepared(&mut self, out: &Output, t: f32, xfb_addr: u32, width: u32, height: u32) -> Res<bool>;
+    fn render_prepared(
+        &mut self,
+        out: &Output,
+        t: f32,
+        xfb_addr: u32,
+        width: u32,
+        height: u32,
+    ) -> Res<bool>;
     /// Drops textures the GX texture cache evicted.
     fn evict(&mut self, ids: &[u32]);
     /// EFB copies read back so far.
@@ -266,7 +322,12 @@ pub trait Backend: Send {
     fn xfb_snapshot(&mut self, selection: XfbSelection) -> Res<Option<XfbSnapshot>>;
     /// A renderer of the same kind presenting to another window on this
     /// one's GPU (a player's window), which may draw on another thread.
-    fn new_sharing(&self, display: RawDisplayHandle, window: RawWindowHandle, opts: Options) -> Res<Box<dyn Backend>>;
+    fn new_sharing(
+        &self,
+        display: RawDisplayHandle,
+        window: RawWindowHandle,
+        opts: Options,
+    ) -> Res<Box<dyn Backend>>;
 }
 
 /// `n` EFB pixels at scale `s`: rounded, and at least one.
@@ -292,7 +353,11 @@ pub const REPLACE_ALPHA: u32 = 1 << 27;
 pub fn destination_alpha_key(r: &Raster, s: &[u32]) -> u32 {
     let blending = r.blend & ((1 << 11) | 1) != 0;
     let writes_alpha = r.blend & 0x10 != 0 && s[sh::PE_CONTROL] & 7 == 1;
-    if blending && writes_alpha && s[sh::CONST_ALPHA] & 0x100 != 0 { REPLACE_ALPHA } else { 0 }
+    if blending && writes_alpha && s[sh::CONST_ALPHA] & 0x100 != 0 {
+        REPLACE_ALPHA
+    } else {
+        0
+    }
 }
 
 /// Pipeline key bits selecting the fragment shader's depth behavior.
@@ -317,7 +382,9 @@ pub fn depth_key(zmode: u32, s: &[u32]) -> u32 {
 /// players (2026-11-22). The ubershader does the rest, so there are only
 /// these few.
 pub const STARTUP_KEYS: &[u32] = &[
-    0x5018, 0x2_0128, 0x2_0129, 0x3_0010, 0x3_0069, 0x3_0429, 0x3_04A9, 0x3_3118, 0x3_3209, 0x3_3429, 0x3_3439, 0x3_34A8, 0x3_34A9, 0x3_34B8, 0x3_5131, 0x3_5931, 0x3_F118, 0x3_F119, 0x3_F4A9, 0x3_F4B9,
+    0x5018, 0x2_0128, 0x2_0129, 0x3_0010, 0x3_0069, 0x3_0429, 0x3_04A9, 0x3_3118, 0x3_3209,
+    0x3_3429, 0x3_3439, 0x3_34A8, 0x3_34A9, 0x3_34B8, 0x3_5131, 0x3_5931, 0x3_F118, 0x3_F119,
+    0x3_F4A9, 0x3_F4B9,
 ];
 
 /// Whether a draw's depth is the rasterised one: no z-freeze plane and no
@@ -383,7 +450,10 @@ pub fn blend_of(key: u32) -> (Blend, u32) {
     let blend = if subtract {
         Blend::Subtract
     } else if blend_on {
-        Blend::Add { src: blend_factor((key >> 8) & 7, true, efb_alpha), dst: blend_factor((key >> 5) & 7, false, efb_alpha) }
+        Blend::Add {
+            src: blend_factor((key >> 8) & 7, true, efb_alpha),
+            dst: blend_factor((key >> 5) & 7, false, efb_alpha),
+        }
     } else if logic_on {
         Blend::Logic((key >> 12) & 0xF)
     } else {
@@ -422,7 +492,13 @@ pub fn sampler_desc(key: u32) -> SamplerDesc {
         mag_linear: (key >> 4) & 1 != 0,
         min_linear: min >= 4,
         mip_linear: min & 3 == 2 || (replaced && min == 4),
-        max_lod: if replaced { None } else if min & 3 != 0 { Some(((key >> 20) & 0xF) as f32) } else { Some(0.0) },
+        max_lod: if replaced {
+            None
+        } else if min & 3 != 0 {
+            Some(((key >> 20) & 0xF) as f32)
+        } else {
+            Some(0.0)
+        },
         // LOD bias: s2.5 fixed point in bits 9..16.
         lod_bias: ((((key >> 9) & 0xFF) as u8) as i8) as f32 / 32.0,
     }
@@ -430,7 +506,11 @@ pub fn sampler_desc(key: u32) -> SamplerDesc {
 
 /// Preserve the per-map GX sampler modes before replacing
 /// per-map sampler keys with backend descriptor indices.
-pub fn shading_words(shading: &gx::Shading, scale_x: u32, scale_y: u32) -> [u32; gx::SHADING_WORDS] {
+pub fn shading_words(
+    shading: &gx::Shading,
+    scale_x: u32,
+    scale_y: u32,
+) -> [u32; gx::SHADING_WORDS] {
     // Use the two spare ranges in the shader's 160-word block.
     const SAMPLER_KEYS_LO: usize = 69;
     const SAMPLER_KEYS_HI: usize = 153;
@@ -456,8 +536,15 @@ pub struct CopyParams {
 impl CopyParams {
     /// Copy parameters for a cached GX texture or its RAM writeback.
     pub fn texture(c: &gx::CopyTex, src: [f32; 4], dst: [f32; 2]) -> Self {
-        let mut flags = u32::from(c.intensity) | u32::from(c.depth) << 1 | u32::from(c.efb_alpha) << 2;
-        let native = src == [c.src.x as f32, c.src.y as f32, c.src.w as f32, c.src.h as f32] && dst == [c.w as f32, c.h as f32];
+        let mut flags =
+            u32::from(c.intensity) | u32::from(c.depth) << 1 | u32::from(c.efb_alpha) << 2;
+        let native =
+            src == [
+                c.src.x as f32,
+                c.src.y as f32,
+                c.src.w as f32,
+                c.src.h as f32,
+            ] && dst == [c.w as f32, c.h as f32];
         if let Some(filter) = c.filter.filter(|_| native) {
             flags |= (1 << 3)
                 | u32::from(filter.clamp) << 4
@@ -466,26 +553,52 @@ impl CopyParams {
                 | u32::from(filter.center) << 20
                 | u32::from(filter.gamma) << 28;
         }
-        Self { src, dst, format: c.format, flags }
+        Self {
+            src,
+            dst,
+            format: c.format,
+            flags,
+        }
     }
 }
 
 /// The XFB letterboxed into a `tw` x `th` target at `aspect`: x, y, w, h.
 pub fn letterbox(tw: u32, th: u32, aspect: f32) -> (u32, u32, u32, u32) {
     let (tw, th) = (tw as f32, th as f32);
-    let (w, h) = if tw / th > aspect { (th * aspect, th) } else { (tw, tw / aspect) };
-    (((tw - w) / 2.0) as u32, ((th - h) / 2.0) as u32, (w as u32).max(1), (h as u32).max(1))
+    let (w, h) = if tw / th > aspect {
+        (th * aspect, th)
+    } else {
+        (tw, tw / aspect)
+    };
+    (
+        ((tw - w) / 2.0) as u32,
+        ((th - h) / 2.0) as u32,
+        (w as u32).max(1),
+        (h as u32).max(1),
+    )
 }
 
 /// Overlay rectangles clipped to a `tw` x `th` target: (x0, y0, x1, y1, colour).
-pub fn overlay_rects(rects: &[OverlayRect], tw: u32, th: u32) -> Vec<(i32, i32, i32, i32, [u8; 4])> {
+pub fn overlay_rects(
+    rects: &[OverlayRect],
+    tw: u32,
+    th: u32,
+) -> Vec<(i32, i32, i32, i32, [u8; 4])> {
     let (tw, th) = (tw as i32, th as i32);
     rects
         .iter()
         .filter_map(|r| {
             let (x0, y0) = (r.x.clamp(0, tw), r.y.clamp(0, th));
             let (x1, y1) = ((r.x + r.w).clamp(0, tw), (r.y + r.h).clamp(0, th));
-            (x1 > x0 && y1 > y0).then(|| (x0, y0, x1, y1, PALETTE[(r.color % PALETTE.len() as u8) as usize]))
+            (x1 > x0 && y1 > y0).then(|| {
+                (
+                    x0,
+                    y0,
+                    x1,
+                    y1,
+                    PALETTE[(r.color % PALETTE.len() as u8) as usize],
+                )
+            })
         })
         .collect()
 }
@@ -497,7 +610,12 @@ pub fn save_png(path: &std::path::Path, w: u32, h: u32, rgba: &[u8]) -> Res<()> 
     enc.set_color(png::ColorType::Rgba);
     enc.set_depth(png::BitDepth::Eight);
     let mut writer = enc.write_header()?;
-    let opaque: Vec<u8> = rgba.chunks_exact(4).flat_map(|p| [p[0], p[1], p[2], 255]).collect();
+    let opaque: Vec<u8> = rgba
+        .as_chunks::<4>()
+        .0
+        .iter()
+        .flat_map(|p| [p[0], p[1], p[2], 255])
+        .collect();
     writer.write_image_data(&opaque)?;
     Ok(())
 }
@@ -512,8 +630,18 @@ pub fn load_png(path: &std::path::Path) -> Res<(u32, u32, Vec<u8>)> {
     let px = &buf[..info.buffer_size()];
     let rgba = match info.color_type {
         png::ColorType::Rgba => px.to_vec(),
-        png::ColorType::Rgb => px.chunks_exact(3).flat_map(|p| [p[0], p[1], p[2], 255]).collect(),
-        png::ColorType::GrayscaleAlpha => px.chunks_exact(2).flat_map(|p| [p[0], p[0], p[0], p[1]]).collect(),
+        png::ColorType::Rgb => px
+            .as_chunks::<3>()
+            .0
+            .iter()
+            .flat_map(|p| [p[0], p[1], p[2], 255])
+            .collect(),
+        png::ColorType::GrayscaleAlpha => px
+            .as_chunks::<2>()
+            .0
+            .iter()
+            .flat_map(|p| [p[0], p[0], p[0], p[1]])
+            .collect(),
         _ => px.iter().flat_map(|&g| [g, g, g, 255]).collect(),
     };
     Ok((info.width, info.height, rgba))
@@ -530,7 +658,10 @@ pub fn as_bytes<T: Copy>(v: &[T]) -> &[u8] {
 pub fn startup_keys(cache: Option<&std::path::Path>) -> Vec<u32> {
     let mut keys: Vec<u32> = STARTUP_KEYS.to_vec();
     if let Some(text) = cache.and_then(|p| std::fs::read_to_string(p.with_extension("keys")).ok()) {
-        keys.extend(text.lines().filter_map(|l| u32::from_str_radix(l.trim(), 16).ok()));
+        keys.extend(
+            text.lines()
+                .filter_map(|l| u32::from_str_radix(l.trim(), 16).ok()),
+        );
     }
     keys.sort_unstable();
     keys.dedup();

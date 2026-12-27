@@ -5,7 +5,9 @@ use std::path::{Path, PathBuf};
 
 use render::{Api, Res};
 use windows::core::PCSTR;
-use windows::Win32::Graphics::Direct3D::Fxc::{D3DCompile, D3DCOMPILE_ENABLE_STRICTNESS, D3DCOMPILE_SKIP_OPTIMIZATION};
+use windows::Win32::Graphics::Direct3D::Fxc::{
+    D3DCompile, D3DCOMPILE_ENABLE_STRICTNESS, D3DCOMPILE_SKIP_OPTIMIZATION,
+};
 use windows::Win32::Graphics::Direct3D::ID3DBlob;
 
 use crate::shaders::{self, Blob};
@@ -76,7 +78,16 @@ impl BlitParams {
     pub fn new(src: (u32, u32, u32, u32), sw: u32, sh: u32, dst: (u32, u32, u32, u32)) -> Self {
         let kx = src.2 as f32 / dst.2 as f32;
         let ky = src.3 as f32 / dst.3 as f32;
-        Self { a: [src.0 as f32 - dst.0 as f32 * kx, src.1 as f32 - dst.1 as f32 * ky, kx, ky], inv: [1.0 / sw as f32, 1.0 / sh as f32], pad: [0.0; 2] }
+        Self {
+            a: [
+                src.0 as f32 - dst.0 as f32 * kx,
+                src.1 as f32 - dst.1 as f32 * ky,
+                kx,
+                ky,
+            ],
+            inv: [1.0 / sw as f32, 1.0 / sh as f32],
+            pad: [0.0; 2],
+        }
     }
 }
 
@@ -99,7 +110,12 @@ pub fn compile(source: &str, entry: &str, target: &str, dir: Option<&Path>) -> R
     // stage read the stage before's colour combiner word: wrong colours in
     // every multi-stage draw). The driver optimises the bytecode anyway.
     let flags = D3DCOMPILE_SKIP_OPTIMIZATION | D3DCOMPILE_ENABLE_STRICTNESS;
-    let key = fnv(&[source.as_bytes(), entry.as_bytes(), target.as_bytes(), &flags.to_le_bytes()]);
+    let key = fnv(&[
+        source.as_bytes(),
+        entry.as_bytes(),
+        target.as_bytes(),
+        &flags.to_le_bytes(),
+    ]);
     let file: Option<PathBuf> = dir.map(|d| d.join(format!("{key:016x}.dxbc")));
     if let Some(code) = file.as_ref().and_then(|f| std::fs::read(f).ok()) {
         // DXBC starts with its magic.
@@ -126,7 +142,11 @@ pub fn compile(source: &str, entry: &str, target: &str, dir: Option<&Path>) -> R
             Some(&mut errors),
         )
     };
-    let text = |b: &Option<ID3DBlob>| b.as_ref().map(|b| String::from_utf8_lossy(blob(b)).into_owned()).unwrap_or_default();
+    let text = |b: &Option<ID3DBlob>| {
+        b.as_ref()
+            .map(|b| String::from_utf8_lossy(blob(b)).into_owned())
+            .unwrap_or_default()
+    };
     if let Err(e) = r {
         return Err(format!("{entry} ({target}): {e}\n{}", text(&errors)).into());
     }
@@ -164,14 +184,22 @@ pub fn shader_dir(pipeline_cache: Option<&Path>) -> Option<PathBuf> {
 }
 
 pub fn compile_all(api: Api, dir: Option<&Path>, logic_ops: bool) -> Res<Shaders> {
-    let (vs, ps) = if api == Api::D3d12 { ("vs_5_1", "ps_5_1") } else { ("vs_5_0", "ps_5_0") };
+    let (vs, ps) = if api == Api::D3d12 {
+        ("vs_5_1", "ps_5_1")
+    } else {
+        ("vs_5_0", "ps_5_0")
+    };
     let started = std::time::Instant::now();
     let uber = shaders::hlsl(&shaders::ubershader_wgsl(api)?, api, shaders::Kind::Uber)?;
     let copy = shaders::hlsl(render::COPY, api, shaders::Kind::Copy)?;
     // The attribute count comes from the vertex format at runtime. Keep
     // FXC from trying to unroll that loop while it compiles the vertex shader.
-    let steps = uber.find("uint steps = ").ok_or("HLSL: no pulled vertex attribute count")?;
-    let attr_loop = uber[steps..].find("while(true) {").ok_or("HLSL: no pulled vertex attribute loop")?;
+    let steps = uber
+        .find("uint steps = ")
+        .ok_or("HLSL: no pulled vertex attribute count")?;
+    let attr_loop = uber[steps..]
+        .find("while(true) {")
+        .ok_or("HLSL: no pulled vertex attribute loop")?;
     let mut pulled = uber.clone();
     pulled.insert_str(steps + attr_loop, "[loop] ");
     let (logic, logic_raster, raster_output) = if logic_ops {
@@ -185,9 +213,19 @@ pub fn compile_all(api: Api, dir: Option<&Path>, logic_ops: bool) -> Res<Shaders
             vs_pulled: compile(&pulled, "vs_pulled", vs, dir)?,
             fs: compile(&uber, "fs", ps, dir)?,
             fs_early: compile(&uber, "fs_early", ps, dir)?,
-            fs_forced: compile(&shaders::force_early_depth(&uber, "FOutEarly", "fs_early")?, "fs_early", ps, dir)?,
+            fs_forced: compile(
+                &shaders::force_early_depth(&uber, "FOutEarly", "fs_early")?,
+                "fs_early",
+                ps,
+                dir,
+            )?,
             fs_logic: compile(&uber, logic, ps, dir)?,
-            fs_logic_forced: compile(&shaders::force_early_depth(&uber, raster_output, logic_raster)?, logic_raster, ps, dir)?,
+            fs_logic_forced: compile(
+                &shaders::force_early_depth(&uber, raster_output, logic_raster)?,
+                logic_raster,
+                ps,
+                dir,
+            )?,
         },
         copy_vs: compile(&copy, "vs", vs, dir)?,
         copy_fs: compile(&copy, "fs", ps, dir)?,
@@ -216,7 +254,13 @@ impl<'a> PulledVertices<'a> {
     pub fn new(out: &'a gx::Output) -> Self {
         use render::as_bytes;
 
-        let parts = [&out.pull[..], as_bytes(&out.xf_blocks), as_bytes(&out.states), as_bytes(&out.pull_draws), as_bytes(&out.pull_formats)];
+        let parts = [
+            &out.pull[..],
+            as_bytes(&out.xf_blocks),
+            as_bytes(&out.states),
+            as_bytes(&out.pull_draws),
+            as_bytes(&out.pull_formats),
+        ];
         let mut size = 0;
         let regions = parts.map(|part| {
             let len = part.len().max(16).next_multiple_of(16);
@@ -224,7 +268,11 @@ impl<'a> PulledVertices<'a> {
             size += len;
             region
         });
-        Self { parts, regions, size }
+        Self {
+            parts,
+            regions,
+            size,
+        }
     }
 
     pub fn write(&self, dst: &mut [u8]) {
@@ -238,7 +286,12 @@ impl<'a> PulledVertices<'a> {
 /// An egui texture's pixels (premultiplied sRGB RGBA8), with where they go.
 pub fn ui_pixels(delta: &egui::epaint::ImageDelta) -> (Vec<u8>, usize, usize, Option<[usize; 2]>) {
     match &delta.image {
-        egui::ImageData::Color(img) => (img.pixels.iter().flat_map(|c| c.to_array()).collect(), img.size[0], img.size[1], delta.pos),
+        egui::ImageData::Color(img) => (
+            img.pixels.iter().flat_map(|c| c.to_array()).collect(),
+            img.size[0],
+            img.size[1],
+            delta.pos,
+        ),
     }
 }
 

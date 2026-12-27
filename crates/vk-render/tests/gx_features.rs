@@ -35,9 +35,11 @@ fn headless(opts: Options) -> render::Res<Renderer> {
         #[cfg(windows)]
         "d3d11" => d3d_render::d3d11::Renderer::headless(opts).map(|r| Box::new(r) as Renderer),
         #[cfg(windows)]
-        "d3d11-compat" => d3d_render::d3d11::Renderer::headless_with_shader_logic(opts).map(|r| Box::new(r) as Renderer),
+        "d3d11-compat" => d3d_render::d3d11::Renderer::headless_with_shader_logic(opts)
+            .map(|r| Box::new(r) as Renderer),
         #[cfg(windows)]
-        "d3d12-compat" => d3d_render::d3d12::Renderer::headless_with_shader_logic(opts).map(|r| Box::new(r) as Renderer),
+        "d3d12-compat" => d3d_render::d3d12::Renderer::headless_with_shader_logic(opts)
+            .map(|r| Box::new(r) as Renderer),
         _ => panic!("unsupported NSMBW_TEST_RENDERER={api}"),
     };
     Ok(result.unwrap_or_else(|error| panic!("cannot initialize {api}: {error}")))
@@ -56,7 +58,8 @@ impl Stream {
     }
     fn xf(&mut self, addr: u16, vals: &[u32]) -> &mut Self {
         self.0.push(0x10);
-        self.0.extend(((vals.len() as u32 - 1) << 16 | u32::from(addr)).to_be_bytes());
+        self.0
+            .extend(((vals.len() as u32 - 1) << 16 | u32::from(addr)).to_be_bytes());
         for v in vals {
             self.0.extend(v.to_be_bytes());
         }
@@ -64,7 +67,8 @@ impl Stream {
     }
     fn bp(&mut self, reg: u8, v: u32) -> &mut Self {
         self.0.push(0x61);
-        self.0.extend((u32::from(reg) << 24 | (v & 0xFF_FFFF)).to_be_bytes());
+        self.0
+            .extend((u32::from(reg) << 24 | (v & 0xFF_FFFF)).to_be_bytes());
         self
     }
     /// A quad over EFB pixels (x0, y0)..(x1, y1) at depth `z` (0..1).
@@ -86,25 +90,55 @@ impl Stream {
 fn setup() -> Stream {
     let mut s = Stream(Vec::new());
     // VCD: position and colour 0 direct; VAT 0: XYZ f32, RGBA8888.
-    s.cp(0x50, (1 << 9) | (1 << 13)).cp(0x70, 1 | (4 << 1) | (5 << 14));
+    s.cp(0x50, (1 << 9) | (1 << 13))
+        .cp(0x70, 1 | (4 << 1) | (5 << 14));
     let one = 1.0f32.to_bits();
     s.xf(0, &[one, 0, 0, 0, 0, one, 0, 0, 0, 0, one, 0]);
     // Viewport (wd, ht, zrange, xorig, yorig, farz) and projection.
     let f = |v: f32| v.to_bits();
-    s.xf(0x101A, &[f(320.0), f(264.0), f(16_777_216.0), f(320.0 + 342.0), f(264.0 + 342.0), 0]);
-    s.xf(0x1020, &[f(1.0 / 320.0), f(-1.0), f(1.0 / 264.0), f(-1.0), f(1.0), 0, 1]);
+    s.xf(
+        0x101A,
+        &[
+            f(320.0),
+            f(264.0),
+            f(16_777_216.0),
+            f(320.0 + 342.0),
+            f(264.0 + 342.0),
+            0,
+        ],
+    );
+    s.xf(
+        0x1020,
+        &[
+            f(1.0 / 320.0),
+            f(-1.0),
+            f(1.0 / 264.0),
+            f(-1.0),
+            f(1.0),
+            0,
+            1,
+        ],
+    );
     s.xf(0x1009, &[1]).xf(0x100E, &[1]).xf(0x1010, &[1]);
     s.bp(0x59, 171 | (171 << 10));
-    s.bp(0x20, 342 | (342 << 12)).bp(0x21, (527 + 342) | ((639 + 342) << 12));
+    s.bp(0x20, 342 | (342 << 12))
+        .bp(0x21, (527 + 342) | ((639 + 342) << 12));
     s.bp(0x00, 1 << 4); // one colour channel, one TEV stage
     s.bp(0x28, 0);
     s.bp(0xC0, (15 << 12) | (15 << 8) | (15 << 4) | 10 | (1 << 19)); // colour = rasterised colour
-    s.bp(0xC1, (7 << 13) | (7 << 10) | (7 << 7) | (5 << 4) | (1 << 19)); // alpha = rasterised alpha
+    s.bp(
+        0xC1,
+        (7 << 13) | (7 << 10) | (7 << 7) | (5 << 4) | (1 << 19),
+    ); // alpha = rasterised alpha
     s.bp(0xF6, 4).bp(0xF7, 14); // identity swap table
     s.bp(0xF3, (7 << 16) | (7 << 19)); // alpha test: always
     s.bp(0x41, 0x18).bp(0x40, 0).bp(0x43, 1);
     // Fog, destination alpha, Z texture, indirect: off (cases share the GPU state).
-    s.bp(0xF1, 0).bp(0x42, 0).bp(0xF5, 0).bp(0x10, 0).bp(0xE8, 0);
+    s.bp(0xF1, 0)
+        .bp(0x42, 0)
+        .bp(0xF5, 0)
+        .bp(0x10, 0)
+        .bp(0xE8, 0);
     s
 }
 
@@ -112,7 +146,8 @@ fn setup() -> Stream {
 /// texcoord 0, generated from the position as (x / 64, y / 64).
 fn texture(s: &mut Stream, map: u8, addr: u32, fmt: u32) {
     s.bp(0x80 + map, 0).bp(0x84 + map, 0);
-    s.bp(0x88 + map, 7 | (7 << 10) | (fmt << 20)).bp(0x94 + map, addr >> 5);
+    s.bp(0x88 + map, 7 | (7 << 10) | (fmt << 20))
+        .bp(0x94 + map, addr >> 5);
     s.bp(0x30, 7).bp(0x31, 7);
 }
 
@@ -130,8 +165,15 @@ struct Rig {
 }
 
 fn rig() -> Option<Rig> {
-    match headless(Options { scale: 2.0, ..Default::default() }) {
-        Ok(r) => Some(Rig { mem: Mem::new(Box::new(NullMmio)), gpu: Gpu::default(), r }),
+    match headless(Options {
+        scale: 2.0,
+        ..Default::default()
+    }) {
+        Ok(r) => Some(Rig {
+            mem: Mem::new(Box::new(NullMmio)),
+            gpu: Gpu::default(),
+            r,
+        }),
         Err(e) => {
             eprintln!("skipped: no device ({e})");
             None
@@ -207,8 +249,17 @@ fn gx_direct_mip_lod_matches_cpu() {
 
 #[test]
 fn gx_indirect_mip_lod_matches_cpu() {
-    let Ok(renderer) = headless(Options { scale: 1.0, ..Default::default() }) else { return };
-    let mut g = Rig { mem: Mem::new(Box::new(NullMmio)), gpu: Gpu::default(), r: renderer };
+    let Ok(renderer) = headless(Options {
+        scale: 1.0,
+        ..Default::default()
+    }) else {
+        return;
+    };
+    let mut g = Rig {
+        mem: Mem::new(Box::new(NullMmio)),
+        gpu: Gpu::default(),
+        r: renderer,
+    };
     // Map 0 is an I8 ramp in S. Map 1 is IA8 with a distinct, uniform
     // alpha in each mip. The indirect matrix turns one alpha unit into one ramp texel.
     for i in 0..512u32 {
@@ -217,7 +268,9 @@ fn gx_indirect_mip_lod_matches_cpu() {
     }
     for i in 0..80u32 {
         let pixel = if i < 64 { 15u16 } else { 48 };
-        g.mem.write_u16(0x8000_0000 + TEX1 + i * 2, pixel << 8).unwrap();
+        g.mem
+            .write_u16(0x8000_0000 + TEX1 + i * 2, pixel << 8)
+            .unwrap();
     }
     for (mip_filter, bias, expected) in [
         (2, 0i8, (15 + 48) / 2),
@@ -231,7 +284,10 @@ fn gx_indirect_mip_lod_matches_cpu() {
         s.xf(120, &[(3.0f32 / 128.0).to_bits()]);
         s.bp(0x88, 63 | (7 << 10) | (1 << 20));
         s.bp(0x30, 63).bp(0x31, 7);
-        s.bp(0x81, (1 << 7) | (mip_filter << 5) | (u32::from(bias as u8) << 9));
+        s.bp(
+            0x81,
+            (1 << 7) | (mip_filter << 5) | (u32::from(bias as u8) << 9),
+        );
         s.bp(0x85, 16 << 8);
         // A 1.5 texel/pixel footprint gives GX LOD 8/16. The indirect
         // S shift applies to the lookup coordinate, leaving the LOD intact.
@@ -257,8 +313,16 @@ fn gx_destination_alpha_replaces_blended_alpha() {
     s.quad(64.0, 0.0, 128.0, 64.0, 0.5, [255, 0, 0, 128]);
 
     let snap = g.run(&s);
-    assert_eq!(px(&snap, 16, 16), [128, 0, 0, 0x40], "destination alpha replaces the blended alpha");
-    assert_eq!(px(&snap, 80, 16), [128, 0, 0, 191], "ordinary alpha still blends");
+    assert_eq!(
+        px(&snap, 16, 16),
+        [128, 0, 0, 0x40],
+        "destination alpha replaces the blended alpha"
+    );
+    assert_eq!(
+        px(&snap, 80, 16),
+        [128, 0, 0, 191],
+        "ordinary alpha still blends"
+    );
 }
 
 #[test]
@@ -280,18 +344,47 @@ fn gx_logic_ops_match_byte_truth_tables() {
 
     g.gpu.feed(&s.0, &g.mem, &mut Vec::new());
     let out = g.gpu.take_output();
-    assert!(out.cmds.iter().any(|cmd| matches!(cmd, gx::Cmd::Draw(d) if d.count == 12 && d.raster.blend == 0x601a)), "both overlapping quads must be in the same draw");
+    assert!(
+        out.cmds.iter().any(
+            |cmd| matches!(cmd, gx::Cmd::Draw(d) if d.count == 12 && d.raster.blend == 0x601a)
+        ),
+        "both overlapping quads must be in the same draw"
+    );
     g.r.render(&out, &out.vertices, true, 0, 0, 0).unwrap();
     let efb = g.r.efb_snapshot().unwrap();
     for op in 0..16 {
         let expected = [0, 1, 2, 3].map(|c| {
             let (s, d) = (src[c], dst[c]);
-            [0, s & d, s & !d, s, !s & d, d, s ^ d, s | d,
-             !(s | d), !(s ^ d), !d, s | !d, !s, !s | d, !(s & d), 255][op]
+            [
+                0,
+                s & d,
+                s & !d,
+                s,
+                !s & d,
+                d,
+                s ^ d,
+                s | d,
+                !(s | d),
+                !(s ^ d),
+                !d,
+                s | !d,
+                !s,
+                !s | d,
+                !(s & d),
+                255,
+            ][op]
         });
-        assert_eq!(px(&efb, (op % 4) * 32 + 8, (op / 4) * 32 + 8), expected, "logic op {op}");
+        assert_eq!(
+            px(&efb, (op % 4) * 32 + 8, (op / 4) * 32 + 8),
+            expected,
+            "logic op {op}"
+        );
     }
-    assert_eq!(px(&efb, 168, 16), dst, "two overlapping XORs undo each other");
+    assert_eq!(
+        px(&efb, 168, 16),
+        dst,
+        "two overlapping XORs undo each other"
+    );
 }
 
 #[test]
@@ -362,7 +455,10 @@ fn pulled_vertices_match_cpu_draws_through_efb_and_xfb() {
     const XFB: u32 = 0x3000;
     const POSITIONS: u32 = 0x8000_1000;
     let render = |g: &mut Rig, pull| {
-        for (i, (x, y)) in [(8.0f32, 8.0f32), (32.0, 8.0), (32.0, 32.0), (8.0, 32.0)].into_iter().enumerate() {
+        for (i, (x, y)) in [(8.0f32, 8.0f32), (32.0, 8.0), (32.0, 32.0), (8.0, 32.0)]
+            .into_iter()
+            .enumerate()
+        {
             let addr = POSITIONS + i as u32 * 12;
             g.mem.write_u32(addr, x.to_bits()).unwrap();
             g.mem.write_u32(addr + 4, y.to_bits()).unwrap();
@@ -382,7 +478,9 @@ fn pulled_vertices_match_cpu_draws_through_efb_and_xfb() {
         s.quad(8.0, 8.0, 32.0, 32.0, 0.5, [0, 255, 0, 255]);
         // The second pulled draw fetches its positions by index from RAM.
         s.xf(3, &[64.0f32.to_bits()]);
-        s.cp(0x50, (2 << 9) | (1 << 13)).cp(0xA0, POSITIONS).cp(0xB0, 12);
+        s.cp(0x50, (2 << 9) | (1 << 13))
+            .cp(0xA0, POSITIONS)
+            .cp(0xB0, 12);
         s.0.extend([0x80, 0, 4]);
         for index in 0..4 {
             s.0.extend([index, 0, 0, 255, 255]);
@@ -402,7 +500,10 @@ fn pulled_vertices_match_cpu_draws_through_efb_and_xfb() {
         assert_eq!(out.pull_draws.len(), if pull { 2 } else { 0 });
         g.r.render(&out, &out.vertices, true, XFB, 128, 64).unwrap();
         let efb = g.r.efb_snapshot().unwrap();
-        let xfb = g.r.xfb_snapshot(render::XfbSelection::Exact(XFB)).unwrap().unwrap();
+        let xfb =
+            g.r.xfb_snapshot(render::XfbSelection::Exact(XFB))
+                .unwrap()
+                .unwrap();
         (efb, xfb)
     };
 
@@ -432,7 +533,10 @@ fn prepared_draw_interpolates_position() {
     let cur = field(96.0);
     let pairs = gx::interp::pair(&prev, &cur);
     let moves = gx::interp::moves(&prev, &cur, &pairs);
-    assert!(!moves.mats.is_empty(), "the fixture must pair the moving draw");
+    assert!(
+        !moves.mats.is_empty(),
+        "the fixture must pair the moving draw"
+    );
 
     g.r.render(&cur, &cur.vertices, true, 0, 0, 0).unwrap();
     let before = g.r.efb_snapshot().unwrap();
@@ -448,7 +552,10 @@ fn prepared_draw_interpolates_position() {
 
 #[test]
 fn gx_native_color_copy_applies_seven_tap_filter_and_clamps() {
-    let opts = Options { scale: 1.0, ..Default::default() };
+    let opts = Options {
+        scale: 1.0,
+        ..Default::default()
+    };
     let r = match headless(opts) {
         Ok(r) => r,
         Err(error) => {
@@ -456,7 +563,11 @@ fn gx_native_color_copy_applies_seven_tap_filter_and_clamps() {
             return;
         }
     };
-    let mut rig = Rig { mem: Mem::new(Box::new(NullMmio)), gpu: Gpu::default(), r };
+    let mut rig = Rig {
+        mem: Mem::new(Box::new(NullMmio)),
+        gpu: Gpu::default(),
+        r,
+    };
     let rows = [
         [24, 80, 160, 19],
         [68, 136, 10, 45],
@@ -479,14 +590,19 @@ fn gx_native_color_copy_applies_seven_tap_filter_and_clamps() {
     const FIRST: u32 = 0x3000;
     const XFB: u32 = 0x4000;
     let mut copies = Stream(Vec::new());
-    copies.bp(0x49, 12 | (16 << 10)).bp(0x4a, 3 | (3 << 10)).bp(0x4d, 2);
+    copies
+        .bp(0x49, 12 | (16 << 10))
+        .bp(0x4a, 3 | (3 << 10))
+        .bp(0x4d, 2);
     // The initial all-zero representation has no authored coefficients.
     copies.bp(0x4b, FIRST >> 5).bp(0x52, 6 << 4);
     // 5+7 above, 11+13+17 at center, 3+8 below. Floor after dividing by 64.
     copies.bp(0x53, 5 | (7 << 6) | (11 << 12) | (13 << 18));
     copies.bp(0x54, 17 | (3 << 6) | (8 << 12));
     for clamp in 0..4 {
-        copies.bp(0x4b, (FIRST + 64 * (clamp + 1)) >> 5).bp(0x52, (6 << 4) | clamp);
+        copies
+            .bp(0x4b, (FIRST + 64 * (clamp + 1)) >> 5)
+            .bp(0x52, (6 << 4) | clamp);
     }
     // The SDK default has all 64 parts in the center row.
     copies.bp(0x53, 0x59_5000).bp(0x54, 21);
@@ -500,18 +616,53 @@ fn gx_native_color_copy_applies_seven_tap_filter_and_clamps() {
     let writebacks = rig.r.take_writebacks();
     // Independent fixtures for initial fallback, each clamp, identity, and authored zero.
     let expected = [
-        [[68, 136, 10, 255], [204, 60, 90, 255], [17, 231, 77, 255], [151, 202, 37, 255]],
-        [[83, 112, 51, 255], [146, 103, 72, 255], [75, 193, 72, 255], [142, 177, 71, 255]],
-        [[91, 122, 23, 255], [146, 103, 72, 255], [75, 193, 72, 255], [142, 177, 71, 255]],
-        [[83, 112, 51, 255], [146, 103, 72, 255], [75, 193, 72, 255], [125, 207, 44, 255]],
-        [[91, 122, 23, 255], [146, 103, 72, 255], [75, 193, 72, 255], [125, 207, 44, 255]],
-        [[68, 136, 10, 255], [204, 60, 90, 255], [17, 231, 77, 255], [151, 202, 37, 255]],
+        [
+            [68, 136, 10, 255],
+            [204, 60, 90, 255],
+            [17, 231, 77, 255],
+            [151, 202, 37, 255],
+        ],
+        [
+            [83, 112, 51, 255],
+            [146, 103, 72, 255],
+            [75, 193, 72, 255],
+            [142, 177, 71, 255],
+        ],
+        [
+            [91, 122, 23, 255],
+            [146, 103, 72, 255],
+            [75, 193, 72, 255],
+            [142, 177, 71, 255],
+        ],
+        [
+            [83, 112, 51, 255],
+            [146, 103, 72, 255],
+            [75, 193, 72, 255],
+            [125, 207, 44, 255],
+        ],
+        [
+            [91, 122, 23, 255],
+            [146, 103, 72, 255],
+            [75, 193, 72, 255],
+            [125, 207, 44, 255],
+        ],
+        [
+            [68, 136, 10, 255],
+            [204, 60, 90, 255],
+            [17, 231, 77, 255],
+            [151, 202, 37, 255],
+        ],
         [[0, 0, 0, 255]; 4],
     ];
     assert_eq!(writebacks.len(), expected.len());
     for (i, (writeback, rows)) in writebacks.iter().zip(expected).enumerate() {
         assert_eq!(
-            (writeback.addr, writeback.width, writeback.height, writeback.tex_format),
+            (
+                writeback.addr,
+                writeback.width,
+                writeback.height,
+                writeback.tex_format
+            ),
             (FIRST + 64 * i as u32, 4, 4, gx::texture::RGBA8),
         );
         let rgba: Vec<_> = rows.into_iter().flat_map(|row| row.repeat(4)).collect();
@@ -529,10 +680,16 @@ fn gx_native_color_copy_applies_seven_tap_filter_and_clamps() {
     sample.xf(120, &[f(0.25), 0, 0, f(-6.0), 0, f(0.25), 0, f(-8.0)]);
     sample.bp(0x80, 0).bp(0x84, 0);
     sample.bp(0x88, 3 | (3 << 10) | (gx::texture::RGBA8 << 20));
-    sample.bp(0x94, (FIRST + 64 * 4) >> 5).bp(0x30, 3).bp(0x31, 3);
+    sample
+        .bp(0x94, (FIRST + 64 * 4) >> 5)
+        .bp(0x30, 3)
+        .bp(0x31, 3);
     sample.bp(0x00, (1 << 4) | 1).bp(0x28, 1 << 6);
     sample.bp(0xc0, (15 << 12) | (15 << 8) | (15 << 4) | 8 | (1 << 19));
-    sample.bp(0xc1, (7 << 13) | (7 << 10) | (7 << 7) | (4 << 4) | (1 << 19));
+    sample.bp(
+        0xc1,
+        (7 << 13) | (7 << 10) | (7 << 7) | (4 << 4) | (1 << 19),
+    );
     sample.quad(24.0, 32.0, 28.0, 36.0, 0.5, [255; 4]);
     sample.xf(120, &[f(0.25), 0, 0, f(-7.0), 0, f(0.25), 0, f(-8.0)]);
     sample.bp(0x94, (FIRST + 64 * 6) >> 5);
@@ -540,12 +697,20 @@ fn gx_native_color_copy_applies_seven_tap_filter_and_clamps() {
     sample.bp(0x49, 24 | (32 << 10)).bp(0x4a, 15 | (3 << 10));
     sample.bp(0x4b, XFB >> 5).bp(0x4d, 1).bp(0x52, 1 << 14);
     let sampled = rig.run(&sample);
-    let xfb = rig.r.xfb_snapshot(render::XfbSelection::Exact(XFB)).unwrap().unwrap();
+    let xfb = rig
+        .r
+        .xfb_snapshot(render::XfbSelection::Exact(XFB))
+        .unwrap()
+        .unwrap();
     assert_eq!((xfb.width, xfb.height), (16, 4));
     for (i, rgba) in expected[4].into_iter().enumerate() {
         assert_eq!(px(&sampled, 25, 32 + i), rgba, "sampled texture row {i}");
         assert_eq!(sampled.depth[(32 + i) * 640 + 25], 0x80_0000);
-        assert_eq!(xfb.rgba[i * 64 + 4..i * 64 + 8], rgba, "copied sample row {i}");
+        assert_eq!(
+            xfb.rgba[i * 64 + 4..i * 64 + 8],
+            rgba,
+            "copied sample row {i}"
+        );
         assert_eq!(px(&sampled, 29, 32 + i), [0, 0, 0, 255]);
         assert_eq!(sampled.depth[(32 + i) * 640 + 29], 0x80_0000);
         assert_eq!(xfb.rgba[i * 64 + 20..i * 64 + 24], [0, 0, 0, 255]);
@@ -1611,7 +1776,10 @@ fn assert_gx_filtered_opaque_copy(format: u32, gamma: u32) {
 
 #[test]
 fn gx_filtered_i8_copy_converts_rgb_after_filtering() {
-    let opts = Options { scale: 1.0, ..Default::default() };
+    let opts = Options {
+        scale: 1.0,
+        ..Default::default()
+    };
     let r = match headless(opts) {
         Ok(r) => r,
         Err(error) => {
@@ -1619,12 +1787,21 @@ fn gx_filtered_i8_copy_converts_rgb_after_filtering() {
             return;
         }
     };
-    let mut rig = Rig { mem: Mem::new(Box::new(NullMmio)), gpu: Gpu::default(), r };
+    let mut rig = Rig {
+        mem: Mem::new(Box::new(NullMmio)),
+        gpu: Gpu::default(),
+        r,
+    };
     const INTENSITY: u32 = 0x3000;
     const RED: u32 = 0x3020;
     const XFB: u32 = 0x4000;
     let columns = [
-        [[63, 0, 0, 255], [67, 0, 0, 255], [220, 15, 84, 255], [80, 220, 160, 255]],
+        [
+            [63, 0, 0, 255],
+            [67, 0, 0, 255],
+            [220, 15, 84, 255],
+            [80, 220, 160, 255],
+        ],
         [[255; 4], [255; 4], [0, 0, 0, 255], [0, 0, 0, 255]],
     ];
     let mut source = setup();
@@ -1639,11 +1816,14 @@ fn gx_filtered_i8_copy_converts_rgb_after_filtering() {
     let before = rig.run(&source);
 
     let mut copy = Stream(Vec::new());
-    copy.bp(0x49, 8 | (16 << 10)).bp(0x4a, 7 | (3 << 10)).bp(0x4d, 1);
+    copy.bp(0x49, 8 | (16 << 10))
+        .bp(0x4a, 7 | (3 << 10))
+        .bp(0x4d, 1);
     copy.bp(0x53, 6 | (10 << 6) | (7 << 12) | (11 << 18));
     copy.bp(0x54, 14 | (3 << 6) | (13 << 12)); // 16 above, 32 center, 16 below.
-    // SDK GX_TF_I8 selects the Y conversion and clamps at both ends.
-    copy.bp(0x4b, INTENSITY >> 5).bp(0x52, 0x18000 | (1 << 4) | 3);
+                                               // SDK GX_TF_I8 selects the Y conversion and clamps at both ends.
+    copy.bp(0x4b, INTENSITY >> 5)
+        .bp(0x52, 0x18000 | (1 << 4) | 3);
     // SDK center-only filter and GX_CTF_R8 select the original red channel.
     copy.bp(0x53, 0x59_5000).bp(0x54, 21);
     copy.bp(0x4b, RED >> 5).bp(0x52, 0x10000 | (1 << 3) | 3);
@@ -1657,10 +1837,22 @@ fn gx_filtered_i8_copy_converts_rgb_after_filtering() {
     let y_rows = [[33, 235], [46, 180], [93, 70], [144, 16]];
     let red_rows = [[63, 255], [67, 255], [220, 0], [80, 0]];
     assert_eq!(writebacks.len(), 2);
-    for (copy, (addr, rows)) in writebacks.iter().zip([(INTENSITY, y_rows), (RED, red_rows)]) {
-        assert_eq!((copy.addr, copy.width, copy.height, copy.tex_format), (addr, 8, 4, gx::texture::I8));
-        let expected: Vec<_> = rows.into_iter().flat_map(|[left, right]| [[left; 4], [right; 4]].into_iter().flatten()).collect();
-        assert_eq!(gx::texture::encode(copy.tex_format, 8, 4, &copy.rgba), expected);
+    for (copy, (addr, rows)) in writebacks
+        .iter()
+        .zip([(INTENSITY, y_rows), (RED, red_rows)])
+    {
+        assert_eq!(
+            (copy.addr, copy.width, copy.height, copy.tex_format),
+            (addr, 8, 4, gx::texture::I8)
+        );
+        let expected: Vec<_> = rows
+            .into_iter()
+            .flat_map(|[left, right]| [[left; 4], [right; 4]].into_iter().flatten())
+            .collect();
+        assert_eq!(
+            gx::texture::encode(copy.tex_format, 8, 4, &copy.rgba),
+            expected
+        );
     }
 
     // The later draw samples the cached I8 surface while RAM is still empty.
@@ -1678,7 +1870,11 @@ fn gx_filtered_i8_copy_converts_rgb_after_filtering() {
     sample.bp(0x49, 24 | (32 << 10)).bp(0x4a, 15 | (3 << 10));
     sample.bp(0x4b, XFB >> 5).bp(0x4d, 1).bp(0x52, 1 << 14);
     let sampled = rig.run(&sample);
-    let xfb = rig.r.xfb_snapshot(render::XfbSelection::Exact(XFB)).unwrap().unwrap();
+    let xfb = rig
+        .r
+        .xfb_snapshot(render::XfbSelection::Exact(XFB))
+        .unwrap()
+        .unwrap();
     assert_eq!((xfb.width, xfb.height), (16, 4));
     for (row, values) in y_rows.into_iter().enumerate() {
         for (column, v) in values.into_iter().enumerate() {
@@ -1826,7 +2022,9 @@ fn gx_intensity_copy_rounds_luma_before_packing() {
                 .flat_map(|pair| pair.map(|v| 0xf0 | (v >> 4)).repeat(4))
                 .collect(),
             gx::texture::IA8 => y
-                .chunks_exact(4)
+                .as_chunks::<4>()
+                .0
+                .iter()
                 .flat_map(|tile| {
                     let bytes: Vec<_> = tile
                         .iter()
@@ -1875,7 +2073,10 @@ fn gx_intensity_copy_rounds_luma_before_packing() {
 
 #[test]
 fn gx_filtered_raw_channel_copies_preserve_packed_components() {
-    let opts = Options { scale: 1.0, ..Default::default() };
+    let opts = Options {
+        scale: 1.0,
+        ..Default::default()
+    };
     let r = match headless(opts) {
         Ok(r) => r,
         Err(error) => {
@@ -1883,12 +2084,26 @@ fn gx_filtered_raw_channel_copies_preserve_packed_components() {
             return;
         }
     };
-    let mut rig = Rig { mem: Mem::new(Box::new(NullMmio)), gpu: Gpu::default(), r };
+    let mut rig = Rig {
+        mem: Mem::new(Box::new(NullMmio)),
+        gpu: Gpu::default(),
+        r,
+    };
     const FIRST_COPY: u32 = 0x3000;
     const XFB: u32 = 0x4000;
     let columns = [
-        [[12, 60, 210, 255], [78, 24, 17, 255], [129, 241, 75, 255], [202, 108, 148, 255]],
-        [[190, 240, 26, 255], [17, 100, 180, 255], [80, 64, 26, 255], [124, 200, 251, 255]],
+        [
+            [12, 60, 210, 255],
+            [78, 24, 17, 255],
+            [129, 241, 75, 255],
+            [202, 108, 148, 255],
+        ],
+        [
+            [190, 240, 26, 255],
+            [17, 100, 180, 255],
+            [80, 64, 26, 255],
+            [124, 200, 251, 255],
+        ],
     ];
     let mut source = setup();
     source.bp(0x43, 0).bp(0x40, 0x1f);
@@ -1903,9 +2118,9 @@ fn gx_filtered_raw_channel_copies_preserve_packed_components() {
 
     // BP format bits, native texture format, and channels available to TEV.
     let formats = [
-        (0x08, gx::texture::I8, 0, None), // R8
-        (0x18, gx::texture::I8, 1, None), // G8
-        (0x28, gx::texture::I8, 2, None), // B8
+        (0x08, gx::texture::I8, 0, None),     // R8
+        (0x18, gx::texture::I8, 1, None),     // G8
+        (0x28, gx::texture::I8, 2, None),     // B8
         (0x38, gx::texture::IA8, 0, Some(1)), // RG8
         (0x48, gx::texture::IA8, 1, Some(2)), // GB8
     ];
@@ -1926,11 +2141,24 @@ fn gx_filtered_raw_channel_copies_preserve_packed_components() {
     // Full RGB8 after filtering. The first left red, for instance, is (3 * 12 + 78) / 4 = 28.
     let filtered = [
         [[28, 51, 161], [74, 87, 79], [134, 153, 78], [183, 141, 129]],
-        [[146, 205, 64], [76, 126, 103], [75, 107, 120], [113, 166, 194]],
+        [
+            [146, 205, 64],
+            [76, 126, 103],
+            [75, 107, 120],
+            [113, 166, 194],
+        ],
     ];
     assert_eq!(writebacks.len(), formats.len());
     for (i, (writeback, (_, format, color, alpha))) in writebacks.iter().zip(formats).enumerate() {
-        assert_eq!((writeback.addr, writeback.width, writeback.height, writeback.tex_format), (addr(i), 8, 4, format));
+        assert_eq!(
+            (
+                writeback.addr,
+                writeback.width,
+                writeback.height,
+                writeback.tex_format
+            ),
+            (addr(i), 8, 4, format)
+        );
         let mut packed = Vec::new();
         if let Some(alpha) = alpha {
             // Two 4x4 tiles. The bytes of a texel are G,R for RG8 and B,G for GB8.
@@ -1947,11 +2175,24 @@ fn gx_filtered_raw_channel_copies_preserve_packed_components() {
                 packed.extend([right[color]; 4]);
             }
         }
-        assert_eq!(gx::texture::encode(format, 8, 4, &writeback.rgba), packed, "copy format {}", i + 8);
+        assert_eq!(
+            gx::texture::encode(format, 8, 4, &writeback.rgba),
+            packed,
+            "copy format {}",
+            i + 8
+        );
     }
 
     // Sample each cached copy, displaying the second byte plane via TEV's texture-alpha input.
-    let panels = [(0, false), (1, false), (2, false), (3, false), (3, true), (4, false), (4, true)];
+    let panels = [
+        (0, false),
+        (1, false),
+        (2, false),
+        (3, false),
+        (3, true),
+        (4, false),
+        (4, true),
+    ];
     let mut sample = setup();
     sample.bp(0x43, 0).bp(0x40, 0x1f);
     texgen(&mut sample);
@@ -1964,13 +2205,20 @@ fn gx_filtered_raw_channel_copies_preserve_packed_components() {
         sample.bp(0x88, 7 | (3 << 10) | (formats[i].1 << 20));
         sample.bp(0x94, addr(i) >> 5);
         let tev_input = if use_alpha { 9 } else { 8 };
-        sample.bp(0xc0, (15 << 12) | (15 << 8) | (15 << 4) | tev_input | (1 << 19));
+        sample.bp(
+            0xc0,
+            (15 << 12) | (15 << 8) | (15 << 4) | tev_input | (1 << 19),
+        );
         sample.quad(x, 48.0, x + 8.0, 52.0, 0.5, [255; 4]);
     }
     sample.bp(0x49, 32 | (48 << 10)).bp(0x4a, 63 | (3 << 10));
     sample.bp(0x4b, XFB >> 5).bp(0x4d, 4).bp(0x52, 1 << 14);
     let sampled = rig.run(&sample);
-    let xfb = rig.r.xfb_snapshot(render::XfbSelection::Exact(XFB)).unwrap().unwrap();
+    let xfb = rig
+        .r
+        .xfb_snapshot(render::XfbSelection::Exact(XFB))
+        .unwrap()
+        .unwrap();
     assert_eq!((xfb.width, xfb.height), (64, 4));
     for (panel, (i, use_alpha)) in panels.into_iter().enumerate() {
         let (_, _, color, alpha) = formats[i];
@@ -1980,10 +2228,18 @@ fn gx_filtered_raw_channel_copies_preserve_packed_components() {
             for (row, rgb) in rows.into_iter().enumerate() {
                 let v = rgb[component];
                 let rgba = [v, v, v, 255];
-                assert_eq!(px(&sampled, x, 48 + row), rgba, "cached component panel {panel}");
+                assert_eq!(
+                    px(&sampled, x, 48 + row),
+                    rgba,
+                    "cached component panel {panel}"
+                );
                 assert_eq!(sampled.depth[(48 + row) * 640 + x], 0x80_0000);
                 let offset = row * 64 * 4 + (x - 32) * 4;
-                assert_eq!(xfb.rgba[offset..offset + 4], rgba, "XFB component panel {panel}");
+                assert_eq!(
+                    xfb.rgba[offset..offset + 4],
+                    rgba,
+                    "XFB component panel {panel}"
+                );
             }
         }
     }
@@ -2000,9 +2256,30 @@ fn gx_depth_before_alpha_retains_rejected_raster_depth() {
         ("depth after alpha", 0x01, 0x13, 0x18, red, false),
         ("depth before alpha", 0x41, 0x13, 0x18, red, true),
         ("depth updates disabled", 0x41, 0x03, 0x18, red, false),
-        ("logic XOR after alpha", 0x01, 0x13, 0x601a, [255, 0, 255, 0], false),
-        ("logic XOR before alpha", 0x41, 0x13, 0x601a, [255, 0, 255, 0], true),
-        ("source alpha blend before alpha", 0x41, 0x13, 0x4b9, red, true),
+        (
+            "logic XOR after alpha",
+            0x01,
+            0x13,
+            0x601a,
+            [255, 0, 255, 0],
+            false,
+        ),
+        (
+            "logic XOR before alpha",
+            0x41,
+            0x13,
+            0x601a,
+            [255, 0, 255, 0],
+            true,
+        ),
+        (
+            "source alpha blend before alpha",
+            0x41,
+            0x13,
+            0x4b9,
+            red,
+            true,
+        ),
     ];
     let mut stream = setup();
     stream
@@ -2026,7 +2303,11 @@ fn gx_depth_before_alpha_retains_rejected_raster_depth() {
         assert_eq!(px(&result, x, 20), blue, "{label}: rejected color");
         assert_eq!(
             depth(&result, x, 20),
-            if writes_rejected { 0x40_0000 } else { 0xc0_0000 },
+            if writes_rejected {
+                0x40_0000
+            } else {
+                0xc0_0000
+            },
             "{label}: rejected depth",
         );
         assert_eq!(px(&result, x, 28), accepted, "{label}: accepted color");
@@ -2050,7 +2331,11 @@ fn gx_depth_before_alpha_retains_rejected_raster_depth() {
     let result = rig.run(&probe);
     for (index, &(label, _, _, _, _, writes_rejected)) in lanes.iter().enumerate() {
         let x = 28 + index * 32;
-        let (color, z) = if writes_rejected { (blue, 0x40_0000) } else { (green, 0x80_0000) };
+        let (color, z) = if writes_rejected {
+            (blue, 0x40_0000)
+        } else {
+            (green, 0x80_0000)
+        };
         assert_eq!(px(&result, x, 20), color, "{label}: subsequent color");
         assert_eq!(depth(&result, x, 20), z, "{label}: subsequent depth");
     }
@@ -2157,7 +2442,10 @@ fn gx_field_mask_gates_native_efb_rows_and_raster_depth_after_restore() {
     stream.0.clear();
     stream.bp(0xf3, 0).quad(16.0, 31.0, 48.0, 39.0, 0.125, red);
     let early = draw(&mut rig, &mut resumed, &stream);
-    assert!(early.color == restored.color, "alpha rejection must preserve color");
+    assert!(
+        early.color == restored.color,
+        "alpha rejection must preserve color"
+    );
     for y in 31..39 {
         let z = if y % 2 == 0 { 0x20_0000 } else { 0x60_0000 };
         assert_eq!(depth(&early, 32, y), z, "early field depth at y={y}");
@@ -2292,7 +2580,10 @@ fn gx_field_mask_blends_once_per_reduced_scale_pixel() {
     // At quarter scale the established round-to-nearest edge mapping gives
     // representative output rows to native rows 1, 5, 9, and 13.
     let odd = snapshot(&mut renderer, &mut gpu, 1);
-    assert!(odd.color == reference.color, "collapsed odd rows must not blend twice");
+    assert!(
+        odd.color == reference.color,
+        "collapsed odd rows must not blend twice"
+    );
     let even = snapshot(&mut renderer, &mut gpu, 2);
     for y in 0..16 {
         assert_eq!(px(&even, 8, y), [0, 0, 0, 255], "collapsed even row {y}");
@@ -2683,7 +2974,6 @@ fn native_panes_match_fifo_clip_order_and_visibility() {
             clip: None,
             visible: false,
             content: Some(content(solid, [12.0, 8.0], [0.0, 1.0, 0.0, 1.0], 0.125)),
-            ..root
         },
     ];
     let mut output = Output {
@@ -6474,7 +6764,9 @@ fn assert_mdl0_mixed_packets(arrays: ModelArrays) {
                 };
                 order |= route << (12 * half);
                 if stage < tev_stages {
-                    model_fifo.bp(0xc0 + 2 * stage, color).bp(0xc1 + 2 * stage, alpha);
+                    model_fifo
+                        .bp(0xc0 + 2 * stage, color)
+                        .bp(0xc1 + 2 * stage, alpha);
                 }
             }
             model_fifo.bp(0xf6 + pair, konst);
@@ -7148,9 +7440,7 @@ fn assert_mdl0_mixed_packets(arrays: ModelArrays) {
                 | ModelArrays::SecondUvMaps
                 | ModelArrays::AuthoredTev
                 | ModelArrays::AuthoredTevCompare
-                | ModelArrays::AuthoredTevStages(_) => {
-                    Some((0x80, vat_b ^ (1 << 4), vat_b))
-                }
+                | ModelArrays::AuthoredTevStages(_) => Some((0x80, vat_b ^ (1 << 4), vat_b)),
             };
             if let Some((reg, stale, original)) = stale_vat {
                 let mut format = Stream(Vec::new());
@@ -14387,7 +14677,7 @@ fn chr0_fixture(kind: ChrFixture) -> Vec<u8> {
             .enumerate()
             {
                 let at = curve_at + 16 + index * 6;
-                bytes[at..at + 6].copy_from_slice(&key.map(u16::to_be_bytes).as_flattened());
+                bytes[at..at + 6].copy_from_slice(key.map(u16::to_be_bytes).as_flattened());
             }
         } else {
             set_archive_words(
@@ -14998,6 +15288,10 @@ fn model_archive(pixels: &[u8], format: u32, colors: &[u8], with_draws: bool) ->
     model_archive_with_arrays(pixels, format, colors, with_draws, None, None, None, false)
 }
 
+#[allow(
+    clippy::too_many_arguments,
+    reason = "Fixture inputs independently control the encoded arrays and pose."
+)]
 fn model_archive_with_arrays(
     pixels: &[u8],
     format: u32,
@@ -19662,10 +19956,16 @@ fn gx_features_on_the_gpu() {
     // Fog: linear, orthographic, A = 1, C = 0, so the fog factor is the
     // depth (0.5): red half way to green.
     let mut s = setup();
-    s.bp(0xEE, 127 << 11).bp(0xF1, (1 << 20) | (2 << 21)).bp(0xF2, 0x00FF00);
+    s.bp(0xEE, 127 << 11)
+        .bp(0xF1, (1 << 20) | (2 << 21))
+        .bp(0xF2, 0x00FF00);
     s.quad(0.0, 0.0, 64.0, 64.0, 0.5, [255, 0, 0, 255]);
     let snap = g.run(&s);
-    assert!(near(px(&snap, 10, 10), [127, 128, 0, 255]), "fog: {:?}", px(&snap, 10, 10));
+    assert!(
+        near(px(&snap, 10, 10), [127, 128, 0, 255]),
+        "fog: {:?}",
+        px(&snap, 10, 10)
+    );
 
     // Logic op XOR: white, then red XORed over it.
     let mut s = setup();
@@ -19678,7 +19978,8 @@ fn gx_features_on_the_gpu() {
     // Destination alpha: the EFB gets 0x40 while blending (source alpha,
     // inverse source alpha) still uses the TEV's 255.
     let mut s = setup();
-    s.bp(0x42, 0x100 | 0x40).bp(0x41, 0x18 | 1 | (4 << 8) | (5 << 5));
+    s.bp(0x42, 0x100 | 0x40)
+        .bp(0x41, 0x18 | 1 | (4 << 8) | (5 << 5));
     s.quad(0.0, 0.0, 64.0, 64.0, 0.5, [255, 0, 0, 255]);
     let snap = g.run(&s);
     assert_eq!(px(&snap, 10, 10), [255, 0, 0, 0x40], "destination alpha");
@@ -19686,7 +19987,10 @@ fn gx_features_on_the_gpu() {
     // Masked clear: white, then a copy's clear that updates alpha only.
     let mut s = setup();
     s.quad(0.0, 0.0, 64.0, 64.0, 0.5, [255, 255, 255, 255]);
-    s.bp(0x49, 0).bp(0x4A, 63 | (63 << 10)).bp(0x4F, 0x0000).bp(0x50, 0x00FF);
+    s.bp(0x49, 0)
+        .bp(0x4A, 63 | (63 << 10))
+        .bp(0x4F, 0x0000)
+        .bp(0x50, 0x00FF);
     s.bp(0x41, 0x10);
     s.bp(0x52, (1 << 11) | (1 << 14));
     let snap = g.run(&s);
@@ -19729,7 +20033,9 @@ fn gx_features_on_the_gpu() {
         for x in 0..8u32 {
             // I8 tiles are 8x4: (x, y) sits in block y / 4.
             let at = (y / 4) * 32 + (y % 4) * 8 + x;
-            g.mem.write_u8(0x8000_0000 + TEX0 + at, if x < 4 { 0 } else { 255 }).unwrap();
+            g.mem
+                .write_u8(0x8000_0000 + TEX0 + at, if x < 4 { 0 } else { 255 })
+                .unwrap();
         }
     }
     for i in 0..64 {
@@ -19753,9 +20059,17 @@ fn gx_features_on_the_gpu() {
         s
     };
     let snap = g.run(&indirect(false));
-    assert_eq!(px(&snap, 12, 12), [0, 0, 0, 255], "texel 1 without indirect");
+    assert_eq!(
+        px(&snap, 12, 12),
+        [0, 0, 0, 255],
+        "texel 1 without indirect"
+    );
     let snap = g.run(&indirect(true));
-    assert_eq!(px(&snap, 12, 12), [255, 255, 255, 255], "texel 1 + 4 with indirect");
+    assert_eq!(
+        px(&snap, 12, 12),
+        [255, 255, 255, 255],
+        "texel 1 + 4 with indirect"
+    );
 
     // EFB copy to RGB565 in RAM: the writeback carries red, quantised.
     let mut s = setup();
@@ -19766,7 +20080,10 @@ fn gx_features_on_the_gpu() {
     g.r.finish().unwrap();
     let wb = g.r.take_writebacks();
     assert_eq!(wb.len(), 1);
-    assert_eq!((wb[0].addr, wb[0].tex_format, wb[0].width), (0x3000, gx::texture::RGB565, 8));
+    assert_eq!(
+        (wb[0].addr, wb[0].tex_format, wb[0].width),
+        (0x3000, gx::texture::RGB565, 8)
+    );
     let bytes = gx::texture::encode(wb[0].tex_format, 8, 8, &wb[0].rgba);
     assert_eq!(&bytes[..2], &[0xF8, 0x00], "RGB565 red");
 }
