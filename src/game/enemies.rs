@@ -26124,22 +26124,23 @@ pub unsafe fn dispatch_contact_mode2_80098b60(this: usize, other: usize, event: 
 /// # Confidence
 /// high - the two-way mode split and both tail calls are literal.
 pub unsafe fn dispatch_contact_mode0_80098cb0(this: usize, other: usize, event: usize) {
+    // The four helpers are called by address, as the listing's `bl`s do.
     let vtable = platform::read_u32(this + DEnBoss::OFFSET_VPTR) as usize;
     let veto = DEnBossCVtable::at(vtable).unk_334() as usize;
     if call1(veto, this as u32) != 0 {
-        platform::in_frame(0x8009_5C80u32, || crate::game::stage::d_en_normal_vs_yoshi_hit_check(this, other as u32, event));
+        platform::call3(0x8009_5C80, this as u32, other as u32, event as u32);
         return;
     }
-    let mode = platform::in_frame(0x8009_64A0u32, || crate::game::stage::d_en_enfumi_check(this, other as u32, event, 0));
+    let mode = platform::call4(0x8009_64A0, this as u32, other as u32, event as u32, 0);
     if mode == 1 {
         let vtable = platform::read_u32(this + DEnBoss::OFFSET_VPTR) as usize;
         let gate = DEnBossCVtable::at(vtable).unk_338() as usize;
         if call1(gate, this as u32) == 0 {
             let actor = platform::read_u32(event + 4) as usize;
-            platform::in_frame(0x8009_8D90u32, || crate::game::stage::d_en_boss_fumi_proc(this, actor));
+            platform::call2(0x8009_8D90, this as u32, actor as u32);
         }
     } else if mode == 0 {
-        platform::in_frame(0x8009_5C20u32, || crate::game::stage::d_en_normal_vs_pl_hit_check(this, other as u32, event));
+        platform::call3(0x8009_5C20, this as u32, other as u32, event as u32);
     }
 }
 

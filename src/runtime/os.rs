@@ -28557,10 +28557,12 @@ pub unsafe fn nw4r_g3d_calc_view_lc(_param_1: u32, _param_2: u32, table: usize, 
                 let entry = call2(0x8023_b300, scene as u32, read_u32(id_address)) as usize;
                 if entry != 0 {
                     let relocation = NW4RResShpEntry::at(entry).unk_60();
-                    if relocation != 0 {
-                        let mut inverse = crate::platform::GuestLocal::new( [0u32; 0x10]);
+                    // observed: the test is on the relocated address (`add r0,r3,r0`), in 32 bits.
+                    if relocation != 0 && (entry as u32).wrapping_add(relocation as u32) != 0 {
+                        // observed: the inverse is the original's `r1+0x20`; `bl 0x80242A40` by address.
+                        let mut inverse = crate::platform::GuestLocal::at_frame_unwritten(0x20, [0u32; 12]);
                         let source = table + entry_index as usize * 0x30;
-                        if nw4r_g3d_detail_calc_inv_world_mtx(inverse.as_mut_ptr() as usize, source) == 1 {
+                        if call2(0x8024_2A40, inverse.as_mut_ptr() as u32, source as u32) == 1 {
                             call3(0x801c_0540, ring_cursor, inverse.as_mut_ptr() as u32, (matrices + entry_index as usize * 0x30) as u32,
                                 );
                         } else {

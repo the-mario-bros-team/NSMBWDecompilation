@@ -129,7 +129,8 @@ pub unsafe fn da_manta_mgr_create(actor: usize) -> bool {
 /// medium - the call order and the constant return are literal; `0x80064F50`
 /// is a main.dol actor notification whose exact role is `// unknown:`.
 pub unsafe fn da_manta_mgr_execute(actor: usize) -> u32 {
-    platform::in_frame(rel(0x806F_1EA0u32), || manta_mgr_tick_timer_and_respawn_if_expired_806f1ea0(actor));
+    // `bl 0x806F1EA0`, called by address as the listing does.
+    platform::call1(rel(0x806F_1EA0usize), actor as u32);
     abi_call2!(0x8006_4F50, actor, 0);
     1
 }
@@ -194,12 +195,13 @@ pub unsafe fn manta_mgr_delete_if_flag_positive_806f1d30(this: usize, count: u32
 /// high - the rlwinm mask, the compare and the two calls are literal.
 pub unsafe fn manta_mgr_tick_timer_and_respawn_if_expired_806f1ea0(actor: usize) {
     let mgr = DaMantaMgr::at(actor);
-    let timer = mgr.unk_394() - 1;
+    let timer = mgr.unk_394().wrapping_sub(1);
     mgr.set_unk_394(timer);
     if timer < 1 {
         mgr.set_unk_394(((platform::read_u32(actor + 4) >> 8) & 0xFFF0) as i32);
-        crate::platform::in_frame(rel(0x806F_1F40u32), || manta_mgr_release_children_matching_state_806f1f40(actor));
-        crate::platform::in_frame(rel(0x806F_1FD0u32), || manta_mgr_spawn_collected_records_806f1fd0(actor));
+        // `bl 0x806F1F40` / `bl 0x806F1FD0`, called by address as the listing does.
+        platform::call1(rel(0x806F_1F40usize), actor as u32);
+        platform::call1(rel(0x806F_1FD0usize), actor as u32);
     }
 }
 

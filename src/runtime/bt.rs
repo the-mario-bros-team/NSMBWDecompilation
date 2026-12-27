@@ -43158,7 +43158,8 @@ pub unsafe fn l2c_process_held_packets(status: u32) {
         if expired {
             platform::call2(QUEUE_UNLINK, L2CAP_HOLD_QUEUE as u32, packet as u32);
             BteBtHdr::at(packet).set_unk_6(0xFFFF);
-            platform::in_frame(0x8021_59BC, || l2c_rcv_acl_data(packet));
+            // `bl 0x802159BC`, called by address as the listing does.
+            platform::call1(0x8021_59BC, packet as u32);
         }
 
         packet = next;

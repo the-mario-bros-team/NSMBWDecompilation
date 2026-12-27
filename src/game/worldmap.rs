@@ -24421,15 +24421,17 @@ pub(crate) const B240_R2_5594_130: usize = SDA2_BASE - 0x5594;
 /// high - the flag ids, the guard order and the final dispatch are literal.
 pub unsafe fn da_yoshi_set_time_over_demo(this: usize) -> u32 {
     let yoshi = DaYoshi::at(this);
+    // `bl 0x80056CF0` per flag and `bl 0x8014E9B0`, called by address as the
+    // listing does.
     for flag in [83u32, 111, 4, 6, 179] {
-        if crate::game::player::da_pl_base_is_status(this, flag) != 0 {
+        if platform::call2(0x8005_6CF0, this as u32, flag) != 0 {
             return 0;
         }
     }
     if yoshi.unk_1524() == 0 {
         return 0;
     }
-    let target = crate::game::interaction::wm_secondary_target(this) as usize;
+    let target = platform::call1(0x8014_E9B0, this as u32) as usize;
     if target == 0 {
         return 0;
     }

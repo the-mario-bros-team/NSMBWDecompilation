@@ -64,13 +64,15 @@ pub unsafe fn da_en_lw_c_class_init() -> usize {
             4
         );
 
-        let mut cursor = actor + 0x4A8;
+        // observed: `cmpl`/`subf`/`rlwinm` on 32-bit addresses.
+        let mut cursor = (actor as u32).wrapping_add(0x4A8);
+        let end = lift.unk_4b4_addr();
         platform::write_u32(lift.unk_4a4_addr() as usize, 0);
-        if cursor < lift.unk_4b4_addr() as usize {
-            let mut count = ((actor + 0x4B7) - cursor) >> 2;
+        if cursor < end {
+            let mut count = end.wrapping_add(3).wrapping_sub(cursor) >> 2;
             while count != 0 {
-                platform::write_u32(cursor, 0);
-                cursor += 4;
+                platform::write_u32(cursor as usize, 0);
+                cursor = cursor.wrapping_add(4);
                 count -= 1;
             }
         }

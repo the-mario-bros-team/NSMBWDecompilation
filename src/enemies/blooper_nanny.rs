@@ -335,16 +335,22 @@ pub unsafe fn baramaki_grow_record_lags_80a06080(table: usize) {
         records.set_record_age(age);
     }
 
-    let mut cursor = records.unk_a01_addr() as usize;
+    // observed: a bottom-tested loop (`cmpl r6,r0` / `blt`) on 32-bit
+    // addresses, so it runs once even when `+0xA05` wraps below `+0xA01`.
+    let mut cursor = records.unk_a01_addr();
+    let end = (table as u32).wrapping_add(BaramakiRecordTable::OFFSET_RECORD_HEAD as u32);
     let mut limit: u32 = 0x24;
-    while cursor < table + BaramakiRecordTable::OFFSET_RECORD_HEAD {
-        let value = platform::read_u8(cursor);
+    loop {
+        let value = platform::read_u8(cursor as usize);
         if (value as u32) < (age as u32) {
             let next = (value as u32 + 1).min(limit);
-            platform::write_u8(cursor, next as u8);
+            platform::write_u8(cursor as usize, next as u8);
         }
-        cursor += 1;
-        limit += 0x18;
+        cursor = cursor.wrapping_add(1);
+        limit = limit.wrapping_add(0x18);
+        if cursor >= end {
+            break;
+        }
     }
 }
 

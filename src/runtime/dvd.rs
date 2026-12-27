@@ -22146,7 +22146,8 @@ pub unsafe fn nand_private_get_type_async(path: u32, file: u32, callback: u32, c
     }
     NANDRequestBlock801d86e0::at(context as usize).set_unk_4(callback);
     let result = platform::call5(ISFS_OPEN_CORE, path, file, context, 1, 1);
-    map_isfs_error(result)
+    // `bl 0x801DA570`, called by address as the listing does.
+    platform::call1(0x801D_A570, result)
 }
 
 /// Completes an open/close request and calls the request's callback.

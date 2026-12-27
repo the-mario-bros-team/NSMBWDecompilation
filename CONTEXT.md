@@ -392,6 +392,17 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+- **2026-12-27, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 24:** v29 backlog. Passing in a local debug
+  `diff-test --only` (14):
+  - REL (all 6): `0x806E3970` (clear loop compares/counts on 32-bit addresses), `0x806F1E10`/`0x806F1EA0`
+    (callees by address; `unk_394 - 1` wraps), `0x80A06080` (bottom-tested loop on 32-bit addresses; was a runaway),
+    `0x80A107B0` (callee by address), `0x80B1A860` (all locals at the original's frame; tail callee by address).
+  - DOL (8): `0x80098CB0`, `0x80152A00`, `0x801DAEC0`, `0x802167AC`, `0x802CA880` (callees by address; `0x802CA880`
+    also loads before stores), `0x80126310` (NaN: only `limit < speed` resets; `fmuls`), `0x80160300` (`snprintf`
+    by address into `r1+8`), `0x80250230` (`0x80242A40` by address into `r1+0x20`; relocated-address test).
+  - Still failing: `0x8004BC80` (callees by address and NaN arms fixed; a local at call 2 and a 7-vs-4 call count
+    remain), `0x801E8DD0` (memory before `0x801E74C0` differs).
+
 - **2026-12-27, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 23:** burn-down of the exposed v28 regressions.
   Passing in a local debug `diff-test --only` after this round (11): `0x800775A0`, `0x80095C20`, `0x8008A060`,
   `0x801938C0` (bodies now call their `bl` targets by address; `0x801938C0` also reloads the window and does the two

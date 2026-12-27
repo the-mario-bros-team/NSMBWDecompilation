@@ -1231,12 +1231,15 @@ pub unsafe fn walk_pakkun_set_cc_fields_from_height_80b1a830(this: usize) {
 /// angles is yaw, roll or pitch is inferred from the slot each helper uses.
 pub unsafe fn walk_pakkun_rebuild_model_matrix_80b1a860(this: usize) {
     let walk_pakkun = DaEnWalkPakkun::at(this);
-    let mut position = crate::platform::GuestLocal::new( [
+    // observed: the locals are the original's stack slots: position `r1+0x1C`,
+    // angle `r1+0x14`, the three single angles `r1+0x10`/`+0xC`/`+8`, the two
+    // translation matrices `r1+0x58` and `r1+0x28`.
+    let mut position = crate::platform::GuestLocal::at_frame(0x1C, [
         crate::game::layouts::DBaseActor::at(this as usize).pos().x(),
         crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
         crate::game::layouts::DBaseActor::at(this as usize).pos().z(),
     ]);
-    let mut rotation = crate::platform::GuestLocal::new( [
+    let mut rotation = crate::platform::GuestLocal::at_frame(0x14, [
         (crate::game::layouts::DBaseActor::at(this as usize).angle().x() as u16),
         (crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16),
         (crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16),
@@ -1255,7 +1258,7 @@ pub unsafe fn walk_pakkun_rebuild_model_matrix_80b1a860(this: usize) {
         position[2] as f64,
         walk_pakkun.unk_7c_addr(),
     );
-    let mut angle = crate::platform::GuestLocal::new( [rotation[1]]);
+    let mut angle = crate::platform::GuestLocal::at_frame(0x10, [rotation[1]]);
     call2(
         M_MTX_YROT_M,
         walk_pakkun.unk_7c_addr(),
@@ -1263,7 +1266,7 @@ pub unsafe fn walk_pakkun_rebuild_model_matrix_80b1a860(this: usize) {
     );
 
     let zero = read_f32(crate::platform::rel(DATA_80B324B4));
-    let mut yaw = crate::platform::GuestLocal::new( [0u32; 15]);
+    let mut yaw = crate::platform::GuestLocal::at_frame_unwritten(0x58, [0u32; 12]);
     call4_f64x3(
         PSMTX_TRANS,
         zero as f64,
@@ -1277,14 +1280,14 @@ pub unsafe fn walk_pakkun_rebuild_model_matrix_80b1a860(this: usize) {
         yaw.as_mut_ptr() as u32,
         walk_pakkun.unk_7c_addr(),
     );
-    let mut angle = crate::platform::GuestLocal::new( [rotation[0]]);
+    let mut angle = crate::platform::GuestLocal::at_frame(0xC, [rotation[0]]);
     call2(
         M_MTX_XROT_M,
         walk_pakkun.unk_7c_addr(),
         angle.as_mut_ptr() as u32,
     );
 
-    let mut pitch = crate::platform::GuestLocal::new( [0u32; 15]);
+    let mut pitch = crate::platform::GuestLocal::at_frame_unwritten(0x28, [0u32; 12]);
     call4_f64x3(
         PSMTX_TRANS,
         zero as f64,
@@ -1298,7 +1301,7 @@ pub unsafe fn walk_pakkun_rebuild_model_matrix_80b1a860(this: usize) {
         pitch.as_mut_ptr() as u32,
         walk_pakkun.unk_7c_addr(),
     );
-    let mut angle = crate::platform::GuestLocal::new( [rotation[2]]);
+    let mut angle = crate::platform::GuestLocal::at_frame(8, [rotation[2]]);
     call2(
         M_MTX_ZROT_M,
         walk_pakkun.unk_7c_addr(),
@@ -1308,7 +1311,8 @@ pub unsafe fn walk_pakkun_rebuild_model_matrix_80b1a860(this: usize) {
     call2(SCN_LEAF_SET_LOCAL_MTX, walk_pakkun.unk_544_addr(), walk_pakkun.unk_7c_addr());
     call2(SCN_LEAF_SET_SCALE, walk_pakkun.unk_544_addr(), walk_pakkun.unk_dc_addr());
     call2(SCN_LEAF_CALC, walk_pakkun.unk_544_addr(), 0);
-    platform::in_frame(crate::platform::rel(0x80B1_A9A0u32), || walk_pakkun_store_model_node_height_80b1a9a0(this));
+    // `bl 0x80B1A9A0`, called by address as the listing does.
+    platform::call1(crate::platform::rel(0x80B1_A9A0usize), this as u32);
 }
 
 /// Reads the `check` node of the model and stores its height above the actor

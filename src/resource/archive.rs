@@ -44570,10 +44570,17 @@ pub unsafe fn egg_light_object_calc_dir_dist(this: usize) {
 /// # Confidence
 /// high - the three copies and the tail branch are literal.
 pub unsafe fn egg_light_object_set_at(this: usize, vector: usize) {
-    EGGLightObject::at(this).set_unk_8(platform::read_f32(vector));
-    EGGLightObject::at(this).set_unk_c(ArcUnk802ca880VectorView::at(vector).unk_4());
-    EGGLightObject::at(this).set_unk_10(ArcUnk802ca880VectorView::at(vector).unk_8());
-    egg_light_object_calc_dir_dist(this);
+    // observed: the three floats are loaded before any store.
+    let (x, y, z) = (
+        platform::read_f32(vector),
+        ArcUnk802ca880VectorView::at(vector).unk_4(),
+        ArcUnk802ca880VectorView::at(vector).unk_8(),
+    );
+    EGGLightObject::at(this).set_unk_8(x);
+    EGGLightObject::at(this).set_unk_c(y);
+    EGGLightObject::at(this).set_unk_10(z);
+    // `b 0x802CA780`, called by address as the listing does.
+    platform::call1(0x802C_A780, this as u32);
 }
 
 /// Releases one instance slot through its virtual `+0x08`.

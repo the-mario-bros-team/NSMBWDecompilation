@@ -208,7 +208,8 @@ pub unsafe fn da_en_big_hanachan_initialize_state_dush(this: usize) {
     body.speed().set_y(f32::from_bits(zero));
     body.speed().set_z(f32::from_bits(zero));
 
-    platform::in_frame(rel(0x80A1_0730u32), || wiggler_big_start_walk_clips_80a10730(this));
+    // `bl 0x80A10730`, called by address as the listing does.
+    platform::call1(rel(0x80A1_0730usize), this as u32);
 
     let angles = [
         ro_f32(F_0_2),
@@ -217,7 +218,7 @@ pub unsafe fn da_en_big_hanachan_initialize_state_dush(this: usize) {
         ro_f32(F_8),
         ro_f32(F_12),
     ];
-    let count = ((wiggler.segment_count() as u32) as i32) + 1;
+    let count = ((wiggler.segment_count() as u32) as i32).wrapping_add(1);
     let mut segment = this + 0x544;
     let mut index = 0i32;
     while index < count {

@@ -4910,15 +4910,18 @@ pub unsafe fn a1_36_data_type(channel: u32, report: usize, out: usize) {
         (platform::read_u8(report + 1) >> 7) as u32,
     );
 
-    let mut out_slot = crate::platform::GuestLocal::new(out as u32);
+    // observed: `out` lives at the original's `r1+8` (`addi r4,r1,8`), and
+    // `bl 0x801E74C0` is called by address as the listing does.
+    let mut out_slot = crate::platform::GuestLocal::at_frame(8, out as u32);
     let slot = (out_slot.as_mut_ptr() as *mut u32) as usize;
-    platform::in_frame(0x801E_74C0, || parse_dpd_data(
+    platform::call5(
+        0x801E_74C0,
         channel,
-        slot,
+        slot as u32,
         WPADControlBlock::at(control).unk_8cb() as u32,
-        report + 3,
+        (report + 3) as u32,
         10,
-    ));
+    );
 
     platform::call3(
         MEMCPY,
