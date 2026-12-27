@@ -10595,8 +10595,6 @@ pub unsafe fn home_button_start_left_event(menu: usize, button_table: usize) {
 pub unsafe fn home_button_start_trig_event(menu: usize, button_table: usize) {
     let home_button = HomeButton::at(menu);
     let selected = platform::call2(0x8017_cf10, menu as u32, button_table as u32) as i32;
-    let resource = home_button.unk_4() as usize;
-    let data_info = HbmDataInfo::at(resource);
 
     if (home_button.unk_14() as i32) == 2 && selected != -1 {
         let mode = home_button.unk_0() as i32;
@@ -10627,6 +10625,7 @@ pub unsafe fn home_button_start_trig_event(menu: usize, button_table: usize) {
 
                 let pane = layout_pane(menu, 0x238, platform::read_u32(S_T_DIALOG) as usize);
                 let pane = if list_contains_marker(pane) { pane } else { 0 };
+                let data_info = HbmDataInfo::at(home_button.unk_4() as usize);
                 let text_offset =
                     0xBC + (selected as usize + 2) * 4 + data_info.unk_1c() as usize * 0x18;
                 let text = read_word(menu, text_offset) as usize;
@@ -10650,7 +10649,7 @@ pub unsafe fn home_button_start_trig_event(menu: usize, button_table: usize) {
                 );
             }
         } else {
-            match selected - count {
+            match selected.wrapping_sub(count) {
                 0 => {
                     if read_word(indexed_word(menu, 0x112) as usize, 0x14) == 1 {
                         clear_slot(menu, 0x112);
@@ -10711,9 +10710,9 @@ pub unsafe fn home_button_start_trig_event(menu: usize, button_table: usize) {
                 3 => {
                     if (home_button.unk_84() as i32) < 10 {
                         let current = home_button.unk_84() as i32;
-                        home_button.set_unk_84((current + 1) as u32);
                         clear_pair(menu, current + 0x15, 9);
-                        activate_pair(menu, current + 0x15, 10);
+                        activate_pair(menu, (home_button.unk_84() as i32).wrapping_add(0x15), 10);
+                        home_button.set_unk_84(home_button.unk_84().wrapping_add(1));
                         if (home_button.unk_84() as i32) == 10 {
                             menu_sound_event(menu, 0xB);
                             scroll_progress(menu, 10);
@@ -10774,21 +10773,25 @@ pub unsafe fn home_button_start_trig_event(menu: usize, button_table: usize) {
 
                     for player in 0..4usize {
                         let widget = indexed_word(menu, 0xAB + player as i32) as usize;
-                        let widget_view = HbmController::at(widget);
+
                         UirMenuRow4::at(menu + player * 4)
                             .set_unk_210(platform::read_u32(DAT_802F5D90));
                         UirMenuRow4::at(menu + player * 4)
                             .set_unk_220(platform::read_u32(DAT_802F5D90));
                         platform::call1(FN_801738F0, widget as u32);
-                        widget_view.set_unk_44(0);
+                        HbmController::at(indexed_word(menu, 0xAB + player as i32) as usize)
+                            .set_unk_44(0);
                     }
 
                     let frame_owner =
                         read_word(platform::read_u32(DAT_80377FB8) as usize, 4) as usize;
                     let frame_owner_fields = UirMenuFrameOwner::at(frame_owner);
-                    home_button.set_unk_230(
-                        (read_f32(DAT_802F5DB0) / frame_owner_fields.unk_30()) as i32 as u32,
-                    );
+                    let frames = read_f32(DAT_802F5DB0) / frame_owner_fields.unk_30();
+                    home_button.set_unk_230(if frames.is_nan() {
+                        i32::MIN as u32
+                    } else {
+                        frames as i32 as u32
+                    });
                     set_pane_visible(
                         layout_pane(menu, 0x238, platform::read_u32(S_T_MSG_00) as usize),
                         true,

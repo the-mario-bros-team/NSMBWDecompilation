@@ -342,30 +342,38 @@ pub unsafe fn os_init() {
     }
     write_u32(sda(SLOT_OS_INITIALIZED), 1);
 
-    // observed: `FUN_801b5fb0` = time base + 64-bit offset at 0x800030d8; the
-    // result is stored as one 8-byte write at r13-0x5008.
-    let boot_time = os::get_time();
-    write_u32(sda(SLOT_BOOT_TIME), (boot_time >> 32) as u32);
+    // OSGetTime returns the high and low words in r3 and r4.
+    let boot_time = crate::platform::guest_fn!(0x801b_5fb0usize, fn() -> u64)();
     write_u32(sda(SLOT_BOOT_TIME + 4), boot_time as u32);
+    write_u32(sda(SLOT_BOOT_TIME), (boot_time >> 32) as u32);
 
     // observed: `FUN_801b1140` = OSDisableInterrupts; the returned mask is
     // dropped here (the final `enable_interrupts` re-enables unconditionally).
-    os::disable_interrupts();
+    call0(0x801b_1140);
 
     // observed: 36-byte helper that copies the 0x1C-byte boot/loader record
     // from 0x800030f0 into 0x8038e520 when the slot looks like a pointer
     // (> 0x7fffffff), otherwise zeroes just the first word. inferred: snapshot
     // of the boot/version record (see `os_get_exec_params`).
-    os_get_exec_params(0x8038_e520);
+    call1(0x801a_e0a0, 0x8038_e520);
 
     // observed: six `mtspr` leaves clear MMCR0/MMCR1/PMC1..PMC4.
-    os::clear_performance_monitor();
+    for setter in [
+        0x801a_9bc0,
+        0x801a_9bd0,
+        0x801a_9be0,
+        0x801a_9bf0,
+        0x801a_9c00,
+        0x801a_9c10,
+    ] {
+        call1(setter, 0);
+    }
 
     // observed: SPR 1011 = 0x83900000 (top bit forced on), then HID0 |= 0x200,
     // then 0x801a9ce0, a single `mtfsf` that installs an FPSCR image from f29.
     // unknown: the FPSCR image is implicit (no argument in r3..r10).
-    os::set_spr_1011(0x8390_0000);
-    os::or_hid0_0x200();
+    call1(0x801a_9cf0, 0x8390_0000);
+    call0(0x801a_9cb0);
     call0(0x801a_9ce0);
 
     // ---------------------------------------------------------------------
@@ -382,10 +390,7 @@ pub unsafe fn os_init() {
     if boot_info == 0 {
         // observed: 0x80000034 is set by the CRT when it relocated a segment.
         if read_u32(0x8000_0034) != 0 {
-            write_u32(
-                sda(SLOT_BOOT_PARAMS_LOCAL),
-                read_u8(0x8000_30e8) as u32,
-            );
+            write_u32(sda(SLOT_BOOT_PARAMS_LOCAL), read_u8(0x8000_30e8) as u32);
             write_u32(sda(SLOT_BOOT_PARAMS), sda(SLOT_BOOT_PARAMS_LOCAL) as u32);
             write_u32(sda(SLOT_BOOT_AUX), read_u8(0x8000_30e9) as u32);
         }
@@ -393,7 +398,10 @@ pub unsafe fn os_init() {
         let base = boot_info as usize;
         // observed: +0x0c is the boot type word. inferred: the 16-byte header
         // is the "boot parameters" block later handed to the apploader.
-        write_u32(sda(SLOT_BOOT_PARAMS), (base + SdkOSBootInfo::OFFSET_UNK_C) as u32);
+        write_u32(
+            sda(SLOT_BOOT_PARAMS),
+            (base + SdkOSBootInfo::OFFSET_UNK_C) as u32,
+        );
         write_u32(sda(SLOT_BOOT_AUX), SdkOSBootInfo::at(base).unk_24());
         write_u8(0x8000_30e8, SdkOSBootInfo::at(base).unk_c() as u8);
         write_u8(0x8000_30e9, read_u32(sda(SLOT_BOOT_AUX)) as u8);
@@ -427,7 +435,8 @@ pub unsafe fn os_init() {
 
     value = read_u32(0x8000_3110);
     if value == 0 {
-        value = crate::game::layouts::RecOsInitBlock::at(read_u32(sda(SLOT_BOOT_INFO)) as usize).unk_34();
+        value = crate::game::layouts::RecOsInitBlock::at(read_u32(sda(SLOT_BOOT_INFO)) as usize)
+            .unk_34();
         if value == 0 {
             value = DEFAULT_MEM1_ARENA_HI;
         }
@@ -476,7 +485,7 @@ pub unsafe fn os_init() {
     call0(0x801a_d360);
     // Cache bring-up, translated in this file; also installs the machine-check
     // handler that decodes locked-cache DMA errors.
-    init_cache();
+    call0(0x801a_c990);
     // observed: programs 0xcd006800-0xcd006834, installs handlers 9..0x10,
     // queries IOS version through 0x801b9f80. inferred: IPC init.
     call0(0x801b_9ba0);
@@ -496,8 +505,8 @@ pub unsafe fn os_init() {
     call0(0x801a_c180);
 
     // observed: mfhid2; clear bit 0x40000000 (locked-cache DMA enable).
-    let hid2 = os::get_hid2();
-    os::set_hid2(hid2 & 0xBFFF_FFFF);
+    let hid2 = call0_ret(0x801a_9c70);
+    call1(0x801a_9c80, hid2 & 0xBFFF_FFFF);
 
     // observed: one-shot DSP bring-up (0xcc004010 / 0xcc004020), gated by
     // r13-0x5048 and r13-0x4fd4 in the caller.
@@ -515,11 +524,11 @@ pub unsafe fn os_init() {
     sdk_printf(sda(-0x61a4) as u32, &[read_u32(sda(-0x61b8))]);
 
     // observed: when the boot parameters hold a type above 1, call the thunk at
-    // 0x802e9874 (its target 0x802e9614 panics with "OSResetSystem obsoleted").
+    // 0x802e942c.
     // unknown: why only non-zero boot types take this path.
     let params = read_u32(sda(SLOT_BOOT_PARAMS));
     if params != 0 && read_u32(params as usize) > 1 {
-        call0(0x802e_9874);
+        call0(0x802e_942c);
     }
 
     // observed: 0x801aa140 / 0x801aa320 flush and invalidate the free ends of
@@ -531,7 +540,7 @@ pub unsafe fn os_init() {
     }
 
     // observed: OSEnableInterrupts (MSR[EE] = 1).
-    os::enable_interrupts();
+    call0(0x801b_1160);
 
     // observed: one-shot 4 KiB allocator + exception 0x1b handler + callbacks;
     // returns a status that the caller ignores. inferred: secondary heap setup.
@@ -579,9 +588,9 @@ pub unsafe fn os_init() {
         // inferred: the two words and the date form one contiguous 16-byte
         // stack record; only the first two words are passed as pointers to
         // 0x801af5d0.
-        let mut record = crate::platform::GuestLocal::new( [0u8; 16]);
-        record[0..4].copy_from_slice(&read_u32(sda2(-0x4fb8)).to_be_bytes());
-        record[4..8].copy_from_slice(&read_u32(sda2(-0x4fb4)).to_be_bytes());
+        let mut record = [0u8; 16];
+        let word_c = read_u32(sda2(-0x4fb8));
+        let word_8 = read_u32(sda2(-0x4fb4));
         record[8] = (date_word >> 24) as u8;
         record[9] = (date_word >> 16) as u8;
         record[10] = (date_word >> 8) as u8;
@@ -597,9 +606,12 @@ pub unsafe fn os_init() {
         // observed: `rlwinm r8,r11,16,24,31` (a byte) is compared with
         // `rlwinm r0,r3,16,16,31` (the full halfword).
         if (date_word >> 16) & 0xff != (required >> 16) & 0xffff
-            || (date_word & 0x00ff_ffff) < (required & 0x00ff_ffff)
+            || (date_word & 0x00ff_ffff) < required
         {
             sdk_printf(0x8033_2568, &[]); // "OS_ERROR : This firmware is an incompatible version"
+            record[..4].copy_from_slice(&word_8.to_be_bytes());
+            record[4..8].copy_from_slice(&word_c.to_be_bytes());
+            let record = crate::platform::GuestLocal::at_frame(8, record);
             call3(
                 0x801a_f5d0,
                 record.as_ptr() as u32,
@@ -619,13 +631,12 @@ pub unsafe fn os_init() {
             // observed: when 0x800030e6 == 0, invalidate a 0x20-byte block at
             // 0x8038e540 and hand 0x8038e560 to 0x801cedb0 with the callback
             // 0x801aa510. inferred: alarm/timer callback setup.
-            if read_u32(0x8000_30e6) == 0 {
-                os::dc_invalidate_range(0x8038_e540, 0x20);
+            if crate::platform::read_u16(0x8000_30e6) == 0 {
+                call2(0x801a_c440, 0x8038_e540, 0x20);
                 call3(0x801c_edb0, 0x8038_e560, 0x8038_e540, 0x801a_a510);
             }
         } else {
-            // observed: -0x7000 as a 32-bit store.
-            write_u32(0x8000_30e6, 0xffff_9000);
+            crate::platform::write_u16(0x8000_30e6, 0x9000);
         }
 
         // observed: 0x80003184 is the "console mode" byte; 0x40 is forced when
@@ -635,9 +646,7 @@ pub unsafe fn os_init() {
         if read_u32(sda(SLOT_FLAG_5048)) != 0 {
             console_mode = 0x40;
         }
-        if console_mode == 0x80
-            && read_u32(sda(SLOT_FLAG_4FD4)) == 0
-            && call0_ret(0x801d_0980) == 0
+        if console_mode == 0x80 && read_u32(sda(SLOT_FLAG_4FD4)) == 0 && call0_ret(0x801d_0980) == 0
         {
             // observed: 0x801b3b00 reports "OSReturnToMenu() : Failed to boot
             // ..." through the OSReset.c panic path.

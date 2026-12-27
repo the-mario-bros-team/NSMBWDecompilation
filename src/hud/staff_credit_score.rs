@@ -516,6 +516,10 @@ pub unsafe fn staff_credit_score_initialize_state_high_score_check(this: usize) 
     staff_credit_score_initialize_state_high_score_check_with_r27(this, 0);
 }
 
+/// r27 retains its incoming value until a matching character selects an animation.
+///
+/// # Safety
+/// Same object and guest-memory requirements as the high score check.
 pub unsafe fn staff_credit_score_initialize_state_high_score_check_with_r27(
     this: usize,
     mut sound: u32,
@@ -526,22 +530,22 @@ pub unsafe fn staff_credit_score_initialize_state_high_score_check_with_r27(
 
     let mut winner = -1i32;
     if (staff_credit_score.unk_2b0() as i32) <= (staff_credit_score.unk_288() as i32) {
-        staff_credit_score.set_unk_2b0(((staff_credit_score.unk_288() as i32)) as u32);
+        staff_credit_score.set_unk_2b0((staff_credit_score.unk_288() as i32) as u32);
         winner = 0;
     }
     staff_credit_score.set_unk_281(0);
     if (staff_credit_score.unk_2b0() as i32) <= (staff_credit_score.unk_28c() as i32) {
-        staff_credit_score.set_unk_2b0(((staff_credit_score.unk_28c() as i32)) as u32);
+        staff_credit_score.set_unk_2b0((staff_credit_score.unk_28c() as i32) as u32);
         winner = 1;
     }
     staff_credit_score.set_unk_282(0);
     if (staff_credit_score.unk_2b0() as i32) <= (staff_credit_score.unk_290() as i32) {
-        staff_credit_score.set_unk_2b0(((staff_credit_score.unk_290() as i32)) as u32);
+        staff_credit_score.set_unk_2b0((staff_credit_score.unk_290() as i32) as u32);
         winner = 2;
     }
     staff_credit_score.set_unk_283(0);
     if (staff_credit_score.unk_2b0() as i32) <= (staff_credit_score.unk_294() as i32) {
-        staff_credit_score.set_unk_2b0(((staff_credit_score.unk_294() as i32)) as u32);
+        staff_credit_score.set_unk_2b0((staff_credit_score.unk_294() as i32) as u32);
         winner = 3;
     }
     staff_credit_score.set_unk_284(0);
@@ -549,9 +553,11 @@ pub unsafe fn staff_credit_score_initialize_state_high_score_check_with_r27(
 
     if winner >= 0 {
         for slot in 0..4usize {
-            if (staff_credit_score.unk_2b0() as i32) == StaffCreditScoreRow4::at(this + slot * 4).unk_288() {
+            if (staff_credit_score.unk_2b0() as i32)
+                == StaffCreditScoreRow4::at(this + slot * 4).unk_288()
+            {
                 let character = platform::read_i32(0x8035_4E60 + slot * 4);
-                // Out-of-range character IDs leave r27 unchanged across winners.
+                // unknown: the C reads `unaff_r27`, undefined outside 0..3.
                 if character == 0 {
                     sound = 9;
                     StaffCreditScoreRow1::at(this + slot).set_unk_281(1);
@@ -566,14 +572,19 @@ pub unsafe fn staff_credit_score_initialize_state_high_score_check_with_r27(
                     StaffCreditScoreRow1::at(this + slot).set_unk_281(1);
                 }
                 if (staff_credit_score.unk_2b0() as i32) != 0 {
-                    abi_call3!(0x800C_92F0, this + DStaffCreditScore::OFFSET_LAYOUT, sound, 0);
+                    abi_call3!(
+                        0x800C_92F0,
+                        this + DStaffCreditScore::OFFSET_LAYOUT,
+                        sound,
+                        0
+                    );
                 }
             }
         }
         abi_call1!(0x8019_C4D0, platform::read_u32(0x8042_A4A8));
     }
     if (staff_credit_score.unk_2ac() as i32) < (staff_credit_score.unk_2b0() as i32) {
-        staff_credit_score.set_unk_2ac(((staff_credit_score.unk_2b0() as i32)) as u32);
+        staff_credit_score.set_unk_2ac((staff_credit_score.unk_2b0() as i32) as u32);
     }
 }
 
