@@ -1351,17 +1351,25 @@ pub unsafe fn da_en_gesso_execute_state_swim_up(this: usize) {
     platform::in_frame(crate::platform::rel(0x80A6_1B60u32), || gesso_seed_countdown_on_bgm_accent_80a61b60(this));
     gesso_step_countdown_and_angle_80a61b20(this);
 
-    let before = call1_ret_f32(BANM_GET_FRAME, gesso.anim_holder_addr());
+    // fmr f31,f1 keeps the full return register across the virtual call.
+    #[cfg(feature = "guest-memory")]
+    let get_frame = platform::guest_fn!(BANM_GET_FRAME, fn(u32) -> f64);
+    #[cfg(not(feature = "guest-memory"))]
+    let get_frame = |holder| f64::from(call1_ret_f32(BANM_GET_FRAME, holder));
+    let before = get_frame(gesso.anim_holder_addr());
     let owner_vtable = platform::read_u32(crate::game::layouts::DaEnGesso::at(this as usize).body_holder_addr() as usize) as usize;
     call1(platform::read_u32(owner_vtable + vslot::M3D_MDL_PLAY_BMDL_AND_CALC_BLEND) as usize, gesso.body_holder_addr());
-    let after = call1_ret_f32(BANM_GET_FRAME, gesso.anim_holder_addr());
+    let after = get_frame(gesso.anim_holder_addr());
 
-    let threshold = read_f32(crate::platform::rel(CROSS_FRAME));
+    let threshold = f64::from(read_f32(crate::platform::rel(CROSS_FRAME)));
     if after >= threshold && before < threshold {
         // observed: `lbzx` + `extsb` on the side table, so the entry is signed.
         let side = platform::read_u8(
             0x8042_C1A0 + crate::game::layouts::DActor::at(this as usize).facing() as usize,
         ) as i8;
+        // The signed conversion spills the biased double at r1+8.
+        let conversion = platform::GuestLocal::at_frame(8, [0x4330_0000, (side as i32 as u32) ^ 0x8000_0000]);
+        let _ = conversion.as_ptr();
         crate::game::layouts::DBaseActor::at(this as usize).set_accel(read_f32(crate::platform::rel(ACCEL_TURN)));
         crate::game::layouts::DBaseActor::at(this as usize).set_gravity(read_f32(crate::platform::rel(GRAVITY_TURN)));
         crate::game::layouts::DBaseActor::at(this as usize).speed_target().set_x(side as f32 * read_f32(crate::platform::rel(0x80B2_D2C8)));

@@ -261,6 +261,9 @@ pub unsafe fn da_en_big_togetekkyu_create(this: usize) -> u32 {
     body.scale().set_x(f32::from_bits(zero_seed));
     body.scale().set_y(f32::from_bits(zero_seed));
     body.scale().set_z(f32::from_bits(zero_seed));
+    // stfs f4,f4,f3,f3 also populates the local bounds at r1+8.
+    let bounds = platform::GuestLocal::at_frame(8, [height_seed, height_seed, vertical.to_bits(), vertical.to_bits()]);
+    let _ = bounds.as_ptr();
     act.visible_offset().set_x(f32::from_bits(base_seed));
     act.visible_offset().set_y(f32::from_bits(base_seed));
     act.visible_size().set_x(f32::from_bits(left_seed));
