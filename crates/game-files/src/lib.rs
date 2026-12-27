@@ -1,6 +1,10 @@
 //! Native readers for the game's own data files, working on bytes from the
 //! player's extracted disc (no guest memory):
 //!
+//! * [`banner`]: the opening banner, icon and sound metadata.
+//! * [`brres`]: resource dictionaries in BRRES archives and HOME's BRTEX.
+//! * [`sound_index`] and [`brstm`]: sound archive lookups and stream track maps.
+//! * [`rel_names`]: the separate REL module name table.
 //! * [`course`]: `Stage/<w>-<l>.arc`, its `course/course<n>.bin` blocks and
 //!   `course<n>_bgdatL<0-2>.bin` tile layers.
 //! * [`recordings`]: Super Guide, hint and title recordings grouped by player track.
@@ -17,13 +21,16 @@
 //! `cargo run -p game-files --example check -- <extracted game>/DATA/files`
 //! reads every such file of a disc and reports what does not fit.
 
+pub mod banner;
 pub mod bmg;
 pub mod breff;
 pub mod breft;
 pub mod brfnt;
 pub mod brlan;
 pub mod brlyt;
+pub mod brres;
 pub mod brsar;
+pub mod brstm;
 pub mod bti;
 pub mod course;
 pub mod csv;
@@ -33,8 +40,12 @@ pub mod environment;
 pub mod home;
 pub mod recordings;
 pub mod rel;
+pub mod rel_names;
 pub mod replay;
+#[cfg(test)]
+mod retail;
 pub mod save;
+pub mod sound_index;
 pub mod staffroll;
 pub mod tileset;
 pub mod tpl;
@@ -80,4 +91,12 @@ fn be32(b: &[u8], at: usize) -> u32 {
 
 fn array<const N: usize>(b: &[u8], at: usize) -> [u8; N] {
     std::array::from_fn(|i| b[at + i])
+}
+
+#[cfg(test)]
+fn retail_files() -> Option<std::path::PathBuf> {
+    let root = std::path::PathBuf::from(std::env::var_os("NSMBW_EXTRACT")?);
+    [root.join("DATA/files"), root.join("files"), root]
+        .into_iter()
+        .find(|dir| dir.join("opening.bnr").is_file())
 }
