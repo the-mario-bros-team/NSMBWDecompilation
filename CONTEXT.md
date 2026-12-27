@@ -392,6 +392,16 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+- **2026-12-27, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 26:** 8 more v29 DOL bodies pass in a local
+  debug `diff-test --only`: `0x80060F20` (`0x80162D00` by address; the "taken" bytes are the original's `r1+8` word,
+  written with `stbx` at any index), `0x80233EC0`, `0x800393A0` (callees by address; `+0x134` stored twice and
+  reloaded as the listing does), `0x8009F840` (`0x80064A30` by address; point copies at `r1+8`/`r1+0x10`),
+  `0x800D6F40` (copies at `r1+0x10`/`+0x1C`/`+8`; `0x800D56F0` by address), `0x801E6BE0`, `0x801E8850`,
+  `0x801E8DD0` (`rlwinm rX,r3,2,22,29`: the KPAD control table is indexed by the channel's low byte; ~50 other
+  `kpad_control(channel)` callers may need the same mask). Still failing (~13): `0x8004F480`, `0x801769B0`,
+  `0x802B5330`, `0x802B60B0`, `0x80079E80`, `0x800A0A30`, `0x80187710`, `0x8028FEA0`, `0x802D9670`, `0x8004BC80`,
+  `0x8014C410`, `0x80130C10`, `0x80128370`.
+
 - **2026-12-27, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 25:**
   - **World 1-1 replay `0x80096710`** (and its siblings `0x80096720`, `0x80096760`): each ends in `b 0x800967A0`, whose
     `0x10` frame the Rust skipped; `c243_shared_tail` now runs in `in_frame(0x800967A0, ...)` (the `0x10` stack delta).
