@@ -2040,43 +2040,60 @@ pub unsafe fn set_flag_and_mirror_child_80284a40(this: usize, value: u32) {
 /// medium - the guards, offsets, call targets and the three leave calls are
 /// literal; the `+0xCC`/`+0xCD` flags and the range's meaning are inferred.
 pub unsafe fn unlink_and_release_children_80284b20(this: usize, lower: u32, upper: u32) {
+    let sound_thread = crate::platform::guest_fn!(0x8027_B5F0usize, fn() -> u32);
     let obj80284a40 = Obj80284a40::at(this);
-    let context = crate::platform::call1(0x8027_B5F0, this as u32).wrapping_add(0x354);
+    let context = sound_thread().wrapping_add(0x354);
     crate::platform::call1(0x801B_2E60, context);
-    let bound = obj80284a40.range_value();
-    if obj80284a40.unk_cc() != 0 || lower > bound || bound > upper {
+    if obj80284a40.unk_cc() == 0 || !(lower..=upper).contains(&obj80284a40.range_value()) {
+        let context = sound_thread().wrapping_add(0x354);
         crate::platform::call1(0x801B_2F40, context);
         return;
     }
-    let context = crate::platform::call1(0x8027_B5F0, this as u32).wrapping_add(0x354);
+    let context = sound_thread().wrapping_add(0x354);
     crate::platform::call1(0x801B_2E60, context);
     if obj80284a40.unk_cd() != 0 {
-        let manager = crate::platform::call1(0x8027_B5F0, this as u32);
-        crate::platform::call2(0x8027_BA90, manager, (this + 0xC0) as u32);
+        let manager = sound_thread();
+        crate::platform::call2(
+            0x8027_BA90,
+            manager,
+            if this == 0 {
+                0
+            } else {
+                (this as u32).wrapping_add(0xC0)
+            },
+        );
         obj80284a40.set_unk_cd(0);
     }
     if obj80284a40.unk_cc() != 0 {
-        let head = crate::platform::call1(0x8026_8C60, this as u32);
-        crate::platform::call2(0x8026_8D80, head, (this + 0xB4) as u32);
+        let head = crate::platform::guest_fn!(0x8026_8C60usize, fn() -> u32)();
+        crate::platform::call2(
+            0x8026_8D80,
+            head,
+            if this == 0 {
+                0
+            } else {
+                (this as u32).wrapping_add(0xB4)
+            },
+        );
         obj80284a40.set_unk_cc(0);
     }
-    let context = crate::platform::call1(0x8027_B5F0, this as u32).wrapping_add(0x354);
+    let context = sound_thread().wrapping_add(0x354);
     crate::platform::call1(0x801B_2E60, context);
     let child = obj80284a40.child() as usize;
     if child != 0 && Obj80284a40Child::at(child).opt_in() != 0 {
         crate::platform::call1(0x8028_50F0, this as u32);
-        crate::platform::call1(0x8026_86A0, child as u32);
+        crate::platform::call1(0x8026_86A0, obj80284a40.child());
     }
     let child = obj80284a40.child() as usize;
     if child != 0 {
         crate::platform::call1(0x8026_8C40, child as u32);
     }
     obj80284a40.set_child(0);
-    let context = crate::platform::call1(0x8027_B5F0, this as u32).wrapping_add(0x354);
+    let context = sound_thread().wrapping_add(0x354);
     crate::platform::call1(0x801B_2F40, context);
-    let context = crate::platform::call1(0x8027_B5F0, this as u32).wrapping_add(0x354);
+    let context = sound_thread().wrapping_add(0x354);
     crate::platform::call1(0x801B_2F40, context);
-    let context = crate::platform::call1(0x8027_B5F0, this as u32).wrapping_add(0x354);
+    let context = sound_thread().wrapping_add(0x354);
     crate::platform::call1(0x801B_2F40, context);
 }
 
@@ -8044,6 +8061,7 @@ pub unsafe fn emit_quad_corners_802bb2a0(this: u32) {
 /// record role is inferred from the shared `0x8042AE48` slot.
 pub unsafe fn pump_state_and_wait_802bb660(this: u32) {
     let obj802bb660 = Obj802bb660::at(this as usize);
+    vcall0(read_u32(0x8042_AE48), 0x14);
     platform::call0(0x801C_4EA0);
     if obj802bb660.unk_0() & 0x02 != 0 {
         platform::call1(0x801B_5C90, this.wrapping_add(0x60));
@@ -8053,15 +8071,12 @@ pub unsafe fn pump_state_and_wait_802bb660(this: u32) {
     let manager = read_u32(0x8042_AE48);
     let record = vcall0(manager, 0x14);
     if Obj802bad00Record::at(record as usize).unk_c() == 1 {
-        let elapsed = call0_u32(0x801B_5FA0)
-            .wrapping_sub(obj802bb660.timestamp());
+        let elapsed = call0_u32(0x801B_5FA0).wrapping_sub(obj802bb660.timestamp());
         if elapsed > read_u32(0x8042_AE50) {
             platform::call0(0x801B_CCF0);
         }
     } else {
-        if obj802bb660.unk_98() == 1
-            && obj802bb660.unk_9() & 0x40 != 0
-        {
+        if obj802bb660.unk_98() == 1 && obj802bb660.unk_9() & 0x40 != 0 {
             waiting = true;
         }
 

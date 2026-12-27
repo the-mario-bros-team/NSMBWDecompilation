@@ -3222,12 +3222,13 @@ pub unsafe fn compute_text_bounds_8018b790(_this: u32, out: u32, kind: u32, sour
         let record = source_view.unk_0();
         out_view.set_right(get_cursor_x(record));
         out_view.set_top(get_cursor_y(record));
+        let writer = source_view.unk_0();
         let target = source_view.unk_8();
-        let line = get_line_height(record);
-        let y = get_cursor_y(record);
-        set_cursor(record, target, y + line);
+        let line = get_line_height(writer);
+        let y = get_cursor_y(writer);
+        set_cursor(writer, target, y + line);
         out_view.set_left(get_cursor_x(record));
-        let height = get_font_height(record);
+        let height = get_font_height(source_view.unk_0());
         let y1 = get_cursor_y(record) + height;
         let y0 = out_view.top();
         let x0 = out_view.left();
@@ -3242,23 +3243,29 @@ pub unsafe fn compute_text_bounds_8018b790(_this: u32, out: u32, kind: u32, sour
     } else if kind == 9 {
         let record = source_view.unk_0();
         out_view.set_left(get_cursor_x(record));
+        let writer = source_view.unk_0();
         let get_tab_width = crate::platform::guest_fn!(0x8018_E740, fn(u32) -> u32);
-        let tab = get_tab_width(record) as i32;
+        let tab = get_tab_width(writer) as i32;
         if tab > 0 {
             let is_width_fixed = crate::platform::guest_fn!(0x8018_9CA0, fn(u32) -> u32);
-            let width = if is_width_fixed(record) != 0 {
+            let width = if is_width_fixed(writer) != 0 {
                 let get_fixed_width = crate::platform::guest_fn!(0x8018_9CB0, fn(u32) -> f32);
-                get_fixed_width(record)
+                get_fixed_width(writer)
             } else {
                 let get_font_width = crate::platform::guest_fn!(0x8018_9B50, fn(u32) -> f32);
-                get_font_width(record)
+                get_font_width(writer)
             };
+            let cursor_x = get_cursor_x(writer);
             let base = source_view.unk_8();
-            let cursor_x = get_cursor_x(record);
             let step = tab as f32 * width;
-            let n = ((cursor_x - base) / step) as i32;
+            let quotient = (cursor_x - base) / step;
+            let n = if quotient.is_nan() {
+                i32::MIN
+            } else {
+                quotient as i32
+            };
             let set_cursor_x = crate::platform::guest_fn!(0x8018_9E10, fn(u32, f32));
-            set_cursor_x(record, base + step * (n.wrapping_add(1) as f32));
+            set_cursor_x(writer, base + step * (n.wrapping_add(1) as f32));
         }
         out_view.set_right(get_cursor_x(record));
         out_view.set_top(get_cursor_y(record));
