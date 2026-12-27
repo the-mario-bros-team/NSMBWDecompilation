@@ -766,8 +766,23 @@ pub fn fp_double(cpu: &mut Cpu, w: u32) -> R {
             136 => cpu.fpr[fd][0] = f64::from_bits(b.to_bits() | SIGN),
             264 => cpu.fpr[fd][0] = f64::from_bits(b.to_bits() & !SIGN),
             64 => {
-                let f = (cpu.fpscr >> (28 - 4 * ((w >> 18) & 7))) & 0xF;
-                cpu.set_cr_field((w >> 23) & 7, f);
+                // mcrfs copies the original nibble, then clears only its
+                // exception flags (including FX), preserving FR/FI and FPRF.
+                let shift = 28 - 4 * ((w >> 18) & 7);
+                cpu.set_cr_field((w >> 23) & 7, (cpu.fpscr >> shift) & 0xf);
+                const INVALID: u32 = 0x01f8_0700;
+                const CLEARABLE: u32 = 0x9e00_0000 | INVALID;
+                cpu.fpscr &= !(CLEARABLE & (0xf << shift));
+
+                // VX summarizes the individual invalid operations. FEX pairs
+                // VX/OX/UX/ZX/XX with their five enables, 22 bits below.
+                cpu.fpscr &= !0x6000_0000;
+                if cpu.fpscr & INVALID != 0 {
+                    cpu.fpscr |= 1 << 29;
+                }
+                if (cpu.fpscr >> 22) & cpu.fpscr & 0xf8 != 0 {
+                    cpu.fpscr |= 1 << 30;
+                }
                 return Ok(());
             }
             583 => cpu.fpr[fd][0] = f64::from_bits(0xFFF8_0000_0000_0000 | cpu.fpscr as u64),
