@@ -1871,10 +1871,10 @@ unsafe fn widget() -> usize {
 pub unsafe fn tag_processor_place_check(param_1: u32, param_2: u32) -> u32 {
     // observed: r3 is never read by the body.
     let _ = param_1;
-    if param_2 > 999 {
+    if (param_2 as i32) >= 1000 {
         return 4;
     }
-    if param_2 > 99 {
+    if (param_2 as i32) >= 100 {
         return 3;
     }
     let signed = (param_2 as i32) >> 31;
@@ -2479,7 +2479,7 @@ pub unsafe fn hash_10_f7_d37_b_1_c2_a8_d79(param_1: usize, param_2: usize, param
         if value <= low {
             return zero as f64;
         }
-        if value < high {
+        if !(value >= high) {
             return ((value - low) / (high - low)) as f64;
         }
         return one as f64;
@@ -2488,7 +2488,7 @@ pub unsafe fn hash_10_f7_d37_b_1_c2_a8_d79(param_1: usize, param_2: usize, param
     if low <= value {
         return zero as f64;
     }
-    if high < value {
+    if !(value <= high) {
         return ((value - low) / (high - low)) as f64;
     }
     one as f64
@@ -24244,13 +24244,7 @@ const G_SCENE_MANAGER_E: usize = SDA_BASE - 0x54F4; // 0x8042A18C
 pub unsafe fn d_wm_lib_open_stat_over_write(param_1: i32, param_2: i32) -> i32 {
     match param_1 {
         0 => param_2,
-        1 => {
-            if param_2 > 1 {
-                1
-            } else {
-                param_2
-            }
-        }
+        1 => param_2.max(1),
         2 => 2,
         3 => 3,
         _ => param_1,

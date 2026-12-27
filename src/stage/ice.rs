@@ -4566,7 +4566,7 @@ pub unsafe fn da_ice_check_bg_in(this: usize) -> u32 {
     let right = crate::game::layouts::DBaseActor::at(this as usize).pos().x() + half_width;
     let mut x = crate::game::layouts::DBaseActor::at(this as usize).pos().x() - half_width;
     loop {
-        if right <= x {
+        if !(x < right) {
             return w106_call_f64_f64_u32_u32_u32_ret(
                 W106_FUN_800709C0,
                 right as f64,

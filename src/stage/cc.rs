@@ -54,7 +54,7 @@ pub unsafe fn segment_side_x(x: f64, y: f64, a: usize, b: usize) -> u32 {
     let dx = (x - ax) as f32;
     let line = (dx * (m_vec2_view.y() - m_vec2.y())) / (m_vec2_view.x() - m_vec2.x())
         + m_vec2.y();
-    if y <= line as f64 {
+    if !((line as f64) < y) {
         3
     } else {
         2

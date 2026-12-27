@@ -10978,7 +10978,8 @@ pub unsafe fn dsp_check_mail_from_dsp() -> u16 {
 /// medium - the `CONCAT22` is the big-endian word read; the role is
 /// inferred.
 pub unsafe fn dsp_read_mail_from_dsp() -> u32 {
-    platform::read_u32(DSP_MAILBOX_B)
+    let high = platform::read_u16(DSP_MAILBOX_B) as u32;
+    (high << 16) | platform::read_u16(DSP_MAILBOX_B + 2) as u32
 }
 
 /// Writes one mailbox word as two half-words.
@@ -20388,8 +20389,11 @@ pub unsafe fn c_mtx_ortho(a1: f32, a2: f32, a3: f32, a4: f32, a5: f32, a6: f32, 
 /// medium - the three sums are literal; the paired-single store arms are not
 /// reproduced (see the GQR0 note above).
 pub unsafe fn psvec_add(a: usize, b: usize, out: usize) {
-    platform::write_f32(out, platform::read_f32(a) + platform::read_f32(b));
-    crate::game::layouts::RecPsvecAddOut::at(out as usize).set_unk_4( platform::read_f32(a + 4) + platform::read_f32(b + 4));
+    // The paired-single instruction reads both lanes before storing either.
+    let x = platform::read_f32(a) + platform::read_f32(b);
+    let y = platform::read_f32(a + 4) + platform::read_f32(b + 4);
+    platform::write_f32(out, x);
+    crate::game::layouts::RecPsvecAddOut::at(out as usize).set_unk_4(y);
     crate::game::layouts::RecPsvecAddOut::at(out as usize).set_unk_8( platform::read_f32(a + 8) + platform::read_f32(b + 8));
 }
 
@@ -20417,8 +20421,11 @@ pub unsafe fn psvec_add(a: usize, b: usize, out: usize) {
 /// medium - the three differences are literal; the paired-single store arms
 /// are not reproduced (see the GQR0 note above).
 pub unsafe fn psvec_subtract(a: usize, b: usize, out: usize) {
-    platform::write_f32(out, platform::read_f32(a) - platform::read_f32(b));
-    crate::game::layouts::RecPsvecSubtractOut::at(out as usize).set_unk_4( platform::read_f32(a + 4) - platform::read_f32(b + 4));
+    // The paired-single instruction reads both lanes before storing either.
+    let x = platform::read_f32(a) - platform::read_f32(b);
+    let y = platform::read_f32(a + 4) - platform::read_f32(b + 4);
+    platform::write_f32(out, x);
+    crate::game::layouts::RecPsvecSubtractOut::at(out as usize).set_unk_4(y);
     crate::game::layouts::RecPsvecSubtractOut::at(out as usize).set_unk_8( platform::read_f32(a + 8) - platform::read_f32(b + 8));
 }
 

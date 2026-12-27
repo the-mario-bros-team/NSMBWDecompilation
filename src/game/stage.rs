@@ -11067,7 +11067,7 @@ pub unsafe fn trigger_height_clamp_to_scene_ceiling(this: usize, record: usize) 
         value = (bg.unk_8fe94() as f64 - read_f32(W91_F_6) as f64) as f32 as f64;
     }
     let ceiling = bg.unk_90038() as f64;
-    if value <= ceiling {
+    if !(value > ceiling) {
         value
     } else {
         ceiling
@@ -11115,7 +11115,7 @@ pub unsafe fn trigger_height_clamp_to_scene_z_extent(this: usize, record: usize)
         value = (read_f32(W91_F_6) as f64 + bg.unk_8fe94() as f64) as f32 as f64;
     }
     let ceiling = (scene_z + bg.unk_9003c()) as f64;
-    if ceiling <= value {
+    if !(value < ceiling) {
         value
     } else {
         ceiling
