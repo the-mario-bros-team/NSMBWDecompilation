@@ -340,10 +340,10 @@ pub unsafe fn destroy_object_8008fdb0(this: u32, deleting: i32) -> u32 {
 /// high - the stride, count offset and virtual slot are all literal.
 pub unsafe fn call_vslot14_on_counted_subobjects_800903c0(this: u32) {
     let obj800903c0 = Obj800903c0::at(this as usize);
-    let count = obj800903c0.sub_object_count();
-    let mut index = 0u32;
+    let mut index = 0i32;
     let mut object = this.wrapping_add(0x80);
-    while index < count {
+    // `lwz r0,0x2D0(r29)` is reloaded every pass and compared with `cmpw`.
+    while index < obj800903c0.sub_object_count() as i32 {
         let vtable = platform::read_u32(object as usize);
         let method = platform::read_u32(vtable as usize + 0x14);
         platform::call1(method as usize, object);
@@ -465,7 +465,7 @@ pub unsafe fn call_vslot10_on_four_if_heap_changed_80091230(this: u32) {
 ///   `0x80091FAC`.
 /// - Table: word at `0x803115F4`, slot 1 of the `0x803115F0` run.
 /// - Observed: `lwz r0,0x44(this)`; `rlwinm r4,r0,0,28,31` stores the low
-///   four bits at `+0x60`; `rlwinm r0,r0,16,31,31` extracts source bit 15
+///   four bits at `+0x60`; `rlwinm r0,r0,16,31,31` extracts source bit 16
 ///   and stores it at `+0x64`; `bl 0x80092030`; a non-zero result stores `1`
 ///   at `+0x50`.
 ///
@@ -481,7 +481,8 @@ pub unsafe fn unpack_splash_flags_80091f60(this: u32) {
     let d_eff_water_splash = DEffWaterSplash::at(this as usize);
     let flags = d_eff_water_splash.unk_44();
     d_eff_water_splash.set_unk_60(((flags & 0x0F) as i32));
-    d_eff_water_splash.set_unk_64((flags >> 15) & 1);
+    // `rlwinm r0,r0,16,31,31` keeps bit 16.
+    d_eff_water_splash.set_unk_64((flags >> 16) & 1);
     if platform::call1(0x8009_2030, this) != 0 {
         d_eff_water_splash.set_unk_50(1);
     }
@@ -3996,7 +3997,8 @@ pub unsafe fn next_cycle_value_800a76e0(this: u32) -> f32 {
         platform::fmuls(platform::read_f32(0x8042_C3E0) as f64, index as f64) as f64,
     );
 
-    if next >= 4 {
+    // `cmpwi r0,4` / `blt`: a signed compare.
+    if next as i32 >= 4 {
         obj800a76e0.set_unk_140(0);
     }
     value
@@ -4045,7 +4047,8 @@ pub unsafe fn next_cycle_value_800a7740(this: u32) -> f32 {
         platform::fmuls(platform::read_f32(0x8042_C3E0) as f64, index as f64) as f64,
     );
 
-    if next >= 8 {
+    // `cmpwi r0,8` / `blt`: a signed compare.
+    if next as i32 >= 8 {
         obj800a7740.set_unk_144(0);
     }
     value
@@ -4363,8 +4366,8 @@ pub unsafe fn noop_800b37d0() {}
 /// - Table: none - no pointer site in the shipped image.
 /// - Observed: `lwz r4,0x8042A1C8` (`r13-0x54B8`) and `lwz r4,0x11EC(r4)`,
 ///   both returning when zero; `lwz r30,0x2C8(r4)`; `lfs` of `r30+0x90` and
-///   `r30+0xA0`; stores those words at `r3+0` and `r3+4` and the word at
-///   `r30+0xB0` at `r3+8`; `li r4,0`; `bl 0x800B37E0(r3, 0)`.
+///   `r30+0xA0`; stores those words at `r3+0` and `r3+4` and the SDA2 single
+///   `0x8042C57C` (`0.0`) at `r3+8`; `li r4,0`; `bl 0x800B37E0(r3, 0)`.
 ///
 /// # Arguments
 /// * `this` - caller's three-float vector (`r3`); also the callee's receiver.
@@ -4397,7 +4400,8 @@ pub unsafe fn load_record_position_800b4ca0(this: u32) {
     let record_view = Obj800b4ca0Record::at(record as usize);
     obj800b4ca0.set_unk_0(record_view.unk_90());
     obj800b4ca0.set_unk_4(record_view.unk_a0());
-    obj800b4ca0.set_unk_8(record_view.unk_b0());
+    // `stfs f0,8(r3)` stores `lfs f0,-0x6B04(r2)` (`0.0`), not `r30+0xB0`.
+    obj800b4ca0.set_unk_8(platform::read_f32(0x8042_C57C));
     platform::call2(0x800B_37E0, this, 0);
 }
 
@@ -5644,7 +5648,9 @@ pub unsafe fn build_pose_transform_800bca60(this: u32, position: u32, transform:
     let z = position_view.unk_8();
     let matrix = crate::platform::GuestLocal::at_frame(0x40, [0u32; 12]);
     let second = crate::platform::GuestLocal::at_frame(0x10, [0u32; 12]);
+    // `+0xE00` goes through `r1+0xC`, the `angle` argument through `r1+8`.
     let angle_slot = crate::platform::GuestLocal::at_frame(0x08, [0u32; 1]);
+    let pose_slot = crate::platform::GuestLocal::at_frame(0x0C, [0u32; 1]);
 
     let build = crate::platform::guest_fn!(0x801C_0BD0usize, fn(u32, f32, f32, f32));
     let identity = crate::platform::guest_fn!(0x801C_0C60usize, fn(u32, f32, f32, f32));
@@ -5660,12 +5666,18 @@ pub unsafe fn build_pose_transform_800bca60(this: u32, position: u32, transform:
     platform::call2(0x8016_A170, this.wrapping_add(4), transform);
     crate::game::bases::vmethod0(this.wrapping_add(4) as usize, 0x14);
 
-    build(transform, x, y, z);
+    // The position is reloaded (`lfs f1,0(r29)`) after the calls above.
+    build(
+        transform,
+        position_view.unk_0(),
+        position_view.unk_4(),
+        position_view.unk_8(),
+    );
     platform::write_u16(
-        angle_slot.as_ptr() as usize,
+        pose_slot.as_ptr() as usize,
         obj800bca60.angle(),
     );
-    platform::call2(0x8016_EEF0, transform, angle_slot.as_ptr() as u32);
+    platform::call2(0x8016_EEF0, transform, pose_slot.as_ptr() as u32);
     build(
         second.as_ptr() as u32,
         0.0,
@@ -5936,16 +5948,16 @@ pub unsafe fn spawn_actor_at_source_800882e0(this: u32, source: u32) -> u32 {
     }
     let vtable = player_view.as_da_pl_base().unk_60() as usize;
     let probe = platform::call1(platform::read_u32(vtable + crate::game::vslot::DA_PL_BASE_IS_ITEM_KINOPIO) as usize, player);
-    if probe == 0 {
-        return 0;
-    }
-    let object = platform::call1(0x8013_AAA0, player);
-    let object_view = Obj800882e0Object::at(object as usize);
-    if object != 0 {
-        let vtable = object_view.unk_60() as usize;
-        let actor = platform::call1(platform::read_u32(vtable + 0x6C) as usize, object);
-        let actor_view = Obj800882e0Actor::at(actor as usize);
-        slot = actor_view.unk_0();
+    // A zero probe skips only the carried-object lookup (`beq 0x80088374`).
+    if probe != 0 {
+        let object = platform::call1(0x8013_AAA0, player);
+        let object_view = Obj800882e0Object::at(object as usize);
+        if object != 0 {
+            let vtable = object_view.unk_60() as usize;
+            let actor = platform::call1(platform::read_u32(vtable + 0x6C) as usize, object);
+            let actor_view = Obj800882e0Actor::at(actor as usize);
+            slot = actor_view.unk_0();
+        }
     }
 
     flags |= source_view.unk_c() << 5;
@@ -6071,7 +6083,8 @@ pub unsafe fn find_record_by_kind_8008e890(this: u32, kind: u32, out: u32) -> u3
             platform::write_f32(out as usize, Obj8008e890Record::at(record as usize).unk_0() as f32);
             platform::write_f32(
                 out as usize + 4,
-                -(Obj8008e890Record::at(record as usize).unk_2() as f32),
+                // `neg` then the signed `xoris` conversion: zero stays `+0.0`.
+                (-(Obj8008e890Record::at(record as usize).unk_2() as i32)) as f32,
             );
             platform::write_f32(
                 out as usize + 8,
@@ -6389,7 +6402,10 @@ pub unsafe fn spawn_effect_at_node25_8009c8d0(this: u32, radius: f32) {
         return;
     }
 
-    let scaled = 0.01 + 0.09 * ((0.4 - radius) / 0.4);
+    // The `+0xA0` call still holds the bare product in `f1`; only the `+0x2C`
+    // call gets the `0.01 +` sum kept in `f31`.
+    let part = 0.09 * ((0.4 - radius) / 0.4);
+    let scaled = 0.01 + part;
     let object = this.wrapping_add(0x8E0);
     let vtable = platform::read_u32(object as usize) as usize;
     let method = platform::read_u32(vtable + 0xA0);
@@ -6401,7 +6417,7 @@ pub unsafe fn spawn_effect_at_node25_8009c8d0(this: u32, radius: f32) {
         output.as_mut_ptr() as usize as u32,
         0,
         0,
-        scaled,
+        part,
     );
 
     let vtable = platform::read_u32(object as usize) as usize;
@@ -6425,7 +6441,8 @@ pub unsafe fn spawn_effect_at_node25_8009c8d0(this: u32, radius: f32) {
 ///   `0x800A0B7C` loads `[this+0x394]` and calls slot `+0x28`, then the
 ///   result's slot `+0x14` with `r4=0x80368004`; return when that result is
 ///   non-zero and `u32[this+0x49C]` is non-zero; call the actor `+0x60` slot
-///   `+0x98`; `arg5 == 1` ? `0x800A0DC0(this,arg4)` : `0x800A1190(this,arg4,0)`;
+///   `+0x98`; `arg5 == 1` calls `0x800A0DC0(this,arg4)` and returns, otherwise
+///   `0x800A1190(this,arg4,0)` and then
 ///   `0x8006CED0(&pos,this)`; `pos.x += f32[0x8042C300 +
 ///   (u8[this+0x430]<<2)]`; `0x800954D0(this,&pos)`; `0x8006A4B0(&info,
 ///   this+0xAC)`; `0x80197F00(u32[0x80429D5C], 379, &info, 0)`.
@@ -6459,10 +6476,11 @@ pub unsafe fn kill_enemy_with_smoke_or_spin_800a0b30(this: u32, arg4: u32, arg5:
     platform::call1(platform::read_u32(vtable + 0x98) as usize, this);
 
     if arg5 == 1 {
+        // `bl 0x800A0DC0` then `b 0x800A0C54`: the smoke path ends here.
         platform::call2(0x800A_0DC0, this, arg4);
-    } else {
-        platform::call3(0x800A_1190, this, arg4, 0);
+        return;
     }
+    platform::call3(0x800A_1190, this, arg4, 0);
 
     let mut position = platform::GuestLocal::at_frame(0x10, [0f32; 3]);
     platform::call2(0x8006_CED0, position.as_mut_ptr() as usize as u32, this);
@@ -6724,12 +6742,12 @@ pub unsafe fn release_player_hold_8009edb0(this: u32) {
 /// - Table: none - the `pointers` column is `0` in
 ///   `work/phase15/deferred/d01.tsv`.
 /// - Observed: `r31 = [this+4]`, `r30 = [other+4]`; if
-///   `(byte)[r30+0x38C] != 1` return; write `[r31+0xAC] - [r30+0xAC]` at
-///   `r1+0x10` and `[r31+0xB0] - [r30+0xB0]` at `r1+0x14`;
+///   `(byte)[r30+0x38C] != 1` return; write `[r30+0xAC] - [r31+0xAC]` at
+///   `r1+0x10` and `[r30+0xB0] - [r31+0xB0]` at `r1+0x14`;
 ///   `bl 0x802BE640(r1+0x10)`; multiply both by the SDA2 single `0x8042C334`
 ///   (`1.0`) and mirror them to `r1+8`/`r1+0xC`/`r1+0x18`/`r1+0x1C`;
 ///   virtual slot `+0x304` on `r31` (vtable at `+0x60`) with `f1=1.0`, then
-///   slot `+0x308` with `f1 = [r1+0x18] * <result>`, then multiply
+///   slot `+0x308` with `f1 = <result>` (`[r1+0x18]` becomes the product), then multiply
 ///   `[r1+0x1C]` by the second result and store it back; `bl 0x80056CF0(r30,79)`;
 ///   if it returns `0`, virtual slot `+0x3FC` on `r30` with
 ///   `(r30,1,0,0,f1=[r1+0x1C],f2=[r1+0x18])`; epilogue.
@@ -6756,10 +6774,11 @@ pub unsafe fn push_player_away_from_actor_800a2bf0(this: u32, other: u32) {
         return;
     }
     let mut stack = platform::GuestLocal::at_frame(0x08, [0f32; 6]);
-    stack[2] = this_fields_view.unk_ac()
-        - other_fields_view.as_d_actor().as_d_base_actor().pos().x();
-    stack[3] = this_fields_view.unk_b0()
-        - other_fields_view.as_d_actor().as_d_base_actor().pos().y();
+    // `fsubs f0,f1,f0` with `f1` from `r30` (`other`'s fields): other - this.
+    stack[2] = other_fields_view.as_d_actor().as_d_base_actor().pos().x()
+        - this_fields_view.unk_ac();
+    stack[3] = other_fields_view.as_d_actor().as_d_base_actor().pos().y()
+        - this_fields_view.unk_b0();
     platform::call1(0x802B_E640, stack.elem_ptr(2) as u32);
     // The SDA2 single at 0x8042C334 is 1.0; the original still multiplies.
     let x = stack[2] * 1.0;
@@ -6777,7 +6796,8 @@ pub unsafe fn push_player_away_from_actor_800a2bf0(this: u32, other: u32) {
     let vtable = this_fields_view.unk_60();
     let method = platform::read_u32(vtable as usize + 0x308);
     let second_call = crate::platform::guest_fn!(method, fn(u32, f32) -> f32);
-    let second = second_call(this_fields, second_input);
+    // `f1` still holds the `+0x304` result when `+0x308` is called.
+    let second = second_call(this_fields, first);
     let third_input = stack[5] * second;
     stack[5] = third_input;
     if platform::call2(0x8005_6CF0, other_fields, 79) != 0 {
@@ -6804,7 +6824,7 @@ pub unsafe fn push_player_away_from_actor_800a2bf0(this: u32, other: u32) {
 ///   `holder+0x1074` or `holder+0x1078` is non-zero and `holder+0xEC > 0.0`,
 ///   returns `1` with `*out` still `0`. Otherwise `0x80070CB0(holder+0x1EC)`
 ///   must return `0`, `actor+0xEC` must be `> 0.0`, and `holder+0xB0` must be
-///   `>= (holder+0x1090 == 3 ? 5.0 : 10.0) + actor+0xB0`; then the actor's
+///   `>= (holder+0x1090 == 3 ? 4.0 : 10.0) + actor+0xB0`; then the actor's
 ///   `+0x60` vtable `+0x6C` slot returns a record whose first byte, signed and
 ///   doubled, selects `actor + 2*byte + 0x504`, where the halfword `24` is
 ///   stored, `*out = 1`, and the result is `1`.
@@ -6840,7 +6860,8 @@ pub unsafe fn check_contact_and_arm_hit_timer_800b0840(_this: u32, out: u32, act
     let holder_view = Obj800b0840Holder::at(holder as usize);
     let flags = holder_view.unk_1074()
         | holder_view.unk_1078();
-    if flags != 0 && holder_view.unk_ec() > 0.0 {
+    // `fcmpo` + `ble` skip: an unordered (NaN) `+0xEC` still returns `1`.
+    if flags != 0 && !(holder_view.unk_ec() <= 0.0) {
         return 1;
     }
     if platform::call1(0x8007_0CB0, holder.wrapping_add(0x1EC)) != 0 {
@@ -6849,16 +6870,20 @@ pub unsafe fn check_contact_and_arm_hit_timer_800b0840(_this: u32, out: u32, act
     if actor_view.unk_ec() <= 0.0 {
         return 0;
     }
+    // SDA2 `0x8042C48C` is `4.0`.
     let threshold = if holder_view.unk_1090() == 3 {
-        5.0
+        4.0
     } else {
         10.0
     };
     let limit = threshold + actor_view.unk_b0();
-    if holder_view.unk_b0() < limit {
+    // `cror eq,gt,eq` + `bne`: continue only when ordered and `>=`.
+    if !(holder_view.unk_b0() >= limit) {
         return 0;
     }
-    let record = crate::game::bases::vmethod0(holder as usize, 0x6C);
+    // The vtable is the `+0x60` word (`lwz r12,0x60(r30)`), not `+0`.
+    let vtable = platform::read_u32(holder as usize + 0x60) as usize;
+    let record = platform::call1(platform::read_u32(vtable + 0x6C) as usize, holder);
     let record_view = Obj800b0840Record::at(record as usize);
     let index = record_view.unk_0() as i8 as i32 * 2;
     let slot = actor
@@ -7028,8 +7053,9 @@ pub unsafe fn adjust_model_node_by_part_name_8009da80(this: u32, _arg4: u32, tar
         let holder = base_view.unk_4() as usize;
         let a = (Obj8009da80Holder::at(holder).unk_75c() as i16 as i32) * 90;
         let b = (Obj8009da80Holder::at(holder).unk_75a() as i16 as i32) * 90;
-        let ax = ((a >> 14) + ((a >> 13) & 1)) as f32;
-        let ay = ((b >> 14) + ((b >> 13) & 1)) as f32;
+        // `srawi 14` + `addze`: a signed divide by `0x4000` that truncates.
+        let ax = (a / 0x4000) as f32;
+        let ay = (b / 0x4000) as f32;
         let mut position = platform::GuestLocal::at_frame_unwritten(0x2C, [0f32; 3]);
         platform::call2(0x8024_1710, target, position.as_mut_ptr() as u32);
         position[1] = platform::fadds(position[1] as f64, ay as f64);
@@ -7957,23 +7983,28 @@ pub unsafe fn update_released_carried_enemy_8009ee30(this: u32) {
         d_enemy_carry.set_unk_ac(current + scale * delta);
     }
     let player_vtable = player_view.as_da_pl_base().unk_60() as usize;
-    let selected = platform::call1(
-        platform::read_u32(player_vtable + crate::game::vslot::D_ACTOR_GET_PLR_NO) as usize,
-        player,
+    // The `+0x284` and `+0x288` calls do not reload `r4`: each passes the `r4`
+    // the previous call left behind, so those calls return `(r3 << 32) | r4`.
+    let get_plr_no = crate::platform::guest_fn!(
+        platform::read_u32(player_vtable + crate::game::vslot::D_ACTOR_GET_PLR_NO),
+        fn(u32) -> u64
     );
+    let returned = get_plr_no(player);
+    let selected = (returned >> 32) as u32;
+    let left_r4 = returned as u32;
     d_enemy_carry.set_player_slot(platform::read_u8(selected as usize));
     if d_enemy_carry.unk_12c() & 2 != 0 {
         let vtable = d_enemy_carry.unk_60() as usize;
-        platform::call2(
-            platform::read_u32(vtable + crate::game::vslot::D_ENEMY_CARRY_SET_THROW_SPEED) as usize,
-            this,
-            player,
+        let set_throw_speed = crate::platform::guest_fn!(
+            platform::read_u32(vtable + crate::game::vslot::D_ENEMY_CARRY_SET_THROW_SPEED),
+            fn(u32, u32) -> u64
         );
+        let left_r4 = set_throw_speed(this, player) as u32;
         let vtable = d_enemy_carry.unk_60() as usize;
         platform::call2(
             platform::read_u32(vtable + crate::game::vslot::D_ENEMY_CARRY_CLEAR_524_AND_CHANGE_STATE) as usize,
             this,
-            player,
+            left_r4,
         );
     } else {
         let bump = platform::read_f32(crate::boot::entry::SDA2_BASE - 0x6DBC);
@@ -7982,7 +8013,7 @@ pub unsafe fn update_released_carried_enemy_8009ee30(this: u32) {
         platform::call2(
             platform::read_u32(vtable + crate::game::vslot::D_ENEMY_CARRY_SET_524_AND_CHANGE_STATE) as usize,
             this,
-            player,
+            left_r4,
         );
     }
 }
@@ -8306,7 +8337,10 @@ pub unsafe fn claim_free_slot_800a79a0(this: u32, out: u32, seed: u32, distance:
         return slot;
     }
 
-    let start = (platform::fsubs(distance as f64, margin as f64) / 80.0) as i32;
+    // `fctiwz`: out-of-range values saturate like `as`, but NaN gives
+    // `0x80000000`, not `0`.
+    let quotient = platform::fsubs(distance as f64, margin as f64) / 80.0;
+    let start = if quotient.is_nan() { i32::MIN } else { quotient as i32 };
     let mut cursor = start;
     let mut chosen = -1i32;
     while cursor >= 0 {
@@ -8317,7 +8351,7 @@ pub unsafe fn claim_free_slot_800a79a0(this: u32, out: u32, seed: u32, distance:
         cursor -= 1;
     }
     if chosen == -1 {
-        cursor = start + 1;
+        cursor = start.wrapping_add(1);
         while cursor < 32 {
             if platform::call3(0x800A_78D0, this, cursor as u32, seed) != 0 {
                 chosen = cursor;
@@ -8332,7 +8366,8 @@ pub unsafe fn claim_free_slot_800a79a0(this: u32, out: u32, seed: u32, distance:
 
     let position = platform::fadds(
         margin as f64,
-        platform::fmuls(80.0, chosen as f64) as f64,
+        // The `xoris`/`fsubs` conversion rounds the index to single first.
+        platform::fmuls(80.0, chosen as f32 as f64) as f64,
     );
     platform::write_f32(out as usize, position);
     Obj800a79a0This::at(this as usize).set_unk_80_by_4((slot as usize), chosen as u32);
@@ -8349,12 +8384,13 @@ pub unsafe fn claim_free_slot_800a79a0(this: u32, out: u32, seed: u32, distance:
 /// - Table: none - no data word in `main.dol` points at it; found by
 ///   `work/phase15/deferred2/e01.tsv` as an unreferenced `.text` start.
 /// - Observed: `stwu r1,-0x70`; the three-float frame at `r1+0x38` is set to
-///   `(*(+0x62C)-*(+0x638), *(0x630)-*(0x63C), 0.0f)` and normalised by
-///   `0x80170980`; each component is multiplied by `0x8042C6C8` (`6.0f`); the
-///   loop runs `*(this+0x1C)` times over the `+0x20` list, writes the previous
-///   `(x,y,z)` and `(x+dx,y+dy,z+dz)` at `child+0x68..+0x7C`, calls
-///   `0x800BAE60(child, this+0x24, z', y', y)` and advances the position and
-///   the child by `+0x88`.
+///   `(*(+0x62C)-*(+0x638), *(0x630)-*(0x63C), *(+0x664)-*(+0x664))` and
+///   normalised by `0x80170980`; each component is multiplied by `0x8042C6C8`
+///   (`6.0f`); starting from `(*(+0x638), *(+0x63C), *(+0x664))` the loop runs
+///   while `index < *(this+0x1C)` (re-read, signed) over the `+0x20` list,
+///   writes the previous `(x,y,z)` and `(x+dx,y+dy,z+dz)` at
+///   `child+0x68..+0x7C`, calls `0x800BAE60(child, *(this+0x24))` and
+///   advances the position and the child to its `+0x88` word.
 ///
 /// # Arguments
 /// * `this` - parent object with the counts, child list and orientation
@@ -8364,8 +8400,7 @@ pub unsafe fn claim_free_slot_800a79a0(this: u32, out: u32, seed: u32, distance:
 /// Nothing.
 ///
 /// # Confidence
-/// medium - every offset, call and store is literal; the first iteration reads
-/// the caller's leftover bytes at `r1+0x2C`, as the original does.
+/// medium - every offset, call and store is literal.
 pub unsafe fn place_chain_pieces_800b9e40(this: u32) {
     let obj800b9e40 = Obj800b9e40::at(this as usize);
     let obj = obj800b9e40.unk_24();
@@ -8378,10 +8413,13 @@ pub unsafe fn place_chain_pieces_800b9e40(this: u32) {
         obj_view.unk_630() as f64,
         obj_view.unk_63c() as f64,
     );
+    // `fsubs f7,f2,f2` on `+0x664`: `0.0` unless that single is Inf/NaN.
+    let start_z = platform::read_f32(obj as usize + 0x664);
+    let vz = platform::fsubs(start_z as f64, start_z as f64);
     let direction = platform::GuestLocal::at_frame(0x38, [0u32; 3]);
     platform::write_f32(direction.elem_ptr(0) as usize, vx);
     platform::write_f32(direction.elem_ptr(1) as usize, vy);
-    platform::write_f32(direction.elem_ptr(2) as usize, 0.0);
+    platform::write_f32(direction.elem_ptr(2) as usize, vz);
     platform::call1(0x8017_0980, direction.as_mut_ptr() as u32);
 
     let scale = platform::read_f32(0x8042_C6C8);
@@ -8398,16 +8436,17 @@ pub unsafe fn place_chain_pieces_800b9e40(this: u32) {
         scale as f64,
     );
 
-    let position = platform::GuestLocal::at_frame_unwritten(0x2C, [0u32; 3]);
-    let mut px = platform::read_f32(position.elem_ptr(0) as usize);
-    let mut py = platform::read_f32(position.elem_ptr(1) as usize);
-    let mut pz = platform::read_f32(position.elem_ptr(2) as usize);
+    // The walk starts at `(+0x638, +0x63C, +0x664)`, read before the
+    // `0x80170980` call.
+    let mut px = obj_view.unk_638();
+    let mut py = obj_view.unk_63c();
+    let mut pz = start_z;
 
-    let count = obj800b9e40.unk_1c() as i32;
     let mut child = obj800b9e40.unk_20();
-    let place = platform::guest_fn!(0x800B_AE60, fn(u32, u32, f32, f32, f32));
-    let mut index = 0;
-    while index < count {
+    let place = platform::guest_fn!(0x800B_AE60, fn(u32, u32));
+    let mut index = 0i32;
+    // `lwz r0,0x1C(r29)` / `cmpw` is re-read every pass.
+    while index < obj800b9e40.unk_1c() as i32 {
         let next_x = platform::fadds(px as f64, nx as f64);
         let next_y = platform::fadds(py as f64, ny as f64);
         let next_z = platform::fadds(pz as f64, nz as f64);
@@ -8417,7 +8456,9 @@ pub unsafe fn place_chain_pieces_800b9e40(this: u32) {
         DIggyWanKusariPiece::at(child as usize).set_end_x(next_x);
         DIggyWanKusariPiece::at(child as usize).set_end_y(next_y);
         DIggyWanKusariPiece::at(child as usize).set_end_z(next_z);
-        place(child, this + 0x24, next_z, next_y, py);
+        // `r4` is the `+0x24` word itself (`lwz r4,0x24(r29)`); the callee
+        // reads only `r3`.
+        place(child, obj800b9e40.unk_24());
         px = next_x;
         py = next_y;
         pz = next_z;
@@ -8770,13 +8811,14 @@ pub unsafe fn update_jr_clown_control_800a4e90(this: u32) {
     if platform::call1(0x800A_4C10, this) != 0 {
         d_en_jr_clown_base.set_unk_d29(d_en_jr_clown_base.unk_d30());
     }
+    // `fcmpo` + `bge`/`ble` skip: an unordered (NaN) speed still makes the call.
     if d_en_jr_clown_base.unk_d33() != 0
-        && d_en_jr_clown_base.as_d_en().as_d_actor_multi_state().as_d_actor().as_d_base_actor().speed().y() < 1.5
+        && !(d_en_jr_clown_base.as_d_en().as_d_actor_multi_state().as_d_actor().as_d_base_actor().speed().y() >= 1.5)
     {
         let _ = p119_actor_call_f1(this, 0x2E0, 0.04);
     }
     if d_en_jr_clown_base.unk_d34() != 0
-        && d_en_jr_clown_base.as_d_en().as_d_actor_multi_state().as_d_actor().as_d_base_actor().speed().y() > -1.5
+        && !(d_en_jr_clown_base.as_d_en().as_d_actor_multi_state().as_d_actor().as_d_base_actor().speed().y() <= -1.5)
     {
         let _ = p119_actor_call_f1(this, 0x2E0, -0.04);
     }
@@ -8887,7 +8929,8 @@ pub unsafe fn spawn_effect_along_node_axis_800a5460(this: u32, amount: f32) {
     let dz = normal[2] * scale;
 
     let ratio = (0.75 - amount) / 0.75;
-    let alpha = 0.1 * ratio;
+    // SDA2 `0x8042C378` is `0x3DCCCCCE`, one ulp above `0.1f32`.
+    let alpha = f32::from_bits(0x3DCC_CCCE) * ratio;
     let threshold = 0.05 + alpha;
 
     let mut position = platform::GuestLocal::new([
