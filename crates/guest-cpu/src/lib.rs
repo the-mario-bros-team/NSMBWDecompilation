@@ -96,6 +96,8 @@ pub const SPR_TBU_W: usize = 285;
 pub const SPR_GQR0: usize = 912;
 pub const SPR_HID0: usize = 1008;
 pub const SPR_HID2: usize = 920;
+/// Write pipe address register.
+pub const SPR_WPAR: usize = 921;
 pub const SPR_HID4: usize = 1011;
 
 /// MSR[EE]: external and decrementer interrupts enabled.
@@ -172,6 +174,10 @@ pub struct HookEntryRegs {
     pub xer: u32,
     pub dar: u32,
     pub dsisr: u32,
+    pub hid2: u32,
+    pub wpar: u32,
+    /// GQR0..GQR7 (SPRs 912..=919).
+    pub gqr: [u32; 8],
 }
 
 #[derive(Clone)]
@@ -268,6 +274,9 @@ impl Cpu {
             xer: self.xer,
             dar: self.dar(),
             dsisr: self.dsisr(),
+            hid2: self.spr[SPR_HID2],
+            wpar: self.spr[SPR_WPAR],
+            gqr: std::array::from_fn(|i| self.gqr(i)),
         }
     }
 
