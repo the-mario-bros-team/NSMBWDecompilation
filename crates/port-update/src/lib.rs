@@ -23,10 +23,18 @@
 //! }
 //! ```
 
+#![cfg_attr(not(windows), forbid(unsafe_code))]
+#![cfg_attr(windows, deny(unsafe_code))]
+
 use std::path::{Path, PathBuf};
 
+// The existing WinHTTP bindings are the only Windows FFI boundary.
+#[cfg_attr(windows, allow(unsafe_code))]
 pub mod http;
 pub mod install;
+mod manifest;
+use manifest::parse_release;
+pub use manifest::{is_newer, is_web_url};
 
 /// This build's version, as a release's tag names it (without the `v`).
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
@@ -157,21 +165,6 @@ pub fn check_from(source: &str, current: &str) -> Result<Status, String> {
     Ok(if is_newer(&release.version, current) { Status::Available(release) } else { Status::UpToDate })
 }
 
-/// True for an `https://` address, or an `http://` one on this computer (a
-/// stand-in for testing). Only such an address may be opened in the browser.
-pub fn is_web_url(url: &str) -> bool {
-    let local = |rest: &str| {
-        let host = rest.split(['/', ':']).next().unwrap_or("");
-        host == "127.0.0.1" || host.eq_ignore_ascii_case("localhost")
-    };
-    let plain = |u: &str| !u.chars().any(|c| c.is_whitespace() || c.is_control() || c == '"');
-    match url.split_once("://") {
-        Some((scheme, rest)) if scheme.eq_ignore_ascii_case("https") => !rest.is_empty() && plain(url),
-        Some((scheme, rest)) if scheme.eq_ignore_ascii_case("http") => local(rest) && plain(url),
-        _ => false,
-    }
-}
-
 /// The source's answer; `None` when it has no release (GitHub answers 404
 /// until the first one is published).
 fn fetch(source: &str) -> Result<Option<String>, String> {
@@ -181,6 +174,9 @@ fn fetch(source: &str) -> Result<Option<String>, String> {
     }
     let lower = source.to_ascii_lowercase();
     if lower.starts_with("http://") || lower.starts_with("https://") {
+        if !is_web_url(source) {
+            return Err("invalid release source URL".into());
+        }
         return http::get(source);
     }
     let path = source.strip_prefix("file:///").or_else(|| source.strip_prefix("file://")).unwrap_or(source);
@@ -189,47 +185,6 @@ fn fetch(source: &str) -> Result<Option<String>, String> {
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
         Err(e) => Err(format!("{path}: {e}")),
     }
-}
-
-fn parse_release(json: &str) -> Result<Release, String> {
-    let v: serde_json::Value = serde_json::from_str(json).map_err(|e| format!("the release source's answer is not JSON: {e}"))?;
-    let text = |v: &serde_json::Value, key: &str| v.get(key).and_then(|x| x.as_str()).unwrap_or("").trim().to_string();
-    let tag = text(&v, "tag_name");
-    let version = tag.strip_prefix(['v', 'V']).unwrap_or(&tag).to_string();
-    if version.is_empty() {
-        return Err("the release source's answer has no tag_name".into());
-    }
-    let name = match text(&v, "name") {
-        n if n.is_empty() => version.clone(),
-        n => n,
-    };
-    let page = Some(text(&v, "html_url")).filter(|p| is_web_url(p)).unwrap_or_default();
-    let download = v.get("assets").and_then(|a| a.as_array()).and_then(|assets| {
-        assets.iter().find_map(|a| {
-            let (name, url) = (text(a, "name"), text(a, "browser_download_url"));
-            let sha256 = text(a, "digest").strip_prefix("sha256:").map(str::to_ascii_lowercase).filter(|h| h.len() == 64 && h.bytes().all(|b| b.is_ascii_hexdigit()));
-            (name.to_ascii_lowercase().ends_with(ASSET_SUFFIX) && is_web_url(&url)).then(|| Download { name, url, size: a.get("size").and_then(|s| s.as_u64()).unwrap_or(0), sha256 })
-        })
-    });
-    Ok(Release { version, name, notes: text(&v, "body"), page, download })
-}
-
-/// True when version `remote` ("0.2.3") is later than `local`. Parts are
-/// compared as numbers; a missing part counts as 0, and anything after a
-/// part's digits ("3-beta") is ignored.
-pub fn is_newer(remote: &str, local: &str) -> bool {
-    let parts = |v: &str| -> Vec<u64> {
-        let v = v.trim().strip_prefix(['v', 'V']).unwrap_or(v.trim());
-        v.split('.').map(|p| p.chars().take_while(char::is_ascii_digit).collect::<String>().parse().unwrap_or(0)).collect()
-    };
-    let (r, l) = (parts(remote), parts(local));
-    for i in 0..r.len().max(l.len()) {
-        let (a, b) = (r.get(i).copied().unwrap_or(0), l.get(i).copied().unwrap_or(0));
-        if a != b {
-            return a > b;
-        }
-    }
-    false
 }
 
 #[cfg(test)]
