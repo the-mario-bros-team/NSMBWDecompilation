@@ -36,10 +36,14 @@ use crate::game::bases::*;
 /// high - the gate and all three calls are explicit.
 pub unsafe fn da_kokoopa_search_fire_execute_state_wait(actor: usize) {
     // observed: the C drops the `this` argument of 0x806B96F0; it stays in r3.
-    spawn_magicattack_st_806b96f0(actor);
+    crate::platform::call1(crate::platform::rel(0x806B_96F0usize), actor as u32);
     if DaKokoopaSearchFire::at(actor as usize).unk_460() != 0 {
-        vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_C680));
-        platform::in_frame(crate::platform::rel(0x806B_92C0u32), || rebuild_actor_matrix_806b92c0(actor));
+        vmethod1(
+            actor + DActorState::OFFSET_STATE_MGR,
+            0x18,
+            crate::platform::rel(0x8082_C680),
+        );
+        crate::platform::call1(crate::platform::rel(0x806B_92C0usize), actor as u32);
         vmethod0(actor + DActorState::OFFSET_STATE_MGR, 0x1C);
     }
 }
@@ -201,17 +205,25 @@ pub unsafe fn da_kokoopa_search_fire_execute_state_move(this: usize) {
 
     abi_call1!(0x8006_CD40, this);
     if (DaKokoopaSearchFire::at(this as usize).unk_470() as i32) > 0 {
-        DaKokoopaSearchFire::at(this as usize).set_unk_470(DaKokoopaSearchFire::at(this as usize).unk_470().wrapping_sub(1));
-        spawn_magicattack_st_806b96f0(this);
+        DaKokoopaSearchFire::at(this as usize).set_unk_470(
+            DaKokoopaSearchFire::at(this as usize)
+                .unk_470()
+                .wrapping_sub(1),
+        );
+        crate::platform::call1(crate::platform::rel(0x806B_96F0usize), this as u32);
     }
-    spawn_magicattack_806b96c0(this);
+    crate::platform::call1(crate::platform::rel(0x806B_96C0usize), this as u32);
 
-    if platform::in_frame(crate::platform::rel(0x806B_94E0u32), || detect_collision_state_806b94e0(this)) == 0 {
+    if crate::platform::call1(crate::platform::rel(0x806B_94E0usize), this as u32) == 0 {
         let remaining = (DaKokoopaSearchFire::at(this as usize).unk_480() as i32) - 1;
         DaKokoopaSearchFire::at(this as usize).set_unk_480(remaining as u32);
         if remaining < 1 {
             actor_method0(this, 0xE4);
-            vmethod1(this + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_C700));
+            vmethod1(
+                this + DActorState::OFFSET_STATE_MGR,
+                0x18,
+                crate::platform::rel(0x8082_C700),
+            );
         } else {
             let period = abi_call1!(crate::platform::rel(0x80C3_DFB0), global) as i32;
             // `divw` by zero leaves the dividend as the remainder (no trap).
@@ -222,16 +234,23 @@ pub unsafe fn da_kokoopa_search_fire_execute_state_move(this: usize) {
                 if abi_call1!(0x8005_F900, selector) == 0
                     || (mask & ((1u64 << ((selector & 0xFF) & 63)) as u32)) == 0
                 {
-                    DaKokoopaSearchFire::at(this as usize).set_player_no(platform::in_frame(crate::platform::rel(0x806B_9740u32), || pick_random_player_slot_806b9740(this)));
+                    DaKokoopaSearchFire::at(this as usize).set_player_no(crate::platform::call1(
+                        crate::platform::rel(0x806B_9740usize),
+                        this as u32,
+                    ));
                 }
                 if DaKokoopaSearchFire::at(this as usize).player_no() < 4 {
                     // unknown: 0x806B9800 is the untranslated next-angle picker;
                     // its result is stored as a halfword.
-                    DaKokoopaSearchFire::at(this as usize).set_unk_47c(abi_call1!(crate::platform::rel(0x806B_9800), this) as u16);
+                    DaKokoopaSearchFire::at(this as usize).set_unk_47c(abi_call1!(
+                        crate::platform::rel(0x806B_9800),
+                        this
+                    )
+                        as u16);
                 }
             }
         }
-        platform::in_frame(crate::platform::rel(0x806B_92C0u32), || rebuild_actor_matrix_806b92c0(this));
+        crate::platform::call1(crate::platform::rel(0x806B_92C0usize), this as u32);
     } else {
         actor_method0(this, 0xE0);
         abi_call1!(0x8016_2510, this);

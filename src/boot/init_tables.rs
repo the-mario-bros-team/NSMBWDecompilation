@@ -112,9 +112,15 @@ pub unsafe fn init_tables() {
         // observed: `cmplw r31,r4; beq` at 0x80004288..0x8000428C - a block that
         // is already in place is not copied and not flushed.
         if dst != src {
+            #[cfg(feature = "guest-memory")]
+            platform::call3(0x8000_4364, dst, src, size);
+            #[cfg(not(feature = "guest-memory"))]
             mem::memcpy(dst as usize, src as usize, size);
             // observed: `mr r3,r31; mr r4,r30; bl 0x80004330` - flush the
             // destination range with the same size as the copy.
+            #[cfg(feature = "guest-memory")]
+            platform::call2(0x8000_4330, dst, size);
+            #[cfg(not(feature = "guest-memory"))]
             cache::flush_cache(dst, size as i32);
         }
         triple += TRIPLET_SIZE;
@@ -135,6 +141,9 @@ pub unsafe fn init_tables() {
         // compiler's copy of the source-level `if (size != 0)`. Kept for
         // control-flow fidelity.
         if size != 0 {
+            #[cfg(feature = "guest-memory")]
+            platform::call3(0x8000_46B4, dst, 0, size);
+            #[cfg(not(feature = "guest-memory"))]
             mem::memset_wrapper(dst as usize, 0, size);
         }
         pair += PAIR_SIZE;

@@ -64,16 +64,19 @@ pub unsafe fn da_waki_parabom_execute_state_waki(this: usize) {
         return;
     }
 
-    let x = platform::in_frame(rel(0x8074_B8D0u32), || para_bomb_spawner_pick_free_x_8074b8d0(this));
+    let x = platform::guest_fn!(rel(0x8074_B8D0usize), fn(usize) -> f32)(this);
     // observed: the point is `r1 + 8` and goes to `bl 0x8074B880`, which
     // copies it to its own `r1 + 8` and spawns from there.
-    let point = crate::platform::GuestLocal::at_frame(8, [
-        x,
-        body.pos().y(),
-        platform::read_f32(rel(0x807C_E618)),
-    ]);
+    let point = crate::platform::GuestLocal::at_frame(
+        8,
+        [x, body.pos().y(), platform::read_f32(rel(0x807C_E618))],
+    );
     let point_ptr = point.as_ptr() as usize;
-    let played = platform::in_frame(rel(0x8074_B880u32), || para_bomb_spawner_construct_actor_86_at_pos_8074b880(this, point_ptr));
+    let played = crate::platform::call2(
+        crate::platform::rel(0x8074_B880usize),
+        this as u32,
+        point_ptr as u32,
+    );
     if played == 0 {
         return;
     }
@@ -90,9 +93,14 @@ pub unsafe fn da_waki_parabom_execute_state_waki(this: usize) {
         );
     } else {
         let row = waki.unk_3e0();
-        waki.set_unk_3d8(platform::read_i32((delays.as_ptr() as u32).wrapping_add(row << 2) as usize));
+        waki.set_unk_3d8(platform::read_i32(
+            (delays.as_ptr() as u32).wrapping_add(row << 2) as usize,
+        ));
         let back = 3u32.wrapping_sub(old as u32) << 2;
-        platform::write_f32((this as u32).wrapping_add(back).wrapping_add(0x3E4) as usize, x);
+        platform::write_f32(
+            (this as u32).wrapping_add(back).wrapping_add(0x3E4) as usize,
+            x,
+        );
     }
 }
 
@@ -341,8 +349,16 @@ pub unsafe fn para_bomb_spawner_pick_free_x_8074b8d0(actor: usize) -> f32 {
         let slot = abi_call1!(0x800B_2EE0, bound);
         // The candidate is stored to the stack slot passed to `para_bomb_spawner_is_x_free_8074ba10`
         // and reloaded from it on success, so model the reload.
-        let mut candidate = crate::platform::GuestLocal::<f32>::at_frame(8, 24.0f32 + (base + 48.0f32 * slot as i32 as f32));
-        if para_bomb_spawner_is_x_free_8074ba10(actor, (candidate.as_mut_ptr() as *mut f32) as usize) != 0 {
+        let mut candidate = crate::platform::GuestLocal::<f32>::at_frame(
+            8,
+            24.0f32 + (base + 48.0f32 * slot as i32 as f32),
+        );
+        if platform::call2(
+            rel(0x8074_BA10usize),
+            actor as u32,
+            candidate.as_mut_ptr() as u32,
+        ) != 0
+        {
             return *candidate;
         }
     }

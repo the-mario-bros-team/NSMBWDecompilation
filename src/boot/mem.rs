@@ -632,6 +632,9 @@ pub unsafe fn memset(dst: usize, value: u8, len: u32) {
 /// call site in `init_tables` (`r3 = pair[0]`, `r4 = 0`, `r5 = pair[1]`)
 /// confirms the three-argument form.
 pub unsafe fn memset_wrapper(dst: usize, value: u8, len: u32) -> usize {
+    #[cfg(feature = "guest-memory")]
+    platform::call3(0x8000_4600, dst as u32, value as u32, len);
+    #[cfg(not(feature = "guest-memory"))]
     memset(dst, value, len);
     dst
 }

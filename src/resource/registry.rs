@@ -2905,7 +2905,7 @@ pub unsafe fn mount_queue_drain(this: usize) {
 /// # Confidence
 /// high - one argument-forwarding call and a literal `li r3,0`.
 pub unsafe fn forward_to_mount_queue_drain_8016b190(this: usize) -> u32 {
-    mount_queue_drain(this);
+    crate::platform::call1(0x8016_B770, this as u32);
     0
 }
 

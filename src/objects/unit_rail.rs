@@ -35,7 +35,7 @@ use crate::game::layouts::{FBase};
 /// medium - the call is literal; the receiver is restored from
 /// [`load_rail_model_80745550`]'s own export.
 pub unsafe fn forward_to_load_rail_model_80745270(actor: usize) -> u32 {
-    crate::platform::in_frame(crate::platform::rel(0x8074_5550u32), || load_rail_model_80745550(actor));
+    crate::platform::call1(crate::platform::rel(0x8074_5550usize), actor as u32);
     1
 }
 
@@ -117,10 +117,32 @@ pub unsafe fn apply_rail_anim_params_80745380(actor: usize) {
     // `lwz r4,-0x6228(r4)`: `0x80429DD8` holds a pointer; the variant is its
     // word `+0x40`.
     let variant = platform::read_u32(platform::read_u32(0x8042_9DD8) as usize + 0x40) as usize;
-    let mut first = crate::platform::GuestLocal::new( [crate::game::layouts::Rel808107C8Record::at(crate::platform::rel(0x8081_07C8)).entry(variant)]);
-    crate::platform::in_frame(crate::platform::rel(0x8074_5490u32), || write_rail_model_nodes_80745490(actor, 1, first.as_mut_ptr() as usize));
-    let mut second = crate::platform::GuestLocal::new( [crate::game::layouts::Rel808107DCRecord::at(crate::platform::rel(0x8081_07DC)).entry(variant)]);
-    crate::platform::in_frame(crate::platform::rel(0x8074_5490u32), || write_rail_model_nodes_80745490(actor, 2, second.as_mut_ptr() as usize));
+    let mut first = crate::platform::GuestLocal::at_frame(
+        0xc,
+        [
+            crate::game::layouts::Rel808107C8Record::at(crate::platform::rel(0x8081_07C8))
+                .entry(variant),
+        ],
+    );
+    crate::platform::call3(
+        crate::platform::rel(0x8074_5490usize),
+        actor as u32,
+        1,
+        first.as_mut_ptr() as u32,
+    );
+    let mut second = crate::platform::GuestLocal::at_frame(
+        8,
+        [
+            crate::game::layouts::Rel808107DCRecord::at(crate::platform::rel(0x8081_07DC))
+                .entry(variant),
+        ],
+    );
+    crate::platform::call3(
+        crate::platform::rel(0x8074_5490usize),
+        actor as u32,
+        2,
+        second.as_mut_ptr() as u32,
+    );
 }
 
 /// Binds the `rail_mat` material and applies two per-variant words.

@@ -13747,8 +13747,8 @@ pub unsafe fn strip_model_reinit(this: usize, angle: u32) {
 /// block is compacted into the equivalent loop because every copy advances
 /// `x` by exactly one step.
 pub unsafe fn lift_fill_cell_matrix_blocks_by_pitch(base: usize, columns_raw: i32, rows_raw: u32) {
-    let columns = grid_cell_count_round_up_third(columns_raw as u32);
-    let rows = row_length_halve_reject_ten_plus(rows_raw);
+    let columns = platform::call1(0x800B_E910, columns_raw as u32);
+    let rows = platform::call1(0x800B_E930, rows_raw);
     let start_x = (((columns_raw as u32).wrapping_sub(2)) % 3 * 8 + 0x10) as f32;
     let step_x = read_f32(W100_F_68EC);
     let step_y = read_f32(W100_F_68E8);
@@ -13766,8 +13766,9 @@ pub unsafe fn lift_fill_cell_matrix_blocks_by_pitch(base: usize, columns_raw: i3
             SLiftCellS::at(cursor as usize).set_reference_word_c(word_c);
             SLiftCellS::at(cursor as usize).set_origin_x(x);
             SLiftCellS::at(cursor as usize).set_origin_y(y);
-            crate::game::layouts::RecLiftFillCellMatrixBlocksByPitchCursor::at(cursor as usize).set_origin_z( tail);
-            cursor += 0x84;
+            crate::game::layouts::RecLiftFillCellMatrixBlocksByPitchCursor::at(cursor as usize)
+                .set_origin_z(tail);
+            cursor = (cursor as u32).wrapping_add(0x84) as usize;
             x += step_x;
         }
         y -= step_y;
@@ -13808,20 +13809,28 @@ pub unsafe fn lift_fill_cell_matrix_blocks_by_pitch(base: usize, columns_raw: i3
 ///
 /// # Confidence
 /// high - the two grid helpers, the copy and the per-cell call are literal.
-pub unsafe fn lift_copy_matrix_template_to_all_cells(this: usize, record: usize, columns: u32, rows: u32) {
-    let column_count = grid_cell_count_round_up_third(columns);
-    let row_count = row_length_halve_reject_ten_plus(rows);
+pub unsafe fn lift_copy_matrix_template_to_all_cells(
+    this: usize,
+    record: usize,
+    columns: u32,
+    rows: u32,
+) {
+    let column_count = platform::call1(0x800B_E910, columns);
+    let row_count = platform::call1(0x800B_E930, rows);
     let mut cursor = this + 0x4a4;
     // `addi r4,r1,8`.
     let mut matrix = crate::platform::GuestLocal::at_frame(8, [0u32; 12]);
     for _row in 0..row_count {
         for _column in 0..column_count {
             for (word, slot) in matrix.iter_mut().enumerate() {
-                *slot = crate::game::layouts::RecLiftCopyMatrixTemplateToAllCellsRecord::at(record as usize).unk_0(word);
+                *slot = crate::game::layouts::RecLiftCopyMatrixTemplateToAllCellsRecord::at(
+                    record as usize,
+                )
+                .unk_0(word);
             }
             let copy = matrix.as_mut_ptr() as usize;
-            platform::in_frame(0x800B_E880, || sprite_rebuild_transform_from_origin(cursor, copy));
-            cursor += 0x84;
+            crate::platform::call2(0x800B_E880, cursor as u32, copy as u32);
+            cursor = (cursor as u32).wrapping_add(0x84) as usize;
         }
     }
 }
@@ -14076,7 +14085,8 @@ pub unsafe fn lift_build_rotated_matrix_to_cell_writers(
     columns: u32,
     rows: u32,
     mask: u32,
-    angle: u16,) {
+    angle: u16,
+) {
     let m_vec3 = MVec3::at(position);
     // `addi r3,r1,0x70`: filled whole by `0x801C0BD0`.
     let matrix = crate::platform::GuestLocal::at_frame_unwritten(0x70, [0u32; 12]);
@@ -14098,10 +14108,16 @@ pub unsafe fn lift_build_rotated_matrix_to_cell_writers(
     // (read again after it) `addi r4,r1,0x10` for `0x800BF970`.
     let first_copy = crate::platform::GuestLocal::at_frame(0x40, *matrix);
     let first = first_copy.as_ptr() as usize;
-    platform::in_frame(0x800B_F7D0, || lift_refresh_3x3_cell_block_prune_corners(this, first, columns, rows));
+    crate::platform::call4(
+        0x800B_F7D0,
+        this as u32,
+        first as u32,
+        columns as u32,
+        rows as u32,
+    );
     let second_copy = crate::platform::GuestLocal::at_frame(0x10, *matrix);
     let second = second_copy.as_ptr() as usize;
-    platform::in_frame(0x800B_F970, || lift_copy_matrix_template_masked_cells(this, second, mask));
+    crate::platform::call3(0x800B_F970, this as u32, second as u32, mask as u32);
 }
 
 // ---------------------------------------------------------------------------
@@ -32902,7 +32918,7 @@ pub unsafe fn forward_to_d_player_mdl_callback_timing_a_800bd6a0(this: usize, ta
 /// high - every block offset, record offset, name address, count and the
 /// `this + 4` heap argument are literal.
 pub unsafe fn panel_build_six_model_switch_pairs(this: usize) {
-    crate::platform::in_frame(0x800D_3380, || crate::engine::display::d_player_mdl_create_player_model(this));
+    crate::platform::call1(0x800D_3380, this as u32);
     let records = DKinopioMdl::at(this).character_name() as usize;
 
     let pairs: [(usize, usize, usize, u32, bool); 6] = [
@@ -32914,7 +32930,8 @@ pub unsafe fn panel_build_six_model_switch_pairs(this: usize) {
         (0x850, 0x14, B268_STR_PKB_SWITCH, 1, false),
     ];
 
-    for &(block, name_offset, switch, count, switch_first) in &pairs {
+    for (index, &(block, name_offset, switch, count, switch_first)) in pairs.iter().enumerate() {
+        let slot = 0x34 - 8 * index as u32;
         let handle;
         let resource;
         if switch_first {
@@ -32923,15 +32940,19 @@ pub unsafe fn panel_build_six_model_switch_pairs(this: usize) {
                 (this + DKinopioMdl::OFFSET_ANIM_ARCHIVE) as u32,
                 switch as u32,
             );
-            resource = crate::platform::in_frame(0x8023_9E30, || crate::resource::bres::nw4r_g3d_res_file_get_res_mdl(
-                this + DKinopioMdl::OFFSET_ANIM_ARCHIVE,
-                crate::game::layouts::RecPanelBuildSixModelSwitchPairsRecords::at(records as usize).unk_0(name_offset),
-            ));
+            resource = crate::platform::call2(
+                0x8023_9E30,
+                (this + DKinopioMdl::OFFSET_ANIM_ARCHIVE) as u32,
+                crate::game::layouts::RecPanelBuildSixModelSwitchPairsRecords::at(records as usize)
+                    .unk_0(name_offset) as u32,
+            );
         } else {
-            resource = crate::platform::in_frame(0x8023_9E30, || crate::resource::bres::nw4r_g3d_res_file_get_res_mdl(
-                this + DKinopioMdl::OFFSET_ANIM_ARCHIVE,
-                crate::game::layouts::RecPanelBuildSixModelSwitchPairsRecords::at(records as usize).unk_0(name_offset),
-            ));
+            resource = crate::platform::call2(
+                0x8023_9E30,
+                (this + DKinopioMdl::OFFSET_ANIM_ARCHIVE) as u32,
+                crate::game::layouts::RecPanelBuildSixModelSwitchPairsRecords::at(records as usize)
+                    .unk_0(name_offset) as u32,
+            );
             handle = platform::call2(
                 C267_FN_8023A200,
                 (this + DKinopioMdl::OFFSET_ANIM_ARCHIVE) as u32,
@@ -32940,16 +32961,17 @@ pub unsafe fn panel_build_six_model_switch_pairs(this: usize) {
         }
 
         // The callee reads both through their addresses: guest copies.
-        let resource = crate::platform::GuestLocal::new(resource);
-        let handle = crate::platform::GuestLocal::new(handle);
-        let _ = crate::platform::in_frame(0x8016_6830, || crate::resource::registry::m3d_anm_tex_pat_create(
-            this + block,
-            resource.as_ptr() as usize,
-            handle.as_ptr() as usize,
-            this + DKinopioMdl::OFFSET_HEAP,
+        let resource = crate::platform::GuestLocal::at_frame(slot, resource);
+        let handle = crate::platform::GuestLocal::at_frame(slot - 4, handle);
+        let _ = crate::platform::call6(
+            0x8016_6830,
+            (this + block) as u32,
+            resource.as_ptr() as u32,
+            handle.as_ptr() as u32,
+            (this + DKinopioMdl::OFFSET_HEAP) as u32,
             0,
-            count,
-        ));
+            count as u32,
+        );
     }
 }
 
@@ -33209,15 +33231,24 @@ pub unsafe fn record_change_mode_reseed_active_index(this: usize, mode: u32) {
 /// `0x863` group id is `// inferred:` from the sibling `0x8016A3A0` callers.
 pub unsafe fn record_build_all_model_parts(this: usize) {
     let mario_mdl = DMarioMdl::at(this);
-    crate::platform::in_frame(0x800D_3380, || crate::engine::display::d_player_mdl_create_player_model(this));
+    crate::platform::call1(0x800D_3380, this as u32);
 
     let row = mario_mdl.character_name() as usize;
-    let head = platform::call2(C267_FN_8023A200, (this + DMarioMdl::OFFSET_ANIM_ARCHIVE) as u32, C268_STR_PH_WAIT);
+    let head = platform::call2(
+        C267_FN_8023A200,
+        (this + DMarioMdl::OFFSET_ANIM_ARCHIVE) as u32,
+        C268_STR_PH_WAIT,
+    );
 
-    let mut part = crate::platform::GuestLocal::new( [0u32; 1]);
-    let mut handle = crate::platform::GuestLocal::new( [head]);
-
-    part[0] = crate::platform::in_frame(0x8023_9E30, || crate::resource::bres::nw4r_g3d_res_file_get_res_mdl(this + DMarioMdl::OFFSET_ANIM_ARCHIVE, SVariantNameRowS::at(row as usize).name_for_6c0()));
+    let part = crate::platform::GuestLocal::at_frame(
+        0x30,
+        crate::platform::call2(
+            0x8023_9E30,
+            (this + DMarioMdl::OFFSET_ANIM_ARCHIVE) as u32,
+            SVariantNameRowS::at(row as usize).name_for_6c0() as u32,
+        ),
+    );
+    let handle = crate::platform::GuestLocal::at_frame(0x2c, head);
     let _ = platform::call6(
         C268_FN_80166830,
         (this + DMarioMdl::OFFSET_HEAD_PART) as u32,
@@ -33228,7 +33259,15 @@ pub unsafe fn record_build_all_model_parts(this: usize) {
         2,
     );
 
-    part[0] = crate::platform::in_frame(0x8023_9E30, || crate::resource::bres::nw4r_g3d_res_file_get_res_mdl(this + DMarioMdl::OFFSET_ANIM_ARCHIVE, SVariantNameRowS::at(row as usize).name_for_718()));
+    let part = crate::platform::GuestLocal::at_frame(
+        0x28,
+        crate::platform::call2(
+            0x8023_9E30,
+            (this + DMarioMdl::OFFSET_ANIM_ARCHIVE) as u32,
+            SVariantNameRowS::at(row as usize).name_for_718() as u32,
+        ),
+    );
+    let handle = crate::platform::GuestLocal::at_frame(0x24, head);
     let _ = platform::call6(
         C268_FN_80166830,
         (this + DMarioMdl::OFFSET_PART_718) as u32,
@@ -33239,7 +33278,15 @@ pub unsafe fn record_build_all_model_parts(this: usize) {
         2,
     );
 
-    part[0] = crate::platform::in_frame(0x8023_9E30, || crate::resource::bres::nw4r_g3d_res_file_get_res_mdl(this + DMarioMdl::OFFSET_ANIM_ARCHIVE, SVariantNameRowS::at(row as usize).name_for_6ec()));
+    let part = crate::platform::GuestLocal::at_frame(
+        0x20,
+        crate::platform::call2(
+            0x8023_9E30,
+            (this + DMarioMdl::OFFSET_ANIM_ARCHIVE) as u32,
+            SVariantNameRowS::at(row as usize).name_for_6ec() as u32,
+        ),
+    );
+    let handle = crate::platform::GuestLocal::at_frame(0x1c, head);
     let _ = platform::call6(
         C268_FN_80166830,
         (this + DMarioMdl::OFFSET_PART_6EC) as u32,
@@ -33250,10 +33297,20 @@ pub unsafe fn record_build_all_model_parts(this: usize) {
         2,
     );
 
-    part[0] = crate::platform::in_frame(0x8023_9E30, || crate::resource::bres::nw4r_g3d_res_file_get_res_mdl(this + DMarioMdl::OFFSET_ANIM_ARCHIVE, SVariantNameRowS::at(row as usize).name_for_668()));
-    let body_switch =
-        platform::call2(C267_FN_8023A200, (this + DMarioMdl::OFFSET_ANIM_ARCHIVE) as u32, D267_STR_PB_SWITCH);
-    let body_switch = crate::platform::GuestLocal::new( [body_switch]);
+    let part = crate::platform::GuestLocal::at_frame(
+        0x18,
+        crate::platform::call2(
+            0x8023_9E30,
+            (this + DMarioMdl::OFFSET_ANIM_ARCHIVE) as u32,
+            SVariantNameRowS::at(row as usize).name_for_668() as u32,
+        ),
+    );
+    let body_switch = platform::call2(
+        C267_FN_8023A200,
+        (this + DMarioMdl::OFFSET_ANIM_ARCHIVE) as u32,
+        D267_STR_PB_SWITCH,
+    );
+    let body_switch = crate::platform::GuestLocal::at_frame(0x14, [body_switch]);
     let _ = platform::call6(
         C268_FN_80166830,
         (this + DMarioMdl::OFFSET_BODY_PART) as u32,
@@ -33266,8 +33323,17 @@ pub unsafe fn record_build_all_model_parts(this: usize) {
 
     let character = mario_mdl.character() as usize;
     for index in 0..2 {
-        let name = crate::game::layouts::GlbC268TableAt802f10f0::at(C268_TABLE_802F10F0 as usize).unk_0(character).unk_0(index);
-        let mut animation = crate::platform::GuestLocal::new( [crate::platform::in_frame(0x8023_9E30, || crate::resource::bres::nw4r_g3d_res_file_get_res_mdl(this + DMarioMdl::OFFSET_ANIM_ARCHIVE, name))]);
+        let name = crate::game::layouts::GlbC268TableAt802f10f0::at(C268_TABLE_802F10F0 as usize)
+            .unk_0(character)
+            .unk_0(index);
+        let mut animation = crate::platform::GuestLocal::at_frame(
+            0x10,
+            [crate::platform::call2(
+                0x8023_9E30,
+                (this + DMarioMdl::OFFSET_ANIM_ARCHIVE) as u32,
+                name as u32,
+            )],
+        );
         let record = this + DMarioMdl::OFFSET_RECORD_ARRAY_828 + index * 0xC;
         let _ = platform::call6(
             C268_FN_8016A3A0,
@@ -33278,17 +33344,29 @@ pub unsafe fn record_build_all_model_parts(this: usize) {
             1,
             0,
         );
-        crate::engine::display::d_py_mdl_base_set_soft_light(this, record as u32);
+        platform::call2(0x800D_5B90, this as u32, record as u32);
     }
 
     let column = if mario_mdl.mode() == 1 { 4 } else { 0 };
-    let name = crate::game::layouts::GlbC268TableAt802f10f0::at(C268_TABLE_802F10F0 as usize).unk_0(character).unk_0_x1(column);
-    let mut animation = crate::platform::GuestLocal::new( [crate::platform::in_frame(0x8023_9E30, || crate::resource::bres::nw4r_g3d_res_file_get_res_mdl(this + DMarioMdl::OFFSET_ANIM_ARCHIVE, name))]);
-    let cap = crate::platform::GuestLocal::new( [platform::call2(
-        C267_FN_8023A200,
-        (this + DMarioMdl::OFFSET_ANIM_ARCHIVE) as u32,
-        D267_STR_PC_SWITCH,
-    )]);
+    let name = crate::game::layouts::GlbC268TableAt802f10f0::at(C268_TABLE_802F10F0 as usize)
+        .unk_0(character)
+        .unk_0_x1(column);
+    let mut animation = crate::platform::GuestLocal::at_frame(
+        0xc,
+        [crate::platform::call2(
+            0x8023_9E30,
+            (this + DMarioMdl::OFFSET_ANIM_ARCHIVE) as u32,
+            name as u32,
+        )],
+    );
+    let cap = crate::platform::GuestLocal::at_frame(
+        8,
+        [platform::call2(
+            C267_FN_8023A200,
+            (this + DMarioMdl::OFFSET_ANIM_ARCHIVE) as u32,
+            D267_STR_PC_SWITCH,
+        )],
+    );
     let _ = platform::call6(
         C268_FN_80166830,
         (this + DMarioMdl::OFFSET_UNK_840) as u32,
