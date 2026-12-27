@@ -1,6 +1,7 @@
 //! Native readers for the game's own data files, working on bytes from the
 //! player's extracted disc (no guest memory):
 //!
+//! * [`assets`]: typed asset IDs, disc paths and archive member lookup.
 //! * [`audio`]: native sound, instrument bank, wave and stream lookup.
 //! * [`scene`]: native course areas, zone spawns, paths and shared assets.
 //! * [`banner`]: the opening banner, icon and sound metadata.
@@ -24,6 +25,7 @@
 //! `cargo run -p game-files --example check -- <extracted game>/DATA/files`
 //! reads every such file of a disc and reports what does not fit.
 
+pub mod assets;
 pub mod audio;
 pub mod banner;
 pub mod bmg;
