@@ -98,8 +98,8 @@ use crate::platform::{self, read_u32, write_u32, read_u8, read_u16, read_f32, wr
 /// `+0x24` and of the `r4` flag word is inferred.
 pub unsafe fn release_object_800067e0(this: usize, flags: i32) -> u32 {
     if this != 0 {
-        if this.wrapping_add(0x24) != 0 {
-            platform::call2(0x8022_9030, this.wrapping_add(0x24) as u32, 0);
+        if (this as u32).wrapping_add(0x24) != 0 {
+            platform::call2(0x8022_9030, (this as u32).wrapping_add(0x24), 0);
         }
         platform::call2(0x802B_63B0, this as u32, 0);
         if flags > 0 {
@@ -1961,12 +1961,15 @@ pub unsafe fn draw_sized_quad_80007860(this: usize) {
     platform::call3(0x801C_0540, at(0x18), at(0x48), at(0x18));
     platform::call2(0x801C_9940, at(0x18), 0);
     platform::call1(0x801C_9A60, 0);
-    // observed 0x80007AF8: the `2^52` bias is at 0x8042B0A8 and the 0.5f at
-    // 0x8042B098; the u16 at model+2 is the only widened integer.
-    let index = model_view.unk_2() as f32;
-    let half = platform::fmuls(0.5, index as f64);
-    let f31 = platform::fmuls(half as f64, obj80007860_this.unk_c() as f64);
-    let f29 = platform::fmuls(half as f64, obj80007860_this.unk_10() as f64);
+    // observed 0x80007AE4/0x80007AEC: the u16s at model+2 and model+4 are
+    // widened by the `2^52` bias at 0x8042B0A8 and scaled by the 0.5f at
+    // 0x8042B098; +2 sizes x (`this+0x0C`), +4 sizes y (`this+0x10`).
+    let width = model_view.unk_2() as f32;
+    let height = platform::read_u16(model as usize + 4) as f32;
+    let half_w = platform::fmuls(0.5, width as f64);
+    let half_h = platform::fmuls(0.5, height as f64);
+    let f31 = platform::fmuls(half_w as f64, obj80007860_this.unk_c() as f64);
+    let f29 = platform::fmuls(half_h as f64, obj80007860_this.unk_10() as f64);
     let f30 = -f31;
     let f28 = -f29;
     platform::call3(0x801C_5570, 128, 0, 4);
@@ -2258,8 +2261,8 @@ pub unsafe fn draw_twenty_quads_8000afa0(this: usize) {
 pub unsafe fn release_object_80006930(this: usize, flags: i32) -> u32 {
     if this != 0 {
         if this != 0 {
-            if this.wrapping_add(0x24) != 0 {
-                platform::call2(0x8022_9030, this.wrapping_add(0x24) as u32, 0);
+            if (this as u32).wrapping_add(0x24) != 0 {
+                platform::call2(0x8022_9030, (this as u32).wrapping_add(0x24), 0);
             }
             platform::call2(0x802B_63B0, this as u32, 0);
         }
@@ -2354,9 +2357,10 @@ pub unsafe fn draw_rotated_quads_80008c50(this: usize) {
     platform::call3(0x801C_0540, at(0x38), at(0x68), at(0x38));
     platform::call2(0x801C_9940, at(0x38), 0);
     platform::call1(0x801C_9A60, 0);
-    let count = g_view.unk_8() as usize;
+    // observed 0x800091A4: the count is reloaded and compared signed (`cmpw`)
+    // on every pass.
     let mut i = 0usize;
-    while i < count {
+    while (i as i32) < g_view.unk_8() as i32 {
         if Obj80008c50G::at(g).unk_17df_by_4(i) != 0 {
             match i % 3 {
                  0 => { platform::call4(0x801C_8790, 0, 0, 0, 4); }
@@ -2379,6 +2383,10 @@ pub unsafe fn draw_rotated_quads_80008c50(this: usize) {
                 b_view.unk_0() as f64,
             );
             let radius = Obj80008c50G::at(g).unk_6c_by_8(i);
+            // observed 0x80008FE0: the sum is stored before `0x801C8430`.
+            platform::write_f32(at(0x28) as usize, x);
+            platform::write_f32(at(0x2C) as usize, y);
+            platform::write_f32(at(0x30) as usize, z);
             platform::write_u32(
                 at(0x1C) as usize,
                 Obj80008c50G::at(g).unk_17dc_by_4(i),
@@ -2390,9 +2398,6 @@ pub unsafe fn draw_rotated_quads_80008c50(this: usize) {
             );
             platform::call2(0x801C_8430, 2, at(0x18));
             platform::call1(0x801C_9A60, 0);
-            platform::write_f32(at(0x28) as usize, x);
-            platform::write_f32(at(0x2C) as usize, y);
-            platform::write_f32(at(0x30) as usize, z);
             let raw = Obj80008c50G::at(g).unk_71b4_by_2(i);
             let angle = |a: u16| platform::fmuls(a as f64, 1.0 / 256.0);
             let s0 = platform::fmuls(radius as f64, p70_sin(angle(raw)) as f64);
@@ -2528,9 +2533,10 @@ pub unsafe fn draw_rotated_quads_80009400(this: usize) {
     platform::call3(0x801C_0540, at(0x38), at(0x68), at(0x38));
     platform::call2(0x801C_9940, at(0x38), 0);
     platform::call1(0x801C_9A60, 0);
-    let count = g_view.unk_8() as usize;
+    // observed 0x8000995C: the count is reloaded and compared signed (`cmpw`)
+    // on every pass.
     let mut i = 0usize;
-    while i < count {
+    while (i as i32) < g_view.unk_8() as i32 {
         if Obj80009400G::at(g).unk_3f3_by_4(i) != 0 {
             match i % 3 {
                  0 => { platform::call4(0x801C_8790, 0, 0, 0, 4); }
@@ -2556,6 +2562,10 @@ pub unsafe fn draw_rotated_quads_80009400(this: usize) {
                 Obj80009400G::at(g).unk_6c_by_8(i) as f64,
                 Obj80009400G::at(g).unk_70_by_8(i) as f64,
             );
+            // observed 0x80009798: the sum is stored before `0x801C8430`.
+            platform::write_f32(at(0x28) as usize, x);
+            platform::write_f32(at(0x2C) as usize, y);
+            platform::write_f32(at(0x30) as usize, z);
             platform::write_u32(
                 at(0x1C) as usize,
                 Obj80009400G::at(g).unk_3f0_by_4(i),
@@ -2567,9 +2577,6 @@ pub unsafe fn draw_rotated_quads_80009400(this: usize) {
             );
             platform::call2(0x801C_8430, 2, at(0x18));
             platform::call1(0x801C_9A60, 0);
-            platform::write_f32(at(0x28) as usize, x);
-            platform::write_f32(at(0x2C) as usize, y);
-            platform::write_f32(at(0x30) as usize, z);
             let raw = Obj80009400G::at(g).unk_116a_by_2(i);
             let angle = |a: u16| platform::fmuls(a as f64, 1.0 / 256.0);
             let s0 = platform::fmuls(radius as f64, p70_sin(angle(raw)) as f64);
@@ -3298,10 +3305,11 @@ pub unsafe fn draw_pair_quads_8000c020(this: usize) {
 pub unsafe fn release_sub_slots_80010140(this: usize, flags: i32) -> u32 {
     if this != 0 {
         platform::write_u32(0x8042_9BFC, 0);
-        for offset in [0x344usize, 0x308, 0x2CC, 0x290, 0x254, 0x218, 0x1DC, 0x1A0] {
-            let sub = this.wrapping_add(offset);
+        // `addic.` tests the 32-bit sums, so they wrap at 2^32.
+        for offset in [0x344u32, 0x308, 0x2CC, 0x290, 0x254, 0x218, 0x1DC, 0x1A0] {
+            let sub = (this as u32).wrapping_add(offset);
             if sub != 0 && sub.wrapping_add(24) != 0 {
-                platform::call2(0x8015_F9F0, sub.wrapping_add(24) as u32, 0);
+                platform::call2(0x8015_F9F0, sub.wrapping_add(24), 0);
             }
         }
         platform::call2(0x800C_89A0, this.wrapping_add(8) as u32, u32::MAX);
@@ -4405,8 +4413,9 @@ pub unsafe fn course_select_guide_execute_state_world_course_on_stage_wait(this:
     if d_course_select_guide.unk_448() != 0 || d_course_select_guide.unk_442() != 0 || d_course_select_guide.unk_437() != 0 {
         return;
     }
+    // `cmpwi`/`ble`: the counter is signed.
     let count = d_course_select_guide.unk_424();
-    if count > 0 {
+    if count as i32 > 0 {
         d_course_select_guide.set_unk_424(count - 1);
         return;
     }
@@ -4537,8 +4546,9 @@ pub unsafe fn course_select_guide_execute_state_guide_on_stage_wait(this: usize)
     if d_course_select_guide.unk_43b() != 0 {
         return this as u32;
     }
+    // `cmpwi`/`ble`: the counter is signed.
     let count = d_course_select_guide.unk_428();
-    if count > 0 {
+    if count as i32 > 0 {
         d_course_select_guide.set_unk_428(count - 1);
         return this as u32;
     }

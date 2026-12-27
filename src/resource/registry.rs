@@ -1411,6 +1411,9 @@ pub unsafe fn res_info_set_res(this: usize, callback: usize) -> i32 {
         }
         d_res_info.set_archive(cmd_view.archive());
         d_res_info.set_arc_binary(platform::call1(DVD_GET_ARC_BINARY, cmd));
+        // `lwz r3,0x24(r30)`: the command is reloaded after the call.
+        let cmd = d_res_info.dvd_cmd();
+        let cmd_view = MDvdMountMemArchive::at(cmd as usize);
         d_res_info.set_mount_heap(cmd_view.heap());
         d_res_info.set_archive_size(cmd_view.unk_18());
         platform::call1(DVD_CMD_DESTROY, cmd);
@@ -1439,7 +1442,8 @@ pub unsafe fn res_info_set_res(this: usize, callback: usize) -> i32 {
             return -1;
         }
 
-        let status = res_info_load_res(this, callback);
+        // `bl 0x800DEDB0` ([`res_info_load_res`]).
+        let status = platform::call2(0x800D_EDB0, this as u32, callback as u32) as i32;
         platform::call0(HEAP_RESTORE_CURRENT);
         platform::call1(HEAP_ADJUST_FRM, data_heap);
         if status == -1 {
@@ -1852,16 +1856,18 @@ pub unsafe fn dres_new_res_info(this: usize) -> u32 {
 pub unsafe fn dres_sync_all_res(this: usize) -> u32 {
     let d_res = DRes::at(this);
     let mut slot = d_res.arc_infos() as usize;
-    let count = d_res.num_arcs() as u32;
-    let callback = d_res.callback();
-    for _ in 0..count {
+    // The count (`+0x04`) and callback (`+0x08`) are reloaded on every pass,
+    // and each slot goes through `bl 0x800DEBA0` ([`res_info_set_res`]).
+    let mut index = 0i32;
+    while index < d_res.num_arcs() as i32 {
         if DResInfo::at(slot).dvd_cmd() != 0 {
-            let status = res_info_set_res(slot, callback as usize);
+            let status = platform::call2(0x800D_EBA0, slot as u32, d_res.callback() as u32) as i32;
             if status > 0 {
                 return 1;
             }
         }
         slot += INFO_STRIDE;
+        index += 1;
     }
     0
 }
@@ -1910,15 +1916,18 @@ pub unsafe fn dres_get_res(
 ) -> u32 {
     let mut info = crate::platform::GuestLocal::new( [0u32; 2]);
     let mut data = 0u32;
-    let slot = bres::d_res_get_res_info_loaded(this, arc_name);
+    // `bl 0x800DF640` (getResInfoLoaded) and `bl 0x802B76C0` (getFile) are
+    // real calls in the original, so they stay guest calls here.
+    let slot = platform::call2(0x800D_F640, this as u32, arc_name as u32);
     let slot_view = DResInfo::at(slot as usize);
     if slot != 0 {
         let archive = slot_view.archive();
         if archive != 0 {
-            data = bres::egg_archive_get_file(
-                archive as usize,
-                res_path,
-                info.as_mut_ptr() as usize,
+            data = platform::call3(
+                0x802B_76C0,
+                archive,
+                res_path as u32,
+                info.as_mut_ptr() as u32,
             );
         }
     }
@@ -2267,7 +2276,8 @@ pub unsafe fn dres_mng_destroy(this: usize, deleting: i32) -> usize {
         return 0;
     }
     platform::write_u32(G_RES_MNG_INSTANCE, 0);
-    dres_destroy(this + 0x04, -1);
+    // `bl 0x800DEF70` ([`dres_destroy`]) with `r4 = -1`.
+    platform::call2(0x800D_EF70, (this + 0x04) as u32, -1i32 as u32);
     if deleting > 0 {
         platform::call1(HEAP_DELETE, this as u32);
     }
@@ -2374,9 +2384,10 @@ pub unsafe fn dres_mng_set_res_array(
     count: u32,
     heap: usize,
 ) {
-    for index in 0..count {
+    // `cmpw r30,r28`: the count is signed, so a negative one loads nothing.
+    for index in 0..(count as i32).max(0) {
         let name = platform::read_u32(names + index as usize * 4);
-        dres_set_res(this + 0x04, name as usize, path, 0, heap);
+        platform::call5(0x800D_F080, (this + 0x04) as u32, name, path as u32, 0, heap as u32);
     }
 }
 
@@ -2462,9 +2473,10 @@ pub unsafe fn dres_mng_set_res(this: usize, folder: usize, name: usize, heap: us
 pub unsafe fn mount_cmd_destroy_wait(this: usize, deleting: i32) -> usize {
     if this != 0 {
         platform::write_u32(this, MOUNT_CMD_BASE_VTABLE as u32);
-        mount_cmd_wait_done(this);
+        // `bl 0x8016B4F0` ([`mount_cmd_wait_done`]), `bl 0x8016B4B0` ([`mount_cmd_free`]).
+        platform::call1(0x8016_B4F0, this as u32);
         if deleting > 0 {
-            mount_cmd_free(this);
+            platform::call1(0x8016_B4B0, this as u32);
         }
     }
     this
@@ -3620,9 +3632,10 @@ pub unsafe fn mount_probe_path(path: usize, tag_out: usize) -> i32 {
 /// high - the null guard, wait, guard and free are explicit.
 pub unsafe fn mount_call_cmd_destroy(this: usize, deleting: i32) -> usize {
     if this != 0 {
-        mount_cmd_destroy_wait(this, 0);
+        // `bl 0x8016B440` ([`mount_cmd_destroy_wait`]), `bl 0x8016B4B0` ([`mount_cmd_free`]).
+        platform::call2(0x8016_B440, this as u32, 0);
         if deleting > 0 {
-            mount_cmd_free(this);
+            platform::call1(0x8016_B4B0, this as u32);
         }
     }
     this
@@ -3944,7 +3957,8 @@ pub unsafe fn mount_mem_cmd_execute(this: usize) -> u32 {
         } else {
             0xFFFF_FFFC
         };
-        archive = bres::egg_archive_mount(loaded as usize, heap, flags);
+        // `bl 0x802B75B0` (EGG::Archive::mount) is a real call in the original.
+        archive = platform::call3(0x802B_75B0, loaded as u32, heap, flags);
     }
 
     if archive == 0 {
@@ -3956,7 +3970,8 @@ pub unsafe fn mount_mem_cmd_execute(this: usize) -> u32 {
         m_dvd_mount_mem_archive.set_archive(archive);
     }
 
-    mount_cmd_mark_done(this);
+    // `bl 0x8016B4D0` ([`mount_cmd_mark_done`]).
+    platform::call1(0x8016_B4D0, this as u32);
     (m_dvd_mount_mem_archive.archive() != 0) as u32
 }
 
@@ -4172,6 +4187,12 @@ const FN_OS_CANCEL_THREAD: usize = 0x801B_5490;
 const FN_UT_LIST_INIT: usize = 0x8022_8DD0;
 /// `0x80228DF0` - NW4R list append (`list, node`).
 const FN_UT_LIST_APPEND: usize = 0x8022_8DF0;
+/// `EGG::Heap::alloc(size, align, heap)`.
+const FN_HEAP_ALLOC: usize = 0x802B_8CC0;
+/// `OSInitMessageQueue`.
+const FN_OS_INIT_MESSAGE_QUEUE: usize = 0x801B_2390;
+/// [`mount_stream_init_queue`] in the original (takes the heap in `r5`).
+const FN_STREAM_INIT_QUEUE: usize = 0x802B_A800;
 /// `0x80228F80` - NW4R list remove (`list, node`).
 const FN_UT_LIST_REMOVE: usize = 0x8022_8F80;
 /// `0x80228FF0` - NW4R list iterator (`list, previous -> node`).
@@ -4327,23 +4348,26 @@ pub unsafe fn mount_stream_base_init(
     egg_thread.set_heap(heap as u32);
     let aligned_stack = stack_size & 0xFFFF_FFE0;
     egg_thread.set_stack_size(aligned_stack);
-    let stack = archive::arc_heap_allocate(aligned_stack, 0x20, heap);
+    // Both allocations are `bl 0x802B8CC0`; the second reloads the heap from
+    // `+0x04`, and OSCreateThread reloads the stack fields.
+    let stack = platform::call3(FN_HEAP_ALLOC, aligned_stack, 0x20, heap as u32);
     egg_thread.set_stack(stack);
-    let thread = archive::arc_heap_allocate(OS_THREAD_SIZE as u32, 0x20, heap);
+    let thread = platform::call3(FN_HEAP_ALLOC, OS_THREAD_SIZE as u32, 0x20, egg_thread.heap());
     egg_thread.set_thread(thread);
     platform::call7(
         FN_OS_CREATE_THREAD,
         thread,
         EGG_STREAM_THREAD_ENTRY as u32,
         this as u32,
-        stack + aligned_stack,
-        aligned_stack,
+        egg_thread.stack().wrapping_add(egg_thread.stack_size()),
+        egg_thread.stack_size(),
         priority,
         1,
     );
     egg_thread.set_unk_3c(0);
     egg_thread.set_heap_override(0);
-    mount_stream_init_queue(this, ring_count);
+    // `bl 0x802BA800` with `r5` = the `+0x04` heap.
+    platform::call3(FN_STREAM_INIT_QUEUE, this as u32, ring_count, egg_thread.heap());
     this
 }
 
@@ -4387,7 +4411,13 @@ pub unsafe fn mount_stream_borrow(this: usize, thread: usize, ring_count: u32) -
     egg_thread.set_stack(thread_view.stack_start());
     egg_thread.set_unk_3c(0);
     egg_thread.set_heap_override(0);
-    mount_stream_init_queue(this, ring_count);
+    // `lwz r5,-0x4870(r13)`; `bl 0x802BA800`: the ring comes from the current heap.
+    platform::call3(
+        FN_STREAM_INIT_QUEUE,
+        this as u32,
+        ring_count,
+        platform::read_u32(G_CURRENT_HEAP),
+    );
     this
 }
 
@@ -4653,13 +4683,28 @@ pub unsafe fn mount_stream_switch(outgoing: u32, incoming: u32) {
 /// # Confidence
 /// high - allocation size, queue init and list append are explicit.
 pub unsafe fn mount_stream_init_queue(this: usize, ring_count: u32) {
+    // The original allocates from its incoming `r5`, which this two-argument
+    // entry point does not receive; `0` selects the current heap.
+    stream_init_queue(this, ring_count, 0);
+}
+
+/// [`mount_stream_init_queue`] with the heap the original takes in `r5`.
+///
+/// # Original
+/// `0x802BA800`: `bl 0x802B8CC0` (allocate, `r5` untouched), `bl 0x801B2390`
+/// (OSInitMessageQueue with the `+0x30` count reloaded), `bl 0x80228DF0`.
+///
+/// # Safety
+/// As [`mount_stream_init_queue`]; `heap` is a heap or `0`.
+unsafe fn stream_init_queue(this: usize, ring_count: u32, heap: u32) {
     let egg_thread = EggThread::at(this);
     egg_thread.set_ring_count(ring_count);
-    let ring = archive::arc_heap_allocate(ring_count << 2, 4, 0);
+    let ring = platform::call3(FN_HEAP_ALLOC, ring_count << 2, 4, heap);
     egg_thread.set_ring(ring);
-    crate::runtime::os::init_message_queue(
-        this + STREAM_QUEUE,
-        ring as usize,
+    platform::call3(
+        FN_OS_INIT_MESSAGE_QUEUE,
+        (this + STREAM_QUEUE) as u32,
+        ring,
         egg_thread.ring_count(),
     );
     platform::call2(FN_UT_LIST_APPEND, G_MOUNT_STREAM_LIST as u32, this as u32);
@@ -10419,7 +10464,9 @@ pub unsafe fn m2d_anm_group_base_update_frame(descriptor: usize) {
     let value = f32::from_bits(object_view.unk_8() as u32) as f64;
     let key = descriptor_view.unk_4();
     let list = platform::read_u32(descriptor_view.unk_8() as usize);
-    m2d_anm_res_v2_update_frame(value, key, list as usize);
+    // `b 0x80164120` ([`m2d_anm_res_v2_update_frame`]): `r3` key, `r4` list, `f1` frame.
+    let update = crate::platform::guest_fn!(0x8016_4120, fn(u32, u32, f64));
+    update(key, list, value);
 }
 
 // ===========================================================================
@@ -12777,10 +12824,11 @@ pub unsafe fn m3d_anm_mat_clr_remove(this: usize) {
     let array_object_view = AnmClassAArray::at(array_object);
     let array = anmmatclr.children() as usize;
     if array_object != 0 && array != 0 {
-        let count = array_object_view.unk_18();
-        let mut index = 0u32;
+        // `cmpw`: a signed count; `+0x28` is reloaded on every pass.
+        let count = array_object_view.unk_18() as i32;
+        let mut index = 0i32;
         while index < count {
-            let element = array + index as usize * 0x38;
+            let element = anmmatclr.children() as usize + index as usize * 0x38;
             let vtable = platform::read_u32(element) as usize;
             platform::call1(platform::read_u32(vtable + crate::game::vslot::M3D_ANM_MAT_CLR_CHILD_REMOVE) as usize, element as u32);
             index += 1;
@@ -12861,10 +12909,11 @@ pub unsafe fn m3d_anm_tex_pat_remove(this: usize) {
     let array_object_view = AnmClassBArray::at(array_object);
     let array = anmtexpat.children() as usize;
     if array_object != 0 && array != 0 {
-        let count = array_object_view.unk_18();
-        let mut index = 0u32;
+        // `cmpw`: a signed count; `+0x28` is reloaded on every pass.
+        let count = array_object_view.unk_18() as i32;
+        let mut index = 0i32;
         while index < count {
-            let element = array + index as usize * 0x38;
+            let element = anmtexpat.children() as usize + index as usize * 0x38;
             let vtable = platform::read_u32(element) as usize;
             platform::call1(platform::read_u32(vtable + crate::game::vslot::M3D_ANM_TEX_PAT_CHILD_REMOVE) as usize, element as u32);
             index += 1;
@@ -12944,10 +12993,11 @@ pub unsafe fn m3d_anm_tex_srt_remove(this: usize) {
     let array_object_view = AnmClassCArray::at(array_object);
     let array = anmtexsrt.children() as usize;
     if array_object != 0 && array != 0 {
-        let count = array_object_view.unk_18();
-        let mut index = 0u32;
+        // `cmpw`: a signed count; `+0x28` is reloaded on every pass.
+        let count = array_object_view.unk_18() as i32;
+        let mut index = 0i32;
         while index < count {
-            let element = array + index as usize * 0x38;
+            let element = anmtexsrt.children() as usize + index as usize * 0x38;
             let vtable = platform::read_u32(element) as usize;
             platform::call1(platform::read_u32(vtable + crate::game::vslot::M3D_ANM_TEX_SRT_CHILD_REMOVE) as usize, element as u32);
             index += 1;
@@ -13096,7 +13146,6 @@ pub unsafe fn m3d_bmdl_set_anm(this: usize, node: usize) {
         platform::read_u32(node_vtable + 0x0C) as usize,
         node as u32,
     );
-    let payload = node_view.anm_obj();
     if kind == 5 {
         let owner = w78_cast_to(
             bmdl.scn_obj() as usize,
@@ -13106,7 +13155,7 @@ pub unsafe fn m3d_bmdl_set_anm(this: usize, node: usize) {
         platform::call3(
             platform::read_u32(vtable + crate::game::vslot::NW4R_G3D_SCN_MDL_ATTACH_ANM_OBJ_CHILD) as usize,
             owner as u32,
-            payload,
+            node_view.anm_obj(),
             6,
         );
     } else {
@@ -13114,14 +13163,19 @@ pub unsafe fn m3d_bmdl_set_anm(this: usize, node: usize) {
             bmdl.scn_obj() as usize,
             W78_TYPE_ELEMENT,
         );
-        if kind == 0 {
+        // The original asks the node for its kind a second time here.
+        let again = platform::call1(
+            platform::read_u32(platform::read_u32(node) as usize + 0x0C) as usize,
+            node as u32,
+        );
+        if again == 0 {
             bmdl.set_anm(node as u32);
         }
         let vtable = platform::read_u32(owner) as usize;
         platform::call3(
             platform::read_u32(vtable + crate::game::vslot::NW4R_G3D_SCN_MDL_SIMPLE_SET_ANM_OBJ) as usize,
             owner as u32,
-            payload,
+            node_view.anm_obj(),
             6,
         );
     }
@@ -17670,7 +17724,9 @@ pub unsafe fn m2d_anm_group_base_create(descriptor: usize, container: usize, nam
     if entry != 0 {
         let sub = entry_view.unk_4();
         let first = platform::call1(W97_FN_802B50B0, sub);
-        let second = platform::call1(W97_FN_802B50A0, sub);
+        // `lwz r3,8(r30)`; `lwz r3,4(r3)`: the entry is reloaded for the second call.
+        let reloaded = AnmNamedEntry::at(descriptor_view.unk_8() as usize).unk_4();
+        let second = platform::call1(W97_FN_802B50A0, reloaded);
         platform::in_frame(0x8016_3760, || m2d_frame_ctrl_set(
             (second & 0xFFFF) as f32,
             platform::read_f32(W97_F32_ONE_544C),
@@ -17678,7 +17734,8 @@ pub unsafe fn m2d_anm_group_base_create(descriptor: usize, container: usize, nam
             descriptor_view.frame_ctrl() as usize,
             (first == 0) as u8,
         ));
-        m2d_anm_group_base_update_frame(descriptor);
+        // `bl 0x801644D0` ([`m2d_anm_group_base_update_frame`]).
+        platform::call1(0x8016_44D0, descriptor as u32);
     }
     1
 }
@@ -18973,12 +19030,15 @@ pub unsafe fn f_base_common_pack(probe: u32, second_desc: u32, probe_desc: u32, 
     // observed: r3 = probe throughout; r4 = second_desc for the first two
     // calls and the selector for the third; r12 = probe_desc, second_desc,
     // commit_desc in that order.
-    let mut result = interface_call_desc2::<u32>(Descriptor::new(probe_desc as usize), probe, second_desc);
+    // The second call's `r4` is whatever the first call left there (the
+    // original never reloads it), so it is read back as the low word.
+    let first = interface_call_desc2::<u64>(Descriptor::new(probe_desc as usize), probe, second_desc);
+    let mut result = (first >> 32) as u32;
     let selector;
     if result == 0 {
         selector = 0;
     } else {
-        result = interface_call_desc2::<u32>(Descriptor::new(second_desc as usize), probe, second_desc);
+        result = interface_call_desc2::<u32>(Descriptor::new(second_desc as usize), probe, first as u32);
         selector = match result {
             0 => 3,
             1 => 2,
@@ -19528,12 +19588,15 @@ pub unsafe fn m3d_mdl_mdl_callback_create(this: usize, header: usize, heap: usiz
     let aligned = (platform::read_u32(out) + 3) & !3;
     platform::write_u32(out, (bytes.wrapping_add(aligned) + 3) & !3);
     let mut entry = mdlcallback.nodes() as usize;
-    for _ in 0..count {
+    // `cmpw r30,[r27+0x24]`: a signed count reloaded on every pass.
+    let mut index = 0i32;
+    while index < mdlcallback.node_count() as i32 {
         M3dMdlCallbackNode::at(entry).set_unk_4(one);
         M3dMdlCallbackNode::at(entry).set_unk_8(one);
         M3dMdlCallbackNode::at(entry).set_unk_c(one);
         platform::call1(W103_FN_801C04D0, (entry + 0x1C) as u32);
         entry += 0x4C;
+        index += 1;
     }
     mdlcallback.set_heap(heap as u32);
     1
@@ -19619,7 +19682,8 @@ pub unsafe fn m3d_mdl_create(
     if loaded == 0 {
         return 0;
     }
-    let mut second = crate::platform::GuestLocal::new( [word]);
+    // `lwz r0,0(r28)`: the source word is read again after the load.
+    let mut second = crate::platform::GuestLocal::new( [platform::read_u32(source)]);
     let out_ptr = if out == 0 {
         0
     } else {

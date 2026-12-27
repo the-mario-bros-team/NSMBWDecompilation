@@ -2992,7 +2992,7 @@ pub unsafe fn record_block_hit_from_actor_80020d60(this: u32, actor: u32) {
 ///   `work/phase15/scan-text.mjs` as an unreferenced `.text` start. A
 ///   `b 0x80021010` thunk at `0x800210F0` also targets it.
 /// - Observed: `flags = [this+0x60C]`; if `flags & 0x28` is set, a set bit
-///   `0x10` stores `1` at `this+0x64C`, then `0x80020ED0(this, actor, arg)`
+///   `0x08` stores `1` at `this+0x64C`, then `0x80020ED0(this, actor, arg)`
 ///   runs. Otherwise states `1`/`2` of `[actor+0x38C]` read `vtable[+0x6C]`,
 ///   and a signed byte other than `-1` stores `arg+1` at `this+index+0x681`
 ///   and the byte at `+0x670`; other states call `0x80020F40` and, on a zero
@@ -3014,7 +3014,7 @@ pub unsafe fn route_block_hit_callback_80021010(this: u32, actor: u32, arg: u32)
     let actor_view = DActor::at(actor as usize);
     let flags = da_en_block_main.hit_mask();
     if flags & 0x28 != 0 {
-        if flags & 0x10 != 0 {
+        if flags & 0x08 != 0 {
             da_en_block_main.set_unk_64c(1);
         }
         platform::call3(0x8002_0ED0, this, actor, arg);
@@ -6225,7 +6225,7 @@ pub unsafe fn start_small_score_display_80015860(this: u32) {
 
     let t = this as usize;
     let t_view = Obj80015ad0::at(t);
-    let state = t_view.unk_1fc();
+    let state = t_view.unk_1fc() as i32;
     t_view.set_unk_210(t_view.unk_208());
     let index = t_view.unk_208();
 
@@ -6257,9 +6257,9 @@ pub unsafe fn start_small_score_display_80015860(this: u32) {
 
     let drawn = platform::call1(0x800C_DC60, pointer);
     let target = Obj80015ad0::at(t).unk_1d8_by_4(selector as usize);
-    let target_view = LytTextBox::at(target as usize);
     let table = platform::read_u32(0x802E_DDD0usize.wrapping_add(t_view.unk_1fc().wrapping_mul(4) as usize));
     platform::call5(0x800C_9A60, target, drawn, 103, table, 0);
+    let target_view = LytTextBox::at(Obj80015ad0::at(t).unk_1d8_by_4(selector as usize) as usize);
     target_view.as_lyt_pane().scale().set_x(t_view.unk_1bc());
     target_view.as_lyt_pane().scale().set_y(t_view.unk_1c0());
     t_view.set_unk_218(selector);
@@ -6856,7 +6856,7 @@ pub unsafe fn warning_battery_execute_state_disp_end_wait(this: usize) {
     let obj80016760 = Obj80016760::at(this);
     let next = obj80016760.unk_290().wrapping_add(1);
     obj80016760.set_unk_290(next);
-    if next < 120 {
+    if (next as i32) < 120 {
         return;
     }
     let sub = this + 0x1A0;
@@ -6977,7 +6977,7 @@ pub unsafe fn warning_error_info_initialize_state_exit_anime_end_wait(this: usiz
     platform::call3(0x800C_92F0, this.wrapping_add(8) as u32, 19, 0);
 }
 
-/// Fires the `+0x1A0` callback while the global `+0x74` word is non-zero.
+/// Fires the `+0x1A0` callback once the global `+0x74` word is zero.
 ///
 /// # Original (untabled)
 /// - Address: `0x800180F0`, extent 40 bytes, ending at `bcctr 20,0` at `0x80018114`.
@@ -6986,12 +6986,16 @@ pub unsafe fn warning_error_info_initialize_state_exit_anime_end_wait(this: usiz
 /// # Returns
 /// nothing.
 /// # Confidence
-/// medium - literal; `sda` stands in for `r13` and the slot
-///   argument is a vtable descriptor table.
+/// medium - literal; `bclr 4,2` returns while the word is non-zero, `r13`
+///   is the fixed `0x8042F680` (the global is `0x80429FB8`), the incoming `r4`
+///   (`sda`) is unused, and the slot argument is a vtable descriptor table.
 pub unsafe fn warning_error_info_execute_state_file_delete_wait(this: usize, sda: u32) {
-    let global = read_u32(sda.wrapping_add(0xFFFF_A938) as usize) as usize;
+    // `lwz r4,-0x56C8(r13)` with the fixed `r13 = 0x8042F680`; the incoming
+    // `r4` is overwritten before it is read.
+    let _ = sda;
+    let global = read_u32(0x8042_9FB8) as usize;
     let global_view = Obj800180f0::at(global);
-    if global_view.unk_74() == 0 {
+    if global_view.unk_74() != 0 {
         return;
     }
     let sub = this + 0x1A0;
