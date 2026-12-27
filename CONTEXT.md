@@ -392,6 +392,31 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+- **2026-12-27, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 11:** the last DOL `FAIL`s of v24, each read in
+  `main.dol`.
+  - **Fixed:**
+    - `0x801A9C20` (`PPCMffpscr`) returns `hook_entry_fpscr()`.
+    - `0x801ACC00` (`OSSaveFPUContext`) and `0x801AD3B0` (`OSFillFPUContext`) have portable
+      `os_*_fpu_context_from` versions, built from `fprs` and the entry FPSCR: `f0..f31` at `+0x90`, `mffs` at
+      `+0x190`, and `psq_st` pairs at `+0x1C8`. HID2.PSE is taken as set: `__OSPSInit` sets it and no later
+      HID2 write clears it. GQR0 is 0. `0x801AD3B0` refuses unless MSR[FP] is already set at entry, because a
+      native body cannot write the MSR.
+    - `0x80276F50` was a harness artifact: the stub's `r7` sentinel (`0xDEAD0701`) reached the original's
+      `sth r7`, but the real `0x80283A60` never touches `r7`. diff-test now offers the stubbed call as a
+      run-for-real candidate when the original's differing word holds a sentinel half.
+  - **Not emulatable from a native body:** these write SPRs/FPSCR/MSR, read SPRs `hook_entry` does not carry, or
+    switch stacks.
+    - SPR writes: `0x801A9B80` (DEC), `0x801A9BC0`..`0x801A9C10` (MMCR0/1, PMC1..4), `0x801A9CA0` (WPAR)
+    - FPSCR writes: `0x801A9C40` (`mtfsf`), `0x801A9CE0` (`mtfsb1`)
+    - SPR read not in `hook_entry`: `0x801A9C90` (WPAR)
+    - Locked-cache DMA: `0x801AC710`, `0x801AC740` (DMAU/DMAL)
+    - FPR/FPSCR writes: `0x801ACAD0` (`OSLoadFPUContext`)
+    - GQR1..7 reads: `0x801ACDB0` (`OSSaveContext`)
+    - Stack switch plus a call into guest code: `0x8019F420`, `0x801ACF20`, `0x801ACF50`
+  - **Open:** `0x80187710`. Finding its out-of-stack write needs a diff-test build that snapshots memory at
+    each call.
+  - `cargo check -p native-hooks -p diff-test` passed on TRI-BEAST.
+
 - **2026-12-27, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 10:** merged `rust-nested-bodies` (`0f82415c`,
   which includes C3's `9223f977` hook-entry registers), then:
   - **`crates/diff-test`:** `Machine::run_rust` publishes the entry `hook_entry_regs()` around the body

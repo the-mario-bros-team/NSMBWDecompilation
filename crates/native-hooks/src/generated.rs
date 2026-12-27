@@ -4071,7 +4071,8 @@ unsafe fn n_801a9c20(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::audio::ax::ppc_mffpscr() as u32
+        // `mffs f31` / `stfd` / `lwz r3,0xC(r1)`: the FPSCR at hook entry.
+        hle_os::hook_entry_fpscr()
     })
 }
 
@@ -4712,7 +4713,7 @@ unsafe fn n_801acc00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::audio::ax::os_save_fpu_context(gprs[5] as usize);
+        nsmbw::audio::ax::os_save_fpu_context_from(gprs[5] as usize, fprs, hle_os::hook_entry_fpscr());
         0
     })
 }
@@ -4813,7 +4814,7 @@ unsafe fn n_801ad3b0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::audio::ax::os_fill_fpu_context(gprs[3] as usize);
+        nsmbw::audio::ax::os_fill_fpu_context_from(gprs[3] as usize, fprs, hle_os::hook_entry_fpscr(), hle_os::hook_entry_msr());
         0
     })
 }

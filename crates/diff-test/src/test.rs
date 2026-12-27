@@ -372,7 +372,18 @@ impl Tester {
             return Verdict::Differ(format!("original makes {} calls, Rust {}: {extra}", a.calls.len(), b.calls.len()), next());
         }
         if let Some((addr, p, q)) = Machine::first_difference(a, b) {
-            return Verdict::Differ(format!("memory at {}: original {p:#010x}, Rust {q:#010x}", self.place(addr, entry)), None);
+            // A stubbed call leaves `0xDEAD_0000 | reg << 8 | call` in r0 and
+            // r5..r12. When the original stored half of one, the real callee
+            // may have kept that register: run that call for real on both sides.
+            let stubbed = [p & 0xFFFF, p >> 16].into_iter().find_map(|half| {
+                let (reg, call) = (half >> 8, (half & 0xFF) as usize);
+                let clobbered = matches!(reg, 0 | 5..=12);
+                (clobbered && call >= 1).then(|| a.calls.get(call - 1).map(|c| c.target)).flatten()
+            });
+            return Verdict::Differ(
+                format!("memory at {}: original {p:#010x}, Rust {q:#010x}", self.place(addr, entry)),
+                candidate(stubbed),
+            );
         }
         if let Some(d) = Machine::hardware_difference(a, b) {
             return Verdict::Differ(d, None);

@@ -25425,6 +25425,71 @@ pub unsafe fn os_save_fpu_context(_context: usize) {
     panic!("os_save_fpu_context requires native PowerPC support");
 }
 
+/// The `OSContext` FPU snapshot shared by `0x801ACC00` and `0x801AD3B0`,
+/// written from a register file instead of the live FPU.
+///
+/// `stfd f0..f31` at `+0x90`, the `mffs` image at `+0x190`, then `psq_st
+/// f0..f31` at `+0x1C8` (both lanes as singles).
+///
+/// # Original
+/// - `mffs` leaves `0xFFF8_0000` above the FPSCR word, as the interpreter
+///   models it (`crates/guest-cpu`, opcode 63/583).
+/// - The `psq_st` block runs only when HID2.PSE is set (`mfspr hid2` /
+///   `rlwinm. r,r,3,31,31`). It is taken as set: `__OSPSInit` (`0x801AB160`)
+///   sets PSE and LSQE, and no later HID2 write clears it (OSInit and
+///   `0x801C1E7C` change WPE only, `LCEnable`/`LCDisable` the cache bits,
+///   and `0x801AC968` writes back the value it read).
+/// - `psq_st ...,0,0` uses GQR0, which `__OSPSInit` zeroes (`0x801AB174`):
+///   unscaled singles.
+///
+/// # Safety
+/// `context` must be a writable `OSContext` (`0x2C8` bytes).
+unsafe fn fpu_context_snapshot(context: usize, fprs: &[[f64; 2]; 32], fpscr: u32) {
+    for (index, fpr) in fprs.iter().enumerate() {
+        let bits = fpr[0].to_bits();
+        platform::write_u32(context + 0x90 + index * 8, (bits >> 32) as u32);
+        platform::write_u32(context + 0x94 + index * 8, bits as u32);
+    }
+    platform::write_u32(context + 0x190, 0xFFF8_0000);
+    platform::write_u32(context + 0x194, fpscr);
+    for (index, fpr) in fprs.iter().enumerate() {
+        platform::write_u32(context + 0x1C8 + index * 8, (fpr[0] as f32).to_bits());
+        platform::write_u32(context + 0x1CC + index * 8, (fpr[1] as f32).to_bits());
+    }
+}
+
+/// [`os_save_fpu_context`] for a runtime that supplies the register file:
+/// `lhz`/`ori 1`/`sth` of the `+0x1A2` state halfword, then the snapshot.
+///
+/// # Safety
+/// `context` must be a writable `OSContext`; `fprs`/`fpscr` must be the
+/// registers at entry.
+pub unsafe fn os_save_fpu_context_from(context: usize, fprs: &[[f64; 2]; 32], fpscr: u32) {
+    platform::write_u16(context + 0x1A2, platform::read_u16(context + 0x1A2) | 1);
+    fpu_context_snapshot(context, fprs, fpscr);
+}
+
+/// [`os_fill_fpu_context`] for a runtime that supplies the register file.
+///
+/// The original first sets MSR[FP] (`mfmsr` / `ori 0x2000` / `mtmsr`). A
+/// native body cannot write the MSR, so this entry only runs when the bit is
+/// already set at entry, where that `mtmsr` changes nothing.
+///
+/// # Safety
+/// As [`os_save_fpu_context_from`].
+pub unsafe fn os_fill_fpu_context_from(
+    context: usize,
+    fprs: &[[f64; 2]; 32],
+    fpscr: u32,
+    msr: u32,
+) {
+    assert!(
+        msr & 0x2000 != 0,
+        "os_fill_fpu_context: MSR[FP] is clear at entry and a native body cannot set it"
+    );
+    fpu_context_snapshot(context, fprs, fpscr);
+}
+
 /// Saves the FPU state after forcing MSR[FP] on.
 ///
 /// This is the variant the exception path uses: `mfmsr` / `ori 0x2000` /
