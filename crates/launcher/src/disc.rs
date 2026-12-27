@@ -8,6 +8,10 @@ use std::process::Command;
 
 use crate::versions::Version;
 
+mod health;
+
+pub use health::check_health;
+
 /// What `sys\boot.bin` says.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Found {

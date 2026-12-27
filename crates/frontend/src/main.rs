@@ -50,13 +50,14 @@ const USAGE: &str = "usage: nsmbw-port [--check | --boot [--steps <n>]] [--game 
        nsmbw-port --replay <log.dff> [--frame <n>] [--scale <n>] [--renderer <r>] [--screenshot <png>] [--compare <png>] [--min-psnr <dB>]
 nsmbw-port --check-parity <reference.log> <reference.wav> <candidate.log> <candidate.wav>
 nsmbw-port --check-parity-dir <suite-dir>
-nsmbw-port --phase4-native-check <disc-dir|layout.arc|file.brlyt|file.brlan> [...] [--save <path>]
+nsmbw-port --phase4-native-check [--json] <disc-dir|layout.arc|file.brlyt|file.brlan> [...] [--save <path>]
   (no mode)          run the game in a window (display settings from settings.toml; F1 lists the hotkeys)
   --replay <log.dff> play a Dolphin FIFO log headless, capture a frame (default the last), compare by PSNR (default 30 dB)
   --check-parity     compare completed headless --hash-efb / --wav captures; the candidate must report native AX blocks
   --check-parity-dir compare each scene subfolder's reference.log, reference.wav, candidate.log and candidate.wav
                      and write a TOML report to stdout
   --phase4-native-check  audit native assets in an extracted disc or individual layout files
+                       --json adds per-asset SHA-256 fingerprints and integrity results
   --check            validate the extracted game folder and exit
   --boot             boot main.dol without a window and report progress (default limit 500M guest cycles)
   --steps <n>        guest-cycle limit for --boot (instructions plus idle time skipped)

@@ -131,6 +131,8 @@ const RUMBLE_MAX_MS: u32 = 2000;
 
 pub struct Inputs {
     keys: HashSet<KeyCode>,
+    key_held: Vec<keymap::Key>,
+    pad_held: Vec<PadInput>,
     /// The mouse's buttons held (bit n - 1 for button n), counted only
     /// while no menu has the mouse.
     mouse: u8,
@@ -191,7 +193,7 @@ impl Inputs {
 
     /// The keyboard alone (no gamepad library).
     fn without_pads() -> Self {
-        Self { keys: HashSet::new(), mouse: 0, keymap: keymap::Keymap::default(), padmap: padmap::Padmap::default(), key_combos: combo::Engine::default(), pad_combos: Default::default(), pulses: Vec::new(), epoch: Instant::now(), smart_spin: true, space: smart_spin::SmartSpin::default(), player: None, shake_until: [Duration::ZERO; PLAYERS], mouse_gyro: false, gyro: gyro::Gyro::default(), pointer: None, reverse_tilt: false, pads: None, motion_sensors: true, pad_motion: Default::default(), on: [true, false, false, false], rumble_enabled: true, rumbling: [false; PLAYERS], pad_was: Default::default(), pad_pressed: false, hot: 0 }
+        Self { keys: HashSet::new(), key_held: Vec::with_capacity(5), pad_held: Vec::with_capacity(padmap::all().count()), mouse: 0, keymap: keymap::Keymap::default(), padmap: padmap::Padmap::default(), key_combos: combo::Engine::default(), pad_combos: Default::default(), pulses: Vec::new(), epoch: Instant::now(), smart_spin: true, space: smart_spin::SmartSpin::default(), player: None, shake_until: [Duration::ZERO; PLAYERS], mouse_gyro: false, gyro: gyro::Gyro::default(), pointer: None, reverse_tilt: false, pads: None, motion_sensors: true, pad_motion: Default::default(), on: [true, false, false, false], rumble_enabled: true, rumbling: [false; PLAYERS], pad_was: std::array::from_fn(|_| Vec::with_capacity(padmap::all().count())), pad_pressed: false, hot: 0 }
     }
 
     /// The Rumble switch: off stops any rumble at once.
@@ -323,6 +325,10 @@ impl Inputs {
         }
         if down {
             self.keys.insert(code);
+            let needed = self.keys.len() + 5;
+            if self.key_held.capacity() < needed {
+                self.key_held.reserve(needed - self.key_held.len());
+            }
         } else {
             self.keys.remove(&code);
         }
@@ -376,8 +382,10 @@ impl Inputs {
         // The keyboard and mouse: combinations first, then the keys they
         // leave alone.
         let mouse = (1..=5u8).filter(|n| self.mouse & (1 << (n - 1)) != 0).map(keymap::Key::Mouse);
-        let held: Vec<keymap::Key> = self.keys.iter().map(|&k| keymap::Key::Code(k)).chain(mouse).collect();
-        let combos = if self.key_combos.is_empty() { 0 } else { self.key_combos.step(&held, now) };
+        let held = &mut self.key_held;
+        held.clear();
+        held.extend(self.keys.iter().map(|&k| keymap::Key::Code(k)).chain(mouse));
+        let combos = if self.key_combos.is_empty() { 0 } else { self.key_combos.step(held, now) };
         // Space as Jump in the air: a spin (`smart_spin`).
         let space = keymap::Key::Code(KeyCode::Space);
         let smart = self.smart_spin && self.keymap.keys[keymap::JUMP].contains(&space);
@@ -389,7 +397,7 @@ impl Inputs {
         if smart && spin.two {
             apply(&mut out[0], keymap_action(keymap::JUMP));
         }
-        for &k in &held {
+        for &k in held.iter() {
             if self.key_combos.silenced(k) {
                 continue;
             }
@@ -432,10 +440,12 @@ impl Inputs {
                 }
                 let pad_value = |p| pads.value(player, p);
                 let engine = &mut self.pad_combos[player];
-                let held: Vec<PadInput> = padmap::all().filter(|&p| pad_value(p) >= STICK_PRESS).collect();
+                let held = &mut self.pad_held;
+                held.clear();
+                held.extend(padmap::all().filter(|&p| pad_value(p) >= STICK_PRESS));
                 self.pad_pressed |= held.iter().any(|p| !self.pad_was[player].contains(p));
-                self.pad_was[player].clone_from(&held);
-                let combos = if engine.is_empty() { 0 } else { engine.step(&held, now) };
+                self.pad_was[player].clone_from(held);
+                let combos = if engine.is_empty() { 0 } else { engine.step(held, now) };
                 // Tilt follows how far its buttons are pushed; the rest are
                 // pressed or not (and not taken by a combination).
                 let mut tilt = [0.0f32; 2];
@@ -489,6 +499,64 @@ impl Inputs {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::alloc::{GlobalAlloc, Layout, System};
+    use std::cell::Cell;
+
+    thread_local! {
+        static POLL_ALLOCATIONS: Cell<Option<usize>> = const { Cell::new(None) };
+    }
+
+    struct PollAllocator;
+
+    #[global_allocator]
+    static POLL_ALLOCATOR: PollAllocator = PollAllocator;
+
+    fn count_allocation() {
+        let _ = POLL_ALLOCATIONS.try_with(|count| {
+            if let Some(current) = count.get() {
+                count.set(Some(current + 1));
+            }
+        });
+    }
+
+    unsafe impl GlobalAlloc for PollAllocator {
+        unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
+            count_allocation();
+            unsafe { System.alloc(layout) }
+        }
+
+        unsafe fn dealloc(&self, ptr: *mut u8, layout: Layout) {
+            unsafe { System.dealloc(ptr, layout) };
+        }
+
+        unsafe fn realloc(&self, ptr: *mut u8, layout: Layout, size: usize) -> *mut u8 {
+            count_allocation();
+            unsafe { System.realloc(ptr, layout, size) }
+        }
+    }
+
+    pub(crate) fn allocations(f: impl FnOnce()) -> usize {
+        POLL_ALLOCATIONS.set(Some(0));
+        f();
+        POLL_ALLOCATIONS.replace(None).unwrap()
+    }
+
+    #[test]
+    fn polling_a_held_combo_has_no_rust_allocations() {
+        let mut inputs = Inputs::without_pads();
+        let mut map = keymap::Keymap::default();
+        map.take(keymap::A, vec![KeyCode::ControlLeft.into(), KeyCode::KeyX.into()]);
+        inputs.set_keymap(map);
+        assert!(inputs.key(KeyCode::ControlLeft, true));
+        assert!(inputs.key(KeyCode::KeyX, true));
+        let count = allocations(|| {
+            for field in 0..120 {
+                let state = inputs.poll_at(Duration::from_millis(field * 17));
+                assert_eq!(state[0].buttons, button::A);
+            }
+        });
+        assert_eq!(count, 0);
+    }
 
     #[test]
     fn a_new_pad_does_not_inherit_the_previous_pads_held_buttons() {

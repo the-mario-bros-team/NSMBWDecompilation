@@ -10,11 +10,12 @@
 //!
 //! Controllers keep a player slot each, in the order they connect; a slot
 //! whose controller went away is the next new controller's.
-//! SDL's events are off: [`Pads::update`] asks SDL for the controllers'
-//! state and the connected list itself.
+//! SDL's button and motion events are off. [`Pads::update`] polls states
+//! and uses device-added events to refresh the connected list.
 
 use std::ffi::{c_char, CStr};
 
+use sdl3_sys::events::{SDL_EVENT_GAMEPAD_ADDED, SDL_FlushEvent, SDL_HasEvent, SDL_SetEventEnabled};
 use sdl3_sys::gamepad::*;
 use sdl3_sys::hints::{SDL_SetHint, SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS};
 use sdl3_sys::init::{SDL_Init, SDL_INIT_GAMEPAD};
@@ -41,6 +42,7 @@ enum Accel {
 
 pub struct Pads {
     slots: Vec<Option<Slot>>,
+    rescan: bool,
 }
 
 fn sdl_error() -> String {
@@ -95,8 +97,9 @@ impl Pads {
             }
             SDL_SetJoystickEventsEnabled(false);
             SDL_SetGamepadEventsEnabled(false);
+            SDL_SetEventEnabled(SDL_EVENT_GAMEPAD_ADDED.0, true);
         }
-        Some(Self { slots: Vec::new() })
+        Some(Self { slots: Vec::with_capacity(PLAYERS), rescan: true })
     }
 
     /// Reads the controllers' state; closes the ones that went away and
@@ -110,11 +113,21 @@ impl Pads {
             for slot in &mut self.slots {
                 if slot.as_ref().is_some_and(|s| !SDL_GamepadConnected(s.pad)) {
                     SDL_CloseGamepad(slot.take().unwrap().pad);
+                    self.rescan = true;
                 }
+            }
+            let added = SDL_EVENT_GAMEPAD_ADDED.0;
+            if SDL_HasEvent(added) {
+                SDL_FlushEvent(added);
+                self.rescan = true;
+            }
+            if !std::mem::take(&mut self.rescan) {
+                return new;
             }
             let mut count = 0;
             let ids = SDL_GetGamepads(&mut count);
             if ids.is_null() {
+                self.rescan = true;
                 return new;
             }
             for &id in std::slice::from_raw_parts(ids, count.max(0) as usize) {
@@ -127,6 +140,7 @@ impl Pads {
                 }
                 let pad = SDL_OpenGamepad(id);
                 if pad.is_null() {
+                    self.rescan = true;
                     eprintln!("controller {}: {}", id.0, sdl_error());
                     continue;
                 }
@@ -222,6 +236,100 @@ impl Drop for Pads {
         for s in self.slots.drain(..).flatten() {
             // SAFETY: an open gamepad of this thread's SDL, closed once.
             unsafe { SDL_CloseGamepad(s.pad) };
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::tests::allocations;
+    use crate::Inputs;
+    use hle_ios::wiimote::button;
+    use sdl3_sys::joystick::{
+        SDL_AttachVirtualJoystick, SDL_DetachVirtualJoystick, SDL_SetJoystickVirtualButton,
+        SDL_VirtualJoystickDesc, SDL_JOYSTICK_TYPE_GAMEPAD,
+    };
+
+    struct VirtualPad(SDL_JoystickID);
+
+    impl VirtualPad {
+        fn new() -> Self {
+            let desc = SDL_VirtualJoystickDesc {
+                version: std::mem::size_of::<SDL_VirtualJoystickDesc>() as u32,
+                r#type: SDL_JOYSTICK_TYPE_GAMEPAD.0 as u16,
+                naxes: 2,
+                nbuttons: 4,
+                axis_mask: 3,
+                button_mask: 15,
+                name: c"Input test gamepad".as_ptr(),
+                ..Default::default()
+            };
+            let id = unsafe { SDL_AttachVirtualJoystick(&desc) };
+            assert_ne!(id.0, 0);
+            Self(id)
+        }
+    }
+
+    impl Drop for VirtualPad {
+        fn drop(&mut self) {
+            unsafe { SDL_DetachVirtualJoystick(self.0) };
+        }
+    }
+
+    #[test]
+    fn four_virtual_gamepads_poll_without_allocating_and_reuse_only_the_vacant_slot() {
+        let mut inputs = Inputs::new();
+        assert!(
+            inputs.pads.is_some(),
+            "SDL needs to initialize for the virtual joystick fixture"
+        );
+        if inputs.pad_connected() {
+            eprintln!(
+                "virtual joystick fixture requires all four slots; physical gamepads are connected"
+            );
+            return;
+        }
+        let mut virtual_pads: [Option<VirtualPad>; PLAYERS] =
+            std::array::from_fn(|_| Some(VirtualPad::new()));
+        assert!(inputs.poll().iter().all(|input| input.connected));
+        let pad_ids = |inputs: &Inputs| {
+            std::array::from_fn::<_, PLAYERS, _>(|slot| {
+                inputs.pads.as_ref().unwrap().slots[slot]
+                    .as_ref()
+                    .map(|pad| pad.id.0)
+            })
+        };
+        let original = pad_ids(&inputs);
+        for index in [0, 1, 3] {
+            let pad = inputs.pads.as_ref().unwrap().pad(index).unwrap();
+            assert!(unsafe { SDL_SetJoystickVirtualButton(SDL_GetGamepadJoystick(pad), 0, true) });
+        }
+        let initial = inputs.poll();
+        assert!(initial[0].buttons & button::TWO != 0);
+        assert_eq!(initial[0], initial[1]);
+        assert_ne!(initial[1], initial[2]);
+        assert_eq!(initial[1], initial[3]);
+        assert_eq!(
+            allocations(|| {
+                for _ in 0..60 {
+                    assert_eq!(inputs.poll(), initial);
+                }
+            }),
+            0
+        );
+        drop(virtual_pads[1].take());
+        assert_eq!(inputs.poll()[1].buttons, 0);
+        assert_eq!(pad_ids(&inputs)[1], None);
+        virtual_pads[1] = Some(VirtualPad::new());
+        assert_eq!(inputs.poll()[1].buttons, 0);
+        let updated = pad_ids(&inputs);
+        assert_eq!(
+            updated[1],
+            virtual_pads[1].as_ref().map(|VirtualPad(id)| id.0)
+        );
+        for i in [0, 2, 3] {
+            assert_eq!(updated[i], original[i]);
         }
     }
 }

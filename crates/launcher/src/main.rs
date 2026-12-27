@@ -35,6 +35,7 @@ use std::time::{Duration, Instant};
 const USAGE: &str = "usage: nsmbw-launcher [--launcher] [--root <folder>] [<game folder or disc image>]
                       [--script <frame>:<move>,...] [--shot <frame>:<file.png>]... [--frames <n>] [--size <w>x<h>]
   --launcher         show the launcher even when Skip Launcher is on (as holding Shift does)
+  --disc-health <path>  check retail disc identity, file table, and asset presence without opening a window
   --root <folder>    where the launcher keeps everything and looks for nsmbw-port.exe
                      (default: the folder nsmbw-launcher.exe is in)
   <path>             a game folder or a disc image (ISO, WBFS, RVZ, WIA, ...) to use, as if dropped
@@ -129,6 +130,29 @@ fn fail(text: &str) -> ExitCode {
 }
 
 fn main() -> ExitCode {
+    let mut command = std::env::args_os().skip(1);
+    if command.next().is_some_and(|arg| arg == "--disc-health") {
+        let (Some(path), None) = (command.next(), command.next()) else {
+            eprintln!("usage: nsmbw-launcher --disc-health <extracted-folder|disc-image>");
+            return ExitCode::from(2);
+        };
+        let report = disc::check_health(std::path::Path::new(&path));
+        for (level, line) in report.lines {
+            let label = match level {
+                disc::Level::Ok => "OK",
+                disc::Level::Fail => "FAIL",
+            };
+            println!("{label:4} {line}");
+        }
+        if let Some(error) = report.error {
+            eprintln!("disc health: {error}");
+        }
+        return if report.passed {
+            ExitCode::SUCCESS
+        } else {
+            ExitCode::FAILURE
+        };
+    }
     if std::env::args().any(|a| a == "-h" || a == "--help") {
         println!("{USAGE}");
         return ExitCode::SUCCESS;

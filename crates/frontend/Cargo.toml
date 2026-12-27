@@ -11,6 +11,7 @@ path = "src/main.rs"
 raw-window-handle = "0.6"
 winit = "0.30"
 toml = "0.8"
+serde_json = "1"
 guest-mem = { path = "../guest-mem" }
 guest-cpu = { path = "../guest-cpu" }
 hle-os = { path = "../hle-os" }

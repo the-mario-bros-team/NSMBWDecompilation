@@ -1560,6 +1560,39 @@ mod press_tests {
     use super::*;
 
     #[test]
+    fn four_players_record_and_play_back_in_field_order() {
+        use guest_mem::snap::{Snap, Snapshot};
+
+        let script = parse_script("0:2:4 p2:1:1+right:3 p3:2:a:2 p4:3:shake+down:1").unwrap();
+        let mut live = [Input::default(); REMOTES];
+        live[0].tilt = -0.25;
+        live[3].tilt = 0.75;
+        let recorded =
+            std::array::from_fn::<_, 8, _>(|field| controls(&live, &script, field as u64));
+        assert_eq!(
+            recorded[0].map(|input| input.connected),
+            [true, false, false, false]
+        );
+        assert_eq!(recorded[3].map(|input| input.connected), [true; REMOTES]);
+        assert!(recorded[3][3].shake);
+        assert!(!recorded[4][3].shake);
+
+        // The input snapshot encoding is also the netplay wire encoding.
+        let mut writer = Snap::saver();
+        let mut frames = recorded;
+        frames.snap(&mut writer);
+        let bytes = writer.into_bytes();
+        let mut reader = Snap::loader(bytes.clone());
+        let mut replayed = [[Input::default(); REMOTES]; 8];
+        replayed.snap(&mut reader);
+        reader.finish().unwrap();
+        assert_eq!(replayed, recorded);
+        let mut retake = Snap::saver();
+        replayed.snap(&mut retake);
+        assert_eq!(retake.into_bytes(), bytes);
+    }
+
+    #[test]
     fn stalled_native_field_uses_the_rebased_timestamp() {
         let now = Instant::now();
         let mut due = now - FIELD * 4;

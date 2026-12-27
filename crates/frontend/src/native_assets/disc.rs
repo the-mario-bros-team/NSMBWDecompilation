@@ -1,14 +1,17 @@
 use std::ffi::OsString;
 use std::fmt::{self, Display};
-use std::fs::{self, File};
-use std::io::Read;
+use std::fs;
 use std::path::Path;
 use std::process::ExitCode;
 
-use game_files::{brsar::SoundArchive, course::Stage, replay::Replay, tileset::Tileset};
+use game_files::{
+    bmg::Bmg, breff::Breff, breft::Breft, brsar::SoundArchive, course::Stage, replay::Replay,
+    tileset::Tileset,
+};
 use game_version::Version;
 use gx::u8_archive::{self, Archive};
 use hw::brstm::BrstmAudio;
+use serde_json::{json, Value};
 
 use super::{read_asset, Counts, MAX_ARCHIVE_BYTES};
 
@@ -24,11 +27,16 @@ enum Kind {
     LayoutArchive,
     Layout,
     Animation,
+    MessageArchive,
+    Message,
+    Effect,
+    EffectTextures,
+    EffectBin,
     Save,
 }
 
 impl Kind {
-    const DISC_ASSETS: [Self; 9] = [
+    const DISC_ASSETS: [Self; 13] = [
         Self::Stage,
         Self::Tileset,
         Self::WorldMap,
@@ -38,7 +46,49 @@ impl Kind {
         Self::LayoutArchive,
         Self::Layout,
         Self::Animation,
+        Self::MessageArchive,
+        Self::Message,
+        Self::Effect,
+        Self::EffectTextures,
     ];
+
+    fn all() -> impl Iterator<Item = Self> {
+        [Self::Disc]
+            .into_iter()
+            .chain(Self::DISC_ASSETS)
+            .chain([Self::EffectBin, Self::Save])
+    }
+
+    fn key(self) -> &'static str {
+        match self {
+            Self::Disc => "disc",
+            Self::Stage => "stages",
+            Self::Tileset => "tilesets",
+            Self::WorldMap => "worldmaps",
+            Self::Recording => "recordings",
+            Self::Stream => "brstm",
+            Self::SoundArchive => "brsar",
+            Self::LayoutArchive => "layout_archives",
+            Self::Layout => "brlyt",
+            Self::Animation => "brlan",
+            Self::MessageArchive => "message_archives",
+            Self::Message => "bmg",
+            Self::Effect => "breff",
+            Self::EffectTextures => "breft",
+            Self::EffectBin => "effect_bins",
+            Self::Save => "saves",
+        }
+    }
+
+    fn validation(self) -> &'static str {
+        match self {
+            Self::Disc => "disc_structure",
+            Self::WorldMap | Self::LayoutArchive => "u8_container",
+            Self::MessageArchive => "u8_with_bmg_members",
+            Self::Save => "save_title_header",
+            _ => "native_parser",
+        }
+    }
 
     fn label(self) -> &'static str {
         match self {
@@ -52,6 +102,11 @@ impl Kind {
             Self::LayoutArchive => "layout archives",
             Self::Layout => "BRLYT layouts",
             Self::Animation => "BRLAN animations",
+            Self::MessageArchive => "message archives",
+            Self::Message => "BMG messages",
+            Self::Effect => "BREFF effects",
+            Self::EffectTextures => "BREFT effect textures",
+            Self::EffectBin => "effect .bin files",
             Self::Save => "saves (title headers)",
         }
     }
@@ -67,10 +122,41 @@ struct Tally {
 struct Summary {
     counts: [Tally; Kind::Save as usize + 1],
     errors: Vec<String>,
+    assets: Option<Vec<Value>>,
 }
 
 impl Summary {
+    fn new(machine: bool) -> Self {
+        Self {
+            assets: machine.then(Vec::new),
+            ..Self::default()
+        }
+    }
+
+    fn digest(&self, contents: &[u8]) -> Option<String> {
+        self.assets
+            .as_ref()
+            .map(|_| port_update::install::hex(&port_update::install::sha256(contents)))
+    }
+
     fn record(&mut self, kind: Kind, path: impl Display, result: Result<(), String>) {
+        self.record_digest(kind, path, result, None);
+    }
+
+    fn record_digest(
+        &mut self,
+        kind: Kind,
+        path: impl Display,
+        result: Result<(), String>,
+        sha256: Option<String>,
+    ) {
+        if let Some(assets) = &mut self.assets {
+            assets.push(json!({
+                "category": kind.key(), "path": path.to_string(), "sha256": sha256,
+                "integrity": if result.is_ok() { "valid" } else { "failed" },
+                "error": result.as_ref().err(),
+            }));
+        }
         let tally = &mut self.counts[kind as usize];
         match result {
             Ok(()) => tally.valid += 1,
@@ -79,6 +165,41 @@ impl Summary {
                 self.errors.push(format!("{}: {path}: {e}", kind.label()));
             }
         }
+    }
+
+    fn into_json(mut self, path: &Path, source: &str, disc_checks: Vec<String>) -> Value {
+        let categories = Kind::all()
+            .map(|kind| {
+                let Tally { valid, failed } = self.counts[kind as usize];
+                let integrity = if failed != 0 {
+                    "failed"
+                } else if valid != 0 {
+                    "valid"
+                } else {
+                    "skipped"
+                };
+                (
+                    kind.key().to_owned(),
+                    json!({
+                        "valid": valid, "failed": failed, "integrity": integrity,
+                        "validation": kind.validation(),
+                    }),
+                )
+            })
+            .collect::<serde_json::Map<_, _>>();
+        let mut assets = self.assets.take().unwrap_or_default();
+        assets.sort_by(|a, b| {
+            a["path"]
+                .as_str()
+                .cmp(&b["path"].as_str())
+                .then_with(|| a["category"].as_str().cmp(&b["category"].as_str()))
+        });
+        self.errors.sort_unstable();
+        json!({
+            "path": path.display().to_string(), "source": source,
+            "passed": self.errors.is_empty(), "categories": categories,
+            "assets": assets, "errors": self.errors, "disc_checks": disc_checks,
+        })
     }
 
     fn require(&mut self, kind: Kind, path: &Path) {
@@ -91,11 +212,7 @@ impl Summary {
 
 impl Display for Summary {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        for kind in [Kind::Disc]
-            .into_iter()
-            .chain(Kind::DISC_ASSETS)
-            .chain([Kind::Save])
-        {
+        for kind in Kind::all() {
             let Tally { valid, failed } = self.counts[kind as usize];
             if valid == 0 && failed == 0 {
                 writeln!(f, "  {}: skipped", kind.label())?;
@@ -150,6 +267,15 @@ fn asset_kind(path: &Path) -> Option<Kind> {
         .map(|part| part.as_os_str().as_encoded_bytes());
     let root = components.next()?;
     if ext.eq_ignore_ascii_case(b"arc") {
+        if path
+            .components()
+            .any(|part| part.as_os_str().eq_ignore_ascii_case("Message"))
+            || path
+                .file_name()
+                .is_some_and(|name| name.eq_ignore_ascii_case("Message.arc"))
+        {
+            return Some(Kind::MessageArchive);
+        }
         if root.eq_ignore_ascii_case(b"Stage") {
             return if components.next()?.eq_ignore_ascii_case(b"Texture") {
                 Some(Kind::Tileset)
@@ -176,6 +302,18 @@ fn asset_kind(path: &Path) -> Option<Kind> {
     }
     if ext.eq_ignore_ascii_case(b"brsar") {
         return Some(Kind::SoundArchive);
+    }
+    if ext.eq_ignore_ascii_case(b"bmg") {
+        return Some(Kind::Message);
+    }
+    if ext.eq_ignore_ascii_case(b"breff") {
+        return Some(Kind::Effect);
+    }
+    if ext.eq_ignore_ascii_case(b"breft") {
+        return Some(Kind::EffectTextures);
+    }
+    if root.eq_ignore_ascii_case(b"Effect") && ext.eq_ignore_ascii_case(b"bin") {
+        return Some(Kind::EffectBin);
     }
     layout_kind(ext)
 }
@@ -204,37 +342,90 @@ fn inspect(kind: Kind, path: &Path, bytes: Vec<u8>, summary: &mut Summary) -> Re
         Kind::SoundArchive => {
             SoundArchive::parse(&bytes).map_err(|e| e.to_string())?;
         }
-        Kind::WorldMap | Kind::LayoutArchive => {
+        Kind::Message => {
+            Bmg::parse(&bytes).map_err(|e| e.to_string())?;
+        }
+        Kind::Effect => {
+            Breff::parse(&bytes).map_err(|e| e.to_string())?;
+        }
+        Kind::EffectTextures => {
+            Breft::parse(&bytes).map_err(|e| e.to_string())?;
+        }
+        Kind::EffectBin => match bytes.get(..4) {
+            Some(b"REFF") => {
+                Breff::parse(&bytes).map_err(|e| e.to_string())?;
+            }
+            Some(b"REFT") => {
+                Breft::parse(&bytes).map_err(|e| e.to_string())?;
+            }
+            _ => return Err("expected a BREFF or BREFT effect binary".into()),
+        },
+        Kind::WorldMap | Kind::LayoutArchive | Kind::MessageArchive => {
             let bytes = u8_archive::unpack(bytes, MAX_ARCHIVE_BYTES)
                 .map_err(|e| format!("archive encoding: {e:?}"))?;
             let archive =
                 Archive::parse(&bytes).map_err(|e| format!("archive directory: {e:?}"))?;
-            if matches!(kind, Kind::LayoutArchive) {
-                for (member, offset, size) in archive.files() {
-                    let ext = super::member_type(&member);
-                    if let Some(member_kind) = layout_kind(ext) {
-                        let start = offset as usize;
-                        let result = super::check_member(
-                            ext,
-                            &bytes[start..start + size as usize],
-                            &mut Counts::default(),
-                        );
-                        summary.record(
+            let mut messages = 0;
+            for (member, offset, size) in archive.files() {
+                let ext = super::member_type(&member);
+                let start = offset as usize;
+                let data = &bytes[start..start + size as usize];
+                let checked = match kind {
+                    Kind::LayoutArchive => layout_kind(ext).map(|member_kind| {
+                        (
                             member_kind,
-                            format_args!("{}:{}", path.display(), String::from_utf8_lossy(&member)),
-                            result,
-                        );
+                            super::check_member(ext, data, &mut Counts::default()),
+                        )
+                    }),
+                    Kind::MessageArchive if ext.eq_ignore_ascii_case(b"bmg") => {
+                        messages += 1;
+                        Some((
+                            Kind::Message,
+                            Bmg::parse(data).map(|_| ()).map_err(|e| e.to_string()),
+                        ))
                     }
+                    _ => None,
+                };
+                if let Some((member_kind, result)) = checked {
+                    summary.record_digest(
+                        member_kind,
+                        format_args!("{}:{}", path.display(), String::from_utf8_lossy(&member)),
+                        result,
+                        summary.digest(data),
+                    );
                 }
+            }
+            if kind == Kind::MessageArchive && messages == 0 {
+                return Err("message archive contains no BMG files".into());
             }
         }
         Kind::Layout | Kind::Animation => {
             let ext = path.extension().unwrap_or_default().as_encoded_bytes();
             super::check_member(ext, &bytes, &mut Counts::default())?;
         }
-        Kind::Disc | Kind::Save => unreachable!("not a disc asset"),
+        Kind::Save => {
+            let title = bytes.get(..4).ok_or("truncated save title header")?;
+            if !Version::ALL
+                .iter()
+                .any(|version| version.game_id().as_bytes().starts_with(title))
+            {
+                return Err("unrecognized save title header".into());
+            }
+        }
+        Kind::Disc => unreachable!("not an individual disc asset"),
     }
     Ok(())
+}
+
+fn inspect_file(kind: Kind, path: &Path, name: &Path, summary: &mut Summary) {
+    let (result, digest) = match read_asset(path) {
+        Ok(bytes) => {
+            let digest = summary.digest(&bytes);
+            (inspect(kind, name, bytes, summary), digest)
+        }
+        Err(error) => (Err(error), None),
+    };
+    summary.record_digest(kind, name.display(), result, digest);
 }
 
 fn scan(files: &Path, summary: &mut Summary) {
@@ -243,27 +434,11 @@ fn scan(files: &Path, summary: &mut Summary) {
         if let Err(e) = entry {
             summary.record(Kind::Disc, path.display(), Err(e.to_string()));
         } else if let Some(kind) = asset_kind(relative) {
-            let result = read_asset(path).and_then(|bytes| inspect(kind, relative, bytes, summary));
-            summary.record(kind, relative.display(), result);
+            inspect_file(kind, path, relative, summary);
         }
     });
     for kind in Kind::DISC_ASSETS {
         summary.require(kind, files);
-    }
-}
-
-fn check_save(path: &Path) -> Result<(), String> {
-    let mut title = [0; 4];
-    File::open(path)
-        .and_then(|mut file| file.read_exact(&mut title))
-        .map_err(|e| e.to_string())?;
-    if Version::ALL
-        .iter()
-        .any(|version| version.game_id().as_bytes().starts_with(&title))
-    {
-        Ok(())
-    } else {
-        Err("unrecognized save title header".into())
     }
 }
 
@@ -276,26 +451,31 @@ fn scan_save(path: &Path, summary: &mut Summary) {
                 .extension()
                 .is_some_and(|ext| ext.eq_ignore_ascii_case("sav"))
             {
-                summary.record(Kind::Save, file.display(), check_save(file));
+                inspect_file(Kind::Save, file, file, summary);
             }
         });
         summary.require(Kind::Save, path);
     } else {
-        summary.record(Kind::Save, path.display(), check_save(path));
+        inspect_file(Kind::Save, path, path, summary);
     }
 }
 
 pub fn run(mut args: impl Iterator<Item = OsString>) -> ExitCode {
-    const USAGE: &str = "usage: nsmbw-port --phase4-native-check <disc-dir|layout.arc|file.brlyt|file.brlan> [...] [--save <path>]";
+    const USAGE: &str = "usage: nsmbw-port --phase4-native-check [--json] <disc-dir|layout.arc|file.brlyt|file.brlan> [...] [--save <path>]";
     let mut paths = Vec::new();
     let mut save = None;
+    let mut machine = false;
     while let Some(arg) = args.next() {
-        if arg == "--save" {
+        if arg == "--json" {
+            machine = true;
+        } else if arg == "--save" {
             if save.is_some() {
                 eprintln!("--save may be supplied once");
                 return ExitCode::from(2);
             }
-            save = args.next();
+            save = args
+                .next()
+                .filter(|path| path != "--json" && path != "--save");
             if save.is_none() {
                 eprintln!("--save needs a save file or directory");
                 return ExitCode::from(2);
@@ -309,24 +489,49 @@ pub fn run(mut args: impl Iterator<Item = OsString>) -> ExitCode {
         return ExitCode::from(2);
     }
     let mut success = true;
+    let mut reports = Vec::new();
+    let mut saw_disc = false;
     for path in &paths {
         let path = Path::new(path);
         if path.is_dir() {
-            let mut summary = Summary::default();
-            let core = crate::gamefiles::check(path, None);
+            saw_disc = true;
+            let mut summary = Summary::new(machine);
+            let (core, disc_checks) = crate::gamefiles::inspect(path, None);
             summary.record(
                 Kind::Disc,
                 path.display(),
                 core.then_some(())
-                    .ok_or_else(|| "see extraction diagnostics above".into()),
+                    .ok_or_else(|| "disc extraction checks failed".into()),
             );
             scan(&path.join("files"), &mut summary);
             if let Some(save) = &save {
                 scan_save(Path::new(save), &mut summary);
             }
-            summary.errors.sort_unstable();
-            print!("native readiness for {}\n{summary}", path.display());
             success &= summary.errors.is_empty();
+            if machine {
+                reports.push(summary.into_json(path, "disc", disc_checks));
+            } else {
+                for line in disc_checks {
+                    println!("{line}");
+                }
+                summary.errors.sort_unstable();
+                print!("native readiness for {}\n{summary}", path.display());
+            }
+        } else if machine {
+            let mut summary = Summary::new(true);
+            let kind = asset_kind(path).unwrap_or(Kind::LayoutArchive);
+            inspect_file(kind, path, path, &mut summary);
+            if kind == Kind::LayoutArchive
+                && summary.errors.is_empty()
+                && summary.counts[Kind::Layout as usize].valid == 0
+                && summary.counts[Kind::Animation as usize].valid == 0
+            {
+                summary
+                    .errors
+                    .push("archive contains no BRLYT layouts or BRLAN animations".into());
+            }
+            success &= summary.errors.is_empty();
+            reports.push(summary.into_json(path, "asset", Vec::new()));
         } else {
             match super::check(path) {
                 Ok(counts) => println!(
@@ -342,12 +547,23 @@ pub fn run(mut args: impl Iterator<Item = OsString>) -> ExitCode {
             }
         }
     }
-    if let Some(save) = save.filter(|_| !paths.iter().any(|path| Path::new(path).is_dir())) {
-        let mut summary = Summary::default();
-        scan_save(Path::new(&save), &mut summary);
-        summary.errors.sort_unstable();
-        print!("native readiness\n{summary}");
+    if let Some(save) = save.filter(|_| !saw_disc) {
+        let path = Path::new(&save);
+        let mut summary = Summary::new(machine);
+        scan_save(path, &mut summary);
         success &= summary.errors.is_empty();
+        if machine {
+            reports.push(summary.into_json(path, "save", Vec::new()));
+        } else {
+            summary.errors.sort_unstable();
+            print!("native readiness\n{summary}");
+        }
+    }
+    if machine {
+        println!(
+            "{:#}",
+            json!({ "schema_version": 1, "passed": success, "reports": reports })
+        );
     }
     if success {
         ExitCode::SUCCESS
@@ -361,6 +577,69 @@ mod tests {
     use super::*;
     use crate::native_assets::tests::{animation, archive, layout};
 
+    fn message_file() -> Vec<u8> {
+        let mut bytes = vec![0; 0x20];
+        bytes[..8].copy_from_slice(b"MESGbmg1");
+        bytes[15] = 3;
+        bytes[16] = 2;
+        for (tag, payload) in [
+            (
+                b"INF1",
+                &[0, 1, 0, 8, 0, 0, 0, 0, 0, 0, 0, 2, 0, 100, 3, 0][..],
+            ),
+            (b"DAT1", &[0, 0, 0, b'Q', 0, 0]),
+            (b"MID1", &[0, 1, 0x10, 1, 0, 0, 0, 0, 0, 0, 2, 7]),
+        ] {
+            bytes.extend(tag);
+            bytes.extend(((payload.len() + 8) as u32).to_be_bytes());
+            bytes.extend(payload);
+        }
+        bytes
+    }
+
+    #[test]
+    fn json_reports_nested_messages_and_corrupt_effects_with_distinct_digests() {
+        let mut summary = Summary::new(true);
+        let message = message_file();
+        let bytes = archive(&[(b"retail.bmg", message.clone()), (b"bad.bmg", vec![0])]);
+        let arc = Path::new("EU/EngEU/Message/Message.arc");
+        let digest = summary.digest(&bytes);
+        let result = inspect(Kind::MessageArchive, arc, bytes, &mut summary);
+        summary.record_digest(Kind::MessageArchive, arc.display(), result, digest);
+        let effect = Path::new("Effect/broken.bin");
+        let unreadable = b"REFT truncated".to_vec();
+        let digest = summary.digest(&unreadable);
+        let result = inspect(Kind::EffectBin, effect, unreadable, &mut summary);
+        summary.record_digest(Kind::EffectBin, effect.display(), result, digest);
+        summary.record(
+            Kind::MessageArchive,
+            "missing.arc",
+            Err("missing file".into()),
+        );
+        let report = summary.into_json(Path::new("game"), "disc", vec!["result: OK".into()]);
+        assert_eq!(report["passed"], false);
+        assert_eq!(
+            report["categories"]["bmg"],
+            json!({"valid": 1, "failed": 1, "integrity": "failed", "validation": "native_parser"})
+        );
+        assert_eq!(report["categories"]["effect_bins"]["failed"], 1);
+        assert_eq!(report["categories"]["saves"]["integrity"], "skipped");
+        let assets = report["assets"].as_array().unwrap();
+        let nested = assets
+            .iter()
+            .find(|entry| entry["path"].as_str().unwrap().ends_with(":retail.bmg"))
+            .unwrap();
+        assert_eq!(
+            nested["sha256"],
+            port_update::install::hex(&port_update::install::sha256(&message))
+        );
+        assert_eq!(nested["integrity"], "valid");
+        assert!(assets
+            .iter()
+            .any(|entry| entry["path"] == "missing.arc" && entry["sha256"].is_null()));
+        assert_eq!(report["disc_checks"][0], "result: OK");
+    }
+
     #[test]
     fn extracted_disc_paths_route_to_their_native_readers() {
         for (path, kind) in [
@@ -372,12 +651,18 @@ mod tests {
             ("Sound/archive.brsar", Kind::SoundArchive),
             ("EU/EngEU/Layout/menu/menu.arc", Kind::LayoutArchive),
             ("HomeButton2/dialog.arc", Kind::LayoutArchive),
+            ("EU/EngEU/Message/Message.arc", Kind::MessageArchive),
+            ("Message/loose.BMG", Kind::Message),
+            ("Effect/particle.breff", Kind::Effect),
+            ("Effect/texture.breft", Kind::EffectTextures),
+            ("Effect/particle.bin", Kind::EffectBin),
             ("assets/scene.BRLYT", Kind::Layout),
             ("assets/scene.brlan", Kind::Animation),
         ] {
             assert_eq!(asset_kind(Path::new(path)), Some(kind));
         }
         assert_eq!(asset_kind(Path::new("Object/actor.arc")), None);
+        assert_eq!(asset_kind(Path::new("Object/actor.bin")), None);
         assert_eq!(
             asset_kind(Path::new("EU/EngEU/staffroll/staffroll.bin")),
             None
@@ -467,16 +752,22 @@ mod tests {
         let invalid = path.join("unknown.SAV");
         fs::write(&valid, b"SMNPsave fixture").unwrap();
         fs::write(&invalid, b"????save fixture").unwrap();
-        let mut summary = Summary::default();
+        let mut summary = Summary::new(true);
         scan_save(&path, &mut summary);
         let current = fs::read(&valid).unwrap();
         fs::remove_file(valid).unwrap();
         fs::remove_file(invalid).unwrap();
-        fs::remove_dir(path).unwrap();
+        fs::remove_dir(&path).unwrap();
         assert_eq!(current, b"SMNPsave fixture");
         let output = summary.to_string();
         assert!(output.contains("saves (title headers): 1 valid, 1 failed"));
         assert!(output.contains("unknown.SAV: unrecognized save title header"));
+        let report = summary.into_json(&path, "save", Vec::new());
+        let files = report["assets"].as_array().unwrap();
+        assert!(files
+            .iter()
+            .all(|entry| entry["sha256"].as_str().unwrap().len() == 64));
+        assert_eq!(report["categories"]["saves"]["valid"], 1);
     }
 
     #[test]

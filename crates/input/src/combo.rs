@@ -95,6 +95,7 @@ struct Held<C> {
 pub struct Engine<C> {
     setup: Setup<C>,
     held: Vec<Held<C>>,
+    active: Vec<usize>,
     actions: u32,
     silenced: Vec<C>,
     tapped: Vec<C>,
@@ -120,7 +121,16 @@ impl<C: Copy + PartialEq> Engine<C> {
             combo.members = unique;
         }
         setup.combos.retain(|c| c.members.len() >= 2);
-        Self { setup, held: Vec::new(), actions: 0, silenced: Vec::new(), tapped: Vec::new() }
+        let members = setup.combos.iter().map(|combo| combo.members.len()).sum();
+        let active = Vec::with_capacity(setup.combos.len());
+        Self {
+            setup,
+            held: Vec::with_capacity(members),
+            active,
+            actions: 0,
+            silenced: Vec::with_capacity(members),
+            tapped: Vec::with_capacity(members),
+        }
     }
 
     /// No combinations: nothing to do.
@@ -160,7 +170,13 @@ impl<C: Copy + PartialEq> Engine<C> {
     /// Returns the actions held through combinations, as `1 << action` bits.
     pub fn step(&mut self, held: &[C], now: Duration) -> u32 {
         // Let go while still waiting: a tap.
-        self.tapped = self.held.iter().filter(|h| h.waiting && !held.contains(&h.code)).map(|h| h.code).collect();
+        self.tapped.clear();
+        self.tapped.extend(
+            self.held
+                .iter()
+                .filter(|h| h.waiting && !held.contains(&h.code))
+                .map(|h| h.code),
+        );
         self.held.retain(|h| held.contains(&h.code));
         for &code in held {
             if self.is_member(code) && self.find(code).is_none() {
@@ -168,13 +184,24 @@ impl<C: Copy + PartialEq> Engine<C> {
             }
         }
         // The combinations held, none of their members committed to its single.
-        let active: Vec<usize> = (0..self.setup.combos.len())
-            .filter(|&i| self.setup.combos[i].members.iter().all(|&m| self.find(m).is_some_and(|h| !h.committed || self.is_condition(m))))
-            .collect();
+        let setup = &self.setup;
+        let held = &self.held;
+        self.active.clear();
+        self.active
+            .extend(setup.combos.iter().enumerate().filter_map(|(i, combo)| {
+                combo
+                    .members
+                    .iter()
+                    .all(|m| {
+                        held.iter()
+                            .any(|h| h.code == *m && (!h.committed || setup.conditions.contains(m)))
+                    })
+                    .then_some(i)
+            }));
         self.actions = 0;
-        for &i in &active {
+        for &i in &self.active {
             let combo = &self.setup.combos[i];
-            let beaten = active.iter().any(|&j| {
+            let beaten = self.active.iter().any(|&j| {
                 let other = &self.setup.combos[j];
                 j != i && other.members.len() > combo.members.len() && combo.members.iter().all(|m| other.members.contains(m))
             });
@@ -182,7 +209,7 @@ impl<C: Copy + PartialEq> Engine<C> {
                 continue;
             }
             self.actions |= 1 << combo.action;
-            for m in combo.members.clone() {
+            for &m in &combo.members {
                 if !self.is_condition(m) {
                     if let Some(h) = self.held.iter_mut().find(|h| h.code == m) {
                         h.taken = true;
