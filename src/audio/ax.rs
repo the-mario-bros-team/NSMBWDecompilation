@@ -20945,8 +20945,7 @@ pub unsafe fn snd_bgm_mgr_start_game_state_bgm(param_1: u32) {
     match GlobalSdaSoundObject::at(sound).unk_1f() {
         0 => {
             platform::in_frame(0x8019_5F10, || snd_audio_mgr_stop_all_bgm(manager, 1));
-            if SndBgmMgr::at(p).unk_10() != 0x0D
-                && platform::call2(FN_80196600, manager, 0xAF) != 0
+            if SndBgmMgr::at(p).unk_10() != 0x0D && platform::call2(FN_80196600, manager, 0xAF) != 0
             {
                 // observed: `li r4,1`.
                 let _ = platform::in_frame(0x8019_5CB0, || snd_audio_mgr_stop_fanfare(manager, 1));
@@ -20957,8 +20956,11 @@ pub unsafe fn snd_bgm_mgr_start_game_state_bgm(param_1: u32) {
         }
         1 => {
             // observed: `li r4,15`.
-            let _ = platform::in_frame(0x8019_5C50, || snd_audio_mgr_stop_star_bgm(manager, 15));
-            platform::call1(FN_8027A200, manager + (GlobalSdaSoundSystem::OFFSET_UNK_908) as u32);
+            let _ = crate::platform::call2(0x8019_5C50, manager as u32, 15);
+            platform::call1(
+                FN_8027A200,
+                manager + (GlobalSdaSoundSystem::OFFSET_UNK_908) as u32,
+            );
             platform::in_frame(0x8019_E2E0, || snd_bgm_mgr_start_prepared_bgm(param_1));
             platform::in_frame(0x8019_E6F0, || snd_bgm_mgr_change_bgm_track(param_1));
         }
@@ -21003,7 +21005,9 @@ pub unsafe fn snd_bgm_mgr_start_game_state_bgm(param_1: u32) {
     }
 
     if snd_scene_mgr_is_pause_snd(sound as u32) != 0 {
-        platform::in_frame(0x8019_D1C0, || snd_scene_mgr_adj_bgm_start_pos(sound as u32));
+        platform::in_frame(0x8019_D1C0, || {
+            snd_scene_mgr_adj_bgm_start_pos(sound as u32)
+        });
     }
 }
 
@@ -23137,20 +23141,18 @@ pub unsafe fn snd_audio_mgr_get_bgm_playing_time(param_1: u32) -> u32 {
     let sound = read_u32(SDA_SOUND_OBJECT);
     let state = (GlobalSdaSoundObject::at(sound as usize).unk_14() as u32);
 
-    if (state == 0x11 || state == 0x15 || state == 0x16)
-        && {
-            let seq_state = read_u32(read_u32(SDA_SOUND_SEQ_HANDLE) as usize + 0x10);
-            seq_state != 0x16 && seq_state != 0x10 && seq_state != 0x17
-        }
-    {
+    if (state == 0x11 || state == 0x15 || state == 0x16) && {
+        let seq_state = read_u32(read_u32(SDA_SOUND_SEQ_HANDLE) as usize + 0x10);
+        seq_state != 0x16 && seq_state != 0x10 && seq_state != 0x17
+    } {
         let mut value = (SndAudioMgr::at(p).unk_944() as u32);
-        let mut record = crate::platform::GuestLocal::new( [0u32; 2]);
+        let mut record = crate::platform::GuestLocal::new([0u32; 2]);
         platform::call2(
             FN_8027FC50,
             record.as_mut_ptr() as u32,
             param_1.wrapping_add(0x910),
         );
-        let mut status = crate::platform::GuestLocal::new( [0u32; 4]);
+        let mut status = crate::platform::GuestLocal::new([0u32; 4]);
         if record[0] != 0 {
             platform::call2(
                 FN_8027D3A0,
@@ -23160,8 +23162,14 @@ pub unsafe fn snd_audio_mgr_get_bgm_playing_time(param_1: u32) -> u32 {
         }
         if read_u8(status.as_ptr() as usize) != 0 {
             // `divwu` by zero gives 0 (no trap).
-            let first = status[3].wrapping_mul(0x3c).checked_div(status[1]).unwrap_or(0);
-            let second = status[2].wrapping_mul(0x3c).checked_div(status[1]).unwrap_or(0);
+            let first = status[3]
+                .wrapping_mul(0x3c)
+                .checked_div(status[1])
+                .unwrap_or(0);
+            let second = status[2]
+                .wrapping_mul(0x3c)
+                .checked_div(status[1])
+                .unwrap_or(0);
             if first <= (SndAudioMgr::at(p).unk_944() as u32) {
                 let mut remainder = (SndAudioMgr::at(p).unk_944() as u32) - first;
                 if remainder != 0 {
@@ -23179,10 +23187,10 @@ pub unsafe fn snd_audio_mgr_get_bgm_playing_time(param_1: u32) -> u32 {
     }
 
     if SndAudioMgr::at(p).unk_90c() != 0
-        && platform::in_frame(0x8019_67A0, || hash_7_c192438_24_eb84_bd(param_1)) != 0
+        && (crate::platform::call1(0x8019_67A0, param_1 as u32) as u16) != 0
         && (SndAudioMgr::at(p).unk_944() as u32).wrapping_sub(SndAudioMgr::at(p).unk_948()) > 0xF
     {
-        let mut record = crate::platform::GuestLocal::new( [0u32; 2]);
+        let mut record = crate::platform::GuestLocal::new([0u32; 2]);
         platform::call2(
             FN_80272C40,
             record.as_mut_ptr() as u32,
@@ -23199,7 +23207,7 @@ pub unsafe fn snd_audio_mgr_get_bgm_playing_time(param_1: u32) -> u32 {
             } else {
                 platform::call1(FN_80272A40, record[0])
             };
-            let ticks = platform::in_frame(0x8019_67A0, || hash_7_c192438_24_eb84_bd(param_1)) as u32;
+            let ticks = (crate::platform::call1(0x8019_67A0, param_1 as u32) as u16) as u32;
             let numerator = current.wrapping_mul(60000);
             let denominator = ticks.wrapping_mul(0x60);
             let arg = ((numerator as f64) as f32) / ((denominator as f64) as f32);
@@ -23214,13 +23222,13 @@ pub unsafe fn snd_audio_mgr_get_bgm_playing_time(param_1: u32) -> u32 {
     if (SndAudioMgr::at(p).unk_944() as u32) == 0 {
         return 0;
     }
-    let mut record = crate::platform::GuestLocal::new( [0u32; 2]);
+    let mut record = crate::platform::GuestLocal::new([0u32; 2]);
     platform::call2(
         FN_8027FC50,
         record.as_mut_ptr() as u32,
         param_1.wrapping_add(0x910),
     );
-    let mut status = crate::platform::GuestLocal::new( [0u32; 4]);
+    let mut status = crate::platform::GuestLocal::new([0u32; 4]);
     if record[0] != 0 {
         platform::call2(
             FN_8027D3A0,
@@ -23233,7 +23241,9 @@ pub unsafe fn snd_audio_mgr_get_bgm_playing_time(param_1: u32) -> u32 {
     } else {
         platform::call1(FN_8027D440, record[0].wrapping_add(0x110))
     };
-    let mut result = platform::in_frame(0x8019_6B30, || hash_8_ca307_b7_0_d60_fdfc(param_1, position, status[1] as i32));
+    let mut result = platform::in_frame(0x8019_6B30, || {
+        hash_8_ca307_b7_0_d60_fdfc(param_1, position, status[1] as i32)
+    });
     if (result as i32) < 0 {
         result = 0;
     }

@@ -22564,14 +22564,21 @@ pub unsafe fn sc_reload_conf_file_async(buffer: u32, size: u32, callback: u32) -
     platform::call3(MEMSET, buffer, 0, 0x4000);
     platform::call3(MEMCPY, buffer, SDA_SYSCONF_HEAD as u32, 4);
     platform::call3(MEMCPY, buffer + 0x3FFC, SDA_SYSCONF_TAIL as u32, 4);
-    crate::game::layouts::RecScReloadConfFileAsyncBuffer::at(buffer as usize).set_unk_6( 8);
+    crate::game::layouts::RecScReloadConfFileAsyncBuffer::at(buffer as usize).set_unk_6(8);
 
     platform::write_u8(SYSCONF_READING, 0);
     platform::write_u32(SETTINGS_DIR_PTR, 0);
     let path = platform::read_u32(SYSCONF_PATHS);
     platform::write_u32(SDA_SYSCONF_RECORDS, 0);
     platform::write_u32(SDA_SYSCONF_BUDGET, 0);
-    platform::in_frame(0x801D_9750, || nand_private_open_async(path, SYSCONF_FILE as u32, 1, SYSCONF_NEXT_CHUNK, SYSCONF_CONTEXT as u32))
+    crate::platform::call5(
+        0x801D_9750,
+        path as u32,
+        SYSCONF_FILE as u32,
+        1,
+        SYSCONF_NEXT_CHUNK as u32,
+        SYSCONF_CONTEXT as u32,
+    )
 }
 
 /// Submits chunk 0, or advances to the directory read.
@@ -27730,7 +27737,7 @@ pub unsafe fn gx_shutdown(shutdown: u32) -> u32 {
         }
         return 1;
     }
-    platform::in_frame(0x801C_34F0, || gx_set_break_pt_callback(0));
+    crate::platform::call1(0x801C_34F0, 0);
     platform::in_frame(0x801C_50D0, || gx_set_draw_sync_callback(0));
     platform::in_frame(0x801C_51B0, || gx_set_draw_done_callback(0));
     // Listing: eight zero words (32 bytes) before the drain.

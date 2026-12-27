@@ -37435,13 +37435,29 @@ pub unsafe fn sdp_db_service_search(record: usize, search: usize) -> usize {
                 let matched = if kind == 3 {
                     let value = BteSdpAttr::at(entry).unk_4();
                     let length = BteSdpAttr::at(entry).unk_0();
-                    let wanted_len = crate::game::layouts::RecSdpDbServiceSearchWantedEntry::at(wanted_entry as usize).unk_2() as u32;
-                    platform::in_frame(0x8022_3F40, || sdpu_compare_uuid_arrays(value as usize, length, wanted_entry + 4, wanted_len)) & 0xFF != 0
+                    let wanted_len = crate::game::layouts::RecSdpDbServiceSearchWantedEntry::at(
+                        wanted_entry as usize,
+                    )
+                    .unk_2() as u32;
+                    crate::platform::call4(
+                        0x8022_3F40,
+                        value as u32,
+                        length as u32,
+                        (wanted_entry + 4) as u32,
+                        wanted_len as u32,
+                    ) & 0xFF
+                        != 0
                 } else if kind == 6 {
                     let value = BteSdpAttr::at(entry).unk_4();
                     let length = BteSdpAttr::at(entry).unk_0();
-                    let wanted_len = crate::game::layouts::RecSdpDbServiceSearchWantedEntry::at(wanted_entry as usize).unk_2() as u32;
-                    platform::in_frame(0x8021_FBD0, || find_uuid_in_seq(value, length, (wanted_entry + 4) as u32, wanted_len, 0)) & 0xFF != 0
+                    let wanted_len = crate::game::layouts::RecSdpDbServiceSearchWantedEntry::at(
+                        wanted_entry as usize,
+                    )
+                    .unk_2() as u32;
+                    platform::in_frame(0x8021_FBD0, || {
+                        find_uuid_in_seq(value, length, (wanted_entry + 4) as u32, wanted_len, 0)
+                    }) & 0xFF
+                        != 0
                 } else {
                     false
                 };
@@ -46648,12 +46664,14 @@ pub unsafe fn btm_process_inq_results(results: usize, flag: u32) {
 
         // observed: `local_56 = *pbVar13; local_57 = pbVar13[1];
         // local_58 = pbVar13[2];` - ascending memory is the reverse order.
-        let mut class = crate::platform::GuestLocal::new( [0u8; 3]);
+        let mut class = crate::platform::GuestLocal::new([0u8; 3]);
         class[0] = crate::game::layouts::RecBtmProcessInqResultsCursor::at(cursor as usize).unk_2();
         class[1] = crate::game::layouts::RecBtmProcessInqResultsCursor::at(cursor as usize).unk_1();
         class[2] = platform::read_u8(cursor);
-        let range_low = crate::game::layouts::RecBtmProcessInqResultsCursor::at(cursor as usize).unk_3();
-        let range_high = crate::game::layouts::RecBtmProcessInqResultsCursor::at(cursor as usize).unk_4();
+        let range_low =
+            crate::game::layouts::RecBtmProcessInqResultsCursor::at(cursor as usize).unk_3();
+        let range_high =
+            crate::game::layouts::RecBtmProcessInqResultsCursor::at(cursor as usize).unk_4();
         let mut tail = 0u8;
         src = cursor + 5;
         if flag != 0 {
@@ -46661,10 +46679,10 @@ pub unsafe fn btm_process_inq_results(results: usize, flag: u32) {
             src = cursor + 6;
         }
 
-        let mut bd_addr = crate::platform::GuestLocal::new( [0u8; 6]);
+        let mut bd_addr = crate::platform::GuestLocal::new([0u8; 6]);
         copy_bd_addr(bd_addr.as_mut_ptr() as usize, address);
 
-        let known = platform::in_frame(0x8020_508C, || btm_inq_find_bdaddr(bd_addr.as_ptr() as u32)) != 0;
+        let known = crate::platform::call1(0x8020_508C, bd_addr.as_ptr() as u32) != 0;
         let filter = platform::read_u32(BTM_INQ_FILTER_CB);
         let accepted = filter == 0
             || platform::call2(
@@ -46703,7 +46721,8 @@ pub unsafe fn btm_process_inq_results(results: usize, flag: u32) {
 
         let mut fresh = true;
         if record == 0 {
-            record = platform::in_frame(0x8020_5168, || btm_inq_db_new(bd_addr.as_ptr() as u32)) as usize;
+            record = platform::in_frame(0x8020_5168, || btm_inq_db_new(bd_addr.as_ptr() as u32))
+                as usize;
         } else if BteBtmInqInfo::at(record).unk_4() == platform::read_u32(BTM_INQ_COUNT_3238) {
             fresh = false;
         }
@@ -46714,7 +46733,8 @@ pub unsafe fn btm_process_inq_results(results: usize, flag: u32) {
             BteBtmInqInfo::at(record).set_unk_12(class[2]);
             BteBtmInqInfo::at(record).set_unk_13(sub_class);
             BteBtmInqInfo::at(record).set_unk_14(major);
-            BteBtmInqInfo::at(record).set_unk_8((range_low as u16 | ((range_high as u16) << 8)) | 0x8000);
+            BteBtmInqInfo::at(record)
+                .set_unk_8((range_low as u16 | ((range_high as u16) << 8)) | 0x8000);
             if flag == 0 {
                 BteBtmInqInfo::at(record).set_unk_15(optional);
                 BteBtmInqInfo::at(record).set_unk_16(0x7F);
@@ -46723,7 +46743,8 @@ pub unsafe fn btm_process_inq_results(results: usize, flag: u32) {
                 BteBtmInqInfo::at(record).set_unk_16(tail);
             }
 
-            crate::game::layouts::BteBtmInqInfo::at(record as usize).set_unk_0_u32( call0_u32(TIMESTAMP_801F8020));
+            crate::game::layouts::BteBtmInqInfo::at(record as usize)
+                .set_unk_0_u32(call0_u32(TIMESTAMP_801F8020));
             BteBtmInqInfo::at(record).set_unk_4(platform::read_u32(BTM_INQ_COUNT_3238));
             platform::write_u8(
                 BTM_INQ_EVENT_COUNT,
@@ -46741,11 +46762,18 @@ pub unsafe fn btm_process_inq_results(results: usize, flag: u32) {
 
             let callback = platform::read_u32(BTM_INQ_WORD_322C);
             if callback != 0 {
-                platform::call1(callback as usize, (record + BteBtmInqInfo::OFFSET_UNK_8) as u32);
+                platform::call1(
+                    callback as usize,
+                    (record + BteBtmInqInfo::OFFSET_UNK_8) as u32,
+                );
             }
             let callback = platform::read_u32(BTM_INQ_EVICT_CB);
             if callback != 0 {
-                platform::call2(callback as usize, (record + BteBtmInqInfo::OFFSET_UNK_8) as u32, 1);
+                platform::call2(
+                    callback as usize,
+                    (record + BteBtmInqInfo::OFFSET_UNK_8) as u32,
+                    1,
+                );
             }
         }
 

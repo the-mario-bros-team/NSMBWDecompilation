@@ -5486,10 +5486,14 @@ pub unsafe fn m_heap_allocator_create_frm_heap(
     align: u32,
     opt: u32,
 ) -> u32 {
-    platform::in_frame(0x8016_A880, || m_heap_allocator_destroy_heap(this));
-    let heap = platform::in_frame(0x8016_E630, || m_heap_create_frm_heap(size, parent, name, align, opt));
+    crate::platform::call1(0x8016_A880, this as u32);
+    let heap = platform::in_frame(0x8016_E630, || {
+        m_heap_create_frm_heap(size, parent, name, align, opt)
+    });
     if heap != 0 {
-        platform::in_frame(0x8016_A690, || m_allocator_attach(this, heap as usize, align));
+        platform::in_frame(0x8016_A690, || {
+            m_allocator_attach(this, heap as usize, align)
+        });
     }
     (heap != 0) as u32
 }
@@ -10587,9 +10591,18 @@ pub unsafe fn m3d_bmdl_get_node_world_mtx(this: usize, arg: u32, out: u32) -> u3
 /// # Confidence
 /// medium - the local buffer and both calls are literal; the callee's return
 /// value is inferred from the test.
-pub unsafe fn m3d_bmdl_get_node_world_mtx_mult_vec_zero(this: usize, arg: u32, value: usize) -> bool {
-    let mut out = crate::platform::GuestLocal::new( [0u32; 13]);
-    let ok = platform::in_frame(0x8016_8180, || m3d_bmdl_get_node_world_mtx(this, arg, out.as_mut_ptr() as u32));
+pub unsafe fn m3d_bmdl_get_node_world_mtx_mult_vec_zero(
+    this: usize,
+    arg: u32,
+    value: usize,
+) -> bool {
+    let mut out = crate::platform::GuestLocal::new([0u32; 13]);
+    let ok = crate::platform::call3(
+        0x8016_8180,
+        this as u32,
+        arg as u32,
+        out.as_mut_ptr() as u32,
+    );
     if ok != 0 {
         m_mtx_mult_vec_zero(out.as_ptr() as usize, value);
     }
@@ -14355,12 +14368,12 @@ pub unsafe fn m3d_bmdl_set_tev_color(this: usize, index: u32, arg3: u32, color: 
     let bmdl = Bmdl::at(this);
     let child = w78_cast_to(bmdl.scn_obj() as usize, W78_TYPE_OBJECT);
     if child == 0 {
-        let element = platform::in_frame(0x8016_8480, || m3d_bmdl_get_res_mat(this, index)) as usize;
+        let element = crate::platform::call2(0x8016_8480, this as u32, index as u32) as usize;
         let element_view = M3dElement::at(element);
         let bias = element_view.unk_3c() as usize;
         let base = if bias == 0 { 0usize } else { element + bias };
-        let mut target = crate::platform::GuestLocal::new( (base + 0x20) as u32);
-        let mut tint = crate::platform::GuestLocal::new( platform::read_u32(color));
+        let mut target = crate::platform::GuestLocal::new((base + 0x20) as u32);
+        let mut tint = crate::platform::GuestLocal::new(platform::read_u32(color));
         platform::call3(
             W89_FN_8023D3C0,
             (target.as_mut_ptr() as *mut u32) as usize as u32,
@@ -14373,19 +14386,19 @@ pub unsafe fn m3d_bmdl_set_tev_color(this: usize, index: u32, arg3: u32, color: 
             0,
         );
     } else {
-        let mut entry = crate::platform::GuestLocal::new( [0u8; 0x54]);
+        let mut entry = crate::platform::GuestLocal::new([0u8; 0x54]);
         platform::call3(
             W89_FN_8025C660,
             entry.as_mut_ptr() as usize as u32,
             child as u32,
             index,
         );
-        let mut packed = crate::platform::GuestLocal::new( platform::call2(
+        let mut packed = crate::platform::GuestLocal::new(platform::call2(
             W89_FN_8025C560,
             entry.as_mut_ptr() as usize as u32,
             arg5,
         ));
-        let mut tint = crate::platform::GuestLocal::new( platform::read_u32(color));
+        let mut tint = crate::platform::GuestLocal::new(platform::read_u32(color));
         platform::call3(
             W89_FN_8023D3C0,
             (packed.as_mut_ptr() as *mut u32) as usize as u32,
@@ -14429,10 +14442,16 @@ pub unsafe fn m3d_bmdl_set_tev_color(this: usize, index: u32, arg3: u32, color: 
 /// argument roles are inferred from [`m3d_bmdl_set_tev_color`]'s call sites.
 pub unsafe fn m3d_bmdl_set_tev_color_all(this: usize, color: u32, pos: usize, arg4: u32) {
     let bmdl = Bmdl::at(this);
-    let mut header = crate::platform::GuestLocal::new( platform::in_frame(0x8016_8400, || m3d_bmdl_get_res_mdl(this)));
+    let mut header =
+        crate::platform::GuestLocal::new(crate::platform::call1(0x8016_8400, this as u32));
     let child = w78_cast_to(bmdl.scn_obj() as usize, W78_TYPE_OBJECT);
     let mut index = 0u32;
-    while index < platform::call1(W89_FN_8023B8C0, (header.as_mut_ptr() as *mut u32) as usize as u32) {
+    while index
+        < platform::call1(
+            W89_FN_8023B8C0,
+            (header.as_mut_ptr() as *mut u32) as usize as u32,
+        )
+    {
         if child == 0 {
             let element = platform::call2(
                 W89_FN_8023B860,
@@ -14442,8 +14461,8 @@ pub unsafe fn m3d_bmdl_set_tev_color_all(this: usize, color: u32, pos: usize, ar
             let element_view = M3dElement::at(element);
             let bias = element_view.unk_3c() as usize;
             let base = if bias == 0 { 0usize } else { element + bias };
-            let mut target = crate::platform::GuestLocal::new( (base + 0x20) as u32);
-            let mut tint = crate::platform::GuestLocal::new( platform::read_u32(pos));
+            let mut target = crate::platform::GuestLocal::new((base + 0x20) as u32);
+            let mut tint = crate::platform::GuestLocal::new(platform::read_u32(pos));
             platform::call3(
                 W89_FN_8023D3C0,
                 (target.as_mut_ptr() as *mut u32) as usize as u32,
@@ -14456,19 +14475,19 @@ pub unsafe fn m3d_bmdl_set_tev_color_all(this: usize, color: u32, pos: usize, ar
                 0,
             );
         } else {
-            let mut entry = crate::platform::GuestLocal::new( [0u8; 0x50]);
+            let mut entry = crate::platform::GuestLocal::new([0u8; 0x50]);
             platform::call3(
                 W89_FN_8025C660,
                 entry.as_mut_ptr() as usize as u32,
                 child as u32,
                 index,
             );
-            let mut packed = crate::platform::GuestLocal::new( platform::call2(
+            let mut packed = crate::platform::GuestLocal::new(platform::call2(
                 W89_FN_8025C560,
                 entry.as_mut_ptr() as usize as u32,
                 arg4,
             ));
-            let mut tint = crate::platform::GuestLocal::new( platform::read_u32(pos));
+            let mut tint = crate::platform::GuestLocal::new(platform::read_u32(pos));
             platform::call3(
                 W89_FN_8023D3C0,
                 (packed.as_mut_ptr() as *mut u32) as usize as u32,
@@ -14511,16 +14530,22 @@ pub unsafe fn m3d_bmdl_set_tev_color_all(this: usize, color: u32, pos: usize, ar
 ///
 /// # Confidence
 /// medium - the twin of [`m3d_bmdl_set_tev_color`] with one different callee.
-pub unsafe fn m3d_bmdl_set_tev_k_color(this: usize, index: u32, arg3: u32, color: usize, arg5: u32) {
+pub unsafe fn m3d_bmdl_set_tev_k_color(
+    this: usize,
+    index: u32,
+    arg3: u32,
+    color: usize,
+    arg5: u32,
+) {
     let bmdl = Bmdl::at(this);
     let child = w78_cast_to(bmdl.scn_obj() as usize, W78_TYPE_OBJECT);
     if child == 0 {
-        let element = platform::in_frame(0x8016_8480, || m3d_bmdl_get_res_mat(this, index)) as usize;
+        let element = crate::platform::call2(0x8016_8480, this as u32, index as u32) as usize;
         let element_view = M3dElement::at(element);
         let bias = element_view.unk_3c() as usize;
         let base = if bias == 0 { 0usize } else { element + bias };
-        let mut target = crate::platform::GuestLocal::new( (base + 0x20) as u32);
-        let mut tint = crate::platform::GuestLocal::new( platform::read_u32(color));
+        let mut target = crate::platform::GuestLocal::new((base + 0x20) as u32);
+        let mut tint = crate::platform::GuestLocal::new(platform::read_u32(color));
         platform::call3(
             W89_FN_8023D520,
             (target.as_mut_ptr() as *mut u32) as usize as u32,
@@ -14533,19 +14558,19 @@ pub unsafe fn m3d_bmdl_set_tev_k_color(this: usize, index: u32, arg3: u32, color
             0,
         );
     } else {
-        let mut entry = crate::platform::GuestLocal::new( [0u8; 0x54]);
+        let mut entry = crate::platform::GuestLocal::new([0u8; 0x54]);
         platform::call3(
             W89_FN_8025C660,
             entry.as_mut_ptr() as usize as u32,
             child as u32,
             index,
         );
-        let mut packed = crate::platform::GuestLocal::new( platform::call2(
+        let mut packed = crate::platform::GuestLocal::new(platform::call2(
             W89_FN_8025C560,
             entry.as_mut_ptr() as usize as u32,
             arg5,
         ));
-        let mut tint = crate::platform::GuestLocal::new( platform::read_u32(color));
+        let mut tint = crate::platform::GuestLocal::new(platform::read_u32(color));
         platform::call3(
             W89_FN_8023D520,
             (packed.as_mut_ptr() as *mut u32) as usize as u32,
@@ -14586,10 +14611,16 @@ pub unsafe fn m3d_bmdl_set_tev_k_color(this: usize, index: u32, arg3: u32, color
 /// medium - the twin of [`m3d_bmdl_set_tev_color_all`] with one different callee.
 pub unsafe fn m3d_bmdl_set_tev_k_color_all(this: usize, color: u32, pos: usize, arg4: u32) {
     let bmdl = Bmdl::at(this);
-    let mut header = crate::platform::GuestLocal::new( platform::in_frame(0x8016_8400, || m3d_bmdl_get_res_mdl(this)));
+    let mut header =
+        crate::platform::GuestLocal::new(crate::platform::call1(0x8016_8400, this as u32));
     let child = w78_cast_to(bmdl.scn_obj() as usize, W78_TYPE_OBJECT);
     let mut index = 0u32;
-    while index < platform::call1(W89_FN_8023B8C0, (header.as_mut_ptr() as *mut u32) as usize as u32) {
+    while index
+        < platform::call1(
+            W89_FN_8023B8C0,
+            (header.as_mut_ptr() as *mut u32) as usize as u32,
+        )
+    {
         if child == 0 {
             let element = platform::call2(
                 W89_FN_8023B860,
@@ -14599,8 +14630,8 @@ pub unsafe fn m3d_bmdl_set_tev_k_color_all(this: usize, color: u32, pos: usize, 
             let element_view = M3dElement::at(element);
             let bias = element_view.unk_3c() as usize;
             let base = if bias == 0 { 0usize } else { element + bias };
-            let mut target = crate::platform::GuestLocal::new( (base + 0x20) as u32);
-            let mut tint = crate::platform::GuestLocal::new( platform::read_u32(pos));
+            let mut target = crate::platform::GuestLocal::new((base + 0x20) as u32);
+            let mut tint = crate::platform::GuestLocal::new(platform::read_u32(pos));
             platform::call3(
                 W89_FN_8023D520,
                 (target.as_mut_ptr() as *mut u32) as usize as u32,
@@ -14613,19 +14644,19 @@ pub unsafe fn m3d_bmdl_set_tev_k_color_all(this: usize, color: u32, pos: usize, 
                 0,
             );
         } else {
-            let mut entry = crate::platform::GuestLocal::new( [0u8; 0x50]);
+            let mut entry = crate::platform::GuestLocal::new([0u8; 0x50]);
             platform::call3(
                 W89_FN_8025C660,
                 entry.as_mut_ptr() as usize as u32,
                 child as u32,
                 index,
             );
-            let mut packed = crate::platform::GuestLocal::new( platform::call2(
+            let mut packed = crate::platform::GuestLocal::new(platform::call2(
                 W89_FN_8025C560,
                 entry.as_mut_ptr() as usize as u32,
                 arg4,
             ));
-            let mut tint = crate::platform::GuestLocal::new( platform::read_u32(pos));
+            let mut tint = crate::platform::GuestLocal::new(platform::read_u32(pos));
             platform::call3(
                 W89_FN_8023D520,
                 (packed.as_mut_ptr() as *mut u32) as usize as u32,
@@ -16087,15 +16118,16 @@ pub unsafe fn m3d_anm_mat_clr_set_anm(
     let group = w78_cast_to(banm.anm_obj() as usize, W93_TYPE_802F8588);
     let prepare = platform::read_u32(platform::read_u32(group) as usize + 0x40) as usize;
     platform::call2(prepare, group as u32, index);
-    let mut header = crate::platform::GuestLocal::new( [platform::read_u32(spec)]);
+    let mut header = crate::platform::GuestLocal::new([platform::read_u32(spec)]);
     let element = anmmatclr.children() as usize + index as usize * 0x38;
     let element_banm = M3dBanm::at(element);
-    platform::in_frame(0x8016_59C0, || m3d_anm_mat_clr_child_set_anm(
-        element,
-        param_2,
-        header.as_mut_ptr() as usize,
-        param_5,
-    ));
+    crate::platform::call4(
+        0x8016_59C0,
+        element as u32,
+        param_2 as u32,
+        header.as_mut_ptr() as u32,
+        param_5 as u32,
+    );
     let child = w78_cast_to(element_banm.anm_obj() as usize, W93_TYPE_802F85A8);
     let link = platform::read_u32(platform::read_u32(group) as usize + 0x3C) as usize;
     platform::call3(link, group as u32, index, child as u32);
@@ -16317,15 +16349,16 @@ pub unsafe fn m3d_anm_tex_pat_set_anm(
     let group = w78_cast_to(banm.anm_obj() as usize, W93_TYPE_802F85F0);
     let prepare = platform::read_u32(platform::read_u32(group) as usize + 0x40) as usize;
     platform::call2(prepare, group as u32, index);
-    let mut header = crate::platform::GuestLocal::new( [platform::read_u32(spec)]);
+    let mut header = crate::platform::GuestLocal::new([platform::read_u32(spec)]);
     let element = anmtexpat.children() as usize + index as usize * 0x38;
     let element_banm = M3dBanm::at(element);
-    platform::in_frame(0x8016_65C0, || m3d_anm_tex_pat_child_set_anm(
-        element,
-        param_2,
-        header.as_mut_ptr() as usize,
-        param_5,
-    ));
+    crate::platform::call4(
+        0x8016_65C0,
+        element as u32,
+        param_2 as u32,
+        header.as_mut_ptr() as u32,
+        param_5 as u32,
+    );
     let child = w78_cast_to(element_banm.anm_obj() as usize, W93_TYPE_802F8610);
     let link = platform::read_u32(platform::read_u32(group) as usize + 0x3C) as usize;
     platform::call3(link, group as u32, index, child as u32);
@@ -16565,15 +16598,16 @@ pub unsafe fn m3d_anm_tex_srt_set_anm(
     let group = w78_cast_to(banm.anm_obj() as usize, W93_TYPE_802F8658);
     let prepare = platform::read_u32(platform::read_u32(group) as usize + 0x40) as usize;
     platform::call2(prepare, group as u32, index);
-    let mut header = crate::platform::GuestLocal::new( [platform::read_u32(spec)]);
+    let mut header = crate::platform::GuestLocal::new([platform::read_u32(spec)]);
     let element = anmtexsrt.children() as usize + index as usize * 0x38;
     let element_banm = M3dBanm::at(element);
-    platform::in_frame(0x8016_71B0, || m3d_anm_tex_srt_child_set_anm(
-        element,
-        param_2,
-        header.as_mut_ptr() as usize,
-        param_5,
-    ));
+    crate::platform::call4(
+        0x8016_71B0,
+        element as u32,
+        param_2 as u32,
+        header.as_mut_ptr() as u32,
+        param_5 as u32,
+    );
     let child = w78_cast_to(element_banm.anm_obj() as usize, W93_TYPE_802F8678);
     let link = platform::read_u32(platform::read_u32(group) as usize + 0x3C) as usize;
     platform::call3(link, group as u32, index, child as u32);
@@ -16688,9 +16722,11 @@ pub unsafe fn m3d_anm_vis_create(
 pub unsafe fn m3d_anm_mat_clr_child_set_anm(this: usize, param_2: u32, spec: usize, param_4: u32) {
     let banm = M3dBanm::at(this);
     // inferred: receiver - the export shows `FUN_80165a80()` with no argument.
-    platform::in_frame(0x8016_5A80, || m3d_anm_mat_clr_child_release_anm(this));
-    let mut key = crate::platform::GuestLocal::new( platform::in_frame(0x8016_8400, || m3d_bmdl_get_res_mdl(param_2 as usize)));
-    let mut word = crate::platform::GuestLocal::new( platform::read_u32(spec));
+    crate::platform::call1(0x8016_5A80, this as u32);
+    let mut key = crate::platform::GuestLocal::new(platform::in_frame(0x8016_8400, || {
+        m3d_bmdl_get_res_mdl(param_2 as usize)
+    }));
+    let mut word = crate::platform::GuestLocal::new(platform::read_u32(spec));
     let object = platform::call5(
         W93_FN_80243D20,
         banm.allocator_addr(),
@@ -16700,9 +16736,15 @@ pub unsafe fn m3d_anm_mat_clr_child_set_anm(this: usize, param_2: u32, spec: usi
         0,
     );
     banm.set_anm_obj(object);
-    let mut tail = crate::platform::GuestLocal::new( platform::in_frame(0x8016_8400, || m3d_bmdl_get_res_mdl(param_2 as usize)));
+    let mut tail = crate::platform::GuestLocal::new(platform::in_frame(0x8016_8400, || {
+        m3d_bmdl_get_res_mdl(param_2 as usize)
+    }));
     let accept = platform::read_u32(platform::read_u32(object as usize) as usize + 0x30) as usize;
-    platform::call2(accept, object, (tail.as_mut_ptr() as *mut u32) as usize as u32);
+    platform::call2(
+        accept,
+        object,
+        (tail.as_mut_ptr() as *mut u32) as usize as u32,
+    );
     platform::call3(W93_FN_80165AE0, this as u32, spec as u32, param_4);
 }
 
@@ -16726,9 +16768,11 @@ pub unsafe fn m3d_anm_mat_clr_child_set_anm(this: usize, param_2: u32, spec: usi
 pub unsafe fn m3d_anm_tex_pat_child_set_anm(this: usize, param_2: u32, spec: usize, param_4: u32) {
     let banm = M3dBanm::at(this);
     // inferred: receiver - the export shows `FUN_80166680()` with no argument.
-    platform::in_frame(0x8016_6680, || m3d_anm_tex_pat_child_release_anm(this));
-    let mut key = crate::platform::GuestLocal::new( platform::in_frame(0x8016_8400, || m3d_bmdl_get_res_mdl(param_2 as usize)));
-    let mut word = crate::platform::GuestLocal::new( platform::read_u32(spec));
+    crate::platform::call1(0x8016_6680, this as u32);
+    let mut key = crate::platform::GuestLocal::new(platform::in_frame(0x8016_8400, || {
+        m3d_bmdl_get_res_mdl(param_2 as usize)
+    }));
+    let mut word = crate::platform::GuestLocal::new(platform::read_u32(spec));
     let object = platform::call5(
         W93_FN_80245500,
         banm.allocator_addr(),
@@ -16738,9 +16782,15 @@ pub unsafe fn m3d_anm_tex_pat_child_set_anm(this: usize, param_2: u32, spec: usi
         0,
     );
     banm.set_anm_obj(object);
-    let mut tail = crate::platform::GuestLocal::new( platform::in_frame(0x8016_8400, || m3d_bmdl_get_res_mdl(param_2 as usize)));
+    let mut tail = crate::platform::GuestLocal::new(platform::in_frame(0x8016_8400, || {
+        m3d_bmdl_get_res_mdl(param_2 as usize)
+    }));
     let accept = platform::read_u32(platform::read_u32(object as usize) as usize + 0x30) as usize;
-    platform::call2(accept, object, (tail.as_mut_ptr() as *mut u32) as usize as u32);
+    platform::call2(
+        accept,
+        object,
+        (tail.as_mut_ptr() as *mut u32) as usize as u32,
+    );
     platform::call3(W93_FN_801666E0, this as u32, spec as u32, param_4);
 }
 
@@ -16764,9 +16814,11 @@ pub unsafe fn m3d_anm_tex_pat_child_set_anm(this: usize, param_2: u32, spec: usi
 pub unsafe fn m3d_anm_tex_srt_child_set_anm(this: usize, param_2: u32, spec: usize, param_4: u32) {
     let banm = M3dBanm::at(this);
     // inferred: receiver - the export shows `FUN_80167270()` with no argument.
-    platform::in_frame(0x8016_7270, || m3d_anm_tex_srt_child_release_anm(this));
-    let mut key = crate::platform::GuestLocal::new( platform::in_frame(0x8016_8400, || m3d_bmdl_get_res_mdl(param_2 as usize)));
-    let mut word = crate::platform::GuestLocal::new( platform::read_u32(spec));
+    crate::platform::call1(0x8016_7270, this as u32);
+    let mut key = crate::platform::GuestLocal::new(platform::in_frame(0x8016_8400, || {
+        m3d_bmdl_get_res_mdl(param_2 as usize)
+    }));
+    let mut word = crate::platform::GuestLocal::new(platform::read_u32(spec));
     let object = platform::call5(
         W93_FN_80246B00,
         banm.allocator_addr(),
@@ -16776,9 +16828,15 @@ pub unsafe fn m3d_anm_tex_srt_child_set_anm(this: usize, param_2: u32, spec: usi
         0,
     );
     banm.set_anm_obj(object);
-    let mut tail = crate::platform::GuestLocal::new( platform::in_frame(0x8016_8400, || m3d_bmdl_get_res_mdl(param_2 as usize)));
+    let mut tail = crate::platform::GuestLocal::new(platform::in_frame(0x8016_8400, || {
+        m3d_bmdl_get_res_mdl(param_2 as usize)
+    }));
     let accept = platform::read_u32(platform::read_u32(object as usize) as usize + 0x30) as usize;
-    platform::call2(accept, object, (tail.as_mut_ptr() as *mut u32) as usize as u32);
+    platform::call2(
+        accept,
+        object,
+        (tail.as_mut_ptr() as *mut u32) as usize as u32,
+    );
     platform::call3(W93_FN_801672D0, this as u32, spec as u32, param_4);
 }
 
@@ -16931,9 +16989,10 @@ pub unsafe fn m3d_anm_vis_set_anm(this: usize, param_2: u32, spec: usize, param_
     // inferred: receiver - the `+0x04` header.
     platform::call1(reset, header as u32);
     platform::call2(W93_FN_802B99C0, banm.heap_buffer(), 3);
-    let mut key_word = crate::platform::GuestLocal::new( platform::in_frame(0x8016_8400, || m3d_bmdl_get_res_mdl(param_2 as usize)));
-    let mut spec_word = crate::platform::GuestLocal::new( platform::read_u32(spec));
-    let mut scratch = crate::platform::GuestLocal::new( [0u8; 12]);
+    let mut key_word =
+        crate::platform::GuestLocal::new(crate::platform::call1(0x8016_8400, param_2 as u32));
+    let mut spec_word = crate::platform::GuestLocal::new(platform::read_u32(spec));
+    let mut scratch = crate::platform::GuestLocal::new([0u8; 12]);
     let object = platform::call4(
         W93_FN_80242C30,
         banm.allocator_addr(),
@@ -16942,10 +17001,15 @@ pub unsafe fn m3d_anm_vis_set_anm(this: usize, param_2: u32, spec: usize, param_
         (key_word.as_mut_ptr() as *mut u32) as usize as u32,
     );
     banm.set_anm_obj(object);
-    let mut tail = crate::platform::GuestLocal::new( platform::in_frame(0x8016_8400, || m3d_bmdl_get_res_mdl(param_2 as usize)));
+    let mut tail =
+        crate::platform::GuestLocal::new(crate::platform::call1(0x8016_8400, param_2 as u32));
     let installed = banm.anm_obj() as usize;
     let accept = platform::read_u32(platform::read_u32(installed) as usize + 0x30) as usize;
-    platform::call2(accept, installed as u32, (tail.as_mut_ptr() as *mut u32) as usize as u32);
+    platform::call2(
+        accept,
+        installed as u32,
+        (tail.as_mut_ptr() as *mut u32) as usize as u32,
+    );
     platform::call3(W93_FN_80167E50, this as u32, spec as u32, param_4);
 }
 
@@ -19307,9 +19371,7 @@ pub unsafe fn m3d_anm_chr_set_anm_after(param_1: u32, owner: usize, source: usiz
         let count = AnmRenderer::at(renderer).unk_18() as i32;
         let array = AnmRenderer::at(renderer).unk_1c() as usize;
         while (slot as i32) < count {
-            if platform::read_u32(array + (slot as usize) * 4)
-                == anm.anm_obj()
-            {
+            if platform::read_u32(array + (slot as usize) * 4) == anm.anm_obj() {
                 break;
             }
             slot += 1;
@@ -19321,7 +19383,9 @@ pub unsafe fn m3d_anm_chr_set_anm_after(param_1: u32, owner: usize, source: usiz
             slot,
         );
         platform::call2(
-            platform::read_u32(renderer_vtable + crate::game::vslot::NW4R_G3D_ANM_OBJ_CHR_NODE_DETACH_CHILD) as usize,
+            platform::read_u32(
+                renderer_vtable + crate::game::vslot::NW4R_G3D_ANM_OBJ_CHR_NODE_DETACH_CHILD,
+            ) as usize,
             renderer as u32,
             slot,
         );
@@ -19330,9 +19394,10 @@ pub unsafe fn m3d_anm_chr_set_anm_after(param_1: u32, owner: usize, source: usiz
     let node_vtable = platform::read_u32(node) as usize;
     platform::call1(platform::read_u32(node_vtable + 0x34) as usize, node as u32);
     platform::call2(W103_FN_802B99C0, anm.heap_buffer(), 3);
-    let mut scratch = crate::platform::GuestLocal::new( [0u8; 52]);
-    let mut first = crate::platform::GuestLocal::new( [platform::read_u32(source)]);
-    let mut word = crate::platform::GuestLocal::new( [platform::in_frame(0x8016_8400, || m3d_bmdl_get_res_mdl(model))]);
+    let mut scratch = crate::platform::GuestLocal::new([0u8; 52]);
+    let mut first = crate::platform::GuestLocal::new([platform::read_u32(source)]);
+    let mut word =
+        crate::platform::GuestLocal::new([crate::platform::call1(0x8016_8400, model as u32)]);
     let rebuilt = platform::call5(
         W103_FN_80248990,
         anm.allocator_addr(),
@@ -19342,7 +19407,8 @@ pub unsafe fn m3d_anm_chr_set_anm_after(param_1: u32, owner: usize, source: usiz
         0,
     );
     anm.set_anm_obj(rebuilt);
-    let mut second = crate::platform::GuestLocal::new( [platform::in_frame(0x8016_8400, || m3d_bmdl_get_res_mdl(model))]);
+    let mut second =
+        crate::platform::GuestLocal::new([crate::platform::call1(0x8016_8400, model as u32)]);
     let new_node = anm.anm_obj() as usize;
     let new_vtable = platform::read_u32(new_node) as usize;
     platform::call2(
@@ -19350,7 +19416,9 @@ pub unsafe fn m3d_anm_chr_set_anm_after(param_1: u32, owner: usize, source: usiz
         new_node as u32,
         second.as_mut_ptr() as u32,
     );
-    platform::in_frame(0x8016_54B0, || m3d_anm_chr_set_frm_ctrl_default(owner, source, mode));
+    platform::in_frame(0x8016_54B0, || {
+        m3d_anm_chr_set_frm_ctrl_default(owner, source, mode)
+    });
     if old != 0 {
         let current = anm.anm_obj() as usize;
         let mut candidate = 0usize;
@@ -19373,7 +19441,9 @@ pub unsafe fn m3d_anm_chr_set_anm_after(param_1: u32, owner: usize, source: usiz
             slot,
         );
         platform::call3(
-            platform::read_u32(renderer_vtable + crate::game::vslot::NW4R_G3D_ANM_OBJ_CHR_NODE_REPLACE_CHILD) as usize,
+            platform::read_u32(
+                renderer_vtable + crate::game::vslot::NW4R_G3D_ANM_OBJ_CHR_NODE_REPLACE_CHILD,
+            ) as usize,
             renderer as u32,
             slot,
             candidate as u32,

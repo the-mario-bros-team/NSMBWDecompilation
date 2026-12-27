@@ -4077,11 +4077,10 @@ pub unsafe fn hash_b29_e855_b_0_cd80100(this: usize, info: usize, count: i32, ar
     if state == 5 {
         // observed: `r1 + 0x1C`, which 0x80066740/0x800667B0 hand to
         // 0x80064610; it keeps the address in `0x80429D98`.
-        let mut position = crate::platform::GuestLocal::at_frame(0x1C, [
-            body.pos().x(),
-            body.pos().y(),
-            body.pos().z(),
-        ]);
+        let mut position = crate::platform::GuestLocal::at_frame(
+            0x1C,
+            [body.pos().x(), body.pos().y(), body.pos().z()],
+        );
         let position_ptr = position.as_mut_ptr() as usize;
         let mut vector = crate::platform::GuestLocal::new([0u32; 2]);
         let vector_ptr = vector.as_mut_ptr() as usize;
@@ -4120,11 +4119,14 @@ pub unsafe fn hash_b29_e855_b_0_cd80100(this: usize, info: usize, count: i32, ar
 
     // observed: `r1 + 0x10`, which 0x800A77A0 hands to 0x80064610; it keeps
     // the address in `0x80429D98`.
-    let mut position = crate::platform::GuestLocal::at_frame(0x10, [
-        info_view.unk_0(),
-        info_view.unk_4(),
-        platform::read_f32(W203_F32_ZERO),
-    ]);
+    let mut position = crate::platform::GuestLocal::at_frame(
+        0x10,
+        [
+            info_view.unk_0(),
+            info_view.unk_4(),
+            platform::read_f32(W203_F32_ZERO),
+        ],
+    );
     let position_ptr = position.as_mut_ptr() as usize;
     if en_block_main.unk_690() == 2 || act.layer() != 0 {
         platform::write_f32(position_ptr + 8, platform::read_f32(W203_F32_DEPTH));
@@ -4162,7 +4164,10 @@ pub unsafe fn hash_b29_e855_b_0_cd80100(this: usize, info: usize, count: i32, ar
 
     // observed: `r3..r10` are all used; `crate::platform` stops at seven
     // arguments, so the eighth is passed through a direct function pointer.
-    let emit = crate::platform::guest_fn!(W203_FN_800A77A0, fn(u32, u32, u32, u32, u32, u32, u32, u32) -> u32);
+    let emit = crate::platform::guest_fn!(
+        W203_FN_800A77A0,
+        fn(u32, u32, u32, u32, u32, u32, u32, u32) -> u32
+    );
     emit(
         platform::read_u32(W203_ACTOR_MANAGER),
         p32(position_ptr),
@@ -4175,25 +4180,27 @@ pub unsafe fn hash_b29_e855_b_0_cd80100(this: usize, info: usize, count: i32, ar
     );
 
     if count == 0 {
-        crate::platform::in_frame(0x8002_2490, || item_sound_set(
-            this,
-            position_ptr,
-            platform::read_u32(en_block_main.player_item_mode_addr() as usize),
-            info_view.unk_c(),
+        crate::platform::call6(
+            0x8002_2490,
+            this as u32,
+            position_ptr as u32,
+            platform::read_u32(en_block_main.player_item_mode_addr() as usize) as u32,
+            info_view.unk_c() as u32,
             0,
             1,
-        ));
+        );
     } else {
         let mut cursor = this + 0x650;
         for _ in 0..=count {
-            crate::platform::in_frame(0x8002_2490, || item_sound_set(
-                this,
-                position_ptr,
-                platform::read_u32(cursor),
-                info_view.unk_c(),
+            crate::platform::call6(
+                0x8002_2490,
+                this as u32,
+                position_ptr as u32,
+                platform::read_u32(cursor) as u32,
+                info_view.unk_c() as u32,
                 1,
                 1,
-            ));
+            );
             cursor += 4;
         }
     }
@@ -11314,8 +11321,8 @@ pub unsafe fn delete_actor_on_anim_end_80029720(this: usize) {
     platform::call1(vtable_method(this + 0x6E0, 0, 0x14), p32(this + 0x6E0));
     platform::call1(vtable_method(this + 0x544, 0, 0x1C), p32(this + 0x544));
 
-    if crate::platform::in_frame(0x8016_9020, || crate::resource::registry::m3d_fanm_is_stop(this + 0x584))
-        || crate::platform::in_frame(0x8016_9020, || crate::resource::registry::m3d_fanm_is_stop(this + 0x6E0))
+    if (crate::platform::call1(0x8016_9020, (this + 0x584) as u32) != 0)
+        || (crate::platform::call1(0x8016_9020, (this + 0x6E0) as u32) != 0)
     {
         platform::call2(B262_FN_80064D10, p32(this), 1);
     }
@@ -16202,7 +16209,7 @@ pub unsafe fn destroy_kuribo_big_actor_80034d40(this: usize, flag: i32) -> usize
 /// # Confidence
 /// high - both calls and their order are literal.
 pub unsafe fn da_en_lkuribo_base_final_update(this: usize) {
-    crate::platform::in_frame(0x8003_34F0, || da_en_lkuribo_base_calc_mdl(this));
+    crate::platform::call1(0x8003_34F0, this as u32);
     crate::platform::in_frame(0x8003_3650, || da_en_lkuribo_base_calc_jnt(this));
 }
 

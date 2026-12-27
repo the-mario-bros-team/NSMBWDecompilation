@@ -10941,7 +10941,9 @@ pub unsafe fn egg_audio_utility_hbm_enter() {
         while (outer as i32) < count as i32 {
             let mut index: u32 = 0;
             loop {
-                let list = platform::read_u32(second + offset as usize + SdkHbmSoundSecond::OFFSET_UNK_5C4) as usize;
+                let list = platform::read_u32(
+                    second + offset as usize + SdkHbmSoundSecond::OFFSET_UNK_5C4,
+                ) as usize;
                 if index >= SdkHbmSoundList::at(list).unk_3c() {
                     break;
                 }
@@ -10959,7 +10961,7 @@ pub unsafe fn egg_audio_utility_hbm_enter() {
     platform::call3(0x8026_14E0, handle, 1, 0xFA);
     let handle = platform::call1(0x8026_0860, 0);
     platform::call3(0x8026_14E0, handle, 2, 0xFA);
-    platform::in_frame(0x802D_6BB0, || egg_audio_rmt_speaker_mgr_disconnect_all_by_force());
+    crate::platform::call0(0x802D_6BB0);
 }
 
 // ---------------------------------------------------------------------------

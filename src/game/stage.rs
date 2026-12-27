@@ -19762,7 +19762,12 @@ pub(crate) unsafe fn w111_emit_lift_row(
 /// [`lift_write_up_to_four_travel_cells`]; the `local_64`/`local_68` running size pair is tracked
 /// through the body rather than guessed, and the dead `GQR0` prologue stores
 /// are not reproduced.
-pub unsafe fn lift_fill_3x3_cells_around_corner(this: usize, rows: i32, columns: i32, variant: i32) {
+pub unsafe fn lift_fill_3x3_cells_around_corner(
+    this: usize,
+    rows: i32,
+    columns: i32,
+    variant: i32,
+) {
     let lift_grid_obj = LiftGridObj::at(this);
     let rows_f = (rows - 2) as f32;
     let columns_f = (columns - 2) as f32;
@@ -19801,12 +19806,16 @@ pub unsafe fn lift_fill_3x3_cells_around_corner(this: usize, rows: i32, columns:
         lift_grid_obj.set_cell1_w3(size_x);
         lift_grid_obj.set_cell1_w4(size_y);
         lift_grid_obj.set_cell1_w5(tail);
-        let vector = crate::platform::GuestLocal::new( if mirror_first {
+        let vector = crate::platform::GuestLocal::new(if mirror_first {
             [word_b_float, rows_f, word_c_float]
         } else {
             [rows_f, word_b_float, word_c_float]
         });
-        crate::platform::in_frame(0x800B_E7B0, || effect_node_submit_translated(this + LiftGridObj::OFFSET_CELL0_XFORM, vector.as_ptr() as usize));
+        crate::platform::call2(
+            0x800B_E7B0,
+            (this + LiftGridObj::OFFSET_CELL0_XFORM) as u32,
+            vector.as_ptr() as u32,
+        );
     }
 
     // Cell 2.
@@ -19832,12 +19841,16 @@ pub unsafe fn lift_fill_3x3_cells_around_corner(this: usize, rows: i32, columns:
         lift_grid_obj.set_cell3_w3(pitch);
         lift_grid_obj.set_cell3_w4(size_y);
         lift_grid_obj.set_cell3_w5(tail);
-        let vector = crate::platform::GuestLocal::new( if mirror_second {
+        let vector = crate::platform::GuestLocal::new(if mirror_second {
             [columns_f, second_x, word_c_float]
         } else {
             [second_x, columns_f, word_c_float]
         });
-        crate::platform::in_frame(0x800B_E7B0, || effect_node_submit_translated(this + LiftGridObj::OFFSET_CELL2_XFORM, vector.as_ptr() as usize));
+        crate::platform::call2(
+            0x800B_E7B0,
+            (this + LiftGridObj::OFFSET_CELL2_XFORM) as u32,
+            vector.as_ptr() as u32,
+        );
     }
 
     size_x = size_x + (pitch + pitch * rows_f);
@@ -19850,8 +19863,12 @@ pub unsafe fn lift_fill_3x3_cells_around_corner(this: usize, rows: i32, columns:
         lift_grid_obj.set_cell4_w3(size_x);
         lift_grid_obj.set_cell4_w4(size_y);
         lift_grid_obj.set_cell4_w5(tail);
-        let vector = crate::platform::GuestLocal::new( [rows_f, columns_f, word_c_float]);
-        crate::platform::in_frame(0x800B_E7B0, || effect_node_submit_translated(this + LiftGridObj::OFFSET_CELL3_XFORM, vector.as_ptr() as usize));
+        let vector = crate::platform::GuestLocal::new([rows_f, columns_f, word_c_float]);
+        crate::platform::call2(
+            0x800B_E7B0,
+            (this + LiftGridObj::OFFSET_CELL3_XFORM) as u32,
+            vector.as_ptr() as u32,
+        );
     }
 
     size_x = size_x + (pitch + pitch * rows_f);
@@ -19864,12 +19881,16 @@ pub unsafe fn lift_fill_3x3_cells_around_corner(this: usize, rows: i32, columns:
         lift_grid_obj.set_cell5_w3(size_x);
         lift_grid_obj.set_cell5_w4(size_y);
         lift_grid_obj.set_cell5_w5(tail);
-        let vector = crate::platform::GuestLocal::new( if mirror_second {
+        let vector = crate::platform::GuestLocal::new(if mirror_second {
             [columns_f, second_x, word_c_float]
         } else {
             [second_x, columns_f, word_c_float]
         });
-        crate::platform::in_frame(0x800B_E7B0, || effect_node_submit_translated(this + LiftGridObj::OFFSET_CELL4_XFORM, vector.as_ptr() as usize));
+        crate::platform::call2(
+            0x800B_E7B0,
+            (this + LiftGridObj::OFFSET_CELL4_XFORM) as u32,
+            vector.as_ptr() as u32,
+        );
     }
 
     size_y = size_y - (pitch + pitch * columns_f);
@@ -19891,12 +19912,16 @@ pub unsafe fn lift_fill_3x3_cells_around_corner(this: usize, rows: i32, columns:
         lift_grid_obj.set_cell7_w3(size_x);
         lift_grid_obj.set_cell7_w4(size_y);
         lift_grid_obj.set_cell7_w5(tail);
-        let vector = crate::platform::GuestLocal::new( if mirror_first {
+        let vector = crate::platform::GuestLocal::new(if mirror_first {
             [second_x, rows_f, word_c_float]
         } else {
             [rows_f, second_x, word_c_float]
         });
-        crate::platform::in_frame(0x800B_E7B0, || effect_node_submit_translated(this + LiftGridObj::OFFSET_CELL6_XFORM, vector.as_ptr() as usize));
+        crate::platform::call2(
+            0x800B_E7B0,
+            (this + LiftGridObj::OFFSET_CELL6_XFORM) as u32,
+            vector.as_ptr() as u32,
+        );
     }
 
     size_x = size_x + (pitch + pitch * rows_f);
@@ -19910,7 +19935,9 @@ pub unsafe fn lift_fill_3x3_cells_around_corner(this: usize, rows: i32, columns:
     lift_grid_obj.set_cell8_w5(tail);
 
     if lift_grid_obj.grid_rebuild_flag() != 0 {
-        crate::platform::in_frame(0x800B_EC00, || lift_fill_cell_matrix_blocks_by_pitch(this, rows, columns as u32));
+        crate::platform::in_frame(0x800B_EC00, || {
+            lift_fill_cell_matrix_blocks_by_pitch(this, rows, columns as u32)
+        });
     }
 }
 
@@ -31842,29 +31869,34 @@ pub unsafe fn variant_start_head_body_anim_pairs(this: usize, variant: i32) {
         pitch += read_f32(C267_F32_2);
     }
 
-    let head_name = crate::game::layouts::GlbC267TableHeadSwitchAt80315d20::at(C267_TABLE_HEAD_SWITCH as usize).unk_0(mode);
-    let mut head_handle = crate::platform::GuestLocal::new( platform::call2(
+    let head_name =
+        crate::game::layouts::GlbC267TableHeadSwitchAt80315d20::at(C267_TABLE_HEAD_SWITCH as usize)
+            .unk_0(mode);
+    let mut head_handle = crate::platform::GuestLocal::new(platform::call2(
         C267_FN_8023A200,
         (this + DKinopioMdl::OFFSET_ANIM_ARCHIVE) as u32,
         head_name,
     ));
 
     let group = platform::call1(C267_FN_800D3CB0, this as u32) as usize;
-    crate::platform::in_frame(0x8016_6BD0, || crate::resource::registry::m3d_anm_tex_pat_set_anm(
-        group,
+    crate::platform::call5(
+        0x8016_6BD0,
+        group as u32,
         (this + mode * 0x80 + 0x4A8) as u32,
-        (head_handle.as_mut_ptr() as *mut u32) as usize,
+        (head_handle.as_mut_ptr() as *mut u32) as u32,
         0,
         4,
-    ));
+    );
 
     let group = platform::call1(C267_FN_800D3CB0, this as u32) as usize;
     let _ = c267_call_f32_u32x2(C267_FN_80166F10, read_f32(C267_F32_0), group as u32, 0);
     let group = platform::call1(C267_FN_800D3CB0, this as u32) as usize;
     let _ = c267_call_f32_u32x2(C267_FN_80166EF0, pitch, group as u32, 0);
 
-    let body_name = crate::game::layouts::GlbC267TableBodySwitchAt80315d58::at(C267_TABLE_BODY_SWITCH as usize).unk_0(mode);
-    let mut body_handle = crate::platform::GuestLocal::new( platform::call2(
+    let body_name =
+        crate::game::layouts::GlbC267TableBodySwitchAt80315d58::at(C267_TABLE_BODY_SWITCH as usize)
+            .unk_0(mode);
+    let mut body_handle = crate::platform::GuestLocal::new(platform::call2(
         C267_FN_8023A200,
         (this + DKinopioMdl::OFFSET_ANIM_ARCHIVE) as u32,
         body_name,
@@ -31872,13 +31904,14 @@ pub unsafe fn variant_start_head_body_anim_pairs(this: usize, variant: i32) {
 
     let group = c267_vcall0(this, 0x28);
     let record = d_kinopio_mdl_get_body_tex_anm(this);
-    crate::platform::in_frame(0x8016_6BD0, || crate::resource::registry::m3d_anm_tex_pat_set_anm(
-        record,
-        group,
-        (body_handle.as_mut_ptr() as *mut u32) as usize,
+    crate::platform::call5(
+        0x8016_6BD0,
+        record as u32,
+        group as u32,
+        (body_handle.as_mut_ptr() as *mut u32) as u32,
         0,
         4,
-    ));
+    );
 
     let record = d_kinopio_mdl_get_body_tex_anm(this);
     let _ = c267_call_f32_u32x2(C267_FN_80166F10, read_f32(C267_F32_0), record as u32, 0);
@@ -32401,7 +32434,7 @@ pub unsafe fn character_apply_part_variant_anims(this: usize, variant: u32) {
 /// literal.
 pub unsafe fn luigi_anim_id_to_lb_name(this: usize, id: i32, out: usize, skip: i32) -> u32 {
     let mario_mdl = DMarioMdl::at(this);
-    if crate::platform::in_frame(0x800D_3EF0, || crate::engine::display::d_player_mdl_set_personal_anm(this, id, out, skip)) != 0 {
+    if crate::platform::call4(0x800D_3EF0, this as u32, id as u32, out as u32, skip as u32) != 0 {
         return 1;
     }
     if mario_mdl.character() != 1 {
@@ -32425,12 +32458,8 @@ pub unsafe fn luigi_anim_id_to_lb_name(this: usize, id: i32, out: usize, skip: i
         return 0;
     };
 
-    let mut buffer = crate::platform::GuestLocal::new( [0u8; 0x20]);
-    crate::engine::main_loop::strncpy_802e19f8(
-        buffer.as_mut_ptr() as usize,
-        name as usize,
-        0x20,
-    );
+    let mut buffer = crate::platform::GuestLocal::new([0u8; 0x20]);
+    crate::engine::main_loop::strncpy_802e19f8(buffer.as_mut_ptr() as usize, name as usize, 0x20);
     let handle = crate::resource::bres::brres_get_anm_chr(
         this + DMarioMdl::OFFSET_ANIM_CHR_TABLE,
         buffer.as_ptr() as usize as u32,

@@ -2673,7 +2673,7 @@ pub unsafe fn edit4b_set(this: usize, x: u32, y: u32, value: u32, commit: u32) -
         return 0;
     }
 
-    let index = platform::in_frame(0x8017_0730, || base_xy_to_dot_id(this, x, y));
+    let index = (crate::platform::call3(0x8017_0730, this as u32, x as u32, y as u32) as i32);
     if index == -1 {
         return 0;
     }

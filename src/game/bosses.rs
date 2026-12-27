@@ -1684,13 +1684,18 @@ pub unsafe fn step_boss_frame_8009b4e0(this: usize) -> u32 {
 pub unsafe fn capture_face_pos_mode2_8009b6f0(this: usize, mode: u32) {
     if mode == 2 {
         platform::call1(actor_method(this, 0x3F8), this as u32);
-        let mut matrix = crate::platform::GuestLocal::new( [0u32; 13]);
-        platform::in_frame(0x8009_BC90u32, || crate::game::stage::d_en_boss_koopa_jr_base_calc_face_pos(matrix.as_mut_ptr() as u32, this));
+        let mut matrix = crate::platform::GuestLocal::new([0u32; 13]);
+        crate::platform::call2(0x8009_BC90, matrix.as_mut_ptr() as u32, this as u32);
         DEnBossKoopaJrBase::at(this).set_look_ref_x(f32::from_bits(matrix[0]));
         DEnBossKoopaJrBase::at(this).set_look_ref_z(f32::from_bits(matrix[1]));
-        platform::write_f32(this + DEnBossKoopaJrBase::OFFSET_UNK_76C, f32::from_bits(matrix[2]));
+        platform::write_f32(
+            this + DEnBossKoopaJrBase::OFFSET_UNK_76C,
+            f32::from_bits(matrix[2]),
+        );
     }
-    platform::in_frame(0x8009_8900u32, || crate::game::stage::d_en_boss_post_execute(this, mode));
+    platform::in_frame(0x8009_8900u32, || {
+        crate::game::stage::d_en_boss_post_execute(this, mode)
+    });
 }
 
 /// `dEnBoss_c` slot 9 (`0x80312774`): runs the `+0x14` virtual on two members.
@@ -5654,13 +5659,14 @@ pub(crate) const B260_FN_80168080: usize = 0x8016_8080;
 /// key `11` as an attachment index is `// inferred:` from the transform/extract
 /// pair; the `+0x16C` word is not written.
 pub unsafe fn write_attachment_offset_8009b850(this: usize) {
-    let mut transform = crate::platform::GuestLocal::new( [0u32; 12]); // 0x30-byte matrix at r1+0x30
-    let mut translation = crate::platform::GuestLocal::new( [0f32; 3]); // r1+0x20
-    let _ = platform::in_frame(0x8016_8180u32, || crate::resource::registry::m3d_bmdl_get_node_world_mtx(
-        this + DEnBossKoopaJrBase::OFFSET_MODEL_604,
+    let mut transform = crate::platform::GuestLocal::new([0u32; 12]); // 0x30-byte matrix at r1+0x30
+    let mut translation = crate::platform::GuestLocal::new([0f32; 3]); // r1+0x20
+    let _ = crate::platform::call3(
+        0x8016_8180,
+        (this + DEnBossKoopaJrBase::OFFSET_MODEL_604) as u32,
         11,
         transform.as_mut_ptr() as u32,
-    ));
+    );
     crate::resource::registry::m_mtx_mult_vec_zero(
         transform.as_mut_ptr() as usize,
         translation.as_mut_ptr() as usize,
