@@ -392,6 +392,19 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+- **2026-12-27, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 14:** the four live lockstep mismatches from DenPC's
+  `p2-tier4-boot-menus` sweep (`runs/p2-tier4-boot-menus/*.log`), each read in `main.dol`:
+  - **`0x801FEEC0`** (BTA HH device event): on the tag-11 path, the original also stores the scratch handle
+    byte to the event's `+7` (`stb r4,0x17(r1)` at `0x801FEF4C`); the Rust left it at `0xFF`.
+  - **`0x800E6090`** (`TagProcessor_c::setScissorCursorX`): the `0x64`-byte char-writer copy is at the original's
+    `r1+8`, the address `0x802307E0` tears down. It was an arena local; it now uses `at_frame(8, ...)`.
+  - **`0x801734E0`** (`homebutton::Controller::connect`): this frameless `b 0x801741B0` runs the speaker connect
+    inside `0x801741B0`'s `0x10` frame, so `remote_spk_connect` now runs in `in_frame(0x801741B0, ...)`.
+    `WPADControlSpeaker`'s queued command had recorded a different stack.
+  - **`0x80217DE4`** (`l2cu_release_ccb`): the timer arm `0x801FA320(lcb + 0x10, 2, timeout)` gets the timeout
+    in `r5` (`rlwinm r5,r3,0,16,31`); the Rust passed 0.
+  - `cargo check -p native-hooks -p diff-test` passed.
+
 - **2026-12-27, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 13:** the eight 1-seed v25 `FAIL`s, replayed with
   `bin-v25/diff-test.exe --only`.
   - **LR seen by the Rust side:** `run_original` enters the original with `lr = RETURN` (`0xCAFE0000`), but

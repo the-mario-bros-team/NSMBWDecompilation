@@ -9674,7 +9674,9 @@ pub unsafe fn tag_processor_set_scissor_cursor_x(param_1: u32, param_2: usize) {
     let table = param_2_view.cursor() as usize;
     let table_view = RecTagProcessorSetScissorCursorX::at(table);
 
-    let mut record = crate::platform::GuestLocal::new( [0u32; 0x19]);
+    // observed 0x800E60D4..0x800E61AC: the 0x64-byte copy sits at the
+    // original's `r1+8`, the address `0x802307E0` later tears down.
+    let mut record = crate::platform::GuestLocal::at_frame(8, [0u32; 0x19]);
     for (slot, word) in record.iter_mut().enumerate() {
         *word = Nw4rUtCharWriter::at(object).unk_0_by_4(slot);
     }

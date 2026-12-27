@@ -3746,9 +3746,9 @@ pub unsafe fn l2cu_release_ccb(channel: usize) {
         }
 
         if timeout != -1 {
-            // observed: `FUN_801fa320(pcVar4 + 0x10, 2);`
-            // unknown: the third timer argument is not shown by Ghidra.
-            platform::call3(TIMER_ARM, (owner + 0x10) as u32, 2, 0);
+            // observed 0x80217F58..0x80217F6C: `rlwinm r5,r3,0,16,31` makes the
+            // timeout the third argument of `0x801FA320(lcb + 0x10, 2, timeout)`.
+            platform::call3(TIMER_ARM, (owner + 0x10) as u32, 2, timeout as u16 as u32);
         }
     }
 }

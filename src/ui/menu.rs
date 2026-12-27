@@ -5635,7 +5635,10 @@ pub unsafe fn controller_set_in_valid_pos(this: usize) {
 /// high - both operands and the target are literal.
 pub unsafe fn controller_connect(this: usize) {
     let hbm_controller = HbmController::at(this);
-    remote_spk_connect(hbm_controller.unk_20() as usize, hbm_controller.unk_0());
+    // `b 0x801741B0`: the speaker call runs in that body's own 0x10 frame.
+    crate::platform::in_frame(0x8017_41B0, || {
+        remote_spk_connect(hbm_controller.unk_20() as usize, hbm_controller.unk_0())
+    });
 }
 
 /// Clears the two widget hold bytes at `+0x42` and `+0x43`.

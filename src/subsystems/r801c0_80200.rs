@@ -825,6 +825,8 @@ pub unsafe fn handle_bta_hh_device_event_801feec0(this: u32, record: u32) {
                 if result & 0xFF == 0 {
                     let byte = read_u8(scratch_ptr as usize);
                     event_ptr_view.set_unk_6(0);
+                    // observed 0x801FEF4C: `stb r4,0x17(r1)` publishes the handle.
+                    event_ptr_view.set_unk_7(byte);
                     platform::call6(
                         0x8020_0080,
                         this,
