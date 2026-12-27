@@ -144,11 +144,14 @@ pub unsafe fn da_en_walk_pakkun_initialize_state_walk(this: usize) {
         crate::platform::rel(NAME_80B79178),
     ) != 0
     {
-        let mut clip = crate::platform::GuestLocal::new( [call2(
-            RES_FILE_GET_RES_ANM_CHR,
-            (this + DaEnWalkPakkun::OFFSET_UNK_540) as u32,
-            crate::platform::rel(STR_80B6ADE8),
-        )]);
+        let mut clip = crate::platform::GuestLocal::at_frame(
+            8,
+            [call2(
+                RES_FILE_GET_RES_ANM_CHR,
+                (this + DaEnWalkPakkun::OFFSET_UNK_540) as u32,
+                crate::platform::rel(STR_80B6ADE8),
+            )],
+        );
         call4(
             ANM_CHR_SET_ANM,
             (this + DaEnWalkPakkun::OFFSET_UNK_584) as u32,
@@ -168,20 +171,25 @@ pub unsafe fn da_en_walk_pakkun_initialize_state_walk(this: usize) {
             (this + DaEnWalkPakkun::OFFSET_UNK_584) as u32,
         );
         let delay = call1(D_GAME_COM_RND_INT, 2) as i32;
-        crate::game::layouts::DaEnWalkPakkun::at(this as usize).set_unk_5dc(delay.wrapping_mul(0x80).wrapping_add(0x78) as u32);
+        crate::game::layouts::DaEnWalkPakkun::at(this as usize)
+            .set_unk_5dc(delay.wrapping_mul(0x80).wrapping_add(0x78) as u32);
     }
 
     let zero = platform::read_u32(crate::platform::rel(DATA_80B324B4));
-    crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(f32::from_bits(zero));
+    crate::game::layouts::DBaseActor::at(this as usize)
+        .speed()
+        .set_y(f32::from_bits(zero));
     let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
-    let speed = crate::game::layouts::AgTblData80b32520::at(crate::platform::rel(DATA_80B32520)).item_0_f32((side) as usize);
-    crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(speed);
-    crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(f32::from_bits(zero));
-    crate::game::layouts::DaEnWalkPakkun::at(this as usize).set_unk_5e0(if speed < read_f32(crate::platform::rel(DATA_80B324B4)) {
-            1
-        } else {
-            0
-        });
+    let speed = crate::game::layouts::AgTblData80b32520::at(crate::platform::rel(DATA_80B32520))
+        .item_0_f32((side) as usize);
+    crate::game::layouts::DBaseActor::at(this as usize)
+        .speed()
+        .set_x(speed);
+    crate::game::layouts::DBaseActor::at(this as usize)
+        .speed()
+        .set_z(f32::from_bits(zero));
+    crate::game::layouts::DaEnWalkPakkun::at(this as usize)
+        .set_unk_5e0(if speed >= f32::from_bits(zero) { 0 } else { 1 });
     crate::game::layouts::DActor::at(this as usize).set_action_state(1);
 }
 
@@ -216,10 +224,13 @@ pub unsafe fn da_en_walk_pakkun_execute_state_walk(this: usize) {
     call1(D_BASE_ACTOR_CALC_SPEED_Y, this as u32);
     call1(D_EN_POS_MOVE, this as u32);
 
-    crate::game::layouts::DaEnWalkPakkun::at(this as usize).set_unk_5e0(if crate::game::layouts::DBaseActor::at(this as usize).speed().x() < read_f32(crate::platform::rel(DATA_80B324B4)) {
-            1
-        } else {
+    crate::game::layouts::DaEnWalkPakkun::at(this as usize).set_unk_5e0(
+        if crate::game::layouts::DBaseActor::at(this).speed().x()
+            >= read_f32(crate::platform::rel(DATA_80B324B4))
+        {
             0
+        } else {
+            1
         });
 
     call2(D_BC_CHECK_WALL_ENM, walk_pakkun.unk_1ec_addr(), 0);
@@ -228,10 +239,14 @@ pub unsafe fn da_en_walk_pakkun_execute_state_walk(this: usize) {
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(DATA_80B324B4))));
     }
 
-    if platform::in_frame(crate::platform::rel(0x80B1_A760u32), || walk_pakkun_check_range_wall_and_missing_foot_restore_pos_80b1a760(this)) == 0 {
+    if platform::in_frame(crate::platform::rel(0x80B1_A760u32), || {
+        walk_pakkun_check_range_wall_and_missing_foot_restore_pos_80b1a760(this)
+    }) == 0
+    {
         let state = crate::game::layouts::DActor::at(this as usize).action_state();
         if state == 1 {
-            let next = (crate::game::layouts::DaEnWalkPakkun::at(this as usize).unk_5dc() as i32) - 1;
+            let next = (crate::game::layouts::DaEnWalkPakkun::at(this as usize).unk_5dc() as i32)
+                .wrapping_sub(1);
             crate::game::layouts::DaEnWalkPakkun::at(this as usize).set_unk_5dc((next) as u32);
             if next < 1 {
                 crate::game::layouts::DActor::at(this as usize).set_action_state(2);
@@ -242,15 +257,7 @@ pub unsafe fn da_en_walk_pakkun_execute_state_walk(this: usize) {
             let bound = crate::game::layouts::DBaseActor::at(this as usize).prev_pos().x();
             let class = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
             let class_obj = StalkingPiranhaPlantClass::at(class as usize);
-            if x < start || start <= bound {
-                if x <= start && start < bound {
-                    call2(
-                        class_obj.unk_d4() as usize,
-                        this as u32,
-                        crate::platform::rel(NAME_80B791B8),
-                    );
-                }
-            } else {
+            if (x >= start && bound < start) || (x <= start && bound > start) {
                 call2(
                     class_obj.unk_d4() as usize,
                     this as u32,
@@ -294,11 +301,14 @@ pub unsafe fn da_en_walk_pakkun_execute_state_walk(this: usize) {
 /// literal.
 pub unsafe fn da_en_walk_pakkun_initialize_state_attack_st(this: usize) {
     let walk_pakkun = DaEnWalkPakkun::at(this);
-    let mut clip = crate::platform::GuestLocal::new( [call2(
-        RES_FILE_GET_RES_ANM_CHR,
-        (this + DaEnWalkPakkun::OFFSET_UNK_540) as u32,
-        crate::platform::rel(STR_80B6ADF8),
-    )]);
+    let mut clip = crate::platform::GuestLocal::at_frame(
+        8,
+        [call2(
+            RES_FILE_GET_RES_ANM_CHR,
+            (this + DaEnWalkPakkun::OFFSET_UNK_540) as u32,
+            crate::platform::rel(STR_80B6ADF8),
+        )],
+    );
     call4(
         ANM_CHR_SET_ANM,
         (this + DaEnWalkPakkun::OFFSET_UNK_584) as u32,
@@ -318,8 +328,7 @@ pub unsafe fn da_en_walk_pakkun_initialize_state_attack_st(this: usize) {
         (this + DaEnWalkPakkun::OFFSET_UNK_584) as u32,
     );
 
-    // observed: the export also materialises `(int)+0x5AC` in a dead local.
-    let duration = crate::game::layouts::DaEnWalkPakkun::at(this as usize).unk_5ac() as i32;
+    let duration = crate::rel_fill::fctiwz(walk_pakkun.unk_5ac()) as i32;
     let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
     let angle = read_i16(crate::platform::rel(DATA_80B32488) + side * 2) as i32;
     let magnitude = call1(ABS, angle as u32) as i32;
@@ -528,11 +537,14 @@ pub unsafe fn da_en_walk_pakkun_execute_state_attack(this: usize) {
 /// literal.
 pub unsafe fn da_en_walk_pakkun_initialize_state_attack_ed(this: usize) {
     let walk_pakkun = DaEnWalkPakkun::at(this);
-    let mut clip = crate::platform::GuestLocal::new( [call2(
-        RES_FILE_GET_RES_ANM_CHR,
-        (this + DaEnWalkPakkun::OFFSET_UNK_540) as u32,
-        crate::platform::rel(STR_80B6AE0C),
-    )]);
+    let mut clip = crate::platform::GuestLocal::at_frame(
+        8,
+        [call2(
+            RES_FILE_GET_RES_ANM_CHR,
+            (this + DaEnWalkPakkun::OFFSET_UNK_540) as u32,
+            crate::platform::rel(STR_80B6AE0C),
+        )],
+    );
     call4(
         ANM_CHR_SET_ANM,
         (this + DaEnWalkPakkun::OFFSET_UNK_584) as u32,
@@ -552,7 +564,7 @@ pub unsafe fn da_en_walk_pakkun_initialize_state_attack_ed(this: usize) {
         (this + DaEnWalkPakkun::OFFSET_UNK_584) as u32,
     );
 
-    let duration = crate::game::layouts::DaEnWalkPakkun::at(this as usize).unk_5ac() as i32;
+    let duration = crate::rel_fill::fctiwz(walk_pakkun.unk_5ac()) as i32;
     let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
     let angle = read_i16(crate::platform::rel(DATA_80B32488) + side * 2) as i32;
     let magnitude = call1(ABS, angle as u32) as i32;
@@ -1144,7 +1156,12 @@ pub unsafe fn walk_pakkun_check_range_wall_and_missing_foot_restore_pos_80b1a760
     }
 
     let side = crate::game::layouts::DActor::at(this as usize).facing() as u32;
-    if crate::game::layouts::DActor::at(this as usize).bc().unk_88() & (0x15u32 << side) == 0 {
+    if crate::game::layouts::DActor::at(this as usize)
+        .bc()
+        .unk_88()
+        & (0x15u32.checked_shl(side & 63).unwrap_or(0))
+        == 0
+    {
         if call1(D_BC_IS_FOOT, walk_pakkun.unk_1ec_addr()) == 0 {
             crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(f32::from_bits(crate::game::layouts::DBaseActor::at(this as usize).prev_pos().x().to_bits()));
             crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(f32::from_bits(crate::game::layouts::DBaseActor::at(this as usize).prev_pos().y().to_bits()));

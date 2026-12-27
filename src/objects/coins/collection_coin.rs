@@ -698,14 +698,14 @@ pub unsafe fn execute_state_initial(screen: usize) {
             {
                 DCollectionCoinRecord::at(record as usize).set_unk_484(0xFFFF_FFFF);
             } else {
-                let mut mask = 0u32;
+                let entry = DCollectionCoinRecord::at(record);
+                entry.set_unk_484(0);
                 for slot in 0..3u32 {
                     // unknown: 0x800CE210 queries one save flag per slot.
                     if abi_call4!(0x800C_E210, save, player as u32, character, slot) as u8 != 0 {
-                        mask |= 1 << slot;
+                        entry.set_unk_484(entry.unk_484() | (1 << slot));
                     }
                 }
-                DCollectionCoinRecord::at(record as usize).set_unk_484(mask);
             }
         }
     }

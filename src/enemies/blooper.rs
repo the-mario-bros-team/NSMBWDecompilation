@@ -1083,18 +1083,25 @@ pub unsafe fn da_en_gesso_initialize_state_swim_up(this: usize) {
         default_scale
     };
 
-    platform::in_frame(crate::platform::rel(0x80A6_1A80u32), || gesso_set_clip_by_index_with_frame_and_rate_80a61a80(
-        scale as f64,
-        read_f32(crate::platform::rel(BLEND)) as f64,
-        this,
-        4,
-        1,
-    ));
+    platform::in_frame(crate::platform::rel(0x80A6_1A80u32), || {
+        gesso_set_clip_by_index_with_frame_and_rate_80a61a80(
+            scale as f64,
+            read_f32(crate::platform::rel(BLEND)) as f64,
+            this,
+            4,
+            1,
+        )
+    });
 
-    let side = platform::in_frame(crate::platform::rel(0x80A6_1F90u32), || gesso_choose_facing_variant_80a61f90(this)) as u8;
+    let side = platform::in_frame(crate::platform::rel(0x80A6_1F90u32), || {
+        gesso_choose_facing_variant_80a61f90(this)
+    }) as u8;
     // **(ext)** `main.dol` byte table (`01 ff`): `lbzx`, `extsb r4,r4`, then the
     // signed `xoris 0x8000` int-to-float, so side 1 is `-1.0`.
-    let count = crate::game::layouts::AgTblW132Table8042c1a0::at(W132_TABLE_8042C1A0).item_0_u8((side) as usize) as i8 as f32;
+    let count = crate::game::layouts::AgTblW132Table8042c1a0::at(W132_TABLE_8042C1A0)
+        .item_0_u8(side as usize) as i8 as i32;
+    let biased = 0x4330_0000_0000_0000u64 | u64::from((count as u32) ^ 0x8000_0000);
+    let count = (f64::from_bits(biased) - read_f64(crate::platform::rel(0x80B2_D458))) as f32;
     let speed = count * read_f32(crate::platform::rel(DATA_80B2D2B0));
 
     crate::game::layouts::DActor::at(this as usize).set_facing(side);

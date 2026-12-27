@@ -702,6 +702,9 @@ pub unsafe fn init_demo_and_spawn_actors_8066d800(actor: usize) {
     // observed: the four spawns pass `r1 + 0x20`, `0x2C`, `0x14` and `8`;
     // 0x80064680 keeps each slot's address in `0x80429D98`.
     let mut left = crate::platform::GuestLocal::at_frame(0x20, [left_x.to_bits(), lane_a.to_bits(), plane]);
+    let right =
+        crate::platform::GuestLocal::at_frame(0x2C, [right_x.to_bits(), lane_b.to_bits(), plane]);
+    let right_ptr = right.as_mut_ptr() as u32;
     let first = abi_call6!(
         0x8006_4680,
         0x21,
@@ -713,25 +716,14 @@ pub unsafe fn init_demo_and_spawn_actors_8066d800(actor: usize) {
     ) as usize;
     DaCastleKokoopaDemo1st::at(actor as usize).set_left_actor(first as u32);
 
-    let mut right = crate::platform::GuestLocal::at_frame(0x2C, [right_x.to_bits(), lane_b.to_bits(), plane]);
-    let second = abi_call6!(
-        0x8006_4680,
-        0x21,
-        actor,
-        0,
-        right.as_mut_ptr() as u32,
-        0,
-        0
-    ) as usize;
+    let second = abi_call6!(0x8006_4680, 0x21, actor, 0, right_ptr, 0, 0) as usize;
     DaCastleKokoopaDemo1st::at(actor as usize).set_right_actor(second as u32);
 
     left[1] = (f32::from_bits(left[1]) + lift).to_bits();
     let first = DaCastleKokoopaDemo1st::at(actor).left_actor() as usize;
-    if first != 0 {
-        DBaseActor::at(first).pos().set_x(f32::from_bits(left[0]));
-        DBaseActor::at(first).pos().set_y(f32::from_bits(left[1]));
-        DBaseActor::at(first).pos().set_z(f32::from_bits(left[2]));
-    }
+    DBaseActor::at(first).pos().set_x(f32::from_bits(left[0]));
+    DBaseActor::at(first).pos().set_y(f32::from_bits(left[1]));
+    DBaseActor::at(first).pos().set_z(f32::from_bits(left[2]));
 
     let offset = get_height_offset_8066e350(actor);
     let mut middle = crate::platform::GuestLocal::at_frame(0x14, [
@@ -749,12 +741,9 @@ pub unsafe fn init_demo_and_spawn_actors_8066d800(actor: usize) {
         0
     ) as usize;
     DaCastleKokoopaDemo1st::at(actor as usize).set_middle_actor(third as u32);
-    if third != 0 {
-        // observed: the class vtable at +0x60 supplies slot +0xD4.
-        let function = actor_method(third, 0xD4);
-        let publish = crate::platform::guest_fn!(function, fn(u32, u32) -> u32);
-        publish(third as u32, crate::platform::rel(0x8082_9888));
-    }
+    let function = actor_method(third, 0xD4);
+    let publish = crate::platform::guest_fn!(function, fn(u32, u32) -> u32);
+    publish(third as u32, crate::platform::rel(0x8082_9888));
 
     let variant = DaCastleKokoopaDemo1st::at(actor).variant() as u32;
     let table = crate::platform::rel(0x807E_97D8u32).wrapping_add(variant.wrapping_mul(0x1C)) as usize;

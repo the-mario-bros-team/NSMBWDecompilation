@@ -119,11 +119,12 @@ pub unsafe fn da_kokoopa_ball_execute_state_move(this: usize) {
             if zero < delta as f32 {
                 direction = one;
             }
+            let target = actor_method0(this, 0x2A4) as i16;
             let step = (scale * direction) as i32 as i16;
             abi_call3!(
                 0x8015_F340,
                 this + DaKokoopaBall::OFFSET_SPIN_SPEED,
-                current as i32,
+                target as i32,
                 step as i32
             );
             DBaseActor::at(this as usize).angle().set_z(((DBaseActor::at(this as usize).angle().z() as u16).wrapping_add((DaKokoopaBall::at(this).spin_speed() as u16))) as i16);
@@ -147,17 +148,13 @@ pub unsafe fn da_kokoopa_ball_execute_state_move(this: usize) {
                 );
                 abi_call2!(crate::platform::rel(0x806B_4ED0), this, 1);
                 DActor::at(this as usize).set_action_state(2);
+                let sound = platform::read_u32(0x8042_9D60);
                 let mut position = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 2]);
                 abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, this + DBaseActor::OFFSET_POS);
-                abi_call4!(
-                    0x8019_8C30,
-                    platform::read_u32(0x8042_9D60),
-                    0x537,
-                    position.as_mut_ptr() as u32,
-                    0
-                );
+                abi_call4!(0x8019_8C30, sound, 0x537, position.as_mut_ptr() as u32, 0);
                 abi_call1!(crate::platform::rel(0x806B_4F90), this);
-                if DaKokoopaBall::at(this).bounce_speed() < actor_method0_f32(this, 0x2A8) {
+                let minimum = actor_method0_f32(this, 0x2A8);
+                if DaKokoopaBall::at(this).bounce_speed() < minimum {
                     actor_method1(this, 0xD4, crate::platform::rel(0x8082_C4FC));
                 }
             }
@@ -178,19 +175,16 @@ pub unsafe fn da_kokoopa_ball_execute_state_move(this: usize) {
             if platform::read_f32(crate::platform::rel(0x8082_C38C)) <= DaKokoopaBall::at(this).unk_6dc() {
                 DBaseActor::at(this as usize).speed().set_y(DaKokoopaBall::at(this).bounce_speed());
                 DActor::at(this as usize).set_action_state(1);
-                DaKokoopaBall::at(this).set_bounce_speed(DaKokoopaBall::at(this).bounce_speed() * actor_method0_f32(this, 0x290));
+                let factor = actor_method0_f32(this, 0x290);
+                DaKokoopaBall::at(this)
+                    .set_bounce_speed(DaKokoopaBall::at(this).bounce_speed() * factor);
             }
         }
     } else {
+        let sound = platform::read_u32(0x8042_9D60);
         let mut position = crate::platform::GuestLocal::at_frame_unwritten(0x10, [0u32; 2]);
         abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, this + DBaseActor::OFFSET_POS);
-        abi_call4!(
-            0x8019_8C30,
-            platform::read_u32(0x8042_9D5C),
-            0x538,
-            position.as_mut_ptr() as u32,
-            0
-        );
+        abi_call4!(0x8019_8C30, sound, 0x538, position.as_mut_ptr() as u32, 0);
         actor_method1(this, 0xD4, crate::platform::rel(0x8082_C4FC));
     }
 }

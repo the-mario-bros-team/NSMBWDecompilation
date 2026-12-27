@@ -182,9 +182,9 @@ pub unsafe fn sort_tsuta_records_80740290(array: usize, count: usize) {
     }
     let mut remaining = count - 1;
     let mut pass = 1usize;
-    // observed: the C walks a descending pointer from `array + count * 4`.
-    let mut cursor = array + count * 4;
     loop {
+        // The outer bdnz returns to 0x807402A8 and resets both r10 and r6.
+        let mut cursor = array + count * 4;
         let mut walk = count;
         loop {
             walk -= 1;

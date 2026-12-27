@@ -500,10 +500,12 @@ pub unsafe fn collect_red_coin_80af1200(actor: usize) -> u32 {
     call1(FN_80060250, player);
 
     // observed: the per-player event record is four bytes wide.
-    let event_record = platform::read_u32(DAT_80429F10) as usize
-        + DaEnRedcoin::at(actor).unk_668() as usize * 4;
-    let counter = (DaEnRedcoinEventRecord::at(event_record as usize).unk_114()).wrapping_add(1);
-    DaEnRedcoinEventRecord::at(event_record as usize).set_unk_114(counter);
+    let event_record = || {
+        let offset = DaEnRedcoin::at(actor).unk_668().wrapping_mul(4);
+        DaEnRedcoinEventRecord::at(platform::read_u32(DAT_80429F10).wrapping_add(offset) as usize)
+    };
+    let record = event_record();
+    record.set_unk_114(record.unk_114().wrapping_add(1));
 
     // 0x80B312FC = 8.0, 0x80B31320 = 5500.0: the effect column.
     let mut sparkle = crate::platform::GuestLocal::at_frame(0x24, [0f32; 3]);
@@ -519,10 +521,7 @@ pub unsafe fn collect_red_coin_80af1200(actor: usize) -> u32 {
         0,
     );
 
-    let mut count = counter as u16;
-    if (counter & 0xFFFF) > 7 {
-        count = 8;
-    }
+    let count = (event_record().unk_114() as u16).min(8);
     DaEnRedcoin::at(actor).set_unk_676(count);
 
     // 0x80B31324 = 32.0: the drop position sits above the actor.
@@ -531,6 +530,7 @@ pub unsafe fn collect_red_coin_80af1200(actor: usize) -> u32 {
     drop[1] = DBaseActor::at(actor).pos().y() + read_f32(crate::platform::rel(0x80B3_1324));
     drop[2] = DBaseActor::at(actor).pos().z();
 
+    let player = DaEnRedcoin::at(actor).unk_678() as i8 as i32 as u32;
     if count == 8 {
         call2(FN_800B3510, drop.as_mut_ptr() as u32, player);
     } else {
@@ -538,19 +538,25 @@ pub unsafe fn collect_red_coin_80af1200(actor: usize) -> u32 {
             FN_800B3540,
             drop.as_mut_ptr() as u32,
             // observed 0x80AF1310: the shipped drop table is 0x80B31300.
-            platform::read_u32(crate::platform::rel(0x80B3_1300) + (count as usize - 1) * 4),
+            platform::read_u32(crate::platform::rel(0x80B3_1300usize) + count as usize * 4 - 4),
             player,
             0,
         );
     }
-    call2(W73_FN_80060690, 100, player);
+    call2(
+        W73_FN_80060690,
+        100,
+        DaEnRedcoin::at(actor).unk_678() as i8 as i32 as u32,
+    );
 
-    // observed: the same counter is clamped again after the drop call.
-    if DaEnRedcoinEventRecord::at(event_record as usize).unk_114() > 7 {
-        DaEnRedcoinEventRecord::at(event_record as usize).set_unk_114(0);
+    // 0x80AF135C compares the entire reloaded word with a signed cmpwi.
+    let record = event_record();
+    if record.unk_114() as i32 >= 8 {
+        record.set_unk_114(0);
     }
 
     let mut sound_manager = platform::read_u32(DAT_80429D60);
+    let count = DaEnRedcoin::at(actor).unk_676();
     if count == 8 {
         DaEnRedcoin::at(actor).set_unk_66c(0);
         let mut cursor = 0u32;
@@ -582,6 +588,7 @@ pub unsafe fn collect_red_coin_80af1200(actor: usize) -> u32 {
             0,
         );
 
+        let player = DaEnRedcoin::at(actor).unk_678() as i8 as i32 as u32;
         let found = if DaEnRedcoin::at(actor).unk_6a0() == 0 {
             call1(FN_8005F900, player)
         } else {
@@ -600,7 +607,8 @@ pub unsafe fn collect_red_coin_80af1200(actor: usize) -> u32 {
             }
             platform::write_u8(crate::platform::rel(0x80B7_79DC), 1);
         }
-        let item_id = platform::read_u32(crate::platform::rel(0x80B7_79C0) + (count as usize - 1) * 4);
+        let item_id =
+            platform::read_u32(crate::platform::rel(0x80B7_79C0usize) + count as usize * 4 - 4);
         let mut position = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 2]);
         call2(
             FN_8006A4B0,

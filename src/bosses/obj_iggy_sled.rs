@@ -306,7 +306,14 @@ pub unsafe fn bind_sled_animation_8070a570(owner: usize) {
     // is indexed by the 0/1 result of the phase test.
     let name = platform::read_u32(names[direction]) as usize;
 
-    let mut clip = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, owner + DaObjIggySled::OFFSET_RES_FILE, name)]);
+    let clip = crate::platform::GuestLocal::at_frame(
+        8,
+        [abi_call2!(
+            0x8023_A0B0,
+            owner + DaObjIggySled::OFFSET_RES_FILE,
+            name
+        )],
+    );
     abi_call4!(
         0x8016_51F0,
         owner + DaObjIggySled::OFFSET_CHR_ANIM,
@@ -357,7 +364,7 @@ pub unsafe fn bind_sled_animation_8070a570(owner: usize) {
 /// virtual call are explicit.
 pub unsafe fn create_liftbrake_effect_8070a610(owner: usize) {
     // observed: the C declares 8 bytes of frame data followed by the id word.
-    let mut parameters = crate::platform::GuestLocal::new( [0u32; 3]);
+    let mut parameters = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 3]);
     abi_call3!(0x8016_8230, owner + DaObjIggySled::OFFSET_MODEL, 1, parameters.as_mut_ptr() as u32);
     parameters[2] = platform::read_u32(crate::platform::rel(0x807C_C8D0));
 
@@ -567,7 +574,7 @@ pub unsafe fn da_obj_iggy_sled_execute_state_move(owner: usize) {
 
     let index = DaObjIggySled::at(owner as usize).unk_6f0();
     let sample = platform::read_f32((samples.as_ptr() as u32).wrapping_add(index << 2) as usize);
-    let mut target = crate::platform::GuestLocal::new( [0f32; 3]);
+    let target = crate::platform::GuestLocal::at_frame_unwritten(0x20, [0f32; 3]);
     call_f32x2_u32x2(
         ptr_at((DaObjIggySled::at(owner).unk_6ac() as usize) + 0x18),
         sample,
@@ -576,11 +583,14 @@ pub unsafe fn da_obj_iggy_sled_execute_state_move(owner: usize) {
         (owner + DaObjIggySled::OFFSET_UNK_6AC) as u32,
     );
 
-    let difference = crate::platform::GuestLocal::new( [
-        target[0] - DBaseActor::at(owner as usize).pos().x(),
-        target[1] - DBaseActor::at(owner as usize).pos().y(),
-        target[2] - DBaseActor::at(owner as usize).pos().z(),
-    ]);
+    let difference = crate::platform::GuestLocal::at_frame(
+        0x14,
+        [
+            target[0] - DBaseActor::at(owner as usize).pos().x(),
+            target[1] - DBaseActor::at(owner as usize).pos().y(),
+            target[2] - DBaseActor::at(owner as usize).pos().z(),
+        ],
+    );
     let mut length = call_f32_1(0x801C_14C0, difference.as_ptr() as u32);
     length = (length / platform::read_f32(crate::platform::rel(0x807C_C8DC))) * platform::read_f32(crate::platform::rel(0x807C_C874));
     let limit = platform::read_f32(crate::platform::rel(0x807C_C87C));
@@ -606,12 +616,15 @@ pub unsafe fn da_obj_iggy_sled_execute_state_move(owner: usize) {
     // argument as well as the result.
     let normalise = crate::platform::guest_fn!(
         ptr_at((DaObjIggySled::at(owner).unk_6ac() as usize) + 0x1C),
-        fn(f32) -> f32
+        fn(u32, f32) -> f32
     );
-    let angle = normalise(DaObjIggySled::at(owner as usize).unk_6dc());
+    let angle = normalise(
+        (owner + DaObjIggySled::OFFSET_UNK_6AC) as u32,
+        DaObjIggySled::at(owner).unk_6dc(),
+    );
     DaObjIggySled::at(owner as usize).set_unk_6dc(angle);
 
-    let mut anchor = crate::platform::GuestLocal::new( [0f32; 3]);
+    let anchor = crate::platform::GuestLocal::at_frame_unwritten(8, [0f32; 3]);
     call_f32x2_u32x2(
         ptr_at((DaObjIggySled::at(owner).unk_6ac() as usize) + 0x18),
         angle,

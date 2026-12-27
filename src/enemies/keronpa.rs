@@ -2079,25 +2079,26 @@ pub unsafe fn keronpa_place_children_on_trail_80aa3a90(actor: usize) {
     let body = DBaseActor::at(actor);
     let count = keronpa.child_index() as i8 as i32;
     let mut index = keronpa.trail_count() as u32;
-    let end = actor
-        .wrapping_add((count.wrapping_add(1) as u32).wrapping_mul(4) as usize)
+    let end = (actor as u32)
+        .wrapping_add((count.wrapping_add(1) as u32).wrapping_mul(4))
         .wrapping_add(0x914);
     let mut z = body.pos().z();
-    let mut cursor = keronpa.child_ids_addr() as usize;
+    let mut cursor = keronpa.child_ids_addr();
 
     while cursor < end {
         index = index.wrapping_sub(8);
-        let handle = platform::read_u32(cursor);
+        let handle = platform::read_u32(cursor as usize);
         if handle != 0 {
             let target = call1(F_MANAGER_SEARCH_BASE_BY_ID, handle) as usize;
             if target != 0 {
                 z -= ro_f32(F_16_3);
                 let table = (index.wrapping_shl(3) & 0x1F8) as usize;
+                let y = read_f32(actor + 0x618 + table);
                 KeronpaChild::at(target).pos().set_x(read_f32(actor + 0x614 + table));
-                KeronpaChild::at(target).pos().set_y(read_f32(actor + 0x618 + table));
+                KeronpaChild::at(target).pos().set_y(y);
                 KeronpaChild::at(target).pos().set_z(z);
             }
         }
-        cursor += 4;
+        cursor = cursor.wrapping_add(4);
     }
 }
