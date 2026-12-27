@@ -31,9 +31,8 @@ not yet on the published branch.
 **Next milestone** — **LIVE WORLD 1-1 BIT-EXACT `98 / 98` RAM + GX + EFB + XFB PARITY ACROSS ALL
 THREE GPU APIs (Vulkan, D3D11, AND D3D12) + `111/111` GX FIXTURES EACH (0 skips)** (`0b51eb9e`)!
 **Phase 1 is `100.00%` (`20,646 / 20,646` chosen names, `0` unproven, `0` conflicts, `7,649 / 7,649`
-REL ownership)**, **`diff-test` hit `97.98%` (`38,499 / 39,291`, `+250` more in `bin-v19`, `+1,950`
-since `v10`, `0` crashes, `suspect` cut `-74%` `605 -> 158`, ONLY `277` `FAIL`s left: `234` DOL +
-`43` REL = `99.81%` REL pass rate!)**, **live USA rev-1 World 1-1 E1 SDK accounted run passed
+REL ownership)**, **`diff-test` passes `97.29%` (`38,226 / 39,291`) on a full run of `bin-v19`: `437` `FAIL`s
+(`367` DOL, `70` REL), `300` suspect, `321` untested**, **live USA rev-1 World 1-1 E1 SDK accounted run passed
 `107 / 108` called hooks (`99.07%`, `23,174` validated calls, `0` failed, `98/98` RAM hashes!)**,
 Phase 2 live coverage reached **`47.42%` (`18,605 / 39,233` across 603 logs)**, and **zero-Wii-RAM
 `native-nsmbw.exe`** (`#![forbid(unsafe_code)]`) runs at **`2,867.4 FPS` software rasterizer /
@@ -63,7 +62,7 @@ Phase 2 uses the function count from its own course and scene sweep.
 |---|---|---:|---|
 | [World 1-1 checks passed][gate] | `██████▋░░░` 66.77% | 52,843 / 79,144 | `bin-v19` (`6812a88a`) full gate **PASS**: 39,229 switched, **0 failed**, 26,301 inconclusive, 98/98 RAM hashes (`13.22B` insns exact). The 95.79% shown before was an older build's count. |
 | [Main-program cases closed][main-left] | `█████████░` 90.23% | 397 / 440 | 0 software exclusions left (all 43 remaining are PPC asm, never-return, OS switch, or MMIO stubs). |
-| [Function-by-function test][difftest] | `█████████▊` **97.98%** | **38,499 / 39,291** | **+250** more passing bodies in `bin-v19` (**+1,950** since `v10`), **0 crashes**, only `2` timeouts, `suspect` cut `-74%` (`605 -> 158`); only **277 `FAIL`s** remain (234 DOL + **only 43 REL = `99.81%` REL pass rate!**). |
+| [Function-by-function test][difftest] | `█████████▋` **97.29%** | **38,226 / 39,291** | Full `bin-v19` run: 437 `FAIL`s (367 DOL, 70 REL), 300 suspect, 321 untested, 3 timeouts, 4 aliases. Earlier higher figures carried old passes over without re-running them. |
 | Courses played with the Rust checked | `██████████` 100.00% | 69 / 69 | All 69 / 69 Super Guide courses + `de`/`c`/`f` multi-scene sweeps completed; `a` & `b` sweeps active (`18,605` live-validated bodies). |
 
 Changes are relative to the [previous replay][previous]. The second bar tracks
@@ -86,7 +85,7 @@ The [integration plan][engine] lists the gameplay checks as live parity closes o
 | **Audio · AX / NW4R** | **Live World 1-1 WAV bit-exact** (`5,176,128` frames) + **native AX Cubic SRC PASS** (`287,214` blocks) + standalone `#![forbid(unsafe_code)]` **`crates/native-audio` (90/90)** (`23.79M frames/sec` mixer, spatial panning, voice stealing, adaptive stems). | Exercise PCM16/ADPCM/PCM8/SRC2/SRC1 routes in additional scenes. |
 | **Disc and saves** | **Standalone `native-nsmbw.exe` verified (`2,867.4 FPS` rasterizer, 4P boss demo, full-loop smoke)** + **`--phase4-native-check --json` 100% PASS** + **`game-files` (133/133)** + **`native-engine` (226/226)** + Launcher `--native-probe`/`--diagnostics-json` + **live `wiimj2d.sav` byte-identical**. | Verify large multi-zone retail `Stage/*.arc` playback in `native-nsmbw` (`bin-v20`). |
 | **OS and memory** | **Live USA rev-1 E1 SDK accounted run PASS (`107/108` called hooks = `99.07%`, `23,174` validated, `0` failed)** + **`317/317` `hle-os` tests** + **9,635 verified FP-off leaves** + **`260/260` frontend/input/launcher** + **`252/252` hardware/runtime** + **`50/50` zero-unsafe `netplay`**. | Close final 1 E1 SDK hook (`0x801B_24C0` -> `108/108` = `100%`) in `bin-v20`. |
-| **Math and runtime** | Matrix, vector, string, memory, **`38,499 / 39,291` (`97.98%`) `diff-test` bodies (`99.81%` REL)**, **`crates/native-runtime` (178/178)** + **`crates/native-ui` (80/80)** (`574/574` zero-unsafe native tests!). | Push `diff-test` past `98.5%–99%+` in `bin-v20`. |
+| **Math and runtime** | Matrix, vector, string, memory, **`38,226 / 39,291` (`97.29%`) `diff-test` bodies**, **`crates/native-runtime` (178/178)** + **`crates/native-ui` (80/80)** (`574/574` zero-unsafe native tests!). | Push `diff-test` past `98.5%–99%+` in `bin-v20`. |
 
 ### Rust hooks by system
 
@@ -126,7 +125,7 @@ OS context-switch, or MMIO hardware stubs (0 hookable C/C++ functions left).
 
 The [December 26 replay][gate] switched in **39,229 Rust bodies** (4 hardware MMIO pollers
 excluded) with **52,843 validated calls**, **0 failures**, and 26,301 inconclusive. In `diff-test`,
-**38,499 / 39,291 (97.98%)** pass with **0 crashes** (277 `FAIL`s left: 234 DOL, 43 REL).
+**38,226 / 39,291 (97.29%)** pass with **0 crashes** (437 `FAIL`s left: 367 DOL, 70 REL).
 Pure-Rust nested direct
 mode plays all 9,701 frames of World 1-1 at **`196.85 FPS` wall / `220.7 FPS` game-thread CPU**
 (`p50=4.85 ms`, `p95=6.64 ms`, `p99=8.89 ms`, `-92.9%` PPC insns, 0 panics, 0 audio dropouts).
