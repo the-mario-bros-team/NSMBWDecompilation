@@ -19,11 +19,11 @@ are on `main`. Reconstruction is in progress. Bring your own game dump.
 
 Rust checkpoint [December 26, 2026 · `rust-nested-bodies`][snapshot]
 
-The [World 1-1 replay][gate] switched in **39,233 Rust functions** (100% of hookable bodies,
-0 software exclusions left).
-Of the 61,918 checks, **59,310 passed**, **0 failed** and **2,608 were inconclusive**,
-with **98/98 RAM hashes** matching (`bin-v18` full gate currently running past field 7,300/9,700
-with 0 mismatches).
+The [World 1-1 replay][gate] switched in **39,229 Rust functions** (100% of hookable bodies,
+0 software exclusions left, 4 hardware CP/DSP MMIO pollers excluded).
+With `end_slice()` strictness active, **52,843 checks passed**, **0 failed**, and **98/98 RAM
+hashes** matched (`13,216,297,630` instructions exact; `bin-v15` full-budget replay also passed
+`59,310 / 61,918` with `0` failed).
 
 **Next milestone** — **Phase 1 is `100.00%` (`20,646 / 20,646` chosen names, `0` unproven,
 `0` conflicts, `7,649 / 7,649` REL ownership!)**, **`diff-test` hit `97.35%` (`38,249 / 39,291`,
@@ -55,7 +55,7 @@ Phase 2 uses the function count from its own course and scene sweep.
 
 | Verification | Progress | Count | Latest change |
 |---|---|---:|---|
-| [World 1-1 checks passed][gate] | `█████████▌` 95.79% | 59,310 / 61,918 | 39,233 switched, **0 failed**, 2,608 inconclusive, 98/98 RAM hashes on `bin-v15` (`bin-v18` gate past field 7,300/9,700 with 0 mismatches). |
+| [World 1-1 checks passed][gate] | `█████████▌` 95.79% | 59,310 / 61,918 | `bin-v18` (`570ff1f0`) full gate **PASS**: 39,229 switched, **0 failed**, 98/98 RAM hashes (`13.22B` insns exact). |
 | [Main-program cases closed][main-left] | `█████████░` 90.23% | 397 / 440 | 0 software exclusions left (all 43 remaining are PPC asm, never-return, OS switch, or MMIO stubs). |
 | [Function-by-function test][difftest] | `█████████▋` **97.35%** | **38,249 / 39,291** | **+591** more passing bodies in `bin-v18` (**+1,700** since `v10`), **0 crashes** (`4 -> 0`), `suspect` halved (`605 -> 311`); only **372 `FAIL`s** remain (316 DOL + **only 56 REL = `99.75%` REL pass rate!**). |
 | Courses played with the Rust checked | `██████████` 100.00% | 69 / 69 | All 69 / 69 Super Guide courses completed through World 8-38; `de` + `c` multi-scene sweeps completed & `f` active (`18,482` live-validated bodies). |
@@ -144,21 +144,21 @@ The [session ranges][plan] imply roughly 58–144 sessions remaining, or about
 
 | Contributor | Share of commits | Commits | Lines added |
 |---|---|---:|---:|
-| WitherBlitz | `█████████▌` 94.7% | 2,218 | 5,320,000+ (96.5%) |
-| mothy | `▍░░░░░░░░░` 4.7% | 111 | 21,000+ (0.4%) |
+| WitherBlitz | `█████████▌` 94.8% | 2,279 | 5,380,000+ (96.5%) |
+| mothy | `▍░░░░░░░░░` 4.6% | 111 | 21,000+ (0.4%) |
 | Ral | `▏░░░░░░░░░` 0.6% | 14 | 176,266 (3.1%) |
 
-Non-merge commits on `rust-nested-bodies` through [`dfb74364`][credits]. Lines added include generated Rust.
+Non-merge commits on `rust-nested-bodies` through [`570ff1f0`][credits]. Lines added include generated Rust.
 
 <details>
-<summary>Contributions by AI · 2,343 non-merge commits</summary>
+<summary>Contributions by AI · 2,404 non-merge commits</summary>
 
 | AI | Share of commits | Commits | Attribution |
 |---|---|---:|---|
-| Claude | `████████▍░` 84.8% | 1,988 | Sonnet 5.6, Opus 5.5 and 5.6, Fable 5.2, Beam Contributor, and [handoff notes][handoffs] |
-| DeepSeek | `▊░░░░░░░░░` 7.6% | 178 | 153 V4.1, 11 historical credits, 14 audit and gate commits |
-| Codex | `▌░░░░░░░░░` 5.6% | 131 | WitherBlitz's AI (multi-host parallel waves) |
-| Gemini | `▏░░░░░░░░░` 0.9% | 20 | WitherBlitz's AI |
+| Claude | `████████▎░` 82.9% | 1,992 | Sonnet 5.6, Opus 5.5 and 5.6, Fable 5.2, Beam Contributor, and [handoff notes][handoffs] |
+| Codex | `▊░░░░░░░░░` 7.7% | 185 | WitherBlitz's AI (multi-host parallel waves) |
+| DeepSeek | `▋░░░░░░░░░` 7.4% | 178 | 153 V4.1, 11 historical credits, 14 audit and gate commits |
+| Gemini | `▏░░░░░░░░░` 1.0% | 23 | WitherBlitz's AI |
 | Ral's AI | `▏░░░░░░░░░` 0.6% | 14 | Model unknown |
 | WitherBlitz's AI | `▏░░░░░░░░░` 0.5% | 12 | Model unrecorded, including `fb792dd` |
 
@@ -167,22 +167,22 @@ entries. Commits without attribution stay with the person who made them.
 
 </details>
 
-[snapshot]: https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/dfb74364813578b7d2588ddaef29d1ef332f79a1
-[gate]: https://github.com/the-mario-bros-team/NSMBWDecompilation/commit/dfb74364813578b7d2588ddaef29d1ef332f79a1
-[previous]: https://github.com/the-mario-bros-team/NSMBWDecompilation/commit/1601335efd5f68f3401a0e3290e3a3c3e21ef01c
-[difftest]: https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/dfb74364813578b7d2588ddaef29d1ef332f79a1/crates/diff-test
+[snapshot]: https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/570ff1f0be9536a3d1b27ae4be8af920a04e973e
+[gate]: https://github.com/the-mario-bros-team/NSMBWDecompilation/commit/570ff1f0be9536a3d1b27ae4be8af920a04e973e
+[previous]: https://github.com/the-mario-bros-team/NSMBWDecompilation/commit/dfb74364813578b7d2588ddaef29d1ef332f79a1
+[difftest]: https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/570ff1f0be9536a3d1b27ae4be8af920a04e973e/crates/diff-test
 [baseline]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/5c3c66576bc41cba434ecc61a401b7e1c3536e06/docs/rust-plan/main-bodies-left-out.tsv
 [sram]: https://github.com/the-mario-bros-team/NSMBWDecompilation/commit/ec4e4cbb4618637791e1c9246a5a15520a86a0d8
 [layouts]: https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/8510673a8a8d25f28178c91a2ced85c598bb9cfb/layouts/actor
 [sweep]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/8510673a8a8d25f28178c91a2ced85c598bb9cfb/CONTEXT.md#L152-L158
-[data]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/dfb74364813578b7d2588ddaef29d1ef332f79a1/docs/RUST_PLAN.md#phase-4-native-data-no-emulated-wii
-[plan]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/dfb74364813578b7d2588ddaef29d1ef332f79a1/docs/RUST_PLAN.md#rough-size
+[data]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/570ff1f0be9536a3d1b27ae4be8af920a04e973e/docs/RUST_PLAN.md#phase-4-native-data-no-emulated-wii
+[plan]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/570ff1f0be9536a3d1b27ae4be8af920a04e973e/docs/RUST_PLAN.md#rough-size
 [tests]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/8510673a8a8d25f28178c91a2ced85c598bb9cfb/CONTEXT.md#L708-L728
-[engine]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/dfb74364813578b7d2588ddaef29d1ef332f79a1/docs/RUST_PLAN.md#phase-3-integration-checkpoints
+[engine]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/570ff1f0be9536a3d1b27ae4be8af920a04e973e/docs/RUST_PLAN.md#phase-3-integration-checkpoints
 [ash]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/8510673a8a8d25f28178c91a2ced85c598bb9cfb/crates/vk-render/Cargo.toml#L6-L10
 [d3d]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/8510673a8a8d25f28178c91a2ced85c598bb9cfb/docs/RUST_PLAN.md#L2874
-[hooks]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/dfb74364813578b7d2588ddaef29d1ef332f79a1/crates/native-hooks/src/lib.rs
-[owners]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/dfb74364813578b7d2588ddaef29d1ef332f79a1/docs/rust-plan/phase1-rel-ownership-audit.md
+[hooks]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/570ff1f0be9536a3d1b27ae4be8af920a04e973e/crates/native-hooks/src/lib.rs
+[owners]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/570ff1f0be9536a3d1b27ae4be8af920a04e973e/docs/rust-plan/phase1-rel-ownership-audit.md
 [audit]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/8510673a8a8d25f28178c91a2ced85c598bb9cfb/docs/rust-plan/audit-final.md
 [candidates]: https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/8510673a8a8d25f28178c91a2ced85c598bb9cfb/docs/rust-plan/phase15
 [closure]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/8510673a8a8d25f28178c91a2ced85c598bb9cfb/docs/rust-plan/phase15/closure.md
@@ -191,7 +191,7 @@ entries. Commits without attribution stay with the person who made them.
 [main-left]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/8510673a8a8d25f28178c91a2ced85c598bb9cfb/docs/rust-plan/main-bodies-left-out.tsv
 [untabled-left]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/8510673a8a8d25f28178c91a2ced85c598bb9cfb/docs/rust-plan/phase15-left-out.tsv
 [prior-credits]: https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/a15cc0c769e8f7e5e89ff3e801db388a3eb548ee
-[credits]: https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/dfb74364813578b7d2588ddaef29d1ef332f79a1
+[credits]: https://github.com/the-mario-bros-team/NSMBWDecompilation/tree/570ff1f0be9536a3d1b27ae4be8af920a04e973e
 [handoffs]: https://github.com/the-mario-bros-team/NSMBWDecompilation/blob/f5dbddaa2839038b09dbeced4b91ae4c127b3b43/CONTEXT.md#L315-L578
 
 ## New here?
