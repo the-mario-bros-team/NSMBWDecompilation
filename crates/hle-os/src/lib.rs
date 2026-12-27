@@ -4,6 +4,8 @@
 //! that records where each REL module was placed.
 
 pub mod alarms;
+pub mod hook_entry;
+pub mod prologue;
 pub mod camera;
 mod fp_off;
 mod integer_copy;
@@ -53,6 +55,10 @@ use std::rc::Rc;
 
 use game_version::{Version, E1};
 use guest_cpu::blocks::Blocks;
+pub use hook_entry::{
+    hook_entry, hook_entry_cr, hook_entry_ctr, hook_entry_dar, hook_entry_dsisr, hook_entry_fpscr, hook_entry_lr,
+    hook_entry_msr, hook_entry_xer, set_hook_entry,
+};
 use guest_cpu::{Cpu, GuestRuntime, GuestWord, Stop, MSR_EE, SPR_HID0, SPR_HID4};
 use guest_mem::{Mem, LOCKED_CACHE_SIZE, MEM1_SIZE, MEM2_SIZE};
 use hle_ios::Ios;
@@ -771,7 +777,10 @@ unsafe fn run_accounted_body(
     if matches!(body, RegisteredBody::RamContextSave) {
         return threads::save_guest_context(runtime.memory(), addr, cpu);
     }
-    unsafe { run_native(addr, body, runtime, &cpu.gpr, &cpu.fpr, cpu.lr) }
+    let outer = set_hook_entry(cpu.hook_entry_regs());
+    let r3 = unsafe { run_native(addr, body, runtime, &cpu.gpr, &cpu.fpr, cpu.lr) };
+    set_hook_entry(outer);
+    r3
 }
 
 /// Pre-call state of a switched function, held until it returns so the body
@@ -842,16 +851,11 @@ const SHADOW_STACK_TOP: u32 = 0x9340_FFE0;
 /// Some REL prologues load constants before allocating their frame. Never
 /// borrow a stack adjustment from beyond the first control transfer.
 fn original_frame(mem: &Mem, addr: u32) -> Option<u32> {
-    for i in 0..8 {
-        let word = ram_alarm_cancel::word(mem, addr.checked_add(i * 4)?)?;
-        if word & 0xffff_8000 == 0x9421_8000 {
-            return Some(u32::from((word as i16).unsigned_abs()));
-        }
-        if matches!(word >> 26, 3 | 16..=19) || word & 0xfc00_07fe == 0x7c00_0008 {
-            break; // twi, branches, sc, rfi, or tw
-        }
+    let mut words = [0u32; 8];
+    for (i, w) in words.iter_mut().enumerate() {
+        *w = ram_alarm_cancel::word(mem, addr.checked_add(i as u32 * 4)?)?;
     }
-    Some(0)
+    Some(prologue::frame_size(words))
 }
 
 /// Begin-of-call copy of the DSP mailbox and the Hollywood IPC registers
@@ -3368,13 +3372,16 @@ impl System {
         let gprs = self.cpu.gpr;
         let fprs = self.cpu.fpr;
         let lr = self.cpu.lr;
+        let entry_regs = self.cpu.hook_entry_regs();
         let saved_frame = self.native_frame;
         self.native_frame = (pc, gprs[1], 0);
         let nested = core::mem::replace(&mut self.in_native, true);
         self.direct.thread = thread;
+        let outer_entry = set_hook_entry(entry_regs);
         let panicked = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| unsafe {
             run_native(pc, body, self, &gprs, &fprs, lr)
         }));
+        set_hook_entry(outer_entry);
         self.in_native = nested;
         self.native_frame = saved_frame;
         let ret = match panicked {

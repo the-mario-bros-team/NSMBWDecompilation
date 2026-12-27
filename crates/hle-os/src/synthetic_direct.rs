@@ -432,3 +432,41 @@ fn fp_off_interrupt_restore_polls_at_the_same_branch_as_guest() {
         assert!(same_cpu_state(&mut guest.cpu, &mut native.cpu));
     }
 }
+
+/// A live body sees the special registers the CPU had at entry, and they
+/// are cleared again once it returns.
+#[test]
+fn live_body_reads_hook_entry_special_registers() {
+    unsafe fn body(_rt: &mut (dyn GuestRuntime + 'static), g: &[u32; 32], _f: &[[f64; 2]; 32]) -> u32 {
+        let r = hook_entry();
+        assert_eq!(r.lr, PARK);
+        assert_eq!((r.cr, r.ctr, r.xer, r.fpscr), (0x2800_0042, 0x8010_0000, 0x2000_0004, 0x4000));
+        assert_eq!((r.dar, r.dsisr), (0xCC00_8000, 0x0800_0000));
+        assert_ne!(r.msr & guest_cpu::MSR_FP, 0);
+        assert_eq!(hook_entry_lr(), r.lr);
+        g[3] + 1
+    }
+    let fixture = DiscFixture::new();
+    let mut system = direct(&fixture, "direct-hook-entry", body);
+    system.cpu.cr = 0x2800_0042;
+    system.cpu.ctr = 0x8010_0000;
+    system.cpu.xer = 0x2000_0004;
+    system.cpu.fpscr = 0x4000;
+    system.cpu.spr[guest_cpu::SPR_DAR] = 0xCC00_8000;
+    system.cpu.spr[guest_cpu::SPR_DSISR] = 0x0800_0000;
+    enter(&mut system, 41);
+    assert_eq!(system.cpu.gpr[3], 42);
+    assert_eq!(system.native_direct_report(), Some(([1, 0, 0, 0], Vec::new())));
+    assert_eq!(hook_entry(), guest_cpu::HookEntryRegs::default());
+}
+
+#[test]
+fn original_frame_reads_aligned_stwux_prologues() {
+    let fixture = DiscFixture::new();
+    let mut system = fixture.boot("frame-stwux");
+    // mr r12,r1 ; li r11,0 ; subfic r11,r11,-16352 ; stwux r1,r1,r11
+    for (i, w) in [0x7c2c_0b78, 0x3960_0000, 0x216b_c020, 0x7c21_596e].into_iter().enumerate() {
+        system.mem.write_u32(BODY + 4 * i as u32, w).unwrap();
+    }
+    assert_eq!(original_frame(&system.mem, BODY), Some(0x3fe0));
+}

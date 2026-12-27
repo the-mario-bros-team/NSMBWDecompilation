@@ -83,6 +83,8 @@ pub trait GuestRuntime {
 }
 
 pub const SPR_XER: usize = 1;
+pub const SPR_DSISR: usize = 18;
+pub const SPR_DAR: usize = 19;
 pub const SPR_LR: usize = 8;
 pub const SPR_CTR: usize = 9;
 pub const SPR_DEC: usize = 22;
@@ -158,6 +160,20 @@ impl Stop {
     }
 }
 
+/// The special registers live at hook entry, copied out of the [`Cpu`] so a
+/// native body can read them without holding the CPU. Plain `Copy` data.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub struct HookEntryRegs {
+    pub lr: u32,
+    pub cr: u32,
+    pub msr: u32,
+    pub fpscr: u32,
+    pub ctr: u32,
+    pub xer: u32,
+    pub dar: u32,
+    pub dsisr: u32,
+}
+
 #[derive(Clone)]
 pub struct Cpu {
     pub pc: u32,
@@ -228,6 +244,30 @@ impl Cpu {
             reservation: None,
             exceptions: 0,
             tb_reads: 0,
+        }
+    }
+
+    /// Data address register (SPR 19).
+    pub fn dar(&self) -> u32 {
+        self.spr[SPR_DAR]
+    }
+
+    /// Data storage interrupt status register (SPR 18).
+    pub fn dsisr(&self) -> u32 {
+        self.spr[SPR_DSISR]
+    }
+
+    /// The special registers a hook sees on entry.
+    pub fn hook_entry_regs(&self) -> HookEntryRegs {
+        HookEntryRegs {
+            lr: self.lr,
+            cr: self.cr,
+            msr: self.msr,
+            fpscr: self.fpscr,
+            ctr: self.ctr,
+            xer: self.xer,
+            dar: self.dar(),
+            dsisr: self.dsisr(),
         }
     }
 
