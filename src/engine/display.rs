@@ -22358,7 +22358,7 @@ pub unsafe fn ds_chr_lib_set_node_visible_800dff30(owner: u32, id: u32, visible:
     let mut interface = read_word(owner as usize, 0x04) as usize;
     let mut valid = false;
     if interface != 0 {
-        let mut tag = crate::platform::GuestLocal::new( W93_TAG_802F8FF0 as u32);
+        let mut tag = crate::platform::GuestLocal::at_frame(8, W93_TAG_802F8FF0 as u32);
         if vcall1(interface, 0x08, ((tag.as_mut_ptr() as *mut u32)) as u32) != 0 {
             valid = true;
         }
@@ -22368,16 +22368,16 @@ pub unsafe fn ds_chr_lib_set_node_visible_800dff30(owner: u32, id: u32, visible:
     }
 
     if mode == 0 {
-        save_banner_set_slot_visible(owner as usize, id as i32, visible);
+        platform::call3(0x800E_0070, owner, id, visible);
     } else if mode == 1 {
-        let mut container = crate::platform::GuestLocal::new( read_word(interface, 0xE8));
-        let mut handle = crate::platform::GuestLocal::new( [0u32; 8]);
+        let mut container = crate::platform::GuestLocal::at_frame(0xC, read_word(interface, 0xE8));
+        let mut handle = crate::platform::GuestLocal::at_frame_unwritten(0x10, [0u32; 1]);
         handle[0] = platform::call2(
             FN_8023B2A0,
             ((container.as_mut_ptr() as *mut u32)) as u32,
             id,
         );
-        let count = ds_chr_lib_count_child_num(handle.as_mut_ptr() as usize);
+        let count = platform::call1(0x800D_FD20, handle.as_mut_ptr() as u32) as i32;
         let mut index = 0i32;
         while index < count {
             let node = platform::call2(
@@ -22390,7 +22390,7 @@ pub unsafe fn ds_chr_lib_set_node_visible_800dff30(owner: u32, id: u32, visible:
             } else {
                 read_word(node as usize, 0x0C)
             };
-            save_banner_set_slot_visible(owner as usize, child as i32, visible);
+            platform::call3(0x800E_0070, owner, child, visible);
             index += 1;
         }
         let last = if handle[0] == 0 {
@@ -22398,7 +22398,7 @@ pub unsafe fn ds_chr_lib_set_node_visible_800dff30(owner: u32, id: u32, visible:
         } else {
             read_word(handle[0] as usize, 0x0C)
         };
-        save_banner_set_slot_visible(owner as usize, last as i32, visible);
+        platform::call3(0x800E_0070, owner, last, visible);
     }
 }
 
@@ -23170,14 +23170,14 @@ pub unsafe fn d_pole_rope_calc(context: usize) {
         write_float(
             position_base,
             offset + 8,
-            x + crate::platform::fmuls(radius as f64, sine),
+            platform::fadds(x as f64, platform::fmuls(radius as f64, sine) as f64),
         );
         let position_base = read_word(context, 0x28) as usize;
         let y = read_float(position_base, offset + 4);
         write_float(
             position_base,
             offset + 0x0C,
-            y - crate::platform::fmuls(radius as f64, cosine),
+            platform::fsubs(y as f64, platform::fmuls(radius as f64, cosine) as f64),
         );
         index += 1;
     }
@@ -23235,7 +23235,6 @@ pub unsafe fn d_pole_rope_revise_pos(context: usize) {
     let horizontal_high = read_const_f32(F32_R2_668C);
     let vertical_high = read_const_f32(F32_R2_6688);
     while node != 0 {
-        let position_base = read_word(context, 0x28) as usize;
         let width_base = read_word(context, 0x2C) as usize;
         let angle_base = read_word(context, 0x30) as usize;
         let mut column = read_byte(node, 0x2E) as usize;
@@ -23248,15 +23247,16 @@ pub unsafe fn d_pole_rope_revise_pos(context: usize) {
         let owner = read_word(node, 0x04) as usize;
         // `sth` then `psq_l ..,1,3`: the halfword is widened unsigned.
         let angle = read_half(angle_base, column * 2) as f32 * angle_scale;
-        let sine = w108_call_f64(W108_FN_80237BD0, angle as f64) as f32;
-        let cosine = w108_call_f64(W108_FN_80237C40, angle as f64) as f32;
-
         let total = height + read_float(owner, 0xD4);
+        let sine = w108_call_f64(W108_FN_80237BD0, angle as f64);
+        let cosine = w108_call_f64(W108_FN_80237C40, angle as f64);
+
+        let position_base = read_word(context, 0x28) as usize;
         let saved = read_word(owner, 0xB4);
         let base_x = read_float(position_base, column * 8);
         let base_y = read_float(position_base, column * 8 + 4);
-        let y = -(total * cosine) + base_y;
-        let x = total * sine + base_x;
+        let y = -platform::fmuls(total as f64, cosine) + base_y;
+        let x = platform::fmuls(total as f64, sine) + base_x;
 
         let mut screen_x = x - read_float(owner, 0xB8);
         let mut screen_y = vertical_low + depth_scale * (y - read_float(owner, 0xBC));
@@ -23328,19 +23328,19 @@ pub unsafe fn d_pole_rope_revise_pos(context: usize) {
 /// names are not claimed. The paired-single blocks around the three float
 /// reads are GQR artifacts and are omitted.
 pub unsafe fn d_player_mdl_create_player_model(context: usize) {
-    let mut selector = crate::platform::GuestLocal::<u32>::new(unsafe { core::mem::zeroed() });
-    let table = read_word(context, 0x778) as usize;
+    let mut selector = crate::platform::GuestLocal::at_frame(0x34, 0u32);
+    let table = || read_word(context, 0x778) as usize;
     let mut left = context + 0x4A8;
     let mut right = context + 0x468;
     let mut row = 0usize;
     let mut dst = context;
 
     loop {
-        let mut node = crate::platform::GuestLocal::new( [0u32; 1]);
+        let mut node = crate::platform::GuestLocal::at_frame_unwritten(0x30, [0u32; 1]);
         node[0] = platform::call2(
             W108_FN_80239E30,
             (context + 0x20C) as u32,
-            read_word(table, row * 4 + 0x18),
+            read_word(table(), row * 4 + 0x18),
         );
         let _ = platform::call6(
             W108_FN_80169D90,
@@ -23351,12 +23351,14 @@ pub unsafe fn d_player_mdl_create_player_model(context: usize) {
             1,
             0,
         );
-        d_py_mdl_base_set_soft_light(context, left as u32);
+        platform::call2(W89_FN_800D5B90, context as u32, left as u32);
+
+        let mut node = crate::platform::GuestLocal::at_frame_unwritten(0x2C, [0u32; 1]);
 
         node[0] = platform::call2(
             W108_FN_80239E30,
             (context + 0x20C) as u32,
-            read_word(table, row * 4 + 0x08),
+            read_word(table(), row * 4 + 0x08),
         );
         *selector = node[0];
         let _ = platform::call6(
@@ -23368,7 +23370,7 @@ pub unsafe fn d_player_mdl_create_player_model(context: usize) {
             1,
             0,
         );
-        d_py_mdl_base_set_soft_light(context, right as u32);
+        platform::call2(W89_FN_800D5B90, context as u32, right as u32);
 
         let mut record = w108_record_angles(platform::call2(
             FN_8023B2A0,
@@ -23414,25 +23416,25 @@ pub unsafe fn d_player_mdl_create_player_model(context: usize) {
         W108_G_79F8 as u32,
     );
 
-    let mut pair_a = crate::platform::GuestLocal::new( [*selector, handle]);
+    let pair_a = crate::platform::GuestLocal::at_frame(0x24, [handle, *selector]);
     let _ = platform::call5(
         W108_FN_801650D0,
         (context + 0x28) as u32,
-        pair_a.as_mut_ptr() as u32,
-        (pair_a.as_mut_ptr() as u32).wrapping_add(4),
+        (pair_a.as_ptr() as u32).wrapping_add(4),
+        pair_a.as_ptr() as u32,
         (context + 4) as u32,
         0,
     );
-    let mut pair_b = crate::platform::GuestLocal::new( [*selector, handle]);
+    let pair_b = crate::platform::GuestLocal::at_frame(0x1C, [handle, *selector]);
     let _ = platform::call5(
         W108_FN_801650D0,
         (context + 0x60) as u32,
-        pair_b.as_mut_ptr() as u32,
-        (pair_b.as_mut_ptr() as u32).wrapping_add(4),
+        (pair_b.as_ptr() as u32).wrapping_add(4),
+        pair_b.as_ptr() as u32,
         (context + 4) as u32,
         0,
     );
-    let mut single = crate::platform::GuestLocal::new( [*selector]);
+    let single = crate::platform::GuestLocal::at_frame(0x18, [*selector]);
     let _ = platform::call5(
         W108_FN_80165520,
         (context + 0x98) as u32,
@@ -23460,17 +23462,17 @@ pub unsafe fn d_player_mdl_create_player_model(context: usize) {
     *selector = platform::call2(
         W108_FN_80239E30,
         (context + 0x20C) as u32,
-        read_word(table, 0x08),
+        read_word(table(), 0x08),
     );
     let star_index = read_word(context, 0x180) as usize;
-    let pb_name = read_global_word(W108_TABLE_PB_STAR_COLOR + star_index * 4);
+    let pb_name = read_global_word((W108_TABLE_PB_STAR_COLOR + star_index * 4) as u32 as usize);
     let pb_handle = platform::call2(W108_FN_8023A190, (context + 0x210) as u32, pb_name);
-    let mut pb_pair = crate::platform::GuestLocal::new( [*selector, pb_handle]);
+    let pb_pair = crate::platform::GuestLocal::at_frame(0x10, [pb_handle, *selector]);
     let _ = platform::call6(
         W108_FN_80165C30,
         (context + 0x694) as u32,
-        pb_pair.as_mut_ptr() as u32,
-        (pb_pair.as_mut_ptr() as u32).wrapping_add(4),
+        (pb_pair.as_ptr() as u32).wrapping_add(4),
+        pb_pair.as_ptr() as u32,
         (context + 4) as u32,
         0,
         1,
@@ -23479,16 +23481,17 @@ pub unsafe fn d_player_mdl_create_player_model(context: usize) {
     *selector = platform::call2(
         W108_FN_80239E30,
         (context + 0x20C) as u32,
-        read_word(table, 0x18),
+        read_word(table(), 0x18),
     );
-    let ph_name = read_global_word(W108_TABLE_PH_STAR_COLOR + star_index * 4);
+    let star_index = read_word(context, 0x180) as usize;
+    let ph_name = read_global_word((W108_TABLE_PH_STAR_COLOR + star_index * 4) as u32 as usize);
     let ph_handle = platform::call2(W108_FN_8023A190, (context + 0x210) as u32, ph_name);
-    let mut ph_pair = crate::platform::GuestLocal::new( [*selector, ph_handle]);
+    let ph_pair = crate::platform::GuestLocal::at_frame(8, [ph_handle, *selector]);
     let _ = platform::call6(
         W108_FN_80165C30,
         (context + 0x744) as u32,
-        ph_pair.as_mut_ptr() as u32,
-        (ph_pair.as_mut_ptr() as u32).wrapping_add(4),
+        (ph_pair.as_ptr() as u32).wrapping_add(4),
+        ph_pair.as_ptr() as u32,
         (context + 4) as u32,
         0,
         1,
@@ -24294,9 +24297,9 @@ pub unsafe fn d_bg_gm_initial_scroll_type_set(this: usize) {
     let scale_x = read_const_f32(W109_F32_5594) as f64;
     let scale_y = read_const_f32(W109_F32_5590) as f64;
 
-    write_byte(this, 0x900FE, crate::game::stage::section4b_byte_e(stage, id));
-    write_byte(this, 0x900FF, crate::game::stage::section4b_byte_f(stage, id));
-    write_byte(this, 0x90100, crate::game::stage::section4b_byte_10(stage, id));
+    write_byte(this, 0x900FE, platform::call2(0x8008_E530, stage as u32, id) as u8);
+    write_byte(this, 0x900FF, platform::call2(0x8008_E560, stage as u32, id) as u8);
+    write_byte(this, 0x90100, platform::call2(0x8008_E590, stage as u32, id) as u8);
 
     let zoom = w99_call1_f32_u32(W109_FN_80078EB0, this as u32) as f64;
     write_float(this, 0x90098, zoom as f32);
@@ -24316,20 +24319,20 @@ pub unsafe fn d_bg_gm_initial_scroll_type_set(this: usize) {
     write_float(screen, 0x48, read_float(screen, 0x38) + offset * scale_x);
     write_float(screen, 0x4C, read_float(screen, 0x3C) - offset * scale_y);
 
-    let next = crate::resource::course::section4b_byte_c(stage, id);
-    write_byte(this, 0x90101, crate::resource::course::section4b_byte_d(stage, next as u32));
-    let next = crate::resource::course::section4b_byte_c(stage, id);
-    write_byte(this, 0x90102, crate::game::stage::section4b_byte_14(stage, next as u32));
-    let next = crate::resource::course::section4b_byte_c(stage, id);
-    write_byte(this, 0x90103, crate::game::stage::section4b_byte_14(stage, next as u32));
+    let next = platform::call2(0x8008_E4D0, stage as u32, id) & 0xFF;
+    write_byte(this, 0x90101, platform::call2(0x8008_E500, stage as u32, next) as u8);
+    let next = platform::call2(0x8008_E4D0, stage as u32, id) & 0xFF;
+    write_byte(this, 0x90102, platform::call2(0x8008_E710, stage as u32, next) as u8);
+    let next = platform::call2(0x8008_E4D0, stage as u32, id) & 0xFF;
+    write_byte(this, 0x90103, platform::call2(0x8008_E710, stage as u32, next) as u8);
 
     let colour = read_global_word(W109_W_557C);
     // `lfs f0,-0x5590(r2)` at `0x80154A1C`: r2, not the r13 scale above.
     let fade = read_global_word(SDA2_BASE - 0x5590);
-    write_word(screen, 0x58, colour);
-    write_word(screen, 0x5C, colour);
-    write_word(screen, 0x78, fade);
-    write_word(screen, 0x7C, fade);
+    write_word(read_global_word(W63_G_SPINJUMP) as usize, 0x58, colour);
+    write_word(read_global_word(W63_G_SPINJUMP) as usize, 0x5C, colour);
+    write_word(read_global_word(W63_G_SPINJUMP) as usize, 0x78, fade);
+    write_word(read_global_word(W63_G_SPINJUMP) as usize, 0x7C, fade);
 }
 
 /// Rebuilds the route HUD's per-slot view rectangle and scale.
@@ -24392,8 +24395,8 @@ pub unsafe fn d_bg_gm_initial_scroll_set(this: usize, _slot: u32, _flag: u32) {
         write_float(this, 0x8FE70, bounds[1] - bounds[3]);
     }
 
-    let first = crate::platform::guest_fn!(0x8007_89A0usize, fn(usize) -> f32)(this) as f64;
-    let second = crate::platform::guest_fn!(0x8007_8B40usize, fn(usize) -> f32)(this) as f64;
+    let first = crate::platform::guest_fn!(0x8007_89A0usize, fn(usize) -> f64)(this);
+    let second = crate::platform::guest_fn!(0x8007_8B40usize, fn(usize) -> f64)(this);
     let low = read_float(this, 0x8FE70);
     let high = read_float(this, 0x8FE6C);
     let low_bits = read_word(this, 0x8FE64);
@@ -24410,14 +24413,14 @@ pub unsafe fn d_bg_gm_initial_scroll_set(this: usize, _slot: u32, _flag: u32) {
 
     let scale_x = read_const_f32(W109_F32_5594) as f64;
     // The scale calculation calls both accessors again after storing the bounds.
-    let first = crate::platform::guest_fn!(0x8007_89A0usize, fn(usize) -> f32)(this) as f64;
-    let second = crate::platform::guest_fn!(0x8007_8B40usize, fn(usize) -> f32)(this) as f64;
+    let first = crate::platform::guest_fn!(0x8007_89A0usize, fn(usize) -> f64)(this);
+    let second = crate::platform::guest_fn!(0x8007_8B40usize, fn(usize) -> f64)(this);
     let low = read_float(this, 0x8FE70);
     let high = read_float(this, 0x8FE6C);
     let scale_y = read_const_f32(W109_F32_5590);
     let ratio_a = (((second - first) as f32) as f64 / scale_x) as f32;
     let mut ratio = ((high - low) / scale_y) as f64;
-    if !((ratio_a as f64) >= ratio) {
+    if (ratio_a as f64) < ratio {
         ratio = ratio_a as f64;
     }
     let limit = read_const_f32(W109_F32_5578) as f64;
@@ -24958,12 +24961,12 @@ pub unsafe fn d_player_mdl_set_body_anm(
     // i.e. two words past the start of the current view entry.
     let view = read_word(object, 0x770) as usize;
     let name_table = read_word(object, 0x778) as usize;
-    let model_name = read_global_word(name_table + view * 4 + 0x08);
+    let model_name = read_global_word((name_table + view * 4 + 8) as u32 as usize);
     // observed: the lookup result is never stored by the export.
-    let _ = platform::in_frame(0x8023_9E30, || crate::resource::bres::nw4r_g3d_res_file_get_res_mdl(object + 0x20C, model_name));
+    platform::call2(W108_FN_80239E30, (object + 0x20C) as u32, model_name);
 
     // observed: `local_58[0] = *param_5`; the word is passed by address.
-    let record_word = crate::platform::GuestLocal::new( read_word(source, 0));
+    let record_word = crate::platform::GuestLocal::at_frame(8, read_word(source, 0));
     let element = object + 0x60;
 
     // observed: `piVar3 = param_4 + 0x18` (4-byte stride -> +0x60).
