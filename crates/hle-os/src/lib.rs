@@ -841,22 +841,24 @@ enum Why {
     SliceMmioBody,
     ExtendIos,
     ReplayMmioFifo,
+    ExtendIrq,
 }
 
-const WHY_NAMES: [&str; 30] = [
+const WHY_NAMES: [&str; 31] = [
     "ram_body_poll", "dsp_mailbox", "shadow_load", "exception_or_irq", "ios_reply", "thread_switch",
     "mftb_unreplayed", "mftb_inexact", "body_none", "replay_slices_cap", "replay_pages_cap",
     "extra_dirty_pages", "replay_mmio", "replay_cpu_diff", "cross_slice_mmio", "nested_depth_cap",
     "nested_other", "parent_resume", "slice_end_drop", "extend_drop",
     "hle_replace", "slice_no_replay", "slice_cycles", "slice_exceptions", "slice_timebase", "slice_thread",
     "slice_body_kind", "slice_mmio_body", "extend_ios", "replay_mmio_fifo",
+    "extend_irq",
 ];
 
 /// Parents a nested check may keep suspended at once.
 const MAX_SUSPENDED: usize = 8;
 
-const REPLAY_CYCLES: u64 = 32 * SLICE;
-const REPLAY_PAGES: usize = 64;
+const REPLAY_CYCLES: u64 = 256 * SLICE;
+const REPLAY_PAGES: usize = 256;
 
 /// After a nested check, restored entry pages are dirty on the shadow.
 /// Live dirty bits cover only writes since the last shadow load.
@@ -1939,7 +1941,7 @@ pub struct System {
     /// up as differences that aren't the body's.
     native_inconclusive: u64,
     /// Inconclusive reasons, kept only when `NSMBW_RUST_LOCKSTEP_STATS` is set.
-    lockstep_why: Option<Box<[u64; 30]>>,
+    lockstep_why: Option<Box<[u64; 31]>>,
     pub cpu: Cpu,
     pub mem: Mem,
     pub hw: Rc<RefCell<Hw>>,
@@ -2206,7 +2208,7 @@ impl System {
         }
         let native_memcpy = (addrs.memcpy != 0)
             .then(|| native_memcpy::NativeCopy::new(addrs.memcpy..MEMCPY_END));
-        Ok(Self { memcpy_validator, native_memcpy, live_fifo, live_fifo_on, e1_ring_copy: None, native_bodies: Vec::new(), native_filter: BodyFilter::default(), native_rel_pending: Vec::new(), native_rel_skip: Default::default(), native_void: Default::default(), native_float: Vec::new(), native_pair: Vec::new(), native_lockstep: false, native_accounted: false, direct: Direct::default(), in_native: false, native_budget: 0, accounted_entry_budgets: Vec::new(), native_per_body: Vec::new(), native_pending: None, native_frame: (0, 0, 0), native_shadow: None, native_validated: 0, native_failed: 0, native_game_report: (0, 0), native_inconclusive: 0, lockstep_why: std::env::var_os("NSMBW_RUST_LOCKSTEP_STATS").filter(|v| v != "0").map(|_| Box::new([0; 30])), cpu, mem, hw, gx_trace_sites: Vec::new(), ios_version, linked: Vec::new(), link_calls: Vec::new(), steps: 0, slices, idle_cycles: 0, blocks: Blocks::new(&addrs.special), light_textures: Default::default(), aux_effects: true, recomp: None, recomp_steps: 0, recomp_entries: 0, menu, p1: Default::default(), display: Default::default(), camera: Default::default(), joins: Default::default(), version, addrs })
+        Ok(Self { memcpy_validator, native_memcpy, live_fifo, live_fifo_on, e1_ring_copy: None, native_bodies: Vec::new(), native_filter: BodyFilter::default(), native_rel_pending: Vec::new(), native_rel_skip: Default::default(), native_void: Default::default(), native_float: Vec::new(), native_pair: Vec::new(), native_lockstep: false, native_accounted: false, direct: Direct::default(), in_native: false, native_budget: 0, accounted_entry_budgets: Vec::new(), native_per_body: Vec::new(), native_pending: None, native_frame: (0, 0, 0), native_shadow: None, native_validated: 0, native_failed: 0, native_game_report: (0, 0), native_inconclusive: 0, lockstep_why: std::env::var_os("NSMBW_RUST_LOCKSTEP_STATS").filter(|v| v != "0").map(|_| Box::new([0; 31])), cpu, mem, hw, gx_trace_sites: Vec::new(), ios_version, linked: Vec::new(), link_calls: Vec::new(), steps: 0, slices, idle_cycles: 0, blocks: Blocks::new(&addrs.special), light_textures: Default::default(), aux_effects: true, recomp: None, recomp_steps: 0, recomp_entries: 0, menu, p1: Default::default(), display: Default::default(), camera: Default::default(), joins: Default::default(), version, addrs })
     }
 
     /// Registers a Rust body that replaces the guest function at `addr`.
@@ -4026,8 +4028,12 @@ impl System {
         }
         // The body's guest calls run where the original's callees did: below
         // its frame on the same (copied) stack.
-        shadow.stack_top = original_frame(&shadow.mem, pending.addr, pending.sp)
-            .map_or(SHADOW_STACK_TOP, |size| pending.sp.wrapping_sub(size));
+        let frame = original_frame(&shadow.mem, pending.addr, pending.sp);
+        shadow.stack_top = frame.map_or(SHADOW_STACK_TOP, |size| pending.sp.wrapping_sub(size));
+        // Dead stack below the original's frame: its callees' frames lie
+        // below `sp - frame`, so the window reaches that far (a 16 KiB
+        // aligned frame such as 0x800CEC10's otherwise hides them).
+        let below = 0x4000 + frame.unwrap_or(0);
         if MMIO_READ_DELEGATE.contains(&pending.addr) {
             *shadow.mmio_hw.borrow_mut() = Some(self.hw.clone());
         }
@@ -4067,8 +4073,8 @@ impl System {
         shadow.mmio_hw.borrow_mut().take();
         shadow.mmio_snapshot.borrow_mut().take();
         let ignore = [
-            (pending.sp.saturating_sub(0x4000), pending.sp.saturating_add(0x1000)),
-            (self.cpu.gpr[1].saturating_sub(0x4000), self.cpu.gpr[1].saturating_add(0x1000)),
+            (pending.sp.saturating_sub(below), pending.sp.saturating_add(0x1000)),
+            (self.cpu.gpr[1].saturating_sub(below), self.cpu.gpr[1].saturating_add(0x1000)),
             (CALL_STACK_TOP.saturating_sub(0x8000), CALL_STACK_TOP.saturating_add(0x1000)),
             (CALL_SCRATCH.saturating_sub(0x1000), CALL_SCRATCH.saturating_add(0x1000)),
             (CURRENT_THREAD, CURRENT_THREAD.saturating_add(0x10)),
@@ -5755,7 +5761,16 @@ impl System {
             if running && self.hw.borrow().ios_writes == pending.ios_writes {
                 pending.crossed_slice = true;
             } else {
-                self.discard_lockstep(if running { Why::ExtendIos } else { Why::ExtendDrop });
+                // Not running: the field ended (the host works between fields) or an
+                // interrupt was taken inside the call (the replay would not take it).
+                let why = if running {
+                    Why::ExtendIos
+                } else if self.slices.borrow().stop {
+                    Why::ExtendDrop
+                } else {
+                    Why::ExtendIrq
+                };
+                self.discard_lockstep(why);
             }
         } else {
             // Say which clause of `extend` refused, so the statistics split
