@@ -11566,25 +11566,28 @@ pub unsafe fn check_surrounding_line_units_800c3170(this: u32) {
     let v120 = platform::GuestLocal::at_frame_unwritten(0x120, [0.0f32; 2]);
     let v120_at = v120.as_mut_ptr() as u32;
     let v120_at_view = Obj800c3170V120At::at(v120_at as usize);
-    let tmp5 = platform::GuestLocal::at_frame_unwritten(0x10, [0.0f32; 2]);
-    let tmp5_at = tmp5.as_mut_ptr() as u32;
-    let tmp6 = platform::GuestLocal::at_frame_unwritten(0x08, [0.0f32; 2]);
-    let tmp6_at = tmp6.as_mut_ptr() as u32;
-
-    let x48 = (base_view.unk_48() as i32) as f32;
-    let x4c = (base_view.unk_4c() as i32) as f32;
+    // fctiwz returns the integer-indefinite value on NaN.
+    let truncate = |value: f32| {
+        if value.is_nan() {
+            i32::MIN as f32
+        } else {
+            value as i32 as f32
+        }
+    };
+    let x48 = truncate(base_view.unk_48());
+    let x4c = truncate(base_view.unk_4c());
     v138_at_view.set_unk_0(x48);
     v138_at_view.set_unk_4(x4c);
 
-    let x40 = (base_view.unk_40() as i32) as f32;
-    let x44 = (base_view.unk_44() as i32) as f32;
+    let x40 = truncate(base_view.unk_40());
+    let x44 = truncate(base_view.unk_44());
     v130_at_view.set_unk_0(x40);
     v130_at_view.set_unk_4(x44);
 
     let fx = base_view.unk_40();
     let fy = base_view.unk_44();
-    let ix = ((fx / 16.0_f32) as i32) as f32;
-    let iy = ((fy / 16.0_f32) as i32) as f32;
+    let ix = truncate(fx / 16.0);
+    let iy = truncate(fy / 16.0);
     let base_x = platform::fsubs(platform::fmuls(16.0, ix as f64) as f64, 16.0);
     let base_y = platform::fsubs(platform::fmuls(16.0, iy as f64) as f64, 16.0);
 
@@ -11620,24 +11623,24 @@ pub unsafe fn check_surrounding_line_units_800c3170(this: u32) {
                 14 => platform::call4(0x800C_2610, this, v118_at, v138_at, v130_at) != 0,
                 15 => platform::call4(0x800C_2690, this, v118_at, v138_at, v130_at) != 0,
                 16..=32 => {
-                    let (target, shift_x, shift_y): (usize, f32, f32) = match tile_type {
-                        16 => (0x800C_2700, 0.0, 0.0),
-                        17 => (0x800C_2930, 0.0, 0.0),
-                        18 => (0x800C_27F0, 0.0, 0.0),
-                        19 => (0x800C_2B90, 0.0, 0.0),
-                        20 => (0x800C_2A60, 0.0, 0.0),
-                        21 => (0x800C_2DE0, 0.0, 0.0),
-                        22 => (0x800C_2DE0, -16.0, 0.0),
-                        23 => (0x800C_2CB0, 0.0, 0.0),
-                        24 => (0x800C_2CB0, -16.0, 0.0),
-                        25 => (0x800C_2DE0, 0.0, 16.0),
-                        26 => (0x800C_2CB0, -16.0, 16.0),
-                        27 => (0x800C_2F20, 0.0, 0.0),
-                        28 => (0x800C_3050, -16.0, 0.0),
-                        29 => (0x800C_2F20, 0.0, 16.0),
-                        30 => (0x800C_2F20, -16.0, 16.0),
-                        31 => (0x800C_3050, 0.0, 16.0),
-                        32 => (0x800C_3050, -16.0, 16.0),
+                    let (target, shift_x, shift_y, slot): (usize, f32, f32, u32) = match tile_type {
+                        16 => (0x800C_2700, 0.0, 0.0, 0x110),
+                        17 => (0x800C_2930, 0.0, 0.0, 0xF0),
+                        18 => (0x800C_27F0, 0.0, 0.0, 0x100),
+                        19 => (0x800C_2B90, 0.0, 0.0, 0xD0),
+                        20 => (0x800C_2A60, 0.0, 0.0, 0xE0),
+                        21 => (0x800C_2DE0, 0.0, 0.0, 0x80),
+                        22 => (0x800C_2DE0, -16.0, 0.0, 0x90),
+                        23 => (0x800C_2CB0, 0.0, 0.0, 0xA0),
+                        24 => (0x800C_2CB0, -16.0, 0.0, 0xB0),
+                        25 => (0x800C_2DE0, 0.0, 16.0, 0x70),
+                        26 => (0x800C_2CB0, -16.0, 16.0, 0xC0),
+                        27 => (0x800C_2F20, 0.0, 0.0, 0x60),
+                        28 => (0x800C_3050, -16.0, 0.0, 0x10),
+                        29 => (0x800C_2F20, 0.0, 16.0, 0x50),
+                        30 => (0x800C_2F20, -16.0, 16.0, 0x40),
+                        31 => (0x800C_3050, 0.0, 16.0, 0x30),
+                        32 => (0x800C_3050, -16.0, 16.0, 0x20),
                         _ => unreachable!(),
                     };
                     let pos_arg = if shift_x != 0.0 || shift_y != 0.0 {
@@ -11659,16 +11662,15 @@ pub unsafe fn check_surrounding_line_units_800c3170(this: u32) {
                     } else {
                         v118_at
                     };
+                    // Each case has its own pair of writable line endpoints.
+                    let tmp5 = platform::GuestLocal::at_frame_unwritten(slot, [0.0f32; 2]);
+                    let tmp6 = platform::GuestLocal::at_frame_unwritten(slot - 8, [0.0f32; 2]);
+                    let tmp5_at = tmp5.as_mut_ptr() as u32;
+                    let tmp6_at = tmp6.as_mut_ptr() as u32;
                     write_f32(tmp5_at as usize, v138_at_view.unk_0());
-                    write_f32(
-                        (tmp5_at + 4) as usize,
-                        v138_at_view.unk_4(),
-                    );
+                    write_f32((tmp5_at + 4) as usize, v138_at_view.unk_4());
                     write_f32(tmp6_at as usize, v130_at_view.unk_0());
-                    write_f32(
-                        (tmp6_at + 4) as usize,
-                        v130_at_view.unk_4(),
-                    );
+                    write_f32((tmp6_at + 4) as usize, v130_at_view.unk_4());
                     platform::call4(target, this, pos_arg, tmp5_at, tmp6_at) != 0
                 }
                 _ => false,

@@ -3734,6 +3734,7 @@ pub unsafe fn run_due_alarm_801ab760(_exception: u32, context: u32) {
 /// load and `r13`-relative global is literal; `OSLoadContext` paths return
 /// because `0x801ACE30` never returns on hardware.
 pub unsafe fn dispatch_exception_801ad8a0(exception: u32, context: u32, dsisr: u32, dar: u32) {
+    let mut exception = exception;
     let context_view = OSContext::at(context as usize);
     let time = platform::guest_fn!(0x801B_5F80, fn() -> u64)();
     let time_hi = (time >> 32) as u32;
@@ -3744,6 +3745,7 @@ pub unsafe fn dispatch_exception_801ad8a0(exception: u32, context: u32, dsisr: u
         platform::call2(0x8015_F730, 0x8033_2C64, exception);
     } else {
         if exception == 6 && (srr1 & 0x0010_0000) != 0 && read_u32(0x8038_E5D0) != 0 {
+            exception = 16;
             let msr = platform::guest_fn!(0x801A_9B20, fn() -> u32)();
             platform::call1(0x801A_9B30, msr | 0x2000);
             let fp_ctx = read_u32(0x8000_00D8);
@@ -3771,9 +3773,10 @@ pub unsafe fn dispatch_exception_801ad8a0(exception: u32, context: u32, dsisr: u
                 write_u32(0x8000_00D8, 0);
             }
             platform::call1(0x801A_CE30, context);
-            return;
         }
 
+        // OSLoadContext normally transfers control. If the guest call returns,
+        // the next instruction resumes dispatch with the current exception.
         let handler_addr = 0x8038_E590usize + (((exception & 0xFF) << 2) as usize);
         if read_u32(handler_addr) != 0 {
             platform::call0(0x801B_4B70);
@@ -3782,12 +3785,10 @@ pub unsafe fn dispatch_exception_801ad8a0(exception: u32, context: u32, dsisr: u
             platform::call0(0x801B_4BB0);
             platform::call0(0x801B_50D0);
             platform::call1(0x801A_CE30, context);
-            return;
         }
 
         if exception == 8 {
             platform::call1(0x801A_CE30, context);
-            return;
         }
 
         platform::call2(0x8015_F730, 0x8033_2C84, exception);
@@ -3800,35 +3801,16 @@ pub unsafe fn dispatch_exception_801ad8a0(exception: u32, context: u32, dsisr: u
 
     match exception {
         2 => {
-            platform::call3(
-                0x8015_F730,
-                0x8033_2CE0,
-                context_view.unk_198(),
-                dar,
-            );
+            platform::call3(0x8015_F730, 0x8033_2CE0, context_view.unk_198(), dar);
         }
         3 => {
-            platform::call2(
-                0x8015_F730,
-                0x8033_2D40,
-                context_view.unk_198(),
-            );
+            platform::call2(0x8015_F730, 0x8033_2D40, context_view.unk_198());
         }
         5 => {
-            platform::call3(
-                0x8015_F730,
-                0x8033_2D8C,
-                context_view.unk_198(),
-                dar,
-            );
+            platform::call3(0x8015_F730, 0x8033_2D8C, context_view.unk_198(), dar);
         }
         6 => {
-            platform::call3(
-                0x8015_F730,
-                0x8033_2DF0,
-                context_view.unk_198(),
-                dar,
-            );
+            platform::call3(0x8015_F730, 0x8033_2DF0, context_view.unk_198(), dar);
         }
         15 => {
             platform::call1(0x8015_F730, 0x8042_950C);
