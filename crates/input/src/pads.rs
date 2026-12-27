@@ -320,6 +320,15 @@ mod tests {
             }),
             0
         );
+        inputs.set_pad_profiles(
+            crate::padmap::Padmap::default(),
+            [false, true, false, false],
+        );
+        let profiled = inputs.poll();
+        assert_eq!(profiled[0].buttons, button::TWO);
+        assert_eq!(profiled[1].buttons, button::ONE);
+        assert_eq!(profiled[2].buttons, 0);
+        assert_eq!(profiled[3].buttons, button::TWO);
         drop(virtual_pads[1].take());
         assert_eq!(inputs.poll()[1].buttons, 0);
         assert_eq!(pad_ids(&inputs)[1], None);

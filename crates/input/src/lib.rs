@@ -139,7 +139,7 @@ pub struct Inputs {
     /// while no menu has the mouse.
     mouse: u8,
     keymap: keymap::Keymap,
-    padmap: padmap::Padmap,
+    padmap: [padmap::Padmap; PLAYERS],
     /// The combinations' rules: the keyboard's, and each controller's.
     key_combos: combo::Engine<keymap::Key>,
     pad_combos: [combo::Engine<PadInput>; PLAYERS],
@@ -199,7 +199,7 @@ impl Inputs {
 
     /// The keyboard alone (no gamepad library).
     fn without_pads() -> Self {
-        Self { keys: HashSet::new(), key_held: Vec::with_capacity(5), pad_held: Vec::with_capacity(padmap::all().count()), mouse: 0, keymap: keymap::Keymap::default(), padmap: padmap::Padmap::default(), key_combos: combo::Engine::default(), pad_combos: Default::default(), pulses: Vec::new(), epoch: Instant::now(), smart_spin: true, space: smart_spin::SmartSpin::default(), player: None, shake_until: [Duration::ZERO; PLAYERS], mouse_gyro: false, gyro: gyro::Gyro::default(), pointer: None, ir_enabled: false, ir_pointers: [None; PLAYERS], mouse_aims: false, last_ir_poll: Duration::ZERO, reverse_tilt: false, pads: None, motion_sensors: true, pad_motion: Default::default(), on: [true, false, false, false], rumble_enabled: true, rumbling: [false; PLAYERS], pad_was: std::array::from_fn(|_| Vec::with_capacity(padmap::all().count())), pad_pressed: false, hot: 0 }
+        Self { keys: HashSet::new(), key_held: Vec::with_capacity(5), pad_held: Vec::with_capacity(padmap::all().count()), mouse: 0, keymap: keymap::Keymap::default(), padmap: Default::default(), key_combos: combo::Engine::default(), pad_combos: Default::default(), pulses: Vec::new(), epoch: Instant::now(), smart_spin: true, space: smart_spin::SmartSpin::default(), player: None, shake_until: [Duration::ZERO; PLAYERS], mouse_gyro: false, gyro: gyro::Gyro::default(), pointer: None, ir_enabled: false, ir_pointers: [None; PLAYERS], mouse_aims: false, last_ir_poll: Duration::ZERO, reverse_tilt: false, pads: None, motion_sensors: true, pad_motion: Default::default(), on: [true, false, false, false], rumble_enabled: true, rumbling: [false; PLAYERS], pad_was: std::array::from_fn(|_| Vec::with_capacity(padmap::all().count())), pad_pressed: false, hot: 0 }
     }
 
     /// The Rumble switch: off stops any rumble at once.
@@ -254,8 +254,21 @@ impl Inputs {
 
     /// The controllers' buttons from now on.
     pub fn set_padmap(&mut self, padmap: padmap::Padmap) {
-        self.pad_combos = std::array::from_fn(|_| combo::Engine::new(padmap.combo_setup()));
-        self.padmap = padmap;
+        self.set_pad_profiles(padmap, [false; PLAYERS]);
+    }
+
+    /// Use the configured gamepad map, optionally exchanging the two
+    /// action bindings (including their combos) on individual slots.
+    pub fn set_pad_profiles(&mut self, padmap: padmap::Padmap, swap_jump_run: [bool; PLAYERS]) {
+        self.padmap = swap_jump_run.map(|swap| {
+            let mut map = padmap.clone();
+            if swap {
+                map.buttons.swap(keymap::JUMP, keymap::RUN);
+                map.combos.swap(keymap::JUMP, keymap::RUN);
+            }
+            map
+        });
+        self.pad_combos = std::array::from_fn(|i| combo::Engine::new(self.padmap[i].combo_setup()));
     }
 
     /// Space Smart Spin on or off.
@@ -489,7 +502,7 @@ impl Inputs {
                 // Tilt follows how far its buttons are pushed; the rest are
                 // pressed or not (and not taken by a combination).
                 let mut tilt = [0.0f32; 2];
-                for (i, bound) in self.padmap.buttons.iter().enumerate() {
+                for (i, bound) in self.padmap[player].buttons.iter().enumerate() {
                     match i {
                         keymap::TILT_LEFT | keymap::TILT_RIGHT => {
                             tilt[usize::from(i == keymap::TILT_RIGHT)] = bound.iter().map(|&p| pad_value(p)).fold(0.0, f32::max);

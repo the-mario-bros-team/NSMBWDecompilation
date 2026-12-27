@@ -1,4 +1,4 @@
-//! Settings: the selected version's display settings (single keys of its
+//! Settings: the selected version's game settings (single keys of its
 //! `settings.toml`, the game's own file) and the launcher's own switches.
 //! Up and down choose a row; left and right (or confirm) change it.
 
@@ -73,7 +73,7 @@ pub fn draw(sh: &Shared, cx: &mut Cx, st: &mut State, t: f32) -> Vec<Action> {
     let heading = |y: f32, words: &str| {
         spaced(&rows, pos2(x, area.top() + y - scroll + HEADING - 14.0), Align2::LEFT_CENTER, words, 12.5, BOLD, white(0.5), 2.0);
     };
-    heading(0.0, "THE GAME'S DISPLAY");
+    heading(0.0, "THE GAME");
     heading(row_top(SKIP) - HEADING, "THE LAUNCHER");
 
     let checking = match &sh.update.status {

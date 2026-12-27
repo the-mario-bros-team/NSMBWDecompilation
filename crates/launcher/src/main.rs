@@ -47,6 +47,9 @@ const USAGE: &str = "usage: nsmbw-launcher [--launcher] [--root <folder>] [<game
                      options: --save-slot <1..3>, --multiplayer <1..4>, --verify-determinism, --summary-json <path>
   --root <folder>    where the launcher keeps everything and looks for nsmbw-port.exe
                      (default: the folder nsmbw-launcher.exe is in)
+  --ir-pointer       enable Wii Remote aiming for this launch
+  --controller-profile <player>:<configured|swap-jump-run>
+                     override a gamepad profile for player 1..4 (repeatable)
   <path>             a game folder or a disc image (ISO, WBFS, RVZ, WIA, ...) to use, as if dropped
                      on the window (Windows' Open with passes the file this way)
   for tests, as nsmbw-port's --press and --shot:
@@ -64,14 +67,41 @@ struct Args {
     frames: Option<u64>,
     size: [f32; 2],
     open: Option<PathBuf>,
+    input_args: Vec<String>,
 }
 
-fn parse_args() -> Result<Args, String> {
-    let mut args = Args { launcher: false, root: port_update::install_dir(), script: Vec::new(), shots: Vec::new(), frames: None, size: [1280.0, 720.0], open: None };
-    let mut it = std::env::args().skip(1);
+fn parse_args(mut it: impl Iterator<Item = String>) -> Result<Args, String> {
+    let mut args = Args {
+        launcher: false,
+        root: port_update::install_dir(),
+        script: Vec::new(),
+        shots: Vec::new(),
+        frames: None,
+        size: [1280.0, 720.0],
+        open: None,
+        input_args: Vec::new(),
+    };
     while let Some(a) = it.next() {
         match a.as_str() {
             "--launcher" => args.launcher = true,
+            "--ir-pointer" => args.input_args.push(a),
+            "--controller-profile" => {
+                let value = it
+                    .next()
+                    .ok_or("--controller-profile needs <player>:<profile>")?;
+                let (player, profile) = value
+                    .split_once(':')
+                    .ok_or("--controller-profile needs <player>:<profile>")?;
+                if !player.parse::<usize>().is_ok_and(|p| (1..=4).contains(&p))
+                    || !matches!(profile, "configured" | "swap-jump-run")
+                {
+                    return Err(
+                        "--controller-profile needs player 1..4 and configured or swap-jump-run"
+                            .into(),
+                    );
+                }
+                args.input_args.extend([a, value]);
+            }
             "--root" => args.root = it.next().ok_or("--root needs a folder")?.into(),
             "--script" => args.script.extend(nav::parse_script(&it.next().ok_or("--script needs moves")?)?),
             "--shot" => {
@@ -95,12 +125,12 @@ fn parse_args() -> Result<Args, String> {
 /// Skip Launcher: starts the selected version's game without showing the
 /// launcher. `Ok` when the game is running; `Err` says why the launcher has
 /// to show itself after all.
-fn skip_to_game(root: &std::path::Path) -> Result<(), (String, String)> {
+fn skip_to_game(root: &std::path::Path, input_args: &[String]) -> Result<(), (String, String)> {
     let mut store = store::Store::load(root.to_path_buf());
     let (versions, _) = versions::load(root);
     let version = versions.iter().find(|v| v.id == store.state.selected).unwrap_or(&versions[0]);
     let title = format!("{} could not start", version.title);
-    let mut child = launch::start(&store, version).map_err(|e| (title.clone(), e))?;
+    let mut child = launch::start(&store, version, input_args).map_err(|e| (title.clone(), e))?;
     let started = Instant::now();
 
     // The launcher's screen is not shown, so the update check is made here:
@@ -205,7 +235,7 @@ fn main() -> ExitCode {
         println!("{USAGE}");
         return ExitCode::SUCCESS;
     }
-    let args = match parse_args() {
+    let args = match parse_args(std::env::args().skip(1)) {
         Ok(a) => a,
         Err(e) => {
             eprintln!("{e}\n{USAGE}");
@@ -221,7 +251,7 @@ fn main() -> ExitCode {
     let state = store::Store::load(args.root.clone()).state;
     // A release found during the last skipped start is shown first.
     if state.skip_launcher && state.update_pending.is_empty() && !args.launcher && args.open.is_none() && !launch::shift_held() && !launch::pad_back_held() {
-        match skip_to_game(&args.root) {
+        match skip_to_game(&args.root, &args.input_args) {
             Ok(()) => return ExitCode::SUCCESS,
             Err(why) => notice = Some(why),
         }
@@ -235,7 +265,7 @@ fn main() -> ExitCode {
         .with_min_inner_size([960.0, 540.0])
         .with_icon(egui::IconData { rgba: icon.pixels.iter().flat_map(|c| c.to_array()).collect(), width: 64, height: 64 });
     let native = eframe::NativeOptions { viewport, centered: true, ..Default::default() };
-    let options = app::Options { root: args.root, script: args.script, shots: args.shots, frames: args.frames, notice, open: args.open };
+    let options = app::Options { root: args.root, script: args.script, shots: args.shots, frames: args.frames, notice, open: args.open, input_args: args.input_args };
     match eframe::run_native("nsmbw-launcher", native, Box::new(move |cc| Ok(Box::new(app::App::new(cc, options))))) {
         Ok(()) => ExitCode::SUCCESS,
         Err(e) => fail(&format!("The launcher's window could not be opened: {e}
@@ -247,6 +277,44 @@ The game can still be started without it: nsmbw-port.exe --game <your game folde
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn input_flags_reach_the_frontend_command() {
+        let args = parse_args(
+            ["--ir-pointer", "--controller-profile", "4:swap-jump-run"]
+                .into_iter()
+                .map(str::to_string),
+        )
+        .unwrap();
+        let options = ["--controller-profile".into(), "4:configured".into()];
+        let command = launch::frontend_command(
+            std::path::Path::new("nsmbw-port.exe"),
+            std::path::Path::new("game folder"),
+            std::path::Path::new("version"),
+            &options,
+            &args.input_args,
+        );
+        assert_eq!(
+            command.get_args().collect::<Vec<_>>(),
+            [
+                "--game",
+                "game folder",
+                "--controller-profile",
+                "4:configured",
+                "--ir-pointer",
+                "--controller-profile",
+                "4:swap-jump-run",
+            ]
+        );
+        for invalid in ["0:configured", "5:configured", "2:unknown", "2"] {
+            assert!(parse_args(
+                ["--controller-profile", invalid]
+                    .into_iter()
+                    .map(str::to_string)
+            )
+            .is_err());
+        }
+    }
 
     #[test]
     fn disc_health_cli_accepts_text_json_and_toml() {

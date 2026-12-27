@@ -57,12 +57,11 @@ fn game_paths(store: &Store, version: &Version) -> Result<(PathBuf, PathBuf), St
 /// Starts the game for `version`: `nsmbw-port --game <folder>` with the
 /// version's folder as its working folder, so its settings and saves are its
 /// own. The game's output goes to [`LOG`] there.
-pub fn start(store: &Store, version: &Version) -> Result<Child, String> {
+pub fn start(store: &Store, version: &Version, input_args: &[String]) -> Result<Child, String> {
     let (exe, game) = game_paths(store, version)?;
     let dir = store.version_dir(version);
     std::fs::create_dir_all(&dir).map_err(|e| format!("{}: {e}", dir.display()))?;
-    let mut command = Command::new(&exe);
-    command.arg("--game").arg(&game).args(store.options(version)).current_dir(&dir).stdin(Stdio::null());
+    let mut command = frontend_command(&exe, &game, &dir, store.options(version), input_args);
     match std::fs::File::create(dir.join(LOG)).and_then(|f| Ok((f.try_clone()?, f))) {
         Ok((out, err)) => {
             command.stdout(out).stderr(err);
@@ -73,6 +72,24 @@ pub fn start(store: &Store, version: &Version) -> Result<Child, String> {
     }
     no_console(&mut command);
     command.spawn().map_err(|e| format!("{} could not be started: {e}", exe.display()))
+}
+
+pub(crate) fn frontend_command(
+    exe: &Path,
+    game: &Path,
+    dir: &Path,
+    options: &[String],
+    input_args: &[String],
+) -> Command {
+    let mut command = Command::new(exe);
+    command
+        .arg("--game")
+        .arg(game)
+        .args(options)
+        .args(input_args)
+        .current_dir(dir)
+        .stdin(Stdio::null());
+    command
 }
 
 /// The last lines the game wrote before it stopped, for an error message.

@@ -1041,7 +1041,11 @@ fn run(
         if let Some(session) = &mut session {
             // Online, this machine's player 1 controls (and `p1` presses)
             // are its own remote; the others come from the network.
-            match session.inputs(&mut sys, index, inputs[0], &|| stop.load(Ordering::Relaxed)) {
+            let local = crate::net::RemoteInput {
+                controls: inputs[0],
+                ir_lights: ir[0].map(IrPointer::lights),
+            };
+            match session.inputs(&mut sys, index, local, &|| stop.load(Ordering::Relaxed)) {
                 Ok(i) => {
                     inputs = i;
                     for slot in session.joining_at(index) {
@@ -1074,8 +1078,9 @@ fn run(
                 // A real remote is on while Windows has it connected.
                 input.connected |= hw.ios.bt.has_real(i);
                 hw.ios.bt.set_input(i, input);
-                let lights = if session.is_none() { ir[i].map(IrPointer::lights) } else { None };
-                hw.ios.bt.set_ir_lights(i, lights);
+                if session.is_none() {
+                    hw.ios.bt.set_ir_lights(i, ir[i].map(IrPointer::lights));
+                }
             }
             // The world camera and the players' windows are set each time the
             // game's camera runs; outside a course (no camera for a few

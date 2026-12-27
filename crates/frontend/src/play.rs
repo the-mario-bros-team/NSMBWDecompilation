@@ -47,6 +47,7 @@ pub struct Options {
     pub unpaced: bool,
     pub gpu_vertex_pull: bool,
     pub ir_pointer: bool,
+    pub controller_profiles: [Option<bool>; input::PLAYERS],
     pub settings: Settings,
     /// Tracing, profiling and scripted input for the game thread.
     pub emu: EmuOptions,
@@ -1497,7 +1498,11 @@ impl App {
     /// The Keybinds tab's settings to the controls.
     fn apply_controls(&mut self) {
         self.inputs.set_keymap(self.settings.keymap.clone());
-        self.inputs.set_padmap(self.settings.padmap.clone());
+        let swap_jump_run = std::array::from_fn(|i| {
+            self.opts.controller_profiles[i].unwrap_or(self.settings.swap_jump_run[i])
+        });
+        self.inputs
+            .set_pad_profiles(self.settings.padmap.clone(), swap_jump_run);
         self.inputs.set_rumble_enabled(self.settings.rumble);
         self.inputs.set_smart_spin(self.settings.smart_spin);
         self.inputs.set_mouse_gyro(self.settings.mouse_gyro);
@@ -1792,11 +1797,15 @@ impl ApplicationHandler for App {
         if let (WindowEvent::CursorMoved { position, .. }, Some(window)) = (&event, &self.window) {
             if !self.menus.as_ref().is_some_and(ui::Menus::is_open) {
                 let size = window.inner_size();
-                let aspect = if self.settings.widescreen { 16.0 / 9.0 } else { 4.0 / 3.0 };
+                let (aspect, _) = self.picture();
                 self.inputs.pointer(position.x as f32, size.width as f32);
                 if self.opts.ir_pointer {
                     self.inputs.set_mouse_ir(input::ir::IrPointer::from_window(
-                        position.x, position.y, size.width, size.height, aspect,
+                        position.x,
+                        position.y,
+                        size.width,
+                        size.height,
+                        f64::from(aspect),
                     ));
                 }
             }

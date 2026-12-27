@@ -144,13 +144,13 @@ fn parse_devices(p: &[u8]) -> Option<Vec<Ipv4Addr>> {
     if p.len() < 7 || &p[..4] != MAGIC || p[4] != VERSION || p[5] != b'D' {
         return None;
     }
+    let (addresses, _) = p[7..].as_chunks::<4>();
     Some(
-        p[7..]
-            .as_chunks::<4>()
-            .0
+        addresses
             .iter()
             .take((p[6] as usize).min(MAX_SHARED))
-            .map(|b| Ipv4Addr::new(b[0], b[1], b[2], b[3]))
+            .copied()
+            .map(Ipv4Addr::from)
             .collect(),
     )
 }

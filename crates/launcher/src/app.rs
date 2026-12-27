@@ -215,6 +215,7 @@ pub struct Options {
     /// A game folder or disc image given on the command line, picked at the
     /// first frame as if dropped on the window.
     pub open: Option<PathBuf>,
+    pub input_args: Vec<String>,
 }
 
 pub struct App {
@@ -242,6 +243,7 @@ pub struct App {
     /// Where the folder browser was last, to open there again.
     browsed: Option<PathBuf>,
     launch: Option<Launch>,
+    input_args: Vec<String>,
     art_tx: Sender<(usize, PathBuf, Pictures)>,
     art_rx: Receiver<(usize, PathBuf, Pictures)>,
     check_tx: Sender<(DiscJob, SelectionCheck)>,
@@ -289,6 +291,7 @@ impl App {
         let scripted = !options.script.is_empty() || !options.shots.is_empty() || options.frames.is_some();
         let mut app = Self {
             shared: Shared { store, versions, slots, selected, update: Update { config, status: UpdateStatus::Off }, check: Check::None, pad: None },
+            input_args: options.input_args,
             input: Input::new(options.script),
             anim: Anim::default(),
             main_focus: Focus::starting_at("play"),
@@ -736,7 +739,7 @@ impl App {
             self.clear_check();
             self.open(Kind::Setup(Focus::default()));
         } else {
-            match launch::start(&self.shared.store, v) {
+            match launch::start(&self.shared.store, v, &self.input_args) {
                 Ok(child) => self.launch = Some(Launch { child, since: Instant::now(), from: self.play_at }),
                 Err(e) => self.message("The game could not start", &e),
             }

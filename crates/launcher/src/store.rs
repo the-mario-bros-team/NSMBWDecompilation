@@ -201,8 +201,14 @@ pub struct Setting {
 use Value::{Flag, Number, Word};
 
 const ON_OFF: [(Value, &str, bool); 2] = [(Flag(false), "Off", true), (Flag(true), "On", false)];
+const PAD_PROFILES: [(Value, &str, bool); 2] = [
+    (Flag(false), "Configured", true),
+    (Flag(true), "Swap jump/run", false),
+];
+const PAD_PROFILE_HELP: &str =
+    "Use the configured gamepad bindings or swap jump and run for this player.";
 
-pub const SETTINGS: [Setting; 8] = [
+pub const SETTINGS: [Setting; 13] = [
     Setting {
         key: "fps",
         label: "Frame rate",
@@ -239,6 +245,11 @@ pub const SETTINGS: [Setting; 8] = [
         help: "Use GPU vertex processing when the Direct3D startup check passes.",
         choices: &ON_OFF,
     },
+    Setting { key: "ir_pointer", label: "Wii Remote pointer", help: "Aim the emulated Wii Remote with the mouse or right stick.", choices: &ON_OFF },
+    Setting { key: "swap_jump_run_p1", label: "Player 1 gamepad", help: PAD_PROFILE_HELP, choices: &PAD_PROFILES },
+    Setting { key: "swap_jump_run_p2", label: "Player 2 gamepad", help: PAD_PROFILE_HELP, choices: &PAD_PROFILES },
+    Setting { key: "swap_jump_run_p3", label: "Player 3 gamepad", help: PAD_PROFILE_HELP, choices: &PAD_PROFILES },
+    Setting { key: "swap_jump_run_p4", label: "Player 4 gamepad", help: PAD_PROFILE_HELP, choices: &PAD_PROFILES },
 ];
 
 impl Setting {
@@ -354,6 +365,26 @@ mod tests {
         store.set_game_dir(&v[1], None).unwrap();
         assert_eq!(store.game_dir(&v[1]), None);
         std::fs::remove_dir_all(&root).unwrap();
+    }
+
+    #[test]
+    fn input_settings_are_saved_for_the_selected_slots() {
+        let dir = temp("input-settings");
+        let choice = |key: &str| {
+            SETTINGS
+                .iter()
+                .position(|setting| setting.key == key)
+                .unwrap()
+        };
+        let ir = choice("ir_pointer");
+        let p2 = choice("swap_jump_run_p2");
+        let p4 = choice("swap_jump_run_p4");
+        write_setting(&dir, ir, 1).unwrap();
+        write_setting(&dir, p4, 1).unwrap();
+        let settings = read_settings(&dir);
+        assert_eq!([settings[ir], settings[p2], settings[p4]], [1, 0, 1]);
+        std::fs::remove_file(settings_file(&dir)).unwrap();
+        std::fs::remove_dir(dir).unwrap();
     }
 
     #[test]
@@ -509,7 +540,10 @@ mod tests {
         std::fs::write(root.join("port.toml"), "game_dir = false\n").unwrap();
         let error = crate::launch::problem(&store, version).unwrap();
         assert!(error.contains("game_dir must be a string"));
-        assert_eq!(crate::launch::start(&store, version).unwrap_err(), error);
+        assert_eq!(
+            crate::launch::start(&store, version, &[]).unwrap_err(),
+            error
+        );
         assert!(!root.join(crate::launch::LOG).exists());
         std::fs::remove_dir_all(root).unwrap();
     }

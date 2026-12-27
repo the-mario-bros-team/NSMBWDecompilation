@@ -99,9 +99,14 @@ on `libm::fma`) with the instruction's results bit for bit, only slower
   way Dolphin's Extract Entire Disc lays it out, and used like any game
   folder. The reading is `crates/disc-image`, on Encounter's `nod` crate (MIT
   OR Apache-2.0). The Android app imports images the same way.
-- **Settings**: the selected version's display settings (single keys of its
-  `settings.toml`; everything else in the file is left as it is) and the
-  launcher's own switches.
+- **Settings**: display, Wii Remote aiming, and the gamepad profile of each
+  player slot. These choices are stored in that version's `settings.toml`.
+  **Configured** uses the frontend's gamepad bindings. **Swap jump/run**
+  exchanges those two actions, including their button combinations.
+  For one launch, use `--ir-pointer` or repeat
+  `--controller-profile 2:swap-jump-run` with the desired player number.
+  Online, each peer uses its local player 1 controls. Its mapped buttons,
+  motion and virtual IR aim are sent with the field input.
 - **Updates**: asks the release source for a newer release and shows a notice
   (`crates/port-update`). See below for what the game still has to do.
 - **Controllers**: every screen. D-pad or left stick moves, A confirms, B goes

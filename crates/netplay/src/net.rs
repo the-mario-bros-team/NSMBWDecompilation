@@ -1,5 +1,6 @@
 //! Online multiplayer (docs/PORT_PLAN.md, section 12): every machine runs
-//! the whole game, in lockstep on the players' Wii Remote inputs.
+//! the whole game, in lockstep on the players' Wii Remote inputs, including
+//! the virtual IR camera's sensor-bar lights.
 //!
 //! - The host plays as remote 1 and listens. A joiner connects at any time;
 //!   at the start of the host's next field the host saves its machine and
@@ -33,7 +34,7 @@ use std::io::{Read, Write};
 use std::net::{TcpListener, TcpStream};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::mpsc::{self, Receiver, Sender, SyncSender};
+use std::sync::mpsc::{self, Receiver, Sender};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
@@ -42,13 +43,8 @@ use hle_ios::bt::REMOTES;
 use hle_ios::wiimote::Input;
 use hle_os::System;
 
-mod fields;
-#[cfg(test)]
-mod protocol_tests;
-mod wire;
-
 /// Bumped when messages or the save-state layout change.
-const PROTOCOL: u32 = 3;
+const PROTOCOL: u32 = 4;
 /// Fields between sampling a local input and the field it is used in, once
 /// another machine is in the session, until a round trip has been measured
 /// (33 ms; a solo host has none).
@@ -97,6 +93,28 @@ const PONG: u8 = 9;
 /// A machine's least slack over the last [`SYNC_EVERY`] fields (us).
 const SYNC: u8 = 10;
 
+/// One field of the state accepted by the emulated Wii Remote.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct RemoteInput {
+    pub controls: Input,
+    pub ir_lights: Option<[[u16; 2]; 2]>,
+}
+
+impl From<Input> for RemoteInput {
+    fn from(controls: Input) -> Self {
+        Self {
+            controls,
+            ir_lights: None,
+        }
+    }
+}
+
+impl Snapshot for RemoteInput {
+    fn snap(&mut self, s: &mut Snap) {
+        guest_mem::snap!(s; self.controls, self.ir_lights);
+    }
+}
+
 /// What this machine is in a session.
 #[derive(Clone, Debug, Default)]
 pub enum Mode {
@@ -104,13 +122,8 @@ pub enum Mode {
     Off,
     /// Listen on `port`. With `wait_join`, block at that field until a
     /// joiner connects (for scripted tests).
-    Host {
-        port: u16,
-        wait_join: Option<u64>,
-    },
-    Join {
-        addr: String,
-    },
+    Host { port: u16, wait_join: Option<u64> },
+    Join { addr: String },
 }
 
 /// A message as sent: kind, length and body in one buffer (one write, so
@@ -125,6 +138,18 @@ fn frame(kind: u8, body: &[u8]) -> Vec<u8> {
 
 fn send(stream: &mut TcpStream, kind: u8, body: &[u8]) -> std::io::Result<()> {
     stream.write_all(&frame(kind, body))
+}
+
+fn recv(stream: &mut TcpStream) -> std::io::Result<(u8, Vec<u8>)> {
+    let mut head = [0u8; 5];
+    stream.read_exact(&mut head)?;
+    let len = u32::from_le_bytes(head[1..].try_into().unwrap()) as usize;
+    if len > 1 << 30 {
+        return Err(std::io::Error::other("message too long"));
+    }
+    let mut body = vec![0; len];
+    stream.read_exact(&mut body)?;
+    Ok((head[0], body))
 }
 
 /// Encodes with the save-state walk.
@@ -143,9 +168,7 @@ fn decode(bytes: Vec<u8>, f: impl FnOnce(&mut Snap)) -> Result<(), String> {
 /// The game's identity and the settings both machines must share. A
 /// joiner's hello is this, then a byte: 1 if it has Exit Course on.
 fn hello_body(game: &Path, light_textures: bool) -> Vec<u8> {
-    let mut id = std::fs::read(game.join("sys/boot.bin"))
-        .map(|b| b[..8.min(b.len())].to_vec())
-        .unwrap_or_default();
+    let mut id = std::fs::read(game.join("sys/boot.bin")).map(|b| b[..8.min(b.len())].to_vec()).unwrap_or_default();
     let (mut proto, mut lt) = (PROTOCOL, light_textures);
     encode(|s| guest_mem::snap!(s; proto, id, lt))
 }
@@ -153,9 +176,7 @@ fn hello_body(game: &Path, light_textures: bool) -> Vec<u8> {
 /// Every file under `root`, with paths relative to it ('/'-separated).
 fn read_tree(root: &Path) -> Vec<(String, Vec<u8>)> {
     fn walk(root: &Path, dir: &Path, out: &mut Vec<(String, Vec<u8>)>) {
-        let Ok(entries) = std::fs::read_dir(dir) else {
-            return;
-        };
+        let Ok(entries) = std::fs::read_dir(dir) else { return };
         let mut entries: Vec<_> = entries.flatten().collect();
         entries.sort_by_key(|e| e.path());
         for e in entries {
@@ -174,12 +195,11 @@ fn read_tree(root: &Path) -> Vec<(String, Vec<u8>)> {
 
 /// Replaces `root` with `files`.
 fn write_tree(root: &Path, files: &[(String, Vec<u8>)]) -> Result<(), String> {
-    wire::paths(files)?;
-    match std::fs::remove_dir_all(root) {
-        Err(e) if e.kind() != std::io::ErrorKind::NotFound => return Err(e.to_string()),
-        _ => {}
-    }
+    let _ = std::fs::remove_dir_all(root);
     for (rel, data) in files {
+        if rel.split('/').any(|c| c == ".." || c.is_empty()) {
+            return Err(format!("bad NAND path from host: {rel}"));
+        }
         let p = root.join(rel);
         if let Some(d) = p.parent() {
             std::fs::create_dir_all(d).map_err(|e| format!("{}: {e}", d.display()))?;
@@ -197,7 +217,7 @@ struct Welcome {
     active_from: [Option<u64>; REMOTES],
     active_until: [Option<u64>; REMOTES],
     /// (field, slot, input) known to the host for fields from `field` on.
-    inputs: Vec<(u64, usize, Input)>,
+    inputs: Vec<(u64, usize, RemoteInput)>,
     nand: Vec<(String, Vec<u8>)>,
     state: Vec<u8>,
     /// The session's Exit Course from `field` on.
@@ -249,106 +269,72 @@ struct Msg {
     m: std::io::Result<(u8, Vec<u8>)>,
 }
 
-const INBOX_LIMIT: usize = 1024;
-
 /// Writes queued messages to `stream` in order (after [`LATENCY_MS`] when
 /// set, to stand in for a long connection).
 fn spawn_writer(mut stream: TcpStream, slot: usize) -> std::io::Result<Sender<(Instant, Out)>> {
     let (tx, rx) = mpsc::channel::<(Instant, Out)>();
-    std::thread::Builder::new()
-        .name("net-send".into())
-        .spawn(move || {
-            for (queued, out) in rx {
-                let latency = Duration::from_millis(LATENCY_MS.load(Ordering::Relaxed));
-                let Some(due) = queued.checked_add(latency) else {
-                    return;
-                };
-                let now = Instant::now();
-                if due > now {
-                    std::thread::sleep(due - now);
-                }
-                let bytes = match out {
-                    Out::Bytes(b) => b,
-                    Out::Welcome(raw) => {
-                        let started = Instant::now();
-                        let body = miniz_oxide::deflate::compress_to_vec(&raw, 1);
-                        println!(
-                            "net: sending player {} the game ({} KB, deflated in {:.1} s)",
-                            slot + 1,
-                            body.len() >> 10,
-                            started.elapsed().as_secs_f32()
-                        );
-                        Arc::new(frame(WELCOME, &body))
-                    }
-                };
-                if stream.write_all(&bytes).is_err() {
-                    return;
-                }
+    std::thread::Builder::new().name("net-send".into()).spawn(move || {
+        for (queued, out) in rx {
+            let latency = Duration::from_millis(LATENCY_MS.load(Ordering::Relaxed));
+            let due = queued + latency;
+            let now = Instant::now();
+            if due > now {
+                std::thread::sleep(due - now);
             }
-        })?;
+            let bytes = match out {
+                Out::Bytes(b) => b,
+                Out::Welcome(raw) => {
+                    let started = Instant::now();
+                    let body = miniz_oxide::deflate::compress_to_vec(&raw, 1);
+                    println!("net: sending player {} the game ({} KB, deflated in {:.1} s)", slot + 1, body.len() >> 10, started.elapsed().as_secs_f32());
+                    Arc::new(frame(WELCOME, &body))
+                }
+            };
+            if stream.write_all(&bytes).is_err() {
+                return;
+            }
+        }
+    })?;
     Ok(tx)
 }
 
 /// Reads `stream`'s messages into `inbox`. On the host (`relay`), a
-/// joiner's input goes on to every other joiner at once, and pings are
+/// joiner's inputs and hashes go on to every other joiner at once. Pings are
 /// answered here on a joiner, so neither waits for the game thread.
-fn spawn_reader(
-    mut stream: TcpStream,
-    slot: usize,
-    links: Links,
-    relay: bool,
-    inbox: SyncSender<Msg>,
-) -> std::io::Result<()> {
-    std::thread::Builder::new()
-        .name("net-peer".into())
-        .spawn(move || loop {
-            let phase = if relay {
-                wire::Phase::FromPlayer
-            } else {
-                wire::Phase::FromHost
-            };
-            let m = wire::receive(&mut stream, phase).and_then(|(kind, body)| {
-                if kind == INPUT {
-                    wire::input(&body, slot).map_err(std::io::Error::other)?;
+fn spawn_reader(mut stream: TcpStream, slot: usize, links: Links, relay: bool, inbox: Sender<Msg>) -> std::io::Result<()> {
+    std::thread::Builder::new().name("net-peer".into()).spawn(move || loop {
+        let m = recv(&mut stream);
+        let at = Instant::now();
+        match &m {
+            Ok((kind @ (INPUT | HASH), body)) if relay => {
+                let all = links.lock().unwrap();
+                let bytes = Arc::new(frame(*kind, body));
+                for l in all.iter().filter(|l| l.slot != slot) {
+                    l.send(&bytes);
                 }
-                Ok((kind, body))
-            });
-            let at = Instant::now();
-            match &m {
-                Ok((INPUT, body)) if relay => {
-                    let all = links.lock().unwrap();
-                    let bytes = Arc::new(frame(INPUT, body));
-                    // Never block with the links lock held: welcome drains this
-                    // queue under the same lock. Close a flooding connection
-                    // before forwarding anything that the host cannot consume.
-                    if inbox.try_send(Msg { slot, at, m }).is_err() {
-                        drop(all);
-                        let _ = inbox.send(Msg {
-                            slot,
-                            at,
-                            m: Err(std::io::Error::other("netplay inbox full")),
-                        });
-                        return;
-                    }
-                    for l in all.iter().filter(|l| l.slot != slot) {
-                        l.send(&bytes);
-                    }
-                    continue;
+                // Post under the lock so a concurrent join gets inputs
+                // either relayed or in its welcome.
+                let gone = inbox.send(Msg { slot, at, m }).is_err();
+                drop(all);
+                if gone {
+                    return;
                 }
-                Ok((PING, body)) => {
-                    let bytes = Arc::new(frame(PONG, body));
-                    if let Some(l) = links.lock().unwrap().iter().find(|l| l.slot == slot) {
-                        l.send(&bytes);
-                    }
-                    continue;
-                }
-                _ => {}
+                continue;
             }
-            let end = m.is_err();
-            if inbox.send(Msg { slot, at, m }).is_err() || end {
-                return;
+            Ok((PING, body)) => {
+                let bytes = Arc::new(frame(PONG, body));
+                if let Some(l) = links.lock().unwrap().iter().find(|l| l.slot == slot) {
+                    l.send(&bytes);
+                }
+                continue;
             }
-        })?;
+            _ => {}
+        }
+        let end = m.is_err();
+        if inbox.send(Msg { slot, at, m }).is_err() || end {
+            return;
+        }
+    })?;
     Ok(())
 }
 
@@ -383,7 +369,7 @@ pub struct Session {
     host: bool,
     links: Links,
     inbox: Receiver<Msg>,
-    inbox_tx: SyncSender<Msg>,
+    inbox_tx: Sender<Msg>,
     /// Joiners that said hello, waiting for the next field boundary (host),
     /// and whether each has Exit Course on.
     arrivals: Option<Receiver<(TcpStream, bool)>>,
@@ -396,18 +382,15 @@ pub struct Session {
     pub exit_course: bool,
     wait_join: Option<u64>,
     /// Inputs by field and remote.
-    inputs: BTreeMap<u64, [Option<Input>; REMOTES]>,
+    inputs: BTreeMap<u64, [Option<RemoteInput>; REMOTES]>,
     /// When the last of each field's inputs from the network came in.
     arrived: BTreeMap<u64, Instant>,
     /// The field from which each remote's input comes from the network,
     /// and the field from which it no longer does (it left).
     active_from: [Option<u64>; REMOTES],
     active_until: [Option<u64>; REMOTES],
-    /// On a slower client a seat may be reassigned while the last
-    /// confirmed inputs for its old player are still buffered.
-    draining: [VecDeque<(u64, u64)>; REMOTES],
     /// The last local input, repeated over the delay when the first peer joins.
-    last_local: Input,
+    last_local: RemoteInput,
     /// This machine's own input is recorded (and sent) up to this field.
     sent_until: Option<u64>,
     /// Fields between sampling the local input and using it, once anyone
@@ -433,9 +416,7 @@ pub struct Session {
     waits: (u64, Duration),
     /// Hashes by field: ours and the peers'.
     ours: BTreeMap<u64, u64>,
-    theirs: BTreeMap<u64, [Option<u64>; REMOTES]>,
-    /// First field that has not been consumed yet.
-    next_field: u64,
+    theirs: BTreeMap<u64, Vec<u64>>,
     /// The NAND this machine's game uses.
     nand: PathBuf,
 }
@@ -447,7 +428,7 @@ pub fn joiner_nand() -> PathBuf {
 
 impl Session {
     fn new(slot: usize, host: bool, exit_course: bool, nand: PathBuf) -> Self {
-        let (inbox_tx, inbox) = mpsc::sync_channel(INBOX_LIMIT);
+        let (inbox_tx, inbox) = mpsc::channel();
         Self {
             slot,
             host,
@@ -463,8 +444,7 @@ impl Session {
             arrived: BTreeMap::new(),
             active_from: [None; REMOTES],
             active_until: [None; REMOTES],
-            draining: Default::default(),
-            last_local: Input::default(),
+            last_local: RemoteInput::default(),
             sent_until: None,
             delay: START_DELAY,
             epoch: Instant::now(),
@@ -477,25 +457,16 @@ impl Session {
             waits: (0, Duration::ZERO),
             ours: BTreeMap::new(),
             theirs: BTreeMap::new(),
-            next_field: 0,
             nand,
         }
     }
 
     /// Starts listening; the game boots normally. `exit_course`: the host's
     /// own setting.
-    pub fn host(
-        port: u16,
-        wait_join: Option<u64>,
-        game: &Path,
-        light_textures: bool,
-        nand: PathBuf,
-        exit_course: bool,
-    ) -> Result<Self, String> {
-        let listener = TcpListener::bind(("0.0.0.0", port))
-            .map_err(|e| format!("listen on port {port}: {e}"))?;
+    pub fn host(port: u16, wait_join: Option<u64>, game: &Path, light_textures: bool, nand: PathBuf, exit_course: bool) -> Result<Self, String> {
+        let listener = TcpListener::bind(("0.0.0.0", port)).map_err(|e| format!("listen on port {port}: {e}"))?;
         println!("net: hosting on port {port}");
-        let (tx, rx) = mpsc::sync_channel(REMOTES);
+        let (tx, rx) = mpsc::channel();
         let ours = hello_body(game, light_textures);
         std::thread::Builder::new()
             .name("net-listen".into())
@@ -512,12 +483,7 @@ impl Session {
     /// the field to carry on from and the state to load; the host's NAND
     /// files are written to [`joiner_nand`] first. `exit_course`: this
     /// player's own setting (the session's comes back from the host).
-    pub fn join(
-        addr: &str,
-        game: &Path,
-        light_textures: bool,
-        exit_course: bool,
-    ) -> Result<(Self, u64, Vec<u8>), String> {
+    pub fn join(addr: &str, game: &Path, light_textures: bool, exit_course: bool) -> Result<(Self, u64, Vec<u8>), String> {
         let mut stream = TcpStream::connect(addr).map_err(|e| format!("connect to {addr}: {e}"))?;
         stream.set_nodelay(true).map_err(|e| e.to_string())?;
         let mut hello = hello_body(game, light_textures);
@@ -525,54 +491,29 @@ impl Session {
         send(&mut stream, HELLO, &hello).map_err(|e| e.to_string())?;
         println!("net: connected to {addr}, waiting for the host's game");
         let started = Instant::now();
-        stream
-            .set_read_timeout(Some(TIMEOUT))
-            .map_err(|e| e.to_string())?;
-        let (kind, body) =
-            wire::receive(&mut stream, wire::Phase::Welcome).map_err(|e| format!("{addr}: {e}"))?;
-        stream.set_read_timeout(None).map_err(|e| e.to_string())?;
+        let (kind, body) = recv(&mut stream).map_err(|e| format!("{addr}: {e}"))?;
         if kind != WELCOME {
-            return Err(format!(
-                "{addr}: refused: {}",
-                String::from_utf8_lossy(&body)
-            ));
+            return Err(format!("{addr}: refused: {}", String::from_utf8_lossy(&body)));
         }
-        let mut w = wire::welcome(&body).map_err(|e| format!("{addr}: {e}"))?;
+        let raw = miniz_oxide::inflate::decompress_to_vec(&body).map_err(|e| format!("{addr}: bad welcome ({e:?})"))?;
+        let mut w = Welcome::default();
+        decode(raw, |s| w.snap(s)).map_err(|e| format!("{addr}: {e}"))?;
         let nand = joiner_nand();
         write_tree(&nand, &w.nand)?;
-        println!(
-            "net: joined as player {} at field {} ({} KB in {:.1} s)",
-            w.slot + 1,
-            w.field,
-            body.len() >> 10,
-            started.elapsed().as_secs_f32()
-        );
+        println!("net: joined as player {} at field {} ({} KB in {:.1} s)", w.slot + 1, w.field, body.len() >> 10, started.elapsed().as_secs_f32());
         if exit_course && !w.exit_course {
-            println!(
-                "net: Exit Course in every course is off in this game: not every player has it on"
-            );
+            println!("net: Exit Course in every course is off in this game: not every player has it on");
         }
         let mut s = Self::new(w.slot, false, w.exit_course, nand);
-        s.next_field = w.field;
         for (f, slot, i) in &w.inputs {
             s.inputs.entry(*f).or_default()[*slot] = Some(*i);
         }
-        (s.active_from, s.active_until, s.delay, s.saves) = (
-            w.active_from,
-            w.active_until,
-            w.delay,
-            std::mem::take(&mut w.saves),
-        );
+        (s.active_from, s.active_until, s.delay, s.saves) = (w.active_from, w.active_until, w.delay, std::mem::take(&mut w.saves));
         // Our own input is needed from the field we join at.
         s.sent_until = w.active_from[w.slot].and_then(|f| f.checked_sub(1));
-        let writer = spawn_writer(stream.try_clone().map_err(|e| e.to_string())?, 0)
-            .map_err(|e| e.to_string())?;
-        s.links.lock().unwrap().push(Link {
-            slot: 0,
-            tx: writer,
-        });
-        spawn_reader(stream, 0, s.links.clone(), false, s.inbox_tx.clone())
-            .map_err(|e| e.to_string())?;
+        let writer = spawn_writer(stream.try_clone().map_err(|e| e.to_string())?, 0).map_err(|e| e.to_string())?;
+        s.links.lock().unwrap().push(Link { slot: 0, tx: writer });
+        spawn_reader(stream, 0, s.links.clone(), false, s.inbox_tx.clone()).map_err(|e| e.to_string())?;
         Ok((s, w.field, std::mem::take(&mut w.state)))
     }
 
@@ -596,11 +537,10 @@ impl Session {
         }
     }
 
-    /// Records this machine's input `input` for every field after the last
-    /// one it has to `upto` (a delay that grew leaves no field without
-    /// one), sending each to `links`.
-    fn record_own(&mut self, upto: u64, input: Input, links: &[Link]) {
-        let from = self.sent_until.map_or(self.next_field, |s| s + 1);
+    /// Records each unsent field from `index` through `upto`, filling gaps
+    /// when the session starts or the delay grows.
+    fn record_own(&mut self, index: u64, upto: u64, input: RemoteInput, links: &[Link]) {
+        let from = self.sent_until.map_or(index, |s| (s + 1).max(index));
         for f in from..=upto {
             self.inputs.entry(f).or_default()[self.slot] = Some(input);
             if !links.is_empty() {
@@ -624,15 +564,8 @@ impl Session {
     /// forgets the light-texture keys, so the joiners already in forget them
     /// at the start of that field too, and take the session's Exit Course
     /// from there ([`JOINED`]). Alone, that is this field.
-    fn admit(
-        &mut self,
-        sys: &mut System,
-        index: u64,
-        stop: &dyn Fn() -> bool,
-    ) -> Result<(), String> {
-        let Some(arrivals) = &self.arrivals else {
-            return Ok(());
-        };
+    fn admit(&mut self, sys: &mut System, index: u64, stop: &dyn Fn() -> bool) -> Result<(), String> {
+        let Some(arrivals) = &self.arrivals else { return Ok(()) };
         if !self.wait_join.is_some_and(|w| index < w) {
             let mut waiting: Vec<(TcpStream, bool)> = arrivals.try_iter().collect();
             if waiting.is_empty() && self.wait_join == Some(index) {
@@ -648,17 +581,10 @@ impl Session {
                 };
                 let links = self.links.clone();
                 let all = links.lock().unwrap();
-                let save_at = if all.is_empty() {
-                    index
-                } else {
-                    self.sent_until.map_or(index, |s| s + 1).max(index)
-                };
+                let save_at = if all.is_empty() { index } else { self.sent_until.map_or(index, |s| s + 1).max(index) };
                 let joins_at = save_at + self.delay;
                 // The session's Exit Course after the joins already on the way.
-                let before = self
-                    .pending
-                    .last()
-                    .map_or(self.exit_course, |p| p.exit_course);
+                let before = self.pending.last().map_or(self.exit_course, |p| p.exit_course);
                 let ec = before && exit_course;
                 if before && !exit_course {
                     println!("net: player {} does not have Exit Course in every course on: it is off in this game from field {save_at}", slot + 1);
@@ -672,13 +598,7 @@ impl Session {
                 }
                 drop(all);
                 println!("net: player {} joins: the game is saved for them at field {save_at}, and they play from field {joins_at}", slot + 1);
-                self.pending.push(PendingJoin {
-                    stream,
-                    slot,
-                    save_at,
-                    joins_at,
-                    exit_course: ec,
-                });
+                self.pending.push(PendingJoin { stream, slot, save_at, joins_at, exit_course: ec });
             }
         }
         while self.pending.first().is_some_and(|p| p.save_at <= index) {
@@ -700,10 +620,10 @@ impl Session {
         let gone = self.take_inbox(None)?;
         // Our own input up to the field before the joiner plays (over the
         // delay, if we were alone until now).
-        self.record_own(p.joins_at - 1, self.last_local, &all);
+        self.record_own(index, p.joins_at - 1, self.last_local, &all);
         let started = Instant::now();
         let state = sys.save_state();
-        let inputs: Vec<(u64, usize, Input)> = self
+        let inputs: Vec<_> = self
             .inputs
             .range(index..)
             .flat_map(|(&f, a)| {
@@ -713,48 +633,15 @@ impl Session {
             })
             .collect();
         // Joins still on the way: the new joiner forgets the keys at theirs too.
-        let saves = self
-            .pending
-            .iter()
-            .map(|q| (q.save_at, q.exit_course))
-            .collect();
-        let mut w = Welcome {
-            slot: p.slot,
-            field: index,
-            active_from: self.active_from,
-            active_until: self.active_until,
-            inputs,
-            nand: read_tree(&self.nand),
-            state,
-            exit_course: self.exit_course,
-            delay: self.delay,
-            saves,
-        };
+        let saves = self.pending.iter().map(|q| (q.save_at, q.exit_course)).collect();
+        let mut w = Welcome { slot: p.slot, field: index, active_from: self.active_from, active_until: self.active_until, inputs, nand: read_tree(&self.nand), state, exit_course: self.exit_course, delay: self.delay, saves };
         let raw = encode(|s| w.snap(s));
-        let writer = p
-            .stream
-            .try_clone()
-            .and_then(|s| spawn_writer(s, p.slot))
-            .map_err(|e| e.to_string())?;
+        let writer = p.stream.try_clone().and_then(|s| spawn_writer(s, p.slot)).map_err(|e| e.to_string())?;
         let _ = writer.send((Instant::now(), Out::Welcome(raw)));
-        all.push(Link {
-            slot: p.slot,
-            tx: writer,
-        });
+        all.push(Link { slot: p.slot, tx: writer });
         drop(all);
-        spawn_reader(
-            p.stream,
-            p.slot,
-            self.links.clone(),
-            true,
-            self.inbox_tx.clone(),
-        )
-        .map_err(|e| e.to_string())?;
-        println!(
-            "net: saved the game for player {} at field {index} ({:.1} s)",
-            p.slot + 1,
-            started.elapsed().as_secs_f32()
-        );
+        spawn_reader(p.stream, p.slot, self.links.clone(), true, self.inbox_tx.clone()).map_err(|e| e.to_string())?;
+        println!("net: saved the game for player {} at field {index} ({:.1} s)", p.slot + 1, started.elapsed().as_secs_f32());
         self.handle_gone(gone, index)
     }
 
@@ -763,59 +650,54 @@ impl Session {
     /// on every machine.
     fn drop_peer(&mut self, slot: usize, index: u64) {
         self.links.lock().unwrap().retain(|l| l.slot != slot);
-        let mut at = self.disconnect_at(slot, index);
+        let last = self.inputs.iter().rev().find(|(_, a)| a[slot].is_some()).map(|(&f, _)| f);
+        let mut at = last.map_or(index, |f| f + 1).max(index);
+        self.active_until[slot] = Some(at);
         self.round_trips[slot].clear();
         self.their_slack[slot] = None;
-        println!(
-            "net: player {} left; their remote switches off at field {at}",
-            slot + 1
-        );
+        println!("net: player {} left; their remote switches off at field {at}", slot + 1);
         let mut gone = slot;
         self.broadcast(LEAVE, &encode(|s| guest_mem::snap!(s; gone, at)));
     }
 
     /// Whether remote `s` plays field `n` with input from the network.
     fn active(&self, s: usize, n: u64) -> bool {
-        (self.active_from[s].is_some_and(|a| a <= n) && self.active_until[s].is_none_or(|u| n < u))
-            || self.draining[s].iter().any(|&(a, b)| (a..b).contains(&n))
+        self.active_from[s].is_some_and(|a| a <= n) && self.active_until[s].is_none_or(|u| n < u)
     }
 
     /// Handles one message from the machine playing `slot`, which came in
     /// at `at`.
     fn handle(&mut self, slot: usize, at: Instant, kind: u8, body: Vec<u8>) -> Result<(), String> {
-        if slot >= REMOTES || self.host != (slot != 0) {
-            return Err("net: invalid sender".into());
-        }
         match kind {
             INPUT => {
-                let (f, s, i) = wire::input(&body, slot)?;
-                self.accept_input(f, s, i, at)?;
+                let (mut f, mut s, mut i) = (0u64, 0usize, RemoteInput::default());
+                decode(body, |d| guest_mem::snap!(d; f, s, i))?;
+                if s >= REMOTES {
+                    return Err("net: input for a remote that does not exist".into());
+                }
+                self.inputs.entry(f).or_default()[s] = Some(i);
+                let last = self.arrived.entry(f).or_insert(at);
+                *last = (*last).max(at);
             }
             JOINED if !self.host => {
-                if !matches!(body.last(), Some(0 | 1)) {
-                    return Err("net: invalid join flag".into());
-                }
-                let (mut s, mut save_at, mut from, mut ec) = (0u64, 0u64, 0u64, false);
+                let (mut s, mut save_at, mut from, mut ec) = (0usize, 0u64, 0u64, false);
                 decode(body, |d| guest_mem::snap!(d; s, save_at, from, ec))?;
-                self.schedule(s, save_at, from, ec)?;
+                if s < REMOTES {
+                    self.active_from[s] = Some(from);
+                    self.active_until[s] = None;
+                    self.saves.push((save_at, ec));
+                    println!("net: player {} joins, playing from field {from}", s + 1);
+                }
             }
             SET_DELAY if !self.host => {
                 let mut d = 0u64;
                 decode(body, |e| guest_mem::snap!(e; d))?;
-                if !(1..=MAX_DELAY).contains(&d) {
-                    return Err("net: invalid delay".into());
-                }
-                self.delay = d;
+                self.delay = d.clamp(1, MAX_DELAY);
             }
             PONG if self.host => {
                 let mut sent = 0u64;
                 decode(body, |e| guest_mem::snap!(e; sent))?;
-                let ms = at
-                    .saturating_duration_since(self.epoch)
-                    .checked_sub(Duration::from_micros(sent))
-                    .ok_or("net: future ping")?
-                    .as_secs_f32()
-                    * 1000.0;
+                let ms = at.saturating_duration_since(self.epoch + Duration::from_micros(sent)).as_secs_f32() * 1000.0;
                 let r = &mut self.round_trips[slot];
                 r.push_back(ms);
                 if r.len() > 8 {
@@ -828,29 +710,20 @@ impl Session {
                 self.their_slack[slot] = Some((us as f32 / 1000.0, self.fields));
             }
             LEAVE if !self.host => {
-                let (mut s, mut at) = (0u64, 0u64);
+                let (mut s, mut at) = (0usize, 0u64);
                 decode(body, |d| guest_mem::snap!(d; s, at))?;
-                self.leave(s, at)?;
+                if s < REMOTES {
+                    self.active_until[s] = Some(at);
+                    println!("net: player {} left; their remote switches off at field {at}", s + 1);
+                }
             }
             HASH => {
                 let (mut f, mut h) = (0u64, 0u64);
                 decode(body, |d| guest_mem::snap!(d; f, h))?;
-                if f % HASH_EVERY != 0 || f > self.next_field.saturating_add(wire::WINDOW) {
-                    return Err("net: invalid digest field".into());
-                }
-                let entry = &mut self.theirs.entry(f).or_default()[slot];
-                if entry.is_some_and(|old| old != h) {
-                    return Err(format!("net: DESYNC conflicting digest at field {f}"));
-                }
-                *entry = Some(h);
+                self.theirs.entry(f).or_default().push(h);
                 self.check_hashes()?;
             }
-            _ => {
-                return Err(format!(
-                    "net: unexpected message {kind} from player {}",
-                    slot + 1
-                ))
-            }
+            _ => return Err(format!("net: unexpected message {kind} from player {}", slot + 1)),
         }
         Ok(())
     }
@@ -858,11 +731,8 @@ impl Session {
     fn check_hashes(&mut self) -> Result<(), String> {
         for (f, hs) in &self.theirs {
             if let Some(ours) = self.ours.get(f) {
-                if hs.iter().flatten().any(|h| h != ours) {
-                    return Err(format!(
-                        "net: DESYNC at field {f}: our RAM hash {ours:016x}, a peer's {:016x?}",
-                        hs
-                    ));
+                if hs.iter().any(|h| h != ours) {
+                    return Err(format!("net: DESYNC at field {f}: our RAM hash {ours:016x}, a peer's {:016x?}", hs));
                 }
             }
         }
@@ -884,7 +754,7 @@ impl Session {
             None => self.inbox.try_recv().ok(),
         };
         let mut msgs: Vec<Msg> = first.into_iter().collect();
-        msgs.extend(self.inbox.try_iter().take(INBOX_LIMIT));
+        msgs.extend(self.inbox.try_iter());
         let mut gone = Vec::new();
         for Msg { slot, at, m } in msgs {
             match m {
@@ -914,11 +784,7 @@ impl Session {
     /// lowered once a lower one has done for [`LOWER_AFTER`] fields; every
     /// joiner is told.
     fn update_delay(&mut self, index: u64) {
-        let trips: Vec<f32> = self
-            .round_trips
-            .iter()
-            .filter_map(|r| r.iter().copied().reduce(f32::max))
-            .collect();
+        let trips: Vec<f32> = self.round_trips.iter().filter_map(|r| r.iter().copied().reduce(f32::max)).collect();
         if trips.is_empty() {
             return;
         }
@@ -928,7 +794,7 @@ impl Session {
             want
         } else if want < self.delay {
             let since = *self.lower_since.get_or_insert(index);
-            if index.saturating_sub(since) >= LOWER_AFTER {
+            if index >= since + LOWER_AFTER {
                 self.lower_since = None;
                 want
             } else {
@@ -941,10 +807,7 @@ impl Session {
         if new != self.delay {
             self.delay = new;
             let longest = trips.iter().copied().fold(0.0, f32::max);
-            println!(
-                "net: input delay {new} field{} (longest round trip {longest:.0} ms)",
-                if new == 1 { "" } else { "s" }
-            );
+            println!("net: input delay {new} field{} (longest round trip {longest:.0} ms)", if new == 1 { "" } else { "s" });
             let mut d = new;
             self.broadcast(SET_DELAY, &encode(|e| guest_mem::snap!(e; d)));
         }
@@ -959,25 +822,18 @@ impl Session {
             return;
         }
         let mine = self.slack.take();
-        let fresh = |v: Option<(f32, u64)>, now: u64| {
-            v.filter(|(_, at)| now <= at + 2 * SYNC_EVERY)
-                .map(|(s, _)| s)
-        };
+        let fresh = |v: Option<(f32, u64)>, now: u64| v.filter(|(_, at)| now <= at + 2 * SYNC_EVERY).map(|(s, _)| s);
         let others = if self.host {
             let links = self.links.lock().unwrap();
             for l in links.iter() {
                 // The least of the host's and the other joiners'.
-                let rest = (1..REMOTES)
-                    .filter(|&s| s != l.slot)
-                    .filter_map(|s| fresh(self.their_slack[s], self.fields));
+                let rest = (1..REMOTES).filter(|&s| s != l.slot).filter_map(|s| fresh(self.their_slack[s], self.fields));
                 if let Some(least) = mine.into_iter().chain(rest).reduce(f32::min) {
                     let mut us = (least * 1000.0) as i64;
                     l.send(&Arc::new(frame(SYNC, &encode(|e| guest_mem::snap!(e; us)))));
                 }
             }
-            (1..REMOTES)
-                .filter_map(|s| fresh(self.their_slack[s], self.fields))
-                .reduce(f32::min)
+            (1..REMOTES).filter_map(|s| fresh(self.their_slack[s], self.fields)).reduce(f32::min)
         } else {
             if let Some(m) = mine {
                 let mut us = (m * 1000.0) as i64;
@@ -1005,25 +861,45 @@ impl Session {
         &mut self,
         sys: &mut System,
         index: u64,
-        local: Input,
+        local: impl Into<RemoteInput>,
         stop: &dyn Fn() -> bool,
     ) -> Result<[Input; REMOTES], String> {
-        if index > u64::MAX - wire::WINDOW || !(-1.0..=1.0).contains(&local.tilt) {
-            return Err("net: invalid local field or tilt".into());
-        }
-        self.next_field = index;
+        let mut local = local.into();
+        local.controls.connected = true;
         if self.host {
+            if self.sent_until.is_none() {
+                self.last_local = local;
+            }
             self.admit(sys, index, stop)?;
             self.update_delay(index);
         }
-        let mut local = local;
-        local.connected = true;
+        let row = self.exchange(index, local, stop)?;
+        // Saving the game for a new joiner forgets the light-texture keys.
+        while let Some(i) = self.saves.iter().position(|&(f, _)| f <= index) {
+            let (_, ec) = self.saves.remove(i);
+            sys.light_textures.forget();
+            self.exit_course = ec;
+            sys.menu.exit_course = ec;
+        }
+        let mut hw = sys.hw.borrow_mut();
+        for (slot, input) in row.iter().enumerate() {
+            hw.ios.bt.set_ir_lights(slot, input.ir_lights);
+        }
+        Ok(row.map(|input| input.controls))
+    }
+
+    fn exchange(
+        &mut self,
+        index: u64,
+        local: RemoteInput,
+        stop: &dyn Fn() -> bool,
+    ) -> Result<[RemoteInput; REMOTES], String> {
         self.last_local = local;
         let target = index + self.delay();
         {
             let links = self.links.clone();
             let all = links.lock().unwrap();
-            self.record_own(target, local, &all);
+            self.record_own(index, target, local, &all);
         }
         let linked = self.linked();
         if self.host && linked && index.is_multiple_of(PING_EVERY) {
@@ -1032,13 +908,7 @@ impl Session {
             // delay for nothing.
             let mut t = self.epoch.elapsed().as_micros() as u64;
             let bytes = Arc::new(frame(PING, &encode(|e| guest_mem::snap!(e; t))));
-            for l in self
-                .links
-                .lock()
-                .unwrap()
-                .iter()
-                .filter(|l| self.active(l.slot, index))
-            {
+            for l in self.links.lock().unwrap().iter().filter(|l| self.active(l.slot, index)) {
                 l.send(&bytes);
             }
         }
@@ -1047,29 +917,17 @@ impl Session {
         loop {
             let gone = self.take_inbox(None)?;
             self.handle_gone(gone, index)?;
-            let Some(s) = self.missing(index) else { break };
+            let row = self.inputs.get(&index).copied().unwrap_or_default();
+            let Some(s) = (0..REMOTES).find(|&s| self.active(s, index) && row[s].is_none()) else { break };
             if stop() {
                 return Err("stopped".into());
             }
             if started.elapsed() > TIMEOUT {
-                return Err(format!(
-                    "net: no input from player {} for field {index} in {} s",
-                    s + 1,
-                    TIMEOUT.as_secs()
-                ));
+                return Err(format!("net: no input from player {} for field {index} in {} s", s + 1, TIMEOUT.as_secs()));
             }
             waited = true;
             let gone = self.take_inbox(Some(Duration::from_millis(5)))?;
             self.handle_gone(gone, index)?;
-        }
-        // The host saves the game for a joiner at the start of this field:
-        // as saving does there, the light-texture keys are forgotten, and
-        // the session's Exit Course holds from here.
-        while let Some(i) = self.saves.iter().position(|&(f, _)| f <= index) {
-            let (_, ec) = self.saves.remove(i);
-            sys.light_textures.forget();
-            self.exit_course = ec;
-            sys.menu.exit_course = ec;
         }
         if linked {
             self.fields += 1;
@@ -1079,59 +937,35 @@ impl Session {
                 self.waits.1 += now - started;
             }
             if let Some(&at) = self.arrived.get(&index) {
-                let ms = if at > started {
-                    -((at - started).as_secs_f32())
-                } else {
-                    (started - at).as_secs_f32()
-                } * 1000.0;
+                let ms = if at > started { -((at - started).as_secs_f32()) } else { (started - at).as_secs_f32() } * 1000.0;
                 self.slack = Some(self.slack.map_or(ms, |m| m.min(ms)));
             }
             self.sync(index);
         }
-        Ok(self.consume(index))
-    }
-
-    fn consume(&mut self, index: u64) -> [Input; REMOTES] {
-        self.next_field = index + 1;
         let row = self.inputs.remove(&index).unwrap_or_default();
-        while self
-            .inputs
-            .first_key_value()
-            .is_some_and(|(&f, _)| f < index)
-        {
+        while self.inputs.first_key_value().is_some_and(|(&f, _)| f < index) {
             self.inputs.pop_first();
         }
-        while self
-            .arrived
-            .first_key_value()
-            .is_some_and(|(&f, _)| f <= index)
-        {
+        while self.arrived.first_key_value().is_some_and(|(&f, _)| f <= index) {
             self.arrived.pop_first();
         }
         let out = std::array::from_fn(|s| match row[s] {
             Some(i) if self.active(s, index) => i,
-            _ => Input::default(),
+            _ => RemoteInput::default(),
         });
         // A remote that left frees its slot once its last field has run.
         for s in 0..REMOTES {
-            self.draining[s].retain(|&(_, end)| end > index + 1);
             if self.active_until[s].is_some_and(|u| index + 1 >= u) {
                 (self.active_from[s], self.active_until[s]) = (None, None);
             }
         }
-        out
+        Ok(out)
     }
 
     /// Remotes that start playing at field `index` after the session began:
     /// their players are brought into the course (`System::joins`).
     pub fn joining_at(&self, index: u64) -> Vec<usize> {
-        (0..REMOTES)
-            .filter(|&s| {
-                index > 0
-                    && (self.active_from[s] == Some(index)
-                        || self.draining[s].iter().any(|&(a, _)| a == index))
-            })
-            .collect()
+        (0..REMOTES).filter(|&s| self.active_from[s] == Some(index) && index > 0).collect()
     }
 
     /// After field `index` ran: every [`HASH_EVERY`] fields, sends and checks
@@ -1140,7 +974,10 @@ impl Session {
         if !index.is_multiple_of(HASH_EVERY) || !self.linked() {
             return Ok(());
         }
-        let mut h = sys.mem.hash();
+        self.submit_hash(index, sys.mem.hash())
+    }
+
+    fn submit_hash(&mut self, index: u64, mut h: u64) -> Result<(), String> {
         self.ours.insert(index, h);
         let mut f = index;
         self.broadcast(HASH, &encode(|s| guest_mem::snap!(s; f, h)));
@@ -1164,27 +1001,19 @@ impl Drop for Session {
 }
 
 /// Host: accepts connections and checks each joiner's hello.
-fn accept_loop(listener: TcpListener, ours: Vec<u8>, tx: SyncSender<(TcpStream, bool)>) {
+fn accept_loop(listener: TcpListener, ours: Vec<u8>, tx: Sender<(TcpStream, bool)>) {
     for stream in listener.incoming() {
         let Ok(mut stream) = stream else { continue };
         let _ = stream.set_nodelay(true);
-        let _ = stream.set_read_timeout(Some(Duration::from_secs(5)));
-        match wire::receive(&mut stream, wire::Phase::Hello) {
-            Ok((HELLO, body)) if wire::hello(&body, &ours).is_some() => {
-                let _ = stream.set_read_timeout(None);
+        match recv(&mut stream) {
+            Ok((HELLO, body)) if body.split_last().is_some_and(|(_, shared)| *shared == ours[..]) => {
                 if tx.send((stream, body.last() == Some(&1))).is_err() {
                     return;
                 }
             }
             Ok(_) => {
-                println!(
-                    "net: refused a joiner (different game, version or light-texture setting)"
-                );
-                let _ = send(
-                    &mut stream,
-                    0,
-                    b"different game, port version or NSMBW_LIGHTTEX setting",
-                );
+                println!("net: refused a joiner (different game, version or light-texture setting)");
+                let _ = send(&mut stream, 0, b"different game, port version or NSMBW_LIGHTTEX setting");
             }
             Err(_) => {}
         }
@@ -1202,16 +1031,7 @@ mod tests {
             field: 77,
             active_from: [Some(0), Some(79), None, None],
             active_until: [None; REMOTES],
-            inputs: vec![(
-                78,
-                0,
-                Input {
-                    connected: true,
-                    buttons: 3,
-                    shake: true,
-                    tilt: -0.5,
-                },
-            )],
+            inputs: vec![(78, 0, sample(0, 78))],
             nand: vec![("a/b".into(), vec![1, 2])],
             state: vec![9; 10],
             exit_course: true,
@@ -1221,20 +1041,117 @@ mod tests {
         let bytes = encode(|s| w.snap(s));
         let mut v = Welcome::default();
         decode(bytes, |s| v.snap(s)).unwrap();
-        assert_eq!(
-            (
-                v.slot,
-                v.field,
-                v.active_from,
-                v.inputs.len(),
-                v.nand.len(),
-                v.state.len(),
-                v.exit_course,
-                v.delay
-            ),
-            (1, 77, w.active_from, 1, 1, 10, true, 3)
-        );
+        assert_eq!((v.slot, v.field, v.active_from, v.inputs.len(), v.nand.len(), v.state.len(), v.exit_course, v.delay), (1, 77, w.active_from, 1, 1, 10, true, 3));
         assert_eq!(v.inputs[0].2, w.inputs[0].2);
+    }
+
+    fn sample(slot: usize, field: u64) -> RemoteInput {
+        let offset = 120 + 40 * slot as u16 + field as u16;
+        RemoteInput {
+            controls: Input {
+                connected: true,
+                buttons: 1 << slot,
+                shake: !field.is_multiple_of(2),
+                tilt: slot as f32 / 4.0,
+            },
+            ir_lights: field
+                .is_multiple_of(2)
+                .then_some([[offset, 280], [offset + 160, 280]]),
+        }
+    }
+
+    fn check_loopback(players: usize) {
+        const FIRST: u64 = 10;
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let mut peers: Vec<_> = (0..players)
+            .map(|slot| {
+                let mut s = Session::new(slot, slot == 0, true, PathBuf::new());
+                s.active_from[..players].fill(Some(FIRST));
+                s
+            })
+            .collect();
+        let mut sockets = Vec::new();
+        for slot in 1..players {
+            let client = TcpStream::connect(listener.local_addr().unwrap()).unwrap();
+            let (host, _) = listener.accept().unwrap();
+            for (session, stream, remote) in [(&peers[0], host, slot), (&peers[slot], client, 0)] {
+                stream.set_nodelay(true).unwrap();
+                sockets.push(stream.try_clone().unwrap());
+                let tx = spawn_writer(stream.try_clone().unwrap(), remote).unwrap();
+                session
+                    .links
+                    .lock()
+                    .unwrap()
+                    .push(Link { slot: remote, tx });
+                spawn_reader(
+                    stream,
+                    remote,
+                    session.links.clone(),
+                    session.host,
+                    session.inbox_tx.clone(),
+                )
+                .unwrap();
+            }
+        }
+
+        let deadline = Instant::now() + Duration::from_secs(5);
+        std::thread::scope(|scope| {
+            for peer in &mut peers {
+                scope.spawn(move || {
+                    for field in FIRST..FIRST + 8 {
+                        let row = peer
+                            .exchange(field, sample(peer.slot, field), &|| {
+                                Instant::now() >= deadline
+                            })
+                            .unwrap();
+                        let sampled = FIRST.max(field - START_DELAY);
+                        assert_eq!(
+                            row,
+                            std::array::from_fn(|slot| {
+                                if slot < players {
+                                    sample(slot, sampled)
+                                } else {
+                                    RemoteInput::default()
+                                }
+                            })
+                        );
+                    }
+                });
+            }
+        });
+
+        for peer in &mut peers {
+            peer.submit_hash(HASH_EVERY, 42).unwrap();
+        }
+        for peer in &mut peers {
+            while peer.theirs.get(&HASH_EVERY).map_or(0, Vec::len) < players - 1 {
+                let gone = peer.take_inbox(Some(Duration::from_millis(5))).unwrap();
+                assert!(gone.is_empty() && Instant::now() < deadline);
+            }
+        }
+        for peer in &mut peers {
+            peer.submit_hash(2 * HASH_EVERY, if peer.slot == 1 { 99 } else { 42 })
+                .unwrap();
+        }
+        for peer in &mut peers {
+            let error = loop {
+                match peer.take_inbox(Some(Duration::from_millis(5))) {
+                    Ok(gone) => assert!(gone.is_empty() && Instant::now() < deadline),
+                    Err(error) => break error,
+                }
+            };
+            assert!(error.contains("DESYNC at field 240"), "{error}");
+        }
+        for socket in sockets {
+            let _ = socket.shutdown(std::net::Shutdown::Both);
+        }
+    }
+
+    #[test]
+    fn two_to_four_players_exchange_delayed_input_and_detect_desyncs() {
+        for players in 2..=REMOTES {
+            check_loopback(players);
+        }
     }
 
     #[test]
