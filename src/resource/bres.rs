@@ -2746,10 +2746,11 @@ pub unsafe fn res_dict_get_named(dict_ptr: usize, name: u32) -> u32 {
 /// # Confidence
 /// high - the guard, tree lookup and offset add are explicit.
 pub unsafe fn res_dict_get_section(dict_ptr: usize, key_ptr: usize) -> u32 {
-    res_dict_get_record_value(
-        platform::read_u32(dict_ptr),
-        platform::read_u32(key_ptr),
-    )
+    let dict = platform::read_u32(dict_ptr);
+    if dict == 0 {
+        return 0;
+    }
+    res_dict_get_record_value(dict, platform::read_u32(key_ptr))
 }
 
 /// Returns a named resource's zero-based dictionary index.
@@ -8168,7 +8169,7 @@ pub unsafe fn nw4r_math_aabb_set(out: usize, points: usize, count: u32) {
     let mut point = points + 0x0C;
     while remaining != 0 {
         let px = Nw4rMathVEC3::at(point).unk_0();
-        if platform::read_f32(out) <= px {
+        if !(px < platform::read_f32(out)) {
             if crate::game::layouts::RecNw4rMathAabbSetOut::at(out as usize).unk_c() < px {
                 crate::game::layouts::RecNw4rMathAabbSetOut::at(out as usize).set_unk_c( px);
             }
@@ -8176,7 +8177,7 @@ pub unsafe fn nw4r_math_aabb_set(out: usize, points: usize, count: u32) {
             platform::write_f32(out, px);
         }
         let py = Nw4rMathVEC3::at(point).unk_4();
-        if crate::game::layouts::RecNw4rMathAabbSetOut::at(out as usize).unk_4() <= py {
+        if !(py < crate::game::layouts::RecNw4rMathAabbSetOut::at(out as usize).unk_4()) {
             if crate::game::layouts::RecNw4rMathAabbSetOut::at(out as usize).unk_10() < py {
                 crate::game::layouts::RecNw4rMathAabbSetOut::at(out as usize).set_unk_10( py);
             }
@@ -8184,7 +8185,7 @@ pub unsafe fn nw4r_math_aabb_set(out: usize, points: usize, count: u32) {
             crate::game::layouts::RecNw4rMathAabbSetOut::at(out as usize).set_unk_4( py);
         }
         let pz = Nw4rMathVEC3::at(point).unk_8();
-        if crate::game::layouts::RecNw4rMathAabbSetOut::at(out as usize).unk_8() <= pz {
+        if !(pz < crate::game::layouts::RecNw4rMathAabbSetOut::at(out as usize).unk_8()) {
             if crate::game::layouts::RecNw4rMathAabbSetOut::at(out as usize).unk_14() < pz {
                 crate::game::layouts::RecNw4rMathAabbSetOut::at(out as usize).set_unk_14( pz);
             }
@@ -16251,11 +16252,10 @@ pub unsafe fn nw4r_ut_text_writer_base_calc_line_rect_impl(stream: usize, rect: 
     let zero = platform::read_f32(SDA2_TEXT_ZERO) as f64;
     let limit = platform::read_f32(SDA2_TEXT_LIMIT) as f64;
     let start = platform::read_u32(cursor);
-    let layout = stream_view.unk_60() as usize;
     let source = stream_view.unk_48() as usize;
     let tall = (stream_view.unk_4c() as f64) < limit;
 
-    let mut iterator = crate::platform::GuestLocal::new( [0_u32; 4]);
+    let mut iterator = crate::platform::GuestLocal::at_frame_unwritten(0x98, [0_u32; 4]);
     let iterator_ptr = iterator.as_mut_ptr() as usize;
     platform::call2(TEXT_SOURCE_ITERATOR_INIT, iterator_ptr as u32, source as u32);
 
@@ -16293,7 +16293,7 @@ pub unsafe fn nw4r_ut_text_writer_base_calc_line_rect_impl(stream: usize, rect: 
     // observed: the layout cursor block is five words - stream, cursor, two
     // floats the layout method may rewrite, and the "previous was printable"
     // flag. Only word 0 is written once (0x80231D5C).
-    let mut block = crate::platform::GuestLocal::new([stream as u32, start, 0_u32, 0_u32, 0_u32]);
+    let mut block = crate::platform::GuestLocal::at_frame(0xCC, [stream as u32, start, 0_u32, 0_u32, 0_u32]);
 
     loop {
         if start.wrapping_add((count as u32).wrapping_mul(2)) < platform::read_u32(iterator_ptr) {
@@ -16309,7 +16309,7 @@ pub unsafe fn nw4r_ut_text_writer_base_calc_line_rect_impl(stream: usize, rect: 
             block[4] = if printable == 0 { 1 } else { 0 };
             stream_view.set_unk_2c(pen as f32);
             if tall && ch != 10 && line_start != 0 {
-                let mut snapshot = crate::platform::GuestLocal::new( [0_u32; 0x19]);
+                let mut snapshot = crate::platform::GuestLocal::at_frame_unwritten(0xE0, [0_u32; 0x19]);
                 let base = snapshot.as_mut_ptr() as usize;
                 for offset in 0..0x64 {
                     platform::write_u8(base + offset, platform::read_u8(stream + offset));
@@ -16317,10 +16317,11 @@ pub unsafe fn nw4r_ut_text_writer_base_calc_line_rect_impl(stream: usize, rect: 
                 // observed: the probe block is a five-word copy of the layout
                 // cursor block with the snapshot in word 0
                 // (0x80231F0C..0x80232024).
-                let mut probe_block = crate::platform::GuestLocal::new( [base as u32, block[1], block[2], block[3], block[4]]);
+                let mut probe_block = crate::platform::GuestLocal::at_frame(0xB8, [base as u32, block[1], block[2], block[3], block[4]]);
                 let probe_block_ptr = probe_block.as_mut_ptr() as usize;
-                let mut probe = crate::platform::GuestLocal::new( [zero as f32; 4]);
+                let mut probe = crate::platform::GuestLocal::at_frame(0x78, [zero as f32; 4]);
                 let probe_ptr = probe.as_mut_ptr() as usize;
+                let layout = stream_view.unk_60() as usize;
                 let slot = platform::read_u32(layout) as usize;
                 let method = RecNw4rUtTextWriterBaseCalcLineRectImpl::at(slot).unk_10() as usize;
                 platform::call4(
@@ -16350,8 +16351,9 @@ pub unsafe fn nw4r_ut_text_writer_base_calc_line_rect_impl(stream: usize, rect: 
                 // observed: the same five-word block, still holding the stream
                 // in word 0 (0x80232098 `addi r6,r1,0xCC`).
                 let block_ptr = block.as_mut_ptr() as usize;
-                let mut glyph = crate::platform::GuestLocal::new( [pen as f32, zero as f32, zero as f32, zero as f32]);
+                let mut glyph = crate::platform::GuestLocal::at_frame(0x88, [pen as f32, zero as f32, zero as f32, zero as f32]);
                 let glyph_ptr = glyph.as_mut_ptr() as usize;
+                let layout = stream_view.unk_60() as usize;
                 let slot = platform::read_u32(layout) as usize;
                 let method = RecNw4rUtTextWriterBaseCalcLineRectImpl::at(slot).unk_10() as usize;
                 let kind = platform::call4(
@@ -16509,24 +16511,25 @@ pub unsafe fn nw4r_ut_text_writer_base_print_impl(stream: usize, text: usize, le
     let zero = platform::read_f32(SDA2_TEXT_ZERO) as f64;
     let centre = platform::read_f32(SDA2_TEXT_CENTRE) as f64;
     let limit = platform::read_f32(SDA2_TEXT_LIMIT) as f64;
-    let layout = stream_view.unk_60() as usize;
     let source = stream_view.unk_48() as usize;
     let tall = (stream_view.unk_4c() as f64) < limit;
 
-    let mut anchor_x = crate::platform::GuestLocal::new( stream_view.unk_2c());
-    let mut anchor_y = crate::platform::GuestLocal::new( stream_view.unk_30());
+    let mut anchor_x = crate::platform::GuestLocal::at_frame(0x14, stream_view.unk_2c());
+    let mut anchor_y = crate::platform::GuestLocal::at_frame(0x10, stream_view.unk_30());
     let mut pen_y_before = *anchor_y as f64;
+    let x_ptr = anchor_x.as_mut_ptr() as usize;
+    let y_ptr = anchor_y.as_mut_ptr() as usize;
     let mut extent = platform::in_frame(0x8023_2C10, || nw4r_ut_text_writer_base_adjust_cursor_80232c10(
         stream,
-        (anchor_x.as_mut_ptr() as *mut f32) as usize,
-        (anchor_y.as_mut_ptr() as *mut f32) as usize,
+        x_ptr,
+        y_ptr,
         text as u32,
         length as u32,
     )) as f64;
     let mut y_shift =
         (pen_y_before - stream_view.unk_30() as f64) as f32 as f64;
 
-    let mut iterator = crate::platform::GuestLocal::new( [0_u32; 4]);
+    let mut iterator = crate::platform::GuestLocal::at_frame_unwritten(0x48, [0_u32; 4]);
     let iterator_ptr = iterator.as_mut_ptr() as usize;
     platform::call2(TEXT_SOURCE_ITERATOR_INIT, iterator_ptr as u32, source as u32);
     platform::write_u32(iterator_ptr, text as u32);
@@ -16538,7 +16541,7 @@ pub unsafe fn nw4r_ut_text_writer_base_print_impl(stream: usize, text: usize, le
     // observed: the layout cursor block is five words - stream, cursor,
     // anchor X (0x74), anchor Y (0x78) and the "previous was printable" flag
     // (0x7C). See 0x802324C0..0x802324CC, 0x80232520 and 0x80232524.
-    let mut block = crate::platform::GuestLocal::new([
+    let mut block = crate::platform::GuestLocal::at_frame(0x6C, [
         stream as u32,
         text as u32,
         (*anchor_x).to_bits(),
@@ -16575,16 +16578,16 @@ pub unsafe fn nw4r_ut_text_writer_base_print_impl(stream: usize, text: usize, le
             block[1] = platform::read_u32(iterator_ptr);
             block[4] = has_previous;
             if tall && ch != 10 && line_start != last_finish {
-                let mut snapshot = crate::platform::GuestLocal::new( [0_u32; 0x19]);
+                let mut snapshot = crate::platform::GuestLocal::at_frame_unwritten(0x148, [0_u32; 0x19]);
                 let base = snapshot.as_mut_ptr() as usize;
                 for offset in 0..0x64 {
                     platform::write_u8(base + offset, platform::read_u8(stream + offset));
                 }
-                let mut probe = crate::platform::GuestLocal::new( [zero as f32; 4]);
+                let mut probe = crate::platform::GuestLocal::at_frame(0x38, [zero as f32; 4]);
                 let probe_ptr = probe.as_mut_ptr() as usize;
                 // observed: five-word copy of the layout block with the snapshot
                 // in word 0 (0x80232550..0x80232560, 0x8023264C).
-                let mut probe_block = crate::platform::GuestLocal::new( [
+                let mut probe_block = crate::platform::GuestLocal::at_frame(0x58, [
                     base as u32,
                     block[1],
                     block[2],
@@ -16592,6 +16595,7 @@ pub unsafe fn nw4r_ut_text_writer_base_print_impl(stream: usize, text: usize, le
                     block[4],
                 ]);
                 let probe_block_ptr = probe_block.as_mut_ptr() as usize;
+                let layout = stream_view.unk_60() as usize;
                 let slot = platform::read_u32(layout) as usize;
                 let method = RecNw4rUtTextWriterBasePrintImpl::at(slot).unk_10() as usize;
                 platform::call4(
@@ -16617,6 +16621,7 @@ pub unsafe fn nw4r_ut_text_writer_base_print_impl(stream: usize, text: usize, le
             let mut glyph = crate::platform::GuestLocal::new( [zero as f32; 4]);
             let glyph_ptr = glyph.as_mut_ptr() as usize;
             let block_ptr = block.as_mut_ptr() as usize;
+            let layout = stream_view.unk_60() as usize;
             let slot = platform::read_u32(layout) as usize;
             let method = RecNw4rUtTextWriterBasePrintImpl::at(slot).unk_c() as usize;
             let kind = platform::call3(method, layout as u32, ch, block_ptr as u32);
@@ -16624,18 +16629,19 @@ pub unsafe fn nw4r_ut_text_writer_base_print_impl(stream: usize, text: usize, le
             if kind == 3 {
                 let mode_word = stream_view.unk_5c();
                 if mode_word & 3 == 1 {
-                    let mut snapshot = crate::platform::GuestLocal::new( [0_u32; 0x19]);
+                    let mut snapshot = crate::platform::GuestLocal::at_frame_unwritten(0xE4, [0_u32; 0x19]);
                     let base = snapshot.as_mut_ptr() as usize;
                     copy_text_stream_without_pen(base, stream);
-                    let mut cursor = crate::platform::GuestLocal::new( block[1]);
-                    let mut rect = crate::platform::GuestLocal::new( [zero as f32; 4]);
+                    let mut cursor = crate::platform::GuestLocal::at_frame(0x0C, block[1]);
+                    let mut rect = crate::platform::GuestLocal::at_frame(0x28, [zero as f32; 4]);
                     let rect_ptr = rect.as_mut_ptr() as usize;
                     let remaining = length
                         - (block[1].wrapping_sub(text as u32) as i32) / 2;
+                    let cursor_ptr = cursor.as_mut_ptr() as usize;
                     platform::in_frame(0x8023_1CF0, || nw4r_ut_text_writer_base_calc_line_rect_impl(
                         base,
                         rect_ptr,
-                        (cursor.as_mut_ptr() as *mut u32) as usize,
+                        cursor_ptr,
                         remaining,
                     ));
                     let measured = (rect[2] - rect[0]) as f64;
@@ -16644,18 +16650,19 @@ pub unsafe fn nw4r_ut_text_writer_base_print_impl(stream: usize, text: usize, le
                     // observed: 0x80232818 `lfs r0,0x74(r1)` - block anchor X.
                     stream_view.set_unk_2c(f32::from_bits(block[2]) + delta);
                 } else if mode_word & 3 == 2 {
-                    let mut snapshot = crate::platform::GuestLocal::new( [0_u32; 0x19]);
+                    let mut snapshot = crate::platform::GuestLocal::at_frame_unwritten(0x80, [0_u32; 0x19]);
                     let base = snapshot.as_mut_ptr() as usize;
                     copy_text_stream_without_pen(base, stream);
-                    let mut cursor = crate::platform::GuestLocal::new( block[1]);
-                    let mut rect = crate::platform::GuestLocal::new( [zero as f32; 4]);
+                    let mut cursor = crate::platform::GuestLocal::at_frame(8, block[1]);
+                    let mut rect = crate::platform::GuestLocal::at_frame(0x18, [zero as f32; 4]);
                     let rect_ptr = rect.as_mut_ptr() as usize;
                     let remaining = length
                         - (block[1].wrapping_sub(text as u32) as i32) / 2;
+                    let cursor_ptr = cursor.as_mut_ptr() as usize;
                     platform::in_frame(0x8023_1CF0, || nw4r_ut_text_writer_base_calc_line_rect_impl(
                         base,
                         rect_ptr,
-                        (cursor.as_mut_ptr() as *mut u32) as usize,
+                        cursor_ptr,
                         remaining,
                     ));
                     let measured = (rect[2] - rect[0]) as f64;
