@@ -25030,7 +25030,7 @@ pub unsafe fn cx_read_uncomp_lrc(state: usize, input: usize, length: u32) -> i32
     // callees see the same bytes the target would.
     let mut model_a = crate::platform::GuestLocal::at_frame_unwritten(0x20, [0u32; 4]);
     let mut model_b = crate::platform::GuestLocal::at_frame_unwritten(0x10, [0u32; 4]);
-    let mut coder = crate::platform::GuestLocal::at_frame_unwritten(0x30, [0u32; 3]);
+    let mut coder = crate::platform::GuestLocal::at_frame_unwritten(0x30, [0u32; 5]);
     let model_a_ptr = model_a.as_mut_ptr() as usize;
     let model_b_ptr = model_b.as_mut_ptr() as usize;
     let coder_ptr = coder.as_mut_ptr() as usize;
@@ -25048,8 +25048,14 @@ pub unsafe fn cx_read_uncomp_lrc(state: usize, input: usize, length: u32) -> i32
     RcCoder801d79f0::at(coder_ptr).set_unk_4(CxUncompContext801d6850::at(state).unk_9014());
     RcCoder801d79f0::at(coder_ptr).set_unk_8(CxUncompContext801d6850::at(state).unk_9018());
 
-    let saved_byte = CxUncompContext801d6850::at(state).unk_9024();
-    let saved_word = CxUncompContext801d6850::at(state).unk_9020();
+    platform::write_u8(
+        coder_ptr + 0xc,
+        CxUncompContext801d6850::at(state).unk_9024(),
+    );
+    platform::write_u32(
+        coder_ptr + 0x10,
+        CxUncompContext801d6850::at(state).unk_9020(),
+    );
 
     let mut src = input;
     let mut left = length;
@@ -25076,7 +25082,7 @@ pub unsafe fn cx_read_uncomp_lrc(state: usize, input: usize, length: u32) -> i32
                 }
                 break;
             }
-            let next_mode = mode - 1;
+            let next_mode = mode.wrapping_sub(1);
             CxUncompContext801d6850::at(state).set_unk_9028(next_mode);
             let shift_index = next_mode as u32;
             let mut word = CxUncompContext801d6850::at(state).unk_4() as u32;
@@ -25085,18 +25091,20 @@ pub unsafe fn cx_read_uncomp_lrc(state: usize, input: usize, length: u32) -> i32
             } else if shift_index < 7 {
                 word |= (platform::read_u8(cursor) as u32) << ((6 - shift_index) * 8);
             }
-            CxUncompContext801d6850::at(state).set_unk_4((word) as i32);
+            if shift_index < 7 {
+                CxUncompContext801d6850::at(state).set_unk_4(word as i32);
+            }
             cursor += 1;
             used += 1;
-            if CxUncompContext801d6850::at(state).unk_9028() == 4 && word > 0 {
+            if CxUncompContext801d6850::at(state).unk_9028() == 4 && (word as i32) > 0 {
                 CxUncompContext801d6850::at(state).set_unk_9028(0);
             }
-            budget -= 1;
+            budget = budget.wrapping_sub(1);
             if budget == 0 && CxUncompContext801d6850::at(state).unk_9028() != 0 {
                 break;
             }
         }
-        left -= used;
+        left = left.wrapping_sub(used);
         src = cursor;
         if left == 0 {
             if CxUncompContext801d6850::at(state).unk_9028() == 0 {
@@ -25122,7 +25130,8 @@ pub unsafe fn cx_read_uncomp_lrc(state: usize, input: usize, length: u32) -> i32
         );
     }
 
-    loop {
+    // A partial refill branches directly to the writeback at 0x801D80C8.
+    while CxUncompContext801d6850::at(state).unk_9025() == 0 {
         if CxUncompContext801d6850::at(state).unk_4() < 1 {
             break;
         }
@@ -25135,13 +25144,13 @@ pub unsafe fn cx_read_uncomp_lrc(state: usize, input: usize, length: u32) -> i32
                 left,
                 (consumed.as_mut_ptr() as *mut i32) as usize,
             );
-            if symbol < 0x100 {
+            if (symbol as u16) < 0x100 {
                 let out = platform::read_u32(state) as usize;
                 platform::write_u8(out, symbol as u8);
                 platform::write_u32(state, (out + 1) as u32);
                 platform::write_u32(
                     state + CxUncompContext801d6850::OFFSET_UNK_4,
-                    CxUncompContext801d6850::at(state).unk_4() as u32 - 1,
+                    (CxUncompContext801d6850::at(state).unk_4() as u32).wrapping_sub(1),
                 );
             } else {
                 CxUncompContext801d6850::at(state).set_unk_9026(((symbol & 0xFF) + 3) as u16);
@@ -25173,16 +25182,18 @@ pub unsafe fn cx_read_uncomp_lrc(state: usize, input: usize, length: u32) -> i32
             while CxUncompContext801d6850::at(state).unk_9026() != 0 {
                 let out = platform::read_u32(state) as usize;
                 let back = (distance.wrapping_add(1) & 0xFFFF) as usize;
-                let byte = platform::read_u8(out.wrapping_sub(back));
+                let byte = platform::read_u8((out as u32).wrapping_sub(back as u32) as usize);
                 platform::write_u8(out, byte);
-                platform::write_u32(state, (out + 1) as u32);
+                platform::write_u32(state, platform::read_u32(state).wrapping_add(1));
                 platform::write_u32(
                     state + CxUncompContext801d6850::OFFSET_UNK_4,
-                    CxUncompContext801d6850::at(state).unk_4() as u32 - 1,
+                    (CxUncompContext801d6850::at(state).unk_4() as u32).wrapping_sub(1),
                 );
                 platform::write_u16(
                     state + CxUncompContext801d6850::OFFSET_UNK_9026,
-                    CxUncompContext801d6850::at(state).unk_9026() - 1,
+                    CxUncompContext801d6850::at(state)
+                        .unk_9026()
+                        .wrapping_sub(1),
                 );
             }
             if *consumed < 0 {
@@ -25212,8 +25223,8 @@ pub unsafe fn cx_read_uncomp_lrc(state: usize, input: usize, length: u32) -> i32
         state + CxUncompContext801d6850::OFFSET_UNK_9018,
         RcCoder801d79f0::at(coder_ptr).unk_8(),
     );
-    CxUncompContext801d6850::at(state).set_unk_9024(saved_byte);
-    CxUncompContext801d6850::at(state).set_unk_9020(saved_word);
+    CxUncompContext801d6850::at(state).set_unk_9024(platform::read_u8(coder_ptr + 0xc));
+    CxUncompContext801d6850::at(state).set_unk_9020(platform::read_u32(coder_ptr + 0x10));
 
     if result == 0 && CxUncompContext801d6850::at(state).unk_8() == 0 && left > 0x20 {
         return -3;
@@ -28789,12 +28800,13 @@ pub unsafe fn cx_read_uncomp_lz(state: usize, input: usize, length: u32) -> i32 
             let next = bits - 1;
             CxUncompContext801d6850::at(state).set_unk_13(next);
             let shift = next as u32;
-            let byte = platform::read_u8(cursor) as u32;
             if shift < 4 {
+                let byte = platform::read_u8(cursor) as u32;
                 let value =
                     CxUncompContext801d6850::at(state).unk_4() as u32 | byte << ((3 - shift) * 8);
                 CxUncompContext801d6850::at(state).set_unk_4((value) as i32);
             } else if shift < 7 {
+                let byte = platform::read_u8(cursor) as u32;
                 let value =
                     CxUncompContext801d6850::at(state).unk_4() as u32 | byte << ((6 - shift) * 8);
                 CxUncompContext801d6850::at(state).set_unk_4((value) as i32);
@@ -28866,13 +28878,14 @@ pub unsafe fn cx_read_uncomp_lz(state: usize, input: usize, length: u32) -> i32 
                     } else if next == 1 {
                         let byte = platform::read_u8(cursor);
                         cursor += 1;
-                        let value =
-                            CxUncompContext801d6850::at(state).unk_c() as u32 + byte as u32 * 0x100;
+                        let value = (CxUncompContext801d6850::at(state).unk_c() as u32)
+                            .wrapping_add(byte as u32 * 0x100);
                         CxUncompContext801d6850::at(state).set_unk_c((value) as i32);
                     } else if next == 0 {
                         let byte = platform::read_u8(cursor);
                         cursor += 1;
-                        let value = CxUncompContext801d6850::at(state).unk_c() as u32 + byte as u32;
+                        let value = (CxUncompContext801d6850::at(state).unk_c() as u32)
+                            .wrapping_add(byte as u32);
                         CxUncompContext801d6850::at(state).set_unk_c((value) as i32);
                     }
                     remaining = remaining.wrapping_sub(1);
@@ -28934,7 +28947,7 @@ pub unsafe fn cx_read_uncomp_lz(state: usize, input: usize, length: u32) -> i32 
         CxUncompContext801d6850::at(state).set_unk_12(8);
     }
 
-    if limit == 0 && remaining > 0x20 {
+    if CxUncompContext801d6850::at(state).unk_8() == 0 && remaining > 0x20 {
         -3
     } else {
         0
@@ -28989,9 +29002,11 @@ unsafe fn dvd_take_bits(
         }
     }
     let shift = *bits - n;
-    let value = (*acc >> shift) & ((1u32 << n) - 1);
+    // srw/slw use six count bits and yield zero for counts 32..63.
+    let mask = 1u32.checked_shl(n & 63).unwrap_or(0).wrapping_sub(1);
+    let value = acc.checked_shr(shift & 63).unwrap_or(0) & mask;
     *bits = shift;
-    Some(value)
+    ((value as i32) >= 0).then_some(value)
 }
 
 /// Decodes one bit-coded LZ block into the caller's output buffer.
@@ -29090,7 +29105,9 @@ pub unsafe fn cx_read_uncomp_lh(state: usize, input: usize, length: u32) -> i32 
         // `(extra:acc) >> (bits - 32)` is the call to `__ashrdi3` at
         // `0x802DD210`; `0x801D7008` drops the 32 bits it consumed.
         let wide = ((extra as u64) << 32) | acc as u64;
-        let value = (wide as i64) >> (bits - 32);
+        let value =
+            crate::platform::guest_fn!(0x802D_D210usize, fn(u64, u32) -> u64)(wide, bits - 32)
+                as i64;
         bits -= 32;
         // `0x801D700C`-`0x801D7024` takes the tail when the 64-bit result is
         // negative (only reachable through the sentinel above).
@@ -29147,8 +29164,7 @@ pub unsafe fn cx_read_uncomp_lh(state: usize, input: usize, length: u32) -> i32 
         if CxUncompContext801d6850::at(state).unk_890() < 0 {
             // 16-bit budget, stored byte-swapped, then expanded to
             // `(budget + 1) * 32 - 16` bits.
-            let Some(budget) =
-                dvd_take_bits(&mut src, &mut remaining, &mut acc, &mut bits, 16)
+            let Some(budget) = dvd_take_bits(&mut src, &mut remaining, &mut acc, &mut bits, 16)
             else {
                 break 'end;
             };
@@ -29159,8 +29175,7 @@ pub unsafe fn cx_read_uncomp_lh(state: usize, input: usize, length: u32) -> i32 
 
         // 9-bit code lengths for the literal/length table at `+0x0C`.
         while CxUncompContext801d6850::at(state).unk_890() > 8 {
-            let Some(value) =
-                dvd_take_bits(&mut src, &mut remaining, &mut acc, &mut bits, 9)
+            let Some(value) = dvd_take_bits(&mut src, &mut remaining, &mut acc, &mut bits, 9)
             else {
                 break 'end;
             };
@@ -29168,7 +29183,7 @@ pub unsafe fn cx_read_uncomp_lh(state: usize, input: usize, length: u32) -> i32 
             crate::game::layouts::CxUncompContext801d6850::at(state).set_arr_c(index, value as u16);
             CxUncompContext801d6850::at(state).set_unk_898((index + 1) as u32);
             let left = CxUncompContext801d6850::at(state).unk_890() as u32;
-            CxUncompContext801d6850::at(state).set_unk_890((left - 9) as i32);
+            CxUncompContext801d6850::at(state).set_unk_890(left.wrapping_sub(9) as i32);
         }
         // Trailing bits of the budget are consumed and discarded.
         while CxUncompContext801d6850::at(state).unk_890() > 0 {
@@ -29184,27 +29199,27 @@ pub unsafe fn cx_read_uncomp_lh(state: usize, input: usize, length: u32) -> i32 
 
         if CxUncompContext801d6850::at(state).unk_894() < 0 {
             // 8-bit budget with the same `(budget + 1) * 32 - 8` expansion.
-            let Some(budget) =
-                dvd_take_bits(&mut src, &mut remaining, &mut acc, &mut bits, 8)
+            let Some(budget) = dvd_take_bits(&mut src, &mut remaining, &mut acc, &mut bits, 8)
             else {
                 break 'end;
             };
             CxUncompContext801d6850::at(state).set_unk_898(1);
-            CxUncompContext801d6850::at(state).set_unk_894(((((budget & 0xFFFF) + 1) << 5) - 8) as i32);
+            CxUncompContext801d6850::at(state)
+                .set_unk_894(((((budget & 0xFFFF) + 1) << 5) - 8) as i32);
         }
 
         // 5-bit code lengths for the distance table at `+0x80C`.
         while CxUncompContext801d6850::at(state).unk_894() > 4 {
-            let Some(value) =
-                dvd_take_bits(&mut src, &mut remaining, &mut acc, &mut bits, 5)
+            let Some(value) = dvd_take_bits(&mut src, &mut remaining, &mut acc, &mut bits, 5)
             else {
                 break 'end;
             };
             let index = CxUncompContext801d6850::at(state).unk_898() as usize;
-            crate::game::layouts::CxUncompContext801d6850::at(state).set_arr_80c(index, value as u16);
+            crate::game::layouts::CxUncompContext801d6850::at(state)
+                .set_arr_80c(index, value as u16);
             CxUncompContext801d6850::at(state).set_unk_898((index + 1) as u32);
             let left = CxUncompContext801d6850::at(state).unk_894() as u32;
-            CxUncompContext801d6850::at(state).set_unk_894((left - 5) as i32);
+            CxUncompContext801d6850::at(state).set_unk_894(left.wrapping_sub(5) as i32);
         }
         while CxUncompContext801d6850::at(state).unk_894() > 0 {
             let width = CxUncompContext801d6850::at(state).unk_894() as u32 & 0xFF;
@@ -29236,7 +29251,7 @@ pub unsafe fn cx_read_uncomp_lh(state: usize, input: usize, length: u32) -> i32 
                         remaining -= 1;
                     }
                     bits -= 1;
-                    let branch = (acc >> bits) & 1;
+                    let branch = acc.checked_shr(bits & 63).unwrap_or(0) & 1;
                     let node = platform::read_u16(tree) as u32;
                     let index = ((node & 0x7F) + 1) * 2 + branch;
                     let base = (tree as u32 & !3) as usize;
@@ -29278,7 +29293,7 @@ pub unsafe fn cx_read_uncomp_lh(state: usize, input: usize, length: u32) -> i32 
                             remaining -= 1;
                         }
                         bits -= 1;
-                        let branch = (acc >> bits) & 1;
+                        let branch = acc.checked_shr(bits & 63).unwrap_or(0) & 1;
                         let node = platform::read_u16(tree) as u32;
                         let index = ((node & 7) + 1) * 2 + branch;
                         let base = (tree as u32 & !3) as usize;
@@ -29287,7 +29302,9 @@ pub unsafe fn cx_read_uncomp_lh(state: usize, input: usize, length: u32) -> i32 
                             continue;
                         }
                         tree = base;
-                        CxUncompContext801d6850::at(state).set_unk_8a6((platform::read_u16(base + index as usize * 2) as u8) as i8);
+                        CxUncompContext801d6850::at(state).set_unk_8a6(
+                            (platform::read_u16(base + index as usize * 2) as u8) as i8,
+                        );
                         break;
                     }
                 }
@@ -29307,7 +29324,7 @@ pub unsafe fn cx_read_uncomp_lh(state: usize, input: usize, length: u32) -> i32 
                         CxUncompContext801d6850::at(state).set_unk_8a4(saved as u16);
                         break 'end;
                     };
-                    distance = value | (1u32 << width);
+                    distance = value | 1u32.checked_shl(width & 63).unwrap_or(0);
                 }
                 CxUncompContext801d6850::at(state).set_unk_8a6((0xFF as u8) as i8);
 
@@ -29324,9 +29341,9 @@ pub unsafe fn cx_read_uncomp_lh(state: usize, input: usize, length: u32) -> i32 
                 let mut left = copy;
                 while left != 0 {
                     let out = platform::read_u32(state) as usize;
-                    let byte = platform::read_u8(out.wrapping_sub(back as usize));
+                    let byte = platform::read_u8((out as u32).wrapping_sub(back) as usize);
                     platform::write_u8(out, byte);
-                    platform::write_u32(state, (out + 1) as u32);
+                    platform::write_u32(state, platform::read_u32(state).wrapping_add(1));
                     left -= 1;
                 }
                 saved = 0;
