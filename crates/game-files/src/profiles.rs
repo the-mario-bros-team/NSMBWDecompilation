@@ -2,9 +2,9 @@
 //! profile numbers are separate namespaces, and several sprites can share
 //! a profile. Only the two tables and their strings are needed at load time.
 //!
-//! The addresses below describe the US rev 2 layout. Resolve them through
-//! the DOL section directory, including short names in small data. Reject
-//! other layouts rather than silently assigning actors by sprite number.
+//! The addresses below were verified on SMNE01 (disc version byte 1).
+//! The DOL section directory also resolves short names in small data.
+//! Reject other layouts to avoid silently assigning the wrong actors.
 
 use crate::{be16, be32, course, scene, Error};
 
@@ -39,8 +39,8 @@ pub(crate) fn section_tail(dol: &[u8], address: u32) -> Result<&[u8], Error> {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct ProfileId(pub u16);
 
-/// Camera-relative spawn bounds from dActorData_c, before applying the
-/// course position. Keep the four asymmetric margins in their native units.
+/// Spawn bounds relative to the actor position in dActorData_c.
+/// Keep the four asymmetric margins in their native units.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct SpawnRange {
     pub center: [i32; 2],
@@ -256,16 +256,45 @@ mod tests {
         assert!(Profiles::parse(&dol).is_err());
     }
 
-    #[test]
-    fn retail_course_placements() {
-        let Some(root) = crate::retail_files() else {
-            return;
-        };
+    fn retail_profiles() -> Option<(std::path::PathBuf, Profiles)> {
+        let root = crate::retail_files()?;
         let path = root.join("../sys/main.dol");
         if !path.is_file() {
-            return;
+            return None;
         }
-        let profiles = Profiles::parse(&std::fs::read(path).unwrap()).unwrap();
+        let table = Profiles::parse(&std::fs::read(path).unwrap()).unwrap();
+        Some((root, table))
+    }
+
+    #[test]
+    fn retail_zone_keeps_course_order() {
+        let Some((root, table)) = retail_profiles() else {
+            return;
+        };
+        let scene = scene::Loader::default()
+            .load(1, 1, |path| {
+                std::fs::read(root.join(path)).map_err(|e| Error(e.to_string()))
+            })
+            .unwrap();
+        let mut sizes = Vec::new();
+        for area in &scene.areas {
+            for zone in &area.zones {
+                let spawns = table.zone_spawns(zone).unwrap();
+                sizes.push(spawns.len());
+                assert!(spawns.iter().map(|s| &s.object).eq(zone.spawns.iter()));
+                for spawn in spawns {
+                    assert_eq!(table.name(spawn.sprite.profile), Some(spawn.name));
+                }
+            }
+        }
+        assert_eq!(sizes, [77, 2, 2]);
+    }
+
+    #[test]
+    fn retail_course_placements() {
+        let Some((root, profiles)) = retail_profiles() else {
+            return;
+        };
         let mut kinds = std::collections::BTreeSet::new();
         let mut count = 0;
         let mut coins = 0;
