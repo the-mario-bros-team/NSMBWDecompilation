@@ -19,23 +19,47 @@ pub(super) struct ActorBindings {
 
 impl ActorBindings {
     pub fn load(aliases: Option<&Path>, rules: Option<&Path>) -> io::Result<Self> {
+        let mut names = BTreeMap::new();
+        let mut profile_names = BTreeMap::new();
         let aliases = aliases
-            .map(|path| read_table(path, "alias", |value| value.parse().ok().map(ProfileId)))
+            .map(|path| {
+                read_table(path, "alias", |fields| {
+                    let (sprite, id, name) = match fields {
+                        [sprite, id] => (sprite, id, None),
+                        [sprite, id, name] if valid_name(name) => (sprite, id, Some(*name)),
+                        _ => return None,
+                    };
+                    let sprite = sprite.parse::<u16>().ok()?;
+                    let id = ProfileId(id.parse().ok()?);
+                    if let Some(name) = name {
+                        if names.get(name).is_some_and(|profile| *profile != id)
+                            || profile_names
+                                .get(&id)
+                                .is_some_and(|existing| existing != name)
+                        {
+                            return None;
+                        }
+                        names.insert(name.to_owned(), id);
+                        profile_names.insert(id, name.to_owned());
+                    }
+                    Some((sprite, id))
+                })
+            })
             .transpose()?;
         let rules = rules
             .map(|path| {
-                read_table(path, "rule", |value| match value {
-                    "pickup" => Some(ActorBehavior::Pickup),
-                    "patrol" => Some(ActorBehavior::Patrol),
-                    "launch-pad" => Some(ActorBehavior::LaunchPad),
-                    _ => None,
+                read_table(path, "rule", |fields| {
+                    let [key, behavior] = fields else { return None };
+                    let profile = key
+                        .parse()
+                        .ok()
+                        .map(ProfileId)
+                        .or_else(|| names.get(*key).copied())?;
+                    Some((profile, ActorBehavior::from_name(behavior)?))
                 })
             })
             .transpose()?
-            .unwrap_or_default()
-            .into_iter()
-            .map(|(id, behavior)| (ProfileId(id), behavior))
-            .collect();
+            .unwrap_or_default();
         Ok(Self { aliases, rules })
     }
 
@@ -60,26 +84,34 @@ impl ActorBindings {
     }
 }
 
-fn read_table<T>(
+fn valid_name(name: &str) -> bool {
+    name.as_bytes().first().is_some_and(u8::is_ascii_alphabetic)
+        && name
+            .bytes()
+            .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_'))
+}
+
+fn read_table<K: Ord, T>(
     path: &Path,
     label: &str,
-    parse_value: impl Fn(&str) -> Option<T>,
-) -> io::Result<BTreeMap<u16, T>> {
+    mut parse_row: impl FnMut(&[&str]) -> Option<(K, T)>,
+) -> io::Result<BTreeMap<K, T>> {
     let script = fs::read_to_string(path)?;
     let mut entries = BTreeMap::new();
     for (index, line) in script.lines().enumerate() {
         let text = line.split('#').next().unwrap_or_default();
-        let mut fields = text.split_ascii_whitespace();
-        let Some(id) = fields.next() else { continue };
+        let fields: Vec<_> = text.split_ascii_whitespace().collect();
+        if fields.is_empty() {
+            continue;
+        }
         let fail = || {
             io::Error::new(
                 io::ErrorKind::InvalidData,
                 format!("invalid actor {label} at line {}", index + 1),
             )
         };
-        let id = id.parse::<u16>().map_err(|_| fail())?;
-        let value = fields.next().and_then(&parse_value).ok_or_else(fail)?;
-        if fields.next().is_some() || entries.insert(id, value).is_some() {
+        let (id, value) = parse_row(&fields).ok_or_else(fail)?;
+        if entries.insert(id, value).is_some() {
             return Err(fail());
         }
     }

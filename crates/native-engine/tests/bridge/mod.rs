@@ -662,7 +662,7 @@ fn unmapped_sprite_remains_a_marker_when_its_number_matches_a_bound_profile() {
 
     let mut bytes = stage_bytes();
     let offset = u32::from_be_bytes(bytes[56..60].try_into().unwrap()) as usize;
-    for object in bytes[offset..offset + 32].chunks_exact_mut(16) {
+    for object in bytes[offset..offset + 32].as_chunks_mut::<16>().0 {
         object[2..4].copy_from_slice(&4_u16.to_be_bytes());
         object[4..6].copy_from_slice(&2_u16.to_be_bytes());
         object[12] = 1;
@@ -713,4 +713,106 @@ fn unmapped_markers_use_the_selected_entrance_area() {
     assert!(world.sprites.iter().any(|sprite| sprite.resource == 8));
     assert!(!world.sprites.iter().any(|sprite| sprite.resource == 7));
     assert!(game.session().active_stage().unwrap().actors.is_empty());
+}
+
+#[test]
+fn authored_checkpoint_and_exit_use_normal_clear_after_snapshot_restore() {
+    use native_runtime::authored_actors::ActorBehavior;
+    let mut bytes = stage_bytes();
+    let offset = u32::from_be_bytes(bytes[56..60].try_into().unwrap()) as usize;
+    for (object, x) in bytes[offset..offset + 32]
+        .as_chunks_mut::<16>()
+        .0
+        .iter_mut()
+        .zip([5_u16, 11])
+    {
+        object[2..4].copy_from_slice(&x.to_be_bytes());
+        object[4..6].copy_from_slice(&2_u16.to_be_bytes());
+        object[12] = 1;
+    }
+    let archive = CourseArchive::parse(u8_archive(&[
+        ("course1.bin", bytes),
+        ("course1_bgdatL1.bin", placements(&[[0, 0, 0, 30, 1]])),
+    ]))
+    .unwrap();
+    let mut game = engine();
+    let id = course(0, 0);
+    archive.register(&mut game, id, rules(&tilesets())).unwrap();
+    game.register_actor_rules(
+        id,
+        BTreeMap::from([
+            (ProfileId(29), ActorBehavior::Checkpoint),
+            (ProfileId(30), ActorBehavior::Exit),
+        ]),
+    )
+    .unwrap();
+    map(&mut game, 1);
+    assert_eq!(menu(&mut game, MenuAction::Confirm).screen, Screen::Stage);
+    assert!(!game.session().checkpoint_active());
+    for _ in 0..24 {
+        let observed = right(&mut game);
+        if game.session().checkpoint_active() {
+            assert!(observed
+                .cues
+                .iter()
+                .any(|&(_, cue)| cue == native_runtime::AudioCue::Checkpoint));
+            break;
+        }
+    }
+    assert!(game.session().checkpoint_active());
+    let mut restored = NativeEngine::from_snapshot(&game.snapshot()).unwrap();
+    for _ in 0..60 {
+        let frame = right(&mut game);
+        let replayed = right(&mut restored);
+        assert_eq!(frame.digests(), replayed.digests());
+        if frame.screen == Screen::CourseClear {
+            break;
+        }
+    }
+    assert_eq!(frame(&mut game).screen, Screen::CourseClear);
+    let save = Save::parse(&game.save_bytes()).unwrap();
+    assert_ne!(
+        save.regular[0].courses[0][0].0 & CourseFlags::NORMAL_EXIT,
+        0
+    );
+}
+
+#[test]
+fn spent_reward_block_stays_spent_across_engine_snapshot() {
+    use native_runtime::{authored_actors::ActorBehavior, Input};
+    let mut game = engine();
+    let id = course(0, 0);
+    game.register_course(id, spec(region(200.0, 220.0)))
+        .unwrap();
+    game.register_actor_rules(
+        id,
+        BTreeMap::from([(ProfileId(19), ActorBehavior::RewardBlock)]),
+    )
+    .unwrap();
+    map(&mut game, 1);
+    menu(&mut game, MenuAction::Confirm);
+    let input = |game: &mut NativeEngine, jump| {
+        game.tick(
+            None,
+            &[Input {
+                jump,
+                ..Input::default()
+            }],
+        )
+        .unwrap()
+    };
+    input(&mut game, true);
+    for _ in 0..24 {
+        input(&mut game, false);
+    }
+    assert_eq!(game.session().hud.coins, 1);
+    let mut restored = NativeEngine::from_snapshot(&game.snapshot()).unwrap();
+    for index in 0..25 {
+        assert_eq!(
+            input(&mut game, index == 0).digests(),
+            input(&mut restored, index == 0).digests()
+        );
+    }
+    assert_eq!(restored.session().hud.coins, 1);
+    assert_eq!(game.session().snapshot(), restored.session().snapshot());
 }

@@ -925,7 +925,11 @@ impl NativeEngine {
             let arena_cleared = self
                 .encounter()
                 .is_none_or(|arena| arena.phase() == ArenaPhase::Cleared);
-            if arena_cleared && (secret || reached(spec.normal_goal)) {
+            if arena_cleared
+                && (secret
+                    || reached(spec.normal_goal)
+                    || (!competitive && self.session.at_authored_exit()))
+            {
                 if competitive {
                     finish_match = true;
                 } else {

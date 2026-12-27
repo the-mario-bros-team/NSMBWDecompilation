@@ -25,7 +25,7 @@ use std::{
 };
 
 const MAGIC: &[u8; 4] = b"NRTS";
-const VERSION: u16 = 3;
+const VERSION: u16 = 4;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SnapshotError {
@@ -55,12 +55,21 @@ impl std::error::Error for SnapshotError {}
 impl GameSession {
     pub fn snapshot(&self) -> Vec<u8> {
         let mut output = MAGIC.to_vec();
-        let actors = self.authored_actors.enabled();
-        (if actors { VERSION } else { 2 }).write(&mut output);
+        let version = if self.authored_actors.extended() {
+            VERSION
+        } else if self.authored_actors.enabled() {
+            3
+        } else {
+            2
+        };
+        version.write(&mut output);
         self.write(&mut output);
         self.course_play.write(&mut output);
-        if actors {
+        if version >= 3 {
             self.authored_actors.write(&mut output);
+        }
+        if version >= 4 {
+            self.authored_actors.activated.write(&mut output);
         }
         output
     }
@@ -80,6 +89,13 @@ impl GameSession {
         }
         if version >= 3 {
             session.authored_actors = State::read(&mut input)?;
+            if version >= 4 {
+                session.authored_actors.activated = State::read(&mut input)?;
+            } else if session.authored_actors.extended() {
+                return Err(SnapshotError::InvalidState(
+                    "extended actor rules require version 4",
+                ));
+            }
         }
         if !input.0.is_empty() {
             return Err(SnapshotError::TrailingBytes);
@@ -409,7 +425,11 @@ state_fields!(Yoshi {
     velocity
 });
 state_enum!(CourseRole { 0 => Regular, 1 => Tower, 2 => Castle, 3 => Airship, 4 => StarRoad, 5 => Cannon, 6 => Ambush });
-state_enum!(crate::authored_actors::ActorBehavior { 0 => Pickup, 1 => Patrol, 2 => LaunchPad });
+state_enum!(crate::authored_actors::ActorBehavior {
+    0 => Pickup, 1 => Patrol, 2 => LaunchPad, 3 => RewardBlock, 4 => BreakableBlock,
+    5 => RollingHazard, 6 => RisingHazard, 7 => TransitGate, 8 => MovingPlatform,
+    9 => Checkpoint, 10 => Exit
+});
 state_fields!(CampaignCourse {
     id,
     role,

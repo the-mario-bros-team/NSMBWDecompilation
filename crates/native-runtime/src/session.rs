@@ -467,6 +467,21 @@ impl GameSession {
         self.course_play.checkpoint
     }
 
+    /// Authored normal exits feed the same save and clear path as goal bounds.
+    pub fn at_authored_exit(&self) -> bool {
+        self.phase == SessionPhase::Stage
+            && self.authored_actors.enabled()
+            && self.stage.as_ref().is_some_and(|stage| {
+                self.players.iter().enumerate().any(|(index, player)| {
+                    self.multiplayer
+                        .as_ref()
+                        .and_then(|team| team.players.get(index))
+                        .is_none_or(Multiplayer::walking)
+                        && self.authored_actors.at_exit(&stage.actors, player)
+                })
+            })
+    }
+
     pub fn assist_status(&self) -> Option<AssistStatus> {
         if self.phase != SessionPhase::Stage {
             return None;
@@ -684,7 +699,13 @@ impl GameSession {
             std::array::from_fn(|i| self.players.get(i).map_or(Vec3::ZERO, |p| p.position));
         let before_feet = std::array::from_fn(|i| self.players.get(i).map_or(0.0, |p| p.feet().y));
         let mut hazard_hits = Vec::new();
-        for (i, p) in self.players.iter_mut().enumerate() {
+        let mut interact_pressed = [false; 4];
+        for ((i, p), pressed) in self
+            .players
+            .iter_mut()
+            .enumerate()
+            .zip(&mut interact_pressed)
+        {
             let mut multiplayer_player =
                 self.multiplayer.as_mut().and_then(|m| m.players.get_mut(i));
             if multiplayer_player
@@ -696,6 +717,7 @@ impl GameSession {
             let input = inputs.get(i).copied().unwrap_or_default();
             let bit = 1 << i;
             let interact = input.interact && self.course_play.interact_held & bit == 0;
+            *pressed = interact;
             if input.interact {
                 self.course_play.interact_held |= bit;
             } else {
@@ -777,6 +799,7 @@ impl GameSession {
         }
         self.tick = self.tick.wrapping_add(1);
         let stage = self.stage.as_mut().ok_or("stage runtime missing")?;
+        let mut effects = Vec::new();
         if self.phase == SessionPhase::Stage && self.authored_actors.enabled() {
             let active = std::array::from_fn(|i| {
                 self.multiplayer
@@ -784,18 +807,30 @@ impl GameSession {
                     .and_then(|multi| multi.players.get(i))
                     .is_none_or(Multiplayer::walking)
             });
-            if self.authored_actors.tick(
+            let events = self.authored_actors.tick(
                 &mut stage.actors,
                 &self.grid,
                 Contacts {
                     players: &mut self.players,
+                    before,
                     before_feet,
+                    interact: interact_pressed,
+                    checkpoint_available: !self.course_play.checkpoint,
                     active,
                     hud: &mut self.hud,
                     audio: &mut self.audio,
                 },
-            ) {
+            );
+            if events.deleted {
                 stage.flush_actor_deletes();
+            }
+            if events.bumped {
+                effects.push(crate::render_list::EffectCue::BlockBump);
+            }
+            if let Some(checkpoint) = events.checkpoint {
+                self.course_play.spec.checkpoint = Some(checkpoint);
+                self.course_play.checkpoint = true;
+                self.audio.emit(AudioCue::Checkpoint);
             }
         }
         if self.multiplayer.is_none() {
@@ -890,7 +925,7 @@ impl GameSession {
                 lives: self.hud.lives,
                 coins: self.hud.coins,
             },
-            effects: Vec::new(),
+            effects,
         };
         Ok(SessionTick {
             tick: self.tick,

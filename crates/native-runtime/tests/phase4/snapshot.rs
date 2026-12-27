@@ -231,8 +231,24 @@ fn snapshot_rejects_bad_magic() {
 #[test]
 fn snapshot_rejects_unknown_version() {
     let mut bytes = replay_fixture().snapshot();
-    bytes[4..6].copy_from_slice(&4_u16.to_le_bytes());
-    assert_invalid(&bytes, SnapshotError::UnsupportedVersion(4));
+    bytes[4..6].copy_from_slice(&u16::MAX.to_le_bytes());
+    assert_invalid(&bytes, SnapshotError::UnsupportedVersion(u16::MAX));
+}
+
+#[test]
+fn legacy_actor_rules_keep_the_version_three_snapshot() {
+    use native_runtime::authored_actors::ActorBehavior;
+    let mut session = replay_fixture();
+    session
+        .configure_actor_rules(BTreeMap::from([(ProfileId(0x123), ActorBehavior::Patrol)]))
+        .unwrap();
+    session.tick(&[]).unwrap();
+    let bytes = session.snapshot();
+    assert_eq!(&bytes[4..6], &3_u16.to_le_bytes());
+    assert_eq!(
+        GameSession::from_snapshot(&bytes).unwrap().snapshot(),
+        bytes
+    );
 }
 
 #[test]

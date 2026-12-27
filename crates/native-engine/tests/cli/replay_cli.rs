@@ -1191,8 +1191,10 @@ fn actor_profile_manifest_rejects_duplicate_and_out_of_range_rows() {
     rejection(&options, "invalid actor alias at line 2");
     fs::write(&aliases, "7 65536\n").unwrap();
     rejection(&options, "invalid actor alias at line 1");
-    fs::write(&aliases, "7 1 extra\n").unwrap();
-    rejection(&options, "invalid actor alias at line 1");
+    for malformed in ["7 1 ridge extra\n", "7 1 123\n"] {
+        fs::write(&aliases, malformed).unwrap();
+        rejection(&options, "invalid actor alias at line 1");
+    }
 }
 
 #[test]
@@ -1242,4 +1244,118 @@ fn archived_profile_aliases_apply_rules_and_preserve_deterministic_playback() {
         field(&out, "replay_digest"),
         field(&before, "replay_digest")
     );
+}
+
+#[test]
+fn authored_named_profile_records_and_verifies_replay() {
+    let tmp = Scratch::new();
+    let (_, tiles) = authored(&tmp);
+    let arc = tmp.path("named-exit.arc");
+    let mut course = stage_bytes();
+    let offset = u32::from_be_bytes(course[56..60].try_into().unwrap()) as usize;
+    course[offset + 4..offset + 6].copy_from_slice(&2_u16.to_be_bytes());
+    fs::write(
+        &arc,
+        pack(&[(
+            "course",
+            &[
+                ("course1.bin", course),
+                ("course1_bgdatL1.bin", placements(&[[0, 0, 0, 25, 1]])),
+            ],
+        )]),
+    )
+    .unwrap();
+    let aliases = tmp.path("aliases.tsv");
+    let rules = tmp.path("rules.txt");
+    let replay = tmp.path("authored.nirp");
+    fs::write(&aliases, "7 1001 ridge-exit\n").unwrap();
+    fs::write(&rules, "ridge-exit exit\n").unwrap();
+    let report = stdout(run(&[
+        "--audit-course-actors",
+        path(&arc),
+        "--actor-profiles",
+        path(&aliases),
+        "--actor-rules",
+        path(&rules),
+    ]));
+    assert_eq!(field(&report, "behavior_rule_instances"), "1");
+    let run_args = [
+        "--course-arc",
+        path(&arc),
+        "--tileset",
+        "0",
+        path(&tiles),
+        "--ticks",
+        "24",
+        "--actor-profiles",
+        path(&aliases),
+        "--actor-rules",
+        path(&rules),
+    ];
+    let record = [
+        run_args.as_slice(),
+        &[
+            "--record-replay",
+            path(&replay),
+            "--inputs",
+            "rrrrrrrrrrrrrrrrrrrrrrrr",
+        ],
+    ]
+    .concat();
+    let play = [
+        run_args.as_slice(),
+        &["--play-replay", path(&replay), "--verify-determinism"],
+    ]
+    .concat();
+    let recorded = stdout(run(&record));
+    assert_eq!(field(&recorded, "screen"), "CourseClear");
+    let played = stdout(run(&play));
+    assert_eq!(field(&played, "determinism_verified"), "true");
+    for key in ["pixel_digest", "pcm_digest", "state_digest"] {
+        assert_eq!(field(&recorded, key), field(&played, key));
+    }
+}
+
+#[test]
+fn actor_manifests_reject_ambiguous_names_and_duplicate_rules_after_resolution() {
+    let tmp = Scratch::new();
+    let (arc, _) = authored(&tmp);
+    let aliases = tmp.path("aliases.tsv");
+    let rules = tmp.path("rules.txt");
+    for (manifest, rule, error) in [
+        (
+            "7 1001 ridge-cache\n8 1002 ridge-cache\n",
+            "ridge-cache pickup\n",
+            "alias",
+        ),
+        (
+            "7 1001 ridge-cache\n8 1001 grove-cache\n",
+            "ridge-cache pickup\n",
+            "alias",
+        ),
+        (
+            "7 1001 ridge-cache\n",
+            "unknown pickup\n1001 pickup\n",
+            "rule",
+        ),
+        (
+            "7 1001 ridge-cache\n",
+            "ridge-cache pickup\n1001 pickup\n",
+            "rule",
+        ),
+    ] {
+        fs::write(&aliases, manifest).unwrap();
+        fs::write(&rules, rule).unwrap();
+        let output = run(&[
+            "--audit-course-actors",
+            path(&arc),
+            "--actor-profiles",
+            path(&aliases),
+            "--actor-rules",
+            path(&rules),
+        ]);
+        assert!(!output.status.success());
+        assert!(String::from_utf8_lossy(&output.stderr)
+            .contains(&format!("invalid actor {error} at line")));
+    }
 }

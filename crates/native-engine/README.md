@@ -89,9 +89,23 @@ The run plays all nine worlds, takes the six secret cannon routes, clears the ei
 
 `--audit-course-actors PATH` reads one archive or the `.arc` files in a directory and reports aggregate sprite instances, type frequencies, and unreadable archives. With `--actor-rules PATH`, the report also counts instances and archives with declared rules. These counts measure declared profile rules. Course geometry, tileset behavior, and retail gameplay compatibility have separate coverage requirements.
 
-For caller-authored courses, `--course-arc PATH --actor-rules RULES --ticks N` uses a text file with a decimal profile number and one behavior per line. Available behaviors are `pickup` (one coin), `patrol` (short horizontal motion, stomp and contact knockback), and `launch-pad` (a bounce from above). Blank lines and comments beginning with `#` are accepted. The archive CLI uses sprite type as profile number. Rules run in story mode, and profiles with no rule remain markers.
+For caller-authored courses, `--course-arc PATH --actor-rules RULES --ticks N` uses a text file with a profile number or declared profile name and one behavior per line. Blank lines and comments beginning with `#` are accepted. Rules run in story mode, and profiles with no rule remain markers.
 
-Provide `--actor-profiles ALIASES` with either `--course-arc` or `--audit-course-actors` to separate a course's sprite type from its native profile ID. Each row contains two decimal numbers, sprite type followed by profile ID. Several sprite types can point to one profile. An explicit manifest uses only listed aliases for behavior, while unlisted sprites remain visible as static markers in their area. Omitting the manifest retains the authored archive's identity convention. Rules continue to use profile IDs.
+| Behavior | Interaction |
+|---|---|
+| `pickup` | Collect one coin on contact. |
+| `patrol` | Stomp a short-range walker. Side contact knocks the player back. |
+| `launch-pad` | Bounce on landing. |
+| `reward-block` | Bump from below for one coin. The spent block stays solid. |
+| `breakable-block` | Bump from below to clear the block and earn points. |
+| `rolling-hazard` | Stomp to set the obstacle rolling. |
+| `rising-hazard` | Contact causes knockback during the extended part of its cycle. |
+| `transit-gate` | Place exactly two gates with the same profile in one area. A fresh interact press next to a gate moves the player to its partner. |
+| `moving-platform` | Land on the platform to ride it horizontally. |
+| `checkpoint` | Touch to record a story respawn point. |
+| `exit` | Touch to request a normal course clear. Existing course clear conditions still apply. |
+
+Provide `--actor-profiles ALIASES` with either `--course-arc` or `--audit-course-actors` to separate a course's sprite type from its native profile ID. Each row contains two decimal numbers, sprite type followed by profile ID, and an optional name such as `7 1001 ridge-cache`. Use `ridge-cache reward-block` or `1001 reward-block` in the rules file. Names start with an ASCII letter and can contain letters, digits, hyphens, and underscores. Several sprite types can point to one profile, with one unique name per named profile. An explicit manifest uses only listed aliases for behavior, while unlisted sprites remain visible as static markers in their area. Omitting the manifest retains the authored archive's identity convention.
 
 The audit reports `profile_alias_instances`, `profile_alias_types`, and `archives_with_all_profile_aliases` for the records described by the manifest. Behavior coverage uses the resolved profiles and the supplied rules. Each frequency row reports its explicit `profile_alias` and whether the resulting profile has a rule. Complete-archive counts apply to parsed archives containing sprite records.
 
