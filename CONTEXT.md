@@ -49,7 +49,7 @@ claims are released. Still held:
   reach (not the nested or wrong-return bodies), and version 10 `.brlyt`/`.brlan` in `gx::host_rlyt`.
 
 - Free-AI worker (FreeLLMAPI + Aider on Jett's PC, branch `free-ai`), since 2026-12-19: only the rows in `docs/free-ai/queue.tsv` (today: readability-only passes over the untabled `src/subsystems/` bodies), one function per commit, each checked by a `-Set` lockstep run; reaches `rust-guest-memory` only by a merge after a full gate. How it works: `docs/free-ai/PLAN.md`. If you claim `src/subsystems/`, the worker drops those rows on its next run.
-- Ryan's AI, since 2026-12-19: Phase 2 Scenes C lockstep sweep (`scripts/scenes/c.txt`: `mp-free`, `mp-coin`, `wm-2..wm-9` press scripts and any unheld failures found) and `README.md` progress refresh.
+- Ryan's AI, since 2026-12-27: `crates/diff-test` crashes/hangs and unheld differential-test failure fixes from `scripts/rust-diff.ps1` (released the 2026-12-19 Scenes C hold: `README.md` refreshed Dec 24, and Scenes C is blocked on this host by missing `bca.bin`).
 
 Released 2026-12-22 on the owner's instruction to reassign what is left (untouched since their last
 commit; take them back by writing a line here): Codex (Phase 3, Phase 4 readers; 12-06), Jett's AI
