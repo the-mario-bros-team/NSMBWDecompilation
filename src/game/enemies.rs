@@ -31298,10 +31298,11 @@ pub unsafe fn spawn_hit_effect_80096d60(_this: usize, other: usize) {
     // observed: the two ankle vectors are the original's `r1+0x14` and
     // `r1+8`, the effect position `r1+0x20` (`addi r3/r5,r1,..`).
     let mut first = crate::platform::GuestLocal::at_frame_unwritten(0x14, [0f32; 3]);
-    platform::in_frame(0x8005_82F0u32, || crate::game::player::da_pl_base_get_ankle_center_pos(first.as_mut_ptr() as usize, other));
+    // `bl 0x800582F0`, called by address as the listing does.
+    platform::call2(0x8005_82F0, first.as_mut_ptr() as u32, other as u32);
 
     let mut second = crate::platform::GuestLocal::at_frame_unwritten(8, [0f32; 3]);
-    platform::in_frame(0x8005_82F0u32, || crate::game::player::da_pl_base_get_ankle_center_pos(second.as_mut_ptr() as usize, other));
+    platform::call2(0x8005_82F0, second.as_mut_ptr() as u32, other as u32);
 
     let mut point = crate::platform::GuestLocal::at_frame_unwritten(0x20, [0f32; 3]);
     point[0] = first[0];

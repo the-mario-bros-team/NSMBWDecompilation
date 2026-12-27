@@ -6980,7 +6980,8 @@ pub unsafe fn da_pl_base_set_hip_attack_effect(player: usize) {
 
     if crate::game::layouts::DaPlBase::at(player as usize).flags_10d4() & 0x1800_0000 == 0 {
         let scale = call_actor_slot(player, 0xE8, 0xFFFF_FFFF) as u8;
-        da_pl_base_set_land_smoke_effect(player, scale as u32);
+        // `bl 0x8004CB30`, called by address as the listing does.
+        platform::call2(0x8004_CB30, player as u32, scale as u32);
     }
 
     if (DaPlBase::at(player).state()) as i32 == 5 {

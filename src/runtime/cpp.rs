@@ -9299,7 +9299,8 @@ pub unsafe fn egg_effect_manager_draw(object: usize, arg2: u32, index: usize, ar
 pub unsafe fn egg_effect_manager_change_texture(manager: usize, table: usize, descriptor: usize) {
     let owner = call0_u32(0x8029_4B20);
     let mut index: u32 = 0;
-    let mut target_word: crate::platform::GuestLocal<u32> = crate::platform::GuestLocal::new(0);
+    // observed: the output word is the original's `r1+8` (`addi r3,r1,8`).
+    let mut target_word: crate::platform::GuestLocal<u32> = crate::platform::GuestLocal::at_frame_unwritten(8, 0);
 
     loop {
         index = platform::call2(0x8022_8FF0, 0x8042_4CE8, index);
@@ -9323,10 +9324,14 @@ pub unsafe fn egg_effect_manager_change_texture(manager: usize, table: usize, de
 
         let target = *target_word as usize;
         if target != 0 {
+            // observed: the target word at `r1+8` is reloaded before each store,
+            // and both descriptor halfwords are loaded before the `+4` store.
+            let desc = crate::game::layouts::RecEggEffectManagerChangeTextureDescriptor::at(descriptor as usize);
             SdkEffectTextureTarget::at(target).set_unk_c(platform::read_u8(descriptor));
-            SdkEffectTextureTarget::at(target).set_unk_4(crate::game::layouts::RecEggEffectManagerChangeTextureDescriptor::at(descriptor as usize).unk_2());
-            SdkEffectTextureTarget::at(target).set_unk_6(crate::game::layouts::RecEggEffectManagerChangeTextureDescriptor::at(descriptor as usize).unk_4());
-            SdkEffectTextureTarget::at(target).set_unk_1c(table as u32);
+            let (half_2, half_4) = (desc.unk_2(), desc.unk_4());
+            SdkEffectTextureTarget::at(*target_word as usize).set_unk_4(half_2);
+            SdkEffectTextureTarget::at(*target_word as usize).set_unk_6(half_4);
+            SdkEffectTextureTarget::at(*target_word as usize).set_unk_1c(table as u32);
         }
     }
 }

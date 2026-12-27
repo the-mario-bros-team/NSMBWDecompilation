@@ -392,6 +392,16 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+- **2026-12-27, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 28:**
+  - `diff-test` final five: **`0x802D9670` passes** (output word at `r1+8`; the target reloaded before each store,
+    both descriptor halfwords loaded before the `+4` store). Still failing: `0x80079E80` (signed point compare and a
+    wrapping add fixed; the `+0xC4` axis switch / `+0x8FE88`/`+0x8FE8C` stores and the NaN-sense compares after
+    `0x8007A558` still differ), `0x80187710` and `0x8028FEA0` (the next call reads a leftover r5 / f6 that
+    `GuestCallResult` cannot forward; needs r5/f-register results from `call_registers`), `0x801769B0`.
+  - Live replay targets (all pass locally): `0x80096D60` (ankle vectors via `bl 0x800582F0` by address),
+    `0x80048C70` (`0x8004CB30` by address), `0x8008FC40` and `0x8008FC80` (`0x8008F9F0` by address; it builds its
+    path buffer on its own frame). `0x808D5930` (REL, runtime address) not located.
+
 - **2026-12-27, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 27:** 8 of the final 13 pass in a local debug
   `diff-test --only`: `0x8014C410`, `0x80130C10`, `0x80128370` (leftover-r4 chains through every r3-only call; helpers
   by address), `0x800A0A30` (NaN: 1 unless `speed.x >= limit`), `0x8004BC80` (all rate arms follow `bc 4,0`, NaN
