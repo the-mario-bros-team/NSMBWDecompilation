@@ -15103,13 +15103,13 @@ pub unsafe fn viewport_record_from_source_spans_and_frame(source: usize, frame: 
     let dx = ((f_90 / den_y) * width) as f64;
     let dh = (low_scale * f_a0 * height) as f64;
 
-    let mut matrix = crate::platform::GuestLocal::new( [0u32; 4]);
+    let mut matrix = crate::platform::GuestLocal::at_frame_unwritten(0x8, [0u32; 4]);
     platform::call4(
         W102_VIEW_CALC,
-        matrix.as_mut_ptr() as u32,
-        matrix.as_mut_ptr().wrapping_add(1) as u32,
-        matrix.as_mut_ptr().wrapping_add(2) as u32,
         matrix.as_mut_ptr().wrapping_add(3) as u32,
+        matrix.as_mut_ptr().wrapping_add(2) as u32,
+        matrix.as_mut_ptr().wrapping_add(1) as u32,
+        matrix.as_mut_ptr().wrapping_add(0) as u32,
     );
 
     let base = read_f32(W102_F_6780) as f64;
@@ -15117,13 +15117,13 @@ pub unsafe fn viewport_record_from_source_spans_and_frame(source: usize, frame: 
     s_viewport_record_s.set_origin_y((base + dz) as f32);
 
     // observed: each of the three terms is rounded to f32 before the sum.
-    let x0 = (double_of(matrix[0]) - basis) as f32;
-    let x1 = (base * (((double_of(matrix[2]) - basis) as f32) as f64)) as f32;
+    let x0 = (double_of(matrix[3]) - basis) as f32;
+    let x1 = (base * (((double_of(matrix[1]) - basis) as f32) as f64)) as f32;
     let x2 = (dx - ((base * dy) as f32) as f64) as f32;
     s_viewport_record_s.set_unk_0(x0 + x1 + x2);
 
-    let y0 = (double_of(matrix[1]) - basis) as f32;
-    let y1 = (base * (((double_of(matrix[3]) - basis) as f32) as f64)) as f32;
+    let y0 = (double_of(matrix[2]) - basis) as f32;
+    let y1 = (base * (((double_of(matrix[0]) - basis) as f32) as f64)) as f32;
     let y2 = (dh - ((base * dz) as f32) as f64) as f32;
     s_viewport_record_s.set_y(y0 + y1 + y2);
 

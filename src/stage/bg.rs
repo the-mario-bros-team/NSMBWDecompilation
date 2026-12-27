@@ -4385,10 +4385,10 @@ pub unsafe fn d_bg_c_smooth_scroll_bounds(scene: usize, dst: usize, src: usize, 
             let band = read_f32(W96_F_SCENE_D);
             let step = read_f32(W109_F_0_005);
             let step_slow = read_f32(W109_F_0_0001);
-            let mut d0 = crate::platform::GuestLocal::new(x0);
-            let mut d1 = crate::platform::GuestLocal::new(z0);
-            let mut d2 = crate::platform::GuestLocal::new(x1);
-            let mut d3 = crate::platform::GuestLocal::new(z1);
+            let mut d0 = crate::platform::GuestLocal::at_frame(0x14, x0);
+            let mut d1 = crate::platform::GuestLocal::at_frame(0x10, z0);
+            let mut d2 = crate::platform::GuestLocal::at_frame(0xc, x1);
+            let mut d3 = crate::platform::GuestLocal::at_frame(0x8, z1);
 
             let gate0 = x0 <= x_min
                 && x_min <= (DBg::at(manager as usize).unk_38() + half * DBg::at(manager as usize).unk_40());

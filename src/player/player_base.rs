@@ -709,7 +709,7 @@ pub unsafe fn da_pl_base_set_sand_move_speed(player: usize) -> u32 {
         return 0;
     }
 
-    let mut entry = crate::platform::GuestLocal::new( [0u32; 5]);
+    let mut entry = crate::platform::GuestLocal::at_frame_unwritten(0x8, [0u32; 5]);
     let has_state = platform::call2(
         0x8005_E7A0,
         (player + ACTOR_MOVE_STATE) as u32,
@@ -3178,7 +3178,7 @@ pub unsafe fn da_pl_base_air_power_set(player: usize) {
     let table = ALT_ANIM_RATE_TABLE + if variant != 0 { 0x1C } else { 0 };
 
     // observed: the Ghidra stack slot is `int[4]`; only word 0 is read.
-    let mut entry = crate::platform::GuestLocal::new( [0u32; 4]);
+    let mut entry = crate::platform::GuestLocal::at_frame_unwritten(0x8, [0u32; 4]);
     let has_entry = platform::call2(
         0x8005_E7A0,
         (player + ACTOR_MOVE_STATE) as u32,

@@ -18546,7 +18546,7 @@ pub unsafe fn gx_token_interrupt_handler(_arg: u32, restore_arg: u32) {
     let status = platform::read_u16(block + 0xE);
     let callback = platform::read_u32(SDA_GX_RETRACE_CALLBACK_B);
     if callback != 0 {
-        let mut scratch = crate::platform::GuestLocal::new( [0u8; 0x2D0]);
+        let mut scratch = crate::platform::GuestLocal::at_frame_unwritten(0x8, [0u8; 0x2D0]);
         let area = scratch.as_mut_ptr() as u32;
         platform::call1(DSP_SAVECTL_A, area);
         platform::call1(DSP_SAVECTL_B, area);
@@ -18589,11 +18589,11 @@ pub unsafe fn gx_finish_interrupt_handler(_arg: u32, restore_arg: u32) {
     platform::write_u8(SDA_GX_RETRACE_DONE, 1);
     let callback = platform::read_u32(SDA_GX_RETRACE_CALLBACK);
     if callback != 0 {
-        let mut scratch = crate::platform::GuestLocal::new( [0u8; 0x2D4]);
+        let mut scratch = crate::platform::GuestLocal::at_frame_unwritten(0x8, [0u8; 0x2D4]);
         let area = scratch.as_mut_ptr() as u32;
         platform::call1(DSP_SAVECTL_A, area);
         platform::call1(DSP_SAVECTL_B, area);
-        platform::call0(callback as usize);
+        platform::call1(callback as usize, area);
         platform::call1(DSP_SAVECTL_A, area);
         platform::call1(DSP_SAVECTL_B, restore_arg);
     }
@@ -27379,11 +27379,11 @@ pub unsafe fn gxcp_interrupt_handler(_arg1: u32, param_2: u32) {
         platform::write_u16(block + 2, word as u16);
         let callback = platform::read_u32(SDA_GX_COMPLETION_CALLBACK);
         if callback != 0 {
-            let mut context = crate::platform::GuestLocal::new( [0u8; 0x2D0]);
+            let mut context = crate::platform::GuestLocal::at_frame_unwritten(0x8, [0u8; 0x2D0]);
             let base = context.as_mut_ptr() as u32;
             platform::call1(OS_SAVE_CONTEXT, base);
             platform::call1(OS_RESTORE_CONTEXT, base);
-            platform::call0(callback as usize);
+            platform::call1(callback as usize, base);
             platform::call1(OS_SAVE_CONTEXT, base);
             platform::call1(OS_RESTORE_CONTEXT, param_2);
         }
