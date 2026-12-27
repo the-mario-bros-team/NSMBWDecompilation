@@ -10,8 +10,8 @@ use crate::platform::{
 
 /// The method at `slot` of the vtable stored at `object + table`.
 unsafe fn virtual_method(object: usize, table: usize, slot: usize) -> usize {
-    let vtable = read_u32(object + table) as usize;
-    read_u32(vtable + slot) as usize
+    let vtable = read_u32((object as u32).wrapping_add(table as u32) as usize) as usize;
+    read_u32((vtable as u32).wrapping_add(slot as u32) as usize) as usize
 }
 
 /// Virtual `+0xD4` of the actor's vtable with a state id.

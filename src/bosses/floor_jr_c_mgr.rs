@@ -276,26 +276,34 @@ pub unsafe fn init_interface_record_80685b50(record: usize) -> usize {
 /// `param_1 != -0x4E0`, which is recorded below as an `// observed:` note.
 pub unsafe fn da_floor_jr_c_mgr_destruct(actor: usize, free: i32) -> usize {
     if actor != 0 {
-        // observed: `param_1 != -0x4E0` in the C is the null test of the
-        // embedded block address, which is always true for a live object.
-        DaFloorJrCMgr::at(actor).set_unk_4e0(crate::platform::rel(0x807E_E144));
-        let owned = DaFloorJrCMgr::at(actor).unk_4e8();
-        if owned != 0 {
-            abi_call1!(0x802B_9290, owned - 0x10);
-            DaFloorJrCMgr::at(actor).set_unk_4e8(0);
-        }
+        // observed: `addic. r31,r3,0x4D4` and `addic. r0,r31,0xC` are the
+        // compiler's null tests of the embedded blocks' addresses (`+0x4D4`,
+        // `+0x4E0`), computed in 32 bits.
+        if crate::platform::member_addr_nonzero(actor, 0x4D4) {
+            if crate::platform::member_addr_nonzero(actor, 0x4E0) {
+                DaFloorJrCMgr::at(actor).set_unk_4e0(crate::platform::rel(0x807E_E144));
+                let owned = DaFloorJrCMgr::at(actor).unk_4e8();
+                if owned != 0 {
+                    abi_call1!(0x802B_9290, owned.wrapping_sub(0x10));
+                    DaFloorJrCMgr::at(actor).set_unk_4e8(0);
+                }
+            }
 
-        DaFloorJrCMgr::at(actor).set_unk_4d4(crate::platform::rel(0x807E_DF70));
-        let owned = DaFloorJrCMgr::at(actor).unk_4dc();
-        if owned != 0 {
-            // observed: the C prints this call without an argument.
-            abi_call1!(0x802B_9290, owned);
-            DaFloorJrCMgr::at(actor).set_unk_4dc(0);
+            DaFloorJrCMgr::at(actor).set_unk_4d4(crate::platform::rel(0x807E_DF70));
+            let owned = DaFloorJrCMgr::at(actor).unk_4dc();
+            if owned != 0 {
+                // observed: the C prints this call without an argument.
+                abi_call1!(0x802B_9290, owned);
+                DaFloorJrCMgr::at(actor).set_unk_4dc(0);
+            }
         }
 
         abi_call4!(0x802D_CA98, actor + DaFloorJrCMgr::OFFSET_UNK_474, crate::platform::rel(0x8068_5BA0u32), 0x18, 4);
-        abi_call2!(0x802B_E7C0, actor + DaFloorJrCMgr::OFFSET_UNK_464, 0xFFFF_FFFF);
-        abi_call2!(0x802B_E7C0, actor + DaFloorJrCMgr::OFFSET_UNK_458, 0);
+        // observed: `addic. r31,r29,0x458` guards both member destructors.
+        if crate::platform::member_addr_nonzero(actor, DaFloorJrCMgr::OFFSET_UNK_458) {
+            abi_call2!(0x802B_E7C0, actor + DaFloorJrCMgr::OFFSET_UNK_464, 0xFFFF_FFFF);
+            abi_call2!(0x802B_E7C0, actor + DaFloorJrCMgr::OFFSET_UNK_458, 0);
+        }
         abi_call2!(0x8006_7270, actor, 0);
         if free > 0 {
             abi_call1!(0x8016_2920, actor);

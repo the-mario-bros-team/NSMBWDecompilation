@@ -1167,7 +1167,7 @@ pub(crate) unsafe fn flag_clear(actor: usize, bit: u32) {
 #[inline]
 pub(crate) unsafe fn vcall0(object: usize, slot: usize) -> u32 {
     let vtable = platform::read_u32(object) as usize;
-    let entry = platform::read_u32(vtable + slot) as usize;
+    let entry = platform::read_u32((vtable as u32).wrapping_add(slot as u32) as usize) as usize;
     platform::call1(entry, object as u32)
 }
 
@@ -1662,7 +1662,7 @@ pub(crate) const FUN_802DCBFC: usize = 0x802D_CBFC;
 #[inline]
 pub(crate) unsafe fn vcall1(object: usize, slot: usize, arg: u32) -> u32 {
     let vtable = platform::read_u32(object) as usize;
-    let entry = platform::read_u32(vtable + slot) as usize;
+    let entry = platform::read_u32((vtable as u32).wrapping_add(slot as u32) as usize) as usize;
     platform::call2(entry, object as u32, arg)
 }
 
@@ -2652,7 +2652,7 @@ pub(crate) const FUN_800D5790: usize = 0x800D_5790;
 #[inline]
 pub(crate) unsafe fn vcall2(object: usize, slot: usize, a: u32, b: u32) -> u32 {
     let vtable = platform::read_u32(object) as usize;
-    let entry = platform::read_u32(vtable + slot) as usize;
+    let entry = platform::read_u32((vtable as u32).wrapping_add(slot as u32) as usize) as usize;
     platform::call3(entry, object as u32, a, b)
 }
 
@@ -2666,7 +2666,7 @@ pub(crate) unsafe fn vcall2(object: usize, slot: usize, a: u32, b: u32) -> u32 {
 #[inline]
 pub(crate) unsafe fn vcall_f64(object: usize, slot: usize, a: f64) -> u32 {
     let vtable = platform::read_u32(object) as usize;
-    let entry = platform::read_u32(vtable + slot) as usize;
+    let entry = platform::read_u32((vtable as u32).wrapping_add(slot as u32) as usize) as usize;
     let f = crate::platform::guest_fn!(entry, fn(usize, f64) -> u32);
     f(object, a)
 }
@@ -2678,7 +2678,7 @@ pub(crate) unsafe fn vcall_f64(object: usize, slot: usize, a: f64) -> u32 {
 #[inline]
 pub(crate) unsafe fn vcall_f64_f64_u32(object: usize, slot: usize, a: f64, b: f64, c: u32) -> u32 {
     let vtable = platform::read_u32(object) as usize;
-    let entry = platform::read_u32(vtable + slot) as usize;
+    let entry = platform::read_u32((vtable as u32).wrapping_add(slot as u32) as usize) as usize;
     let f = crate::platform::guest_fn!(entry, fn(usize, f64, f64, u32) -> u32);
     f(object, a, b, c)
 }
@@ -2996,7 +2996,7 @@ pub(crate) unsafe fn call_u32_f32(addr: usize, a: u32) -> f32 {
 #[inline]
 pub(crate) unsafe fn vcall60_0(object: usize, slot: usize) -> u32 {
     let vtable = RecVcall600Object::at(object).unk_60() as usize;
-    let entry = platform::read_u32(vtable + slot) as usize;
+    let entry = platform::read_u32((vtable as u32).wrapping_add(slot as u32) as usize) as usize;
     platform::call1(entry, object as u32)
 }
 
@@ -3013,7 +3013,7 @@ pub(crate) unsafe fn vcall60_0(object: usize, slot: usize) -> u32 {
 #[inline]
 pub(crate) unsafe fn vcall60_1(object: usize, slot: usize, a: u32) -> u32 {
     let vtable = RecVcall601Object::at(object).unk_60() as usize;
-    let entry = platform::read_u32(vtable + slot) as usize;
+    let entry = platform::read_u32((vtable as u32).wrapping_add(slot as u32) as usize) as usize;
     platform::call2(entry, object as u32, a)
 }
 
@@ -3031,7 +3031,7 @@ pub(crate) unsafe fn vcall60_1(object: usize, slot: usize, a: u32) -> u32 {
 #[inline]
 pub(crate) unsafe fn vcall60_2(object: usize, slot: usize, a: u32, b: u32) -> u32 {
     let vtable = RecVcall602Object::at(object).unk_60() as usize;
-    let entry = platform::read_u32(vtable + slot) as usize;
+    let entry = platform::read_u32((vtable as u32).wrapping_add(slot as u32) as usize) as usize;
     platform::call3(entry, object as u32, a, b)
 }
 
@@ -3048,7 +3048,7 @@ pub(crate) unsafe fn vcall60_2(object: usize, slot: usize, a: u32, b: u32) -> u3
 #[inline]
 pub(crate) unsafe fn vcall60_f64(object: usize, slot: usize, a: f64) -> u32 {
     let vtable = RecVcall60F64Object::at(object).unk_60() as usize;
-    let entry = platform::read_u32(vtable + slot) as usize;
+    let entry = platform::read_u32((vtable as u32).wrapping_add(slot as u32) as usize) as usize;
     let f = crate::platform::guest_fn!(entry, fn(usize, f64) -> u32);
     f(object, a)
 }
@@ -3359,7 +3359,7 @@ pub(crate) const FUN_800552D0: usize = 0x8005_52D0;
 #[inline]
 pub(crate) unsafe fn vcall4(object: usize, slot: usize, a: u32, b: u32, c: u32) -> u32 {
     let vtable = platform::read_u32(object) as usize;
-    let entry = platform::read_u32(vtable + slot) as usize;
+    let entry = platform::read_u32((vtable as u32).wrapping_add(slot as u32) as usize) as usize;
     platform::call4(entry, object as u32, a, b, c)
 }
 
@@ -3374,7 +3374,7 @@ pub(crate) unsafe fn vcall4(object: usize, slot: usize, a: u32, b: u32, c: u32) 
 #[inline]
 pub(crate) unsafe fn vcall6(object: usize, slot: usize, a: u32, b: u32, c: u32, d: u32, e: u32) -> u32 {
     let vtable = platform::read_u32(object) as usize;
-    let entry = platform::read_u32(vtable + slot) as usize;
+    let entry = platform::read_u32((vtable as u32).wrapping_add(slot as u32) as usize) as usize;
     platform::call6(entry, object as u32, a, b, c, d, e)
 }
 
@@ -10070,7 +10070,7 @@ pub(crate) unsafe fn w102_call_f64_0(addr: usize) -> f64 {
 #[inline]
 pub(crate) unsafe fn vcall60_f64_u32(object: usize, slot: usize, a: f64, b: u32) -> u32 {
     let vtable = RecVcall60F64U32Object::at(object).unk_60() as usize;
-    let entry = platform::read_u32(vtable + slot) as usize;
+    let entry = platform::read_u32((vtable as u32).wrapping_add(slot as u32) as usize) as usize;
     let f = crate::platform::guest_fn!(entry, fn(usize, f64, u32) -> u32);
     f(object, a, b)
 }

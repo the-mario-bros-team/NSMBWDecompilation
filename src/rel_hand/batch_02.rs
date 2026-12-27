@@ -11,8 +11,8 @@ use crate::rel_fill::fctiwz;
 
 /// The function in `slot` of the vtable stored at `object + vtable_at`.
 unsafe fn virtual_slot(object: usize, vtable_at: usize, slot: usize) -> usize {
-    let vtable = read_u32(object + vtable_at) as usize;
-    read_u32(vtable + slot) as usize
+    let vtable = read_u32((object as u32).wrapping_add(vtable_at as u32) as usize) as usize;
+    read_u32((vtable as u32).wrapping_add(slot as u32) as usize) as usize
 }
 
 /// Calls the virtual method in `slot` of the actor vtable at `+0x60`.

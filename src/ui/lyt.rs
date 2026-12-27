@@ -1491,25 +1491,32 @@ pub unsafe fn ut_list_append(list: *mut u8, node: *mut u8) {
     let node_addr = node as usize;
 
     let head = list_view_2.unk_0();
-    let node_link = node_addr + link_offset;
+    let node_link = (node_addr as u32).wrapping_add(link_offset as u32) as usize;
     let node_view = UtLinkNode::at(node_link);
 
     if head == 0 {
         // observed: first element clears both links and becomes head and tail.
         node_view.set_unk_4(0);
         node_view.set_unk_0(0);
+        // observed: the count is loaded before the head/tail stores.
+        let count = list_view.unk_8();
         list_view_2.set_unk_0(node_addr as u32);
         list_view.set_unk_4(node_addr as u32);
-        list_view.set_unk_8(list_view.unk_8().wrapping_add(1));
+        list_view.set_unk_8(count.wrapping_add(1));
         return;
     }
 
     let tail = list_view.unk_4() as usize;
     node_view.set_unk_0(tail as u32); // older link = old tail
     node_view.set_unk_4(0); // newest end
+    // observed: the tail and the link offset are loaded again (`lwz r5,4(r3)`,
+    // `lhz r0,0xA(r3)`) after the two node stores, which may overlap the list.
+    let tail = list_view.unk_4() as usize;
+    let link_offset = list_view.unk_a() as usize;
     LytTailArray::at(tail).set_unk_4(link_offset as usize, node_addr as u32); // old tail's newer link
+    let count = list_view.unk_8();
     list_view.set_unk_4(node_addr as u32);
-    list_view.set_unk_8(list_view.unk_8().wrapping_add(1));
+    list_view.set_unk_8(count.wrapping_add(1));
 }
 
 /// Unlinks `node` from an intrusive list and clears its two link words.

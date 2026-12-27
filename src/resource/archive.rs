@@ -21962,7 +21962,7 @@ unsafe fn lower_clamp_voice_80260000(value: f32, low: f32) -> f32 {
 /// # Safety
 /// `object` must be readable for one word and its vtable slot must be valid.
 unsafe fn virtual_call1_80260000(object: usize, offset: usize) -> u32 {
-    let slot = platform::read_u32(platform::read_u32(object) as usize + offset) as usize;
+    let slot = platform::read_u32(platform::read_u32(object).wrapping_add(offset as u32) as usize) as usize;
     platform::call1(slot, object as u32)
 }
 
@@ -21971,7 +21971,7 @@ unsafe fn virtual_call1_80260000(object: usize, offset: usize) -> u32 {
 /// # Safety
 /// `object` must be readable for one word and its vtable slot must be valid.
 unsafe fn virtual_call2_80260000(object: usize, offset: usize, arg: u32) -> u32 {
-    let slot = platform::read_u32(platform::read_u32(object) as usize + offset) as usize;
+    let slot = platform::read_u32(platform::read_u32(object).wrapping_add(offset as u32) as usize) as usize;
     platform::call2(slot, object as u32, arg)
 }
 
@@ -21980,7 +21980,7 @@ unsafe fn virtual_call2_80260000(object: usize, offset: usize, arg: u32) -> u32 
 /// # Safety
 /// `object` must be readable for one word and its vtable slot must be valid.
 unsafe fn virtual_call3_80260000(object: usize, offset: usize, a: u32, b: u32) -> u32 {
-    let slot = platform::read_u32(platform::read_u32(object) as usize + offset) as usize;
+    let slot = platform::read_u32(platform::read_u32(object).wrapping_add(offset as u32) as usize) as usize;
     platform::call3(slot, object as u32, a, b)
 }
 
@@ -28056,7 +28056,7 @@ unsafe fn save_pair_105(addr: usize) -> (u32, u32) {
 /// # Safety
 /// `object` must start with a vtable pointer and the slot must accept the call.
 unsafe fn virtual3_105(object: usize, offset: usize, a: u32, b: u32, c: u32) -> u32 {
-    let slot = platform::read_u32(platform::read_u32(object) as usize + offset) as usize;
+    let slot = platform::read_u32(platform::read_u32(object).wrapping_add(offset as u32) as usize) as usize;
     platform::call4(slot, object as u32, a, b, c)
 }
 
@@ -28065,7 +28065,7 @@ unsafe fn virtual3_105(object: usize, offset: usize, a: u32, b: u32, c: u32) -> 
 /// # Safety
 /// `object` must start with a vtable pointer and the slot must accept the call.
 unsafe fn virtual2_105(object: usize, offset: usize, a: u32, b: u32) -> u32 {
-    let slot = platform::read_u32(platform::read_u32(object) as usize + offset) as usize;
+    let slot = platform::read_u32(platform::read_u32(object).wrapping_add(offset as u32) as usize) as usize;
     platform::call3(slot, object as u32, a, b)
 }
 
@@ -28312,7 +28312,7 @@ pub unsafe fn egg_video_get_standard_render_mode_obj(table: usize) -> u32 {
 /// # Safety
 /// `object` must start with a vtable pointer and the slot must accept the call.
 unsafe fn virtual0_105(object: usize, offset: usize) -> u32 {
-    let slot = platform::read_u32(platform::read_u32(object) as usize + offset) as usize;
+    let slot = platform::read_u32(platform::read_u32(object).wrapping_add(offset as u32) as usize) as usize;
     platform::call1(slot, object as u32)
 }
 
@@ -28321,7 +28321,7 @@ unsafe fn virtual0_105(object: usize, offset: usize) -> u32 {
 /// # Safety
 /// `object` must start with a vtable pointer and the slot must accept the call.
 unsafe fn virtual1arg_105(object: usize, offset: usize, a: u32) -> u32 {
-    let slot = platform::read_u32(platform::read_u32(object) as usize + offset) as usize;
+    let slot = platform::read_u32(platform::read_u32(object).wrapping_add(offset as u32) as usize) as usize;
     platform::call2(slot, object as u32, a)
 }
 
@@ -30438,7 +30438,7 @@ unsafe fn vcall_count_a(this: usize) -> u32 {
 
 /// Dispatches slot `+0x20` of a child's own vtable with `(state, enable)`.
 unsafe fn vcall_state_a(this: usize, state: u32, enable: u32) {
-    let slot = platform::read_u32(platform::read_u32(this) as usize + 0x20) as usize;
+    let slot = platform::read_u32(platform::read_u32(this).wrapping_add(0x20) as usize) as usize;
     let target = crate::platform::guest_fn!(slot, fn(u32, u32, u32));
     target(this as u32, state, enable);
 }
@@ -59537,7 +59537,7 @@ const FN_80285A40_D258: usize = 0x8028_5A40;
 /// `node + 0x1C` (the intra-object vtable used by the `0x80285xxx` state nodes).
 unsafe fn vcall_node_d258(node: usize, slot: usize) {
     let vtable = ArcUnkVcallNodeD258Node::at(node).unk_1c() as usize;
-    let method = platform::read_u32(vtable + slot) as usize;
+    let method = platform::read_u32((vtable as u32).wrapping_add(slot as u32) as usize) as usize;
     platform::call1(method, node as u32);
 }
 

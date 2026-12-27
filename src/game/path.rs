@@ -425,7 +425,7 @@ pub(crate) unsafe fn call0_r(addr: usize) -> u32 {
 /// function.
 pub(crate) unsafe fn vslot_call0(obj: u32, slot: usize) -> u32 {
     let vtable = platform::read_u32(obj as usize);
-    let entry = platform::read_u32(vtable as usize + slot);
+    let entry = platform::read_u32((vtable as u32).wrapping_add(slot as u32) as usize);
     call1(entry as usize, obj)
 }
 
@@ -436,7 +436,7 @@ pub(crate) unsafe fn vslot_call0(obj: u32, slot: usize) -> u32 {
 /// function accepting `(obj, arg)`.
 pub(crate) unsafe fn vslot_call2(obj: u32, slot: usize, arg: u32) -> u32 {
     let vtable = platform::read_u32(obj as usize);
-    let entry = platform::read_u32(vtable as usize + slot);
+    let entry = platform::read_u32((vtable as u32).wrapping_add(slot as u32) as usize);
     call2(entry as usize, obj, arg)
 }
 
