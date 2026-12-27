@@ -6843,25 +6843,35 @@ unsafe fn build_effect_matrix(this: usize) {
     let f2 = (two * obj_build_effect_matrix.unk_48()) * obj_build_effect_matrix.unk_5c();
     let f27 = (f2 * obj_build_effect_matrix.unk_60()) * half;
     let f29 = f2 * half;
-    let (f28, f27) = if crate::resource::archive::egg_perspective_data_is_mirror_x(this) != 0 {
+    let (f28, f27) = if platform::call1(0x802B_F9B0, this as u32) != 0 {
         (f27, -f27)
     } else {
         (-f27, f27)
     };
-    let (f30, f29) = if crate::resource::archive::egg_perspective_data_is_mirror_y(this) != 0 {
+    let (f30, f29) = if platform::call1(0x802B_F9C0, this as u32) != 0 {
         (-f29, f29)
     } else {
         (f29, -f29)
     };
-    let scale = crate::resource::archive::egg_projection_data_get_wide_tv_mag_x() as f32;
+    let scale = platform::guest_fn!(0x802B_F060, fn() -> f32)();
     let s = 1.0 / ((f27 - f28) * scale);
     let p48 = obj_build_effect_matrix.unk_48();
     obj_build_effect_matrix.set_unk_8(0.0);
     obj_build_effect_matrix.set_unk_4((two * p48) * s);
-    let scale = crate::resource::archive::egg_projection_data_get_wide_tv_mag_x() as f32;
+    let scale = platform::guest_fn!(0x802B_F060, fn() -> f32)();
+    let p48 = obj_build_effect_matrix.unk_48();
     let p4c = obj_build_effect_matrix.unk_4c();
     let inv_d = 1.0 / (f30 - f29);
-    let inv_dx = 1.0 / (p4c - p48);
+    // fsubs and fmuls propagate the first NaN operand, quieting its payload.
+    // The +0x2C multiply uses fneg(f6) first, while +0x30 uses the reciprocal.
+    let quiet = |x: f32| f32::from_bits(x.to_bits() | 0x0040_0000);
+    let inv_dx = if p4c.is_nan() {
+        quiet(p4c)
+    } else if p48.is_nan() {
+        quiet(p48)
+    } else {
+        1.0 / (p4c - p48)
+    };
     let p48x4c = p4c * p48;
     obj_build_effect_matrix.set_unk_3c(-1.0);
     obj_build_effect_matrix.set_unk_10(0.0);
@@ -6875,8 +6885,8 @@ unsafe fn build_effect_matrix(this: usize) {
     obj_build_effect_matrix.set_unk_38(0.0);
     obj_build_effect_matrix.set_unk_40(0.0);
     obj_build_effect_matrix.set_unk_18((two * p48) * inv_d);
-    obj_build_effect_matrix.set_unk_2c(-p48 * inv_dx);
-    obj_build_effect_matrix.set_unk_30(inv_dx * -p48x4c);
+    obj_build_effect_matrix.set_unk_2c(if p48.is_nan() { quiet(-p48) } else { -p48 * inv_dx });
+    obj_build_effect_matrix.set_unk_30(if inv_dx.is_nan() { inv_dx } else { inv_dx * -p48x4c });
 }
 
 // ---------------------------------------------------------------------------
