@@ -118,3 +118,41 @@ checkpoint for the reference and each candidate in a case. The format
 candidate enables the PCM16, ADPCM and PCM8 switches. The SRC candidate
 enables direct SRC2 and fixed SRC1. Compare each complete WAV and its
 RAM and GX hash lines to its case's reference.
+
+## Round 15 HOME navigation with emulated IR
+
+For local play, `--ir-pointer` enables mouse and right-stick aiming. Use
+the configured Wii A button to select. Coordinates are normalized to the
+game picture and calibrated for the default below-screen sensor bar.
+The emulated remote reports two lights when the game enables its IR camera.
+Physical aiming is off by default.
+
+The World 1 map replay used the original field 6090 checkpoint on `plexpc`.
+It opened HOME with the existing `map-home.press` input, selected Wii Remote
+Settings and then selected Change Order. The game ran the original
+`16_start_connect_window.mid` cue and produced 850 native PCM16 blocks and
+2,946 native ADPCM blocks over 561 fields. KPAD reported a valid pointer at
+both selections. The checkpoint and retail executable were left intact.
+
+With and without the native format switches, the full WAV files matched
+byte for byte, with 299,424 stereo PCM frames each. The 12 RAM and GX
+checkpoint hashes also matched. The complete WAV SHA-256 was
+`103284688eb9a76694b2061d757e50b0259f92a36f2b490abd3021e0866fd46a`.
+
+For the default-off check, the pre-change and updated frontends ran the
+stock `map-home.press` for 211 fields from the same checkpoint. All six
+RAM and GX hashes matched, and the complete WAV files were identical
+with 112,608 stereo PCM frames each.
+
+Use the Round 14 replay options and add the following presses to
+`map-home.press`.
+
+```text
+6240:ir=0.5,0.86:100 6280:a:10
+6350:ir=0.66,0.60:100 6400:a:10
+```
+
+The coordinates run from the picture's top left to its bottom right.
+`ir=off` hides the pointer for the specified fields. Scripted IR is explicit
+and does not require `--ir-pointer`. For the native format candidate, enable
+`--native-ax-pcm16` and `--native-ax-adpcm`.

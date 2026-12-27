@@ -725,6 +725,13 @@ impl Bt {
         }
     }
 
+    /// Two virtual sensor-bar lights in the remote's 1024-by-768 camera.
+    pub fn set_ir_lights(&mut self, i: usize, lights: Option<[[u16; 2]; 2]>) {
+        if let Some(r) = self.remotes.get_mut(i) {
+            r.hid.ir_lights = lights.filter(|points| points.iter().all(|&[x, y]| x < 1024 && y < 768));
+        }
+    }
+
     pub fn remote_status(&self, i: usize) -> RemoteStatus {
         self.remotes.get(i).map_or_else(RemoteStatus::default, |r| RemoteStatus {
             connected: r.control.ready() && r.interrupt.ready(),

@@ -1,8 +1,8 @@
 //! One emulated Wii Remote's HID report protocol (WiiBrew "Wiimote"):
 //! output reports from the Wii (LEDs, reporting mode, status, memory and
 //! register reads and writes, IR and speaker switches) and the input reports
-//! it answers with. No extension is attached; the IR camera reports no
-//! points; the speaker accepts data and plays nothing.
+//! it answers with. No extension is attached. The IR camera can report
+//! frontend-supplied lights, and the speaker accepts data and plays nothing.
 //!
 //! Reports here exclude the HID transaction byte (0xA2 out, 0xA1 in).
 
@@ -60,6 +60,8 @@ pub struct Wiimote {
     pub leds: u8,
     pub rumble: bool,
     ir: bool,
+    /// Host input for the current field, omitted from the guest checkpoint.
+    pub(crate) ir_lights: Option<[[u16; 2]; 2]>,
     speaker_on: bool,
     /// Data reporting mode (0x30..=0x3F) and whether to report continuously.
     pub mode: u8,
@@ -99,6 +101,7 @@ impl Wiimote {
             leds: 0,
             rumble: false,
             ir: false,
+            ir_lights: None,
             speaker_on: false,
             mode: 0x30,
             continuous: false,
@@ -162,9 +165,25 @@ impl Wiimote {
         if with_acc {
             r.extend(acc);
         }
-        r.extend(std::iter::repeat_n(0xFF, ir));
+        let ir_start = r.len();
+        r.resize(ir_start + ir, 0xFF);
+        self.write_ir(&mut r[ir_start..]);
         r.extend(std::iter::repeat_n(0, ext));
         r
+    }
+
+    fn write_ir(&self, data: &mut [u8]) {
+        let Some([[x1, y1], [x2, y2]]) = self.ir_lights.filter(|_| self.ir) else { return };
+        let high = |x: u16, y: u16| ((y >> 8) << 6 | (x >> 8) << 4) as u8;
+        match data.len() {
+            10 => data[..5].copy_from_slice(&[
+                x1 as u8, y1 as u8, high(x1, y1) | high(x2, y2) >> 4, x2 as u8, y2 as u8,
+            ]),
+            12 => data[..6].copy_from_slice(&[
+                x1 as u8, y1 as u8, high(x1, y1) | 4, x2 as u8, y2 as u8, high(x2, y2) | 4,
+            ]),
+            _ => {}
+        }
     }
 
     /// The report to send now, if any: every period when continuous,
@@ -322,6 +341,44 @@ impl Snapshot for Wiimote {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn virtual_lights_are_reported_only_in_enabled_basic_and_extended_modes() {
+        let mut remote = Wiimote::new();
+        remote.ir_lights = Some([[0x312, 0x145], [0x241, 0x2b4]]);
+        remote.mode = 0x33;
+        assert_eq!(&remote.data_report(0.0)[6..], &[0xff; 12]);
+        remote.output(&[0x13, 4], 0.0, &mut Vec::new());
+        assert_eq!(
+            &remote.data_report(0.0)[6..],
+            &[0x12, 0x45, 0x74, 0x41, 0xb4, 0xa4, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff],
+        );
+        for (mode, at) in [(0x36, 3), (0x37, 6)] {
+            remote.mode = mode;
+            assert_eq!(
+                &remote.data_report(0.0)[at..at + 10],
+                &[0x12, 0x45, 0x7a, 0x41, 0xb4, 0xff, 0xff, 0xff, 0xff, 0xff],
+            );
+        }
+        remote.mode = 0x31;
+        assert_eq!(remote.data_report(0.0).len(), 6);
+        remote.mode = 0x33;
+        remote.ir_lights = None;
+        assert_eq!(&remote.data_report(0.0)[6..], &[0xff; 12]);
+    }
+
+    #[test]
+    fn host_lights_do_not_change_the_checkpoint_format() {
+        let mut remote = Wiimote::new();
+        let snapshot = |remote: &mut Wiimote| {
+            let mut snap = Snap::saver();
+            remote.snap(&mut snap);
+            snap.into_bytes()
+        };
+        let original = snapshot(&mut remote);
+        remote.ir_lights = Some([[200, 250], [300, 250]]);
+        assert_eq!(snapshot(&mut remote), original);
+    }
 
     #[test]
     fn reads_calibration_and_reports_buttons() {

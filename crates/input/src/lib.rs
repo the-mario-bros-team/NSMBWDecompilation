@@ -16,6 +16,7 @@
 pub mod capture;
 pub mod combo;
 pub mod gyro;
+pub mod ir;
 pub mod keymap;
 pub mod motion;
 pub mod padmap;
@@ -30,7 +31,8 @@ use std::collections::HashSet;
 use std::time::{Duration, Instant};
 
 use hle_ios::wiimote::{button, Input};
-use padmap::{Button, PadInput};
+use ir::IrPointer;
+use padmap::{Axis, Button, PadInput};
 use winit::keyboard::KeyCode;
 
 pub const PLAYERS: usize = 4;
@@ -155,6 +157,10 @@ pub struct Inputs {
     mouse_gyro: bool,
     gyro: gyro::Gyro,
     pointer: Option<(f32, f32)>,
+    ir_enabled: bool,
+    ir_pointers: [Option<IrPointer>; PLAYERS],
+    mouse_aims: bool,
+    last_ir_poll: Duration,
     /// Every remote's tilt mirrored (the Reverse Tilt switch).
     reverse_tilt: bool,
     /// The controllers (SDL), each in its player's slot.
@@ -193,7 +199,7 @@ impl Inputs {
 
     /// The keyboard alone (no gamepad library).
     fn without_pads() -> Self {
-        Self { keys: HashSet::new(), key_held: Vec::with_capacity(5), pad_held: Vec::with_capacity(padmap::all().count()), mouse: 0, keymap: keymap::Keymap::default(), padmap: padmap::Padmap::default(), key_combos: combo::Engine::default(), pad_combos: Default::default(), pulses: Vec::new(), epoch: Instant::now(), smart_spin: true, space: smart_spin::SmartSpin::default(), player: None, shake_until: [Duration::ZERO; PLAYERS], mouse_gyro: false, gyro: gyro::Gyro::default(), pointer: None, reverse_tilt: false, pads: None, motion_sensors: true, pad_motion: Default::default(), on: [true, false, false, false], rumble_enabled: true, rumbling: [false; PLAYERS], pad_was: std::array::from_fn(|_| Vec::with_capacity(padmap::all().count())), pad_pressed: false, hot: 0 }
+        Self { keys: HashSet::new(), key_held: Vec::with_capacity(5), pad_held: Vec::with_capacity(padmap::all().count()), mouse: 0, keymap: keymap::Keymap::default(), padmap: padmap::Padmap::default(), key_combos: combo::Engine::default(), pad_combos: Default::default(), pulses: Vec::new(), epoch: Instant::now(), smart_spin: true, space: smart_spin::SmartSpin::default(), player: None, shake_until: [Duration::ZERO; PLAYERS], mouse_gyro: false, gyro: gyro::Gyro::default(), pointer: None, ir_enabled: false, ir_pointers: [None; PLAYERS], mouse_aims: false, last_ir_poll: Duration::ZERO, reverse_tilt: false, pads: None, motion_sensors: true, pad_motion: Default::default(), on: [true, false, false, false], rumble_enabled: true, rumbling: [false; PLAYERS], pad_was: std::array::from_fn(|_| Vec::with_capacity(padmap::all().count())), pad_pressed: false, hot: 0 }
     }
 
     /// The Rumble switch: off stops any rumble at once.
@@ -235,6 +241,9 @@ impl Inputs {
         self.pad_motion[player].reset();
         self.pad_was[player].clear();
         self.pad_combos[player].reset();
+        if player != 0 || !self.mouse_aims {
+            self.ir_pointers[player] = None;
+        }
     }
 
     /// The keys from now on.
@@ -278,6 +287,21 @@ impl Inputs {
     /// The pointer moved to `x` in a window `width` across (pixels).
     pub fn pointer(&mut self, x: f32, width: f32) {
         self.pointer = Some((x, width));
+    }
+
+    pub fn set_mouse_ir(&mut self, pointer: Option<IrPointer>) {
+        if pointer.is_some() || self.mouse_aims {
+            self.ir_pointers[0] = pointer;
+            self.mouse_aims = pointer.is_some();
+        }
+    }
+
+    pub fn enable_ir_pointer(&mut self) {
+        self.ir_enabled = true;
+    }
+
+    pub fn ir_pointers(&self) -> [Option<IrPointer>; PLAYERS] {
+        self.ir_pointers
     }
 
     /// Player 1 as the game left them after its last field (`None` outside
@@ -376,6 +400,8 @@ impl Inputs {
     /// The remotes at time `now` (from `epoch`).
     fn poll_at(&mut self, now: Duration) -> [Input; PLAYERS] {
         self.update_pads();
+        let ir_elapsed = now.saturating_sub(self.last_ir_poll);
+        self.last_ir_poll = now;
         let mut out = [Input::default(); PLAYERS];
         let mut hot = 0u8;
         self.pulses.retain(|p| p.2 > now);
@@ -436,9 +462,23 @@ impl Inputs {
             for (player, input) in out.iter_mut().enumerate() {
                 if !pads.connected(player) {
                     self.pad_motion[player].reset();
+                    if player != 0 || !self.mouse_aims {
+                        self.ir_pointers[player] = None;
+                    }
                     continue;
                 }
                 let pad_value = |p| pads.value(player, p);
+                if self.ir_enabled {
+                    let stick = [Axis::RightStickX, Axis::RightStickY].map(|axis| {
+                        pad_value(PadInput::Stick(axis, true)) - pad_value(PadInput::Stick(axis, false))
+                    });
+                    if let Some(pointer) = IrPointer::moved(self.ir_pointers[player], stick, ir_elapsed) {
+                        self.ir_pointers[player] = Some(pointer);
+                        if player == 0 {
+                            self.mouse_aims = false;
+                        }
+                    }
+                }
                 let engine = &mut self.pad_combos[player];
                 let held = &mut self.pad_held;
                 held.clear();

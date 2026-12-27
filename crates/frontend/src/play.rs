@@ -29,7 +29,7 @@ use winit::event_loop::{ActiveEventLoop, ControlFlow, EventLoop, EventLoopProxy}
 use winit::keyboard::{KeyCode, PhysicalKey};
 use winit::window::{Fullscreen, Window, WindowId};
 
-use crate::emu::{Emu, EmuOptions, GameFrame, ToEmu, FIELD};
+use crate::emu::{Controls, Emu, EmuOptions, GameFrame, ToEmu, FIELD};
 use hle_ios::bt::{RemoteStatus, REMOTES};
 use hle_ios::wiimote::Input;
 use crate::overlay;
@@ -46,6 +46,7 @@ pub struct Options {
     /// Run the game as fast as possible (frames shown as they come).
     pub unpaced: bool,
     pub gpu_vertex_pull: bool,
+    pub ir_pointer: bool,
     pub settings: Settings,
     /// Tracing, profiling and scripted input for the game thread.
     pub emu: EmuOptions,
@@ -297,7 +298,7 @@ struct App {
     perf: Option<crate::perf::Perf>,
     done: bool,
     inputs: input::Inputs,
-    sent_input: Option<[Input; REMOTES]>,
+    sent_input: Option<Controls>,
     /// What the game thread was last told about interpolation records.
     sent_interpolate: Option<bool>,
     /// What `ToEmu::GpuVertices` last said.
@@ -933,9 +934,11 @@ impl App {
                 let _ = emu.to_emu.send(ToEmu::SettingsClosed);
             }
         }
-        if self.sent_input != Some(controls) {
-            let _ = emu.to_emu.send(ToEmu::Input(controls));
-            self.sent_input = Some(controls);
+        let ir = if open { [None; REMOTES] } else { self.inputs.ir_pointers() };
+        let frame_input = (controls, ir);
+        if self.sent_input != Some(frame_input) {
+            let _ = emu.to_emu.send(ToEmu::Input(frame_input));
+            self.sent_input = Some(frame_input);
         }
         self.practice_keys(open);
         self.update_startup();
@@ -1785,10 +1788,17 @@ impl ApplicationHandler for App {
                 _ => {}
             }
         }
-        // Mouse as Gyro follows the pointer while no menu has it.
+        // Point and tilt from the mouse while the game has the window.
         if let (WindowEvent::CursorMoved { position, .. }, Some(window)) = (&event, &self.window) {
             if !self.menus.as_ref().is_some_and(ui::Menus::is_open) {
-                self.inputs.pointer(position.x as f32, window.inner_size().width as f32);
+                let size = window.inner_size();
+                let aspect = if self.settings.widescreen { 16.0 / 9.0 } else { 4.0 / 3.0 };
+                self.inputs.pointer(position.x as f32, size.width as f32);
+                if self.opts.ir_pointer {
+                    self.inputs.set_mouse_ir(input::ir::IrPointer::from_window(
+                        position.x, position.y, size.width, size.height, aspect,
+                    ));
+                }
             }
         }
         if let WindowEvent::MouseInput { state, button, .. } = &event {
@@ -1860,8 +1870,10 @@ impl ApplicationHandler for App {
             }
             WindowEvent::Focused(false) => {
                 self.inputs.release_keys();
+                self.inputs.set_mouse_ir(None);
                 self.native_wake.poll_requested = true;
             }
+            WindowEvent::CursorLeft { .. } => self.inputs.set_mouse_ir(None),
             // Clicks and taps on the game's menus (`crate::click`).
             WindowEvent::CursorMoved { position, .. } => {
                 if self.pointer.is_some_and(|p| p != (position.x, position.y)) {
@@ -1987,6 +1999,10 @@ pub fn run(opts: Options, bench: Option<&mut crate::bench::Run>) -> Result<(u64,
     // Not in test runs (a frame count, scripted presses, screenshots).
     let perf = opts.perf.as_ref().map(crate::perf::Perf::open).transpose()?;
     let update_check = if opts.max_frames.is_none() && opts.emu.script.is_empty() && opts.shots.is_empty() && !opts.unpaced { check_for_update() } else { None };
+    let mut inputs = input::Inputs::new();
+    if opts.ir_pointer {
+        inputs.enable_ir_pointer();
+    }
     let mut app = App {
         opts,
         settings,
@@ -2025,7 +2041,7 @@ pub fn run(opts: Options, bench: Option<&mut crate::bench::Run>) -> Result<(u64,
         slow_fields: 0,
         perf,
         done: false,
-        inputs: input::Inputs::new(),
+        inputs,
         sent_input: None,
         sent_interpolate: None,
         sent_gpu_vertices: None,

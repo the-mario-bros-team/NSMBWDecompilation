@@ -15,6 +15,7 @@ use game_version::E1;
 use hle_ios::bt::{RemoteStatus, REMOTES};
 use hle_ios::wiimote::{button, Input};
 use hle_os::System;
+use input::ir::IrPointer;
 use winit::event_loop::EventLoopProxy;
 
 use crate::say::{say, say_err};
@@ -76,15 +77,32 @@ pub struct Press {
     pub start: u64,
     pub count: u64,
     pub input: Input,
+    /// An explicit aim, an explicit hide, or no pointer override.
+    pub ir: Option<Option<IrPointer>>,
     /// `restart`: Restart Course at field `start` (instead of buttons).
     pub restart: bool,
 }
 
 /// Wii Remote buttons by name, for scripted input (`--press`): a b 1 2 up
 /// down left right (the remote's own D-pad) plus minus home, and shake.
-pub fn parse_buttons(names: &str) -> Result<Input, String> {
+fn parse_actions(names: &str) -> Result<(Input, Option<Option<IrPointer>>), String> {
     let mut input = Input { connected: true, ..Input::default() };
+    let mut ir = None;
     for n in names.split('+').filter(|s| !s.is_empty()) {
+        if let Some(value) = n.strip_prefix("ir=") {
+            if ir.is_some() {
+                return Err("--press can specify only one IR pointer".into());
+            }
+            ir = Some(if value == "off" {
+                None
+            } else {
+                let pointer = value.split_once(',').and_then(|(x, y)| {
+                    IrPointer::new(x.parse().ok()?, y.parse().ok()?)
+                });
+                Some(pointer.ok_or("--press ir expects x,y in 0..=1 or off")?)
+            });
+            continue;
+        }
         input.buttons |= match n.to_ascii_lowercase().as_str() {
             "a" => button::A,
             "b" => button::B,
@@ -104,7 +122,7 @@ pub fn parse_buttons(names: &str) -> Result<Input, String> {
             other => return Err(format!("unknown Wii Remote button: {other}")),
         };
     }
-    Ok(input)
+    Ok((input, ir))
 }
 
 /// One scripted press: `[p<n>:]<frame>:<buttons>[:<frames>]` (6 frames
@@ -121,14 +139,14 @@ pub fn parse_press(v: &str) -> Result<Press, String> {
     let start = parts.next().and_then(|s| s.parse().ok()).ok_or(format!("--press {v}: expected <frame>:<buttons>[:<frames>]"))?;
     let buttons = parts.next().unwrap_or("");
     if buttons.eq_ignore_ascii_case("restart") {
-        return Ok(Press { player, start, count: 0, input: Input::default(), restart: true });
+        return Ok(Press { player, start, count: 0, input: Input::default(), ir: None, restart: true });
     }
-    let input = parse_buttons(buttons)?;
+    let (input, ir) = parse_actions(buttons)?;
     let count = match parts.next() {
         Some(n) => n.parse().map_err(|_| format!("--press {v}: bad frame count"))?,
         None => 6,
     };
-    Ok(Press { player, start, count, input, restart: false })
+    Ok(Press { player, start, count, input, ir, restart: false })
 }
 
 /// A press file (`--press-file`; the Android app's `press`): one press per
@@ -137,11 +155,13 @@ pub fn parse_script(text: &str) -> Result<Vec<Press>, String> {
     text.lines().flat_map(|l| l.split('#').next().unwrap_or("").split_whitespace()).map(parse_press).collect()
 }
 
+pub type Controls = ([Input; REMOTES], [Option<IrPointer>; REMOTES]);
+
 pub enum ToEmu {
     Writebacks(Vec<Writeback>),
     Efb(EfbSnapshot),
     /// The players' controls.
-    Input([Input; REMOTES]),
+    Input(Controls),
     /// A field's GX output the renderer no longer needs (its buffers are reused).
     Recycle(Box<gx::Output>),
     /// Whether fields should carry frame-interpolation records.
@@ -413,7 +433,7 @@ fn switch_course(sys: &mut System, c: Course) -> Result<(), String> {
     Ok(())
 }
 
-fn apply(sys: &mut System, live: &mut [Input; REMOTES], msg: ToEmu) {
+fn apply(sys: &mut System, live: &mut Controls, msg: ToEmu) {
     match msg {
         ToEmu::Writebacks(list) => {
             for wb in list {
@@ -463,16 +483,19 @@ fn set_texture_pack(sys: &mut System, spec: &crate::mods::PackSpec) -> Option<Ar
 }
 
 /// Live controls plus the presses scripted for field `index`.
-fn controls(live: &[Input; REMOTES], script: &[Press], index: u64) -> [Input; REMOTES] {
-    let mut out = *live;
+fn controls(live: &Controls, script: &[Press], index: u64) -> Controls {
+    let (mut out, mut ir) = *live;
     for p in script.iter().filter(|p| index >= p.start && !p.restart) {
         out[p.player].connected = true;
-        if index < p.start + p.count {
+        if index - p.start < p.count {
             out[p.player].buttons |= p.input.buttons;
             out[p.player].shake |= p.input.shake;
+            if let Some(pointer) = p.ir {
+                ir[p.player] = pointer;
+            }
         }
     }
-    out
+    (out, ir)
 }
 
 #[derive(Clone)]
@@ -863,8 +886,8 @@ fn run(
     let mut due = Instant::now() + FIELD;
     let mut peeks = sys.hw.borrow().efb_peeks;
     // Wii Remote 1 is on from the start, as when the game is launched with it.
-    let mut live = [Input::default(); REMOTES];
-    live[0].connected = true;
+    let mut live = ([Input::default(); REMOTES], [None; REMOTES]);
+    live.0[0].connected = true;
     let mut paused = false;
     // The Settings window's sounds still to play.
     let mut sounds = Vec::new();
@@ -998,7 +1021,7 @@ fn run(
                 say!("gx hash at field {index}: {gx_digest:016x}");
             }
         }
-        let mut inputs = controls(&live, &script, index);
+        let (mut inputs, ir) = controls(&live, &script, index);
         inputs[0].buttons |= click_buttons;
         restart |= session.is_none() && script.iter().any(|p| p.restart && p.start == index);
         if std::mem::take(&mut restart) {
@@ -1051,6 +1074,8 @@ fn run(
                 // A real remote is on while Windows has it connected.
                 input.connected |= hw.ios.bt.has_real(i);
                 hw.ios.bt.set_input(i, input);
+                let lights = if session.is_none() { ir[i].map(IrPointer::lights) } else { None };
+                hw.ios.bt.set_ir_lights(i, lights);
             }
             // The world camera and the players' windows are set each time the
             // game's camera runs; outside a course (no camera for a few
@@ -1602,15 +1627,38 @@ mod press_tests {
     use super::*;
 
     #[test]
+    fn scripted_ir_overlaps_buttons_and_expires_per_remote() {
+        let script = parse_script("10:ir=0.25,0.75+a:4 p2:11:ir=1,0:2 12:ir=off:1").unwrap();
+        let live = ([Input::default(); REMOTES], [None; REMOTES]);
+        let left = IrPointer::new(0.25, 0.75);
+        let corner = IrPointer::new(1.0, 0.0);
+        for (field, expected) in [(9, [None; REMOTES]), (10, [left, None, None, None]),
+            (11, [left, corner, None, None]), (12, [None, corner, None, None]),
+            (13, [left, None, None, None]), (14, [None; REMOTES])]
+        {
+            let (pads, ir) = controls(&live, &script, field);
+            assert_eq!(ir, expected, "field {field}");
+            assert_eq!(pads[0].buttons, if (10..14).contains(&field) { button::A } else { 0 });
+        }
+    }
+
+    #[test]
+    fn scripted_ir_rejects_invalid_aims_and_multiple_overrides() {
+        for value in ["0:ir=nan,0", "0:ir=0,1.1", "0:ir=0", "0:ir=0,1,0", "0:ir=off+ir=0,1"] {
+            assert!(parse_press(value).is_err(), "{value}");
+        }
+    }
+
+    #[test]
     fn four_players_record_and_play_back_in_field_order() {
         use guest_mem::snap::{Snap, Snapshot};
 
         let script = parse_script("0:2:4 p2:1:1+right:3 p3:2:a:2 p4:3:shake+down:1").unwrap();
-        let mut live = [Input::default(); REMOTES];
-        live[0].tilt = -0.25;
-        live[3].tilt = 0.75;
+        let mut live = ([Input::default(); REMOTES], [None; REMOTES]);
+        live.0[0].tilt = -0.25;
+        live.0[3].tilt = 0.75;
         let recorded =
-            std::array::from_fn::<_, 8, _>(|field| controls(&live, &script, field as u64));
+            std::array::from_fn::<_, 8, _>(|field| controls(&live, &script, field as u64).0);
         assert_eq!(
             recorded[0].map(|input| input.connected),
             [true, false, false, false]
@@ -1660,10 +1708,11 @@ mod press_tests {
 
     #[test]
     fn scripted_buttons() {
-        let s = parse_buttons("2+right+shake").unwrap();
+        let (s, ir) = parse_actions("2+right+shake").unwrap();
+        assert_eq!(ir, None);
         assert_eq!(s.buttons, button::TWO | button::RIGHT);
         assert!(s.shake);
-        assert!(parse_buttons("x").is_err());
+        assert!(parse_actions("x").is_err());
         let p = parse_script("10:a # boot\np2:20:2+right:3").unwrap();
         assert_eq!((p[0].player, p[0].start, p[0].count, p[0].input.buttons), (0, 10, 6, button::A));
         assert_eq!((p[1].player, p[1].start, p[1].count), (1, 20, 3));
