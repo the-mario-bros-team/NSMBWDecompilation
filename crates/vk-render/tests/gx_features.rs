@@ -5,6 +5,7 @@
 //!
 //! Set `NSMBW_TEST_RENDERER` to `vulkan`, `d3d11`, or `d3d12` (Direct3D
 //! requires Windows) to require that backend to initialize successfully.
+//! `vulkan-compat` forces the Vulkan compatibility paths.
 
 use guest_mem::{Mem, NullMmio};
 use gx::Gpu;
@@ -25,6 +26,10 @@ fn headless(opts: Options) -> render::Res<Renderer> {
     };
     let result = match api.as_str() {
         "vulkan" => vk_render::Renderer::headless(opts).map(|r| Box::new(r) as Renderer),
+        "vulkan-compat" => {
+            vk_render::set_compat(vk_render::Compat::On);
+            vk_render::Renderer::headless(opts).map(|r| Box::new(r) as Renderer)
+        }
         #[cfg(windows)]
         "d3d12" => d3d_render::d3d12::Renderer::headless(opts).map(|r| Box::new(r) as Renderer),
         #[cfg(windows)]
@@ -147,6 +152,39 @@ fn px(s: &render::EfbSnapshot, x: usize, y: usize) -> [u8; 4] {
 
 fn near(a: [u8; 4], b: [u8; 4]) -> bool {
     a.iter().zip(b).all(|(x, y)| x.abs_diff(y) <= 2)
+}
+
+#[test]
+fn gx_logic_ops_match_byte_truth_tables() {
+    let Some(mut g) = rig() else { return };
+    let src = [0x39, 0x5a, 0x0f, 0xf0];
+    let dst = [0xa5, 0xc3, 0x5a, 0xaa];
+    let mut s = setup();
+    s.quad(0.0, 0.0, 192.0, 128.0, 0.5, dst);
+    for op in 0..16 {
+        let x = ((op % 4) * 32) as f32;
+        let y = ((op / 4) * 32) as f32;
+        s.bp(0x41, 0x1a | (op << 12));
+        s.quad(x, y, x + 24.0, y + 24.0, 0.5, src);
+    }
+    s.bp(0x41, 0x601a);
+    s.quad(160.0, 8.0, 184.0, 32.0, 0.5, src);
+    s.quad(160.0, 8.0, 184.0, 32.0, 0.5, src);
+
+    g.gpu.feed(&s.0, &g.mem, &mut Vec::new());
+    let out = g.gpu.take_output();
+    assert!(out.cmds.iter().any(|cmd| matches!(cmd, gx::Cmd::Draw(d) if d.count == 12 && d.raster.blend == 0x601a)), "both overlapping quads must be in the same draw");
+    g.r.render(&out, &out.vertices, true, 0, 0, 0).unwrap();
+    let efb = g.r.efb_snapshot().unwrap();
+    for op in 0..16 {
+        let expected = [0, 1, 2, 3].map(|c| {
+            let (s, d) = (src[c], dst[c]);
+            [0, s & d, s & !d, s, !s & d, d, s ^ d, s | d,
+             !(s | d), !(s ^ d), !d, s | !d, !s, !s | d, !(s & d), 255][op]
+        });
+        assert_eq!(px(&efb, (op % 4) * 32 + 8, (op / 4) * 32 + 8), expected, "logic op {op}");
+    }
+    assert_eq!(px(&efb, 168, 16), dst, "two overlapping XORs undo each other");
 }
 
 #[test]

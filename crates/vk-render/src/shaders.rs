@@ -21,7 +21,8 @@ fn entry(module: &naga::Module, info: &naga::valid::ModuleInfo, stage: naga::Sha
 fn parse(source: &str, draw_fragments: bool) -> Result<(naga::Module, naga::valid::ModuleInfo), String> {
     let mut module = naga::front::wgsl::parse_str(source).map_err(|e| e.emit_to_string(source))?;
     if draw_fragments {
-        for [_, raster_depth, forced] in [DUAL_SOURCE, ONE, ONE_BLEND] {
+        let logic = source.contains("fn fs_logic_early(").then_some(LOGIC);
+        for [_, raster_depth, forced] in [DUAL_SOURCE, ONE, ONE_BLEND].into_iter().chain(logic) {
             let mut ep = module.entry_points.iter().find(|ep| ep.name == raster_depth).ok_or_else(|| format!("missing fragment entry point {raster_depth}"))?.clone();
             ep.name = forced.into();
             ep.early_depth_test = Some(naga::EarlyDepthTest::Force);
@@ -45,11 +46,44 @@ pub const DUAL_SOURCE: [&str; 3] = ["fs", "fs_early", "fs_forced"];
 pub const ONE: [&str; 3] = ["fs_one", "fs_one_early", "fs_one_forced"];
 /// One output, the blending alpha in place of the EFB's.
 pub const ONE_BLEND: [&str; 3] = ["fs_one_blend", "fs_one_early_blend", "fs_one_blend_forced"];
+/// Shader logic ops, using the color attachment's contents before the triangle.
+pub const LOGIC: [&str; 3] = ["fs_logic", "fs_logic_early", "fs_logic_forced"];
+
+const LOGIC_WGSL: &str = r#"
+fn logic_color(pos: vec2<f32>, color: vec4<f32>) -> vec4<f32> {
+    let dst = textureLoad(textures[LOGIC_TEXTURE_SLOT], vec2<i32>(pos), 0);
+    let s = vec4<u32>(round(clamp(color, vec4<f32>(0.0), vec4<f32>(1.0)) * 255.0));
+    let d = vec4<u32>(round(dst * 255.0));
+    let op = word(LOGIC_BLEND) >> 12u;
+    let zero = vec4<u32>(0u);
+    let bits = select(zero, s & d, (op & 1u) != 0u)
+        | select(zero, s & ~d, (op & 2u) != 0u)
+        | select(zero, ~s & d, (op & 4u) != 0u)
+        | select(zero, ~s & ~d, (op & 8u) != 0u);
+    return vec4<f32>(bits & vec4<u32>(255u)) / 255.0;
+}
+
+@fragment
+fn fs_logic(i: VOut) -> FOne {
+    let s = shade(i);
+    return FOne(logic_color(i.pos.xy, s.color), s.depth);
+}
+
+@fragment
+fn fs_logic_early(i: VOut) -> FOneEarly {
+    return FOneEarly(logic_color(i.pos.xy, shade(i).color));
+}
+"#;
 
 /// SPIR-V for the ubershader's vertex stage and the fragment entry points
 /// `names` (each a module of its own).
 pub fn ubershader(names: &[&str], spirv: (u8, u8)) -> Result<(Vec<u32>, Vec<Vec<u32>>), String> {
-    let (module, info) = parse(UBERSHADER, true)?;
+    let source = if names.iter().any(|n| LOGIC.contains(n)) {
+        format!("{UBERSHADER}\nconst LOGIC_TEXTURE_SLOT: u32 = {}u;\nconst LOGIC_BLEND: u32 = {}u;\n{LOGIC_WGSL}", crate::LOGIC_TEXTURE_SLOT, gx::sh::BLEND)
+    } else {
+        UBERSHADER.to_owned()
+    };
+    let (module, info) = parse(&source, true)?;
     let vs = entry(&module, &info, naga::ShaderStage::Vertex, "vs", spirv)?;
     let fs = names.iter().map(|n| entry(&module, &info, naga::ShaderStage::Fragment, n, spirv)).collect::<Result<_, _>>()?;
     Ok((vs, fs))
@@ -126,7 +160,7 @@ mod tests {
 
     #[test]
     fn shaders_compile() {
-        let all: Vec<&str> = super::DUAL_SOURCE.iter().chain(&super::ONE).chain(&super::ONE_BLEND).copied().collect();
+        let all: Vec<&str> = super::DUAL_SOURCE.iter().chain(&super::ONE).chain(&super::ONE_BLEND).chain(&super::LOGIC).copied().collect();
         for spirv in [super::MODERN_SPIRV, (1, 3)] {
             let version = u32::from(spirv.0) << 16 | u32::from(spirv.1) << 8;
             let (vs, fs) = super::ubershader(&all, spirv).unwrap_or_else(|e| panic!("{e}"));
@@ -134,7 +168,7 @@ mod tests {
             for (name, code) in all.iter().zip(&fs) {
                 assert_eq!(code[..2], [0x0723_0203, version]);
                 // The single-output stages must run on GPUs without dual-source blending.
-                assert_eq!(has_index_decoration(code), name.starts_with("fs") && !name.starts_with("fs_one"), "{name}");
+                assert_eq!(has_index_decoration(code), super::DUAL_SOURCE.contains(name), "{name}");
                 assert_eq!(has_early_fragment_tests(code), name.ends_with("_forced"), "{name}");
             }
             let pulled = super::pulled_vertex(spirv).unwrap_or_else(|e| panic!("{e}"));
