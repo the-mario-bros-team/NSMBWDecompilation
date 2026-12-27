@@ -49,15 +49,89 @@ pub struct Contact {
     pub bumped: Vec<(i32, i32)>,
 }
 
+/// Maximum dense allocation used by authored course collision.
+pub const MAX_COURSE_CELLS: usize = 1 << 20;
+const FOCUS_EDGE: usize = 256;
+const WINDOW_TAG: u64 = u64::MAX;
+
+/// A dense window indexed by world-space tile coordinates.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct GridWindow {
+    origin: (usize, usize),
+    size: (usize, usize),
+}
+
+impl GridWindow {
+    pub fn new(origin: (usize, usize), size: (usize, usize)) -> Option<Self> {
+        let (w, h) = size;
+        (w != 0
+            && h != 0
+            && w.checked_mul(h)? <= MAX_COURSE_CELLS
+            && origin.0.checked_add(w)? <= i32::MAX as usize
+            && origin.1.checked_add(h)? <= i32::MAX as usize)
+            .then_some(Self { origin, size })
+    }
+
+    /// Fit a requested zone and its entrance into the course extent.
+    /// A very large zone uses an entrance-centered 256 by 256 tile window.
+    pub fn focused(
+        extent: (usize, usize),
+        minimum: (usize, usize),
+        maximum: (usize, usize),
+        entrance: (usize, usize),
+    ) -> Option<Self> {
+        if entrance.0 >= extent.0
+            || entrance.1 >= extent.1
+            || minimum.0 > maximum.0
+            || minimum.1 > maximum.1
+        {
+            return None;
+        }
+        let x = minimum.0.min(entrance.0);
+        let y = minimum.1.min(entrance.1);
+        let right = maximum.0.max(entrance.0 + 1).min(extent.0);
+        let top = maximum.1.max(entrance.1 + 1).min(extent.1);
+        let (width, height) = (right - x, top - y);
+        if width
+            .checked_mul(height)
+            .is_some_and(|n| n <= FOCUS_EDGE * FOCUS_EDGE)
+        {
+            return Self::new((x, y), (width, height));
+        }
+        let (w, h) = (width.min(FOCUS_EDGE), height.min(FOCUS_EDGE));
+        Self::new(
+            (
+                entrance.0.saturating_sub(w / 2).clamp(x, right - w),
+                entrance.1.saturating_sub(h / 2).clamp(y, top - h),
+            ),
+            (w, h),
+        )
+    }
+
+    pub fn origin(self) -> (usize, usize) {
+        self.origin
+    }
+
+    pub fn dimensions(self) -> (usize, usize) {
+        self.size
+    }
+}
+
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct CollisionGrid {
     width: usize,
     height: usize,
     cells: Vec<TileCell>,
+    window_origin: Option<(usize, usize)>,
 }
 
 impl crate::snapshot::State for CollisionGrid {
     fn write(&self, output: &mut Vec<u8>) {
+        if let Some((x, y)) = self.window_origin {
+            WINDOW_TAG.write(output);
+            x.write(output);
+            y.write(output);
+        }
         self.width.write(output);
         self.height.write(output);
         self.cells.write(output);
@@ -66,18 +140,32 @@ impl crate::snapshot::State for CollisionGrid {
     fn read(
         input: &mut crate::snapshot::Reader<'_>,
     ) -> Result<Self, crate::snapshot::SnapshotError> {
-        let width = usize::read(input)?;
+        use crate::snapshot::SnapshotError::InvalidState;
+        let tag = u64::read(input)?;
+        let (window_origin, width) = if tag == WINDOW_TAG {
+            (
+                Some((usize::read(input)?, usize::read(input)?)),
+                usize::read(input)?,
+            )
+        } else {
+            (
+                None,
+                usize::try_from(tag).map_err(|_| InvalidState("size out of range"))?,
+            )
+        };
         let height = usize::read(input)?;
-        let cells = Vec::read(input)?;
+        if window_origin.is_some_and(|origin| GridWindow::new(origin, (width, height)).is_none()) {
+            return Err(InvalidState("invalid collision window"));
+        }
+        let cells: Vec<TileCell> = Vec::read(input)?;
         if width.checked_mul(height) != Some(cells.len()) {
-            return Err(crate::snapshot::SnapshotError::InvalidState(
-                "invalid collision grid dimensions",
-            ));
+            return Err(InvalidState("invalid collision grid dimensions"));
         }
         Ok(Self {
             width,
             height,
             cells,
+            window_origin,
         })
     }
 }
@@ -88,26 +176,69 @@ impl CollisionGrid {
             width,
             height,
             cells: vec![TileCell::default(); width.saturating_mul(height)],
+            window_origin: None,
         }
     }
     pub fn dimensions(&self) -> (usize, usize) {
         (self.width, self.height)
     }
-    pub fn set(&mut self, x: usize, y: usize, cell: TileCell) {
+    pub fn with_window(window: GridWindow) -> Self {
+        let (width, height) = window.size;
+        let mut grid = Self::new(width, height);
+        grid.window_origin = Some(window.origin);
+        grid
+    }
+
+    pub fn origin(&self) -> (usize, usize) {
+        self.window_origin.unwrap_or_default()
+    }
+
+    fn index(&self, x: usize, y: usize) -> Option<usize> {
+        let (left, bottom) = self.origin();
+        let x = x.checked_sub(left)?;
+        let y = y.checked_sub(bottom)?;
         if x < self.width && y < self.height {
-            self.cells[y * self.width + x] = cell;
+            Some(y * self.width + x)
+        } else {
+            None
         }
     }
+
+    pub fn contains(&self, x: usize, y: usize) -> bool {
+        self.index(x, y).is_some()
+    }
+
+    pub fn clamp_camera(&self, mut camera: Vec3) -> Vec3 {
+        if let Some((x, y)) = self.window_origin {
+            camera.x = camera
+                .x
+                .clamp(x as f32 * CELL_SIZE, (x + self.width) as f32 * CELL_SIZE);
+            camera.y = camera
+                .y
+                .clamp(y as f32 * CELL_SIZE, (y + self.height) as f32 * CELL_SIZE);
+        }
+        camera
+    }
+
+    pub fn set(&mut self, x: usize, y: usize, cell: TileCell) {
+        if let Some(index) = self.index(x, y) {
+            self.cells[index] = cell;
+        }
+    }
+
     pub fn cell(&self, x: i32, y: i32) -> TileCell {
-        if x < 0 || y < 0 || x >= self.width as i32 || y >= self.height as i32 {
+        let index = usize::try_from(x)
+            .ok()
+            .zip(usize::try_from(y).ok())
+            .and_then(|(x, y)| self.index(x, y));
+        index.map_or(
             TileCell {
                 flags: tileset::flag::SOLID_MASK,
                 kind: TileKind::Solid,
                 slope: Slope::Flat,
-            }
-        } else {
-            self.cells[y as usize * self.width + x as usize]
-        }
+            },
+            |index| self.cells[index],
+        )
     }
 
     /// Builds a bounded grid by expanding each course placement. Object rows
@@ -119,6 +250,18 @@ impl CollisionGrid {
         height: usize,
     ) -> Self {
         let mut grid = Self::new(width, height);
+        grid.expand(layer, sets);
+        grid
+    }
+
+    pub fn from_layer_in(layer: &[Tile], sets: &[Option<Tileset>; 4], window: GridWindow) -> Self {
+        let mut grid = Self::with_window(window);
+        grid.expand(layer, sets);
+        grid
+    }
+
+    fn expand(&mut self, layer: &[Tile], sets: &[Option<Tileset>; 4]) {
+        let (left, bottom) = self.origin();
         for placed in layer {
             let Some(set) = sets.get(placed.tileset()).and_then(Option::as_ref) else {
                 continue;
@@ -129,13 +272,16 @@ impl CollisionGrid {
             if obj.rows.is_empty() || obj.rows.iter().all(|r| r.tiles.is_empty()) {
                 continue;
             }
-            for dy in 0..usize::from(placed.height) {
-                for dx in 0..usize::from(placed.width) {
-                    let row = &obj.rows[dy % obj.rows.len()];
+            let (x0, y0) = (usize::from(placed.x), usize::from(placed.y));
+            let x1 = (x0 + usize::from(placed.width)).min(left + self.width);
+            let y1 = (y0 + usize::from(placed.height)).min(bottom + self.height);
+            for y in y0.max(bottom)..y1 {
+                let row = &obj.rows[(y - y0) % obj.rows.len()];
+                for x in x0.max(left)..x1 {
                     if row.tiles.is_empty() {
                         continue;
                     }
-                    let source = &row.tiles[dx % row.tiles.len()];
+                    let source = &row.tiles[(x - x0) % row.tiles.len()];
                     let Some(source_set) = sets
                         .get(usize::from(source.slot()))
                         .and_then(Option::as_ref)
@@ -166,15 +312,10 @@ impl CollisionGrid {
                     } else {
                         TileKind::Empty
                     };
-                    grid.set(
-                        usize::from(placed.x) + dx,
-                        usize::from(placed.y) + dy,
-                        TileCell { flags, kind, slope },
-                    );
+                    self.set(x, y, TileCell { flags, kind, slope });
                 }
             }
         }
-        grid
     }
 
     pub fn resolve(&self, position: &mut Vec3, velocity: &mut Vec3, half: Vec3) -> Contact {

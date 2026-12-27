@@ -1,5 +1,6 @@
 mod atlas;
 mod campaign;
+mod collision_window;
 mod course_play;
 mod environment;
 mod round19;

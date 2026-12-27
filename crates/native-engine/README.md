@@ -72,3 +72,15 @@ Use `--record-replay PATH` to record the controls sent to each party slot. Use `
 In the controller, use `MenuAction::Courses` on the world map to browse courses, and `MenuAction::Characters` to choose an appearance for each player. The browser shows which courses are locked. `MenuAction::Controls` opens the available control hints and returns to the same menu and focus. Character choices affect the rendered party appearance.
 
 `set_spatial_sound` positions an effect at the lead player's X coordinate when it plays. The camera is the listener, and the supplied range sets where the effect becomes inaudible. `set_sound` retains its fixed panning. Hard pause is silent by default. Opt into a ducked base-music preview with `set_pause_duck_q15(Some(gain))`; it uses its own cursor while the game and stage audio stay frozen.
+
+## Multi-zone archives and the full-suite smoke
+
+The archive adapter keeps world coordinates for tiles, actors, entrances, and render commands. For archives whose origin-based extent would allocate more than 1,048,576 cells, it builds a bounded dense window around the selected entrance. An oversized starting zone uses at most 256 by 256 cells around that entrance. Use `--entrance N` to exercise a different zone in a very large archive.
+
+Run the complete authored verification with:
+
+```text
+native-nsmbw --full-suite-smoke --out-png smoke.png --out-wav smoke.wav --summary-json smoke.json
+```
+
+The run plays all nine worlds, takes the six secret cannon routes, clears the eight ambushes and final arena, and earns all five profile badges. It verifies a save reload, teammate bubble rescue, and audible stereo panning. A second simulation compares the frame and native state against the recorded input on every tick. Use `--record-replay` and `--play-replay` with the same mode to save or verify the input recording. The smoke defaults to file 3 and a two-player party.

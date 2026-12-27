@@ -7,6 +7,7 @@ native-nsmbw --headless-demo --ticks N [--out-png PATH] [--out-wav PATH]
 native-nsmbw --course-arc PATH --ticks N [--goal X,Y,W,H]
             [--tileset SLOT PATH] [--course-file N] [--entrance N] [--save-in PATH]
 native-nsmbw --campaign-soak --ticks N
+native-nsmbw --full-suite-smoke [--ticks N] [--out-png PATH] [--out-wav PATH]
 native-nsmbw --boss-demo --ticks N
 native-nsmbw --benchmark-ticks N [--width W --height H]
 
@@ -26,6 +27,7 @@ pub(super) enum Mode {
     Boss,
     Archive,
     Campaign,
+    FullSuite,
     Benchmark,
 }
 
@@ -88,6 +90,7 @@ pub(super) fn parse(mut args: impl Iterator<Item = OsString>) -> Result<Option<O
                 once(&mut players, n as u8, flag)?;
             }
             "--campaign-soak" => once(&mut mode, Mode::Campaign, flag)?,
+            "--full-suite-smoke" => once(&mut mode, Mode::FullSuite, flag)?,
             "--course-archive" | "--course-arc" => {
                 once(&mut mode, Mode::Archive, flag)?;
                 archive = Some(PathBuf::from(value()?));
@@ -153,7 +156,13 @@ pub(super) fn parse(mut args: impl Iterator<Item = OsString>) -> Result<Option<O
     }
     let mode = mode
         .or_else(|| play_replay.as_ref().map(|_| Mode::Demo))
-        .ok_or("choose --headless-demo, --course-archive, --campaign-soak or --benchmark-ticks")?;
+        .ok_or("choose --headless-demo, --course-archive, --campaign-soak, --full-suite-smoke or --benchmark-ticks")?;
+    if mode == Mode::FullSuite {
+        if inputs.is_some() || script_path.is_some() {
+            return Err("full suite uses its built-in controls or a recorded replay".into());
+        }
+        verify_determinism = true;
+    }
     if play_replay.is_some()
         && (inputs.is_some() || script_path.is_some() || record_replay.is_some())
     {
@@ -192,7 +201,10 @@ pub(super) fn parse(mut args: impl Iterator<Item = OsString>) -> Result<Option<O
         Mode::Boss | Mode::Archive | Mode::Campaign if play_replay.is_none() => {
             Some(demo_ticks.ok_or("headless mode requires --ticks")?)
         }
-        Mode::Demo | Mode::Boss | Mode::Archive | Mode::Campaign => demo_ticks,
+        Mode::FullSuite if play_replay.is_none() => {
+            demo_ticks.or(Some(super::full_suite::DEFAULT_TICKS))
+        }
+        Mode::Demo | Mode::Boss | Mode::Archive | Mode::Campaign | Mode::FullSuite => demo_ticks,
         Mode::Benchmark => {
             if demo_ticks.is_some()
                 || png.is_some()

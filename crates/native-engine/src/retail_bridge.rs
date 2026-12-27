@@ -10,13 +10,13 @@ use game_files::{
 use native_runtime::course_play::CourseFeatures;
 use native_runtime::{
     stage::COURSE_CELL,
-    tile_collision::{Slope, CELL_SIZE},
+    tile_collision::{GridWindow, Slope, CELL_SIZE, MAX_COURSE_CELLS},
     Aabb, Campaign, CollisionGrid, CourseId, CourseUnlockGraph, Environment, ProfileId, Quad,
     TileKind, Vec3,
 };
 use std::{collections::BTreeMap, fmt};
 
-const MAX_GRID_CELLS: usize = 1 << 20;
+const MAX_ARCHIVE_AXIS: usize = 2 * u16::MAX as usize + 2;
 
 #[derive(Debug)]
 pub enum ImportError {
@@ -102,11 +102,15 @@ impl CourseArchive {
             .iter()
             .find(|entrance| entrance.id == entrance_id)
             .ok_or(ImportError::Stage("entry entrance is missing"))?;
-        if start.dest_file != 0 || !file.course.areas.iter().any(|area| area.id == start.area) {
-            return Err(ImportError::Stage(
+        let area = file
+            .course
+            .areas
+            .iter()
+            .find(|area| area.id == start.area)
+            .filter(|_| start.dest_file == 0)
+            .ok_or(ImportError::Stage(
                 "entry entrance must spawn in a zone of this file",
-            ));
-        }
+            ))?;
         let spawn = Vec3 {
             x: f32::from(start.x) * COURSE_CELL,
             y: f32::from(start.y) * COURSE_CELL,
@@ -120,15 +124,43 @@ impl CourseArchive {
             .as_deref()
             .unwrap_or_default();
         let (width, height) = import.grid_size;
-        if width == 0 || height == 0 || width.checked_mul(height).is_none_or(|n| n > MAX_GRID_CELLS)
-        {
+        if !(1..=MAX_ARCHIVE_AXIS).contains(&width) || !(1..=MAX_ARCHIVE_AXIS).contains(&height) {
             return Err(ImportError::Stage("invalid collision grid size"));
         }
+        let window = if width
+            .checked_mul(height)
+            .is_none_or(|n| n > MAX_COURSE_CELLS)
+        {
+            let size = CELL_SIZE as usize;
+            let min = (usize::from(area.x) / size, usize::from(area.y) / size);
+            let max = (
+                (usize::from(area.x) + usize::from(area.width)).div_ceil(size),
+                (usize::from(area.y) + usize::from(area.height)).div_ceil(size),
+            );
+            Some(
+                GridWindow::focused(
+                    import.grid_size,
+                    min,
+                    max,
+                    (usize::from(start.x), usize::from(start.y)),
+                )
+                .ok_or(ImportError::Stage("entry is outside the collision extent"))?,
+            )
+        } else {
+            None
+        };
         for tile in collision {
-            if usize::from(tile.x) + usize::from(tile.width) > width
-                || usize::from(tile.y) + usize::from(tile.height) > height
-            {
+            let (x, y) = (usize::from(tile.x), usize::from(tile.y));
+            let (right, top) = (x + usize::from(tile.width), y + usize::from(tile.height));
+            if right > width || top > height {
                 return Err(ImportError::Stage("placement exceeds collision grid"));
+            }
+            if let Some(window) = window {
+                let (left, bottom) = window.origin();
+                let (columns, rows) = window.dimensions();
+                if right <= left || top <= bottom || x >= left + columns || y >= bottom + rows {
+                    continue;
+                }
             }
             let object = import
                 .tilesets
@@ -151,7 +183,14 @@ impl CourseArchive {
                 ));
             }
         }
-        let grid = CollisionGrid::from_layer(collision, import.tilesets, width, height);
+        let grid = if let Some(window) = window {
+            CollisionGrid::from_layer_in(collision, import.tilesets, window)
+        } else {
+            CollisionGrid::from_layer(collision, import.tilesets, width, height)
+        };
+        if !grid.contains(usize::from(start.x), usize::from(start.y)) {
+            return Err(ImportError::Stage("entry is outside the collision extent"));
+        }
         engine
             .register_course_with_layer(
                 id,
@@ -234,8 +273,9 @@ pub(crate) fn geometry(course: &CourseSpec, collision_layer: usize) -> Vec<Quad>
     for (layer, placements) in course.stage.layers.iter().enumerate().rev() {
         if layer == collision_layer {
             let (width, height) = course.grid.dimensions();
-            for y in 0..height {
-                for x in 0..width {
+            let (left, bottom) = course.grid.origin();
+            for y in bottom..bottom + height {
+                for x in left..left + width {
                     let cell = course.grid.cell(x as i32, y as i32);
                     let visual = match (cell.kind, cell.slope) {
                         (_, Slope::RisingRight) => TileVisual::SlopeRight,

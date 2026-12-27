@@ -203,6 +203,9 @@ impl GameSession {
     pub fn set_collision_grid(&mut self, grid: CollisionGrid) {
         self.grid = grid;
     }
+    pub fn collision_grid(&self) -> &CollisionGrid {
+        &self.grid
+    }
     pub fn quick_save(&mut self) -> Result<(), &'static str> {
         self.save.quick_save(self.slot)
     }
@@ -828,7 +831,7 @@ impl GameSession {
         }
         let frame = RenderFrame {
             tick: self.tick,
-            camera,
+            camera: self.grid.clamp_camera(camera),
             viewport: Viewport {
                 x: 0.,
                 y: 0.,
@@ -926,8 +929,7 @@ impl GameSession {
     }
 
     pub fn open_bridge(&mut self, row: usize, first: usize, last: usize) {
-        let (columns, rows) = self.grid.dimensions();
-        if row < rows && first <= last && last < columns {
+        if first <= last && self.grid.contains(first, row) && self.grid.contains(last, row) {
             for x in first..=last {
                 self.grid
                     .set(x, row, crate::tile_collision::TileCell::default());

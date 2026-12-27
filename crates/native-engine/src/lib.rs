@@ -262,7 +262,7 @@ impl NativeEngine {
             .courses
             .get(&id)
             .ok_or(EngineError::UnknownCourse(id))?;
-        if id.world >= 8 || !arena_fits(&spec, course.spec.grid.dimensions()) {
+        if id.world >= 8 || !arena_fits(&spec, &course.spec.grid) {
             return Err(EngineError::Stage("invalid authored arena"));
         }
         self.state.arenas.insert(id, spec);
@@ -306,7 +306,7 @@ impl NativeEngine {
             .state
             .arenas
             .get(&id)
-            .is_some_and(|arena| !arena_fits(arena, course.grid.dimensions()))
+            .is_some_and(|arena| !arena_fits(arena, &course.grid))
         {
             return Err(EngineError::Stage(
                 "replacement course does not contain the arena",
@@ -923,7 +923,7 @@ impl NativeEngine {
     }
 }
 
-fn arena_fits(arena: &ArenaSpec, (width, height): (usize, usize)) -> bool {
+fn arena_fits(arena: &ArenaSpec, grid: &CollisionGrid) -> bool {
     let valid = |bounds: Aabb| {
         [
             bounds.min.x,
@@ -944,9 +944,9 @@ fn arena_fits(arena: &ArenaSpec, (width, height): (usize, usize)) -> bool {
     valid(arena.body)
         && valid(arena.objective)
         && bridge_matches
-        && arena
-            .bridge
-            .is_none_or(|s| s.row < height && s.first <= s.last && s.last < width)
+        && arena.bridge.is_none_or(|s| {
+            s.first <= s.last && grid.contains(s.first, s.row) && grid.contains(s.last, s.row)
+        })
 }
 
 fn contains(region: Aabb, point: Vec3) -> bool {

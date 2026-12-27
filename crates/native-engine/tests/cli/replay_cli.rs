@@ -688,3 +688,285 @@ fn course_arc_defaults_to_lowest_available_file_when_course_one_is_absent() {
     let output = stdout(run(&["--course-arc", path(&archive), "--ticks", "12"]));
     assert_eq!(field(&output, "gameplay_ticks"), "12");
 }
+
+fn wide_cli(scratch: &Scratch, origin: (u16, u16)) -> (PathBuf, PathBuf) {
+    let (_, tiles) = authored(scratch);
+    let arc = scratch.path("wide.arc");
+    let members = [
+        ("course1.bin", archive_fixture::wide_stage_bytes(origin)),
+        (
+            "course1_bgdatL1.bin",
+            placements(&[[0, origin.0, origin.1, 320, 1]]),
+        ),
+    ];
+    fs::write(&arc, pack(&[("course", &members)])).unwrap();
+    (arc, tiles)
+}
+
+#[test]
+fn archive_runs_180_ticks_over_a_320_by_48_multizone_course() {
+    let tmp = Scratch::new();
+    let (arc, tiles) = wide_cli(&tmp, (0, 0));
+    let out = stdout(run(&[
+        "--course-arc",
+        path(&arc),
+        "--tileset",
+        "0",
+        path(&tiles),
+        "--ticks",
+        "180",
+        "--verify-determinism",
+    ]));
+    assert_eq!(field(&out, "gameplay_ticks"), "180");
+    assert_eq!(field(&out, "screen"), "Stage");
+    assert_eq!(field(&out, "determinism_verified"), "true");
+}
+
+#[test]
+fn archive_far_origin_exports_deterministic_png_and_wav() {
+    let tmp = Scratch::new();
+    let (arc, tiles) = wide_cli(&tmp, (3000, 3000));
+    let png = tmp.path("wide.png");
+    let wav = tmp.path("wide.wav");
+    let out = stdout(run(&[
+        "--course-arc",
+        path(&arc),
+        "--tileset",
+        "0",
+        path(&tiles),
+        "--ticks",
+        "180",
+        "--entrance",
+        "2",
+        "--verify-determinism",
+        "--inputs",
+        "............Rrrrrrrrr",
+        "--out-png",
+        path(&png),
+        "--out-wav",
+        path(&wav),
+    ]));
+    assert_eq!(field(&out, "gameplay_ticks"), "180");
+    assert_eq!(field(&out, "pcm_frames"), "144000");
+    assert_eq!(field(&out, "determinism_verified"), "true");
+    let png = fs::read(png).unwrap();
+    let wav = fs::read(wav).unwrap();
+    assert!(png.starts_with(b"\x89PNG\r\n\x1a\n"));
+    assert_eq!(&wav[8..12], b"WAVE");
+    assert_eq!(wav.len(), 44 + 180 * 800 * 4);
+    assert!(wav[44..].iter().any(|&b| b != 0));
+}
+
+#[test]
+fn far_origin_entrances_select_different_world_frames() {
+    let tmp = Scratch::new();
+    let (arc, tiles) = wide_cli(&tmp, (3000, 3000));
+    let report = |entrance| {
+        stdout(run(&[
+            "--course-arc",
+            path(&arc),
+            "--tileset",
+            "0",
+            path(&tiles),
+            "--ticks",
+            "180",
+            "--entrance",
+            entrance,
+        ]))
+    };
+    assert_ne!(
+        field(&report("1"), "state_digest"),
+        field(&report("2"), "state_digest")
+    );
+}
+
+#[test]
+fn large_archive_recording_plays_back_with_the_same_digests() {
+    let tmp = Scratch::new();
+    let (arc, tiles) = wide_cli(&tmp, (3000, 3000));
+    let tape = tmp.path("wide.nirp");
+    let baseline = stdout(run(&[
+        "--course-arc",
+        path(&arc),
+        "--tileset",
+        "0",
+        path(&tiles),
+        "--ticks",
+        "180",
+        "--entrance",
+        "2",
+        "--record-replay",
+        path(&tape),
+    ]));
+    let replayed = stdout(run(&[
+        "--course-arc",
+        path(&arc),
+        "--tileset",
+        "0",
+        path(&tiles),
+        "--entrance",
+        "2",
+        "--play-replay",
+        path(&tape),
+        "--verify-determinism",
+    ]));
+    for key in [
+        "replay_digest",
+        "pixel_digest",
+        "pcm_digest",
+        "state_digest",
+    ] {
+        assert_eq!(field(&baseline, key), field(&replayed, key));
+    }
+}
+
+#[test]
+fn oversized_archive_still_rejects_a_nonexistent_entrance() {
+    let tmp = Scratch::new();
+    let (arc, tiles) = wide_cli(&tmp, (3000, 3000));
+    rejection(
+        &[
+            "--course-arc",
+            path(&arc),
+            "--tileset",
+            "0",
+            path(&tiles),
+            "--ticks",
+            "20",
+            "--entrance",
+            "99",
+        ],
+        "entry entrance is missing",
+    );
+}
+
+#[test]
+fn wide_archive_small_manual_goal_matches_legacy_mode() {
+    let tmp = Scratch::new();
+    let (arc, tiles) = wide_cli(&tmp, (3000, 3000));
+    let run_mode = |mode| {
+        stdout(run(&[
+            mode,
+            path(&arc),
+            "--tileset",
+            "0",
+            path(&tiles),
+            "--ticks",
+            "30",
+            "--goal",
+            "48070,48000,20,120",
+        ]))
+    };
+    assert_eq!(run_mode("--course-arc"), run_mode("--course-archive"));
+}
+
+#[test]
+fn smoke_runs_every_original_campaign_milestone() {
+    let out = stdout(run(&["--full-suite-smoke"]));
+    for (key, value) in [
+        ("world_mask", "511"),
+        ("star_road_mask", "255"),
+        ("profile_rank", "5"),
+        ("secret_exits", "6"),
+        ("cannon_warps", "6"),
+        ("ambushes", "8"),
+        ("cleared_courses", "86"),
+        ("reloads", "1"),
+        ("save_slot", "3"),
+        ("boss_cleared", "true"),
+        ("bubble_rescued", "true"),
+        ("spatial_audio", "true"),
+        ("determinism_verified", "true"),
+    ] {
+        assert_eq!(field(&out, key), value, "{key}");
+    }
+}
+
+#[test]
+fn smoke_exports_png_stereo_wav_summary_and_selected_save() {
+    let tmp = Scratch::new();
+    let png = tmp.path("smoke.png");
+    let wav = tmp.path("smoke.wav");
+    let json = tmp.path("smoke.json");
+    let save = tmp.path("smoke.sav");
+    let out = stdout(run(&[
+        "--full-suite-smoke",
+        "--save-slot",
+        "1",
+        "--out-png",
+        path(&png),
+        "--out-wav",
+        path(&wav),
+        "--summary-json",
+        path(&json),
+        "--out-save",
+        path(&save),
+    ]));
+    assert_eq!(fs::read_to_string(json).unwrap(), out);
+    assert!(fs::read(png).unwrap().starts_with(b"\x89PNG\r\n\x1a\n"));
+    let wav = fs::read(wav).unwrap();
+    assert_eq!(&wav[..4], b"RIFF");
+    assert_eq!(u16::from_le_bytes(wav[22..24].try_into().unwrap()), 2);
+    assert!(wav[44..].iter().any(|&byte| byte != 0));
+    let decoded = Save::parse(&fs::read(save).unwrap()).unwrap();
+    assert_eq!(decoded.header.selected_file, 0);
+    assert!(decoded.regular[1].is_empty());
+    assert!(decoded.regular[2].is_empty());
+    assert_ne!(
+        decoded.regular[0].courses[8][7].0 & CourseFlags::NORMAL_EXIT,
+        0
+    );
+}
+
+#[test]
+fn full_suite_recording_verifies_with_a_four_player_party_on_reload() {
+    let tmp = Scratch::new();
+    let tape = tmp.path("smoke.nirp");
+    let first = stdout(run(&[
+        "--full-suite-smoke",
+        "--multiplayer",
+        "4",
+        "--record-replay",
+        path(&tape),
+    ]));
+    let second = stdout(run(&["--full-suite-smoke", "--play-replay", path(&tape)]));
+    assert_eq!(first, second);
+    assert_eq!(field(&second, "players"), "4");
+}
+
+#[test]
+fn full_suite_reports_a_short_budget_as_a_failure() {
+    rejection(
+        &["--full-suite-smoke", "--ticks", "10"],
+        "full suite tick budget exhausted",
+    );
+}
+
+#[test]
+fn full_suite_requires_a_teammate_for_rescue() {
+    rejection(
+        &["--full-suite-smoke", "--multiplayer", "1"],
+        "at least two players",
+    );
+}
+
+#[test]
+fn full_suite_rejects_input_that_would_replace_its_scenario() {
+    rejection(
+        &["--full-suite-smoke", "--inputs", "rrrr"],
+        "built-in controls",
+    );
+}
+
+#[test]
+fn full_suite_rejects_conflicting_execution_modes() {
+    rejection(
+        &["--full-suite-smoke", "--headless-demo", "--ticks", "20"],
+        "specified twice",
+    );
+}
+
+#[test]
+fn help_lists_the_complete_smoke_command() {
+    assert!(stdout(run(&["--help"])).contains("--full-suite-smoke"));
+}

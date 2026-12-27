@@ -6,6 +6,8 @@ mod authored;
 mod campaign_soak;
 #[path = "native_nsmbw/demo.rs"]
 mod demo;
+#[path = "native_nsmbw/full_suite.rs"]
+mod full_suite;
 #[path = "native_nsmbw/options.rs"]
 mod options;
 
@@ -47,7 +49,7 @@ fn main() -> ExitCode {
     };
     let outcome = match args.mode {
         Mode::Benchmark => benchmark(&args),
-        _ => headless(&args),
+        _ => headless_worker(&args),
     };
     match outcome.and_then(|summary| {
         if let Some(path) = &args.summary_json {
@@ -68,52 +70,102 @@ fn main() -> ExitCode {
     }
 }
 
-fn boot_run(
-    args: &Options,
-    players: u8,
-) -> Result<(NativeEngine, Option<campaign_soak::Soak>), Box<dyn Error>> {
-    let soak = (args.mode == Mode::Campaign).then(campaign_soak::Soak::default);
-    let engine = match &args.archive {
-        Some(options) => authored::boot(options, args.save_slot, players)?,
-        None if soak.is_some() => {
-            campaign_soak::Soak::boot(&demo::blank_save(), args.save_slot, players)?
+enum Driver {
+    Free,
+    Campaign(campaign_soak::Soak),
+    Smoke(full_suite::Smoke),
+}
+
+impl Driver {
+    fn stats(
+        &self,
+        engine: &NativeEngine,
+        frame: &EngineFrame,
+        tick_start: u64,
+    ) -> (u64, usize, u32) {
+        match self {
+            Self::Campaign(soak) => (soak.gameplay_ticks, soak.cleared, soak.reloads),
+            Self::Smoke(smoke) => (smoke.gameplay_ticks, smoke.cleared, smoke.reloads),
+            Self::Free => (
+                engine.session().tick_count().wrapping_sub(tick_start),
+                usize::from(frame.screen == native_ui::screens::Screen::CourseClear),
+                0,
+            ),
         }
-        None => demo::boot(args.save_slot, players, args.mode == Mode::Boss)?,
-    };
-    Ok((engine, soak))
+    }
+}
+
+fn boot_run(args: &Options, players: u8) -> Result<(NativeEngine, Driver), Box<dyn Error>> {
+    match args.mode {
+        Mode::FullSuite => {
+            let (engine, smoke) = full_suite::Smoke::boot(args.save_slot, players)?;
+            Ok((engine, Driver::Smoke(smoke)))
+        }
+        Mode::Campaign => Ok((
+            campaign_soak::Soak::boot(&demo::blank_save(), args.save_slot, players)?,
+            Driver::Campaign(campaign_soak::Soak::default()),
+        )),
+        _ => {
+            let engine = match &args.archive {
+                Some(options) => authored::boot(options, args.save_slot, players)?,
+                None => demo::boot(args.save_slot, players, args.mode == Mode::Boss)?,
+            };
+            Ok((engine, Driver::Free))
+        }
+    }
 }
 
 fn advance(
     engine: &mut NativeEngine,
-    soak: &mut Option<campaign_soak::Soak>,
+    driver: &mut Driver,
     inputs: &[Input],
 ) -> Result<EngineFrame, Box<dyn Error>> {
-    match soak {
-        Some(soak) => soak.tick(engine, inputs),
-        None => Ok(engine.tick(None, inputs)?),
+    match driver {
+        Driver::Smoke(smoke) => smoke.tick(engine, inputs),
+        Driver::Campaign(soak) => soak.tick(engine, inputs),
+        Driver::Free => Ok(engine.tick(None, inputs)?),
     }
 }
 
-fn default_input(engine: &NativeEngine, soak: Option<&campaign_soak::Soak>, tick: usize) -> Input {
-    if let Some(soak) = soak {
-        return soak.default_input();
+fn default_inputs(engine: &NativeEngine, driver: &Driver, tick: usize) -> [Input; 4] {
+    if let Driver::Smoke(smoke) = driver {
+        return smoke.inputs(engine);
     }
-    if let Some(arena) = engine.encounter() {
+    let lead = if let Driver::Campaign(soak) = driver {
+        soak.default_input()
+    } else if let Some(arena) = engine.encounter() {
         use native_runtime::encounter::ArenaPhase;
         let move_to_exit = matches!(arena.phase(), ArenaPhase::Objective | ArenaPhase::Cleared);
-        return Input {
+        Input {
             right: move_to_exit,
             spin: !move_to_exit && tick.is_multiple_of(7),
             ..Input::default()
-        };
-    }
-    demo::default_input(tick)
+        }
+    } else {
+        demo::default_input(tick)
+    };
+    [lead, Input::default(), Input::default(), Input::default()]
 }
 
 fn write_new(path: &Path, bytes: &[u8]) -> io::Result<()> {
     let mut file = open_new(path)?;
     file.write_all(bytes)?;
     file.flush()
+}
+
+fn headless_worker(args: &Options) -> Result<String, Box<dyn Error>> {
+    // Windows debug executables reserve a small main stack. Verification
+    // carries two sessions, whose save images contain fixed-size records.
+    std::thread::scope(|scope| {
+        let worker = std::thread::Builder::new()
+            .name("native-smoke".into())
+            .stack_size(8 * 1024 * 1024)
+            .spawn_scoped(scope, || headless(args).map_err(|error| error.to_string()))?;
+        worker
+            .join()
+            .map_err(|_| "native headless worker terminated")?
+            .map_err(Into::into)
+    })
 }
 
 fn headless(args: &Options) -> Result<String, Box<dyn Error>> {
@@ -136,7 +188,8 @@ fn headless(args: &Options) -> Result<String, Box<dyn Error>> {
     } else {
         (
             args.ticks.ok_or("no ticks requested")?,
-            args.players.unwrap_or(1),
+            args.players
+                .unwrap_or(if args.mode == Mode::FullSuite { 2 } else { 1 }),
         )
     };
     if (args.record_replay.is_some() || args.verify_determinism) && u32::try_from(ticks).is_err() {
@@ -153,7 +206,7 @@ fn headless(args: &Options) -> Result<String, Box<dyn Error>> {
         })
         .transpose()?;
     let script = args.inputs.as_ref().or(file_script.as_ref());
-    let (mut engine, mut soak) = boot_run(args, players)?;
+    let (mut engine, mut driver) = boot_run(args, players)?;
     let initial_state = engine.session().snapshot_digest();
     let expected = playback.as_ref().and_then(PartyReplay::digests);
     if expected.is_some_and(|digest| digest.initial_state != initial_state) {
@@ -180,20 +233,23 @@ fn headless(args: &Options) -> Result<String, Box<dyn Error>> {
     for tick in 0..ticks {
         let inputs = match &playback {
             Some(tape) => tape.input_at(tick as u32).ok_or("replay ended early")?,
-            None => {
-                let mut inputs = [Input::default(); 4];
-                inputs[0] = script.map_or_else(
-                    || default_input(&engine, soak.as_ref(), tick),
-                    |script| script.input_at(tick),
-                );
-                inputs
-            }
+            None => script.map_or_else(
+                || default_inputs(&engine, &driver, tick),
+                |script| {
+                    [
+                        script.input_at(tick),
+                        Input::default(),
+                        Input::default(),
+                        Input::default(),
+                    ]
+                },
+            ),
         };
         let count = usize::from(players);
         if let Some(tape) = &mut capture {
             tape.push(&inputs[..count])?;
         }
-        let frame = advance(&mut engine, &mut soak, &inputs[..count])?;
+        let frame = advance(&mut engine, &mut driver, &inputs[..count])?;
         if let Some((other, other_soak)) = &mut verification {
             let tape = playback
                 .as_ref()
@@ -238,6 +294,10 @@ fn headless(args: &Options) -> Result<String, Box<dyn Error>> {
         }
         final_frame = Some(frame);
     }
+    let smoke_summary = match &driver {
+        Driver::Smoke(smoke) => smoke.finish(&engine)?,
+        _ => String::new(),
+    };
     let run_digests = ReplayDigests {
         initial_state,
         final_state: engine.session().snapshot_digest(),
@@ -267,18 +327,11 @@ fn headless(args: &Options) -> Result<String, Box<dyn Error>> {
         output.flush()?;
     }
     let (width, height) = pixels.dimensions();
-    let gameplay_ticks = soak.as_ref().map_or_else(
-        || engine.session().tick_count().wrapping_sub(tick_start),
-        |soak| soak.gameplay_ticks,
-    );
-    let clears = soak.as_ref().map_or_else(
-        || usize::from(frame.screen == native_ui::screens::Screen::CourseClear),
-        |soak| soak.cleared,
-    );
-    let reloads = soak.as_ref().map_or(0, |soak| soak.reloads);
+    let (gameplay_ticks, clears, reloads) = driver.stats(&engine, &frame, tick_start);
     let mode = match args.mode {
         Mode::Archive => "course-archive",
         Mode::Campaign => "campaign-soak",
+        Mode::FullSuite => "full-suite-smoke",
         Mode::Boss => "boss-demo",
         _ => "headless-demo",
     };
@@ -287,7 +340,7 @@ fn headless(args: &Options) -> Result<String, Box<dyn Error>> {
     let players = engine.screen().player_count;
     let verified = args.verify_determinism;
     Ok(format!(
-        "{{\"mode\":\"{mode}\",\"ticks\":{},\"gameplay_ticks\":{gameplay_ticks},\"screen\":\"{screen:?}\",\"determinism_verified\":{verified},\"cleared_courses\":{clears},\"reloads\":{reloads},\"save_slot\":{save_slot},\"players\":{players},\"width\":{width},\"height\":{height},\"sample_rate\":{SAMPLE_RATE},\"pcm_frames\":{},\"pixel_digest\":\"{:016x}\",\"pcm_digest\":\"{pcm_hash:016x}\",\"replay_digest\":\"{replay_hash:016x}\",\"state_digest\":\"{:016x}\"}}",
+        "{{\"mode\":\"{mode}\",\"ticks\":{},\"gameplay_ticks\":{gameplay_ticks},\"screen\":\"{screen:?}\",\"determinism_verified\":{verified},\"cleared_courses\":{clears},\"reloads\":{reloads},\"save_slot\":{save_slot},\"players\":{players},\"width\":{width},\"height\":{height},\"sample_rate\":{SAMPLE_RATE},\"pcm_frames\":{},\"pixel_digest\":\"{:016x}\",\"pcm_digest\":\"{pcm_hash:016x}\",\"replay_digest\":\"{replay_hash:016x}\",\"state_digest\":\"{:016x}\"{smoke_summary}}}",
         ticks,
         ticks as u128 * SAMPLES_PER_TICK as u128,
         pixels.pixel_digest(),

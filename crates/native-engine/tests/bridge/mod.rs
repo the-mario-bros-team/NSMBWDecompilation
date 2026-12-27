@@ -446,3 +446,155 @@ fn authored_entrance_bounds_also_clamp_multiplayer_camera() {
     assert!((f32::from(zone.x)..=f32::from(zone.x) + f32::from(zone.width)).contains(&camera.x));
     assert!((f32::from(zone.y)..=f32::from(zone.y) + f32::from(zone.height)).contains(&camera.y));
 }
+
+fn wide_archive(origin: (u16, u16), extra: Option<[u16; 5]>) -> CourseArchive {
+    let (x, y) = origin;
+    let mut layers = vec![[0, x, y, 320, 1], [1, x + 10, y + 1, 1, 1]];
+    layers.extend(extra);
+    CourseArchive::parse(u8_archive(&[
+        ("course1.bin", archive_fixture::wide_stage_bytes(origin)),
+        ("course1_bgdatL1.bin", placements(&layers)),
+    ]))
+    .unwrap()
+}
+
+fn limited_archive(origin: (u16, u16), entrance: u8) -> NativeEngine {
+    let mut game = engine();
+    let sets = tilesets();
+    let mut import = rules(&sets);
+    import.grid_size = (usize::from(origin.0) + 320, usize::from(origin.1) + 48);
+    import.entrance = Some(entrance);
+    wide_archive(origin, None)
+        .register(&mut game, course(0, 0), import)
+        .unwrap();
+    map(&mut game, 1);
+    assert_eq!(menu(&mut game, MenuAction::Confirm).screen, Screen::Stage);
+    game
+}
+
+#[test]
+fn wide_low_origin_archive_keeps_all_320_columns() {
+    let game = limited_archive((0, 0), 1);
+    let grid = game.session().collision_grid();
+    assert_eq!(grid.origin(), (0, 0));
+    assert_eq!(grid.dimensions(), (320, 48));
+    assert!(grid.contains(319, 47));
+}
+
+#[test]
+fn distant_origin_archive_allocates_only_the_entry_zone() {
+    let game = limited_archive((3000, 3000), 1);
+    let grid = game.session().collision_grid();
+    assert_eq!(grid.origin(), (3000, 3000));
+    assert_eq!(grid.dimensions(), (160, 48));
+    assert_eq!(grid.cell(3001, 3000).kind, native_runtime::TileKind::Solid);
+    assert_eq!(grid.cell(3001, 3001).kind, native_runtime::TileKind::Empty);
+}
+
+#[test]
+fn alternate_entrance_focuses_the_second_world_space_zone() {
+    let game = limited_archive((3000, 3000), 2);
+    let session = game.session();
+    assert_eq!(session.active_stage().unwrap().current_area(), 2);
+    assert_eq!(session.collision_grid().origin(), (3160, 3000));
+    assert_eq!(session.players[0].position.x, 3166.0 * 16.0);
+}
+
+#[test]
+fn local_course_actors_use_the_original_world_coordinates() {
+    let mut game = limited_archive((3000, 3000), 2);
+    let frame = frame(&mut game).world.unwrap();
+    assert!(frame
+        .sprites
+        .iter()
+        .any(|sprite| sprite.resource == 30 && sprite.position.x == 3169.0 * 16.0));
+    assert!(!frame.sprites.iter().any(|sprite| sprite.resource == 29));
+}
+
+#[test]
+fn focused_window_supports_floor_contact_and_native_movement() {
+    let mut game = limited_archive((3000, 3000), 2);
+    let start = game.session().players[0].position;
+    for _ in 0..48 {
+        right(&mut game);
+    }
+    let player = &game.session().players[0];
+    assert!(player.position.x > start.x + 100.0);
+    assert_eq!(player.feet().y, 3001.0 * 16.0);
+    assert_eq!(player.motion, native_runtime::player::Motion::Grounded);
+}
+
+#[test]
+fn translated_quads_keep_the_slope_at_its_world_x() {
+    let mut game = limited_archive((3000, 3000), 1);
+    let output = frame(&mut game).world.unwrap();
+    assert!(output.tiles.iter().any(|tile| {
+        tile.material == TileVisual::SlopeRight as u32 && tile.position.x == 3010.0 * 16.0
+    }));
+    assert!(output
+        .tiles
+        .iter()
+        .all(|tile| tile.position.x >= 3000.0 * 16.0));
+}
+
+#[test]
+fn focused_camera_follows_players_without_returning_to_global_zero() {
+    let mut game = limited_archive((3000, 3000), 2);
+    let first = frame(&mut game).world.unwrap().camera.x;
+    let mut last = first;
+    for _ in 0..24 {
+        last = right(&mut game).world.unwrap().camera.x;
+    }
+    assert!(first >= 3160.0 * 16.0);
+    assert!(last > first);
+}
+
+#[test]
+fn distant_unused_placement_does_not_require_its_tileset() {
+    let archive = wide_archive((3000, 3000), Some([0x1000, 3310, 3004, 2, 1]));
+    let sets = tilesets();
+    let mut import = rules(&sets);
+    import.grid_size = (3320, 3048);
+    archive
+        .register(&mut engine(), course(0, 0), import)
+        .unwrap();
+
+    let mut import = rules(&sets);
+    import.grid_size = (3320, 3048);
+    import.entrance = Some(2);
+    assert!(matches!(
+        archive.register(&mut engine(), course(0, 0), import),
+        Err(ImportError::Stage(
+            "collision placement references an unavailable tile object"
+        ))
+    ));
+}
+
+#[test]
+fn focused_course_rejects_a_grid_extent_that_excludes_the_entrance() {
+    let archive = wide_archive((3000, 3000), None);
+    let sets = tilesets();
+    let mut import = rules(&sets);
+    import.grid_size = (3110, 3048);
+    import.entrance = Some(2);
+    assert!(matches!(
+        archive.register(&mut engine(), course(0, 0), import),
+        Err(ImportError::Stage("entry is outside the collision extent"))
+    ));
+}
+
+#[test]
+fn focused_collision_and_render_replay_after_engine_snapshot() {
+    let mut original = limited_archive((3000, 3000), 2);
+    for _ in 0..12 {
+        right(&mut original);
+    }
+    let mut restored = NativeEngine::from_snapshot(&original.snapshot()).unwrap();
+    for _ in 0..24 {
+        assert_eq!(
+            right(&mut original).digests(),
+            right(&mut restored).digests()
+        );
+    }
+    assert_eq!(original.session().snapshot(), restored.session().snapshot());
+}

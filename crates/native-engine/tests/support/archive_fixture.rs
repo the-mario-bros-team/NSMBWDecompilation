@@ -101,3 +101,30 @@ pub fn pack(dirs: &[Directory<'_>]) -> Vec<u8> {
     bytes.extend(data);
     bytes
 }
+
+pub fn wide_stage_bytes(origin: (u16, u16)) -> Vec<u8> {
+    let mut bytes = stage_bytes();
+    let block = |bytes: &[u8], index: usize| {
+        let i = index * 8;
+        u32::from_be_bytes(bytes[i..i + 4].try_into().unwrap()) as usize
+    };
+    let entrances = block(&bytes, 6);
+    let objects = block(&bytes, 7);
+    let areas = block(&bytes, 9);
+    for (index, relative_x) in [4, 166, 170].into_iter().enumerate() {
+        be16(&mut bytes, entrances + index * 20, origin.0 + relative_x);
+        be16(&mut bytes, entrances + index * 20 + 2, origin.1 + 2);
+    }
+    for (index, relative_x) in [6, 169].into_iter().enumerate() {
+        be16(&mut bytes, objects + index * 16 + 2, origin.0 + relative_x);
+        be16(&mut bytes, objects + index * 16 + 4, origin.1 + 4);
+    }
+    for (index, relative_x) in [0, 160].into_iter().enumerate() {
+        let area = areas + index * 24;
+        be16(&mut bytes, area, (origin.0 + relative_x) * 16);
+        be16(&mut bytes, area + 2, origin.1 * 16);
+        be16(&mut bytes, area + 4, 160 * 16);
+        be16(&mut bytes, area + 6, 48 * 16);
+    }
+    bytes
+}
