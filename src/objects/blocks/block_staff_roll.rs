@@ -562,7 +562,7 @@ pub unsafe fn retire_staff_roll_at_height_80a22b20(this: usize) {
 /// at `0x80B398B8`/`0x80B398F0`/`0x80B39928` supplies one name per variant.
 ///
 /// The `0x80167B20` frame argument comes from the compiler's `(f32)(s32)`
-/// conversion of a word built from the low nibble and bit 30 of `+0x7FC`
+/// conversion of a word built from the low nibble and sign bit of `+0x7FC`
 /// (`rlwinm 28,0,3` / `rlwinm 1,31,31` / `subf` / `rlwinm 4,0,31` / `add` /
 /// `xoris 0x8000` / `lfd` / `fsubs`), i.e. the signed remainder
 /// `(s32)word % 16`.
