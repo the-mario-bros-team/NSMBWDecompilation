@@ -54,6 +54,24 @@ const FANM_CHECK_FRAME: usize = 0x8016_90E0;
 use super::common_ag::*;
 use crate::platform::rel;
 
+/// `lfs` widening of a single to a double register: bit-exact, so a
+/// signalling NaN keeps its payload (the host `as f64` would quiet it).
+///
+/// # Original
+/// Host-side helper; no binary address.
+///
+/// # Confidence
+/// high - the PowerPC `lfs` conversion for an all-ones exponent.
+#[inline]
+fn lfs_f64(value: f32) -> f64 {
+    if value.is_nan() {
+        let bits = value.to_bits() as u64;
+        f64::from_bits(((bits & 0x8000_0000) << 32) | 0x7FF0_0000_0000_0000 | ((bits & 0x007F_FFFF) << 29))
+    } else {
+        value as f64
+    }
+}
+
 // Module data the code reads, and the addresses of its strings and state IDs.
 const F_0: usize = DAT_80B2DC48;
 const F_10: usize = DAT_80B2DCB4;
@@ -234,10 +252,12 @@ pub unsafe fn da_en_himan_bros_execute_state_turn(actor: usize) {
         ro_f32(F_12) as f64,
         bros.anim_addr(),
     );
-    let mut point = GuestLocal::new([0u32; 2]);
+    // 0x80A74948: the point is the original's `sp+0x8` triple, z = 5500.0.
+    let mut point = GuestLocal::at_frame(0x8, [0u32; 3]);
     if at_12 != 0 {
         point[0] = bros.step_pos_a().x().to_bits();
         point[1] = bros.step_pos_a().y().to_bits();
+        point[2] = platform::read_u32(rel(DAT_80B2DC98));
         platform::in_frame(rel(0x80A7_4410u32), || sledge_bro_landing_smoke_at_point_80a74410(actor, point.as_mut_ptr() as usize));
     } else {
         let at_29 = call2_f64(
@@ -248,6 +268,7 @@ pub unsafe fn da_en_himan_bros_execute_state_turn(actor: usize) {
         if at_29 != 0 {
             point[0] = bros.step_pos_b().x().to_bits();
             point[1] = bros.step_pos_b().y().to_bits();
+            point[2] = platform::read_u32(rel(DAT_80B2DC98));
             platform::in_frame(rel(0x80A7_4410u32), || sledge_bro_landing_smoke_at_point_80a74410(actor, point.as_mut_ptr() as usize));
         }
     }
@@ -257,7 +278,7 @@ pub unsafe fn da_en_himan_bros_execute_state_turn(actor: usize) {
     let angle = body.angle().y().wrapping_add(read_i16(DAT_8042C1A8 + side * 2));
     body.angle().set_y((angle as u16) as i16);
 
-    if call1(ABS, limit as i32 as u32) <= call1(ABS, angle as i32 as u32) {
+    if call1(ABS, limit as i32 as u32) as i32 <= call1(ABS, angle as i32 as u32) as i32 {
         body.angle().set_y((limit as u16) as i16);
         switch_state(actor, rel(DESC_HIMAN_WALK));
     }
@@ -298,7 +319,7 @@ pub unsafe fn da_en_himan_bros_execute_state_attack(actor: usize) {
     let angle = body.angle().y()
         .wrapping_add(read_i16(DAT_8042C1A8 + side * 2) >> 3);
     body.angle().set_y((angle as u16) as i16);
-    if call1(ABS, limit as i32 as u32) <= call1(ABS, angle as i32 as u32) {
+    if call1(ABS, limit as i32 as u32) as i32 <= call1(ABS, angle as i32 as u32) as i32 {
         body.angle().set_y((limit as u16) as i16);
     }
 
@@ -504,7 +525,7 @@ pub unsafe fn da_en_himan_bros_execute_state_jump_attack(actor: usize) {
         let angle = body.angle().y()
             .wrapping_add(read_i16(DAT_8042C1A8 + side * 2) >> 3);
         body.angle().set_y((angle as u16) as i16);
-        if call1(ABS, limit as i32 as u32) <= call1(ABS, angle as i32 as u32) {
+        if call1(ABS, limit as i32 as u32) as i32 <= call1(ABS, angle as i32 as u32) as i32 {
             body.angle().set_y((limit as u16) as i16);
         }
 
@@ -1393,12 +1414,14 @@ pub unsafe fn sledge_bro_bind_bros_mega_model_and_walk_80a735d0(actor: usize) {
 pub unsafe fn sledge_bro_rebuild_model_transform_80a737b0(actor: usize) {
     let bros = DaEnHimanBros::at(actor);
     let body = DBaseActor::at(actor);
-    let mut position = GuestLocal::new([
+    // Every local sits at the original's own slot (`sp+0x1C`, `+0x14`, `+0x10`,
+    // `+0x58`, `+0xC`, `+0x28`, `+0x8`), as in 0x80A737C0..0x80A738A0.
+    let mut position = GuestLocal::at_frame(0x1C, [
         body.pos().x(),
         body.pos().y(),
         body.pos().z(),
     ]);
-    let mut rotation = GuestLocal::new([
+    let mut rotation = GuestLocal::at_frame(0x14, [
         (body.angle().x() as u16),
         (body.angle().y() as u16),
         (body.angle().z() as u16),
@@ -1412,18 +1435,18 @@ pub unsafe fn sledge_bro_rebuild_model_transform_80a737b0(actor: usize) {
 
     call4_f64x3(
         PSMTX_TRANS,
-        position[0] as f64,
-        position[1] as f64,
-        position[2] as f64,
+        lfs_f64(position[0]),
+        lfs_f64(position[1]),
+        lfs_f64(position[2]),
         body.matrix_addr(),
     );
 
-    let yaw = GuestLocal::new([rotation[1], 0]);
+    let yaw = GuestLocal::at_frame(0x10, rotation[1]);
     call2(M_MTX_YROT_M, body.matrix_addr(), yaw.as_ptr() as u32);
 
-    let zero = ro_f32(F_0) as f64;
-    let scale = body.center_offset().y() as f64;
-    let mut scratch = GuestLocal::new([0u32; 12]);
+    let zero = lfs_f64(ro_f32(F_0));
+    let scale = lfs_f64(body.center_offset().y());
+    let mut scratch = GuestLocal::at_frame_unwritten(0x58, [0u32; 12]);
 
     call4_f64x3(PSMTX_TRANS, zero, scale, zero, scratch.as_mut_ptr() as u32);
     call3(
@@ -1433,18 +1456,21 @@ pub unsafe fn sledge_bro_rebuild_model_transform_80a737b0(actor: usize) {
         body.matrix_addr(),
     );
 
-    let pitch = GuestLocal::new([rotation[0], 0]);
+    let pitch = GuestLocal::at_frame(0xC, rotation[0]);
     call2(M_MTX_XROT_M, body.matrix_addr(), pitch.as_ptr() as u32);
 
-    call4_f64x3(PSMTX_TRANS, zero, -scale, zero, scratch.as_mut_ptr() as u32);
+    // 0x80A7386C: `+0xD4` is reloaded and negated (`fneg`).
+    let lowered = -lfs_f64(body.center_offset().y());
+    let mut scratch_2 = GuestLocal::at_frame_unwritten(0x28, [0u32; 12]);
+    call4_f64x3(PSMTX_TRANS, zero, lowered, zero, scratch_2.as_mut_ptr() as u32);
     call3(
         PSMTX_CONCAT,
         body.matrix_addr(),
-        scratch.as_ptr() as u32,
+        scratch_2.as_ptr() as u32,
         body.matrix_addr(),
     );
 
-    let roll = GuestLocal::new([rotation[2], 0]);
+    let roll = GuestLocal::at_frame(0x8, rotation[2]);
     call2(M_MTX_ZROT_M, body.matrix_addr(), roll.as_ptr() as u32);
 
     call2(SCN_LEAF_SET_LOCAL_MTX, bros.model().addr, body.matrix_addr());
@@ -1883,12 +1909,16 @@ pub unsafe fn sledge_bro_end_quake_on_latched_players_80a74140(actor: usize) {
 /// high - both names, the constants and the branch are explicit.
 pub unsafe fn sledge_bro_landing_smoke_at_point_80a74410(actor: usize, point: usize) {
     let act = DActor::at(actor);
-    let position = GuestLocal::new([
+    // 0x80A74440..0x80A74454: both triples are the original's frame slots
+    // (`sp+0x14` and `sp+0x8`), written before the foot probe.
+    let position = GuestLocal::at_frame(0x14, [
         platform::read_u32(point),
         platform::read_u32(point + 4),
         platform::read_u32(rel(DAT_80B2DC98)),
     ]);
-    let scale = GuestLocal::new([ro_u32(STR_FFF); 3]);
+    let _ = position.as_ptr();
+    let scale = GuestLocal::at_frame(0x8, [ro_u32(STR_FFF); 3]);
+    let _ = scale.as_ptr();
 
     if call1(D_BC_IS_FOOT, act.bc().addr) != 0 {
         let kind = call1(D_BC_GET_FOOT_ATTR, act.bc().addr) as u16 as i16;

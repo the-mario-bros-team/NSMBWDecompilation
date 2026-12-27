@@ -295,11 +295,14 @@ pub unsafe fn execute_state_move_right_leader(this: usize) {
     // observed: `fsubs f2,f31,f2` then `fsubs f0,f2,f0` - two rounded
     // subtractions, not a folded `- 11.0`.
     let limit = (DaBgmInterlockingDummyBlock::at(this).ltor_clip_length() - one) - platform::read_f32(crate::platform::rel(0x807C_870C));
-    if call_f32_1(0x8016_8080, (this + 0x584) as u32) < limit {
+    // `fcmpo` + `cror eq, gt, eq; bne`: anything but `frame >= limit`
+    // (including NaN) returns.
+    if !(call_f32_1(0x8016_8080, (this + 0x584) as u32) >= limit) {
         return;
     }
 
-    let mut clip = crate::platform::GuestLocal::new( [DaBgmInterlockingDummyBlock::at(this).rtol_clip()]);
+    // The clip id is the original's `sp+0x8` slot.
+    let mut clip = crate::platform::GuestLocal::at_frame(0x8, [DaBgmInterlockingDummyBlock::at(this).rtol_clip()]);
     abi_call4!(
         0x8016_51F0,
         this + 0x5BC,
@@ -380,11 +383,14 @@ pub unsafe fn execute_state_move_left_leader(this: usize) {
 
     let one = platform::read_f32(crate::platform::rel(0x807C_8704));
     let limit = (DaBgmInterlockingDummyBlock::at(this).rtol_clip_length() - one) - platform::read_f32(crate::platform::rel(0x807C_870C));
-    if call_f32_1(0x8016_8080, (this + 0x5BC) as u32) < limit {
+    // `fcmpo` + `cror eq, gt, eq; bne`: anything but `frame >= limit`
+    // (including NaN) returns.
+    if !(call_f32_1(0x8016_8080, (this + 0x5BC) as u32) >= limit) {
         return;
     }
 
-    let mut clip = crate::platform::GuestLocal::new( [DaBgmInterlockingDummyBlock::at(this).ltor_clip()]);
+    // The clip id is the original's `sp+0x8` slot.
+    let mut clip = crate::platform::GuestLocal::at_frame(0x8, [DaBgmInterlockingDummyBlock::at(this).ltor_clip()]);
     abi_call4!(
         0x8016_51F0,
         this + 0x584,

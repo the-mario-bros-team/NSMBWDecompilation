@@ -10,6 +10,24 @@ use crate::game::enemies::*;
 use super::common_ag::*;
 use crate::game::layouts::{AgOwnerChainNode, DActor, DBaseActor, DEn, DaEnKiller, FBase, KillerContact, KillerModelNode, KillerReference};
 
+/// `lfs` widening of a single to a double register: bit-exact, so a
+/// signalling NaN keeps its payload (the host `as f64` would quiet it).
+///
+/// # Original
+/// Host-side helper; no binary address.
+///
+/// # Confidence
+/// high - the PowerPC `lfs` conversion for an all-ones exponent.
+#[inline]
+fn lfs_f64(value: f32) -> f64 {
+    if value.is_nan() {
+        let bits = value.to_bits() as u64;
+        f64::from_bits(((bits & 0x8000_0000) << 32) | 0x7FF0_0000_0000_0000 | ((bits & 0x007F_FFFF) << 29))
+    } else {
+        value as f64
+    }
+}
+
 /// The float 0.0, used for zero speeds, angles and offsets.
 const ZERO: usize = 0x80B2_F6A0;
 /// The float 1.0, the default scale.
@@ -332,7 +350,8 @@ pub unsafe fn da_en_killer_execute_state_search_mag_move(this: usize) {
     }
 
     if crate::game::layouts::DaEnKiller::at(this as usize).arrived() == 0 {
-        let mut delta = crate::platform::GuestLocal::new( [
+        // The delta is the original's `sp+0x10` triple (0x80AA9CD0).
+        let mut delta = crate::platform::GuestLocal::at_frame(0x10, [
             crate::game::layouts::DaEnKiller::at(this as usize).target_x() - crate::game::layouts::DBaseActor::at(this as usize).pos().x(),
             crate::game::layouts::DaEnKiller::at(this as usize).target_y() - crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
             read_f32(crate::platform::rel(W107_F32_ZERO)),
@@ -343,10 +362,13 @@ pub unsafe fn da_en_killer_execute_state_search_mag_move(this: usize) {
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(read_f32(crate::platform::rel(W107_F32_ZERO)));
         call1(D_BASE_ACTOR_POS_MOVE, this as u32);
 
-        let on_x = (crate::game::layouts::DaEnKiller::at(this as usize).target_x() - crate::game::layouts::DBaseActor::at(this as usize).pos().x()).abs()
-            < read_f32(crate::platform::rel(W107_F32_ONE));
-        let on_z = (crate::game::layouts::DaEnKiller::at(this as usize).target_y() - crate::game::layouts::DBaseActor::at(this as usize).pos().y()).abs()
-            < read_f32(crate::platform::rel(W107_F32_ONE));
+        let distance_x = (crate::game::layouts::DaEnKiller::at(this as usize).target_x() - crate::game::layouts::DBaseActor::at(this as usize).pos().x()).abs();
+        let distance_y = (crate::game::layouts::DaEnKiller::at(this as usize).target_y() - crate::game::layouts::DBaseActor::at(this as usize).pos().y()).abs();
+        // 0x80AA9D4C: both distances are also stored at `sp+0x8`/`sp+0xC`.
+        let distances = crate::platform::GuestLocal::at_frame(0x8, [distance_x, distance_y]);
+        let _ = distances.as_ptr();
+        let on_x = distance_x < read_f32(crate::platform::rel(W107_F32_ONE));
+        let on_z = distance_y < read_f32(crate::platform::rel(W107_F32_ONE));
         if on_x && on_z {
             crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(crate::game::layouts::DaEnKiller::at(this as usize).target_x());
             crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(crate::game::layouts::DaEnKiller::at(this as usize).target_y());
@@ -1500,9 +1522,9 @@ pub unsafe fn bullet_bill_commit_transform_and_cache_model_offset_80aa6fc0(this:
     );
     call4_f64x3(
         PSMTX_TRANS,
-        position[0] as f64,
-        position[1] as f64,
-        position[2] as f64,
+        lfs_f64(position[0]),
+        lfs_f64(position[1]),
+        lfs_f64(position[2]),
         body.matrix_addr(),
     );
 
@@ -2226,7 +2248,8 @@ pub unsafe fn bullet_bill_grow_scale_z_clamped_to_scale_y_80aa89f0(this: usize) 
     // and `frsp`; its first word read as an f32 would be 1.0.
     let next = (crate::game::layouts::DBaseActor::at(this as usize).scale().z() as f64 + read_f64(crate::platform::rel(0x80B2_F818))) as f32;
     crate::game::layouts::DBaseActor::at(this as usize).scale().set_z(next);
-    if next < crate::game::layouts::DBaseActor::at(this as usize).scale().y() {
+    // 0x80AA8A10: `cror eq, gt, eq; bnelr`, so an unordered (NaN) compare returns.
+    if !(next >= crate::game::layouts::DBaseActor::at(this as usize).scale().y()) {
         return;
     }
     crate::game::layouts::DBaseActor::at(this as usize).scale().set_z(crate::game::layouts::DBaseActor::at(this as usize).scale().y());
@@ -2700,29 +2723,49 @@ pub unsafe fn bullet_bill_probe_water_sides_and_splash_80aa8fe0(this: usize) -> 
 
     let left_x = x - radius;
     let right_x = x + radius;
-    let mut left_y = 0.0f32;
-    let mut right_y = 0.0f32;
+    // 0x80AA9048..0x80AA9074: both probe points are frame slots (`sp+0x18`
+    // left, `sp+0x10` right) cleared to the module's 0.0 before the probes.
+    let zero = read_f32(crate::platform::rel(W107_F32_ZERO));
+    let cleared = crate::platform::GuestLocal::at_frame(0x10, [zero; 4]);
+    let _ = cleared.as_ptr();
+    let mut left_y = zero;
+    let mut right_y = zero;
     let mut mask = 0u8;
     let mut side_flag = 0u32;
     crate::game::layouts::DEn::at(this as usize).set_in_water(false);
 
+    // 0x80AA9094: `clrlwi.` + `bne` skips on an odd facing, so the left
+    // probe flags facing-right (even) and the right probe flags facing-left
+    // (0x80AA90E8 `beq`). `+0xB0` and `+0x38F` are reloaded after each call.
     if call4_f64x2(D_BC_CHECK_WATER, left_x as f64, y as f64, layer, 0) != 0 {
-        left_y = y;
+        left_y = crate::game::layouts::DBaseActor::at(this as usize).pos().y();
+        let left = crate::platform::GuestLocal::at_frame(0x18, [left_x, left_y]);
+        let _ = left.as_ptr();
         mask |= 1;
-        crate::game::layouts::DEn::at(this as usize).set_in_water(true);
-        if (crate::game::layouts::DActor::at(this as usize).facing() & 1) != 0 {
-            side_flag = 1;
-        }
-    }
-    if call4_f64x2(D_BC_CHECK_WATER, right_x as f64, y as f64, layer, 0) != 0 {
-        right_y = y;
-        mask |= 2;
         crate::game::layouts::DEn::at(this as usize).set_in_water(true);
         if (crate::game::layouts::DActor::at(this as usize).facing() & 1) == 0 {
             side_flag = 1;
         }
     }
+    let y = crate::game::layouts::DBaseActor::at(this as usize).pos().y();
+    let layer = crate::game::layouts::DActor::at(this as usize).layer() as u32;
+    if call4_f64x2(D_BC_CHECK_WATER, right_x as f64, y as f64, layer, 0) != 0 {
+        right_y = crate::game::layouts::DBaseActor::at(this as usize).pos().y();
+        let right = crate::platform::GuestLocal::at_frame(0x10, [right_x, right_y]);
+        let _ = right.as_ptr();
+        mask |= 2;
+        crate::game::layouts::DEn::at(this as usize).set_in_water(true);
+        if (crate::game::layouts::DActor::at(this as usize).facing() & 1) != 0 {
+            side_flag = 1;
+        }
+    }
 
+    if mask != 0 && mask != 3 {
+        // 0x80AA9104: the effect z (5500.0) is stored at `sp+0x28` before the
+        // previous-mask test.
+        let depth = crate::platform::GuestLocal::at_frame(0x28, read_f32(crate::platform::rel(0x80B2_F788)));
+        let _ = depth.as_ptr();
+    }
     if mask != 0 && mask != 3 && mask != crate::game::layouts::DaEnKiller::at(this as usize).side_mask_previous() {
         let facing = crate::game::layouts::DActor::at(this as usize).facing();
         let (name, point) = if facing == 0 {
@@ -2737,7 +2780,8 @@ pub unsafe fn bullet_bill_probe_water_sides_and_splash_80aa8fe0(this: usize) -> 
             (crate::platform::rel(STR_SPLASH_OUT_R), [right_x, right_y])
         };
 
-        let mut effect_point = crate::platform::GuestLocal::new( point);
+        // The effect point is the `sp+0x20` pair; its z is the `sp+0x28` word.
+        let mut effect_point = crate::platform::GuestLocal::at_frame(0x20, point);
         call5(
             M_EF_CREATE_EFFECT,
             name as u32,
@@ -2746,7 +2790,7 @@ pub unsafe fn bullet_bill_probe_water_sides_and_splash_80aa8fe0(this: usize) -> 
             0,
             0,
         );
-        let mut sound_point = crate::platform::GuestLocal::new( [0u32; 3]);
+        let mut sound_point = crate::platform::GuestLocal::at_frame_unwritten(0x8, [0u32; 2]);
         call2(
             D_AUDIO_CVT_SND_OBJCT_POS,
             sound_point.as_mut_ptr() as u32,
@@ -3005,7 +3049,8 @@ pub unsafe fn bullet_bill_probe_sides_and_spawn_smoke_80aa95e0(this: usize) {
 /// use in [`da_en_killer_execute_state_search_mag_move`], which subtracts it from `+0xAC`/`+0xB0`.
 pub unsafe fn bullet_bill_pick_side_and_seed_search_lane_80aa9630(this: usize) -> u32 {
     let body = DBaseActor::at(this);
-    let mut probe = crate::platform::GuestLocal::new( [0u32; 2]);
+    // Both locals are the original's frame slots: `sp+0x10` and `sp+0x8`.
+    let mut probe = crate::platform::GuestLocal::at_frame_unwritten(0x10, [0u32; 2]);
     let player = call2(D_ACTOR_SEARCH_NEAR_PLAYER, this as u32, probe.as_mut_ptr() as u32) as usize;
     let player_body = DBaseActor::at(player as usize);
     if player == 0 {
@@ -3014,8 +3059,9 @@ pub unsafe fn bullet_bill_pick_side_and_seed_search_lane_80aa9630(this: usize) -
         return 0;
     }
 
-    let side = if crate::game::layouts::DBaseActor::at(this as usize).pos().x() - read_f32(crate::platform::rel(W107_SEARCH_DISTANCE))
-        < player_body.pos().x()
+    // 0x80AA9688: `fcmpo` + `bge` picks side 1 unless `x - 40 < player x`.
+    let side = if !(crate::game::layouts::DBaseActor::at(this as usize).pos().x() - read_f32(crate::platform::rel(W107_SEARCH_DISTANCE))
+        < player_body.pos().x())
     {
         1u8
     } else {
@@ -3023,8 +3069,8 @@ pub unsafe fn bullet_bill_pick_side_and_seed_search_lane_80aa9630(this: usize) -
     };
     crate::game::layouts::DActor::at(this as usize).set_facing(side);
 
-    let mut lane = crate::platform::GuestLocal::new( [0f32; 1]);
-    let index = w107_lane_scan(player_body.pos().y() as f64, side, lane.as_mut_ptr() as u32);
+    let mut lane = crate::platform::GuestLocal::at_frame_unwritten(0x8, [0f32; 1]);
+    let index = w107_lane_scan(lfs_f64(player_body.pos().y()), side, lane.as_mut_ptr() as u32);
     if index == -1 {
         return 0;
     }
