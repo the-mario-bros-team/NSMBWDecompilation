@@ -632,7 +632,7 @@ fn course_flags(sys: &System) -> u64 {
     let Some(mng) = pointer(sys, SAVE_MNG.va()) else { return 0 };
     let slot = sys.mem.ram(mng + SAVE_SLOT, 1).map_or(3, |b| u32::from(b[0]));
     let flags = (slot < 3).then(|| sys.mem.ram(mng + SAVE_GAMES + SAVE_GAME_SIZE * slot + COURSE_FLAGS, 4 * COURSE_FLAG_WORDS)).flatten();
-    flags.map_or(0, |b| b.chunks_exact(4).fold(0xCBF2_9CE4_8422_2325, |h, w| (h ^ u64::from(u32::from_be_bytes([w[0], w[1], w[2], w[3]]))).wrapping_mul(0x100_0000_01B3)))
+    flags.map_or(0, |b| b.as_chunks::<4>().0.iter().fold(0xCBF2_9CE4_8422_2325, |h, w| (h ^ u64::from(u32::from_be_bytes([w[0], w[1], w[2], w[3]]))).wrapping_mul(0x100_0000_01B3)))
 }
 
 /// In a course: once player 1 is in it (not the title screen's).

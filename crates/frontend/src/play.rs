@@ -25,7 +25,7 @@ use crate::gfx::Renderer;
 use winit::application::ApplicationHandler;
 use winit::dpi::LogicalSize;
 use winit::event::{ElementState, WindowEvent};
-use winit::event_loop::{ActiveEventLoop, ControlFlow, EventLoop};
+use winit::event_loop::{ActiveEventLoop, ControlFlow, EventLoop, EventLoopProxy};
 use winit::keyboard::{KeyCode, PhysicalKey};
 use winit::window::{Fullscreen, Window, WindowId};
 
@@ -156,6 +156,10 @@ impl Drop for PlayerWindow {
 }
 
 /// What a player's window's thread is sent, in order.
+#[expect(
+    clippy::large_enum_variant,
+    reason = "keeps each field's backdrop inline in the already allocated message"
+)]
 enum ToPlayer {
     /// A field: its output, XFB, the window's size, a screenshot to take of
     /// it, and the background layers learned up to it.
@@ -247,10 +251,14 @@ fn prepare_field(renderer: &mut Renderer, key: (u64, u64), out: &gx::Output, mov
     .map_err(|e| e.to_string())
 }
 
+type PromptImages = Vec<(gx::replace::Key, Arc<gx::replace::Image>)>;
+
 struct App {
     opts: Options,
     settings: Settings,
     emu: Option<Emu>,
+    wake_window: EventLoopProxy<()>,
+    native_wake: NativeWake,
     // Declared before `window`: the Vulkan surface must be destroyed first.
     renderer: Option<Renderer>,
     window: Option<Window>,
@@ -265,7 +273,7 @@ struct App {
     /// Recent display frame times (ms) for the performance monitor.
     times: VecDeque<f32>,
     title_at: Instant,
-    title_presents: u64,
+    title_presents: PresentCounts,
     title_games: u64,
     title_coalesced: u64,
     shown_fps: f32,
@@ -328,9 +336,9 @@ struct App {
     /// images (sent with every texture pack), the art they are painted from
     /// (read when first needed), and the last few paintings.
     prompt_style: ui::prompts::Style,
-    prompt_images: Vec<(gx::replace::Key, Arc<gx::replace::Image>)>,
+    prompt_images: PromptImages,
     prompts: Option<Option<ui::prompts::Prompts>>,
-    prompt_cache: Vec<(Vec<ui::prompts::Content>, Vec<(gx::replace::Key, Arc<gx::replace::Image>)>)>,
+    prompt_cache: Vec<(Vec<ui::prompts::Content>, PromptImages)>,
     /// `NSMBW_PROMPTS=keys` or `pad`: the prompts stay that way (tests).
     prompt_pin: Option<ui::prompts::Style>,
     /// Where the mouse is in the window (pixels).
@@ -441,6 +449,66 @@ fn field_draw_plan(
 ) -> (bool, bool) {
     let skip = skip_candidate && !needs_readback;
     (skip && !native_shot, present && !skip)
+}
+
+struct NativeWake {
+    next_poll: Instant,
+    poll_requested: bool,
+}
+
+#[derive(Default)]
+struct PresentCounts {
+    shown: u64,
+    declined: u64,
+}
+
+impl PresentCounts {
+    fn record(&mut self, requested: bool, shown: bool) {
+        if shown {
+            self.shown += 1;
+        } else if requested {
+            self.declined += 1;
+        }
+    }
+}
+
+#[test]
+fn native_present_count_excludes_declined_and_coalesced_fields() {
+    let mut counts = PresentCounts::default();
+    counts.record(true, true);
+    counts.record(true, false);
+    counts.record(false, false);
+    assert_eq!((counts.shown, counts.declined), (1, 1));
+}
+
+impl NativeWake {
+    /// Fields and digital input changes can wake the window early. The
+    /// deadline also polls controllers and menus when fields are absent.
+    fn should_poll(&mut self, now: Instant) -> bool {
+        if !std::mem::take(&mut self.poll_requested) && now < self.next_poll {
+            return false;
+        }
+        self.next_poll = now + FIELD;
+        true
+    }
+}
+
+#[test]
+fn native_updates_wake_before_the_controller_poll_deadline() {
+    let start = Instant::now();
+    let mut wake = NativeWake {
+        next_poll: start,
+        poll_requested: false,
+    };
+    assert!(wake.should_poll(start));
+    assert!(!wake.should_poll(start + FIELD / 2));
+
+    wake.poll_requested = true;
+    let field = start + FIELD / 2;
+    assert!(wake.should_poll(field));
+    assert!(!wake.should_poll(field));
+    assert_eq!(wake.next_poll, field + FIELD);
+    assert!(wake.should_poll(field + FIELD));
 }
 
 #[test]
@@ -588,7 +656,19 @@ impl App {
             }
         }
         let settings_label = Some(settings_label(&self.settings.language).to_string());
-        let emu = Emu::spawn(self.opts.game.clone(), EmuOptions { unpaced: self.opts.unpaced, settings_label, cheats: self.cheats.clone(), characters: self.characters.clone(), gameplay: gameplay_options(&self.settings), bt_passthrough: self.settings.bt_passthrough, ..self.opts.emu.clone() });
+        let emu = Emu::spawn(
+            self.opts.game.clone(),
+            EmuOptions {
+                unpaced: self.opts.unpaced,
+                settings_label,
+                cheats: self.cheats.clone(),
+                characters: self.characters.clone(),
+                gameplay: gameplay_options(&self.settings),
+                bt_passthrough: self.settings.bt_passthrough,
+                ..self.opts.emu.clone()
+            },
+            Some(self.wake_window.clone()),
+        );
         let _ = emu.to_emu.send(ToEmu::Volumes(volumes(&self.settings)));
         if let crate::net::Mode::Host { port, .. } = self.opts.emu.net {
             if crate::lan::announce(port, crate::lan::computer_name()).is_err() {
@@ -844,16 +924,6 @@ impl App {
                 Err(std::sync::mpsc::TryRecvError::Disconnected) => return Err("the game thread stopped".into()),
             }
         }
-        if new.is_empty() && !shut_down && self.native() {
-            // Nothing to show until the next field.
-            match emu.frames.recv_timeout(FIELD) {
-                Ok(Ok(Some(f))) => new.push(f),
-                Ok(Ok(None)) => shut_down = true,
-                Ok(Err(e)) => return Err(e),
-                Err(std::sync::mpsc::RecvTimeoutError::Timeout) => {}
-                Err(std::sync::mpsc::RecvTimeoutError::Disconnected) => return Err("the game thread stopped".into()),
-            }
-        }
         let count = new.len();
         let native = self.native();
         for (i, f) in new.into_iter().enumerate() {
@@ -952,7 +1022,7 @@ impl App {
             crate::probe::run(&self.textures, &f.out);
         }
         let started = Instant::now();
-        if skip {
+        let presented = if skip {
             // Its draws up to its last EFB-to-texture copy still run (later
             // fields sample the copies: light textures, every field in a
             // course), and its clears and copies after that (the next field
@@ -971,12 +1041,14 @@ impl App {
             let r = renderer.render(&f.out, &f.out.vertices[..used], true, f.xfb, 0, 0);
             f.out.cmds = cmds;
             r.map_err(|e| e.to_string())?;
+            false
         } else if prepare_only {
             // The copies make their target textures (their contents come
             // from the in-between frames, which run them again).
             let cmds = f.out.cmds.iter().filter(|c| matches!(c, gx::Cmd::CopyTex(_))).copied().collect();
             let uploads = gx::Output { new_textures: std::mem::take(&mut f.out.new_textures), cmds, ..Default::default() };
             renderer.render(&uploads, &[], true, f.xfb, 0, 0).map_err(|e| e.to_string())?;
+            false
         } else {
             match main_view(&f.out, self.main_player) {
                 Some(view) => {
@@ -986,8 +1058,8 @@ impl App {
                 }
                 None => renderer.render(&f.out, &f.out.vertices, true, f.xfb, w, h),
             }
-            .map_err(|e| e.to_string())?;
-        }
+            .map_err(|e| e.to_string())?
+        };
         self.render_ms = started.elapsed().as_secs_f32() * 1000.0;
         self.spent[0] += started.elapsed();
         if let Some(p) = &mut self.perf {
@@ -1014,9 +1086,7 @@ impl App {
                 say_err!("slow field {}: emulation {:.1} ms, render {:.1} ms ({} slow so far)", f.index, self.emu_ms, self.render_ms, self.slow_fields);
             }
         }
-        if show {
-            self.presented_now();
-        }
+        self.record_present(show, presented);
         let queued = Queued { index: f.index, time: f.time, period: f.period, xfb: f.xfb, out: Arc::new(f.out) };
         // The players' windows draw it on their own threads meanwhile.
         if !self.players.is_empty() {
@@ -1113,10 +1183,12 @@ impl App {
             self.spent[1] += started.elapsed();
         }
         let shown = Instant::now();
-        renderer.render_prepared(&fb.out, t.clamp(0.0, 1.0), fb.xfb, size.width, size.height).map_err(|e| e.to_string())?;
+        let presented = renderer
+            .render_prepared(&fb.out, t.clamp(0.0, 1.0), fb.xfb, size.width, size.height)
+            .map_err(|e| e.to_string())?;
         self.spent[2] += shown.elapsed();
         self.render_ms = started.elapsed().as_secs_f32() * 1000.0;
-        self.presented_now();
+        self.record_present(true, presented);
         Ok(())
     }
 
@@ -1166,8 +1238,10 @@ impl App {
         if renderer.prepared() != Some(key) {
             prepare_field(renderer, key, &fb.out, None, self.main_player, &self.backdrop)?;
         }
-        renderer.render_prepared(&fb.out, 1.0, fb.xfb, size.width, size.height).map_err(|e| e.to_string())?;
-        self.presented_now();
+        let presented = renderer
+            .render_prepared(&fb.out, 1.0, fb.xfb, size.width, size.height)
+            .map_err(|e| e.to_string())?;
+        self.record_present(true, presented);
         Ok(())
     }
 
@@ -1408,7 +1482,11 @@ impl App {
         }
     }
 
-    fn presented_now(&mut self) {
+    fn record_present(&mut self, requested: bool, shown: bool) {
+        self.title_presents.record(requested, shown);
+        if !shown {
+            return;
+        }
         let now = Instant::now();
         self.times.push_back((now - self.last_present).as_secs_f32() * 1000.0);
         if self.times.len() > 120 {
@@ -1416,7 +1494,6 @@ impl App {
         }
         self.last_present = now;
         self.presented += 1;
-        self.title_presents += 1;
     }
 
     fn update_counters(&mut self) {
@@ -1425,9 +1502,10 @@ impl App {
         if secs < 1.0 {
             return;
         }
-        self.shown_fps = self.title_presents as f32 / secs;
+        let presents = std::mem::take(&mut self.title_presents);
+        self.shown_fps = presents.shown as f32 / secs;
         self.game_fps = self.title_games as f32 / secs;
-        (self.title_at, self.title_presents, self.title_games) = (now, 0, 0);
+        (self.title_at, self.title_games) = (now, 0);
         let (rust, all) = (self.calls.0 - self.calls_at.0, self.calls.1 - self.calls_at.1);
         self.calls_at = self.calls;
         if all > 0 {
@@ -1454,6 +1532,12 @@ impl App {
             );
             if self.native() {
                 say!("native presentation: {coalesced} fields coalesced");
+                if presents.declined != 0 {
+                    say!(
+                        "native renderer: {} presentation requests skipped",
+                        presents.declined
+                    );
+                }
             }
         }
     }
@@ -1685,8 +1769,13 @@ impl ApplicationHandler for App {
             }
             // Let go always counts (it may have been pressed before a menu
             // opened); pressed only while no menu has the mouse.
-            if (!down || !self.menus.as_ref().is_some_and(ui::Menus::is_open)) && self.inputs.mouse_button(n, down) && down {
-                self.note_device(ui::prompts::Style::Keys);
+            if (!down || !self.menus.as_ref().is_some_and(ui::Menus::is_open))
+                && self.inputs.mouse_button(n, down)
+            {
+                self.native_wake.poll_requested = true;
+                if down {
+                    self.note_device(ui::prompts::Style::Keys);
+                }
             }
         }
         if let (Some(menus), Some(window)) = (&mut self.menus, &self.window) {
@@ -1719,6 +1808,7 @@ impl ApplicationHandler for App {
                         if code == KeyCode::F8 && self.settings.bt_passthrough {
                             self.sync_key(down);
                         } else if self.inputs.key(code, down) {
+                            self.native_wake.poll_requested = true;
                             if down {
                                 self.note_device(ui::prompts::Style::Keys);
                                 if let Some(m) = &mut self.menus {
@@ -1731,7 +1821,10 @@ impl ApplicationHandler for App {
                     }
                 }
             }
-            WindowEvent::Focused(false) => self.inputs.release_keys(),
+            WindowEvent::Focused(false) => {
+                self.inputs.release_keys();
+                self.native_wake.poll_requested = true;
+            }
             // Clicks and taps on the game's menus (`crate::click`).
             WindowEvent::CursorMoved { position, .. } => {
                 if self.pointer.is_some_and(|p| p != (position.x, position.y)) {
@@ -1753,15 +1846,25 @@ impl ApplicationHandler for App {
         }
     }
 
-    /// Frames are driven from here, every turn of the event loop, rather than
-    /// by redraw requests: Windows delivers those as paint messages, which it
-    /// may hold back (every ~9 ms, or far longer, while the window is covered
-    /// or in the background), and that capped the frame rate whatever the
-    /// renderer could do. `frame` paces itself (the next field, or the next
-    /// frame's time).
+    fn user_event(&mut self, _: &ActiveEventLoop, (): ()) {
+        self.native_wake.poll_requested = true;
+    }
+
+    /// Use game-thread events for native presentation. Windows can hold
+    /// back paint messages, and the event loop needs to dispatch input and
+    /// window messages even when the next field is late.
     fn about_to_wait(&mut self, event_loop: &ActiveEventLoop) {
         if self.window.is_none() || self.done {
             return;
+        }
+        if self.native() {
+            let ready = self.native_wake.should_poll(Instant::now());
+            event_loop.set_control_flow(ControlFlow::WaitUntil(self.native_wake.next_poll));
+            if !ready {
+                return;
+            }
+        } else {
+            event_loop.set_control_flow(ControlFlow::Poll);
         }
         if let Err(e) = self.frame(event_loop) {
             self.error = Some(e);
@@ -1816,7 +1919,7 @@ pub fn report(t: &crate::emu::Totals) {
     }
     if !t.slow_fields.is_empty() {
         let mut worst = t.slow_fields.clone();
-        worst.sort_by(|a, b| b.1.cmp(&a.1));
+        worst.sort_by_key(|entry| std::cmp::Reverse(entry.1));
         let ms = |d: &Duration| d.as_secs_f64() * 1e3;
         let list: Vec<String> = worst.iter().take(8).map(|(i, d, gx)| format!("{i} ({:.1} ms, GX wait {:.1})", ms(d), ms(gx))).collect();
         println!("{} fields took longer than 16.7 ms to emulate; slowest: {}", t.slow_fields.len(), list.join(", "));
@@ -1837,7 +1940,7 @@ pub fn report(t: &crate::emu::Totals) {
 /// (game frames, frames presented).
 pub fn run(opts: Options) -> Result<(u64, u64), String> {
     crate::win::tune_process();
-    let event_loop = EventLoop::new().map_err(|e| e.to_string())?;
+    let event_loop = EventLoop::<()>::with_user_event().build().map_err(|e| e.to_string())?;
     let now = Instant::now();
     let settings = opts.settings.clone();
     let cheats = Arc::new(crate::gameplay::Cheats::new(settings.cheated));
@@ -1849,6 +1952,11 @@ pub fn run(opts: Options) -> Result<(u64, u64), String> {
         opts,
         settings,
         emu: None,
+        wake_window: event_loop.create_proxy(),
+        native_wake: NativeWake {
+            next_poll: now,
+            poll_requested: false,
+        },
         renderer: None,
         window: None,
         error: None,
@@ -1861,7 +1969,7 @@ pub fn run(opts: Options) -> Result<(u64, u64), String> {
         next_display: now,
         times: VecDeque::new(),
         title_at: now,
-        title_presents: 0,
+        title_presents: PresentCounts::default(),
         title_games: 0,
         title_coalesced: 0,
         shown_fps: 0.0,

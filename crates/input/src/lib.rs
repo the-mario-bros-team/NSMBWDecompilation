@@ -425,13 +425,12 @@ impl Inputs {
             None => self.gyro.reset(),
         }
         if let Some(pads) = &mut self.pads {
-            for player in 0..PLAYERS {
+            for (player, input) in out.iter_mut().enumerate() {
                 if !pads.connected(player) {
                     self.pad_motion[player].reset();
                     continue;
                 }
                 let pad_value = |p| pads.value(player, p);
-                let input = &mut out[player];
                 let engine = &mut self.pad_combos[player];
                 let held: Vec<PadInput> = padmap::all().filter(|&p| pad_value(p) >= STICK_PRESS).collect();
                 self.pad_pressed |= held.iter().any(|p| !self.pad_was[player].contains(p));
@@ -552,7 +551,7 @@ mod tests {
         i.set_keymap(k);
         let ms = Duration::from_millis;
         assert!(i.key(KeyCode::ControlLeft, true));
-        assert_eq!(i.poll_at(ms(0))[0].shake, false, "Ctrl waits for the rest");
+        assert!(!i.poll_at(ms(0))[0].shake, "Ctrl waits for the rest");
         assert!(i.key(KeyCode::KeyX, true));
         let s = i.poll_at(ms(20))[0];
         assert_eq!((s.buttons, s.shake), (button::A, false), "neither Ctrl's shake nor X's 2");

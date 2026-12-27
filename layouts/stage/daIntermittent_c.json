@@ -190,6 +190,7 @@
       "size": 4,
       "type": "i32",
       "name": "unk_534",
+      "note": "intermittent_state_countdown. Wait and splash execution read and decrement this countdown.",
       "evidence": "accessed as i32 in intermittent.rs"
     },
     {
@@ -197,6 +198,7 @@
       "size": 4,
       "type": "f32",
       "name": "unk_538",
+      "note": "sign_size_current. The size helper moves this value toward the target and clamps at the target. Splash-begin adds it to the Y scale.",
       "evidence": "accessed as f32 in intermittent.rs"
     },
     {
@@ -204,6 +206,7 @@
       "size": 4,
       "type": "f32",
       "name": "unk_53c",
+      "note": "sign_size_step. The size helper reads this fixed step when adjusting current size up or down.",
       "evidence": "accessed as f32 in intermittent.rs"
     },
     {
@@ -211,6 +214,7 @@
       "size": 4,
       "type": "f32",
       "name": "unk_540",
+      "note": "sign_size_target. Splash-begin initializes the target and the size helper moves toward it. Splash execution clears it.",
       "evidence": "accessed as f32 in intermittent.rs"
     },
     {
@@ -218,6 +222,7 @@
       "size": 4,
       "type": "u32",
       "name": "unk_544",
+      "note": "recorded_target_count. Appear initialization clears this word and the target recorder increments it.",
       "evidence": "accessed as u32 in intermittent.rs"
     },
     {
@@ -288,6 +293,7 @@
       "size": 4,
       "type": "u32",
       "name": "unk_12f8",
+      "note": "first_splash_effect_vtable. The constructor initializes the embedded vtable and splash-begin dispatches the first effect through it.",
       "evidence": "accessed as u32 in intermittent.rs"
     },
     {
@@ -337,6 +343,7 @@
       "size": 4,
       "type": "u32",
       "name": "unk_1420",
+      "note": "second_splash_effect_vtable. The constructor initializes the embedded vtable and splash-begin dispatches the second effect through it.",
       "evidence": "accessed as u32 in intermittent.rs"
     },
     {
@@ -386,6 +393,7 @@
       "size": 4,
       "type": "u32",
       "name": "unk_1548",
+      "note": "wait_effect_vtable. The constructor initializes the embedded vtable and the wait state dispatches through it.",
       "evidence": "accessed as u32 in intermittent.rs"
     },
     {

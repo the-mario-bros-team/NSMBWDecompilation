@@ -69,7 +69,8 @@
       "offset": 624,
       "size": 4,
       "type": "u32",
-      "name": "unk_270"
+      "name": "unk_270",
+      "note": "exit_animation_handle. Layout loading stores the animation handle and the exit wait state reads it when completing the screen transition. See src/world_map/world_select.rs#load_world_select_map_layout_807bb510 and src/world_map/world_select.rs#d_world_select_execute_state_exit_anime_end_wait."
     },
     {
       "offset": 628,
@@ -93,31 +94,36 @@
       "offset": 640,
       "size": 4,
       "type": "i32",
-      "name": "unk_280"
+      "name": "unk_280",
+      "note": "deferred_world_selection. Select copies the pending world into this field and the island-size-down state uses it as the next selection. See src/world_map/world_select.rs#d_world_select_execute_state_select and src/world_map/world_select.rs#d_world_select_execute_state_is_land_size_down."
     },
     {
       "offset": 644,
       "size": 4,
       "type": "i32",
-      "name": "unk_284"
+      "name": "unk_284",
+      "note": "island_move_steps_remaining. The island movement routine decrements this remaining-step count. The input check reads it to extend the movement. See src/world_map/world_select.rs#d_world_select_execute_state_island_move and src/world_map/world_select.rs#d_world_select_check_island_move."
     },
     {
       "offset": 648,
       "size": 4,
       "type": "i32",
-      "name": "unk_288"
+      "name": "unk_288",
+      "note": "island_move_wrap. The island movement routine reads and stores its wrap value here. See src/world_map/world_select.rs#d_world_select_execute_state_island_move."
     },
     {
       "offset": 652,
       "size": 4,
       "type": "i32",
-      "name": "unk_28c"
+      "name": "unk_28c",
+      "note": "island_move_frame. The island movement routine increments and stores this frame counter. See src/world_map/world_select.rs#d_world_select_execute_state_island_move."
     },
     {
       "offset": 656,
       "size": 4,
       "type": "i32",
-      "name": "unk_290"
+      "name": "unk_290",
+      "note": "back_navigation_countdown. The back-navigation update decrements and writes this countdown. See src/world_map/world_select.rs#count_down_back_navigation_delay_807bbca0."
     },
     {
       "offset": 660,
@@ -129,31 +135,36 @@
       "offset": 664,
       "size": 4,
       "type": "u32",
-      "name": "unk_298"
+      "name": "unk_298",
+      "note": "pending_world_selection. The selection routine stores the pending world and copies it into the deferred selection before starting the shrink state. See src/world_map/world_select.rs#d_world_select_execute_state_select."
     },
     {
       "offset": 668,
       "size": 4,
       "type": "i32",
-      "name": "unk_29c"
+      "name": "unk_29c",
+      "note": "decision_animation_delay. The decision animation state reads and decrements this delay before advancing. See src/world_map/world_select.rs#d_world_select_execute_state_decision_anime_end_wait."
     },
     {
       "offset": 672,
       "size": 4,
       "type": "i32",
-      "name": "unk_2a0"
+      "name": "unk_2a0",
+      "note": "open_animation_frame_count. Opening animation entry clears the counter and the wait state increments it each frame. See src/world_map/world_select.rs#d_world_select_initialize_state_open_anime_end_wait and src/world_map/world_select.rs#d_world_select_execute_state_open_anime_end_wait."
     },
     {
       "offset": 676,
       "size": 2,
       "type": "u16",
-      "name": "unk_2a4"
+      "name": "unk_2a4",
+      "note": "island_move_base_angle_step. The move check stores the truncated signed angle step and movement multiplies it by the wrap term. See src/world_map/world_select.rs#d_world_select_check_island_move and src/world_map/world_select.rs#d_world_select_execute_state_island_move."
     },
     {
       "offset": 678,
       "size": 2,
       "type": "u16",
-      "name": "unk_2a6"
+      "name": "unk_2a6",
+      "note": "island_move_frame_angle_delta. The move check divides the angle by five and stores it here. Movement reads the value as a signed delta. See src/world_map/world_select.rs#d_world_select_check_island_move and src/world_map/world_select.rs#d_world_select_execute_state_island_move."
     },
     {
       "offset": 680,
@@ -184,7 +195,8 @@
       "offset": 692,
       "size": 1,
       "type": "u8",
-      "name": "unk_2b4"
+      "name": "unk_2b4",
+      "note": "island_move_direction. The move check writes the requested direction and back navigation forwards it to the movement logic. See src/world_map/world_select.rs#d_world_select_check_island_move and src/world_map/world_select.rs#count_down_back_navigation_delay_807bbca0."
     },
     {
       "offset": 693,

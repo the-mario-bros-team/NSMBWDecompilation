@@ -130,7 +130,7 @@ mod tests {
         let mut s = SmartSpin::default();
         assert_eq!(s.update(true, true, p(WALK, 0.0), ms(0)), Space { two: true, spin: false });
         assert_eq!(s.update(true, true, p(JUMP, 3.0), ms(16)), Space { two: true, spin: false }, "held into the air: still 2");
-        assert_eq!(s.update(false, true, p(JUMP, 3.0), ms(32)).two, false);
+        assert!(!s.update(false, true, p(JUMP, 3.0), ms(32)).two);
     }
 
     #[test]

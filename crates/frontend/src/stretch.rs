@@ -49,7 +49,13 @@ impl Stretch {
         if rate != self.rate || self.n == 0 {
             self.reset(rate);
         }
-        self.input.extend(samples.chunks_exact(2).map(|f| [f32::from(f[0]), f32::from(f[1])]));
+        self.input.extend(
+            samples
+                .as_chunks::<2>()
+                .0
+                .iter()
+                .map(|f| [f32::from(f[0]), f32::from(f[1])]),
+        );
         let (n, half, reach) = (self.n, self.n / 2, self.reach);
         let speed = speed.clamp(0.25, 4.0);
         loop {
@@ -75,7 +81,10 @@ impl Stretch {
             self.pos += half as f64 * speed;
         }
         // Drop what neither the next search nor the next continuation needs.
-        let keep = self.natural.map_or(0, |n| n).min((self.pos as usize).saturating_sub(reach));
+        let keep = self
+            .natural
+            .unwrap_or(0)
+            .min((self.pos as usize).saturating_sub(reach));
         if keep > 0 {
             self.input.drain(..keep);
             self.pos -= keep as f64;
@@ -110,7 +119,13 @@ impl Stretch {
 /// silence (sound coming back after Unlimited speed's silence).
 pub fn fade_in(samples: &mut [i16], frames: usize) {
     let n = frames.min(samples.len() / 2).max(1);
-    for (i, f) in samples.chunks_exact_mut(2).take(n).enumerate() {
+    for (i, f) in samples
+        .as_chunks_mut::<2>()
+        .0
+        .iter_mut()
+        .take(n)
+        .enumerate()
+    {
         let g = i as f32 / n as f32;
         f[0] = (f32::from(f[0]) * g) as i16;
         f[1] = (f32::from(f[1]) * g) as i16;
@@ -150,7 +165,15 @@ mod tests {
             let held = (1024.0 + 256.0) / speed + 1024.0;
             assert!(got <= want + 512.0 && got > want - held, "{speed}: {got} frames for {want}");
             // No clicks: the tone's steps stay small.
-            let worst = out.chunks_exact(2).collect::<Vec<_>>().windows(2).map(|w| (i32::from(w[1][0]) - i32::from(w[0][0])).abs()).max().unwrap();
+            let worst = out
+                .as_chunks::<2>()
+                .0
+                .iter()
+                .collect::<Vec<_>>()
+                .windows(2)
+                .map(|w| (i32::from(w[1][0]) - i32::from(w[0][0])).abs())
+                .max()
+                .unwrap();
             assert!(worst < 1200, "{speed}: a step of {worst}");
         }
     }

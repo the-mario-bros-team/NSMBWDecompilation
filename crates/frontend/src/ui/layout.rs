@@ -365,7 +365,8 @@ impl Font {
                 }
                 cwdh = be32(&data, cwdh + 4) as usize;
             }
-            if per_sheet != 0 {
+            if let Some(per_sheet) = std::num::NonZeroU32::new(per_sheet) {
+                let per_sheet = per_sheet.get();
                 let (cw, ch) = (u32::from(font.cell_width), u32::from(font.cell_height));
                 for (index, g) in font.glyphs.iter_mut().enumerate() {
                     let index = index as u32;
@@ -499,7 +500,7 @@ pub struct View {
 }
 
 impl View {
-    fn to_screen(&self, m: &Mtx, x: f32, y: f32) -> Pos2 {
+    fn to_screen(self, m: &Mtx, x: f32, y: f32) -> Pos2 {
         let lx = m.a * x + m.b * y + m.tx;
         let ly = m.c * x + m.d * y + m.ty;
         Pos2::new(self.center_x + lx * self.scale, self.center_y - ly * self.scale)
@@ -555,6 +556,7 @@ impl DrawList {
     }
 
     /// A plain rectangle in layout units (x0, y0 top-left, y up).
+    #[expect(clippy::too_many_arguments, reason = "uses the same corner coordinates as the adjacent image helper")]
     pub fn rect(&mut self, ctx: &egui::Context, view: &View, x0: f32, y0: f32, x1: f32, y1: f32, color: Rgba) {
         let m = Mtx::IDENTITY;
         let p = [view.to_screen(&m, x0, y0), view.to_screen(&m, x1, y0), view.to_screen(&m, x1, y1), view.to_screen(&m, x0, y1)];
@@ -969,7 +971,7 @@ impl Layout {
                                 let identity = bk.r == 0.0 && bk.g == 0.0 && bk.b == 0.0 && bk.a == 0.0 && wh.r >= 1.0 && wh.g >= 1.0 && wh.b >= 1.0 && wh.a >= 1.0;
                                 if !identity {
                                     let (bk, wh) = ([bk.r, bk.g, bk.b, bk.a], [wh.r, wh.g, wh.b, wh.a]);
-                                    for px in baked.rgba.chunks_exact_mut(4) {
+                                    for px in baked.rgba.as_chunks_mut::<4>().0 {
                                         for k in 0..4 {
                                             let c = f32::from(px[k]) / 255.0;
                                             px[k] = ((bk[k] + (wh[k] - bk[k]) * c).clamp(0.0, 1.0) * 255.0 + 0.5) as u8;

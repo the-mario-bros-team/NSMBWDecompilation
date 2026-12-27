@@ -36,6 +36,7 @@
       "size": 4,
       "type": "u32",
       "name": "unk_24",
+      "note": "first_mask_draw_object. Heap creation stores the first mask object pointer. The draw routine visits it before the second.",
       "evidence": "accessed as u32 in mask_mng.rs"
     },
     {
@@ -43,6 +44,7 @@
       "size": 4,
       "type": "u32",
       "name": "unk_28",
+      "note": "second_mask_draw_object. Heap creation stores the second mask object pointer. The draw routine uses it for the other draw path.",
       "evidence": "accessed as u32 in mask_mng.rs"
     }
   ]

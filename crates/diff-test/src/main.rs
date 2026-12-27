@@ -20,7 +20,8 @@ use native_hooks::TableBody;
 
 const USAGE: &str = "diff-test --dol <main.dol> --rels <REL ELF folder> --out <report.tsv>
   [--snapshot <MEM1+MEM2 dump>] [--seeds 40] [--jobs 4] [--timeout 10 (seconds per seed)]
-  [--only 0x80b1dfe0,...] [--seed N]   (--only without --out: run here and print every call)
+  [--only 0x80b1dfe0,... | --filter-file <path>] [--seed N]
+  [--summary-json <path>]   (--only without --out: run here and print every call)
   --seed N: only the Nth state of the search, the number a report gives";
 
 #[derive(Clone)]
@@ -33,6 +34,8 @@ struct Args {
     jobs: usize,
     timeout: u64,
     only: Vec<u32>,
+    filter_set: bool,
+    summary_json: Option<PathBuf>,
     seed: Option<u64>,
     worker: bool,
 }
@@ -47,6 +50,8 @@ fn args() -> Result<Args, String> {
         jobs: 4,
         timeout: 10,
         only: Vec::new(),
+        filter_set: false,
+        summary_json: None,
         seed: None,
         worker: false,
     };
@@ -63,14 +68,22 @@ fn args() -> Result<Args, String> {
             "--rels" => a.rels = v.clone().into(),
             "--snapshot" => a.snapshot = Some(v.clone().into()),
             "--out" => a.out = Some(v.clone().into()),
+            "--summary-json" => a.summary_json = Some(v.clone().into()),
             "--seeds" => a.seeds = number()? as u32,
             "--jobs" => a.jobs = number()?.max(1) as usize,
             "--timeout" => a.timeout = number()?,
             "--seed" => a.seed = Some(number()?),
             "--only" => {
-                for s in v.split(',') {
-                    let hex = s.trim().trim_start_matches("0x");
-                    a.only.push(u32::from_str_radix(hex, 16).map_err(|_| format!("--only {s}: not an address"))?);
+                a.filter_set = true;
+                a.only.extend(parse_addresses(&v).map_err(|e| format!("--only: {e}"))?);
+            }
+            "--filter-file" => {
+                a.filter_set = true;
+                let path = PathBuf::from(&v);
+                let text = std::fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))?;
+                a.only.extend(parse_addresses(&text).map_err(|e| format!("{}: {e}", path.display()))?);
+                if a.only.is_empty() {
+                    return Err(format!("{}: no addresses found", path.display()));
                 }
             }
             _ => return Err(format!("unknown flag {flag}\n{USAGE}")),
@@ -79,7 +92,37 @@ fn args() -> Result<Args, String> {
     if a.dol.as_os_str().is_empty() || a.rels.as_os_str().is_empty() {
         return Err(USAGE.into());
     }
+    a.only.sort_unstable();
+    a.only.dedup();
     Ok(a)
+}
+
+fn parse_addresses(text: &str) -> Result<Vec<u32>, String> {
+    text.split(|c: char| c == ',' || c.is_whitespace())
+        .filter(|s| !s.is_empty())
+        .map(|s| {
+            let hex = s
+                .strip_prefix("0x")
+                .or_else(|| s.strip_prefix("0X"))
+                .unwrap_or(s);
+            u32::from_str_radix(hex, 16).map_err(|_| format!("{s}: not a hexadecimal address"))
+        })
+        .collect()
+}
+
+#[cfg(test)]
+mod cli_tests {
+    use super::parse_addresses;
+
+    #[test]
+    fn address_filter_accepts_lines_commas_and_prefixes() {
+        assert_eq!(
+            parse_addresses("0x80001234,\n8056abcd\r\n0X80C00000").unwrap(),
+            vec![0x8000_1234, 0x8056_abcd, 0x80C0_0000]
+        );
+        assert!(parse_addresses("0x1234, nope").is_err());
+        assert!(parse_addresses("\n, \t").unwrap().is_empty());
+    }
 }
 
 fn tester(args: &Args, bodies: &[TableBody]) -> Result<test::Tester, String> {
@@ -170,7 +213,7 @@ fn main() -> Result<(), String> {
     if args.worker {
         return worker(&args, &bodies);
     }
-    if !args.only.is_empty() && args.out.is_none() {
+    if args.filter_set && args.out.is_none() {
         let mut tester = tester(&args, &bodies)?;
         tester.verbose = true;
         for &addr in &args.only {
@@ -184,7 +227,7 @@ fn main() -> Result<(), String> {
     let mut report = std::fs::File::create(&out).map_err(|e| format!("{}: {e}", out.display()))?;
     writeln!(report, "address\tstatus\tpassed\tfailed\tinvalid\tsuspects\tbranches_covered\tbranch_outcomes\tseed\tmessage").map_err(|e| e.to_string())?;
     let child_args: Vec<String> = std::env::args().skip(1).collect();
-    let wanted: VecDeque<u32> = bodies.iter().map(|b| b.addr).filter(|a| args.only.is_empty() || args.only.contains(a)).collect();
+    let wanted: VecDeque<u32> = bodies.iter().map(|b| b.addr).filter(|a| !args.filter_set || args.only.binary_search(a).is_ok()).collect();
     let total = wanted.len();
     let queue = Arc::new(Mutex::new(wanted));
     let (tx, rx) = mpsc::channel::<(u32, String)>();
@@ -213,12 +256,19 @@ fn main() -> Result<(), String> {
                 let text = match answer {
                     Ok(l) => l,
                     Err(e) => {
+                        let status = if matches!(e, mpsc::RecvTimeoutError::Timeout) {
+                            "timeout"
+                        } else {
+                            "crash"
+                        };
                         let why = match e {
-                            mpsc::RecvTimeoutError::Timeout => "the Rust body does not return",
+                            mpsc::RecvTimeoutError::Timeout => {
+                                "the Rust body timed out (does not return within --timeout)"
+                            }
                             mpsc::RecvTimeoutError::Disconnected => "the Rust body crashes the process",
                         };
                         worker = None;
-                        format!("{addr:#010x}\tcrash\t0\t0\t0\t0\t0\t0\t{seed}\t{why}")
+                        format!("{addr:#010x}\t{status}\t0\t0\t0\t0\t0\t0\t{seed}\t{why}")
                     }
                 };
                 if tx.send((addr, text)).is_err() {
@@ -229,6 +279,7 @@ fn main() -> Result<(), String> {
     }
     drop(tx);
     let mut counts: BTreeMap<String, u32> = BTreeMap::new();
+    let mut module_counts: BTreeMap<String, BTreeMap<String, u32>> = BTreeMap::new();
     let mut reasons: BTreeMap<String, u32> = BTreeMap::new();
     let (mut done, mut full, mut partial) = (0, 0, 0);
     for (_, text) in rx {
@@ -237,6 +288,13 @@ fn main() -> Result<(), String> {
             continue;
         }
         *counts.entry(f[1].to_string()).or_default() += 1;
+        let addr = u32::from_str_radix(f[0].trim_start_matches("0x"), 16).unwrap_or(0);
+        let module = if (0x8050_0000..0x80C8_0000).contains(&addr) {
+            "REL"
+        } else {
+            "DOL"
+        };
+        *module_counts.entry(module.into()).or_default().entry(f[1].into()).or_default() += 1;
         if f[1] == "untested" {
             let why = f[9].split(" (").next().unwrap_or(f[9]).split(':').next().unwrap_or("");
             *reasons.entry(why.to_string()).or_default() += 1;
@@ -264,5 +322,29 @@ fn main() -> Result<(), String> {
     }
     println!("report: {}", out.display());
     println!("one body again: add --only <address> --seed <seed> to the same command");
+    if let Some(path) = &args.summary_json {
+        let statuses = ["pass", "FAIL", "suspect", "crash", "timeout", "alias", "untested"];
+        let status_json = statuses
+            .iter()
+            .map(|s| format!("\"{s}\":{}", counts.get(*s).copied().unwrap_or(0)))
+            .collect::<Vec<_>>()
+            .join(",");
+        let module_json = ["DOL", "REL"].iter().map(|m| {
+            let group = module_counts.get(*m);
+            let values = statuses
+                .iter()
+                .map(|s| {
+                    format!(
+                        "\"{s}\":{}",
+                        group.and_then(|g| g.get(*s)).copied().unwrap_or(0)
+                    )
+                })
+                .collect::<Vec<_>>()
+                .join(",");
+            format!("\"{m}\":{{{values}}}")
+        }).collect::<Vec<_>>().join(",");
+        let json = format!("{{\n  \"total\": {done},\n  \"status\": {{{status_json}}},\n  \"module\": {{{module_json}}}\n}}\n");
+        std::fs::write(path, json).map_err(|e| format!("{}: {e}", path.display()))?;
+    }
     Ok(())
 }

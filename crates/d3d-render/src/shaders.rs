@@ -27,6 +27,7 @@ pub type Blob = Vec<u8>;
 /// The ubershader's vertex and fragment stages.
 pub struct Ubershader {
     pub vs: Blob,
+    pub vs_pulled: Blob,
     pub fs: Blob,
     pub fs_early: Blob,
     pub fs_forced: Blob,
@@ -109,12 +110,15 @@ fn replace_once(s: &str, from: &str, to: &str) -> Res<String> {
     Ok(s.replacen(from, to, 1))
 }
 
-/// `shader.wgsl` adapted for Direct3D (see the module's documentation).
-pub fn ubershader_wgsl(api: Api) -> Res<String> {
+fn adapt_vertex(s: &str) -> Res<String> {
     // Line ends as checked out (CRLF on Windows) made plain.
-    let mut s = render::UBERSHADER.replace('\r', "");
-    s = replace_once(&s, "@builtin(instance_index) inst: u32", "@location(11) inst: u32")?;
-    s = replace_once(&s, "    o.draw = inst;\n    return o;", "    o.draw = inst;\n    o.pos.y = -o.pos.y;\n    return o;")?;
+    let s = replace_once(&s.replace('\r', ""), "@builtin(instance_index) inst: u32", "@location(11) inst: u32")?;
+    replace_once(&s, "    o.draw = inst;\n    return o;", "    o.draw = inst;\n    o.pos.y = -o.pos.y;\n    return o;")
+}
+
+/// The GX shaders adapted for Direct3D (see the module's documentation).
+pub fn ubershader_wgsl(api: Api) -> Res<String> {
+    let mut s = adapt_vertex(render::UBERSHADER)?;
     if api == Api::D3d11 {
         s = replace_once(&s, "enable wgpu_binding_array;\n", "")?;
         s = replace_once(
@@ -127,6 +131,8 @@ pub fn ubershader_wgsl(api: Api) -> Res<String> {
         s.replace_range(start..end, D3D11_SAMPLE);
     }
     s.push_str(FS_LOGIC);
+    // D3D11's texture bindings already occupy group 0 slots 6..10.
+    s.push_str(&adapt_vertex(&render::PULLED.replace("@group(0)", "@group(2)"))?);
     Ok(s)
 }
 
@@ -137,6 +143,9 @@ fn target(space: u8, register: u32) -> hlsl::BindTarget {
 fn binding(group: u32, binding: u32) -> naga::ResourceBinding {
     naga::ResourceBinding { group, binding }
 }
+
+/// First of the five vertex-pulling shader resource registers.
+pub(crate) const PULL_REGISTER: u32 = 13;
 
 /// Where each WGSL binding goes. Direct3D 12 (root signature in `d3d12`):
 /// - t0: draw states; t1..t3: frame interpolation's buffers (root SRVs);
@@ -164,6 +173,9 @@ fn options(api: Api, kind: Kind) -> hlsl::Options {
     map.insert(binding(0, 3), target(0, 1));
     map.insert(binding(0, 4), target(0, 2));
     map.insert(binding(0, 5), target(0, 3));
+    for i in 0..5 {
+        map.insert(binding(2, 6 + i), target(0, PULL_REGISTER + i));
+    }
     let mut samplers = BTreeMap::new();
     match api {
         Api::D3d12 => {

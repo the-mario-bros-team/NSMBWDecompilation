@@ -55,7 +55,8 @@
       "offset": 92,
       "size": 4,
       "type": "f32",
-      "name": "unk_5c"
+      "name": "unk_5c",
+      "note": "view_y_upper_bound. View selection writes the raised y coordinate and the camera update tests whether the sample is at or below that limit. See src/world_map/py_cam2.rs#select_camera_view_by_link_nodes_80c53860 and src/world_map/py_cam2.rs#update_player_camera_80c53c60."
     },
     {
       "offset": 96,
@@ -73,25 +74,29 @@
       "offset": 104,
       "size": 4,
       "type": "f32",
-      "name": "unk_68"
+      "name": "unk_68",
+      "note": "view_z_lower_bound. View selection writes the lowered z coordinate and the camera update tests whether the sample is at or above that limit. See src/world_map/py_cam2.rs#select_camera_view_by_link_nodes_80c53860 and src/world_map/py_cam2.rs#update_player_camera_80c53c60."
     },
     {
       "offset": 268,
       "size": 4,
       "type": "f32",
-      "name": "unk_10c"
+      "name": "unk_10c",
+      "note": "z_travel_position_x. Travel setup seeds the first coordinate and the movement routine adds dx to it. See src/world_map/py_cam2.rs#move_camera_along_z_80c54050."
     },
     {
       "offset": 272,
       "size": 4,
       "type": "f32",
-      "name": "unk_110"
+      "name": "unk_110",
+      "note": "z_travel_position_y. Travel setup seeds the second coordinate and the movement routine adds dy to it. See src/world_map/py_cam2.rs#move_camera_along_z_80c54050."
     },
     {
       "offset": 276,
       "size": 4,
       "type": "f32",
-      "name": "unk_114"
+      "name": "unk_114",
+      "note": "z_travel_position_z. Travel setup seeds the third coordinate and the movement routine adds dz to it. See src/world_map/py_cam2.rs#move_camera_along_z_80c54050."
     },
     {
       "offset": 296,
@@ -115,19 +120,22 @@
       "offset": 308,
       "size": 4,
       "type": "f32",
-      "name": "unk_134"
+      "name": "unk_134",
+      "note": "segment_endpoint_x. The segment copy stores the first endpoint coordinate and hit resolution subtracts the base camera x coordinate. See src/world_map/py_cam2.rs#move_camera_along_z_80c54050 and src/world_map/py_cam2.rs#resolve_segment_hit_80c543b0."
     },
     {
       "offset": 312,
       "size": 4,
       "type": "f32",
-      "name": "unk_138"
+      "name": "unk_138",
+      "note": "segment_endpoint_y. The segment copy stores the second endpoint coordinate and hit resolution subtracts the base camera y coordinate. See src/world_map/py_cam2.rs#move_camera_along_z_80c54050 and src/world_map/py_cam2.rs#resolve_segment_hit_80c543b0."
     },
     {
       "offset": 316,
       "size": 4,
       "type": "f32",
-      "name": "unk_13c"
+      "name": "unk_13c",
+      "note": "segment_endpoint_z. The segment copy stores the third endpoint coordinate and hit resolution subtracts the base camera z coordinate. See src/world_map/py_cam2.rs#move_camera_along_z_80c54050 and src/world_map/py_cam2.rs#resolve_segment_hit_80c543b0."
     },
     {
       "offset": 320,

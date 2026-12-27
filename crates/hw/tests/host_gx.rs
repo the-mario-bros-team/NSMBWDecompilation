@@ -2,6 +2,7 @@ use std::cell::RefCell;
 use std::fs;
 use std::path::PathBuf;
 use std::rc::Rc;
+use std::sync::atomic::{AtomicU64, Ordering};
 
 use guest_mem::snap::{Snap, Snapshot};
 use guest_mem::Mem;
@@ -18,6 +19,30 @@ mod host_picture;
 use host_model::{model_archive, words};
 
 struct Fixture(PathBuf);
+
+fn new_fixture(name: &str) -> Fixture {
+    static NEXT: AtomicU64 = AtomicU64::new(0);
+    let id = NEXT.fetch_add(1, Ordering::Relaxed);
+    let root = std::env::temp_dir().join(format!(
+        "hw-{name}-{}-{id}",
+        std::process::id()
+    ));
+    fs::create_dir(&root).unwrap();
+    Fixture(root)
+}
+
+#[test]
+fn parallel_fixtures_have_unique_roots() {
+    let workers: Vec<_> = (0..24)
+        .map(|_| std::thread::spawn(|| new_fixture("parallel").0.clone()))
+        .collect();
+    let roots: Vec<_> = workers
+        .into_iter()
+        .map(|worker| worker.join().unwrap())
+        .collect();
+    let unique: std::collections::HashSet<_> = roots.iter().collect();
+    assert_eq!(unique.len(), roots.len());
+}
 
 impl Fixture {
     fn ios(&self) -> Ios {
@@ -77,13 +102,7 @@ fn released_picture_textures_survive_staged_and_outstanding_fields() {
     use gx::thread::GpuPort;
     use gx::u8_archive::Archive as U8;
 
-    let stamp = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .unwrap()
-        .as_nanos();
-    let root = std::env::temp_dir().join(format!("hw-picture-life-{}-{stamp}", std::process::id()));
-    fs::create_dir(&root).unwrap();
-    let fixture = Fixture(root);
+    let fixture = new_fixture("picture-life");
     let bytes = host_picture::solid_picture_archive();
     let archive = U8::parse(&bytes).unwrap();
     let viewport = Rect {
@@ -201,13 +220,7 @@ fn mmio_inserts_an_archive_picture_and_keeps_guest_fallback_live() {
     use gx::host_rlyt::Error;
     use gx::u8_archive::Archive as U8;
 
-    let stamp = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .unwrap()
-        .as_nanos();
-    let root = std::env::temp_dir().join(format!("hw-picture-{}-{stamp}", std::process::id()));
-    fs::create_dir(&root).unwrap();
-    let fixture = Fixture(root);
+    let fixture = new_fixture("picture");
     let bytes = host_picture::solid_picture_archive();
     let archive = U8::parse(&bytes).unwrap();
     let viewport = Rect {
@@ -381,13 +394,7 @@ fn mmio_inserts_an_archive_picture_and_keeps_guest_fallback_live() {
 
 #[test]
 fn trace_reads_the_display_list_at_fifo_dispatch_without_changing_output() {
-    let stamp = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .unwrap()
-        .as_nanos();
-    let root = std::env::temp_dir().join(format!("hw-list-gx-{}-{stamp}", std::process::id()));
-    fs::create_dir(&root).unwrap();
-    let fixture = Fixture(root);
+    let fixture = new_fixture("list-gx");
     let mut reference = None;
     for threaded in [false, true] {
         for traced in [false, true] {
@@ -463,13 +470,7 @@ fn trace_reads_the_display_list_at_fifo_dispatch_without_changing_output() {
 
 #[test]
 fn trace_records_indexed_xf_words_and_preserves_fifo_results() {
-    let stamp = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .unwrap()
-        .as_nanos();
-    let root = std::env::temp_dir().join(format!("hw-xf-trace-{}-{stamp}", std::process::id()));
-    fs::create_dir(&root).unwrap();
-    let fixture = Fixture(root);
+    let fixture = new_fixture("xf-trace");
     let mut reference = None;
     for threaded in [false, true] {
         for traced in [false, true] {
@@ -560,13 +561,7 @@ fn staged_rlyt_picture_preserves_fifo_and_keeps_stateful_fallback() {
     use gx::u8_archive::Archive as U8;
     use hw::{GxTrace, StagedFifoDraws};
 
-    let stamp = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .unwrap()
-        .as_nanos();
-    let fixture = Fixture(
-        std::env::temp_dir().join(format!("hw-staged-picture-{}-{stamp}", std::process::id())),
-    );
+    let fixture = new_fixture("staged-picture");
     let bytes = host_picture::solid_picture_archive();
     let archive = U8::parse(&bytes).unwrap();
     let viewport = Rect {
@@ -780,12 +775,7 @@ fn staged_rlyt_picture_preserves_fifo_and_keeps_stateful_fallback() {
 fn staged_model_replacement_preserves_fifo_bytes_and_declines_atomically() {
     use hw::{GxTrace, StagedFifoDraws};
 
-    let stamp = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .unwrap()
-        .as_nanos();
-    let fixture =
-        Fixture(std::env::temp_dir().join(format!("hw-draw-span-{}-{stamp}", std::process::id())));
+    let fixture = new_fixture("draw-span");
     let bytes = model_archive();
     let archive = Archive::parse(&bytes).unwrap();
     let plan = archive.opaque_draw_plan(b"board").unwrap().unwrap();
@@ -1084,12 +1074,7 @@ fn assert_staged_display_lists(path: ListSpan, threaded: bool) {
     let strip = path == ListSpan::WithStrip;
     let preserve_setup = setup_list || strip || path == ListSpan::WithSetup;
 
-    let stamp = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .unwrap()
-        .as_nanos();
-    let fixture =
-        Fixture(std::env::temp_dir().join(format!("hw-list-span-{}-{stamp}", std::process::id())));
+    let fixture = new_fixture("list-span");
     let mut bytes = model_archive();
     if strip {
         words(&mut bytes, MODEL + 0x5c, &[4, 2]);
@@ -1411,13 +1396,7 @@ fn assert_staged_display_lists(path: ListSpan, threaded: bool) {
 
 #[test]
 fn mmio_bursts_order_host_model_and_copies_in_both_ports() {
-    let stamp = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .unwrap()
-        .as_nanos();
-    let root = std::env::temp_dir().join(format!("hw-host-gx-{}-{stamp}", std::process::id()));
-    fs::create_dir(&root).unwrap();
-    let fixture = Fixture(root);
+    let fixture = new_fixture("host-gx");
     let brres = model_archive();
     let archive = Archive::parse(&brres).unwrap();
     let plan = archive.opaque_draw_plan(b"board").unwrap().unwrap();

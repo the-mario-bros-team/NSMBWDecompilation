@@ -46,6 +46,7 @@ pub fn text(p: &Painter, pos: Pos2, anchor: Align2, s: &str, size: f32, family: 
 }
 
 /// One line with extra space between its letters (labels in capitals).
+#[expect(clippy::too_many_arguments, reason = "shares the text helper's layout and font arguments")]
 pub fn spaced(p: &Painter, pos: Pos2, anchor: Align2, s: &str, size: f32, family: &str, color: Color32, spacing: f32) -> Rect {
     let mut job = LayoutJob::single_section(s.to_owned(), TextFormat { font_id: font(size, family), extra_letter_spacing: spacing, color, ..Default::default() });
     job.wrap.max_width = f32::INFINITY;
@@ -361,13 +362,12 @@ pub fn button(cx: &mut Cx, focus: &mut Focus, b: Button) -> bool {
     let big = b.rect.height() >= 70.0;
     let radius = if big { 20.0 } else { 14.0 };
     let p = &cx.p;
-    let ink;
-    match b.look {
+    let ink = match b.look {
         Look::Primary if !b.dim => {
             glow(p, rect.translate(vec2(0.0, 8.0)), radius, with_alpha(cx.pal.accent[1], 0.30 + 0.45 * f), 30.0 + 16.0 * f);
             gradient_rect(p, rect, radius, cx.pal.accent[0], cx.pal.accent[1], cx.ramp);
             p.rect_stroke(rect.shrink(1.5), radius - 1.5, Stroke::new(1.5, white(0.35)), StrokeKind::Inside);
-            ink = cx.pal.ink;
+            cx.pal.ink
         }
         _ => {
             glow(p, rect.translate(vec2(0.0, 6.0)), radius, black(0.22 + 0.10 * f), 22.0);
@@ -376,9 +376,13 @@ pub fn button(cx: &mut Cx, focus: &mut Focus, b: Button) -> bool {
             p.rect_filled(rect, radius, white(0.07 * f));
             let edge = if b.on { with_alpha(cx.pal.accent[0], 0.85) } else { white(0.20) };
             p.rect_stroke(rect, radius, Stroke::new(1.5, edge), StrokeKind::Inside);
-            ink = if b.dim { white(0.55) } else { Color32::WHITE };
+            if b.dim {
+                white(0.55)
+            } else {
+                Color32::WHITE
+            }
         }
-    }
+    };
     if f > 0.01 {
         let pulse = 1.5 * (cx.time * 3.2).sin();
         p.rect_stroke(rect.expand(5.0 + pulse * f), radius + 5.0, Stroke::new(3.0, white(0.95 * f)), StrokeKind::Middle);
@@ -511,7 +515,8 @@ pub fn hints(cx: &Cx, pos: Pos2, items: &[(Hint, &str)], from_right: bool) {
         return;
     }
     let p = &cx.p;
-    let parts: Vec<(Option<(char, Color32)>, String, &str)> = items
+    type HintPart<'a> = (Option<(char, Color32)>, String, &'a str);
+    let parts: Vec<HintPart<'_>> = items
         .iter()
         .map(|&(hint, label)| {
             let (round, cap) = match (cx.device, hint) {
@@ -531,7 +536,7 @@ pub fn hints(cx: &Cx, pos: Pos2, items: &[(Hint, &str)], from_right: bool) {
             (round, cap.to_string(), label)
         })
         .collect();
-    let width = |part: &(Option<(char, Color32)>, String, &str)| {
+    let width = |part: &HintPart<'_>| {
         let key = if part.0.is_some() { 24.0 } else { measure(p, &part.1, 11.5, BOLD).x + 16.0 };
         key + 8.0 + measure(p, part.2, 14.5, SEMI).x
     };

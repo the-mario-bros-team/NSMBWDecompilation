@@ -186,7 +186,16 @@ fn kept(rel: &Path) -> bool {
 fn safe_path(name: &str) -> Option<PathBuf> {
     let mut out = PathBuf::new();
     for part in name.split(['/', '\\']).filter(|p| !p.is_empty() && *p != ".") {
-        if part == ".." || part.contains(':') || part.ends_with(' ') || part.ends_with('.') {
+        let stem = part.split('.').next().unwrap_or("").to_ascii_uppercase();
+        let device = matches!(stem.as_str(), "CON" | "PRN" | "AUX" | "NUL")
+            || ["COM", "LPT"].iter().any(|prefix| {
+                stem.strip_prefix(prefix).is_some_and(|n| matches!(n, "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9"))
+            });
+        if part == ".."
+            || part.ends_with([' ', '.'])
+            || part.chars().any(|c| c.is_control() || "<>:\"|?*".contains(c))
+            || device
+        {
             return None;
         }
         out.push(part);
@@ -404,6 +413,42 @@ mod tests {
             assert_eq!(safe_path(bad), None, "{bad}");
         }
         assert_eq!(safe_path("/abs/x"), Some(PathBuf::from("abs").join("x")));
+    }
+
+    #[test]
+    fn windows_reserved_and_invalid_file_names_are_rejected() {
+        for bad in ["CON", "nul.txt", "COM1.log", "lpt9", "a?b", "a*b", "a|b", "a<b", "a>b", "a\"b", "line\nfeed"] {
+            assert_eq!(safe_path(bad), None, "{bad:?}");
+        }
+        for good in ["console.exe", "com10.txt", "LPT0", "stage.arc"] {
+            assert!(safe_path(good).is_some(), "{good:?}");
+        }
+    }
+
+    #[test]
+    fn top_folder_stripping_requires_one_shared_folder() {
+        assert_eq!(strip_top_folder(vec![("root/a".into(), vec![1]), ("root/b".into(), vec![2])]), vec![("a".into(), vec![1]), ("b".into(), vec![2])]);
+        let mixed = vec![("root/a".into(), vec![1]), ("other/b".into(), vec![2])];
+        assert_eq!(strip_top_folder(mixed.clone()), mixed);
+    }
+
+    #[test]
+    fn a_zip64_end_record_is_rejected() {
+        let mut bytes = vec![0; 22];
+        bytes[..4].copy_from_slice(&0x0605_4B50u32.to_le_bytes());
+        bytes[10..12].copy_from_slice(&u16::MAX.to_le_bytes());
+        assert!(read_zip(&bytes).unwrap_err().contains("zip64"));
+    }
+
+    #[test]
+    fn zip_entries_with_unsupported_compression_are_rejected() {
+        let bytes = zip(&[("x", b"data", false)]);
+        let mut broken = bytes;
+        // Local-header compression method, followed by the central directory method.
+        broken[8..10].copy_from_slice(&99u16.to_le_bytes());
+        let central = broken.windows(4).position(|w| w == [0x50, 0x4b, 0x01, 0x02]).unwrap();
+        broken[central + 10..central + 12].copy_from_slice(&99u16.to_le_bytes());
+        assert!(read_zip(&broken).unwrap_err().contains("not supported"));
     }
 
     #[test]

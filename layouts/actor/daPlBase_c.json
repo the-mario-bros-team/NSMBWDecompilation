@@ -35,7 +35,8 @@
       "offset": 932,
       "size": 4,
       "type": "u32",
-      "name": "unk_3a4"
+      "name": "unk_3a4",
+      "note": "stamp_reduction_gate. Stamp reduction initialization sets it to ten and the stamp-jump predicate checks it before allowing the jump."
     },
     {
       "offset": 936,
@@ -82,7 +83,8 @@
       "offset": 1008,
       "size": 4,
       "type": "u32",
-      "name": "unk_3f0"
+      "name": "unk_3f0",
+      "note": "goal_pose_phase. The goal pose update stores numbered phases here and the Yoshi goal pose update reads the phase."
     },
     {
       "offset": 1012,
@@ -170,13 +172,15 @@
       "offset": 1076,
       "size": 4,
       "type": "u32",
-      "name": "unk_434"
+      "name": "unk_434",
+      "note": "goal_run_counter. The dismount path copies this counter and the goal run logic reads it as its counter."
     },
     {
       "offset": 1080,
       "size": 4,
       "type": "f32",
-      "name": "unk_438"
+      "name": "unk_438",
+      "note": "goal_pole_ground_baseline. The pole demo setup stores the baseline here and the base player's pole routine reads it as the ground coordinate."
     },
     {
       "offset": 1084,
@@ -216,7 +220,8 @@
       "offset": 1104,
       "size": 4,
       "type": "f32",
-      "name": "unk_450"
+      "name": "unk_450",
+      "note": "demo_control_anchor_x. Anchor setup writes the actor x coordinate plus an offset and demo control reads it as the horizontal anchor."
     },
     {
       "offset": 1116,
@@ -359,7 +364,8 @@
       "offset": 1776,
       "size": 4,
       "type": "u32",
-      "name": "unk_6f0"
+      "name": "unk_6f0",
+      "note": "animation_play_selector. Animation playback initialization stores the selection and the playback loop uses it as an index into the clip records."
     },
     {
       "offset": 1780,
@@ -427,7 +433,8 @@
       "offset": 3648,
       "size": 4,
       "type": "u32",
-      "name": "unk_e40"
+      "name": "unk_e40",
+      "note": "child_iteration_count. The base constructor sets it to six and the base execute routine uses it as the upper bound for its child index."
     },
     {
       "offset": 3652,

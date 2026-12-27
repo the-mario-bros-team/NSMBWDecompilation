@@ -6,7 +6,8 @@
       "offset": 4,
       "size": 4,
       "type": "u32",
-      "name": "unk_4"
+      "name": "unk_4",
+      "note": "local_motion_vtable. The camera constructor writes the table address here. Local-axis movement loads this table before making a virtual call. See src/world_map/py_cam2.rs#construct_owner2_player_camera_80c537c0 and src/world_map/py_cam1.rs#move_actor_along_x_80c52730."
     },
     {
       "offset": 8,
@@ -18,19 +19,22 @@
       "offset": 12,
       "size": 4,
       "type": "f32",
-      "name": "unk_c"
+      "name": "unk_c",
+      "note": "camera_position_x. The update copies integrated local x here and segment resolution subtracts it from the endpoint x. See src/world_map/py_cam2.rs#update_player_camera_80c53c60 and src/world_map/py_cam2.rs#resolve_segment_hit_80c543b0."
     },
     {
       "offset": 16,
       "size": 4,
       "type": "f32",
-      "name": "unk_10"
+      "name": "unk_10",
+      "note": "camera_position_y. The update copies integrated local y here and segment resolution subtracts it from the endpoint y. See src/world_map/py_cam2.rs#update_player_camera_80c53c60 and src/world_map/py_cam2.rs#resolve_segment_hit_80c543b0."
     },
     {
       "offset": 20,
       "size": 4,
       "type": "f32",
-      "name": "unk_14"
+      "name": "unk_14",
+      "note": "camera_position_z. The update copies integrated local z here and segment resolution subtracts it from the endpoint z. See src/world_map/py_cam2.rs#update_player_camera_80c53c60 and src/world_map/py_cam2.rs#resolve_segment_hit_80c543b0."
     },
     {
       "offset": 24,
@@ -54,37 +58,43 @@
       "offset": 36,
       "size": 4,
       "type": "f32",
-      "name": "unk_24"
+      "name": "unk_24",
+      "note": "integrated_local_x. Local integration adds the x step here and the published position update copies it into camera x. See src/world_map/py_cam1.rs#integrate_local_position_80c52670 and src/world_map/py_cam1.rs#move_actor_along_x_80c52730."
     },
     {
       "offset": 40,
       "size": 4,
       "type": "f32",
-      "name": "unk_28"
+      "name": "unk_28",
+      "note": "integrated_local_y. Local integration adds the y step here and the published position update copies it into camera y. See src/world_map/py_cam1.rs#integrate_local_position_80c52670 and src/world_map/py_cam1.rs#move_actor_along_x_80c52730."
     },
     {
       "offset": 44,
       "size": 4,
       "type": "f32",
-      "name": "unk_2c"
+      "name": "unk_2c",
+      "note": "integrated_local_z. Local integration adds the z step here and the published position update copies it into camera z. See src/world_map/py_cam1.rs#integrate_local_position_80c52670 and src/world_map/py_cam2.rs#update_player_camera_80c53c60."
     },
     {
       "offset": 48,
       "size": 4,
       "type": "f32",
-      "name": "unk_30"
+      "name": "unk_30",
+      "note": "blend_previous_x. Blending snapshots the prior x coordinate here and multiplies it by the keep weight. See src/world_map/py_cam_base.rs#blend_previous_position_80c56950."
     },
     {
       "offset": 52,
       "size": 4,
       "type": "f32",
-      "name": "unk_34"
+      "name": "unk_34",
+      "note": "blend_previous_y. Blending snapshots the prior y coordinate here and multiplies it by the keep weight. See src/world_map/py_cam_base.rs#blend_previous_position_80c56950."
     },
     {
       "offset": 56,
       "size": 4,
       "type": "f32",
-      "name": "unk_38"
+      "name": "unk_38",
+      "note": "blend_previous_z. Blending snapshots the prior z coordinate here and multiplies it by the keep weight. See src/world_map/py_cam_base.rs#blend_previous_position_80c56950."
     },
     {
       "offset": 112,
@@ -132,19 +142,22 @@
       "offset": 196,
       "size": 4,
       "type": "f32",
-      "name": "unk_c4"
+      "name": "unk_c4",
+      "note": "local_x_drift. Axis movement clears the x drift term and the integration path adds it to local x velocity. See src/world_map/py_cam1.rs#move_actor_along_x_80c52730 and src/world_map/py_cam_base.rs#integrate_velocity_and_drift_80c56870."
     },
     {
       "offset": 200,
       "size": 4,
       "type": "f32",
-      "name": "unk_c8"
+      "name": "unk_c8",
+      "note": "local_y_drift. Axis movement clears the y drift term and the integration path adds it to local y velocity. See src/world_map/py_cam1.rs#move_actor_along_x_80c52730 and src/world_map/py_cam_base.rs#integrate_velocity_and_drift_80c56870."
     },
     {
       "offset": 204,
       "size": 4,
       "type": "f32",
-      "name": "unk_cc"
+      "name": "unk_cc",
+      "note": "local_z_drift. Axis movement clears the z drift term and the integration path adds it to local z velocity. See src/world_map/py_cam1.rs#move_actor_along_x_80c52730 and src/world_map/py_cam_base.rs#integrate_velocity_and_drift_80c56870."
     },
     {
       "offset": 208,

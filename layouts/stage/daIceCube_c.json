@@ -29,6 +29,7 @@
       "size": 4,
       "type": "u32",
       "name": "unk_430",
+      "note": "icebox_animation_clip. The lift icebox model loader stores and then binds this clip. The constructor clears the handle.",
       "evidence": "accessed as u32 in ice_cube.rs"
     },
     {
@@ -106,6 +107,7 @@
       "size": 4,
       "type": "u32",
       "name": "unk_554",
+      "note": "ice_cube_control_flags. The constructor clears this word. ice_cube_clear_flag_bit2 masks out bit 0x2.",
       "evidence": "accessed as u32 in ice_cube.rs"
     },
     {

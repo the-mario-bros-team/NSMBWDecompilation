@@ -186,13 +186,15 @@
       "offset": 128,
       "size": 4,
       "type": "u32",
-      "name": "unk_80"
+      "name": "unk_80",
+      "note": "primary_collision_link_id. d_bc_set_link_w compares its candidate ID with this word and the companion word at +0x84. d_bc_check_link clears stale links."
     },
     {
       "offset": 132,
       "size": 4,
       "type": "u32",
-      "name": "unk_84"
+      "name": "unk_84",
+      "note": "secondary_collision_link_id. d_bc_set_link_w compares its candidate ID with this word and the companion word at +0x80. d_bc_check_link clears stale links."
     },
     {
       "offset": 136,
@@ -212,7 +214,8 @@
       "offset": 144,
       "size": 4,
       "type": "u32",
-      "name": "unk_90"
+      "name": "unk_90",
+      "note": "foot_contact_code. d_bc_check_foot clears this value and the slope path can assign it. d_bc_check_foot_dfc0 tests whether a contact code has already been assigned."
     },
     {
       "offset": 148,
@@ -225,7 +228,8 @@
       "offset": 152,
       "size": 1,
       "type": "u8",
-      "name": "unk_98"
+      "name": "unk_98",
+      "note": "collision_owner_player_byte. d_bc_set copies the byte returned by the actor's player-number virtual slot. d_bc_get_plr_no reads the signed byte."
     },
     {
       "offset": 153,
@@ -338,7 +342,8 @@
       "offset": 194,
       "size": 2,
       "type": "u16",
-      "name": "unk_c2"
+      "name": "unk_c2",
+      "note": "head_slope_angle. The upper contact probe records the angle here. d_bc_get_head_saka_angle reads it as a signed halfword."
     },
     {
       "offset": 196,
@@ -362,13 +367,15 @@
       "offset": 208,
       "size": 4,
       "type": "u32",
-      "name": "unk_d0"
+      "name": "unk_d0",
+      "note": "vine_contact_bits. d_bc_check_vine stores the touched flags. The ground-relative step checks bit one."
     },
     {
       "offset": 212,
       "size": 4,
       "type": "f32",
-      "name": "unk_d4"
+      "name": "unk_d4",
+      "note": "vine_contact_height. d_bc_check_vine saves the selected height and compares subsequent candidates with the saved height."
     },
     {
       "offset": 220,
@@ -411,13 +418,15 @@
       "offset": 229,
       "size": 1,
       "type": "u8",
-      "name": "unk_e5"
+      "name": "unk_e5",
+      "note": "background_collision_group_mask. d_bc_construct initializes the mask. The object and bomb collision filters intersect it with the controller's group byte."
     },
     {
       "offset": 232,
       "size": 4,
       "type": "u32",
-      "name": "unk_e8"
+      "name": "unk_e8",
+      "note": "collision_layer_byte_pointer. d_bc_set points this at the owner's layer byte, or at the record's local layer byte for the fallback. The object filter dereferences it for the layer comparison."
     },
     {
       "offset": 236,

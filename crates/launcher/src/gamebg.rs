@@ -180,7 +180,7 @@ fn bake(mat: &Material, textures: &[Option<Picture>]) -> Option<(Picture, usize)
             (_, Some(name)) if name.starts_with("lm_") => [if name.starts_with("lm_01") { 1.0 } else { 0.0 }; 4],
             (Some(t), _) => {
                 let n = (t.width * t.height) as f32 * 255.0;
-                std::array::from_fn(|c| t.rgba.chunks_exact(4).map(|px| f32::from(px[c])).sum::<f32>() / n)
+                std::array::from_fn(|c| t.rgba.as_chunks::<4>().0.iter().map(|px| f32::from(px[c])).sum::<f32>() / n)
             }
             (None, _) => [1.0; 4],
         })
@@ -222,7 +222,7 @@ fn bake(mat: &Material, textures: &[Option<Picture>]) -> Option<(Picture, usize)
 
     let source = textures[main].as_ref()?;
     let mut rgba = Vec::with_capacity(source.rgba.len());
-    for px in source.rgba.chunks_exact(4) {
+    for px in source.rgba.as_chunks::<4>().0 {
         let texel: [f32; 4] = std::array::from_fn(|c| f32::from(px[c]) / 255.0);
         let mut reg = mat.registers;
         for s in 0..mat.stages {
@@ -246,7 +246,7 @@ fn bake(mat: &Material, textures: &[Option<Picture>]) -> Option<(Picture, usize)
                     7 => [reg[3][3]; 3],
                     8 => rgb(tex),
                     9 => [tex[3]; 3],
-                    10 | 11 | 12 => [1.0; 3],
+                    10..=12 => [1.0; 3],
                     13 => [0.5; 3],
                     14 => konst_color(kc),
                     _ => [0.0; 3],
@@ -365,7 +365,7 @@ fn hold_at_edges(piece: &mut Piece, axis: usize) {
     let size = if axis == 0 { piece.texture.width } else { piece.texture.height };
     let inset = 0.5 / size.max(1) as f32;
     let (mut positions, mut uvs, mut colors, mut indices) = (Vec::new(), Vec::new(), Vec::new(), Vec::new());
-    for triangle in piece.indices.chunks_exact(3) {
+    for triangle in piece.indices.as_chunks::<3>().0 {
         let corners: Vec<Corner> = triangle.iter().map(|&i| Corner { pos: piece.positions[i as usize], uv: piece.uvs[i as usize], color: piece.colors[i as usize].map(f32::from) }).collect();
         let parts = [(cut(&cut(&corners, axis, 0.0, true), axis, 1.0, false), None), (cut(&corners, axis, 0.0, false), Some(inset)), (cut(&corners, axis, 1.0, true), Some(1.0 - inset))];
         for (polygon, held) in parts {
@@ -643,7 +643,7 @@ mod tests {
         // u is left to repeat.
         assert!(piece.uvs.iter().any(|uv| uv[0] > 1.0));
         // The pieces still cover the triangle: same area.
-        let area: f32 = piece.indices.chunks_exact(3).map(|t| {
+        let area: f32 = piece.indices.as_chunks::<3>().0.iter().map(|t| {
             let (a, b, c) = (piece.positions[t[0] as usize], piece.positions[t[1] as usize], piece.positions[t[2] as usize]);
             ((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])).abs() / 2.0
         }).sum();

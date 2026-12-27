@@ -118,7 +118,8 @@
       "offset": 1496,
       "size": 4,
       "type": "u32",
-      "name": "unk_5d8"
+      "name": "unk_5d8",
+      "note": "initial_setup_pane_pointer. Layout creation stores the pane handle and initial setup reads it as a pane pointer."
     },
     {
       "offset": 1540,
@@ -208,7 +209,8 @@
       "offset": 1672,
       "size": 1,
       "type": "u8",
-      "name": "unk_688"
+      "name": "unk_688",
+      "note": "exit_animation_branch. The on-stage animation initializer writes zero, the button variant writes one, and exit animation setup selects its branch from the saved value."
     },
     {
       "offset": 1673,
@@ -220,7 +222,8 @@
       "offset": 1696,
       "size": 4,
       "type": "u32",
-      "name": "unk_6a0"
+      "name": "unk_6a0",
+      "note": "initial_setup_step. Initial setup clears then increments the step as that state advances."
     },
     {
       "offset": 1700,
@@ -238,13 +241,15 @@
       "offset": 1736,
       "size": 4,
       "type": "u32",
-      "name": "unk_6c8"
+      "name": "unk_6c8",
+      "note": "current_player_count_button. Recruitment resets the button index. Button selection updates it and the animation path derives its clip ID from the index."
     },
     {
       "offset": 1740,
       "size": 4,
       "type": "u32",
-      "name": "unk_6cc"
+      "name": "unk_6cc",
+      "note": "previous_player_count_button. Button selection saves the old index. The change-animation initializer tests the negative sentinel before using it."
     },
     {
       "offset": 1744,

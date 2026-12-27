@@ -41,6 +41,7 @@ pub struct Store {
 
 impl Store {
     pub fn load(root: PathBuf) -> Self {
+        let root = std::path::absolute(&root).unwrap_or(root);
         let mut state = State::default();
         if let Some(t) = std::fs::read_to_string(root.join(FILE)).ok().and_then(|s| s.parse::<toml::Table>().ok()) {
             let text = |k: &str| t.get(k).and_then(toml::Value::as_str).unwrap_or("").to_string();
@@ -115,30 +116,42 @@ impl Store {
 
     /// The version's game folder, from its `port.toml`.
     pub fn game_dir(&self, v: &Version) -> Option<PathBuf> {
-        let text = std::fs::read_to_string(self.version_dir(v).join("port.toml")).ok()?;
-        let t = text.parse::<toml::Table>().ok()?;
-        t.get("game_dir").and_then(toml::Value::as_str).filter(|s| !s.is_empty()).map(PathBuf::from)
+        self.try_game_dir(v).ok().flatten()
     }
 
-    /// Writes the version's game folder into its `port.toml`; `None` removes it.
+    pub fn try_game_dir(&self, v: &Version) -> Result<Option<PathBuf>, String> {
+        let dir = self.version_dir(v);
+        let file = dir.join("port.toml");
+        let Some(doc) = read_document(&file)? else {
+            return Ok(None);
+        };
+        let Some(item) = doc.get("game_dir") else {
+            return Ok(None);
+        };
+        let game = item
+            .as_str()
+            .ok_or_else(|| format!("{}: game_dir must be a string", file.display()))?;
+        Ok((!game.is_empty()).then(|| dir.join(game)))
+    }
+
+    /// Edits the game folder in the version's `port.toml`. Use `None` to clear it.
     pub fn set_game_dir(&self, v: &Version, game: Option<&Path>) -> Result<(), String> {
         let dir = self.version_dir(v);
         let file = dir.join("port.toml");
-        let Some(game) = game else {
-            return match std::fs::remove_file(&file) {
-                Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(format!("{}: {e}", file.display())),
-                _ => Ok(()),
-            };
-        };
-        std::fs::create_dir_all(&dir).map_err(|e| format!("{}: {e}", dir.display()))?;
-        let text = format!(
-            "# Settings for the NSMBW port, written by the launcher for {}.\n\
-             # game_dir: your own copy of the game, extracted with Dolphin (holds sys and files).\n\
-             game_dir = {}\n",
-            v.title,
-            toml::Value::String(game.to_string_lossy().into_owned())
+        let mut doc = read_document(&file)?.unwrap_or_default();
+        if game.is_none() && !doc.contains_key("game_dir") {
+            return Ok(());
+        }
+        let mut value = toml_edit::Value::from(
+            game.map(|p| p.to_string_lossy().into_owned())
+                .unwrap_or_default(),
         );
-        std::fs::write(&file, text).map_err(|e| format!("{}: {e}", file.display()))
+        if let Some(old) = doc.get("game_dir").and_then(toml_edit::Item::as_value) {
+            *value.decor_mut() = old.decor().clone();
+        }
+        doc["game_dir"] = toml_edit::Item::Value(value);
+        std::fs::create_dir_all(&dir).map_err(|e| format!("{}: {e}", dir.display()))?;
+        std::fs::write(&file, doc.to_string()).map_err(|e| format!("{}: {e}", file.display()))
     }
 
     pub fn options(&self, v: &Version) -> &[String] {
@@ -175,20 +188,10 @@ pub const SETTINGS: [Setting; 7] = [
     Setting {
         key: "fps",
         label: "Frame rate",
-        help: "Frames shown each second. The game itself always runs at 60; higher rates draw frames in between.",
+        help: "Show every native field at 60 FPS or every other field at 30 FPS.",
         choices: &[
             (Number(30), "30", false),
             (Number(60), "60 (the game's own)", true),
-            (Number(90), "90", false),
-            (Number(120), "120", false),
-            (Number(144), "144", false),
-            (Number(165), "165", false),
-            (Number(180), "180", false),
-            (Number(240), "240", false),
-            (Number(300), "300", false),
-            (Number(360), "360", false),
-            (Number(400), "400", false),
-            (Word("unlocked"), "Unlocked", false),
         ],
     },
     Setting { key: "vsync", label: "V-Sync", help: "Wait for the display's refresh: no tearing, a little more delay.", choices: &ON_OFF },
@@ -224,6 +227,17 @@ fn settings_file(dir: &Path) -> PathBuf {
     dir.join("settings.toml")
 }
 
+fn read_document(file: &Path) -> Result<Option<toml_edit::DocumentMut>, String> {
+    match std::fs::read_to_string(file) {
+        Ok(text) => text
+            .parse()
+            .map(Some)
+            .map_err(|e| format!("{}: {e}", file.display())),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
+        Err(e) => Err(format!("{}: {e}", file.display())),
+    }
+}
+
 /// The index of each of [`SETTINGS`]' current choice in `dir`'s
 /// `settings.toml` (the game's default for anything missing or unknown).
 pub fn read_settings(dir: &Path) -> [usize; SETTINGS.len()] {
@@ -244,11 +258,16 @@ pub fn read_settings(dir: &Path) -> [usize; SETTINGS.len()] {
 /// Sets one of [`SETTINGS`] in `dir`'s `settings.toml`, keeping the rest of
 /// the file (the game's other settings and its comments) as it is.
 pub fn write_setting(dir: &Path, setting: usize, choice: usize) -> Result<(), String> {
-    let s = &SETTINGS[setting];
+    let s = SETTINGS
+        .get(setting)
+        .ok_or_else(|| format!("Unknown setting {setting}"))?;
+    let &(value, _, _) = s
+        .choices
+        .get(choice)
+        .ok_or_else(|| format!("Invalid choice {choice} for {}", s.key))?;
     let file = settings_file(dir);
-    let text = std::fs::read_to_string(&file).unwrap_or_default();
-    let mut doc = text.parse::<toml_edit::DocumentMut>().unwrap_or_default();
-    doc[s.key] = match s.choices[choice].0 {
+    let mut doc = read_document(&file)?.unwrap_or_default();
+    doc[s.key] = match value {
         Flag(b) => toml_edit::value(b),
         Number(n) => toml_edit::value(n),
         Word(w) => toml_edit::value(w),
@@ -293,8 +312,9 @@ mod tests {
         assert_eq!(store.version_dir(&v[0]), root);
         assert_eq!(store.version_dir(&v[1]), root.join("versions").join("newer"));
         assert_eq!(store.game_dir(&v[1]), None);
-        store.set_game_dir(&v[1], Some(Path::new(r"E:\it's here\newer"))).unwrap();
-        assert_eq!(store.game_dir(&v[1]), Some(PathBuf::from(r"E:\it's here\newer")));
+        let game = root.join("it's here").join("newer");
+        store.set_game_dir(&v[1], Some(&game)).unwrap();
+        assert_eq!(store.game_dir(&v[1]), Some(game));
         assert_eq!(store.game_dir(&v[0]), None);
         store.set_game_dir(&v[1], None).unwrap();
         assert_eq!(store.game_dir(&v[1]), None);
@@ -307,19 +327,148 @@ mod tests {
         let defaults = read_settings(&dir);
         assert_eq!(SETTINGS[0].choices[defaults[0]].0, Number(60));
         assert_eq!(SETTINGS[3].choices[defaults[3]].0, Number(2));
-        std::fs::write(settings_file(&dir), "# mine\nfps = 144\nvolume = 80\naspect = \"4:3\"\n\n[keyboard]\njump = \"X\"\n").unwrap();
+        std::fs::write(
+            settings_file(&dir),
+            "# mine\nfps = 60\nvolume = 80\naspect = \"4:3\"\n\n[keyboard]\njump = \"X\"\n",
+        )
+        .unwrap();
         let now = read_settings(&dir);
-        assert_eq!(SETTINGS[0].choices[now[0]].0, Number(144));
+        assert_eq!(SETTINGS[0].choices[now[0]].0, Number(60));
         assert_eq!(SETTINGS[4].choices[now[4]].0, Word("4:3"));
-        write_setting(&dir, 0, 11).unwrap();
+        write_setting(&dir, 0, 0).unwrap();
         write_setting(&dir, 1, 1).unwrap();
         let text = std::fs::read_to_string(settings_file(&dir)).unwrap();
         assert!(text.contains("# mine") && text.contains("volume = 80") && text.contains("[keyboard]") && text.contains("jump = \"X\""));
-        assert!(text.contains("fps = \"unlocked\"") && text.contains("vsync = true"));
+        assert!(text.contains("fps = 30") && text.contains("vsync = true"));
         // The new key went before the [keyboard] table, where the game reads it.
         assert!(text.find("vsync").unwrap() < text.find("[keyboard]").unwrap());
         let now = read_settings(&dir);
-        assert_eq!((now[0], now[1]), (11, 1));
+        assert_eq!((now[0], now[1]), (0, 1));
         std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn legacy_interpolated_rate_displays_the_native_default() {
+        let dir = temp("legacy-fps");
+        std::fs::write(settings_file(&dir), "fps = 144\n").unwrap();
+        let choice = read_settings(&dir)[0];
+        assert_eq!(SETTINGS[0].choices[choice].0, Number(60));
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn invalid_setting_and_choice_leave_the_file_intact() {
+        let dir = temp("invalid-setting");
+        let path = settings_file(&dir);
+        let original = "fps = 60\n";
+        std::fs::write(&path, original).unwrap();
+        assert!(write_setting(&dir, SETTINGS.len(), 0).is_err());
+        assert!(write_setting(&dir, 0, SETTINGS[0].choices.len()).is_err());
+        assert_eq!(std::fs::read_to_string(path).unwrap(), original);
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn malformed_settings_are_not_replaced() {
+        let dir = temp("malformed-settings");
+        let path = settings_file(&dir);
+        let original = "[keyboard\n";
+        std::fs::write(&path, original).unwrap();
+        assert!(write_setting(&dir, 0, 0).is_err());
+        assert_eq!(std::fs::read_to_string(path).unwrap(), original);
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn settings_path_that_is_a_directory_reports_the_read_error() {
+        let dir = temp("blocked-settings");
+        let path = settings_file(&dir);
+        std::fs::create_dir(&path).unwrap();
+        let error = write_setting(&dir, 0, 0).unwrap_err();
+        assert!(error.contains("settings.toml"));
+        assert!(path.is_dir());
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn changing_or_clearing_a_game_folder_keeps_other_port_settings() {
+        let root = temp("port-keys");
+        let store = Store::load(root.clone());
+        let v = versions();
+        let path = root.join("port.toml");
+        std::fs::write(&path, "# mine\ngame_dir = 'old'\nfuture = true\n").unwrap();
+        let game = root.join("disc");
+        store.set_game_dir(&v[0], Some(&game)).unwrap();
+        assert_eq!(store.game_dir(&v[0]), Some(game));
+        assert!(std::fs::read_to_string(&path)
+            .unwrap()
+            .contains("future = true"));
+        store.set_game_dir(&v[0], None).unwrap();
+        let kept = std::fs::read_to_string(path).unwrap();
+        assert!(kept.contains("# mine") && kept.contains("future = true"));
+        assert_eq!(store.game_dir(&v[0]), None);
+        std::fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn malformed_port_settings_are_not_replaced_or_cleared() {
+        let root = temp("malformed-port");
+        let store = Store::load(root.clone());
+        let v = versions();
+        let path = root.join("port.toml");
+        let original = "game_dir = [";
+        std::fs::write(&path, original).unwrap();
+        assert!(store.set_game_dir(&v[0], Some(&root.join("disc"))).is_err());
+        assert!(store.set_game_dir(&v[0], None).is_err());
+        assert_eq!(std::fs::read_to_string(path).unwrap(), original);
+        std::fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn relative_disc_paths_use_the_same_version_base_as_saves() {
+        let root = temp("relative-disc");
+        let store = Store::load(root.clone());
+        let v = versions();
+        let version_dir = store.version_dir(&v[1]);
+        store.set_game_dir(&v[1], Some(Path::new("disc"))).unwrap();
+        let save = version_dir.join("saves/nand");
+        std::fs::create_dir_all(&save).unwrap();
+        std::fs::write(save.join("marker"), b"save").unwrap();
+        write_setting(&version_dir, 0, 0).unwrap();
+        assert_eq!(store.game_dir(&v[1]), Some(version_dir.join("disc")));
+        assert_eq!(read_settings(&version_dir)[0], 0);
+        assert_eq!(std::fs::read(save.join("marker")).unwrap(), b"save");
+        assert_eq!(read_settings(&root)[0], 1);
+        std::fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn launch_reports_a_non_string_game_path() {
+        let root = temp("launch-invalid-type");
+        let store = Store::load(root.clone());
+        let versions = versions();
+        let version = &versions[0];
+        std::fs::write(root.join("port.toml"), "game_dir = false\n").unwrap();
+        let error = crate::launch::problem(&store, version).unwrap();
+        assert!(error.contains("game_dir must be a string"));
+        assert_eq!(crate::launch::start(&store, version).unwrap_err(), error);
+        assert!(!root.join(crate::launch::LOG).exists());
+        std::fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn launch_reports_a_missing_disc_in_the_version_directory() {
+        let root = temp("launch-missing-disc");
+        let store = Store::load(root.clone());
+        let mut version = versions().remove(0);
+        version.data = Some("versions/playable".into());
+        store
+            .set_game_dir(&version, Some(Path::new("disc")))
+            .unwrap();
+        let wanted = store.version_dir(&version).join("disc");
+        let error = crate::launch::problem(&store, &version).unwrap();
+        assert!(error.starts_with("The game folder is not there any more"));
+        assert!(error.contains(wanted.to_str().unwrap()));
+        std::fs::remove_dir_all(root).unwrap();
     }
 }

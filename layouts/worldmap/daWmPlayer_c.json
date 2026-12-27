@@ -55,19 +55,22 @@
       "offset": 472,
       "size": 2,
       "type": "u16",
-      "name": "unk_1d8"
+      "name": "unk_1d8",
+      "note": "pose_rotation_x. Pose initialization sets the x rotation halfword and the copy helper writes it to the base actor x angle."
     },
     {
       "offset": 474,
       "size": 2,
       "type": "u16",
-      "name": "unk_1da"
+      "name": "unk_1da",
+      "note": "pose_rotation_y. The pose builder writes the selected table halfword and the copy helper writes it to the base actor y angle."
     },
     {
       "offset": 476,
       "size": 2,
       "type": "u16",
-      "name": "unk_1dc"
+      "name": "unk_1dc",
+      "note": "pose_rotation_z. Pose initialization sets the z rotation halfword and the copy helper writes it to the base actor z angle."
     },
     {
       "offset": 478,
@@ -109,19 +112,22 @@
       "offset": 508,
       "size": 4,
       "type": "f32",
-      "name": "unk_1fc"
+      "name": "unk_1fc",
+      "note": "map_object_target_x. The map object position recorder saves its x component and the jump initializer subtracts it from the player x coordinate."
     },
     {
       "offset": 512,
       "size": 4,
       "type": "f32",
-      "name": "unk_200"
+      "name": "unk_200",
+      "note": "map_object_target_y. The map object position recorder saves its y component and the jump initializer subtracts it from the player y coordinate."
     },
     {
       "offset": 516,
       "size": 4,
       "type": "f32",
-      "name": "unk_204"
+      "name": "unk_204",
+      "note": "map_object_target_z. The map object position recorder saves its z component and the jump initializer subtracts it from the player z coordinate."
     },
     {
       "offset": 552,
@@ -140,13 +146,15 @@
       "offset": 560,
       "size": 4,
       "type": "u32",
-      "name": "unk_230"
+      "name": "unk_230",
+      "note": "selected_map_object_handle. Map object entry saves the selected object handle and the jump initializer passes it to the anchor spawn routine."
     },
     {
       "offset": 564,
       "size": 4,
       "type": "i32",
-      "name": "unk_234"
+      "name": "unk_234",
+      "note": "course_link_probe_result. Node refresh stores the result of walking course links and the probe getter selects a fallback when it is negative."
     },
     {
       "offset": 568,
@@ -164,7 +172,8 @@
       "offset": 576,
       "size": 4,
       "type": "u32",
-      "name": "unk_240"
+      "name": "unk_240",
+      "note": "movement_direction. The constructor seeds the direction and the movement-direction getter returns it."
     },
     {
       "offset": 588,
@@ -182,7 +191,8 @@
       "offset": 596,
       "size": 4,
       "type": "i32",
-      "name": "unk_254"
+      "name": "unk_254",
+      "note": "pose_countdown. The pose setup seeds this counter to five and the pose timer routine decrements it."
     },
     {
       "offset": 600,
@@ -224,25 +234,29 @@
       "offset": 612,
       "size": 4,
       "type": "f32",
-      "name": "unk_264"
+      "name": "unk_264",
+      "note": "placed_position_x. Position placement saves the supplied x coordinate and the height interpolation routine reads it as the first position component."
     },
     {
       "offset": 616,
       "size": 4,
       "type": "f32",
-      "name": "unk_268"
+      "name": "unk_268",
+      "note": "placed_position_y. Position placement saves the supplied y coordinate and the height interpolation routine reads it as the second position component."
     },
     {
       "offset": 620,
       "size": 4,
       "type": "f32",
-      "name": "unk_26c"
+      "name": "unk_26c",
+      "note": "placed_position_z. Position placement saves the supplied z coordinate and the height interpolation routine reads it as the third position component."
     },
     {
       "offset": 636,
       "size": 4,
       "type": "i32",
-      "name": "unk_27c"
+      "name": "unk_27c",
+      "note": "camera_panel_state. The constructor initializes the value to zero and camera setup reads it as panel_state."
     },
     {
       "offset": 640,
@@ -290,7 +304,8 @@
       "offset": 664,
       "size": 4,
       "type": "f32",
-      "name": "unk_298"
+      "name": "unk_298",
+      "note": "actor_scale_factor. The constructor loads the scalar from the REL table and scale_actor_by_factor reads it to scale the actor."
     },
     {
       "offset": 668,
@@ -303,7 +318,8 @@
       "offset": 672,
       "size": 4,
       "type": "u32",
-      "name": "unk_2a0"
+      "name": "unk_2a0",
+      "note": "ride_anchor_handle. The jump start stores the spawned anchor handle and ride advancement reads it as the anchor."
     },
     {
       "offset": 676,
@@ -345,7 +361,8 @@
       "offset": 704,
       "size": 4,
       "type": "i32",
-      "name": "unk_2c0"
+      "name": "unk_2c0",
+      "note": "air_arrival_countdown. The air-state step decrements this counter and the arrival state machine tests whether it reached zero."
     },
     {
       "offset": 708,
@@ -411,7 +428,8 @@
       "offset": 756,
       "size": 4,
       "type": "i32",
-      "name": "unk_2f4"
+      "name": "unk_2f4",
+      "note": "arrival_phase. The arrival routine advances this field between phases and dispatches through a match on its value."
     },
     {
       "offset": 760,

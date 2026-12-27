@@ -746,6 +746,7 @@ impl SettingsWindow {
     }
 
     /// The game's selection cursor (four yellow corners) round a w x h box.
+    #[expect(clippy::too_many_arguments, reason = "keeps the same box geometry for deferred and immediate drawing")]
     fn cursor_box(&mut self, ctx: &egui::Context, a: &Assets, c: &Canvas, x: f32, y: f32, w: f32, h: f32) {
         if self.defer_cursor {
             self.deferred = Some((*c, x, y, w, h));
@@ -1564,7 +1565,10 @@ impl SettingsWindow {
                 let y = rows_top(rows);
                 self.row_y[ROW_HD as usize] = y;
                 self.label(a, c, "HD Texture Pack", y, ROW_HD, size);
-                let percent = if total > 0 { (done * 100 / total).min(100) as u32 } else { 0 };
+                let percent = (u128::from(done) * 100)
+                    .checked_div(u128::from(total))
+                    .unwrap_or(0)
+                    .min(100) as u32;
                 self.slider_bar(ctx, a, c, COL_X0, COL_X1, y, h, percent, self.cursor == ROW_HD);
                 self.mario_number(a, c, &format!("{percent}%"), COL_X, y, size);
                 if self.cursor == ROW_HD {

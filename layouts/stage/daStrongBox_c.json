@@ -71,6 +71,7 @@
       "size": 4,
       "type": "u32",
       "name": "unk_500",
+      "note": "item_model_pane_pointer. The item builder stores the selected pane pointer and reads it back for model setup.",
       "evidence": "accessed as u32 in strong_box.rs"
     },
     {
@@ -113,6 +114,7 @@
       "size": 4,
       "type": "u32",
       "name": "unk_530",
+      "note": "treasurebox_effect_vtable. The constructor sets up this embedded vtable. The treasurebox effect routine dispatches through the stored pointer.",
       "evidence": "accessed as u32 in strong_box.rs"
     },
     {
@@ -162,6 +164,7 @@
       "size": 4,
       "type": "u32",
       "name": "unk_658",
+      "note": "itemteil_effect_vtable. The constructor sets up this embedded vtable. The itemteil effect routine uses this pointer for dispatch.",
       "evidence": "accessed as u32 in strong_box.rs"
     },
     {
@@ -211,6 +214,7 @@
       "size": 4,
       "type": "u32",
       "name": "unk_780",
+      "note": "treasureboxwait_effect_vtable. The constructor sets up this embedded vtable. The wait effect uses this pointer for dispatch.",
       "evidence": "accessed as u32 in strong_box.rs"
     },
     {
@@ -267,6 +271,7 @@
       "size": 4,
       "type": "f32",
       "name": "unk_8ac",
+      "note": "item_rise_offset. Item-up execution adds the opening speed to this offset.",
       "evidence": "accessed as f32 in strong_box.rs"
     },
     {
@@ -281,6 +286,7 @@
       "size": 4,
       "type": "f32",
       "name": "unk_8b8",
+      "note": "item_up_movement_speed. strong_box_accumulate_open_speed updates this speed. Item-up execution uses it for movement and tests whether it has stopped.",
       "evidence": "accessed as f32 in strong_box.rs"
     },
     {
@@ -295,6 +301,7 @@
       "size": 4,
       "type": "u32",
       "name": "unk_8d4",
+      "note": "kinopio_appear_actor_id. The appearance initializer caches the actor ID word and the execute routine resolves it through the actor lookup.",
       "evidence": "accessed as u32 in strong_box.rs"
     },
     {
@@ -330,6 +337,7 @@
       "size": 4,
       "type": "i32",
       "name": "unk_8ec",
+      "note": "open_flicker_countdown. The flicker routine decrements the timer and reloads it from the table when advancing the flicker sequence.",
       "evidence": "accessed as i32 in strong_box.rs"
     },
     {
@@ -344,6 +352,7 @@
       "size": 4,
       "type": "i32",
       "name": "unk_8f4",
+      "note": "pending_sound_countdown. The sound counter routine decrements this value and requests the sound action at one.",
       "evidence": "accessed as i32 in strong_box.rs"
     },
     {
@@ -351,6 +360,7 @@
       "size": 2,
       "type": "u16",
       "name": "unk_8f8",
+      "note": "stop_wait_countdown. Stop-wait execution decrements this value while it is nonzero.",
       "evidence": "accessed as u16 in strong_box.rs"
     },
     {
@@ -358,6 +368,7 @@
       "size": 2,
       "type": "u16",
       "name": "unk_8fa",
+      "note": "item_appearance_frame_counter. The item appearance state increments the halfword as that state advances.",
       "evidence": "accessed as u16 in strong_box.rs"
     },
     {
@@ -372,6 +383,7 @@
       "size": 1,
       "type": "u8",
       "name": "unk_900",
+      "note": "open_flicker_step. The flicker update indexes its countdown table with this byte and wraps the step after four.",
       "evidence": "accessed as u8 in strong_box.rs"
     },
     {

@@ -25,7 +25,8 @@
       "offset": 1276,
       "size": 4,
       "type": "u32",
-      "name": "unk_4fc"
+      "name": "unk_4fc",
+      "note": "walk_and_emerge_collision_flags. Walk initialization clears bit 0x10000. The emergence initializer sets that same bit."
     },
     {
       "offset": 1320,
@@ -91,25 +92,29 @@
       "offset": 1552,
       "size": 4,
       "type": "u32",
-      "name": "unk_610"
+      "name": "unk_610",
+      "note": "carry_saved_collision_x_offset_bits. Carry initialization saves the area word at +0x1c. The wall clip helper restores it into the collision X offset."
     },
     {
       "offset": 1556,
       "size": 4,
       "type": "u32",
-      "name": "unk_614"
+      "name": "unk_614",
+      "note": "carry_saved_collision_y_offset_bits. Carry initialization saves the area word at +0x20. The wall clip helper restores it into the collision Y offset."
     },
     {
       "offset": 1560,
       "size": 4,
       "type": "u32",
-      "name": "unk_618"
+      "name": "unk_618",
+      "note": "carry_saved_collision_extent_24_bits. Carry initialization saves the area's +0x24 float bits. The wall clip helper restores them at that offset."
     },
     {
       "offset": 1564,
       "size": 4,
       "type": "u32",
-      "name": "unk_61c"
+      "name": "unk_61c",
+      "note": "carry_saved_collision_extent_28_bits. Carry initialization saves the area's +0x28 float bits. The wall clip helper restores them at that offset."
     },
     {
       "offset": 1572,

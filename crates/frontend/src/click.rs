@@ -605,7 +605,10 @@ fn map_points(sys: &System) -> Option<Points> {
         p.pos.push([f32_at(sys, e + 0xC), f32_at(sys, e + 0x10), f32_at(sys, e + 0x14)]);
         p.links.push(std::array::from_fn(|k| {
             let l = r32(sys, e + 0x18 + 4 * k as u32);
-            (l >= base && (l - base) % POINT_SIZE == 0 && ((l - base) / POINT_SIZE) < POINTS as u32).then(|| ((l - base) / POINT_SIZE) as usize)
+            (l >= base
+                && (l - base).is_multiple_of(POINT_SIZE)
+                && ((l - base) / POINT_SIZE) < POINTS as u32)
+                .then(|| ((l - base) / POINT_SIZE) as usize)
         }));
     }
     Some(p)

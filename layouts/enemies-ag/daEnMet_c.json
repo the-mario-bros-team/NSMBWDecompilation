@@ -44,7 +44,8 @@
       "offset": 1988,
       "size": 1,
       "type": "u8",
-      "name": "unk_7c4"
+      "name": "unk_7c4",
+      "note": "contact_turn_armed. The state-entry helper sets this byte and the contact-direction handler reads it as its armed flag. See src/enemies/buzzy_beetle.rs#buzzy_beetle_enter_state_80353a64_from_other_80ac4c40 and src/enemies/buzzy_beetle.rs#buzzy_beetle_contact_flip_direction_by_other_side_80ac4ee0."
     },
     {
       "offset": 2012,

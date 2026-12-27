@@ -250,10 +250,13 @@ fn animation(lan: &[u8], panes: &[Pane], materials: &[Material]) -> Option<Anima
 fn tint(source: &Picture, material: &Material) -> Picture {
     let mut rgba = source.rgba[..source.width * source.height * 4].to_vec();
     if material.tinted {
-        for px in rgba.chunks_exact_mut(4) {
-            for k in 0..4 {
-                let c = f32::from(px[k]) / 255.0;
-                px[k] = ((material.black[k] + (material.white[k] - material.black[k]) * c).clamp(0.0, 1.0) * 255.0).round() as u8;
+        for px in rgba.as_chunks_mut::<4>().0 {
+            for (k, channel) in px.iter_mut().enumerate() {
+                let c = f32::from(*channel) / 255.0;
+                *channel = ((material.black[k] + (material.white[k] - material.black[k]) * c)
+                    .clamp(0.0, 1.0)
+                    * 255.0)
+                    .round() as u8;
             }
         }
     }
@@ -308,7 +311,7 @@ pub fn load(game: &Path, file: &str, hide: &[String]) -> Option<Banner> {
             }
             b"pan1" | b"pic1" | b"txt1" | b"wnd1" | b"bnd1" if sec.len() >= 76 => {
                 let name = cstr(sec, 12, 16);
-                if hidden.is_none() && hide.iter().any(|h| *h == name) {
+                if hidden.is_none() && hide.contains(&name) {
                     hidden = Some(depth);
                 }
                 let picture = &sec[..4] == b"pic1";
@@ -513,8 +516,8 @@ impl Banner {
                 // Top left, top right, bottom right, bottom left.
                 let mut c = pane.colors[[0, 1, 3, 2][i]];
                 if let Some((mat, _)) = material.filter(|_| picture.is_none()) {
-                    for k in 0..4 {
-                        c[k] *= mat.white[k].clamp(0.0, 1.0);
+                    for (channel, white) in c.iter_mut().zip(mat.white) {
+                        *channel *= white.clamp(0.0, 1.0);
                     }
                 }
                 c[3] *= alpha;

@@ -60,6 +60,7 @@
       "size": 4,
       "type": "f32",
       "name": "unk_4c",
+      "note": "scroll_cue_height. Scroll setup computes it from the world height and depth adjustment. The scrolling polygon reads it as its cue height.",
       "evidence": "accessed as f32 in b_gpolygon.rs"
     },
     {
@@ -170,13 +171,15 @@
       "offset": 586872,
       "size": 4,
       "type": "u32",
-      "name": "unk_8f478"
+      "name": "unk_8f478",
+      "note": "background_texture_record_count. Texture creation reloads and stores the count used to append background texture records."
     },
     {
       "offset": 586876,
       "size": 4,
       "type": "u32",
-      "name": "unk_8f47c"
+      "name": "unk_8f47c",
+      "note": "background_texture_next_index. Texture creation writes the next index and reloads it as the secondary texture-record index."
     },
     {
       "offset": 586880,
@@ -792,6 +795,7 @@
       "size": 4,
       "type": "u32",
       "name": "unk_900b4",
+      "note": "loop_scroll_work_value. The loop autoscroll routine loads its working value from this field and stores the updated value at the end.",
       "evidence": "calcAutoScroll zeroes it"
     },
     {
@@ -946,7 +950,8 @@
       "offset": 590096,
       "size": 4,
       "type": "u32",
-      "name": "unk_90110"
+      "name": "unk_90110",
+      "note": "scroll_event_word. The scroll event initialization saves the word and the play state copies it into the working event record."
     },
     {
       "offset": 590100,

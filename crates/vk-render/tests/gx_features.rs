@@ -150,6 +150,67 @@ fn near(a: [u8; 4], b: [u8; 4]) -> bool {
 }
 
 #[test]
+fn pulled_vertices_match_cpu_draws_through_efb_and_xfb() {
+    const XFB: u32 = 0x3000;
+    const POSITIONS: u32 = 0x8000_1000;
+    let render = |g: &mut Rig, pull| {
+        for (i, (x, y)) in [(8.0f32, 8.0f32), (32.0, 8.0), (32.0, 32.0), (8.0, 32.0)].into_iter().enumerate() {
+            let addr = POSITIONS + i as u32 * 12;
+            g.mem.write_u32(addr, x.to_bits()).unwrap();
+            g.mem.write_u32(addr + 4, y.to_bits()).unwrap();
+            g.mem.write_u32(addr + 8, 0.25f32.to_bits()).unwrap();
+        }
+        let mem = g.mem.view();
+        g.gpu.records_next = false;
+        g.gpu.take_output();
+        let mut s = setup();
+        s.bp(0x40, 1 | (7 << 1) | 0x10);
+        s.quad(8.0, 8.0, 32.0, 32.0, 0.75, [255, 0, 0, 255]);
+        g.gpu.feed(&s.0, &mem, &mut Vec::new());
+
+        g.gpu.gpu_vertices = pull;
+        let mut s = Stream(Vec::new());
+        s.xf(3, &[32.0f32.to_bits()]);
+        s.quad(8.0, 8.0, 32.0, 32.0, 0.5, [0, 255, 0, 255]);
+        // The second pulled draw fetches its positions by index from RAM.
+        s.xf(3, &[64.0f32.to_bits()]);
+        s.cp(0x50, (2 << 9) | (1 << 13)).cp(0xA0, POSITIONS).cp(0xB0, 12);
+        s.0.extend([0x80, 0, 4]);
+        for index in 0..4 {
+            s.0.extend([index, 0, 0, 255, 255]);
+        }
+        g.gpu.feed(&s.0, &mem, &mut Vec::new());
+
+        g.gpu.gpu_vertices = false;
+        let mut s = Stream(Vec::new());
+        s.cp(0x50, (1 << 9) | (1 << 13));
+        s.xf(3, &[0]);
+        s.quad(104.0, 8.0, 128.0, 32.0, 0.125, [255, 255, 0, 255]);
+        s.bp(0x49, 0).bp(0x4A, 127 | (63 << 10));
+        s.bp(0x4B, XFB >> 5).bp(0x52, 1 << 14);
+        g.gpu.feed(&s.0, &mem, &mut Vec::new());
+
+        let out = g.gpu.take_output();
+        assert_eq!(out.pull_draws.len(), if pull { 2 } else { 0 });
+        g.r.render(&out, &out.vertices, true, XFB, 128, 64).unwrap();
+        let efb = g.r.efb_snapshot().unwrap();
+        let xfb = g.r.xfb_snapshot(render::XfbSelection::Exact(XFB)).unwrap().unwrap();
+        (efb, xfb)
+    };
+
+    let Some(mut cpu) = rig() else { return };
+    let (expected, expected_xfb) = render(&mut cpu, false);
+    let mut gpu = rig().expect("reference renderer was available");
+    let (actual, actual_xfb) = render(&mut gpu, true);
+    for x in [16, 48, 80, 112] {
+        assert_eq!(px(&actual, x, 16), px(&expected, x, 16), "color at x={x}");
+    }
+    assert!(actual.color == expected.color, "EFB colors differ");
+    assert!(actual.depth == expected.depth, "EFB depths differ");
+    assert!(actual_xfb.rgba == expected_xfb.rgba, "XFB colors differ");
+}
+
+#[test]
 fn prepared_draw_interpolates_position() {
     let Some(mut g) = rig() else { return };
     let mut field = |x: f32| {

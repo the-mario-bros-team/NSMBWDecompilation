@@ -22,13 +22,23 @@ struct Slot {
     start: u32,
     first: u32,
     len: u32,
+    /// Whether this block contains an instruction that needs the FPU. Kept
+    /// with the decoded block so FPU-disabled runs do not rescan its words.
+    has_fp: bool,
     /// First and last code page of the block and their write generations
     /// when it was decoded.
     pages: (u32, u32),
     gens: (u32, u32),
 }
 
-const EMPTY: Slot = Slot { start: 1, first: 0, len: 0, pages: (0, 0), gens: (0, 0) };
+const EMPTY: Slot = Slot {
+    start: 1,
+    first: 0,
+    len: 0,
+    has_fp: false,
+    pages: (0, 0),
+    gens: (0, 0),
+};
 
 pub struct Blocks {
     slots: Vec<Slot>,
@@ -92,8 +102,15 @@ impl Blocks {
     fn lookup(&mut self, mem: &mut Mem, pc: u32) -> Option<(usize, usize)> {
         let slot = (pc >> 2) as usize & (SLOTS - 1);
         let s = self.slots[slot];
-        if s.start == pc && (mem.code_gen(s.pages.0), mem.code_gen(s.pages.1)) == s.gens {
-            return Some((s.first as usize, s.len as usize));
+        if s.start == pc {
+            let unchanged = if s.pages.0 == s.pages.1 {
+                mem.code_gen(s.pages.0) == s.gens.0
+            } else {
+                (mem.code_gen(s.pages.0), mem.code_gen(s.pages.1)) == s.gens
+            };
+            if unchanged {
+                return Some((s.first as usize, s.len as usize));
+            }
         }
         self.build(mem, pc, slot)
     }
@@ -104,8 +121,10 @@ impl Blocks {
         }
         let first = self.ops.len();
         let mut at = pc;
+        let mut has_fp = false;
         while let Some(b) = mem.ram(at, 4) {
             let w = u32::from_be_bytes([b[0], b[1], b[2], b[3]]);
+            has_fp |= crate::is_fp(w);
             self.ops.push((handler(w), w));
             at = at.wrapping_add(4);
             if ends_block(w) || self.ops.len() - first == MAX_LEN || self.stops.contains(&at) {
@@ -122,7 +141,14 @@ impl Blocks {
         }
         let pages = mem.mark_code(pc, len * 4)?;
         let gens = (mem.code_gen(pages.0), mem.code_gen(pages.1));
-        self.slots[slot] = Slot { start: pc, first: first as u32, len: len as u32, pages, gens };
+        self.slots[slot] = Slot {
+            start: pc,
+            first: first as u32,
+            len: len as u32,
+            has_fp,
+            pages,
+            gens,
+        };
         Some((first, len))
     }
 }
@@ -142,7 +168,8 @@ impl Cpu {
         };
         // FPU off (after a thread switch): a block with an FP instruction
         // runs one step at a time so the instruction traps where it is.
-        if self.msr & (crate::MSR_FP | crate::MSR_FP_FORCE) == 0 && blocks.ops[first..first + len].iter().any(|&(_, w)| crate::is_fp(w)) {
+        let slot = (start >> 2) as usize & (SLOTS - 1);
+        if self.msr & (crate::MSR_FP | crate::MSR_FP_FORCE) == 0 && blocks.slots[slot].has_fp {
             let branch = crate::is_branch(blocks.ops[first].1);
             self.step(mem)?;
             return Ok((1, branch));
@@ -227,5 +254,52 @@ mod tests {
         assert_eq!((cpu.pc, cpu.gpr[3], cpu.gpr[4]), (start + 4, 1, 0));
         assert_eq!(cpu.run_block(&mut mem, &mut blocks).unwrap(), (1, false));
         assert_eq!((cpu.pc, cpu.gpr[4]), (start + 8, 2));
+    }
+
+    #[test]
+    fn decoded_fp_metadata_tracks_code_rewrites_and_fpu_traps_at_first_fp() {
+        let mut mem = Mem::new(Box::new(NullMmio));
+        let mut cpu = Cpu::new();
+        let start = 0x8000_6000;
+        let mut blocks = Blocks::new(&[start + 12]);
+        // addi, then an FP operation (fadd), then another integer op.
+        mem.write_u32(start, 0x3860_0001).unwrap();
+        mem.write_u32(start + 4, 0xFC22_10EE).unwrap();
+        mem.write_u32(start + 8, 0x38A0_0002).unwrap();
+        cpu.pc = start;
+        assert!(matches!(
+            cpu.run_block(&mut mem, &mut blocks),
+            Ok((1, false))
+        ));
+        assert!(blocks.slots[(start >> 2) as usize & (SLOTS - 1)].has_fp);
+        assert_eq!(cpu.pc, start + 4);
+
+        // Replacing that instruction invalidates the block and its metadata.
+        mem.write_u32(start + 4, 0x3880_0003).unwrap();
+        cpu.pc = start;
+        assert_eq!(cpu.run_block(&mut mem, &mut blocks), Ok((3, false)));
+        assert!(!blocks.slots[(start >> 2) as usize & (SLOTS - 1)].has_fp);
+        assert_eq!(cpu.gpr[4], 3);
+        assert_eq!(cpu.gpr[5], 2);
+    }
+
+    #[test]
+    fn cross_page_block_checks_both_code_generations() {
+        let mut mem = Mem::new(Box::new(NullMmio));
+        let mut cpu = Cpu::new();
+        let start = 0x8000_4FFC;
+        let mut blocks = Blocks::new(&[start + 8]);
+        mem.write_u32(start, 0x3860_0001).unwrap();
+        mem.write_u32(start + 4, 0x3880_0002).unwrap();
+        cpu.pc = start;
+        assert_eq!(cpu.run_block(&mut mem, &mut blocks).unwrap(), (2, false));
+        let built = blocks.built;
+
+        // Rewrite the instruction on the second code page through its mirror.
+        mem.write_u32(0xC000_5000, 0x3880_0003).unwrap();
+        cpu.pc = start;
+        assert_eq!(cpu.run_block(&mut mem, &mut blocks).unwrap(), (2, false));
+        assert_eq!(blocks.built, built + 1);
+        assert_eq!(cpu.gpr[4], 3);
     }
 }

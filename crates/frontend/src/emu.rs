@@ -15,6 +15,7 @@ use game_version::E1;
 use hle_ios::bt::{RemoteStatus, REMOTES};
 use hle_ios::wiimote::{button, Input};
 use hle_os::System;
+use winit::event_loop::EventLoopProxy;
 
 use crate::say::{say, say_err};
 use render::{EfbSnapshot, Writeback};
@@ -210,6 +211,19 @@ fn field_period(speed: u32) -> Duration {
     } else {
         FIELD * 100 / speed
     }
+}
+
+fn wait_for_field(due: &mut Instant, speed: u32) -> Instant {
+    let now = Instant::now();
+    if *due > now {
+        std::thread::sleep(*due - now);
+    } else if now - *due > CATCH_UP * 100 / speed {
+        // Rebase after a stall instead of publishing an overdue burst.
+        *due = now;
+    }
+    let delivered = *due;
+    *due += field_period(speed);
+    delivered
 }
 
 /// The save cards' "Cheated", in the language the Settings buttons read.
@@ -618,7 +632,16 @@ fn print_profile(samples: &std::collections::HashMap<u32, u64>) {
 }
 
 #[allow(clippy::too_many_arguments)]
-fn run(game: PathBuf, opts: EmuOptions, frames: SyncSender<Result<Option<GameFrame>, String>>, to_emu: Receiver<ToEmu>, stop: Arc<AtomicBool>, menus: MenuShare, player: Arc<AtomicU64>) -> Totals {
+fn run(
+    game: PathBuf,
+    opts: EmuOptions,
+    frames: SyncSender<Result<Option<GameFrame>, String>>,
+    to_emu: Receiver<ToEmu>,
+    stop: Arc<AtomicBool>,
+    menus: MenuShare,
+    player: Arc<AtomicU64>,
+    wake_window: Option<&EventLoopProxy<()>>,
+) -> Totals {
     let (settings_button, multiplayer_button, save_select) = menus;
     let EmuOptions { unpaced, trace_ios, profile, script, gx_inline, watch_player, save_states, stop_on_save_state, mut load_state, hash_every, hash_gx, mut no_feedback, net, dump_ram, mut view_player, view_zoom, mut game_camera, wav, audio, code_profile, gx_trace, interpreter, sdk_hooks, native_ax_pcm16, native_ax_adpcm, native_ax_pcm8, native_ax_cubic_src, native_ax_direct_src2, native_ax_fixed_src1, ax_main_dsp_coefficients, ax_remote_dsp_coefficients, e1_stream_binding, stop_after, settings_label, force_settings_buttons, auto_close_settings, cheats, clicks, gameplay: mut gameplay_options, force_gameplay_options, characters, wide, texture_pack, mods, mut course, bt_passthrough } = opts;
     // Sound: to the device in real time, and to a WAV file if asked.
@@ -703,7 +726,9 @@ fn run(game: PathBuf, opts: EmuOptions, frames: SyncSender<Result<Option<GameFra
     let mut fields_without_camera = 0u32;
     // `NSMBW_INPUT_LOG=1`: each change of a remote's buttons, shake or tilt
     // (in tenths) as it goes to the emulated remote.
-    let mut input_log = std::env::var("NSMBW_INPUT_LOG").is_ok_and(|v| v == "1").then(|| [(0u16, false, 0i32); REMOTES]);
+    let mut input_log = std::env::var("NSMBW_INPUT_LOG")
+        .is_ok_and(|v| v == "1")
+        .then_some([(0u16, false, 0i32); REMOTES]);
     {
         let mut hw = sys.hw.borrow_mut();
         hw.dsp.ax.aux_return = sys.aux_effects;
@@ -1151,11 +1176,11 @@ fn run(game: PathBuf, opts: EmuOptions, frames: SyncSender<Result<Option<GameFra
                         .peek()
                         .is_none()
                         .then_some((fallback_rate, Vec::new()));
-                    for (rate, samples) in
+                    for (rate, mut samples) in
                         played.map(|batch| (batch.rate, batch.samples)).chain(empty)
                     {
-                        sound.clear();
-                        if speed != 100 || stretch.is_some() {
+                        let pcm: &mut [i16] = if speed != 100 || stretch.is_some() {
+                            sound.clear();
                             // Steered to the playing level, so the queue neither runs
                             // dry nor grows when the PC can't keep up.
                             let level = audio.as_ref().map_or(1.0, |a| {
@@ -1165,17 +1190,18 @@ fn run(game: PathBuf, opts: EmuOptions, frames: SyncSender<Result<Option<GameFra
                             stretch
                                 .get_or_insert_with(Default::default)
                                 .process(&samples, rate, ratio, &mut sound);
+                            &mut sound
                         } else {
-                            sound.extend_from_slice(&samples);
-                        }
+                            &mut samples
+                        };
                         if std::mem::take(&mut silent) {
-                            crate::stretch::fade_in(&mut sound, rate as usize / 100);
+                            crate::stretch::fade_in(pcm, rate as usize / 100);
                         }
                         if let Some(a) = &audio {
-                            a.push(&sound, rate);
+                            a.push(pcm, rate);
                         }
                         if let Some(w) = &mut wav {
-                            if let Err(e) = w.write(&sound, rate) {
+                            if let Err(e) = w.write(pcm, rate) {
                                 say_err!("WAV: {e}");
                                 wav = None;
                             }
@@ -1218,22 +1244,11 @@ fn run(game: PathBuf, opts: EmuOptions, frames: SyncSender<Result<Option<GameFra
         // Paced at the game speed (Unlimited: as fast as it runs).
         let unlimited = unpaced || speed == 0;
         let period = field_period(speed);
-        let time = if unlimited { Instant::now() } else { due };
-        if !unlimited {
-            let now = Instant::now();
-            if due > now {
-                std::thread::sleep(due - now);
-            } else if now - due > CATCH_UP * 100 / speed {
-                // Far behind (a stall): carry on from now rather than run
-                // fields back to back to catch up. Up to CATCH_UP late (a
-                // scene load's slow field, or sleep overshoot), the next
-                // fields skip their sleep until the schedule is met again.
-                // No field starts before its slot, so the game never runs
-                // ahead of real time.
-                due = now;
-            }
-            due += period;
-        }
+        let time = if unlimited {
+            Instant::now()
+        } else {
+            wait_for_field(&mut due, speed)
+        };
         let (out, output_wait, gx_model_replacements, gx_layout_replacements) = {
             let mut hw = sys.hw.borrow_mut();
             let waited = hw.gpu.waited();
@@ -1271,6 +1286,9 @@ fn run(game: PathBuf, opts: EmuOptions, frames: SyncSender<Result<Option<GameFra
         };
         if frames.send(Ok(Some(frame))).is_err() {
             break;
+        }
+        if let Some(window) = wake_window {
+            let _ = window.send_event(());
         }
         index += 1;
     }
@@ -1431,7 +1449,7 @@ pub fn run_headless(
     mut perf: Option<crate::perf::Perf>,
     mut efb: Option<crate::efb_hash::EfbHash>,
 ) -> Result<(Totals, u64), String> {
-    let mut emu = Emu::spawn(game, opts);
+    let mut emu = Emu::spawn(game, opts, None);
     // As a window at 60 fps (no frame interpolation) asks for.
     let _ = emu.to_emu.send(ToEmu::Interpolate(false));
     // GX output as the Vulkan renderer asks for it (for timing checks:
@@ -1485,7 +1503,7 @@ pub fn run_headless(
 }
 
 impl Emu {
-    pub fn spawn(game: PathBuf, opts: EmuOptions) -> Self {
+    pub fn spawn(game: PathBuf, opts: EmuOptions, wake_window: Option<EventLoopProxy<()>>) -> Self {
         // Room for a few fields: the game thread sends a field's output
         // when its slot ends, and must not wait there for a render.
         let (frames_tx, frames) = mpsc::sync_channel(4);
@@ -1496,7 +1514,26 @@ impl Emu {
         let save_select = Arc::new(std::sync::Mutex::new(None));
         let player = Arc::new(AtomicU64::new(0));
         let (s, m, p) = (stop.clone(), (settings_button.clone(), multiplayer_button.clone(), save_select.clone()), player.clone());
-        let thread = std::thread::Builder::new().name("game".into()).stack_size(64 << 20).spawn(move || run(game, opts, frames_tx, to_emu_rx, s, m, p)).expect("spawn the game thread");
+        let thread = std::thread::Builder::new()
+            .name("game".into())
+            .stack_size(64 << 20)
+            .spawn(move || {
+                let totals = run(
+                    game,
+                    opts,
+                    frames_tx,
+                    to_emu_rx,
+                    s,
+                    m,
+                    p,
+                    wake_window.as_ref(),
+                );
+                if let Some(window) = wake_window {
+                    let _ = window.send_event(());
+                }
+                totals
+            })
+            .expect("spawn the game thread");
         Self { frames, to_emu, settings_button, multiplayer_button, save_select, player, stop, thread: Some(thread) }
     }
 
@@ -1519,6 +1556,30 @@ impl Emu {
 #[cfg(test)]
 mod press_tests {
     use super::*;
+
+    #[test]
+    fn stalled_native_field_uses_the_rebased_timestamp() {
+        let now = Instant::now();
+        let mut due = now - FIELD * 4;
+        let slot = wait_for_field(&mut due, 100);
+        assert!(slot >= now);
+        assert_eq!(due - slot, Duration::from_nanos(16_683_333));
+    }
+
+    #[test]
+    fn native_field_wait_keeps_real_ntsc_cadence() {
+        const NTSC_FIELD: Duration = Duration::from_nanos(16_683_333);
+        let start = Instant::now();
+        let mut due = start + NTSC_FIELD;
+        for _ in 0..4 {
+            let expected = due;
+            let slot = wait_for_field(&mut due, 100);
+            assert!(slot >= expected);
+            assert_eq!(due - slot, NTSC_FIELD);
+            assert!(Instant::now() + Duration::from_micros(100) >= slot);
+        }
+        assert!(start.elapsed() >= NTSC_FIELD * 4 - Duration::from_micros(100));
+    }
 
     #[test]
     fn scripted_buttons() {

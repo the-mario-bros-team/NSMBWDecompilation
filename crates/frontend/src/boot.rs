@@ -243,14 +243,14 @@ fn boot(game: &Path, max_steps: u64) -> Result<bool, String> {
             }
         }
         let mut hot: Vec<_> = hot.into_iter().collect();
-        hot.sort_by(|a, b| b.1.cmp(&a.1));
+        hot.sort_by_key(|entry| std::cmp::Reverse(entry.1));
         println!("hottest PCs over the next 200k instructions:");
         for (pc, n) in hot.iter().take(10) {
             println!("  {}  {n}", label(&names, *pc));
         }
     }
     let mut top: Vec<_> = called.into_iter().collect();
-    top.sort_by(|a, b| b.1.cmp(&a.1));
+    top.sort_by_key(|entry| std::cmp::Reverse(entry.1));
     println!("{} distinct call targets; most called:", top.len());
     for (t, n) in top.iter().take(12) {
         println!("  {:>10}  {}", n, label(&names, *t));

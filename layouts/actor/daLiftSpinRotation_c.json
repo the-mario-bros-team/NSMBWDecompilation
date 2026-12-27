@@ -135,7 +135,8 @@
       "offset": 1544,
       "size": 4,
       "type": "f32",
-      "name": "unk_608"
+      "name": "unk_608",
+      "note": "lower_model_anchor_x. Initialization sets actor X plus 56. The lower transform rebuild reads it as the X coordinate."
     },
     {
       "offset": 1548,
@@ -171,19 +172,22 @@
       "offset": 1568,
       "size": 4,
       "type": "f32",
-      "name": "unk_620"
+      "name": "unk_620",
+      "note": "initial_actor_x. Lift initialization copies actor X. The later update subtracts the current X from this snapshot."
     },
     {
       "offset": 1572,
       "size": 4,
       "type": "f32",
-      "name": "unk_624"
+      "name": "unk_624",
+      "note": "initial_actor_y. Lift initialization copies actor Y. The order-wait state adds its configured height to this saved Y."
     },
     {
       "offset": 1576,
       "size": 4,
       "type": "f32",
-      "name": "unk_628"
+      "name": "unk_628",
+      "note": "initial_actor_z. Lift initialization copies actor Z. The later update subtracts current Z from the snapshot."
     },
     {
       "offset": 1580,
@@ -207,19 +211,22 @@
       "offset": 1592,
       "size": 2,
       "type": "u16",
-      "name": "unk_638"
+      "name": "unk_638",
+      "note": "upper_model_first_angle. Lift initialization clears the halfword and the upper transform rebuild passes it as the first angle."
     },
     {
       "offset": 1594,
       "size": 2,
       "type": "u16",
-      "name": "unk_63a"
+      "name": "unk_63a",
+      "note": "upper_model_second_angle. The steering routine adds the signed step to it and the upper transform rebuild passes it as the second angle."
     },
     {
       "offset": 1596,
       "size": 2,
       "type": "u16",
-      "name": "unk_63c"
+      "name": "unk_63c",
+      "note": "upper_model_third_angle. Lift initialization clears the halfword and the upper transform rebuild passes it as the third angle."
     },
     {
       "offset": 1604,
@@ -231,7 +238,8 @@
       "offset": 1608,
       "size": 4,
       "type": "f32",
-      "name": "unk_648"
+      "name": "unk_648",
+      "note": "order_wait_height_offset. Initialization converts the second parameter into a multiple of 16. The order-wait state adds it to the saved actor Y."
     },
     {
       "offset": 1612,
@@ -255,7 +263,8 @@
       "offset": 1624,
       "size": 4,
       "type": "u32",
-      "name": "unk_658"
+      "name": "unk_658",
+      "note": "order_move_variant. Initialization extracts the nibble at bits 24 through 27. The order-move state reads the selector."
     },
     {
       "offset": 1628,
@@ -267,13 +276,15 @@
       "offset": 1632,
       "size": 4,
       "type": "u32",
-      "name": "unk_660"
+      "name": "unk_660",
+      "note": "reverse_move_countdown. Initialization clears it. The reverse-move state reads and decrements the timer."
     },
     {
       "offset": 1636,
       "size": 4,
       "type": "i32",
-      "name": "unk_664"
+      "name": "unk_664",
+      "note": "order_wait_countdown. Order-wait execution decrements this count when it is nonzero."
     },
     {
       "offset": 1656,
@@ -330,25 +341,29 @@
       "offset": 1706,
       "size": 2,
       "type": "u16",
-      "name": "unk_6aa"
+      "name": "unk_6aa",
+      "note": "tracked_player_turn_target. The player tracker stores the best turn angle. Wait execution negates the halfword for the steering routine."
     },
     {
       "offset": 1772,
       "size": 4,
       "type": "f32",
-      "name": "unk_6ec"
+      "name": "unk_6ec",
+      "note": "lift_transform_x_offset. Initialization stores 56. The main transform rebuild adds it to the actor position X."
     },
     {
       "offset": 1776,
       "size": 4,
       "type": "f32",
-      "name": "unk_6f0"
+      "name": "unk_6f0",
+      "note": "lift_transform_y_offset. Initialization stores eight. The main transform rebuild adds it to actor Y."
     },
     {
       "offset": 1780,
       "size": 4,
       "type": "u32",
-      "name": "unk_6f4"
+      "name": "unk_6f4",
+      "note": "lift_transform_z_offset_bits. Initialization stores the raw constant. The main transform rebuild interprets it as float bits and adds it to actor Z."
     },
     {
       "offset": 1784,

@@ -229,25 +229,29 @@
       "offset": 1744,
       "size": 1,
       "type": "u8",
-      "name": "unk_6d0"
+      "name": "unk_6d0",
+      "note": "grabbed_player_slot_zero. The grab reset clears the byte. Attack swimming uses it to arm pull slot zero."
     },
     {
       "offset": 1745,
       "size": 1,
       "type": "u8",
-      "name": "unk_6d1"
+      "name": "unk_6d1",
+      "note": "grabbed_player_slot_one. The grab reset clears the byte. Attack swimming uses it to arm pull slot one."
     },
     {
       "offset": 1746,
       "size": 1,
       "type": "u8",
-      "name": "unk_6d2"
+      "name": "unk_6d2",
+      "note": "grabbed_player_slot_two. The grab reset clears the byte. Attack swimming uses it to arm pull slot two."
     },
     {
       "offset": 1747,
       "size": 1,
       "type": "u8",
-      "name": "unk_6d3"
+      "name": "unk_6d3",
+      "note": "grabbed_player_slot_three. The grab reset clears the byte. Attack swimming uses it to arm pull slot three."
     },
     {
       "offset": 1748,
@@ -283,7 +287,8 @@
       "offset": 1756,
       "size": 1,
       "type": "u8",
-      "name": "unk_6dc"
+      "name": "unk_6dc",
+      "note": "attack_swim_frame_latch. Attack-swim initialization clears the latch. The execute routine sets it once when the frame equals the configured trigger."
     },
     {
       "offset": 1757,

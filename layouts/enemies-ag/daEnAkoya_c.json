@@ -134,7 +134,8 @@
       "offset": 2248,
       "size": 4,
       "type": "u32",
-      "name": "unk_8c8"
+      "name": "unk_8c8",
+      "note": "open_state_saved_descriptor_word_0. Open-state initialization saves the first descriptor word here. At the animation window change it copies that word into the active descriptor at +0x840."
     },
     {
       "offset": 2252,
@@ -146,7 +147,8 @@
       "offset": 2256,
       "size": 4,
       "type": "u32",
-      "name": "unk_8d0"
+      "name": "unk_8d0",
+      "note": "open_state_saved_descriptor_word_2. Open-state initialization saves the third descriptor word here. At the animation window change it copies that word into the active descriptor at +0x848."
     },
     {
       "offset": 2260,
@@ -170,19 +172,22 @@
       "offset": 2272,
       "size": 4,
       "type": "u32",
-      "name": "unk_8e0"
+      "name": "unk_8e0",
+      "note": "content_spawn_x. The model transform helper saves matrix translation element 3. The content-spawn path uses it for X."
     },
     {
       "offset": 2276,
       "size": 4,
       "type": "u32",
-      "name": "unk_8e4"
+      "name": "unk_8e4",
+      "note": "content_spawn_y. The model transform helper saves matrix translation element 7. The content-spawn path uses it for Y."
     },
     {
       "offset": 2280,
       "size": 4,
       "type": "u32",
-      "name": "unk_8e8"
+      "name": "unk_8e8",
+      "note": "content_spawn_z. The model transform helper saves matrix translation element 11. The content-spawn path uses it for Z."
     },
     {
       "offset": 2284,

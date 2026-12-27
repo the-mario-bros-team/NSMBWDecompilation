@@ -7,6 +7,7 @@
 
 mod audio;
 mod boot;
+mod capture_parity;
 mod click;
 // The processor check before main (Windows x86-64 only).
 #[cfg(all(windows, target_arch = "x86_64"))]
@@ -18,6 +19,7 @@ mod gameplay;
 mod gamefiles;
 mod gfx;
 mod mods;
+mod native_assets;
 mod overlay;
 mod perf;
 mod play;
@@ -40,19 +42,23 @@ use std::process::ExitCode;
 use std::sync::Arc;
 
 const USAGE: &str = "usage: nsmbw-port [--check | --boot [--steps <n>]] [--game <folder>] [--frames <n>] [--screenshot <file.png>]
-                   [--fps <30|60|90|120|144|165|180|240|300|360|400|unlocked>] [--vsync | --no-vsync] [--fullscreen] [--scale <n|native>] [--unpaced]
+                   [--fps <30|60>] [--vsync | --no-vsync] [--fullscreen] [--scale <n|native>] [--unpaced]
                    [--renderer <auto|vulkan|d3d12|d3d11>]
                    [--press <frame>:<buttons>[:<frames>]]... [--shot <frame>:<file.png>]... [--trace-ios] [--profile-guest]
        nsmbw-port --replay <log.dff> [--frame <n>] [--scale <n>] [--renderer <r>] [--screenshot <png>] [--compare <png>] [--min-psnr <dB>]
+nsmbw-port --check-parity <reference.log> <reference.wav> <candidate.log> <candidate.wav>
+nsmbw-port --phase4-native-check <layout.arc|file.brlyt|file.brlan> [...]
   (no mode)          run the game in a window (display settings from settings.toml; F1 lists the hotkeys)
   --replay <log.dff> play a Dolphin FIFO log headless, capture a frame (default the last), compare by PSNR (default 30 dB)
+  --check-parity     compare completed headless --hash-efb / --wav captures; the candidate must report native AX blocks
+  --phase4-native-check  validate native layout and animation parsing without booting the game
   --check            validate the extracted game folder and exit
   --boot             boot main.dol without a window and report progress (default limit 500M guest cycles)
   --steps <n>        guest-cycle limit for --boot (instructions plus idle time skipped)
   --game <folder>    extracted disc (holds sys/ and files/); default: game_dir in port.toml, else ./game
   --frames <n>       exit after presenting n frames and print the debug layer's summary (validation errors)
   --screenshot <png> with --frames: save the last frame's XFB
-  --fps <rate>       frames shown per second; 30 shows every other field; above 60, in-between frames are interpolated
+  --fps <30|60>      60 shows native fields; 30 shows every other field
                      (the game always runs at 59.94)
   --vsync, --no-vsync  wait for the display's refresh, or not
   --fullscreen       borderless fullscreen (F11 toggles)
@@ -583,6 +589,10 @@ fn game_dir(cli: Option<PathBuf>) -> Result<PathBuf, String> {
 }
 
 #[cfg(test)]
+#[expect(
+    clippy::items_after_test_module,
+    reason = "keeps parser tests adjacent to the command line parser"
+)]
 mod cli_tests {
     use super::*;
 
@@ -942,7 +952,62 @@ mod cli_tests {
 
 fn main() -> ExitCode {
     let mut raw_args = std::env::args_os().skip(1);
-    if raw_args.next().is_some_and(|arg| arg == "--inspect-e1-stream-binding") {
+    let command = raw_args.next();
+    if command
+        .as_ref()
+        .is_some_and(|arg| arg == "--phase4-native-check")
+    {
+        let paths: Vec<_> = raw_args.map(PathBuf::from).collect();
+        if paths.is_empty() {
+            eprintln!(
+                "usage: nsmbw-port --phase4-native-check <layout.arc|file.brlyt|file.brlan> [...]"
+            );
+            return ExitCode::from(2);
+        }
+        let mut success = true;
+        for path in paths {
+            match native_assets::check(&path) {
+                Ok(counts) => println!(
+                    "{}: {} layouts, {} animations",
+                    path.display(),
+                    counts.layouts,
+                    counts.animations
+                ),
+                Err(error) => {
+                    eprintln!("{}: {error}", path.display());
+                    success = false;
+                }
+            }
+        }
+        return if success {
+            ExitCode::SUCCESS
+        } else {
+            ExitCode::FAILURE
+        };
+    }
+    if command.as_ref().is_some_and(|arg| arg == "--check-parity") {
+        let paths: Vec<_> = raw_args.map(PathBuf::from).collect();
+        let [reference_log, reference_wav, candidate_log, candidate_wav] = paths.as_slice() else {
+            eprintln!("usage: nsmbw-port --check-parity <reference.log> <reference.wav> <candidate.log> <candidate.wav>");
+            return ExitCode::from(2);
+        };
+        return match capture_parity::check(
+            reference_log,
+            reference_wav,
+            candidate_log,
+            candidate_wav,
+        ) {
+            Ok((checkpoints, pcm_frames)) => {
+                println!("parity matched {checkpoints} RAM/EFB/XFB checkpoints and {pcm_frames} stereo PCM frames");
+                ExitCode::SUCCESS
+            }
+            Err(error) => {
+                eprintln!("parity: {error}");
+                ExitCode::FAILURE
+            }
+        };
+    }
+    if command.is_some_and(|arg| arg == "--inspect-e1-stream-binding") {
         let (Some(path), None) = (raw_args.next(), raw_args.next()) else {
             eprintln!("usage: nsmbw-port --inspect-e1-stream-binding <file.toml>");
             return ExitCode::from(2);

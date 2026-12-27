@@ -40,18 +40,18 @@
     {"offset":3488,"size":4,"type":"f32","name":"mid_min","note":"fn_80699fb0 and executeState_AlignMove compare pos.x against it as a lower bound, and fn_80699380 sets it to saved_x - mid."},
     {"offset":3492,"size":4,"type":"f32","name":"unk_da4"},
     {"offset":3496,"size":4,"type":"f32","name":"unk_da8"},
-    {"offset":3500,"size":4,"type":"u32","name":"unk_dac"},
+    {"offset":3500,"size":4,"type":"u32","name":"unk_dac","note":"align_move_carried_actor_pointer. Align-move state saves the carried actor returned by its lookup. The armed check reuses the pointer during the next phase."},
     {"offset":3504,"size":4,"type":"u32","name":"timer","note":"fn_80699e30 decrements it on each call and branches when the result is below zero, then reloads it."},
     {"offset":3508,"size":4,"type":"u32","name":"unk_db4"},
-    {"offset":3512,"size":4,"type":"u32","name":"unk_db8"},
-    {"offset":3516,"size":4,"type":"u32","name":"unk_dbc"},
+    {"offset":3512,"size":4,"type":"u32","name":"unk_db8","note":"player_value_latch. latch_player_value_8069a370 checks whether the word is zero before recording the latch value. The moving collision initializer clears it."},
+    {"offset":3516,"size":4,"type":"u32","name":"unk_dbc","note":"launch_speed_snapshot_gate. convert_launch_velocity_8069ab00 sets 0x3c when it snapshots speed. The gate query checks whether the value is positive."},
     {"offset":3520,"size":4,"type":"f32","name":"saved_speed_x","note":"fn_8069ab00 copies speed().x into it, and executeState_AlignMove tests its sign against zero."},
     {"offset":3524,"size":4,"type":"f32","name":"saved_speed_y","note":"fn_8069ab00 copies speed().y into it."},
     {"offset":3528,"size":4,"type":"f32","name":"saved_speed_z","note":"fn_8069ab00 copies speed().z into it."},
     {"offset":3532,"size":4,"type":"i32","name":"escape_mode","note":"executeState_EscapeMove matches on it (cases 0 and 2 set unk_d33/unk_d34), and initializeState_EscapeMove sets it from the helper 0x80699fe0."},
     {"offset":3536,"size":4,"type":"u32","name":"unk_dd0"},
     {"offset":3540,"size":4,"type":"u32","name":"unk_dd4"},
-    {"offset":3544,"size":1,"type":"u8","name":"unk_dd8"},
+    {"offset":3544,"size":1,"type":"u8","name":"unk_dd8","note":"pending_escape_entry_flag. Moving collision initialization sets the flag. Escape-move initialization tests it and clears it on the entry path."},
     {"offset":3548,"size":4,"type":"f32","name":"remaining","note":"fn_8069a910 subtracts a constant from it and floors it at a constant (\"counts down to zero\")."}
   ]
 }

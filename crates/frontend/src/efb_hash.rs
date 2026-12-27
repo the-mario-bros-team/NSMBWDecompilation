@@ -197,6 +197,168 @@ mod tests {
     }
 
     #[test]
+    #[ignore = "requires Vulkan and, on Windows, Direct3D 11 and Direct3D 12"]
+    fn gpu_efb_and_xfb_match_an_authored_cpu_reference() {
+        let red = Quad {
+            bounds: [[0.0; 2], [32.0; 2]],
+            uv: [[0.0; 2], [1.0; 2]],
+            color: [1.0, 0.0, 0.0, 1.0],
+            depth: 0.5,
+        };
+        let blue = Quad {
+            bounds: [[16.0, 0.0], [48.0, 32.0]],
+            color: [0.0, 0.0, 1.0, 1.0],
+            depth: 0.25,
+            ..red
+        };
+        let clear = |rect, color, z| {
+            gx::Cmd::Clear(gx::Clear {
+                rect,
+                color,
+                z,
+                color_update: true,
+                alpha_update: true,
+                z_update: true,
+            })
+        };
+        let screen = Rect {
+            x: 0,
+            y: 0,
+            w: render::EFB_W,
+            h: render::EFB_H,
+        };
+        let crop = Rect {
+            x: 8,
+            y: 4,
+            w: 32,
+            h: 24,
+        };
+        let patch = Rect {
+            x: 20,
+            y: 8,
+            w: 8,
+            h: 8,
+        };
+        let requested_xfb = 0x0100_0000;
+        let mut out = frame(&[red, blue], true);
+        out.cmds.insert(0, clear(screen, [0, 0, 0, 255], 0xc0_0000));
+        out.cmds.push(gx::Cmd::CopyXfb {
+            src: crop,
+            addr: requested_xfb,
+            height: crop.h,
+        });
+        out.cmds.push(clear(patch, [0, 255, 0, 255], 0x20_0000));
+        // The VI still points to the first copy after a newer one is stored.
+        out.cmds.push(gx::Cmd::CopyXfb {
+            src: crop,
+            addr: requested_xfb + 0x1000,
+            height: crop.h,
+        });
+
+        // Analytic coverage of these pixel-aligned opaque quads, ordered blue
+        // over red. The CPU reference uses no backend and no GX draw commands.
+        let before_clear = |x, y| {
+            if (16..48).contains(&x) && y < 32 {
+                ([0, 0, 255, 255], 0x40_0000)
+            } else if x < 32 && y < 32 {
+                ([255, 0, 0, 255], 0x80_0000)
+            } else {
+                ([0, 0, 0, 255], 0xc0_0000)
+            }
+        };
+        let mut efb = render::EfbSnapshot {
+            color: Vec::new(),
+            depth: Vec::new(),
+        };
+        for y in 0..screen.h {
+            for x in 0..screen.w {
+                let (color, depth) = if (20..28).contains(&x) && (8..16).contains(&y) {
+                    ([0, 255, 0, 255], 0x20_0000)
+                } else {
+                    before_clear(x, y)
+                };
+                efb.color.extend_from_slice(&color);
+                efb.depth.push(depth);
+            }
+        }
+        let xfb_pixels = (crop.y..crop.y + crop.h)
+            .flat_map(|y| (crop.x..crop.x + crop.w).flat_map(move |x| before_clear(x, y).0));
+        let xfb = hash_bytes(
+            crop.w
+                .to_le_bytes()
+                .into_iter()
+                .chain(crop.h.to_le_bytes())
+                .chain(xfb_pixels),
+        );
+        let reference = FrameHashes {
+            efb: digest(&efb).unwrap(),
+            xfb: Some(xfb),
+        };
+        // Replace the selected copy on a field whose hashes are not sampled.
+        let replacement_color = [255, 255, 0, 255];
+        let replacement_z = 0x60_0000;
+        let mut update = Output::default();
+        update
+            .cmds
+            .push(clear(screen, replacement_color, replacement_z));
+        update.cmds.push(gx::Cmd::CopyXfb {
+            src: crop,
+            addr: requested_xfb,
+            height: crop.h,
+        });
+        let replacement = FrameHashes {
+            efb: digest(&render::EfbSnapshot {
+                color: replacement_color.repeat((screen.w * screen.h) as usize),
+                depth: vec![replacement_z; (screen.w * screen.h) as usize],
+            })
+            .unwrap(),
+            xfb: Some(hash_bytes(
+                crop.w
+                    .to_le_bytes()
+                    .into_iter()
+                    .chain(crop.h.to_le_bytes())
+                    .chain(
+                        std::iter::repeat_n(replacement_color, (crop.w * crop.h) as usize)
+                            .flatten(),
+                    ),
+            )),
+        };
+
+        let backends = [
+            RendererChoice::Vulkan,
+            #[cfg(windows)]
+            RendererChoice::D3d11,
+            #[cfg(windows)]
+            RendererChoice::D3d12,
+        ];
+        for backend in backends {
+            let mut gpu = EfbHash::new(backend, NonZeroU64::new(2).unwrap()).unwrap();
+            let actual = gpu.draw_field(0, requested_xfb, &out).unwrap();
+            assert_eq!(
+                actual.as_ref(),
+                Some(&reference),
+                "{backend:?} vs CPU reference"
+            );
+            assert_eq!(gpu.draw_field(1, requested_xfb, &update).unwrap(), None);
+            let retained = gpu
+                .draw_field(2, requested_xfb, &Output::default())
+                .unwrap();
+            assert_eq!(
+                retained.as_ref(),
+                Some(&replacement),
+                "{backend:?} retained XFB"
+            );
+            let fallback = gpu.draw_field(4, 0, &Output::default()).unwrap();
+            assert_eq!(
+                fallback.as_ref(),
+                Some(&replacement),
+                "{backend:?} VI fallback XFB"
+            );
+            gpu.finish().unwrap();
+        }
+    }
+
+    #[test]
     fn headless_efb_hash_tracks_pixels_across_command_batching_and_unsampled_fields() {
         let choice = std::env::var("NSMBW_TEST_RENDERER")
             .ok()

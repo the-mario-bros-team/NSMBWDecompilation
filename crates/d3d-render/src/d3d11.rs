@@ -34,6 +34,7 @@ use windows::Win32::Graphics::Dxgi::Common::*;
 use windows::Win32::Graphics::Dxgi::*;
 
 use crate::common::{self, BlitParams, Shaders, UI_VERTEX_SIZE};
+use crate::shaders::PULL_REGISTER;
 
 const FRAMES: usize = 2;
 const COLOR: DXGI_FORMAT = DXGI_FORMAT_R8G8B8A8_UNORM;
@@ -92,12 +93,14 @@ pub struct Gpu {
     validation: bool,
     logic_ops: bool,
     uber_vs: ID3D11VertexShader,
+    pulled_vs: ID3D11VertexShader,
     uber_fs: ID3D11PixelShader,
     uber_fs_early: ID3D11PixelShader,
     uber_fs_forced: ID3D11PixelShader,
     uber_fs_logic: ID3D11PixelShader,
     uber_fs_logic_forced: ID3D11PixelShader,
     uber_layout: ID3D11InputLayout,
+    pulled_layout: ID3D11InputLayout,
     copy_vs: ID3D11VertexShader,
     copy_fs: ID3D11PixelShader,
     blit_vs: ID3D11VertexShader,
@@ -320,6 +323,8 @@ impl Gpu {
             inputs.push(D3D11_INPUT_ELEMENT_DESC { SemanticName: loc, SemanticIndex: 11, Format: DXGI_FORMAT_R32_UINT, InputSlot: 1, AlignedByteOffset: 0, InputSlotClass: D3D11_INPUT_PER_INSTANCE_DATA, InstanceDataStepRate: 1 });
             let mut uber_layout = None;
             device.CreateInputLayout(&inputs, &s.uber.vs, Some(&mut uber_layout))?;
+            let mut pulled_layout = None;
+            device.CreateInputLayout(&inputs[11..], &s.uber.vs_pulled, Some(&mut pulled_layout))?;
             let e = |name: &'static std::ffi::CStr, format, offset| D3D11_INPUT_ELEMENT_DESC { SemanticName: PCSTR(name.as_ptr().cast()), SemanticIndex: 0, Format: format, InputSlot: 0, AlignedByteOffset: offset, InputSlotClass: D3D11_INPUT_PER_VERTEX_DATA, InstanceDataStepRate: 0 };
             let ui_inputs = [e(c"POSITION", DXGI_FORMAT_R32G32_FLOAT, 0), e(c"TEXCOORD", DXGI_FORMAT_R32G32_FLOAT, 8), e(c"COLOR", DXGI_FORMAT_R8G8B8A8_UNORM, 16)];
             let mut ui_layout = None;
@@ -365,12 +370,14 @@ impl Gpu {
                 validation,
                 logic_ops,
                 uber_vs: vs(&s.uber.vs)?,
+                pulled_vs: vs(&s.uber.vs_pulled)?,
                 uber_fs: ps(&s.uber.fs)?,
                 uber_fs_early: ps(&s.uber.fs_early)?,
                 uber_fs_forced: ps(&s.uber.fs_forced)?,
                 uber_fs_logic: ps(&s.uber.fs_logic)?,
                 uber_fs_logic_forced: ps(&s.uber.fs_logic_forced)?,
                 uber_layout: uber_layout.ok_or("no input layout")?,
+                pulled_layout: pulled_layout.ok_or("no pulled input layout")?,
                 copy_vs: vs(&s.copy_vs)?,
                 copy_fs: ps(&s.copy_fs)?,
                 blit_vs: vs(&s.blit_vs)?,
@@ -428,6 +435,7 @@ pub struct Renderer {
     efb_ready: bool,
     vertices: Option<Dynamic>,
     shadings: Option<Dynamic>,
+    pulled: Option<Dynamic>,
     /// The draw index per instance: 0, 1, 2...
     instance_ids: Option<(ID3D11Buffer, u32)>,
     interp: ID3D11Buffer,
@@ -668,6 +676,7 @@ impl Renderer {
             efb_ready: false,
             vertices: None,
             shadings: None,
+            pulled: None,
             instance_ids: None,
             index_offset: 0,
             push: [0; 4],
@@ -1326,6 +1335,20 @@ impl Renderer {
     }
 
     fn record_efb(&mut self, ctx: &ID3D11DeviceContext, f: usize, vb: &ID3D11Buffer, moves: Option<&[ID3D11ShaderResourceView; 3]>, out: &Output, fresh: bool) -> Res<()> {
+        let has_pulled = !out.pull_draws.is_empty();
+        if has_pulled {
+            let data = common::PulledVertices::new(out);
+            if self.pulled.as_ref().is_none_or(|b| (b.size as usize) < data.size) {
+                self.pulled = Some(dynamic(&self.device, data.size as u32, D3D11_BIND_SHADER_RESOURCE, true)?);
+            }
+            let buffer = self.pulled.as_ref().unwrap();
+            write(ctx, buffer, |dst| data.write(dst))?;
+            let mut views = [const { None }; 5];
+            for ((offset, len), view) in data.regions.into_iter().zip(&mut views) {
+                *view = Some(raw_view(&self.device, &buffer.buf, (offset / 4) as u32, (len / 4) as u32)?);
+            }
+            unsafe { ctx.VSSetShaderResources(PULL_REGISTER, Some(&views)) };
+        }
         if !self.efb_ready {
             unsafe {
                 ctx.ClearRenderTargetView(self.efb_color.rtv.as_ref().unwrap(), &[0.0, 0.0, 0.0, 1.0]);
@@ -1335,6 +1358,7 @@ impl Renderer {
         }
         let readback = fresh && self.copies_to_ram;
         let mut drawing = false;
+        let mut pulled_bound = false;
         // Whether the EFB's UINT view is bound (logic-op draws).
         let mut uint_bound = false;
         // Per draw state last set: (blend key, cull, z mode, scissor), and
@@ -1353,6 +1377,7 @@ impl Renderer {
                     if !drawing {
                         self.begin_efb(ctx, vb, moves)?;
                         drawing = true;
+                        pulled_bound = false;
                         uint_bound = false;
                         last = None;
                         bound_tex = [u32::MAX - 1; 8];
@@ -1364,6 +1389,13 @@ impl Renderer {
                     let state = (key, d.raster.cull, d.raster.zmode, scissor);
                     let prev = last.unwrap_or((u32::MAX, u32::MAX, u32::MAX, RECT::default()));
                     unsafe {
+                        if pulled_bound != d.pulled {
+                            let g = &self.gpu;
+                            let (vs, layout) = if d.pulled { (&g.pulled_vs, &g.pulled_layout) } else { (&g.uber_vs, &g.uber_layout) };
+                            ctx.VSSetShader(vs, None);
+                            ctx.IASetInputLayout(layout);
+                            pulled_bound = d.pulled;
+                        }
                         if prev.0 != key || last.is_none() {
                             let b = self.blend_state(key)?;
                             ctx.OMSetBlendState(&b, None, u32::MAX);
@@ -1417,6 +1449,7 @@ impl Renderer {
                     if !drawing {
                         self.begin_efb(ctx, vb, moves)?;
                         drawing = true;
+                        pulled_bound = false;
                         bound_tex = [u32::MAX - 1; 8];
                         bound_smp = [u32::MAX - 1; 8];
                     }
@@ -1497,6 +1530,9 @@ impl Renderer {
             ctx.OMSetRenderTargets(None, None);
             // Nothing left bound that a later frame writes to.
             ctx.PSSetShaderResources(0, Some(&NO_VIEWS));
+            if has_pulled {
+                ctx.VSSetShaderResources(PULL_REGISTER, Some(&[const { None }; 5]));
+            }
         }
         self.stats.draws = draws;
         self.stats.pipelines = self.blends.len();

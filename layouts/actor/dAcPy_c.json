@@ -20,7 +20,8 @@
       "offset": 5340,
       "size": 4,
       "type": "u32",
-      "name": "unk_14dc"
+      "name": "unk_14dc",
+      "note": "queued_powerup_kind. Player creation writes the item kind and normal-state setup reads it when selecting the transformation."
     },
     {
       "offset": 5344,
@@ -44,7 +45,8 @@
       "offset": 5356,
       "size": 4,
       "type": "u32",
-      "name": "unk_14ec"
+      "name": "unk_14ec",
+      "note": "cached_bg_cross_record_word. The background collision data setter stores the first word of its fourth record and the crossing check copies it into the reconstructed record."
     },
     {
       "offset": 5360,
@@ -74,7 +76,8 @@
       "offset": 5384,
       "size": 4,
       "type": "u32",
-      "name": "unk_1508"
+      "name": "unk_1508",
+      "note": "rope_action_attachment. The constructor clears this reference and the rope action path reads it as the attached object."
     },
     {
       "offset": 5392,
@@ -202,7 +205,8 @@
       "offset": 5480,
       "size": 1,
       "type": "u8",
-      "name": "unk_1568"
+      "name": "unk_1568",
+      "note": "jump_restart_gate. Jump finalization sets it to eight and jump setup tests for zero before allowing the path."
     },
     {
       "offset": 5481,
@@ -480,19 +484,22 @@
       "offset": 8264,
       "size": 4,
       "type": "u32",
-      "name": "unk_2048"
+      "name": "unk_2048",
+      "note": "kani_current_ride_bit. Kani-state initialization writes the active ride bit and execution reads it before updating the ride state."
     },
     {
       "offset": 8268,
       "size": 4,
       "type": "i32",
-      "name": "unk_204c"
+      "name": "unk_204c",
+      "note": "kani_previous_ride_bit. Kani state code copies the previous ride bit here and the hang path tests whether that saved bit is one."
     },
     {
       "offset": 8276,
       "size": 4,
       "type": "i32",
-      "name": "unk_2054"
+      "name": "unk_2054",
+      "note": "kani_ride_bit_dropped. Kani execution writes the result of comparing the old ride bit with the current bit and the hang path tests the result."
     },
     {
       "offset": 8280,

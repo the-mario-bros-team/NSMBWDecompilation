@@ -19,7 +19,8 @@
       "offset": 1468,
       "size": 4,
       "type": "u32",
-      "name": "unk_5bc"
+      "name": "unk_5bc",
+      "note": "red_ring_material_handle. The model binder stores the ring material here and then reads it into the material configuration call. See src/objects/coins/red_ring.rs#bind_red_ring_model_80aefcf0."
     },
     {
       "offset": 1516,
@@ -31,7 +32,8 @@
       "offset": 1580,
       "size": 4,
       "type": "u32",
-      "name": "unk_62c"
+      "name": "unk_62c",
+      "note": "red_ring_fog_material_handle. The model binder stores the fog material here and then reads it into the corresponding material configuration call. See src/objects/coins/red_ring.rs#bind_red_ring_model_80aefcf0."
     },
     {
       "offset": 1748,

@@ -78,6 +78,7 @@
       "size": 4,
       "type": "u32",
       "name": "unk_700",
+      "note": "block_arrow_animation_handle. The block-arrow model loader stores the first animation handle and reloads it into the binding argument.",
       "evidence": "accessed as u32 in auto_scrool_swich.rs"
     },
     {
@@ -190,6 +191,7 @@
       "size": 2,
       "type": "u16",
       "name": "unk_758",
+      "note": "block_arrow_current_tilt. Variant setup seeds the tilt. The two-phase rotation updates it and can restore the saved target tilt.",
       "evidence": "accessed as u16 in auto_scrool_swich.rs"
     },
     {
@@ -197,6 +199,7 @@
       "size": 2,
       "type": "u16",
       "name": "unk_75a",
+      "note": "block_arrow_rest_tilt. Motion reset reads the rest tilt from the table. The rotation routine restores it to current tilt.",
       "evidence": "accessed as u16 in auto_scrool_swich.rs"
     },
     {
@@ -204,6 +207,7 @@
       "size": 2,
       "type": "u16",
       "name": "unk_75c",
+      "note": "block_arrow_swing_angle. The first rotation phase advances this angle by 0x400. Motion reset clears it.",
       "evidence": "accessed as u16 in auto_scrool_swich.rs"
     },
     {
@@ -218,6 +222,7 @@
       "size": 4,
       "type": "u32",
       "name": "unk_768",
+      "note": "block_arrow_rotation_active. Reset arms rotation by setting this flag. The two-phase update tests it and clears it at completion.",
       "evidence": "accessed as u32 in auto_scrool_swich.rs"
     },
     {
@@ -225,6 +230,7 @@
       "size": 4,
       "type": "u32",
       "name": "unk_76c",
+      "note": "block_arrow_return_phase. The two-phase update starts in phase zero and sets this flag when the return phase begins.",
       "evidence": "accessed as u32 in auto_scrool_swich.rs"
     },
     {
@@ -232,6 +238,7 @@
       "size": 4,
       "type": "u32",
       "name": "unk_770",
+      "note": "block_arrow_return_hold_gate. The two-phase update writes four when taking the first return step and pauses subsequent steps while the field is nonzero.",
       "evidence": "accessed as u32 in auto_scrool_swich.rs"
     },
     {
@@ -253,6 +260,7 @@
       "size": 4,
       "type": "u32",
       "name": "unk_77c",
+      "note": "block_arrow_rotation_variant. Variant setup extracts a four-bit selector. Two-phase rotation uses it to choose the delta.",
       "evidence": "accessed as u32 in auto_scrool_swich.rs"
     }
   ]

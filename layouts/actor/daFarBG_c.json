@@ -42,19 +42,22 @@
       "offset": 952,
       "size": 4,
       "type": "u32",
-      "name": "unk_3b8"
+      "name": "unk_3b8",
+      "note": "background_grid_data_pointer. da_far_bg_init_bg_data stores the data base. The base-position and matrix calculation reads it as the tile grid."
     },
     {
       "offset": 956,
       "size": 4,
       "type": "u32",
-      "name": "unk_3bc"
+      "name": "unk_3bc",
+      "note": "first_linked_background_data. The setter copies the first pointer from the input. The paired background getter returns it on one selection."
     },
     {
       "offset": 960,
       "size": 4,
       "type": "u32",
-      "name": "unk_3c0"
+      "name": "unk_3c0",
+      "note": "second_linked_background_data. The setter copies the second pointer from the input. The paired background getter returns it on the other selection."
     },
     {
       "offset": 964,
@@ -66,7 +69,8 @@
       "offset": 1072,
       "size": 4,
       "type": "u32",
-      "name": "unk_430"
+      "name": "unk_430",
+      "note": "background_animation_record_pointer. Heap creation clears the pointer then stores the animation record on success. Animation update uses that record."
     },
     {
       "offset": 1076,
@@ -106,19 +110,22 @@
       "offset": 1152,
       "size": 4,
       "type": "f32",
-      "name": "unk_480"
+      "name": "unk_480",
+      "note": "background_grid_width_in_cells. Initialization converts width_cells to a float. The matrix calculation adds it to the X-cell value."
     },
     {
       "offset": 1156,
       "size": 4,
       "type": "f32",
-      "name": "unk_484"
+      "name": "unk_484",
+      "note": "background_grid_height_in_cells. Initialization converts height_cells to a float. The matrix calculation adds it to the Y-cell value."
     },
     {
       "offset": 1164,
       "size": 4,
       "type": "f32",
       "name": "unk_48c",
+      "note": "horizontal_scale_before_zoom. The scale routine computes the reciprocal horizontal extent term. It blends that value into actor scale X using the zoom factor.",
       "evidence": "accessed as f32 in far_bg.rs"
     },
     {
@@ -126,6 +133,7 @@
       "size": 4,
       "type": "f32",
       "name": "unk_490",
+      "note": "vertical_scale_before_zoom. The scale routine computes the reciprocal vertical extent term. It blends that value into actor scale Y using the zoom factor.",
       "evidence": "accessed as f32 in far_bg.rs"
     },
     {
@@ -157,13 +165,15 @@
       "offset": 1252,
       "size": 4,
       "type": "u32",
-      "name": "unk_4e4"
+      "name": "unk_4e4",
+      "note": "background_model_entry_index. Initialization masks the actor parameters to four bits. The model-entry routine indexes the background model table with the saved result."
     },
     {
       "offset": 1256,
       "size": 4,
       "type": "f32",
-      "name": "unk_4e8"
+      "name": "unk_4e8",
+      "note": "background_scroll_accumulator. Initialization clears it. The background scroll calculation adds its new offset to the saved value."
     },
     {
       "offset": 1260,
@@ -189,6 +199,7 @@
       "size": 4,
       "type": "u32",
       "name": "unk_5e4",
+      "note": "background_heap_entry_count. Heap creation resets the count, increments it for created entries, and then uses the count in the initialization loop.",
       "evidence": "accessed as u32 in far_bg.rs"
     },
     {
@@ -209,7 +220,8 @@
       "offset": 1516,
       "size": 4,
       "type": "f32",
-      "name": "unk_5ec"
+      "name": "unk_5ec",
+      "note": "background_model_base_x. Initialization seeds the float from zero or the actor's X value. The model base X getter reads it."
     },
     {
       "offset": 1520,

@@ -433,11 +433,10 @@ impl Dsp {
             if dma.copy_pending {
                 dma.copy_pending = false;
                 let bytes = dma.bytes as usize;
-                if let Some(data) = mem.ram(dma.source, bytes).map(<[u8]>::to_vec) {
-                    if let Some(dst) = mem.ram_mut(dma.destination, bytes) {
-                        dst.copy_from_slice(&data);
-                    }
-                }
+                // `move_ram` validates both complete ranges and uses
+                // `copy_within`, so DMA needs no temporary allocation even
+                // when the two guest addresses alias or overlap.
+                mem.move_ram(dma.destination, dma.source, bytes);
             }
             if now >= dma.deadline {
                 self.aram_dma = None;
@@ -1407,6 +1406,32 @@ mod tests {
         // Writing 1 clears it.
         d.write16(0x0A, CSR_ARINT);
         assert_eq!(d.read16(0x0A) & CSR_ARINT, 0);
+    }
+
+    #[test]
+    fn aram_dma_overlapping_ranges_use_memmove_semantics() {
+        let mut d = Dsp::default();
+        let mut mem = Mem::new(Box::new(guest_mem::NullMmio));
+        let source = 0x9000_0040;
+        let destination = 0x9000_0060;
+        let bytes: Vec<u8> = (0..64).map(|n| n as u8).collect();
+        mem.ram_mut(source, bytes.len()).unwrap().copy_from_slice(&bytes);
+
+        // The ARAM address resolves into the same MEM2 backing as MRAM here;
+        // the ranges overlap by 32 bytes.
+        for (off, value) in [
+            (0x20, 0x1000),
+            (0x22, 0x0040),
+            (0x24, 0x0000),
+            (0x26, 0x0060),
+            (0x28, 0x0000),
+            (0x2A, 0x0040),
+        ] {
+            d.write16(off, value);
+        }
+        d.advance(1, &mut mem);
+
+        assert_eq!(mem.ram(destination, 64).unwrap(), &bytes[..]);
     }
 
     #[test]

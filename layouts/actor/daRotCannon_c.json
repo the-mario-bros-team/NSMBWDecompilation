@@ -123,13 +123,15 @@
       "offset": 2260,
       "size": 4,
       "type": "f32",
-      "name": "unk_8d4"
+      "name": "unk_8d4",
+      "note": "arm_burst_origin_x. The transform cache saves the first bone translation component. The arm burst adds its X displacement to this value."
     },
     {
       "offset": 2264,
       "size": 4,
       "type": "f32",
-      "name": "unk_8d8"
+      "name": "unk_8d8",
+      "note": "arm_burst_origin_y. The transform cache saves the second bone translation component. The arm burst adds its Y displacement to this value."
     },
     {
       "offset": 2268,
@@ -249,19 +251,22 @@
       "offset": 2348,
       "size": 4,
       "type": "u32",
-      "name": "unk_92c"
+      "name": "unk_92c",
+      "note": "arm_burst_mode_from_flag_bit_four. Overshoot setup captures bit four into this field. The arm-burst routine checks the stored mode."
     },
     {
       "offset": 2352,
       "size": 4,
       "type": "u32",
-      "name": "unk_930"
+      "name": "unk_930",
+      "note": "rotation_state_countdown. The rotation wait and move states test and decrement the stored countdown."
     },
     {
       "offset": 2356,
       "size": 2,
       "type": "u16",
-      "name": "unk_934"
+      "name": "unk_934",
+      "note": "cannon_aim_yaw. The aim routine computes and saves the yaw. Overshoot setup may load it from the direction table."
     },
     {
       "offset": 2358,
@@ -297,19 +302,22 @@
       "offset": 2370,
       "size": 2,
       "type": "u16",
-      "name": "unk_942"
+      "name": "unk_942",
+      "note": "rotation_angle_step. Rotation-move execution adds 0x200 to the saved halfword. Return-rotation setup assigns 0x2000."
     },
     {
       "offset": 2372,
       "size": 4,
       "type": "u32",
-      "name": "unk_944"
+      "name": "unk_944",
+      "note": "arm_tween_state. The reset starts the tween state at one. The tween update dispatches on it and can clear it."
     },
     {
       "offset": 2376,
       "size": 4,
       "type": "u32",
-      "name": "unk_948"
+      "name": "unk_948",
+      "note": "arm_tween_frame_count. The reset clears it. The tween update increments and saves the elapsed frame count."
     },
     {
       "offset": 2380,
@@ -327,19 +335,22 @@
       "offset": 2388,
       "size": 1,
       "type": "u8",
-      "name": "unk_954"
+      "name": "unk_954",
+      "note": "armed_burst_edge_mask. The arm burst writes the edge mask. The tween update reads and clears it."
     },
     {
       "offset": 2389,
       "size": 1,
       "type": "u8",
-      "name": "unk_955"
+      "name": "unk_955",
+      "note": "arm_step_direction_bit. The reset clears the byte. The tween path toggles it and the arm step chooses direction from it."
     },
     {
       "offset": 2390,
       "size": 1,
       "type": "u8",
-      "name": "unk_956"
+      "name": "unk_956",
+      "note": "arm_tween_table_index. The tween path uses this byte as the step table index and advances it modulo four."
     }
   ]
 }

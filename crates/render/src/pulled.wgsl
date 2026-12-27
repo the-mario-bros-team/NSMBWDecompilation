@@ -299,8 +299,15 @@ fn vs_pulled(@builtin(vertex_index) vi: u32, @builtin(instance_index) inst: u32)
                 texmtx[idx] = byte(src) & 0x3Fu;
             }
             case 2u: {
-                for (var c = 0u; c < min(count, 3u); c++) {
-                    p[c] = comp(src, fmt, c) * scale;
+                // FXC requires fixed indices when writing vector components.
+                if count > 0u {
+                    p.x = comp(src, fmt, 0u) * scale;
+                }
+                if count > 1u {
+                    p.y = comp(src, fmt, 1u) * scale;
+                }
+                if count > 2u {
+                    p.z = comp(src, fmt, 2u) * scale;
                 }
             }
             case 3u: {
@@ -319,8 +326,11 @@ fn vs_pulled(@builtin(vertex_index) vi: u32, @builtin(instance_index) inst: u32)
             }
             default: {
                 var t = vec2<f32>(0.0);
-                for (var c = 0u; c < min(count, 2u); c++) {
-                    t[c] = comp(src, fmt, c) * scale;
+                if count > 0u {
+                    t.x = comp(src, fmt, 0u) * scale;
+                }
+                if count > 1u {
+                    t.y = comp(src, fmt, 1u) * scale;
                 }
                 vt[idx] = t;
             }

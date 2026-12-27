@@ -305,19 +305,22 @@
       "offset": 1200,
       "size": 4,
       "type": "f32",
-      "name": "unk_4b0"
+      "name": "unk_4b0",
+      "note": "source_eye_x. Camera movement adds its x delta to this eye component and the aim code copies it into the working eye vector."
     },
     {
       "offset": 1204,
       "size": 4,
       "type": "f32",
-      "name": "unk_4b4"
+      "name": "unk_4b4",
+      "note": "source_eye_y. Camera movement adds its y delta here and the smoothing math uses the difference between this value and the target eye height."
     },
     {
       "offset": 1208,
       "size": 4,
       "type": "f32",
-      "name": "unk_4b8"
+      "name": "unk_4b8",
+      "note": "source_eye_z. Camera movement adds its z delta here and the smoothing math subtracts it from target eye z to compute travel depth."
     },
     {
       "offset": 1212,
@@ -431,7 +434,8 @@
       "offset": 1516,
       "size": 4,
       "type": "f32",
-      "name": "unk_5ec"
+      "name": "unk_5ec",
+      "note": "camera_view_distance. The constructor seeds this distance to 2400. The camera transition eases it toward 2750 and snapshots it before easing."
     },
     {
       "offset": 1520,
@@ -513,7 +517,8 @@
       "offset": 1564,
       "size": 4,
       "type": "f32",
-      "name": "unk_61c"
+      "name": "unk_61c",
+      "note": "start_view_distance. The snapshot stores the current view distance here and the transition uses it as its interpolation base."
     },
     {
       "offset": 1568,
@@ -725,13 +730,15 @@
       "offset": 1720,
       "size": 4,
       "type": "f32",
-      "name": "unk_6b8"
+      "name": "unk_6b8",
+      "note": "ride_end_aim_frame. The map view state machine writes this frame. Ride completion copies it into the current aim frame and reads it as an integer frame index."
     },
     {
       "offset": 1728,
       "size": 1,
       "type": "u8",
-      "name": "unk_6c0"
+      "name": "unk_6c0",
+      "note": "alternate_camera_mode_flag. The mode dispatcher tests this flag to select a camera path and writes it when switching paths."
     },
     {
       "offset": 1732,
@@ -743,19 +750,22 @@
       "offset": 1784,
       "size": 4,
       "type": "f32",
-      "name": "unk_6f8"
+      "name": "unk_6f8",
+      "note": "aim_offset_target. Map view initializes this aim offset and the decay routine uses it as the input when calculating the current offset."
     },
     {
       "offset": 1788,
       "size": 4,
       "type": "f32",
-      "name": "unk_6fc"
+      "name": "unk_6fc",
+      "note": "current_aim_offset. The decay routine updates this offset from the target and the aim position builder adds it to the base reach."
     },
     {
       "offset": 1792,
       "size": 1,
       "type": "u8",
-      "name": "unk_700"
+      "name": "unk_700",
+      "note": "map_view_aim_active. Map-view entry enables this flag and the aim frame update tests it before running the ride completion path."
     },
     {
       "offset": 1808,
@@ -835,13 +845,15 @@
       "offset": 1852,
       "size": 4,
       "type": "f32",
-      "name": "unk_73c"
+      "name": "unk_73c",
+      "note": "aim_offset_completion_ratio. The map view state machine stores the interpolation ratio here. The aim offset decay routine uses it as its completion threshold."
     },
     {
       "offset": 1856,
       "size": 4,
       "type": "i32",
-      "name": "unk_740"
+      "name": "unk_740",
+      "note": "camera_trail_sound_handle. The constructor sets the handle to minus one. The camera smoothing code uses its sign to start or end the trail sound and passes the handle to the sound manager."
     }
   ]
 }

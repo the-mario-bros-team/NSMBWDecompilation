@@ -52,9 +52,9 @@ pub fn check(game: &Path, work: &Path) -> bool {
     // The analysed image is USA revision 1's: other versions' code is not
     // compared with it.
     let usa = check_boot(game, &mut r) == Some(Version::E1);
-    check_dol(game, Some(work).filter(|_| usa), &mut r);
+    check_dol(game, usa.then_some(work), &mut r);
     check_fst(game, &mut r);
-    check_rels(game, Some(work).filter(|_| usa), &mut r);
+    check_rels(game, usa.then_some(work), &mut r);
     if r.failures == 0 {
         println!("result: OK");
     } else {

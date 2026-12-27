@@ -26,9 +26,9 @@ fn main() {
             println!("controller {}: {name}", slot + 1);
         }
         let now = start.elapsed();
-        for slot in 0..PLAYERS {
+        for (slot, motion) in motion.iter_mut().enumerate() {
             let Some(a) = pads.accel(slot) else { continue };
-            let m = motion[slot].update(a, now);
+            let m = motion.update(a, now);
             if now >= next_print {
                 println!("controller {}: accel {:6.2} {:6.2} {:6.2} m/s2 -> tilt {:5.2}{}", slot + 1, a[0], a[1], a[2], m.tilt, if m.shake { ", shake" } else { "" });
             }

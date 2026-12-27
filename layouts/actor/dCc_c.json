@@ -20,7 +20,8 @@
       "offset": 8,
       "size": 4,
       "type": "u32",
-      "name": "unk_8"
+      "name": "unk_8",
+      "note": "excluded_owner_pointer. collision_area_overlap rejects either owner when it equals the other area's saved pointer at this offset."
     },
     {
       "offset": 12,
@@ -32,25 +33,29 @@
       "offset": 16,
       "size": 4,
       "type": "u32",
-      "name": "unk_10"
+      "name": "unk_10",
+      "note": "collision_list_link_toward_tail. collision_area_register stores the old head here. Unregister uses the link to reconnect the tail-side neighbor."
     },
     {
       "offset": 20,
       "size": 4,
       "type": "u32",
-      "name": "unk_14"
+      "name": "unk_14",
+      "note": "collision_list_link_toward_head. collision_area_register installs the head-side link. Unregister updates this neighbor or the global head when the link is null."
     },
     {
       "offset": 28,
       "size": 4,
       "type": "f32",
-      "name": "unk_1c"
+      "name": "unk_1c",
+      "note": "collision_local_x_offset. collision_area_set_descriptor copies the first float. The X-bound calculation adds it to the owner's X position."
     },
     {
       "offset": 32,
       "size": 4,
       "type": "f32",
-      "name": "unk_20"
+      "name": "unk_20",
+      "note": "collision_local_y_offset. collision_area_set_descriptor copies the second float. The Y-bound calculation adds it to the owner's Y position."
     },
     {
       "offset": 36,
@@ -70,37 +75,43 @@
       "offset": 44,
       "size": 1,
       "type": "u8",
-      "name": "unk_2c"
+      "name": "unk_2c",
+      "note": "collision_category. The descriptor supplies this byte. collision_area_overlap shifts one by it to build the primary category bit."
     },
     {
       "offset": 45,
       "size": 1,
       "type": "u8",
-      "name": "unk_2d"
+      "name": "unk_2d",
+      "note": "collision_subcategory. The descriptor supplies the next byte. collision_area_overlap derives the secondary category bit from it."
     },
     {
       "offset": 48,
       "size": 4,
       "type": "u32",
-      "name": "unk_30"
+      "name": "unk_30",
+      "note": "primary_collision_category_mask. The overlap path intersects this mask with the other area's primary category bit."
     },
     {
       "offset": 52,
       "size": 4,
       "type": "u32",
-      "name": "unk_34"
+      "name": "unk_34",
+      "note": "secondary_collision_category_mask. The overlap path intersects this mask with the other area's secondary category bit for the additional category check."
     },
     {
       "offset": 56,
       "size": 2,
       "type": "u16",
-      "name": "unk_38"
+      "name": "unk_38",
+      "note": "collision_response_flags. collision_area_set_descriptor supplies the halfword. The resolver tests bit zero of the halfword. The overlap path tests mask 0x40000 in its packed word at this offset before recording hits and invoking callbacks."
     },
     {
       "offset": 60,
       "size": 4,
       "type": "u32",
-      "name": "unk_3c"
+      "name": "unk_3c",
+      "note": "collision_callback_address. The descriptor initializes the pointer. collision_area_overlap calls it with the two area addresses on an eligible hit."
     },
     {
       "offset": 64,
@@ -142,19 +153,22 @@
       "offset": 152,
       "size": 2,
       "type": "u16",
-      "name": "unk_98"
+      "name": "unk_98",
+      "note": "accumulated_primary_category_hits. collision_area_reset clears the halfword. collision_area_overlap ORs in the other area's primary category bits."
     },
     {
       "offset": 154,
       "size": 2,
       "type": "u16",
-      "name": "unk_9a"
+      "name": "unk_9a",
+      "note": "secondary_hits_accepted_by_peer. collision_area_reset clears the halfword. collision_area_overlap ORs in the intersection of the peer's secondary mask and this area's category bit."
     },
     {
       "offset": 156,
       "size": 2,
       "type": "u16",
-      "name": "unk_9c"
+      "name": "unk_9c",
+      "note": "secondary_hits_accepted_locally. collision_area_reset clears the halfword. collision_area_overlap ORs in the intersection of this area's secondary mask and the peer's category bit."
     },
     {
       "offset": 158,
@@ -166,7 +180,8 @@
       "offset": 159,
       "size": 1,
       "type": "u8",
-      "name": "unk_9f"
+      "name": "unk_9f",
+      "note": "collision_layer_bitmask. collision_area_init assigns the flag byte. collision_area_overlap rejects pairs with no shared bit."
     },
     {
       "offset": 160,
@@ -184,7 +199,8 @@
       "offset": 162,
       "size": 1,
       "type": "u8",
-      "name": "unk_a2"
+      "name": "unk_a2",
+      "note": "collision_list_registration_flag. Register tests and sets the byte after inserting the area. Unregister tests and clears it after unlinking."
     }
   ]
 }

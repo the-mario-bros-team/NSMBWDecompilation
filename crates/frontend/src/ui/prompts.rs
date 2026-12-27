@@ -254,6 +254,7 @@ impl FontPixels {
 
     /// `text`'s letters, a capital `letter` pixels tall, centred on (cx,
     /// cy), no wider than `max_w` (smaller down to 60%, then squeezed).
+    #[expect(clippy::too_many_arguments, reason = "keeps the font drawing parameters explicit at prompt call sites")]
     fn label(&self, dst: &mut Canvas, text: &str, cx: f32, cy: f32, letter: f32, max_w: f32, color: u32) {
         // A capital is about 0.62 of the font's height, its middle 0.31
         // above the baseline (the ascent below the cell's top).

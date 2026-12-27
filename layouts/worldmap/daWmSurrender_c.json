@@ -41,7 +41,8 @@
       "offset": 600,
       "size": 1,
       "type": "u8",
-      "name": "unk_258"
+      "name": "unk_258",
+      "note": "appear_clip_gate. Model creation enables this byte and the appear animation routine checks it before starting the clip. See src/world_map/surrender.rs#da_wm_surrender_create_model and src/world_map/surrender.rs#play_appear_clip_807a1a90."
     }
   ]
 }

@@ -48,8 +48,9 @@ fn excerpt(notes: &str) -> String {
 }
 
 pub fn draw(sh: &Shared, cx: &mut Cx, dialog: &mut Dialog, t: f32) -> Vec<Action> {
+    type DialogButton<'a> = (&'a str, &'a str, Option<Icon>);
     let mut actions = Vec::new();
-    let (eyebrow, title, body, buttons): (&str, String, String, Vec<(&str, &str, Option<Icon>)>) = match &dialog.what {
+    let (eyebrow, title, body, buttons): (&str, String, String, Vec<DialogButton<'_>>) = match &dialog.what {
         What::Message { title, body } => ("", title.clone(), body.clone(), vec![("ok", "OK", None)]),
         What::Skip { game } => (
             "SKIP LAUNCHER",

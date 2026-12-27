@@ -8,19 +8,22 @@
       "offset": 172,
       "size": 4,
       "type": "f32",
-      "name": "unk_ac"
+      "name": "unk_ac",
+      "note": "jump_position_x. The demo jump routine writes the active x position and shadow calculation uses it as the first position component. See src/engine/dsys.rs#d_wm_demo_actor_proc_jump_base and src/engine/dsys.rs#d_wm_demo_actor_calc_shadow."
     },
     {
       "offset": 176,
       "size": 4,
       "type": "f32",
-      "name": "unk_b0"
+      "name": "unk_b0",
+      "note": "jump_position_y. The demo jump routine writes the active y position and shadow calculation adds its height adjustment to this component. See src/engine/dsys.rs#d_wm_demo_actor_proc_jump_base and src/engine/dsys.rs#d_wm_demo_actor_calc_shadow."
     },
     {
       "offset": 180,
       "size": 4,
       "type": "f32",
-      "name": "unk_b4"
+      "name": "unk_b4",
+      "note": "jump_position_z. The demo jump routine writes the active z position and shadow calculation uses it as the third position component. See src/engine/dsys.rs#d_wm_demo_actor_proc_jump_base and src/engine/dsys.rs#d_wm_demo_actor_calc_shadow."
     },
     {
       "offset": 188,
@@ -59,19 +62,22 @@
       "offset": 360,
       "size": 4,
       "type": "f32",
-      "name": "unk_168"
+      "name": "unk_168",
+      "note": "jump_base_x. Jump initialization reads the first input coordinate and the jump update uses it as its base x position. See src/engine/dsys.rs#d_wm_demo_actor_init_jump_base and src/engine/dsys.rs#d_wm_demo_actor_proc_jump_base."
     },
     {
       "offset": 364,
       "size": 4,
       "type": "f32",
-      "name": "unk_16c"
+      "name": "unk_16c",
+      "note": "jump_base_y. Jump initialization stores the second input coordinate and the jump update reads it as its base height. See src/engine/dsys.rs#d_wm_demo_actor_init_jump_base and src/engine/dsys.rs#d_wm_demo_actor_proc_jump_base."
     },
     {
       "offset": 368,
       "size": 4,
       "type": "f32",
-      "name": "unk_170"
+      "name": "unk_170",
+      "note": "jump_base_z. Jump initialization stores the third input coordinate and the jump update uses it as its base z position. See src/engine/dsys.rs#d_wm_demo_actor_init_jump_base and src/engine/dsys.rs#d_wm_demo_actor_proc_jump_base."
     },
     {
       "offset": 1088,

@@ -29,7 +29,7 @@ const SKIP: usize = SETTINGS.len();
 const UPDATES: usize = SKIP + 1;
 const CHECK_NOW: usize = SKIP + 2;
 const OPEN_FOLDER: usize = SKIP + 3;
-const ROWS: usize = SKIP + 4;
+const ROWS: usize = OPEN_FOLDER + 1;
 
 const ROW: f32 = 46.0;
 const HEADING: f32 = 40.0;
@@ -84,7 +84,8 @@ pub fn draw(sh: &Shared, cx: &mut Cx, st: &mut State, t: f32) -> Vec<Action> {
         UpdateStatus::Failed(_) => "Could not check".to_string(),
     };
     let mut help = String::new();
-    for i in 0..ROWS {
+    let settings = SETTINGS.iter().map(Some).chain([None; ROWS - SKIP]);
+    for (i, setting) in settings.enumerate() {
         let row = Rect::from_min_size(pos2(area.left(), area.top() + row_top(i) - scroll), vec2(area.width(), ROW - 4.0));
         if row.bottom() < area.top() || row.top() > area.bottom() {
             continue;
@@ -100,15 +101,18 @@ pub fn draw(sh: &Shared, cx: &mut Cx, st: &mut State, t: f32) -> Vec<Action> {
             rows.rect_stroke(row, 12.0, Stroke::new(2.0, white(0.85 * f)), StrokeKind::Inside);
         }
         // Each row: a label, its value, and (for a choice) arrows either side.
-        let (label, value, arrows, text_help): (&str, String, bool, &str) = if i < SKIP {
-            let setting = &SETTINGS[i];
-            (setting.label, setting.choices[st.values[i]].1.to_string(), true, setting.help)
+        let (label, value, text_help): (&str, String, &str) = if let Some(setting) = setting {
+            (
+                setting.label,
+                setting.choices[st.values[i]].1.to_string(),
+                setting.help,
+            )
         } else {
             match i {
-                SKIP => ("Skip Launcher", if sh.store.state.skip_launcher { "On" } else { "Off" }.to_string(), false, "Start the game straight away. Hold Shift while starting (or Back on an Xbox controller) to see the launcher."),
-                UPDATES => ("Look for updates", if sh.update.config.enabled { "On" } else { "Off" }.to_string(), false, "Ask the release source for a newer version each time the launcher starts."),
-                CHECK_NOW => ("Check now", checking.clone(), false, "Ask for the newest release now."),
-                OPEN_FOLDER | _ => ("Open this version's folder", String::new(), false, "Where this version's settings, saves and log are kept."),
+                SKIP => ("Skip Launcher", if sh.store.state.skip_launcher { "On" } else { "Off" }.to_string(), "Start the game straight away. Hold Shift while starting (or Back on an Xbox controller) to see the launcher."),
+                UPDATES => ("Look for updates", if sh.update.config.enabled { "On" } else { "Off" }.to_string(), "Ask the release source for a newer version each time the launcher starts."),
+                CHECK_NOW => ("Check now", checking.clone(), "Ask for the newest release now."),
+                _ => ("Open this version's folder", String::new(), "Where this version's settings, saves and log are kept."),
             }
         };
         if focused {
@@ -122,8 +126,8 @@ pub fn draw(sh: &Shared, cx: &mut Cx, st: &mut State, t: f32) -> Vec<Action> {
         text(&rows, pos2(row.left() + 16.0, row.center().y), Align2::LEFT_CENTER, label, 16.5, SEMI, Color32::WHITE);
         let right = row.right() - 16.0;
         let mut step = 0i32;
-        if arrows {
-            let n = SETTINGS[i].choices.len();
+        if let Some(setting) = setting {
+            let n = setting.choices.len();
             let (less, more) = (st.values[i] > 0, st.values[i] + 1 < n);
             let (left_at, right_at) = (pos2(right - 250.0, row.center().y), pos2(right - 6.0, row.center().y));
             icon(&rows, Icon::ChevronLeft, left_at, 15.0, white(if less { 0.35 + 0.6 * f } else { 0.12 }));

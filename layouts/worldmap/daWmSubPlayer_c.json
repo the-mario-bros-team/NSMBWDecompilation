@@ -25,7 +25,8 @@
       "offset": 428,
       "size": 4,
       "type": "i32",
-      "name": "unk_1ac"
+      "name": "unk_1ac",
+      "note": "attachment_handle. Animation selection stores its attachment handle here and exit setup checks for the negative sentinel."
     },
     {
       "offset": 432,
@@ -43,7 +44,8 @@
       "offset": 460,
       "size": 4,
       "type": "u32",
-      "name": "unk_1cc"
+      "name": "unk_1cc",
+      "note": "player_model_view. Model loading writes the model view and the player type query reads through that view."
     },
     {
       "offset": 464,
@@ -55,19 +57,22 @@
       "offset": 472,
       "size": 4,
       "type": "f32",
-      "name": "unk_1d8"
+      "name": "unk_1d8",
+      "note": "move_target_x. Target setup stores target element zero and exit movement subtracts the actor x coordinate from it."
     },
     {
       "offset": 476,
       "size": 4,
       "type": "f32",
-      "name": "unk_1dc"
+      "name": "unk_1dc",
+      "note": "move_target_y. Target setup stores target element one and exit movement subtracts the actor y coordinate from it."
     },
     {
       "offset": 480,
       "size": 4,
       "type": "f32",
-      "name": "unk_1e0"
+      "name": "unk_1e0",
+      "note": "move_target_z. Target setup stores target element two and exit movement subtracts the actor z coordinate from it."
     },
     {
       "offset": 484,
@@ -97,37 +102,43 @@
       "offset": 496,
       "size": 4,
       "type": "i32",
-      "name": "unk_1f0"
+      "name": "unk_1f0",
+      "note": "applied_slot_pose_mode. Slot pose setup writes the applied mode and the next call checks whether the requested mode already matches."
     },
     {
       "offset": 500,
       "size": 4,
       "type": "u32",
-      "name": "unk_1f4"
+      "name": "unk_1f4",
+      "note": "active_anchor_handle. The anchor switch writes this current handle and the next-point facing routine reads it as the active point."
     },
     {
       "offset": 504,
       "size": 4,
       "type": "u32",
-      "name": "unk_1f8"
+      "name": "unk_1f8",
+      "note": "pending_anchor_handle. Throw entry saves the pending handle and the anchor switch can promote it into the active handle."
     },
     {
       "offset": 508,
       "size": 4,
       "type": "u32",
-      "name": "unk_1fc"
+      "name": "unk_1fc",
+      "note": "previous_anchor_handle. The anchor switch copies the old active handle here and direction calculation compares it with the nearer point."
     },
     {
       "offset": 512,
       "size": 4,
       "type": "i32",
-      "name": "unk_200"
+      "name": "unk_200",
+      "note": "movement_preset_kind. Rise entry writes the selected kind and the direction-specific movement routine branches on it."
     },
     {
       "offset": 516,
       "size": 4,
       "type": "u32",
-      "name": "unk_204"
+      "name": "unk_204",
+      "note": "previous_movement_preset_kind. Rise entry snapshots the movement preset kind here and direction reversal passes it to the comparison routine."
     },
     {
       "offset": 524,
@@ -139,7 +150,8 @@
       "offset": 528,
       "size": 4,
       "type": "i32",
-      "name": "unk_210"
+      "name": "unk_210",
+      "note": "landing_rebind_countdown. Landing resolution sets this counter from the number of members, decrements it, and tests its zero value before rebinding."
     },
     {
       "offset": 532,

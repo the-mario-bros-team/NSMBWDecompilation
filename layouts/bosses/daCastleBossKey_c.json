@@ -13,7 +13,7 @@
     {"offset":1440,"size":1,"type":"u8","name":"unk_5a0"},
     {"offset":1444,"size":4,"type":"u32","name":"unk_5a4"},
     {"offset":1448,"size":2,"type":"s16","name":"timer","note":"fn_8066cd70 decrements it each frame and leaves state 1 when it goes below 0. Signed: the listing reads it with lha."},
-    {"offset":1452,"size":4,"type":"u32","name":"unk_5ac"},
+    {"offset":1452,"size":4,"type":"u32","name":"unk_5ac","note":"position_source_actor_id. The setter stores the source id and position copying uses it to look up the actor before reading the source position. See src/bosses/castle_boss_key.rs#set_field_5ac_and_call_vslot_d4_8066c090 and src/bosses/castle_boss_key.rs#copy_key_position_8066c6a0."},
     {"offset":1456,"size":4,"type":"u32","name":"matrix_pos_x","note":"fn_8066c6a0 writes the transformed point to +0x5B0 and copies x to pos.x."},
     {"offset":1460,"size":4,"type":"u32","name":"matrix_pos_y","note":"fn_8066c6a0 writes the transformed point to +0x5B0 and copies y to pos.y."},
     {"offset":1464,"size":4,"type":"u32","name":"matrix_pos_z","note":"fn_8066c6a0 writes the transformed point to +0x5B0 and copies z to pos.z."},

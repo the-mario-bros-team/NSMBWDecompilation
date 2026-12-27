@@ -42,6 +42,7 @@ use windows::Win32::Graphics::Dxgi::*;
 use windows::Win32::System::Threading::{CreateEventW, WaitForSingleObject, INFINITE};
 
 use crate::common::{self, BlitParams, Shaders, UI_VERTEX_SIZE};
+use crate::shaders::PULL_REGISTER;
 
 const FRAMES: usize = 2;
 const MAX_TEXTURES: u32 = 4096;
@@ -59,6 +60,7 @@ const SWAP_BUFFERS: u32 = 3;
 /// pipelines alongside the blend and fragment shader depth bits.
 const CULL_SHIFT: u32 = 18;
 const ZMODE_SHIFT: u32 = 20;
+const PULLED: u32 = 1 << 25;
 
 fn full_key(blend: u32, cull: u32, zmode: u32) -> u32 {
     blend | (cull & 3) << CULL_SHIFT | (zmode & 0x1F) << ZMODE_SHIFT
@@ -169,6 +171,7 @@ struct Frame {
     fence_value: u64,
     vertices: Option<Buffer>,
     shadings: Option<Buffer>,
+    pulled: Option<Buffer>,
     staging: Option<Buffer>,
     readback: Option<Buffer>,
     writebacks: Vec<PendingWriteback>,
@@ -424,6 +427,11 @@ fn rasterizer(cull: D3D12_CULL_MODE) -> D3D12_RASTERIZER_DESC {
 /// The draw pipeline for full key `key`. Safe on any thread.
 fn create_pipeline(gpu: &Gpu, key: u32) -> Res<ID3D12PipelineState> {
     let inputs = uber_inputs();
+    let (inputs, vs) = if key & PULLED != 0 {
+        (&inputs[11..], &gpu.shaders.uber.vs_pulled)
+    } else {
+        (&inputs[..], &gpu.shaders.uber.vs)
+    };
     let mut blend = D3D12_BLEND_DESC::default();
     blend.RenderTarget[0] = blend_desc(key, gpu.logic_ops);
     let z = (key >> ZMODE_SHIFT) & 0x1F;
@@ -449,7 +457,7 @@ fn create_pipeline(gpu: &Gpu, key: u32) -> Res<ID3D12PipelineState> {
     };
     let mut desc = D3D12_GRAPHICS_PIPELINE_STATE_DESC {
         pRootSignature: borrowed_root(&gpu.root),
-        VS: bytecode(&gpu.shaders.uber.vs),
+        VS: bytecode(vs),
         PS: bytecode(fs),
         BlendState: blend,
         SampleMask: u32::MAX,
@@ -584,6 +592,7 @@ const ROOT_RECS: u32 = 4;
 const ROOT_SAMPLER_INDEX: u32 = 5;
 const ROOT_TEXTURES: u32 = 6;
 const ROOT_SAMPLERS: u32 = 7;
+const ROOT_PULLED: u32 = 8;
 
 impl Gpu {
     fn create(validation_wanted: bool, pipeline_cache: Option<&std::path::Path>) -> Res<Arc<Gpu>> {
@@ -660,7 +669,10 @@ impl Gpu {
             // Unbounded tables: naga declares 2048 samplers (the heap's size).
             let textures = range(D3D12_DESCRIPTOR_RANGE_TYPE_SRV, MAX_TEXTURES, 0, 1);
             let samplers = range(D3D12_DESCRIPTOR_RANGE_TYPE_SAMPLER, u32::MAX, 0, 0);
-            let params = [root_constants(2, vs), root_srv(0, ps), root_srv(1, vs), root_srv(2, vs), root_srv(3, vs), root_srv(4, ps), table(&textures), table(&samplers)];
+            let params = [
+                root_constants(2, vs), root_srv(0, ps), root_srv(1, vs), root_srv(2, vs), root_srv(3, vs), root_srv(4, ps), table(&textures), table(&samplers),
+                root_srv(PULL_REGISTER, vs), root_srv(PULL_REGISTER + 1, vs), root_srv(PULL_REGISTER + 2, vs), root_srv(PULL_REGISTER + 3, vs), root_srv(PULL_REGISTER + 4, vs),
+            ];
             let root = serialize_root(&params, &[], &device)?;
             let efb = range(D3D12_DESCRIPTOR_RANGE_TYPE_SRV, 2, 0, 0);
             let copy_root = serialize_root(&[root_constants((std::mem::size_of::<CopyParams>() / 4) as u32, ps), table(&efb)], &[], &device)?;
@@ -814,6 +826,7 @@ impl Renderer {
                     fence_value: 0,
                     vertices: None,
                     shadings: None,
+                    pulled: None,
                     staging: None,
                     readback: None,
                     writebacks: Vec::new(),
@@ -1039,12 +1052,13 @@ impl Renderer {
             0 => &mut self.frames[f].vertices,
             1 => &mut self.frames[f].shadings,
             2 => &mut self.frames[f].staging,
+            4 => &mut self.frames[f].pulled,
             _ => &mut self.frames[f].readback,
         }
     }
 
     /// A mapped buffer of at least `size` bytes in `slot` of frame `f` (0
-    /// vertices, 1 draw states, 2 upload staging, 3 readback).
+    /// vertices, 1 draw states, 2 upload staging, 3 readback, 4 pulled vertices).
     fn frame_buffer(&mut self, f: usize, which: u8, size: u64) -> Res<()> {
         if self.slot(f, which).as_ref().is_some_and(|b| b.size >= size) {
             return Ok(());
@@ -1689,7 +1703,7 @@ impl Renderer {
     }
 
     /// Binds the EFB as the render target with everything the draws use.
-    fn begin_efb(&mut self, f: usize, list: &ID3D12GraphicsCommandList, vb: (u64, u64), moves: Option<[u64; 3]>) {
+    fn begin_efb(&mut self, f: usize, list: &ID3D12GraphicsCommandList, vb: (u64, u64), moves: Option<[u64; 3]>, pulled: Option<[u64; 5]>) {
         transition(list, &mut self.efb_color, D3D12_RESOURCE_STATE_RENDER_TARGET);
         transition(list, &mut self.efb_depth, D3D12_RESOURCE_STATE_DEPTH_WRITE);
         unsafe {
@@ -1708,6 +1722,11 @@ impl Renderer {
             list.SetGraphicsRootShaderResourceView(ROOT_SAMPLER_INDEX, self.gpu.sampler_index.gpu());
             list.SetGraphicsRootDescriptorTable(ROOT_TEXTURES, self.views.gpu(f as u32 * FRAME_VIEWS));
             list.SetGraphicsRootDescriptorTable(ROOT_SAMPLERS, self.sampler_table.gpu(f as u32 * MAX_SAMPLERS));
+            if let Some(addresses) = pulled {
+                for (i, addr) in addresses.into_iter().enumerate() {
+                    list.SetGraphicsRootShaderResourceView(ROOT_PULLED + i as u32, addr);
+                }
+            }
             list.IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
             let ids = self.instance_ids.as_ref().unwrap();
             let vbs = [
@@ -1777,6 +1796,15 @@ impl Renderer {
 
     #[allow(clippy::too_many_arguments)]
     fn record_efb(&mut self, f: usize, list: &ID3D12GraphicsCommandList, vb_gpu: u64, vb_size: u64, moves: Option<[u64; 3]>, out: &Output, fresh: bool) -> Res<()> {
+        let pulled = if out.pull_draws.is_empty() {
+            None
+        } else {
+            let data = common::PulledVertices::new(out);
+            self.frame_buffer(f, 4, data.size as u64)?;
+            let buffer = self.frames[f].pulled.as_mut().unwrap();
+            data.write(buffer.bytes());
+            Some(data.regions.map(|(offset, _)| buffer.gpu() + offset as u64))
+        };
         if !self.efb_ready {
             transition(list, &mut self.efb_color, D3D12_RESOURCE_STATE_RENDER_TARGET);
             transition(list, &mut self.efb_depth, D3D12_RESOURCE_STATE_DEPTH_WRITE);
@@ -1804,14 +1832,14 @@ impl Renderer {
                         continue;
                     }
                     if !drawing {
-                        self.begin_efb(f, list, (vb_gpu, vb_size), moves);
+                        self.begin_efb(f, list, (vb_gpu, vb_size), moves, pulled);
                         drawing = true;
                         bound = None;
                         last_scissor = None;
                     }
                     let z = d.raster.zmode;
                     let depth = out.shadings.get(d.shading as usize).map_or(0, |s| depth_key(z, &s.0));
-                    let key = full_key(blend_key(&d.raster) | depth, d.raster.cull, z);
+                    let key = full_key(blend_key(&d.raster) | depth, d.raster.cull, z) | if d.pulled { PULLED } else { 0 };
                     if bound != Some(key) {
                         let p = self.pipeline(key)?;
                         unsafe { list.SetPipelineState(&p) };
@@ -1835,7 +1863,7 @@ impl Renderer {
                 }
                 Cmd::Clear(c) => {
                     if !drawing {
-                        self.begin_efb(f, list, (vb_gpu, vb_size), moves);
+                        self.begin_efb(f, list, (vb_gpu, vb_size), moves, pulled);
                         drawing = true;
                         bound = None;
                         last_scissor = None;

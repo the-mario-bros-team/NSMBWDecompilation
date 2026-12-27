@@ -22,19 +22,22 @@
       "offset": 432,
       "size": 4,
       "type": "u32",
-      "name": "unk_1b0"
+      "name": "unk_1b0",
+      "note": "launcher_phase. Launcher setup writes a numbered phase and shutdown dispatches based on that phase. See src/world_map/killer_bullet.rs#set_unk_1b0_and_call_80769f00_80768ff0 and src/world_map/killer_bullet.rs#destroy_or_hide_launcher_80768cf0."
     },
     {
       "offset": 436,
       "size": 4,
       "type": "u32",
-      "name": "unk_1b4"
+      "name": "unk_1b4",
+      "note": "projectile_handle. The placement routine records the projectile handle and launch reads it to access the projectile. See src/world_map/killer_bullet.rs#place_bullet_by_variant_80768a80 and src/world_map/killer_bullet.rs#launch_bullet_from_cannon_80769290."
     },
     {
       "offset": 440,
       "size": 4,
       "type": "i32",
-      "name": "unk_1b8"
+      "name": "unk_1b8",
+      "note": "delayed_flight_countdown. The cannon wait state stores the countdown and delayed flight checks whether it elapsed. See src/world_map/killer_bullet.rs#wait_for_cannon_to_fire_80769040 and src/world_map/killer_bullet.rs#advance_delayed_bullet_flight_807691e0."
     },
     {
       "offset": 444,
@@ -46,25 +49,29 @@
       "offset": 448,
       "size": 4,
       "type": "i32",
-      "name": "unk_1c0"
+      "name": "unk_1c0",
+      "note": "projectile_roll_phase. The effect start resets this phase and the roll routine dispatches using it. See src/world_map/killer_bullet.rs#arm_projectile_start_effect_80769170 and src/world_map/killer_bullet.rs#drive_bullet_roll_807699d0."
     },
     {
       "offset": 452,
       "size": 2,
       "type": "u16",
-      "name": "unk_1c4"
+      "name": "unk_1c4",
+      "note": "projectile_roll_angle. The roll routine seeds this halfword from the angle table and reads it as a signed roll angle. See src/world_map/killer_bullet.rs#drive_bullet_roll_807699d0."
     },
     {
       "offset": 454,
       "size": 2,
       "type": "u16",
-      "name": "unk_1c6"
+      "name": "unk_1c6",
+      "note": "projectile_roll_step. The roll routine seeds this halfword and doubles it when calculating the signed roll step. See src/world_map/killer_bullet.rs#drive_bullet_roll_807699d0."
     },
     {
       "offset": 456,
       "size": 4,
       "type": "i32",
-      "name": "unk_1c8"
+      "name": "unk_1c8",
+      "note": "projectile_roll_accumulator. The roll routine clears the accumulator and the roll step helper adds to it. See src/world_map/killer_bullet.rs#drive_bullet_roll_807699d0 and src/world_map/killer_bullet.rs#add_bullet_roll_step_80769c70."
     },
     {
       "offset": 460,
@@ -82,13 +89,15 @@
       "offset": 468,
       "size": 1,
       "type": "u8",
-      "name": "unk_1d4"
+      "name": "unk_1d4",
+      "note": "encounter_started. The encounter trigger sets this flag and the bullet cut handler checks whether it has been set. See src/world_map/killer_bullet.rs#trigger_bullet_encounter_in_zone_807696d0 and src/world_map/killer_bullet.rs#handle_bullet_cut_80769cb0."
     },
     {
       "offset": 484,
       "size": 4,
       "type": "i32",
-      "name": "unk_1e4"
+      "name": "unk_1e4",
+      "note": "launcher_effect_handle. The effect stop path writes minus one and the cannon wait code tests whether it holds a live handle. See src/world_map/killer_bullet.rs#stop_launcher_effect_80768f50 and src/world_map/killer_bullet.rs#wait_for_cannon_to_fire_80769040."
     },
     {
       "offset": 488,

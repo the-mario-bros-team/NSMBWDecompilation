@@ -24,7 +24,7 @@ pub struct Options {
 /// PSNR in dB over RGB (infinite when identical).
 pub fn psnr(a: &[u8], b: &[u8]) -> f64 {
     let (mut sum, mut n) = (0f64, 0f64);
-    for (p, q) in a.chunks_exact(4).zip(b.chunks_exact(4)) {
+    for (p, q) in a.as_chunks::<4>().0.iter().zip(b.as_chunks::<4>().0) {
         for c in 0..3 {
             let d = f64::from(p[c]) - f64::from(q[c]);
             sum += d * d;

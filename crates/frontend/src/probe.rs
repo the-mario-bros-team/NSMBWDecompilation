@@ -25,18 +25,23 @@ fn snapshot(choice: RendererChoice, textures: &HashMap<u32, gx::texture::NewText
     Ok(snap)
 }
 
+type PixelDifference = (usize, [u8; 4], [u8; 4]);
+
 /// (pixels differing, largest difference, first differing pixel).
-fn differ(a: &render::EfbSnapshot, b: &render::EfbSnapshot) -> (usize, u8, Option<(usize, [u8; 4], [u8; 4])>) {
+fn differ(
+    a: &render::EfbSnapshot,
+    b: &render::EfbSnapshot,
+) -> (usize, u8, Option<PixelDifference>) {
     let mut n = 0;
     let mut max = 0;
     let mut first = None;
-    for (i, (p, q)) in a.color.chunks_exact(4).zip(b.color.chunks_exact(4)).enumerate() {
+    for (i, (p, q)) in a.color.as_chunks::<4>().0.iter().zip(b.color.as_chunks::<4>().0).enumerate() {
         let d = p.iter().zip(q).map(|(x, y)| x.abs_diff(*y)).max().unwrap_or(0);
         if d > 0 {
             n += 1;
             max = max.max(d);
             if first.is_none() {
-                first = Some((i, [p[0], p[1], p[2], p[3]], [q[0], q[1], q[2], q[3]]));
+                first = Some((i, *p, *q));
             }
         }
     }
@@ -56,7 +61,7 @@ pub fn run(textures: &HashMap<u32, gx::texture::NewTexture>, out: &gx::Output) {
     };
     let run = || -> Result<(), String> {
         // NSMBW_PROBE_AT=<n>,<x>,<y>: that pixel before and after command n, on both.
-        if let Some(v) = std::env::var("NSMBW_PROBE_AT").ok() {
+        if let Ok(v) = std::env::var("NSMBW_PROBE_AT") {
             let p: Vec<usize> = v.split(',').filter_map(|x| x.parse().ok()).collect();
             if let [n, x, y] = p[..] {
                 let i = (y * 640 + x) * 4;

@@ -1,7 +1,7 @@
 //! Starting the game, and the few things asked of Windows directly: is
 //! Shift (or a controller's Back) held, and opening a web page.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 
 use crate::store::Store;
@@ -24,34 +24,42 @@ pub fn no_console(command: &mut Command) {
 
 /// Why `version` cannot be started right now, in words for the player.
 pub fn problem(store: &Store, version: &Version) -> Option<String> {
+    game_paths(store, version).err()
+}
+
+fn game_paths(store: &Store, version: &Version) -> Result<(PathBuf, PathBuf), String> {
     if !version.playable {
-        return Some(if version.status.is_empty() { format!("The port cannot run {} yet.", version.title) } else { version.status.clone() });
+        return Err(if version.status.is_empty() {
+            format!("The port cannot run {} yet.", version.title)
+        } else {
+            version.status.clone()
+        });
     }
-    let Some(game) = store.game_dir(version) else {
-        return Some(format!("No game folder is set for {}.", version.title));
+    let Some(game) = store.try_game_dir(version)? else {
+        return Err(format!("No game folder is set for {}.", version.title));
     };
     if !game.join("sys").join("boot.bin").is_file() {
-        return Some(format!("The game folder is not there any more: {}", game.display()));
+        return Err(format!(
+            "The game folder is not there any more: {}",
+            game.display()
+        ));
     }
     if !crate::cpu::has_v2() {
-        return Some("This processor is too old for the port: it needs SSE4.2 and POPCNT (Intel Nehalem, AMD Bulldozer or newer).".into());
+        return Err("This processor is too old for the port: it needs SSE4.2 and POPCNT (Intel Nehalem, AMD Bulldozer or newer).".into());
     }
     let exe = store.game_exe();
     if !exe.is_file() {
-        return Some(format!("The game program is missing: {}", exe.display()));
+        return Err(format!("The game program is missing: {}", exe.display()));
     }
-    None
+    Ok((exe, game))
 }
 
 /// Starts the game for `version`: `nsmbw-port --game <folder>` with the
 /// version's folder as its working folder, so its settings and saves are its
 /// own. The game's output goes to [`LOG`] there.
 pub fn start(store: &Store, version: &Version) -> Result<Child, String> {
-    if let Some(p) = problem(store, version) {
-        return Err(p);
-    }
-    let (exe, dir) = (store.game_exe(), store.version_dir(version));
-    let game = store.game_dir(version).expect("problem() saw it");
+    let (exe, game) = game_paths(store, version)?;
+    let dir = store.version_dir(version);
     std::fs::create_dir_all(&dir).map_err(|e| format!("{}: {e}", dir.display()))?;
     let mut command = Command::new(&exe);
     command.arg("--game").arg(&game).args(store.options(version)).current_dir(&dir).stdin(Stdio::null());

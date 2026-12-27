@@ -75,7 +75,8 @@
       "offset": 2156,
       "size": 4,
       "type": "u32",
-      "name": "unk_86c"
+      "name": "unk_86c",
+      "note": "star_trail_effect_vtable. The constructor initializes the embedded effect vtable. The star-trail effect routine dispatches through this pointer."
     },
     {
       "offset": 2432,
@@ -117,7 +118,8 @@
       "offset": 2452,
       "size": 4,
       "type": "u32",
-      "name": "unk_994"
+      "name": "unk_994",
+      "note": "fall_effect_vtable. The constructor initializes the embedded effect vtable. The fall-effect routine reads it for dispatch."
     },
     {
       "offset": 2728,
@@ -159,7 +161,8 @@
       "offset": 2748,
       "size": 4,
       "type": "u32",
-      "name": "unk_abc"
+      "name": "unk_abc",
+      "note": "item_appear_effect_vtable. The constructor installs the relocated appearance vtable. The appearance phase uses the pointer for its effect dispatch."
     },
     {
       "offset": 3024,
@@ -337,13 +340,15 @@
       "offset": 3420,
       "size": 4,
       "type": "f32",
-      "name": "unk_d5c"
+      "name": "unk_d5c",
+      "note": "big_coin_fragment_spread. The break state adds the current spread velocity and uses the total to place the fragments along their angles."
     },
     {
       "offset": 3424,
       "size": 4,
       "type": "f32",
-      "name": "unk_d60"
+      "name": "unk_d60",
+      "note": "big_coin_fragment_spread_speed. The break state subtracts the spread deceleration and clamps the result to zero before updating the fragment positions."
     },
     {
       "offset": 3432,
@@ -355,7 +360,8 @@
       "offset": 3436,
       "size": 4,
       "type": "i32",
-      "name": "unk_d6c"
+      "name": "unk_d6c",
+      "note": "item_wait_countdown. The wait state tests a nonzero value then decrements it."
     },
     {
       "offset": 3444,
@@ -452,7 +458,8 @@
       "offset": 3500,
       "size": 4,
       "type": "u32",
-      "name": "unk_dac"
+      "name": "unk_dac",
+      "note": "item_pop_phase_selector. Egg and block appearance initializers assign different values. The pop handler tests for phase three."
     },
     {
       "offset": 3504,
@@ -489,7 +496,8 @@
       "offset": 3532,
       "size": 2,
       "type": "u16",
-      "name": "unk_dcc"
+      "name": "unk_dcc",
+      "note": "coin_jump_countdown. Coin-jump initialization starts it at 0x1c. Coin-jump execution checks zero and the wait path decrements the count."
     },
     {
       "offset": 3536,
@@ -507,31 +515,36 @@
       "offset": 3540,
       "size": 2,
       "type": "u16",
-      "name": "unk_dd4"
+      "name": "unk_dd4",
+      "note": "item_hold_countdown. Egg creation sets eight. count_down_item_hold_80a85c30 decrements the timer."
     },
     {
       "offset": 3542,
       "size": 2,
       "type": "u16",
-      "name": "unk_dd6"
+      "name": "unk_dd6",
+      "note": "item_hold_active_flag. Egg creation sets the byte. The item move path checks it and the hold countdown clears it."
     },
     {
       "offset": 3544,
       "size": 2,
       "type": "u16",
-      "name": "unk_dd8"
+      "name": "unk_dd8",
+      "note": "angled_item_move_countdown. Angled-move initialization sets eight. Its execution tests the count and meter-drop movement can set it to one."
     },
     {
       "offset": 3546,
       "size": 2,
       "type": "u16",
-      "name": "unk_dda"
+      "name": "unk_dda",
+      "note": "big_coin_break_finish_countdown. The break state starts decrementing this halfword when spread velocity reaches zero."
     },
     {
       "offset": 3568,
       "size": 2,
       "type": "u16",
-      "name": "unk_df0"
+      "name": "unk_df0",
+      "note": "item_wait_rotation_angle. The item wait state reads the angle then advances it by 0x400."
     },
     {
       "offset": 3570,
@@ -550,7 +563,8 @@
       "offset": 3572,
       "size": 1,
       "type": "u8",
-      "name": "unk_df4"
+      "name": "unk_df4",
+      "note": "item_landed_flag. Drop-move initialization clears it. The fall-state updater sets it and the mushroom movement path checks it."
     },
     {
       "offset": 3575,
@@ -562,7 +576,8 @@
       "offset": 3578,
       "size": 1,
       "type": "u8",
-      "name": "unk_dfa"
+      "name": "unk_dfa",
+      "note": "item_collision_mode. Drop-move initialization writes mode one. The fall-state updater can set mode three, which changes the collision flag path."
     },
     {
       "offset": 3579,

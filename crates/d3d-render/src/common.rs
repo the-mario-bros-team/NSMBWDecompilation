@@ -168,9 +168,16 @@ pub fn compile_all(api: Api, dir: Option<&Path>) -> Res<Shaders> {
     let started = std::time::Instant::now();
     let uber = shaders::hlsl(&shaders::ubershader_wgsl(api)?, api, shaders::Kind::Uber)?;
     let copy = shaders::hlsl(render::COPY, api, shaders::Kind::Copy)?;
+    // The attribute count comes from the vertex format at runtime. Keep
+    // FXC from trying to unroll that loop while it compiles the vertex shader.
+    let steps = uber.find("uint steps = ").ok_or("HLSL: no pulled vertex attribute count")?;
+    let attr_loop = uber[steps..].find("while(true) {").ok_or("HLSL: no pulled vertex attribute loop")?;
+    let mut pulled = uber.clone();
+    pulled.insert_str(steps + attr_loop, "[loop] ");
     let s = Shaders {
         uber: shaders::Ubershader {
             vs: compile(&uber, "vs", vs, dir)?,
+            vs_pulled: compile(&pulled, "vs_pulled", vs, dir)?,
             fs: compile(&uber, "fs", ps, dir)?,
             fs_early: compile(&uber, "fs_early", ps, dir)?,
             fs_forced: compile(&shaders::force_early_depth(&uber, "FOutEarly", "fs_early")?, "fs_early", ps, dir)?,
@@ -191,6 +198,36 @@ pub fn compile_all(api: Api, dir: Option<&Path>) -> Res<Shaders> {
         println!("shaders: {} HLSL compiled in {took:.2} s", api.name());
     }
     Ok(s)
+}
+
+/// The five raw shader regions in a single upload buffer, at 16-byte offsets.
+pub struct PulledVertices<'a> {
+    parts: [&'a [u8]; 5],
+    pub regions: [(usize, usize); 5],
+    pub size: usize,
+}
+
+impl<'a> PulledVertices<'a> {
+    pub fn new(out: &'a gx::Output) -> Self {
+        use render::as_bytes;
+
+        let parts = [&out.pull[..], as_bytes(&out.xf_blocks), as_bytes(&out.states), as_bytes(&out.pull_draws), as_bytes(&out.pull_formats)];
+        let mut size = 0;
+        let regions = parts.map(|part| {
+            let len = part.len().max(16).next_multiple_of(16);
+            let region = (size, len);
+            size += len;
+            region
+        });
+        Self { parts, regions, size }
+    }
+
+    pub fn write(&self, dst: &mut [u8]) {
+        for ((offset, len), part) in self.regions.into_iter().zip(self.parts) {
+            dst[offset..offset + part.len()].copy_from_slice(part);
+            dst[offset + part.len()..offset + len].fill(0);
+        }
+    }
 }
 
 /// An egui texture's pixels (premultiplied sRGB RGBA8), with where they go.

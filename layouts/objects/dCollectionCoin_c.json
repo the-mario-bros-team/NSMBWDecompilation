@@ -146,25 +146,29 @@
       "offset": 2876,
       "size": 4,
       "type": "i32",
-      "name": "unk_b3c"
+      "name": "unk_b3c",
+      "note": "pending_world_column_transition. The previous-column selector arms the transition flag. World-change wait execution checks and clears it."
     },
     {
       "offset": 2880,
       "size": 4,
       "type": "i32",
-      "name": "unk_b40"
+      "name": "unk_b40",
+      "note": "world_column_transition_active. The previous-column selector activates the flag. World-change initialization tests it and finalization clears it."
     },
     {
       "offset": 2884,
       "size": 4,
       "type": "i32",
-      "name": "unk_b44"
+      "name": "unk_b44",
+      "note": "selected_world_column_index. The previous and next selectors read and update the saved column index."
     },
     {
       "offset": 2888,
       "size": 4,
       "type": "u32",
-      "name": "unk_b48"
+      "name": "unk_b48",
+      "note": "flagged_world_count. The world-marking routine clears the count and increments it after each flagged world."
     },
     {
       "offset": 2892,
@@ -182,7 +186,8 @@
       "offset": 2894,
       "size": 1,
       "type": "u8",
-      "name": "unk_b4e"
+      "name": "unk_b4e",
+      "note": "world_column_transition_direction. The previous-column selector stores zero and the next-world selector stores one. World-change finalization uses the saved direction."
     },
     {
       "offset": 2895,

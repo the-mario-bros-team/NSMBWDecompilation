@@ -419,11 +419,82 @@ mod tests {
     use super::host_audio::timeline::TimedPcmMixer;
     use super::host_audio::{PcmMixer, PcmVoice, VoiceId};
     use super::{fill_i16, Queue, Wav};
+    use std::alloc::{GlobalAlloc, Layout, System};
+    use std::cell::Cell;
     use std::fs;
     use std::path::PathBuf;
     use std::time::{SystemTime, UNIX_EPOCH};
 
     const DEVICE_GAIN: f32 = 1.0 / 32768.0;
+
+    thread_local! {
+        static ALLOCATIONS: Cell<Option<usize>> = const { Cell::new(None) };
+    }
+
+    struct TestAllocator;
+
+    fn count_allocation() {
+        let _ = ALLOCATIONS.try_with(|count| count.set(count.get().map(|n| n + 1)));
+    }
+
+    // Count only the exercising test thread, since other tests run in parallel.
+    #[global_allocator]
+    static TEST_ALLOCATOR: TestAllocator = TestAllocator;
+
+    unsafe impl GlobalAlloc for TestAllocator {
+        unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
+            count_allocation();
+            unsafe { System.alloc(layout) }
+        }
+
+        unsafe fn dealloc(&self, ptr: *mut u8, layout: Layout) {
+            unsafe { System.dealloc(ptr, layout) };
+        }
+
+        unsafe fn realloc(&self, ptr: *mut u8, layout: Layout, size: usize) -> *mut u8 {
+            count_allocation();
+            unsafe { System.realloc(ptr, layout, size) }
+        }
+    }
+
+    #[test]
+    fn native_dma_queue_allocates_nothing_after_warmup() {
+        const DEVICE_RATE: u32 = 48_000;
+        let input = [[4096i16, -4096]; 4800];
+        for rate in [32_000, 48_000] {
+            let mut queue = Queue::new(DEVICE_RATE);
+            let mut output = [[0i16; 2]; 801];
+            let mut scratch = Vec::new();
+            queue.push(
+                input[..(rate / 10) as usize].as_flattened(),
+                rate,
+                DEVICE_GAIN,
+            );
+            let mut step = |field| {
+                let frames =
+                    |rate: u32, field: u64| (u64::from(rate) * field * 1001 / 60_000) as usize;
+                let source = frames(rate, field + 1) - frames(rate, field);
+                let device = frames(DEVICE_RATE, field + 1) - frames(DEVICE_RATE, field);
+                queue.push(input[..source].as_flattened(), rate, DEVICE_GAIN);
+                fill_i16(output[..device].as_flattened_mut(), &mut scratch, |samples| {
+                    queue.fill(samples, 2);
+                });
+                assert!(output[..device].iter().all(|frame| *frame == [4096, -4096]));
+            };
+            for field in 0..5 {
+                step(field);
+            }
+
+            ALLOCATIONS.set(Some(0));
+            for field in 5..600 {
+                step(field);
+            }
+            let allocations = ALLOCATIONS.replace(None);
+            assert_eq!(allocations, Some(0), "{rate} Hz DMA");
+            assert_eq!(queue.dropouts, 0);
+            assert_eq!(queue.queued_ms(), 100.0);
+        }
+    }
 
     #[test]
     fn signed_device_output_preserves_pcm_rails_and_interpolated_samples() {

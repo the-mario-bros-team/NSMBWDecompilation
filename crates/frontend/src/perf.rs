@@ -218,7 +218,7 @@ fn summary(rows: &[Row]) -> String {
     let n = rows.len().max(1) as u64;
     let draws = rows.iter().map(|r| u64::from(r.draws)).sum::<u64>() / n;
     let ops = rows.iter().map(|r| u64::from(r.draw_ops)).sum::<u64>() / n;
-    let kb = rows.iter().map(|r| r.hashed).sum::<u64>() / n >> 10;
+    let kb = (rows.iter().map(|r| r.hashed).sum::<u64>() / n) >> 10;
     format!("{} ms (p50/p99/worst); a field: {draws} draws ({ops} before merging), {kb} KB of textures hashed", parts.join(", "))
 }
 

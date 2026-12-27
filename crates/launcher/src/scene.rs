@@ -91,7 +91,12 @@ fn clouds(spec: &SceneSpec, time: f32, aspect: f32) -> Vec<Puff> {
 
 /// A star: x and y in 0..1 of the picture, size in 0..1, twinkle phase.
 fn star(i: u32) -> (f32, f32, f32, f32) {
-    (hash(i * 5 + 101), hash(i * 5 + 102) * 0.66, hash(i * 5 + 103), hash(i * 5 + 104) * 6.283)
+    (
+        hash(i * 5 + 101),
+        hash(i * 5 + 102) * 0.66,
+        hash(i * 5 + 103),
+        hash(i * 5 + 104) * std::f32::consts::TAU,
+    )
 }
 
 fn star_count(spec: &SceneSpec) -> u32 {

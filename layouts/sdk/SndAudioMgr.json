@@ -26,13 +26,15 @@
       "offset": 2289,
       "size": 1,
       "type": "u8",
-      "name": "unk_8f1"
+      "name": "unk_8f1",
+      "note": "sequence_bgm_active. BGM start sets the byte and stop clears it. The tempo query requires it for the sequence branch."
     },
     {
       "offset": 2290,
       "size": 1,
       "type": "u8",
-      "name": "unk_8f2"
+      "name": "unk_8f2",
+      "note": "stream_bgm_active. Prepared-stream start sets the byte and the all-BGM stop clears it. The accent query checks it with the stream handle."
     },
     {
       "offset": 2291,
@@ -44,7 +46,8 @@
       "offset": 2292,
       "size": 1,
       "type": "u8",
-      "name": "unk_8f4"
+      "name": "unk_8f4",
+      "note": "stream_control_enabled. Controlled stream start sets the flag. The request helper checks it before starting the requested stream."
     },
     {
       "offset": 2296,
@@ -92,37 +95,43 @@
       "offset": 2332,
       "size": 4,
       "type": "u32",
-      "name": "unk_91c"
+      "name": "unk_91c",
+      "note": "fanfare_duration. Fanfare start stores the accepted duration. Stop writes the all-ones sentinel and the update tests for a negative duration."
     },
     {
       "offset": 2336,
       "size": 4,
       "type": "u32",
-      "name": "unk_920"
+      "name": "unk_920",
+      "note": "fanfare_start_tick. Fanfare startup stores the current tick. The update subtracts it from the current tick to compute elapsed time."
     },
     {
       "offset": 2340,
       "size": 4,
       "type": "f32",
-      "name": "unk_924"
+      "name": "unk_924",
+      "note": "fanfare_restore_bgm_level. Fanfare startup saves level_b separately from the level sent on start. The completion update passes the saved value to the level setter."
     },
     {
       "offset": 2344,
       "size": 4,
       "type": "u32",
-      "name": "unk_928"
+      "name": "unk_928",
+      "note": "fanfare_restore_control_stamp. Fanfare startup preserves the supplied stamp. The completion update forwards it with the restore level."
     },
     {
       "offset": 2348,
       "size": 1,
       "type": "u8",
-      "name": "unk_92c"
+      "name": "unk_92c",
+      "note": "fanfare_restore_mode_flag. Fanfare startup records the control flag. The timer update branches on it and stop clears it."
     },
     {
       "offset": 2360,
       "size": 4,
       "type": "i32",
-      "name": "unk_938"
+      "name": "unk_938",
+      "note": "control_bgm_loop_id. The loop correction compares and updates the ID. Starting the prepared stream clears the saved ID."
     },
     {
       "offset": 2364,
@@ -140,25 +149,29 @@
       "offset": 2369,
       "size": 1,
       "type": "u8",
-      "name": "unk_941"
+      "name": "unk_941",
+      "note": "invisible_bgm_trigger_count. The invisible-BGM update increments or clears the byte."
     },
     {
       "offset": 2370,
       "size": 1,
       "type": "u8",
-      "name": "unk_942"
+      "name": "unk_942",
+      "note": "track_bgm_playing_frames. Prepared-stream start sets the flag. Frame accumulation requires it and stream stop clears it."
     },
     {
       "offset": 2372,
       "size": 4,
       "type": "i32",
-      "name": "unk_944"
+      "name": "unk_944",
+      "note": "bgm_playing_frame_count. The frame-update routine clears or increments this count. The playing-time query compares it against the last sample."
     },
     {
       "offset": 2376,
       "size": 4,
       "type": "u32",
-      "name": "unk_948"
+      "name": "unk_948",
+      "note": "last_bgm_playing_frame_sample. The playing-time query copies the frame count to this slot. Both counters are cleared together when reset."
     },
     {
       "offset": 2380,
@@ -170,7 +183,8 @@
       "offset": 2384,
       "size": 4,
       "type": "u32",
-      "name": "unk_950"
+      "name": "unk_950",
+      "note": "tremolo_countdown. The reset routine clears the counter. The tremolo calculation decrements the saved value."
     },
     {
       "offset": 2388,
@@ -206,7 +220,8 @@
       "offset": 2412,
       "size": 1,
       "type": "u8",
-      "name": "unk_96c"
+      "name": "unk_96c",
+      "note": "stream_loading_delay_flag. The stream delay correction stores the result of the loading-delay check and tests it on the next pass."
     }
   ]
 }
