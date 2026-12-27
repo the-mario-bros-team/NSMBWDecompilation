@@ -615,13 +615,13 @@ pub unsafe fn da_en_hanachan_execute_state_dush(actor: usize) {
     }
 
     if reached {
-        let remaining = wiggler.turn_countdown() - 1;
+        let remaining = wiggler.turn_countdown().wrapping_sub(1);
         wiggler.set_turn_countdown(remaining);
         if remaining < 1 {
-            let live_side = call2(D_EN_GET_PL_L_RFLAG, actor as u32, body.pos().addr) as u8;
-            if act.facing() != live_side {
+            let live_side = call2(D_EN_GET_PL_L_RFLAG, actor as u32, body.pos().addr);
+            if act.facing() as u32 != live_side {
                 act.set_facing(act.facing() ^ 1);
-                wiggler.set_turn_speed(-wiggler.turn_speed());
+                wiggler.set_turn_speed(wiggler.turn_speed().wrapping_neg());
             }
             wiggler.set_turn_countdown(0x4B);
         } else {
@@ -638,17 +638,16 @@ pub unsafe fn da_en_hanachan_execute_state_dush(actor: usize) {
                 ) != 0
             {
                 act.set_facing(act.facing() ^ 1);
-                wiggler.set_turn_speed(-wiggler.turn_speed());
+                wiggler.set_turn_speed(wiggler.turn_speed().wrapping_neg());
             }
         }
     }
 
     let frame = ro_f32(STR_A_FF) as f64;
-    let count = wiggler.extra_segment_count() + 1;
     let mut segment = wiggler.head_addr() as usize;
     let mut previous = 0usize;
     let mut index = 0i32;
-    while index < count {
+    while index < wiggler.extra_segment_count().wrapping_add(1) {
         let vtable = platform::read_u32(segment) as usize;
         call3_f64(
             platform::read_u32(vtable + vslot::D_HANA_BODY_BASE_MOVE_PROC) as usize,
@@ -664,7 +663,7 @@ pub unsafe fn da_en_hanachan_execute_state_dush(actor: usize) {
     let drop = body.pos().z() - ro_f32(F_1500);
     let mut segment = wiggler.head_addr() as usize;
     let mut index = 0i32;
-    while index < count {
+    while index < wiggler.extra_segment_count().wrapping_add(1) {
         DHanaBodyBase::at(segment).pos().set_z(DHanaBodyBase::at(segment).pos().z() - drop);
         segment = DHanaBodyBase::at(segment).next() as usize;
         index += 1;

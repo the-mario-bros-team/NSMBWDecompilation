@@ -769,7 +769,7 @@ pub unsafe fn da_en_bomhei_execute_state_slide(this: usize) {
     call1(D_EN_EN_BG_CHECK_WALL, this as u32);
 
     let side = crate::game::layouts::DActor::at(this as usize).facing() as u32;
-    if (crate::game::layouts::DActor::at(this as usize).bc().unk_88() & (0x15u32 << side)) != 0 {
+    if (crate::game::layouts::DActor::at(this as usize).bc().unk_88() & 0x15u32.checked_shl(side & 63).unwrap_or(0)) != 0 {
         let flipped = crate::game::layouts::DActor::at(this as usize).facing() ^ 1;
         crate::game::layouts::DActor::at(this as usize).set_facing(flipped);
         crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((crate::game::layouts::AgTblDat8042c1a4::at(DAT_8042C1A4).item_0_u16(flipped as usize)) as i16);
@@ -935,7 +935,7 @@ pub unsafe fn da_en_bomhei_execute_state_kick(this: usize) {
     }
 
     let side = crate::game::layouts::DActor::at(this as usize).facing() as u32;
-    if (crate::game::layouts::DActor::at(this as usize).bc().unk_88() & (0x15u32 << side)) != 0 {
+    if (crate::game::layouts::DActor::at(this as usize).bc().unk_88() & 0x15u32.checked_shl(side & 63).unwrap_or(0)) != 0 {
         let flipped = crate::game::layouts::DActor::at(this as usize).facing() ^ 1;
         crate::game::layouts::DActor::at(this as usize).set_facing(flipped);
         crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((crate::game::layouts::AgTblDat8042c1a4::at(DAT_8042C1A4).item_0_u16(flipped as usize)) as i16);

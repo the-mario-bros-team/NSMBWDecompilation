@@ -409,8 +409,9 @@ pub unsafe fn da_en_mecha_koopa_execute_state_kick(this: usize) {
     platform::in_frame(rel(0x80AC_1D50u32), || mechakoopa_step_physics_with_foot_sound_80ac1d50(this));
 
     let side = act.facing() as u32;
-    if (act.bc().unk_88() & (0x15u32 << side)) != 0 {
+    if (act.bc().unk_88() & 0x15u32.checked_shl(side & 63).unwrap_or(0)) != 0 {
         let mut position = GuestLocal::at_frame_unwritten(8, [0f32; 3]);
+        let sound = platform::read_u32(ENEMY_SOUND);
         call2(
             D_AUDIO_CVT_SND_OBJCT_POS,
             position.as_mut_ptr() as u32,
@@ -418,16 +419,16 @@ pub unsafe fn da_en_mecha_koopa_execute_state_kick(this: usize) {
         );
         call4(
             SND_OBJCT_CMN_EMY_START_SOUND,
-            platform::read_u32(ENEMY_SOUND),
+            sound,
             0x20B,
             position.as_mut_ptr() as u32,
             0,
         );
 
-        let next = (side ^ 1) as u8;
+        let next = act.facing() ^ 1;
+        let speed = -body.speed().x();
         act.set_facing(next);
         body.angle().set_y((Tbl80B3022C::at(rel(EN84_TBL_80B3022C)).arr_0(next as usize)) as i16);
-        let speed = -body.speed().x();
         body.speed().set_x(speed);
     }
 

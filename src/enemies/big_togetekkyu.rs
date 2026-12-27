@@ -115,7 +115,7 @@ pub unsafe fn da_en_big_togetekkyu_execute_state_move(this: usize) {
     call2(D_BC_CHECK_WALL, togetekkyu.aux_object_addr(), 0);
 
     let direction = crate::game::layouts::DActor::at(this as usize).facing() as u32;
-    if crate::game::layouts::DActor::at(this as usize).bc().unk_88() & (0x15u32 << direction) != 0 {
+    if crate::game::layouts::DActor::at(this as usize).bc().unk_88() & 0x15u32.checked_shl(direction & 63).unwrap_or(0) != 0 {
         if call1(D_BC_IS_FOOT, act.bc().addr) != 0 {
             togetekkyu.set_latch(1);
         }

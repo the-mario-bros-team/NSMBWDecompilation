@@ -703,7 +703,7 @@ pub unsafe fn step_remocon_seesaw_angle_806d1ef0(this: usize, players: u32) {
         let hi = centre.wrapping_add(910);
         let lo = centre.wrapping_sub(910);
         let target = abi_call1!(crate::platform::rel(0x806D_1ED0), this) as u16 as i16;
-        if centre / 1536 != 0 {
+        if DaLiftRemoconSeesaw::at(this).beam_centre() / 1536 == 0 {
             DaLiftRemoconSeesaw::at(this).set_move_wanted(1);
             want = true;
         }
@@ -718,7 +718,8 @@ pub unsafe fn step_remocon_seesaw_angle_806d1ef0(this: usize, players: u32) {
             want = true;
         }
     }
-    if !want {
+    // A vacant seat bypasses the rider latch and drives the beam toward zero.
+    if rider_present && !want {
         return;
     }
 
@@ -747,9 +748,9 @@ pub unsafe fn step_remocon_seesaw_angle_806d1ef0(this: usize, players: u32) {
             latch = next;
             moved = true;
         } else if target_index != DaLiftRemoconSeesaw::at(this).target_quantum() {
-            let n = DaLiftRemoconSeesaw::at(this).tick_counter() + 1;
+            let n = DaLiftRemoconSeesaw::at(this).tick_counter().wrapping_add(1);
             DaLiftRemoconSeesaw::at(this).set_tick_counter(n);
-            if n >= 8 {
+            if n as i32 >= 8 {
                 DaLiftRemoconSeesaw::at(this).set_tick_counter(8);
                 abi_call3!(
                     0x800B_3720,
@@ -897,7 +898,6 @@ pub unsafe fn da_lift_remocon_seesaw_execute_state_move(this: usize) {
     // there and returns the four-slot presence mask.
     let mut driver = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 2]);
     let presence = abi_call2!(0x8004_41E0, this, driver.as_mut_ptr() as u32) as u8;
-    let cached = platform::read_u8(driver.as_ptr() as usize);
     let rider = DaLiftRemoconSeesaw::at(this).rider_slot();
 
     if presence == 0 {
@@ -916,7 +916,7 @@ pub unsafe fn da_lift_remocon_seesaw_execute_state_move(this: usize) {
 
         if (DaLiftRemoconSeesaw::at(this).rider_slot()) < 0 {
             DaLiftRemoconSeesaw::at(this).set_move_wanted(0);
-            DaLiftRemoconSeesaw::at(this).set_rider_slot((cached) as i8);
+            DaLiftRemoconSeesaw::at(this).set_rider_slot(platform::read_u8(driver.as_ptr() as usize) as i8);
             DaLiftRemoconSeesaw::at(this).set_beam_centre((calculate_initial_angle(this) as u16) as i16);
             DaLiftRemoconSeesaw::at(this).set_release_flag(1);
             let handle = abi_call1!(
@@ -936,7 +936,8 @@ pub unsafe fn da_lift_remocon_seesaw_execute_state_move(this: usize) {
             start_remo_lift_rider_shock_806d21a0(this);
         }
 
-        if (DaLiftRemoconSeesaw::at(this).rider_slot()) == (cached as i8) {
+        let cached = platform::read_u8(driver.as_ptr() as usize) as i8;
+        if DaLiftRemoconSeesaw::at(this).rider_slot() == cached {
             DaLiftRemoconSeesaw::at(this).set_lift_timer(1);
         }
     }
