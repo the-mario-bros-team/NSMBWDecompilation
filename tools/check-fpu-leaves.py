@@ -230,12 +230,45 @@ def functions(module):
     return result
 
 
-def rust_integer(path, depth=0, source=None):
+def integer_tail_args(module, source, target):
+    """Expose all arguments to the normal Rust scan after proving one literal call."""
+    calls = list(
+        re.finditer(
+            r"(?<![\w.:])((?:crate::)?platform::)?(call[0-8])\s*"
+            r"\(\s*(0x[0-9a-fA-F_]+)\s*([,)])",
+            source,
+        )
+    )
+    if len(calls) != 1:
+        return ""
+    call = calls[0]
+    if int(call[3], 16) != target or (call[2] == "call0") != (call[4] == ")"):
+        return ""
+    # Resolve bare callN and platform::callN imports explicitly. Never infer
+    # an integer ABI from a local function or a method with the same name.
+    if call[1] != "crate::platform::":
+        text = module_text(module)
+        binding = "self" if call[1] else call[2]
+        direct = "platform" if call[1] else "platform::" + binding
+        if not re.search(
+            rf"(?m)^use crate::(?:{direct}\s*;|platform::\s*\{{[^{{}};]*\b{binding}\s*[,}}])",
+            text,
+        ):
+            return ""
+        if not call[1] and re.search(rf"\b{binding}\b", source[: call.start()]):
+            return ""
+    # Remove only the resolved function name, not its arguments. Dynamic
+    # calls, float helpers and additional invocations still fail the scan.
+    return source[: call.start()] + source[call.end(2) :]
+
+
+def rust_integer(path, depth=0, source=None, *, tail=None):
     """Restrict Rust to integer helpers, guest memory and checked layout accessors."""
     module, _, name = path.rpartition("::")
-    paired = source is not None
     if source is None:
         source = functions(module).get(name, "")
+    if tail is not None:
+        source = integer_tail_args(module, source, tail)
     if (
         not source
         or depth > 2
@@ -269,9 +302,9 @@ def rust_integer(path, depth=0, source=None):
             if path == "runtime::cpp::copy_longs_unaligned" and fn == "checked_shr":
                 continue
             if re.fullmatch(
-                r"wrapping_(?:add|sub|mul|neg|shl|shr)|leading_zeros|trailing_zeros|rotate_(?:left|right)|clamp|min|max|checked_rem|unwrap_or|count_ones",
+                r"wrapping_(?:add|sub|mul|neg|shl|shr)|leading_zeros|trailing_zeros|rotate_(?:left|right)|clamp|min|max|checked_rem|checked_div|unwrap_or|count_ones",
                 fn,
-            ) or (paired and fn == "checked_div"):
+            ):
                 continue
             # Resolve one generated Ang3 view, never a method by name alone.
             methods, _, angles = accessors()
@@ -294,6 +327,14 @@ def rust_integer(path, depth=0, source=None):
         ):
             continue
         if fn == "from" and re.search(r"\b[ui](?:8|16|32|64|size)::$", prefix):
+            continue
+        # Fully qualified SDA references in DVD, OS and input helpers.
+        # Follow the actual helper under the same recursion budget.
+        if (
+            fn == "sda"
+            and re.search(r"(?<![\w:])crate::runtime::os::$", prefix)
+            and rust_integer("runtime::os::sda", depth + 1)
+        ):
             continue
         # Resolve only the imported SDA2 integer offset helper used to load
         # the GX state pointer. Keep both bodies under the normal depth cap.
@@ -650,7 +691,18 @@ def analyze(args):
             else:
                 reasons[pc] = "unverified memmove wrapper"
         elif not rust_integer(path):
-            reasons[pc] = "unverified Rust"
+            # Resolve only non-linking PPC tail branches to a single DOL
+            # address. The shallow pass below also requires a verified leaf
+            # at that exact address, never a wrapper, REL offset or IRQ pair.
+            target = next(iter(targets)) if len(targets) == 1 else None
+            if (
+                entries.get(target)
+                and entries[target][0] == 0
+                and rust_integer(path, tail=target)
+            ):
+                calls[pc] = targets
+            else:
+                reasons[pc] = "unverified Rust"
         elif targets:
             calls[pc] = targets
         else:

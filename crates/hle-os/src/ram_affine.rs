@@ -523,7 +523,42 @@ const QUATERNION_CODE: [u32; 41] = [
 
 pub(super) const QUATERNION_RETURN_OFFSET: u32 = (QUATERNION_CODE.len() as u32 - 1) * 4;
 
+// SMNE01 interleaves the paired operations with independent loads and stores.
+#[rustfmt::skip]
+pub(super) const E1_QUAT: [u32; 41] = [
+    0xe0840000, 0xe0a40008, 0x10c40132, 0xc022b0b0, 0x112424a0, 0xec010828, 0x1105317a,
+    0x1145015a, 0xf003800c, 0xec41082a, 0x10684214, 0xf003802c, 0x10e50172, 0x1184527a,
+    0xeda01830, 0x1063137c, 0x1169015a, 0x11445278, 0x106d00f2, 0x1124595c, 0x11073216,
+    0xec6300b2, 0x116b48bc, 0x10c63194, 0x112900f2, 0x116b00f2, 0x110808fc, 0xf1238008,
+    0x118c00f2, 0x114a00f2, 0x10eb04a0, 0x10ac4420, 0x108854a0, 0xf0e30018, 0x11ab4c60,
+    0x10c608fc, 0xf0a30010, 0xf0c38028, 0xf0830000, 0xf1a30020, 0x4e800020,
+];
+
+#[rustfmt::skip]
+pub(super) const E1_INV: [u32; 62] = [
+    0xe0038000, 0xe0230004, 0xe0438010, 0x10c104a0, 0xe0630014, 0xe0838020, 0x10e314a0,
+    0xe0a30024, 0x116301b2, 0x110524a0, 0x11a501f2, 0x116159f8, 0x11810232, 0x11a36a38,
+    0x11430132, 0x118561b8, 0x10e00372, 0x11200172, 0x110100b2, 0x10e23b3a, 0x10c63028,
+    0x11425178, 0x10e43afa, 0x11214938, 0x110040f8, 0x10073040, 0x4082000c, 0x38600000,
+    0x4e800020, 0xec003830, 0x10c0002a, 0x10a70032, 0x1000317c, 0xc023000c, 0x11ad0018,
+    0xc043001c, 0x118c0018, 0xc063002c, 0x116b0018, 0x10ad6420, 0x108d64e0, 0x10cd0072,
+    0xf0a40000, 0xf0840010, 0x114a0018, 0x11290018, 0x10cc30ba, 0xf1448020, 0x11080018,
+    0x10cb30fe, 0xf1248024, 0x10ea0072, 0x10ab3420, 0xf1048028, 0x10e938ba, 0x108b34e0,
+    0xf0a40008, 0x10e838fe, 0xf0840018, 0xf0e4802c, 0x38600001, 0x4e800020,
+];
+
 fn quaternion_registers(code: &[u8]) -> Option<[usize; 14]> {
+    if code
+        .as_chunks::<4>()
+        .0
+        .iter()
+        .copied()
+        .map(u32::from_be_bytes)
+        .eq(E1_QUAT)
+    {
+        // The same intermediates, allocated to f4..f13, f1, f2, f0 and f3.
+        return Some([4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 1, 2, 0, 3]);
+    }
     const FRD: u32 = 31 << 21;
     const FRA: u32 = 31 << 16;
     const FRB: u32 = 31 << 11;
@@ -870,11 +905,13 @@ pub(super) fn run_inverse(
         return AccountedLeaf::Unsupported;
     };
     let (words, _) = code.as_chunks::<4>();
-    if !words
-        .iter()
-        .copied()
-        .map(u32::from_be_bytes)
-        .eq(expected.iter().copied())
+    let e1 = !transpose && words.iter().copied().map(u32::from_be_bytes).eq(E1_INV);
+    if !e1
+        && !words
+            .iter()
+            .copied()
+            .map(u32::from_be_bytes)
+            .eq(expected.iter().copied())
     {
         return AccountedLeaf::Unsupported;
     }
@@ -962,7 +999,14 @@ pub(super) fn run_inverse(
     let estimate = fp::reciprocal_estimate(determinant[0]);
     let squared = product([estimate; 2], [estimate; 2]);
     let doubled = round(estimate + estimate);
-    let reciprocal = sum(determinant, squared, [-doubled; 2]).map(|x| -x);
+    // The E1 refinement rounds det * estimate before the fused subtraction.
+    let reciprocal = if e1 {
+        let estimate = [estimate; 2];
+        sum(estimate, product(determinant, estimate), [-doubled; 2])
+    } else {
+        sum(determinant, squared, [-doubled; 2])
+    }
+    .map(|x| -x);
     let scale = |pair| product(pair, [reciprocal[0]; 2]);
     let [col_x, col_y, col_z, row_zx, row_zy, row_zz] =
         [adj_x, adj_y, adj_z, adj_zx, adj_zy, adj_zz].map(scale);

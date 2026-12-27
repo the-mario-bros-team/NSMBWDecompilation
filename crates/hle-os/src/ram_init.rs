@@ -136,6 +136,12 @@ pub(super) fn can_clear_pair(mem: &Mem, entry: u32, record: u32) -> bool {
         .map(u32::from_be_bytes);
     let load = words.next().unwrap();
     let scratch = (load >> 21) & 31;
+    if entry == CONDITION_INIT_TARGET
+        && load == 0x3800_0000
+        && words.clone().eq([0x9003_0004, 0x9003_0000, 0x4e80_0020])
+    {
+        return true;
+    }
     matches!(scratch, 0 | 4..=12)
         && load == (0x3800_0000 | (scratch << 21))
         && words.eq([
@@ -151,9 +157,12 @@ pub(super) fn clear_pair(mem: &mut Mem, entry: u32, record: u32) -> Option<u32> 
     if !can_clear_pair(mem, entry, record) {
         return None;
     }
-    mem.write_u32(record, 0).expect("validated initializer RAM");
-    mem.write_u32(record + 4, 0)
-        .expect("validated initializer RAM");
+    // The E1 thread queue stores tail before head. Follow the validated body.
+    let first = mem.read_u32(entry + 4).ok()? & 4;
+    for offset in [first, first ^ 4] {
+        mem.write_u32(record + offset, 0)
+            .expect("validated initializer RAM");
+    }
     Some(record)
 }
 

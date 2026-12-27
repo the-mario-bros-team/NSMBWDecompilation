@@ -1,5 +1,6 @@
 //! Compare the checked live paths with single-stepped E1 instructions.
 use super::*;
+use crate::integer_sync::{AX_CALLBACK, SC_STATUS, SPEAKER_EXEC, SPEAKER_UPDATE};
 use crate::integer_sync::{
     AX_SERVICE, AX_SHORT, CANCEL, CODE, DEQUEUE, END_PAD, ENQUEUE, FREEBUF, GETBUF, GETPOOLBUF,
     GKI_DISABLE, GKI_ENABLE, GKI_SEND, LOCK, READ_MBOX, RECEIVE, SEND, TRY_LOCK, TV_FORMAT, UNLOCK,
@@ -328,6 +329,44 @@ fn empty_wake_matches_ppc_but_waiters_and_rescheduling_decline() {
     s.cpu.gpr[3] = QUEUE;
     s.mem.write_u32(0x801b_5e4c, 0x6000_0000).unwrap();
     decline(&mut s, WAKE_THREAD);
+}
+
+#[test]
+fn bta_send_tail_matches_ppc_and_declines_before_masking() {
+    use crate::integer_sync::BTA_SEND;
+    let fixture = DiscFixture::new();
+    let mut s = nested(&fixture, "bta-send");
+    s.register_native_void(BTA_SEND, unexpected_mask_adapter);
+    let slot = s.cpu.gpr[13] - 0x5d80;
+    let config = STATE + 0x900;
+    s.mem.write_u32(slot, config).unwrap();
+    s.mem.write_u8(config + 2, 3).unwrap();
+    s.mem.write_u8(0x803d_1755, 2).unwrap();
+    s.mem.write_u8(READY + 2, 1).unwrap();
+    s.mem.write_u16(POOL + 8, 0x20).unwrap();
+    s.mem.write_u32(BLOCK + 0x28, 0xddba_ddba).unwrap();
+    for (head, cycles) in [(0, 179), (BLOCK + 0x80, 181)] {
+        s.mem.write_u32(MBOX + 12, head).unwrap();
+        s.mem.write_u32(MBOX + 0x8c, BLOCK + 0x80).unwrap();
+        s.mem.write_u32(BLOCK + 4, 0x0203_0100).unwrap();
+        compare_arg(&mut s, BTA_SEND, BLOCK + 8, cycles);
+    }
+    s.slices.borrow_mut().end += SLICE;
+    s.cpu.gpr[3] = BLOCK + 8;
+    s.mem.write_u32(BLOCK + 4, 0x0203_0100).unwrap();
+    s.mem.write_u32(MBOX + 12, 0).unwrap();
+    for (addr, bad) in [
+        (slot, 0),
+        (slot, 0xcc00_0000),
+        (config, 0x400),
+        (BTA_SEND + 24, 0),
+        (GKI_SEND, 0),
+    ] {
+        let saved = s.mem.read_u32(addr).unwrap();
+        s.mem.write_u32(addr, bad).unwrap();
+        decline(&mut s, BTA_SEND);
+        s.mem.write_u32(addr, saved).unwrap();
+    }
 }
 
 #[test]
@@ -891,6 +930,147 @@ fn mutex_declines_contention_inheritance_bad_lists_and_scheduler_work() {
     s.mem.write_u32(HINT, 0).unwrap();
     s.mem.write_u32(0x801b_5e4c, 0).unwrap();
     decline(&mut s, UNLOCK);
+}
+
+#[test]
+fn frame_heap_and_null_free_match_ppc_and_reject_side_effects() {
+    use crate::integer_sync::{EXP_FREE, FRAME_ALLOC};
+    let fixture = DiscFixture::new();
+    let mut s = nested(&fixture, "heap");
+    s.register_native_void(EXP_FREE, unexpected_mask_adapter);
+    s.register_native(FRAME_ALLOC, unexpected_mask_adapter);
+    s.cpu.gpr[4] = 0;
+    compare_arg(&mut s, EXP_FREE, BLOCK, 15);
+    s.slices.borrow_mut().end += SLICE;
+    s.cpu.gpr[4] = BLOCK + 0x80;
+    decline(&mut s, EXP_FREE);
+    s.mem
+        .write_u32(BLOCK, u32::from_be_bytes(*b"FRMH"))
+        .unwrap();
+    s.mem.write_u32(BLOCK + 0x18, BLOCK + 0x48).unwrap();
+    s.mem.write_u32(BLOCK + 0x1c, BLOCK + 0x200).unwrap();
+    for (size, align, cost) in [
+        (17, 32i32, 45),
+        (0, 4, 46),
+        (512, 16, 41),
+        (17, -32, 42),
+        (0, -4, 43),
+        (512, -16, 39),
+    ] {
+        s.mem.write_u32(BLOCK + 0x3c, BLOCK + 0x54).unwrap();
+        s.mem.write_u32(BLOCK + 0x40, BLOCK + 0x1ec).unwrap();
+        s.cpu.gpr[4..6].copy_from_slice(&[size, align as u32]);
+        compare_arg(&mut s, FRAME_ALLOC, BLOCK, cost);
+    }
+    s.slices.borrow_mut().end += SLICE;
+    s.cpu.gpr[3..6].copy_from_slice(&[BLOCK, 16, 16]);
+    for (addr, bad) in [
+        (BLOCK + 0x38, 4),
+        (BLOCK + 0x38, 1),
+        (BLOCK + 0x40, BLOCK),
+        (FRAME_ALLOC + 0x9c, 0),
+    ] {
+        let old = s.mem.read_u32(addr).unwrap();
+        s.mem.write_u32(addr, bad).unwrap();
+        decline(&mut s, FRAME_ALLOC);
+        s.mem.write_u32(addr, old).unwrap();
+    }
+    s.cpu.gpr[5] = 12;
+    decline(&mut s, FRAME_ALLOC);
+    // A wrapping guest edge could look like a successful front allocation.
+    s.cpu.gpr[4..6].copy_from_slice(&[i32::MAX as u32, 8]);
+    decline(&mut s, FRAME_ALLOC);
+}
+
+#[test]
+fn ax_empty_callback_and_stable_sc_status_match_ppc() {
+    let fixture = DiscFixture::new();
+    let mut s = nested(&fixture, "ax-sc");
+    s.register_native_void(AX_CALLBACK, unexpected_mask_adapter);
+    s.register_native(SC_STATUS, unexpected_mask_adapter);
+    s.cpu.gpr[13] = HINT + 0x4c30;
+    let head = s.cpu.gpr[13] - 0x5180;
+    s.mem.write_u32(head, 0).unwrap();
+    compare(&mut s, AX_CALLBACK, 21);
+    for status in [0, 1, 2, 0xff] {
+        s.mem.write_u8(HINT, status).unwrap();
+        compare(&mut s, SC_STATUS, 31);
+        assert_eq!(s.cpu.gpr[3], u32::from(status));
+    }
+    s.slices.borrow_mut().end += SLICE;
+    for (pc, at, bad) in [
+        (AX_CALLBACK, head, BLOCK),
+        (AX_CALLBACK, AX_CALLBACK + 0x8c, 0),
+        (SC_STATUS, HINT, 3 << 24),
+        (SC_STATUS, SC_STATUS + 0x24, 0),
+        (SC_STATUS, 0x801b_1180, 0),
+    ] {
+        let old = s.mem.read_u32(at).unwrap();
+        s.mem.write_u32(at, bad).unwrap();
+        decline(&mut s, pc);
+        s.mem.write_u32(at, old).unwrap();
+    }
+    s.cpu.gpr[13] = ((SP - 8) ^ 0x4000_0000) + 0x4c30;
+    decline(&mut s, SC_STATUS);
+}
+
+#[test]
+fn speaker_update_matches_ppc_without_issuing_commands() {
+    let fixture = DiscFixture::new();
+    let mut s = nested(&fixture, "speaker");
+    for pc in [SPEAKER_UPDATE, SPEAKER_EXEC] {
+        s.register_native_void(pc, unexpected_mask_adapter);
+    }
+    s.mem.write_u8(BLOCK + 5, 1).unwrap();
+    s.mem.write_u32(BLOCK + 12, 2).unwrap();
+    compare_arg(&mut s, SPEAKER_UPDATE, BLOCK, 3);
+    s.mem.write_u8(BLOCK + 5, 0).unwrap();
+    for (first, second) in [(0, 0), (0, 9), (u32::MAX, 2)] {
+        s.mem.write_u32(BLOCK + 12, first).unwrap();
+        s.mem.write_u32(BLOCK + 16, second).unwrap();
+        compare_arg(&mut s, SPEAKER_UPDATE, BLOCK, 18);
+        compare_arg(&mut s, SPEAKER_EXEC, BLOCK, 7);
+    }
+    s.slices.borrow_mut().end += SLICE;
+    for command in 1..=3 {
+        s.cpu.gpr[4] = command;
+        decline(&mut s, SPEAKER_EXEC);
+        for offset in [12, 16] {
+            s.mem.write_u32(BLOCK + offset, command).unwrap();
+            decline(&mut s, SPEAKER_UPDATE);
+            s.mem.write_u32(BLOCK + offset, 0).unwrap();
+        }
+    }
+    s.mem.write_u32(SPEAKER_EXEC + 24, 0).unwrap();
+    decline(&mut s, SPEAKER_UPDATE);
+    s.cpu.gpr[3] = 0xcc00_0000;
+    decline(&mut s, SPEAKER_UPDATE);
+}
+
+#[test]
+fn verified_tail_wrappers_require_the_linked_integer_entry() {
+    let mut direct = Direct::default();
+    direct.integer_leaves = true;
+    for pc in [0x8025_44a0, 0x8025_44d0] {
+        assert!(!direct.needs_fpu_restore(pc, 0));
+        assert!(direct.needs_fpu_restore(pc, MSR_EE));
+        assert!(direct.needs_fpu_restore(pc + 4, 0));
+    }
+    for (module, offset) in [(2, 0x7bea0), (3, 0x52b0), (4, 0x2c00)] {
+        let pc = 0x8100_0000 + module * 0x10000;
+        let at = RelAddress {
+            module,
+            section: 1,
+            offset,
+        };
+        direct.register_rel_leaf(RelAddress { section: 2, ..at }, pc, 0);
+        direct.register_rel_leaf(at, pc, 2);
+        assert!(direct.needs_fpu_restore(pc, 0));
+        direct.register_rel_leaf(at, pc, 1);
+        assert!(!direct.needs_fpu_restore(pc, 0));
+        assert!(direct.needs_fpu_restore(pc, MSR_EE));
+        assert!(direct.needs_fpu_restore(pc + 4, 0));
+    }
 }
 
 #[test]
