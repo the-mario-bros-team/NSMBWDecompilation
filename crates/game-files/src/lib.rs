@@ -3,6 +3,7 @@
 //!
 //! * [`banner`]: the opening banner, icon and sound metadata.
 //! * [`brres`]: resource dictionaries in BRRES archives and HOME's BRTEX.
+//! * [`sound_index`] and [`brstm`]: sound archive lookups and stream track maps.
 //! * [`rel_names`]: the separate REL module name table.
 //! * [`course`]: `Stage/<w>-<l>.arc`, its `course/course<n>.bin` blocks and
 //!   `course<n>_bgdatL<0-2>.bin` tile layers.
@@ -29,6 +30,7 @@ pub mod brlan;
 pub mod brlyt;
 pub mod brres;
 pub mod brsar;
+pub mod brstm;
 pub mod bti;
 pub mod course;
 pub mod csv;
@@ -41,6 +43,7 @@ pub mod rel;
 pub mod rel_names;
 pub mod replay;
 pub mod save;
+pub mod sound_index;
 pub mod staffroll;
 pub mod tileset;
 pub mod tpl;
