@@ -10852,17 +10852,14 @@ pub unsafe fn update_freeze_state_frame_80029a20(this: usize) {
     let class = act.facing();
     if (next as i32) >= 4 {
         let index = freeze_actor.unk_754() as usize;
-        let step = (B262TableI86ee0Data::at(B262_TABLE_I8_6EE0).unk_0(index as usize) as i8 as i32) * 2340;
+        let step =
+            (B262TableI86ee0Data::at(B262_TABLE_I8_6EE0).unk_0(index as usize) as i8 as i32) * 2340;
         let angle = body.angle().y() as i32;
         body.angle().set_y(angle.wrapping_add(step) as i16);
     } else {
         let target =
             B262TableS167ce0Data::at(B262_TABLE_S16_7CE0).unk_0(class as usize) as i16 as i32;
-        crate::game::task::step_short_clamped_wrap(
-            (this + 0x102) as *mut i16,
-            target,
-            0x600,
-        );
+        platform::call3(0x8015_F4F0, p32(this + 0x102), target as u32, 0x924);
     }
 }
 
@@ -13055,29 +13052,27 @@ pub unsafe fn kill_pakkun_on_contact_hit_8002d980(this: usize, other: usize, eve
         return 1;
     }
 
-    let mut point = crate::platform::GuestLocal::at_frame(0x18, [
-        point_view.unk_90(),
-        point_view.unk_94(),
-        read_f32(D261_F32_5500_7C50),
-    ]);
-    platform::call2(
-        FN_800954D0_B,
-        p32(this),
-        p32(point.as_mut_ptr() as usize),
-    );
-
     let actor = event_fields.unk_4() as usize;
+    let mut point = crate::platform::GuestLocal::at_frame(
+        0x18,
+        [
+            point_view.unk_90(),
+            point_view.unk_94(),
+            read_f32(D261_F32_5500_7C50),
+        ],
+    );
+    platform::call2(FN_800954D0_B, p32(this), p32(point.as_mut_ptr() as usize));
+
     let contact_actor = DActor::at(actor);
-    let class_ptr =
-        platform::call1(vtable_method(actor, 0x60, 0x6C), p32(actor)) as usize;
+    let class_ptr = platform::call1(vtable_method(actor, 0x60, 0x6C), p32(actor)) as usize;
     let class = platform::read_u8(class_ptr) as i8 as i32;
 
     if (class as u32) <= 3 {
         let cue = contact_actor.unk_134();
         platform::call3(D261_FN_80065B80, p32(actor), cue, 0);
 
-        let mut next = cue + 1;
-        if next >= 8 {
+        let mut next = contact_actor.unk_134().wrapping_add(1);
+        if (next as i32) >= 8 {
             next = 8;
         }
         contact_actor.set_unk_134(next);
@@ -13174,16 +13169,15 @@ pub unsafe fn kill_pakkun_on_contact_8002d5e0(this: usize, _other: usize, event:
     let cue = contact_actor.unk_134();
     platform::call3(D261_FN_80065B80, p32(actor), cue, 0);
 
-    let mut next = cue + 1;
-    if next >= 8 {
+    let mut next = contact_actor.unk_134().wrapping_add(1);
+    if (next as i32) >= 8 {
         next = 8;
     }
     contact_actor.set_unk_134(next);
 
     let record = platform::call2(FN_8009F710, p32(this + 0x510), next) as u32;
 
-    let class_ptr =
-        platform::call1(vtable_method(actor, 0x60, 0x6C), p32(actor)) as usize;
+    let class_ptr = platform::call1(vtable_method(actor, 0x60, 0x6C), p32(actor)) as usize;
     let class = platform::read_u8(class_ptr) as i8 as i32;
     if (class as u32) <= 3 {
         w205d_call_2f_4u(
@@ -13197,7 +13191,7 @@ pub unsafe fn kill_pakkun_on_contact_8002d5e0(this: usize, _other: usize, event:
         );
     }
 
-    let side = (body_2.speed().x() > read_f32(F32_SDA2_ZERO_7C70_D)) as u32;
+    let side = (!(body_2.speed().x() >= read_f32(F32_SDA2_ZERO_7C70_D))) as u32;
     let mut offset = crate::platform::GuestLocal::at_frame_unwritten(8, [0.0f32; 3]);
     let offset_ptr = p32(offset.as_mut_ptr() as usize);
     platform::call2(FN_8006CED0, offset_ptr, p32(this));
@@ -13267,18 +13261,19 @@ pub unsafe fn set_pakkun_death_info_8002e020(this: usize, mode: u32) {
     let burst_actor = HudBurstActor::at(this);
     let en = DEn::at(this);
     let entry = burst_actor.unk_6a8() as usize;
-    let mut point = crate::platform::GuestLocal::at_frame(8, [
-        burst_actor.unk_6c8()
-            + D261Table80353220Data::at(D261_TABLE_80353220).unk_0(entry as usize),
-        burst_actor.unk_6cc()
-            + D261Table80353220Data::at(D261_TABLE_80353220).unk_4(entry as usize),
-        read_f32(D261_F32_5500_7C50),
-    ]);
+    let mut point = crate::platform::GuestLocal::at_frame(
+        8,
+        [
+            burst_actor.unk_6c8()
+                + D261Table80353220Data::at(D261_TABLE_80353220).unk_0(entry as usize),
+            burst_actor.unk_6cc()
+                + D261Table80353220Data::at(D261_TABLE_80353220).unk_4(entry as usize),
+            read_f32(D261_F32_5500_7C50),
+        ],
+    );
 
     if mode == 0 || mode == 1 {
-        crate::game::stage::stage_effect_vshit_remove(
-            point.as_mut_ptr() as u32,
-        );
+        crate::game::stage::stage_effect_vshit_remove(point.as_mut_ptr() as u32);
     }
 
     let manager = platform::read_u32(D261_G_SDA_5770) as usize;
@@ -13289,15 +13284,11 @@ pub unsafe fn set_pakkun_death_info_8002e020(this: usize, mode: u32) {
         manager_view.unk_154(),
         p32(this + 0xAC),
     );
-    platform::call2(FN_800A7C00_A, p32(manager), 0);
+    platform::call2(FN_800A7C00_A, platform::read_u32(D261_G_SDA_5770), 0);
 
     let manager = platform::read_u32(D261_G_SDA_5770) as usize;
     let manager_view_2 = UiStageManager::at(manager);
-    let handle = platform::call2(
-        FN_8009F6F0_A,
-        p32(this + 0x510),
-        manager_view_2.unk_154(),
-    ) as i32;
+    let handle = platform::call2(FN_8009F6F0_A, p32(this + 0x510), manager_view_2.unk_154()) as i32;
     if handle >= 0 {
         // observed: `mr r5,r3` keeps the handle in `r5` for the call.
         crate::engine::frame::scene_transition_position_b(
@@ -13312,7 +13303,7 @@ pub unsafe fn set_pakkun_death_info_8002e020(this: usize, mode: u32) {
     burst_actor.set_unk_6ac(1);
 
     let mut side = platform::read_u32(D261_G_SDA_5480) & 1;
-    if manager_view_2.unk_154() & 1 != 0 {
+    if UiStageManager::at(platform::read_u32(D261_G_SDA_5770) as usize).unk_154() & 1 != 0 {
         side = (side ^ 1) & 0xFF;
     }
     let first = read_f32(D261_TABLE_8042C1B0 + side as usize * 4);
@@ -13322,13 +13313,13 @@ pub unsafe fn set_pakkun_death_info_8002e020(this: usize, mode: u32) {
         *word = platform::read_u32(D261_DESC_802EE578 + i * 4);
     }
 
+    let record = platform::call1(FN_8009F6D0_D, p32(this + 0x510));
     en.set_death_pending(1);
     en.set_death_speed_x(first);
     en.set_death_speed_y(read_f32(D261_F32_3P9_6DAC));
     en.set_death_fall_limit(read_f32(D261_F32_M4_6DA8));
     en.set_death_accel(read_f32(D261_F32_M0P24375_6DB0));
 
-    let record = platform::call1(FN_8009F6D0_D, p32(this + 0x510));
     en.set_death_state(descriptor[4]);
     en.set_death_unk_428(record);
     en.set_death_unk_42c(descriptor[6]);
@@ -16910,7 +16901,7 @@ pub unsafe fn handle_contact_name_gates_80038830(this: usize, other: usize, cont
     let sub_view = UiSubObject::at(sub);
 
     if a262_owner_names(this, DAT_80352DB4)
-        && (collision.unk_34() & 0x200) == 0
+        && (collision.unk_34() & 0x200) != 0
         && sub_view.unk_8() != 221
     {
         let slot = vtable_method(this, 0x60, 0x12C);
@@ -17004,15 +16995,15 @@ pub unsafe fn dispatch_shell_contact_event_800389e0(this: usize, other: usize, c
     }
 
     let alternate =
-        platform::call2(FN_80056CF0, p32(sub), 43) != 0 || a262_owner_names(this, DAT_803539E4_E);
+        platform::call2(FN_80056CF0, p32(sub), 43) != 0 || !a262_owner_names(this, DAT_803539E4_E);
 
     if !alternate {
         if platform::call2(FN_80096330_A262, p32(this), p32(sub)) != 0 {
-            let digit = act.owner_player() as i32 as u32;
+            let digit = act.owner_player() as i8 as i32 as u32;
             shell_actor.set_unk_7c8(digit);
-            shell_actor.set_unk_78c(read_f32(F32_SDA2_8548_A262));
-            shell_actor.set_unk_790(read_f32(F32_SDA2_854C_A262));
-            shell_actor.set_unk_794(read_f32(F32_SDA2_8550_A262));
+            shell_actor.set_unk_78c(read_f32(F32_SDA2_8530_A262));
+            shell_actor.set_unk_790(read_f32(F32_SDA2_8548_A262));
+            shell_actor.set_unk_794(read_f32(F32_SDA2_854C_A262));
             let slot = vtable_method(this, 0x60, 0xD4);
             platform::call2(slot, p32(this), p32(DAT_80353A24_F));
             return;
@@ -17043,13 +17034,15 @@ pub unsafe fn dispatch_shell_contact_event_800389e0(this: usize, other: usize, c
             if a262_owner_names(this, DAT_803539E4_E) {
                 a262_contact_burst(this, sub);
                 a262_owner_publish(this, sub);
-                crate::platform::in_frame(0x8003_96A0, || da_en_shell_set_kick_slide(this, other, sub));
+                crate::platform::in_frame(0x8003_96A0, || {
+                    da_en_shell_set_kick_slide(this, other, sub)
+                });
                 let slot = vtable_method(this, 0x60, 0xD4);
                 platform::call2(slot, p32(this), p32(DAT_80353A64));
                 return;
             }
 
-            if !a262_owner_names(this, DAT_80352DB4) {
+            if a262_owner_names(this, DAT_80352DB4) {
                 return;
             }
 
@@ -17063,7 +17056,8 @@ pub unsafe fn dispatch_shell_contact_event_800389e0(this: usize, other: usize, c
                 return;
             }
 
-            if crate::platform::in_frame(0x8003_97B0, || hash_62_a3_f107_942_ac5_c2(this, sub)) == 0 {
+            if crate::platform::in_frame(0x8003_97B0, || hash_62_a3_f107_942_ac5_c2(this, sub)) == 0
+            {
                 platform::call3(FN_80095C20_D, p32(this), p32(other), p32(contact));
                 return;
             }
@@ -17077,19 +17071,23 @@ pub unsafe fn dispatch_shell_contact_event_800389e0(this: usize, other: usize, c
                 return;
             }
 
-            let index = act.owner_player() as i32;
+            let index = act.owner_player() as i8 as i32;
             platform::write_u16((this as isize + 0x504 + index as isize * 2) as usize, 24);
             body.set_accel(read_f32(F32_SDA2_8550_A262));
 
             let side = act.facing();
-            let offset = Dat8042c1a0A262Data::at(DAT_8042C1A0_A262).unk_0(side as usize) as i8 as i32;
-            body.speed().set_x(read_f32(F32_SDA2_853C_A262) * offset as f32);
+            let offset =
+                Dat8042c1a0A262Data::at(DAT_8042C1A0_A262).unk_0(side as usize) as i8 as i32;
+            body.speed()
+                .set_x(read_f32(F32_SDA2_853C_A262) * offset as f32);
         }
         1 => {
             body.speed().set_y(read_f32(F32_SDA2_8530_A262));
 
             if a262_owner_names(this, DAT_80352DB4) {
-                crate::platform::in_frame(0x8003_A490, || da_en_shell_set_death_info_carry_bg_in(this, sub));
+                crate::platform::in_frame(0x8003_A490, || {
+                    da_en_shell_set_death_info_carry_bg_in(this, sub)
+                });
                 return;
             }
 
@@ -17179,7 +17177,9 @@ pub unsafe fn dispatch_held_contact_event_80039010(this: usize, other: usize, co
             body.speed().set_y(read_f32(F32_SDA2_8530_A262));
 
             if a262_owner_names(this, DAT_80352DB4) {
-                crate::platform::in_frame(0x8003_A490, || da_en_shell_set_death_info_carry_bg_in(this, sub));
+                crate::platform::in_frame(0x8003_A490, || {
+                    da_en_shell_set_death_info_carry_bg_in(this, sub)
+                });
                 return;
             }
 
@@ -17210,13 +17210,15 @@ pub unsafe fn dispatch_held_contact_event_80039010(this: usize, other: usize, co
                     count as u32,
                     class as u32,
                 );
-                crate::platform::in_frame(0x8003_96A0, || da_en_shell_set_kick_slide(this, other, sub));
+                crate::platform::in_frame(0x8003_96A0, || {
+                    da_en_shell_set_kick_slide(this, other, sub)
+                });
                 let slot = vtable_method(this, 0x60, 0xD4);
                 platform::call2(slot, p32(this), p32(DAT_80353A64));
                 return;
             }
 
-            if !a262_owner_names(this, DAT_80352DB4) {
+            if a262_owner_names(this, DAT_80352DB4) {
                 return;
             }
 
@@ -17230,7 +17232,8 @@ pub unsafe fn dispatch_held_contact_event_80039010(this: usize, other: usize, co
                 return;
             }
 
-            if crate::platform::in_frame(0x8003_97B0, || hash_62_a3_f107_942_ac5_c2(this, sub)) == 0 {
+            if crate::platform::in_frame(0x8003_97B0, || hash_62_a3_f107_942_ac5_c2(this, sub)) == 0
+            {
                 platform::call3(FN_80095C80_A262, p32(this), p32(other), p32(contact));
                 return;
             }
@@ -25854,12 +25857,7 @@ pub unsafe fn update_airborne_walk_80032170(this: usize) {
 
     let side = actor.facing() as usize;
     let limit = TableAngleLimitsData::at(TABLE_ANGLE_LIMITS).unk_0(side as usize) as i16;
-    let _ = platform::call3(
-        FN_8015F4F0_D265,
-        p32(this + 0x102),
-        limit as u32,
-        0x200,
-    );
+    let _ = platform::call3(FN_8015F4F0_D265, p32(this + 0x102), limit as u32, 0x200);
 
     platform::call1(vtable_method(this, 0x60, 0x2E0), p32(this));
     let probe = platform::call1(FN_80070CB0_B, p32(this + 0x1EC));
@@ -25870,21 +25868,19 @@ pub unsafe fn update_airborne_walk_80032170(this: usize) {
         en.unk_44c().set_x(zero);
         body.speed().set_y(zero);
 
-        if hash_cd30_b169_f6_be178_b(this) != 0 {
+        if platform::call1(0x8003_2080, p32(this)) != 0 {
             platform::call2(
                 vtable_method(this, 0x60, 0xD4),
                 p32(this),
                 STATE_8035356C_D265 as u32,
             );
+            return;
         } else if platform::call1(vtable_method(this, 0x60, 0x2EC), p32(this)) != 0
             && platform::call1(FN_8006A200_E, 1) != 0
         {
             body.speed().set_y(read_f32(F32_SDA2_7B98_C));
         }
-    } else if probe != 0
-        && !en.in_water()
-        && body.speed().y() > 0.0
-    {
+    } else if probe != 0 && !en.in_water() && body.speed().y() <= read_f32(F32_SDA2_7BA8_B) {
         let moved = en.unk_44c().x() + actor.unk_310().x();
         en.unk_44c().set_x(moved);
     }
@@ -26008,21 +26004,19 @@ pub unsafe fn update_walk_state_frame_800323f0(this: usize) {
     if flags & 1 != 0 {
         body.speed().set_y(read_f32(F32_SDA2_7BA8_B));
 
-        if hash_cd30_b169_f6_be178_b(this) != 0 {
+        if platform::call1(0x8003_2080, p32(this)) != 0 {
             platform::call2(
                 vtable_method(this, 0x60, 0xD4),
                 p32(this),
                 STATE_8035356C_D265 as u32,
             );
+            return;
         } else if platform::call1(vtable_method(this, 0x60, 0x2EC), p32(this)) != 0
             && platform::call1(FN_8006A200_E, 1) != 0
         {
             body.speed().set_y(read_f32(F32_SDA2_7B98_C));
         }
-    } else if probe != 0
-        && !en.in_water()
-        && body.speed().y() > 0.0
-    {
+    } else if probe != 0 && !en.in_water() && body.speed().y() <= read_f32(F32_SDA2_7BA8_B) {
         let moved = body.speed().x() + actor.unk_310().x();
         body.speed().set_x(moved);
     }
@@ -26036,12 +26030,7 @@ pub unsafe fn update_walk_state_frame_800323f0(this: usize) {
 
     let side = actor.facing() as usize;
     let limit = TableAngleLimitsData::at(TABLE_ANGLE_LIMITS).unk_0(side as usize) as i16;
-    let stepped = platform::call3(
-        FN_8015F4F0_D265,
-        p32(this + 0x102),
-        limit as u32,
-        0x200,
-    );
+    let stepped = platform::call3(FN_8015F4F0_D265, p32(this + 0x102), limit as u32, 0x200);
     if stepped != 0 {
         platform::call2(
             vtable_method(this, 0x60, 0xD4),
