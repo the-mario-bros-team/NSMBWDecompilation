@@ -29375,11 +29375,10 @@ pub unsafe fn vi_init_801bc7a0() {
         crate::platform::call1(0x801B_C5A0, 0);
     }
     write_u32(sda(VI_RETRACE_COUNT_SDA), 0);
-// The two field-timing tables. `0x80340254` is the `HSY` word, then one
-// halfword (`lhz`) per field for the burst/blanking pairs.
+    // The two field-timing tables. `0x80340254` is the `HSY` word, then one
+    // halfword (`lhz`) per field for the burst/blanking pairs.
     let hsy = read_u16(VI_TIMING_HSY);
     let byte_256 = read_u16(VI_DATA_80340256) as u16;
-    crate::game::layouts::W102ViBaseRecord::at(W102_VI_BASE).set_unk_4e(hsy);
     write_u32(sda(W102_VI_PENDING_LO), 0);
     crate::game::layouts::W102ViBaseRecord::at(W102_VI_BASE).set_unk_4e(hsy | byte_256 << 10);
     write_u32(sda(W102_VI_PENDING_HI), 0);
@@ -29389,21 +29388,34 @@ pub unsafe fn vi_init_801bc7a0() {
     write_u32(sda(VI_FIELD_CHANGE_LATCH_SDA), 0);
     write_u32(sda(VI_UPLOAD_FLUSH_REQUEST_SDA), 0);
     write_u32(sda(VI_IMM_FLUSH_REQUEST_SDA), 0);
-    crate::game::layouts::W102ViBaseRecord::at(W102_VI_BASE).set_unk_4c(((byte_256 as i16) >> 6) as u16 | (read_u16(VI_DATA_80340258) as u16) << 4);
-    crate::game::layouts::W102ViBaseRecord::at(W102_VI_BASE).set_unk_52(read_u16(VI_DATA_8034025A) as u16 | (read_u16(VI_DATA_8034025C) as u16) << 10);
-    crate::game::layouts::W102ViBaseRecord::at(W102_VI_BASE).set_unk_50(((read_u16(VI_DATA_8034025C) as i16) >> 6) as u16 | (read_u16(VI_DATA_8034025E) as u16) << 4);
-    crate::game::layouts::W102ViBaseRecord::at(W102_VI_BASE).set_unk_56(read_u16(VI_DATA_80340260) as u16 | (read_u16(VI_DATA_80340262) as u16) << 10);
-    crate::game::layouts::W102ViBaseRecord::at(W102_VI_BASE).set_unk_54(((read_u16(VI_DATA_80340262) as i16) >> 6) as u16 | (read_u16(VI_DATA_80340264) as u16) << 4);
-    crate::game::layouts::W102ViBaseRecord::at(W102_VI_BASE).set_unk_5a(read_u16(VI_DATA_80340266) as u16 | (read_u16(VI_DATA_80340268) as u16) << 8);
-    crate::game::layouts::W102ViBaseRecord::at(W102_VI_BASE).set_unk_58(read_u16(VI_DATA_8034026A) as u16 | (read_u16(VI_DATA_8034026C) as u16) << 8);
-    crate::game::layouts::W102ViBaseRecord::at(W102_VI_BASE).set_unk_5e(read_u16(VI_DATA_8034026E) as u16 | (read_u16(VI_DATA_80340270) as u16) << 8);
-    crate::game::layouts::W102ViBaseRecord::at(W102_VI_BASE).set_unk_5c(read_u16(VI_DATA_80340272) as u16 | (read_u16(VI_DATA_80340274) as u16) << 8);
-    crate::game::layouts::W102ViBaseRecord::at(W102_VI_BASE).set_unk_62(read_u16(VI_DATA_80340276) as u16 | (read_u16(VI_DATA_80340278) as u16) << 8);
-    crate::game::layouts::W102ViBaseRecord::at(W102_VI_BASE).set_unk_60(read_u16(VI_DATA_8034027A) as u16 | (read_u16(VI_DATA_8034027C) as u16) << 8);
-    crate::game::layouts::W102ViBaseRecord::at(W102_VI_BASE).set_unk_66(read_u16(VI_DATA_8034027E) as u16 | (read_u16(VI_DATA_80340280) as u16) << 8);
-    crate::game::layouts::W102ViBaseRecord::at(W102_VI_BASE).set_unk_64(read_u16(VI_DATA_80340282) as u16 | (read_u16(VI_DATA_80340284) as u16) << 8);
+    crate::game::layouts::W102ViBaseRecord::at(W102_VI_BASE)
+        .set_unk_4c((byte_256 >> 6) | (read_u16(VI_DATA_80340258) as u16) << 4);
+    crate::game::layouts::W102ViBaseRecord::at(W102_VI_BASE)
+        .set_unk_52(read_u16(VI_DATA_8034025A) as u16 | (read_u16(VI_DATA_8034025C) as u16) << 10);
+    crate::game::layouts::W102ViBaseRecord::at(W102_VI_BASE)
+        .set_unk_50((read_u16(VI_DATA_8034025C) >> 6) | (read_u16(VI_DATA_8034025E) as u16) << 4);
+    crate::game::layouts::W102ViBaseRecord::at(W102_VI_BASE)
+        .set_unk_56(read_u16(VI_DATA_80340260) as u16 | (read_u16(VI_DATA_80340262) as u16) << 10);
+    crate::game::layouts::W102ViBaseRecord::at(W102_VI_BASE)
+        .set_unk_54((read_u16(VI_DATA_80340262) >> 6) | (read_u16(VI_DATA_80340264) as u16) << 4);
+    crate::game::layouts::W102ViBaseRecord::at(W102_VI_BASE)
+        .set_unk_5a(read_u16(VI_DATA_80340266) as u16 | (read_u16(VI_DATA_80340268) as u16) << 8);
+    crate::game::layouts::W102ViBaseRecord::at(W102_VI_BASE)
+        .set_unk_58(read_u16(VI_DATA_8034026A) as u16 | (read_u16(VI_DATA_8034026C) as u16) << 8);
+    crate::game::layouts::W102ViBaseRecord::at(W102_VI_BASE)
+        .set_unk_5e(read_u16(VI_DATA_8034026E) as u16 | (read_u16(VI_DATA_80340270) as u16) << 8);
+    crate::game::layouts::W102ViBaseRecord::at(W102_VI_BASE)
+        .set_unk_5c(read_u16(VI_DATA_80340272) as u16 | (read_u16(VI_DATA_80340274) as u16) << 8);
+    crate::game::layouts::W102ViBaseRecord::at(W102_VI_BASE)
+        .set_unk_62(read_u16(VI_DATA_80340276) as u16 | (read_u16(VI_DATA_80340278) as u16) << 8);
+    crate::game::layouts::W102ViBaseRecord::at(W102_VI_BASE)
+        .set_unk_60(read_u16(VI_DATA_8034027A) as u16 | (read_u16(VI_DATA_8034027C) as u16) << 8);
+    crate::game::layouts::W102ViBaseRecord::at(W102_VI_BASE)
+        .set_unk_66(read_u16(VI_DATA_8034027E) as u16 | (read_u16(VI_DATA_80340280) as u16) << 8);
+    crate::game::layouts::W102ViBaseRecord::at(W102_VI_BASE)
+        .set_unk_64(read_u16(VI_DATA_80340282) as u16 | (read_u16(VI_DATA_80340284) as u16) << 8);
     crate::game::layouts::W102ViBaseRecord::at(W102_VI_BASE).set_unk_70(0x280);
-// unknown: `0x801DD230` returns the panel's vertical offset in lines.
+    // unknown: `0x801DD230` returns the panel's vertical offset in lines.
     let panel_offset = call0_ret(0x801d_d230) as u8 as i8 as i16;
     write_u16(sda(VI_PANEL_OFFSET_LINES_SDA), panel_offset as u16);
     write_u16(sda(VI_EXTRA_LINES_SDA), 0);
@@ -29422,33 +29434,30 @@ pub unsafe fn vi_init_801bc7a0() {
     }
     write_u32(VI_TV_FORMAT_SHADOW, format);
     write_u32(VI_FIELD_MODE, field);
-    let index = if format == 3 {
-        0
-    } else {
-        format
-    }
-    * 4 + field;
+    let index = if format == 3 { 0 } else { format } * 4 + field;
     let record = crate::platform::guest_fn!(0x801B_C480usize, fn(u32) -> usize)(index) as usize;
     write_u16(VI_DISPLAY_CONFIG_SHADOW, control);
     let two_lines = (read_u16(sda(VI_PANEL_OFFSET_LINES_SDA)) as i32 + 0x28) as u16;
     write_u16(VI_VISIBLE_LINES, 0x50);
     write_u32(VI_DISPLAY_RECORD, record as u32);
     write_u32(sda(VI_CURRENT_TIMING_RECORD_SDA), record as u32);
-    write_u32(sda(VI_TV_FORMAT_SDA), format);
+    write_u32(sda(VI_TV_FORMAT_SDA), read_u32(VI_TV_FORMAT_SHADOW));
     write_u16(VI_FRAME_HEIGHT, 0x280);
-    write_u16(VI_FIELD_HEIGHT, (ViTimingRecord::at(record).unk_2() as u16).wrapping_shl(1));
+    write_u16(
+        VI_FIELD_HEIGHT,
+        (ViTimingRecord::at(record).unk_2() as u16).wrapping_shl(1),
+    );
     write_u16(VI_DATA_8038FAE0, 0x28);
     write_u16(VI_INTERLACE_FLAG, 0);
     if (two_lines as i16) < 0x51 {
-        write_u16(VI_VISIBLE_LINES, if (two_lines as i16) > 0 {
-            two_lines
-        } else {
-            0
-        });
+        write_u16(
+            VI_VISIBLE_LINES,
+            if (two_lines as i16) > 0 { two_lines } else { 0 },
+        );
     }
     let visible = read_u16(sda(VI_EXTRA_LINES_SDA));
     let visible_signed = visible as i16 as i32;
-    let step ={
+    let step = {
         let leading = count_leading_zeros(read_u32(VI_DOUBLING_WORD));
         (leading >> 5) as i32 + 1
     };
@@ -29457,17 +29466,18 @@ pub unsafe fn vi_init_801bc7a0() {
         write_u16(VI_TOP_SCANLINE, visible);
     }
     // observed: `0x8038FAE6` is read signed (`lhz`+`extsh`, `lha`).
-    let bottom = read_u16(VI_FIELD_HEIGHT) as i16 as i32 + visible_signed - (ViTimingRecord::at(record).unk_2() as i32) * 2;
-    let top = read_u16(VI_FIELD_HEIGHT) as i16 as i32 + (if visible_signed < 0 {
-        visible_signed
-    } else {
-        0
-    });
-    write_u16(VI_BOTTOM_SCANLINE, (top - if bottom > 0 {
-        bottom
-    } else {
-        0
-    }) as u16, );
+    let bottom = read_u16(VI_FIELD_HEIGHT) as i16 as i32 + visible_signed
+        - (ViTimingRecord::at(record).unk_2() as i16 as i32) * 2;
+    let top = read_u16(VI_FIELD_HEIGHT) as i16 as i32
+        + (if visible_signed < 0 {
+            visible_signed
+        } else {
+            0
+        });
+    write_u16(
+        VI_BOTTOM_SCANLINE,
+        (top - if bottom > 0 { bottom } else { 0 }) as u16,
+    );
     write_u16(VI_VISIBLE_WIDTH, 0x280);
     let clamped = if visible_signed < 0 {
         visible_signed
@@ -29477,17 +29487,22 @@ pub unsafe fn vi_init_801bc7a0() {
     let previous_top = read_u16(VI_PREVIOUS_TOP) as i16 as i32;
     let previous_bottom = read_u16(VI_PREVIOUS_BOTTOM) as i16 as i32;
     write_u16(VI_DATA_8038FAEE, (previous_top - clamped / step) as u16);
-    let bottom_clamped = if bottom < 0 {
-        bottom
-    } else {
-        0
-    };
-    write_u16(VI_DATA_8038FAF0, (previous_bottom + clamped / step - bottom_clamped / step) as u16, );
-    write_u16(VI_DATA_8038FAF4, (ViTimingRecord::at(record).unk_2() as u16).wrapping_shl(1));
+    let bottom_clamped = bottom.max(0);
+    write_u16(
+        VI_DATA_8038FAF0,
+        (previous_bottom + clamped / step - bottom_clamped / step) as u16,
+    );
+    write_u16(
+        VI_DATA_8038FAF4,
+        (ViTimingRecord::at(record).unk_2() as u16).wrapping_shl(1),
+    );
     write_u16(VI_PAN_X, 0);
     write_u16(VI_PREVIOUS_TOP, 0);
     write_u16(VI_VISIBLE_HEIGHT, 0x280);
-    write_u16(VI_PREVIOUS_BOTTOM, (ViTimingRecord::at(record).unk_2() as u16).wrapping_shl(1));
+    write_u16(
+        VI_PREVIOUS_BOTTOM,
+        (ViTimingRecord::at(record).unk_2() as u16).wrapping_shl(1),
+    );
     write_u32(VI_DOUBLING_WORD, 0);
     write_u8(VI_CLOCK_SELECT_A, 0x28);
     write_u8(VI_DOUBLED_FLAG, 0x28);
@@ -29496,16 +29511,21 @@ pub unsafe fn vi_init_801bc7a0() {
     write_u32(VI_DATA_8038FB20, 1);
     write_u32(VI_SCALED_FLAG, 0);
     crate::platform::guest_fn!(0x801B_4B20usize, fn(usize))(sda(VI_RETRACE_THREAD_QUEUE_SDA));
-    crate::game::layouts::W102ViBaseRecord::at(W102_VI_BASE).set_unk_30(crate::game::layouts::W102ViBaseRecord::at(W102_VI_BASE).unk_30() & 0x7fff);
-    crate::game::layouts::W102ViBaseRecord::at(W102_VI_BASE).set_unk_34(crate::game::layouts::W102ViBaseRecord::at(W102_VI_BASE).unk_34() & 0x7fff);
+    crate::game::layouts::W102ViBaseRecord::at(W102_VI_BASE)
+        .set_unk_30(crate::game::layouts::W102ViBaseRecord::at(W102_VI_BASE).unk_30() & 0x7fff);
+    crate::game::layouts::W102ViBaseRecord::at(W102_VI_BASE)
+        .set_unk_34(crate::game::layouts::W102ViBaseRecord::at(W102_VI_BASE).unk_34() & 0x7fff);
     write_u32(sda(SWAP_WORD_A), 0);
     write_u32(sda(SWAP_WORD_B), 0);
     call2(0x801b_11b0, 0x18, 0x801b_bbd0);
     call1(0x801b_1590, 0x80);
     call1(0x801b_32d0, 0x8034_0340);
     let mask = call0_ret(0x801b_1140);
-    let region = match format {
-        1 | 4 => 1, 2 => 2, 5 => 5, _ => 0,
+    let region = match read_u32(sda(VI_TV_FORMAT_SDA)) {
+        1 | 4 => 1,
+        2 => 2,
+        5 => 5,
+        _ => 0,
     };
     call1(0x801b_1180, mask);
     if region == 1 {
@@ -29522,8 +29542,11 @@ pub unsafe fn vi_init_801bc7a0() {
     write_u32(sda(VI_RETRACE_TIMEOUT_SELECT_SDA), 0);
     write_u32(sda(VI_PORT_RESET_PENDING_SDA), 1);
     write_u32(sda(VI_PORT_SELECT_SDA), 0);
-// unknown: `0x801DD3F0` reports whether the console is a kiosk unit.
-    write_u32(sda(VI_DIMMING_ENABLED_SDA), (call0_ret(0x801d_d3f0) as u8 != 0) as u32);
+    // unknown: `0x801DD3F0` reports whether the console is a kiosk unit.
+    write_u32(
+        sda(VI_DIMMING_ENABLED_SDA),
+        (call0_ret(0x801d_d3f0) as u8 != 0) as u32,
+    );
     let previous = read_u32(sda(VI_DIMMING_PENDING_SDA));
     write_u32(sda(VI_DIMMING_PENDING_SDA), 0);
     call1(0x801c_0020, previous);
@@ -31238,15 +31261,29 @@ pub unsafe fn vi_retrace_handler(interrupted_context: u32) {
             write_u16(W102_VI_BASE + register, value & 0x7fff);
         }
     }
+    let _ = read_u16(W102_VI_BASE + 0x3c);
+    // Sample horizontal position between two matching vertical reads.
+    let position = || {
+        let mut vertical = read_u16(W102_VI_BASE + 0x2c) & 0x7ff;
+        loop {
+            let horizontal = read_u16(W102_VI_BASE + 0x2e) & 0x7ff;
+            let next = read_u16(W102_VI_BASE + 0x2c) & 0x7ff;
+            if next == vertical {
+                break (horizontal, vertical);
+            }
+            vertical = next;
+        }
+    };
     if asserted[2] || asserted[3] {
         call1(0x801a_cf80, context.as_mut_ptr() as u32);
         call1(0x801a_cd40, context.as_mut_ptr() as u32);
         if read_u32(sda(VI_POSITION_CALLBACK_SDA)) != 0 {
             let mut line = crate::platform::GuestLocal::at_frame_unwritten(0xa, [0i16; 1]);
             let mut mask = crate::platform::GuestLocal::at_frame_unwritten(8, [0i16; 1]);
+            let (horizontal, vertical) = position();
             vi_display_position_to_xy(
-                (crate::game::layouts::W102ViBaseRecord::at(W102_VI_BASE).unk_2e() & 0x7ff) as u32,
-                (crate::game::layouts::W102ViBaseRecord::at(W102_VI_BASE).unk_2c() & 0x7ff) as i32,
+                horizontal as u32,
+                vertical as i32,
                 line.as_mut_ptr() as usize,
                 mask.as_mut_ptr() as usize,
             );
@@ -31266,51 +31303,41 @@ pub unsafe fn vi_retrace_handler(interrupted_context: u32) {
     call1(0x801a_cd40, context.as_mut_ptr() as u32);
     if read_u32(sda(SWAP_WORD_A)) != 0 {
         let callback = crate::platform::guest_fn!(read_u32(sda(SWAP_WORD_A)) as usize, fn(u32));
-        callback(frame);
+        callback(read_u32(sda(VI_RETRACE_COUNT_SDA)));
     }
-    let record = read_u32(sda(VI_CURRENT_TIMING_RECORD_SDA)) as usize;
-    if read_u32(sda(VI_LINE_MISS_TRACKING_SDA)) != 0
-        && crate::game::layouts::W102ViBaseRecord::at(W102_VI_BASE).unk_2c() & 0x7ff != 1
-        && crate::game::layouts::W102ViBaseRecord::at(W102_VI_BASE).unk_2c() & 0x7ff
-            != (ViTvFormatRecord::at(record).unk_18() >> 1).wrapping_add(1)
-    {
-        write_u32(
-            sda(VI_LINE_MISS_COUNT_SDA),
-            read_u32(sda(VI_LINE_MISS_COUNT_SDA)).wrapping_add(1),
-        );
+    if read_u32(sda(VI_LINE_MISS_TRACKING_SDA)) != 0 {
+        let (_, vertical) = position();
+        if vertical != 1 {
+            let record = read_u32(sda(VI_CURRENT_TIMING_RECORD_SDA)) as usize;
+            if vertical != (ViTvFormatRecord::at(record).unk_18() >> 1) + 1 {
+                write_u32(
+                    sda(VI_LINE_MISS_COUNT_SDA),
+                    read_u32(sda(VI_LINE_MISS_COUNT_SDA)).wrapping_add(1),
+                );
+            }
+        }
     }
     if read_u32(sda(VI_UPLOAD_FLUSH_REQUEST_SDA)) != 0 {
         let mut upload = true;
         if read_u32(sda(VI_FIELD_CHANGE_LATCH_SDA)) == 1 {
-            let mut previous =
-                crate::game::layouts::W102ViBaseRecord::at(W102_VI_BASE).unk_2c() & 0x7ff;
-            loop {
-                let next =
-                    crate::game::layouts::W102ViBaseRecord::at(W102_VI_BASE).unk_2c() & 0x7ff;
-                if next == previous {
-                    break;
-                }
-                previous = next;
-            }
+            let (horizontal, vertical) = position();
+            let record = read_u32(sda(VI_CURRENT_TIMING_RECORD_SDA)) as usize;
+            let width = ViTvFormatRecord::at(record).unk_1a() as u32;
             let frame_lines = ViTvFormatRecord::at(record).unk_18() as u32;
-            let position = (previous as u32)
+            let position = (vertical as u32)
                 .wrapping_sub(1)
                 .wrapping_mul(2)
                 .wrapping_add(
-                    ((crate::game::layouts::W102ViBaseRecord::at(W102_VI_BASE).unk_2e() & 0x7ff)
-                        as u32)
+                    (horizontal as u32)
                         .wrapping_sub(1)
-                        / ViTvFormatRecord::at(record).unk_1a() as u32,
+                        .checked_div(width)
+                        .unwrap_or(0),
                 );
-            let shift = count_leading_zeros(frame_lines ^ position);
-            upload = (frame_lines.wrapping_shl(shift) as i32) < 0;
+
+            upload = frame_lines > position;
         }
         if upload {
-            let mut record_now;
-            let mut format_now;
             loop {
-                record_now = read_u32(VI_DISPLAY_RECORD);
-                format_now = read_u32(VI_TV_FORMAT_SHADOW);
                 if read_u32(sda(W102_VI_UPLOAD_LO)) == 0 && read_u32(sda(W102_VI_UPLOAD_HI)) == 0 {
                     break;
                 }
@@ -31332,6 +31359,8 @@ pub unsafe fn vi_retrace_handler(interrupted_context: u32) {
                     read_u32(sda(W102_VI_UPLOAD_HI)) & !((cleared >> 32) as u32),
                 );
             }
+            let record_now = read_u32(VI_DISPLAY_RECORD);
+            let format_now = read_u32(VI_TV_FORMAT_SHADOW);
             write_u32(sda(VI_FIELD_CHANGE_LATCH_SDA), 0);
             write_u32(sda(VI_CURRENT_TIMING_RECORD_SDA), record_now);
             write_u32(sda(VI_TV_FORMAT_SDA), format_now);
