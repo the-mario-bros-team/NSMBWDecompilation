@@ -11586,9 +11586,8 @@ pub unsafe fn nw4r_g3d_anm_obj_tex_pat_node_dt(object: usize) -> usize {
 /// # Confidence
 /// high - the loop bound, the slot and both arguments are literal.
 pub unsafe fn nw4r_g3d_anm_obj_tex_pat_node_detach_all(object: usize) {
-    let count = NW4RAnmObjTexPat::at(object).unk_18().to_bits();
     let mut index = 0u32;
-    while index < count {
+    while (index as i32) < NW4RAnmObjTexPat::at(object).unk_18().to_bits() as i32 {
         let vtable = read_u32(object) as usize;
         let method = read_u32(vtable + vslot::NW4R_G3D_ANM_OBJ_TEX_PAT_NODE_DETACH_CHILD) as usize;
         call2(method, object as u32, index);
@@ -32295,14 +32294,14 @@ pub unsafe fn void_std_sort_nw4r_g3d_scn_obj_bool_80259ae0(begin: usize, end: us
 /// # Safety
 /// As [`void_std_sort_nw4r_g3d_scn_obj_bool_80259ae0`].
 unsafe fn w107_sort_words(begin: usize, end: usize, cmp_slot: usize, counter: usize) {
-    let comparator = read_u32(cmp_slot) as usize;
     let mut lo = begin;
     let mut hi = end;
     loop {
-        let count = (hi - lo) / 4;
+        let count = hi.wrapping_sub(lo) as i32 / 4;
         if count < 2 {
             return;
         }
+        let comparator = read_u32(cmp_slot) as usize;
         if count < 0x15 {
             let mut i = lo;
             while i != hi - 4 {
@@ -32507,14 +32506,14 @@ pub unsafe fn void_std_sort_nw4r_g3d_detail_workmem_mdl_z_bool_80252fb0(begin: u
 /// # Safety
 /// As [`void_std_sort_nw4r_g3d_detail_workmem_mdl_z_bool_80252fb0`].
 unsafe fn w107_sort12(begin: usize, end: usize, cmp_slot: usize, counter: usize) {
-    let comparator = read_u32(cmp_slot) as usize;
     let mut lo = begin;
     let mut hi = end;
     loop {
-        let count = (hi - lo) / W107_RECORD_STRIDE;
+        let count = hi.wrapping_sub(lo) as i32 / W107_RECORD_STRIDE as i32;
         if count < 2 {
             return;
         }
+        let comparator = read_u32(cmp_slot) as usize;
         if count < 0x15 {
             let mut i = lo;
             while i != hi - W107_RECORD_STRIDE {

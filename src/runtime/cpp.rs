@@ -10868,7 +10868,7 @@ pub unsafe fn egg_audio_utility_hbm_enter() {
         let count = SdkHbmSoundSecond::at(second).unk_fc();
         let mut outer: u32 = 0;
         let mut offset: u32 = 0;
-        while outer < count {
+        while (outer as i32) < count as i32 {
             let mut index: u32 = 0;
             loop {
                 let list = platform::read_u32(second + offset as usize + SdkHbmSoundSecond::OFFSET_UNK_5C4) as usize;
@@ -10943,7 +10943,7 @@ pub unsafe fn egg_audio_utility_hbm_exit(enable: i32) {
             let count = SdkHbmSoundSecond::at(second).unk_fc();
             let mut outer: u32 = 0;
             let mut offset: u32 = 0;
-            while outer < count {
+            while (outer as i32) < count as i32 {
                 let mut index: u32 = 0;
                 loop {
                     let list = platform::read_u32(second + offset as usize + SdkHbmSoundSecond::OFFSET_UNK_5C4) as usize;

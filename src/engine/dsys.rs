@@ -17312,7 +17312,7 @@ pub unsafe fn d_csv_data_init_route_struct(param_1: usize, param_2: u32) {
 
     let mut index: u32 = 0;
     let mut offset: u32 = 0;
-    while index < param_2 {
+    while (index as i32) < param_2 as i32 {
         platform::call3(FN_800046B4_B, block.wrapping_add(offset), 0, 5);
         offset = offset.wrapping_add(5);
         index = index.wrapping_add(1);

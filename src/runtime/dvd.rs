@@ -32619,7 +32619,7 @@ pub unsafe fn gx_draw_sphere(lat: u32, lon: u32) {
     let vertex_count = (lon.wrapping_add(1) << 1) as u16;
 
     let mut i = 0u32;
-    while i < lat {
+    while (i as i32) < lat as i32 {
         let theta0 = i as f32 * step_lat;
         let theta1 = theta0 + step_lat;
         // observed: the four `bl`/`frsp`/`fmuls` groups at `0x801C923C`-`0x801C9280`
@@ -32632,7 +32632,7 @@ pub unsafe fn gx_draw_sphere(lat: u32, lon: u32) {
         platform::in_frame(0x801C_5570, || gx_begin(0x98, 3, vertex_count));
 
         let mut j = 0u32;
-        while j <= lon {
+        while (j as i32) <= lon as i32 {
             let phi = j as f32 * step_lon;
             let cos_phi = fp_cos_f64(phi as f64) as f32;
             let sin_phi = fp_sin_f64(phi as f64) as f32;

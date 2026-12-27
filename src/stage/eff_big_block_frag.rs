@@ -286,12 +286,13 @@ pub unsafe fn stage_big_renga_block_setup(this: usize) {
         crate::game::layouts::GlbW31BigRengaBrresAt803110b8::at(W31_BIG_RENGA_BRRES as usize).unk_0(kind),
     );
     eff_big_block_frag.set_unk_7c(resource);
-    let count = crate::game::layouts::RecStageBigRengaBlockSetupThis::at(this as usize).unk_2d0() as usize;
     let mut model_offset = 0usize;
     let mut mesh_offset = 0usize;
     let mut name_offset = 0usize;
     let mut index = 0usize;
-    while index < count {
+    while (index as i32)
+        < crate::game::layouts::RecStageBigRengaBlockSetupThis::at(this).unk_2d0() as i32
+    {
         let name = crate::game::layouts::GlbW31BlockPartsNamesAt80311268::at(W31_BLOCK_PARTS_NAMES as usize).unk_0(kind).unk_0(name_offset);
         let mesh = platform::call2(0x8023_9E30, (this + DEffBigBlockFrag::OFFSET_UNK_7C) as u32, name);
         let model = this + model_offset + 0x80;
