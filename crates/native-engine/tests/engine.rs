@@ -1,3 +1,5 @@
+mod bridge;
+mod rendering;
 mod support;
 
 use game_files::save::{Completion, CourseFlags, Save};

@@ -3,6 +3,8 @@
 
 mod frame;
 mod presentation;
+pub mod rasterizer;
+pub mod retail_bridge;
 pub use frame::{EngineFrame, FrameDigests};
 
 use game_files::{brlyt::Layout, course::StageFile};
@@ -66,15 +68,20 @@ impl fmt::Display for EngineError {
 
 impl std::error::Error for EngineError {}
 
+struct RegisteredCourse {
+    spec: CourseSpec,
+    tiles: Vec<native_runtime::Quad>,
+}
+
 #[derive(Clone)]
 struct EngineState {
     screen: ScreenFlow,
     mixer: NativeAudioMixer,
     cues: Vec<(AudioCue, PcmVoice)>,
     layouts: Vec<(Screen, Arc<Layout>)>,
-    courses: BTreeMap<CourseId, Arc<CourseSpec>>,
+    courses: BTreeMap<CourseId, Arc<RegisteredCourse>>,
     selected: Option<CourseId>,
-    active: Option<Arc<CourseSpec>>,
+    active: Option<Arc<RegisteredCourse>>,
     star_mask: u8,
     tick: u64,
     world: Option<RenderFrame>,
@@ -139,6 +146,15 @@ impl NativeEngine {
     }
 
     pub fn register_course(&mut self, id: CourseId, course: CourseSpec) -> Result<(), EngineError> {
+        self.register_course_with_layer(id, course, 1)
+    }
+
+    fn register_course_with_layer(
+        &mut self,
+        id: CourseId,
+        course: CourseSpec,
+        collision_layer: usize,
+    ) -> Result<(), EngineError> {
         if CourseId::new(id.world, id.course).is_none() {
             return Err(EngineError::UnknownCourse(id));
         }
@@ -154,10 +170,36 @@ impl NativeEngine {
                 ));
             }
         }
-        self.state.courses.insert(id, Arc::new(course));
+        let tiles = retail_bridge::geometry(&course, collision_layer);
+        self.state.courses.insert(
+            id,
+            Arc::new(RegisteredCourse {
+                spec: course,
+                tiles,
+            }),
+        );
         if self.state.selected.is_none() {
             self.state.selected = Some(id);
         }
+        Ok(())
+    }
+
+    pub fn attach_companion(
+        &mut self,
+        companion: native_runtime::Yoshi,
+    ) -> Result<(), EngineError> {
+        if self.state.active.is_none() {
+            return Err(EngineError::Stage("companion requires an active course"));
+        }
+        self.session.attach_yoshi(companion);
+        Ok(())
+    }
+
+    pub fn attach_boss(&mut self, boss: native_runtime::Boss) -> Result<(), EngineError> {
+        if self.state.active.is_none() {
+            return Err(EngineError::Stage("boss requires an active course"));
+        }
+        self.session.attach_boss(boss);
         Ok(())
     }
 
@@ -324,7 +366,7 @@ impl NativeEngine {
 
     fn enter_course(&mut self) -> Result<(), EngineError> {
         let id = self.state.selected.ok_or(EngineError::MissingSelection)?;
-        let spec = self
+        let course = self
             .state
             .courses
             .get(&id)
@@ -333,6 +375,7 @@ impl NativeEngine {
         if !self.session.can_enter(id).map_err(EngineError::Stage)? {
             return Err(EngineError::LockedCourse(id));
         }
+        let spec = &course.spec;
         let mode = match self.state.screen.mode {
             GameMode::Story => MultiplayerMode::StoryCoop,
             GameMode::CoinBattle => MultiplayerMode::CoinBattle,
@@ -355,7 +398,7 @@ impl NativeEngine {
             player.position = spec.spawn;
         }
         self.state.star_mask = 0;
-        self.state.active = Some(spec);
+        self.state.active = Some(course);
         self.state.screen.enter(Screen::Stage);
         Ok(())
     }
@@ -363,11 +406,27 @@ impl NativeEngine {
     fn gameplay(&mut self, inputs: &[Input]) -> Result<Option<Vec<u8>>, EngineError> {
         let mut step = self.session.tick(inputs).map_err(EngineError::Stage)?;
         self.state.lights = step.spotlights;
-        let spec = self
+        let course = self
             .state
             .active
             .as_ref()
             .ok_or(EngineError::Stage("active course data missing"))?;
+        let viewport = &step.frame.viewport;
+        let camera = step.frame.camera;
+        let left = camera.x - viewport.width * 0.5 - viewport.x;
+        let top = camera.y + viewport.height * 0.5 + viewport.y;
+        step.frame.tiles = course
+            .tiles
+            .iter()
+            .filter(|tile| {
+                tile.position.x < left + viewport.width
+                    && tile.position.x + tile.size.x > left
+                    && tile.position.y < top
+                    && tile.position.y + tile.size.y > top - viewport.height
+            })
+            .cloned()
+            .collect();
+        let spec = &course.spec;
         if step.phase == SessionPhase::GameOver || self.session.hud.timer_seconds == 0 {
             self.session.game_over();
             self.state.screen.enter(Screen::GameOver);

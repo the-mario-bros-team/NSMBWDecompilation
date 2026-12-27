@@ -290,7 +290,13 @@ impl GameSession {
             boss.tick();
         }
         self.tick = self.tick.wrapping_add(1);
-        let report = self.stage.as_mut().ok_or("stage runtime missing")?.tick();
+        let stage = self.stage.as_mut().ok_or("stage runtime missing")?;
+        if self.multiplayer.is_none() {
+            if let Some(player) = self.players.first() {
+                stage.set_camera_target(player.position);
+            }
+        }
+        let report = stage.tick();
         let camera = if let Some(m) = &mut self.multiplayer {
             for (i, p) in self.players.iter().enumerate() {
                 if let Some(mp) = m.players.get_mut(i) {
@@ -302,7 +308,7 @@ impl GameSession {
         } else {
             report.camera
         };
-        let sprites = self
+        let mut sprites: Vec<_> = self
             .stage
             .as_ref()
             .unwrap()
@@ -313,11 +319,43 @@ impl GameSession {
                 position: actor.position,
                 resource: match actor.kind {
                     crate::actor::ActorKind::Profile(id) => u32::from(id.0),
-                    _ => 0,
+                    crate::actor::ActorKind::Player => crate::render_list::Marker::Player as u32,
+                    crate::actor::ActorKind::Enemy => crate::render_list::Marker::Enemy as u32,
+                    crate::actor::ActorKind::Object => crate::render_list::Marker::Object as u32,
+                    crate::actor::ActorKind::Effect => crate::render_list::Marker::Particle as u32,
                 },
                 layer: 0,
             })
             .collect();
+        use crate::{
+            actor::ActorId,
+            render_list::{Marker, Sprite},
+        };
+        let marker = |id, position, kind, layer| Sprite {
+            actor: ActorId(u64::MAX - id),
+            position,
+            resource: kind as u32,
+            layer,
+        };
+        for (i, player) in self.players.iter().enumerate() {
+            if self
+                .multiplayer
+                .as_ref()
+                .and_then(|mp| mp.players.get(i))
+                .is_none_or(|p| p.alive)
+            {
+                sprites.push(marker(i as u64, player.position, Marker::Player, 2));
+            }
+        }
+        if let Some(yoshi) = &self.yoshi {
+            sprites.push(marker(4, yoshi.position, Marker::Companion, 1));
+        }
+        if let Some(boss) = &self.boss {
+            sprites.push(marker(5, boss.position, Marker::Boss, 1));
+            if let Some(projectile) = boss.projectile {
+                sprites.push(marker(6, projectile, Marker::Particle, 3));
+            }
+        }
         let frame = RenderFrame {
             tick: self.tick,
             camera,

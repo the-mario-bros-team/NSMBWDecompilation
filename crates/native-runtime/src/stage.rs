@@ -3,7 +3,7 @@ use game_files::course::{Area, StageFile};
 use std::collections::BTreeMap;
 
 const FIXED_DT: f32 = 1.0 / 60.0;
-const COURSE_CELL: f32 = 16.0;
+pub const COURSE_CELL: f32 = 16.0;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum EntranceResult {

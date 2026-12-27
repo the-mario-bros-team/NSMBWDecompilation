@@ -1,0 +1,232 @@
+//! Adapters for caller-authored courses and save images using the existing file readers.
+
+use crate::{rasterizer::TileVisual, CourseSpec, EngineError, NativeEngine};
+use game_files::{
+    course::{Stage, StageFile},
+    save::Save,
+    tileset::Tileset,
+};
+use native_runtime::{
+    stage::COURSE_CELL,
+    tile_collision::{Slope, CELL_SIZE},
+    Aabb, Campaign, CollisionGrid, CourseId, CourseUnlockGraph, Environment, ProfileId, Quad,
+    TileKind, Vec3,
+};
+use std::{collections::BTreeMap, fmt};
+
+const MAX_GRID_CELLS: usize = 1 << 20;
+
+#[derive(Debug)]
+pub enum ImportError {
+    File(game_files::Error),
+    Engine(EngineError),
+    Stage(&'static str),
+}
+
+impl fmt::Display for ImportError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::File(error) => error.fmt(f),
+            Self::Engine(error) => error.fmt(f),
+            Self::Stage(reason) => f.write_str(reason),
+        }
+    }
+}
+
+impl std::error::Error for ImportError {}
+
+/// Rules and assets supplied by the author. The archive provides placement,
+/// zones and entrances. Actor profiles, exits and timing are explicit.
+pub struct CourseImport<'a> {
+    pub file_number: u8,
+    pub entrance: Option<u8>,
+    pub profiles: BTreeMap<u16, ProfileId>,
+    pub tilesets: &'a [Option<Tileset>; 4],
+    pub collision_layer: usize,
+    pub grid_size: (usize, usize),
+    pub time_limit: u32,
+    pub environment: Environment,
+    pub normal_goal: Aabb,
+    pub secret_goal: Option<Aabb>,
+    pub star_coins: [Option<Aabb>; 3],
+}
+
+pub struct CourseArchive(Stage);
+
+impl CourseArchive {
+    pub fn parse(bytes: Vec<u8>) -> Result<Self, ImportError> {
+        let stage = Stage::parse(bytes).map_err(ImportError::File)?;
+        if stage.files.is_empty() {
+            return Err(ImportError::Stage("archive contains no course files"));
+        }
+        Ok(Self(stage))
+    }
+
+    pub fn files(&self) -> &[StageFile] {
+        &self.0.files
+    }
+
+    pub fn register(
+        &self,
+        engine: &mut NativeEngine,
+        id: CourseId,
+        import: CourseImport<'_>,
+    ) -> Result<(), ImportError> {
+        let mut file = self
+            .0
+            .files
+            .iter()
+            .find(|file| file.number == import.file_number)
+            .cloned()
+            .ok_or(ImportError::Stage("course file is missing"))?;
+        let entrance_id = import
+            .entrance
+            .unwrap_or(file.course.settings.start_entrance);
+        let start = file
+            .course
+            .entrances
+            .iter()
+            .find(|entrance| entrance.id == entrance_id)
+            .ok_or(ImportError::Stage("entry entrance is missing"))?;
+        if start.dest_file != 0 || !file.course.areas.iter().any(|area| area.id == start.area) {
+            return Err(ImportError::Stage(
+                "entry entrance must spawn in a zone of this file",
+            ));
+        }
+        let spawn = Vec3 {
+            x: f32::from(start.x) * COURSE_CELL,
+            y: f32::from(start.y) * COURSE_CELL,
+            z: 0.0,
+        };
+        file.course.settings.start_entrance = entrance_id;
+        let collision = file
+            .layers
+            .get(import.collision_layer)
+            .ok_or(ImportError::Stage("invalid collision layer"))?
+            .as_deref()
+            .unwrap_or_default();
+        let (width, height) = import.grid_size;
+        if width == 0 || height == 0 || width.checked_mul(height).is_none_or(|n| n > MAX_GRID_CELLS)
+        {
+            return Err(ImportError::Stage("invalid collision grid size"));
+        }
+        for tile in collision {
+            if usize::from(tile.x) + usize::from(tile.width) > width
+                || usize::from(tile.y) + usize::from(tile.height) > height
+            {
+                return Err(ImportError::Stage("placement exceeds collision grid"));
+            }
+            let object = import
+                .tilesets
+                .get(tile.tileset())
+                .and_then(Option::as_ref)
+                .and_then(|set| set.objects.get(usize::from(tile.object())));
+            let object = object.ok_or(ImportError::Stage(
+                "collision placement references an unavailable tile object",
+            ))?;
+            let mut tiles = object.rows.iter().flat_map(|row| &row.tiles);
+            if tiles.clone().next().is_none()
+                || tiles.any(|tile| {
+                    import.tilesets[usize::from(tile.slot())]
+                        .as_ref()
+                        .is_none_or(|set| usize::from(tile.tile) >= set.collision.len())
+                })
+            {
+                return Err(ImportError::Stage(
+                    "collision object references an unavailable tile",
+                ));
+            }
+        }
+        let grid = CollisionGrid::from_layer(collision, import.tilesets, width, height);
+        engine
+            .register_course_with_layer(
+                id,
+                CourseSpec {
+                    stage: file,
+                    profiles: import.profiles,
+                    grid,
+                    spawn,
+                    time_limit: import.time_limit,
+                    environment: import.environment,
+                    normal_goal: import.normal_goal,
+                    secret_goal: import.secret_goal,
+                    star_coins: import.star_coins,
+                },
+                import.collision_layer,
+            )
+            .map_err(ImportError::Engine)
+    }
+}
+
+/// Boot with the header-selected regular slot highlighted in the save menu.
+pub fn boot_from_save(
+    bytes: &[u8],
+    graph: CourseUnlockGraph,
+    campaign: Option<Campaign>,
+) -> Result<NativeEngine, ImportError> {
+    let save = Save::parse(bytes).map_err(ImportError::File)?;
+    let mut engine = NativeEngine::boot(bytes, graph, campaign).map_err(ImportError::File)?;
+    engine.state.screen.save_slot = u8::try_from(save.header.selected_file)
+        .ok()
+        .filter(|&slot| slot < 3)
+        .unwrap_or(0);
+    Ok(engine)
+}
+
+pub(crate) fn geometry(course: &CourseSpec, collision_layer: usize) -> Vec<Quad> {
+    let mut quads = Vec::new();
+    let quad = |x, y, width, height, visual: TileVisual| Quad {
+        position: Vec3 { x, y, z: 0.0 },
+        size: Vec3 {
+            x: width,
+            y: height,
+            z: 0.0,
+        },
+        material: visual as u32,
+    };
+    for (layer, placements) in course.stage.layers.iter().enumerate().rev() {
+        if layer == collision_layer {
+            let (width, height) = course.grid.dimensions();
+            for y in 0..height {
+                for x in 0..width {
+                    let cell = course.grid.cell(x as i32, y as i32);
+                    let visual = match (cell.kind, cell.slope) {
+                        (_, Slope::RisingRight) => TileVisual::SlopeRight,
+                        (_, Slope::RisingLeft) => TileVisual::SlopeLeft,
+                        (_, Slope::CeilingRisingRight) => TileVisual::CeilingRight,
+                        (_, Slope::CeilingRisingLeft) => TileVisual::CeilingLeft,
+                        (TileKind::Solid | TileKind::Semisolid, _) => TileVisual::Solid,
+                        (TileKind::Breakable, _) => TileVisual::Breakable,
+                        (TileKind::Question, _) => TileVisual::Question,
+                        (TileKind::Coin, _) => TileVisual::Coin,
+                        (TileKind::Damage, _) => TileVisual::Hazard,
+                        (TileKind::Empty, _) => continue,
+                    };
+                    quads.push(quad(
+                        x as f32 * CELL_SIZE,
+                        y as f32 * CELL_SIZE,
+                        CELL_SIZE,
+                        CELL_SIZE,
+                        visual,
+                    ));
+                }
+            }
+            continue;
+        }
+        let visual = if layer < collision_layer {
+            TileVisual::Foreground
+        } else {
+            TileVisual::Scenery
+        };
+        for placement in placements.iter().flatten() {
+            quads.push(quad(
+                f32::from(placement.x) * CELL_SIZE,
+                f32::from(placement.y) * CELL_SIZE,
+                f32::from(placement.width) * CELL_SIZE,
+                f32::from(placement.height) * CELL_SIZE,
+                visual,
+            ));
+        }
+    }
+    quads
+}
