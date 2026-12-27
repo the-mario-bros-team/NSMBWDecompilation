@@ -11643,17 +11643,16 @@ pub unsafe fn nw4r_g3d_anm_obj_tex_pat_test_existence(object: usize, index: u32)
 /// high - the loop bounds, the fill value, the stride and the three call
 /// arguments are literal.
 pub unsafe fn nw4r_g3d_anm_obj_tex_pat_release(object: usize) {
-    let count = NW4RAnmObjTexPat::at(object).unk_10();
-    let array = NW4RAnmObjTexPat::at(object).unk_14() as usize;
-    let mut offset = 0usize;
+    let mut offset = 0u32;
     let mut index = 0i32;
-    while index < count as i32 {
-        write_u16(array + offset, 0x8000);
+    while index < NW4RAnmObjTexPat::at(object).unk_10() as i32 {
+        let array = NW4RAnmObjTexPat::at(object).unk_14();
+        write_u16(array.wrapping_add(offset) as usize, 0x8000);
         offset += 2;
         index = index.wrapping_add(1);
     }
-// 0x80249C60 is nw4r_g3d_anm_obj_set_anm_flag in runtime::bt; called by address here so this
-// module keeps depending on crate::platform only.
+    // 0x80249C60 is nw4r_g3d_anm_obj_set_anm_flag in runtime::bt; called by address here so this
+    // module keeps depending on crate::platform only.
     call3(0x8024_9c60, object as u32, 4, 0);
 }
 
@@ -24461,49 +24460,16 @@ pub unsafe fn nw4r_g3d_detail_calc_inv_world_mtx(out: usize, matrix: usize) -> u
 /// them.
 pub unsafe fn nw4r_g3d_apply_vis_anm_result_80243000(_arg0: u32, _arg1: u32) {
     let (table_holder, owner) = (_arg0, _arg1);
-    let table_holder = table_holder as usize;
     let owner = owner as usize;
-// observed: `0x8023B360` receives the `r3` half and reads `*r3 + 0x14`.
-    let count ={
-        let header = read_u32(table_holder) as usize;
-        let offset = NW4RApplyAnmResult::at(header).unk_14();
-        let section = if offset == 0 {
-            0
-        } else {
-            header + offset as usize
-        };
-        if section == 0 {
-            0
-        } else {
-            read_u32(section + 4)
-        }
-    };
-// observed: `0x8023B300` receives the `r3` half and relocates `*r3 + 0x14`.
-    let records ={
-        let header = read_u32(table_holder) as usize;
-        let offset = NW4RApplyAnmResult::at(header).unk_14();
-        if offset == 0 {
-            0
-        } else {
-            header + offset as usize
-        }
-    };
-    let table = NW4RApplyAnmResult::at(owner).unk_14() as usize;
-    let vtable = read_u32(owner) as usize;
+    let count = call1(0x8023_B360, table_holder);
     let mut index = 0u32;
     while index < count {
-        if read_u16(table + index as usize * 2) & 0xc000 == 0 {
-            let record = if records == 0 {
-                0
-            } else {
-                let offset = read_u32(records + (index as usize + 1) * 0x10 + 0x14);
-                if offset == 0 {
-                    0
-                } else {
-                    records + offset as usize
-                }
-            };
-            let slot = crate::platform::guest_fn!(read_u32(vtable + 0x38) as usize, fn(u32, u32) -> u32);
+        let table = NW4RApplyAnmResult::at(owner).unk_14();
+        if read_u16(table.wrapping_add(index << 1) as usize) & 0xc000 == 0 {
+            let record = call2(0x8023_B300, table_holder, index);
+            let vtable = read_u32(owner) as usize;
+            let slot =
+                crate::platform::guest_fn!(read_u32(vtable + 0x38) as usize, fn(u32, u32) -> u32);
             let enabled = slot(owner as u32, index);
             if record != 0 {
                 let flags = NW4RApplyAnmResult::at(record as usize).unk_14();
@@ -24683,12 +24649,13 @@ pub unsafe fn nw4r_g3d_anm_obj_mat_clr_res_bind(_arg0: u32, _arg1: u32) -> u32 {
     let mut bound = 0u32;
     let mut index = 0u16;
     while index < count {
-        let entries ={
+        let sub = NW4RAnmObjMatClr::at(this).unk_2c() as usize;
+        let entries = {
             let offset = NW4RResAnmClr::at(sub).unk_10();
             if offset == 0 {
                 0
             } else {
-                sub + offset as usize
+                (sub as u32).wrapping_add(offset) as usize
             }
         };
         let record = if entries == 0 {
@@ -24698,12 +24665,18 @@ pub unsafe fn nw4r_g3d_anm_obj_mat_clr_res_bind(_arg0: u32, _arg1: u32) -> u32 {
             if offset == 0 {
                 0
             } else {
-                entries + offset as usize
+                (entries as u32).wrapping_add(offset) as usize
             }
         };
-        if record != 0 {
-            let mut key = crate::platform::GuestLocal::new( (record + read_u32(record) as usize - 4) as u32);
-            let hit = wave100_call2_ret(0x8023_b7b0, context, (key.as_mut_ptr() as *mut u32) as u32);
+        {
+            let mut key = crate::platform::GuestLocal::at_frame(
+                8,
+                (record as u32)
+                    .wrapping_add(read_u32(record))
+                    .wrapping_sub(4),
+            );
+            let hit =
+                wave100_call2_ret(0x8023_b7b0, context, (key.as_mut_ptr() as *mut u32) as u32);
             if hit != 0 {
                 let id = NW4RAnmObjMatClr::at(hit as usize).unk_c() as usize;
                 write_u16(NW4RAnmObjMatClr::at(this).unk_14() as usize + id * 2, index);
@@ -37191,20 +37164,21 @@ pub unsafe fn call_children_clear_cells_80247d10(object: usize, info: usize) -> 
 pub unsafe fn reset_children_and_cells_80247f20(object: usize) {
     let mut index = 0u32;
     while (index as i32) < G3dProcContainer::at(object).unk_18() {
-        let child =
-            read_u32(G3dProcContainer::at(object).unk_1c().to_bits() as usize + index as usize * 4)
-                as usize;
+        let child = read_u32(read_u32(object + 0x1c).wrapping_add(index << 2) as usize) as usize;
         if child != 0 {
             let method = read_u32(read_u32(child) as usize + 0x34) as usize;
             call1(method, child as u32);
         }
         index += 1;
     }
-    let cells = G3dProcContainer::at(object).unk_14() as usize;
-    let count = G3dProcContainer::at(object).unk_10();
     let mut cell = 0u32;
-    while (cell as i32) < count as i32 {
-        write_u16(cells + cell as usize * 2, 0x8000);
+    while (cell as i32) < G3dProcContainer::at(object).unk_10() as i32 {
+        write_u16(
+            G3dProcContainer::at(object)
+                .unk_14()
+                .wrapping_add(cell << 1) as usize,
+            0x8000,
+        );
         cell += 1;
     }
     call3(0x8024_9c60, object as u32, 4, 0);
@@ -38530,20 +38504,21 @@ pub unsafe fn call_children_clear_cells_802438f0(object: usize, info: usize) -> 
 pub unsafe fn reset_children_and_cells_802439f0(object: usize) {
     let mut index = 0u32;
     while (index as i32) < G3dProcContainer::at(object).unk_18() {
-        let child =
-            read_u32(G3dProcContainer::at(object).unk_1c().to_bits() as usize + index as usize * 4)
-                as usize;
+        let child = read_u32(read_u32(object + 0x1c).wrapping_add(index << 2) as usize) as usize;
         if child != 0 {
             let method = read_u32(read_u32(child) as usize + 0x34) as usize;
             call1(method, child as u32);
         }
         index += 1;
     }
-    let cells = G3dProcContainer::at(object).unk_14() as usize;
-    let count = G3dProcContainer::at(object).unk_10();
     let mut cell = 0u32;
-    while (cell as i32) < count as i32 {
-        write_u16(cells + cell as usize * 2, 0x8000);
+    while (cell as i32) < G3dProcContainer::at(object).unk_10() as i32 {
+        write_u16(
+            G3dProcContainer::at(object)
+                .unk_14()
+                .wrapping_add(cell << 1) as usize,
+            0x8000,
+        );
         cell += 1;
     }
     call3(0x8024_9c60, object as u32, 4, 0);
@@ -38648,14 +38623,17 @@ pub unsafe fn replace_child_80243420(object: usize, index: u32, child: usize) ->
     let method = read_u32(read_u32(object) as usize + 0x40) as usize;
     let previous = call2(method, object as u32, index) as usize;
 
-    let cells = G3dProcContainer::at(object).unk_14() as usize;
-    let child_cells = G3dProcNode::at(child).unk_14() as usize;
-    let count = G3dProcContainer::at(object).unk_10();
     let mut dirty = 0u32;
     let mut cell = 0u32;
-    while cell < count {
-        if read_u16(child_cells + cell as usize * 2) & 0x8000 == 0 {
-            write_u16(cells + cell as usize * 2, 0);
+    while cell < G3dProcContainer::at(object).unk_10() {
+        let child_cells = G3dProcNode::at(child).unk_14();
+        if read_u16(child_cells.wrapping_add(cell << 1) as usize) & 0x8000 == 0 {
+            write_u16(
+                G3dProcContainer::at(object)
+                    .unk_14()
+                    .wrapping_add(cell << 1) as usize,
+                0,
+            );
             dirty = 1;
         }
         cell += 1;
@@ -38664,7 +38642,7 @@ pub unsafe fn replace_child_80243420(object: usize, index: u32, child: usize) ->
         call3(0x8024_9c60, object as u32, 4, 1);
     }
 
-    let array = G3dProcContainer::at(object).unk_1c().to_bits() as usize;
+    let array = read_u32(object + 0x1c) as usize;
     write_u32(
         (array as u32).wrapping_add(index << 2) as usize,
         child as u32,
@@ -39221,20 +39199,21 @@ pub unsafe fn call_children_clear_cells_802450c0(object: usize, info: usize) -> 
 pub unsafe fn reset_children_and_cells_802451c0(object: usize) {
     let mut index = 0u32;
     while (index as i32) < G3dProcContainer::at(object).unk_18() {
-        let child =
-            read_u32(G3dProcContainer::at(object).unk_1c().to_bits() as usize + index as usize * 4)
-                as usize;
+        let child = read_u32(read_u32(object + 0x1c).wrapping_add(index << 2) as usize) as usize;
         if child != 0 {
             let method = read_u32(read_u32(child) as usize + 0x34) as usize;
             call1(method, child as u32);
         }
         index += 1;
     }
-    let cells = G3dProcContainer::at(object).unk_14() as usize;
-    let count = G3dProcContainer::at(object).unk_10();
     let mut cell = 0u32;
-    while (cell as i32) < count as i32 {
-        write_u16(cells + cell as usize * 2, 0x8000);
+    while (cell as i32) < G3dProcContainer::at(object).unk_10() as i32 {
+        write_u16(
+            G3dProcContainer::at(object)
+                .unk_14()
+                .wrapping_add(cell << 1) as usize,
+            0x8000,
+        );
         cell += 1;
     }
     call3(0x8024_9c60, object as u32, 4, 0);
@@ -39957,20 +39936,21 @@ pub unsafe fn call_children_clear_cells_802466c0(object: usize, info: usize) -> 
 pub unsafe fn reset_children_and_cells_802467c0(object: usize) {
     let mut index = 0u32;
     while (index as i32) < G3dProcContainer::at(object).unk_18() {
-        let child =
-            read_u32(G3dProcContainer::at(object).unk_1c().to_bits() as usize + index as usize * 4)
-                as usize;
+        let child = read_u32(read_u32(object + 0x1c).wrapping_add(index << 2) as usize) as usize;
         if child != 0 {
             let method = read_u32(read_u32(child) as usize + 0x34) as usize;
             call1(method, child as u32);
         }
         index += 1;
     }
-    let cells = G3dProcContainer::at(object).unk_14() as usize;
-    let count = G3dProcContainer::at(object).unk_10();
     let mut cell = 0u32;
-    while (cell as i32) < count as i32 {
-        write_u16(cells + cell as usize * 2, 0x8000);
+    while (cell as i32) < G3dProcContainer::at(object).unk_10() as i32 {
+        write_u16(
+            G3dProcContainer::at(object)
+                .unk_14()
+                .wrapping_add(cell << 1) as usize,
+            0x8000,
+        );
         cell += 1;
     }
     call3(0x8024_9c60, object as u32, 4, 0);
@@ -40081,14 +40061,17 @@ pub unsafe fn replace_child_802461f0(object: usize, index: u32, child: usize) ->
     let method = read_u32(read_u32(object) as usize + 0x40) as usize;
     let previous = call2(method, object as u32, index) as usize;
 
-    let cells = G3dProcContainer::at(object).unk_14() as usize;
-    let child_cells = G3dProcNode::at(child).unk_14() as usize;
-    let count = G3dProcContainer::at(object).unk_10();
     let mut dirty = 0u32;
     let mut cell = 0u32;
-    while cell < count {
-        if read_u16(child_cells + cell as usize * 2) & 0x8000 == 0 {
-            write_u16(cells + cell as usize * 2, 0);
+    while cell < G3dProcContainer::at(object).unk_10() {
+        let child_cells = G3dProcNode::at(child).unk_14();
+        if read_u16(child_cells.wrapping_add(cell << 1) as usize) & 0x8000 == 0 {
+            write_u16(
+                G3dProcContainer::at(object)
+                    .unk_14()
+                    .wrapping_add(cell << 1) as usize,
+                0,
+            );
             dirty = 1;
         }
         cell += 1;
@@ -40097,7 +40080,7 @@ pub unsafe fn replace_child_802461f0(object: usize, index: u32, child: usize) ->
         call3(0x8024_9c60, object as u32, 4, 1);
     }
 
-    let array = G3dProcContainer::at(object).unk_1c().to_bits() as usize;
+    let array = read_u32(object + 0x1c) as usize;
     write_u32(
         (array as u32).wrapping_add(index << 2) as usize,
         child as u32,
