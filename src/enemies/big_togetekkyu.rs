@@ -70,7 +70,9 @@ pub unsafe fn da_en_big_togetekkyu_execute_state_move(this: usize) {
         }
     }
 
-    let wall = crate::game::layouts::DBaseActor::at(this as usize).pos().x() - crate::game::layouts::DBaseActor::at(this as usize).prev_pos().x() < read_f32(crate::platform::rel(DAT_80B2B0EC));
+    // The cror tests greater or equal, so unordered also selects side 1.
+    let dx = body.pos().x() - body.prev_pos().x();
+    let wall = !(dx >= read_f32(crate::platform::rel(DAT_80B2B0EC)));
     crate::game::layouts::DActor::at(this as usize).set_facing(wall as u8);
 
     if call1(D_BC_IS_FOOT, act.bc().addr) == 0 {
@@ -93,14 +95,20 @@ pub unsafe fn da_en_big_togetekkyu_execute_state_move(this: usize) {
                 (volume as i16) as i32 as u32,
                 0,
             );
-            platform::in_frame(crate::platform::rel(0x80A1_5260u32), || big_togetekkyu_spawn_landing_smoke_80a15260(this));
+            platform::in_frame(crate::platform::rel(0x80A1_5260u32), || {
+                big_togetekkyu_spawn_landing_smoke_80a15260(this)
+            });
             togetekkyu.set_latch(1);
         }
         if read_f32(crate::platform::rel(DAT_80B2B0EC)) != crate::game::layouts::DBaseActor::at(this as usize).speed().x() {
-            platform::in_frame(crate::platform::rel(0x80A1_51F0u32), || big_togetekkyu_spawn_wm_en_iron_effect_80a151f0(this));
+            platform::in_frame(crate::platform::rel(0x80A1_51F0u32), || {
+                big_togetekkyu_spawn_wm_en_iron_effect_80a151f0(this)
+            });
         }
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(crate::platform::rel(DAT_80B2B0EC)));
-        platform::in_frame(crate::platform::rel(0x80A1_5490u32), || big_togetekkyu_set_accel_and_speed_target_by_slope_80a15490(this));
+        platform::in_frame(crate::platform::rel(0x80A1_5490u32), || {
+            big_togetekkyu_set_accel_and_speed_target_by_slope_80a15490(this)
+        });
     }
 
     if call2(
@@ -120,10 +128,14 @@ pub unsafe fn da_en_big_togetekkyu_execute_state_move(this: usize) {
             togetekkyu.set_latch(1);
         }
         noop_80a151e0();
-        platform::in_frame(crate::platform::rel(0x80A1_5310u32), || big_togetekkyu_reverse_facing_and_turn_sound_80a15310(this));
+        platform::in_frame(crate::platform::rel(0x80A1_5310u32), || {
+            big_togetekkyu_reverse_facing_and_turn_sound_80a15310(this)
+        });
     }
 
-    platform::in_frame(crate::platform::rel(0x80A1_53E0u32), || big_togetekkyu_roll_angle_by_distance_moved_80a153e0(this));
+    platform::in_frame(crate::platform::rel(0x80A1_53E0u32), || {
+        big_togetekkyu_roll_angle_by_distance_moved_80a153e0(this)
+    });
 
     if read_f32(crate::platform::rel(DAT_80B2B0EC)) != crate::game::layouts::DBaseActor::at(this as usize).speed().x() {
         let volume = big_togetekkyu_scaled_max_abs_speed_80a14de0(this);

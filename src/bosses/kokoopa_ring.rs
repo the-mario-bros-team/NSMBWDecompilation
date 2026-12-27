@@ -431,35 +431,47 @@ pub unsafe fn da_kokoopa_ring_initialize_state_move(this: usize) {
 /// the shapes shown. The C stores `+0x100C`, not `+0x1008`, in the scalar
 /// history.
 pub unsafe fn da_kokoopa_ring_execute_state_move(this: usize) {
-    let mut height = crate::platform::GuestLocal::at_frame(0x10, platform::read_f32(crate::platform::rel(0x807C_AB48))); // observed: `float local_a0[0]`
+    let mut height = crate::platform::GuestLocal::at_frame(
+        0x10,
+        platform::read_f32(crate::platform::rel(0x807C_AB48)),
+    ); // observed: `float local_a0[0]`
     let probe = call_f32x2_u32x2(
         0x8007_5270,
-        DBaseActor::at(this as usize).pos().x(),
-        DBaseActor::at(this as usize).pos().y(),
-        DActor::at(this as usize).layer() as u32,
+        DBaseActor::at(this).pos().x(),
+        DBaseActor::at(this).pos().y(),
+        DActor::at(this).layer() as u32,
         (height.as_mut_ptr() as *mut f32) as u32,
     );
 
     let saved = [
-        DBaseActor::at(this as usize).speed().x().to_bits(),
-        DBaseActor::at(this as usize).speed().y().to_bits(),
-        DBaseActor::at(this as usize).speed().z().to_bits(),
+        DBaseActor::at(this).speed().x().to_bits(),
+        DBaseActor::at(this).speed().y().to_bits(),
+        DBaseActor::at(this).speed().z().to_bits(),
     ];
     let scale = if probe == 1 {
         platform::read_f32(crate::platform::rel(0x807C_ABD0))
     } else {
         platform::read_f32(crate::platform::rel(0x807C_AB54))
     };
-    DBaseActor::at(this as usize).speed().set_x(DBaseActor::at(this as usize).speed().x() * scale);
-    DBaseActor::at(this as usize).speed().set_y(DBaseActor::at(this as usize).speed().y() * scale);
-    DBaseActor::at(this as usize).speed().set_z(DBaseActor::at(this as usize).speed().z() * scale);
+    DBaseActor::at(this)
+        .speed()
+        .set_x(DBaseActor::at(this).speed().x() * scale);
+    DBaseActor::at(this)
+        .speed()
+        .set_y(DBaseActor::at(this).speed().y() * scale);
+    DBaseActor::at(this)
+        .speed()
+        .set_z(DBaseActor::at(this).speed().z() * scale);
     abi_call1!(0x8006_CD40, this);
-    DBaseActor::at(this as usize).speed().set_x(f32::from_bits(saved[0]));
-    DBaseActor::at(this as usize).speed().set_y(f32::from_bits(saved[1]));
-    DBaseActor::at(this as usize).speed().set_z(f32::from_bits(saved[2]));
+    DBaseActor::at(this).speed().set_x(f32::from_bits(saved[0]));
+    DBaseActor::at(this).speed().set_y(f32::from_bits(saved[1]));
+    DBaseActor::at(this).speed().set_z(f32::from_bits(saved[2]));
 
-    let mut target = crate::platform::GuestLocal::at_frame(0xc, (platform::read_f32(crate::platform::rel(0x807C_AB54)) - DaKokoopaRing::at(this as usize).weight())
-        * platform::read_f32(crate::platform::rel(0x807C_ABC4)));
+    let mut target = crate::platform::GuestLocal::at_frame(
+        0xc,
+        (platform::read_f32(crate::platform::rel(0x807C_AB54)) - DaKokoopaRing::at(this).weight())
+            * platform::read_f32(crate::platform::rel(0x807C_ABC4)),
+    );
     if probe == 1 {
         *target *= platform::read_f32(crate::platform::rel(0x807C_ABD0));
     }
@@ -469,45 +481,55 @@ pub unsafe fn da_kokoopa_ring_execute_state_move(this: usize) {
         (this + DaKokoopaRing::OFFSET_SPACING) as u32,
         (target.as_mut_ptr() as *mut f32) as u32,
     );
-    DaKokoopaRing::at(this as usize).set_spacing(spacing);
+    DaKokoopaRing::at(this).set_spacing(spacing);
 
-    let mut blended = crate::platform::GuestLocal::at_frame(8, DaKokoopaRing::at(this as usize).weight() + spacing);
+    let mut blended =
+        crate::platform::GuestLocal::at_frame(8, DaKokoopaRing::at(this).weight() + spacing);
     let normalised = call_f32_u32x2_f32(
         crate::platform::rel(0x8065_C210),
         platform::read_f32(crate::platform::rel(0x807C_ABC0)),
         (this + DaKokoopaRing::OFFSET_WEIGHT) as u32,
         (blended.as_mut_ptr() as *mut f32) as u32,
     );
+    DaKokoopaRing::at(this).set_weight(normalised);
     for k in 0..5usize {
         let next = platform::read_u32(this + DaKokoopaRing::OFFSET_CURSORS + k * 4).wrapping_add(1);
-        platform::write_u32(this + DaKokoopaRing::OFFSET_CURSORS + k * 4, next % 120);
+        platform::write_u32(
+            this + DaKokoopaRing::OFFSET_CURSORS + k * 4,
+            (next as i32 % 120) as u32,
+        );
     }
-    DaKokoopaRing::at(this as usize).set_weight(normalised);
 
-    let cursor0 = DaKokoopaRing::at(this as usize).cursors() as usize;
-    let sample = this + DaKokoopaRing::OFFSET_POINTS + cursor0 * 12;
-    platform::write_u32(sample, DBaseActor::at(this as usize).pos().x().to_bits());
-    platform::write_u32(sample + 4, DBaseActor::at(this as usize).pos().y().to_bits());
-    platform::write_u32(sample + 8, DBaseActor::at(this as usize).pos().z().to_bits());
-    platform::write_u32(this + DaKokoopaRing::OFFSET_WEIGHTS + cursor0 * 4, DaKokoopaRing::at(this as usize).weight().to_bits());
+    let cursor0 = DaKokoopaRing::at(this).cursors() as i32 as isize;
+    let sample = (this + DaKokoopaRing::OFFSET_POINTS).wrapping_add_signed(cursor0 * 12);
+    platform::write_u32(sample, DBaseActor::at(this).pos().x().to_bits());
+    platform::write_u32(sample + 4, DBaseActor::at(this).pos().y().to_bits());
+    platform::write_u32(sample + 8, DBaseActor::at(this).pos().z().to_bits());
+    platform::write_u32(
+        (this + DaKokoopaRing::OFFSET_WEIGHTS).wrapping_add_signed(cursor0 * 4),
+        DaKokoopaRing::at(this).weight().to_bits(),
+    );
 
     let mut node = this;
     let mut cursor = this;
-    let count = (DaKokoopaRing::at(this as usize).record_count() as u32) as usize;
-    for i in 0..count {
-        let index = RecDaKokoopaRingExecuteStateMoveCursor::at(cursor).unk_cc0() as usize;
+    let mut i = 0;
+    while i < DaKokoopaRing::at(this).record_count() {
+        let index = RecDaKokoopaRingExecuteStateMoveCursor::at(cursor).unk_cc0() as i32 as isize;
         cursor += 4;
-        let history = this + DaKokoopaRing::OFFSET_POINTS + index * 12;
-        let dx = platform::read_f32(history) - DBaseActor::at(this as usize).pos().x();
-        let dy = platform::read_f32(history + 4) - DBaseActor::at(this as usize).pos().y();
+        let history = (this + DaKokoopaRing::OFFSET_POINTS).wrapping_add_signed(index * 12);
+        let dx = platform::read_f32(history) - DBaseActor::at(this).pos().x();
+        let dy = platform::read_f32(history + 4) - DBaseActor::at(this).pos().y();
         // observed: the z difference is computed into a stack slot but never
         // stored in the node record.
-        let dz = platform::read_f32(history + 8) - DBaseActor::at(this as usize).pos().z();
+        let dz = platform::read_f32(history + 8) - DBaseActor::at(this).pos().z();
         RecDaKokoopaRingExecuteStateMoveNode::at(node).set_unk_cf0(dx);
         RecDaKokoopaRingExecuteStateMoveNode::at(node).set_unk_cf4(dy);
-        let scaled = platform::read_f32(this + DaKokoopaRing::OFFSET_WEIGHTS + index * 4)
-            * platform::read_f32(crate::platform::rel(0x807C_ABCC))
-            * platform::read_f32(crate::platform::rel(0x807C_AB84) + i * 4);
+        let factor = platform::read_f32(crate::platform::rel(0x807C_ABCC))
+            * platform::read_f32(crate::platform::rel(0x807C_AB84) + i as usize * 4);
+        let scaled = platform::read_f32(
+            (this + DaKokoopaRing::OFFSET_WEIGHTS).wrapping_add_signed(index * 4),
+        ) * factor;
+        i += 1;
         RecDaKokoopaRingExecuteStateMoveNode::at(node).set_unk_cf8(scaled);
         RecDaKokoopaRingExecuteStateMoveNode::at(node).set_unk_cfc(scaled);
         node += 0xA4;
@@ -516,27 +538,34 @@ pub unsafe fn da_kokoopa_ring_execute_state_move(this: usize) {
 
     let ceiling_object = platform::read_u32(0x8042_9E00) as usize;
     let ceiling = RecGlobal80429e00::at(ceiling_object).unk_3c();
-    let vertical = DBaseActor::at(this as usize).speed().y();
-    let bounced = (vertical > platform::read_f32(crate::platform::rel(0x807C_AB48))
+    let bounced = (DBaseActor::at(this).speed().y()
+        > platform::read_f32(crate::platform::rel(0x807C_AB48))
         && abi_call2!(0x8006_EF40, this + DActor::OFFSET_BC, 0) != 0)
-        || (vertical > platform::read_f32(crate::platform::rel(0x807C_AB48))
-            && (ceiling - platform::read_f32(crate::platform::rel(0x807C_AB4C))) <= DBaseActor::at(this as usize).pos().y())
-        || (vertical < platform::read_f32(crate::platform::rel(0x807C_AB48))
+        || (DBaseActor::at(this).speed().y()
+            > platform::read_f32(crate::platform::rel(0x807C_AB48))
+            && (ceiling - platform::read_f32(crate::platform::rel(0x807C_AB4C)))
+                <= DBaseActor::at(this).pos().y())
+        || (DBaseActor::at(this).speed().y()
+            < platform::read_f32(crate::platform::rel(0x807C_AB48))
             && abi_call1!(0x8006_DB30, this + DActor::OFFSET_BC) != 0);
     if bounced {
-        let negated = -DBaseActor::at(this as usize).speed().y();
-        let next = DaKokoopaRing::at(this as usize).spacing() + platform::read_f32(crate::platform::rel(0x807C_ABB8));
-        DBaseActor::at(this as usize).speed().set_y(negated);
-        DaKokoopaRing::at(this as usize).set_spacing(next);
-        let mut offset = DaKokoopaRing::at(this as usize).offset();
+        let negated = -DBaseActor::at(this).speed().y();
+        let next = DaKokoopaRing::at(this).spacing()
+            + platform::read_f32(crate::platform::rel(0x807C_ABB8));
+        DBaseActor::at(this).speed().set_y(negated);
+        DaKokoopaRing::at(this).set_spacing(next);
+        let mut offset = DaKokoopaRing::at(this).offset();
         if platform::read_f32(crate::platform::rel(0x807C_AB48)) <= negated {
             offset = -offset;
         }
-        let mut position = crate::platform::GuestLocal::at_frame(0x58, [
-            DBaseActor::at(this as usize).pos().x().to_bits(),
-            (offset + DBaseActor::at(this as usize).pos().y()).to_bits(),
-            platform::read_u32(crate::platform::rel(0x807C_AB5C)),
-        ]);
+        let mut position = crate::platform::GuestLocal::at_frame(
+            0x58,
+            [
+                DBaseActor::at(this).pos().x().to_bits(),
+                (offset + DBaseActor::at(this).pos().y()).to_bits(),
+                platform::read_u32(crate::platform::rel(0x807C_AB5C)),
+            ],
+        );
         abi_call5!(
             0x8016_C890,
             crate::platform::rel(0x807F_5E5Cu32),
@@ -547,34 +576,40 @@ pub unsafe fn da_kokoopa_ring_execute_state_move(this: usize) {
         );
         let mut matrix = crate::platform::GuestLocal::at_frame_unwritten(0x34, [0u32; 3]);
         abi_call2!(0x8006_CED0, matrix.as_mut_ptr(), this);
+        let sound = platform::read_u32(0x8042_9D60);
+        let underwater = DaKokoopaRing::at(this).unk_1040();
         let mut snapshot = crate::platform::GuestLocal::at_frame_unwritten(0x20, [0u32; 2]);
         abi_call2!(0x8006_A4B0, snapshot.as_mut_ptr(), matrix.as_mut_ptr());
         abi_call5!(
             0x8019_8FC0,
-            platform::read_u32(0x8042_9D60),
+            sound,
             0x54E,
             snapshot.as_mut_ptr(),
-            DaKokoopaRing::at(this as usize).unk_1040() as u32,
+            underwater as u32,
             0
         );
     }
 
     let wall = abi_call2!(0x8006_FA40, this + DActor::OFFSET_BC, 0);
     if wall != 0 {
-        let old = DBaseActor::at(this as usize).speed().x();
-        let next = DaKokoopaRing::at(this as usize).spacing() + platform::read_f32(crate::platform::rel(0x807C_ABB8));
-        DActor::at(this as usize).set_facing(DActor::at(this as usize).facing() ^ 1);
-        DBaseActor::at(this as usize).speed().set_x(-old);
-        DaKokoopaRing::at(this as usize).set_spacing(next);
-        let mut offset = DaKokoopaRing::at(this as usize).offset();
+        let old = DBaseActor::at(this).speed().x();
+        let next = DaKokoopaRing::at(this).spacing()
+            + platform::read_f32(crate::platform::rel(0x807C_ABB8));
+        DActor::at(this).set_facing(DActor::at(this).facing() ^ 1);
+        DBaseActor::at(this).speed().set_x(-old);
+        DaKokoopaRing::at(this).set_spacing(next);
+        let mut offset = DaKokoopaRing::at(this).offset();
         if platform::read_f32(crate::platform::rel(0x807C_AB48)) <= -old {
             offset = -offset;
         }
-        let mut position = crate::platform::GuestLocal::at_frame(0x4c, [
-            (offset + DBaseActor::at(this as usize).pos().x()).to_bits(),
-            DBaseActor::at(this as usize).pos().y().to_bits(),
-            platform::read_u32(crate::platform::rel(0x807C_AB5C)),
-        ]);
+        let mut position = crate::platform::GuestLocal::at_frame(
+            0x4c,
+            [
+                (offset + DBaseActor::at(this).pos().x()).to_bits(),
+                DBaseActor::at(this).pos().y().to_bits(),
+                platform::read_u32(crate::platform::rel(0x807C_AB5C)),
+            ],
+        );
         // observed: the C reuses `Wm_we_ringhit` here; the ringkira string is
         // only used by the virtual call below.
         abi_call5!(
@@ -587,32 +622,39 @@ pub unsafe fn da_kokoopa_ring_execute_state_move(this: usize) {
         );
         let mut matrix = crate::platform::GuestLocal::at_frame_unwritten(0x28, [0u32; 3]);
         abi_call2!(0x8006_CED0, matrix.as_mut_ptr(), this);
+        let sound = platform::read_u32(0x8042_9D60);
+        let underwater = DaKokoopaRing::at(this).unk_1040();
         let mut snapshot = crate::platform::GuestLocal::at_frame_unwritten(0x18, [0u32; 2]);
         abi_call2!(0x8006_A4B0, snapshot.as_mut_ptr(), matrix.as_mut_ptr());
         abi_call5!(
             0x8019_8FC0,
-            platform::read_u32(0x8042_9D60),
+            sound,
             0x54E,
             snapshot.as_mut_ptr(),
-            DaKokoopaRing::at(this as usize).unk_1040() as u32,
+            underwater as u32,
             0
         );
     }
 
-    if DaKokoopaRing::at(this as usize).unk_1040() == 0 && probe == 1 {
-        DaKokoopaRing::at(this as usize).set_unk_1040(1);
-        platform::in_frame(crate::platform::rel(0x806B_7B70u32), || probe_down_emit_impact_806b7b70(this, *height));
-    } else if DaKokoopaRing::at(this as usize).unk_1040() != 0 && probe == 0 {
-        DaKokoopaRing::at(this as usize).set_unk_1040(0);
+    if DaKokoopaRing::at(this).unk_1040() == 0 && probe == 1 {
+        DaKokoopaRing::at(this).set_unk_1040(1);
+        platform::in_frame(crate::platform::rel(0x806B_7B70u32), || {
+            probe_down_emit_impact_806b7b70(this, *height)
+        });
+    } else if DaKokoopaRing::at(this).unk_1040() != 0 && probe == 0 {
+        DaKokoopaRing::at(this).set_unk_1040(0);
+        let ceiling_object = platform::read_u32(0x8042_9E00) as usize;
         let surface = call_f32x2_u32x2(
             0x8007_5270,
-            DBaseActor::at(this as usize).pos().x(),
+            DBaseActor::at(this).pos().x(),
             ceiling - RecGlobal80429e00::at(ceiling_object).unk_44(),
-            DActor::at(this as usize).layer() as u32,
+            DActor::at(this).layer() as u32,
             (height.as_mut_ptr() as *mut f32) as u32,
         );
         if surface == 1 {
-            platform::in_frame(crate::platform::rel(0x806B_7B70u32), || probe_down_emit_impact_806b7b70(this, *height));
+            platform::in_frame(crate::platform::rel(0x806B_7B70u32), || {
+                probe_down_emit_impact_806b7b70(this, *height)
+            });
         }
     }
 
@@ -624,7 +666,7 @@ pub unsafe fn da_kokoopa_ring_execute_state_move(this: usize) {
         crate::platform::rel(0x807F_5E00u32),
         0x8037_7DC8
     );
-    let vtable = DaKokoopaRing::at(this as usize).unk_1604() as usize;
+    let vtable = DaKokoopaRing::at(this).unk_1604() as usize;
     abi_call6!(
         platform::read_u32(vtable + 0xA0) as usize,
         this + DaKokoopaRing::OFFSET_UNK_1604,
@@ -635,10 +677,13 @@ pub unsafe fn da_kokoopa_ring_execute_state_move(this: usize) {
         0
     );
 
-    if DBaseActor::at(this as usize).pos().x() < platform::read_f32(crate::platform::rel(0x807C_AB78))
-        || (extract_fourth_nibble_806b7860(this) == 0 && (DaKokoopaRing::at(this as usize).unk_1044() as i32) > 999)
+    if DBaseActor::at(this).pos().x() < platform::read_f32(crate::platform::rel(0x807C_AB78))
+        || (extract_fourth_nibble_806b7860(this) == 0
+            && (DaKokoopaRing::at(this).unk_1044() as i32) > 999)
     {
-        platform::in_frame(crate::platform::rel(0x806B_7690u32), || emit_ringburst_effects_806b7690(this));
+        platform::in_frame(crate::platform::rel(0x806B_7690u32), || {
+            emit_ringburst_effects_806b7690(this)
+        });
     }
 }
 

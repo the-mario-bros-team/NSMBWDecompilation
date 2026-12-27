@@ -476,12 +476,6 @@ pub unsafe fn load_larry_block_model_80712b90(actor: usize) {
         0x20
     );
 
-    let params = DaObjLarry::at(actor).unk_6d0() as usize;
-    let first = platform::read_i32(params);
-    let second = platform::read_i32(params + 4);
-    let medium = first == 4 && second == 7;
-    let large = first == 5 && second == 7;
-
     // unknown: 0x800DF180 is the main.dol BRRES loader.
     let resource = abi_call3!(
         0x800D_F180,
@@ -490,6 +484,12 @@ pub unsafe fn load_larry_block_model_80712b90(actor: usize) {
         crate::platform::rel(0x8080_6C7Cu32)
     );
     DaObjLarry::at(actor).set_res_file(resource);
+
+    let params = DaObjLarry::at(actor).unk_6d0() as usize;
+    let first = platform::read_i32(params);
+    let second = platform::read_i32(params + 4);
+    let medium = first == 4 && second == 7;
+    let large = first == 5 && second == 7;
 
     let pane = if medium {
         crate::platform::rel(0x8080_6CACu32)
@@ -541,12 +541,12 @@ pub unsafe fn load_larry_block_model_80712b90(actor: usize) {
         crate::platform::rel(0x8080_6CD4u32)
     };
     let magic = abi_call2!(0x8023_A270, actor + DaObjLarry::OFFSET_RES_FILE, magic_pane);
-    let mut magic_pane_source = crate::platform::GuestLocal::at_frame(0xC, [pane]);
+    let magic_model = crate::platform::GuestLocal::at_frame(0xC, [model]);
     let mut magic_source = crate::platform::GuestLocal::at_frame(8, [magic]);
     abi_call6!(
         0x8016_7420,
         actor + DaObjLarry::OFFSET_TEX_SRT_ANIM,
-        magic_pane_source.as_mut_ptr() as u32,
+        magic_model.as_mut_ptr() as u32,
         magic_source.as_mut_ptr() as u32,
         actor + DaObjLarry::OFFSET_ALLOCATOR,
         0,
@@ -576,8 +576,8 @@ pub unsafe fn load_larry_block_model_80712b90(actor: usize) {
     } else {
         crate::platform::rel(0x8080_6CD4u32)
     };
-    let mut pane_slot = crate::platform::GuestLocal::at_frame(0x24, [pane]);
-    let entry = abi_call2!(0x8023_B760, pane_slot.as_mut_ptr() as u32, mt_pane);
+    let model_slot = crate::platform::GuestLocal::at_frame(0x24, [model]);
+    let entry = abi_call2!(0x8023_B760, model_slot.as_mut_ptr() as u32, mt_pane);
     DaObjLarry::at(actor).set_unk_6e0(RecResultOf8023b760ObjLarry::at(entry as usize).unk_c() as u8);
     abi_call1!(0x8006_90E0, actor + DaObjLarry::OFFSET_ALLOCATOR);
 }

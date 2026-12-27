@@ -1061,10 +1061,14 @@ pub unsafe fn initialize_state_throw_807278f0(this: usize) {
     let launch = crate::game::layouts::Rel807CD2B8Record::at(crate::platform::rel(0x807C_D2B8)).entry(direction)
         + platform::read_f32(crate::platform::rel(0x807C_D2C0)) * DBaseActor::at(carrier).speed().x();
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(platform::read_f32(crate::platform::rel(0x807C_D2C4)));
-    crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(0.0);
+    DBaseActor::at(this)
+        .speed()
+        .set_z(platform::read_f32(crate::platform::rel(0x807C_D270)));
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(launch);
 
-    crate::platform::in_frame(crate::platform::rel(0x8072_72C0u32), || follow_carrier_position_807272c0(this));
+    crate::platform::in_frame(crate::platform::rel(0x8072_72C0u32), || {
+        follow_carrier_position_807272c0(this)
+    });
 
     crate::game::layouts::DaPropBlock::at(this as usize).set_unk_864(0x12);
     crate::game::layouts::DaPropBlock::at(this as usize).set_unk_868(0);
@@ -1081,7 +1085,8 @@ pub unsafe fn initialize_state_throw_807278f0(this: usize) {
     );
     crate::game::layouts::DaPropBlock::at(this as usize).set_unk_888(0);
     crate::game::layouts::DaPropBlock::at(this as usize).set_unk_884(0);
-    let mask = 1u8 << ((crate::game::layouts::DActor::at(this as usize).owner_player() as u8) as u32 & 7);
+    let owner = crate::game::layouts::DActor::at(this).owner_player();
+    let mask = 1u8.checked_shl(owner as u32 & 63).unwrap_or(0);
     crate::game::layouts::DBaseActor::at(this as usize).set_unk_125(crate::game::layouts::DBaseActor::at(this as usize).unk_125() & !mask);
     crate::game::layouts::DBaseActor::at(this as usize).pos().set_z(f32::from_bits(crate::game::layouts::DaPropBlock::at(this as usize).unk_850()));
 }

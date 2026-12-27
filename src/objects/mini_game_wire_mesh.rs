@@ -157,12 +157,16 @@ pub unsafe fn update_player_ami_roll(actor: usize, index: u8) {
     DBaseActor::at(player).speed().set_y(scale);
     DBaseActor::at(player).speed().set_z(scale);
 
-    let offset = actor + index as usize * 4;
-    DaMiniGameWireMeshOffset::at(offset as usize).set_unk_744(DBaseActor::at(player).pos().x() - DBaseActor::at(actor).pos().x());
-    DaMiniGameWireMeshOffset::at(offset as usize).set_unk_754(DBaseActor::at(player).pos().y() - DBaseActor::at(actor).pos().y());
-    DaMiniGameWireMeshOffset::at(offset as usize).set_unk_764(DBaseActor::at(player).pos().z() - DBaseActor::at(actor).pos().z());
+    let slot = index as i8 as isize;
+    let offset = actor.wrapping_add_signed(slot * 4);
+    DaMiniGameWireMeshOffset::at(offset)
+        .set_unk_744(DBaseActor::at(player).pos().x() - DBaseActor::at(actor).pos().x());
+    DaMiniGameWireMeshOffset::at(offset)
+        .set_unk_754(DBaseActor::at(player).pos().y() - DBaseActor::at(actor).pos().y());
+    DaMiniGameWireMeshOffset::at(offset)
+        .set_unk_764(DBaseActor::at(player).pos().z() - DBaseActor::at(actor).pos().z());
 
-    let flag = actor + index as usize;
+    let flag = actor.wrapping_add_signed(slot);
     DaMiniGameWireMeshFlag::at(flag).set_unk_8c0(DaPlBase::at(player).unk_1035());
     DaMiniGameWireMeshFlag::at(flag).set_unk_8c4(1);
 }
@@ -910,13 +914,19 @@ pub unsafe fn position_wire_slot_806fb610(this: usize, angle: i16, index: i32) {
     let cosine = f32_of_f32(0x8023_7C40, radians);
     let sine = f32_of_f32(0x8023_7BD0, radians);
 
-    DBaseActor::at(target).pos().set_x(crate::game::layouts::DaMiniGameWireMesh::at(this as usize).unk_738() + cosine * a + sine * b);
-    DBaseActor::at(target).pos().set_z(crate::game::layouts::DaMiniGameWireMesh::at(this as usize).unk_740() + (cosine * b - sine * a));
+    DBaseActor::at(target)
+        .pos()
+        .set_x(DaMiniGameWireMesh::at(this).unk_738() + (cosine * a + sine * b));
+    DBaseActor::at(target)
+        .pos()
+        .set_z(DaMiniGameWireMesh::at(this).unk_740() + (cosine * b - sine * a));
 
     // observed: the lean helper is given `this`, not `target`, and the angle it
     // receives is `this[0x102]`.
     let code = (crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16) as i16 as i32;
-    let value = crate::platform::in_frame(crate::platform::rel(0x806F_B540u32), || compute_lean_factor_806fb540(this, code, a));
+    let value = crate::platform::in_frame(crate::platform::rel(0x806F_B540u32), || {
+        compute_lean_factor_806fb540(this, code, a)
+    });
     DBaseActor::at(target).scale().set_x(value);
     DBaseActor::at(target).scale().set_y(value);
     DBaseActor::at(target).scale().set_z(value);

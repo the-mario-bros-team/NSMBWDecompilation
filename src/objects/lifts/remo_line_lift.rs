@@ -306,8 +306,11 @@ pub unsafe fn initialize_state_move_80729770(actor: usize) {
 /// medium - all clamps and stores are literal; the role of the `0x800D8BB0`
 /// player-hint call and of `+0x5F2` are inferred.
 pub unsafe fn execute_state_move_80729820(actor: usize) {
-    let mut player = crate::platform::GuestLocal::<u32>::at_frame_unwritten(8, 0u32);
-    let changed = crate::platform::in_frame(crate::platform::rel(0x8072_8F50u32), || update_remo_line_lift_player_80728f50(actor, (player.as_mut_ptr() as *mut u32) as usize));
+    let player = crate::platform::GuestLocal::<u32>::at_frame_unwritten(8, 0u32);
+    let player_ptr = player.as_mut_ptr() as usize;
+    let changed = crate::platform::in_frame(crate::platform::rel(0x8072_8F50u32), || {
+        update_remo_line_lift_player_80728f50(actor, player_ptr)
+    });
     if changed != 0 {
         return;
     }
@@ -315,9 +318,10 @@ pub unsafe fn execute_state_move_80729820(actor: usize) {
     // clamp(+0x5E4 + step, 0x807CD370, 0x807CD340)
     let upper = platform::read_f32(crate::platform::rel(0x807C_D340));
     let candidate = DaRemoLineLift::at(actor).speed_accumulator() + DaRemoLineLift::at(actor).speed_step();
-    let mut step = upper;
-    if candidate < upper {
-        step = candidate;
+    let mut step = candidate;
+    if candidate >= upper {
+        step = upper;
+    } else {
         let floor = platform::read_f32(crate::platform::rel(0x807C_D370));
         if candidate <= floor {
             step = floor;
@@ -328,9 +332,10 @@ pub unsafe fn execute_state_move_80729820(actor: usize) {
     let height_cap = platform::read_f32(crate::platform::rel(0x807C_D374));
     let combined = DaRemoLineLift::at(actor).height_accumulator() + step;
     DaRemoLineLift::at(actor).set_speed_accumulator(step);
-    let mut height = height_cap;
-    if combined < height_cap {
-        height = combined;
+    let mut height = combined;
+    if combined >= height_cap {
+        height = height_cap;
+    } else {
         let floor = platform::read_f32(crate::platform::rel(0x807C_D378));
         if combined <= floor {
             height = floor;

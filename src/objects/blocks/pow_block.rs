@@ -353,7 +353,10 @@ pub unsafe fn execute_state_throw_80725270(actor: usize) {
     abi_call3!(0x8015_F4F0, actor + DBaseActor::OFFSET_ANGLE + 2, 0, 0x200);
 
     if crate::game::layouts::DaPowBlock::at(actor as usize).unk_4bc() == 0 {
-        let mut probe = crate::platform::GuestLocal::at_frame(8, [platform::read_f32(crate::platform::rel(0x807C_D1BC)), 0.0]);
+        let mut probe = crate::platform::GuestLocal::at_frame(
+            8,
+            [platform::read_f32(crate::platform::rel(0x807C_D1BC))],
+        );
         let kind = call_f32x2_u32x2(
             0x8007_5270,
             crate::game::layouts::DBaseActor::at(actor as usize).pos().x(),
@@ -499,8 +502,9 @@ pub unsafe fn execute_state_throw_80725270(actor: usize) {
             vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8083_0518));
         }
     } else {
-        let left = crate::game::layouts::DBaseActor::at(actor as usize).speed().x() < platform::read_f32(crate::platform::rel(0x807C_D1BC));
-        crate::game::layouts::DActor::at(actor as usize).set_facing(left as u8);
+        let right = DBaseActor::at(actor).speed().x()
+            >= platform::read_f32(crate::platform::rel(0x807C_D1BC));
+        DActor::at(actor).set_facing(!right as u8);
         crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(platform::read_f32(crate::platform::rel(0x807C_D1BC)));
         vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8083_0558));
     }

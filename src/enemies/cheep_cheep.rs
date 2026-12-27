@@ -451,23 +451,17 @@ pub unsafe fn da_en_puku_execute_state_water_move(actor: usize) {
         let value = body.speed().y() + read_f32(crate::platform::rel(TILT_STEP_CLAMPED) + index * 4);
         body.speed().set_y(value);
         let limit = read_f32(crate::platform::rel(TILT_LIMIT_CLAMPED) + index * 4);
-        // observed: the turn-around stores `f1` (the stepped value) again, not
-        // the limit - `0x80AE8BE8`/`0x80AE8C0C` are `stfs f1,+0xEC` after the
-        // value was already committed at `0x80AE8BC8`; only the phase advances.
-        if phase & 1 == 0 {
-            if value <= limit {
-                body.speed().set_y(value);
-                puku.set_tilt_phase(phase.wrapping_add(1));
-            }
-        } else if limit <= value {
-            body.speed().set_y(value);
+        if (index == 0 && value <= limit) || (index != 0 && value >= limit) {
+            body.speed().set_y(limit);
             puku.set_tilt_phase(phase.wrapping_add(1));
         }
     }
 
     let mut direction = crate::platform::GuestLocal::at_frame(8, [body.speed().x(), body.speed().y(), zero]);
     call1(0x8017_0A00, direction.as_mut_ptr() as u32);
-    platform::in_frame(crate::platform::rel(0x80AE_7810u32), || blend_yaw_toward(actor, direction.as_mut_ptr() as usize, 0x100));
+    platform::in_frame(crate::platform::rel(0x80AE_7810u32), || {
+        blend_yaw_toward(actor, direction.as_mut_ptr() as usize, 0x100)
+    });
     call1(D_BASE_ACTOR_CALC_SPEED_X, actor as u32);
     call1(D_BASE_ACTOR_POS_MOVE, actor as u32);
     platform::in_frame(crate::platform::rel(0x80AE_7240u32), || clip_latch_a(actor));

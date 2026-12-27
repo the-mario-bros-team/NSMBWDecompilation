@@ -290,9 +290,12 @@ pub unsafe fn init_item_ivy_variant_80a8aa90(actor: usize) -> u32 {
     DBaseActor::at(actor).angle().set_x((0) as i16);
     DBaseActor::at(actor).angle().set_y((0) as i16);
     DBaseActor::at(actor).angle().set_z((0) as i16);
-    crate::platform::in_frame(crate::platform::rel(0x80A8_AE30u32), || bind_tsuta_model_80a8ae30(actor));
+    crate::platform::in_frame(crate::platform::rel(0x80A8_AE30u32), || {
+        bind_tsuta_model_80a8ae30(actor)
+    });
 
-    let mut probe = crate::platform::GuestLocal::at_frame(0x14, [0u32; 4]);
+    // The collision descriptor also includes the three zero words at r1+0x24..0x2C.
+    let mut probe = crate::platform::GuestLocal::at_frame(0x14, [0u32; 7]);
     if DaEnItemIvy::at(actor).unk_6e8() == 0 {
         DaEnItemIvy::at(actor).set_unk_6f0(0);
         DaEnItemIvy::at(actor).set_unk_6e4(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E74C))));
@@ -300,12 +303,16 @@ pub unsafe fn init_item_ivy_variant_80a8aa90(actor: usize) -> u32 {
             DBaseActor::at(actor).angle().set_z((0x8000 as u16) as i16);
         }
         probe[1] = platform::read_u32(crate::platform::rel(DAT_80B2E74C));
-        crate::platform::in_frame(crate::platform::rel(0x80A8_ACF0u32), || rebuild_ivy_matrix_80a8acf0(actor));
+        crate::platform::in_frame(crate::platform::rel(0x80A8_ACF0u32), || {
+            rebuild_ivy_matrix_80a8acf0(actor)
+        });
         switch_state(actor, crate::platform::rel(DESC_80B73BF8));
     } else {
         DActor::at(actor).set_exec_stop_mask(DActor::at(actor).exec_stop_mask() & 0xF7);
         switch_state(actor, crate::platform::rel(DESC_80B73C78));
-        crate::platform::in_frame(crate::platform::rel(0x80A8_ACF0u32), || rebuild_ivy_matrix_80a8acf0(actor));
+        crate::platform::in_frame(crate::platform::rel(0x80A8_ACF0u32), || {
+            rebuild_ivy_matrix_80a8acf0(actor)
+        });
         probe[1] = (DaEnItemIvy::at(actor).unk_6dc() - DBaseActor::at(actor).pos().y()).to_bits();
     }
     probe[0] = platform::read_u32(crate::platform::rel(DAT_80B2E750));
@@ -415,19 +422,19 @@ pub unsafe fn rebuild_ivy_matrix_80a8acf0(actor: usize) {
 
     // observed: the middle angle goes to 0x8016EDD0, the first to 0x8016ECB0
     // and the third to 0x8016EEF0.
-    let mut middle_angle = crate::platform::GuestLocal::new( [angles[1]]);
+    let mut middle_angle = crate::platform::GuestLocal::at_frame(0x10, [angles[1]]);
     call2(
         FN_8016EDD0,
         (actor + DBaseActor::OFFSET_MATRIX) as u32,
         middle_angle.as_mut_ptr() as u32,
     );
-    let mut first_angle = crate::platform::GuestLocal::new( [angles[0]]);
+    let mut first_angle = crate::platform::GuestLocal::at_frame(0xC, [angles[0]]);
     call2(
         FN_8016ECB0,
         (actor + DBaseActor::OFFSET_MATRIX) as u32,
         first_angle.as_mut_ptr() as u32,
     );
-    let mut third_angle = crate::platform::GuestLocal::new( [angles[2]]);
+    let mut third_angle = crate::platform::GuestLocal::at_frame(8, [angles[2]]);
     call2(
         FN_8016EEF0,
         (actor + DBaseActor::OFFSET_MATRIX) as u32,
@@ -435,7 +442,10 @@ pub unsafe fn rebuild_ivy_matrix_80a8acf0(actor: usize) {
     );
 
     call2(FN_8016A170, (actor + DaEnItemIvy::OFFSET_UNK_54C) as u32, (actor + DBaseActor::OFFSET_MATRIX) as u32);
-    let mut scale = crate::platform::GuestLocal::new( [platform::read_u32(crate::platform::rel(DAT_80B2E748)); 3]);
+    let mut scale = crate::platform::GuestLocal::at_frame(
+        0x1C,
+        [platform::read_u32(crate::platform::rel(DAT_80B2E748)); 3],
+    );
     call2(
         FN_8016A150,
         (actor + DaEnItemIvy::OFFSET_UNK_54C) as u32,
@@ -443,7 +453,7 @@ pub unsafe fn rebuild_ivy_matrix_80a8acf0(actor: usize) {
     );
     call2(FN_8016A1A0, (actor + DaEnItemIvy::OFFSET_UNK_54C) as u32, 0);
 
-    let mut matrix = crate::platform::GuestLocal::new( [0u32; 12]);
+    let mut matrix = crate::platform::GuestLocal::at_frame_unwritten(0x38, [0u32; 12]);
     call3(
         FN_80168180,
         (actor + DaEnItemIvy::OFFSET_UNK_54C) as u32,
@@ -502,7 +512,7 @@ pub unsafe fn bind_tsuta_model_80a8ae30(actor: usize) {
     DaEnItemIvy::at(actor).set_unk_548(resource);
 
     let model = call2(FN_80239E30, (actor + DaEnItemIvy::OFFSET_UNK_548) as u32, crate::platform::rel(STR_BLOCK_TSUTA) as u32);
-    let mut model_slot = crate::platform::GuestLocal::new( [model]);
+    let mut model_slot = crate::platform::GuestLocal::at_frame(0x20, [model]);
     call6(
         FN_80169D90,
         (actor + DaEnItemIvy::OFFSET_UNK_54C) as u32,
@@ -517,8 +527,8 @@ pub unsafe fn bind_tsuta_model_80a8ae30(actor: usize) {
     if DaEnItemIvy::at(actor).unk_6e8() == 0 {
         call2(FN_8016A000, (actor + DaEnItemIvy::OFFSET_UNK_54C) as u32, (actor + 0x524) as u32);
         let animation = call2(FN_8023A0B0, (actor + DaEnItemIvy::OFFSET_UNK_548) as u32, crate::platform::rel(STR_UP_ANIM) as u32);
-        let mut model_slot = crate::platform::GuestLocal::new( [model]);
-        let mut animation_slot = crate::platform::GuestLocal::new( [animation]);
+        let mut model_slot = crate::platform::GuestLocal::at_frame(0x1C, [model]);
+        let mut animation_slot = crate::platform::GuestLocal::at_frame(0x18, [animation]);
         call5(
             FN_801650D0,
             (actor + 0x58C) as u32,
@@ -527,7 +537,7 @@ pub unsafe fn bind_tsuta_model_80a8ae30(actor: usize) {
             (actor + 0x52C) as u32,
             0,
         );
-        let mut clip = crate::platform::GuestLocal::new( [animation]);
+        let mut clip = crate::platform::GuestLocal::at_frame(0x2C, [animation]);
         call4(
             FN_801651F0,
             (actor + 0x58C) as u32,
@@ -547,8 +557,8 @@ pub unsafe fn bind_tsuta_model_80a8ae30(actor: usize) {
             (actor + DaEnItemIvy::OFFSET_UNK_548) as u32,
             crate::platform::rel(STR_WAIT_80B4EF00) as u32,
         );
-        let mut model_slot = crate::platform::GuestLocal::new( [model]);
-        let mut animation_slot = crate::platform::GuestLocal::new( [animation]);
+        let mut model_slot = crate::platform::GuestLocal::at_frame(0x14, [model]);
+        let mut animation_slot = crate::platform::GuestLocal::at_frame(0x10, [animation]);
         call5(
             FN_801650D0,
             (actor + 0x58C) as u32,
@@ -557,7 +567,7 @@ pub unsafe fn bind_tsuta_model_80a8ae30(actor: usize) {
             (actor + 0x52C) as u32,
             0,
         );
-        let mut clip = crate::platform::GuestLocal::new( [animation]);
+        let mut clip = crate::platform::GuestLocal::at_frame(0x28, [animation]);
         call4(
             FN_801651F0,
             (actor + 0x58C) as u32,
@@ -574,8 +584,8 @@ pub unsafe fn bind_tsuta_model_80a8ae30(actor: usize) {
     }
 
     let animation = call2(FN_8023A270, (actor + DaEnItemIvy::OFFSET_UNK_548) as u32, crate::platform::rel(STR_UP_ANIM) as u32);
-    let mut model_slot = crate::platform::GuestLocal::new( [model]);
-    let mut animation_slot = crate::platform::GuestLocal::new( [animation]);
+    let mut model_slot = crate::platform::GuestLocal::at_frame(0xC, [model]);
+    let mut animation_slot = crate::platform::GuestLocal::at_frame(8, [animation]);
     call6(
         FN_80167420,
         (actor + DaEnItemIvy::OFFSET_UNK_5C8) as u32,
@@ -585,7 +595,7 @@ pub unsafe fn bind_tsuta_model_80a8ae30(actor: usize) {
         0,
         1,
     );
-    let mut clip = crate::platform::GuestLocal::new( [animation]);
+    let mut clip = crate::platform::GuestLocal::at_frame(0x24, [animation]);
     call5(
         FN_80167800,
         (actor + DaEnItemIvy::OFFSET_UNK_5C8) as u32,
