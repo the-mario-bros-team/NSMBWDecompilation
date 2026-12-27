@@ -183,7 +183,8 @@ pub unsafe fn message_changeto_full_size(text: usize) {
         if value == 0x20 {
             UirMessageUnit::at(unit).set_unk_0(0x3000);
         } else if value > 0x20 && value < 0x7f {
-            UirMessageUnit::at(unit).set_unk_0(value - 0x120);
+            // addis +1, addi -0x120, sth retain the low 16 bits.
+            UirMessageUnit::at(unit).set_unk_0(value.wrapping_sub(0x120));
         }
         unit += 2;
         remaining -= 1;

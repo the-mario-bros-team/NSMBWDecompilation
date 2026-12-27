@@ -40971,15 +40971,21 @@ pub unsafe fn d_bg_gm_execute(this: usize) -> u32 {
     }
 
     // Phase 5: fade and the random-model refresh.
+    let at_endpoint = |fade: f32| fade <= read_f32(W287_F_ZERO) || fade >= read_f32(W287_F_ONE);
     let fade = bg_gm.unk_8fe9c();
     bg_gm.set_unk_90014(bg_gm.unk_9000c());
-    if fade < read_f32(W287_F_ONE) {
+    if at_endpoint(fade) {
         let present = w287_call0(W287_FUN_8005FFB0);
         let one = present == 1;
-        if !one || bg_gm.unk_900c6() != 0 {
+        if one || bg_gm.unk_900c6() != 0 {
             let pick = w287_call0(W287_FUN_8005FC70) as u8;
-            let table = W287_TBL_802F5908;
-            bg_gm.set_unk_90025(RecDBgGmExecuteTable::at(table).unk_0(pick as usize));
+            let table = crate::platform::GuestLocal::at_frame(
+                0x70,
+                core::array::from_fn::<u8, 16, _>(|i| platform::read_u8(W287_TBL_802F5908 + i)),
+            );
+            bg_gm.set_unk_90025(
+                RecDBgGmExecuteTable::at(table.as_ptr() as usize).unk_0(pick as usize),
+            );
             bg_gm.set_unk_90024(0);
         } else {
             bg_gm.set_unk_90024(1);
@@ -40991,14 +40997,16 @@ pub unsafe fn d_bg_gm_execute(this: usize) -> u32 {
         if bg_gm.unk_90024() == 0 {
             bg_gm.set_unk_8fe9c(read_f32(W287_F_ZERO));
             platform::call1(W287_FUN_80079710, this as u32);
-            let pick = w287_call0(W287_FUN_8005FC70) as u8;
-            bg_gm.set_unk_90025(pick);
-            let object = platform::call1(W287_FUN_8005F900, pick as u32) as usize;
-            let mut position = crate::platform::GuestLocal::new([
-                Rec80154f60Object::at(object).unk_152c(),
-                Rec80154f60Object::at(object).unk_1530(),
-                Rec80154f60Object::at(object).unk_1534(),
-            ]);
+            w287_call0(W287_FUN_8005FC70);
+            let object = platform::call1(W287_FUN_8005F900, bg_gm.unk_90025() as u32) as usize;
+            let mut position = crate::platform::GuestLocal::at_frame(
+                0x64,
+                [
+                    Rec80154f60Object::at(object).unk_152c(),
+                    Rec80154f60Object::at(object).unk_1530(),
+                    Rec80154f60Object::at(object).unk_1534(),
+                ],
+            );
             let _ = platform::call3(
                 W287_FUN_8007A6C0,
                 this as u32,
@@ -41008,13 +41016,13 @@ pub unsafe fn d_bg_gm_execute(this: usize) -> u32 {
             if bg_gm.unk_900c6() != 0 && bg_gm.unk_90118() == 0 {
                 platform::call1(W287_FUN_80079E80, this as u32);
             }
-            if bg_gm.unk_8fe9c() < read_f32(W287_F_ONE) {
+            if at_endpoint(bg_gm.unk_8fe9c()) {
                 bg_gm.set_unk_90bdc(read_f32(W287_F_ZERO));
             }
         } else {
             bg_gm.set_unk_8fe9c(read_f32(W287_F_ONE));
             platform::call2(W287_FUN_8007AB70, this as u32, 0);
-            if bg_gm.unk_8fe9c() < read_f32(W287_F_ONE) {
+            if at_endpoint(bg_gm.unk_8fe9c()) {
                 bg_gm.set_unk_90bdc(read_f32(W287_F_ONE));
             }
         }

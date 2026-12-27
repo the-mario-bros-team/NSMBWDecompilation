@@ -21067,7 +21067,13 @@ pub unsafe fn nw4r_g3d_detail_dcc_unnamed_g3d_xsi_cpp_make_tex_srt_mtx_rt(out: u
     output.set_unk_14(cos);
     output.set_unk_18(zero);
     let y = fsubs(-cos as f64, fmuls(sin as f64, a) as f64);
-    let offset = fadds(y as f64, fmuls(cos as f64, b) as f64);
+    let product = fmuls(cos as f64, b);
+    // fadds f1,f2,f1 uses the negated cosine term as the first operand.
+    let offset = if y.is_nan() && product.is_nan() {
+        f32::from_bits(y.to_bits() | 0x0040_0000)
+    } else {
+        fadds(y as f64, product as f64)
+    };
     output.set_unk_1c(fadds(base, offset as f64));
 }
 
@@ -27633,7 +27639,14 @@ pub unsafe fn nw4r_g3d_scn_root_calc_anm_scn(this: usize) {
 pub unsafe fn nw4r_g3d_camera_update_camera_mtx(holder: usize) {
     use crate::platform::{fadds, fmadds, fmuls, fsubs};
     let m = |a: f32, c: f32| fmuls(a as f64, c as f64);
-    let add = |a: f32, b: f32| fadds(a as f64, b as f64);
+    let add = |a: f32, b: f32| {
+        if a.is_nan() && b.is_nan() {
+            // Preserve the first lane's sign through ps_sum0 and the following fneg.
+            f32::from_bits(a.to_bits() | 0x0040_0000)
+        } else {
+            fadds(a as f64, b as f64)
+        }
+    };
     let sub = |a: f32, b: f32| fsubs(a as f64, b as f64);
     let object = read_u32(holder) as usize;
     // observed: `psq_l (y, z)` and `psq_l (x, 1)` from `+0x74`, `ps_mul`,
