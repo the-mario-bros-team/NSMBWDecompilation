@@ -6,6 +6,7 @@
 //! * [`assets`]: typed asset IDs, disc paths and archive member lookup.
 //! * [`audio`]: native sound, instrument bank, wave and stream lookup.
 //! * [`scene`]: native course areas, zone spawns, paths and shared assets.
+//! * [`course_package`]: scenes with resolved actors, tile tables, lighting and music.
 //! * [`profiles`]: sprite IDs, named actor profiles and spawn geometry from main.dol.
 //! * [`tileset_behavior`]: per-tile collision, slope geometry and interaction flags.
 //! * [`banner`]: the opening banner, icon and sound metadata.
@@ -16,8 +17,10 @@
 //!   `course<n>_bgdatL<0-2>.bin` tile layers.
 //! * [`recordings`]: Super Guide, hint and title recordings grouped by player track.
 //! * [`environment`]: lights, light maps, fog and depth of field from Env archives.
+//! * [`effect_catalog`]: project-scoped particle emitters, children and textures.
 //! * [`worldmap`]: map points, routes and collection coin course order.
 //! * [`worldmap_graph`]: section-aware paths and save-based progression.
+//! * [`worldmap_package`]: map models, layouts, localized labels and live progression.
 //! * [`save`]: read and write the player's `wiimj2d.sav` with block CRCs.
 //! * [`bmg`]: message files (`wii_mj2d.bmg` in `Message/Message.arc`).
 //! * [`brlyt`] and [`brlan`]: the 2D screens of `Layout/` and their animations.
@@ -43,8 +46,10 @@ pub mod brsar;
 pub mod brstm;
 pub mod bti;
 pub mod course;
+pub mod course_package;
 pub mod csv;
 pub mod demo;
+pub mod effect_catalog;
 pub mod egg;
 pub mod environment;
 pub mod home;
@@ -64,6 +69,7 @@ pub mod tileset_behavior;
 pub mod tpl;
 pub mod worldmap;
 pub mod worldmap_graph;
+pub mod worldmap_package;
 
 use std::fmt;
 
