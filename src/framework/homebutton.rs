@@ -192,13 +192,11 @@ pub unsafe fn homebutton_home_button_init_sound(this: usize) {
 pub unsafe fn homebutton_home_button_init_battery(this: usize, players: usize) {
     let homebutton_home_button = HomebuttonHomeButton::at(this);
     for player in 0..4usize {
-        let connected = RecHomebuttonHomeButtonInitBatteryPlayers::at(players).unk_0_by_4(player) != 0;
+        let connected =
+            RecHomebuttonHomeButtonInitBatteryPlayers::at(players).unk_0_by_4(player * 4) != 0;
 
         // observed: `iVar4` advances by one word per player, so the owner is
         // `this + 0x23C + player * 4`.
-        let layout_owner = HomebuttonHomeButton::at(this).unk_23c_by_4(player) as usize;
-        let layout_owner_view = HbLayoutOwner::at(layout_owner);
-        let layout = layout_owner_view.unk_10() as usize;
 
         // observed: `N_Trans` is hidden when the slot word is zero.
         let show = if connected { 1u8 } else { 0u8 };
@@ -206,6 +204,9 @@ pub unsafe fn homebutton_home_button_init_battery(this: usize, players: usize) {
         // observed: the `N_Trans` update is skipped when the resource word at
         // `+0x20` is non-zero.
         if platform::read_u32(homebutton_home_button.unk_4() as usize + 0x20) == 0 {
+            let layout_owner = HomebuttonHomeButton::at(this).unk_23c_by_4(player) as usize;
+            let layout_owner_view = HbLayoutOwner::at(layout_owner);
+            let layout = layout_owner_view.unk_10() as usize;
             let trans = platform::call3(
                 vtable_method(layout, 0, 0x3C),
                 p32(layout),
@@ -235,10 +236,10 @@ pub unsafe fn homebutton_home_button_init_battery(this: usize, players: usize) {
     }
 
     // observed: four groups of four battery-power panes, all hidden.
-    let battery_owner = homebutton_home_button.unk_238() as usize;
-    let battery_owner_view = HbLayoutOwner::at(battery_owner);
-    let battery_layout = battery_owner_view.unk_10() as usize;
     for i in 0..16usize {
+        let battery_owner = homebutton_home_button.unk_238() as usize;
+        let battery_owner_view = HbLayoutOwner::at(battery_owner);
+        let battery_layout = battery_owner_view.unk_10() as usize;
         let name = DatTableBatteryPowerPanes::at(TABLE_BATTERY_POWER_PANES).unk_0_by_4(i);
         let pane = platform::call3(
             vtable_method(battery_layout, 0, 0x3C),

@@ -674,25 +674,25 @@ pub unsafe fn d_hbm_manage_menu_calc(object: usize) {
             completed = true;
             let callback = hbm.return_callback();
             if callback != 0 {
-                platform::call0(callback as usize);
+                platform::call1(callback as usize, progress as u32);
             }
         } else if progress == 1 {
             // observed: the instance 0x80107F10 returns is still in r3 for the setter.
             let hbm = crate::platform::guest_fn!(FUN_80107F10, fn() -> u32)();
-            platform::call1(FUN_80108380, hbm);
+            let result = platform::call1(FUN_80108380, hbm);
             completed = true;
             let callback = DHbmManage::at(object).reset_callback();
             if callback != 0 {
-                platform::call0(callback as usize);
+                platform::call1(callback as usize, result);
             }
         } else if progress == 2 {
             // observed: the instance 0x80107F10 returns is still in r3 for the setter.
             let hbm = crate::platform::guest_fn!(FUN_80107F10, fn() -> u32)();
-            platform::call1(FUN_80108390, hbm);
+            let result = platform::call1(FUN_80108390, hbm);
             completed = true;
             let callback = DHbmManage::at(object).reset_callback();
             if callback != 0 {
-                platform::call0(callback as usize);
+                platform::call1(callback as usize, result);
             }
             if platform::read_u16(SDA_6F4E_MODE) == 0 {
                 let owner = platform::read_u32(SDA_5340_OBJECT) as usize;

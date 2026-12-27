@@ -203,6 +203,25 @@ pub unsafe fn d_dvd_err_draw(this: usize) {
 /// medium - every branch, mask and store is literal; the three load states
 /// `4`/`6`/`0xB` and the `0x13` timeout are inferred roles.
 pub unsafe fn d_dvd_err_execute(this: usize) {
+    // The inlined check short-circuits before reading the child flag.
+    let set_black = |requested: u8| {
+        let allocator = platform::read_u32(crate::boot::entry::SDA1_BASE - 0x4838);
+        let sys = platform::read_u32(crate::boot::entry::SDA1_BASE - 0x55f4);
+        let vtable = platform::read_u32(allocator as usize);
+        let child = platform::read_u32(sys.wrapping_add(0x4c) as usize);
+        let getter = platform::read_u32(vtable.wrapping_add(8) as usize);
+        let queried = platform::call2(getter as usize, allocator, sys);
+        if platform::read_u8(queried.wrapping_add(4) as usize) & 1 == requested {
+            return 0u8;
+        }
+        let addr = child.wrapping_add(9) as usize;
+        let flags = platform::read_u8(addr);
+        if flags & 1 != 0 {
+            return 0;
+        }
+        platform::write_u8(addr, flags | 1);
+        1
+    };
     let err = DDvdErr::at(this);
     let state = call0_u32(FUN_801CEF60); // DVDGetDriveStatus
     err.set_drive_status(state);
@@ -211,7 +230,7 @@ pub unsafe fn d_dvd_err_execute(this: usize) {
         if is_error {
             err.set_error_shown(1);
             // Inlined `dSys_c::setBlack(false)`.
-            let lifted = d_sys_set_black(0);
+            let lifted = set_black(0);
             err.set_black_lifted(lifted as u8);
         }
     } else if is_error {
@@ -220,8 +239,7 @@ pub unsafe fn d_dvd_err_execute(this: usize) {
         let controller = call0_u32(FUN_80107F10) as usize;
         let mut busy_controller = false;
         let reset = DResetManage::at(controller);
-        if reset.mode_pending() == 5 || reset.mode() == 5
-        {
+        if reset.mode_pending() == 5 || reset.mode() == 5 {
             busy_controller = true;
         }
         if !busy_controller {
@@ -235,7 +253,7 @@ pub unsafe fn d_dvd_err_execute(this: usize) {
                 err.set_clear_frames(0);
                 if err.black_lifted() != 0 {
                     // Inlined `dSys_c::setBlack(true)`.
-                    let lifted = d_sys_set_black(1);
+                    let lifted = set_black(1);
                     err.set_black_lifted(lifted as u8);
                 }
             }
