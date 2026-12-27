@@ -508,10 +508,21 @@ pub unsafe fn da_far_bg_get_model_num_xy(_object: usize, columns: usize, rows: u
     let world = platform::read_u32(W89_SDA_58B0) as usize;
     // observed 0x80117A44/0x80117A48: both spans are converted by `fctiwz`, which is
     // signed, so a negative span keeps its two's-complement word.
-    let mut width = ((DBg::at(world as usize).area_right() - DBg::at(world as usize).area_left())
-        / read_f32(W89_SDA_5388_WIDTH)) as i32 as u32;
-    let mut depth = ((DBg::at(world as usize).area_top() - DBg::at(world as usize).area_bottom())
-        / read_f32(W89_SDA_5380_HEIGHT)) as i32 as u32;
+    let truncate = |x: f32| {
+        if x.is_nan() {
+            i32::MIN as u32
+        } else {
+            x as i32 as u32
+        }
+    };
+    let mut width = truncate(
+        (DBg::at(world as usize).area_right() - DBg::at(world as usize).area_left())
+            / read_f32(W89_SDA_5388_WIDTH),
+    );
+    let mut depth = truncate(
+        (DBg::at(world as usize).area_top() - DBg::at(world as usize).area_bottom())
+            / read_f32(W89_SDA_5380_HEIGHT),
+    );
     if width == 0 {
         width = 1;
     }
@@ -524,8 +535,8 @@ pub unsafe fn da_far_bg_get_model_num_xy(_object: usize, columns: usize, rows: u
     if depth & 1 == 0 {
         depth += 1;
     }
-    platform::write_u32(columns, width + 2);
-    platform::write_u32(rows, depth + 2);
+    platform::write_u32(columns, width.wrapping_add(2));
+    platform::write_u32(rows, depth.wrapping_add(2));
     1
 }
 
@@ -896,13 +907,15 @@ pub unsafe fn da_far_bg_set_scroll_flag(owner: u32, index: u32, archive: usize) 
     let owner = owner as usize;
     let index = index as usize;
     let combined = owner.wrapping_add(index);
-    let count = platform::call1(W94_FUN_8023B360, archive as u32);
-    for child in 0..count {
+    for child in 0..u32::MAX {
+        if child >= platform::call1(W94_FUN_8023B360, archive as u32) {
+            break;
+        }
         let node = platform::call2(W94_FUN_8023B2A0, archive as u32, child) as usize;
         let name = if SResDictNodeS::at(node as usize).name_offset() == 0 {
             0
         } else {
-            node + SResDictNodeS::at(node as usize).name_offset() as usize
+            (node as u32).wrapping_add(SResDictNodeS::at(node).name_offset() as u32) as usize
         };
         if platform::call3(W94_FUN_802DF098, name as u32, W94_SDA_636C as u32, 6) != 0 {
             continue;

@@ -34,7 +34,7 @@ use crate::game::stage::*;
 /// high - the guard and the delete call are literal.
 pub unsafe fn stage_block_model_free(object: usize, size: i32) -> usize {
     if object != 0 && size > 0 {
-        platform::call1(DELETE, object as u32);
+        platform::call1(0x802B_9280, object as u32);
     }
     object
 }

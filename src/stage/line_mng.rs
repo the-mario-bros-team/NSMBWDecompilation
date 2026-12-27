@@ -499,7 +499,12 @@ pub unsafe fn d_line_mng_circle_ul2_cross_chk(obj: usize, center: usize, a: usiz
 ///
 /// # Confidence
 /// medium - same reasoning as [`d_line_mng_circle_ul2_cross_chk`].
-pub unsafe fn d_line_mng_circle_ur2_cross_chk(obj: usize, center: usize, a: usize, b: usize) -> u32 {
+pub unsafe fn d_line_mng_circle_ur2_cross_chk(
+    obj: usize,
+    center: usize,
+    a: usize,
+    b: usize,
+) -> u32 {
     let d_line_mng_line_cross_chk3 =
         crate::platform::guest_fn!(0x800C_1E10usize, fn(f64, usize, usize) -> u32);
     let m_vec2 = MVec2::at(center);
@@ -514,7 +519,11 @@ pub unsafe fn d_line_mng_circle_ur2_cross_chk(obj: usize, center: usize, a: usiz
     m_vec2_view_a.set_y(m_vec2_view_a.y() - rel_y);
     let mut result = d_line_mng_line_cross_chk3(read_f32(W38_F_67EC) as f64, a, b);
     if result != 0 {
-        let angle = call2_f64_i32(W38_ANGLE_CONV, m_vec2_view.y() as f64, m_vec2_view.x() as f64) as i16;
+        let angle = call2_f64_i32(
+            W38_ANGLE_CONV,
+            m_vec2_view.y() as f64,
+            m_vec2_view.x() as f64,
+        ) as i16;
         let mut value = (angle as u16).wrapping_add(0x100);
         if value < 0x4200 {
             if value < 0x100 {
@@ -522,9 +531,12 @@ pub unsafe fn d_line_mng_circle_ur2_cross_chk(obj: usize, center: usize, a: usiz
             } else if 0x40ff < value {
                 value = 0x40ff;
             }
+            let origin = MVec2::at(center);
+            let x = origin.x();
+            let y = origin.y();
             line_mng.set_unk_64(value.wrapping_sub(0x100));
-            line_mng.set_unk_50(cx);
-            line_mng.set_unk_54(m_vec2.y());
+            line_mng.set_unk_50(x);
+            line_mng.set_unk_54(y);
             crate::platform::guest_fn!(0x800C_1780usize, fn(usize))(obj);
             w38_transition(obj, 0x8035_9290);
         } else {
@@ -634,7 +646,12 @@ pub unsafe fn d_line_mng_circle_dl2_cross_chk(obj: usize, center: usize, a: usiz
 ///
 /// # Confidence
 /// medium - same reasoning as [`d_line_mng_circle_ul2_cross_chk`].
-pub unsafe fn d_line_mng_circle_dr2_cross_chk(obj: usize, center: usize, a: usize, b: usize) -> u32 {
+pub unsafe fn d_line_mng_circle_dr2_cross_chk(
+    obj: usize,
+    center: usize,
+    a: usize,
+    b: usize,
+) -> u32 {
     let d_line_mng_line_cross_chk3 =
         crate::platform::guest_fn!(0x800C_1E10usize, fn(f64, usize, usize) -> u32);
     let m_vec2 = MVec2::at(b);
@@ -656,9 +673,12 @@ pub unsafe fn d_line_mng_circle_dr2_cross_chk(obj: usize, center: usize, a: usiz
             } else if 0x40ff < value {
                 value = 0x40ff;
             }
+            let origin = MVec2::at(center);
+            let x = origin.x();
+            let y = origin.y();
             line_mng.set_unk_64(value.wrapping_add(0xbf00));
-            line_mng.set_unk_50(cx);
-            line_mng.set_unk_54(cy);
+            line_mng.set_unk_50(x);
+            line_mng.set_unk_54(y);
             w38_transition(obj, 0x8035_9310);
         } else {
             result = 0;
@@ -716,7 +736,11 @@ pub unsafe fn d_line_mng_line_rhur_cross_chk(obj: usize, center: usize, a: usize
     m_vec2_view_a.set_y(m_vec2_view_a.y() - rel_y);
     let mut result = d_line_mng_line_cross_chk3(read_f32(W38_F_67E4) as f64, a, b);
     if result != 0 {
-        let angle = call2_f64_i32(W38_ANGLE_CONV, m_vec2_view.y() as f64, m_vec2_view.x() as f64) as i16;
+        let angle = call2_f64_i32(
+            W38_ANGLE_CONV,
+            m_vec2_view.y() as f64,
+            m_vec2_view.x() as f64,
+        ) as i16;
         let mut value = (angle as u16).wrapping_add(0x100);
         if value < 0x4200 {
             if value < 0x100 {
@@ -724,9 +748,12 @@ pub unsafe fn d_line_mng_line_rhur_cross_chk(obj: usize, center: usize, a: usize
             } else if 0x40ff < value {
                 value = 0x40ff;
             }
+            let origin = MVec2::at(center);
+            let x = origin.x();
+            let y = origin.y();
             line_mng.set_unk_64(value.wrapping_sub(0x100));
-            line_mng.set_unk_50(cx);
-            line_mng.set_unk_54(m_vec2.y());
+            line_mng.set_unk_50(x);
+            line_mng.set_unk_54(y);
             crate::platform::guest_fn!(0x800C_1780usize, fn(usize))(obj);
             w38_transition(obj, 0x8035_9350);
         } else {
@@ -862,9 +889,12 @@ pub unsafe fn d_line_mng_line_rhll_cross_chk(obj: usize, center: usize, a: usize
             } else if 0x40ff < value {
                 value = 0x40ff;
             }
+            let origin = MVec2::at(center);
+            let x = origin.x();
+            let y = origin.y();
             line_mng.set_unk_64(value.wrapping_add(0x7f00));
-            line_mng.set_unk_50(m_vec2_view_center.x());
-            line_mng.set_unk_54(cy);
+            line_mng.set_unk_50(x);
+            line_mng.set_unk_54(y);
             w38_transition(obj, 0x8035_93D0);
         } else {
             result = 0;
@@ -928,9 +958,12 @@ pub unsafe fn d_line_mng_line_rhlr_cross_chk(obj: usize, center: usize, a: usize
             } else if 0x40ff < value {
                 value = 0x40ff;
             }
+            let origin = MVec2::at(center);
+            let x = origin.x();
+            let y = origin.y();
             line_mng.set_unk_64(value.wrapping_add(0xbf00));
-            line_mng.set_unk_50(cx);
-            line_mng.set_unk_54(cy);
+            line_mng.set_unk_50(x);
+            line_mng.set_unk_54(y);
             w38_transition(obj, 0x8035_9410);
         } else {
             result = 0;
@@ -4120,12 +4153,12 @@ pub unsafe fn d_line_mng_init(speed: f64, this: usize, point: usize, mode: u8, v
     let start_y = MVec2::at(point).y();
     let step = read_f32(W93_F_6848);
     let zero = read_u32(W71_F_6844);
-    crate::game::layouts::RecDLineMngInitThis::at(this as usize).set_unk_38( zero);
-    crate::game::layouts::RecDLineMngInitThis::at(this as usize).set_unk_3c( zero);
+    crate::game::layouts::RecDLineMngInitThis::at(this as usize).set_unk_38(zero);
+    crate::game::layouts::RecDLineMngInitThis::at(this as usize).set_unk_3c(zero);
     line_mng.set_unk_40(start_x);
     line_mng.set_unk_44(start_y);
-    crate::game::layouts::RecDLineMngInitThis::at(this as usize).set_unk_48( start_x);
-    crate::game::layouts::RecDLineMngInitThis::at(this as usize).set_unk_4c( start_y);
+    crate::game::layouts::RecDLineMngInitThis::at(this as usize).set_unk_48(start_x);
+    crate::game::layouts::RecDLineMngInitThis::at(this as usize).set_unk_4c(start_y);
     line_mng.set_unk_60(speed as f32);
     line_mng.set_unk_64(0);
     line_mng.set_unk_66(variant);
@@ -4133,8 +4166,18 @@ pub unsafe fn d_line_mng_init(speed: f64, this: usize, point: usize, mode: u8, v
     // observed: `(int)(fVar1 / fVar3)` then `fVar3 * (float)(double)`, i.e. a
     // truncating snap to the `-0x6848` grid; the `r2-0x6840` `2^52` bias is the
     // usual `0x43300000` signed-int conversion constant.
-    line_mng.set_unk_50(step * ((start_x / step) as i32 as f32));
-    line_mng.set_unk_54(step * ((start_y / step) as i32 as f32));
+    let snap = |coordinate: f32| {
+        let cells = coordinate / step;
+        // fctiwz produces the negative integer limit for a NaN.
+        let whole = if cells.is_nan() {
+            i32::MIN
+        } else {
+            cells as i32
+        };
+        step * whole as f32
+    };
+    line_mng.set_unk_50(snap(start_x));
+    line_mng.set_unk_54(snap(start_y));
     w38_transition(this, 0x8035_8E10);
     line_mng.set_unk_67(0);
 }
@@ -4536,7 +4579,7 @@ pub unsafe fn d_line_mng_line_cross_chk2(
     out: usize,
 ) -> u32 {
     let d_line_mng_line_cross_slope_check =
-        crate::platform::guest_fn!(0x800C_19E0usize, fn(usize, usize, usize, usize) -> bool);
+        crate::platform::guest_fn!(0x800C_19E0usize, fn(usize, usize, usize, usize) -> u32);
     let d_line_mng_line_cross_range_check =
         crate::platform::guest_fn!(0x800C_1A40usize, fn(f64, f64, f64) -> u32);
     let m_vec2 = MVec2::at(p);
@@ -4556,20 +4599,21 @@ pub unsafe fn d_line_mng_line_cross_chk2(
     m_vec2_view.set_y(qy);
 
     // observed: the crossing guard rejects vertical and same-side segments.
-    if px == zero || qx == zero || ((zero <= px || zero <= qx) && (px < zero || qx < zero)) {
-        let mut slope = crate::platform::GuestLocal::<f32>::new( 0f32);
-        let mut intercept = crate::platform::GuestLocal::<f32>::new( 0f32);
+    let px = m_vec2.x();
+    if px == zero || qx == zero || (!(px < zero && qx < zero) && !(px >= zero && qx >= zero)) {
+        let slope = crate::platform::GuestLocal::<f32>::at_frame_unwritten(0xc, 0f32);
+        let intercept = crate::platform::GuestLocal::<f32>::at_frame_unwritten(8, 0f32);
         let non_vertical = d_line_mng_line_cross_slope_check(
             p,
             q,
             (slope.as_mut_ptr() as *mut f32) as usize,
             (intercept.as_mut_ptr() as *mut f32) as usize,
         );
-        if !non_vertical {
+        if non_vertical == 0 {
             // observed: vertical segment - q.x must be zero and q.y is the
             // candidate when it lies in `0..limit`.
             let qy_value = m_vec2_view.y() as f64;
-            if qx == zero && qy_value >= zero as f64 && qy_value < limit as f64 {
+            if m_vec2_view.x() == zero && qy_value >= zero as f64 && qy_value < limit as f64 {
                 write_f32(out, m_vec2_view.y());
                 return 1;
             }
@@ -4579,7 +4623,11 @@ pub unsafe fn d_line_mng_line_cross_chk2(
             let upper = (read_f32(W38_F_6810) + limit) as f32 as f64;
             if value >= lower
                 && value <= upper
-                && d_line_mng_line_cross_range_check(m_vec2.y() as f64, m_vec2_view.y() as f64, value) != 0
+                && d_line_mng_line_cross_range_check(
+                    m_vec2.y() as f64,
+                    m_vec2_view.y() as f64,
+                    value,
+                ) != 0
             {
                 write_f32(out, value as f32);
                 return 1;

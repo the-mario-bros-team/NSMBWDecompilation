@@ -499,38 +499,56 @@ pub unsafe fn bg_unit_model_resolve_names(model: usize) {
 /// stride are explicit. The descriptor field names are inferred from the two
 /// callees.
 pub unsafe fn bg_unit_tile_layer_upload(model: usize, layer: usize) {
-    let manager = read_u32(G_BG_MANAGER) as usize;
-    let stage = DBgUnit::at(model).area();
-    // observed: the stack frame is 0xC48 bytes; the run builders read a
+    // observed: the stack frame is 0xC50 bytes; the run builders read a
     // 0xC20-byte prefix of it, so a local buffer preserves every read.
-    let mut desc = crate::platform::GuestLocal::new( [0u8;
- 0xc20]);
+    let mut desc = crate::platform::GuestLocal::at_frame_unwritten(0x8, [0u8; 0xc20]);
     let desc_ptr = desc.as_mut_ptr() as usize;
     let mut index = 0u32;
-    while crate::game::layouts::RecBgUnitTileLayerUploadLayer::at(layer as usize).unk_0((index & 0xffff) as usize) != 0xffff {
-        let command = crate::game::layouts::RecBgUnitTileLayerUploadLayer::at(layer as usize).unk_0((index & 0xffff) as usize);
-        let field_1 = crate::game::layouts::RecBgUnitTileLayerUploadLayer::at(layer as usize).unk_2((index & 0xffff) as usize);
-        let field_2 = crate::game::layouts::RecBgUnitTileLayerUploadLayer::at(layer as usize).unk_4((index & 0xffff) as usize);
-        let field_3 = crate::game::layouts::RecBgUnitTileLayerUploadLayer::at(layer as usize).unk_6((index & 0xffff) as usize);
-        let field_4 = crate::game::layouts::RecBgUnitTileLayerUploadLayer::at(layer as usize).unk_8((index & 0xffff) as usize);
+    while crate::game::layouts::RecBgUnitTileLayerUploadLayer::at(layer as usize)
+        .unk_0((index & 0xffff) as usize)
+        != 0xffff
+    {
+        let command = crate::game::layouts::RecBgUnitTileLayerUploadLayer::at(layer as usize)
+            .unk_0((index & 0xffff) as usize);
+        let field_1 = crate::game::layouts::RecBgUnitTileLayerUploadLayer::at(layer as usize)
+            .unk_2((index & 0xffff) as usize);
+        let field_2 = crate::game::layouts::RecBgUnitTileLayerUploadLayer::at(layer as usize)
+            .unk_4((index & 0xffff) as usize);
+        let field_3 = crate::game::layouts::RecBgUnitTileLayerUploadLayer::at(layer as usize)
+            .unk_6((index & 0xffff) as usize);
+        let field_4 = crate::game::layouts::RecBgUnitTileLayerUploadLayer::at(layer as usize)
+            .unk_8((index & 0xffff) as usize);
+        crate::platform::write_u16(desc_ptr + 0xc14, command);
+        SBgPseudoModelDescS::at(desc_ptr).set_start_x(field_1);
+        SBgPseudoModelDescS::at(desc_ptr).set_start_y(field_2);
+        SBgPseudoModelDescS::at(desc_ptr).set_width(field_3);
+        SBgPseudoModelDescS::at(desc_ptr).set_height(field_4);
         if command != 0x7fff {
             let unit = (command >> 0xc) as u32;
             let texel = ((command & 0xfff) as i32) * 2;
-            let texel_lo = bg_unit_u16(manager, stage, unit, texel as u32);
-            let texel_hi = bg_unit_u16(manager, stage, unit, (texel + 1) as u32);
-            let mesh = bg_unit_mesh_offset(manager, stage, unit, texel_lo as i32);
+            let lookup = |addr: usize, index: u32| {
+                crate::platform::call4(
+                    addr,
+                    read_u32(G_BG_MANAGER),
+                    DBgUnit::at(model).area() as u32,
+                    unit,
+                    index,
+                )
+            };
+            let texel_lo = lookup(0x8008_1870, texel as u32) & 0xffff;
+            crate::platform::write_u16(desc_ptr + 0xc12, texel_lo as u16);
+            let texel_hi = lookup(0x8008_1870, (texel + 1) as u32);
+            let mesh = lookup(0x8008_1890, read_u16(desc_ptr + 0xc12) as u32) as usize;
             SBgPseudoModelDescS::at(desc_ptr).set_tile_data(mesh as u32);
-            SBgPseudoModelDescS::at(desc_ptr).set_start_x(field_1);
-            SBgPseudoModelDescS::at(desc_ptr).set_start_y(field_2);
-            SBgPseudoModelDescS::at(desc_ptr).set_width(field_3);
-            SBgPseudoModelDescS::at(desc_ptr).set_height(field_4);
+
             // observed: the low byte of the texel pair is not consumed by the
             // two run builders; the original also stores it into the frame.
-            let _ = texel_hi;
+            crate::platform::write_u8(desc_ptr + 0xc04, texel_hi as u8);
+            crate::platform::write_u8(desc_ptr + 0xc05, (texel_hi >> 8) as u8);
             if (read_u8(mesh) & 0x80) == 0 {
-                bg_tile_run_fill(model, desc_ptr);
+                crate::platform::call2(0x8008_5780, model as u32, desc_ptr as u32);
             } else {
-                bg_tile_run_fill_wide(model, desc_ptr);
+                crate::platform::call2(0x8008_59F0, model as u32, desc_ptr as u32);
             }
         }
         index = index.wrapping_add(5);

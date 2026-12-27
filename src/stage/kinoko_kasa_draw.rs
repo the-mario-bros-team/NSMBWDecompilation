@@ -128,7 +128,7 @@ pub unsafe fn d_kinoko_kasa_draw_calc_mid_half_width(first: f64, second: f64, th
     let base = kinoko_kasa_draw.unk_c0();
     kinoko_kasa_draw.set_unk_c4(base * ratio);
     kinoko_kasa_draw.set_unk_c8(base * (-first - second));
-    d_kinoko_kasa_draw_middle_repeat_set(ratio, this);
+    crate::platform::guest_fn!(0x800B_C4C0usize, fn(u32, f32))(this as u32, ratio);
 }
 
 // ---------------------------------------------------------------------------

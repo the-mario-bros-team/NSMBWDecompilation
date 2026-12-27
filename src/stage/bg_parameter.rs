@@ -60,44 +60,48 @@ pub unsafe fn create_bg_scene(scene: usize) -> usize {
     }
     // observed: dwords 0xD..=0xF = 0.0f.
     for index in 0x0d..=0x0fusize {
-        crate::game::layouts::RecCreateBgSceneScene::at(scene as usize).set_unk_0(index, zero.to_bits());
+        crate::game::layouts::RecCreateBgSceneScene::at(scene as usize)
+            .set_unk_0(index, zero.to_bits());
     }
-    crate::game::layouts::RecCreateBgSceneScene::at(scene as usize).set_unk_40( col_a.to_bits());
- // [0x10]
-    crate::game::layouts::RecCreateBgSceneScene::at(scene as usize).set_unk_44( col_b.to_bits());
- // [0x11]
+    crate::game::layouts::RecCreateBgSceneScene::at(scene as usize).set_unk_40(col_a.to_bits());
+    // [0x10]
+    crate::game::layouts::RecCreateBgSceneScene::at(scene as usize).set_unk_44(col_b.to_bits());
+    // [0x11]
     let half_a = zero + half * col_a;
- // [0x12]
+    // [0x12]
     let half_b = zero + half * col_b;
- // [0x13]
-    crate::game::layouts::RecCreateBgSceneScene::at(scene as usize).set_unk_48( half_a.to_bits());
-    crate::game::layouts::RecCreateBgSceneScene::at(scene as usize).set_unk_4c( half_b.to_bits());
+    // [0x13]
+    crate::game::layouts::RecCreateBgSceneScene::at(scene as usize).set_unk_48(half_a.to_bits());
+    crate::game::layouts::RecCreateBgSceneScene::at(scene as usize).set_unk_4c(half_b.to_bits());
     bg.set_unk_50(half_a.to_bits());
- // [0x14]
+    // [0x14]
     bg.set_unk_54(half_b.to_bits());
- // [0x15]
+    // [0x15]
     bg.set_unk_58(no_limit);
- // [0x16]
+    // [0x16]
     FBase::at(scene).set_heap(no_limit);
- // [0x17]
+    // [0x17]
     for index in 0x18..=0x1busize {
-        crate::game::layouts::RecCreateBgSceneScene::at(scene as usize).set_unk_0(index, zero.to_bits());
+        crate::game::layouts::RecCreateBgSceneScene::at(scene as usize)
+            .set_unk_0(index, zero.to_bits());
     }
     bg.set_cell_table(col_a.to_bits());
- // [0x1C]
-    crate::game::layouts::RecCreateBgSceneScene::at(scene as usize).set_waku_coin_count( col_b.to_bits());
- // [0x1D]
+    // [0x1C]
+    crate::game::layouts::RecCreateBgSceneScene::at(scene as usize)
+        .set_waku_coin_count(col_b.to_bits());
+    // [0x1D]
     bg.set_waku_coins(zero.to_bits());
- // [0x1E]
+    // [0x1E]
     bg.set_unk_7c(zero.to_bits());
- // [0x1F]
+    // [0x1F]
     bg.set_unk_80(2);
     bg.set_unk_81(0);
     platform::call1(BG_SCENE_ALLOC_TILES, scene as u32);
     platform::call1(BG_SCENE_CLEAR, scene as u32);
     if read_u8(G_BG_HEAP_INIT) == 0 {
-        // observed order: size = 0x20F2C*12 + 0x1000, flag = 1, size stored.
-        let size = BG_UNIT_HEAP_SIZE * 12 + 0x1000;
+        let size = crate::platform::guest_fn!(0x8008_18D0usize, fn() -> u32)()
+            .wrapping_mul(12)
+            .wrapping_add(0x1000);
         write_u8(G_BG_HEAP_INIT, 1);
         write_u32(G_BG_HEAP_SIZE, size);
     }
@@ -110,18 +114,14 @@ pub unsafe fn create_bg_scene(scene: usize) -> usize {
         0,
     );
     bg.set_unk_94(resource);
- // [0x25]
+    // [0x25]
     let allocated = platform::call3(NEW, 0x328, resource, 4) as usize;
     let manager = if allocated != 0 {
-        // observed: `0x80081070` is called with the new allocation in `r3` and
-        // returns it in `r3` (it is declared void only because it ends in a
-        // return-value-less epilogue).
-        platform::call1(BG_MANAGER_CONSTRUCT, allocated as u32);
-        allocated
+        platform::call1(BG_MANAGER_CONSTRUCT, allocated as u32)
     } else {
         0
     };
-    init_stage_resources(manager, resource);
+    platform::call2(0x8008_1800, manager, read_u32(scene + 0x94));
     scene
 }
 

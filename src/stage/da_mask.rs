@@ -999,31 +999,32 @@ pub unsafe fn da_mask_check_cave_sub(_unused: u32, bounds: usize, point: usize) 
     let x = MVec3::at(point).x();
     let y = MVec3::at(point).y();
     // `fctiwz` + `lwz`: a signed 32-bit conversion, then the low half.
-    let x_cell = (x as i32 as u32) & 0xFFFF;
-    let y_cell = (-(y as i32)) as u32 & 0xFFFF;
+    let truncate = |v: f32| if v.is_nan() { i32::MIN } else { v as i32 };
+    let x_cell = truncate(x) as u32 & 0xffff;
+    let y_cell = truncate(-y) as u32 & 0xffff;
     let first = platform::call4(0x8007_76F0, world, x_cell, y_cell, 2);
     let kind = platform::call4(W108_FUN_80077700, world, x_cell, y_cell, 2);
-    let x_fixed = ((x as i32) >> 4) + ((x as i32) < 0 && ((x as i32) & 0xF) != 0) as i32;
-    let y_fixed = ((y as i32) >> 4) + ((y as i32) < 0 && ((y as i32) & 0xF) != 0) as i32;
-    let grid_x = unsigned_to_double(x_fixed as u32) - read_f64(W108_R2_5938_BIAS);
-    let grid_y = unsigned_to_double(y_fixed as u32) - read_f64(W108_R2_5938_BIAS);
+    let x = MVec3::at(point).x();
+    let y = MVec3::at(point).y();
+    let grid_x = truncate(x) / 16;
+    let grid_y = truncate(y) / 16;
     let snapped_x = read_f32(W108_R2_5940) + read_f32(W108_R2_593C) * grid_x as f32;
     let snapped_y = read_f32(W108_R2_593C) * grid_y as f32 - read_f32(W108_R2_5940);
-    let min = m_vec3.x();
+
     if first == 0 {
         match kind {
             0x38 => {
-                if min > snapped_x || x > snapped_x {
+                if m_vec3.x() <= snapped_x || x <= snapped_x {
                     return 1;
                 }
             }
             0x39 => {
-                if min < snapped_x || x < snapped_x {
+                if m_vec3.x() >= snapped_x || x >= snapped_x {
                     return 1;
                 }
             }
             0x3B => {
-                if m_vec3.y() > snapped_y || y > snapped_y {
+                if m_vec3.y() <= snapped_y || y <= snapped_y {
                     return 1;
                 }
             }
@@ -1032,12 +1033,9 @@ pub unsafe fn da_mask_check_cave_sub(_unused: u32, bounds: usize, point: usize) 
     }
     let top = m_vec3.y();
     if y < top {
-        let mut cell_y = (-(top as i32)) as u32;
-        let mut limit = top as i32;
-        // observed 0x80126278 `fctiwz f2,f2` of the 8.0 word (0x8042D740) into
-        // r27, then 0x801262EC `cmp r26,r27` + `bc 12,1`: loop while limit > 8,
-        // decrementing r26 by 16 and advancing the cell cursor by 16.
-        let stop = read_f32(W108_R2_5940) as i32;
+        let mut cell_y = truncate(-top) as u32;
+        let mut limit = truncate(top);
+        let stop = truncate(snapped_y);
         while limit > stop {
             let probe = platform::call4(0x8007_76F0, world, x_cell, cell_y & 0xFFFF, 2);
             let probe_kind = platform::call4(W108_FUN_80077700, world, x_cell, cell_y & 0xFFFF, 2);
@@ -1045,7 +1043,7 @@ pub unsafe fn da_mask_check_cave_sub(_unused: u32, bounds: usize, point: usize) 
                 return 1;
             }
             cell_y = cell_y.wrapping_add(0x10);
-            limit -= 0x10;
+            limit = limit.wrapping_sub(0x10);
         }
     }
     0

@@ -330,13 +330,22 @@ pub unsafe fn stage_block_six_segment_advance(this: usize) {
             vy = eff_wan_chain.unk_20();
             SWanChainSegmentS::at(pos as usize).set_unk_114(vy);
         }
-        SWanChainSegmentS::at(pos as usize).set_unk_c8(SWanChainSegmentS::at(pos as usize).unk_c8() + SWanChainSegmentS::at(pos as usize).unk_110());
-        SWanChainSegmentS::at(pos as usize).set_unk_cc(SWanChainSegmentS::at(pos as usize).unk_cc() + vy);
-        SWanChainSegmentS::at(pos as usize).set_unk_d0(SWanChainSegmentS::at(pos as usize).unk_d0() + SWanChainSegmentS::at(pos as usize).unk_118());
-        if SWanChainSegmentS::at(pos as usize).unk_110() < threshold {
-            DEffWanChain::at(ang as usize).set_unk_15c(DEffWanChain::at(ang as usize).unk_15c().wrapping_add(0x600));
+        SWanChainSegmentS::at(pos as usize).set_unk_c8(
+            SWanChainSegmentS::at(pos as usize).unk_c8()
+                + SWanChainSegmentS::at(pos as usize).unk_110(),
+        );
+        SWanChainSegmentS::at(pos as usize)
+            .set_unk_cc(SWanChainSegmentS::at(pos as usize).unk_cc() + vy);
+        SWanChainSegmentS::at(pos as usize).set_unk_d0(
+            SWanChainSegmentS::at(pos as usize).unk_d0()
+                + SWanChainSegmentS::at(pos as usize).unk_118(),
+        );
+        if !(SWanChainSegmentS::at(pos as usize).unk_110() >= threshold) {
+            DEffWanChain::at(ang as usize)
+                .set_unk_15c(DEffWanChain::at(ang as usize).unk_15c().wrapping_add(0x600));
         } else {
-            DEffWanChain::at(ang as usize).set_unk_15c(DEffWanChain::at(ang as usize).unk_15c().wrapping_sub(0x600));
+            DEffWanChain::at(ang as usize)
+                .set_unk_15c(DEffWanChain::at(ang as usize).unk_15c().wrapping_sub(0x600));
         }
         let mut vy = SWanChainSegmentS::at(pos as usize).unk_120() + eff_wan_chain.unk_3c();
         SWanChainSegmentS::at(pos as usize).set_unk_120(vy);
@@ -344,13 +353,22 @@ pub unsafe fn stage_block_six_segment_advance(this: usize) {
             vy = eff_wan_chain.unk_20();
             SWanChainSegmentS::at(pos as usize).set_unk_120(vy);
         }
-        SWanChainSegmentS::at(pos as usize).set_unk_d4(SWanChainSegmentS::at(pos as usize).unk_d4() + SWanChainSegmentS::at(pos as usize).unk_11c());
-        SWanChainSegmentS::at(pos as usize).set_unk_d8(SWanChainSegmentS::at(pos as usize).unk_d8() + vy);
-        SWanChainSegmentS::at(pos as usize).set_unk_dc(SWanChainSegmentS::at(pos as usize).unk_dc() + SWanChainSegmentS::at(pos as usize).unk_124());
-        if SWanChainSegmentS::at(pos as usize).unk_11c() < threshold {
-            DEffWanChain::at(ang as usize).set_unk_162(DEffWanChain::at(ang as usize).unk_162().wrapping_add(0x600));
+        SWanChainSegmentS::at(pos as usize).set_unk_d4(
+            SWanChainSegmentS::at(pos as usize).unk_d4()
+                + SWanChainSegmentS::at(pos as usize).unk_11c(),
+        );
+        SWanChainSegmentS::at(pos as usize)
+            .set_unk_d8(SWanChainSegmentS::at(pos as usize).unk_d8() + vy);
+        SWanChainSegmentS::at(pos as usize).set_unk_dc(
+            SWanChainSegmentS::at(pos as usize).unk_dc()
+                + SWanChainSegmentS::at(pos as usize).unk_124(),
+        );
+        if !(SWanChainSegmentS::at(pos as usize).unk_11c() >= threshold) {
+            DEffWanChain::at(ang as usize)
+                .set_unk_162(DEffWanChain::at(ang as usize).unk_162().wrapping_add(0x600));
         } else {
-            DEffWanChain::at(ang as usize).set_unk_162(DEffWanChain::at(ang as usize).unk_162().wrapping_sub(0x600));
+            DEffWanChain::at(ang as usize)
+                .set_unk_162(DEffWanChain::at(ang as usize).unk_162().wrapping_sub(0x600));
         }
     }
 }

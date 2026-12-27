@@ -148,19 +148,39 @@ pub unsafe fn da_torchi_light_state_destruct(state: usize, free: i32) -> usize {
 /// literal.
 pub unsafe fn da_torchi_light_destruct(actor: usize, free: i32) -> usize {
     if actor != 0 {
-        let sub_object = actor + DaTorchiLight::OFFSET_UNK_4A8;
-        // observed: Ghidra keeps both null tests even though the address is
-        // computed and can never be 0.
-        STorchiLightSubS::at(sub_object).set_unk_0(0x8032_9958);
-        abi_call1!(0x8016_D4B0, sub_object);
-        // observed: the export passes a second word to `0x802D7B20`; every
-        // sibling teardown in this file calls it with `delete_flag = 0`.
-        abi_call2!(0x802D_7B20, sub_object, 0);
-        abi_call2!(0x8006_9060, actor + DaTorchiLight::OFFSET_UNK_48C, 0xFFFF_FFFF);
-        abi_call2!(0x8016_5E70, actor + DaTorchiLight::OFFSET_UNK_460, 0xFFFF_FFFF);
-        abi_call2!(0x8016_76A0, actor + DaTorchiLight::OFFSET_UNK_434, 0xFFFF_FFFF);
-        abi_call2!(0x8016_9D20, actor + DaTorchiLight::OFFSET_UNK_3F0, 0xFFFF_FFFF);
-        abi_call2!(0x8006_9060, actor + DaTorchiLight::OFFSET_UNK_3D0, 0xFFFF_FFFF);
+        let sub_object = (actor as u32).wrapping_add(DaTorchiLight::OFFSET_UNK_4A8 as u32) as usize;
+        if sub_object != 0 {
+            STorchiLightSubS::at(sub_object).set_unk_0(0x8032_9958);
+            abi_call1!(0x8016_D4B0, sub_object);
+            // observed: the export passes a second word to `0x802D7B20`; every
+            // sibling teardown in this file calls it with `delete_flag = 0`.
+            abi_call2!(0x802D_7B20, sub_object, 0);
+        }
+        abi_call2!(
+            0x8006_9060,
+            actor + DaTorchiLight::OFFSET_UNK_48C,
+            0xFFFF_FFFF
+        );
+        abi_call2!(
+            0x8016_5E70,
+            actor + DaTorchiLight::OFFSET_UNK_460,
+            0xFFFF_FFFF
+        );
+        abi_call2!(
+            0x8016_76A0,
+            actor + DaTorchiLight::OFFSET_UNK_434,
+            0xFFFF_FFFF
+        );
+        abi_call2!(
+            0x8016_9D20,
+            actor + DaTorchiLight::OFFSET_UNK_3F0,
+            0xFFFF_FFFF
+        );
+        abi_call2!(
+            0x8006_9060,
+            actor + DaTorchiLight::OFFSET_UNK_3D0,
+            0xFFFF_FFFF
+        );
         abi_call2!(0x8006_71B0, actor, 0);
         if free > 0 {
             abi_call1!(0x8016_2920, actor);

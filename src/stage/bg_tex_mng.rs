@@ -405,7 +405,12 @@ pub unsafe fn stage_tex_manager_init(this: usize, allocator: usize) -> u32 {
         0,
     );
     platform::call1(STAGE_TEX_PREPARE, this as u32);
-    platform::call3(TILEMAP_CREATE_BUFFER, this as u32, (this + DBgTexMng::OFFSET_UNK_8) as u32, 0);
+    platform::call3(
+        0x8000_7510,
+        this as u32,
+        (this + DBgTexMng::OFFSET_UNK_8) as u32,
+        0,
+    );
     platform::call3(TILEMAP_SET_FLAG, this as u32, 7, 1);
     platform::call3(TILEMAP_APPLY_FILLS, this as u32, 0, 0xffff_ffff);
     let archive = read_u32(G_ARC_MANAGER) as usize;
@@ -414,13 +419,13 @@ pub unsafe fn stage_tex_manager_init(this: usize, allocator: usize) -> u32 {
     let allocate = read_u32(allocator_vtable + 0x14) as usize;
     let buffer = platform::call3(allocate, allocator as u32, 0x20_0000, 0x20);
     bg_tex_mng.set_unk_24(buffer);
-    let mut path_a = crate::platform::GuestLocal::new( [0u8;
- 64]);
-    let mut path_b = crate::platform::GuestLocal::new( [0u8;
- 96]);
-    let manager = read_u32(G_BG_MANAGER) as usize;
+    let mut path_a = crate::platform::GuestLocal::at_frame_unwritten(0x10, [0u8; 64]);
+    let mut path_b = crate::platform::GuestLocal::at_frame_unwritten(0x50, [0u8; 64]);
+    let add_anim = |owner: usize, kind: u32, tile: u32, name: u32, data: u32, reverse: u32| {
+        platform::call6(0x8008_7B60, owner as u32, kind, tile, name, data, reverse);
+    };
     for unit in 0..4u32 {
-        let name = unit_name(manager, stage, unit);
+        let name = platform::call3(0x8008_13F0, read_u32(G_BG_MANAGER), stage, unit) as usize;
         if read_u8(name) != 0 {
             platform::call3(
                 SPRINTF,
@@ -435,21 +440,21 @@ pub unsafe fn stage_tex_manager_init(this: usize, allocator: usize) -> u32 {
                 STAGE_TEX_TEX_FMT as u32,
                 name as u32,
             );
-            let mut size_a = crate::platform::GuestLocal::<u32>::new( 0u32);
-            let mut size_b = crate::platform::GuestLocal::<u32>::new( 0u32);
+            let mut size_a = crate::platform::GuestLocal::<u32>::at_frame_unwritten(0xc, 0u32);
+            let mut size_b = crate::platform::GuestLocal::<u32>::at_frame_unwritten(0x8, 0u32);
             let handle = platform::call5(
                 ARC_LOAD_PAIR,
                 (archive + 4) as u32,
                 path_a.as_ptr() as u32,
                 path_b.as_ptr() as u32,
-                ((size_a.as_mut_ptr() as *mut u32)) as u32,
-                ((size_b.as_mut_ptr() as *mut u32)) as u32,
+                (size_a.as_mut_ptr() as *mut u32) as u32,
+                (size_b.as_mut_ptr() as *mut u32) as u32,
             );
-            let destination = bg_tex_mng.unk_24() + unit * 0x8_0000;
+            let destination = bg_tex_mng.unk_24().wrapping_add(unit * 0x8_0000);
             platform::call4(ARC_DMA_COPY, handle, destination, *size_a, *size_b);
         }
     }
-    stage_tex_anim_add(
+    add_anim(
         this,
         0,
         0x31,
@@ -457,7 +462,7 @@ pub unsafe fn stage_tex_manager_init(this: usize, allocator: usize) -> u32 {
         STAGE_TEX_DATA_HATENA as u32,
         0,
     );
-    stage_tex_anim_add(
+    add_anim(
         this,
         0,
         0x30,
@@ -466,25 +471,61 @@ pub unsafe fn stage_tex_manager_init(this: usize, allocator: usize) -> u32 {
         0,
     );
     for index in 0..3usize {
-        let name = crate::game::layouts::GlbStageTexBeltPtrsAt8031098c::at(STAGE_TEX_BELT_PTRS as usize).unk_0(index);
-        stage_tex_anim_add(this, 1, 0x140 + index as u32, name, STAGE_TEX_DATA_BELT_A as u32, 1);
+        let name =
+            crate::game::layouts::GlbStageTexBeltPtrsAt8031098c::at(STAGE_TEX_BELT_PTRS as usize)
+                .unk_0(index);
+        add_anim(
+            this,
+            1,
+            0x140 + index as u32,
+            name,
+            STAGE_TEX_DATA_BELT_A as u32,
+            1,
+        );
     }
     for index in 0..3usize {
-        let name = crate::game::layouts::GlbStageTexBeltPtrsAt8031098c::at(STAGE_TEX_BELT_PTRS as usize).unk_0(index);
-        stage_tex_anim_add(this, 1, 0x143 + index as u32, name, STAGE_TEX_DATA_BELT_A as u32, 0);
+        let name =
+            crate::game::layouts::GlbStageTexBeltPtrsAt8031098c::at(STAGE_TEX_BELT_PTRS as usize)
+                .unk_0(index);
+        add_anim(
+            this,
+            1,
+            0x143 + index as u32,
+            name,
+            STAGE_TEX_DATA_BELT_A as u32,
+            0,
+        );
     }
     for index in 0..3usize {
-        let name = crate::game::layouts::GlbStageTexBeltPtrsAt8031098c::at(STAGE_TEX_BELT_PTRS as usize).unk_0(index);
-        stage_tex_anim_add(this, 1, 0x150 + index as u32, name, STAGE_TEX_DATA_BELT_B as u32, 1);
+        let name =
+            crate::game::layouts::GlbStageTexBeltPtrsAt8031098c::at(STAGE_TEX_BELT_PTRS as usize)
+                .unk_0(index);
+        add_anim(
+            this,
+            1,
+            0x150 + index as u32,
+            name,
+            STAGE_TEX_DATA_BELT_B as u32,
+            1,
+        );
     }
     for index in 0..3usize {
-        let name = crate::game::layouts::GlbStageTexBeltPtrsAt8031098c::at(STAGE_TEX_BELT_PTRS as usize).unk_0(index);
-        stage_tex_anim_add(this, 1, 0x153 + index as u32, name, STAGE_TEX_DATA_BELT_B as u32, 0);
+        let name =
+            crate::game::layouts::GlbStageTexBeltPtrsAt8031098c::at(STAGE_TEX_BELT_PTRS as usize)
+                .unk_0(index);
+        add_anim(
+            this,
+            1,
+            0x153 + index as u32,
+            name,
+            STAGE_TEX_DATA_BELT_B as u32,
+            0,
+        );
     }
-    stage_tex_anim_add(this, 0, 0x2f, 0, 0, 0);
-    stage_tex_anim_add(this, 0, 0x1e, 0, 0, 0);
-    stage_tex_anim_add(this, 0, 0x3e, 0, 0, 0);
-    stage_tex_anim_add(
+    add_anim(this, 0, 0x2f, 0, 0, 0);
+    add_anim(this, 0, 0x1e, 0, 0, 0);
+    add_anim(this, 0, 0x3e, 0, 0, 0);
+    add_anim(
         this,
         0,
         0x1f,
@@ -493,7 +534,7 @@ pub unsafe fn stage_tex_manager_init(this: usize, allocator: usize) -> u32 {
         0,
     );
     if (read_u32(G_COURSE_MODE) & 0x40) != 0 {
-        stage_tex_anim_add(
+        add_anim(
             this,
             0,
             0x3d,

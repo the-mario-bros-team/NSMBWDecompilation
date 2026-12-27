@@ -768,8 +768,12 @@ pub unsafe fn d_bg_ctr_set_angle_y3(layer: usize, tile: usize) {
 pub unsafe fn d_bg_ctr_calc(layer: usize) {
     let body = DBgCtr::at(layer);
     body.set_calculated(1);
-    let mut owner_center = crate::platform::GuestLocal::new([0f32; 3]);
-    platform::call2(W33_CAMERA_SUM, owner_center.as_mut_ptr() as u32, body.owner());
+    let mut owner_center = crate::platform::GuestLocal::at_frame_unwritten(0x20, [0f32; 3]);
+    platform::call2(
+        W33_CAMERA_SUM,
+        owner_center.as_mut_ptr() as u32,
+        body.owner(),
+    );
     // observed: the original's 0x80101AA0 call has no printed destination; it
     // is still executed, so the call stays and its result is dropped.
     let _ = call1_f64(CAMERA_X_WRAP, owner_center[0] as f64);
@@ -785,7 +789,8 @@ pub unsafe fn d_bg_ctr_calc(layer: usize) {
     let mid = body.mid();
     let prev_mid = body.prev_mid();
     write_u32(prev_mid.addr as usize, read_u32(mid.addr as usize));
-    crate::game::layouts::RecDBgCtrCalcAddr::at(prev_mid.addr as usize).set_unk_4( crate::game::layouts::RecDBgCtrCalcAddr::at(mid.addr as usize).unk_4());
+    crate::game::layouts::RecDBgCtrCalcAddr::at(prev_mid.addr as usize)
+        .set_unk_4(crate::game::layouts::RecDBgCtrCalcAddr::at(mid.addr as usize).unk_4());
     if body.shape() == SHAPE_UNROTATED {
         let x = cx + body.ofs_x1();
         let y = cy + body.ofs_y1();
@@ -833,13 +838,16 @@ pub unsafe fn d_bg_ctr_calc(layer: usize) {
         mid.set_x((corner_0_x + corner_2_x) * half);
         mid.set_y((corner_0_y + corner_2_y) * half);
     }
-    platform::in_frame(0x8008_0170, || bg_scene_follow_layers(layer));
+    platform::call1(0x8008_0170, layer as u32);
     let owner = body.owner() as usize;
     let last = body.last_owner_pos().addr as usize;
     let owner_pos = DBaseActor::at(owner).pos().addr as usize;
-    crate::game::layouts::RecDBgCtrCalcLast::at(last as usize).set_x( crate::game::layouts::RecDBgCtrCalcOwnerPos::at(owner_pos as usize).x());
-    crate::game::layouts::RecDBgCtrCalcLast::at(last as usize).set_y( crate::game::layouts::RecDBgCtrCalcOwnerPos::at(owner_pos as usize).y());
-    crate::game::layouts::RecDBgCtrCalcLast::at(last as usize).set_z( crate::game::layouts::RecDBgCtrCalcOwnerPos::at(owner_pos as usize).z());
+    crate::game::layouts::RecDBgCtrCalcLast::at(last as usize)
+        .set_x(crate::game::layouts::RecDBgCtrCalcOwnerPos::at(owner_pos as usize).x());
+    crate::game::layouts::RecDBgCtrCalcLast::at(last as usize)
+        .set_y(crate::game::layouts::RecDBgCtrCalcOwnerPos::at(owner_pos as usize).y());
+    crate::game::layouts::RecDBgCtrCalcLast::at(last as usize)
+        .set_z(crate::game::layouts::RecDBgCtrCalcOwnerPos::at(owner_pos as usize).z());
     body.set_prev_angle(angle);
 }
 
@@ -1000,18 +1008,19 @@ pub unsafe fn d_bg_ctr_set_rect(
     group: u32,
     scale: u32,
 ) {
-    d_bg_ctr_set_common(
-        layer as usize,
-        owner as usize,
+    crate::platform::call7(
+        0x8007_F9B0,
+        layer,
+        owner,
         callback0,
         callback1,
         callback2,
-        mask as u8,
-        group as u8,
+        mask,
+        group,
     );
-    crate::platform::in_frame(0x8007_FBF0, || {
-        d_bg_ctr_set_ofs(x0 as f32, y0 as f32, x1 as f32, y1 as f32, layer as usize, scale as usize)
-    });
+    crate::platform::guest_fn!(0x8007_FBF0usize, fn(u32, u32, f64, f64, f64, f64))(
+        layer, scale, x0, y0, x1, y1,
+    );
     DBgCtr::at(layer as usize).set_shape(0);
-    crate::platform::in_frame(0x8007_FDA0, || d_bg_ctr_calc(layer as usize));
+    crate::platform::call1(0x8007_FDA0, layer);
 }

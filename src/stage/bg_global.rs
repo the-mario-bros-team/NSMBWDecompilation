@@ -336,9 +336,9 @@ pub unsafe fn refresh_bg_unit_models(manager: usize, stage: u32) {
 /// high - four statements, all observed.
 pub unsafe fn init_stage_resources(manager: usize, archive: u32) -> u32 {
     DBgGlobal::at(manager).set_unk_2e4(archive);
-    copy_unit_names(manager);
-    load_bg_units(manager);
-    create_bg_unit_models(manager);
+    crate::platform::call1(0x8008_1410, manager as u32);
+    crate::platform::call1(0x8008_14D0, manager as u32);
+    crate::platform::call1(0x8008_16A0, manager as u32);
     1
 }
 
