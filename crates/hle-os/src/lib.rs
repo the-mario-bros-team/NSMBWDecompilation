@@ -1627,6 +1627,8 @@ pub struct System {
     /// REL bodies waiting for their module to link ([`System::register_native_rel`]):
     /// the location, the body and its kind (0 word, 1 void, 2 float).
     native_rel_pending: Vec<(RelAddress, NativeBody, u8)>,
+    /// Live PCs from a coverage run, checked only when a REL address resolves.
+    native_rel_skip: std::collections::HashSet<u32>,
     /// Bodies registered with [`System::register_native_void`]: `r3` isn't compared,
     /// and a switched body leaves the caller's `r3` as it was.
     native_void: std::collections::HashSet<u32>,
@@ -1922,7 +1924,7 @@ impl System {
         }
         let native_memcpy = (addrs.memcpy != 0)
             .then(|| native_memcpy::NativeCopy::new(addrs.memcpy..MEMCPY_END));
-        Ok(Self { memcpy_validator, native_memcpy, e1_ring_copy: None, native_bodies: Vec::new(), native_filter: BodyFilter::default(), native_rel_pending: Vec::new(), native_void: Default::default(), native_float: Vec::new(), native_pair: Vec::new(), native_lockstep: false, native_accounted: false, direct: Direct::default(), in_native: false, native_budget: 0, accounted_entry_budgets: Vec::new(), native_per_body: Vec::new(), native_pending: None, native_frame: (0, 0, 0), native_shadow: None, native_validated: 0, native_failed: 0, native_game_report: (0, 0), native_inconclusive: 0, cpu, mem, hw, gx_trace_sites: Vec::new(), ios_version, linked: Vec::new(), link_calls: Vec::new(), steps: 0, slices, idle_cycles: 0, blocks: Blocks::new(&addrs.special), light_textures: Default::default(), aux_effects: true, recomp: None, recomp_steps: 0, recomp_entries: 0, menu, p1: Default::default(), display: Default::default(), camera: Default::default(), joins: Default::default(), version, addrs })
+        Ok(Self { memcpy_validator, native_memcpy, e1_ring_copy: None, native_bodies: Vec::new(), native_filter: BodyFilter::default(), native_rel_pending: Vec::new(), native_rel_skip: Default::default(), native_void: Default::default(), native_float: Vec::new(), native_pair: Vec::new(), native_lockstep: false, native_accounted: false, direct: Direct::default(), in_native: false, native_budget: 0, accounted_entry_budgets: Vec::new(), native_per_body: Vec::new(), native_pending: None, native_frame: (0, 0, 0), native_shadow: None, native_validated: 0, native_failed: 0, native_game_report: (0, 0), native_inconclusive: 0, cpu, mem, hw, gx_trace_sites: Vec::new(), ios_version, linked: Vec::new(), link_calls: Vec::new(), steps: 0, slices, idle_cycles: 0, blocks: Blocks::new(&addrs.special), light_textures: Default::default(), aux_effects: true, recomp: None, recomp_steps: 0, recomp_entries: 0, menu, p1: Default::default(), display: Default::default(), camera: Default::default(), joins: Default::default(), version, addrs })
     }
 
     /// Registers a Rust body that replaces the guest function at `addr`.
@@ -2897,13 +2899,23 @@ impl System {
         }
     }
 
-    fn register_native_kind(&mut self, at: RelAddress, addr: u32, body: NativeBody, kind: u8) {
+    /// Install before registering any REL bodies. A sweep reports loaded PCs,
+    /// which can overlap unrelated analysis placeholders.
+    pub fn set_native_rel_skip(&mut self, addresses: std::collections::HashSet<u32>) {
+        self.native_rel_skip = addresses;
+    }
+
+    fn register_native_kind(&mut self, at: RelAddress, addr: u32, body: NativeBody, kind: u8) -> bool {
+        if self.native_rel_skip.contains(&addr) {
+            return false;
+        }
         match kind {
             1 => self.register_native_void(addr, body),
             2 => self.register_native_float(addr, body),
             _ => self.register_native(addr, body),
         }
         self.direct.register_rel_leaf(at, addr, kind);
+        true
     }
 
     /// REL bodies still waiting for their module to link.
@@ -3003,6 +3015,9 @@ impl System {
         if records.is_empty() {
             return None;
         }
+        // Pending modules have no load addresses yet. Include the live-PC
+        // exclusions in the accounted profile so distinct filters cannot alias.
+        records.extend(self.native_rel_skip.iter().map(|&pc| [u32::MAX, 0, pc, 0]));
         records.sort_unstable();
         let bytes = records.into_iter().flatten().flat_map(u32::to_be_bytes);
         Some((self.native_budget, bytes.collect()))
@@ -5422,8 +5437,7 @@ impl System {
             for (at, body, kind) in pending {
                 match (at.module == id).then(|| resolve_rel_address_in_memory(&self.mem, at, 4, true)).flatten() {
                     Some(addr) => {
-                        self.register_native_kind(at, addr, body, kind);
-                        switched += 1;
+                        switched += usize::from(self.register_native_kind(at, addr, body, kind));
                     }
                     None => self.native_rel_pending.push((at, body, kind)),
                 }
@@ -5621,8 +5635,7 @@ impl System {
         for (at, body, kind) in pending {
             match resolve_rel_address_in_memory(&self.mem, at, 4, true) {
                 Some(addr) => {
-                    self.register_native_kind(at, addr, body, kind);
-                    switched += 1;
+                    switched += usize::from(self.register_native_kind(at, addr, body, kind));
                 }
                 None => self.native_rel_pending.push((at, body, kind)),
             }

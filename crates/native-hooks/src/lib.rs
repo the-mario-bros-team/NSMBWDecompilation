@@ -18237,6 +18237,25 @@ const DIRECT_ORIGINAL: &[u32] = &[
 /// All 87 DOL entries have been audited and fixed (or verified void/excluded).
 const WRONG_RETURN: &[u32] = &[];
 
+fn skip_addresses(text: &str) -> impl Iterator<Item = u32> + '_ {
+    text.split(',').filter_map(|s| u32::from_str_radix(s.trim().trim_start_matches("0x"), 16).ok())
+}
+
+fn skip_file_contents(text: &str) -> std::collections::HashSet<u32> {
+    text.trim_start_matches('\u{feff}').lines().flat_map(skip_addresses).collect()
+}
+
+#[test]
+fn skip_list_preserves_inline_syntax_and_accepts_large_files() {
+    let text = format!("\u{feff}0x800643f0,80b73800\r\n{}", "800643F0\n".repeat(18_699));
+    let mut skip = skip_file_contents(&text);
+    assert_eq!(skip.len(), 2);
+    assert!(skip.contains(&0x8006_43f0) && skip.contains(&0x80b7_3800));
+    skip.extend(skip_addresses(" 0x80000000, ,invalid,1\n2,100000000,80b73800"));
+    assert_eq!(skip.len(), 3);
+    assert!(skip.contains(&0x8000_0000));
+}
+
 /// Registers the switched bodies when `NSMBW_RUST_BODIES` is `1` (lockstep:
 /// the original runs, the body is validated against it), `accounted` (the body
 /// runs, cycles come from the shadow original) or `direct` (the body runs with
@@ -18263,7 +18282,20 @@ pub fn install(system: &mut System) {
         }
         _ => return,
     }
+    // File entries also cover the always-on hand adapters. Read once, before
+    // registration, so a missing list cannot silently start a full sweep.
+    let live_skip = std::env::var_os("NSMBW_RUST_BODIES_SKIP_FILE")
+        .filter(|path| !path.is_empty())
+        .map(|path| {
+            let text = std::fs::read_to_string(&path)
+                .unwrap_or_else(|e| panic!("NSMBW_RUST_BODIES_SKIP_FILE {path:?}: {e}"));
+            skip_file_contents(&text)
+        })
+        .unwrap_or_default();
     for &(addr, body, kind) in HAND {
+        if live_skip.contains(&addr) {
+            continue;
+        }
         match kind {
             HandKind::Void => system.register_native_void(addr, body),
             HandKind::Word => system.register_native(addr, body),
@@ -18275,11 +18307,14 @@ pub fn install(system: &mut System) {
     // is accepted for compatibility, and `NSMBW_RUST_BODIES_GATED_ONLY=1`
     // restores the pre-switch behaviour (only the `GATED` list).
     let all = std::env::var_os("NSMBW_RUST_BODIES_GATED_ONLY").is_none();
-    // Addresses to leave out (hex, comma-separated), e.g. one that hangs.
-    let skip = std::env::var("NSMBW_RUST_BODIES_SKIP").unwrap_or_default();
-    let skipped = |addr: u32| {
-        (mode == "direct" && (DIRECT_ORIGINAL.contains(&addr) || WRONG_RETURN.contains(&addr))) || skip.split(',').any(|s| u32::from_str_radix(s.trim().trim_start_matches("0x"), 16).ok() == Some(addr))
+    // Keep the legacy comma-only list scoped to the same tables as before.
+    let inline = std::env::var("NSMBW_RUST_BODIES_SKIP").unwrap_or_default();
+    let skip: std::collections::HashSet<_> = skip_addresses(&inline).collect();
+    let skip_placeholder = |addr: u32| {
+        (mode == "direct" && (DIRECT_ORIGINAL.contains(&addr) || WRONG_RETURN.contains(&addr)))
+            || skip.contains(&addr)
     };
+    let skipped = |addr| live_skip.contains(&addr) || skip_placeholder(addr);
     // Bisecting a run: `NSMBW_RUST_BODIES_MIN`/`_MAX` (hex) keep only the bodies
     // in that address range. Short enough for the environment, unlike a set.
     let bound = |name: &str| {
@@ -18357,6 +18392,9 @@ pub fn install(system: &mut System) {
     if !set.is_empty() {
         system.retain_native(|addr| wanted(addr));
     }
+    // The file lists live addresses, unlike the inline placeholder list.
+    system.set_native_rel_skip(live_skip);
+    let skipped = skip_placeholder;
     // REL bodies, by placeholder address in GATED/SET/SKIP: switched in
     // when their module links (see `System::register_native_rel`).
     for &(placeholder, module, offset, body, kind) in generated::REL_BODIES {

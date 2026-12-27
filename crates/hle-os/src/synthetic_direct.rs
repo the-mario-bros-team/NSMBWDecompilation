@@ -34,6 +34,29 @@ fn enter(system: &mut System, r3: u32) {
 }
 
 #[test]
+fn rel_skip_uses_loaded_pc_and_keeps_other_calls_checked() {
+    let fixture = DiscFixture::new();
+    let mut system = fixture.boot("rel-live-skip");
+    system.set_native_lockstep(true, 1);
+    system.set_native_rel_skip([ACTOR + 4].into_iter().collect());
+    // Deliberately omit the actor's store. An adjacent skip must not mask it.
+    let broken: NativeBody = |_, g, _| g[3];
+    system.register_native_rel(RelAddress { offset: 4, ..ENTRY }, broken, 0);
+    assert_eq!(system.native_count(), 0);
+    assert_eq!(system.native_rel_pending(), 0);
+    system.register_native_rel(ENTRY, broken, 0);
+    assert_eq!(system.native_count(), 1);
+    system.cpu.pc = ACTOR;
+    // Keep the actor's data outside the validator's stack scratch window.
+    system.cpu.gpr[1] = 0x8170_0000;
+    system.cpu.gpr[3] = STATE;
+    system.cpu.lr = PARK;
+    system.run_slice(5, |_, _, _| true).unwrap();
+    assert_eq!(system.mem.read_u32(STATE), Ok(103));
+    assert_eq!(system.native_per_body(), vec![(ACTOR, 0, 1, 0)]);
+}
+
+#[test]
 fn delayed_rel_frame_stops_at_control_flow() {
     let fixture = DiscFixture::new();
     let mut system = fixture.boot("rel-frame");
