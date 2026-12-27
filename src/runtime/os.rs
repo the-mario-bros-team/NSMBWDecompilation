@@ -13359,7 +13359,10 @@ pub unsafe fn nw4r_g3d_calc_tex_mtx_80250cb0(matrix: usize, flags: u32, param_3:
 ///
 /// # Arguments
 /// - `matrix`: 3x4 float matrix handed to the identity kernel.
-/// - `flags`: second caller word; only its non-zero test is used.
+/// - `flags`: second caller word; forwarded, and its non-zero test guards the
+///   identity call.
+/// - `param_3`, `param_4`: the caller's `r5`/`r6`, forwarded untouched to
+///   `0x80254910`, which reads both (`mr r31,r5`, `rlwinm r0,r6,31,29,31`).
 ///
 /// # Returns
 /// Nothing.
@@ -13368,14 +13371,19 @@ pub unsafe fn nw4r_g3d_calc_tex_mtx_80250cb0(matrix: usize, flags: u32, param_3:
 /// One helper call and, on success, one identity-matrix call.
 ///
 /// # Safety
-/// `matrix` must be writable for `0x30` bytes.
+/// `matrix` must be writable for `0x30` bytes; `param_3` must be what
+/// `0x80254910` expects.
 ///
 /// # Confidence
-/// medium - the clz test and the guarded kernel call are literal; the export
-/// prints `0x80254910` with no argument list although its own export takes four
-/// (`// unknown:` the dropped arguments).
-pub unsafe fn nw4r_g3d_calc_tex_mtx_80250d40(matrix: usize, flags: u32) {
-    if crate::platform::call2(0x8025_4910, matrix as u32, flags) != 0 && flags != 0 {
+/// medium - the clz test and the guarded kernel call are literal; `main.dol`
+/// shows `r3`-`r6` reaching `bl 0x80254910` unchanged.
+pub unsafe fn nw4r_g3d_calc_tex_mtx_80250d40(
+    matrix: usize,
+    flags: u32,
+    param_3: u32,
+    param_4: u32,
+) {
+    if call4(0x8025_4910, matrix as u32, flags, param_3, param_4) != 0 && flags != 0 {
         call1(0x801c_04d0, matrix as u32);
     }
 }
@@ -30114,9 +30122,12 @@ unsafe fn wave102_arm_play_alarm(seconds: u32) {
 ///   The epilogue `bl` returns no value; the argument it was passed is the routine's `r3` return.
 /// - Ghidra: `FUN_801bbbd0` at `0x801bbbd0` (2060 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/801bbbd0_FUN_801bbbd0.c`
+/// - observed (`main.dol`): `mr r28,r4` at `0x801BBBF0`; `r28` is the
+///   argument of both restoring `0x801ACD40` calls (`0x801BBCEC`,
+///   `0x801BC124`). The incoming `r3` (the interrupt number) is never read.
 ///
 /// # Arguments
-/// None.
+/// - `interrupted_context`: the interrupted `OSContext` (`r4`).
 ///
 /// # Returns
 /// Nothing.
@@ -34971,8 +34982,7 @@ pub unsafe fn nw4r_g3d_apply_tex_srt_anm_result_802471e0(_arg0: u32, _arg1: u32,
         if mask & 1 != 0 {
 // `nw4r_g3d_calc_tex_mtx_80250d40` is the translated body of `0x8025_0D40`; the export also
 // passes `slot` and `stage` as its third and fourth arguments, which that
-// body does not read, so the call goes through the address to keep the
-// argument shape visible.
+// body forwards to `0x80254910`; the call goes through the address.
             call4(0x8025_0d40, matrix.as_mut_ptr() as u32, 1, slot as u32, stage);
             let mut largest = seed;
             for index in [0usize, 1, 3, 4, 5, 7] {

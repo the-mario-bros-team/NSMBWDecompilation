@@ -2782,6 +2782,55 @@ unsafe fn lane_p107_format_into_rect(
     platform::call2(0x8018_8D90, state_ptr as u32, 0);
 }
 
+/// Rebuilds, from a hook's entry registers, the `va_list` that the six
+/// variadic formatted-text prologues (`0x8018BDE0`, `0x8018BFE0`,
+/// `0x8018C1E0`, `0x8018E7A0`, `0x8018E9A0`, `0x8018EBA0`) build, and runs
+/// `body` with its address (the `args` of those bodies).
+///
+/// # Original (untabled)
+/// - Observed (`main.dol`, all six): `r3`..`r10` stored at `r1+0x08..0x24`;
+///   `f1`..`f8` at `r1+0x28..0x60` (behind `bc 4,6`, only when the caller
+///   set `cr1` bit 6); then `stw` of `{fixed << 24, entry sp + 8, r1+8}` at
+///   `r1+0x68`/`0x6C`/`0x70` (`lis r12,0x200` for the width/height pair,
+///   `lis r11,0x300` for the two rect forms, which also take `rect` in `r4`).
+///
+/// # Arguments
+/// - `gprs`, `fprs`: the hook's entry registers (`gprs[1]` is the entry `sp`).
+/// - `fixed`: named GPR arguments before the `...` (2 or 3).
+/// - `body`: receives the `va_list` address.
+///
+/// # Safety
+/// Must run inside the hooked call, so the frame slots are the original's.
+///
+/// # Confidence
+/// high - the save-area and `va_list` stores are literal. The FPR half is
+/// always written; the original leaves it stale when `cr1` bit 6 is clear,
+/// and then no conversion reads it.
+pub unsafe fn lane_p107_with_va_list<R>(
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+    fixed: u32,
+    body: impl FnOnce(u32) -> R,
+) -> R {
+    let mut save = [0u32; 24];
+    save[..8].copy_from_slice(&gprs[3..11]);
+    for (index, fpr) in fprs[1..9].iter().enumerate() {
+        let bits = fpr[0].to_bits();
+        save[8 + index * 2] = (bits >> 32) as u32;
+        save[9 + index * 2] = bits as u32;
+    }
+    let save_area = GuestLocal::at_frame(0x08, save);
+    let va_list = GuestLocal::at_frame(
+        0x68,
+        [
+            fixed << 24,
+            gprs[1].wrapping_add(8),
+            save_area.as_ptr() as u32,
+        ],
+    );
+    body(va_list.as_ptr() as u32)
+}
+
 // ---------------------------------------------------------------------------
 // 0x8018BDE0 - char format + width
 // ---------------------------------------------------------------------------
