@@ -2044,24 +2044,27 @@ pub unsafe fn init_record_pools_801a2ea0() {
     }
 
     let mut index = 0u32;
-    while index < count {
+    while index < read_u32(0x8042_A614) {
+        let pool_a = read_u32(0x8042_A608);
+        let pool_b = read_u32(0x8042_A60C);
+        let pool_c = read_u32(0x8042_A610);
         let record = pool_c.wrapping_add(index.wrapping_mul(0x168));
         let elems = pool_a.wrapping_add(index.wrapping_mul(0x140));
         let elems_view = Obj801A2EA0::at(elems as usize);
         let pairs = pool_b.wrapping_add(index.wrapping_mul(0x40));
 
-        write_u32(record.wrapping_add(0x18) as usize, 0);
+        write_u32(record.wrapping_add(0x18) as usize, index);
         write_u32(record.wrapping_add(0x24) as usize, pairs);
         write_u16(record.wrapping_add(0x38) as usize, 0);
         write_u16(record.wrapping_add(0x6C) as usize, 0);
-        write_u32(record.wrapping_add(0x1C) as usize, 0x0018_A824);
+        write_u32(record.wrapping_add(0x1C) as usize, 0x18a8_0024);
         for offset in [
             0xE2u32, 0xEA, 0xFE, 0x13C, 0x132, 0x134, 0x136, 0x138, 0x13A,
         ] {
             write_u16(record.wrapping_add(offset) as usize, 0);
         }
 
-        if index + 1 == count {
+        if index == read_u32(0x8042_A614).wrapping_sub(1) {
             elems_view.set_unk_0(0);
             write_u16(elems.wrapping_add(2) as usize, 0);
             write_u16(record.wrapping_add(0x28) as usize, 0);
@@ -2095,7 +2098,7 @@ pub unsafe fn init_record_pools_801a2ea0() {
     platform::call2(
         0x801A_C470,
         read_u32(0x8042_A608),
-        count.wrapping_mul(0x140),
+        read_u32(0x8042_A614).wrapping_mul(0x140),
     );
 }
 
@@ -3618,7 +3621,7 @@ pub unsafe fn run_due_alarm_801ab760(_exception: u32, context: u32) {
         }
     };
 
-    let now = get_time();
+    let now = platform::guest_fn!(0x801B_5FB0, fn(u32, u32) -> u64)(_exception, context) as i64;
     let alarm = read_u32(0x8042_A680);
     if alarm == 0 {
         platform::call1(0x801A_CE30, context);
@@ -3657,7 +3660,7 @@ pub unsafe fn run_due_alarm_801ab760(_exception: u32, context: u32) {
     }
 
     platform::call0(0x801B_4B70);
-    let alarm_ctx = GuestLocal::at_frame(0x08, [0u32; 178]);
+    let alarm_ctx = GuestLocal::at_frame_unwritten(0x08, [0u32; 178]);
     let alarm_ctx_ptr = alarm_ctx.as_ptr() as u32;
     platform::call1(0x801A_CF80, alarm_ctx_ptr);
     platform::call1(0x801A_CD40, alarm_ctx_ptr);

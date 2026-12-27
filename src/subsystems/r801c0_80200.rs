@@ -339,7 +339,7 @@ pub unsafe fn reserve_buffer_range_801d50b0(this: u32, offset: u32, count: u32) 
     let mut result = size;
     if size > room {
         let capacity = obj801d50b0.unk_40();
-        if new_end <= capacity {
+        if new_end.wrapping_sub(capacity) as i32 <= 0 {
             if obj801d50b0.unk_38() & 1 != 0 {
                 let length = size.wrapping_sub(room);
                 platform::call3(0x8000_46B4, end, 0, length);

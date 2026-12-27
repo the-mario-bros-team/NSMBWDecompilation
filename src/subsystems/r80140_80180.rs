@@ -3711,13 +3711,14 @@ pub unsafe fn emit_one_shot_effect_at_pos_8016d9a0(this: u32, arg4: u32, arg5: u
     platform::call2(0x802D_B6C0, helper, this);
     platform::call2(0x802D_B750, helper, 0);
     platform::call2(0x802D_B8C0, helper, vector.as_ptr() as u32);
-    let output = helper.wrapping_add(0x24);
     let vtable = obj8016d9a0.unk_0();
-    let get = read_u32(vtable as usize + crate::game::vslot::M_EF_EFFECT_COPY_MATRIX_TO_FIELD44_AND_FLAG2);
-    platform::call2(get as usize, this, output);
+    let get = read_u32(
+        vtable as usize + crate::game::vslot::M_EF_EFFECT_COPY_MATRIX_TO_FIELD44_AND_FLAG2,
+    );
+    platform::call2(get as usize, this, arg5);
     let vtable = obj8016d9a0.unk_0();
     let set = read_u32(vtable as usize + crate::game::vslot::M_EF_EFFECT_UPDATE);
-    platform::call2(set as usize, this, output);
+    platform::call1(set as usize, this);
     platform::call1(0x802D_B970, helper);
     platform::call2(0x802D_B710, helper, 0xFFFF_FFFF);
     1
@@ -4330,7 +4331,7 @@ pub unsafe fn compute_rotation_angles_8016f050(this: u32, arg4: u32) {
     let x = base_view.unk_8();
     let sum = (x * x) + (y * y);
     let mut f2 = threshold;
-    if sum > threshold {
+    if !(sum <= threshold) {
         let inverse = crate::platform::guest_fn!(0x8023_7BA0, fn(f32) -> f32);
         f2 = sum * inverse(sum);
     }
@@ -6178,7 +6179,7 @@ pub unsafe fn lerp_four_bytes_8016aa70(out: u32, from: u32, to: u32, t: f32) {
 /// medium - the entire call sequence and every constant slot are literal; the
 /// `PSMTXTrans`/`PSMTXScale`/`PSMTXConcat` roles are inferred from the call
 /// shapes.
-pub unsafe fn set_fader_texture_matrix_80170e60(this: u32, t: f32) {
+pub unsafe fn set_fader_texture_matrix_80170e60(this: u32, _t: f32) {
     let obj80170e60 = Obj80170e60::at(this as usize);
     let base = crate::boot::entry::SDA2_BASE;
     let left = read_f32(base - 0x5314);
@@ -6189,30 +6190,19 @@ pub unsafe fn set_fader_texture_matrix_80170e60(this: u32, t: f32) {
     let multiplier = read_f32(base - 0x530C);
     let edge = read_f32(base - 0x5304);
 
-    let translate = crate::platform::guest_fn!(
-        0x801C_0BD0usize,
-        fn(u32, f32, f32, f32)
-    );
-    let scale = crate::platform::guest_fn!(
-        0x801C_0C60usize,
-        fn(u32, f32, f32, f32)
-    );
+    let translate = crate::platform::guest_fn!(0x801C_0BD0usize, fn(u32, f32, f32, f32));
+    let scale = crate::platform::guest_fn!(0x801C_0C60usize, fn(u32, f32, f32, f32));
 
     let matrix = this.wrapping_add(0x14);
-    translate(matrix, left, t, depth);
-    let mut local = GuestLocal::at_frame(0x38, [0u32; 12]);
+    translate(matrix, left, left, depth);
+    let mut local = GuestLocal::at_frame_unwritten(0x38, [0u32; 12]);
     let middle = (top * factor) / (multiplier * obj80170e60.unk_48());
     scale(local.as_mut_ptr() as u32, factor, middle, depth);
     platform::call3(0x801C_0540, matrix, local.as_mut_ptr() as u32, matrix);
 
-    let mut offset = GuestLocal::at_frame(0x08, [0u32; 12]);
+    let mut offset = GuestLocal::at_frame_unwritten(0x08, [0u32; 12]);
     translate(offset.as_mut_ptr() as u32, edge, edge, depth);
-    platform::call3(
-        0x801C_0540,
-        matrix,
-        offset.as_mut_ptr() as u32,
-        matrix,
-    );
+    platform::call3(0x801C_0540, matrix, offset.as_mut_ptr() as u32, matrix);
 }
 
 /// Runs the three `0x802F59B8`/`0x802F59C4` index pairs: marks the first
@@ -6244,25 +6234,24 @@ pub unsafe fn set_fader_texture_matrix_80170e60(this: u32, t: f32) {
 /// medium - every table read, offset, mask and call is literal; the twelve-word
 /// block and the two roles are inferred from the surrounding calls.
 pub unsafe fn spawn_effects_at_marker_panes_80159630(this: u32) {
-    let obj80159630 = Obj80159630::at(this as usize);
     let constant = read_f32(crate::boot::entry::SDA2_BASE - 0x54C0);
     let mut index = 0u32;
     while index < 3 {
         let first = read_u32((0x802F_59B8 + index * 4) as usize);
         let second = read_u32((0x802F_59C4 + index * 4) as usize);
-        let first_object = read_u32((this + first * 4 + 0x494) as usize);
+        let first_object = read_u32(this.wrapping_add(first << 2).wrapping_add(0x494) as usize);
         let first_object_view = Obj80159630First::at(first_object as usize);
         let flags = first_object_view.unk_bb();
         first_object_view.set_unk_bb((flags & 0xFE) | 1);
 
-        let second_object = read_u32((this + second * 4 + 0x494) as usize);
+        let second_object = read_u32(this.wrapping_add(second << 2).wrapping_add(0x494) as usize);
         let second_object_view = Obj80159630Second::at(second_object as usize);
         if second_object_view.unk_bb() & 1 != 0 {
-            let source = obj80159630.unk_52c();
+            let source = Obj80159630::at(this as usize + index as usize * 4).unk_52c();
             let source_view = Obj80159630Source::at(source as usize);
-            let block = GuestLocal::at_frame(0x08, [0u32; 16]);
+            let block = GuestLocal::at_frame_unwritten(0x08, [0u32; 16]);
             let base = block.as_mut_ptr();
-            let base_view = Obj80159630Base::at(base as usize);
+            let base_view = Obj80159630Base::at(base as usize - 8);
             base_view.set_unk_18(source_view.unk_84());
             base_view.set_unk_1c(source_view.unk_88());
             base_view.set_unk_20(source_view.unk_8c());
@@ -6282,7 +6271,8 @@ pub unsafe fn spawn_effects_at_marker_panes_80159630(this: u32) {
             platform::call2(0x800B_37E0, request, 0);
             platform::call5(0x8016_C890, 0x8032_76B4, 0, request, 0, 0);
         }
-        let closing = read_u32((this + second * 4 + 0x494) as usize);
+        let second = read_u32((0x802F_59C4 + index * 4) as usize);
+        let closing = read_u32(this.wrapping_add(second << 2).wrapping_add(0x494) as usize);
         let closing_view = Obj80159630Second::at(closing as usize);
         closing_view.set_unk_bb(closing_view.unk_bb() & 0xFE);
         index += 1;
