@@ -464,6 +464,64 @@ mod lockstep_replay {
         }
     }
 
+    /// A call that reads the time base after crossing a poll validates: the
+    /// replay and the body are both fed the original's logged value.
+    #[test]
+    fn cross_slice_mftb_replays_the_logged_reads() {
+        const TIME: u32 = ACTOR + 0x200;
+        unsafe fn timed(
+            rt: &mut (dyn GuestRuntime + 'static),
+            g: &[u32; 32],
+            _: &[[f64; 2]; 32],
+        ) -> u32 {
+            let now = rt.call_registers(TIME, &[], &[]).unwrap().r3;
+            let fault = u32::from(g[5] == 1);
+            rt.memory().write_u32(g[3] + 4, now ^ fault).unwrap();
+            g[3] + u32::from(g[5] == 2)
+        }
+        for (fault, first) in [(0, false), (1, false), (2, false), (0, true), (1, true), (2, true)] {
+            let fixture = DiscFixture::new();
+            let mut s = fixture.boot("replay-mftb");
+            let mut words = [
+                0x3880_012c, // li r4,300
+                0x7c89_03a6, // mtctr r4
+                0x3884_ffff, // addi r4,r4,-1
+                0x4200_fffc, // bdnz -4 (crosses the first poll)
+                0x7ccc_42e6, // mftb r6
+                0x90c3_0004, // stw r6,4(r3)
+                0x4e80_0020, // blr
+            ];
+            if first {
+                // Read the time base before the poll too: the extend check
+                // must accept a call whose reads are all in the recording.
+                words[..5].rotate_right(1);
+            }
+            for (i, word) in words.into_iter().enumerate() {
+                s.mem.write_u32(ACTOR + i as u32 * 4, word).unwrap();
+            }
+            s.mem.write_u32(TIME, 0x7c6c_42e6).unwrap(); // mftb r3
+            s.mem.write_u32(TIME + 4, 0x4e80_0020).unwrap(); // blr
+            s.mem.write_u32(VALUE, 100).unwrap();
+            s.cpu.pc = ACTOR;
+            s.cpu.lr = PARK;
+            s.cpu.gpr[3] = VALUE;
+            s.cpu.gpr[5] = fault;
+            s.cpu.msr &= !MSR_EE;
+            s.set_native_lockstep(true, 1);
+            s.register_native(ACTOR, timed);
+            let mut shadow = ShadowRuntime::new();
+            shadow.replay_slices = true;
+            s.native_shadow = Some(shadow);
+            s.run_field(s.cpu.cycles + 2 * SLICE).unwrap();
+            assert_eq!(s.cpu.pc, PARK);
+            if fault == 0 {
+                assert_eq!(s.native_per_body(), vec![(ACTOR, 1, 0, 0)]);
+            } else {
+                assert_eq!(s.native_per_body(), vec![(ACTOR, 0, 1, 0)]);
+            }
+        }
+    }
+
     #[test]
     fn wrong_ram_or_return_fails_after_poll() {
         for fault in [1, 2] {

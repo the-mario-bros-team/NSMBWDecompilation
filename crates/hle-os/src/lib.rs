@@ -1380,7 +1380,7 @@ impl ShadowRuntime {
     /// entry bytes for the Rust run. A replay writing any additional page
     /// cannot be rewound here, so decline it. On rejection the next load
     /// resynchronizes every page dirtied by either machine.
-    fn replay_return(&mut self, pending: &PendingNative, live: &Mem, cpu: &mut Cpu, addrs: &Addrs, aux_effects: bool) -> Result<(), Why> {
+    fn replay_return(&mut self, pending: &PendingNative, live: &Mem, cpu: &mut Cpu, addrs: &Addrs, aux_effects: bool, tb_log: Option<&guest_cpu::TbLog>) -> Result<(), Why> {
         let elapsed = cpu.cycles.saturating_sub(pending.cpu.cycles);
         if elapsed > REPLAY_CYCLES {
             return Err(Why::ReplaySlicesCap);
@@ -1395,7 +1395,17 @@ impl ShadowRuntime {
             };
             saved.push((page, bytes.to_vec()));
         }
-        if self.run_function_replaced(pending.addr, pending.return_to, elapsed, addrs, aux_effects) != Some(elapsed)
+        // The live original's time-base reads, served in order to the replay.
+        self.cpu.tb_replay = tb_log.map(|log| Box::new(guest_cpu::TbLog { next: 0, bad: false, ..log.clone() }));
+        let steps = self.run_function_replaced(pending.addr, pending.return_to, elapsed, addrs, aux_effects);
+        let tb_exact = match self.cpu.tb_replay.take() {
+            Some(log) => !log.bad && log.next == log.reads.len(),
+            None => true,
+        };
+        if !tb_exact {
+            return Err(Why::TbInexact);
+        }
+        if steps != Some(elapsed)
             || self.cpu.calls != cpu.calls
             || !same_cpu_state(&mut self.cpu, cpu)
         {
@@ -3883,7 +3893,6 @@ impl System {
             tb_reads != 0
                 && !log.bad
                 && log.reads.len() as u64 == tb_reads
-                && !pending.crossed_slice
                 && matches!(self.native_body(pending.addr), Some(RegisteredBody::Function(_)))
         });
         let early = if self.cpu.exceptions != pending.exceptions && pending.addr != 0x801A_9B90 {
@@ -3910,7 +3919,7 @@ impl System {
         let fifo = self.hw.borrow().cpu_fifo();
         let Some(shadow) = self.native_shadow.as_mut() else { return };
         let replay = if pending.crossed_slice {
-            shadow.replay_return(&pending, &self.mem, &mut self.cpu, &self.addrs, self.aux_effects)
+            shadow.replay_return(&pending, &self.mem, &mut self.cpu, &self.addrs, self.aux_effects, tb_log.as_deref())
         } else {
             Ok(())
         };
@@ -5594,6 +5603,18 @@ impl System {
         }
     }
 
+    /// The call made no time-base reads, or every one is in the recording
+    /// (so [`ShadowRuntime::replay_return`] can serve it back in order).
+    fn tb_reads_replayable(&self, p: &PendingNative) -> bool {
+        let reads = self.cpu.tb_reads.wrapping_sub(p.tb_reads);
+        reads == 0
+            || self
+                .cpu
+                .tb_record
+                .as_deref()
+                .is_some_and(|log| !log.bad && log.reads.len() as u64 == reads)
+    }
+
     /// Ends the slice; `end` becomes the next one's. True if the run is over.
     fn finish_slice(&mut self, end: &mut u64) -> bool {
         if let Some(validator) = &mut self.memcpy_validator {
@@ -5613,7 +5634,7 @@ impl System {
                 && (self.cpu.pc != p.return_to || self.cpu.gpr[1] != p.sp)
                 && self.cpu.cycles.saturating_sub(p.cpu.cycles) < REPLAY_CYCLES
                 && self.cpu.exceptions == p.exceptions
-                && self.cpu.tb_reads == p.tb_reads
+                && self.tb_reads_replayable(p)
                 && self.mem.ram(CURRENT_THREAD, 4) == Some(p.thread.to_be_bytes().as_slice())
                 && matches!(self.native_body(p.addr), Some(RegisteredBody::Function(_)))
                 && !MMIO_SNAPSHOT.contains(&p.addr)
@@ -5641,7 +5662,7 @@ impl System {
                         Why::SliceCycles
                     } else if self.cpu.exceptions != p.exceptions {
                         Why::SliceExceptions
-                    } else if self.cpu.tb_reads != p.tb_reads {
+                    } else if !self.tb_reads_replayable(p) {
                         Why::SliceTimebase
                     } else if self.mem.ram(CURRENT_THREAD, 4) != Some(p.thread.to_be_bytes().as_slice()) {
                         Why::SliceThread
