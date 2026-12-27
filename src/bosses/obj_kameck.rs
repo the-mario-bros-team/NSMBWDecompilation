@@ -1760,26 +1760,35 @@ pub unsafe fn wrap_position_on_grid_807103d0(this: usize) {
     }
 
     let record = DaObjKameck::at(this as usize).unk_7b0() as usize;
-    let scale = 16.0f32;
+    let scale = platform::read_f32(crate::platform::rel(0x807C_CA84));
 
     // Every word below is converted with `xoris 0x8000` against the
     // `0x43300000_80000000` bias (0x807CCA90), i.e. the **signed** int->float
     // idiom: a word of 0xFFFFFFFF is -1, not 4294967295.
     let step = scale * (platform::read_i32(crate::platform::rel(0x8080_63A8)) as f32);
-    let anchor = platform::read_f32(crate::platform::rel(0x8082_F760)) - scale * (platform::read_i32(record + 8) as f32);
+    let anchor = platform::read_f32(crate::platform::rel(0x8082_F760))
+        - scale * (platform::read_i32(record + 8) as f32);
     let phase = platform::read_f32(crate::platform::rel(0x8082_F760))
         + platform::read_f32(crate::platform::rel(0x8082_F774))
         + scale * (platform::read_i32(record) as f32);
 
-    let mut anchor_slot = crate::platform::GuestLocal::new( anchor);
-    let mut step_slot = crate::platform::GuestLocal::new( step);
-    let x = snap_phase_to_grid_8070f9c0(
+    let mut anchor_slot = crate::platform::GuestLocal::at_frame(8, anchor);
+    let mut step_slot = crate::platform::GuestLocal::at_frame(0xC, step);
+    let snap = platform::guest_fn!(
+        crate::platform::rel(0x8070_F9C0usize),
+        fn(f32, u32, u32) -> f32
+    );
+    let x = snap(
         phase,
-        (anchor_slot.as_mut_ptr() as *mut f32) as usize,
-        (step_slot.as_mut_ptr() as *mut f32) as usize,
+        anchor_slot.as_mut_ptr() as u32,
+        step_slot.as_mut_ptr() as u32,
     );
     DBaseActor::at(this as usize).pos().set_x(x);
-    DBaseActor::at(this as usize).pos().set_y(platform::read_f32(crate::platform::rel(0x8082_F764)) + scale * (platform::read_i32(record + 4) as f32));
+    let record = DaObjKameck::at(this).unk_7b0() as usize;
+    DBaseActor::at(this as usize).pos().set_y(
+        platform::read_f32(crate::platform::rel(0x8082_F764))
+            + scale * (platform::read_i32(record + 4) as f32),
+    );
 }
 
 /// Forwards both register arguments to the interface embedded at

@@ -6102,13 +6102,22 @@ pub unsafe fn egg_effect_manager_get_used_bit_num(object: usize) -> i32 {
 /// # Confidence
 /// high - the dropped allocator and constructor arguments were recovered from
 /// the raw sequence at `0x802D9864..0x802D9884`.
-pub unsafe fn egg_effect_manager_construct(object: usize, width: u32, height: u32, heap: u32) -> usize {
+pub unsafe fn egg_effect_manager_construct(
+    object: usize,
+    width: u32,
+    height: u32,
+    heap: u32,
+) -> usize {
     let egg_effect_manager = EGGEffectManager::at(object);
     egg_effect_manager.set_unk_0(width);
     egg_effect_manager.set_unk_4(height);
-    let shift = egg_effect_manager_get_used_bit_num(object) as u32;
+    let shift = platform::call1(0x802D_9780, object as u32);
     // observed 0x802D97E0: PPC `slw` yields 0 when bit 5 (shift & 0x20) is set.
-    let shifted = if (shift & 0x20) != 0 { 0 } else { width.wrapping_shl(shift) };
+    let shifted = if (shift & 0x20) != 0 {
+        0
+    } else {
+        width.wrapping_shl(shift)
+    };
     egg_effect_manager.set_unk_8(shifted);
 
     // observed 0x802D97EC..0x802D97F4: strcpy(object + 0xC, 0x80350880).
@@ -6138,7 +6147,7 @@ pub unsafe fn egg_effect_manager_construct(object: usize, width: u32, height: u3
     EGGEffectSingleton::at(manager).set_unk_c064(1);
     let allocated = platform::call3(0x802B_9240, 0x158, heap, 4);
     let child = if allocated != 0 {
-        platform::in_frame(0x802D_A970, || egg_ex_emitter_construct(allocated as usize)) as u32
+        platform::call1(0x802D_A970, allocated)
     } else {
         0
     };
@@ -8862,9 +8871,18 @@ pub unsafe fn egg_effect_creator_construct(object: usize, index: u32) -> usize {
 
     let manager = platform::read_u32(0x8042_AFD0) as usize;
     if manager != 0 {
-        let shift = egg_effect_manager_get_used_bit_num(manager);
-        egg_effect_creator.set_unk_14(index.wrapping_shl(shift as u32));
-        egg_effect_manager_set_creator(manager, object as u32, egg_effect_creator.unk_10() as i32);
+        let shift = platform::call1(0x802D_9780, manager as u32);
+        egg_effect_creator.set_unk_14(if shift & 0x20 != 0 {
+            0
+        } else {
+            index.wrapping_shl(shift)
+        });
+        platform::call3(
+            0x802D_94D0,
+            manager as u32,
+            object as u32,
+            egg_effect_creator.unk_10(),
+        );
     }
     object
 }
@@ -9012,14 +9030,14 @@ pub unsafe fn egg_effect_creator_stop_all_effect(manager: usize) {
 pub unsafe fn egg_effect_manager_create(width: u32, height: u32, heap: u32) -> u32 {
     let mut heap = heap;
     if platform::read_u32(0x8042_AFD0) == 0 {
-        egg_effect_resource_initialize();
+        platform::call0(0x802D_A590);
         if heap == 0 {
             heap = platform::read_u32(0x8042_AE10);
         }
         let storage = platform::call3(0x802B_9240, 0x38, heap, 4) as usize;
         let mut value = 0;
         if storage != 0 {
-            value = platform::in_frame(0x802D_97B0, || egg_effect_manager_construct(storage, width, height, heap)) as u32;
+            value = platform::call4(0x802D_97B0, storage as u32, width, height, heap);
         }
         platform::write_u32(0x8042_AFD0, value);
     }
@@ -9569,23 +9587,23 @@ pub unsafe fn egg_ex_effect_set_ex_effect_param(dest: usize, source: usize) {
 pub unsafe fn egg_ex_emitter_set_vel_spec_dir(object: usize) {
     let egg_ex_emitter = EGGExEmitter::at(object);
     let child = egg_ex_emitter.unk_154() as usize;
-    let vector = egg_ex_effect_param_get_vel_spec_dir(child);
+    let vector = platform::call1(0x802D_BFB0, child as u32);
 
-    let mut frame = crate::platform::GuestLocal::new( [0.0f32; 12]);
+    let mut frame = crate::platform::GuestLocal::at_frame_unwritten(0x18, [0.0f32; 12]);
     let frame_ptr = frame.as_mut_ptr() as usize;
-    platform::in_frame(0x8028_9070, || crate::render::gx_band::nw4r_ef_emitter_calc_global_mtx(object, frame_ptr));
+    platform::call2(0x8028_9070, object as u32, frame_ptr as u32);
 
     let zero = platform::read_f32(0x8042_F650);
     frame[3] = zero;
     frame[7] = zero;
     frame[11] = zero;
 
-    let mut matrix = crate::platform::GuestLocal::new( [0.0f32; 12]);
+    let mut matrix = crate::platform::GuestLocal::at_frame_unwritten(0x48, [0.0f32; 12]);
     let matrix_ptr = matrix.as_mut_ptr() as usize;
     if platform::call2(0x801C_07A0, frame_ptr as u32, matrix_ptr as u32) != 0 {
-        let mut out = crate::platform::GuestLocal::new( [0.0f32; 3]);
+        let mut out = crate::platform::GuestLocal::at_frame_unwritten(8, [0.0f32; 3]);
         let out_ptr = out.as_mut_ptr() as usize;
-        platform::call3(0x801C_1160, matrix_ptr as u32, vector as u32, out_ptr as u32);
+        platform::call3(0x801C_1160, matrix_ptr as u32, vector, out_ptr as u32);
 
         let pitch = call_f64_1(0x802E_8608, out[1] as f64) as f32;
         egg_ex_emitter.set_unk_84(pitch);
@@ -12924,11 +12942,13 @@ pub unsafe fn egg_arc_player_load_group(this: usize, argument: u32, mode: i32, a
 /// scope.
 pub unsafe fn egg_audio_fx_destruct(this: usize, mode: i32) -> usize {
     if this != 0 {
-        platform::in_frame(0x802D_4DA0, || egg_audio_fx_destroy(this, 0));
+        platform::call2(0x802D_4DA0, this as u32, 0);
         let loaded = EGGAudioFx::at(this).unk_c();
         let vtable = platform::read_u32(loaded as usize) as usize;
         // inferred: vtable slot +0x1C, called with the loaded object.
-        let release = platform::read_u32(vtable + crate::game::vslot::EGG_EXP_HEAP_HEAP_DESTROY_VIA_DESTRUCTOR);
+        let release = platform::read_u32(
+            vtable + crate::game::vslot::EGG_EXP_HEAP_HEAP_DESTROY_VIA_DESTRUCTOR,
+        );
         let _ = platform::call1(release as usize, loaded);
         if mode > 0 {
             platform::call1(0x802B_9280, this as u32);
@@ -14441,7 +14461,7 @@ unsafe fn build_effect_slot(
     size_query: usize,
 ) -> u32 {
     let egg_audio_fx = EGGAudioFx::at(this);
-    platform::in_frame(0x802D_4DA0, || egg_audio_fx_destroy(this, 0));
+    platform::call2(0x802D_4DA0, this as u32, 0);
 
     let count = egg_audio_fx.unk_c();
     if count == 0 {
@@ -14512,7 +14532,12 @@ unsafe fn build_effect_slot(
     }
 
     let vtable = platform::read_u32(engine) as usize;
-    platform::call3(platform::read_u32(vtable + 0x1C) as usize, engine as u32, buffer, size);
+    platform::call3(
+        platform::read_u32(vtable + 0x1C) as usize,
+        engine as u32,
+        buffer,
+        size,
+    );
     let system = call0_word(0x8026_0860);
     platform::call3(0x8026_12F0, system, egg_audio_fx.unk_8(), engine as u32)
 }
