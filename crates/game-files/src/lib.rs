@@ -12,6 +12,7 @@
 //! * [`recordings`]: Super Guide, hint and title recordings grouped by player track.
 //! * [`environment`]: lights, light maps, fog and depth of field from Env archives.
 //! * [`worldmap`]: map points, routes and collection coin course order.
+//! * [`worldmap_graph`]: section-aware paths and save-based progression.
 //! * [`save`]: read and write the player's `wiimj2d.sav` with block CRCs.
 //! * [`bmg`]: message files (`wii_mj2d.bmg` in `Message/Message.arc`).
 //! * [`brlyt`] and [`brlan`]: the 2D screens of `Layout/` and their animations.
@@ -54,6 +55,7 @@ pub mod staffroll;
 pub mod tileset;
 pub mod tpl;
 pub mod worldmap;
+pub mod worldmap_graph;
 
 use std::fmt;
 
