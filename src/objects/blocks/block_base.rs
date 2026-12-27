@@ -988,7 +988,7 @@ pub unsafe fn multi_yossy_set(this: usize, mode: u32) {
         let position_ptr = position.as_mut_ptr() as usize;
         let params = egg_table_bits(index)
             | (slot & 0xFFFF)
-            | ((mode << 4) & 0x0FFF_FFFF)
+            | (mode << 4)
             | 0x0100_0000;
         play_yoshi_egg_sound(position_ptr);
         platform::call5(CONSTRUCT, PROFILE_YOSHI_EGG, params, position_ptr as u32, 0, 0);
@@ -1013,7 +1013,7 @@ pub unsafe fn multi_yossy_set(this: usize, mode: u32) {
         let position_ptr = position.as_mut_ptr() as usize;
         let params = egg_table_bits(base + index)
             | slot
-            | ((mode << 4) & 0x0FFF_FFFF)
+            | (mode << 4)
             | 0x0100_2000;
         play_yoshi_egg_sound(position_ptr);
         platform::call5(CONSTRUCT, PROFILE_YOSHI_EGG, params, position_ptr as u32, 0, 0);
@@ -1049,7 +1049,7 @@ pub unsafe fn eggitem_set(this: usize, mode: u32) {
     platform::call5(
         CONSTRUCT,
         PROFILE_YOSHI_EGG,
-        (slot & 0xFFFF) | ((mode << 4) & 0x0FFF_FFFF) | 0x2000,
+        (slot & 0xFFFF) | (mode << 4) | 0x2000,
         position_ptr as u32,
         0,
         0,

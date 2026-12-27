@@ -4522,9 +4522,11 @@ pub unsafe fn apply_selected_destination_as_next_scene_800d0100(this: u32) {
     };
     let found = platform::call2(0x8008_E3D0, record, record_cursor.selector() as u32);
     let found_view = Obj800d0030::at(found as usize);
-    let found_byte = found_view.unk_d();
-    if controller_view.index() as u32 == index as u32 {
-        if found_byte as u32 == controller_view.unk_120f() as u32 {
+    // observed: `+0x9` and `found+0xD` are loaded again at each use
+    // (0x800D01B4, 0x800D01CC, 0x800D01F0, 0x800D0204), after the `+0x14`
+    // store and the calls, so an overlapping `found` reads what they wrote.
+    if controller_view.index() as u32 == record_cursor.index() as u32 {
+        if found_view.unk_d() as u32 == controller_view.unk_120f() as u32 {
             record_cursor.set_unk_14(2);
         } else {
             record_cursor.set_unk_14(1);
@@ -4532,9 +4534,9 @@ pub unsafe fn apply_selected_destination_as_next_scene_800d0100(this: u32) {
     } else {
         record_cursor.set_unk_14(0);
     }
-    let active = platform::call2(0x8008_E5C0, record, found_byte as u32) & 0xFF;
+    let active = platform::call2(0x8008_E5C0, record, found_view.unk_d() as u32) & 0xFF;
     let _ = platform::call1(0x8006_A240, active);
-    let low = platform::call2(0x8008_E5F0, record, found_byte as u32);
+    let low = platform::call2(0x8008_E5F0, record, found_view.unk_d() as u32);
     let _ = platform::call1(0x8006_A260, low & 0x0F);
     let slot = platform::read_u32(0x8042_A4A8);
     let _ = platform::call2(0x8019_D470, slot, (low >> 4) & 0x0F);
@@ -7343,7 +7345,9 @@ pub unsafe fn advance_clamped_offset_forward_800d1f80(this: u32, step: f32) -> u
         base_view.set_counter(upper);
         return 2;
     }
-    if value > lower {
+    // observed: `fcmpo` / `cror 2,0,2` / `bne`: anything but `<= lower`
+    // (a NaN counter included) returns 0 without a store.
+    if !(value <= lower) {
         return 0;
     }
     if flags & 0x01 != 0 {
