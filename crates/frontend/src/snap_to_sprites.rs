@@ -8,6 +8,7 @@ use hle_os::System;
 
 use super::{switch_course, Course, INFO, SCENE_REQUEST, START_RECORD};
 use crate::practice::Practice;
+use crate::say::say;
 
 // E1: dBaseActor_c's intrusive list (src/actors/base/base_actor.rs),
 // daPyMng_c's primary slot IDs, and dBg_c::m_bg_p (hle-os camera.rs).
@@ -28,10 +29,14 @@ const POS: usize = 0xac;
 const PREV_POS: usize = 0xb8;
 const POS_CHANGE: usize = 0xc4;
 const SPEED: usize = 0xe8;
+const SPEED_TARGET: usize = 0xf4;
+const FORWARD_SPEED: usize = 0x10c;
+const FORWARD_SPEED_TARGET: usize = 0x110;
 const KIND: usize = 0x38c;
 const LAYER: usize = 0x38f;
 const PLAYER_MODE: u32 = 0x153c;
 const PLAYER_FLAGS: u32 = 0x10d4; // daPlBase_c, bit 0 is ground contact
+const PLAYER_EVENT_FLAGS: u32 = 0x1014;
 const MAX_ACTORS: usize = 2048;
 const INTERVAL: u64 = 45;
 const DPAD: u16 = button::LEFT | button::RIGHT | button::UP | button::DOWN;
@@ -48,6 +53,7 @@ enum Action {
     Carry,
     Mount,
     Switch,
+    Door,
     Entrance(u16),
     Goal,
 }
@@ -86,12 +92,17 @@ struct Anchor {
 pub(super) struct Exercise {
     visited: BTreeSet<(Area, u32)>,
     areas: BTreeSet<Area>,
+    last_area: Option<Area>,
+    area_transitions: usize,
+    at_goal: bool,
+    goals: usize,
     entrances: BTreeSet<(Area, u8)>,
     frontier: Option<(Area, Zone, f32)>,
     next_scan: u64,
     last_snap: Option<(u64, Action)>,
     ground_after: u64,
     anchor: Option<Anchor>,
+    last_rescue: Option<Anchor>,
     combat: Option<Combat>,
     goal: bool,
     players: Option<usize>,
@@ -126,7 +137,7 @@ impl Exercise {
     pub(super) fn summary(&self) -> String {
         let visits = self.visited.len();
         format!(
-            "snap-to-sprites: visited {visits} distinct actors across {} teleports ({} sweeps, {} pit rescues, {} entrance snaps, {} course retries, {} form grants); {} areas, {} entrance probes, {} contextual actor visits, partner fields {:?}",
+            "snap-to-sprites: visited {visits} distinct actors across {} teleports ({} sweeps, {} pit rescues, {} entrance snaps, {} course retries, {} form grants); {} areas, {} area transitions, {} goals, {} entrance probes, {} contextual actor visits, partner fields {:?}",
             visits + self.sweeps + self.rescues + self.entrance_snaps,
             self.sweeps,
             self.rescues,
@@ -134,6 +145,8 @@ impl Exercise {
             self.retries,
             self.forms_applied,
             self.areas.len(),
+            self.area_transitions,
+            self.goals,
             self.entrances.len(),
             self.special_visits,
             self.partner_fields,
@@ -159,6 +172,12 @@ impl Exercise {
         input: &mut Input,
     ) -> Result<(), String> {
         self.check_deaths(practice.stats.deaths);
+        self.goals += usize::from(practice.stats.goal && !self.at_goal);
+        self.at_goal = practice.stats.goal;
+        let on_map = practice.can_retry_actor_course(sys);
+        if on_map {
+            self.last_area = None;
+        }
         if self.players.is_some() && (running || practice.stats.goal) {
             // Individual multiplayer deaths usually lead to a bubble, not
             // to the map. Keep observing the course while teammates play.
@@ -175,7 +194,7 @@ impl Exercise {
                     switch_course(sys, course)?;
                     self.retries += 1;
                 }
-            } else if practice.can_retry_actor_course(sys) {
+            } else if on_map {
                 let start = *self.retry_map_start.get_or_insert(field);
                 let elapsed = field.saturating_sub(start);
                 if elapsed >= 300 {
@@ -253,6 +272,22 @@ impl Exercise {
         let area = area_key(mem);
         if let Some(area) = area {
             self.areas.insert(area);
+            if let Some(previous) = self.last_area.replace(area) {
+                if previous[..2] == area[..2] && previous[2] != area[2] {
+                    self.area_transitions += 1;
+                    say!(
+                        "snap-goal: field {field} transitioned from area {} to {}",
+                        previous[2] + 1,
+                        area[2] + 1
+                    );
+                }
+            }
+        }
+        if self.goal && !entrance_control_available(mem, player) {
+            // A spawn, pipe demo or disabled input can leave the ground bit
+            // set. Let the guest finish it, then probe without replacing it.
+            self.last_snap = None;
+            return None;
         }
         let key = area.unwrap_or([u8::MAX; 3]);
         if self
@@ -261,10 +296,20 @@ impl Exercise {
         {
             self.frontier = Some((key, scene.zone, player.pos[0]));
             self.anchor = None;
+            self.last_rescue = None;
             self.last_snap = None;
             self.next_scan = field;
         }
-        if scene.grounded && scene.zone.contains(player.pos) && field >= self.ground_after {
+        if scene.grounded
+            && !scene.falling
+            && scene.zone.contains(player.pos)
+            && field >= self.ground_after
+            && self.last_rescue.as_ref().is_none_or(|last| {
+                last.player_id != player.id
+                    || last.layer != player.layer
+                    || (last.pos[0] - player.pos[0]).abs() > 24.0
+            })
+        {
             self.anchor = Some(Anchor {
                 zone: scene.zone,
                 layer: player.layer,
@@ -276,17 +321,25 @@ impl Exercise {
             }
         }
         if self.anchor.as_ref().is_some_and(|anchor| {
+            // A floor close to the zone bottom is legal. Start rescue only
+            // after falling below the recorded floor, even in that case.
+            let threshold = (anchor.pos[1] - 88.0)
+                .max(scene.zone.0[3] + 32.0)
+                .min(anchor.pos[1] - 16.0);
             anchor.zone == scene.zone
                 && anchor.layer == player.layer
                 && anchor.player_id == player.id
                 && scene.falling
-                && player.pos[1] < (anchor.pos[1] - 88.0).max(scene.zone.0[3] + 32.0)
+                && player.pos[1] < threshold
                 && write_position(mem, player.addr, anchor.pos).is_some()
         }) {
             self.rescues += 1;
+            // Do not repeatedly return to a ledge that no longer supports us.
+            // Record another anchor after real horizontal progress or respawn.
+            self.last_rescue = self.anchor.take();
             self.last_snap = None;
             self.next_scan = field.saturating_add(INTERVAL);
-            self.ground_after = field.saturating_add(6);
+            self.ground_after = field.saturating_add(12);
             return None;
         }
         if let Some(combat) = self.combat.as_ref().filter(|combat| {
@@ -324,23 +377,34 @@ impl Exercise {
         if !scene.zone.contains(player.pos) {
             return;
         }
-        if let Some((id, direction, approach)) =
-            scene.entrance(mem, area, self.goal, &self.entrances)
+        if let Some((id, action, approach)) = scene.entrance(mem, area, self.goal, &self.entrances)
         {
             if let Some(pos) = approach {
-                if write_position(mem, player.addr, pos).is_none() {
+                if write_approach(mem, player.addr, pos).is_none() {
                     return;
                 }
                 self.ground_after = field.saturating_add(6);
                 self.entrance_snaps += 1;
             }
             self.entrances.insert((area, id));
-            self.last_snap = Some((field, Action::Entrance(direction)));
+            self.last_snap = Some((field, action));
+            say!(
+                "snap-goal: field {field} probes entrance {id} in area {}",
+                area[2] + 1
+            );
             return;
         }
         let frontier = self.frontier.map_or(player.pos[0], |(_, _, x)| x);
         if let Some(dest) = scene.destination(actors, area, frontier, &self.visited, self.goal) {
-            if write_position(mem, player.addr, dest.pos).is_some() {
+            let position = if matches!(
+                dest.action,
+                Action::Door | Action::Entrance(_) | Action::Goal
+            ) {
+                write_approach(mem, player.addr, dest.pos)
+            } else {
+                write_position(mem, player.addr, dest.pos)
+            };
+            if position.is_some() {
                 self.visited.insert((area, dest.actor));
                 self.special_visits += usize::from(dest.action != Action::Actor);
                 self.last_snap = Some((field, dest.action));
@@ -368,9 +432,16 @@ fn pulse(input: &mut Input, phase: u64, combat: bool, action: Action) {
     if action != Action::Actor {
         input.buttons &= !DPAD;
         input.buttons |= match action {
+            Action::Door => {
+                if (6..=33).contains(&phase) {
+                    WORLD_UP
+                } else {
+                    0
+                }
+            }
             Action::Entrance(direction) => match phase {
-                1..=10 | 16..=26 => direction,
-                11..=14 | 27..=33 if direction == WORLD_UP => direction | button::TWO,
+                6..=16 if direction == WORLD_UP => direction | button::TWO,
+                6..=33 => direction,
                 _ => 0,
             },
             Action::Goal => {
@@ -559,13 +630,26 @@ fn player_mode(mem: &Mem, player: &Actor) -> Option<u8> {
     Some(mem.ram(player.addr.checked_add(PLAYER_MODE)?, 1)?[0])
 }
 
+fn entrance_control_available(mem: &Mem, player: &Actor) -> bool {
+    // daPlBase_c::endDemoOutDokan clears 0x2a and 0x5e. setDokanIn
+    // explicitly refuses 0x7e. These flags are observed, never cleared here.
+    [0x2a_u32, 0x5e, 0x7e].into_iter().all(|flag| {
+        player
+            .addr
+            .checked_add(PLAYER_EVENT_FLAGS + (flag / 32) * 4)
+            .and_then(|addr| read_word(mem, addr))
+            .is_some_and(|word| word & (1 << (flag % 32)) == 0)
+    })
+}
+
 fn actor_action(profile: u16) -> Action {
     // E1 fBase_c::profile, from docs/rust-plan/phase1-rel-profiles.tsv.
     match profile {
         14 | 299 => Action::Mount, // Yoshi and the player Clown Car
         47 | 54 | 342 | 411 | 414 | 415 | 417 | 496 | 497 | 537 | 538 | 614 => Action::Carry,
         72..=76 | 498 => Action::Switch,
-        33 | 205 | 208 | 209 | 228..=233 | 584 => Action::Entrance(WORLD_UP),
+        33 | 205 | 208 | 209 | 228..=233 => Action::Door,
+        584 => Action::Entrance(WORLD_UP),
         582 | 583 => Action::Entrance(WORLD_DOWN),
         585 => Action::Entrance(WORLD_LEFT),
         586 => Action::Entrance(WORLD_RIGHT),
@@ -637,7 +721,8 @@ impl Scene {
                 let position = match action {
                     Action::Entrance(WORLD_LEFT) => [x + 20.0, y],
                     Action::Entrance(WORLD_RIGHT) => [x - 20.0, y],
-                    Action::Entrance(WORLD_UP) => [x, y - 8.0],
+                    Action::Door => [x, y + 4.0],
+                    Action::Entrance(WORLD_UP) => [x, y - 24.0],
                     Action::Entrance(_) => [x, y + 12.0],
                     Action::Carry | Action::Mount => [x - 12.0, y + 12.0],
                     _ => [x - 12.0, y + 28.0],
@@ -677,7 +762,7 @@ impl Scene {
         area: Area,
         seek: bool,
         visited: &BTreeSet<(Area, u8)>,
-    ) -> Option<(u8, u16, Option<[f32; 2]>)> {
+    ) -> Option<(u8, Action, Option<[f32; 2]>)> {
         if area[2] >= 4 || !self.grounded {
             return None;
         }
@@ -705,24 +790,22 @@ impl Scene {
                 }
                 let x = f32::from(half(row, 0));
                 let y = -f32::from(half(row, 2));
-                let (direction, pos) = match row[0xb] {
-                    2 => (WORLD_UP, [x + 8.0, y]),
+                let (action, pos) = match row[0xb] {
+                    2 => (Action::Door, [x + 8.0, y + 4.0]),
                     // The upward pipe's entrance record is below its lip.
                     // Start above the lip so gravity can establish contact.
-                    3 => (WORLD_DOWN, [x + 16.0, y + 24.0]),
-                    4 => (WORLD_UP, [x + 16.0, y - 16.0]),
-                    5 => (WORLD_LEFT, [x + 24.0, y - 16.0]),
-                    6 => (WORLD_RIGHT, [x - 8.0, y - 16.0]),
+                    3 => (Action::Entrance(WORLD_DOWN), [x + 16.0, y + 28.0]),
+                    4 => (Action::Entrance(WORLD_UP), [x + 16.0, y - 24.0]),
+                    5 => (Action::Entrance(WORLD_LEFT), [x + 24.0, y - 16.0]),
+                    6 => (Action::Entrance(WORLD_RIGHT), [x - 8.0, y - 16.0]),
                     _ => return None,
                 };
                 let dx = pos[0] - px;
                 let dy = pos[1] - py;
                 let near = dx.abs() <= 28.0 && dy.abs() <= 32.0;
-                let can_approach = seek && (-80.0..=320.0).contains(&dx) && dy.abs() <= 104.0;
-                (self.zone.contains(pos) && (near || can_approach)).then_some((
-                    (id, direction, can_approach.then_some(pos)),
-                    dx * dx + dy * dy,
-                ))
+                let can_approach = seek && (-96.0..=480.0).contains(&dx) && dy.abs() <= 128.0;
+                (self.zone.contains(pos) && (near || can_approach))
+                    .then_some(((id, action, can_approach.then_some(pos)), dx * dx + dy * dy))
             })
             .min_by(|a, b| a.1.total_cmp(&b.1))
             .map(|(entrance, _)| entrance)
@@ -745,6 +828,18 @@ fn write_position(mem: &mut Mem, player: u32, destination: [f32; 2]) -> Option<(
             ram[at..at + 4].fill(0);
         }
     }
+    Some(())
+}
+
+fn write_approach(mem: &mut Mem, player: u32, pos: [f32; 2]) -> Option<()> {
+    // daPlBase_c's own pipe-start code also resets scalar run speed. A
+    // normal jump or walk may otherwise carry the player past the opening.
+    let controls = player.checked_add(SPEED_TARGET as u32)?;
+    mem.ram(controls, FORWARD_SPEED_TARGET + 4 - SPEED_TARGET)?;
+    write_position(mem, player, pos)?;
+    mem.ram_mut(controls, 8)?.fill(0);
+    mem.ram_mut(player.checked_add(FORWARD_SPEED as u32)?, 8)?
+        .fill(0);
     Some(())
 }
 
@@ -911,6 +1006,33 @@ mod tests {
     }
 
     #[test]
+    fn pit_rescue_cannot_loop_below_the_same_foothold() {
+        let mut mem = course();
+        let mut exercise = Exercise::default();
+        let mut input = Input::default();
+        let y = PLAYER + POS as u32 + 4;
+        put(&mut mem, y, 20.0_f32.to_bits());
+        exercise.before_field(&mut mem, 0, true, &mut input);
+
+        put(&mut mem, PLAYER + PLAYER_FLAGS, 0);
+        put(&mut mem, PLAYER + SPEED as u32 + 4, (-3.0_f32).to_bits());
+        put(&mut mem, y, 16.0_f32.to_bits());
+        exercise.before_field(&mut mem, 1, true, &mut input);
+        assert_eq!(exercise.rescues, 0);
+        put(&mut mem, y, 3.0_f32.to_bits());
+        exercise.before_field(&mut mem, 2, true, &mut input);
+        assert_eq!(exercise.rescues, 1);
+
+        put(&mut mem, PLAYER + PLAYER_FLAGS, 1);
+        exercise.before_field(&mut mem, 16, true, &mut input);
+        put(&mut mem, PLAYER + SPEED as u32 + 4, (-3.0_f32).to_bits());
+        put(&mut mem, y, 3.0_f32.to_bits());
+        exercise.before_field(&mut mem, 22, true, &mut input);
+        assert_eq!(exercise.rescues, 1);
+        assert_eq!(read_word(&mem, y), Some(3.0_f32.to_bits()));
+    }
+
+    #[test]
     fn combat_cycles_all_forms_and_creates_a_world_down_edge() {
         let mut mem = course();
         let mut exercise = Exercise::enabled(true, true, false, None).unwrap();
@@ -969,7 +1091,7 @@ mod tests {
         put(&mut mem, PLAYER + PLAYER_FLAGS, 1);
         let mut exercise = Exercise::enabled(true, false, true, None).unwrap();
         exercise.before_field(&mut mem, 0, true, &mut input);
-        exercise.before_field(&mut mem, 1, true, &mut input);
+        exercise.before_field(&mut mem, 6, true, &mut input);
         assert_eq!(input.buttons, WORLD_DOWN);
         assert_eq!(exercise.entrance_snaps, 1);
         assert_eq!(exercise.entrances, BTreeSet::from([(key, 7)]));
@@ -979,7 +1101,7 @@ mod tests {
         );
         assert_eq!(
             read_word(&mem, PLAYER + POS as u32 + 4),
-            Some((-76.0_f32).to_bits())
+            Some((-72.0_f32).to_bits())
         );
         assert_eq!(mem.read_u16(SCENE_REQUEST.va()).ok(), Some(0));
         assert_eq!(scene.entrance(&mem, key, true, &exercise.entrances), None);
@@ -988,6 +1110,27 @@ mod tests {
         assert_eq!(scene.entrance(&mem, key, true, &BTreeSet::new()), None);
         put(&mut mem, file + 0x78 + ENTRANCE_BLOCK * 4, u32::MAX);
         assert_eq!(scene.entrance(&mem, key, true, &BTreeSet::new()), None);
+    }
+
+    #[test]
+    fn entrance_preserves_a_running_pipe_demo_and_door_input_does_not_jump() {
+        let mut mem = course();
+        let player = Scene::read(&mem).unwrap().player;
+        for flag in [0x2a, 0x5e, 0x7e] {
+            let word = PLAYER + PLAYER_EVENT_FLAGS + flag / 32 * 4;
+            put(&mut mem, word, 1 << (flag % 32));
+            assert!(!entrance_control_available(&mem, &player));
+            let mut exercise = Exercise::enabled(true, false, true, None).unwrap();
+            exercise.before_field(&mut mem, 0, true, &mut Input::default());
+            assert!(exercise.visited.is_empty());
+            put(&mut mem, word, 0);
+        }
+        assert!(entrance_control_available(&mem, &player));
+        let mut input = Input::default();
+        pulse(&mut input, 8, false, Action::Door);
+        assert_eq!(input.buttons, WORLD_UP);
+        pulse(&mut input, 8, false, Action::Entrance(WORLD_UP));
+        assert_eq!(input.buttons, WORLD_UP | button::TWO);
     }
 
     #[test]

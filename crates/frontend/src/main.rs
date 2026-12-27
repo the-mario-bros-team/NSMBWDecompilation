@@ -136,6 +136,7 @@ nsmbw-port --phase4-native-check [--json] <disc-dir|layout.arc|file.brlyt|file.b
   --snap-combat      with --snap-to-sprites: cycle power-ups and exercise combat inputs
   --snap-goal        with --snap-to-sprites: approach entrances and goal actors
   --snap-multiplayer --players <2..4>  exercise joined local players in a headless course
+  --snap-worldmap    exercise the E1 map menu, inventory, Star Coins, save dialog, settings and world select
   --gx-trace <file> <first>:<count> <pc,pc,...>  record raw FIFO bursts and selected hex PCs in interpreter runs
   --gx-trace-ram <pc>:rN:<offset>:<bytes>  capture guest RAM at a watched GX PC (decimal offset and length, repeatable)
   --settings-buttons the game menus' Settings buttons in a scripted (--press) or headless run too
@@ -162,6 +163,7 @@ struct Args {
     snap_to_sprites: bool,
     snap_combat: bool,
     snap_goal: bool,
+    snap_worldmap: bool,
     snap_multiplayer: bool,
     players: Option<usize>,
     controller_profiles: [Option<bool>; input::PLAYERS],
@@ -295,7 +297,7 @@ fn parse_args_from(
     mut it: impl Iterator<Item = String>,
     settings: settings::Settings,
 ) -> Result<Args, String> {
-    let mut args = Args { settings_buttons: false, gameplay_options: false, check: false, boot: false, steps: 500_000_000, frames: None, screenshot: None, unpaced: false, gpu_vertex_pull: false, ir_pointer: false, snap_to_sprites: false, snap_combat: false, snap_goal: false, snap_multiplayer: false, players: None, controller_profiles: [None; input::PLAYERS], game: None, settings, replay: None, frame: None, compare: None, min_psnr: 30.0, script: Vec::new(), clicks: Vec::new(), shots: Vec::new(), trace_ios: false, profile: false, log_fps: false, perf: None, bench_json: None, bench_assertions: Default::default(), gx_inline: false, watch_player: false, save_states: Vec::new(), stop_on_save_state: false, load_state: None, hash_every: 0, hash_gx: false, efb_hash_interval: None, no_feedback: false, net: net::Mode::Off, dump_ram: Vec::new(), view_player: None, view_zoom: 1.0, game_camera: false, wav: None, no_audio: false, code_profile: None, gx_trace: None, interpreter: false, sdk_hooks: None, native_ax_pcm16: false, native_ax_adpcm: false, native_ax_pcm8: false, native_ax_cubic_src: false, native_ax_direct_src2: false, native_ax_fixed_src1: false, ax_main_dsp_coefficients: None, ax_remote_dsp_coefficients: None, e1_stream_binding: None, headless: false, wide: None, course: None };
+    let mut args = Args { settings_buttons: false, gameplay_options: false, check: false, boot: false, steps: 500_000_000, frames: None, screenshot: None, unpaced: false, gpu_vertex_pull: false, ir_pointer: false, snap_to_sprites: false, snap_combat: false, snap_goal: false, snap_worldmap: false, snap_multiplayer: false, players: None, controller_profiles: [None; input::PLAYERS], game: None, settings, replay: None, frame: None, compare: None, min_psnr: 30.0, script: Vec::new(), clicks: Vec::new(), shots: Vec::new(), trace_ios: false, profile: false, log_fps: false, perf: None, bench_json: None, bench_assertions: Default::default(), gx_inline: false, watch_player: false, save_states: Vec::new(), stop_on_save_state: false, load_state: None, hash_every: 0, hash_gx: false, efb_hash_interval: None, no_feedback: false, net: net::Mode::Off, dump_ram: Vec::new(), view_player: None, view_zoom: 1.0, game_camera: false, wav: None, no_audio: false, code_profile: None, gx_trace: None, interpreter: false, sdk_hooks: None, native_ax_pcm16: false, native_ax_adpcm: false, native_ax_pcm8: false, native_ax_cubic_src: false, native_ax_direct_src2: false, native_ax_fixed_src1: false, ax_main_dsp_coefficients: None, ax_remote_dsp_coefficients: None, e1_stream_binding: None, headless: false, wide: None, course: None };
     let mut hash_efb = false;
     let mut gx_ram_watches = Vec::new();
     while let Some(a) = it.next() {
@@ -360,6 +362,7 @@ fn parse_args_from(
             "--snap-to-sprites" => args.snap_to_sprites = true,
             "--snap-combat" => args.snap_combat = true,
             "--snap-goal" => args.snap_goal = true,
+            "--snap-worldmap" => args.snap_worldmap = true,
             "--snap-multiplayer" => args.snap_multiplayer = true,
             "--players" => {
                 let value = it.next().ok_or("--players needs 2, 3 or 4")?;
@@ -537,6 +540,12 @@ fn parse_args_from(
             || !matches!(args.net, net::Mode::Off) || args.course.is_some_and(|course| course.guide))
     {
         return Err("--snap-to-sprites requires a local --headless course run with --frames and no Super Guide".into());
+    }
+    if args.snap_worldmap
+        && (!args.headless || args.check || args.boot || args.replay.is_some()
+            || !matches!(args.net, net::Mode::Off))
+    {
+        return Err("--snap-worldmap requires a local --headless game run with --frames".into());
     }
     if args.stop_on_save_state
         && (!args.headless
@@ -841,6 +850,21 @@ mod cli_tests {
             assert!(parse(&[base.as_slice(), extra].concat()).is_err());
         }
         assert!(parse(&["--headless", "--frames", "180", "--snap-goal"]).is_err());
+    }
+
+    #[test]
+    fn world_map_exerciser_requires_local_bounded_headless_play() {
+        let base = ["--headless", "--frames", "240"];
+        assert!(!parse(&base).unwrap().snap_worldmap);
+        let opted_in = [base.as_slice(), &["--snap-worldmap"]].concat();
+        assert!(parse(&opted_in).unwrap().snap_worldmap);
+        for extra in [&["--check"][..], &["--boot"], &["--host", "21021"]] {
+            assert!(parse(&[opted_in.as_slice(), extra].concat())
+                .err()
+                .unwrap()
+                .contains("--snap-worldmap"));
+        }
+        assert!(parse(&["--frames", "240", "--snap-worldmap"]).is_err());
     }
 
     #[test]
@@ -1561,7 +1585,7 @@ fn main() -> ExitCode {
     let (texture_pack, mods) = (mods::PackSpec::from_settings(&args.settings), args.settings.mods.clone());
     let mut benchmark = (args.bench_json.is_some() || args.bench_assertions.enabled())
         .then(|| bench::Run::new(args.headless, args.unpaced));
-    let opts = play::Options { game, max_frames: args.frames, screenshot: args.screenshot, unpaced: args.unpaced, gpu_vertex_pull: args.gpu_vertex_pull, ir_pointer: args.ir_pointer || args.settings.ir_pointer, controller_profiles: args.controller_profiles, settings: args.settings, shots: args.shots, log_fps: args.log_fps, perf: args.perf, emu: emu::EmuOptions { snap_to_sprites: args.snap_to_sprites, snap_combat: args.snap_combat, snap_goal: args.snap_goal, snap_players: args.players, benchmark: benchmark.is_some(), unpaced: args.unpaced, trace_ios: args.trace_ios, profile: args.profile, script: args.script, gx_inline: args.gx_inline, watch_player: args.watch_player, save_states: args.save_states, stop_on_save_state: args.stop_on_save_state, load_state: args.load_state, hash_every: args.hash_every, hash_gx: args.hash_gx, no_feedback: args.no_feedback, net: args.net, dump_ram: args.dump_ram, view_player: args.view_player, view_zoom: args.view_zoom, game_camera: args.game_camera, wav: args.wav, audio: !args.no_audio, code_profile: args.code_profile, gx_trace: args.gx_trace, interpreter: args.interpreter, sdk_hooks, native_ax_pcm16: args.native_ax_pcm16, native_ax_adpcm: args.native_ax_adpcm, native_ax_pcm8: args.native_ax_pcm8, native_ax_cubic_src: args.native_ax_cubic_src, native_ax_direct_src2: args.native_ax_direct_src2, native_ax_fixed_src1: args.native_ax_fixed_src1, ax_main_dsp_coefficients, ax_remote_dsp_coefficients, e1_stream_binding, stop_after: None, settings_label: args.settings_buttons.then(|| "Settings".into()), force_settings_buttons: args.settings_buttons, auto_close_settings: false, cheats: Default::default(), gameplay, force_gameplay_options: args.gameplay_options, characters: Default::default(), clicks: args.clicks, wide: args.wide, texture_pack, mods, course: args.course, bt_passthrough: false } };
+    let opts = play::Options { game, max_frames: args.frames, screenshot: args.screenshot, unpaced: args.unpaced, gpu_vertex_pull: args.gpu_vertex_pull, ir_pointer: args.ir_pointer || args.settings.ir_pointer, controller_profiles: args.controller_profiles, settings: args.settings, shots: args.shots, log_fps: args.log_fps, perf: args.perf, emu: emu::EmuOptions { snap_to_sprites: args.snap_to_sprites, snap_combat: args.snap_combat, snap_goal: args.snap_goal, snap_players: args.players, snap_worldmap: args.snap_worldmap, benchmark: benchmark.is_some(), unpaced: args.unpaced, trace_ios: args.trace_ios, profile: args.profile, script: args.script, gx_inline: args.gx_inline, watch_player: args.watch_player, save_states: args.save_states, stop_on_save_state: args.stop_on_save_state, load_state: args.load_state, hash_every: args.hash_every, hash_gx: args.hash_gx, no_feedback: args.no_feedback, net: args.net, dump_ram: args.dump_ram, view_player: args.view_player, view_zoom: args.view_zoom, game_camera: args.game_camera, wav: args.wav, audio: !args.no_audio, code_profile: args.code_profile, gx_trace: args.gx_trace, interpreter: args.interpreter, sdk_hooks, native_ax_pcm16: args.native_ax_pcm16, native_ax_adpcm: args.native_ax_adpcm, native_ax_pcm8: args.native_ax_pcm8, native_ax_cubic_src: args.native_ax_cubic_src, native_ax_direct_src2: args.native_ax_direct_src2, native_ax_fixed_src1: args.native_ax_fixed_src1, ax_main_dsp_coefficients, ax_remote_dsp_coefficients, e1_stream_binding, stop_after: None, settings_label: (args.settings_buttons || args.snap_worldmap).then(|| "Settings".into()), force_settings_buttons: args.settings_buttons || args.snap_worldmap, auto_close_settings: false, cheats: Default::default(), gameplay, force_gameplay_options: args.gameplay_options, characters: Default::default(), clicks: args.clicks, wide: args.wide, texture_pack, mods, course: args.course, bt_passthrough: false } };
     if args.headless {
         let efb = match args
             .efb_hash_interval

@@ -517,6 +517,7 @@ pub struct EmuOptions {
     pub snap_combat: bool,
     pub snap_goal: bool,
     pub snap_players: Option<usize>,
+    pub snap_worldmap: bool,
     pub benchmark: bool,
     /// As fast as possible instead of 59.94 fields per second.
     pub unpaced: bool,
@@ -691,7 +692,7 @@ fn run(
     wake_window: Option<&EventLoopProxy<()>>,
 ) -> Totals {
     let (settings_button, multiplayer_button, save_select) = menus;
-    let EmuOptions { snap_to_sprites, snap_combat, snap_goal, snap_players, benchmark, unpaced, trace_ios, profile, script, gx_inline, watch_player, save_states, stop_on_save_state, mut load_state, hash_every, hash_gx, mut no_feedback, net, dump_ram, mut view_player, view_zoom, mut game_camera, wav, audio, code_profile, gx_trace, interpreter, sdk_hooks, native_ax_pcm16, native_ax_adpcm, native_ax_pcm8, native_ax_cubic_src, native_ax_direct_src2, native_ax_fixed_src1, ax_main_dsp_coefficients, ax_remote_dsp_coefficients, e1_stream_binding, stop_after, settings_label, force_settings_buttons, auto_close_settings, cheats, clicks, gameplay: mut gameplay_options, force_gameplay_options, characters, wide, texture_pack, mods, mut course, bt_passthrough } = opts;
+    let EmuOptions { snap_to_sprites, snap_combat, snap_goal, snap_players, snap_worldmap, benchmark, unpaced, trace_ios, profile, script, gx_inline, watch_player, save_states, stop_on_save_state, mut load_state, hash_every, hash_gx, mut no_feedback, net, dump_ram, mut view_player, view_zoom, mut game_camera, wav, audio, code_profile, gx_trace, interpreter, sdk_hooks, native_ax_pcm16, native_ax_adpcm, native_ax_pcm8, native_ax_cubic_src, native_ax_direct_src2, native_ax_fixed_src1, ax_main_dsp_coefficients, ax_remote_dsp_coefficients, e1_stream_binding, stop_after, settings_label, force_settings_buttons, auto_close_settings, cheats, clicks, gameplay: mut gameplay_options, force_gameplay_options, characters, wide, texture_pack, mods, mut course, bt_passthrough } = opts;
     // Sound: to the device in real time, and to a WAV file if asked.
     let audio = if audio && !unpaced {
         let a = crate::audio::Audio::open().map_err(|e| eprintln!("audio: {e}; continuing without sound")).ok();
@@ -761,6 +762,11 @@ fn run(
         let _ = frames.send(Err("--snap-to-sprites requires USA revision 1 (E1)".into()));
         return totals;
     }
+    if snap_worldmap && sys.version != game_version::Version::E1 {
+        let _ = frames.send(Err("--snap-worldmap requires USA revision 1 (E1)".into()));
+        return totals;
+    }
+    let mut map_exercise = snap_worldmap.then(crate::click::WorldMapExercise::default);
     let mut sprite_exercise = snap_to_sprites::Exercise::enabled(snap_to_sprites, snap_combat, snap_goal, snap_players);
     // Opt-in switch table (NSMBW_RUST_BODIES=1): Rust bodies from the
     // reconstruction replace chosen guest functions in interpreted runs.
@@ -1036,6 +1042,12 @@ fn run(
         }
         let (mut inputs, ir) = controls(&live, &script, index);
         inputs[0].buttons |= click_buttons;
+        if course.is_none() {
+            if let Some(exercise) = &mut map_exercise {
+                exercise.before_field(&sys, index, &mut inputs[0]);
+                exercise.stage_pause(&sys, index, practice.can_exercise_actors(&sys), &mut inputs[0]);
+            }
+        }
         restart |= session.is_none() && script.iter().any(|p| p.restart && p.start == index);
         if std::mem::take(&mut restart) {
             say!("field {index}: {}", practice.restart(&mut sys));
@@ -1204,6 +1216,9 @@ fn run(
             let closed = !sys.menu.waiting_for_pause() || sys.pause_window_closed();
             if closed && sys.menu.take_open() {
                 say!("field {index}: a game menu's Settings button");
+                if let Some(exercise) = &mut map_exercise {
+                    exercise.settings_opened();
+                }
                 if auto_close_settings {
                     close_settings_at = Some(index + 30);
                 } else {
@@ -1421,6 +1436,9 @@ fn run(
         let (validated, failed) = sys.native_game_report();
         let profile = port_update::install::hex(&profile);
         say!("native game bodies v1: mode=accounted profile={profile} budget={budget} validated={validated} failed={failed}");
+    }
+    if let Some(exercise) = map_exercise {
+        say!("snap-worldmap: reached {} screens", exercise.screens());
     }
     if let Some(exercise) = sprite_exercise {
         say!("{}", exercise.summary());

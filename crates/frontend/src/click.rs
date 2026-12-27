@@ -30,7 +30,7 @@
 //! games.
 
 use game_version::E1;
-use hle_ios::wiimote::button;
+use hle_ios::wiimote::{button, Input};
 use hle_os::System;
 
 use crate::say::say;
@@ -76,6 +76,13 @@ const MAP_MENU_STATE: u32 = 0x234;
 const PROFILE_STAR_COINS: u16 = 0x2B4;
 const STAR_COINS_STATE: u32 = 0x434;
 const PROFILE_WORLD_SELECT: u16 = 0x2B1;
+const PROFILE_STOCK_ITEM: u16 = 0x2B7;
+const STOCK_ITEM_ACTIVE: u32 = 0x8DD;
+const PROFILE_YES_NO: u16 = 0x2C0;
+const YES_NO_STATE: u32 = 0x234; // state manager at +0x208, current descriptor at +0x2c
+const MAP_MENU_CURSOR: u32 = 0x268;
+const PAUSE_WINDOW: E1 = E1(0x8042_A33C);
+const PAUSE_ACTIVE: u32 = 0x291;
 const WORLD_SELECT_STATE: u32 = 0x238;
 const WORLD_SELECT_WORLD: u32 = 0x27C; // 0-8
 const WORLD_SELECT_OPEN: u32 = 0x2A8; // a byte per world: it can be picked
@@ -86,6 +93,259 @@ const PANE_GLOBAL: u32 = 0x84; // 3x4 row-major
 const PANE_GLOBAL_ALPHA: u32 = 0xB9;
 const PANE_BASE: u32 = 0xBA;
 const PANE_FLAGS: u32 = 0xBB; // bit 0: visible
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum MapPage {
+    Items,
+    StarCoins,
+    Save,
+    Settings,
+    WorldSelect,
+}
+
+impl MapPage {
+    const ALL: [Self; 5] = [
+        Self::Items,
+        Self::StarCoins,
+        Self::Save,
+        Self::Settings,
+        Self::WorldSelect,
+    ];
+
+    fn menu_slot(self) -> Option<u32> {
+        match self {
+            Self::StarCoins => Some(0),
+            Self::Save => Some(2),
+            Self::Settings => Some(4),
+            Self::Items | Self::WorldSelect => None,
+        }
+    }
+
+    fn open_button(self, menu_open: bool, cursor: Option<u32>) -> u16 {
+        let Some(target) = self.menu_slot() else {
+            return if menu_open || self == Self::Items {
+                button::ONE
+            } else {
+                button::MINUS
+            };
+        };
+        if !menu_open {
+            button::PLUS
+        } else if let Some(cursor) = cursor {
+            if cursor == target {
+                button::TWO
+            } else {
+                SCREEN_DOWN
+            }
+        } else {
+            0
+        }
+    }
+}
+
+#[derive(Default)]
+pub(super) struct WorldMapExercise {
+    page: usize,
+    start: Option<u64>,
+    next_input: u64,
+    held: u16,
+    submitted: bool,
+    entered: Option<u64>,
+    settings_opened: bool,
+    screens: usize,
+    pause_requested: Option<u64>,
+    pause_opened: Option<u64>,
+    pause_finished: bool,
+}
+
+impl WorldMapExercise {
+    pub(super) fn before_field(&mut self, sys: &System, field: u64, input: &mut Input) {
+        if r32(sys, SCENE.va()) != 0x02ee_0003 {
+            return;
+        }
+        let Some(&page) = MapPage::ALL.get(self.page) else {
+            return;
+        };
+        let objects = objects(sys);
+        let object = |profile| objects.iter().find(|o| o.0 == profile).map(|o| o.1);
+        let Some(menu) = object(PROFILE_MAP_MENU) else {
+            return;
+        };
+        let state = state_name(sys, menu + MAP_MENU_STATE);
+        if state.is_empty() {
+            return;
+        }
+        input.buttons &= !(SCREEN_UP
+            | SCREEN_DOWN
+            | SCREEN_LEFT
+            | SCREEN_RIGHT
+            | button::ONE
+            | button::TWO
+            | button::A
+            | button::PLUS
+            | button::MINUS);
+        let start = *self.start.get_or_insert(field);
+        if field < self.next_input {
+            if field < self.next_input.saturating_sub(16) {
+                input.buttons |= self.held;
+            }
+            return;
+        }
+        if field.saturating_sub(start) < 24 {
+            return;
+        }
+        self.held = 0;
+        self.next_input = field.saturating_add(20);
+        let child_ready = match page {
+            MapPage::Items => object(PROFILE_STOCK_ITEM)
+                .is_some_and(|item| r8(sys, item + STOCK_ITEM_ACTIVE) != 0),
+            MapPage::StarCoins => object(PROFILE_STAR_COINS).is_some_and(|item| {
+                state_name(sys, item + STAR_COINS_STATE).ends_with("::StateID_KeyWait")
+            }),
+            MapPage::Save => object(PROFILE_YES_NO).is_some_and(|item| {
+                state_name(sys, item + YES_NO_STATE).ends_with("::StateID_SelectWait")
+            }),
+            MapPage::Settings => self.settings_opened,
+            MapPage::WorldSelect => object(PROFILE_WORLD_SELECT).is_some_and(|item| {
+                state_name(sys, item + WORLD_SELECT_STATE).ends_with("::StateID_Select")
+            }),
+        };
+        let menu_closed = state.ends_with("::StateID_InitWait");
+        let menu_ready = state.ends_with("::StateID_PauseDisp");
+        let press = if let Some(entered) = self.entered {
+            if field.saturating_sub(entered) < 56 {
+                return;
+            }
+            if (page == MapPage::Settings && !menu_closed
+                || page != MapPage::Settings && child_ready)
+                && field.saturating_sub(entered) < 180
+            {
+                // Leaving Save always uses cancel; the exerciser never confirms it.
+                button::ONE
+            } else {
+                self.advance(field);
+                0
+            }
+        } else if child_ready {
+            self.screens += 1;
+            self.entered = Some(field);
+            say!("snap-worldmap: field {field} reached {page:?}");
+            if page == MapPage::Items {
+                SCREEN_RIGHT
+            } else {
+                0
+            }
+        } else if field.saturating_sub(start) >= 320 {
+            say!("snap-worldmap: field {field} timed out waiting for {page:?}");
+            // An open menu is safe to close even if that page was unavailable.
+            self.advance(field);
+            if menu_ready {
+                button::ONE
+            } else {
+                0
+            }
+        } else if !self.submitted && (menu_ready || menu_closed) {
+            let cursor = menu_ready.then(|| r32(sys, menu + MAP_MENU_CURSOR));
+            let press = page.open_button(menu_ready, cursor);
+            self.submitted = press == button::TWO
+                || menu_closed && matches!(page, MapPage::Items | MapPage::WorldSelect);
+            press
+        } else {
+            0
+        };
+        self.held = press;
+        input.buttons |= press;
+    }
+
+    pub(super) fn settings_opened(&mut self) {
+        if MapPage::ALL.get(self.page) == Some(&MapPage::Settings) {
+            self.settings_opened = true;
+        }
+    }
+
+    pub(super) fn stage_pause(
+        &mut self,
+        sys: &System,
+        field: u64,
+        running: bool,
+        input: &mut Input,
+    ) {
+        if self.pause_finished || scene(sys) != SCENE_STAGE {
+            return;
+        }
+        if running && self.pause_requested.is_none() {
+            self.pause_requested = Some(field);
+        }
+        let Some(start) = self.pause_requested else {
+            return;
+        };
+        let window = r32(sys, PAUSE_WINDOW.va());
+        let active = in_ram(window) && r8(sys, window + PAUSE_ACTIVE) != 0;
+        if active && self.pause_opened.is_none() {
+            self.pause_opened = Some(field);
+            self.screens += 1;
+            say!("snap-worldmap: field {field} reached course Pause");
+        }
+        let elapsed = field.saturating_sub(start);
+        if elapsed >= 160 || self.pause_opened.is_some() && !active {
+            self.pause_finished = true;
+            return;
+        }
+        input.buttons &= !(button::ONE
+            | button::TWO
+            | button::A
+            | button::PLUS
+            | button::MINUS
+            | SCREEN_LEFT
+            | SCREEN_RIGHT
+            | SCREEN_UP
+            | SCREEN_DOWN);
+        if elapsed < 4 {
+            input.buttons |= button::PLUS;
+        } else if let Some(opened) = self.pause_opened {
+            let since_open = field.saturating_sub(opened);
+            if since_open >= 40 && since_open % 20 < 4 {
+                // The cursor has not moved from Continue.
+                input.buttons |= button::TWO;
+            }
+        }
+    }
+
+    pub(super) fn screens(&self) -> usize {
+        self.screens
+    }
+
+    fn advance(&mut self, field: u64) {
+        self.page += 1;
+        self.start = None;
+        self.entered = None;
+        self.next_input = field.saturating_add(42);
+        self.submitted = false;
+    }
+}
+
+#[cfg(test)]
+mod map_exercise_tests {
+    use super::*;
+
+    #[test]
+    fn menu_runner_only_confirms_its_intended_slot() {
+        for (page, target) in [
+            (MapPage::StarCoins, 0),
+            (MapPage::Save, 2),
+            (MapPage::Settings, 4),
+        ] {
+            assert_eq!(page.open_button(false, None), button::PLUS);
+            assert_eq!(page.open_button(true, None), 0);
+            for cursor in 0..=4 {
+                let pressed = page.open_button(true, Some(cursor));
+                assert_eq!(pressed == button::TWO, cursor == target);
+            }
+        }
+        assert_eq!(MapPage::WorldSelect.open_button(false, None), button::MINUS);
+        assert_eq!(MapPage::Items.open_button(false, None), button::ONE);
+    }
+}
 
 /// A click from the window: where (layout units), and half the window's
 /// width in the same units (for things placed from the screen's edge).
