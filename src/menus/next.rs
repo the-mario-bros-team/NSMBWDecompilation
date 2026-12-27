@@ -41,27 +41,29 @@ use crate::game::layouts::{UirNextHolder};
 pub unsafe fn stage_section3_copy(out: usize, stage_index: u32, id: u32) {
     let out_fields = UirNextOut::at(out);
     let out_view = NextPosition::at(out);
-    let info = read_u32(G_STAGE_INFO) as usize;
-    let mut stage = read_u32(G_STAGE_OBJECTS) as usize + stage_index as usize * 0x3b0;
+    let stage_offset = stage_index.wrapping_mul(0x3b0);
+    let mut stage = read_u32(G_STAGE_OBJECTS).wrapping_add(stage_offset) as usize;
     let stage_view = NextStage::at(stage);
     if stage_view.unk_2c() == 0 {
         stage = 0;
     }
-    let entry = crate::resource::course::section3_entry_by_id(stage, id);
+    let entry = crate::platform::call2(0x8008_E3D0, stage as u32, id) as usize;
     let entry_fields = StageSection3Entry::at(entry);
     let entry_view = NextCourseEntry::at(entry);
-    out_fields.set_unk_0(entry_fields.unk_0());
+    let first = entry_fields.unk_0();
     out_view.set_unk_4(entry_view.unk_4());
+    out_fields.set_unk_0(first);
+    let fourth = entry_view.unk_c();
     out_view.set_unk_8(entry_fields.unk_8());
-    out_view.set_unk_c(entry_view.unk_c());
-    out_view.set_unk_10(entry_fields.unk_10());
     let mut slot = out_fields.unk_9().wrapping_sub(1);
+    out_view.set_unk_c(fourth);
+    out_view.set_unk_10(entry_fields.unk_10());
     if slot == 0xff {
         slot = stage_index as u8;
     }
     out_fields.set_unk_9(slot);
     if out_fields.unk_a() == 0xff {
-        let mut stage = read_u32(G_STAGE_OBJECTS) as usize + stage_index as usize * 0x3b0;
+        let mut stage = read_u32(G_STAGE_OBJECTS).wrapping_add(stage_offset) as usize;
         let stage_view_2 = NextStage::at(stage);
         if stage_view_2.unk_2c() == 0 {
             stage = 0;

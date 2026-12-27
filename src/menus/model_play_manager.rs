@@ -761,7 +761,7 @@ pub unsafe fn model_play_manager_execute_state_key_wait(board: usize) {
     let bits = pad_view.unk_1c() & 0xF;
     board_view.set_unk_ab8(bits);
 
-    if bits == 4 && board_view.unk_a88() < board_view.unk_ab0() - 1 {
+    if bits == 4 && board_view.unk_a88() < board_view.unk_ab0().wrapping_sub(1) {
         board_view.set_unk_a8c(board_view.unk_a88() + 1);
         board_view.set_unk_a78(1);
         vmethod1(board + 0x74, 0x18, crate::platform::rel(0x8082_5E60));
@@ -775,16 +775,16 @@ pub unsafe fn model_play_manager_execute_state_key_wait(board: usize) {
         return;
     }
 
-    let row = adjust_board_row_index_80628940(board, board_view.unk_a90(), bits as i32);
+    let row = platform::call3(
+        platform::rel(0x8062_8940usize),
+        board as u32,
+        board_view.unk_a90() as u32,
+        bits as u32,
+    ) as i32;
 
     if row != board_view.unk_a90() {
         board_view.set_unk_a90(row);
-        abi_call3!(
-            0x8019_5380,
-            platform::read_u32(0x8042_A488),
-            0x78,
-            1
-        );
+        abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x78, 1);
         vmethod1(board + 0x74, 0x18, crate::platform::rel(0x8082_5EE0));
         return;
     }
@@ -801,44 +801,23 @@ pub unsafe fn model_play_manager_execute_state_key_wait(board: usize) {
         return;
     }
 
-    let cell = board + calc_index_a90_plus_a88_times_5_80628770(board) as u32 as usize * 0x20;
+    let cell = (board as u32).wrapping_add(
+        platform::call1(platform::rel(0x8062_8770usize), board as u32).wrapping_mul(0x20),
+    ) as usize;
     let cell_view = ModelPlayCell::at(cell);
     let kind = cell_view.unk_1d4() as i32;
     if kind == 1 {
-        abi_call3!(
-            0x8019_5380,
-            platform::read_u32(0x8042_A488),
-            0x7B,
-            1
-        );
+        abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x7B, 1);
     } else if kind == 2 {
-        if platform::read_i32(
-            board_view.unk_b0() as usize + 0x288,
-        ) < (cell_view.unk_1d0() as i32)
-        {
-            abi_call3!(
-                0x8019_5380,
-                platform::read_u32(0x8042_A488),
-                0x7B,
-                1
-            );
+        if platform::read_i32(board_view.unk_b0() as usize + 0x288) < (cell_view.unk_1d0() as i32) {
+            abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x7B, 1);
         } else {
             vmethod1(board + 0x74, 0x18, crate::platform::rel(0x8082_5BA0));
-            abi_call3!(
-                0x8019_5380,
-                platform::read_u32(0x8042_A488),
-                0x79,
-                1
-            );
+            abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x79, 1);
         }
     } else {
         vmethod1(board + 0x74, 0x18, crate::platform::rel(0x8082_5BA0));
-        abi_call3!(
-            0x8019_5380,
-            platform::read_u32(0x8042_A488),
-            0x79,
-            1
-        );
+        abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x79, 1);
     }
 }
 

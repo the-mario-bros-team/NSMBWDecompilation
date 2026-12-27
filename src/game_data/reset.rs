@@ -535,24 +535,22 @@ pub unsafe fn manage_set_interior_return_data_manager(this: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls `0x80108C60()`, invokes the `+0x38` function pointer when non-null and
-/// finally calls `0x801AC6E0(this)`.
+/// Calls `0x80108C60`, leaves its r3 live for the optional callback at
+/// `+0x38`, then passes `this` to the thunk at `0x80108CF0`.
 ///
 /// # Safety
-/// `this` must be live; `+0x38`, when non-null, must be a callable no-argument
-/// function.
+/// `this` must be live and the pointer at `+0x38` must be callable when non-null.
 ///
 /// # Confidence
-/// medium - the three calls are literal, but the `+0x38` callback is printed
-/// with no arguments and `0x801AC6E0` is reached through a thunk.
+/// The DOL leaves r3 unchanged between the first call and `bctrl`.
 pub unsafe fn manage_exec_proc_pre(this: usize) {
     let manage = DResetManage::at(this);
-    platform::call0(FUN_80108C60);
+    let result = platform::call1(FUN_80108C60, this as u32);
     let callback = manage.unk_38() as usize;
     if callback != 0 {
-        platform::call0(callback);
+        platform::call1(callback, result);
     }
-    platform::call1(THUNK_801AC6E0, this as u32);
+    platform::call1(0x8010_8CF0, this as u32);
 }
 
 /// Dispatches the mode word at `+0x14` to its five handlers.

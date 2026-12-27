@@ -433,12 +433,11 @@ pub unsafe fn da_py_mng_set_yoshi(source: usize) -> u32 {
         return 0;
     }
 
-    let id = FBase::at(source).id();
     let mut slot = 0usize;
     while slot < 4 {
         let entry = W88_SLOT_TABLE_B_80354E20 + slot * 4;
         if FBase::at(entry as usize).id() == 0 {
-            FBase::at(entry as usize).set_id(id);
+            FBase::at(entry as usize).set_id(FBase::at(source).id());
             return 1;
         }
         slot += 1;

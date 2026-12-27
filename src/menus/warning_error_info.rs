@@ -1106,86 +1106,64 @@ pub unsafe fn warning_error_info_execute_state_exit_anime_end_wait(this: usize) 
 /// branches are literal. The table contents are observed data.
 pub unsafe fn warning_error_info_initialize_state_button_on_stage_anime_end_wait(this: usize) {
     let warning = DWarningErrorInfo::at(this);
+    // Integer-only instructions between the calls leave the callee's f1 live.
+    #[cfg(feature = "guest-memory")]
+    let manager = platform::call_registers(FN_800CDC60, &[this as u32], &[])
+        .expect("message manager lookup failed");
+    #[cfg(feature = "guest-memory")]
+    let time = manager.r3;
+    #[cfg(not(feature = "guest-memory"))]
     let time = call0_r(FN_800CDC60);
-    let mode = (warning.unk_220() as i32) as usize;
+    #[cfg(feature = "guest-memory")]
+    let mut f1 = manager.f1;
+    let mut animate = |pane: u32, bank: u32, message: u32| {
+        #[cfg(feature = "guest-memory")]
+        {
+            f1 = platform::call_registers(FN_800C9A60, &[pane, time, bank, message, 0], &[f1])
+                .expect("message animation failed")
+                .f1;
+        }
+        #[cfg(not(feature = "guest-memory"))]
+        call5(FN_800C9A60, pane, time, bank, message, 0);
+    };
+    let visible_at = |index: u32| {
+        platform::read_u8(
+            (TABLE_ERROR_ANSWER_VISIBLE as u32)
+                .wrapping_add(warning.unk_220().wrapping_mul(5))
+                .wrapping_add(index) as usize,
+        )
+    };
+    let animation = |offset: u32| {
+        platform::read_u32(
+            (TABLE_ERROR_ANSWER_ANIMS as u32)
+                .wrapping_add(warning.unk_220().wrapping_mul(12))
+                .wrapping_add(offset) as usize,
+        )
+    };
 
     for index in 0..5usize {
         let pane = WarningErrorInfoRow4::at(this + index * 4).unk_204() as usize;
-        let visible = platform::read_u8(TABLE_ERROR_ANSWER_VISIBLE + mode * 5 + index);
-        LytPane::at(pane as usize).set_flags_bb(LytPane::at(pane as usize).flags_bb() & 0xFE | (visible & 1));
+        let visible = visible_at(index as u32);
+        LytPane::at(pane as usize)
+            .set_flags_bb(LytPane::at(pane as usize).flags_bb() & 0xFE | visible);
     }
 
-    let first = platform::read_u8(TABLE_ERROR_ANSWER_VISIBLE + mode * 5);
-    if first == 0 {
-        let anim_first = platform::read_u32(TABLE_ERROR_ANSWER_ANIMS + mode * 12);
-        if anim_first != 0 {
-            call5(
-                FN_800C9A60,
-                warning.unk_1ec(),
-                time,
-                90000,
-                anim_first,
-                0,
-            );
-            call5(
-                FN_800C9A60,
-                warning.unk_1f0(),
-                time,
-                90000,
-                anim_first,
-                0,
-            );
-
-            let anim_second = platform::read_u32(TABLE_ERROR_ANSWER_ANIMS + mode * 12 + 4);
-            call5(
-                FN_800C9A60,
-                warning.unk_1f4(),
-                time,
-                90000,
-                anim_second,
-                0,
-            );
-            call5(
-                FN_800C9A60,
-                warning.unk_1f8(),
-                time,
-                90000,
-                anim_second,
-                0,
-            );
+    if visible_at(0) == 0 {
+        let first = animation(0);
+        if first != 0 {
+            animate(warning.unk_1ec(), 90000, first);
+            animate(warning.unk_1f0(), 90000, animation(0));
+            animate(warning.unk_1f4(), 90000, animation(4));
+            animate(warning.unk_1f8(), 90000, animation(4));
         }
-
-        let anim_third = platform::read_u32(TABLE_ERROR_ANSWER_ANIMS + mode * 12 + 8);
-        if anim_third == 0 {
-            warning.set_unk_22f(0);
-        } else {
-            call5(
-                FN_800C9A60,
-                warning.unk_1fc(),
-                time,
-                90000,
-                anim_third,
-                0,
-            );
-            call5(
-                FN_800C9A60,
-                warning.unk_200(),
-                time,
-                90000,
-                anim_third,
-                0,
-            );
-            warning.set_unk_22f(1);
+        let third = animation(8);
+        if third != 0 {
+            animate(warning.unk_1fc(), 90000, third);
+            animate(warning.unk_200(), 90000, animation(8));
         }
+        warning.set_unk_22f((third != 0) as u8);
     } else {
-        call5(
-            FN_800C9A60,
-            warning.unk_1e8(),
-            time,
-            0xC9,
-            (warning.unk_218() as i32) as u32 + 1,
-            0,
-        );
+        animate(warning.unk_1e8(), 0xC9, warning.unk_218().wrapping_add(1));
         warning.set_unk_22f(0);
     }
 
