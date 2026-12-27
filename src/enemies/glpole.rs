@@ -715,9 +715,10 @@ pub unsafe fn glpole_record_player_grab_and_award_score_80a67f40(actor: usize, t
 /// vtable slot's sub-slot role is inferred from the mask arithmetic.
 pub unsafe fn glpole_capture_player_slot_80a68170(actor: usize, target: usize, player: u32) {
     let goal = DaEnGlpole::at(actor);
-    let mut point = crate::platform::GuestLocal::new( [
+    let mut point = crate::platform::GuestLocal::at_frame(8, [
         read_f32(crate::platform::rel(F32_80B2D5B8)) + goal.unk_a84(),
-        read_f32(crate::platform::rel(F32_80B2D5B8)) + read_f32(crate::platform::rel(F32_80B2D684)) + crate::game::layouts::DBaseActor::at(actor as usize).pos().y(),
+        read_f32(crate::platform::rel(F32_80B2D5B8)) + (read_f32(crate::platform::rel(F32_80B2D684))
+            + crate::game::layouts::DBaseActor::at(actor).pos().y()),
         read_f32(crate::platform::rel(F32_80B2D5CC)),
     ]);
     let found = call4_f64(
@@ -730,15 +731,15 @@ pub unsafe fn glpole_capture_player_slot_80a68170(actor: usize, target: usize, p
     );
     let bucket = platform::in_frame(crate::platform::rel(0x80A6_7F40u32), || glpole_record_player_grab_and_award_score_80a67f40(actor, target, player, 0xFFFF));
     if found != 0xFFFF_FFFF {
-        // `slw` in 32 bits with a five-bit count (`& 31`), then the byte: counts
-        // of 8 and up leave no bit in the byte; 32..39 wrap to 0..7.
-        if goal.recorded_mask() & ((1u32 << (player & 31)) as u8) != 0 {
-            let bits = goal.recorded_mask() | ((1u32 << (found & 31)) as u8);
+        // slw uses six count bits before the byte store.
+        let bit = |index: u32| 1u8.checked_shl(index & 63).unwrap_or(0);
+        if goal.recorded_mask() & bit(player) != 0 {
+            let bits = goal.recorded_mask() | bit(found);
             goal.set_recorded_mask(bits);
         }
         let sub_target = call1(DA_PY_MNG_GET_CTRL_PLAYER, found) as usize;
-        platform::in_frame(crate::platform::rel(0x80A6_7F40u32), || glpole_record_player_grab_and_award_score_80a67f40(actor, sub_target, found & 0xFF, bucket));
-        let bits = goal.attached_mask() | ((1u32 << (found & 31)) as u8);
+        platform::in_frame(crate::platform::rel(0x80A6_7F40u32), || glpole_record_player_grab_and_award_score_80a67f40(actor, sub_target, found & 0xFF, bucket & 0xFFFF));
+        let bits = goal.attached_mask() | bit(found);
         goal.set_attached_mask(bits);
     }
 }

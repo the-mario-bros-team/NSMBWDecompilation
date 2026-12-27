@@ -687,20 +687,25 @@ pub unsafe fn waki_ankoh_pick_free_slot_80746c20(
     let now = call0_f32(0x800B_30E0);
     let speed = platform::read_f32(platform::read_u32(0x8042_9E00) as usize + 0x44);
     let span = platform::read_f32(rel(0x807C_E464));
-    let count = (platform::read_f32(rel(0x807C_E468)) * speed * span) as i32;
-    let start = ((y - now).abs() * span) as i32;
+    let fctiwz = |x: f32| if x.is_nan() { i32::MIN } else { x as i32 };
+    let count = fctiwz(platform::read_f32(rel(0x807C_E468)) * speed * span);
+    let start = fctiwz((y - now).abs() * span) as u32;
 
-    // observed: the export reserves 50 words, the same size as the fallback's
-    // own candidate list; the original performs no bound check either.
-    let mut candidates = [0i32; 50];
-    let mut found = 0usize;
-    let mut offset = 0i32;
-    while offset < count {
-        if platform::read_u32(table + (start + offset) as usize * 4) != 0 {
-            candidates[found] = start + offset;
+    // The PPC advances r5 past the 50 reserved words if more slots match.
+    // Keep those writes in guest memory, never beyond a host array.
+    #[cfg(feature = "guest-memory")]
+    let slots = GuestLocal::at_frame_unwritten(0x18, [0u32; 50]);
+    #[cfg(feature = "guest-memory")]
+    let candidates = slots.as_mut_ptr() as u32;
+    let slot = |index: u32| (table as u32).wrapping_add(index.wrapping_mul(4)) as usize;
+    let mut found = 0u32;
+    for offset in 0..count {
+        let index = start.wrapping_add(offset as u32);
+        if platform::read_u32(slot(index)) != 0 {
+            #[cfg(feature = "guest-memory")]
+            platform::write_u32(candidates.wrapping_add(found.wrapping_mul(4)) as usize, index);
             found += 1;
         }
-        offset += 1;
     }
 
     if found == 0 {
@@ -708,12 +713,19 @@ pub unsafe fn waki_ankoh_pick_free_slot_80746c20(
         return ((answer.wrapping_neg() | answer) >> 31) & 1;
     }
 
-    let pick = abi_call1!(0x800B_2EE0, found as u32) as usize;
-    let chosen = candidates[pick];
-    platform::write_u32(table + chosen as usize * 4, 0);
+    let pick = abi_call1!(0x800B_2EE0, found);
+    #[cfg(feature = "guest-memory")]
+    let chosen = platform::read_u32(candidates.wrapping_add(pick.wrapping_mul(4)) as usize);
+    #[cfg(not(feature = "guest-memory"))]
+    let chosen = (0..count)
+        .map(|offset| start.wrapping_add(offset as u32))
+        .filter(|&index| platform::read_u32(slot(index)) != 0)
+        .nth(pick as usize)
+        .unwrap();
+    platform::write_u32(slot(chosen), 0);
     platform::write_f32(
         out,
-        (y - platform::read_f32(rel(0x807C_E3C0)) * chosen as f32)
+        (y - platform::read_f32(rel(0x807C_E3C0)) * chosen as i32 as f32)
             - platform::read_f32(rel(0x807C_E3CC)),
     );
     1
