@@ -124,6 +124,15 @@ impl PcmVoice {
     }
 }
 
+/// Fixed-tick mix controls. All streams are supplied by the caller.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct MusicState {
+    pub percussion: bool,
+    pub hurry: bool,
+    pub underwater: bool,
+    pub priority: bool,
+}
+
 #[derive(Clone)]
 pub struct NativeAudioMixer {
     rate: MixRate,
@@ -132,6 +141,12 @@ pub struct NativeAudioMixer {
     next_id: u64,
     bgm: Option<BrstmStreamPlayer>,
     old_bgm: Option<BrstmStreamPlayer>,
+    percussion: Option<BrstmStreamPlayer>,
+    priority: Option<BrstmStreamPlayer>,
+    music: MusicState,
+    percussion_gain: Ramp,
+    priority_gain: Ramp,
+    filtered: [i64; 2],
     crossfade_total: u32,
     crossfade_left: u32,
     bgm_duck: Ramp,
@@ -150,6 +165,20 @@ impl NativeAudioMixer {
             next_id: 1,
             bgm: None,
             old_bgm: None,
+            percussion: None,
+            priority: None,
+            music: MusicState::default(),
+            percussion_gain: Ramp {
+                current: 0,
+                target: 0,
+                left: 0,
+            },
+            priority_gain: Ramp {
+                current: 0,
+                target: 0,
+                left: 0,
+            },
+            filtered: [0; 2],
             crossfade_total: 0,
             crossfade_left: 0,
             bgm_duck: Ramp {
@@ -188,12 +217,68 @@ impl NativeAudioMixer {
     pub fn set_duck_q15(&mut self, target: u16) {
         self.duck_target_q15 = target.min(32768);
     }
-    pub fn set_bgm(&mut self, mut next: Option<BrstmStreamPlayer>, crossfade_frames: u32) {
-        if let Some(stream) = &mut next {
-            let rate = ((u64::from(stream.sample_rate()) << 16) / u64::from(self.rate.hz()))
-                .clamp(1, u64::from(u32::MAX)) as u32;
-            stream.set_pitch_q16(rate);
+    pub fn music_state(&self) -> MusicState {
+        self.music
+    }
+
+    pub fn stem_positions(&self) -> (Option<usize>, Option<usize>) {
+        (
+            self.percussion.as_ref().map(BrstmStreamPlayer::position),
+            self.priority.as_ref().map(BrstmStreamPlayer::position),
+        )
+    }
+
+    /// Install an aligned percussion stem and a separate priority track.
+    /// Percussion advances alongside the base track, even while inaudible.
+    pub fn set_music_stems(
+        &mut self,
+        percussion: Option<BrstmStreamPlayer>,
+        priority: Option<BrstmStreamPlayer>,
+    ) {
+        self.percussion = percussion;
+        self.priority = priority;
+        self.percussion_gain
+            .set(if self.music.percussion { 32768 } else { 0 }, 0);
+        self.priority_gain
+            .set(if self.music.priority { 32768 } else { 0 }, 0);
+        self.retune();
+    }
+
+    pub fn set_music_state(&mut self, state: MusicState) {
+        const FADE: u32 = 64;
+        if self.music.percussion != state.percussion {
+            self.percussion_gain
+                .set(if state.percussion { 32768 } else { 0 }, FADE);
         }
+        if self.music.priority != state.priority {
+            if state.priority {
+                if let Some(stream) = &mut self.priority {
+                    stream.rewind();
+                }
+            }
+            self.priority_gain
+                .set(if state.priority { 32768 } else { 0 }, FADE);
+        }
+        let retune = self.music.hurry != state.hurry;
+        self.music = state;
+        if retune {
+            self.retune();
+        }
+    }
+
+    fn retune(&mut self) {
+        for track in [&mut self.bgm, &mut self.old_bgm, &mut self.percussion]
+            .into_iter()
+            .flatten()
+        {
+            track.set_pitch_q16(music_step(self.rate, track.sample_rate(), self.music.hurry));
+        }
+        if let Some(track) = &mut self.priority {
+            track.set_pitch_q16(music_step(self.rate, track.sample_rate(), false));
+        }
+    }
+
+    pub fn set_bgm(&mut self, next: Option<BrstmStreamPlayer>, crossfade_frames: u32) {
         self.old_bgm = if crossfade_frames > 0 {
             self.bgm.take()
         } else {
@@ -202,6 +287,10 @@ impl NativeAudioMixer {
         self.bgm = next;
         self.crossfade_total = crossfade_frames;
         self.crossfade_left = crossfade_frames;
+        if let Some(track) = &mut self.percussion {
+            track.rewind();
+        }
+        self.retune();
         if crossfade_frames == 0 {
             self.old_bgm = None;
         }
@@ -277,6 +366,36 @@ impl NativeAudioMixer {
                     sum[1] += i64::from(s[1]) * gain / 32768 * i64::from(duck) / 32768;
                 }
             }
+            let percussion = i64::from(self.percussion_gain.step());
+            if let Some(sample) = self
+                .percussion
+                .as_mut()
+                .and_then(BrstmStreamPlayer::next_stereo)
+            {
+                for (sum, sample) in sum.iter_mut().zip(sample) {
+                    *sum += i64::from(sample) * percussion / 32768 * i64::from(duck) / 32768;
+                }
+            }
+            let priority = i64::from(self.priority_gain.step());
+            if let Some(sample) = self
+                .priority
+                .as_mut()
+                .filter(|_| priority != 0)
+                .and_then(BrstmStreamPlayer::next_stereo)
+            {
+                for (sum, sample) in sum.iter_mut().zip(sample) {
+                    let sample = i64::from(sample) * i64::from(duck) / 32768;
+                    *sum = (*sum * (32768 - priority) + sample * priority) / 32768;
+                }
+            }
+            for (sum, filtered) in sum.iter_mut().zip(&mut self.filtered) {
+                if self.music.underwater {
+                    *filtered += (*sum * 256 - *filtered) / 8;
+                    *sum = *filtered / 256;
+                } else {
+                    *filtered = *sum * 256;
+                }
+            }
             let mut i = 0;
             while i < self.voices.len() {
                 let pan = self.voices[i].pan;
@@ -306,6 +425,11 @@ impl NativeAudioMixer {
             };
         }
     }
+}
+
+fn music_step(output: MixRate, sample_rate: u32, hurry: bool) -> u32 {
+    let speed = if hurry { 81920 } else { 65536 }; // 1.25 or 1.0 in Q16.
+    (u64::from(sample_rate) * speed / u64::from(output.hz())).clamp(1, u64::from(u32::MAX)) as u32
 }
 
 fn pan_gains(pan: u8) -> (u32, u32) {

@@ -33,4 +33,12 @@ Use `--script PATH` for a text input recording. It accepts the compact controls 
 
 `--campaign-soak --ticks 400` runs five original courses. It reopens the engine from committed save bytes after the fourth clear, then follows the saved next-world unlock. The summary reports how many courses cleared and how many save reloads occurred. PNG, WAV, and save output flags also work in this mode.
 
+## Match presentation and audio
+
+Choose Coin Battle or Free-for-All after selecting 2–4 players in the engine screen flow. Coin Battle ranks collected coins. Free-for-All ranks score, including descending player contacts. Competitive rounds display standings and tied winners at the finish independently of campaign save progress.
+
+The engine accepts caller-supplied PCM16 WAV or BRSTM streams through `BrstmStreamPlayer::decode`. Install compatible base and percussion tracks together to start their cursors in sync. Mounted companions enable percussion, the stage timer controls hurry speed, and the local listener's water state controls filtering. Call `set_invincibility_music` to control an optional priority track. Checkpoints preserve the mix and playback cursors.
+
+Pass a `native_ui::localized::LocalizedBmg` catalog and a course message key to show a localized map banner. The catalog uses English as a fallback and decodes only the escape actions bound by its caller. UI commands carry the original Unicode text, with width-aware wrapping and clipping.
+
 Run the standalone tests with `cargo test --manifest-path crates/native-engine/Cargo.toml`.

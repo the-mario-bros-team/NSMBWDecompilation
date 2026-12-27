@@ -1,7 +1,10 @@
 use crate::EngineState;
-use native_runtime::GameSession;
+use native_runtime::{
+    multiplayer::{Multiplayer, MultiplayerMode},
+    GameSession,
+};
 use native_ui::{
-    hud::{HudRenderer, HudState, PlayerHud},
+    hud::{HudRenderer, HudState, MatchMode, MatchPlayer, PlayerHud},
     layout_tree::{evaluate, Rect, UiFrame, UiText},
     screens::{GameMode, Screen},
 };
@@ -24,6 +27,71 @@ pub(crate) fn render(state: &EngineState, session: &GameSession) -> UiFrame {
     frame.quads.append(&mut overlay.quads);
     frame.texts.append(&mut overlay.texts);
 
+    if screen == Screen::WorldMap {
+        if let Some(course) = state.selected {
+            let slot = session.save_slot();
+            let mask =
+                slot.courses[usize::from(course.world)][usize::from(course.course)].star_coins();
+            frame.texts.extend(HudRenderer::course_progress(mask).texts);
+            if let Some((catalog, key)) = state
+                .catalog
+                .as_ref()
+                .zip(state.course_banners.get(&course))
+            {
+                let bounds = Rect {
+                    x: 16.0,
+                    y: 94.0,
+                    width: 600.0,
+                    height: 35.0,
+                };
+                if let Some(banner) = catalog.layout(state.language, *key, bounds, 15.0, [255; 4]) {
+                    frame.quads.extend(banner.quads);
+                    frame.texts.extend(banner.texts);
+                }
+            }
+        }
+    }
+    if matches!(
+        screen,
+        Screen::Stage | Screen::PauseMenu | Screen::CourseClear | Screen::GameOver
+    ) {
+        if let Some(m) = session.multiplayer.as_ref().filter(|m| m.is_competitive()) {
+            let mode = if m.mode == MultiplayerMode::CoinBattle {
+                MatchMode::CoinBattle
+            } else {
+                MatchMode::FreeForAll
+            };
+            let players: Vec<_> = m
+                .players
+                .iter()
+                .map(|p| MatchPlayer {
+                    id: p.id,
+                    coins: p.coins,
+                    score: p.score,
+                    bubbled: p.bubble,
+                    alive: p.alive,
+                })
+                .collect();
+            let winners = state
+                .match_result
+                .as_ref()
+                .map_or(&[][..], |result| result.winners.as_slice());
+            frame
+                .texts
+                .extend(HudRenderer::competitive(mode, &players, winners).texts);
+        } else if let Some(team) = &session.multiplayer {
+            frame.texts.extend(
+                HudRenderer::team_bubbles(
+                    team.players
+                        .iter()
+                        .filter(|p| p.alive && p.bubble)
+                        .map(|p| p.id),
+                )
+                .texts,
+            );
+        }
+    }
+
     let label = match screen {
         Screen::Title => "Press Confirm".into(),
         Screen::SaveSelect => format!("Save slot {}", state.screen.save_slot + 1),
@@ -43,6 +111,7 @@ pub(crate) fn render(state: &EngineState, session: &GameSession) -> UiFrame {
         Screen::PauseMenu => {
             ["Resume", "World map", "Options", "Title"][usize::from(state.screen.selected)].into()
         }
+        Screen::CourseClear if state.match_result.is_some() => "Match complete".into(),
         Screen::CourseClear => "Course clear".into(),
         Screen::GameOver => "Game over".into(),
         Screen::Options => "Options".into(),
@@ -93,7 +162,11 @@ fn hud_state(state: &EngineState, session: &GameSession) -> HudState {
         hud.world = id.world + 1;
         hud.course = id.course + 1;
     }
-    if let Some(multiplayer) = &session.multiplayer {
+    if let Some(multiplayer) = session
+        .multiplayer
+        .as_ref()
+        .filter(|m| !Multiplayer::is_competitive(m))
+    {
         hud.players = multiplayer
             .players
             .iter()

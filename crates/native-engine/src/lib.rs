@@ -9,12 +9,13 @@ pub mod retail_bridge;
 pub use frame::{EngineFrame, FrameDigests};
 
 use game_files::{brlyt::Layout, course::StageFile};
-use native_audio::{BrstmStreamPlayer, MixRate, NativeAudioMixer, PcmVoice};
+use native_audio::{BrstmStreamPlayer, MixRate, MusicState, NativeAudioMixer, PcmVoice};
 use native_runtime::{
     Aabb, AudioCue, Campaign, CollisionGrid, CourseId, CourseUnlockGraph, Environment, GameSession,
-    HudState, Input, MultiplayerMode, ProfileId, RenderFrame, SessionPhase, SnapshotError,
-    Spotlight, StageRuntime, Vec3,
+    HudState, Input, Multiplayer, MultiplayerMode, ProfileId, RenderFrame, SessionPhase,
+    SnapshotError, Spotlight, StageRuntime, Vec3,
 };
+use native_ui::localized::{Language, LocalizedBmg};
 use native_ui::screens::{GameMode, MenuAction, Screen, ScreenFlow};
 use std::{collections::BTreeMap, fmt, sync::Arc};
 
@@ -87,6 +88,11 @@ struct EngineState {
     tick: u64,
     world: Option<RenderFrame>,
     lights: Vec<Spotlight>,
+    catalog: Option<Arc<LocalizedBmg>>,
+    language: Language,
+    course_banners: BTreeMap<CourseId, (u32, u32)>,
+    priority_music: bool,
+    match_result: Option<native_runtime::multiplayer::MatchResult>,
 }
 
 /// Owned in-process checkpoint. The runtime payload uses its versioned binary
@@ -126,6 +132,11 @@ impl NativeEngine {
                 tick: 0,
                 world: None,
                 lights: Vec::new(),
+                catalog: None,
+                language: Language::En,
+                course_banners: BTreeMap::new(),
+                priority_music: false,
+                match_result: None,
             },
         })
     }
@@ -204,6 +215,58 @@ impl NativeEngine {
         Ok(())
     }
 
+    pub fn set_localization(&mut self, catalog: LocalizedBmg, language: Language) {
+        self.state.catalog = Some(Arc::new(catalog));
+        self.state.language = language;
+    }
+
+    pub fn set_language(&mut self, language: Language) {
+        self.state.language = language;
+    }
+
+    pub fn set_course_banner(&mut self, course: CourseId, key: (u32, u32)) {
+        self.state.course_banners.insert(course, key);
+    }
+
+    pub fn set_music_stems(
+        &mut self,
+        percussion: Option<BrstmStreamPlayer>,
+        priority: Option<BrstmStreamPlayer>,
+    ) {
+        self.state.mixer.set_music_stems(percussion, priority);
+    }
+
+    pub fn set_invincibility_music(&mut self, enabled: bool) {
+        self.state.priority_music = enabled;
+    }
+
+    pub fn music_state(&self) -> MusicState {
+        self.state.mixer.music_state()
+    }
+
+    pub fn match_result(&self) -> Option<&native_runtime::multiplayer::MatchResult> {
+        self.state.match_result.as_ref()
+    }
+
+    pub fn bubble_player(&mut self, player: u8) -> bool {
+        self.state.screen.screen == Screen::Stage
+            && self
+                .session
+                .multiplayer
+                .as_mut()
+                .is_some_and(|m| m.bubble(player))
+    }
+
+    pub fn rescue_player(&mut self, player: u8, helper: u8) -> bool {
+        self.state.screen.screen == Screen::Stage
+            && player != helper
+            && self
+                .session
+                .multiplayer
+                .as_mut()
+                .is_some_and(|m| m.pop_bubble(player, helper))
+    }
+
     pub fn set_layout(&mut self, screen: Screen, layout: Layout) {
         self.state.layouts.retain(|(key, _)| *key != screen);
         self.state.layouts.push((screen, Arc::new(layout)));
@@ -275,6 +338,21 @@ impl NativeEngine {
                 self.state.mixer.play(voice);
             }
         }
+        let in_stage = matches!(
+            self.state.screen.screen,
+            Screen::Stage | Screen::PauseMenu | Screen::Options
+        );
+        self.state.mixer.set_music_state(MusicState {
+            hurry: in_stage && self.session.hud.hurry_up,
+            underwater: in_stage && self.session.listener_submerged(),
+            percussion: in_stage
+                && self
+                    .session
+                    .yoshi
+                    .as_ref()
+                    .is_some_and(|yoshi| yoshi.mounted_player.is_some()),
+            priority: in_stage && self.state.priority_music,
+        });
         self.state.mixer.set_paused(matches!(
             self.state.screen.screen,
             Screen::PauseMenu | Screen::Options
@@ -351,6 +429,8 @@ impl NativeEngine {
         self.state.active = None;
         self.state.world = None;
         self.state.lights.clear();
+        self.state.priority_music = false;
+        self.state.match_result = None;
     }
 
     fn cycle_course(&mut self, next: bool) {
@@ -382,6 +462,11 @@ impl NativeEngine {
             GameMode::CoinBattle => MultiplayerMode::CoinBattle,
             GameMode::FreeForAll => MultiplayerMode::FreeForAll,
         };
+        if mode != MultiplayerMode::StoryCoop && self.state.screen.player_count < 2 {
+            return Err(EngineError::Stage(
+                "competitive modes require at least two players",
+            ));
+        }
         let stage = StageRuntime::boot(spec.stage.clone(), spec.profiles.clone())
             .map_err(EngineError::Stage)?;
         self.session
@@ -407,6 +492,11 @@ impl NativeEngine {
     fn gameplay(&mut self, inputs: &[Input]) -> Result<Option<Vec<u8>>, EngineError> {
         let mut step = self.session.tick(inputs).map_err(EngineError::Stage)?;
         self.state.lights = step.spotlights;
+        let competitive = self
+            .session
+            .multiplayer
+            .as_ref()
+            .is_some_and(Multiplayer::is_competitive);
         let course = self
             .state
             .active
@@ -424,23 +514,36 @@ impl NativeEngine {
                     && tile.position.x + tile.size.x > left
                     && tile.position.y < top
                     && tile.position.y + tile.size.y > top - viewport.height
+                    && (!competitive
+                        || tile.material != rasterizer::TileVisual::Coin as u32
+                        || self.session.coin_at(
+                            (tile.position.x / native_runtime::tile_collision::CELL_SIZE) as i32,
+                            (tile.position.y / native_runtime::tile_collision::CELL_SIZE) as i32,
+                        ))
             })
             .cloned()
             .collect();
         let spec = &course.spec;
-        if step.phase == SessionPhase::GameOver || self.session.hud.timer_seconds == 0 {
+        let ended = step.phase == SessionPhase::GameOver || self.session.hud.timer_seconds == 0;
+        let mut finish_match = competitive
+            && self.session.multiplayer.as_ref().is_some_and(|m| {
+                ended
+                    || (m.mode == MultiplayerMode::FreeForAll
+                        && m.players.iter().filter(|p| p.alive).count() <= 1)
+            });
+        if !competitive && ended {
             self.session.game_over();
             self.state.screen.enter(Screen::GameOver);
-        } else {
-            let active_players = |index: usize| {
+        } else if !finish_match {
+            let active_players: [bool; 4] = std::array::from_fn(|index| {
                 self.session
                     .multiplayer
                     .as_ref()
                     .and_then(|mp| mp.players.get(index))
                     .is_none_or(|p| p.alive && !p.bubble && p.carried_by.is_none())
-            };
+            });
             for (index, player) in self.session.players.iter_mut().enumerate() {
-                if !active_players(index) {
+                if !active_players.get(index).copied().unwrap_or(false) {
                     continue;
                 }
                 for (bit, coin) in spec.star_coins.iter().enumerate() {
@@ -449,27 +552,42 @@ impl NativeEngine {
                     {
                         self.state.star_mask |= 1 << bit;
                         player.collect_star_coin(&mut self.session.hud, &mut self.session.audio);
+                        if let Some(m) = &mut self.session.multiplayer {
+                            if competitive {
+                                m.collect_star(index as u8);
+                            }
+                        }
                     }
                 }
             }
             // The secret destination takes precedence when both triggers are reached.
             let reached = |zone| {
-                self.session
-                    .players
-                    .iter()
-                    .enumerate()
-                    .any(|(i, p)| active_players(i) && contains(zone, p.position))
+                self.session.players.iter().enumerate().any(|(i, p)| {
+                    active_players.get(i).copied().unwrap_or(false) && contains(zone, p.position)
+                })
             };
             let secret = spec.secret_goal.is_some_and(reached);
             if secret || reached(spec.normal_goal) {
-                self.session
-                    .clear_course(secret, self.state.star_mask, self.session.hud.score)
-                    .map_err(EngineError::Stage)?;
-                step.frame.effects.push(native_runtime::EffectCue::Goal);
-                self.state.screen.enter(Screen::CourseClear);
+                if competitive {
+                    finish_match = true;
+                } else {
+                    self.session
+                        .clear_course(secret, self.state.star_mask, self.session.hud.score)
+                        .map_err(EngineError::Stage)?;
+                    step.frame.effects.push(native_runtime::EffectCue::Goal);
+                    self.state.screen.enter(Screen::CourseClear);
+                }
             }
         }
+        if finish_match {
+            self.state.match_result =
+                Some(self.session.finish_match().map_err(EngineError::Stage)?);
+            self.state.screen.enter(Screen::CourseClear);
+        }
         self.state.world = Some(step.frame);
+        if competitive {
+            return Ok(None);
+        }
         Ok(matches!(
             self.state.screen.screen,
             Screen::CourseClear | Screen::GameOver

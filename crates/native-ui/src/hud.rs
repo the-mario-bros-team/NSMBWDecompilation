@@ -65,6 +65,21 @@ impl Default for HudState {
 #[derive(Clone, Copy, Debug, Default)]
 pub struct HudRenderer;
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum MatchMode {
+    CoinBattle,
+    FreeForAll,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct MatchPlayer {
+    pub id: u8,
+    pub coins: u16,
+    pub score: u32,
+    pub bubbled: bool,
+    pub alive: bool,
+}
+
 impl HudRenderer {
     pub fn stage(state: &HudState) -> UiFrame {
         let mut frame = UiFrame::default();
@@ -131,6 +146,91 @@ impl HudRenderer {
                 Point { x: 450.0, y },
                 white,
             );
+        }
+        frame
+    }
+
+    pub fn competitive(mode: MatchMode, players: &[MatchPlayer], winners: &[u8]) -> UiFrame {
+        let mut frame = UiFrame::default();
+        let white = [255; 4];
+        let mode = match mode {
+            MatchMode::CoinBattle => "COIN BATTLE",
+            MatchMode::FreeForAll => "FREE FOR ALL",
+        };
+        add_text(
+            &mut frame,
+            "match-mode",
+            mode.into(),
+            Point { x: 235.0, y: 390.0 },
+            white,
+        );
+        for (row, player) in players.iter().take(4).enumerate() {
+            let x = 4.0 + row as f32 * 158.0;
+            let status = if winners.contains(&player.id) {
+                " WIN"
+            } else if !player.alive {
+                " OUT"
+            } else if player.bubbled {
+                " BUBBLE"
+            } else {
+                ""
+            };
+            let header = format!("P{}{status}", u16::from(player.id) + 1);
+            add_text(
+                &mut frame,
+                &format!("match-player-{}", player.id),
+                header,
+                Point { x, y: 416.0 },
+                white,
+            );
+            add_text(
+                &mut frame,
+                &format!("match-stats-{}", player.id),
+                format!("{} C / {} P", player.coins, player.score),
+                Point { x, y: 442.0 },
+                [244, 216, 126, 255],
+            );
+        }
+        frame
+    }
+
+    pub fn team_bubbles(players: impl IntoIterator<Item = u8>) -> UiFrame {
+        let mut frame = UiFrame::default();
+        for player in players.into_iter().filter(|&id| id < 4) {
+            add_text(
+                &mut frame,
+                &format!("team-bubble-{player}"),
+                format!("P{} BUBBLE", player + 1),
+                Point {
+                    x: 8.0 + f32::from(player) * 154.0,
+                    y: 442.0,
+                },
+                [171, 225, 255, 255],
+            );
+        }
+        frame
+    }
+
+    pub fn course_progress(star_mask: u8) -> UiFrame {
+        let mut frame = UiFrame::default();
+        for index in 0..3 {
+            let earned = star_mask & (1 << index) != 0;
+            add_text(
+                &mut frame,
+                &format!("map-star-coin-{index}"),
+                if earned { "★" } else { "☆" }.into(),
+                Point {
+                    x: 12.0 + f32::from(index as u8) * 30.0,
+                    y: 129.0,
+                },
+                if earned {
+                    [255, 218, 93, 255]
+                } else {
+                    [220, 228, 237, 255]
+                },
+            );
+            // The shared HUD helper uses wide centered labels. Star cells are narrow.
+            frame.texts.last_mut().unwrap().bounds.width = 28.0;
         }
         frame
     }

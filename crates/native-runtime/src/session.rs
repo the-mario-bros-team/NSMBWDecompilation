@@ -252,12 +252,27 @@ impl GameSession {
             self.audio.emit(AudioCue::HurryUp);
         }
         let elapsed = self.tick.wrapping_sub(self.environment_start);
+        let competitive = self
+            .multiplayer
+            .as_ref()
+            .is_some_and(Multiplayer::is_competitive);
+        let free_for_all = self
+            .multiplayer
+            .as_ref()
+            .is_some_and(|m| m.mode == MultiplayerMode::FreeForAll);
+        let before: [Vec3; 4] =
+            std::array::from_fn(|i| self.players.get(i).map_or(Vec3::ZERO, |p| p.position));
         let mut hazard_hits = Vec::new();
         for (i, p) in self.players.iter_mut().enumerate() {
-            let multiplayer_player = self.multiplayer.as_mut().and_then(|m| m.players.get_mut(i));
-            if multiplayer_player.as_ref().is_some_and(|mp| !mp.alive) {
+            let mut multiplayer_player =
+                self.multiplayer.as_mut().and_then(|m| m.players.get_mut(i));
+            if multiplayer_player
+                .as_ref()
+                .is_some_and(|mp| !mp.alive || mp.bubble || mp.carried_by.is_some())
+            {
                 continue;
             }
+            let previous_coins = p.coins;
             p.tick_in_environment(
                 inputs.get(i).copied().unwrap_or_default(),
                 &self.grid,
@@ -266,6 +281,20 @@ impl GameSession {
                 self.environment,
                 elapsed,
             );
+            if competitive {
+                if let Some(mp) = &mut multiplayer_player {
+                    let coins = p.coins.saturating_sub(previous_coins);
+                    mp.coins = mp.coins.saturating_add(coins);
+                    mp.score = mp.score.saturating_add(u32::from(coins) * 100);
+                }
+                // Iteration order breaks ties when several players reach a coin
+                // on the same tick. The consumed cell stays gone on replay.
+                for (x, y) in std::mem::take(&mut p.collected_tiles) {
+                    let mut cell = self.grid.cell(x, y);
+                    cell.kind = crate::tile_collision::TileKind::Empty;
+                    self.grid.set(x as usize, y as usize, cell);
+                }
+            }
             if let Some(hazard) = self.environment.hazard_at(p.feet(), elapsed) {
                 hazard_hits.push((i, hazard));
                 if let Some(mp) = multiplayer_player {
@@ -280,6 +309,9 @@ impl GameSession {
                 .is_none_or(|m| m.players.iter().all(|p| !p.alive))
         {
             self.game_over();
+        }
+        if free_for_all {
+            self.competitive_bounces(before);
         }
         if let Some(yoshi) = &mut self.yoshi {
             if inputs.first().is_some_and(|input| input.jump_held) {
@@ -440,8 +472,76 @@ impl GameSession {
             self.phase = SessionPhase::WorldMap;
         }
     }
+    /// A competitive result cannot mark a campaign exit or award a save clear.
+    pub fn finish_match(&mut self) -> Result<crate::multiplayer::MatchResult, &'static str> {
+        if !matches!(self.phase, SessionPhase::Stage | SessionPhase::GameOver) {
+            return Err("match requires an active stage");
+        }
+        let result = self
+            .multiplayer
+            .as_ref()
+            .and_then(Multiplayer::result)
+            .ok_or("no competitive match")?;
+        self.phase = SessionPhase::CourseClear;
+        self.audio.emit(AudioCue::Goal);
+        Ok(result)
+    }
+
+    pub fn coin_at(&self, x: i32, y: i32) -> bool {
+        self.grid.cell(x, y).kind == crate::tile_collision::TileKind::Coin
+    }
+
+    pub fn listener_submerged(&self) -> bool {
+        self.players
+            .first()
+            .is_some_and(|player| self.environment.submerged(player.position))
+    }
+
+    fn competitive_bounces(&mut self, before: [Vec3; 4]) {
+        let Some(multi) = &mut self.multiplayer else {
+            return;
+        };
+        let eligible = |player: &crate::multiplayer::MultiPlayer| {
+            player.alive && !player.bubble && player.carried_by.is_none()
+        };
+        for (index, previous) in before.into_iter().enumerate().take(self.players.len()) {
+            if !multi.players.get(index).is_some_and(eligible) {
+                continue;
+            }
+            let p = &self.players[index];
+            if p.velocity.y >= 0.0 {
+                continue;
+            }
+            let target = self
+                .players
+                .iter()
+                .enumerate()
+                .find(|(other, target)| {
+                    let top = target.position.y + 24.0;
+                    *other != index
+                        && multi.players.get(*other).is_some_and(eligible)
+                        && (p.position.x - target.position.x).abs() < 14.0
+                        && previous.y >= top
+                        && p.position.y < top
+                        && p.position.y > target.position.y
+                })
+                .map(|(index, _)| index);
+            if let Some(target) = target {
+                if multi.head_bounce(index as u8, target as u8) {
+                    self.players[index].stomp_bounce(false, &mut self.audio);
+                }
+            }
+        }
+    }
+
     pub fn game_over(&mut self) {
-        let _ = self.record_death();
+        if !self
+            .multiplayer
+            .as_ref()
+            .is_some_and(Multiplayer::is_competitive)
+        {
+            let _ = self.record_death();
+        }
         self.phase = SessionPhase::GameOver;
     }
     pub fn can_enter(&self, course: CourseId) -> Result<bool, &'static str> {

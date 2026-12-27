@@ -1,3 +1,4 @@
+mod adaptive;
 mod bridge;
 mod rendering;
 mod support;
