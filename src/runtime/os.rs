@@ -6102,7 +6102,7 @@ unsafe fn wave38_text_mode_ensure() -> u32 {
         return mode;
     }
     let m = if read_u32(WAVE38_CLOCK_SELECT) == 0 {
-        let v = ((read_u8(WAVE38_CLOCK_SOURCE) as u32) >> 1) & 1;
+        let v = ((read_u16(0xCC00_206E) as u32) >> 1) & 1;
         write_u16(sda(WAVE38_TEXT_MODE), v as u16);
         v
     } else {
@@ -6295,7 +6295,7 @@ pub unsafe fn expand_font_sheet(font: usize, src: usize, dst: usize) {
     let table = font + OsFont::OFFSET_UNK_2C;
     let depth = OsFont::at(font).unk_18();
     if depth == 0 {
-        let mut count = OsFont::at(font).unk_28() / 2;
+        let mut count = (OsFont::at(font).unk_28() as i32 / 2) as u32;
         if (count as i32) - 1 >= 0 {
             let mut cur_count = count;
             let mut src_end = src + ((count - 1) as usize);
@@ -6305,15 +6305,31 @@ pub unsafe fn expand_font_sheet(font: usize, src: usize, dst: usize) {
                 loop {
                     let b = read_u8(src_end) as u32;
                     let prev = read_u8(src_end - 1) as u32;
-                    crate::game::layouts::RecExpandFontSheetDst::at(dst as usize).set_unk_0(dst_idx as usize, ((read_u8(table + ((b >> 6) & 3) as usize) as u32 & 0xf0) | (read_u8(table + ((b >> 4) & 3) as usize) as u32 & 0x0f)) as u8,
-                        );
-                    crate::game::layouts::RecExpandFontSheetDst::at(dst as usize).set_unk_1(dst_idx as usize, ((read_u8(table + ((b >> 2) & 3) as usize) as u32 & 0xf0) | (read_u8(table + (b & 3) as usize) as u32 & 0x0f)) as u8,
-                        );
+                    crate::game::layouts::RecExpandFontSheetDst::at(dst as usize).set_unk_0(
+                        dst_idx as usize,
+                        ((read_u8(table + ((b >> 6) & 3) as usize) as u32 & 0xf0)
+                            | (read_u8(table + ((b >> 4) & 3) as usize) as u32 & 0x0f))
+                            as u8,
+                    );
+                    crate::game::layouts::RecExpandFontSheetDst::at(dst as usize).set_unk_1(
+                        dst_idx as usize,
+                        ((read_u8(table + ((b >> 2) & 3) as usize) as u32 & 0xf0)
+                            | (read_u8(table + (b & 3) as usize) as u32 & 0x0f))
+                            as u8,
+                    );
                     let mid = dst_idx.wrapping_sub(2);
-                    write_u8(dst + mid as usize, ((read_u8(table + ((prev >> 6) & 3) as usize) as u32 & 0xf0) | (read_u8(table + ((prev >> 4) & 3) as usize) as u32 & 0x0f)) as u8,
-                        );
-                    write_u8(dst + mid as usize + 1, ((read_u8(table + ((prev >> 2) & 3) as usize) as u32 & 0xf0) | (read_u8(table + (prev & 3) as usize) as u32 & 0x0f)) as u8,
-                        );
+                    write_u8(
+                        dst + mid as usize,
+                        ((read_u8(table + ((prev >> 6) & 3) as usize) as u32 & 0xf0)
+                            | (read_u8(table + ((prev >> 4) & 3) as usize) as u32 & 0x0f))
+                            as u8,
+                    );
+                    write_u8(
+                        dst + mid as usize + 1,
+                        ((read_u8(table + ((prev >> 2) & 3) as usize) as u32 & 0xf0)
+                            | (read_u8(table + (prev & 3) as usize) as u32 & 0x0f))
+                            as u8,
+                    );
                     dst_idx = dst_idx.wrapping_sub(4);
                     src_end = src_end.wrapping_sub(2);
                     pairs -= 1;
@@ -6323,18 +6339,26 @@ pub unsafe fn expand_font_sheet(font: usize, src: usize, dst: usize) {
                 }
                 count &= 1;
                 if count == 0 {
-                    dc_store_range_sync(dst, OsFont::at(font).unk_28());
+                    call2(0x801A_C4A0, dst as u32, OsFont::at(font).unk_28() as u32);
                     return;
                 }
             }
             loop {
                 let b = read_u8(src_end) as u32;
                 let here = dst_idx;
-                write_u8(dst + here as usize, ((read_u8(table + ((b >> 6) & 3) as usize) as u32 & 0xf0) | (read_u8(table + ((b >> 4) & 3) as usize) as u32 & 0x0f)) as u8,
-                    );
+                write_u8(
+                    dst + here as usize,
+                    ((read_u8(table + ((b >> 6) & 3) as usize) as u32 & 0xf0)
+                        | (read_u8(table + ((b >> 4) & 3) as usize) as u32 & 0x0f))
+                        as u8,
+                );
                 dst_idx = dst_idx.wrapping_sub(2);
-                write_u8(dst + here as usize + 1, ((read_u8(table + ((b >> 2) & 3) as usize) as u32 & 0xf0) | (read_u8(table + (b & 3) as usize) as u32 & 0x0f)) as u8,
-                    );
+                write_u8(
+                    dst + here as usize + 1,
+                    ((read_u8(table + ((b >> 2) & 3) as usize) as u32 & 0xf0)
+                        | (read_u8(table + (b & 3) as usize) as u32 & 0x0f))
+                        as u8,
+                );
                 src_end -= 1;
                 count -= 1;
                 if count == 0 {
@@ -6344,11 +6368,7 @@ pub unsafe fn expand_font_sheet(font: usize, src: usize, dst: usize) {
         }
     } else if depth == 2 {
         let raw = OsFont::at(font).unk_28();
-        let mut count = ((raw as i32) >> 2) as u32 + if (raw as i32) < 0 && (raw & 3) != 0 {
-            1
-        } else {
-            0
-        };
+        let mut count = (raw as i32 / 4) as u32;
         if (count as i32) - 1 >= 0 {
             let mut src_end = src + ((count - 1) as usize);
             let mut dst_idx = (count - 1) * 4;
@@ -6358,14 +6378,32 @@ pub unsafe fn expand_font_sheet(font: usize, src: usize, dst: usize) {
                     let b = read_u8(src_end) as u32;
                     let prev = read_u8(src_end - 1) as u32;
                     let here = dst_idx;
-                    write_u8(dst + here as usize, read_u8(table + ((b >> 6) & 3) as usize));
-                    write_u8(dst + here as usize + 1, read_u8(table + ((b >> 4) & 3) as usize));
-                    write_u8(dst + here as usize + 2, read_u8(table + ((b >> 2) & 3) as usize));
+                    write_u8(
+                        dst + here as usize,
+                        read_u8(table + ((b >> 6) & 3) as usize),
+                    );
+                    write_u8(
+                        dst + here as usize + 1,
+                        read_u8(table + ((b >> 4) & 3) as usize),
+                    );
+                    write_u8(
+                        dst + here as usize + 2,
+                        read_u8(table + ((b >> 2) & 3) as usize),
+                    );
                     write_u8(dst + here as usize + 3, read_u8(table + (b & 3) as usize));
                     let mid = dst_idx.wrapping_sub(4);
-                    write_u8(dst + mid as usize, read_u8(table + ((prev >> 6) & 3) as usize));
-                    write_u8(dst + mid as usize + 1, read_u8(table + ((prev >> 4) & 3) as usize));
-                    write_u8(dst + mid as usize + 2, read_u8(table + ((prev >> 2) & 3) as usize));
+                    write_u8(
+                        dst + mid as usize,
+                        read_u8(table + ((prev >> 6) & 3) as usize),
+                    );
+                    write_u8(
+                        dst + mid as usize + 1,
+                        read_u8(table + ((prev >> 4) & 3) as usize),
+                    );
+                    write_u8(
+                        dst + mid as usize + 2,
+                        read_u8(table + ((prev >> 2) & 3) as usize),
+                    );
                     write_u8(dst + mid as usize + 3, read_u8(table + (prev & 3) as usize));
                     dst_idx = dst_idx.wrapping_sub(8);
                     src_end = src_end.wrapping_sub(2);
@@ -6376,17 +6414,26 @@ pub unsafe fn expand_font_sheet(font: usize, src: usize, dst: usize) {
                 }
                 count &= 1;
                 if count == 0 {
-                    dc_store_range_sync(dst, OsFont::at(font).unk_28());
+                    call2(0x801A_C4A0, dst as u32, OsFont::at(font).unk_28() as u32);
                     return;
                 }
             }
             loop {
                 let b = read_u8(src_end) as u32;
                 let here = dst_idx;
-                write_u8(dst + here as usize, read_u8(table + ((b >> 6) & 3) as usize));
+                write_u8(
+                    dst + here as usize,
+                    read_u8(table + ((b >> 6) & 3) as usize),
+                );
                 dst_idx = dst_idx.wrapping_sub(4);
-                write_u8(dst + here as usize + 1, read_u8(table + ((b >> 4) & 3) as usize));
-                write_u8(dst + here as usize + 2, read_u8(table + ((b >> 2) & 3) as usize));
+                write_u8(
+                    dst + here as usize + 1,
+                    read_u8(table + ((b >> 4) & 3) as usize),
+                );
+                write_u8(
+                    dst + here as usize + 2,
+                    read_u8(table + ((b >> 2) & 3) as usize),
+                );
                 write_u8(dst + here as usize + 3, read_u8(table + (b & 3) as usize));
                 src_end -= 1;
                 count -= 1;
@@ -6396,7 +6443,7 @@ pub unsafe fn expand_font_sheet(font: usize, src: usize, dst: usize) {
             }
         }
     }
-    dc_store_range_sync(dst, OsFont::at(font).unk_28());
+    call2(0x801A_C4A0, dst as u32, OsFont::at(font).unk_28() as u32);
 }
 
 /// Loads one font through the decoder and expands its glyphs.
@@ -6432,9 +6479,22 @@ pub unsafe fn os_init_font(buf: usize) -> u32 {
         let off = OsFont::at(base0).unk_24() as u32;
         OsFont::at(base0).set_unk_24((off.wrapping_add(0x1f) & 0xffffff_e0) as i32);
         let base0b = read_u32(sda(WAVE38_FONT_BASE0)) as usize;
-        expand_font_sheet(base0b, base0 + off as usize, base0b + OsFont::at(base0b).unk_24() as u32 as usize);
-        write_u32(sda(WAVE38_FONT_BASE1), read_u32(sda(WAVE38_FONT_BASE0)).wrapping_add(0x20120));
-        let second = call3(0x801b_0170, (buf + 0xf4020) as u32, 1, 0) as i32;
+        call3(
+            0x801B_0AF0,
+            base0b as u32,
+            (base0 + off as usize) as u32,
+            (base0b + OsFont::at(base0b).unk_24() as u32 as usize) as u32,
+        );
+        write_u32(
+            sda(WAVE38_FONT_BASE1),
+            read_u32(sda(WAVE38_FONT_BASE0)).wrapping_add(0x20120),
+        );
+        let second = call3(
+            0x801b_0170,
+            (buf + 0xf4020) as u32,
+            1,
+            read_u32(sda(WAVE38_FONT_BASE1)),
+        ) as i32;
         if second == 0 {
             return 0;
         }
@@ -6442,7 +6502,12 @@ pub unsafe fn os_init_font(buf: usize) -> u32 {
         let off1 = OsFont::at(base1).unk_24() as u32;
         OsFont::at(base1).set_unk_24((off1.wrapping_add(0x1f) & 0xffffff_e0) as i32);
         let base1b = read_u32(sda(WAVE38_FONT_BASE1)) as usize;
-        expand_font_sheet(base1b, base1 + off1 as usize, base1b + OsFont::at(base1b).unk_24() as u32 as usize);
+        call3(
+            0x801B_0AF0,
+            base1b as u32,
+            (base1 + off1 as usize) as u32,
+            (base1b + OsFont::at(base1b).unk_24() as u32 as usize) as u32,
+        );
     } else if mode == 0 {
         write_u32(sda(WAVE38_FONT_BASE0), buf as u32);
         let first = call3(0x801b_0170, (buf + 0x1d120) as u32, 0, buf as u32) as i32;
@@ -6452,7 +6517,12 @@ pub unsafe fn os_init_font(buf: usize) -> u32 {
         let base0 = read_u32(sda(WAVE38_FONT_BASE0)) as usize;
         let off = OsFont::at(base0).unk_24() as u32;
         OsFont::at(base0).set_unk_24((off.wrapping_add(0x1f) & 0xffffff_e0) as i32);
-        expand_font_sheet(base0, base0 + off as usize, base0 + OsFont::at(base0).unk_24() as u32 as usize);
+        call3(
+            0x801B_0AF0,
+            base0 as u32,
+            (base0 + off as usize) as u32,
+            (base0 + OsFont::at(base0).unk_24() as u32 as usize) as u32,
+        );
     } else if mode == 1 {
         write_u32(sda(WAVE38_FONT_BASE1), buf as u32);
         let first = call3(0x801b_0170, (buf + 0xd3f00) as u32, 1, buf as u32) as i32;
@@ -6462,7 +6532,12 @@ pub unsafe fn os_init_font(buf: usize) -> u32 {
         let base1 = read_u32(sda(WAVE38_FONT_BASE1)) as usize;
         let off = OsFont::at(base1).unk_24() as u32;
         OsFont::at(base1).set_unk_24((off.wrapping_add(0x1f) & 0xffffff_e0) as i32);
-        expand_font_sheet(base1, base1 + off as usize, base1 + OsFont::at(base1).unk_24() as u32 as usize);
+        call3(
+            0x801B_0AF0,
+            base1 as u32,
+            (base1 + off as usize) as u32,
+            (base1 + OsFont::at(base1).unk_24() as u32 as usize) as u32,
+        );
     }
     1
 }
@@ -25581,8 +25656,16 @@ pub unsafe fn nw4r_g3d_unnamed_g3d_draw_cpp_set_up_mdl_z(out: usize, context_slo
 /// # Confidence
 /// low - the branches, flag tests and call order are literal; the
 /// `0x802DCD70` halves are inferred as (context, instance-word pointer).
-pub unsafe fn nw4r_g3d_draw_res_mdl_directly(context: u32, instance_slot: u32, list_a: u32, list_b: u32,
-    tags_a: u32, tags_b: u32, selector: u32, flags: u32,) {
+pub unsafe fn nw4r_g3d_draw_res_mdl_directly(
+    context: u32,
+    instance_slot: u32,
+    list_a: u32,
+    list_b: u32,
+    tags_a: u32,
+    tags_b: u32,
+    selector: u32,
+    flags: u32,
+) {
     call3(0x8024_d0b0, instance_slot, list_a, list_b);
     if flags & 0x10 == 0 {
         call1(0x801a_c820, 0);
@@ -25590,47 +25673,107 @@ pub unsafe fn nw4r_g3d_draw_res_mdl_directly(context: u32, instance_slot: u32, l
     }
     if tags_a != 0 {
         if flags & 1 == 0 {
-            let mut ctx = crate::platform::GuestLocal::new( read_u32(context as usize) as usize);
+            let mut ctx = crate::platform::GuestLocal::at_frame(
+                if selector == 0 { 0x1c } else { 0x20 },
+                read_u32(context as usize),
+            );
             if selector == 0 {
-                crate::platform::in_frame(0x8025_2020, || nw4r_g3d_unnamed_g3d_draw_cpp_draw_res_mdl_loop_80252020(ctx.as_mut_ptr() as u32, tags_a, flags));
+                call3(0x8025_2020, ctx.as_mut_ptr() as u32, tags_a, flags);
             } else {
-                crate::platform::in_frame(0x8025_2160, || nw4r_g3d_unnamed_g3d_draw_cpp_draw_res_mdl_loop_80252160(ctx.as_mut_ptr() as u32, tags_a, selector, flags));
+                call4(
+                    0x8025_2160,
+                    ctx.as_mut_ptr() as u32,
+                    tags_a,
+                    selector,
+                    flags,
+                );
             }
         } else {
-            let mut buffer = crate::platform::GuestLocal::new( [0u32; 4]);
+            let mut buffer = crate::platform::GuestLocal::at_frame_unwritten(0x34, [0u32; 1]);
             // The callee reads `instance_slot` through its address: a guest copy.
-            let slot = crate::platform::GuestLocal::new(read_u32(context as usize) as u32);
-            let base = crate::platform::in_frame(0x8025_25A0, || nw4r_g3d_unnamed_g3d_draw_cpp_set_up_mdl_z(buffer.as_mut_ptr() as usize, slot.as_ptr() as usize,
-                instance_slot as usize, tags_a as usize, selector as usize, ));
-            call3(0x8025_29f0, base, base.wrapping_add(buffer[0].wrapping_mul(0xc)), 0x8025_2940, );
-            let mut ctx = crate::platform::GuestLocal::new( read_u32(context as usize) as usize);
+            let slot = crate::platform::GuestLocal::at_frame(0x2c, read_u32(context as usize));
+            let base = call5(
+                0x8025_25A0,
+                buffer.as_mut_ptr() as u32,
+                slot.as_ptr() as u32,
+                instance_slot as u32,
+                tags_a as u32,
+                selector as u32,
+            );
+            call3(
+                0x8025_29f0,
+                base,
+                base.wrapping_add(buffer[0].wrapping_mul(0xc)),
+                0x8025_2940,
+            );
+            let mut ctx = crate::platform::GuestLocal::at_frame(
+                if selector == 0 { 0x24 } else { 0x28 },
+                read_u32(context as usize),
+            );
             if selector == 0 {
-                crate::platform::in_frame(0x8025_2330, || nw4r_g3d_unnamed_g3d_draw_cpp_draw_res_mdl_loop_80252330(ctx.as_mut_ptr() as u32, base, buffer[0], flags));
+                call4(0x8025_2330, ctx.as_mut_ptr() as u32, base, buffer[0], flags);
             } else {
-                crate::platform::in_frame(0x8025_2440, || nw4r_g3d_unnamed_g3d_draw_cpp_draw_res_mdl_loop_80252440(ctx.as_mut_ptr() as u32, base, buffer[0], selector, flags));
+                call5(
+                    0x8025_2440,
+                    ctx.as_mut_ptr() as u32,
+                    base,
+                    buffer[0],
+                    selector,
+                    flags,
+                );
             }
         }
     }
     if tags_b != 0 {
         if flags & 2 == 0 {
-            let mut ctx = crate::platform::GuestLocal::new( read_u32(context as usize) as usize);
+            let mut ctx = crate::platform::GuestLocal::at_frame(
+                if selector == 0 { 8 } else { 0xc },
+                read_u32(context as usize),
+            );
             if selector == 0 {
-                crate::platform::in_frame(0x8025_2020, || nw4r_g3d_unnamed_g3d_draw_cpp_draw_res_mdl_loop_80252020(ctx.as_mut_ptr() as u32, tags_b, flags));
+                call3(0x8025_2020, ctx.as_mut_ptr() as u32, tags_b, flags);
             } else {
-                crate::platform::in_frame(0x8025_2160, || nw4r_g3d_unnamed_g3d_draw_cpp_draw_res_mdl_loop_80252160(ctx.as_mut_ptr() as u32, tags_b, selector, flags));
+                call4(
+                    0x8025_2160,
+                    ctx.as_mut_ptr() as u32,
+                    tags_b,
+                    selector,
+                    flags,
+                );
             }
         } else {
-            let mut buffer = crate::platform::GuestLocal::new( [0u32; 4]);
+            let mut buffer = crate::platform::GuestLocal::at_frame_unwritten(0x30, [0u32; 1]);
             // The callee reads `instance_slot` through its address: a guest copy.
-            let slot = crate::platform::GuestLocal::new(read_u32(context as usize) as u32);
-            let base = crate::platform::in_frame(0x8025_25A0, || nw4r_g3d_unnamed_g3d_draw_cpp_set_up_mdl_z(buffer.as_mut_ptr() as usize, slot.as_ptr() as usize,
-                instance_slot as usize, tags_b as usize, selector as usize, ));
-            call3(0x8025_29f0, base, base.wrapping_add(buffer[0].wrapping_mul(0xc)), 0x8025_2980, );
-            let mut ctx = crate::platform::GuestLocal::new( read_u32(context as usize) as usize);
+            let slot = crate::platform::GuestLocal::at_frame(0x18, read_u32(context as usize));
+            let base = call5(
+                0x8025_25A0,
+                buffer.as_mut_ptr() as u32,
+                slot.as_ptr() as u32,
+                instance_slot as u32,
+                tags_b as u32,
+                selector as u32,
+            );
+            call3(
+                0x8025_29f0,
+                base,
+                base.wrapping_add(buffer[0].wrapping_mul(0xc)),
+                0x8025_2980,
+            );
+            let mut ctx = crate::platform::GuestLocal::at_frame(
+                if selector == 0 { 0x10 } else { 0x14 },
+                read_u32(context as usize),
+            );
             if selector == 0 {
-                crate::platform::in_frame(0x8025_2330, || nw4r_g3d_unnamed_g3d_draw_cpp_draw_res_mdl_loop_80252330(ctx.as_mut_ptr() as u32, base, buffer[0], flags));
+                call4(0x8025_2330, ctx.as_mut_ptr() as u32, base, buffer[0], flags);
             } else {
-                crate::platform::in_frame(0x8025_2440, || nw4r_g3d_unnamed_g3d_draw_cpp_draw_res_mdl_loop_80252440(ctx.as_mut_ptr() as u32, base, buffer[0], selector, flags));
+                call5(
+                    0x8025_2440,
+                    ctx.as_mut_ptr() as u32,
+                    base,
+                    buffer[0],
+                    selector,
+                    flags,
+                );
             }
         }
     }
@@ -28425,6 +28568,7 @@ pub unsafe fn os_signal_cond(queue: usize) {
 /// and only overwrites it with `1` inside the remap branch.
 pub unsafe fn parse_string_w(mode: u32, text: usize, out_font: usize, out_glyph: usize) -> u32 {
     let mut code = crate::platform::GuestLocal::at_frame(8, [0u32; 1]);
+    let _ = code.as_ptr();
     let mut cursor = text;
     let mut font = 0u32;
     // `code` starts as the raw byte of modes 0/1 so the allocator still gets
@@ -29295,8 +29439,15 @@ pub unsafe fn vi_configure(record: usize) {
     format >>= 2;
     if format == 4 && read_u32(sda(VI_SDA_4E5C)) == 0 {
         write_u32(sda(VI_SDA_4E5C), 1);
-        for line in [0x8034_0424u32, 0x8034_0450, 0x8034_047c, 0x8034_04a8, 0x8034_04d4, 0x8034_0500,
-            0x8034_0424, ] {
+        for line in [
+            0x8034_0424u32,
+            0x8034_0450,
+            0x8034_047c,
+            0x8034_04a8,
+            0x8034_04d4,
+            0x8034_0500,
+            0x8034_0424,
+        ] {
             call1(0x8015_f730, line);
         }
     }
@@ -29304,8 +29455,14 @@ pub unsafe fn vi_configure(record: usize) {
     let pal_format = format == 1 || format == 5;
     if pal_boot != pal_format {
         // `0x8034052c` is "VIConfigure: Tried to change m...".
-        call5(0x801a_d4e0, sda(VI_ASSERT_CONTEXT_SDA) as u32, 0xa5b, 0x8034_052c,
-            boot_format, format, );
+        call5(
+            0x801a_d4e0,
+            sda(VI_ASSERT_CONTEXT_SDA) as u32,
+            0xa5b,
+            0x8034_052c,
+            boot_format,
+            format,
+        );
     }
     let mut tv_format = format;
     if tv_format == 0 || tv_format == 2 {
@@ -29314,14 +29471,23 @@ pub unsafe fn vi_configure(record: usize) {
     write_u32(VI_TV_FORMAT_SHADOW, tv_format);
     write_u16(VI_DATA_8038FAE0, ViTvFormatRecord::at(record).unk_a());
     if read_u32(VI_FIELD_MODE) == 1 {
-        write_u16(VI_INTERLACE_FLAG, (ViTvFormatRecord::at(record).unk_c() as u16) << 1);
+        write_u16(
+            VI_INTERLACE_FLAG,
+            (ViTvFormatRecord::at(record).unk_c() as u16) << 1,
+        );
     } else {
-        write_u16(VI_INTERLACE_FLAG, ViTvFormatRecord::at(record).unk_c() as u16);
+        write_u16(
+            VI_INTERLACE_FLAG,
+            ViTvFormatRecord::at(record).unk_c() as u16,
+        );
     }
     write_u16(VI_FRAME_HEIGHT, ViTvFormatRecord::at(record).unk_e());
     write_u16(VI_VISIBLE_WIDTH, ViTvFormatRecord::at(record).unk_4());
     write_u16(VI_DATA_8038FAF4, ViTvFormatRecord::at(record).unk_8());
-    write_u32(VI_DOUBLING_WORD, read_u32(record + ViTvFormatRecord::OFFSET_UNK_14));
+    write_u32(
+        VI_DOUBLING_WORD,
+        read_u32(record + ViTvFormatRecord::OFFSET_UNK_14),
+    );
     write_u16(VI_PAN_X, 0);
     write_u16(VI_PREVIOUS_TOP, 0);
     let mut field_height = read_u16(VI_DATA_8038FAF4);
@@ -29331,12 +29497,16 @@ pub unsafe fn vi_configure(record: usize) {
         field_height = field_height.wrapping_shl(1);
         write_u16(VI_FIELD_HEIGHT, field_height);
     }
-    write_u32(VI_SCALED_FLAG, count_leading_zeros(field.wrapping_sub(3)) >> 5);
+    write_u32(
+        VI_SCALED_FLAG,
+        count_leading_zeros(field.wrapping_sub(3)) >> 5,
+    );
     write_u16(VI_VISIBLE_HEIGHT, read_u16(VI_VISIBLE_WIDTH));
     write_u16(VI_PREVIOUS_BOTTOM, read_u16(VI_DATA_8038FAF4));
     let record_ptr = get_timing(tv_format * 4 + field) as usize;
     let limit = 0x2d0u32.wrapping_sub(read_u16(VI_FRAME_HEIGHT) as u32);
-    let wanted = (read_u16(VI_DATA_8038FAE0) as i16 as i32 + read_u16(sda(VI_PANEL_OFFSET_LINES_SDA)) as i16 as i32) as u32;
+    let wanted = (read_u16(VI_DATA_8038FAE0) as i16 as i32
+        + read_u16(sda(VI_PANEL_OFFSET_LINES_SDA)) as i16 as i32) as u32;
     let visible = if wanted as i32 <= limit as i32 {
         wanted & (!((wanted as i32) >> 31) as u32)
     } else {
@@ -29352,14 +29522,22 @@ pub unsafe fn vi_configure(record: usize) {
         top = stacked;
     }
     write_u16(VI_TOP_SCANLINE, top as u16);
-    let bottom = extra + stacked + (field_height as i16 as i32) - ((ViTimingRecord::at(record_ptr).unk_2() as i32) * 2 - interlace);
+    let bottom = extra + stacked + (field_height as i16 as i32)
+        - ((ViTimingRecord::at(record_ptr).unk_2() as i32) * 2 - interlace);
     let span = (stacked + extra) - interlace;
-    write_u16(VI_BOTTOM_SCANLINE, ((field_height as i16 as i32) + span.min(0) - bottom.max(0)) as u16,
-        );
-    write_u16(VI_DATA_8038FAEE, (read_u16(VI_PREVIOUS_TOP) as i16 as i32 - span.min(0) / step) as u16,
-        );
-    write_u16(VI_DATA_8038FAF0, ((read_u16(VI_PREVIOUS_BOTTOM) as i16 as i32 + span.min(0) / step) - bottom.max(0) / step) as u16,
-        );
+    write_u16(
+        VI_BOTTOM_SCANLINE,
+        ((field_height as i16 as i32) + span.min(0) - bottom.max(0)) as u16,
+    );
+    write_u16(
+        VI_DATA_8038FAEE,
+        (read_u16(VI_PREVIOUS_TOP) as i16 as i32 - span.min(0) / step) as u16,
+    );
+    write_u16(
+        VI_DATA_8038FAF0,
+        ((read_u16(VI_PREVIOUS_BOTTOM) as i16 as i32 + span.min(0) / step) - bottom.max(0) / step)
+            as u16,
+    );
     let descriptor = ViTimingRecord::at(record_ptr).unk_18();
     let line = if descriptor & 1 != 0 {
         ViTimingRecord::at(record_ptr).unk_1a() as u16
@@ -29369,19 +29547,28 @@ pub unsafe fn vi_configure(record: usize) {
     write_u32(VI_DISPLAY_RECORD, record_ptr as u32);
     wave102_publish(0x0000_0040);
     write_u16(VI_DATA_8038FA9A, line.wrapping_add(1));
-    write_u16(VI_DATA_8038FA98, (descriptor >> 1).wrapping_add(1) | 0x1000, );
+    write_u16(VI_DATA_8038FA98, (descriptor >> 1).wrapping_add(1) | 0x1000);
     wave102_publish(0x0000_0080);
     let scaled = read_u32(VI_SCALED_FLAG);
     let mut flags = read_u16(VI_DISPLAY_CONFIG_SHADOW);
     if field.wrapping_sub(2) < 2 {
         flags = flags & 0xfffb | 4;
         if tv_format == 8 {
-            write_u16(VI_FIELD_ENABLE_SHADOW, read_u16(VI_FIELD_ENABLE_SHADOW) & 0xfffe);
+            write_u16(
+                VI_FIELD_ENABLE_SHADOW,
+                read_u16(VI_FIELD_ENABLE_SHADOW) & 0xfffe,
+            );
         } else {
-            write_u16(VI_FIELD_ENABLE_SHADOW, read_u16(VI_FIELD_ENABLE_SHADOW) & 0xfffe | 1);
+            write_u16(
+                VI_FIELD_ENABLE_SHADOW,
+                read_u16(VI_FIELD_ENABLE_SHADOW) & 0xfffe | 1,
+            );
         }
     } else {
-        write_u16(VI_FIELD_ENABLE_SHADOW, read_u16(VI_FIELD_ENABLE_SHADOW) & 0xfffe);
+        write_u16(
+            VI_FIELD_ENABLE_SHADOW,
+            read_u16(VI_FIELD_ENABLE_SHADOW) & 0xfffe,
+        );
         flags = ((field & 1) as u16) << 2 | flags & 0xfffb;
     }
     let mut control = (flags & 0xfff7 | (scaled as u16) << 3) & 0xfcff;
@@ -29390,38 +29577,68 @@ pub unsafe fn vi_configure(record: usize) {
     }
     write_u16(VI_DISPLAY_CONFIG_SHADOW, control);
     wave102_publish(0x4000_0000);
-    write_u32(sda(W102_VI_PENDING_LO), read_u32(sda(W102_VI_PENDING_LO)) | 0x200);
+    write_u32(
+        sda(W102_VI_PENDING_LO),
+        read_u32(sda(W102_VI_PENDING_LO)) | 0x200,
+    );
     let mut width = read_u16(VI_VISIBLE_HEIGHT);
     let frame_height = read_u16(VI_FRAME_HEIGHT) as u32;
     if scaled != 0 {
         width = width.wrapping_shl(1);
     }
     if (width as u32) < frame_height {
-        write_u32(sda(W102_VI_PENDING_LO), read_u32(sda(W102_VI_PENDING_LO)) | 0x0400_0000);
-        write_u16(VI_HORIZONTAL_SCALE_SHADOW, (frame_height.wrapping_add(width as u32 * 0x100).wrapping_sub(1) / frame_height) as u16 | 0x1000,
-            );
-        write_u32(sda(W102_VI_PENDING_LO), read_u32(sda(W102_VI_PENDING_LO)) | 0x80);
+        write_u32(
+            sda(W102_VI_PENDING_LO),
+            read_u32(sda(W102_VI_PENDING_LO)) | 0x0400_0000,
+        );
+        write_u16(
+            VI_HORIZONTAL_SCALE_SHADOW,
+            (frame_height
+                .wrapping_add(width as u32 * 0x100)
+                .wrapping_sub(1)
+                / frame_height) as u16
+                | 0x1000,
+        );
+        write_u32(
+            sda(W102_VI_PENDING_LO),
+            read_u32(sda(W102_VI_PENDING_LO)) | 0x80,
+        );
         write_u16(VI_SCALED_WIDTH_SHADOW, width);
     } else {
         write_u16(VI_HORIZONTAL_SCALE_SHADOW, 0x100);
-        write_u32(sda(W102_VI_PENDING_LO), read_u32(sda(W102_VI_PENDING_LO)) | 0x0400_0000);
+        write_u32(
+            sda(W102_VI_PENDING_LO),
+            read_u32(sda(W102_VI_PENDING_LO)) | 0x0400_0000,
+        );
     }
-    set_horizontal_regs(record_ptr, read_u16(VI_VISIBLE_LINES) as u32, 0);
+    set_horizontal_regs(record_ptr, read_u16(VI_VISIBLE_LINES) as u32, frame_height);
     let horizontal = ViTimingRecord::at(record_ptr).unk_10() as i32;
-    write_u16(VI_DATA_8038FA7E, ViTimingRecord::at(record_ptr).unk_c() as u16 | ((horizontal << 5) as u16), );
+    write_u16(
+        VI_DATA_8038FA7E,
+        ViTimingRecord::at(record_ptr).unk_c() as u16 | ((horizontal << 5) as u16),
+    );
     let visible_width = read_u16(VI_VISIBLE_WIDTH) as u32;
     wave102_publish(0x0010_0000);
     let offset = read_u16(VI_PAN_X) as u32;
     let mut clock = (visible_width + 0xf) >> 4;
     let vertical = ViTimingRecord::at(record_ptr).unk_14() as i32;
-    write_u16(VI_DATA_8038FA7C, ViTimingRecord::at(record_ptr).unk_e() as u16 | ((vertical << 5) as u16), );
+    write_u16(
+        VI_DATA_8038FA7C,
+        ViTimingRecord::at(record_ptr).unk_e() as u16 | ((vertical << 5) as u16),
+    );
     let visible_height = read_u16(VI_VISIBLE_HEIGHT) as u32;
     wave102_publish(0x0020_0000);
     let right = ViTimingRecord::at(record_ptr).unk_12() as i32;
-    write_u16(VI_DATA_8038FA82, ViTimingRecord::at(record_ptr).unk_d() as u16 | ((right << 5) as u16), );
+    write_u16(
+        VI_DATA_8038FA82,
+        ViTimingRecord::at(record_ptr).unk_d() as u16 | ((right << 5) as u16),
+    );
     wave102_publish(0x0004_0000);
     let left = ViTimingRecord::at(record_ptr).unk_16() as i32;
-    write_u16(VI_DATA_8038FA80, ViTimingRecord::at(record_ptr).unk_f() as u16 | ((left << 5) as u16), );
+    write_u16(
+        VI_DATA_8038FA80,
+        ViTimingRecord::at(record_ptr).unk_f() as u16 | ((left << 5) as u16),
+    );
     wave102_publish(0x0008_0000);
     write_u8(VI_CLOCK_SELECT_A, clock as u8);
     let mut doubled = clock as u16;
@@ -29432,18 +29649,41 @@ pub unsafe fn vi_configure(record: usize) {
     }
     write_u8(VI_DOUBLED_FLAG, doubled as u8);
     clock = (visible_height + (offset & 0xf) + 0xf) >> 4;
-    write_u32(sda(W102_VI_PENDING_LO), read_u32(sda(W102_VI_PENDING_LO)) | 0x0800_0000);
-    write_u16(VI_DATA_8038FAB0, ((clock as i16 as i32) * 0x100 | doubled as i32) as u16, );
-    write_u8(VI_PAN_X_FRACTION, (offset.wrapping_mul(0x1000_0000) >> 0x1c) as u8);
+    write_u32(
+        sda(W102_VI_PENDING_LO),
+        read_u32(sda(W102_VI_PENDING_LO)) | 0x0800_0000,
+    );
+    write_u16(
+        VI_DATA_8038FAB0,
+        ((clock as i16 as i32) * 0x100 | doubled as i32) as u16,
+    );
+    write_u8(
+        VI_PAN_X_FRACTION,
+        (offset.wrapping_mul(0x1000_0000) >> 0x1c) as u8,
+    );
     write_u8(VI_CLOCK_SELECT_B, clock as u8);
     if read_u32(sda(VI_FBB_ENABLED_SDA)) != 0 {
-        set_fbb_regs(0x8038_fae0, 0x8038_fb14, 0x8038_fb18, 0x8038_fb2c, 0x8038_fb30, );
+        set_fbb_regs(
+            0x8038_fae0,
+            0x8038_fb14,
+            0x8038_fb18,
+            0x8038_fb2c,
+            0x8038_fb30,
+        );
     }
     // observed: `lhz` (zero-extended) for r4 and `lbz` for the record's first field (r5).
-    wave102_call9(0x801b_d0e0, read_u16(VI_TOP_SCANLINE) as u32, read_u16(VI_BOTTOM_SCANLINE) as u32,
-    read_u8(record_ptr) as u32, ViTimingRecord::at(record_ptr).unk_2() as u16 as u32, ViTimingRecord::at(record_ptr).unk_4() as u16 as u32,
-    ViTimingRecord::at(record_ptr).unk_6() as u16 as u32, ViTimingRecord::at(record_ptr).unk_8() as u16 as u32, ViTimingRecord::at(record_ptr).unk_a() as u16 as u32,
-        read_u32(VI_DATA_8038FB20), );
+    wave102_call9(
+        0x801b_d0e0,
+        read_u16(VI_TOP_SCANLINE) as u32,
+        read_u16(VI_BOTTOM_SCANLINE) as u32,
+        read_u8(record_ptr) as u32,
+        ViTimingRecord::at(record_ptr).unk_2() as u16 as u32,
+        ViTimingRecord::at(record_ptr).unk_4() as u16 as u32,
+        ViTimingRecord::at(record_ptr).unk_6() as u16 as u32,
+        ViTimingRecord::at(record_ptr).unk_8() as u16 as u32,
+        ViTimingRecord::at(record_ptr).unk_a() as u16 as u32,
+        read_u32(VI_DATA_8038FB20),
+    );
     call1(0x801b_1180, mask);
 }
 
@@ -40046,7 +40286,7 @@ pub unsafe fn destroy_scn_root_802594e0(object: usize) -> usize {
         let method = read_u32(read_u32(pending) as usize + 0x0c) as usize;
         call4(method, pending as u32, 0x0001_0003, 0, object as u32);
     }
-    let _ = crate::platform::in_frame(0x8025_8780, || nw4r_g3d_scn_group_dt(object));
+    call2(0x8025_8780, object as u32, 0);
     object
 }
 
