@@ -1129,7 +1129,7 @@ pub unsafe fn set_spr_1011(value: u32) {
     if value & 0x8000_0000 != 0 {
         write_spr_1011(value);
     } else {
-        os_report(0x8033_2280);
+        call1(0x8015_f730, 0x8033_2280);
         write_spr_1011(value | 0x8000_0000);
     }
 }
@@ -1320,21 +1320,20 @@ pub unsafe fn dc_flush_range(start: usize, size: u32) -> usize {
     addr
 }
 
-/// Stores every data-cache line covering `[start, start + size)` to memory.
+/// Zeroes every data-cache line covering `[start, start + size)`.
 ///
 /// # Original
 /// - Ghidra: `FUN_801ac530` at `0x801ac530` (44 bytes)
-/// - Evidence: `801ac530_FUN_801ac530.c`: the same block loop with `dcbst`;
-///   unlike [`dc_flush_range`] there is no trailing barrier.
+/// - Evidence: `dcbz 0,r3` at `0x801ac54c`, followed by a 32-byte step.
 ///
 /// # Arguments
 /// - `start`, `size`: byte range
 ///
 /// # Returns
-/// The address one past the last stored block.
+/// The starting address advanced by 32 bytes per line.
 ///
 /// # Side effects
-/// Starts write-back of dirty lines (completion is asynchronous).
+/// Clears whole lines, including any bytes outside the range on either end.
 ///
 /// # Safety
 /// `start`/`size` must describe mapped memory; the caller must not race a writer.
@@ -1346,15 +1345,16 @@ pub unsafe fn dc_store_range(start: usize, size: u32) -> usize {
         return start;
     }
     let mut addr = start;
-    let mut blocks = size .wrapping_add((start as u32) & 0x1f) .wrapping_add(0x1f) >> 5;
-    loop {
-        dcbst(addr);
-        addr = addr.wrapping_add(0x20);
-        blocks -= 1;
-        if blocks == 0 {
-            return addr;
+    let mut blocks = size.wrapping_add((start as u32) & 0x1f).wrapping_add(0x1f) >> 5;
+    while blocks != 0 {
+        let line = addr & !31;
+        for offset in (0..32).step_by(4) {
+            write_u32(line + offset, 0);
         }
+        addr = (addr as u32).wrapping_add(0x20) as usize;
+        blocks -= 1;
     }
+    addr
 }
 
 /// Zeroes the six performance-monitor special registers.
@@ -1897,8 +1897,9 @@ unsafe fn write_u64(addr: usize, value: u64) {
 /// # Original
 /// - Not an original function: `r13`-relative indexing pattern
 ///   `&DAT_8038ec50 + priority * 2` (word stride 2) repeated by the scheduler.
-#[inline]fn run_queue(priority: u32) -> usize {
-    RUN_QUEUE_TABLE + priority as usize * 8
+#[inline]
+fn run_queue(priority: u32) -> usize {
+    (RUN_QUEUE_TABLE as u32).wrapping_add(priority << 3) as usize
 }
 
 /// Sets the "run queue is non-empty" bit for `priority`.
@@ -1906,9 +1907,15 @@ unsafe fn write_u64(addr: usize, value: u64) {
 /// # Original
 /// - Not an original function: the `1 << (31 - priority)` update of
 ///   `r13 - 0x4f78` that every enqueue path performs.
-#[inline]unsafe fn ready_set(priority: u32) {
+#[inline]
+unsafe fn ready_set(priority: u32) {
     let mask = read_u32(sda(READY_MASK));
-    write_u32(sda(READY_MASK), mask | 1u32 << (31 - priority));
+    write_u32(
+        sda(READY_MASK),
+        mask | 1u32
+            .checked_shl(31u32.wrapping_sub(priority) & 63)
+            .unwrap_or(0),
+    );
 }
 
 /// Removes `thread` from whatever `{head, tail}` queue it is linked into.
@@ -2307,11 +2314,16 @@ pub unsafe fn jam_message(queue: usize, message: u32, flags: u32) -> u32 {
     loop {
         let capacity = OSMessageQueue::at(queue).capacity();
         let used = OSMessageQueue::at(queue).used();
-        if used < capacity {
-            let slot = OSMessageQueue::at(queue).first().wrapping_add(used) % capacity;
-            let buffer = OSMessageQueue::at(queue).buffer() as usize;
-            crate::game::layouts::RecJamMessageBuffer::at(buffer as usize).set_unk_0(slot as usize, message);
-            OSMessageQueue::at(queue).set_used(used + 1);
+        if (used as i32) < capacity as i32 {
+            let sum = OSMessageQueue::at(queue).first().wrapping_add(used) as i32;
+            // divw/mullw/subf leaves the dividend when the divisor is zero.
+            let slot = sum
+                .checked_rem(capacity as i32)
+                .unwrap_or(if capacity == 0 { sum } else { 0 });
+            let buffer = OSMessageQueue::at(queue).buffer();
+            write_u32(buffer.wrapping_add((slot as u32) << 2) as usize, message);
+            let queue_state = OSMessageQueue::at(queue);
+            queue_state.set_used(queue_state.used().wrapping_add(1));
             crate::platform::guest_fn!(0x801B_5D80usize, fn(usize))(queue + MQ_RECEIVE_QUEUE);
             crate::platform::call1(0x801B_1180, was_enabled);
             return 1;
@@ -3540,7 +3552,7 @@ pub unsafe fn wake_all(queue: usize) {
             let target = run_queue(priority);
             OSThread::at(thread).set_queue(target as u32);
             queue_push_tail(target, thread);
-            ready_set(priority);
+            ready_set(OSThread::at(thread).priority() as u32);
             write_u32(sda(RESCHEDULE_FLAG), 1);
         }
     }
@@ -7115,7 +7127,7 @@ pub unsafe fn os_get_console_simulated_mem2_size() -> u32 {
 /// high.
 pub unsafe fn on_shutdown_801b25e0(enable: u32) -> u32 {
     if enable != 0 {
-        write_u8(WAVE38_IOS_MODE, 0xff);
+        write_u16(WAVE38_IOS_MODE, 0xff);
         crate::platform::call1(0x801B_1510, 0xf000_0000);
     }
     1
@@ -7308,8 +7320,8 @@ pub unsafe fn os_init_memory_protection() {
         return;
     }
     let was_enabled = crate::platform::guest_fn!(0x801B_1140usize, fn() -> u32)();
-    write_u32(WAVE38_IOS_ZERO, 0);
-    write_u8(WAVE38_IOS_MODE, 0xff);
+    write_u16(WAVE38_IOS_ZERO, 0);
+    write_u16(WAVE38_IOS_MODE, 0xff);
     crate::platform::call1(0x801B_1510, 0xf000_0000);
     crate::platform::call2(0x801B_11B0, 0, 0x801b_2620);
     crate::platform::call2(0x801B_11B0, 1, 0x801b_2620);
@@ -10368,21 +10380,24 @@ pub unsafe fn nw4r_g3d_scn_obj_enable_scn_obj_callback_exec_op(this: usize, bits
 /// Ghidra marks the vtable call `Too many branches` and the slot's role is
 /// inferred from the second argument (`9`) and the `0`/`1` selector.
 pub unsafe fn nw4r_g3d_scn_obj_set_bounding_volume(this: usize, index: u32, source: usize) -> u32 {
+    if source != 0 {
+        if index as i32 >= 2 {
+            return 0;
+        }
+        let dst = (this as u32)
+            .wrapping_add(index.wrapping_mul(0x18))
+            .wrapping_add(0x9c) as usize;
+        for offset in [0, 12] {
+            let first = read_u32(source + offset);
+            let second = read_u32(source + offset + 4);
+            write_u32(dst + offset, first);
+            write_u32(dst + offset + 4, second);
+            write_u32(dst + offset + 8, read_u32(source + offset + 8));
+        }
+    }
     let vtable = read_u32(this) as usize;
     let notify = read_u32(vtable + vslot::NW4R_G3D_SCN_OBJ_SET_GROUP_FLAG) as usize;
-    if source == 0 {
-        return call3(notify, this as u32, 9, 0);
-    }
-    if index >= 2 {
-        return 0;
-    }
-    let dst = this + index as usize * 0x18 + 0x9c;
-    let mut word = 0;
-    while word < 6 {
-        crate::game::layouts::RecNw4rG3dScnObjSetBoundingVolumeDst::at(dst as usize).set_unk_0(word, read_u32(source + word * 4));
-        word += 1;
-    }
-    call3(notify, this as u32, 9, 1)
+    call3(notify, this as u32, 9, (source != 0) as u32)
 }
 
 /// Copies one 6-word half of the `+0x9C` block into a caller buffer.
@@ -10410,14 +10425,15 @@ pub unsafe fn nw4r_g3d_scn_obj_set_bounding_volume(this: usize, index: u32, sour
 /// # Confidence
 /// high - the two guards, the six loads and the six stores are literal.
 pub unsafe fn nw4r_g3d_scn_obj_get_bounding_volume(this: usize, index: u32, out: usize) -> u32 {
-    if out == 0 || index >= 2 {
+    if out == 0 || index as i32 >= 2 {
         return 0;
     }
-    let src = this + index as usize * 0x18 + 0x9c;
-    let mut word = 0;
-    while word < 6 {
-        crate::game::layouts::RecNw4rG3dScnObjGetBoundingVolumeOut::at(out as usize).set_unk_0(word, crate::game::layouts::RecNw4rG3dScnObjGetBoundingVolumeSrc::at(src as usize).unk_0(word));
-        word += 1;
+    let src = (this as u32)
+        .wrapping_add(index.wrapping_mul(0x18))
+        .wrapping_add(0x9c) as usize;
+    let words = [0, 4, 8, 12, 16, 20].map(|offset| read_u32(src + offset));
+    for (i, value) in words.into_iter().enumerate() {
+        write_u32(out + i * 4, value);
     }
     1
 }
@@ -13302,7 +13318,7 @@ unsafe fn wave91_u32_to_f32(value: u32, bias: f64) -> f32 {
     (biased - bias) as f32
 }
 
-/// Identity-initialises a matrix when the mode-selected shape helper succeeds.
+/// Identity-initialises a matrix when the selected helper returns zero and flags are set.
 ///
 /// The mode word picks one of three helpers (`0x802556B0` for `0`, `0x802562B0`
 /// for `1`, `0x80256F90` for anything else). Each returns non-zero on success;
@@ -13316,40 +13332,39 @@ unsafe fn wave91_u32_to_f32(value: u32, bias: f64) -> f32 {
 /// # Arguments
 /// - `matrix`: 3x4 float matrix handed to the identity kernel.
 /// - `flags`: second caller word; only its non-zero test is used.
-/// - `param_3`, `param_4`: the caller's `r5`/`r6`, kept in the signature
-///   because the selected helper's own export takes four parameters; they are
-///   not passed on, see the note below.
+/// - `param_3`, `param_4`: forwarded in `r5` and `r6`.
 /// - `mode`: `0`, `1` or "other" selects the helper.
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Side effects
-/// One helper call and, on success, one identity-matrix call.
+/// One helper call and an optional identity-matrix call.
 ///
 /// # Safety
 /// `matrix` must be writable for `0x30` bytes.
 ///
 /// # Confidence
-/// medium - the dispatch, the clz test and the guarded kernel call are literal;
-/// the export prints the three helpers with **no argument list** even though
-/// their own exports take four, so the calls are issued with no modelled
-/// arguments and `param_3`/`param_4` are only named to keep the register shape
-/// visible (`// unknown:` the dropped arguments).
-pub unsafe fn nw4r_g3d_calc_tex_mtx_80250cb0(matrix: usize, flags: u32, param_3: u32, param_4: u32, mode: u32) {
-    let succeeded = match mode {
+/// high - `cntlzw` followed by `srwi 5` yields one only for a zero result.
+pub unsafe fn nw4r_g3d_calc_tex_mtx_80250cb0(
+    matrix: usize,
+    flags: u32,
+    param_3: u32,
+    param_4: u32,
+    mode: u32,
+) {
+    let failed = match mode {
         // observed: r3-r6 are still this body's four arguments at each call.
-        0 => call4(0x8025_56b0, matrix as u32, flags, param_3, param_4) != 0,
-        1 => call4(0x8025_62b0, matrix as u32, flags, param_3, param_4) != 0,
-        _ => call4(0x8025_6f90, matrix as u32, flags, param_3, param_4) != 0,
+        0 => call4(0x8025_56b0, matrix as u32, flags, param_3, param_4) == 0,
+        1 => call4(0x8025_62b0, matrix as u32, flags, param_3, param_4) == 0,
+        _ => call4(0x8025_6f90, matrix as u32, flags, param_3, param_4) == 0,
     };
-    if succeeded && flags != 0 {
+    if failed && flags != 0 {
         call1(0x801c_04d0, matrix as u32);
     }
-    let _ = (param_3, param_4);
 }
 
-/// Identity-initialises a matrix when the `0x80254910` shape helper succeeds.
+/// Identity-initialises a matrix when `0x80254910` returns zero and flags are set.
 ///
 /// Same guard as [`nw4r_g3d_calc_tex_mtx_80250cb0`], with one helper and no mode switch.
 ///
@@ -13365,7 +13380,7 @@ pub unsafe fn nw4r_g3d_calc_tex_mtx_80250cb0(matrix: usize, flags: u32, param_3:
 /// Nothing.
 ///
 /// # Side effects
-/// One helper call and, on success, one identity-matrix call.
+/// One helper call and an optional identity-matrix call.
 ///
 /// # Safety
 /// `matrix` must be writable for `0x30` bytes.
@@ -13375,7 +13390,7 @@ pub unsafe fn nw4r_g3d_calc_tex_mtx_80250cb0(matrix: usize, flags: u32, param_3:
 /// prints `0x80254910` with no argument list although its own export takes four
 /// (`// unknown:` the dropped arguments).
 pub unsafe fn nw4r_g3d_calc_tex_mtx_80250d40(matrix: usize, flags: u32) {
-    if crate::platform::call2(0x8025_4910, matrix as u32, flags) != 0 && flags != 0 {
+    if crate::platform::call2(0x8025_4910, matrix as u32, flags) == 0 && flags != 0 {
         call1(0x801c_04d0, matrix as u32);
     }
 }
@@ -17162,12 +17177,13 @@ pub unsafe fn ext_intrrupt_handler(raw_0x0: u32, raw_0x4: u32) {
     // srw takes six shift bits and yields zero for counts 32 through 63.
     let shift = channel.wrapping_mul(3) & 63;
     call1(0x801b_1510, 0x0050_0000u32.checked_shr(shift).unwrap_or(0));
-    let control = (EXI_CONTROL as u32).wrapping_add(channel.wrapping_mul(EXI_CONTROL_STRIDE as u32)) as usize;
+    let control =
+        (EXI_CONTROL as u32).wrapping_add(channel.wrapping_mul(EXI_CONTROL_STRIDE as u32)) as usize;
     let flags = control + EXI_FLAGS;
     let callback = read_u32(control + EXI_IMM_CB);
     write_u32(flags, read_u32(flags) & 0xffff_fff7);
     if callback != 0 {
-        let mut context = crate::platform::GuestLocal::new( [0u8; 0x2d8]);
+        let mut context = crate::platform::GuestLocal::at_frame_unwritten(8, [0u8; 0x2d8]);
         call1(0x801a_cf80, context.as_mut_ptr() as u32);
         call1(0x801a_cd40, context.as_mut_ptr() as u32);
         write_u32(control + EXI_IMM_CB, 0);
@@ -23165,8 +23181,15 @@ pub unsafe fn complete_transfer() -> u32 {
 /// medium - the copy loop, the status expression and the busy guard are
 /// literal; the two length roles are `// inferred:` from the two clamped
 /// fields and the receive path in [`complete_transfer`].
-#[allow(clippy::too_many_arguments)]pub unsafe fn si_transfer_801bafb0(raw_0x0: u32, raw_0x4: u32,
-    send_length: u32, buffer: u32, receive_length: u32, callback: u32,) -> u32 {
+#[allow(clippy::too_many_arguments)]
+pub unsafe fn si_transfer_801bafb0(
+    raw_0x0: u32,
+    raw_0x4: u32,
+    send_length: u32,
+    buffer: u32,
+    receive_length: u32,
+    callback: u32,
+) -> u32 {
     let pair = ((raw_0x0 as u64) << 32) | raw_0x4 as u64;
     let channel = (pair >> 32) as u32;
     let source = pair as u32 as usize;
@@ -23175,7 +23198,10 @@ pub unsafe fn complete_transfer() -> u32 {
         call1(0x801b_1180, mask);
         return 0;
     }
-    write_u32(SI_STATUS, read_u32(SI_STATUS) & (0x0f00_0000u32 >> ((channel & 7) << 3)), );
+    write_u32(
+        SI_STATUS,
+        read_u32(SI_STATUS) & 0x0f00_0000u32.checked_shr((channel & 7) << 3).unwrap_or(0),
+    );
     let words = send_length.wrapping_add(3) >> 2;
     write_u32(W98_SI_INDEX, channel);
     write_u32(W98_SI_LENGTH, receive_length);
@@ -23183,7 +23209,8 @@ pub unsafe fn complete_transfer() -> u32 {
     write_u32(W98_SI_CALLBACK_PTR, callback);
     let mut index = 0u32;
     while index < words {
-        crate::game::layouts::SiBufferRecord::at(SI_BUFFER).set_entry(index as usize, read_u32(source + index as usize * 4));
+        crate::game::layouts::SiBufferRecord::at(SI_BUFFER)
+            .set_entry(index as usize, read_u32(source + index as usize * 4));
         index += 1;
     }
     let mut status = (channel & 3) << 1;
@@ -24215,27 +24242,13 @@ pub unsafe fn nw4r_g3d_apply_vis_anm_result_80243000(_arg0: u32, _arg1: u32) {
 pub unsafe fn nw4r_g3d_apply_vis_anm_result_802430c0(raw_0x0: u32, raw_0x4: u32, table: usize) {
     let (destination, count_object) = (raw_0x0, raw_0x4);
     let mut out = destination as usize;
-    let slots = NW4RResAnmVis::at(table).unk_14() as usize;
-    let vtable = read_u32(table) as usize;
-    let header = read_u32(count_object as usize) as usize;
-    let section ={
-        let offset = NW4RApplyAnmResult::at(header).unk_14();
-        if offset == 0 {
-            0
-        } else {
-            header + offset as usize
-        }
-    };
-    let count = if section == 0 {
-        0
-    } else {
-        read_u32(section + 4)
-    };
-    let slot = crate::platform::guest_fn!(read_u32(vtable + 0x38) as usize, fn(u32, u32) -> u32);
+    let count = call1(0x8023_b360, count_object);
     let mut index = 0u32;
     while index < count {
+        let slots = NW4RResAnmVis::at(table).unk_14() as usize;
         if read_u16(slots + index as usize * 2) & 0xc000 == 0 {
-            write_u8(out, slot(table as u32, index) as u8);
+            let slot = read_u32(read_u32(table) as usize + 0x38) as usize;
+            write_u8(out, call2(slot, table as u32, index) as u8);
         }
         out += 1;
         index += 1;
@@ -25144,15 +25157,20 @@ const W101_TWO52: isize = -0x4968;
 ///
 /// # Safety
 /// Both addresses must be writable for `0xC` bytes.
-#[inline]unsafe fn wave101_swap12(left: usize, right: usize) {
-    let a = [read_u32(left), read_u32(left + 4), read_u32(left + 8)];
-    let b = [read_u32(right), read_u32(right + 4), read_u32(right + 8), ];
-    write_u32(left, b[0]);
-    write_u32(left + 4, b[1]);
-    write_u32(left + 8, b[2]);
-    write_u32(right, a[0]);
-    write_u32(right + 4, a[1]);
-    write_u32(right + 8, a[2]);
+#[inline]
+unsafe fn wave101_swap12(left: usize, right: usize) {
+    // The DOL interleaves the loads and stores, even for overlapping records.
+    let first = read_u32(left);
+    write_u32(left, read_u32(right));
+    let second = read_u32(left + 4);
+    write_u16(left + 4, read_u16(right + 4));
+    let third = read_u32(left + 8);
+    for offset in [6, 8, 10] {
+        write_u16(left + offset, read_u16(right + offset));
+    }
+    write_u32(right, first);
+    write_u32(right + 4, second);
+    write_u32(right + 8, third);
 }
 
 /// Gathers a tagged code list into twelve-byte sortable records.
@@ -28646,12 +28664,19 @@ pub unsafe fn vi_init_801bc7a0() {
 /// # Confidence
 /// medium - the arithmetic, the swap and the `>>5` rule are literal; the field
 /// names are `// inferred:` from how [`vi_flush`] uploads them.
-pub unsafe fn set_fbb_regs(window: usize, top_left: usize, bottom_left: usize, top_right: usize,
-    bottom_right: usize,) {
+pub unsafe fn set_fbb_regs(
+    window: usize,
+    top_left: usize,
+    bottom_left: usize,
+    top_right: usize,
+    bottom_right: usize,
+) {
     let stride = ViScanWindow::at(window).unk_2c() as u32 * 0x20;
     let second_field = ViScanWindow::at(window).unk_20();
     let interlace = ViScanWindow::at(window).unk_a();
-    let mut address = stride * ViScanWindow::at(window).unk_e() as u32 + ViScanWindow::at(window).unk_30() + (ViScanWindow::at(window).unk_16() as u32 & 0x7fff_ffe0) * 2;
+    let mut address = (stride * ViScanWindow::at(window).unk_e() as u32)
+        .wrapping_add(ViScanWindow::at(window).unk_30())
+        .wrapping_add((ViScanWindow::at(window).unk_16() as u32 & !15) * 2);
     write_u32(top_left, address);
     if second_field != 0 {
         address = address.wrapping_add(stride);
@@ -28665,7 +28690,9 @@ pub unsafe fn set_fbb_regs(window: usize, top_left: usize, bottom_left: usize, t
     write_u32(top_left, read_u32(top_left) & 0x3fff_ffff);
     write_u32(bottom_left, read_u32(bottom_left) & 0x3fff_ffff);
     if ViScanWindow::at(window).unk_44() != 0 {
-        let mut alternate = stride * ViScanWindow::at(window).unk_e() as u32 + ViScanWindow::at(window).unk_48() + (ViScanWindow::at(window).unk_16() as u32 & 0x7fff_ffe0) * 2;
+        let mut alternate = (stride * ViScanWindow::at(window).unk_e() as u32)
+            .wrapping_add(ViScanWindow::at(window).unk_48())
+            .wrapping_add((ViScanWindow::at(window).unk_16() as u32 & !15) * 2);
         write_u32(top_right, alternate);
         if second_field != 0 {
             alternate = alternate.wrapping_add(stride);
@@ -28679,7 +28706,10 @@ pub unsafe fn set_fbb_regs(window: usize, top_left: usize, bottom_left: usize, t
         write_u32(top_right, read_u32(top_right) & 0x3fff_ffff);
         write_u32(bottom_right, read_u32(bottom_right) & 0x3fff_ffff);
     }
-    let scaled = read_u32(top_left) >= 0x0100_0000 || read_u32(bottom_left) >= 0x0100_0000 || read_u32(top_right) >= 0x0100_0000 || read_u32(bottom_right) >= 0x0100_0000;
+    let scaled = read_u32(top_left) >= 0x0100_0000
+        || read_u32(bottom_left) >= 0x0100_0000
+        || read_u32(top_right) >= 0x0100_0000
+        || read_u32(bottom_right) >= 0x0100_0000;
     if scaled {
         write_u32(top_left, read_u32(top_left) >> 5);
         write_u32(bottom_left, read_u32(bottom_left) >> 5);
@@ -28690,8 +28720,10 @@ pub unsafe fn set_fbb_regs(window: usize, top_left: usize, bottom_left: usize, t
     write_u16(VI_DATA_8038FA86, left as u16);
     wave102_publish(0x0001_0000);
     let format_byte = ViScanWindow::at(window).unk_3c() as u16;
-    write_u16(VI_DATA_8038FA84, (scaled as u16) << 0x0c | (left >> 0x10) as u16 | format_byte << 8,
-        );
+    write_u16(
+        VI_DATA_8038FA84,
+        (scaled as u16) << 0x0c | (left >> 0x10) as u16 | format_byte << 8,
+    );
     wave102_publish(0x0002_0000);
     let left_bottom = read_u32(bottom_left);
     write_u16(VI_DATA_8038FA8E, left_bottom as u16);
@@ -36014,13 +36046,15 @@ pub unsafe fn forward_to_c273_dispatch_child_float_80247c20(object: usize, value
 pub unsafe fn call_children_clear_cells_80247d10(object: usize, info: usize) -> u32 {
     let mut result = 0u32;
     let mut index = 0u32;
-    while index < G3dProcContainer::at(object).unk_18() as u32 {
-        let child = read_u32(G3dProcContainer::at(object).unk_1c().to_bits() as usize + index as usize * 4) as usize;
+    while (index as i32) < G3dProcContainer::at(object).unk_18() {
+        let child =
+            read_u32(G3dProcContainer::at(object).unk_1c().to_bits() as usize + index as usize * 4)
+                as usize;
         if child != 0 {
-            let mut local = read_u32(info);
+            let local = crate::platform::GuestLocal::at_frame(8, [read_u32(info)]);
             let method = read_u32(read_u32(child) as usize + 0x30) as usize;
             let call = crate::platform::guest_fn!(method, fn(u32, *mut u32) -> u32);
-            let returned = call(child as u32, &mut local);
+            let returned = call(child as u32, local.as_mut_ptr());
             if result == 0 {
                 result = (returned != 0) as u32;
             }
@@ -36061,8 +36095,10 @@ pub unsafe fn call_children_clear_cells_80247d10(object: usize, info: usize) -> 
 /// high - the fill value, the loop bounds and the flag arguments are literal.
 pub unsafe fn reset_children_and_cells_80247f20(object: usize) {
     let mut index = 0u32;
-    while index < G3dProcContainer::at(object).unk_18() as u32 {
-        let child = read_u32(G3dProcContainer::at(object).unk_1c().to_bits() as usize + index as usize * 4) as usize;
+    while (index as i32) < G3dProcContainer::at(object).unk_18() {
+        let child =
+            read_u32(G3dProcContainer::at(object).unk_1c().to_bits() as usize + index as usize * 4)
+                as usize;
         if child != 0 {
             let method = read_u32(read_u32(child) as usize + 0x34) as usize;
             call1(method, child as u32);
@@ -36072,7 +36108,7 @@ pub unsafe fn reset_children_and_cells_80247f20(object: usize) {
     let cells = G3dProcContainer::at(object).unk_14() as usize;
     let count = G3dProcContainer::at(object).unk_10();
     let mut cell = 0u32;
-    while cell < count {
+    while (cell as i32) < count as i32 {
         write_u16(cells + cell as usize * 2, 0x8000);
         cell += 1;
     }
@@ -36458,13 +36494,14 @@ pub unsafe fn replace_child_80247840(object: usize, index: u32, child: usize) ->
 /// literal.
 pub unsafe fn detach_child_80247930(object: usize, index: u32) -> usize {
     let array = G3dProcContainer::at(object).unk_1c().to_bits() as usize;
-    let child = read_u32(array + index as usize * 4) as usize;
+    let child = read_u32((array as u32).wrapping_add(index << 2) as usize) as usize;
     if child == 0 {
         return 0;
     }
     let notify = read_u32(read_u32(child) as usize + 0x0c) as usize;
     call4(notify, child as u32, 0x0001_0003, 0, object as u32);
-    write_u32(array + index as usize * 4, 0);
+    let array = G3dProcContainer::at(object).unk_1c().to_bits() as usize;
+    write_u32((array as u32).wrapping_add(index << 2) as usize, 0);
 
     let cells = G3dProcContainer::at(object).unk_14() as usize;
     let cell_count = G3dProcContainer::at(object).unk_10();
@@ -36473,9 +36510,10 @@ pub unsafe fn detach_child_80247930(object: usize, index: u32) -> usize {
     while cell < cell_count {
         let mut fill = 0x8000u16;
         let mut other_index = 0u32;
-        while other_index < G3dProcContainer::at(object).unk_18() as u32 {
-            let other = read_u32(G3dProcContainer::at(object).unk_1c().to_bits() as usize
-                + other_index as usize * 4) as usize;
+        while (other_index as i32) < G3dProcContainer::at(object).unk_18() {
+            let other = read_u32(
+                G3dProcContainer::at(object).unk_1c().to_bits() as usize + other_index as usize * 4,
+            ) as usize;
             if other != 0 {
                 let other_cells = G3dProcNode::at(other).unk_14() as usize;
                 if read_u16(other_cells + cell as usize * 2) & 0x8000 == 0 {
@@ -36526,16 +36564,23 @@ pub unsafe fn detach_child_80247930(object: usize, index: u32) -> usize {
 ///
 /// # Confidence
 /// high - the slot, argument order, OR fold and cell mask are literal.
-pub unsafe fn call_children_args_clear_cells_80247e10(object: usize, info: usize, arg3: u32, arg4: u32) -> u32 {
+pub unsafe fn call_children_args_clear_cells_80247e10(
+    object: usize,
+    info: usize,
+    arg3: u32,
+    arg4: u32,
+) -> u32 {
     let mut result = 0u32;
     let mut index = 0u32;
-    while index < G3dProcContainer::at(object).unk_18() as u32 {
-        let child = read_u32(G3dProcContainer::at(object).unk_1c().to_bits() as usize + index as usize * 4) as usize;
+    while (index as i32) < G3dProcContainer::at(object).unk_18() {
+        let child =
+            read_u32(G3dProcContainer::at(object).unk_1c().to_bits() as usize + index as usize * 4)
+                as usize;
         if child != 0 {
-            let mut local = read_u32(info);
+            let local = crate::platform::GuestLocal::at_frame(8, [read_u32(info)]);
             let method = read_u32(read_u32(child) as usize + 0x50) as usize;
             let call = crate::platform::guest_fn!(method, fn(u32, *mut u32, u32, u32) -> u32);
-            let returned = call(child as u32, &mut local, arg3, arg4);
+            let returned = call(child as u32, local.as_mut_ptr(), arg3, arg4);
             if result == 0 {
                 result = (returned != 0) as u32;
             }
@@ -36885,30 +36930,38 @@ pub unsafe fn get_weight_20_indexed_80248980(object: usize, index: u32) -> f32 {
 /// # Confidence
 /// high - the `+0x54` slot, the `0x8000` fill value, the `(4, 0)` flag call
 /// and the cell mask are literal.
-pub unsafe fn notify_children_reset_cells_80247fe0(object: usize, info: usize, arg3: u32, arg4: u32) {
+pub unsafe fn notify_children_reset_cells_80247fe0(
+    object: usize,
+    info: usize,
+    arg3: u32,
+    arg4: u32,
+) {
     let mut index = 0u32;
-    while index < G3dProcContainer::at(object).unk_18() as u32 {
-        let child = read_u32(G3dProcContainer::at(object).unk_1c().to_bits() as usize + index as usize * 4) as usize;
+    while (index as i32) < G3dProcContainer::at(object).unk_18() {
+        let child =
+            read_u32(G3dProcContainer::at(object).unk_1c().to_bits() as usize + index as usize * 4)
+                as usize;
         if child != 0 {
-            let mut local = read_u32(info);
+            let local = crate::platform::GuestLocal::at_frame(8, [read_u32(info)]);
             let method = read_u32(read_u32(child) as usize + 0x54) as usize;
             let call = crate::platform::guest_fn!(method, fn(u32, *mut u32, u32, u32) -> u32);
-            call(child as u32, &mut local, arg3, arg4);
+            call(child as u32, local.as_mut_ptr(), arg3, arg4);
         }
         index += 1;
     }
     let cells = G3dProcContainer::at(object).unk_14() as usize;
     let count = G3dProcContainer::at(object).unk_10();
     let mut cell = 0u32;
-    while cell < count {
+    while (cell as i32) < count as i32 {
         write_u16(cells + cell as usize * 2, 0x8000);
         cell += 1;
     }
     call3(0x8024_9c60, object as u32, 4, 0);
     let mut child_index = 0u32;
-    while child_index < G3dProcContainer::at(object).unk_18() as u32 {
-        let child = read_u32(G3dProcContainer::at(object).unk_1c().to_bits() as usize
-            + child_index as usize * 4) as usize;
+    while (child_index as i32) < G3dProcContainer::at(object).unk_18() {
+        let child = read_u32(
+            G3dProcContainer::at(object).unk_1c().to_bits() as usize + child_index as usize * 4,
+        ) as usize;
         if child != 0 {
             c273_clear_child_cells(object, child);
         }
@@ -37199,13 +37252,15 @@ pub unsafe fn forward_to_c273_dispatch_child_float_80243800(object: usize, value
 pub unsafe fn call_children_clear_cells_802438f0(object: usize, info: usize) -> u32 {
     let mut result = 0u32;
     let mut index = 0u32;
-    while index < G3dProcContainer::at(object).unk_18() as u32 {
-        let child = read_u32(G3dProcContainer::at(object).unk_1c().to_bits() as usize + index as usize * 4) as usize;
+    while (index as i32) < G3dProcContainer::at(object).unk_18() {
+        let child =
+            read_u32(G3dProcContainer::at(object).unk_1c().to_bits() as usize + index as usize * 4)
+                as usize;
         if child != 0 {
-            let mut local = read_u32(info);
+            let local = crate::platform::GuestLocal::at_frame(8, [read_u32(info)]);
             let method = read_u32(read_u32(child) as usize + 0x30) as usize;
             let call = crate::platform::guest_fn!(method, fn(u32, *mut u32) -> u32);
-            let returned = call(child as u32, &mut local);
+            let returned = call(child as u32, local.as_mut_ptr());
             if result == 0 {
                 result = (returned != 0) as u32;
             }
@@ -37246,8 +37301,10 @@ pub unsafe fn call_children_clear_cells_802438f0(object: usize, info: usize) -> 
 /// high - the fill value, loop bounds and flag arguments are literal.
 pub unsafe fn reset_children_and_cells_802439f0(object: usize) {
     let mut index = 0u32;
-    while index < G3dProcContainer::at(object).unk_18() as u32 {
-        let child = read_u32(G3dProcContainer::at(object).unk_1c().to_bits() as usize + index as usize * 4) as usize;
+    while (index as i32) < G3dProcContainer::at(object).unk_18() {
+        let child =
+            read_u32(G3dProcContainer::at(object).unk_1c().to_bits() as usize + index as usize * 4)
+                as usize;
         if child != 0 {
             let method = read_u32(read_u32(child) as usize + 0x34) as usize;
             call1(method, child as u32);
@@ -37257,7 +37314,7 @@ pub unsafe fn reset_children_and_cells_802439f0(object: usize) {
     let cells = G3dProcContainer::at(object).unk_14() as usize;
     let count = G3dProcContainer::at(object).unk_10();
     let mut cell = 0u32;
-    while cell < count {
+    while (cell as i32) < count as i32 {
         write_u16(cells + cell as usize * 2, 0x8000);
         cell += 1;
     }
@@ -37380,7 +37437,10 @@ pub unsafe fn replace_child_80243420(object: usize, index: u32, child: usize) ->
     }
 
     let array = G3dProcContainer::at(object).unk_1c().to_bits() as usize;
-    write_u32(array + index as usize * 4, child as u32);
+    write_u32(
+        (array as u32).wrapping_add(index << 2) as usize,
+        child as u32,
+    );
     let notify = read_u32(read_u32(child) as usize + 0x0c) as usize;
     call4(notify, child as u32, 0x0001_0002, 0, object as u32);
     previous
@@ -37421,13 +37481,14 @@ pub unsafe fn replace_child_80243420(object: usize, index: u32, child: usize) ->
 /// literal.
 pub unsafe fn detach_child_80243510(object: usize, index: u32) -> usize {
     let array = G3dProcContainer::at(object).unk_1c().to_bits() as usize;
-    let child = read_u32(array + index as usize * 4) as usize;
+    let child = read_u32((array as u32).wrapping_add(index << 2) as usize) as usize;
     if child == 0 {
         return 0;
     }
     let notify = read_u32(read_u32(child) as usize + 0x0c) as usize;
     call4(notify, child as u32, 0x0001_0003, 0, object as u32);
-    write_u32(array + index as usize * 4, 0);
+    let array = G3dProcContainer::at(object).unk_1c().to_bits() as usize;
+    write_u32((array as u32).wrapping_add(index << 2) as usize, 0);
 
     let cells = G3dProcContainer::at(object).unk_14() as usize;
     let cell_count = G3dProcContainer::at(object).unk_10();
@@ -37436,9 +37497,10 @@ pub unsafe fn detach_child_80243510(object: usize, index: u32) -> usize {
     while cell < cell_count {
         let mut fill = 0x8000u16;
         let mut other_index = 0u32;
-        while other_index < G3dProcContainer::at(object).unk_18() as u32 {
-            let other = read_u32(G3dProcContainer::at(object).unk_1c().to_bits() as usize
-                + other_index as usize * 4) as usize;
+        while (other_index as i32) < G3dProcContainer::at(object).unk_18() {
+            let other = read_u32(
+                G3dProcContainer::at(object).unk_1c().to_bits() as usize + other_index as usize * 4,
+            ) as usize;
             if other != 0 {
                 let other_cells = G3dProcNode::at(other).unk_14() as usize;
                 if read_u16(other_cells + cell as usize * 2) & 0x8000 == 0 {
@@ -37879,13 +37941,15 @@ pub unsafe fn forward_to_c273_dispatch_child_float_80244fd0(object: usize, value
 pub unsafe fn call_children_clear_cells_802450c0(object: usize, info: usize) -> u32 {
     let mut result = 0u32;
     let mut index = 0u32;
-    while index < G3dProcContainer::at(object).unk_18() as u32 {
-        let child = read_u32(G3dProcContainer::at(object).unk_1c().to_bits() as usize + index as usize * 4) as usize;
+    while (index as i32) < G3dProcContainer::at(object).unk_18() {
+        let child =
+            read_u32(G3dProcContainer::at(object).unk_1c().to_bits() as usize + index as usize * 4)
+                as usize;
         if child != 0 {
-            let mut local = read_u32(info);
+            let local = crate::platform::GuestLocal::at_frame(8, [read_u32(info)]);
             let method = read_u32(read_u32(child) as usize + 0x30) as usize;
             let call = crate::platform::guest_fn!(method, fn(u32, *mut u32) -> u32);
-            let returned = call(child as u32, &mut local);
+            let returned = call(child as u32, local.as_mut_ptr());
             if result == 0 {
                 result = (returned != 0) as u32;
             }
@@ -37928,8 +37992,10 @@ pub unsafe fn call_children_clear_cells_802450c0(object: usize, info: usize) -> 
 /// high - the fill value, loop bounds and flag arguments are literal.
 pub unsafe fn reset_children_and_cells_802451c0(object: usize) {
     let mut index = 0u32;
-    while index < G3dProcContainer::at(object).unk_18() as u32 {
-        let child = read_u32(G3dProcContainer::at(object).unk_1c().to_bits() as usize + index as usize * 4) as usize;
+    while (index as i32) < G3dProcContainer::at(object).unk_18() {
+        let child =
+            read_u32(G3dProcContainer::at(object).unk_1c().to_bits() as usize + index as usize * 4)
+                as usize;
         if child != 0 {
             let method = read_u32(read_u32(child) as usize + 0x34) as usize;
             call1(method, child as u32);
@@ -37939,7 +38005,7 @@ pub unsafe fn reset_children_and_cells_802451c0(object: usize) {
     let cells = G3dProcContainer::at(object).unk_14() as usize;
     let count = G3dProcContainer::at(object).unk_10();
     let mut cell = 0u32;
-    while cell < count {
+    while (cell as i32) < count as i32 {
         write_u16(cells + cell as usize * 2, 0x8000);
         cell += 1;
     }
@@ -38106,13 +38172,14 @@ pub unsafe fn replace_child_80244bf0(object: usize, index: u32, child: usize) ->
 /// literal; the sequence matches [`detach_child_80243510`].
 pub unsafe fn detach_child_80244ce0(object: usize, index: u32) -> usize {
     let array = G3dProcContainer::at(object).unk_1c().to_bits() as usize;
-    let child = read_u32(array + index as usize * 4) as usize;
+    let child = read_u32((array as u32).wrapping_add(index << 2) as usize) as usize;
     if child == 0 {
         return 0;
     }
     let notify = read_u32(read_u32(child) as usize + 0x0c) as usize;
     call4(notify, child as u32, 0x0001_0003, 0, object as u32);
-    write_u32(array + index as usize * 4, 0);
+    let array = G3dProcContainer::at(object).unk_1c().to_bits() as usize;
+    write_u32((array as u32).wrapping_add(index << 2) as usize, 0);
 
     let cells = G3dProcContainer::at(object).unk_14() as usize;
     let cell_count = G3dProcContainer::at(object).unk_10();
@@ -38121,9 +38188,10 @@ pub unsafe fn detach_child_80244ce0(object: usize, index: u32) -> usize {
     while cell < cell_count {
         let mut fill = 0x8000u16;
         let mut other_index = 0u32;
-        while other_index < G3dProcContainer::at(object).unk_18() as u32 {
-            let other = read_u32(G3dProcContainer::at(object).unk_1c().to_bits() as usize
-                + other_index as usize * 4) as usize;
+        while (other_index as i32) < G3dProcContainer::at(object).unk_18() {
+            let other = read_u32(
+                G3dProcContainer::at(object).unk_1c().to_bits() as usize + other_index as usize * 4,
+            ) as usize;
             if other != 0 {
                 let other_cells = G3dProcNode::at(other).unk_14() as usize;
                 if read_u16(other_cells + cell as usize * 2) & 0x8000 == 0 {
@@ -38609,13 +38677,15 @@ pub unsafe fn forward_to_c273_dispatch_child_float_802465d0(object: usize, value
 pub unsafe fn call_children_clear_cells_802466c0(object: usize, info: usize) -> u32 {
     let mut result = 0u32;
     let mut index = 0u32;
-    while index < G3dProcContainer::at(object).unk_18() as u32 {
-        let child = read_u32(G3dProcContainer::at(object).unk_1c().to_bits() as usize + index as usize * 4) as usize;
+    while (index as i32) < G3dProcContainer::at(object).unk_18() {
+        let child =
+            read_u32(G3dProcContainer::at(object).unk_1c().to_bits() as usize + index as usize * 4)
+                as usize;
         if child != 0 {
-            let mut local = read_u32(info);
+            let local = crate::platform::GuestLocal::at_frame(8, [read_u32(info)]);
             let method = read_u32(read_u32(child) as usize + 0x30) as usize;
             let call = crate::platform::guest_fn!(method, fn(u32, *mut u32) -> u32);
-            let returned = call(child as u32, &mut local);
+            let returned = call(child as u32, local.as_mut_ptr());
             if result == 0 {
                 result = (returned != 0) as u32;
             }
@@ -38658,8 +38728,10 @@ pub unsafe fn call_children_clear_cells_802466c0(object: usize, info: usize) -> 
 /// high - the fill value, loop bounds and flag arguments are literal.
 pub unsafe fn reset_children_and_cells_802467c0(object: usize) {
     let mut index = 0u32;
-    while index < G3dProcContainer::at(object).unk_18() as u32 {
-        let child = read_u32(G3dProcContainer::at(object).unk_1c().to_bits() as usize + index as usize * 4) as usize;
+    while (index as i32) < G3dProcContainer::at(object).unk_18() {
+        let child =
+            read_u32(G3dProcContainer::at(object).unk_1c().to_bits() as usize + index as usize * 4)
+                as usize;
         if child != 0 {
             let method = read_u32(read_u32(child) as usize + 0x34) as usize;
             call1(method, child as u32);
@@ -38669,7 +38741,7 @@ pub unsafe fn reset_children_and_cells_802467c0(object: usize) {
     let cells = G3dProcContainer::at(object).unk_14() as usize;
     let count = G3dProcContainer::at(object).unk_10();
     let mut cell = 0u32;
-    while cell < count {
+    while (cell as i32) < count as i32 {
         write_u16(cells + cell as usize * 2, 0x8000);
         cell += 1;
     }
@@ -38798,7 +38870,10 @@ pub unsafe fn replace_child_802461f0(object: usize, index: u32, child: usize) ->
     }
 
     let array = G3dProcContainer::at(object).unk_1c().to_bits() as usize;
-    write_u32(array + index as usize * 4, child as u32);
+    write_u32(
+        (array as u32).wrapping_add(index << 2) as usize,
+        child as u32,
+    );
     let notify = read_u32(read_u32(child) as usize + 0x0c) as usize;
     call4(notify, child as u32, 0x0001_0002, 0, object as u32);
     previous
@@ -39355,14 +39430,21 @@ pub unsafe fn call_virtual_slot_14_plus_4_8025a340(object: usize) -> i32 {
 /// # Confidence
 /// high - the two arms, the loop bound, the child slot and the
 /// `(result == 1)` fold are literal.
-pub unsafe fn search_child_tree_80257d20(object: usize, callback: usize, arg: u32, skip_self: u32) -> u32 {
+pub unsafe fn search_child_tree_80257d20(
+    object: usize,
+    callback: usize,
+    arg: u32,
+    skip_self: u32,
+) -> u32 {
     if skip_self == 0 {
-        if call2(callback, object as u32, arg) == 0 {
-            return 0;
+        let result = call2(callback, object as u32, arg);
+        if result != 0 {
+            return (result == 1) as u32;
         }
         let mut index = 0u32;
         while index < NW4RScnGroup::at(object).unk_e4() {
-            let child = read_u32(NW4RScnGroup::at(object).unk_dc() as usize + index as usize * 4) as usize;
+            let child =
+                read_u32(NW4RScnGroup::at(object).unk_dc() as usize + index as usize * 4) as usize;
             let method = read_u32(read_u32(child) as usize + 0x1c) as usize;
             if call4(method, child as u32, callback as u32, arg, 0) == 1 {
                 return 1;
@@ -39374,7 +39456,8 @@ pub unsafe fn search_child_tree_80257d20(object: usize, callback: usize, arg: u3
 
     let mut index = 0u32;
     while index < NW4RScnGroup::at(object).unk_e4() {
-        let child = read_u32(NW4RScnGroup::at(object).unk_dc() as usize + index as usize * 4) as usize;
+        let child =
+            read_u32(NW4RScnGroup::at(object).unk_dc() as usize + index as usize * 4) as usize;
         let method = read_u32(read_u32(child) as usize + 0x1c) as usize;
         if call4(method, child as u32, callback as u32, arg, 0) == 1 {
             return 1;
@@ -39615,15 +39698,15 @@ pub unsafe fn read_group_flag_80257410(object: usize, task: u32, out: usize) -> 
         return 0;
     }
     let shift = match task {
-        1 => 28,
+        1 => 4,
         2 => 0,
-        3 => 31,
-        4 => 30,
-        5 => 29,
-        6 => 27,
-        7 => 26,
-        8 => 25,
-        9 => 4,
+        3 => 1,
+        4 => 2,
+        5 => 3,
+        6 => 5,
+        7 => 6,
+        8 => 7,
+        9 => 28,
         _ => return 0,
     };
     write_u32(out, (NW4RScnGroup::at(object).unk_cc() >> shift) & 1);
@@ -40796,24 +40879,40 @@ pub unsafe fn calc_world_matrix_80257900(this: usize, matrix: usize, mask: usize
     }
     let flags = NW4RScnMdl::at(this).unk_cc();
     if matrix != 0 {
-        if flags & 1 != 0 {
+        if flags & 0x8000_0000 != 0 {
             call2(0x801c_0500, matrix as u32, (this + 0x3c) as u32);
         } else {
-            call3(0x801c_0540, matrix as u32, (this + 0x0c) as u32,
-                (this + 0x3c) as u32, );
+            call3(
+                0x801c_0540,
+                matrix as u32,
+                (this + 0x0c) as u32,
+                (this + 0x3c) as u32,
+            );
         }
     } else {
         call2(0x801c_0500, (this + 0x0c) as u32, (this + 0x3c) as u32);
     }
-    if flags & 0x10 != 0 {
-        call3(0x8023_8750, (this + 0xb4) as u32, (this + 0x9c) as u32,
-            (this + 0x3c) as u32, );
+    if NW4RScnMdl::at(this).unk_cc() & 0x1000_0000 != 0 {
+        call3(
+            0x8023_8750,
+            (this + 0xb4) as u32,
+            (this + 0x9c) as u32,
+            (this + 0x3c) as u32,
+        );
     }
-    call3(0x8023_81a0, (this + 0x3c) as u32, (this + 0x3c) as u32,
-        (this + 0xdc) as u32, );
-    if flags & 0x10 != 0 {
-        call3(0x8023_8750, (this + 0xb4) as u32, (this + 0x9c) as u32,
-            (this + 0x3c) as u32, );
+    call3(
+        0x8023_81a0,
+        (this + 0x3c) as u32,
+        (this + 0x3c) as u32,
+        (this + 0xdc) as u32,
+    );
+    if NW4RScnMdl::at(this).unk_cc() & 0x1000_0000 != 0 {
+        call3(
+            0x8023_8750,
+            (this + 0xb4) as u32,
+            (this + 0x9c) as u32,
+            (this + 0x3c) as u32,
+        );
     }
 }
 
@@ -42421,7 +42520,8 @@ pub unsafe fn draw_scn_root_80259360(this: usize) {
 // ---------------------------------------------------------------------------
 // Functions the earlier passes left without a body (found by walking the listing).
 // ---------------------------------------------------------------------------
-/// External-interrupt handler for the memory interface: clears the status register, calls the handler installed for exception 15, then the unhandled-exception report.
+/// Clears the memory interface status and dispatches exception 15 to its handler
+/// or the unhandled-exception reporter.
 ///
 /// # Original
 /// - `0x801B2620` (72 bytes).
@@ -42442,6 +42542,7 @@ pub unsafe fn dispatch_mi_interrupt_801b2620(_exception: u32, context: u32) {
     let handler = crate::game::layouts::HandlerTableRecord::at(HANDLER_TABLE).unk_3c() as usize;
     if handler != 0 {
         crate::platform::call5(handler, 15, context, cause, address, high);
+        return;
     }
     crate::platform::call5(0x801A_D8A0, 15, context, cause, address, high);
 }
