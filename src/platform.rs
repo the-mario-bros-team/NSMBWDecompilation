@@ -1286,9 +1286,10 @@ pub struct GuestLocal<T: GuestPod> {
     /// [`NOT_IN_FRAME`] for a local in [`GUEST_LOCALS`].
     #[cfg(feature = "guest-memory")]
     frame_offset: u32,
-    /// [`GuestLocal::at_frame_unwritten`]: adopt the slot's bytes.
+    /// [`GuestLocal::at_frame_unwritten`]: adopt the slot's bytes until a
+    /// Rust write or the first export takes ownership of them.
     #[cfg(feature = "guest-memory")]
-    keep_slot: bool,
+    keep_slot: core::cell::Cell<bool>,
     #[cfg(feature = "guest-memory")]
     state: core::cell::Cell<u8>,
     #[cfg(feature = "guest-memory")]
@@ -1306,7 +1307,7 @@ impl<T: GuestPod> GuestLocal<T> {
             #[cfg(feature = "guest-memory")]
             frame_offset: NOT_IN_FRAME,
             #[cfg(feature = "guest-memory")]
-            keep_slot: false,
+            keep_slot: core::cell::Cell::new(false),
             #[cfg(feature = "guest-memory")]
             state: core::cell::Cell::new(LOCAL_HOST),
             #[cfg(feature = "guest-memory")]
@@ -1351,7 +1352,7 @@ impl<T: GuestPod> GuestLocal<T> {
         let mut local = Self::at_frame(offset, placeholder);
         #[cfg(feature = "guest-memory")]
         {
-            local.keep_slot = true;
+            local.keep_slot = core::cell::Cell::new(true);
         }
         local
     }
@@ -1417,9 +1418,10 @@ impl<T: GuestPod> GuestLocal<T> {
             let base = frame_base();
             if base != 0 {
                 self.addr.set(base.wrapping_add(self.frame_offset));
-                if self.keep_slot && self.state.get() == LOCAL_HOST {
+                if self.keep_slot.get() && self.state.get() == LOCAL_HOST {
                     // Nothing written yet: take the slot as it is (read back
                     // on the next deref, as the epoch differs).
+                    self.keep_slot.set(false);
                     self.state.set(LOCAL_GUEST);
                     self.epoch.set(guest_epoch().wrapping_sub(1));
                 }
@@ -1450,6 +1452,14 @@ impl<T: GuestPod> GuestLocal<T> {
 
     #[cfg(feature = "guest-memory")]
     fn pull(&self) {
+        if self.keep_slot.get() && self.addr.get() == 0 && self.frame_offset != NOT_IN_FRAME {
+            let base = frame_base();
+            if base != 0 {
+                // SAFETY: no reference into the value outlives a deref.
+                unsafe { (*self.value.get()).load(base.wrapping_add(self.frame_offset) as usize) };
+            }
+            return;
+        }
         if self.state.get() == LOCAL_GUEST && self.epoch.get() != guest_epoch() {
             // SAFETY: no reference into the value outlives a deref.
             unsafe { (*self.value.get()).load(self.addr.get() as usize) };
@@ -1495,6 +1505,7 @@ impl<T: GuestPod> core::ops::DerefMut for GuestLocal<T> {
         #[cfg(feature = "guest-memory")]
         {
             self.pull();
+            self.keep_slot.set(false);
             if self.addr.get() != 0 && self.state.get() == LOCAL_GUEST {
                 self.state.set(LOCAL_HOST);
                 let me = self as *const Self;
@@ -2079,9 +2090,23 @@ mod tests {
             // The byte after it is the original's leftover, untouched.
             assert_eq!(read_u32(0x8040_0014), 0xAABB_CCDD);
             let kept = GuestLocal::at_frame_unwritten(0x14, 0u32);
+            assert_eq!(*kept, 0xAABB_CCDD);
             assert_eq!(kept.as_ptr() as u32, 0x8040_0014);
             assert_eq!(*kept, 0xAABB_CCDD);
             assert_eq!(read_u32(0x8040_0014), 0xAABB_CCDD);
+            // Writing to an unwritten frame local before its first export must
+            // flush the written fields while preserving untouched stack bytes.
+            write_u32(0x8040_0020, 0x1111_1111);
+            write_u32(0x8040_0024, 0x2222_2222);
+            write_u32(0x8040_0028, 0x3333_3333);
+            let mut partial = GuestLocal::at_frame_unwritten(0x20, [0u32; 3]);
+            partial[0] = 0xDEAD_BEEF;
+            partial[2] = 0xCAFE_BABE;
+            assert_eq!(partial.as_ptr() as u32, 0x8040_0020);
+            assert_eq!(read_u32(0x8040_0020), 0xDEAD_BEEF);
+            assert_eq!(read_u32(0x8040_0024), 0x2222_2222);
+            assert_eq!(read_u32(0x8040_0028), 0xCAFE_BABE);
+            drop(partial);
             drop(cell);
             drop(kept);
             // Frame locals never take arena space.

@@ -27342,7 +27342,7 @@ pub unsafe fn build_kuribo_model_80031370(this: usize) {
     );
     platform::call1(FN_80064BD0, p32(this + 0x544));
 
-    let mut clip = crate::platform::GuestLocal::new(platform::call2(FN_8023A0B0, p32(this + 0x540), p32(S_DEAD_NAME_B266)));
+    let mut clip = crate::platform::GuestLocal::new(platform::call2(FN_8023A0B0, p32(this + 0x540), p32(S_WALK_NAME_D265)));
     platform::call5(
         FN_801650D0,
         p32(this + 0x584),
@@ -27352,7 +27352,7 @@ pub unsafe fn build_kuribo_model_80031370(this: usize) {
         0,
     );
 
-    let mut second = crate::platform::GuestLocal::new(platform::call2(FN_8023A200, p32(this + 0x540), p32(S_DEAD_NAME_B266)));
+    let mut second = crate::platform::GuestLocal::new(platform::call2(FN_8023A200, p32(this + 0x540), p32(S_WALK_NAME_D265)));
     kuribo_actor.set_unk_5bc(*second);
     platform::call6(
         FN_80166830,
