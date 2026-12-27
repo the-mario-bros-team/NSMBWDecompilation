@@ -1961,12 +1961,13 @@ pub unsafe fn layout_init(layout: usize, name: u32, id: u32) -> u32 {
     let begin = vtable_method(layout, 0, 0x10);
     platform::call1(begin, p32(layout));
 
-    platform::call2(W3_STRCPY, p32(layout + 4), name);
+    // The second virtual call inherits r4 from strcpy.
+    let pair = platform::guest_fn!(W3_STRCPY, fn(u32, u32) -> u64)(p32(layout + 4), name);
 
     effect.set_unk_24(id);
 
     let changed = vtable_method(layout, 0, 0x0C);
-    platform::call1(changed, p32(layout))
+    platform::call2(changed, p32(layout), pair as u32)
 }
 
 /// Initialises a layout through `0x8016CEA0` and marks it registered/enabled.
@@ -4554,15 +4555,14 @@ pub unsafe fn pane_find_animation_link(pane: usize, key: u32) -> usize {
 /// second operand of `0x80184270`, but `r4` still holds `param_2`.
 pub unsafe fn window_unbind_animation_self(picture: usize, arg: u32) {
     let hbm_lyt_window = HbmLytWindow::at(picture);
-    let array = hbm_lyt_window.unk_fc() as usize;
-    let count = hbm_lyt_window.unk_100() as usize;
     let mut index = 0usize;
-    while index < count {
+    while index < hbm_lyt_window.unk_100() as usize {
+        let array = hbm_lyt_window.unk_fc() as usize;
         let texture = LytRow8::at(array + index * 8).unk_4() as usize;
         platform::call2(vtable_method(texture, 0, 0x14), p32(texture), arg);
         index += 1;
     }
-    platform::in_frame(0x8018_4270, || pane_unbind_animation_self(picture, arg));
+    platform::call2(0x8018_4270, p32(picture), arg);
 }
 
 // ---------------------------------------------------------------------------
@@ -6178,15 +6178,14 @@ pub unsafe fn window_dt(window: usize, delete_flag: i32) -> usize {
         let glyphs = window_view.unk_fc() as usize;
         if glyphs != 0 {
             let mut offset = 0usize;
-            let count = window_view.unk_100() as usize;
             let mut index = 0usize;
-            while index < count {
-                let glyph = LytGlyphsArray::at(glyphs).unk_4(offset as usize) as usize;
+            while index < window_view.unk_100() as usize {
+                let glyph = LytGlyphsArray::at(window_view.unk_fc() as usize).unk_4(offset as usize) as usize;
                 platform::call2(vtable_method(glyph, 0, 0x08), p32(glyph), 0xFFFF_FFFF);
                 platform::call2(
                     FN_801D5550_FREE,
                     read_u32(HEAP_80378008),
-                    LytGlyphsArray::at(glyphs).unk_4(offset as usize),
+                    LytGlyphsArray::at(window_view.unk_fc() as usize).unk_4(offset as usize),
                 );
                 offset += 8;
                 index += 1;
@@ -6222,7 +6221,7 @@ pub unsafe fn window_dt(window: usize, delete_flag: i32) -> usize {
             4,
             4,
         );
-        platform::in_frame(0x8018_37D0, || pane_dt(window, 0));
+        platform::call2(0x8018_37D0, p32(window), 0);
         if delete_flag > 0 {
             platform::call1(FN_802B9280, p32(window));
         }
@@ -9774,10 +9773,10 @@ pub unsafe fn text_writer_base_printf(writer: usize, format: usize, args: usize)
 /// # Arguments
 /// * `writer` - text-writer state.
 /// * `format` - wide format string.
-/// * `args` - pointer to the caller's `va_list`.
+/// * `args` - first variadic word in r5. Use the register-aware entry for more arguments.
 ///
 /// # Returns
-/// Nothing.
+/// The measured width in f1.
 ///
 /// # Side effects
 /// Writes the scratch buffer, the clone and `writer + 0x2C`/`+0x30`.
@@ -9787,10 +9786,40 @@ pub unsafe fn text_writer_base_printf(writer: usize, format: usize, args: usize)
 /// must be readable and writable.
 ///
 /// # Confidence
-/// medium - same flattening as [`text_writer_base_printf`]; the 0x100 count is a character
-/// count, matching the `u16` stack buffer.
+/// medium - the register save area and va_list follow the r31-relative stores.
 pub unsafe fn text_writer_base_printf_8018f640(writer: usize, format: usize, args: usize) -> f32 {
-    let mut stack_buffer = crate::platform::GuestLocal::new( [0u16; TEXT_FORMAT_BUFFER]);
+    text_writer_base_printf_8018f640_with_registers(writer, format, &[args as u32], &[])
+}
+
+/// Supply r5..r10 and the saved f1..f8 for the variadic EABI entry.
+///
+/// # Safety
+/// The writer, format and variadic arguments must satisfy the same contract as
+/// `text_writer_base_printf_8018f640`. Pass an empty float slice when CR1 skips the stores.
+pub unsafe fn text_writer_base_printf_8018f640_with_registers(
+    writer: usize,
+    format: usize,
+    words: &[u32],
+    floats: &[[f64; 2]],
+) -> f32 {
+    let saved = platform::GuestLocal::at_frame_unwritten(8, [0u8; 0x60]);
+    let start = saved.as_mut_ptr() as usize;
+    platform::write_u32(start, p32(writer));
+    platform::write_u32(start + 4, p32(format));
+    for (i, &word) in words.iter().take(6).enumerate() {
+        platform::write_u32(start + 8 + i * 4, word);
+    }
+    for (i, pair) in floats.iter().take(8).enumerate() {
+        let bits = pair[0].to_bits();
+        platform::write_u32(start + 0x20 + i * 8, (bits >> 32) as u32);
+        platform::write_u32(start + 0x24 + i * 8, bits as u32);
+    }
+    let args = platform::GuestLocal::at_frame(0x68, [0x0200_0000, p32(start + 0x110), p32(start)]);
+    let size = read_u32(0x8032_C93C);
+    let stack_buffer = platform::GuestLocal::at_frame_unwritten(
+        8u32.wrapping_sub(size.wrapping_add(7) & !7),
+        [0u16; TEXT_FORMAT_BUFFER],
+    );
     let global_buffer = read_u32(0x8037_8068) as usize;
     let buffer = if global_buffer != 0 {
         global_buffer
@@ -9800,19 +9829,21 @@ pub unsafe fn text_writer_base_printf_8018f640(writer: usize, format: usize, arg
     let length = platform::call4(
         FN_802E4390_VSNWPRINTF,
         p32(buffer),
-        TEXT_FORMAT_BUFFER as u32,
+        size,
         p32(format),
-        p32(args),
+        args.as_ptr() as u32,
     );
 
-    let mut copy = crate::platform::GuestLocal::new( [0u8; 0x60]);
+    let copy = platform::GuestLocal::at_frame_unwritten(0x78, [0u8; 0x60]);
     let copy_ptr = copy.as_mut_ptr() as usize;
     copy_text_state(copy_ptr, writer);
-    let width = platform::in_frame(0x8019_0420, || text_writer_base_print_impl_80190420(copy_ptr, buffer, length as i32));
-    let x = char_writer_get_cursor_x(copy_ptr);
-    let y = char_writer_get_cursor_y(copy_ptr);
-    char_writer_set_cursor(x, y, writer);
-    let _ = platform::in_frame(0x8018_8D90, || char_writer_dt(copy_ptr, 0));
+    let width = platform::guest_fn!(0x8019_0420usize, fn(usize, usize, u32) -> f32)(
+        copy_ptr, buffer, length,
+    );
+    let y = platform::guest_fn!(0x8018_9E60usize, fn(usize) -> f64)(copy_ptr);
+    let x = platform::guest_fn!(0x8018_9E50usize, fn(usize) -> f64)(copy_ptr);
+    platform::guest_fn!(0x8018_9E00usize, fn(usize, f64, f64))(writer, x, y);
+    platform::call2(0x8018_8D90, p32(copy_ptr), 0);
     width
 }
 
@@ -12137,7 +12168,7 @@ pub unsafe fn hbmsyn_run_audio_frame() {
         }
         let mut node = read_u32(WND_LIST_HEAD) as usize;
         while node != 0 {
-            platform::in_frame(0x8019_31B0, || hbmsyn_run_input_buffer_events(node));
+            platform::call1(0x8019_31B0, p32(node));
             node = read_u32(node) as usize;
         }
     }
@@ -12249,16 +12280,15 @@ pub unsafe fn hbmsyn_quit_synth(message: usize) {
             let record = read_u32(WND_MESSAGE_TABLE) as usize + index * 0x4C;
             let message_view = WndMessageRecord::at(record);
             if message_view.unk_8() == message as u32 {
-                let window = message_view.unk_4() as usize;
-                let window_fields = UirLytWindow::at(window);
-                hbmmix_release_channel(window);
-                let _ = platform::call1(FN_801928D0, window_fields.unk_18());
-                let _ = platform::call1(FN_801A0300, window as u32);
+                platform::call1(0x8019_1BB0, message_view.unk_4());
+                let window = UirLytWindow::at(message_view.unk_4() as usize);
+                platform::call1(FN_801928D0, window.unk_18());
+                platform::call1(FN_801A0300, message_view.unk_4());
                 message_view.set_unk_8(0);
             }
         }
     }
-    platform::in_frame(0x8019_2900, || hbmsyn_remove_synth_from_list(message));
+    platform::call1(0x8019_2900, p32(message));
     platform::call1(FN_801B1180, level);
 }
 

@@ -5182,24 +5182,22 @@ pub unsafe fn tag_processor_set_scissor(param_1: u32, param_2: usize) {
 /// "insert" tail call is printed with no arguments, so it stays a `call0`.
 pub unsafe fn d_ten_coin_mng_tencoin_check(param_1: u32, param_2: usize, param_3: i32, param_4: u32) -> i32 {
     let param_2_view = RecDTenCoinMngTencoinCheck::at(param_2);
-    let _ = param_1; // observed: the export never reads the first argument.
     let mut result = 0i32;
-    let mut found = 0usize;
     let mut node = platform::read_u32(G_NOTIFY_LIST) as usize;
 
-    loop {
+    let found = loop {
         if node == 0 {
-            break;
+            break 0;
         }
-        found = NotifyNode::at(node).payload() as usize;
+        let found = NotifyNode::at(node).payload() as usize;
         node = NotifyNode::at(node).next() as usize;
         if param_3 == (TenCoinNode::at(found).key() as i32)
             && param_2_view.unk_0() == TenCoinNode::at(found).pos_x()
             && param_2_view.unk_4() == TenCoinNode::at(found).pos_y()
         {
-            break;
+            break found;
         }
-    }
+    };
 
     if found != 0 {
         let counter = TenCoinNode::at(found).count().wrapping_add(1);
@@ -11115,8 +11113,13 @@ unsafe fn lane_matrix(matrix: u32, temp: u32, ext: u32, a: f64, b: f64, c: f64) 
 pub unsafe fn d_save_mng_start_nand_save(source: usize) -> u32 {
     let source_view = DSaveMng::at(source);
     // The DOL copies the header and both record sets inline, with no memcpy calls.
-    let mut buffer = crate::platform::GuestLocal::at_frame_unwritten(0x20, [0u8; 0x3FA0]);
-    let base = buffer.as_mut_ptr() as usize;
+    // stwux leaves the runtime's fixed-frame base at the incoming r1.
+    // The buffer starts at (r1 & !31) - 0x3FE0 + 0x20.
+    let buffer = crate::platform::GuestLocal::at_frame_unwritten(
+        0u32.wrapping_sub(0x3FC0 + 31),
+        [0u8; 0x3FA0 + 31],
+    );
+    let base = (buffer.as_ptr() as usize + 31) & !31;
     let copy_words = |dst: usize, src: usize, len: usize| {
         for offset in (0..len).step_by(4) {
             platform::write_u32(dst + offset, platform::read_u32(src + offset));
@@ -11133,7 +11136,7 @@ pub unsafe fn d_save_mng_start_nand_save(source: usize) -> u32 {
     let result = platform::call2(
         FN_800CF080,
         platform::read_u32(G_RIBBON_TASK_56C8),
-        buffer.as_mut_ptr() as u32,
+        base as u32,
     );
     // observed: `stb r3` followed by `clrlwi r3,r3,24`; the tail call gets the
     // zero-extended byte, not the full word.
@@ -12796,7 +12799,7 @@ pub unsafe fn d_wm_map_model_get_start_node_type(param_1: usize) -> i32 {
     platform::call1(FN_80168400, (param_1 + 8) as u32);
     for index in 0..5u32 {
         let name = Dat8031ba90::at(TBL_START_NAMES_B).unk_0_by_4(index as usize);
-        if platform::in_frame(0x800F_0F70, || d_wm_map_model_check_node(param_1, name)) != 0 {
+        if platform::call2(FN_800F0F70_C, param_1 as u32, name) != 0 {
             return index as i32;
         }
     }

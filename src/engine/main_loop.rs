@@ -284,7 +284,7 @@
 //! * **DOL** - the Wii executable container (`sys/main.dol`).
 
 use crate::game::layouts::{OutStrCtrl, MslPrintSpec, RecHandleOpenFileSupportRequestReplyBuf, RecTrkSuppAccessFileReplyBuf};
-use crate::game::layouts::{Dat802fe320, Dat802fe368, Dat8035162c, Dat804256d0, Dat80425720, Dat804272c0, Dat80427538, RecCopySpecSp, RecCtypeFlagsTable, RecCtypeUpperTable, RecSnprintfBuf, RecSprintfBuf, RecWideCtypeFlagsTable, RecWordToF64Ipio2};
+use crate::game::layouts::{Dat802fe320, Dat802fe368, Dat8035162c, Dat804256d0, Dat80425720, Dat80427538, RecCopySpecSp, RecCtypeFlagsTable, RecCtypeUpperTable, RecSnprintfBuf, RecSprintfBuf, RecWideCtypeFlagsTable, RecWordToF64Ipio2};
 use crate::game::layouts::{RecFetchInteger, RecFetchWideInteger, RecHandleCloseFileSupportRequest, RecHandleOpenFileSupportRequest, RecHandlePositionFileSupportRequest, RecReadF64Addr2, RecRoundDecimal, RecTrkDoConnect, RecTrkSuppAccessFile, RecTrkdestructEvent, RecTrkdoDisconnect, RecTrkdoOverride, RecTrkdoReadRegisters, RecTrkdoReset, RecTrkdoStep, RecTrkdoWriteRegisters, RecTrkpostEvent, RecTrkppcaccessSpecialReg, RecTrktargetAddExceptionInfo, RecTrktargetAddStopInfo, RecWriteF64, TRKReply};
 use crate::game::layouts::{CircleBuffer, Obj802e44f8, Obj802e8e90, Obj802e9624, Obj802ec9cc, TRKBuffer};
 use crate::platform;
@@ -2019,10 +2019,10 @@ pub unsafe fn gdev_cc_read(dst: usize, len: u32) -> i32 {
         return -0x2711;
     }
     // observed: `undefined1 auStack_518[1284]` in the export.
-    let mut scratch = crate::platform::GuestLocal::new( [0_u8; 1284]);
+    let scratch = crate::platform::GuestLocal::at_frame_unwritten(8, [0_u8; 1284]);
     let mut code: i32 = 0;
     loop {
-        let queued = cbget_bytes_available_for_read(TRK_RING_STRUCT);
+        let queued = platform::call1(0x802E_8BE0, TRK_RING_STRUCT as u32);
         if queued >= len {
             break;
         }
@@ -2031,12 +2031,12 @@ pub unsafe fn gdev_cc_read(dst: usize, len: u32) -> i32 {
         if got != 0 {
             code = platform::call2(FN_802284AC, scratch.as_mut_ptr() as u32, len) as i32;
             if code == 0 {
-                let _ = platform::in_frame(0x802E_8C0C, || circle_buffer_write_bytes(TRK_RING_STRUCT, scratch.as_ptr() as usize, got));
+                platform::call3(0x802E_8C0C, TRK_RING_STRUCT as u32, scratch.as_ptr() as u32, got);
             }
         }
     }
     if code == 0 {
-        let _ = platform::in_frame(0x802E_8D14, || circle_buffer_read_bytes(TRK_RING_STRUCT, dst as u32, len));
+        platform::call3(0x802E_8D14, TRK_RING_STRUCT as u32, dst as u32, len);
     }
     code
 }
@@ -5197,64 +5197,66 @@ pub unsafe fn get_thread_info(out_count: usize, out_index: usize) {
 pub unsafe fn trktarget_support_request() -> i32 {
     let ptr = platform::read_u32(G_80427254) as usize;
     let request = platform::read_u32(G_8042724C);
-    let mut status = crate::platform::GuestLocal::<i32>::new( 0);
-    let mut result: i32;
+    let status = crate::platform::GuestLocal::at_frame_unwritten(0xC, 0i32);
+    let status_ptr = status.as_mut_ptr() as u32;
+    let result: i32;
     if request.wrapping_sub(0xD0) < 2 {
-        result = platform::in_frame(0x802E_9EA0, || trk_supp_access_file(
+        result = platform::call6(
+            0x802E_9EA0,
             platform::read_u32(G_80427250),
             platform::read_u32(G_80427258),
-            platform::read_u32(G_80427254) as usize,
-            (status.as_mut_ptr() as *mut i32) as usize,
+            ptr as u32,
+            status_ptr,
             1,
-            (request.wrapping_sub(0xD1).leading_zeros() >> 5) as i32,
-        ));
-        if *status == 0 && result != 0 {
-            *status = 1;
+            u32::from(request == 0xD1),
+        ) as i32;
+        if platform::read_u32(status_ptr as usize) == 0 && result != 0 {
+            platform::write_u32(status_ptr as usize, 1);
         }
-        platform::write_u32(G_8042724C, *status as u32);
+        platform::write_u32(G_8042724C, platform::read_u32(status_ptr as usize));
         if request == 0xD1 {
-            trk_flush_cache(
-                platform::read_u32(G_80427258),
-                platform::read_u32(ptr) as i32,
-            );
+            platform::call2(0x802E_8E1C, platform::read_u32(G_80427258), platform::read_u32(ptr));
         }
     } else if request == 0xD2 {
-        result = platform::in_frame(0x802E_A1BC, || handle_open_file_support_request(
+        result = platform::call4(
+            0x802E_A1BC,
             platform::read_u32(G_80427250),
             platform::read_u32(G_80427254) & 0xFF,
-            platform::read_u32(G_80427258) as usize,
-            (status.as_mut_ptr() as *mut i32) as usize,
-        ));
-        if *status == 0 && result != 0 {
-            *status = 1;
+            platform::read_u32(G_80427258),
+            status_ptr,
+        ) as i32;
+        if platform::read_u32(status_ptr as usize) == 0 && result != 0 {
+            platform::write_u32(status_ptr as usize, 1);
         }
-        platform::write_u32(G_8042724C, *status as u32);
+        platform::write_u32(G_8042724C, platform::read_u32(status_ptr as usize));
     } else if request == 0xD3 {
-        result = platform::in_frame(0x802E_A2D4, || handle_close_file_support_request(
+        result = platform::call2(
+            0x802E_A2D4,
             platform::read_u32(G_80427250),
-            (status.as_mut_ptr() as *mut i32) as usize,
-        ));
-        if *status == 0 && result != 0 {
-            *status = 1;
+            status_ptr,
+        ) as i32;
+        if platform::read_u32(status_ptr as usize) == 0 && result != 0 {
+            platform::write_u32(status_ptr as usize, 1);
         }
-        platform::write_u32(G_8042724C, *status as u32);
+        platform::write_u32(G_8042724C, platform::read_u32(status_ptr as usize));
     } else if request == 0xD4 {
-        let mut word = crate::platform::GuestLocal::new( platform::read_u32(ptr));
-        result = platform::in_frame(0x802E_A3B8, || handle_position_file_support_request(
+        let word = crate::platform::GuestLocal::at_frame(8, platform::read_u32(ptr));
+        result = platform::call4(
+            0x802E_A3B8,
             platform::read_u32(G_80427250),
-            (word.as_mut_ptr() as *mut u32) as usize,
-            (platform::read_u32(G_80427258) & 0xFF) as u8,
-            (status.as_mut_ptr() as *mut i32) as usize,
-        ));
-        if *status == 0 && result != 0 {
-            *status = 1;
+            word.as_mut_ptr() as u32,
+            platform::read_u32(G_80427258) & 0xFF,
+            status_ptr,
+        ) as i32;
+        if platform::read_u32(status_ptr as usize) == 0 && result != 0 {
+            platform::write_u32(status_ptr as usize, 1);
         }
-        platform::write_u32(G_8042724C, *status as u32);
-        platform::write_u32(ptr, *word);
+        platform::write_u32(G_8042724C, platform::read_u32(status_ptr as usize));
+        platform::write_u32(platform::read_u32(G_80427254) as usize, *word);
     } else {
-        let mut event = crate::platform::GuestLocal::new( [0_u32; 1]);
-        trkconstruct_event(event.as_mut_ptr() as usize, 4);
-        platform::in_frame(0x802E_9B00, || trkpost_event(event.as_mut_ptr() as usize));
+        let event = crate::platform::GuestLocal::at_frame_unwritten(0x10, [0u32; 3]);
+        platform::call2(0x802E_9BCC, event.as_mut_ptr() as u32, 4);
+        platform::call1(0x802E_9B00, event.as_ptr() as u32);
         return 0;
     }
     platform::write_u32(
@@ -9231,24 +9233,24 @@ pub unsafe fn trktarget_interrupt(request: usize) -> u32 {
 /// the 0x400-byte code copy are literal; the reply-field roles are
 /// `// inferred:` from the `0x90` status protocol.
 pub unsafe fn trktarget_add_stop_info(channel: usize) -> i32 {
-    let mut header = crate::platform::GuestLocal::new( [0_u32; 0x10]);
+    let header = crate::platform::GuestLocal::at_frame_unwritten(0x20, [0u32; 0x10]);
     let base = header.as_mut_ptr() as usize;
     let base_view = RecTrktargetAddStopInfo::at(base);
-    trk_memset(base, 0, 0x40);
+    platform::call3(0x802E_90B8, base as u32, 0, 0x40);
     base_view.set_unk_0(0x4E8);
     base_view.set_unk_4(0x90);
     base_view.set_unk_8(platform::read_u32(G_804272C0));
 
-    let mut count = crate::platform::GuestLocal::<u32>::new( 0_u32);
-    let mut index = crate::platform::GuestLocal::<u32>::new( 0_u32);
-    get_thread_info((count.as_mut_ptr() as *mut u32) as usize, (index.as_mut_ptr() as *mut u32) as usize);
+    let count = crate::platform::GuestLocal::at_frame_unwritten(0x14, 0u32);
+    let index = crate::platform::GuestLocal::at_frame_unwritten(0x10, 0u32);
+    platform::call2(0x802E_D934, count.as_mut_ptr() as u32, index.as_mut_ptr() as u32);
     base_view.set_unk_14(*count);
 
-    let status = convert_address(0xE4);
+    let status = platform::call1(0x802E_D92C, 0xE4);
     base_view.set_unk_18(platform::read_u32(status as usize));
 
-    let mut saved_word = crate::platform::GuestLocal::<u32>::new( 0_u32);
-    let mut saved_len = crate::platform::GuestLocal::<u32>::new( 4_u32);
+    let saved_word = crate::platform::GuestLocal::at_frame_unwritten(0x18, 0u32);
+    let saved_len = crate::platform::GuestLocal::at_frame(8, 4u32);
     platform::call5(
         FN_802EC374,
         (saved_word.as_mut_ptr() as *mut u32) as u32,
@@ -9260,31 +9262,26 @@ pub unsafe fn trktarget_add_stop_info(channel: usize) -> i32 {
     base_view.set_unk_10(platform::read_u32(G_80427538) & 0xFFFF);
     base_view.set_unk_c(*saved_word);
 
-    let mut result = trkappend_buffer_ui8(channel, base, 0x40) as u32;
+    let mut result = platform::call3(0x802E_ACDC, channel as u32, base as u32, 0x40);
 
     if result == 0 {
-        let mut gpr = TRK_GPR_CONTEXT;
-        for _ in 0..0x20 {
-            let _ = platform::in_frame(0x802E_AB18, || trkappend_buffer1_ui32(channel, platform::read_u32(gpr)));
-            gpr += 4;
+        // 32 GPRs followed by the five words at context + 0x80..0x90.
+        for index in 0..37 {
+            let word = platform::read_u32(TRK_GPR_CONTEXT + index * 4);
+            result = platform::call2(0x802E_AB18, channel as u32, word);
         }
-        let _ = platform::in_frame(0x802E_AB18, || trkappend_buffer1_ui32(channel, platform::read_u32(G_804272C0)));
-        let _ = platform::in_frame(0x802E_AB18, || trkappend_buffer1_ui32(channel, Dat804272c0::at(G_804272C0).unk_4()));
-        let _ = platform::in_frame(0x802E_AB18, || trkappend_buffer1_ui32(channel, Dat804272c0::at(G_804272C0).unk_8()));
-        let _ = platform::in_frame(0x802E_AB18, || trkappend_buffer1_ui32(channel, Dat804272c0::at(G_804272C0).unk_c()));
-        result = platform::in_frame(0x802E_AB18, || trkappend_buffer1_ui32(channel, Dat804272c0::at(G_804272C0).unk_10()));
     }
 
     if result == 0 {
         for offset in [0xD4_u32, 0xD8, 0xDC, 0xE0, 0xE4] {
-            let slot = convert_address(offset);
-            result = platform::in_frame(0x802E_AB18, || trkappend_buffer1_ui32(channel, platform::read_u32(slot as usize)));
+            let slot = platform::call1(0x802E_D92C, offset);
+            result = platform::call2(0x802E_AB18, channel as u32, platform::read_u32(slot as usize));
         }
     }
 
     if result == 0 {
-        let mut payload = crate::platform::GuestLocal::new( [0_u32; 0x100]);
-        let mut length = crate::platform::GuestLocal::<u32>::new( 0x400_u32);
+        let payload = crate::platform::GuestLocal::at_frame_unwritten(0x60, [0u32; 0x100]);
+        let length = crate::platform::GuestLocal::at_frame(0xC, 0x400u32);
         // observed 0x802ECFF4: `mr r30,r3` keeps the read-back status, which is
         // what the epilogue returns when the final send is skipped.
         result = platform::call5(
@@ -9295,7 +9292,7 @@ pub unsafe fn trktarget_add_stop_info(channel: usize) -> i32 {
             0,
             1,
         );
-        platform::in_frame(0x802E_A9E4, || trk_append_buffer(channel, payload.as_mut_ptr() as usize, 0x400));
+        platform::call3(0x802E_A9E4, channel as u32, payload.as_ptr() as u32, 0x400);
     }
 
     result as i32
@@ -9339,6 +9336,9 @@ pub unsafe fn trktarget_access_default(
     out_len: usize,
     direction: i32,
 ) -> u32 {
+    if last >= 0x25 {
+        return 0x701;
+    }
     let saved20 = platform::read_u32(G_80351620);
     let saved24 = platform::read_u32(G_80351624);
     let saved28 = platform::read_u32(G_80351628);
@@ -9347,24 +9347,14 @@ pub unsafe fn trktarget_access_default(
     // G_8035162C+1 is cleared, not the whole word.
     Dat8035162c::at(G_8035162C).set_unk_1(0);
 
-    let mut result;
-    if last < 0x25 {
-        let count = (last as i32).wrapping_sub(first).wrapping_add(1);
-        platform::write_u32(out_len, (count as u32).wrapping_mul(4));
-        // observed 0x802EC518: `rlwinm r3,r3,2,0,29` + `add r4,r8,r3` - the
-        // register index is shifted in 32 bits, so truncate before widening.
-        let address = TRK_GPR_CONTEXT.wrapping_add((first as u32 as usize).wrapping_mul(4));
-        result = if direction == 0 {
-            platform::in_frame(0x802E_AFA8, || trkread_buffer_ui32(buffer as usize, address, count as u32)) as u32
-        } else {
-            platform::in_frame(0x802E_AD40, || trkappend_buffer_ui32(buffer as usize, address, count as u32)) as u32
-        };
-        if (platform::read_u32(G_8035162C) >> 16) & 0xFF != 0 {
-            platform::write_u32(out_len, 0);
-            result = 0x702;
-        }
-    } else {
-        result = 0x701;
+    let count = last.wrapping_sub(first as u32).wrapping_add(1);
+    let address = (TRK_GPR_CONTEXT as u32).wrapping_add((first as u32) << 2);
+    platform::write_u32(out_len, count.wrapping_mul(4));
+    let target = if direction == 0 { 0x802E_AFA8 } else { 0x802E_AD40 };
+    let mut result = platform::call3(target, buffer, address, count);
+    if (platform::read_u32(G_8035162C) >> 16) & 0xFF != 0 {
+        platform::write_u32(out_len, 0);
+        result = 0x702;
     }
 
     platform::write_u32(G_80351620, saved20);
@@ -14579,8 +14569,13 @@ pub unsafe fn kernel_rem_pio2(
     let mut q0 = e0.wrapping_sub(24i32.wrapping_mul(jv + 1));
 
     // Indexed loads use signed displacements from the four original frame slots.
-    let locals = platform::GuestLocal::at_frame_unwritten(0x10, [0u32; 140]);
-    let frame = locals.as_mut_ptr() as u32;
+    // The cancellation scan at 0x802E6B80 can walk below iq[0] into
+    // the saved precision (sp+8) and the stwu back chain (sp+0).
+    let locals = platform::GuestLocal::at_frame_unwritten(0, [0u32; 144]);
+    let sp = locals.as_mut_ptr() as u32;
+    platform::write_u32(sp as usize, sp.wrapping_add(0x370));
+    platform::write_u32(sp as usize + 8, prec as u32);
+    let frame = sp.wrapping_add(0x10);
     let iq_addr = |i: i32| frame.wrapping_add((i as u32) << 2) as usize;
     let q_addr = |i: i32| frame.wrapping_add(0x50).wrapping_add((i as u32) << 3) as usize;
     let fq_addr = |i: i32| frame.wrapping_add(0xf0).wrapping_add((i as u32) << 3) as usize;
