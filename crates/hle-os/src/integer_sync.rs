@@ -12,6 +12,16 @@ pub(super) const GKI_DISABLE: u32 = 0x801f_8760;
 pub(super) const GKI_ENABLE: u32 = 0x801f_8730;
 pub(super) const LOCK: u32 = 0x801b_2e60;
 pub(super) const UNLOCK: u32 = 0x801b_2f40;
+pub(super) const TRY_LOCK: u32 = 0x801b_3080;
+pub(super) const TV_FORMAT: u32 = 0x801b_e010;
+const TV_TABLE: u32 = 0x8034_0578;
+pub(super) const WPAD_INIT: u32 = 0x801d_fa50;
+pub(super) const END_PAD: u32 = 0x800d_08a0;
+const WUD_INIT: u32 = 0x801f_3190;
+const WUD_EXIT: u32 = 0x801f_3298;
+const PAD_END: u32 = 0x8016_f410;
+const END_FRAME: u32 = 0x802b_d970;
+const FRAME_COUNT: u32 = 0x802b_db10;
 pub(super) const AX_SERVICE: u32 = 0x801a_25c0;
 pub(super) const SEND: u32 = 0x801b_23f0;
 pub(super) const RECEIVE: u32 = 0x801b_24c0;
@@ -334,8 +344,78 @@ const CANCEL_END_CODE: &[u32] = &[
     0x80010024, 0x83e1001c, 0x83c10018, 0x83a10014, 0x7c0803a6, 0x38210020, 0x4e800020,
 ];
 
+// Only the initialized WUD return and the zero-controller endFrame path.
+#[rustfmt::skip]
+const TRY_ACQUIRE: &[u32] = &[
+    0x9421ffe0, 0x7c0802a6, 0x90010024, 0x93e1001c, 0x93c10018, 0x93a10014, 0x7c7d1b78,
+    0x4bffe0a5, 0x7c7f1b78, 0x48001a8d, 0x801d0008, 0x2c000000, 0x40820044, 0x809d000c,
+    0x907d0008, 0x38040001, 0x901d000c, 0x808302f8, 0x2c040000, 0x4082000c, 0x93a302f4,
+    0x48000008, 0x93a40010, 0x38000000, 0x909d0014, 0x3bc00001, 0x901d0010, 0x93a302f8,
+    0x48000024, 0x7c001840, 0x40820018, 0x807d000c, 0x3bc00001, 0x38030001, 0x901d000c,
+    0x48000008, 0x3bc00000, 0x7fe3fb78, 0x4bffe069, 0x7fc3f378, 0x83e1001c, 0x83c10018,
+    0x83a10014, 0x80010024, 0x7c0803a6, 0x38210020, 0x4e800020,
+];
+#[rustfmt::skip]
+const WPAD_CODE: &[u32] = &[
+    0x9421fff0, 0x7c0802a6, 0x90010014, 0x93e1000c, 0x3be00001, 0x880db3f0, 0x93edb400,
+    0x2c000000, 0x40820014, 0x3c608034, 0x38633b18, 0x4bfd3855, 0x9bedb3f0, 0x4801370d,
+    0x2c030000, 0x41820020, 0x38800000, 0x3860ffff, 0x38000032, 0x908db42c, 0x906da174,
+    0x900db404, 0x4bfffd49, 0x80010014, 0x83e1000c, 0x7c0803a6, 0x38210010, 0x4e800020,
+];
+#[rustfmt::skip]
+const WUD_READY: &[u32] = &[
+    0x9421fff0, 0x7c0802a6, 0x90010014, 0x93e1000c, 0x3fe0803a, 0x3bff3120, 0x800db4b0,
+    0x2c000000, 0x4182000c, 0x38600000, 0x480000e0,
+];
+#[rustfmt::skip]
+const WUD_RETURN: &[u32] = &[
+    0x80010014, 0x83e1000c, 0x7c0803a6, 0x38210010, 0x4e800020,
+];
+#[rustfmt::skip]
+const END_PAD_CODE: &[u32] = &[
+    0x4809eb70,
+];
+#[rustfmt::skip]
+const PAD_DISPATCH: &[u32] = &[
+    0x806dade0, 0x81830010, 0x818c000c, 0x7d8903a6, 0x4e800420,
+];
+#[rustfmt::skip]
+const END_FRAME_CODE: &[u32] = &[
+    0x9421ffd0, 0x7c0802a6, 0x90010034, 0x93e1002c, 0x3be00000, 0x93c10028, 0x7c7e1b78,
+    0x93a10024, 0x3ba00000, 0x93810020, 0x48000178,
+];
+#[rustfmt::skip]
+const END_FRAME_EMPTY: &[u32] = &[
+    0x807e0018, 0x7c1f1800, 0x4180fe84, 0x80010034, 0x83e1002c, 0x83c10028, 0x83a10024,
+    0x83810020, 0x7c0803a6, 0x38210030, 0x4e800020,
+];
+
+// VIGetTvFormat dispatches through a nine-word table in E1 .rodata.
+#[rustfmt::skip]
+const TV_CODE: &[u32] = &[
+    0x9421fff0, 0x7c0802a6, 0x90010014, 0x93e1000c, 0x4bff3121, 0x83edb1b0, 0x281f0008,
+    0x41810028, 0x3c808034, 0x57e0103a, 0x38840578, 0x7c84002e, 0x7c8903a6, 0x4e800420,
+    0x3be00000, 0x48000008, 0x3be00001, 0x4bff312d, 0x7fe3fb78, 0x83e1000c, 0x80010014,
+    0x7c0803a6, 0x38210010, 0x4e800020,
+];
+#[rustfmt::skip]
+const TV_TARGETS: &[u32] = &[
+    0x801be048, 0x801be050, 0x801be054, 0x801be048, 0x801be050, 0x801be054, 0x801be048,
+    0x801be048, 0x801be048,
+];
+
 #[cfg(test)]
 pub(super) const CODE: &[(u32, &[u32])] = &[
+    (TV_FORMAT, TV_CODE),
+    (TV_TABLE, TV_TARGETS),
+    (TRY_LOCK, TRY_ACQUIRE),
+    (WPAD_INIT, WPAD_CODE),
+    (WUD_INIT, WUD_READY),
+    (WUD_EXIT, WUD_RETURN),
+    (END_PAD, END_PAD_CODE),
+    (PAD_END, PAD_DISPATCH),
+    (END_FRAME, END_FRAME_CODE),
+    (FRAME_COUNT, END_FRAME_EMPTY),
     (GETBUF, GETBUF_CODE),
     (GETPOOLBUF, GETPOOLBUF_CODE),
     (ENQUEUE, ENQUEUE_CODE),
@@ -861,8 +941,10 @@ impl System {
             || !self.direct.integer_leaves
             || self.version != Version::E1
             || self.cpu.msr & MSR_FP_FORCE != 0
-            || (!matches!(pc, SEND | RECEIVE | WAKE_THREAD)
-                && self.cpu.msr & (MSR_FP | MSR_EE) != 0)
+            || (!matches!(
+                pc,
+                SEND | RECEIVE | WAKE_THREAD | TRY_LOCK | WPAD_INIT | END_PAD
+            ) && self.cpu.msr & (MSR_FP | MSR_EE) != 0)
             || self.cpu.lr == OS_EXIT_THREAD.0
             || self.cpu.lr & !3 == 0
         {
@@ -898,12 +980,122 @@ impl System {
                 | ENQUEUE
                 | DEQUEUE
                 | CANCEL
+                | TV_FORMAT
+                | WPAD_INIT
+                | END_PAD
         ) {
             reserve_span(&self.mem, &mut protected, super::CURRENT_THREAD, 4)?;
         }
         let sp = self.cpu.gpr[1];
         let (cycles, blr, calls) = match pc {
             SEND | RECEIVE => self.direct_message(pc, end, &mut protected)?,
+            TV_FORMAT => {
+                let slot = self.cpu.gpr[13].checked_sub(0x4e50)?;
+                let frame = sp.checked_sub(16)?;
+                let mode = word(&self.mem, slot)?;
+                let target = TV_TARGETS.get(mode as usize).copied();
+                // The out-of-range branch never touches CTR. In-range formats
+                // execute six dispatch instructions and zero to two fixups.
+                let (cycles, result) = match target {
+                    Some(0x801b_e048) => (35, 0),
+                    Some(0x801b_e050) => (34, 1),
+                    Some(0x801b_e054) => (33, mode),
+                    None => (27, mode),
+                    _ => return None,
+                };
+                if self.cpu.cycles.saturating_add(cycles) >= end {
+                    return None;
+                }
+                self.sync_code(&mut protected, pc, TV_CODE)?;
+                self.sync_code(&mut protected, TV_TABLE, TV_TARGETS)?;
+                self.sync_code(&mut protected, DISABLE, &interrupts::DISABLE)?;
+                self.sync_code(&mut protected, RESTORE, &interrupts::RESTORE)?;
+                reserve_span(&self.mem, &mut protected, slot, 4)?;
+                reserve_span(&self.mem, &mut protected, frame, 24)?;
+                self.mem.write_u32(frame, sp).unwrap();
+                self.mem.write_u32(sp + 4, self.cpu.lr).unwrap();
+                self.mem.write_u32(sp - 4, self.cpu.gpr[31]).unwrap();
+                if let Some(target) = target {
+                    self.cpu.ctr = target;
+                }
+                self.cpu.gpr[0] = self.cpu.lr;
+                self.cpu.gpr[3] = result;
+                (cycles, TV_FORMAT + 0x5c, 2)
+            }
+            WPAD_INIT => {
+                // Shutdown hook installed and WUD already initialized. Otherwise
+                // WUDInit may call BTA_Init, SCInit and install periodic alarms.
+                let r13 = self.cpu.gpr[13];
+                let registered = r13.checked_sub(0x4c10)?;
+                let status = registered + 0x10;
+                let ready = registered + 0xc0;
+                let frame = sp.checked_sub(0x10)?;
+                if self.cpu.cycles.saturating_add(33) >= end
+                    || self.mem.ram(registered, 1)?[0] == 0
+                    || word(&self.mem, ready)? == 0
+                    || self.native_body(WUD_EXIT).is_some()
+                {
+                    return None;
+                }
+                self.sync_code(&mut protected, pc, WPAD_CODE)?;
+                self.sync_code(&mut protected, WUD_INIT, WUD_READY)?;
+                self.sync_code(&mut protected, WUD_EXIT, WUD_RETURN)?;
+                for at in [registered, status, ready] {
+                    reserve_span(&self.mem, &mut protected, at, 4)?;
+                }
+                reserve_span(&self.mem, &mut protected, frame.checked_sub(16)?, 40)?;
+                self.mem.write_u32(frame, sp).unwrap();
+                self.mem.write_u32(sp + 4, self.cpu.lr).unwrap();
+                self.mem.write_u32(sp - 4, self.cpu.gpr[31]).unwrap();
+                self.mem.write_u32(status, 1).unwrap();
+                self.mem.write_u32(frame - 16, frame).unwrap();
+                self.mem.write_u32(frame + 4, WPAD_INIT + 0x38).unwrap();
+                self.mem.write_u32(frame - 4, 1).unwrap();
+                self.cpu.gpr[0] = self.cpu.lr;
+                self.cpu.gpr[3] = 0;
+                self.cpu.cr = (self.cpu.cr & 0x0fff_ffff) | ((2 | (self.cpu.xer >> 31)) << 28);
+                (33, WPAD_INIT + 0x6c, 1)
+            }
+            END_PAD => {
+                // Two tail branches, including the virtual CoreControllerMgr
+                // dispatch. A nonzero count enters the per-controller callbacks.
+                let slot = self.cpu.gpr[13].checked_sub(0x5220)?;
+                let manager = word(&self.mem, slot)?;
+                let frame = sp.checked_sub(0x30)?;
+                if self.cpu.cycles.saturating_add(28) >= end || manager == 0 {
+                    return None;
+                }
+                reserve_span(&self.mem, &mut protected, slot, 4)?;
+                reserve_span(&self.mem, &mut protected, manager, 0x1c)?;
+                let vtable = word(&self.mem, manager + 0x10)?;
+                if vtable == 0 || word(&self.mem, manager + 0x18)? != 0 {
+                    return None;
+                }
+                reserve_span(&self.mem, &mut protected, vtable, 16)?;
+                if word(&self.mem, vtable + 12)? != END_FRAME
+                    || self.native_body(FRAME_COUNT).is_some()
+                {
+                    return None;
+                }
+                self.sync_code(&mut protected, pc, END_PAD_CODE)?;
+                self.sync_code(&mut protected, PAD_END, PAD_DISPATCH)?;
+                self.sync_code(&mut protected, END_FRAME, END_FRAME_CODE)?;
+                self.sync_code(&mut protected, FRAME_COUNT, END_FRAME_EMPTY)?;
+                reserve_span(&self.mem, &mut protected, frame, 0x38)?;
+                self.mem.write_u32(frame, sp).unwrap();
+                self.mem.write_u32(sp + 4, self.cpu.lr).unwrap();
+                for reg in 28..32 {
+                    self.mem
+                        .write_u32(sp - 4 * (32 - reg), self.cpu.gpr[reg as usize])
+                        .unwrap();
+                }
+                self.cpu.gpr[0] = self.cpu.lr;
+                self.cpu.gpr[3] = 0;
+                self.cpu.gpr[12] = END_FRAME;
+                self.cpu.ctr = END_FRAME;
+                self.cpu.cr = (self.cpu.cr & 0x0fff_ffff) | ((2 | (self.cpu.xer >> 31)) << 28);
+                (28, FRAME_COUNT + 0x28, 0)
+            }
             WAKE_THREAD => {
                 // Even an empty queue can run SelectThread via the scheduler hint.
                 let cycles = 39 + u64::from(self.cpu.msr & MSR_EE != 0);
@@ -1104,20 +1296,40 @@ impl System {
                     (cycles, RESTORE + 0x20, 0)
                 }
             }
-            LOCK | UNLOCK => {
+            LOCK | UNLOCK | TRY_LOCK => {
                 let lock = pc == LOCK;
-                self.sync_code(&mut protected, pc, if lock { ACQUIRE } else { RELEASE })?;
+                let code = match pc {
+                    LOCK => ACQUIRE,
+                    TRY_LOCK => TRY_ACQUIRE,
+                    _ => RELEASE,
+                };
+                self.sync_code(&mut protected, pc, code)?;
                 self.sync_code(&mut protected, DISABLE, &interrupts::DISABLE)?;
                 self.sync_code(&mut protected, GET_THREAD, CURRENT)?;
                 self.sync_code(&mut protected, RESTORE, &interrupts::RESTORE)?;
                 let frame = sp.checked_sub(0x20)?;
                 reserve_span(&self.mem, &mut protected, frame, 0x28)?;
-                let (stores, cycles, wake) = ram_thread_wake::direct_mutex_stores(
-                    &self.mem,
-                    &self.cpu,
-                    &mut protected,
-                    lock,
-                )?;
+                let (stores, cycles, wake, result) = if pc == TRY_LOCK {
+                    let (stores, cycles, result) = ram_thread_wake::direct_try_lock_stores(
+                        &self.mem,
+                        &self.cpu,
+                        &mut protected,
+                    )?;
+                    (
+                        stores,
+                        cycles + u64::from(self.cpu.msr & MSR_EE != 0),
+                        false,
+                        result,
+                    )
+                } else {
+                    let (stores, cycles, wake) = ram_thread_wake::direct_mutex_stores(
+                        &self.mem,
+                        &self.cpu,
+                        &mut protected,
+                        lock,
+                    )?;
+                    (stores, cycles, wake, 0)
+                };
                 if self.cpu.cycles.saturating_add(cycles) >= end {
                     return None;
                 }
@@ -1144,12 +1356,13 @@ impl System {
                     store.apply(&mut self.mem);
                 }
                 self.cpu.gpr[0] = self.cpu.lr;
-                if !lock {
+                self.cpu.gpr[3] = result;
+                if pc == UNLOCK {
                     self.cpu.xer |= XER_CA; // addic. r0,r0,-1 on a positive count
                 }
                 (
                     cycles,
-                    if lock { LOCK + 0xd8 } else { UNLOCK + 0xc4 },
+                    pc + code.len() as u32 * 4 - 4,
                     if wake { 6 } else { 3 },
                 )
             }
@@ -1157,10 +1370,10 @@ impl System {
         };
         // The final OSRestoreInterrupts sees EE masked. Allocations later
         // load r4 = 1 for the buffer status byte.
-        if !matches!(pc, GKI_DISABLE | AX_SERVICE) {
+        if !matches!(pc, GKI_DISABLE | AX_SERVICE | WPAD_INIT | END_PAD) {
             if !matches!(
                 pc,
-                READ_MBOX | SEND | RECEIVE | GETBUF | GETPOOLBUF | DEQUEUE
+                READ_MBOX | SEND | RECEIVE | GETBUF | GETPOOLBUF | DEQUEUE | TRY_LOCK | TV_FORMAT
             ) {
                 self.cpu.gpr[3] = 0;
             }

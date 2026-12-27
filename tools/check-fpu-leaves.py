@@ -19,6 +19,7 @@ COPY_LONGS = {
     0x802DF308: "copy_longs_rev_unaligned",
 }
 SLEEPERS = {
+    0x800D08A0,
     0x80163280,
     0x80194C50,
     0x801B2F40,
@@ -178,14 +179,24 @@ def rel_sections(ram):
 @cache
 def accessors():
     views = set()
+    angles = set()
     source = (ROOT.parent / "src/game/layouts.rs").read_text(encoding="utf-8")
     for name, block in re.findall(r"(?ms)^impl (\w+) \{(.*?)^}", source):
         for method, line in re.findall(r"fn (\w+)([^\n]+)", block):
+            if method == "angle" and line.strip() == (
+                "(&self) -> Ang3 { Ang3 { addr: self.addr + Self::OFFSET_ANGLE as u32 } }"
+            ):
+                angles.add(name)
+            if method.endswith("_addr") and re.fullmatch(
+                r"\(&self\) -> u32 \{ self\.addr \+ Self::OFFSET_[A-Z0-9_]+ as u32 \}",
+                line.strip(),
+            ):
+                views.add((name, method))
             if re.search(
                 r"platform::(?:read|write)_[iu](?:8|16|32|64)\(", line
             ) and not re.search(r"f32|f64|call|guest_fn", line):
                 views.add((name, method))
-    return views, {name for name, _ in views}
+    return views, {name for name, _ in views}, angles
 
 
 @cache
@@ -262,12 +273,21 @@ def rust_integer(path, depth=0, source=None):
                 fn,
             ) or (paired and fn == "checked_div"):
                 continue
-            receiver = re.search(r"(\w+)::at\([^();]*\)\s*\.$|(\w+)\s*\.$", prefix)
-            if (
-                receiver
-                and (receiver[1] or views.get(receiver[2]), fn) in accessors()[0]
-            ):
-                continue
+            # Resolve one generated Ang3 view, never a method by name alone.
+            methods, _, angles = accessors()
+            chain = re.search(r"\.angle\(\)\s*\.$", prefix)
+            receiver = re.search(
+                r"(\w+)::at\([^();]*\)\s*\.$|(\w+)\s*\.$",
+                prefix[: chain.start() + 1] if chain else prefix,
+            )
+            if receiver:
+                owner = receiver[1] or views.get(receiver[2])
+                if chain:
+                    if owner not in angles:
+                        return False
+                    owner = "Ang3"
+                if (owner, fn) in methods or (fn == "angle" and owner in angles):
+                    continue
             return False
         if re.fullmatch(r"(?:read|write)_[ui](?:8|16|32|64)|rel", fn) and (
             not prefix.endswith("::") or prefix.endswith("platform::")
