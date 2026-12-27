@@ -178,8 +178,8 @@ pub unsafe fn lyt_text_box_set_message_800c9a60(
 /// Shows one formatted text line on a message record (three named arguments).
 ///
 /// The second variadic front-end of the message system. It homes the eight
-/// incoming argument words (`r3..r10`) and the eight argument doubles
-/// (`f1..f8`) into the `va_list` save areas, tags the list `0x0300_0000`
+/// incoming argument words (`r3..r10`) - and the eight argument doubles
+/// (`f1..f8`) when `cr1` bit 6 is set - into the `va_list` save areas, tags the list `0x0300_0000`
 /// (`gpr = 3`, `fpr = 0`), and calls [`lyt_text_box_set_text_800c9e80`] with
 /// `(this, format, a3, &va_list, 0)`.
 ///
@@ -194,7 +194,6 @@ pub unsafe fn lyt_text_box_set_message_800c9a60(
 /// - `format`: `r4`, the format string handed to the formatter.
 /// - `a3`: `r5`, argument count (`long`).
 /// - `gpr`: `r6..r10`, the remaining register varargs.
-/// - `fpr`: `f1..f8`, the floating-point varargs.
 /// - `overflow_arg_area`: `r1 + 8` at entry (caller's stacked varargs).
 ///
 /// # Returns
@@ -216,32 +215,30 @@ pub unsafe fn lyt_text_box_set_text_800c9df0(
     format: u32,
     a3: u32,
     gpr: [u32; 5],
-    fpr: [f64; 8],
     overflow_arg_area: u32,
 ) {
-    // 0x08(r1): the eight saved GPRs; the eight FPRs follow at 0x28(r1).
-    let mut save = crate::platform::GuestLocal::new([0u32; 24]);
-    save[0] = this;
-    save[1] = format;
-    save[2] = a3;
-    save[3..8].copy_from_slice(&gpr);
-    let mut index = 0;
-    while index < 8 {
-        let bits = fpr[index].to_bits();
-        save[8 + index * 2] = (bits >> 32) as u32;
-        save[8 + index * 2 + 1] = bits as u32;
-        index += 1;
-    }
+    // 0x08(r1): the eight saved GPRs. The FPR half at 0x28(r1) is left as it
+    // is: the one `bl 0x800C9DF0` clears `cr1` bit 6 (`crxor 6,6,6`), so the
+    // guarded `stfd` block never runs.
+    let mut words = [0u32; 8];
+    words[0] = this;
+    words[1] = format;
+    words[2] = a3;
+    words[3..8].copy_from_slice(&gpr);
+    let save = crate::platform::GuestLocal::at_frame(0x08, words);
 
     // 0x68(r1): the va_list {register word, overflow_arg_area, reg_save_area}.
     // 0x0300_0000 = gpr index 3 (three named words), fpr index 0.
-    let va = crate::platform::GuestLocal::new([
-        0x0300_0000,
-        overflow_arg_area,
-        save.as_mut_ptr() as u32,
-    ]);
+    let va = crate::platform::GuestLocal::at_frame(
+        0x68,
+        [0x0300_0000, overflow_arg_area, save.as_mut_ptr() as u32],
+    );
+    // Taken here, in this body's frame, before `in_frame` moves the base.
+    let list = va.as_mut_ptr() as u32;
 
-    crate::platform::in_frame(0x800C_9E80, || lyt_text_box_set_text_800c9e80(this as usize, format, a3, va.as_mut_ptr() as u32, 0));
+    crate::platform::in_frame(0x800C_9E80, || {
+        lyt_text_box_set_text_800c9e80(this as usize, format, a3, list, 0)
+    });
 }
 
 // ---------------------------------------------------------------------------

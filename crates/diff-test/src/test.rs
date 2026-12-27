@@ -190,8 +190,17 @@ impl Tester {
         cpu.gpr[13] = SDA;
         cpu.cr = next() as u32;
         cpu.msr = 0x8000 | guest_cpu::MSR_FP;
-        // The fixed quantisation registers OSInitFastCast sets up.
-        for (i, v) in [(2, 0x0004_0004), (3, 0x0005_0005), (4, 0x0006_0006), (5, 0x0007_0007)] {
+        // The fixed quantisation registers OSInitFastCast sets up, plus the
+        // GQR6/GQR7 pair the g3d setup at 0x8025EF10..0x8025EF24 installs
+        // (the animation readers at 0x80240240/0x802403C0 load through them).
+        for (i, v) in [
+            (2, 0x0004_0004),
+            (3, 0x0005_0005),
+            (4, 0x0006_0006),
+            (5, 0x0007_0007),
+            (6, 0x0507_0507),
+            (7, 0x0807_0807),
+        ] {
             cpu.spr[guest_cpu::SPR_GQR0 + i] = v;
         }
         cpu.spr[guest_cpu::SPR_HID2] = 0xE000_0000;
@@ -308,9 +317,17 @@ impl Tester {
             }
             // A callee nobody can read (a random virtual pointer): `this`
             // and what Rust passed.
-            let live = a.image.live_in(x.target).unwrap_or_else(|| {
+            let mut live = a.image.live_in(x.target).unwrap_or_else(|| {
                 1 << 3 | (((1u32 << y.passed.0) - 1) << 3) | (((1u32 << y.passed.1) - 1) << 17)
             });
+            // A variadic callee (`bc 4,6` around its `stfd f1..f8` homing)
+            // reads no FP argument when the original cleared `cr1` bit 6.
+            let variadic = (0..8)
+                .filter_map(|i| a.image.word(x.target + i * 4))
+                .any(|w| w >> 16 == 0x4086);
+            if variadic && !x.cr1_fp {
+                live &= !(0xFF << 17);
+            }
             let run = candidate(Some(x.target));
             for i in 0..8 {
                 if live & 1 << (3 + i) != 0 {

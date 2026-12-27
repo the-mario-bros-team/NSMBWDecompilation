@@ -27844,8 +27844,8 @@ pub unsafe fn nw4r_snd_detail_channel_alloc_channel(
 ///   node = FUN_801D4C40(*this, 0x14, 4); if (node) { init; link; } }`
 ///
 /// # Arguments
-/// - `r3`: stream record whose `+0x00` word is the heap.
-/// - `r4`: requested signed payload count. Zero releases the heap.
+/// - `this`: stream record whose `+0x00` word is the heap (`r3`).
+/// - `count`: requested signed payload count (`r4`). Zero releases the heap.
 ///
 /// # Returns
 /// Nothing.
@@ -27860,10 +27860,7 @@ pub unsafe fn nw4r_snd_detail_channel_alloc_channel(
 /// # Confidence
 /// medium - the drain mirrors [`nw4r_snd_detail_frame_heap_create`].
 /// The prologue saves the receiver in r31 and the count in r27.
-pub unsafe fn nw4r_snd_detail_frame_heap_load_state(r3: i32, r4: usize) {
-    // The generated hook supplies r3 as i32 and r4 as usize.
-    let this = r3 as u32 as usize;
-    let count = r4 as i32;
+pub unsafe fn nw4r_snd_detail_frame_heap_load_state(this: usize, count: i32) {
     if count == 0 {
         while Nw4rSndDetailFrameHeap::at(this).unk_4() != 0 {
             drain_record_list_102(this);

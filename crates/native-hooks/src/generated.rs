@@ -13477,6 +13477,9 @@ unsafe fn n_800e0540(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
+        // `stwux` aligned frame, then `_savegpr_26` (`r11` = entry `sp`).
+        crate::write_aligned_back_chain(gprs, 0x3FE0);
+        crate::spill_saved_gprs(gprs, 0x18, 0, 26);
         nsmbw::engine::dsys::d_save_mng_start_nand_save(gprs[3] as usize) as u32
     })
 }
@@ -194672,7 +194675,7 @@ unsafe fn n_8026a420(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::resource::archive::nw4r_snd_detail_frame_heap_load_state(gprs[3] as i32, gprs[4] as usize);
+        nsmbw::resource::archive::nw4r_snd_detail_frame_heap_load_state(gprs[3] as usize, gprs[4] as i32);
         0
     })
 }
@@ -235137,7 +235140,7 @@ unsafe fn n_801b06a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::runtime::os::parse_string_w(gprs[3] as u32, gprs[4] as usize, gprs[5] as usize, gprs[6] as usize) as u32
+        nsmbw::runtime::os::parse_string_w_with_r31(gprs[3], gprs[4] as usize, gprs[5] as usize, gprs[6] as usize, gprs[31]) as u32
     })
 }
 

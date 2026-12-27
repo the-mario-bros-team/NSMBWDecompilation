@@ -5008,8 +5008,8 @@ unsafe fn p84_format_inner(
 /// * `this` - 0x64-byte text stream whose snapshot is measured (r3).
 /// * `rect` - four writable floats receiving the text box (r4).
 /// * `format` - format string (r5).
-/// * `args` - va_list descriptor; Rust cannot forward C varargs, so the
-///   address of an equivalent descriptor is taken (r6).
+/// * `args` - the `va_list` the prologue builds at `r1+0x68`; the adapter
+///   rebuilds it with the whole `r3..r10`/`f1..f8` save area at `r1+0x08`.
 ///
 /// # Returns
 /// Nothing; the box is written to `rect`.
@@ -5022,13 +5022,6 @@ unsafe fn p84_format_inner(
 /// are literal; the scratch fallback size is a fixed stand-in for the runtime
 /// capacity word.
 pub unsafe fn measure_formatted_text_rect_8022e3d0(this: usize, rect: u32, format: u32, args: u32) {
-    // The hook supplies the first variadic GPR. Leave the remaining save slots untouched.
-    let regs = crate::platform::GuestLocal::at_frame(8, [this as u32, rect, format, args]);
-    let saved = regs.as_ptr() as u32;
-    let list = crate::platform::GuestLocal::at_frame(
-        0x68,
-        [0x0300_0000, saved.wrapping_add(0x120), saved],
-    );
     let copy = crate::platform::GuestLocal::at_frame_unwritten(0x74, [0u32; 0x19]);
     let base = copy.as_mut_ptr() as usize;
     let (buffer, length, stack_size) = p84_format_inner(
@@ -5037,7 +5030,7 @@ pub unsafe fn measure_formatted_text_rect_8022e3d0(this: usize, rect: u32, forma
         P84_TEXT_SIZE,
         P84_SNPRINTF,
         format,
-        list.as_ptr() as u32,
+        args,
     );
     p84_copy_stream(this, base);
     crate::ui::lyt::text_buffer_call::<()>(
@@ -5118,7 +5111,7 @@ pub unsafe fn append_formatted_text_8022ed10(this: usize, format: u32, args: u32
 /// # Arguments
 /// * `this` - 0x64-byte text stream (r3).
 /// * `format` - format string (r4).
-/// * `args` - va_list descriptor (r5).
+/// * `args` - the prologue's `r1+0x68` `va_list`, rebuilt by the adapter.
 ///
 /// # Returns
 /// The measured text width in `f1`.
@@ -5130,13 +5123,6 @@ pub unsafe fn append_formatted_text_8022ed10(this: usize, format: u32, args: u32
 /// medium - the descriptor type word, format/measure calls, seed, clamp and
 /// subtraction are literal.
 pub unsafe fn measure_formatted_text_80230950(this: usize, format: u32, args: u32) -> f32 {
-    // The hook supplies the first variadic GPR. Leave the remaining save slots untouched.
-    let regs = crate::platform::GuestLocal::at_frame(8, [this as u32, format, args]);
-    let saved = regs.as_ptr() as u32;
-    let list = crate::platform::GuestLocal::at_frame(
-        0x68,
-        [0x0200_0000, saved.wrapping_add(0x140), saved],
-    );
     let copy = crate::platform::GuestLocal::at_frame_unwritten(0x88, [0u32; 0x19]);
     let base = copy.as_mut_ptr() as usize;
     let seed = platform::read_f32(P84_RECT_SEED);
@@ -5148,7 +5134,7 @@ pub unsafe fn measure_formatted_text_80230950(this: usize, format: u32, args: u3
         P84_CONSOLE_CAPACITY,
         P84_FORMAT,
         format,
-        list.as_ptr() as u32,
+        args,
     );
     p84_copy_stream(this, base);
     crate::ui::lyt::text_buffer_call::<()>(
@@ -5177,7 +5163,7 @@ pub unsafe fn measure_formatted_text_80230950(this: usize, format: u32, args: u3
 /// # Arguments
 /// * `this` - 0x64-byte text stream (r3).
 /// * `format` - format string (r4).
-/// * `args` - va_list descriptor (r5).
+/// * `args` - the prologue's `r1+0x68` `va_list`, rebuilt by the adapter.
 ///
 /// # Returns
 /// The measured text width in `f1`.
@@ -5189,13 +5175,6 @@ pub unsafe fn measure_formatted_text_80230950(this: usize, format: u32, args: u3
 /// medium - every call, the copy range and the subtraction are literal; the
 /// two functions differ only in their prologue/epilogue save area.
 pub unsafe fn measure_formatted_text_80230b60(this: usize, format: u32, args: u32) -> f32 {
-    // The hook supplies the first variadic GPR. Leave the remaining save slots untouched.
-    let regs = crate::platform::GuestLocal::at_frame(8, [this as u32, format, args]);
-    let saved = regs.as_ptr() as u32;
-    let list = crate::platform::GuestLocal::at_frame(
-        0x68,
-        [0x0200_0000, saved.wrapping_add(0x140), saved],
-    );
     let copy = crate::platform::GuestLocal::at_frame_unwritten(0x88, [0u32; 0x19]);
     let base = copy.as_mut_ptr() as usize;
     let seed = platform::read_f32(P84_RECT_SEED);
@@ -5207,7 +5186,7 @@ pub unsafe fn measure_formatted_text_80230b60(this: usize, format: u32, args: u3
         P84_CONSOLE_CAPACITY,
         P84_FORMAT,
         format,
-        list.as_ptr() as u32,
+        args,
     );
     p84_copy_stream(this, base);
     crate::ui::lyt::text_buffer_call::<()>(
@@ -5236,7 +5215,7 @@ pub unsafe fn measure_formatted_text_80230b60(this: usize, format: u32, args: u3
 /// * `this` - 0x64-byte text stream (r3).
 /// * `rect` - four writable floats receiving the box (r4).
 /// * `format` - format string (r5).
-/// * `args` - va_list descriptor (r6).
+/// * `args` - the prologue's `r1+0x68` `va_list`, rebuilt by the adapter.
 ///
 /// # Returns
 /// Nothing; the box is written to `rect`.
@@ -5247,13 +5226,6 @@ pub unsafe fn measure_formatted_text_80230b60(this: usize, format: u32, args: u3
 /// # Confidence
 /// medium - the copy, measure call and dispose are literal.
 pub unsafe fn measure_formatted_text_rect_80230d70(this: usize, rect: u32, format: u32, args: u32) {
-    // The hook supplies the first variadic GPR. Leave the remaining save slots untouched.
-    let regs = crate::platform::GuestLocal::at_frame(8, [this as u32, rect, format, args]);
-    let saved = regs.as_ptr() as u32;
-    let list = crate::platform::GuestLocal::at_frame(
-        0x68,
-        [0x0300_0000, saved.wrapping_add(0x120), saved],
-    );
     let copy = crate::platform::GuestLocal::at_frame_unwritten(0x74, [0u32; 0x19]);
     let base = copy.as_mut_ptr() as usize;
     let (buffer, length, stack_size) = p84_format_inner(
@@ -5262,7 +5234,7 @@ pub unsafe fn measure_formatted_text_rect_80230d70(this: usize, rect: u32, forma
         P84_CONSOLE_CAPACITY,
         P84_FORMAT,
         format,
-        list.as_ptr() as u32,
+        args,
     );
     p84_copy_stream(this, base);
     crate::ui::lyt::text_buffer_call::<()>(

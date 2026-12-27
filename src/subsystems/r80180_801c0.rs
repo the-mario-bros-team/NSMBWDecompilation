@@ -2854,6 +2854,38 @@ pub unsafe fn lane_p107_with_va_list<R>(
     body(va_list.as_ptr() as u32)
 }
 
+/// [`lane_p107_with_va_list`] that also homes `f1..f8` at `r1+0x28..0x60`, for
+/// the variadic bodies no `bl` reaches directly (`0x80230950`, `0x80230B60`,
+/// `0x80230D70`, `0x8022E3D0`): with no caller to show `cr1` bit 6 clear, the
+/// whole save area the original can write is kept.
+///
+/// # Safety
+/// As [`lane_p107_with_va_list`].
+pub unsafe fn lane_p107_with_full_va_list<R>(
+    gprs: &[u32; 32],
+    fprs: &[[f64; 2]; 32],
+    fixed: u32,
+    body: impl FnOnce(u32) -> R,
+) -> R {
+    let mut save = [0u32; 24];
+    save[..8].copy_from_slice(&gprs[3..11]);
+    for (index, fpr) in fprs[1..9].iter().enumerate() {
+        let bits = fpr[0].to_bits();
+        save[8 + index * 2] = (bits >> 32) as u32;
+        save[9 + index * 2] = bits as u32;
+    }
+    let save_area = GuestLocal::at_frame(0x08, save);
+    let va_list = GuestLocal::at_frame(
+        0x68,
+        [
+            fixed << 24,
+            gprs[1].wrapping_add(8),
+            save_area.as_ptr() as u32,
+        ],
+    );
+    body(va_list.as_ptr() as u32)
+}
+
 // ---------------------------------------------------------------------------
 // 0x8018BDE0 - char format + width
 // ---------------------------------------------------------------------------

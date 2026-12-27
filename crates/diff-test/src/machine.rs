@@ -67,6 +67,9 @@ pub struct Call {
     pub fpr: [u64; 8],
     /// How many of them the Rust call passed (0 on the original side).
     pub passed: (usize, usize),
+    /// `cr1` bit 6 at the call: a variadic callee homes `f1..f8` only when
+    /// it is set (`crxor 6,6,6` before the `bl` clears it).
+    pub cr1_fp: bool,
     /// The word behind each stack pointer argument.
     pub behind: [u32; 8],
     /// What memory holds by now that it did not at entry.
@@ -305,7 +308,14 @@ impl Machine {
     }
 
     /// Records a call and returns the scripted `(r3, r4, f1)`.
-    fn stub(&mut self, target: u32, cpu_gpr: [u32; 32], cpu_fpr: [[f64; 2]; 32], passed: (usize, usize)) -> Result<(u32, u32, f64), End> {
+    fn stub(
+        &mut self,
+        target: u32,
+        cpu_gpr: [u32; 32],
+        cpu_fpr: [[f64; 2]; 32],
+        cr: u32,
+        passed: (usize, usize),
+    ) -> Result<(u32, u32, f64), End> {
         // A branch through a pointer ignores its two low bits.
         let target = target & !3;
         let index = self.calls.len();
@@ -316,7 +326,8 @@ impl Machine {
         let fpr: [u64; 8] = std::array::from_fn(|i| cpu_fpr[1 + i][0].to_bits());
         let behind = std::array::from_fn(|i| if stackish(gpr[i]) { self.mem.read_u32(gpr[i] & !3).unwrap_or(0) } else { 0 });
         let digest = self.digest();
-        self.calls.push(Call { target, gpr, fpr, passed, behind, digest });
+        let cr1_fp = cr & 0x0200_0000 != 0;
+        self.calls.push(Call { target, gpr, fpr, passed, cr1_fp, behind, digest });
         let h = splitmix(self.seed.wrapping_mul(0x1000_0001) ^ index as u64);
         // Zero, small and pointer results agree on every width a caller tests.
         let word = |h: u64| match h % 10 {
@@ -387,7 +398,7 @@ impl Machine {
             let returns = op == 19 && (word >> 1) & 0x3FF == 16 && !link;
             let call = link || (!returns && image.function_of(target) != image.function_of(pc));
             if call && !self.runs(target) {
-                let (r3, r4, f1) = self.stub(target, self.cpu.gpr, self.cpu.fpr, (0, 0))?;
+                let (r3, r4, f1) = self.stub(target, self.cpu.gpr, self.cpu.fpr, self.cpu.cr, (0, 0))?;
                 let index = self.calls.len() as u32 & 0xFF;
                 if let Some(t) = &mut self.trail {
                     t.called();
@@ -455,7 +466,7 @@ impl Machine {
             register[0] = value;
         }
         if !self.runs(addr) {
-            let (r3, r4, f1) = self.stub(addr, cpu.gpr, cpu.fpr, (gprs.len(), fprs.len()))?;
+            let (r3, r4, f1) = self.stub(addr, cpu.gpr, cpu.fpr, cpu.cr, (gprs.len(), fprs.len()))?;
             return Ok(GuestCallResult { r3, r4, f1 });
         }
         cpu.pc = addr;

@@ -16487,6 +16487,17 @@ pub(crate) unsafe fn spill_saved_gprs(
     }
 }
 
+/// Stores the back-chain word of an aligned `stwux` frame: `rlwinm
+/// r11,r1,0,27,31` / `subfic r11,r11,-size` / `stwux r1,r1,r11` writes the
+/// entry `sp` at `(sp & !31) - size`, the new 32-byte-aligned `r1`.
+///
+/// # Safety
+/// Must run inside the hooked call, with the guest runtime installed.
+pub(crate) unsafe fn write_aligned_back_chain(gprs: &[u32; 32], size: u32) {
+    let frame = (gprs[1] & !31).wrapping_sub(size);
+    nsmbw::platform::write_u32(frame as usize, gprs[1]);
+}
+
 /// `fBase_c::__ct` (`0x80161AD0`): constructs the node every base derives from.
 unsafe fn f_base_ctor(
     runtime: &mut (dyn GuestRuntime + 'static),
@@ -16786,17 +16797,13 @@ unsafe fn lyt_text_box_set_text(
     fprs: &[[f64; 2]; 32],
 ) -> u32 {
     nsmbw::platform::with_guest_runtime(runtime, || {
+        let _ = fprs;
         let gpr = [gprs[6], gprs[7], gprs[8], gprs[9], gprs[10]];
-        let fpr = [
-            fprs[1][0], fprs[2][0], fprs[3][0], fprs[4][0],
-            fprs[5][0], fprs[6][0], fprs[7][0], fprs[8][0],
-        ];
         nsmbw::framework::lyt_text_box::lyt_text_box_set_text_800c9df0(
             gprs[3],
             gprs[4],
             gprs[5],
             gpr,
-            fpr,
             gprs[1].wrapping_add(8),
         );
         0

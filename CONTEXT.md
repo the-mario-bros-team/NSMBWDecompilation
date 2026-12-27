@@ -392,6 +392,30 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+- **2026-12-27, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 7:** fast-forwarded to `rust-nested-bodies`
+  (`c26d4112`). Then, each read in `main.dol`:
+  - `0x8026A420` now takes `(this: usize, count: i32)` from `r3`/`r4`.
+  - `0x801B06A0` is wired to `parse_string_w_with_r31` (`gprs[31]`, stored at `0x801B0824`).
+  - The aligned `stwux` frames `0x800E0540`/`0C20`/`0D20`/`11D0` now get their back-chain word (new
+    `write_aligned_back_chain`) and their spilled GPRs (`_savegpr_26`, the hand `r30`/`r31` stores, `_savegpr_25`).
+  - `0x80230950`/`0B60`/`0D70` and `0x8022E3D0` take the prologue's `va_list`. The adapters build it with the
+    new `lane_p107_with_full_va_list` (`r3..r10` and `f1..f8`), because no `bl` reaches these four and the
+    CR is unknown.
+  - `0x800C9DF0`: its only caller clears `cr1` bit 6, so it now homes only `r3..r10` at frame `+0x08` and the
+    `va_list` at `+0x68`, and drops `fpr`.
+  - `crates/diff-test`: the entry state now seeds GQR6 = `0x05070507` and GQR7 = `0x08070807` (set at
+    `0x8025EF10..24`; for `0x80240240`/`0x802403C0`). Each stubbed call also records `cr1` bit 6. FP arguments
+    to a variadic callee (one with `bc 4,6` in its prologue) are ignored when that bit was clear (`0x801E5460`).
+  - Already wired by others and checked: `0x80268910` (`_with_r31`), `0x802E278C` (`_with_r0`) and
+    `0x802E29D0` (`_with_divisor`, `r29`/`r28`).
+  - **Blocked:** `0x802ECCB4` (`trkswap_and_go_with_context`), `0x802EC1A0` and `0x802ED6A4`. A native
+    adapter only receives `gprs`/`fprs`; MSR, FPSCR, LR, CTR, XER, DAR and DSISR are not reachable without a
+    `guest-cpu`/`hle-os` API. `0x801A9B20` (`PPCMfmsr`) is itself a native body, so calling it doesn't help.
+  - **Open:** `original_frame` gives the four `stwux` bodies frame size 0, so guest calls made from them build
+    frames just below the entry `sp`, over the original's save area and buffer.
+  - **Not built:** checked only with `rustfmt` on the changed functions and `git diff --check`; `32gbultra7`
+    was busy.
+
 - **2026-12-27, W14** — The 18,699-PC list removed 18,697 active registrations
   (39,229 to 20,532). `0x801acdb0` was already excluded and `0x801ace30` is an SDK hook.
   Run `python tools/gen-showcase-courses.py GAME/files/Stage OUT --ids 20,57,147`
