@@ -1151,6 +1151,11 @@ struct ShadowMmio {
     other: Rc<Cell<bool>>,
     /// Bytes written to the gather pipe, in program order.
     fifo: Rc<RefCell<FifoLog>>,
+    /// Writer attribution is on (`NSMBW_RUST_LOCKSTEP_STATS`).
+    diag: Rc<Cell<bool>>,
+    /// The Rust body running now: the outermost one, or the nested callee
+    /// between its `enter_frame` and `leave_frame`.
+    active: Rc<Cell<u32>>,
     hw: Rc<RefCell<Option<Rc<RefCell<Hw>>>>>,
     /// Live only for the duration of an [`MMIO_SNAPSHOT`] check; set in
     /// `begin_lockstep` and cleared by every `load`.
@@ -1164,11 +1169,26 @@ struct ShadowMmio {
 struct FifoLog {
     bytes: Vec<u8>,
     overflow: bool,
+    /// Diagnostics only: `(offset, body)` where the Rust body doing the
+    /// writing changed, so a differing byte can be traced to a nested callee.
+    spans: Vec<(usize, u32)>,
 }
 
 const FIFO_LOG_CAP: usize = 64 * 1024;
 
 impl FifoLog {
+    /// Notes that `pc` is the body writing from here on.
+    fn note_writer(&mut self, pc: u32) {
+        if self.spans.last().map(|s| s.1) != Some(pc) {
+            self.spans.push((self.bytes.len(), pc));
+        }
+    }
+
+    /// The body that wrote byte `at`.
+    fn writer_of(&self, at: usize) -> Option<u32> {
+        self.spans.iter().rev().find(|s| s.0 <= at).map(|s| s.1)
+    }
+
     fn push(&mut self, addr: u32, size: u32, value: u32) {
         if self.bytes.len() + size as usize > FIFO_LOG_CAP {
             self.overflow = true;
@@ -1181,8 +1201,26 @@ impl FifoLog {
 
 /// Where two gather-pipe logs first differ: the offset and the eight bytes
 /// from 4 before it, body's then original's (`--` past a log's end).
+fn first_fifo_diff(body: &[u8], orig: &[u8]) -> usize {
+    body.iter().zip(orig).position(|(a, b)| a != b).unwrap_or(body.len().min(orig.len()))
+}
+
+/// ` nested=[..]` (the bodies this check's body called) and, with a
+/// differing gather byte `at`, ` fifo_writer=0x..` (the body that wrote it).
+fn attribution(nested: &[u32], body_fifo: &FifoLog, at: Option<usize>) -> String {
+    let mut text = String::new();
+    if !nested.is_empty() {
+        let list: Vec<String> = nested.iter().map(|pc| format!("{pc:#010x}")).collect();
+        text.push_str(&format!(" nested=[{}]", list.join(", ")));
+    }
+    if let Some(pc) = at.and_then(|at| body_fifo.writer_of(at)) {
+        text.push_str(&format!(" fifo_writer={pc:#010x}"));
+    }
+    text
+}
+
 fn fifo_diff_text(body: &[u8], orig: &[u8]) -> String {
-    let at = body.iter().zip(orig).position(|(a, b)| a != b).unwrap_or(body.len().min(orig.len()));
+    let at = first_fifo_diff(body, orig);
     let window = |log: &[u8]| {
         (at.saturating_sub(4)..at.saturating_sub(4) + 8)
             .map(|i| log.get(i).map_or(String::from("--"), |b| format!("{b:02x}")))
@@ -1235,7 +1273,11 @@ impl guest_mem::Mmio for ShadowMmio {
     fn write(&mut self, addr: u32, size: u32, value: u32) {
         self.accessed.set(true);
         if is_gather_write(addr, size) {
-            self.fifo.borrow_mut().push(addr, size, value);
+            let mut log = self.fifo.borrow_mut();
+            if self.diag.get() {
+                log.note_writer(self.active.get());
+            }
+            log.push(addr, size, value);
             return;
         }
         self.other.set(true);
@@ -1289,6 +1331,14 @@ struct ShadowRuntime {
     mmio_accessed: Rc<Cell<bool>>,
     mmio_other: Rc<Cell<bool>>,
     fifo: Rc<RefCell<FifoLog>>,
+    diag: Rc<Cell<bool>>,
+    active: Rc<Cell<u32>>,
+    /// Diagnostics: entered bodies, innermost last, and the distinct ones
+    /// (at most 16) this check's body called.
+    body_stack: Vec<u32>,
+    nested: Vec<u32>,
+    /// The outermost body of this check.
+    outer: u32,
     /// Live hardware for delegated MMIO reads; set only for the duration
     /// of a [`MMIO_READ_DELEGATE`] check and cleared by every `load`.
     mmio_hw: Rc<RefCell<Option<Rc<RefCell<Hw>>>>>,
@@ -1304,10 +1354,20 @@ struct ShadowRuntime {
 }
 
 impl ShadowRuntime {
+    /// Starts attributing gather-pipe writes and nested calls to `outer`.
+    fn begin_attribution(&mut self, outer: u32) {
+        self.outer = outer;
+        self.active.set(outer);
+        self.body_stack.clear();
+        self.nested.clear();
+    }
+
     fn new() -> Self {
         let mmio_accessed = Rc::new(Cell::new(false));
         let mmio_other = Rc::new(Cell::new(false));
         let fifo = Rc::new(RefCell::new(FifoLog::default()));
+        let diag = Rc::new(Cell::new(std::env::var_os("NSMBW_RUST_LOCKSTEP_STATS").is_some_and(|v| v != "0")));
+        let active = Rc::new(Cell::new(0));
         let mmio_hw = Rc::new(RefCell::new(None));
         let mmio_snapshot = Rc::new(RefCell::new(None));
         Self {
@@ -1317,6 +1377,8 @@ impl ShadowRuntime {
                 accessed: mmio_accessed.clone(),
                 other: mmio_other.clone(),
                 fifo: fifo.clone(),
+                diag: diag.clone(),
+                active: active.clone(),
                 hw: mmio_hw.clone(),
                 snapshot: mmio_snapshot.clone(),
             })),
@@ -1325,6 +1387,11 @@ impl ShadowRuntime {
             mmio_accessed,
             mmio_other,
             fifo,
+            diag,
+            active,
+            body_stack: Vec::new(),
+            nested: Vec::new(),
+            outer: 0,
             mmio_hw,
             mmio_snapshot,
             stack_top: SHADOW_STACK_TOP,
@@ -1635,6 +1702,13 @@ impl GuestRuntime for ShadowRuntime {
     /// Lowers the guest-call stack by the original's frame at `addr`, as its
     /// own callees would see it.
     fn enter_frame(&mut self, addr: u32) -> u32 {
+        if self.diag.get() {
+            self.body_stack.push(addr);
+            self.active.set(addr);
+            if self.nested.len() < 16 && !self.nested.contains(&addr) {
+                self.nested.push(addr);
+            }
+        }
         let saved = self.stack_top;
         if let Some(size) = original_frame(&self.mem, addr, self.stack_top) {
             self.stack_top = self.stack_top.wrapping_sub(size);
@@ -1643,6 +1717,10 @@ impl GuestRuntime for ShadowRuntime {
     }
 
     fn leave_frame(&mut self, saved: u32) {
+        if self.diag.get() {
+            self.body_stack.pop();
+            self.active.set(self.body_stack.last().copied().unwrap_or(self.outer));
+        }
         self.stack_top = saved;
     }
 
@@ -4051,6 +4129,7 @@ impl System {
         if MMIO_READ_DELEGATE.contains(&pending.addr) {
             *shadow.mmio_hw.borrow_mut() = Some(self.hw.clone());
         }
+        shadow.begin_attribution(pending.addr);
         let replayed = tb_log.is_some() && !TB_TIMING_EXEMPT.contains(&pending.addr);
         shadow.cpu.tb_replay = tb_log.filter(|_| replayed);
         // A panicking body fails the call (builds that unwind; release aborts).
@@ -4126,6 +4205,11 @@ impl System {
             Some(live) if live != body_fifo.bytes => fifo_diff_text(&body_fifo.bytes, live),
             _ => String::from("none"),
         };
+        let attribution = attribution(
+            &shadow.nested,
+            &body_fifo,
+            live_fifo.as_deref().filter(|live| *live != body_fifo.bytes).map(|live| first_fifo_diff(&body_fifo.bytes, live)),
+        );
         let fifo_bad = !fifo_unknown && live_fifo.as_deref().is_some_and(|live| live != body_fifo.bytes);
         if diff.is_none()
             && r3_ok
@@ -4152,7 +4236,7 @@ impl System {
             let orig_f1 = self.cpu.fpr[1][0];
             if self.body_stats(pending.addr)[2] == 1 {
                 eprintln!(
-                    "native lockstep mismatch at {:#010x}: first_diff={diff:?} fifo_bad={fifo_bad} (body {} bytes, orig {:?}) fifo_diff={fifo_diff} r3 body={r3:#010x} orig={:#010x} r4 body={r4:?} orig={:#010x} f1 body={f1:?} orig={orig_f1} (call r3={:#010x} r4={:#010x} sp={:#010x}; bytes at {:?} body={:?} orig={:?})",
+                    "native lockstep mismatch at {:#010x}: first_diff={diff:?} fifo_bad={fifo_bad} (body {} bytes, orig {:?}) fifo_diff={fifo_diff}{attribution} r3 body={r3:#010x} orig={:#010x} r4 body={r4:?} orig={:#010x} f1 body={f1:?} orig={orig_f1} (call r3={:#010x} r4={:#010x} sp={:#010x}; bytes at {:?} body={:?} orig={:?})",
                     pending.addr, body_fifo.bytes.len(), live_fifo.as_ref().map(Vec::len), self.cpu.gpr[3], self.cpu.gpr[4], pending.cpu.gpr[3], pending.cpu.gpr[4], pending.sp,
                     around.as_ref().map(|t| format!("{:#010x}", t.0)), around.as_ref().and_then(|t| t.1.clone()), around.as_ref().and_then(|t| t.2.clone()),
                 );
@@ -6372,5 +6456,49 @@ mod fifo_diff_tests {
         assert_eq!(fifo_diff_text(&a, &b), "@0x6 (window from 0x2) body=030405060708090a orig=03040506ff08090a");
         // A length difference is reported where the shorter log ends.
         assert_eq!(fifo_diff_text(&a[..9], &a), "@0x9 (window from 0x5) body=06070809-------- orig=060708090a------");
+    }
+}
+
+#[cfg(test)]
+mod attribution_tests {
+    use super::*;
+
+    /// A differing gather byte is traced to the nested callee that wrote it.
+    #[test]
+    fn fifo_writer_is_the_nested_callee() {
+        const OUTER: u32 = 0x8029_d340;
+        const INNER: u32 = 0x8029_bab0;
+        let mut shadow = ShadowRuntime::new();
+        shadow.diag.set(true);
+        shadow.begin_attribution(OUTER);
+        shadow.mem.write_u32(0xCC00_8000, 0x1111_1111).unwrap(); // 0..4: outer
+        let saved = shadow.enter_frame(INNER);
+        shadow.mem.write_u32(0xCC00_8000, 0x2222_2222).unwrap(); // 4..8: inner
+        shadow.leave_frame(saved);
+        shadow.mem.write_u32(0xCC00_8000, 0x3333_3333).unwrap(); // 8..12: outer again
+        let log = std::mem::take(&mut *shadow.fifo.borrow_mut());
+        assert_eq!(log.bytes.len(), 12);
+        assert_eq!((log.writer_of(0), log.writer_of(5), log.writer_of(8)), (Some(OUTER), Some(INNER), Some(OUTER)));
+        let mut orig = log.bytes.clone();
+        orig[6] ^= 1;
+        let at = first_fifo_diff(&log.bytes, &orig);
+        assert_eq!(at, 6);
+        assert_eq!(
+            attribution(&shadow.nested, &log, Some(at)),
+            " nested=[0x8029bab0] fifo_writer=0x8029bab0"
+        );
+        assert_eq!(attribution(&[], &log, None), "");
+    }
+
+    /// Nothing is recorded when diagnostics are off.
+    #[test]
+    fn attribution_is_off_without_stats() {
+        let mut shadow = ShadowRuntime::new();
+        shadow.diag.set(false);
+        shadow.begin_attribution(1);
+        let saved = shadow.enter_frame(2);
+        shadow.mem.write_u32(0xCC00_8000, 1).unwrap();
+        shadow.leave_frame(saved);
+        assert!(shadow.nested.is_empty() && shadow.fifo.borrow().spans.is_empty());
     }
 }
