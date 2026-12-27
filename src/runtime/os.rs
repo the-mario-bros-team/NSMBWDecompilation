@@ -2303,7 +2303,7 @@ pub unsafe fn init_message_queue(queue: usize, buffer: usize, capacity: u32) {
 /// # Confidence
 /// high.
 pub unsafe fn jam_message(queue: usize, message: u32, flags: u32) -> u32 {
-    let was_enabled = disable_interrupts();
+    let was_enabled = crate::platform::guest_fn!(0x801B_1140usize, fn() -> u32)();
     loop {
         let capacity = OSMessageQueue::at(queue).capacity();
         let used = OSMessageQueue::at(queue).used();
@@ -2312,16 +2312,16 @@ pub unsafe fn jam_message(queue: usize, message: u32, flags: u32) -> u32 {
             let buffer = OSMessageQueue::at(queue).buffer() as usize;
             crate::game::layouts::RecJamMessageBuffer::at(buffer as usize).set_unk_0(slot as usize, message);
             OSMessageQueue::at(queue).set_used(used + 1);
-            wake_all(queue + MQ_RECEIVE_QUEUE);
-            restore_interrupts(was_enabled);
+            crate::platform::guest_fn!(0x801B_5D80usize, fn(usize))(queue + MQ_RECEIVE_QUEUE);
+            crate::platform::call1(0x801B_1180, was_enabled);
             return 1;
         }
         if flags & 1 == 0 {
             break;
         }
-        sleep_thread(queue + MQ_SEND_QUEUE);
+        crate::platform::guest_fn!(0x801B_5C90usize, fn(usize))(queue + MQ_SEND_QUEUE);
     }
-    restore_interrupts(was_enabled);
+    crate::platform::call1(0x801B_1180, was_enabled);
     0
 }
 
@@ -3520,7 +3520,7 @@ pub unsafe fn sleep_thread(queue: usize) {
 /// # Confidence
 /// high.
 pub unsafe fn wake_all(queue: usize) {
-    let was_enabled = disable_interrupts();
+    let was_enabled = crate::platform::guest_fn!(0x801B_1140usize, fn() -> u32)();
     loop {
         let thread = read_u32(queue) as usize;
         if thread == 0 {
@@ -3544,9 +3544,9 @@ pub unsafe fn wake_all(queue: usize) {
         }
     }
     if read_u32(sda(RESCHEDULE_FLAG)) != 0 {
-        dispatch_threads(0);
+        crate::platform::guest_fn!(0x801B_4EA0usize, fn(u32) -> usize)(0);
     }
-    restore_interrupts(was_enabled);
+    crate::platform::call1(0x801B_1180, was_enabled);
 }
 
 /// Changes a thread's base priority and re-schedules it.
@@ -7116,7 +7116,7 @@ pub unsafe fn os_get_console_simulated_mem2_size() -> u32 {
 pub unsafe fn on_shutdown_801b25e0(enable: u32) -> u32 {
     if enable != 0 {
         write_u8(WAVE38_IOS_MODE, 0xff);
-        crate::platform::in_frame(0x801B_1510, || os_mask_interrupts(0xf000_0000));
+        crate::platform::call1(0x801B_1510, 0xf000_0000);
     }
     1
 }
@@ -7307,20 +7307,20 @@ pub unsafe fn os_init_memory_protection() {
     if read_u32(sda(WAVE38_IOS_GUARD)) != 0 {
         return;
     }
-    let was_enabled = disable_interrupts();
+    let was_enabled = crate::platform::guest_fn!(0x801B_1140usize, fn() -> u32)();
     write_u32(WAVE38_IOS_ZERO, 0);
     write_u8(WAVE38_IOS_MODE, 0xff);
-    crate::platform::in_frame(0x801B_1510, || os_mask_interrupts(0xf000_0000));
-    os_set_interrupt_handler(0, 0x801b_2620);
-    os_set_interrupt_handler(1, 0x801b_2620);
-    os_set_interrupt_handler(2, 0x801b_2620);
-    os_set_interrupt_handler(3, 0x801b_2620);
-    os_set_interrupt_handler(4, 0x801b_2620);
-    insert_power_callback(0x8033_3ae8);
-    crate::platform::in_frame(0x801B_2BE0, || bat_config(0xba2cf));
-    crate::platform::in_frame(0x801B_1590, || os_unmask_interrupts(0x8000000));
+    crate::platform::call1(0x801B_1510, 0xf000_0000);
+    crate::platform::call2(0x801B_11B0, 0, 0x801b_2620);
+    crate::platform::call2(0x801B_11B0, 1, 0x801b_2620);
+    crate::platform::call2(0x801B_11B0, 2, 0x801b_2620);
+    crate::platform::call2(0x801B_11B0, 3, 0x801b_2620);
+    crate::platform::call2(0x801B_11B0, 4, 0x801b_2620);
+    crate::platform::guest_fn!(0x801B_32D0usize, fn(usize))(0x8033_3ae8);
+    crate::platform::call1(0x801B_2BE0, 0xba2cf);
+    crate::platform::call1(0x801B_1590, 0x8000000);
     write_u32(sda(WAVE38_IOS_GUARD), 1);
-    restore_interrupts(was_enabled);
+    crate::platform::call1(0x801B_1180, was_enabled);
 }
 
 // ===========================================================================
@@ -9128,6 +9128,7 @@ pub unsafe fn os_un_register_state_event() -> i32 {
 /// high - both event ids, the `0xCC003000` bit test and every call are literal.
 /// The hooks are invoked unconditionally (the original has no null check).
 pub unsafe fn os_state_event_handler(error: i32) -> u32 {
+    let disable_interrupts = crate::platform::guest_fn!(0x801B_1140usize, fn() -> u32);
     if error != 0 {
         call3(0x801a_d4e0, 0x8033_fc28, 0x334, 0x8033_fca4);
     }
@@ -9140,7 +9141,7 @@ pub unsafe fn os_state_event_handler(error: i32) -> u32 {
             write_u32(sda(STM_SHUTDOWN), 1);
             write_u32(sda(STM_HOOK_A), STM_DEFAULT_HOOK_A);
             call0(hook as usize);
-            restore_interrupts(was_enabled);
+            crate::platform::call1(0x801B_1180, was_enabled);
             call0(0x801b_e450);
         }
         let was_enabled = disable_interrupts();
@@ -9151,14 +9152,14 @@ pub unsafe fn os_state_event_handler(error: i32) -> u32 {
         } else {
             0
         });
-        restore_interrupts(was_enabled);
+        crate::platform::call1(0x801B_1180, was_enabled);
     }
     if read_u32(STM_EVENT_BUFFER) == 0x800 {
         let was_enabled = disable_interrupts();
         let hook = read_u32(sda(STM_HOOK_B));
         write_u32(sda(STM_HOOK_B), STM_DEFAULT_HOOK_B);
         call0(hook as usize);
-        restore_interrupts(was_enabled);
+        crate::platform::call1(0x801B_1180, was_enabled);
     }
     0
 }
@@ -13704,7 +13705,7 @@ pub unsafe fn nw4r_g3d_camera_get_camera_mtx(holder: usize, out: usize) {
     if NW4RCamera::at(object).unk_70() & 8 == 0 {
         // observed 0x802540E8 `bl 0x802544f0` with r3 still the holder (the callee
         // dereferences it at 0x80254508).
-        crate::platform::in_frame(0x8025_44F0, || nw4r_g3d_camera_update_camera_mtx(holder));
+        crate::platform::guest_fn!(0x8025_44F0usize, fn(usize))(holder);
     }
     call2(0x801c_0500, object as u32, out as u32);
 }
@@ -14101,6 +14102,9 @@ pub unsafe fn nw4r_g3d_scn_root_get_fog(base: usize, index: i32) -> u32 {
 /// medium - the slot arithmetic, the buffer size, the event code and the virtual
 /// call are literal; `0x801C47C0` is unnamed and its role is `// unknown:`.
 pub unsafe fn nw4r_g3d_scn_root_calc_view(this: usize) {
+    let nw4r_g3d_camera_ct = crate::platform::guest_fn!(0x8025_37D0usize, fn(usize, u32) -> usize);
+    let nw4r_g3d_camera_get_camera_mtx =
+        crate::platform::guest_fn!(0x8025_40B0usize, fn(usize, usize));
     call0(0x801c_47c0);
     let index = NW4RScnRoot::at(this).unk_f4() as usize;
     let mut cell = crate::platform::GuestLocal::<u32>::new( 0u32);
@@ -14109,7 +14113,7 @@ pub unsafe fn nw4r_g3d_scn_root_calc_view(this: usize) {
     let object = read_u32(slot);
     let mut holder = crate::platform::GuestLocal::new( object);
     let mut matrix = crate::platform::GuestLocal::new( [0u32; 12]);
-    crate::platform::in_frame(0x8025_40B0, || nw4r_g3d_camera_get_camera_mtx((holder.as_mut_ptr() as *mut u32) as usize, matrix.as_mut_ptr() as usize));
+    nw4r_g3d_camera_get_camera_mtx((holder.as_mut_ptr() as *mut u32) as usize, matrix.as_mut_ptr() as usize);
     let vtable = read_u32(this) as usize;
     let report = read_u32(vtable + crate::game::vslot::NW4R_G3D_SCN_ROOT_DISPATCH_SCN_GROUP_TASK) as usize;
     call4(report, this as u32, 4, 0, matrix.as_mut_ptr() as u32);
@@ -22345,6 +22349,7 @@ pub unsafe fn exi_imm(raw_0x0: u32, raw_0x4: u32, length: u32, direction: u32, c
 /// # Confidence
 /// high - the chunk clamp, the two calls and the two failure exits are literal.
 pub unsafe fn exi_imm_ex(raw_0x0: u32, raw_0x4: u32, length: u32, direction: u32) -> u32 {
+    let exi_imm = crate::platform::guest_fn!(0x801B_8B20usize, fn(u32, u32, u32, u32, u32) -> u32);
     let pair = ((raw_0x0 as u64) << 32) | raw_0x4 as u64;
     let channel = (pair >> 32) as u32;
     let mut cursor = pair as u32;
@@ -22358,10 +22363,10 @@ pub unsafe fn exi_imm_ex(raw_0x0: u32, raw_0x4: u32, length: u32, direction: u32
         } else {
             4
         };
-        if crate::platform::in_frame(0x801B_8B20, || exi_imm(channel, cursor, chunk, direction, 0)) == 0 {
+        if exi_imm(channel, cursor, chunk, direction, 0) == 0 {
             return 0;
         }
-        if crate::platform::in_frame(0x801B_8F50, || exi_sync(channel)) == 0 {
+        if crate::platform::call1(0x801B_8F50, channel) == 0 {
             return 0;
         }
         cursor = cursor.wrapping_add(chunk);
@@ -27976,7 +27981,7 @@ pub unsafe fn os_init_cond(queue: usize) {
 /// # Confidence
 /// high - the export body is the branch target's loop.
 pub unsafe fn os_signal_cond(queue: usize) {
-    wake_all(queue);
+    crate::platform::guest_fn!(0x801B_5D80usize, fn(usize))(queue);
 }
 
 /// Decodes one character out of a string and reports the font and glyph.
@@ -28383,7 +28388,7 @@ pub unsafe fn vi_init_801bc7a0() {
     call1(0x801a_b1c0, read_u32(sda(VI_INIT_CONTEXT_SDA)));
     write_u32(sda(VI_INIT_DONE_SDA), 1);
     if crate::game::layouts::W102ViBaseRecord::at(W102_VI_BASE).unk_2() & 1 == 0 {
-        crate::platform::in_frame(0x801B_C5A0, || vi_init_801bc5a0(0));
+        crate::platform::call1(0x801B_C5A0, 0);
     }
     write_u32(sda(VI_RETRACE_COUNT_SDA), 0);
 // The two field-timing tables. `0x80340254` is the `HSY` word, then one
@@ -28439,7 +28444,7 @@ pub unsafe fn vi_init_801bc7a0() {
         format
     }
     * 4 + field;
-    let record = get_timing(index) as usize;
+    let record = crate::platform::guest_fn!(0x801B_C480usize, fn(u32) -> usize)(index) as usize;
     write_u16(VI_DISPLAY_CONFIG_SHADOW, control);
     let two_lines = (read_u16(sda(VI_PANEL_OFFSET_LINES_SDA)) as i32 + 0x28) as u16;
     write_u16(VI_VISIBLE_LINES, 0x50);
@@ -28506,7 +28511,7 @@ pub unsafe fn vi_init_801bc7a0() {
     write_u8(VI_PAN_X_FRACTION, 0);
     write_u32(VI_DATA_8038FB20, 1);
     write_u32(VI_SCALED_FLAG, 0);
-    init_thread_queue(sda(VI_RETRACE_THREAD_QUEUE_SDA));
+    crate::platform::guest_fn!(0x801B_4B20usize, fn(usize))(sda(VI_RETRACE_THREAD_QUEUE_SDA));
     crate::game::layouts::W102ViBaseRecord::at(W102_VI_BASE).set_unk_30(crate::game::layouts::W102ViBaseRecord::at(W102_VI_BASE).unk_30() & 0x7fff);
     crate::game::layouts::W102ViBaseRecord::at(W102_VI_BASE).set_unk_34(crate::game::layouts::W102ViBaseRecord::at(W102_VI_BASE).unk_34() & 0x7fff);
     write_u32(sda(SWAP_WORD_A), 0);
@@ -28862,6 +28867,10 @@ pub unsafe fn set_vertical_regs(phase: u32, origin: i32, format: u16, top: i16, 
 /// as `.max(0)`; `// inferred:` the aspect scales divide by the clamped
 /// differences.
 pub unsafe fn vi_configure(record: usize) {
+    let get_timing = crate::platform::guest_fn!(0x801B_C480usize, fn(u32) -> usize);
+    let set_horizontal_regs = crate::platform::guest_fn!(0x801B_D000usize, fn(usize, u32, u32));
+    let set_fbb_regs =
+        crate::platform::guest_fn!(0x801B_CD50usize, fn(usize, usize, usize, usize, usize));
     let mask = call0_ret(0x801b_1140);
     let mut format = read_u32(record);
     if read_u32(VI_FIELD_MODE) != format & 3 {
@@ -29064,6 +29073,8 @@ pub unsafe fn vi_configure(record: usize) {
 /// `0x8038FAEE`); both are written from the same argument because the only
 /// caller passes `0`.
 pub unsafe fn vi_configure_pan(origin_x: u32, origin_y: u32, width: u16, height: u32) {
+    let set_fbb_regs =
+        crate::platform::guest_fn!(0x801B_CD50usize, fn(usize, usize, usize, usize, usize));
     let mask = call0_ret(0x801b_1140);
     let record = read_u32(VI_DISPLAY_RECORD) as usize;
     write_u16(VI_PREVIOUS_BOTTOM, height as u16);
@@ -29235,6 +29246,8 @@ pub unsafe fn vi_flush() {
 /// high - the mask round-trip, the two stores and the five-argument call are
 /// literal.
 pub unsafe fn vi_set_next_frame_buffer(counter: u32) {
+    let set_fbb_regs =
+        crate::platform::guest_fn!(0x801B_CD50usize, fn(usize, usize, usize, usize, usize));
     let mask = call0_ret(0x801b_1140);
     write_u32(VI_FRAME_COUNTER, counter);
     write_u32(sda(VI_FBB_ENABLED_SDA), 1);
@@ -33853,6 +33866,14 @@ pub unsafe fn float_nw4r_g3d_unnamed_g3d_resanmchr_cpp_calc_animation_fvs_nw4r_g
 /// callee-saved-register save thunk.
 pub unsafe fn nw4r_g3d_calc_view(composed: usize, normals: usize, matrices: usize, flags: usize,
     count: u32, base: usize, node: usize, out: usize,) {
+    let nw4r_g3d_detail_calc_inv_world_mtx =
+        crate::platform::guest_fn!(0x8024_2A40usize, fn(usize, usize) -> u32);
+    let nw4r_g3d_detail_calc_view_nrm_mtx =
+        crate::platform::guest_fn!(0x8024_2840usize, fn(usize, usize) -> u32);
+    let nw4r_g3d_detail_calc_view_tex_mtx =
+        crate::platform::guest_fn!(0x8024_2930usize, fn(usize, usize) -> u32);
+    let dc_flush_range_nosync =
+        crate::platform::guest_fn!(0x801A_C4D0usize, fn(usize, u32) -> usize);
     if count == 0 {
         return;
     }
@@ -33863,7 +33884,7 @@ pub unsafe fn nw4r_g3d_calc_view(composed: usize, normals: usize, matrices: usiz
     } else {
         call4(0x801c_0610, base as u32, matrices as u32, composed as u32, count);
     }
-    let scratch = nw4r_g3d_detail_workmem_get_billboard_mtx_temporary();
+    let scratch = crate::platform::guest_fn!(0x8025_0DE0usize, fn() -> usize)();
     let root = read_u32(node) as usize;
     let table = root.wrapping_add(NW4RCalcView::at(root).unk_70() as usize);
     for index in 0..count as usize {
@@ -34920,6 +34941,8 @@ pub unsafe fn float_nw4r_g3d_unnamed_g3d_resanmchr_cpp_calc_animation_fvs_nw4r_g
 /// and the two calls are literal; the purpose of the `+0x08`/`+0x18` overwrite
 /// and the meaning of the `0x8023DAA0` stage number are `// unknown:`.
 pub unsafe fn nw4r_g3d_apply_tex_srt_anm_result_802471e0(_arg0: u32, _arg1: u32, _arg2: u32) {
+    let nw4r_g3d_apply_tex_srt_anm_result_80247140 =
+        crate::platform::guest_fn!(0x8024_7140usize, fn(usize, usize));
     // observed 0x802471FC `lwz r0,0x0(r3)` (record from param 1),
     // 0x80247200 `mr r28,r5` (mask/slot base from param 3) and
     // 0x80247304 `mr r3,r27` (param 2 is the drawable selector).

@@ -2886,11 +2886,13 @@ pub unsafe fn egg_screen_convert_to_efb(
     param_4: *mut f32,
     param_5: *mut f32,
 ) {
+    let egg_screen_get_global_pos =
+        crate::platform::guest_fn!(0x802D_19F0usize, fn(usize, *mut f32, *mut f32));
     let egg_screen = EGGScreen::at(param_3);
     let local_28 = param_1 as f32;
     let local_24 = param_2 as f32;
 
-    platform::in_frame(0x802D_19F0, || egg_screen_get_global_pos(param_3, param_4, param_5));
+    egg_screen_get_global_pos(param_3, param_4, param_5);
     call_f32x2_u32x3(
         0x802C_6CE0,
         local_28,
@@ -3026,15 +3028,17 @@ pub unsafe fn egg_state_efb_release_efb(param_1: i32, param_2: i32) -> u32 {
 /// # Confidence
 /// high - the two guarded arms and the `0x80424824` token are literal.
 pub unsafe fn egg_state_efb_push_work_buffer(param_1: i32, param_2: u32) {
+    let egg_state_efb_release_efb =
+        crate::platform::guest_fn!(0x802D_21F0usize, fn(i32, i32) -> u32);
     let mode = SDA1_BASE - 0x5AFC;
     if param_1 == 0 {
         if platform::read_u32(mode) == 1 {
-            platform::in_frame(0x802D_21F0, || egg_state_efb_release_efb(0, platform::read_u32(0x8042_4824) as i32));
+            egg_state_efb_release_efb(0, platform::read_u32(0x8042_4824) as i32);
         }
-        platform::in_frame(0x802D_1E20, || egg_state_efb_capture_efb(1, 0, param_2));
+        crate::platform::call3(0x802D_1E20, 1, 0, param_2);
         platform::write_u32(mode, 0);
     } else if param_1 == 1 && platform::read_u32(mode) != 0 {
-        platform::in_frame(0x802D_1E20, || egg_state_efb_capture_efb(0, 0, param_2));
+        crate::platform::call3(0x802D_1E20, 0, 0, param_2);
         platform::write_u32(mode, 1);
     }
 }
@@ -8044,7 +8048,7 @@ pub unsafe fn egg_ex_effect_param_set_register_color(
     // observed 0x802DC110: `li r0,0x2000`; `slw r4,r0,r6`; `mr r5,r7`;
     // `bl 0x802DC5D0`; then six `lbz`/`stb` pairs at +0x48..+0x4e.
     let mask = 0x2000u32.checked_shl(index).unwrap_or(0);
-    egg_ex_effect_param_set_flag(object, mask, mode);
+    crate::platform::guest_fn!(0x802D_C5D0usize, fn(usize, u32, u32))(object, mask, mode);
     let base = object + index as usize * 8;
 
     let b0 = platform::read_u8(first);
@@ -8456,7 +8460,7 @@ pub unsafe fn num2dec(value: f64, input: usize, output: usize) {
     // the conversion (the records may alias).
     let mut exponent = Decimal::at(input).unk_2() as i16 as i32;
 
-    platform::in_frame(0x802D_E20C, || num2dec_internal(value, output));
+    crate::platform::guest_fn!(0x802D_E20Cusize, fn(f64, usize))(value, output);
 
     // observed 0x802DE394: `lbz r0,5(r30)`; `cmpwi r0,9`; `bgt` skips.
     if decimal.unk_5() >= 10 {
@@ -9605,7 +9609,7 @@ pub unsafe fn egg_ex_effect_param_get_life(object: usize) -> u16 {
 /// # Confidence
 /// high - the raw body passes mask `1` and stores `sth r4,0x0C`.
 pub unsafe fn egg_ex_effect_param_set_life(object: usize, value: u16) {
-    egg_ex_effect_param_set_flag(object, 1, 0);
+    crate::platform::guest_fn!(0x802D_C5D0usize, fn(usize, u32, u32))(object, 1, 0);
     EGGExEffectParam::at(object).set_unk_c(value);
 }
 
@@ -9696,7 +9700,7 @@ pub unsafe fn egg_ex_effect_param_get_emit_interval(object: usize) -> u16 {
 /// high - raw `0x802DBD64..0x802DBD74` shows mask `4` and
 /// `sth r4,0x14(r30)`.
 pub unsafe fn egg_ex_effect_param_set_emit_interval(object: usize, value: u16) {
-    egg_ex_effect_param_set_flag(object, 4, 0);
+    crate::platform::guest_fn!(0x802D_C5D0usize, fn(usize, u32, u32))(object, 4, 0);
     EGGExEffectParam::at(object).set_unk_14(value);
 }
 
@@ -16683,7 +16687,10 @@ pub unsafe fn egg_screen_get_pos_size_in_efb(this: usize) {
 /// six `lfs` immediately before the `0x802D3200` call fix that call's
 /// arguments even though the export prints them as "no arguments".
 pub unsafe fn egg_state_efb_shift_work_space_viewport_gx() -> usize {
-    let record = platform::in_frame(0x802D_17C0, || egg_screen_get_data_efb(platform::read_u32(PANEL_ROOT) as usize));
+    let egg_screen_get_data_efb = crate::platform::guest_fn!(0x802D_17C0usize, fn(usize) -> usize);
+    let egg_state_gx_get_scissor_safe_param =
+        crate::platform::guest_fn!(0x802D_3090usize, fn(*const f32, *mut i32));
+    let record = egg_screen_get_data_efb(platform::read_u32(PANEL_ROOT) as usize);
 
     platform::write_f32(PANEL_QUAD, platform::read_f32(PANEL_RECT));
     crate::game::layouts::GlbPanelQuadAt80424880::at(PANEL_QUAD as usize).set_unk_4( crate::game::layouts::GlbPanelRectAt80424850::at(PANEL_RECT as usize).unk_4());
@@ -16705,7 +16712,7 @@ pub unsafe fn egg_state_efb_shift_work_space_viewport_gx() -> usize {
     );
 
     let mut clip = crate::platform::GuestLocal::new( [0i32; 4]);
-    platform::in_frame(0x802D_3090, || egg_state_gx_get_scissor_safe_param(PANEL_QUAD as *const f32, clip.as_mut_ptr()));
+    egg_state_gx_get_scissor_safe_param(PANEL_QUAD as *const f32, clip.as_mut_ptr());
     platform::call4(
         0x802D_3230,
         clip[0] as u32,
@@ -16923,7 +16930,8 @@ unsafe fn snap_even(value: f32) -> f32 {
 /// inferred from how [`egg_state_efb_pop_work_buffer`] consumes the same slot words, and the two
 /// scale cells only exist at run time.
 pub unsafe fn egg_state_efb_capture_efb(index: u32, active: u32, token: u32) -> u32 {
-    let panel = platform::in_frame(0x802D_17C0, || egg_screen_get_data_efb(platform::read_u32(PANEL_ROOT) as usize));
+    let egg_screen_get_data_efb = crate::platform::guest_fn!(0x802D_17C0usize, fn(usize) -> usize);
+    let panel = egg_screen_get_data_efb(platform::read_u32(PANEL_ROOT) as usize);
     let slot = PANEL_SLOTS + (index as usize) * PANEL_SLOT_STRIDE;
     if platform::read_u32(slot) != 0 {
         return platform::read_u32(slot);
@@ -17512,6 +17520,10 @@ pub unsafe fn ptmf_scall_target(this: usize, pmf: Descriptor) -> (usize, usize) 
 /// carries a scoped `unused_assignments` allowance.
 #[allow(unused_assignments)]
 pub unsafe fn egg_ex_emitter_set_vel_spec_dir_add(this: usize) {
+    let egg_ex_effect_param_get_vel_spec_dir =
+        crate::platform::guest_fn!(0x802D_BFB0usize, fn(usize) -> usize);
+    let psmtx_mult_vec = crate::platform::guest_fn!(0x801C_1160usize, fn(usize, usize, usize));
+    let psmtx_inverse = crate::platform::guest_fn!(0x801C_07A0usize, fn(usize, usize) -> u32);
     let egg_ex_emitter = EGGExEmitter::at(this);
     let state = egg_ex_emitter.unk_b8() as usize;
     // observed: 0x802DBFB0 is `addi r3,r3,0x2c`, so the vector is the
@@ -17534,7 +17546,7 @@ pub unsafe fn egg_ex_emitter_set_vel_spec_dir_add(this: usize) {
     let inverse_ptr = inverse.as_mut_ptr() as usize;
     let aim_ptr = aim.as_mut_ptr() as usize;
 
-    platform::in_frame(0x8028_9070, || crate::render::gx_band::nw4r_ef_emitter_calc_global_mtx(this, object_ptr));
+    crate::platform::guest_fn!(0x8028_9070usize, fn(usize, usize) -> usize)(this, object_ptr);
     // observed: `stfs f1,0x2C/0x3C/0x4C(r1)` -- the translation column of the
     // object matrix (words 3, 7 and 11) is overwritten with the seed.
     object_matrix[3] = axis_x.to_bits();
@@ -17553,8 +17565,8 @@ pub unsafe fn egg_ex_emitter_set_vel_spec_dir_add(this: usize) {
     );
 
     // observed: basis first, then the object matrix; both write back into `aim`.
-    crate::runtime::dvd::psmtx_mult_vec(basis_ptr, aim_ptr, aim_ptr);
-    crate::runtime::dvd::psmtx_mult_vec(object_ptr, aim_ptr, aim_ptr);
+    psmtx_mult_vec(basis_ptr, aim_ptr, aim_ptr);
+    psmtx_mult_vec(object_ptr, aim_ptr, aim_ptr);
 
     // observed: the `ps_add` pair plus the two `W=1` single loads add the three
     // source components into the aim vector.
@@ -17562,13 +17574,13 @@ pub unsafe fn egg_ex_emitter_set_vel_spec_dir_add(this: usize) {
     aim[1] += crate::game::layouts::RecEggExEmitterSetVelSpecDirAddSource::at(source as usize).unk_4();
     aim[2] += crate::game::layouts::RecEggExEmitterSetVelSpecDirAddSource::at(source as usize).unk_8();
 
-    crate::runtime::dvd::psvec_normalize(aim_ptr, aim_ptr);
+    crate::platform::guest_fn!(0x801C_1470usize, fn(usize, usize))(aim_ptr, aim_ptr);
 
     // observed: a 12-byte scratch record at `r1+0x08`.
     let mut vector = crate::platform::GuestLocal::new( [0u32; 3]);
     let vector_ptr = vector.as_mut_ptr() as usize;
-    if crate::runtime::dvd::psmtx_inverse(object_ptr, inverse_ptr) != 0 {
-        crate::runtime::dvd::psmtx_mult_vec(inverse_ptr, aim_ptr, vector_ptr);
+    if psmtx_inverse(object_ptr, inverse_ptr) != 0 {
+        psmtx_mult_vec(inverse_ptr, aim_ptr, vector_ptr);
         let acos =
             crate::engine::main_loop::ieee754_acos(crate::game::layouts::RecEggExEmitterSetVelSpecDirAddVectorPtr::at(vector_ptr as usize).unk_4() as f64) as f32;
         egg_ex_emitter.set_unk_84(acos);

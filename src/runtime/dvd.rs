@@ -9291,6 +9291,8 @@ pub unsafe fn alloc_from_head(heap: usize, size: u32, align: u32) -> usize {
 /// # Confidence
 /// high - the scan predicates and split call are literal.
 pub unsafe fn alloc_from_tail(heap: usize, size: u32, align: u32) -> usize {
+    let alloc_used_block_from_free_block =
+        crate::platform::guest_fn!(0x801D_3E30usize, fn(usize, usize, u32, u32, u32) -> usize);
     let mut found = 0usize;
     let mut best = 0xFFFF_FFFFu32;
     let mut node = HeapHead801d39c0::at(heap).unk_40() as usize;
@@ -9322,7 +9324,7 @@ pub unsafe fn alloc_from_tail(heap: usize, size: u32, align: u32) -> usize {
     if found == 0 {
         0
     } else {
-        platform::in_frame(0x801D_3E30, || alloc_used_block_from_free_block(heap + HeapHead801d39c0::OFFSET_UNK_3C, found, saved, size, 1))
+        alloc_used_block_from_free_block(heap + HeapHead801d39c0::OFFSET_UNK_3C, found, saved, size, 1)
     }
 }
 
@@ -10325,6 +10327,8 @@ pub unsafe fn mem_adjust_frm_heap(heap: usize) -> usize {
 /// medium - the geometry checks and block chain are literal; the first two
 /// arguments come from the `FUN_802DCD74` pair, not a symbol.
 pub unsafe fn mem_create_unit_heap_ex(base: usize, heap: usize, len: u32, elem: u32) -> usize {
+    let me_mi_init_heap_head =
+        crate::platform::guest_fn!(0x801D_39C0usize, fn(usize, u32, u32, u32, u32));
     // observed 0x801D5194: `addi r8,r3,3` - the descriptor comes from r3 (`base`);
     // r4 (`heap`) is the span, used only for `end`.
     let header = base.wrapping_add(3) & 0xFFFF_FFFC;
@@ -10342,7 +10346,7 @@ pub unsafe fn mem_create_unit_heap_ex(base: usize, heap: usize, len: u32, elem: 
     if count == 0 {
         return 0;
     }
-    platform::in_frame(0x801D_39C0, || me_mi_init_heap_head(header, HEAP_TAG_UNTH, arena as u32, (count * stride + arena as u32) as u32, 0));
+    me_mi_init_heap_head(header, HEAP_TAG_UNTH, arena as u32, (count * stride + arena as u32) as u32, 0);
     count = count.wrapping_sub(1);
     HeapHead801d39c0::at(header as usize).set_unk_3c(arena as u32);
     HeapHead801d39c0::at(header as usize).set_unk_40(stride);
@@ -20102,6 +20106,8 @@ pub unsafe fn psmtx_copy(src: usize, dst: usize) {
 /// medium - the three cross/normalise calls and the three translation dots are
 /// literal; the axis names are inferred from the cross-product order.
 pub unsafe fn c_mtx_look_at(out: usize, eye: usize, up: usize, target: usize) {
+    let psvec_normalize = crate::platform::guest_fn!(0x801C_1470usize, fn(usize, usize));
+    let psvec_cross_product = crate::platform::guest_fn!(0x801C_1530usize, fn(usize, usize, usize));
     let mut dir = crate::platform::GuestLocal::new( [0.0f32; 3]);
     let mut right = crate::platform::GuestLocal::new( [0.0f32; 3]);
     let mut upv = crate::platform::GuestLocal::new( [0.0f32; 3]);
@@ -20633,6 +20639,9 @@ pub unsafe fn psvec_cross_product(a: usize, b: usize, out: usize) {
 /// medium - the call sequence and the guard are literal; the threshold constant
 /// is read from SDA2 and its value is not established here.
 pub unsafe fn c_vec_half_angle(a: usize, b: usize, out: usize) {
+    let psvec_normalize = crate::platform::guest_fn!(0x801C_1470usize, fn(usize, usize));
+    let psvec_add = crate::platform::guest_fn!(0x801C_13F0usize, fn(usize, usize, usize));
+    let psvec_dot_product = crate::platform::guest_fn!(0x801C_1510usize, fn(usize, usize) -> f32);
     let mut va = crate::platform::GuestLocal::new( [0.0f32; 3]);
     let mut vb = crate::platform::GuestLocal::new( [0.0f32; 3]);
     let mut cross = crate::platform::GuestLocal::new( [0.0f32; 3]);
@@ -24771,7 +24780,7 @@ pub unsafe fn rc_search(model: usize, code: u32, range: u32, low: u32) -> u32 {
 /// and the byte-emitting caller [`cx_read_uncomp_lrc`]. The trailing call to the
 /// `0x802DCDB8` register-restore helper is the function epilogue, not a call.
 pub unsafe fn rc_get_data(input: usize, model: usize, state: usize, budget: u32, consumed: usize) -> u32 {
-    let symbol = rc_search(
+    let symbol = crate::platform::guest_fn!(0x801D_7950usize, fn(usize, u32, u32, u32) -> u32)(
         model,
         RcCoder801d79f0::at(state).unk_8(),
         RcCoder801d79f0::at(state).unk_4(),
@@ -24789,7 +24798,7 @@ pub unsafe fn rc_get_data(input: usize, model: usize, state: usize, budget: u32,
         low.wrapping_add(unit.wrapping_mul(platform::read_u32(cum + index))),
     );
     RcCoder801d79f0::at(state).set_unk_4(unit.wrapping_mul(platform::read_u32(freq + index)));
-    rc_add_count(model, symbol & 0xFFFF);
+    crate::platform::guest_fn!(0x801D_7760usize, fn(usize, u32))(model, symbol & 0xFFFF);
 
     let mut used: i32 = 0;
     let mut left = budget;
@@ -28960,6 +28969,7 @@ unsafe fn dvd_take_bits(
 /// sibling decoder, and the meaning of the 16-bit table-budget field is
 /// `// unknown:` beyond "bits available to the table".
 pub unsafe fn cx_read_uncomp_lh(state: usize, input: usize, length: u32) -> i32 {
+    let c_xi_lh_verify_table = crate::platform::guest_fn!(0x801D_82E0usize, fn(usize, u32) -> u32);
     let mut src = input;
     let mut remaining = length;
     let mut acc = CxUncompContext801d6850::at(state).unk_89c();
@@ -30935,6 +30945,16 @@ pub unsafe fn gx_send_flush_prim() {
 /// record field roles and the small-data constants are `// inferred:` and their
 /// values are not established here.
 pub unsafe fn gx_init_gx() {
+    let gx_set_tex_coord_gen2 =
+        crate::platform::guest_fn!(0x801C_47D0usize, fn(u32, u32, u32, u32, u32, u32));
+    let gx_set_scissor = crate::platform::guest_fn!(0x801C_9C60usize, fn(i32, i32, i32, i32));
+    let gx_set_chan_amb_color = crate::platform::guest_fn!(0x801C_6900usize, fn(i32, usize));
+    let gx_set_chan_mat_color = crate::platform::guest_fn!(0x801C_69E0usize, fn(u32, usize));
+    let gx_load_tex_obj = crate::platform::guest_fn!(0x801C_74C0usize, fn(usize, u32));
+    let gx_set_tev_swap_mode_table =
+        crate::platform::guest_fn!(0x801C_8640usize, fn(u32, u32, u32, u32, u32));
+    let gx_set_disp_copy_src = crate::platform::guest_fn!(0x801C_5920usize, fn(u32, u32, i32, i32));
+    let gx_set_disp_copy_y_scale = crate::platform::guest_fn!(0x801C_5DF0usize, fn(f32) -> u32);
     let state = gx_state_base();
     // observed: `0x4EF0`/`0x4EE4` are read as single-precision; `0x4EEC`/`0x4EE8`
     // are copied as raw words into the FIFO emitters.
@@ -30953,28 +30973,28 @@ pub unsafe fn gx_init_gx() {
 
     // observed: `addi r3,r1,0x1C`: the colour word's stack slot, not its value.
     let color_slot = crate::platform::GuestLocal::new(color);
-    gx_set_copy_clear(color_slot.as_ptr() as u32, 0x00FF_FFFF);
+    crate::platform::call2(0x801C_5EC0, color_slot.as_ptr() as u32, 0x00FF_FFFF);
 
     // observed: texcoord 0-7 get a type-1 generator whose format is index + 4.
     for index in 0..8u32 {
         gx_set_tex_coord_gen2(index, 1, index + 4, 0x3C, 0, 0x7D);
     }
-    gx_set_num_tex_gens(1);
-    gx_clear_vtx_desc();
-    gx_invalidate_vtx_cache();
+    crate::platform::call1(0x801C_4A20, 1);
+    crate::platform::call0(0x801C_4070);
+    crate::platform::call0(0x801C_47C0);
     // observed: texcoord records 9-0x18 are cleared with the state block as the
     // second argument.
     for index in 9..0x19u32 {
-        gx_set_array(index, state as u32, 0);
+        crate::platform::call3(0x801C_4780, index, state as u32, 0);
     }
     for index in 0..8u32 {
-        gx_set_vtx_attr_fmtv(index, GX_TEXCOORD_GEN_TABLE);
+        crate::platform::guest_fn!(0x801C_4250usize, fn(u32, usize))(index, GX_TEXCOORD_GEN_TABLE);
     }
 
-    gx_set_line_width(6, 0);
-    gx_set_point_size(6, 0);
+    crate::platform::call2(0x801C_57A0, 6, 0);
+    crate::platform::call2(0x801C_57E0, 6, 0);
     for index in 0..8i32 {
-        gx_enable_tex_offsets(index, 0, 0);
+        crate::platform::guest_fn!(0x801C_5820usize, fn(i32, u32, u32))(index, 0, 0);
     }
 
     // observed: a twelve-word 3x4 block with `diagonal` on the diagonal and
@@ -30984,9 +31004,9 @@ pub unsafe fn gx_init_gx() {
     matrix[5] = diagonal.to_bits();
     matrix[10] = diagonal.to_bits();
     let matrix_addr = matrix.as_ptr() as usize;
-    gx_load_pos_mtx_imm(matrix_addr, 0);
-    gx_load_nrm_mtx_imm(matrix_addr, 0);
-    gx_set_current_mtx(0);
+    crate::platform::guest_fn!(0x801C_9940usize, fn(usize, u32))(matrix_addr, 0);
+    crate::platform::guest_fn!(0x801C_99C0usize, fn(usize, u32))(matrix_addr, 0);
+    crate::platform::call1(0x801C_9A60, 0);
     platform::call3(0x801C_9A80, matrix_addr as u32, 0x3C, 0);
     platform::call3(0x801C_9A80, matrix_addr as u32, 0x7D, 0);
 
@@ -30996,7 +31016,7 @@ pub unsafe fn gx_init_gx() {
     // observed: `CONCAT44(0x43300000, half) - 2^52` is the compiler's
     // integer-to-double conversion, so the two expressions are the halfwords as
     // floats.
-    gx_set_viewport_801c9c10(
+    crate::platform::guest_fn!(0x801C_9C10usize, fn(f64, f64, f64, f64, f64, f64))(
         off_diagonal as f64,
         off_diagonal as f64,
         width as f32 as f64,
@@ -31005,14 +31025,14 @@ pub unsafe fn gx_init_gx() {
         diagonal as f64,
     );
 
-    gx_set_projectionv(GX_STATE_BLOCK_0D30);
-    gx_set_gen_mode();
-    gx_set_co_planar(0);
-    gx_set_cull_mode(2);
-    gx_set_clip_mode(0);
+    crate::platform::guest_fn!(0x801C_98B0usize, fn(usize))(GX_STATE_BLOCK_0D30);
+    crate::platform::call0(0x801C_58F0);
+    crate::platform::call1(0x801C_58B0, 0);
+    crate::platform::call1(0x801C_5860, 2);
+    crate::platform::call1(0x801C_9D60, 0);
     gx_set_scissor(0, 0, width as i32, height as i32);
-    gx_set_scissor_box_offset(0, 0);
-    gx_set_num_chans(0);
+    crate::platform::guest_fn!(0x801C_9D20usize, fn(i32, i32))(0, 0);
+    crate::platform::call1(0x801C_6AC0, 0);
 
     // observed: two texture objects (selectors 4 and 5) with the same 7-argument
     // format word and the shared `0x4EE8` image word.
@@ -31027,11 +31047,11 @@ pub unsafe fn gx_init_gx() {
     let mut texture_image_hi = crate::platform::GuestLocal::new( image);
     gx_set_chan_mat_color(5, (texture_image_hi.as_mut_ptr() as *mut u32) as usize);
 
-    platform::in_frame(0x801C_76C0, || gx_invalidate_tex_all());
-    gx_set_tex_region_callback(0x801C_19F0);
-    gx_set_tlut_region_callback(0x801C_1AE0);
+    crate::platform::call0(0x801C_76C0);
+    crate::platform::call1(0x801C_7710, 0x801C_19F0);
+    crate::platform::call1(0x801C_7730, 0x801C_1AE0);
     let mut object = crate::platform::GuestLocal::new( [0u32; 8]);
-    platform::in_frame(0x801C_6D90, || gx_init_tex_obj(
+    crate::platform::guest_fn!(0x801C_6D90usize, fn(usize, u32, u32, u32, u32, u32, u32, u32))(
         object.as_mut_ptr() as usize,
         GX_TEXTURE_FORMAT_TABLE as u32,
         4,
@@ -31040,38 +31060,38 @@ pub unsafe fn gx_init_gx() {
         0,
         0,
         0,
-    ));
+    );
     for index in 0..8u32 {
-        platform::in_frame(0x801C_74C0, || gx_load_tex_obj(object.as_mut_ptr() as usize, index));
+        gx_load_tex_obj(object.as_mut_ptr() as usize, index);
     }
 
     // observed: eight generated texcoords, then eight constant 0xFF entries.
     for index in 0..8u32 {
-        gx_set_tev_order(index, index, index, 4);
+        crate::platform::call4(0x801C_8790, index, index, index, 4);
     }
     for index in 8..0x10u32 {
-        gx_set_tev_order(index, 0xFF, 0xFF, 0xFF);
+        crate::platform::call4(0x801C_8790, index, 0xFF, 0xFF, 0xFF);
     }
-    gx_set_num_tev_stages(1);
-    gx_set_tev_op(0, 3);
-    gx_set_alpha_compare(7, 0, 0, 7, 0);
+    crate::platform::call1(0x801C_88F0, 1);
+    crate::platform::call2(0x801C_8250, 0, 3);
+    crate::platform::guest_fn!(0x801C_86C0usize, fn(u32, u32, u32, u32, u32))(7, 0, 0, 7, 0);
     platform::call3(0x801C_8700, 0, 0x11, 0);
 
     for index in 0..0x10u32 {
-        gx_set_tev_k_color_sel(index, 6);
-        gx_set_tev_k_alpha_sel(index, 0);
-        gx_set_tev_swap_mode(index, 0, 0);
+        crate::platform::call2(0x801C_8560, index, 6);
+        crate::platform::call2(0x801C_85B0, index, 0);
+        crate::platform::call3(0x801C_8600, index, 0, 0);
     }
     gx_set_tev_swap_mode_table(0, 0, 1, 2, 3);
     gx_set_tev_swap_mode_table(1, 0, 0, 0, 3);
     gx_set_tev_swap_mode_table(2, 1, 1, 1, 3);
     gx_set_tev_swap_mode_table(3, 2, 2, 2, 3);
     for index in 0..0x10u32 {
-        platform::in_frame(0x801C_8130, || gx_set_tev_direct(index));
+        crate::platform::call1(0x801C_8130, index);
     }
-    gx_set_num_ind_stages(0);
+    crate::platform::call1(0x801C_8110, 0);
     for select in 0..4u32 {
-        gx_set_ind_tex_coord_scale(select, 0, 0);
+        crate::platform::call3(0x801C_7F40, select, 0, 0);
     }
 
     // observed: the fog setup takes four doubles and a pointer to the six-word
@@ -31088,44 +31108,44 @@ pub unsafe fn gx_init_gx() {
     );
 
     platform::call3(0x801C_8CB0, 0, 0, 0);
-    gx_set_blend_mode(0, 4, 5, 0);
-    gx_set_color_update(1);
-    gx_set_alpha_update(1);
-    gx_set_z_mode(1, 3, 1);
-    gx_set_z_comp_loc(1);
-    gx_set_dither(1);
-    gx_set_dst_alpha(0, 0);
-    gx_set_pixel_fmt(0, 0);
-    gx_set_field_mask(1, 1);
-    platform::in_frame(0x801C_9030, || gx_set_field_mode(
+    crate::platform::call4(0x801C_8DC0, 0, 4, 5, 0);
+    crate::platform::call1(0x801C_8E10, 1);
+    crate::platform::call1(0x801C_8E40, 1);
+    crate::platform::call3(0x801C_8E70, 1, 3, 1);
+    crate::platform::call1(0x801C_8EB0, 1);
+    crate::platform::call1(0x801C_8F90, 1);
+    crate::platform::call2(0x801C_8FC0, 0, 0);
+    crate::platform::guest_fn!(0x801C_8EE0usize, fn(i32, u32))(0, 0);
+    crate::platform::call2(0x801C_8FF0, 1, 1);
+    crate::platform::guest_fn!(0x801C_9030usize, fn(u32, u32))(
         GXRenderModeObj::at(mode as usize).unk_18() as u32,
         (GXRenderModeObj::at(mode as usize).unk_10() as u32 == (GXRenderModeObj::at(mode as usize).unk_8() as u32) << 1) as u32,
-    ));
+    );
     gx_set_disp_copy_src(0, 0, width as i32, height as i32);
     platform::call2(0x801C_59A0, width as u32, height as u32);
-    platform::in_frame(0x801C_5DF0, || gx_set_disp_copy_y_scale(second_width as f32 / height as f32));
-    gx_set_copy_clamp(3);
+    gx_set_disp_copy_y_scale(second_width as f32 / height as f32);
+    crate::platform::call1(0x801C_5B00, 3);
     // observed: the record supplies the sample table at +0x1A (24 bytes) and
     // the vertical filter at +0x32 (7 bytes, behind the +0x19 enable byte).
-    gx_set_copy_filter(
+    crate::platform::guest_fn!(0x801C_5F40usize, fn(u32, usize, u32, usize))(
         GXRenderModeObj::at(mode as usize).unk_19() as u32,
         mode + 0x1A,
         1,
         mode + 0x32,
     );
-    gx_set_disp_copy_gamma(0);
-    gx_set_disp_copy_frame2_field(0);
-    gx_clear_bounding_box();
-    gx_poke_color_update(1);
-    gx_poke_alpha_update(1);
-    gx_poke_dither(0);
-    gx_poke_blend_mode(0, 0, 1, 0xF);
-    gx_poke_alpha_mode(7, 0);
-    gx_poke_alpha_read(1);
-    gx_poke_dst_alpha(0, 0);
-    gx_poke_z_mode(1, 7, 1);
-    gx_set_gp_metric(0x23, 0x16);
-    gx_clear_gp_metric();
+    crate::platform::call1(0x801C_6130, 0);
+    crate::platform::call1(0x801C_5AE0, 0);
+    crate::platform::call0(0x801C_63F0);
+    crate::platform::guest_fn!(0x801C_5050usize, fn(u16))(1);
+    crate::platform::guest_fn!(0x801C_4FD0usize, fn(u16))(1);
+    crate::platform::guest_fn!(0x801C_5090usize, fn(u16))(0);
+    crate::platform::guest_fn!(0x801C_4FF0usize, fn(i32, u16, u16, i16))(0, 0, 1, 0xF);
+    crate::platform::guest_fn!(0x801C_4FA0usize, fn(i16, u16))(7, 0);
+    crate::platform::guest_fn!(0x801C_4FB0usize, fn(u16))(1);
+    crate::platform::guest_fn!(0x801C_5070usize, fn(u16, u16))(0, 0);
+    crate::platform::guest_fn!(0x801C_50B0usize, fn(u16, u16, u16))(1, 7, 1);
+    crate::platform::call2(0x801C_9E20, 0x23, 0x16);
+    crate::platform::call0(0x801C_A640);
 }
 
 // ---------------------------------------------------------------------------
@@ -31398,6 +31418,8 @@ pub unsafe fn psmtx_rot_trig(sine: f32, cosine: f32, out: usize, axis: u32) {
 /// high - the call sequence and the `r3`/`r4` shuffle are literal, and the
 /// callee is the already-translated [`psmtx_rot_axis_rad_internal`].
 pub unsafe fn psmtx_rot_axis_rad(angle: f64, out: usize, axis: usize) {
+    let psmtx_rot_axis_rad_internal =
+        crate::platform::guest_fn!(0x801C_0AA0usize, fn(f32, f32, usize, usize));
     let sine = fp_sin_f64(angle) as f32;
     let cosine = fp_cos_f64(angle) as f32;
     psmtx_rot_axis_rad_internal(sine, cosine, out, axis);

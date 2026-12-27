@@ -1918,10 +1918,10 @@ pub unsafe fn wpad_get_info_async(channel: u32, buffer: u32, callback: u32) -> i
 pub unsafe fn wpad_control_led(channel: u32, value: u32, callback: u32) -> i32 {
     let control = kpad_control(channel);
 
-    let token = disable_interrupts();
+    let token = crate::platform::guest_fn!(0x801B_1140usize, fn() -> u32)();
     let link = WPADControlBlock::at(control).unk_8bc();
     let connected = WPADControlBlock::at(control).unk_8dc();
-    restore_interrupts(token);
+    crate::platform::call1(0x801B_1180, token);
 
     let mut result: i32 = link;
     if link != -1 {
@@ -2584,10 +2584,10 @@ pub unsafe fn wpad_init_connection_callback(channel: u32, result: i32) {
         return;
     }
 
-    let token = disable_interrupts();
+    let token = crate::platform::guest_fn!(0x801B_1140usize, fn() -> u32)();
     WPADControlBlock::at(control).set_unk_8e0((result == 0) as u32);
     WPADControlBlock::at(control).set_unk_8bc(0);
-    restore_interrupts(token);
+    crate::platform::call1(0x801B_1180, token);
 
     let version = if WPADControlBlock::at(control).unk_8e0() != 0 {
         SDA_WPAD_5E78 as u32
@@ -2601,12 +2601,12 @@ pub unsafe fn wpad_init_connection_callback(channel: u32, result: i32) {
         mask = 1u32 << channel;
     }
 
-    let _ = platform::in_frame(0x801E_4C50, || wpa_di_send_set_report_type(
+    let _ = crate::platform::guest_fn!(0x801E_4C50usize, fn(usize, u32, u32, u32) -> bool)(
         (control + WPADControlBlock::OFFSET_UNK_160) as usize,
         0,
         WPADControlBlock::at(control).unk_98e() as u32,
         FN_801DFD10,
-    ));
+    );
 
     // observed: kind 0x1A, u16 +0x1A = 1, completion callback at +0x2C.
     // The rest is the stale stack template at r1+0x200 the original loads
@@ -3255,7 +3255,7 @@ pub unsafe fn wpa_di_send_set_report_type(ring: usize, command: u32, flag: u32, 
     block[0x1B] = 2;
     kpad_block_set_u32(&mut block, 0x2C, callback);
 
-    let token = disable_interrupts();
+    let token = crate::platform::guest_fn!(0x801B_1140usize, fn() -> u32)();
     let capacity = WpadRingHeader801e4a40::at(ring).unk_8();
     let count = kpad_ring_count(ring);
     let inserted = capacity.wrapping_sub(1) != count;
@@ -3274,7 +3274,7 @@ pub unsafe fn wpa_di_send_set_report_type(ring: usize, command: u32, flag: u32, 
         };
         WpadRingHeader801e4a40::at(ring).set_unk_1(next);
     }
-    restore_interrupts(token);
+    crate::platform::call1(0x801B_1180, token);
     inserted
 }
 
@@ -4134,7 +4134,7 @@ pub unsafe fn wpa_di_hid_parser(channel: u32, report: usize) -> i32 {
 pub unsafe fn a1_21_user_data(channel: u32, report: usize, out: usize) {
     let control = kpad_control(channel);
     let disabled_msr = crate::runtime::os::get_msr() & !0x8000;
-    let token = disable_interrupts();
+    let token = crate::platform::guest_fn!(0x801B_1140usize, fn() -> u32)();
 
     if platform::read_u8(report + 3) & 0x0F != 0 {
         platform::call2(OS_REPORT, MSG_READ_ERROR, disabled_msr);
@@ -4199,16 +4199,16 @@ pub unsafe fn a1_21_user_data(channel: u32, report: usize, out: usize) {
                 platform::call2(KPAD_CALIBRATION_FINALIZE, channel, result);
             }
             if WPADControlBlock::at(control).unk_978() == 0x04A4_0020 {
-                platform::in_frame(0x801E_60B0, || wpad_get_ext_config(channel, result));
+                crate::platform::call2(0x801E_60B0, channel, result);
             }
             if WPADControlBlock::at(control).unk_978() == 0x04A4_00FA {
-                platform::in_frame(0x801E_65F0, || wpad_get_ext_type(channel, result as i32));
+                crate::platform::guest_fn!(0x801E_65F0usize, fn(u32, i32))(channel, result as i32);
             }
             if WPADControlBlock::at(control).unk_978() == 0x2A {
-                platform::in_frame(0x801E_6A30, || wpad_get_game_info(channel, result, 0));
+                crate::platform::call3(0x801E_6A30, channel, result, 0);
             }
             if WPADControlBlock::at(control).unk_978() == 0x62 {
-                platform::in_frame(0x801E_6A30, || wpad_get_game_info(channel, result, 1));
+                crate::platform::call3(0x801E_6A30, channel, result, 1);
             }
 
             let callback = WPADControlBlock::at(control).unk_89c();
@@ -4235,7 +4235,7 @@ pub unsafe fn a1_21_user_data(channel: u32, report: usize, out: usize) {
         KpadStatus801e6d10::at(out).set_unk_29(0xFC);
     }
 
-    restore_interrupts(token);
+    crate::platform::call1(0x801B_1180, token);
 }
 
 /// Decodes the balance-board load-cell samples and rotates them into the
@@ -5458,6 +5458,7 @@ pub unsafe fn bta_hh_sdp_cback(status: u32, result: u16, event: usize) {
 /// medium - the SDP call and buffer size are exact; the control fields are
 /// named by their observed use.
 pub unsafe fn bta_hh_start_sdp(control: usize, event: usize) {
+    let bta_hh_sm_execute = crate::platform::guest_fn!(0x801F_F970usize, fn(usize, u32, usize));
     let mut message = crate::platform::GuestLocal::new( [0u8; 11]);
     message[0] = 0x10;
     platform::write_u8(control + BTAHHDeviceCB::OFFSET_UNK_14, BtaHhSdpEvent::at(event).unk_e());
@@ -5490,7 +5491,7 @@ pub unsafe fn bta_hh_start_sdp(control: usize, event: usize) {
             }
         }
         if message[0] != 0 {
-            platform::in_frame(0x801F_F970, || bta_hh_sm_execute(control, 0x1707, message.as_ptr() as usize));
+            bta_hh_sm_execute(control, 0x1707, message.as_ptr() as usize);
         }
     } else {
         message[0] = 0;
@@ -5525,7 +5526,7 @@ pub unsafe fn bta_hh_start_sdp(control: usize, event: usize) {
                 );
             }
         }
-        platform::in_frame(0x801F_F970, || bta_hh_sm_execute(control, 0x1707, message.as_ptr() as usize));
+        bta_hh_sm_execute(control, 0x1707, message.as_ptr() as usize);
     }
 }
 
@@ -7135,24 +7136,26 @@ pub unsafe fn wpad_write_ext_reg(
     register: u32,
     callback: u32,
 ) -> i32 {
+    let wpa_di_send_write_data =
+        crate::platform::guest_fn!(0x801E_5080usize, fn(usize, u32, u32, u32, u32) -> bool);
     let control = kpad_control(channel);
-    let token = disable_interrupts();
+    let token = crate::platform::guest_fn!(0x801B_1140usize, fn() -> u32)();
     let link = WPADControlBlock::at(control).unk_8bc() as u32;
     let connected = WPADControlBlock::at(control).unk_8dc();
-    restore_interrupts(token);
+    crate::platform::call1(0x801B_1180, token);
 
     let mut result = link;
     if link != 0xFFFF_FFFF {
         if connected == 0 {
             result = 0xFFFF_FFFE;
         } else {
-            let queued = platform::in_frame(0x801E_5080, || wpa_di_send_write_data(
+            let queued = wpa_di_send_write_data(
                 (control + WPADControlBlock::OFFSET_UNK_160) as usize,
                 buffer,
                 len,
                 register | 0x04A4_0000,
                 callback,
-            ));
+            );
             result = if queued { 0 } else { 0xFFFF_FFFE };
         }
     }
@@ -8813,7 +8816,7 @@ pub unsafe fn gki_remove_from_queue(list: usize, buffer: usize) -> usize {
 /// high - the memset length, the three cleared words and the push are literal.
 pub unsafe fn gki_init() {
     platform::call3(MEMSET, GKI_CRITICAL_DEPTH as u32, 0, 0x28AE0);
-    platform::in_frame(0x801F_6CE0, || gki_buffer_init());
+    crate::platform::call0(0x801F_6CE0);
     platform::call0(GKI_CLEAR_STATS);
     platform::write_u8(GKI_INITIALISED, 1);
     platform::write_u32(GKI_CONFIG_WORD, 0);
@@ -10076,18 +10079,19 @@ pub unsafe fn ptim_init(list: usize, period: u32, kind: u8) {
 /// medium - the loop shapes are literal, but the send's implicit `r3`
 /// argument and the `+4` byte's task-id role are inferred.
 pub unsafe fn ptim_timer_update(list: usize) {
+    let gki_update_timer_list = crate::platform::guest_fn!(0x801F_8240usize, fn(usize, i32) -> u32);
     gki_update_timer_list(list, TimerList801f8220::at(list).unk_c());
     let mut head = platform::read_u32(list) as usize;
     while head != 0 && (TimerNode801f8240::at(head).unk_c()) < 1 {
-        gki_remove_from_timer_list(list, head);
+        crate::platform::guest_fn!(0x801F_83C0usize, fn(usize, usize))(list, head);
         let callback = TimerNode801f8240::at(head).unk_8();
         if callback == 0 {
             let event = TimerNode801f8240::at(head).unk_14();
             if event != 0 {
-                let buffer = platform::in_frame(0x801F_6FB0, || gki_getbuf(8));
+                let buffer = crate::platform::guest_fn!(0x801F_6FB0usize, fn(u32) -> usize)(8);
                 if buffer != 0 {
                     platform::write_u16(buffer, event);
-                    bta_sys_sendmsg(buffer);
+                    crate::platform::guest_fn!(0x801F_A850usize, fn(usize))(buffer);
                 }
             }
         } else {
@@ -10096,7 +10100,7 @@ pub unsafe fn ptim_timer_update(list: usize) {
         head = platform::read_u32(list) as usize;
     }
     if head == 0 {
-        platform::in_frame(0x801F_8190, || gki_stop_timer(TimerList801f8220::at(list).unk_10() as u32));
+        crate::platform::call1(0x801F_8190, TimerList801f8220::at(list).unk_10() as u32);
     }
 }
 
@@ -12068,8 +12072,8 @@ pub unsafe fn bta_init() -> u32 {
 pub unsafe fn bta_clean_up(mode: u32) {
     platform::write_u32(SDA_HID_MODE_4AF4, mode);
     platform::call1(WPAD_ALARM_STOP, HID_ALARM_OBJECT as u32);
-    bte_hcisu_close();
-    platform::in_frame(0x801F_8580, || gki_shutdown());
+    crate::platform::call0(0x801F_9BE0);
+    crate::platform::call0(0x801F_8580);
 }
 
 /// Resets the HID-host transport counters and re-arms the sub-modules.
@@ -19117,20 +19121,21 @@ pub unsafe fn wud_init() -> u32 {
 /// alarm period are literal; the outer interrupt save/restore pair is folded
 /// into one token because the export's nested lock is an artifact.
 pub unsafe fn wud_vendor_specific_event_stack_callback(_context: u32, event: usize) {
+    let disable_interrupts = crate::platform::guest_fn!(0x801B_1140usize, fn() -> u32);
     let kind = platform::read_u8(event);
     if kind == 8 {
         // observed: "__wudProcSyncEvent()".
-        wud_debug_print();
+        crate::platform::call0(0x801F_6A70);
         let token = disable_interrupts();
         let idle = platform::read_u8(BTA_HH_PENDING_MODE) == 0
             && platform::read_u8(BT_OPEN_STATE_312D) == 0
             && platform::read_u8(BT_OPEN_STATE_312F) == 4
             && platform::read_u8(BT_OPEN_STATE_3130) == 6;
-        restore_interrupts(token);
+        crate::platform::call1(0x801B_1180, token);
         if idle {
             let token = disable_interrupts();
             let callback = platform::read_u32(WUD_PAIR_CALLBACK_3120);
-            restore_interrupts(token);
+            crate::platform::call1(0x801B_1180, token);
             if callback == 0 {
                 platform::call4(WUD_CONNECT_START, 0, 3, 0, 0);
             } else {
@@ -19139,7 +19144,7 @@ pub unsafe fn wud_vendor_specific_event_stack_callback(_context: u32, event: usi
         }
     } else if kind == 9 {
         // observed: "__wudProcDeleteEvent()".
-        wud_debug_print();
+        crate::platform::call0(0x801F_6A70);
         let outer = disable_interrupts();
         let callback = platform::read_u32(WUD_CLEAR_CALLBACK);
         let inner = disable_interrupts();
@@ -19147,22 +19152,22 @@ pub unsafe fn wud_vendor_specific_event_stack_callback(_context: u32, event: usi
             && platform::read_u8(BT_OPEN_STATE_312D) == 0
             && platform::read_u8(BT_OPEN_STATE_312F) == 4
             && platform::read_u8(BT_OPEN_STATE_3130) == 6;
-        restore_interrupts(inner);
-        restore_interrupts(outer);
+        crate::platform::call1(0x801B_1180, inner);
+        crate::platform::call1(0x801B_1180, outer);
 
         if callback == 0 {
             // observed: "WUDStartClearDevice".
-            wud_debug_print();
+            crate::platform::call0(0x801F_6A70);
             let token = disable_interrupts();
             let link_state = platform::read_u8(BT_LINK_STATE);
-            restore_interrupts(token);
+            crate::platform::call1(0x801B_1180, token);
             if link_state == 3 {
                 let token = disable_interrupts();
                 let ready = platform::read_u8(BTA_HH_PENDING_MODE) == 0
                     && platform::read_u8(BT_OPEN_STATE_312D) == 0
                     && platform::read_u8(BT_OPEN_STATE_312F) == 4
                     && platform::read_u8(BT_OPEN_STATE_3130) == 6;
-                restore_interrupts(token);
+                crate::platform::call1(0x801B_1180, token);
                 if !ready {
                     let token = disable_interrupts();
                     platform::write_u8(BT_OPEN_STATE_312D, 1);
@@ -19179,7 +19184,7 @@ pub unsafe fn wud_vendor_specific_event_stack_callback(_context: u32, event: usi
                         period,
                         WUD_CLEAR_CONTINUATION as u32,
                     );
-                    restore_interrupts(token);
+                    crate::platform::call1(0x801B_1180, token);
                 }
             }
         } else {
@@ -19236,6 +19241,8 @@ pub unsafe fn wud_vendor_specific_event_stack_callback(_context: u32, event: usi
 /// established `0x802DCD74` split-return artifact, read once through
 /// [`platform::call_u64`].
 pub unsafe fn gki_create_pool(_arg0: u32, _arg1: u32, flag: u32, buffer: usize) -> u32 {
+    let gki_init_free_queue =
+        crate::platform::guest_fn!(0x801F_6AC0usize, fn(u32, u32, u32, usize));
     let block_size = _arg0;
     let count = _arg1;
 
@@ -19252,12 +19259,12 @@ pub unsafe fn gki_create_pool(_arg0: u32, _arg1: u32, flag: u32, buffer: usize) 
             let mut arena = buffer;
             if arena == 0 {
                 let stride = (block_size.wrapping_add(3) & !3).wrapping_add(0xC);
-                arena = platform::in_frame(0x801F_87C0, || gki_os_malloc(stride.wrapping_mul(count))) as usize;
+                arena = crate::platform::call1(0x801F_87C0, stride.wrapping_mul(count)) as usize;
             }
             if arena == 0 {
                 result = 0xFF;
             } else {
-                platform::in_frame(0x801F_6AC0, || gki_init_free_queue(index as u32, block_size, count, arena));
+                gki_init_free_queue(index as u32, block_size, count, arena);
 
                 let order_count = platform::read_u8(GKI_POOL_ORDER_COUNT) as usize;
                 // observed 0x801F7B90 `rlwinm r5,r31,4,20,27` (index*16) feeding the
@@ -24508,17 +24515,25 @@ const BTM_WRITE_STORED_KEY: usize = 0x8020_3B7C;
 /// lists are dropped because the printer is a no-op, and the roles of the two
 /// `r13-0x4B19`/`-0x4B1A` bytes are inferred from their guard usage.
 pub unsafe fn wud_sync_handler() {
+    let disable_interrupts = crate::platform::guest_fn!(0x801B_1140usize, fn() -> u32);
+    let wu_di_remove_device = crate::platform::guest_fn!(0x801F_4620usize, fn(u32));
+    let bta_dm_search = crate::platform::guest_fn!(0x801F_D024usize, fn(usize, u32, u32));
+    let wu_di_move_bottom_std_dev_info_ptr =
+        crate::platform::guest_fn!(0x801F_4D50usize, fn(usize));
+    let wu_di_move_bottom_smp_dev_info_ptr =
+        crate::platform::guest_fn!(0x801F_49A0usize, fn(usize));
+    let wud_sync_virgin_standard = crate::platform::guest_fn!(0x801F_02F0usize, fn() -> u32);
     let state = platform::read_u8(WUD_STATE_312C);
     let mut next = state;
 
     if state == 0x13 {
         let token = disable_interrupts();
         let removed = platform::read_u8(WUD_REMOVE_COUNT);
-        restore_interrupts(token);
+        crate::platform::call1(0x801B_1180, token);
         if removed == 6 {
-            platform::in_frame(0x801F_4620, || wu_di_remove_device(
+            wu_di_remove_device(
                 platform::read_u32(WUD_TAIL_A).wrapping_add(0x40),
-            ));
+            );
         }
 
         let token = disable_interrupts();
@@ -24527,7 +24542,7 @@ pub unsafe fn wud_sync_handler() {
             let mut index = 0usize;
             while index < 10 {
                 if crate::game::layouts::WudDeviceFreeFlagRecord::at(WUD_DEVICE_FREE_FLAG).entry_u8(index) == 0 {
-                    wud_debug_print();
+                    crate::platform::call0(0x801F_6A70);
                     record = BTA_HH_DEVICE_TABLE + index * 0x60;
                     break;
                 }
@@ -24536,7 +24551,7 @@ pub unsafe fn wud_sync_handler() {
         } else {
             record = platform::read_u32(WUD_TAIL_A) as usize;
         }
-        restore_interrupts(token);
+        crate::platform::call1(0x801B_1180, token);
 
         if record == 0 {
             next = 0xFF;
@@ -24547,8 +24562,8 @@ pub unsafe fn wud_sync_handler() {
                 BTA_HH_DEFAULT_DEVICE as u32,
                 0x60,
             );
-            platform::in_frame(0x801F_44C0, || wu_di_register_device((record + 0x40) as u32));
-    platform::in_frame(0x801F_4880, || wu_di_move_top_smp_dev_info_ptr(record));
+            crate::platform::call1(0x801F_44C0, (record + 0x40) as u32);
+    crate::platform::guest_fn!(0x801F_4880usize, fn(usize))(record);
             platform::write_u32(
                 BTA_HH_LINK_PTR_TABLE + HidDeviceRecord801e0700::at(record as usize).unk_56() as usize * 4,
                 (record + 0x40) as u32,
@@ -24592,7 +24607,7 @@ pub unsafe fn wud_sync_handler() {
                     if platform::read_u8(WUD_KEY_REUSE_TAIL) == 0 && chosen == 1 {
                         let token = disable_interrupts();
                         let links = platform::read_u8(BTA_HH_LINK_COUNT);
-                        restore_interrupts(token);
+                        crate::platform::call1(0x801B_1180, token);
                         platform::write_u16(
                             WUD_OPEN_TIMER_TICKS,
                             if links == 3 { 200 } else { 100 },
@@ -24600,8 +24615,8 @@ pub unsafe fn wud_sync_handler() {
                         let token = disable_interrupts();
                         platform::write_u8(WUD_MODE_380B, 0);
                         platform::write_u8(WUD_MODE_380A, 1);
-                        restore_interrupts(token);
-                        platform::in_frame(0x801F_CFCC, || bta_dm_set_visibility_801fcfcc(0, 1));
+                        crate::platform::call1(0x801B_1180, token);
+                        crate::platform::guest_fn!(0x801F_CFCCusize, fn(u8, u8))(0, 1);
                         chosen = 0x18;
                     }
                     next = chosen;
@@ -24616,9 +24631,9 @@ pub unsafe fn wud_sync_handler() {
                                     0x10,
                                 ) != 0
                             {
-                                let device = platform::in_frame(0x801F_47A0, || wu_di_get_dev_info(WUD_DEFAULT_ADDR as u32)) as usize;
-                                wud_debug_print();
-                                wud_debug_print();
+                                let device = crate::platform::call1(0x801F_47A0, WUD_DEFAULT_ADDR as u32) as usize;
+                                crate::platform::call0(0x801F_6A70);
+                                crate::platform::call0(0x801F_6A70);
                                 platform::write_u8(BTA_HH_SEARCH_STATE_312E, 2);
                                 platform::call4(
                                     BTM_WRITE_STORED_KEY,
@@ -24636,7 +24651,7 @@ pub unsafe fn wud_sync_handler() {
                         }
                     } else if state < 7 {
                         if state < 6 {
-                            let device = platform::in_frame(0x801F_47A0, || wu_di_get_dev_info(WUD_SEARCH_RESULT as u32)) as usize;
+                            let device = crate::platform::call1(0x801F_47A0, WUD_SEARCH_RESULT as u32) as usize;
                             next = 0x11;
                             if device != 0 {
                                 platform::call3(
@@ -24663,7 +24678,7 @@ pub unsafe fn wud_sync_handler() {
                         if platform::read_u8(WUD_KEY_REUSE_TAIL) == 0 {
                             let token = disable_interrupts();
                             let links = platform::read_u8(BTA_HH_LINK_COUNT);
-                            restore_interrupts(token);
+                            crate::platform::call1(0x801B_1180, token);
                             record[1] = if links == 3 { 0x0A } else { 0x05 };
                             record[1] = record[1].wrapping_sub(
                                 platform::read_u8(WUD_PENDING_REMOVE),
@@ -24671,7 +24686,7 @@ pub unsafe fn wud_sync_handler() {
                         } else {
                             let token = disable_interrupts();
                             let links = platform::read_u8(BTA_HH_LINK_COUNT);
-                            restore_interrupts(token);
+                            crate::platform::call1(0x801B_1180, token);
                             record[1] = if links == 3 { 8 } else { 3 };
                         }
                     } else {
@@ -24680,20 +24695,20 @@ pub unsafe fn wud_sync_handler() {
 
                     platform::write_u8(SDA_WUD_4B19, 0);
                     platform::call3(MEMSET, WUD_SEARCH_RESULT as u32, 0, 0x108);
-                    platform::in_frame(0x801F_D024, || bta_dm_search(record.as_ptr() as usize, 0, 0x801F_57C0));
+                    bta_dm_search(record.as_ptr() as usize, 0, 0x801F_57C0);
                     platform::write_u8(WUD_STATE_312C, 3);
                     next = 3;
                 } else if state > 1 {
                     let token = disable_interrupts();
                     let links = platform::read_u8(BTA_HH_LINK_COUNT);
-                    restore_interrupts(token);
+                    crate::platform::call1(0x801B_1180, token);
                     if links == 4 {
                         let token = disable_interrupts();
                         let handles = platform::read_u8(BTA_HH_ACTIVE_HANDLES);
-                        restore_interrupts(token);
+                        crate::platform::call1(0x801B_1180, token);
                         if handles == 4 {
-                            wud_debug_print();
-                            platform::in_frame(0x801F_D0A8, || bta_dm_search_cancel_801fd0a8());
+                            crate::platform::call0(0x801F_6A70);
+                            crate::platform::call0(0x801F_D0A8);
                             next = 0x1A;
                         } else {
                             next = 3;
@@ -24702,10 +24717,10 @@ pub unsafe fn wud_sync_handler() {
                         next = 3;
                     }
                 } else if state != 0 {
-                    next = platform::in_frame(0x801F_0020, || wud_sync_prepare_search()) as u8;
+                    next = crate::platform::guest_fn!(0x801F_0020usize, fn() -> u32)() as u8;
                 }
             } else if state == 0xF {
-                next = platform::in_frame(0x801F_0180, || wud_sync_try_connect()) as u8;
+                next = crate::platform::guest_fn!(0x801F_0180usize, fn() -> u32)() as u8;
             } else if state > 0xE {
                 if state == 0x11 {
                     platform::write_u8(BTA_DM_STATE_39D1, 1);
@@ -24752,8 +24767,8 @@ pub unsafe fn wud_sync_handler() {
                     let pin = platform::read_u8(BTA_DM_STATE_39D3);
                     if pin == 2 {
                         if platform::read_u8(WUD_KEY_REUSE_TAIL) == 0 {
-    platform::in_frame(0x801F_4D50, || wu_di_move_bottom_std_dev_info_ptr(BTA_HH_DEFAULT_DEVICE));
-                            platform::in_frame(0x801F_4620, || wu_di_remove_device(WUD_DEFAULT_ADDR as u32));
+    wu_di_move_bottom_std_dev_info_ptr(BTA_HH_DEFAULT_DEVICE);
+                            crate::platform::call1(0x801F_4620, WUD_DEFAULT_ADDR as u32);
                             next = 0x11;
                         } else {
                             platform::write_u8(BTA_DM_STATE_39D3, 4);
@@ -24761,39 +24776,39 @@ pub unsafe fn wud_sync_handler() {
                         }
                     } else if pin == 0 {
                         if platform::read_u8(WUD_KEY_REUSE_TAIL) == 0 {
-    platform::in_frame(0x801F_4D50, || wu_di_move_bottom_std_dev_info_ptr(BTA_HH_DEFAULT_DEVICE));
-                            platform::in_frame(0x801F_4620, || wu_di_remove_device(WUD_DEFAULT_ADDR as u32));
+    wu_di_move_bottom_std_dev_info_ptr(BTA_HH_DEFAULT_DEVICE);
+                            crate::platform::call1(0x801F_4620, WUD_DEFAULT_ADDR as u32);
                             next = 0x11;
                         } else {
                             platform::write_u8(BTA_DM_STATE_39D3, 4);
                             next = 0xF;
                         }
                     } else if pin > 2 && pin < 4 {
-    platform::in_frame(0x801F_4D50, || wu_di_move_bottom_std_dev_info_ptr(BTA_HH_DEFAULT_DEVICE));
-                        platform::in_frame(0x801F_4620, || wu_di_remove_device(WUD_DEFAULT_ADDR as u32));
+    wu_di_move_bottom_std_dev_info_ptr(BTA_HH_DEFAULT_DEVICE);
+                        crate::platform::call1(0x801F_4620, WUD_DEFAULT_ADDR as u32);
                         next = 0x11;
                     } else if pin > 5 {
                         next = 0xF;
                     } else if pin > 3 {
-    platform::in_frame(0x801F_4D50, || wu_di_move_bottom_std_dev_info_ptr(BTA_HH_DEFAULT_DEVICE));
-                        platform::in_frame(0x801F_4620, || wu_di_remove_device(WUD_DEFAULT_ADDR as u32));
+    wu_di_move_bottom_std_dev_info_ptr(BTA_HH_DEFAULT_DEVICE);
+                        crate::platform::call1(0x801F_4620, WUD_DEFAULT_ADDR as u32);
                         next = 0x11;
                     } else {
-    platform::in_frame(0x801F_49A0, || wu_di_move_bottom_smp_dev_info_ptr(BTA_HH_DEFAULT_DEVICE));
-                        platform::in_frame(0x801F_4620, || wu_di_remove_device(
+    wu_di_move_bottom_smp_dev_info_ptr(BTA_HH_DEFAULT_DEVICE);
+                        wu_di_remove_device(
                             platform::read_u32(WUD_TAIL_A).wrapping_add(0x40),
-                        ));
+                        );
                         next = 0x11;
                     }
                 }
             } else if state == 0xD {
                 next = state;
             } else if state > 0xC {
-                next = platform::in_frame(0x801F_09A0, || wud_sync_done()) as u8;
+                next = crate::platform::guest_fn!(0x801F_09A0usize, fn() -> u32)() as u8;
             } else if state < 0xB {
                 next = 10;
                 if platform::read_u8(BTA_HH_SEARCH_STATE_312E) == 0 {
-                    platform::in_frame(0x801F_4620, || wu_di_remove_device(WUD_LAST_KEY_ADDR as u32));
+                    crate::platform::call1(0x801F_4620, WUD_LAST_KEY_ADDR as u32);
                     next = 0x14;
                 }
             }
@@ -24804,12 +24819,12 @@ pub unsafe fn wud_sync_handler() {
         } else {
             let token = disable_interrupts();
             let links = platform::read_u8(BTA_HH_LINK_COUNT);
-            restore_interrupts(token);
+            crate::platform::call1(0x801B_1180, token);
             let mut cancelled = false;
             if links == 4 {
                 let token = disable_interrupts();
                 let handles = platform::read_u8(BTA_HH_ACTIVE_HANDLES);
-                restore_interrupts(token);
+                crate::platform::call1(0x801B_1180, token);
                 if handles == 4 {
                     next = 0xE;
                     cancelled = true;
@@ -24826,11 +24841,11 @@ pub unsafe fn wud_sync_handler() {
             next = 0x18;
             let token = disable_interrupts();
             let links = platform::read_u8(BTA_HH_LINK_COUNT);
-            restore_interrupts(token);
+            crate::platform::call1(0x801B_1180, token);
             if links == 4 {
                 let token = disable_interrupts();
                 let handles = platform::read_u8(BTA_HH_ACTIVE_HANDLES);
-                restore_interrupts(token);
+                crate::platform::call1(0x801B_1180, token);
                 if handles == 4 {
                     next = 0xE;
                 }
@@ -24842,16 +24857,16 @@ pub unsafe fn wud_sync_handler() {
             }
         } else if state < 0x18 {
             if state == 0x16 {
-                next = platform::in_frame(0x801F_0670, || wud_sync_stored_dev_info_to_nand()) as u8;
+                next = crate::platform::guest_fn!(0x801F_0670usize, fn() -> u32)() as u8;
             } else if state < 0x16 {
                 if state < 0x15 {
-                    next = platform::in_frame(0x801F_02F0, || wud_sync_virgin_standard()) as u8;
+                    next = wud_sync_virgin_standard() as u8;
                 } else {
-    platform::in_frame(0x801F_49A0, || wu_di_move_bottom_smp_dev_info_ptr(BTA_HH_DEFAULT_DEVICE));
-                    platform::in_frame(0x801F_4620, || wu_di_remove_device(
+    wu_di_move_bottom_smp_dev_info_ptr(BTA_HH_DEFAULT_DEVICE);
+                    wu_di_remove_device(
                         platform::read_u32(WUD_TAIL_A).wrapping_add(0x40),
-                    ));
-                    next = platform::in_frame(0x801F_02F0, || wud_sync_virgin_standard()) as u8;
+                    );
+                    next = wud_sync_virgin_standard() as u8;
                 }
             } else {
                 platform::write_u8(
@@ -24870,7 +24885,7 @@ pub unsafe fn wud_sync_handler() {
         } else if state < 0x1A {
             let token = disable_interrupts();
             platform::write_u8(WUD_STATE_312C, 0xD);
-            restore_interrupts(token);
+            crate::platform::call1(0x801B_1180, token);
             platform::call1(WPAD_START_SAMPLING, 0x801E_FFA0);
             next = 0xD;
         }
@@ -24901,10 +24916,10 @@ pub unsafe fn wud_sync_handler() {
             }
         } else if state > 0x64 {
             if platform::read_u8(SDA_WUD_4B2C) == 0 {
-                wud_debug_print();
-                wud_debug_print();
-                wud_debug_print();
-                wud_debug_print();
+                crate::platform::call0(0x801F_6A70);
+                crate::platform::call0(0x801F_6A70);
+                crate::platform::call0(0x801F_6A70);
+                crate::platform::call0(0x801F_6A70);
                 platform::write_u8(SDA_WUD_4B2C, 1);
                 platform::call5(
                     BT_SAVE_WBC,
@@ -24918,7 +24933,7 @@ pub unsafe fn wud_sync_handler() {
             }
         } else if state > 0x63 {
             if platform::read_u8(SDA_WUD_4B2C) == 0 {
-                wud_debug_print();
+                crate::platform::call0(0x801F_6A70);
                 platform::write_u8(SDA_WUD_4B2C, 1);
                 platform::call5(
                     BT_SAVE_WRITE,
@@ -25036,7 +25051,7 @@ unsafe fn iusb_free(block: usize) {
 /// call and both stores are literal. The three trace calls are omitted because
 /// their printer is a no-op in this build.
 pub unsafe fn iusb_open_lib() -> u32 {
-    let token = disable_interrupts();
+    let token = crate::platform::guest_fn!(0x801B_1140usize, fn() -> u32)();
     let mut result = 0u32;
 
     if platform::read_i32(IUSB_HEAP) == -1 {
@@ -25050,7 +25065,7 @@ pub unsafe fn iusb_open_lib() -> u32 {
             {
                 // observed: "Not enough IPC arena" (trace only).
                 result = 0xFFFF_FFEA;
-                restore_interrupts(token);
+                crate::platform::call1(0x801B_1180, token);
                 return result;
             }
             // observed: r3 still holds `start + 0x4000` from the compare, and
@@ -25074,7 +25089,7 @@ pub unsafe fn iusb_open_lib() -> u32 {
         // observed: "Library is already initialized." (trace only).
     }
 
-    restore_interrupts(token);
+    crate::platform::call1(0x801B_1180, token);
     result
 }
 
@@ -26070,14 +26085,15 @@ pub unsafe fn calc_dpd_variable(block: usize, enable: i32) {
 /// export declares the body `void` and reads both words through the
 /// `0x802DCD40` split. The trace calls are omitted (their printer is a no-op).
 pub unsafe fn kpad_init_ex(status_bank: u32, size: u32) {
+    let wpad_get_dpd_format = crate::platform::guest_fn!(0x801E_3920usize, fn(u32) -> u8);
     if platform::read_u8(SDA_KPAD_4B84) != 0 {
         return;
     }
 
-    wpad_start_801dfa50();
+    crate::platform::call0(0x801D_FA50);
     platform::call3(MEMSET, KPAD_BLOCK_BASE as u32, 0, 0x15E0);
 
-    let period = platform::in_frame(0x801E_3890, || wpad_get_dpd_sensitivity());
+    let period = crate::platform::guest_fn!(0x801E_3890usize, fn() -> u8)();
     let zero = platform::read_f32(SDA2_F32_4D38);
     let one = platform::read_f32(SDA2_F32_4D2C);
     let diagonal = platform::read_f32(SDA2_F32_4D24);
@@ -26091,8 +26107,8 @@ pub unsafe fn kpad_init_ex(status_bank: u32, size: u32) {
     while channel < 4 {
         let block = KPAD_BLOCK_BASE + channel as usize * KPAD_BLOCK_STRIDE;
 
-        KPADChannel::at(block as usize).set_unk_550(kpad_set_connect_callback_801e1060(channel, 0x801E_DF40));
-        KPADChannel::at(block as usize).set_unk_54c(kpad_set_sampling_callback_801e0fd0(channel, 0x801E_EE30));
+        KPADChannel::at(block as usize).set_unk_550(crate::platform::call2(0x801E_1060, channel, 0x801E_DF40));
+        KPADChannel::at(block as usize).set_unk_54c(crate::platform::call2(0x801E_0FD0, channel, 0x801E_EE30));
         KPADChannel::at(block as usize).set_unk_557(0);
         platform::write_u8(SDA_KPAD_4B6A, 0);
         platform::write_u8(SDA_KPAD_4B6B, 0);
@@ -26109,7 +26125,7 @@ pub unsafe fn kpad_init_ex(status_bank: u32, size: u32) {
         }
 
         KPADChannel::at(block as usize).set_unk_556(1);
-        KPADChannel::at(block as usize).set_unk_559(platform::in_frame(0x801E_3920, || wpad_get_dpd_format(channel)) as u32);
+        KPADChannel::at(block as usize).set_unk_559(wpad_get_dpd_format(channel) as u32);
         KPADChannel::at(block as usize).set_unk_5c(0xFD);
         KPADChannel::at(block as usize).set_unk_5f(0);
         KPADChannel::at(block as usize).set_unk_d0(f32::from_bits(platform::read_u32(SDA_KPAD_5E5C)));
@@ -26194,22 +26210,22 @@ pub unsafe fn kpad_init_ex(status_bank: u32, size: u32) {
         channel += 1;
     }
 
-    wpad_set_callback_by_kpad(1);
+    crate::platform::call1(0x801E_5450, 1);
 
     let raw_scale = platform::read_f32(SDA_KPAD_5E48);
     let divisor = platform::read_f32(SDA2_F32_4CE8);
-    let token = disable_interrupts();
+    let token = crate::platform::guest_fn!(0x801B_1140usize, fn() -> u32)();
     platform::write_f32(SDA_KPAD_5E48, raw_scale);
     let scale = (raw_scale as f64 / divisor as f64) as f32;
     platform::write_f32(SDA_KPAD_4B64, scale);
     platform::write_f32(SDA_KPAD_4B68, scale);
-    restore_interrupts(token);
+    crate::platform::call1(0x801B_1180, token);
 
     let mut channel = 3i32;
     let mut block = 0x803A_2B30usize;
     loop {
         if wud_get_status() == 3 {
-            platform::in_frame(0x801E_14E0, || wpad_control_motor(channel as u32, 0));
+            crate::platform::call2(0x801E_14E0, channel as u32, 0);
         }
         KPADChannel::at(block as usize).set_unk_554(1);
         channel -= 1;
@@ -27857,12 +27873,17 @@ unsafe fn kpad_accel_scale(dst: usize, sample: &[u16; 3], zero_word_addr: usize)
 /// report id from the same table entry is the only in-scope value that matches
 /// that function's `+0x8B8` write.
 pub unsafe fn kpa_di_sampling_callback(channel: u32) {
+    let wpad_probe = crate::platform::guest_fn!(0x801E_0F40usize, fn(u32, usize) -> i32);
+    let wpad_get_acc_gravity_unit =
+        crate::platform::guest_fn!(0x801E_0D30usize, fn(u32, u32, usize));
+    let wpad_set_data_format = crate::platform::guest_fn!(0x801E_11A0usize, fn(u32, u32) -> i32);
+    let wpad_control_blc = crate::platform::guest_fn!(0x801E_4A40usize, fn(u32, u32, u32) -> i32);
     let block = KPAD_CHANNEL_BASE + channel as usize * KPAD_CHANNEL_STRIDE;
     let head_addr = KPAD_STATUS_HEAD + channel as usize * KPAD_CHANNEL_STRIDE;
     let count_addr = KPAD_STATUS_COUNT + channel as usize * KPAD_CHANNEL_STRIDE;
 
     let mut kind = crate::platform::GuestLocal::<u32>::new( 0);
-    let link = platform::in_frame(0x801E_0F40, || wpad_probe(channel, (kind.as_mut_ptr() as *mut u32) as usize));
+    let link = wpad_probe(channel, (kind.as_mut_ptr() as *mut u32) as usize);
     let kind = *kind as i32;
 
     if link != -1 {
@@ -27881,9 +27902,9 @@ pub unsafe fn kpa_di_sampling_callback(channel: u32) {
             platform::read_u32(KPAD_EXTRA_SLOTS + channel as usize * KPAD_CHANNEL_STRIDE) as usize
                 + (index as usize - 0x10) * KPAD_STATUS_STRIDE
         };
-        platform::in_frame(0x801E_18D0, || wpad_read(channel, slot));
+        crate::platform::guest_fn!(0x801E_18D0usize, fn(u32, usize))(channel, slot);
         // observed: the report id byte is stored from the 32-bit `+0x8B8` word.
-        KpadStatus801e6d10::at(slot as usize).set_unk_36((platform::in_frame(0x801E_1150, || wpad_get_data_format(channel)) as u8) as i8);
+        KpadStatus801e6d10::at(slot as usize).set_unk_36((crate::platform::call1(0x801E_1150, channel) as u8) as i8);
         platform::write_u8(head_addr, index.wrapping_add(1) as u8);
         if (platform::read_u8(count_addr) as u32) < capacity.wrapping_add(0x10) {
             platform::write_u8(count_addr, platform::read_u8(count_addr).wrapping_add(1));
@@ -27895,9 +27916,9 @@ pub unsafe fn kpa_di_sampling_callback(channel: u32) {
         }
         if platform::read_u8(block + KPADChannel::OFFSET_UNK_68) != 0 {
             let mut sample = crate::platform::GuestLocal::new( [0u16; 3]);
-            platform::in_frame(0x801E_0D30, || wpad_get_acc_gravity_unit(channel, 0, sample.as_mut_ptr() as usize));
+            wpad_get_acc_gravity_unit(channel, 0, sample.as_mut_ptr() as usize);
             kpad_accel_scale(block + KPADChannel::OFFSET_UNK_4, &sample, SDA2_ACCEL_ZERO_WORD);
-            platform::in_frame(0x801E_0D30, || wpad_get_acc_gravity_unit(channel, 1, sample.as_mut_ptr() as usize));
+            wpad_get_acc_gravity_unit(channel, 1, sample.as_mut_ptr() as usize);
             kpad_accel_scale(block + KPADChannel::OFFSET_UNK_10, &sample, SDA2_ACCEL_ZERO_WORD_2);
             platform::write_u8(block + KPADChannel::OFFSET_UNK_68, 0);
         }
@@ -27906,7 +27927,7 @@ pub unsafe fn kpa_di_sampling_callback(channel: u32) {
         if platform::read_u8(block + KPADChannel::OFFSET_UNK_50) != 0 {
             let offset = if platform::read_u8(block + 0x51) == 0 {
                 platform::read_f32(SDA2_F32_4D38)
-            } else if platform::in_frame(0x801D_FB90, || wpad_get_sensor_bar_position()) == 1 {
+            } else if crate::platform::guest_fn!(0x801D_FB90usize, fn() -> u8)() == 1 {
                 platform::read_f32(SDA2_F32_4CD0)
             } else {
                 platform::read_f32(SDA2_F32_4CCC)
@@ -27986,7 +28007,7 @@ pub unsafe fn kpa_di_sampling_callback(channel: u32) {
             let index = format as usize * 2;
             let expected_status = platform::read_u8(KPAD_FORMAT_TABLE + index);
             let expected_id = platform::read_u8(KPAD_FORMAT_TABLE + index + 1);
-            let current = if platform::in_frame(0x801E_38D0, || wpad_is_dpd_enabled(channel)) == 0 {
+            let current = if crate::platform::call1(0x801E_38D0, channel) == 0 {
                 0
             } else {
                 platform::read_u8(block + 0x4D)
@@ -27996,7 +28017,7 @@ pub unsafe fn kpa_di_sampling_callback(channel: u32) {
                 if KpadStatus801e6d10::at(slot as usize).unk_36() as u8 != expected_id {
                     // inferred: the export prints only the channel; the
                     // expected id is the value `0x801E11A0` re-queues.
-                    platform::in_frame(0x801E_11A0, || wpad_set_data_format(channel, expected_id as u32));
+                    wpad_set_data_format(channel, expected_id as u32);
                 }
             } else {
                 let pending = platform::read_u32(block);
@@ -28024,7 +28045,7 @@ pub unsafe fn kpa_di_sampling_callback(channel: u32) {
         if kind == 3 {
             let armed = platform::read_u8(SDA_KPAD_4B6A);
             if armed == 0 && platform::read_u8(SDA_KPAD_4B6B) == 0 {
-                if platform::in_frame(0x801E_4A40, || wpad_control_blc(channel, 0xAA, KPAD_CLASSIC_DETECT_801EE110)) == 0 {
+                if wpad_control_blc(channel, 0xAA, KPAD_CLASSIC_DETECT_801EE110) == 0 {
                     platform::write_u8(SDA_KPAD_4B6A, 1);
                 }
             } else if platform::read_u8(SDA_KPAD_4B6B) == 0
@@ -28034,7 +28055,7 @@ pub unsafe fn kpa_di_sampling_callback(channel: u32) {
                     let state = platform::read_u8(SDA_KPAD_4B6E);
                     if state < 3 {
                         if state == 0 {
-                            if platform::in_frame(0x801E_4A40, || wpad_control_blc(channel, 0, KPAD_CLASSIC_INIT_801EE130)) == 0 {
+                            if wpad_control_blc(channel, 0, KPAD_CLASSIC_INIT_801EE130) == 0 {
                                 platform::write_u8(SDA_KPAD_4B6A, 1);
                             }
                         } else if state == 1 {
@@ -28072,7 +28093,7 @@ pub unsafe fn kpa_di_sampling_callback(channel: u32) {
                                 platform::write_u8(SDA_KPAD_4B6E, 3);
                                 // observed: the original passes the filter block
                                 // and `4`; the translated stub takes no arguments.
-                                let _ = wbc_set_zero_point_dummy_801ddaf0();
+                                let _ = crate::platform::guest_fn!(0x801D_DAF0usize, fn() -> i32)();
                             }
                         }
                     }
@@ -28924,6 +28945,7 @@ pub unsafe fn wpad_control_speaker(channel: u32, mode: u32, callback: u32) -> u3
 /// the original's stack slot, taken from the same slot here. The
 /// `0x4B000xx` register roles are `// unknown:`.
 pub unsafe fn wpad_control_dpd(channel: u32, mode: u32, callback: u32) -> u32 {
+    let disable_interrupts = crate::platform::guest_fn!(0x801B_1140usize, fn() -> u32);
     let control = kpad_control(channel);
 
     let token = disable_interrupts();
@@ -28931,7 +28953,7 @@ pub unsafe fn wpad_control_dpd(channel: u32, mode: u32, callback: u32) -> u32 {
     let current = WPADControlBlock::at(control).unk_8cc();
     let link = WPADControlBlock::at(control).unk_8bc();
     let connected = WPADControlBlock::at(control).unk_8dc();
-    restore_interrupts(token);
+    crate::platform::call1(0x801B_1180, token);
 
     let mut result = link;
     let mut queued = false;
@@ -28962,7 +28984,7 @@ pub unsafe fn wpad_control_dpd(channel: u32, mode: u32, callback: u32) -> u32 {
                 } else {
                     result = -2;
                 }
-                restore_interrupts(token);
+                crate::platform::call1(0x801B_1180, token);
             }
         } else if mode != current as u32 {
             let token = disable_interrupts();
@@ -29011,7 +29033,7 @@ pub unsafe fn wpad_control_dpd(channel: u32, mode: u32, callback: u32) -> u32 {
             } else {
                 result = -2;
             }
-            restore_interrupts(token);
+            crate::platform::call1(0x801B_1180, token);
         }
     }
 
