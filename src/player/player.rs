@@ -3563,7 +3563,8 @@ pub unsafe fn wm_spin_setup(actor: usize) {
 /// medium - `0x80082240` is declared `double` by Ghidra but returns a promoted
 /// float; the range test keeps both `f64` intermediate values literally.
 pub unsafe fn wm_landing_enter(actor: usize) {
-    wm_spin_setup(actor);
+    // `bl 0x8013D7E0`: its callees run one frame lower, in its own frame.
+    platform::in_frame(0x8013_D7E0, || wm_spin_setup(actor));
     let controller = crate::game::layouts::DAcPy::at(actor as usize).model() as usize;
     vcall_f64_f64_f64_u32(
         controller,
@@ -7135,11 +7136,12 @@ pub unsafe fn d_ac_py_set_propel_action_fly_init(actor: usize) {
 /// # Confidence
 /// high - the call order and all four constants are literal.
 pub unsafe fn d_ac_py_set_propel_action_big_fly(actor: usize) {
-    d_ac_py_set_propel_action_fly_init(actor);
+    // `bl 0x8013C520` / `bl 0x8013D140`: the helpers run in their own frames.
+    platform::in_frame(0x8013_C520, || d_ac_py_set_propel_action_fly_init(actor));
     crate::game::layouts::DaPlBase::at(actor as usize).set_unk_14a4(0);
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(R2_591C_HALF)));
     crate::game::layouts::DAcPy::at(actor as usize).set_unk_17c4(0x26);
-    wm_spindepart_effect(actor);
+    platform::in_frame(0x8013_D140, || wm_spindepart_effect(actor));
     let _ = vcall60_1(actor, 0x440, DATA_803250B8 as u32);
 }
 
@@ -7168,7 +7170,8 @@ pub unsafe fn d_ac_py_set_propel_action_big_fly(actor: usize) {
 /// # Confidence
 /// high - two literal stores and one literal record address.
 pub unsafe fn d_ac_py_set_propel_action_fly(actor: usize) {
-    d_ac_py_set_propel_action_fly_init(actor);
+    // `bl 0x8013C520`: the helper runs in its own frame.
+    platform::in_frame(0x8013_C520, || d_ac_py_set_propel_action_fly_init(actor));
     crate::game::layouts::DaPlBase::at(actor as usize).set_unk_14a4(1);
     crate::game::layouts::DAcPy::at(actor as usize).set_unk_17c4(0x32);
     let _ = vcall60_1(actor, 0x440, DATA_803250EC as u32);

@@ -392,6 +392,18 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+- **2026-12-27, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 35:** five live Power-Up / boss SG mismatches,
+  all passing in a local debug `diff-test --only` (plus `0x80187710`, `0x8019E4C0` re-checked):
+  - **`GuestCallResult` now has `r5_r10: [u32; 6]`** (`crates/guest-cpu`): filled from the CPU in `hle-os` (shadow and
+    live call paths, DC-range closed forms) and `diff-test` (`call_from_rust`; a stubbed call reports the same
+    `0xDEAD_0000 | reg << 8 | call` sentinels the original side sees). `cargo test -p guest-cpu -p hle-os` passes.
+  - `0x80159630`: `0x8016C890` gets the r8..r10 that `0x800B37E0` leaves (`call_registers(..).r5_r10`).
+  - `0x8013DE40`, `0x8013C5F0`, `0x8013C660`: the `bl` helpers (`0x8013D7E0`, `0x8013C520`, `0x8013D140`) now run in
+    `in_frame`, so their callees sit one frame lower (the 0x10 stack delta).
+  - `0x80024A70`: `0x80064A30` gets the other actor's x in f1 and this actor's in f2 (they were swapped).
+  - `0x80030010`: the `+0x764 == 1` arm subtracts `r2-0x7BD8`, otherwise `r2-0x7BDC` (swapped); the record at
+    `r1+0x20` ends in eight `r2-0x7C14` words, and the two stack copies at `r1+8`/`r1+0x14` are written.
+
 - **2026-12-27, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 34:**
   - **`0x80187710` passes** (the last non-asm `diff-test` FAIL): the prologue's `stw r0,0x194(r1)` saves LR in the caller's
     frame (entry `sp+4`), and cell 7's indexed UV load (`lfsx f1,r5,r9` with `rec[9] = 99`) reads that word. The Rust never

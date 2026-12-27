@@ -6278,8 +6278,13 @@ pub unsafe fn spawn_effects_at_marker_panes_80159630(this: u32) {
             base_view.set_unk_c(base_view.unk_34());
             base_view.set_unk_10(constant);
             let request = base as u32;
-            platform::call2(0x800B_37E0, request, 0);
-            platform::call5(0x8016_C890, 0x8032_76B4, 0, request, 0, 0);
+            let left = platform::call_registers(0x800B_37E0, &[request, 0], &[])
+                .expect("0x800B37E0 call");
+            // observed: only r3..r7 are set for `bl 0x8016C890`; r8..r10 are what
+            // `0x800B37E0` left there.
+            let [_, _, _, r8, r9, r10] = left.r5_r10;
+            platform::call_registers(0x8016_C890, &[0x8032_76B4, 0, request, 0, 0, r8, r9, r10], &[])
+                .expect("0x8016C890 call");
         }
         let second = read_u32((0x802F_59C4 + index * 4) as usize);
         let closing = read_u32(this.wrapping_add(second << 2).wrapping_add(0x494) as usize);

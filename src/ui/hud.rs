@@ -14033,10 +14033,12 @@ pub unsafe fn seed_facing_from_contact_80024a70(this: usize, other: usize) -> u3
         return 0;
     }
 
+    // observed: f1 is the other actor's x (`lfs f1,0xAC(r31)` + `0xD0`), f2 this
+    // one's.
     let side = call_2f_2u(
         FN_80064A30,
-        body.pos().x() + body.center_offset().x(),
         sides_view.unk_ac() + sides_view.unk_d0(),
+        body.pos().x() + body.center_offset().x(),
         0,
         0,
     ) as u8;
@@ -29936,20 +29938,35 @@ pub unsafe fn update_part_state_frame_800305a0(this: usize) {
 /// emitter/destructor pair.
 pub unsafe fn emit_ice_spawn_record_80030010(this: usize) -> u32 {
     let ice_mng = DIceMng::at(this);
-    let mut record = crate::platform::GuestLocal::new( [0u32; 15]);
-    record[0] = 1;
-
+    // observed: y is lowered by the `r2-0x7BDC` constant, or by `r2-0x7BD8` when
+    // `+0x764 == 1` (`lfs f0,-0x7BD8(r2)` inside the `beq` arm).
     let y = ice_mng.unk_b0();
-    record[1] = ice_mng.unk_ac().to_bits();
-    record[2] = if ice_mng.unk_764() == 1 {
-        (y - read_f32(F32_SDA2_7BDC_A268)).to_bits()
+    let lowered = if ice_mng.unk_764() == 1 {
+        y - read_f32(F32_SDA2_7BD8_A268)
     } else {
-        (y - read_f32(F32_SDA2_7BD8_A268)).to_bits()
+        y - read_f32(F32_SDA2_7BDC_A268)
     };
-    record[3] = ice_mng.unk_b4().to_bits();
-    record[4] = read_f32(F32_SDA2_7BD4_A268).to_bits();
-    record[5] = read_f32(F32_SDA2_7BD0_A268).to_bits();
-    record[6] = read_f32(F32_SDA2_7BCC_A268).to_bits();
+    let (x, z) = (ice_mng.unk_ac(), ice_mng.unk_b4());
+    let (c0, c1, c2) = (
+        read_f32(F32_SDA2_7BD4_A268),
+        read_f32(F32_SDA2_7BD0_A268),
+        read_f32(F32_SDA2_7BCC_A268),
+    );
+    let fill = read_f32(SDA2_BASE - 0x7C14).to_bits();
+    // observed: the position also goes to `r1+0x14..0x1C` and the three
+    // constants to `r1+8..0x10`; the record at `r1+0x20` ends in eight copies of
+    // the `r2-0x7C14` float.
+    let position = crate::platform::GuestLocal::at_frame(0x14, [x, lowered, z]);
+    let scale = crate::platform::GuestLocal::at_frame(0x8, [c0, c1, c2]);
+    let _ = (position.as_ptr(), scale.as_ptr());
+    let mut record = crate::platform::GuestLocal::at_frame(0x20, [fill; 15]);
+    record[0] = 1;
+    record[1] = x.to_bits();
+    record[2] = lowered.to_bits();
+    record[3] = z.to_bits();
+    record[4] = c0.to_bits();
+    record[5] = c1.to_bits();
+    record[6] = c2.to_bits();
 
     let result = platform::call3(
         FN_800B8700_D,
