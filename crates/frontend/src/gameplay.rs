@@ -641,13 +641,19 @@ fn give_in_course(sys: &mut System, power_up: u8) -> Option<String> {
         return None;
     }
     let player = sys.call_guest(GET_PLAYER.va(), &[0], &[]).ok().filter(|&p| in_ram(p))?;
+    give_stage_power_up(sys, player, power_up, STAR_FRAMES)?;
+    Some(format!("gameplay: player 1 gets {} in the course", POWER_UPS[power_up as usize]))
+}
+
+/// Apply the game's real power-up transition to the already resolved player.
+pub(super) fn give_stage_power_up(sys: &mut System, player: u32, power_up: u8, star_frames: u32) -> Option<()> {
     if power_up == STAR {
         let set_star = pointer(sys, player + PLAYER_VTABLE).and_then(|v| pointer(sys, v + PLAYER_SET_STAR))?;
-        sys.call_guest(set_star, &[player, 0, STAR_FRAMES], &[]).ok()?;
+        sys.call_guest(set_star, &[player, 0, star_frames], &[]).ok()?;
     } else {
         sys.call_guest(CHANGE_POWER_UP.va(), &[player, u32::from(power_up)], &[]).ok()?;
     }
-    Some(format!("gameplay: player 1 gets {} in the course", POWER_UPS[power_up as usize]))
+    Some(())
 }
 
 /// On the world map, as its Items screen does with a power-up item.

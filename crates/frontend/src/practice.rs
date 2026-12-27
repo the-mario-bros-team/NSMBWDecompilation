@@ -126,6 +126,10 @@ fn rests(sys: &System) -> Option<[u32; 4]> {
 }
 
 impl Practice {
+    pub(super) fn can_retry_actor_course(&self, sys: &System) -> bool {
+        read32(sys, SCENE.va()) == Some((u32::from(NO_SCENE) << 16) | u32::from(SCENE_WORLD_MAP))
+    }
+
     /// The local player can interact with a real course this field.
     pub(super) fn can_exercise_actors(&self, sys: &System) -> bool {
         self.stats.in_course
