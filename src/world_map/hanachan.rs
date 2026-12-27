@@ -247,8 +247,9 @@ pub unsafe fn fill_offset_array_80765770(actor: usize) {
     let mut record = 0usize;
     let mut index = 0;
     loop {
-        let mut vector = crate::platform::GuestLocal::new( [0f32; 3]);
-        crate::platform::in_frame(crate::platform::rel(0x8076_57F0u32), || sample_random_offset_bias_set_a_807657f0(vector.as_mut_ptr() as usize, actor));
+        let vector = crate::platform::GuestLocal::at_frame_unwritten(8, [0f32; 3]);
+        let out = vector.as_mut_ptr() as usize;
+        crate::platform::in_frame(crate::platform::rel(0x8076_57F0u32), || sample_random_offset_bias_set_a_807657f0(out, actor));
         WmFloatCell::at(actor + DaWmHanachan::OFFSET_UNK_484 + record).set_value(vector[0]);
         WmFloatCell::at(actor + DaWmHanachan::OFFSET_UNK_488 + record).set_value(vector[1]);
         WmFloatCell::at(actor + DaWmHanachan::OFFSET_UNK_48C + record).set_value(vector[2]);
@@ -288,7 +289,7 @@ pub unsafe fn fill_offset_array_80765770(actor: usize) {
 /// medium - the three biased stores are literal; the second argument of
 /// `0x807658D0` is recovered from the caller [`rebuild_random_transforms_807656b0`].
 pub unsafe fn sample_random_offset_bias_set_a_807657f0(out: usize, actor: usize) {
-    let mut base = crate::platform::GuestLocal::new( [0f32; 3]);
+    let base = crate::platform::GuestLocal::at_frame_unwritten(8, [0f32; 3]);
     abi_call2!(crate::platform::rel(0x8076_58D0), base.as_mut_ptr() as u32, actor);
     platform::write_f32(out, base[0] + platform::read_f32(crate::platform::rel(0x8081_597C)));
     platform::write_f32(out + 4, base[1] + platform::read_f32(crate::platform::rel(0x8081_5980)));
@@ -624,8 +625,8 @@ pub unsafe fn set_unk_47c_and_call_800f6cb0_80765180(this: usize) -> u32 {
     abi_call1!(0x800F_6CB0, this)
 }
 
-/// A-type destructor: releases `this` through `0x802B9280` when both
-/// `this` and `count` are non-zero, then returns `this`.
+/// A-type destructor: releases `this` through `0x802B9280` when
+/// `this` is non-null and the signed count is positive, then returns `this`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80764690` at `0x80764690` (64 bytes)
@@ -634,13 +635,13 @@ pub unsafe fn set_unk_47c_and_call_800f6cb0_80765180(this: usize) -> u32 {
 ///
 /// # Arguments
 /// * `this` - candidate object pointer.
-/// * `count` - release count; the call is skipped when it is `0`.
+/// * `count` - signed release count in r4.
 ///
 /// # Returns
 /// `this`, unchanged.
 ///
 /// # Side effects
-/// Calls `0x802B9280(this, count)` when `this != 0 && count > 0`.
+/// Calls `0x802B9280(this, count)` when `this != 0 && (count as i32) > 0`.
 ///
 /// # Safety
 /// `this` must be null or a live allocation owned by the `0x802B9280`
@@ -651,7 +652,7 @@ pub unsafe fn set_unk_47c_and_call_800f6cb0_80765180(this: usize) -> u32 {
 /// family: the two `cmpi` guards, the frame save/restore, the single
 /// `bl 0x802B9280` and the `mr r3,r31` return.
 pub unsafe fn free_object_if_present_80764690(this: usize, count: u32) -> usize {
-    if this != 0 && count > 0 {
+    if this != 0 && (count as i32) > 0 {
         abi_call2!(0x802B_9280, this, count);
     }
     this
@@ -920,7 +921,7 @@ pub unsafe fn sample_scene_point_with_offset_807658d0(out: usize) {
     platform::write_f32(out + 8, base[2] + platform::read_f32(crate::platform::rel(0x8081_596C)));
 }
 
-/// Initialises the six 0x38-byte wave records and the three scale words.
+/// Initialises the five 0x38-byte wave records and the three scale words.
 ///
 /// # Original
 /// - Ghidra: `FUN_80764e00` at `0x80764E00` (252 bytes)
@@ -953,7 +954,7 @@ pub unsafe fn init_position_records_80764e00(this: usize) {
     abi_call1!(crate::platform::rel(0x8076_5770), this);
     abi_call1!(crate::platform::rel(0x8076_56B0), this);
     let step = platform::read_f32(crate::platform::rel(0x8081_5988));
-    for i in 0..6usize {
+    for i in 0..5usize {
         let entry = this + 0xDE8 + i * 0x38;
         platform::write_u32(entry, 0);
         Rec80764e00Entry::at(entry).set_unk_4(hanachan.unk_460());
@@ -1005,7 +1006,7 @@ pub unsafe fn da_wm_hanachan_dtor(this: usize, free: i32) -> usize {
         abi_call4!(0x802D_CA98, this + 0xDE8, crate::platform::rel(0x8076_4690u32), 0x38, 5);
         abi_call4!(0x802D_CA98, this + 0x484, crate::platform::rel(0x8060_1CD0u32), 0x0C, 200);
         abi_call4!(0x802D_CA98, this + 0x404, 0x8016_A340, 0x0C, 5);
-        if this + 0x3CC != 0 {
+        if (this as u32).wrapping_add(0x3CC) != 0 {
             abi_call2!(FANM_DT, this + 0x3CC, 0);
         }
         abi_call2!(MDL_DT, this + 0x38C, 0xFFFF_FFFF);

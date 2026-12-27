@@ -1730,10 +1730,13 @@ pub unsafe fn da_wm_map_is_route_open(this: usize, needle: u32) -> u32 {
 pub unsafe fn da_wm_map_create_map_actors(this: usize) {
     let map = DaWmMap::at(this);
     let body = DBaseActor::at(this);
-    let mut list = crate::platform::GuestLocal::new( abi_call1!(
-        BMDL_GET_RES_MDL,
-        DWmMapModel::at(cur_model(map)).model_addr() as usize
-    ));
+    let list = crate::platform::GuestLocal::at_frame(
+        0xC,
+        abi_call1!(
+            BMDL_GET_RES_MDL,
+            DWmMapModel::at(cur_model(map)).model_addr() as usize
+        ),
+    );
     let scan = DInfo::at(platform::read_u32(G_DINFO) as usize);
     abi_call2!(D_SAVE_MNG_GET_SAVE_GAME, platform::read_u32(G_SAVE_MNG), 0xFFFF_FFFF);
     let marker = if platform::read_u8(G_CURRENT_MAP) as u32 == (map.cur_index() as u32) {
@@ -1747,7 +1750,15 @@ pub unsafe fn da_wm_map_create_map_actors(this: usize) {
         if index >= abi_call1!(RES_MDL_GET_RES_NODE_NUM_ENTRIES, (list.as_ptr() as *const u32) as u32) {
             break;
         }
-        let mut record = crate::platform::GuestLocal::new( abi_call2!(RES_MDL_GET_RES_NODE_8023B2A0, (list.as_ptr() as *const u32) as u32, index));
+        let record = crate::platform::GuestLocal::at_frame(
+            8,
+            abi_call2!(
+                RES_MDL_GET_RES_NODE_8023B2A0,
+                (list.as_ptr() as *const u32) as u32,
+                index
+            ),
+        );
+        let record_addr = record.as_mut_ptr() as usize;
         let record_ptr = *record as usize;
         let owner = WmWordCell::at(record_ptr + RecDaWmMapCreateMapActorsRecordPtr::OFFSET_UNK_0 + NODE_USER_DATA).value();
         let owner_ptr = if owner != 0 {
@@ -1907,7 +1918,7 @@ pub unsafe fn da_wm_map_create_map_actors(this: usize) {
             }
             if !handled {
                 if owner_ptr == 0 {
-                    crate::platform::in_frame(crate::platform::rel(0x8077_4A60u32), || spawn_actor_by_name_prefix_80774a60(this, (record.as_mut_ptr() as *mut u32) as usize));
+                    crate::platform::in_frame(crate::platform::rel(0x8077_4A60u32), || spawn_actor_by_name_prefix_80774a60(this, record_addr));
                 } else {
                     let sub_offset = WmWordCell::at(owner_ptr + RecDaWmMapCreateMapActorsOwnerPtr::OFFSET_UNK_0 + NODE_NAME).value();
                     let sub = if sub_offset != 0 {
@@ -1917,9 +1928,9 @@ pub unsafe fn da_wm_map_create_map_actors(this: usize) {
                     };
                     let variant = abi_call2!(D_CSV_DATA_GET_INDEX_FROM_POINT_NAME, table, sub) as i32;
                     if variant < 0 {
-                        crate::platform::in_frame(crate::platform::rel(0x8077_4A60u32), || spawn_actor_by_name_prefix_80774a60(this, (record.as_mut_ptr() as *mut u32) as usize));
+                        crate::platform::in_frame(crate::platform::rel(0x8077_4A60u32), || spawn_actor_by_name_prefix_80774a60(this, record_addr));
                     } else {
-                        spawned = crate::platform::in_frame(crate::platform::rel(0x8077_4880u32), || spawn_actor_for_node_user_data_80774880(this, (record.as_mut_ptr() as *mut u32) as usize, variant as u32));
+                        spawned = crate::platform::in_frame(crate::platform::rel(0x8077_4880u32), || spawn_actor_for_node_user_data_80774880(this, record_addr, variant as u32));
                     }
                 }
             }

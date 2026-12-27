@@ -234,8 +234,8 @@ pub unsafe fn get_field_380_0_807ba850() -> u8 {
 /// `0x80102730` and `0x807BAE90`), all four decoded in the spec.
 pub unsafe fn load_world_route_info_807bac40(owner: usize, world: u32) {
     let archive = platform::read_u32(G_RES_MNG);
-    let mut name = crate::platform::GuestLocal::new( [0u8; 32]);
-    let mut size = crate::platform::GuestLocal::<u32>::new( 0u32);
+    let mut name = crate::platform::GuestLocal::at_frame_unwritten(0x18, [0u8; 32]);
+    let mut size = crate::platform::GuestLocal::<u32>::at_frame_unwritten(8, 0u32);
 
     abi_call5!(
         SNPRINTF,
@@ -299,7 +299,7 @@ pub unsafe fn load_world_route_info_807bac40(owner: usize, world: u32) {
             }
 
             // 2. the four-character token, NUL-terminated (`0x802E19F8`).
-            let mut token = crate::platform::GuestLocal::new( [0u8; 5]);
+            let mut token = crate::platform::GuestLocal::at_frame_unwritten(0xC, [0u8; 5]);
             abi_call3!(0x802E_19F8, token.as_mut_ptr() as u32, data + at as u32, 4);
             token[4] = 0;
 
@@ -1223,8 +1223,7 @@ pub unsafe fn fill_world_zone_table_807baf50() {
     let mut slot_base = 0usize;
     while world < 9 {
         let mut slot = 0usize;
-        let count = platform::read_i32(counters);
-        while slot < count as usize {
+        while (slot as i32) < platform::read_i32(counters) {
             let object = abi_call1!(0x802B_9210, 0x16518) as usize;
             if object != 0 {
                 platform::write_u32(object, 0x8031_BE20);
@@ -1238,16 +1237,15 @@ pub unsafe fn fill_world_zone_table_807baf50() {
 
             let object = platform::read_u32(cell) as usize;
             let mut index = 0usize;
-            let elements = Rec807baf50Object::at(object).unk_c();
-            while index < elements as usize {
+            while (index as i32) < Rec807baf50Object::at(object).unk_c() {
                 let element = abi_call2!(D_CSV_DATA_GET_POINT_NAME, object, index) as usize;
                 if abi_call1!(D_WM_LIB_GET_POINT_TYPE_FROM_POINT_NAME, element) == 3 {
                     let element = abi_call2!(D_CSV_DATA_GET_POINT_NAME, object, index) as usize;
                     let value = abi_call1!(D_WM_LIB_GET_COURSE_NO_FROM_POINT_NAME, element);
-                    if abi_call3!(D_CSV_DATA_GET_OPEN_ROUTE_NUM, object, 1, index) > 0 {
+                    if (abi_call3!(D_CSV_DATA_GET_OPEN_ROUTE_NUM, object, 1, index) as i32) > 0 {
                         abi_call3!(0x8010_26D0, world, value, 0x10);
                     }
-                    if abi_call3!(D_CSV_DATA_GET_OPEN_ROUTE_NUM, object, 0, index) > 0 {
+                    if (abi_call3!(D_CSV_DATA_GET_OPEN_ROUTE_NUM, object, 0, index) as i32) > 0 {
                         abi_call3!(0x8010_26D0, world, value, 0x20);
                     }
                 }

@@ -244,12 +244,13 @@ pub unsafe fn emit_enemy_pair_entries_8075bd20(this: usize) {
     let names = platform::read_u32(0x8042_9F7C);
 
     for pass in 0..2usize {
-        let mut found = crate::platform::GuestLocal::new( [0u32; 2]);
+        let mut found = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 2]);
+        let out = found.as_mut_ptr() as usize;
         // unknown: 0x8075BB60 fills up to two ids of one class and returns 1
         // when it found the requested count.
         if crate::platform::in_frame(crate::platform::rel(0x8075_BB60u32), || collect_random_point_ids_8075bb60(
             this,
-            found.as_mut_ptr() as usize,
+            out,
             2u32,
             ids[pass],
             platform::read_u8(crate::platform::rel(0x8081_4560)) as u32,
@@ -364,23 +365,19 @@ pub unsafe fn collect_random_point_ids_8075bb60(this: usize, out: usize, count: 
 
     let mut found = 0usize;
     let mut candidate = 0u32;
-    while candidate < 0xC0 {
+    while class <= 1 && candidate < 0xC0 {
         // observed: `scene + scene[0x338C] * 0x16518 + 0x3394` is the actor
         // table of the current level; the third argument is the layer bit.
         let table = scene + (world_scene.unk_338c() as u32) as usize * 0x16518 + 0x3394;
-        let hit = match class {
-            0 => abi_call3!(0x800F_57C0, table, candidate, 0x400u32) != 0,
-            1 => abi_call3!(0x800F_57C0, table, candidate, 0x800u32) != 0,
-            _ => false,
-        };
-        if hit {
+        let layer = if class == 0 { 0x400u32 } else { 0x800u32 };
+        if abi_call3!(0x800F_57C0, table, candidate, layer) != 0 {
             ids[found] = candidate as i32;
             found += 1;
         }
         candidate += 1;
     }
 
-    if found < count as usize {
+    if (found as i32) < count as i32 {
         return 0;
     }
 
@@ -389,8 +386,8 @@ pub unsafe fn collect_random_point_ids_8075bb60(this: usize, out: usize, count: 
     let current = platform::read_u32(platform::read_u32(0x8042_A1A0) as usize + 0x22C);
 
     let mut cursor = out;
-    let mut picked = 0usize;
-    while picked < count as usize {
+    let mut picked = 0u32;
+    loop {
         // observed: `0x800B2ED0(found)` returns a draw in `0..found`; the
         // original multiplies it by 4 and masks to 29 bits.
         let index = (abi_call1!(D_GAME_COM_GET_RANDOM, found as u32) & 0x3FFF_FFFF) as usize;
@@ -406,12 +403,17 @@ pub unsafe fn collect_random_point_ids_8075bb60(this: usize, out: usize, count: 
             picked += 1;
             ids[index] = -1;
         }
+        if picked == count {
+            break;
+        }
     }
 
     // observed: both entries of the requested layer pair are blanked with -1
     // when the world probe reports them live (the store targets `out[0..2]`,
     // not the tail of the list).
     let mut cursor = out;
+    let scene = platform::read_u32(0x8042_A18C) as usize;
+    let world_scene = SceneA18C::at(scene);
     let mut slot = 0u32;
     while slot < 2 {
         // unknown: 0x800FC140(world, layer slot) reports whether the slot is
@@ -419,7 +421,7 @@ pub unsafe fn collect_random_point_ids_8075bb60(this: usize, out: usize, count: 
         let probe = abi_call2!(
             D_WM_LIB_GET_ENEMY_REVIVAL_COUNT,
             world_scene.unk_3388(),
-            class * 2 + slot
+            class.wrapping_mul(2).wrapping_add(slot)
         ) as i32;
         if probe > 0 {
             platform::write_u32(cursor, 0xFFFF_FFFF);
@@ -604,8 +606,7 @@ pub unsafe fn set_antlion_models_per_occupied_slot_8075be90(_this: usize, first:
     let scene = platform::read_u32(0x8042_A18C) as usize;
     let world_scene = SceneA18C::at(scene);
     let course = platform::read_u32(0x8042_9F7C) as usize;
-    let area = world_scene.unk_3388();
-    let mut record = crate::platform::GuestLocal::new( [0u32; 4]);
+    let record = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 4]);
 
     let mut outer = 0u32;
     let mut offset = 0u32;
@@ -615,7 +616,7 @@ pub unsafe fn set_antlion_models_per_occupied_slot_8075be90(_this: usize, first:
             abi_call4!(
                 D_INFO_GET_MAP_ENEMY_INFO,
                 course,
-                area,
+                world_scene.unk_3388(),
                 offset + inner,
                 record.as_mut_ptr() as u32
             );

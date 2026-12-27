@@ -611,7 +611,7 @@ pub unsafe fn start_bubble_jump_leg_8075dc40(actor: usize) {
     rebuild_bubble_position_8075df70(actor);
     let record = crate::platform::rel(0x8081_47E0) + (fbase.params() & 0xFF) as usize * 0x2C;
     let scale = platform::read_f32(crate::platform::rel(0x8081_479C));
-    let mut position = crate::platform::GuestLocal::new( [0f32; 3]);
+    let mut position = crate::platform::GuestLocal::at_frame(8, [0f32; 3]);
     position[0] = body.pos().x() - RecStartBubbleJumpLegRecord::at(record).unk_14();
     position[1] = body.pos().y() - RecStartBubbleJumpLegRecord::at(record).unk_18();
     position[2] = body.pos().z() - RecStartBubbleJumpLegRecord::at(record).unk_1c();
@@ -623,7 +623,7 @@ pub unsafe fn start_bubble_jump_leg_8075dc40(actor: usize) {
     let vertical = RecStartBubbleJumpLegRecord::at(record).unk_c() * scale;
     let low_count = platform::read_u16(record) as i16 as u32;
     let high_count = RecStartBubbleJumpLegRecord::at(record).unk_8() as i16 as u32;
-    if body.pos().z() <= position[2] {
+    if position[2] < body.pos().z() {
         // observed 0x8075DCD0/DCE8: this arm multiplies [r8+0x54] into f2 and
         // [r8+0x58] into f3, i.e. `vertical` then `horizontal` (r8 =
         // record - 0x48).
@@ -698,7 +698,7 @@ pub unsafe fn update_bubble_frame_8075dd60(actor: usize) {
         crate::platform::in_frame(crate::platform::rel(0x8075_DC40u32), || start_bubble_jump_leg_8075dc40(actor));
     }
     let rise = platform::read_f32(crate::platform::rel(0x8081_4798));
-    if platform::read_f32(crate::platform::rel(0x807C_EC4C)) <= body.speed().y() {
+    if !(body.speed().y() < platform::read_f32(crate::platform::rel(0x807C_EC4C))) {
         let below = body.prev_pos().y();
         let above = body.pos().y();
         if below < rise && rise <= above {
@@ -719,8 +719,9 @@ pub unsafe fn update_bubble_frame_8075dd60(actor: usize) {
             );
         }
     } else {
-        let grown = bubble.unk_3b0()
-            + platform::read_u16(crate::platform::rel(0x8081_47BA)) as i16 as i32;
+        let grown = bubble
+            .unk_3b0()
+            .wrapping_add(platform::read_u16(crate::platform::rel(0x8081_47BA)) as i16 as i32);
         bubble.set_unk_3b0(if grown < 0x8000 { grown } else { 0x8000 });
         if rise < body.prev_pos().y() && body.pos().y() <= rise {
             abi_call5!(

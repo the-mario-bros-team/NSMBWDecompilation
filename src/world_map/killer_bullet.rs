@@ -1399,5 +1399,5 @@ pub unsafe fn finish_jump_with_burst_80769ff0(actor: usize) -> u32 {
             1
         );
     }
-    released
+    u32::from(released != 0)
 }

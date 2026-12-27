@@ -119,7 +119,7 @@ pub unsafe fn wm_effect_motion_step(record: usize) -> bool {
     let distance = wm_effect_weight(record, record + 0x1C);
     let limit = route.unk_18();
     let old_position = route.unk_2c();
-    if (distance - old_position as f64) as f32 <= limit {
+    if !(((distance - old_position as f64) as f32) > limit) {
         if 0.0f32 < route.unk_34() {
             let counter = route.unk_14();
             let position = route.unk_28();

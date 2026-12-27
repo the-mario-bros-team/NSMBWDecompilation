@@ -258,29 +258,32 @@ pub unsafe fn start_togezo_at_offset_80784650(actor: usize) {
     body.set_draw_enabled(true);
     body.angle().set_x(0);
     let camera = platform::read_u32(0x8042_A1A0) as usize;
-    let wm_player = DaWmPlayer::at(camera);
     let demo = DWmDemoActor::at(camera);
-    let x = demo.unk_ac().to_bits();
-    let y = demo.unk_b0().to_bits();
-    let z = demo.unk_b4().to_bits();
-    body.pos().set_x(f32::from_bits(x));
-    body.pos().set_y(f32::from_bits(y));
-    body.pos().set_z(f32::from_bits(z));
-    body.prev_pos().set_x(f32::from_bits(x));
-    body.prev_pos().set_y(f32::from_bits(y));
-    body.prev_pos().set_z(f32::from_bits(z));
-    let mut point = crate::platform::GuestLocal::new( [0.0f32; 3]);
+    let x = demo.unk_ac();
+    body.pos().set_x(x);
+    let y = demo.unk_b0();
+    body.pos().set_y(y);
+    let z = demo.unk_b4();
+    body.pos().set_z(z);
+    body.prev_pos().set_x(x);
+    body.prev_pos().set_y(y);
+    body.prev_pos().set_z(z);
+    let wm_player = DaWmPlayer::at(platform::read_u32(0x8042_A1A0) as usize);
+    let mut point = crate::platform::GuestLocal::at_frame_unwritten(8, [0.0f32; 3]);
     abi_call3!(
         0x8010_0200,
         (point.as_mut_ptr() as *mut f32) as u32,
         platform::read_u32(0x8042_A18C),
         wm_player.unk_22c()
     );
-    let spawn = crate::platform::GuestLocal::new( [
-        point[0] - platform::read_f32(crate::platform::rel(0x807C_F8DC)),
-        point[1] + platform::read_f32(crate::platform::rel(0x807C_F8E0)),
-        point[2],
-    ]);
+    let spawn = crate::platform::GuestLocal::at_frame(
+        0x14,
+        [
+            point[0] - platform::read_f32(crate::platform::rel(0x807C_F8DC)),
+            point[1] + platform::read_f32(crate::platform::rel(0x807C_F8E0)),
+            point[2],
+        ],
+    );
     let scale = platform::read_f32(crate::platform::rel(0x807C_F8B0));
     call_f32x3_u32x5(
         0x800F_69F0,

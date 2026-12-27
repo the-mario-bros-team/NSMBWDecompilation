@@ -607,11 +607,13 @@ pub unsafe fn d_multi_course_select_execute_state_key_wait(screen: usize) {
     select.set_unk_508((pad0_obj.unk_1c() & 0xF) as i32);
 
     let cursor = select.unk_4f4();
-    let player = platform::read_u32(0x8042_A464) as usize;
-    let per_player = WmWordCell::at(pad + Obj80429F50::OFFSET_UNK_4 + player * 4).value() as usize;
+    let per_player = || {
+        let player = platform::read_u32(0x8042_A464) as usize;
+        WmWordCell::at(pad + Obj80429F50::OFFSET_UNK_4 + player * 4).value() as usize
+    };
     if cursor >= 0
         && cursor < 5
-        && (RecDMultiCourseSelectExecuteStateKeyWaitPerPlayer::at(per_player).unk_1c() & 2) != 0
+        && (RecDMultiCourseSelectExecuteStateKeyWaitPerPlayer::at(per_player()).unk_1c() & 2) != 0
     {
         // inferred: 0x8062BCF0 reports whether the cursor may move by -1/+1.
         let back = abi_call2!(crate::platform::rel(0x8062_BCF0), screen, 0xFFFF_FFFF);
@@ -636,8 +638,13 @@ pub unsafe fn d_multi_course_select_execute_state_key_wait(screen: usize) {
         let hit = vmethod1(scene, 0x20, 0x900);
         if hit == 0 {
             let paused = abi_call1!(D_GAME_COM_CHK_CANCEL_BUTTON, 0);
-            if paused != 0 || (RecDMultiCourseSelectExecuteStateKeyWaitPerPlayer::at(per_player).unk_1c() & 0x10) != 0 {
-                vmethod1(screen + 0x32C, 0x18, crate::platform::rel(0x8082_63C8)); // StateID_PauseWait
+            if paused != 0
+                || (RecDMultiCourseSelectExecuteStateKeyWaitPerPlayer::at(per_player()).unk_1c()
+                    & 0x10)
+                    != 0
+            {
+                vmethod1(screen + 0x32C, 0x18, crate::platform::rel(0x8082_63C8));
+                // StateID_PauseWait
             }
         } else if select.unk_500() == 10
             && WmIntCell::at(screen + DMultiCourseSelect::OFFSET_UNK_440 + cursor as usize * 0x10).value() == 10
@@ -690,9 +697,15 @@ pub unsafe fn d_multi_course_select_execute_state_succession_key_wait(screen: us
     let pad = platform::read_u32(0x8042_9F50) as usize;
     let pad_obj = Obj80429F50::at(pad);
     let paused = abi_call1!(D_GAME_COM_CHK_CANCEL_BUTTON, 0);
-    let player = platform::read_u32(0x8042_A464) as usize;
-    let per_player = WmWordCell::at(pad + Obj80429F50::OFFSET_UNK_4 + player * 4).value() as usize;
-    if paused == 0 && (RecDMultiCourseSelectExecuteStateSuccessionKeyWaitPerPlayer::at(per_player).unk_1c() & 0x10) == 0 {
+    let per_player = || {
+        let player = platform::read_u32(0x8042_A464) as usize;
+        WmWordCell::at(pad + Obj80429F50::OFFSET_UNK_4 + player * 4).value() as usize
+    };
+    if paused == 0
+        && (RecDMultiCourseSelectExecuteStateSuccessionKeyWaitPerPlayer::at(per_player()).unk_1c()
+            & 0x10)
+            == 0
+    {
         let pad0 = pad_obj.unk_4() as usize;
     let pad0_obj = Obj80429F50Unk4::at(pad0);
         if (pad0_obj.unk_14() & 0xF) == (select.unk_508() as u32) {
@@ -904,9 +917,14 @@ pub unsafe fn d_multi_course_select_execute_state_world_select(screen: usize) {
     let pad0_obj = Obj80429F50Unk4::at(pad0);
     select.set_unk_508((pad0_obj.unk_1c() & 0xF) as i32);
     let paused = abi_call1!(D_GAME_COM_CHK_CANCEL_BUTTON, 0);
-    let player = platform::read_u32(0x8042_A464) as usize;
-    let per_player = WmWordCell::at(pad + Obj80429F50::OFFSET_UNK_4 + player * 4).value() as usize;
-    if paused == 0 && (RecDMultiCourseSelectExecuteStateWorldSelectPerPlayer::at(per_player).unk_1c() & 0x10) == 0 {
+    let per_player = || {
+        let player = platform::read_u32(0x8042_A464) as usize;
+        WmWordCell::at(pad + Obj80429F50::OFFSET_UNK_4 + player * 4).value() as usize
+    };
+    if paused == 0
+        && (RecDMultiCourseSelectExecuteStateWorldSelectPerPlayer::at(per_player()).unk_1c() & 0x10)
+            == 0
+    {
         let sample = select.unk_508();
         if sample == 8 && abi_call2!(crate::platform::rel(0x8062_BCF0), screen, 0xFFFF_FFFF) != 0 {
             vmethod1(screen + 0x32C, 0x18, crate::platform::rel(0x8082_6248)); // StateID_WorldSelectArrowAnimeEndWait
@@ -954,9 +972,16 @@ pub unsafe fn d_multi_course_select_execute_state_succession_world_select(screen
     let pad = platform::read_u32(0x8042_9F50) as usize;
     let pad_obj = Obj80429F50::at(pad);
     let paused = abi_call1!(D_GAME_COM_CHK_CANCEL_BUTTON, 0);
-    let player = platform::read_u32(0x8042_A464) as usize;
-    let per_player = WmWordCell::at(pad + Obj80429F50::OFFSET_UNK_4 + player * 4).value() as usize;
-    if paused == 0 && (RecDMultiCourseSelectExecuteStateSuccessionWorldSelectPerPlayer::at(per_player).unk_1c() & 0x10) == 0 {
+    let per_player = || {
+        let player = platform::read_u32(0x8042_A464) as usize;
+        WmWordCell::at(pad + Obj80429F50::OFFSET_UNK_4 + player * 4).value() as usize
+    };
+    if paused == 0
+        && (RecDMultiCourseSelectExecuteStateSuccessionWorldSelectPerPlayer::at(per_player())
+            .unk_1c()
+            & 0x10)
+            == 0
+    {
         let pad0 = pad_obj.unk_4() as usize;
     let pad0_obj = Obj80429F50Unk4::at(pad0);
         let sample = pad0_obj.unk_14() & 0xF;
@@ -1860,15 +1885,19 @@ pub unsafe fn step_cursor_by_dpad_8062be20(this: usize, index: u32, dir: u32) ->
     } else if dir == 1 {
         // Left: only cross onto page 2 when that cell exists.
         if cursor < 5 {
-            let cell = WmWordCell::at(this + DMultiCourseSelect::OFFSET_UNK_2DC + (cursor as usize + 5) * 4).value();
+            let cell = WmWordCell::at(
+                this + DMultiCourseSelect::OFFSET_UNK_2DC
+                    + cursor.wrapping_add(5).wrapping_mul(4) as u32 as usize,
+            )
+            .value();
             if course_cell_present(cell) {
                 cursor += 5;
             }
         }
     } else if dir == 8 {
         // Up.
-        if cursor < 5 {
-            cursor -= 1;
+        if index < 5 {
+            cursor = cursor.wrapping_sub(1);
             if cursor < 0 {
                 if abi_call2!(crate::platform::rel(0x8062_BCF0), this, 0xFFFF_FFFF) == 0 {
                     cursor = 0;
@@ -1878,7 +1907,7 @@ pub unsafe fn step_cursor_by_dpad_8062be20(this: usize, index: u32, dir: u32) ->
                 }
             }
         } else {
-            cursor -= 1;
+            cursor = cursor.wrapping_sub(1);
             if cursor < 5 {
                 if abi_call2!(crate::platform::rel(0x8062_BCF0), this, 0xFFFF_FFFF) == 0 {
                     cursor = 5;
@@ -1890,8 +1919,8 @@ pub unsafe fn step_cursor_by_dpad_8062be20(this: usize, index: u32, dir: u32) ->
         }
     } else if dir == 4 {
         // Down.
-        if cursor < 5 {
-            cursor += 1;
+        if index < 5 {
+            cursor = cursor.wrapping_add(1);
             if cursor > 4 {
                 if abi_call2!(crate::platform::rel(0x8062_BCF0), this, 1) == 0 {
                     cursor = 4;
@@ -1901,9 +1930,13 @@ pub unsafe fn step_cursor_by_dpad_8062be20(this: usize, index: u32, dir: u32) ->
                 }
             }
         } else {
-            cursor += 1;
+            cursor = cursor.wrapping_add(1);
             if cursor < 10 {
-                let cell = WmWordCell::at(this + DMultiCourseSelect::OFFSET_UNK_2DC + cursor as usize * 4).value();
+                let cell = WmWordCell::at(
+                    this + DMultiCourseSelect::OFFSET_UNK_2DC
+                        + cursor.wrapping_mul(4) as u32 as usize,
+                )
+                .value();
                 if !course_cell_present(cell) {
                     cursor = 10;
                 }
@@ -2209,12 +2242,14 @@ pub unsafe fn d_multi_course_select_finalize_state_arrow_on_stage_exit_anime_end
 /// high - the two tables, the `0x23` sentinel, the `& 0xFE` bit edit and the
 /// `0xFFFFFFF0` row mask are literal.
 pub unsafe fn d_multi_course_select_set_player_pos(this: usize) {
+    call0_ret(0x800C_DC60);
     let mut present = 0u32;
     for player in 0..4 {
         let slot = platform::read_u32(crate::platform::rel(TBL_807C7A00) + player * 4);
         let number = abi_call1!(DA_PY_MNG_GET_PLAYER_INDEX, slot);
+        let entered = platform::call1(D_GAME_COM_PLAYER_ENTER_CHECK, number);
         let pane = ptr_at(this + slot as usize * 4 + 0x380);
-        if platform::call1(D_GAME_COM_PLAYER_ENTER_CHECK, number) == 0 {
+        if entered == 0 {
             RecDMultiCourseSelectSetPlayerPosPane::at(pane).set_unk_bb(RecDMultiCourseSelectSetPlayerPosPane::at(pane).unk_bb() & 0xFE);
         } else {
             present += 1;
@@ -2236,9 +2271,14 @@ pub unsafe fn d_multi_course_select_set_player_pos(this: usize) {
                 if source_index != 0x23 {
                     let source = ptr_at(this + source_index * 4 + 0x380);
                     let target = ptr_at(this + slot as usize * 4 + 0x380);
-                    RecDMultiCourseSelectSetPlayerPosTarget::at(target).set_unk_2c(f32::from_bits(RecDMultiCourseSelectSetPlayerPosSource::at(source).unk_2c()));
-                    RecDMultiCourseSelectSetPlayerPosTarget::at(target).set_unk_30(f32::from_bits(RecDMultiCourseSelectSetPlayerPosSource::at(source).unk_30()));
-                    RecDMultiCourseSelectSetPlayerPosTarget::at(target).set_unk_34(f32::from_bits(RecDMultiCourseSelectSetPlayerPosSource::at(source).unk_34()));
+                    // All three loads precede the first store, even for overlapping panes.
+                    let source = RecDMultiCourseSelectSetPlayerPosSource::at(source);
+                    let target = RecDMultiCourseSelectSetPlayerPosTarget::at(target);
+                    let y = f32::from_bits(source.unk_30());
+                    let z = f32::from_bits(source.unk_34());
+                    target.set_unk_2c(f32::from_bits(source.unk_2c()));
+                    target.set_unk_30(y);
+                    target.set_unk_34(z);
                 }
                 entry += 1;
             }
@@ -2247,10 +2287,13 @@ pub unsafe fn d_multi_course_select_set_player_pos(this: usize) {
         for player in 0..4 {
             let pane_index = get_tbl_8062ba30(player as i32) as usize;
             let source = ptr_at(this + pane_index * 4 + 0x380);
-            let target = ptr_at(this + pane_index * 4 + 0x380);
-            RecDMultiCourseSelectSetPlayerPosTarget::at(target).set_unk_2c(WmFloatCell::at(this + DMultiCourseSelect::OFFSET_UNK_4E0 + player * 4).value());
-            RecDMultiCourseSelectSetPlayerPosTarget::at(target).set_unk_30(WmFloatCell::at(source + 0x30).value());
-            RecDMultiCourseSelectSetPlayerPosTarget::at(target).set_unk_34(WmFloatCell::at(source + 0x34).value());
+            let x = WmFloatCell::at(this + DMultiCourseSelect::OFFSET_UNK_4E0 + player * 4).value();
+            let y = WmFloatCell::at(source + 0x30).value();
+            let z = WmFloatCell::at(source + 0x34).value();
+            let target = RecDMultiCourseSelectSetPlayerPosTarget::at(source);
+            target.set_unk_2c(x);
+            target.set_unk_30(y);
+            target.set_unk_34(z);
         }
     }
 }
@@ -2602,7 +2645,7 @@ pub unsafe fn d_multi_course_select_get_content_course_no(this: usize, page: usi
     let select = DMultiCourseSelect::at(this);
     let mode = select.unk_500();
     let mut index = index;
-    if index >= 10 {
+    if (index as i32) >= 10 {
         index -= 10;
     }
     if mode == 0 {
@@ -2615,12 +2658,15 @@ pub unsafe fn d_multi_course_select_get_content_course_no(this: usize, page: usi
             platform::write_u8(column, platform::read_u8(crate::platform::rel(TBL_807C7B59) + offset));
         }
     } else if mode == 10 {
-        let record = this + index as usize * 0x10;
+        let record = this + index.wrapping_mul(0x10) as usize;
         platform::write_u8(page, RecDMultiCourseSelectGetContentCourseNoRecord::at(record).unk_440() as u8);
         platform::write_u8(column, RecDMultiCourseSelectGetContentCourseNoRecord::at(record).unk_444() as u8);
     } else {
-        platform::write_u8(page, get_tbl_8062ed60(this, mode - 1));
-        platform::write_u8(column, get_tbl_8062ed70(this, mode - 1, index as i32));
+        platform::write_u8(page, get_tbl_8062ed60(this, mode.wrapping_sub(1)));
+        platform::write_u8(
+            column,
+            get_tbl_8062ed70(this, mode.wrapping_sub(1), index as i32),
+        );
     }
 }
 

@@ -109,8 +109,8 @@ pub unsafe fn move_actor_along_x_80c52730(actor: usize, enabled: i32, from: usiz
         }
 
         let mode = platform::read_i32(crate::platform::rel(0x80C6_C81C));
-        if (mode != 0 || from_x <= cam_base.unk_24())
-            && (mode != 1 || cam_base.unk_24() <= from_x)
+        if (mode != 0 || !(from_x > cam_base.unk_24()))
+            && (mode != 1 || !(from_x < cam_base.unk_24()))
         {
             let vtable = cam_base.unk_4() as usize;
     let vtable_obj = WmPyCamBaseUnk4::at(vtable);
@@ -150,7 +150,7 @@ pub unsafe fn move_actor_along_x_80c52730(actor: usize, enabled: i32, from: usiz
                 cam_base.camera_move_2().set_unk_8(zero);
                 cam_base.camera_move_2().set_unk_28(1);
 
-                let mut delta = crate::platform::GuestLocal::new( [dx_delta, dy_delta, dz]);
+                let mut delta = crate::platform::GuestLocal::at_frame(8, [dx_delta, dy_delta, dz]);
                 let length = call_f32_1(0x801C_14C0, delta.as_mut_ptr() as u32);
                 let z_total = cam.unk_114() + zero;
 

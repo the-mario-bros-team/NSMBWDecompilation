@@ -95,7 +95,7 @@ pub unsafe fn select_start_point_house_kind_8077a850(this: usize) {
     if abi_call1!(0x800F_D920, this) != 0 {
         return;
     }
-    let state = call0_ret(0x800F_B330);
+    let state = call0_ret(0x800F_B330) as i32;
     if state == 0 {
         if call0_ret(0x800F_C9C0) != 0 {
             abi_call1!(D_WM_LIB_SET_START_POINT_KINOKO_HOUSE_KIND_NUM, 6);

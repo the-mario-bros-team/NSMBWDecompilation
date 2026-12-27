@@ -119,11 +119,14 @@ pub unsafe fn da_wm_dance_pakkun_ctor(plant: usize) -> usize {
 /// # Confidence
 /// high - the order of the seven releases and the final free are literal.
 pub unsafe fn da_wm_dance_pakkun_dtor(plant: usize, free: i32) -> usize {
+    if plant == 0 {
+        return 0;
+    }
     let demo = DWmDemoActor::at(plant);
     abi_call2!(ANM_TEX_SRT_DT, plant + 0x28C, 0xFFFF_FFFF);
-    // observed: the export's `plant + 0x264 != 0` test is always true; the
-    // sub-object at +0x264 is released unconditionally.
-    abi_call2!(BANM_DT, plant + 0x264, 0);
+    if (plant as u32).wrapping_add(0x264) != 0 {
+        abi_call2!(BANM_DT, plant + 0x264, 0);
+    }
     abi_call4!(0x802D_CA98, plant + 0x22C, crate::platform::rel(0x8064_B270u32), 0x38, 1);
     abi_call2!(MDL_DT, plant + 0x1EC, 0xFFFF_FFFF);
     abi_call2!(MDL_DT, plant + 0x1AC, 0xFFFF_FFFF);

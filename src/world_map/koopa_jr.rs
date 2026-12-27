@@ -136,7 +136,7 @@ pub unsafe fn run_boarding_sequence_8076da30(this: usize) -> u32 {
     let state = koopa_jr.unk_340();
 
     // observed: `vcall(+0x60, 0x68)(this)` closes most states.
-    let exit = ptr_at(ptr_at(this + DaWmKoopaJr::OFFSET_VPTR) + 0x68);
+    let exit = || ptr_at(ptr_at(this + DaWmKoopaJr::OFFSET_VPTR) + 0x68);
 
     match state {
         0 => {
@@ -207,7 +207,7 @@ pub unsafe fn run_boarding_sequence_8076da30(this: usize) -> u32 {
                 if timer < 1 {
                     crate::platform::guest_fn!(crate::platform::rel(0x8076_E490usize), fn(f32, f32, f32, u32, u32) -> u32)(5.0, 1.0, 0.0, this as u32, 0);
                     koopa_jr.set_unk_340(4);
-                    abi_call1!(exit, this);
+                    abi_call1!(exit(), this);
                 } else {
                     if koopa_jr.unk_35c() >= 0 {
                         abi_call2!(D_WM_EFFECT_MANAGER_END_EFFECT, manager, (koopa_jr.unk_35c() as u32));
@@ -283,7 +283,7 @@ pub unsafe fn run_boarding_sequence_8076da30(this: usize) -> u32 {
                     abi_call2!(D_WM_EFFECT_MANAGER_END_EFFECT, manager, (koopa_jr.unk_35c() as u32));
                     koopa_jr.set_unk_35c(-1);
                 }
-                abi_call1!(exit, this);
+                abi_call1!(exit(), this);
             }
         }
         5 => {
@@ -302,7 +302,7 @@ pub unsafe fn run_boarding_sequence_8076da30(this: usize) -> u32 {
             } else if timer == 0 {
                 let tilt = crate::platform::GuestLocal::new( [-1.0f32, 0.0, 0.0]);
                 abi_call2!(0x800F_6410, this, tilt.as_ptr() as u32);
-                abi_call1!(exit, this);
+                abi_call1!(exit(), this);
                 koopa_jr.set_unk_350(timer + 1);
             }
             koopa_jr.set_unk_350(koopa_jr.unk_350() - 1);
@@ -374,7 +374,7 @@ pub unsafe fn run_boarding_sequence_8076da30(this: usize) -> u32 {
                 );
                 let done = ptr_at(ptr_at(player + 0x60) + 0x64);
                 if abi_call1!(done, player) != 0 {
-                    abi_call1!(exit, this);
+                    abi_call1!(exit(), this);
                 }
             } else {
                 // observed: the ladder converts the literal 4, so this step is
@@ -472,7 +472,7 @@ pub unsafe fn run_boarding_sequence_8076da30(this: usize) -> u32 {
             }
         }
         0xF => {
-            abi_call1!(exit, this);
+            abi_call1!(exit(), this);
             return 1;
         }
         _ => {}

@@ -642,7 +642,7 @@ pub unsafe fn start_handover_effect_807709f0(actor: usize, value: u8) {
         0xFFFF_FFFF,
     );
 
-    let mut probe = crate::platform::GuestLocal::new( [0u32; 2]);
+    let mut probe = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 3]);
     abi_call3!(D_WM_LIB_GET_MODEL_NODE_POS, probe.as_mut_ptr() as u32, koopa_ship.model_addr(), crate::platform::rel(STR_COBKOOPASHIP));
     probe[1] = (f32::from_bits(probe[1]) - platform::read_f32(crate::platform::rel(0x807C_F334))).to_bits();
     abi_call5!(
@@ -843,9 +843,9 @@ pub unsafe fn build_ship_route_controller_8076fc60(this: usize) {
     let world = platform::read_u32(0x8042_A18C) as usize;
     let routes = abi_call2!(0x8010_0430, world as u32, platform::read_u32(crate::platform::rel(0x8081_6D44usize))) as i32;
     let stops = abi_call2!(0x8010_0430, world as u32, platform::read_u32(crate::platform::rel(0x8081_6D54usize))) as i32;
-    koopa_ship.set_unk_470((routes - stops + 1) as u32);
+    koopa_ship.set_unk_470((routes.wrapping_sub(stops).wrapping_add(1)) as u32);
 
-    let mut config = crate::platform::GuestLocal::new( [0u32; 9]);
+    let mut config = crate::platform::GuestLocal::at_frame(8, [0u32; 9]);
     let object = abi_call1!(0x802B_9210, 0x18) as usize;
     if object != 0 {
         config[0] = call_f32_u32x3(
@@ -1120,15 +1120,23 @@ pub unsafe fn build_ship_prop_actor_8076ecf0(this: usize) {
     );
 
     // unknown: 0x800DF180 loads a BRRES from the current stage archive.
-    let holder = crate::platform::GuestLocal::new( abi_call3!(
-        D_RES_GET_RES,
-        platform::read_u32(G_RES_MNG) + 4,
-        crate::platform::rel(STR_COBKOOPASHIP),
-        crate::platform::rel(STR_G3D_MODEL_BRRES),
-    ));
+    let holder = crate::platform::GuestLocal::at_frame(
+        0x1C,
+        abi_call3!(
+            D_RES_GET_RES,
+            platform::read_u32(G_RES_MNG) + 4,
+            crate::platform::rel(STR_COBKOOPASHIP),
+            crate::platform::rel(STR_G3D_MODEL_BRRES),
+        ),
+    );
     // observed: the C keeps the resource word in `local_24[0]` and passes that
     // slot's address; a single `u32` local reproduces it exactly.
-    let model = crate::platform::GuestLocal::new( abi_call2!(RES_FILE_GET_RES_MDL, (holder.as_ptr() as *const u32) as u32, crate::platform::rel(STR_COBKOOPASHIP)));
+    let model_word = abi_call2!(
+        RES_FILE_GET_RES_MDL,
+        holder.as_ptr() as u32,
+        crate::platform::rel(STR_COBKOOPASHIP)
+    );
+    let model = crate::platform::GuestLocal::at_frame(0x10, model_word);
     abi_call6!(
         MDL_CREATE,
         koopa_ship.model_addr(),
@@ -1141,14 +1149,14 @@ pub unsafe fn build_ship_prop_actor_8076ecf0(this: usize) {
     abi_call1!(0x800F_2A20, koopa_ship.model_addr());
 
     for i in 0..2usize {
-        let part = crate::platform::GuestLocal::new( abi_call2!(
+        let part_word = abi_call2!(
             RES_FILE_GET_RES_ANM_CHR,
             (holder.as_ptr() as *const u32) as u32,
             platform::read_u32(crate::platform::rel(TBL_80816D30) + i * 4),
-        ));
+        );
         let record = this + 0x3D8 + i * 0x38;
-        // observed: the C's overlapping `local_34`/`local_38` pair is just
-        // (model, part) in that order.
+        let part = crate::platform::GuestLocal::at_frame(8, part_word);
+        let model = crate::platform::GuestLocal::at_frame(0xC, model_word);
         abi_call5!(
             ANM_CHR_CREATE,
             record,
@@ -1157,6 +1165,7 @@ pub unsafe fn build_ship_prop_actor_8076ecf0(this: usize) {
             koopa_ship.heap_allocator_addr(),
             0,
         );
+        let part = crate::platform::GuestLocal::at_frame(0x18, part_word);
         abi_call4!(
             ANM_CHR_SET_ANM,
             record,
@@ -1167,6 +1176,7 @@ pub unsafe fn build_ship_prop_actor_8076ecf0(this: usize) {
         call_f32_u32(BANM_SET_RATE, platform::read_f32(crate::platform::rel(0x807C_F2A8)), record as u32);
     }
 
+    let model = crate::platform::GuestLocal::at_frame(0x14, model_word);
     abi_call5!(
         ANM_CHR_BLEND_CREATE,
         this + 0x448,
@@ -1621,9 +1631,9 @@ pub unsafe fn append_route_records_to_stops_8076fda0(_this: usize) {
     let controller_obj = Obj808327E0::at(controller);
     let count = controller_obj.unk_8();
     if count > 2 {
-        let name = platform::read_u32(crate::platform::rel(0x8081_6D44));
-        let mut record = crate::platform::GuestLocal::new( [0u32; 10]);
+        let record = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 3]);
         for index in 0..count {
+            let name = platform::read_u32(crate::platform::rel(0x8081_6D44));
             let route = abi_call3!(0x8010_04B0, world, name, index as u32);
             abi_call3!(
                 0x8010_06C0,
@@ -1633,12 +1643,15 @@ pub unsafe fn append_route_records_to_stops_8076fda0(_this: usize) {
             );
             abi_call3!(
                 0x8010_6280,
-                controller as u32,
+                platform::read_u32(crate::platform::rel(0x8083_27E0)),
                 index as u32,
                 record.as_mut_ptr() as u32
             );
         }
-        abi_call1!(0x8010_62B0, controller);
+        abi_call1!(
+            0x8010_62B0,
+            platform::read_u32(crate::platform::rel(0x8083_27E0))
+        );
     }
 }
 
@@ -1907,11 +1920,20 @@ pub unsafe fn run_boarding_state_table_8076ef80(this: usize, state: i32, flag: i
             koopa_ship.set_unk_38c(ship_obj.unk_b4() + offset_z);
 
             if check_route_manager_past_third_state_8076fe40() == 0 {
-                body.pos().set_x(offset_x);
-                body.pos().set_y(offset_y);
-                body.pos().set_z(offset_z);
-                let dx = koopa_ship.unk_384() - offset_x;
-                let dz = koopa_ship.unk_38c() - offset_z;
+                // The start and target use separate triples in both layouts.
+                let start = if platform::read_u8(crate::platform::rel(0x8081_6C0E)) != 0 {
+                    crate::platform::rel(0x8081_6C10usize)
+                } else {
+                    crate::platform::rel(TBL_80832800)
+                        + platform::read_u8(0x8042_A24D) as usize * 12
+                };
+                let x = platform::read_f32(start);
+                let z = platform::read_f32(start + 8);
+                body.pos().set_x(x);
+                body.pos().set_y(platform::read_f32(start + 4));
+                body.pos().set_z(z);
+                let dx = koopa_ship.unk_384() - x;
+                let dz = koopa_ship.unk_38c() - z;
                 // observed: 0x801611C0 reads only f1/f2; the third slot is 0.
                 let angle = call_f32x2_u32(C_M_ATAN2S, dx, dz, 0) as u16;
                 body.angle().set_y((angle) as i16);

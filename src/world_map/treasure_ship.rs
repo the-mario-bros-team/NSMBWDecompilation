@@ -239,9 +239,8 @@ pub unsafe fn d_file_select_vt_0x60(actor: usize, event: i32, flag: i32) {
             let target = abi_call2!(F_MANAGER_SEARCH_BASE_BY_PROF_NAME, 0x296, 0) as usize;
     let target_obj = ActorProf296::at(target);
             treasure_ship.set_unk_1c4(target_obj.unk_1b4());
-            let mut point = crate::platform::GuestLocal::new( [0.0f32; 3]);
-            // observed: the export shows only two arguments; the index that
-            // every other caller passes is not recoverable here.
+            let point = crate::platform::GuestLocal::at_frame_unwritten(8, [0.0f32; 3]);
+            // 0x8078607C loads the target point index into r5.
             abi_call3!(
                 0x8010_0200,
                 (point.as_mut_ptr() as *mut f32) as u32,
@@ -337,7 +336,7 @@ pub unsafe fn restart_path_from_target_80786290(actor: usize) {
     let course = platform::read_u32(0x8042_9F7C) as usize;
     let target = abi_call3!(crate::platform::rel(0x8077_2BD0), scene, 0, treasure_ship.unk_1c4());
     treasure_ship.set_unk_1b4(target);
-    let mut point = crate::platform::GuestLocal::new( [0.0f32; 3]);
+    let point = crate::platform::GuestLocal::at_frame_unwritten(8, [0.0f32; 3]);
     abi_call3!(
         0x8010_0200,
         (point.as_mut_ptr() as *mut f32) as u32,

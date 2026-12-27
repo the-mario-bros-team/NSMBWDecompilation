@@ -506,7 +506,7 @@ pub unsafe fn lookup_spawn_anchor_807682b0(out: usize, actor: usize) {
     let killer = DaWmKiller::at(actor);
     let fbase = FBase::at(actor);
     let template = platform::read_u32(crate::platform::rel(0x8081_5E6C)) as usize;
-    let mut key = crate::platform::GuestLocal::new( [0u8; 5]);
+    let mut key = crate::platform::GuestLocal::at_frame_unwritten(8, [0u8; 5]);
     for index in 0..4 {
         key[index] = RecLookupSpawnAnchor807682b0Template::at(template).unk_0(index);
     }
@@ -514,20 +514,16 @@ pub unsafe fn lookup_spawn_anchor_807682b0(out: usize, actor: usize) {
     key[3] = key[3].wrapping_add((fbase.params() & 0xFF) as u8);
     key[4] = 0;
 
-    let mut position = crate::platform::GuestLocal::new( [0f32; 3]);
     abi_call3!(
         DA_WM_MAP_GET_NODE_POS,
         platform::read_u32(0x8042_A18C),
         key.as_ptr() as u32,
-        position.as_mut_ptr() as u32
+        out as u32
     );
 
-    killer.set_unk_1f8(position[0]);
-    killer.set_unk_1fc(position[1]);
-    killer.set_unk_200(position[2]);
-    platform::write_f32(out, position[0]);
-    platform::write_f32(out + 4, position[1]);
-    platform::write_f32(out + 8, position[2]);
+    killer.set_unk_1f8(platform::read_f32(out));
+    killer.set_unk_1fc(platform::read_f32(out + 4));
+    killer.set_unk_200(platform::read_f32(out + 8));
 }
 
 /// Reports whether slot `index` is an armed projectile.

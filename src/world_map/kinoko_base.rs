@@ -107,8 +107,7 @@ pub unsafe fn da_wm_kinoko_base_dtor(actor: usize, free: i32) -> usize {
     let kinoko_base = DaWmKinokoBase::at(actor);
     let demo = DWmDemoActor::at(actor);
     if actor != 0 {
-        // observed: the C tests `actor + 600 != 0`, which can never be null.
-        if actor + 600 != 0 {
+        if (actor as u32).wrapping_add(0x258) != 0 {
             abi_call2!(BANM_DT, actor + 600, 0);
         }
         abi_call4!(0x802D_CA98, actor + 0x1E8, crate::platform::rel(0x8064_B270u32), 0x38, 2);

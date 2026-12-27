@@ -638,8 +638,8 @@ pub unsafe fn d_course_select_manager_get_player_powerup(this: usize, player: u3
     RecDCourseSelectManagerGetPlayerPowerupObject::at(object).unk_238()
 }
 
-/// A-type destructor: releases `this` through `0x802B9280` when both
-/// `this` and `count` are non-zero, then returns `this`.
+/// A-type destructor: releases `this` through `0x802B9280` when
+/// `this` is non-null and the signed count is positive, then returns `this`.
 ///
 /// # Original
 /// - Ghidra: `FUN_807c1ae0` at `0x807C1AE0` (64 bytes)
@@ -648,13 +648,13 @@ pub unsafe fn d_course_select_manager_get_player_powerup(this: usize, player: u3
 ///
 /// # Arguments
 /// * `this` - candidate object pointer.
-/// * `count` - release count; the call is skipped when it is `0`.
+/// * `count` - signed release count in r4.
 ///
 /// # Returns
 /// `this`, unchanged.
 ///
 /// # Side effects
-/// Calls `0x802B9280(this, count)` when `this != 0 && count > 0`.
+/// Calls `0x802B9280(this, count)` when `this != 0 && (count as i32) > 0`.
 ///
 /// # Safety
 /// `this` must be null or a live allocation owned by the `0x802B9280`
@@ -665,7 +665,7 @@ pub unsafe fn d_course_select_manager_get_player_powerup(this: usize, player: u3
 /// family: the two `cmpi` guards, the frame save/restore, the single
 /// `bl 0x802B9280` and the `mr r3,r31` return.
 pub unsafe fn release_object_if_counted_807c1ae0(this: usize, count: u32) -> usize {
-    if this != 0 && count > 0 {
+    if this != 0 && (count as i32) > 0 {
         abi_call2!(0x802B_9280, this, count);
     }
     this
@@ -1732,8 +1732,8 @@ pub unsafe fn d_course_select_manager_execute_state_continue_end_wait(this: usiz
 /// `0x807D0BA4`) and pushes a descriptor-less registry node with callback
 /// `0x807C57D0`; it then copies `0x8042CF84` to `0x8083446C`.
 ///
-/// All thirty-five states use the shared state vtable `0x80822710`, the same
-/// nine-word parameter block at `0x80821FB0`, and the destructor
+/// All thirty-five states use the shared state vtable `0x80822710`, a distinct
+/// nine-word parameter block per state starting at `0x80821AE8`, and the destructor
 /// [`destroy_state_object_807c57f0`]. The first registry node is `descriptor - 0x0C`; the other
 /// thirty-four are `descriptor - 0x10`.
 ///
@@ -1774,7 +1774,7 @@ pub unsafe fn register_state_descriptors_807c3d70() {
         crate::platform::rel(0x8083_4480),
         crate::platform::rel(STR_DCOURSESELECTMANAGER_C_STATEID_FADEENDWAIT), // dCourseSelectManager_c::StateID_FadeEndWait
         crate::platform::rel(0x8082_2710),
-        crate::platform::rel(0x8082_1FB0),
+        crate::platform::rel(0x8082_1AE8),
         crate::platform::rel(0x807C_57F0),
         crate::platform::rel(0x8083_4474),
     );
@@ -1782,7 +1782,7 @@ pub unsafe fn register_state_descriptors_807c3d70() {
         crate::platform::rel(0x8083_44C0),
         crate::platform::rel(STR_DCOURSESELECTMANAGER_C_STATEID_CONTINUECHECK), // dCourseSelectManager_c::StateID_ContinueCheck
         crate::platform::rel(0x8082_2710),
-        crate::platform::rel(0x8082_1FB0),
+        crate::platform::rel(0x8082_1B0C),
         crate::platform::rel(0x807C_57F0),
         crate::platform::rel(0x8083_44B0),
     );
@@ -1790,7 +1790,7 @@ pub unsafe fn register_state_descriptors_807c3d70() {
         crate::platform::rel(0x8083_4500),
         crate::platform::rel(STR_DCOURSESELECTMANAGER_C_STATEID_CONTINUEENDWAIT), // dCourseSelectManager_c::StateID_ContinueEndWait
         crate::platform::rel(0x8082_2710),
-        crate::platform::rel(0x8082_1FB0),
+        crate::platform::rel(0x8082_1B30),
         crate::platform::rel(0x807C_57F0),
         crate::platform::rel(0x8083_44F0),
     );
@@ -1798,7 +1798,7 @@ pub unsafe fn register_state_descriptors_807c3d70() {
         crate::platform::rel(0x8083_4540),
         crate::platform::rel(STR_DCOURSESELECTMANAGER_C_STATEID_KEYWAIT), // dCourseSelectManager_c::StateID_KeyWait
         crate::platform::rel(0x8082_2710),
-        crate::platform::rel(0x8082_1FB0),
+        crate::platform::rel(0x8082_1B54),
         crate::platform::rel(0x807C_57F0),
         crate::platform::rel(0x8083_4530),
     );
@@ -1806,7 +1806,7 @@ pub unsafe fn register_state_descriptors_807c3d70() {
         crate::platform::rel(0x8083_4580),
         crate::platform::rel(STR_DCOURSESELECTMANAGER_C_STATEID_MENUSELECT), // dCourseSelectManager_c::StateID_MenuSelect
         crate::platform::rel(0x8082_2710),
-        crate::platform::rel(0x8082_1FB0),
+        crate::platform::rel(0x8082_1B78),
         crate::platform::rel(0x807C_57F0),
         crate::platform::rel(0x8083_4570),
     );
@@ -1814,7 +1814,7 @@ pub unsafe fn register_state_descriptors_807c3d70() {
         crate::platform::rel(0x8083_45C0),
         crate::platform::rel(STR_DCOURSESELECTMANAGER_C_STATEID_PUSHANIMEENDWAIT), // dCourseSelectManager_c::StateID_PushAnimeEndWait
         crate::platform::rel(0x8082_2710),
-        crate::platform::rel(0x8082_1FB0),
+        crate::platform::rel(0x8082_1B9C),
         crate::platform::rel(0x807C_57F0),
         crate::platform::rel(0x8083_45B0),
     );
@@ -1822,7 +1822,7 @@ pub unsafe fn register_state_descriptors_807c3d70() {
         crate::platform::rel(0x8083_4600),
         crate::platform::rel(STR_DCOURSESELECTMANAGER_C_STATEID_STOCKITEMSELECTWAIT), // dCourseSelectManager_c::StateID_StockItemSelectWait
         crate::platform::rel(0x8082_2710),
-        crate::platform::rel(0x8082_1FB0),
+        crate::platform::rel(0x8082_1BC0),
         crate::platform::rel(0x807C_57F0),
         crate::platform::rel(0x8083_45F0),
     );
@@ -1830,7 +1830,7 @@ pub unsafe fn register_state_descriptors_807c3d70() {
         crate::platform::rel(0x8083_4640),
         crate::platform::rel(STR_DCOURSESELECTMANAGER_C_STATEID_COLLECTIONCOINWAIT), // dCourseSelectManager_c::StateID_CollectionCoinWait
         crate::platform::rel(0x8082_2710),
-        crate::platform::rel(0x8082_1FB0),
+        crate::platform::rel(0x8082_1BE4),
         crate::platform::rel(0x807C_57F0),
         crate::platform::rel(0x8083_4630),
     );
@@ -1838,7 +1838,7 @@ pub unsafe fn register_state_descriptors_807c3d70() {
         crate::platform::rel(0x8083_4680),
         crate::platform::rel(STR_DCOURSESELECTMANAGER_C_STATEID_CHARACTERCHANGEWAIT), // dCourseSelectManager_c::StateID_CharacterChangeWait
         crate::platform::rel(0x8082_2710),
-        crate::platform::rel(0x8082_1FB0),
+        crate::platform::rel(0x8082_1C08),
         crate::platform::rel(0x807C_57F0),
         crate::platform::rel(0x8083_4670),
     );
@@ -1846,7 +1846,7 @@ pub unsafe fn register_state_descriptors_807c3d70() {
         crate::platform::rel(0x8083_46C0),
         crate::platform::rel(STR_DCOURSESELECTMANAGER_C_STATEID_SAVEWINDOWOPEN), // dCourseSelectManager_c::StateID_SaveWindowOpen
         crate::platform::rel(0x8082_2710),
-        crate::platform::rel(0x8082_1FB0),
+        crate::platform::rel(0x8082_1C2C),
         crate::platform::rel(0x807C_57F0),
         crate::platform::rel(0x8083_46B0),
     );
@@ -1854,7 +1854,7 @@ pub unsafe fn register_state_descriptors_807c3d70() {
         crate::platform::rel(0x8083_4700),
         crate::platform::rel(STR_DCOURSESELECTMANAGER_C_STATEID_SAVEBUTTONSELECT), // dCourseSelectManager_c::StateID_SaveButtonSelect
         crate::platform::rel(0x8082_2710),
-        crate::platform::rel(0x8082_1FB0),
+        crate::platform::rel(0x8082_1C50),
         crate::platform::rel(0x807C_57F0),
         crate::platform::rel(0x8083_46F0),
     );
@@ -1862,7 +1862,7 @@ pub unsafe fn register_state_descriptors_807c3d70() {
         crate::platform::rel(0x8083_4740),
         crate::platform::rel(STR_DCOURSESELECTMANAGER_C_STATEID_SAVEWINDOWCLOSE), // dCourseSelectManager_c::StateID_SaveWindowClose
         crate::platform::rel(0x8082_2710),
-        crate::platform::rel(0x8082_1FB0),
+        crate::platform::rel(0x8082_1C74),
         crate::platform::rel(0x807C_57F0),
         crate::platform::rel(0x8083_4730),
     );
@@ -1870,7 +1870,7 @@ pub unsafe fn register_state_descriptors_807c3d70() {
         crate::platform::rel(0x8083_4780),
         crate::platform::rel(STR_DCOURSESELECTMANAGER_C_STATEID_NOWSAVE), // dCourseSelectManager_c::StateID_NowSave
         crate::platform::rel(0x8082_2710),
-        crate::platform::rel(0x8082_1FB0),
+        crate::platform::rel(0x8082_1C98),
         crate::platform::rel(0x807C_57F0),
         crate::platform::rel(0x8083_4770),
     );
@@ -1878,7 +1878,7 @@ pub unsafe fn register_state_descriptors_807c3d70() {
         crate::platform::rel(0x8083_47C0),
         crate::platform::rel(STR_DCOURSESELECTMANAGER_C_STATEID_SAVEENDWINDOWONSTAGE), // dCourseSelectManager_c::StateID_SaveEndWindowOnStage
         crate::platform::rel(0x8082_2710),
-        crate::platform::rel(0x8082_1FB0),
+        crate::platform::rel(0x8082_1CBC),
         crate::platform::rel(0x807C_57F0),
         crate::platform::rel(0x8083_47B0),
     );
@@ -1886,7 +1886,7 @@ pub unsafe fn register_state_descriptors_807c3d70() {
         crate::platform::rel(0x8083_4800),
         crate::platform::rel(STR_DCOURSESELECTMANAGER_C_STATEID_SAVEENDANIMEWAIT), // dCourseSelectManager_c::StateID_SaveEndAnimeWait
         crate::platform::rel(0x8082_2710),
-        crate::platform::rel(0x8082_1FB0),
+        crate::platform::rel(0x8082_1CE0),
         crate::platform::rel(0x807C_57F0),
         crate::platform::rel(0x8083_47F0),
     );
@@ -1894,7 +1894,7 @@ pub unsafe fn register_state_descriptors_807c3d70() {
         crate::platform::rel(0x8083_4840),
         crate::platform::rel(STR_DCOURSESELECTMANAGER_C_STATEID_INTERRUPTSAVEWINDOWOPEN), // dCourseSelectManager_c::StateID_InterruptSaveWindowOpen
         crate::platform::rel(0x8082_2710),
-        crate::platform::rel(0x8082_1FB0),
+        crate::platform::rel(0x8082_1D04),
         crate::platform::rel(0x807C_57F0),
         crate::platform::rel(0x8083_4830),
     );
@@ -1902,7 +1902,7 @@ pub unsafe fn register_state_descriptors_807c3d70() {
         crate::platform::rel(0x8083_4880),
         crate::platform::rel(STR_DCOURSESELECTMANAGER_C_STATEID_INTERRUPTSAVEBUTTONSELECT), // dCourseSelectManager_c::StateID_InterruptSaveButtonSelect
         crate::platform::rel(0x8082_2710),
-        crate::platform::rel(0x8082_1FB0),
+        crate::platform::rel(0x8082_1D28),
         crate::platform::rel(0x807C_57F0),
         crate::platform::rel(0x8083_4870),
     );
@@ -1910,7 +1910,7 @@ pub unsafe fn register_state_descriptors_807c3d70() {
         crate::platform::rel(0x8083_48C0),
         crate::platform::rel(STR_DCOURSESELECTMANAGER_C_STATEID_INTERRUPTSAVEWINDOWCLOSE), // dCourseSelectManager_c::StateID_InterruptSaveWindowClose
         crate::platform::rel(0x8082_2710),
-        crate::platform::rel(0x8082_1FB0),
+        crate::platform::rel(0x8082_1D4C),
         crate::platform::rel(0x807C_57F0),
         crate::platform::rel(0x8083_48B0),
     );
@@ -1918,7 +1918,7 @@ pub unsafe fn register_state_descriptors_807c3d70() {
         crate::platform::rel(0x8083_4900),
         crate::platform::rel(STR_DCOURSESELECTMANAGER_C_STATEID_INTERRUPTNOWSAVE), // dCourseSelectManager_c::StateID_InterruptNowSave
         crate::platform::rel(0x8082_2710),
-        crate::platform::rel(0x8082_1FB0),
+        crate::platform::rel(0x8082_1D70),
         crate::platform::rel(0x807C_57F0),
         crate::platform::rel(0x8083_48F0),
     );
@@ -1926,7 +1926,7 @@ pub unsafe fn register_state_descriptors_807c3d70() {
         crate::platform::rel(0x8083_4940),
         crate::platform::rel(STR_DCOURSESELECTMANAGER_C_STATEID_INTERRUPTSAVEENDWINDOWONSTAGE), // dCourseSelectManager_c::StateID_InterruptSaveEndWindowOnStage
         crate::platform::rel(0x8082_2710),
-        crate::platform::rel(0x8082_1FB0),
+        crate::platform::rel(0x8082_1D94),
         crate::platform::rel(0x807C_57F0),
         crate::platform::rel(0x8083_4930),
     );
@@ -1934,7 +1934,7 @@ pub unsafe fn register_state_descriptors_807c3d70() {
         crate::platform::rel(0x8083_4980),
         crate::platform::rel(STR_DCOURSESELECTMANAGER_C_STATEID_INTERRUPTSAVEENDANIMEWAIT), // dCourseSelectManager_c::StateID_InterruptSaveEndAnimeWait
         crate::platform::rel(0x8082_2710),
-        crate::platform::rel(0x8082_1FB0),
+        crate::platform::rel(0x8082_1DB8),
         crate::platform::rel(0x807C_57F0),
         crate::platform::rel(0x8083_4970),
     );
@@ -1942,7 +1942,7 @@ pub unsafe fn register_state_descriptors_807c3d70() {
         crate::platform::rel(0x8083_49C0),
         crate::platform::rel(STR_DCOURSESELECTMANAGER_C_STATEID_WORLDSELECT), // dCourseSelectManager_c::StateID_WorldSelect
         crate::platform::rel(0x8082_2710),
-        crate::platform::rel(0x8082_1FB0),
+        crate::platform::rel(0x8082_1DDC),
         crate::platform::rel(0x807C_57F0),
         crate::platform::rel(0x8083_49B0),
     );
@@ -1950,7 +1950,7 @@ pub unsafe fn register_state_descriptors_807c3d70() {
         crate::platform::rel(0x8083_4A00),
         crate::platform::rel(STR_DCOURSESELECTMANAGER_C_STATEID_EASYPAIRINGWAIT), // dCourseSelectManager_c::StateID_EasyPairingWait
         crate::platform::rel(0x8082_2710),
-        crate::platform::rel(0x8082_1FB0),
+        crate::platform::rel(0x8082_1E00),
         crate::platform::rel(0x807C_57F0),
         crate::platform::rel(0x8083_49F0),
     );
@@ -1958,7 +1958,7 @@ pub unsafe fn register_state_descriptors_807c3d70() {
         crate::platform::rel(0x8083_4A40),
         crate::platform::rel(STR_DCOURSESELECTMANAGER_C_STATEID_SAVEERROR), // dCourseSelectManager_c::StateID_SaveError
         crate::platform::rel(0x8082_2710),
-        crate::platform::rel(0x8082_1FB0),
+        crate::platform::rel(0x8082_1E24),
         crate::platform::rel(0x807C_57F0),
         crate::platform::rel(0x8083_4A30),
     );
@@ -1966,7 +1966,7 @@ pub unsafe fn register_state_descriptors_807c3d70() {
         crate::platform::rel(0x8083_4A80),
         crate::platform::rel(STR_DCOURSESELECTMANAGER_C_STATEID_TITLECONFIRMATIONWINDOWOPEN), // dCourseSelectManager_c::StateID_TitleConfirmationWindowOpen
         crate::platform::rel(0x8082_2710),
-        crate::platform::rel(0x8082_1FB0),
+        crate::platform::rel(0x8082_1E48),
         crate::platform::rel(0x807C_57F0),
         crate::platform::rel(0x8083_4A70),
     );
@@ -1974,7 +1974,7 @@ pub unsafe fn register_state_descriptors_807c3d70() {
         crate::platform::rel(0x8083_4AC0),
         crate::platform::rel(STR_DCOURSESELECTMANAGER_C_STATEID_TITLECONFIRMATIONBUTTONSELECT), // dCourseSelectManager_c::StateID_TitleConfirmationButtonSelect
         crate::platform::rel(0x8082_2710),
-        crate::platform::rel(0x8082_1FB0),
+        crate::platform::rel(0x8082_1E6C),
         crate::platform::rel(0x807C_57F0),
         crate::platform::rel(0x8083_4AB0),
     );
@@ -1982,7 +1982,7 @@ pub unsafe fn register_state_descriptors_807c3d70() {
         crate::platform::rel(0x8083_4B00),
         crate::platform::rel(STR_DCOURSESELECTMANAGER_C_STATEID_TITLECONFIRMATIONHITANIMEENDWAIT), // dCourseSelectManager_c::StateID_TitleConfirmationHitAnimeEndWait
         crate::platform::rel(0x8082_2710),
-        crate::platform::rel(0x8082_1FB0),
+        crate::platform::rel(0x8082_1E90),
         crate::platform::rel(0x807C_57F0),
         crate::platform::rel(0x8083_4AF0),
     );
@@ -1990,7 +1990,7 @@ pub unsafe fn register_state_descriptors_807c3d70() {
         crate::platform::rel(0x8083_4B40),
         crate::platform::rel(STR_DCOURSESELECTMANAGER_C_STATEID_TITLESCENECHANGEWAIT), // dCourseSelectManager_c::StateID_TitleSceneChangeWait
         crate::platform::rel(0x8082_2710),
-        crate::platform::rel(0x8082_1FB0),
+        crate::platform::rel(0x8082_1EB4),
         crate::platform::rel(0x807C_57F0),
         crate::platform::rel(0x8083_4B30),
     );
@@ -1998,7 +1998,7 @@ pub unsafe fn register_state_descriptors_807c3d70() {
         crate::platform::rel(0x8083_4B80),
         crate::platform::rel(STR_DCOURSESELECTMANAGER_C_STATEID_MSGOPENANIMEENDWAIT), // dCourseSelectManager_c::StateID_MsgOpenAnimeEndWait
         crate::platform::rel(0x8082_2710),
-        crate::platform::rel(0x8082_1FB0),
+        crate::platform::rel(0x8082_1ED8),
         crate::platform::rel(0x807C_57F0),
         crate::platform::rel(0x8083_4B70),
     );
@@ -2006,7 +2006,7 @@ pub unsafe fn register_state_descriptors_807c3d70() {
         crate::platform::rel(0x8083_4BC0),
         crate::platform::rel(STR_DCOURSESELECTMANAGER_C_STATEID_MSGDISPENDWAIT), // dCourseSelectManager_c::StateID_MsgDispEndWait
         crate::platform::rel(0x8082_2710),
-        crate::platform::rel(0x8082_1FB0),
+        crate::platform::rel(0x8082_1EFC),
         crate::platform::rel(0x807C_57F0),
         crate::platform::rel(0x8083_4BB0),
     );
@@ -2014,7 +2014,7 @@ pub unsafe fn register_state_descriptors_807c3d70() {
         crate::platform::rel(0x8083_4C00),
         crate::platform::rel(STR_DCOURSESELECTMANAGER_C_STATEID_MSGEXITANIMEENDWAIT), // dCourseSelectManager_c::StateID_MsgExitAnimeEndWait
         crate::platform::rel(0x8082_2710),
-        crate::platform::rel(0x8082_1FB0),
+        crate::platform::rel(0x8082_1F20),
         crate::platform::rel(0x807C_57F0),
         crate::platform::rel(0x8083_4BF0),
     );
@@ -2022,7 +2022,7 @@ pub unsafe fn register_state_descriptors_807c3d70() {
         crate::platform::rel(0x8083_4C40),
         crate::platform::rel(STR_DCOURSESELECTMANAGER_C_STATEID_YESNOWINDOWOPENANIMEENDWAIT), // dCourseSelectManager_c::StateID_YesNoWindowOpenAnimeEndWait
         crate::platform::rel(0x8082_2710),
-        crate::platform::rel(0x8082_1FB0),
+        crate::platform::rel(0x8082_1F44),
         crate::platform::rel(0x807C_57F0),
         crate::platform::rel(0x8083_4C30),
     );
@@ -2030,7 +2030,7 @@ pub unsafe fn register_state_descriptors_807c3d70() {
         crate::platform::rel(0x8083_4C80),
         crate::platform::rel(STR_DCOURSESELECTMANAGER_C_STATEID_YESNOWINDOWDISPENDWAIT), // dCourseSelectManager_c::StateID_YesNoWindowDispEndWait
         crate::platform::rel(0x8082_2710),
-        crate::platform::rel(0x8082_1FB0),
+        crate::platform::rel(0x8082_1F68),
         crate::platform::rel(0x807C_57F0),
         crate::platform::rel(0x8083_4C70),
     );
@@ -2038,7 +2038,7 @@ pub unsafe fn register_state_descriptors_807c3d70() {
         crate::platform::rel(0x8083_4CC0),
         crate::platform::rel(STR_DCOURSESELECTMANAGER_C_STATEID_YESNOWINDOWEXITANIMEENDWAIT), // dCourseSelectManager_c::StateID_YesNoWindowExitAnimeEndWait
         crate::platform::rel(0x8082_2710),
-        crate::platform::rel(0x8082_1FB0),
+        crate::platform::rel(0x8082_1F8C),
         crate::platform::rel(0x807C_57F0),
         crate::platform::rel(0x8083_4CB0),
     );

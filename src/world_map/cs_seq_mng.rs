@@ -711,7 +711,7 @@ pub unsafe fn set_camera_focus_to_named_node_807a7c40(this: usize) {
     let scene = platform::read_u32(0x8042_A18C) as usize;
     let camera = platform::read_u32(0x8042_A284) as usize;
     let wm_camera = DWCamera::at(camera);
-    let mut name = crate::platform::GuestLocal::new( [0u8; 8]);
+    let mut name = crate::platform::GuestLocal::at_frame_unwritten(8, [0u8; 8]);
     abi_call3!(SNPRINTF, name.as_mut_ptr() as u32, 8, crate::platform::rel(STR_CAMERAA));
     name[6] = name[6].wrapping_add(seq.unk_1b8() as i8 as u8);
     abi_call3!(
