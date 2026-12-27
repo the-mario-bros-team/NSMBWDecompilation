@@ -253,6 +253,41 @@ fn e1_blocking_receive_accounts_audio_queue_at_field_dispatch() {
 }
 
 #[test]
+fn e1_receive_budget_boundary_matches_decoded_sleep_dispatch() {
+    // In the SDK replay the receive budget runs out during boot. Compare
+    // both sides of that boundary, including the rest of the hardware slice.
+    let fixture = DiscFixture::new();
+    let mut checked = setup(&fixture, "receive-budget");
+    let mut original = setup(&fixture, "receive-decoded");
+    for s in [&mut checked, &mut original] {
+        s.register_interrupt_mask(DISABLE, interrupts::InterruptMask::Disable);
+        s.set_native_accounted(true, 0); // OSDisableInterrupts already exhausted
+        put(s, 0x801b_5c90, &[0x4800_0000]); // park at OSSleepThread
+    }
+    checked.set_sdk_accounted_budget([RECEIVE].into_iter(), 1);
+    for (lr, msr) in [(0x8017_4598, 0x9032), (0x8027_b9a0, 0xb032)] {
+        for s in [&mut checked, &mut original] {
+            prepare_sleep(s);
+            s.cpu.gpr[1] = SP;
+            s.cpu.lr = lr;
+            s.cpu.msr = msr;
+            s.run_field(s.cpu.cycles + SLICE).unwrap();
+            assert_eq!(s.cpu.pc, 0x801b_5c90);
+            assert_eq!(s.mem.read_u32(SP + 4), Ok(lr));
+        }
+        assert_eq!(checked.native_per_body(), vec![(RECEIVE, 1, 0, 0)]);
+        assert_eq!(original.native_report(), (0, 0));
+        assert!(same_cpu_state(&mut checked.cpu, &mut original.cpu));
+        assert_eq!(checked.cpu.calls, original.cpu.calls);
+        assert_eq!(checked.steps, original.steps);
+        assert_eq!(
+            checked.mem.ram(STATE, 0x1000),
+            original.mem.ram(STATE, 0x1000)
+        );
+    }
+}
+
+#[test]
 fn e1_blocking_receive_preserves_already_masked_state() {
     let mut s = blocking_receive();
     s.cpu.msr &= !guest_cpu::MSR_EE;

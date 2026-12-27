@@ -11,6 +11,60 @@ fn file_table(offset: u32, size: usize) -> [u8; 32] {
 }
 
 #[test]
+fn guest_di_short_world_map_stream_read_reports_error_without_dma() {
+    // E1 FST entry 927. The stream can disappear or shrink after mount,
+    // even though the requested block is entirely within its FST extent.
+    const START: u32 = 0x3d48_7000; // disc words
+    const BLOCK: u32 = 0x3d4a_70e8;
+    const LEN: u32 = 0x4000;
+    const DEVICE: u32 = 0x5100;
+    const COMMAND: u32 = 0x5200;
+    const DATA: u32 = 0x8000;
+    let fixture = DiscFixture::new();
+    let asset = fixture.0.join("files/asset");
+    fs::create_dir(fixture.0.join("files")).unwrap();
+    let bytes = vec![0x5a; 0x110d20];
+    fs::write(&asset, &bytes).unwrap();
+    fs::write(
+        fixture.0.join("sys/fst.bin"),
+        file_table(START * 4, bytes.len()),
+    )
+    .unwrap();
+    let mut system = fixture.boot("guest-di-stream");
+    system
+        .mem
+        .ram_mut(DEVICE, 8)
+        .unwrap()
+        .copy_from_slice(b"/dev/di\0");
+    let fd = guest_ipc_request(&mut system, 1, 0, &[DEVICE, 0]);
+    assert_eq!(fd, 0);
+    let transfer = |s: &mut System, op: u32, len, offset| {
+        s.mem.write_u32(COMMAND, op << 24).unwrap();
+        s.mem.write_u32(COMMAND + 4, len).unwrap();
+        s.mem.write_u32(COMMAND + 8, offset).unwrap();
+        guest_ipc_request(s, 6, fd, &[op, COMMAND, 0x20, DATA, len])
+    };
+    let dma = |s: &System, byte| {
+        assert!(s
+            .mem
+            .ram(DATA, LEN as usize)
+            .unwrap()
+            .iter()
+            .all(|&b| b == byte));
+    };
+    assert_eq!(transfer(&mut system, 0x71, LEN, BLOCK), 1);
+    dma(&system, 0x5a);
+    // Leave a partial block in the host file. Even its readable prefix
+    // must not be published to the guest when read_exact fails.
+    fs::write(&asset, &bytes[..((BLOCK - START) * 4 + LEN / 2) as usize]).unwrap();
+    system.mem.ram_mut(DATA, LEN as usize).unwrap().fill(0xcc);
+    assert_eq!(transfer(&mut system, 0x71, LEN, BLOCK), 2);
+    dma(&system, 0xcc);
+    assert_eq!(transfer(&mut system, 0xe0, 4, 0), 1);
+    assert_eq!(system.mem.read_u32(DATA), Ok(0x0003_1100));
+}
+
+#[test]
 fn guest_di_eject_waits_for_reinsertion_across_checkpoint() {
     const IPC: u32 = 0xcd00_0000;
     const CODE: u32 = ACTOR + 0x300;
