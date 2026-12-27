@@ -13915,8 +13915,7 @@ unsafe fn nx_8009fce0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::game::stage::contact_record_fill_event_17b(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize);
-        0
+        nsmbw::game::stage::contact_record_fill_event_17b(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize)
     })
 }
 
@@ -24931,7 +24930,7 @@ unsafe fn nx_8022b6e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::runtime::bt::sum_font_metrics_8022b6e0(gprs[3] as usize) as u32
+        nsmbw::runtime::bt::sum_font_metrics_8022b6e0(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -31843,8 +31842,7 @@ unsafe fn nx_8003a5d0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::hud::start_shell_slide_from_source_8003a5d0(gprs[3] as usize, gprs[4] as usize);
-        0
+        nsmbw::ui::hud::start_shell_slide_from_source_8003a5d0(gprs[3] as usize, gprs[4] as usize)
     })
 }
 
@@ -38113,7 +38111,7 @@ pub const BODIES: &[(u32, NativeBody, Kind)] = &[
     (0x8009_F840, nx_8009f840, Kind::Void),
     (0x8009_FB50, nx_8009fb50, Kind::Void),
     (0x8009_FFD0, nx_8009ffd0, Kind::Void),
-    (0x8009_FCE0, nx_8009fce0, Kind::Void),
+    (0x8009_FCE0, nx_8009fce0, Kind::Word),
     (0x800A_0150, nx_800a0150, Kind::Void),
     (0x8009_FCC0, nx_8009fcc0, Kind::Word),
     (0x800A_08D0, nx_800a08d0, Kind::Word),
@@ -39534,7 +39532,7 @@ pub const BODIES: &[(u32, NativeBody, Kind)] = &[
     (0x8003_2790, nx_80032790, Kind::Void),
     (0x8003_28C0, nx_800328c0, Kind::Void),
     (0x8003_1AB0, nx_80031ab0, Kind::Word),
-    (0x8003_A5D0, nx_8003a5d0, Kind::Void),
+    (0x8003_A5D0, nx_8003a5d0, Kind::Word),
     (0x8003_BE70, nx_8003be70, Kind::Void),
     (0x8003_AEB0, nx_8003aeb0, Kind::Void),
     (0x8003_BB40, nx_8003bb40, Kind::Void),

@@ -26520,7 +26520,7 @@ pub unsafe fn contact_record_fill_from_contacted_position(this: usize, _target: 
 /// * `event` - event record; `+0x04` is the contacted actor.
 ///
 /// # Returns
-/// Nothing.
+/// `1` (`main.dol`: `li r3,1` at `0x8009FDEC`; the body has no branch).
 ///
 /// # Side effects
 /// One event submission, one `0x8009F6D0` lookup, one virtual name query,
@@ -26533,7 +26533,7 @@ pub unsafe fn contact_record_fill_from_contacted_position(this: usize, _target: 
 ///
 /// # Confidence
 /// high - every field, table and destination offset is literal.
-pub unsafe fn contact_record_fill_event_17b(this: usize, _target: usize, event: usize) {
+pub unsafe fn contact_record_fill_event_17b(this: usize, _target: usize, event: usize) -> u32 {
     let base_actor = DBaseActor::at(this);
     let en = DEn::at(this);
     let other = SContactEventS::at(event).contacted_actor() as usize;
@@ -26579,6 +26579,7 @@ pub unsafe fn contact_record_fill_event_17b(this: usize, _target: usize, event: 
     en.set_death_unk_42c(unk_42c);
     en.set_death_variant(sector as u8);
     en.set_death_killer_slot(name_byte);
+    1
 }
 
 // ---------------------------------------------------------------------------

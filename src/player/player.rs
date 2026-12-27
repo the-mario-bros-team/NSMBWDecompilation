@@ -8613,6 +8613,9 @@ pub unsafe fn d_ac_py_set_swim_action(object: usize) -> u32 {
 ///
 /// # Arguments
 /// * `object` - player holding both embedded records.
+/// * `r4` - the caller's live `r4`. `main.dol` never writes `r4` here: the
+///   `+0x2074` call gets it, and the `+0x219C` call gets whatever the first
+///   callee left (given the caller's `r4` here as well).
 ///
 /// # Returns
 /// Nothing.
@@ -8624,10 +8627,18 @@ pub unsafe fn d_ac_py_set_swim_action(object: usize) -> u32 {
 /// Both embedded records must hold readable vtables.
 ///
 /// # Confidence
-/// high - both receivers, slots and arguments are literal.
-pub unsafe fn d_ac_py_reset_paddle_swim_effect(object: usize) {
-    vcall0(object + crate::game::layouts::DAcPy::OFFSET_UNK_2074, 0x10);
-    vcall0(object + crate::game::layouts::DAcPy::OFFSET_UNK_219C, 0x10);
+/// high - both receivers and slots are literal.
+pub unsafe fn d_ac_py_reset_paddle_swim_effect(object: usize, r4: u32) {
+    vcall1(
+        object + crate::game::layouts::DAcPy::OFFSET_UNK_2074,
+        0x10,
+        r4,
+    );
+    vcall1(
+        object + crate::game::layouts::DAcPy::OFFSET_UNK_219C,
+        0x10,
+        r4,
+    );
 }
 /// Resets the sea-land actor to action state `0` and re-arms the controller.
 ///
@@ -19391,6 +19402,9 @@ pub unsafe fn d_ac_py_set_kani_hang_to_vine_action(object: usize) -> u32 {
 /// # Arguments
 /// * `object` - ride actor; `+0x2B8` is the ride variant (`0..2`), `+0x10D8`
 ///   the input/flag word and `+0xEA4` the sub-controller.
+/// * `incoming_f31` - the caller's live `f31`. `main.dol` only saves it
+///   (`stfd`/`psq_st` at `0x80132A8C`) and loads a new value for variants
+///   `0..2`; any other variant reaches `stfs f31,0xEC` / `fneg f0,f31` with it.
 ///
 /// # Returns
 /// Nothing.
@@ -19405,7 +19419,7 @@ pub unsafe fn d_ac_py_set_kani_hang_to_vine_action(object: usize) -> u32 {
 /// # Confidence
 /// medium - the variant ladder and every constant load are literal; the two
 /// SDA floats are kept as raw reads because the export does not name them.
-pub unsafe fn d_ac_py_calc_vine_speed(object: usize) {
+pub unsafe fn d_ac_py_calc_vine_speed(object: usize, incoming_f31: f64) {
     let mut variant = crate::game::layouts::DActor::at(object as usize).bc().unk_cc() as i32;
     let speed: f64 = if variant == 0 || variant == 2 {
         if platform::call1(W98_FUN_8005E610, (object + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) == 0 {
@@ -19420,7 +19434,7 @@ pub unsafe fn d_ac_py_calc_vine_speed(object: usize) {
             read_f32(W104_DAT_803253A4) as f64
         }
     } else {
-        read_f32(W98_R2_58FC_ONE) as f64
+        incoming_f31
     };
     crate::game::layouts::DBaseActor::at(object as usize).speed().set_y(f32::from_bits(platform::read_u32(W98_R2_5928_ZERO)));
     if platform::call1(W98_FUN_8005E4F0, (object + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) == 0 {

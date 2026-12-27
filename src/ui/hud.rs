@@ -24163,7 +24163,8 @@ pub(crate) const DAT_80353AA4_E264: usize = 0x8035_3AA4;
 /// - `source`: the actor whose direction, digit and position are adopted.
 ///
 /// # Returns
-/// Nothing. The tail dispatch preserves the callee's `r3`.
+/// `1`: the `+0xD4` dispatch is a `bctrl`, and every path ends in the
+/// epilogue's `li r3,1` (`0x8003A788`).
 ///
 /// # Side effects
 /// Three virtual calls, one adoption call, two cell probes, one cell store,
@@ -24177,7 +24178,7 @@ pub(crate) const DAT_80353AA4_E264: usize = 0x8035_3AA4;
 /// high - every call, store and table index is literal. The dead `r0`-guarded
 /// float block is documented above and omitted: the reconstructed code cannot
 /// reproduce an undefined `r0`, and the original value makes it unreachable.
-pub unsafe fn start_shell_slide_from_source_8003a5d0(this: usize, source: usize) {
+pub unsafe fn start_shell_slide_from_source_8003a5d0(this: usize, source: usize) -> u32 {
     let source_fields = UirHudSource::at(source);
     let actor = DActor::at(this);
     let body = DBaseActor::at(this);
@@ -24238,6 +24239,7 @@ pub unsafe fn start_shell_slide_from_source_8003a5d0(this: usize, source: usize)
 
     let dispatch = vtable_method(this, 0x60, 0xD4);
     platform::call2(dispatch, p32(this), p32(DAT_80353A64));
+    1
 }
 
 /// Forwards the receiver through the two-link `0x800A1820` chain.

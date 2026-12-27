@@ -32027,7 +32027,7 @@ unsafe fn n_8018bde0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::subsystems::r80180_801c0::lane_p107_with_va_list(gprs, fprs, 2, |args| nsmbw::subsystems::r80180_801c0::calc_formatted_string_width_8018bde0(gprs[3] as u32, gprs[4] as u32, args)) as f64);
+        hle_os::set_native_f1(nsmbw::subsystems::r80180_801c0::lane_p107_with_va_list(gprs, 2, |args| nsmbw::subsystems::r80180_801c0::calc_formatted_string_width_8018bde0(gprs[3] as u32, gprs[4] as u32, args)) as f64);
         0
     })
 }
@@ -32040,7 +32040,7 @@ unsafe fn n_8018bfe0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::subsystems::r80180_801c0::lane_p107_with_va_list(gprs, fprs, 2, |args| nsmbw::subsystems::r80180_801c0::calc_formatted_string_height_8018bfe0(gprs[3] as u32, gprs[4] as u32, args)) as f64);
+        hle_os::set_native_f1(nsmbw::subsystems::r80180_801c0::lane_p107_with_va_list(gprs, 2, |args| nsmbw::subsystems::r80180_801c0::calc_formatted_string_height_8018bfe0(gprs[3] as u32, gprs[4] as u32, args)) as f64);
         0
     })
 }
@@ -32053,7 +32053,7 @@ unsafe fn n_8018c1e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80180_801c0::lane_p107_with_va_list(gprs, fprs, 3, |args| nsmbw::subsystems::r80180_801c0::calc_formatted_string_rect_8018c1e0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, args));
+        nsmbw::subsystems::r80180_801c0::lane_p107_with_va_list(gprs, 3, |args| nsmbw::subsystems::r80180_801c0::calc_formatted_string_rect_8018c1e0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, args));
         0
     })
 }
@@ -32066,7 +32066,7 @@ unsafe fn n_8018e7a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::subsystems::r80180_801c0::lane_p107_with_va_list(gprs, fprs, 2, |args| nsmbw::subsystems::r80180_801c0::calc_formatted_wstring_width_8018e7a0(gprs[3] as u32, gprs[4] as u32, args)) as f64);
+        hle_os::set_native_f1(nsmbw::subsystems::r80180_801c0::lane_p107_with_va_list(gprs, 2, |args| nsmbw::subsystems::r80180_801c0::calc_formatted_wstring_width_8018e7a0(gprs[3] as u32, gprs[4] as u32, args)) as f64);
         0
     })
 }
@@ -32079,7 +32079,7 @@ unsafe fn n_8018e9a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        hle_os::set_native_f1(nsmbw::subsystems::r80180_801c0::lane_p107_with_va_list(gprs, fprs, 2, |args| nsmbw::subsystems::r80180_801c0::calc_formatted_wstring_height_8018e9a0(gprs[3] as u32, gprs[4] as u32, args)) as f64);
+        hle_os::set_native_f1(nsmbw::subsystems::r80180_801c0::lane_p107_with_va_list(gprs, 2, |args| nsmbw::subsystems::r80180_801c0::calc_formatted_wstring_height_8018e9a0(gprs[3] as u32, gprs[4] as u32, args)) as f64);
         0
     })
 }
@@ -32092,7 +32092,7 @@ unsafe fn n_8018eba0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80180_801c0::lane_p107_with_va_list(gprs, fprs, 3, |args| nsmbw::subsystems::r80180_801c0::calc_formatted_wstring_rect_8018eba0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, args));
+        nsmbw::subsystems::r80180_801c0::lane_p107_with_va_list(gprs, 3, |args| nsmbw::subsystems::r80180_801c0::calc_formatted_wstring_rect_8018eba0(gprs[3] as u32, gprs[4] as u32, gprs[5] as u32, args));
         0
     })
 }
@@ -125658,6 +125658,8 @@ unsafe fn n_80c0f5c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
+        // `stw r31,0x1C(r1)` in the `0x20` frame.
+        crate::spill_saved_gprs(gprs, 0x20, 0x1C, 31);
         nsmbw::rel_fill::en_boss_00::call_80096240_80c0f5c0(gprs[3] as usize) as u32
     })
 }
@@ -128032,6 +128034,8 @@ unsafe fn n_80c19810(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
+        // `stw r31,0x1C(r1)` in the `0x20` frame.
+        crate::spill_saved_gprs(gprs, 0x20, 0x1C, 31);
         nsmbw::rel_fill::en_boss_01::call_80096240_80c19810(gprs[3] as usize) as u32
     })
 }
@@ -160649,6 +160653,8 @@ unsafe fn n_80a80060(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
+        // `stw r28..r31` at `+0x10..+0x1C` of the `0x20` frame.
+        crate::spill_saved_gprs(gprs, 0x20, 0x10, 28);
         nsmbw::rel_fill::enemies_03::step_through_80064a30_80a80060(gprs[3] as usize, gprs[4] as usize) as u32
     })
 }
