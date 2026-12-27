@@ -86,6 +86,14 @@ pub struct TickReport {
     pub camera: Vec3,
 }
 
+/// Zone references used for procedural scenery. The archive's opaque background
+/// payloads are retained as data and do not select any bundled artwork.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ZoneScenery {
+    pub color: u16,
+    pub layers: [Option<u16>; 2],
+}
+
 /// Live native state for one parsed course file.
 pub struct StageRuntime {
     pub file_number: u8,
@@ -149,6 +157,28 @@ impl StageRuntime {
             .iter()
             .find(|area| area.id == self.current_area)
     }
+    pub fn zone_scenery(&self) -> Option<ZoneScenery> {
+        let area = self.area()?;
+        let layers = [
+            self.course
+                .course
+                .backgrounds_a
+                .iter()
+                .find(|record| record.id == u16::from(area.background_a))
+                .map(|record| record.id),
+            self.course
+                .course
+                .backgrounds_b
+                .iter()
+                .find(|record| record.id == u16::from(area.background_b))
+                .map(|record| record.id),
+        ];
+        (area.color_obj != 0 || layers.iter().any(Option::is_some)).then_some(ZoneScenery {
+            color: area.color_obj,
+            layers,
+        })
+    }
+
     pub fn set_camera_target(&mut self, target: Vec3) {
         self.camera_target = target;
     }

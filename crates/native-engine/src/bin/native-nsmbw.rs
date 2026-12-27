@@ -50,7 +50,7 @@ fn main() -> ExitCode {
         }
     };
     let outcome = match args.mode {
-        Mode::Benchmark => benchmark(&args),
+        Mode::Benchmark | Mode::CampaignBenchmark => benchmark(&args),
         Mode::ActorAudit => audit(&args),
         _ => headless_worker(&args),
     };
@@ -451,7 +451,13 @@ fn original_hud(frame: &mut EngineFrame, lives: u8) {
 
 fn benchmark(args: &Options) -> Result<String, Box<dyn Error>> {
     let ticks = args.ticks.ok_or("no benchmark ticks requested")?;
-    let mut engine = demo::boot(None, 1, false)?;
+    let campaign = args.mode == Mode::CampaignBenchmark;
+    let (mut engine, mut driver) = if campaign {
+        let (engine, smoke) = full_suite::Smoke::boot(None, 4)?;
+        (engine, Driver::Smoke(smoke))
+    } else {
+        (demo::boot(None, 1, false)?, Driver::Free)
+    };
     let mut pixels = Framebuffer::new(args.resolution);
     let frame = engine.tick(None, &[])?;
     pixels.render(&frame);
@@ -465,13 +471,23 @@ fn benchmark(args: &Options) -> Result<String, Box<dyn Error>> {
             left: !(step / 24).is_multiple_of(2),
             ..Input::default()
         };
+        let mut inputs = [Input::default(); 4];
+        inputs[0] = input;
+        if campaign {
+            inputs = default_inputs(&engine, &driver, step);
+        }
         let start = Instant::now();
-        let frame = engine.tick(None, &[input])?;
+        let frame = advance(&mut engine, &mut driver, &inputs)?;
         tick_time += start.elapsed();
         let start = Instant::now();
         pixels.render(std::hint::black_box(&frame));
         raster_time += start.elapsed();
     }
+    let milestones = if let Driver::Smoke(smoke) = &driver {
+        smoke.finish(&engine)?
+    } else {
+        String::new()
+    };
     let scratch_stable = warmed == pixels.scene_capacity();
     let mut mixer = NativeAudioMixer::new(MixRate::Hz48000, 8);
     for pan in [16, 48, 80, 112] {
@@ -492,8 +508,13 @@ fn benchmark(args: &Options) -> Result<String, Box<dyn Error>> {
     let audio_time = audio_start.elapsed();
     let rate = |elapsed: Duration| ticks as f64 / elapsed.as_secs_f64().max(1e-9);
     let (width, height) = pixels.dimensions();
+    let mode = if campaign {
+        "benchmark-campaign"
+    } else {
+        "benchmark"
+    };
     Ok(format!(
-        "{{\"mode\":\"benchmark\",\"ticks\":{},\"width\":{width},\"height\":{height},\"ticks_per_sec\":{:.3},\"raster_fps\":{:.3},\"audio_frames_per_sec\":{:.3},\"raster_scratch_stable\":{scratch_stable},\"pixel_digest\":\"{:016x}\",\"audio_block_digest\":\"{:016x}\"}}",
+        "{{\"mode\":\"{mode}\",\"ticks\":{},\"width\":{width},\"height\":{height},\"ticks_per_sec\":{:.3},\"raster_fps\":{:.3},\"audio_frames_per_sec\":{:.3},\"raster_scratch_stable\":{scratch_stable},\"pixel_digest\":\"{:016x}\",\"audio_block_digest\":\"{:016x}\"{milestones}}}",
         ticks, rate(tick_time), rate(raster_time), rate(audio_time) * SAMPLES_PER_TICK as f64,
         pixels.pixel_digest(), native_audio::mixer::pcm_digest(&samples)
     ))

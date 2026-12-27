@@ -28,6 +28,7 @@ pub mod save_session;
 pub mod session;
 pub mod snapshot;
 pub mod stage;
+pub mod stage_dynamics;
 pub mod tile_collision;
 pub mod water_ice;
 pub mod world;

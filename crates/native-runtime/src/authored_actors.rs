@@ -92,6 +92,7 @@ pub(crate) struct Contacts<'a> {
     pub interact: [bool; 4],
     pub checkpoint_available: bool,
     pub active: [bool; 4],
+    pub mounted: [bool; 4],
     pub parked: &'a BTreeMap<u8, crate::stage::ParkedArea>,
     pub hud: &'a mut HudState,
     pub audio: &'a mut AudioCueQueue,
@@ -103,10 +104,15 @@ pub(crate) struct ActorEvents {
     pub bumped: bool,
     pub brick_shattered: bool,
     pub ice_shattered: bool,
+    pub carry: [Vec3; 4],
     pub checkpoint: Option<crate::course_play::CheckpointSpec>,
 }
 
 impl AuthoredActors {
+    pub(crate) fn shield_active(&self, seat: usize) -> bool {
+        self.advanced.shield_active(seat)
+    }
+
     pub fn new(rules: ActorRules) -> Self {
         Self {
             rules,
@@ -349,7 +355,8 @@ impl AuthoredActors {
                         player.stomp_bounce(false, contacts.audio);
                     }
                     KickableProp
-                        if body_touch
+                        if (body_touch
+                            || (contacts.mounted[index] && in_capture_reach(player, actor)))
                             && contacts.interact[index]
                             && self.advanced.take_prop(actor, index) =>
                     {
@@ -402,6 +409,7 @@ impl AuthoredActors {
                     }
                     MovingPlatform | OrbitPlatform | SwingPlatform | BalancePlatform if landed => {
                         stand_on(player, previous_top);
+                        let start = player.position;
                         let mut carry = Vec3 {
                             x: actor.position.x - old.x,
                             y: actor.position.y - old.y,
@@ -416,6 +424,11 @@ impl AuthoredActors {
                                 z: 4.0,
                             },
                         );
+                        events.carry[index] = Vec3 {
+                            x: player.position.x - start.x,
+                            y: player.position.y - start.y,
+                            z: 0.0,
+                        };
                     }
                     RewardBlock | BreakableBlock if landed => stand_on(player, top),
                     RewardBlock | BreakableBlock => {
@@ -491,6 +504,13 @@ impl AuthoredActors {
         self.activated.retain(|id| present(*id));
         events
     }
+}
+
+fn in_capture_reach(player: &Player, actor: &Actor) -> bool {
+    let distance = (actor.position.x - player.position.x) * f32::from(player.facing);
+    (0.0..=28.0).contains(&distance)
+        && (actor.position.y - player.position.y).abs() <= 14.0
+        && (actor.position.z - player.position.z).abs() <= 8.0
 }
 
 fn touching(player: &Player, actor: &Actor) -> bool {
@@ -570,6 +590,7 @@ mod tests {
         grid: CollisionGrid,
         player: Player,
         input: Input,
+        mounted: bool,
         hud: HudState,
         audio: AudioCueQueue,
     }
@@ -586,6 +607,7 @@ mod tests {
                 grid: CollisionGrid::new(32, 16),
                 player: Player::default(),
                 input: Input::default(),
+                mounted: false,
                 hud: HudState::default(),
                 audio: AudioCueQueue::default(),
             };
@@ -618,6 +640,7 @@ mod tests {
                     interact: [interact; 4],
                     checkpoint_available: true,
                     active: [true, false, false, false],
+                    mounted: [self.mounted, false, false, false],
                     parked: &BTreeMap::new(),
                     hud: &mut self.hud,
                     audio: &mut self.audio,
@@ -710,7 +733,11 @@ mod tests {
         let (mut scene, id) = Scene::new(ActorBehavior::MovingPlatform, 64.0, 32.0);
         scene.player.position = point(64.0, 50.0);
         scene.player.velocity.y = -5.0;
-        scene.tick(point(64.0, 55.0), false);
+        let events = scene.tick(point(64.0, 55.0), false);
+        assert_eq!(
+            events.carry,
+            [point(1.0, 0.0), Vec3::ZERO, Vec3::ZERO, Vec3::ZERO]
+        );
         assert_eq!(scene.player.position, point(65.0, 52.0));
         assert_eq!(scene.player.motion, Motion::Grounded);
         assert_eq!(scene.registry.get(id).unwrap().position.x, 65.0);
@@ -756,6 +783,31 @@ mod tests {
         let released = scene.registry.get(prop).unwrap().position;
         scene.tick(scene.player.position, false);
         assert!(scene.registry.get(prop).unwrap().position.x > released.x);
+    }
+
+    #[test]
+    fn mounted_capture_can_carry_a_prop_beyond_body_contact_in_front() {
+        let (mut scene, prop) = Scene::new(ActorBehavior::KickableProp, 66.0, 32.0);
+        scene.player.position = point(42.0, 32.0);
+        scene.tick(scene.player.position, true);
+        assert_eq!(
+            scene.registry.get(prop).unwrap().position,
+            point(66.0, 32.0)
+        );
+        scene.mounted = true;
+        scene.player.facing = -1;
+        scene.tick(scene.player.position, true);
+        assert_eq!(
+            scene.registry.get(prop).unwrap().position,
+            point(66.0, 32.0)
+        );
+        scene.player.facing = 1;
+        scene.tick(scene.player.position, true);
+        scene.tick(scene.player.position, false);
+        assert_eq!(
+            scene.registry.get(prop).unwrap().position,
+            point(54.0, 36.0)
+        );
     }
 
     #[test]

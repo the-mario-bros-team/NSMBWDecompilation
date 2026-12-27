@@ -191,6 +191,7 @@ pub struct NativeAudioMixer {
     paused: bool,
     pause_gain_q15: Option<u16>,
     pause_preview: Option<BrstmStreamPlayer>,
+    pause_filtered: [i64; 2],
     master: Ramp,
     music_bus: Ramp,
     effects_bus: Ramp,
@@ -244,6 +245,7 @@ impl NativeAudioMixer {
             paused: false,
             pause_gain_q15: None,
             pause_preview: None,
+            pause_filtered: [0; 2],
             master: Ramp {
                 current: 32768,
                 target: 32768,
@@ -289,6 +291,7 @@ impl NativeAudioMixer {
         }
     }
     fn refresh_pause_preview(&mut self) {
+        self.pause_filtered = self.filtered;
         self.pause_preview = if self.paused && self.pause_gain_q15.is_some() {
             self.bgm.clone()
         } else {
@@ -364,6 +367,9 @@ impl NativeAudioMixer {
         self.music = state;
         if retune {
             self.retune();
+            if let Some(track) = &mut self.pause_preview {
+                track.set_pitch_q16(music_step(self.rate, track.sample_rate(), state.hurry));
+            }
         }
     }
 
@@ -460,11 +466,12 @@ impl NativeAudioMixer {
                     * i64::from(self.music_bus.current)
                     / 32768;
                 for frame in output {
-                    let sample = preview.next_stereo().unwrap_or([0, 0]);
+                    let mut sample = preview.next_stereo().unwrap_or([0, 0]).map(i64::from);
+                    filter_music(&mut sample, &mut self.pause_filtered, self.music.underwater);
                     *frame = if self.muted {
                         [0, 0]
                     } else {
-                        sample.map(|channel| soft_limit(i64::from(channel) * gain / 32768))
+                        sample.map(|channel| soft_limit(channel * gain / 32768))
                     };
                 }
             } else {
@@ -536,14 +543,7 @@ impl NativeAudioMixer {
                     *sum = (*sum * (32768 - priority) + sample * priority) / 32768;
                 }
             }
-            for (sum, filtered) in sum.iter_mut().zip(&mut self.filtered) {
-                if self.music.underwater {
-                    *filtered += (*sum * 256 - *filtered) / 8;
-                    *sum = *filtered / 256;
-                } else {
-                    *filtered = *sum * 256;
-                }
-            }
+            filter_music(&mut sum, &mut self.filtered, self.music.underwater);
             let mut effects = [0_i64; 2];
             let mut i = 0;
             while i < self.voices.len() {
@@ -587,6 +587,17 @@ fn pan_gains(pan: u8) -> (u32, u32) {
     let p = u32::from(pan.min(127));
     ((127 - p) * 32768 / 127, p * 32768 / 127)
 }
+fn filter_music(sample: &mut [i64; 2], history: &mut [i64; 2], underwater: bool) {
+    for (channel, filtered) in sample.iter_mut().zip(history) {
+        if underwater {
+            *filtered += (*channel * 256 - *filtered) / 8;
+            *channel = *filtered / 256;
+        } else {
+            *filtered = *channel * 256;
+        }
+    }
+}
+
 fn soft_limit(x: i64) -> i16 {
     let magnitude = u128::from(x.unsigned_abs());
     let y = if magnitude <= 24576 {

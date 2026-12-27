@@ -38,6 +38,7 @@ fn scene() -> EngineFrame {
         }),
         ui: UiFrame::default(),
         spotlights: Vec::new(),
+        scenery: None,
         pcm: [[0, 0]; SAMPLES_PER_TICK],
         cues: Vec::new(),
         committed_save: None,
@@ -629,4 +630,46 @@ fn parallax_accepts_negative_camera_positions_at_all_resolutions() {
         pixels.render(&frame);
         assert_eq!(pixels.scene_capacity(), capacity);
     }
+}
+
+#[test]
+fn zone_metadata_projects_procedural_layers_and_survives_snapshot() {
+    use game_files::course::Background;
+    let mut game = engine();
+    let mut definition = spec(region(430.0, 480.0));
+    definition.stage.course.areas[0].background_a = 7;
+    definition.stage.course.areas[0].background_b = 9;
+    definition.stage.course.areas[0].color_obj = 14;
+    definition.stage.course.backgrounds_a.push(Background {
+        id: 7,
+        unk_2: [0; 0x16],
+    });
+    game.register_course(course(0, 0), definition).unwrap();
+    map(&mut game, 1);
+    let frame = menu(&mut game, native_ui::screens::MenuAction::Confirm);
+    assert_eq!(frame.scenery.unwrap().layers, [Some(7), None]);
+    let mut plain = frame.clone();
+    plain.scenery = None;
+    assert_ne!(frame.digests().world, plain.digests().world);
+    assert_ne!(render(&frame).pixel_digest(), render(&plain).pixel_digest());
+    let mut restored = native_engine::NativeEngine::from_snapshot(&game.snapshot()).unwrap();
+    let actual = super::support::frame(&mut game);
+    let expected = super::support::frame(&mut restored);
+    assert_eq!(
+        render(&actual).pixel_digest(),
+        render(&expected).pixel_digest()
+    );
+}
+
+#[test]
+fn a_single_layer_descriptor_changes_parallax_without_changing_ui() {
+    let mut world = scene();
+    let plain = render(&world).pixel_digest();
+    let original_ui = world.digests().ui;
+    world.scenery = Some(native_runtime::stage::ZoneScenery {
+        color: 0,
+        layers: [None, Some(426)],
+    });
+    assert_ne!(render(&world).pixel_digest(), plain);
+    assert_eq!(world.digests().ui, original_ui);
 }

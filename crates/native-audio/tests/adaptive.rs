@@ -463,3 +463,102 @@ fn long_bus_ramps_accept_unsigned_frame_counts() {
     mixer.ramp_bus_q15(AudioBus::Effects, 0, u32::MAX);
     assert_eq!(mix(&mut mixer, 1), [[600, 0]]);
 }
+
+fn preview_mixer() -> NativeAudioMixer {
+    let mut mixer = NativeAudioMixer::new(MixRate::Hz48000, 4);
+    mixer.set_bgm(Some(looped(&[8000, -6500, 7200, 400, -9000, -450])), 0);
+    mixer.set_pause_duck_q15(Some(16384));
+    mixer
+}
+
+#[test]
+fn underwater_pause_preview_damps_alternating_samples() {
+    let mut dry = preview_mixer();
+    let mut wet = dry.clone();
+    wet.set_music_state(MusicState {
+        underwater: true,
+        ..MusicState::default()
+    });
+    dry.set_paused(true);
+    wet.set_paused(true);
+    assert!(magnitude(&mix(&mut wet, 48)) * 2 < magnitude(&mix(&mut dry, 48)));
+}
+
+#[test]
+fn preview_filter_history_is_included_in_mixer_snapshots() {
+    let mut mixer = preview_mixer();
+    mixer.set_music_state(MusicState {
+        underwater: true,
+        ..MusicState::default()
+    });
+    mixer.set_paused(true);
+    mix(&mut mixer, 11);
+    let mut restored = NativeAudioMixer::from_snapshot(&mixer.snapshot());
+    assert_eq!(mix(&mut restored, 77), mix(&mut mixer, 77));
+}
+
+#[test]
+fn underwater_pause_keeps_stage_filter_history_frozen() {
+    let mut mixer = preview_mixer();
+    mixer.set_music_state(MusicState {
+        underwater: true,
+        ..MusicState::default()
+    });
+    mix(&mut mixer, 11);
+    let mut expected = mixer.clone();
+    mixer.set_paused(true);
+    mix(&mut mixer, 65);
+    mixer.set_paused(false);
+    assert_eq!(mix(&mut mixer, 72), mix(&mut expected, 72));
+}
+
+#[test]
+fn hurry_change_retunes_the_existing_preview_without_resetting_cursor() {
+    let mut mixer = preview_mixer();
+    mixer.set_paused(true);
+    mix(&mut mixer, 3);
+    let mut late = mixer.clone();
+    mixer.set_music_state(MusicState {
+        hurry: true,
+        ..MusicState::default()
+    });
+    let hurried = mix(&mut mixer, 17);
+    let dry = mix(&mut late, 17);
+    assert_eq!(hurried[0], dry[0]);
+    assert_ne!(hurried, dry);
+    assert_eq!(mixer.bgm_position(), Some(0));
+}
+
+#[test]
+fn preview_volume_change_preserves_filtered_cursor() {
+    let mut mixer = preview_mixer();
+    mixer.set_music_state(MusicState {
+        underwater: true,
+        ..MusicState::default()
+    });
+    mixer.set_paused(true);
+    mix(&mut mixer, 7);
+    let mut half = mixer.clone();
+    half.set_pause_duck_q15(Some(8192));
+    for (full, attenuated) in mix(&mut mixer, 31).into_iter().zip(mix(&mut half, 31)) {
+        for i in 0..2 {
+            assert!((full[i] - attenuated[i] * 2).abs() <= 1);
+        }
+    }
+}
+
+#[test]
+fn muted_underwater_preview_advances_silently() {
+    let mut mixer = preview_mixer();
+    mixer.set_music_state(MusicState {
+        underwater: true,
+        ..MusicState::default()
+    });
+    mixer.set_paused(true);
+    let mut visible = mixer.clone();
+    mixer.set_muted(true);
+    assert_eq!(magnitude(&mix(&mut mixer, 11)), 0);
+    mix(&mut visible, 11);
+    mixer.set_muted(false);
+    assert_eq!(mix(&mut mixer, 31), mix(&mut visible, 31));
+}

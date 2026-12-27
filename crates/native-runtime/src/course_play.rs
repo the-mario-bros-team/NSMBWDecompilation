@@ -121,6 +121,10 @@ impl Glider {
         }
     }
 
+    pub(crate) fn carries(&self, seat: u8) -> bool {
+        self.rider == Some(seat)
+    }
+
     pub(crate) fn release(&mut self, id: u8) {
         if self.rider == Some(id) {
             self.rider = None;
@@ -134,13 +138,13 @@ impl Glider {
         pressed: bool,
         forage: &mut Vec<Forage>,
         audio: &mut AudioCueQueue,
-    ) {
+    ) -> bool {
         if self.rider != Some(rider) {
-            return;
+            return false;
         }
         self.position = player.position;
         if !pressed {
-            return;
+            return false;
         }
         if self.seed {
             self.seed = false;
@@ -158,6 +162,7 @@ impl Glider {
                 frames: 60,
             });
             audio.emit(AudioCue::Stomp);
+            true
         } else if let Some(index) = forage.iter().position(|entry| {
             let dx = (entry.position.x - player.position.x) * f32::from(player.facing);
             (-4.0..=32.0).contains(&dx) && within(entry.position, player.position, 32.0, 16.0)
@@ -181,6 +186,9 @@ impl Glider {
                     }
                 }
             }
+            true
+        } else {
+            false
         }
     }
 

@@ -478,3 +478,34 @@ fn round19_cli_rejects_more_than_four_players() {
         "1 through 4",
     );
 }
+
+#[test]
+fn campaign_benchmark_exercises_all_nine_worlds() {
+    let report = stdout(run(&["--benchmark-campaign"]));
+    assert_eq!(field(&report, "mode"), "benchmark-campaign");
+    assert_eq!(field(&report, "world_mask"), "511");
+    assert_eq!(field(&report, "profile_rank"), "5");
+    assert!(field(&report, "raster_fps").parse::<f64>().unwrap() > 0.0);
+    assert!(
+        field(&report, "audio_frames_per_sec")
+            .parse::<f64>()
+            .unwrap()
+            > 0.0
+    );
+}
+
+#[test]
+fn campaign_benchmark_rejects_an_incomplete_route() {
+    rejection(
+        &["--benchmark-campaign", "--ticks", "1"],
+        "tick budget exhausted",
+    );
+}
+
+#[test]
+fn campaign_benchmark_does_not_accept_external_replay_controls() {
+    rejection(
+        &["--benchmark-campaign", "--inputs", "r"],
+        "benchmark accepts only",
+    );
+}

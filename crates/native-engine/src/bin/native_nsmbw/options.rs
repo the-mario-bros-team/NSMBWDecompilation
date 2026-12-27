@@ -11,6 +11,7 @@ native-nsmbw --campaign-soak --ticks N
 native-nsmbw --full-suite-smoke [--ticks N] [--out-png PATH] [--out-wav PATH]
 native-nsmbw --boss-demo --ticks N
 native-nsmbw --benchmark-ticks N [--width W --height H]
+native-nsmbw --benchmark-campaign [--ticks N] [--width W --height H]
 
 Headless modes also accept --script PATH, --inputs SCRIPT, --width W --height H,
 --out-png PATH, --out-wav PATH, --out-save PATH, --save-slot 1..3,
@@ -31,6 +32,7 @@ pub(super) enum Mode {
     Campaign,
     FullSuite,
     Benchmark,
+    CampaignBenchmark,
 }
 
 pub(super) struct Options {
@@ -106,6 +108,7 @@ pub(super) fn parse(mut args: impl Iterator<Item = OsString>) -> Result<Option<O
             }
             "--actor-rules" => once(&mut actor_rules, PathBuf::from(value()?), flag)?,
             "--actor-profiles" => once(&mut actor_profiles, PathBuf::from(value()?), flag)?,
+            "--benchmark-campaign" => once(&mut mode, Mode::CampaignBenchmark, flag)?,
             "--campaign-soak" => once(&mut mode, Mode::Campaign, flag)?,
             "--full-suite-smoke" => once(&mut mode, Mode::FullSuite, flag)?,
             "--course-archive" | "--course-arc" => {
@@ -187,7 +190,7 @@ pub(super) fn parse(mut args: impl Iterator<Item = OsString>) -> Result<Option<O
     }
     let mode = mode
         .or_else(|| play_replay.as_ref().map(|_| Mode::Demo))
-        .ok_or("choose --headless-demo, --course-archive, --campaign-soak, --full-suite-smoke or --benchmark-ticks")?;
+        .ok_or("choose --headless-demo, --course-archive, --campaign-soak, --full-suite-smoke or --benchmark-ticks or --benchmark-campaign")?;
     if actor_rules.is_some() && !matches!(mode, Mode::Archive | Mode::ActorAudit) {
         return Err("actor rules require an authored archive or actor audit".into());
     }
@@ -267,8 +270,8 @@ pub(super) fn parse(mut args: impl Iterator<Item = OsString>) -> Result<Option<O
             }
             None
         }
-        Mode::Benchmark => {
-            if demo_ticks.is_some()
+        Mode::Benchmark | Mode::CampaignBenchmark => {
+            if (mode == Mode::Benchmark && demo_ticks.is_some())
                 || png.is_some()
                 || wav.is_some()
                 || inputs.is_some()
@@ -283,7 +286,11 @@ pub(super) fn parse(mut args: impl Iterator<Item = OsString>) -> Result<Option<O
             {
                 return Err("benchmark accepts only a tick count and optional resolution".into());
             }
-            Some(benchmark_ticks.ok_or("--benchmark-ticks requires a count")?)
+            if mode == Mode::CampaignBenchmark {
+                demo_ticks.or(Some(super::full_suite::DEFAULT_TICKS))
+            } else {
+                Some(benchmark_ticks.ok_or("--benchmark-ticks requires a count")?)
+            }
         }
     };
     let resolution = match (width, height) {

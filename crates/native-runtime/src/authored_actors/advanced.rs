@@ -241,6 +241,10 @@ impl AdvancedActors {
         true
     }
 
+    pub(crate) fn shield_active(&self, seat: usize) -> bool {
+        self.shield.get(seat).is_some_and(|timer| *timer != 0)
+    }
+
     pub(super) fn grant_shield(
         &mut self,
         seat: usize,

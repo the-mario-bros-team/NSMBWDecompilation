@@ -253,3 +253,47 @@ mod pause_overlay_tests {
         assert_ne!(first.stable_hash(), second.stable_hash());
     }
 }
+
+#[cfg(test)]
+mod campaign_navigation_tests {
+    use super::*;
+    use crate::screens::MenuAction;
+
+    #[test]
+    fn title_help_round_trip_restores_rendered_focus() {
+        let mut flow = ScreenFlow::default();
+        flow.handle(MenuAction::Next);
+        let title = render_navigation(&flow, &[]).stable_hash();
+        flow.handle(MenuAction::Confirm);
+        assert_eq!(flow.screen, Screen::Controls);
+        assert_ne!(render_navigation(&flow, &[]).stable_hash(), title);
+        flow.handle(MenuAction::Back);
+        assert_eq!(render_navigation(&flow, &[]).stable_hash(), title);
+    }
+
+    #[test]
+    fn save_slot_survives_controls_and_advances_to_player_count() {
+        let mut flow = ScreenFlow::default();
+        flow.handle(MenuAction::Confirm);
+        flow.handle(MenuAction::Previous);
+        flow.handle(MenuAction::Controls);
+        flow.handle(MenuAction::Confirm);
+        assert_eq!((flow.screen, flow.save_slot), (Screen::SaveSelect, 2));
+        flow.handle(MenuAction::Confirm);
+        assert_eq!((flow.screen, flow.save_slot), (Screen::PlayerCount, 2));
+    }
+
+    #[test]
+    fn paused_controls_return_to_same_menu_option_before_resume() {
+        let mut flow = ScreenFlow::default();
+        flow.enter(Screen::Stage);
+        flow.handle(MenuAction::Pause);
+        flow.handle(MenuAction::Previous);
+        let pause = render_navigation(&flow, &[]).stable_hash();
+        flow.handle(MenuAction::Controls);
+        flow.handle(MenuAction::Back);
+        assert_eq!(render_navigation(&flow, &[]).stable_hash(), pause);
+        flow.handle(MenuAction::Pause);
+        assert_eq!(flow.screen, Screen::Stage);
+    }
+}

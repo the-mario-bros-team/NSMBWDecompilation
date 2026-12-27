@@ -197,11 +197,16 @@ fn hurry_cue_switches_music_rate_once() {
     assert!(!game.music_state().hurry);
     let tick = frame(&mut game);
     assert!(tick.cues.iter().any(|(_, cue)| *cue == AudioCue::HurryUp));
+    assert!(!game.music_state().hurry);
+    for _ in 0..59 {
+        assert!(!frame(&mut game)
+            .cues
+            .iter()
+            .any(|(_, cue)| *cue == AudioCue::HurryUp));
+        assert!(!game.music_state().hurry);
+    }
+    frame(&mut game);
     assert!(game.music_state().hurry);
-    assert!(!frame(&mut game)
-        .cues
-        .iter()
-        .any(|(_, cue)| *cue == AudioCue::HurryUp));
 }
 
 #[test]

@@ -73,6 +73,19 @@ pub(crate) fn render(state: &EngineState, session: &GameSession) -> UiFrame {
             .extend(HudRenderer::star_road_unlocked(state.opened_star_road).texts);
     }
 
+    if screen == Screen::Credits {
+        let slot = session.save_slot();
+        let medals = slot
+            .courses
+            .iter()
+            .flatten()
+            .map(|flags| flags.star_coins().count_ones())
+            .sum();
+        frame.texts.extend(
+            HudRenderer::victory_summary(slot.score, medals, session.completion_rank()).texts,
+        );
+    }
+
     if screen == Screen::WorldMap {
         if session.save_slot().completion.0 & game_files::save::Completion::FINAL_BOSS != 0 {
             frame.texts.push(UiText {

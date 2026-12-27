@@ -23,6 +23,8 @@ cargo run --release --manifest-path crates/native-engine/Cargo.toml --bin native
 
 The demo prints a JSON object with the final framebuffer FNV-1a digest, the digest of all interleaved PCM bytes, and the final runtime snapshot digest. To control playback, pass `--inputs` with one character per tick: `.` idles, `l` or `r` moves, `j` jumps, and `L` or `R` moves and jumps. Export paths must be new files.
 
+Use `--benchmark-campaign` to time the four-seat, nine-world smoke route, including save reload, boss and bubble milestones, and the credits. It defaults to 2,800 ticks and returns a nonzero exit status if it runs out of ticks before completion.
+
 The benchmark times engine ticks, rasterization, and an independent stereo mixer workload. It reports whether the warmed raster scratch capacities stayed stable. The framebuffer reuses its pixel, sprite-order and spotlight buffers as long as the scene fits those capacities.
 
 ## Authored archive and campaign replay
@@ -58,6 +60,10 @@ Story co-op players can set `Input::bubble` to float in a rescue bubble. Contact
 Use `register_course_features` or `CourseArchive::register_with_features` to supply an authored midpoint checkpoint, an optional glider, and timed assist inputs. Midpoint checkpoints preserve the current attempt's progress and respawn eligible players after a hazard wipeout. Engine snapshots preserve the active checkpoint, bubble timers, glider pickups, thrown seed, and assist cursor.
 
 Set `Input::interact` to mount the glider and collect nearby fruit or seeds. Hold jump in midair for a short burst of lift. A second interaction throws a carried seed, and every three fruits grant a power reward. An authored solo assist is available after eight course losses. `Command::StartAssist` starts the route and `Command::StopAssist` returns control. The compact replay inputs `b` and `i` map to bubble and interact.
+
+Register `StageDynamics` with `NativeEngine::register_stage_dynamics` to enable the optional movement kit and autoscroll. For running jumps, press jump again shortly after each landing to chain three launch heights. Press jump from a wall slide to push away, or spin for a ground launch or one midair boost. Crouch and interact together to dismount the glider. While mounted, interact can capture a compatible carry prop within forward reach. Checkpoints and engine snapshots preserve course progress, and snapshots preserve movement inputs, momentum, and camera timing.
+
+Use `NativeEngine::boot_from_worldmap` with parsed map sections and explicit node-to-course bindings. Bind secret-exit routes separately. On the world map, Next and Previous follow available forward and backward route edges. Loaded zone background IDs select variations of the software rasterizer's procedural scenery.
 
 ## Authored events and tile behaviors
 

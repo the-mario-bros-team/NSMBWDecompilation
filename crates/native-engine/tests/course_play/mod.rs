@@ -369,3 +369,60 @@ fn replay_parser_expands_bubble_and_interact() {
     assert_eq!(script.input_at(3), interact());
     assert_eq!(script.input_at(4), Input::default());
 }
+
+#[test]
+fn authored_movement_and_companion_audio_replay_through_engine_checkpoint() {
+    use native_runtime::stage_dynamics::{AutoScroll, StageDynamics};
+    let mut game = room(4, 0, |stage, features| {
+        features.glider = Some(stage.spawn);
+    });
+    game.register_stage_dynamics(
+        course(0, 0),
+        StageDynamics {
+            advanced_movement: true,
+            scroll: Some(AutoScroll {
+                start_x: 40.0,
+                end_x: 180.0,
+                speed: 2.0,
+                max_lag: None,
+            }),
+        },
+    )
+    .unwrap();
+    game.set_music_stems(Some(stream(0x23)), None);
+    start(&mut game);
+    let mut held = [Input::default(); 4];
+    held[0] = interact();
+    game.tick(None, &held).unwrap();
+    assert!(game.session().companion_mounted());
+    assert!(game.music_state().percussion);
+    game.tick(None, &[Input::default(); 4]).unwrap();
+    let mut restored = NativeEngine::from_snapshot(&game.snapshot()).unwrap();
+
+    let mut frames = vec![[Input::default(); 4]; 9];
+    frames[0][0] = Input {
+        crouch: true,
+        interact: true,
+        ..Input::default()
+    };
+    frames[2][0] = Input {
+        spin: true,
+        right: true,
+        ..Input::default()
+    };
+    frames[4][0] = Input {
+        ground_pound: true,
+        ..Input::default()
+    };
+    for input in frames {
+        let actual = game.tick(None, &input).unwrap();
+        let replay = restored.tick(None, &input).unwrap();
+        assert_eq!(actual.digests(), replay.digests());
+        assert_eq!(
+            game.session().snapshot_digest(),
+            restored.session().snapshot_digest()
+        );
+        assert!(!game.music_state().percussion);
+    }
+    assert!(!game.session().companion_mounted());
+}

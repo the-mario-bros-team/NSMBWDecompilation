@@ -140,6 +140,29 @@ impl CourseUnlockGraph {
         graph
     }
 
+    /// Validates explicit course and secret-exit bindings against loaded map data.
+    pub fn checked_from_worldmap(
+        sections: &[Section],
+        course_nodes: &BTreeMap<(String, Node), CourseId>,
+        secret_routes: &BTreeSet<(String, Node, Node)>,
+    ) -> Result<Self, &'static str> {
+        let map = MapNetwork::from_sections(sections);
+        if course_nodes.iter().any(|((section, node), course)| {
+            !map.contains_point(section, *node)
+                || CourseId::new(course.world, course.course).is_none()
+        }) {
+            return Err("world map binding has an unknown point or invalid course");
+        }
+        if secret_routes.iter().any(|(section, from, to)| {
+            map.route(section, *from, *to).is_none()
+                || !course_nodes.contains_key(&(section.clone(), *from))
+                || !course_nodes.contains_key(&(section.clone(), *to))
+        }) {
+            return Err("secret exit requires a map route with two bound courses");
+        }
+        Ok(Self::from_worldmap(sections, course_nodes, secret_routes))
+    }
+
     pub fn edges(&self) -> &[UnlockEdge] {
         &self.edges
     }

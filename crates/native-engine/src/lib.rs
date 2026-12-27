@@ -21,6 +21,7 @@ use native_runtime::{
     encounter::{ArenaEncounter, ArenaPhase},
     inventory::{StockItem, StockUse},
     stage::{validate_area_links, AreaLink},
+    stage_dynamics::StageDynamics,
     Aabb, AudioCue, Campaign, CollisionGrid, CourseId, CourseRole, CourseUnlockGraph, EffectCue,
     Environment, GameSession, HudState, Input, Multiplayer, MultiplayerMode, ProfileId,
     RenderFrame, SessionPhase, SnapshotError, Spotlight, StageRuntime, Vec3,
@@ -120,6 +121,7 @@ struct EngineState {
     arenas: BTreeMap<CourseId, ArenaSpec>,
     course_features: BTreeMap<CourseId, CourseFeatures>,
     course_events: BTreeMap<CourseId, CourseEvents>,
+    stage_dynamics: BTreeMap<CourseId, StageDynamics>,
     area_links: BTreeMap<CourseId, Vec<AreaLink>>,
     actor_rules: BTreeMap<CourseId, ActorRules>,
     arena: Option<arena::ActiveArena>,
@@ -128,6 +130,7 @@ struct EngineState {
     armed_stars: [u8; 3],
     star_music_frames: u16,
     opened_star_road: u8,
+    map_routes: Vec<native_runtime::world::UnlockEdge>,
 }
 
 impl EngineState {
@@ -190,6 +193,7 @@ impl NativeEngine {
                 arenas: BTreeMap::new(),
                 course_features: BTreeMap::new(),
                 course_events: BTreeMap::new(),
+                stage_dynamics: BTreeMap::new(),
                 area_links: BTreeMap::new(),
                 actor_rules: BTreeMap::new(),
                 arena: None,
@@ -198,6 +202,7 @@ impl NativeEngine {
                 armed_stars: [0; 3],
                 star_music_frames: 0,
                 opened_star_road: 0,
+                map_routes: Vec::new(),
             },
         })
     }
@@ -269,6 +274,38 @@ impl NativeEngine {
     }
 
     /// Register stage-local event channels, locations and conduit routes.
+    /// Boots with explicit bindings from parsed map sections to save courses.
+    pub fn boot_from_worldmap(
+        save: &[u8],
+        sections: &[game_files::worldmap::Section],
+        courses: &BTreeMap<(String, game_files::worldmap::Node), CourseId>,
+        secrets: &std::collections::BTreeSet<(
+            String,
+            game_files::worldmap::Node,
+            game_files::worldmap::Node,
+        )>,
+        campaign: Option<Campaign>,
+    ) -> Result<Self, Box<dyn std::error::Error>> {
+        let graph = CourseUnlockGraph::checked_from_worldmap(sections, courses, secrets)?;
+        let routes = graph.edges().to_vec();
+        let mut engine = Self::boot(save, graph, campaign)?;
+        engine.state.map_routes = routes;
+        Ok(engine)
+    }
+
+    pub fn register_stage_dynamics(
+        &mut self,
+        id: CourseId,
+        dynamics: StageDynamics,
+    ) -> Result<(), EngineError> {
+        if !self.state.courses.contains_key(&id) {
+            return Err(EngineError::UnknownCourse(id));
+        }
+        dynamics.validate().map_err(EngineError::Stage)?;
+        self.state.stage_dynamics.insert(id, dynamics);
+        Ok(())
+    }
+
     pub fn register_course_events(
         &mut self,
         id: CourseId,
@@ -596,15 +633,13 @@ impl NativeEngine {
         let paused = self.state.screen.is_paused();
         let in_stage = paused || self.state.screen.screen == Screen::Stage;
         self.state.mixer.set_music_state(MusicState {
-            hurry: in_stage && self.session.hud.hurry_up,
+            hurry: in_stage && self.session.hud.timer_seconds < 100,
             underwater: in_stage && self.session.listener_submerged(),
-            percussion: in_stage
-                && self
-                    .session
-                    .yoshi
-                    .as_ref()
-                    .is_some_and(|yoshi| yoshi.mounted_player.is_some()),
-            priority: in_stage && (self.state.priority_music || self.state.star_music_frames != 0),
+            percussion: in_stage && self.session.companion_mounted(),
+            priority: in_stage
+                && (self.state.priority_music
+                    || self.state.star_music_frames != 0
+                    || self.session.authored_shield_active()),
         });
         self.state.mixer.set_paused(paused);
         let mut pcm = [[0, 0]; SAMPLES_PER_TICK];
@@ -614,6 +649,12 @@ impl NativeEngine {
             screen: self.state.screen.screen,
             world: self.state.world.clone(),
             spotlights: self.state.lights.clone(),
+            scenery: self
+                .state
+                .world
+                .as_ref()
+                .and_then(|_| self.session.active_stage())
+                .and_then(StageRuntime::zone_scenery),
             ui: presentation::render(&self.state, &self.session),
             pcm,
             cues,
@@ -773,6 +814,25 @@ impl NativeEngine {
             self.state.selected = courses.first().copied();
             return;
         };
+        if self.state.screen.screen == Screen::WorldMap && !self.state.map_routes.is_empty() {
+            let from = courses[index];
+            let adjacent = |to| {
+                self.state.map_routes.iter().any(|edge| {
+                    if next {
+                        edge.from == from && edge.to == to
+                    } else {
+                        edge.to == from && edge.from == to
+                    }
+                }) && self.session.can_enter(to).unwrap_or(false)
+            };
+            self.state.selected = if next {
+                courses.into_iter().find(|&to| adjacent(to))
+            } else {
+                courses.into_iter().rev().find(|&to| adjacent(to))
+            }
+            .or(Some(from));
+            return;
+        }
         let count = courses.len();
         self.state.selected = Some(courses[(index + if next { 1 } else { count - 1 }) % count]);
     }
@@ -823,6 +883,11 @@ impl NativeEngine {
             if let Some(links) = self.state.area_links.get(&id) {
                 self.session
                     .configure_area_links(links.clone())
+                    .map_err(EngineError::Stage)?;
+            }
+            if let Some(dynamics) = self.state.stage_dynamics.get(&id) {
+                self.session
+                    .configure_stage_dynamics(*dynamics)
                     .map_err(EngineError::Stage)?;
             }
             if let Some(events) = self.state.course_events.get(&id) {

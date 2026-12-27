@@ -14,6 +14,7 @@ use crate::{
     render_list::{EffectCue, HudOverlay, RenderFrame, Viewport},
     save_session::{SaveSession, SlotKind},
     stage::{AreaLink, StageRuntime},
+    stage_dynamics::{StageDynamics, StageDynamicsState},
     tile_collision::{CollisionGrid, TileKind},
     water_ice::{Environment, Hazard, Spotlight},
     world::{CourseId, CourseUnlockGraph, ProgressEvent, ToadHouseVisit},
@@ -61,6 +62,7 @@ pub struct GameSession {
     pub(crate) authored_actors: AuthoredActors,
     pub(crate) course_events: EventState,
     pub(crate) area_links: Vec<AreaLink>,
+    pub(crate) dynamics: StageDynamicsState,
     pub(crate) area_checkpoints: BTreeMap<u8, (Option<CheckpointSpec>, bool)>,
 }
 crate::snapshot::state_fields!(GameSession {
@@ -83,7 +85,7 @@ crate::snapshot::state_fields!(GameSession {
     campaign,
     environment,
     environment_start;
-    default course_play, authored_actors, course_events, area_links, area_checkpoints
+    default course_play, authored_actors, course_events, area_links, area_checkpoints, dynamics
 });
 
 impl GameSession {
@@ -96,6 +98,9 @@ impl GameSession {
                 .is_none_or(|stage| stage.validate_links(&self.area_links).is_err())
         {
             return Err(InvalidState("invalid stage area links"));
+        }
+        if !self.dynamics.valid() {
+            return Err(InvalidState("invalid authored stage dynamics"));
         }
         if !self.course_events.valid() {
             return Err(InvalidState("invalid course event state"));
@@ -153,6 +158,7 @@ impl GameSession {
             authored_actors: AuthoredActors::default(),
             course_events: EventState::default(),
             area_links: Vec::new(),
+            dynamics: StageDynamicsState::default(),
             area_checkpoints: BTreeMap::new(),
             zone_min: Vec3 {
                 x: -1000.,
@@ -226,6 +232,7 @@ impl GameSession {
         self.authored_actors = AuthoredActors::default();
         self.course_events = EventState::default();
         self.area_links.clear();
+        self.dynamics = StageDynamicsState::default();
         self.area_checkpoints.clear();
         self.phase = phase;
     }
@@ -446,6 +453,7 @@ impl GameSession {
         self.authored_actors = AuthoredActors::default();
         self.course_events = EventState::default();
         self.area_links.clear();
+        self.dynamics = StageDynamicsState::default();
         self.area_checkpoints.clear();
         self.set_environment(Environment::default());
         Ok(())
@@ -484,6 +492,38 @@ impl GameSession {
         events.validate()?;
         self.course_events = EventState::new(events);
         Ok(())
+    }
+
+    pub fn configure_stage_dynamics(&mut self, spec: StageDynamics) -> Result<(), &'static str> {
+        if self.phase != SessionPhase::Stage
+            || self
+                .multiplayer
+                .as_ref()
+                .is_some_and(Multiplayer::is_competitive)
+        {
+            return Err("stage dynamics require active story play");
+        }
+        spec.validate()?;
+        self.dynamics = StageDynamicsState::new(spec, self.tick);
+        Ok(())
+    }
+
+    pub fn companion_mounted(&self) -> bool {
+        self.yoshi
+            .as_ref()
+            .is_some_and(|mount| mount.mounted_player.is_some())
+            || self.course_play.glider.as_ref().is_some_and(|glider| {
+                (0..self.players.len()).any(|seat| glider.carries(seat as u8))
+            })
+    }
+
+    pub fn authored_shield_active(&self) -> bool {
+        (0..self.players.len()).any(|seat| {
+            self.multiplayer
+                .as_ref()
+                .is_none_or(|party| party.players[seat].alive && !party.players[seat].bubble)
+                && self.authored_actors.shield_active(seat)
+        })
     }
 
     pub fn configure_area_links(&mut self, links: Vec<AreaLink>) -> Result<(), &'static str> {
@@ -909,6 +949,7 @@ impl GameSession {
         let mut hazard_hits = Vec::new();
         let mut interact_pressed = [false; 4];
         let spatial_party = self.players.len() > 1;
+        let advanced = self.dynamics.spec.advanced_movement;
         for ((i, p), pressed) in self
             .players
             .iter_mut()
@@ -935,25 +976,44 @@ impl GameSession {
                 self.course_play.interact_held &= !bit;
             }
             if let Some(glider) = &mut self.course_play.glider {
-                glider.pre_move(p, i as u8, input, interact);
+                if advanced && input.crouch && interact && glider.carries(i as u8) {
+                    glider.release(i as u8);
+                    *pressed = false;
+                } else {
+                    glider.pre_move(p, i as u8, input, interact);
+                }
             }
             let previous_coins = p.coins;
+            let pound = input.ground_pound || p.motion == Motion::GroundPound;
+            let (physics, airborne) = if advanced {
+                let submerged = self.environment.submerged(p.position)
+                    || self.grid.kind_at(p.position) == TileKind::Water;
+                self.dynamics.seats[i].prepare(p, input, submerged, &mut self.audio)
+            } else {
+                (input, false)
+            };
             p.tick_in_environment(
-                input,
+                physics,
                 &self.grid,
                 &mut self.hud,
                 &mut self.audio,
                 self.environment,
                 elapsed,
             );
+            if advanced {
+                self.dynamics.seats[i].after_step(p, airborne, pound, &mut self.audio);
+            }
             if let Some(glider) = &mut self.course_play.glider {
-                glider.after_move(
+                let used = glider.after_move(
                     i as u8,
                     p,
-                    interact,
+                    *pressed,
                     &mut self.course_play.forage,
                     &mut self.audio,
                 );
+                if advanced && used {
+                    *pressed = false;
+                }
             }
             if competitive {
                 if let Some(mp) = &mut multiplayer_player {
@@ -973,23 +1033,31 @@ impl GameSession {
                 self.audio.tag_since(audio_start, p.position.x);
             }
             let feet = p.feet();
-            let hazard = self.environment.hazard_at(feet, elapsed).or_else(|| {
-                let bounds = Aabb::around(
-                    p.position,
-                    Vec3 {
-                        x: 7.0,
-                        y: p.position.y - feet.y,
-                        z: 4.0,
-                    },
-                );
-                let below = feet.translated(Vec3 {
-                    y: -0.1,
-                    ..Vec3::ZERO
+            let hazard = self
+                .environment
+                .hazard_at(feet, elapsed)
+                .or_else(|| {
+                    let bounds = Aabb::around(
+                        p.position,
+                        Vec3 {
+                            x: 7.0,
+                            y: p.position.y - feet.y,
+                            z: 4.0,
+                        },
+                    );
+                    let below = feet.translated(Vec3 {
+                        y: -0.1,
+                        ..Vec3::ZERO
+                    });
+                    (self.grid.touches_kind(bounds, TileKind::Damage)
+                        || self.grid.kind_at(below) == TileKind::Damage)
+                        .then_some(Hazard::Tile)
+                })
+                .or_else(|| {
+                    self.dynamics
+                        .behind(p.position.x, self.tick)
+                        .then_some(Hazard::Scroll)
                 });
-                (self.grid.touches_kind(bounds, TileKind::Damage)
-                    || self.grid.kind_at(below) == TileKind::Damage)
-                    .then_some(Hazard::Tile)
-            });
             if let Some(hazard) = hazard {
                 hazard_hits.push((i, hazard));
                 if competitive {
@@ -1045,6 +1113,7 @@ impl GameSession {
         let linked = self.phase == SessionPhase::Stage
             && self.follow_party_link(walking, interact_pressed)?;
         if linked {
+            self.dynamics.seats = Default::default();
             interact_pressed.fill(false);
             for (seat, player) in self.players.iter().enumerate() {
                 before[seat] = player.position;
@@ -1076,11 +1145,24 @@ impl GameSession {
                     interact: interact_pressed,
                     checkpoint_available: !self.course_play.checkpoint,
                     active: walking,
+                    mounted: std::array::from_fn(|seat| {
+                        advanced
+                            && self
+                                .course_play
+                                .glider
+                                .as_ref()
+                                .is_some_and(|glider| glider.carries(seat as u8))
+                    }),
                     parked: &stage.parked,
                     hud: &mut self.hud,
                     audio: &mut self.audio,
                 },
             );
+            if advanced {
+                for (seat, velocity) in self.dynamics.seats.iter_mut().zip(events.carry) {
+                    seat.set_carry(velocity);
+                }
+            }
             if events.deleted {
                 stage.flush_actor_deletes();
             }
@@ -1104,7 +1186,7 @@ impl GameSession {
             }
         }
         let report = stage.tick();
-        let camera = if let Some(m) = &mut self.multiplayer {
+        let mut camera = if let Some(m) = &mut self.multiplayer {
             for (i, p) in self.players.iter().enumerate() {
                 if let Some(mp) = m.players.get_mut(i) {
                     mp.position = p.position;
@@ -1115,6 +1197,9 @@ impl GameSession {
         } else {
             report.camera
         };
+        if let Some(x) = self.dynamics.camera_x(self.tick) {
+            camera.x = x;
+        }
         let mut sprites: Vec<_> = self
             .stage
             .as_ref()

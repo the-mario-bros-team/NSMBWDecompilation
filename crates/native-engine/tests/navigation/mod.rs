@@ -353,3 +353,91 @@ fn full_suite_smoke_title_save_pause_clear_replay_reload() {
         0
     );
 }
+
+type CourseBindings =
+    std::collections::BTreeMap<(String, game_files::worldmap::Node), native_runtime::CourseId>;
+
+fn route_map() -> (Vec<game_files::worldmap::Section>, CourseBindings) {
+    use game_files::worldmap::{Point, Route, Section, Terrain};
+    let points = [*b"A001", *b"B001", *b"C001"]
+        .into_iter()
+        .enumerate()
+        .map(|(number, name)| Point {
+            number: number as u8,
+            name,
+            tags: vec![],
+            related_points: vec![],
+            events: vec![],
+            alternate_events: vec![],
+        })
+        .collect();
+    let sections = vec![Section {
+        name: "W1".into(),
+        points,
+        routes: vec![Route {
+            from: *b"A001",
+            to: *b"C001",
+            terrain: Terrain::Road,
+            groups: vec![],
+        }],
+    }];
+    let bindings = [*b"A001", *b"B001", *b"C001"]
+        .into_iter()
+        .enumerate()
+        .map(|(index, node)| (("W1".into(), node), course(0, index as u8)))
+        .collect();
+    (sections, bindings)
+}
+
+#[test]
+fn imported_world_map_navigation_follows_authored_arrows() {
+    let (sections, bindings) = route_map();
+    let mut save = Save::parse(&valid_save()).unwrap();
+    save.regular[0].courses[0][0].0 |= CourseFlags::NORMAL_EXIT;
+    let mut game = NativeEngine::boot_from_worldmap(
+        &save.to_bytes(),
+        &sections,
+        &bindings,
+        &Default::default(),
+        None,
+    )
+    .unwrap();
+    for index in 0..3 {
+        game.register_course(course(0, index), spec(region(230.0, 250.0)))
+            .unwrap();
+    }
+    map(&mut game, 1);
+    assert_eq!(game.selected_course(), Some(course(0, 0)));
+    menu(&mut game, MenuAction::Next);
+    assert_eq!(game.selected_course(), Some(course(0, 2)));
+    let mut restored = NativeEngine::from_snapshot(&game.snapshot()).unwrap();
+    assert_eq!(
+        menu(&mut game, MenuAction::Previous).digests(),
+        menu(&mut restored, MenuAction::Previous).digests()
+    );
+    assert_eq!(game.selected_course(), Some(course(0, 0)));
+}
+
+#[test]
+fn importing_world_map_rejects_secret_policy_for_a_missing_route() {
+    let (sections, bindings) = route_map();
+    let secrets = std::collections::BTreeSet::from([("W1".into(), *b"A001", *b"B001")]);
+    assert!(
+        NativeEngine::boot_from_worldmap(&valid_save(), &sections, &bindings, &secrets, None)
+            .is_err()
+    );
+}
+
+#[test]
+fn importing_world_map_rejects_bindings_for_absent_nodes() {
+    let (sections, mut bindings) = route_map();
+    bindings.insert(("W1".into(), *b"D001"), course(0, 3));
+    assert!(NativeEngine::boot_from_worldmap(
+        &valid_save(),
+        &sections,
+        &bindings,
+        &Default::default(),
+        None
+    )
+    .is_err());
+}

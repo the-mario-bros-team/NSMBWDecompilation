@@ -25,7 +25,7 @@ use std::{
 };
 
 const MAGIC: &[u8; 4] = b"NRTS";
-const VERSION: u16 = 7;
+const VERSION: u16 = 8;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SnapshotError {
@@ -55,7 +55,9 @@ impl std::error::Error for SnapshotError {}
 impl GameSession {
     pub fn snapshot(&self) -> Vec<u8> {
         let mut output = MAGIC.to_vec();
-        let version = if !self.area_links.is_empty()
+        let version = if self.dynamics.enabled() {
+            VERSION
+        } else if !self.area_links.is_empty()
             || !self.area_checkpoints.is_empty()
             || !self.audio.origins.is_empty()
             || self
@@ -63,7 +65,7 @@ impl GameSession {
                 .as_ref()
                 .is_some_and(|stage| !stage.parked.is_empty())
         {
-            VERSION
+            7
         } else if self.authored_actors.has_advanced_rules() {
             6
         } else if self.course_events.enabled() || self.collision_grid().extended_tiles() {
@@ -97,6 +99,9 @@ impl GameSession {
             if let Some(stage) = &self.stage {
                 stage.parked.write(&mut output);
             }
+        }
+        if version >= 8 {
+            self.dynamics.write(&mut output);
         }
         output
     }
@@ -141,6 +146,9 @@ impl GameSession {
             if let Some(stage) = &mut session.stage {
                 stage.parked = State::read(&mut input)?;
             }
+        }
+        if version >= 8 {
+            session.dynamics = State::read(&mut input)?;
         }
         if !input.0.is_empty() {
             return Err(SnapshotError::TrailingBytes);
@@ -492,7 +500,7 @@ state_fields!(Wind {
     period,
     active_ticks
 });
-state_enum!(Hazard { 0 => Lava, 1 => Poison, 2 => Tile });
+state_enum!(Hazard { 0 => Lava, 1 => Poison, 2 => Tile, 3 => Scroll });
 state_fields!(Tide {
     hazard,
     low,

@@ -585,3 +585,77 @@ fn four_player_spatial_cue_origins_survive_runtime_snapshot() {
         [Some(32), Some(96), Some(160), Some(224)]
     );
 }
+
+fn scroll_spec(max_lag: Option<f32>) -> native_runtime::stage_dynamics::StageDynamics {
+    use native_runtime::stage_dynamics::{AutoScroll, StageDynamics};
+    StageDynamics {
+        advanced_movement: true,
+        scroll: Some(AutoScroll {
+            start_x: 32.0,
+            end_x: 90.0,
+            speed: 2.0,
+            max_lag,
+        }),
+    }
+}
+
+#[test]
+fn advanced_stage_restores_input_edges_and_autoscroll_on_all_four_seats() {
+    let mut game = co_op(4);
+    game.configure_stage_dynamics(scroll_spec(None)).unwrap();
+    game.tick(&[Input::default(); 4]).unwrap();
+    let jump = [Input {
+        jump: true,
+        jump_held: true,
+        ..Input::default()
+    }; 4];
+    game.tick(&jump).unwrap();
+    let mut restored = GameSession::from_snapshot(&game.snapshot()).unwrap();
+    for input in [jump, jump, [Input::default(); 4], jump] {
+        assert_eq!(game.tick(&input).unwrap(), restored.tick(&input).unwrap());
+        assert_eq!(game.snapshot(), restored.snapshot());
+    }
+}
+
+#[test]
+fn an_autoscroll_hit_uses_checkpoint_respawn() {
+    let mut game = with_checkpoint();
+    game.configure_stage_dynamics(scroll_spec(Some(3.0)))
+        .unwrap();
+    let first = game.tick(&[]).unwrap();
+    assert_eq!(first.frame.camera.x, 34.0);
+    assert!(game.checkpoint_active());
+    game.tick(&[]).unwrap();
+    let hit = game.tick(&[]).unwrap();
+    assert_eq!(hit.hazard_hits, [(0, Hazard::Scroll)]);
+    assert_eq!(game.players[0].position, checkpoint().respawn);
+}
+
+#[test]
+fn tide_takes_precedence_if_the_camera_also_overtakes_a_player() {
+    let mut game = co_op(1);
+    let mut motion = scroll_spec(Some(1.0));
+    motion.scroll.as_mut().unwrap().start_x = 75.0;
+    game.configure_stage_dynamics(motion).unwrap();
+    game.set_environment(hazard(64.0));
+    assert_eq!(game.tick(&[]).unwrap().hazard_hits, [(0, Hazard::Poison)]);
+}
+
+#[test]
+fn competitive_play_cannot_configure_story_camera_hazards() {
+    let mut game = game(2, MultiplayerMode::CoinBattle, 5);
+    assert!(game
+        .configure_stage_dynamics(scroll_spec(Some(1.0)))
+        .is_err());
+}
+
+#[test]
+fn leaving_a_course_resets_its_autoscroll() {
+    let mut game = co_op(1);
+    game.configure_stage_dynamics(scroll_spec(None)).unwrap();
+    assert_eq!(game.tick(&[]).unwrap().frame.camera.x, 34.0);
+    game.leave_for_world_map();
+    game.enter_stage(course(0, 0), stage(), 1, MultiplayerMode::StoryCoop)
+        .unwrap();
+    assert_ne!(game.tick(&[]).unwrap().frame.camera.x, 34.0);
+}

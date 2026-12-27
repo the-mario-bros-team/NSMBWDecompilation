@@ -25,6 +25,7 @@ pub enum Hazard {
     Lava,
     Poison,
     Tile,
+    Scroll,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]

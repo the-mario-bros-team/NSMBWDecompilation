@@ -241,6 +241,7 @@ impl Player {
             self.wall_jump_ready = false;
         } else if !submerged && (contact.wall_left || contact.wall_right) {
             self.motion = Motion::WallSlide;
+            self.facing = if contact.wall_right { 1 } else { -1 };
             self.velocity.y = self.velocity.y.max(-2.0);
             self.wall_jump_ready = true;
         } else if self.motion != Motion::GroundPound {

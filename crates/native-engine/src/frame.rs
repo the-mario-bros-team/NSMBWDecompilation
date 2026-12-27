@@ -9,6 +9,7 @@ pub struct EngineFrame {
     pub screen: Screen,
     pub world: Option<RenderFrame>,
     pub spotlights: Vec<Spotlight>,
+    pub scenery: Option<native_runtime::stage::ZoneScenery>,
     pub ui: UiFrame,
     pub pcm: [[i16; 2]; SAMPLES_PER_TICK],
     pub cues: Vec<(u64, AudioCue)>,
@@ -26,7 +27,16 @@ pub struct FrameDigests {
 impl EngineFrame {
     pub fn digests(&self) -> FrameDigests {
         FrameDigests {
-            world: self.world.as_ref().map(world_digest),
+            world: self.world.as_ref().map(|world| {
+                let mut hash = Digest(world_digest(world));
+                if let Some(scenery) = self.scenery {
+                    hash.word(u64::from(scenery.color));
+                    for layer in scenery.layers {
+                        hash.word(layer.map_or(u64::MAX, u64::from));
+                    }
+                }
+                hash.0
+            }),
             ui: self.ui.stable_hash(),
             pcm: pcm_digest(&self.pcm),
         }

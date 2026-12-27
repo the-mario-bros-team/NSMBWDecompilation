@@ -479,6 +479,36 @@ impl HudRenderer {
         frame
     }
 
+    pub fn victory_summary(score: u32, medals: u32, rank: Option<u8>) -> UiFrame {
+        let mut frame = UiFrame::default();
+        let stats = [
+            ("victory-score", format!("SCORE {score:08}")),
+            ("victory-medals", format!("MEDALS {medals:03}")),
+        ];
+        for (row, (pane, label)) in stats.into_iter().enumerate() {
+            add_text(
+                &mut frame,
+                pane,
+                label,
+                Point {
+                    x: 16.0,
+                    y: 108.0 + row as f32 * 26.0,
+                },
+                [255; 4],
+            );
+        }
+        if let Some(rank) = rank {
+            add_text(
+                &mut frame,
+                "victory-rank",
+                format!("PROFILE RANK {rank}/5"),
+                Point { x: 16.0, y: 160.0 },
+                [255, 220, 129, 255],
+            );
+        }
+        frame
+    }
+
     pub fn world_map(state: &HudState) -> UiFrame {
         let mut frame = UiFrame::default();
         add_text(
@@ -817,5 +847,35 @@ mod party_overlay_tests {
         assert_eq!(clear.texts.last().unwrap().text, "CLEARED");
         assert_eq!(&clear.texts[..3], &pending.texts);
         assert_ne!(clear.stable_hash(), pending.stable_hash());
+    }
+}
+
+#[cfg(test)]
+mod victory_tests {
+    use super::*;
+
+    #[test]
+    fn victory_uses_saved_progress_values() {
+        let ui = HudRenderer::victory_summary(20630, 24, Some(5));
+        let text: Vec<_> = ui.texts.iter().map(|entry| entry.text.as_str()).collect();
+        assert_eq!(text, ["SCORE 00020630", "MEDALS 024", "PROFILE RANK 5/5"]);
+    }
+
+    #[test]
+    fn victory_without_rank_keeps_score_and_medals() {
+        let ui = HudRenderer::victory_summary(0, 0, None);
+        assert_eq!(ui.texts.len(), 2);
+        assert!(ui.texts.iter().all(|text| text.pane != "victory-rank"));
+    }
+
+    #[test]
+    fn victory_digest_distinguishes_medals_rank_and_score_independently() {
+        let base = HudRenderer::victory_summary(111, 5, Some(2)).stable_hash();
+        for other in [(112, 5, Some(2)), (111, 6, Some(2)), (111, 5, Some(3))] {
+            assert_ne!(
+                HudRenderer::victory_summary(other.0, other.1, other.2).stable_hash(),
+                base
+            );
+        }
     }
 }

@@ -135,7 +135,7 @@ impl Framebuffer {
     pub fn render(&mut self, frame: &EngineFrame) {
         self.background(frame.screen, frame.world.is_some());
         if let Some(world) = &frame.world {
-            self.parallax(world.camera.x);
+            self.parallax(world.camera.x, frame.scenery);
             self.world(world, &frame.spotlights);
         }
         let ui = Scale {
@@ -173,13 +173,31 @@ impl Framebuffer {
         }
     }
 
-    fn parallax(&mut self, camera_x: f32) {
-        for (rate, period, baseline, height, color) in [
-            (0.23, 212_i32, 0.57, 0.13, [113, 171, 173, 255]),
+    fn parallax(&mut self, camera_x: f32, scenery: Option<native_runtime::stage::ZoneScenery>) {
+        for (layer, (rate, period, baseline, height, mut color)) in [
+            (0.23, 212_i32, 0.57, 0.13, [113_u8, 171, 173, 255]),
             (0.51, 144_i32, 0.76, 0.11, [67, 134, 131, 255]),
-        ] {
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            let detail = scenery
+                .and_then(|scenery| scenery.layers[layer])
+                .unwrap_or(0);
+            if let Some(zone) = scenery {
+                for (channel, value) in color[..3].iter_mut().enumerate() {
+                    let tone = ((u32::from(zone.color).rotate_left(channel as u32 * 2)
+                        ^ (u32::from(detail) * 19))
+                        % 45) as u8;
+                    *value = value.saturating_add(tone).saturating_sub(22);
+                }
+            }
             let phase = ((camera_x * rate) as i32).rem_euclid(period);
-            let seeded = (self.seed.rotate_left(period as u32) % period as u64) as i32;
+            let seeded = ((self
+                .seed
+                .rotate_left(period as u32)
+                .wrapping_add(u64::from(detail)))
+                % period as u64) as i32;
             let h = self.height as f32;
             for x in (0..self.width).step_by(8) {
                 let logical = (640 * x / self.width) as i32;
