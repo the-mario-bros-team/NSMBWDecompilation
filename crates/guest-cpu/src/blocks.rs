@@ -75,18 +75,25 @@ impl Blocks {
     /// `stops`: addresses no block may run through (the caller checks them
     /// between blocks).
     pub fn new(stops: &[u32]) -> Self {
-        Self { slots: vec![EMPTY; SLOTS], ops: Vec::new(), stops: stops.to_vec(), built: 0, starts: None }
+        let mut stops = stops.to_vec();
+        stops.sort_unstable();
+        stops.dedup();
+        Self {
+            slots: vec![EMPTY; SLOTS],
+            ops: Vec::new(),
+            stops,
+            built: 0,
+            starts: None,
+        }
     }
 
     /// Adds instruction boundaries that the caller must see. A decoded
     /// block may already run through one of the new boundaries.
     pub fn add_stops(&mut self, stops: &[u32]) {
         let previous = self.stops.len();
-        for &stop in stops {
-            if !self.stops.contains(&stop) {
-                self.stops.push(stop);
-            }
-        }
+        self.stops.extend_from_slice(stops);
+        self.stops.sort_unstable();
+        self.stops.dedup();
         if self.stops.len() != previous {
             self.clear();
         }
@@ -127,7 +134,10 @@ impl Blocks {
             has_fp |= crate::is_fp(w);
             self.ops.push((handler(w), w));
             at = at.wrapping_add(4);
-            if ends_block(w) || self.ops.len() - first == MAX_LEN || self.stops.contains(&at) {
+            if ends_block(w)
+                || self.ops.len() - first == MAX_LEN
+                || self.stops.binary_search(&at).is_ok()
+            {
                 break;
             }
         }
@@ -254,6 +264,31 @@ mod tests {
         assert_eq!((cpu.pc, cpu.gpr[3], cpu.gpr[4]), (start + 4, 1, 0));
         assert_eq!(cpu.run_block(&mut mem, &mut blocks).unwrap(), (1, false));
         assert_eq!((cpu.pc, cpu.gpr[4]), (start + 8, 2));
+    }
+
+    #[test]
+    fn duplicate_stops_are_deduplicated_without_invalidating_blocks() {
+        let mut mem = Mem::new(Box::new(NullMmio));
+        let mut cpu = Cpu::new();
+        let start = 0x8000_5000;
+        let mut blocks = Blocks::new(&[start + 8, start + 4, start + 4]);
+        for (offset, word) in [(0, 0x3860_0001), (4, 0x3880_0002), (8, 0x38A0_0003)] {
+            mem.write_u32(start + offset, word).unwrap();
+        }
+
+        cpu.pc = start;
+        assert_eq!(cpu.run_block(&mut mem, &mut blocks).unwrap(), (1, false));
+        assert_eq!(blocks.stops, [start + 4, start + 8]);
+        let built = blocks.built;
+
+        blocks.add_stops(&[start + 8, start + 4, start + 4]);
+        assert_eq!(blocks.built, built);
+        cpu.pc = start;
+        assert_eq!(cpu.run_block(&mut mem, &mut blocks).unwrap(), (1, false));
+        assert_eq!(
+            blocks.built, built,
+            "duplicate stops preserve the decoded block"
+        );
     }
 
     #[test]
