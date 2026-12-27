@@ -1401,7 +1401,7 @@ impl ShadowRuntime {
             let size = gprs.get(1).copied().unwrap_or(self.cpu.gpr[4]);
             let f1 = fprs.first().copied().unwrap_or(self.cpu.fpr[1][0]);
             if size == 0 {
-                return Ok(GuestCallResult { r3: start, r4: size, f1 });
+                return Ok(GuestCallResult { r3: start, r4: size, f1, r5_r10: std::array::from_fn(|i| self.cpu.gpr[5 + i]) });
             }
             let blocks = size.wrapping_add(start & 0x1f).wrapping_add(0x1f) >> 5;
             if blocks == 0 {
@@ -1421,6 +1421,7 @@ impl ShadowRuntime {
                 r3: start.wrapping_add(blocks << 5),
                 r4: blocks,
                 f1,
+                r5_r10: std::array::from_fn(|i| self.cpu.gpr[5 + i]),
             });
         }
         // The time-base replay cursor must outlive this call's register restore.
@@ -1455,6 +1456,7 @@ impl ShadowRuntime {
             r3: self.cpu.gpr[3],
             r4: self.cpu.gpr[4],
             f1: self.cpu.fpr[1][0],
+            r5_r10: std::array::from_fn(|i| self.cpu.gpr[5 + i]),
         };
         saved.tb_replay = self.cpu.tb_replay.take();
         self.cpu = saved;
@@ -3722,7 +3724,7 @@ impl System {
         self.cpu.lr = CALL_RETURN;
         self.cpu.pc = addr;
         self.run_in_place(stack_top).map_err(|e| format!("call to {addr:#010x} {e}"))?;
-        let result = GuestCallResult { r3: self.cpu.gpr[3], r4: self.cpu.gpr[4], f1: self.cpu.fpr[1][0] };
+        let result = GuestCallResult { r3: self.cpu.gpr[3], r4: self.cpu.gpr[4], f1: self.cpu.fpr[1][0], r5_r10: std::array::from_fn(|i| self.cpu.gpr[5 + i]) };
         self.direct.poll_at = self.cpu.cycles + POLL_CYCLES;
         (self.cpu.gpr, self.cpu.cr, self.cpu.xer, self.cpu.lr, self.cpu.ctr, self.cpu.pc) = caller;
         Ok(result)
@@ -5933,6 +5935,7 @@ impl System {
                         r3: self.cpu.gpr[3],
                         r4: self.cpu.gpr[4],
                         f1: self.cpu.fpr[1][0],
+                        r5_r10: std::array::from_fn(|i| self.cpu.gpr[5 + i]),
                     });
                     break;
                 }

@@ -495,13 +495,17 @@ impl Machine {
         }
         if !self.runs(addr) {
             let (r3, r4, f1) = self.stub(addr, cpu.gpr, cpu.fpr, cpu.cr, (gprs.len(), fprs.len()))?;
-            return Ok(GuestCallResult { r3, r4, f1 });
+            // As for the original's stubbed calls: r5..r10 hold the
+            // `0xDEAD_0000 | reg << 8 | call` sentinels.
+            let index = self.calls.len() as u32 & 0xFF;
+            let r5_r10 = std::array::from_fn(|i| 0xDEAD_0000 | ((5 + i) as u32) << 8 | index);
+            return Ok(GuestCallResult { r3, r4, f1, r5_r10 });
         }
         cpu.pc = addr;
         cpu.lr = RETURN;
         let saved = std::mem::replace(&mut self.cpu, cpu);
         let done = self.interpret(stack_top);
-        let result = GuestCallResult { r3: self.cpu.gpr[3], r4: self.cpu.gpr[4], f1: self.cpu.fpr[1][0] };
+        let result = GuestCallResult { r3: self.cpu.gpr[3], r4: self.cpu.gpr[4], f1: self.cpu.fpr[1][0], r5_r10: std::array::from_fn(|i| self.cpu.gpr[5 + i]) };
         self.cpu = saved;
         done.map(|()| result)
     }

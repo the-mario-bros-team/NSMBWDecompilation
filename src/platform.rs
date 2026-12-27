@@ -1936,6 +1936,7 @@ mod tests {
                 r3: 0x8000_0000 | value,
                 r4: 0x1234_5678,
                 f1: fprs.iter().copied().sum(),
+                r5_r10: [0; 6],
             })
         }
 
@@ -1956,6 +1957,7 @@ mod tests {
                 r3: words.fold(0, |sum, word| sum * 100 + word),
                 r4: stack.len() as u32,
                 f1: 0.0,
+                r5_r10: [0; 6],
             })
         }
     }

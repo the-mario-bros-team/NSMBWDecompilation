@@ -21,6 +21,9 @@ pub struct GuestCallResult {
     pub r3: u32,
     pub r4: u32,
     pub f1: f64,
+    /// r5..r10 as the callee left them: a later call that sets only some
+    /// argument registers sees these (the original's leftover registers).
+    pub r5_r10: [u32; 6],
 }
 
 /// A location in the original section table of a linked REL module.

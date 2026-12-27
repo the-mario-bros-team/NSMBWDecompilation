@@ -392,6 +392,37 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+- **2026-12-27, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 35:** five live Power-Up / boss SG mismatches,
+  all passing in a local debug `diff-test --only` (plus `0x80187710`, `0x8019E4C0` re-checked):
+  - **`GuestCallResult` now has `r5_r10: [u32; 6]`** (`crates/guest-cpu`): filled from the CPU in `hle-os` (shadow and
+    live call paths, DC-range closed forms) and `diff-test` (`call_from_rust`; a stubbed call reports the same
+    `0xDEAD_0000 | reg << 8 | call` sentinels the original side sees). `cargo test -p guest-cpu -p hle-os` passes.
+  - `0x80159630`: `0x8016C890` gets the r8..r10 that `0x800B37E0` leaves (`call_registers(..).r5_r10`).
+  - `0x8013DE40`, `0x8013C5F0`, `0x8013C660`: the `bl` helpers (`0x8013D7E0`, `0x8013C520`, `0x8013D140`) now run in
+    `in_frame`, so their callees sit one frame lower (the 0x10 stack delta).
+  - `0x80024A70`: `0x80064A30` gets the other actor's x in f1 and this actor's in f2 (they were swapped).
+  - `0x80030010`: the `+0x764 == 1` arm subtracts `r2-0x7BD8`, otherwise `r2-0x7BDC` (swapped); the record at
+    `r1+0x20` ends in eight `r2-0x7C14` words, and the two stack copies at `r1+8`/`r1+0x14` are written.
+
+- **2026-12-27, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 34:**
+  - **`0x80187710` passes** (the last non-asm `diff-test` FAIL): the prologue's `stw r0,0x194(r1)` saves LR in the caller's
+    frame (entry `sp+4`), and cell 7's indexed UV load (`lfsx f1,r5,r9` with `rec[9] = 99`) reads that word. The Rust never
+    stored LR there, so u9 was 0 and `b1/(db*u9)` gave -inf at row slot 99 where the original kept 253.0. The
+    `nx_80187710` adapter now calls `crate::spill_caller_lr(gprs)` first (hand-wired in `generated_extra.rs`).
+  - **`0x8013F350` passes** (live boss SG, 16.0 vs 0.0): the ride model's `+0x5C` virtual also gets `f3 = 0.0`
+    (`lfs f3,-0x5928(r2)`); the Rust left f3 as it was. The three dead stack spills (`r1+0x20/0xC/0x1C`) are written too.
+  - Not done: `0x80159630` (its `0x8016C890` call sees the r8..r10 that `0x800B37E0` leaves; `GuestCallResult` has no
+    r8, so this needs r5..r10 results from `call_registers`), `0x8013C5F0`.
+
+- **2026-12-27, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 33:**
+  - `0x80187710` still FAIL. Findings: r1 is `0x816FFE70` in the failing state, so `0x81700114` is `rows (r1+0x118) +
+    4*99` - a `stfsx` row store whose index is a glyph-record byte (`rec[8]`/`rec[9]` + 0..6). The per-cell store order
+    and index arithmetic in `window8_rows` template 0 match the listing; the open question is which later cell/template
+    writes slot 99 with -inf (a `fdivs` by zero) where the original keeps the 253.0 `o8` value.
+  - Live bonuses (pass locally): `0x80123F30` and sibling `0x80123FF0` (the tint is `lfs f0,-0x59E0(r2)` = 0.6, not
+    the 1.0 at `-0x59E4`; `0x80123E60` really uses `-0x59E4`), locals at `r1+0x28/8/0x10`; `0x80095520` (`b 0x800954D0`
+    thunk now calls by address, so the callee keeps its own frame).
+
 - **2026-12-27, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 32:**
   - **`0x8029D340` (World 1-1 replay `fifo_diff=@0x1DA`)**: the rotated-quad arm never stored the corner's y
     (`stfs f28,0x34(r1)` at `0x8029D9AC`), so every vertex y read stale stack. Now stored; the `stfd` doubles at

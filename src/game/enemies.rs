@@ -29850,7 +29850,9 @@ pub unsafe fn set_unk_490_800a7f30(this: usize) {
 /// # Confidence
 /// high - the body is a single unconditional branch with no argument moves.
 pub unsafe fn d_en_hitdamage_effect_thunk_80095520(arg: u32, point: usize) {
-    crate::game::stage::d_en_hitdamage_effect(arg, point);
+    // `b 0x800954D0`: called by address, so it runs in its own frame as in the
+    // original.
+    platform::call2(0x8009_54D0, arg, point as u32);
 }
 
 // ---------------------------------------------------------------------------
