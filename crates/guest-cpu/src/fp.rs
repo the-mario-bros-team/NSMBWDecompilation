@@ -127,46 +127,6 @@ pub fn rsqrt_estimate(v: f64) -> f64 {
     1.0 / v.sqrt()
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn single_round_trip_is_bit_exact() {
-        for bits in [0u32, 0x8000_0000, 0x3F80_0000, 0x7F80_0000, 0x7FC0_1234, 0x7F80_0001, 0x0000_0001, 0x8040_0000, 0x0123_4567] {
-            assert_eq!(double_to_single(single_to_double(bits)), bits, "{bits:#010x}");
-        }
-        assert_eq!(f64::from_bits(single_to_double(0x3F80_0000)), 1.0);
-        assert_eq!(f64::from_bits(single_to_double(0x0000_0001)), f32::from_bits(1) as f64);
-    }
-
-    #[test]
-    fn store_single_truncates() {
-        // 1 + 2^-30 is not representable; stfs truncates rather than rounds.
-        let v = 1.0f64 + (2f64).powi(-24) * 1.5;
-        assert_eq!(double_to_single(v.to_bits()), 0x3F80_0000);
-    }
-
-    #[test]
-    fn convert_to_int() {
-        assert_eq!(to_int_bits(2.5, 0) as u32, 2);
-        assert_eq!(to_int_bits(3.5, 0) as u32, 4);
-        assert_eq!(to_int_bits(-2.7, 1) as u32, (-2i32) as u32);
-        assert_eq!(to_int_bits(3e10, 1) as u32, 0x7FFF_FFFF);
-        assert_eq!(to_int_bits(-3e10, 1) as u32, 0x8000_0000);
-        assert_eq!(to_int_bits(f64::NAN, 1) as u32, 0x8000_0000);
-        assert_eq!(to_int_bits(5.0, 1) >> 32, 0xFFF8_0000);
-    }
-
-    #[test]
-    fn force25_rounds_low_bits() {
-        let v = f64::from_bits(0x3FF0_0000_0800_0000);
-        assert_eq!(force25(v).to_bits(), 0x3FF0_0000_1000_0000);
-        let w = f64::from_bits(0x3FF0_0000_07FF_FFFF);
-        assert_eq!(force25(w).to_bits(), 0x3FF0_0000_0000_0000);
-    }
-}
-
 /// Fused multiply-add `a * b + c` with a single rounding, as Broadway does.
 /// Uses the host FMA instruction when there is one (always, in the normal
 /// x86-64-v3 build). Without it (the compat build on an older processor),
@@ -209,4 +169,44 @@ pub fn fma_soft(a: f64, b: f64, c: f64) -> f64 {
 #[target_feature(enable = "fma")]
 unsafe fn fma_x86(a: f64, b: f64, c: f64) -> f64 {
     a.mul_add(b, c)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn single_round_trip_is_bit_exact() {
+        for bits in [0u32, 0x8000_0000, 0x3F80_0000, 0x7F80_0000, 0x7FC0_1234, 0x7F80_0001, 0x0000_0001, 0x8040_0000, 0x0123_4567] {
+            assert_eq!(double_to_single(single_to_double(bits)), bits, "{bits:#010x}");
+        }
+        assert_eq!(f64::from_bits(single_to_double(0x3F80_0000)), 1.0);
+        assert_eq!(f64::from_bits(single_to_double(0x0000_0001)), f32::from_bits(1) as f64);
+    }
+
+    #[test]
+    fn store_single_truncates() {
+        // 1 + 2^-30 is not representable; stfs truncates rather than rounds.
+        let v = 1.0f64 + (2f64).powi(-24) * 1.5;
+        assert_eq!(double_to_single(v.to_bits()), 0x3F80_0000);
+    }
+
+    #[test]
+    fn convert_to_int() {
+        assert_eq!(to_int_bits(2.5, 0) as u32, 2);
+        assert_eq!(to_int_bits(3.5, 0) as u32, 4);
+        assert_eq!(to_int_bits(-2.7, 1) as u32, (-2i32) as u32);
+        assert_eq!(to_int_bits(3e10, 1) as u32, 0x7FFF_FFFF);
+        assert_eq!(to_int_bits(-3e10, 1) as u32, 0x8000_0000);
+        assert_eq!(to_int_bits(f64::NAN, 1) as u32, 0x8000_0000);
+        assert_eq!(to_int_bits(5.0, 1) >> 32, 0xFFF8_0000);
+    }
+
+    #[test]
+    fn force25_rounds_low_bits() {
+        let v = f64::from_bits(0x3FF0_0000_0800_0000);
+        assert_eq!(force25(v).to_bits(), 0x3FF0_0000_1000_0000);
+        let w = f64::from_bits(0x3FF0_0000_07FF_FFFF);
+        assert_eq!(force25(w).to_bits(), 0x3FF0_0000_0000_0000);
+    }
 }

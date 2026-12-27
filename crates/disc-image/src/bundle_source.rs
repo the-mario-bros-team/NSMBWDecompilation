@@ -200,6 +200,8 @@ mod tests {
     use super::*;
     use std::io::Cursor;
 
+    mod boundaries;
+
     fn put(b: &mut [u8], i: usize, n: u32) {
         b[i..i + 4].copy_from_slice(&n.to_be_bytes());
     }

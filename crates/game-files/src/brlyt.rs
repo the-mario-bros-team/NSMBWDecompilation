@@ -326,8 +326,13 @@ fn surface(b: Bytes, at: usize) -> Result<Surface, Error> {
 
 fn text(b: Bytes) -> Result<Text, Error> {
     let (capacity, stored) = (b.u16(0x4c)?, usize::from(b.u16(0x4e)?));
-    let mut text: Vec<u16> =
-        b.slice(b.at(0x58)?, stored)?.chunks_exact(2).map(|c| u16::from_be_bytes([c[0], c[1]])).collect();
+    let mut text: Vec<u16> = b
+        .slice(b.at(0x58)?, stored)?
+        .as_chunks::<2>()
+        .0
+        .iter()
+        .map(|c| u16::from_be_bytes([c[0], c[1]]))
+        .collect();
     // The game copies one unit less than is stored and ends the text itself.
     text.pop();
     Ok(Text {
@@ -379,7 +384,12 @@ fn user_data(b: Bytes) -> Result<Vec<(String, UserValue)>, Error> {
             let (name, data) = (b.at(at)?, at + b.at(at + 4)?);
             let count = usize::from(b.u16(at + 8)?);
             let words = || -> Result<Vec<u32>, Error> {
-                Ok(b.slice(data, 4 * count)?.chunks_exact(4).map(|w| crate::be32(w, 0)).collect())
+                Ok(b.slice(data, 4 * count)?
+                    .as_chunks::<4>()
+                    .0
+                    .iter()
+                    .map(|w| crate::be32(w, 0))
+                    .collect())
             };
             let value = match b.u8(at + 10)? {
                 0 => UserValue::String(b.string(data)?),

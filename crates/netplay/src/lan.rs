@@ -144,7 +144,15 @@ fn parse_devices(p: &[u8]) -> Option<Vec<Ipv4Addr>> {
     if p.len() < 7 || &p[..4] != MAGIC || p[4] != VERSION || p[5] != b'D' {
         return None;
     }
-    Some(p[7..].chunks_exact(4).take((p[6] as usize).min(MAX_SHARED)).map(|b| Ipv4Addr::new(b[0], b[1], b[2], b[3])).collect())
+    Some(
+        p[7..]
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .take((p[6] as usize).min(MAX_SHARED))
+            .map(|b| Ipv4Addr::new(b[0], b[1], b[2], b[3]))
+            .collect(),
+    )
 }
 
 /// Guards [`DEVICES`] between threads.

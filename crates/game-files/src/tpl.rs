@@ -75,7 +75,9 @@ pub fn parse(file: &[u8]) -> Result<Vec<Image>, Error> {
     let size = count.checked_mul(8).ok_or_else(|| bad("too many images"))?;
     let table = slice(file, be32(head, 8) as usize, size)?;
     table
-        .chunks_exact(8)
+        .as_chunks::<8>()
+        .0
+        .iter()
         .map(|entry| image(file, be32(entry, 0) as usize, be32(entry, 4) as usize))
         .collect()
 }

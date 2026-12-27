@@ -26,7 +26,7 @@ fn check_images(set: &Tileset, t: &mut BTreeMap<&str, usize>) {
     let image = set.rgba();
     for n in 0..TILES {
         let tile = tile_rgba(&image, n);
-        if tile.chunks_exact(4).all(|p| p[3] == 0) {
+        if tile.as_chunks::<4>().0.iter().all(|p| p[3] == 0) {
             continue;
         }
         *t.entry("visible tiles").or_default() += 1;

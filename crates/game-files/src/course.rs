@@ -7,6 +7,9 @@
 
 use crate::{array, be16, be32, Error};
 
+mod grid;
+pub use grid::*;
+
 pub const BLOCKS: usize = 14;
 const HEADER_SIZE: usize = BLOCKS * 8;
 /// Record size of each block.
@@ -202,6 +205,9 @@ impl Course {
         for (i, block) in blocks.iter_mut().enumerate() {
             let offset = be32(data, i * 8) as usize;
             let size = be32(data, i * 8 + 4) as usize;
+            if size != 0 && offset < HEADER_SIZE {
+                return Err(Error(format!("block {i} overlaps the header")));
+            }
             *block = offset
                 .checked_add(size)
                 .and_then(|end| data.get(offset..end))
@@ -248,10 +254,16 @@ impl Course {
 /// A tile layer file: records up to a `FFFF` mark, which must end the file.
 pub fn parse_tiles(data: &[u8]) -> Result<Vec<Tile>, Error> {
     match data.strip_suffix(&TILE_END) {
-        Some(body) if body.len() % TILE_SIZE == 0 => {
-            Ok(body.chunks_exact(TILE_SIZE).map(Tile::read).collect())
-        }
-        _ => Err(Error(format!("tile layer of {} bytes is not records and an end mark", data.len()))),
+        Some(body) if body.len() % TILE_SIZE == 0 => Ok(body
+            .as_chunks::<TILE_SIZE>()
+            .0
+            .iter()
+            .map(|r| Tile::read(r))
+            .collect()),
+        _ => Err(Error(format!(
+            "tile layer of {} bytes is not records and an end mark",
+            data.len()
+        ))),
     }
 }
 

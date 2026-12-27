@@ -36,7 +36,11 @@ fn state(rng: &mut Rng) -> (Cpu, Mem) {
     }
     let mut cpu = Cpu::new();
     for r in 0..32 {
-        cpu.gpr[r] = if rng.next() % 4 == 0 { rng.next() } else { DATA + (rng.next() & 0x7FFC) };
+        cpu.gpr[r] = if rng.next().is_multiple_of(4) {
+            rng.next()
+        } else {
+            DATA + (rng.next() & 0x7FFC)
+        };
         let f = f64::from(rng.next() as i32) / 1024.0;
         cpu.fpr[r] = [f, -f];
     }

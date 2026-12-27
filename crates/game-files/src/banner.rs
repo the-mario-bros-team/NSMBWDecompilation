@@ -61,7 +61,7 @@ pub fn sound(data: &[u8]) -> Result<Sound, Error> {
     }
     let pointers = info.slice(info.at(16)?, 4 * usize::from(count))?;
     let mut channels = Vec::new();
-    for ptr in pointers.chunks_exact(4) {
+    for ptr in pointers.as_chunks::<4>().0 {
         let entry = Bytes(info.slice(be32(ptr, 0) as usize, 12)?);
         let offset = entry.u32(0)?;
         audio.slice(offset as usize, (samples.div_ceil(14) * 8) as usize)?;
@@ -91,7 +91,9 @@ fn titles(header: &[u8]) -> Result<[String; 10], Error> {
     for (i, title) in titles.iter_mut().enumerate() {
         let raw = Bytes(header).slice(0x5c + i * 84, 84)?;
         let units = raw
-            .chunks_exact(2)
+            .as_chunks::<2>()
+            .0
+            .iter()
             .map(|s| be16(s, 0))
             .take_while(|&c| c != 0);
         *title = char::decode_utf16(units)

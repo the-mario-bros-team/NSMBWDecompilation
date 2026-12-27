@@ -370,7 +370,15 @@ fn curve_sizes(data: &[u8], at: &mut usize) -> Result<(u16, Vec<usize>), Error> 
     let (count, initial) = (usize::from(be16(head, 0)), be16(head, 2));
     let sizes = bytes(data, *at + 4 + count * 4, count * 4)?;
     *at += 4 + count * 8;
-    Ok((initial, sizes.chunks_exact(4).map(|s| be32(s, 0) as usize).collect()))
+    Ok((
+        initial,
+        sizes
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .map(|s| be32(s, 0) as usize)
+            .collect(),
+    ))
 }
 
 fn curves(data: &[u8], at: &mut usize, sizes: &[usize]) -> Result<Vec<Curve>, Error> {

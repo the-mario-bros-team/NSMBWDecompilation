@@ -26,9 +26,9 @@ fn exercise(n: usize) {
     for f in 0..10 {
         let mut samples = inputs(n, f);
         exact.advance(samples).unwrap();
-        for s in 1..n {
-            if (s + f as usize) % 3 != 0 {
-                late.push((u64::from(f), s, samples[s].take().unwrap()));
+        for (s, sample) in samples.iter_mut().enumerate().take(n).skip(1) {
+            if !(s + f as usize).is_multiple_of(3) {
+                late.push((u64::from(f), s, sample.take().unwrap()));
             }
         }
         jitter.advance(samples).unwrap();

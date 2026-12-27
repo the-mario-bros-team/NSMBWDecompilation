@@ -40,19 +40,23 @@ fn dictionary<'a>(
         return Err(bad());
     }
     // Skip the sentinel before the first named entry.
-    Ok(table[24..size].chunks_exact(16).map(move |entry| {
-        let start = at.checked_add(be32(entry, 8) as usize).ok_or_else(bad)?;
-        let dest = at.checked_add(be32(entry, 12) as usize).ok_or_else(bad)?;
-        if start < root_end || start >= data.len() || dest < at + size {
-            return Err(bad());
-        }
-        let len = be32(data, start - 4) as usize;
-        let rest = &data[start..];
-        if rest.get(len) != Some(&0) {
-            return Err(bad());
-        }
-        Ok((&rest[..len], dest))
-    }))
+    Ok(table[24..size]
+        .as_chunks::<16>()
+        .0
+        .iter()
+        .map(move |entry| {
+            let start = at.checked_add(be32(entry, 8) as usize).ok_or_else(bad)?;
+            let dest = at.checked_add(be32(entry, 12) as usize).ok_or_else(bad)?;
+            if start < root_end || start >= data.len() || dest < at + size {
+                return Err(bad());
+            }
+            let len = be32(data, start - 4) as usize;
+            let rest = &data[start..];
+            if rest.get(len) != Some(&0) {
+                return Err(bad());
+            }
+            Ok((&rest[..len], dest))
+        }))
 }
 
 pub fn parse(data: &[u8]) -> Result<Vec<Group<'_>>, Error> {

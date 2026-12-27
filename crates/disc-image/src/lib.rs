@@ -89,6 +89,11 @@ impl Image {
         if !disc.header().is_wii() {
             return Err(if disc.header().is_gamecube() { "This is a GameCube disc, not a Wii one.".into() } else { "This is not a Wii disc image.".into() });
         }
+        // nod can zero-fill sectors beyond EOF. Check the logical length
+        // before reading the partition groups, even for a valid Wii magic.
+        if disc.disc_size() < WII_SYSTEM_AREA_SIZE as u64 {
+            return Err("The Wii disc system area is truncated.".into());
+        }
         let format = disc.meta().format.to_string();
         let mut system_area = vec![0; WII_SYSTEM_AREA_SIZE].into_boxed_slice();
         disc.seek(SeekFrom::Start(0))

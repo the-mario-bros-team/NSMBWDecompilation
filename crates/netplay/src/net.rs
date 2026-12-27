@@ -955,7 +955,7 @@ impl Session {
     /// than they do, which evens it out (a machine with none waits at every
     /// late packet; the one with all the slack loses nothing by giving some).
     fn sync(&mut self, index: u64) {
-        if index % SYNC_EVERY != 0 || !self.linked() {
+        if !index.is_multiple_of(SYNC_EVERY) || !self.linked() {
             return;
         }
         let mine = self.slack.take();
@@ -1026,7 +1026,7 @@ impl Session {
             self.record_own(target, local, &all);
         }
         let linked = self.linked();
-        if self.host && linked && index % PING_EVERY == 0 {
+        if self.host && linked && index.is_multiple_of(PING_EVERY) {
             // Only joiners already playing: one still loading the game
             // answers late, and a round trip that long would raise the
             // delay for nothing.
@@ -1137,7 +1137,7 @@ impl Session {
     /// After field `index` ran: every [`HASH_EVERY`] fields, sends and checks
     /// the RAM hash.
     pub fn after_field(&mut self, sys: &System, index: u64) -> Result<(), String> {
-        if index % HASH_EVERY != 0 || !self.linked() {
+        if !index.is_multiple_of(HASH_EVERY) || !self.linked() {
             return Ok(());
         }
         let mut h = sys.mem.hash();

@@ -355,12 +355,19 @@ impl Slot {
         b[0x32..0x3c].copy_from_slice(&self.worlds.map(|f| f.0));
         b[0x68..0x6c].copy_from_slice(&self.score.to_be_bytes());
         for (dst, flags) in b[0x6c..0x6fc]
-            .chunks_exact_mut(4)
+            .as_chunks_mut::<4>()
+            .0
+            .iter_mut()
             .zip(self.courses.iter().flatten())
         {
             dst.copy_from_slice(&flags.0.to_be_bytes());
         }
-        for (dst, row) in b[0x7c4..0x968].chunks_exact_mut(42).zip(&self.deaths) {
+        for (dst, row) in b[0x7c4..0x968]
+            .as_chunks_mut::<42>()
+            .0
+            .iter_mut()
+            .zip(&self.deaths)
+        {
             dst.copy_from_slice(row);
         }
         seal(b);
@@ -376,7 +383,7 @@ impl Save {
         // The game ID is outside the header checksum.
         check(&data[4..HEADER], "header")?;
         let blocks = &data[HEADER..];
-        for (i, block) in blocks.chunks_exact(SLOT).enumerate() {
+        for (i, block) in blocks.as_chunks::<SLOT>().0.iter().enumerate() {
             let kind = if i < 3 { "regular" } else { "quick" };
             check(block, &format!("{kind} slot {}", i % 3 + 1))?;
         }
@@ -401,7 +408,7 @@ impl Save {
         data[6] = self.header.selected_file as u8;
         data[0x698..0x69a].copy_from_slice(&self.header.multiplayer_worlds.to_be_bytes());
         seal(&mut data[4..HEADER]);
-        let blocks = data[HEADER..].chunks_exact_mut(SLOT);
+        let blocks = data[HEADER..].as_chunks_mut::<SLOT>().0.iter_mut();
         for (block, slot) in blocks.zip(self.regular.iter().chain(&self.quick)) {
             slot.write(block);
         }
@@ -521,7 +528,7 @@ mod tests {
         let mut data = vec![0; SIZE];
         data[..5].copy_from_slice(b"SMNE\x0e");
         data[0x69c..HEADER].copy_from_slice(&0xbfb4_b64au32.to_be_bytes());
-        for block in data[HEADER..].chunks_exact_mut(SLOT) {
+        for block in data[HEADER..].as_chunks_mut::<SLOT>().0 {
             block[0] = 14;
             block[0x97c..].copy_from_slice(&0x58a0_e274u32.to_be_bytes());
         }

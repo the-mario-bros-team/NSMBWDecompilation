@@ -248,7 +248,13 @@ impl Rt {
         if self.checked[idx] == UNCHECKED || sum != self.gen_sum[idx] {
             let f = &self.fns[idx];
             let now = m.ram(f.start, 4 * f.words.len());
-            let same = now.is_some_and(|b| b.chunks_exact(4).zip(f.words).all(|(c, &w)| u32::from_be_bytes([c[0], c[1], c[2], c[3]]) == w));
+            let same = now.is_some_and(|b| {
+                b.as_chunks::<4>()
+                    .0
+                    .iter()
+                    .zip(f.words)
+                    .all(|(c, &w)| u32::from_be_bytes(*c) == w)
+            });
             if !same && self.intact[idx] {
                 self.changed += 1;
             }

@@ -17,10 +17,10 @@ use crate::{array, be16, be32, Error};
 /// stands between quotes and nothing else). A row here ends at a line break
 /// outside quotes. The disc's files hold ten strings in each of four rows.
 pub fn messages(data: &[u8]) -> Result<Vec<Vec<String>>, Error> {
-    if data.len() % 2 != 0 {
+    if !data.len().is_multiple_of(2) {
         return Err(Error("message table of odd length".into()));
     }
-    let units: Vec<u16> = data.chunks_exact(2).map(|u| be16(u, 0)).collect();
+    let units: Vec<u16> = data.as_chunks::<2>().0.iter().map(|u| be16(u, 0)).collect();
     let units = units.strip_prefix(&[0xfeff]).unwrap_or(&units);
     let mut rows = vec![Vec::new()];
     let mut open = None;
@@ -73,10 +73,15 @@ impl Config {
 /// A speaker sound: bare 16-bit samples, which `remote_spk_update_speaker`
 /// (`0x80173A30`) scales, encodes and sends 40 at a time.
 pub fn speaker(data: &[u8]) -> Result<Vec<i16>, Error> {
-    if data.len() % 2 != 0 {
+    if !data.len().is_multiple_of(2) {
         return Err(Error("speaker sound of odd length".into()));
     }
-    Ok(data.chunks_exact(2).map(|s| be16(s, 0) as i16).collect())
+    Ok(data
+        .as_chunks::<2>()
+        .0
+        .iter()
+        .map(|s| be16(s, 0) as i16)
+        .collect())
 }
 
 const BANK_TABLES: usize = 6;
