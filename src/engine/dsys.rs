@@ -34025,7 +34025,8 @@ pub unsafe fn destroy_path_actor_800f74a0(this: usize, deleting: i32) -> usize {
     wm_path_actor.set_vtable(0x8031_BF68);
     if child != 0 {
         let vtable = platform::read_u32(child as usize) as usize;
-        platform::call1(platform::read_u32(vtable + 0x08) as usize, child);
+        // Deleting destructor: `li r4,1` before the `bcctr`.
+        platform::call2(platform::read_u32(vtable + 0x08) as usize, child, 1);
     }
 
     platform::in_frame(0x800F_7020, || d_wm_en_path_destroy((this + 0x184) as u32, 0xFFFF_FFFF));

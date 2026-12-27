@@ -392,6 +392,24 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+- **2026-12-27, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 16:** the five live World 1-1 lockstep
+  mismatches from `bin-v26` `NSMBW_RUST_LOCKSTEP_REPLAY=1` (excluding `0x8026C210`, C3's), each read in `main.dol`:
+  - **`0x8005B810`** (`stopBgmGoalDemo`, tail `b 0x8019BD20`) and the same call in `da_py_mng_stop_star_bgm`:
+    the Rust called `clear_scene_state_bit_8019bd20` outside `in_frame(0x8019BD20, ...)`, so its callees ran
+    `0x10` too high (the `0x8043F9D0` vs `0x8043F9C0` saved r1).
+  - **`0x801F44C0`** (`WUDiRegisterDevice`): the `{0x00D9, pad, 0x80345FB8}` block is built at `sp+0x10` and
+    copied by word to `sp+8`; the pad halfword is stack leftovers. Now `at_frame_unwritten(8, [0; 0x10])`
+    with the same copy.
+  - **`0x801E6BE0`** (`WPADiHIDParser`): the report handlers' variadic debug print `0x801EA8F0` spills r3..r10,
+    so the call now also passes r6 = `0x80343E90` (table base) and, after the `memset`, r7 = 0.
+  - **`0x800F74A0`**: the child's deleting destructor `+0x08` got no `r4 = 1` (`call1`), so it was not freed.
+  - **`0x800CEC10`** (`dNandThread_c::__ct`) **not fixed, needs `crates/hle-os`**: its prologue is the aligned
+    `rlwinm r11,r1,0,27,31 / subfic r11,r11,-16352 / stwux r1,r1,r11`, and `prologue::frame_size` has no
+    entry `r1`, so it returns 0; the body's callees and the `0x3FC0` image do not land at `sp' = sp-(0x3FE0+(sp&31))`
+    and `sp'+0x20`. Fix: seed `gpr[1]` with the entry `sp` in `original_frame`, then make the image
+    `GuestLocal::at_frame(0x20, ...)` (not before: with a 0 frame that would write above `sp`).
+  - `cargo check -j 4 -p native-hooks -p diff-test` passed.
+
 - **2026-12-27, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 14:** the four live lockstep mismatches from DenPC's
   `p2-tier4-boot-menus` sweep (`runs/p2-tier4-boot-menus/*.log`), each read in `main.dol`:
   - **`0x801FEEC0`** (BTA HH device event): on the tag-11 path, the original also stores the scratch handle

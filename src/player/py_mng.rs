@@ -2251,7 +2251,8 @@ pub unsafe fn da_py_mng_stop_star_bgm() {
     }
     let flags = platform::read_u32(W210_PRESENCE_80429CE4_B);
     platform::write_u32(W210_PRESENCE_80429CE4_B, flags & !1);
-    crate::audio::ax::clear_scene_state_bit_8019bd20(platform::read_u32(W74_SOUND_8042A4A8), 4);
+    let sound = platform::read_u32(W74_SOUND_8042A4A8);
+    platform::in_frame(0x8019_BD20, || crate::audio::ax::clear_scene_state_bit_8019bd20(sound, 4));
 }
 
 // ---------------------------------------------------------------------------

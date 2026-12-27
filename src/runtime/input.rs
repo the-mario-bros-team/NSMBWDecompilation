@@ -4109,7 +4109,16 @@ pub unsafe fn wpa_di_hid_parser(channel: u32, report: usize) -> i32 {
     let entry = platform::read_u32(
         KPAD_REPORT_TABLE + (report_id.wrapping_sub(0x20) as usize) * 4,
     ) as usize;
-    platform::call3(entry, channel, report as u32, out as u32);
+    // The handlers' variadic debug print (`0x801EA8F0`) spills r3..r10 to
+    // its frame, so the volatile registers the original leaves are passed
+    // too: r6 still holds the table base (`lis/addi r6`), and after the
+    // clearing `memset` r7 holds its zero fill byte (otherwise r7 is the
+    // caller's, which the call leaves as it is).
+    if report_id != 0x3E && report_id != 0x3F {
+        platform::call5(entry, channel, report as u32, out as u32, KPAD_REPORT_TABLE as u32, 0);
+    } else {
+        platform::call4(entry, channel, report as u32, out as u32, KPAD_REPORT_TABLE as u32);
+    }
 
     if WPADControlBlock::at(control).unk_8dc() == 0 {
         KpadReport801de910::at(block as usize).set_unk_c9(0xFC);
@@ -14010,12 +14019,18 @@ pub unsafe fn wu_di_register_device(bd_addr: u32) {
     if is_remote || (is_board && platform::read_u32(SDA_WUD_4B38) != 0) {
         // observed: a two-word parameter block: a class halfword `0x00D9`
         // (the low half is never written) followed by `0x80345FB8`.
-        let mut params = crate::platform::GuestLocal::new( [0u8; 8]);
+        // Built at `sp+0x10`, then copied word by word to `sp+0x08`, whose
+        // address is passed: the unwritten pad halfword at `sp+0x12` carries
+        // the stack's leftover bytes into the copy, so both slots are the
+        // original's own (`lwz r4,0x10(r1)` / `stw r4,0x8(r1)`).
+        let mut params = crate::platform::GuestLocal::at_frame_unwritten(0x08, [0u8; 0x10]);
         let base = params.as_mut_ptr() as usize;
-        platform::write_u16(base, 0x00D9);
-        platform::write_u32(base + 4, WUD_DEVICE_PARAMS as u32);
+        platform::write_u16(base + 8, 0x00D9);
+        platform::write_u32(base + 0xC, WUD_DEVICE_PARAMS as u32);
         // observed: "BTA_HhAddDev()".
         wud_debug_print();
+        platform::write_u32(base, platform::read_u32(base + 8));
+        platform::write_u32(base + 4, platform::read_u32(base + 0xC));
         platform::call5(
             WUD_HH_ADD_DEVICE,
             (record + 0x40) as u32,
