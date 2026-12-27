@@ -15508,26 +15508,14 @@ pub unsafe fn scroll_layer_entry_probe_contact_normal(
             let angle = call2_f64_i32(W103_ATAN2, dx, root) as i16;
             if w101_bias(angle as u32).abs() < read_f64(W103_D_73A0) {
                 bc.set_unk_be(angle as u16);
-                let source = bc.unk_14() as usize;
-                crate::game::layouts::RecScrollLayerEntryProbeContactNormalOutNormal::at(
-                    out_normal as usize,
-                )
-                .set_x(
-                    crate::game::layouts::RecScrollLayerEntryProbeContactNormalSource::at(
-                        source as usize,
-                    )
-                    .x(),
+                let source = crate::game::layouts::RecScrollLayerEntryProbeContactNormalSource::at(
+                    bc.unk_14() as usize,
                 );
-                m_vec3_view.set_y(platform::fadds(root, bg_ctr.center().y() as f64));
-                crate::game::layouts::RecScrollLayerEntryProbeContactNormalOutNormal::at(
-                    out_normal as usize,
-                )
-                .set_z(
-                    crate::game::layouts::RecScrollLayerEntryProbeContactNormalSource::at(
-                        source as usize,
-                    )
-                    .z(),
-                );
+                let y = platform::fadds(root, bg_ctr.center().y() as f64);
+                let z = source.z();
+                m_vec3_view.set_x(source.x());
+                m_vec3_view.set_y(y);
+                m_vec3_view.set_z(z);
                 return 1;
             }
         }
@@ -15541,34 +15529,14 @@ pub unsafe fn scroll_layer_entry_probe_contact_normal(
             && bias + bg_ctr.corner_0().x() <= m_vec3.y()
         {
             bc.set_unk_be(0);
-            let source = bc.unk_14() as usize;
-            crate::game::layouts::RecScrollLayerEntryProbeContactNormalOutNormal::at(
-                out_normal as usize,
-            )
-            .set_x(
-                crate::game::layouts::RecScrollLayerEntryProbeContactNormalSource::at(
-                    source as usize,
-                )
-                .x(),
+            let source = crate::game::layouts::RecScrollLayerEntryProbeContactNormalSource::at(
+                bc.unk_14() as usize,
             );
-            crate::game::layouts::RecScrollLayerEntryProbeContactNormalOutNormal::at(
-                out_normal as usize,
-            )
-            .set_y(
-                crate::game::layouts::RecScrollLayerEntryProbeContactNormalEntry::at(
-                    entry as usize,
-                )
-                .corner_0(),
-            );
-            crate::game::layouts::RecScrollLayerEntryProbeContactNormalOutNormal::at(
-                out_normal as usize,
-            )
-            .set_z(
-                crate::game::layouts::RecScrollLayerEntryProbeContactNormalSource::at(
-                    source as usize,
-                )
-                .z(),
-            );
+            let y = bg_ctr.corner_0().y();
+            let z = source.z();
+            m_vec3_view.set_x(source.x());
+            m_vec3_view.set_y(y);
+            m_vec3_view.set_z(z);
             return 1;
         }
         return 0;
@@ -15598,53 +15566,42 @@ pub unsafe fn scroll_layer_entry_probe_contact_normal(
     let edge_x = SEdgeVertexS::at(first as usize).x();
     let edge_y = SEdgeVertexS::at(first as usize).y();
     let group = (kind >> 14) & 3;
-    let edge;
-    let mut angle;
-    if m_vec3.x() <= edge_x {
-        edge = entry
+    let previous = m_vec3.x() <= edge_x;
+    let edge = if previous {
+        entry
             + read_u32(W103_EDGE_TABLE + (group.wrapping_sub(1).wrapping_mul(4) & 0xc) as usize)
                 as usize
-                * 8;
-        let dy = SEdgeVertexS::at(edge as usize).y() - edge_y;
-        let dx = SEdgeVertexS::at(edge as usize).x() - edge_x;
-        let raw = call2_f64_i32(W103_ATAN2, dx as f64, -(dy as f64)) as i16;
-        let snapped = call1_i32(W103_ANGLE_SNAP, raw as i32) as i16;
-        angle = 0x4000i16.wrapping_sub(snapped);
+                * 8
     } else {
-        edge = entry + read_u32(W103_EDGE_TABLE + (((group + 1) * 4) & 0xc) as usize) as usize * 8;
-        let dy = SEdgeVertexS::at(edge as usize).y() - edge_y;
-        let dx = SEdgeVertexS::at(edge as usize).x() - edge_x;
-        let raw = call2_f64_i32(W103_ATAN2, dx as f64, -(dy as f64)) as i16;
-        let snapped = call1_i32(W103_ANGLE_SNAP, raw as i32) as i16;
-        angle = snapped.wrapping_sub(0x4000);
-    }
-    let dx = SEdgeVertexS::at(edge as usize).x() - edge_x;
-    let dy = SEdgeVertexS::at(edge as usize).y() - edge_y;
+        entry + read_u32(W103_EDGE_TABLE + (((group + 1) * 4) & 0xc) as usize) as usize * 8
+    };
+    let dy = SEdgeVertexS::at(edge).y() - edge_y;
+    let dx = SEdgeVertexS::at(edge).x() - edge_x;
+    let mut scratch = crate::platform::GuestLocal::at_frame(0x20, [dx, dy]);
+    let raw = call2_f64_i32(W103_ATAN2, dx as f64, -(dy as f64)) as i16;
+    let snapped = call1_i32(W103_ANGLE_SNAP, raw as i32) as i16;
+    let angle = if previous {
+        0x4000i16.wrapping_sub(snapped)
+    } else {
+        snapped.wrapping_sub(0x4000)
+    };
+    let [dx, dy] = *scratch;
     if w101_bias(angle as u32).abs() < read_f64(W103_D_73A0) && dx != zero {
         let y = (dy * (m_vec3.x() - edge_x).abs()) / dx.abs() + edge_y;
-        let mut scratch = crate::platform::GuestLocal::at_frame(0x20, [dx, dy]);
         platform::call1(W103_VEC_NORMALISE, scratch.as_mut_ptr() as u32);
         // `sth r27` then `psq_l ..,1,3`: the angle is widened unsigned.
+        let _angle_slot = crate::platform::GuestLocal::at_frame(8, angle as u16);
         let radians =
             (read_f32(crate::boot::entry::SDA2_BASE - 0x73B8) as f64 * angle as u16 as f64) as f32;
         let _ = call1_f64(W33_TRIG_A, radians as f64);
-        let source = bc.unk_14() as usize;
         bc.set_unk_be(angle as u16);
-        crate::game::layouts::RecScrollLayerEntryProbeContactNormalOutNormal::at(
-            out_normal as usize,
-        )
-        .set_x(
-            crate::game::layouts::RecScrollLayerEntryProbeContactNormalSource::at(source as usize)
-                .x(),
+        let source = crate::game::layouts::RecScrollLayerEntryProbeContactNormalSource::at(
+            bc.unk_14() as usize,
         );
+        let z = source.z();
+        m_vec3_view.set_x(source.x());
         m_vec3_view.set_y(y);
-        crate::game::layouts::RecScrollLayerEntryProbeContactNormalOutNormal::at(
-            out_normal as usize,
-        )
-        .set_z(
-            crate::game::layouts::RecScrollLayerEntryProbeContactNormalSource::at(source as usize)
-                .z(),
-        );
+        m_vec3_view.set_z(z);
         return 1;
     }
     0
