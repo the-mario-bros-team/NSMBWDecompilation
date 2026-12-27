@@ -219,13 +219,18 @@ fn parse_rows(data: &[u8], mut at: usize) -> Option<Vec<Row>> {
 }
 
 impl Animation {
+    /// Borrow the original tiled RGB5A3 cell, without decoding to RGBA.
+    pub fn frame(&self, index: usize) -> Option<&[u8; FRAME_SIZE]> {
+        self.frames.as_chunks::<FRAME_SIZE>().0.get(index)
+    }
+
     pub fn frame_count(&self) -> usize {
         self.frames.len() / FRAME_SIZE
     }
 
     /// One frame as a 32x32 RGBA8 image, border included.
     pub fn frame_rgba(&self, frame: usize) -> Option<Vec<u8>> {
-        let data = self.frames.as_chunks::<FRAME_SIZE>().0.get(frame)?;
+        let data = self.frame(frame)?;
         Some(decode(CELL_PIXELS, CELL_PIXELS, data))
     }
 }
@@ -246,6 +251,11 @@ pub fn tile_rgba(image: &[u8], n: usize) -> Vec<u8> {
 }
 
 impl Tileset {
+    /// Look up an animated cell by its member stem, including `_anime`.
+    pub fn animation(&self, stem: &str) -> Option<&Animation> {
+        self.animations.iter().find(|a| a.name == stem)
+    }
+
     /// The whole tile image as RGBA8, [`IMAGE_WIDTH`] x [`IMAGE_HEIGHT`].
     pub fn rgba(&self) -> Vec<u8> {
         decode(IMAGE_WIDTH, IMAGE_HEIGHT, &self.texture)
@@ -295,6 +305,49 @@ impl Tileset {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn incomplete_cell_is_not_an_extra_frame() {
+        let a = Animation {
+            name: String::new(),
+            frames: vec![7; 2 * FRAME_SIZE - 1],
+        };
+        assert_eq!(a.frame(0).unwrap(), &[7; FRAME_SIZE]);
+        assert!(a.frame(1).is_none());
+        assert!(a.frame(usize::MAX).is_none());
+    }
+
+    #[test]
+    fn retail_tileset_animations_resolve_and_decode() {
+        let Some(root) = crate::retail_files() else {
+            return;
+        };
+        let bundle = crate::GameBundle::open(root).unwrap();
+        let mut sets = 0;
+        let mut frames = 0;
+        for asset in bundle.assets().iter() {
+            let crate::assets::Id::Tileset(name) = asset.id else {
+                continue;
+            };
+            sets += 1;
+            let set = bundle.tileset(name).unwrap();
+            assert!(set.animation("").is_none());
+            for animation in &set.animations {
+                let a = set.animation(&animation.name).unwrap();
+                assert!(std::ptr::eq(a, animation));
+                assert!(a.frame(a.frame_count()).is_none());
+                for i in 0..a.frame_count() {
+                    assert_eq!(
+                        a.frame_rgba(i).unwrap().len(),
+                        CELL_PIXELS * CELL_PIXELS * 4
+                    );
+                    frames += 1;
+                }
+            }
+        }
+        assert_eq!(sets, 67);
+        assert!(frames > 0);
+    }
 
     /// An LZ10 stream of literals only.
     fn packed(data: &[u8]) -> Vec<u8> {

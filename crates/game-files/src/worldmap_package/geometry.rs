@@ -80,12 +80,6 @@ impl MapLayout {
         }
         let p = self.position(a)?;
         let q = self.position(b)?;
-        if t == 0.0 {
-            return Some(p);
-        }
-        if t == 1.0 {
-            return Some(q);
-        }
         let before = i
             .checked_sub(1)
             .and_then(|j| path.get(j))
@@ -97,12 +91,7 @@ impl MapLayout {
             .copied()
             .filter(|&v| self.segments.contains(&(b, v)))
             .and_then(|v| self.position(v));
-        Some(std::array::from_fn(|k| {
-            let delta = q[k] - p[k];
-            let m = before.map_or(delta, |v| 0.5 * (q[k] - v[k]));
-            let n = after.map_or(delta, |v| 0.5 * (v[k] - p[k]));
-            p[k] + t * (m + t * (3.0 * delta - 2.0 * m - n + t * (m + n - 2.0 * delta)))
-        }))
+        Some(crate::scene::spline(before, p, q, after, t))
     }
 }
 
