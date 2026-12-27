@@ -2,6 +2,7 @@
 //! player's extracted disc (no guest memory):
 //!
 //! * [`audio`]: native sound, instrument bank, wave and stream lookup.
+//! * [`scene`]: native course areas, zone spawns, paths and shared assets.
 //! * [`banner`]: the opening banner, icon and sound metadata.
 //! * [`brres`]: resource dictionaries in BRRES archives and HOME's BRTEX.
 //! * [`sound_index`] and [`brstm`]: sound archive lookups and stream track maps.
@@ -47,6 +48,7 @@ pub mod replay;
 #[cfg(test)]
 mod retail;
 pub mod save;
+pub mod scene;
 pub mod sound_index;
 pub mod staffroll;
 pub mod tileset;
