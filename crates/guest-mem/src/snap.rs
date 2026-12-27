@@ -6,6 +6,8 @@
 //! state, in a fixed order. Host-side things (threads, channels, statistics,
 //! caches that are rebuilt) are left out on purpose and listed at the impl.
 
+#![forbid(unsafe_code)]
+
 use std::collections::{HashMap, VecDeque};
 use std::hash::Hash;
 

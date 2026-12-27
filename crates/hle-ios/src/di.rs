@@ -109,14 +109,14 @@ impl SystemArea {
     }
 
     fn game_partition(bytes: &[u8]) -> Option<u32> {
-        for group in bytes[PARTITION_GROUPS].chunks_exact(8) {
+        for group in bytes.get(PARTITION_GROUPS)?.as_chunks::<8>().0 {
             let count = be32(group, 0) as usize;
             if count == 0 {
                 continue;
             }
             let start = (be32(group, 4) as usize).checked_mul(4)?;
             let end = start.checked_add(count.checked_mul(8)?)?;
-            for entry in bytes.get(start..end)?.chunks_exact(8) {
+            for entry in bytes.get(start..end)?.as_chunks::<8>().0 {
                 if be32(entry, 4) == 0 {
                     let position = be32(entry, 0);
                     return (position != 0).then_some(position);

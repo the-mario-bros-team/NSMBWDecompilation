@@ -138,10 +138,27 @@ pub fn host_path(root: &Path, nand: &str) -> Option<PathBuf> {
     let rest = nand.strip_prefix('/')?;
     let mut p = root.to_path_buf();
     for part in rest.split('/').filter(|s| !s.is_empty()) {
-        if part == "." || part == ".." || part.contains(['\\', ':']) {
+        // Apply the same Windows device and normalization rules on every host.
+        let stem = part.split('.').next()?.trim_end().to_ascii_uppercase();
+        let numbered_device = stem
+            .strip_prefix("COM")
+            .or_else(|| stem.strip_prefix("LPT"))
+            .is_some_and(|n| matches!(n.as_bytes(), [b'1'..=b'9']) || matches!(n, "¹" | "²" | "³"));
+        if part.ends_with(['.', ' '])
+            || part.contains(['\\', ':'])
+            || part.chars().any(char::is_control)
+            || matches!(
+                stem.as_str(),
+                "CON" | "PRN" | "AUX" | "NUL" | "CONIN$" | "CONOUT$"
+            )
+            || numbered_device
+        {
             return None;
         }
         p.push(part);
+        if fs::symlink_metadata(&p).is_ok_and(|meta| is_link(&meta)) {
+            return None;
+        }
     }
     Some(p)
 }
@@ -149,8 +166,11 @@ pub fn host_path(root: &Path, nand: &str) -> Option<PathBuf> {
 /// Writes the system files the SDK expects if they are missing, and replaces
 /// a `SYSCONF` the SDK would reject (earlier versions of this port wrote one).
 pub fn ensure_system_files(root: &Path) -> std::io::Result<()> {
-    let files: [(&str, fn() -> Vec<u8>); 2] =
-        [("shared2/sys/SYSCONF", sysconf), ("title/00000001/00000002/data/setting.txt", setting_txt)];
+    type SystemFile = (&'static str, fn() -> Vec<u8>);
+    let files: [SystemFile; 2] = [
+        ("shared2/sys/SYSCONF", sysconf),
+        ("title/00000001/00000002/data/setting.txt", setting_txt),
+    ];
     for (rel, make) in files {
         let path = root.join(rel);
         let stale = rel.ends_with("SYSCONF") && std::fs::read(&path).is_ok_and(|c| !sysconf_valid(&c));

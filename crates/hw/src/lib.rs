@@ -7,6 +7,11 @@
 //! queued and carried out by [`Hw::advance`], which the run loop calls every
 //! few hundred instructions with the current cycle count.
 
+#![forbid(unsafe_code)]
+
+#[cfg(test)]
+mod register_tests;
+
 pub mod audio;
 pub mod ax;
 #[path = "audio/brstm.rs"]
@@ -256,6 +261,12 @@ impl Hw {
         }
     }
 
+    /// Set a shared power-on RTC (seconds since 2000) before starting a
+    /// lockstep session. Ordinary boots default to the host's clock.
+    pub fn set_boot_rtc(&mut self, seconds: u32) {
+        self.exi.set_boot_rtc(seconds);
+    }
+
     /// Interrupt causes currently asserted (before the mask).
     pub fn cause(&self) -> u32 {
         let mut c = 0;
@@ -459,19 +470,27 @@ impl Hw {
         self.exi.advance(mem);
         self.run_ipc(mem);
         let line = now / CYCLES_PER_LINE;
-        while self.vi_line < line {
-            self.vi_line += 1;
-            let vct = (self.vi_line % LINES_PER_FRAME) as u16 + 1;
+        if self.vi_line < line {
+            // Count matches in (previous, line] even when a restored clock
+            // skips many frames. VCT is one-based and wraps to 1 each frame.
             for i in 0..4 {
                 let idx = 0x30 / 2 + 2 * i;
                 let hi = self.vi[idx];
-                if hi & 0x1000 != 0 && hi & 0x7FF == vct {
+                let vct = u64::from(hi & 0x7ff);
+                if hi & 0x1000 == 0 || !(1..=LINES_PER_FRAME).contains(&vct) {
+                    continue;
+                }
+                let bias = LINES_PER_FRAME + 1 - vct;
+                let hits =
+                    (line + bias) / LINES_PER_FRAME - (self.vi_line + bias) / LINES_PER_FRAME;
+                if hits != 0 {
                     self.vi[idx] = hi | 0x8000;
-                    if i == 0 || i == 1 {
-                        self.retraces += 1;
+                    if i < 2 {
+                        self.retraces = self.retraces.wrapping_add(hits);
                     }
                 }
             }
+            self.vi_line = line;
         }
     }
 
@@ -1077,6 +1096,9 @@ pub struct HwPort(pub std::rc::Rc<std::cell::RefCell<Hw>>);
 
 impl guest_mem::Mmio for HwPort {
     fn read(&mut self, addr: u32, size: u32) -> u32 {
+        if !matches!(size, 1 | 2 | 4) {
+            return 0;
+        }
         let mut hw = self.0.borrow_mut();
         let a = normalize(addr);
         if a >> 24 == 0x08 {
@@ -1108,6 +1130,9 @@ impl guest_mem::Mmio for HwPort {
     }
 
     fn write(&mut self, addr: u32, size: u32, value: u32) {
+        if !matches!(size, 1 | 2 | 4) {
+            return;
+        }
         let mut hw = self.0.borrow_mut();
         let a = normalize(addr);
         if a >> 12 == 0x0C008 {

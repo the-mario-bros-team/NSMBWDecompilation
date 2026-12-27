@@ -75,7 +75,7 @@ fn locate(addr: u32, len: usize) -> Option<Loc> {
         0xE if (low as usize) < LOCKED_CACHE_SIZE => (LOCKED_BASE, low as usize, LOCKED_CACHE_SIZE),
         _ => return None,
     };
-    (off + len <= size).then_some(Loc::Ram(base + off))
+    (len <= size - off).then_some(Loc::Ram(base + off))
 }
 
 fn page_table() -> Box<[u32; 1024]> {
@@ -186,7 +186,8 @@ impl RamView {
     pub fn watch(&self, chunk: usize) -> bool {
         let pages = CHUNK >> CODE_PAGE_SHIFT;
         let mut new = false;
-        for f in self.buf.flags.iter().skip(chunk * pages).take(pages) {
+        let first = chunk.saturating_mul(pages);
+        for f in self.buf.flags.iter().skip(first).take(pages) {
             new |= f.fetch_or(PAGE_WATCHED, Ordering::SeqCst) & PAGE_WATCHED == 0;
         }
         new
@@ -477,8 +478,10 @@ impl Mem {
     /// checking that two machines in lockstep still agree.
     pub fn hash(&self) -> u64 {
         let mut h: u64 = 0xCBF2_9CE4_8422_2325;
-        for c in self.ram.chunks_exact(8) {
-            h = (h ^ u64::from_le_bytes(c.try_into().unwrap())).wrapping_mul(0x9E37_79B9_7F4A_7C15).rotate_left(23);
+        for &c in self.ram.as_chunks::<8>().0 {
+            h = (h ^ u64::from_le_bytes(c))
+                .wrapping_mul(0x9E37_79B9_7F4A_7C15)
+                .rotate_left(23);
         }
         h
     }
@@ -486,7 +489,7 @@ impl Mem {
     /// The write generation of code page `page`.
     #[inline(always)]
     pub fn code_gen(&self, page: u32) -> u32 {
-        self.code_gen[page as usize]
+        self.code_gen.get(page as usize).copied().unwrap_or(0)
     }
 
     /// Changes whenever any code page's generation does.
@@ -733,6 +736,27 @@ impl Mem {
     #[inline(always)]
     pub fn write_u64(&mut self, addr: u32, v: u64) -> Result<(), Fault> {
         self.write_n(addr, v.to_be_bytes())
+    }
+}
+
+/// RAM's bytes. Loading counts as a write to every code page, so decoded
+/// blocks are decoded again.
+impl snap::Snapshot for Mem {
+    fn snap(&mut self, s: &mut snap::Snap) {
+        s.tag(b"RAM ");
+        s.bytes(self.ram);
+        if s.loading() {
+            for d in self.dirty.iter() {
+                d.store(true, Ordering::Relaxed);
+            }
+            for g in &mut self.code_gen {
+                *g = g.wrapping_add(1);
+            }
+            self.code_epoch = self.code_epoch.wrapping_add(1);
+            for g in self.buf.chunk_gen.iter() {
+                g.fetch_add(1, Ordering::Release);
+            }
+        }
     }
 }
 
@@ -1044,26 +1068,5 @@ mod tests {
         assert!(!m.is_dirty(0x8000_1000));
         // Tracking alone does not make a range "watched".
         assert!(m.is_untracked_ram_range(0x8000_0000, 32));
-    }
-}
-
-/// RAM's bytes. Loading counts as a write to every code page, so decoded
-/// blocks are decoded again.
-impl snap::Snapshot for Mem {
-    fn snap(&mut self, s: &mut snap::Snap) {
-        s.tag(b"RAM ");
-        s.bytes(self.ram);
-        if s.loading() {
-            for d in self.dirty.iter() {
-                d.store(true, Ordering::Relaxed);
-            }
-            for g in &mut self.code_gen {
-                *g = g.wrapping_add(1);
-            }
-            self.code_epoch = self.code_epoch.wrapping_add(1);
-            for g in self.buf.chunk_gen.iter() {
-                g.fetch_add(1, Ordering::Release);
-            }
-        }
     }
 }

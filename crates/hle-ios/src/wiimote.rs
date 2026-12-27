@@ -305,6 +305,20 @@ impl Wiimote {
     }
 }
 
+use guest_mem::snap::{Snap, Snapshot};
+
+impl Snapshot for Input {
+    fn snap(&mut self, s: &mut Snap) {
+        guest_mem::snap!(s; self.connected, self.buttons, self.shake, self.tilt);
+    }
+}
+
+impl Snapshot for Wiimote {
+    fn snap(&mut self, s: &mut Snap) {
+        guest_mem::snap!(s; self.eeprom, self.speaker, self.ir_regs, self.leds, self.rumble, self.ir, self.speaker_on, self.mode, self.continuous, self.input, self.last_sent);
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -351,19 +365,5 @@ mod tests {
         out.clear();
         w.output(&[0x15, 0x00], 0.0, &mut out);
         assert_eq!(out[0][..4], [0x20, 0, 0, 0x10]);
-    }
-}
-
-use guest_mem::snap::{Snap, Snapshot};
-
-impl Snapshot for Input {
-    fn snap(&mut self, s: &mut Snap) {
-        guest_mem::snap!(s; self.connected, self.buttons, self.shake, self.tilt);
-    }
-}
-
-impl Snapshot for Wiimote {
-    fn snap(&mut self, s: &mut Snap) {
-        guest_mem::snap!(s; self.eeprom, self.speaker, self.ir_regs, self.leds, self.rumble, self.ir, self.speaker_on, self.mode, self.continuous, self.input, self.last_sent);
     }
 }

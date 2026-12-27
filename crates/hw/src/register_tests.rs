@@ -1,0 +1,292 @@
+//! Exercise the guest-facing MMIO port with a synthetic disc and no host devices.
+use super::*;
+use guest_mem::{Mmio, NullMmio};
+use std::{cell::RefCell, fs, path::PathBuf, rc::Rc, time::SystemTime};
+
+const CP: u32 = 0xcc00_0000;
+const PE: u32 = CP + 0x1000;
+const VI: u32 = CP + 0x2000;
+const PI: u32 = CP + 0x3000;
+const DSP: u32 = CP + 0x5000;
+const FIFO: u32 = CP + 0x8000;
+const DI: u32 = 0xcd00_6000;
+const SI: u32 = DI + 0x400;
+const EXI: u32 = DI + 0x800;
+const AI: u32 = DI + 0xc00;
+
+struct Fixture(PathBuf);
+impl Drop for Fixture {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir_all(&self.0);
+    }
+}
+
+fn machine() -> (Fixture, HwPort, Mem) {
+    let id = SystemTime::now()
+        .duration_since(SystemTime::UNIX_EPOCH)
+        .unwrap()
+        .as_nanos();
+    let root = std::env::temp_dir().join(format!("hw-reg-{}-{id}", std::process::id()));
+    fs::create_dir(&root).unwrap();
+    let f = Fixture(root);
+    let disc = f.0.join("disc");
+    let sys = disc.join("sys");
+    fs::create_dir_all(&sys).unwrap();
+    let mut boot = [0; 0x440];
+    boot[0x420..0x424].copy_from_slice(&0xc00u32.to_be_bytes());
+    boot[0x424..0x428].copy_from_slice(&0xd00u32.to_be_bytes());
+    fs::write(sys.join("boot.bin"), boot).unwrap();
+    let mut fst = [0; 12];
+    fst[0] = 1;
+    fst[11] = 1;
+    fs::write(sys.join("fst.bin"), fst).unwrap();
+    for name in ["bi2.bin", "apploader.img", "main.dol"] {
+        fs::write(sys.join(name), []).unwrap();
+    }
+    fs::write(disc.join("tmd.bin"), []).unwrap();
+    let ios = Ios::new(&disc, f.0.join("nand"), 0).unwrap();
+    (
+        f,
+        HwPort(Rc::new(RefCell::new(Hw::new(ios)))),
+        Mem::new(Box::new(NullMmio)),
+    )
+}
+
+#[test]
+fn pi_reset_level_tracks_press_and_release() {
+    let (_f, mut p, mut m) = machine();
+    assert_eq!(p.read(PI + 0x2c, 4), 0x2465_00b1);
+    for down in [false, true, true, false] {
+        p.0.borrow_mut().set_reset_button(&mut m, down);
+        assert_eq!(p.read(PI, 4) & INT_RESET_BUTTON == 0, down);
+    }
+}
+
+#[test]
+fn cp_exposes_write_pointer_as_low_then_high() {
+    let (_f, mut p, _m) = machine();
+    p.write(PI + 0x14, 4, 0x1234_5600);
+    assert_eq!(p.read(CP, 2), 0xe);
+    assert_eq!(p.read(CP + 0x30, 4), 0);
+    assert_eq!(p.read(CP + 0x34, 2), 0x5600);
+    assert_eq!(p.read(CP + 0x36, 2), 0x1234);
+}
+
+#[test]
+fn pe_acknowledgements_are_independent() {
+    let (_f, mut p, _m) = machine();
+    p.0.borrow_mut().pe[5] = 0xf;
+    let mask = INT_PE_TOKEN | INT_PE_FINISH;
+    assert_eq!(p.read(PI, 4) & mask, mask);
+    p.write(PE + 10, 2, 7);
+    assert_eq!(p.read(PI, 4) & mask, INT_PE_FINISH);
+    p.write(PE + 10, 2, 11);
+    assert_eq!(p.read(PI, 4) & mask, 0);
+}
+
+#[test]
+fn vi_compare_latches_once_until_ack() {
+    let (_f, mut p, mut m) = machine();
+    p.write(VI + 0x30, 2, 0x1002);
+    p.0.borrow_mut().advance(CYCLES_PER_LINE - 1, &mut m);
+    assert_eq!(p.read(PI, 4) & INT_VI, 0);
+    p.0.borrow_mut().advance(CYCLES_PER_LINE, &mut m);
+    assert_eq!(p.read(VI + 0x30, 2), 0x9002);
+    assert_eq!(p.0.borrow().retraces, 1);
+    assert!(!p.0.borrow().interrupt_pending());
+    p.write(PI + 4, 4, INT_VI);
+    assert!(p.0.borrow().interrupt_pending());
+    p.write(VI + 0x30, 2, 0x1002);
+    p.0.borrow_mut().advance(CYCLES_PER_LINE, &mut m);
+    assert!(!p.0.borrow().interrupt_pending());
+}
+
+#[test]
+fn vi_time_jump_counts_enabled_compares_across_frame_wrap() {
+    let (_f, mut p, mut m) = machine();
+    for (n, vct) in [1, 525, 2, 526].into_iter().enumerate() {
+        p.write(VI + 0x30 + 4 * n as u32, 2, 0x1000 | vct);
+    }
+    let frames = 1_000_000;
+    let cycle = frames * LINES_PER_FRAME * CYCLES_PER_LINE;
+    p.0.borrow_mut().advance(cycle - 1, &mut m);
+    assert_eq!(p.0.borrow().retraces, 2 * frames - 1);
+    p.0.borrow_mut().advance(cycle, &mut m);
+    assert_eq!(p.0.borrow().retraces, 2 * frames);
+    assert_eq!(p.read(VI + 0x2c, 2), 1);
+    assert_eq!(p.read(VI + 0x38, 2), 0x9002);
+    assert_eq!(p.read(VI + 0x3c, 2), 0x1000 | 526);
+}
+
+#[test]
+fn vi_framebuffer_uses_pixel_offset_flag() {
+    let (_f, mut p, _m) = machine();
+    p.write(VI + 0x1c, 4, 0x1000_0012);
+    assert_eq!(p.0.borrow().xfb_addr(), 0x240);
+    assert_eq!(p.read(VI + 0x1f, 1), 0x12);
+}
+
+fn ring(p: &mut HwPort, wp: u32) {
+    p.write(PI + 12, 4, 0x2000);
+    p.write(PI + 16, 4, 0x2040);
+    p.write(PI + 20, 4, wp);
+}
+
+#[test]
+fn fifo_wraps_and_flushes_only_complete_bursts() {
+    let (_f, mut p, mut m) = machine();
+    ring(&mut p, 0x2020);
+    for j in 1..=7 {
+        p.write(FIFO, 4, j);
+    }
+    p.0.borrow_mut().advance(1, &mut m);
+    assert_eq!(p.read(PI + 20, 4), 0x2020);
+    p.write(FIFO, 4, 8);
+    assert_eq!(p.read(PI + 20, 4), 0x2000);
+    assert_eq!(m.read_u32(0x2020), Ok(0));
+    p.0.borrow_mut().advance(2, &mut m);
+    for j in 1..=8 {
+        assert_eq!(m.read_u32(0x201c + 4 * j), Ok(j));
+    }
+}
+
+#[test]
+fn invalid_mmio_widths_leave_fifo_and_mask_unchanged() {
+    let (_f, mut p, _m) = machine();
+    ring(&mut p, 0x2000);
+    p.write(PI + 4, 4, 0x1234);
+    for size in [0, 3, 5, 8, u32::MAX] {
+        p.write(FIFO, size, u32::MAX);
+        p.write(PI + 4, size, 0);
+        assert_eq!(p.read(PI + 4, size), 0);
+        assert_eq!(p.read(PI + 4, 4), 0x1234);
+    }
+    for _ in 0..31 {
+        p.write(FIFO, 1, 1);
+    }
+    assert_eq!(p.read(PI + 20, 4), 0x2000);
+}
+
+#[test]
+fn dsp_dma_source_is_aligned_and_masked() {
+    let (_f, mut p, _m) = machine();
+    p.write(DSP + 0x30, 4, u32::MAX);
+    assert_eq!(p.read(DSP + 0x30, 4), 0x1fff_ffe0);
+    p.write(DSP, 2, 0xffff);
+    assert_eq!(p.read(DSP, 2) & 0x8000, 0);
+}
+
+#[test]
+fn audio_counter_latches_on_pause_and_resets() {
+    let (_f, mut p, mut m) = machine();
+    p.write(AI, 4, 0x21);
+    assert_eq!(p.read(AI, 4), 1);
+    p.0.borrow_mut().advance(729000, &mut m);
+    let samples = p.read(AI + 8, 4);
+    assert!(samples > 0);
+    p.write(AI, 4, 0);
+    p.0.borrow_mut().advance(1458000, &mut m);
+    assert_eq!(p.read(AI + 8, 4), samples);
+    p.write(AI, 4, 0x20);
+    assert_eq!(p.read(AI + 8, 4), 0);
+}
+
+#[test]
+fn si_reports_each_missing_channel_and_acknowledges() {
+    let (_f, mut p, _m) = machine();
+    for channel in 0..4 {
+        p.write(SI + 0x34, 4, 0x4000_0001 | (channel << 1));
+        assert_ne!(p.read(SI + 0x38, 4) & (1 << (27 - 8 * channel)), 0);
+        assert_ne!(p.read(PI, 4) & INT_SI, 0);
+        p.write(SI + 0x34, 4, 0xc000_0000);
+        assert_eq!(p.read(PI, 4) & INT_SI, 0);
+    }
+}
+
+#[test]
+fn shared_rtc_seed_wraps_at_the_same_emulated_cycle() {
+    let (_f, mut p, mut m) = machine();
+    p.0.borrow_mut().set_boot_rtc(u32::MAX);
+    p.write(EXI, 4, 0x100);
+    p.write(EXI + 16, 4, 0x2000_0000);
+    p.write(EXI + 12, 4, 0x35);
+    p.0.borrow_mut().advance(1, &mut m);
+    for (cycle, value) in [(CPU_HZ - 1, u32::MAX), (CPU_HZ, 0), (2 * CPU_HZ, 1)] {
+        p.write(EXI + 12, 4, 0x31);
+        p.0.borrow_mut().advance(cycle, &mut m);
+        assert_eq!(p.read(EXI + 16, 4), value);
+    }
+}
+
+#[test]
+fn exi_completion_waits_for_advance_and_acknowledges() {
+    let (_f, mut p, mut m) = machine();
+    p.write(EXI, 4, 0x104);
+    p.write(EXI + 12, 4, 1);
+    assert_eq!(p.read(PI, 4) & INT_EXI, 0);
+    p.0.borrow_mut().advance(1, &mut m);
+    assert_eq!(p.read(EXI + 12, 4) & 1, 0);
+    assert_ne!(p.read(PI, 4) & INT_EXI, 0);
+    p.write(EXI, 4, 0x10c);
+    assert_eq!(p.read(PI, 4) & INT_EXI, 0);
+}
+
+#[test]
+fn exi_dma_outside_ram_does_not_consume_sram() {
+    let (_f, mut p, mut m) = machine();
+    for (step, addr) in [(1, 0x0180_0000), (2, 0x2000), (3, 0x3000)] {
+        if step != 2 {
+            p.write(EXI, 4, 0);
+            p.write(EXI, 4, 0x104);
+            p.write(EXI + 16, 4, 0x2000_0100);
+            p.write(EXI + 12, 4, 0x35);
+            p.0.borrow_mut().advance(step * 2, &mut m);
+        }
+        p.write(EXI + 4, 4, addr + 31);
+        p.write(EXI + 8, 4, 63);
+        assert_eq!(p.read(EXI + 4, 4), addr);
+        assert_eq!(p.read(EXI + 8, 4), 32);
+        p.write(EXI + 12, 4, 3);
+        p.0.borrow_mut().advance(step * 2 + 1, &mut m);
+    }
+    assert_ne!(m.ram(0x3000, 32).unwrap(), &[0; 32]);
+    assert_eq!(m.ram(0x2000, 32), m.ram(0x3000, 32));
+}
+
+#[test]
+fn disc_cover_legacy_alias_and_word_only_ack() {
+    let (_f, mut p, _m) = machine();
+    p.0.borrow_mut().ios.set_disc_inserted(false);
+    assert_eq!(p.read(DI + 4, 4) & 7, 5);
+    p.write(DI + 6, 2, 4);
+    assert_eq!(p.read(0xcc00_6004, 4) & 7, 5);
+    p.write(DI + 4, 4, 2);
+    assert_ne!(p.read(PI, 4) & INT_DI, 0);
+    p.write(DI + 4, 4, 6);
+    assert_eq!(p.read(PI, 4) & INT_DI, 0);
+    assert_eq!(p.read(DI + 4, 4) & 7, 3);
+}
+
+#[test]
+fn checkpoint_restores_pending_gather_and_registers() {
+    let (_f, mut p, mut m) = machine();
+    ring(&mut p, 0x2000);
+    p.write(PI + 4, 4, INT_VI);
+    p.write(FIFO, 2, 0x1234);
+    let mut s = Snap::saver();
+    p.0.borrow_mut().snap(&mut s);
+    let bytes = s.into_bytes();
+    for _ in 0..2 {
+        let mut s = Snap::loader(bytes.clone());
+        p.0.borrow_mut().snap(&mut s);
+        s.finish().unwrap();
+        assert_eq!(p.read(PI + 4, 4), INT_VI);
+        p.write(PI + 4, 4, 0);
+        for _ in 0..15 {
+            p.write(FIFO, 2, 0xabcd);
+        }
+        p.0.borrow_mut().advance(1, &mut m);
+        assert_eq!(m.read_u32(0x2000), Ok(0x1234_abcd));
+        assert!(m.fill_ram(0x2000, 0, 32));
+    }
+}

@@ -25,7 +25,11 @@ const GRANULE: usize = 64 << 10;
 /// Section layout: MEM1, MEM2, then the locked cache padded to [`GRANULE`].
 const LOCKED_OFFSET: usize = MEM1_SIZE + MEM2_SIZE;
 pub(crate) const SECTION_SIZE: usize = LOCKED_OFFSET + GRANULE;
-const _: () = assert!(LOCKED_CACHE_SIZE <= GRANULE && MEM1_SIZE % GRANULE == 0 && MEM2_SIZE % GRANULE == 0);
+const _: () = assert!(
+    LOCKED_CACHE_SIZE <= GRANULE
+        && MEM1_SIZE.is_multiple_of(GRANULE)
+        && MEM2_SIZE.is_multiple_of(GRANULE)
+);
 
 /// (guest address, section offset, size) of every flat view.
 const VIEWS: [(u32, usize, usize); 7] = [
