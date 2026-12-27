@@ -1421,24 +1421,27 @@ pub unsafe fn da_py_mng_update() {
 /// `0x8042A21F` switch is inferred.
 pub unsafe fn da_py_mng_create_course_init() {
     let players = platform::read_u32(PLAYER_ARRAY_8042A1C8) as usize;
-    let mode = da_py_mng_get_player_create_action();
+    let mode = platform::guest_fn!(0x8005_EE90usize, fn() -> u32)() as u8;
     let manager = platform::read_u32(MANAGER_80429C94) as usize;
-    // observed: all three branches read the two area bytes from the player
-    // array, so they are resolved before the mode test.
-    let index = DScStage::at(players).unk_120e();
-    let selector = DScStage::at(players).unk_1211();
-
     if mode == 0 || mode == 1 || mode == 0x17 {
-        da_py_demo_mng_init(manager);
-        da_py_mng_decide_ctrl_plr_no();
+        platform::call1(0x8005_B4A0, manager as u32);
+        platform::call0(0x8005_F920);
+        let index = DScStage::at(players).unk_120e();
+        let selector = DScStage::at(players).unk_1211();
 
         if platform::read_u8(W22_MODE_8042A21F) == 0 {
             // observed 0x8005F09C: the original's `r1+0x38`.
             let mut base = crate::platform::GuestLocal::at_frame(0x38, [0f32; 3]);
-            da_py_mng_get_player_set_pos(base.as_mut_ptr() as usize, index as u32, selector as u32);
-            let record = cd_get_file_p(index as usize);
-            let mut facing =
-                platform::read_u8(ActUnk8005ef50RecordArr::at(record as usize).unk_c() as usize + 0x11);
+            platform::call3(
+                0x8005_ED90,
+                base.as_mut_ptr() as u32,
+                index as u32,
+                selector as u32,
+            );
+            let record = platform::call1(0x8005_EE70, DScStage::at(players).unk_120e() as u32);
+            let mut facing = platform::read_u8(
+                ActUnk8005ef50RecordArr::at(record as usize).unk_c() as usize + 0x11,
+            );
             if platform::read_u8(W88_BYTE_8042A21C) != 0 {
                 let notice = platform::read_u32(W98_NOTICE_80429F7C) as usize;
                 if (DInfo::at(notice).unk_af4()) as i32 >= 0 {
@@ -1510,7 +1513,13 @@ pub unsafe fn da_py_mng_create_course_init() {
             while i < 4 {
                 let id = order[i];
                 if id != -1
-                    && da_py_mng_create(id as u32, base.as_ptr() as u32, mode as u32, facing as u32) != 0
+                    && platform::call4(
+                        0x8005_EEE0,
+                        id as u32,
+                        base.as_ptr() as u32,
+                        mode as u32,
+                        facing as u32,
+                    ) != 0
                     && platform::call1(W109_SLOT_QUERY_80061110, id as u32) == 0
                 {
                     if facing == 0 {
@@ -1524,35 +1533,51 @@ pub unsafe fn da_py_mng_create_course_init() {
         } else {
             // observed 0x8005F010: the original's `r1+0x50`.
             let mut base = crate::platform::GuestLocal::at_frame(0x50, [0f32; 3]);
-            da_py_mng_get_player_set_pos(base.as_mut_ptr() as usize, index as u32, selector as u32);
+            platform::call3(
+                0x8005_ED90,
+                base.as_mut_ptr() as u32,
+                index as u32,
+                selector as u32,
+            );
             base[0] = W109_GRID_X_8042BA78;
             let mut i = 0usize;
             while i < 4 {
                 let x_offset = RecW109GridX802ef2d8::at(W109_GRID_X_802EF2D8).arr_0_x4(i);
                 let y_offset = RecW109GridY802ef2e8::at(W109_GRID_Y_802EF2E8).arr_0_x4(i);
                 // observed 0x8005F058: the original's `r1+0x44`.
-                let point = crate::platform::GuestLocal::at_frame(0x44, [base[0] + x_offset, base[1] + y_offset, base[2]]);
-                // observed: the fourth argument is `x_offset >= 0`, produced by
-                // `fcmp` + `cntlzw` in the export.
-                let flag = (x_offset >= 0.0) as u32;
-                da_py_mng_create(i as u32, point.as_ptr() as u32, mode as u32, flag);
+                let point = crate::platform::GuestLocal::at_frame(
+                    0x44,
+                    [base[0] + x_offset, base[1] + y_offset, base[2]],
+                );
+                // The LT bit is clear for unordered comparisons too.
+                let flag = (!(x_offset < 0.0)) as u32;
+                platform::call4(
+                    0x8005_EEE0,
+                    i as u32,
+                    point.as_ptr() as u32,
+                    mode as u32,
+                    flag,
+                );
                 i += 1;
             }
         }
     } else {
-        da_py_demo_mng_gen_course_in_list(manager);
+        platform::call1(0x8005_D280, manager as u32);
+        let index = DScStage::at(players).unk_120e();
+        let selector = DScStage::at(players).unk_1211();
         // observed 0x8005EFA0: the original's `r1+0x5C`.
         let mut point = crate::platform::GuestLocal::at_frame(0x5C, [0f32; 3]);
-        da_py_mng_get_player_set_pos(point.as_mut_ptr() as usize, index as u32, selector as u32);
-        let gate = crate::game::stage::d_game_com_get_disp_center_x();
+        platform::call3(
+            0x8005_ED90,
+            point.as_mut_ptr() as u32,
+            index as u32,
+            selector as u32,
+        );
+        let gate = platform::guest_fn!(0x800B_30C0usize, fn() -> f64)();
+        let flag = (!(point[0] as f64 <= gate)) as u32;
         let mut i = 0u32;
         while i < 4 {
-            da_py_mng_create(
-                i,
-                point.as_ptr() as u32,
-                mode as u32,
-                (gate < point[0] as f64) as u32,
-            );
+            platform::call4(0x8005_EEE0, i, point.as_ptr() as u32, mode as u32, flag);
             i += 1;
         }
     }

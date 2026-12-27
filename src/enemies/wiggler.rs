@@ -541,14 +541,17 @@ pub unsafe fn da_en_hanachan_initialize_state_angry(actor: usize) {
     let body = DBaseActor::at(actor);
     // The callee's guest calls run one original frame lower, as in the
     // original, so `mEf::createEffect` below sees the same stack leftovers.
-    platform::in_frame(rel(0x80A7_1700u32), || wiggler_start_walk_angly_clips_80a71700(actor));
+    platform::call1(rel(0x80A7_1700usize), actor as u32);
 
     // The original's slot `r1 + 8`.
-    let mut position = crate::platform::GuestLocal::at_frame(8, [
-        wiggler.effect_pos().x().to_bits(),
-        wiggler.effect_pos().y().to_bits(),
-        wiggler.effect_pos().z().to_bits(),
-    ]);
+    let mut position = crate::platform::GuestLocal::at_frame(
+        8,
+        [
+            wiggler.effect_pos().x().to_bits(),
+            wiggler.effect_pos().y().to_bits(),
+            wiggler.effect_pos().z().to_bits(),
+        ],
+    );
     call5(
         M_EF_CREATE_EFFECT,
         rel(STR_WM_EN_HANAPETAL) as u32,
@@ -1742,13 +1745,21 @@ pub unsafe fn wiggler_start_walk_normal_clips_80a715e0(actor: usize) {
         0x20,
         [0x4330_0000u32, 0x8000_000C, 0x4330_0000, 0x8000_0008],
     );
-    let _ = (frames.as_ptr(), bias.as_ptr());
+    let frame_base = frames.as_ptr();
+    let _ = (frame_base, bias.as_ptr());
 
-    let count = wiggler.extra_segment_count() + 1;
     let mut segment = wiggler.head_addr() as usize;
     let mut index = 0i32;
-    while index < count {
-        let frame = FRAMES[index as usize] as f64;
+    while index < wiggler.extra_segment_count().wrapping_add(1) {
+        // r29 walks the guest frame, including adjacent slots for extra segments.
+        #[cfg(feature = "guest-memory")]
+        let frame = platform::read_f32(
+            (frame_base as u32).wrapping_add((index as u32).wrapping_mul(4)) as usize,
+        );
+        #[cfg(not(feature = "guest-memory"))]
+        let Some(&frame) = FRAMES.get(index as usize) else {
+            break;
+        };
         // observed: `lfs f1,-0x2528(r31)`: the clip call gets the 0x80B2DAD8
         // constant; only `0x80168FE0` gets the frame.
         call3_f64(
@@ -1757,7 +1768,7 @@ pub unsafe fn wiggler_start_walk_normal_clips_80a715e0(actor: usize) {
             segment as u32,
             rel(STR_WALK_NORMAL) as u32,
         );
-        call2_f64(FANM_SET_FRAME, frame, (segment + 0x48) as u32);
+        call2_f64(FANM_SET_FRAME, frame as f64, (segment + 0x48) as u32);
         segment = DHanaBodyBase::at(segment).next() as usize;
         index += 1;
     }
@@ -1800,13 +1811,21 @@ pub unsafe fn wiggler_start_walk_angly_clips_80a71700(actor: usize) {
         0x20,
         [0x4330_0000u32, 0x8000_0006, 0x4330_0000, 0x8000_0004],
     );
-    let _ = (frames.as_ptr(), bias.as_ptr());
+    let frame_base = frames.as_ptr();
+    let _ = (frame_base, bias.as_ptr());
 
-    let count = wiggler.extra_segment_count() + 1;
     let mut segment = wiggler.head_addr() as usize;
     let mut index = 0i32;
-    while index < count {
-        let frame = FRAMES[index as usize] as f64;
+    while index < wiggler.extra_segment_count().wrapping_add(1) {
+        // r29 walks the guest frame, including adjacent slots for extra segments.
+        #[cfg(feature = "guest-memory")]
+        let frame = platform::read_f32(
+            (frame_base as u32).wrapping_add((index as u32).wrapping_mul(4)) as usize,
+        );
+        #[cfg(not(feature = "guest-memory"))]
+        let Some(&frame) = FRAMES.get(index as usize) else {
+            break;
+        };
         // observed: `lfs f1,-0x2528(r31)`: the clip call gets the 0x80B2DAD8
         // constant; only `0x80168FE0` gets the frame.
         call3_f64(
@@ -1815,7 +1834,7 @@ pub unsafe fn wiggler_start_walk_angly_clips_80a71700(actor: usize) {
             segment as u32,
             rel(STR_WALK_ANGLY) as u32,
         );
-        call2_f64(FANM_SET_FRAME, frame, (segment + 0x48) as u32);
+        call2_f64(FANM_SET_FRAME, frame as f64, (segment + 0x48) as u32);
         segment = DHanaBodyBase::at(segment).next() as usize;
         index += 1;
     }
