@@ -21891,7 +21891,7 @@ pub unsafe fn register_module_file_801605b0(this: usize) -> u32 {
 /// high - the single instruction and its `b` target are observed, and the
 /// target is the already-translated `register_module_file_801605b0`.
 pub unsafe fn forward_8008f8b0(this: usize) -> u32 {
-    register_module_file_801605b0(this)
+    platform::call1(0x8016_05B0, this as u32)
 }
 
 /// Releases both pending objects of a handle after a failed `.map` open.
