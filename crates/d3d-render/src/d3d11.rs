@@ -1162,9 +1162,7 @@ impl Renderer {
         let (scale_x, scale_y) = (self.sx().to_bits(), self.sy().to_bits());
         let mut used = std::collections::HashSet::new();
         for s in &out.shadings {
-            let mut w = s.0;
-            w[sh::SCALE] = scale_x;
-            w[sh::SCALE_Y] = scale_y;
+            let mut w = render::shading_words(s, scale_x, scale_y);
             for m in 0..8 {
                 let id = w[sh::TEX + m];
                 if id == NO_TEXTURE {

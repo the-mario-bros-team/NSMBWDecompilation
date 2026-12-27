@@ -428,6 +428,22 @@ pub fn sampler_desc(key: u32) -> SamplerDesc {
     }
 }
 
+/// Preserve the GX sampler modes for the indirect stages before replacing
+/// per-map sampler keys with backend descriptor indices.
+pub fn shading_words(shading: &gx::Shading, scale_x: u32, scale_y: u32) -> [u32; gx::SHADING_WORDS] {
+    const INDIRECT_SAMPLER: usize = 153;
+    let mut words = shading.0;
+    words[sh::SCALE] = scale_x;
+    words[sh::SCALE_Y] = scale_y;
+    let order = words[sh::IREF];
+    let stages = ((words[sh::GENMODE] >> 16) & 7).min(4) as usize;
+    for stage in 0..stages {
+        let map = ((order >> (6 * stage)) & 7) as usize;
+        words[INDIRECT_SAMPLER + stage] = words[sh::SAMPLER + map];
+    }
+    words
+}
+
 /// The copy pass's parameters (`copy.wgsl`'s `Params`).
 #[repr(C)]
 #[derive(Clone, Copy, Debug)]

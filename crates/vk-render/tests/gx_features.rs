@@ -159,6 +159,46 @@ fn near(a: [u8; 4], b: [u8; 4]) -> bool {
 }
 
 #[test]
+fn gx_indirect_mip_lod_matches_cpu() {
+    let Ok(renderer) = headless(Options { scale: 1.0, ..Default::default() }) else { return };
+    let mut g = Rig { mem: Mem::new(Box::new(NullMmio)), gpu: Gpu::default(), r: renderer };
+    // Map 0 is an I8 ramp in S. Map 1 is IA8 with a distinct, uniform
+    // alpha in each mip. The indirect matrix turns one alpha unit into one ramp texel.
+    for i in 0..512u32 {
+        let x = (i / 32 % 8) * 8 + i % 8;
+        g.mem.write_u8(0x8000_0000 + TEX0 + i, x as u8).unwrap();
+    }
+    for i in 0..80u32 {
+        let pixel = if i < 64 { 15u16 } else { 48 };
+        g.mem.write_u16(0x8000_0000 + TEX1 + i * 2, pixel << 8).unwrap();
+    }
+    for (mip_filter, bias, expected) in [
+        (2, 0i8, (15 + 48) / 2),
+        (2, -8, (15 * 3 + 48) / 4),
+        (1, 0, 48),
+    ] {
+        let mut s = setup();
+        texture(&mut s, 0, TEX0, 1);
+        texture(&mut s, 1, TEX1, 3);
+        texgen(&mut s);
+        s.xf(120, &[(3.0f32 / 128.0).to_bits()]);
+        s.bp(0x88, 63 | (7 << 10) | (1 << 20));
+        s.bp(0x30, 63).bp(0x31, 7);
+        s.bp(0x81, (1 << 7) | (mip_filter << 5) | (u32::from(bias as u8) << 9));
+        s.bp(0x85, 16 << 8);
+        // A 1.5 texel/pixel footprint gives GX LOD 8/16. The indirect
+        // S shift applies to the lookup coordinate, leaving the LOD intact.
+        s.bp(0x00, (1 << 4) | 1 | (1 << 16));
+        s.bp(0x28, 1 << 6).bp(0x27, 1).bp(0x25, 1);
+        s.bp(0x06, 512 | (2 << 22)).bp(0x07, 0).bp(0x08, 1 << 22);
+        s.bp(0x10, (1 << 9) | (6 << 13) | (6 << 16));
+        s.bp(0xC0, (15 << 12) | (15 << 8) | (15 << 4) | 8 | (1 << 19));
+        s.quad(0.0, 0.0, 64.0, 64.0, 0.5, [255; 4]);
+        assert_eq!(px(&g.run(&s), 12, 12), [expected, expected, expected, 255]);
+    }
+}
+
+#[test]
 fn gx_destination_alpha_replaces_blended_alpha() {
     let Some(mut g) = rig() else { return };
     let mut s = setup();
