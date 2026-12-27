@@ -457,9 +457,10 @@ pub unsafe fn d_en_boss_koopa_jr_base_set_star_dead(this: usize, other: usize) {
     let x = DBaseActor::at(this as usize).pos().x();
     let offset = DEnBossKoopaJrBase::at(this).spawn_x();
     let threshold = read_f32(W92_F_FALL_STEP);
-    DBaseActor::at(this as usize).set_flags_120(DBaseActor::at(this as usize).flags_120() & 0xFFFF_FFF7);
+    DBaseActor::at(this as usize)
+        .set_flags_120(DBaseActor::at(this as usize).flags_120() & 0xFFFF_FFF7);
     let target = platform::call1(actor_method(this, 0x3F4), this as u32);
-    platform::call3(0x800A_4C40, target, (threshold <= x - offset) as u32, 2);
+    platform::call3(0x800A_4C40, target, (!(x - offset < threshold)) as u32, 2);
 }
 
 // ---------------------------------------------------------------------------
@@ -1574,9 +1575,10 @@ pub unsafe fn d_en_boss_koopa_jr_base_create_model(this: usize) {
 /// `0xd000` and the `{0,2}`/`{1,3}` table split follow the `+0x348` side-byte
 /// convention used by the rest of this family.
 pub unsafe fn d_en_boss_koopa_jr_base_calc_look_angle(this: usize) {
-    let player = platform::call1(0x8005_F900, DEnBossKoopaJrBase::at(this).player_no() as u32) as usize;
-    let mut first = crate::platform::GuestLocal::new( [0f32; 2]);
-    let mut second = crate::platform::GuestLocal::new( [0f32; 2]);
+    let player =
+        platform::call1(0x8005_F900, DEnBossKoopaJrBase::at(this).player_no() as u32) as usize;
+    let mut first = crate::platform::GuestLocal::at_frame_unwritten(0x18, [0f32; 2]);
+    let mut second = crate::platform::GuestLocal::at_frame_unwritten(0x10, [0f32; 2]);
     platform::call2(
         actor_method(player, 0x70),
         first.as_mut_ptr() as u32,
@@ -1594,22 +1596,21 @@ pub unsafe fn d_en_boss_koopa_jr_base_calc_look_angle(this: usize) {
     let partner = DEnBossKoopaJrBase::at(this).partner() as usize;
     // `add r4,r5,r4; extsh r4,r4`, then `subf` and `extsh r30,r0`: the sum and
     // the difference both wrap to 16 bits before the clamps compare them.
-    let mut pitch = call2_f64_i16(0x8016_11C0, dz as f64, length)
-        .wrapping_sub(
-            ((DBaseActor::at(this as usize).angle().z() as u16) as i16)
-                .wrapping_add(RecDEnBossKoopaJrBasePartner::at(partner).unk_104() as i16),
-        ) as i32;
+    let pitch = call2_f64_i16(0x8016_11C0, dz as f64, length).wrapping_sub(
+        ((DBaseActor::at(this as usize).angle().z() as u16) as i16)
+            .wrapping_add(RecDEnBossKoopaJrBasePartner::at(partner).unk_104() as i16),
+    ) as i32;
     DEnBossKoopaJrBase::at(this).set_look_pitch(pitch as i16);
     let lowest = platform::call1(actor_method(this, 0x400), this as u32) as i16 as i32;
     if pitch < lowest {
-        let clamped =
-            platform::call1(actor_method(this, 0x400), this as u32) as i16;
+        let clamped = platform::call1(actor_method(this, 0x400), this as u32) as i16;
         DEnBossKoopaJrBase::at(this).set_look_pitch(clamped as i16);
     } else if pitch > 0x2000 {
         DEnBossKoopaJrBase::at(this).set_look_pitch(0x2000);
     }
     let mut yaw = call2_f64_i16(0x8016_11C0, dx as f64, constant as f64) as i32;
     DEnBossKoopaJrBase::at(this).set_look_yaw(yaw as i16);
+    let partner = DEnBossKoopaJrBase::at(this).partner() as usize;
     let side = DActor::at(this as usize).facing() as usize;
     let table = [
         // `extsb` of both bytes.
@@ -1619,17 +1620,27 @@ pub unsafe fn d_en_boss_koopa_jr_base_calc_look_angle(this: usize) {
         read_u8(W69_SIDE_TABLE) as i8 as i16,
     ];
     // `add r7,r9,r8; extsh r5,r7`, `subf`, `extsh r6,r5`: 16-bit wraps as above.
-    yaw = (yaw as i16)
-        .wrapping_sub(
-            ((DBaseActor::at(this as usize).angle().y() as u16) as i16)
-                .wrapping_add(RecDEnBossKoopaJrBasePartner::at(partner).unk_102() as i16),
-        ) as i32;
+    yaw = (yaw as i16).wrapping_sub(
+        ((DBaseActor::at(this as usize).angle().y() as u16) as i16)
+            .wrapping_add(RecDEnBossKoopaJrBasePartner::at(partner).unk_102() as i16),
+    ) as i32;
     DEnBossKoopaJrBase::at(this).set_look_yaw(yaw as i16);
-    let low = table[(side + 2) & 3] as i32;
+    let limits = crate::platform::GuestLocal::at_frame(8, table);
+    let limit = |index: usize| -> i32 {
+        #[cfg(feature = "guest-memory")]
+        {
+            platform::read_u16(limits.as_ptr() as usize + index * 2) as i16 as i32
+        }
+        #[cfg(not(feature = "guest-memory"))]
+        {
+            limits.get(index).copied().unwrap_or(0) as i32
+        }
+    };
+    let low = limit(side + 2);
     if yaw < low {
         DEnBossKoopaJrBase::at(this).set_look_yaw(low as i16);
     } else {
-        let high = table[side & 3] as i32;
+        let high = limit(side);
         if high < yaw {
             DEnBossKoopaJrBase::at(this).set_look_yaw(high as i16);
         }

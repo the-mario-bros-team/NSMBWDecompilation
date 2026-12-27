@@ -50,20 +50,30 @@ use crate::game::stage::*;
 /// # Confidence
 /// high - the scan bound, both tables, the state byte and both returns are
 /// literal; only the "kind to ordinal" meaning of `0x800B2EE0` is inferred.
-pub unsafe fn d_beans_kuribo_mng_get_beans_kuribo_randam_info(this: usize, index: i32, kind: i32, _arg4: u32, slot: u8) -> u32 {
+pub unsafe fn d_beans_kuribo_mng_get_beans_kuribo_randam_info(
+    this: usize,
+    index: i32,
+    kind: i32,
+    _arg4: u32,
+    slot: u8,
+) -> u32 {
     if kind <= 3 {
         return 0;
     }
-    let slot_state = this + slot as usize + 0x1f4;
+    let signed_slot = slot as i8 as i32 as u32;
+    let slot_state = (this as u32).wrapping_add(signed_slot).wrapping_add(0x1f4) as usize;
+    let ordinal_addr = (this as u32)
+        .wrapping_add(signed_slot << 1)
+        .wrapping_add(0x1f8) as usize;
     if read_u8(slot_state) == 0 {
         let ordinal = platform::call1(0x800B_2EE0, kind as u32) as u16;
-        write_u16(this + slot as usize * 2 + 0x1f8, ordinal);
+        write_u16(ordinal_addr, ordinal);
         write_u8(slot_state, 1);
     }
     if read_u8(slot_state) != 1 {
         return 0;
     }
-    let wanted = read_u16(this + slot as usize * 2 + 0x1f8) as i16;
+    let wanted = read_u16(ordinal_addr) as i16;
     let mut seen: i16 = 0;
     for entry in 0..100usize {
         if slot as i32 == read_u8(this + entry + 0x190) as i32 {

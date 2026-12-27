@@ -869,12 +869,12 @@ pub unsafe fn da_en_shell_cull_check_shell(this: usize) -> bool {
     if min_x - margin > x + radius {
         return true;
     }
-    if x - radius > margin + min_x + width {
+    if x - radius > margin + (min_x + width) {
         return true;
     }
 
     let mut padding = read_f32(F32_SDA2_7A64_E);
-    if y > padding + min_y {
+    if body.pos().y() > padding + min_y {
         return true;
     }
 

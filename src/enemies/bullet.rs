@@ -195,15 +195,8 @@ pub unsafe fn da_bullet_hit_proc_star(this: usize, hit: usize) -> u32 {
     // observed 0x8001E1E4..0x8001E1FC: less-than selects the `1` store.
     let this_pos = DActor { addr: this as u32 }.as_d_base_actor().pos();
     let other_pos = DActor { addr: other as u32 }.as_d_base_actor().pos();
-    let flag = if this_pos.x() < other_pos.x() { 1 } else { 0 };
-    actor_hit_state_step(
-        this,
-        other,
-        flag,
-        read_f32(SDA_ACTOR_SCALE_Y),
-        0x1000,
-        2,
-    )
+    let flag = if this_pos.x() >= other_pos.x() { 0 } else { 1 };
+    actor_hit_state_step(this, other, flag, read_f32(SDA_ACTOR_SCALE_Y), 0x1000, 2)
 }
 
 /// Second hit-state entry: variant flag from the other actor's height,

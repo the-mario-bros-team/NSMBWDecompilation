@@ -44234,7 +44234,7 @@ pub unsafe fn integrate_block_velocity_800231f0(this: usize) {
     DaEnBlockMain::at(this).set_unk_618(x);
     DaEnBlockMain::at(this).set_unk_61c(y);
     DaEnBlockMain::at(this).set_unk_620(z);
-    let _ = crate::ui::hud::hop_coin_bgcheck(this);
+    let _ = call1(0x8002_1780, this as u32);
     if DaEnBlockMain::at(this).unk_61c() >= W283_F32_ZERO {
         DaEnBlockMain::at(this).set_unk_61c(W283_F32_ZERO);
         let vtable = platform::read_u32(this + DaEnBlockMain::OFFSET_VPTR) as usize;

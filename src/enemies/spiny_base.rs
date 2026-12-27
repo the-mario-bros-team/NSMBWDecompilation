@@ -910,11 +910,12 @@ pub unsafe fn da_en_togezo_base_execute_state_pipo(this: usize) {
         body.speed().set_y(read_f32(F32_SDA2_79C0_E));
     }
 
-    if act.bc().unk_88() & (0x15u32 << act.facing()) != 0 {
+    if act.bc().unk_88() & 0x15u32.checked_shl(act.facing() as u32 & 63).unwrap_or(0) != 0 {
         platform::call1(FN_8003E900_E, p32(this));
         if platform::call1(FN_80070CB0_B, p32(act.bc().addr as usize)) == 0 {
             act.set_facing(act.facing() ^ 1);
-            body.speed().set_x(body.speed().x() * read_f32(F32_SDA2_7978_E));
+            body.speed()
+                .set_x(body.speed().x() * read_f32(F32_SDA2_7978_E));
         }
     }
 
@@ -937,7 +938,7 @@ pub unsafe fn da_en_togezo_base_execute_state_pipo(this: usize) {
         if tog.sound_latch() == 0 {
             tog.set_sound_latch(1);
 
-            let mut record = GuestLocal::new([0u32; 2]);
+            let mut record = GuestLocal::at_frame_unwritten(8, [0u32; 2]);
             platform::call2(
                 D_AUDIO_CVT_SND_OBJCT_POS,
                 p32(record.as_mut_ptr() as usize),
@@ -952,13 +953,21 @@ pub unsafe fn da_en_togezo_base_execute_state_pipo(this: usize) {
             );
 
             let index = act.facing() as usize;
-            body.angle().set_y((crate::game::layouts::AgTblTableS1679c4E::at(TABLE_S16_79C4_E).item_0_u16((index) as usize)) as i16);
-            tog.set_side_latch(platform::call2(FN_80096240_E, p32(this), p32(body.pos().addr as usize)) as u8);
-        } else if body.speed().y() == read_f32(F32_SDA2_79C0_E)
-            && en.timer_0() == 0
-        {
+            body.angle().set_y(
+                (crate::game::layouts::AgTblTableS1679c4E::at(TABLE_S16_79C4_E)
+                    .item_0_u16((index) as usize)) as i16,
+            );
+            tog.set_side_latch(platform::call2(
+                FN_80096240_E,
+                p32(this),
+                p32(body.pos().addr as usize),
+            ) as u8);
+        } else if body.speed().y() == read_f32(F32_SDA2_79C0_E) && en.timer_0() == 0 {
             let index = act.facing() as usize;
-            body.angle().set_y((crate::game::layouts::AgTblTableS1679c4E::at(TABLE_S16_79C4_E).item_0_u16((index) as usize)) as i16);
+            body.angle().set_y(
+                (crate::game::layouts::AgTblTableS1679c4E::at(TABLE_S16_79C4_E)
+                    .item_0_u16((index) as usize)) as i16,
+            );
             platform::call2(
                 vtable_method(this, 0x60, 0xD4),
                 p32(this),
