@@ -17772,13 +17772,13 @@ pub unsafe fn draw_text_box_pane_80185150(text_box: usize, draw_info: u32) {
     let mut gradient_b = crate::platform::GuestLocal::at_frame_unwritten(0x2C, [0u8; 4]);
     let gradient_a_ptr = gradient_a.as_mut_ptr() as usize;
     let gradient_b_ptr = gradient_b.as_mut_ptr() as usize;
-    let input_a = GuestLocal::at_frame(0x28, pane_view.unk_d8().to_bits());
+    let input_a = crate::platform::GuestLocal::at_frame(0x28, pane_view.unk_d8().to_bits());
     platform::guest_fn!(0x8017_E8E0usize, fn(usize, usize, u32))(
         gradient_a_ptr,
         input_a.as_ptr() as usize,
         alpha,
     );
-    let input_b = GuestLocal::at_frame(0x24, pane_view.unk_dc().to_bits());
+    let input_b = crate::platform::GuestLocal::at_frame(0x24, pane_view.unk_dc().to_bits());
     platform::guest_fn!(0x8017_E8E0usize, fn(usize, usize, u32))(
         gradient_b_ptr,
         input_b.as_ptr() as usize,
@@ -17791,8 +17791,8 @@ pub unsafe fn draw_text_box_pane_80185150(text_box: usize, draw_info: u32) {
         2
     };
     platform::guest_fn!(0x8018_9790usize, fn(usize, u32))(writer_ptr, selector);
-    let color_a = GuestLocal::at_frame(0x20, read_u32(gradient_a_ptr));
-    let color_b = GuestLocal::at_frame(0x1c, read_u32(gradient_b_ptr));
+    let color_a = crate::platform::GuestLocal::at_frame(0x20, read_u32(gradient_a_ptr));
+    let color_b = crate::platform::GuestLocal::at_frame(0x1c, read_u32(gradient_b_ptr));
     platform::guest_fn!(0x8018_98E0usize, fn(usize, usize, usize))(
         writer_ptr,
         color_a.as_ptr() as usize,
