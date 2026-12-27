@@ -5730,9 +5730,11 @@ pub unsafe fn update_flagged_cells_800be550(this: u32) {
         while column < 16 {
             let element = this
                 .wrapping_add(0x1C)
-                .wrapping_add(column.wrapping_mul(0x60));
+                .wrapping_add(row.wrapping_mul(0x60))
+                .wrapping_add(column.wrapping_mul(0x600));
             let flag = platform::read_u32(
                 this.wrapping_add(row.wrapping_mul(4))
+                    .wrapping_add(column.wrapping_mul(0x40))
                     .wrapping_add(0x9228) as usize,
             );
             if flag != 0 {
@@ -5774,9 +5776,11 @@ pub unsafe fn call_vslot10_on_flagged_grid_cells_800be5f0(this: u32) {
         while column < 16 {
             let element = this
                 .wrapping_add(0x1C)
-                .wrapping_add(column.wrapping_mul(0x60));
+                .wrapping_add(row.wrapping_mul(0x60))
+                .wrapping_add(column.wrapping_mul(0x600));
             let flag = platform::read_u32(
                 this.wrapping_add(row.wrapping_mul(4))
+                    .wrapping_add(column.wrapping_mul(0x40))
                     .wrapping_add(0x9228) as usize,
             );
             if flag != 0 {

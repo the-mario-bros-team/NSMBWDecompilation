@@ -1760,8 +1760,8 @@ pub unsafe fn get_point_pos_80100200(dst: u32, scene: u32, key: u32) {
     let table = scene
         .wrapping_add((index as u32).wrapping_mul(0x3F08))
         .wrapping_add(0x5C7F4);
-    let record = crate::engine::dsys::d_wm_connect_get_point_from_index(table, key);
-    platform::in_frame(0x8010_0270, || da_wm_map_get_pos(dst, scene, record.wrapping_add(4)));
+    let record = platform::call2(0x800F_32F0, table, key);
+    platform::call3(0x8010_0270, dst, scene, record.wrapping_add(4));
 }
 
 /// Writes the three-word record produced by `0x801006E0` into `dst`.
@@ -1919,7 +1919,7 @@ pub unsafe fn hash_6954_b07_d_895_e50_a6(scene: u32, a: u32, b: u32) -> u32 {
     let count = scene_view.unk_3390();
     let mut i: i32 = 0;
     while i < count {
-        let found = platform::in_frame(0x8010_05C0, || hash_5_c65_ba4_a_5035_daa7(scene, a, i, b));
+        let found = platform::call4(0x8010_05C0, scene, a, i as u32, b);
         if found != 0 {
             return found;
         }
@@ -2335,11 +2335,7 @@ pub unsafe fn hash_2_bad7_b7_e_4_ccc349_d(caller_arg: u32, n: i32) {
         slot = slot.wrapping_add(4);
     }
 
-    let table = (TABLE_8031D39C as isize + (n as isize) * 8) as usize;
-    let table_view = RecHash2Bad7B7E4Ccc349D::at(table);
-    let value = table_view.unk_26c();
-    let half = table_view.unk_270() as i16 as i32;
-    let byte = table_view.unk_272();
+    let table = (TABLE_8031D39C as u32).wrapping_add((n as u32).wrapping_mul(8));
 
     let mut i: u32 = 0;
     let mut array_offset: u32 = 0;
@@ -2347,9 +2343,13 @@ pub unsafe fn hash_2_bad7_b7_e_4_ccc349_d(caller_arg: u32, n: i32) {
     while i < 4 {
         if DInfoSlot::at(slot as usize).unk_384() == 3 {
             let array = platform::read_u32(SDA_5658_ARRAY);
+            let table_view = RecHash2Bad7B7E4Ccc349D::at(table as usize);
+            let byte = table_view.unk_272();
+            let half = table_view.unk_270() as i16 as i32;
             let object = platform::read_u32(
                 array.wrapping_add(array_offset).wrapping_add(4) as usize,
             );
+            let value = table_view.unk_26c();
             if Obj80100f90::at(object as usize).unk_55() != 0 {
                 let index = Obj80100f90::at(object as usize).unk_4() as usize;
                 let entry = Dat80377c88::at(TABLE_80377C88).unk_0_by_4(index);

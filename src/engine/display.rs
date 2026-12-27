@@ -14685,7 +14685,7 @@ const W284_LIST_OWNER_56B8: usize = SDA_BASE - 0x56B8;
 /// (`bc 4,1` on `cr0.gt`) are literal.
 pub unsafe fn clear_owner_and_delete_800d02e0(this: usize, delete_flag: i32) -> usize {
     if this != 0 {
-        platform::in_frame(0x800D_0340, || d_obj_block_mng_all_do_delete());
+        platform::call1(0x800D_0340, this as u32);
         platform::write_u32(W284_LIST_OWNER_56B8, 0);
         if delete_flag > 0 {
             platform::call1(FN_802B9280, this as u32);
@@ -23170,7 +23170,11 @@ pub unsafe fn d_pole_rope_calc(context: usize) {
         write_float(
             position_base,
             offset + 8,
-            platform::fadds(x as f64, platform::fmuls(radius as f64, sine) as f64),
+            if x.is_nan() {
+                f32::from_bits(x.to_bits() | 0x0040_0000)
+            } else {
+                platform::fadds(x as f64, platform::fmuls(radius as f64, sine) as f64)
+            },
         );
         let position_base = read_word(context, 0x28) as usize;
         let y = read_float(position_base, offset + 4);
@@ -23247,7 +23251,12 @@ pub unsafe fn d_pole_rope_revise_pos(context: usize) {
         let owner = read_word(node, 0x04) as usize;
         // `sth` then `psq_l ..,1,3`: the halfword is widened unsigned.
         let angle = read_half(angle_base, column * 2) as f32 * angle_scale;
-        let total = height + read_float(owner, 0xD4);
+        let offset = read_float(owner, 0xD4);
+        let total = if height.is_nan() {
+            f32::from_bits(height.to_bits() | 0x0040_0000)
+        } else {
+            height + offset
+        };
         let sine = w108_call_f64(W108_FN_80237BD0, angle as f64);
         let cosine = w108_call_f64(W108_FN_80237C40, angle as f64);
 
@@ -23255,8 +23264,10 @@ pub unsafe fn d_pole_rope_revise_pos(context: usize) {
         let saved = read_word(owner, 0xB4);
         let base_x = read_float(position_base, column * 8);
         let base_y = read_float(position_base, column * 8 + 4);
-        let y = -platform::fmuls(total as f64, cosine) + base_y;
-        let x = platform::fmuls(total as f64, sine) + base_x;
+        let dy = -platform::fmuls(total as f64, cosine);
+        let dx = platform::fmuls(total as f64, sine);
+        let y = if dy.is_nan() { dy } else { dy + base_y };
+        let x = if dx.is_nan() { dx } else { dx + base_x };
 
         let mut screen_x = x - read_float(owner, 0xB8);
         let mut screen_y = vertical_low + depth_scale * (y - read_float(owner, 0xBC));
@@ -25340,21 +25351,24 @@ pub unsafe fn apply_tev_tint_800d4790(this: usize, level: u32) {
     // observed: `fmuls f0,f2,f30` then `fctiwz f0,f0`; the low byte of the
     // integer is copied to all four bytes of the tint word.
     let shade = (read_const_f32(D267_F32_255) * normalized) as i32 as u8;
-    let mut tint = crate::platform::GuestLocal::new( [shade; 4]);
-    let mut tint_second = crate::platform::GuestLocal::new( [shade; 4]);
+    let mut tint = crate::platform::GuestLocal::at_frame(0x18, [shade; 4]);
+    let mut tint_second = crate::platform::GuestLocal::at_frame(0x10, [shade; 4]);
 
     let node = this + read_word(this, 0x770) as usize * 0x80 + 0x4A8;
-    platform::in_frame(0x8016_8710, || crate::resource::registry::m3d_bmdl_set_tev_color_all(node, 1, tint.as_mut_ptr() as usize, 0));
+    platform::call4(0x8016_8710, node as u32, 1, tint.as_mut_ptr() as u32, 0);
 
     let group = vcall0(this, 0x28) as usize;
-    platform::in_frame(0x8016_8710, || crate::resource::registry::m3d_bmdl_set_tev_color_all(
-        group,
+    platform::call4(
+        0x8016_8710,
+        group as u32,
         1,
-        tint_second.as_mut_ptr() as usize,
+        tint_second.as_mut_ptr() as u32,
         0,
-    ));
+    );
 
-    let mut header = crate::platform::GuestLocal::new( platform::in_frame(0x8016_8400, || crate::resource::registry::m3d_bmdl_get_res_mdl(node)));
+    let node = this + read_word(this, 0x770) as usize * 0x80 + 0x4A8;
+    let mut header =
+        crate::platform::GuestLocal::at_frame(0x24, platform::call1(0x8016_8400, node as u32));
     let mut index = 0u32;
     while index
         < platform::call1(
@@ -25369,8 +25383,8 @@ pub unsafe fn apply_tev_tint_800d4790(this: usize, level: u32) {
         ) as usize;
         let bias = read_word(element, 0x3C) as usize;
         let base = if bias == 0 { 0usize } else { element + bias };
-        let mut target = crate::platform::GuestLocal::new( (base + 0x20) as u32);
-        let mut color = crate::platform::GuestLocal::new( [0u8; 4]);
+        let mut target = crate::platform::GuestLocal::at_frame(0x20, (base + 0x20) as u32);
+        let mut color = crate::platform::GuestLocal::at_frame_unwritten(0x1C, [0u8; 4]);
         let _ = platform::call3(
             D267_FN_8023D300,
             (target.as_mut_ptr() as *mut u32) as usize as u32,
@@ -25381,7 +25395,9 @@ pub unsafe fn apply_tev_tint_800d4790(this: usize, level: u32) {
         // observed: `fctiwz` of `(f32)color[3] * normalized` written back to
         // byte 3 before the submission.
         color[3] = (color[3] as f32 * normalized) as i32 as u8;
-        platform::in_frame(0x8016_85E0, || crate::resource::registry::m3d_bmdl_set_tev_color(node, index, 2, color.as_ptr() as usize, 0));
+        let rgba = crate::platform::GuestLocal::at_frame(8, *color);
+        let node = this + read_word(this, 0x770) as usize * 0x80 + 0x4A8;
+        platform::call5(0x8016_85E0, node as u32, index, 2, rgba.as_ptr() as u32, 0);
         index += 1;
     }
 }
@@ -27348,7 +27364,7 @@ pub unsafe fn init_display_state_80157a30(this: usize) -> u32 {
     write_word(this, 0x3E0, 0xFFFF_FFFF);
     write_word(this, 0x434, 2);
 
-    platform::in_frame(0x8015_9880, || d_game_display_set_play_num(this, this + 0x3CC));
+    platform::call2(0x8015_9880, this as u32, (this + 0x3CC) as u32);
     let _ = platform::call2(C293_FN_80159960, this as u32, 0);
     let _ = platform::call2(C293_FN_80159AC0, this as u32, 0);
     let _ = platform::call2(C293_FN_80159CB0, this as u32, 0);
@@ -27371,7 +27387,7 @@ pub unsafe fn init_display_state_80157a30(this: usize) -> u32 {
 
     let _ = platform::call1(C293_FN_80158580, this as u32);
     let _ = platform::call1(C293_FN_80158480, this as u32);
-    platform::in_frame(0x800C_9500, || crate::game::stage::lyt_base_all_anime_end_setup(this + 0x70));
+    platform::call1(0x800C_9500, (this + 0x70) as u32);
 
     {
         let mode = read_global_word(G_HUD_MODE);
@@ -27398,7 +27414,7 @@ pub unsafe fn init_display_state_80157a30(this: usize) -> u32 {
         write_byte(this, 0x448, 1);
         c293_set_enabled(read_word(this, 0x4EC));
         c293_clear_enabled(read_word(this, 0x4F0));
-        platform::in_frame(0x800C_93D0, || crate::game::stage::lyt_base_reverse_anime_start_setup(this + 0x70, 0, 0));
+        platform::call3(0x800C_93D0, (this + 0x70) as u32, 0, 0);
     } else {
         write_byte(this, 0x448, 0);
         c293_clear_enabled(read_word(this, 0x4EC));
@@ -27436,7 +27452,7 @@ pub unsafe fn init_display_state_80157a30(this: usize) -> u32 {
     }
 
     if input_flags & 0x10 == 0 && input_flags & 0x8000_0000 == 0 {
-        if crate::engine::globals::d_sc_w_map_is_course_type(slot as i32, state, 2) == 0 {
+        if platform::call3(0x8010_2750, slot, state, 2) == 0 {
             c293_clear_enabled(read_word(this, 0x4F8));
         }
     }
@@ -27465,8 +27481,8 @@ pub unsafe fn init_display_state_80157a30(this: usize) -> u32 {
         index += 1;
     }
 
-    let mut out = crate::platform::GuestLocal::new( [0u32; 2]);
-    platform::in_frame(0x800B_50F0, || crate::game::stage::d_game_com_disp_size_scale(out.as_mut_ptr() as usize));
+    let mut out = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 2]);
+    platform::call1(0x800B_50F0, out.as_mut_ptr() as u32);
 
     let left = read_word(this, 0x524) as usize;
     write_float(left, 0x44, f32::from_bits(out[0]));
@@ -27557,11 +27573,11 @@ pub unsafe fn tick_display_anims_80157f90(this: usize) -> u32 {
         let _ = platform::call1(C293_FN_80158890, this as u32);
         let _ = vcall0(this + 0x390, 0x10);
 
-        if crate::game::stage::lyt_base_is_all_anime(this + 0x70) != 0
+        if platform::call1(0x800C_9640, (this + 0x70) as u32) != 0
             || read_byte(this, 0x450) != 0
             || read_byte(this, 0x451) != 0
         {
-            platform::in_frame(0x800C_9560, || crate::game::stage::lyt_base_anime_play(this + 0x70));
+            platform::call1(0x800C_9560, (this + 0x70) as u32);
             let vtable = read_word(this, 0x78) as usize;
             let entry = read_word(vtable, 0x10) as usize;
             let _ = platform::call1(entry, (this + 0x70) as u32);
@@ -27644,7 +27660,7 @@ pub unsafe fn draw_display_entry_801580a0(this: usize) -> u32 {
 /// # Confidence
 /// high - two instructions, both literal.
 pub unsafe fn call_lyt_base_do_delete_801580f0(this: usize) -> u32 {
-    crate::game::stage::lyt_base_do_delete(this + 0x70)
+    platform::call1(0x800C_9930, (this + 0x70) as u32)
 }
 
 /// Deleting destructor of the `dGameDisplay_c` scene object.
