@@ -375,6 +375,19 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
 
 ## Handoff log (newest first)
 
+- **2026-12-26, Claude (mothy), masks, branches and constants in `src/render/`:** the masks and shifts of all 490
+  bodies with an original address (1,139 `rlwinm`/`rlwimi`/`andi.` sites) were compared with the P1 listings by
+  script, and each suspect read (branch `team/bitsweep`). No further mask is one bit off. Corrected:
+  `0x802ABE00`, `0x802AFE40` (the children are skipped when the pane's flag `0x01` is clear and `param_2 & 1` is
+  set); `0x8028B6C0` (the arm where only the first key owns a ramp was missing); `0x80290CF0` (`1.0 - result`, and
+  2.0 = no hit for an unknown shape); `0x802A1090` (tangent `(v.y, -v.x, 0)` was never set, draw flag inverted);
+  `0x8029F900` (matrix entries 5 and 6 swapped, zero-length test); constants one step off in `0x80282040`,
+  `0x80283940`, `0x802925D0`, `0x80295A90`. The same mask comparison over 11,399 `d_basesNP` bodies outside
+  `src/world_map` and `src/render` (4,658 sites; mask sets and `mfcr` results only, not every branch) gave three more:
+  `0x80647E60` (table index `>> 28`, not `>> 26`), `0x806ED0F0` (`distance >= span`, was inverted), `0x806DA120`
+  (`>> 31`, not `>> 30`). A text search for the same misreading of `rlwinm 1,31,31` (it keeps the sign bit) gave
+  six in other files: `0x8003EB30` (state is not 2; was 0 from state 3 on), `0x8022A280` (sizes round to 32 bytes,
+  not 64), `0x8016B960`, `0x800E85A0`, `0x800E8370`, `0x800E8770`. Checked by listing and `check --lib` only, not run.
 - **2026-12-26, Claude (mothy), pane matrices in `src/render/gx_band.rs`:** `0x802ABA60` corrected after the P1
   listing (branch `team/textpane`). All five tests of the draw info's flag byte `+0x50` were one bit too low (now
   `0x10`, `0x20`, `0x80`, `0x40`, and `>> 6` for the saved bit); the children's alpha is passed on when the pane's

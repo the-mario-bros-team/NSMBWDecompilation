@@ -1285,12 +1285,12 @@ pub unsafe fn attach_line_train_actor_806ed080(this: usize, kind: u32) -> usize 
     found
 }
 
-/// Flags the cart whose accumulated `+0x16C` span reaches the requested
+/// Flags the first cart whose scaled `+0x16C` span is within the requested
 /// distance.
 ///
 /// Walks the `+0x1024` pointer array, adding each cart's `+0x16C` value to its
 /// predecessor and scaling the sum by `0x807CBF7C`; the first cart whose scaled
-/// span is **greater** than `distance` is flagged at `+0x17E`.
+/// span is not greater than `distance` is flagged at `+0x17E`, else the last.
 ///
 /// # Original
 /// - Ghidra: `FUN_806ed0f0` at `0x806ed0f0` (112 bytes)
@@ -1322,10 +1322,10 @@ pub unsafe fn flag_line_train_cart_806ed0f0(distance: f64, manager: usize) {
         let next_entry = ActUnk806ebdc0Next::at(next as usize).unk_0() as usize;
         let span = platform::read_f32(crate::platform::rel(0x807C_BF7C))
             * (DaLineTrainNextEntry::at(next_entry).unk_16c() + previous);
-        // observed 0x806ED11C..0x806ED12C: `cror 2,1,2` (distance >= span) and a
-        // branch-on-true to the continue path, so the cart is flagged when
-        // `distance < span`.
-        if distance < span as f64 {
+        // observed 0x806ED11C..0x806ED12C: `cror 2,1,2` (distance >= span), then
+        // `rlwinm.` and `beq` to the continue path when that is false, so the
+        // cart is flagged when `distance >= span`.
+        if distance >= span as f64 {
             platform::write_u8(ActUnk806ebdc0Cursor::at(cursor as usize).unk_0() as usize + 0x17E, 1);
             return;
         }

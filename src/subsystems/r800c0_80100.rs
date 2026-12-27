@@ -9374,7 +9374,7 @@ pub unsafe fn hermite_lookup_800e85a0(this: u32, f1: f32) -> f32 {
     let mut hi = count.wrapping_sub(1);
     while lo != hi.wrapping_sub(1) && lo != hi {
         let sum = lo.wrapping_add(hi);
-        let mid = ((sum.wrapping_add((sum >> 30) & 1)) as i32 >> 1) as u32;
+        let mid = ((sum.wrapping_add(sum >> 31)) as i32 >> 1) as u32;
         let mut node = head;
         let mut index = 0u32;
         while index < mid && index < count {
@@ -9492,7 +9492,7 @@ pub unsafe fn hermite_lookup_int_800e8370(this: u32, f1: f32) -> u32 {
     let mut hi = count.wrapping_sub(1);
     while lo != hi.wrapping_sub(1) && lo != hi {
         let sum = lo.wrapping_add(hi);
-        let mid = ((sum.wrapping_add((sum >> 30) & 1)) as i32 >> 1) as u32;
+        let mid = ((sum.wrapping_add(sum >> 31)) as i32 >> 1) as u32;
         let mut node = head;
         let mut index = 0u32;
         while index < mid && index < count {
@@ -9615,7 +9615,7 @@ pub unsafe fn hermite_vec3_lookup_800e8770(out: u32, curve: u32, f1: f32) {
     let mut hi = count.wrapping_sub(1);
     while lo != hi.wrapping_sub(1) && lo != hi {
         let sum = lo.wrapping_add(hi);
-        let mid = ((sum.wrapping_add((sum >> 30) & 1)) as i32 >> 1) as u32;
+        let mid = ((sum.wrapping_add(sum >> 31)) as i32 >> 1) as u32;
         let mut node = head;
         let mut index = 0u32;
         while index < mid && index < count {

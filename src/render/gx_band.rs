@@ -11517,10 +11517,10 @@ pub unsafe fn nw4r_snd_util_calc_lpf_freq(value: f32) -> u16 {
 
     // observed: sdata2 0x8042EB64 = 0.1356144f, 0x8042EB68 = 0.9f,
     // 0x8042EB6C = 0.03333334f.
-    if selected < 0.135_614_4 {
+    if selected < 0.135_614_38 {
         0x50
     } else if !(selected >= 0.9) {
-        let index = ((selected - 0.135_614_4) / 0.033_333_34) as i32;
+        let index = ((selected - 0.135_614_38) / 0.033_333_335) as i32;
         platform::read_u16(0x802F_CC00 + index as usize * 0x02)
     } else {
         16_000
@@ -14946,7 +14946,7 @@ pub unsafe fn nw4r_ef_particle_get_alpha_flick(this: usize) -> u32 {
             }
         }
         5 => {
-            let angle = 40.743_66 * (6.283_185 * phase as f32 / period as f32);
+            let angle = 40.743_664 * (6.283_185_5 * phase as f32 / period as f32);
             let wave = call_f32_ret(FN_80237BD0, angle);
             value = (128.0 + Nw4rEfEmitterResource::at(context).alpha_flick_amplitude() as f32 * wave) as u32;
         }
@@ -15504,7 +15504,7 @@ pub unsafe fn nw4r_ef_mtx_get_rotation(m: usize, out: usize) {
     let elevation = call_f32_ret(FN_802E496C, clamped);
     Nw4rMathVEC3::at(out).set_unk_4(elevation);
 
-    let planar = call_f32_ret(FN_80237C40, 40.743_66 * elevation);
+    let planar = call_f32_ret(FN_80237C40, 40.743_664 * elevation);
     // observed 0x80295B60: `cror 2,1,2` + `bne`, i.e. negative *or unordered*.
     if !(planar >= 1.175_494_4e-38) {
         let yaw = call_f32x2_ret(FN_802E4C04, Nw4rMathMTX34::at(m).unk_4(), Nw4rMathMTX34::at(m).unk_14());
@@ -16832,17 +16832,17 @@ pub unsafe fn nw4r_snd_voice_transform_dpl2_pan(x: f32, y: f32, _param_3: u32, o
     if distance < limit {
         if x < 0.0 {
             if 0.0 < d {
-                write_f32(out_a, (0.35 * (-d / x) - 0.85) * limit);
+                write_f32(out_a, (0.350_000_02 * (-d / x) - 0.85) * limit);
                 write_f32(out_b, -0.12 + (1.12 * -x));
             } else {
-                write_f32(out_a, (0.15 * (-d / x) - 0.85) * limit);
+                write_f32(out_a, (0.149_999_98 * (-d / x) - 0.85) * limit);
                 write_f32(out_b, -0.12 + ((2.0 * d) - (1.12 * x)));
             }
         } else if 0.0 < d {
-            write_f32(out_a, (0.85 + 0.35 * (-d / x)) * limit);
+            write_f32(out_a, (0.85 + 0.350_000_02 * (-d / x)) * limit);
             write_f32(out_b, -0.12 + (1.12 * x));
         } else {
-            write_f32(out_a, (0.85 + 0.15 * (-d / x)) * limit);
+            write_f32(out_a, (0.85 + 0.149_999_98 * (-d / x)) * limit);
             // observed 0x802820f4/0x802820fc: `2*d + 0.88*x` first, then
             // `-0.12 +` that sum (not `(-0.12 + 2*d) + 0.88*x`).
             write_f32(out_b, -0.12 + ((2.0 * d) + (0.88 * x)));
@@ -24992,7 +24992,6 @@ pub unsafe fn nw4r_ef_cross_check(
     // observed: sdata2 0x8042EC50 = 1.5f (hit limit; the export's
     // `unaff_r2 - 0x4430`), 0x8042EBA4 = 0.0f.
     let hit_limit = read_f32(F32_1_5_AT_8042EC50);
-    let zero = read_f32(F32_0_0_AT_8042EBA4);
 
     // observed: the selector byte is loaded once before the first switch and is
     // still in `r4` for every case, so all six classifiers see it.
@@ -25022,7 +25021,7 @@ pub unsafe fn nw4r_ef_cross_check(
 
     // observed: the delta pair is `point_to - point_from`, laid out as two
     // floats plus one scalar in the caller's frame.
-    let mut delta = crate::platform::GuestLocal::new( [zero; 3]);
+    let mut delta = crate::platform::GuestLocal::new( [0f32; 3]);
     delta[0] = Nw4rMathVEC3::at(point_to).unk_0() - Nw4rMathVEC3::at(point_from).unk_0();
     delta[1] = Nw4rMathVEC3::at(point_to).unk_4() - Nw4rMathVEC3::at(point_from).unk_4();
     delta[2] = Nw4rMathVEC3::at(point_to).unk_8() - Nw4rMathVEC3::at(point_from).unk_8();
@@ -25037,7 +25036,8 @@ pub unsafe fn nw4r_ef_cross_check(
         _ => 0,
     };
     let result = if sampler == 0 {
-        zero
+        // observed 0x80290DCC: the preset is 2.0, beyond the limit: no hit.
+        read_f32(F32_2_0_AT_8042EC2C)
     } else {
         call_f32ret_8(
             sampler,
@@ -25084,7 +25084,8 @@ pub unsafe fn nw4r_ef_cross_check(
         Nw4rMathVEC3::at(transformed).set_unk_8(Nw4rMathVEC3::at(transformed).unk_8() * Nw4rEfPostFieldInfo::at(state).unk_38());
 
         // observed: `0 - fraction` then `ps_muls0` over the three delta lanes.
-        let shrink = zero - result;
+        // observed 0x80290F54..0x80290F64: `1.0 - result`.
+        let shrink = read_f32(F32_1_0_AT_8042EC24) - result;
         let mut scaled = crate::platform::GuestLocal::new( [delta[0] * shrink, delta[1] * shrink, delta[2] * shrink]);
         call3(
             FN_801C1160,
@@ -28115,7 +28116,7 @@ pub unsafe fn nw4r_ef_draw_directional_strategy_draw_directional_billboard(scene
     let first_factory = crate::platform::guest_fn!(Nw4rEfDrawDirectionalStrategyUnk0::at(vtable).unk_10() as usize, fn(u32, u32, f32, f32, f32) -> usize);
     let next_factory = crate::platform::guest_fn!(Nw4rEfDrawDirectionalStrategyUnk0::at(vtable).unk_14() as usize, fn(u32, u32) -> usize);
 
-    let draw_flag = (Nw4rEfDrawDirectionalStrategy::at(scene).unk_d0() == 0) as u32;
+    let draw_flag = (Nw4rEfDrawDirectionalStrategy::at(scene).unk_d0() != 0) as u32;
 
     let mut billboard = crate::platform::GuestLocal::new( [0f32; 12]);
     platform::in_frame(0x8029_4440, || nw4r_ef_particle_manager_calc_global_mtx(descriptor, billboard.as_mut_ptr() as usize));
@@ -28212,7 +28213,18 @@ pub unsafe fn nw4r_ef_draw_directional_strategy_draw_directional_billboard(scene
             nw4r_math_vec3_as(normal.as_mut_ptr() as usize, vector.as_ptr() as usize);
             let mut tangent = crate::platform::GuestLocal::new( [0f32; 3]);
             let mut binormal = crate::platform::GuestLocal::new( [0f32; 3]);
-            if platform::in_frame(0x802A_08A0, || nw4r_ef_draw_strategy_impl_normalize(normal.as_ptr() as usize)) == 0 {
+            // observed 0x802A13DC..0x802A1410: the normal is normalised without a
+            // test; the branch is on the length of `(v.y, -v.x, 0)`.
+            platform::in_frame(0x802A_08A0, || nw4r_ef_draw_strategy_impl_normalize(normal.as_ptr() as usize));
+            let mut flat = crate::platform::GuestLocal::new( [0f32; 3]);
+            nw4r_math_vec3_ctor_802a0890(
+                flat.as_mut_ptr() as usize,
+                vector[1] as f64,
+                -vector[0] as f64,
+                0.0,
+            );
+            nw4r_math_vec3_as(tangent.as_mut_ptr() as usize, flat.as_ptr() as usize);
+            if platform::in_frame(0x802A_08A0, || nw4r_ef_draw_strategy_impl_normalize(tangent.as_ptr() as usize)) == 0 {
                 platform::in_frame(0x802A_1050, || nw4r_math_vec3_cross(
                     tangent.as_mut_ptr() as usize,
                     vector.as_ptr() as usize,
@@ -28846,9 +28858,8 @@ unsafe fn band_key_blend(mode: u8, t: f32, from: f32, to: f32) -> f32 {
 /// # Confidence
 /// medium - every offset, constant and arithmetic step is literal in the export
 /// and the frame resolver is shared with the byte sampler, but the role of the
-/// per-entry mode byte is still inferred: the shipped export hoists the
-/// "second key has no ramp" test, so only its three live arms are reproduced
-/// here (see the coverage doc for the unreachable fourth block).
+/// per-entry mode byte is still inferred. All four arms of the two mode bytes
+/// are read from the listing.
 pub unsafe fn nw4r_ef_anim_curve_execute_rotate(desc: usize, out: usize, index: u32, salt: u32, frames: u32) {
     // observed: sdata2 0x8042EBE8 = 0.0f, 0x8042EC04 = FLT_EPSILON,
     // 0x8042EC0C = 3.0f, 0x8042EC10 = 2.0f, 0x8042EC14 = 1.5f,
@@ -29014,9 +29025,9 @@ pub unsafe fn nw4r_ef_anim_curve_execute_rotate(desc: usize, out: usize, index: 
     let mut dest = out;
     let mut bit = 1u32;
 
-    // observed: the mode byte lives on the *second* key of a segment, so the
-    // three live arms are "no ramp", "ramp on the second key" and "both".
-    if mode_second == 0 {
+    // observed: four arms, by which of the two keys owns a ramp record: none,
+    // the first, the second, both.
+    if mode_first == 0 && mode_second == 0 {
         while bit <= highest {
             if mask & bit != 0 {
                 let blended = band_key_blend(
@@ -29031,6 +29042,53 @@ pub unsafe fn nw4r_ef_anim_curve_execute_rotate(desc: usize, out: usize, index: 
             }
             modes += 1;
             dest += 4;
+            bit = bit_step(bit);
+        }
+        return;
+    }
+
+    if mode_second == 0 {
+        // observed 0x8028BF34..0x8028C19C: only the first key owns a ramp record.
+        let key = platform::read_u16(values_first) as u32;
+        let mut seed = key_hash(salt, track_salt, cell_a, key);
+        let mut ramp;
+        if mode_first & 2 == 0 {
+            ramp = desc + Nw4rEfAnimCurveHeader::OFFSET_KEY_COUNT + key as usize * ramp_stride + base_offset;
+        } else {
+            let limit = platform::read_u16(wrap) as u32;
+            ramp = wrap.wrapping_add(ramp_stride.wrapping_mul((seed >> 16).checked_rem(limit).unwrap_or(seed >> 16) as usize));
+            seed = seed.wrapping_mul(0x0003_43fd).wrapping_add(0x0026_9ec3);
+        }
+        let mut pair = ramp + 4;
+        let dither = RecNw4rEfAnimCurveExecuteRotatePair::at(pair).unk_0(stride) != 0;
+        let mut state = seed;
+        if dither {
+            state = seed.wrapping_mul(0x0003_43fd).wrapping_add(0x0026_9ec3);
+        }
+        let negate = dither && (seed & 0x1_0000) == 0;
+        while bit <= highest {
+            if mask & bit != 0 {
+                let value = read_f32(pair);
+                let delta = RecNw4rEfAnimCurveExecuteRotatePair::at(pair).unk_4();
+                pair += 8;
+                let mut sampled = value + delta * ((state >> 16) as f32);
+                if negate {
+                    sampled = -sampled;
+                }
+                let blended = band_key_blend(
+                    platform::read_u8(modes),
+                    t,
+                    sampled,
+                    read_f32(values_second),
+                );
+                write_f32(dest, blended);
+                values_second += 4;
+            }
+            modes += 1;
+            dest += 4;
+            if flags & 4 == 0 {
+                state = state.wrapping_mul(0x0003_43fd).wrapping_add(0x0026_9ec3);
+            }
             bit = bit_step(bit);
         }
         return;
@@ -31424,8 +31482,8 @@ pub unsafe fn nw4r_ef_draw_directional_strategy_draw_directional(scene: usize, c
             ];
             let squared = square_length(&delta);
             // observed: an exact `1.0` length skips the reciprocal square root.
-            let length = if squared == 1.0 {
-                1.0
+            let length = if squared <= 0.0 {
+                0.0
             } else {
                 squared * rsqrt(squared)
             };
@@ -31464,9 +31522,9 @@ pub unsafe fn nw4r_ef_draw_directional_strategy_draw_directional(scene: usize, c
             side[2] = rotation[2] * scale_x;
             side[3] = phase_x + (-rotation[0] * px - rotation[1] * py);
             side[4] = rotation[4] * scale_x;
-            side[5] = rotation[6] * py_scale;
-            side[6] = rotation[5] * scale_x;
-            side[7] = phase_y + (-rotation[4] * px - rotation[6] * py);
+            side[5] = rotation[5] * py_scale;
+            side[6] = rotation[6] * scale_x;
+            side[7] = phase_y + (-rotation[4] * px - rotation[5] * py);
             side[8] = rotation[8] * scale_x;
             side[9] = rotation[9] * py_scale;
             side[10] = rotation[10] * scale_x;
@@ -31479,9 +31537,9 @@ pub unsafe fn nw4r_ef_draw_directional_strategy_draw_directional(scene: usize, c
             side[2] = rotation[1] * scale_x;
             side[3] = phase_x + (-rotation[0] * px - rotation[2] * py);
             side[4] = rotation[4] * scale_x;
-            side[5] = rotation[5] * scale_y;
-            side[6] = rotation[6] * scale_x;
-            side[7] = -rotation[4] * px - rotation[5] * py;
+            side[5] = rotation[6] * scale_y;
+            side[6] = rotation[5] * scale_x;
+            side[7] = -rotation[4] * px - rotation[6] * py;
             side[8] = rotation[8] * scale_x;
             side[9] = rotation[10] * scale_y;
             side[10] = rotation[9] * scale_x;
@@ -33357,7 +33415,8 @@ pub unsafe fn update_window_and_children_802abd60(window: usize, param_2: u32) {
 
 /// Runs the window's own `+0x20` draw hook, then the children's `+0x1C`.
 ///
-/// The children are drawn only when `+0xBB` bit 0 or `param_2` bit 0 is set.
+/// The children are skipped only when `+0xBB` bit 0 is clear while `param_2`
+/// bit 0 is set (`0x802ABE34..0x802ABE40`).
 /// The self hook always runs first.
 ///
 /// # Original (untabled)
@@ -33386,7 +33445,7 @@ pub unsafe fn draw_pane_and_children_802abe00(window: usize, param_2: u32) {
     call2(Nw4rLytPaneVtable::at(table).unk_20() as usize, window as u32, param_2);
 
     let flags = Nw4rLytPane::at(window).flags();
-    if (flags & 0x01) == 0 && (param_2 & 0x01) == 0 {
+    if (flags & 0x01) == 0 && (param_2 & 0x01) != 0 {
         return;
     }
 
@@ -33739,8 +33798,8 @@ pub unsafe fn draw_window_pane_802afc60(window: usize, param_2: u32) {
 /// Runs the base traverse hook, then the child array's `+0x1C` draw hook.
 ///
 /// `0x802ABE90(window, param_2)` handles the `+0x20` list and the `+0x28`
-/// sub-object. When `+0xBB` bit 0 or `param_2` bit 0 is set, every entry of the
-/// `+0x100` array is sent to virtual `+0x1C` with `param_2`.
+/// sub-object. Unless `+0xBB` bit 0 is clear while `param_2` bit 0 is set, every
+/// entry of the `+0x100` array is sent to virtual `+0x1C` with `param_2`.
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row for `0x802AFE40`.
@@ -33768,7 +33827,7 @@ pub unsafe fn animate_window_and_frame_materials_802afe40(window: usize, param_2
     platform::in_frame(0x802A_BE90, || nw4r_lyt_pane_animate_self(window, param_2));
 
     let flags = Nw4rLytPane::at(window).flags();
-    if (flags & 0x01) == 0 && (param_2 & 0x01) == 0 {
+    if (flags & 0x01) == 0 && (param_2 & 0x01) != 0 {
         return;
     }
 

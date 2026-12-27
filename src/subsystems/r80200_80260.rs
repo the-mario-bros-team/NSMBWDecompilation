@@ -5742,7 +5742,7 @@ pub unsafe fn draw_queue_a_80236a10(queue: usize, arg4: u32, arg5: u32, arg6: u3
 // 0x8022A280 - reserve and fill a byte range in the `+0x14`/`+0x18` buffer
 // ---------------------------------------------------------------------------
 
-/// Reserves a 64-byte-aligned range in the object's buffer, calls the
+/// Reserves a 32-byte-aligned range in the object's buffer, calls the
 /// `0x801CAA30` writer and returns whether it succeeded.
 ///
 /// # Original (untabled)
@@ -5752,12 +5752,12 @@ pub unsafe fn draw_queue_a_80236a10(queue: usize, arg4: u32, arg5: u32, arg6: u3
 /// - Table: none - no data word names the address; `work/phase15/deferred/d06.tsv`
 ///   lists it as a deferred start, and the preceding word is zero.
 /// - Observed: `r8 = [this+0x18]` (used), `r9 = [this+0x14]` (limit); the size
-///   is `(used + arg5 + 31) & ~63`, clamped to `(limit - used + 31) & ~63` when
-///   it exceeds `(limit + 31) & ~63`; `[this+0xC] = arg6` and `[this+0x10] =
+///   is `arg5`, clamped to `(limit - used + 31) & ~31` when
+///   `(used + arg5 + 31) & ~31` exceeds `(limit + 31) & ~31`; `[this+0xC] = arg6` and `[this+0x10] =
 ///   arg7`; the same clamp runs again with the reloaded bound; `[this+0x6C] =
 ///   1`; `bl 0x801CAA30(this+0x28, arg4, size, used, 0x80239ED0,
-///   [this+0x68])`; `neg`/`or`/`rlwinm 1,31,31` reduce its result to bit 30;
-///   a set bit calls `0x80229D60(this+0x14, size)`, otherwise `[this+0x6C] =
+///   [this+0x68])`; `neg`/`or`/`rlwinm 1,31,31` reduce its result to
+///   "not zero"; that calls `0x80229D60(this+0x14, size)`, otherwise `[this+0x6C] =
 ///   0`; the flag is returned.
 ///
 /// # Arguments
@@ -5768,11 +5768,11 @@ pub unsafe fn draw_queue_a_80236a10(queue: usize, arg4: u32, arg5: u32, arg6: u3
 /// * `arg7` - second word stored at `this+0x10` (r7).
 ///
 /// # Returns
-/// The `(neg|value) >> 30 & 1` flag (`r3`).
+/// `1` when the writer returned non-zero, else `0` (`r3`).
 ///
 /// # Confidence
 /// medium - every alignment mask, clamp, store and call is literal; the
-/// callback's meaning and the bit-30 reduction are inferred from the code.
+/// callback's meaning is inferred from the code.
 pub unsafe fn read_file_async_8022a280(
     this: u32,
     source: u32,
@@ -5784,19 +5784,19 @@ pub unsafe fn read_file_async_8022a280(
     let mut size = length;
     let used = obj8022a280.unk_18();
     let limit = obj8022a280.unk_14();
-    let end = used.wrapping_add(size).wrapping_add(31) & !63;
-    let capacity = limit.wrapping_add(31) & !63;
+    let end = used.wrapping_add(size).wrapping_add(31) & !31;
+    let capacity = limit.wrapping_add(31) & !31;
     if end > capacity {
-        size = limit.wrapping_sub(used).wrapping_add(31) & !63;
+        size = limit.wrapping_sub(used).wrapping_add(31) & !31;
     }
     let used = obj8022a280.unk_18();
     let limit = obj8022a280.unk_14();
     obj8022a280.set_unk_c(arg6);
     obj8022a280.set_unk_10(arg7);
-    let end = used.wrapping_add(size).wrapping_add(31) & !63;
-    let capacity = limit.wrapping_add(31) & !63;
+    let end = used.wrapping_add(size).wrapping_add(31) & !31;
+    let capacity = limit.wrapping_add(31) & !31;
     if end > capacity {
-        size = limit.wrapping_sub(used).wrapping_add(31) & !63;
+        size = limit.wrapping_sub(used).wrapping_add(31) & !31;
     }
     obj8022a280.set_unk_6c(1);
     let callback_state = obj8022a280.unk_68();
@@ -5809,8 +5809,7 @@ pub unsafe fn read_file_async_8022a280(
         0x8022_9ED0,
         callback_state,
     );
-    let mixed = result.wrapping_neg() | result;
-    let flag = (mixed >> 30) & 1;
+    let flag = (result != 0) as u32;
     if flag != 0 {
         platform::call2(0x8022_9D60, this.wrapping_add(0x14), size);
     } else {
