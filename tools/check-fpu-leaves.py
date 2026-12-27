@@ -237,7 +237,8 @@ def address_constants(module):
     """Only unambiguous module-level literal addresses."""
     result = {}
     for name, addr in re.findall(
-        r"(?m)^const (\w+): usize = (0x[0-9a-fA-F_]+);$", module_text(module)
+        r"(?m)^(?:pub\(crate\) )?const (\w+): usize = (0x[0-9a-fA-F_]+);$",
+        module_text(module),
     ):
         result[name] = addr if name not in result else None
     return result
@@ -254,9 +255,52 @@ def rel_text():
     }
 
 
+@cache
+def game_import(module):
+    """Resolve a unique top-level game-module glob."""
+    imports = re.findall(r"(?m)^use crate::(game::\w+)::\*;", module_text(module))
+    return imports[0] if len(imports) == 1 else None
+
+
+@cache
+def abi_macro(n):
+    """Verify the integer-only macro expansion before treating it as callN."""
+    args = ["$" + letter for letter in "abcdef"[:n]]
+    params = ", ".join(arg + ":expr" for arg in args)
+    casts = ", ".join(arg + " as u32" for arg in args)
+    expected = (
+        f"macro_rules! abi_call{n} {{ ($addr:expr, {params} $(,)?) => {{ "
+        f"platform::call{n}($addr, {casts}) }}; }}"
+    )
+    text = module_text("game::bases")
+    return (
+        text.count(f"macro_rules! abi_call{n} ") == 1
+        and expected in " ".join(text.split())
+        and f"pub(crate) use abi_call{n};" in text
+    )
+
+
+@cache
+def imports_platform(module, binding):
+    direct = "platform" if binding == "self" else "platform::" + binding
+    pattern = (
+        rf"use crate::(?:{direct}\s*;|platform::\s*\{{[^{{}};]*\b{binding}\s*[,}}])"
+    )
+    parent = game_import(module)
+    return re.search(r"(?m)^(?:pub\(crate\) )?" + pattern, module_text(module)) or (
+        parent and re.search(r"(?m)^pub\(crate\) " + pattern, module_text(parent))
+    )
+
+
 def integer_call_args(module, source, targets, rel=None):
     """Resolve platform calls and leave all arguments in the Rust scan."""
-    text = module_text(module)
+    parent = game_import(module)
+    if parent == "game::bases" and "abi_call" in source:
+        for n in range(1, 7):
+            if f"abi_call{n}!" in source and abi_macro(n):
+                source = re.sub(
+                    rf"(?<![\w.:])abi_call{n}!", f"platform::call{n}", source
+                )
     calls = list(
         re.finditer(
             r"(?<![\w.:])((?:crate::)?platform::)?(call[0-8])\s*"
@@ -277,7 +321,10 @@ def integer_call_args(module, source, targets, rel=None):
             if not addr.startswith("0x"):
                 if re.search(rf"\b{addr}\b\s*(?::|=)", source):
                     return ""
-                addr = address_constants(module).get(addr)
+                local = address_constants(module)
+                if addr not in local and parent:
+                    local = address_constants(parent)
+                addr = local.get(addr)
                 if not addr:
                     return ""
             if rel and int(addr, 16) in rel.values():
@@ -287,11 +334,7 @@ def integer_call_args(module, source, targets, rel=None):
             return ""
         if call[1] != "crate::platform::":
             binding = "self" if call[1] else call[2]
-            direct = "platform" if call[1] else "platform::" + binding
-            if not re.search(
-                rf"(?m)^use crate::(?:{direct}\s*;|platform::\s*\{{[^{{}};]*\b{binding}\s*[,}}])",
-                text,
-            ):
+            if not imports_platform(module, binding):
                 return ""
             if not call[1] and re.search(
                 rf"\b{binding}\b(?!\s*\()", source[: call.start()]
@@ -381,7 +424,7 @@ def rust_integer(path, depth=0, source=None, *, targets=None, rel=None):
             methods, _, fields = accessors()
             chain = re.search(r"\.(\w+)\(\)\s*\.$", prefix)
             receiver = re.search(
-                r"(\w+)::at\([^();]*\)\s*\.$|(\w+)\s*\.$",
+                r"(\w+)::at\((?:[^();]|\([^();]*\))*\)\s*\.$|(\w+)\s*\.$",
                 prefix[: chain.start() + 1] if chain else prefix,
             )
             if receiver:
@@ -416,6 +459,14 @@ def rust_integer(path, depth=0, source=None, *, targets=None, rel=None):
                 module_text(module),
             )
             and rust_integer("runtime::os::sda2", depth + 1)
+        ):
+            continue
+        if (
+            module == "player::player_base"
+            and fn == "event_flag_word"
+            and not prefix.endswith("::")
+            and "use crate::game::player::*;" in module_text(module)
+            and rust_integer("game::player::event_flag_word", depth + 1)
         ):
             continue
         if prefix.endswith("::") or not rust_integer(module + "::" + fn, depth + 1):
@@ -726,6 +777,31 @@ def linked_calls(pc, code):
     return targets
 
 
+def registry_lookup(path, targets, entries):
+    """Two direct Rust calls, one inside in_frame. Pin the lookup and its callee."""
+    module = "resource::registry::"
+    lookups = {
+        module + "f_manager_search_base_by_id": (
+            0x80162C30,
+            "f_li_mg_ba_search_node_by_id",
+            "516ec5e5157387daec71684e985f8f22df9c81db4686d961694a31abd6320141",
+        ),
+        module + "f_manager_search_base_by_prof_name": (
+            0x80163090,
+            "f_tr_mg_ba_search_node_by_prof_name",
+            "c1d34b915cc0e24e0c07cf44bbea783700f01e139929fb5c300b61ac37ce5e92",
+        ),
+    }
+    if path not in lookups:
+        return False
+    pc, name, digest = lookups[path]
+    return (
+        targets == [pc]
+        and entries[pc] == (0, pc, module + name)
+        and reviewed(functions(module[:-2]).get(path[len(module) :], ""), digest)
+    )
+
+
 def analyze(args):
     segments = list(executable(args.elf.read_bytes()))
     ram = args.ram.read_bytes()
@@ -834,7 +910,7 @@ def analyze(args):
     # replacements or special memory wrappers as intermediate callees.
     # Each pass sees only the previous depths so cycles cannot bootstrap.
     proven = set(leaves)
-    for _ in range(3):
+    for _ in range(5):
         layer = set()
         for pc, targets in linked.items():
             if pc in proven or pc in reasons or not proven.issuperset(targets):
@@ -849,8 +925,14 @@ def analyze(args):
                         break
                     rel[start + offset] = target
             else:
-                if rust_integer(path, targets=targets, rel=rel):
+                if rust_integer(path, targets=targets, rel=rel) or registry_lookup(
+                    path, targets, entries
+                ):
                     layer.add(pc)
+                elif set(targets) <= leaves.keys() and rust_integer(path):
+                    # Same as an inline tail replacement: the entire Rust
+                    # body resolves without any guest calls. Never chain it.
+                    shallow[pc] = entries[pc]
                 else:
                     reasons[pc] = "unverified Rust"
         shallow.update((pc, entries[pc]) for pc in layer)
