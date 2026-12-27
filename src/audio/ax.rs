@@ -20989,8 +20989,11 @@ pub unsafe fn snd_bgm_mgr_start_game_state_bgm(param_1: u32) {
                 FN_8027A200,
                 manager + (GlobalSdaSoundSystem::OFFSET_UNK_908) as u32,
             );
-            platform::in_frame(0x8019_E2E0, || snd_bgm_mgr_start_prepared_bgm(param_1));
-            platform::in_frame(0x8019_E6F0, || snd_bgm_mgr_change_bgm_track(param_1));
+            // `mr r3,r31` / `bl 0x8019E2E0`, then `bl 0x8019E6F0`: called through
+            // their addresses, as the listing does (both are bodies of their own;
+            // the first's return value is dropped).
+            platform::call1(0x8019_E2E0, param_1);
+            platform::call1(0x8019_E6F0, param_1);
         }
         2 => {
             platform::in_frame(0x8019_5F10, || snd_audio_mgr_stop_all_bgm(manager, 0));

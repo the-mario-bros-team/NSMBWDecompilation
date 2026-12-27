@@ -392,6 +392,17 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+- **2026-12-27, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 19:**
+  - **Layout views wrap at 32 bits:** `tools/gen-layout-views.mjs` now emits `ea(self.addr, OFF)` /
+    `ea_index(self.addr, OFF, index, stride)` (`u32` `wrapping_add`/`wrapping_mul`, then `as usize`) and
+    `self.addr.wrapping_add(OFF as u32)` for sub-views, as PowerPC effective addresses wrap. `src/game/layouts.rs`
+    regenerated (~83k accessor lines; no other change). The generator also now reproduces the test names that
+    `eb691cf0` renamed by hand (the first of two colliding names gets `_view`), so a rerun gives the committed file.
+    This is the cause of the 8 "address arithmetic leaves 32 bits" `untested` bodies from round 18.
+  - **`0x8019E4C0`:** state 1 now calls `0x8019E2E0` and `0x8019E6F0` through `platform::call1`, as the listing's
+    `bl`s do, so both sides show the same call list (was the only `suspect`).
+  - `cargo check -j 4 -p native-hooks -p diff-test` passed; not re-run in `diff-test` here (v28 on 32GBULTRA7).
+
 - **2026-12-27, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 18:** `diff-test` suspect/untested sweep.
   - **`0x8019E4C0` suspect:** not a wrong call target. The Rust runs `0x8019E2E0`/`0x8019E6F0` as Rust, so its
     guest-call list shows their callees; `diff-test` then runs them for real, reaches `0x8027FC50` ("takes a local"),

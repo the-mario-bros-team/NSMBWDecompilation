@@ -6,7 +6,7 @@
 //
 // A view is a 32-bit guest pointer plus big-endian accessors. Nothing is copied
 // or reinterpreted; every getter/setter calls the platform's byte-ordered
-// read/write helpers on `self.addr + offset`.
+// read/write helpers on `self.addr + offset`, computed in 32 bits as the PowerPC does.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -99,27 +99,34 @@ src += '//!\n';
 src += '//! Each view is a 32-bit guest address plus big-endian accessors. The object\n';
 src += '//! stays in guest RAM; nothing is copied or reinterpreted.\n\n';
 src += 'use crate::platform;\n\n';
+// Effective addresses wrap at 32 bits, as the PowerPC computes them (`lwz r3,8(r4)` with
+// `r4 = 0xFFFFFFFC` reads `0x4`); a plain `usize` sum would leave the guest address space.
+src += '/// `base + offset`, wrapping at 32 bits like a PowerPC effective address.\n';
+src += '#[inline(always)]\nfn ea(base: u32, offset: usize) -> usize {\n    base.wrapping_add(offset as u32) as usize\n}\n\n';
+src += '/// `base + offset + index * stride`, wrapping at 32 bits like a PowerPC effective address.\n';
+src += '#[inline(always)]\nfn ea_index(base: u32, offset: usize, index: usize, stride: u32) -> usize {\n';
+src += '    base.wrapping_add(offset as u32).wrapping_add((index as u32).wrapping_mul(stride)) as usize\n}\n\n';
 
 // shared vector views
 src += '#[derive(Clone, Copy)]\npub struct Vec3 { pub addr: u32 }\n';
 src += 'impl Vec3 {\n';
 for (const [i, c] of ['x', 'y', 'z'].entries()) {
-  src += `    #[inline] pub unsafe fn ${c}(&self) -> f32 { platform::read_f32(self.addr as usize + ${i * 4}) }\n`;
-  src += `    #[inline] pub unsafe fn set_${c}(&self, v: f32) { platform::write_f32(self.addr as usize + ${i * 4}, v) }\n`;
+  src += `    #[inline] pub unsafe fn ${c}(&self) -> f32 { platform::read_f32(ea(self.addr, ${i * 4})) }\n`;
+  src += `    #[inline] pub unsafe fn set_${c}(&self, v: f32) { platform::write_f32(ea(self.addr, ${i * 4}), v) }\n`;
 }
 src += '}\n\n';
 src += '#[derive(Clone, Copy)]\npub struct Vec2 { pub addr: u32 }\n';
 src += 'impl Vec2 {\n';
 for (const [i, c] of ['x', 'y'].entries()) {
-  src += `    #[inline] pub unsafe fn ${c}(&self) -> f32 { platform::read_f32(self.addr as usize + ${i * 4}) }\n`;
-  src += `    #[inline] pub unsafe fn set_${c}(&self, v: f32) { platform::write_f32(self.addr as usize + ${i * 4}, v) }\n`;
+  src += `    #[inline] pub unsafe fn ${c}(&self) -> f32 { platform::read_f32(ea(self.addr, ${i * 4})) }\n`;
+  src += `    #[inline] pub unsafe fn set_${c}(&self, v: f32) { platform::write_f32(ea(self.addr, ${i * 4}), v) }\n`;
 }
 src += '}\n\n';
 src += '#[derive(Clone, Copy)]\npub struct Ang3 { pub addr: u32 }\n';
 src += 'impl Ang3 {\n';
 for (const [i, c] of ['x', 'y', 'z'].entries()) {
-  src += `    #[inline] pub unsafe fn ${c}(&self) -> i16 { platform::read_u16(self.addr as usize + ${i * 2}) as i16 }\n`;
-  src += `    #[inline] pub unsafe fn set_${c}(&self, v: i16) { platform::write_u16(self.addr as usize + ${i * 2}, v as u16) }\n`;
+  src += `    #[inline] pub unsafe fn ${c}(&self) -> i16 { platform::read_u16(ea(self.addr, ${i * 2})) as i16 }\n`;
+  src += `    #[inline] pub unsafe fn set_${c}(&self, v: i16) { platform::write_u16(ea(self.addr, ${i * 2}), v as u16) }\n`;
 }
 src += '}\n\n';
 
@@ -146,7 +153,7 @@ for (const c of classes) {
 
     // A field with a `stride` is an array: its accessors take an index (no bounds check, as in the game).
     if (f.stride != null) {
-      const at = `self.addr as usize + Self::OFFSET_${id.toUpperCase()} + index * 0x${f.stride.toString(16)}`;
+      const at = `ea_index(self.addr, Self::OFFSET_${id.toUpperCase()}, index, 0x${f.stride.toString(16)})`;
       src += `    pub const STRIDE_${id.toUpperCase()}: usize = 0x${f.stride.toString(16)};\n`;
       if (PRIM[f.type]) {
         const [ty, rd, wr] = PRIM[f.type];
@@ -166,44 +173,48 @@ for (const c of classes) {
 
     if (VEC[f.type]) {
       const v = VEC[f.type];
-      src += `    #[inline] pub fn ${id}(&self) -> ${v.ty} { ${v.ty} { addr: self.addr + Self::OFFSET_${id.toUpperCase()} as u32 } }\n`;
+      src += `    #[inline] pub fn ${id}(&self) -> ${v.ty} { ${v.ty} { addr: self.addr.wrapping_add(Self::OFFSET_${id.toUpperCase()} as u32) } }\n`;
       continue;
     }
     if (PRIM[f.type]) {
       const [ty, rd, wr, cast] = PRIM[f.type];
       let get;
-      if (f.type === 'bool') get = `platform::${rd}(self.addr as usize + Self::OFFSET_${id.toUpperCase()}) != 0`;
-      else if (['s8', 'i8', 's16', 'i16'].includes(f.type)) get = `platform::${rd}(self.addr as usize + Self::OFFSET_${id.toUpperCase()}) as ${ty}`;
-      else get = `platform::${rd}(self.addr as usize + Self::OFFSET_${id.toUpperCase()})`;
+      if (f.type === 'bool') get = `platform::${rd}(ea(self.addr, Self::OFFSET_${id.toUpperCase()})) != 0`;
+      else if (['s8', 'i8', 's16', 'i16'].includes(f.type)) get = `platform::${rd}(ea(self.addr, Self::OFFSET_${id.toUpperCase()})) as ${ty}`;
+      else get = `platform::${rd}(ea(self.addr, Self::OFFSET_${id.toUpperCase()}))`;
       let set;
-      if (f.type === 'bool') set = `platform::${wr}(self.addr as usize + Self::OFFSET_${id.toUpperCase()}, if v { 1 } else { 0 })`;
-      else if (['s8', 'i8', 's16', 'i16'].includes(f.type)) set = `platform::${wr}(self.addr as usize + Self::OFFSET_${id.toUpperCase()}, v as u${ty === 'i8' ? 8 : 16})`;
-      else set = `platform::${wr}(self.addr as usize + Self::OFFSET_${id.toUpperCase()}, v)`;
+      if (f.type === 'bool') set = `platform::${wr}(ea(self.addr, Self::OFFSET_${id.toUpperCase()}), if v { 1 } else { 0 })`;
+      else if (['s8', 'i8', 's16', 'i16'].includes(f.type)) set = `platform::${wr}(ea(self.addr, Self::OFFSET_${id.toUpperCase()}), v as u${ty === 'i8' ? 8 : 16})`;
+      else set = `platform::${wr}(ea(self.addr, Self::OFFSET_${id.toUpperCase()}), v)`;
       src += `    #[inline] pub unsafe fn ${id}(&self) -> ${ty} { ${get} }\n`;
       src += `    #[inline] pub unsafe fn set_${id}(&self, v: ${ty}) { ${set} }\n`;
       continue;
     }
     if (byName.has(f.type)) {
       const v = structIdent(f.type);
-      src += `    #[inline] pub fn ${id}(&self) -> ${v} { ${v} { addr: self.addr + Self::OFFSET_${id.toUpperCase()} as u32 } }\n`;
+      src += `    #[inline] pub fn ${id}(&self) -> ${v} { ${v} { addr: self.addr.wrapping_add(Self::OFFSET_${id.toUpperCase()} as u32) } }\n`;
       continue;
     }
     // Guest pointer or a sub-object whose layout is not defined yet: expose its address.
     const ret = /[*]/.test(f.type) ? 'u32' : 'u32';
-    src += `    #[inline] pub fn ${id}${/[*]/.test(f.type) ? '' : '_addr'}(&self) -> ${ret} { self.addr + Self::OFFSET_${id.toUpperCase()} as u32 }\n`;
+    src += `    #[inline] pub fn ${id}${/[*]/.test(f.type) ? '' : '_addr'}(&self) -> ${ret} { self.addr.wrapping_add(Self::OFFSET_${id.toUpperCase()} as u32) }\n`;
   }
   src += '}\n\n';
 }
 
 // per-class size/offset tests
 src += '#[cfg(test)]\nmod tests {\n    use super::*;\n';
-// Two class names can snake-case to the same test name; the later one gets `_view`.
-const taken = new Set();
+// Two class names can snake-case to the same test name (`XxxC` and `Xxx_c`); the first one gets
+// `_view` (the names in use since eb691cf0).
+const uses = new Map();
+for (const c of classes) uses.set(snake(c.name), (uses.get(snake(c.name)) ?? 0) + 1);
+const named = new Set();
 for (const c of classes) {
   const s = structIdent(c.name);
-  let name = `${snake(c.name)}_layout`;
-  if (taken.has(name)) name = `${snake(c.name)}_view_layout`;
-  taken.add(name);
+  const base = snake(c.name);
+  let name = `${base}_layout`;
+  if (uses.get(base) > 1 && !named.has(base)) name = `${base}_view_layout`;
+  named.add(base);
   src += `\n    #[test]\n    fn ${name}() {\n`;
   if (c.size != null) src += `        assert_eq!(${s}::SIZE, 0x${c.size.toString(16)});\n`;
   for (const f of c.fields) {
