@@ -19186,19 +19186,19 @@ pub unsafe fn set_anim_link_disabled_80183550(object: usize, _a4: u32, flag: u32
 /// - Evidence: `work/wave285/b_dis.txt`.
 ///
 /// # Arguments
-/// - `object`: receiver whose `+0x14` slot is called.
-/// - `other`: argument forwarded as the first call parameter.
+/// - `object`: argument forwarded in `r4`.
+/// - `other`: receiver whose `+0x14` slot is called.
 ///
 /// # Returns
 /// The forwarded result.
 ///
 /// # Safety
-/// `object` must expose a callable `+0x14` slot.
+/// `other` must expose a callable `+0x14` slot.
 ///
 /// # Confidence
 /// high - one vtable load, one `bcctr` and the argument copy are literal.
 pub unsafe fn call_slot_14_801833c0(object: usize, other: usize) -> u32 {
-    platform::call2(vtable_method(object, 0, 0x14), p32(object), p32(other))
+    platform::call2(vtable_method(other, 0, 0x14), p32(other), p32(object))
 }
 
 

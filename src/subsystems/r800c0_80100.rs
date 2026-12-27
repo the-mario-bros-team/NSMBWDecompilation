@@ -6459,7 +6459,7 @@ pub unsafe fn start_next_scene_by_context_state_800d1100(this: u32) {
 ///   `*(0x8042CA20 + r9)` at `+0x20`, the low bytes of `r10` and of the first
 ///   stacked word (`r1+0x1B`) at `+0x22`/`+0x23`, and `r6`/`r7`/`r8` at
 ///   `+0x28`/`+0x2C`/`+0x30`; `0x80160AD0(this+0x34, 0, 8)`; the low byte of
-///   `r5` at `+0x3C`; `0x800D2510(this)`; `0x800D2690(this)`; returns `this`.
+///   `r5` at `+0x3C`; `0x800D2510(this)`; `0x800D2690(this)`.
 ///
 /// # Arguments
 /// * `this` - object being initialised (r3).
@@ -6474,7 +6474,7 @@ pub unsafe fn start_next_scene_by_context_state_800d1100(this: u32) {
 ///   (`r1+0x18`, read as the byte at `r1+0x1B`).
 ///
 /// # Returns
-/// `this`, unchanged.
+/// The value left in `r3` by `0x800D2690`.
 ///
 /// # Side effects
 /// Fills the record and runs the two `0x800D2510`/`0x800D2690` initialisers.
@@ -6500,7 +6500,7 @@ pub unsafe fn init_pole_rope_800d2610(
     let stacked = platform::GuestLocal::at_frame_unwritten(0x1B, 0u8);
     let stacked_byte = *stacked;
     d_pole_rope.set_unk_4(arg4);
-    d_pole_rope.set_unk_20(read_u8(0x8042_CA20usize.wrapping_add(arg9 as usize)));
+    d_pole_rope.set_unk_20(read_u8(0x8042_CA20u32.wrapping_add(arg9) as usize));
     d_pole_rope.set_unk_22(arg10 as u8);
     d_pole_rope.set_unk_23(stacked_byte);
     d_pole_rope.set_unk_28(arg6);
@@ -6509,8 +6509,7 @@ pub unsafe fn init_pole_rope_800d2610(
     platform::call3(0x8016_0AD0, this.wrapping_add(0x34), 0, 8);
     d_pole_rope.set_unk_3c(arg5 as u8);
     platform::call1(0x800D_2510, this);
-    platform::call1(0x800D_2690, this);
-    this
+    platform::call1(0x800D_2690, this)
 }
 
 // ---------------------------------------------------------------------------
@@ -8351,9 +8350,9 @@ pub unsafe fn set_timed_switch_flag_800e41c0(
 ) {
     let base = masks as usize;
     let base_view = Obj800e4010::at(base);
-    let entry = base + index as usize * 4;
+    let entry = base + (index as u8 as usize) * 4;
     let entry_view = Obj800e41c0::at(entry);
-    let byte_addr = base + index as usize + 0x588;
+    let byte_addr = masks.wrapping_add(index).wrapping_add(0x588) as usize;
     let mask = shift64(index);
     let high = (mask >> 32) as u32;
     let low = mask as u32;
@@ -8400,7 +8399,7 @@ pub unsafe fn set_timed_switch_flag_800e41c0(
         write_u8(byte_addr, read_u8(byte_addr) & 0xFE);
         flag_bit1();
     } else {
-        set_mask(true);
+        set_mask(false);
         store();
         write_u8(byte_addr, read_u8(byte_addr) | 1);
         flag_bit1();

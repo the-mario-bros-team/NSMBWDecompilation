@@ -32952,10 +32952,9 @@ pub unsafe fn claim_demo_wipe_singleton_8001cbf0(this: usize) -> u32 {
     let post = vtable_method(this, 0x394, 0x18);
     let _ = platform::call2(post, p32(this + 0x394), W271_WIPE_RECORD_CIRCLE);
 
-    // observed: the receiver is recomputed, but r4 is not reloaded before the
-    // second call; the slot's second argument is whatever the post left.
+    // The tick call only sets up the receiver.
     let tick = vtable_method(this, 0x394, 0x1C);
-    let _ = platform::call2(tick, p32(this + 0x394), W271_WIPE_RECORD_CIRCLE);
+    let _ = platform::call1(tick, p32(this + 0x394));
     1
 }
 

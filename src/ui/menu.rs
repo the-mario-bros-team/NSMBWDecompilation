@@ -3713,12 +3713,12 @@ pub unsafe fn remote_spk_is_playing_id(base: usize, index: u32, selector: i32) -
 /// high - the null guard and both calls are literal.
 pub unsafe fn unnamed_hbm_ax_sound_cpp_audio_frame_callback() {
     let manager = platform::read_u32(DAT_80377FA0) as usize;
-    let anim_manager = HbmAnimManager::at(manager);
     if manager != 0 {
         platform::call3(FN_801B23F0, p32(manager + 0x14680), 1, 0);
-        let callback = anim_manager.unk_14348() as usize;
+        let manager = platform::read_u32(DAT_80377FA0);
+        let callback = HbmAnimManager::at(manager as usize).unk_14348() as usize;
         if callback != 0 {
-            platform::call0(callback);
+            platform::call1(callback, manager.wrapping_add(0x10000));
         }
     }
 }
@@ -12183,8 +12183,7 @@ pub unsafe fn write_indexed_byte_80171ad0(this: usize, index: u32, value: u8) {
 
 /// Slot 13 of `0x80329CD0`: copies a 3-float vector into `+0xC`.
 ///
-/// Returns early when the word at `+0x1C` is zero (the original tests it with
-/// `and. r4,r0,r0`, so the incoming `r4` is clobbered). Otherwise stores
+/// Returns early when no bits at `+0x1C` match the incoming mask. Otherwise stores
 /// `vec[0..3]` at `+0xC`, `+0x10`, `+0x14` and sets the `+0x18` byte to one.
 ///
 /// # Original (untabled)
@@ -12210,7 +12209,7 @@ pub unsafe fn write_indexed_byte_80171ad0(this: usize, index: u32, value: u8) {
 pub unsafe fn copy_component_vector_80171fd0(this: usize, _flags: u32, vec: usize) {
     let vec_view = UtVec3::at(vec);
     let component = HbmGuiPaneComponent::at(this);
-    if component.unk_1c() == 0 {
+    if component.unk_1c() & _flags == 0 {
         return;
     }
     component.set_unk_c(vec_view.unk_0().to_bits());

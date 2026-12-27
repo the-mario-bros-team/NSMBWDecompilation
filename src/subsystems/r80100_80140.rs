@@ -8558,7 +8558,7 @@ pub unsafe fn goal_manager_execute_state_message_disp(this: usize) {
     let obj8010b510 = Obj8010b510::at(this);
     let count = obj8010b510.unk_b4().wrapping_add(1);
     obj8010b510.set_unk_b4(count);
-    if count < 30 {
+    if (count as i32) < 30 {
         return;
     }
     let object = this + 0x74;
@@ -9152,7 +9152,7 @@ pub unsafe fn da_ice_initialize_state_drop(this: usize) {
 /// Bulk flag reset.
 ///
 /// # Original (untabled)
-/// - `0x80121AC0..0x80121B00` (0x40 bytes): `r5=0xFF64FFFF`; ANDs it into
+/// - `0x80121AC0..0x80121B00` (0x40 bytes): `r5=0xFF63FFFF`; ANDs it into
 ///   `+0x564` and `+0x574`, `rlwinm r6,r4,0,14,11` clears `0x000C0000` in
 ///   `+0x554`; sets byte `+0x284=0xFF` and word `+0x498=0`.
 /// - Observed: 16 words, `blr` last.
@@ -9164,7 +9164,7 @@ pub unsafe fn da_ice_initialize_state_drop(this: usize) {
 /// high - masks, constants and offsets literal.
 pub unsafe fn da_ice_finalize_state_throw(this: usize) {
     let obj8011f6d0 = Obj8011f6d0::at(this);
-    let mask = 0xFF64_FFFF;
+    let mask = 0xFF63_FFFF;
     let flags554 = obj8011f6d0.unk_554() & 0xFFF3_FFFF;
     let flags564 = obj8011f6d0.unk_564() & mask;
     let flags574 = obj8011f6d0.unk_574() & mask;

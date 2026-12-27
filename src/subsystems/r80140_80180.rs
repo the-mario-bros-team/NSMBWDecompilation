@@ -5443,11 +5443,9 @@ pub unsafe fn advance_slot_index_80169a30(this: u32, message: u32, handle: u32, 
         );
     }
     let count = platform::call1(0x8023_B360, handle);
-    let next = if count != 0 {
-        ((index as u32) + 1) % count
-    } else {
-        0
-    };
+    // With a zero divisor divwu produces zero, leaving the dividend intact.
+    let incremented = index as u32 + 1;
+    let next = incremented.checked_rem(count).unwrap_or(incremented);
     slot_view.set_unk_6(next as u16);
 }
 

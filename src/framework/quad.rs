@@ -90,7 +90,12 @@ pub unsafe fn quad_construct(this: usize, source: usize) -> usize {
 /// high - the copy is fully unrolled and every offset is literal.
 pub unsafe fn quad_set_pos(this: usize, source: usize) {
     let positions = Quad::at(this).positions_addr() as usize;
-    for index in 0..12usize {
-        RecQuadSetPosPositions::at(positions).set_unk_0_by_4(index, RecQuadSetPosSource::at(source).unk_0_by_4(index));
+    // The twelve loads precede every store, including for overlapping records.
+    let mut words = [0u32; 12];
+    for (index, word) in words.iter_mut().enumerate() {
+        *word = RecQuadSetPosSource::at(source).unk_0_by_4(index);
+    }
+    for (index, word) in words.iter().enumerate() {
+        RecQuadSetPosPositions::at(positions).set_unk_0_by_4(index, *word);
     }
 }

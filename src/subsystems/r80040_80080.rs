@@ -2358,8 +2358,8 @@ pub unsafe fn update_water_splash_latch_80043820(this: usize, f1: f32, f2: f32) 
 ///   `0x800440B4`.
 /// - Table: none - no data pointer names this start.
 /// - Observed: `bl 0x80043EB0(this,value)`; scans `*(i8)(this+0x442..0x449)` for the
-///   first `-1` and takes the index, or `8` when all are used; an index below
-///   `6` is raised to `6`; the bytes `[0..index]` are shifted to `[1..index+1]`
+///   first `-1` and takes the index, or `8` when all are used; an index above
+///   `6` is capped at `6`; the bytes `[0..index]` are shifted to `[1..index+1]`
 ///   (unrolled by eight) and `*(u8)(this+0x442)` receives `r4`.
 ///
 /// # Arguments
@@ -2382,7 +2382,7 @@ pub unsafe fn push_byte_list_head_80043f10(this: usize, value: u32) {
     while index < 8 && DaLiftRemoconMain::at(this).unk_442_by_1(index) as i8 != -1 {
         index += 1;
     }
-    if index < 6 {
+    if index > 6 {
         index = 6;
     }
     let mut i = index as i32;
