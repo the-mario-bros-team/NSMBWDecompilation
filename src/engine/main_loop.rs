@@ -973,7 +973,7 @@ pub unsafe fn trktarget_translate(addr: u32) -> u32 {
 /// register rather than an unknown return register.
 pub unsafe fn trkinitialize_target() -> u32 {
     platform::write_u32(G_80427230, 1);
-    let reg = trk_get_msr();
+    let reg = crate::platform::guest_fn!(0x802E_C1A0usize, fn() -> u32)();
     platform::write_u32(G_80427224, reg);
     platform::write_u32(G_TRK_ADDR_BASE, 0xe000_0000);
     0
@@ -6491,7 +6491,15 @@ const G_8042B000: usize = 0x8042_B000;
 /// medium - the digit loop, the prefixes and the padding are literal; the
 /// record offsets are `// inferred:` from the three formatter bodies that
 /// share them.
-pub unsafe fn long2str_802e278c(mut value: u32, end: u32, spec: u32) -> u32 {
+pub unsafe fn long2str_802e278c(value: u32, end: u32, spec: u32) -> u32 {
+    long2str_802e278c_with_r0(value, end, spec, 0)
+}
+
+/// Preserves the live divisor for an unrecognised conversion.
+///
+/// # Safety
+/// The same output and spec buffers are required as for `long2str_802e278c`.
+pub unsafe fn long2str_802e278c_with_r0(mut value: u32, end: u32, spec: u32, r0: u32) -> u32 {
     let sp = spec as usize;
     let sp_view = MslPrintSpec::at(sp);
     let mut cursor = end.wrapping_sub(2);
@@ -6523,13 +6531,11 @@ pub unsafe fn long2str_802e278c(mut value: u32, end: u32, spec: u32) -> u32 {
         sp_view.set_sign(0);
         base = 16;
     } else {
-        // observed: any other letter branches straight to the `divwu` at
-        // 0x802E2858 with `r0` untouched since entry (a zero value has just
-        // loaded `r0` from `spec + 0xC`). Two of the three callers
-        // (0x802E3BE4, 0x802E3D40) store that same `r0` to `spec + 0xC` right
-        // before the `bl`; 0x802E2F3C leaves `spec + 4` in it instead. The
-        // base is therefore taken as `spec + 0xC`.
-        base = (sp_view.precision() as u32);
+        base = if value == 0 {
+            sp_view.precision() as u32
+        } else {
+            r0
+        };
     }
     let mut digits: i32 = 0;
     let mut before_last: u32;
@@ -6540,11 +6546,11 @@ pub unsafe fn long2str_802e278c(mut value: u32, end: u32, spec: u32) -> u32 {
         let digit = value.wrapping_sub(quotient.wrapping_mul(base));
         value = quotient;
         let ch = if (digit as i32) < 10 {
-            (digit as i32 + 0x30) as u16
+            digit.wrapping_add(0x30) as u16
         } else if sp_view.conversion_char() == 0x78 {
-            (digit as i32 + 0x57) as u16
+            digit.wrapping_add(0x57) as u16
         } else {
-            (digit as i32 + 0x37) as u16
+            digit.wrapping_add(0x37) as u16
         };
         cursor = before_last.wrapping_sub(2);
         platform::write_u16(cursor as usize, ch);
@@ -6553,8 +6559,7 @@ pub unsafe fn long2str_802e278c(mut value: u32, end: u32, spec: u32) -> u32 {
             break;
         }
     }
-    if base == 8 && sp_view.alternate_form() != 0 && platform::read_u16(cursor as usize) != 0x30
-    {
+    if base == 8 && sp_view.alternate_form() != 0 && platform::read_u16(cursor as usize) != 0x30 {
         cursor = before_last.wrapping_sub(4);
         platform::write_u16(cursor as usize, 0x30);
         // observed 0x802E28CC: `addi r7,r7,1` - the octal `0` counts once.
@@ -6629,6 +6634,21 @@ pub unsafe fn long2str_802e278c(mut value: u32, end: u32, spec: u32) -> u32 {
 /// and `0x802DCDD8` (remainder) and `src/platform.rs` can only forward a
 /// 32-bit result, so the same quotient and remainder are computed inline.
 pub unsafe fn longlong2str_802e29d0(hi: u32, lo: u32, end: u32, spec: u32) -> u32 {
+    longlong2str_802e29d0_with_divisor(hi, lo, end, spec, 0, 0)
+}
+
+/// Uses the incoming r29:r28 pair when the conversion leaves the divisor untouched.
+///
+/// # Safety
+/// The output and spec buffers must satisfy the requirements of `longlong2str_802e29d0`.
+pub unsafe fn longlong2str_802e29d0_with_divisor(
+    hi: u32,
+    lo: u32,
+    end: u32,
+    spec: u32,
+    r29: u32,
+    r28: u32,
+) -> u32 {
     let sp = spec as usize;
     let sp_view = MslPrintSpec::at(sp);
     let mut value = ((hi as u64) << 32) | lo as u64;
@@ -6641,7 +6661,7 @@ pub unsafe fn longlong2str_802e29d0(hi: u32, lo: u32, end: u32, spec: u32) -> u3
     {
         return cursor;
     }
-    let mut base: u32 = 0;
+    let base: u64;
     let mut negative = false;
     if conv == 100 || conv == 0x69 {
         base = 10;
@@ -6660,20 +6680,25 @@ pub unsafe fn longlong2str_802e29d0(hi: u32, lo: u32, end: u32, spec: u32) -> u3
     } else if conv == 0x78 || conv == 0x58 {
         sp_view.set_sign(0);
         base = 16;
+    } else {
+        base = ((r29 as u64) << 32) | r28 as u64;
     }
-    let b = base as u64;
+    let rem = platform::guest_fn!(0x802D_CFFCusize, fn(u32, u32, u32, u32) -> u64);
+    let div = platform::guest_fn!(0x802D_CDD8usize, fn(u32, u32, u32, u32) -> u64);
     let mut digits: i32 = 0;
     let mut before_last: u32;
     loop {
         before_last = cursor;
-        let digit = value.wrapping_sub((value / b).wrapping_mul(b));
-        value /= b;
+        let hi = (value >> 32) as u32;
+        let lo = value as u32;
+        let digit = rem(hi, lo, (base >> 32) as u32, base as u32) as u32;
+        value = div(hi, lo, (base >> 32) as u32, base as u32);
         let ch = if (digit as i32) < 10 {
-            (digit as i32 + 0x30) as u16
+            digit.wrapping_add(0x30) as u16
         } else if sp_view.conversion_char() == 0x78 {
-            (digit as i32 + 0x57) as u16
+            digit.wrapping_add(0x57) as u16
         } else {
-            (digit as i32 + 0x37) as u16
+            digit.wrapping_add(0x37) as u16
         };
         cursor = before_last.wrapping_sub(2);
         platform::write_u16(cursor as usize, ch);
@@ -6682,8 +6707,7 @@ pub unsafe fn longlong2str_802e29d0(hi: u32, lo: u32, end: u32, spec: u32) -> u3
             break;
         }
     }
-    if base == 8 && sp_view.alternate_form() != 0 && platform::read_u16(cursor as usize) != 0x30
-    {
+    if base == 8 && sp_view.alternate_form() != 0 && platform::read_u16(cursor as usize) != 0x30 {
         cursor = before_last.wrapping_sub(4);
         platform::write_u16(cursor as usize, 0x30);
         // observed 0x802E2B70: `addi r26,r26,1` - the octal `0` counts once.
@@ -9369,24 +9393,18 @@ pub unsafe fn trktarget_access_extended1(
 /// the `mfspr` / `mtspr` roles are `// inferred:` from the `0x3a6` / `0x2a6`
 /// extended opcodes.
 pub unsafe fn trkppcaccess_spr(param_1: u32, spr: u32, mode: i32) {
-    let mut code = crate::platform::GuestLocal::new( [0_u32; 10]);
+    let mut code = crate::platform::GuestLocal::at_frame(8, [0_u32; 10]);
     for (index, slot) in code.iter_mut().enumerate().skip(2) {
         *slot = platform::read_u32(0x802F_E320 + (index - 2) * 4);
     }
     if mode == 0 {
-        code[1] = ((spr & 0xFE0) << 6)
-            | 0x7C80_0000
-            | ((spr & 0x1F) << 16)
-            | 0x3A6;
+        code[1] = ((spr & 0xFE0) << 6) | 0x7C80_0000 | ((spr & 0x1F) << 16) | 0x3A6;
         code[0] = 0x8083_0000;
     } else {
         code[1] = 0x9083_0000;
-        code[0] = ((spr & 0xFE0) << 6)
-            | 0x7C80_0000
-            | ((spr & 0x1F) << 16)
-            | 0x2A6;
+        code[0] = ((spr & 0xFE0) << 6) | 0x7C80_0000 | ((spr & 0x1F) << 16) | 0x2A6;
     }
-    platform::in_frame(0x802E_D8B4, || trkppcaccess_special_reg(param_1, code.as_mut_ptr() as usize, 0));
+    platform::call3(0x802E_D8B4, param_1, code.as_mut_ptr() as u32, mode as u32);
 }
 
 /// Builds the nine-word `mtspr` / `mfspr` patch used by the register
@@ -9418,7 +9436,7 @@ pub unsafe fn trkppcaccess_spr(param_1: u32, spr: u32, mode: i32) {
 /// medium - the shifted field, the two opcode constants and the eight copied
 /// words are literal; the instruction roles are `// inferred:`.
 pub unsafe fn trkppcaccess_paired_single_register(param_1: u32, spr: i32, mode: i32) -> u32 {
-    let mut code = crate::platform::GuestLocal::new( [0_u32; 10]);
+    let mut code = crate::platform::GuestLocal::at_frame(8, [0_u32; 10]);
     code[0] = ((spr as u32) << 21) | 0xE003_0000;
     for (index, slot) in code.iter_mut().enumerate().skip(1) {
         *slot = platform::read_u32(0x802F_E344 + (index - 1) * 4);
@@ -9426,7 +9444,7 @@ pub unsafe fn trkppcaccess_paired_single_register(param_1: u32, spr: i32, mode: 
     if mode != 0 {
         code[0] = ((spr as u32) << 21) | 0xF003_0000;
     }
-    platform::in_frame(0x802E_D8B4, || trkppcaccess_special_reg(param_1, code.as_mut_ptr() as usize, mode as u32))
+    platform::call3(0x802E_D8B4, param_1, code.as_mut_ptr() as u32, mode as u32)
 }
 
 /// Tail branch to the MSL `log` body at `0x802E5490`.
@@ -10189,7 +10207,7 @@ pub unsafe fn trktarget_access_memory(
 /// the original.
 pub unsafe fn trkppcaccess_fpregister(buf: usize, spr: u32, write: i32) -> u32 {
     // Template the `mtspr` forms need; indices 0 / 1 are overwritten below.
-    let mut words = crate::platform::GuestLocal::new( [0_u32; 10]);
+    let mut words = crate::platform::GuestLocal::at_frame(0x30, [0_u32; 10]);
     let mut i = 0;
     while i < 10 {
         words[i] = Dat802fe368::at(0x802F_E368).unk_0_by_4(i);
@@ -10197,20 +10215,20 @@ pub unsafe fn trkppcaccess_fpregister(buf: usize, spr: u32, write: i32) -> u32 {
     }
 
     if spr < 0x20 {
-        words[0] = (spr << 0x15)
-            | if write != 0 {
-                0xD803_0000
-            } else {
-                0xC803_0000
-            };
-        return platform::in_frame(0x802E_D8B4, || trkppcaccess_special_reg(buf as u32, words.as_mut_ptr() as usize, write as u32));
+        words[0] = (spr << 0x15) | if write != 0 { 0xD803_0000 } else { 0xC803_0000 };
+        return platform::call3(
+            0x802E_D8B4,
+            buf as u32,
+            words.as_mut_ptr() as u32,
+            write as u32,
+        );
     }
 
     if spr == 0x20 {
         if write == 0 {
-            write_fpscr(buf);
+            platform::call1(0x802E_D6C8, buf as u32);
         } else {
-            read_fpscr(buf);
+            platform::call1(0x802E_D6A4, buf as u32);
         }
         platform::write_u32(buf, 0);
         // observed: `param_1[1] = param_1[1]` in the export, a self-assignment
@@ -10222,6 +10240,7 @@ pub unsafe fn trkppcaccess_fpregister(buf: usize, spr: u32, write: i32) -> u32 {
         if write == 0 {
             platform::write_u32(buf, platform::read_u32(buf + 4));
         }
+        let mut words = platform::GuestLocal::at_frame(8, [0u32; 10]);
         let mut j = 0;
         while j < 8 {
             words[2 + j] = Dat802fe320::at(0x802F_E320).unk_0_by_4(j);
@@ -10234,7 +10253,12 @@ pub unsafe fn trkppcaccess_fpregister(buf: usize, spr: u32, write: i32) -> u32 {
             words[0] = 0x7C9E_FAA6;
             words[1] = 0x9083_0000;
         }
-        let result = platform::in_frame(0x802E_D8B4, || trkppcaccess_special_reg(buf as u32, words.as_mut_ptr() as usize, write as u32));
+        let result = platform::call3(
+            0x802E_D8B4,
+            buf as u32,
+            words.as_mut_ptr() as u32,
+            write as u32,
+        );
         if write != 0 {
             platform::write_u32(buf + 4, platform::read_u32(buf));
             platform::write_u32(buf, 0);
@@ -11072,19 +11096,30 @@ pub unsafe fn trktarget_access_fp(
         // G_8035162C+1 is cleared, not the whole word.
         Dat8035162c::at(G_8035162C).set_unk_1(0);
 
-        let msr = trk_get_msr();
-        trk_set_msr(msr | 0x2000);
+        let msr = crate::platform::guest_fn!(0x802E_C1A0usize, fn() -> u32)();
+        platform::call1(0x802E_C1A8, msr | 0x2000);
         platform::write_u32(out_len, 0);
         result = 0;
         let mut index = first;
         while index <= last && result == 0 {
-            let mut payload = crate::platform::GuestLocal::new( [0_u32; 2]);
+            let payload = platform::GuestLocal::at_frame_unwritten(8, [0u32; 2]);
             if direction == 0 {
-                platform::in_frame(0x802E_AE30, || trkread_buffer1_ui64(buffer as usize, payload.as_mut_ptr() as usize));
-                result = platform::in_frame(0x802E_D6EC, || trkppcaccess_fpregister(payload.as_mut_ptr() as usize, index, 0));
+                platform::call2(0x802E_AE30, buffer, payload.as_mut_ptr() as u32);
+                result = platform::call3(0x802E_D6EC, payload.as_mut_ptr() as u32, index, 0 as u32);
             } else {
-                platform::in_frame(0x802E_D6EC, || trkppcaccess_fpregister(payload.as_mut_ptr() as usize, index, direction));
-                result = platform::in_frame(0x802E_ABE8, || trkappend_buffer1_ui64(buffer as usize, 0, payload[0], payload[1]));
+                platform::call3(
+                    0x802E_D6EC,
+                    payload.as_mut_ptr() as u32,
+                    index,
+                    direction as u32,
+                );
+                result = platform::call4(
+                    0x802E_ABE8,
+                    buffer,
+                    direction as u32,
+                    payload[0],
+                    payload[1],
+                );
             }
             index = index.wrapping_add(1);
             platform::write_u32(out_len, platform::read_u32(out_len).wrapping_add(8));
@@ -11156,26 +11191,35 @@ pub unsafe fn trktarget_access_extended2(
         // G_8035162C+1 is cleared, not the whole word.
         Dat8035162c::at(G_8035162C).set_unk_1(0);
 
-        let mut patch = crate::platform::GuestLocal::new( [0_u32; 10]);
-        platform::in_frame(0x802E_D520, || trkppcaccess_spr(patch.as_mut_ptr() as u32, 0x398, 1));
+        let mut patch = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 1]);
+        platform::call3(0x802E_D520, patch.as_mut_ptr() as u32, 0x398, 1);
         patch[0] |= 0xA000_0000;
-        platform::in_frame(0x802E_D520, || trkppcaccess_spr(patch.as_mut_ptr() as u32, 0x398, 0));
+        platform::call3(0x802E_D520, patch.as_mut_ptr() as u32, 0x398, 0);
         patch[0] = 0;
-        platform::in_frame(0x802E_D520, || trkppcaccess_spr(patch.as_mut_ptr() as u32, 0x390, 0));
+        platform::call3(0x802E_D520, patch.as_mut_ptr() as u32, 0x390, 0);
 
         platform::write_u32(out_len, 0);
         result = 0;
         let mut index = first;
         while index <= last && result == 0 {
-            let mut payload = crate::platform::GuestLocal::new( [0_u32; 2]);
+            let payload = platform::GuestLocal::at_frame_unwritten(16, [0u32; 2]);
             if direction == 0 {
-                platform::in_frame(0x802E_AE30, || trkread_buffer1_ui64(buffer as usize, payload.as_mut_ptr() as usize));
-                // observed: the export assigns the void call's result; the
-                // builder returns nothing, so the loop keeps `result == 0`.
-                platform::in_frame(0x802E_D5FC, || trkppcaccess_paired_single_register(payload.as_mut_ptr() as u32, index as i32, 0));
+                platform::call2(0x802E_AE30, buffer, payload.as_mut_ptr() as u32);
+                result = platform::call3(0x802E_D5FC, payload.as_mut_ptr() as u32, index, 0 as u32);
             } else {
-                platform::in_frame(0x802E_D5FC, || trkppcaccess_paired_single_register(payload.as_mut_ptr() as u32, index as i32, direction));
-                result = platform::in_frame(0x802E_ABE8, || trkappend_buffer1_ui64(buffer as usize, 0, payload[0], payload[1]));
+                platform::call3(
+                    0x802E_D5FC,
+                    payload.as_mut_ptr() as u32,
+                    index,
+                    direction as u32,
+                );
+                result = platform::call4(
+                    0x802E_ABE8,
+                    buffer,
+                    direction as u32,
+                    payload[0],
+                    payload[1],
+                );
             }
             index = index.wrapping_add(1);
             platform::write_u32(out_len, platform::read_u32(out_len).wrapping_add(8));
@@ -11651,11 +11695,14 @@ pub unsafe fn float2str(value: f64, buf_end: u32, spec: usize) -> u32 {
     }
 
     // `local_48`: the dtoa request (`+2` = 32 significant digits).
-    let mut dtoa_in = crate::platform::GuestLocal::new( [0_u8; 4]);
+    let mut dtoa_in = crate::platform::GuestLocal::at_frame_unwritten(8, [0u8; 4]);
+    let _ = dtoa_in.as_ptr();
+    dtoa_in[0] = 0;
+    dtoa_in[2] = 0;
     dtoa_in[3] = 0x20;
     // `local_44`: sign at `+0`, exponent at `+2`, digit count at `+4`,
     // digits at `+5`.
-    let mut out = crate::platform::GuestLocal::new( [0_u8; 48]);
+    let mut out = crate::platform::GuestLocal::at_frame_unwritten(0xc, [0u8; 44]);
     // observed 0x802E0468: the value stays in `f1` for the dtoa call.
     call_f64_2(
         0x802D_E370,
@@ -11685,15 +11732,17 @@ pub unsafe fn float2str(value: f64, buf_end: u32, spec: usize) -> u32 {
         let upper = (ctype_flags(spec_view.unk_5() as u32) & 0x200) != 0;
         if value < read_f64(sda2(-0x39E0)) {
             let dst = buf_end.wrapping_sub(5);
-            strcpy(
-                dst as usize,
+            platform::call2(
+                0x802E_1938,
+                dst,
                 if upper { 0x802F_D9C0 } else { 0x802F_D9C5 },
             );
             return dst;
         }
         let dst = buf_end.wrapping_sub(4);
-        strcpy(
-            dst as usize,
+        platform::call2(
+            0x802E_1938,
+            dst,
             if upper { 0x802F_D9CA } else { 0x802F_D9CE },
         );
         return dst;
@@ -11701,15 +11750,17 @@ pub unsafe fn float2str(value: f64, buf_end: u32, spec: usize) -> u32 {
         let upper = (ctype_flags(spec_view.unk_5() as u32) & 0x200) != 0;
         if out[0] == 0 {
             let dst = buf_end.wrapping_sub(4);
-            strcpy(
-                dst as usize,
+            platform::call2(
+                0x802E_1938,
+                dst,
                 if upper { 0x802F_D9DC } else { 0x802F_D9E0 },
             );
             return dst;
         }
         let dst = buf_end.wrapping_sub(5);
-        strcpy(
-            dst as usize,
+        platform::call2(
+            0x802E_1938,
+            dst,
             if upper { 0x802F_D9D2 } else { 0x802F_D9D7 },
         );
         return dst;
@@ -11727,7 +11778,7 @@ pub unsafe fn float2str(value: f64, buf_end: u32, spec: usize) -> u32 {
 
     if conv == b'g' || conv == b'G' {
         if precision < out[4] as i32 {
-            round_decimal(out.as_mut_ptr() as usize, precision);
+            platform::call2(0x802E_032C, out.as_mut_ptr() as u32, (precision) as u32);
         }
         exponent = i16::from_be_bytes([out[2], out[3]]) as i32;
         if exponent < -4 || precision <= exponent {
@@ -11761,7 +11812,7 @@ pub unsafe fn float2str(value: f64, buf_end: u32, spec: usize) -> u32 {
     if exponent_form {
         // `LAB_802e0848`: `d.dddde+XX`.
         if precision + 1 < out[4] as i32 {
-            round_decimal(out.as_mut_ptr() as usize, precision + 1);
+            platform::call2(0x802E_032C, out.as_mut_ptr() as u32, (precision + 1) as u32);
         }
         let mut exp = i16::from_be_bytes([out[2], out[3]]) as i32;
         let mut exp_sign = b'+';
@@ -11827,15 +11878,15 @@ pub unsafe fn float2str(value: f64, buf_end: u32, spec: usize) -> u32 {
         }
     } else {
         // `dddd.dddd` / `%f`.
-        let mut fraction =
-            out[4] as i32 - i16::from_be_bytes([out[2], out[3]]) as i32 - 1;
+        let mut fraction = out[4] as i32 - i16::from_be_bytes([out[2], out[3]]) as i32 - 1;
         if fraction < 0 {
             fraction = 0;
         }
         if precision < fraction {
-            round_decimal(
-                out.as_mut_ptr() as usize,
-                out[4] as i32 - (fraction - precision),
+            platform::call2(
+                0x802E_032C,
+                out.as_mut_ptr() as u32,
+                (out[4] as i32 - (fraction - precision)) as u32,
             );
             fraction = out[4] as i32 - i16::from_be_bytes([out[2], out[3]]) as i32 - 1;
             if fraction < 0 {
@@ -14397,34 +14448,45 @@ pub unsafe fn kernel_rem_pio2(
     // observed: `lwz r3, (0x802fe1b8 + prec*4)` - MSL `init_jk[prec]`.
     // observed 0x802E6278: `rlwinm r11,r7,2,0,29` + `lwzx r21,r10,r11` - the
     // index is scaled in 32 bits, so truncate before widening.
-    let jk = platform::read_u32(0x802F_E1B8 + (prec as u32 as usize) * 4) as i32;
-    let jx = nx - 1;
+    let jk = platform::read_u32(0x802F_E1B8u32.wrapping_add((prec as u32) << 2) as usize) as i32;
+    let jx = nx.wrapping_sub(1);
 
     // observed: `jv = (e0-3)/24` clamped at zero, then `q0 = e0 - 24*(jv+1)`.
     // Ghidra's `(x/24) + (x>>31)` / `- (x>>31)` pair is the compiler's signed
     // division; for every `e0 >= 3` it is plain truncation, and everything
     // below zero is clamped, so the two forms agree.
-    let mut jv = (e0 - 3) / 24;
+    let mut jv = e0.wrapping_sub(3) / 24;
     if jv < 0 {
         jv = 0;
     }
-    let mut q0 = e0 - 24 * (jv + 1);
+    let mut q0 = e0.wrapping_sub(24i32.wrapping_mul(jv + 1));
 
-    let mut f = [zero; 20];
-    let mut q = [zero; 20];
-    let mut fq = [zero; 20];
-    let mut iq = [0u32; 20];
+    // Indexed loads use signed displacements from the four original frame slots.
+    let locals = platform::GuestLocal::at_frame_unwritten(0x10, [0u32; 140]);
+    let frame = locals.as_mut_ptr() as u32;
+    let iq_addr = |i: i32| frame.wrapping_add((i as u32) << 2) as usize;
+    let q_addr = |i: i32| frame.wrapping_add(0x50).wrapping_add((i as u32) << 3) as usize;
+    let fq_addr = |i: i32| frame.wrapping_add(0xf0).wrapping_add((i as u32) << 3) as usize;
+    let f_addr = |i: i32| frame.wrapping_add(0x190).wrapping_add((i as u32) << 3) as usize;
+    let scale = platform::guest_fn!(0x802E_4660usize, fn(f64, i32) -> f64);
+    let floor_value = platform::guest_fn!(0x802E_8084usize, fn(f64) -> f64);
 
     // observed: `for (i=0,j=jv-jx; i<=jx+jk; i++,j++)` with `zero` for j < 0.
-    let m = jx + jk;
-    let mut j = jv - jx;
+    let m = jx.wrapping_add(jk);
+    let mut j = jv.wrapping_sub(jx);
     let mut i = 0;
     while i <= m {
-        f[i as usize] = if j < 0 {
-            zero
-        } else {
-            word_to_f64(RecWordToF64Ipio2::at(ipio2).unk_0_by_4(j as usize), two52p31)
-        };
+        write_f64(
+            f_addr(i),
+            if j < 0 {
+                zero
+            } else {
+                word_to_f64(
+                    RecWordToF64Ipio2::at(ipio2).unk_0_by_4(j as usize),
+                    two52p31,
+                )
+            },
+        );
         i += 1;
         j += 1;
     }
@@ -14435,10 +14497,10 @@ pub unsafe fn kernel_rem_pio2(
         let mut fw = zero;
         let mut j = 0;
         while j <= jx {
-            fw += read_f64(x + j as usize * 8) * f[(jx + i - j) as usize];
+            fw += read_f64(x + j as usize * 8) * read_f64(f_addr(jx + i - j));
             j += 1;
         }
-        q[i as usize] = fw;
+        write_f64(q_addr(i), fw);
         i += 1;
     }
 
@@ -14451,32 +14513,32 @@ pub unsafe fn kernel_rem_pio2(
     // `jz`, so the distill / quadrant step is a real loop in the binary.
     loop {
         // observed: distill `q[]` into 24-bit chunks, high chunk first.
-        z = q[jz as usize];
+        z = read_f64(q_addr(jz));
         let mut i = 0;
         let mut j = jz;
         while j > 0 {
             let fw = word_to_f64((twon24 * z) as i32 as u32, two52p31);
-            iq[i as usize] = (z - two24 * fw) as i32 as u32;
-            z = q[(j - 1) as usize] + fw;
+            platform::write_u32(iq_addr(i), (z - two24 * fw) as i32 as u32);
+            z = read_f64(q_addr(j - 1)) + fw;
             i += 1;
             j -= 1;
         }
 
         // observed: `z = scalbn(z,q0); z -= 8.0*floor(z*0.125); n = (int)z;`
-        z = platform::in_frame(0x802E_4660, || scalbn(z, q0));
-        let mut fw = floor(eighth * z);
+        z = scale(z, q0);
+        let mut fw = floor_value(eighth * z);
         z -= eight * fw;
         n = z as i32 as u32;
         z -= word_to_f64(n, two52p31);
         ih = 0;
 
         // observed: the three ways to recover the high bits that `(int)z` lost.
-        let last = iq[(jz - 1) as usize];
+        let last = platform::read_u32(iq_addr(jz - 1));
         if q0 > 0 {
             let high = (last as i32 >> (24 - q0)) as u32;
-            iq[(jz - 1) as usize] = last.wrapping_sub(high << (24 - q0));
+            platform::write_u32(iq_addr(jz - 1), last.wrapping_sub(high << (24 - q0)));
             n = n.wrapping_add(high);
-            ih = iq[(jz - 1) as usize] as i32 >> (23 - q0);
+            ih = platform::read_u32(iq_addr(jz - 1)) as i32 >> (23 - q0);
         } else if q0 == 0 {
             ih = last as i32 >> 23;
         } else if z >= half {
@@ -14489,24 +14551,30 @@ pub unsafe fn kernel_rem_pio2(
             let mut carry = false;
             let mut i = 0;
             while i < jz {
-                let word = iq[i as usize];
+                let word = platform::read_u32(iq_addr(i));
                 if carry {
-                    iq[i as usize] = 0x00FF_FFFF - word;
+                    platform::write_u32(iq_addr(i), 0x00FF_FFFFu32.wrapping_sub(word));
                 } else if word != 0 {
-                    iq[i as usize] = 0x0100_0000 - word;
+                    platform::write_u32(iq_addr(i), 0x0100_0000u32.wrapping_sub(word));
                     carry = true;
                 }
                 i += 1;
             }
             if q0 == 1 {
-                iq[(jz - 1) as usize] &= 0x007F_FFFF;
+                platform::write_u32(
+                    iq_addr(jz - 1),
+                    platform::read_u32(iq_addr(jz - 1)) & (0x007F_FFFF),
+                );
             } else if q0 == 2 {
-                iq[(jz - 1) as usize] &= 0x003F_FFFF;
+                platform::write_u32(
+                    iq_addr(jz - 1),
+                    platform::read_u32(iq_addr(jz - 1)) & (0x003F_FFFF),
+                );
             }
             if ih == 2 {
                 z = one - z;
                 if carry {
-                    z -= platform::in_frame(0x802E_4660, || scalbn(one, q0));
+                    z -= scale(one, q0);
                 }
             }
         }
@@ -14516,28 +14584,31 @@ pub unsafe fn kernel_rem_pio2(
             let mut any = 0u32;
             let mut i = jz - 1;
             while i >= jk {
-                any |= iq[i as usize];
+                any |= platform::read_u32(iq_addr(i));
                 i -= 1;
             }
             if any == 0 {
                 // `k` = number of extra 2/pi terms the cancellation swallowed.
                 let mut k = 1;
-                while iq[(jk - k) as usize] == 0 {
+                while platform::read_u32(iq_addr(jk - k)) == 0 {
                     k += 1;
                 }
                 let mut i = jz + 1;
                 while i <= jz + k {
-                    f[(jx + i) as usize] = word_to_f64(
-                        RecWordToF64Ipio2::at(ipio2).unk_0_by_4((jv + i) as usize),
-                        two52p31,
+                    write_f64(
+                        f_addr(jx + i),
+                        word_to_f64(
+                            RecWordToF64Ipio2::at(ipio2).unk_0_by_4((jv + i) as usize),
+                            two52p31,
+                        ),
                     );
                     let mut fw = zero;
                     let mut j = 0;
                     while j <= jx {
-                        fw += read_f64(x + j as usize * 8) * f[(jx + i - j) as usize];
+                        fw += read_f64(x + j as usize * 8) * read_f64(f_addr(jx + i - j));
                         j += 1;
                     }
-                    q[i as usize] = fw;
+                    write_f64(q_addr(i), fw);
                     i += 1;
                 }
                 jz += k;
@@ -14551,28 +14622,34 @@ pub unsafe fn kernel_rem_pio2(
     if z == zero {
         jz -= 1;
         q0 -= 24;
-        while iq[jz as usize] == 0 {
+        while platform::read_u32(iq_addr(jz)) == 0 {
             jz -= 1;
             q0 -= 24;
         }
     } else {
-        z = platform::in_frame(0x802E_4660, || scalbn(z, -q0));
+        z = scale(z, -q0);
         if z >= two24 {
             let fw = (twon24 * z) as i32 as u32;
-            iq[jz as usize] = (z - two24 * word_to_f64(fw, two52p31)) as i32 as u32;
+            platform::write_u32(
+                iq_addr(jz),
+                (z - two24 * word_to_f64(fw, two52p31)) as i32 as u32,
+            );
             jz += 1;
             q0 += 24;
-            iq[jz as usize] = fw;
+            platform::write_u32(iq_addr(jz), fw);
         } else {
-            iq[jz as usize] = z as i32 as u32;
+            platform::write_u32(iq_addr(jz), z as i32 as u32);
         }
     }
 
     // observed: `fw = scalbn(one,q0); q[i] = fw*(double)iq[i]; fw *= twon24;`
-    let mut fw = platform::in_frame(0x802E_4660, || scalbn(one, q0));
+    let mut fw = scale(one, q0);
     let mut i = jz;
     while i >= 0 {
-        q[i as usize] = fw * word_to_f64(iq[i as usize], two52p31);
+        write_f64(
+            q_addr(i),
+            fw * word_to_f64(platform::read_u32(iq_addr(i)), two52p31),
+        );
         fw *= twon24;
         i -= 1;
     }
@@ -14583,10 +14660,10 @@ pub unsafe fn kernel_rem_pio2(
         let mut fw = zero;
         let mut k = 0;
         while k <= jk && k <= jz - i {
-            fw += read_f64(0x802F_E1C8 + k as usize * 8) * q[(i + k) as usize];
+            fw += read_f64(0x802F_E1C8 + k as usize * 8) * read_f64(q_addr(i + k));
             k += 1;
         }
-        fq[(jz - i) as usize] = fw;
+        write_f64(fq_addr(jz - i), fw);
         i -= 1;
     }
 
@@ -14595,14 +14672,14 @@ pub unsafe fn kernel_rem_pio2(
         let mut fw = zero;
         let mut i = jz;
         while i >= 0 {
-            fw += fq[i as usize];
+            fw += read_f64(fq_addr(i));
             i -= 1;
         }
         write_f64(y, if ih == 0 { fw } else { -fw });
-        fw = fq[0] - fw;
+        fw = read_f64(fq_addr(0)) - fw;
         let mut i = 1;
         while i <= jz {
-            fw += fq[i as usize];
+            fw += read_f64(fq_addr(i));
             i += 1;
         }
         write_f64(y + 8, if ih == 0 { fw } else { -fw });
@@ -14610,7 +14687,7 @@ pub unsafe fn kernel_rem_pio2(
         let mut fw = zero;
         let mut i = jz;
         while i >= 0 {
-            fw += fq[i as usize];
+            fw += read_f64(fq_addr(i));
             i -= 1;
         }
         write_f64(y, if ih == 0 { fw } else { -fw });
@@ -14618,31 +14695,37 @@ pub unsafe fn kernel_rem_pio2(
         // observed: two `fq[i-1]+fq[i]` renormalisation passes.
         let mut i = jz;
         while i > 0 {
-            let fw = fq[(i - 1) as usize] + fq[i as usize];
-            fq[i as usize] += fq[(i - 1) as usize] - fw;
-            fq[(i - 1) as usize] = fw;
+            let fw = read_f64(fq_addr(i - 1)) + read_f64(fq_addr(i));
+            write_f64(
+                fq_addr(i),
+                read_f64(fq_addr(i)) + (read_f64(fq_addr(i - 1)) - fw),
+            );
+            write_f64(fq_addr(i - 1), fw);
             i -= 1;
         }
         let mut i = jz;
         while i > 1 {
-            let fw = fq[(i - 1) as usize] + fq[i as usize];
-            fq[i as usize] += fq[(i - 1) as usize] - fw;
-            fq[(i - 1) as usize] = fw;
+            let fw = read_f64(fq_addr(i - 1)) + read_f64(fq_addr(i));
+            write_f64(
+                fq_addr(i),
+                read_f64(fq_addr(i)) + (read_f64(fq_addr(i - 1)) - fw),
+            );
+            write_f64(fq_addr(i - 1), fw);
             i -= 1;
         }
         let mut fw = zero;
         let mut i = jz;
         while i >= 2 {
-            fw += fq[i as usize];
+            fw += read_f64(fq_addr(i));
             i -= 1;
         }
         if ih == 0 {
-            write_f64(y, fq[0]);
-            write_f64(y + 8, fq[1]);
+            write_f64(y, read_f64(fq_addr(0)));
+            write_f64(y + 8, read_f64(fq_addr(1)));
             write_f64(y + 16, fw);
         } else {
-            write_f64(y, -fq[0]);
-            write_f64(y + 8, -fq[1]);
+            write_f64(y, -read_f64(fq_addr(0)));
+            write_f64(y + 8, -read_f64(fq_addr(1)));
             write_f64(y + 16, -fw);
         }
     }
@@ -14969,12 +15052,12 @@ pub unsafe fn trkswap_and_go() -> u32 {
         // partial: 0x802ECD78..0x802ECDC8 restores the MSR, LR, CTR, XER,
         // DSISR, DAR, r3..r31, r0, r1 and r2 from 0x80427198 and branches to
         // the shared tail.
-        exception_dispatch_tail()
+        crate::platform::guest_fn!(0x802E_CBFCusize, fn() -> u32)()
     } else {
         // observed 0x802ECD30..0x802ECD40: clear the in-exception byte and the
         // two exception flags.
         platform::write_u8(G_8035162C, 0);
-        trkrestore_extended1_block();
+        platform::call0(0x802E_A6BC);
         // partial: 0x802ECD44..0x802ECD74 restores r27..r31 and SRR0 / LR /
         // CR / CTR / XER from 0x80427240, then r3..r31, r0, r1 and r2, and
         // leaves through `rfi`.

@@ -5333,7 +5333,8 @@ pub unsafe fn cursor_position_sum(cursor: usize) {
     let count = read_byte(cursor, 0x3C) as usize;
     let mut sum = read_const_f32(F32_SDA2_6680);
     let mut index = 0usize;
-    while index < count {
+    let end = (base as u32).wrapping_add((count as u32) * 4);
+    while (base as u32).wrapping_add(index as u32 * 4) < end {
         sum += RecCursorPositionSumBase::at(base).unk_0_by_4(index);
         index += 1;
     }
@@ -15414,14 +15415,15 @@ pub unsafe fn d_py_mdl_base_copy_link_anm(object: usize, blend_duration: f32) {
 /// three calls are literal; the roles of `+0x04` (mode) and `+0x08` (slot) are
 /// `// inferred:` from how they index the tables.
 pub unsafe fn d_player_orchestra_update(object: usize) {
-    let slot = read_word(object, 0x08) as usize;
     let handle = platform::call1(W93_FN_80069530, read_word(object, 0x08));
 
     write_half(object, 0x10, read_half(object, 0x0C));
     write_half(object, 0x12, read_half(object, 0x0E));
 
     let table = read_global_word(G_INPUT_OBJECTS) as usize;
-    let input = read_word(table, slot * 4 + 4) as usize;
+    let slot = read_word(object, 8);
+    let input = platform::read_u32((table as u32).wrapping_add(slot << 2).wrapping_add(4) as usize)
+        as usize;
     let pressed = read_word(input, 0x14);
     let held = read_word(input, 0x1C);
     write_half(object, 0x0C, pressed as u16);
@@ -15437,7 +15439,6 @@ pub unsafe fn d_player_orchestra_update(object: usize) {
     } else if (pressed & 4) != 0 {
         write_word(object, 0x04, 3);
     }
-    let mode = read_word(object, 0x04) as usize;
 
     if read_global_byte(W93_G_DIR_TABLE_A) == 0 {
         write_global_word(W93_TABLE_803716F0, 0x7B0);
@@ -15448,11 +15449,12 @@ pub unsafe fn d_player_orchestra_update(object: usize) {
     }
 
     let current = read_half(object, 0x0E);
-    let interface = read_global_word(W93_TABLE_80355EF8 + slot * 4) as usize;
+    let interface =
+        || read_global_word(W93_TABLE_80355EF8 + (read_word(object, 8) << 2) as usize) as usize;
     if (current & 0x200) != 0 {
-        let index = mode as usize;
+        let index = read_word(object, 4) as usize;
         let _ = w93_vcall2(
-            interface,
+            interface(),
             0x20,
             read_global_word(W93_TABLE_803716F0 + index * 4),
             handle,
@@ -15467,10 +15469,10 @@ pub unsafe fn d_player_orchestra_update(object: usize) {
         write_global_byte(W93_G_DIR_TABLE_B, 1);
     }
 
-    if (current & 0x100) != 0 {
-        let index = mode as usize;
+    if (read_half(object, 0x0E) & 0x100) != 0 {
+        let index = read_word(object, 4) as usize;
         let _ = w93_vcall2(
-            interface,
+            interface(),
             0x20,
             read_global_word(W93_TABLE_80371700 + index * 4),
             handle,
@@ -15481,7 +15483,7 @@ pub unsafe fn d_player_orchestra_update(object: usize) {
         let previous = read_half(object, 0x10);
         let current = read_half(object, 0x0C);
         if (previous & 0x100) != 0 && (current & 0x100) == 0 {
-            let _ = w93_vcall2(interface, 0x20, 0x7B5, handle);
+            let _ = w93_vcall2(interface(), 0x20, 0x7B5, handle);
         }
     }
 }
@@ -15865,20 +15867,15 @@ pub unsafe fn d_quake_start_quake(
 /// # Confidence
 /// medium - the guard, the call and both stores are literal; the record stride
 /// is `// inferred:` from the sibling [`d_quake_shock_camera`].
-pub unsafe fn d_quake_shock_motor(
-    object: usize,
-    player: u8,
-    row: i32,
-    flags: u32,
-    extra: u32,
-) {
+pub unsafe fn d_quake_shock_motor(object: usize, player: u8, row: i32, flags: u32, extra: u32) {
     if (player as i32) < 4 {
         let slots = read_global_word(G_PLAYER_SLOTS) as usize;
         let slot = read_word(slots, player as usize * 4 + 4) as usize;
-        if slot != 0 && read_byte(slot, 0x55) != 0 {
+        if read_byte(slot, 0x55) != 0 {
             // observed 0x800D8BF8..0x800D8C30: `lwzx r5` loads the record
             // pointer; `f1` = record[0], `r4` = record[1], `r5` = `extra`.
-            let record = read_global_word(W93_TABLE_80318C78 + row as usize * 4) as usize;
+            let record =
+                read_global_word(W93_TABLE_80318C78 + ((row as u32) << 2) as usize) as usize;
             let view_index = read_word(slot, 0x04) as usize;
             let view = read_global_word(W93_TABLE_SLOT_VIEWS + view_index * 4);
             let start = crate::platform::guest_fn!(FN_802BC9A0, fn(u32, u32, u32, f32));
@@ -19754,25 +19751,31 @@ pub unsafe fn hash_da4_be5_b1_3_d810_a0_f(
 ) -> u32 {
     platform::write_u16(angle_out as usize, (0) as u16);
     let dx = platform::read_f32(point as usize) - read_float(this, 0x54);
-    let dy = RecHashDa4Be5B13D810A0FPoint::at(point as usize).unk_0_by_4((1)) - read_float(this, 0x58);
+    let dy =
+        RecHashDa4Be5B13D810A0FPoint::at(point as usize).unk_0_by_4((1)) - read_float(this, 0x58);
     let _ = call_f64_ret_f64(W99_FN_802BE470, (dx * dx + dy * dy) as f64);
 
     let radius = read_float(this, 0x64);
     let centre_x = read_float(this, 0x54);
-    if centre_x - radius <= platform::read_f32(point as usize) && platform::read_f32(point as usize) <= radius + centre_x {
+    if centre_x - radius <= platform::read_f32(point as usize)
+        && platform::read_f32(point as usize) <= radius + centre_x
+    {
         let heading = call_f64_f64_u32(FN_801611C0, dy as f64, dx as f64) as i32;
-        let arc = (heading
-            - ((read_half(this, 0x40) as i16 as i32) - read_word(this, 0x68) as i32))
-            as u32
-            & 0xFFFF;
-        if heading as i16 >= 0 && arc < read_word(this, 0x6C) {
+        let arc = heading
+            .wrapping_sub(read_half(this, 0x40) as i16 as i32)
+            .wrapping_add(read_word(this, 0x68) as i32)
+            & 0xffff;
+        if heading as i16 >= 0 && arc < read_word(this, 0x6C) as i32 {
             let mut height = read_const_f32(W99_F32_6448) as f64;
             let remainder = (((radius as f64 * radius as f64) as f32) - dx * dx) as f64;
-            if height < remainder {
+            if !(remainder <= height) {
                 let inverse = call_f64_ret_f64(W76_FN_80237BA0, remainder);
                 height = ((remainder * inverse) as f32) as f64;
             }
-            platform::write_f32(depth_out as usize, (height + read_float(this, 0x58) as f64) as f32);
+            platform::write_f32(
+                depth_out as usize,
+                (height + read_float(this, 0x58) as f64) as f32,
+            );
             // observed 0x800DAD5C..0x800DAD70: `subfic r0,r31,16384` / `neg r0,r0` /
             // `sth r0,0x0(r29)` with r31 = the 0x801611C0 heading, not `+0x40`.
             platform::write_u16(angle_out as usize, heading.wrapping_sub(0x4000) as u16);
@@ -22600,17 +22603,17 @@ pub unsafe fn d_game_display_set_play_num(wm: usize, values: usize) {
         let current = read_word(this, offset);
         let next = read_word(cursor, 0);
         if current != next {
-            if current < next {
+            if (current as i32) < next as i32 {
                 crate::platform::guest_fn!(0x8015_90B0usize, fn(usize, u32))(this, slot as u32);
             }
-            if next == 0 {
+            if read_word(cursor, 0) == 0 {
                 crate::platform::guest_fn!(0x8015_9250usize, fn(usize, u32))(this, slot as u32);
-            } else if current == 0 {
+            } else if read_word(this, offset) == 0 {
                 crate::platform::guest_fn!(0x8015_94E0usize, fn(usize, u32))(this, slot as u32);
             }
 
             let id = read_global_word(W106_TABLE_802F59D0 + slot as usize * 4) as usize;
-            write_word(this, offset, next);
+            write_word(this, offset, read_word(cursor, 0));
             // observed: FUN_800b3b60(&counter[slot], r2 - 0x54D0, wm + id*4 + 0x4BC, 0)
             let _ = platform::call4(
                 FN_800B3B60,
@@ -23139,7 +23142,11 @@ pub unsafe fn d_pole_rope_calc(context: usize) {
     let owner = read_word(context, 0x04) as usize;
     let position_base = read_word(context, 0x28) as usize;
     write_word(position_base, 0x00, read_word(owner, 0xAC));
-    write_word(position_base, 0x04, read_word(owner, 0xB0));
+    write_word(
+        read_word(context, 0x28) as usize,
+        0x04,
+        read_word(owner, 0xB0),
+    );
 
     let count = read_byte(context, 0x3C);
     let radius_base = read_word(context, 0x2C) as usize;
@@ -23154,9 +23161,11 @@ pub unsafe fn d_pole_rope_calc(context: usize) {
         let cosine = w108_call_f64(W108_FN_80237C40, angle as f64) as f32;
         let radius = read_float(radius_base, index as usize * 4);
         let offset = index as usize * 8;
+        let position_base = read_word(context, 0x28) as usize;
         let x = read_float(position_base, offset);
-        let y = read_float(position_base, offset + 4);
         write_float(position_base, offset + 8, x + radius * sine);
+        let position_base = read_word(context, 0x28) as usize;
+        let y = read_float(position_base, offset + 4);
         write_float(position_base, offset + 0x0C, y - radius * cosine);
         index += 1;
     }
@@ -23213,11 +23222,10 @@ pub unsafe fn d_pole_rope_revise_pos(context: usize) {
     let horizontal_low = read_const_f32(F32_R2_6690);
     let horizontal_high = read_const_f32(F32_R2_668C);
     let vertical_high = read_const_f32(F32_R2_6688);
-    let position_base = read_word(context, 0x28) as usize;
-    let width_base = read_word(context, 0x2C) as usize;
-    let angle_base = read_word(context, 0x30) as usize;
-
     while node != 0 {
+        let position_base = read_word(context, 0x28) as usize;
+        let width_base = read_word(context, 0x2C) as usize;
+        let angle_base = read_word(context, 0x30) as usize;
         let mut column = read_byte(node, 0x2E) as usize;
         let mut height = read_float(node, 0x20);
         while read_float(width_base, column * 4) == zero && column != 0 {
@@ -23241,15 +23249,15 @@ pub unsafe fn d_pole_rope_revise_pos(context: usize) {
         let mut screen_x = x - read_float(owner, 0xB8);
         let mut screen_y = vertical_low + depth_scale * (y - read_float(owner, 0xBC));
 
-        if horizontal_low <= screen_x {
-            if horizontal_high < screen_x {
+        if !(screen_x < horizontal_low) {
+            if screen_x > horizontal_high {
                 screen_x = horizontal_high;
             }
         } else {
             screen_x = horizontal_low;
         }
-        if vertical_low <= screen_y {
-            if vertical_high < screen_y {
+        if !(screen_y < vertical_low) {
+            if screen_y > vertical_high {
                 screen_y = vertical_high;
             }
         } else {
@@ -24125,7 +24133,8 @@ pub unsafe fn da_yoshi_cc_check_attack(controller: usize, link: usize) -> u32 {
         return 0;
     }
 
-    let player = da_py_mng_get_player(w109_player_index(source) as usize) as usize;
+    let player =
+        da_py_mng_get_player(w109_player_index(source) as i8 as i32 as u32 as usize) as usize;
     if player == 0 {
         return 0;
     }
@@ -24144,7 +24153,7 @@ pub unsafe fn da_yoshi_cc_check_attack(controller: usize, link: usize) -> u32 {
             if read_byte(link, 0x2C) == 0 {
                 let effects = read_global_word(W109_G_5678);
                 let index = w109_player_index(target);
-                d_quake_shock_motor(effects as usize, index, 4, 0, 0);
+                platform::call5(0x800D_8BB0, effects as u32, index as u32, 4, 0, 0);
                 if wm_attach_complete(source, target, 0) != 0 {
                     // observed: `param_2[0xd2]` is a byte store at +0x348.
                     write_byte(target, 0x348, read_byte(source, 0x348));
@@ -25380,13 +25389,18 @@ pub unsafe fn apply_tev_tint_800d4790(this: usize, level: u32) {
 /// literal.
 pub unsafe fn enable_star_anim_800d49d0(this: usize) {
     let flags = read_word(this, 0x17C);
-    if flags & 0x100 != 0 {
+    if flags & 0x100 == 0 {
         write_word(this, 0x17C, flags | 0x100);
         let node = this + read_word(this, 0x770) as usize * 0x80 + 0x4A8;
-        platform::in_frame(0x800D_4C10, || d_player_mdl_set_star_anm(this as u32, node, (this + 0x744) as u32));
+        platform::call3(0x800D_4C10, this as u32, node as u32, (this + 0x744) as u32);
 
         let group = vcall0(this, 0x28);
-        platform::in_frame(0x800D_4C10, || d_player_mdl_set_star_anm(this as u32, group as usize, (this + 0x694) as u32));
+        platform::call3(
+            0x800D_4C10,
+            this as u32,
+            group as u32,
+            (this + 0x694) as u32,
+        );
     }
 }
 
@@ -25462,7 +25476,8 @@ pub unsafe fn get_world_mtx_800d4980(this: usize, arg: u32) -> u32 {
         return 0;
     }
     let node = this + read_word(this, 0x770) as usize * 0x80 + 0x4A8;
-    platform::in_frame(0x8016_8180, || crate::resource::registry::m3d_bmdl_get_node_world_mtx(node, 1, arg))
+    platform::call3(0x8016_8180, node as u32, 1, arg);
+    1
 }
 
 /// Resolves a name-linked model id and copies `"P_jump"` (slot 20).
@@ -25707,31 +25722,40 @@ pub unsafe fn select_body_anim_800d62f0(this: usize, payload: f32) {
 /// signature is Ghidra-derived, so the observed `r3`/`r4`/`f1..f3` layout is
 /// modelled by [`c267_call_this_mode_f32x3`].
 pub unsafe fn switch_model_block_800d40f0(this: usize) {
-    let obj800d40f0 = Obj800d40f0::at(this);
-    let previous = obj800d40f0.unk_774() as i8;
+    let previous = read_word(this, 0x774) as i8;
     let current = read_word(this, 0x770) as i8;
 
     if previous != current {
         let previous_block =
-            this + (((previous as i32 as u32) << 7) & 0xFFFF_FF80) as usize + 0x468;
+            (this as u32).wrapping_add((previous as i32 as u32) << 7) as usize + 0x468;
         let _ = platform::call2(C267_FN_80168520, previous_block as u32, 0);
 
         let current_block =
-            this + (((current as i32 as u32) << 7) & 0xFFFF_FF80) as usize + 0x468;
+            (this as u32).wrapping_add((current as i32 as u32) << 7) as usize + 0x468;
         let _ = vcall1(current_block, 0x18, (this + 0x98) as u32);
 
         let previous_record =
-            this + (((previous as i32 as u32) << 7) & 0xFFFF_FF80) as usize + 0x4A8;
+            (this as u32).wrapping_add((previous as i32 as u32) << 7) as usize + 0x4A8;
         let _ = platform::call2(C267_FN_80168520, previous_record as u32, 3);
         let _ = platform::call2(C267_FN_80168520, previous_block as u32, 3);
 
         if read_word(this, 0x17c) & 0x100 != 0 {
-            platform::in_frame(0x800D_4C70, || d_player_mdl_remove_star_anm(this as u32, previous_record));
-            platform::in_frame(0x800D_4C70, || d_player_mdl_remove_star_anm(this as u32, previous_block));
+            platform::call2(0x800D_4C70, this as u32, previous_record as u32);
+            platform::call2(0x800D_4C70, this as u32, previous_block as u32);
             let current_record =
-                this + (((current as i32 as u32) << 7) & 0xFFFF_FF80) as usize + 0x4A8;
-            platform::in_frame(0x800D_4C10, || d_player_mdl_set_star_anm(this as u32, current_record, (this + 0x744) as u32));
-            platform::in_frame(0x800D_4C10, || d_player_mdl_set_star_anm(this as u32, current_block, (this + 0x694) as u32));
+                (this as u32).wrapping_add((current as i32 as u32) << 7) as usize + 0x4A8;
+            platform::call3(
+                0x800D_4C10,
+                this as u32,
+                current_record as u32,
+                (this + 0x744) as u32,
+            );
+            platform::call3(
+                0x800D_4C10,
+                this as u32,
+                current_block as u32,
+                (this + 0x694) as u32,
+            );
         }
     }
 
@@ -25910,9 +25934,9 @@ pub unsafe fn setup_model_block_800d4240(
     let view = read_word(this, 0x770) as usize;
     let records = read_word(this, 0x778) as usize;
     let model_name = read_global_word(records + view * 4 + 0x08);
-    let _ = platform::in_frame(0x8023_9E30, || crate::resource::bres::nw4r_g3d_res_file_get_res_mdl(this + 0x20C, model_name));
+    platform::call2(0x8023_9E30, (this + 0x20C) as u32, model_name);
 
-    let record_word = crate::platform::GuestLocal::new( read_word(source, 0));
+    let record_word = crate::platform::GuestLocal::at_frame(8, read_word(source, 0));
     let element = this + 0x28;
 
     let receiver = vcall0(this, 0x28);
@@ -25933,7 +25957,7 @@ pub unsafe fn setup_model_block_800d4240(
     // below, so the compare has no effect on control flow. The second `+0x28`
     // virtual call does not set `f1`; whatever the previous callee left there
     // is therefore not reconstructed.
-    let _halfword = read_half(*record_word as usize, 0x20);
+    let _halfword = read_half(read_word(source, 0) as usize, 0x20);
     let receiver = vcall0(this, 0x28);
     w114_call_f64_u32_u32(
         W114_FN_80169F80,
@@ -25942,22 +25966,30 @@ pub unsafe fn setup_model_block_800d4240(
         (this + 0x98) as u32,
     );
 
-    write_word(this, 0x18C, c as i32 as u32);
+    write_word(
+        this,
+        0x18C,
+        if c.is_nan() {
+            i32::MIN as u32
+        } else {
+            c as i32 as u32
+        },
+    );
 
     if read_word(this, 0x160) & 1 == 0 {
         write_float(this, 0x188, 0.0);
     } else {
-        let lane = crate::game::player::d_py_mdl_base_hio_change_hio_type(
+        let view = read_word(this, 0x770) as u8 as usize;
+        let lane = platform::call2(
+            0x8005_DC20,
             B268_TABLE_80370DA0 as u32,
             read_byte(this, 0x151) as u32,
         ) & 0xFF;
-        let value = read_const_f32(
-            B268_TABLE_80370DA0 + 0x878 + lane as usize * 0x44 + view * 4,
-        );
+        let value = read_const_f32(B268_TABLE_80370DA0 + 0x878 + lane as usize * 0x44 + view * 4);
         write_float(this, 0x188, value);
     }
 
-    platform::in_frame(0x800D_6A30, || d_py_mdl_base_calc_stoop_offset(this));
+    platform::call1(0x800D_6A30, this as u32);
 }
 
 /// Re-binds the five interface entries of the two child objects (slot 28).
@@ -26882,11 +26914,19 @@ pub unsafe fn set_move_and_accel_800d77d0(
     write_byte(
         object,
         0x75,
-        platform::read_u8(W281E_TABLE_8042CAD8 + row as usize),
+        platform::read_u8(W281E_TABLE_8042CAD8 + direction as u32 as usize),
     );
-    d_pos_go_and_come_exe_frm_set_move_data(object, count, direction, offset_a, offset_b, row);
+    platform::call6(
+        0x800D_7350,
+        object as u32,
+        count as u32,
+        direction as u32,
+        offset_a as u32,
+        offset_b as u32,
+        row as u32,
+    );
     write_word(object, 0x70, platform::read_u32(W89_G_TICK_COUNTER));
-    d_pos_go_and_come_exe_frm_change_state_to_accel(object);
+    platform::call1(0x800D_79B0, object as u32);
 }
 
 /// Acquires the replay object's dDyl slot at `+0x40` and caches its handle.
