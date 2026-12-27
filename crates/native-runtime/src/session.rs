@@ -1778,6 +1778,100 @@ mod tests {
         assert_eq!(s.phase(), SessionPhase::WorldMap);
         assert!(s.select_slot(3).is_err());
     }
+
+    #[test]
+    fn quick_slots_replay_press_with_exact_snapshot_bytes() {
+        use crate::{press::PressScript, quick_slots::QuickSlots};
+        let script: PressScript = "0:down:18 2:2:6 p2:1:up:15 p3:4:a p4:8:shake"
+            .parse()
+            .unwrap();
+        let mut game = session();
+        game.enter_stage(course(), stage(), 4, MultiplayerMode::StoryCoop)
+            .unwrap();
+        let mut slots = QuickSlots::default();
+        for _ in 0..5 {
+            slots.step_press(&mut game, &script, 4).unwrap();
+        }
+        let slot = slots.save(&game);
+        let mut expected = Vec::new();
+        for _ in 0..10 {
+            slots.step_press(&mut game, &script, 4).unwrap();
+            expected.push(game.snapshot_digest());
+        }
+        let bytes = game.snapshot();
+        slots.load(slot, &mut game).unwrap();
+        assert_eq!(slots.frame(), 5);
+        for digest in expected {
+            slots.step_press(&mut game, &script, 4).unwrap();
+            assert_eq!(game.snapshot_digest(), digest);
+        }
+        assert_eq!(game.snapshot(), bytes);
+    }
+
+    #[test]
+    fn quick_slots_wrap_and_only_evict_oldest() {
+        use crate::quick_slots::{QuickSlots, QUICK_SLOTS};
+        let mut game = session();
+        game.enter_stage(course(), stage(), 1, MultiplayerMode::StoryCoop)
+            .unwrap();
+        let mut slots = QuickSlots::default();
+        for slot in 0..QUICK_SLOTS + 2 {
+            assert_eq!(slots.save(&game), slot % QUICK_SLOTS);
+            slots.step(&mut game, &[Input::default()]).unwrap();
+        }
+        for slot in 0..QUICK_SLOTS {
+            assert!(slots.is_occupied(slot));
+            slots.load(slot, &mut game).unwrap();
+            let expected = if slot < 2 { slot + QUICK_SLOTS } else { slot } as u64;
+            assert_eq!(slots.frame(), expected);
+            assert_eq!(game.tick_count(), expected);
+        }
+    }
+
+    #[test]
+    fn invalid_quick_slot_leaves_state_and_cursor_unchanged() {
+        let mut game = session();
+        let before = game.snapshot();
+        let mut slots = crate::quick_slots::QuickSlots::default();
+        assert!(slots.load(9, &mut game).is_err());
+        assert!(slots.load(10, &mut game).is_err());
+        assert!(!slots.is_occupied(usize::MAX));
+        assert_eq!(game.snapshot(), before);
+        assert_eq!(slots.frame(), 0);
+    }
+
+    #[test]
+    fn failed_single_step_does_not_advance_cursor() {
+        let mut slots = crate::quick_slots::QuickSlots::default();
+        let mut game = session();
+        assert!(slots.step(&mut game, &[Input::default()]).is_err());
+        assert_eq!(slots.frame(), 0);
+    }
+
+    #[test]
+    fn step_press_rejects_missing_player_seats() {
+        let mut game = session();
+        game.enter_stage(course(), stage(), 1, MultiplayerMode::StoryCoop)
+            .unwrap();
+        let mut slots = crate::quick_slots::QuickSlots::default();
+        assert!(slots
+            .step_press(&mut game, &"p4:1:2".parse().unwrap(), 1)
+            .is_err());
+        assert_eq!(game.tick_count(), 0);
+    }
+
+    #[test]
+    fn loading_slot_does_not_rewind_eviction_order() {
+        let mut game = session();
+        let mut slots = crate::quick_slots::QuickSlots::default();
+        assert_eq!(slots.save(&game), 0);
+        game.select_slot(1).unwrap();
+        assert_eq!(slots.save(&game), 1);
+        slots.load(0, &mut game).unwrap();
+        assert_eq!(game.phase(), SessionPhase::Title);
+        assert_eq!(slots.save(&game), 2);
+    }
+
     #[test]
     fn stage_entry_and_tick_emit_frame() {
         let mut s = session();

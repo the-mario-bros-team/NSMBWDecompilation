@@ -10,7 +10,7 @@ pub mod rasterizer;
 pub mod replay;
 pub mod retail_bridge;
 pub mod rollback;
-pub use frame::{EngineFrame, FrameDigests};
+pub use frame::{AudioStems, EngineFrame, FrameDigests};
 
 use game_files::{brlyt::Layout, course::StageFile};
 use native_audio::{
@@ -155,6 +155,11 @@ struct EngineState {
     captions: Option<native_ui::accessibility::CaptionQueue>,
     challenges: ChallengeRules,
     rush_round: Option<u8>,
+    stems_enabled: bool,
+    clear_fanfares: [Option<BrstmStreamPlayer>; 2],
+    debug_overlay: Option<native_ui::debug_overlay::DebugOverlay>,
+    menu_motion: bool,
+    menu_age: u8,
 }
 
 impl EngineState {
@@ -250,6 +255,11 @@ impl NativeEngine {
                 captions: None,
                 challenges: ChallengeRules::default(),
                 rush_round: None,
+                stems_enabled: false,
+                clear_fanfares: [None, None],
+                debug_overlay: None,
+                menu_motion: false,
+                menu_age: 6,
             },
         })
     }
@@ -658,6 +668,26 @@ impl NativeEngine {
         self.state.mixer.set_loop_crossfade_ms(milliseconds);
     }
 
+    pub fn set_audio_stem_capture(&mut self, enabled: bool) {
+        self.state.stems_enabled = enabled;
+    }
+
+    pub fn set_clear_fanfares(
+        &mut self,
+        normal: Option<BrstmStreamPlayer>,
+        castle: Option<BrstmStreamPlayer>,
+    ) {
+        self.state.clear_fanfares = [normal, castle];
+    }
+
+    pub fn set_debug_overlay(&mut self, overlay: Option<native_ui::debug_overlay::DebugOverlay>) {
+        self.state.debug_overlay = overlay;
+    }
+
+    pub fn set_menu_motion(&mut self, enabled: bool) {
+        self.state.menu_motion = enabled;
+    }
+
     pub fn set_bgm(&mut self, stream: Option<BrstmStreamPlayer>, crossfade_samples: u32) {
         self.state.mixer.set_bgm(stream, crossfade_samples);
     }
@@ -846,6 +876,7 @@ impl NativeEngine {
         command: Option<Command>,
         inputs: &[Input],
     ) -> Result<EngineFrame, EngineError> {
+        let previous_screen = self.state.screen.screen;
         let mut committed_save = match command {
             Some(Command::Menu(action)) => self.menu(action)?,
             Some(Command::SelectCourse(course)) => {
@@ -945,6 +976,18 @@ impl NativeEngine {
             .map(|player| player.position.x.round() as i32);
         for (sequence, cue, origin) in self.session.audio.drain_with_origins() {
             cues.push((sequence, cue));
+            if matches!(cue, AudioCue::Goal | AudioCue::RushClear) {
+                let fanfares = &self.state.clear_fanfares;
+                let castle = cue == AudioCue::RushClear || self.state.arena.is_some();
+                if let Some(track) = fanfares[usize::from(castle)]
+                    .as_ref()
+                    .or(fanfares[0].as_ref())
+                {
+                    self.state
+                        .mixer
+                        .play_fanfare(track.clone(), SAMPLES_PER_TICK as u32 * 8);
+                }
+            }
             if let Some(captions) = &mut self.state.captions {
                 captions.push(ghost::caption(cue));
             }
@@ -993,7 +1036,19 @@ impl NativeEngine {
         }
         self.state.mixer.set_paused(paused);
         let mut pcm = [[0, 0]; SAMPLES_PER_TICK];
-        self.state.mixer.mix(&mut pcm);
+        let audio_stems = if self.state.stems_enabled {
+            let mut stems = AudioStems {
+                music: vec![[0, 0]; SAMPLES_PER_TICK],
+                effects: vec![[0, 0]; SAMPLES_PER_TICK],
+            };
+            self.state
+                .mixer
+                .mix_stems(&mut pcm, &mut stems.music, &mut stems.effects);
+            Some(stems)
+        } else {
+            self.state.mixer.mix(&mut pcm);
+            None
+        };
         let mut world = self.state.world.clone();
         if let (Some(world), Some(reference), Some(split), Some(stage)) = (
             &mut world,
@@ -1007,6 +1062,21 @@ impl NativeEngine {
             reference.overlay(world, split, stage.current_area());
         }
         let mut ui = presentation::render(&self.state, &self.session);
+        self.state.menu_age = if previous_screen == self.state.screen.screen {
+            self.state.menu_age.saturating_add(1)
+        } else {
+            0
+        };
+        if self.state.menu_motion && self.state.screen.screen != Screen::Stage {
+            native_ui::debug_overlay::apply_menu_entrance(&mut ui, self.state.menu_age);
+        }
+        if let Some(mut overlay) = self.state.debug_overlay {
+            overlay.tick = self.state.tick;
+            overlay.low_gravity = self.state.challenges.low_gravity;
+            overlay.countdown = self.state.challenges.countdown;
+            overlay.ironman = self.state.challenges.ironman;
+            overlay.append(&mut ui);
+        }
         self.state.screen.settings.palette.apply(&mut ui);
         Ok(EngineFrame {
             tick: self.state.tick,
@@ -1021,6 +1091,7 @@ impl NativeEngine {
                 .and_then(StageRuntime::zone_scenery),
             ui,
             pcm,
+            audio_stems,
             cues,
             committed_save,
         })

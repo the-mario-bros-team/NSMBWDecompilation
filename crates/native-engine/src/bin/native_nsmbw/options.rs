@@ -20,8 +20,10 @@ native-nsmbw --boss-rush [--ticks N] [--low-gravity] [--time-attack] [--ironman]
 native-nsmbw --benchmark-ticks N [--width W --height H]
 native-nsmbw --benchmark-campaign [--ticks N] [--width W --height H]
 
-Headless modes also accept --script PATH, --inputs SCRIPT, --width W --height H,
---out-png PATH, --out-ppm PATH, --out-wav PATH, --out-save PATH, --save-slot 1..3,
+Headless modes also accept --script PATH, --press-file PATH, --inputs SCRIPT, --width W --height H,
+--out-png PATH, --out-ppm PATH, --out-wav PATH, --out-music-wav PATH, --out-sfx-wav PATH,
+--bgm PATH, --victory-fanfare PATH, --castle-fanfare PATH, --debug-osd, --menu-motion,
+--out-save PATH, --save-slot 1..3,
 --screenshot-tick N (1-based), --speedrun, --ghost-replay PATH,
 --hud-palette standard|high-contrast|colorblind, --sound-captions, and --multiplayer 1..4.\nRecord or play a party input file with --record-replay PATH, --play-replay PATH or --verify-replay PATH.\nSet an optional unsigned --seed N for rendering and the replay trace.\nUse --verify-determinism to compare a second run and --summary-json PATH to save the report.
 
@@ -62,6 +64,14 @@ pub(super) struct Options {
     pub hud_palette: HudPalette,
     pub sound_captions: bool,
     pub wav: Option<PathBuf>,
+    pub music_wav: Option<PathBuf>,
+    pub sfx_wav: Option<PathBuf>,
+    pub bgm: Option<PathBuf>,
+    pub victory_fanfare: Option<PathBuf>,
+    pub castle_fanfare: Option<PathBuf>,
+    pub debug_osd: bool,
+    pub menu_motion: bool,
+    pub force_press: bool,
     pub save_out: Option<PathBuf>,
     pub inputs: Option<InputScript>,
     pub script_path: Option<PathBuf>,
@@ -100,6 +110,9 @@ pub(super) fn parse(mut args: impl Iterator<Item = OsString>) -> Result<Option<O
     let (mut archive, mut goal, mut file, mut entrance, mut save_in) =
         (None, None, None, None, None);
     let (mut script_path, mut save_out) = (None, None);
+    let (mut music_wav, mut sfx_wav, mut bgm, mut victory_fanfare, mut castle_fanfare) =
+        (None, None, None, None, None);
+    let (mut debug_osd, mut menu_motion, mut force_press) = (false, false, false);
     let (mut save_slot, mut players) = (None, None);
     let (mut actor_audit, mut actor_rules, mut actor_profiles) = (None, None, None);
     let (mut ppm, mut screenshot_tick, mut ghost_replay, mut palette) = (None, None, None, None);
@@ -258,7 +271,17 @@ pub(super) fn parse(mut args: impl Iterator<Item = OsString>) -> Result<Option<O
             }
             "--out-wav" => once(&mut wav, PathBuf::from(value()?), flag)?,
             "--out-save" => once(&mut save_out, PathBuf::from(value()?), flag)?,
-            "--script" => once(&mut script_path, PathBuf::from(value()?), flag)?,
+            "--script" | "--press-file" => {
+                once(&mut script_path, PathBuf::from(value()?), flag)?;
+                force_press = flag == "--press-file";
+            }
+            "--out-music-wav" => once(&mut music_wav, PathBuf::from(value()?), flag)?,
+            "--out-sfx-wav" => once(&mut sfx_wav, PathBuf::from(value()?), flag)?,
+            "--bgm" => once(&mut bgm, PathBuf::from(value()?), flag)?,
+            "--victory-fanfare" => once(&mut victory_fanfare, PathBuf::from(value()?), flag)?,
+            "--castle-fanfare" => once(&mut castle_fanfare, PathBuf::from(value()?), flag)?,
+            "--debug-osd" => debug_osd = true,
+            "--menu-motion" => menu_motion = true,
             "--inputs" => {
                 let script = value()?
                     .into_string()
@@ -400,6 +423,26 @@ pub(super) fn parse(mut args: impl Iterator<Item = OsString>) -> Result<Option<O
         }
         None
     };
+    if (music_wav.is_some()
+        || sfx_wav.is_some()
+        || bgm.is_some()
+        || victory_fanfare.is_some()
+        || castle_fanfare.is_some()
+        || debug_osd
+        || menu_motion)
+        && matches!(
+            mode,
+            Mode::AuditRetail
+                | Mode::ActorAudit
+                | Mode::ValidatePack
+                | Mode::AuthorCourse
+                | Mode::ValidateCourse
+                | Mode::Benchmark
+                | Mode::CampaignBenchmark
+        )
+    {
+        return Err("audio stems, stream inputs and overlays require a playable run".into());
+    }
     let ticks = match mode {
         Mode::Demo if play_replay.is_none() => {
             Some(demo_ticks.ok_or("--headless-demo requires --ticks")?)
@@ -524,12 +567,24 @@ pub(super) fn parse(mut args: impl Iterator<Item = OsString>) -> Result<Option<O
     if save_out.is_some() && (save_out == png || save_out == wav) {
         return Err("save and media must use different paths".into());
     }
-    let outputs: Vec<_> = [&png, &ppm, &wav, &save_out, &record_replay, &summary_json]
-        .into_iter()
-        .flatten()
-        .collect();
+    let outputs: Vec<_> = [
+        &png,
+        &ppm,
+        &wav,
+        &music_wav,
+        &sfx_wav,
+        &save_out,
+        &record_replay,
+        &summary_json,
+    ]
+    .into_iter()
+    .flatten()
+    .collect();
     for (i, path) in outputs.iter().enumerate() {
         if outputs[..i].contains(path)
+            || [&bgm, &victory_fanfare, &castle_fanfare]
+                .into_iter()
+                .any(|input| input.as_ref() == Some(*path))
             || play_replay.as_ref() == Some(*path)
             || script_path.as_ref() == Some(*path)
             || actor_rules.as_ref() == Some(*path)
@@ -559,6 +614,14 @@ pub(super) fn parse(mut args: impl Iterator<Item = OsString>) -> Result<Option<O
         hud_palette: palette.unwrap_or_default(),
         sound_captions,
         wav,
+        music_wav,
+        sfx_wav,
+        bgm,
+        victory_fanfare,
+        castle_fanfare,
+        debug_osd,
+        menu_motion,
+        force_press,
         inputs,
         save_out,
         script_path,

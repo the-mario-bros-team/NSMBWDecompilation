@@ -3,6 +3,12 @@ use native_audio::mixer::pcm_digest;
 use native_runtime::{AudioCue, RenderFrame, Spotlight, Vec3};
 use native_ui::{screens::Screen, UiFrame};
 
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct AudioStems {
+    pub music: Vec<[i16; 2]>,
+    pub effects: Vec<[i16; 2]>,
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub struct EngineFrame {
     pub tick: u64,
@@ -12,6 +18,7 @@ pub struct EngineFrame {
     pub scenery: Option<native_runtime::stage::ZoneScenery>,
     pub ui: UiFrame,
     pub pcm: [[i16; 2]; SAMPLES_PER_TICK],
+    pub audio_stems: Option<AudioStems>,
     pub cues: Vec<(u64, AudioCue)>,
     /// Present on course clear, game over, or a manual quick save.
     pub committed_save: Option<Vec<u8>>,

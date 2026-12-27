@@ -17,6 +17,8 @@ impl MixRate {
     }
 }
 
+type StemBuffers<'a> = (&'a mut [[i16; 2]], &'a mut [[i16; 2]]);
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct VoiceHandle(u64);
 
@@ -250,6 +252,7 @@ pub struct NativeAudioMixer {
     listener_x: i32,
     bgm: Option<BrstmStreamPlayer>,
     old_bgm: Option<BrstmStreamPlayer>,
+    fanfare: Option<(BrstmStreamPlayer, u32, u32)>,
     percussion: Option<BrstmStreamPlayer>,
     priority: Option<BrstmStreamPlayer>,
     music: MusicState,
@@ -301,6 +304,7 @@ impl NativeAudioMixer {
             listener_x: 0,
             bgm: None,
             old_bgm: None,
+            fanfare: None,
             percussion: None,
             priority: None,
             music: MusicState::default(),
@@ -638,13 +642,40 @@ impl NativeAudioMixer {
         }
     }
     /// Mix into caller-owned stereo frames. This method performs no allocation.
+    /// Play a user-supplied one-shot on the music bus. Base music keeps
+    /// its position and blends back in before the fanfare ends.
+    pub fn play_fanfare(&mut self, mut player: BrstmStreamPlayer, fade_frames: u32) {
+        let _ = player.set_loop(None, 0);
+        player.rewind();
+        player.set_pitch_q16(music_step(self.rate, player.sample_rate(), false));
+        self.fanfare = Some((player, fade_frames, 0));
+    }
+
     pub fn mix(&mut self, output: &mut [[i16; 2]]) {
+        self.mix_inner(output, None);
+    }
+
+    /// Capture post-bus, post-master stems in the same pass as the master.
+    /// Each stem is limited independently for WAV export. Master limiting
+    /// applies to the sum of the unbounded bus signals.
+    pub fn mix_stems(
+        &mut self,
+        master: &mut [[i16; 2]],
+        music: &mut [[i16; 2]],
+        effects: &mut [[i16; 2]],
+    ) {
+        assert_eq!(master.len(), music.len());
+        assert_eq!(master.len(), effects.len());
+        self.mix_inner(master, Some((music, effects)));
+    }
+
+    fn mix_inner(&mut self, output: &mut [[i16; 2]], mut stems: Option<StemBuffers<'_>>) {
         if self.paused {
             if let (Some(preview), Some(gain)) = (&mut self.pause_preview, self.pause_gain_q15) {
                 let gain = i64::from(gain) * i64::from(self.master.current) / 32768
                     * i64::from(self.music_bus.current)
                     / 32768;
-                for frame in output {
+                for frame in output.iter_mut() {
                     let mut sample = preview.next_stereo().unwrap_or([0, 0]).map(i64::from);
                     filter_music(&mut sample, &mut self.pause_filtered, self.music.underwater);
                     *frame = if self.muted || self.music_muted {
@@ -656,9 +687,13 @@ impl NativeAudioMixer {
             } else {
                 output.fill([0, 0]);
             }
+            if let Some((music, effects)) = stems {
+                music.copy_from_slice(output);
+                effects.fill([0, 0]);
+            }
             return;
         }
-        for frame in output {
+        for (frame_index, frame) in output.iter_mut().enumerate() {
             let effects_gain = i64::from(self.effects_bus.step());
             let music_gain = i64::from(self.music_bus.step());
             let effects_gain = if self.effects_muted { 0 } else { effects_gain };
@@ -735,6 +770,25 @@ impl NativeAudioMixer {
                     *wet = raw + (*wet - raw) * i64::from(tone) / 32768;
                 }
             }
+            if let Some((player, fade, age)) = &mut self.fanfare {
+                let remaining = player.remaining_frames();
+                if let Some(sample) = player.next_stereo() {
+                    let gain = if *fade == 0 {
+                        32768
+                    } else {
+                        let span = u64::from(*fade);
+                        let edge = u64::from(*age).min(remaining.saturating_sub(1)).min(span);
+                        (edge * 32768 / span) as i64
+                    };
+                    for (base, new) in sum.iter_mut().zip(sample) {
+                        *base = (*base * (32768 - gain) + i64::from(new) * gain) / 32768;
+                    }
+                    *age = age.saturating_add(1);
+                }
+                if remaining <= 1 {
+                    self.fanfare = None;
+                }
+            }
             let mut effects = [0_i64; 2];
             let mut i = 0;
             while i < self.voices.len() {
@@ -766,24 +820,27 @@ impl NativeAudioMixer {
                     self.previous_echo = None;
                 }
             }
-            for (sum, effects) in sum.iter_mut().zip(effects) {
-                *sum = *sum * music_gain / 32768 + effects * effects_gain / 32768;
-            }
+            let music = sum.map(|value| value * music_gain / 32768);
+            let effects = effects.map(|value| value * effects_gain / 32768);
             if self.crossfade_left > 0 {
                 self.crossfade_left -= 1;
                 if self.crossfade_left == 0 {
                     self.old_bgm = None;
                 }
             }
-            let master = self.master.step();
-            *frame = if self.muted {
-                [0, 0]
-            } else {
-                [
-                    soft_limit(sum[0] * i64::from(master) / 32768),
-                    soft_limit(sum[1] * i64::from(master) / 32768),
-                ]
+            let master = i64::from(self.master.step());
+            let limit = |value| {
+                if self.muted {
+                    0
+                } else {
+                    soft_limit(value * master / 32768)
+                }
             };
+            *frame = [limit(music[0] + effects[0]), limit(music[1] + effects[1])];
+            if let Some((music_out, effects_out)) = &mut stems {
+                music_out[frame_index] = music.map(limit);
+                effects_out[frame_index] = effects.map(limit);
+            }
         }
     }
 }

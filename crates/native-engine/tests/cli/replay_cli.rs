@@ -1195,7 +1195,7 @@ fn actor_profile_manifest_rejects_duplicate_and_out_of_range_rows() {
     rejection(&options, "invalid actor alias at line 2");
     fs::write(&aliases, "7 65536\n").unwrap();
     rejection(&options, "invalid actor alias at line 1");
-    for malformed in ["7 1 ridge extra\n", "7 1 123\n"] {
+    for malformed in ["7 1 ridge extra more\n", "7 1 123\n", "7 1 ridge 456\n"] {
         fs::write(&aliases, malformed).unwrap();
         rejection(&options, "invalid actor alias at line 1");
     }

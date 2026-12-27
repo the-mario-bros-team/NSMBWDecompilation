@@ -26,6 +26,7 @@ use native_engine::{
 };
 use native_runtime::{
     party_replay::{PartyReplay, ReplayDigests},
+    press::PressScript,
     Input, Vec3,
 };
 use options::{Mode, Options};
@@ -228,6 +229,24 @@ fn headless(args: &Options) -> Result<String, Box<dyn Error>> {
     if args.strict_replay && playback.as_ref().and_then(PartyReplay::digests).is_none() {
         return Err("--verify-replay requires a sealed recording".into());
     }
+    let script_source = args
+        .script_path
+        .as_deref()
+        .map(fs::read_to_string)
+        .transpose()?;
+    let is_press = args.force_press
+        || args
+            .script_path
+            .as_deref()
+            .and_then(Path::extension)
+            .and_then(std::ffi::OsStr::to_str)
+            .is_some_and(|ext| ext.eq_ignore_ascii_case("press"));
+    let press = script_source
+        .as_deref()
+        .filter(|_| is_press)
+        .map(str::parse::<PressScript>)
+        .transpose()
+        .map_err(io::Error::other)?;
     let (ticks, players) = if let Some(tape) = &playback {
         let length = tape.ticks() as usize;
         if length == 0
@@ -242,23 +261,32 @@ fn headless(args: &Options) -> Result<String, Box<dyn Error>> {
     } else {
         (
             args.ticks.ok_or("no ticks requested")?,
-            args.players
-                .unwrap_or(if args.mode == Mode::FullSuite { 2 } else { 1 }),
+            args.players.unwrap_or_else(|| {
+                press.as_ref().map_or(
+                    if args.mode == Mode::FullSuite { 2 } else { 1 },
+                    PressScript::players,
+                )
+            }),
         )
     };
     if (args.record_replay.is_some() || args.verify_determinism) && u32::try_from(ticks).is_err() {
         return Err("replay tick count must fit in 32 bits".into());
     }
-    let header = args.wav.as_ref().map(|_| wav_header(ticks)).transpose()?;
-    let file_script = args
-        .script_path
+    if press
         .as_ref()
-        .map(|path| {
-            fs::read_to_string(path)?
-                .parse::<InputScript>()
-                .map_err(io::Error::other)
-        })
+        .is_some_and(|script| script.players() > players)
+    {
+        return Err("press script requires more player seats".into());
+    }
+    let header = (args.wav.is_some() || args.music_wav.is_some() || args.sfx_wav.is_some())
+        .then(|| wav_header(ticks))
         .transpose()?;
+    let file_script = script_source
+        .as_deref()
+        .filter(|_| !is_press)
+        .map(str::parse::<InputScript>)
+        .transpose()
+        .map_err(io::Error::other)?;
     let script = args.inputs.as_ref().or(file_script.as_ref());
     let (mut engine, mut driver) = boot_run(args, players)?;
     let initial_state = engine.session().snapshot_digest();
@@ -293,9 +321,13 @@ fn headless(args: &Options) -> Result<String, Box<dyn Error>> {
     let mut png = args.png.as_deref().map(open_new).transpose()?;
     let mut ppm = args.ppm.as_deref().map(open_new).transpose()?;
     let mut audio = args.wav.as_deref().map(open_new).transpose()?;
+    let mut music = args.music_wav.as_deref().map(open_new).transpose()?;
+    let mut sfx = args.sfx_wav.as_deref().map(open_new).transpose()?;
     let mut save = args.save_out.as_deref().map(open_new).transpose()?;
-    if let (Some(output), Some(header)) = (&mut audio, header) {
-        output.write_all(&header)?;
+    if let Some(header) = header {
+        for output in [&mut audio, &mut music, &mut sfx].into_iter().flatten() {
+            output.write_all(&header)?;
+        }
     }
     let mut pcm_hash = 0xcbf29ce484222325_u64;
     let mut replay_hash = pcm_hash;
@@ -304,6 +336,7 @@ fn headless(args: &Options) -> Result<String, Box<dyn Error>> {
     for tick in 0..ticks {
         let inputs = match &playback {
             Some(tape) => tape.input_at(tick as u32).ok_or("replay ended early")?,
+            None if press.is_some() => press.as_ref().unwrap().inputs_at(tick as u64),
             None => script.map_or_else(
                 || default_inputs(&engine, &driver, tick),
                 |script| {
@@ -355,18 +388,18 @@ fn headless(args: &Options) -> Result<String, Box<dyn Error>> {
         ] {
             hash_bytes(&mut replay_hash, &value.to_le_bytes());
         }
-        let mut block = [0; PCM_BYTES];
-        for (word, &sample) in block
-            .as_chunks_mut::<2>()
-            .0
-            .iter_mut()
-            .zip(frame.pcm.iter().flatten())
-        {
-            *word = sample.to_le_bytes();
-        }
+        let block = pcm_block(&frame.pcm);
         hash_bytes(&mut pcm_hash, &block);
         if let Some(output) = &mut audio {
             output.write_all(&block)?;
+        }
+        if let Some(stems) = &frame.audio_stems {
+            if let Some(output) = &mut music {
+                output.write_all(&pcm_block(&stems.music))?;
+            }
+            if let Some(output) = &mut sfx {
+                output.write_all(&pcm_block(&stems.effects))?;
+            }
         }
         if tick + 1 == screenshot_tick && screenshot_tick != ticks {
             let mut captured = frame.clone();
@@ -392,7 +425,7 @@ fn headless(args: &Options) -> Result<String, Box<dyn Error>> {
         tape.set_digests(run_digests);
         write_new(path, &tape.to_bytes())?;
     }
-    if let Some(output) = &mut audio {
+    for output in [&mut audio, &mut music, &mut sfx].into_iter().flatten() {
         output.flush()?;
     }
     if let Some(output) = &mut save {
@@ -454,6 +487,19 @@ fn headless(args: &Options) -> Result<String, Box<dyn Error>> {
     ))
 }
 
+fn pcm_block(pcm: &[[i16; 2]]) -> [u8; PCM_BYTES] {
+    let mut block = [0; PCM_BYTES];
+    for (word, &sample) in block
+        .as_chunks_mut::<2>()
+        .0
+        .iter_mut()
+        .zip(pcm.iter().flatten())
+    {
+        *word = sample.to_le_bytes();
+    }
+    block
+}
+
 fn configure_presentation(
     engine: &mut NativeEngine,
     args: &Options,
@@ -461,6 +507,25 @@ fn configure_presentation(
 ) -> Result<(), Box<dyn Error>> {
     engine.set_hud_palette(args.hud_palette);
     engine.set_sound_captions(args.sound_captions);
+    engine.set_audio_stem_capture(args.music_wav.is_some() || args.sfx_wav.is_some());
+    engine.set_debug_overlay(args.debug_osd.then(Default::default));
+    engine.set_menu_motion(args.menu_motion);
+    let stream = |path: Option<&Path>| -> Result<_, Box<dyn Error>> {
+        path.map(|path| {
+            Ok(native_audio::BrstmStreamPlayer::from_bytes(
+                &fs::read(path)?,
+                0,
+            )?)
+        })
+        .transpose()
+    };
+    if args.bgm.is_some() {
+        engine.set_bgm(stream(args.bgm.as_deref())?, 0);
+    }
+    engine.set_clear_fanfares(
+        stream(args.victory_fanfare.as_deref())?,
+        stream(args.castle_fanfare.as_deref())?,
+    );
     if args.speedrun {
         engine.enable_speedrun();
     }

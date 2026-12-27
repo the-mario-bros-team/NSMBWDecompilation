@@ -769,3 +769,127 @@ fn cli_blueprint_does_not_overwrite_existing_outputs() {
     assert!(!result.status.success());
     assert_eq!(fs::read(out).unwrap(), b"previous");
 }
+
+#[test]
+fn press_file_records_and_reproduces_four_seat_inputs() {
+    let tmp = Scratch::new();
+    let source = tmp.0.join("party.press");
+    let replay = tmp.0.join("party.replay");
+    fs::write(
+        &source,
+        "# route\n0:down+2:14 p2:4:up:6 p3:5:down p4:8:shake",
+    )
+    .unwrap();
+    let result = demo(
+        "30",
+        &[
+            "--script",
+            source.to_str().unwrap(),
+            "--record-replay",
+            replay.to_str().unwrap(),
+            "--verify-determinism",
+        ],
+    );
+    assert_eq!(field(&result, "players"), "4");
+    assert_eq!(field(&result, "determinism_verified"), "true");
+    let verified = stdout(run(&[
+        "--headless-demo",
+        "--verify-replay",
+        replay.to_str().unwrap(),
+    ]));
+    assert_eq!(
+        field(&result, "replay_digest"),
+        field(&verified, "replay_digest")
+    );
+}
+
+#[test]
+fn press_file_flag_accepts_files_without_special_extension() {
+    let tmp = Scratch::new();
+    let source = tmp.0.join("macro.txt");
+    fs::write(&source, "0:down:8").unwrap();
+    let one = demo("15", &["--press-file", source.to_str().unwrap()]);
+    let two = demo("15", &["--inputs", "rrrrrrrr"]);
+    assert_eq!(field(&one, "replay_digest"), field(&two, "replay_digest"));
+}
+
+#[test]
+fn press_file_rejects_explicit_party_smaller_than_seat_prefix() {
+    let tmp = Scratch::new();
+    let source = tmp.0.join("wide.press");
+    fs::write(&source, "p3:0:2").unwrap();
+    rejection(
+        &[
+            "--headless-demo",
+            "--ticks",
+            "4",
+            "--press-file",
+            source.to_str().unwrap(),
+            "--multiplayer",
+            "2",
+        ],
+        "more player seats",
+    );
+}
+
+#[test]
+fn stem_wavs_share_tick_count_and_preserve_master_digest() {
+    let tmp = Scratch::new();
+    let music = tmp.0.join("music.wav");
+    let sfx = tmp.0.join("sfx.wav");
+    let mix = tmp.0.join("master.wav");
+    let result = demo(
+        "12",
+        &[
+            "--inputs",
+            "j",
+            "--verify-determinism",
+            "--out-wav",
+            mix.to_str().unwrap(),
+            "--out-music-wav",
+            music.to_str().unwrap(),
+            "--out-sfx-wav",
+            sfx.to_str().unwrap(),
+        ],
+    );
+    let base = demo("12", &["--inputs", "j"]);
+    assert_eq!(field(&result, "pcm_digest"), field(&base, "pcm_digest"));
+    let paths = [mix, music, sfx];
+    let [mix, music, effects] = paths.map(|path| {
+        let bytes = fs::read(path).unwrap();
+        assert_eq!(&bytes[8..12], b"WAVE");
+        assert_eq!(bytes.len(), 44 + 12 * 800 * 4);
+        bytes
+    });
+    assert!(music[44..].iter().all(|byte| *byte == 0));
+    assert!(effects[44..].iter().any(|byte| *byte != 0));
+    assert_eq!(mix, effects);
+}
+
+#[test]
+fn stem_export_rejects_reused_destination() {
+    rejection(
+        &[
+            "--headless-demo",
+            "--ticks",
+            "1",
+            "--out-sfx-wav",
+            "same.wav",
+            "--out-music-wav",
+            "same.wav",
+        ],
+        "distinct paths",
+    );
+}
+
+#[test]
+fn deterministic_osd_changes_pixels_without_changing_audio() {
+    let base = demo("10", &[]);
+    let debug = demo(
+        "10",
+        &["--debug-osd", "--menu-motion", "--verify-determinism"],
+    );
+    assert_eq!(field(&debug, "determinism_verified"), "true");
+    assert_ne!(field(&debug, "pixel_digest"), field(&base, "pixel_digest"));
+    assert_eq!(field(&debug, "pcm_digest"), field(&base, "pcm_digest"));
+}

@@ -24,6 +24,8 @@ pub mod party_replay;
 pub mod pipes;
 pub mod platforms;
 pub mod player;
+pub mod press;
+pub mod quick_slots;
 pub mod render_list;
 pub mod replay;
 pub mod rollback;

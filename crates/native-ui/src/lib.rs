@@ -5,6 +5,7 @@
 
 pub mod accessibility;
 pub mod animator;
+pub mod debug_overlay;
 pub mod hud;
 pub mod keybinds;
 pub mod layout_tree;
