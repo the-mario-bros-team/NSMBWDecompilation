@@ -180,6 +180,24 @@ pub struct HookEntryRegs {
     pub gqr: [u32; 8],
 }
 
+/// Time-base reads (`mftb`/`mftbu`) in order: `(spr, value)` with `spr` 268
+/// or 269. A checker records the live original's reads, then makes the
+/// shadow's reads return the same values, so a timing-dependent call can be
+/// compared exactly instead of skipped.
+#[derive(Clone, Debug, Default)]
+pub struct TbLog {
+    pub reads: Vec<(u16, u32)>,
+    /// Replay cursor into `reads`.
+    pub next: usize,
+    /// Recording only: more than [`TbLog::CAPACITY`] reads, so the log is unusable.
+    /// Replaying only: a read had no matching recorded entry (wrong half, or past the end).
+    pub bad: bool,
+}
+
+impl TbLog {
+    pub const CAPACITY: usize = 1024;
+}
+
 #[derive(Clone)]
 pub struct Cpu {
     pub pc: u32,
@@ -217,6 +235,11 @@ pub struct Cpu {
     /// a guest callee that samples `mftb` sees fewer cycles under a Rust
     /// wrapper than under the original PPC instructions.
     pub tb_reads: u64,
+    /// Diagnostic checker state, not in save states: records every time-base
+    /// read when `Some` and [`Cpu::tb_replay`] is `None`.
+    pub tb_record: Option<Box<TbLog>>,
+    /// When `Some`, time-base reads return the recorded values in order.
+    pub tb_replay: Option<Box<TbLog>>,
 }
 
 impl Default for Cpu {
@@ -250,6 +273,8 @@ impl Cpu {
             reservation: None,
             exceptions: 0,
             tb_reads: 0,
+            tb_record: None,
+            tb_replay: None,
         }
     }
 
@@ -278,6 +303,32 @@ impl Cpu {
             wpar: self.spr[SPR_WPAR],
             gqr: std::array::from_fn(|i| self.gqr(i)),
         }
+    }
+
+    /// One `mftb` (`spr` 268, low half) or `mftbu` (269, high half) read.
+    pub(crate) fn read_timebase(&mut self, spr: u16) -> u32 {
+        self.tb_reads += 1;
+        let live = if spr == 268 { self.timebase() as u32 } else { (self.timebase() >> 32) as u32 };
+        if let Some(log) = self.tb_replay.as_deref_mut() {
+            return match log.reads.get(log.next) {
+                Some(&(recorded, value)) if recorded == spr => {
+                    log.next += 1;
+                    value
+                }
+                _ => {
+                    log.bad = true;
+                    live
+                }
+            };
+        }
+        if let Some(log) = self.tb_record.as_deref_mut() {
+            if log.reads.len() < TbLog::CAPACITY {
+                log.reads.push((spr, live));
+            } else {
+                log.bad = true;
+            }
+        }
+        live
     }
 
     pub fn timebase(&self) -> u64 {

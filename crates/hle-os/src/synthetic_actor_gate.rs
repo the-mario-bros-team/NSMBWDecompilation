@@ -250,6 +250,105 @@ mod lockstep_replay {
         }
     }
 
+    const CHAIN: u32 = 0x817f_4000;
+
+    /// Level `r7` of a call chain: adds 1 to every slot from its own down,
+    /// as the original and its callees do. `r5` selects one level (1-based)
+    /// to get it wrong: low byte writes an extra word, bit 8 returns r3 + 1.
+    unsafe fn level(rt: &mut (dyn GuestRuntime + 'static), g: &[u32; 32], _: &[[f64; 2]; 32]) -> u32 {
+        let me = g[7];
+        for slot in me..CHAIN_LEVELS.get() {
+            let at = VALUE + 4 * slot;
+            let value = rt.memory().read_u32(at).unwrap();
+            rt.memory().write_u32(at, value + 1).unwrap();
+        }
+        let faulty = g[5] & 0xff == me + 1;
+        if faulty {
+            let value = rt.memory().read_u32(VALUE + 4 * me).unwrap();
+            rt.memory().write_u32(VALUE + 4 * me, value + 1).unwrap();
+        }
+        g[3] + u32::from(g[5] & 0x100 != 0 && faulty)
+    }
+
+    std::thread_local! {
+        static CHAIN_LEVELS: std::cell::Cell<u32> = const { std::cell::Cell::new(0) };
+    }
+
+    /// `levels` functions, each spinning past a poll, bumping its own slot,
+    /// and calling the next. Returns the system, ready to run level 0.
+    fn chain(fixture: &DiscFixture, levels: u32, fault: u32) -> System {
+        CHAIN_LEVELS.set(levels);
+        let mut s = setup(fixture, true);
+        for k in 0..levels {
+            let base = CHAIN + k * 0x40;
+            let off = 4 * k;
+            let words: Vec<u32> = if k + 1 < levels {
+                vec![
+                    0x9421_ffe0,          // stwu r1,-32(r1)
+                    0x7c08_02a6,          // mflr r0
+                    0x9001_0024,          // stw r0,36(r1)
+                    0x3880_0000 | 300,    // li r4,300
+                    0x7c89_03a6,          // mtctr r4
+                    0x3884_ffff,          // addi r4,r4,-1
+                    0x4200_fffc,          // bdnz -4
+                    0x80c3_0000 | off,    // lwz r6,off(r3)
+                    0x38c6_0001,          // addi r6,r6,1
+                    0x90c3_0000 | off,    // stw r6,off(r3)
+                    0x38e0_0000 | (k + 1), // li r7,k+1
+                    0x4800_0015,          // bl next level
+                    0x8001_0024,          // lwz r0,36(r1)
+                    0x7c08_03a6,          // mtlr r0
+                    0x3821_0020,          // addi r1,r1,32
+                    0x4e80_0020,          // blr
+                ]
+            } else {
+                vec![0x80c3_0000 | off, 0x38c6_0001, 0x90c3_0000 | off, 0x4e80_0020]
+            };
+            for (i, w) in words.into_iter().enumerate() {
+                s.mem.write_u32(base + 4 * i as u32, w).unwrap();
+            }
+            s.register_native(base, level);
+        }
+        for k in 0..levels {
+            s.mem.write_u32(VALUE + 4 * k, 0).unwrap();
+        }
+        s.cpu.pc = CHAIN;
+        s.cpu.gpr[1] = 0x8160_0000;
+        s.cpu.gpr[5] = fault;
+        s.cpu.gpr[7] = 0;
+        s
+    }
+
+    #[test]
+    fn a_three_level_chain_validates_every_body_and_each_level_still_fails_alone() {
+        for (fault, bad) in [(0, None), (1, Some(0)), (2, Some(1)), (3, Some(2)), (0x101, Some(0)), (0x102, Some(1)), (0x103, Some(2))] {
+            let fixture = DiscFixture::new();
+            let mut s = chain(&fixture, 3, fault);
+            s.run_field(s.cpu.cycles + 12 * SLICE).unwrap();
+            let expect: Vec<_> = (0..3)
+                .map(|k| (CHAIN + k * 0x40, u64::from(Some(k) != bad), u64::from(Some(k) == bad), 0))
+                .collect();
+            assert_eq!(s.native_per_body(), expect, "fault {fault:#x}");
+            assert_eq!(s.cpu.pc, PARK);
+            assert_eq!(s.cpu.gpr[3], VALUE);
+            assert_eq!(s.mem.read_u32(VALUE + 8), Ok(1));
+        }
+    }
+
+    #[test]
+    fn exceeding_the_suspended_stack_drops_only_the_oldest_call() {
+        let fixture = DiscFixture::new();
+        let mut s = chain(&fixture, 10, 0);
+        s.run_field(s.cpu.cycles + 60 * SLICE).unwrap();
+        let report = s.native_per_body();
+        assert_eq!(report.len(), 10);
+        assert_eq!(report[0], (CHAIN, 0, 0, 1));
+        for (k, row) in report.iter().enumerate().skip(1) {
+            assert_eq!(*row, (CHAIN + k as u32 * 0x40, 1, 0, 0), "level {k}");
+        }
+        assert_eq!(s.native_report().1, 0);
+    }
+
     #[test]
     fn nested_replay_has_its_own_dirty_page_budget() {
         let fixture = DiscFixture::new();

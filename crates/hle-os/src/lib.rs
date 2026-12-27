@@ -806,6 +806,41 @@ struct PendingNative {
     parent: Option<Box<SuspendedCall>>,
 }
 
+/// Why a lockstep check ended inconclusive (`NSMBW_RUST_LOCKSTEP_STATS=1`).
+#[derive(Clone, Copy)]
+enum Why {
+    RamBodyPoll,
+    DspMailbox,
+    ShadowLoad,
+    ExceptionOrIrq,
+    IosReply,
+    ThreadSwitch,
+    MftbUnreplayed,
+    TbInexact,
+    BodyNone,
+    ReplaySlicesCap,
+    ReplayPagesCap,
+    ExtraDirtyPages,
+    ReplayMmio,
+    ReplayCpuDiff,
+    CrossSliceMmio,
+    NestedDepthCap,
+    NestedOther,
+    ParentResume,
+    SliceEndDrop,
+    ExtendDrop,
+}
+
+const WHY_NAMES: [&str; 20] = [
+    "ram_body_poll", "dsp_mailbox", "shadow_load", "exception_or_irq", "ios_reply", "thread_switch",
+    "mftb_unreplayed", "mftb_inexact", "body_none", "replay_slices_cap", "replay_pages_cap",
+    "extra_dirty_pages", "replay_mmio", "replay_cpu_diff", "cross_slice_mmio", "nested_depth_cap",
+    "nested_other", "parent_resume", "slice_end_drop", "extend_drop",
+];
+
+/// Parents a nested check may keep suspended at once.
+const MAX_SUSPENDED: usize = 8;
+
 const REPLAY_CYCLES: u64 = 32 * SLICE;
 const REPLAY_PAGES: usize = 64;
 
@@ -1257,7 +1292,10 @@ impl ShadowRuntime {
                 f1,
             });
         }
-        let saved = self.cpu.clone();
+        // The time-base replay cursor must outlive this call's register restore.
+        let replay = self.cpu.tb_replay.take();
+        let mut saved = self.cpu.clone();
+        self.cpu.tb_replay = replay;
         self.cpu.gpr[1] = stack_top;
         self.cpu.gpr[3..3 + gprs.len()].copy_from_slice(gprs);
         for (register, &value) in self.cpu.fpr[1..].iter_mut().zip(fprs) {
@@ -1287,6 +1325,7 @@ impl ShadowRuntime {
             r4: self.cpu.gpr[4],
             f1: self.cpu.fpr[1][0],
         };
+        saved.tb_replay = self.cpu.tb_replay.take();
         self.cpu = saved;
         Ok(result)
     }
@@ -1296,32 +1335,39 @@ impl ShadowRuntime {
     /// entry bytes for the Rust run. A replay writing any additional page
     /// cannot be rewound here, so decline it. On rejection the next load
     /// resynchronizes every page dirtied by either machine.
-    fn replay_return(&mut self, pending: &PendingNative, live: &Mem, cpu: &mut Cpu) -> bool {
+    fn replay_return(&mut self, pending: &PendingNative, live: &Mem, cpu: &mut Cpu) -> Result<(), Why> {
         let elapsed = cpu.cycles.saturating_sub(pending.cpu.cycles);
         if elapsed > REPLAY_CYCLES {
-            return false;
+            return Err(Why::ReplaySlicesCap);
         }
         let mut saved = Vec::new();
         for page in replay_pages(live, &self.mem) {
             if saved.len() == REPLAY_PAGES {
-                return false;
+                return Err(Why::ReplayPagesCap);
             }
             let Some(bytes) = self.mem.ram(page, PAGE) else {
-                return false;
+                return Err(Why::ReplayPagesCap);
             };
             saved.push((page, bytes.to_vec()));
         }
         if self.run_function(pending.addr, pending.return_to, elapsed, &[]) != Some(elapsed)
-            || self.mmio_accessed.get()
             || self.cpu.calls != cpu.calls
             || !same_cpu_state(&mut self.cpu, cpu)
-            || self
-                .mem
-                .dirty_pages()
-                .any(|page| !saved.iter().any(|&(addr, _)| addr == page))
-            || first_ram_difference(&self.mem, live, &[], None).is_some()
         {
-            return false;
+            return Err(if self.mmio_accessed.get() { Why::ReplayMmio } else { Why::ReplayCpuDiff });
+        }
+        if self.mmio_accessed.get() {
+            return Err(Why::ReplayMmio);
+        }
+        if self
+            .mem
+            .dirty_pages()
+            .any(|page| !saved.iter().any(|&(addr, _)| addr == page))
+        {
+            return Err(Why::ExtraDirtyPages);
+        }
+        if first_ram_difference(&self.mem, live, &[], None).is_some() {
+            return Err(Why::ReplayCpuDiff);
         }
         for (page, bytes) in saved {
             self.mem
@@ -1330,7 +1376,7 @@ impl ShadowRuntime {
                 .copy_from_slice(&bytes);
         }
         self.cpu = pending.cpu.clone();
-        true
+        Ok(())
     }
 
     /// Runs the guest function at `entry` on the shadow until it returns to
@@ -1721,6 +1767,8 @@ pub struct System {
     /// handler's own writes, such as the thread's saved context, would show
     /// up as differences that aren't the body's.
     native_inconclusive: u64,
+    /// Inconclusive reasons, kept only when `NSMBW_RUST_LOCKSTEP_STATS` is set.
+    lockstep_why: Option<Box<[u64; 20]>>,
     pub cpu: Cpu,
     pub mem: Mem,
     pub hw: Rc<RefCell<Hw>>,
@@ -1915,6 +1963,21 @@ fn setup_low_memory(mem: &mut Mem, boot_bin: &[u8], fst: &[u8], ios: u32) -> Res
     Ok(())
 }
 
+impl Drop for System {
+    /// One summary line when `NSMBW_RUST_LOCKSTEP_STATS` is set.
+    fn drop(&mut self) {
+        if let Some(counts) = self.lockstep_why.as_deref() {
+            let parts: Vec<String> = WHY_NAMES
+                .iter()
+                .zip(counts)
+                .filter(|(_, &n)| n != 0)
+                .map(|(name, n)| format!("{name}={n}"))
+                .collect();
+            eprintln!("lockstep inconclusive reasons: {}", parts.join(" "));
+        }
+    }
+}
+
 impl System {
     /// Loads the game from the extracted disc folder `game`; NAND files live
     /// under `nand`.
@@ -1970,7 +2033,7 @@ impl System {
         }
         let native_memcpy = (addrs.memcpy != 0)
             .then(|| native_memcpy::NativeCopy::new(addrs.memcpy..MEMCPY_END));
-        Ok(Self { memcpy_validator, native_memcpy, e1_ring_copy: None, native_bodies: Vec::new(), native_filter: BodyFilter::default(), native_rel_pending: Vec::new(), native_rel_skip: Default::default(), native_void: Default::default(), native_float: Vec::new(), native_pair: Vec::new(), native_lockstep: false, native_accounted: false, direct: Direct::default(), in_native: false, native_budget: 0, accounted_entry_budgets: Vec::new(), native_per_body: Vec::new(), native_pending: None, native_frame: (0, 0, 0), native_shadow: None, native_validated: 0, native_failed: 0, native_game_report: (0, 0), native_inconclusive: 0, cpu, mem, hw, gx_trace_sites: Vec::new(), ios_version, linked: Vec::new(), link_calls: Vec::new(), steps: 0, slices, idle_cycles: 0, blocks: Blocks::new(&addrs.special), light_textures: Default::default(), aux_effects: true, recomp: None, recomp_steps: 0, recomp_entries: 0, menu, p1: Default::default(), display: Default::default(), camera: Default::default(), joins: Default::default(), version, addrs })
+        Ok(Self { memcpy_validator, native_memcpy, e1_ring_copy: None, native_bodies: Vec::new(), native_filter: BodyFilter::default(), native_rel_pending: Vec::new(), native_rel_skip: Default::default(), native_void: Default::default(), native_float: Vec::new(), native_pair: Vec::new(), native_lockstep: false, native_accounted: false, direct: Direct::default(), in_native: false, native_budget: 0, accounted_entry_budgets: Vec::new(), native_per_body: Vec::new(), native_pending: None, native_frame: (0, 0, 0), native_shadow: None, native_validated: 0, native_failed: 0, native_game_report: (0, 0), native_inconclusive: 0, lockstep_why: std::env::var_os("NSMBW_RUST_LOCKSTEP_STATS").filter(|v| v != "0").map(|_| Box::new([0; 20])), cpu, mem, hw, gx_trace_sites: Vec::new(), ios_version, linked: Vec::new(), link_calls: Vec::new(), steps: 0, slices, idle_cycles: 0, blocks: Blocks::new(&addrs.special), light_textures: Default::default(), aux_effects: true, recomp: None, recomp_steps: 0, recomp_entries: 0, menu, p1: Default::default(), display: Default::default(), camera: Default::default(), joins: Default::default(), version, addrs })
     }
 
     /// Registers a Rust body that replaces the guest function at `addr`.
@@ -3194,7 +3257,7 @@ impl System {
                     }
                 } else if switched {
                     // A suspended thread may never return to this frame.
-                    self.discard_lockstep();
+                    self.discard_lockstep(Why::ThreadSwitch);
                 } else if !crossed
                     || self.native_body(pc).is_none()
                     || self.body_stats(pc)[0] >= u64::from(self.native_budget)
@@ -3593,6 +3656,7 @@ impl System {
         {
             // An ineligible call may fault or cross a hardware poll before returning.
             self.native_inconclusive += 1;
+            self.why(Why::RamBodyPoll);
             let stats = self.body_stats(pc);
             stats[0] += 1;
             stats[3] += 1;
@@ -3614,6 +3678,7 @@ impl System {
             && snapshot.as_ref().is_some_and(|s| s.dsp.queue.is_empty())
         {
             self.native_inconclusive += 1;
+            self.why(Why::DspMailbox);
             let stats = self.body_stats(pc);
             stats[0] += 1;
             stats[3] += 1;
@@ -3622,8 +3687,9 @@ impl System {
         let parent = self.suspend_lockstep(return_to);
         let shadow = self.native_shadow.get_or_insert_with(ShadowRuntime::new);
         if !shadow.load(&self.cpu, &self.mem) {
+            self.why(Why::ShadowLoad);
             if let Some(parent) = parent {
-                self.decline_pending(parent.pending);
+                self.decline_pending(parent.pending, Why::ShadowLoad);
             }
             return;
         }
@@ -3643,6 +3709,8 @@ impl System {
             crossed_slice: false,
             parent,
         });
+        // The original's time-base reads, replayed to the body on the shadow.
+        self.cpu.tb_record = Some(Box::default());
         self.body_stats(pc)[0] += 1;
     }
 
@@ -3650,20 +3718,35 @@ impl System {
         let pending = self.native_pending.take()?;
         // A tail entry can share the caller's return. Keep the existing
         // priority of the new hook in that case and at the depth limit.
+        let mut suspended = 0;
+        let mut up = pending.parent.as_deref();
+        while let Some(call) = up {
+            suspended += 1;
+            up = call.pending.parent.as_deref();
+        }
         if !pending.crossed_slice
-            || pending.parent.is_some()
             || return_to == pending.return_to
             || self.cpu.gpr[1] >= pending.sp
         {
-            self.decline_pending(pending);
+            self.decline_pending(pending, Why::NestedOther);
             return None;
+        }
+        let mut pending = pending;
+        if suspended >= MAX_SUSPENDED {
+            // Keep the newest parents: drop only the oldest suspended call.
+            let mut cur = &mut pending;
+            while cur.parent.as_ref().is_some_and(|p| p.pending.parent.is_some()) {
+                cur = &mut cur.parent.as_mut().unwrap().pending;
+            }
+            let oldest = cur.parent.take().unwrap();
+            self.decline_pending(oldest.pending, Why::NestedDepthCap);
         }
         let mut parent = Box::new(SuspendedCall {
             pending,
             pages: Vec::new(),
         });
         if !parent.capture(&self.mem, &self.native_shadow.as_ref().unwrap().mem) {
-            self.decline_pending(parent.pending);
+            self.decline_pending(parent.pending, Why::ReplayPagesCap);
             return None;
         }
         Some(parent)
@@ -3686,7 +3769,7 @@ impl System {
         let shadow = self.native_shadow.as_mut().unwrap();
         // Remove child-only shadow writes, including writes by failed bodies.
         if !resume || !shadow.load(&parent.pending.cpu, &self.mem) {
-            self.decline_pending(parent.pending);
+            self.decline_pending(parent.pending, Why::ParentResume);
             return;
         }
         for (addr, bytes) in parent.pages {
@@ -3703,22 +3786,45 @@ impl System {
     /// Runs the body on the shadow's pre-call state and compares its RAM and
     /// r3 with what the original left in the live machine.
     fn finish_lockstep(&mut self) {
+        let record = self.cpu.tb_record.take();
         let Some(mut pending) = self.native_pending.take() else {
             return;
         };
         // At an end-of-slice return there is no continuation check for the parent.
         if let Some(parent) = pending.parent.take() {
-            self.decline_pending(parent.pending);
+            self.decline_pending(parent.pending, Why::SliceEndDrop);
         }
         // 0x801A9B90 (PPCSync, lane EF-A1) is `sc; blr`: the original's
         // single exception has no RAM effect and the body returns at once,
         // so the exceptions clause alone must not skip its check.
-        if (self.cpu.exceptions != pending.exceptions && pending.addr != 0x801A_9B90)
-            || self.hw.borrow().ios_writes != pending.ios_writes
-            || (self.cpu.tb_reads != pending.tb_reads
-                && !TB_TIMING_EXEMPT.contains(&pending.addr))
-            || pending.switched
+        // A call that read the time base is checkable when the shadow can be
+        // fed the very values the original read, in order: every read was
+        // logged, the call stayed inside one slice, and the body is Rust that
+        // reads time through guest calls. Anything else stays inconclusive.
+        let tb_reads = self.cpu.tb_reads.wrapping_sub(pending.tb_reads);
+        let tb_log = record.filter(|log| {
+            tb_reads != 0
+                && !log.bad
+                && log.reads.len() as u64 == tb_reads
+                && !pending.crossed_slice
+                && matches!(self.native_body(pending.addr), Some(RegisteredBody::Function(_)))
+        });
+        let early = if self.cpu.exceptions != pending.exceptions && pending.addr != 0x801A_9B90 {
+            Some(Why::ExceptionOrIrq)
+        } else if self.hw.borrow().ios_writes != pending.ios_writes {
+            Some(Why::IosReply)
+        } else if self.cpu.tb_reads != pending.tb_reads
+            && tb_log.is_none()
+            && !TB_TIMING_EXEMPT.contains(&pending.addr)
         {
+            Some(Why::MftbUnreplayed)
+        } else if pending.switched {
+            Some(Why::ThreadSwitch)
+        } else {
+            None
+        };
+        if let Some(why) = early {
+            self.why(why);
             self.native_inconclusive += 1;
             self.body_stats(pending.addr)[3] += 1;
             return;
@@ -3726,7 +3832,13 @@ impl System {
         let Some(body) = self.native_body(pending.addr) else { return };
         let fifo = self.hw.borrow().cpu_fifo();
         let Some(shadow) = self.native_shadow.as_mut() else { return };
-        if pending.crossed_slice && !shadow.replay_return(&pending, &self.mem, &mut self.cpu) {
+        let replay = if pending.crossed_slice {
+            shadow.replay_return(&pending, &self.mem, &mut self.cpu)
+        } else {
+            Ok(())
+        };
+        if let Err(why) = replay {
+            self.why(why);
             self.native_inconclusive += 1;
             self.body_stats(pending.addr)[3] += 1;
             return;
@@ -3738,6 +3850,8 @@ impl System {
         if MMIO_READ_DELEGATE.contains(&pending.addr) {
             *shadow.mmio_hw.borrow_mut() = Some(self.hw.clone());
         }
+        let replayed = tb_log.is_some() && !TB_TIMING_EXEMPT.contains(&pending.addr);
+        shadow.cpu.tb_replay = tb_log.filter(|_| replayed);
         // A panicking body fails the call (builds that unwind; release aborts).
         let run = if body.supports_entry(&pending.cpu) {
             std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| unsafe {
@@ -3746,9 +3860,16 @@ impl System {
         } else {
             Ok(None)
         };
+        // Replayed exactly: every logged read was served, none unmatched.
+        let tb_exact = shadow
+            .cpu
+            .tb_replay
+            .take()
+            .is_some_and(|log| !log.bad && log.next == log.reads.len());
         let r3 = match run {
             Ok(Some(r3)) => r3,
             Ok(None) => {
+                self.why(Why::BodyNone);
                 self.native_inconclusive += 1;
                 self.body_stats(pending.addr)[3] += 1;
                 return;
@@ -3796,7 +3917,13 @@ impl System {
             || r4 == Some(self.cpu.gpr[4]);
         let r3_ok =
             (self.native_void.contains(&pending.addr) || r3 == self.cpu.gpr[3]) && f1_ok && r4_ok;
-        if diff.is_none() && r3_ok && pending.crossed_slice && shadow.mmio_accessed.get() {
+        let cross_mmio = pending.crossed_slice && shadow.mmio_accessed.get();
+        if diff.is_none()
+            && r3_ok
+            && (cross_mmio || (replayed && !tb_exact))
+        {
+            let reason = if cross_mmio { Why::CrossSliceMmio } else { Why::TbInexact };
+            self.why(reason);
             self.native_inconclusive += 1;
             self.body_stats(pending.addr)[3] += 1;
         } else if diff.is_none() && r3_ok {
@@ -4986,23 +5113,31 @@ impl System {
             if self.cpu.pc == pending.return_to && self.cpu.gpr[1] == pending.sp {
                 self.finish_lockstep();
             } else {
-                self.discard_lockstep();
+                self.discard_lockstep(Why::SliceEndDrop);
             }
         }
         self.slices.borrow_mut().end_slice(&mut self.cpu, &mut self.mem);
     }
 
-    fn discard_lockstep(&mut self) {
+    fn discard_lockstep(&mut self, why: Why) {
+        self.cpu.tb_record = None;
         if let Some(pending) = self.native_pending.take() {
-            self.decline_pending(pending);
+            self.decline_pending(pending, why);
         }
     }
 
-    fn decline_pending(&mut self, pending: PendingNative) {
+    fn why(&mut self, why: Why) {
+        if let Some(counts) = self.lockstep_why.as_deref_mut() {
+            counts[why as usize] += 1;
+        }
+    }
+
+    fn decline_pending(&mut self, pending: PendingNative, why: Why) {
         self.native_inconclusive += 1;
+        self.why(why);
         self.body_stats(pending.addr)[3] += 1;
         if let Some(parent) = pending.parent {
-            self.decline_pending(parent.pending);
+            self.decline_pending(parent.pending, why);
         }
     }
 
@@ -5372,6 +5507,13 @@ impl System {
         if let Some(validator) = &mut self.memcpy_validator {
             validator.cancel_at_slice_boundary();
         }
+        // A nested call that has just returned is checked before the poll;
+        // its suspended parent then resumes and may itself cross this poll.
+        if self.native_pending.as_ref().is_some_and(|p| {
+            p.parent.is_some() && self.cpu.pc == p.return_to && self.cpu.gpr[1] == p.sp
+        }) {
+            self.finish_with_parent();
+        }
         // Opt-in lockstep only. Never delay a poll, retain a check across
         // fields, or use a device snapshot/delegated read across a poll.
         let extend = self.native_pending.as_ref().is_some_and(|p| {
@@ -5394,7 +5536,7 @@ impl System {
             if running && self.hw.borrow().ios_writes == pending.ios_writes {
                 pending.crossed_slice = true;
             } else {
-                self.discard_lockstep();
+                self.discard_lockstep(Why::ExtendDrop);
             }
         } else {
             self.end_slice();

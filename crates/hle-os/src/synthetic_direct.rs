@@ -470,3 +470,89 @@ fn original_frame_reads_aligned_stwux_prologues() {
     }
     assert_eq!(original_frame(&system.mem, BODY), Some(0x3fe0));
 }
+
+mod tb_replay {
+    use super::*;
+
+    const ORIG: u32 = 0x817f_2000;
+    const TBLEAF: u32 = 0x817f_2080;
+
+    /// Original: spin 300 iterations, then `mftb r4; stw r4,0(r3); blr`.
+    /// The leaf is `mftb r3; blr`.
+    fn run(body: NativeBody, replay_budget: bool) -> (Vec<(u32, u64, u64, u64)>, u32) {
+        let fixture = DiscFixture::new();
+        let mut s = fixture.boot("tb-replay");
+        let original = [
+            0x38a0_012c, // li r5,300
+            0x38a5_ffff, // addi r5,r5,-1
+            0x2c05_0000, // cmpwi r5,0
+            0x4082_fff8, // bne -8
+            0x7c8c_42e6, // mftb r4
+            0x9083_0000, // stw r4,0(r3)
+            0x4e80_0020, // blr
+        ];
+        for (i, w) in original.into_iter().enumerate() {
+            s.mem.write_u32(ORIG + 4 * i as u32, w).unwrap();
+        }
+        s.mem.write_u32(TBLEAF, 0x7c6c_42e6).unwrap();
+        s.mem.write_u32(TBLEAF + 4, 0x4e80_0020).unwrap();
+        s.mem.write_u32(STATE, 0).unwrap();
+        s.set_native_lockstep(true, 1);
+        s.register_native(ORIG, body);
+        s.cpu.msr &= !MSR_EE;
+        s.cpu.pc = ORIG;
+        s.cpu.lr = PARK;
+        s.cpu.gpr[1] = 0x8170_0000;
+        s.cpu.gpr[3] = STATE;
+        let _ = replay_budget;
+        s.run_slice(5000, |_, _, pc| pc != ORIG + 24).unwrap();
+        (s.native_per_body(), s.mem.read_u32(STATE).unwrap())
+    }
+
+    unsafe fn exact(rt: &mut (dyn GuestRuntime + 'static), g: &[u32; 32], _: &[[f64; 2]; 32]) -> u32 {
+        let t = rt.call_registers(TBLEAF, &[], &[]).unwrap().r3;
+        rt.memory().write_u32(g[3], t).unwrap();
+        g[3]
+    }
+    unsafe fn off_by_one(rt: &mut (dyn GuestRuntime + 'static), g: &[u32; 32], _: &[[f64; 2]; 32]) -> u32 {
+        let t = rt.call_registers(TBLEAF, &[], &[]).unwrap().r3;
+        rt.memory().write_u32(g[3], t + 1).unwrap();
+        g[3]
+    }
+    unsafe fn skips_the_read(rt: &mut (dyn GuestRuntime + 'static), g: &[u32; 32], _: &[[f64; 2]; 32]) -> u32 {
+        rt.memory().write_u32(g[3], 0x1234).unwrap();
+        g[3]
+    }
+    unsafe fn reads_twice(rt: &mut (dyn GuestRuntime + 'static), g: &[u32; 32], _: &[[f64; 2]; 32]) -> u32 {
+        let t = rt.call_registers(TBLEAF, &[], &[]).unwrap().r3;
+        rt.call_registers(TBLEAF, &[], &[]).unwrap();
+        rt.memory().write_u32(g[3], t).unwrap();
+        g[3]
+    }
+    unsafe fn wrong_register(rt: &mut (dyn GuestRuntime + 'static), g: &[u32; 32], _: &[[f64; 2]; 32]) -> u32 {
+        let t = rt.call_registers(TBLEAF, &[], &[]).unwrap().r3;
+        rt.memory().write_u32(g[3], t).unwrap();
+        g[3] + 1
+    }
+
+    #[test]
+    fn a_timebase_dependent_call_validates_against_the_replayed_reads() {
+        let (report, state) = run(exact, true);
+        assert_ne!(state, 0);
+        assert_eq!(report, vec![(ORIG, 1, 0, 0)]);
+    }
+
+    #[test]
+    fn one_wrong_byte_or_register_still_fails() {
+        for body in [off_by_one as NativeBody, skips_the_read, wrong_register] {
+            let (report, _) = run(body, true);
+            assert_eq!(report, vec![(ORIG, 0, 1, 0)]);
+        }
+    }
+
+    #[test]
+    fn an_unmatched_read_is_inconclusive_not_validated() {
+        let (report, _) = run(reads_twice, true);
+        assert_eq!(report, vec![(ORIG, 0, 0, 1)]);
+    }
+}
