@@ -20,6 +20,27 @@ fn be32(b: &[u8], at: usize) -> u32 {
     u32::from_be_bytes(b[at..at + 4].try_into().unwrap())
 }
 
+#[cfg(test)]
+#[test]
+fn zero_fill_splits_around_code_and_initialized_data() {
+    let base = 0x8036_0000;
+    let mut image = Image::program(base + 8, &[0x4e80_0020]);
+    image.loaded.push((base + 17, base + 22));
+    image.find_zero_fill(&[(base + 1, 32), (u32::MAX - 1, 8)]);
+    assert_eq!(
+        image.zero_fill,
+        vec![
+            (base + 4, base + 8),
+            (base + 12, base + 16),
+            (base + 24, base + 32)
+        ]
+    );
+    image.zero_fill.clear();
+    image.snapshot = true;
+    image.find_zero_fill(&[(base, 32)]);
+    assert!(image.zero_fill.is_empty());
+}
+
 pub fn splitmix(mut x: u64) -> u64 {
     x = x.wrapping_add(0x9E37_79B9_7F4A_7C15);
     x = (x ^ (x >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
@@ -113,6 +134,8 @@ pub struct Image {
     starts: Vec<u32>,
     /// Parts of the small data areas that no file initialises.
     pub unset_small_data: Vec<(u32, u32)>,
+    /// Aligned, file-free parts of the DOL BSS and REL zero-fill tails.
+    pub zero_fill: Vec<(u32, u32)>,
     /// What the game's files fill.
     loaded: Vec<(u32, u32)>,
     /// Object addresses in a snapshot, by the vtable they point at.
@@ -183,6 +206,7 @@ impl Image {
             text: vec![code],
             starts: vec![pc],
             unset_small_data: Vec::new(),
+            zero_fill: Vec::new(),
             loaded: vec![code],
             objects: Vec::new(),
             live: RefCell::default(),
@@ -204,6 +228,7 @@ impl Image {
             text: segments.iter().filter(|s| s.3).map(|s| (s.0, s.0 + s.2)).collect(),
             starts: Vec::new(),
             unset_small_data: Vec::new(),
+            zero_fill: Vec::new(),
             loaded: Vec::new(),
             objects: Vec::new(),
             live: RefCell::new(HashMap::new()),
@@ -228,6 +253,7 @@ impl Image {
             // The stack starts empty, so a slot neither side writes reads alike.
             put(SP0 - 0x1_0000, &[0; 0x1_1000]);
             let mut loaded = Vec::new();
+            let mut bss = vec![(be32(&dol, 0xd8), be32(&dol, 0xdc))];
             for (addr, bytes, _, _) in &segments {
                 put(*addr, bytes);
                 loaded.push((*addr, *addr + bytes.len() as u32));
@@ -237,6 +263,10 @@ impl Image {
                 for (addr, bytes, memsz, exec) in elf_segments(&elf) {
                     put(addr, &bytes);
                     loaded.push((addr, addr + bytes.len() as u32));
+                    let size = bytes.len() as u32;
+                    if !exec && size < memsz {
+                        bss.push((addr + size, memsz - size));
+                    }
                     if exec {
                         image.text.push((addr, addr + memsz));
                     }
@@ -248,6 +278,7 @@ impl Image {
                 }
             }
             image.loaded = loaded;
+            image.find_zero_fill(&bss);
         }
         image.find_starts(bodies);
         image.find_unset_small_data(&segments);
@@ -355,6 +386,32 @@ impl Image {
         let next = self.starts.get(self.starts.partition_point(|&s| s <= start)).copied().unwrap_or(u32::MAX);
         let text = self.text.iter().find(|&&(a, b)| start >= a && start < b).map_or(start + 4, |t| t.1);
         next.min(text)
+    }
+
+    fn find_zero_fill(&mut self, regions: &[(u32, u32)]) {
+        // The DOL's BSS envelope can include initialized .sdata and .sdata2.
+        // Split around them rather than zeroing the whole envelope.
+        let mut covered: Vec<_> = self.loaded.iter().chain(&self.text).copied().collect();
+        covered.sort_unstable();
+        for &(base, size) in regions {
+            let Some(end) = base.checked_add(size) else {
+                continue;
+            };
+            let mut at = base;
+            for (lo, hi) in covered.iter().copied().chain([(end, end)]) {
+                if at >= end {
+                    break;
+                }
+                let Some(start) = at.checked_next_multiple_of(4) else {
+                    break;
+                };
+                let stop = lo.min(end) & !3;
+                if self.free_range(start, stop) {
+                    self.zero_fill.push((start, stop));
+                }
+                at = at.max(hi);
+            }
+        }
     }
 
     fn find_unset_small_data(&mut self, segments: &[Segment]) {

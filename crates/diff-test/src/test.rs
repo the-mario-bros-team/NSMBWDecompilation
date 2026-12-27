@@ -491,27 +491,47 @@ impl Tester {
         let mut random = 0u64;
         let mut fallback_start = None;
         let verbose = self.verbose;
-        for n in 0..u64::from(seeds) * 4 {
+        let ordinary_limit = u64::from(seeds) * 4;
+        let extra = (fallback::LIMIT - fallback::GLOBALS) as u64;
+        for n in 0..ordinary_limit + extra {
             if only_seed.is_some_and(|only| n > only) {
                 break;
             }
             self.verbose = verbose && only_seed.map_or(true, |only| n == only);
             let ran = report.passed + report.failed;
-            if report.failed >= ENOUGH_FAILS || (ran >= seeds && conditional.iter().all(|&i| seen[i] == 3)) {
+            if report.failed >= ENOUGH_FAILS {
                 break;
             }
-            // Only replace the old all-invalid early exit. Keep snapshot inputs
-            // and every existing pass, failure, alias or suspect untouched.
+            // Keep all ordinary trials. At their old stopping point only an
+            // unresolved callee discrepancy warrants additional global states.
+            // A plain match cannot clear a suspect: the same discrepancy must
+            // still be settled by running the callee on both sides below.
+            let exhausted = ran >= seeds && conditional.iter().all(|&i| seen[i] == 3);
+            if fallback_start.is_none() && (exhausted || n >= ordinary_limit) {
+                if self.image.snapshot
+                    || alias.is_some()
+                    || report.failed != 0
+                    || !suspects
+                        .iter()
+                        .any(|(_, what)| !cleared.contains(&shape(what)))
+                {
+                    break;
+                }
+                fallback_start = Some((n, fallback::GLOBALS));
+            }
             if fallback_start.is_none()
                 && ran == 0
                 && u64::from(report.invalid) >= u64::from(seeds) * 2
             {
-                if self.image.snapshot || alias.is_some() || !suspects.is_empty() {
+                if self.image.snapshot || alias.is_some() {
                     break;
                 }
-                fallback_start = Some(n);
+                fallback_start = Some((n, 0));
             }
-            let fallback = fallback_start.map(|start| (n - start) as usize);
+            let fallback = fallback_start.map(|(start, offset)| offset + (n - start) as usize);
+            if n >= ordinary_limit && fallback.is_some_and(|i| i < fallback::GLOBALS) {
+                break;
+            }
             if fallback == Some(fallback::LIMIT) {
                 break;
             }
