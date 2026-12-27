@@ -2731,6 +2731,8 @@ unsafe fn lane_p107_format_measure(
         0x68,
         [0x0200_0000, saved.wrapping_add(0x130), saved],
     );
+    let rect = GuestLocal::at_frame(0x78, [0.0f32; 4]);
+    let rect_ptr = rect.as_mut_ptr() as u32;
     let scratch = GuestLocal::at_frame_unwritten(
         8u32.wrapping_sub(read_u32(size_slot).wrapping_add(7) & !7),
         [0u8; 0x100],
@@ -2748,8 +2750,6 @@ unsafe fn lane_p107_format_measure(
     let state_ptr = state.as_mut_ptr() as usize;
     lane_p107_copy_text_state(state_ptr, writer as usize);
 
-    let rect = GuestLocal::at_frame(0x78, [0.0f32; 4]);
-    let rect_ptr = rect.as_mut_ptr() as u32;
     platform::guest_fn!(measure, fn(u32, u32, u32, i32))(
         state_ptr as u32,
         rect_ptr,
