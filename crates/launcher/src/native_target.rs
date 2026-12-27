@@ -9,15 +9,36 @@ use serde_json::{json, Value};
 use crate::{launch, store::Store};
 
 const OPTIONS: &str = "\
-native options: [--course-archive PATH --goal X,Y,W,H [--course-file 1..4]
-                 [--entrance 0..255] [--tileset 0..3 PATH]... [--save-in PATH]]
-                [--save-slot 1..3] [--out-save PATH]";
+native modes: --headless-demo (default), --boss-demo, --campaign-soak, --course-arc PATH
+native options: [--goal X,Y,W,H] [--course-file 1..4]
+                [--entrance 0..255] [--tileset 0..3 PATH]... [--save-in PATH]
+                [--save-slot 1..3] [--multiplayer 1..4] [--out-save PATH]
+                [--verify-determinism] [--summary-json PATH]";
+
+enum Mode {
+    Demo,
+    Boss,
+    Campaign,
+    Archive { path: PathBuf, legacy: bool },
+}
+
+impl Mode {
+    fn flag(&self) -> &'static str {
+        match self {
+            Self::Demo => "--headless-demo",
+            Self::Boss => "--boss-demo",
+            Self::Campaign => "--campaign-soak",
+            Self::Archive { legacy: false, .. } => "--course-arc",
+            Self::Archive { legacy: true, .. } => "--course-archive",
+        }
+    }
+}
 
 #[derive(Default)]
 struct Request {
     root: Option<PathBuf>,
     ticks: Option<usize>,
-    course: Option<PathBuf>,
+    mode: Option<Mode>,
     goal: Option<OsString>,
     course_file: Option<usize>,
     entrance: Option<usize>,
@@ -25,6 +46,9 @@ struct Request {
     save: Option<PathBuf>,
     save_slot: Option<usize>,
     out_save: Option<PathBuf>,
+    multiplayer: Option<usize>,
+    verify_determinism: Option<()>,
+    summary_json: Option<PathBuf>,
 }
 
 fn once<T>(slot: &mut Option<T>, value: T, flag: &str) -> Result<(), String> {
@@ -85,7 +109,17 @@ impl Request {
                     number(&take()?, 1..=usize::MAX, flag)?,
                     flag,
                 )?,
-                "--course-archive" => once(&mut out.course, path(take()?, flag)?, flag)?,
+                "--headless-demo" => once(&mut out.mode, Mode::Demo, "native mode")?,
+                "--boss-demo" => once(&mut out.mode, Mode::Boss, "native mode")?,
+                "--campaign-soak" => once(&mut out.mode, Mode::Campaign, "native mode")?,
+                "--course-arc" | "--course-archive" => once(
+                    &mut out.mode,
+                    Mode::Archive {
+                        path: path(take()?, flag)?,
+                        legacy: flag == "--course-archive",
+                    },
+                    "native mode",
+                )?,
                 "--goal" => once(&mut out.goal, goal(take()?)?, flag)?,
                 "--course-file" => {
                     once(&mut out.course_file, number(&take()?, 1..=4, flag)?, flag)?
@@ -94,6 +128,11 @@ impl Request {
                 "--save-in" => once(&mut out.save, path(take()?, flag)?, flag)?,
                 "--save-slot" => once(&mut out.save_slot, number(&take()?, 1..=3, flag)?, flag)?,
                 "--out-save" => once(&mut out.out_save, path(take()?, flag)?, flag)?,
+                "--multiplayer" => {
+                    once(&mut out.multiplayer, number(&take()?, 1..=4, flag)?, flag)?
+                }
+                "--verify-determinism" => once(&mut out.verify_determinism, (), flag)?,
+                "--summary-json" => once(&mut out.summary_json, path(take()?, flag)?, flag)?,
                 "--tileset" => {
                     let slot = number(&take()?, 0..=3, flag)?;
                     once(
@@ -110,12 +149,13 @@ impl Request {
             || out.entrance.is_some()
             || out.save.is_some()
             || out.tilesets.iter().any(Option::is_some);
-        match out.course {
-            None if archive_options => {
-                return Err("course options and --save-in require --course-archive".into())
-            }
-            Some(_) if out.goal.is_none() => {
+        match &out.mode {
+            Some(Mode::Archive { legacy: true, .. }) if out.goal.is_none() => {
                 return Err("--course-archive requires --goal X,Y,W,H".into())
+            }
+            Some(Mode::Archive { .. }) => (),
+            _ if archive_options => {
+                return Err("course options and --save-in require a course archive".into())
             }
             _ => (),
         }
@@ -123,8 +163,15 @@ impl Request {
     }
 
     fn validate_paths(&self) -> Result<(), String> {
+        let archive = match &self.mode {
+            Some(Mode::Archive { path, .. }) => Some(path),
+            _ => None,
+        };
         for (flag, file) in [
-            ("--course-archive", self.course.as_ref()),
+            (
+                self.mode.as_ref().map_or("--course-arc", Mode::flag),
+                archive,
+            ),
             ("--save-in", self.save.as_ref()),
         ]
         .into_iter()
@@ -137,36 +184,34 @@ impl Request {
                 return Err(format!("{flag} is not a file: {}", file.display()));
             }
         }
-        if let Some(file) = &self.out_save {
-            if file
-                .try_exists()
-                .map_err(|e| format!("{}: {e}", file.display()))?
-            {
-                return Err(format!("--out-save already exists: {}", file.display()));
-            }
-            if file
-                .parent()
-                .is_some_and(|dir| !dir.as_os_str().is_empty() && !dir.is_dir())
-            {
-                return Err(format!(
-                    "--out-save parent folder is missing: {}",
-                    file.display()
-                ));
-            }
+        let save = self
+            .out_save
+            .as_deref()
+            .map(|file| output_path(file, "--out-save"))
+            .transpose()?;
+        let summary = self
+            .summary_json
+            .as_deref()
+            .map(|file| output_path(file, "--summary-json"))
+            .transpose()?;
+        if save.zip(summary).is_some_and(|(a, b)| same_output(&a, &b)) {
+            return Err("--out-save and --summary-json need distinct paths".into());
         }
         Ok(())
     }
 
     fn arguments(&self, ticks: usize) -> Vec<OsString> {
         let mut args = vec!["--ticks".into(), ticks.to_string().into()];
-        if self.course.is_none() {
-            args.push("--headless-demo".into());
+        args.push(
+            self.mode
+                .as_ref()
+                .map_or("--headless-demo", Mode::flag)
+                .into(),
+        );
+        if let Some(Mode::Archive { path, .. }) = &self.mode {
+            args.push(path.as_os_str().to_owned());
         }
         for (flag, value) in [
-            (
-                "--course-archive",
-                self.course.clone().map(PathBuf::into_os_string),
-            ),
             ("--goal", self.goal.clone()),
             (
                 "--course-file",
@@ -178,6 +223,14 @@ impl Request {
             (
                 "--out-save",
                 self.out_save.clone().map(PathBuf::into_os_string),
+            ),
+            (
+                "--multiplayer",
+                self.multiplayer.map(|n| n.to_string().into()),
+            ),
+            (
+                "--summary-json",
+                self.summary_json.clone().map(PathBuf::into_os_string),
             ),
         ] {
             if let Some(value) = value {
@@ -193,7 +246,43 @@ impl Request {
                 ]);
             }
         }
+        if self.verify_determinism.is_some() {
+            args.push("--verify-determinism".into());
+        }
         args
+    }
+}
+
+fn output_path(file: &Path, flag: &str) -> Result<PathBuf, String> {
+    match std::fs::symlink_metadata(file) {
+        Ok(_) => return Err(format!("{flag} already exists: {}", file.display())),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => (),
+        Err(e) => return Err(format!("{flag} {}: {e}", file.display())),
+    }
+    let parent = file
+        .parent()
+        .filter(|p| !p.as_os_str().is_empty())
+        .unwrap_or(Path::new("."));
+    if !parent.is_dir() {
+        return Err(format!(
+            "{flag} parent folder is missing: {}",
+            file.display()
+        ));
+    }
+    let name = file
+        .file_name()
+        .ok_or_else(|| format!("{flag} needs a file name"))?;
+    parent
+        .canonicalize()
+        .map(|parent| parent.join(name))
+        .map_err(|e| format!("{flag} {}: {e}", file.display()))
+}
+
+fn same_output(a: &Path, b: &Path) -> bool {
+    if cfg!(windows) {
+        a.as_os_str().eq_ignore_ascii_case(b.as_os_str())
+    } else {
+        a == b
     }
 }
 
@@ -242,7 +331,9 @@ fn check_options(help: &str, args: &[OsString]) -> Result<(), String> {
         .filter_map(|arg| arg.to_str())
         .filter(|arg| arg.starts_with("--"))
     {
-        if !has_flag(help, flag) {
+        let advertised =
+            has_flag(help, flag) || (flag == "--course-archive" && has_flag(help, "--course-arc"));
+        if !advertised {
             return Err(format!(
                 "the installed native engine does not support {flag}"
             ));
@@ -273,7 +364,13 @@ fn readiness_for(exe: &Path, args: &[OsString]) -> Value {
     let help = engine_help(exe);
     let options = help.as_ref().ok().map(|help| {
         json!({
-            "course_archive": has_flag(help, "--course-archive"),
+            "course_archive": has_flag(help, "--course-archive") || has_flag(help, "--course-arc"),
+            "course_arc": has_flag(help, "--course-arc"),
+            "boss_demo": has_flag(help, "--boss-demo"),
+            "campaign_soak": has_flag(help, "--campaign-soak"),
+            "multiplayer": has_flag(help, "--multiplayer"),
+            "verify_determinism": has_flag(help, "--verify-determinism"),
+            "summary_json": has_flag(help, "--summary-json"),
             "input_save": has_flag(help, "--save-in"),
             "output_save": has_flag(help, "--out-save"),
             "save_slot": has_flag(help, "--save-slot"),
@@ -290,6 +387,7 @@ fn readiness_for(exe: &Path, args: &[OsString]) -> Value {
         "schema_version": 1,
         "mode": "zero_wii_ram_native_engine",
         "executable": exe.display().to_string(),
+        "installed": exe.try_exists().unwrap_or(true),
         "passed": error.is_none(),
         "error": error,
         "options": options,
@@ -356,6 +454,191 @@ mod tests {
 
     fn parse(args: &[&str]) -> Result<Request, String> {
         Request::parse(args.iter().copied().map(OsString::from))
+    }
+
+    #[test]
+    fn boss_preset_routes_the_exact_native_mode() {
+        let request = parse(&["--boss-demo", "--ticks", "6"]).unwrap();
+        assert_eq!(request.arguments(6), ["--ticks", "6", "--boss-demo"]);
+    }
+
+    #[test]
+    fn campaign_preset_routes_party_determinism_and_summary_options() {
+        let request = parse(&[
+            "--campaign-soak",
+            "--multiplayer",
+            "4",
+            "--save-slot",
+            "3",
+            "--verify-determinism",
+            "--summary-json",
+            "artifacts/party summary.json",
+        ])
+        .unwrap();
+        assert_eq!(
+            request.arguments(5),
+            [
+                "--ticks",
+                "5",
+                "--campaign-soak",
+                "--save-slot",
+                "3",
+                "--multiplayer",
+                "4",
+                "--summary-json",
+                "artifacts/party summary.json",
+                "--verify-determinism",
+            ]
+        );
+    }
+
+    #[test]
+    fn course_arc_keeps_the_native_automatic_goal_and_file_selection() {
+        let request = parse(&["--course-arc", "authored stage.arc", "--ticks", "3"]).unwrap();
+        assert_eq!(
+            request.arguments(3),
+            ["--ticks", "3", "--course-arc", "authored stage.arc"]
+        );
+        assert!(parse(&["--course-archive", "old.arc"])
+            .err()
+            .unwrap()
+            .contains("--goal"));
+    }
+
+    #[test]
+    fn explicit_headless_demo_cannot_be_combined_with_a_different_mode() {
+        for args in [
+            &["--headless-demo", "--boss-demo"][..],
+            &["--boss-demo", "--campaign-soak"],
+            &["--campaign-soak", "--course-arc", "stage.arc"],
+            &["--course-arc", "a.arc", "--course-archive", "b.arc"],
+        ] {
+            let error = parse(args).err().unwrap();
+            assert!(error.contains("native mode"), "{error}");
+        }
+    }
+
+    #[test]
+    fn multiplayer_accepts_both_bounds_and_rejects_bad_or_duplicate_values() {
+        for players in ["1", "4"] {
+            let request = parse(&["--multiplayer", players]).unwrap();
+            assert_eq!(request.arguments(1).last().unwrap(), players);
+        }
+        for args in [
+            &["--multiplayer"][..],
+            &["--multiplayer", "0"],
+            &["--multiplayer", "5"],
+            &["--multiplayer", "1", "--multiplayer", "2"],
+        ] {
+            assert!(parse(args).err().unwrap().contains("--multiplayer"));
+        }
+    }
+
+    #[test]
+    fn determinism_is_a_single_switch_and_summary_requires_one_path() {
+        for args in [
+            &["--verify-determinism", "--verify-determinism"][..],
+            &["--verify-determinism", "yes"],
+            &["--summary-json", ""],
+            &["--summary-json", "--verify-determinism"],
+            &["--summary-json", "one.json", "--summary-json", "two.json"],
+        ] {
+            assert!(parse(args).is_err(), "{args:?}");
+        }
+    }
+
+    #[test]
+    fn engine_help_accepts_the_legacy_archive_alias_on_modern_engines_only_as_an_alias() {
+        let old = parse(&["--course-archive", "a.arc", "--goal", "0,0,1,1"])
+            .unwrap()
+            .arguments(1);
+        let modern = parse(&["--course-arc", "a.arc"]).unwrap().arguments(1);
+        assert!(check_options("--ticks --course-arc --goal", &old).is_ok());
+        assert!(check_options("--ticks --course-archive --goal", &modern).is_err());
+    }
+
+    #[test]
+    fn installed_cli_must_advertise_every_requested_round21_switch() {
+        let request = parse(&[
+            "--boss-demo",
+            "--verify-determinism",
+            "--summary-json",
+            "report.json",
+        ])
+        .unwrap()
+        .arguments(1);
+        let help = "--ticks --boss-demo --verify-determinism --summary-json";
+        assert!(check_options(help, &request).is_ok());
+        for flag in ["--boss-demo", "--verify-determinism", "--summary-json"] {
+            assert!(check_options(&help.replace(flag, ""), &request)
+                .unwrap_err()
+                .ends_with(flag));
+        }
+    }
+
+    #[test]
+    fn summary_and_save_destinations_cannot_resolve_to_the_same_file() {
+        let root =
+            std::env::temp_dir().join(format!("native-summary-collision-{}", std::process::id()));
+        let nested = root.join("nested");
+        std::fs::create_dir_all(&nested).unwrap();
+        let file = root.join("output.json");
+        let request = Request {
+            summary_json: Some(nested.join("../output.json")),
+            out_save: Some(file.clone()),
+            ..Default::default()
+        };
+        assert!(request
+            .validate_paths()
+            .unwrap_err()
+            .contains("distinct paths"));
+        assert!(!file.exists());
+        std::fs::remove_dir(nested).unwrap();
+        std::fs::remove_dir(root).unwrap();
+    }
+
+    #[test]
+    fn validation_rejects_existing_summary_files_without_overwriting_them() {
+        let file = std::env::temp_dir().join(format!(
+            "native-existing-summary-{}.json",
+            std::process::id()
+        ));
+        std::fs::write(&file, "keep").unwrap();
+        let request = Request {
+            summary_json: Some(file.clone()),
+            ..Default::default()
+        };
+        assert!(request
+            .validate_paths()
+            .unwrap_err()
+            .starts_with("--summary-json already exists"));
+        assert_eq!(std::fs::read_to_string(&file).unwrap(), "keep");
+        std::fs::remove_file(file).unwrap();
+    }
+
+    #[test]
+    fn missing_summary_parent_and_missing_course_file_are_separate_errors() {
+        let root =
+            std::env::temp_dir().join(format!("native-missing-artifacts-{}", std::process::id()));
+        let request = Request {
+            summary_json: Some(root.join("report.json")),
+            ..Default::default()
+        };
+        assert!(request
+            .validate_paths()
+            .unwrap_err()
+            .starts_with("--summary-json parent folder"));
+        let request = Request {
+            mode: Some(Mode::Archive {
+                path: root.join("course.arc"),
+                legacy: false,
+            }),
+            ..Default::default()
+        };
+        assert!(request
+            .validate_paths()
+            .unwrap_err()
+            .starts_with("--course-arc is not a file"));
     }
 
     #[test]
@@ -488,7 +771,10 @@ mod tests {
         let file = root.join("keep");
         std::fs::write(&file, b"untouched").unwrap();
         let mut arguments = Request {
-            course: Some(file.clone()),
+            mode: Some(Mode::Archive {
+                path: file.clone(),
+                legacy: true,
+            }),
             out_save: Some(file.clone()),
             ..Default::default()
         };

@@ -51,7 +51,7 @@ const USAGE: &str = "usage: nsmbw-port [--check | --boot [--steps <n>]] [--game 
        nsmbw-port --replay <log.dff> [--frame <n>] [--scale <n>] [--renderer <r>] [--screenshot <png>] [--compare <png>] [--min-psnr <dB>]
 nsmbw-port --check-parity <reference.log> <reference.wav> <candidate.log> <candidate.wav>
 nsmbw-port --check-parity-dir <suite-dir> [--json]
-nsmbw-port --bench-compare <baseline.json> <candidate.json>
+nsmbw-port --bench-compare <baseline.json> <candidate.json> [--json]
 nsmbw-port --phase4-native-check [--json] <disc-dir|layout.arc|file.brlyt|file.brlan> [...] [--save <path>]
   (no mode)          run the game in a window (display settings from settings.toml; F1 lists the hotkeys)
   --replay <log.dff> play a Dolphin FIFO log headless, capture a frame (default the last), compare by PSNR (default 30 dB)
@@ -315,7 +315,7 @@ fn parse_args_from(
             "--profile-guest" => args.profile = true,
             "--log-fps" => args.log_fps = true,
             "--bench-json" => {
-                let path = it.next().filter(|path| !path.starts_with("--")).ok_or("--bench-json needs a path")?;
+                let path = it.next().filter(|path| !path.is_empty() && !path.starts_with("--")).ok_or("--bench-json needs a path")?;
                 if args.bench_json.replace(path.into()).is_some() {
                     return Err("--bench-json can only be specified once".into());
                 }
@@ -451,7 +451,10 @@ fn parse_args_from(
                 let (f, p) = v.split_once(':').ok_or(format!("--shot {v}: expected <frame>:<file.png>"))?;
                 args.shots.push((f.parse().map_err(|_| format!("--shot {v}: bad frame"))?, PathBuf::from(p)));
             }
-            "--game" => args.game = Some(it.next().ok_or("--game needs a folder")?.into()),
+            "--game" => {
+                let path = it.next().filter(|path| !path.trim().is_empty() && !path.starts_with("--")).ok_or("--game needs a folder")?;
+                args.game = Some(path.into());
+            }
             "--course" => args.course = Some(parse_course(&it.next().ok_or("--course needs <world>-<level>")?)?),
             other => return Err(format!("unknown argument: {other}")),
         }
@@ -614,20 +617,22 @@ fn read_ax_dsp_coefficients(path: &Path, flag: &str) -> Result<Arc<[u8]>, String
 }
 
 /// `--game`, else `game_dir` from `port.toml` in the current folder, else `./game`.
-fn game_dir(cli: Option<PathBuf>) -> Result<PathBuf, String> {
+fn game_dir(cli: Option<PathBuf>, config: &Path) -> Result<PathBuf, String> {
     if let Some(p) = cli {
         return Ok(p);
     }
-    match std::fs::read_to_string("port.toml") {
+    match std::fs::read_to_string(config) {
         Ok(text) => {
-            let table: toml::Table = text.parse().map_err(|e| format!("port.toml: {e}"))?;
+            let table: toml::Table = text.parse().map_err(|e| format!("{}: {e}", config.display()))?;
             table
                 .get("game_dir")
                 .and_then(|v| v.as_str())
+                .filter(|folder| !folder.trim().is_empty())
                 .map(PathBuf::from)
-                .ok_or_else(|| "port.toml: missing game_dir = '<folder>'".to_string())
+                .ok_or_else(|| format!("{}: game_dir must be a non-empty folder path", config.display()))
         }
-        Err(_) => Ok(PathBuf::from("game")),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(PathBuf::from("game")),
+        Err(e) => Err(format!("{}: {e}", config.display())),
     }
 }
 
@@ -638,6 +643,80 @@ fn game_dir(cli: Option<PathBuf>) -> Result<PathBuf, String> {
 )]
 mod cli_tests {
     use super::*;
+
+    fn with_port_config<T>(name: &str, content: &str, check: impl FnOnce(&Path) -> T) -> T {
+        let path = std::env::temp_dir().join(format!("port-config-{name}-{}.toml", std::process::id()));
+        std::fs::write(&path, content).unwrap();
+        let result = check(&path);
+        std::fs::remove_file(path).unwrap();
+        result
+    }
+
+    #[test]
+    fn game_argument_does_not_consume_another_flag_or_a_blank_value() {
+        for args in [
+            &["--game"][..],
+            &["--game", "--headless"],
+            &["--game", "   "],
+        ] {
+            assert_eq!(parse(args).err().unwrap(), "--game needs a folder");
+        }
+    }
+
+    #[test]
+    fn game_argument_with_spaces_preserves_later_options() {
+        let args = parse(&["--game", "Disc Folder/Region", "--headless", "--frames", "3"]).unwrap();
+        assert_eq!(args.game.as_deref(), Some(Path::new("Disc Folder/Region")));
+        assert!(args.headless);
+        assert_eq!(args.frames, Some(3));
+    }
+
+    #[test]
+    fn an_explicit_game_folder_overrides_even_broken_port_toml() {
+        with_port_config("override", "[broken", |config| {
+            let explicit = PathBuf::from("chosen copy");
+            assert_eq!(game_dir(Some(explicit.clone()), config).unwrap(), explicit);
+        });
+    }
+
+    #[test]
+    fn only_a_missing_port_config_selects_the_default_folder() {
+        let missing = std::env::temp_dir().join(format!("port-config-missing-{}.toml", std::process::id()));
+        assert_eq!(game_dir(None, &missing).unwrap(), PathBuf::from("game"));
+        let directory = missing.with_extension("dir");
+        std::fs::create_dir(&directory).unwrap();
+        let result = game_dir(None, &directory);
+        std::fs::remove_dir(&directory).unwrap();
+        assert!(result.is_err());
+    }
+
+    #[test]
+    fn blank_and_nonstring_port_game_dirs_are_actionable_errors() {
+        for (name, text) in [
+            ("empty", "game_dir = ''"),
+            ("blank", "game_dir = '   '"),
+            ("other-type", "game_dir = 99"),
+        ] {
+            with_port_config(name, text, |config| {
+                assert!(game_dir(None, config).unwrap_err().contains("game_dir must be a non-empty"));
+            });
+        }
+    }
+
+    #[test]
+    fn port_config_preserves_the_relative_folder_and_reports_malformed_toml() {
+        with_port_config("relative", "game_dir = 'launch files/disc'", |config| {
+            assert_eq!(game_dir(None, config).unwrap(), PathBuf::from("launch files/disc"));
+        });
+        with_port_config("bad-toml", "game_dir = 'unterminated", |config| {
+            assert!(game_dir(None, config).unwrap_err().contains("bad-toml"));
+        });
+    }
+
+    #[test]
+    fn an_empty_benchmark_output_argument_is_rejected_early() {
+        assert_eq!(parse(&["--bench-json", ""]).err().unwrap(), "--bench-json needs a path");
+    }
 
     fn parse(args: &[&str]) -> Result<Args, String> {
         parse_args_from(
@@ -1295,7 +1374,7 @@ fn main() -> ExitCode {
             }
         };
     }
-    let game = match game_dir(args.game) {
+    let game = match game_dir(args.game, Path::new("port.toml")) {
         Ok(g) => g,
         Err(e) => {
             eprintln!("{e}");

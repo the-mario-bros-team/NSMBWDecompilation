@@ -274,6 +274,7 @@ pub(crate) struct BenchmarkGame {
     pub native_bodies_run: u64,
     pub ppc_instructions: u64,
     pub fpu_off_skips: u64,
+    pub fpu_off_skips_observed: bool,
 }
 
 /// Totals for the exit report.
@@ -1376,6 +1377,7 @@ fn run(
     if let Some(([calls, guest_calls, other_thread, fpu_off], off)) = sys.native_direct_report() {
         if let Some(bench) = &mut totals.bench {
             bench.fpu_off_skips = fpu_off;
+            bench.fpu_off_skips_observed = true;
         }
         say!("native direct: {calls} bodies run, {guest_calls} guest calls from them; left to the original: {other_thread} on another thread, {fpu_off} with the FPU off, {} bodies for good", off.len());
         for (addr, why) in off {

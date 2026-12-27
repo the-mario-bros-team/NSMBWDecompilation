@@ -96,6 +96,7 @@ impl Run {
             "ppc_instructions": self.game.ppc_instructions,
             "ppc_instructions_scope": "port_guest_step_counter",
             "fpu_off_skips": self.game.fpu_off_skips,
+            "fpu_off_skips_observed": self.game.fpu_off_skips_observed,
         })
     }
 

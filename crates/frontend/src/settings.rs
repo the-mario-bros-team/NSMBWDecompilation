@@ -511,6 +511,47 @@ input_display = {}
 mod tests {
     use super::*;
 
+    fn load_text(case: &str, text: &str) -> Settings {
+        let file = std::env::temp_dir().join(format!("port-settings-{case}-{}.toml", std::process::id()));
+        std::fs::write(&file, text).unwrap();
+        let settings = Settings::load(&file);
+        std::fs::remove_file(file).unwrap();
+        settings
+    }
+
+    #[test]
+    fn malformed_settings_fall_back_to_the_complete_default() {
+        assert_eq!(load_text("malformed", "fullscreen = true\n[keyboard"), Settings::default());
+    }
+
+    #[test]
+    fn settings_with_a_nonfinite_scale_use_the_finite_default_scale() {
+        for (case, scale) in [("nan", "nan"), ("inf", "inf"), ("negative-inf", "-inf")] {
+            let s = load_text(case, &format!("scale = {scale}\nvsync = false"));
+            assert_eq!(s.scale, Settings::default().scale);
+            assert!(!s.vsync);
+        }
+    }
+
+    #[test]
+    fn scale_and_volume_values_clamp_independently() {
+        let low = load_text("low", "scale = -10.25\nvolume = 200\nmusic_volume = -3");
+        let high = load_text("high", "scale = 90");
+        assert_eq!(low.scale, 0.5);
+        assert_eq!(high.scale, 8.0);
+        assert_eq!(&low.volume[..2], &[100, 0]);
+    }
+
+    #[test]
+    fn renderer_aliases_and_native_scale_survive_a_partial_file() {
+        let valid = load_text("legacy-alias", "renderer = 'DX12'\nscale = 'native'");
+        let invalid = load_text("bad-renderer", "renderer = 42\nfullscreen = true");
+        assert_eq!(valid.renderer, RendererChoice::D3d12);
+        assert_eq!(valid.scale, 0.0);
+        assert_eq!(invalid.renderer, Settings::default().renderer);
+        assert!(invalid.fullscreen);
+    }
+
     #[test]
     fn settings_round_trip() {
         let dir = std::env::temp_dir().join(format!("nsmbw-settings-{}", std::process::id()));

@@ -40,8 +40,11 @@ const USAGE: &str = "usage: nsmbw-launcher [--launcher] [--root <folder>] [<game
   --launcher         show the launcher even when Skip Launcher is on (as holding Shift does)
   --disc-health [--json|--toml] <path>  report retail disc identity, file table, and asset health
   --diagnostics-json <path> [--root <folder>]  export selected-version readiness
+  --readiness-json <path> [--root <folder>]  export a PASS/WARN/FAIL release checklist
   --native-probe [--root <folder>] [native options]  check the standalone engine and launch arguments
   --native-run --ticks <n> [--root <folder>] [native options]  run the standalone engine
+                     modes: --headless-demo, --boss-demo, --campaign-soak, --course-arc <path>
+                     options: --save-slot <1..3>, --multiplayer <1..4>, --verify-determinism, --summary-json <path>
   --root <folder>    where the launcher keeps everything and looks for nsmbw-port.exe
                      (default: the folder nsmbw-launcher.exe is in)
   <path>             a game folder or a disc image (ISO, WBFS, RVZ, WIA, ...) to use, as if dropped
@@ -192,7 +195,8 @@ fn main() -> ExitCode {
     let mut command = std::env::args_os().skip(1);
     match command.next().as_deref().and_then(|arg| arg.to_str()) {
         Some("--disc-health") => return disc_health(command),
-        Some("--diagnostics-json") => return diagnostics::run(command),
+        Some("--diagnostics-json") => return diagnostics::run(command, false),
+        Some("--readiness-json") => return diagnostics::run(command, true),
         Some("--native-probe") => return native_target::run(command, true),
         Some("--native-run") => return native_target::run(command, false),
         _ => (),

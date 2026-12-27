@@ -137,15 +137,105 @@ fn write_report(path: &Path, report: &Value) -> std::io::Result<()> {
     std::fs::write(path, format!("{report:#}\n"))
 }
 
-pub(super) fn run(args: impl Iterator<Item = OsString>) -> ExitCode {
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, serde::Serialize)]
+#[serde(rename_all = "UPPERCASE")]
+enum Status {
+    Pass,
+    Warn,
+    Fail,
+}
+
+fn required(passed: bool, limited: bool) -> Status {
+    if !passed {
+        Status::Fail
+    } else if limited {
+        Status::Warn
+    } else {
+        Status::Pass
+    }
+}
+
+fn checklist(diagnostics: &Value) -> Value {
+    let disc = &diagnostics["disc"];
+    let renderer = &diagnostics["renderer"];
+    let saves = &diagnostics["saves"];
+    let hybrid = &diagnostics["targets"]["hybrid_port"];
+    let native = &diagnostics["targets"]["native_engine"];
+    let native_status = if native["installed"] == false {
+        Status::Warn
+    } else {
+        required(native["passed"] == true, false)
+    };
+    let items = [
+        (
+            "disc_health",
+            required(
+                disc["passed"] == true,
+                disc["health"]["status"] == "catalog_only",
+            ),
+            disc.clone(),
+        ),
+        (
+            "renderer",
+            required(renderer["passed"] == true, false),
+            renderer.clone(),
+        ),
+        (
+            "save_slot_crc",
+            required(saves["passed"] == true, false),
+            saves.clone(),
+        ),
+        (
+            "hybrid_port",
+            required(
+                hybrid["passed"] == true,
+                !diagnostics["catalog_error"].is_null(),
+            ),
+            json!({
+                "probe": hybrid,
+                "launch_problem": diagnostics["launch_problem"],
+                "catalog_error": diagnostics["catalog_error"],
+            }),
+        ),
+        ("native_engine", native_status, native.clone()),
+    ];
+    let status = items
+        .iter()
+        .map(|(_, status, _)| *status)
+        .max()
+        .unwrap_or(Status::Pass);
+    let checks: Vec<_> = items
+        .into_iter()
+        .map(|(id, status, details)| json!({ "id": id, "status": status, "details": details }))
+        .collect();
+    json!({
+        "schema_version": 1,
+        "status": status,
+        "passed": status != Status::Fail,
+        "version": diagnostics["version"],
+        "checks": checks,
+    })
+}
+
+pub(super) fn run(args: impl Iterator<Item = OsString>, release_checklist: bool) -> ExitCode {
+    let flag = if release_checklist {
+        "--readiness-json"
+    } else {
+        "--diagnostics-json"
+    };
     let Some((output, root)) = parse_args(args) else {
-        eprintln!("usage: nsmbw-launcher --diagnostics-json <path> [--root <folder>]");
+        eprintln!("usage: nsmbw-launcher {flag} <path> [--root <folder>]");
         return ExitCode::from(2);
     };
     let store = Store::load(root.unwrap_or_else(port_update::install_dir));
     let report = report(&store, probe);
+    let report = if release_checklist {
+        checklist(&report)
+    } else {
+        report
+    };
     if let Err(error) = write_report(&output, &report) {
-        eprintln!("--diagnostics-json {}: {error}", output.display());
+        eprintln!("{flag} {}: {error}", output.display());
         return ExitCode::FAILURE;
     }
     if report["passed"] == true {
@@ -171,6 +261,127 @@ mod tests {
             "saves": { "passed": saves, "status": if saves { "empty" } else { "failed" } },
             "native_mode": { "presentation_fps": 60 },
         })
+    }
+
+    fn release_fixture() -> Value {
+        json!({
+            "version": { "id": "release" },
+            "catalog_error": null,
+            "launch_problem": null,
+            "disc": { "passed": true, "health": { "passed": true } },
+            "renderer": { "passed": true, "api": "Vulkan" },
+            "saves": { "passed": true, "status": "valid" },
+            "targets": {
+                "hybrid_port": { "passed": true },
+                "native_engine": { "installed": true, "passed": true },
+            },
+        })
+    }
+
+    fn check<'a>(report: &'a Value, id: &str) -> &'a Value {
+        report["checks"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|check| check["id"] == id)
+            .unwrap()
+    }
+
+    #[test]
+    fn release_checklist_lists_the_five_checks_and_passes_when_all_are_ready() {
+        let report = checklist(&release_fixture());
+        assert_eq!(report["status"], "PASS");
+        assert_eq!(report["passed"], true);
+        assert_eq!(report["version"]["id"], "release");
+        let checks = report["checks"].as_array().unwrap();
+        assert_eq!(checks.len(), 5);
+        assert!(checks.iter().all(|check| check["status"] == "PASS"));
+    }
+
+    #[test]
+    fn absent_optional_native_engine_produces_a_warning() {
+        let mut diagnostics = release_fixture();
+        diagnostics["targets"]["native_engine"] = json!({
+            "installed": false, "passed": false, "error": "native executable is missing",
+        });
+        let report = checklist(&diagnostics);
+        assert_eq!(report["status"], "WARN");
+        assert_eq!(report["passed"], true);
+        assert_eq!(
+            check(&report, "native_engine")["details"]["error"],
+            "native executable is missing"
+        );
+    }
+
+    #[test]
+    fn installed_native_executable_failing_its_probe_fails_the_checklist() {
+        let mut diagnostics = release_fixture();
+        diagnostics["targets"]["native_engine"] = json!({
+            "installed": true, "passed": false, "error": "probe failed",
+        });
+        let report = checklist(&diagnostics);
+        assert_eq!(report["status"], "FAIL");
+        assert_eq!(report["passed"], false);
+        assert_eq!(check(&report, "native_engine")["status"], "FAIL");
+    }
+
+    #[test]
+    fn a_catalog_match_without_a_retail_health_scan_is_a_warning() {
+        let mut diagnostics = release_fixture();
+        diagnostics["disc"]["health"]["status"] = json!("catalog_only");
+        let report = checklist(&diagnostics);
+        assert_eq!(report["status"], "WARN");
+        assert_eq!(check(&report, "disc_health")["status"], "WARN");
+    }
+
+    #[test]
+    fn missing_disc_takes_precedence_over_an_optional_warning() {
+        let mut diagnostics = release_fixture();
+        diagnostics["disc"] = json!({ "passed": false, "error": "no disc" });
+        diagnostics["targets"]["native_engine"] = json!({ "installed": false, "passed": false });
+        let report = checklist(&diagnostics);
+        assert_eq!(report["status"], "FAIL");
+        assert_eq!(check(&report, "disc_health")["details"]["error"], "no disc");
+        assert_eq!(check(&report, "native_engine")["status"], "WARN");
+    }
+
+    #[test]
+    fn renderer_and_save_crc_failures_retain_their_probe_details() {
+        let mut diagnostics = release_fixture();
+        diagnostics["renderer"] = json!({ "passed": false, "error": "adapter unavailable" });
+        diagnostics["saves"] = json!({ "passed": false, "files": [{ "header_crc_valid": false }] });
+        let report = checklist(&diagnostics);
+        assert_eq!(
+            check(&report, "renderer")["details"]["error"],
+            "adapter unavailable"
+        );
+        let saves = check(&report, "save_slot_crc");
+        assert_eq!(saves["status"], "FAIL");
+        assert_eq!(saves["details"]["files"][0]["header_crc_valid"], false);
+    }
+
+    #[test]
+    fn a_fresh_install_without_saves_passes_the_save_slot_check() {
+        let mut diagnostics = release_fixture();
+        diagnostics["saves"] = json!({ "passed": true, "files": [], "status": "empty" });
+        let report = checklist(&diagnostics);
+        assert_eq!(check(&report, "save_slot_crc")["status"], "PASS");
+    }
+
+    #[test]
+    fn hybrid_failure_and_a_valid_catalog_fallback_are_distinguished() {
+        let mut diagnostics = release_fixture();
+        diagnostics["catalog_error"] = json!("invalid custom catalog");
+        let report = checklist(&diagnostics);
+        assert_eq!(check(&report, "hybrid_port")["status"], "WARN");
+        diagnostics["targets"]["hybrid_port"]["passed"] = json!(false);
+        diagnostics["launch_problem"] = json!("game program missing");
+        let report = checklist(&diagnostics);
+        assert_eq!(check(&report, "hybrid_port")["status"], "FAIL");
+        assert_eq!(
+            check(&report, "hybrid_port")["details"]["launch_problem"],
+            "game program missing"
+        );
     }
 
     #[test]
