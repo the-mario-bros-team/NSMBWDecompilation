@@ -775,10 +775,7 @@ pub unsafe fn d_audio_clear_bgm_info() {
 /// high - the shift/mask triple matches the printed `(short)(w >> 16)`,
 /// `(char)(w >> 8)` and `(char)w` exactly.
 pub unsafe fn d_audio_update_bgm_info() {
-    let value = platform::call1(
-        W213B_FN_80196690,
-        platform::read_u32(W18_UI_8042A488),
-    ) as u16;
+    let value = platform::call1(W213B_FN_80196690, platform::read_u32(W18_UI_8042A488)) as u16;
     platform::write_u16(W213B_CFG_U16_8042792E, value);
     if value == 0 {
         platform::write_u16(W213B_CFG_U16_8042792E, 0x78);
@@ -786,28 +783,20 @@ pub unsafe fn d_audio_update_bgm_info() {
 
     platform::write_u8(
         W213B_CFG_BYTE_80429D69,
-        platform::call1(
-            W213B_FN_80196820,
-            platform::read_u32(W18_UI_8042A488),
-        ) as u8,
+        platform::call1(W213B_FN_80196820, platform::read_u32(W18_UI_8042A488)) as u8,
     );
     platform::write_u8(
         W213B_CFG_BYTE_80429D6A,
-        platform::call1(
-            W213B_FN_80196830,
-            platform::read_u32(W18_UI_8042A488),
-        ) as u8,
+        platform::call1(W213B_FN_80196830, platform::read_u32(W18_UI_8042A488)) as u8,
     );
     platform::write_u8(
         W213B_CFG_BYTE_80429D6B,
-        platform::call1(
-            W213B_FN_801969B0,
-            platform::read_u32(W18_UI_8042A488),
-        ) as u8,
+        platform::call1(W213B_FN_801969B0, platform::read_u32(W18_UI_8042A488)) as u8,
     );
 
     if call0_u32(W213B_FN_801021B0) != 0 {
-        let packed = GlobW213bTable803741d0::at(W213B_TABLE_803741D0).unk_a0();
+        let packed =
+            GlobW213bTable803741d0::at(platform::read_u32(W213B_TABLE_803741D0) as usize).unk_a0();
         platform::write_u8(W213B_CFG_BYTE_80429D6A, packed as u8);
         platform::write_u16(W213B_CFG_U16_8042792E, (packed >> 16) as u16);
         platform::write_u8(W213B_CFG_BYTE_80429D69, (packed >> 8) as u8);

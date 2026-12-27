@@ -20838,6 +20838,7 @@ pub unsafe fn snd_bgm_mgr_start_prepared_bgm(param_1: u32) -> u32 {
     if first_ok {
         return 0;
     }
+    let manager = read_u32(SDA_SOUND_SYSTEM) as usize;
     let second = GlobalSdaSoundSystem::at(manager).unk_910();
     let second_ok = second != 0
         && GlobalSdaSoundSystem::at(manager).unk_8f2() != 0
@@ -20854,12 +20855,17 @@ pub unsafe fn snd_bgm_mgr_start_prepared_bgm(param_1: u32) -> u32 {
     let mut started = 1u32;
     match SndBgmMgr::at(p).bgm_kind() {
         2 => {
-            started = snd_audio_mgr_start_prepared_stream_with_control(manager as u32);
+            started = platform::call1(0x8019_5960, read_u32(SDA_SOUND_SYSTEM));
             if started == 0 {
                 // observed: `lwz r4,0x14(r31)` / `lwz r5,0x18(r31)`; the
                 // return value is moved to r30 at 0x8019E40C, so the fallback
                 // call's result is the one the body returns.
-                started = snd_audio_mgr_start_stream_with_control(manager as u32, SndBgmMgr::at(p).bgm_id(), SndBgmMgr::at(p).control_bgm_id());
+                started = platform::call3(
+                    0x8019_5490,
+                    read_u32(SDA_SOUND_SYSTEM),
+                    SndBgmMgr::at(p).bgm_id(),
+                    SndBgmMgr::at(p).control_bgm_id(),
+                );
             }
             SndBgmMgr::at(p).set_unk_58(SndBgmMgr::at(p).bgm_id());
             SndBgmMgr::at(p).set_unk_38(SndBgmMgr::at(p).bgm_id());
@@ -20877,23 +20883,23 @@ pub unsafe fn snd_bgm_mgr_start_prepared_bgm(param_1: u32) -> u32 {
         }
     }
 
-    let mut record = crate::platform::GuestLocal::new( [0u32; 5]);
+    let record = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 4]);
     platform::call2(
         FN_8027FC50,
         record.as_mut_ptr() as u32,
-        (manager + GlobalSdaSoundSystem::OFFSET_UNK_910) as u32,
+        read_u32(SDA_SOUND_SYSTEM).wrapping_add(0x910),
     );
     let position = if record[0] == 0 {
         -1
     } else {
-        platform::call1(FN_8027D440, record[0] + 0x110) as i32
+        platform::call1(FN_8027D440, record[0].wrapping_add(0x110)) as i32
     };
     if position == 0 {
         SndBgmMgr::at(p).set_unk_50(SndBgmMgr::at(p).unk_20());
         SndBgmMgr::at(p).set_unk_4c(SndBgmMgr::at(p).unk_20());
     }
-    if snd_scene_mgr_is_pause_snd(sound) != 0 {
-        platform::in_frame(0x8019_D1C0, || snd_scene_mgr_adj_bgm_start_pos(sound));
+    if platform::call1(0x8019_C9C0, read_u32(SDA_SOUND_OBJECT)) != 0 {
+        platform::call1(0x8019_D1C0, read_u32(SDA_SOUND_OBJECT));
     }
     platform::call1(FN_8027FD50, record.as_mut_ptr() as u32);
     started
