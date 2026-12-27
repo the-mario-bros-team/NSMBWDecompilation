@@ -30155,13 +30155,15 @@ pub unsafe fn l2c_link_hci_conn_req(bd_addr: u32) {
 /// high - every state, the copy to the local array and both timer arms are
 /// literal; the accepted-reason values come from [`l2cu_lcb_disconnecting`].
 pub unsafe fn l2c_link_hci_conn_comp(result: u32, handle: u32, bd_addr: u32) -> u32 {
-    let mut local = crate::platform::GuestLocal::new([0u8; 6]);
-    platform::call3(MEMCPY, local.as_mut_ptr() as u32, bd_addr, 6);
+    // The six address bytes and the result byte are one event record.
+    let local = crate::platform::GuestLocal::at_frame_unwritten(8, [0u8; 7]);
     let address = local.as_mut_ptr() as u32;
+    platform::write_u8(address as usize + 6, result as u8);
+    platform::call3(MEMCPY, address, bd_addr, 6);
 
-    let channel = (crate::platform::call1(0x8021_6AAC, address as u32) as usize);
+    let channel = platform::call1(0x8021_6AAC, address) as usize;
     if channel == 0 {
-        let known = platform::call1(0x8020_92FC, result);
+        let known = platform::call1(0x8020_92FC, handle) as u8;
         if known == 0 && platform::read_u8(G_L2CAP_TRACE_LEVEL) > 1 {
             platform::call2(LOG_1, 0x0008_0001, S_L2CAP_CONN_COMP_UNKNOWN);
         }
@@ -30179,17 +30181,14 @@ pub unsafe fn l2c_link_hci_conn_comp(result: u32, handle: u32, bd_addr: u32) -> 
             );
         }
         if result != 0 {
-            crate::platform::call2(
-                0x8021_4B5C,
-                BteL2cLcb::at(channel).handle() as u32,
-                result as u8 as u32,
-            );
+            crate::platform::call2(0x8021_4B5C, BteL2cLcb::at(channel).handle() as u32, result);
         }
         return 0;
     }
 
     BteL2cLcb::at(channel).set_handle(handle as u16);
-    if result == 0 {
+    let status = platform::read_u8(address as usize + 6);
+    if status == 0 {
         BteL2cLcb::at(channel).set_state(4);
 
         let record = (crate::platform::call1(0x8020_2460, bd_addr as u32) as usize);
@@ -30218,9 +30217,8 @@ pub unsafe fn l2c_link_hci_conn_comp(result: u32, handle: u32, bd_addr: u32) -> 
 
         let mut packet = BteL2cLcb::at(channel).head() as usize;
         while packet != 0 {
-            let next = BteBtHdr::at(packet).unk_8() as usize;
             platform::call3(L2CAP_CHANNEL_EVENT, packet as u32, 0, address);
-            packet = next;
+            packet = BteBtHdr::at(packet).unk_8() as usize;
         }
 
         if BteL2cLcb::at(channel).config_cb() == 0 {
@@ -30231,7 +30229,7 @@ pub unsafe fn l2c_link_hci_conn_comp(result: u32, handle: u32, bd_addr: u32) -> 
             crate::platform::call3(0x8021_7928, channel as u32, 0, 0);
             platform::call3(TIMER_ARM, (channel + L2CAP_CONN_TIMER) as u32, 2, 0x1E);
         }
-    } else if result == 9 && l2cu_lcb_disconnecting() != 0 {
+    } else if status == 9 && call0_ret(0x8021_86B4) as u8 != 0 {
         BteL2cLcb::at(channel).set_state(1);
         BteL2cLcb::at(channel).set_handle(0xFFFF);
     } else {
@@ -52997,14 +52995,8 @@ pub unsafe fn nw4r_ut_text_writer_base_char_print_impl(
                 // observed: `{&snapshot, cursor, pen_x, pen_y, first_pass}`.
                 context[0] = base as u32;
                 context[1] = record[0];
-                crate::game::layouts::RecNw4rUtTextWriterBaseCharPrintImplAsMutPtr::at(
-                    context.as_mut_ptr() as usize,
-                )
-                .set_unk_8(*x);
-                crate::game::layouts::RecNw4rUtTextWriterBaseCharPrintImplAsMutPtr::at(
-                    context.as_mut_ptr() as usize,
-                )
-                .set_unk_c(*pen_y);
+                context[2] = pair[2];
+                context[3] = pair[3];
                 context[4] = first_pass;
 
                 let font = sdk_text_writer_base.unk_60() as usize;
@@ -53024,7 +53016,7 @@ pub unsafe fn nw4r_ut_text_writer_base_char_print_impl(
                 .unk_8()
                     - platform::read_f32(rect_ptr)
                     > sentinel;
-                let moved = SdkTextWriterBase::at(base).unk_2c() - *x;
+                let moved = SdkTextWriterBase::at(base).unk_2c() - pair_x(&pair);
                 if wide && sdk_text_writer_base.unk_4c() < moved {
                     code = 10;
                     record[0] = saved;
@@ -53046,41 +53038,46 @@ pub unsafe fn nw4r_ut_text_writer_base_char_print_impl(
             ) as i32;
 
             if status == 3 {
-                // observed: the draw slot asked for a re-layout. The snapshot's
-                // pen words are reset to the sentinel and [`nw4r_ut_text_writer_base_char_calc_line_rect_impl`] is run
-                // over the remaining bytes to get the real advance.
-                let mode = sdk_text_writer_base.unk_5c();
-                let mut snapshot =
-                    crate::platform::GuestLocal::at_frame_unwritten(0xe4, [0u32; 0x19]);
-                let base = snapshot.as_mut_ptr() as usize;
-                copy_text_state(base, object);
-                SdkTextWriterBase::at(base).set_unk_2c(sentinel);
-                SdkTextWriterBase::at(base).set_unk_30(sentinel);
+                // Only centred and right-aligned lines remeasure the remainder.
+                let mode = sdk_text_writer_base.unk_5c() & 3;
+                if mode == 1 || mode == 2 {
+                    let (writer_slot, rect_slot, cursor_offset) = if mode == 1 {
+                        (0xe4, 0x28, 0xc)
+                    } else {
+                        (0x80, 0x18, 8)
+                    };
+                    let mut snapshot =
+                        crate::platform::GuestLocal::at_frame_unwritten(writer_slot, [0u32; 0x19]);
+                    let base = snapshot.as_mut_ptr() as usize;
+                    copy_text_state(base, object);
+                    SdkTextWriterBase::at(base).set_unk_2c(sentinel);
+                    SdkTextWriterBase::at(base).set_unk_30(sentinel);
 
-                let mut rect = crate::platform::GuestLocal::at_frame(0x28, [sentinel; 4]);
-                let rect_ptr = rect.as_mut_ptr() as usize;
-                let cursor = pair[1];
-                let cursor_slot = crate::platform::GuestLocal::at_frame(0xc, cursor);
-                let remaining = length.wrapping_sub(cursor.wrapping_sub(start));
-                platform::call4(
-                    0x8022_f350,
-                    base as u32,
-                    rect_ptr as u32,
-                    cursor_slot.as_mut_ptr() as u32,
-                    remaining,
-                );
-                let width = (crate::game::layouts::RecNw4rUtTextWriterBaseCharPrintImplRectPtr::at(
-                    rect_ptr as usize,
-                )
-                .unk_8()
-                    - platform::read_f32(rect_ptr)) as f64;
-                platform::call2(0x8022_c980, base as u32, 0);
+                    let mut rect = crate::platform::GuestLocal::at_frame(rect_slot, [sentinel; 4]);
+                    let rect_ptr = rect.as_mut_ptr() as usize;
+                    let cursor = pair[1];
+                    let cursor_slot = crate::platform::GuestLocal::at_frame(cursor_offset, cursor);
+                    let remaining = length.wrapping_sub(cursor.wrapping_sub(start));
+                    platform::call4(
+                        0x8022_f350,
+                        base as u32,
+                        rect_ptr as u32,
+                        cursor_slot.as_mut_ptr() as u32,
+                        remaining,
+                    );
+                    let width =
+                        (crate::game::layouts::RecNw4rUtTextWriterBaseCharPrintImplRectPtr::at(
+                            rect_ptr as usize,
+                        )
+                        .unk_8()
+                            - platform::read_f32(rect_ptr)) as f64;
+                    platform::call2(0x8022_c980, base as u32, 0);
 
-                if mode & 3 == 1 {
-                    let delta = ((measured - width) as f32) as f64 * centre;
-                    sdk_text_writer_base.set_unk_2c(pair_x(&pair) + delta as f32);
-                } else if mode & 3 == 2 {
-                    sdk_text_writer_base.set_unk_2c(pair_x(&pair) + (measured - width) as f32);
+                    let mut delta = (measured - width) as f32;
+                    if mode == 1 {
+                        delta = (delta as f64 * centre) as f32;
+                    }
+                    sdk_text_writer_base.set_unk_2c(pair_x(&pair) + delta);
                 } else {
                     // 0x8022FFFC: `fcmpo f25,f1` + `bge` keeps the measure.
                     let span = sdk_text_writer_base.unk_2c() - pair_x(&pair);
@@ -53143,7 +53140,7 @@ pub unsafe fn nw4r_ut_text_writer_base_char_print_impl(
 
                 // observed: `advance + (float)(extra + (float)(step - x)) <= limit`.
                 let span = (step - *x as f64) as f32;
-                fits = advance + (extra + span) <= sdk_text_writer_base.unk_4c();
+                fits = !(advance + (extra + span) > sdk_text_writer_base.unk_4c());
             }
 
             if !fits {
