@@ -1525,8 +1525,8 @@ pub unsafe fn urchin_turn_toward_nearest_player_80b16f40(this: usize) {
     let unit = ro_f32(F_0_003906);
     let phase = (yaw as u16) as f32 * unit;
     let sine = w147_sin16(phase);
-    let cosine = w147_cos16(phase);
     unz.set_eye_dy(ro_f32(F_1_5_2) * ro_f32(F_0_25) * (ro_f32(F_4) * sine));
+    let cosine = w147_cos16((yaw as u16) as f32 * ro_f32(F_0_003906));
     unz.set_eye_dx(ro_f32(F_4) * cosine);
 
     let variant = unz.variant() == 1;
@@ -1553,7 +1553,7 @@ pub unsafe fn urchin_turn_toward_nearest_player_80b16f40(this: usize) {
     );
     body.angle().set_y((*pitch as u16) as i16);
 
-    let (wrap2, numerator2, denominator2) = if variant {
+    let (wrap2, numerator2, denominator2) = if unz.variant() == 1 {
         (
             0x100,
             ro_f32(F_910_2),

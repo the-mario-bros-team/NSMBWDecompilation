@@ -235,12 +235,14 @@ pub unsafe fn da_obj_wendy_execute_state_drop(this: usize) {
     let cam_x = call_f32_0(0x800B_30C0);
     let mut out = crate::platform::GuestLocal::at_frame_unwritten(0x18, [0u8; 8]);
     let mut cue = crate::platform::GuestLocal::at_frame(0x20, [cam_x, cam_y]);
+    let sound = platform::read_u32(0x8042_9D60);
+    let actor_id = platform::read_u32(this);
     abi_call2!(0x8006_A3F0, out.as_mut_ptr(), cue.as_mut_ptr());
     abi_call5!(
         0x8019_9390,
-        platform::read_u32(0x8042_9D60),
+        sound,
         0x554u32,
-        platform::read_u32(this),
+        actor_id,
         out.as_mut_ptr(),
         0u32
     );
@@ -259,7 +261,7 @@ pub unsafe fn da_obj_wendy_execute_state_drop(this: usize) {
         }
 
         let mut lift = 0.0f32;
-        if cur > 0 && cur < *limit {
+        if *limit > 0 && cur < *limit {
             lift = 216.0
                 * call_u32x3_f32(
                     crate::platform::rel(0x8066_01B0),
@@ -276,8 +278,8 @@ pub unsafe fn da_obj_wendy_execute_state_drop(this: usize) {
             (limit.as_mut_ptr() as *mut i32) as u32,
             crate::platform::rel(0x8080_9614),
         );
-        let step = (100.0f32 * t) as i32;
-        let next = crate::platform::GuestLocal::at_frame(0xC, DaObjWendy::at(this).unk_1ac98() + step);
+        let step = crate::rel_fill::fctiwz(100.0f32 * t) as i32;
+        let next = crate::platform::GuestLocal::at_frame(0xC, DaObjWendy::at(this).unk_1ac98().wrapping_add(step));
         if *next > 0 && DaObjWendy::at(this).unk_1a488() < *next {
             *target += lift
                 * call_u32x3_f32(
@@ -321,7 +323,7 @@ pub unsafe fn da_obj_wendy_execute_state_drop(this: usize) {
         let cam = platform::read_u32(0x8042_9E00) as usize;
         let floor = RecGlobal80429e00::at(cam).unk_3c() - RecGlobal80429e00::at(cam).unk_44();
         if platform::read_f32(crate::platform::rel(0x8080_9634)) + DBaseActor::at(this as usize).pos().y() < floor
-            && lo + platform::read_i32(crate::platform::rel(0x8080_9640)) <= DaObjWendy::at(this).unk_1a488()
+            && (*limit).wrapping_add(platform::read_i32(crate::platform::rel(0x8080_9640))) <= DaObjWendy::at(this).unk_1a488()
         {
             DaObjWendy::at(this).set_unk_1accc(0);
             vmethod1(this + DaObjWendy::OFFSET_UNK_394, 0x18, crate::platform::rel(0x8083_0040));
@@ -369,9 +371,9 @@ pub unsafe fn da_obj_wendy_execute_state_rise(this: usize) {
     let c0 = platform::read_f32(crate::platform::rel(0x8080_9628)); // 0.0
     let c216 = platform::read_f32(crate::platform::rel(0x8080_963C)); // 216.0
     let c8 = platform::read_f32(crate::platform::rel(0x8080_969C)); // 8.0
-    let span = platform::read_u32(crate::platform::rel(0x8080_9644)); // 75
+    let span = platform::read_i32(crate::platform::rel(0x8080_9644)); // 75
     let period = platform::read_u32(crate::platform::rel(0x8080_96A8)); // 15
-    let limit = platform::read_u32(crate::platform::rel(0x8080_96A0)); // 180
+    let limit = platform::read_i32(crate::platform::rel(0x8080_96A0)); // 180
 
     let phase = DaObjWendy::at(this).unk_1a59c() as u32;
     if phase == 0 {
@@ -400,9 +402,9 @@ pub unsafe fn da_obj_wendy_execute_state_rise(this: usize) {
         let mut weight = 1.0f32;
         if span > 0 {
             // observed: the signed 32-bit biased ladder, `xoris 0x8000`.
-            let d = span as i32 - timer as i32;
+            let d = span.wrapping_sub(timer as i32);
             let num = d.wrapping_mul(d) as f32;
-            let den = (span.wrapping_mul(span) as i32) as f32;
+            let den = span.wrapping_mul(span) as f32;
             weight = 1.0 - num / den;
         }
         let height =
@@ -413,17 +415,19 @@ pub unsafe fn da_obj_wendy_execute_state_rise(this: usize) {
         let x = call_f32_0(0x800B_30C0);
         let mut out = crate::platform::GuestLocal::at_frame_unwritten(0x10, [0u8; 8]);
         let mut position = crate::platform::GuestLocal::at_frame(0x18, [x, y]);
+        let sound = platform::read_u32(0x8042_9D60);
+        let actor_id = platform::read_u32(this);
         abi_call2!(0x8006_A3F0, out.as_mut_ptr(), position.as_mut_ptr());
         abi_call5!(
             0x8019_9390,
-            platform::read_u32(0x8042_9D60),
+            sound,
             0x553u32,
-            platform::read_u32(this),
+            actor_id,
             out.as_mut_ptr(),
             0u32
         );
 
-        if (DaObjWendy::at(this).unk_1a488() as u32) >= span {
+        if DaObjWendy::at(this).unk_1a488() >= span {
             DaObjWendy::at(this).set_unk_1a488(0xFFFF_FFFFu32 as i32);
             DaObjWendy::at(this).set_unk_1a59c(1);
         }
@@ -432,7 +436,7 @@ pub unsafe fn da_obj_wendy_execute_state_rise(this: usize) {
             vmethod1(this + DaObjWendy::OFFSET_UNK_394, 0x18, crate::platform::rel(0x8083_0100));
         } else {
             // observed: the hold arm reloads the curve block.
-            let span = platform::read_u32(crate::platform::rel(0x8080_9644));
+            let span = platform::read_i32(crate::platform::rel(0x8080_9644));
             let c216 = platform::read_f32(crate::platform::rel(0x8080_963C));
             let c8 = platform::read_f32(crate::platform::rel(0x8080_969C));
 
@@ -440,7 +444,7 @@ pub unsafe fn da_obj_wendy_execute_state_rise(this: usize) {
             if span > 0 {
                 let timer = DaObjWendy::at(this).unk_1a488() as u32;
                 let num = (timer.wrapping_mul(timer) as i32) as f32;
-                let den = (span.wrapping_mul(span) as i32) as f32;
+                let den = span.wrapping_mul(span) as f32;
                 weight = 1.0 - num / den;
             }
 
@@ -458,7 +462,7 @@ pub unsafe fn da_obj_wendy_execute_state_rise(this: usize) {
                     (dst.as_mut_ptr() as *mut f32) as usize,
                 ));
 
-            if (DaObjWendy::at(this).unk_1a488() as u32) >= limit {
+            if DaObjWendy::at(this).unk_1a488() >= limit {
                 vmethod1(this + DaObjWendy::OFFSET_UNK_394, 0x18, crate::platform::rel(0x8083_00C0));
             }
         }
