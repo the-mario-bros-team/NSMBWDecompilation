@@ -11130,7 +11130,7 @@ pub unsafe fn d_ac_py_set_center_offset(object: usize) {
     let variant = crate::game::layouts::DaPlBase::at(object).powerup() as u32;
     let table = crate::platform::GuestLocal::at_frame(
         0x14,
-        core::array::from_fn::<u32, 7, _>(|i| read_u32(W90_DATA_802F57A0 + i * 4)),
+        core::array::from_fn::<u32, 7, _>(|i| platform::read_u32(W90_DATA_802F57A0 + i * 4)),
     );
     let mut value = read_f32((table.as_ptr() as u32).wrapping_add(variant << 2) as usize);
     crate::game::layouts::DaPlBase::at(object as usize).set_unk_1030(value);

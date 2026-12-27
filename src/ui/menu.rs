@@ -442,7 +442,7 @@
 //! `0x80378008` (`lwz r3,0x80378008`), not the address that Ghidra printed.
 
 use crate::game::layouts::{Dat80377e00DataU8};
-use crate::game::layouts::{Dat80377e00Data, Dat80377fe8Data, MenuBaseArray, MenuBaseArrayI32, MenuBaseArrayU16, MenuBaseArrayU8, MenuColourArray, MenuColoursArray, MenuListArray, MenuManagerArray, MenuNameTableArray, MenuPaneTableArray, MenuSourceArray, MenuTableArray, MenuTextArray, MenuTextArrayU16, MenuThisArray, SBOptnBtn00Data, SBtryPwrData, STMsg00Data, TableBBtnl00Data, TableHomeButtonMidiData, TableP1DefBrlytData, TablePlayerWidgetData};
+use crate::game::layouts::{Dat80377fe8Data, MenuBaseArray, MenuBaseArrayI32, MenuBaseArrayU16, MenuBaseArrayU8, MenuColourArray, MenuColoursArray, MenuListArray, MenuManagerArray, MenuNameTableArray, MenuPaneTableArray, MenuSourceArray, MenuTableArray, MenuTextArray, MenuTextArrayU16, MenuThisArray, SBOptnBtn00Data, SBtryPwrData, STMsg00Data, TableBBtnl00Data, TableHomeButtonMidiData, TableP1DefBrlytData, TablePlayerWidgetData};
 use crate::boot::entry::SDA2_BASE;
 use crate::platform;
 use crate::ui::lyt::{
