@@ -82,25 +82,29 @@
       "offset": 1920,
       "size": 4,
       "type": "u32",
-      "name": "unk_780"
+      "name": "unk_780",
+      "note": "jump_tail_effect_handle. Jump start stores the newly created tail-effect handle and the landing path reads it. See src/world_map/puku.rs#start_puku_jump_with_tail_effect_807a0bd0 and src/world_map/puku.rs#probe_landing_state_807a0d30."
     },
     {
       "offset": 1924,
       "size": 4,
       "type": "f32",
-      "name": "unk_784"
+      "name": "unk_784",
+      "note": "rail_jump_target_x. Rail position recomputation stores its aim x, and jump setup subtracts the current x to get the trajectory delta. See src/world_map/puku.rs#recompute_rail_position_807a0090 and src/world_map/puku.rs#start_jump_to_next_point_807a02c0."
     },
     {
       "offset": 1928,
       "size": 4,
       "type": "f32",
-      "name": "unk_788"
+      "name": "unk_788",
+      "note": "rail_jump_target_y. Rail position recomputation stores its aim y, and jump setup computes the vertical delta from it. See src/world_map/puku.rs#recompute_rail_position_807a0090 and src/world_map/puku.rs#start_jump_to_next_point_807a02c0."
     },
     {
       "offset": 1932,
       "size": 4,
       "type": "f32",
-      "name": "unk_78c"
+      "name": "unk_78c",
+      "note": "rail_jump_target_z. Rail position recomputation stores its aim z, and jump setup subtracts the current z to get the trajectory delta. See src/world_map/puku.rs#recompute_rail_position_807a0090 and src/world_map/puku.rs#start_jump_to_next_point_807a02c0."
     },
     {
       "offset": 1936,

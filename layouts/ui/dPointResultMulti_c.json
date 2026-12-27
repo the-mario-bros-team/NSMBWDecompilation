@@ -34,7 +34,8 @@
       "offset": 588,
       "size": 4,
       "type": "u32",
-      "name": "unk_24c"
+      "name": "unk_24c",
+      "note": "result_root_pane_handle. Layout loading saves the root pane and scene setup reads that handle. See src/menus/point_result_multi.rs#load_point_result_multi_layout_8063b680 and src/menus/point_result_multi.rs#point_result_multi_initialize_state_on_satge_setup."
     },
     {
       "offset": 628,
@@ -88,19 +89,22 @@
       "offset": 2336,
       "size": 4,
       "type": "u32",
-      "name": "unk_920"
+      "name": "unk_920",
+      "note": "result_frame_count. The frame helper reads this count, increments it, and clears it when the limit is reached. See src/menus/point_result_multi.rs#advance_point_result_frame_counter_8063bba0."
     },
     {
       "offset": 2340,
       "size": 4,
       "type": "u32",
-      "name": "unk_924"
+      "name": "unk_924",
+      "note": "result_frame_limit. Title setup writes the limit and the frame helper compares its updated counter with that value. See src/menus/point_result_multi.rs#point_result_multi_initialize_state_title_disp and src/menus/point_result_multi.rs#advance_point_result_frame_counter_8063bba0."
     },
     {
       "offset": 2344,
       "size": 4,
       "type": "u32",
-      "name": "unk_928"
+      "name": "unk_928",
+      "note": "result_pane_table_row. Subtitle setup advances the row and pane lookup uses its one-based value to index the pane table. See src/menus/point_result_multi.rs#point_result_multi_initialize_state_sub_title_on_stage_anime_end_check and src/menus/point_result_multi.rs#read_point_result_multi_pane_8063b8d0."
     },
     {
       "offset": 2364,

@@ -5,7 +5,8 @@
       "offset": 4,
       "size": 1,
       "type": "u8",
-      "name": "unk_4"
+      "name": "unk_4",
+      "note": "rider_slot_frames_remaining. The slot aging routine decrements the positive byte and the slot predicate reads it to check whether time remains. See src/objects/lifts/lift_ride_off.rs#age_ride_off_slot_806d5550 and src/objects/lifts/lift_ride_off.rs#is_field_4_nonzero_806d5580."
     }
   ],
   "note": "Record reached through a pointer in src/objects/lifts/lift_ride_off.rs."
