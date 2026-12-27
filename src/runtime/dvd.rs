@@ -23488,7 +23488,7 @@ pub unsafe fn gx_load_light_obj_imm(src: usize, count: u32) {
     let state = gx_state_base();
     let mut i = 0usize;
     while i < 12 {
-        gx_fifo_write_f32(crate::game::layouts::GXLightRecord801c6430::at(src).arr_10(i));
+        platform::write_f32(GX_FIFO + (i & 1) * 4, crate::game::layouts::GXLightRecord801c6430::at(src).arr_10(i));
         i += 1;
     }
     // observed: this emitter stores one, where the other emitters store zero.
@@ -27096,7 +27096,7 @@ pub unsafe fn gx_set_projection_801c97f0() {
     platform::write_u8(GX_FIFO, 0x10);
     platform::write_u32(GX_FIFO, 0x0006_1020);
     for offset in [0x52C, 0x530, 0x534, 0x538, 0x53C, 0x540] {
-        platform::write_u32(GX_FIFO, platform::read_u32(state + offset));
+        platform::write_u32(GX_FIFO + ((offset - 0x52C) & 4), platform::read_u32(state + offset));
     }
     platform::write_u32(GX_FIFO, GXRenderState801c1b10::at(state as usize).unk_528());
 }
@@ -27131,7 +27131,7 @@ pub unsafe fn gx_load_nrm_mtx_imm(obj: usize, index: u32) {
     platform::write_u32(GX_FIFO, (index.wrapping_mul(3).wrapping_add(0x400)) | 0x0008_0000);
     for row in [0x00usize, 0x10, 0x20] {
         platform::write_u32(GX_FIFO, platform::read_u32(obj + row));
-        platform::write_u32(GX_FIFO, platform::read_u32(obj + row + 4));
+        platform::write_u32(GX_FIFO + 4, platform::read_u32(obj + row + 4));
         gx_fifo_write_f32(platform::read_f32(obj + row + 8));
     }
 }
@@ -27166,7 +27166,7 @@ pub unsafe fn gx_load_pos_mtx_imm(src: usize, index: u32) {
     platform::write_u32(GX_FIFO, (index << 2) | 0x000B_0000);
     let mut offset = 0usize;
     while offset < 0x30 {
-        platform::write_u32(GX_FIFO, crate::game::layouts::RecGxLoadPosMtxImmSrc::at(src as usize).unk_0(offset));
+        platform::write_u32(GX_FIFO + (offset & 4), crate::game::layouts::RecGxLoadPosMtxImmSrc::at(src as usize).unk_0(offset));
         offset += 4;
     }
 }
@@ -31780,7 +31780,7 @@ pub unsafe fn gx_load_tex_mtx_imm(mtx: usize, id: u32, kind: u32) {
     let mut pair = 0u32;
     while pair < pairs {
         gx_fifo_write_f32(platform::read_f32(mtx + pair as usize * 8));
-        gx_fifo_write_f32(platform::read_f32(mtx + pair as usize * 8 + 4));
+        platform::write_f32(GX_FIFO + 4, platform::read_f32(mtx + pair as usize * 8 + 4));
         pair += 1;
     }
 }

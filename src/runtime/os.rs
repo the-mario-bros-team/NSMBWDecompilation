@@ -15058,7 +15058,7 @@ pub unsafe fn wrap_to_period_80249bf0(a: f64, b: f64, c: f64) -> f32 {
 /// `cull` must index a mapped byte of the table.
 pub unsafe fn nw4r_g3d_fifo_gd_set_gen_mode2(tex_gens: u32, chans: u32, tevs: u32, inds: u32, cull: u32) {
     write_u8(WAVE92_GX_FIFO, 0x61);
-    write_u32(WAVE92_GX_FIFO, 0xFE08_FC3F);
+    write_u32(WAVE92_GX_FIFO, 0xFE07_FC3F);
     let entry = read_u8((sda2(WAVE92_SELECTOR_TABLE) as isize + cull as i32 as isize) as usize) as u32;
     let word = tex_gens
         | ((chans << 4) & 0x0FF0)
@@ -15102,7 +15102,7 @@ pub unsafe fn nw4r_g3d_fifo_gd_set_gen_mode2(tex_gens: u32, chans: u32, tevs: u3
 pub unsafe fn nw4r_g3d_fifo_gd_set_cull_mode(selector: i32) {
     let address = (sda2(WAVE92_SELECTOR_TABLE) as isize + selector as isize) as usize;
     write_u8(WAVE92_GX_FIFO, 0x61);
-    write_u32(WAVE92_GX_FIFO, 0xFE01_C000);
+    write_u32(WAVE92_GX_FIFO, 0xFE00_C000);
     write_u8(WAVE92_GX_FIFO, 0x61);
     write_u32(WAVE92_GX_FIFO, (read_u8(address) as u32) << 14);
 }
@@ -15139,9 +15139,15 @@ pub unsafe fn nw4r_g3d_fifo_gd_set_cull_mode(selector: i32) {
 pub unsafe fn nw4r_g3d_fifo_gd_set_tex_coord_scale2(index: i32, span: u32, row: u32, column: u32, span2: u32, row2: u32, column2: u32) {
 // observed 0x80249D60..0x80249DC8: two words, command bytes `index*2+0x30`
 // and `index*2+0x31`, each with its own span/row/column triple.
-    let word = ((column & 0xff) << 17) | span.wrapping_sub(1) | ((row & 0xff) << 16) | ((index as u32 * 2 + 0x30) << 24);
+    write_u8(WAVE92_GX_FIFO, 0x61);
+    write_u32(WAVE92_GX_FIFO, 0xFE03_FFFF);
+    let reg = (index as u32).wrapping_mul(2).wrapping_add(0x30);
+    let word = ((column & 0xff) << 17) | span.wrapping_sub(1) | ((row & 0xff) << 16) | (reg << 24);
+    write_u8(WAVE92_GX_FIFO, 0x61);
     write_u32(WAVE92_GX_FIFO, word);
-    let word = ((column2 & 0xff) << 17) | span2.wrapping_sub(1) | ((row2 & 0xff) << 16) | ((index as u32 * 2 + 0x31) << 24);
+    let word = ((column2 & 0xff) << 17) | span2.wrapping_sub(1) | ((row2 & 0xff) << 16)
+        | (reg.wrapping_add(1) << 24);
+    write_u8(WAVE92_GX_FIFO, 0x61);
     write_u32(WAVE92_GX_FIFO, word);
 }
 
@@ -19184,24 +19190,22 @@ pub unsafe fn nw4r_g3d_g3_d_state_load_res_mat_chan(slot: usize, a: u32, b: u32,
         return;
     }
     let flags = read_u32(record);
-// `// observed:` the export prints three branches for this word (bit 0 clear
-// and bit 1 clear, bit 0 clear and bit 1 set, bit 0 set); the first is the
-// only one that skips the store, so the observable effect is one write.
+    let write_xf = |register: u16, value: u32| {
+        write_u8(WAVE92_GX_FIFO, 0x10);
+        write_u16(WAVE92_GX_FIFO, 0);
+        write_u16(WAVE92_GX_FIFO, register);
+        write_u32(WAVE92_GX_FIFO, value);
+    };
     if flags & 3 != 0 {
-        write_u32(WAVE92_GX_FIFO, NW4RG3dStateRes::at(record).unk_4());
+        write_xf(0x100c, NW4RG3dStateRes::at(record).unk_4());
     }
     let scale = read_f32(sda2(WAVE96_COLOR_SCALE));
     let offset = read_f32(sda2(WAVE96_COLOR_OFFSET));
     let packed = (wave96_pack_byte(read_u8(colors) as u32 * NW4RG3dStateRes::at(record).unk_8() as u32, scale, offset, ) << 24) | (wave96_pack_byte(read_u8(colors + 1) as u32 * NW4RG3dStateRes::at(record).unk_9() as u32, scale, offset, ) << 16) | (wave96_pack_byte(read_u8(colors + 2) as u32 * NW4RG3dStateRes::at(record).unk_a() as u32, scale, offset, ) << 8) | wave96_pack_byte(read_u8(colors + 3) as u32 * NW4RG3dStateRes::at(record).unk_b() as u32,
         scale, offset, );
-    let mut value = packed;
-    if flags & 4 == 0 {
-        value = read_u32(WAVE92_GX_FIFO);
-        if flags & 8 != 0 {
-            value = packed;
-        }
+    if flags & 0xc != 0 {
+        write_xf(0x100a, packed);
     }
-    write_u32(WAVE92_GX_FIFO, value);
     let mask = if mode == 0 {
         0xffff_87c3
     } else {
@@ -19210,32 +19214,33 @@ pub unsafe fn nw4r_g3d_g3_d_state_load_res_mat_chan(slot: usize, a: u32, b: u32,
 // `// observed:` the two modes differ only in that mask, so the four stores
 // are written once with the mode-selected mask.
     if flags & 0x10 != 0 {
-        write_u32(WAVE92_GX_FIFO, ((a & 0xf0) << 7) | ((a & 0xf) << 2) | (NW4RG3dStateRes::at(record).unk_c() & mask),
+        write_xf(0x100e, ((a & 0xf0) << 7) | ((a & 0xf) << 2) | (NW4RG3dStateRes::at(record).unk_c() & mask),
             );
     }
     if flags & 0x20 != 0 {
-        write_u32(WAVE92_GX_FIFO, ((b & 0xf0) << 7) | ((b & 0xf) << 2) | (NW4RG3dStateRes::at(record).unk_10() & mask),
+        write_xf(0x1010, ((b & 0xf0) << 7) | ((b & 0xf) << 2) | (NW4RG3dStateRes::at(record).unk_10() & mask),
             );
     }
     if crate::game::layouts::Wave92StateFieldsRecord::at(WAVE92_STATE_FIELDS).unk_1() == 2 {
         let inner = read_u32(slot) as usize;
         let inner_flags = NW4RG3dStateRes::at(inner).unk_14();
         if inner_flags & 3 != 0 {
-            write_u32(WAVE92_GX_FIFO, read_u32(inner + NW4RG3dStateRes::OFFSET_UNK_18));
+            write_xf(0x100d, read_u32(inner + NW4RG3dStateRes::OFFSET_UNK_18));
         }
         if inner_flags & 0xc != 0 {
-            write_u32(WAVE92_GX_FIFO, read_u32(inner + NW4RG3dStateRes::OFFSET_UNK_1C));
+            write_xf(0x100b, read_u32(inner + NW4RG3dStateRes::OFFSET_UNK_1C));
         }
         if inner_flags & 0x10 != 0 {
-            write_u32(WAVE92_GX_FIFO, ((c & 0xf0) << 7) | ((c & 0xf) << 2) | (read_u32(inner + NW4RG3dStateRes::OFFSET_UNK_20) & mask),
+            write_xf(0x100f, ((c & 0xf0) << 7) | ((c & 0xf) << 2) | (read_u32(inner + NW4RG3dStateRes::OFFSET_UNK_20) & mask),
                 );
         }
         if inner_flags & 0x20 != 0 {
-            write_u32(WAVE92_GX_FIFO, ((d & 0xf0) << 7) | ((d & 0xf) << 2) | (read_u32(inner + NW4RG3dStateRes::OFFSET_UNK_24) & mask),
+            write_xf(0x1011, ((d & 0xf0) << 7) | ((d & 0xf) << 2) | (read_u32(inner + NW4RG3dStateRes::OFFSET_UNK_24) & mask),
                 );
         }
     } else {
-        write_u32(WAVE92_GX_FIFO, 0);
+        write_xf(0x100f, 0);
+        write_xf(0x1011, 0);
     }
     let latch = read_u32(WAVE92_STATE_LATCH);
     if latch & 0x04 != 0 && latch & 0x03 != 0x03 {
