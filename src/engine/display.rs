@@ -9409,8 +9409,8 @@ pub unsafe fn d_py_mdl_base_is_body_anm_on(object: usize) -> u32 {
 
 /// Advances the animation interface embedded at `+0x60`.
 ///
-/// In plain English: a one-line forwarder to `0x801680E0`, which is the
-/// no-argument virtual update of the interface at `object + 0x60`.
+/// In plain English: a one-line forwarder to `0x801680E0`, the `setRate( float )`
+/// of the interface at `object + 0x60`; the rate in `f1` is passed on.
 ///
 /// # Original
 /// - Ghidra: `FUN_800d5d00` at `0x800D5D00` (8 bytes)
@@ -9418,20 +9418,23 @@ pub unsafe fn d_py_mdl_base_is_body_anm_on(object: usize) -> u32 {
 ///
 /// # Arguments
 /// * `object` - `0x80303408` actor wrapper.
+/// * `rate` - the animation rate (`f1`).
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Side effects
-/// Runs the interface update, which is expected to advance one animation.
+/// Sets the rate of the animation interface at `+0x60`.
 ///
 /// # Safety
 /// `object + 0x60` must hold a live interface pointer.
 ///
 /// # Confidence
 /// high - the offset and the single call are literal.
-pub unsafe fn d_py_mdl_base_set_body_rate(object: usize) {
-    let _ = platform::call1(W76_FN_801680E0, (object + 0x60) as u32);
+pub unsafe fn d_py_mdl_base_set_body_rate(object: usize, rate: f32) {
+    // observed: `f1` (the rate) is passed on untouched to `0x801680E0`.
+    let set_rate = crate::platform::guest_fn!(W76_FN_801680E0, fn(u32, f32));
+    set_rate((object + 0x60) as u32, rate);
 }
 
 /// Picks the animation bucket of the current mode into `+0x168`.

@@ -9366,7 +9366,7 @@ unsafe fn n_800d5d00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::engine::display::d_py_mdl_base_set_body_rate(gprs[3] as usize);
+        nsmbw::engine::display::d_py_mdl_base_set_body_rate(gprs[3] as usize, fprs[1][0] as f32);
         0
     })
 }
@@ -45866,7 +45866,7 @@ unsafe fn n_80695580(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::stage::intermittent::sand_pillar_retire_target_by_state(gprs[3] as usize, gprs[4] as usize);
+        nsmbw::stage::intermittent::sand_pillar_retire_target_by_state(gprs[3] as usize, gprs[4] as usize, fprs[1][0] as f32);
         0
     })
 }
@@ -200083,7 +200083,7 @@ unsafe fn n_802c6a20(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::resource::archive::egg_i_binary_egg_fog_set_binary_blend(gprs[3] as usize) as u32
+        nsmbw::resource::archive::egg_i_binary_egg_fog_set_binary_blend(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, fprs[1][0] as f32) as u32
     })
 }
 
@@ -200720,7 +200720,7 @@ unsafe fn n_802c99f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::resource::archive::egg_i_binary_egg_light_object_set_binary_blend(gprs[3] as usize);
+        nsmbw::resource::archive::egg_i_binary_egg_light_object_set_binary_blend(gprs[3] as usize, gprs[4] as u32, gprs[5] as u32, fprs[1][0] as f32);
         0
     })
 }
@@ -250990,7 +250990,7 @@ unsafe fn n_80171680(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::ui::menu::gui_draw_line(gprs[3] as u32, gprs[4] as usize);
+        nsmbw::ui::menu::gui_draw_line(gprs[3] as u32, gprs[4] as usize, fprs[1][0] as f32, fprs[2][0] as f32, fprs[3][0] as f32, fprs[4][0] as f32, fprs[5][0] as f32);
         0
     })
 }

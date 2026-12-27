@@ -5861,8 +5861,10 @@ pub unsafe fn get_0_8078cda0() -> f32 {
 ///
 /// # Original (untabled)
 /// - Address: `0x8078CDB0` (`d_basesNP`), 8 bytes.
-pub unsafe fn forward_to_801680e0_8078cdb0(arg3: u32) -> u32 {
-    let result = call1(0x8016_80E0, arg3.wrapping_add(0x770));
+pub unsafe fn forward_to_801680e0_8078cdb0(arg3: u32, rate: f32) -> u32 {
+    // observed: `f1` (the rate) is passed on untouched to `0x801680E0`.
+    let set_rate = platform::guest_fn!(0x8016_80E0usize, fn(u32, f32) -> u32);
+    let result = set_rate(arg3.wrapping_add(0x770), rate);
     result
 }
 
@@ -6675,8 +6677,10 @@ pub unsafe fn get_0_80791060() -> f32 {
 ///
 /// # Original (untabled)
 /// - Address: `0x80791070` (`d_basesNP`), 8 bytes.
-pub unsafe fn forward_to_801680e0_80791070(arg3: u32) -> u32 {
-    let result = call1(0x8016_80E0, arg3.wrapping_add(0x704));
+pub unsafe fn forward_to_801680e0_80791070(arg3: u32, rate: f32) -> u32 {
+    // observed: `f1` (the rate) is passed on untouched to `0x801680E0`.
+    let set_rate = platform::guest_fn!(0x8016_80E0usize, fn(u32, f32) -> u32);
+    let result = set_rate(arg3.wrapping_add(0x704), rate);
     result
 }
 
@@ -7121,8 +7125,10 @@ pub unsafe fn get_0_807929f0() -> f32 {
 ///
 /// # Original (untabled)
 /// - Address: `0x80792A00` (`d_basesNP`), 8 bytes.
-pub unsafe fn forward_to_801680e0_80792a00(arg3: u32) -> u32 {
-    let result = call1(0x8016_80E0, arg3.wrapping_add(0x770));
+pub unsafe fn forward_to_801680e0_80792a00(arg3: u32, rate: f32) -> u32 {
+    // observed: `f1` (the rate) is passed on untouched to `0x801680E0`.
+    let set_rate = platform::guest_fn!(0x8016_80E0usize, fn(u32, f32) -> u32);
+    let result = set_rate(arg3.wrapping_add(0x770), rate);
     result
 }
 
@@ -7377,8 +7383,10 @@ pub unsafe fn get_0_807939b0() -> f32 {
 ///
 /// # Original (untabled)
 /// - Address: `0x807939C0` (`d_basesNP`), 8 bytes.
-pub unsafe fn forward_to_801680e0_807939c0(arg3: u32) -> u32 {
-    let result = call1(0x8016_80E0, arg3.wrapping_add(0x74C));
+pub unsafe fn forward_to_801680e0_807939c0(arg3: u32, rate: f32) -> u32 {
+    // observed: `f1` (the rate) is passed on untouched to `0x801680E0`.
+    let set_rate = platform::guest_fn!(0x8016_80E0usize, fn(u32, f32) -> u32);
+    let result = set_rate(arg3.wrapping_add(0x74C), rate);
     result
 }
 
@@ -8584,8 +8592,10 @@ pub unsafe fn get_0_807a0ff0() -> f32 {
 ///
 /// # Original (untabled)
 /// - Address: `0x807A1000` (`d_basesNP`), 8 bytes.
-pub unsafe fn forward_to_801680e0_807a1000(arg3: u32) -> u32 {
-    let result = call1(0x8016_80E0, arg3.wrapping_add(0x744));
+pub unsafe fn forward_to_801680e0_807a1000(arg3: u32, rate: f32) -> u32 {
+    // observed: `f1` (the rate) is passed on untouched to `0x801680E0`.
+    let set_rate = platform::guest_fn!(0x8016_80E0usize, fn(u32, f32) -> u32);
+    let result = set_rate(arg3.wrapping_add(0x744), rate);
     result
 }
 

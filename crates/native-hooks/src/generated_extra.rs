@@ -3649,7 +3649,7 @@ unsafe fn nx_800ff120(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::engine::dsys::apply_body_rate_800ff120(gprs[3] as u32);
+        nsmbw::engine::dsys::apply_body_rate_800ff120(gprs[3] as u32, fprs[1][0] as f32);
         0
     })
 }

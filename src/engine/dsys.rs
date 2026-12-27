@@ -31474,6 +31474,7 @@ const F_6024_D268: usize = R2_BASE - 0x6024;
 ///
 /// # Arguments
 /// * `param_1` - the actor.
+/// * `rate` - the body animation rate (`f1`), handed to `0x800D5D00`.
 ///
 /// # Returns
 /// Nothing.
@@ -31488,10 +31489,11 @@ const F_6024_D268: usize = R2_BASE - 0x6024;
 ///
 /// # Confidence
 /// high - the base call, the null test, the getter and the slot are literal.
-pub unsafe fn apply_body_rate_800ff120(param_1: u32) {
+pub unsafe fn apply_body_rate_800ff120(param_1: u32, rate: f32) {
     let object = param_1 as usize;
     let object_view = DYoshiMdl::at(object);
-    crate::engine::display::d_py_mdl_base_set_body_rate(object);
+    // observed: f1 is never set before this `bl`; the entry rate is handed on.
+    crate::engine::display::d_py_mdl_base_set_body_rate(object, rate);
 
     let owner = object_view.unk_24();
     if owner == 0 {

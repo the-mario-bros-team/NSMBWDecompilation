@@ -14659,42 +14659,48 @@ pub unsafe fn test_any_mask_set_802be1c0(this: usize, mask: u32) -> u32 {
 ///
 /// # Original (untabled)
 /// - Address: `0x802BE1E0`, extent 8 bytes, ending at `b 0x801EA9A0` at `0x802BE1E4`.
-/// - Observed: `lwz r3,0x4(r3)`; `b 0x801EA9A0`.
+/// - Observed: `lwz r3,0x4(r3)`; `b 0x801EA9A0`; `f1`/`f2` are passed on untouched, and
+///   `0x801EA9A0` stores them at `+0xC8`/`+0xCC` of its record.
 /// # Returns
 /// the callee's `r3`.
 /// # Confidence
 /// high - literal tail call.
-pub unsafe fn forward_to_801ea9a0_802be1e0(this: usize) -> u32 {
+pub unsafe fn forward_to_801ea9a0_802be1e0(this: usize, x: f32, y: f32) -> u32 {
     let obj802be1e0 = Obj802be1e0::at(this);
-    platform::call1(0x801E_A9A0, obj802be1e0.unk_4())
+    let target = platform::guest_fn!(0x801E_A9A0usize, fn(u32, f32, f32) -> u32);
+    target(obj802be1e0.unk_4(), x, y)
 }
 
 /// Tail-calls `0x801EA980` with the word at `+0x4` as its argument.
 ///
 /// # Original (untabled)
 /// - Address: `0x802BE1F0`, extent 8 bytes, ending at `b 0x801EA980` at `0x802BE1F4`.
-/// - Observed: `lwz r3,0x4(r3)`; `b 0x801EA980`.
+/// - Observed: `lwz r3,0x4(r3)`; `b 0x801EA980`; `f1`/`f2` are passed on untouched, and
+///   `0x801EA980` stores them at `+0xC0`/`+0xC4` of its record.
 /// # Returns
 /// the callee's `r3`.
 /// # Confidence
 /// high - literal tail call.
-pub unsafe fn forward_to_801ea980_802be1f0(this: usize) -> u32 {
+pub unsafe fn forward_to_801ea980_802be1f0(this: usize, x: f32, y: f32) -> u32 {
     let obj802be1f0 = Obj802be1f0::at(this);
-    platform::call1(0x801E_A980, obj802be1f0.unk_4())
+    let target = platform::guest_fn!(0x801E_A980usize, fn(u32, f32, f32) -> u32);
+    target(obj802be1f0.unk_4(), x, y)
 }
 
 /// Tail-calls `0x801EA960` with the word at `+0x4` as its argument.
 ///
 /// # Original (untabled)
 /// - Address: `0x802BE200`, extent 8 bytes, ending at `b 0x801EA960` at `0x802BE204`.
-/// - Observed: `lwz r3,0x4(r3)`; `b 0x801EA960`.
+/// - Observed: `lwz r3,0x4(r3)`; `b 0x801EA960`; `f1`/`f2` are passed on untouched, and
+///   `0x801EA960` stores them at `+0xB8`/`+0xBC` of its record.
 /// # Returns
 /// the callee's `r3`.
 /// # Confidence
 /// high - literal tail call.
-pub unsafe fn forward_to_801ea960_802be200(this: usize) -> u32 {
+pub unsafe fn forward_to_801ea960_802be200(this: usize, x: f32, y: f32) -> u32 {
     let obj802be200 = Obj802be200::at(this);
-    platform::call1(0x801E_A960, obj802be200.unk_4())
+    let target = platform::guest_fn!(0x801E_A960usize, fn(u32, f32, f32) -> u32);
+    target(obj802be200.unk_4(), x, y)
 }
 
 /// Returns the address of the SDA word `0x8042AD00` (`r13 - 18816`).

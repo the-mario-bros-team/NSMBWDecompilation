@@ -4043,6 +4043,7 @@ pub unsafe fn noop_800eb5bc() {}
 /// # Arguments
 /// * `this` - state object (`r3`) whose `+0x38..+0x64` fields are updated.
 /// * `step` - distance added to or subtracted from the position (`f1`).
+/// * `rate` - factor `0x800C4F50` applies to `+0x60` (`f2`, passed on untouched).
 ///
 /// # Returns
 /// Nothing.
@@ -4051,13 +4052,14 @@ pub unsafe fn noop_800eb5bc() {}
 /// medium - every branch, offset and constant (`16.0`, `0.0`) is literal; the
 /// three helpers' roles are inferred from their identical `(this, pair, flag)`
 /// shape and the shared `+0x50`/`+0x54` pair.
-pub unsafe fn step_line_circle_lower_right_upper_left_800c5080(this: u32, step: f32) {
+pub unsafe fn step_line_circle_lower_right_upper_left_800c5080(this: u32, step: f32, rate: f32) {
     let d_line_mng = DLineMng::at(this as usize);
     let x = d_line_mng.unk_40();
     let y = d_line_mng.unk_44();
     let halfword = d_line_mng.unk_64();
-    let clock = crate::platform::guest_fn!(0x800C_4F50usize, fn(u32, f32));
-    clock(this, step);
+    // observed: `f2` is never set before this `bl`; `0x800C4F50` multiplies `+0x60` by it.
+    let clock = crate::platform::guest_fn!(0x800C_4F50usize, fn(u32, f32, f32));
+    clock(this, step, rate);
     if platform::call1(0x800C_18B0, this) != 0 {
         let dx = d_line_mng.unk_38();
         let dy = d_line_mng.unk_3c();
@@ -4108,6 +4110,7 @@ pub unsafe fn step_line_circle_lower_right_upper_left_800c5080(this: u32, step: 
 /// # Arguments
 /// * `this` - state object (`r3`) whose `+0x38..+0x64` fields are updated.
 /// * `step` - step distance (`f1`).
+/// * `rate` - factor `0x800C4F50` applies to `+0x60` (`f2`, passed on untouched).
 ///
 /// # Returns
 /// Nothing.
@@ -4115,13 +4118,14 @@ pub unsafe fn step_line_circle_lower_right_upper_left_800c5080(this: u32, step: 
 /// # Confidence
 /// medium - literal branches and constants; the `0x8000`/`0x4000` bands are
 /// transcribed exactly, not normalised.
-pub unsafe fn step_line_circle_shifted_lower_right_upper_left_800c52e0(this: u32, step: f32) {
+pub unsafe fn step_line_circle_shifted_lower_right_upper_left_800c52e0(this: u32, step: f32, rate: f32) {
     let d_line_mng = DLineMng::at(this as usize);
     let x = d_line_mng.unk_40();
     let y = d_line_mng.unk_44();
     let halfword = d_line_mng.unk_64();
-    let clock = crate::platform::guest_fn!(0x800C_4F50usize, fn(u32, f32));
-    clock(this, step);
+    // observed: `f2` is never set before this `bl`; `0x800C4F50` multiplies `+0x60` by it.
+    let clock = crate::platform::guest_fn!(0x800C_4F50usize, fn(u32, f32, f32));
+    clock(this, step, rate);
     if platform::call1(0x800C_18B0, this) != 0 {
         let dx = d_line_mng.unk_38();
         let dy = d_line_mng.unk_3c();
@@ -4175,6 +4179,7 @@ pub unsafe fn step_line_circle_shifted_lower_right_upper_left_800c52e0(this: u32
 /// # Arguments
 /// * `this` - state object (`r3`) whose `+0x38..+0x64` fields are updated.
 /// * `step` - step distance (`f1`).
+/// * `rate` - factor `0x800C4F50` applies to `+0x60` (`f2`, passed on untouched).
 ///
 /// # Returns
 /// Nothing.
@@ -4182,13 +4187,14 @@ pub unsafe fn step_line_circle_shifted_lower_right_upper_left_800c52e0(this: u32
 /// # Confidence
 /// medium - literal branches, stack slots and constants; the helper roles are
 /// inferred from the shared `(this, pair, flag)` shape.
-pub unsafe fn step_line_circle_lower_left_upper_right_800c5410(this: u32, step: f32) {
+pub unsafe fn step_line_circle_lower_left_upper_right_800c5410(this: u32, step: f32, rate: f32) {
     let d_line_mng = DLineMng::at(this as usize);
     let x = d_line_mng.unk_40();
     let y = d_line_mng.unk_44();
     let halfword = d_line_mng.unk_64();
-    let clock = crate::platform::guest_fn!(0x800C_4F50usize, fn(u32, f32));
-    clock(this, step);
+    // observed: `f2` is never set before this `bl`; `0x800C4F50` multiplies `+0x60` by it.
+    let clock = crate::platform::guest_fn!(0x800C_4F50usize, fn(u32, f32, f32));
+    clock(this, step, rate);
     if platform::call1(0x800C_18B0, this) != 0 {
         let dx = d_line_mng.unk_38();
         let dy = d_line_mng.unk_3c();
@@ -13763,10 +13769,12 @@ pub unsafe fn dispatch_member18_vslot1c_800de450(this: usize) -> u32 {
 ///
 /// # Original (untabled)
 /// - Address: `0x800e4b50`, extent 8 bytes, ending at `0x800e4b54`; no `functions.tsv` row.
-/// - Observed: `lwz r3,0x4(r3)` / `b 0x801ea940`.
+/// - Observed: `lwz r3,0x4(r3)` / `b 0x801ea940`; `f1`/`f2` are passed on
+///   untouched, and `0x801EA940` stores them at `+0xB0`/`+0xB4` of its record.
 ///
 /// # Arguments
 /// - `this`: object holding the forwarded pointer at `+0x4`.
+/// - `x`, `y`: the float pair (`f1`, `f2`) handed to the target.
 ///
 /// # Returns
 /// Whatever the target returns.
@@ -13776,10 +13784,11 @@ pub unsafe fn dispatch_member18_vslot1c_800de450(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - both instructions literal.
-pub unsafe fn forward_inner_to_801ea940_800e4b50(this: usize) -> u32 {
+pub unsafe fn forward_inner_to_801ea940_800e4b50(this: usize, x: f32, y: f32) -> u32 {
     let obj800e4b50 = Obj800e4b50::at(this);
     let inner = obj800e4b50.inner();
-    crate::platform::call1(0x801e_a940, inner)
+    let target = crate::platform::guest_fn!(0x801E_A940usize, fn(u32, f32, f32) -> u32);
+    target(inner, x, y)
 }
 
 /// Advances the `+0x3C`/`+0x44` rates and tail-branches to `0x800C3170`.
