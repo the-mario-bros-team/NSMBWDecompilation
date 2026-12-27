@@ -30248,6 +30248,16 @@ pub unsafe fn nw4r_lyt_window_draw_frame4_with_gprs(gprs: &[u32; 32]) {
     );
 }
 
+/// Save the caller's LR before the indexed texture scale loads.
+///
+/// # Safety
+/// As for `nw4r_lyt_window_draw_frame4_with_gprs`, with a writable LR slot.
+pub unsafe fn nw4r_lyt_window_draw_frame4_with_lr(gprs: &[u32; 32], lr: u32) {
+    let saved_lr = platform::GuestLocal::at_frame(0xE4, lr);
+    let _ = saved_lr.as_ptr();
+    nw4r_lyt_window_draw_frame4_with_gprs(gprs);
+}
+
 // ===========================================================================
 // Wave 219, lane A - `0x802C0450..0x802C46F8`.
 //
@@ -37459,10 +37469,7 @@ pub unsafe fn egg_frustum_get_orthographic_param(this: usize, out: usize) {
     let y = platform::read_f32(base as usize + 12) + platform::read_f32(base as usize + 8);
     platform::write_f32(out + 0x14, platform::fmuls(minus_one as f64, f1 as f64));
     platform::write_f32(out + 0x10, product(f7, -y));
-    platform::write_f32(
-        out + 0x18,
-        platform::fmuls(-EGGFrustum::at(this).unk_1c() as f64, f1 as f64),
-    );
+    platform::write_f32(out + 0x18, product(-EGGFrustum::at(this).unk_1c(), f1));
 }
 
 /// Frees `pointer` when both the pointer and the count allow it.

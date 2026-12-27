@@ -617,11 +617,13 @@ pub unsafe fn d_hbm_manage_check_begin() -> u32 {
 /// and every argument are literal.
 pub unsafe fn d_hbm_manage_menu_init(object: usize) {
     let hbm = DHbmManage::at(object);
-    platform::call0(FUN_80174F30);
-    platform::call0(0x8010_A030);
+    // Neither the second bl nor the callback reloads r3/r4.
+    let first = platform::guest_fn!(FUN_80174F30, fn(u32) -> u64)(object as u32);
+    let result =
+        platform::guest_fn!(0x8010_A030, fn(u32, u32) -> u64)((first >> 32) as u32, first as u32);
     let callback = hbm.open_callback();
     if callback != 0 {
-        platform::call0(callback as usize);
+        platform::call2(callback as usize, (result >> 32) as u32, result as u32);
     }
     for index in 0..4u32 {
         platform::call1(FUN_801EE170, index);
