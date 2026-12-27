@@ -4945,15 +4945,24 @@ unsafe fn p84_format(
     format: u32,
     args: u32,
 ) -> (usize, u32) {
-    let mut fallback = crate::platform::GuestLocal::new([0u8; 0x800]);
+    let capacity_addr = capacity;
+    let capacity = read_u32(capacity_addr);
+    let fallback = crate::platform::GuestLocal::at_frame_unwritten(
+        8u32.wrapping_sub(capacity.wrapping_add(7) & !7),
+        [0u8; 0x800],
+    );
     let mut buffer = read_u32(stage) as usize;
     if buffer == 0 {
         buffer = fallback.as_mut_ptr() as usize;
     }
-    let capacity = read_u32(capacity);
+
     let written = platform::call4(formatter, buffer as u32, capacity, format, args);
-    let limit = capacity.wrapping_sub(1);
-    let length = if written > limit { limit } else { written };
+    let limit = read_u32(capacity_addr).wrapping_sub(1);
+    let length = if (written as i32) > limit as i32 {
+        limit
+    } else {
+        written
+    };
     (buffer, length)
 }
 
@@ -4991,14 +5000,21 @@ unsafe fn p84_format(
 /// are literal; the scratch fallback size is a fixed stand-in for the runtime
 /// capacity word.
 pub unsafe fn measure_formatted_text_rect_8022e3d0(this: usize, rect: u32, format: u32, args: u32) {
+    // The hook supplies the first variadic GPR. Leave the remaining save slots untouched.
+    let regs = crate::platform::GuestLocal::at_frame(8, [this as u32, rect, format, args]);
+    let saved = regs.as_ptr() as u32;
+    let list = crate::platform::GuestLocal::at_frame(
+        0x68,
+        [0x0300_0000, saved.wrapping_add(0x120), saved],
+    );
     let (buffer, length) = p84_format(
         P84_TEXT_SCRATCH,
         P84_TEXT_SIZE,
         P84_SNPRINTF,
         format,
-        args,
+        list.as_ptr() as u32,
     );
-    let mut copy = crate::platform::GuestLocal::new([0u32; 0x19]);
+    let copy = crate::platform::GuestLocal::at_frame_unwritten(0x74, [0u32; 0x19]);
     let base = copy.as_mut_ptr() as usize;
     p84_copy_stream(this, base);
     platform::call4(P84_RENDER_TEXT, base as u32, rect, buffer as u32, length);
@@ -5081,24 +5097,35 @@ pub unsafe fn append_formatted_text_8022ed10(this: usize, format: u32, args: u32
 /// medium - the descriptor type word, format/measure calls, seed, clamp and
 /// subtraction are literal.
 pub unsafe fn measure_formatted_text_80230950(this: usize, format: u32, args: u32) -> f32 {
+    // The hook supplies the first variadic GPR. Leave the remaining save slots untouched.
+    let regs = crate::platform::GuestLocal::at_frame(8, [this as u32, format, args]);
+    let saved = regs.as_ptr() as u32;
+    let list = crate::platform::GuestLocal::at_frame(
+        0x68,
+        [0x0200_0000, saved.wrapping_add(0x140), saved],
+    );
     let (buffer, length) = p84_format(
         P84_CONSOLE_STAGE,
         P84_CONSOLE_CAPACITY,
         P84_FORMAT,
         format,
-        args,
+        list.as_ptr() as u32,
     );
-    let mut copy = crate::platform::GuestLocal::new([0u32; 0x19]);
+    let copy = crate::platform::GuestLocal::at_frame_unwritten(0x88, [0u32; 0x19]);
     let base = copy.as_mut_ptr() as usize;
     p84_copy_stream(this, base);
     let seed = platform::read_f32(P84_RECT_SEED);
-    let mut rect = crate::platform::GuestLocal::new([seed; 4]);
+    let rect = crate::platform::GuestLocal::at_frame(0x78, [seed; 4]);
     let edges = rect.as_mut_ptr() as usize;
-    let edges_view = Obj80230950::at(edges);
-    platform::call4(P84_MEASURE_TEXT, base as u32, edges as u32, buffer as u32, length);
-    let width = edges_view.unk_8() - edges_view.unk_0();
+    platform::call4(
+        P84_MEASURE_TEXT,
+        base as u32,
+        edges as u32,
+        buffer as u32,
+        length,
+    );
     platform::call2(P84_DISPOSE, base as u32, 0);
-    width
+    rect[2] - rect[0]
 }
 
 /// Twin of [`measure_formatted_text_80230950`] with the same format/measure pair; returns the text
@@ -5129,24 +5156,35 @@ pub unsafe fn measure_formatted_text_80230950(this: usize, format: u32, args: u3
 /// medium - every call, the copy range and the subtraction are literal; the
 /// two functions differ only in their prologue/epilogue save area.
 pub unsafe fn measure_formatted_text_80230b60(this: usize, format: u32, args: u32) -> f32 {
+    // The hook supplies the first variadic GPR. Leave the remaining save slots untouched.
+    let regs = crate::platform::GuestLocal::at_frame(8, [this as u32, format, args]);
+    let saved = regs.as_ptr() as u32;
+    let list = crate::platform::GuestLocal::at_frame(
+        0x68,
+        [0x0200_0000, saved.wrapping_add(0x140), saved],
+    );
     let (buffer, length) = p84_format(
         P84_CONSOLE_STAGE,
         P84_CONSOLE_CAPACITY,
         P84_FORMAT,
         format,
-        args,
+        list.as_ptr() as u32,
     );
-    let mut copy = crate::platform::GuestLocal::new([0u32; 0x19]);
+    let copy = crate::platform::GuestLocal::at_frame_unwritten(0x88, [0u32; 0x19]);
     let base = copy.as_mut_ptr() as usize;
     p84_copy_stream(this, base);
     let seed = platform::read_f32(P84_RECT_SEED);
-    let mut rect = crate::platform::GuestLocal::new([seed; 4]);
+    let rect = crate::platform::GuestLocal::at_frame(0x78, [seed; 4]);
     let edges = rect.as_mut_ptr() as usize;
-    let edges_view = Obj80230b60::at(edges);
-    platform::call4(P84_MEASURE_TEXT, base as u32, edges as u32, buffer as u32, length);
-    let width = edges_view.unk_8() - edges_view.unk_0();
+    platform::call4(
+        P84_MEASURE_TEXT,
+        base as u32,
+        edges as u32,
+        buffer as u32,
+        length,
+    );
     platform::call2(P84_DISPOSE, base as u32, 0);
-    width
+    rect[3] - rect[1]
 }
 
 /// Formats one variadic line and measures it into the caller's rectangle
@@ -5176,14 +5214,21 @@ pub unsafe fn measure_formatted_text_80230b60(this: usize, format: u32, args: u3
 /// # Confidence
 /// medium - the copy, measure call and dispose are literal.
 pub unsafe fn measure_formatted_text_rect_80230d70(this: usize, rect: u32, format: u32, args: u32) {
+    // The hook supplies the first variadic GPR. Leave the remaining save slots untouched.
+    let regs = crate::platform::GuestLocal::at_frame(8, [this as u32, rect, format, args]);
+    let saved = regs.as_ptr() as u32;
+    let list = crate::platform::GuestLocal::at_frame(
+        0x68,
+        [0x0300_0000, saved.wrapping_add(0x120), saved],
+    );
     let (buffer, length) = p84_format(
         P84_CONSOLE_STAGE,
         P84_CONSOLE_CAPACITY,
         P84_FORMAT,
         format,
-        args,
+        list.as_ptr() as u32,
     );
-    let mut copy = crate::platform::GuestLocal::new([0u32; 0x19]);
+    let copy = crate::platform::GuestLocal::at_frame_unwritten(0x74, [0u32; 0x19]);
     let base = copy.as_mut_ptr() as usize;
     p84_copy_stream(this, base);
     platform::call4(P84_MEASURE_TEXT, base as u32, rect, buffer as u32, length);

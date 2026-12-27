@@ -668,21 +668,22 @@ pub unsafe fn lane_p48_scaled_store_thunk_8018e5c0(this: u32, arg4: u32, value: 
 /// Shared body of `0x8018BC00`/`0x8018E5C0`.
 unsafe fn lane_p48_scaled_store(this: u32, arg4: u32, value: f32) {
     let obj8018_bc00 = Obj8018BC00::at(this as usize);
-    let found = platform::call1(0x8018_8DE0, this);
+    // Preserve r4 from the getter through the virtual call.
+    let result = platform::guest_fn!(0x8018_8DE0usize, fn(u32, u32) -> u64)(this, arg4);
+    let found = (result >> 32) as u32;
     let count = if found != 0 {
         let vtable = read_u32(found as usize);
         let method = read_u32(vtable as usize + 0x34);
-        platform::call2(method as usize, found, arg4)
+        platform::call2(method as usize, found, result as u32)
     } else {
         0
     };
     let scale = platform::guest_fn!(0x8018_9A70, fn(u32) -> f32)(this);
-    let converted = f64::from_bits(
-        (0x4330_0000u64 << 32) | (count ^ 0x8000_0000) as u64,
-    ) - f64::from_bits(
-        ((platform::read_u32(0x802F_5F30) as u64) << 32)
-            | platform::read_u32(0x802F_5F34) as u64,
-    );
+    let converted = f64::from_bits((0x4330_0000u64 << 32) | (count ^ 0x8000_0000) as u64)
+        - f64::from_bits(
+            ((platform::read_u32(0x802F_5F30) as u64) << 32)
+                | platform::read_u32(0x802F_5F34) as u64,
+        );
     let product = (converted as f32) * scale;
     obj8018_bc00.set_unk_50(value - product);
 }
@@ -2723,7 +2724,17 @@ unsafe fn lane_p107_format_measure(
     format: u32,
     args: u32,
 ) -> f32 {
-    let mut scratch = GuestLocal::new([0u8; 0x100]);
+    // The hook supplies the first variadic GPR. Leave the remaining save slots untouched.
+    let regs = crate::platform::GuestLocal::at_frame(8, [writer, format, args]);
+    let saved = regs.as_ptr() as u32;
+    let list = crate::platform::GuestLocal::at_frame(
+        0x68,
+        [0x0200_0000, saved.wrapping_add(0x130), saved],
+    );
+    let scratch = GuestLocal::at_frame_unwritten(
+        8u32.wrapping_sub(read_u32(size_slot).wrapping_add(7) & !7),
+        [0u8; 0x100],
+    );
     let stored = read_u32(buffer_slot);
     let buffer = if stored != 0 {
         stored
@@ -2731,13 +2742,13 @@ unsafe fn lane_p107_format_measure(
         scratch.as_mut_ptr() as u32
     };
     let size = read_u32(size_slot);
-    let length = platform::call4(formatter, buffer, size, format, args) as i32;
+    let length = platform::call4(formatter, buffer, size, format, list.as_ptr() as u32) as i32;
 
-    let mut state = GuestLocal::new([0u8; 0x60]);
+    let state = GuestLocal::at_frame_unwritten(0x88, [0u8; 0x60]);
     let state_ptr = state.as_mut_ptr() as usize;
     lane_p107_copy_text_state(state_ptr, writer as usize);
 
-    let mut rect = GuestLocal::new([0.0f32; 4]);
+    let rect = GuestLocal::at_frame(0x78, [0.0f32; 4]);
     let rect_ptr = rect.as_mut_ptr() as u32;
     platform::guest_fn!(measure, fn(u32, u32, u32, i32))(
         state_ptr as u32,
@@ -2761,7 +2772,17 @@ unsafe fn lane_p107_format_into_rect(
     format: u32,
     args: u32,
 ) {
-    let mut scratch = GuestLocal::new([0u8; 0x100]);
+    // The hook supplies the first variadic GPR. Leave the remaining save slots untouched.
+    let regs = crate::platform::GuestLocal::at_frame(8, [writer, rect, format, args]);
+    let saved = regs.as_ptr() as u32;
+    let list = crate::platform::GuestLocal::at_frame(
+        0x68,
+        [0x0300_0000, saved.wrapping_add(0x120), saved],
+    );
+    let scratch = GuestLocal::at_frame_unwritten(
+        8u32.wrapping_sub(read_u32(size_slot).wrapping_add(7) & !7),
+        [0u8; 0x100],
+    );
     let stored = read_u32(buffer_slot);
     let buffer = if stored != 0 {
         stored
@@ -2769,17 +2790,12 @@ unsafe fn lane_p107_format_into_rect(
         scratch.as_mut_ptr() as u32
     };
     let size = read_u32(size_slot);
-    let length = platform::call4(formatter, buffer, size, format, args) as i32;
+    let length = platform::call4(formatter, buffer, size, format, list.as_ptr() as u32) as i32;
 
-    let mut state = GuestLocal::new([0u8; 0x60]);
+    let state = GuestLocal::at_frame_unwritten(0x78, [0u8; 0x60]);
     let state_ptr = state.as_mut_ptr() as usize;
     lane_p107_copy_text_state(state_ptr, writer as usize);
-    platform::guest_fn!(measure, fn(u32, u32, u32, i32))(
-        state_ptr as u32,
-        rect,
-        buffer,
-        length,
-    );
+    platform::guest_fn!(measure, fn(u32, u32, u32, i32))(state_ptr as u32, rect, buffer, length);
     platform::call2(0x8018_8D90, state_ptr as u32, 0);
 }
 
