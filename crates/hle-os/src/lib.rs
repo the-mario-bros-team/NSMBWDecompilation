@@ -3220,6 +3220,12 @@ impl System {
                     | integer_sync::BTA_SEND
                     | integer_sync::FREEBUF
                     | integer_sync::AX_SERVICE
+                    | integer_sync::AX_CALLBACK
+                    | integer_sync::FRAME_ALLOC
+                    | integer_sync::EXP_FREE
+                    | integer_sync::SC_STATUS
+                    | integer_sync::SPEAKER_UPDATE
+                    | integer_sync::SPEAKER_EXEC
                     | threads::INSTALL_CONTEXT => self.try_direct_sync(pc).is_some(),
                     _ => self.try_direct_interrupt_mask(pc),
                 }

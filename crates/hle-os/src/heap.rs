@@ -2667,7 +2667,7 @@ fn frame_adjust_stores(
 }
 
 /// Plans an unlocked frame allocation whose original path leaves payload bytes alone.
-fn frame_alloc_stores(
+pub(super) fn frame_alloc_stores(
     mem: &Mem,
     heap: u32,
     requested: u32,

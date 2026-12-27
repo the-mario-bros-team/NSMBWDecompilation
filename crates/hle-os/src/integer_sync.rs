@@ -9,6 +9,74 @@ use guest_cpu::{MSR_EE, MSR_FP, MSR_FP_FORCE, XER_CA};
 use std::ops::Range;
 
 pub(super) const GKI_DISABLE: u32 = 0x801f_8760;
+pub(super) const FRAME_ALLOC: u32 = 0x801d_4c40;
+#[rustfmt::skip]
+const FRAME_ALLOC_CODE: &[u32] = &[
+    0x9421ffe0, 0x7c0802a6, 0x2c040000, 0x90010024, 0x93e1001c, 0x7c7f1b78, 0x93c10018,
+    0x7c9e2378, 0x93a10014, 0x7cbd2b78, 0x40820008, 0x3bc00001, 0x80030038, 0x389e0003,
+    0x549e003a, 0x5400077b, 0x4182000c, 0x38630020, 0x4bfde1d9, 0x2c1d0000, 0x41800054,
+    0x807f003c, 0x381dffff, 0x7c0500f8, 0x801f0040, 0x7c9d1a14, 0x3884ffff, 0x7cbd2038,
+    0x7fdeea14, 0x7c1e0040, 0x4081000c, 0x3ba00000, 0x4800006c, 0x801f0038, 0x7ca3f050,
+    0x540007ff, 0x4182000c, 0x38800000, 0x4be2f9dd, 0x93df003c, 0x4800004c, 0x80bf0040,
+    0x201dffff, 0x7c0400f8, 0x801f003c, 0x7c7e2850, 0x7c9d1838, 0x7c1d0040, 0x4080000c,
+    0x3ba00000, 0x48000024, 0x801f0038, 0x7cbd2850, 0x540007ff, 0x41820010, 0x7fa3eb78,
+    0x38800000, 0x4be2f991, 0x93bf0040, 0x801f0038, 0x5400077b, 0x4182000c, 0x387f0020,
+    0x4bfde205, 0x83e1001c, 0x7fa3eb78, 0x83c10018, 0x83a10014, 0x80010024, 0x7c0803a6,
+    0x38210020, 0x4e800020,
+];
+pub(super) const EXP_FREE: u32 = 0x801d_4710;
+#[rustfmt::skip]
+const EXP_FREE_CODE: &[u32] = &[
+    0x9421ffe0, 0x7c0802a6, 0x2c040000, 0x90010024, 0x93e1001c, 0x7c9f2378, 0x93c10018,
+    0x7c7e1b78, 0x4182008c, 0x80030038, 0x5400077b, 0x4182000c, 0x38630020, 0x4bfde71d,
+    0xa01ffff2, 0x38dffff0, 0x387e003c, 0x5400c67e, 0x7c003050, 0x90010008, 0x801ffff4,
+    0x7c860214, 0x38040010, 0x9001000c, 0x80bffff8, 0x809ffffc, 0x2c050000, 0x4182000c,
+    0x9085000c, 0x48000008, 0x90830008, 0x2c040000, 0x4182000c, 0x90a40008, 0x48000008,
+    0x90a3000c, 0x38810008, 0x4bfffa6d, 0x801e0038, 0x5400077b, 0x4182000c, 0x387e0020,
+    0x4bfde789, 0x80010024, 0x83e1001c, 0x83c10018, 0x7c0803a6, 0x38210020, 0x4e800020,
+];
+pub(super) const AX_CALLBACK: u32 = 0x801a_00e0;
+#[rustfmt::skip]
+const AX_CALLBACK_CODE: &[u32] = &[
+    0x9421ffe0, 0x7c0802a6, 0x90010024, 0x93e1001c, 0x93c10018, 0x93a10014, 0x83adae80,
+    0x2c1d0000, 0x4182000c, 0x801d0008, 0x900dae80, 0x3fc08038, 0x3be00000, 0x48000054,
+    0x801d000c, 0x2c000000, 0x41820034, 0x819d0010, 0x2c0c0000, 0x41820010, 0x7fa3eb78,
+    0x7d8903a6, 0x4e800421, 0x7fa3eb78, 0x48000131, 0x801e8c10, 0x901d0000, 0x93be8c10,
+    0x93fd000c, 0x83adae80, 0x2c1d0000, 0x4182000c, 0x801d0008, 0x900dae80, 0x2c1d0000,
+    0x4082ffac, 0x80010024, 0x83e1001c, 0x83c10018, 0x83a10014, 0x7c0803a6, 0x38210020,
+    0x4e800020,
+];
+pub(super) const SC_STATUS: u32 = 0x801d_b8e0;
+#[rustfmt::skip]
+const SC_STATUS_CODE: &[u32] = &[
+    0x9421ffe0, 0x7c0802a6, 0x90010024, 0x93e1001c, 0x93c10018, 0x93a10014, 0x4bfd5849,
+    0x8badb3d0, 0x281d0003, 0x408200d4, 0x38000001, 0x980db3d0, 0x4bfd5871, 0x3fe08039,
+    0x3bff6140, 0x807f016c, 0x809f017c, 0x4800058d, 0x2c030000, 0x40820040, 0x4bfd5811,
+    0x3ca08039, 0x809f016c, 0x38a562e0, 0x7c7d1b78, 0x7c052040, 0x41820010, 0x7ca32b78,
+    0x38a04000, 0x4be28a11, 0x38000000, 0x980db3e5, 0x7fa3eb78, 0x4bfd581d, 0x48000064,
+    0x4bfd57d5, 0x83ff016c, 0x7c7d1b78, 0x3bc04000, 0x38800000, 0x7fe3fb78, 0x38a04000,
+    0x4be28d2d, 0x281e000c, 0x4081002c, 0x7fe3fb78, 0x388da148, 0x38a00004, 0x4be289c5,
+    0x387f3ffc, 0x388da150, 0x38a00004, 0x4be289b5, 0x38000008, 0xb01f0006, 0x38000000,
+    0x980db3e5, 0x7fa3eb78, 0x4bfd57b9, 0x3ba00000, 0x9badb3d0, 0x48000008, 0x4bfd57a9,
+    0x83e1001c, 0x7fa3eb78, 0x83c10018, 0x83a10014, 0x80010024, 0x7c0803a6, 0x38210020,
+    0x4e800020,
+];
+pub(super) const SPEAKER_UPDATE: u32 = 0x8027_0330;
+#[rustfmt::skip]
+const SPEAKER_UPDATE_CODE: &[u32] = &[
+    0x88030005, 0x2c000000, 0x4c820020, 0x8083000c, 0x2c040000, 0x41820008, 0x48000008,
+    0x80830010, 0x38000000, 0x9003000c, 0x90030010, 0x48000014, 0x4e800020,
+];
+pub(super) const SPEAKER_EXEC: u32 = 0x8027_0370;
+#[rustfmt::skip]
+const SPEAKER_EXEC_CODE: &[u32] = &[
+    0x2c040001, 0x41820018, 0x2c040002, 0x41820034, 0x2c040003, 0x41820054, 0x4e800020,
+    0x38000001, 0x3ca08027, 0x98030004, 0x38a50720, 0x38800001, 0x98030005, 0x90030008,
+    0x80630034, 0x4bf71a74, 0x38c00001, 0x38000003, 0x3ca08027, 0x98c30004, 0x38a50830,
+    0x38800004, 0x98c30005, 0x90030008, 0x80630034, 0x4bf71a4c, 0x38c00001, 0x38000005,
+    0x3ca08027, 0x98c30004, 0x38a50920, 0x38800000, 0x98c30005, 0x90030008, 0x80630034,
+    0x4bf71a24,
+];
 pub(super) const GKI_ENABLE: u32 = 0x801f_8730;
 pub(super) const LOCK: u32 = 0x801b_2e60;
 pub(super) const UNLOCK: u32 = 0x801b_2f40;
@@ -410,6 +478,12 @@ const TV_TARGETS: &[u32] = &[
 
 #[cfg(test)]
 pub(super) const CODE: &[(u32, &[u32])] = &[
+    (FRAME_ALLOC, FRAME_ALLOC_CODE),
+    (EXP_FREE, EXP_FREE_CODE),
+    (AX_CALLBACK, AX_CALLBACK_CODE),
+    (SC_STATUS, SC_STATUS_CODE),
+    (SPEAKER_UPDATE, SPEAKER_UPDATE_CODE),
+    (SPEAKER_EXEC, SPEAKER_EXEC_CODE),
     (TV_FORMAT, TV_CODE),
     (TV_TABLE, TV_TARGETS),
     (TRY_LOCK, TRY_ACQUIRE),
@@ -1026,6 +1100,131 @@ impl System {
         ))
     }
 
+    // No mutex, zero-fill or recycling calls on these exact E1 branches.
+    fn direct_heap(
+        &mut self,
+        pc: u32,
+        end: u64,
+        protected: &mut Vec<Range<usize>>,
+    ) -> Option<(u64, u32, u64)> {
+        let sp = self.cpu.gpr[1];
+        let frame = sp.checked_sub(32)?;
+        reserve_span(&self.mem, protected, frame, 40)?;
+        let requested = self.cpu.gpr[4];
+        let (cycles, blr, pending) = if pc == EXP_FREE {
+            if requested != 0 || self.cpu.cycles.saturating_add(15) >= end {
+                return None;
+            }
+            self.sync_code(protected, pc, EXP_FREE_CODE)?;
+            (15, pc + 0xc0, None)
+        } else {
+            self.sync_code(protected, pc, FRAME_ALLOC_CODE)?;
+            let heap = self.cpu.gpr[3];
+            let alignment = self.cpu.gpr[5] as i32;
+            let (arena, store, result) = super::heap::frame_alloc_stores(
+                &self.mem,
+                heap,
+                requested,
+                alignment,
+                &mut Vec::with_capacity(5),
+            )?;
+            reserve_span(&self.mem, protected, heap, 0x48)?;
+            reserve_span(&self.mem, protected, arena.start, arena.end - arena.start)?;
+            let back = alignment < 0;
+            let cycles = match (back, store.is_some()) {
+                (false, true) => 45,
+                (false, false) => 41,
+                (true, true) => 42,
+                (true, false) => 39,
+            } + u64::from(requested == 0);
+            if self.cpu.cycles.saturating_add(cycles) >= end {
+                return None;
+            }
+            let first = word(&self.mem, heap + 0x3c)?;
+            let last = word(&self.mem, heap + 0x40)?;
+            let mask = alignment.unsigned_abs() - 1;
+            let size = (requested.max(1) + 3) & !3;
+            // r4 retains the address before alignment or the back mask.
+            // The failure paths skip the subtraction that sets r5.
+            let (r4, r5) = match (back, store.is_some()) {
+                (false, true) => (first + mask, result + size - first),
+                (false, false) => (first + mask, !mask),
+                (true, true) => (!mask, last - result),
+                (true, false) => (!mask, last),
+            };
+            self.cpu.gpr[3..6].copy_from_slice(&[result, r4, r5]);
+            if back {
+                self.cpu.xer |= XER_CA; // subfic r0,r29,-1
+            }
+            (cycles, pc + 0x11c, store)
+        };
+        self.mem.write_u32(frame, sp).unwrap();
+        self.mem.write_u32(sp + 4, self.cpu.lr).unwrap();
+        self.mem.write_u32(sp - 4, self.cpu.gpr[31]).unwrap();
+        self.mem.write_u32(sp - 8, self.cpu.gpr[30]).unwrap();
+        if pc == FRAME_ALLOC {
+            self.mem.write_u32(sp - 12, self.cpu.gpr[29]).unwrap();
+        }
+        if let Some(store) = pending {
+            store.apply(&mut self.mem);
+        }
+        self.cpu.gpr[0] = self.cpu.lr;
+        self.cpu.cr = (self.cpu.cr & 0x0fff_ffff) | ((2 | (self.cpu.xer >> 31)) << 28);
+        Some((cycles, blr, 0))
+    }
+
+    // The update tail-calls ExecCommand. Busy slots return before reading
+    // either command. Commands 1..=3 can issue WPAD requests, so leave both
+    // pending words intact for the original in that case.
+    fn idle_speaker(
+        &mut self,
+        pc: u32,
+        end: u64,
+        protected: &mut Vec<Range<usize>>,
+    ) -> Option<(u64, u32, u64)> {
+        let slot = self.cpu.gpr[3];
+        let mut command = self.cpu.gpr[4];
+        let mut cycles = 7;
+        let so = self.cpu.xer >> 31;
+        if pc == SPEAKER_UPDATE {
+            self.sync_code(protected, pc, SPEAKER_UPDATE_CODE)?;
+            if slot == 0 {
+                return None;
+            }
+            reserve_span(&self.mem, protected, slot, 0x14)?;
+            let busy = self.mem.ram(slot, 0x14)?[5];
+            if busy != 0 {
+                if self.cpu.cycles.saturating_add(3) >= end {
+                    return None;
+                }
+                self.cpu.gpr[0] = u32::from(busy);
+                self.cpu.cr = (self.cpu.cr & 0x0fff_ffff) | ((4 | so) << 28);
+                return Some((3, pc + 8, 0));
+            }
+            if !super::nest_allowed(SPEAKER_EXEC) || self.direct.off.contains_key(&SPEAKER_EXEC) {
+                return None;
+            }
+            command = word(&self.mem, slot + 12)?;
+            if command == 0 {
+                command = word(&self.mem, slot + 16)?;
+            }
+            cycles += 11;
+        }
+        if (1..=3).contains(&command) || self.cpu.cycles.saturating_add(cycles) >= end {
+            return None;
+        }
+        self.sync_code(protected, SPEAKER_EXEC, SPEAKER_EXEC_CODE)?;
+        if pc == SPEAKER_UPDATE {
+            self.cpu.gpr[0] = 0;
+            self.cpu.gpr[4] = command;
+            self.mem.write_u32(slot + 12, 0).unwrap();
+            self.mem.write_u32(slot + 16, 0).unwrap();
+        }
+        let cr0 = if (command as i32) < 3 { 8 } else { 4 };
+        self.cpu.cr = (self.cpu.cr & 0x0fff_ffff) | ((cr0 | so) << 28);
+        Some((cycles, SPEAKER_EXEC + 24, 0))
+    }
+
     pub(super) fn try_direct_sync(&mut self, pc: u32) -> Option<()> {
         if !self.in_native
             || !self.direct.nest
@@ -1075,11 +1274,62 @@ impl System {
                 | TV_FORMAT
                 | WPAD_INIT
                 | END_PAD
+                | AX_CALLBACK
+                | SC_STATUS
+                | EXP_FREE
+                | FRAME_ALLOC
+                | SPEAKER_UPDATE
         ) {
             reserve_span(&self.mem, &mut protected, super::CURRENT_THREAD, 4)?;
         }
         let sp = self.cpu.gpr[1];
         let (cycles, blr, calls) = match pc {
+            FRAME_ALLOC | EXP_FREE => self.direct_heap(pc, end, &mut protected)?,
+            SPEAKER_UPDATE | SPEAKER_EXEC => self.idle_speaker(pc, end, &mut protected)?,
+            AX_CALLBACK | SC_STATUS => {
+                // Both prologues save LR and r29..r31 in a 32-byte frame.
+                // AX must not pop a voice. SC state 3 starts a reload.
+                let frame = sp.checked_sub(32)?;
+                reserve_span(&self.mem, &mut protected, frame, 40)?;
+                let (cycles, blr, calls, status) = if pc == AX_CALLBACK {
+                    let head = self.cpu.gpr[13].checked_sub(0x5180)?;
+                    self.sync_code(&mut protected, pc, AX_CALLBACK_CODE)?;
+                    reserve_span(&self.mem, &mut protected, head, 4)?;
+                    if word(&self.mem, head)? != 0 {
+                        return None;
+                    }
+                    (21, pc + 0xa8, 0, None)
+                } else {
+                    let state = self.cpu.gpr[13].checked_sub(0x4c30)?;
+                    self.sync_code(&mut protected, pc, SC_STATUS_CODE)?;
+                    self.sync_code(&mut protected, DISABLE, &interrupts::DISABLE)?;
+                    self.sync_code(&mut protected, RESTORE, &interrupts::RESTORE)?;
+                    reserve_span(&self.mem, &mut protected, state, 4)?;
+                    let status = self.mem.ram(state, 1)?[0];
+                    if status == 3 {
+                        return None;
+                    }
+                    // 10 entry instructions, 5 disable, 9 exit and 7 restore.
+                    (31, pc + 0x118, 2, Some(status))
+                };
+                if self.cpu.cycles.saturating_add(cycles) >= end {
+                    return None;
+                }
+                self.mem.write_u32(frame, sp).unwrap();
+                self.mem.write_u32(sp + 4, self.cpu.lr).unwrap();
+                for reg in (29..32).rev() {
+                    self.mem
+                        .write_u32(sp - 4 * (32 - reg), self.cpu.gpr[reg as usize])
+                        .unwrap();
+                }
+                self.cpu.gpr[0] = self.cpu.lr;
+                if let Some(status) = status {
+                    self.cpu.gpr[3] = u32::from(status);
+                } else {
+                    self.cpu.cr = (self.cpu.cr & 0x0fff_ffff) | ((2 | (self.cpu.xer >> 31)) << 28);
+                }
+                (cycles, blr, calls)
+            }
             SEND | RECEIVE => self.direct_message(pc, end, &mut protected, false)?,
             TV_FORMAT => {
                 let slot = self.cpu.gpr[13].checked_sub(0x4e50)?;
@@ -1472,10 +1722,29 @@ impl System {
     fn finish_mask_restore(&mut self, pc: u32) {
         // The final OSRestoreInterrupts sees EE masked. Allocations later
         // load r4 = 1 for the buffer status byte.
-        if !matches!(pc, GKI_DISABLE | AX_SERVICE | WPAD_INIT | END_PAD) {
+        if !matches!(
+            pc,
+            GKI_DISABLE
+                | AX_SERVICE
+                | WPAD_INIT
+                | END_PAD
+                | AX_CALLBACK
+                | FRAME_ALLOC
+                | EXP_FREE
+                | SPEAKER_UPDATE
+                | SPEAKER_EXEC
+        ) {
             if !matches!(
                 pc,
-                READ_MBOX | SEND | RECEIVE | GETBUF | GETPOOLBUF | DEQUEUE | TRY_LOCK | TV_FORMAT
+                READ_MBOX
+                    | SEND
+                    | RECEIVE
+                    | GETBUF
+                    | GETPOOLBUF
+                    | DEQUEUE
+                    | TRY_LOCK
+                    | TV_FORMAT
+                    | SC_STATUS
             ) {
                 self.cpu.gpr[3] = 0;
             }
