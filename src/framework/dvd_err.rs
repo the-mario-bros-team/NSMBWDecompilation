@@ -6,7 +6,6 @@
 #![allow(unused_imports)]
 
 use crate::game::layouts::{RecDDvdErrDraw};
-use crate::engine::dsys::d_sys_set_black;
 use crate::game::layouts::{DDvdErr, DResetManage};
 use crate::game::worldmap::*;
 
