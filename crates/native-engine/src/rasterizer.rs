@@ -45,12 +45,22 @@ pub enum TileVisual {
     Foreground,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug)]
 pub struct Framebuffer {
     width: u32,
     height: u32,
     rgba: Vec<u8>,
+    sprite_order: Vec<usize>,
+    lights: Vec<(Point, f32)>,
 }
+
+impl PartialEq for Framebuffer {
+    fn eq(&self, other: &Self) -> bool {
+        self.dimensions() == other.dimensions() && self.rgba == other.rgba
+    }
+}
+
+impl Eq for Framebuffer {}
 
 type Color = [u8; 4];
 
@@ -61,7 +71,15 @@ impl Framebuffer {
             width,
             height,
             rgba: vec![0; (width * height * 4) as usize],
+            sprite_order: Vec::new(),
+            lights: Vec::new(),
         }
+    }
+
+    /// Retained sprite and spotlight capacity. Repeated renders within these
+    /// capacities use the same pixel buffer and perform no heap allocation.
+    pub fn scene_capacity(&self) -> (usize, usize) {
+        (self.sprite_order.capacity(), self.lights.capacity())
     }
 
     pub fn dimensions(&self) -> (u32, u32) {
@@ -167,10 +185,14 @@ impl Framebuffer {
         {
             self.tile(project, tile);
         }
-        let mut sprites: Vec<_> = frame.sprites.iter().collect();
-        sprites.sort_by_key(|sprite| (sprite.layer, sprite.actor));
-        for sprite in &sprites {
-            self.sprite(project, scale, sprite);
+        self.sprite_order.clear();
+        self.sprite_order.extend(0..frame.sprites.len());
+        self.sprite_order.sort_unstable_by_key(|&index| {
+            let sprite = &frame.sprites[index];
+            (sprite.layer, sprite.actor, index)
+        });
+        for order in 0..self.sprite_order.len() {
+            self.sprite(project, scale, &frame.sprites[self.sprite_order[order]]);
         }
         for tile in frame
             .tiles
@@ -179,8 +201,10 @@ impl Framebuffer {
         {
             self.tile(project, tile);
         }
-        let center = sprites
+        let center = self
+            .sprite_order
             .iter()
+            .map(|&index| &frame.sprites[index])
             .find(|sprite| sprite.resource == Marker::Player as u32)
             .map_or_else(|| project(frame.camera), |sprite| project(sprite.position));
         for effect in &frame.effects {
@@ -320,18 +344,20 @@ impl Framebuffer {
     }
 
     fn light(&mut self, project: impl Fn(Vec3) -> Point, scale: Scale, lights: &[Spotlight]) {
-        let lights: Vec<_> = lights
-            .iter()
-            .filter(|light| light.radius.is_finite() && light.radius > 0.0)
-            .map(|light| (project(light.center), light.radius))
-            .collect();
-        if lights.is_empty() {
+        self.lights.clear();
+        self.lights.extend(
+            lights
+                .iter()
+                .filter(|light| light.radius.is_finite() && light.radius > 0.0)
+                .map(|light| (project(light.center), light.radius)),
+        );
+        if self.lights.is_empty() {
             return;
         }
         for (i, pixel) in self.rgba.as_chunks_mut::<4>().0.iter_mut().enumerate() {
             let x = (i % self.width as usize) as f32 + 0.5;
             let y = (i / self.width as usize) as f32 + 0.5;
-            let lit = lights.iter().any(|(center, radius)| {
+            let lit = self.lights.iter().any(|(center, radius)| {
                 let dx = (x - center.x) / scale.x;
                 let dy = (y - center.y) / scale.y;
                 dx * dx + dy * dy <= radius * radius

@@ -103,6 +103,32 @@ fn ui_text(text: &str) -> UiText {
 }
 
 #[test]
+fn repeated_rendering_reuses_stable_sprite_light_and_pixel_buffers() {
+    let mut frame = scene();
+    for i in 0..70 {
+        frame
+            .world
+            .as_mut()
+            .unwrap()
+            .sprites
+            .push(sprite(i, Marker::Item, i as f32, 1));
+    }
+    frame.spotlights.push(Spotlight {
+        center: point(0.0, 0.0),
+        radius: 55.0,
+    });
+    let mut pixels = render(&frame);
+    let original = pixels.rgba().as_ptr();
+    let capacity = pixels.scene_capacity();
+    assert!(capacity.0 >= 70 && capacity.1 >= 1);
+    for _ in 0..5 {
+        pixels.render(&frame);
+        assert_eq!(pixels.scene_capacity(), capacity);
+        assert_eq!(pixels.rgba().as_ptr(), original);
+    }
+}
+
+#[test]
 fn target_resolutions_produce_tightly_packed_opaque_rgba8() {
     for (mode, expected) in [
         (Resolution::R640x360, (640, 360)),

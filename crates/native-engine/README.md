@@ -12,4 +12,17 @@ Create a reusable `rasterizer::Framebuffer` with `Resolution::R640x360`, `R854x4
 
 For an authored course, call `retail_bridge::CourseArchive::parse` with the archive bytes and `register` with the desired file, entrance, tilesets, grid dimensions, and gameplay rules. Registration expands the chosen collision layer and retains the visible placement layers. The selected entrance determines the starting zone and spawn. `retail_bridge::boot_from_save` validates the save image and highlights the header-selected slot.
 
+## Native demo and benchmark
+
+Run the standalone `native-nsmbw` binary from this crate. The demo uses an original training course and procedural sound effects. It advances one simulation tick at a time, without wall-clock pacing.
+
+```text
+cargo run --manifest-path crates/native-engine/Cargo.toml --bin native-nsmbw -- --headless-demo --ticks 180 --out-png demo.png --out-wav demo.wav --width 854 --height 480
+cargo run --release --manifest-path crates/native-engine/Cargo.toml --bin native-nsmbw -- --benchmark-ticks 120
+```
+
+The demo prints a JSON object with the final framebuffer FNV-1a digest, the digest of all interleaved PCM bytes, and the final runtime snapshot digest. To control playback, pass `--inputs` with one character per tick: `.` idles, `l` or `r` moves, `j` jumps, and `L` or `R` moves and jumps. Export paths must be new files.
+
+The benchmark times engine ticks, rasterization, and an independent stereo mixer workload. It reports whether the warmed raster scratch capacities stayed stable. The framebuffer reuses its pixel, sprite-order and spotlight buffers as long as the scene fits those capacities.
+
 Run the standalone tests with `cargo test --manifest-path crates/native-engine/Cargo.toml`.
