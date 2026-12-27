@@ -249,6 +249,18 @@ struct UiLayer {
     render_pass: Option<vk::RenderPass>,
 }
 
+fn apply_ui_textures(
+    pending: &mut egui::TexturesDelta,
+    textures: &egui::TexturesDelta,
+    mut apply: impl FnMut(&egui::TexturesDelta) -> Res<()>,
+) -> Res<()> {
+    if !pending.is_empty() {
+        apply(pending)?;
+        pending.clear();
+    }
+    apply(textures)
+}
+
 /// The vertex stage's push constant: fraction between the two fields
 /// (f32 bits), and whether to move vertices at all.
 type Push = [u32; 2];
@@ -1495,19 +1507,24 @@ impl Renderer {
         };
         // egui's uploads use the queue too.
         let _queue = self.gpu.queue_lock.lock().unwrap();
-        for textures in [std::mem::take(&mut self.ui_pending), textures.clone()] {
+        apply_ui_textures(&mut self.ui_pending, textures, |textures| {
             for (id, deltas) in &textures.set {
                 for delta in deltas {
-                    ui.renderer.set_texture(self.queue, self.pool, *id, delta).map_err(|e| format!("menus: {e}"))?;
+                    ui.renderer
+                        .set_texture(self.queue, self.pool, *id, delta)
+                        .map_err(|e| format!("menus: {e}"))?;
                 }
             }
             if !textures.free.is_empty() {
                 unsafe { self.device.device_wait_idle()? };
                 for id in &textures.free {
-                    ui.renderer.free_texture(*id).map_err(|e| format!("menus: {e}"))?;
+                    ui.renderer
+                        .free_texture(*id)
+                        .map_err(|e| format!("menus: {e}"))?;
                 }
             }
-        }
+            Ok(())
+        })?;
         self.ui_frame = frame;
         Ok(())
     }
@@ -2821,6 +2838,8 @@ impl Renderer {
 
 impl Drop for Renderer {
     fn drop(&mut self) {
+        // The window may close before there is a swapchain to upload to.
+        self.ui_pending.clear();
         if let Some(w) = self.prewarm.take() {
             w.stop.store(true, Ordering::Relaxed);
             for t in w.workers {
@@ -3043,5 +3062,51 @@ impl render::Backend for Renderer {
     }
     fn new_sharing(&self, display: RawDisplayHandle, window: RawWindowHandle, opts: Options) -> Res<Box<dyn render::Backend>> {
         Ok(Box::new(Renderer::new_sharing(self, display, window, opts)?))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::apply_ui_textures;
+    use egui::epaint::ImageDelta;
+    use egui::{Color32, ColorImage, TextureId, TextureOptions, TexturesDelta};
+
+    #[test]
+    fn applies_pending_ui_textures_before_current_updates() {
+        let id = TextureId::Managed(1);
+        let mut pending = TexturesDelta::default();
+        let mut first = TexturesDelta::default();
+        let image = ColorImage::filled([1, 1], Color32::WHITE);
+        first.push(id, ImageDelta::full(image.clone(), TextureOptions::LINEAR));
+        pending.append(first);
+
+        let mut second = TexturesDelta::default();
+        second.push(
+            id,
+            ImageDelta::partial([0, 0], image, TextureOptions::LINEAR),
+        );
+        pending.append(second);
+
+        let mut current = TexturesDelta::default();
+        current.free(id);
+        let mut applied = Vec::new();
+        let result = apply_ui_textures(&mut pending, &current, |textures| {
+            let positions = textures
+                .set
+                .get(&id)
+                .into_iter()
+                .flatten()
+                .map(|delta| delta.pos)
+                .collect::<Vec<_>>();
+            applied.push((positions, textures.free.contains(&id)));
+            Ok(())
+        });
+        let drained = pending.is_empty();
+        pending.clear();
+        current.clear();
+
+        result.unwrap();
+        assert!(drained);
+        assert_eq!(applied, [(vec![None, Some([0, 0])], false), (vec![], true)]);
     }
 }

@@ -1484,6 +1484,8 @@ impl Renderer {
                         self.begin_efb(ctx, vb, moves)?;
                         drawing = true;
                         pulled_bound = false;
+                        uint_bound = false;
+                        last = None;
                         bound_tex = [u32::MAX - 1; 8];
                         bound_smp = [u32::MAX - 1; 8];
                     }
@@ -1500,6 +1502,15 @@ impl Renderer {
                             }
                         }
                     } else if color.is_some() || depth.is_some() {
+                        // The clear shader writes floats even after a UINT logic draw.
+                        if uint_bound {
+                            unsafe {
+                                ctx.OMSetRenderTargets(
+                                    Some(std::slice::from_ref(&self.efb_color.rtv)),
+                                    &self.efb_depth.1,
+                                )
+                            };
+                        }
                         self.clear_rect(ctx, r, color, depth)?;
                         // The draws' own shaders and states again.
                         drawing = false;

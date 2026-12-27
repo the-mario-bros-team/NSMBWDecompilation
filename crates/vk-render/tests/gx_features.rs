@@ -295,6 +295,69 @@ fn gx_logic_ops_match_byte_truth_tables() {
 }
 
 #[test]
+fn gx_clears_restore_logic_draw_state() {
+    let Some(mut g) = rig() else { return };
+    let clear = [77, 22, 123, 41];
+    let src = [57, 90, 15, 240];
+    for full in [false, true] {
+        let mut s = setup();
+        s.bp(0x41, 0x601a); // XOR
+        s.quad(0.0, 0.0, 64.0, 64.0, 0.5, src);
+        g.gpu.feed(&s.0, &g.mem, &mut Vec::new());
+        let mut out = g.gpu.take_output();
+        let draw = *out.cmds.last().unwrap();
+        let rect = if full {
+            out.cmds.push(gx::Cmd::CopyXfb {
+                src: gx::Rect {
+                    x: 0,
+                    y: 0,
+                    w: 64,
+                    h: 64,
+                },
+                addr: 0x3000,
+                height: 64,
+            });
+            gx::Rect {
+                x: 0,
+                y: 0,
+                w: 640,
+                h: 528,
+            }
+        } else {
+            gx::Rect {
+                x: 8,
+                y: 8,
+                w: 16,
+                h: 16,
+            }
+        };
+        out.cmds.push(gx::Cmd::Clear(gx::Clear {
+            rect,
+            color: clear,
+            z: 0,
+            color_update: true,
+            alpha_update: true,
+            z_update: false,
+        }));
+        // Reuse the same draw state after the full clear and copy.
+        if full {
+            out.cmds.push(draw);
+        }
+        g.r.render(&out, &out.vertices, true, 0, 0, 0).unwrap();
+        let expected = if full {
+            std::array::from_fn(|i| clear[i] ^ src[i])
+        } else {
+            clear
+        };
+        assert_eq!(
+            px(&g.r.efb_snapshot().unwrap(), 12, 12),
+            expected,
+            "full clear = {full}"
+        );
+    }
+}
+
+#[test]
 fn pulled_vertices_match_cpu_draws_through_efb_and_xfb() {
     const XFB: u32 = 0x3000;
     const POSITIONS: u32 = 0x8000_1000;
