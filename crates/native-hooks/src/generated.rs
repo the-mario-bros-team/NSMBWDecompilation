@@ -21278,7 +21278,8 @@ unsafe fn n_802ec1a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::engine::main_loop::trk_get_msr() as u32
+        // `mfmsr r3; blr`: the MSR at hook entry.
+        hle_os::hook_entry_msr()
     })
 }
 
@@ -21400,7 +21401,10 @@ unsafe fn n_802eccb4(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::engine::main_loop::trkswap_and_go_with_gprs(gprs)
+        let entry = hle_os::hook_entry();
+        nsmbw::engine::main_loop::trkswap_and_go_with_context(
+            gprs, entry.msr, entry.lr, entry.ctr, entry.xer, entry.dar, entry.dsisr,
+        )
     })
 }
 
@@ -21571,7 +21575,7 @@ unsafe fn n_802ed6a4(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::engine::main_loop::read_fpscr(gprs[3] as usize);
+        nsmbw::engine::main_loop::read_fpscr_with_fpscr(gprs[3] as usize, hle_os::hook_entry_fpscr());
         0
     })
 }
@@ -195671,7 +195675,7 @@ unsafe fn n_802b0680(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::resource::archive::nw4r_lyt_window_draw_frame4_with_gprs(gprs);
+        nsmbw::resource::archive::nw4r_lyt_window_draw_frame4_with_lr(gprs, hle_os::hook_entry_lr());
         0
     })
 }
@@ -249988,7 +249992,8 @@ unsafe fn n_8018f640(
                 gprs[3] as usize,
                 gprs[4] as usize,
                 &gprs[5..11],
-                &fprs[1..9],
+                // `bc 4,6` skips the `stfd f1..f8` homing unless cr1 bit 6 is set.
+                if hle_os::hook_entry_cr() & 0x0200_0000 != 0 { &fprs[1..9] } else { &[] },
             ) as f64,
         );
         0

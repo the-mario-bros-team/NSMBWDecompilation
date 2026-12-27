@@ -28050,7 +28050,7 @@ unsafe fn n_8014a660(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80140_80180::call_ptmf_scall_8014a660(gprs[3] as usize, gprs[4] as usize) as u32
+        nsmbw::subsystems::r80140_80180::call_ptmf_scall_8014a660_with_lr(gprs[3] as usize, gprs[4] as usize, hle_os::hook_entry_lr()) as u32
     })
 }
 
@@ -125668,6 +125668,8 @@ unsafe fn n_80c0f5c0(
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
         // `stw r31,0x1C(r1)` in the `0x20` frame.
+        // `mfspr r0,lr` / `stw r0,0x24(r1)` in the `0x20` frame.
+        crate::spill_caller_lr(gprs);
         crate::spill_saved_gprs(gprs, 0x20, 0x1C, 31);
         nsmbw::rel_fill::en_boss_00::call_80096240_80c0f5c0(gprs[3] as usize) as u32
     })
@@ -128044,6 +128046,8 @@ unsafe fn n_80c19810(
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
         // `stw r31,0x1C(r1)` in the `0x20` frame.
+        // `mfspr r0,lr` / `stw r0,0x24(r1)` in the `0x20` frame.
+        crate::spill_caller_lr(gprs);
         crate::spill_saved_gprs(gprs, 0x20, 0x1C, 31);
         nsmbw::rel_fill::en_boss_01::call_80096240_80c19810(gprs[3] as usize) as u32
     })

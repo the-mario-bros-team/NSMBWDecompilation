@@ -424,14 +424,11 @@ impl Machine {
         self.interpret(SP0)
     }
 
-    /// The size of the frame the function at `addr` makes (`stwu r1,-N(r1)`
-    /// among its first eight instructions, before any branch).
+    /// The size of the frame the function at `addr` makes, read from its
+    /// first eight instructions as the live runtime reads it (`stwu r1,-N(r1)`,
+    /// or a `stwux r1,r1,rX` whose size the straight-line setup fixes).
     fn frame(&self, addr: u32) -> u32 {
-        (0..8)
-            .map_while(|i| self.image.word(addr + i * 4))
-            .take_while(|&w| !guest_cpu::is_branch(w))
-            .find(|w| w >> 16 == 0x9421)
-            .map_or(0, |w| u32::from((w as u16 as i16).unsigned_abs()))
+        hle_os::prologue::frame_size((0..8).map_while(|i| self.image.word(addr + i * 4)))
     }
 
     /// Runs a Rust body as the lockstep checker's shadow does: its guest
@@ -441,7 +438,11 @@ impl Machine {
         let (gprs, fprs) = (self.entry.gpr, self.entry.fpr);
         let _ = hle_os::take_native_f1();
         let _ = hle_os::take_native_r4();
+        // The entry's LR, CR, MSR, FPSCR, CTR, XER, DAR and DSISR, for bodies
+        // that read them through `hle_os::hook_entry*`.
+        let outer = hle_os::set_hook_entry(self.entry.hook_entry_regs());
         let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| unsafe { body(self, &gprs, &fprs) }));
+        hle_os::set_hook_entry(outer);
         if let Some(e) = self.error.take() {
             return Err(e);
         }

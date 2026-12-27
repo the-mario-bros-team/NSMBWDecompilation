@@ -16487,6 +16487,15 @@ pub(crate) unsafe fn spill_saved_gprs(
     }
 }
 
+/// Stores the caller's LR where `mfspr r0,lr` / `stw r0,size+4(r1)` puts it:
+/// the LR save word of the caller's frame, at the entry `sp + 4`.
+///
+/// # Safety
+/// Must run inside the hooked call, with the guest runtime installed.
+pub(crate) unsafe fn spill_caller_lr(gprs: &[u32; 32]) {
+    nsmbw::platform::write_u32(gprs[1].wrapping_add(4) as usize, hle_os::hook_entry_lr());
+}
+
 /// Stores the caller's `f{reg}` where a prologue saves it with
 /// `stfd f{reg},double(r1)` / `psq_st f{reg},pair(r1),0,0`: the double at
 /// `frame + double`, then `ps0` and `ps1` as singles at `frame + pair` (GQR0

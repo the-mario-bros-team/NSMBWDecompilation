@@ -392,6 +392,22 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+- **2026-12-27, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 10:** merged `rust-nested-bodies` (`0f82415c`,
+  which includes C3's `9223f977` hook-entry registers), then:
+  - **`crates/diff-test`:** `Machine::run_rust` publishes the entry `hook_entry_regs()` around the body
+    (`set_hook_entry`, then restores the outer value). `Machine::frame` uses `hle_os::prologue::frame_size`, so
+    `stwux` frames are sized as in the live runtime.
+  - **Eight special-register adapters**, each checked against `main.dol` or the REL ELFs:
+    - `0x80C0F5C0`, `0x80C19810`: the caller's LR goes to entry `sp+4` (new `spill_caller_lr`).
+    - `0x802B0680`, `0x8014A660`: `_with_lr(hook_entry_lr())` (the LR slots are at `+0xE4` and `+0x14`).
+    - `0x8018F640`: `f1..f8` are homed only when entry `cr` bit 6 (`0x0200_0000`) is set (`bc 4,6`).
+    - `0x802EC1A0`: returns `hook_entry_msr()`.
+    - `0x802ED6A4`: `read_fpscr_with_fpscr`.
+    - `0x802ECCB4`: `trkswap_and_go_with_context` with the entry MSR, LR, CTR, XER, DAR and DSISR (still in
+      `EXCLUDED` for the live game).
+  - `trkswap_and_go_with_gprs` no longer has a caller; it was kept.
+  - `cargo check -p native-hooks -p diff-test` passed on TRI-BEAST.
+
 - **2026-12-27, Claude (TRI-BEAST, WitherBlitz), `claude-adapters` round 9:** merged `rust-nested-bodies` (`db2928c0`), then
   worked the v24 diff-test targets, replaying each with `bin-v24/diff-test.exe --only`:
   - **`0x80A715E0` and `0x80A71700` (Wiggler):** the frame walk reads `r1+8+4*index` past its five-entry table. At
