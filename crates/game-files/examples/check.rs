@@ -35,39 +35,79 @@ fn check_file(file: &StageFile, t: &mut Totals) {
     t.add("entrances", c.entrances.len());
     t.add("areas", c.areas.len());
     t.add("records in block 10", c.block10.len());
-    t.add("records in block 11 (never seen filled if 0)", c.scroll_areas.len());
+    t.add(
+        "records in block 11 (never seen filled if 0)",
+        c.scroll_areas.len(),
+    );
     t.add("records in blocks 12 / 13", c.runs.len() + c.nodes.len());
     let inside = |id: u8, x: u16, y: u16| {
         c.areas.iter().any(|a| {
             let near = |v: u16, lo: u16, len: u16| {
-                i32::from(v) >= i32::from(lo) - 256 && i32::from(v) < i32::from(lo) + i32::from(len) + 256
+                i32::from(v) >= i32::from(lo) - 256
+                    && i32::from(v) < i32::from(lo) + i32::from(len) + 256
             };
             a.id == id && near(x, a.x, a.width) && near(y, a.y, a.height)
         })
     };
-    t.add("odd: object outside its area", c.objects.iter().filter(|o| !inside(o.area, o.x, o.y)).count());
-    t.add("odd: entrance outside its area", c.entrances.iter().filter(|e| !inside(e.area, e.x, e.y)).count());
+    t.add(
+        "odd: object outside its area",
+        c.objects
+            .iter()
+            .filter(|o| !inside(o.area, o.x, o.y))
+            .count(),
+    );
+    t.add(
+        "odd: entrance outside its area",
+        c.entrances
+            .iter()
+            .filter(|e| !inside(e.area, e.x, e.y))
+            .count(),
+    );
     let used: BTreeSet<u16> = c.objects.iter().map(|o| o.kind).collect();
     let listed: BTreeSet<u16> = c.object_kinds.iter().map(|k| k.kind).collect();
-    t.add("odd: object kind list differs from the objects", usize::from(used != listed));
-    let mut covered: Vec<usize> =
-        c.runs.iter().flat_map(|r| usize::from(r.first)..usize::from(r.first) + usize::from(r.count)).collect();
+    t.add(
+        "odd: object kind list differs from the objects",
+        usize::from(used != listed),
+    );
+    let mut covered: Vec<usize> = c
+        .runs
+        .iter()
+        .flat_map(|r| usize::from(r.first)..usize::from(r.first) + usize::from(r.count))
+        .collect();
     covered.sort_unstable();
-    t.add("odd: runs do not tile block 13", usize::from(!covered.into_iter().eq(0..c.nodes.len())));
+    t.add(
+        "odd: runs do not tile block 13",
+        usize::from(!covered.into_iter().eq(0..c.nodes.len())),
+    );
     for (limit, list) in [(true, &c.backgrounds_a), (false, &c.backgrounds_b)] {
         for area in &c.areas {
-            let id = if limit { area.background_a } else { area.background_b };
-            t.add("odd: area names a missing background", usize::from(!list.iter().any(|b| b.id == u16::from(id))));
+            let id = if limit {
+                area.background_a
+            } else {
+                area.background_b
+            };
+            t.add(
+                "odd: area names a missing background",
+                usize::from(!list.iter().any(|b| b.id == u16::from(id))),
+            );
         }
     }
     for tile in file.layers.iter().flatten().flatten() {
         t.add("tile records", 1);
-        t.add("odd: tile bits 10-11 set", usize::from(tile.unk_0 & 0x0c00 != 0));
-        t.add("odd: tile from an empty tileset slot", usize::from(tile.tileset() > 3 || c.tileset(tile.tileset()).is_empty()));
+        t.add(
+            "odd: tile bits 10-11 set",
+            usize::from(tile.unk_0 & 0x0c00 != 0),
+        );
+        t.add(
+            "odd: tile from an empty tileset slot",
+            usize::from(tile.tileset() > 3 || c.tileset(tile.tileset()).is_empty()),
+        );
         let cell = |v: u16| v.saturating_mul(16);
         let placed = c.areas.iter().any(|a| {
-            cell(tile.x) < a.x.saturating_add(a.width) && cell(tile.x.saturating_add(tile.width)) > a.x
-                && cell(tile.y) < a.y.saturating_add(a.height) && cell(tile.y.saturating_add(tile.height)) > a.y
+            cell(tile.x) < a.x.saturating_add(a.width)
+                && cell(tile.x.saturating_add(tile.width)) > a.x
+                && cell(tile.y) < a.y.saturating_add(a.height)
+                && cell(tile.y.saturating_add(tile.height)) > a.y
         });
         t.add("tile records outside every area", usize::from(!placed));
     }
@@ -82,8 +122,14 @@ fn main() {
     let mut t = Totals::default();
     let mut failures = Vec::new();
     for path in paths {
-        let name = path.strip_prefix(&root).unwrap().to_string_lossy().replace('\\', "/");
-        let stage = name.starts_with("Stage/") && !name.starts_with("Stage/Texture/") && name.ends_with(".arc");
+        let name = path
+            .strip_prefix(&root)
+            .unwrap()
+            .to_string_lossy()
+            .replace('\\', "/");
+        let stage = name.starts_with("Stage/")
+            && !name.starts_with("Stage/Texture/")
+            && name.ends_with(".arc");
         let message = name.ends_with("Message.arc") || name.ends_with(".bmg");
         if !stage && !message {
             continue;
@@ -122,7 +168,10 @@ fn main() {
                             let ids: BTreeSet<u32> = bmg.messages.iter().map(|m| m.id).collect();
                             t.add("odd: duplicate message ids", bmg.messages.len() - ids.len());
                             let tags = bmg.messages.iter().flat_map(|m| &m.text);
-                            t.add("message tags", tags.filter(|p| matches!(p, Piece::Tag { .. })).count());
+                            t.add(
+                                "message tags",
+                                tags.filter(|p| matches!(p, Piece::Tag { .. })).count(),
+                            );
                         }
                         Err(e) => failures.push(format!("{name}:{member}: {e}")),
                     }

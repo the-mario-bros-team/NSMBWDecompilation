@@ -34,7 +34,14 @@ impl Bti {
             .get(be32(file, 0x1c) as usize..)
             .filter(|d| d.len() >= size)
             .ok_or_else(|| Error("image runs past the end".into()))?;
-        Ok(Self { format, unk_1: file[1], width, height, unk_6: array(file, 6), data: data.to_vec() })
+        Ok(Self {
+            format,
+            unk_1: file[1],
+            width,
+            height,
+            unk_6: array(file, 6),
+            data: data.to_vec(),
+        })
     }
 
     /// Bytes of the image itself.
@@ -44,7 +51,14 @@ impl Bti {
 
     /// The image as RGBA8, `width * height * 4` bytes.
     pub fn rgba(&self) -> Vec<u8> {
-        gx::texture::decode(self.format.into(), self.width.into(), self.height.into(), &self.data, &[], 0)
+        gx::texture::decode(
+            self.format.into(),
+            self.width.into(),
+            self.height.into(),
+            &self.data,
+            &[],
+            0,
+        )
     }
 }
 

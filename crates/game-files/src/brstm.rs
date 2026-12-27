@@ -136,7 +136,39 @@ pub fn parse(data: &[u8]) -> Result<Stream<'_>, Error> {
     })
 }
 
+/// Address of one sample in a channel's DSP ADPCM payload.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Position {
+    pub block: usize,
+    /// Offset of the eight-byte ADPCM frame within the channel block.
+    pub frame_offset: usize,
+    /// Sample index within the frame, excluding the predictor byte.
+    pub in_frame: u8,
+}
+
 impl<'a> Stream<'a> {
+    /// Map a sample to a block and frame, repeating only the loop region.
+    pub fn position(&self, sample: u64) -> Option<Position> {
+        let end = u64::from(self.samples);
+        let sample = if sample < end {
+            sample
+        } else {
+            let start = u64::from(self.loop_start?);
+            start + (sample - end).checked_rem(end.checked_sub(start)?)?
+        } as u32;
+        let block = sample.checked_div(self.samples_per_block)? as usize;
+        let within = sample % self.samples_per_block;
+        let frame_offset = (within / 14 * 8) as usize;
+        let in_frame = (within % 14) as u8;
+        self.block(block, 0)?
+            .get(frame_offset + 1 + usize::from(in_frame / 2))?;
+        Some(Position {
+            block,
+            frame_offset,
+            in_frame,
+        })
+    }
+
     /// Encoded bytes for one channel of a block, excluding final padding.
     pub fn block(&self, block: usize, channel: u8) -> Option<&'a [u8]> {
         if block >= self.blocks || channel >= self.channels {
@@ -197,6 +229,105 @@ mod tests {
         b[192..196].copy_from_slice(b"DATA");
         b[248] = 17;
         b
+    }
+
+    #[test]
+    fn final_partial_block_stops_at_sample_count() {
+        let b = stream();
+        let s = parse(&b).unwrap();
+        assert_eq!(
+            s.position(27),
+            Some(Position {
+                block: 0,
+                frame_offset: 8,
+                in_frame: 13
+            })
+        );
+        assert_eq!(
+            s.position(28),
+            Some(Position {
+                block: 1,
+                frame_offset: 0,
+                in_frame: 0
+            })
+        );
+        assert_eq!(s.position(42), None);
+        assert_eq!(s.position(u64::MAX), None);
+    }
+
+    #[test]
+    fn loop_inside_a_frame_wraps_without_replaying_intro() {
+        let mut b = stream();
+        b[97] = 1;
+        b[107] = 17;
+        let s = parse(&b).unwrap();
+        assert_eq!(s.position(42), s.position(17));
+        assert_eq!(s.position(67), s.position(17));
+        assert_eq!(s.position(66), s.position(41));
+        assert_eq!(s.position(u64::MAX), s.position(17 + (u64::MAX - 42) % 25));
+    }
+
+    #[test]
+    fn one_sample_loop_repeats_last_sample() {
+        let mut b = stream();
+        b[97] = 1;
+        b[107] = 41;
+        let s = parse(&b).unwrap();
+        assert_eq!(
+            s.position(u64::MAX),
+            Some(Position {
+                block: 1,
+                frame_offset: 0,
+                in_frame: 13
+            })
+        );
+    }
+
+    #[test]
+    fn loop_start_cannot_name_padding() {
+        let mut b = stream();
+        b[97] = 1;
+        b[107] = 42;
+        assert!(parse(&b).is_err());
+    }
+
+    #[test]
+    fn retail_stream_positions_are_in_channel_payloads() {
+        let Some(root) = crate::retail_files() else {
+            return;
+        };
+        let mut counts = [0; 3];
+        for file in std::fs::read_dir(root.join("Sound/stream")).unwrap() {
+            let path = file.unwrap().path();
+            if path.extension().is_none_or(|e| e != "brstm") {
+                continue;
+            }
+            let raw = std::fs::read(path).unwrap();
+            let s = parse(&raw).unwrap();
+            counts[0] += 1;
+            let end = u64::from(s.samples);
+            for block in 0..s.blocks {
+                let last = ((block as u64 + 1) * u64::from(s.samples_per_block)).min(end) - 1;
+                let p = s.position(last).unwrap();
+                assert_eq!(p.block, block);
+                for channel in 0..s.channels {
+                    assert!(
+                        p.frame_offset + 1 + usize::from(p.in_frame / 2)
+                            < s.block(block, channel).unwrap().len()
+                    );
+                }
+                counts[1] += 1;
+            }
+            if let Some(start) = s.loop_start {
+                let start = u64::from(start);
+                counts[2] += 1;
+                assert_eq!(s.position(end).unwrap(), s.position(start).unwrap());
+                assert_eq!(s.position(end + end - start - 1), s.position(end - 1));
+            } else {
+                assert_eq!(s.position(end), None);
+            }
+        }
+        assert_eq!(counts, [88, 8696, 64]);
     }
 
     #[test]

@@ -12,11 +12,48 @@ pub struct Bank<'a> {
     pub waves: Vec<Wave<'a>>,
 }
 
+/// An instrument's articulation and the sample selected by its wave index.
+#[derive(Debug)]
+pub struct Voice<'a> {
+    pub note: &'a brsar::Note,
+    pub wave: &'a Wave<'a>,
+}
+
+fn voice<'a>(note: &'a brsar::Note, waves: &'a [Wave<'a>]) -> Option<Voice<'a>> {
+    let wave = waves.get(usize::try_from(note.wave).ok()?)?;
+    Some(Voice { note, wave })
+}
+
 impl<'a> Bank<'a> {
+    pub fn voice(&self, program: usize, key: u8, velocity: u8) -> Option<Voice<'_>> {
+        voice(
+            self.instruments.get(program)?.note(key, velocity)?,
+            &self.waves,
+        )
+    }
+
     /// Missing keys, empty regions and absent samples produce no wave.
     pub fn wave(&self, program: usize, key: u8, velocity: u8) -> Option<&Wave<'a>> {
         let note = self.instruments.get(program)?.note(key, velocity)?;
         self.waves.get(usize::try_from(note.wave).ok()?)
+    }
+
+    /// Check all regions, including those no cue selects by default.
+    pub fn validate(&self) -> Result<(), Error> {
+        let mut notes = vec![];
+        for (program, region) in self.instruments.iter().enumerate() {
+            notes.clear();
+            region.notes(&mut notes);
+            for note in &notes {
+                if note.wave >= 0 && voice(note, &self.waves).is_none() {
+                    return Err(Error(format!(
+                        "program {program} missing wave {}",
+                        note.wave
+                    )));
+                }
+            }
+        }
+        Ok(())
     }
 }
 
@@ -33,6 +70,22 @@ pub enum Source<'a> {
     },
     /// Relative to Sound/. Pass the corresponding file to [crate::brstm::parse].
     Stream(&'a str),
+}
+
+impl<'a> Source<'a> {
+    /// Resolve a scheduled RWSD note through its note table and RWAR.
+    pub fn wave_event(
+        &self,
+        track: usize,
+        index: usize,
+    ) -> Option<(&'a brsar::NoteEvent, Voice<'a>)> {
+        let Self::Wave { sound, waves } = self else {
+            return None;
+        };
+        let event = sound.tracks.get(track)?.get(index)?;
+        let note = sound.notes.get(event.note as usize)?;
+        Some((event, voice(note, waves)?))
+    }
 }
 
 pub struct Resolved<'a> {
@@ -116,6 +169,15 @@ impl<'a> Resolver<'a> {
         }
     }
 
+    pub fn bank_count(&self) -> usize {
+        self.index.archive.banks.len()
+    }
+
+    /// Player allocation limits for a cue's INFO player ID.
+    pub fn player(&self, id: u32) -> Option<&brsar::Player> {
+        self.index.archive.players.get(id as usize)
+    }
+
     pub fn bank_by_label(&self, label: &str) -> Result<Option<&Bank<'a>>, Error> {
         Ok(self
             .index
@@ -175,6 +237,9 @@ fn link<'a>(
         _ => None,
     }
 }
+
+#[cfg(test)]
+mod links;
 
 #[cfg(test)]
 mod tests {

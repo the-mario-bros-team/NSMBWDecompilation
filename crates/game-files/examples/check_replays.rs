@@ -3,10 +3,17 @@
 use game_files::replay::Replay;
 
 fn main() {
-    let root = std::path::PathBuf::from(std::env::args().nth(1).expect("usage: check_replays <DATA/files>"));
+    let root = std::path::PathBuf::from(
+        std::env::args()
+            .nth(1)
+            .expect("usage: check_replays <DATA/files>"),
+    );
     let (mut files, mut records, mut with_rest, mut nonzero_rest, mut failures) = (0, 0, 0, 0, 0);
     for folder in ["otehon", "otakara", "title"] {
-        for entry in std::fs::read_dir(root.join("Replay").join(folder)).expect("folder").flatten() {
+        for entry in std::fs::read_dir(root.join("Replay").join(folder))
+            .expect("folder")
+            .flatten()
+        {
             files += 1;
             match Replay::parse(&std::fs::read(entry.path()).expect("read")) {
                 Ok(replay) => {

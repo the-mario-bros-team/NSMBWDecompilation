@@ -25,7 +25,12 @@ impl<'a> Bytes<'a> {
     pub fn slice(self, at: usize, len: usize) -> Result<&'a [u8], Error> {
         at.checked_add(len)
             .and_then(|end| self.0.get(at..end))
-            .ok_or_else(|| Error(format!("{len} bytes at {at:#x} pass the end ({:#x})", self.0.len())))
+            .ok_or_else(|| {
+                Error(format!(
+                    "{len} bytes at {at:#x} pass the end ({:#x})",
+                    self.0.len()
+                ))
+            })
     }
     pub fn u8(self, at: usize) -> Result<u8, Error> {
         Ok(self.slice(at, 1)?[0])
@@ -52,7 +57,10 @@ impl<'a> Bytes<'a> {
     /// The zero-terminated string at `at`.
     pub fn string(self, at: usize) -> Result<String, Error> {
         let rest = self.0.get(at..).unwrap_or(&[]);
-        let len = rest.iter().position(|&c| c == 0).ok_or_else(|| Error(format!("unterminated string at {at:#x}")))?;
+        let len = rest
+            .iter()
+            .position(|&c| c == 0)
+            .ok_or_else(|| Error(format!("unterminated string at {at:#x}")))?;
         Ok(String::from_utf8_lossy(&rest[..len]).into_owned())
     }
 }
@@ -60,7 +68,10 @@ impl<'a> Bytes<'a> {
 /// A file header: magic, byte order mark and version.
 fn header(b: Bytes, magic: &[u8; 4]) -> Result<u16, Error> {
     if b.slice(0, 4)? != magic || b.u16(4)? != 0xfeff {
-        return Err(Error(format!("not a {} file", String::from_utf8_lossy(magic))));
+        return Err(Error(format!(
+            "not a {} file",
+            String::from_utf8_lossy(magic)
+        )));
     }
     b.u16(6)
 }
@@ -69,7 +80,10 @@ fn header(b: Bytes, magic: &[u8; 4]) -> Result<u16, Error> {
 fn block<'a>(b: Bytes<'a>, at: usize, magic: &[u8; 4]) -> Result<Bytes<'a>, Error> {
     let block = Bytes(b.slice(b.at(at)?, b.at(at + 4)?)?);
     if block.slice(0, 4)? != magic {
-        return Err(Error(format!("block {} missing", String::from_utf8_lossy(magic))));
+        return Err(Error(format!(
+            "block {} missing",
+            String::from_utf8_lossy(magic)
+        )));
     }
     Ok(block)
 }
@@ -91,12 +105,20 @@ fn reference(b: Bytes, at: usize) -> Result<Option<(u8, usize)>, Error> {
 }
 
 fn required(b: Bytes, at: usize) -> Result<usize, Error> {
-    reference(b, at)?.map(|r| r.1).ok_or_else(|| Error(format!("null reference at {at:#x}")))
+    reference(b, at)?
+        .map(|r| r.1)
+        .ok_or_else(|| Error(format!("null reference at {at:#x}")))
 }
 
 /// Reads each entry of the reference table at `at`.
-fn table<T>(b: Bytes, at: usize, mut read: impl FnMut(usize) -> Result<T, Error>) -> Result<Vec<T>, Error> {
-    (0..b.count(at, 8)?).map(|i| read(required(b, at + 4 + 8 * i)?)).collect()
+fn table<T>(
+    b: Bytes,
+    at: usize,
+    mut read: impl FnMut(usize) -> Result<T, Error>,
+) -> Result<Vec<T>, Error> {
+    (0..b.count(at, 8)?)
+        .map(|i| read(required(b, at + 4 + 8 * i)?))
+        .collect()
 }
 
 /// An id that may be absent (`0xffffffff`).
@@ -116,11 +138,22 @@ pub struct Sound3d {
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum SoundKind {
     /// Starts `data_offset` bytes into its sequence's data.
-    Sequence { data_offset: u32, bank_id: u32, alloc_track: u32, channel_priority: u8, release_priority_fix: u8 },
+    Sequence {
+        data_offset: u32,
+        bank_id: u32,
+        alloc_track: u32,
+        channel_priority: u8,
+        release_priority_fix: u8,
+    },
     /// The sound's file has the stream's path.
     Stream,
     /// Entry `index` of its `RWSD`.
-    Wave { index: u32, alloc_track: u32, channel_priority: u8, release_priority_fix: u8 },
+    Wave {
+        index: u32,
+        alloc_track: u32,
+        channel_priority: u8,
+        release_priority_fix: u8,
+    },
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -230,7 +263,9 @@ impl<'a> SoundArchive<'a> {
         let named = |at: usize| -> Result<Option<u32>, Error> {
             let id = optional(info.u32(at)?);
             match id {
-                Some(i) if i as usize >= names.len() => Err(Error(format!("name {i} of {}", names.len()))),
+                Some(i) if i as usize >= names.len() => {
+                    Err(Error(format!("name {i} of {}", names.len())))
+                }
                 _ => Ok(id),
             }
         };
@@ -260,7 +295,11 @@ impl<'a> SoundArchive<'a> {
                 name: named(s)?,
                 file_id: info.u32(s + 4)?,
                 player_id: info.u32(s + 8)?,
-                param_3d: Sound3d { flags: info.u32(p)?, decay_curve: info.u8(p + 4)?, decay_ratio: info.u8(p + 5)? },
+                param_3d: Sound3d {
+                    flags: info.u32(p)?,
+                    decay_curve: info.u8(p + 4)?,
+                    decay_ratio: info.u8(p + 5)?,
+                },
                 volume: info.u8(s + 0x14)?,
                 player_priority: info.u8(s + 0x15)?,
                 remote_filter: info.u8(s + 0x17)?,
@@ -270,18 +309,32 @@ impl<'a> SoundArchive<'a> {
                 pan_curve: info.u8(s + 0x29)?,
             })
         })?;
-        let banks = table(info, part(1)?, |s| Ok(Bank { name: named(s)?, file_id: info.u32(s + 4)? }))?;
+        let banks = table(info, part(1)?, |s| {
+            Ok(Bank {
+                name: named(s)?,
+                file_id: info.u32(s + 4)?,
+            })
+        })?;
         let players = table(info, part(2)?, |s| {
-            Ok(Player { name: named(s)?, max_sounds: info.u8(s + 4)?, heap_size: info.u32(s + 8)? })
+            Ok(Player {
+                name: named(s)?,
+                max_sounds: info.u8(s + 4)?,
+                heap_size: info.u32(s + 8)?,
+            })
         })?;
         let files = table(info, part(3)?, |s| {
             Ok(FileEntry {
                 size: info.u32(s)?,
                 wave_size: info.u32(s + 4)?,
-                external_path: reference(info, s + 0xc)?.map(|(_, at)| info.string(at)).transpose()?,
+                external_path: reference(info, s + 0xc)?
+                    .map(|(_, at)| info.string(at))
+                    .transpose()?,
                 positions: match reference(info, s + 0x14)? {
                     Some((_, at)) => table(info, at, |p| {
-                        Ok(FilePosition { group: info.u32(p)?, item: info.u32(p + 4)? })
+                        Ok(FilePosition {
+                            group: info.u32(p)?,
+                            item: info.u32(p + 4)?,
+                        })
                     })?,
                     None => Vec::new(),
                 },
@@ -315,7 +368,17 @@ impl<'a> SoundArchive<'a> {
             waves: info.u16(l + 10)?,
             wave_tracks: info.u16(l + 12)?,
         };
-        Ok(Self { data, version, names, sounds, banks, players, files, groups, limits })
+        Ok(Self {
+            data,
+            version,
+            names,
+            sounds,
+            banks,
+            players,
+            files,
+            groups,
+            limits,
+        })
     }
 
     pub fn name(&self, id: Option<u32>) -> Option<&str> {
@@ -328,15 +391,25 @@ impl<'a> SoundArchive<'a> {
             if size == 0 {
                 return Ok(&[][..]);
             }
-            Bytes(self.data).slice((base as usize).saturating_add(offset as usize), size as usize)
+            Bytes(self.data).slice(
+                (base as usize).saturating_add(offset as usize),
+                size as usize,
+            )
         };
-        Ok((part(group.offset, item.offset, item.size)?, part(group.wave_offset, item.wave_offset, item.wave_size)?))
+        Ok((
+            part(group.offset, item.offset, item.size)?,
+            part(group.wave_offset, item.wave_offset, item.wave_size)?,
+        ))
     }
 
     /// The file and wave data of `file_id`, from the first group that holds
     /// it; `None` for an external file or an unknown id.
     pub fn file_data(&self, file_id: u32) -> Result<Option<FileData<'a>>, Error> {
-        let Some(position) = self.files.get(file_id as usize).and_then(|f| f.positions.first()) else {
+        let Some(position) = self
+            .files
+            .get(file_id as usize)
+            .and_then(|f| f.positions.first())
+        else {
             return Ok(None);
         };
         let group = self.groups.get(position.group as usize);
@@ -406,7 +479,11 @@ pub fn wave_sounds(data: &[u8]) -> Result<Vec<WaveSound>, Error> {
         let info = required(b, w)?;
         let tracks = table(b, required(b, w + 8)?, |t| {
             table(b, required(b, t)?, |e| {
-                Ok(NoteEvent { position: b.f32(e)?, length: b.f32(e + 4)?, note: b.u32(e + 8)? })
+                Ok(NoteEvent {
+                    position: b.f32(e)?,
+                    length: b.f32(e + 4)?,
+                    note: b.u32(e + 8)?,
+                })
             })
         })?;
         Ok(WaveSound {
@@ -431,7 +508,10 @@ pub enum Region {
     /// Each child covers the keys (then velocities) up to its limit.
     Ranges(Vec<(u8, Region)>),
     /// One child per key (then velocity) from `first` on.
-    Indexed { first: u8, regions: Vec<Region> },
+    Indexed {
+        first: u8,
+        regions: Vec<Region>,
+    },
 }
 
 impl Region {
@@ -481,12 +561,17 @@ fn region(b: Bytes, at: usize, depth: u8) -> Result<Region, Error> {
             let limits = b.slice(to + 1, count)?;
             let refs = to + (count + 1).next_multiple_of(4);
             let list = limits.iter().enumerate();
-            Region::Ranges(list.map(|(i, &l)| Ok((l, region(b, refs + 8 * i, depth - 1)?))).collect::<Result<_, Error>>()?)
+            Region::Ranges(
+                list.map(|(i, &l)| Ok((l, region(b, refs + 8 * i, depth - 1)?)))
+                    .collect::<Result<_, Error>>()?,
+            )
         }
         3 if depth > 0 => {
             let (first, last) = (b.u8(to)?, b.u8(to + 1)?);
             let count = (usize::from(last) + 1).saturating_sub(usize::from(first));
-            let regions = (0..count).map(|i| region(b, to + 4 + 8 * i, depth - 1)).collect::<Result<_, _>>()?;
+            let regions = (0..count)
+                .map(|i| region(b, to + 4 + 8 * i, depth - 1))
+                .collect::<Result<_, _>>()?;
             Region::Indexed { first, regions }
         }
         0 | 4 => Region::Empty,
@@ -502,10 +587,15 @@ pub fn instruments(data: &[u8]) -> Result<Vec<Region>, Error> {
         return Err(Error(format!("RBNK version {version:#06x}")));
     }
     let b = body(block(file, 0x10, b"DATA")?)?;
-    (0..b.count(0, 8)?).map(|i| region(b, 4 + 8 * i, 2)).collect()
+    (0..b.count(0, 8)?)
+        .map(|i| region(b, 4 + 8 * i, 2))
+        .collect()
 }
 
 // ---------------------------------------------------------------- RSEQ
+
+mod events;
+pub use events::*;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Sequence<'a> {
@@ -627,7 +717,22 @@ mod tests {
         };
         let param = put(None, &[7, 0x0102_0000]);
         let detail = put(None, &[5, 9, 0x4001_0000]);
-        let sound = put(None, &[0, 0, 2, REF, param, 0x6040_0301, REF, detail, 11, 12, 0x0100_0000]);
+        let sound = put(
+            None,
+            &[
+                0,
+                0,
+                2,
+                REF,
+                param,
+                0x6040_0301,
+                REF,
+                detail,
+                11,
+                12,
+                0x0100_0000,
+            ],
+        );
         put(Some(0), &[1, REF, sound]);
         put(Some(1), &[0]);
         put(Some(2), &[0]);
@@ -639,9 +744,26 @@ mod tests {
         let items = put(None, &[1, REF, item]);
         // Past both blocks.
         let data_at = 0x400;
-        let group = put(None, &[u32::MAX, u32::MAX, 0, 0, data_at as u32, 5, data_at as u32 + 5, 2, REF, items]);
+        let group = put(
+            None,
+            &[
+                u32::MAX,
+                u32::MAX,
+                0,
+                0,
+                data_at as u32,
+                5,
+                data_at as u32 + 5,
+                2,
+                REF,
+                items,
+            ],
+        );
         put(Some(4), &[1, REF, group]);
-        put(Some(5), &[0x0001_0002, 0x0003_0004, 0x0005_0006, 0x0007_0000]);
+        put(
+            Some(5),
+            &[0x0001_0002, 0x0003_0004, 0x0005_0006, 0x0007_0000],
+        );
         let mut data = file(b"RSAR", 0x0104, &[(b"SYMB", symbols), (b"INFO", info)]);
         assert!(data.len() <= data_at);
         data.resize(data_at, 0);
@@ -649,8 +771,19 @@ mod tests {
 
         let a = SoundArchive::parse(&data).unwrap();
         let s = &a.sounds[0];
-        assert_eq!((a.name(s.name), s.volume, s.user_params, s.pan_mode), (Some("ONE"), 0x60, [11, 12], 1));
-        assert_eq!(s.kind, SoundKind::Wave { index: 5, alloc_track: 9, channel_priority: 0x40, release_priority_fix: 1 });
+        assert_eq!(
+            (a.name(s.name), s.volume, s.user_params, s.pan_mode),
+            (Some("ONE"), 0x60, [11, 12], 1)
+        );
+        assert_eq!(
+            s.kind,
+            SoundKind::Wave {
+                index: 5,
+                alloc_track: 9,
+                channel_priority: 0x40,
+                release_priority_fix: 1
+            }
+        );
         assert_eq!(a.limits.wave_tracks, 7);
         assert_eq!(a.file_data(0).unwrap(), Some((&b"FILE"[..], &b"wv"[..])));
         assert_eq!(a.file_data(1).unwrap(), None);
@@ -663,7 +796,16 @@ mod tests {
     fn wave_sound_reads_tracks_and_notes() {
         let mut b = words(&[1, REF, 12]); // table at 0, sound at 12
         b.extend(words(&[REF, 36, REF, 68, REF, 108])); // sound
-        b.extend(words(&[0x3f80_0000, 0x4000_0000, 0x007f_0000, 0, 0, 0, 0, 0])); // info at 36
+        b.extend(words(&[
+            0x3f80_0000,
+            0x4000_0000,
+            0x007f_0000,
+            0,
+            0,
+            0,
+            0,
+            0,
+        ])); // info at 36
         b.extend(words(&[1, REF, 80, REF, 88, 0, 1, REF, 92, 0])); // tracks at 68
         b.truncate(80);
         b.extend(words(&[REF, 88, 1, REF, 100])); // track at 80, events at 88
@@ -678,8 +820,18 @@ mod tests {
         let data = file(b"RWSD", 0x0103, &[(b"DATA", b)]);
         let w = &wave_sounds(&data).unwrap()[0];
         assert_eq!((w.pitch, w.pan, w.main_send), (1.0, 0x40, 0x7f));
-        assert_eq!(w.tracks, [vec![NoteEvent { position: 0.0, length: 1.0, note: 0 }]]);
-        assert_eq!((w.notes[0].wave, w.notes[0].original_key, w.notes[0].volume), (3, 0x3c, 0x7f));
+        assert_eq!(
+            w.tracks,
+            [vec![NoteEvent {
+                position: 0.0,
+                length: 1.0,
+                note: 0
+            }]]
+        );
+        assert_eq!(
+            (w.notes[0].wave, w.notes[0].original_key, w.notes[0].volume),
+            (3, 0x3c, 0x7f)
+        );
     }
 
     #[test]
@@ -721,7 +873,10 @@ mod tests {
         let table = words(&[1, REF, 8, wav.len() as u32]);
         let data = file(b"RWAR", 0x0100, &[(b"TABL", table), (b"DATA", wav.clone())]);
         let w = waves(&data).unwrap();
-        assert_eq!((w[0].sample_rate, w[0].looped, w[0].loop_end, w[0].file), (32000, true, 100, &wav[..]));
+        assert_eq!(
+            (w[0].sample_rate, w[0].looped, w[0].loop_end, w[0].file),
+            (32000, true, 100, &wav[..])
+        );
         assert!(waves(&data[..data.len() - 1]).is_err());
     }
 }

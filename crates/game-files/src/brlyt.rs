@@ -15,10 +15,16 @@ use crate::Error;
 
 /// The blocks of an `RLYT` or `RLAN` file: each one's tag and all its bytes,
 /// header included.
-pub(crate) fn blocks<'a>(data: &'a [u8], magic: &[u8; 4]) -> Result<Vec<([u8; 4], Bytes<'a>)>, Error> {
+pub(crate) fn blocks<'a>(
+    data: &'a [u8],
+    magic: &[u8; 4],
+) -> Result<Vec<([u8; 4], Bytes<'a>)>, Error> {
     let file = Bytes(data);
     if file.slice(0, 4)? != magic || file.u16(4)? != 0xfeff {
-        return Err(Error(format!("not an {} file", String::from_utf8_lossy(magic))));
+        return Err(Error(format!(
+            "not an {} file",
+            String::from_utf8_lossy(magic)
+        )));
     }
     let version = file.u16(6)?;
     if version != 8 && version != 10 {
@@ -48,7 +54,9 @@ pub(crate) fn fixed_name(b: Bytes, at: usize, len: usize) -> Result<String, Erro
 
 pub(crate) fn floats<const N: usize>(b: Bytes, at: usize) -> Result<[f32; N], Error> {
     let bytes = b.slice(at, 4 * N)?;
-    Ok(std::array::from_fn(|i| f32::from_bits(crate::be32(bytes, 4 * i))))
+    Ok(std::array::from_fn(|i| {
+        f32::from_bits(crate::be32(bytes, 4 * i))
+    }))
 }
 
 fn bytes<const N: usize>(b: Bytes, at: usize) -> Result<[u8; N], Error> {
@@ -244,7 +252,9 @@ pub struct Layout {
 
 /// `txl1` and `fnl1`: offsets count from the first entry.
 fn names(b: Bytes) -> Result<Vec<String>, Error> {
-    (0..usize::from(b.u16(8)?)).map(|i| b.string(12 + b.at(12 + 8 * i)?)).collect()
+    (0..usize::from(b.u16(8)?))
+        .map(|i| b.string(12 + b.at(12 + 8 * i)?))
+        .collect()
 }
 
 /// Reads arrays that follow one another.
@@ -267,7 +277,11 @@ impl Cursor<'_> {
             .map(|_| {
                 let [x, y, rotate, sx, sy] = floats(self.b, self.at)?;
                 self.at += 20;
-                Ok(TextureSrt { translate: [x, y], rotate, scale: [sx, sy] })
+                Ok(TextureSrt {
+                    translate: [x, y],
+                    rotate,
+                    scale: [sx, sy],
+                })
             })
             .collect()
     }
@@ -283,33 +297,64 @@ fn material(b: Bytes, at: usize) -> Result<Material, Error> {
     // is the order of the arrays in the file.
     Ok(Material {
         name: fixed_name(b, at, 0x14)?,
-        colors: std::array::from_fn(|i| std::array::from_fn(|j| crate::be16(&colors, 8 * i + 2 * j) as i16)),
+        colors: std::array::from_fn(|i| {
+            std::array::from_fn(|j| crate::be16(&colors, 8 * i + 2 * j) as i16)
+        }),
         konst_colors: std::array::from_fn(|i| crate::array(&konst, 4 * i)),
         texture_maps: (0..bits(0, 4))
-            .map(|_| c.next().map(|[a, b, wrap_s, wrap_t]| TextureMap { texture: u16::from_be_bytes([a, b]), wrap_s, wrap_t }))
+            .map(|_| {
+                c.next().map(|[a, b, wrap_s, wrap_t]| TextureMap {
+                    texture: u16::from_be_bytes([a, b]),
+                    wrap_s,
+                    wrap_t,
+                })
+            })
             .collect::<Result<_, _>>()?,
         texture_srts: c.srts(bits(4, 4))?,
         tex_coord_gens: (0..bits(8, 4))
-            .map(|_| c.next().map(|[kind, source, matrix, _]| TexCoordGen { kind, source, matrix }))
+            .map(|_| {
+                c.next().map(|[kind, source, matrix, _]| TexCoordGen {
+                    kind,
+                    source,
+                    matrix,
+                })
+            })
             .collect::<Result<_, _>>()?,
-        channel_source: c.optional(bits(25, 1) != 0)?.map(|[color, alpha, ..]| [color, alpha]),
+        channel_source: c
+            .optional(bits(25, 1) != 0)?
+            .map(|[color, alpha, ..]| [color, alpha]),
         material_color: c.optional(bits(27, 1) != 0)?,
         swap_tables: c.optional(bits(12, 1) != 0)?,
         indirect_srts: c.srts(bits(13, 2))?,
         indirect_stages: (0..bits(15, 3))
             .map(|_| {
-                c.next().map(|[tex_coord, texture_map, scale_s, scale_t]| IndirectStage { tex_coord, texture_map, scale_s, scale_t })
+                c.next()
+                    .map(|[tex_coord, texture_map, scale_s, scale_t]| IndirectStage {
+                        tex_coord,
+                        texture_map,
+                        scale_s,
+                        scale_t,
+                    })
             })
             .collect::<Result<_, _>>()?,
-        tev_stages: (0..bits(18, 5)).map(|_| c.next()).collect::<Result<_, _>>()?,
-        alpha_compare: c.optional(bits(23, 1) != 0)?.map(|[compare, operation, a, b]| AlphaCompare {
-            compare: [compare & 7, compare >> 4 & 7],
-            reference: [a, b],
-            operation,
-        }),
+        tev_stages: (0..bits(18, 5))
+            .map(|_| c.next())
+            .collect::<Result<_, _>>()?,
+        alpha_compare: c
+            .optional(bits(23, 1) != 0)?
+            .map(|[compare, operation, a, b]| AlphaCompare {
+                compare: [compare & 7, compare >> 4 & 7],
+                reference: [a, b],
+                operation,
+            }),
         blend: c
             .optional(bits(24, 1) != 0)?
-            .map(|[kind, source, destination, logic]| BlendMode { kind, source, destination, logic }),
+            .map(|[kind, source, destination, logic]| BlendMode {
+                kind,
+                source,
+                destination,
+                logic,
+            }),
     })
 }
 
@@ -318,10 +363,16 @@ fn surface(b: Bytes, at: usize) -> Result<Surface, Error> {
     let tex_coords = (0..usize::from(b.u8(at + 0x12)?))
         .map(|i| {
             let v: [f32; 8] = floats(b, at + 0x14 + 32 * i)?;
-            Ok(std::array::from_fn(|corner| [v[2 * corner], v[2 * corner + 1]]))
+            Ok(std::array::from_fn(|corner| {
+                [v[2 * corner], v[2 * corner + 1]]
+            }))
         })
         .collect::<Result<_, Error>>()?;
-    Ok(Surface { corner_colors: std::array::from_fn(|i| crate::array(&colors, 4 * i)), material: b.u16(at + 0x10)?, tex_coords })
+    Ok(Surface {
+        corner_colors: std::array::from_fn(|i| crate::array(&colors, 4 * i)),
+        material: b.u16(at + 0x10)?,
+        tex_coords,
+    })
 }
 
 fn text(b: Bytes) -> Result<Text, Error> {
@@ -354,10 +405,17 @@ fn window(b: Bytes) -> Result<Window, Error> {
     let frames = (0..usize::from(b.u8(0x5c)?))
         .map(|i| {
             let at = b.at(table + 4 * i)?;
-            Ok(WindowFrame { material: b.u16(at)?, texture_flip: b.u8(at + 2)? })
+            Ok(WindowFrame {
+                material: b.u16(at)?,
+                texture_flip: b.u8(at + 2)?,
+            })
         })
         .collect::<Result<_, Error>>()?;
-    Ok(Window { inflation: floats(b, 0x4c)?, content: surface(b, b.at(0x60)?)?, frames })
+    Ok(Window {
+        inflation: floats(b, 0x4c)?,
+        content: surface(b, b.at(0x60)?)?,
+        frames,
+    })
 }
 
 fn pane(b: Bytes, parent: Option<usize>, kind: Kind) -> Result<Pane, Error> {
@@ -397,7 +455,11 @@ fn user_data(b: Bytes) -> Result<Vec<(String, UserValue)>, Error> {
                 2 => UserValue::Floats(words()?.into_iter().map(f32::from_bits).collect()),
                 kind => return Err(Error(format!("user data of kind {kind}"))),
             };
-            let name = if name == 0 { String::new() } else { b.string(at + name)? };
+            let name = if name == 0 {
+                String::new()
+            } else {
+                b.string(at + name)?
+            };
             Ok((name, value))
         })
         .collect()
@@ -424,8 +486,9 @@ pub fn parse(data: &[u8]) -> Result<Layout, Error> {
             b"txl1" => layout.textures = names(b)?,
             b"fnl1" => layout.fonts = names(b)?,
             b"mat1" => {
-                layout.materials =
-                    (0..usize::from(b.u16(8)?)).map(|i| material(b, b.at(12 + 4 * i)?)).collect::<Result<_, _>>()?;
+                layout.materials = (0..usize::from(b.u16(8)?))
+                    .map(|i| material(b, b.at(12 + 4 * i)?))
+                    .collect::<Result<_, _>>()?;
             }
             b"pan1" => add(Kind::Null)?,
             b"bnd1" => add(Kind::Bounding)?,
@@ -438,11 +501,20 @@ pub fn parse(data: &[u8]) -> Result<Layout, Error> {
             b"grp1" => layout.groups.push(Group {
                 name: fixed_name(b, 8, 0x10)?,
                 parent: group_parents.last().copied(),
-                panes: (0..usize::from(b.u16(0x18)?)).map(|i| fixed_name(b, 0x1c + 16 * i, 16)).collect::<Result<_, _>>()?,
+                panes: (0..usize::from(b.u16(0x18)?))
+                    .map(|i| fixed_name(b, 0x1c + 16 * i, 16))
+                    .collect::<Result<_, _>>()?,
             }),
-            b"grs1" => group_parents.push(layout.groups.len().checked_sub(1).ok_or_else(unbalanced)?),
+            b"grs1" => {
+                group_parents.push(layout.groups.len().checked_sub(1).ok_or_else(unbalanced)?)
+            }
             b"gre1" => drop(group_parents.pop().ok_or_else(unbalanced)?),
-            _ => return Err(Error(format!("unknown block {}", String::from_utf8_lossy(&tag)))),
+            _ => {
+                return Err(Error(format!(
+                    "unknown block {}",
+                    String::from_utf8_lossy(&tag)
+                )))
+            }
         }
     }
     if !pane_parents.is_empty() || !group_parents.is_empty() {
@@ -474,7 +546,10 @@ impl Layout {
                 }
                 Kind::Window(window) => {
                     material(window.content.material)?;
-                    window.frames.iter().try_for_each(|f| material(f.material))?;
+                    window
+                        .frames
+                        .iter()
+                        .try_for_each(|f| material(f.material))?;
                 }
             }
         }
@@ -497,7 +572,14 @@ pub(crate) mod tests {
     /// A file of `blocks`, each given without its eight-byte header.
     pub(crate) fn file(magic: &[u8; 4], version: u16, blocks: &[(&[u8; 4], Vec<u8>)]) -> Vec<u8> {
         let size = 16 + blocks.iter().map(|b| 8 + b.1.len()).sum::<usize>();
-        let mut out = [&magic[..], &[0xfe, 0xff], &version.to_be_bytes(), &(size as u32).to_be_bytes(), &[0, 16]].concat();
+        let mut out = [
+            &magic[..],
+            &[0xfe, 0xff],
+            &version.to_be_bytes(),
+            &(size as u32).to_be_bytes(),
+            &[0, 16],
+        ]
+        .concat();
         out.extend((blocks.len() as u16).to_be_bytes());
         for (tag, body) in blocks {
             out.extend(*tag);
@@ -524,10 +606,23 @@ pub(crate) mod tests {
 
     fn sample() -> Vec<u8> {
         // One of each optional part, so that a wrong order or size shows.
-        let counts: u32 = 1 | 1 << 4 | 1 << 8 | 1 << 12 | 1 << 13 | 1 << 15 | 1 << 18 | 1 << 23 | 1 << 24 | 1 << 25 | 1 << 27;
+        let counts: u32 = 1
+            | 1 << 4
+            | 1 << 8
+            | 1 << 12
+            | 1 << 13
+            | 1 << 15
+            | 1 << 18
+            | 1 << 23
+            | 1 << 24
+            | 1 << 25
+            | 1 << 27;
         let material = [
             padded("mat", 20),
-            [1i16, 2, 3, 4, -5, 6, 7, 8, 9, 10, 11, 12].iter().flat_map(|v| v.to_be_bytes()).collect(),
+            [1i16, 2, 3, 4, -5, 6, 7, 8, 9, 10, 11, 12]
+                .iter()
+                .flat_map(|v| v.to_be_bytes())
+                .collect(),
             (0..16).collect(),
             counts.to_be_bytes().to_vec(),
             vec![0, 0, 1, 2],
@@ -562,28 +657,45 @@ pub(crate) mod tests {
             vec![0, 0, 0, 0xa0, 0, 0, 3, 0],
         ]
         .concat();
-        let user = [&[0, 1, 0, 0, 0, 0, 0, 16, 0, 0, 0, 12, 0, 1, 1, 0, 0xff, 0xff, 0xff, 0xfe][..], b"key\0"].concat();
-        let one_name = |name: &str| [&[0, 1, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0][..], &padded(name, 8)].concat();
-        file(b"RLYT", 10, &[
-            (b"lyt1", [vec![1, 0, 0, 0], be(&[608.0, 456.0])].concat()),
-            (b"txl1", one_name("a.tpl")),
-            (b"fnl1", one_name("b.brfnt")),
-            (b"mat1", [vec![0, 1, 0, 0, 0, 0, 0, 16], material].concat()),
-            (b"pan1", pane_body("RootPane")),
-            (b"pas1", vec![]),
-            (b"pic1", [pane_body("a_name_of_16_byt"), surface(&uv)].concat()),
-            (b"txt1", text),
-            (b"usd1", user),
-            (b"pas1", vec![]),
-            (b"wnd1", window),
-            (b"pae1", vec![]),
-            (b"bnd1", pane_body("area")),
-            (b"pae1", vec![]),
-            (b"grp1", [padded("RootGroup", 16), vec![0; 4]].concat()),
-            (b"grs1", vec![]),
-            (b"grp1", [padded("group", 16), vec![0, 1, 0, 0], padded("text", 16)].concat()),
-            (b"gre1", vec![]),
-        ])
+        let user = [
+            &[
+                0, 1, 0, 0, 0, 0, 0, 16, 0, 0, 0, 12, 0, 1, 1, 0, 0xff, 0xff, 0xff, 0xfe,
+            ][..],
+            b"key\0",
+        ]
+        .concat();
+        let one_name =
+            |name: &str| [&[0, 1, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0][..], &padded(name, 8)].concat();
+        file(
+            b"RLYT",
+            10,
+            &[
+                (b"lyt1", [vec![1, 0, 0, 0], be(&[608.0, 456.0])].concat()),
+                (b"txl1", one_name("a.tpl")),
+                (b"fnl1", one_name("b.brfnt")),
+                (b"mat1", [vec![0, 1, 0, 0, 0, 0, 0, 16], material].concat()),
+                (b"pan1", pane_body("RootPane")),
+                (b"pas1", vec![]),
+                (
+                    b"pic1",
+                    [pane_body("a_name_of_16_byt"), surface(&uv)].concat(),
+                ),
+                (b"txt1", text),
+                (b"usd1", user),
+                (b"pas1", vec![]),
+                (b"wnd1", window),
+                (b"pae1", vec![]),
+                (b"bnd1", pane_body("area")),
+                (b"pae1", vec![]),
+                (b"grp1", [padded("RootGroup", 16), vec![0; 4]].concat()),
+                (b"grs1", vec![]),
+                (
+                    b"grp1",
+                    [padded("group", 16), vec![0, 1, 0, 0], padded("text", 16)].concat(),
+                ),
+                (b"gre1", vec![]),
+            ],
+        )
     }
 
     #[test]
@@ -591,36 +703,129 @@ pub(crate) mod tests {
         let data = sample();
         let layout = parse(&data).unwrap();
         assert!(layout.centered);
-        assert_eq!((layout.size, &layout.textures[0][..], &layout.fonts[0][..]), ([608.0, 456.0], "a.tpl", "b.brfnt"));
+        assert_eq!(
+            (layout.size, &layout.textures[0][..], &layout.fonts[0][..]),
+            ([608.0, 456.0], "a.tpl", "b.brfnt")
+        );
         let m = &layout.materials[0];
-        assert_eq!((&m.name[..], m.colors[1], m.konst_colors[3]), ("mat", [-5, 6, 7, 8], [12, 13, 14, 15]));
-        assert_eq!(m.texture_maps, [TextureMap { texture: 0, wrap_s: 1, wrap_t: 2 }]);
+        assert_eq!(
+            (&m.name[..], m.colors[1], m.konst_colors[3]),
+            ("mat", [-5, 6, 7, 8], [12, 13, 14, 15])
+        );
+        assert_eq!(
+            m.texture_maps,
+            [TextureMap {
+                texture: 0,
+                wrap_s: 1,
+                wrap_t: 2
+            }]
+        );
         assert_eq!(m.texture_srts[0].rotate, 45.0);
-        assert_eq!(m.tex_coord_gens, [TexCoordGen { kind: 1, source: 4, matrix: 30 }]);
-        assert_eq!((m.channel_source, m.material_color, m.swap_tables), (Some([0, 1]), Some([10, 20, 30, 40]), Some([0xe4; 4])));
+        assert_eq!(
+            m.tex_coord_gens,
+            [TexCoordGen {
+                kind: 1,
+                source: 4,
+                matrix: 30
+            }]
+        );
+        assert_eq!(
+            (m.channel_source, m.material_color, m.swap_tables),
+            (Some([0, 1]), Some([10, 20, 30, 40]), Some([0xe4; 4]))
+        );
         assert_eq!(m.indirect_srts[0].scale, [3.0, 4.0]);
         assert_eq!(m.indirect_stages[0].scale_t, 8);
         assert_eq!(m.tev_stages, [[0xab; 16]]);
-        assert_eq!(m.alpha_compare, Some(AlphaCompare { compare: [4, 7], reference: [9, 8], operation: 1 }));
-        assert_eq!(m.blend, Some(BlendMode { kind: 1, source: 4, destination: 5, logic: 15 }));
+        assert_eq!(
+            m.alpha_compare,
+            Some(AlphaCompare {
+                compare: [4, 7],
+                reference: [9, 8],
+                operation: 1
+            })
+        );
+        assert_eq!(
+            m.blend,
+            Some(BlendMode {
+                kind: 1,
+                source: 4,
+                destination: 5,
+                logic: 15
+            })
+        );
 
-        let tree: Vec<_> = layout.panes.iter().map(|p| (&p.name[..], p.parent)).collect();
-        let expect = [("RootPane", None), ("a_name_of_16_byt", Some(0)), ("text", Some(0)), ("window", Some(2)), ("area", Some(0))];
+        let tree: Vec<_> = layout
+            .panes
+            .iter()
+            .map(|p| (&p.name[..], p.parent))
+            .collect();
+        let expect = [
+            ("RootPane", None),
+            ("a_name_of_16_byt", Some(0)),
+            ("text", Some(0)),
+            ("window", Some(2)),
+            ("area", Some(0)),
+        ];
         assert_eq!(tree, expect);
         let root = &layout.panes[0];
         assert!(root.visible());
-        assert_eq!((root.origin, root.alpha, root.rotate[2], root.scale, root.size), (4, 200, 90.0, [1.0, 0.5], [64.0, 32.0]));
-        let Kind::Picture(picture) = &layout.panes[1].kind else { panic!() };
-        assert_eq!(picture.tex_coords, [[[0.0, 0.0], [1.0, 0.0], [0.0, 1.0], [1.0, 1.0]]]);
-        let Kind::Text(text) = &layout.panes[2].kind else { panic!() };
-        assert_eq!((&text.text[..], text.capacity, text.position, text.alignment), (&[104, 105][..], 6, 4, 2));
-        assert_eq!((text.colors[1], text.font_size, text.char_space, text.line_space), ([2; 4], [16.0, 20.0], -1.0, 3.0));
-        assert_eq!(layout.panes[2].user_data, [("key".to_string(), UserValue::Ints(vec![-2]))]);
-        let Kind::Window(window) = &layout.panes[3].kind else { panic!() };
+        assert_eq!(
+            (
+                root.origin,
+                root.alpha,
+                root.rotate[2],
+                root.scale,
+                root.size
+            ),
+            (4, 200, 90.0, [1.0, 0.5], [64.0, 32.0])
+        );
+        let Kind::Picture(picture) = &layout.panes[1].kind else {
+            panic!()
+        };
+        assert_eq!(
+            picture.tex_coords,
+            [[[0.0, 0.0], [1.0, 0.0], [0.0, 1.0], [1.0, 1.0]]]
+        );
+        let Kind::Text(text) = &layout.panes[2].kind else {
+            panic!()
+        };
+        assert_eq!(
+            (&text.text[..], text.capacity, text.position, text.alignment),
+            (&[104, 105][..], 6, 4, 2)
+        );
+        assert_eq!(
+            (
+                text.colors[1],
+                text.font_size,
+                text.char_space,
+                text.line_space
+            ),
+            ([2; 4], [16.0, 20.0], -1.0, 3.0)
+        );
+        assert_eq!(
+            layout.panes[2].user_data,
+            [("key".to_string(), UserValue::Ints(vec![-2]))]
+        );
+        let Kind::Window(window) = &layout.panes[3].kind else {
+            panic!()
+        };
         assert_eq!(window.inflation, [1.0, 2.0, 3.0, 4.0]);
-        assert_eq!(window.frames, [WindowFrame { material: 0, texture_flip: 3 }]);
+        assert_eq!(
+            window.frames,
+            [WindowFrame {
+                material: 0,
+                texture_flip: 3
+            }]
+        );
         assert_eq!(window.content.tex_coords.len(), 1);
-        assert_eq!(layout.group("group").unwrap(), &Group { name: "group".into(), parent: Some(0), panes: vec!["text".into()] });
+        assert_eq!(
+            layout.group("group").unwrap(),
+            &Group {
+                name: "group".into(),
+                parent: Some(0),
+                panes: vec!["text".into()]
+            }
+        );
     }
 
     #[test]

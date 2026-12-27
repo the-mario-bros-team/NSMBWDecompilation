@@ -705,12 +705,10 @@ mod tests {
 
         let mut storage = Metadata::open(&root).unwrap();
         assert!(!storage.table.entries.contains_key(Path::new("new/one")));
-        assert!(
-            !storage
-                .table
-                .insertion_order
-                .contains(&PathBuf::from("new/one"))
-        );
+        assert!(!storage
+            .table
+            .insertion_order
+            .contains(&PathBuf::from("new/one")));
         assert_eq!(storage.attributes(&new.join("two")).unwrap(), attributes);
         storage.table.pending = Some(Mutation::Create("new/one".into(), attributes));
         storage.save().unwrap();

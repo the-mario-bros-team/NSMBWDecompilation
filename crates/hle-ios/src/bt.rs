@@ -117,7 +117,16 @@ struct Remote {
 
 impl Remote {
     fn new() -> Self {
-        Self { hid: Wiimote::new(), link: Link::Off, asleep: false, force_page: false, control: Channel::default(), interrupt: Channel::default(), next_report: 0, rx: Vec::new() }
+        Self {
+            hid: Wiimote::new(),
+            link: Link::Off,
+            asleep: false,
+            force_page: false,
+            control: Channel::default(),
+            interrupt: Channel::default(),
+            next_report: 0,
+            rx: Vec::new(),
+        }
     }
 
     fn channel(&mut self, local: u16) -> Option<&mut Channel> {
@@ -190,7 +199,8 @@ impl Default for Bt {
 }
 
 fn le16(b: &[u8], at: usize) -> u16 {
-    b.get(at..at + 2).map_or(0, |s| u16::from_le_bytes([s[0], s[1]]))
+    b.get(at..at + 2)
+        .map_or(0, |s| u16::from_le_bytes([s[0], s[1]]))
 }
 
 fn handle_of(i: usize) -> u16 {
@@ -231,7 +241,9 @@ impl Bt {
     }
 
     fn by_handle(&self, h: u16) -> Option<usize> {
-        (0..REMOTES).find(|&i| handle_of(i) == h & 0x0FFF && matches!(self.remotes[i].link, Link::Up { .. }))
+        (0..REMOTES).find(|&i| {
+            handle_of(i) == h & 0x0FFF && matches!(self.remotes[i].link, Link::Up { .. })
+        })
     }
 
     /// The event every command on an open link answers with: status, the
@@ -255,9 +267,16 @@ impl Bt {
         e.extend(remote_address(i));
         e.extend([1, 0]); // ACL link, no encryption
         self.event(EV_CONNECTION_COMPLETE, &e);
-        self.remotes[i].link = Link::Up { since: self.now, wii_opens };
+        self.remotes[i].link = Link::Up {
+            since: self.now,
+            wii_opens,
+        };
         if self.trace {
-            println!("  [bt] remote {} linked (handle {:#x})", i + 1, handle_of(i));
+            println!(
+                "  [bt] remote {} linked (handle {:#x})",
+                i + 1,
+                handle_of(i)
+            );
         }
     }
 
@@ -286,7 +305,12 @@ impl Bt {
             0x0405 => {
                 self.status(opcode, 0);
                 match self.by_address(p) {
-                    Some(i) if self.remotes[i].hid.input.connected && self.remotes[i].link == Link::Off => self.connection_complete(i, true),
+                    Some(i)
+                        if self.remotes[i].hid.input.connected
+                            && self.remotes[i].link == Link::Off =>
+                    {
+                        self.connection_complete(i, true)
+                    }
                     _ => {
                         let mut e = vec![STATUS_PAGE_TIMEOUT, 0, 0];
                         e.extend(p.get(..6).unwrap_or(&[0; 6]));
@@ -344,7 +368,10 @@ impl Bt {
             0x040B..=0x040E => self.complete(opcode, p.get(..6).unwrap_or(&[0; 6])),
             // Change Connection Packet Type
             0x040F => {
-                let ty = [p.get(2).copied().unwrap_or(0), p.get(3).copied().unwrap_or(0)];
+                let ty = [
+                    p.get(2).copied().unwrap_or(0),
+                    p.get(3).copied().unwrap_or(0),
+                ];
                 self.link_event(opcode, p, EV_PACKET_TYPE_CHANGED, &ty);
             }
             0x0411 => self.link_event(opcode, p, EV_AUTHENTICATION_COMPLETE, &[]),
@@ -362,13 +389,26 @@ impl Bt {
                 e.extend(name);
                 self.event(EV_REMOTE_NAME, &e);
             }
-            0x041B => self.link_event(opcode, p, EV_REMOTE_FEATURES, &[0xBC, 0x02, 0x04, 0x38, 0x08, 0x00, 0x00, 0x00]),
-            0x041D => self.link_event(opcode, p, EV_REMOTE_VERSION, &[0x02, 0x0F, 0x00, 0x29, 0x02]),
+            0x041B => self.link_event(
+                opcode,
+                p,
+                EV_REMOTE_FEATURES,
+                &[0xBC, 0x02, 0x04, 0x38, 0x08, 0x00, 0x00, 0x00],
+            ),
+            0x041D => self.link_event(
+                opcode,
+                p,
+                EV_REMOTE_VERSION,
+                &[0x02, 0x0F, 0x00, 0x29, 0x02],
+            ),
             0x041F => self.link_event(opcode, p, EV_CLOCK_OFFSET, &[0x18, 0x38]),
             op if op >> 10 == 0x01 => self.status(opcode, 0),
             // Sniff Mode (handle, max, min, attempt, timeout) / Exit Sniff Mode.
             0x0803 => {
-                let interval = [p.get(2).copied().unwrap_or(0), p.get(3).copied().unwrap_or(0)];
+                let interval = [
+                    p.get(2).copied().unwrap_or(0),
+                    p.get(3).copied().unwrap_or(0),
+                ];
                 self.link_event(opcode, p, EV_MODE_CHANGE, &[2, interval[0], interval[1]]);
             }
             0x0804 => self.link_event(opcode, p, EV_MODE_CHANGE, &[0, 0, 0]),
@@ -378,10 +418,24 @@ impl Bt {
                 self.link_event(opcode, p, EV_QOS_SETUP_COMPLETE, &rest);
             }
             // Read Link Policy Settings
-            0x080C => self.complete(opcode, &[p.first().copied().unwrap_or(0), p.get(1).copied().unwrap_or(0), 0x0F, 0]),
+            0x080C => self.complete(
+                opcode,
+                &[
+                    p.first().copied().unwrap_or(0),
+                    p.get(1).copied().unwrap_or(0),
+                    0x0F,
+                    0,
+                ],
+            ),
             // Write Link Policy Settings, Write Link Supervision Timeout,
             // Flush: the handle.
-            0x080D | 0x0C37 | 0x0C08 => self.complete(opcode, &[p.first().copied().unwrap_or(0), p.get(1).copied().unwrap_or(0)]),
+            0x080D | 0x0C37 | 0x0C08 => self.complete(
+                opcode,
+                &[
+                    p.first().copied().unwrap_or(0),
+                    p.get(1).copied().unwrap_or(0),
+                ],
+            ),
             // Read Local Version Information: HCI 3, Broadcom.
             0x1001 => self.complete(opcode, &[3, 0xA7, 0x40, 3, 0x0F, 0x00, 0x0E, 0x43]),
             // Read Local Supported Features.
@@ -475,7 +529,9 @@ impl Bt {
             return;
         }
         let (h, len) = (le16(packet, 0), le16(packet, 2) as usize);
-        let Some(data) = packet.get(4..4 + len) else { return };
+        let Some(data) = packet.get(4..4 + len) else {
+            return;
+        };
         let mut ev = vec![1];
         ev.extend((h & 0x0FFF).to_le_bytes());
         ev.extend(1u16.to_le_bytes());
@@ -529,7 +585,12 @@ impl Bt {
                     }
                 };
                 let ch = self.remotes[i].channel(local).unwrap();
-                *ch = Channel { remote: scid, requested: true, open: true, ..Channel::default() };
+                *ch = Channel {
+                    remote: scid,
+                    requested: true,
+                    open: true,
+                    ..Channel::default()
+                };
                 let mut r = local.to_le_bytes().to_vec();
                 r.extend(scid.to_le_bytes());
                 r.extend([0, 0, 0, 0]);
@@ -539,7 +600,9 @@ impl Bt {
             // Connection Response to ours.
             0x03 => {
                 let (dcid, scid, result) = (le16(d, 0), le16(d, 2), le16(d, 4));
-                let Some(ch) = self.remotes[i].channel(scid) else { return };
+                let Some(ch) = self.remotes[i].channel(scid) else {
+                    return;
+                };
                 match result {
                     0 => {
                         ch.remote = dcid;
@@ -551,14 +614,19 @@ impl Bt {
                     // up; the Wii will drop the link.
                     _ => {
                         if self.trace {
-                            println!("  [bt] remote {} channel {scid:#x} refused: result {result}", i + 1);
+                            println!(
+                                "  [bt] remote {} channel {scid:#x} refused: result {result}",
+                                i + 1
+                            );
                         }
                     }
                 }
             }
             // Configuration Request: accept as given.
             0x04 => {
-                let Some(ch) = self.remotes[i].channel(le16(d, 0)) else { return };
+                let Some(ch) = self.remotes[i].channel(le16(d, 0)) else {
+                    return;
+                };
                 ch.theirs_done = true;
                 let mut r = ch.remote.to_le_bytes().to_vec();
                 r.extend([0, 0, 0, 0]);
@@ -574,7 +642,10 @@ impl Bt {
             0x06 => {
                 let (dcid, scid) = (le16(d, 0), le16(d, 2));
                 if let Some(ch) = self.remotes[i].channel(dcid) {
-                    *ch = Channel { requested: true, ..Channel::default() };
+                    *ch = Channel {
+                        requested: true,
+                        ..Channel::default()
+                    };
                 }
                 let mut r = dcid.to_le_bytes().to_vec();
                 r.extend(scid.to_le_bytes());
@@ -594,7 +665,9 @@ impl Bt {
     /// A HID transaction: DATA (0xA2) on either channel, or SET_REPORT
     /// (0x5x) on the control channel, which gets a handshake.
     fn hid(&mut self, i: usize, cid: u16, d: &[u8]) {
-        let Some((&head, report)) = d.split_first() else { return };
+        let Some((&head, report)) = d.split_first() else {
+            return;
+        };
         if cid == CID_CONTROL && head >> 4 == 0x5 {
             let remote = self.remotes[i].control.remote;
             self.send(i, remote, &[0x00]);
@@ -636,7 +709,11 @@ impl Bt {
                 r.asleep = false;
             }
             match r.link {
-                Link::Off if r.hid.input.connected && !r.asleep && (self.scan_enable & 2 != 0 || r.force_page) => {
+                Link::Off
+                    if r.hid.input.connected
+                        && !r.asleep
+                        && (self.scan_enable & 2 != 0 || r.force_page) =>
+                {
                     r.link = Link::Paging;
                     r.force_page = false;
                     let mut e = remote_address(i).to_vec();
@@ -676,9 +753,16 @@ impl Bt {
                         continue;
                     }
                     let r = &mut self.remotes[i];
-                    if r.interrupt.ready() && now >= r.next_report && self.acl.len() < MAX_QUEUED_ACL {
+                    if r.interrupt.ready()
+                        && now >= r.next_report
+                        && self.acl.len() < MAX_QUEUED_ACL
+                    {
                         let period = CPU_HZ / REPORTS_PER_SECOND;
-                        r.next_report = if now - r.next_report > 4 * period { now + period } else { r.next_report + period };
+                        r.next_report = if now - r.next_report > 4 * period {
+                            now + period
+                        } else {
+                            r.next_report + period
+                        };
                         if let Some(rep) = r.hid.poll(now as f64 / CPU_HZ as f64) {
                             let to = r.interrupt.remote;
                             let mut p = vec![0xA1];
@@ -703,7 +787,9 @@ impl Bt {
     /// Player `i` has a real remote that is still there; one that went away
     /// is let go.
     pub fn has_real(&mut self, i: usize) -> bool {
-        let Some(slot) = self.real.get_mut(i) else { return false };
+        let Some(slot) = self.real.get_mut(i) else {
+            return false;
+        };
         if slot.as_ref().is_some_and(|r| !r.alive()) {
             *slot = None;
         }
@@ -728,16 +814,19 @@ impl Bt {
     /// Two virtual sensor-bar lights in the remote's 1024-by-768 camera.
     pub fn set_ir_lights(&mut self, i: usize, lights: Option<[[u16; 2]; 2]>) {
         if let Some(r) = self.remotes.get_mut(i) {
-            r.hid.ir_lights = lights.filter(|points| points.iter().all(|&[x, y]| x < 1024 && y < 768));
+            r.hid.ir_lights =
+                lights.filter(|points| points.iter().all(|&[x, y]| x < 1024 && y < 768));
         }
     }
 
     pub fn remote_status(&self, i: usize) -> RemoteStatus {
-        self.remotes.get(i).map_or_else(RemoteStatus::default, |r| RemoteStatus {
-            connected: r.control.ready() && r.interrupt.ready(),
-            leds: r.hid.leds,
-            rumble: r.hid.rumble,
-        })
+        self.remotes
+            .get(i)
+            .map_or_else(RemoteStatus::default, |r| RemoteStatus {
+                connected: r.control.ready() && r.interrupt.ready(),
+                leds: r.hid.leds,
+                rumble: r.hid.rumble,
+            })
     }
 
     pub fn next_event(&mut self) -> Option<Vec<u8>> {
@@ -748,7 +837,9 @@ impl Bt {
     }
 
     pub fn has_event(&self) -> bool {
-        self.passthrough.as_ref().map_or(!self.events.is_empty(), Passthrough::has_event)
+        self.passthrough
+            .as_ref()
+            .map_or(!self.events.is_empty(), Passthrough::has_event)
     }
 
     pub fn next_acl(&mut self) -> Option<Vec<u8>> {
@@ -759,7 +850,9 @@ impl Bt {
     }
 
     pub fn has_acl(&self) -> bool {
-        self.passthrough.as_ref().map_or(!self.acl.is_empty(), Passthrough::has_acl)
+        self.passthrough
+            .as_ref()
+            .map_or(!self.acl.is_empty(), Passthrough::has_acl)
     }
 }
 
@@ -853,9 +946,18 @@ mod tests {
     #[test]
     fn remote_connects_and_reports() {
         let mut bt = Bt::default();
-        bt.set_input(0, Input { connected: true, ..Input::default() });
+        bt.set_input(
+            0,
+            Input {
+                connected: true,
+                ..Input::default()
+            },
+        );
         bt.update(0);
-        assert!(events(&mut bt).is_empty(), "no paging before page scan is on");
+        assert!(
+            events(&mut bt).is_empty(),
+            "no paging before page scan is on"
+        );
         cmd(&mut bt, 0x0C1A, &[3]);
         bt.update(1);
         let ev = events(&mut bt);
@@ -864,14 +966,20 @@ mod tests {
         accept.push(0);
         cmd(&mut bt, 0x0409, &accept);
         let ev = events(&mut bt);
-        assert_eq!(ev.iter().map(|e| e[0]).collect::<Vec<_>>(), [EV_COMMAND_STATUS, EV_ROLE_CHANGE, EV_CONNECTION_COMPLETE]);
+        assert_eq!(
+            ev.iter().map(|e| e[0]).collect::<Vec<_>>(),
+            [EV_COMMAND_STATUS, EV_ROLE_CHANGE, EV_CONNECTION_COMPLETE]
+        );
         assert_eq!(le16(&ev[2], 3), 0x100);
 
         // The remote opens the control channel; the Wii accepts and both configure.
         bt.update(2 + CHANNEL_DELAY);
         let a = acls(&mut bt);
         let (code, id, d) = signal_of(&a[0]);
-        assert_eq!((code, le16(&d, 0), le16(&d, 2)), (0x02, PSM_HID_CONTROL, CID_CONTROL));
+        assert_eq!(
+            (code, le16(&d, 0), le16(&d, 2)),
+            (0x02, PSM_HID_CONTROL, CID_CONTROL)
+        );
         wii_signal(&mut bt, 0x03, id, &[0x50, 0, 0x40, 0, 0, 0, 0, 0]);
         let (code, cid, _) = signal_of(&acls(&mut bt)[0]);
         assert_eq!((code, cid), (0x04, 0x02));
@@ -892,7 +1000,14 @@ mod tests {
 
         // The Wii asks for buttons + acceleration; the remote reports at once
         // and then every 5 ms.
-        bt.set_input(0, Input { connected: true, buttons: button::TWO, ..Input::default() });
+        bt.set_input(
+            0,
+            Input {
+                connected: true,
+                buttons: button::TWO,
+                ..Input::default()
+            },
+        );
         wii_acl(&mut bt, CID_INTERRUPT, &[0xA2, 0x12, 0x04, 0x31]);
         let a = acls(&mut bt);
         assert_eq!(le16(&a[0], 6), 0x51);
@@ -908,10 +1023,23 @@ mod tests {
         // The Wii disconnects: the remote sleeps until a button is pressed.
         cmd(&mut bt, 0x0406, &[0x00, 0x01, 0x13]);
         assert_eq!(events(&mut bt)[1][0], EV_DISCONNECTION_COMPLETE);
-        bt.set_input(0, Input { connected: true, ..Input::default() });
+        bt.set_input(
+            0,
+            Input {
+                connected: true,
+                ..Input::default()
+            },
+        );
         bt.update(t + 10);
         assert!(events(&mut bt).is_empty());
-        bt.set_input(0, Input { connected: true, buttons: button::A, ..Input::default() });
+        bt.set_input(
+            0,
+            Input {
+                connected: true,
+                buttons: button::A,
+                ..Input::default()
+            },
+        );
         bt.update(t + 11);
         assert_eq!(events(&mut bt)[0][0], EV_CONNECTION_REQUEST);
     }
@@ -919,7 +1047,13 @@ mod tests {
     /// Remote 1 linked, both channels configured (as in the test above);
     /// returns the time.
     fn link_up(bt: &mut Bt) -> u64 {
-        bt.set_input(0, Input { connected: true, ..Input::default() });
+        bt.set_input(
+            0,
+            Input {
+                connected: true,
+                ..Input::default()
+            },
+        );
         cmd(bt, 0x0C1A, &[3]);
         bt.update(1);
         let mut accept = remote_address(0).to_vec();
@@ -970,17 +1104,34 @@ mod tests {
         let sent = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
         let alive = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(true));
         // Its buttons + accelerometer report (2 held), and a read's reply.
-        let answers = VecDeque::from([vec![0x31, 0x00, 0x01, 0x80, 0x80, 0x9A], vec![0x21, 0x00, 0x00, 0xF0, 0x00, 0x16]]);
-        bt.set_real(0, Some(Box::new(FakeRemote { sent: sent.clone(), answers, alive: alive.clone() })));
+        let answers = VecDeque::from([
+            vec![0x31, 0x00, 0x01, 0x80, 0x80, 0x9A],
+            vec![0x21, 0x00, 0x00, 0xF0, 0x00, 0x16],
+        ]);
+        bt.set_real(
+            0,
+            Some(Box::new(FakeRemote {
+                sent: sent.clone(),
+                answers,
+                alive: alive.clone(),
+            })),
+        );
         assert!(bt.has_real(0));
         // The game's output reports go to it, LEDs and all, and the emulated
         // remote answers nothing (no acknowledgement, no data report).
         wii_acl(&mut bt, CID_INTERRUPT, &[0xA2, 0x12, 0x04, 0x31]);
         wii_acl(&mut bt, CID_INTERRUPT, &[0xA2, 0x11, 0x13]);
-        assert_eq!(*sent.lock().unwrap(), vec![vec![0x12, 0x04, 0x31], vec![0x11, 0x13]]);
+        assert_eq!(
+            *sent.lock().unwrap(),
+            vec![vec![0x12, 0x04, 0x31], vec![0x11, 0x13]]
+        );
         assert!(acls(&mut bt).is_empty());
         let status = bt.remote_status(0);
-        assert_eq!((status.leds, status.rumble), (1, true), "followed for the frontend");
+        assert_eq!(
+            (status.leds, status.rumble),
+            (1, true),
+            "followed for the frontend"
+        );
         // Its input reports go to the Wii on the interrupt channel, as they come.
         bt.update(t);
         let a = acls(&mut bt);
@@ -989,11 +1140,18 @@ mod tests {
         assert_eq!(&a[0][8..], &[0xA1, 0x31, 0x00, 0x01, 0x80, 0x80, 0x9A]);
         assert_eq!(&a[1][8..11], &[0xA1, 0x21, 0x00]);
         bt.update(t + CPU_HZ / REPORTS_PER_SECOND);
-        assert!(acls(&mut bt).is_empty(), "nothing of the emulated remote's own");
+        assert!(
+            acls(&mut bt).is_empty(),
+            "nothing of the emulated remote's own"
+        );
         // Gone: the emulated remote again.
         alive.store(false, std::sync::atomic::Ordering::Relaxed);
         assert!(!bt.has_real(0));
         bt.update(t + 2 * CPU_HZ / REPORTS_PER_SECOND);
-        assert_eq!(&acls(&mut bt)[0][8..10], &[0xA1, 0x31], "its own data report");
+        assert_eq!(
+            &acls(&mut bt)[0][8..10],
+            &[0xA1, 0x31],
+            "its own data report"
+        );
     }
 }

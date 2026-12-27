@@ -38,7 +38,16 @@ mod tests {
     #[test]
     fn quotes_and_line_ends() {
         let rows = super::parse(b"1,\"a,b\",\r\n\"say \"\"x\"\"\",\x93\xb9\nlast");
-        let expect: [&[&[u8]]; 3] = [&[b"1", b"a,b", b""], &[b"say \"x\"", b"\x93\xb9"], &[b"last"]];
-        assert_eq!(rows, expect.map(|r| r.iter().map(|c| c.to_vec()).collect::<Vec<_>>()).to_vec());
+        let expect: [&[&[u8]]; 3] = [
+            &[b"1", b"a,b", b""],
+            &[b"say \"x\"", b"\x93\xb9"],
+            &[b"last"],
+        ];
+        assert_eq!(
+            rows,
+            expect
+                .map(|r| r.iter().map(|c| c.to_vec()).collect::<Vec<_>>())
+                .to_vec()
+        );
     }
 }

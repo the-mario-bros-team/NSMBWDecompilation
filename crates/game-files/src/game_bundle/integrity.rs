@@ -48,16 +48,57 @@ impl GameBundle {
             ..Integrity::default()
         };
         let mut referenced = BTreeSet::new();
+        for id in 0..sounds.bank_count() {
+            sounds
+                .bank(id as u32)
+                .ok_or_else(|| Error(format!("missing bank {id}")))?
+                .validate()
+                .map_err(|e| Error(format!("bank {id}: {e}")))?;
+        }
+        let mut sequences = BTreeSet::new();
         for id in 0..report.sounds {
             let sound = sounds
                 .by_id(id as u32)
                 .ok_or_else(|| Error(format!("invalid sound {id}")))?;
-            if matches!(&sound.source, Source::Stream(_)) {
-                let stream = self
-                    .assets
-                    .stream(&sound)
-                    .ok_or_else(|| Error(format!("missing stream for sound {id}")))?;
-                referenced.insert(stream.path);
+            if sounds.player(sound.info.player_id).is_none() {
+                return Err(Error(format!("missing player for sound {id}")));
+            }
+            match &sound.source {
+                Source::Sequence {
+                    sequence, offset, ..
+                } => {
+                    if sequences.insert(sound.info.file_id) {
+                        for (label, at) in &sequence.labels {
+                            sequence
+                                .events(*at as usize)
+                                .map_err(|e| Error(format!("sound {id} label {label}: {e}")))?;
+                        }
+                    }
+                    sequence
+                        .events(*offset)
+                        .map_err(|e| Error(format!("sound {id}: {e}")))?;
+                }
+                Source::Wave { sound: ws, waves } => {
+                    if ws
+                        .notes
+                        .iter()
+                        .any(|n| n.wave >= 0 && n.wave as usize >= waves.len())
+                        || ws
+                            .tracks
+                            .iter()
+                            .flatten()
+                            .any(|e| e.note as usize >= ws.notes.len())
+                    {
+                        return Err(Error(format!("invalid wave or note for sound {id}")));
+                    }
+                }
+                Source::Stream(_) => {
+                    let stream = self
+                        .assets
+                        .stream(&sound)
+                        .ok_or_else(|| Error(format!("missing stream for sound {id}")))?;
+                    referenced.insert(stream.path);
+                }
             }
         }
         report.referenced_streams = referenced.len();
@@ -108,7 +149,14 @@ impl GameBundle {
                     }
                     Id::SoundArchive => report.sound_archives += 1,
                     Id::Stream(_) => {
-                        brstm::parse(&self.read(asset.id)?)?;
+                        let raw = self.read(asset.id)?;
+                        let stream = brstm::parse(&raw)?;
+                        let end = u64::from(stream.samples);
+                        if stream.position(end - 1).is_none()
+                            || stream.loop_start.is_some() && stream.position(end).is_none()
+                        {
+                            return Err(Error("invalid stream endpoint or loop".into()));
+                        }
                         report.streams += 1;
                     }
                     Id::Layout { scope, name } => {

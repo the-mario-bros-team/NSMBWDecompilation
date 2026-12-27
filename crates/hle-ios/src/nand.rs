@@ -173,7 +173,8 @@ pub fn ensure_system_files(root: &Path) -> std::io::Result<()> {
     ];
     for (rel, make) in files {
         let path = root.join(rel);
-        let stale = rel.ends_with("SYSCONF") && std::fs::read(&path).is_ok_and(|c| !sysconf_valid(&c));
+        let stale =
+            rel.ends_with("SYSCONF") && std::fs::read(&path).is_ok_and(|c| !sysconf_valid(&c));
         if !path.exists() || stale {
             std::fs::create_dir_all(path.parent().unwrap())?;
             std::fs::write(&path, make())?;
@@ -294,7 +295,10 @@ fn sysconf_item_len(conf: &[u8], at: usize) -> Option<usize> {
     let name = (head & 0x1F) as usize + 1;
     let p = at + 1 + name;
     let (field, data) = match head >> 5 {
-        1 => (2, u16::from_be_bytes([*conf.get(p)?, *conf.get(p + 1)?]) as usize + 1),
+        1 => (
+            2,
+            u16::from_be_bytes([*conf.get(p)?, *conf.get(p + 1)?]) as usize + 1,
+        ),
         2 => (1, *conf.get(p)? as usize + 1),
         3 | 7 => (0, 1),
         4 => (0, 2),
@@ -313,7 +317,10 @@ pub fn sysconf_valid(conf: &[u8]) -> bool {
         return false;
     }
     let count = u16::from_be_bytes([conf[4], conf[5]]) as usize;
-    let offset = |i: usize| conf.get(6 + 2 * i..8 + 2 * i).map(|o| u16::from_be_bytes([o[0], o[1]]) as usize);
+    let offset = |i: usize| {
+        conf.get(6 + 2 * i..8 + 2 * i)
+            .map(|o| u16::from_be_bytes([o[0], o[1]]) as usize)
+    };
     let mut at = 6 + 2 * (count + 1);
     for i in 0..count {
         if offset(i) != Some(at) {
@@ -361,8 +368,15 @@ pub fn set_sysconf_byte(conf: &mut [u8], name: &str, value: u8) -> bool {
 /// Replaces the contents of the big-array item `name`, which must already
 /// have `data`'s length. Returns false otherwise.
 pub fn set_sysconf_big(conf: &mut [u8], name: &str, data: &[u8]) -> bool {
-    let Some(at) = sysconf_item(conf, name, 1) else { return false };
-    let Some(len) = conf.get(at..at + 2).map(|l| u16::from_be_bytes([l[0], l[1]]) as usize + 1) else { return false };
+    let Some(at) = sysconf_item(conf, name, 1) else {
+        return false;
+    };
+    let Some(len) = conf
+        .get(at..at + 2)
+        .map(|l| u16::from_be_bytes([l[0], l[1]]) as usize + 1)
+    else {
+        return false;
+    };
     match conf.get_mut(at + 2..at + 2 + len) {
         Some(dst) if len == data.len() => {
             dst.copy_from_slice(data);
@@ -461,7 +475,11 @@ const BANNER: &str = "banner.bin";
 
 /// A title's data folder.
 fn title_data(root: &Path, title_id: u64) -> PathBuf {
-    root.join(format!("title/{:08x}/{:08x}/data", title_id >> 32, title_id as u32))
+    root.join(format!(
+        "title/{:08x}/{:08x}/data",
+        title_id >> 32,
+        title_id as u32
+    ))
 }
 
 /// If the game whose title ID is `title_id` has no save yet, gives it a
@@ -473,22 +491,34 @@ pub fn adopt_save(root: &Path, title_id: u64) -> std::io::Result<Option<u64>> {
     if ours.join(SAVE).exists() {
         return Ok(None);
     }
-    let Ok(titles) = std::fs::read_dir(root.join(format!("title/{:08x}", title_id >> 32))) else { return Ok(None) };
+    let Ok(titles) = std::fs::read_dir(root.join(format!("title/{:08x}", title_id >> 32))) else {
+        return Ok(None);
+    };
     let mut newest: Option<(std::time::SystemTime, u64)> = None;
     for entry in titles.flatten() {
-        let Some(low) = entry.file_name().to_str().and_then(|n| u32::from_str_radix(n, 16).ok()) else { continue };
+        let Some(low) = entry
+            .file_name()
+            .to_str()
+            .and_then(|n| u32::from_str_radix(n, 16).ok())
+        else {
+            continue;
+        };
         let other = (title_id & !0xFFFF_FFFF) | u64::from(low);
         // The same game (its ID's first three letters), another region.
         if other == title_id || low >> 8 != (title_id as u32) >> 8 {
             continue;
         }
         let dir = title_data(root, other);
-        let Ok(modified) = std::fs::metadata(dir.join(SAVE)).and_then(|m| m.modified()) else { continue };
+        let Ok(modified) = std::fs::metadata(dir.join(SAVE)).and_then(|m| m.modified()) else {
+            continue;
+        };
         if dir.join(BANNER).is_file() && newest.is_none_or(|(t, _)| modified > t) {
             newest = Some((modified, other));
         }
     }
-    let Some((_, from)) = newest else { return Ok(None) };
+    let Some((_, from)) = newest else {
+        return Ok(None);
+    };
     let dir = title_data(root, from);
     let mut save = std::fs::read(dir.join(SAVE))?;
     if save.len() < 4 || save[..4] != (from as u32).to_be_bytes() {
@@ -523,7 +553,10 @@ mod tests {
         std::fs::write(other.join(BANNER), b"b").unwrap();
         assert_eq!(adopt_save(&root, pal).unwrap(), Some(usa));
         let pal_dir = title_data(&root, pal);
-        assert_eq!(std::fs::read(pal_dir.join(SAVE)).unwrap(), b"SMNP\x0e\0\0\0save");
+        assert_eq!(
+            std::fs::read(pal_dir.join(SAVE)).unwrap(),
+            b"SMNP\x0e\0\0\0save"
+        );
         assert_eq!(std::fs::read(pal_dir.join(BANNER)).unwrap(), b"banner");
         // Once it has its own, it keeps it.
         std::fs::write(pal_dir.join(SAVE), b"SMNP mine").unwrap();
@@ -548,7 +581,14 @@ mod tests {
         assert_eq!(enc.len(), 0x100);
         let pal = setting_txt_for(b'P');
         let mut key: u32 = 0x73B5_DBFA;
-        let dec: Vec<u8> = pal.iter().map(|b| { let d = b ^ key as u8; key = key.rotate_left(1); d }).collect();
+        let dec: Vec<u8> = pal
+            .iter()
+            .map(|b| {
+                let d = b ^ key as u8;
+                key = key.rotate_left(1);
+                d
+            })
+            .collect();
         assert!(dec.starts_with(b"AREA=EUR\r\nMODEL=RVL-001(EUR)\r\n"));
     }
 
@@ -586,7 +626,11 @@ mod tests {
         assert_eq!(d[0], 1);
         assert_eq!(&d[1..7], &[0x01, 0x00, 0x79, 0x19, 0x02, 0x11]);
         assert_eq!(&d[7..26], b"Nintendo RVL-CNT-01");
-        assert_eq!(&d[1 + 0x46 * 10..7 + 0x46 * 10], &d[1..7], "also the first active slot");
+        assert_eq!(
+            &d[1 + 0x46 * 10..7 + 0x46 * 10],
+            &d[1..7],
+            "also the first active slot"
+        );
     }
 
     #[test]
@@ -601,7 +645,10 @@ mod tests {
     #[test]
     fn host_paths_stay_inside_root() {
         let r = Path::new("root");
-        assert_eq!(host_path(r, "/shared2/sys/SYSCONF"), Some(r.join("shared2").join("sys").join("SYSCONF")));
+        assert_eq!(
+            host_path(r, "/shared2/sys/SYSCONF"),
+            Some(r.join("shared2").join("sys").join("SYSCONF"))
+        );
         assert_eq!(host_path(r, "/a/../b"), None);
         assert_eq!(host_path(r, "relative"), None);
     }

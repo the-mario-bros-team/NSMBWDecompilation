@@ -55,7 +55,11 @@ fn check_images(set: &Tileset, t: &mut BTreeMap<&str, usize>) {
 }
 
 fn main() {
-    let root = PathBuf::from(std::env::args().nth(1).expect("usage: check_tilesets <DATA/files>"));
+    let root = PathBuf::from(
+        std::env::args()
+            .nth(1)
+            .expect("usage: check_tilesets <DATA/files>"),
+    );
     let mut t = BTreeMap::<&str, usize>::new();
     let mut failures = Vec::new();
     let mut sets = BTreeMap::new();
@@ -73,8 +77,8 @@ fn main() {
                         usize::from(o.rows.len() != usize::from(o.height));
                     let widest = o.rows.iter().map(|r| r.tiles.len()).max().unwrap_or(0);
                     if !o.is_slope() {
-                        *t.entry("odd: plain object wider than its width").or_default() +=
-                            usize::from(widest > usize::from(o.width));
+                        *t.entry("odd: plain object wider than its width")
+                            .or_default() += usize::from(widest > usize::from(o.width));
                     }
                     // `Pa<slot>_...`: a drawn tile comes from the archive's own slot.
                     let slot = name.as_bytes()[2] - b'0';
@@ -122,7 +126,9 @@ fn main() {
             for tile in file.layers.iter().flatten().flatten() {
                 let set = String::from_utf8_lossy(file.course.tileset(tile.tileset())).into_owned();
                 *t.entry("course tile records").or_default() += 1;
-                let known = sets.get(&set).is_some_and(|s| usize::from(tile.object()) < s.objects.len());
+                let known = sets
+                    .get(&set)
+                    .is_some_and(|s| usize::from(tile.object()) < s.objects.len());
                 *t.entry("odd: record names a missing object").or_default() += usize::from(!known);
                 if !known {
                     missing.insert(format!("{name}: {set} object {}", tile.object()));
@@ -134,5 +140,9 @@ fn main() {
         println!("{n:>8}  {what}");
     }
     println!("{:>8}  failures", failures.len());
-    failures.iter().chain(&missing).take(20).for_each(|f| println!("  {f}"));
+    failures
+        .iter()
+        .chain(&missing)
+        .take(20)
+        .for_each(|f| println!("  {f}"));
 }

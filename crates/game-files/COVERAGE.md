@@ -96,6 +96,23 @@ choice. Retail movement timing and easing remain unverified.
   The message test checks text from all 1,485 localized BMG entries against
   each locale's message font. It leaves control tags to the layout engine.
 
+## Audio and archive links
+
+* `brsar::Sequence::event` reads one RSEQ command. `events` walks both
+  conditional paths, calls and child tracks once per offset. For the 1,884
+  sequence cues, the walk visits 36,943 events including 7,321 note commands,
+  counting shared code once per cue. It also checks 2,654 label placements
+  across all 109 RSEQ group entries. Random and variable operands remain
+  symbolic. This is a static check, independent of playback timing.
+* `audio::Bank::voice` joins the selected key and velocity region to its RWAR
+  sample. The 61 indexed banks contain 1,485 program slots and 1,827 note
+  records. The 76 group placements contain 2,215 note records with repeats.
+  `Source::wave_event` follows the RWSD event and note indices for the six
+  wave cues. `Resolver::player` exposes the player record for each cue.
+* `brstm::Stream::position` maps a sample to its channel block, ADPCM frame
+  and in-frame sample, wrapping only the loop region. Retail checks cover
+  all 8,696 blocks of 88 streams, including the 64 looping streams.
+
 ## File inventory and remaining limits
 
 * The 820 U8 archives comprise Object (432), Stage (214), Layout (63),

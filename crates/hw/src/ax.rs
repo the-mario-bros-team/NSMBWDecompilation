@@ -162,7 +162,8 @@ impl PreparedSourcePb {
         self.words.set32(pb::CUR_ADDR, cursor);
         self.words.set(pb::FRAC, fraction);
         for (index, sample) in history.into_iter().enumerate() {
-            self.words.set(pb::LAST_SAMPLES + 2 * index as u32, sample as u16);
+            self.words
+                .set(pb::LAST_SAMPLES + 2 * index as u32, sample as u16);
         }
     }
 
@@ -935,7 +936,8 @@ fn validate_forward_adpcm_span(
 /// 4-point cubic (Catmull-Rom) between `h[1]` and `h[2]` at `t` in [0, 1).
 fn cubic(h: [i16; 4], t: f32) -> i16 {
     let [a, b, c, d] = h.map(f32::from);
-    let v = b + 0.5 * t * (c - a + t * (2.0 * a - 5.0 * b + 4.0 * c - d + t * (3.0 * (b - c) + d - a)));
+    let v =
+        b + 0.5 * t * (c - a + t * (2.0 * a - 5.0 * b + 4.0 * c - d + t * (3.0 * (b - c) + d - a)));
     // The float-to-i16 conversion saturates after rounding.
     v.round() as i16
 }
@@ -1099,12 +1101,31 @@ impl VoiceTags {
 
     fn read(mem: &Mem) -> Option<Self> {
         let manager = r32(mem, Self::SND_AUDIO_MGR.va());
-        let archive = if manager == 0 { 0 } else { r32(mem, manager + 0x5BC) };
+        let archive = if manager == 0 {
+            0
+        } else {
+            r32(mem, manager + 0x5BC)
+        };
         if archive == 0 {
             return None;
         }
-        let callbacks = [Self::AX_VOICE_CALLBACK, Self::VOICE_AX_CALLBACK, Self::STRM_VOICE_CALLBACK, Self::CHANNEL_VOICE_CALLBACK, Self::WSD_CHANNEL_CALLBACK, Self::SEQ_CHANNEL_CALLBACK].map(E1::va);
-        let tags = Self { pbs: r32(mem, Self::AX_PB.va()), vpbs: r32(mem, Self::AX_VPB.va()), count: r32(mem, Self::AX_MAX_VOICES.va()).min(MAX_VOICES as u32), players: r32(mem, archive + 0x40), player_count: r32(mem, archive + 0x3C), callbacks };
+        let callbacks = [
+            Self::AX_VOICE_CALLBACK,
+            Self::VOICE_AX_CALLBACK,
+            Self::STRM_VOICE_CALLBACK,
+            Self::CHANNEL_VOICE_CALLBACK,
+            Self::WSD_CHANNEL_CALLBACK,
+            Self::SEQ_CHANNEL_CALLBACK,
+        ]
+        .map(E1::va);
+        let tags = Self {
+            pbs: r32(mem, Self::AX_PB.va()),
+            vpbs: r32(mem, Self::AX_VPB.va()),
+            count: r32(mem, Self::AX_MAX_VOICES.va()).min(MAX_VOICES as u32),
+            players: r32(mem, archive + 0x40),
+            player_count: r32(mem, archive + 0x3C),
+            callbacks,
+        };
         (archive != 0 && tags.vpbs != 0 && tags.players != 0).then_some(tags)
     }
 
@@ -1112,7 +1133,10 @@ impl VoiceTags {
     fn kind(&self, mem: &Mem, pb_addr: u32, stream: bool) -> Kind {
         let own_rule = if stream { Kind::Music } else { Kind::Effects };
         let (pb, base) = (pb_addr & 0x1FFF_FFFF, self.pbs & 0x1FFF_FFFF);
-        if pb < base || (pb - base) % Self::PB_SIZE != 0 || (pb - base) / Self::PB_SIZE >= self.count {
+        if pb < base
+            || (pb - base) % Self::PB_SIZE != 0
+            || (pb - base) / Self::PB_SIZE >= self.count
+        {
             return own_rule;
         }
         let index = (pb - base) / Self::PB_SIZE;
@@ -1121,7 +1145,14 @@ impl VoiceTags {
             return own_rule;
         }
         match self.owner(mem, vpb) {
-            Some((id, player)) if player == 0 || player == 11 || (player == 1 && matches!(id, 160..=163 | 1498..=1500 | 1615..=1617 | 1672..=1675 | 1678..=1680)) => Kind::Menu,
+            Some((id, player))
+                if player == 0
+                    || player == 11
+                    || (player == 1
+                        && matches!(id, 160..=163 | 1498..=1500 | 1615..=1617 | 1672..=1675 | 1678..=1680)) =>
+            {
+                Kind::Menu
+            }
             Some((_, player)) if Self::MUSIC_PLAYERS.contains(&player) => Kind::Music,
             Some(_) => Kind::Effects,
             None => own_rule,
@@ -1148,7 +1179,9 @@ impl VoiceTags {
                 return (0..8u32).find_map(|channel| {
                     let player = data.checked_sub(0xB58 + channel * 0x38)?;
                     let channels = r32(mem, player + 0x80C);
-                    (channel < channels && channels <= 8 && r32(mem, data + 4) == voice).then(|| self.sound_of(mem, player)).flatten()
+                    (channel < channels && channels <= 8 && r32(mem, data + 4) == voice)
+                        .then(|| self.sound_of(mem, player))
+                        .flatten()
                 });
             }
             _ if callback == channel => match r32(mem, data + 0xC0) {
@@ -1167,17 +1200,20 @@ impl VoiceTags {
     fn sound_of(&self, mem: &Mem, object: u32) -> Option<(u32, u32)> {
         let sound = object.checked_sub(0x110)?;
         let player = r32(mem, sound + 0x10).checked_sub(self.players)?;
-        (player % 0x64 == 0 && player / 0x64 < self.player_count).then(|| (r32(mem, sound + 0x9C), player / 0x64))
+        (player % 0x64 == 0 && player / 0x64 < self.player_count)
+            .then(|| (r32(mem, sound + 0x9C), player / 0x64))
     }
 }
 
 #[cfg(test)]
 fn r16(mem: &Mem, a: u32) -> u16 {
-    mem.ram(a, 2).map_or(0, |b| u16::from_be_bytes([b[0], b[1]]))
+    mem.ram(a, 2)
+        .map_or(0, |b| u16::from_be_bytes([b[0], b[1]]))
 }
 
 fn r32(mem: &Mem, a: u32) -> u32 {
-    mem.ram(a, 4).map_or(0, |b| u32::from_be_bytes(b.try_into().unwrap()))
+    mem.ram(a, 4)
+        .map_or(0, |b| u32::from_be_bytes(b.try_into().unwrap()))
 }
 
 fn upload_planes(mem: &mut Mem, address: u32, planes: &[&[i32; FRAME]]) {
@@ -1489,7 +1525,11 @@ impl Ax {
     }
 
     fn process(&mut self, mem: &mut Mem, head: u32, remotes: &mut Option<remote::Buses>) {
-        let tags = if self.gains == [0x8000; 3] { None } else { VoiceTags::read(mem) };
+        let tags = if self.gains == [0x8000; 3] {
+            None
+        } else {
+            VoiceTags::read(mem)
+        };
         let remote_configured = self.remote_coefficients.is_some();
         // Verify all remote producers before updating any remote voice state.
         if remote_configured && remotes.is_some() && !supported_remote_list(mem, head) {
@@ -1500,7 +1540,9 @@ impl Ax {
             if addr == 0 {
                 break;
             }
-            let Some(mut p) = read_pb(mem, addr) else { break };
+            let Some(mut p) = read_pb(mem, addr) else {
+                break;
+            };
             if p.get(pb::RUNNING) == 1 {
                 if !remote_configured && p.get(pb::REMOTE) != 0 {
                     *remotes = None;
@@ -1509,7 +1551,13 @@ impl Ax {
                     Some(t) => self.gains[t.kind(mem, addr, p.get(pb::IS_STREAM) != 0) as usize],
                     None if self.gains == [0x8000; 3] => 0x8000,
                     // The sound library isn't up yet: the mixer's own rule.
-                    None => self.gains[if p.get(pb::IS_STREAM) != 0 { Kind::Music } else { Kind::Effects } as usize],
+                    None => {
+                        self.gains[if p.get(pb::IS_STREAM) != 0 {
+                            Kind::Music
+                        } else {
+                            Kind::Effects
+                        } as usize]
+                    }
                 };
                 if self.voice(mem, &mut p, gain, remotes) {
                     self.voices_ended += 1;
@@ -1676,7 +1724,11 @@ impl Ax {
                     continue;
                 }
                 // Volume word index: L/R pairs per bus first, then S per bus.
-                let vi = if ch < 2 { 4 * bus + 2 * ch } else { 16 + 2 * bus };
+                let vi = if ch < 2 {
+                    4 * bus + 2 * ch
+                } else {
+                    16 + 2 * bus
+                };
                 let vaddr = pb::MIXER + 2 * vi as u32;
                 let mut vol = p.get(vaddr);
                 let delta = if ramping { p.get(vaddr + 2) } else { 0 };
@@ -1729,7 +1781,9 @@ impl Ax {
         if !self.aux_return {
             return;
         }
-        let Some(b) = mem.ram(read, 3 * FRAME * 4) else { return };
+        let Some(b) = mem.ram(read, 3 * FRAME * 4) else {
+            return;
+        };
         for ch in 0..3 {
             for i in 0..FRAME {
                 let at = 4 * (ch * FRAME + i);
@@ -2001,7 +2055,13 @@ mod tests {
     #[test]
     fn pcm16_voice_reaches_the_left_channel() {
         let mut mem = Mem::new(Box::new(guest_mem::NullMmio));
-        let (list, pbs, samples, out, surround) = (0x8000_1000u32, 0x8000_2000u32, 0x8000_4000u32, 0x8000_6000u32, 0x8000_7000u32);
+        let (list, pbs, samples, out, surround) = (
+            0x8000_1000u32,
+            0x8000_2000u32,
+            0x8000_4000u32,
+            0x8000_6000u32,
+            0x8000_7000u32,
+        );
         for i in 0..200u32 {
             w16(&mut mem, samples + 2 * i, (i as u16) * 100);
         }
@@ -2011,20 +2071,49 @@ mod tests {
         w16(&mut mem, pbs + pb::MIXER, 0x8000);
         w16(&mut mem, pbs + pb::VOL_ENV, 0x8000);
         w16(&mut mem, pbs + pb::FORMAT, FMT_PCM16);
-        w32(&mut mem, pbs + pb::END_ADDR, (samples & 0x1FFF_FFFF) / 2 + 199);
+        w32(
+            &mut mem,
+            pbs + pb::END_ADDR,
+            (samples & 0x1FFF_FFFF) / 2 + 199,
+        );
         w32(&mut mem, pbs + pb::CUR_ADDR, (samples & 0x1FFF_FFFF) / 2);
         w32(&mut mem, pbs + pb::RATIO, 0x1_0000);
-        for (i, w) in [0x0000, 0x8000, 0x3000, 0x0004, (pbs >> 16) as u16, pbs as u16, 0x000B, 0x8000, (surround >> 16) as u16, surround as u16, (out >> 16) as u16, out as u16, 0x000E].iter().enumerate() {
+        for (i, w) in [
+            0x0000,
+            0x8000,
+            0x3000,
+            0x0004,
+            (pbs >> 16) as u16,
+            pbs as u16,
+            0x000B,
+            0x8000,
+            (surround >> 16) as u16,
+            surround as u16,
+            (out >> 16) as u16,
+            out as u16,
+            0x000E,
+        ]
+        .iter()
+        .enumerate()
+        {
             w16(&mut mem, list + 2 * i as u32, *w);
         }
         let mut ax = Ax::default();
         ax.frame(list, &mut mem);
         // Without SRC, output i is input i - 2 (the history starts with
         // zeros); right channel first.
-        let at = |i: u32| (r16(&mem, out + 4 * i) as i16, r16(&mem, out + 4 * i + 2) as i16);
+        let at = |i: u32| {
+            (
+                r16(&mem, out + 4 * i) as i16,
+                r16(&mem, out + 4 * i + 2) as i16,
+            )
+        };
         assert_eq!(at(10), (0, 800));
         assert_eq!(at(95), (0, 9300));
-        assert_eq!(mem.read_u32(pbs + pb::CUR_ADDR).unwrap(), (samples & 0x1FFF_FFFF) / 2 + 96);
+        assert_eq!(
+            mem.read_u32(pbs + pb::CUR_ADDR).unwrap(),
+            (samples & 0x1FFF_FFFF) / 2 + 96
+        );
         // It runs out of samples on the third frame and stops, its address
         // back at its loop address (0 here), as NW4R expects.
         ax.frame(list, &mut mem);
@@ -2041,9 +2130,17 @@ mod tests {
         for i in 0..4 {
             w16(&mut mem, pbs + pb::LAST_SAMPLES + 2 * i, 0);
         }
-        let mut ax = Ax { gains: [0x8000, 0x4000, 0x8000], ..Ax::default() };
+        let mut ax = Ax {
+            gains: [0x8000, 0x4000, 0x8000],
+            ..Ax::default()
+        };
         ax.frame(list, &mut mem);
-        let at = |i: u32| (r16(&mem, out + 4 * i) as i16, r16(&mem, out + 4 * i + 2) as i16);
+        let at = |i: u32| {
+            (
+                r16(&mem, out + 4 * i) as i16,
+                r16(&mem, out + 4 * i + 2) as i16,
+            )
+        };
         assert_eq!(at(10), (0, 400));
         assert_eq!(at(95), (0, 4650));
     }
@@ -2078,9 +2175,18 @@ mod tests {
         }
         w32(&mut mem, first + pb::NEXT, second);
         let commands = [
-            0x0000, 0, 0,
-            0x0004, (first >> 16) as u16, first as u16,
-            0x000B, 0x8000, 0, 0, (out >> 16) as u16, out as u16,
+            0x0000,
+            0,
+            0,
+            0x0004,
+            (first >> 16) as u16,
+            first as u16,
+            0x000B,
+            0x8000,
+            0,
+            0,
+            (out >> 16) as u16,
+            out as u16,
             0x000E,
         ];
         for (i, word) in commands.into_iter().enumerate() {
@@ -4613,10 +4719,9 @@ mod tests {
             let before = p.0;
             let mut phase = 0;
             let mut history = [100, 200, -100, -200];
-            assert!(
-                acc.native_source_frame(&mem, NativeSrc::Linear(ratio), &mut phase, &mut history)
-                    .is_none()
-            );
+            assert!(acc
+                .native_source_frame(&mem, NativeSrc::Linear(ratio), &mut phase, &mut history)
+                .is_none());
             acc.store(&mut p);
             assert_eq!(p.0, before);
             assert_eq!(phase, 0);
@@ -6618,7 +6723,7 @@ mod tests {
 
     #[test]
     fn brstm_pcm8_publishes_byte_addressed_stream_through_ai() {
-        use crate::brstm::{AxPcmMode, Brstm, BrstmPcm8, BrstmPcm16};
+        use crate::brstm::{AxPcmMode, Brstm, BrstmPcm16, BrstmPcm8};
 
         const FIRST: u32 = 0xD000_5800;
         const LAST: u32 = 0x8000_5000;
@@ -7402,12 +7507,11 @@ mod tests {
                 );
                 for i in 0..2 {
                     assert_eq!(read_pb(&mem, pbs[i]).unwrap().0, original_pbs[i]);
-                    assert!(
-                        mem.ram(BUFFERS[i], length)
-                            .unwrap()
-                            .iter()
-                            .all(|&b| b == 0xD5)
-                    );
+                    assert!(mem
+                        .ram(BUFFERS[i], length)
+                        .unwrap()
+                        .iter()
+                        .all(|&b| b == 0xD5));
                 }
             }
             let Pair(windows) = stream

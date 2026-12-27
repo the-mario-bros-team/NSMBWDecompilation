@@ -15,8 +15,9 @@ pub use metadata::*;
 pub const BLOCKS: usize = 14;
 const HEADER_SIZE: usize = BLOCKS * 8;
 /// Record size of each block.
-const RECORD: [usize; BLOCKS] =
-    [0x80, 0x14, 0x18, 8, 0x18, 0x18, 0x14, 0x10, 4, 0x18, 0x0C, 0x14, 8, 0x10];
+const RECORD: [usize; BLOCKS] = [
+    0x80, 0x14, 0x18, 8, 0x18, 0x18, 0x14, 0x10, 4, 0x18, 0x0C, 0x14, 8, 0x10,
+];
 /// Ends the object block.
 const OBJECT_END: [u8; 4] = [0xff; 4];
 const TILE_END: [u8; 2] = [0xff; 2];
@@ -218,7 +219,10 @@ impl Course {
         blocks[7] = blocks[7].strip_suffix(&OBJECT_END).unwrap_or(blocks[7]);
         for (i, block) in blocks.iter().enumerate() {
             if block.len() % RECORD[i] != 0 {
-                return Err(Error(format!("block {i}: {} bytes is not whole records", block.len())));
+                return Err(Error(format!(
+                    "block {i}: {} bytes is not whole records",
+                    block.len()
+                )));
             }
         }
         if blocks[0].len() != RECORD[0] || blocks[1].len() != RECORD[1] {
@@ -292,11 +296,15 @@ impl Stage {
         let mut files = Vec::new();
         for number in 1..=4u8 {
             let mut take = |name: String| {
-                let at = members.iter().position(|(path, _)| path.trim_start_matches("./") == name)?;
+                let at = members
+                    .iter()
+                    .position(|(path, _)| path.trim_start_matches("./") == name)?;
                 Some(members.remove(at).1)
             };
             let name = format!("course/course{number}.bin");
-            let Some(data) = take(name.clone()) else { continue };
+            let Some(data) = take(name.clone()) else {
+                continue;
+            };
             let course = Course::parse(&data).map_err(|e| Error(format!("{name}: {e}")))?;
             let mut layers = [None, None, None];
             for (layer, slot) in layers.iter_mut().enumerate() {
@@ -305,9 +313,16 @@ impl Stage {
                     *slot = Some(parse_tiles(&data).map_err(|e| Error(format!("{name}: {e}")))?);
                 }
             }
-            files.push(StageFile { number, course, layers });
+            files.push(StageFile {
+                number,
+                course,
+                layers,
+            });
         }
-        Ok(Self { files, other: members.into_iter().map(|(path, _)| path).collect() })
+        Ok(Self {
+            files,
+            other: members.into_iter().map(|(path, _)| path).collect(),
+        })
     }
 }
 
@@ -349,12 +364,18 @@ mod tests {
         assert_eq!(file.settings.start_entrance, 0x10);
         assert_eq!(file.scroll_limits[0].id, 0x1011);
         let entrance = file.entrances[0];
-        assert_eq!((entrance.x, entrance.y, entrance.id, entrance.area), (1, 0x203, 8, 0xD));
+        assert_eq!(
+            (entrance.x, entrance.y, entrance.id, entrance.area),
+            (1, 0x203, 8, 0xD)
+        );
         assert_eq!(entrance.flags, 0x1011);
         assert_eq!(file.objects.len(), 1);
         assert_eq!((file.objects[0].kind, file.objects[0].area), (1, 0xC));
         let area = file.areas[0];
-        assert_eq!((area.width, area.id, area.background_a, area.bgm_mode), (0x405, 0xC, 0x12, 0x17));
+        assert_eq!(
+            (area.width, area.id, area.background_a, area.bgm_mode),
+            (0x405, 0xC, 0x12, 0x17)
+        );
         assert_eq!((file.runs[0].first, file.runs[0].count), (0x203, 0x405));
         assert!(file.scroll_areas.is_empty());
     }
@@ -378,7 +399,10 @@ mod tests {
         let tiles = parse_tiles(&data).unwrap();
         assert_eq!(tiles.len(), 1);
         assert_eq!((tiles[0].tileset(), tiles[0].object()), (2, 5));
-        assert_eq!((tiles[0].x, tiles[0].y, tiles[0].width, tiles[0].height), (1, 2, 3, 4));
+        assert_eq!(
+            (tiles[0].x, tiles[0].y, tiles[0].width, tiles[0].height),
+            (1, 2, 3, 4)
+        );
         assert_eq!(parse_tiles(&TILE_END).unwrap(), []);
         for end in 0..data.len() {
             assert!(parse_tiles(&data[..end]).is_err());

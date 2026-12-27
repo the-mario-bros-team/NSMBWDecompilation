@@ -50,11 +50,17 @@ fn string(data: &[u8], at: &mut usize) -> Result<String, Error> {
 
 /// The file header, project header and name table that `REFF` and `REFT` share:
 /// the project's name and its entries.
-pub(crate) fn project<'a>(data: &'a [u8], magic: &[u8; 4]) -> Result<(String, Vec<Entry<'a>>), Error> {
+pub(crate) fn project<'a>(
+    data: &'a [u8],
+    magic: &[u8; 4],
+) -> Result<(String, Vec<Entry<'a>>), Error> {
     let error = |what: &str| Error(what.to_string());
     let head = bytes(data, 0, 0x28)?;
     if &head[..4] != magic || &head[0x10..0x14] != magic || be16(head, 4) != 0xFEFF {
-        return Err(Error(format!("not a {} file", String::from_utf8_lossy(magic))));
+        return Err(Error(format!(
+            "not a {} file",
+            String::from_utf8_lossy(magic)
+        )));
     }
     if be16(head, 6) != VERSION {
         return Err(Error(format!("version {} is not {VERSION}", be16(head, 6))));
@@ -397,7 +403,10 @@ impl Emitter {
         let data = bytes(entry.file, entry.at, entry.size)?;
         let head = bytes(data, 0, 8)?;
         if be32(head, 4) as usize != DESC {
-            return Err(Error(format!("emitter description of {} bytes", be32(head, 4))));
+            return Err(Error(format!(
+                "emitter description of {} bytes",
+                be32(head, 4)
+            )));
         }
         let desc = EmitterDesc::parse(bytes(data, 8, DESC)?);
         let mut at = 8 + DESC;
@@ -409,7 +418,10 @@ impl Emitter {
         let particle_curves = curves(data, &mut at, &particle_sizes)?;
         let emitter_curves = curves(data, &mut at, &emitter_sizes)?;
         if at != data.len() {
-            return Err(Error(format!("{} bytes after the last curve", data.len() - at)));
+            return Err(Error(format!(
+                "{} bytes after the last curve",
+                data.len() - at
+            )));
         }
         Ok(Self {
             name: entry.name.clone(),
@@ -539,10 +551,30 @@ pub(crate) mod tests {
         assert_eq!(breff.name, "test");
         let got = &breff.emitters[0];
         assert_eq!(got.name, "puff");
-        assert_eq!((got.desc.emit_flags, got.desc.particle_life, got.desc.emission), (9, 15, 1.5));
-        assert_eq!((got.desc.draw.flags, got.desc.draw.tev[0].color[0]), (0x6115, 2));
-        assert_eq!((got.desc.draw.particle_type, got.desc.draw.z_offset), (3, 2.0));
-        assert_eq!((got.particle.colors[0], got.particle.size[0], got.particle.alpha_refs), ([1, 2, 3, 4], 23.0, [100, 0]));
+        assert_eq!(
+            (
+                got.desc.emit_flags,
+                got.desc.particle_life,
+                got.desc.emission
+            ),
+            (9, 15, 1.5)
+        );
+        assert_eq!(
+            (got.desc.draw.flags, got.desc.draw.tev[0].color[0]),
+            (0x6115, 2)
+        );
+        assert_eq!(
+            (got.desc.draw.particle_type, got.desc.draw.z_offset),
+            (3, 2.0)
+        );
+        assert_eq!(
+            (
+                got.particle.colors[0],
+                got.particle.size[0],
+                got.particle.alpha_refs
+            ),
+            ([1, 2, 3, 4], 23.0, [100, 0])
+        );
         assert_eq!(got.particle.layers[0].texture, "smoke");
         let curve = &got.particle_curves[0];
         assert_eq!((curve.kind, curve.frames), (5, 30));
