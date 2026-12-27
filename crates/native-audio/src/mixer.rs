@@ -1,6 +1,7 @@
 //! Fixed-capacity deterministic stereo mixer.
 
 use crate::stream::BrstmStreamPlayer;
+use std::sync::Arc;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum MixRate {
@@ -21,7 +22,7 @@ pub struct VoiceHandle(u64);
 
 #[derive(Clone, Debug)]
 pub struct PcmVoice {
-    samples: Vec<i16>,
+    samples: Arc<[i16]>,
     source_rate: u32,
     cursor_q16: u64,
     step_q16: u32,
@@ -63,7 +64,7 @@ impl Ramp {
 impl PcmVoice {
     pub fn new(samples: Vec<i16>, source_rate: u32, looping: bool, priority: u8, pan: u8) -> Self {
         Self {
-            samples,
+            samples: samples.into(),
             source_rate: source_rate.max(1),
             cursor_q16: 0,
             step_q16: 1 << 16,
@@ -123,6 +124,7 @@ impl PcmVoice {
     }
 }
 
+#[derive(Clone)]
 pub struct NativeAudioMixer {
     rate: MixRate,
     voices: Vec<PcmVoice>,

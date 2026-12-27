@@ -1,6 +1,7 @@
 //! BRSTM track decoding and allocation-free playback after construction.
 
 use crate::adpcm::DspAdpcmDecoder;
+use std::sync::Arc;
 
 #[derive(Clone, Copy, Debug)]
 pub struct ChannelConfig {
@@ -19,7 +20,7 @@ pub struct BrstmStreamPlayer {
     sample_rate: u32,
     samples: usize,
     loop_start: Option<usize>,
-    channel_pcm: Vec<Vec<i16>>,
+    channel_pcm: Arc<[Vec<i16>]>,
     cursor_q16: u64,
     step_q16: u32,
     volume_q15: u16,
@@ -125,7 +126,7 @@ impl BrstmStreamPlayer {
             sample_rate: u32::from(stream.sample_rate),
             samples,
             loop_start: stream.loop_start.map(|n| n as usize),
-            channel_pcm,
+            channel_pcm: channel_pcm.into(),
             cursor_q16: 0,
             step_q16: 1 << 16,
             volume_q15: (u32::from(track.volume.min(127)) * 32768 / 127) as u16,

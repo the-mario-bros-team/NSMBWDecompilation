@@ -1,0 +1,12 @@
+[package]
+name = "native-engine"
+version = "0.1.0"
+edition = "2021"
+
+[workspace]
+
+[dependencies]
+native-runtime = { path = "../native-runtime" }
+native-audio = { path = "../native-audio" }
+native-ui = { path = "../native-ui" }
+game-files = { path = "../game-files" }

@@ -142,7 +142,8 @@ impl ScreenFlow {
         }
     }
 
-    fn enter(&mut self, screen: Screen) {
+    /// Display a screen after the game controller completes its transition.
+    pub fn enter(&mut self, screen: Screen) {
         self.screen = screen;
         self.selected = 0;
     }

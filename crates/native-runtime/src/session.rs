@@ -174,6 +174,32 @@ impl GameSession {
     pub fn save_bytes(&self) -> Vec<u8> {
         self.save.to_bytes()
     }
+    pub fn show_title(&mut self) {
+        self.leave_stage(SessionPhase::Title);
+    }
+    pub fn show_save_select(&mut self) {
+        self.leave_stage(SessionPhase::SaveSelect);
+    }
+    pub fn leave_for_world_map(&mut self) {
+        self.leave_stage(SessionPhase::WorldMap);
+    }
+    fn leave_stage(&mut self, phase: SessionPhase) {
+        self.stage = None;
+        self.course = None;
+        self.multiplayer = None;
+        self.yoshi = None;
+        self.boss = None;
+        self.phase = phase;
+    }
+    pub fn set_collision_grid(&mut self, grid: CollisionGrid) {
+        self.grid = grid;
+    }
+    pub fn quick_save(&mut self) -> Result<(), &'static str> {
+        self.save.quick_save(self.slot)
+    }
+    pub fn campaign_course(&self, course: CourseId) -> Option<&crate::campaign::CampaignCourse> {
+        self.campaign.as_ref()?.course(course)
+    }
     pub fn select_slot(&mut self, slot: usize) -> Result<(), &'static str> {
         self.save.select(SlotKind::Regular, slot)?;
         self.slot = slot;

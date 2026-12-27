@@ -179,18 +179,19 @@ impl CollisionGrid {
 
     pub fn resolve(&self, position: &mut Vec3, velocity: &mut Vec3, half: Vec3) -> Contact {
         let mut out = Contact::default();
-        position.x += velocity.x;
-        if velocity.x != 0.0 {
+        let dx = velocity.x;
+        position.x += dx;
+        if dx != 0.0 {
             let (x0, x1) = cell_span(position.x - half.x, position.x + half.x);
             let (y0, y1) = cell_span(position.y - half.y + 0.01, position.y + half.y - 0.01);
             for y in y0..=y1 {
                 for x in x0..=x1 {
                     if self.cell(x, y).flags & tileset::flag::WALL_MASK != 0 {
-                        if velocity.x > 0.0 {
-                            position.x = x as f32 * CELL_SIZE - half.x;
+                        if dx > 0.0 {
+                            position.x = position.x.min(x as f32 * CELL_SIZE - half.x);
                             out.wall_right = true;
                         } else {
-                            position.x = (x + 1) as f32 * CELL_SIZE + half.x;
+                            position.x = position.x.max((x + 1) as f32 * CELL_SIZE + half.x);
                             out.wall_left = true;
                         }
                         velocity.x = 0.0;
@@ -198,8 +199,10 @@ impl CollisionGrid {
                 }
             }
         }
-        position.y += velocity.y;
-        if velocity.y != 0.0 {
+        let dy = velocity.y;
+        position.y += dy;
+        if dy != 0.0 {
+            let proposed_bottom = position.y - half.y;
             let (x0, x1) = cell_span(position.x - half.x + 0.01, position.x + half.x - 0.01);
             let (y0, y1) = cell_span(position.y - half.y, position.y + half.y);
             for y in y0..=y1 {
@@ -211,10 +214,10 @@ impl CollisionGrid {
                     {
                         continue;
                     }
-                    if velocity.y > 0.0 && cell.kind == TileKind::Semisolid {
+                    if dy > 0.0 && cell.kind == TileKind::Semisolid {
                         continue;
                     }
-                    if velocity.y < 0.0 {
+                    if dy < 0.0 {
                         if cell.flags & tileset::flag::FLOOR_SLOPE != 0 && cell.slope != Slope::Flat
                         {
                             let mut t =
@@ -223,16 +226,16 @@ impl CollisionGrid {
                                 t = 1.0 - t;
                             }
                             let surface = y as f32 * CELL_SIZE + t * CELL_SIZE;
-                            if position.y - half.y > surface {
+                            if proposed_bottom > surface {
                                 continue;
                             }
-                            position.y = surface + half.y;
+                            position.y = position.y.max(surface + half.y);
                         } else {
-                            position.y = (y + 1) as f32 * CELL_SIZE + half.y;
+                            position.y = position.y.max((y + 1) as f32 * CELL_SIZE + half.y);
                         }
                         out.grounded = true;
                     } else {
-                        position.y = y as f32 * CELL_SIZE - half.y;
+                        position.y = position.y.min(y as f32 * CELL_SIZE - half.y);
                         out.ceiling = true;
                         if cell.kind == TileKind::Question || cell.kind == TileKind::Breakable {
                             out.bumped.push((x, y));
@@ -307,6 +310,76 @@ mod tests {
         assert_eq!(p.y, 21.);
         assert_eq!(v.y, 0.);
     }
+    #[test]
+    fn adjacent_solids_preserve_floor_contact() {
+        let mut grid = CollisionGrid::new(4, 4);
+        let solid = TileCell {
+            flags: tileset::flag::SOLID_MASK,
+            kind: TileKind::Solid,
+            slope: Slope::Flat,
+        };
+        grid.set(0, 0, solid);
+        grid.set(1, 0, solid);
+        let mut position = Vec3 {
+            x: 16.0,
+            y: 22.0,
+            z: 0.0,
+        };
+        let mut velocity = Vec3 {
+            x: 0.0,
+            y: -8.0,
+            z: 0.0,
+        };
+        let contact = grid.resolve(
+            &mut position,
+            &mut velocity,
+            Vec3 {
+                x: 5.0,
+                y: 5.0,
+                z: 0.0,
+            },
+        );
+        assert_eq!(position.y, 21.0);
+        assert_eq!(velocity.y, 0.0);
+        assert!(contact.grounded);
+        assert!(!contact.ceiling);
+    }
+
+    #[test]
+    fn stacked_solids_preserve_wall_contact() {
+        let mut grid = CollisionGrid::new(4, 4);
+        let solid = TileCell {
+            flags: tileset::flag::SOLID_MASK,
+            kind: TileKind::Solid,
+            slope: Slope::Flat,
+        };
+        grid.set(2, 0, solid);
+        grid.set(2, 1, solid);
+        let mut position = Vec3 {
+            x: 24.0,
+            y: 16.0,
+            z: 0.0,
+        };
+        let mut velocity = Vec3 {
+            x: 7.0,
+            y: 0.0,
+            z: 0.0,
+        };
+        let contact = grid.resolve(
+            &mut position,
+            &mut velocity,
+            Vec3 {
+                x: 5.0,
+                y: 5.0,
+                z: 0.0,
+            },
+        );
+        assert_eq!(position.x, 27.0);
+        assert_eq!(velocity.x, 0.0);
+        assert!(contact.wall_right);
+        assert!(!contact.wall_left);
+    }
+
     #[test]
     fn world_boundary_is_solid() {
         let g = CollisionGrid::new(2, 2);
