@@ -14067,8 +14067,9 @@ pub unsafe fn nw4r_lyt_text_box_set_font(object: usize, attachment: usize) {
 /// object's `+0xE4..+0xF8` words and `0x8022D2F0` lays out the extents. A local
 /// copy of the record is filled by [`nw4r_lyt_unnamed_lyt_text_box_cpp_calc_string_rect_impl`] and finalised with
 /// `0x802307E0`. The quad is then anchored inside the container's `+0x4C`/
-/// `+0x50` extents using the two factors from [`nw4r_lyt_pane_get_vtx_pos`], with the
-/// remainder/quotient of `u8[+0xBA]` selecting `0`, `0.5` or `1` per axis.
+/// `+0x50` extents from the origin [`nw4r_lyt_pane_get_vtx_pos`] returns: the
+/// text position byte `+0x100` selects `0`, `0.5` or `1` per axis, `% 3` for the
+/// horizontal one and `/ 3` for the vertical one.
 ///
 /// # Original
 /// - Ghidra: `FUN_802AF240` at `0x802AF240` (676 bytes)
@@ -14136,16 +14137,17 @@ pub unsafe fn nw4r_lyt_text_box_get_text_draw_rect(rect: usize, object: usize, r
     let height = Nw4rUtRect::at(rect).unk_c() - Nw4rUtRect::at(rect).unk_4();
     let (first, second) = nw4r_lyt_pane_get_vtx_pos(object);
 
-    // observed 0x802AF410..0x802AF450: the 0.0f/0.5f/1.0f anchor comes from
-    // `u8[object+0x100] % 3`, not from the `nw4r_lyt_pane_get_vtx_pos` pair.
-    let anchor = match Nw4rLytTextBox::at(object).text_position() % 3 {
+    // observed 0x802AF3DC..0x802AF430: horizontal anchor from `u8[object+0x100] % 3`;
+    // 0x802AF434..0x802AF488: vertical anchor from `u8[object+0x100] / 3`.
+    let anchor = |step: u8| match step {
         1 => 0.5f32,
         2 => 1.0f32,
         _ => 0.0f32,
     };
+    let position = Nw4rLytTextBox::at(object).text_position();
 
-    let x = first + (Nw4rLytTextBox::at(object).unk_4c() - width) * anchor;
-    let y = second - (Nw4rLytTextBox::at(object).unk_50() - height) * anchor;
+    let x = first + (Nw4rLytTextBox::at(object).unk_4c() - width) * anchor(position % 3);
+    let y = second - (Nw4rLytTextBox::at(object).unk_50() - height) * anchor(position / 3);
 
     Nw4rUtRect::at(rect).set_unk_0(x);
     Nw4rUtRect::at(rect).set_unk_8(x + width);
@@ -35734,10 +35736,19 @@ pub unsafe fn get_sda_802af6d0() -> u32 {
 /// record's first eight bytes, applies them through `0x8022C9C0`, and sets the
 /// GX blend state with `0x801C86C0(7, 0, 0, 7, 0)`.
 ///
-/// The loop then walks the `+0xD8` buffer, `+0xFE` halfwords at a time. Each
-/// iteration copies the record, clears its `+0x2C`/`+0x30` bounds, asks
+/// The record's cursor (`+0x2C`/`+0x30`) starts at the rectangle's left edge
+/// and its negated top. The line alignment factor is `0`, `0.5` or `1`: from
+/// bits 5..6 of the flags `+0x101` when they are 1, 2 or 3, otherwise from the
+/// text position `+0x100` `% 3`.
+///
+/// The loop then walks the `+0xD8` buffer of `+0xFE` halfwords, one line per
+/// iteration, while the signed count left is above zero (a line can count one
+/// more than is left). Each
+/// iteration copies the record, clears the copy's `+0x2C`/`+0x30` cursor, asks
 /// `0x802AE9C0` for one segment (`f1 = +0x4C`, `(sample, record, buffer,
-/// remaining, flag)`), finalises the local copy with `0x802307E0`, appends the
+/// remaining, flag)`), finalises the local copy with `0x802307E0`, moves the
+/// record's cursor `x` to the rectangle's left edge plus the alignment factor
+/// times the width the line leaves free, appends the
 /// consumed run with `0x80231B70`, repeats the append for the shared
 /// `0x80429B00` record when the segment set its flag byte, and advances the
 /// buffer by `used * 2`.
@@ -35755,13 +35766,11 @@ pub unsafe fn get_sda_802af6d0() -> u32 {
 ///   `4bf19f89 bl 0x801C86C0` at `0x802AE738`,
 ///   `480000c5 bl 0x802AE9C0` at `0x802AE8FC`, and the loop back-edge
 ///   `4181fe88 bc 12,1,0x802AE7F4` at `0x802AE96C`.
-/// - Compiler note: the mode-to-scale ladder at
-///   `0x802AE73C..0x802AE7B8` computes `f30` (0.0/0.5/1.0 from `+0x101`
-///   bits 5..6 or `+0x100 % 3`) and the `sp+0xF8`/`sp+0xFC` origin updates at
-///   `0x802AE7C8..0x802AE938` are dead: neither `f30` nor those two stack
-///   words is read again before the epilogue, and the two words are explicitly
-///   overwritten with zero at `0x802AE8F4`/`0x802AE8F8`. They are documented
-///   here but not reproduced.
+/// - Alignment: the ladder at `0x802AE73C..0x802AE7B8` leaves the factor in
+///   `f30`; `0x802AE7BC..0x802AE7E0` stores the cursor start at `sp+0xF8`/
+///   `sp+0xFC` (the record is at `sp+0xCC`) and the rectangle's width in `f29`;
+///   `0x802AE900..0x802AE938` stores each line's cursor `x`. The zeroes at
+///   `0x802AE8F4`/`0x802AE8F8` go to the local copy (`sp+0x68`), not the record.
 /// - Evidence: `work/wave279/d_dis.txt`; constants `0x8042F088` = 0.0f,
 ///   `0x8042F098` = 0.5f, `0x8042F09C` = 1.0f from `d_consts.mjs`.
 ///
@@ -35785,8 +35794,8 @@ pub unsafe fn get_sda_802af6d0() -> u32 {
 ///
 /// # Confidence
 /// medium-high - every guard, store, virtual slot and call target is literal;
-/// the segment callback's paired-single body and the record's field meanings
-/// stay opaque, and two dead compiler regions are excluded and documented.
+/// the segment callback's paired-single body and some of the record's field
+/// meanings stay opaque.
 pub unsafe fn draw_text_record_run_802ae430(this: usize, descriptor: usize) {
     if Nw4rLytTextBox::at(this).text_buffer() == 0
         || Nw4rLytTextBox::at(this).font() == 0
@@ -35846,9 +35855,27 @@ pub unsafe fn draw_text_record_run_802ae430(this: usize, descriptor: usize) {
     call1(D279_FN_8022C9C0, record_ptr as u32);
     call5(FN_801C86C0, 7, 0, 0, 7, 0);
 
-    let mut remaining = Nw4rLytTextBox::at(this).text_length() as u32;
+    // observed 0x802AE73C..0x802AE7B8: the line alignment factor.
+    let line_step = match (Nw4rLytTextBox::at(this).text_box_flags() >> 5) & 3 {
+        0 => Nw4rLytTextBox::at(this).text_position() % 3,
+        alignment => alignment - 1,
+    };
+    let line_factor = match line_step {
+        1 => 0.5f32,
+        2 => 1.0f32,
+        _ => 0.0f32,
+    };
+
+    // observed 0x802AE7BC..0x802AE7E0: cursor start and rectangle width.
+    let rect_view = Nw4rUtRect::at(rect.as_mut_ptr() as usize);
+    let left = rect_view.unk_0();
+    let rect_width = rect_view.unk_8() - left;
+    Nw4rUtTextWriterBaseWcharT::at(record_ptr).set_unk_2c(left);
+    Nw4rUtTextWriterBaseWcharT::at(record_ptr).set_unk_30(-rect_view.unk_4());
+
+    let mut remaining = Nw4rLytTextBox::at(this).text_length() as i32;
     let mut buffer = Nw4rLytTextBox::at(this).text_buffer() as usize;
-    while remaining != 0 {
+    while remaining > 0 {
         let mut local = crate::platform::GuestLocal::new( [0u32; 25]);
         let local_ptr = local.as_mut_ptr() as usize;
         let mut word = 0;
@@ -35869,11 +35896,15 @@ pub unsafe fn draw_text_record_run_802ae430(this: usize, descriptor: usize) {
             sample.as_mut_ptr() as u32,
             local_ptr as u32,
             buffer as u32,
-            remaining,
+            remaining as u32,
             flag.as_mut_ptr() as u32,
         );
+        let line_width = sample[2] - sample[0];
 
         call2(FN_802307E0, local_ptr as u32, 0xffff_ffff);
+        // observed 0x802AE91C..0x802AE938: the line's cursor x.
+        Nw4rUtTextWriterBaseWcharT::at(record_ptr)
+            .set_unk_2c(left + line_factor * (rect_width - line_width));
         call3(D279_FN_80231B70, record_ptr as u32, buffer as u32, used);
         if flag[0] != 0 {
             call3(
@@ -35884,7 +35915,7 @@ pub unsafe fn draw_text_record_run_802ae430(this: usize, descriptor: usize) {
             );
         }
 
-        remaining = remaining.wrapping_sub(used);
+        remaining = remaining.wrapping_sub(used as i32);
         buffer = buffer.wrapping_add(used as usize * 2);
     }
 

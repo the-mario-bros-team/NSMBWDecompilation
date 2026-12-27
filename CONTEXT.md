@@ -375,6 +375,11 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
 
 ## Handoff log (newest first)
 
+- **2026-12-26, Claude (mothy), text drawing in `src/render/gx_band.rs`:** the errors the `gx::host_rlyt` text entry
+  below names are fixed after the P1 listing (branch `team/textpane`). `0x802AE430` now sets the cursor start and each
+  line's alignment (flags `+0x101` bits 5..6, else text position `% 3`) and loops while the signed count is above
+  zero; `0x802AF240` takes text position `/ 3` for the vertical anchor. The rest of both bodies matches the listing.
+  Checked by listing and `check --lib` only, not run; `0x802AE430` has no `native-hooks` entry.
 - **2026-12-26, Claude (mothy), lost float values:** 13 bodies passed no float where the original leaves one in
   `f1`..`f6` for the next call (the `0x800F02C0` bug class); fixed in `src/` only (`c194808b`). World 1-1 on a USA
   revision 2 copy with the changed addresses switched: 98/98 RAM hashes equal to the unswitched run, 14 calls
