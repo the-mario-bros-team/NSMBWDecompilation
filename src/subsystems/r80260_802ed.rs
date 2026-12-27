@@ -8783,8 +8783,9 @@ pub unsafe fn rebuild_column_records_8027ce00(this: u32) -> u32 {
     let selected = platform::call2(0x8027_DDD0, this, base_view.unk_814());
     if selected == 0 {
         let mut entry = base;
-        let mut index = 0u32;
-        while index < base_view.unk_810() {
+        // observed: `cmp`, not `cmpl`: this count and the two below are signed.
+        let mut index = 0i32;
+        while index < base_view.unk_810() as i32 {
             let slot = Obj8027dec0Record::at(entry).unk_818();
             if slot != 0 {
                 platform::call2(0x8027_BDB0, base_view.unk_804(), slot);
@@ -8855,8 +8856,8 @@ pub unsafe fn rebuild_column_records_8027ce00(this: u32) -> u32 {
     };
 
     let mut entry = base + 0xB58;
-    let mut index = 0u32;
-    while index < base_view.entry_count() {
+    let mut index = 0i32;
+    while index < base_view.entry_count() as i32 {
         if Obj8027dec0Record::at(entry).unk_0() != 0 {
             request_ptr_view.set_unk_0(base_view.unk_c0());
             request_ptr_view.set_unk_4(1);
@@ -8865,8 +8866,8 @@ pub unsafe fn rebuild_column_records_8027ce00(this: u32) -> u32 {
             request_ptr_view.set_unk_10(0);
             request_ptr_view.set_unk_14(column_scale);
 
-            let columns = Obj8027dec0Record::at(entry).unk_c();
-            let mut column = 0u32;
+            let columns = Obj8027dec0Record::at(entry).unk_c() as i32;
+            let mut column = 0i32;
             while column < columns {
                 let mut source = 0u32;
                 if column < 2 {

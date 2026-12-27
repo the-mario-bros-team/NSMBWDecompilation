@@ -1668,7 +1668,8 @@ pub unsafe fn snap_phase_to_grid_8070f9c0(f1: f32, anchor: usize, step: usize) -
 
     let reference = platform::read_f32(anchor);
     let quotient = (reference - f1) / step_value;
-    let mut value = f1 + step_value * (quotient as i32 as f32);
+    // `fctiwz` gives the integer minimum for NaN, where `as i32` gives 0.
+    let mut value = f1 + step_value * (crate::rel_fill::fctiwz(quotient) as i32 as f32);
 
     if step_value > 0.0 {
         while value < reference {

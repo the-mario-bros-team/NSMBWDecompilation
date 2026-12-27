@@ -582,6 +582,11 @@ pub unsafe fn da_en_himan_bros_execute_state_jump_attack_ed(actor: usize) {
             platform::read_u32(rel(DAT_80B2DC98)),
         ]);
         let scale = GuestLocal::new([platform::read_u32(rel(DAT_80B2DCA0)); 3]);
+        // observed: the model step above ends in 0x80248D20, which saves this
+        // function's `r30` (the actor) at this frame's `r1-0x48`. It stays there
+        // as a stack leftover that `mEf::createEffect` builds its effect over.
+        let spill = GuestLocal::at_frame(0xFFFF_FFB8, actor as u32);
+        let _ = spill.as_ptr();
         call5(
             M_EF_CREATE_EFFECT,
             rel(STR_WM_EN_LANDSMOKE) as u32,

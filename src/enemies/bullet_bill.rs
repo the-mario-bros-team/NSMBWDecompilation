@@ -1671,13 +1671,14 @@ pub unsafe fn bullet_bill_mark_pair_and_store_point_past_max_coords_80aa7680(_th
     let second_x = second_body.pos().x();
 
     let distance_x = (first_x - second_x).abs();
-    first_killer.set_meet_x((if first_x < second_x {
+    // observed: `cror 2,1,2` at 0x80AA76E0: the first arm is taken on `>=`.
+    first_killer.set_meet_x((if first_x >= second_x {
             second_x + half * distance_x
         } else {
             first_x + half * distance_x
         }).to_bits());
     let distance_y = (first_y - second_y).abs();
-    first_killer.set_meet_y((if first_y < second_y {
+    first_killer.set_meet_y((if first_y >= second_y {
             second_y + half * distance_y
         } else {
             first_y + half * distance_y

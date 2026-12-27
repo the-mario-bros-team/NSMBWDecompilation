@@ -1022,10 +1022,12 @@ unsafe fn push_apart(address: usize, overlap: f32) {
 }
 
 /// Marks the other bullet as pushed and records the pair once.
-unsafe fn mark_pushed(this: usize, other: usize) {
-    write_u32(other + 0x9CC, 1);
-    if read_u32(other + 0x9D8) == 0 {
-        call2(platform::rel(0x80AA_7680usize), this as u32, other as u32);
+///
+/// `0x80AA7680` also takes the bullet hit in `r5`, loaded at `0x80AA7324` and still there.
+unsafe fn mark_pushed(this: usize, owner: usize, other: usize) {
+    write_u32(owner + 0x9CC, 1);
+    if read_u32(owner + 0x9D8) == 0 {
+        call3(platform::rel(0x80AA_7680usize), this as u32, owner as u32, other as u32);
     }
 }
 
@@ -1056,11 +1058,11 @@ pub unsafe fn bullet_contact_80aa7300(this: usize, mine: usize, theirs: usize) {
     let dy = read_f32(mine + 0x8C);
     if other_kind == 0x7F {
         push_apart(owner + 0xB0, dy);
-        mark_pushed(this, owner);
+        mark_pushed(this, owner, other);
     } else if owner_kind == 0x80 && other_kind == 0x80 {
         push_apart(owner + 0xAC, dx);
         push_apart(owner + 0xB0, dy);
-        mark_pushed(this, owner);
+        mark_pushed(this, owner, other);
     } else if other_kind == 0x81 {
         if read_u8(this + 0x348) != read_u8(other + 0x348) {
             clash(this, stack + 8);

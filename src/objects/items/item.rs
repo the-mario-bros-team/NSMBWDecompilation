@@ -519,12 +519,18 @@ pub unsafe fn spawn_item_landing_smoke_80a86070(actor: usize) {
     }
     // observed: f1 = x + centre x, f2 = y + centre y (also stored at r1+8/+0xC).
     let probe = crate::platform::guest_fn!(FN_80075270, fn(u32, u32, f32, f32) -> u32);
-    if probe(
+    let in_water = probe(
         DActor::at(actor).layer() as u32,
         0,
         DBaseActor::at(actor).pos().x() + DBaseActor::at(actor).center_offset().x(),
         DBaseActor::at(actor).pos().y() + DBaseActor::at(actor).center_offset().y(),
-    ) != 0 {
+    );
+    // observed: 0x80075270 saves this function's `r30`/`r31` (the actor and
+    // `kind`) at its `r1+0x38`/`+0x3C`, this frame's `r1-0x48`. They stay there
+    // as stack leftovers that `mEf::createEffect` builds its effect over.
+    let spill = crate::platform::GuestLocal::at_frame(0xFFFF_FFB8, [actor as u32, kind as u32]);
+    let _ = spill.as_ptr();
+    if in_water != 0 {
         kind = 2;
     }
     call5(

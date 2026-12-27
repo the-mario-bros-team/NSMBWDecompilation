@@ -1351,7 +1351,8 @@ pub unsafe fn create_806b4960() -> u32 {
 pub unsafe fn call_slot_284_806b4dc0(this: usize) -> f32 {
     let object_60 = read_u32(this + 0x60) as usize;
     let method = read_u32(object_60 + 0x284) as usize;
-    let result = call1(method, this as u32);
+    // The method's result is `f1`, not `r3`.
+    let result = platform::guest_fn!(method, fn(u32) -> f32)(this as u32);
     let global = read_f32(platform::rel(0x807C_AAA8usize));
     (f64::from(global) * f64::from(result)) as f32
 }
