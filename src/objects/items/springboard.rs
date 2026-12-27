@@ -771,10 +771,9 @@ pub unsafe fn execute_state_carry_up_throw(actor: usize) {
         );
     }
 
-    // observed: the mask is `0x15 << (u8 at +0x348)`; PowerPC `slw` yields 0
-    // for a shift of 32 or more, which `checked_shl` reproduces.
+    // slw uses six count bits and returns zero for counts 32 through 63.
     let shift = crate::game::layouts::DActor::at(actor as usize).facing() as u32;
-    let mask = crate::game::layouts::DActor::at(actor as usize).bc().unk_88() & 0x15u32.checked_shl(shift).unwrap_or(0);
+    let mask = crate::game::layouts::DActor::at(actor as usize).bc().unk_88() & 0x15u32.checked_shl(shift & 63).unwrap_or(0);
     if mask != 0 {
         crate::game::layouts::DActor::at(actor as usize).set_facing(crate::game::layouts::DActor::at(actor as usize).facing() ^ 1);
         crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(-crate::game::layouts::DBaseActor::at(actor as usize).speed().x());
