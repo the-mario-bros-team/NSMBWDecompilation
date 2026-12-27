@@ -6469,32 +6469,37 @@ const MSG_WBC_GET_TGC_WEIGHT_DUMMY: u32 = 0x8034_3AD8;
 /// # Confidence
 /// high - the count test, clear/copy and head wrap are identical in all three
 /// bodies and match [`wpa_di_send_set_report_type`].
-unsafe fn kpad_ring_insert_block(ring: usize, block: &[u8; 0x30]) -> bool {
-    // The game reads these through their addresses: guest copies.
-    let block = crate::platform::GuestLocal::new(*block);
+unsafe fn kpad_ring_insert_block(ring: usize, offset: u32, block: &[u8; 0x30]) -> bool {
+    let block = crate::platform::GuestLocal::at_frame(offset, *block);
+    let source = block.as_ptr() as u32;
+    let disable = crate::platform::guest_fn!(0x801B_1140usize, fn() -> u32);
     // observed: the original takes the outer lock, then the count helper takes
     // the same lock again; the inner token is restored before the insert.
-    let token = disable_interrupts();
-    let count_token = disable_interrupts();
-    let capacity = WpadRingHeader801e4a40::at(ring).unk_8();
-    let count = kpad_ring_count(ring);
-    restore_interrupts(count_token);
+    let token = disable();
+    let count_token = disable();
+    let count = kpad_ring_count(ring) as i8 as i32 as u32;
+    platform::call1(0x801B_1180, count_token);
 
+    let capacity = WpadRingHeader801e4a40::at(ring).unk_8();
     let inserted = capacity.wrapping_sub(1) != count;
     if inserted {
+        let slot = || {
+            let head = WpadRingHeader801e4a40::at(ring).unk_1() as i8 as i32;
+            let base = WpadRingHeader801e4a40::at(ring).unk_4();
+            base.wrapping_add((head * 0x30) as u32)
+        };
+        platform::call3(MEMSET, slot(), 0, 0x30);
+        platform::call3(MEMCPY, slot(), source, 0x30);
         let head = WpadRingHeader801e4a40::at(ring).unk_1();
-        let base = WpadRingHeader801e4a40::at(ring).unk_4() as usize;
-        let slot = base + head as usize * 0x30;
-        platform::call3(MEMSET, slot as u32, 0, 0x30);
-        platform::call3(MEMCPY, slot as u32, block.as_ptr() as u32, 0x30);
-        let next = if head as u32 == capacity.wrapping_sub(1) {
+        let capacity = WpadRingHeader801e4a40::at(ring).unk_8();
+        let next = if head as i8 as i32 as u32 == capacity.wrapping_sub(1) {
             0
         } else {
             head.wrapping_add(1)
         };
         WpadRingHeader801e4a40::at(ring).set_unk_1(next);
     }
-    restore_interrupts(token);
+    platform::call1(0x801B_1180, token);
     inserted
 }
 
@@ -6767,15 +6772,18 @@ pub unsafe fn wpad_calc_radio_quality(channel: u32) {
 /// high - the block layout is proven by the sibling read/write builders and the
 /// call sites.
 pub unsafe fn wpa_di_send_write_data_cmd(ring: usize, value: u8, register: u32, callback: u32) -> bool {
-    let mut block = kpad_cmd_block(0x16);
-    kpad_block_set_u32(&mut block, 4, register);
-    block[8] = 1;
-    block[9] = value;
-    kpad_block_set_u16(&mut block, 0x1A, 0x0015);
+    let mut block = crate::platform::GuestLocal::at_frame_unwritten(0x10, [0u8; 0x30]);
+    let register_slot = crate::platform::GuestLocal::at_frame(0xC, register);
+    let length_slot = crate::platform::GuestLocal::at_frame(9, 1u8);
+    kpad_block_set_u32(&mut block, 0, 0x16);
+    kpad_block_set_u16(&mut block, 0x1A, 0x15);
     kpad_block_set_u32(&mut block, 0x2C, callback);
-    // unknown: bytes +0x0A..+0x19 and +0x1C..+0x2B are stale stack data in the
-    // original; the zeroed block keeps host runs deterministic.
-    kpad_ring_insert_block(ring, &block)
+    let dst = block.as_mut_ptr() as u32;
+    platform::call3(MEMCPY, dst + 4, register_slot.as_ptr() as u32, 4);
+    platform::call3(MEMCPY, dst + 8, length_slot.as_ptr() as u32, 1);
+    let payload = crate::platform::GuestLocal::at_frame(8, value);
+    platform::call3(MEMCPY, dst + 9, payload.as_ptr() as u32, 1);
+    kpad_ring_insert_block(ring, 0x40, &block)
 }
 
 /// Queues one extension-register write with a caller buffer.
@@ -6819,20 +6827,17 @@ pub unsafe fn wpa_di_send_write_data(
     register: u32,
     callback: u32,
 ) -> bool {
-    let mut block = crate::platform::GuestLocal::new( kpad_cmd_block(0x16));
-    kpad_block_set_u32(&mut block, 4, register);
-    block[8] = (len & 0x1F) as u8;
-    platform::call3(
-        MEMCPY,
-        block.as_mut_ptr().add(9) as u32,
-        buffer,
-        len,
-    );
-    kpad_block_set_u16(&mut block, 0x1A, 0x0015);
+    let mut block = crate::platform::GuestLocal::at_frame_unwritten(0x40, [0u8; 0x30]);
+    let register_slot = crate::platform::GuestLocal::at_frame(8, register);
+    let length_slot = crate::platform::GuestLocal::at_frame(0xC, (len & 0x1F) as u8);
+    kpad_block_set_u32(&mut block, 0, 0x16);
+    kpad_block_set_u16(&mut block, 0x1A, 0x15);
     kpad_block_set_u32(&mut block, 0x2C, callback);
-    // unknown: the bytes not covered by the payload are stale stack data in the
-    // original; the zeroed block keeps host runs deterministic.
-    kpad_ring_insert_block(ring, &block)
+    let dst = block.as_mut_ptr() as u32;
+    platform::call3(MEMCPY, dst + 4, register_slot.as_ptr() as u32, 4);
+    platform::call3(MEMCPY, dst + 8, length_slot.as_ptr() as u32, 1);
+    platform::call3(MEMCPY, dst + 9, buffer, len);
+    kpad_ring_insert_block(ring, 0x10, &block)
 }
 
 /// Queues one extension-register read into a caller buffer.
@@ -6873,17 +6878,19 @@ pub unsafe fn wpa_di_send_read_data(
     register: u32,
     callback: u32,
 ) -> bool {
-    let mut block = kpad_cmd_block(0x17);
-    kpad_block_set_u32(&mut block, 4, register);
-    kpad_block_set_u16(&mut block, 8, len);
+    let mut block = crate::platform::GuestLocal::at_frame_unwritten(0x40, [0u8; 0x30]);
+    let register_slot = crate::platform::GuestLocal::at_frame(0xC, register);
+    let length_slot = crate::platform::GuestLocal::at_frame(8, len);
+    kpad_block_set_u32(&mut block, 0, 0x17);
     kpad_block_set_u16(&mut block, 0x1A, 6);
-    kpad_block_set_u32(&mut block, 0x1C, buffer);
-    kpad_block_set_u16(&mut block, 0x20, len);
-    kpad_block_set_u32(&mut block, 0x24, register);
     kpad_block_set_u32(&mut block, 0x2C, callback);
-    // unknown: the remaining bytes are stale stack data in the original; the
-    // zeroed block keeps host runs deterministic.
-    kpad_ring_insert_block(ring, &block)
+    let dst = block.as_mut_ptr() as u32;
+    platform::call3(MEMCPY, dst + 4, register_slot.as_ptr() as u32, 4);
+    platform::call3(MEMCPY, dst + 8, length_slot.as_ptr() as u32, 2);
+    kpad_block_set_u32(&mut block, 0x1C, buffer);
+    kpad_block_set_u16(&mut block, 0x20, *length_slot);
+    kpad_block_set_u32(&mut block, 0x24, *register_slot);
+    kpad_ring_insert_block(ring, 0x10, &block)
 }
 
 /// Clears a command ring: both indices and every 0x30-byte slot.
