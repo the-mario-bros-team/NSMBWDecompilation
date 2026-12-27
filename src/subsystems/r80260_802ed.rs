@@ -5811,8 +5811,17 @@ pub unsafe fn interpolate_projected_vertex_802bf210(
     let y = position[1];
     let z = position[2];
     let step = t - z / (z - projected[2]);
-    obj802bf210.set_unk_4(y + step * (y - projected[1]));
-    obj802bf210.set_unk_0(x + step * (x - projected[0]));
+    let interpolate = |value: f32, end: f32| {
+        let delta = value - end;
+        let scaled = if step.is_nan() { step } else { step * delta };
+        if value.is_nan() {
+            f32::from_bits(value.to_bits() | 0x0040_0000)
+        } else {
+            value + scaled
+        }
+    };
+    obj802bf210.set_unk_4(interpolate(y, projected[1]));
+    obj802bf210.set_unk_0(interpolate(x, projected[0]));
     obj802bf210.set_unk_8(t);
 }
 
@@ -6899,10 +6908,16 @@ unsafe fn build_effect_matrix(this: usize) {
     // The mirrored operands have opposite signs. Preserve the first NaN's
     // sign and payload when both operands are NaN.
     let width = if f27.is_nan() { f27 } else { f27 - f28 };
-    let s = 1.0 / (width * scale);
+    let scaled_width = if width.is_nan() { width } else { width * scale };
+    let s = 1.0 / scaled_width;
     let p48 = obj_build_effect_matrix.unk_48();
     obj_build_effect_matrix.set_unk_8(0.0);
-    obj_build_effect_matrix.set_unk_4((two * p48) * s);
+    let twice_near = two * p48;
+    obj_build_effect_matrix.set_unk_4(if twice_near.is_nan() {
+        twice_near
+    } else {
+        twice_near * s
+    });
     let scale = platform::guest_fn!(0x802B_F060usize, fn() -> f32)();
     let p48 = obj_build_effect_matrix.unk_48();
     let p4c = obj_build_effect_matrix.unk_4c();
@@ -17007,9 +17022,11 @@ pub unsafe fn scale_point_by_extents_802bfd40(out: usize, src: usize, point: usi
     let u = (point_view.unk_0() - bx) / bx;
     let v = (by - point_view.unk_4()) / by;
     let factor = scale * src_view.unk_5c();
+    let horizontal = src_view.unk_60() * factor;
+    // The DOL scales the extents first, then multiplies by the normalized point.
     out_view.set_z(-scale);
-    out_view.set_x(u * src_view.unk_60() * factor);
-    out_view.set_y(v * factor);
+    out_view.set_y(if v.is_nan() { v } else { v * factor });
+    out_view.set_x(if u.is_nan() { u } else { u * horizontal });
 }
 
 /// Constant `0` result.

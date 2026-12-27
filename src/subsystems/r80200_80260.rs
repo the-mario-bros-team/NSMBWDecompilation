@@ -4945,6 +4945,18 @@ unsafe fn p84_format(
     format: u32,
     args: u32,
 ) -> (usize, u32) {
+    let (buffer, length, _) = p84_format_inner(false, stage, capacity, formatter, format, args);
+    (buffer, length)
+}
+
+unsafe fn p84_format_inner(
+    reserve_stack: bool,
+    stage: usize,
+    capacity: usize,
+    formatter: usize,
+    format: u32,
+    args: u32,
+) -> (usize, u32, u32) {
     let capacity_addr = capacity;
     let capacity = read_u32(capacity_addr);
     let fallback = crate::platform::GuestLocal::at_frame_unwritten(
@@ -4952,18 +4964,28 @@ unsafe fn p84_format(
         [0u8; 0x800],
     );
     let mut buffer = read_u32(stage) as usize;
+    let stack_size = if reserve_stack && buffer == 0 {
+        capacity
+    } else {
+        0
+    };
     if buffer == 0 {
         buffer = fallback.as_mut_ptr() as usize;
     }
 
-    let written = platform::call4(formatter, buffer as u32, capacity, format, args);
+    let written: u32 = crate::ui::lyt::text_buffer_call(
+        formatter,
+        [buffer as u32, capacity, format, args],
+        buffer as u32,
+        stack_size,
+    );
     let limit = read_u32(capacity_addr).wrapping_sub(1);
     let length = if (written as i32) > limit as i32 {
         limit
     } else {
         written
     };
-    (buffer, length)
+    (buffer, length, stack_size)
 }
 
 /// Formats one variadic line and measures its bounding box with
@@ -5009,7 +5031,8 @@ pub unsafe fn measure_formatted_text_rect_8022e3d0(this: usize, rect: u32, forma
     );
     let copy = crate::platform::GuestLocal::at_frame_unwritten(0x74, [0u32; 0x19]);
     let base = copy.as_mut_ptr() as usize;
-    let (buffer, length) = p84_format(
+    let (buffer, length, stack_size) = p84_format_inner(
+        true,
         P84_TEXT_SCRATCH,
         P84_TEXT_SIZE,
         P84_SNPRINTF,
@@ -5017,7 +5040,12 @@ pub unsafe fn measure_formatted_text_rect_8022e3d0(this: usize, rect: u32, forma
         list.as_ptr() as u32,
     );
     p84_copy_stream(this, base);
-    platform::call4(P84_RENDER_TEXT, base as u32, rect, buffer as u32, length);
+    crate::ui::lyt::text_buffer_call::<()>(
+        P84_RENDER_TEXT,
+        [base as u32, rect, buffer as u32, length],
+        buffer as u32,
+        stack_size,
+    );
     platform::call2(P84_DISPOSE, base as u32, 0);
 }
 
@@ -5050,19 +5078,24 @@ pub unsafe fn measure_formatted_text_rect_8022e3d0(this: usize, rect: u32, forma
 /// medium - the format, copy, appender, two copies back and return are literal.
 pub unsafe fn append_formatted_text_8022ed10(this: usize, format: u32, args: u32) -> f32 {
     let obj8022ed10 = Obj8022ed10::at(this);
-    let (buffer, length) = p84_format(
+    let (buffer, length, stack_size) = p84_format_inner(
+        true,
         P84_TEXT_SCRATCH,
         P84_TEXT_SIZE,
         P84_SNPRINTF,
         format,
         args,
     );
-    let mut copy = crate::platform::GuestLocal::new([0u32; 0x19]);
+    let mut copy = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 0x19]);
     let base = copy.as_mut_ptr() as usize;
     let base_view = Obj8022ed10Base::at(base);
     p84_copy_stream(this, base);
-    let append = crate::platform::guest_fn!(P84_TEXT_APPEND, fn(u32, u32, u32, u32) -> f32);
-    let width = append(base as u32, buffer as u32, length, 0);
+    let width = crate::ui::lyt::text_buffer_call(
+        P84_TEXT_APPEND,
+        [base as u32, buffer as u32, length, 0],
+        buffer as u32,
+        stack_size,
+    );
     obj8022ed10.set_unk_2c(base_view.unk_2c());
     obj8022ed10.set_unk_30(base_view.unk_30());
     platform::call2(P84_DISPOSE, base as u32, 0);
@@ -5109,7 +5142,8 @@ pub unsafe fn measure_formatted_text_80230950(this: usize, format: u32, args: u3
     let seed = platform::read_f32(P84_RECT_SEED);
     let rect = crate::platform::GuestLocal::at_frame(0x78, [seed; 4]);
     let edges = rect.as_mut_ptr() as usize;
-    let (buffer, length) = p84_format(
+    let (buffer, length, stack_size) = p84_format_inner(
+        true,
         P84_CONSOLE_STAGE,
         P84_CONSOLE_CAPACITY,
         P84_FORMAT,
@@ -5117,12 +5151,11 @@ pub unsafe fn measure_formatted_text_80230950(this: usize, format: u32, args: u3
         list.as_ptr() as u32,
     );
     p84_copy_stream(this, base);
-    platform::call4(
+    crate::ui::lyt::text_buffer_call::<()>(
         P84_MEASURE_TEXT,
-        base as u32,
-        edges as u32,
+        [base as u32, edges as u32, buffer as u32, length],
         buffer as u32,
-        length,
+        stack_size,
     );
     platform::call2(P84_DISPOSE, base as u32, 0);
     rect[2] - rect[0]
@@ -5168,7 +5201,8 @@ pub unsafe fn measure_formatted_text_80230b60(this: usize, format: u32, args: u3
     let seed = platform::read_f32(P84_RECT_SEED);
     let rect = crate::platform::GuestLocal::at_frame(0x78, [seed; 4]);
     let edges = rect.as_mut_ptr() as usize;
-    let (buffer, length) = p84_format(
+    let (buffer, length, stack_size) = p84_format_inner(
+        true,
         P84_CONSOLE_STAGE,
         P84_CONSOLE_CAPACITY,
         P84_FORMAT,
@@ -5176,12 +5210,11 @@ pub unsafe fn measure_formatted_text_80230b60(this: usize, format: u32, args: u3
         list.as_ptr() as u32,
     );
     p84_copy_stream(this, base);
-    platform::call4(
+    crate::ui::lyt::text_buffer_call::<()>(
         P84_MEASURE_TEXT,
-        base as u32,
-        edges as u32,
+        [base as u32, edges as u32, buffer as u32, length],
         buffer as u32,
-        length,
+        stack_size,
     );
     platform::call2(P84_DISPOSE, base as u32, 0);
     rect[3] - rect[1]
@@ -5223,7 +5256,8 @@ pub unsafe fn measure_formatted_text_rect_80230d70(this: usize, rect: u32, forma
     );
     let copy = crate::platform::GuestLocal::at_frame_unwritten(0x74, [0u32; 0x19]);
     let base = copy.as_mut_ptr() as usize;
-    let (buffer, length) = p84_format(
+    let (buffer, length, stack_size) = p84_format_inner(
+        true,
         P84_CONSOLE_STAGE,
         P84_CONSOLE_CAPACITY,
         P84_FORMAT,
@@ -5231,7 +5265,12 @@ pub unsafe fn measure_formatted_text_rect_80230d70(this: usize, rect: u32, forma
         list.as_ptr() as u32,
     );
     p84_copy_stream(this, base);
-    platform::call4(P84_MEASURE_TEXT, base as u32, rect, buffer as u32, length);
+    crate::ui::lyt::text_buffer_call::<()>(
+        P84_MEASURE_TEXT,
+        [base as u32, rect, buffer as u32, length],
+        buffer as u32,
+        stack_size,
+    );
     platform::call2(P84_DISPOSE, base as u32, 0);
 }
 

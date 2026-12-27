@@ -5455,9 +5455,8 @@ pub unsafe fn all_table_ids_set_800fe060() -> u32 {
 pub unsafe fn all_table_ids_ready_800fe110() -> u32 {
     let header = crate::runtime::os::call0_ret(0x800F_E050);
     let header_view = Obj800fe110::at(header as usize);
-    let records = header_view.unk_0() as u32;
     let mut entry = 0u32;
-    while entry < records {
+    while entry < header_view.unk_0() as u32 {
         let base = header_view.unk_4();
         let record = base.wrapping_add(entry.wrapping_mul(8));
         let record_view = Obj800e3710::at(record as usize);
@@ -5466,7 +5465,7 @@ pub unsafe fn all_table_ids_ready_800fe110() -> u32 {
             let ids = record_view.unk_4();
             let mut index = count.wrapping_sub(1);
             let mut address = ids.wrapping_add(index.wrapping_mul(2));
-            while index != 0 {
+            while (index as i32) >= 0 {
                 let id = platform::read_u16(address as usize) as u32;
                 if platform::call1(0x8008_F610, id) == 0 {
                     return 0;
@@ -5822,10 +5821,10 @@ pub unsafe fn set_anim_frames_by_name_800f0440(this: u32, name: u32, flag: u32) 
 /// the flag are unnamed.
 pub unsafe fn set_object_flag_800f1710(this: u32, flag: u32) {
     let word = platform::read_u32(0x8042_8794);
-    if platform::call2(0x800F_0F70, this, word) != 0 {
+    if platform::call2(0x800F_0F70, this, word) == 0 {
         return;
     }
-    let key = platform::call2(0x800F_0F30, this, word);
+    let key = platform::call2(0x800F_0F30, this, platform::read_u32(0x8042_8794));
     let lookup = platform::call1(0x8016_8400, this.wrapping_add(8));
     let mut slot = platform::GuestLocal::at_frame(0x08, lookup);
     let object = platform::call2(0x8023_B2A0, slot.as_ptr() as u32, key);
@@ -6508,8 +6507,7 @@ pub unsafe fn init_pole_rope_800d2610(
     platform::call3(0x8016_0AD0, this.wrapping_add(0x34), 0, 8);
     d_pole_rope.set_unk_3c(arg5 as u8);
     platform::call1(0x800D_2510, this);
-    platform::call1(0x800D_2690, this);
-    this
+    platform::call1(0x800D_2690, this)
 }
 
 // ---------------------------------------------------------------------------
@@ -7171,7 +7169,7 @@ pub unsafe fn step_map_enemy_wait_countdown_800f7b40(this: u32) {
     }
 
     let mode = base_view.unk_6c8() as i32;
-    if mode < 0 {
+    if mode <= 0 {
         let vtable = base_view.unk_60() as usize;
         if platform::call1(platform::read_u32(vtable + 0x80) as usize, this) == 0 {
             return;
@@ -7208,7 +7206,6 @@ pub unsafe fn step_map_enemy_wait_countdown_800f7b40(this: u32) {
 
         let vtable = base_view.unk_60() as usize;
         platform::call1(platform::read_u32(vtable + 0x7C) as usize, this);
-        return;
     }
 
     let count = base_view.unk_6c8();
@@ -8352,9 +8349,9 @@ pub unsafe fn set_timed_switch_flag_800e41c0(
 ) {
     let base = masks as usize;
     let base_view = Obj800e4010::at(base);
-    let entry = base + index as usize * 4;
+    let entry = base + (index as u8 as usize) * 4;
     let entry_view = Obj800e41c0::at(entry);
-    let byte_addr = base + index as usize + 0x588;
+    let byte_addr = masks.wrapping_add(index).wrapping_add(0x588) as usize;
     let mask = shift64(index);
     let high = (mask >> 32) as u32;
     let low = mask as u32;
@@ -8401,7 +8398,7 @@ pub unsafe fn set_timed_switch_flag_800e41c0(
         write_u8(byte_addr, read_u8(byte_addr) & 0xFE);
         flag_bit1();
     } else {
-        set_mask(true);
+        set_mask(false);
         store();
         write_u8(byte_addr, read_u8(byte_addr) | 1);
         flag_bit1();
@@ -9794,10 +9791,10 @@ pub unsafe fn noop_800fa620() {}
 /// literal; the state roles are inferred from their names.
 pub unsafe fn change_line_state_by_left_unit_800c1580(this: u32) {
     let obj800c1580 = Obj800c1580::at(this as usize);
-    obj800c1580.set_unk_6a(0);
     let fmod = platform::guest_fn!(0x802E_8614, fn(f64, f64) -> f64);
-    let reduced = fmod(obj800c1580.angle() as f64, 2.75);
-    if reduced <= -0.1 || reduced >= 0.1 {
+    let reduced = fmod(obj800c1580.angle() as f64, 16.0);
+    obj800c1580.set_unk_6a(0);
+    if !(reduced > -0.1f32 as f64 && reduced < 0.1f32 as f64) {
         let vtable = obj800c1580.unk_6c() as usize;
         platform::call2(
             platform::read_u32(vtable + crate::game::vslot::S_STATE_STATE_MGR_CHANGE_STATE) as usize,
@@ -10327,11 +10324,11 @@ pub unsafe fn advance_line_until_x_800c12f0(this: u32, target: f32, step: f32) -
     let restore = obj800c12f0.restore_value();
     let magnitude = step.abs();
 
-    let mut first = platform::GuestLocal::new([0.0f32; 2]);
+    let mut first = platform::GuestLocal::at_frame_unwritten(0x30, [0.0f32; 2]);
     platform::call2(0x800C_12B0, first.as_mut_ptr() as u32, this);
     let x = first[0];
 
-    let mut second = platform::GuestLocal::new([0.0f32; 2]);
+    let mut second = platform::GuestLocal::at_frame_unwritten(0x28, [0.0f32; 2]);
     platform::call2(0x800C_12B0, second.as_mut_ptr() as u32, this);
     let mut y = second[1];
 
@@ -10344,14 +10341,17 @@ pub unsafe fn advance_line_until_x_800c12f0(this: u32, target: f32, step: f32) -
     let signed_step = if target > x { magnitude } else { -magnitude };
     let _ = set_angle(this, signed_step);
 
+    let offset = if target > x { 0x20 } else { 0x10 };
+    let mut first = platform::GuestLocal::at_frame_unwritten(offset, [0.0f32; 2]);
+    let mut second = platform::GuestLocal::at_frame_unwritten(offset - 8, [0.0f32; 2]);
     let mut current_x = x;
     let mut guard = 0x4000u32;
     loop {
-        if current_x > target {
+        if !(current_x <= target) {
             break;
         }
         let child = p119_vcall0(this.wrapping_add(0x6C), 0x28);
-        if p119_vcall1(child, 0x10, 0x8036_1C50) != 0 {
+        if p119_vcall1(child, 0x10, 0x8035_8E50) != 0 {
             break;
         }
         let _ = advance(this);
@@ -10693,7 +10693,7 @@ pub unsafe fn adjust_yoshi_joint_matrix_800ff320(this: u32, mode: u32, matrix_pt
 
     if mode.wrapping_sub(18) <= 5 {
         let record = obj800ff320.record();
-        if Obj800ff230Holder::at(record as usize).unk_294() == 1 {
+        if Obj800ff230Holder::at(record as usize).unk_294() != 1 {
             return;
         }
         let matrix = platform::GuestLocal::at_frame_unwritten(0x90, [0u32; 12]);
@@ -10707,7 +10707,7 @@ pub unsafe fn adjust_yoshi_joint_matrix_800ff320(this: u32, mode: u32, matrix_pt
             if changed == 0 {
                 platform::call1(0x801C_04D0, read_u32(matrix_ptr as usize));
             } else {
-                platform::call2(0x801C_0500, matrix_at, read_u32(matrix_ptr as usize));
+                platform::call2(0x801C_0500, changed, read_u32(matrix_ptr as usize));
             }
         }
         return;
@@ -13222,19 +13222,20 @@ pub unsafe fn init_record_cursor_for_current_index_800d0010(this: u32, a: u32, b
 pub unsafe fn marshal_object_to_save_800e0c20(source: usize) -> u32 {
     let source_view = Obj800e0c20Source::at(source);
     let image = platform::call1(0x800C_FBB0, source as u32) as usize;
-    let buffer = crate::platform::GuestLocal::at_frame_unwritten(0x20, [0u8; 0x3FA0]);
-    let dest = buffer.as_mut_ptr() as usize;
+    // stwux leaves the runtime's fixed-frame base at the incoming r1.
+    // The buffer starts at (r1 & !31) - 0x3FE0 + 0x20.
+    let buffer = crate::platform::GuestLocal::at_frame_unwritten(
+        0u32.wrapping_sub(0x3FC0 + 31),
+        [0u8; 0x3FA0 + 31],
+    );
+    let dest = (buffer.as_ptr() as usize + 31) & !31;
     platform::call3(0x8000_4364, dest as u32, image as u32, 0x3FA0);
     for off in (0..0x6a0).step_by(4) {
         platform::write_u32(dest + off, platform::read_u32(source + 0x20 + off));
     }
     let image_view = Obj800e0c20Image::at(image);
-    platform::write_u8(buffer.as_mut_ptr() as usize + 6, image_view.unk_6());
-    let result = platform::call2(
-        0x800C_F080,
-        platform::read_u32(0x8042_9FB8),
-        buffer.as_mut_ptr() as u32,
-    );
+    platform::write_u8(dest + 6, image_view.unk_6());
+    let result = platform::call2(0x800C_F080, platform::read_u32(0x8042_9FB8), dest as u32);
     let byte = (result & 0xFF) as u8;
     source_view.set_unk_0(byte);
     byte as u32
