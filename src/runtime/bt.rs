@@ -30262,9 +30262,12 @@ pub unsafe fn l2cu_send_peer_echo_req(channel: usize, data: usize, length: u32) 
         return;
     }
 
-    // observed: byte-wise copy `length` bytes to packet + 0x14.
+    // observed: byte-wise copy `length` bytes to packet + 0x14; the length is
+    // signed (`cmpi cr1,31,r31,0` / `bc 4,5` at 0x802179B0), so a negative one
+    // copies nothing.
+    let count = (length as i32).max(0) as usize;
     let mut index = 0usize;
-    while index < length as usize {
+    while index < count {
         crate::game::layouts::RecL2cuSendPeerEchoReqPacket::at(packet as usize).set_unk_14(index,
             crate::game::layouts::RecL2cuSendPeerEchoReqData::at(data as usize).unk_0(index),
         );

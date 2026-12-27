@@ -298,8 +298,8 @@ pub unsafe fn spawn_egg_actor_0x3c_807a4190(actor: usize) {
 /// # Confidence
 /// high - the three calls are literal and the dropped `this` is restored.
 pub unsafe fn break_egg_spawn_actor_and_delete_807a41f0(actor: usize) {
-    da_yoshi_egg_spawn_egg_break_effect(actor);
-    spawn_egg_actor_0x3c_807a4190(actor);
+    crate::platform::in_frame(crate::platform::rel(0x807A_3F90u32), || da_yoshi_egg_spawn_egg_break_effect(actor));
+    crate::platform::in_frame(crate::platform::rel(0x807A_4190u32), || spawn_egg_actor_0x3c_807a4190(actor));
     abi_call1!(0x8016_2510, actor);
 }
 

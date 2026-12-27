@@ -10080,9 +10080,9 @@ pub unsafe fn trk_ppc_memcpy(dst: u32, src: u32, len: i32, store_msr: u32, load_
 ///
 /// # Confidence
 /// medium - the range test, the save / restore bracket, the
-/// `countLeadingZeros(size) >> 5` selector and the `0x702` flag are literal;
-/// the reverse-direction call drops its fifth argument in the export, so
-/// `load_msr = store_msr = msr` is `// inferred:` from the forward call.
+/// `countLeadingZeros(size) >> 5` selector and the `0x702` flag are literal,
+/// and so are both calls' MSR arguments (the export drops the reverse
+/// direction's `r7`; the listing sets it at `0x802EC410`).
 pub unsafe fn trktarget_access_memory(
     target: u32,
     source: u32,
@@ -10103,12 +10103,15 @@ pub unsafe fn trktarget_access_memory(
     let mut result = platform::in_frame(0x802E_C1B0, || trkvalid_memory32(mapped, platform::read_u32(len), which));
     if result == 0 {
         let msr = trk_get_msr();
+        // observed: `or r7,r3,r0` at 0x802EC410 runs before the direction test,
+        // so both directions use it for the mapped side.
+        let mapped_msr = msr | (platform::read_u32(G_80427438) & 0x10);
         if size == 0 {
             platform::in_frame(0x802E_C2A8, || trk_ppc_memcpy(
                 mapped,
                 target,
                 platform::read_u32(len) as i32,
-                msr | (platform::read_u32(G_80427438) & 0x10),
+                mapped_msr,
                 msr,
             ));
             trk_flush_cache(mapped, platform::read_u32(len) as i32);
@@ -10116,13 +10119,12 @@ pub unsafe fn trktarget_access_memory(
                 trk_flush_cache(source, platform::read_u32(len) as i32);
             }
         } else {
-            // observed: the export passes only four arguments here.
             platform::in_frame(0x802E_C2A8, || trk_ppc_memcpy(
                 target,
                 mapped,
                 platform::read_u32(len) as i32,
                 msr,
-                msr,
+                mapped_msr,
             ));
         }
     } else {
