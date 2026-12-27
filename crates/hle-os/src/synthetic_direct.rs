@@ -617,3 +617,52 @@ mod replace_lockstep {
         assert_eq!(system.native_inconclusive(), 1);
     }
 }
+
+mod si_snapshot {
+    use super::*;
+
+    const AT: u32 = 0x801B_A800;
+
+    /// Reads SISR, writes it back (clearing the error bits), returns it.
+    unsafe fn reads_sisr(rt: &mut (dyn GuestRuntime + 'static), _: &[u32; 32], _: &[[f64; 2]; 32]) -> u32 {
+        let v = rt.memory().read_u32(0xCD00_6438).unwrap();
+        rt.memory().write_u32(0xCD00_6438, v).unwrap();
+        v
+    }
+
+    unsafe fn wrong(rt: &mut (dyn GuestRuntime + 'static), g: &[u32; 32], f: &[[f64; 2]; 32]) -> u32 {
+        reads_sisr(rt, g, f) ^ 1
+    }
+
+    fn run(name: &str, body: NativeBody) -> System {
+        let fixture = DiscFixture::new();
+        let mut system = fixture.boot(name);
+        system.set_native_lockstep(true, 1);
+        system.register_native(AT, body);
+        // lis r4,0xCD00 ; lwz r3,0x6438(r4) ; stw r3,0x6438(r4) ; blr
+        for (i, w) in [0x3c80_cd00, 0x8064_6438, 0x9064_6438, 0x4e80_0020].into_iter().enumerate() {
+            system.mem.write_u32(AT + 4 * i as u32, w).unwrap();
+        }
+        // Start a transfer on channel 0: TCINT|COMERR and SISR NOREP0 set.
+        system.mem.write_u32(0xCD00_6434, 1).unwrap();
+        assert_ne!(system.mem.read_u32(0xCD00_6438).unwrap(), 0);
+        system.cpu.pc = AT;
+        system.cpu.gpr[1] = 0x8170_0000;
+        system.cpu.lr = PARK;
+        system.run_slice(5, |_, _, _| true).unwrap();
+        system
+    }
+
+    #[test]
+    fn complete_transfer_checks_against_the_entry_sisr() {
+        let system = run("si-snapshot-good", reads_sisr);
+        assert_eq!(system.native_report(), (1, 0));
+        assert_eq!(system.native_inconclusive(), 0);
+    }
+
+    #[test]
+    fn complete_transfer_mutation_still_fails() {
+        let system = run("si-snapshot-bad", wrong);
+        assert_eq!(system.native_report(), (0, 1));
+    }
+}

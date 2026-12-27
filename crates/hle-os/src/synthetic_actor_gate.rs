@@ -411,6 +411,196 @@ mod lockstep_replay {
         assert_eq!(old.mem.hash(), new.mem.hash());
     }
 
+    /// The live call took a `replace` shortcut (zero instructions) where a raw
+    /// PowerPC replay would run the target's `blr`: the replay must take the
+    /// same shortcut to validate, and a wrong body must still fail.
+    #[test]
+    fn replay_takes_the_same_replace_shortcut_as_live() {
+        for fault in [0, 1] {
+            let fixture = DiscFixture::new();
+            let mut s = fixture.boot("replay-replace");
+            let target = s.addrs.return_at_once[0];
+            assert_ne!(target, 0);
+            let delay_then_call = [
+                0x3880_012c, // li r4,300
+                0x7c89_03a6, // mtctr r4
+                0x3884_ffff, // addi r4,r4,-1
+                0x4200_fffc, // bdnz -4 (crosses the first poll)
+                0x7d88_02a6, // mflr r12
+                0x3d60_0000 | (target >> 16),     // lis r11,hi
+                0x616b_0000 | (target & 0xffff),  // ori r11,r11,lo
+                0x7d69_03a6, // mtctr r11
+                0x4e80_0421, // bctrl
+                0x7d88_03a6, // mtlr r12
+                0x8003_0000, // lwz r0,0(r3)
+                0x3800_0000 | 0, // placeholder replaced below
+                0x9003_0000, // stw r0,0(r3)
+                0x4e80_0020, // blr
+            ];
+            let mut words = delay_then_call;
+            words[11] = 0x3000_0003; // addic r0,r0,3 (not addi: r0 would read as 0)
+            for (i, word) in words.into_iter().enumerate() {
+                s.mem.write_u32(ACTOR + i as u32 * 4, word).unwrap();
+            }
+            s.mem.write_u32(target, 0x4e80_0020).unwrap(); // blr
+            s.mem.write_u32(VALUE, 100).unwrap();
+            s.cpu.pc = ACTOR;
+            s.cpu.lr = PARK;
+            s.cpu.gpr[3] = VALUE;
+            s.cpu.gpr[5] = fault;
+            s.cpu.msr &= !MSR_EE;
+            s.set_native_lockstep(true, 1);
+            s.register_native(ACTOR, update);
+            let mut shadow = ShadowRuntime::new();
+            shadow.replay_slices = true;
+            s.native_shadow = Some(shadow);
+            s.run_field(s.cpu.cycles + 2 * SLICE).unwrap();
+            assert_eq!(s.mem.read_u32(VALUE), Ok(103));
+            if fault == 0 {
+                assert_eq!(s.native_per_body(), vec![(ACTOR, 1, 0, 0)]);
+            } else {
+                assert_eq!(s.native_per_body(), vec![(ACTOR, 0, 1, 0)]);
+            }
+        }
+    }
+
+    /// A call that reads the time base after crossing a poll validates: the
+    /// replay and the body are both fed the original's logged value.
+    #[test]
+    fn cross_slice_mftb_replays_the_logged_reads() {
+        const TIME: u32 = ACTOR + 0x200;
+        unsafe fn timed(
+            rt: &mut (dyn GuestRuntime + 'static),
+            g: &[u32; 32],
+            _: &[[f64; 2]; 32],
+        ) -> u32 {
+            let now = rt.call_registers(TIME, &[], &[]).unwrap().r3;
+            let fault = u32::from(g[5] == 1);
+            rt.memory().write_u32(g[3] + 4, now ^ fault).unwrap();
+            g[3] + u32::from(g[5] == 2)
+        }
+        for (fault, first) in [(0, false), (1, false), (2, false), (0, true), (1, true), (2, true)] {
+            let fixture = DiscFixture::new();
+            let mut s = fixture.boot("replay-mftb");
+            let mut words = [
+                0x3880_012c, // li r4,300
+                0x7c89_03a6, // mtctr r4
+                0x3884_ffff, // addi r4,r4,-1
+                0x4200_fffc, // bdnz -4 (crosses the first poll)
+                0x7ccc_42e6, // mftb r6
+                0x90c3_0004, // stw r6,4(r3)
+                0x4e80_0020, // blr
+            ];
+            if first {
+                // Read the time base before the poll too: the extend check
+                // must accept a call whose reads are all in the recording.
+                words[..5].rotate_right(1);
+            }
+            for (i, word) in words.into_iter().enumerate() {
+                s.mem.write_u32(ACTOR + i as u32 * 4, word).unwrap();
+            }
+            s.mem.write_u32(TIME, 0x7c6c_42e6).unwrap(); // mftb r3
+            s.mem.write_u32(TIME + 4, 0x4e80_0020).unwrap(); // blr
+            s.mem.write_u32(VALUE, 100).unwrap();
+            s.cpu.pc = ACTOR;
+            s.cpu.lr = PARK;
+            s.cpu.gpr[3] = VALUE;
+            s.cpu.gpr[5] = fault;
+            s.cpu.msr &= !MSR_EE;
+            s.set_native_lockstep(true, 1);
+            s.register_native(ACTOR, timed);
+            let mut shadow = ShadowRuntime::new();
+            shadow.replay_slices = true;
+            s.native_shadow = Some(shadow);
+            s.run_field(s.cpu.cycles + 2 * SLICE).unwrap();
+            assert_eq!(s.cpu.pc, PARK);
+            if fault == 0 {
+                assert_eq!(s.native_per_body(), vec![(ACTOR, 1, 0, 0)]);
+            } else {
+                assert_eq!(s.native_per_body(), vec![(ACTOR, 0, 1, 0)]);
+            }
+        }
+    }
+
+    unsafe fn gather(
+        rt: &mut (dyn GuestRuntime + 'static),
+        g: &[u32; 32],
+        _: &[[f64; 2]; 32],
+    ) -> u32 {
+        let writes = match g[5] {
+            2 => 1,
+            3 => 3,
+            _ => 2,
+        };
+        for _ in 0..writes {
+            rt.memory().write_u32(0xCC00_8000, 0x1234 ^ u32::from(g[5] == 1)).unwrap();
+        }
+        if g[5] == 4 {
+            rt.memory().write_u32(VALUE, 1).unwrap();
+        }
+        g[3]
+    }
+
+    /// Runs `ACTOR`: optional poll-crossing delay, then `extra` and two
+    /// 4-byte stores of 0x1234 to the gather pipe.
+    fn run_gather(fault: u32, delay: bool, extra: &[u32]) -> System {
+        let fixture = DiscFixture::new();
+        let mut s = fixture.boot("replay-gather");
+        let mut words = vec![];
+        if delay {
+            words.extend([0x3880_012c, 0x7c89_03a6, 0x3884_ffff, 0x4200_fffc]);
+        }
+        words.extend(extra);
+        words.extend([
+            0x3880_1234, // li r4,0x1234
+            0x3ca0_cc01, // lis r5,0xcc01
+            0x9085_8000, // stw r4,-0x8000(r5) -> 0xcc008000
+            0x9085_8000,
+            0x4e80_0020, // blr
+        ]);
+        for (i, word) in words.into_iter().enumerate() {
+            s.mem.write_u32(ACTOR + i as u32 * 4, word).unwrap();
+        }
+        s.cpu.pc = ACTOR;
+        s.cpu.lr = PARK;
+        s.cpu.gpr[3] = VALUE;
+        s.cpu.gpr[5] = fault;
+        s.cpu.msr &= !MSR_EE;
+        s.set_native_lockstep(true, 1);
+        s.register_native(ACTOR, gather);
+        let mut shadow = ShadowRuntime::new();
+        shadow.replay_slices = true;
+        s.native_shadow = Some(shadow);
+        s.run_field(s.cpu.cycles + 2 * SLICE).unwrap();
+        assert_eq!(s.cpu.pc, PARK);
+        s
+    }
+
+    /// Gather-pipe output is compared byte for byte, in one slice and across
+    /// a poll. (The original rewrites r5, so `fault` reaches the body only.)
+    #[test]
+    fn gather_pipe_bytes_are_compared_exactly() {
+        for delay in [false, true] {
+            let good = run_gather(0, delay, &[]);
+            assert_eq!(good.native_per_body(), vec![(ACTOR, 1, 0, 0)], "delay={delay}");
+            assert_eq!(good.native_inconclusive(), 0);
+            // Flipped byte, one fewer store, one extra store, wrong RAM.
+            for fault in [1, 2, 3, 4] {
+                let bad = run_gather(fault, delay, &[]);
+                assert_eq!(bad.native_per_body(), vec![(ACTOR, 0, 1, 0)], "fault={fault} delay={delay}");
+            }
+        }
+    }
+
+    /// Any other MMIO read in a cross-slice call stays inconclusive.
+    #[test]
+    fn cross_slice_non_gather_mmio_stays_inconclusive() {
+        // lis r6,0xcd00 ; lwz r7,0x6438(r6) (SISR)
+        let s = run_gather(0, true, &[0x3cc0_cd00, 0x80e6_6438]);
+        assert_eq!(s.native_per_body(), vec![(ACTOR, 0, 0, 1)]);
+        assert_eq!(s.native_report(), (0, 0));
+    }
+
     #[test]
     fn wrong_ram_or_return_fails_after_poll() {
         for fault in [1, 2] {
