@@ -8221,7 +8221,7 @@ pub unsafe fn update_pad_state_802bcde0(this: u32) {
 
     if obj802bcde0.unk_b3c() != 0 {
         let shift = obj802bcde0.unk_b45() as u32;
-        let bit = 1u32 << (shift & 31);
+        let bit = 1u32.checked_shl(shift & 63).unwrap_or(0);
         if obj802bcde0.unk_b38() & bit != 0 {
             platform::call1(0x802B_C900, this);
         } else {

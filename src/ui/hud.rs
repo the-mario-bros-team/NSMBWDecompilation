@@ -20508,11 +20508,10 @@ pub unsafe fn enter_shell_carry_state_8003b3e0(this: usize) {
 /// 5. when `0x80070CB0(+0x1EC)` answers non-zero, it restores `+0x114 =
 ///    -0.1875`, `+0xEC = 0`, clears `+0x79C`/`+0x150` and, when the
 ///    `0x80070720` low half is `3`, drops the `+0x148` edge record.
-///    Any other low half turns the shell over (see below);
 /// 6. when `0x80070CB0` is zero and `+0x79C` is set, a `0x800757B0` probe at
 ///    `(+0xAC, +0xB0 + 6, +0xB4)` may lower `+0xB0`;
-/// 7. when `+0x274 & 0x3C000000` is non-zero, `+0xEC = -0.625` is stored and
-///    the shell turns over as well.
+/// 7. the airborne branch sets `+0xEC = -0.625` for `+0x274 & 0x3C000000`.
+///    Both paths turn the shell when `+0x274` intersects `0x15 << facing`.
 ///
 /// The turn-over negates `+0xE8`/`+0xF4`, subtracts `0.8125` from `+0xEC`,
 /// flips `+0x348`, and posts effect `647` at the actor position through
@@ -20581,7 +20580,6 @@ pub unsafe fn update_shell_carry_frame_8003b830(this: usize) {
         }
     }
 
-    let mut flip = false;
     if platform::call1(FN_80070CB0_D, p32(this + 0x1EC)) != 0 {
         base_actor.set_gravity(read_f32(F32_SDA2_7A1C_A263));
         base_actor.speed().set_y(read_f32(F32_SDA2_7AD0_F));
@@ -20592,19 +20590,15 @@ pub unsafe fn update_shell_carry_frame_8003b830(this: usize) {
             platform::call1(FN_8008C380_A263, p32(this + 0x148));
             let height = base_actor.pos().y() - read_f32(F32_SDA2_79FC_A263);
             base_actor.pos().set_y(height);
-        } else {
-            // observed: `cr0` from the `class == 3` test survives into the
-            // flip test, so the turn-over runs when the class is *not* 3.
-            flip = true;
         }
     } else {
         if shell_actor.unk_79c() != 0 {
-            let mut point = crate::platform::GuestLocal::new([0f32; 3]);
+            let mut point = crate::platform::GuestLocal::at_frame(0x24, [0f32; 3]);
             point[0] = base_actor.pos().x();
             point[1] = base_actor.pos().y() + 6.0;
             point[2] = base_actor.pos().z();
 
-            let mut hit = crate::platform::GuestLocal::new([0f32; 3]);
+            let hit = crate::platform::GuestLocal::at_frame_unwritten(8, [0f32; 1]);
             let side = act.layer();
             let found = platform::call5(
                 FN_800757B0_E,
@@ -20634,12 +20628,12 @@ pub unsafe fn update_shell_carry_frame_8003b830(this: usize) {
 
         if act.bc().unk_88() & 0x3C00_0000 != 0 {
             base_actor.speed().set_y(read_f32(F32_SDA2_79F8_A263));
-            flip = true;
         }
     }
 
-    if flip {
-        let side = act.facing();
+    let side = act.facing();
+    let mask = 0x15u32.checked_shl(side as u32 & 63).unwrap_or(0);
+    if act.bc().unk_88() & mask != 0 {
         act.set_facing(side ^ 1);
         let x = -base_actor.speed().x();
         let z = -base_actor.speed_target().x();
@@ -20648,14 +20642,14 @@ pub unsafe fn update_shell_carry_frame_8003b830(this: usize) {
         base_actor.speed_target().set_x(z);
         base_actor.speed().set_y(y);
 
-        let mut position = crate::platform::GuestLocal::new([0f32; 3]);
+        let position = crate::platform::GuestLocal::at_frame_unwritten(0x18, [0f32; 3]);
         platform::call2(
             FN_8006CED0_E,
             p32(position.as_mut_ptr() as usize),
             p32(this),
         );
         let manager = platform::read_u32(G_SDA_5924_F);
-        let mut record = crate::platform::GuestLocal::new([0u32; 2]);
+        let record = crate::platform::GuestLocal::at_frame_unwritten(0x10, [0u32; 2]);
         platform::call2(
             FN_8006A4B0_F,
             p32(record.as_mut_ptr() as usize),

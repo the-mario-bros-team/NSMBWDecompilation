@@ -60991,7 +60991,7 @@ pub unsafe fn particle_manager_derived_calc_802db4b0(this: usize) {
         {
             derived = 0;
         }
-        let base = manager + if derived != 0 { 0x08 } else { 0 };
+        let base = manager + if derived != 0 { 4 } else { 0 };
         if ArcUnk802d01b0Base::at(base as usize).unk_4() & 0x0000_1000 != 0 {
             ArcUnk802db4b0ThisArr::at(this).set_unk_6c(1);
             let source = crate::runtime::cpp::egg_ex_effect_param_get_color(manager) as usize;
@@ -61060,15 +61060,19 @@ pub unsafe fn particle_manager_derived_draw_802db590(this: usize, source: usize)
         {
             derived = 0;
         }
-        let base = manager + if derived != 0 { 0x08 } else { 0 };
+        let offset = if derived != 0 { 4 } else { 0 };
+        let base = manager + offset;
 
         if ArcUnk802d01b0Base::at(base as usize).unk_4() & 0x0004_0000 != 0 {
             let values = crate::runtime::cpp::egg_ex_effect_param_get_particle_scale(manager) as usize;
-            ArcUnk802d01b0::at(this).set_unk_58(ArcUnk802d01b0Values::at(values).unk_0());
-            ArcUnk802d01b0::at(this).set_unk_5c(ArcUnk802d01b0Values::at(values).unk_4());
+            let x = ArcUnk802d01b0Values::at(values).unk_0();
+            let y = ArcUnk802d01b0Values::at(values).unk_4();
+            ArcUnk802d01b0::at(this).set_unk_58(x);
+            ArcUnk802d01b0::at(this).set_unk_5c(y);
         }
 
-        if ArcUnk802d01b0Base::at(base as usize).unk_4() & 0x0010_0000 != 0 {
+        let manager = ArcUnk802d01b0::at(this).unk_bc() as usize;
+        if ArcUnk802d01b0Base::at(manager + offset).unk_4() & 0x0010_0000 != 0 {
             let values = crate::runtime::cpp::egg_ex_effect_param_get_particle_rotate(manager) as usize;
             ArcUnk802d01b0::at(this).set_unk_60(ArcUnk802d01b0Values::at(values).unk_0());
             ArcUnk802d01b0::at(this).set_unk_64(ArcUnk802d01b0Values::at(values).unk_4());

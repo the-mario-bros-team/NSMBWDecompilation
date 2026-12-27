@@ -4174,7 +4174,7 @@ pub unsafe fn axfx_delay_exp_init(ctx: u32) -> u32 {
     let limit = read_f32(SDA2_VOICE_PITCH_LOW);
     AXFXDelayExp::at(v).set_unk_34(1);
 
-    if limit < AXFXDelayExp::at(v).unk_38() {
+    if !(AXFXDelayExp::at(v).unk_38() <= limit) {
         let scale = read_f32(SDA2_VOICE_PITCH_SCALE);
         let mut words = wave5_f32_to_i32(scale * AXFXDelayExp::at(v).unk_38());
         AXFXDelayExp::at(v).set_unk_14(words as u32);
@@ -4188,10 +4188,10 @@ pub unsafe fn axfx_delay_exp_init(ctx: u32) -> u32 {
 
         let mut ok = 0u32;
         if first != 0 {
-            let second = wave5_alloc((words as u32) << 2);
+            let second = wave5_alloc(AXFXDelayExp::at(v).unk_14() << 2);
             AXFXDelayExp::at(v).set_unk_4(second);
             if second != 0 {
-                let third = wave5_alloc((words as u32) << 2);
+                let third = wave5_alloc(AXFXDelayExp::at(v).unk_14() << 2);
                 AXFXDelayExp::at(v).set_unk_8(third);
                 ok = (third != 0) as u32;
             }
@@ -6050,10 +6050,10 @@ pub unsafe fn axfx_reverb_std_exp_init(voice: u32) -> u32 {
     let state = call0_u32(FN_801B1140);
     AXFXReverbStdExp::at(v).set_unk_b0(1);
 
-    if read_f32(SDA2_VOICE_2BUF_LOW) <= AXFXReverbStdExp::at(v).delay_time_max() {
+    if !(AXFXReverbStdExp::at(v).delay_time_max() < read_f32(SDA2_VOICE_2BUF_LOW)) {
         let scale = read_f32(SDA2_VOICE_2BUF_SCALE);
         AXFXReverbStdExp::at(v).set_unk_14(read_u32(DAT_8033177C));
-        AXFXReverbStdExp::at(v).set_unk_30((scale * AXFXReverbStdExp::at(v).delay_time_max()) as i32 as u32);
+        AXFXReverbStdExp::at(v).set_unk_30(wave5_f32_to_i32(scale * AXFXReverbStdExp::at(v).delay_time_max()) as u32);
         AXFXReverbStdExp::at(v).set_unk_5c(read_u32(DAT_803317E0));
         AXFXReverbStdExp::at(v).set_unk_60(read_u32(DAT_803317E4));
         AXFXReverbStdExp::at(v).set_unk_94(read_u32(DAT_803317E8));
@@ -7397,7 +7397,7 @@ pub unsafe fn axfx_chorus_exp_init(voice: u32) -> u32 {
         }
 
         if ok {
-            let scaled = (read_f32(SDA2_SEQ3_RATE) * AXFXChorusExp::at(v).unk_80()) as i32;
+            let scaled = wave5_f32_to_i32(read_f32(SDA2_SEQ3_RATE) * AXFXChorusExp::at(v).unk_80());
             AXFXChorusExp::at(v).set_unk_c(0);
             let phase = AXFXChorusExp::at(v).unk_1c()
                 .wrapping_sub(scaled)
@@ -7458,7 +7458,7 @@ pub unsafe fn axfx_chorus_exp_settings_update(voice: u32) -> u32 {
     }
 
     if ok {
-        let scaled = (read_f32(SDA2_SEQ3_RATE) * AXFXChorusExp::at(v).unk_80()) as i32;
+        let scaled = wave5_f32_to_i32(read_f32(SDA2_SEQ3_RATE) * AXFXChorusExp::at(v).unk_80());
         AXFXChorusExp::at(v).set_unk_c(0);
         let phase = AXFXChorusExp::at(v).unk_1c()
             .wrapping_sub(scaled)
@@ -7836,7 +7836,7 @@ pub unsafe fn axfx_chorus_exp_settings_update_dpl2(voice: u32) -> u32 {
     }
 
     if ok {
-        let scaled = (read_f32(SDA2_SEQ4_RATE) * AXFXChorusExpDpl2::at(v).unk_94()) as i32;
+        let scaled = wave5_f32_to_i32(read_f32(SDA2_SEQ4_RATE) * AXFXChorusExpDpl2::at(v).unk_94());
         AXFXChorusExpDpl2::at(v).set_unk_10(0);
         let phase = AXFXChorusExpDpl2::at(v).unk_20()
             .wrapping_sub(scaled)
@@ -15305,7 +15305,7 @@ pub unsafe fn init_params(voice: u32) -> u32 {
         let pitch = AXFXReverbHiExp::at(v).delay_time();
         if !(pitch < low) && !(AXFXReverbHiExp::at(v).delay_time_max() < pitch) {
             if AXFXReverbHiExp::at(v).table_select() < 6 {
-                if low <= AXFXReverbHiExp::at(v).unk_120() {
+                if !(AXFXReverbHiExp::at(v).unk_120() < low) {
                     let high = read_f32(SDA2_TAP3_HIGH);
                     if !(AXFXReverbHiExp::at(v).unk_124() < low || high < AXFXReverbHiExp::at(v).unk_124())
                         && !(AXFXReverbHiExp::at(v).unk_128() < low || high < AXFXReverbHiExp::at(v).unk_128())
@@ -15323,13 +15323,13 @@ pub unsafe fn init_params(voice: u32) -> u32 {
                         let peak = read_u32(JAS_TAP3_PEAK + table) as i32;
                         AXFXReverbHiExp::at(v).set_unk_18(peak as u32);
                         AXFXReverbHiExp::at(v).set_unk_c((peak as u32).wrapping_sub(read_u32(JAS_TAP3_BASE + table)));
-                        AXFXReverbHiExp::at(v).set_unk_20(mix * band * read_f32(JAS_TAP3_GAIN + table));
+                        AXFXReverbHiExp::at(v).set_unk_20(mix * (band * read_f32(JAS_TAP3_GAIN + table)));
                         AXFXReverbHiExp::at(v).set_unk_10((peak as u32).wrapping_sub(read_u32(JAS_TAP3_BASE + table + 4)));
-                        AXFXReverbHiExp::at(v).set_unk_24(mix * band * read_f32(JAS_TAP3_GAIN + table + 4));
+                        AXFXReverbHiExp::at(v).set_unk_24(mix * (band * read_f32(JAS_TAP3_GAIN + table + 4)));
                         AXFXReverbHiExp::at(v).set_unk_14((peak as u32).wrapping_sub(read_u32(JAS_TAP3_PEAK + table)));
                         let fVar5 = read_f32(JAS_TAP3_GAIN + table + 8);
                         AXFXReverbHiExp::at(v).set_unk_38(0);
-                        AXFXReverbHiExp::at(v).set_unk_28(mix * band * fVar5);
+                        AXFXReverbHiExp::at(v).set_unk_28(mix * (band * fVar5));
                         let scale = read_f32(SDA2_TAP3_SCALE);
                         AXFXReverbHiExp::at(v).set_unk_3c(wave90_call_f64_i32(FN_802DCC4C, (scale * pitch) as f64) as u32);
 
