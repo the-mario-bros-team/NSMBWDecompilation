@@ -71,23 +71,15 @@ use crate::game::player::*;
 pub unsafe fn d_actor_multi_state_dtor(this: usize, delete_flag: i32) -> usize {
     if this != 0 {
         // r31 = this + 0x394; the compiler null-tests each adjusted pointer.
-        let member_owner = this.wrapping_add(0x394);
+        let member_owner = (this as u32).wrapping_add(0x394);
         if member_owner != 0 {
             let first = member_owner.wrapping_add(0x40);
             if first != 0 && first.wrapping_add(0x18) != 0 {
-                platform::call2(
-                    W72_MEMBER_RELEASE_8015F9F0,
-                    first.wrapping_add(0x18) as u32,
-                    0,
-                );
+                platform::call2(W72_MEMBER_RELEASE_8015F9F0, first.wrapping_add(0x18), 0);
             }
             let second = member_owner.wrapping_add(0x4);
             if second != 0 && second.wrapping_add(0x18) != 0 {
-                platform::call2(
-                    W72_MEMBER_RELEASE_8015F9F0,
-                    second.wrapping_add(0x18) as u32,
-                    0,
-                );
+                platform::call2(W72_MEMBER_RELEASE_8015F9F0, second.wrapping_add(0x18), 0);
             }
         }
         platform::call2(W72_MEMBER_RESET_800642B0, this as u32, 0);

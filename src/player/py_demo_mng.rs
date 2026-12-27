@@ -2227,13 +2227,21 @@ pub unsafe fn da_py_demo_mng_gen_course_in_list(manager: usize) {
         filled += 1;
         let position = platform::call2(0x800B_2EE0, filled, random_limit as u32) as i32;
         random_limit = position.min(3);
-        // The insertion index comes from the random draw. A draw above the
-        // four entries leaves the visible order unchanged.
-        if (0..4).contains(&position) {
-            for cursor in ((position as usize + 1)..4).rev() {
+        // The signed comparison at 0x8005D49C shifts all four words for
+        // a negative draw. The first then comes from the preceding frame slot.
+        if position < 4 {
+            for cursor in ((position.max(0) as usize + 1)..4).rev() {
                 order[cursor] = order[cursor - 1];
             }
-            order[position as usize] = index;
+            if position < 0 {
+                let previous = platform::GuestLocal::at_frame_unwritten(4, [0i32; 1]);
+                order[0] = platform::read_i32(previous.as_ptr() as usize);
+                if position == -1 {
+                    platform::write_i32(previous.as_mut_ptr() as usize, index);
+                }
+            } else {
+                order[position as usize] = index;
+            }
         }
     }
 

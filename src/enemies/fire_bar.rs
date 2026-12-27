@@ -82,8 +82,8 @@ pub unsafe fn da_en_fire_bar_execute_state_roll(this: usize) {
         crate::game::layouts::DaEnFireBar::at(this).set_unk_5e8_at_bya4_u16(i, 0);
         let phase = (fbar.spin_angle() as u16) as f32 * unit;
         let cosine = w147_cos16(phase);
-        let sine = w147_sin16(phase);
-        crate::game::layouts::DaEnFireBar::at(this).set_seg_offset_x_at_byc_f32(i, radius * cosine);
+        fbar.set_seg_offset_x_at_byc_f32(i, radius * cosine);
+        let sine = w147_sin16(fbar.spin_angle() as u16 as f32 * unit);
         crate::game::layouts::DaEnFireBar::at(this).set_seg_offset_y_at_byc_f32(i, radius * sine);
         platform::write_u32(
             this + DaEnFireBar::OFFSET_SEG_X + i * 0xA4,
@@ -98,12 +98,12 @@ pub unsafe fn da_en_fire_bar_execute_state_roll(this: usize) {
             let mirror_angle = (fbar.spin_angle() as u16 ^ 0x8000) as i16;
             let phase = (mirror_angle as u16) as f32 * unit;
             let cosine = w147_cos16(phase);
-            let sine = w147_sin16(phase);
             let j = i + fbar.segment_count() as usize;
             write_f32(
                 this + DaEnFireBar::OFFSET_SEG_OFFSET_X + j * 0xC,
                 radius * cosine,
             );
+            let sine = w147_sin16(phase);
             let j = i + fbar.segment_count() as usize;
             write_f32(
                 this + DaEnFireBar::OFFSET_SEG_OFFSET_Y + j * 0xC,

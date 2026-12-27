@@ -645,8 +645,7 @@ pub unsafe fn prepare_scene_banks_800e1ae0(this: usize, mode: i32) -> u32 {
 /// high - the boolean idiom is `(value != 0)` and the body is byte-identical
 /// to the already-translated `0x8006C540` wrapper shape.
 pub unsafe fn forward_to_d_base_pre_delete_800e1b50() -> u32 {
-    // 0x800E1B5C: `bl 0x8006C580`; the callee already returns 0/1.
-    call0_ret(0x8006_C580)
+    u32::from(call0_ret(0x8006_C580) != 0)
 }
 
 /// Detaches the scene's stage banks when the scene is being torn down.

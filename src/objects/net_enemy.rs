@@ -179,14 +179,25 @@ pub unsafe fn state_virtual_id_super_id_80044ff0(this: usize) -> usize {
 /// [`crate::engine::main_loop`].
 pub unsafe fn state_id_is_same_name_800450d0(object: usize, path: usize) -> bool {
     let mut other = path;
+    // The virtual get-name call inherits r4 from the first string search.
+    #[cfg(feature = "guest-memory")]
+    let (colon, r4) = {
+        let result = platform::call_registers(0x802E_1C40, &[other as u32, 0x3A], &[])
+            .expect("state name search failed");
+        (result.r3 as usize, result.r4)
+    };
+    #[cfg(not(feature = "guest-memory"))]
     let colon = platform::call2(0x802E_1C40, other as u32, 0x3A) as usize;
     if colon != 0 {
         other = colon + 1;
     }
     let vtable = platform::read_u32(object) as usize;
     let method = platform::read_u32(vtable + vslot::SF_STATE_IDC_DA_NET_ENEMY_C_GET_NAME) as usize;
-    let name = platform::call1(method, object as u32) as usize;
-    let name_colon = platform::call2(0x802E_1C40, name as u32, 0x3A);
+    #[cfg(feature = "guest-memory")]
+    let name = platform::call2(method, object as u32, r4);
+    #[cfg(not(feature = "guest-memory"))]
+    let name = platform::call1(method, object as u32);
+    let name_colon = platform::call2(0x802E_1C40, name, 0x3A);
     platform::call2(0x802E_1AB4, name_colon.wrapping_add(1), other as u32) == 0
 }
 

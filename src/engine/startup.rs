@@ -145,9 +145,6 @@ const ARENA_INIT: usize = 0x800E_51A0;
 
 /// `OSGetCurrentThread` - the thread pointer cached at `0x800000E4`.
 ///
-/// Kept for documentation only: the translation reads `0x800000E4` directly,
-/// because [`crate::platform::call0`] cannot return a value.
-///
 /// # Original
 /// - Ghidra: `FUN_801b4b30` at `0x801b4b30` (12 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/801b4b30_FUN_801b4b30.c`
@@ -211,13 +208,6 @@ const OS_SUSPEND_THREAD: usize = 0x801B_5B00;
 /// # Original
 /// - Observed: `0x800CA02C li r4,0x1F` before `OSSetThreadPriority`
 const THREAD_PRIO_LOWEST: u32 = 0x1F;
-
-/// `OSThread` field holding the current thread pointer (`lwz r3,0xE4(0x80000000)`).
-///
-/// # Original
-/// - Ghidra: `FUN_801b4b30` at `0x801b4b30`
-/// - Observed: `0x801B4B30 lis r3,0x8000` / `0x801B4B34 lwz r3,0xE4(r3)`
-const OS_CURRENT_THREAD_PTR: usize = 0x8000_00E4;
 
 // ---------------------------------------------------------------------------
 // Local call helpers.
@@ -336,45 +326,46 @@ unsafe fn call_u64(addr: usize) -> u64 {
 /// Must run once, on the initial boot thread, before the scheduler has other
 /// runnable work. It suspends the caller, so any code after it in the caller
 /// runs only if that thread is resumed; the stack it hands out must stay alive
-/// (here: it is a local array, exactly as in the original).
+/// (the caller needs 0xF060 bytes below its 32-byte-aligned stack pointer).
 ///
 /// # Confidence
 /// high - all 204 bytes are accounted for; only the *name* is descriptive.
 pub unsafe fn start_main_thread(_module_count: u32, _module_list: u32) {
+    // Both stwux instructions save the incoming SP. The runtime recognises
+    // fixed stwu frames only, so frame offset zero here is still the caller SP.
+    let stack = platform::GuestLocal::at_frame_unwritten(0, [0u8; MAIN_STACK_SIZE + 0x20]);
+    let base = stack.as_ptr() as usize;
+    #[cfg(feature = "guest-memory")]
+    let stack_top = if (platform::GUEST_LOCALS.0..platform::GUEST_LOCALS.1).contains(&(base as u32))
+    {
+        (base + MAIN_STACK_SIZE + 0x20) & !0x1F
+    } else {
+        let frame = (base & !0x1F) - 0x40;
+        platform::write_u32(frame, base as u32);
+        platform::write_u32(frame - 0xF020, base as u32);
+        frame + 0x20
+    };
+    #[cfg(not(feature = "guest-memory"))]
+    let stack_top = (base + MAIN_STACK_SIZE + 0x20) & !0x1F;
+
     // Step 1 - 0x800C9FCC: `bl 0x801B5F80` = OSGetTime().
     // r3 = TBU (high word), r4 = TBL (low word).
     let boot_time = call_u64(OS_GET_TIME);
 
-    // 0x800C9FD0 / 0x800C9FD4: two 32-bit stores, low word first in address
-    // order, so the 8 bytes at 0x80429F98 are a big-endian u64.
-    platform::write_u32(G_BOOT_TIME_HI, (boot_time >> 32) as u32);
+    // 0x800C9FD0 / 0x800C9FD4: store the low word before the high word.
     platform::write_u32(G_BOOT_TIME_LO, boot_time as u32);
+    platform::write_u32(G_BOOT_TIME_HI, (boot_time >> 32) as u32);
 
     // Step 2 - 0x800C9FD8: `bl 0x800E51A0`, arena bounds maintenance.
     platform::call0(ARENA_INIT);
 
     // Step 3 - 0x800C9FDC..0x800C9FE4:
-    //   `bl 0x801B4B30` -> OSGetCurrentThread() (a load from 0x800000E4, inlined
-    //                     here because platform::call0 cannot return a value)
+    //   `bl 0x801B4B30` -> OSGetCurrentThread()
     //   `bl 0x801B5F70` -> *(thread + 0x2D4), the caller's base priority
-    let current = platform::read_u32(OS_CURRENT_THREAD_PTR);
+    let current = crate::platform::guest_fn!(OS_GET_CURRENT_THREAD, fn() -> u32)();
     let caller_priority = platform::call1(OS_THREAD_BASE_PRIORITY, current);
 
-    // Step 4 - the stack, and why it lives here.
-    // Original prologue, 0x800C9F90..0x800C9FC8:
-    //   rlwinm r11,r1,0,27,31   r11 = r1 & 0x1F      (SP misalignment)
-    //   mr     r12,r1           r12 = caller SP
-    //   subfic r11,r11,-64      r11 = -64 - (r1 & 0x1F)
-    //   stwux  r1,r1,r11        open a small frame, 32-byte aligned + 0x40 pad
-    //   ... save LR / r31 / r30 / r29 at caller SP +4 / -4 / -8 / -12 ...
-    //   stwux  r0,r1,-0xF020    open the big frame: 0xF020 = 0xF000 + 0x20
-    // The 60 KiB stack is that big frame. Its top is `r31 + 0x20`, which is what
-    // the call below passes; the 0x20 is the pad between the array and the top.
-    let mut stack = crate::platform::GuestLocal::new( [0u8; MAIN_STACK_SIZE]);
-    let frame_top = (stack.as_mut_ptr() as usize + MAIN_STACK_SIZE) & !0x1F; // ~ r31, 32-byte aligned
-    let stack_top = frame_top + 0x20; // observed: r6 = r31 + 0x20
-
-    // Step 5 - 0x800C9FE8..0x800CA01C, argument setup then `bl 0x801B5130`:
+    // Steps 4 and 5 - 0x800C9FE8..0x800CA01C, pass the stack top to OSCreateThread:
     //   r3 = &0x80359938 (thread)   r4 = 0x800C9F60 (entry)
     //   r5 = 0 (thread argument)    r6 = stack_top
     //   r7 = 0xF000 (stack size)    r8 = caller_priority
@@ -440,10 +431,9 @@ pub unsafe fn start_main_thread(_module_count: u32, _module_list: u32) {
 /// high - `0x800E48D0` carries the `dSys_c::RootHeapMEM1/2` strings and
 /// `0x800E4E40` bumps a frame counter, so "engine start-up + frame loop" is
 /// observed, not guessed.
-#[allow(unreachable_code)] // the original still emits `li r3,0` after the never-returning loop
 pub unsafe fn game_main() -> u32 {
-    game_startup(); // 0x800C9F6C
-    frame_loop(); // 0x800C9F70 (never returns)
+    platform::call0(0x800C_9F10);
+    platform::call0(0x800C_9F40);
     0 // 0x800C9F78: the original still emits `li r3,0`
 }
 

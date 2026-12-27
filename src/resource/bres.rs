@@ -10362,8 +10362,22 @@ pub unsafe fn nw4r_db_exception_init() {
 /// are inferred from their arguments.
 pub unsafe fn nw4r_db_error_handler(mode: i32, screen: usize, arg3: u32, arg4: u32) {
     let screen_view = OSContext::at(screen);
+    #[cfg(feature = "guest-memory")]
+    let flags = platform::call_registers(OS_FLAG_GET, &[], &[]).expect("OS flag query failed");
+    #[cfg(feature = "guest-memory")]
+    platform::write_u32(CONSOLE_OS_FLAGS, flags.r3);
+    #[cfg(not(feature = "guest-memory"))]
     platform::write_u32(CONSOLE_OS_FLAGS, call0_word(OS_FLAG_GET));
     platform::write_u32(CONSOLE_SCREEN_SAVED, screen_view.fpscr());
+    // At 0x80234768 r4 still points to the console and f1 survives the query.
+    #[cfg(feature = "guest-memory")]
+    platform::call_registers(
+        RETRACE_DETACH,
+        &[screen as u32, CONSOLE_STATE as u32],
+        &[flags.f1],
+    )
+    .expect("context restore failed");
+    #[cfg(not(feature = "guest-memory"))]
     platform::call1(RETRACE_DETACH, screen as u32);
     platform::call2(RETRACE_CALLBACK, mode as u32, 0);
     if mode == 0x0F {

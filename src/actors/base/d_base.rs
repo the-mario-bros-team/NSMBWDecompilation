@@ -113,11 +113,11 @@ pub unsafe fn d_base_dtor(this: usize, destroy: i32) -> usize {
         // `this == 0xFFFFFF9C` (-100) is the one input that skips the clear.
         let list = (this as u32).wrapping_add(DBase::OFFSET_OWNER_SET as u32);
         if list != 0 {
-            crate::resource::registry::c_unary_tree_mg_clear(list as usize);
+            platform::call1(0x8016_18C0, list);
         }
-        crate::resource::registry::f_base_destroy(this, 0);
+        platform::call2(0x8016_1C40, this as u32, 0);
         if destroy > 0 {
-            crate::resource::registry::f_base_operator_delete(this as u32);
+            platform::call1(0x8016_2920, this as u32);
         }
     }
     this

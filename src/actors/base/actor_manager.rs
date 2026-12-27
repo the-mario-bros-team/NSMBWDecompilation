@@ -724,7 +724,7 @@ pub unsafe fn d_actor_mng_all_enemy_death(arg1: u32, mode: u32) -> u32 {
         if DBaseActor::at(object).flags_120() & 0x20 != 0 {
             eligible = false;
         }
-        if hash_b4519_b49_edf65_aac(arg1, object) != 0 {
+        if platform::call2(0x8006_69B0, arg1, object as u32) != 0 {
             eligible = false;
         }
 

@@ -6041,9 +6041,7 @@ pub unsafe fn d_bc_set_bg_damage_flag(node: usize, index: u32, x: f64, y: f64) -
                     accepted = true;
                 } else if kind == 1 && height < zero {
                     accepted = true;
-                // 0x8006D504/D508: `fcmpo height,0` then `bgt` to the reject
-                // path, so kind 0 accepts a height that is not above zero.
-                } else if kind == 0 && height <= zero {
+                } else if kind == 0 && height > zero {
                     accepted = true;
                 }
             }

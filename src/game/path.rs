@@ -505,7 +505,7 @@ pub unsafe fn hash_98_e6_b2_b6_36644_dac(this: usize, first: usize, end: usize) 
     let mut cursor = first + 12;
 
     while cursor < end {
-        if vec2_differs_from(accepted, cursor) {
+        if call2(0x8000_D8A0, accepted as u32, cursor as u32) != 0 {
             write_f32(out, PathVertex::at(cursor).x());
             write_f32(out + 4, PathVertex::at(cursor).y());
             platform::write_u16(out + 8, PathVertex::at(cursor).z());
