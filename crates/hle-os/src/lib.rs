@@ -857,7 +857,7 @@ const WHY_NAMES: [&str; 31] = [
 /// Parents a nested check may keep suspended at once.
 const MAX_SUSPENDED: usize = 8;
 
-const REPLAY_CYCLES: u64 = 256 * SLICE;
+const REPLAY_CYCLES: u64 = 512 * SLICE;
 const REPLAY_PAGES: usize = 256;
 
 /// After a nested check, restored entry pages are dirty on the shadow.
@@ -1177,6 +1177,18 @@ impl FifoLog {
         }
         let _ = addr;
     }
+}
+
+/// Where two gather-pipe logs first differ: the offset and the eight bytes
+/// from 4 before it, body's then original's (`--` past a log's end).
+fn fifo_diff_text(body: &[u8], orig: &[u8]) -> String {
+    let at = body.iter().zip(orig).position(|(a, b)| a != b).unwrap_or(body.len().min(orig.len()));
+    let window = |log: &[u8]| {
+        (at.saturating_sub(4)..at.saturating_sub(4) + 8)
+            .map(|i| log.get(i).map_or(String::from("--"), |b| format!("{b:02x}")))
+            .collect::<String>()
+    };
+    format!("@{at:#x} (window from {:#x}) body={} orig={}", at.saturating_sub(4), window(body), window(orig))
 }
 
 /// A gather-pipe store (`0x0C008000` window) of 1, 2 or 4 bytes.
@@ -4108,6 +4120,10 @@ impl System {
         // The body's gather-pipe bytes must be the original's, byte for byte.
         let body_fifo = std::mem::take(&mut *shadow.fifo.borrow_mut());
         let fifo_unknown = body_fifo.overflow || (live_fifo.is_none() && !body_fifo.bytes.is_empty());
+        let fifo_diff = match live_fifo.as_deref() {
+            Some(live) if live != body_fifo.bytes => fifo_diff_text(&body_fifo.bytes, live),
+            _ => String::from("none"),
+        };
         let fifo_bad = !fifo_unknown && live_fifo.as_deref().is_some_and(|live| live != body_fifo.bytes);
         if diff.is_none()
             && r3_ok
@@ -4134,7 +4150,7 @@ impl System {
             let orig_f1 = self.cpu.fpr[1][0];
             if self.body_stats(pending.addr)[2] == 1 {
                 eprintln!(
-                    "native lockstep mismatch at {:#010x}: first_diff={diff:?} fifo_bad={fifo_bad} (body {} bytes, orig {:?}) r3 body={r3:#010x} orig={:#010x} r4 body={r4:?} orig={:#010x} f1 body={f1:?} orig={orig_f1} (call r3={:#010x} r4={:#010x} sp={:#010x}; bytes at {:?} body={:?} orig={:?})",
+                    "native lockstep mismatch at {:#010x}: first_diff={diff:?} fifo_bad={fifo_bad} (body {} bytes, orig {:?}) fifo_diff={fifo_diff} r3 body={r3:#010x} orig={:#010x} r4 body={r4:?} orig={:#010x} f1 body={f1:?} orig={orig_f1} (call r3={:#010x} r4={:#010x} sp={:#010x}; bytes at {:?} body={:?} orig={:?})",
                     pending.addr, body_fifo.bytes.len(), live_fifo.as_ref().map(Vec::len), self.cpu.gpr[3], self.cpu.gpr[4], pending.cpu.gpr[3], pending.cpu.gpr[4], pending.sp,
                     around.as_ref().map(|t| format!("{:#010x}", t.0)), around.as_ref().and_then(|t| t.1.clone()), around.as_ref().and_then(|t| t.2.clone()),
                 );
@@ -6340,5 +6356,18 @@ mod tests {
         mem.write_u32(module, 6).unwrap();
         mem.write_u32(module + 4, module).unwrap();
         assert_eq!(resolve_rel_address_in_memory(&mem, address, 4, false), None);
+    }
+}
+
+#[cfg(test)]
+mod fifo_diff_tests {
+    use super::fifo_diff_text;
+
+    #[test]
+    fn names_the_first_differing_byte() {
+        let (a, b) = ([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], [1, 2, 3, 4, 5, 6, 0xff, 8, 9, 10]);
+        assert_eq!(fifo_diff_text(&a, &b), "@0x6 (window from 0x2) body=030405060708090a orig=03040506ff08090a");
+        // A length difference is reported where the shorter log ends.
+        assert_eq!(fifo_diff_text(&a[..9], &a), "@0x9 (window from 0x5) body=06070809-------- orig=060708090a------");
     }
 }
