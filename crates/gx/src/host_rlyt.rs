@@ -179,6 +179,11 @@ impl LoadedPictureLayout {
     pub fn set_location_adjust(&mut self, scale: [f32; 2]) {
         self.layout.set_location_adjust(scale);
     }
+
+    /// See [PictureLayout::set_live_pane].
+    pub fn set_live_pane(&mut self, pane: &[u8], live: LivePane) -> bool {
+        self.layout.set_live_pane(pane, live)
+    }
 }
 
 impl<'a> PictureFrame<'a> {
@@ -512,6 +517,41 @@ impl WindowFrame {
     }
 }
 
+/// A pane's state as the game's `nw4r::lyt::Pane` object holds it while the
+/// layout runs: after its clips and its own code have changed it. Set with
+/// [PictureLayout::set_live_pane]; it takes the place of what the layout's
+/// clips say about the pane's pose, size, alpha and visibility (the clips
+/// still drive materials and corner colors).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct LivePane {
+    pub visible: bool,
+    pub alpha: u8,
+    /// X and Y, as `mTranslate` holds them (Y up).
+    pub translate: [f32; 2],
+    /// Z rotation in degrees.
+    pub rotate_z: f32,
+    pub scale: [f32; 2],
+    pub size: [f32; 2],
+}
+
+impl LivePane {
+    fn sample(&self) -> animation::PaneSample {
+        animation::PaneSample {
+            pose: [
+                Some(self.translate[0]),
+                Some(self.translate[1]),
+                Some(self.rotate_z),
+                Some(self.scale[0]),
+                Some(self.scale[1]),
+            ],
+            size: self.size.map(Some),
+            alpha: Some(self.alpha),
+            corner_colors: None,
+            visible: Some(self.visible),
+        }
+    }
+}
+
 pub struct PictureLayout {
     logical_size: [f32; 2],
     origin: [f32; 2],
@@ -526,6 +566,8 @@ pub struct PictureLayout {
     text_materials: BTreeSet<u16>,
     /// C0 and C1 of each version 10 material as authored.
     text_registers: Vec<[[i16; 4]; 2]>,
+    /// What the game's own pane objects hold, by pane index; see [LivePane].
+    live: Vec<Option<LivePane>>,
 }
 
 /// One material at a clip's frame.
@@ -738,6 +780,7 @@ impl PictureLayout {
             v10,
             text_materials,
             text_registers,
+            live: Vec::new(),
         })
     }
 
@@ -754,6 +797,18 @@ impl PictureLayout {
         let name = animation::pane_name(pane);
         let pane = self.panes.iter_mut().find(|pane| pane.name == name)?;
         Some(pane.text.as_mut()?.words.as_mut().ok()?.set(units))
+    }
+
+    /// Gives the pane with this name the state the game's own pane object has.
+    /// Returns false if the layout has no such pane.
+    pub fn set_live_pane(&mut self, pane: &[u8], live: LivePane) -> bool {
+        let name = animation::pane_name(pane);
+        let Some(index) = self.panes.iter().position(|pane| pane.name == name) else {
+            return false;
+        };
+        self.live.resize(self.panes.len(), None);
+        self.live[index] = Some(live);
+        true
     }
 
     /// How many material instances the layout makes of one resource material.
@@ -1283,6 +1338,11 @@ impl PictureLayout {
                 if member {
                     sample.apply(later);
                 }
+            }
+        }
+        for (sample, live) in samples.iter_mut().zip(&self.live) {
+            if let Some(live) = live {
+                sample.apply(live.sample());
             }
         }
         Ok(samples)
@@ -2597,6 +2657,40 @@ mod tests {
                 expected.map(|row| row.map(f32::to_bits))
             );
         }
+    }
+
+    #[test]
+    fn live_pane_state_replaces_authored_pose() {
+        let pane = Pane {
+            name: [0; animation::PANE_NAME_BYTES],
+            parent: None,
+            local_to_parent: [[0.0, -2.0, 5.0], [-0.5, -0.0, 7.0]],
+            angle: 90.0,
+            scale: [0.5, -2.0],
+            authored_size: [0.0; 2],
+            base_position: 0,
+            flags: 1,
+            alpha: 255,
+            picture: None,
+            text: None,
+        };
+        let live = LivePane {
+            visible: false,
+            alpha: 128,
+            translate: [6.0, 9.0],
+            rotate_z: 0.0,
+            scale: [3.0, 4.0],
+            size: [10.0, 20.0],
+        };
+        let sample = live.sample();
+        assert_eq!(sample.visible, Some(false));
+        assert_eq!(sample.alpha, Some(128));
+        assert_eq!(sample.size, [Some(10.0), Some(20.0)]);
+        // Y is flipped into the layout viewport, as for a clip's track.
+        assert_eq!(
+            pane.sampled_transform(&sample).unwrap(),
+            [[3.0, 0.0, 6.0], [0.0, 4.0, -9.0]]
+        );
     }
 
     fn block(tag: &[u8; 4], body: &[u8]) -> Vec<u8> {
